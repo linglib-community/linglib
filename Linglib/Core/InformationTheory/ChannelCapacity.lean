@@ -338,7 +338,7 @@ theorem eq_channelCapacity_iff_eq_tilted :
       rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
       simp only [mul_sub, Finset.sum_sub_distrib, sub_le_sub_iff_right]
       refine sum_mul_integral_log_le κ ν (κ†μ) fun w hw ↦ ?_
-      refine Measure.absolutelyContinuous_of_forall_singleton fun c hc ↦ ?_
+      refine Measure.absolutelyContinuous_of_singleton fun c hc ↦ ?_
       obtain ⟨c', hc', hk'⟩ : ∃ c', ν {c'} ≠ 0 ∧ κ c' {w} ≠ 0 := by
         by_contra! h0
         apply hw
