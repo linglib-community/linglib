@@ -46,6 +46,7 @@ and at a past reference time [it need not be](##exists_kelh_not_precedes), the r
 
 * [matthewson-2006]
 * [kratzer-1998]
+* [partee-1973]
 -/
 
 @[expose] public section
@@ -53,7 +54,7 @@ and at a past reference time [it need not be](##exists_kelh_not_precedes), the r
 namespace Matthewson2006
 
 open IntervalAlgebra Aspect Set
-open Tense (pronoun mem_pronoun pronoun_mono)
+open Tense (indexical mem_pronoun pronoun_mono)
 open Tense.Perspective (Restricted)
 open scoped Denotes
 
@@ -65,11 +66,12 @@ variable {W T E : Type*} [LinearOrder T] {τ : E → NonemptyInterval T} {P Q : 
 /-- (13): the tense of a superficially tenseless sentence denotes the reference time of its index,
 defined where no part of it follows the utterance time. -/
 abbrev TENSE (i : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
-  pronoun (toSetRel endsNoLater) i 0
+  indexical (toSetRel endsNoLater) i
 
-/-- (11): the English past denotes a reference time before the utterance time. -/
+/-- (11): the English past denotes a reference time before the utterance time, the past tense of
+[partee-1973]. -/
 abbrev PAST (i : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
-  pronoun (toSetRel precedes) i 0
+  indexical (toSetRel precedes) i
 
 theorem mem_TENSE {t : NonemptyInterval T} :
     t ∈ TENSE (W := W) i g w ↔ (g i).snd ≤ (g 0).snd ∧ g i = t := by
@@ -109,7 +111,7 @@ theorem tense_and_not_past_or_present_of_split (hi : i ≠ 0) (hP : ∃ e, P w e
     (∃ g : ℕ → NonemptyInterval T, g 0 = u ∧
         ∃ t ∈ TENSE i g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t) ∧
       ∀ C ≤ precedes ⊔ IntervalAlgebra.le, ∀ g : ℕ → NonemptyInterval T, g 0 = u →
-        ¬ ∃ t ∈ pronoun (toSetRel C) i 0 g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t := by
+        ¬ ∃ t ∈ indexical (toSetRel C) i g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t := by
   obtain ⟨e₁, h₁⟩ := hP
   obtain ⟨e₂, h₂⟩ := hQ
   refine ⟨⟨Function.update (fun _ ↦ u) i (τ e₁ ⊔ τ e₂), by simp [Function.update_of_ne hi.symm],

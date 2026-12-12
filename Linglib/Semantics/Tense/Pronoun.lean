@@ -24,6 +24,7 @@ quantificational tense of its cell, and bound by a universal one it is the dual 
 
 * `Tense.pronoun`: the pronominal tense of a relation between times, with a referential and an
   evaluation index.
+* `Tense.indexical`: the pronominal tense evaluated at the utterance time.
 
 ## Main statements
 
@@ -60,6 +61,12 @@ def pronoun (R : SetRel T T) (k j : ℕ) : Definite (ℕ → T) W T :=
 @[simp] theorem mem_pronoun {t : T} :
     t ∈ pronoun (W := W) R k j g w ↔ g j ~[R] g k ∧ g k = t :=
   ⟨fun ⟨h, ht⟩ ↦ ⟨h, ht⟩, fun ⟨h, ht⟩ ↦ ⟨h, ht⟩⟩
+
+/-- The indexical tense of a relation is its pronominal tense evaluated at the index `0`, the
+utterance time: it denotes the time of `k` where the utterance time stands in `R` to it. An
+indexical past, present or nonfuture is the indexical tense of the relation of its cell, and the
+zero tense is that of the relation that always holds. -/
+abbrev indexical (R : SetRel T T) (k : ℕ) : Definite (ℕ → T) W T := pronoun R k 0
 
 /-- A pronominal tense with a weaker presupposition denotes wherever the stronger one does. -/
 theorem pronoun_mono {S : SetRel T T} (h : R ⊆ S) :
