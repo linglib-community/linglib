@@ -13,8 +13,9 @@ They are segments named by their IPA symbols, with feature values from the PHOIB
 The stops /b/, /k/ and /p/ alternate with the fricatives /v/, /x/ and /f/ in native words, but
 only where the root consonant is the historical ב, כ or פ; the /k/ of ק and the /v/ of ו never
 alternate. The alternating consonant of a root is the archisegment `B`, `K` or `P`, the meet of
-its two alternants, which leaves continuancy and the features that go with it unspecified. Once
-continuancy is supplied, the archisegment is realized as the one consonant that includes it.
+its two alternants, which leaves continuancy and the features that go with it unspecified. No
+other consonant has what the two alternants share, so with continuancy supplied the archisegment
+picks out the stop or the fricative.
 
 ## Main definitions
 
@@ -25,13 +26,11 @@ continuancy is supplied, the archisegment is realized as the one consonant that 
 
 ## Main results
 
-* `consonants_union_vowels`: the consonants and vowels are the segments of inventory 2449.
-* `filter_isVowel_segments`: the vowels are the segments of the inventory that are vowels.
+* `segments_heb`: the segments of inventory 2449 are the consonants and vowels.
+* `isVowel_iff_mem_vowels`: the vowels are the segments that are vowels.
 * `continuant_eq_none_iff`: the archisegments are the radicals unspecified for continuancy.
 * `naturalClass_B`, `naturalClass_K`, `naturalClass_P`: the natural class of an archisegment
   among the consonants is its two alternants.
-* `realization?_B_false` and the like: with continuancy supplied, an archisegment is realized
-  as its stop or its fricative.
 
 ## References
 
@@ -126,19 +125,12 @@ def u : Segment := .ofChart .«u»
 /-- The vowels of Modern Hebrew. -/
 def vowels : Finset Segment := ⟨↑[a, «ɛ», i, o, u], by decide +kernel⟩
 
-/-- The consonants and vowels are the segments of the phonemes of PHOIBLE's inventory 2449. -/
-theorem consonants_union_vowels :
-    consonants ∪ vowels = Inventories.IsraeliHebrew.heb.segments := by
+/-- The segments of the phonemes of PHOIBLE's inventory 2449 are the consonants and vowels. -/
+theorem segments_heb : Inventories.IsraeliHebrew.heb.segments = consonants ∪ vowels := by
   decide +kernel
 
-/-- The vowels are the segments of the inventory that are vowels. -/
-theorem filter_isVowel_segments :
-    Inventories.IsraeliHebrew.heb.segments.filter (·.IsVowel) = vowels := by
-  decide +kernel
-
-/-- The consonants are the segments of the inventory that are not vowels. -/
-theorem filter_not_isVowel_segments :
-    Inventories.IsraeliHebrew.heb.segments.filter (¬ ·.IsVowel) = consonants := by
+/-- The vowels are the segments that are [+syllabic, −consonantal]. -/
+theorem isVowel_iff_mem_vowels : ∀ c ∈ consonants ∪ vowels, c.IsVowel ↔ c ∈ vowels := by
   decide +kernel
 
 /-! ### The alternating stops -/
@@ -170,33 +162,14 @@ theorem naturalClass_K : naturalClass K consonants = {k, x} := by decide +kernel
 /-- No consonant but /p/ and /f/ has what the two share. -/
 theorem naturalClass_P : naturalClass P consonants = {p, f} := by decide +kernel
 
-/-! ### Realization
-
-With continuancy supplied, an archisegment is realized among the consonants as its stop or its
-fricative. Each result is an instance of `realization?_setFeature_inf`. -/
-
-theorem realization?_B_false : realization? (B.setFeature .continuant false) consonants = some b :=
-  realization?_setFeature_inf naturalClass_B rfl rfl
-
-theorem realization?_B_true : realization? (B.setFeature .continuant true) consonants = some v := by
-  rw [B, inf_comm]
-  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_B)
-    rfl rfl
-
-theorem realization?_K_false : realization? (K.setFeature .continuant false) consonants = some k :=
-  realization?_setFeature_inf naturalClass_K rfl rfl
-
-theorem realization?_K_true : realization? (K.setFeature .continuant true) consonants = some x := by
-  rw [K, inf_comm]
-  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_K)
-    rfl rfl
-
-theorem realization?_P_false : realization? (P.setFeature .continuant false) consonants = some p :=
-  realization?_setFeature_inf naturalClass_P rfl rfl
-
-theorem realization?_P_true : realization? (P.setFeature .continuant true) consonants = some f := by
-  rw [P, inf_comm]
-  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_P)
-    rfl rfl
+/-- Set to [−continuant], an archisegment picks out its stop, by `naturalClass_setFeature_inf`.
+Set to [+continuant], it picks out its fricative in the same way. -/
+example :
+    naturalClass (B.setFeature .continuant false) consonants = {b} ∧
+      naturalClass (K.setFeature .continuant false) consonants = {k} ∧
+      naturalClass (P.setFeature .continuant false) consonants = {p} :=
+  ⟨naturalClass_setFeature_inf naturalClass_B rfl rfl,
+    naturalClass_setFeature_inf naturalClass_K rfl rfl,
+    naturalClass_setFeature_inf naturalClass_P rfl rfl⟩
 
 end Hebrew.Phonology
