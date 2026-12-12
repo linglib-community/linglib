@@ -1,9 +1,9 @@
 module
 
-public import Linglib.Core.Order.UpperLower.Linear
 public import Linglib.Semantics.Polarity.Basic
 public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Order.Interval.Set.OrdConnected
+public import Mathlib.Order.UpperLower.Basic
 
 /-!
 # Extents
@@ -75,10 +75,13 @@ theorem exists_forall_le_mem_iff (hs : s.OrdConnected) :
 the polarity of that extent. -/
 theorem IsExtent.polarity_eq (hs : IsExtent p s) (ht : IsExtent q t) (hne : s.Nonempty)
     (ht' : t ≠ Set.univ) (h : s ⊆ t) : p = q := by
+  obtain ⟨a, ha⟩ := hne
   rcases p with _ | _ <;> rcases q with _ | _
   · rfl
-  · exact absurd (hs.eq_univ_of_subset_isUpperSet (isExtent_negative.mp ht) hne h) ht'
-  · exact absurd ((isExtent_negative.mp hs).eq_univ_of_subset_isLowerSet ht hne h) ht'
+  · exact absurd (Set.eq_univ_of_forall fun b ↦ (le_total b a).elim (fun hb ↦ h (hs hb ha))
+      fun hb ↦ isExtent_negative.mp ht hb (h ha)) ht'
+  · exact absurd (Set.eq_univ_of_forall fun b ↦ (le_total b a).elim (fun hb ↦ ht hb (h ha))
+      fun hb ↦ h (isExtent_negative.mp hs hb ha)) ht'
   · rfl
 
 theorem nonempty_smul_Iic [NoMaxOrder D] (q : Polarity) (a : D) : (q • Set.Iic a).Nonempty := by

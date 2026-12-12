@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Modal.Kripke
 public import Linglib.Logic.Team.Modality
 public import Linglib.Logic.Team.Inquisitive.Syntax
-public import Linglib.Core.Order.UpperLower.CompleteLattice
+public import Mathlib.Order.UpperLower.Principal
 
 /-!
 # Support in inquisitive logic
@@ -113,8 +113,10 @@ variable (M : Model W Atom) (φ ψ : Formula Atom) (s : Finset W) (w : W)
     s ∈ support M (.conj φ ψ) ↔ s ∈ support M φ ∧ s ∈ support M ψ := Iff.rfl
 
 @[simp] theorem mem_support_impl :
-    s ∈ support M (.impl φ ψ) ↔ ∀ t ⊆ s, t ∈ support M φ → t ∈ support M ψ :=
-  LowerSet.mem_himp
+    s ∈ support M (.impl φ ψ) ↔ ∀ t ⊆ s, t ∈ support M φ → t ∈ support M ψ := by
+  rw [support, ← LowerSet.Iic_le, le_himp_iff, ← LowerSet.coe_subset_coe, LowerSet.coe_inf,
+    Set.subset_def]
+  simp [and_imp]
 
 @[simp] theorem mem_support_inqDisj :
     s ∈ support M (.inqDisj φ ψ) ↔ s ∈ support M φ ∨ s ∈ support M ψ := Iff.rfl
