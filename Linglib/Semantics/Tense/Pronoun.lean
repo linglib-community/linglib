@@ -61,6 +61,11 @@ def pronoun (R : SetRel T T) (k j : ℕ) : Definite (ℕ → T) W T :=
     t ∈ pronoun (W := W) R k j g w ↔ g j ~[R] g k ∧ g k = t :=
   ⟨fun ⟨h, ht⟩ ↦ ⟨h, ht⟩, fun ⟨h, ht⟩ ↦ ⟨h, ht⟩⟩
 
+/-- A pronominal tense with a weaker presupposition denotes wherever the stronger one does. -/
+theorem pronoun_mono {S : SetRel T T} (h : R ⊆ S) :
+    pronoun (W := W) R k j ≤ pronoun S k j :=
+  fun _ _ _ ht ↦ mem_pronoun.2 ⟨h (mem_pronoun.1 ht).1, (mem_pronoun.1 ht).2⟩
+
 /-- A pronominal tense with its referential index bound by an existential quantifier is the
 quantificational tense of its relation at the evaluation time. -/
 theorem exists_pronoun_iff_diamond (hkj : k ≠ j) (P : T → Prop) :

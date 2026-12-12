@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Examples.Matthewson2006
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Aspect.Perfect
+public import Linglib.Semantics.Tense.Perspective
 public import Linglib.Semantics.Tense.Pronoun
 
 /-!
@@ -10,11 +11,14 @@ public import Linglib.Semantics.Tense.Pronoun
 
 A St'át'imcets sentence with no temporal marking is past or present and never future. Matthewson
 gives it a silent tense, a pronoun over reference times no part of which follows the utterance
-time, so that [the adverbials it accepts are the past and the present ones](##locatable_rows). The
-tense is one morpheme and not a silent past beside a silent present: with one conjoined subject's
-event in the past and the other's at the utterance time, [one nonfuture reference time contains
-both, and no past or present one does](##tense_and_not_past_or_present_of_split). The future needs
-*kelh*, which places an event after the reference time; at the utterance time [the event is to
+time. The tense [denotes wherever the English past does](##PAST_le_TENSE), and [a temporal
+adverbial can restrict it exactly when the adverbial's time may precede or overlap the utterance
+time](##exists_restricted_iff), as [the adverbials of the paper's examples
+do](##locatable_rows). The tense is one morpheme and not a silent past beside a silent present:
+with one conjoined subject's event in the past and the other's at the utterance time, [one
+nonfuture reference time contains both, and no reference time that precedes the utterance time or
+lies within it does](##tense_and_not_past_or_present_of_split). The future needs *kelh*, which
+places an event after the reference time; at the utterance time [the event is to
 come](##precedes_of_mem_kelh), and at a past reference time [it need not
 be](##exists_kelh_not_precedes), the reading of English *would*.
 
@@ -24,12 +28,17 @@ be](##exists_kelh_not_precedes), the reading of English *would*.
   being the utterance time, as for the tenses of [kratzer-1998], whose framework the paper adopts.
 * A sentence is true where its tense denotes a reference time of which the aspect phrase holds,
   the truth condition of `Definite.toTrivalent`.
-* The paper gives the entry of the English past and none for the present; the present is taken to
-  denote a reference time that is the utterance time.
+* The paper gives the entry of the English past and none for the present. The argument from
+  conjoined subjects is stated for every tense whose reference time precedes the utterance time or
+  lies within it, which covers a past, a present whose reference time is the utterance time or a
+  part of it, and their disjunction. It does not cover a present whose reference time need only
+  overlap the utterance time.
 * Both conjuncts of (16)–(18) are perfective. The one in progress has the subinterval property, so
   that a part of it lies within the reference time (`Aspect.unbounded_le_perfective_iff`); the
-  theorem takes that part as the
-  event at the utterance time.
+  theorem takes that part as the event at the utterance time.
+* A temporal adverbial restricts the tense as `Tense.Perspective.Restricted` has it: the
+  adverbial's time contains the reference time and stands to the utterance time in one of the
+  adverbial's positions.
 * *Kelh* is the temporal operator of (36), `Aspect.prospective`; its modality and the enclitic
   *tu7* are not represented.
 
@@ -44,7 +53,9 @@ be](##exists_kelh_not_precedes), the reading of English *would*.
 namespace Matthewson2006
 
 open IntervalAlgebra Aspect Set
-open Tense (pronoun mem_pronoun)
+open Tense (pronoun mem_pronoun pronoun_mono)
+open Tense.Perspective (Restricted)
+open scoped Denotes
 
 variable {W T E : Type*} [LinearOrder T] {τ : E → NonemptyInterval T} {P Q : W → E → Prop}
   {g : ℕ → NonemptyInterval T} {u : NonemptyInterval T} {w : W} {i : ℕ}
@@ -59,10 +70,6 @@ abbrev TENSE (i : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterv
 /-- (11): the English past denotes a reference time before the utterance time. -/
 abbrev PAST (i : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
   pronoun (toSetRel precedes) i 0
-
-/-- The present denotes a reference time that is the utterance time. -/
-abbrev PRESENT (i : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
-  pronoun (toSetRel 1) i 0
 
 theorem mem_TENSE {t : NonemptyInterval T} :
     t ∈ TENSE (W := W) i g w ↔ (g i).snd ≤ (g 0).snd ∧ g i = t := by
@@ -84,37 +91,42 @@ theorem not_precedes_of_mem_TENSE {t : NonemptyInterval T} (h : t ∈ TENSE (W :
   obtain ⟨hle, rfl⟩ := mem_TENSE.1 h
   exact fun hlt ↦ (((g i).fst_le_snd.trans hle).not_gt hlt)
 
+/-- The tense denotes wherever the English past does. -/
+theorem PAST_le_TENSE : PAST (W := W) (T := T) i ≤ TENSE i :=
+  pronoun_mono (toSetRel_mono precedes_le_endsNoLater)
+
+theorem TENSE_dom_and_not_PAST_dom (h : g i = g 0) :
+    (TENSE (W := W) i g w).Dom ∧ ¬ (PAST (W := W) i g w).Dom := by
+  refine ⟨by simp [h], fun hp ↦ (g 0).fst_le_snd.not_gt ?_⟩
+  simpa [h, NonemptyInterval.Precedes] using hp
+
 /-- With every event of one conjunct before the utterance time and every event of the other
-within it (16)–(18), some nonfuture reference time contains an event of each, and no past
-reference time and no present one does. -/
+within it (16)–(18), some nonfuture reference time contains an event of each, and no reference
+time that precedes the utterance time or lies within it does, so that no past or present tense
+serves. -/
 theorem tense_and_not_past_or_present_of_split (hi : i ≠ 0) (hP : ∃ e, P w e) (hQ : ∃ e, Q w e)
     (hP' : ∀ e, P w e → (τ e).Precedes u) (hQ' : ∀ e, Q w e → τ e ≤ u) :
     (∃ g : ℕ → NonemptyInterval T, g 0 = u ∧
         ∃ t ∈ TENSE i g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t) ∧
-      (∀ g : ℕ → NonemptyInterval T, g 0 = u →
-        ¬ ∃ t ∈ PAST i g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t) ∧
-      ∀ g : ℕ → NonemptyInterval T, g 0 = u →
-        ¬ ∃ t ∈ PRESENT i g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t := by
+      ∀ C ≤ precedes ⊔ IntervalAlgebra.le, ∀ g : ℕ → NonemptyInterval T, g 0 = u →
+        ¬ ∃ t ∈ pronoun (toSetRel C) i 0 g w, (perfective τ (P w) ⊓ perfective τ (Q w)) t := by
   obtain ⟨e₁, h₁⟩ := hP
   obtain ⟨e₂, h₂⟩ := hQ
   refine ⟨⟨Function.update (fun _ ↦ u) i (τ e₁ ⊔ τ e₂), by simp [Function.update_of_ne hi.symm],
     τ e₁ ⊔ τ e₂, ?_, perfective_iff.2 ⟨e₁, le_sup_left, h₁⟩,
-    perfective_iff.2 ⟨e₂, le_sup_right, h₂⟩⟩, ?_, ?_⟩
+    perfective_iff.2 ⟨e₂, le_sup_right, h₂⟩⟩, ?_⟩
   · simpa [Function.update_of_ne hi.symm] using
       ⟨(hP' e₁ h₁).le.trans u.fst_le_snd,
         (NonemptyInterval.le_def.1 (hQ' e₂ h₂)).2⟩
-  · rintro g rfl ⟨t, ht, -, hq⟩
-    obtain ⟨e, hle, he⟩ := perfective_iff.1 hq
-    obtain ⟨hlt, rfl⟩ := mem_pronoun.1 ht
-    rw [mem_toSetRel, relation_mem_precedes] at hlt
-    exact (((NonemptyInterval.le_def.1 (hQ' e he)).1.trans
-      ((τ e).fst_le_snd.trans (NonemptyInterval.le_def.1 hle).2)).not_gt hlt)
-  · rintro g rfl ⟨t, ht, hp, -⟩
+  · rintro C hC g rfl ⟨t, ht, hp, hq⟩
+    obtain ⟨hrel, rfl⟩ := mem_pronoun.1 ht
     obtain ⟨e, hle, he⟩ := perfective_iff.1 hp
-    obtain ⟨heq, rfl⟩ := mem_pronoun.1 ht
-    rw [mem_toSetRel, relation_mem_one] at heq
-    exact ((((NonemptyInterval.le_def.1 (heq ▸ hle)).1).trans (τ e).fst_le_snd).not_gt
-      (hP' e he))
+    obtain ⟨e', hle', he'⟩ := perfective_iff.1 hq
+    rcases IntervalAlgebra.mem_sup.1 (hC (mem_toSetRel.1 hrel)) with h | h
+    · exact ((NonemptyInterval.le_def.1 (hQ' e' he')).1.trans ((τ e').fst_le_snd.trans
+        (NonemptyInterval.le_def.1 hle').2)).not_gt (relation_mem_precedes.1 h)
+    · exact ((NonemptyInterval.le_def.1 (hle.trans (relation_mem_le.1 h))).1.trans
+        (τ e).fst_le_snd).not_gt (hP' e he)
 
 /-! ### The future -/
 
@@ -145,32 +157,47 @@ theorem exists_kelh_not_precedes :
 
 /-! ### The adverbials -/
 
-/-- An adverbial placing the reference time before, at or after the utterance time is compatible
-with the tense when some nonfuture reference time is so placed. -/
-def Locatable (o : Ordering) : Prop :=
-  ∃ t u : NonemptyInterval ℤ, t.snd ≤ u.snd ∧ t.position u = o
+/-- A temporal adverbial can restrict the tense exactly when its time may precede or overlap the
+utterance time. -/
+theorem exists_restricted_iff [Nontrivial T] {D : PointAlgebra} :
+    (∃ π r th : NonemptyInterval T, Restricted endsNoLater (ofPosition D) π r th) ↔
+      .lt ∈ D ∨ .eq ∈ D := by
+  constructor
+  · rintro ⟨π, r, th, h⟩
+    obtain ⟨o, ho, h | h⟩ := Tense.Perspective.exists_restricted_ofPosition_iff.1
+      ⟨π, r, th, h.mono endsNoLater_le_ofPosition le_rfl⟩
+    · rcases PointAlgebra.mem_insert.1 ho with rfl | ho
+      · exact .inl h
+      · exact .inr (PointAlgebra.mem_singleton.1 ho ▸ h)
+    · exact .inr h
+  · rintro (h | h)
+    · obtain ⟨a, b, hab⟩ := exists_pair_lt T
+      exact ⟨.pure b, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 hab.le), le_rfl,
+        mem_toSetRel_ofPosition.2
+          (by rwa [NonemptyInterval.position_pure, compare_lt_iff_lt.2 hab])⟩
+    · obtain ⟨a⟩ := (inferInstance : Nonempty T)
+      exact ⟨.pure a, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 le_rfl), le_rfl,
+        mem_toSetRel_ofPosition.2 (by rwa [NonemptyInterval.position_self])⟩
 
-theorem locatable_iff {o : Ordering} : Locatable o ↔ o ≠ .gt := by
-  cases o
-  · exact iff_of_true ⟨.pure 0, .pure 1, by decide, by decide⟩ (by decide)
-  · exact iff_of_true ⟨.pure 0, .pure 0, by decide, by decide⟩ (by decide)
-  · refine iff_of_false ?_ (by decide)
-    rintro ⟨t, u, h, hpos⟩
-    exact ((t.fst_le_snd.trans h).not_gt (NonemptyInterval.position_eq_gt.1 hpos))
+/-- An adverbial with the positions `D` is compatible with the tense when on integer time it
+restricts some nonfuture reference time. -/
+def Locatable (D : PointAlgebra) : Prop :=
+  ∃ π r th : NonemptyInterval ℤ, Restricted endsNoLater (ofPosition D) π r th
 
-instance (o : Ordering) : Decidable (Locatable o) := decidable_of_iff _ locatable_iff.symm
+instance (D : PointAlgebra) : Decidable (Locatable D) :=
+  decidable_of_iff _ exists_restricted_iff.symm
 
-/-- Where a row's adverbial places the reference time. -/
-def adverbial (e : Datum) : Option Ordering :=
+/-- The positions of a row's adverbial relative to the utterance time. -/
+def adverbial (e : Datum) : Option PointAlgebra :=
   (Examples.adverbial e).map fun
-    | .past => .lt
-    | .present => .eq
-    | .future => .gt
+    | .past => ⟦Tense.past⟧
+    | .present => ⟦Tense.present⟧
+    | .future => ⟦Tense.future⟧
 
 /-- A superficially tenseless sentence accepts the present and past adverbials of (5) and rejects
 the future ones of (6). -/
 theorem locatable_rows :
-    Datum.Checks adverbial (fun o ↦ .ofProp (Locatable o)) Examples.all 6 := by
+    Datum.Checks adverbial (fun D ↦ .ofProp (Locatable D)) Examples.all 6 := by
   decide
 
 end Matthewson2006

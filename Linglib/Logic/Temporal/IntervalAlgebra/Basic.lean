@@ -38,8 +38,8 @@ as an element of the point algebra allows.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
   `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
   nonfinal subinterval, among the named elements.
-* `IntervalAlgebra.ofPosition`: the relations whose position is one of an element of the point
-  algebra.
+* `IntervalAlgebra.ofPosition`, `IntervalAlgebra.ofPositionHom`: the relations whose position is
+  one of an element of the point algebra, as a bounded lattice homomorphism.
 * `IntervalAlgebra.pure`: the relations between point intervals that an element of the point
   algebra allows.
 
@@ -278,6 +278,35 @@ theorem finalSubinterval_le_endsNoLater : finalSubinterval ≤ endsNoLater := fu
 @[irreducible]
 def ofPosition (C : PointAlgebra) : IntervalAlgebra := ofPred (·.position ∈ C)
 
+theorem mem_ofPosition {C : PointAlgebra} : r ∈ ofPosition C ↔ r.position ∈ C := by
+  rw [ofPosition, mem_ofPred]
+
+theorem ofPosition_sup (C D : PointAlgebra) : ofPosition (C ⊔ D) = ofPosition C ⊔ ofPosition D := by
+  ext r; simp [mem_ofPosition]
+
+theorem ofPosition_inf (C D : PointAlgebra) : ofPosition (C ⊓ D) = ofPosition C ⊓ ofPosition D := by
+  ext r; simp [mem_ofPosition]
+
+@[simp] theorem ofPosition_top : ofPosition ⊤ = ⊤ := by
+  ext r; exact iff_of_true (mem_ofPosition.2 PointAlgebra.mem_top) (Finset.mem_univ r)
+
+@[simp] theorem ofPosition_bot : ofPosition ⊥ = ⊥ := by
+  ext r; exact iff_of_false (fun h ↦ PointAlgebra.notMem_bot (mem_ofPosition.1 h)) notMem_bot
+
+/-- Reading positions as relations between intervals preserves joins, meets, top and bottom. -/
+def ofPositionHom : BoundedLatticeHom PointAlgebra IntervalAlgebra where
+  toFun := ofPosition
+  map_sup' := ofPosition_sup
+  map_inf' := ofPosition_inf
+  map_top' := ofPosition_top
+  map_bot' := ofPosition_bot
+
+@[simp] theorem coe_ofPositionHom : ⇑ofPositionHom = ofPosition := rfl
+
+@[gcongr] theorem ofPosition_mono {C D : PointAlgebra} (h : C ≤ D) :
+    ofPosition C ≤ ofPosition D :=
+  OrderHomClass.mono ofPositionHom h
+
 theorem ofPosition_one : ofPosition 1 = overlaps := by
   ext r; simp only [ofPosition, overlaps, mem_ofPred, Relation.position]
   split_ifs <;> simp_all [PointAlgebra.mem_one]
@@ -350,6 +379,24 @@ theorem toSetRel_inv_le :
 theorem mem_toSetRel_ofPosition {C : PointAlgebra} :
     (j, i) ∈ toSetRel (ofPosition C) ↔ i.position j ∈ C :=
   relation_mem_ofPosition
+
+end LinearOrder
+
+theorem precedes_le_endsNoLater : precedes ≤ endsNoLater :=
+  forall_toSetRel_subset_iff.1 fun _ _ ⟨j, _⟩ h ↦
+    relation_mem_endsNoLater.2 ((relation_mem_precedes.1 h).le.trans j.fst_le_snd)
+
+/-- An interval that ends no later than another precedes or overlaps it. -/
+theorem endsNoLater_le_ofPosition : endsNoLater ≤ ofPosition {.lt, .eq} :=
+  forall_toSetRel_subset_iff.1 fun _ _ ⟨j, i⟩ h ↦ relation_mem_ofPosition.2 <| by
+    have hgt : i.position j ≠ .gt := fun hgt ↦
+      (i.fst_le_snd.trans (relation_mem_endsNoLater.1 h)).not_gt
+        (NonemptyInterval.position_eq_gt.1 hgt)
+    cases hp : i.position j <;> simp_all
+
+section LinearOrder
+
+variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 
 instance : (toSetRel precedes : SetRel (NonemptyInterval T) _).IsTrans :=
   ⟨fun _ _ _ h₁ h₂ ↦ relation_mem_precedes.2

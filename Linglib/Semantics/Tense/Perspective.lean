@@ -78,6 +78,10 @@ the adverb's. -/
 def Restricted (A B : IntervalAlgebra) (π r th : NonemptyInterval T) : Prop :=
   π ~[IntervalAlgebra.toSetRel A] r ∧ r ≤ th ∧ π ~[IntervalAlgebra.toSetRel B] th
 
+theorem Restricted.mono {A' B' : IntervalAlgebra} (hA : A ≤ A') (hB : B ≤ B')
+    (h : Restricted A B π r th) : Restricted A' B' π r th :=
+  ⟨IntervalAlgebra.toSetRel_mono hA h.1, h.2.1, IntervalAlgebra.toSetRel_mono hB h.2.2⟩
+
 /-- On dense time, an adverb with cell `B` can restrict a reference with cell `A` for some
 perspective exactly when `B` meets the composite of containment with `A`. -/
 theorem exists_restricted_iff [DenselyOrdered T] [Nontrivial T] :
