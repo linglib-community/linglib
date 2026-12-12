@@ -28,4 +28,6 @@ open Tense
 /-- *then*, a time before or after the deictic centre. -/
 def then_ : DeicticAdverb := { form := "then", cell := ⟦present⟧ᶜ }
 
+theorem isDistal_then : then_.IsDistal := by decide
+
 end English.TemporalDeictic
