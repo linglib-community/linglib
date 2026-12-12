@@ -189,6 +189,31 @@ theorem paucal_mem_facultativeValues_of_dual_mem (c : Choices)
   revert d p gp f hd hp
   cases g <;> decide
 
+/-- The system with the facultative choices not taken. -/
+def withoutFacultative (c : Choices) : Finset Number :=
+  c.toSystem.filter (· ∉ c.facultativeValues)
+
+-- §2.3.3
+theorem exists_values_eq_withoutFacultative (c : Choices) :
+    ∃ s : Shape, s.values.toFinset = c.withoutFacultative := by
+  revert c
+  decide +kernel
+
+-- §2.3.3, Figures 2.8 to 2.12
+/-- Where a facultative value is not used the plural is, whichever choice comes before it: the
+Ngan'gityemerri trial gives way to the plural and not to the dual. -/
+theorem coarsen_withoutFacultative (c : Choices) :
+    ∀ v ∈ c.facultativeValues, Number.coarsen c.withoutFacultative v = .plural := by
+  revert c
+  decide +kernel
+
+/-- A referent's value in the system without the facultative choices is the coarsening of its
+value in the system with them. -/
+theorem coarsen_withoutFacultative_ofCard (c : Choices) (n : ℕ+) :
+    Number.coarsen c.withoutFacultative (Number.ofCard c.toSystem n) =
+      Number.ofCard c.withoutFacultative n :=
+  Number.coarsen_ofCard (fun _ hv _ ↦ (Finset.mem_filter.1 hv).1) n
+
 end Choices
 
 /-- Russian has singular and plural, both obligatory. -/
@@ -215,6 +240,12 @@ def ngangityemerri : Choices := { determinate := 2, facultative := 1 }
 /-- Larike has dual and trial, both facultative. -/
 def larike : Choices := { determinate := 2, facultative := 2 }
 
+-- Figures 2.8 and 2.9
+theorem withoutFacultative_ngangityemerri :
+    ngangityemerri.withoutFacultative = sanskrit.toSystem ∧
+      slovene.withoutFacultative = russian.toSystem := by
+  decide
+
 /-- Yimas has dual and paucal. -/
 def yimas : Choices := { determinate := 1, indeterminate := 1 }
 
@@ -234,8 +265,7 @@ def lihir : Choices := { determinate := 2, indeterminate := 1 }
 /-- Marshallese has Lihir's system with every choice facultative. -/
 def marshallese : Choices := { determinate := 2, indeterminate := 1, facultative := 3 }
 
-/-- Sursurunga has dual and two paucals; Figure 2.7 misprints the greater paucal as a greater
-plural, against §2.2.5 and the position of the branch. -/
+/-- Sursurunga has dual and two paucals, the paucal and greater paucal of §2.2.5. -/
 def sursurunga : Choices := { determinate := 1, indeterminate := 2 }
 
 /-- Mokilese has dual and a greater plural. -/
