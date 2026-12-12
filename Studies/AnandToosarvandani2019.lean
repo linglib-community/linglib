@@ -82,8 +82,8 @@ theorem not_restricted_now_past : ¬ Restricted Past.past.cell Demonstrative.now
 
 -- p. 31
 theorem not_restricted_then_remote : ¬ Restricted Past.remote.cell Demonstrative.then.cell a r J :=
-  fun ⟨hr, hle, hJ⟩ ↦ presup_then.1 hJ
-    ((NonemptyInterval.overlaps_of_le (IntervalAlgebra.mem_toSetRel_le.1 hr)).mono_left hle)
+  fun ⟨hr, hle, hJ⟩ ↦ not_ofPosition_of_overlaps English.TemporalDeictic.isDistal_then
+    (NonemptyInterval.overlaps_of_le (IntervalAlgebra.mem_toSetRel_le.1 hr)) hle hJ
 
 /-! ### The assessment time (section 4.2) -/
 

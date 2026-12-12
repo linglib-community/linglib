@@ -48,7 +48,7 @@ variable {W T : Type*} [LinearOrder T] {P Q : NonemptyInterval T → W → Prop}
 /-- The past tense with index `n` denotes the time of `n` where that time precedes the speech
 time, the time of the index `0`, and nothing elsewhere. -/
 abbrev Past (n : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
-  pronoun (IntervalAlgebra.toSetRel .precedes) n 0
+  indexical (IntervalAlgebra.toSetRel .precedes) n
 
 theorem past_eq_true_iff :
     (Past n).toTrivalent P g w = .true ↔ (g n).Precedes (g 0) ∧ P (g n) w := by
@@ -157,7 +157,7 @@ variable {R : SetRel (NonemptyInterval T) (NonemptyInterval T)} {t : NonemptyInt
 
 /-- The pro-form of an auxiliary denotes the time of its index and presupposes nothing. -/
 abbrev Proform (n : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterval T) :=
-  pronoun (IntervalAlgebra.toSetRel ⊤) n 0
+  indexical (IntervalAlgebra.toSetRel ⊤) n
 
 /-- A past tense linked to the time of a modal is undefined at each time of the modal that does
 not precede the speech time, so the linked tense is not the past tense. -/

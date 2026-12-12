@@ -74,10 +74,10 @@ variable {W T : Type*}
 to the utterance time, the time of the index `0`, in a position of `C`. The present and the past
 are the tenses of the cells `present` and `past`. -/
 abbrev tense [LT T] (C : PointAlgebra) (n : ℕ) : Definite (ℕ → T) W T :=
-  pronoun (toSetRel C) n 0
+  indexical (toSetRel C) n
 
 /-- The zero tense is a variable with no presupposition, bound by the next tense up. -/
-abbrev zeroTense [LT T] (n : ℕ) : Definite (ℕ → T) W T := pronoun (toSetRel ⊤) n 0
+abbrev zeroTense [LT T] (n : ℕ) : Definite (ℕ → T) W T := indexical (toSetRel ⊤) n
 
 /-- An out-of-the-blue context has no salient time but the utterance time, so every temporal
 variable resolves to it. -/
