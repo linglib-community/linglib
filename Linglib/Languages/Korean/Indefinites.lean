@@ -97,7 +97,7 @@ def nwukwuTunci : IndefinitePronoun := tunci Pronouns.nwukwu
 
 /-- The bare interrogatives used as indefinites. -/
 def interrogativeSeries : IndefinitePronoun.Series :=
-  ⟨"bare interrogative", Pronouns.quexistentials.image (⟨·⟩)⟩
+  .ofMarker "bare interrogative" (⟨·⟩) Pronouns.quexistentials
 
 /-- The *-nka*-series. -/
 def nkaSeries : IndefinitePronoun.Series :=
@@ -125,7 +125,7 @@ def tunciSeries : IndefinitePronoun.Series :=
 theorem isQuexistential :
     ∀ p ∈ Pronouns.quexistentials,
       p.IsQuexistential Pronouns.interrogatives interrogativeSeries.members :=
-  fun _ hp ↦ ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+  fun _ ↦ ProForm.isQuexistential_of_mem
 
 /-- The *-to*-series has a person member on the interrogative and one on *amu*. -/
 example : toSeries.forms .person = {"nwukwu-to", "amu salam-to"} := by

@@ -84,28 +84,33 @@ def ljuboj : IndefinitePronoun := { form := "ljuboj", ontology := {.determiner} 
 /-! ### The series -/
 
 /-- The *koe-* series, which has no member for an amount. -/
-def koeSeries : IndefinitePronoun.Series := ⟨"koe-", (interrogatives.erase skol'ko).image koe⟩
+def koeSeries : IndefinitePronoun.Series := .ofMarker "koe-" koe (interrogatives.erase skol'ko)
 
 /-- The *-to* series. -/
-def toSeries : IndefinitePronoun.Series := ⟨"-to", interrogatives.image to_⟩
+def toSeries : IndefinitePronoun.Series := .ofMarker "-to" to_ interrogatives
 
 /-- The *-nibud'* series. -/
-def nibudSeries : IndefinitePronoun.Series := ⟨"-nibud'", interrogatives.image nibud⟩
+def nibudSeries : IndefinitePronoun.Series := .ofMarker "-nibud'" nibud interrogatives
 
 /-- The *-libo* series, which has no member for an amount. -/
-def liboSeries : IndefinitePronoun.Series := ⟨"-libo", (interrogatives.erase skol'ko).image libo⟩
+def liboSeries : IndefinitePronoun.Series := .ofMarker "-libo" libo (interrogatives.erase skol'ko)
 
 /-- The *by to ni bylo* series, entered with its person and thing members. -/
 def byToNiByloSeries : IndefinitePronoun.Series :=
-  ⟨"by to ni bylo", ({kto, čto} : Finset _).image byToNiBylo⟩
+  .ofMarker "by to ni bylo" byToNiBylo ({kto, čto} : Finset _)
 
 /-- The negative series. -/
-def niSeries : IndefinitePronoun.Series := ⟨"ni-", interrogatives.image ni⟩
+def niSeries : IndefinitePronoun.Series := .ofMarker "ni-" ni interrogatives
 
 /-- The *ugodno* series, entered with its person and thing members. -/
-def ugodnoSeries : IndefinitePronoun.Series := ⟨"ugodno", ({kto, čto} : Finset _).image ugodno⟩
+def ugodnoSeries : IndefinitePronoun.Series := .ofMarker "ugodno" ugodno ({kto, čto} : Finset _)
 
 /-- The series of the determiner *ljuboj*. -/
 def ljubojSeries : IndefinitePronoun.Series := ⟨"ljuboj", {ljuboj}⟩
+
+/-- The *koe-* and *-libo* series have no form for an amount, their bases having none. -/
+example : koeSeries.forms .amount = ∅ ∧ liboSeries.forms .amount = ∅ :=
+  ⟨IndefinitePronoun.Series.forms_ofMarker_eq_empty_iff.2 (by decide),
+    IndefinitePronoun.Series.forms_ofMarker_eq_empty_iff.2 (by decide)⟩
 
 end Russian.Indefinites

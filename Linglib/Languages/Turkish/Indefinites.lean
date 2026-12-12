@@ -98,6 +98,6 @@ def herhangi (p : IndefinitePronoun) : IndefinitePronoun :=
 def herhangiBiri : IndefinitePronoun := herhangi biri
 
 /-- The *herhangi*-series. -/
-def herhangiSeries : IndefinitePronoun.Series := ⟨"herhangi", birSeries.members.image herhangi⟩
+def herhangiSeries : IndefinitePronoun.Series := .ofMarker "herhangi" herhangi birSeries.members
 
 end Turkish.Indefinites

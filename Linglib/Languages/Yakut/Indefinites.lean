@@ -61,16 +61,21 @@ def kimBayarar : IndefinitePronoun := bayarar kim
 /-! ### The series -/
 
 /-- The *ere* series. -/
-def ereSeries : IndefinitePronoun.Series := ⟨"ere", interrogatives.image ere⟩
+def ereSeries : IndefinitePronoun.Series := .ofMarker "ere" ere interrogatives
 
 /-- The *eme* series, which has no member for a manner or a determiner. -/
 def emeSeries : IndefinitePronoun.Series :=
-  ⟨"eme", ({kim, tuox, xanna, xahan} : Finset _).image eme⟩
+  .ofMarker "eme" eme ({kim, tuox, xanna, xahan} : Finset _)
 
 /-- The *da* series. -/
-def daSeries : IndefinitePronoun.Series := ⟨"da", interrogatives.image da⟩
+def daSeries : IndefinitePronoun.Series := .ofMarker "da" da interrogatives
 
 /-- The *bayarar* series. -/
-def bayararSeries : IndefinitePronoun.Series := ⟨"bayarar", interrogatives.image bayarar⟩
+def bayararSeries : IndefinitePronoun.Series := .ofMarker "bayarar" bayarar interrogatives
+
+/-- The *eme* series has no form for a manner or for a determiner, its bases having none. -/
+example : emeSeries.forms .manner = ∅ ∧ emeSeries.forms .determiner = ∅ :=
+  ⟨IndefinitePronoun.Series.forms_ofMarker_eq_empty_iff.2 (by decide),
+    IndefinitePronoun.Series.forms_ofMarker_eq_empty_iff.2 (by decide)⟩
 
 end Yakut.Indefinites

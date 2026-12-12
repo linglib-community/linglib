@@ -55,14 +55,14 @@ def dareDemo : IndefinitePronoun := demo Pronouns.dare
 
 /-- The *-ka* series. -/
 def kaSeries : IndefinitePronoun.Series :=
-  ⟨"-ka", ({dare, nani, doko, itsu, doo, ikura, ikutsu, dore} : Finset _).image ka⟩
+  .ofMarker "-ka" ka ({dare, nani, doko, itsu, doo, ikura, ikutsu, dore} : Finset _)
 
 /-- The *-mo* series, which has members only for a person, a thing, a place and a
 determiner. -/
-def moSeries : IndefinitePronoun.Series := ⟨"-mo", ({dare, nani, doko, dore} : Finset _).image mo⟩
+def moSeries : IndefinitePronoun.Series := .ofMarker "-mo" mo ({dare, nani, doko, dore} : Finset _)
 
 /-- The *-demo* series. -/
 def demoSeries : IndefinitePronoun.Series :=
-  ⟨"-demo", ({dare, nani, doko, itsu, doo, ikura, ikutsu, dore} : Finset _).image demo⟩
+  .ofMarker "-demo" demo ({dare, nani, doko, itsu, doo, ikura, ikutsu, dore} : Finset _)
 
 end Japanese.Indefinites
