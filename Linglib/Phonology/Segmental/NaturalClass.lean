@@ -24,6 +24,7 @@ representations.
 * `sharedSpecs S`: the feature values that every segment of `S` has.
 * `naturalClass d I`: the segments of `I` that include the matrix `d`.
 * `IsNaturalClass I S`: `S` is `extent A I` for some set `A` of feature values.
+* `realization? d I`: the one segment of `I` that includes the matrix `d`, if there is one.
 
 ## Main results
 
@@ -31,6 +32,11 @@ representations.
 * `isNaturalClass_iff`: `S` is a natural class of `I` exactly when
   `extent (sharedSpecs S) I = S`.
 * `IsNaturalClass.inter`: two natural classes meet in a natural class.
+* `sharedSpecs_pair`: what two segments share is the feature values of their meet.
+* `isNaturalClass_pair_iff`: two segments are a natural class exactly when they are the natural
+  class of their meet.
+* `realization?_setFeature_inf`: the meet of two such segments, with a feature on which they
+  differ set, is realized as the one with that value.
 
 ## Implementation notes
 
@@ -95,6 +101,21 @@ its members share them. -/
 theorem subset_extent_iff : S ⊆ extent A I ↔ S ⊆ I ∧ A ⊆ sharedSpecs S := by
   simp only [Finset.subset_iff (s₁ := S), mem_extent, forall_and, subset_sharedSpecs_iff]
 
+@[simp] theorem sharedSpecs_singleton (x : Segment) : sharedSpecs {x} = x.specs := by
+  ext ⟨f, v⟩; simp
+
+theorem sharedSpecs_union (S T : Finset Segment) :
+    sharedSpecs (S ∪ T) = sharedSpecs S ∩ sharedSpecs T := by
+  ext ⟨f, v⟩
+  simp only [mem_sharedSpecs, Finset.mem_union, Finset.mem_inter]
+  exact ⟨fun h ↦ ⟨fun x hx ↦ h x (.inl hx), fun x hx ↦ h x (.inr hx)⟩,
+    fun h x hx ↦ hx.elim (h.1 x) (h.2 x)⟩
+
+/-- What two segments share is the feature values of their meet. -/
+theorem sharedSpecs_pair (x y : Segment) : sharedSpecs {x, y} = (x ⊓ y).specs := by
+  rw [Finset.insert_eq, sharedSpecs_union, sharedSpecs_singleton, sharedSpecs_singleton,
+    Segment.specs_inf]
+
 theorem subset_extent_sharedSpecs (hS : S ⊆ I) : S ⊆ extent (sharedSpecs S) I :=
   subset_extent_iff.2 ⟨hS, subset_rfl⟩
 
@@ -127,6 +148,20 @@ members share the values of `d`. -/
 theorem subset_naturalClass_iff : S ⊆ naturalClass d I ↔ S ⊆ I ∧ d.specs ⊆ sharedSpecs S := by
   rw [naturalClass_eq_extent, subset_extent_iff]
 
+/-- The natural class of a matrix with one more value is the part of the natural class of the
+rest that has that value. -/
+theorem naturalClass_setFeature (h : d f = none) (v : Bool) (I : Finset Segment) :
+    naturalClass (d.setFeature f v) I = (naturalClass d I).filter (· f = some v) := by
+  ext x
+  simp only [mem_naturalClass, Finset.mem_filter, Segment.setFeature_le_iff h]
+  tauto
+
+/-- The natural class of the meet of two segments is the set of segments with what the two
+share. -/
+theorem naturalClass_inf (x y : Segment) (I : Finset Segment) :
+    naturalClass (x ⊓ y) I = extent (sharedSpecs {x, y}) I := by
+  rw [naturalClass_eq_extent, sharedSpecs_pair]
+
 /-- A set of segments is a natural class of the inventory `I` when it is the complete set of
 segments of `I` that have some set of feature values. -/
 def IsNaturalClass (I S : Finset Segment) : Prop := ∃ A, extent A I = S
@@ -151,11 +186,58 @@ theorem isNaturalClass_iff : IsNaturalClass I S ↔ extent (sharedSpecs S) I = S
 instance (I S : Finset Segment) : Decidable (IsNaturalClass I S) :=
   decidable_of_iff _ isNaturalClass_iff.symm
 
+/-- Two segments of an inventory are a natural class of it exactly when they are the natural
+class of their meet: an archisegment stands for its two alternants when no third segment has
+what the two share. -/
+theorem isNaturalClass_pair_iff {x y : Segment} :
+    IsNaturalClass I {x, y} ↔ naturalClass (x ⊓ y) I = {x, y} := by
+  rw [isNaturalClass_iff, naturalClass_inf]
+
 /-- Two natural classes meet in a natural class, that of their feature values together. -/
 theorem IsNaturalClass.inter (hS : IsNaturalClass I S) (hT : IsNaturalClass I T) :
     IsNaturalClass I (S ∩ T) := by
   obtain ⟨A, rfl⟩ := hS
   obtain ⟨B, rfl⟩ := hT
   exact ⟨A ∪ B, extent_union A B I⟩
+
+/-! ### Realization -/
+
+/-- The realization of a feature matrix `d` in an inventory `I` is the segment of `I` that
+includes `d`, if exactly one does. An underspecified segment whose missing values have been
+supplied is pronounced as its realization. -/
+def realization? (d : Segment) (I : Finset Segment) : Option Segment :=
+  if h : (naturalClass d I).card = 1 then
+    some ((naturalClass d I).choose (fun _ ↦ True) <| by
+      simpa using (Finset.singleton_iff_unique_mem _).1 (Finset.card_eq_one.1 h))
+  else none
+
+/-- A matrix is realized as `x` exactly when its natural class is `x` alone. -/
+theorem realization?_eq_some_iff : realization? d I = some x ↔ naturalClass d I = {x} := by
+  unfold realization?
+  split_ifs with h
+  · obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h
+    have hc := Finset.choose_mem (fun _ ↦ True) (naturalClass d I) <| by
+      simpa using (Finset.singleton_iff_unique_mem _).1 (Finset.card_eq_one.1 h)
+    rw [Option.some_inj, Finset.mem_singleton.1 ((Finset.ext_iff.1 ha _).1 hc), ha,
+      Finset.singleton_inj]
+  · exact ⟨nofun, fun hx ↦ absurd (hx ▸ Finset.card_singleton x) h⟩
+
+theorem mem_of_realization?_eq_some (h : realization? d I = some x) : x ∈ I :=
+  naturalClass_subset d I (realization?_eq_some_iff.1 h ▸ Finset.mem_singleton_self x)
+
+theorem le_of_realization?_eq_some (h : realization? d I = some x) : d ≤ x :=
+  (mem_naturalClass.1 (realization?_eq_some_iff.1 h ▸ Finset.mem_singleton_self x)).2
+
+/-- When two segments are the natural class of their meet and differ on a feature, the meet with
+that feature set is realized as the one with that value: the archisegment of an alternation is
+realized as an alternant once the alternating feature is supplied. -/
+theorem realization?_setFeature_inf {x y : Segment} (h : naturalClass (x ⊓ y) I = {x, y})
+    (hx : x f = some v) (hy : y f = some !v) :
+    realization? ((x ⊓ y).setFeature f v) I = some x := by
+  have hne : x f ≠ y f := by rw [hx, hy]; cases v <;> decide
+  rw [realization?_eq_some_iff, naturalClass_setFeature (Segment.inf_apply_of_ne hne), h,
+    Finset.filter_insert, ite_eq_left hx, Finset.filter_singleton,
+    ite_eq_right (by rw [hy]; cases v <;> decide)]
+  rfl
 
 end Phonology

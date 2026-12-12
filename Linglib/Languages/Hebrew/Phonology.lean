@@ -7,27 +7,31 @@ public import Linglib.Phonology.Segmental.NaturalClass
 /-!
 # Modern Hebrew phonology
 
-This file defines the 20 consonants and five vowels of Modern Hebrew, as in PHOIBLE's
-inventory 2449 of Israeli Hebrew, as segments named by their IPA symbols, with feature values
-from the PHOIBLE chart.
+Modern Hebrew has 20 consonants and five vowels in PHOIBLE's inventory 2449 of Israeli Hebrew.
+They are segments named by their IPA symbols, with feature values from the PHOIBLE chart.
 
 The stops /b/, /k/ and /p/ alternate with the fricatives /v/, /x/ and /f/ in native words, but
 only where the root consonant is the historical ב, כ or פ; the /k/ of ק and the /v/ of ו never
 alternate. The alternating consonant of a root is the archisegment `B`, `K` or `P`, the meet of
-its two alternants, which leaves continuancy and the features that go with it unspecified; a
-spirantization rule fills them in.
+its two alternants, which leaves continuancy and the features that go with it unspecified. Once
+continuancy is supplied, the archisegment is realized as the one consonant that includes it.
 
 ## Main definitions
 
 * `b`, `d`, …, `ʔ`: the consonants, and `consonants`, the set of them.
 * `a`, `ɛ`, `i`, `o`, `u`: the vowels, and `vowels`, the set of them.
 * `B`, `K`, `P`: the archisegments of the alternating stops.
+* `radicals`: the consonants and the archisegments, the segments a root is made of.
 
 ## Main results
 
-* `heb_phonemes_map`: the consonants and vowels are the segments of inventory 2449's phonemes.
-* `unspecified_continuant`: the archisegments, and only they, leave continuancy unspecified.
-* `naturalClass_setFeature_continuant`: each archisegment has one stop and one fricative.
+* `consonants_union_vowels`: the consonants and vowels are the segments of inventory 2449.
+* `filter_isVowel_segments`: the vowels are the segments of the inventory that are vowels.
+* `continuant_eq_none_iff`: the archisegments are the radicals unspecified for continuancy.
+* `naturalClass_B`, `naturalClass_K`, `naturalClass_P`: the natural class of an archisegment
+  among the consonants is its two alternants.
+* `realization?_B_false` and the like: with continuancy supplied, an archisegment is realized
+  as its stop or its fricative.
 
 ## References
 
@@ -122,12 +126,20 @@ def u : Segment := .ofChart .«u»
 /-- The vowels of Modern Hebrew. -/
 def vowels : Finset Segment := ⟨↑[a, «ɛ», i, o, u], by decide +kernel⟩
 
-/-- The consonants and vowels, in the order of PHOIBLE's inventory 2449, are the segments of its
-phonemes. -/
-theorem heb_phonemes_map :
-    Inventories.IsraeliHebrew.heb.phonemes.map (Segment.ofChart ·.features) =
-      [b, d, f, h, j, k, l, m, n, p, s, t, ts, v, x, z, «ɡ», «ʁ», «ʃ», «ʔ», a, i, o, u, «ɛ»] :=
-  rfl
+/-- The consonants and vowels are the segments of the phonemes of PHOIBLE's inventory 2449. -/
+theorem consonants_union_vowels :
+    consonants ∪ vowels = Inventories.IsraeliHebrew.heb.segments := by
+  decide +kernel
+
+/-- The vowels are the segments of the inventory that are vowels. -/
+theorem filter_isVowel_segments :
+    Inventories.IsraeliHebrew.heb.segments.filter (·.IsVowel) = vowels := by
+  decide +kernel
+
+/-- The consonants are the segments of the inventory that are not vowels. -/
+theorem filter_not_isVowel_segments :
+    Inventories.IsraeliHebrew.heb.segments.filter (¬ ·.IsVowel) = consonants := by
+  decide +kernel
 
 /-! ### The alternating stops -/
 
@@ -140,22 +152,51 @@ def K : Segment := k ⊓ x
 /-- The archisegment of the alternating פ, the meet of /p/ and /f/. -/
 def P : Segment := p ⊓ f
 
-/-- The archisegments leave continuancy unspecified, and every consonant and vowel specifies
-it. -/
-theorem unspecified_continuant :
-    (∀ x ∈ [B, K, P], x .continuant = none) ∧
-      ∀ x ∈ consonants ∪ vowels, ¬x .continuant = none := by
+/-- The radicals, the segments a consonantal root is made of: the consonants and the
+archisegments of the alternating stops. -/
+def radicals : Finset Segment := consonants ∪ {B, K, P}
+
+/-- The archisegments are the radicals that leave continuancy unspecified. -/
+theorem continuant_eq_none_iff :
+    ∀ c ∈ radicals, c .continuant = none ↔ c ∈ ({B, K, P} : Finset Segment) := by
   decide +kernel
 
-/-- Each archisegment has one stop and one fricative among the consonants, since with continuancy
-set `B`, `K` and `P` pick out /b/ and /v/, /k/ and /x/, /p/ and /f/. -/
-theorem naturalClass_setFeature_continuant :
-    naturalClass (B.setFeature .continuant false) consonants = {b} ∧
-      naturalClass (B.setFeature .continuant true) consonants = {v} ∧
-      naturalClass (K.setFeature .continuant false) consonants = {k} ∧
-      naturalClass (K.setFeature .continuant true) consonants = {x} ∧
-      naturalClass (P.setFeature .continuant false) consonants = {p} ∧
-      naturalClass (P.setFeature .continuant true) consonants = {f} := by
-  decide +kernel
+/-- No consonant but /b/ and /v/ has what the two share. -/
+theorem naturalClass_B : naturalClass B consonants = {b, v} := by decide +kernel
+
+/-- No consonant but /k/ and /x/ has what the two share. -/
+theorem naturalClass_K : naturalClass K consonants = {k, x} := by decide +kernel
+
+/-- No consonant but /p/ and /f/ has what the two share. -/
+theorem naturalClass_P : naturalClass P consonants = {p, f} := by decide +kernel
+
+/-! ### Realization
+
+With continuancy supplied, an archisegment is realized among the consonants as its stop or its
+fricative. Each result is an instance of `realization?_setFeature_inf`. -/
+
+theorem realization?_B_false : realization? (B.setFeature .continuant false) consonants = some b :=
+  realization?_setFeature_inf naturalClass_B rfl rfl
+
+theorem realization?_B_true : realization? (B.setFeature .continuant true) consonants = some v := by
+  rw [B, inf_comm]
+  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_B)
+    rfl rfl
+
+theorem realization?_K_false : realization? (K.setFeature .continuant false) consonants = some k :=
+  realization?_setFeature_inf naturalClass_K rfl rfl
+
+theorem realization?_K_true : realization? (K.setFeature .continuant true) consonants = some x := by
+  rw [K, inf_comm]
+  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_K)
+    rfl rfl
+
+theorem realization?_P_false : realization? (P.setFeature .continuant false) consonants = some p :=
+  realization?_setFeature_inf naturalClass_P rfl rfl
+
+theorem realization?_P_true : realization? (P.setFeature .continuant true) consonants = some f := by
+  rw [P, inf_comm]
+  exact realization?_setFeature_inf (by rw [inf_comm, Finset.pair_comm]; exact naturalClass_P)
+    rfl rfl
 
 end Hebrew.Phonology

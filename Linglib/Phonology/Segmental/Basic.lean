@@ -37,6 +37,7 @@ segments do.
 
 ## Main results
 
+* `Segment.specs_inf`: the meet of two segments has the feature values that both have.
 * `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
   has that value and includes the rest.
 * `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
@@ -123,6 +124,18 @@ instance : SemilatticeInf Segment where
 
 theorem inf_apply (s t : Segment) (f : Feature) : (s ⊓ t) f = if s f = t f then s f else none :=
   rfl
+
+/-- The meet of two segments has the feature values that both have. -/
+theorem specs_inf (s t : Segment) : (s ⊓ t).specs = s.specs ∩ t.specs := by
+  ext ⟨f, v⟩
+  simp only [mem_specs, inf_apply, Finset.mem_inter]
+  split_ifs with h
+  · exact ⟨fun hs ↦ ⟨hs, h ▸ hs⟩, And.left⟩
+  · exact ⟨nofun, fun ⟨hs, ht⟩ ↦ absurd (hs.trans ht.symm) h⟩
+
+/-- The meet of two segments is unspecified for a feature on which they differ. -/
+theorem inf_apply_of_ne (h : s f ≠ t f) : (s ⊓ t) f = none := by
+  rw [inf_apply, ite_eq_right h]
 
 /-- Including a matrix with one more value is having that value and including the rest. -/
 @[simp] theorem setFeature_le_iff (h : d f = none) :
