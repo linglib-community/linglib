@@ -266,8 +266,9 @@ theorem naturalClass_A : naturalClass A vowels = {a, ä} := by decide
 theorem back_A : A .back = none := by decide
 
 /-- The suffix vowel with [back] filled in is /ɑ/ or /æ/. -/
-theorem setFeature_back_A : A.setFeature .back true = a ∧ A.setFeature .back false = ä := by
-  decide
+theorem setFeature_back_A : A.setFeature .back true = a ∧ A.setFeature .back false = ä :=
+  ⟨Segment.setFeature_inf_eq_left (by decide) (by decide),
+    Segment.setFeature_inf_eq_right (by decide) (by decide)⟩
 
 /-- A back stem vowel is the source of harmony, also across a following neutral vowel. A front
 harmonic vowel is the source of front harmony, and a stem of neutral vowels has no source,

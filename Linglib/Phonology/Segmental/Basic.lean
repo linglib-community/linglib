@@ -39,6 +39,8 @@ segments do.
 
 * `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
   has that value and includes the rest.
+* `Segment.setFeature_inf_eq_left`: the meet of two segments that differ in one feature, with
+  that feature set, is one of the two.
 * `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
 * `Segment.isLUB_or`: the change of a segment by a matrix it is not distinct from is their join.
 * `Segment.bddAbove_pair_iff`: two segments are included in one segment exactly when no feature
@@ -207,6 +209,21 @@ theorem not_distinct_iff_le (hs : ∀ f, s f ≠ none) : ¬ Distinct d s ↔ d �
 @[simp] theorem setFeature_apply_of_ne (h : f ≠ g) (s : Segment) (v : Bool) :
     (s.setFeature f v) g = s g :=
   Function.update_of_ne (Ne.symm h) _ _
+
+/-- When two segments agree on every feature but one, their meet with that feature set to the
+value of the first is the first: an archisegment of two segments that differ in one feature,
+with that feature supplied, is one of the two. -/
+theorem setFeature_inf_eq_left (h : ∀ g, g ≠ f → s g = t g) (hs : s f = some v) :
+    (s ⊓ t).setFeature f v = s := by
+  refine ext' fun g ↦ ?_
+  obtain rfl | hne := eq_or_ne f g
+  · rw [setFeature_apply_self, hs]
+  · rw [setFeature_apply_of_ne hne, inf_apply, ite_eq_left (h g hne.symm)]
+
+theorem setFeature_inf_eq_right (h : ∀ g, g ≠ f → s g = t g) (ht : t f = some v) :
+    (s ⊓ t).setFeature f v = t := by
+  rw [inf_comm]
+  exact setFeature_inf_eq_left (fun g hg ↦ (h g hg).symm) ht
 
 /-- Setting a feature changes no value on a set of features that lacks it. -/
 theorem eqOn_setFeature (hf : f ∉ C) (s : Segment) (v : Bool) :
