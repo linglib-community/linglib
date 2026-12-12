@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Basic
 A measure that charges every point is strictly monotone on the sets of finite measure.
 The measure of the range of an injective map out of a countable type is the sum of the measures of
 the image points, and a measure on `Option α` is its mass at `none` plus its mass on the range of
-`some`; an integral over `Option α` [splits the same way](##MeasureTheory.lintegral_option).
+`some`.
 `[UPSTREAM]` candidates for `Mathlib/MeasureTheory/Measure/Basic.lean`.
 -/
 
@@ -44,22 +44,5 @@ theorem measure_lt_measure_of_ssubset [MeasurableSingletonClass α] {μ : Measur
 theorem measure_singleton_none_add_measure_range_some (μ : Measure (Option α)) :
     μ {none} + μ (range some) = μ univ := by
   rw [← compl_range_some, add_comm, measure_add_measure_compl measurableSet_range_some]
-
-/-- An integral over `Option α` is the term at `none` plus the sum of the terms at each
-`some a`. -/
-theorem lintegral_option [Countable α] [MeasurableSingletonClass α] (μ : Measure (Option α))
-    (f : Option α → ℝ≥0∞) :
-    ∫⁻ o, f o ∂μ = f none * μ {none} + ∑' a, f (some a) * μ {some a} := by
-  have h : ∑' o : Option α, (if o = none then 0 else f o * μ {o}) =
-      ∑' a, f (some a) * μ {some a} := by
-    rw [← (Option.some_injective α).tsum_eq (f := fun o ↦ if o = none then 0 else f o * μ {o})]
-    · simp
-    · intro o ho
-      cases o with
-      | none => simp at ho
-      | some a => exact mem_range_self a
-  rw [lintegral_countable', tsum_eq_add_tsum_ite none]
-  congr 1
-  convert h
 
 end MeasureTheory
