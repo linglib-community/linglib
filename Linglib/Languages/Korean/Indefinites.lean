@@ -30,10 +30,6 @@ member of each. The members are those of Haspelmath's table, with *amu salam-to*
 ## Main results
 
 * `Korean.Indefinites.isQuexistential`: each interrogative is a quexistential.
-* `Korean.Indefinites.forms_toSeries_person`, `forms_toSeries_thing`: the *-to*-series has a
-  person member on the interrogative and on *amu*, and a thing member on *amu* alone.
-* `Korean.Indefinites.forms_nkaSeries_eq_empty_iff`: the *-nka*-series lacks a member for a
-  property and for a determiner.
 
 ## Implementation notes
 
@@ -132,15 +128,15 @@ theorem isQuexistential :
   fun _ hp ↦ ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
 
 /-- The *-to*-series has a person member on the interrogative and one on *amu*. -/
-theorem forms_toSeries_person : toSeries.forms .person = {"nwukwu-to", "amu salam-to"} := by
+example : toSeries.forms .person = {"nwukwu-to", "amu salam-to"} := by
   decide
 
 /-- The *-to*-series has a thing member on *amu* and none on the interrogative. -/
-theorem forms_toSeries_thing : toSeries.forms .thing = {"amu kes-to"} := by
+example : toSeries.forms .thing = {"amu kes-to"} := by
   decide
 
 /-- The *-nka*-series has no member for a property or for a determiner. -/
-theorem forms_nkaSeries_eq_empty_iff :
+example :
     ∀ c ∈ ({.person, .thing, .property, .place, .time, .determiner} :
         Finset ProForm.OntologicalCategory),
       nkaSeries.forms c = ∅ ↔ c = .property ∨ c = .determiner := by
