@@ -1,42 +1,59 @@
 module
 
-public import Mathlib.ModelTheory.Complexity
-public import Mathlib.Basic.Finite.Sigma
-public import Mathlib.Basic.Finite.Sum
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.ModelTheory.Bundled
-public import Mathlib.Data.Set.Card
-public import Mathlib.Data.Set.Finite.Lattice
-public import Linglib.Semantics.Quantifier.Individual
 public import Linglib.Semantics.Quantifier.Polyadic
+public import Mathlib.Data.Set.Card
 public import Mathlib.ModelTheory.Graph
+public import Mathlib.Order.Setoid.Basic
 public import Studies.KeenanStavi1986
 
 /-!
 # Keenan (2026): The Logical Structure of English Quantifiers
 
-Keenan's classes of determiner denotations are invariance classes, each the power set of what it
-depends on (`Det.invariants`). The intersective and co-intersective ones [generate the conservative
-ones](##generateCompleteBoolean_iff_conservative) and are the only ones [reducible to a
-quantification over all individuals](##sortallyReducible_iff). Object quantifiers outrun them: [the
-Boolean functions of accusative individuals are the accusative
-extensions](##generateCompleteBoolean_acc_individual_iff), [a condition that is the two anaphor
-conditions together](##aec_iff_aac_and_isPredicateAnaphor). *Different students answered different
-questions* is [beyond the Frege boundary on an exact range](##reducible_diffDiff_iff), and (56) has
-only infinite models.
+A determiner denotation is *sortally reducible* when its value at a restrictor `A` and a scope `B`
+is its value at the universe and a Boolean function of `A` and `B`, so that it needs no restrictor.
+
+An object quantifier maps a binary relation `R` to a set of individuals. It satisfies the
+*Accusative Extensions Condition* when membership of `a` in its value depends only on the row
+`{y | R a y}`, and the *Accusative Anaphor Condition* when it depends only on `a` and its row; it
+is a *predicate anaphor* when, on each relation, it depends only on the row. Each condition says
+that the kernel of a map on pairs of a relation and an individual refines the kernel of membership.
+
+*Different students answered different questions* holds of sets `A` and `B` and a relation when
+distinct members of `A` have distinct rows within `B`.
+
+## Main results
+
+* `Keenan2026.generateCompleteBoolean_iff_conservative`: the closure of the intersective and
+  co-intersective denotations under complements and arbitrary joins is the conservative ones.
+* `Keenan2026.sortallyReducible_iff`: a conservative denotation is sortally reducible if and only
+  if it is intersective or co-intersective.
+* `Keenan2026.generateCompleteBoolean_acc_individual_iff`: the object quantifiers generated from
+  the accusative extensions of the individuals are those satisfying the Accusative Extensions
+  Condition, which are the accusative extensions of the subject quantifiers.
+* `Keenan2026.aec_iff_aac_and_isPredicateAnaphor`: the Accusative Extensions Condition is the
+  Accusative Anaphor Condition together with being a predicate anaphor.
+* `Keenan2026.reducible_diffDiff_iff`: the sets `A` and `B` at which *different ... different* is
+  an iteration of two quantifiers.
+* `Keenan2026.infinite_of_realize`: three sentences with one two-place predicate that have only
+  infinite models.
 
 ## Implementation notes
 
-The complete Boolean closure is the inductive `GenerateCompleteBoolean` in place of the stages of
-(24). A Boolean function of two variables is `Prop → Prop → Prop`, of which only the
-four values on truth values matter. `diffDiff` is the displayed (59), without the condition added
-in prose that there be at least two members of the restrictor; that case is the first disjunct of
-`reducible_diffDiff_iff`. That theorem sharpens [keenan-1992]'s Example 2, which asks only that both
-sets have two members: with more members of the restrictor than subsets of the second set the
-function is constantly false, hence reducible, and its proof's relation witnesses only three
-pupils. The accusative extension and the two tests for reducibility, stated in that paper, are in
-`Quantifier.Polyadic`. Sizes are `Set.ncard`, as in `Quantifier/Counting`, so the determiners
-counting with them are meant for finite sets.
+The complete Boolean closure is an inductive predicate in place of the union of stages of (24). A
+Boolean function of two variables is a function `Prop → Prop → Prop`, of which only the four values
+on truth values matter.
+
+The function for *different ... different* is the displayed (59), without the condition added in
+prose that the restrictor have two members; with fewer it is constantly true. The reducibility
+result has three conditions: two members of the restrictor, two members of the second set, and an
+embedding of the restrictor into the subsets of the second set, without which the function is
+constantly false.
+
+The source displays no truth conditions for (55b). The function here compares the subject with
+every other member of the first set and requires the subject to be a member.
+
+Proportionality, as in Def. 14, constrains only nonempty restrictors. Sizes are `Set.ncard`, so
+the determiners counting with them are meant for finite sets.
 
 ## TODO
 
@@ -161,7 +178,7 @@ theorem conservative_moreThanC (C : Set α) : (moreThanC C).Conservative := fun 
 
 theorem not_asManyAsC_iff {C A B : Set α} : ¬ asManyAsC C A B ↔ moreThanC C A B := not_le
 
--- Against "Proportional Ds are conservative"
+-- Def. 14 leaves the empty restrictor free
 theorem exists_proportional_not_conservative [Nonempty α] :
     ∃ d : Det α, d.Proportional ∧ ¬ d.Conservative := by
   refine ⟨fun A B ↦ A = ∅ ∧ B = ∅, fun A B A' B' h h' _ ↦ ?_, fun h ↦ ?_⟩
@@ -198,8 +215,8 @@ def coIntersectiveOrderIso : invariants (fun p : Set α × Set α ↦ p.1 \ p.2)
 private theorem ncard_coIntersective :
     {d : Det α | d.CoIntersective}.ncard = 2 ^ 2 ^ Fintype.card α := by
   rw [ncard_eq_card (f := fun p ↦ p.1 \ p.2) (P := Det.CoIntersective) fun _ ↦ .rfl,
-    card_invariants fun T ↦ ⟨(Set.univ, Tᶜ), by simp⟩, Nat.card_eq_fintype_card (α := Set α),
-    Fintype.card_set]
+    Nat.card_congr (coIntersectiveOrderIso.trans Set.memOrderIso.symm).toEquiv,
+    Nat.card_eq_fintype_card, Fintype.card_set, Fintype.card_set]
 
 -- Under Theorem 4: `2 ^ 2 ^ n + 2 ^ 2 ^ n - 2` functions are intersective or co-intersective.
 theorem ncard_intersective_or_coIntersective :
@@ -233,7 +250,7 @@ private theorem ncard_intersectionCondition :
   rw [ncard_eq_card h, card_invariants fun p ↦ ⟨(p.1.2, p.1.1),
     Subtype.ext (Prod.ext rfl (Set.inter_eq_left.2 p.2))⟩, KeenanStavi1986.card_nested]
 
--- Against 1020: the Theorem and Proposition of [zuber-keenan-2019] Section IV
+-- The Theorem and Proposition of [zuber-keenan-2019] Section IV
 theorem ncard_conservative_or_intersectionCondition :
     {d : Det α | d.Conservative ∨ d.IntersectionCondition}.ncard + 2 ^ 2 ^ Fintype.card α =
       2 * 2 ^ 3 ^ Fintype.card α := by
@@ -280,33 +297,64 @@ theorem aec_iff_exists_acc : AEC F ↔ ∃ Q : Quantifier α, F = acc Q :=
       fun ⟨w, ha⟩ ↦ (h (fun _ ↦ R x) R w x rfl).1 ha⟩⟩,
     fun ⟨Q, h⟩ ↦ h ▸ aec_acc Q⟩
 
+theorem aec_iff_ker_le : AEC F ↔
+    Setoid.ker (fun (R, a) ↦ R a : (α → α → Prop) × α → α → Prop) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ propext (h R S a b e), fun h R S a b e ↦
+    iff_of_eq (h (x := (R, a)) (y := (S, b)) e)⟩
+
+theorem aac_iff_ker_le : AAC F ↔
+    Setoid.ker (fun (R, a) ↦ (a, R a) : (α → α → Prop) × α → α × (α → Prop)) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ by
+      obtain ⟨rfl, e⟩ := Prod.mk.inj e
+      exact propext (h a R S e),
+    fun h a R S e ↦ iff_of_eq (h (x := (R, a)) (y := (S, a)) (Prod.ext rfl e))⟩
+
+theorem isPredicateAnaphor_iff_ker_le : IsPredicateAnaphor F ↔
+    Setoid.ker (fun (R, a) ↦ (R, R a) : (α → α → Prop) × α → (α → α → Prop) × (α → Prop)) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ by
+      obtain ⟨rfl, e⟩ := Prod.mk.inj e
+      exact propext (h R a b e),
+    fun h R a b e ↦ iff_of_eq (h (x := (R, a)) (y := (R, b)) (Prod.ext rfl e))⟩
+
+/-- Two pairs of a function and an argument have the same value exactly when they are linked by
+steps that keep the value and either the argument or the function. -/
+theorem ker_apply_eq_sup {β : Type*} :
+    Setoid.ker (fun (R, a) ↦ R a : (α → β) × α → β) =
+      Setoid.ker (fun (R, a) ↦ (a, R a) : (α → β) × α → α × β) ⊔
+        Setoid.ker (fun (R, a) ↦ (R, R a) : (α → β) × α → (α → β) × β) := by
+  classical
+  refine le_antisymm (fun ⟨R, a⟩ ⟨S, b⟩ e ↦ ?_)
+    (sup_le (fun _ _ e ↦ (Prod.mk.inj e).2) fun _ _ e ↦ (Prod.mk.inj e).2)
+  have h₁ : update R b (R a) a = R a := by by_cases hab : a = b <;> simp [hab]
+  have h₂ : update R b (R a) b = S b := by simpa using e
+  refine Setoid.trans' _ (y := (update R b (R a), b))
+    (Setoid.trans' _ (y := (update R b (R a), a)) ?_ ?_) ?_
+  · exact le_sup_left (a := Setoid.ker _) (show (a, R a) = (a, update R b (R a) a) by rw [h₁])
+  · exact le_sup_right (b := Setoid.ker _)
+      (show (update R b (R a), update R b (R a) a) = (update R b (R a), update R b (R a) b) by
+        rw [h₁, update_self])
+  · exact le_sup_left (a := Setoid.ker _) (show (b, update R b (R a) b) = (b, S b) by rw [h₂])
+
 /-- The Accusative Extensions Condition is the Accusative Anaphor Condition together with
 Def. 20. So a proper accusative anaphor is never a predicate anaphor. -/
 theorem aec_iff_aac_and_isPredicateAnaphor : AEC F ↔ AAC F ∧ IsPredicateAnaphor F := by
-  classical
-  refine ⟨fun h ↦ ⟨fun _ _ _ e ↦ h _ _ _ _ e, fun _ _ _ e ↦ h _ _ _ _ e⟩, ?_⟩
-  rintro ⟨h, h'⟩ R S a b e
-  have h₁ : update R b (R a) a = R a := by by_cases hab : a = b <;> simp [hab]
-  have h₂ : update R b (R a) b = S b := by simp [e]
-  rw [h a _ _ h₁.symm, h' (update R b (R a)) a b (by rw [h₁, update_self]), h b _ _ h₂]
+  rw [aec_iff_ker_le, aac_iff_ker_le, isPredicateAnaphor_iff_ker_le, ker_apply_eq_sup, sup_le_iff]
 
 /-- The object functions generated from the accusative extensions of the individuals by complements
-and arbitrary joins are exactly those satisfying the Accusative Extensions Condition. So (41): the
-denotable objects failing that condition, such as *himself*, are not Boolean functions of
-individuals. -/
+and arbitrary joins are exactly those satisfying the Accusative Extensions Condition: the accusative
+extension commutes with the Boolean operations, and every subject quantifier is generated from the
+individuals. So (41): the denotable objects failing that condition, such as *himself*, are not
+Boolean functions of individuals. -/
 theorem generateCompleteBoolean_acc_individual_iff :
     GenerateCompleteBoolean (Set.range fun b : α ↦ acc (individual b)) F ↔ AEC F := by
-  rw [generateCompleteBoolean_iff_forall_mem_iff (Set.curryOrderIso _ _)]
-  refine ⟨fun h R S a b e ↦ h (w := (R, a)) (v := (S, b)) ?_, fun h ↦ ?_⟩
-  · rintro _ ⟨c, rfl⟩
-    exact iff_of_eq (congrFun e c)
-  · exact fun ⟨R, a⟩ ⟨S, b⟩ e ↦ h R S a b (funext fun c ↦ propext (e _ ⟨c, rfl⟩))
-
--- Theorem 10
-theorem acc_injective [Nonempty α] : Injective (acc : Quantifier α → _) := fun P Q h ↦
-  funext fun A ↦ by
-    obtain ⟨a⟩ := ‹Nonempty α›
-    simpa [acc, Set.ext_iff] using congrArg (a ∈ ·) (congrFun h fun x y ↦ (x, y) ∈ Set.univ ×ˢ A)
+  rw [show (Set.range fun b : α ↦ acc (individual b)) = accHom '' Set.range individual from
+    Set.range_comp (⇑(accHom (α := α))) individual, generateCompleteBoolean_image_iff,
+    aec_iff_exists_acc]
+  exact ⟨fun ⟨Q, _, h⟩ ↦ ⟨Q, h.symm⟩,
+    fun ⟨Q, h⟩ ↦ ⟨Q, generateCompleteBoolean_individual Q, h.symm⟩⟩
 
 /-- (47): the reflexive. -/
 def self (R : α → α → Prop) : Set α := {a | R a a}
@@ -374,7 +422,7 @@ variable {A B : Set α}
 what they bear the relation to in `B`. -/
 def diffDiff (A B : Set α) (R : α → α → Prop) : Prop := A.InjOn fun a ↦ {y | R a y} ∩ B
 
--- (61), *No two students answered the same questions*, is (59) itself
+-- (59) as displayed: no two members of `A` have the same row in `B`
 theorem diffDiff_iff_forall_ne {R : α → α → Prop} :
     diffDiff A B R ↔ ∀ a ∈ A, ∀ a' ∈ A, a ≠ a' → {y | R a y} ∩ B ≠ {y | R a' y} ∩ B :=
   ⟨fun h _ ha _ ha' hne e ↦ hne (h ha ha' e), fun h _ ha _ ha' e ↦ by_contra fun hne ↦

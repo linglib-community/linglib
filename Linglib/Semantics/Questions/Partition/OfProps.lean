@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Questions.Partition.Basic
-public import Linglib.Core.Order.GenerateCompleteBoolean
+public import Linglib.Core.Order.BooleanSubalgebra
 public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.SupClosed
 

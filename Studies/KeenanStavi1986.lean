@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.BooleanSubalgebra
 public import Linglib.Semantics.Quantifier.Invariants
 public import Linglib.Semantics.Quantifier.Counting
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -410,24 +411,18 @@ theorem sizes_eq_iff [Fintype α] {R T R' T' : Set α} :
       Nat.card R = Nat.card R' ∧ Nat.card ↥(R ∩ T) = Nat.card ↥(R' ∩ T') := by
   simp [sizes, Subtype.ext_iff, Prod.ext_iff, Fin.ext_iff]
 
-theorem logical_congr [Fintype α] {f : Det α} (hc : Conservative f) (hq : QuantityInvariant f)
-    {R T R' T' : Set α} (hR : Nat.card R = Nat.card R')
-    (hRT : Nat.card ↥(R ∩ T) = Nat.card ↥(R' ∩ T')) : f R T ↔ f R' T' := by
-  refine Det.iff_of_ncard_eq hc hq ?_ hRT
+theorem sizes_eq_iff_ncard [Fintype α] {R T R' T' : Set α} :
+    sizes (R, T) = sizes (R', T') ↔
+      ((R \ T).ncard, (R ∩ T).ncard) = ((R' \ T').ncard, (R' ∩ T').ncard) := by
   have d := Set.ncard_inter_add_ncard_sdiff_eq_ncard R T
   have d' := Set.ncard_inter_add_ncard_sdiff_eq_ncard R' T'
-  change R.ncard = R'.ncard at hR
-  change (R ∩ T).ncard = (R' ∩ T').ncard at hRT
+  rw [sizes_eq_iff, Prod.mk.injEq]
+  change R.ncard = R'.ncard ∧ (R ∩ T).ncard = (R' ∩ T').ncard ↔ _
   omega
 
 @[simp] theorem mem_logicalSubalgebra [Fintype α] {f : Det α} :
-    f ∈ logicalSubalgebra ↔ Conservative f ∧ QuantityInvariant f := by
-  refine ⟨fun h ↦ ⟨fun R T ↦ h _ _ _ _ (sizes_eq_iff.2 ⟨rfl, ?_⟩), fun σ R T ↦
-    h _ _ _ _ (sizes_eq_iff.2 ⟨?_, ?_⟩)⟩, fun ⟨hc, hq⟩ R T R' T' e ↦
-      logical_congr hc hq (sizes_eq_iff.1 e).1 (sizes_eq_iff.1 e).2⟩
-  · rw [← Set.inter_assoc, Set.inter_self]
-  · exact Nat.card_congr (σ.subtypeEquiv fun _ ↦ Iff.rfl)
-  · exact Nat.card_congr (σ.subtypeEquiv fun _ ↦ Iff.rfl)
+    f ∈ logicalSubalgebra ↔ Conservative f ∧ QuantityInvariant f :=
+  (forall₄_congr fun _ _ _ _ ↦ imp_congr_left sizes_eq_iff_ncard).trans mem_invariants_ncard_iff
 
 theorem logical_every [Fintype α] : (every : Det α) ∈ logicalSubalgebra :=
   mem_logicalSubalgebra.2 ⟨conservative_every, quantityInvariant_every⟩
@@ -480,13 +475,8 @@ theorem cardinalSubalgebra_eq_inf [Fintype α] :
       (existentialSubalgebra ⊓ logicalSubalgebra : BooleanSubalgebra (Det α)) := by
   refine le_antisymm (le_inf cardinalSubalgebra_le cardinalSubalgebra_le_logical) ?_
   rintro f ⟨hex, hlog⟩
-  refine mem_cardinalSubalgebra.2 fun R T R' T' h ↦ ?_
-  have hint : Intersective f := hex
-  obtain ⟨hc, hq⟩ := mem_logicalSubalgebra.1 hlog
-  calc f R T
-      ↔ f (R ∩ T) Set.univ := hint.iff_inter_univ
-    _ ↔ f (R' ∩ T') Set.univ := logical_congr hc hq h (by rwa [Set.inter_univ, Set.inter_univ])
-    _ ↔ f R' T' := hint.iff_inter_univ.symm
+  exact mem_cardinalSubalgebra.2 <| Det.cardinal_iff_intersective_and_quantityInvariant.2
+    ⟨hex, (mem_logicalSubalgebra.1 hlog).2⟩
 
 /-! ### The paper's worked universes
 

@@ -3,6 +3,7 @@ module
 public import Studies.Gajewski2007
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Data.Examples.Romoli2013b
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Romoli (2013): A scalar implicature-based approach to neg-raising

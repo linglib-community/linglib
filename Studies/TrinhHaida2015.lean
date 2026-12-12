@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Order.BooleanSubalgebra
+public import Linglib.Core.Order.BooleanSubalgebra
 public import Studies.FoxKatzir2011
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic

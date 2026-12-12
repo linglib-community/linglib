@@ -2,7 +2,6 @@ module
 
 public import Linglib.Semantics.Quantifier.NumberTree.Basic
 public import Linglib.Semantics.Quantifier.QuantityInvariant
-public import Linglib.Semantics.Quantifier.Invariants
 public import Linglib.Core.Data.Fintype.EquivFin
 public import Mathlib.Data.Set.Card
 public import Mathlib.Basic.Finite.Sum
@@ -253,16 +252,6 @@ theorem _root_.Quantifier.Det.cardinal_iff_intersective_and_quantityInvariant [F
     hi.iff_inter_univ.trans <|
       (Det.iff_of_ncard_eq hi.conservative hq (by simp) (by simpa using h)).trans
         hi.iff_inter_univ.symm⟩
-
-/-- The determiner denotations of the trees of numbers are the determiner denotations that depend
-only on `|A \ B|` and `|A ∩ B|`. -/
-theorem range_toDet :
-    Set.range (toDet : NumberTree → Det α) =
-      Det.invariants fun ((A, B) : Set α × Set α) ↦ ((A \ B).ncard, (A ∩ B).ncard) := by
-  ext d
-  rw [SetLike.mem_coe, Det.mem_invariants_iff_exists]
-  exact ⟨fun ⟨q, hq⟩ ↦ ⟨fun p ↦ q p.1 p.2, fun A B ↦ hq ▸ Iff.rfl⟩,
-    fun ⟨p, hp⟩ ↦ ⟨fun a b ↦ p (a, b), funext₂ fun A B ↦ propext (hp A B).symm⟩⟩
 
 theorem exists_ncard_eq_add_of_subset [Finite α] (A : Set α) {B B' : Set α} (hB : B ⊆ B') :
     ∃ k, (A \ B).ncard = (A \ B').ncard + k ∧ (A ∩ B').ncard = (A ∩ B).ncard + k := by
