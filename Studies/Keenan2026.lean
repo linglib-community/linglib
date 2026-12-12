@@ -10,6 +10,7 @@ public import Mathlib.Data.Set.Finite.Lattice
 public import Linglib.Semantics.Quantifier.Individual
 public import Linglib.Semantics.Quantifier.Polyadic
 public import Mathlib.ModelTheory.Graph
+public import Mathlib.Order.Setoid.Basic
 public import Studies.KeenanStavi1986
 
 /-!
@@ -21,7 +22,8 @@ is its value at the universe and a Boolean function of `A` and `B`, so that it n
 An object quantifier maps a binary relation `R` to a set of individuals. It satisfies the
 *Accusative Extensions Condition* when membership of `a` in its value depends only on the row
 `{y | R a y}`, and the *Accusative Anaphor Condition* when it depends only on `a` and its row; it
-is a *predicate anaphor* when, on each relation, it depends only on the row.
+is a *predicate anaphor* when, on each relation, it depends only on the row. Each condition says
+that the kernel of a map on pairs of a relation and an individual refines the kernel of membership.
 
 *Different students answered different questions* holds of sets `A` and `B` and a relation when
 distinct members of `A` have distinct rows within `B`.
@@ -302,15 +304,51 @@ theorem aec_iff_exists_acc : AEC F ↔ ∃ Q : Quantifier α, F = acc Q :=
       fun ⟨w, ha⟩ ↦ (h (fun _ ↦ R x) R w x rfl).1 ha⟩⟩,
     fun ⟨Q, h⟩ ↦ h ▸ aec_acc Q⟩
 
+theorem aec_iff_ker_le : AEC F ↔
+    Setoid.ker (fun (R, a) ↦ R a : (α → α → Prop) × α → α → Prop) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ propext (h R S a b e), fun h R S a b e ↦
+    iff_of_eq (h (x := (R, a)) (y := (S, b)) e)⟩
+
+theorem aac_iff_ker_le : AAC F ↔
+    Setoid.ker (fun (R, a) ↦ (a, R a) : (α → α → Prop) × α → α × (α → Prop)) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ by
+      obtain ⟨rfl, e⟩ := Prod.mk.inj e
+      exact propext (h a R S e),
+    fun h a R S e ↦ iff_of_eq (h (x := (R, a)) (y := (S, a)) (Prod.ext rfl e))⟩
+
+theorem isPredicateAnaphor_iff_ker_le : IsPredicateAnaphor F ↔
+    Setoid.ker (fun (R, a) ↦ (R, R a) : (α → α → Prop) × α → (α → α → Prop) × (α → Prop)) ≤
+      Setoid.ker fun (R, a) ↦ a ∈ F R :=
+  ⟨fun h ⟨R, a⟩ ⟨S, b⟩ e ↦ by
+      obtain ⟨rfl, e⟩ := Prod.mk.inj e
+      exact propext (h R a b e),
+    fun h R a b e ↦ iff_of_eq (h (x := (R, a)) (y := (R, b)) (Prod.ext rfl e))⟩
+
+/-- Two pairs of a function and an argument have the same value exactly when they are linked by
+steps that keep the value and either the argument or the function. -/
+theorem ker_apply_eq_sup {β : Type*} :
+    Setoid.ker (fun (R, a) ↦ R a : (α → β) × α → β) =
+      Setoid.ker (fun (R, a) ↦ (a, R a) : (α → β) × α → α × β) ⊔
+        Setoid.ker (fun (R, a) ↦ (R, R a) : (α → β) × α → (α → β) × β) := by
+  classical
+  refine le_antisymm (fun ⟨R, a⟩ ⟨S, b⟩ e ↦ ?_)
+    (sup_le (fun _ _ e ↦ (Prod.mk.inj e).2) fun _ _ e ↦ (Prod.mk.inj e).2)
+  have h₁ : update R b (R a) a = R a := by by_cases hab : a = b <;> simp [hab]
+  have h₂ : update R b (R a) b = S b := by simpa using e
+  refine Setoid.trans' _ (y := (update R b (R a), b))
+    (Setoid.trans' _ (y := (update R b (R a), a)) ?_ ?_) ?_
+  · exact le_sup_left (a := Setoid.ker _) (show (a, R a) = (a, update R b (R a) a) by rw [h₁])
+  · exact le_sup_right (b := Setoid.ker _)
+      (show (update R b (R a), update R b (R a) a) = (update R b (R a), update R b (R a) b) by
+        rw [h₁, update_self])
+  · exact le_sup_left (a := Setoid.ker _) (show (b, update R b (R a) b) = (b, S b) by rw [h₂])
+
 /-- The Accusative Extensions Condition is the Accusative Anaphor Condition together with
 Def. 20. So a proper accusative anaphor is never a predicate anaphor. -/
 theorem aec_iff_aac_and_isPredicateAnaphor : AEC F ↔ AAC F ∧ IsPredicateAnaphor F := by
-  classical
-  refine ⟨fun h ↦ ⟨fun _ _ _ e ↦ h _ _ _ _ e, fun _ _ _ e ↦ h _ _ _ _ e⟩, ?_⟩
-  rintro ⟨h, h'⟩ R S a b e
-  have h₁ : update R b (R a) a = R a := by by_cases hab : a = b <;> simp [hab]
-  have h₂ : update R b (R a) b = S b := by simp [e]
-  rw [h a _ _ h₁.symm, h' (update R b (R a)) a b (by rw [h₁, update_self]), h b _ _ h₂]
+  rw [aec_iff_ker_le, aac_iff_ker_le, isPredicateAnaphor_iff_ker_le, ker_apply_eq_sup, sup_le_iff]
 
 /-- The object functions generated from the accusative extensions of the individuals by complements
 and arbitrary joins are exactly those satisfying the Accusative Extensions Condition: the accusative
