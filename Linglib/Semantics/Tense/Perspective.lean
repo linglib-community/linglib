@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Logic.Temporal.IntervalAlgebra.Composition
 public import Linglib.Semantics.Tense.Defs
+public import Linglib.Semantics.Tense.Pronoun
 
 /-!
 # Perspectival tense
@@ -81,6 +82,14 @@ def Restricted (A B : IntervalAlgebra) (π r th : NonemptyInterval T) : Prop :=
 theorem Restricted.mono {A' B' : IntervalAlgebra} (hA : A ≤ A') (hB : B ≤ B')
     (h : Restricted A B π r th) : Restricted A' B' π r th :=
   ⟨IntervalAlgebra.toSetRel_mono hA h.1, h.2.1, IntervalAlgebra.toSetRel_mono hB h.2.2⟩
+
+/-- The tense of a restriction is the pronominal tense of its cell: with the perspective and
+the reference the times of two indices, its presupposition is that the pronoun denotes. -/
+theorem restricted_iff_pronoun_dom {W : Type*} {g : ℕ → NonemptyInterval T} {k j : ℕ} {w : W} :
+    Restricted A B (g j) (g k) th ↔
+      (pronoun (W := W) (IntervalAlgebra.toSetRel A) k j g w).Dom ∧ g k ≤ th ∧
+        g j ~[IntervalAlgebra.toSetRel B] th :=
+  .rfl
 
 /-- On dense time, an adverb with cell `B` can restrict a reference with cell `A` for some
 perspective exactly when `B` meets the composite of containment with `A`. -/

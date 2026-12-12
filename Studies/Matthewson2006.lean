@@ -13,7 +13,7 @@ A St'át'imcets sentence with no temporal marking is past or present and never f
 gives it a silent tense, a pronoun over reference times no part of which follows the utterance
 time. The tense [denotes wherever the English past does](##PAST_le_TENSE), and [a temporal
 adverbial can restrict it exactly when the adverbial's time may precede or overlap the utterance
-time](##exists_restricted_iff), as [the attested adverbials do](##locatable_rows). The tense is
+time](##exists_TENSE_dom_iff), as [the attested adverbials do](##locatable_rows). The tense is
 one morpheme and not a silent past beside a silent present: with one conjoined subject's event in
 the past and the other's at the utterance time, [one nonfuture reference time contains both, and
 no reference time that precedes the utterance time or lies within it
@@ -157,9 +157,7 @@ theorem exists_kelh_not_precedes :
 
 /-! ### The adverbials -/
 
-/-- A temporal adverbial can restrict the tense exactly when its time may precede or overlap the
-utterance time. -/
-theorem exists_restricted_iff [Nontrivial T] {D : PointAlgebra} :
+theorem exists_restricted_endsNoLater_iff [Nontrivial T] {D : PointAlgebra} :
     (∃ π r th : NonemptyInterval T, Restricted endsNoLater (ofPosition D) π r th) ↔
       .lt ∈ D ∨ .eq ∈ D := by
   constructor
@@ -179,13 +177,26 @@ theorem exists_restricted_iff [Nontrivial T] {D : PointAlgebra} :
       exact ⟨.pure a, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 le_rfl), le_rfl,
         mem_toSetRel_ofPosition.2 (by rwa [NonemptyInterval.position_self])⟩
 
-/-- An adverbial with the positions `D` is compatible with the tense when on integer time it
-restricts some nonfuture reference time. -/
+/-- A temporal adverbial can restrict the tense exactly when its time may precede or overlap the
+utterance time: some assignment makes the tense denote a reference time within a time that stands
+to the utterance time in a position of `D`. -/
+theorem exists_TENSE_dom_iff [Nontrivial T] (hi : i ≠ 0) {D : PointAlgebra} :
+    (∃ (g : ℕ → NonemptyInterval T) (th : NonemptyInterval T), (TENSE (W := W) i g w).Dom ∧
+      g i ≤ th ∧ (g 0, th) ∈ toSetRel (ofPosition D)) ↔ .lt ∈ D ∨ .eq ∈ D := by
+  rw [← exists_restricted_endsNoLater_iff (T := T)]
+  refine ⟨fun ⟨g, th, h⟩ ↦ ⟨g 0, g i, th, Tense.Perspective.restricted_iff_pronoun_dom.2 h⟩,
+    fun ⟨π, r, th, h⟩ ↦ ⟨Function.update (fun _ ↦ π) i r, th, ?_⟩⟩
+  rw [← Tense.Perspective.restricted_iff_pronoun_dom]
+  simpa [Function.update_of_ne hi.symm] using h
+
+/-- An adverbial with the positions `D` is compatible with the tense when on integer time the
+tense denotes a reference time that it restricts. -/
 def Locatable (D : PointAlgebra) : Prop :=
-  ∃ π r th : NonemptyInterval ℤ, Restricted endsNoLater (ofPosition D) π r th
+  ∃ (g : ℕ → NonemptyInterval ℤ) (th : NonemptyInterval ℤ), (TENSE (W := Unit) 1 g ()).Dom ∧
+    g 1 ≤ th ∧ (g 0, th) ∈ toSetRel (ofPosition D)
 
 instance (D : PointAlgebra) : Decidable (Locatable D) :=
-  decidable_of_iff _ exists_restricted_iff.symm
+  decidable_of_iff _ (exists_TENSE_dom_iff one_ne_zero).symm
 
 /-- The positions of a row's adverbial relative to the utterance time. -/
 def adverbial (e : Datum) : Option PointAlgebra :=
