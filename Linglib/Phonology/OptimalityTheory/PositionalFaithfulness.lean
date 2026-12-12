@@ -6,21 +6,31 @@ public import Linglib.Phonology.OptimalityTheory.Evaluation
 /-!
 # Positional faithfulness
 
-This file defines [MAX restricted to a set of positions](##maxAt), on candidates given by the input
-positions they delete, and [families of such constraints](##positionalMax), each protecting the
-segments of a prominent position such as the beginning of a word or a root.
-[On deletions from a string, the restriction is MAX restricted to those
-positions](##maxAt_eq_maxViolAt) in the sense of McCarthy and Prince's Correspondence Theory.
-Single deletions compete through the sets of constraints protecting their positions.
-[One is optimal under some ranking exactly when its set is minimal among
-them](##exists_mem_optimal_positionalMax_iff), and [two are both optimal under a ranking exactly
-when the same constraints protect both positions](##optimal_eq_pair_positionalMax_iff).
-[A deletion that every candidate shares](##optimal_positionalMax_union) leaves the optimal
-candidates unchanged, so deletions that differ in one position compete as single deletions do.
+A positional MAX constraint is MAX restricted to a set `P` of positions of the input: it counts
+the segments at positions in `P` that have no correspondent in the output. On a candidate that
+deletes the positions `D` and changes nothing else this count is `#{k ∈ D | P k}`, and the file
+takes that as the constraint on deletions. A family of such constraints `P i` protects each
+position `k` by the set `{i | P i k}`.
+
+Two deletions of one position each are compared through these sets. The violations of the one
+are at most those of the other exactly when its set is included in the other's. So such a
+deletion is optimal under some ranking exactly when its set is minimal among the candidates',
+it is the sole winner under every ranking when its set is properly included in its
+competitor's, and two tie under a ranking exactly when their sets are equal. A deletion that
+every candidate shares leaves the optimal candidates unchanged, so deletions that differ in one
+position compete as single deletions do.
+
+## Implementation notes
+
+The restriction is to positions of the input, as in the position-sensitive MAX constraints of
+[casali-1997]. The positional MAX schema of [beckman-1999] restricts the position of the output
+correspondent instead, requiring every input segment to have a correspondent in the prominent
+position, and is not formalized here.
 
 ## References
 
 * [beckman-1999]
+* [casali-1997]
 * [mccarthy-prince-1995]
 -/
 
@@ -40,19 +50,9 @@ variable (P : ℕ → Prop) [DecidablePred P]
 restricted to `P`. -/
 def maxAt : Constraint (Finset ℕ) := fun D ↦ (D.filter P).card
 
-@[simp] theorem maxAt_empty : maxAt P ∅ = 0 := rfl
-
 @[simp] theorem maxAt_singleton (k : ℕ) : maxAt P {k} = if P k then 1 else 0 := by
   simp only [maxAt, Finset.filter_singleton]
   split_ifs <;> rfl
-
-@[simp] theorem maxAt_true (D : Finset ℕ) : maxAt (fun _ ↦ True) D = D.card := by
-  simp [maxAt]
-
-theorem maxAt_insert {k : ℕ} {D : Finset ℕ} (hk : k ∉ D) :
-    maxAt P (insert k D) = maxAt P D + if P k then 1 else 0 := by
-  simp only [maxAt, Finset.filter_insert]
-  split_ifs <;> simp [Finset.card_insert_of_notMem (fun h ↦ hk (Finset.mem_filter.1 h).1)]
 
 /-- On the deletion of one position from a string, `maxAt P` counts the input segments in `P`
 that have no correspondent in the output. -/
@@ -91,19 +91,15 @@ theorem positionalMax_lt_positionalMax_iff (hc : del c = {k}) (hd : del d = {k'}
   simp only [positionalMax_apply, hc, hd, Constraint.maxAt_singleton]
   split_ifs <;> simp_all
 
-theorem positionalMax_lt_iff (hc : del c = {k}) (hd : del d = {k'}) :
-    positionalMax P del c < positionalMax P del d ↔ {i | P i k} ⊂ {i | P i k'} := by
-  rw [Pi.lt_def, Set.ssubset_def, Set.not_subset]
-  simp only [positionalMax_lt_positionalMax_iff hc hd]
-  simp only [Pi.le_def, positionalMax_apply, hc, hd, Constraint.maxAt_singleton, Set.subset_def]
-  refine and_congr (forall_congr' fun i ↦ ?_) (exists_congr fun _ ↦ and_comm)
-  split_ifs <;> simp_all
-
 theorem positionalMax_le_iff (hc : del c = {k}) (hd : del d = {k'}) :
     positionalMax P del c ≤ positionalMax P del d ↔ {i | P i k} ⊆ {i | P i k'} := by
   simp only [Pi.le_def, positionalMax_apply, hc, hd, Constraint.maxAt_singleton, Set.subset_def]
   refine forall_congr' fun i ↦ ?_
   split_ifs <;> simp_all
+
+theorem positionalMax_lt_iff (hc : del c = {k}) (hd : del d = {k'}) :
+    positionalMax P del c < positionalMax P del d ↔ {i | P i k} ⊂ {i | P i k'} := by
+  rw [lt_iff_le_not_ge, positionalMax_le_iff hc hd, positionalMax_le_iff hd hc, Set.ssubset_def]
 
 variable [DecidableEq C] {n : ℕ} {cands : Finset C}
 
