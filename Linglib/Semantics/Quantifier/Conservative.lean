@@ -141,6 +141,17 @@ theorem coIntersective_iff : d.CoIntersective ↔ ∀ A B, d A B ↔ d Set.univ 
         congr 1
         simpa [Set.compl_union, Set.sdiff_eq] using h']⟩
 
+/-- The dual of a determiner denotation is co-intersective exactly when the denotation is
+intersective, as *every* is the dual of *some*. -/
+theorem coIntersective_dual_iff : d.dual.CoIntersective ↔ d.Intersective := by
+  refine ⟨fun h A B A' B' e ↦ ?_, fun h A B A' B' e ↦ not_congr (h _ _ _ _ ?_)⟩
+  · have := h A Bᶜ A' B'ᶜ (by simpa [Set.sdiff_eq] using e)
+    simpa [dual, innerNeg, not_iff_not] using this
+  · simpa [Set.sdiff_eq] using e
+
+theorem intersective_dual_iff : d.dual.Intersective ↔ d.CoIntersective := by
+  rw [← coIntersective_dual_iff, dual_dual]
+
 theorem Intersective.conservative (h : d.Intersective) : d.Conservative :=
   fun A B ↦ h A B _ _ (by rw [← Set.inter_assoc, Set.inter_self])
 

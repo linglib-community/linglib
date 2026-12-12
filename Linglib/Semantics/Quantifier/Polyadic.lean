@@ -4,6 +4,7 @@ public import Linglib.Semantics.Quantifier.Continuation
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Global
 public import Mathlib.Logic.Function.Basic
+public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
 # Polyadic quantifiers
@@ -25,6 +26,7 @@ the sense of Keenan's Frege boundary, if it is such a composition.
 ## Main definitions
 
 * `Quantifier.Polyadic.iterate`: the iteration `Q₁x Q₂y R(x, y)` of two quantifiers.
+* `Quantifier.Polyadic.accHom`: the accusative extension as a homomorphism of complete lattices.
 * `Quantifier.Polyadic.resume`: the binary resumption `Q⟨x, y⟩ R(x, y)` of a quantifier.
 * `Quantifier.Polyadic.branch`: the branching of two quantifiers, witnessed by choice functions.
 * `Quantifier.Polyadic.Reducible`: a function from relations to truth values is reducible when it is
@@ -76,6 +78,21 @@ of, so that *every student* maps *likes* to the set of those who like every stud
 def acc (Q : Quantifier α) (R : α → α → Prop) : Set α := {x | Q {y | R x y}}
 
 @[simp] theorem mem_acc {Q : Quantifier α} {x : α} : x ∈ acc Q R ↔ Q {y | R x y} := .rfl
+
+/-- The accusative extension as a homomorphism of complete lattices: it commutes with arbitrary
+joins and meets, and so with complements. -/
+def accHom : CompleteLatticeHom (Quantifier α) ((α → α → Prop) → Set α) where
+  toFun := acc
+  map_sInf' s := by ext R x; simp [acc]
+  map_sSup' s := by ext R x; simp [acc]
+
+@[simp] theorem coe_accHom : ⇑(accHom (α := α)) = acc := rfl
+
+/-- Distinct quantifiers have distinct accusative extensions. -/
+theorem acc_injective [Nonempty α] : Function.Injective (acc : Quantifier α → _) := fun P Q h ↦
+  funext fun A ↦ by
+    obtain ⟨a⟩ := ‹Nonempty α›
+    simpa [acc, Set.ext_iff] using congrArg (a ∈ ·) (congrFun h fun x y ↦ (x, y) ∈ Set.univ ×ˢ A)
 
 /-- The iteration `Q₁x Q₂y R(x, y)` nests `Q₂` in the scope of `Q₁`, so that *every student
 read some book* is `iterate every student some book read`. -/

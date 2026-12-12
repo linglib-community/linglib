@@ -284,7 +284,7 @@ theorem scopeMonotone_most [Finite α] : (most : Det α).ScopeMonotone :=
 `B`. -/
 theorem most_le_dual (A : Set α) : most A ≤ (most A).dual := fun B h h' ↦ by
   have h' : (A \ Bᶜ).ncard < (A ∩ Bᶜ).ncard := h'
-  rw [Set.diff_compl, ← Set.diff_eq] at h'
+  rw [Set.sdiff_compl, ← Set.sdiff_eq] at h'
   exact lt_asymm (most_apply.1 h) h'
 
 theorem scopeAntitone_few [Finite α] : (few : Det α).ScopeAntitone :=
@@ -353,6 +353,15 @@ theorem proportional_most : (most : Det α).Proportional := NumberTree.proportio
 theorem proportional_few : (few : Det α).Proportional := NumberTree.proportional_few.toDet
 
 theorem proportional_half : (half : Det α).Proportional := NumberTree.proportional_half.toDet
+
+/-- A proportional determiner denotation is conservative at a nonempty finite restrictor. The
+definition leaves the empty restrictor free. -/
+theorem Proportional.iff_inter {d : Det α} (h : d.Proportional) (hA : A.Finite) (hne : A.Nonempty)
+    (B : Set α) : d A B ↔ d A (A ∩ B) := by
+  have hpos : 0 < (A \ B).ncard + (A ∩ B).ncard := by
+    rw [add_comm, Set.ncard_inter_add_ncard_sdiff_eq_ncard _ _ hA]
+    exact (Set.ncard_pos hA).2 hne
+  refine h A B A (A ∩ B) hpos ?_ ?_ <;> simp_all
 
 /-! ### Counterexamples on small universes
 
