@@ -13,22 +13,22 @@ A St'át'imcets sentence with no temporal marking is past or present and never f
 gives it a silent tense, a pronoun over reference times no part of which follows the utterance
 time. The tense [denotes wherever the English past does](##PAST_le_TENSE), and [a temporal
 adverbial can restrict it exactly when the adverbial's time may precede or overlap the utterance
-time](##exists_restricted_iff), as [the adverbials of the paper's examples
-do](##locatable_rows). The tense is one morpheme and not a silent past beside a silent present:
-with one conjoined subject's event in the past and the other's at the utterance time, [one
-nonfuture reference time contains both, and no reference time that precedes the utterance time or
-lies within it does](##tense_and_not_past_or_present_of_split). The future needs *kelh*, which
-places an event after the reference time; at the utterance time [the event is to
-come](##precedes_of_mem_kelh), and at a past reference time [it need not
-be](##exists_kelh_not_precedes), the reading of English *would*.
+time](##exists_restricted_iff), as [the attested adverbials do](##locatable_rows). The tense is
+one morpheme and not a silent past beside a silent present: with one conjoined subject's event in
+the past and the other's at the utterance time, [one nonfuture reference time contains both, and
+no reference time that precedes the utterance time or lies within it
+does](##tense_and_not_past_or_present_of_split). The future needs *kelh*, which places an event
+after the reference time; at the utterance time [the event is to come](##precedes_of_mem_kelh),
+and at a past reference time [it need not be](##exists_kelh_not_precedes), the reading of English
+*would*.
 
 ## Implementation notes
 
 * Times are intervals and an assignment gives the reference time of each index, the index `0`
-  being the utterance time, as for the tenses of [kratzer-1998], whose framework the paper adopts.
+  being the utterance time, as for the tenses of [kratzer-1998].
 * A sentence is true where its tense denotes a reference time of which the aspect phrase holds,
   the truth condition of `Definite.toTrivalent`.
-* The paper gives the entry of the English past and none for the present. The argument from
+* The English past has an entry in [matthewson-2006] and the present has none. The argument from
   conjoined subjects is stated for every tense whose reference time precedes the utterance time or
   lies within it, which covers a past, a present whose reference time is the utterance time or a
   part of it, and their disjunction. It does not cover a present whose reference time need only
