@@ -1,11 +1,13 @@
 module
 
 public import Linglib.Core.Order.GenerateCompleteBoolean
+public import Linglib.Semantics.Quantifier.NumberTree.Det
 public import Linglib.Semantics.Quantifier.QuantityInvariant
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Action.Prod
 public import Mathlib.GroupTheory.GroupAction.Defs
+public import Mathlib.Order.BooleanSubalgebra
 public import Mathlib.Order.Atoms
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -31,6 +33,8 @@ orbit under the permutations of the universe.
   under complements and arbitrary joins is the class of the pair of `f` and `g`.
 * `Quantifier.Det.mem_invariants_inter_sdiff_iff`: a determiner denotation depends only on `A ∩ B`
   and `A \ B` if and only if it is conservative.
+* `Quantifier.NumberTree.range_toDet`: the denotations of the trees of numbers are the class of
+  the sizes `|A \ B|` and `|A ∩ B|`.
 * `Quantifier.Det.quantityInvariant_iff_mem_invariants`: a determiner denotation is quantity
   invariant if and only if it depends only on the orbit of its arguments under the permutations of
   the universe.
@@ -190,5 +194,17 @@ theorem quantityInvariant_iff_mem_invariants : d.QuantityInvariant ↔
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj hσ
     simpa only [e] using h σ.symm A' B'
   · simp only [Prod.smul_mk, e, Equiv.symm_symm]
+
+/-! ### Trees of numbers -/
+
+/-- The determiner denotations of the trees of numbers are the determiner denotations that depend
+only on `|A \ B|` and `|A ∩ B|`. -/
+theorem _root_.Quantifier.NumberTree.range_toDet :
+    Set.range (NumberTree.toDet : NumberTree → Det α) =
+      invariants fun ((A, B) : Set α × Set α) ↦ ((A \ B).ncard, (A ∩ B).ncard) := by
+  ext d
+  rw [SetLike.mem_coe, mem_invariants_iff_exists]
+  exact ⟨fun ⟨q, hq⟩ ↦ ⟨fun p ↦ q p.1 p.2, fun A B ↦ hq ▸ Iff.rfl⟩,
+    fun ⟨p, hp⟩ ↦ ⟨fun a b ↦ p (a, b), funext₂ fun A B ↦ propext (hp A B).symm⟩⟩
 
 end Quantifier.Det

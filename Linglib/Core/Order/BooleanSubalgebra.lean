@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Order.GenerateCompleteBoolean
 public import Linglib.Core.Order.Partition.Finpartition
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Data.Fintype.Powerset
@@ -27,6 +28,9 @@ subalgebras](##closureOrderIsoOfMintermEqBot), by an isomorphism matching the fa
 
 In a Boolean algebra of sets, the subalgebra a family generates [separates no more points than the
 family does](##mem_iff_of_mem_closure).
+
+The closure of a finite set under complements and arbitrary suprema [is the subalgebra it
+generates](##generateCompleteBoolean_iff_mem_closure).
 
 [UPSTREAM] candidates for `Mathlib.Order.BooleanSubalgebra`.
 -/
@@ -263,3 +267,44 @@ theorem nonempty_orderIso_closure_iff :
     rwa [Fintype.card_coe, Fintype.card_coe]).toOrderIsoSet.trans (toSetOfMinterms ψ).symm⟩
 
 end BooleanSubalgebra
+
+/-! ### The complete closure of a finite set -/
+
+section GenerateCompleteBoolean
+
+variable {B : Type*} [CompleteBooleanAlgebra B]
+
+/-- The complete closure of a finite set is the finitary one, being finite. Only the forward
+direction needs the set to be finite. -/
+theorem generateCompleteBoolean_iff_mem_closure {X : Set B} {x : B} (hX : X.Finite) :
+    GenerateCompleteBoolean X x ↔ x ∈ BooleanSubalgebra.closure X := by
+  classical
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have := hX.to_subtype
+    have := Fintype.ofFinite X
+    have hfin : (BooleanSubalgebra.closure X : Set B).Finite := by
+      have : Finite (BooleanSubalgebra.closure (Set.range (Subtype.val : X → B))) := inferInstance
+      rw [Subtype.range_coe] at this
+      exact Set.toFinite _
+    exact h.mem_of_closed (fun _ ↦ BooleanSubalgebra.compl_mem)
+      (fun S hS ↦ BooleanSubalgebra.sSup_mem (hfin.subset hS) hS)
+      BooleanSubalgebra.subset_closure
+  · let L : BooleanSubalgebra B :=
+      { carrier := {y | GenerateCompleteBoolean X y}
+        supClosed' := fun _ hy _ hz ↦ hy.sup hz
+        infClosed' := fun _ hy _ hz ↦ hy.inf hz
+        compl_mem' := .compl
+        bot_mem' := sSup_empty (α := B) ▸ .sSup (S := ∅) fun _ h ↦ h.elim }
+    exact (BooleanSubalgebra.closure_le (L := L)).2 (fun _ ↦ .basic) h
+
+variable {ι F : Type*} {f : ι → Set F} {S : Set ι}
+
+/-- When `f` has finitely many values, membership in a set is a function of `f` exactly when the
+set is a Boolean combination of the sets `{i | f i ⊆ G}`. -/
+theorem mem_closure_range_setOf_subset_iff (h : (Set.range f).Finite) :
+    S ∈ BooleanSubalgebra.closure (Set.range fun G ↦ {i | f i ⊆ G}) ↔
+      ∀ ⦃i j : ι⦄, f i = f j → (i ∈ S ↔ j ∈ S) := by
+  rw [← generateCompleteBoolean_iff_mem_closure h.range_setOf_subset,
+    generateCompleteBoolean_range_setOf_subset_iff]
+
+end GenerateCompleteBoolean

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.BooleanSubalgebra
 public import Linglib.Semantics.Quantifier.Invariants
 public import Linglib.Semantics.Quantifier.Counting
 public import Mathlib.SetTheory.Cardinal.Finite

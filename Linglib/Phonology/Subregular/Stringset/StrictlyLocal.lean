@@ -8,7 +8,7 @@ module
 public import Mathlib.Computability.Language
 public import Linglib.Phonology.Subregular.Stringset.Boundary
 public import Linglib.Core.Computability.LocallyTestable
-public import Linglib.Core.Order.GenerateCompleteBoolean
+public import Linglib.Core.Order.BooleanSubalgebra
 public import Linglib.Core.Relation.SetRel
 
 /-!
