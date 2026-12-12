@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Feature.Number.Basic
+public import Mathlib.Basic.PEquiv
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Data.PNat.Interval
 public import Mathlib.Order.Interval.Set.OrdConnected
@@ -15,17 +16,33 @@ public import Mathlib.Order.UpperLower.Basic
 # The cardinality of a number value, and number resolution
 
 A determinate number value is for a fixed number of individuals, one for the singular, two for
-the dual and three for the trial. A system's values partition the positive cardinalities: a
-referent of `n` individuals takes the determinate value of `n` if the system has one and the
-plural otherwise, `Number.ofCard`. A target agreeing with conjoined noun phrases takes the value
-of the group they form, whose cardinality is the sum of theirs: in Slovene the dual for two
-singulars and the plural otherwise. The group's value is a function of the conjuncts' values
-exactly when the determinate values are an initial segment of singular, dual and trial
-(`Number.determinateInitial_iff_factorsThrough`), which is exactly when the cells are intervals
-(`Number.determinateInitial_iff_ordConnected`), and `Number.resolve` is that function
-(`Number.resolve_ofCard`). A target's value is a function of its controller's exactly when the
-controller's system has every determinate value of the target's
-(`Number.factorsThrough_ofCard_iff`), as a Modern Hebrew verb takes the plural with a dual noun.
+the dual and three for the trial. A system of number values gives a referent of `n` individuals
+the determinate value of `n` if it has one and the plural otherwise, so that its values partition
+the positive cardinalities. A target agreeing with conjoined noun phrases takes the value of the
+group they form, whose cardinality is the sum of theirs: in Slovene the dual for two singulars
+and the plural otherwise. A target whose system lacks a value of its controller's takes the
+plural in its place, as a Modern Hebrew verb does with a dual noun.
+
+## Main definitions
+
+* `Number.exactCard`: the cardinality of a determinate value.
+* `Number.exactCardPEquiv`: the partial equivalence of number values and cardinalities.
+* `Number.ofCard`: the value a system gives a referent of `n` individuals.
+* `Number.DeterminateInitial`: the determinate values of a system are an initial segment of the
+  singular, dual and trial.
+* `Number.resolve`: the resolved number of two conjuncts.
+* `Number.coarsen`: the value a system gives the referent of a value of another system.
+
+## Main results
+
+* `Number.determinateInitial_iff_ordConnected`: the determinate values are an initial segment
+  exactly when every value's cardinalities form an interval.
+* `Number.determinateInitial_iff_factorsThrough`: they are an initial segment exactly when the
+  value of a coordination is a function of the values of its conjuncts.
+* `Number.resolve_ofCard`: `Number.resolve` is then that function.
+* `Number.factorsThrough_ofCard_iff`: a target's value is a function of its controller's exactly
+  when the controller's system has every determinate value of the target's.
+* `Number.coarsen_ofCard`: `Number.coarsen` is then that function.
 
 ## Implementation notes
 
@@ -34,12 +51,15 @@ referents factors through their cardinality, and the cardinality of a sum of dis
 is the sum of theirs. Conjuncts sharing a referent, as in *my friend and colleague*, fall outside
 resolution by values.
 
-`ofCard` is a system's partition only when its values other than the plural are determinate. An
-approximative value has no boundary fixed by the system (the Bayso paucal is for two to about
-six), and the minimal and augmented are relative to person, so neither is a class the labels cut
-out. `resolve` and `coarsen` send them, as they send the plural, to the plural; no theorem here
-reaches them. In Harbour's settings an approximative value rules resolution out
-(`Studies/Harbour2014.lean`).
+The value of a cardinality is a system's partition only when its values other than the plural are
+determinate. An approximative value has no boundary fixed by the system (the Bayso paucal is for
+two to about six), and the minimal and augmented are relative to person, so neither is a class
+the labels cut out. Resolution and coarsening send them, as they send the plural, to the plural;
+no theorem here reaches them.
+
+The value of a cardinality is the one a system gives with all of its values in use. Where a value
+is facultative, as the trial is in Ngan'gityemerri, its cardinality also takes the value of the
+system without it, the coarsening of the first.
 
 ## TODO
 
@@ -51,6 +71,7 @@ reaches them. In Harbour's settings an approximative value rules resolution out
 * [corbett-1991]
 * [corbett-2000]
 * [corbett-2006]
+* [harbour-2014]
 * [link-1983]
 * [heycock-zamparelli-2005]
 -/
@@ -83,11 +104,20 @@ def fromCard? (n : ℕ+) : Option Number :=
   if n = 1 then some .singular else if n = 2 then some .dual else if n = 3 then some .trial
   else none
 
-/-- `fromCard?` and `exactCard` are partial inverses. -/
 theorem fromCard?_eq_some_iff {n : ℕ+} {v : Number} :
     fromCard? n = some v ↔ v.exactCard = some n := by
   unfold fromCard?
   cases v <;> simp only [exactCard] <;> split_ifs <;> simp_all [eq_comm]
+
+/-- The determinate values and their cardinalities, as a partial equivalence. -/
+def exactCardPEquiv : Number ≃. ℕ+ where
+  toFun := exactCard
+  invFun := fromCard?
+  inv _ _ := fromCard?_eq_some_iff
+
+@[simp] theorem exactCardPEquiv_apply (v : Number) : exactCardPEquiv v = v.exactCard := rfl
+
+@[simp] theorem exactCardPEquiv_symm_apply (n : ℕ+) : exactCardPEquiv.symm n = fromCard? n := rfl
 
 theorem fromCard?_eq_none_iff {n : ℕ+} : fromCard? n = none ↔ 3 < n := by
   have := n.pos
@@ -190,7 +220,7 @@ theorem determinateInitial_iff_isLowerSet :
   · obtain ⟨w, hw⟩ := exists_fromCard?_eq_some (hmn.trans (le_three_of_exactCard_eq_some hn))
     exact ⟨w, h v hv n hn m (Finset.mem_Icc.2 ⟨one_le, hmn⟩) w hw, fromCard?_eq_some_iff.1 hw⟩
   · obtain ⟨w', hw', hm'⟩ := h (Finset.mem_Icc.1 hm).2 ⟨v, hv, hn⟩
-    rwa [Option.some_injective _ ((fromCard?_eq_some_iff.2 hm').symm.trans hw)] at hw'
+    rwa [exactCardPEquiv.inj hm' (fromCard?_eq_some_iff.1 hw)] at hw'
 
 /-- The determinate values of a system are an initial segment exactly when its cells are
 intervals of cardinalities. -/
@@ -292,28 +322,6 @@ private theorem ofCard_eq_plural_of_subset (h : ∀ v ∈ tgt, v.IsDeterminate �
   ofCard_eq_plural_iff.2 fun htd ↦ hn <| ((ofCard_eq_iff htd).2
     ⟨h _ ((ofCard_eq_iff htd).1 rfl).1 htd, exactCard_ofCard htd⟩).symm ▸ htd
 
-/-- A target's value is a function of its controller's exactly when the controller's system has
-every determinate value of the target's. -/
-theorem factorsThrough_ofCard_iff :
-    (ofCard tgt).FactorsThrough (ofCard src) ↔ ∀ v ∈ tgt, v.IsDeterminate → v ∈ src := by
-  refine ⟨fun H v hv hd ↦ ?_, fun h a b hab ↦ ?_⟩
-  · by_contra hs
-    obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hd
-    have hsrc : ofCard src c = ofCard src 4 := by
-      rw [ofCard_of_three_lt (n := 4) (by decide), ofCard_eq_plural_iff]
-      intro hd'
-      have hv' : ofCard src c = v := Option.some_injective _ <|
-        (fromCard?_eq_some_iff.2 (exactCard_ofCard hd')).symm.trans (fromCard?_eq_some_iff.2 hc)
-      exact hs (hv' ▸ ((ofCard_eq_iff hd').1 rfl).1)
-    have e := H hsrc
-    rw [(ofCard_eq_iff hd).2 ⟨hv, hc⟩, ofCard_of_three_lt (n := 4) (by decide)] at e
-    exact not_isDeterminate_plural (e ▸ hd)
-  · by_cases hd : (ofCard src a).IsDeterminate
-    · have ex := exactCard_ofCard hd
-      rw [hab, exactCard_ofCard (hab ▸ hd), Option.some_inj] at ex
-      rw [ex]
-    · rw [ofCard_eq_plural_of_subset h hd, ofCard_eq_plural_of_subset h (hab ▸ hd)]
-
 /-- A target shows the value of its controller's referent when the controller's system has
 every determinate value of the target's. -/
 theorem coarsen_ofCard (h : ∀ v ∈ tgt, v.IsDeterminate → v ∈ src) (n : ℕ+) :
@@ -321,5 +329,22 @@ theorem coarsen_ofCard (h : ∀ v ∈ tgt, v.IsDeterminate → v ∈ src) (n : �
   by_cases hd : (ofCard src n).IsDeterminate
   · simp [coarsen, exactCard_ofCard hd]
   · rw [coarsen_of_not_isDeterminate hd, ofCard_eq_plural_of_subset h hd]
+
+/-- A target's value is a function of its controller's exactly when the controller's system has
+every determinate value of the target's. -/
+theorem factorsThrough_ofCard_iff :
+    (ofCard tgt).FactorsThrough (ofCard src) ↔ ∀ v ∈ tgt, v.IsDeterminate → v ∈ src := by
+  refine ⟨fun H v hv hd ↦ ?_, fun h a b hab ↦
+    (coarsen_ofCard h a).symm.trans ((congrArg _ hab).trans (coarsen_ofCard h b))⟩
+  by_contra hs
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hd
+  have hsrc : ofCard src c = ofCard src 4 := by
+    rw [ofCard_of_three_lt (n := 4) (by decide), ofCard_eq_plural_iff]
+    intro hd'
+    have hv' : ofCard src c = v := exactCardPEquiv.inj (exactCard_ofCard hd') hc
+    exact hs (hv' ▸ ((ofCard_eq_iff hd').1 rfl).1)
+  have e := H hsrc
+  rw [(ofCard_eq_iff hd).2 ⟨hv, hc⟩, ofCard_of_three_lt (n := 4) (by decide)] at e
+  exact not_isDeterminate_plural (e ▸ hd)
 
 end Number
