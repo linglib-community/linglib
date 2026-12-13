@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.List.SplitBy
+public import Mathlib.Data.List.SplitBy
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Order.Basic
@@ -37,7 +37,6 @@ side of Haspelmath's form–content pairing, never zero and never discontinuous.
 
 ## Main results
 
-* `Morph.flatMap_wordsAt`: the words at `.affix` nest in the words at `.clitic`.
 * `Morph.wordsAt_append_cons`: a host with morphs bound before and after it is
   one word.
 * `Morph.wordsAt_append_of_eq_singleton`, `Morph.wordsAt_append`: a word stays one word when
@@ -291,11 +290,6 @@ def wordsAt (l : Attachment) (ms : List Morph) : List (List Morph) :=
 @[simp] theorem wordsAt_nil (l : Attachment) : wordsAt l [] = [] := rfl
 
 @[simp] theorem wordsAt_singleton (l : Attachment) (m : Morph) : wordsAt l [m] = [[m]] := rfl
-
-/-- Words at a tighter attachment nest in the words at a looser one. -/
-theorem flatMap_wordsAt (h : l ≤ l') (ms : List Morph) :
-    (wordsAt l' ms).flatMap (wordsAt l) = wordsAt l ms :=
-  List.flatMap_splitBy_splitBy_of_imp (fun _ _ hj ↦ decide_eq_true ((of_decide_eq_true hj).mono h)) ms
 
 /-- A host with morphs bound before it on one side and after or inside it on the other, none
 more loosely than `l`, is one word at `l`. -/

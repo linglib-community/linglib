@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Data.List.SplitBy
 public import Linglib.Morphology.Morph.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Group.Nat
@@ -33,6 +34,8 @@ morph of that one.
 
 ## Main results
 
+* `Morphology.Morph.flatMap_wordsAt`: the words of a sequence of morphs at a tighter attachment
+  nest in its words at a looser one.
 * `Morphology.Segmentation.InMorph.unique`: a position lies in at most one morph.
 * `Morphology.Segmentation.BeginsWordAt.beginsMorph`: a position that begins a word begins a
   morph.
@@ -61,6 +64,12 @@ positions in a root of the segmentation into words are those in a lexical word.
 @[expose] public section
 
 namespace Morphology
+
+/-- Words at a tighter attachment nest in the words at a looser one. -/
+theorem Morph.flatMap_wordsAt {l l' : Morph.Attachment} (h : l ≤ l') (ms : List Morph) :
+    (Morph.wordsAt l' ms).flatMap (Morph.wordsAt l) = Morph.wordsAt l ms :=
+  List.flatMap_splitBy_splitBy_of_imp
+    (fun _ _ hj ↦ decide_eq_true ((of_decide_eq_true hj).mono h)) ms
 
 /-- A segmentation of a form into morphs: the kind and the segments of each morph, in order. -/
 abbrev Segmentation (α : Type*) := List (Morph.Kind × List α)
