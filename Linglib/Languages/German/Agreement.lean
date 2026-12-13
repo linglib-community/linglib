@@ -48,47 +48,36 @@ abbrev Value : Dimension → Type
 /-- A cell of a German paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
 /-- The gender and number of a cell, gender being distinguished in the singular alone. -/
 def genderNumber (x : Cell) : GenderNumber :=
   Number.elim numberSystem (n := x .number) (.sg (x .gender)) .pl
-
-/-- The third person masculine nominative singular, the cell from which the witnesses of
-inflection depart. -/
-private def base : Cell
-  | .person => .third
-  | .number => ⟨.singular, by decide⟩
-  | .gender => .masc
-  | .case => .nom
-  | .definiteness => ()
 
 /-! ### The adjective -/
 
 /-- The adjective with the strong endings, used attributively, inflects for gender, number and
 case. -/
-def strongAdjective : Target Value String :=
-  .ofDependsOn {.attributive} (fun x ↦ Adjectives.strong (genderNumber x) (x .case))
-    {.gender, .number, .case}
-    (fun x y h ↦ by
-      simp only [genderNumber, h .gender (by simp), h .number (by simp), h .case (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, Gender.Value.fem, by decide⟩, ⟨base, ⟨.plural, by decide⟩, by decide⟩,
-        ⟨base, Case.gen, by decide⟩⟩)
+def strongAdjective : Target Value String where
+  positions := {.attributive}
+  form x := Adjectives.strong (genderNumber x) (x .case)
+  inflection := {.gender, .number, .case}
 
 /-- The adjective with the weak endings, used attributively, inflects for gender, number and
 case. -/
-def weakAdjective : Target Value String :=
-  .ofDependsOn {.attributive} (fun x ↦ Adjectives.weak (genderNumber x) (x .case))
-    {.gender, .number, .case}
-    (fun x y h ↦ by
-      simp only [genderNumber, h .gender (by simp), h .number (by simp), h .case (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨update base .case Case.acc, Gender.Value.fem, by decide⟩,
-        ⟨base, ⟨.plural, by decide⟩, by decide⟩, ⟨base, Case.acc, by decide⟩⟩)
+def weakAdjective : Target Value String where
+  positions := {.attributive}
+  form x := Adjectives.weak (genderNumber x) (x .case)
+  inflection := {.gender, .number, .case}
 
 /-- The predicative adjective has no ending and inflects for nothing. -/
-def predicativeAdjective : Target Value String :=
-  .ofDependsOn {.predicate} (fun _ ↦ "") ∅ (fun _ _ _ ↦ rfl) (by simp)
+def predicativeAdjective : Target Value String where
+  positions := {.predicate}
+  form _ := ""
+  inflection := ∅
 
 end German.Agreement

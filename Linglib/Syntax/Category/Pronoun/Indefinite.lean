@@ -26,6 +26,14 @@ analysis of its distribution, which studies pair with the series.
   under one form.
 * `IndefinitePronoun.Series`: the members of a series, with the name it is cited by.
 * `IndefinitePronoun.Series.forms`: the series as a paradigm over the ontological categories.
+* `IndefinitePronoun.Series.ofMarker`: the series a marker builds on a set of bases.
+
+## Main results
+
+* `ProForm.isQuexistential_of_mem`: proforms used bare as interrogatives and as indefinites are
+  quexistentials.
+* `IndefinitePronoun.Series.forms_ofMarker_eq_empty_iff`: the series of a marker has no form in
+  a category exactly when no base gives one.
 
 ## References
 
@@ -67,6 +75,12 @@ instance (p : ProForm) (I : Finset InterrogativePronoun) (J : Finset IndefiniteP
     Decidable (p.IsQuexistential I J) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
+/-- The proforms of a set used bare as the interrogatives and as the indefinites of a language
+are its quexistentials. -/
+theorem _root_.ProForm.isQuexistential_of_mem {S : Finset ProForm} {p : ProForm} (hp : p ∈ S) :
+    p.IsQuexistential (S.image (⟨·⟩)) (S.image (⟨·⟩)) :=
+  ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+
 /-- An indefinite series is the indefinite pronouns formed alike across the ontological
 categories, as the English *some*-series *somebody*, *something*, *somewhere*. -/
 structure Series where
@@ -89,6 +103,30 @@ def forms (s : Series) (c : ProForm.OntologicalCategory) : Finset String :=
 
 theorem mem_forms : f ∈ s.forms c ↔ ∃ p ∈ s.members, c ∈ p.ontology ∧ p.form = f :=
   Morphology.mem_formsAt
+
+/-- A series has no form in a category exactly when no member stands for the category. -/
+theorem forms_eq_empty_iff : s.forms c = ∅ ↔ ∀ p ∈ s.members, c ∉ p.ontology := by
+  simp only [Finset.eq_empty_iff_forall_notMem, mem_forms, not_exists, not_and]
+  exact ⟨fun h p hp hc ↦ h _ p hp hc rfl, fun h _ p hp hc _ ↦ h p hp hc⟩
+
+/-- The series a marker builds on a set of bases, as Russian *-nibud'* builds a series on the
+interrogatives. -/
+@[simps]
+def ofMarker {α : Type*} (name : String) (mark : α → IndefinitePronoun) (bases : Finset α) :
+    Series :=
+  ⟨name, bases.image mark⟩
+
+variable {α : Type*} {n : String} {mark : α → IndefinitePronoun} {S : Finset α}
+
+theorem mem_forms_ofMarker :
+    f ∈ (ofMarker n mark S).forms c ↔ ∃ a ∈ S, c ∈ (mark a).ontology ∧ (mark a).form = f := by
+  simp [mem_forms]
+
+/-- The series of a marker has no form in a category exactly when no base gives one: the series
+is defective where its bases are. -/
+theorem forms_ofMarker_eq_empty_iff :
+    (ofMarker n mark S).forms c = ∅ ↔ ∀ a ∈ S, c ∉ (mark a).ontology := by
+  simp [forms_eq_empty_iff]
 
 end Series
 

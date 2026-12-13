@@ -153,12 +153,13 @@ end Grammar
 
 /-! ### The examples of sections 4 and 6 -/
 
-/-- The successor diagram of a two-letter word. -/
-abbrev pair (a b : Char) : (wordLanguage Char {.succ}).Factor 2 := succDiagram ({·}) [a, b] le_rfl
+/-- The diagram of a two-letter word under successor. -/
+abbrev pair (a b : Char) : (wordLanguage Char {.succ}).Factor 2 :=
+  diagram {.succ} ({·}) [a, b] le_rfl
 
 /-- The grammar of sections 4 and 6 forbids aa, bb and c. -/
 def abGrammar : Set ((wordLanguage Char {.succ}).Factor 2) :=
-  {pair 'a' 'a', pair 'b' 'b', succDiagram ({·}) ['c'] (by simp)}
+  {pair 'a' 'a', pair 'b' 'b', diagram {.succ} ({·}) ['c'] (by simp)}
 
 /-- The grammar of section 6 forbids the two-letter factors aa, bb and those with a c. -/
 def twoLetterGrammar : Set ((wordLanguage Char {.succ}).Factor 2) :=
@@ -170,7 +171,7 @@ theorem mem_language_abGrammar_twoLetterGrammar :
       ['c'] ∉ language (WordModel ({·}) ·) abGrammar ∧
         ['c'] ∈ language (WordModel ({·}) ·) twoLetterGrammar := by
   simp only [mem_language_iff, abGrammar, twoLetterGrammar, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, succDiagram_occurs_iff]
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, diagram_succ_occurs_iff]
   decide
 
 /-! ### Sibilants -/
@@ -200,10 +201,12 @@ def alveolar : Segment := [+strident, +anterior]
 def postalveolar : Segment := [+strident, −anterior]
 
 /-- The forbidden subfactor of section 5.2 is an alveolar sibilant before a postalveolar one. -/
-def antPost : featureLanguage.Factor 2 := diagram featureValues [alveolar, postalveolar] le_rfl
+def antPost : featureLanguage.Factor 2 :=
+  diagram {.prec} featureValues [alveolar, postalveolar] le_rfl
 
 /-- The mirror image is a postalveolar sibilant before an alveolar one. -/
-def postAnt : featureLanguage.Factor 2 := diagram featureValues [postalveolar, alveolar] le_rfl
+def postAnt : featureLanguage.Factor 2 :=
+  diagram {.prec} featureValues [postalveolar, alveolar] le_rfl
 
 theorem alveolar_le_iff (x : Segment) : alveolar ≤ x ↔ sibilantClass x = some true := by
   by_cases h : x.IsSibilant <;> simp_all [alveolar, sibilantClass, Segment.IsSibilant]
@@ -213,12 +216,13 @@ theorem postalveolar_le_iff (x : Segment) : postalveolar ≤ x ↔ sibilantClass
 
 
 theorem diagram_pair_occurs_iff (d e : Segment) (w : List Segment) :
-    (diagram featureValues [d, e] (k := 2) le_rfl).Occurs (WordModel featureValues w) ↔
+    (diagram {.prec} featureValues [d, e] (k := 2) le_rfl).Occurs (WordModel featureValues w) ↔
       ∃ a b, [a, b] <+ w ∧ d ≤ a ∧ e ≤ b := by
-  simp [diagram_occurs_iff_forall₂, featureValues_subset_iff, List.forall₂_cons_left_iff]
+  simp [diagram_prec_occurs_iff_forall₂, featureValues_subset_iff, List.forall₂_cons_left_iff]
 
 theorem diagram_pair_le_iff (d e x y : Segment) :
-    diagram featureValues [d, e] (k := 2) le_rfl ≤ diagram featureValues [x, y] le_rfl ↔
+    diagram {.prec} featureValues [d, e] (k := 2) le_rfl ≤
+        diagram {.prec} featureValues [x, y] le_rfl ↔
       d ≤ x ∧ e ≤ y := by
   rw [le_diagram_iff, diagram_pair_occurs_iff]
   refine ⟨fun ⟨a, b, hab, hd, he⟩ ↦ ?_, fun ⟨hd, he⟩ ↦ ⟨x, y, .refl _, hd, he⟩⟩
@@ -227,13 +231,13 @@ theorem diagram_pair_le_iff (d e x y : Segment) :
 
 theorem mem_language_pair_iff {x y : Segment} {G : Set (featureLanguage.Factor 2)} :
     [x, y] ∈ language (WordModel featureValues ·) G ↔
-      ∀ g ∈ G, ¬ g ≤ diagram featureValues [x, y] le_rfl := by
+      ∀ g ∈ G, ¬ g ≤ diagram {.prec} featureValues [x, y] le_rfl := by
   simp only [mem_language_iff, le_diagram_iff]
 
 /-- Each of the four sibilant pairs a conventional model forbids separately lies above the one
 feature-labelled subfactor, which the grammar of section 5.2 forbids instead. -/
 theorem antPost_le_diagram :
-    ∀ x ∈ [s, z], ∀ y ∈ [esh, ezh], antPost ≤ diagram featureValues [x, y] le_rfl := by
+    ∀ x ∈ [s, z], ∀ y ∈ [esh, ezh], antPost ≤ diagram {.prec} featureValues [x, y] le_rfl := by
   simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true,
     antPost, diagram_pair_le_iff, alveolar_le_iff, postalveolar_le_iff]
   decide
@@ -243,11 +247,12 @@ def t : Segment := .ofChart .«t»
 
 /-- [+anterior] before [−anterior]. -/
 def antNonant : featureLanguage.Factor 2 :=
-  diagram featureValues
+  diagram {.prec} featureValues
     [[+anterior], [−anterior]] le_rfl
 
 /-- [+strident] before [+strident]. -/
-def stridents : featureLanguage.Factor 2 := diagram featureValues [strident, strident] le_rfl
+def stridents : featureLanguage.Factor 2 :=
+  diagram {.prec} featureValues [strident, strident] le_rfl
 
 /-- The grammar of section 5.2 admits the sibilants of the Samala word the paper judges acceptable
 and not those of the word it judges ungrammatical. -/
@@ -264,7 +269,7 @@ theorem sibilantsOf_mem_language_iff : ∀ e ∈ Examples.all,
 
 -- Forbidding [+str][+str] instead would exclude s…s, which the grammar admits (section 5.2).
 theorem s_s_mem_language :
-    stridents ≤ diagram featureValues [s, s] le_rfl ∧
+    stridents ≤ diagram {.prec} featureValues [s, s] le_rfl ∧
       [s, s] ∈ language (WordModel featureValues ·) {antPost} := by
   simp only [mem_language_pair_iff, Set.mem_singleton_iff, forall_eq, stridents, antPost,
     diagram_pair_le_iff, alveolar_le_iff, postalveolar_le_iff]
@@ -272,7 +277,7 @@ theorem s_s_mem_language :
 
 -- Forbidding [+ant][−ant] instead would exclude t…ʃ, which the grammar admits (section 5.2).
 theorem t_esh_mem_language :
-    antNonant ≤ diagram featureValues [t, esh] le_rfl ∧
+    antNonant ≤ diagram {.prec} featureValues [t, esh] le_rfl ∧
       [t, esh] ∈ language (WordModel featureValues ·) {antPost} := by
   simp only [mem_language_pair_iff, Set.mem_singleton_iff, forall_eq, antNonant, antPost,
     diagram_pair_le_iff, alveolar_le_iff, postalveolar_le_iff]

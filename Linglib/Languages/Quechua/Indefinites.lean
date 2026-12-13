@@ -33,9 +33,9 @@ def piPis : IndefinitePronoun := pis Pronouns.pi
 
 /-- The bare interrogatives used as indefinites. -/
 def interrogativeSeries : IndefinitePronoun.Series :=
-  ⟨"bare interrogative", Pronouns.interrogatives.image (⟨·.toProForm⟩)⟩
+  .ofMarker "bare interrogative" (⟨·.toProForm⟩) Pronouns.interrogatives
 
 /-- The *-pis*-series. -/
-def pisSeries : IndefinitePronoun.Series := ⟨"-pis", Pronouns.interrogatives.image pis⟩
+def pisSeries : IndefinitePronoun.Series := .ofMarker "-pis" pis Pronouns.interrogatives
 
 end Quechua.Indefinites

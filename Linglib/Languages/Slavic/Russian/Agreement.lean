@@ -54,14 +54,11 @@ abbrev Value : Dimension → Type
 /-- A cell of a Russian paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
-/-- The third person masculine inanimate nominative singular, the cell from which the witnesses of
-inflection depart. -/
-private def base : Cell
-  | .person => .third
-  | .number => ⟨.singular, by decide⟩
-  | .gender => (.masc, .inanimate)
-  | .case => .nom
-  | .definiteness => ()
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
 
 /-! ### The long adjective -/
 
@@ -135,14 +132,11 @@ def longEnding (g : Gender.Value) (a : Gender.Animacy) (n : Gender.numberSystem)
 
 /-- The long adjective, used attributively and predicatively ([wade-2020] §155, §156), inflects
 for gender, number and case. -/
-def longAdjective : Target Value LongEnding :=
-  .ofDependsOn {.attributive, .predicate}
-    (fun x ↦ longEnding (x .gender).1 (x .gender).2 (x .number) (x .case)) {.gender, .number, .case}
-    (fun x y h ↦ by simp only [h .gender (by simp), h .number (by simp), h .case (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, (.fem, .inanimate), by decide⟩,
-        ⟨base, ⟨.plural, by decide⟩, by decide⟩, ⟨base, .gen, by decide⟩⟩)
+def longAdjective : Target Value LongEnding where
+  positions := {.attributive, .predicate}
+  form x := longEnding (x .gender).1 (x .gender).2 (x .number) (x .case)
+  inflection := {.gender, .number, .case}
+  mem_inflection := by decide +kernel
 
 /-- The animate accusative of the long adjective is its genitive exactly in the masculine
 singular and the plural ([wade-2020] §47). -/
@@ -181,13 +175,11 @@ def shortEnding (g : Gender.Value) : Gender.numberSystem → ShortEnding :=
 
 /-- The short adjective, used predicatively ([wade-2020] §144), inflects for gender and
 number. -/
-def shortAdjective : Target Value ShortEnding :=
-  .ofDependsOn {.predicate} (fun x ↦ shortEnding (x .gender).1 (x .number)) {.gender, .number}
-    (fun x y h ↦ by simp only [h .gender (by simp), h .number (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, (.fem, .inanimate), by decide⟩,
-        ⟨base, ⟨.plural, by decide⟩, by decide⟩⟩)
+def shortAdjective : Target Value ShortEnding where
+  positions := {.predicate}
+  form x := shortEnding (x .gender).1 (x .number)
+  inflection := {.gender, .number}
+  mem_inflection := by decide +kernel
 
 /-! ### The finite verb -/
 
@@ -242,13 +234,11 @@ def nonpastEnding (k : Conjugation) (p : Person) : Gender.numberSystem → Nonpa
 
 /-- The nonpast finite verb of each conjugation is predicative and inflects for person and
 number. -/
-def nonpastVerb (k : Conjugation) : Target Value NonpastEnding :=
-  .ofDependsOn {.predicate} (fun x ↦ nonpastEnding k (x .person) (x .number)) {.person, .number}
-    (fun x y h ↦ by simp only [h .person (by simp), h .number (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, .first, by cases k <;> decide⟩,
-        ⟨base, ⟨.plural, by decide⟩, by cases k <;> decide⟩⟩)
+def nonpastVerb (k : Conjugation) : Target Value NonpastEnding where
+  positions := {.predicate}
+  form x := nonpastEnding k (x .person) (x .number)
+  inflection := {.person, .number}
+  mem_inflection := by cases k <;> decide +kernel
 
 /-- The endings of the past tense, added to its *-l-*. -/
 inductive PastEnding where
@@ -268,13 +258,11 @@ def pastEnding (g : Gender.Value) : Gender.numberSystem → PastEnding :=
 
 /-- The past finite verb is predicative and inflects for gender and number, *ja pisal* or *ja
 pisala* 'I was writing' by the speaker's gender ([wade-2020] §230). -/
-def pastVerb : Target Value PastEnding :=
-  .ofDependsOn {.predicate} (fun x ↦ pastEnding (x .gender).1 (x .number)) {.gender, .number}
-    (fun x y h ↦ by simp only [h .gender (by simp), h .number (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, (.fem, .inanimate), by decide⟩,
-        ⟨base, ⟨.plural, by decide⟩, by decide⟩⟩)
+def pastVerb : Target Value PastEnding where
+  positions := {.predicate}
+  form x := pastEnding (x .gender).1 (x .number)
+  inflection := {.gender, .number}
+  mem_inflection := by decide +kernel
 
 theorem injective_pastEnding : Injective (pastEnding · ⟨.singular, by decide⟩) := by
   decide

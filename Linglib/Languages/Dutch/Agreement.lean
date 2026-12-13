@@ -40,14 +40,11 @@ abbrev Value : Dimension → Type
 /-- A cell of a Dutch paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
-/-- The third person indefinite neuter singular, the one cell of the attributive adjective
-without the ending. -/
-private def base : Cell
-  | .person => .third
-  | .number => .singular
-  | .gender => .neuter
-  | .case => ()
-  | .definiteness => .nonSpecific
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
 
 /-! ### The adjective -/
 
@@ -66,18 +63,17 @@ theorem ending_eq_schwa_iff {d : Definiteness} {g : Gender.Value} {n : Number} :
   simp [ending]
 
 /-- The attributive adjective inflects for definiteness, gender and number. -/
-def attributiveAdjective : Target Value Ending :=
-  .ofDependsOn {.attributive} (fun x ↦ ending (x .definiteness) (x .gender) (x .number))
-    {.definiteness, .gender, .number}
-    (fun x y h ↦ by
-      simp only [h .definiteness (by simp), h .gender (by simp), h .number (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, Definiteness.definite, by decide⟩, ⟨base, Gender.Value.common, by decide⟩,
-        ⟨base, Number.plural, by decide⟩⟩)
+def attributiveAdjective : Target Value Ending where
+  positions := {.attributive}
+  form x := ending (x .definiteness) (x .gender) (x .number)
+  inflection := {.definiteness, .gender, .number}
+  mem_inflection := by decide +kernel
 
 /-- The predicative adjective has no ending and inflects for nothing. -/
-def predicativeAdjective : Target Value Ending :=
-  .ofDependsOn {.predicate} (fun _ ↦ .zero) ∅ (fun _ _ _ ↦ rfl) (by simp)
+def predicativeAdjective : Target Value Ending where
+  positions := {.predicate}
+  form _ := .zero
+  inflection := ∅
+  mem_inflection := by decide +kernel
 
 end Dutch.Agreement
