@@ -46,8 +46,10 @@ measure it is the value itself when `f` is constant on the atoms of positive mas
 * `MeasureTheory.Measure.geomMean_prod`: under a product measure the mean is the iterated mean.
 * `MeasureTheory.Measure.geomMean_of_forall_eq`: the mean of a function constant on the atoms of
   positive mass is that constant.
-* `MeasureTheory.Measure.geomMean_eq_zero_iff`: the mean vanishes exactly when the function
-  vanishes at an atom of positive mass.
+* `MeasureTheory.Measure.geomMean_eq_zero_iff`: the mean vanishes exactly when the negative part
+  of the logarithm has infinite integral.
+* `MeasureTheory.Measure.geomMean_eq_zero_iff_exists`: on a finite type the mean vanishes exactly
+  when the function vanishes at an atom of positive mass.
 * `MeasureTheory.Measure.log_geomMean`: its logarithm is the expected logarithm, in `EReal`, for any
   function.
 
@@ -97,6 +99,14 @@ private theorem coe_toReal_mul (m : ℝ≥0∞) (hm : m ≠ ∞) (x : EReal) :
   · rw [toENNReal_of_nonpos h, coe_toENNReal (by simpa using h)]
     simp [mul_comm]
 
+private theorem coe_ennreal_sub_eq_bot_iff (p n : ℝ≥0∞) : (p : EReal) - n = ⊥ ↔ n = ∞ := by
+  rw [sub_eq_add_neg, add_eq_bot_iff, neg_eq_bot_iff, coe_ennreal_eq_top_iff,
+    or_iff_right (coe_ennreal_ne_bot p)]
+
+private theorem coe_ennreal_sub_eq_top_iff (p n : ℝ≥0∞) :
+    (p : EReal) - n = ⊤ ↔ p = ∞ ∧ n ≠ ∞ := by
+  simp [sub_eq_add_neg, add_eq_top_iff, neg_eq_top_iff, neg_eq_bot_iff]
+
 end EReal
 
 namespace MeasureTheory.Measure
@@ -115,6 +125,45 @@ theorem geomMean_congr_ae (h : f =ᵐ[μ] g) : μ.geomMean f = μ.geomMean g := 
   have h₂ : (fun a ↦ (-ENNReal.log (f a)).toENNReal) =ᵐ[μ]
       fun a ↦ (-ENNReal.log (g a)).toENNReal := h.mono fun a ha ↦ by simp only [ha]
   rw [geomMean, geomMean, lintegral_congr_ae h₁, lintegral_congr_ae h₂]
+
+/-- The geometric mean vanishes exactly when the negative part of the logarithm has infinite
+integral. -/
+theorem geomMean_eq_zero_iff :
+    μ.geomMean f = 0 ↔ ∫⁻ a, (-ENNReal.log (f a)).toENNReal ∂μ = ∞ := by
+  rw [geomMean, EReal.exp_eq_zero_iff, EReal.coe_ennreal_sub_eq_bot_iff]
+
+/-- The geometric mean is infinite exactly when the positive part of the logarithm has infinite
+integral and the negative part does not. -/
+theorem geomMean_eq_top_iff :
+    μ.geomMean f = ∞ ↔ ∫⁻ a, (ENNReal.log (f a)).toENNReal ∂μ = ∞ ∧
+      ∫⁻ a, (-ENNReal.log (f a)).toENNReal ∂μ ≠ ∞ := by
+  rw [geomMean, EReal.exp_eq_top_iff, EReal.coe_ennreal_sub_eq_top_iff]
+
+@[gcongr]
+theorem geomMean_mono (h : f ≤ᵐ[μ] g) : μ.geomMean f ≤ μ.geomMean g :=
+  EReal.exp_monotone <| EReal.sub_le_sub
+    (EReal.coe_ennreal_le_coe_ennreal_iff.2 <| lintegral_mono_ae <| h.mono fun _ ha ↦
+      EReal.toENNReal_le_toENNReal (ENNReal.log_monotone ha))
+    (EReal.coe_ennreal_le_coe_ennreal_iff.2 <| lintegral_mono_ae <| h.mono fun _ ha ↦
+      EReal.toENNReal_le_toENNReal (EReal.neg_le_neg_iff.2 (ENNReal.log_monotone ha)))
+
+/-- Under a finite measure the geometric mean of a function bounded by a finite constant is
+finite. -/
+theorem geomMean_ne_top_of_le [IsFiniteMeasure μ] (hc : c ≠ ∞) (h : ∀ᵐ a ∂μ, f a ≤ c) :
+    μ.geomMean f ≠ ∞ := by
+  rw [ne_eq, geomMean_eq_top_iff, not_and_or]
+  refine .inl (ne_top_of_le_ne_top ?_ (lintegral_mono_ae (h.mono fun _ ha ↦
+    EReal.toENNReal_le_toENNReal (ENNReal.log_monotone ha))))
+  rw [lintegral_const]
+  exact ENNReal.mul_ne_top (EReal.toENNReal_ne_top_iff.2 (by simpa using hc)) (measure_ne_top _ _)
+
+/-- The geometric mean vanishes when the function vanishes at an atom of positive mass. -/
+theorem geomMean_eq_zero_of_apply_eq_zero [MeasurableSingletonClass α] {a : α} (hμ : μ {a} ≠ 0)
+    (ha : f a = 0) : μ.geomMean f = 0 := by
+  rw [geomMean_eq_zero_iff, ← top_le_iff]
+  refine le_trans ?_ (setLIntegral_le_lintegral {a} _)
+  rw [lintegral_singleton, ha]
+  simp [ENNReal.top_mul hμ]
 
 /-- The geometric mean of the exponential of minus a function is the exponential of minus its
 integral. -/
@@ -189,12 +238,9 @@ theorem geomMean_ne_zero (h : ∀ a, μ {a} ≠ 0 → f a ≠ 0) : μ.geomMean f
 
 /-- The geometric mean vanishes exactly when the function vanishes at an atom of positive
 mass. -/
-theorem geomMean_eq_zero_iff : μ.geomMean f = 0 ↔ ∃ a, μ {a} ≠ 0 ∧ f a = 0 := by
+theorem geomMean_eq_zero_iff_exists : μ.geomMean f = 0 ↔ ∃ a, μ {a} ≠ 0 ∧ f a = 0 := by
   refine ⟨fun h ↦ by_contra fun hne ↦ geomMean_ne_zero (fun a hμ hf ↦ hne ⟨a, hμ, hf⟩) h,
-    fun ⟨a, hμ, ha⟩ ↦ ?_⟩
-  rw [geomMean_eq_prod]
-  refine Finset.prod_eq_zero (Finset.mem_univ a) ?_
-  rw [ha, measureReal_def, ENNReal.zero_rpow_of_pos (ENNReal.toReal_pos hμ (measure_ne_top μ _))]
+    fun ⟨_, hμ, ha⟩ ↦ geomMean_eq_zero_of_apply_eq_zero hμ ha⟩
 
 /-- The geometric mean is the exponential of the expected logarithm, for a function that is
 positive and finite at the atoms of positive mass. -/
@@ -252,7 +298,7 @@ theorem geomMean_indicator_one [IsProbabilityMeasure μ] (s : Set α)
   · exact geomMean_of_forall_eq fun a ha ↦ Set.indicator_of_mem (ae_iff_of_countable.1 h a ha) 1
   · obtain ⟨a, ha, has⟩ : ∃ a, μ {a} ≠ 0 ∧ a ∉ s := by
       simpa [ae_iff_of_countable] using h
-    exact geomMean_eq_zero_iff.2 ⟨a, ha, Set.indicator_of_notMem has 1⟩
+    exact geomMean_eq_zero_iff_exists.2 ⟨a, ha, Set.indicator_of_notMem has 1⟩
 
 end Fintype
 

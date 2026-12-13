@@ -61,10 +61,11 @@ the geometric mean of the listener's mass over her belief, to the power of the r
 the cost weight `exp (-(α * C u))`. It is the exponential of the rationality times the utility:
 the expected log of the listener's mass under her belief, less a real cost. -/
 
-private theorem geomMean_weight_ne_top [Fintype W] [MeasurableSingletonClass W] {β ν : Measure W}
-    [IsFiniteMeasure β] [IsFiniteMeasure ν] {α : ℝ}
-    (hα : 0 ≤ α) (c : ℝ) : β.geomMean (fun w ↦ ν {w}) ^ α * ENNReal.ofReal (Real.exp c) ≠ ∞ := by
-  have := Measure.geomMean_ne_top (μ := β) (f := fun w ↦ ν {w}) fun _ _ ↦ measure_ne_top _ _
+private theorem geomMean_weight_ne_top {β ν : Measure W} [IsFiniteMeasure β] [IsFiniteMeasure ν]
+    {α : ℝ} (hα : 0 ≤ α) (c : ℝ) :
+    β.geomMean (fun w ↦ ν {w}) ^ α * ENNReal.ofReal (Real.exp c) ≠ ∞ := by
+  have := Measure.geomMean_ne_top_of_le (μ := β) (measure_ne_top ν Set.univ)
+    (.of_forall fun w ↦ measure_mono (Set.subset_univ {w}))
   finiteness
 
 section Speaker
@@ -207,19 +208,27 @@ theorem utility_ne_bot {β : Measure W} [IsFiniteMeasure β] (h : ∀ w, β {w} 
   rw [ne_eq, ← EReal.exp_eq_zero_iff, exp_utility]
   positivity
 
+omit [MeasurableSpace U] [Fintype U] [Fintype W] in
+/-- The utility is `⊥` when the listener rules out a state of positive mass under the belief. -/
+theorem utility_eq_bot_of_apply_eq_zero {β : Measure W} {w : W} (hβ : β {w} ≠ 0)
+    (h : L u {w} = 0) : utility C L β u = ⊥ := by
+  rw [← EReal.exp_eq_zero_iff, exp_utility, Measure.geomMean_eq_zero_of_apply_eq_zero hβ h,
+    zero_mul]
+
 omit [MeasurableSpace U] [Fintype U] in
 /-- The utility to a finite belief is `⊥` exactly when the listener rules out a state the belief
 entertains. -/
 theorem utility_eq_bot_iff {β : Measure W} [IsFiniteMeasure β] :
     utility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
   rw [← EReal.exp_eq_zero_iff, exp_utility, mul_eq_zero, or_iff_left (by positivity),
-    Measure.geomMean_eq_zero_iff]
+    Measure.geomMean_eq_zero_iff_exists]
 
 variable [∀ u, IsFiniteMeasure (L u)] [IsFiniteMeasure (b o)]
 
-omit [MeasurableSpace U] [Fintype U] in
+omit [MeasurableSpace U] [Fintype U] [Fintype W] [MeasurableSingletonClass W] in
 theorem utility_ne_top {β : Measure W} [IsFiniteMeasure β] : utility C L β u ≠ ⊤ := by
-  have := Measure.geomMean_ne_top (μ := β) (f := fun w ↦ L u {w}) fun _ _ ↦ measure_ne_top _ _
+  have := Measure.geomMean_ne_top_of_le (μ := β) (measure_ne_top (L u) Set.univ)
+    (.of_forall fun w ↦ measure_mono (Set.subset_univ {w}))
   rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility]
   finiteness
 
@@ -260,6 +269,7 @@ theorem speaker_apply_singleton_ne_zero (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠
     (by simp [EReal.mul_ne_bot, hα, utility_ne_bot h])
     fun _ ↦ by simp [EReal.mul_ne_top, hα, utility_ne_top]
 
+omit [Fintype W] [MeasurableSingletonClass W] in
 /-- Of two utterances the speaker prefers the one of greater weight; the normalization cancels. -/
 theorem speaker_real_singleton_lt_iff (hα : 0 ≤ α) {u u' : U} :
     (speaker α C L b o).real {u} < (speaker α C L b o).real {u'} ↔
@@ -292,6 +302,12 @@ theorem speaker_real_singleton_div (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 �
     Real.exp_neg, Real.exp_neg]
   have := Real.rpow_pos_of_pos hpos α
   field_simp
+
+omit [Fintype W] [∀ u, IsFiniteMeasure (L u)] [IsFiniteMeasure (b o)] in
+theorem speaker_apply_singleton_eq_zero (hα : 0 < α) {w : W} (hb : b o {w} ≠ 0)
+    (h : L u {w} = 0) : speaker α C L b o {u} = 0 := by
+  rw [speaker_apply_singleton, Measure.geomMean_eq_zero_of_apply_eq_zero hb h,
+    ENNReal.zero_rpow_of_pos hα, zero_mul, ENNReal.zero_div]
 
 /-- The speaker never produces an utterance whose listener rules out a state she entertains. -/
 theorem speaker_apply_singleton_eq_zero_iff (hα : 0 < α) :
