@@ -147,6 +147,13 @@ instance : MedialForm MedialMarker where
   switchReference := switchReference
   IndexesSubject := IndexesSubject
 
+/-- Manambu marks switch-reference on its medial clauses. -/
+theorem marksSwitchReference : MedialForm.MarksSwitchReference MedialMarker := by decide
+
+/-- A switch-reference marker follows a verb with subject cross-referencing exactly when it marks
+a different subject. -/
+theorem indexesSubjectIffDS : MedialForm.IndexesSubjectIffDS MedialMarker := by decide
+
 end MedialMarker
 
 end Manambu

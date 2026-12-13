@@ -107,6 +107,9 @@ instance : MedialForm Converb where
   switchReference _ := none
   IndexesSubject := PersonMarked
 
+/-- No Turkish converb marks switch-reference. -/
+theorem not_marksSwitchReference : ¬ MedialForm.MarksSwitchReference Converb := by decide
+
 end Converb
 
 /-- The converbial subordinators on two verbs in succession (§8.5.2.2). -/

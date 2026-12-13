@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that every `[text](##name)` link in a docstring resolves to a declaration.
+"""Check that every `[text](##name)` link in a docstring resolves to a declaration, and that
+every `.lean` file a docstring names exists.
 
 doc-gen4 resolves a `##name` link in three steps (`DocGen4/Output/DocString.lean`, `nameToLink?`):
 the exact full name of a documented declaration, constructor or structure field; else a module
@@ -10,17 +11,22 @@ only `Linglib` and `Studies`, so a link to a mathlib name never resolves, a
 
 The checker parses declarations textually: namespaces, sections
 and `mutual` blocks for the full names, `private` for visibility, and the constructors and fields
-of inductives, structures and classes. Two rules:
+of inductives, structures and classes. Three rules:
 
 - Every link in a module docstring (`/-! -/`) or declaration docstring (`/-- -/`) under
   `Linglib/` or `Studies/` resolves.
 - A suffix match is unique: a short link that two declarations of the module end with is
   reported, since doc-gen4 silently takes the first.
+- A path `Linglib/....lean` or `Studies/....lean` named in a docstring is a file of the
+  repository. The mentions listed in `scripts/doc_paths_baseline.txt`, one `file<TAB>path` a
+  line, predate the rule and are exempt until the file is written or the mention removed; a
+  listed mention that no longer fails is reported, so the list only shrinks.
 
 Usage, from the repository root:
 
     python3 scripts/check_doc_links.py                   # check every file
     python3 scripts/check_doc_links.py FILE ...          # report only these files
+    python3 scripts/check_doc_links.py --write-baseline  # list the path mentions exempt
 """
 
 import argparse
@@ -32,6 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTED = ("Linglib", "Studies")
 CHECKED = ("Linglib", "Studies")
 LINK = re.compile(r"\]\(##([^)\s]+)\)")
+PATH = re.compile(r"\b(?:Linglib|Studies)/[A-Za-z0-9_/]+\.lean\b")
+BASELINE = ROOT / "scripts" / "doc_paths_baseline.txt"
 IDENT = r"[^\s:({\[\]|,]+"
 MODIFIERS = r"(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|public|meta)\s+)*"
 DECL = re.compile(r"[ \t]*(?:@\[[^\]\n]*\][ \t]*)*" + MODIFIERS +
@@ -158,6 +166,13 @@ def links(t, docs):
             yield t.count("\n", 0, m.start()) + 1, m.group(1)
 
 
+def paths(t, docs):
+    """The (line, path) of every `.lean` path named in the docstrings `docs` of `t`."""
+    for a, b in docs:
+        for m in PATH.finditer(t, a, b):
+            yield t.count("\n", 0, m.start()) + 1, m.group()
+
+
 def same_end(n1, n2):
     """doc-gen4's `sameEnd`: the trailing components agree, as far as the shorter name goes."""
     return all(a == b for a, b in zip(reversed(n1), reversed(n2)))
@@ -166,6 +181,8 @@ def same_end(n1, n2):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("files", nargs="*", type=Path, help="report only these files")
+    ap.add_argument("--write-baseline", action="store_true",
+                    help="write the missing paths now named to the baseline, and exit")
     args = ap.parse_args()
 
     files = sorted(f for d in DOCUMENTED for f in (ROOT / d).rglob("*.lean"))
@@ -180,8 +197,23 @@ def main():
         names.update(public)
         members[mod] = [components(n) for n in public]
 
+    missing = sorted({(str(f.relative_to(ROOT)), p) for f in files
+                      for _, p in paths(*texts[f]) if not (ROOT / p).is_file()})
+    if args.write_baseline:
+        BASELINE.write_text("".join(f"{f}\t{p}\n" for f, p in missing), encoding="utf-8")
+        print(f"{len(missing)} missing paths written to {BASELINE.relative_to(ROOT)}")
+        return
+    exempt = set()
+    if BASELINE.is_file():
+        exempt = {tuple(l.split("\t")) for l in BASELINE.read_text(encoding="utf-8").splitlines()
+                  if l}
+
     report = {(ROOT / f).resolve() for f in args.files} if args.files else None
     problems, total, checked = [], 0, 0
+    if not report:
+        for f, p in sorted(exempt - set(missing)):
+            problems.append(f"{BASELINE.relative_to(ROOT)}: `{f}` no longer names a missing "
+                            f"`{p}`; remove the line")
     for f in files:
         if f.relative_to(ROOT).parts[0] not in CHECKED or report and f.resolve() not in report:
             continue
@@ -198,6 +230,9 @@ def main():
             elif len({".".join(h) for h in hits}) > 1:
                 cands = ", ".join(sorted({".".join(h) for h in hits}))
                 problems.append(f"{where}: `##{target}` is ambiguous: {cands}")
+        for line, p in paths(*texts[f]):
+            if not (ROOT / p).is_file() and (str(f.relative_to(ROOT)), p) not in exempt:
+                problems.append(f"{f.relative_to(ROOT)}:{line}: `{p}` is not a file")
     for p in problems:
         print(p)
     print(f"{total} links in {checked} files, {len(problems)} unresolved or ambiguous")
