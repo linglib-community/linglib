@@ -282,11 +282,12 @@ instance : IsProbabilityMeasure (blahutArimoto κ μ) := by
     (posterior_apply_singleton_ne_zero_iff κ μ (Measure.comp_apply_singleton_ne_zero κ μ hc hw)
       c).2 ⟨hc, hw⟩⟩ fun _ ↦ Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _
 
+omit [Fintype W] in
 /-- An input of mass zero that shares an output with the inputs in use keeps mass zero. -/
 theorem blahutArimoto_apply_singleton_eq_zero {c : C} (hc : μ {c} = 0) {w : W}
     (hw : κ c {w} ≠ 0) (hμw : (κ ∘ₘ μ) {w} ≠ 0) : blahutArimoto κ μ {c} = 0 :=
-  Kernel.ofWeights_apply_singleton_eq_zero (Measure.geomMean_eq_zero_iff.2
-    ⟨w, hw, by rw [posterior_apply_singleton κ μ hμw, hc, zero_mul, ENNReal.zero_div]⟩)
+  Kernel.ofWeights_apply_singleton_eq_zero (Measure.geomMean_eq_zero_of_apply_eq_zero hw
+    (by rw [posterior_apply_singleton κ μ hμw, hc, zero_mul, ENNReal.zero_div]))
 
 /-- On an input distribution of positive mass everywhere, the Blahut–Arimoto update is the
 counting measure tilted by each input's expected log posterior. -/

@@ -35,7 +35,8 @@ variable {S : Type*} [MeasurableSpace S] {μ : Measure S}
 
 /-- The geometric mean of the masses of a probability measure under itself is the exponential of
 minus its entropy. -/
-theorem geomMean_eq_exp_neg_measureEntropy [Fintype S] (μ : Measure S) [IsProbabilityMeasure μ] :
+theorem geomMean_eq_exp_neg_measureEntropy [Fintype S] [MeasurableSingletonClass S] (μ : Measure S)
+    [IsProbabilityMeasure μ] :
     μ.geomMean (fun s ↦ μ {s}) = ENNReal.ofReal (exp (-Hm[μ])) := by
   rw [Measure.geomMean_eq_ofReal_exp_sum_log (fun _ h ↦ h) fun _ _ ↦ measure_ne_top _ _,
     measureEntropy_eq_sum, ← Finset.sum_neg_distrib]
@@ -94,9 +95,10 @@ theorem lintegral_surprisal_eq_ofReal_add_klDiv [Fintype S] {ν : Measure S}
         exact Finset.single_le_sum (f := fun s ↦ surprisal ν s * μ {s}) (fun _ _ ↦ zero_le)
           (Finset.mem_univ s)
 
+omit [MeasurableSingletonClass S] in
 /-- The geometric mean under `μ` of the masses of a probability measure `ν` is the exponential of
 minus the cross-entropy, the expected surprisal under `μ` of the atoms as `ν` weighs them. -/
-theorem geomMean_eq_exp_neg_lintegral_surprisal [Fintype S] (μ ν : Measure S) [IsFiniteMeasure μ]
+theorem geomMean_eq_exp_neg_lintegral_surprisal (μ ν : Measure S)
     [IsZeroOrProbabilityMeasure ν] :
     (μ.geomMean fun s ↦ ν {s}) = EReal.exp (-((∫⁻ s, surprisal ν s ∂μ : ℝ≥0∞) : EReal)) := by
   rw [← Measure.geomMean_exp_neg]

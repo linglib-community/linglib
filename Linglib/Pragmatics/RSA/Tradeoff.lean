@@ -201,7 +201,8 @@ theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < 
   have htop : ∀ u, (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := fun _ ↦
     by simp [EReal.mul_ne_top, hα.le, utility_ne_top]
   have hS : speaker α C L Measure.dirac =
-      Kernel.softmax fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u := rfl
+      Kernel.softmax fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u :=
+    speaker_eq_softmax α C L Measure.dirac
   have key := toReal_klDiv_softmax_add_measureEntropy
     (q := speaker α C L Measure.dirac m)
     (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (a := m) htop (by rw [hS])

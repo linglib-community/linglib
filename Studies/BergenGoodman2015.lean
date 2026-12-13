@@ -70,16 +70,19 @@ noncomputable def geomPool (N : V → Measure U) (L : U → Measure W) (v : V) :
 
 variable [MeasurableSingletonClass W]
 
+omit [Fintype U] in
 @[simp] theorem geomPool_apply_singleton (N : V → Measure U) (L : U → Measure W) (v : V) (w : W) :
     geomPool N L v {w} = (N v).geomMean fun u ↦ L u {w} :=
   Measure.finsetSum_smul_dirac_singleton
 
-instance (N : V → Measure U) (L : U → Measure W) [∀ u, IsFiniteMeasure (L u)] (v : V) :
+instance [MeasurableSingletonClass U] (N : V → Measure U) (L : U → Measure W)
+    [∀ u, IsFiniteMeasure (L u)] (v : V) [IsFiniteMeasure (N v)] :
     IsFiniteMeasure (geomPool N L v) :=
   have (w : W) := (Measure.dirac w).smul_finite
     (Measure.geomMean_ne_top (μ := N v) fun u _ ↦ measure_ne_top (L u) {w})
   inferInstanceAs (IsFiniteMeasure (∑ b, _ • Measure.dirac b))
 
+omit [Fintype U] in
 /-- With no noise the geometric pool of a listener is the listener, so the speaker over the channel
 (eq. (7)) is the speaker of eq. (3). -/
 theorem geomPool_dirac [MeasurableSingletonClass U] (L : U → Measure W) :
@@ -348,6 +351,12 @@ noncomputable def belief : Observation → Measure Meaning
   | .onlyBob => Measure.dirac .onlyBob
   | .bobAtLeast => uniformOn ({.onlyBob, .both} : Finset Meaning)
 
+instance (o : Observation) : IsProbabilityMeasure (belief o) := by
+  cases o
+  · exact inferInstanceAs (IsProbabilityMeasure (Measure.dirac _))
+  · exact ProbabilityTheory.isProbabilityMeasure_uniformOn (Finset.finite_toSet _)
+      ⟨.onlyBob, by simp⟩
+
 /-- The speaker (eq. (7)), at the belief her observation gives her. -/
 noncomputable abbrev S1 (ε ε' : I) : Kernel Observation Utterance :=
   speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) belief
@@ -413,7 +422,7 @@ theorem geomMean_belief_onlyBob (u : Utterance) :
 theorem geomMean_belief_bobAtLeast {u : Utterance} (hu : u = .bobWent ∨ u = .BOB_went) :
     (belief .bobAtLeast).geomMean (fun w ↦ geomPool (N ε ε') (L0 ε ε') u {w}) =
       geomPool (N ε ε') (L0 ε ε') u {.onlyBob} ^ (2⁻¹ : ℝ) * 2⁻¹ ^ (2⁻¹ : ℝ) := by
-  rw [belief, Measure.geomMean, prod_univ_mean, uniformOn_finset_real_singleton,
+  rw [belief, Measure.geomMean_eq_prod, prod_univ_mean, uniformOn_finset_real_singleton,
     uniformOn_finset_real_singleton, uniformOn_finset_real_singleton, geomPool_both hu]
   simp
 

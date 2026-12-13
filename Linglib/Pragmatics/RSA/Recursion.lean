@@ -51,6 +51,14 @@ noncomputable def recurse (μ : Measure W) (κ : Kernel W O) (b : O → Measure 
     (L : Kernel U W) : Kernel U W :=
   listener μ (speaker α C L b ∘ₖ κ)
 
+/-- At rationality one and with no cost, the speaker who knows the state is the listener of her
+listener under the counting measure on utterances: the two agents are one map, applied in opposite
+directions. -/
+theorem speaker_one_zero_dirac_eq_listener [MeasurableSingletonClass W] (L : U → Measure W) :
+    speaker 1 0 L Measure.dirac = listener Measure.count L := by
+  rw [speaker_dirac_eq_ofWeights, listener, Kernel.ofDensity_count]
+  simp
+
 /-- When the speaker observes the state itself, a level of recursion is the listener of the
 speaker. -/
 theorem recurse_id [MeasurableSingletonClass W] (μ : Measure W) (b : W → Measure W) (α : ℝ)
@@ -86,6 +94,7 @@ instance (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C 
     rw [Function.iterate_succ_apply']
     infer_instance
 
+omit [Fintype W] in
 /-- **Synonyms stay synonyms.** Two utterances that a listener interprets alike are interpreted
 alike one level up, whatever their costs, the speaker's beliefs and the prior: the speaker weighs
 them by their costs alone, a constant factor that the listener's normalization cancels. -/
@@ -97,6 +106,7 @@ theorem recurse_apply_eq_of_apply_eq (h : L u = L u') :
         ← lintegral_const_mul _ (Kernel.measurable_coe _ (.singleton u))]
       exact lintegral_congr fun o ↦ speaker_apply_singleton_eq_mul_of_apply_eq h
 
+omit [Fintype W] in
 /-- [bergen-levy-goodman-2016]'s Lemma 2: utterances a listener interprets alike are interpreted
 alike at every level of the recursion. -/
 theorem iterate_recurse_apply_eq_of_apply_eq (h : L u = L u') (n : ℕ) :

@@ -102,7 +102,7 @@ theorem maximinUtility_dirac [Fintype W] [MeasurableSingletonClass W] (C : U →
 /-- The MaxiMin speaker who knows the state is the speaker who knows it. -/
 theorem maximinSpeaker_dirac [Fintype W] [MeasurableSingletonClass W] (α : ℝ) (C : U → ℝ)
     (L : U → Measure W) : maximinSpeaker α C L Measure.dirac = speaker α C L Measure.dirac := by
-  simp only [maximinSpeaker, speaker, maximinUtility_dirac]
+  simp only [maximinSpeaker, speaker_eq_softmax, maximinUtility_dirac]
 
 omit [MeasurableSpace U] [Fintype U] in
 theorem exp_maximinUtility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
@@ -154,8 +154,8 @@ theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α)
   · simp [EReal.mul_ne_top, hα.le, maximinUtility_ne_top]
 
 /-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
-theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)]
-    [NeZero (b o)] (hα : 0 < α) :
+theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [MeasurableSingletonClass W]
+    [IsFiniteMeasure (b o)] [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ speaker α C L b o {u} = 0 := by
   rw [maximinSpeaker_apply_singleton_eq_zero_iff hα, speaker_apply_singleton_eq_zero_iff hα]
 

@@ -65,7 +65,7 @@ omit [MeasurableSpace U] in
 omit [MeasurableSpace U] in
 /-- Under the belief `ν.prod (dirac w)` the geometric mean of the listener's mass is that of the
 parses' listeners at `w` under `ν`. -/
-theorem geomMean_prod_dirac_parseListener [Fintype ι] [Fintype W] :
+theorem geomMean_prod_dirac_parseListener [Fintype ι] [Fintype W] [IsFiniteMeasure ν] :
     (ν.prod (Measure.dirac w)).geomMean (fun p ↦ parseListener L u {p}) =
       ν.geomMean fun i ↦ L i u {w} := by
   simp only [Measure.geomMean_prod, Measure.geomMean_dirac, parseListener_apply_singleton]
