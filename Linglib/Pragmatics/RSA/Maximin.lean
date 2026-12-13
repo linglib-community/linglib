@@ -154,8 +154,8 @@ theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α)
   · simp [EReal.mul_ne_top, hα.le, maximinUtility_ne_top]
 
 /-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
-theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)]
-    [NeZero (b o)] (hα : 0 < α) :
+theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [MeasurableSingletonClass W]
+    [IsFiniteMeasure (b o)] [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ speaker α C L b o {u} = 0 := by
   rw [maximinSpeaker_apply_singleton_eq_zero_iff hα, speaker_apply_singleton_eq_zero_iff hα]
 

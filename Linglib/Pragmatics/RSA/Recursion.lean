@@ -94,6 +94,7 @@ instance (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C 
     rw [Function.iterate_succ_apply']
     infer_instance
 
+omit [Fintype W] in
 /-- **Synonyms stay synonyms.** Two utterances that a listener interprets alike are interpreted
 alike one level up, whatever their costs, the speaker's beliefs and the prior: the speaker weighs
 them by their costs alone, a constant factor that the listener's normalization cancels. -/
@@ -105,6 +106,7 @@ theorem recurse_apply_eq_of_apply_eq (h : L u = L u') :
         ← lintegral_const_mul _ (Kernel.measurable_coe _ (.singleton u))]
       exact lintegral_congr fun o ↦ speaker_apply_singleton_eq_mul_of_apply_eq h
 
+omit [Fintype W] in
 /-- [bergen-levy-goodman-2016]'s Lemma 2: utterances a listener interprets alike are interpreted
 alike at every level of the recursion. -/
 theorem iterate_recurse_apply_eq_of_apply_eq (h : L u = L u') (n : ℕ) :

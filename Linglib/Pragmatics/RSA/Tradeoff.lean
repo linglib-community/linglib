@@ -114,7 +114,7 @@ theorem expectedUtility_eq_bot (hw : P.real {m} * (S m).real {u} ≠ 0)
   rw [expectedUtility, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ m),
     sum_coe_mul_eq_bot Finset.univ (Finset.mem_univ u) hpos hV, EReal.bot_add]
 
-omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
+omit [MeasurableSingletonClass U] in
 theorem expectedUtility_eq [IsFiniteKernel L]
     (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥) :
     expectedUtility P C S L =

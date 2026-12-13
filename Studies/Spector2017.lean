@@ -137,7 +137,7 @@ questions. -/
 noncomputable def L1 : Kernel Message (Triangle × QUD) :=
   listener (μ.prod ρ) (S1 μ ρ ν α)
 
-theorem S1_apply_singleton (p : Triangle × QUD) (u : Message) :
+theorem S1_apply_singleton [IsFiniteMeasure ν] (p : Triangle × QUD) (u : Message) :
     S1 μ ρ ν α p {u} =
       ν.geomMean (fun i ↦ (L0 μ ρ i).map answer u {answer p}) ^ α *
           ENNReal.ofReal (Real.exp (-(α * cost u))) /
