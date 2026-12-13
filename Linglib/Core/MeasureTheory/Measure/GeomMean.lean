@@ -139,14 +139,6 @@ theorem geomMean_eq_top_iff :
       ∫⁻ a, (-ENNReal.log (f a)).toENNReal ∂μ ≠ ∞ := by
   rw [geomMean, EReal.exp_eq_top_iff, EReal.coe_ennreal_sub_eq_top_iff]
 
-@[gcongr]
-theorem geomMean_mono (h : f ≤ᵐ[μ] g) : μ.geomMean f ≤ μ.geomMean g :=
-  EReal.exp_monotone <| EReal.sub_le_sub
-    (EReal.coe_ennreal_le_coe_ennreal_iff.2 <| lintegral_mono_ae <| h.mono fun _ ha ↦
-      EReal.toENNReal_le_toENNReal (ENNReal.log_monotone ha))
-    (EReal.coe_ennreal_le_coe_ennreal_iff.2 <| lintegral_mono_ae <| h.mono fun _ ha ↦
-      EReal.toENNReal_le_toENNReal (EReal.neg_le_neg_iff.2 (ENNReal.log_monotone ha)))
-
 /-- Under a finite measure the geometric mean of a function bounded by a finite constant is
 finite. -/
 theorem geomMean_ne_top_of_le [IsFiniteMeasure μ] (hc : c ≠ ∞) (h : ∀ᵐ a ∂μ, f a ≤ c) :

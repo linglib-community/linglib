@@ -50,6 +50,101 @@ open scoped ENNReal
 
 namespace RSA
 
+/-! #### The utility
+
+The utility of an utterance to a speaker is the logarithm of the geometric mean of its listener's
+mass under her belief, less a real cost. -/
+
+section Utility
+
+variable {W U : Type*} [MeasurableSpace W] {C : U → ℝ} {L : U → Measure W} {β : Measure W} {u : U}
+
+/-- The utility of an utterance to a speaker who believes `β` is the logarithm of the geometric mean
+of its listener's mass under `β`, less its cost. Under a finite belief on a finite space it is the
+expected log of the listener's mass less the cost: [bergen-levy-goodman-2016]'s equation (3), and
+with no cost the expectation in [goodman-stuhlmuller-2013]'s equation (2) of their utility (3). A
+state she entertains and the listener rules out makes it `⊥`. -/
+noncomputable def utility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) : EReal :=
+  ENNReal.log (β.geomMean fun w ↦ L u {w}) - (C u : EReal)
+
+/-- The exponential of the utility scaled by `α` is the geometric mean of the listener's mass over
+the belief, to the power `α`, times the cost weight `exp (-(α * C u))`. -/
+theorem exp_mul_utility (α : ℝ) (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
+    EReal.exp (α * utility C L β u) =
+      β.geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
+  rw [utility, EReal.coe_mul_sub_coe, sub_eq_add_neg, EReal.exp_add,
+    ← ENNReal.rpow_eq_exp_mul_log, ← EReal.coe_neg, EReal.exp_coe]
+
+theorem exp_utility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
+    EReal.exp (utility C L β u) =
+      β.geomMean (fun w ↦ L u {w}) * ENNReal.ofReal (Real.exp (-C u)) := by
+  simpa using exp_mul_utility 1 C L β u
+
+/-- The utility is minus the cross-entropy, the expected surprisal under the belief of the states
+as the listener weighs them, less the cost. -/
+theorem utility_eq_neg_lintegral_surprisal (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U)
+    [IsZeroOrProbabilityMeasure (L u)] :
+    utility C L β u = -((∫⁻ w, surprisal (L u) w ∂β : ℝ≥0∞) : EReal) - (C u : EReal) := by
+  rw [utility, geomMean_eq_exp_neg_lintegral_surprisal, EReal.log_exp]
+
+theorem utility_ne_top [IsFiniteMeasure β] [IsFiniteMeasure (L u)] : utility C L β u ≠ ⊤ := by
+  have := Measure.geomMean_ne_top_of_le (μ := β) (measure_ne_top (L u) Set.univ)
+    (.of_forall fun w ↦ measure_mono (Set.subset_univ {w}))
+  rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility]
+  finiteness
+
+section MeasurableSingletonClass
+
+variable [MeasurableSingletonClass W]
+
+theorem utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
+    utility C L (Measure.dirac w) u = ENNReal.log (L u {w}) - (C u : EReal) := by
+  rw [utility, Measure.geomMean_dirac]
+
+private theorem exp_utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
+    EReal.exp (utility C L (Measure.dirac w) u) = L u {w} * ENNReal.ofReal (Real.exp (-C u)) := by
+  rw [exp_utility, Measure.geomMean_dirac]
+
+/-- The utility is `⊥` when the listener rules out a state of positive mass under the belief. -/
+theorem utility_eq_bot_of_apply_eq_zero {w : W} (hβ : β {w} ≠ 0)
+    (h : L u {w} = 0) : utility C L β u = ⊥ := by
+  rw [← EReal.exp_eq_zero_iff, exp_utility, Measure.geomMean_eq_zero_of_apply_eq_zero hβ h,
+    zero_mul]
+
+variable [Fintype W]
+
+/-- Under a finite belief on a finite space the utility is the expected log of the listener's
+mass, less the cost. -/
+theorem utility_eq_sum (C : U → ℝ) (L : U → Measure W) (β : Measure W) [IsFiniteMeasure β] (u : U) :
+    utility C L β u = ∑ w, (β.real {w} : EReal) * ENNReal.log (L u {w}) - (C u : EReal) := by
+  rw [utility, Measure.log_geomMean]
+
+/-- For probability measures the utility is minus the entropy of the belief, minus the divergence
+of the listener from the belief, less the cost. The entropy is the same for every utterance, so
+the speaker soft-minimizes the divergence plus the cost. -/
+theorem utility_eq_neg_klDiv (C : U → ℝ) (L : U → Measure W)
+    (β : Measure W) [IsProbabilityMeasure β] (u : U) [IsZeroOrProbabilityMeasure (L u)] :
+    utility C L β u =
+      -((ENNReal.ofReal (Hm[β]) + klDiv β (L u) : ℝ≥0∞) : EReal) - (C u : EReal) := by
+  rw [utility_eq_neg_lintegral_surprisal, lintegral_surprisal_eq_ofReal_add_klDiv]
+
+theorem utility_ne_bot [IsFiniteMeasure β] (h : ∀ w, β {w} ≠ 0 → L u {w} ≠ 0) :
+    utility C L β u ≠ ⊥ := by
+  have := Measure.geomMean_ne_zero h
+  rw [ne_eq, ← EReal.exp_eq_zero_iff, exp_utility]
+  positivity
+
+/-- The utility to a finite belief is `⊥` exactly when the listener rules out a state the belief
+entertains. -/
+theorem utility_eq_bot_iff [IsFiniteMeasure β] :
+    utility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
+  rw [← EReal.exp_eq_zero_iff, exp_utility, mul_eq_zero, or_iff_left (by positivity),
+    Measure.geomMean_eq_zero_iff_exists]
+
+end MeasurableSingletonClass
+
+end Utility
+
 section Pipeline
 
 variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpace O]
@@ -58,8 +153,7 @@ variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpac
 
 A speaker believes a measure on states and addresses a listener. Her weight for an utterance is
 the geometric mean of the listener's mass over her belief, to the power of the rationality, times
-the cost weight `exp (-(α * C u))`. It is the exponential of the rationality times the utility:
-the expected log of the listener's mass under her belief, less a real cost. -/
+the cost weight `exp (-(α * C u))`. It is the exponential of the rationality times the utility. -/
 
 private theorem geomMean_weight_ne_top {β ν : Measure W} [IsFiniteMeasure β] [IsFiniteMeasure ν]
     {α : ℝ} (hα : 0 ≤ α) (c : ℝ) :
@@ -85,6 +179,13 @@ theorem speaker_eq_ofWeights (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b
       (b o).geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) :=
   rfl
 
+/-- The speaker soft-maximizes her utility: the decision rule of [goodman-stuhlmuller-2013]'s
+equation (2). -/
+theorem speaker_eq_softmax (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) :
+    speaker α C L b = Kernel.softmax fun o u ↦ α * utility C L (b o) u := by
+  simp_rw [speaker, ← exp_mul_utility]
+  rfl
+
 section
 
 variable (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) (o : O)
@@ -98,41 +199,25 @@ theorem speaker_apply_univ_le_one : speaker α C L b o Set.univ ≤ 1 := by
   rw [speaker_eq_ofWeights]
   exact prob_le_one
 
-theorem speaker_real_singleton_le_one (u : U) : (speaker α C L b o).real {u} ≤ 1 := by
-  rw [measureReal_def, ← ENNReal.toReal_one]
-  exact ENNReal.toReal_mono ENNReal.one_ne_top
-    ((measure_mono (Set.subset_univ _)).trans (speaker_apply_univ_le_one α C L b o))
-
-variable [MeasurableSingletonClass U]
-
-theorem speaker_apply_singleton (u : U) :
+theorem speaker_apply_singleton [MeasurableSingletonClass U] (u : U) :
     speaker α C L b o {u} =
       (b o).geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) /
         ∑ u', (b o).geomMean (fun w ↦ L u' {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u'))) := by
   rw [speaker_eq_ofWeights]
   exact Kernel.ofWeights_apply_singleton _ o u
 
-theorem sum_speaker_real_singleton_le_one (S : Finset U) :
-    ∑ u ∈ S, (speaker α C L b o).real {u} ≤ 1 := by
-  rw [sum_measureReal_singleton, measureReal_def, ← ENNReal.toReal_one]
-  exact ENNReal.toReal_mono ENNReal.one_ne_top
-    ((measure_mono (Set.subset_univ _)).trans (speaker_apply_univ_le_one α C L b o))
-
-variable {α C L b o} in
-theorem speaker_real_singleton_lt_one [DecidableEq U] {u u' : U} (hne : u' ≠ u)
-    (h : speaker α C L b o {u'} ≠ 0) : (speaker α C L b o).real {u} < 1 := by
-  have hsum := sum_speaker_real_singleton_le_one α C L b o {u, u'}
-  rw [Finset.sum_pair hne.symm] at hsum
-  linarith [ENNReal.toReal_pos h (measure_ne_top _ _), measureReal_def (speaker α C L b o) {u'}]
-
 end
 
 variable {α : ℝ} {C : U → ℝ} {L : U → Measure W} {b : O → Measure W} {o : O} {u : U}
 
+section MeasurableSingletonClass
+
+variable [MeasurableSingletonClass U]
+
 /-- The speaker weighs two utterances that her listener interprets alike by their costs alone:
 the mass of one is the mass of the other times the exponential of the rationality times the
 difference in cost. -/
-theorem speaker_apply_singleton_eq_mul_of_apply_eq [MeasurableSingletonClass U] {u' : U}
+theorem speaker_apply_singleton_eq_mul_of_apply_eq {u' : U}
     (h : L u = L u') :
     speaker α C L b o {u'} =
       ENNReal.ofReal (Real.exp (α * (C u - C u'))) * speaker α C L b o {u} := by
@@ -144,110 +229,26 @@ theorem speaker_apply_singleton_eq_mul_of_apply_eq [MeasurableSingletonClass U] 
   simp only [div_eq_mul_inv]
   ring
 
-/-- The utility of an utterance to a speaker who believes `β` is the logarithm of the geometric mean
-of its listener's mass under `β`, less its cost. Under a finite belief on a finite space it is the
-expected log of the listener's mass less the cost: [bergen-levy-goodman-2016]'s equation (3), and
-with no cost the expectation in [goodman-stuhlmuller-2013]'s equation (2) of their utility (3). A
-state she entertains and the listener rules out makes it `⊥`. -/
-noncomputable def utility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) : EReal :=
-  ENNReal.log (β.geomMean fun w ↦ L u {w}) - (C u : EReal)
+/-- The speaker never produces an utterance whose listener rules out a state of positive mass under
+her belief. -/
+theorem speaker_apply_singleton_eq_zero [MeasurableSingletonClass W] (hα : 0 < α) {w : W}
+    (hb : b o {w} ≠ 0) (h : L u {w} = 0) : speaker α C L b o {u} = 0 := by
+  rw [speaker_apply_singleton, Measure.geomMean_eq_zero_of_apply_eq_zero hb h,
+    ENNReal.zero_rpow_of_pos hα, zero_mul, ENNReal.zero_div]
 
-omit [MeasurableSpace U] [Fintype U] in
-/-- The exponential of the utility scaled by `α` is the geometric mean of the listener's mass over
-the belief, to the power `α`, times the cost weight `exp (-(α * C u))`. -/
-theorem exp_mul_utility (α : ℝ) (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
-    EReal.exp (α * utility C L β u) =
-      β.geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
-  rw [utility, EReal.coe_mul_sub_coe, sub_eq_add_neg, EReal.exp_add,
-    ← ENNReal.rpow_eq_exp_mul_log, ← EReal.coe_neg, EReal.exp_coe]
+/-- Of two utterances the speaker prefers the one of greater weight; the normalization cancels. -/
+theorem speaker_real_singleton_lt_iff [IsFiniteMeasure (b o)]
+    [∀ u, IsFiniteMeasure (L u)] (hα : 0 ≤ α) {u u' : U} :
+    (speaker α C L b o).real {u} < (speaker α C L b o).real {u'} ↔
+      (b o).geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) <
+        (b o).geomMean (fun w ↦ L u' {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u'))) :=
+  speaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_real_singleton_lt_iff o
+    fun _ ↦ geomMean_weight_ne_top hα _
 
-omit [MeasurableSpace U] [Fintype U] in
-theorem exp_utility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
-    EReal.exp (utility C L β u) =
-      β.geomMean (fun w ↦ L u {w}) * ENNReal.ofReal (Real.exp (-C u)) := by
-  simpa using exp_mul_utility 1 C L β u
+end MeasurableSingletonClass
 
-/-- The speaker soft-maximizes her utility: the decision rule of [goodman-stuhlmuller-2013]'s
-equation (2). -/
-theorem speaker_eq_softmax (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) :
-    speaker α C L b = Kernel.softmax fun o u ↦ α * utility C L (b o) u := by
-  simp_rw [speaker, ← exp_mul_utility]
-  rfl
-
-omit [MeasurableSpace U] [Fintype U] in
-/-- The utility is minus the cross-entropy, the expected surprisal under the belief of the states
-as the listener weighs them, less the cost. -/
-theorem utility_eq_neg_lintegral_surprisal (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U)
-    [IsZeroOrProbabilityMeasure (L u)] :
-    utility C L β u = -((∫⁻ w, surprisal (L u) w ∂β : ℝ≥0∞) : EReal) - (C u : EReal) := by
-  rw [utility, geomMean_eq_exp_neg_lintegral_surprisal, EReal.log_exp]
-
-variable [Fintype W] [MeasurableSingletonClass W]
-
-omit [MeasurableSpace U] [Fintype U] in
-/-- Under a finite belief on a finite space the utility is the expected log of the listener's
-mass, less the cost. -/
-theorem utility_eq_sum (C : U → ℝ) (L : U → Measure W) (β : Measure W) [IsFiniteMeasure β] (u : U) :
-    utility C L β u = ∑ w, (β.real {w} : EReal) * ENNReal.log (L u {w}) - (C u : EReal) := by
-  rw [utility, Measure.log_geomMean]
-
-omit [MeasurableSpace U] [Fintype U] in
-/-- For probability measures the utility is minus the entropy of the belief, minus the divergence
-of the listener from the belief, less the cost. The entropy is the same for every utterance, so
-the speaker soft-minimizes the divergence plus the cost. -/
-theorem utility_eq_neg_klDiv (C : U → ℝ) (L : U → Measure W)
-    (β : Measure W) [IsProbabilityMeasure β] (u : U) [IsZeroOrProbabilityMeasure (L u)] :
-    utility C L β u =
-      -((ENNReal.ofReal (Hm[β]) + klDiv β (L u) : ℝ≥0∞) : EReal) - (C u : EReal) := by
-  rw [utility_eq_neg_lintegral_surprisal, lintegral_surprisal_eq_ofReal_add_klDiv]
-
-omit [MeasurableSpace U] [Fintype U] in
-theorem utility_ne_bot {β : Measure W} [IsFiniteMeasure β] (h : ∀ w, β {w} ≠ 0 → L u {w} ≠ 0) :
-    utility C L β u ≠ ⊥ := by
-  have := Measure.geomMean_ne_zero h
-  rw [ne_eq, ← EReal.exp_eq_zero_iff, exp_utility]
-  positivity
-
-omit [MeasurableSpace U] [Fintype U] [Fintype W] in
-/-- The utility is `⊥` when the listener rules out a state of positive mass under the belief. -/
-theorem utility_eq_bot_of_apply_eq_zero {β : Measure W} {w : W} (hβ : β {w} ≠ 0)
-    (h : L u {w} = 0) : utility C L β u = ⊥ := by
-  rw [← EReal.exp_eq_zero_iff, exp_utility, Measure.geomMean_eq_zero_of_apply_eq_zero hβ h,
-    zero_mul]
-
-omit [MeasurableSpace U] [Fintype U] in
-/-- The utility to a finite belief is `⊥` exactly when the listener rules out a state the belief
-entertains. -/
-theorem utility_eq_bot_iff {β : Measure W} [IsFiniteMeasure β] :
-    utility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
-  rw [← EReal.exp_eq_zero_iff, exp_utility, mul_eq_zero, or_iff_left (by positivity),
-    Measure.geomMean_eq_zero_iff_exists]
-
-variable [∀ u, IsFiniteMeasure (L u)] [IsFiniteMeasure (b o)]
-
-omit [MeasurableSpace U] [Fintype U] [Fintype W] [MeasurableSingletonClass W] in
-theorem utility_ne_top {β : Measure W} [IsFiniteMeasure β] : utility C L β u ≠ ⊤ := by
-  have := Measure.geomMean_ne_top_of_le (μ := β) (measure_ne_top (L u) Set.univ)
-    (.of_forall fun w ↦ measure_mono (Set.subset_univ {w}))
-  rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility]
-  finiteness
-
-omit [MeasurableSpace U] [Fintype U] in
-/-- When the listener dominates a finite belief, the utility is real. -/
-theorem utility_of_absolutelyContinuous {β : Measure W} [IsFiniteMeasure β] (h : β ≪ L u) :
-    utility C L β u = ((∑ w, β.real {w} * Real.log ((L u).real {w}) - C u : ℝ) : EReal) := by
-  rw [EReal.coe_sub, EReal.coe_finsetSum, utility_eq_sum]
-  refine congrArg₂ _ (Finset.sum_congr rfl fun w _ ↦ ?_) rfl
-  rw [EReal.coe_mul]
-  rcases eq_or_ne (β {w}) 0 with h0 | h0
-  · simp [measureReal_def, h0]
-  · rw [ENNReal.log_pos_real (fun hL ↦ h0 (h hL)) (measure_ne_top _ _), measureReal_def (L u)]
-
-/-- When every listener dominates every belief, the speaker's score is real. -/
-theorem speaker_eq_softmax_sum_log [∀ o, IsFiniteMeasure (b o)] (h : ∀ o u, b o ≪ L u) :
-    speaker α C L b = Kernel.softmax fun o u ↦
-      ((α * (∑ w, (b o).real {w} * Real.log ((L u).real {w}) - C u) : ℝ) : EReal) := by
-  simp only [speaker_eq_softmax, utility_of_absolutelyContinuous (h _ _), EReal.coe_mul]
+variable [Fintype W] [MeasurableSingletonClass W] [∀ u, IsFiniteMeasure (L u)]
+  [IsFiniteMeasure (b o)]
 
 theorem isProbabilityMeasure_speaker (hα : 0 ≤ α)
     (h0 : ∃ u, ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) : IsProbabilityMeasure (speaker α C L b o) := by
@@ -268,15 +269,6 @@ theorem speaker_apply_singleton_ne_zero (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠
   exact Kernel.softmax_apply_singleton_ne_zero
     (by simp [EReal.mul_ne_bot, hα, utility_ne_bot h])
     fun _ ↦ by simp [EReal.mul_ne_top, hα, utility_ne_top]
-
-omit [Fintype W] [MeasurableSingletonClass W] in
-/-- Of two utterances the speaker prefers the one of greater weight; the normalization cancels. -/
-theorem speaker_real_singleton_lt_iff (hα : 0 ≤ α) {u u' : U} :
-    (speaker α C L b o).real {u} < (speaker α C L b o).real {u'} ↔
-      (b o).geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) <
-        (b o).geomMean (fun w ↦ L u' {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u'))) :=
-  speaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_real_singleton_lt_iff o
-    fun _ ↦ geomMean_weight_ne_top hα _
 
 /-- The odds of two utterances under the speaker are the odds of the geometric means of their
 listeners' masses over her belief, to the power `α`, times the exponential of the cost
@@ -303,24 +295,12 @@ theorem speaker_real_singleton_div (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 �
   have := Real.rpow_pos_of_pos hpos α
   field_simp
 
-omit [Fintype W] [∀ u, IsFiniteMeasure (L u)] [IsFiniteMeasure (b o)] in
-theorem speaker_apply_singleton_eq_zero (hα : 0 < α) {w : W} (hb : b o {w} ≠ 0)
-    (h : L u {w} = 0) : speaker α C L b o {u} = 0 := by
-  rw [speaker_apply_singleton, Measure.geomMean_eq_zero_of_apply_eq_zero hb h,
-    ENNReal.zero_rpow_of_pos hα, zero_mul, ENNReal.zero_div]
-
 /-- The speaker never produces an utterance whose listener rules out a state she entertains. -/
 theorem speaker_apply_singleton_eq_zero_iff (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
   rw [speaker_eq_softmax, Kernel.softmax_apply_singleton_eq_zero_iff]
   · simp [EReal.mul_eq_bot, hα, hα.not_gt, utility_eq_bot_iff]
   · simp [EReal.mul_ne_top, hα.le, utility_ne_top]
-
-theorem speaker_apply_singleton_eq_zero_iff_not_ac (hα : 0 < α) :
-    speaker α C L b o {u} = 0 ↔ ¬ b o ≪ L u := by
-  rw [speaker_apply_singleton_eq_zero_iff hα, Measure.absolutelyContinuous_iff_singleton,
-    not_forall]
-  exact exists_congr fun w ↦ by rw [Classical.not_imp, and_comm]
 
 end Speaker
 
@@ -341,16 +321,6 @@ theorem speaker_dirac_eq_ofWeights (α : ℝ) (C : U → ℝ) (L : U → Measure
     speaker α C L Measure.dirac =
       Kernel.ofWeights fun w u ↦ L u {w} ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
   simp only [speaker_eq_ofWeights, Measure.geomMean_dirac]
-
-omit [MeasurableSpace U] [Fintype U] [Fintype W] in
-theorem utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
-    utility C L (Measure.dirac w) u = ENNReal.log (L u {w}) - (C u : EReal) := by
-  rw [utility, Measure.geomMean_dirac]
-
-omit [MeasurableSpace U] [Fintype U] [Fintype W] in
-private theorem exp_utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
-    EReal.exp (utility C L (Measure.dirac w) u) = L u {w} * ENNReal.ofReal (Real.exp (-C u)) := by
-  rw [exp_utility, Measure.geomMean_dirac]
 
 omit [Fintype U] [Fintype W] in
 /-- The utility to the speaker who knows the state is `⊥` exactly when the listener rules the
@@ -391,21 +361,6 @@ theorem speaker_dirac_zero_apply_singleton (α : ℝ) (L : U → Measure W) (w :
     speaker α 0 L Measure.dirac w {u} = L u {w} ^ α / ∑ u', L u' {w} ^ α := by
   rw [speaker_dirac_apply_singleton]
   simp only [Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one, mul_one]
-
-/-- Relabelling the states by `e` and the utterances by `τ` relabels the speaker who knows the
-state: she is the speaker of the relabelled listener, at the relabelled costs. -/
-theorem speaker_dirac_relabel {W' U' : Type*} [MeasurableSpace W'] [Fintype W']
-    [MeasurableSingletonClass W'] [MeasurableSpace U'] [Fintype U'] [MeasurableSingletonClass U']
-    (e : W ≃ W') (τ : U ≃ U') (α : ℝ) (C : U → ℝ) (L : U → Measure W) :
-    ((speaker α C L Measure.dirac).comap e.symm .of_discrete).map τ =
-      speaker α (C ∘ τ.symm) (fun u' ↦ (L (τ.symm u')).map e) Measure.dirac := by
-  rw [speaker_dirac_eq_softmax, speaker_dirac_eq_softmax, Kernel.softmax_comap,
-    Kernel.softmax_map_equiv]
-  congr 1
-  funext w' u'
-  rw [Measure.map_apply .of_discrete (.singleton w'), ← Equiv.image_symm_eq_preimage,
-    Set.image_singleton]
-  rfl
 
 theorem speaker_dirac_apply_singleton_eq_zero (hα : 0 < α) (h : L u {w} = 0) :
     speaker α C L Measure.dirac w {u} = 0 := by
@@ -451,14 +406,6 @@ theorem speaker_dirac_real_singleton_lt_iff [IsFiniteKernel L] (hα : 0 ≤ α) 
   have := speaker_real_singleton_lt_iff (C := C) (L := L) (b := Measure.dirac) (o := w) (u := u)
     (u' := u') hα
   simpa only [Measure.geomMean_dirac] using this
-
-theorem speaker_dirac_real_singleton_div [IsFiniteKernel L] (hα : 0 ≤ α) (h : L u {w} ≠ 0)
-    (u' : U) :
-    (speaker α C L Measure.dirac w).real {u'} / (speaker α C L Measure.dirac w).real {u} =
-      ((L u' {w}).toReal / (L u {w}).toReal) ^ α * Real.exp (-(α * (C u' - C u))) := by
-  simpa only [Measure.geomMean_dirac] using speaker_real_singleton_div (C := C) (L := L)
-    (b := Measure.dirac) (o := w) hα
-    (fun _ hw' ↦ Measure.eq_of_dirac_apply_singleton_ne_zero hw' ▸ h) u'
 
 /-- The speaker who knows the state associates a state with an utterance as strongly as her
 listener associates the utterance with the state, to the power of her rationality; the costs
