@@ -7,6 +7,7 @@ module
 
 public import Linglib.Logic.Trivalent.Connectives
 public import Mathlib.Order.Hom.BoundedLattice
+public import Mathlib.Order.SetNotation
 
 /-!
 # Trivalent propositions
@@ -21,6 +22,20 @@ Presupposing more widens the gap: the **restriction** of a proposition to a cond
 value where the condition holds and is undefined elsewhere. A restricted two-valued proposition is a
 **conditional event** in de Finetti's sense, and every trivalent proposition is one, its truth on
 the condition that it is defined.
+
+A proposition **presupposes** a condition when it is undefined wherever the condition fails.
+An operation on truth values that keeps defined values defined, applied at each world, leaves the
+gap or empties it, while conjoining a two-valued condition can leave any subset of the gap.
+
+## Main results
+
+* `Trivalent.gapExt_comp_eq_or_eq_empty`: an operation applied at each world that keeps defined
+  values defined leaves the gap unchanged or empties it.
+* `Trivalent.range_gapExt_ofProp_inf`: the gaps that conjoining a two-valued condition can leave
+  are the subsets of the gap.
+* `Trivalent.forall_kLE_ofProp_inf_iff`: the conjunction lies above the proposition in the
+  knowledge order exactly when the condition holds wherever the proposition is true.
+* `Trivalent.gapExt_restrict_forall`: the gap of a restriction to several conditions.
 
 ## Implementation notes
 
@@ -178,6 +193,60 @@ theorem isBivalent_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a ≠ .unde
 theorem isBivalent_ofProp_eq_true (p : W → Trivalent) : IsBivalent fun w ↦ ofProp (p w = .true) :=
   fun w ↦ by by_cases h : p w = .true <;> simp [h]
 
+/-- Applying to a proposition, world by world, an operation on truth values that keeps defined
+values defined leaves the gap unchanged or empties it. -/
+theorem gapExt_comp_eq_or_eq_empty {f : Trivalent → Trivalent}
+    (hf : ∀ a, a ≠ .undefined → f a ≠ .undefined) (p : W → Trivalent) :
+    gapExt (f ∘ p) = gapExt p ∨ gapExt (f ∘ p) = ∅ := by
+  rcases eq_or_ne (f .undefined) .undefined with h | h
+  · exact .inl (gapExt_comp (fun a ↦ ⟨fun hfa ↦ by_contra fun ha ↦ hf a ha hfa, fun ha ↦ ha ▸ h⟩) p)
+  · refine .inr ((isBivalent_iff_gapExt_eq_empty _).1 (isBivalent_comp (fun a ↦ ?_) p))
+    rcases eq_or_ne a .undefined with rfl | ha
+    · exact h
+    · exact hf a ha
+
+open Classical in
+/-- The gaps that conjoining a two-valued condition can leave are the subsets of the gap: the
+conjunction removes any part of the gap and adds none. -/
+theorem range_gapExt_ofProp_inf (p : W → Trivalent) :
+    Set.range (fun R : Set W ↦ gapExt fun w ↦ ofProp (w ∈ R) ⊓ p w) = 𝒫 (gapExt p) := by
+  ext G
+  simp only [Set.mem_range, Set.mem_powerset_iff, gapExt_ofProp_inf (fun w ↦ w ∈ _)]
+  exact ⟨fun ⟨R, h⟩ ↦ h ▸ Set.inter_subset_right, fun h ↦ ⟨G, Set.inter_eq_left.2 h⟩⟩
+
+/-- Conjoining a two-valued condition gives a proposition above the original in the knowledge
+order exactly when the condition holds wherever the original is true: the conjunction then fills
+part of the gap with falsity and changes no value. -/
+theorem forall_kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
+    (∀ w, p w ≤ₖ ofProp (R w) ⊓ p w) ↔ posExt p ⊆ {w | R w} := by
+  refine ⟨fun h w hw ↦ by_contra fun hR ↦ ?_, fun h w ↦ ?_⟩
+  · have := h w
+    rw [mem_posExt.1 hw] at this
+    simp [show ¬ R w from hR, kLE_iff] at this
+  · by_cases ht : p w = .true
+    · rw [ht, show ofProp (R w) = .true by simpa using h (mem_posExt.2 ht)]
+      exact kLE_iff.2 (.inr rfl)
+    · by_cases hR : R w
+      · rw [show ofProp (R w) ⊓ p w = p w by simp [hR]]
+      · cases hp : p w <;> simp_all [kLE_iff]
+
+/-!
+### Presupposing
+
+A proposition presupposes a condition when it is undefined wherever the condition fails.
+-/
+
+/-- A proposition **presupposes** a set of worlds when it is undefined outside it. -/
+def Presupposes (p : W → Trivalent) (A : Set W) : Prop := Aᶜ ⊆ gapExt p
+
+theorem presupposes_iff {p : W → Trivalent} {A : Set W} :
+    Presupposes p A ↔ ∀ w, p w ≠ .undefined → w ∈ A :=
+  ⟨fun h _ hw ↦ by_contra fun hA ↦ hw (h hA), fun h w hA ↦ by_contra fun hw ↦ hA (h w hw)⟩
+
+theorem Presupposes.mono {p : W → Trivalent} {A B : Set W} (h : Presupposes p A) (hAB : A ⊆ B) :
+    Presupposes p B :=
+  (Set.compl_subset_compl.2 hAB).trans h
+
 /-!
 ### Restriction
 
@@ -217,6 +286,18 @@ theorem restrict_apply : Trivalent.restrict A p w = transplication (ofProp (A w)
 
 @[simp] theorem gapExt_restrict : gapExt (Trivalent.restrict A p) = {w | A w}ᶜ ∪ gapExt p := by
   ext w; simp
+
+/-- A restriction presupposes its condition. -/
+theorem presupposes_restrict (A : W → Prop) [DecidablePred A] (p : W → Trivalent) :
+    Presupposes (Trivalent.restrict A p) {w | A w} := by
+  rw [Presupposes, gapExt_restrict]; exact Set.subset_union_left
+
+/-- The gap of a restriction to several conditions at once has the worlds where one of them
+fails. -/
+theorem gapExt_restrict_forall {ι : Type*} (c : ι → W → Prop)
+    [DecidablePred fun w ↦ ∀ i, c i w] (p : W → Trivalent) :
+    gapExt (Trivalent.restrict (fun w ↦ ∀ i, c i w) p) = (⋃ i, {w | c i w}ᶜ) ∪ gapExt p := by
+  rw [gapExt_restrict]; congr 1; ext w; simp
 
 /-- Negating a restriction negates the proposition and keeps the condition. -/
 theorem compl_restrict : (Trivalent.restrict A p)ᶜ = Trivalent.restrict A pᶜ :=
