@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Prosody.Phrase
-public import Linglib.Phonology.Prosody.Match
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Alignment
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 
@@ -94,15 +93,21 @@ inductive Con
 /-- The span of the lexical word, the second of two syllables. -/
 def lexSpans : List (NonemptyInterval ℕ) := [⟨(1, 2), by decide⟩]
 
+/-- The correspondence between the lexical word and the prosodic words of a tree whose edges
+`e` coincide. -/
+abbrev alignment (e : Edge) (t : Tree) :
+    Correspondence (Fin lexSpans.length) (Fin (levelSpans .om t).length) :=
+  .ofSpans (edgesCoincide e e) lexSpans.get (levelSpans .om t).get
+
 /-- The marks of a prosodic tree over a function word and a lexical word. -/
 def marks (t : Tree) : Con → ℕ
   | .headedness => headedness t
   | .nonRec => nonrecursivity .om t
   | .exh => exhaustivity .ph t
-  | .wdConL => (Correspondence.ofEdges .left .left lexSpans (levelSpans .om t)).maxViol
-  | .wdConR => (Correspondence.ofEdges .right .right lexSpans (levelSpans .om t)).maxViol
-  | .pwdConL => (Correspondence.ofEdges .left .left lexSpans (levelSpans .om t)).depViol
-  | .pwdConR => (Correspondence.ofEdges .right .right lexSpans (levelSpans .om t)).depViol
+  | .wdConL => (alignment .left t).maxViol
+  | .wdConR => (alignment .right t).maxViol
+  | .pwdConL => (alignment .left t).depViol
+  | .pwdConR => (alignment .right t).depViol
 
 /-- **The violations of the four structures**, (25): the free clitic violates only Exhaustivity
 at the phrase, the affixal clitic Nonrecursivity at the word and the alignment of the left edge

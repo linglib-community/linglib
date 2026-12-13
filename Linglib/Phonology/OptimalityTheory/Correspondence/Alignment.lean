@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
+public import Linglib.Core.Order.Interval.Algebra.Basic
 public import Linglib.Core.Data.List.Edge
-public import Mathlib.Order.Interval.Basic
 
 /-!
 # Alignment constraints
@@ -15,16 +15,21 @@ public import Mathlib.Order.Interval.Basic
 A Generalized Alignment constraint `Align(Cat₁, Edge₁, Cat₂, Edge₂)` of [mccarthy-prince-1993b]
 requires that for each constituent of the category `Cat₁` there be a constituent of `Cat₂` such
 that `Edge₁` of the first and `Edge₂` of the second coincide. The coincidence of edges is a
-relation between the constituents of the two categories, and the constraint is MAX of
+relation between the spans of the constituents, and the constraint is MAX of
 [mccarthy-prince-1995] on that relation: one violation for each constituent of `Cat₁` related to
 no constituent of `Cat₂`. `Align(Cat₂, Edge₂, Cat₁, Edge₁)` is DEP of the same relation.
 
-For two families of spans we define `Correspondence.ofEdges e₁ e₂ l m`, the pairs of positions at
-which the endpoint of the first span at the edge `e₁` is the endpoint of the second at `e₂`. The
-relation of having the same span is the intersection of the relations of sharing the left and
-the right edge (`Correspondence.ofEdges_left_inter_ofEdges_right`), so that by
-`Correspondence.maxViol_anti` a constraint requiring both edges to coincide, the Match constraint
-of [selkirk-2011], is violated at least as often as alignment at either edge.
+[mccarthy-prince-1993b] define the coincidence of edges on the substrings that the two
+constituents are, without edges as entities, and a substring is an interval of the cuts of the
+string. For each pair of edges `OptimalityTheory.edgesCoincide e₁ e₂` is the relation between two
+such intervals, an element of the interval algebra: the two start together, end together, or one
+ends where the other starts. `Correspondence.ofSpans C f g` is the correspondence between two
+families of spans whose members stand in a relation of an element `C`, and the alignment
+constraints are its MAX and DEP at `edgesCoincide e₁ e₂`. The Match constraints of
+[selkirk-2011], which require both edges of a constituent to coincide with those of one
+constituent of the other category, are MAX and DEP at the meet of the two same-edge relations.
+A smaller element is a more demanding constraint (`Correspondence.maxViol_ofSpans_anti`), so
+Match is violated at least as often as alignment at either edge.
 
 ## Implementation notes
 
@@ -33,9 +38,8 @@ nothing, the assessment [mccarthy-2003] argues for. [mccarthy-prince-1993b] asse
 of feet and of infixes by the distance between the two edges; for feet that count is
 `Prosody.Footing.footOffsets`.
 
-The two families are lists and the relation is between their positions, so that two constituents
-of the same span are counted twice. `Correspondence.maxViol_ofRel_get` and
-`Correspondence.depViol_ofRel_get` evaluate the constraints as counts over the lists.
+The relation is between the positions of the two families, so that two constituents of the same
+span are counted twice.
 
 ## References
 
@@ -47,47 +51,84 @@ of the same span are counted twice. `Correspondence.maxViol_ofRel_get` and
 
 @[expose] public section
 
-/-- The endpoint of a span at an edge, its start at the left and its end at the right. -/
-def Edge.endpoint {α : Type*} [LE α] : Edge → NonemptyInterval α → α
-  | .left, s => s.fst
-  | .right, s => s.snd
+namespace OptimalityTheory
 
-@[simp] theorem Edge.endpoint_left {α : Type*} [LE α] (s : NonemptyInterval α) :
-    Edge.left.endpoint s = s.fst := rfl
+open NonemptyInterval (relation)
 
-@[simp] theorem Edge.endpoint_right {α : Type*} [LE α] (s : NonemptyInterval α) :
-    Edge.right.endpoint s = s.snd := rfl
+/-- (4): the relation between two spans at which the edge `e₁` of the first and the edge `e₂` of
+the second coincide. -/
+def edgesCoincide : Edge → Edge → IntervalAlgebra
+  | .left, .left => .sameStart
+  | .right, .right => .sameEnd
+  | .right, .left => .meets
+  | .left, .right => IntervalAlgebra.meets⁻¹
 
-namespace OptimalityTheory.Correspondence
+instance {T : Type*} [LinearOrder T] (e₁ e₂ : Edge) (i j : NonemptyInterval T) :
+    Decidable (relation i j ∈ edgesCoincide e₁ e₂) :=
+  match e₁, e₂ with
+  | .left, .left => inferInstanceAs (Decidable (relation i j ∈ IntervalAlgebra.sameStart))
+  | .right, .right => inferInstanceAs (Decidable (relation i j ∈ IntervalAlgebra.sameEnd))
+  | .right, .left => inferInstanceAs (Decidable (relation i j ∈ IntervalAlgebra.meets))
+  | .left, .right => inferInstanceAs (Decidable (relation i j ∈ IntervalAlgebra.meets⁻¹))
 
-variable {α : Type*} [LE α] [DecidableEq α]
-
-/-- (4): the pairs of positions of two families of spans at which the endpoint of the first span
-at `e₁` is the endpoint of the second at `e₂`. `Align(Cat₁, Edge₁, Cat₂, Edge₂)` of
-[mccarthy-prince-1993b] is its MAX, and `Align(Cat₂, Edge₂, Cat₁, Edge₁)` its DEP. -/
-abbrev ofEdges (e₁ e₂ : Edge) (l m : List (NonemptyInterval α)) :
-    Correspondence (Fin l.length) (Fin m.length) :=
-  ofRel (fun a b ↦ e₁.endpoint a = e₂.endpoint b) l.get m.get
-
-/-- Two spans are equal exactly when they share both edges. -/
-theorem ofEdges_left_inter_ofEdges_right (l m : List (NonemptyInterval α)) :
-    ofEdges .left .left l m ∩ ofEdges .right .right l m = ofRel Eq l.get m.get := by
-  ext ⟨i, j⟩
+/-- Two spans share both edges exactly when they are equal. -/
+@[simp] theorem relation_mem_edgesCoincide_inf {T : Type*} [LinearOrder T]
+    {i j : NonemptyInterval T} :
+    relation i j ∈ edgesCoincide .left .left ⊓ edgesCoincide .right .right ↔ i = j := by
+  change relation i j ∈ IntervalAlgebra.sameStart ⊓ IntervalAlgebra.sameEnd ↔ _
   simp [NonemptyInterval.ext_iff, Prod.ext_iff]
 
+namespace Correspondence
+
+variable {T ι κ : Type*} [LinearOrder T] [Fintype ι] [Fintype κ] {C D : IntervalAlgebra}
+  {f : ι → NonemptyInterval T} {g : κ → NonemptyInterval T}
+
+/-- The pairs of positions of two families of spans at which the span of the first stands to the
+span of the second in one of the relations of `C`. -/
+abbrev ofSpans (C : IntervalAlgebra)
+    [DecidableRel fun a b : NonemptyInterval T ↦ relation a b ∈ C]
+    (f : ι → NonemptyInterval T) (g : κ → NonemptyInterval T) : Correspondence ι κ :=
+  ofRel (fun a b ↦ relation a b ∈ C) f g
+
+variable [DecidableRel fun a b : NonemptyInterval T ↦ relation a b ∈ C]
+  [DecidableRel fun a b : NonemptyInterval T ↦ relation a b ∈ D]
+
+theorem ofSpans_mono (h : C ≤ D) : ofSpans C f g ⊆ ofSpans D f g :=
+  ofRel_mono fun _ _ hC ↦ h hC
+
+theorem inv_ofSpans [DecidableRel fun a b : NonemptyInterval T ↦ relation a b ∈ C⁻¹] :
+    (ofSpans C f g).inv = ofSpans C⁻¹ g f := by
+  ext ⟨j, i⟩; simp
+
+theorem ofSpans_inf [DecidableEq ι] [DecidableEq κ]
+    [DecidableRel fun a b : NonemptyInterval T ↦ relation a b ∈ C ⊓ D] :
+    ofSpans (C ⊓ D) f g = ofSpans C f g ∩ ofSpans D f g := by
+  ext ⟨i, j⟩; simp
+
+/-- A smaller element of the interval algebra is a more demanding constraint. -/
+theorem maxViol_ofSpans_anti [DecidableEq ι] (h : C ≤ D) :
+    (ofSpans D f g).maxViol ≤ (ofSpans C f g).maxViol :=
+  maxViol_anti (ofSpans_mono h)
+
+theorem depViol_ofSpans_anti [DecidableEq κ] (h : C ≤ D) :
+    (ofSpans D f g).depViol ≤ (ofSpans C f g).depViol :=
+  depViol_anti (ofSpans_mono h)
+
 -- A phrase over two words is right-aligned with the second word, not left-aligned with it, and
--- matches neither. A suffix begins where the foot before it ends.
-example : (ofEdges (α := ℕ) .right .right [⟨(0, 2), by decide⟩]
-    [⟨(0, 1), by decide⟩, ⟨(1, 2), by decide⟩]).maxViol = 0 := by
+-- its span is the span of neither. A suffix begins where the foot before it ends.
+example : (ofSpans (T := ℕ) (edgesCoincide .right .right) [⟨(0, 2), by decide⟩].get
+    [⟨(0, 1), by decide⟩, ⟨(1, 2), by decide⟩].get).maxViol = 0 := by
   decide
-example : (ofEdges (α := ℕ) .left .left
-    [⟨(1, 2), by decide⟩] [⟨(0, 2), by decide⟩]).maxViol = 1 := by
+example : (ofSpans (T := ℕ) (edgesCoincide .left .left)
+    [⟨(1, 2), by decide⟩].get [⟨(0, 2), by decide⟩].get).maxViol = 1 := by
   decide
-example : (ofRel Eq [(⟨(0, 2), by decide⟩ : NonemptyInterval ℕ)].get
-    [(⟨(0, 1), by decide⟩ : NonemptyInterval ℕ), ⟨(1, 2), by decide⟩].get).maxViol = 1 := by
+example : (ofSpans (T := ℕ) (edgesCoincide .left .left ⊓ edgesCoincide .right .right)
+    [⟨(0, 2), by decide⟩].get [⟨(0, 1), by decide⟩, ⟨(1, 2), by decide⟩].get).maxViol = 1 := by
   decide
-example : (ofEdges (α := ℕ) .left .right
-    [⟨(2, 3), by decide⟩] [⟨(0, 2), by decide⟩]).maxViol = 0 := by
+example : (ofSpans (T := ℕ) (edgesCoincide .left .right)
+    [⟨(2, 3), by decide⟩].get [⟨(0, 2), by decide⟩].get).maxViol = 0 := by
   decide
 
-end OptimalityTheory.Correspondence
+end Correspondence
+
+end OptimalityTheory
