@@ -40,6 +40,7 @@ are left-aligned (`GornAddress.LeftAligned`) exactly when they begin at the same
 * `RoseTree.leafIndex_add_numLeaves_le_of_precedes`: a subtree ends before one it precedes begins.
 * `RoseTree.leftAligned_iff_leafIndex_eq`: left-aligned positions are those with one index.
 * `RoseTree.spanAt_le_or_le_or_snd_le_fst`: two spans of a tree are nested or disjoint.
+* `RoseTree.lt_of_spanAt_lt`: proper containment of spans is proper dominance.
 * `RoseTree.mem_spans`: the spans are those of the subtrees satisfying the predicate.
 * `RoseTree.spans_node`: the spans of a node are its own and those of its children, each shifted
   past the leaves of the children before it.
@@ -308,6 +309,26 @@ theorem spanAt_le_or_le_or_snd_le_fst {u : RoseTree α} (hs : t[p]? = some s)
     exact .inl (spanAt_mul_le hu hs)
   · exact .inr (.inr (.inl (leafIndex_add_numLeaves_le_of_precedes hpq hs (hu ▸ rfl))))
   · exact .inr (.inr (.inr (leafIndex_add_numLeaves_le_of_precedes hqp hu (hs ▸ rfl))))
+
+/-- A subtree whose span is properly contained in the span of another is properly dominated by
+it. -/
+theorem lt_of_spanAt_lt {u : RoseTree α} (hs : t[p]? = some s) (hu : t[q]? = some u)
+    (h : t.spanAt p s < t.spanAt q u) : q < p := by
+  have hpos := numLeaves_pos s
+  rcases GornAddress.Precedes.trichotomy p q with hpq | hqp | hpq | hqp
+  · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hpq
+    rw [getElem?_mul, hs, Option.bind_some] at hu
+    exact absurd (spanAt_mul_le hs hu) h.not_ge
+  · refine lt_of_le_of_ne hqp ?_
+    rintro rfl
+    obtain rfl := Option.some.inj (hs.symm.trans hu)
+    exact lt_irrefl _ h
+  · have h₁ := leafIndex_add_numLeaves_le_of_precedes hpq hs (hu ▸ rfl)
+    have h₂ : t.leafIndex q ≤ t.leafIndex p := h.le.1
+    omega
+  · have h₁ := leafIndex_add_numLeaves_le_of_precedes hqp hu (hs ▸ rfl)
+    have h₂ : t.leafIndex p + s.numLeaves ≤ t.leafIndex q + u.numLeaves := h.le.2
+    omega
 
 variable (P : RoseTree α → Prop) [DecidablePred P] (t) {x : NonemptyInterval ℕ}
 

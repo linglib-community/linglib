@@ -22,9 +22,9 @@ no constituent of `Cat₂`. `Align(Cat₂, Edge₂, Cat₁, Edge₁)` is DEP of 
 For two families of spans we define `Correspondence.ofEdges e₁ e₂ l m`, the pairs of positions at
 which the endpoint of the first span at the edge `e₁` is the endpoint of the second at `e₂`. The
 relation of having the same span is the intersection of the relations of sharing the left and
-the right edge (`Correspondence.ofEdges_left_inter_ofEdges_right`), so that by
-`Correspondence.maxViol_anti` a constraint requiring both edges to coincide, the Match constraint
-of [selkirk-2011], is violated at least as often as alignment at either edge.
+the right edge (`Correspondence.ofEdges_left_inter_ofEdges_right`), so that a constraint
+requiring both edges to coincide, the Match constraint of [selkirk-2011], is violated at least as
+often as alignment at either edge (`Correspondence.maxViol_ofEdges_le`).
 
 ## Implementation notes
 
@@ -74,6 +74,12 @@ theorem ofEdges_left_inter_ofEdges_right (l m : List (NonemptyInterval α)) :
     ofEdges .left .left l m ∩ ofEdges .right .right l m = ofRel Eq l.get m.get := by
   ext ⟨i, j⟩
   simp [NonemptyInterval.ext_iff, Prod.ext_iff]
+
+/-- Alignment of the constituents of one family at an edge is violated no more often than the
+requirement that each have the span of a constituent of the other. -/
+theorem maxViol_ofEdges_le (e : Edge) (l m : List (NonemptyInterval α)) :
+    (ofEdges e e l m).maxViol ≤ (ofRel Eq l.get m.get).maxViol :=
+  maxViol_anti (ofRel_mono fun _ _ h ↦ congrArg e.endpoint h)
 
 -- A phrase over two words is right-aligned with the second word, not left-aligned with it, and
 -- matches neither. A suffix begins where the foot before it ends.
