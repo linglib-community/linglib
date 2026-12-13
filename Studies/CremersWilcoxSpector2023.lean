@@ -330,6 +330,9 @@ noncomputable def L0 : Kernel Message World :=
 instance : IsFiniteKernel (L0 P m) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
 
+instance (u : Message) : IsZeroOrProbabilityMeasure (L0 P m u) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (RSA.literalListener _ _ u))
+
 theorem L0_ne_top (u : Message) (w : World) : L0 P m u {w} ≠ ∞ := measure_ne_top _ _
 
 theorem L0_eq_zero {u : Message} {w : World} (h : m.sat u w = false) : L0 P m u {w} = 0 :=
@@ -738,14 +741,16 @@ noncomputable def svL0 (i : Interpretation) : Kernel Message (World × QUD) :=
 instance (i : Interpretation) : IsFiniteKernel (svL0 s ρ i) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
 
+instance (i : Interpretation) (u : Message) : IsZeroOrProbabilityMeasure (svL0 s ρ i u) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (RSA.literalListener _ _ u))
+
 /-- The supervaluationist speaker, who maximizes her expected utility over the interpretations
 under the prior `ν` (items 4 and 5). -/
 noncomputable def svSpeaker : Kernel (World × QUD) Message :=
-  RSA.speaker s.lam s.cost (RSA.parseListener fun i ↦ (svL0 s ρ i).map answer)
-    fun x ↦ ν.prod (Measure.dirac (answer x))
+  RSA.parseSpeaker s.lam s.cost (fun i ↦ (svL0 s ρ i).map answer) ν answer
 
 instance : IsFiniteKernel (svSpeaker s ρ ν) :=
-  inferInstanceAs (IsFiniteKernel (RSA.speaker _ _ _ _))
+  inferInstanceAs (IsFiniteKernel (RSA.parseSpeaker _ _ _ _ _))
 
 /-- The pragmatic listener over worlds and questions (item 6). -/
 noncomputable def svListener : Kernel Message (World × QUD) :=
@@ -791,7 +796,7 @@ variable [IsFiniteMeasure ν]
 theorem svSpeaker_apply_singleton_eq_zero_iff (w : World) (q : QUD) (u : Message) :
     svSpeaker s ρ ν (w, q) {u} = 0 ↔
       ∃ i, ν {i} ≠ 0 ∧ ∀ v, q.answer v = q.answer w → i.meaning.sat u v = false := by
-  rw [svSpeaker, RSA.speaker_parseListener_apply_singleton_eq_zero_iff _ s.lam_pos]
+  rw [svSpeaker, RSA.parseSpeaker_apply_singleton_eq_zero_iff s.lam_pos]
   exact exists_congr fun i ↦ and_congr_right fun _ ↦ svL0_map_answer_eq_zero_iff hρ i u w q
 
 theorem svSpeaker_wab_fine_a (hν : ν {.exh} ≠ 0) : svSpeaker s ρ ν (.wab, .fine) {.a} = 0 :=
@@ -953,6 +958,9 @@ noncomputable def liL0 : Kernel (Message × Interpretation) World :=
 
 instance : IsFiniteKernel (liL0 s) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
+
+instance (x : Message × Interpretation) : IsZeroOrProbabilityMeasure (liL0 s x) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (RSA.literalListener _ _ x))
 
 theorem liL0_apply (x : Message × Interpretation) : liL0 s x = s.L0 x.2.meaning x.1 := by
   rw [liL0, RSA.literalListener_apply]

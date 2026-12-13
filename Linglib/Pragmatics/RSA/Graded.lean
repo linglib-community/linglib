@@ -61,6 +61,10 @@ theorem gradedListener_eq_ofDensity (μ : Measure W) (m : U → W → ℝ) :
 instance (μ : Measure W) (m : U → W → ℝ) : IsFiniteKernel (gradedListener μ m) :=
   inferInstanceAs (IsFiniteKernel (Kernel.ofDensity _ _))
 
+instance (μ : Measure W) (m : U → W → ℝ) (u : U) :
+    IsZeroOrProbabilityMeasure (gradedListener μ m u) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (Kernel.ofDensity _ _ u))
+
 /-- At a meaning with degrees zero and one the graded listener is the literal listener of its
 extension. -/
 theorem gradedListener_indicator (μ : Measure W) (sem : U → Set W) :

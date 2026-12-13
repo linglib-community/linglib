@@ -94,6 +94,12 @@ theorem lintegral_surprisal_eq_ofReal_add_klDiv [Fintype S] {ν : Measure S}
         exact Finset.single_le_sum (f := fun s ↦ surprisal ν s * μ {s}) (fun _ _ ↦ zero_le)
           (Finset.mem_univ s)
 
+/-- The divergence of a point mass from a probability measure is the surprisal of the point. -/
+theorem klDiv_dirac [Fintype S] (ν : Measure S) [IsZeroOrProbabilityMeasure ν] (s : S) :
+    klDiv (Measure.dirac s) ν = surprisal ν s := by
+  have h := lintegral_surprisal_eq_ofReal_add_klDiv (μ := Measure.dirac s) (ν := ν)
+  rwa [lintegral_dirac, measureEntropy_dirac, ENNReal.ofReal_zero, zero_add, eq_comm] at h
+
 /-- The geometric mean under `μ` of the masses of a probability measure `ν` is the exponential of
 minus the cross-entropy, the expected surprisal under `μ` of the atoms as `ν` weighs them. -/
 theorem geomMean_eq_exp_neg_lintegral_surprisal [Fintype S] (μ ν : Measure S) [IsFiniteMeasure μ]

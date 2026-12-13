@@ -195,6 +195,9 @@ noncomputable def globalL0 : Kernel g.Complete W :=
 
 instance : IsFiniteKernel g.globalL0 := inferInstanceAs (IsFiniteKernel (listener _ _))
 
+instance (u : g.Complete) : IsZeroOrProbabilityMeasure (g.globalL0 u) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (listener _ _ u))
+
 theorem globalL0_apply (u : g.Complete) (r : W) :
     g.globalL0 u {r} = if r ∈ g.sem u.val then ((g.sem u.val).card : ℝ≥0∞)⁻¹ else 0 :=
   literalListener_uniformOn_apply_singleton (fun u : g.Complete ↦ g.sem u.val) u r
@@ -266,6 +269,9 @@ noncomputable def l0 (c : List U) : Kernel (Option U) W :=
 
 instance (c : List U) : IsFiniteKernel (g.l0 c) :=
   inferInstanceAs (IsFiniteKernel (Kernel.ofDensity _ _))
+
+instance (c : List U) (o : Option U) : IsZeroOrProbabilityMeasure (g.l0 c o) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (Kernel.ofDensity _ _ o))
 
 theorem l0_apply (c : List U) (o : Option U) (r : W) :
     g.l0 c o {r} = (g.trueExts c o r : ℝ≥0∞) / (∑ r', g.trueExts c o r' : ℕ) := by

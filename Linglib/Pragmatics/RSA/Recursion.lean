@@ -86,6 +86,7 @@ instance (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C 
     rw [Function.iterate_succ_apply']
     infer_instance
 
+omit [Fintype W] in
 /-- **Synonyms stay synonyms.** Two utterances that a listener interprets alike are interpreted
 alike one level up, whatever their costs, the speaker's beliefs and the prior: the speaker weighs
 them by their costs alone, a constant factor that the listener's normalization cancels. -/
@@ -97,6 +98,7 @@ theorem recurse_apply_eq_of_apply_eq (h : L u = L u') :
         ← lintegral_const_mul _ (Kernel.measurable_coe _ (.singleton u))]
       exact lintegral_congr fun o ↦ speaker_apply_singleton_eq_mul_of_apply_eq h
 
+omit [Fintype W] in
 /-- [bergen-levy-goodman-2016]'s Lemma 2: utterances a listener interprets alike are interpreted
 alike at every level of the recursion. -/
 theorem iterate_recurse_apply_eq_of_apply_eq (h : L u = L u') (n : ℕ) :
@@ -131,7 +133,8 @@ theorem recurse_apply_singleton_eq_zero [Fintype O] [∀ u, IsFiniteMeasure (L u
   exact right_ne_zero_of_mul ho ((speaker_apply_singleton_eq_zero_iff hα).2
     ⟨w, hb o hμ (left_ne_zero_of_mul ho), h⟩)
 
-theorem iterate_recurse_id_dirac_apply_singleton_eq_zero (hα : 0 < α) (h : L u {w} = 0) (n : ℕ) :
+theorem iterate_recurse_id_dirac_apply_singleton_eq_zero [∀ u, IsZeroOrProbabilityMeasure (L u)]
+    (hα : 0 < α) (h : L u {w} = 0) (n : ℕ) :
     (recurse μ Kernel.id Measure.dirac α C)^[n] L u {w} = 0 := by
   induction n with
   | zero => exact h
@@ -141,7 +144,8 @@ theorem iterate_recurse_id_dirac_apply_singleton_eq_zero (hα : 0 < α) (h : L u
 
 variable [IsFiniteMeasure μ]
 
-theorem iterate_recurse_id_dirac_apply_singleton_ne_zero [IsFiniteKernel L] (hα : 0 ≤ α)
+theorem iterate_recurse_id_dirac_apply_singleton_ne_zero
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] (hα : 0 ≤ α)
     (hμ : μ {w} ≠ 0) (h : L u {w} ≠ 0) (n : ℕ) :
     (recurse μ Kernel.id Measure.dirac α C)^[n] L u {w} ≠ 0 := by
   induction n with
@@ -152,7 +156,8 @@ theorem iterate_recurse_id_dirac_apply_singleton_ne_zero [IsFiniteKernel L] (hα
 
 /-- When the speaker knows the state, a listener at any level takes a state to be possible exactly
 when the listener she started from does. -/
-theorem iterate_recurse_id_dirac_apply_singleton_ne_zero_iff [IsFiniteKernel L] (hα : 0 < α)
+theorem iterate_recurse_id_dirac_apply_singleton_ne_zero_iff
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] (hα : 0 < α)
     (hL : ∀ u w, L u {w} ≠ 0 → μ {w} ≠ 0) (n : ℕ) :
     (recurse μ Kernel.id Measure.dirac α C)^[n] L u {w} ≠ 0 ↔ L u {w} ≠ 0 :=
   ⟨mt fun h ↦ iterate_recurse_id_dirac_apply_singleton_eq_zero hα h n,
@@ -170,7 +175,8 @@ theorem iterate_recurse_literalListener_apply_singleton_ne_zero_iff {sem : U →
 
 /-- When the speaker knows the state, one level of the recursion raises every odds ratio to the
 power of her rationality. -/
-theorem oddsRatio_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α) (hw : μ {w} ≠ 0)
+theorem oddsRatio_recurse_id_dirac
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] {w' : W} (hα : 0 ≤ α) (hw : μ {w} ≠ 0)
     (hw' : μ {w'} ≠ 0) :
     oddsRatio (fun u w ↦ (recurse μ Kernel.id Measure.dirac α C L u).real {w}) u u' w w' =
       oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
@@ -178,7 +184,8 @@ theorem oddsRatio_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α) 
 
 /-- When the speaker knows the state, `n` levels of the recursion raise every odds ratio to the
 power `α ^ n`. -/
-theorem oddsRatio_iterate_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α)
+theorem oddsRatio_iterate_recurse_id_dirac
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] {w' : W} (hα : 0 ≤ α)
     (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) (n : ℕ) :
     oddsRatio (fun u w ↦ ((recurse μ Kernel.id Measure.dirac α C)^[n] L u).real {w}) u u' w w' =
       oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α ^ n := by

@@ -65,6 +65,11 @@ section
 
 variable (C : U → ℝ) (L : Kernel U W) (q : W → X)
 
+instance [DiscreteMeasurableSpace W] [∀ u, IsZeroOrProbabilityMeasure (L u)] (u : U) :
+    IsZeroOrProbabilityMeasure (L.map q u) := by
+  rw [Kernel.map_apply _ .of_discrete]
+  infer_instance
+
 instance (w : W) : IsZeroOrProbabilityMeasure (qudSpeaker α C L q w) :=
   inferInstanceAs (IsZeroOrProbabilityMeasure (speaker α C (L.map q) Measure.dirac (q w)))
 
@@ -95,7 +100,7 @@ variable {C L q} in
 can produce addressing any question that identifies at least the states it does. -/
 theorem qudSpeaker_apply_singleton_ne_zero_of_coarser {X' : Type*} [MeasurableSpace X']
     [MeasurableSingletonClass X'] [Fintype X'] [Countable W] [MeasurableSingletonClass W]
-    [IsFiniteKernel L] (hα : 0 < α) {q' : W → X'} {w : W}
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] (hα : 0 < α) {q' : W → X'} {w : W}
     (h : ∀ w', q w' = q w → q' w' = q' w) {u : U} (hu : qudSpeaker α C L q w {u} ≠ 0) :
     qudSpeaker α C L q' w {u} ≠ 0 := by
   rw [qudSpeaker, speaker_dirac_apply_singleton_ne_zero_iff hα] at hu ⊢

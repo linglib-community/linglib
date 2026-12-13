@@ -36,7 +36,7 @@ speaker leaves, with equality only when each is certain.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal
 
 namespace RSA
@@ -44,55 +44,6 @@ namespace RSA
 section Pipeline
 
 variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpace O]
-
-/-! #### The speaker against a graded meaning
-
-The listener of a graded meaning reweights the prior by the meaning of the utterance. The prior,
-which no utterance changes, cancels from the speaker's choice, and she weighs an utterance by the
-geometric mean of its meaning over her belief against the meaning's prior mass. -/
-
-section Graded
-
-variable [Fintype W] [MeasurableSingletonClass W] [Fintype U] [MeasurableSingletonClass U]
-  [Countable O] [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} {b : O → Measure W} {o : O}
-  {μ : Measure W} {m : U → W → ℝ≥0∞}
-
-private theorem geomMean_ofDensity (β : Measure W) [IsProbabilityMeasure β] (u : U) :
-    β.geomMean (fun w ↦ Kernel.ofDensity μ m u {w}) =
-      β.geomMean (fun w ↦ μ {w}) * (β.geomMean (m u) * (∑ w, m u w * μ {w})⁻¹) := by
-  simp only [Kernel.ofDensity_apply_singleton, div_eq_mul_inv, Measure.geomMean_mul,
-    Measure.geomMean_const]
-  ring
-
-variable [IsFiniteMeasure μ]
-
-/-- Against the listener of a graded meaning the speaker weighs an utterance by the geometric mean
-of its meaning over her belief and by the inverse of the meaning's prior mass. -/
-theorem speaker_ofDensity_apply_singleton (hα : 0 ≤ α) [IsProbabilityMeasure (b o)]
-    (hb : b o ≪ μ) (u : U) :
-    speaker α C (Kernel.ofDensity μ m) b o {u} =
-      (b o).geomMean (m u) ^ α * ((∑ w, m u w * μ {w})⁻¹ ^ α *
-          ENNReal.ofReal (Real.exp (-(α * C u)))) /
-        ∑ u', (b o).geomMean (m u') ^ α * ((∑ w, m u' w * μ {w})⁻¹ ^ α *
-          ENNReal.ofReal (Real.exp (-(α * C u')))) := by
-  have h0 : (b o).geomMean (fun w ↦ μ {w}) ^ α ≠ 0 :=
-    (ENNReal.rpow_pos_of_nonneg
-      (pos_iff_ne_zero.2 (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))) hα).ne'
-  have htop : (b o).geomMean (fun w ↦ μ {w}) ^ α ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hα
-    (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _)
-  simp only [speaker_apply_singleton, geomMean_ofDensity,
-    ENNReal.mul_rpow_of_nonneg _ _ hα, mul_assoc]
-  rw [← Finset.mul_sum, ENNReal.mul_div_mul_left _ _ h0 htop]
-
-theorem speaker_ofDensity_apply_congr (hα : 0 ≤ α) {o₁ o₂ : O}
-    [IsProbabilityMeasure (b o₁)] [IsProbabilityMeasure (b o₂)] (h₁ : b o₁ ≪ μ) (h₂ : b o₂ ≪ μ)
-    (h : ∀ u, (b o₂).geomMean (m u) = (b o₁).geomMean (m u)) :
-    speaker α C (Kernel.ofDensity μ m) b o₂ = speaker α C (Kernel.ofDensity μ m) b o₁ :=
-  Measure.ext_of_singleton fun u ↦ by
-    simp only [speaker_ofDensity_apply_singleton hα h₂,
-      speaker_ofDensity_apply_singleton hα h₁, h]
-
-end Graded
 
 /-! #### The ratio scale
 
@@ -171,14 +122,50 @@ variable [Fintype W] [MeasurableSingletonClass W] [Fintype U] [MeasurableSinglet
   [Countable O] [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} {b : O → Measure W} {o : O}
   {μ : Measure W} {sem : U → Set W} {u u' : U}
 
-private theorem geomMean_literalListener (β : Measure W) [IsProbabilityMeasure β] (u : U) :
-    β.geomMean (fun w ↦ literalListener μ sem u {w}) =
-      β.geomMean (fun w ↦ μ {w}) * (β.geomMean ((sem u).indicator 1) * (μ (sem u))⁻¹) := by
-  rw [literalListener_eq_ofDensity, geomMean_ofDensity]
-  congr 3
-  rw [← lintegral_fintype, lintegral_indicator_one .of_discrete]
-
 variable [IsFiniteMeasure μ]
+
+private theorem klDiv_literalListener_eq_top {β : Measure W} (hu : ¬ ∀ᵐ w ∂β, w ∈ sem u) :
+    klDiv β (literalListener μ sem u) = ∞ :=
+  klDiv_of_not_ac fun hac ↦ hu <| ae_iff_of_countable.2 fun w hw ↦
+    ((literalListener_apply_singleton_ne_zero_iff μ sem u w).1 fun h ↦ hw (hac h)).1
+
+/-- The exponential of minus the divergence of the literal listener from a belief that entails the
+utterance is the inverse of the prior mass of its extension, times a factor that is the same for
+every utterance. -/
+private theorem exp_neg_klDiv_literalListener {β : Measure W} [IsProbabilityMeasure β]
+    (hb : β ≪ μ) (hu : ∀ᵐ w ∂β, w ∈ sem u) :
+    EReal.exp (-(klDiv β (literalListener μ sem u) : EReal)) =
+      ENNReal.ofReal (Real.exp (-∑ w, β.real {w} * Real.log (β.real {w} / μ.real {w}))) *
+        (μ (sem u))⁻¹ := by
+  have hsem (w : W) (hw : β {w} ≠ 0) : w ∈ sem u := ae_iff_of_countable.1 hu w hw
+  obtain ⟨w₀, hw₀⟩ := Measure.exists_measure_singleton_ne_zero β
+  have hs0 : μ (sem u) ≠ 0 := fun h ↦ hw₀ (hb (measure_mono_null
+    (Set.singleton_subset_iff.2 (hsem w₀ hw₀)) h))
+  have hs : 0 < μ.real (sem u) := ENNReal.toReal_pos hs0 (measure_ne_top _ _)
+  have : IsProbabilityMeasure (literalListener μ sem u) := by
+    rw [literalListener_apply]
+    exact cond_isProbabilityMeasure hs0
+  have hac : β ≪ literalListener μ sem u := Measure.absolutelyContinuous_of_singleton fun w h ↦
+    by_contra fun hw ↦ (literalListener_apply_singleton_ne_zero_iff μ sem u w).2
+      ⟨hsem w hw, fun h' ↦ hw (hb h')⟩ h
+  have hsum : (klDiv β (literalListener μ sem u)).toReal =
+      ∑ w, β.real {w} * Real.log (β.real {w} / μ.real {w}) + Real.log (μ.real (sem u)) := by
+    rw [toReal_klDiv_eq_sum_log_div hac]
+    trans ∑ w, (β.real {w} * Real.log (β.real {w} / μ.real {w}) +
+      β.real {w} * Real.log (μ.real (sem u)))
+    · refine Finset.sum_congr rfl fun w _ ↦ ?_
+      rcases eq_or_ne (β {w}) 0 with hw | hw
+      · simp [measureReal_def, hw]
+      · have hβ : 0 < β.real {w} := ENNReal.toReal_pos hw (measure_ne_top _ _)
+        have hμ : 0 < μ.real {w} := ENNReal.toReal_pos (fun h ↦ hw (hb h)) (measure_ne_top _ _)
+        rw [literalListener_real_singleton μ sem (hsem w hw), ← mul_add,
+          ← Real.log_mul (div_pos hβ hμ).ne' hs.ne', div_div_eq_mul_div, mul_div_right_comm]
+    · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_measureReal_singleton, Finset.coe_univ,
+        probReal_univ, one_mul]
+  rw [← EReal.coe_ennreal_toReal (klDiv_ne_top hac .of_finite), ← EReal.coe_neg, EReal.exp_coe,
+    hsum, neg_add, Real.exp_add, Real.exp_neg (Real.log _), Real.exp_log hs,
+    ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_inv_of_pos hs, measureReal_def,
+    ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 theorem speaker_literalListener_apply_singleton_eq_zero_iff (hα : 0 < α) [IsFiniteMeasure (b o)]
     (hb : b o ≪ μ) :
@@ -201,21 +188,23 @@ theorem speaker_literalListener_apply_singleton (hα : 0 < α) [IsProbabilityMea
         ∑ v, {v | ∀ᵐ w ∂b o, w ∈ sem v}.indicator
           (fun v ↦ (μ (sem v))⁻¹ ^ α * ENNReal.ofReal (Real.exp (-(α * C v)))) v := by
   classical
-  have key (v : U) : (b o).geomMean (fun w ↦ literalListener μ sem v {w}) ^ α *
+  set c := ENNReal.ofReal
+    (Real.exp (-∑ w, (b o).real {w} * Real.log ((b o).real {w} / μ.real {w}))) with hc
+  have key (v : U) : EReal.exp (-(klDiv (b o) (literalListener μ sem v) : EReal)) ^ α *
         ENNReal.ofReal (Real.exp (-(α * C v))) =
-      (b o).geomMean (fun w ↦ μ {w}) ^ α * {v | ∀ᵐ w ∂b o, w ∈ sem v}.indicator
+      c ^ α * {v | ∀ᵐ w ∂b o, w ∈ sem v}.indicator
         (fun v ↦ (μ (sem v))⁻¹ ^ α * ENNReal.ofReal (Real.exp (-(α * C v)))) v := by
-    rw [geomMean_literalListener, Measure.geomMean_indicator_one]
     by_cases hv : ∀ᵐ w ∂b o, w ∈ sem v
-    · rw [ite_eq_left hv, Set.indicator_of_mem (show v ∈ {v | ∀ᵐ w ∂b o, w ∈ sem v} from hv),
-        one_mul, ENNReal.mul_rpow_of_nonneg _ _ hα.le, mul_assoc]
-    · rw [ite_eq_right hv, Set.indicator_of_notMem (show v ∉ {v | ∀ᵐ w ∂b o, w ∈ sem v} from hv),
-        zero_mul, mul_zero, ENNReal.zero_rpow_of_pos hα, zero_mul, mul_zero]
+    · rw [exp_neg_klDiv_literalListener hb hv,
+        Set.indicator_of_mem (show v ∈ {v | ∀ᵐ w ∂b o, w ∈ sem v} from hv),
+        ENNReal.mul_rpow_of_nonneg _ _ hα.le, mul_assoc]
+    · rw [klDiv_literalListener_eq_top hv,
+        Set.indicator_of_notMem (show v ∉ {v | ∀ᵐ w ∂b o, w ∈ sem v} from hv)]
+      simp [ENNReal.zero_rpow_of_pos hα]
   rw [speaker_apply_singleton, key, Finset.sum_congr rfl fun v _ ↦ key v, ← Finset.mul_sum,
     ENNReal.mul_div_mul_left _ _
-      (ENNReal.rpow_pos_of_nonneg
-        (pos_iff_ne_zero.2 (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))) hα.le).ne'
-      (ENNReal.rpow_ne_top_of_nonneg hα.le (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _))]
+      (ENNReal.rpow_pos_of_nonneg (ENNReal.ofReal_pos.2 (Real.exp_pos _)) hα.le).ne'
+      (ENNReal.rpow_ne_top_of_nonneg hα.le ENNReal.ofReal_ne_top)]
 
 /-- Against the literal listener the speaker is the ratio scale of the utterances conditioned on
 the utterances her belief entails. -/
@@ -287,15 +276,12 @@ theorem speaker_zero_literalListener_real_singleton_lt_iff (hα : 0 < α)
     (speaker α 0 (literalListener μ sem) b o).real {u} <
         (speaker α 0 (literalListener μ sem) b o).real {u'} ↔
       μ (sem u') < μ (sem u) := by
-  classical
-  have h1 (v : U) (hv : ∀ᵐ w ∂b o, w ∈ sem v) : (b o).geomMean ((sem v).indicator 1) = 1 := by
-    rw [Measure.geomMean_indicator_one, ite_eq_left hv]
   rw [speaker_real_singleton_lt_iff hα.le]
   simp only [Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one, mul_one]
-  rw [ENNReal.rpow_lt_rpow_iff hα, geomMean_literalListener, geomMean_literalListener, h1 u hu,
-    h1 u' hu', one_mul, one_mul,
-    ENNReal.mul_lt_mul_iff_right (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))
-      (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _), ENNReal.inv_lt_inv]
+  rw [ENNReal.rpow_lt_rpow_iff hα, exp_neg_klDiv_literalListener hb hu,
+    exp_neg_klDiv_literalListener hb hu',
+    ENNReal.mul_lt_mul_iff_right (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne' ENNReal.ofReal_ne_top,
+    ENNReal.inv_lt_inv]
 
 end Literal
 

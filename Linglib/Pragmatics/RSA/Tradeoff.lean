@@ -115,7 +115,7 @@ theorem expectedUtility_eq_bot (hw : P.real {m} * (S m).real {u} ≠ 0)
     sum_coe_mul_eq_bot Finset.univ (Finset.mem_univ u) hpos hV, EReal.bot_add]
 
 omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
-theorem expectedUtility_eq [IsFiniteKernel L]
+theorem expectedUtility_eq [∀ u, IsZeroOrProbabilityMeasure (L u)]
     (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥) :
     expectedUtility P C S L =
       ((∑ m, ∑ u, P.real {m} * (S m).real {u} *
@@ -130,7 +130,8 @@ theorem tradeoff_eq_bot (hα : 0 < α) (hw : P.real {m} * (S m).real {u} ≠ 0)
   rw [tradeoff, expectedUtility_eq_bot hw hV, EReal.coe_mul_bot_of_pos hα, EReal.add_bot]
 
 omit [MeasurableSingletonClass U] in
-theorem tradeoff_eq [IsProbabilityMeasure P] [IsMarkovKernel S] [IsFiniteKernel L]
+theorem tradeoff_eq [IsProbabilityMeasure P] [IsMarkovKernel S]
+    [∀ u, IsZeroOrProbabilityMeasure (L u)]
     (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥) :
     tradeoff P C α S L = ((∑ m, P.real {m} *
       (∑ u, (S m).real {u} * (α * (utility C L (Measure.dirac m) u).toReal) + Hm[S m]) : ℝ) :
@@ -156,7 +157,8 @@ logarithm of the sum over the utterances of the exponential of `α` times the ut
 noncomputable def rowValue (α : ℝ) (C : U → ℝ) (L : Kernel U M) (m : M) : ℝ :=
   Real.log (∑ u, (EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal)
 
-theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel S] (hα : 0 < α) :
+theorem tradeoff_le [IsProbabilityMeasure P]
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] [IsMarkovKernel S] (hα : 0 < α) :
     tradeoff P C α S L ≤ ((∑ m, P.real {m} * rowValue α C L m : ℝ) : EReal) := by
   by_cases hbot : ∃ m u, P.real {m} * (S m).real {u} ≠ 0 ∧ utility C L (Measure.dirac m) u = ⊥
   · obtain ⟨m, u, hw, hV⟩ := hbot
@@ -184,7 +186,8 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
   simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at key
   exact mul_le_mul_of_nonneg_left key measureReal_nonneg
 
-theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < α)
+theorem tradeoff_speaker [IsProbabilityMeasure P]
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] (hα : 0 < α)
     (hL : ∀ m, ∃ u, L u {m} ≠ 0) :
     tradeoff P C α (speaker α C L Measure.dirac) L =
       ((∑ m, P.real {m} * rowValue α C L m : ℝ) : EReal) := by
@@ -212,7 +215,8 @@ theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < 
   linarith
 
 /-- Against a fixed listener, no speaker has a greater tradeoff than the softmax speaker. -/
-theorem tradeoff_le_tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel S]
+theorem tradeoff_le_tradeoff_speaker [IsProbabilityMeasure P]
+    [∀ u, IsZeroOrProbabilityMeasure (L u)] [IsMarkovKernel S]
     (hα : 0 < α)
     (hL : ∀ m, ∃ u, L u {m} ≠ 0) :
     tradeoff P C α S L ≤ tradeoff P C α (speaker α C L Measure.dirac) L :=

@@ -12,14 +12,13 @@ public import Linglib.Pragmatics.RSA.Literal
 
 This file models rational speech acts over a noisy channel from the utterance a speaker intends to
 the one a listener perceives. Each listener inverts the channel composed with a speaker, merely
-truthful for the literal listener. The speaker addresses the geometric pool of the listener over the
-channel, [which is the listener itself when there is no noise](##geomPool_dirac), and at a belief
-[she is the Luce choice of minus the channel-expected divergence of the listener from her
-belief](##speaker_geomPool_eq_ofWeights). A sentence fragment has no literal meaning, yet [the
-pragmatic listener reads "Bob" as Bob having gone](##Ellipsis.L1_subject) at every deletion rate
-strictly between zero and one. Stress lowers the rate at which a name is misheard, so [a speaker who
-knows that only Bob went prefers to stress it](##Prosody.S1_bobWent_lt_BOB_went), and [one unsure
-whether Alice also went prefers it less](##Prosody.stressOdds_bobAtLeast_lt_onlyBob).
+truthful for the literal listener. The speaker soft-maximizes minus the channel-expected divergence
+of the listener from her belief, which with no noise is the utility of the speaker without a
+channel, and she weighs an utterance by the geometric mean over her belief of the geometric pool of
+the listener over the channel. A sentence fragment has no literal meaning, yet the pragmatic
+listener reads "Bob" as Bob having gone at every deletion rate strictly between zero and one.
+Stress lowers the rate at which a name is misheard, so a speaker who knows that only Bob went
+prefers to stress it, and one unsure whether Alice also went prefers it less.
 
 ## Implementation notes
 
@@ -80,29 +79,52 @@ instance (N : V → Measure U) (L : U → Measure W) [∀ u, IsFiniteMeasure (L 
     (Measure.geomMean_ne_top (μ := N v) fun u _ ↦ measure_ne_top (L u) {w})
   inferInstanceAs (IsFiniteMeasure (∑ b, _ • Measure.dirac b))
 
-/-- With no noise the geometric pool of a listener is the listener, so the speaker over the channel
-(eq. (7)) is the speaker of eq. (3). -/
-theorem geomPool_dirac [MeasurableSingletonClass U] (L : U → Measure W) :
-    geomPool Measure.dirac L = L :=
-  funext fun u ↦ Measure.ext_of_singleton fun w ↦ by simp
+variable {O : Type*} [MeasurableSpace O] [Countable O] [MeasurableSingletonClass O]
+  [MeasurableSpace V] [Fintype V]
 
-/-- At a belief, the speaker over the channel weighs an utterance by the exponential of minus the
-channel-expected divergence of the listener from her belief, to the power `α`, times the cost
-weight: she is the Luce choice of the divergence utility of p. 345. -/
-theorem speaker_geomPool_eq_ofWeights {O : Type*} [MeasurableSpace O] [Countable O]
-    [MeasurableSingletonClass O] [MeasurableSpace V] [Fintype V] [MeasurableSingletonClass V]
-    [MeasurableSingletonClass U] {α : ℝ} (hα : 0 ≤ α)
-    (C : V → ℝ) (N : V → Measure U) [∀ v, IsProbabilityMeasure (N v)] (L : U → Measure W)
-    [∀ u, IsProbabilityMeasure (L u)] (b : O → Measure W) [∀ o, IsProbabilityMeasure (b o)] :
-    speaker α C (geomPool N L) b = Kernel.ofWeights fun o v ↦
+/-- The speaker over the channel `N` (eq. (7)) soft-maximizes minus the channel-expected divergence
+of the listener from her belief, less the cost: the utility of p. 345. -/
+noncomputable def channelSpeaker (α : ℝ) (C : V → ℝ) (N : V → Measure U) (L : U → Measure W)
+    (b : O → Measure W) : Kernel O V :=
+  Kernel.softmax fun o v ↦
+    α * (-((∫⁻ u, klDiv (b o) (L u) ∂N v : ℝ≥0∞) : EReal) - (C v : EReal))
+
+instance (α : ℝ) (C : V → ℝ) (N : V → Measure U) (L : U → Measure W) (b : O → Measure W) :
+    IsFiniteKernel (channelSpeaker α C N L b) :=
+  inferInstanceAs (IsFiniteKernel (Kernel.softmax _))
+
+omit [Fintype W] [MeasurableSingletonClass W] in
+/-- With no noise the speaker over the channel is the speaker of eq. (3). -/
+theorem channelSpeaker_dirac [MeasurableSingletonClass U] (α : ℝ) (C : U → ℝ)
+    (L : U → Measure W) (b : O → Measure W) :
+    channelSpeaker α C Measure.dirac L b = speaker α C L b := by
+  simp only [channelSpeaker, speaker, utility, lintegral_dirac]
+
+omit [Fintype U] [Fintype W] [MeasurableSingletonClass W] in
+theorem channelSpeaker_eq_ofWeights (α : ℝ) (C : V → ℝ) (N : V → Measure U)
+    (L : U → Measure W) (b : O → Measure W) :
+    channelSpeaker α C N L b = Kernel.ofWeights fun o v ↦
       EReal.exp (-((∫⁻ u, klDiv (b o) (L u) ∂N v : ℝ≥0∞) : EReal)) ^ α *
         ENNReal.ofReal (exp (-(α * C v))) := by
+  rw [Kernel.ofWeights_rpow_mul_eq_softmax]
+  simp_rw [channelSpeaker, EReal.log_exp, EReal.coe_mul_sub_coe, sub_eq_add_neg, EReal.coe_neg]
+
+variable [MeasurableSingletonClass V] [MeasurableSingletonClass U] {α : ℝ} {C : V → ℝ}
+  {N : V → Measure U} [∀ v, IsProbabilityMeasure (N v)] {L : U → Measure W}
+  [∀ u, IsZeroOrProbabilityMeasure (L u)] {b : O → Measure W} [∀ o, IsProbabilityMeasure (b o)]
+
+/-- The speaker over the channel weighs an utterance by the geometric mean over her belief of the
+geometric pool of the listener, to the power `α`, times the cost weight. -/
+theorem channelSpeaker_eq_ofWeights_geomPool (hα : 0 ≤ α) :
+    channelSpeaker α C N L b = Kernel.ofWeights fun o v ↦
+      (b o).geomMean (fun w ↦ geomPool N L v {w}) ^ α * ENNReal.ofReal (exp (-(α * C v))) := by
   have hc0 (x : ℝ≥0∞) (hx : x ≠ ∞) : EReal.exp (-(x : EReal)) ^ α ≠ 0 :=
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 (by simpa using hx))
       (by simp [EReal.coe_ennreal_ne_bot])).ne'
   have hct (x : ℝ≥0∞) : EReal.exp (-(x : EReal)) ^ α ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg hα (by simp [EReal.coe_ennreal_ne_bot])
-  rw [speaker_eq_ofWeights]
+  rw [channelSpeaker_eq_ofWeights]
+  symm
   refine Kernel.ofWeights_eq_of_mul
     (c := fun o ↦ EReal.exp (-(ENNReal.ofReal (Hm[b o]) : EReal)) ^ α)
     (fun o ↦ hc0 _ ENNReal.ofReal_ne_top) (fun o ↦ hct _) fun o v ↦ ?_
@@ -115,6 +137,50 @@ theorem speaker_geomPool_eq_ofWeights {O : Type*} [MeasurableSpace O] [Countable
     EReal.exp_add,
     ENNReal.mul_rpow_of_nonneg _ _ hα]
   ring
+
+omit [∀ v, IsProbabilityMeasure (N v)] [∀ o, IsProbabilityMeasure (b o)] [MeasurableSpace V]
+  [MeasurableSingletonClass V] [MeasurableSpace O] [Countable O] [MeasurableSingletonClass O]
+  [MeasurableSingletonClass U] [MeasurableSingletonClass W] [Fintype V] in
+private theorem weight_ne_top (hα : 0 ≤ α) (o : O) (v : V) :
+    (b o).geomMean (fun w ↦ geomPool N L v {w}) ^ α * ENNReal.ofReal (exp (-(α * C v))) ≠ ∞ := by
+  have := Measure.geomMean_ne_top (μ := b o) (f := fun w ↦ geomPool N L v {w})
+    fun _ _ ↦ measure_ne_top _ _
+  finiteness
+
+variable {o : O} {v : V}
+
+theorem channelSpeaker_apply_singleton_ne_zero (hα : 0 ≤ α)
+    (h : ∀ w, b o {w} ≠ 0 → geomPool N L v {w} ≠ 0) : channelSpeaker α C N L b o {v} ≠ 0 := by
+  have := Measure.geomMean_ne_zero h
+  rw [channelSpeaker_eq_ofWeights_geomPool hα]
+  exact Kernel.ofWeights_apply_singleton_ne_zero (by positivity) (weight_ne_top hα o)
+
+/-- The odds of two utterances under the speaker over the channel are the odds of the geometric
+means of their pools over her belief, to the power `α`, times the exponential of the cost
+difference. -/
+theorem channelSpeaker_real_singleton_div (hα : 0 ≤ α)
+    (h : ∀ w, b o {w} ≠ 0 → geomPool N L v {w} ≠ 0) (v' : V) :
+    (channelSpeaker α C N L b o).real {v'} / (channelSpeaker α C N L b o).real {v} =
+      (((b o).geomMean fun w ↦ geomPool N L v' {w}).toReal /
+        ((b o).geomMean fun w ↦ geomPool N L v {w}).toReal) ^ α *
+          exp (-(α * (C v' - C v))) := by
+  have hu := Measure.geomMean_ne_zero h
+  have hpos : 0 < ((b o).geomMean fun w ↦ geomPool N L v {w}).toReal :=
+    ENNReal.toReal_pos hu (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _)
+  have hZ : (0 : ℝ) < ∑ x, ((b o).geomMean (fun w ↦ geomPool N L x {w}) ^ α *
+      ENNReal.ofReal (exp (-(α * C x)))).toReal :=
+    Finset.sum_pos' (fun _ _ ↦ ENNReal.toReal_nonneg) ⟨v, Finset.mem_univ v,
+      ENNReal.toReal_pos (by positivity) (weight_ne_top hα o v)⟩
+  rw [channelSpeaker_eq_ofWeights_geomPool hα,
+    Kernel.ofWeights_real_singleton _ _ (weight_ne_top hα o),
+    Kernel.ofWeights_real_singleton _ _ (weight_ne_top hα o),
+    div_div_div_cancel_right₀ hZ.ne', ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ← ENNReal.toReal_rpow, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (exp_pos _).le,
+    ENNReal.toReal_ofReal (exp_pos _).le,
+    div_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg, mul_sub, neg_sub, exp_sub,
+    exp_neg, exp_neg]
+  have := rpow_pos_of_pos hpos α
+  field_simp
 
 end GeomPool
 
@@ -161,7 +227,7 @@ noncomputable abbrev L0 (δ : I) : Kernel Utterance Meaning :=
 
 /-- The speaker (eq. (7)), choosing among the full sentences. -/
 noncomputable abbrev S1 (δ : I) : Kernel Meaning Meaning :=
-  speaker 1 0 (geomPool (N δ) (L0 δ)) Measure.dirac
+  channelSpeaker 1 0 (N δ) (L0 δ) Measure.dirac
 
 /-- The pragmatic listener (eq. (8)) inverts the channel composed with the speaker. -/
 noncomputable abbrev L1 (δ : I) : Kernel Utterance Meaning :=
@@ -235,7 +301,7 @@ theorem geomPool_N_L0 : geomPool (N δ) (L0 δ) = Measure.dirac := by
 -- The speaker utters the sentence for her meaning.
 theorem S1_eq_id : S1 δ = Kernel.id := by
   ext1 w
-  rw [S1, geomPool_N_L0 hδ₀ hδ₁, speaker_dirac_eq_ofWeights, Kernel.id_apply]
+  rw [S1, channelSpeaker_eq_ofWeights_geomPool zero_le_one, geomPool_N_L0 hδ₀ hδ₁, Kernel.id_apply]
   exact Kernel.ofWeights_apply_eq_dirac (by simp) (by simp) fun m h ↦ by
     simp [h, Measure.dirac_apply']
 
@@ -348,9 +414,14 @@ noncomputable def belief : Observation → Measure Meaning
   | .onlyBob => Measure.dirac .onlyBob
   | .bobAtLeast => uniformOn ({.onlyBob, .both} : Finset Meaning)
 
+instance (o : Observation) : IsProbabilityMeasure (belief o) := by
+  cases o
+  · exact inferInstanceAs (IsProbabilityMeasure (Measure.dirac _))
+  · exact isProbabilityMeasure_uniformOn (Finset.finite_toSet _) (by simp)
+
 /-- The speaker (eq. (7)), at the belief her observation gives her. -/
 noncomputable abbrev S1 (ε ε' : I) : Kernel Observation Utterance :=
-  speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) belief
+  channelSpeaker 1 0 (N ε ε') (L0 ε ε') belief
 
 /-- The odds with which the speaker stresses "Bob". -/
 noncomputable def stressOdds (ε ε' : I) (o : Observation) : ℝ :=
@@ -436,7 +507,7 @@ private theorem geomPool_bobWent_ne_zero (o : Observation) (w : Meaning) (hw : b
 
 theorem stressOdds_onlyBob :
     stressOdds ε ε' .onlyBob = exp (binEntropy ε - binEntropy ε') := by
-  rw [stressOdds, S1, speaker_real_singleton_div zero_le_one (geomPool_bobWent_ne_zero _),
+  rw [stressOdds, S1, channelSpeaker_real_singleton_div zero_le_one (geomPool_bobWent_ne_zero _),
     geomMean_belief_onlyBob, geomMean_belief_onlyBob, geomPool_onlyBob (.inr rfl),
     geomPool_onlyBob (.inl rfl)]
   simp only [rate, rpow_one, Pi.zero_apply, sub_zero, mul_zero, neg_zero, exp_zero, mul_one,
@@ -448,8 +519,8 @@ theorem stressOdds_onlyBob :
 -- of the odds of a speaker who knows that only Bob went.
 theorem stressOdds_bobAtLeast :
     stressOdds ε ε' .bobAtLeast = √(stressOdds ε ε' .onlyBob) := by
-  rw [stressOdds, stressOdds, S1, speaker_real_singleton_div zero_le_one
-      (geomPool_bobWent_ne_zero _), speaker_real_singleton_div zero_le_one
+  rw [stressOdds, stressOdds, S1, channelSpeaker_real_singleton_div zero_le_one
+      (geomPool_bobWent_ne_zero _), channelSpeaker_real_singleton_div zero_le_one
       (geomPool_bobWent_ne_zero _), geomMean_belief_bobAtLeast (.inr rfl),
     geomMean_belief_bobAtLeast (.inl rfl), geomMean_belief_onlyBob, geomMean_belief_onlyBob]
   simp only [rpow_one, Pi.zero_apply, sub_zero, mul_zero, neg_zero, exp_zero, mul_one,
@@ -467,7 +538,8 @@ below an unstressed rate of at most a half. -/
 theorem S1_bobWent_lt_BOB_went (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) :
     (S1 ε ε' .onlyBob).real {.bobWent} < (S1 ε ε' .onlyBob).real {.BOB_went} := by
   have hpos : 0 < (S1 ε ε' .onlyBob).real {.bobWent} :=
-    ENNReal.toReal_pos (speaker_apply_singleton_ne_zero zero_le_one (geomPool_bobWent_ne_zero _))
+    ENNReal.toReal_pos
+      (channelSpeaker_apply_singleton_ne_zero zero_le_one (geomPool_bobWent_ne_zero _))
       (measure_ne_top _ _)
   rw [← one_lt_div hpos, ← stressOdds, stressOdds_onlyBob, one_lt_exp_iff, sub_pos]
   exact binEntropy_lt hε' hε

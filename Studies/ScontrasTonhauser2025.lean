@@ -158,6 +158,10 @@ noncomputable def L0 (A : Finset World) (q : Question) : Kernel Utt Bool :=
 instance (A : Finset World) (q : Question) : IsFiniteKernel (L0 A q) :=
   inferInstanceAs (IsFiniteKernel (Kernel.map _ _))
 
+instance (A : Finset World) (q : Question) (u : Utt) : IsZeroOrProbabilityMeasure (L0 A q u) := by
+  rw [L0, Kernel.map_apply _ .of_discrete]
+  infer_instance
+
 /-- The literal listener counts the worlds of the assumption set at which the utterance is true
 and the question's answer is the world's, over those at which the utterance is true. -/
 def l0 (A : Finset World) (q : Question) (u : Utt) (w : World) : ℕ × ℕ :=
