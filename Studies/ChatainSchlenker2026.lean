@@ -35,9 +35,13 @@ presuppositions hold wherever the others do
 [no operator applied pointwise does](##ChatainSchlenker2026.pointwise_not_derives).
 [Enriching by the accommodated presupposition itself](##ChatainSchlenker2026.partial_accommodation)
 leaves only a conditional presupposition, which
-[says nothing where neither presupposition holds](##ChatainSchlenker2026.not_presupposes_diff).
+[says nothing where neither presupposition holds](##ChatainSchlenker2026.not_projects_diff).
 
 ## Implementation notes
+
+`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its
+theorems follow from the model in this file. It has not been checked against the source's own
+derivation of (34a).
 
 A trivalent predicate `P : E → W → Trivalent` is undefined where its presupposition fails. Free
 Enrichment (62) is `Modifier.intersective` at `fun x w ↦ ofProp (R x w)`, written out below as
@@ -146,7 +150,7 @@ accommodation of every trigger at once
 (`Presupposition.Formula.isBivalent_middleKleene_accommodate`). -/
 theorem partial_accommodation (S T : Set W) [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)]
     {f : W → Trivalent} (hf : IsBivalent f) :
-    gapExt (fun w ↦ ofProp (w ∈ S) ⊓ transplication (ofProp (w ∈ S ∩ T)) (f w)) = S \ T := by
+    gapExt (fun w ↦ ofProp (w ∈ S) ⊓ Trivalent.restrict (· ∈ S ∩ T) f w) = S \ T := by
   ext w; by_cases hS : w ∈ S <;> by_cases hT : w ∈ T <;> simp [hS, hT, hf.ne_undefined]
 
 /-- One of the two presuppositions of a double trigger, *notice* (36) or *return the book to the
@@ -182,14 +186,14 @@ instance {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (A 
     DecidablePred (· ∈ restriction S T A) := fun w ↦
   inferInstanceAs (Decidable ((∀ q ∉ A, w ∈ q.set S T) → ∀ q ∈ A, w ∈ q.set S T))
 
-/-- A sentence with gap `G` presupposes the presupposition at `q` when it is undefined wherever
-that presupposition fails. -/
-def Presupposes (S T G : Set W) (q : Slot) : Prop := (q.set S T)ᶜ ⊆ G
+/-- The presupposition at `q` projects from a sentence with gap `G` when the sentence is undefined
+wherever that presupposition fails. -/
+def Projects (S T G : Set W) (q : Slot) : Prop := (q.set S T)ᶜ ⊆ G
 
 /-- The gap that projects the presuppositions outside `A`: the worlds where one of them fails. -/
 def projectedGap (S T : Set W) (A : Finset Slot) : Set W := {w | ∃ q ∉ A, w ∉ q.set S T}
 
-section Presupposes
+section Projects
 
 variable {S T : Set W}
 
@@ -235,21 +239,21 @@ theorem nonempty_other_diff (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) (q
   · exact hST
 
 /-- The unenriched trigger presupposes both of its presuppositions. -/
-theorem presupposes_compl_inter (q : Slot) : Presupposes S T (S ∩ T)ᶜ q := by
+theorem projects_compl_inter (q : Slot) : Projects S T (S ∩ T)ᶜ q := by
   cases q
   · exact fun w hw h ↦ hw h.1
   · exact fun w hw h ↦ hw h.2
 
 /-- A sentence with no gap presupposes neither, when neither presupposition entails the other. -/
-theorem not_presupposes_empty (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) (q : Slot) :
-    ¬ Presupposes S T ∅ q := fun h ↦
+theorem not_projects_empty (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) (q : Slot) :
+    ¬ Projects S T ∅ q := fun h ↦
   let ⟨_, hw⟩ := nonempty_other_diff hST hTS q
   h hw.2
 
 /-- The gap that projects the presuppositions outside `A` presupposes exactly those, when
 neither presupposition entails the other. -/
-theorem presupposes_projectedGap_iff (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
-    {A : Finset Slot} {r : Slot} : Presupposes S T (projectedGap S T A) r ↔ r ∉ A := by
+theorem projects_projectedGap_iff (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+    {A : Finset Slot} {r : Slot} : Projects S T (projectedGap S T A) r ↔ r ∉ A := by
   refine ⟨fun h hr ↦ ?_, fun hr w hw ↦ ⟨r, hr, hw⟩⟩
   obtain ⟨w, hw⟩ := nonempty_other_diff hST hTS r
   obtain ⟨q, hq, hwq⟩ := h hw.2
@@ -262,14 +266,14 @@ presuppositions with one gap are the same set. -/
 theorem projectedGap_injective (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) :
     Function.Injective (projectedGap S T) := fun A B h ↦ by
   ext r
-  rw [← not_iff_not, ← presupposes_projectedGap_iff hST hTS, h,
-    presupposes_projectedGap_iff hST hTS]
+  rw [← not_iff_not, ← projects_projectedGap_iff hST hTS, h,
+    projects_projectedGap_iff hST hTS]
 
 /-- Enriching by the accommodated presupposition itself, as in `partial_accommodation`, leaves
 only the conditional presupposition: where neither presupposition holds the sentence is defined,
 so the other one is not presupposed. That is the scenario of (34a), whose public figures are
 dead. -/
-theorem not_presupposes_diff (h : (S ∪ T)ᶜ.Nonempty) : ¬ Presupposes S T (S \ T) .second :=
+theorem not_projects_diff (h : (S ∪ T)ᶜ.Nonempty) : ¬ Projects S T (S \ T) .second :=
   fun hp ↦
     let ⟨_, hw⟩ := h
     hw (.inl (hp fun hT ↦ hw (.inr hT)).1)
@@ -277,31 +281,31 @@ theorem not_presupposes_diff (h : (S ∪ T)ᶜ.Nonempty) : ¬ Presupposes S T (S
 variable [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] {f : W → Trivalent}
 
 theorem gapExt_trigger (hf : IsBivalent f) :
-    gapExt (fun w ↦ transplication (ofProp (w ∈ S ∩ T)) (f w)) = (S ∩ T)ᶜ := by
-  ext w; by_cases hS : w ∈ S <;> by_cases hT : w ∈ T <;> simp [hS, hT, hf.ne_undefined]
+    gapExt (Trivalent.restrict (· ∈ S ∩ T) f) = (S ∩ T)ᶜ := by
+  rw [gapExt_restrict, (isBivalent_iff_gapExt_eq_empty f).1 hf, Set.union_empty]; rfl
 
 /-- Enriching a trigger that presupposes `S ∩ T` by the restriction for `A` leaves the gap that
 projects the presuppositions outside `A`, with no condition on those in `A`. -/
 theorem gapExt_enriched (hf : IsBivalent f) (A : Finset Slot) :
     gapExt (fun w ↦ ofProp (w ∈ restriction S T A) ⊓
-      transplication (ofProp (w ∈ S ∩ T)) (f w)) = projectedGap S T A := by
+      Trivalent.restrict (· ∈ S ∩ T) f w) = projectedGap S T A := by
   rw [gapExt_ofProp_inf (fun w ↦ w ∈ restriction S T A), gapExt_trigger hf]
   exact restriction_inter_compl A
 
 /-- An operator applied pointwise that keeps defined values defined leaves the trigger
 presupposing both of its presuppositions or neither: it cannot accommodate one and project the
 other. -/
-theorem pointwise_presupposes_all_or_none (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+theorem pointwise_projects_all_or_none (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
     (hf : IsBivalent f) (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined) :
-    (∀ q, Presupposes S T (gapExt (g ∘ fun w ↦ transplication (ofProp (w ∈ S ∩ T)) (f w))) q) ∨
-      ∀ q, ¬ Presupposes S T
-        (gapExt (g ∘ fun w ↦ transplication (ofProp (w ∈ S ∩ T)) (f w))) q := by
+    (∀ q, Projects S T (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q) ∨
+      ∀ q, ¬ Projects S T
+        (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q := by
   rcases pointwise_projects_or_accommodates g hg
-    (fun _ : Unit ↦ fun w ↦ transplication (ofProp (w ∈ S ∩ T)) (f w)) with h | h
-  · exact .inl fun q ↦ by rw [h (), gapExt_trigger hf]; exact presupposes_compl_inter q
-  · exact .inr fun q ↦ by rw [h ()]; exact not_presupposes_empty hST hTS q
+    (fun _ : Unit ↦ Trivalent.restrict (· ∈ S ∩ T) f) with h | h
+  · exact .inl fun q ↦ by rw [h (), gapExt_trigger hf]; exact projects_compl_inter q
+  · exact .inr fun q ↦ by rw [h ()]; exact not_projects_empty hST hTS q
 
-end Presupposes
+end Projects
 
 /-! ### The range of each account -/
 
@@ -380,13 +384,15 @@ variable {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] {f 
 
 /-- Free Enrichment derives each reported inference: enriching the trigger by the restriction for
 what its clause accommodates, the sentence presupposes a presupposition exactly when the source
-reports that it follows ((34), (38), (39)). -/
+reports that it follows ((34), (38), (39)). What a clause accommodates is read off the same
+judgments, and some restriction exists for each of the four patterns, so the claim is that the
+reported patterns lie in the range of Free Enrichment. -/
 theorem enrichment_derives (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
     (hf : IsBivalent f) (i : Inference) :
     i.row.label = .entailment ↔
-      Presupposes S T (gapExt fun w ↦ ofProp (w ∈ restriction S T (accommodated (Clause.of i))) ⊓
-        transplication (ofProp (w ∈ S ∩ T)) (f w)) (Slot.of i) := by
-  rw [gapExt_enriched hf, presupposes_projectedGap_iff hST hTS, label_eq_entailment_iff]
+      Projects S T (gapExt fun w ↦ ofProp (w ∈ restriction S T (accommodated (Clause.of i))) ⊓
+        Trivalent.restrict (· ∈ S ∩ T) f w) (Slot.of i) := by
+  rw [gapExt_enriched hf, projects_projectedGap_iff hST hTS, label_eq_entailment_iff]
 
 /-- No operator applied pointwise derives the reported inferences: (34a) does not imply that the
 public figures are alive and does imply that they are unpopular, and such an operator leaves both
@@ -394,10 +400,10 @@ presuppositions or neither. -/
 theorem pointwise_not_derives (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
     (hf : IsBivalent f) (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined) :
     ¬ ∀ i : Inference, i.row.label = .entailment ↔
-      Presupposes S T (gapExt (g ∘ fun w ↦ transplication (ofProp (w ∈ S ∩ T)) (f w)))
+      Projects S T (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f))
         (Slot.of i) := by
   intro h
-  rcases pointwise_presupposes_all_or_none hST hTS hf g hg with hall | hnone
+  rcases pointwise_projects_all_or_none hST hTS hf g hg with hall | hnone
   · exact absurd ((h .inf34a_alive).2 (hall _)) (by decide)
   · exact hnone _ ((h .inf34a_unpopular).1 (by decide))
 
