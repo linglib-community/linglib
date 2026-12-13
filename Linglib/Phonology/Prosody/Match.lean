@@ -18,10 +18,8 @@ prosodic category π, and Match(π, α) requires the converse. A constituent str
 string is the family of spans its constituents cover, so a syntactic input enters as the spans of
 its constituents of a category and a prosodic candidate as the spans of its nodes at a level.
 Match(α, π) counts the α-spans that are the span of no π-node and Match(π, α) the π-nodes whose
-span is no α-span: MAX and DEP on equality of spans, the unit of the interval algebra, where
-alignment at one edge is MAX or DEP on the relation of sharing that edge. Equality lies below
-both, and below containment, so the Match constraints are violated at least as often as
-alignment at either edge and as a constraint requiring each α-span to lie within a π-span.
+span is no α-span: MAX and DEP on the relation of sharing both edges, where alignment at one
+edge is MAX or DEP on the relation of sharing that edge.
 
 Match(α, π) is satisfied exactly when every α-span is the span of a π-node. A candidate that
 satisfies it for a family in which one span properly contains another has a π-node dominating a
@@ -63,22 +61,25 @@ variable {M : Type*} {α : List (NonemptyInterval ℕ)} {π : Level}
 that is the span of no `π`-node. -/
 def syntaxProsodyMatch (α : List (NonemptyInterval ℕ)) (π : Level) :
     Constraint (RoseTree (Constituent Level M)) :=
-  fun t ↦ (Correspondence.ofSpans 1 α.get (levelSpans π t).get).maxViol
+  fun t ↦ (Correspondence.ofSpans (edgesCoincide .left .left ⊓ edgesCoincide .right .right) α.get
+    (levelSpans π t).get).maxViol
 
 /-- **Match(π, α)** ([selkirk-2011]): one violation for each `π`-node whose span is the span of no
 constituent of the syntactic family `α`. -/
 def prosodySyntaxMatch (π : Level) (α : List (NonemptyInterval ℕ)) :
     Constraint (RoseTree (Constituent Level M)) :=
-  fun t ↦ (Correspondence.ofSpans 1 α.get (levelSpans π t).get).depViol
+  fun t ↦ (Correspondence.ofSpans (edgesCoincide .left .left ⊓ edgesCoincide .right .right) α.get
+    (levelSpans π t).get).depViol
 
 theorem syntaxProsodyMatch_eq_zero_iff :
     syntaxProsodyMatch α π t = 0 ↔ ∀ x ∈ α, x ∈ levelSpans π t := by
-  simp [syntaxProsodyMatch, Correspondence.maxViol_ofRel_get_eq_zero_iff]
+  simp only [syntaxProsodyMatch, Correspondence.maxViol_ofRel_get_eq_zero_iff,
+    relation_mem_edgesCoincide_inf, exists_eq_right']
 
 theorem prosodySyntaxMatch_eq_zero_iff :
     prosodySyntaxMatch π α t = 0 ↔ ∀ x ∈ levelSpans π t, x ∈ α := by
-  simp [prosodySyntaxMatch, Correspondence.depViol, Correspondence.inv_ofRel,
-    Correspondence.maxViol_ofRel_get_eq_zero_iff]
+  simp only [prosodySyntaxMatch, Correspondence.depViol, Correspondence.inv_ofRel,
+    Correspondence.maxViol_ofRel_get_eq_zero_iff, relation_mem_edgesCoincide_inf, exists_eq_right]
 
 /-- **Match carries nesting into recursion**: a candidate satisfying Match(α, π) for a family in
 which one span properly contains another has a `π`-node dominating a `π`-node. -/

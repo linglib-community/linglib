@@ -93,15 +93,21 @@ inductive Con
 /-- The span of the lexical word, the second of two syllables. -/
 def lexSpans : List (NonemptyInterval ℕ) := [⟨(1, 2), by decide⟩]
 
+/-- The correspondence between the lexical word and the prosodic words of a tree whose edges
+`e` coincide. -/
+abbrev alignment (e : Edge) (t : Tree) :
+    Correspondence (Fin lexSpans.length) (Fin (levelSpans .om t).length) :=
+  .ofSpans (edgesCoincide e e) lexSpans.get (levelSpans .om t).get
+
 /-- The marks of a prosodic tree over a function word and a lexical word. -/
 def marks (t : Tree) : Con → ℕ
   | .headedness => headedness t
   | .nonRec => nonrecursivity .om t
   | .exh => exhaustivity .ph t
-  | .wdConL => (Correspondence.ofSpans .sameStart lexSpans.get (levelSpans .om t).get).maxViol
-  | .wdConR => (Correspondence.ofSpans .sameEnd lexSpans.get (levelSpans .om t).get).maxViol
-  | .pwdConL => (Correspondence.ofSpans .sameStart lexSpans.get (levelSpans .om t).get).depViol
-  | .pwdConR => (Correspondence.ofSpans .sameEnd lexSpans.get (levelSpans .om t).get).depViol
+  | .wdConL => (alignment .left t).maxViol
+  | .wdConR => (alignment .right t).maxViol
+  | .pwdConL => (alignment .left t).depViol
+  | .pwdConR => (alignment .right t).depViol
 
 /-- **The violations of the four structures**, (25): the free clitic violates only Exhaustivity
 at the phrase, the affixal clitic Nonrecursivity at the word and the alignment of the left edge

@@ -377,6 +377,13 @@ instance : Decidable (relation i j ∈ sameEnd) :=
 instance : Decidable (relation i j ∈ meets) :=
   decidable_of_iff _ relation_mem_meets.symm
 
+instance : Decidable (relation i j ∈ meets⁻¹) :=
+  decidable_of_iff (j.snd = i.fst) <| by rw [mem_inv, inv_relation, relation_mem_meets]
+
+instance [Decidable (relation i j ∈ C)] [Decidable (relation i j ∈ D)] :
+    Decidable (relation i j ∈ C ⊓ D) :=
+  decidable_of_iff _ mem_inf.symm
+
 @[simp] theorem relation_mem_overlaps : relation i j ∈ overlaps ↔ i.Overlaps j := by
   rw [overlaps, mem_ofPred]
   simp [relation, ofEndpoints, NonemptyInterval.Overlaps, compare_le_iff_le, compare_ge_iff_ge]
