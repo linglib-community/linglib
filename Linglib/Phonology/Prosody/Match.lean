@@ -6,8 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Prosody.Domination
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Alignment
-public import Linglib.Core.Data.RoseTree.Span
 
 /-!
 # Match constraints
@@ -58,10 +56,6 @@ open OptimalityTheory
 variable {M : Type*} {α : List (NonemptyInterval ℕ)} {π : Level}
   {t : RoseTree (Constituent Level M)}
 
-/-- The spans of the `ℓ`-nodes of a prosodic tree, the span counterpart of `levelPositions`. -/
-abbrev levelSpans (ℓ : Level) (t : RoseTree (Constituent Level M)) : List (NonemptyInterval ℕ) :=
-  t.spans (·.value.level = ℓ)
-
 /-- **Match(α, π)** ([selkirk-2011]): one violation for each span of the syntactic family `α`
 that is the span of no `π`-node. -/
 def syntaxProsodyMatch (α : List (NonemptyInterval ℕ)) (π : Level) :
@@ -87,11 +81,9 @@ theorem prosodySyntaxMatch_eq_zero_iff :
 which one span properly contains another has a `π`-node dominating a `π`-node. -/
 theorem not_noLevelRecursion_of_syntaxProsodyMatch_eq_zero {x y : NonemptyInterval ℕ}
     (h : syntaxProsodyMatch α π t = 0) (hx : x ∈ α) (hy : y ∈ α) (hxy : x < y) :
-    ¬NoLevelRecursion π t := fun hn ↦ by
-  obtain ⟨p, s, hs, hsπ, rfl⟩ := RoseTree.mem_spans.1 (syntaxProsodyMatch_eq_zero_iff.1 h x hx)
-  obtain ⟨q, u, hu, huπ, rfl⟩ := RoseTree.mem_spans.1 (syntaxProsodyMatch_eq_zero_iff.1 h y hy)
-  have hlt := RoseTree.lt_of_spanAt_lt hs hu hxy
-  exact hlt.ne (hn.eq ⟨u, hu, huπ⟩ ⟨s, hs, hsπ⟩ hlt.le)
+    ¬NoLevelRecursion π t := fun hn ↦
+  hn.not_lt_of_mem_levelSpans (syntaxProsodyMatch_eq_zero_iff.1 h x hx)
+    (syntaxProsodyMatch_eq_zero_iff.1 h y hy) hxy
 
 /-- A layered candidate satisfying Match(α, π) for a family in which one span properly contains
 another violates Nonrecursivity at `π`. -/

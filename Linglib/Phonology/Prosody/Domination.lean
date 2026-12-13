@@ -8,7 +8,7 @@ module
 public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
-public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.Span
 public import Mathlib.Order.Antichain
 public import Mathlib.Order.Cover
 public import Mathlib.Order.Grade
@@ -163,6 +163,10 @@ def levelAt {t : RoseTree (Constituent L M)} (p : t.Positions) : L := p.subtree.
 abbrev levelPositions (ℓ : L) (t : RoseTree (Constituent L M)) : Set GornAddress :=
   RoseTree.positionsWhere (fun s ↦ s.value.level = ℓ) t
 
+/-- The spans of the `ℓ`-nodes of `t`, the image of `levelPositions ℓ t` in the frontier. -/
+abbrev levelSpans (ℓ : L) (t : RoseTree (Constituent L M)) : List (NonemptyInterval ℕ) :=
+  t.spans (·.value.level = ℓ)
+
 /-- The maximal `ℓ`-projections of `t`, its topmost `ℓ`-nodes. -/
 abbrev maximalProjections (ℓ : L) (t : RoseTree (Constituent L M)) : Set GornAddress :=
   {p | Minimal (· ∈ levelPositions ℓ t) p}
@@ -200,6 +204,14 @@ theorem NoLevelRecursion.subsingleton_inter_Iic (h : NoLevelRecursion ℓ t) (q 
   subsingleton_of_isChain_of_isAntichain
     (fun _ hp _ hr _ ↦ IsForestOrder.le_total_of_le_of_le hp.2 hr.2)
     (h.subset Set.inter_subset_left)
+
+/-- Where no `ℓ`-node dominates another, no `ℓ`-span properly contains another. -/
+theorem NoLevelRecursion.not_lt_of_mem_levelSpans (h : NoLevelRecursion ℓ t)
+    {x y : NonemptyInterval ℕ} (hx : x ∈ levelSpans ℓ t) (hy : y ∈ levelSpans ℓ t) : ¬x < y := by
+  obtain ⟨p, s, hs, hsℓ, rfl⟩ := RoseTree.mem_spans.1 hx
+  obtain ⟨q, u, hu, huℓ, rfl⟩ := RoseTree.mem_spans.1 hy
+  exact fun hxy ↦ (RoseTree.lt_of_spanAt_lt hs hu hxy).ne
+    (h.eq ⟨u, hu, huℓ⟩ ⟨s, hs, hsℓ⟩ (RoseTree.lt_of_spanAt_lt hs hu hxy).le)
 
 /-- A tree in which no `ℓ`-node dominates another satisfies Nonrecursivity at `ℓ`. -/
 theorem NoLevelRecursion.nonrecursivity_eq_zero (h : NoLevelRecursion ℓ t) :
