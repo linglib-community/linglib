@@ -170,7 +170,7 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
   have htop : ∀ u, (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := fun _ ↦
     by simp [EReal.mul_ne_top, hα.le, utility_ne_top]
   have hac : S m ≪ Kernel.softmax (fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) m := by
-    rw [Measure.absolutelyContinuous_iff_forall_singleton]
+    rw [Measure.absolutelyContinuous_iff_singleton]
     intro u hu
     by_contra hS
     have hV : utility C L (Measure.dirac m) u ≠ ⊥ := hbot m u (mul_ne_zero hm
@@ -265,7 +265,7 @@ theorem expectedUtility_le_listener [IsFiniteMeasure P] [IsMarkovKernel S] [IsMa
   · rw [measureReal_def, hQ, ENNReal.toReal_zero, zero_mul]
   · have := isProbabilityMeasure_listener P S hQ
     have hac : listener P S u ≪ L u := by
-      rw [Measure.absolutelyContinuous_iff_forall_singleton]
+      rw [Measure.absolutelyContinuous_iff_singleton]
       intro m hm
       by_contra h
       obtain ⟨hP, hS⟩ := ne_zero_of_listener_apply_singleton_ne_zero h

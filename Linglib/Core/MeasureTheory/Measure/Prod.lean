@@ -56,7 +56,7 @@ theorem snd_real_singleton_eq_sum [Fintype α] [IsFiniteMeasure ρ] (b : β) :
 
 theorem absolutelyContinuous_fst_prod_snd [Countable α] [Countable β] [SFinite ρ] :
     ρ ≪ ρ.fst.prod ρ.snd := by
-  refine absolutelyContinuous_of_forall_singleton fun ⟨a, b⟩ h ↦ ?_
+  refine absolutelyContinuous_of_singleton fun ⟨a, b⟩ h ↦ ?_
   rw [prod_apply_singleton, mul_eq_zero, fst_apply (.singleton a),
     snd_apply (.singleton b)] at h
   exact h.elim (measure_mono_null (Set.singleton_subset_iff.mpr rfl))

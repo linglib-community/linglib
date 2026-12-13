@@ -260,7 +260,7 @@ theorem speaker_apply_singleton_eq_zero_iff [IsFiniteMeasure (b o)] (hα : 0 < �
 
 theorem speaker_apply_singleton_eq_zero_iff_not_ac [IsFiniteMeasure (b o)] (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ¬ b o ≪ L u := by
-  rw [speaker_apply_singleton_eq_zero_iff hα, Measure.absolutelyContinuous_iff_forall_singleton,
+  rw [speaker_apply_singleton_eq_zero_iff hα, Measure.absolutelyContinuous_iff_singleton,
     not_forall]
   exact exists_congr fun w ↦ by rw [Classical.not_imp, and_comm]
 
