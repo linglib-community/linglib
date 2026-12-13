@@ -35,9 +35,17 @@ abbrev Value : Dimension → Type
 /-- A cell of a Persian paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
 /-- The adjective, used attributively and predicatively, has no ending and inflects for
 nothing. -/
-def adjective : Target Value String :=
-  .ofDependsOn {.attributive, .predicate} (fun _ ↦ "") ∅ (fun _ _ _ ↦ rfl) (by simp)
+def adjective : Target Value String where
+  positions := {.attributive, .predicate}
+  form _ := ""
+  inflection := ∅
 
 end Farsi.Agreement

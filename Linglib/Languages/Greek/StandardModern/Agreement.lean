@@ -50,14 +50,11 @@ abbrev Value : Dimension → Type
 /-- A cell of a Modern Greek paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
-/-- The third person masculine nominative singular, the cell from which the witnesses of
-inflection depart. -/
-private def base : Cell
-  | .person => .third
-  | .number => ⟨.singular, by decide⟩
-  | .gender => .masculine
-  | .case => .nom
-  | .definiteness => ()
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
 
 /-! ### The adjective -/
 
@@ -83,13 +80,9 @@ def adjectiveEnding (g : Gender.Value) (n : numberSystem) (c : Case) : String :=
 
 /-- The adjective, used attributively and predicatively, inflects for gender, number and
 case. -/
-def adjective : Target Value String :=
-  .ofDependsOn {.attributive, .predicate}
-    (fun x ↦ adjectiveEnding (x .gender) (x .number) (x .case)) {.gender, .number, .case}
-    (fun x y h ↦ by simp only [h .gender (by simp), h .number (by simp), h .case (by simp)])
-    (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-      exact ⟨⟨base, Gender.Value.feminine, by decide⟩, ⟨base, ⟨.plural, by decide⟩, by decide⟩,
-        ⟨base, Case.gen, by decide⟩⟩)
+def adjective : Target Value String where
+  positions := {.attributive, .predicate}
+  form x := adjectiveEnding (x .gender) (x .number) (x .case)
+  inflection := {.gender, .number, .case}
 
 end Greek.StandardModern.Agreement

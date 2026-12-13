@@ -50,13 +50,11 @@ abbrev Value : Dimension → Type
 /-- A cell of a Tagalog paradigm, a value in each dimension. -/
 abbrev Cell := (d : Dimension) → Value d
 
-/-- The third person singular, the cell from which the witness of inflection departs. -/
-private def base : Cell
-  | .person => .third
-  | .number => ⟨.singular, by decide⟩
-  | .gender => ()
-  | .case => .ang
-  | .definiteness => ()
+instance : ∀ d, Fintype (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+
+instance : ∀ d, DecidableEq (Value d) := by
+  intro d; cases d <;> dsimp only [Value] <;> infer_instance
 
 /-! ### The *ma-* adjective -/
 
@@ -76,16 +74,16 @@ def maForms : numberSystem → Finset MaForm :=
 
 /-- The pluralizable *ma-* adjective, used as a modifier and as a predicate, inflects for
 number. -/
-def maAdjective : Target Value (Finset MaForm) :=
-  .ofDependsOn {.attributive, .predicate} (fun x ↦ maForms (x .number)) {.number}
-    (fun x y h ↦ by simp only [h .number (by simp)])
-    (by
-      simp only [Finset.mem_singleton, forall_eq]
-      exact ⟨base, ⟨.plural, by decide⟩, by decide⟩)
+def maAdjective : Target Value (Finset MaForm) where
+  positions := {.attributive, .predicate}
+  form x := maForms (x .number)
+  inflection := {.number}
 
 /-- A *ma-* adjective without a plural form, used as a modifier and as a predicate, inflects for
 nothing. -/
-def invariableMaAdjective : Target Value (Finset MaForm) :=
-  .ofDependsOn {.attributive, .predicate} (fun _ ↦ {.plain}) ∅ (fun _ _ _ ↦ rfl) (by simp)
+def invariableMaAdjective : Target Value (Finset MaForm) where
+  positions := {.attributive, .predicate}
+  form _ := {.plain}
+  inflection := ∅
 
 end Tagalog.Agreement

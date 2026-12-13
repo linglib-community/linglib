@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Function.DependsOn
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Agreement.Hierarchy
@@ -24,6 +25,10 @@ language may differ in it, as the two tenses of the Russian verb do.
 The inflection is a finset, certified against the form by `mem_inflection`, so that it can be
 computed with, as the support of a `Finsupp` is certified by `Finsupp.mem_support_toFun`. It
 carries no information: a target [is its positions and its form](##Agreement.Target.ext).
+
+When each dimension has finitely many values, `mem_inflection` is decidable and is found by
+`decide`, so a target is given by its positions, its form and its inflection alone. A target
+whose form has a parameter is built with `Agreement.Target.ofDependsOn`.
 
 ## References
 
@@ -49,7 +54,7 @@ structure Target (V : Dimension → Type*) (F : Type*) where
   inflection : Finset Dimension
   /-- The target inflects for a dimension exactly when two cells differing there alone take
   different forms. -/
-  mem_inflection : ∀ d, d ∈ inflection ↔ ∃ x a, form (update x d a) ≠ form x
+  mem_inflection : ∀ d, d ∈ inflection ↔ ∃ x a, form (update x d a) ≠ form x := by decide
 
 namespace Target
 
