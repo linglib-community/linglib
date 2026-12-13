@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
-public import Linglib.Core.Order.UpperLower.Finset
 public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
@@ -103,6 +102,7 @@ theorem canonicalProfile_theme_subset_patient :
 
 theorem isLowerSet_canonicalProfile (r : ThetaRole) :
     IsLowerSet (r.canonicalProfile : Set ProtoRoleFeature) := by
+  rw [EntailmentProfile.isLowerSet_iff]
   cases r <;> decide
 
 /-! ### The class of a label -/
