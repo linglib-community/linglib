@@ -23,29 +23,30 @@ its features, so that a position of a factor stands for a natural class.
 
 * `Subregular.WordModel.hom`: a map of positions that keeps labels and orderings, as a
   homomorphism.
-* `Subregular.WordModel.diagram`, `Subregular.WordModel.succDiagram`: the diagram of a word under
-  precedence and under successor, as a factor.
+* `Subregular.WordModel.diagram`: the diagram of a word under a set of orderings, as a factor.
 
 ## Main results
 
 * `Subregular.WordModel.nonempty_hom_lt_iff`, `Subregular.WordModel.nonempty_hom_covBy_iff`: the
   homomorphisms of word models pick out subsequences under precedence and infixes under
   successor.
-* `Subregular.WordModel.diagram_occurs_iff_nonempty_hom`,
-  `Subregular.WordModel.succDiagram_occurs_iff_nonempty_hom`: a word's diagram occurs in a structure
+* `Subregular.WordModel.gaifman_preconnected`: the positions of a word are connected under any
+  ordering.
+* `Subregular.WordModel.diagram_occurs_iff_nonempty_hom`: a word's diagram occurs in a structure
   exactly when the word maps into it.
-* `Subregular.WordModel.diagram_le_diagram_iff`,
-  `Subregular.WordModel.succDiagram_le_succDiagram_iff`: the subfactor order on words is the
-  subsequence order, respectively the infix order.
-* `Subregular.WordModel.factors_eq_iff_infix`: under successor the factors of a word are determined
-  by its infixes of bounded length.
+* `Subregular.WordModel.diagram_prec_le_iff`, `Subregular.WordModel.diagram_succ_le_iff`: the
+  subfactor order on words is the subsequence order, respectively the infix order.
+* `Subregular.WordModel.factors_eq_iff_sublist`, `Subregular.WordModel.factors_eq_iff_infix`: the
+  factors of a word are determined by its subsequences of bounded length under precedence, and by
+  its infixes of bounded length under successor.
 * `Subregular.WordModel.factors_append_append_subset`: under successor a factor of a word around
   enough symbols occurs on one side of them.
 
 ## Implementation notes
 
 * A homomorphism may add labels, so its condition on symbols is `ℓ a ⊆ ℓ b`.
-* The results are about one ordering at a time, in the signatures `wordLanguage P {.prec}` and
+* The diagram is defined for any nonempty set of orderings. The results on subsequences and
+  infixes are about one ordering at a time, in the signatures `wordLanguage P {.prec}` and
   `wordLanguage P {.succ}`.
 
 ## References
@@ -113,6 +114,66 @@ def homOfHom {N : Type*} [(wordLanguage P S).Structure N]
       exact h
     | ord o => exact hord o o.2 _ _ h
 
+/-! ### Diagrams -/
+
+/-- Under an ordering that includes precedence the positions of a word are connected. -/
+theorem gaifman_preconnected_of_prec (h : WordOrd.prec ∈ S) (ℓ : β → Set P) (s : List β) :
+    ((wordLanguage P S).gaifman (WordModel ℓ s)).Preconnected := fun x y ↦ by
+  rcases lt_trichotomy x y with hxy | rfl | hxy
+  · exact SimpleGraph.Adj.reachable
+      ⟨hxy.ne, .inl ⟨2, .ord ⟨.prec, h⟩, ![x, y], hxy, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+  · rfl
+  · exact SimpleGraph.Adj.reachable
+      ⟨hxy.ne', .inr ⟨2, .ord ⟨.prec, h⟩, ![y, x], hxy, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+
+/-- Under an ordering that includes successor the positions of a word are connected. -/
+theorem gaifman_preconnected_of_succ (h : WordOrd.succ ∈ S) (ℓ : β → Set P) (c : List β) :
+    ((wordLanguage P S).gaifman (WordModel ℓ c)).Preconnected := fun x y ↦ by
+  have hpos : 0 < c.length := x.toFin.pos
+  have reach (i : ℕ) (hi : i < c.length) :
+      ((wordLanguage P S).gaifman (WordModel ℓ c)).Reachable
+        (show Fin c.length from ⟨0, hpos⟩) (show Fin c.length from ⟨i, hi⟩) := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      refine (ih (by omega)).trans <| SimpleGraph.Adj.reachable
+        ⟨Fin.ne_of_val_ne i.lt_succ_self.ne,
+          .inl ⟨2, .ord ⟨.succ, h⟩,
+            ![(show Fin c.length from ⟨i, by omega⟩), (show Fin c.length from ⟨i + 1, hi⟩)], ?_,
+            ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
+      change (⟨i, _⟩ : Fin c.length) ⋖ ⟨i + 1, hi⟩
+      simp [Fin.covBy_iff]
+  exact (reach x.toFin x.toFin.2).symm.trans (reach y.toFin y.toFin.2)
+
+/-- Under any ordering the positions of a word are connected. -/
+theorem gaifman_preconnected [Nonempty S] (ℓ : β → Set P) (s : List β) :
+    ((wordLanguage P S).gaifman (WordModel ℓ s)).Preconnected := by
+  obtain ⟨⟨o, ho⟩⟩ := ‹Nonempty S›
+  cases o
+  · exact gaifman_preconnected_of_succ ho ℓ s
+  · exact gaifman_preconnected_of_prec ho ℓ s
+
+/-- A word of at most `k` symbols under the orderings `S`, as a `k`-factor of the labels `P`:
+its positions, each carrying the labels of its symbol. -/
+def diagram (S : Set WordOrd) [Nonempty S] (ℓ : β → Set P) (s : List β) {k : ℕ}
+    (hs : s.length ≤ k) : (wordLanguage P S).Factor k where
+  n := s.length
+  n_le := hs
+  str := inferInstanceAs ((wordLanguage P S).Structure (WordModel ℓ s))
+  preconnected := gaifman_preconnected ℓ s
+
+/-- A word's diagram occurs in a structure exactly when the word maps homomorphically into
+it. -/
+theorem diagram_occurs_iff_nonempty_hom [Nonempty S] {s : List β} {k : ℕ} (hs : s.length ≤ k)
+    {N : Type*} [(wordLanguage P S).Structure N] :
+    (diagram S ℓ s hs).Occurs N ↔ Nonempty (WordModel ℓ s →[wordLanguage P S] N) :=
+  .rfl
+
+/-- The subfactors of a word's diagram are the factors occurring in the word. -/
+theorem le_diagram_iff [Nonempty S] {s : List β} {k : ℕ} (hs : s.length ≤ k)
+    {f : (wordLanguage P S).Factor k} : f ≤ diagram S ℓ s hs ↔ f.Occurs (WordModel ℓ s) :=
+  Factor.le_iff_occurs
+
 /-! ### Precedence -/
 
 section Precedence
@@ -173,53 +234,25 @@ theorem exists_sublist_of_occurs {k : ℕ} {f : (wordLanguage P {.prec}).Factor 
     · obtain rfl := Set.eq_of_mem_singleton ho
       exact (I.orderIsoOfFin rfl).symm.lt_iff_lt.2 (Subtype.mk_lt_mk.2 h)
 
-/-- Under precedence the positions of a word are connected. -/
-theorem gaifman_prec_preconnected (ℓ : β → Set P) (s : List β) :
-    ((wordLanguage P {.prec}).gaifman (WordModel ℓ s)).Preconnected := fun x y ↦ by
-  rcases lt_trichotomy x y with h | rfl | h
-  · exact SimpleGraph.Adj.reachable
-      ⟨h.ne, .inl ⟨2, .ord ⟨.prec, Set.mem_singleton _⟩, ![x, y], h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
-  · rfl
-  · exact SimpleGraph.Adj.reachable
-      ⟨h.ne', .inr ⟨2, .ord ⟨.prec, Set.mem_singleton _⟩, ![y, x], h, ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
-
-/-- A word of at most `k` symbols under precedence, as a `k`-factor of the labels `P`. -/
-def diagram (ℓ : β → Set P) (s : List β) {k : ℕ} (hs : s.length ≤ k) :
-    (wordLanguage P {.prec}).Factor k where
-  n := s.length
-  n_le := hs
-  str := inferInstanceAs ((wordLanguage P {.prec}).Structure (WordModel ℓ s))
-  preconnected := gaifman_prec_preconnected ℓ s
-
-/-- A word's diagram occurs in a structure exactly when the word maps homomorphically into
-it. -/
-theorem diagram_occurs_iff_nonempty_hom {s : List β} {k : ℕ} (hs : s.length ≤ k)
-    {N : Type*} [(wordLanguage P {.prec}).Structure N] :
-    (diagram ℓ s hs).Occurs N ↔ Nonempty (WordModel ℓ s →[wordLanguage P {.prec}] N) :=
-  .rfl
-
 /-- The diagram of a word occurs exactly in the words with a subsequence whose positions carry
 its labels, position by position. -/
-theorem diagram_occurs_iff_forall₂ {s : List β} {k : ℕ} (hs : s.length ≤ k) :
-    (diagram ℓ s hs).Occurs (WordModel ℓ w) ↔
+theorem diagram_prec_occurs_iff_forall₂ {s : List β} {k : ℕ} (hs : s.length ≤ k) :
+    (diagram {.prec} ℓ s hs).Occurs (WordModel ℓ w) ↔
       ∃ t, t <+ w ∧ List.Forall₂ (fun a b ↦ ℓ a ⊆ ℓ b) s t :=
   (diagram_occurs_iff_nonempty_hom hs).trans nonempty_hom_lt_iff
 
-theorem diagram_occurs_iff {s : List β} {k : ℕ} (hs : s.length ≤ k) :
-    (diagram ({·}) s hs).Occurs (WordModel ({·}) w) ↔ s <+ w := by
-  simp only [diagram_occurs_iff_forall₂, Set.singleton_subset_singleton,
+/-- Where each symbol is its own label, the diagram of a word under precedence occurs exactly in
+the words it is a subsequence of. -/
+theorem diagram_prec_occurs_iff {s : List β} {k : ℕ} (hs : s.length ≤ k) :
+    (diagram {.prec} ({·}) s hs).Occurs (WordModel ({·}) w) ↔ s <+ w := by
+  simp only [diagram_prec_occurs_iff_forall₂, Set.singleton_subset_singleton,
     List.forall₂_eq_eq_eq, exists_eq_right']
-
-/-- The subfactors of a word's diagram are the factors occurring in the word. -/
-theorem le_diagram_iff {s : List β} {k : ℕ} (hs : s.length ≤ k)
-    {f : (wordLanguage P {.prec}).Factor k} : f ≤ diagram ℓ s hs ↔ f.Occurs (WordModel ℓ s) :=
-  Factor.le_iff_occurs
 
 /-- Under precedence one word's diagram is a subfactor of another's exactly when the word is a
 subsequence of the other, [chandlee-eyraud-heinz-jardine-rawski-2019]'s Proposition 2. -/
-theorem diagram_le_diagram_iff {s : List β} {k : ℕ} (hs : s.length ≤ k) (hw : w.length ≤ k) :
-    diagram ({·}) s hs ≤ diagram ({·}) w hw ↔ s <+ w :=
-  (le_diagram_iff hw).trans (diagram_occurs_iff hs)
+theorem diagram_prec_le_iff {s : List β} {k : ℕ} (hs : s.length ≤ k) (hw : w.length ≤ k) :
+    diagram {.prec} ({·}) s hs ≤ diagram {.prec} ({·}) w hw ↔ s <+ w :=
+  (le_diagram_iff hw).trans (diagram_prec_occurs_iff hs)
 
 /-- Under precedence the factors of a word lie among those of a set of words exactly when each
 of its subsequences of bounded length is a subsequence of one of them. -/
@@ -229,16 +262,37 @@ theorem factors_subset_iUnion₂_factors_iff_sublist {ι : Type*} {S : Set ι} {
         ⋃ j ∈ S, (wordLanguage β {.prec}).factors k (WordModel ({·}) (b j)) ↔
       ∀ c, c <+ w → c.length ≤ k → ∃ j ∈ S, c <+ b j := by
   refine ⟨fun h c hc hlen ↦ ?_, fun h f hf ↦ ?_⟩
-  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((diagram_occurs_iff hlen).2 hc))
-    exact ⟨j, hj, (diagram_occurs_iff hlen).1 hcj⟩
+  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((diagram_prec_occurs_iff hlen).2 hc))
+    exact ⟨j, hj, (diagram_prec_occurs_iff hlen).1 hcj⟩
   · obtain ⟨c, hc, hlen, hfc⟩ := exists_sublist_of_occurs hf
     obtain ⟨j, hj, hcj⟩ := h c hc hlen
     exact Set.mem_iUnion₂.2 ⟨j, hj, factors_subset_of_sublist hcj hfc⟩
 
-theorem diagram_singleton_occurs_iff {d : β} {k : ℕ} (hk : [d].length ≤ k) :
-    (diagram ℓ [d] hk).Occurs (WordModel ℓ w) ↔
+/-- Under precedence the factors of a word are determined by its subsequences of bounded
+length. -/
+theorem factors_eq_iff_sublist {k : ℕ} :
+    (wordLanguage β {.prec}).factors k (WordModel ({·}) w) =
+        (wordLanguage β {.prec}).factors k (WordModel ({·}) w') ↔
+      {c | c <+ w ∧ c.length ≤ k} = {c | c <+ w' ∧ c.length ≤ k} := by
+  have sub (w w' : List β)
+      (h : {c | c <+ w ∧ c.length ≤ k} ⊆ {c | c <+ w' ∧ c.length ≤ k}) :
+      (wordLanguage β {.prec}).factors k (WordModel ({·}) w) ⊆
+        (wordLanguage β {.prec}).factors k (WordModel ({·}) w') := fun _ hf ↦
+    let ⟨_, hc, hlen, hfc⟩ := exists_sublist_of_occurs hf
+    factors_subset_of_sublist (h ⟨hc, hlen⟩).1 hfc
+  refine ⟨fun h ↦ Set.ext fun c ↦ ⟨fun ⟨hc, hlen⟩ ↦ ⟨?_, hlen⟩, fun ⟨hc, hlen⟩ ↦ ⟨?_, hlen⟩⟩,
+    fun h ↦ (sub _ _ h.subset).antisymm (sub _ _ h.symm.subset)⟩
+  · exact (diagram_prec_occurs_iff hlen).1
+      (h.subset ((diagram_prec_occurs_iff hlen).2 hc))
+  · exact (diagram_prec_occurs_iff hlen).1
+      (h.symm.subset ((diagram_prec_occurs_iff hlen).2 hc))
+
+/-- The diagram of a one-symbol word under precedence occurs exactly in the words with a symbol
+carrying its labels. -/
+theorem diagram_prec_singleton_occurs_iff {d : β} {k : ℕ} (hk : [d].length ≤ k) :
+    (diagram {.prec} ℓ [d] hk).Occurs (WordModel ℓ w) ↔
       ∃ x ∈ w, ℓ d ⊆ ℓ x := by
-  rw [diagram_occurs_iff_forall₂]
+  rw [diagram_prec_occurs_iff_forall₂]
   constructor
   · rintro ⟨t, htw, hdt⟩
     cases hdt with
@@ -424,63 +478,41 @@ theorem factors_append_append_subset {k : ℕ} {a x b : List β} (hx : k ≤ x.l
     rw [List.append_assoc, List.drop_left' rfl, List.take_of_length_le (by simp)] at this
     exact .inr this
 
-/-- Under successor the positions of a word are connected. -/
-theorem gaifman_succ_preconnected (ℓ : β → Set P) (c : List β) :
-    ((wordLanguage P {.succ}).gaifman (WordModel ℓ c)).Preconnected := fun x y ↦ by
-  have hpos : 0 < c.length := x.toFin.pos
-  have reach (i : ℕ) (hi : i < c.length) :
-      ((wordLanguage P {.succ}).gaifman (WordModel ℓ c)).Reachable
-        (show Fin c.length from ⟨0, hpos⟩) (show Fin c.length from ⟨i, hi⟩) := by
-    induction i with
-    | zero => rfl
-    | succ i ih =>
-      refine (ih (by omega)).trans <| SimpleGraph.Adj.reachable
-        ⟨Fin.ne_of_val_ne i.lt_succ_self.ne,
-          .inl ⟨2, .ord ⟨.succ, Set.mem_singleton _⟩,
-            ![(show Fin c.length from ⟨i, by omega⟩), (show Fin c.length from ⟨i + 1, hi⟩)], ?_,
-            ⟨0, rfl⟩, ⟨1, rfl⟩⟩⟩
-      change (⟨i, _⟩ : Fin c.length) ⋖ ⟨i + 1, hi⟩
-      simp [Fin.covBy_iff]
-  exact (reach x.toFin x.toFin.2).symm.trans (reach y.toFin y.toFin.2)
-
-/-- A word of at most `k` symbols under successor, as a `k`-factor of the labels `P`: the path
-of its positions, each carrying the labels of its symbol. -/
-def succDiagram (ℓ : β → Set P) (c : List β) {k : ℕ} (hc : c.length ≤ k) :
-    (wordLanguage P {.succ}).Factor k where
-  n := c.length
-  n_le := hc
-  str := inferInstanceAs ((wordLanguage P {.succ}).Structure (WordModel ℓ c))
-  preconnected := gaifman_succ_preconnected ℓ c
-
-/-- A word's successor diagram occurs in a structure exactly when the word maps homomorphically
-into it. -/
-theorem succDiagram_occurs_iff_nonempty_hom {k : ℕ} (hc : c.length ≤ k)
-    {N : Type*} [(wordLanguage P {.succ}).Structure N] :
-    (succDiagram ℓ c hc).Occurs N ↔ Nonempty (WordModel ℓ c →[wordLanguage P {.succ}] N) :=
-  .rfl
-
 /-- The successor diagram of a word occurs exactly in the words with an infix whose positions
 carry its labels, position by position. -/
-theorem succDiagram_occurs_iff_forall₂ {k : ℕ} (hc : c.length ≤ k) :
-    (succDiagram ℓ c hc).Occurs (WordModel ℓ u) ↔
+theorem diagram_succ_occurs_iff_forall₂ {k : ℕ} (hc : c.length ≤ k) :
+    (diagram {.succ} ℓ c hc).Occurs (WordModel ℓ u) ↔
       ∃ t, t <:+: u ∧ List.Forall₂ (fun a b ↦ ℓ a ⊆ ℓ b) c t :=
-  (succDiagram_occurs_iff_nonempty_hom hc).trans nonempty_hom_covBy_iff
+  (diagram_occurs_iff_nonempty_hom hc).trans nonempty_hom_covBy_iff
 
-theorem succDiagram_occurs_iff {k : ℕ} (hc : c.length ≤ k) :
-    (succDiagram ({·}) c hc).Occurs (WordModel ({·}) u) ↔ c <:+: u := by
-  simp only [succDiagram_occurs_iff_forall₂, Set.singleton_subset_singleton,
+/-- Where each symbol is its own label, the diagram of a word under successor occurs exactly in
+the words it is an infix of. -/
+theorem diagram_succ_occurs_iff {k : ℕ} (hc : c.length ≤ k) :
+    (diagram {.succ} ({·}) c hc).Occurs (WordModel ({·}) u) ↔ c <:+: u := by
+  simp only [diagram_succ_occurs_iff_forall₂, Set.singleton_subset_singleton,
     List.forall₂_eq_eq_eq, exists_eq_right']
-
-/-- The subfactors of a word's successor diagram are the factors occurring in the word. -/
-theorem le_succDiagram_iff {k : ℕ} (hc : c.length ≤ k)
-    {f : (wordLanguage P {.succ}).Factor k} : f ≤ succDiagram ℓ c hc ↔ f.Occurs (WordModel ℓ c) :=
-  Factor.le_iff_occurs
 
 /-- Under successor one word's diagram is a subfactor of another's exactly when the word is an
 infix of the other, [chandlee-eyraud-heinz-jardine-rawski-2019]'s Proposition 1. -/
-theorem succDiagram_le_succDiagram_iff {k : ℕ} (hc : c.length ≤ k)
-    (hu : u.length ≤ k) : succDiagram ({·}) c hc ≤ succDiagram ({·}) u hu ↔ c <:+: u :=
-  (le_succDiagram_iff hu).trans (succDiagram_occurs_iff hc)
+theorem diagram_succ_le_iff {k : ℕ} (hc : c.length ≤ k)
+    (hu : u.length ≤ k) : diagram {.succ} ({·}) c hc ≤ diagram {.succ} ({·}) u hu ↔ c <:+: u :=
+  (le_diagram_iff hu).trans (diagram_succ_occurs_iff hc)
+
+/-- The diagram of a one-symbol word under successor occurs exactly in the words with a symbol
+carrying its labels. -/
+theorem diagram_succ_singleton_occurs_iff {d : β} {k : ℕ} (hk : [d].length ≤ k) :
+    (diagram {.succ} ℓ [d] hk).Occurs (WordModel ℓ u) ↔
+      ∃ x ∈ u, ℓ d ⊆ ℓ x := by
+  rw [diagram_succ_occurs_iff_forall₂]
+  constructor
+  · rintro ⟨t, htu, hdt⟩
+    cases hdt with
+    | cons h hnil =>
+      cases hnil
+      exact ⟨_, htu.subset (List.mem_singleton_self _), h⟩
+  · rintro ⟨x, hx, hdx⟩
+    obtain ⟨a, b, rfl⟩ := List.append_of_mem hx
+    exact ⟨[x], ⟨a, b, by simp⟩, .cons hdx .nil⟩
 
 /-- Under successor the factors of a word lie among those of a set of words exactly when each of
 its infixes of bounded length is an infix of one of them. -/
@@ -490,12 +522,13 @@ theorem factors_subset_iUnion₂_factors_iff_infix {ι : Type*} {S : Set ι} {b 
         ⋃ j ∈ S, (wordLanguage β {.succ}).factors k (WordModel ({·}) (b j)) ↔
       ∀ c, c <:+: u → c.length ≤ k → ∃ j ∈ S, c <:+: b j := by
   refine ⟨fun h c hc hlen ↦ ?_, fun h f hf ↦ ?_⟩
-  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((succDiagram_occurs_iff hlen).2 hc))
-    exact ⟨j, hj, (succDiagram_occurs_iff hlen).1 hcj⟩
+  · obtain ⟨j, hj, hcj⟩ := Set.mem_iUnion₂.1 (h ((diagram_succ_occurs_iff hlen).2 hc))
+    exact ⟨j, hj, (diagram_succ_occurs_iff hlen).1 hcj⟩
   · obtain ⟨c, hc, hlen, hfc⟩ := exists_infix_of_occurs hf
     obtain ⟨j, hj, hcj⟩ := h c hc hlen
     exact Set.mem_iUnion₂.2 ⟨j, hj, factors_subset_of_infix hcj hfc⟩
 
+/-- Under successor the factors of a word are determined by its infixes of bounded length. -/
 theorem factors_eq_iff_infix {k : ℕ} {u u' : List β} :
     (wordLanguage β {.succ}).factors k (WordModel ({·}) u) =
         (wordLanguage β {.succ}).factors k (WordModel ({·}) u') ↔
@@ -508,8 +541,8 @@ theorem factors_eq_iff_infix {k : ℕ} {u u' : List β} :
     factors_subset_of_infix (h ⟨hc, hlen⟩).1 hfc
   refine ⟨fun h ↦ Set.ext fun c ↦ ⟨fun ⟨hc, hlen⟩ ↦ ⟨?_, hlen⟩, fun ⟨hc, hlen⟩ ↦ ⟨?_, hlen⟩⟩,
     fun h ↦ (sub _ _ h.subset).antisymm (sub _ _ h.symm.subset)⟩
-  · exact (succDiagram_occurs_iff hlen).1 (h.subset ((succDiagram_occurs_iff hlen).2 hc))
-  · exact (succDiagram_occurs_iff hlen).1 (h.symm.subset ((succDiagram_occurs_iff hlen).2 hc))
+  · exact (diagram_succ_occurs_iff hlen).1 (h.subset ((diagram_succ_occurs_iff hlen).2 hc))
+  · exact (diagram_succ_occurs_iff hlen).1 (h.symm.subset ((diagram_succ_occurs_iff hlen).2 hc))
 
 end Successor
 
