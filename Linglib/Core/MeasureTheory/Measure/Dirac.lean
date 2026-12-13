@@ -9,16 +9,14 @@ public import Linglib.Core.MeasureTheory.Measure.Typeclasses.Finite
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-public import Mathlib.MeasureTheory.Measure.Typeclasses.ZeroOne
 
 /-!
 # Dirac measures and their sums
 
-A Dirac measure is a zero-one measure, and a measure concentrated at a point is a multiple of the
-Dirac measure there; a probability measure carried by two points gives them masses summing to
-one. Inclusion of sets is comparison of their measures under every measure. A nonzero measure on a
-countable space charges some point. The measure `∑ b, w b • dirac b` on a finite type gives a set
-the total weight of its points.
+A measure concentrated at a point is a multiple of the Dirac measure there; a probability measure
+carried by two points gives them masses summing to one. Inclusion of sets is comparison of their
+measures under every measure. A nonzero measure on a countable space charges some point. The
+measure `∑ b, w b • dirac b` on a finite type gives a set the total weight of its points.
 `[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Dirac/Basic.lean`.
 -/
 
@@ -31,9 +29,6 @@ namespace MeasureTheory.Measure
 section Dirac
 
 variable {α : Type*} [MeasurableSpace α]
-
-instance dirac.isZeroOneMeasure (a : α) : IsZeroOneMeasure (dirac a) :=
-  ⟨fun _ _ ↦ dirac_apply_eq_zero_or_one⟩
 
 /-- One set is included in another exactly when it has at most its measure under every
 measure. -/
