@@ -25,9 +25,9 @@ can accommodate one of a trigger's two presuppositions while the other projects.
 The source reports, for each sentence of (34), (38) and (39), which of the trigger's two
 presuppositions follow, and [what a clause accommodates](##ChatainSchlenker2026.accommodated) is
 read off those judgments.
-[The gaps Free Enrichment can leave](##ChatainSchlenker2026.range_gapExt_enrichment) are the
+[The gaps Free Enrichment can leave](##Trivalent.range_gapExt_ofProp_inf) are the
 subsets of the trigger's gap, and
-[an operator applied pointwise](##ChatainSchlenker2026.gapExt_pointwise) leaves the whole gap or
+[an operator applied pointwise](##Trivalent.gapExt_comp_eq_or_eq_empty) leaves the whole gap or
 none. [The restriction](##ChatainSchlenker2026.restriction) on which the accommodated
 presuppositions hold wherever the others do
 [leaves the others presupposed outright](##ChatainSchlenker2026.gapExt_enriched), so
@@ -300,29 +300,11 @@ theorem pointwise_projects_all_or_none (hST : (S \ T).Nonempty) (hTS : (T \ S).N
     (∀ q, Projects S T (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q) ∨
       ∀ q, ¬ Projects S T
         (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q := by
-  rcases pointwise_projects_or_accommodates g hg
-    (fun _ : Unit ↦ Trivalent.restrict (· ∈ S ∩ T) f) with h | h
-  · exact .inl fun q ↦ by rw [h (), gapExt_trigger hf]; exact projects_compl_inter q
-  · exact .inr fun q ↦ by rw [h ()]; exact not_projects_empty hST hTS q
+  rcases gapExt_comp_eq_or_eq_empty hg (Trivalent.restrict (· ∈ S ∩ T) f) with h | h
+  · exact .inl fun q ↦ by rw [h, gapExt_trigger hf]; exact projects_compl_inter q
+  · exact .inr fun q ↦ by rw [h]; exact not_projects_empty hST hTS q
 
 end Projects
-
-/-! ### The range of each account -/
-
-open Classical in
-/-- The gaps Free Enrichment can leave on a predicate are the subsets of the predicate's gap:
-enrichment removes any part of a presupposition and adds none. -/
-theorem range_gapExt_enrichment (P : W → Trivalent) :
-    Set.range (fun R : Set W ↦ gapExt fun w ↦ ofProp (w ∈ R) ⊓ P w) = 𝒫 (gapExt P) := by
-  ext G
-  simp only [Set.mem_range, Set.mem_powerset_iff, gapExt_ofProp_inf (fun w ↦ w ∈ _)]
-  exact ⟨fun ⟨R, h⟩ ↦ h ▸ Set.inter_subset_right, fun h ↦ ⟨G, Set.inter_eq_left.2 h⟩⟩
-
-/-- The gaps an operator applied pointwise can leave are the predicate's gap and the empty one,
-so its range lies in that of Free Enrichment (Table 1). -/
-theorem gapExt_pointwise (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined)
-    (P : W → Trivalent) : gapExt (g ∘ P) = gapExt P ∨ gapExt (g ∘ P) = ∅ :=
-  (pointwise_projects_or_accommodates g hg fun _ : Unit ↦ P).imp (· ()) (· ())
 
 /-! ### The reported inferences
 
