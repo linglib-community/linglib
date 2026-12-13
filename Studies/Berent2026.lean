@@ -167,7 +167,7 @@ consonant nor one of the archisegments of the alternating stops, the two roots h
 counts in any lexicon of Hebrew roots, so the ban, which separates them, is no function of the
 pair counts. -/
 theorem initialIdentity_not_factorsThrough (L : List (ConsonantalRoot Segment))
-    (hL : ∀ r ∈ L, ∀ c ∈ r.segments, c ∈ consonants ∪ {B, K, P}) :
+    (hL : ∀ r ∈ L, ∀ c ∈ r.segments, c ∈ radicals) :
     ¬ Function.FactorsThrough InitialIdentity
         fun r : ConsonantalRoot Segment ↦ pairCounts (L.map (·.segments)) r.segments := by
   have hθ : ∀ w ∈ L.map (·.segments), θ ∉ w := by
@@ -181,7 +181,7 @@ theorem initialIdentity_not_factorsThrough (L : List (ConsonantalRoot Segment))
 
 -- The language file's roots, archisegments included, form such a lexicon.
 open Hebrew Hebrew.Phonology in
-example : ∀ r ∈ [ktv, pll, rkk, mss, xmm], ∀ c ∈ r.segments, c ∈ consonants ∪ {B, K, P} := by
+example : ∀ r ∈ [ktv, pll, rkk, mss, xmm], ∀ c ∈ r.segments, c ∈ radicals := by
   decide +kernel
 
 /-- Native ASL signers preferred novel doubled signs whose handshape ASL lacks to their controls,
