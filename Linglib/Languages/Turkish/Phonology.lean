@@ -194,18 +194,21 @@ theorem naturalClass_archiphoneme :
 
 /-- `A` with [back] filled in is `a` or `e`. -/
 theorem setFeature_back_A :
-    A.setFeature .back true = a ∧ A.setFeature .back false = e := by
-  decide
+    A.setFeature .back true = a ∧ A.setFeature .back false = e :=
+  ⟨Segment.setFeature_inf_eq_left (by decide) (by decide),
+    Segment.setFeature_inf_eq_right (by decide) (by decide)⟩
 
 /-- `D` with [voice] filled in is `d` or `t`. -/
 theorem setFeature_voice_D :
-    D.setFeature .voice true = d ∧ D.setFeature .voice false = t := by
-  decide
+    D.setFeature .voice true = d ∧ D.setFeature .voice false = t :=
+  ⟨Segment.setFeature_inf_eq_right (by decide) (by decide),
+    Segment.setFeature_inf_eq_left (by decide) (by decide)⟩
 
 /-- `C` with [voice] filled in is `c` or `ç`. -/
 theorem setFeature_voice_C :
-    C.setFeature .voice true = c ∧ C.setFeature .voice false = ç := by
-  decide
+    C.setFeature .voice true = c ∧ C.setFeature .voice false = ç :=
+  ⟨Segment.setFeature_inf_eq_right (by decide) (by decide),
+    Segment.setFeature_inf_eq_left (by decide) (by decide)⟩
 
 /-! ### Alternations -/
 
