@@ -38,6 +38,8 @@ as an element of the point algebra allows.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
   `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
   nonfinal subinterval, among the named elements.
+* `IntervalAlgebra.sameStart`, `IntervalAlgebra.sameEnd`, `IntervalAlgebra.meets`: the relations
+  of sharing an endpoint.
 * `IntervalAlgebra.ofPosition`, `IntervalAlgebra.ofPositionHom`: the relations whose position is
   one of an element of the point algebra, as a bounded lattice homomorphism.
 * `IntervalAlgebra.pure`: the relations between point intervals that an element of the point
@@ -269,6 +271,18 @@ def nonfinalSubinterval : IntervalAlgebra :=
 @[irreducible]
 def endsNoLater : IntervalAlgebra := ofPred (·.sndSnd ≠ .gt)
 
+/-- The two intervals start together. -/
+@[irreducible]
+def sameStart : IntervalAlgebra := ofPred (·.fstFst = .eq)
+
+/-- The two intervals end together. -/
+@[irreducible]
+def sameEnd : IntervalAlgebra := ofPred (·.sndSnd = .eq)
+
+/-- The first interval ends where the second starts. -/
+@[irreducible]
+def meets : IntervalAlgebra := ofPred (·.sndFst = .eq)
+
 theorem finalSubinterval_le_endsNoLater : finalSubinterval ≤ endsNoLater := fun r hr ↦ by
   rw [finalSubinterval, mem_ofPred] at hr
   rw [endsNoLater, mem_ofPred, hr.2]
@@ -338,6 +352,30 @@ variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 @[simp] theorem relation_mem_endsNoLater : relation i j ∈ endsNoLater ↔ i.snd ≤ j.snd := by
   rw [endsNoLater, mem_ofPred]
   simp [relation, ofEndpoints, compare_le_iff_le]
+
+@[simp] theorem relation_mem_sameStart : relation i j ∈ sameStart ↔ i.fst = j.fst := by
+  rw [sameStart, mem_ofPred]
+  simp [relation, ofEndpoints]
+
+@[simp] theorem relation_mem_sameEnd : relation i j ∈ sameEnd ↔ i.snd = j.snd := by
+  rw [sameEnd, mem_ofPred]
+  simp [relation, ofEndpoints]
+
+@[simp] theorem relation_mem_meets : relation i j ∈ meets ↔ i.snd = j.fst := by
+  rw [meets, mem_ofPred]
+  simp [relation, ofEndpoints]
+
+/-! The relations of sharing an endpoint are decided by comparing the endpoints, without
+enumerating the relations. -/
+
+instance : Decidable (relation i j ∈ sameStart) :=
+  decidable_of_iff _ relation_mem_sameStart.symm
+
+instance : Decidable (relation i j ∈ sameEnd) :=
+  decidable_of_iff _ relation_mem_sameEnd.symm
+
+instance : Decidable (relation i j ∈ meets) :=
+  decidable_of_iff _ relation_mem_meets.symm
 
 @[simp] theorem relation_mem_overlaps : relation i j ∈ overlaps ↔ i.Overlaps j := by
   rw [overlaps, mem_ofPred]

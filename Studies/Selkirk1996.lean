@@ -98,10 +98,10 @@ def marks (t : Tree) : Con → ℕ
   | .headedness => headedness t
   | .nonRec => nonrecursivity .om t
   | .exh => exhaustivity .ph t
-  | .wdConL => (Correspondence.ofEdges .left .left lexSpans (levelSpans .om t)).maxViol
-  | .wdConR => (Correspondence.ofEdges .right .right lexSpans (levelSpans .om t)).maxViol
-  | .pwdConL => (Correspondence.ofEdges .left .left lexSpans (levelSpans .om t)).depViol
-  | .pwdConR => (Correspondence.ofEdges .right .right lexSpans (levelSpans .om t)).depViol
+  | .wdConL => (Correspondence.ofSpans .sameStart lexSpans.get (levelSpans .om t).get).maxViol
+  | .wdConR => (Correspondence.ofSpans .sameEnd lexSpans.get (levelSpans .om t).get).maxViol
+  | .pwdConL => (Correspondence.ofSpans .sameStart lexSpans.get (levelSpans .om t).get).depViol
+  | .pwdConR => (Correspondence.ofSpans .sameEnd lexSpans.get (levelSpans .om t).get).depViol
 
 /-- **The violations of the four structures**, (25): the free clitic violates only Exhaustivity
 at the phrase, the affixal clitic Nonrecursivity at the word and the alignment of the left edge

@@ -119,6 +119,10 @@ variable {T : Type*} [LinearOrder T]
   rw [mem_ofPred]
   simp [relation, ofEndpoints, NonemptyInterval.ext_iff, Prod.ext_iff]
 
+instance {i j : NonemptyInterval T} : Decidable (relation i j ∈ (1 : IntervalAlgebra)) :=
+  decidable_of_iff (i.fst = j.fst ∧ i.snd = j.snd) <| by
+    rw [relation_mem_one, NonemptyInterval.ext_iff, Prod.ext_iff]
+
 theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
     (toSetRel C ○ toSetRel D : SetRel (NonemptyInterval T) _) ⊆ toSetRel (C * D) := by
   classical
@@ -336,6 +340,21 @@ theorem one_le_inv_le : 1 ≤ le⁻¹ :=
     rw [toSetRel_one, toSetRel_inv]
     rintro ⟨_, _⟩ rfl
     exact mem_toSetRel_le.2 le_rfl
+
+/-- Two intervals are equal exactly when they start together and end together. -/
+theorem sameStart_inf_sameEnd : sameStart ⊓ sameEnd = 1 := by
+  ext r
+  change _ ↔ r ∈ ofPred fun r ↦ r.fstFst = .eq ∧ r.sndSnd = .eq
+  rw [sameStart, sameEnd, mem_inf, mem_ofPred, mem_ofPred, mem_ofPred]
+
+/-- Two intervals are equal exactly when each lies within the other. -/
+theorem le_inf_inv_le : le ⊓ le⁻¹ = 1 :=
+  le_antisymm
+    (le_of_toSetRel_rat <| by
+      rw [toSetRel_inf, toSetRel_inv, toSetRel_one]
+      rintro ⟨j, i⟩ ⟨h₁, h₂⟩
+      exact le_antisymm (mem_toSetRel_le.1 h₂) (mem_toSetRel_le.1 h₁))
+    (le_inf one_le_le one_le_inv_le)
 
 /-- An interval that contains a second overlaps it. -/
 theorem le_inv_le_overlaps : le⁻¹ ≤ overlaps :=
