@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Inference
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `ChatainSchlenker2026` — typed example data
@@ -41,7 +43,7 @@ def ex_34a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "alive"), ("projected", "unpopular")] }
+    paperFeatures := [] }
 
 def ex_34b : Datum :=
   { id := "chatainschlenker2026_34b"
@@ -56,7 +58,7 @@ def ex_34b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "unpopular"), ("projected", "alive")] }
+    paperFeatures := [] }
 
 def ex_38a : Datum :=
   { id := "chatainschlenker2026_38a"
@@ -82,7 +84,7 @@ def ex_38b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "possession"), ("projected", "ownership")] }
+    paperFeatures := [] }
 
 def ex_38c : Datum :=
   { id := "chatainschlenker2026_38c"
@@ -95,7 +97,7 @@ def ex_38c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "ownership"), ("projected", "possession")] }
+    paperFeatures := [] }
 
 def ex_39a : Datum :=
   { id := "chatainschlenker2026_39a"
@@ -110,7 +112,7 @@ def ex_39a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "alive"), ("projected", "unpopular")] }
+    paperFeatures := [] }
 
 def ex_39b : Datum :=
   { id := "chatainschlenker2026_39b"
@@ -125,8 +127,235 @@ def ex_39b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("accommodated", "unpopular"), ("projected", "alive")] }
+    paperFeatures := [] }
 
 def all : List Datum := [ex_26, ex_34a, ex_34b, ex_38a, ex_38b, ex_38c, ex_39a, ex_39b]
+
+/-- The examples of the paper. -/
+inductive Example where
+  | ex_26
+  | ex_34a
+  | ex_34b
+  | ex_38a
+  | ex_38b
+  | ex_38c
+  | ex_39a
+  | ex_39b
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_26, .ex_34a, .ex_34b, .ex_38a, .ex_38b, .ex_38c, .ex_39a, .ex_39b]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_26 => _root_.ChatainSchlenker2026.Examples.ex_26
+  | .ex_34a => _root_.ChatainSchlenker2026.Examples.ex_34a
+  | .ex_34b => _root_.ChatainSchlenker2026.Examples.ex_34b
+  | .ex_38a => _root_.ChatainSchlenker2026.Examples.ex_38a
+  | .ex_38b => _root_.ChatainSchlenker2026.Examples.ex_38b
+  | .ex_38c => _root_.ChatainSchlenker2026.Examples.ex_38c
+  | .ex_39a => _root_.ChatainSchlenker2026.Examples.ex_39a
+  | .ex_39b => _root_.ChatainSchlenker2026.Examples.ex_39b
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.ChatainSchlenker2026.Examples.all := rfl
+
+def inf34a_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf34a_alive"
+    source := ⟨"chatain-schlenker-2026", "(34a)"⟩
+    language := "stan1290"
+    premises := ["Aucune de ces dix personnalités ne s’aperçoit qu’elle est impopulaire, car elles sont toutes mortes!"]
+    hypothesis := "Each of the ten public figures is alive."
+    label := .nonEntailment }
+
+def inf34a_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf34a_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(34a)"⟩
+    language := "stan1290"
+    premises := ["Aucune de ces dix personnalités ne s’aperçoit qu’elle est impopulaire, car elles sont toutes mortes!"]
+    hypothesis := "Each of the ten public figures is unpopular."
+    label := .entailment }
+
+def inf34b_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf34b_alive"
+    source := ⟨"chatain-schlenker-2026", "(34b)"⟩
+    language := "stan1290"
+    premises := ["Aucune de ces dix personnalités ne s’aperçoit qu’elle est impopulaire, car aucune ne l’est!"]
+    hypothesis := "Each of the ten public figures is alive."
+    label := .entailment }
+
+def inf34b_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf34b_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(34b)"⟩
+    language := "stan1290"
+    premises := ["Aucune de ces dix personnalités ne s’aperçoit qu’elle est impopulaire, car aucune ne l’est!"]
+    hypothesis := "Each of the ten public figures is unpopular."
+    label := .nonEntailment }
+
+def inf38a_possession : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38a_possession"
+    source := ⟨"chatain-schlenker-2026", "(38a)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library."]
+    hypothesis := "The book is with Josh."
+    label := .entailment }
+
+def inf38a_ownership : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38a_ownership"
+    source := ⟨"chatain-schlenker-2026", "(38a)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library."]
+    hypothesis := "The book belongs to the library."
+    label := .entailment }
+
+def inf38b_possession : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38b_possession"
+    source := ⟨"chatain-schlenker-2026", "(38b)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library, because he never had the book."]
+    hypothesis := "The book is with Josh."
+    label := .nonEntailment }
+
+def inf38b_ownership : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38b_ownership"
+    source := ⟨"chatain-schlenker-2026", "(38b)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library, because he never had the book."]
+    hypothesis := "The book belongs to the library."
+    label := .entailment }
+
+def inf38c_possession : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38c_possession"
+    source := ⟨"chatain-schlenker-2026", "(38c)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library, because it’s not a book from the library."]
+    hypothesis := "The book is with Josh."
+    label := .entailment }
+
+def inf38c_ownership : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf38c_ownership"
+    source := ⟨"chatain-schlenker-2026", "(38c)"⟩
+    language := "stan1293"
+    premises := ["Josh won’t return the book to the library, because it’s not a book from the library."]
+    hypothesis := "The book belongs to the library."
+    label := .nonEntailment }
+
+def inf39a_A_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39a_A_alive"
+    source := ⟨"chatain-schlenker-2026", "(39a)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: il est mort."]
+    hypothesis := "The king in A's country is alive."
+    label := .entailment }
+
+def inf39a_A_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39a_A_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(39a)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: il est mort."]
+    hypothesis := "The king in A's country is unpopular."
+    label := .entailment }
+
+def inf39a_B_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39a_B_alive"
+    source := ⟨"chatain-schlenker-2026", "(39a)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: il est mort."]
+    hypothesis := "The king in B's country is alive."
+    label := .nonEntailment }
+
+def inf39a_B_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39a_B_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(39a)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: il est mort."]
+    hypothesis := "The king in B's country is or was unpopular."
+    label := .entailment }
+
+def inf39b_A_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39b_A_alive"
+    source := ⟨"chatain-schlenker-2026", "(39b)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: notre roi est très populaire."]
+    hypothesis := "The king in A's country is alive."
+    label := .entailment }
+
+def inf39b_A_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39b_A_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(39b)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: notre roi est très populaire."]
+    hypothesis := "The king in A's country is unpopular."
+    label := .entailment }
+
+def inf39b_B_alive : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39b_B_alive"
+    source := ⟨"chatain-schlenker-2026", "(39b)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: notre roi est très populaire."]
+    hypothesis := "The king in B's country is alive."
+    label := .entailment }
+
+def inf39b_B_unpopular : InferenceJudgment :=
+  { id := "chatainschlenker2026_inf39b_B_unpopular"
+    source := ⟨"chatain-schlenker-2026", "(39b)"⟩
+    language := "stan1290"
+    premises := ["Dans mon pays, le roi ne s’aperçoit pas qu’il est impopulaire.", "Dans le mien aussi: notre roi est très populaire."]
+    hypothesis := "The king in B's country is or was unpopular."
+    label := .nonEntailment }
+
+/-- The inference judgments of the paper. -/
+def inferences : List InferenceJudgment := [inf34a_alive, inf34a_unpopular, inf34b_alive, inf34b_unpopular, inf38a_possession, inf38a_ownership, inf38b_possession, inf38b_ownership, inf38c_possession, inf38c_ownership, inf39a_A_alive, inf39a_A_unpopular, inf39a_B_alive, inf39a_B_unpopular, inf39b_A_alive, inf39b_A_unpopular, inf39b_B_alive, inf39b_B_unpopular]
+
+/-- The inference judgments of the paper, by name. -/
+inductive Inference where
+  | inf34a_alive
+  | inf34a_unpopular
+  | inf34b_alive
+  | inf34b_unpopular
+  | inf38a_possession
+  | inf38a_ownership
+  | inf38b_possession
+  | inf38b_ownership
+  | inf38c_possession
+  | inf38c_ownership
+  | inf39a_A_alive
+  | inf39a_A_unpopular
+  | inf39a_B_alive
+  | inf39a_B_unpopular
+  | inf39b_A_alive
+  | inf39b_A_unpopular
+  | inf39b_B_alive
+  | inf39b_B_unpopular
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every inference judgment of the file, in its order. -/
+def Inference.all : List Inference :=
+  [.inf34a_alive, .inf34a_unpopular, .inf34b_alive, .inf34b_unpopular, .inf38a_possession, .inf38a_ownership, .inf38b_possession, .inf38b_ownership, .inf38c_possession, .inf38c_ownership, .inf39a_A_alive, .inf39a_A_unpopular, .inf39a_B_alive, .inf39a_B_unpopular, .inf39b_A_alive, .inf39b_A_unpopular, .inf39b_B_alive, .inf39b_B_unpopular]
+
+/-- The row of an inference judgment. -/
+def Inference.row : Inference → InferenceJudgment
+  | .inf34a_alive => _root_.ChatainSchlenker2026.Examples.inf34a_alive
+  | .inf34a_unpopular => _root_.ChatainSchlenker2026.Examples.inf34a_unpopular
+  | .inf34b_alive => _root_.ChatainSchlenker2026.Examples.inf34b_alive
+  | .inf34b_unpopular => _root_.ChatainSchlenker2026.Examples.inf34b_unpopular
+  | .inf38a_possession => _root_.ChatainSchlenker2026.Examples.inf38a_possession
+  | .inf38a_ownership => _root_.ChatainSchlenker2026.Examples.inf38a_ownership
+  | .inf38b_possession => _root_.ChatainSchlenker2026.Examples.inf38b_possession
+  | .inf38b_ownership => _root_.ChatainSchlenker2026.Examples.inf38b_ownership
+  | .inf38c_possession => _root_.ChatainSchlenker2026.Examples.inf38c_possession
+  | .inf38c_ownership => _root_.ChatainSchlenker2026.Examples.inf38c_ownership
+  | .inf39a_A_alive => _root_.ChatainSchlenker2026.Examples.inf39a_A_alive
+  | .inf39a_A_unpopular => _root_.ChatainSchlenker2026.Examples.inf39a_A_unpopular
+  | .inf39a_B_alive => _root_.ChatainSchlenker2026.Examples.inf39a_B_alive
+  | .inf39a_B_unpopular => _root_.ChatainSchlenker2026.Examples.inf39a_B_unpopular
+  | .inf39b_A_alive => _root_.ChatainSchlenker2026.Examples.inf39b_A_alive
+  | .inf39b_A_unpopular => _root_.ChatainSchlenker2026.Examples.inf39b_A_unpopular
+  | .inf39b_B_alive => _root_.ChatainSchlenker2026.Examples.inf39b_B_alive
+  | .inf39b_B_unpopular => _root_.ChatainSchlenker2026.Examples.inf39b_B_unpopular
+
+theorem Inference.map_row_all :
+    Inference.all.map Inference.row = _root_.ChatainSchlenker2026.Examples.inferences := rfl
 
 end ChatainSchlenker2026.Examples

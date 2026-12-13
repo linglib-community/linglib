@@ -11,7 +11,6 @@ public import Linglib.Semantics.Composition.Constituency
 public import Mathlib.Data.PFun
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Modification.Basic
-public import Linglib.Data.Examples.Readers
 
 /-!
 # Chatain and Schlenker (2026): Local accommodation without covert operators
@@ -23,7 +22,26 @@ accommodates at every argument of a λ-abstract or at none, so an elided clause 
 antecedent's choice. One enrichment can project at one argument and accommodate at another, and
 can accommodate one of a trigger's two presuppositions while the other projects.
 
+The source reports, for each sentence of (34), (38) and (39), which of the trigger's two
+presuppositions follow, and [what a clause accommodates](##ChatainSchlenker2026.accommodated) is
+read off those judgments.
+[The gaps Free Enrichment can leave](##ChatainSchlenker2026.range_gapExt_enrichment) are the
+subsets of the trigger's gap, and
+[an operator applied pointwise](##ChatainSchlenker2026.gapExt_pointwise) leaves the whole gap or
+none. [The restriction](##ChatainSchlenker2026.restriction) on which the accommodated
+presuppositions hold wherever the others do
+[leaves the others presupposed outright](##ChatainSchlenker2026.gapExt_enriched), so
+[Free Enrichment derives each reported judgment](##ChatainSchlenker2026.enrichment_derives) and
+[no operator applied pointwise does](##ChatainSchlenker2026.pointwise_not_derives).
+[Enriching by the accommodated presupposition itself](##ChatainSchlenker2026.partial_accommodation)
+leaves only a conditional presupposition, which
+[says nothing where neither presupposition holds](##ChatainSchlenker2026.not_projects_diff).
+
 ## Implementation notes
+
+`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its
+theorems follow from the model stated here. It has not been checked against the source's own
+derivation of (34a).
 
 A trivalent predicate `P : E → W → Trivalent` is undefined where its presupposition fails. Free
 Enrichment (62) is `Modifier.intersective` at `fun x w ↦ ofProp (R x w)`, written out below as
@@ -132,7 +150,7 @@ accommodation of every trigger at once
 (`Presupposition.Formula.isBivalent_middleKleene_accommodate`). -/
 theorem partial_accommodation (S T : Set W) [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)]
     {f : W → Trivalent} (hf : IsBivalent f) :
-    gapExt (fun w ↦ ofProp (w ∈ S) ⊓ transplication (ofProp (w ∈ S ∩ T)) (f w)) = S \ T := by
+    gapExt (fun w ↦ ofProp (w ∈ S) ⊓ Trivalent.restrict (· ∈ S ∩ T) f w) = S \ T := by
   ext w; by_cases hS : w ∈ S <;> by_cases hT : w ∈ T <;> simp [hS, hT, hf.ne_undefined]
 
 /-- One of the two presuppositions of a double trigger, *notice* (36) or *return the book to the
@@ -140,11 +158,12 @@ library* (38). -/
 inductive Slot where
   | first
   | second
-  deriving DecidableEq
+  deriving DecidableEq, Fintype
 
-/-- The slot of each presupposition name the examples use. -/
-def slots : List (String × Slot) :=
-  [("alive", .first), ("possession", .first), ("unpopular", .second), ("ownership", .second)]
+/-- The other presupposition of the pair. -/
+def Slot.other : Slot → Slot
+  | .first => .second
+  | .second => .first
 
 /-- The presupposition a slot picks out of a pair. -/
 def Slot.set (S T : Set W) : Slot → Set W
@@ -156,21 +175,239 @@ instance {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] :
   | .first => inferInstanceAs (DecidablePred (· ∈ S))
   | .second => inferInstanceAs (DecidablePred (· ∈ T))
 
-/-- Each example accommodates one presupposition of its trigger and projects the other, so
-enriching by the accommodated one leaves exactly the other's conditional gap ((34), (38),
-(39)). -/
-theorem partial_accommodation_rows (S T : Set W) [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)]
-    {f : W → Trivalent} (hf : IsBivalent f) : ∀ row ∈ Examples.all,
-    ∀ q ∈ row.parse? "accommodated" slots, ∀ r ∈ row.parse? "projected" slots,
-      q ≠ r ∧ gapExt (fun w ↦ ofProp (w ∈ Slot.set S T q) ⊓
-        transplication (ofProp (w ∈ S ∩ T)) (f w)) = Slot.set S T q \ Slot.set S T r := by
-  have h : ∀ row ∈ Examples.all, ∀ q ∈ row.parse? "accommodated" slots,
-      ∀ r ∈ row.parse? "projected" slots, q ≠ r := by decide +kernel
-  refine fun row hrow q hq r hr ↦ ⟨h row hrow q hq r hr, ?_⟩
-  cases q <;> cases r <;> first
-    | exact absurd rfl (h row hrow _ hq _ hr)
-    | exact partial_accommodation S T hf
-    | simpa [Slot.set, Set.inter_comm] using partial_accommodation T S hf
+/-- The restriction that accommodates the presuppositions in `A` and lets the others project:
+where the presuppositions outside `A` hold, those in `A` hold too. It is trivial when `A` is
+empty, and when `A` has both it is the trigger's whole presupposition, the enrichment that is
+Bochvar's `A` (`enrichment_by_definedness`). -/
+def restriction (S T : Set W) (A : Finset Slot) : Set W :=
+  {w | (∀ q ∉ A, w ∈ q.set S T) → ∀ q ∈ A, w ∈ q.set S T}
+
+instance {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (A : Finset Slot) :
+    DecidablePred (· ∈ restriction S T A) := fun w ↦
+  inferInstanceAs (Decidable ((∀ q ∉ A, w ∈ q.set S T) → ∀ q ∈ A, w ∈ q.set S T))
+
+/-- The presupposition at `q` projects from a sentence with gap `G` when the sentence is undefined
+wherever that presupposition fails. -/
+def Projects (S T G : Set W) (q : Slot) : Prop := (q.set S T)ᶜ ⊆ G
+
+/-- The gap that projects the presuppositions outside `A`: the worlds where one of them fails. -/
+def projectedGap (S T : Set W) (A : Finset Slot) : Set W := {w | ∃ q ∉ A, w ∉ q.set S T}
+
+section Projects
+
+variable {S T : Set W}
+
+theorem forall_slot {p : Slot → Prop} : (∀ q, p q) ↔ p .first ∧ p .second :=
+  ⟨fun h ↦ ⟨h _, h _⟩, fun h q ↦ by cases q; exacts [h.1, h.2]⟩
+
+theorem inter_eq_setOf_forall : S ∩ T = {w | ∀ q : Slot, w ∈ q.set S T} := by
+  ext w; exact (forall_slot (p := fun q ↦ w ∈ q.set S T)).symm
+
+@[simp] theorem restriction_empty : restriction S T ∅ = Set.univ := by
+  ext w; simp [restriction]
+
+/-- Accommodating both presuppositions is enriching by the trigger's presupposition. -/
+@[simp] theorem restriction_univ : restriction S T Finset.univ = S ∩ T := by
+  ext w
+  simp only [restriction, Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff, implies_true,
+    forall_const]
+  exact forall_slot (p := fun q ↦ w ∈ q.set S T)
+
+/-- The restriction for `A` cuts the trigger's gap down to the gap that projects the rest. -/
+theorem restriction_inter_compl (A : Finset Slot) :
+    restriction S T A ∩ (S ∩ T)ᶜ = projectedGap S T A := by
+  ext w
+  constructor
+  · rintro ⟨hR, hn⟩
+    by_contra h
+    have hp : ∀ q ∉ A, w ∈ q.set S T := fun q hq ↦ by_contra fun hw ↦ h ⟨q, hq, hw⟩
+    have hall : ∀ q : Slot, w ∈ q.set S T := fun q ↦ by
+      by_cases hq : q ∈ A
+      · exact hR hp q hq
+      · exact hp q hq
+    exact hn ⟨hall .first, hall .second⟩
+  · rintro ⟨q, hq, hw⟩
+    refine ⟨fun h ↦ absurd (h q hq) hw, fun h ↦ hw ?_⟩
+    cases q
+    · exact h.1
+    · exact h.2
+
+theorem nonempty_other_diff (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) (q : Slot) :
+    (q.other.set S T \ q.set S T).Nonempty := by
+  cases q
+  · exact hTS
+  · exact hST
+
+/-- The unenriched trigger presupposes both of its presuppositions. -/
+theorem projects_compl_inter (q : Slot) : Projects S T (S ∩ T)ᶜ q := by
+  cases q
+  · exact fun w hw h ↦ hw h.1
+  · exact fun w hw h ↦ hw h.2
+
+/-- A sentence with no gap presupposes neither, when neither presupposition entails the other. -/
+theorem not_projects_empty (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) (q : Slot) :
+    ¬ Projects S T ∅ q := fun h ↦
+  let ⟨_, hw⟩ := nonempty_other_diff hST hTS q
+  h hw.2
+
+/-- The gap that projects the presuppositions outside `A` presupposes exactly those, when
+neither presupposition entails the other. -/
+theorem projects_projectedGap_iff (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+    {A : Finset Slot} {r : Slot} : Projects S T (projectedGap S T A) r ↔ r ∉ A := by
+  refine ⟨fun h hr ↦ ?_, fun hr w hw ↦ ⟨r, hr, hw⟩⟩
+  obtain ⟨w, hw⟩ := nonempty_other_diff hST hTS r
+  obtain ⟨q, hq, hwq⟩ := h hw.2
+  obtain rfl : q = r.other := by
+    cases q <;> cases r <;> first | rfl | exact absurd hr hq
+  exact hwq hw.1
+
+/-- The patterns of accommodation are told apart by their gaps: two sets of accommodated
+presuppositions with one gap are the same set. -/
+theorem projectedGap_injective (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty) :
+    Function.Injective (projectedGap S T) := fun A B h ↦ by
+  ext r
+  rw [← not_iff_not, ← projects_projectedGap_iff hST hTS, h,
+    projects_projectedGap_iff hST hTS]
+
+/-- Enriching by the accommodated presupposition itself, as in `partial_accommodation`, leaves
+only the conditional presupposition: where neither presupposition holds the sentence is defined,
+so the other one is not presupposed. That is the scenario of (34a), whose public figures are
+dead. -/
+theorem not_projects_diff (h : (S ∪ T)ᶜ.Nonempty) : ¬ Projects S T (S \ T) .second :=
+  fun hp ↦
+    let ⟨_, hw⟩ := h
+    hw (.inl (hp fun hT ↦ hw (.inr hT)).1)
+
+variable [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] {f : W → Trivalent}
+
+theorem gapExt_trigger (hf : IsBivalent f) :
+    gapExt (Trivalent.restrict (· ∈ S ∩ T) f) = (S ∩ T)ᶜ := by
+  rw [gapExt_restrict, (isBivalent_iff_gapExt_eq_empty f).1 hf, Set.union_empty]; rfl
+
+/-- Enriching a trigger that presupposes `S ∩ T` by the restriction for `A` leaves the gap that
+projects the presuppositions outside `A`, with no condition on those in `A`. -/
+theorem gapExt_enriched (hf : IsBivalent f) (A : Finset Slot) :
+    gapExt (fun w ↦ ofProp (w ∈ restriction S T A) ⊓
+      Trivalent.restrict (· ∈ S ∩ T) f w) = projectedGap S T A := by
+  rw [gapExt_ofProp_inf (fun w ↦ w ∈ restriction S T A), gapExt_trigger hf]
+  exact restriction_inter_compl A
+
+/-- An operator applied pointwise that keeps defined values defined leaves the trigger
+presupposing both of its presuppositions or neither: it cannot accommodate one and project the
+other. -/
+theorem pointwise_projects_all_or_none (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+    (hf : IsBivalent f) (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined) :
+    (∀ q, Projects S T (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q) ∨
+      ∀ q, ¬ Projects S T
+        (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f)) q := by
+  rcases pointwise_projects_or_accommodates g hg
+    (fun _ : Unit ↦ Trivalent.restrict (· ∈ S ∩ T) f) with h | h
+  · exact .inl fun q ↦ by rw [h (), gapExt_trigger hf]; exact projects_compl_inter q
+  · exact .inr fun q ↦ by rw [h ()]; exact not_projects_empty hST hTS q
+
+end Projects
+
+/-! ### The range of each account -/
+
+open Classical in
+/-- The gaps Free Enrichment can leave on a predicate are the subsets of the predicate's gap:
+enrichment removes any part of a presupposition and adds none. -/
+theorem range_gapExt_enrichment (P : W → Trivalent) :
+    Set.range (fun R : Set W ↦ gapExt fun w ↦ ofProp (w ∈ R) ⊓ P w) = 𝒫 (gapExt P) := by
+  ext G
+  simp only [Set.mem_range, Set.mem_powerset_iff, gapExt_ofProp_inf (fun w ↦ w ∈ _)]
+  exact ⟨fun ⟨R, h⟩ ↦ h ▸ Set.inter_subset_right, fun h ↦ ⟨G, Set.inter_eq_left.2 h⟩⟩
+
+/-- The gaps an operator applied pointwise can leave are the predicate's gap and the empty one,
+so its range lies in that of Free Enrichment (Table 1). -/
+theorem gapExt_pointwise (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined)
+    (P : W → Trivalent) : gapExt (g ∘ P) = gapExt P ∨ gapExt (g ∘ P) = ∅ :=
+  (pointwise_projects_or_accommodates g hg fun _ : Unit ↦ P).imp (· ()) (· ())
+
+/-! ### The reported inferences
+
+For each sentence of (34), (38) and (39) the source reports which presuppositions of the trigger
+follow. The presuppositions a clause accommodates are read off those judgments. -/
+
+section Inferences
+
+open Examples (Inference)
+
+/-- The clauses whose presuppositions the source reports on: the sentences of (34) and (38), and
+in each discourse of (39) speaker A's sentence and speaker B's elided one. -/
+inductive Clause where
+  | ex34a | ex34b | ex38a | ex38b | ex38c | ex39aA | ex39aB | ex39bA | ex39bB
+  deriving DecidableEq, Fintype
+
+/-- The clause a reported inference is about. -/
+def Clause.of : Inference → Clause
+  | .inf34a_alive | .inf34a_unpopular => .ex34a
+  | .inf34b_alive | .inf34b_unpopular => .ex34b
+  | .inf38a_possession | .inf38a_ownership => .ex38a
+  | .inf38b_possession | .inf38b_ownership => .ex38b
+  | .inf38c_possession | .inf38c_ownership => .ex38c
+  | .inf39a_A_alive | .inf39a_A_unpopular => .ex39aA
+  | .inf39a_B_alive | .inf39a_B_unpopular => .ex39aB
+  | .inf39b_A_alive | .inf39b_A_unpopular => .ex39bA
+  | .inf39b_B_alive | .inf39b_B_unpopular => .ex39bB
+
+/-- The presupposition a reported inference is about: of *notice*, that its subject is alive and
+that its complement is true; of *return*, that the subject has the book and that it is the
+library's. -/
+def Slot.of : Inference → Slot
+  | .inf34a_alive | .inf34b_alive | .inf39a_A_alive | .inf39a_B_alive | .inf39b_A_alive
+  | .inf39b_B_alive | .inf38a_possession | .inf38b_possession | .inf38c_possession => .first
+  | .inf34a_unpopular | .inf34b_unpopular | .inf39a_A_unpopular | .inf39a_B_unpopular
+  | .inf39b_A_unpopular | .inf39b_B_unpopular | .inf38a_ownership | .inf38b_ownership
+  | .inf38c_ownership => .second
+
+/-- The presuppositions a clause accommodates, read off the judgments: those whose hypothesis
+the source reports not to follow. -/
+def accommodated (c : Clause) : Finset Slot :=
+  (Finset.univ.filter fun i : Inference ↦ Clause.of i = c ∧ i.row.label = .nonEntailment).image Slot.of
+
+/-- A reported inference follows exactly when its clause does not accommodate its
+presupposition. -/
+theorem label_eq_entailment_iff :
+    ∀ i : Inference, i.row.label = .entailment ↔ Slot.of i ∉ accommodated (Clause.of i) := by
+  decide
+
+/-- The plain sentence (38a) and speaker A's sentences in (39) accommodate nothing, and each
+other clause accommodates one presupposition and projects the other. -/
+example : accommodated .ex38a = ∅ ∧ accommodated .ex39aA = ∅ ∧ accommodated .ex39bA = ∅ ∧
+    accommodated .ex34a = {.first} ∧ accommodated .ex34b = {.second} ∧
+    accommodated .ex38b = {.first} ∧ accommodated .ex38c = {.second} ∧
+    accommodated .ex39aB = {.first} ∧ accommodated .ex39bB = {.second} := by
+  decide
+
+variable {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] {f : W → Trivalent}
+
+/-- Free Enrichment derives each reported inference: enriching the trigger by the restriction for
+what its clause accommodates, the sentence presupposes a presupposition exactly when the source
+reports that it follows ((34), (38), (39)). What a clause accommodates is read off the same
+judgments, and some restriction exists for each of the four patterns, so the claim is that the
+reported patterns lie in the range of Free Enrichment. -/
+theorem enrichment_derives (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+    (hf : IsBivalent f) (i : Inference) :
+    i.row.label = .entailment ↔
+      Projects S T (gapExt fun w ↦ ofProp (w ∈ restriction S T (accommodated (Clause.of i))) ⊓
+        Trivalent.restrict (· ∈ S ∩ T) f w) (Slot.of i) := by
+  rw [gapExt_enriched hf, projects_projectedGap_iff hST hTS, label_eq_entailment_iff]
+
+/-- No operator applied pointwise derives the reported inferences: (34a) does not imply that the
+public figures are alive and does imply that they are unpopular, and such an operator leaves both
+presuppositions or neither. -/
+theorem pointwise_not_derives (hST : (S \ T).Nonempty) (hTS : (T \ S).Nonempty)
+    (hf : IsBivalent f) (g : Trivalent → Trivalent) (hg : ∀ a, a ≠ .undefined → g a ≠ .undefined) :
+    ¬ ∀ i : Inference, i.row.label = .entailment ↔
+      Projects S T (gapExt (g ∘ Trivalent.restrict (· ∈ S ∩ T) f))
+        (Slot.of i) := by
+  intro h
+  rcases pointwise_projects_all_or_none hST hTS hf g hg with hall | hnone
+  · exact absurd ((h .inf34a_alive).2 (hall _)) (by decide)
+  · exact hnone _ ((h .inf34a_unpopular).1 (by decide))
+
+end Inferences
 
 /-! ### Projection and accommodation -/
 
