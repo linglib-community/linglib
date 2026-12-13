@@ -51,7 +51,7 @@ def genericNounSeries : IndefinitePronoun.Series := ⟨"generic noun", {ren}⟩
 
 /-- The bare interrogatives used as indefinites. -/
 def interrogativeSeries : IndefinitePronoun.Series :=
-  ⟨"bare interrogative", Pronouns.quexistentials.image (⟨·⟩)⟩
+  .ofMarker "bare interrogative" (⟨·⟩) Pronouns.quexistentials
 
 /-- The *dōu* series. -/
 def douSeries : IndefinitePronoun.Series :=
@@ -71,6 +71,6 @@ def renheSeries : IndefinitePronoun.Series := ⟨"rènhé", {renhe}⟩
 theorem isQuexistential :
     ∀ p ∈ Pronouns.quexistentials,
       p.IsQuexistential Pronouns.interrogatives interrogativeSeries.members :=
-  fun _ hp ↦ ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+  fun _ ↦ ProForm.isQuexistential_of_mem
 
 end Mandarin.Indefinites

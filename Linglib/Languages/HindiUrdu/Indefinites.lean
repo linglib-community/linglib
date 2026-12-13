@@ -41,6 +41,6 @@ def koiiSeries : IndefinitePronoun.Series :=
   ⟨"koii", {koii, kuch, { form := "kahĩ", ontology := {.place} }, kabhii}⟩
 
 /-- The *bhii*-series. -/
-def bhiiSeries : IndefinitePronoun.Series := ⟨"bhii", koiiSeries.members.image bhii⟩
+def bhiiSeries : IndefinitePronoun.Series := .ofMarker "bhii" bhii koiiSeries.members
 
 end HindiUrdu.Indefinites
