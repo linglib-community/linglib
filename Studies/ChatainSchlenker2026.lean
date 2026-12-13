@@ -40,7 +40,7 @@ leaves only a conditional presupposition, which
 ## Implementation notes
 
 `restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its
-theorems follow from the model in this file. It has not been checked against the source's own
+theorems follow from the model stated here. It has not been checked against the source's own
 derivation of (34a).
 
 A trivalent predicate `P : E → W → Trivalent` is undefined where its presupposition fails. Free
