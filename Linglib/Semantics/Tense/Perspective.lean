@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.Interval.Basic
-public import Linglib.Logic.Temporal.IntervalAlgebra.Composition
+public import Linglib.Core.Order.Interval.Algebra.Composition
 public import Linglib.Semantics.Tense.Defs
 public import Linglib.Semantics.Tense.Pronoun
 

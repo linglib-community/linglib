@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
+public import Linglib.Core.Order.Interval.Algebra.Basic
 public import Mathlib.Algebra.Order.Kleene
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat

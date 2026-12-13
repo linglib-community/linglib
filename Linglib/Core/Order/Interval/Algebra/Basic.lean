@@ -1,9 +1,9 @@
 module
 
 public import Linglib.Core.Relation.SetRel
-public import Linglib.Logic.Temporal.PartitionScheme
+public import Linglib.Core.Relation.PartitionScheme
 public import Linglib.Core.Order.Interval.Relation
-public import Linglib.Logic.Temporal.PointAlgebra
+public import Linglib.Core.Order.PointAlgebra
 
 /-!
 # The interval algebra
