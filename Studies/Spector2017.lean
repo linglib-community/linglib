@@ -28,9 +28,9 @@ hears *the students came* entertains that only some came only under that questio
   the paper's flat priors and its two priors over questions are instances.
 * A question maps a world to its answer, yes or no for the polar questions and the world itself
   for *what is the case*; the speaker's answer is that answer together with the question.
-* The speaker knows her answer and holds the interpretation prior, so she is `RSA.parseSpeaker`
-  against the literal listeners of the two interpretations, which takes the expected utility
-  across interpretations.
+* The literal listeners of the two interpretations are one listener on pairs of an interpretation
+  and an answer (`RSA.parseListener`), and the speaker's belief is the interpretation prior times
+  a point mass at her answer, so `RSA.speaker` takes the expected utility across interpretations.
 
 ## TODO
 
@@ -123,30 +123,27 @@ noncomputable def L0 (i : Interp) : Kernel Message (Triangle × QUD) :=
 instance (i : Interp) : IsFiniteKernel (L0 μ ρ i) :=
   inferInstanceAs (IsFiniteKernel (literalListener _ _))
 
-instance (i : Interp) (u : Message) : IsZeroOrProbabilityMeasure (L0 μ ρ i u) :=
-  inferInstanceAs (IsZeroOrProbabilityMeasure (literalListener _ _ u))
-
 /-- The first speaker is uncertain about the interpretation of the literal listener and weighs a
 message by its expected utility across interpretations, the utility of each being the literal
 listener's probability of her answer. -/
 noncomputable def S1 : Kernel (Triangle × QUD) Message :=
-  parseSpeaker α cost (fun i ↦ (L0 μ ρ i).map answer) ν answer
+  speaker α cost (parseListener fun i ↦ (L0 μ ρ i).map answer)
+    fun p ↦ ν.prod (Measure.dirac (answer p))
 
-instance : IsFiniteKernel (S1 μ ρ ν α) :=
-  inferInstanceAs (IsFiniteKernel (parseSpeaker _ _ _ _ _))
+instance : IsFiniteKernel (S1 μ ρ ν α) := inferInstanceAs (IsFiniteKernel (speaker _ _ _ _))
 
 /-- The pragmatic listener inverts the first speaker against the prior over worlds and
 questions. -/
 noncomputable def L1 : Kernel Message (Triangle × QUD) :=
   listener (μ.prod ρ) (S1 μ ρ ν α)
 
-theorem S1_apply_singleton [IsFiniteMeasure ν] (p : Triangle × QUD) (u : Message) :
+theorem S1_apply_singleton (p : Triangle × QUD) (u : Message) :
     S1 μ ρ ν α p {u} =
       ν.geomMean (fun i ↦ (L0 μ ρ i).map answer u {answer p}) ^ α *
           ENNReal.ofReal (Real.exp (-(α * cost u))) /
         ∑ u', ν.geomMean (fun i ↦ (L0 μ ρ i).map answer u' {answer p}) ^ α *
-          ENNReal.ofReal (Real.exp (-(α * cost u'))) :=
-  parseSpeaker_apply_singleton p u
+          ENNReal.ofReal (Real.exp (-(α * cost u'))) := by
+  simp only [S1, speaker_apply_singleton, geomMean_prod_dirac_parseListener]
 
 variable {μ ρ ν α}
 
@@ -177,7 +174,7 @@ include hα
 theorem S1_apply_singleton_eq_zero_iff (w : Triangle) (Q : QUD) (u : Message) :
     S1 μ ρ ν α (w, Q) {u} = 0 ↔
       ∃ i, ν {i} ≠ 0 ∧ ∀ v, Q.answer v = Q.answer w → v ∉ meaning i u := by
-  rw [S1, parseSpeaker_apply_singleton_eq_zero_iff hα]
+  rw [S1, speaker_parseListener_apply_singleton_eq_zero_iff _ hα]
   exact exists_congr fun i ↦ and_congr_right fun _ ↦ L0_map_answer_eq_zero_iff hμ hρ u i w Q
 
 variable (hν : ∀ i, ν {i} ≠ 0)

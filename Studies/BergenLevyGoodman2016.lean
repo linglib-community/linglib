@@ -367,10 +367,6 @@ noncomputable def L1 : Kernel Utterance (Meaning × Lexicon) :=
 
 instance : IsFiniteKernel (L1 α C μ) := inferInstanceAs (IsFiniteKernel (listener _ _))
 
-instance (u : Utterance) : IsZeroOrProbabilityMeasure ((L1 α C μ).fst u) := by
-  rw [Kernel.fst_apply]
-  exact inferInstanceAs (IsZeroOrProbabilityMeasure ((listener _ _ u).map Prod.fst))
-
 /-! ### Without lexical uncertainty -/
 
 /-- Without lexical uncertainty the cheap and the costly utterance are interpreted

@@ -346,9 +346,9 @@ omit [IsFiniteMeasure μ] in
 -- footnote 12 [spector-2017] [cremers-wilcox-spector-2023]
 theorem speaker_apply_singleton_eq_zero_iff_speaker (ν : Measure ι) [IsFiniteMeasure ν]
     (hν : ∀ i, ν {i} ≠ 0) (hα : 0 < α) :
-    speaker μ α C parse w {σ} = 0 ↔
-      parseSpeaker α C (fun i ↦ literalListener μ (parse i)) ν id w {σ} = 0 := by
-  rw [parseSpeaker_apply_singleton_eq_zero_iff hα, speaker,
+    speaker μ α C parse w {σ} = 0 ↔ RSA.speaker α C (parseListener fun i ↦
+      literalListener μ (parse i)) (fun w ↦ ν.prod (Measure.dirac w)) w {σ} = 0 := by
+  rw [speaker_parseListener_apply_singleton_eq_zero_iff _ hα, speaker,
     maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα]
   simp [hν]
 

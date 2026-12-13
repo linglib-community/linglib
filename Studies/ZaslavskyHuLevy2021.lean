@@ -43,8 +43,7 @@ namespace ZaslavskyHuLevy2021
 
 variable {M U : Type*} [MeasurableSpace M] [MeasurableSpace U] [Fintype M] [Fintype U]
   [MeasurableSingletonClass M] [MeasurableSingletonClass U] {P : Measure M}
-  [IsProbabilityMeasure P] {C : U → ℝ} {α : ℝ} {L : Kernel U M}
-  [∀ u, IsZeroOrProbabilityMeasure (L u)]
+  [IsProbabilityMeasure P] {C : U → ℝ} {α : ℝ} {L : Kernel U M} [IsFiniteKernel L]
 
 /-- The speaker of a round has the greatest tradeoff against the listener of the round before. -/
 theorem tradeoff_le_tradeoff_speaker {S : Kernel M U} [IsMarkovKernel S] (hα : 0 < α)

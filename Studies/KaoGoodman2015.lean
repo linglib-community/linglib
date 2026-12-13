@@ -85,9 +85,6 @@ noncomputable def L0 (μ : Measure Meaning) : Kernel Weather Meaning :=
 instance (μ : Measure Meaning) : IsFiniteKernel (L0 μ) :=
   inferInstanceAs (IsFiniteKernel (literalListener _ _))
 
-instance (μ : Measure Meaning) (u : Weather) : IsZeroOrProbabilityMeasure (L0 μ u) :=
-  inferInstanceAs (IsZeroOrProbabilityMeasure (literalListener _ _ u))
-
 /-- The question-indexed speaker knows the answer to her question and is informative about the
 literal listener's belief about it (eq. 1), at rationality `α` and no utterance cost. -/
 noncomputable def S1 (μ : Measure Meaning) (α : ℝ) (p : Meaning × QUD) : Measure Weather :=

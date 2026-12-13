@@ -84,9 +84,6 @@ noncomputable def interpretation : Kernel Utterance K := gradedListener μ (degr
 instance : IsFiniteKernel (interpretation μ prev) :=
   inferInstanceAs (IsFiniteKernel (gradedListener _ _))
 
-instance (u : Utterance) : IsZeroOrProbabilityMeasure (interpretation μ prev u) :=
-  inferInstanceAs (IsZeroOrProbabilityMeasure (gradedListener _ _ u))
-
 /-- (1): the meaning of an utterance at a threshold. The generic holds of the kinds whose
 prevalence exceeds the threshold, and silence of every kind. -/
 def thresholdMeaning : Utterance → Set (K × ℝ)
