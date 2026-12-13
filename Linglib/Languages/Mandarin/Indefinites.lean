@@ -67,4 +67,10 @@ def yeSeries : IndefinitePronoun.Series :=
 /-- The series of the determiner *rènhé*. -/
 def renheSeries : IndefinitePronoun.Series := ⟨"rènhé", {renhe}⟩
 
+/-- Each interrogative is a quexistential: it is an interrogative and, bare, an indefinite. -/
+theorem isQuexistential :
+    ∀ p ∈ Pronouns.quexistentials,
+      p.IsQuexistential Pronouns.interrogatives interrogativeSeries.members :=
+  fun _ hp ↦ ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+
 end Mandarin.Indefinites
