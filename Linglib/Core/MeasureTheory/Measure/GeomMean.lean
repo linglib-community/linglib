@@ -18,11 +18,11 @@ import Mathlib.Data.EReal.BigOperators
 # Geometric means under a measure on a finite type
 
 The geometric mean of a function `f` under a measure `μ` on a finite type is the product of the
-values of `f`, each to the power of the mass of its atom. It is multiplicative in `f`. Under a
-probability measure it is the exponential of the expected logarithm of `f`, so it is the value
-itself when `f` is constant on the atoms of positive mass, and evaluation at a point under a point
-mass. Geometric means under two measures commute, and the mean of the exponential of minus a
-function is the exponential of minus its integral.
+values of `f`, each to the power of the mass of its atom, `∏ a, f a ^ μ.real {a}`. It is
+multiplicative in `f`, and its logarithm is the expected logarithm of `f`. Under a probability
+measure it is the value itself when `f` is constant on the atoms of positive mass, and evaluation
+at a point under a point mass. Geometric means under two measures commute, and under a finite
+measure the mean of the exponential of minus a function is the exponential of minus its integral.
 
 ## Main definitions
 
@@ -40,6 +40,15 @@ function is the exponential of minus its integral.
   expected logarithm.
 * `MeasureTheory.Measure.log_geomMean`: its logarithm is the expected logarithm, in `EReal`, for any
   function.
+
+## Implementation notes
+
+The mean is a product over the atoms and not the exponential of an integral of logarithms, so it
+is defined for every function into `ℝ≥0∞` with no integrability condition, and an atom of no mass
+contributes `f a ^ 0 = 1` whatever the value there. The exponent is the real mass, so an atom of
+infinite mass contributes `1` as well; the results that read a mass in `ℝ≥0∞` assume a finite
+measure. Hypotheses on `f` are stated at the atoms of positive mass, `∀ a, μ {a} ≠ 0 → …`, which
+on a countable type is `∀ᵐ a ∂μ, …`.
 -/
 
 @[expose] public section
