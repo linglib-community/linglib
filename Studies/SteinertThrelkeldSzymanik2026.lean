@@ -8,7 +8,7 @@ module
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 public import Linglib.Semantics.Quantifier.Monotone
-public import Studies.ZaslavskyKempRegierTishby2018
+public import Linglib.Pragmatics.InformationBottleneck.Basic
 
 /-!
 # Steinert-Threlkeld and Szymanik (2026): Computational Explanations of Semantic Universals
@@ -151,7 +151,7 @@ end quantifier
 
 section complexity
 
-open ZaslavskyKempRegierTishby2018
+open InformationBottleneck
 
 variable {M W : Type*} [MeasurableSpace M] [MeasurableSpace W] [Fintype M] [Fintype W]
   [MeasurableSingletonClass M] [MeasurableSingletonClass W] (source : Measure M)

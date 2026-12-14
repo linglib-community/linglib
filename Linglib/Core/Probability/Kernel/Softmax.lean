@@ -28,6 +28,11 @@ A row [is the counting measure](##ProbabilityTheory.Kernel.softmax_eq_tilted) on
 points tilted by the score, and for a real score it [is the counting
 measure](##ProbabilityTheory.Kernel.softmax_coe_eq_count_tilted) tilted by the score, whose atoms
 [are](##ProbabilityTheory.Kernel.softmax_coe_real_singleton) `Real.softmax` of the score.
+
+`ProbabilityTheory.Kernel.gibbs` weighs the exponential of the score by a reference measure, so its
+row is proportional to `ρ {s} * exp (score a s)`. It [is the softmax
+kernel](##ProbabilityTheory.Kernel.gibbs_count) over the counting measure, and for a real score its
+row [is the reference measure](##ProbabilityTheory.Kernel.gibbs_coe_eq_tilted) tilted by the score.
 -/
 
 @[expose] public section
@@ -352,6 +357,46 @@ theorem softmax_coe_real_singleton_of_pair (f : α → β → ℝ) (w : α) {u u
     (softmax (fun w u ↦ (f w u : EReal)) w).real {u} = Real.sigmoid (f w u - f w u') := by
   rw [softmax_real_singleton_of_pair huu' (EReal.coe_ne_bot _) (EReal.coe_ne_bot _)
     (fun _ ↦ EReal.coe_ne_top _) fun v _ ↦ hall v, EReal.toReal_coe, EReal.toReal_coe]
+
+/-- The Gibbs kernel of a score over a reference measure `ρ` has row `a` proportional to
+`ρ {s} * exp (score a s)`: a point gets no mass when `ρ` gives it none or its score is `⊥`. -/
+noncomputable def gibbs (ρ : Measure β) (score : α → β → EReal) : Kernel α β :=
+  ofWeights fun a s ↦ ρ {s} * EReal.exp (score a s)
+
+variable {ρ : Measure β} {s : β}
+
+/-- Over the counting measure the Gibbs kernel is the softmax kernel. -/
+theorem gibbs_count (score : α → β → EReal) : gibbs Measure.count score = softmax score := by
+  simp only [gibbs, softmax, Measure.count_singleton, one_mul]
+
+theorem gibbs_apply_singleton_eq_zero (h : ρ {s} = 0 ∨ score w s = ⊥) :
+    gibbs ρ score w {s} = 0 :=
+  ofWeights_apply_singleton_eq_zero <| by
+    obtain h | h := h
+    · rw [h, zero_mul]
+    · rw [h, EReal.exp_bot, mul_zero]
+
+omit [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α] [Fintype β]
+  [MeasurableSingletonClass β] in
+theorem gibbs_weight_ne_top [IsFiniteMeasure ρ] (htop : ∀ s, score w s ≠ ⊤) (s : β) :
+    ρ {s} * EReal.exp (score w s) ≠ ∞ :=
+  ENNReal.mul_ne_top (measure_ne_top _ _) (mt EReal.exp_eq_top_iff.1 (htop s))
+
+theorem gibbs_apply_singleton_ne_zero [IsFiniteMeasure ρ] (htop : ∀ s, score w s ≠ ⊤)
+    (hρ : ρ {s} ≠ 0) (h : score w s ≠ ⊥) : gibbs ρ score w {s} ≠ 0 :=
+  ofWeights_apply_singleton_ne_zero (mul_ne_zero hρ (mt EReal.exp_eq_zero_iff.1 h))
+    (gibbs_weight_ne_top htop)
+
+/-- A row of the Gibbs kernel that dominates a nonzero measure is a probability measure. -/
+theorem isProbabilityMeasure_gibbs_of_absolutelyContinuous [IsFiniteMeasure ρ] {μ : Measure β}
+    [NeZero μ] (htop : ∀ s, score w s ≠ ⊤) (hμ : μ ≪ gibbs ρ score w) :
+    IsProbabilityMeasure (gibbs ρ score w) :=
+  isProbabilityMeasure_ofWeights_of_absolutelyContinuous (gibbs_weight_ne_top htop) hμ
+
+/-- A real-valued score gives each row the reference measure tilted by the score. -/
+theorem gibbs_coe_eq_tilted (ρ : Measure β) [IsFiniteMeasure ρ] [NeZero ρ] (f : α → β → ℝ)
+    (w : α) : gibbs ρ (fun w s ↦ (f w s : EReal)) w = ρ.tilted (f w) :=
+  ofWeights_apply_eq_tilted ρ fun s ↦ by rw [EReal.exp_coe]
 
 end Gibbs
 
