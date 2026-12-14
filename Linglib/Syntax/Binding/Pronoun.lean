@@ -88,7 +88,7 @@ namespace Binding
 /-- A candidate antecedent of a token is a nominal token that agrees with it in φ-features: a
 pro-form takes its antecedents from a fixed form-class ([bloomfield-1933]). -/
 def CandidateAntecedent (v w : Word) : Prop :=
-  IsNominal w.cat ∧ Compat v.agreement.index w.agreement.index
+  IsNominal w.cat ∧ v.agreement.PhiCompat w.agreement
 
 instance (v w : Word) : Decidable (CandidateAntecedent v w) :=
   inferInstanceAs (Decidable (_ ∧ _))
@@ -98,7 +98,8 @@ theorem CandidateAntecedent.number_eq {v w : Word} (h : CandidateAntecedent v w)
     {n m : Number} (hv : v.features .number = some n) (hw : w.features .number = some m) :
     n = m := by
   have : v.features .number = none ∨ w.features .number = none ∨
-      v.features .number = w.features .number := Agreement.Features.compat_iff.1 h.2 .number
+      v.features .number = w.features .number :=
+    Agreement.Features.phiCompat_iff.1 h.2 .number (by decide)
   simpa [hv, hw] using this
 
 end Binding

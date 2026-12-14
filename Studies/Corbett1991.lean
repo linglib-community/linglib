@@ -15,6 +15,7 @@ public import Linglib.Languages.Swahili.Nouns
 public import Linglib.Languages.Afar.Gender
 public import Linglib.Languages.Romanian.Gender
 public import Linglib.Languages.Slavic.Russian.Gender
+public import Linglib.Languages.Slavic.Russian.Agreement
 public import Linglib.Languages.Hausa.Gender
 public import Linglib.Languages.Latin.Gender
 public import Linglib.Languages.Icelandic.Nouns
@@ -56,13 +57,16 @@ declension](##SerboCroat.not_morphological).
   name, the agreements of stacked targets from their labels. Rows still name the hybrid, target
   and agreement of chapter 8, the Swahili concords of chapter 3, and the conjuncts of Czech,
   Archi, Luganda and Polish, whose rules read person or meaning that no language file yet gives.
+* Russian's agreement classes are read off the targets of its language file, those of
+  attributive agreement off the long adjective, a regular modifier, where §6.4.1 tabulates the
+  determiner *ètot*, which it says marks the same distinctions.
 * Not modelled: chapters 4, 5, 7 and 10, Russian acronyms and indeclinables, and the optional
   Polish resolution rules of (60) to (62).
 
 ## TODO
 
-* Subgenders and consistent agreement patterns, which want chapter 6's paradigm tables in the
-  Russian language file.
+* The notions of a subgender and a dependent target gender (§6.4.1), which rest on a judgment
+  of minimal difference, and consistent agreement patterns (§6.4.5).
 * §9.8: resolution is never less semantic than assignment.
 * §9.6.2: resolved forms are the semantically justified ones that mark number clearly, which
   excludes the Slovene neuter.
@@ -408,6 +412,50 @@ theorem rows : Datum.Checks adjectiveRow? (fun r ↦ .ofProp (r.1.gender.adjForm
 
 end Romanian
 
+namespace Russian
+
+open _root_.Russian.Agreement
+
+-- p. 165: the attributive modifier distinguishes six agreement classes, each of the three
+-- genders with an animate and an inanimate subgender
+theorem card_agreementClasses_longAdjective :
+    Nat.card (Quotient (Gender.agreementClasses (longAdjective.along .gender))) = 6 := by
+  have h : Function.Injective (longAdjective.along .gender) := by decide
+  rw [Gender.card_quotient_agreementClasses, Nat.card_range_of_injective h,
+    Nat.card_eq_fintype_card]
+  rfl
+
+-- p. 165: the subgenders differ only in the accusative, and of the plural unless masculine
+theorem along_longAdjective_ne_iff (g : _root_.Russian.Gender.Value) (x : Cell) :
+    longAdjective.along .gender (g, .animate) x ≠
+        longAdjective.along .gender (g, .inanimate) x ↔
+      x .case = .acc ∧ (g = .masc ∨ x .number = ⟨.plural, by decide⟩) :=
+  (by decide : ∀ g n (c : Value .case), longEnding g .animate n c ≠ longEnding g .inanimate n c ↔
+    c = .acc ∧ (g = .masc ∨ n = ⟨.plural, by decide⟩)) g (x .number) (x .case)
+
+-- p. 165: predicate agreement reflects the three genders and not the subgenders
+theorem agreementClasses_shortAdjective :
+    Gender.agreementClasses (shortAdjective.along .gender) = Setoid.ker Prod.fst := by
+  ext g h
+  simp only [Setoid.ker_def]
+  refine ⟨fun e ↦ (by decide : Function.Injective (shortEnding · ⟨.singular, by decide⟩))
+    (congrFun e fun
+      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .case => .nom | .definiteness => ()),
+    fun e ↦ funext fun x ↦ congrArg (shortEnding · (x .number)) e⟩
+
+theorem agreementClasses_pastVerb :
+    Gender.agreementClasses (pastVerb.along .gender) = Setoid.ker Prod.fst := by
+  ext g h
+  simp only [Setoid.ker_def]
+  refine ⟨fun e ↦ injective_pastEnding
+    (congrFun e fun
+      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .case => .nom | .definiteness => ()),
+    fun e ↦ funext fun x ↦ congrArg (pastEnding · (x .number)) e⟩
+
+end Russian
+
 namespace German
 
 open _root_.German.Determiners in
@@ -513,6 +561,45 @@ end Tamil
 
 The hybrids of Table 8.1 and the English boat nouns of §6.4.5, each as the availability of
 semantic agreement at the positions for which the book has data. -/
+
+/-- Table 8.1: the availability of semantic agreement at a position, in the five degrees the
+table's notation distinguishes, from syntactic agreement alone, through each with a less frequent
+variant of the other and both alike, to semantic agreement alone. -/
+inductive Availability where
+  | syntacticOnly
+  | mostlySyntactic
+  | both
+  | mostlySemantic
+  | semanticOnly
+  deriving DecidableEq, Repr, Fintype
+
+namespace Availability
+
+/-- Availabilities are ordered by the likelihood of semantic agreement. -/
+instance : LinearOrder Availability := LinearOrder.lift' Availability.ctorIdx (by decide)
+
+instance : BoundedOrder Availability where
+  bot := .syntacticOnly
+  bot_le a := by cases a <;> decide
+  top := .semanticOnly
+  le_top a := by cases a <;> decide
+
+/-- Which agreement an availability admits: each, unless only the other is found. -/
+def Allows (a : Availability) : Kind → Prop
+  | .syntactic => a ≠ .semanticOnly
+  | .semantic => a ≠ .syntacticOnly
+
+instance (a : Availability) : DecidablePred a.Allows
+  | .syntactic => inferInstanceAs (Decidable (a ≠ .semanticOnly))
+  | .semantic => inferInstanceAs (Decidable (a ≠ .syntacticOnly))
+
+theorem monotone_allows_semantic : Monotone (Allows · .semantic) :=
+  (by decide : ∀ a b : Availability, a ≤ b → a.Allows .semantic → b.Allows .semantic)
+
+theorem antitone_allows_syntactic : Antitone (Allows · .syntactic) :=
+  (by decide : ∀ a b : Availability, a ≤ b → b.Allows .syntactic → a.Allows .syntactic)
+
+end Availability
 
 /-- French titles such as *Sa Sainteté*: feminine throughout, a masculine personal pronoun
 less often. -/
@@ -827,10 +914,29 @@ person if a conjunct is first person, else the second if one is second, else the
 def personRules : List (ResolutionRule Person Person) :=
   [.any (· = .first) .first, .any (· = .second) .second, otherwise .third]
 
-theorem resolve_personRules_pair :
-    ∀ a ∈ [Person.first, .second, .third], ∀ b ∈ [Person.first, .second, .third],
-      resolve personRules [a, b] = some (a ⊔ b) := by
-  decide
+theorem resolve_personRules_cons (c : Person) (cs : List Person) :
+    resolve personRules (c :: cs) = (resolve personRules cs).map (c ⊔ ·) := by
+  cases c <;> by_cases h1 : Person.first ∈ cs <;> by_cases h2 : Person.second ∈ cs <;>
+    simp [personRules, h1, h2] <;> decide
+
+-- p. 262: the first person takes precedence over the second, and the second over the third
+theorem resolve_personRules (cs : List Person) :
+    resolve personRules cs = some (cs.foldr (· ⊔ ·) ⊥) := by
+  induction cs with
+  | nil => decide
+  | cons c cs ih => rw [resolve_personRules_cons, ih]; rfl
+
+-- p. 263: the rules have a semantic basis, the person of the conjuncts' referents together
+theorem resolve_personRules_eq_ofParticipants {cs : List Person}
+    {ss : List (Finset SpeechAct.Role)} (h : List.Forall₂ (fun c s ↦ s ∈ c.participantSets) cs ss) :
+    resolve personRules cs = some (Person.ofParticipants (ss.foldr (· ∪ ·) ∅)) := by
+  rw [resolve_personRules]
+  congr 1
+  induction h with
+  | nil => rfl
+  | cons hs _ ih =>
+    rw [List.foldr_cons, List.foldr_cons, Person.ofParticipants_union, ← ih,
+      ← Person.mem_participantSets_iff_eq_ofParticipants.1 hs]
 
 /-- By the number resolution rules of §9.1.2, two singular conjuncts alone take the dual where
 the system has one, any other coordination with a non-plural conjunct takes the plural, and one

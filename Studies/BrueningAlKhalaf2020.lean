@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Agreement.ConjunctAgreement
+public import Linglib.Syntax.Agreement.Conjuncts
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Data.Examples.BrueningAlKhalaf2020
 public import Mathlib.Data.Finset.Insert
@@ -21,7 +21,7 @@ of the semantic selectional features (S-features) a selector checks. C-selection
 checked against every conjunct; S-features are checked once, at the first stage of a left-to-right
 derivation at which the selector meets part of the coordination, against the conjunct on top of the
 coordination's stack of features. So [a selector checks its S-features against the nearest
-conjunct](##checkedOnce_eq_conjuncts_nearest), as a target does in agreement with the nearest
+conjunct](##checkedOnce_eq_take_nearest), as a target does in agreement with the nearest
 conjunct, [which it selects in its own category](##mem_cats_of_mem_nearest), and [the mismatches
 coordination permits are those of ellipsis and leftward displacement](##admits_tfae). A non-*ly*
 adverb has a silent Adv head, which ellipsis can take with the noun of the first of two
@@ -51,7 +51,7 @@ it](##nominalCoordination_iff). The paper's examples are the rows of
 
 namespace BrueningAlKhalaf2020
 
-open Agreement (ConjunctAgreement)
+open Agreement (Conjuncts)
 open PhraseStructure (Cat)
 open PhraseStructure.Cat (N V Adj Adv P)
 
@@ -114,9 +114,9 @@ def checkedOnce (d : HeadDirection) (cs : List α) : List α :=
 /-- The directionality effect falls out of the derivation: a selector checks its S-features against
 the nearest conjunct, the first if it precedes the coordination and the last if it follows it
 (§4.3). -/
-theorem checkedOnce_eq_conjuncts_nearest (d : HeadDirection) (cs : List α) :
-    checkedOnce d cs = (ConjunctAgreement.nearest d).conjuncts cs := by
-  rw [ConjunctAgreement.conjuncts_nearest]
+theorem checkedOnce_eq_take_nearest (d : HeadDirection) (cs : List α) :
+    checkedOnce d cs = (Conjuncts.nearest d).take cs := by
+  rw [Conjuncts.take_nearest]
   cases d
   · rcases cs with _ | ⟨c, _ | _⟩ <;> simp [checkedOnce, derivationOrder, List.reduceOption]
   · have : (cs.map some).reduceOption = cs := by simp [List.reduceOption, List.filterMap_map]
@@ -127,7 +127,7 @@ theorem checkedOnce_eq_conjuncts_nearest (d : HeadDirection) (cs : List α) :
 
 @[simp] theorem mem_checkedOnce {d : HeadDirection} {cs : List α} {x : α} :
     x ∈ checkedOnce d cs ↔ x ∈ d.headEdge.takeAt 1 cs := by
-  rw [checkedOnce_eq_conjuncts_nearest, ConjunctAgreement.conjuncts_nearest]
+  rw [checkedOnce_eq_take_nearest, Conjuncts.take_nearest]
 
 end Derivation
 
@@ -273,7 +273,7 @@ theorem admits_tfae (hp : p ∉ cats) : List.TFAE
 
 -- fn. 30
 theorem mem_cats_of_admits_all
-    (h : Admits (Satisfies ConjunctAgreement.all.conjuncts cats) ps) : ∀ p ∈ ps, p ∈ cats :=
+    (h : Admits (Satisfies Conjuncts.all.take cats) ps) : ∀ p ∈ ps, p ∈ cats :=
   h.forall_mem (P := fun x ↦ x.cat ∈ cats ∧ x ≠ nullN)
     (fun _ h x hx ↦ ⟨h.1 x hx, fun e ↦ h.2 (e ▸ hx)⟩)
     fun x _ hx ⟨hc, hn⟩ ↦ by rwa [eq_phrase_of_mem_ofCat hx hn] at hc
@@ -363,7 +363,7 @@ theorem argument_rows : ∀ e ∈ Examples.all, e.feature? "construction" = some
 theorem argument_rows_first : ∀ e ∈ Examples.all, e.feature? "construction" = some "argument" →
     side? e = some .headFinal → 2 ≤ (e.features "conjunct").length →
     ∃ ps ∈ phrases? e, ∃ cats ∈ selects? e,
-      (Admits (Licensed ConjunctAgreement.first.conjuncts cats) ps ↔
+      (Admits (Licensed Conjuncts.first.take cats) ps ↔
         e.judgment ≠ .acceptable) := by
   decide
 

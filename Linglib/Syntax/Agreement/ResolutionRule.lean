@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.List.Find
 public import Mathlib.Logic.Function.Basic
 
 /-!
@@ -42,11 +43,17 @@ and three the plural, is not of this form.
 * `Agreement.ResolutionRule.resolve_factorsThrough`: rules reading their sorts through a map
   resolve through it.
 
+## Implementation notes
+
+A rule's condition is of one of the two types, so a condition on the conjuncts taken together,
+such as one requiring a masculine conjunct and a personal conjunct, which may be two different
+conjuncts, is not expressible, although it too reads only which descriptors occur.
+
 ## References
 
-* [corbett-1991] — chapter 9; the two types, §9.4, pp. 279–280, and §9.6, p. 290
-* [givon-1970] — the resolution of gender conflicts in Bantu
-* [corbett-2006] — the standard monograph on agreement
+* [corbett-1991]
+* [givon-1970]
+* [corbett-2006]
 -/
 
 @[expose] public section
@@ -145,12 +152,8 @@ theorem resolve_append_otherwise_isSome : (resolve (rs ++ [otherwise g]) cs).isS
   resolve_isSome_iff.mpr ⟨otherwise g, by simp, applies_otherwise⟩
 
 theorem resolve_congr_of_applies_iff (h : ∀ r ∈ rs, r.Applies cs ↔ r.Applies ds) :
-    resolve rs cs = resolve rs ds := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih =>
-    simp only [List.forall_mem_cons] at h
-    simp [resolve_cons, h.1, ih h.2]
+    resolve rs cs = resolve rs ds :=
+  congrArg (Option.map out) <| List.find?_congr fun r hr ↦ decide_eq_decide.2 (h r hr)
 
 /-- Resolution depends only on which descriptors occur among the conjuncts, so rules cannot
 count them. -/

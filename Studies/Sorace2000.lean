@@ -409,7 +409,7 @@ theorem be_agreement (l : Language) : ∀ x : Example, x.In l → x.auxiliary? =
     ∀ v ∈ x.verb?, v.entry?.isSome →
       ∃ a ∈ x.printedAt .auxiliary (l.auxiliaryWords .be),
         ∃ p ∈ x.printedAt .participle v.participleWords,
-          Compat a.agreement.index p.agreement.index := by
+          a.agreement.PhiCompat p.agreement := by
   revert l; decide +kernel
 
 open Auxiliary.Construction (IsSequence) in

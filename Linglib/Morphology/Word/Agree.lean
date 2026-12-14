@@ -12,13 +12,11 @@ public import Linglib.Syntax.Feature.Agreement
 # φ-agreement between word tokens
 
 Six of a token's features are agreement features: person, clusivity, number, gender, case and
-definiteness. A word bears the agreement features among its features. Two words agree in
-φ-features when the indices of their agreement features are compatible,
-compatibility and not identity of values: controller and target
-each contribute partial information, and a clash of values is a failure of unification
-[shieber-1986] [corbett-2006]. The relation is not transitive
-(`Word.not_isTrans_compat_index`), since an unspecified dimension agrees with every
-value, and it does not compare case, so a pronoun agrees with an antecedent of another case.
+definiteness. A word bears the agreement features among its features, and two words agree in
+φ-features when these do: compatibility and not identity of values, since controller and target
+each contribute partial information, and a clash of values is a failure of unification. The
+relation is not transitive, since an unspecified dimension agrees with every value, and it does
+not compare case, so a pronoun agrees with an antecedent of another case.
 
 ## References
 
@@ -57,8 +55,8 @@ def Word.agreement (w : Word) : Agreement.Features := Word.Features.agreement w.
 
 /-- Agreement between words is not transitive: underspecified *they* agrees with both *she* and
 *he*, which disagree. -/
-theorem Word.not_isTrans_compat_index :
-    ¬ IsTrans Word fun v w ↦ Compat v.agreement.index w.agreement.index := fun ⟨h⟩ ↦
+theorem Word.not_isTrans_phiCompat :
+    ¬ IsTrans Word fun v w ↦ v.agreement.PhiCompat w.agreement := fun ⟨h⟩ ↦
   absurd
     (h ⟨"she", .PRON, Word.Features.of (person := some .third) (number := some .singular)
           (gender := some .Fem)⟩
@@ -70,15 +68,14 @@ theorem Word.not_isTrans_compat_index :
 
 /-- Case is not a φ-feature: nominative *she* agrees with accusative *her*, which can be its
 antecedent. -/
-example : Compat
-    (⟨"she", .PRON, Word.Features.of (person := some .third) (number := some .singular)
-      (gender := some .Fem) (case := some .nom)⟩ : Word).agreement.index
+example : (⟨"she", .PRON, Word.Features.of (person := some .third) (number := some .singular)
+      (gender := some .Fem) (case := some .nom)⟩ : Word).agreement.PhiCompat
     (⟨"her", .PRON, Word.Features.of (person := some .third) (number := some .singular)
-      (gender := some .Fem) (case := some .acc)⟩ : Word).agreement.index := by
+      (gender := some .Fem) (case := some .acc)⟩ : Word).agreement := by
   decide
 
 /-- Reflexivity is not an agreement feature: a reflexive-marked token agrees with an unmarked
 one. -/
-example : Compat (⟨"sich", .PRON, Word.Features.of (reflex := some ())⟩ : Word).agreement.index
-    (⟨"Kind", .NOUN, .of⟩ : Word).agreement.index := by
+example : (⟨"sich", .PRON, Word.Features.of (reflex := some ())⟩ : Word).agreement.PhiCompat
+    (⟨"Kind", .NOUN, .of⟩ : Word).agreement := by
   decide
