@@ -3,7 +3,8 @@ module
 public import Mathlib.Algebra.Torsor.Basic
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
 public import Mathlib.Basic.Real.Embedding
-public import Linglib.Logic.MeasurementTheory.Extensive
+public import Linglib.Core.Basic.Real.Embedding
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 import Mathlib.Tactic.Linarith
 
