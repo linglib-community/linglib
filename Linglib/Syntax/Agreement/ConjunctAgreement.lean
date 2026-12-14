@@ -11,22 +11,30 @@ public import Linglib.Syntax.WordOrder.HeadDirection
 # Agreement with conjoined noun phrases
 
 A target whose controller consists of conjoined noun phrases agrees with one of them or with all
-of them. This file defines the options, `Agreement.ConjunctAgreement`: agreement with the conjunct
-at an edge `e` of the coordination, `single e`, and agreement with all conjuncts, `all`. For the
-conjuncts `cs` in linear order, `a.conjuncts cs` lists the conjuncts whose features the option `a`
-gives the target access to, `e.takeAt 1 cs` for `single e` and `cs` for `all`. Agreement with the
-first conjunct is `single .left`, agreement with the last is `single .right`, and agreement with
-the conjunct nearest a target on side `d` of the conjuncts is `single d.headEdge`, which is
-agreement with the first when the target precedes them. A head that checks its selectional
-features against coordinated arguments has the same options.
+of them. The options are agreement with the conjunct at an edge of the coordination and agreement
+with all conjuncts, and an option gives the target access to the conjuncts it selects: the first
+or the last for agreement at an edge, all of them otherwise. Agreement with the conjunct nearest a
+target is agreement at the edge facing it, with the first conjunct when the target precedes the
+conjuncts and with the last when it follows them. A head that checks its selectional features
+against coordinated arguments has the same options.
 
-The conjuncts an option selects stand together in the coordination
-(`Agreement.ConjunctAgreement.conjuncts_infix`) and are selected by their position alone, so
-selection commutes with any reading of the conjuncts
-(`Agreement.ConjunctAgreement.conjuncts_map`), and distinct options select different conjuncts of
-some coordination (`Agreement.ConjunctAgreement.conjuncts_injective`). The mirror image of an
-option, `Agreement.ConjunctAgreement.swap`, selects from the reversed coordination what the option
-selects (`Agreement.ConjunctAgreement.revConj_conjuncts`).
+The conjuncts an option selects stand together in the coordination and are selected by their
+position alone, so that selection commutes with any reading of the conjuncts, and distinct options
+select different conjuncts of some coordination.
+
+## Main definitions
+
+* `Agreement.ConjunctAgreement`: agreement with the conjunct at an edge, or with all conjuncts.
+* `Agreement.ConjunctAgreement.first`: agreement with the first conjunct.
+* `Agreement.ConjunctAgreement.nearest`: agreement with the conjunct nearest a target on a given
+  side of the conjuncts.
+* `Agreement.ConjunctAgreement.conjuncts`: the conjuncts an option selects.
+
+## Main statements
+
+* `Agreement.ConjunctAgreement.conjuncts_infix`: the conjuncts an option selects stand together.
+* `Agreement.ConjunctAgreement.conjuncts_map`: selection commutes with reading the conjuncts.
+* `Agreement.ConjunctAgreement.conjuncts_injective`: distinct options select differently.
 
 ## Implementation notes
 
@@ -34,27 +42,29 @@ selects (`Agreement.ConjunctAgreement.revConj_conjuncts`).
   head, so a verb before its conjoined subject is head-initial.
 * An option says which conjuncts the target accesses, not how its values are computed from
   theirs: agreement with one conjunct takes that conjunct's values, agreement with all resolves
-  them (`Agreement.ResolutionRule`).
+  them.
 * The first conjunct is first in linear order; whether an analysis picks it for its position or
   as the structurally highest conjunct is left to the analysis.
-* Agreement with the last conjunct is an option whether or not the target follows the conjuncts,
-  so that the options are closed under mirror image. A target that precedes the conjuncts is not
-  reported to agree with the last, to it the more distant; a study states that restriction on
-  the options it admits.
+* The options reported are not closed under mirror image. Agreement with the first conjunct is
+  reported from either side of the coordination, agreement with the last only from after it,
+  where the last is the nearest; a target before the coordination agreeing with its last
+  conjunct is not among the options reported, and is produced and accepted less often than its
+  mirror image where the two are tested. A study states which options it admits.
 
 ## References
 
 * [corbett-2000]
 * [corbett-1991]
 * [bruening-alkhalaf-2020]
+* [willer-gold-etal-2018]
 -/
 
 @[expose] public section
 
 namespace Agreement
 
-/-- A target agrees with conjoined noun phrases by agreeing with one conjunct, the first or the
-last, or with all of them. -/
+/-- A target agrees with conjoined noun phrases by agreeing with the conjunct at an edge of the
+coordination, the first or the last, or with all of them. -/
 inductive ConjunctAgreement where
   /-- Agreement with the conjunct at the edge `e` of the coordination. -/
   | single (e : Edge)
@@ -64,41 +74,16 @@ inductive ConjunctAgreement where
 
 namespace ConjunctAgreement
 
-variable {α β : Type*} {a : ConjunctAgreement} {d : HeadDirection} {e : Edge} {cs l : List α}
-  {x : α}
+variable {α β : Type*} {d : HeadDirection} {e : Edge} {cs : List α}
 
 /-- Agreement with the first conjunct. -/
 def first : ConjunctAgreement := single .left
 
-/-- Agreement with the last conjunct. -/
-def last : ConjunctAgreement := single .right
-
 /-- Agreement with the conjunct nearest a target on side `d` of the conjuncts. -/
 def nearest (d : HeadDirection) : ConjunctAgreement := single d.headEdge
 
+/-- A target before the conjuncts agrees with the nearest conjunct by agreeing with the first. -/
 @[simp] theorem nearest_headInitial : nearest .headInitial = first := rfl
-
-@[simp] theorem nearest_headFinal : nearest .headFinal = last := rfl
-
-/-- The mirror image of an option exchanges the first conjunct and the last. -/
-def swap : ConjunctAgreement → ConjunctAgreement
-  | single e => single e.swap
-  | all => all
-
-@[simp] theorem swap_single : (single e).swap = single e.swap := rfl
-
-@[simp] theorem swap_all : all.swap = all := rfl
-
-@[simp] theorem swap_first : first.swap = last := rfl
-
-@[simp] theorem swap_last : last.swap = first := rfl
-
-@[simp] theorem swap_nearest (d : HeadDirection) : (nearest d).swap = nearest d.swap := by
-  simp [nearest]
-
-@[simp] theorem swap_swap : ∀ a : ConjunctAgreement, a.swap.swap = a := by decide
-
-theorem swap_involutive : Function.Involutive swap := swap_swap
 
 /-! ### The conjuncts an option selects -/
 
@@ -113,8 +98,6 @@ def conjuncts : ConjunctAgreement → List α → List α
 @[simp] theorem conjuncts_all : all.conjuncts cs = cs := rfl
 
 @[simp] theorem conjuncts_first : first.conjuncts cs = cs.take 1 := rfl
-
-@[simp] theorem conjuncts_last : last.conjuncts cs = cs.rtake 1 := rfl
 
 @[simp] theorem conjuncts_nearest : (nearest d).conjuncts cs = d.headEdge.takeAt 1 cs := rfl
 
@@ -136,20 +119,6 @@ theorem conjuncts_injective [Nontrivial α] :
   obtain ⟨x, y, hxy⟩ := exists_pair_ne α
   have := congrFun h [x, y]
   rcases a with (_ | _) | _ <;> rcases b with (_ | _) | _ <;> simp_all [List.rtake]
-
-/-- The mirror image of an option selects from the reversed coordination what the option
-selects. -/
-theorem revConj_conjuncts (a : ConjunctAgreement) :
-    List.revConj a.conjuncts = a.swap.conjuncts (α := α) := by
-  funext cs
-  cases a <;> simp [List.revConj, Edge.takeAt_reverse]
-
-/-- Only agreement with the last conjunct selects the last of several conjuncts alone. -/
-theorem conjuncts_concat_eq_singleton_iff (hl : l ≠ []) (hx : x ∉ l) :
-    a.conjuncts (l ++ [x]) = [x] ↔ a = last := by
-  obtain ⟨y, l, rfl⟩ := List.exists_cons_of_ne_nil hl
-  have hy : y ≠ x := fun h ↦ hx (h ▸ List.mem_cons_self)
-  rcases a with (_ | _) | _ <;> simp [hy, last, List.rtake_eq_reverse_take_reverse]
 
 end ConjunctAgreement
 
