@@ -9,7 +9,7 @@ public import Mathlib.Tactic.NormNum
 public import Linglib.Syntax.Feature.Gender.AgreementClasses
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Configuration
-public import Linglib.Syntax.Agreement.ConjunctAgreement
+public import Linglib.Syntax.Agreement.Conjuncts
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Languages.Bayso.Number
 public import Linglib.Languages.Teop.Nouns
@@ -72,7 +72,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
   Corbett's typology of gender; the Predicate Hierarchy is a linear order on the predicate's
   four sub-positions, and the rows of Table 6.11 are profiles over it.
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
-  `Agreement.ConjunctAgreement`; those found are agreement with the nearest conjunct, with the
+  `Agreement.Conjuncts`; those found are agreement with the nearest conjunct, with the
   first and with all, which leaves out the last conjunct when it is the more distant. An
   example fits an option when its target agrees in φ-features with
   the conjunct the option picks or with the resolved
@@ -818,9 +818,9 @@ variable (r : Word.Features) (d : HeadDirection) (cs : List Word.Features)
 /-- A target with the features `t` beside conjuncts `cs` that resolve to `r` fits the option `a`
 when it agrees with what the option gives it access to: the conjunct it picks, or the resolved
 features under agreement with all (§6.5.1). -/
-def Fits : ConjunctAgreement → Prop
+def Fits : Conjuncts → Prop
   | .all => (Word.Features.agreement t).PhiCompat (Word.Features.agreement r)
-  | .single e => ∃ x ∈ (ConjunctAgreement.single e).conjuncts cs,
+  | .single e => ∃ x ∈ (Conjuncts.single e).take cs,
       (Word.Features.agreement t).PhiCompat (Word.Features.agreement x)
 
 instance : DecidablePred (Fits r cs t)
@@ -830,9 +830,9 @@ instance : DecidablePred (Fits r cs t)
 /-- A target on side `d` of the conjuncts fits the option `a` and no other of the options found,
 agreement with the nearest conjunct, with the first and with all, unless the other selects
 conjuncts with the same features. -/
-def FitsOnly (a : ConjunctAgreement) : Prop :=
+def FitsOnly (a : Conjuncts) : Prop :=
   Fits r cs t a ∧ ∀ b ∈ [.nearest d, .first, .all], Fits r cs t b →
-    b.conjuncts cs = a.conjuncts cs
+    b.take cs = a.take cs
 
 instance : DecidablePred (FitsOnly r d cs t) :=
   fun _ ↦ inferInstanceAs (Decidable (_ ∧ ∀ b ∈ [_, _, _], _))
@@ -956,7 +956,7 @@ def resolved? (row : Datum) : Option Word.Features :=
 found unless that one selects conjuncts with the same features (§6.5.1). -/
 theorem conjoined_rows : ∀ row ∈ Examples.all,
     ∀ a ∈ row.parse? "conjunctAgreement"
-      [("nearest", ConjunctAgreement.nearest), ("first", fun _ ↦ .first), ("all", fun _ ↦ .all)],
+      [("nearest", Conjuncts.nearest), ("first", fun _ ↦ .first), ("all", fun _ ↦ .all)],
     ∃ cs ∈ conjuncts? row, ∃ t ∈ target? row, ∃ d ∈ targetSide? row, ∃ r ∈ resolved? row,
       FitsOnly r d cs t (a d) := by
   decide +kernel
