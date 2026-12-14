@@ -2,16 +2,18 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
-public import Linglib.Core.Algebra.Order.Archimedean.Hom
+public import Linglib.Core.Basic.Real.Embedding
 public import Linglib.Logic.MeasurementTheory.Invariance
 
 /-!
 # Extensive measurement
 
 Quantities that can be added and compared, such as lengths with their differences, form an ordered
-group, and a measure of them is an additive, order-preserving, injective map into the reals. An
-Archimedean ordered group has one (`Archimedean.exists_orderAddMonoidHom_real_injective`, Hölder's
-theorem), which fixes a unit. The similarities are the changes of scale of extensive measurement.
+group, and a measure of them is an additive, order-preserving, injective map into the reals. By
+Hölder's theorem an Archimedean ordered group has such a measure, and any two measures `f` and `g`
+of one group differ by a positive factor: `g x = c * f x` for some `0 < c` and every `x`. A measure
+is fixed by the choice of a unit, the similarities are the changes of scale of extensive
+measurement, and a ratio between two quantities does not depend on the measure.
 
 ## Main results
 
@@ -26,7 +28,9 @@ theorem), which fixes a unit. The similarities are the changes of scale of exten
 
 The quantities are an ordered additive group, the case of Hölder's theorem, to which [krantz-1971]
 reduce a closed extensive structure: a weakly ordered set with a concatenation that is associative
-only up to equivalence and has no inverses.
+only up to equivalence and has no inverses. The group is only assumed linearly ordered, with no
+compatibility of the order with addition: an injective measure carries that compatibility back from
+the reals.
 
 ## TODO
 
@@ -42,9 +46,9 @@ only up to equivalence and has no inverses.
 
 open Function
 
-namespace MeasurementTheory
-
 variable {M : Type*} [AddCommGroup M] [LinearOrder M]
+
+namespace MeasurementTheory
 
 /-- A similarity carries an additive measure of an ordered group to an additive measure. -/
 -- [krantz-1971] Theorem 2.5, p. 53
@@ -54,8 +58,6 @@ theorem exists_orderAddMonoidHom_eq_comp (f : M →+o ℝ) (hf : Injective f) {u
   refine ⟨⟨(AddMonoidHom.mulLeft c).comp (f : M →+ ℝ), fun x y h ↦
     mul_le_mul_of_nonneg_left (OrderHomClass.mono f h) hc.le⟩,
     fun x y h ↦ hf (mul_left_cancel₀ hc.ne' h), funext fun x ↦ (hu (f x)).symm⟩
-
-variable [IsOrderedAddMonoid M]
 
 /-- Two additive measures of an ordered group differ by a similarity. -/
 -- [krantz-1971] Theorem 2.5, p. 53

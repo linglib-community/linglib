@@ -152,8 +152,7 @@ theorem factor_ratioFull (n : ℝ) : Invariant (ratioFull Ad ℝ) (factor x P y 
 -- they form a co-ratio scale; here they are measures of the same additive quantities, and
 -- factors across them hold whichever unit is chosen
 theorem factor_iff_of_orderAddMonoidHom {M : Type*} [AddCommGroup M] [LinearOrder M]
-    [IsOrderedAddMonoid M] (f g : M →+o ℝ) (hf : Injective f) (hg : Injective g)
-    (d : X → Ad → M) (n : ℝ) :
+    (f g : M →+o ℝ) (hf : Injective f) (hg : Injective g) (d : X → Ad → M) (n : ℝ) :
     factor x P y Q n (fun x P ↦ g (d x P)) ↔ factor x P y Q n fun x P ↦ f (d x P) :=
   orderAddMonoidHom_apply_eq_mul_iff f g hf hg (d x P) (d y Q) n
 
