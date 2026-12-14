@@ -3,8 +3,7 @@ module
 public import Mathlib.Algebra.Torsor.Basic
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
 public import Mathlib.Basic.Real.Embedding
-public import Linglib.Core.Algebra.Order.Archimedean.Hom
-public import Linglib.Logic.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Extensive
 
 import Mathlib.Tactic.Linarith
 
@@ -56,7 +55,7 @@ open Function
 
 namespace MeasurementTheory
 
-variable {V P : Type*} [AddCommGroup V] [LinearOrder V] [IsOrderedAddMonoid V] [AddTorsor V P]
+variable {V P : Type*} [AddCommGroup V] [LinearOrder V] [AddTorsor V P]
 
 /-- A real-valued map measures the differences of a torsor when one difference is at most another
 exactly when the measured differences are. -/
@@ -68,7 +67,6 @@ namespace IsDifferenceMeasure
 
 variable {φ ψ : P → ℝ}
 
-omit [IsOrderedAddMonoid V] in
 theorem sub_eq_sub (h : IsDifferenceMeasure φ) {a b c d : P} (e : a -ᵥ b = c -ᵥ d) :
     φ a - φ b = φ c - φ d :=
   le_antisymm ((h a b c d).2 e.le) ((h c d a b).2 e.ge)
@@ -84,17 +82,14 @@ noncomputable def toOrderAddMonoidHom (h : IsDifferenceMeasure φ) : V →+o ℝ
     linarith
   monotone' v w hvw := (h _ _ _ _).2 (by simpa using hvw)
 
-omit [IsOrderedAddMonoid V] in
 theorem toOrderAddMonoidHom_vsub (h : IsDifferenceMeasure φ) (a b : P) :
     h.toOrderAddMonoidHom (a -ᵥ b) = φ a - φ b :=
   h.sub_eq_sub (by simp)
 
-omit [IsOrderedAddMonoid V] in
 theorem toOrderAddMonoidHom_le_iff (h : IsDifferenceMeasure φ) {v w : V} :
     h.toOrderAddMonoidHom v ≤ h.toOrderAddMonoidHom w ↔ v ≤ w :=
   (h _ _ _ _).trans (by simp)
 
-omit [IsOrderedAddMonoid V] in
 theorem toOrderAddMonoidHom_injective (h : IsDifferenceMeasure φ) :
     Injective h.toOrderAddMonoidHom :=
   fun _ _ e ↦ le_antisymm (h.toOrderAddMonoidHom_le_iff.1 e.le)
@@ -115,7 +110,6 @@ theorem sub_mul_sub_eq (hφ : IsDifferenceMeasure φ) (hψ : IsDifferenceMeasure
   rw [h a b, h c d]
   ring
 
-omit [IsOrderedAddMonoid V] in
 /-- A positive affine map carries a difference measure to a difference measure. -/
 -- [krantz-1971] Theorem 4.2, p. 151
 theorem comp (hφ : IsDifferenceMeasure φ) {u : ℝ ≃o ℝ}
@@ -142,7 +136,8 @@ theorem exists_mem_positiveAffine_eq_comp {φ ψ : P → ℝ} (hφ : IsDifferenc
 
 /-- A torsor of an Archimedean ordered group has a difference measure. -/
 -- [krantz-1971] Theorem 4.2, p. 151
-theorem exists_isDifferenceMeasure [Archimedean V] : ∃ φ : P → ℝ, IsDifferenceMeasure φ := by
+theorem exists_isDifferenceMeasure [IsOrderedAddMonoid V] [Archimedean V] :
+    ∃ φ : P → ℝ, IsDifferenceMeasure φ := by
   obtain ⟨f, hf⟩ := Archimedean.exists_orderAddMonoidHom_real_injective V
   refine ⟨fun a ↦ f (a -ᵥ Classical.arbitrary P), fun a b c d ↦ ?_⟩
   rw [← map_sub, ← map_sub, vsub_sub_vsub_cancel_right, vsub_sub_vsub_cancel_right]
