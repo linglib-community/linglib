@@ -79,18 +79,6 @@ noncomputable def blahutArimoto [Nonempty C] (κ : Kernel C W) [IsFiniteKernel �
 
 variable (κ : Kernel C W) [IsMarkovKernel κ] (μ : Measure C) [IsProbabilityMeasure μ]
 
-omit [Fintype W] [MeasurableSingletonClass W] in
-theorem condEntropy_snd_fst_compProd :
-    H[Prod.snd | Prod.fst ; μ ⊗ₘ κ] = ∑ c, μ.real {c} * Hm[κ c] := by
-  rw [condEntropy_eq_sum _ measurable_fst]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  have hfst : (μ ⊗ₘ κ).real (Prod.fst ⁻¹' {c}) = μ.real {c} := by
-    rw [measureReal_def, ← Measure.fst_apply (.singleton c), Measure.fst_compProd, measureReal_def]
-  rw [hfst]
-  rcases eq_or_ne (μ {c}) 0 with h | h
-  · simp [measureReal_def, h]
-  · rw [entropy_def, Measure.map_snd_cond_fst_compProd μ κ h]
-
 private theorem measureMutualInfo_compProd_eq_sum :
     Im[μ ⊗ₘ κ] = ∑ c, μ.real {c} * ∑ w, (κ c).real {w}
       * log ((κ c).real {w} / (κ ∘ₘ μ).real {w}) := by
@@ -122,10 +110,8 @@ theorem sum_mul_toReal_klDiv (q : Measure W) [IsProbabilityMeasure q]
       rw [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)] at hc hk ⊢
       exact fun h ↦ hk (hq c hc h)
     have hr : (κ ∘ₘ μ).real {w} ≠ 0 := by
-      refine (lt_of_lt_of_le (lt_of_le_of_ne (by positivity) (Ne.symm h0)) ?_).ne'
-      rw [Measure.comp_real_singleton]
-      exact Finset.single_le_sum (f := fun c ↦ μ.real {c} * (κ c).real {w})
-        (fun _ _ ↦ by positivity) (Finset.mem_univ c)
+      rw [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)] at hc hk ⊢
+      exact Measure.comp_apply_singleton_ne_zero κ μ hc hk
     rw [← div_mul_div_cancel₀ hr, log_mul (div_ne_zero hk hr) (div_ne_zero hr hq)]
     ring
   have hac : κ ∘ₘ μ ≪ q := by
@@ -169,25 +155,6 @@ theorem channelCapacity_le_log_card : channelCapacity κ ≤ log (Fintype.card W
 theorem channelCapacity_nonneg : 0 ≤ channelCapacity κ :=
   Real.iSup_nonneg fun _ ↦ measureMutualInfo_nonneg _
 
-/-- The input average of the entropies of a channel's rows is the entropy of its output less the
-mutual information. -/
-theorem sum_mul_measureEntropy :
-    ∑ c, μ.real {c} * Hm[κ c] = Hm[κ ∘ₘ μ] - Im[μ ⊗ₘ κ] := by
-  have h := mutualInfo_eq_entropy_sub_condEntropy (μ ⊗ₘ κ) measurable_snd measurable_fst
-  rw [mutualInfo_comm _ measurable_snd measurable_fst,
-    mutualInfo_eq_measureMutualInfo measurable_fst measurable_snd,
-    show (fun p : C × W ↦ (p.1, p.2)) = id from rfl, Measure.map_id,
-    condEntropy_snd_fst_compProd] at h
-  have h' : H[Prod.snd ; μ ⊗ₘ κ] = Hm[κ ∘ₘ μ] := by rw [← Measure.snd_compProd]; rfl
-  linarith
-
-/-- The output average of the entropies of a channel's posterior is the entropy of its input less
-the mutual information. -/
-theorem sum_mul_measureEntropy_posterior [Nonempty C] :
-    ∑ w, (κ ∘ₘ μ).real {w} * Hm[(κ†μ) w] = Hm[μ] - Im[μ ⊗ₘ κ] := by
-  rw [sum_mul_measureEntropy, posterior_comp_self, compProd_posterior_eq_map_swap,
-    measureMutualInfo_map_swap]
-
 theorem measureMutualInfo_compProd_le_channelCapacity : Im[μ ⊗ₘ κ] ≤ channelCapacity κ :=
   le_ciSup (f := fun μ : ProbabilityMeasure C ↦ Im[(μ : Measure C) ⊗ₘ κ])
     ⟨log (Fintype.card W), by
@@ -222,13 +189,9 @@ theorem toReal_klDiv_eq_integral_log_sub [Nonempty C] {c : C} (hc : μ {c} ≠ 0
   refine Finset.sum_congr rfl fun w _ ↦ ?_
   obtain hk | hk := eq_or_ne ((κ c).real {w}) 0
   · simp [hk]
-  have hw' : (κ ∘ₘ μ).real {w} ≠ 0 := by
-    rw [Measure.comp_real_singleton]
-    refine (lt_of_lt_of_le (mul_pos (lt_of_le_of_ne measureReal_nonneg (Ne.symm hpc))
-      (lt_of_le_of_ne measureReal_nonneg (Ne.symm hk))) ?_).ne'
-    exact Finset.single_le_sum (f := fun c ↦ μ.real {c} * (κ c).real {w})
-      (fun _ _ ↦ by positivity) (Finset.mem_univ c)
-  have hw : (κ ∘ₘ μ) {w} ≠ 0 := by rwa [Ne, ← measureReal_eq_zero_iff (measure_ne_top _ _)]
+  have hw : (κ ∘ₘ μ) {w} ≠ 0 := Measure.comp_apply_singleton_ne_zero κ μ hc
+    (by rwa [Ne, ← measureReal_eq_zero_iff (measure_ne_top _ _)])
+  have hw' : (κ ∘ₘ μ).real {w} ≠ 0 := by rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
   rw [smul_eq_mul, posterior_real_singleton κ μ hw, log_div (mul_ne_zero hpc hk) hw',
     log_mul hpc hk, log_div hk hw']
   ring

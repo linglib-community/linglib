@@ -143,6 +143,20 @@ theorem condEntropy_eq_sum [Fintype T] [MeasurableSingletonClass T] (X : Ω → 
   rw [condEntropy, integral_fintype .of_finite]
   simp_rw [smul_eq_mul, map_measureReal_apply hY (.singleton _)]
 
+/-- The entropy of the output of a kernel given its input is the input average of the entropies
+of its rows. -/
+theorem condEntropy_snd_fst_compProd [Fintype T] [MeasurableSingletonClass T] (κ : Kernel T S)
+    [IsMarkovKernel κ] (μ : Measure T) [IsProbabilityMeasure μ] :
+    H[Prod.snd | Prod.fst ; μ ⊗ₘ κ] = ∑ t, μ.real {t} * Hm[κ t] := by
+  rw [condEntropy_eq_sum _ measurable_fst]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  have hfst : (μ ⊗ₘ κ).real (Prod.fst ⁻¹' {t}) = μ.real {t} := by
+    rw [measureReal_def, ← Measure.fst_apply (.singleton t), Measure.fst_compProd, measureReal_def]
+  rw [hfst]
+  rcases eq_or_ne (μ {t}) 0 with h | h
+  · simp [measureReal_def, h]
+  · rw [entropy_def, Measure.map_snd_cond_fst_compProd μ κ h]
+
 /-- Recoding `X` injectively leaves its entropy given `Y` unchanged. -/
 theorem condEntropy_comp_of_injective [MeasurableSingletonClass S] {U : Type*} [MeasurableSpace U]
     [MeasurableSingletonClass U] (Y : Ω → T) (μ : Measure Ω) (hX : Measurable X) {f : S → U}

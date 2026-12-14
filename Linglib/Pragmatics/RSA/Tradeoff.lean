@@ -2,7 +2,8 @@ module
 
 public import Linglib.Pragmatics.RSA.Listener
 public import Linglib.Pragmatics.RSA.Speaker
-public import Linglib.Core.InformationTheory.ChannelCapacity
+public import Linglib.Core.InformationTheory.Entropy.Basic
+public import Linglib.Core.InformationTheory.Entropy.Tilted
 public import Mathlib.Data.EReal.BigOperators
 
 /-!

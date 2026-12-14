@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.InformationTheory.ChannelCapacity
+public import Linglib.Core.InformationTheory.Entropy.Basic
+public import Linglib.Core.InformationTheory.Entropy.Tilted
 
 /-!
 # Conditional entropy and the softmax kernel
