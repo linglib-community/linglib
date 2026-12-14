@@ -56,7 +56,10 @@ which role its implicit argument bears and not the restriction of the passives i
 *-b'aj* to an implicit argument that is not a participant of the speech act, so those two
 denotations are defined here and shown to strengthen the denotations of their heads. Elkins,
 Royer and Scott adopt the analysis of the antipassive in which no theme is present, while the
-library's antipassive voice keeps the initial patient in participant structure as an oblique. The
+library's antipassive voice keeps the initial patient in participant structure as an oblique.
+The heads that introduce the theme take it in their specifier (52), so the theme is merged in the
+specifier of Voice in a passive and in the complement of the directional in an active clause,
+which gives up a strict version of the Uniformity of Theta Assignment Hypothesis (fn. 18). The
 root of an example is read off the morphemes of its glossed words.
 
 ## TODO
@@ -69,7 +72,6 @@ extended verb phrase of (38)–(41), from the composition rules of the Voice den
 
 * [elkins-royer-scott-2026]
 * [scott-2023]
-* [chomsky-2001]
 -/
 
 @[expose] public section
@@ -88,7 +90,7 @@ def agt : Head := Minimalist.Voice.agentive
 
 /-- PASS.1 of *-Vt* (51a): it introduces the theme in its specifier (52) and binds an agent. -/
 def passAgent : Head :=
-  { argument := some .theme, implicitArgument := some .agent, hasD := true, value := .nonActive }
+  { argument := some .theme, implicitArgument := some .agent, hasD := true }
 
 /-- PASS.1 of *-j* and *-njtz* (51b, c): it introduces the theme in its specifier and binds a
 causer. -/
@@ -116,13 +118,6 @@ theorem not_atMostOneVariable_passCauser : ¬ passCauser.AtMostOneVariable := by
 /-- Every Voice head of the analysis has a specifier exactly when it introduces an argument. -/
 theorem dCoherent_head (v : Examples.Voice) : (head v).DCoherent := by
   cases v <;> decide
-
-/-- The passive heads that introduce the theme are phase heads by the library's criterion, a
-θ-role assigned to a specifier, which does not read the voice, although [chomsky-2001]'s v* is
-the head of a verb with an external argument and these heads have none. -/
-theorem isPhasal_passAgent : passAgent.IsPhasal := by decide
-
-theorem isPhasal_passCauser : passCauser.IsPhasal := by decide
 
 /-! ### Denotations -/
 
