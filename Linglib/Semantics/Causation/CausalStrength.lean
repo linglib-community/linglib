@@ -3,7 +3,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.ConditionalProbability
 public import Linglib.Core.Probability.Independence.Basic
-public import Linglib.Core.Probability.Independence.Pi
+public import Mathlib.MeasureTheory.Constructions.Cylinders
 
 /-!
 # Actual causal strength
@@ -49,13 +49,11 @@ instance : DecidablePred (· ∈ pluralCause w₀ S) := fun _ ↦ decidable_of_i
 theorem pluralCause_subset_pluralCause (h : S ⊆ T) : pluralCause w₀ T ⊆ pluralCause w₀ S :=
   fun _ hw ↦ mem_pluralCause.2 fun i hi ↦ mem_pluralCause.1 hw i (h hi)
 
-theorem dependsOn_pluralCause : DependsOn (· ∈ pluralCause w₀ S) S := by
-  intro w w' h
-  simp only [mem_pluralCause, eq_iff_iff]
-  exact forall₂_congr fun i hi ↦ by rw [h i hi]
-
-theorem dependsOn_compl_pluralCause : DependsOn (· ∈ (pluralCause w₀ S)ᶜ) S := fun _ _ h ↦ by
-  simp only [mem_compl_iff, dependsOn_pluralCause h]
+theorem measurableSet_cylinderEvents_pluralCause :
+    MeasurableSet[cylinderEvents (S : Set ι)] (pluralCause w₀ S) := by
+  rw [pluralCause, Set.pi_def]
+  exact .biInter S.countable_toSet fun i hi ↦
+    measurable_cylinderEvent_apply hi (measurableSet_singleton _)
 
 variable [DecidableEq ι]
 
@@ -199,21 +197,30 @@ theorem measure_pi_compl_pluralCause_singleton (X : ι) :
     Measure.pi ν (pluralCause v {X})ᶜ = ν X {!v X} := by
   rw [compl_pluralCause_singleton, measure_pi_pluralCause, Finset.prod_singleton]
 
+/-- Under a product measure, a plural cause is independent of every event that the urns outside
+it determine. -/
+theorem indepSet_pi_pluralCause {Δ : Set ι} {B : Set (ι → Bool)}
+    (hB : MeasurableSet[cylinderEvents Δ] B) (h : Disjoint (S : Set ι) Δ) :
+    IndepSet (pluralCause v S) B (Measure.pi ν) :=
+  (indep_iSup_of_disjoint (fun i ↦ (measurable_pi_apply i).comap_le)
+    (iIndepFun_pi fun _ ↦ aemeasurable_id) h).indepSet_of_measurableSet
+      measurableSet_cylinderEvents_pluralCause hB
+
 variable [DecidableEq ι]
 
 theorem indepSet_pi_pluralCause_singleton {X : ι} {B : Set (ι → Bool)}
     (hB : ∀ w b, Function.update w X b ∈ B ↔ w ∈ B) :
     IndepSet (pluralCause v {X}) B (Measure.pi ν) := by
-  refine indepSet_pi_of_dependsOn (T := {X}ᶜ) dependsOn_pluralCause (fun w w' h ↦ ?_)
-    (Finset.disjoint_singleton_left.2 (by simp))
-  have : w' = Function.update w X (w' X) := by
-    funext i
-    by_cases hi : i = X
-    · subst hi; simp
-    · rw [Function.update_of_ne hi]; exact (h i (by simpa using hi)).symm
-  show (w ∈ B) = (w' ∈ B)
-  rw [this]
-  exact propext (hB w _).symm
+  have hm : Measurable[cylinderEvents ({X}ᶜ : Set ι)] fun w : ι → Bool ↦
+      Function.update w X (v X) := by
+    rw [@measurable_pi_iff]
+    intro j
+    obtain rfl | hj := eq_or_ne j X
+    · simp
+    · simpa [Function.update_of_ne hj] using measurable_cylinderEvent_apply (by simpa using hj)
+  have hBm : B = (Function.update · X (v X)) ⁻¹' B := by ext w; exact (hB w _).symm
+  rw [hBm]
+  exact indepSet_pi_pluralCause (hm .of_discrete) (by simp)
 
 theorem measure_pi_pluralCause_singleton_inter {X : ι} {B : Set (ι → Bool)}
     (hB : ∀ w b, Function.update w X b ∈ B ↔ w ∈ B) :
@@ -281,10 +288,10 @@ theorem causalStrength_pi_pluralCause (hST : S ⊆ T) (hc : Measure.pi ν (plura
   have hcond : (pluralCause w₀ S)ᶜ ∩ (pluralCause w₀ T)ᶜ = (pluralCause w₀ S)ᶜ :=
     inter_eq_left.2 (compl_subset_compl.2 (pluralCause_subset_pluralCause hST))
   rw [causalStrength, mul_necessityStrength, hnec, sufficiencyStrength, hcond, hsuf,
-    (indepSet_pi_of_dependsOn dependsOn_compl_pluralCause dependsOn_pluralCause
-      Finset.disjoint_sdiff).cond_real_apply .of_discrete hc,
-    ← (indepSet_pi_of_dependsOn dependsOn_pluralCause dependsOn_pluralCause
-      Finset.disjoint_sdiff).measureReal_inter_eq_mul,
+    (indepSet_pi_pluralCause measurableSet_cylinderEvents_pluralCause
+      (Finset.disjoint_coe.2 Finset.disjoint_sdiff)).compl_left.cond_real_apply .of_discrete hc,
+    ← (indepSet_pi_pluralCause measurableSet_cylinderEvents_pluralCause
+      (Finset.disjoint_coe.2 Finset.disjoint_sdiff)).measureReal_inter_eq_mul,
       pluralCause_inter_pluralCause_sdiff hST, add_comm]
 
 theorem causalStrength_pi_pluralCause_lt_iff {S' : Finset ι} (hS : S ⊆ T) (hS' : S' ⊆ T)
