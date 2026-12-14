@@ -185,6 +185,14 @@ theorem IsReverseDefinite.mono (h : IsReverseDefinite S k) (hkl : k ≤ l) :
 theorem IsLocallyTrivial.mono (h : IsLocallyTrivial S k) (hkl : k ≤ l) : IsLocallyTrivial S l :=
   fun x hx ↦ h x (longProducts_antitone hkl hx)
 
+/-- In a locally `k`-trivial semigroup, anything placed between two products of at least `k`
+elements may be dropped. -/
+theorem IsLocallyTrivial.mul_mul_eq_mul (h : IsLocallyTrivial S k) {x y : S}
+    (hx : x ∈ longProducts S k) (hy : y ∈ longProducts S k) (s : S) : x * s * y = x * y :=
+  calc x * s * y = x * s * (y * x * y) := by rw [h y hy x]
+    _ = x * (s * y) * x * y := by simp only [mul_assoc]
+    _ = x * y := by rw [h x hx]
+
 /-- A semigroup is reverse `k`-definite exactly when its opposite is `k`-definite. -/
 theorem isDefinite_mulOpposite : IsDefinite Sᵐᵒᵖ k ↔ IsReverseDefinite S k :=
   ⟨fun h x hx s ↦ congrArg MulOpposite.unop

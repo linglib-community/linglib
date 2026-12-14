@@ -17,10 +17,10 @@ The definite languages are matched with the definite semigroups level by level. 
 language is `k`-definite exactly when its syntactic semigroup is `k`-definite, that is, when
 every product `x` of at least `k` elements satisfies `s * x = x`: a word of length `k` or more
 hides everything to its left from the window. The reverse definite case follows by reversal,
-since the syntactic semigroup of the reversal of a language is the opposite semigroup. For the
-generalized definite languages the window doubles: the syntactic semigroup of a generalized
-`k`-definite language is locally `k`-trivial, and a language with a locally `k`-trivial syntactic
-semigroup is generalized `2 * k`-definite.
+since the syntactic semigroup of the reversal of a language is the opposite semigroup. In the
+same way a language is generalized `k`-definite exactly when its syntactic semigroup is locally
+`k`-trivial: there a word of length `k` or more is equivalent to its prefix of length `k` followed
+by its suffix of length `k`.
 
 Over a finite alphabet the definite, reverse definite and generalized definite languages are
 therefore the languages of the pseudovarieties of definite, reverse definite and locally trivial
@@ -32,10 +32,8 @@ nilpotent ones, are the finite and the cofinite languages.
 * `Language.isDefinite_iff_syntacticSemigroup`,
   `Language.isReverseDefinite_iff_syntacticSemigroup`: for `k ≠ 0`, a language is `k`-definite, or
   reverse `k`-definite, exactly when its syntactic semigroup is.
-* `Language.IsGeneralizedDefinite.syntacticSemigroup`,
-  `Language.isGeneralizedDefinite_of_syntacticSemigroup`: the syntactic semigroup of a generalized
-  `k`-definite language is locally `k`-trivial, and for `k ≠ 0` a language with a locally
-  `k`-trivial syntactic semigroup is generalized `2 * k`-definite.
+* `Language.isGeneralizedDefinite_iff_syntacticSemigroup`: for `k ≠ 0`, a language is generalized
+  `k`-definite exactly when its syntactic semigroup is locally `k`-trivial.
 * `Semigroup.mem_languages_definiteVariety`, `Semigroup.mem_languages_reverseDefiniteVariety`,
   `Semigroup.mem_languages_locallyTrivialVariety`: over a finite alphabet, the languages of the
   definite, reverse definite and locally trivial pseudovarieties are the definite, reverse
@@ -129,41 +127,40 @@ theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k)
       List.rtake_append_of_le_length hl]
 
 private theorem mem_iff_take_append_rtake (hk : k ≠ 0)
-    (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup k) {w : List α}
-    (hw : 2 * k ≤ w.length) : w ∈ L ↔ w.take k ++ w.rtake k ∈ L := by
-  have hL := (Semigroup.forall_mem_longProducts_iff L.toSyntacticSemigroup_surjective).1 h
-  rcases hw.eq_or_lt with hw | hw
-  · rw [List.rtake, show w.length - k = k by omega, List.take_append_drop]
-  · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq (w := w.take k) (by simp; omega)
-    obtain ⟨v, hv⟩ := exists_toList_toFreeMonoid_eq (w := (w.drop k).rdrop k) (by simp; omega)
-    obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq (w := w.rtake k) (by simp; omega)
-    have hP := hL p <| by
-      rw [← length_toList_toFreeMonoid, hp]; simp; omega
-    have hS := hL s <| by
-      rw [← length_toList_toFreeMonoid, hs]; simp; omega
-    have key : L.toSyntacticSemigroup (p * v * s) = L.toSyntacticSemigroup (p * s) := by
-      simp only [map_mul]
-      conv_lhs => rw [← hS (L.toSyntacticSemigroup p)]
-      simp only [← mul_assoc]
-      rw [mul_assoc (L.toSyntacticSemigroup p), hP]
-    have hmem := Con.mem_iff_of_syntactic (toSyntacticSemigroup_eq_iff.1 key)
-    simp only [mem_nonemptyWords, map_mul, FreeMonoid.toList_mul, hp, hv, hs] at hmem
-    have hw' : w.take k ++ (w.drop k).rdrop k ++ w.rtake k = w := by
-      have hr : (w.drop k).rtake k = w.rtake k := by
-        conv_rhs => rw [← List.take_append_drop k w]
-        exact (List.rtake_append_of_le_length (by simp; omega)).symm
-      rw [List.append_assoc, ← hr, List.rdrop_append_rtake, List.take_append_drop]
-    rwa [hw'] at hmem
+    (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup k) {w : List α} (hw : k ≤ w.length) :
+    w ∈ L ↔ w.take k ++ w.rtake k ∈ L := by
+  obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq (w := w.take k) (by simp; omega)
+  obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq (w := w.rtake k) (by simp; omega)
+  obtain ⟨u, hu⟩ := exists_toList_toFreeMonoid_eq (w := w) (by omega)
+  obtain ⟨v, hv⟩ := exists_toList_toFreeMonoid_eq (w := w.drop k ++ w ++ w.rdrop k)
+    (by simp; omega)
+  have hpm := Semigroup.map_mem_longProducts L.toSyntacticSemigroup (w := p) (k := k) <| by
+    rw [← length_toList_toFreeMonoid, hp]; simp; omega
+  have hsm := Semigroup.map_mem_longProducts L.toSyntacticSemigroup (w := s) (k := k) <| by
+    rw [← length_toList_toFreeMonoid, hs]; simp; omega
+  have hum := Semigroup.map_mem_longProducts L.toSyntacticSemigroup (w := u) (k := k) <| by
+    rw [← length_toList_toFreeMonoid, hu]; exact hw
+  -- `w` is equivalent to `w w w`, whose middle may be dropped down to the two windows.
+  have h₁ : L.toSyntacticSemigroup u = L.toSyntacticSemigroup (u * u * u) := by
+    rw [map_mul, map_mul]; exact (h _ hum _).symm
+  have h₂ : L.toSyntacticSemigroup (p * v * s) = L.toSyntacticSemigroup (p * s) := by
+    simp only [map_mul]; exact h.mul_mul_eq_mul hpm hsm _
+  replace h₁ := Con.mem_iff_of_syntactic (toSyntacticSemigroup_eq_iff.1 h₁)
+  replace h₂ := Con.mem_iff_of_syntactic (toSyntacticSemigroup_eq_iff.1 h₂)
+  simp only [mem_nonemptyWords, map_mul, FreeMonoid.toList_mul, hp, hv, hs, hu] at h₁ h₂
+  have hw' : w.take k ++ (w.drop k ++ w ++ w.rdrop k) ++ w.rtake k = w ++ w ++ w := by
+    simp only [List.append_assoc]
+    rw [List.rdrop_append_rtake, ← List.append_assoc (w.take k), List.take_append_drop]
+  rw [h₁, ← h₂, hw']
 
-/-- For `k ≠ 0`, a language whose syntactic semigroup is locally `k`-trivial is generalized
-`2 * k`-definite. -/
-theorem isGeneralizedDefinite_of_syntacticSemigroup (hk : k ≠ 0)
-    (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup k) : L.IsGeneralizedDefinite (2 * k) := by
-  intro a b hl hr
-  by_cases hab : 2 * k ≤ a.length ∧ 2 * k ≤ b.length
-  · rw [mem_iff_take_append_rtake hk h hab.1, mem_iff_take_append_rtake hk h hab.2]
-    exact iff_of_eq (congrArg₂ (fun p s : List α ↦ p ++ s ∈ L)
-      (List.take_eq_take_of_le hl (by omega)) (List.rtake_eq_rtake_of_le hr (by omega)))
+/-- For `k ≠ 0`, a language is generalized `k`-definite exactly when its syntactic semigroup is
+locally `k`-trivial: a word of length `k` or more is equivalent to its prefix of length `k`
+followed by its suffix of length `k`. -/
+theorem isGeneralizedDefinite_iff_syntacticSemigroup (hk : k ≠ 0) :
+    L.IsGeneralizedDefinite k ↔ Semigroup.IsLocallyTrivial L.SyntacticSemigroup k := by
+  refine ⟨IsGeneralizedDefinite.syntacticSemigroup, fun h a b hl hr ↦ ?_⟩
+  by_cases hab : k ≤ a.length ∧ k ≤ b.length
+  · rw [mem_iff_take_append_rtake hk h hab.1, mem_iff_take_append_rtake hk h hab.2, hl, hr]
   · rcases not_and_or.1 hab with h' | h'
     · rw [List.eq_of_take_eq_of_length_lt hl (not_le.1 h')]
     · rw [List.eq_of_take_eq_of_length_lt hl.symm (not_le.1 h')]
@@ -200,7 +197,7 @@ the generalized definite languages. -/
 theorem mem_languages_locallyTrivialVariety :
     L ∈ locallyTrivialVariety.languages α ↔ ∃ k, L.IsGeneralizedDefinite k :=
   ⟨fun ⟨_, k, h⟩ ↦
-      ⟨_, isGeneralizedDefinite_of_syntacticSemigroup k.succ_ne_zero (h.mono k.le_succ)⟩,
+      ⟨k + 1, (isGeneralizedDefinite_iff_syntacticSemigroup k.succ_ne_zero).2 (h.mono k.le_succ)⟩,
     fun ⟨k, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, k, h.syntacticSemigroup⟩⟩
 
 /-- Over a finite alphabet the languages of the pseudovariety of nilpotent semigroups, the meet of
