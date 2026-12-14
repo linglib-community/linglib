@@ -1,6 +1,6 @@
 module
 
-public import Studies.ZaslavskyKempRegierTishby2018
+public import Linglib.Pragmatics.InformationBottleneck.Basic
 public import Studies.Harbour2016
 
 /-!
@@ -43,7 +43,7 @@ corpora, are parameters.
 
 namespace ZaslavskyMaldonadoCulbertson2021
 
-open MeasureTheory ProbabilityTheory InformationTheory ZaslavskyKempRegierTishby2018
+open MeasureTheory ProbabilityTheory InformationTheory InformationBottleneck
 open scoped ENNReal
 
 /-! ### Symmetries of the Information Bottleneck -/
