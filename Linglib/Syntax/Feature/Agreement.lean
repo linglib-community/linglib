@@ -35,6 +35,7 @@ bundles are compatible.
 * `Feature`: a feature of a bundle, with its dimension `Feature.dimension`.
 * `Features`: the agreement features of an element, a value or none for each feature.
 * `Features.index x`: the restriction of `x` to the φ-features.
+* `Features.PhiCompat x y`: `x` and `y` agree in φ-features.
 * `Features.of`: the bundle specifying the named values and nothing else.
 * `Features.personNumber p n`: the bundle valued `p` in person and `n` in number alone.
 
@@ -43,6 +44,8 @@ bundles are compatible.
 * `Features.le_iff`: one bundle extends another when it has every value the other has.
 * `Features.inf_apply`: the meet of two bundles has the values on which they agree.
 * `Features.compat_iff`: two bundles are compatible when they differ at no feature both value.
+* `Features.phiCompat_iff`: two bundles agree in φ-features when they differ at no φ-feature
+  both value.
 
 ## Implementation notes
 
@@ -188,6 +191,22 @@ instance (x y : Features) : Decidable (Compat x y) := decidable_of_iff _ compat_
 
 /-- The index of a bundle, its φ-features: the restriction to the features of the φ-dimensions. -/
 def index (x : Features) : Features := fun f ↦ if f.dimension ∈ Dimension.phi then x f else none
+
+/-- Two bundles agree in φ-features when their indices are compatible: each may leave a
+φ-feature unvalued, and where both value one they value it alike. -/
+def PhiCompat (x y : Features) : Prop := Compat x.index y.index
+
+instance (x y : Features) : Decidable (x.PhiCompat y) := inferInstanceAs (Decidable (Compat _ _))
+
+theorem phiCompat_iff :
+    x.PhiCompat y ↔ ∀ f, f.dimension ∈ Dimension.phi → x f = none ∨ y f = none ∨ x f = y f := by
+  simp only [PhiCompat, compat_iff, index]
+  refine forall_congr' fun f ↦ ?_
+  split_ifs with h <;> simp [h]
+
+theorem phiCompat_self (x : Features) : x.PhiCompat x := compat_self _
+
+theorem PhiCompat.symm (h : x.PhiCompat y) : y.PhiCompat x := Compat.symm h
 
 /-- The person of a bundle, a value or none. -/
 def person (x : Features) : Option Person := x .person

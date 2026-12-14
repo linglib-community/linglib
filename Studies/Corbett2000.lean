@@ -74,7 +74,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
   `Agreement.ConjunctAgreement`; those found are agreement with the nearest conjunct, with the
   first and with all, which leaves out the last conjunct when it is the more distant. An
-  example fits an option when its target agrees in φ-features (`Agreement.Features.index`) with
+  example fits an option when its target agrees in φ-features with
   the conjunct the option picks or with the resolved
   features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
   whose gloss marks no number being singular; the target's side is read off the order of the
@@ -819,12 +819,12 @@ variable (r : Word.Features) (d : HeadDirection) (cs : List Word.Features)
 when it agrees with what the option gives it access to: the conjunct it picks, or the resolved
 features under agreement with all (§6.5.1). -/
 def Fits : ConjunctAgreement → Prop
-  | .all => Compat (Word.Features.agreement t).index (Word.Features.agreement r).index
+  | .all => (Word.Features.agreement t).PhiCompat (Word.Features.agreement r)
   | .single e => ∃ x ∈ (ConjunctAgreement.single e).conjuncts cs,
-      Compat (Word.Features.agreement t).index (Word.Features.agreement x).index
+      (Word.Features.agreement t).PhiCompat (Word.Features.agreement x)
 
 instance : DecidablePred (Fits r cs t)
-  | .all => inferInstanceAs (Decidable (Compat _ _))
+  | .all => inferInstanceAs (Decidable (Features.PhiCompat _ _))
   | .single _ => inferInstanceAs (Decidable (∃ x ∈ _, _))
 
 /-- A target on side `d` of the conjuncts fits the option `a` and no other of the options found,
