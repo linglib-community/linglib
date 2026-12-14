@@ -145,15 +145,12 @@ private theorem mem_iff_take_append_rtake [Finite L.SyntacticSemigroup]
   · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq (w := w.take N) (by simp; omega)
     obtain ⟨v, hv⟩ := exists_toList_toFreeMonoid_eq (w := (w.drop N).rdrop N) (by simp; omega)
     obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq (w := w.rtake N) (by simp; omega)
-    have hP := h.map_mul_map_eq L.toSyntacticSemigroup (w := p)
+    have hP := h.isIdempotentElem_map L.toSyntacticSemigroup (w := p)
       (by rw [← length_toList_toFreeMonoid, hp]; simp; omega)
-    have hS := h.map_mul_map_eq L.toSyntacticSemigroup (w := s)
+    have hS := h.isIdempotentElem_map L.toSyntacticSemigroup (w := s)
       (by rw [← length_toList_toFreeMonoid, hs]; simp; omega)
     have key : L.toSyntacticSemigroup (p * v * s) = L.toSyntacticSemigroup (p * s) := by
-      simp only [map_mul]
-      conv_lhs => rw [← hS (L.toSyntacticSemigroup p)]
-      simp only [← mul_assoc]
-      rw [mul_assoc (L.toSyntacticSemigroup p), hP]
+      simp only [map_mul, h.mul_mul_eq_mul hP hS]
     have hmem := Con.mem_iff_of_syntactic (toSyntacticSemigroup_eq_iff.1 key)
     simp only [mem_nonemptyWords, map_mul, FreeMonoid.toList_mul, hp, hv, hs] at hmem
     have hw' : w.take N ++ (w.drop N).rdrop N ++ w.rtake N = w := by

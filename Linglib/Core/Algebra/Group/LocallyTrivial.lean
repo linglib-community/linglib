@@ -14,13 +14,15 @@ public import Mathlib.Algebra.Group.Prod
 /-!
 # Definite and locally trivial semigroups
 
-A semigroup is *definite* when each of its idempotents is a right zero, *reverse definite* when
-each is a left zero, and *locally trivial* when every idempotent `e` satisfies `e * s * e = e` for
-every `s`. Each class is closed under subsemigroups, products and quotients of finite semigroups.
-In a finite semigroup each condition is equivalent to an equation on long products: a product of at
-least `|S|` elements is a right zero, a left zero, or absorbs anything placed between two copies of
-it, and conversely for any bound. In this form the three classes recognize the definite, reverse
-definite and generalized definite languages.
+A semigroup is *definite* when each of its idempotents is a right zero, *reverse definite* when each
+is a left zero, and *locally trivial* when every idempotent `e` satisfies `e * s * e = e` for every
+`s`. Definite and reverse definite semigroups are also called *righty trivial* and *lefty trivial*;
+both kinds are locally trivial, and passing to the opposite semigroup exchanges them. Each class is
+closed under subsemigroups, products and quotients of finite semigroups. In a finite semigroup each
+condition is equivalent to an equation on long products: a product of at least `|S|` elements is a
+right zero, a left zero, or absorbs anything placed between two copies of it, and conversely for any
+bound. In this form the three classes recognize the definite, reverse definite and generalized
+definite languages.
 
 ## Main definitions
 
@@ -30,16 +32,14 @@ definite and generalized definite languages.
 
 ## Main results
 
+* `Semigroup.IsLocallyTrivial.mul_mul_eq_mul`: in a locally trivial semigroup, `e * s * f = e * f`
+  for idempotents `e` and `f`.
 * `Semigroup.IsDefinite.isRightZero_map`, `Semigroup.IsReverseDefinite.isLeftZero_map`,
   `Semigroup.IsLocallyTrivial.map_mul_map_eq`: in a finite semigroup of the class, a product of at
   least `|S|` elements satisfies the equation of the class.
 * `Semigroup.IsDefinite.of_isRightZero_map`, `Semigroup.IsReverseDefinite.of_isLeftZero_map`,
   `Semigroup.IsLocallyTrivial.of_map_mul_map_eq`: a semigroup whose products beyond some length
   satisfy the equation belongs to the class.
-
-## Implementation notes
-
-Pin calls definite semigroups *righty trivial* and reverse definite ones *lefty trivial*.
 
 ## References
 
@@ -70,6 +70,34 @@ def IsLocallyTrivial (S : Type*) [Semigroup S] : Prop :=
 theorem isDefinite_mulOpposite : IsDefinite Sᵐᵒᵖ ↔ IsReverseDefinite S :=
   ⟨fun h e he ↦ isRightZero_op.1 (h (.op e) (congrArg MulOpposite.op he)),
     fun h e he ↦ isRightZero_op.2 (h e.unop (congrArg MulOpposite.unop he))⟩
+
+/-- A semigroup is definite exactly when its opposite is reverse definite. -/
+theorem isReverseDefinite_mulOpposite : IsReverseDefinite Sᵐᵒᵖ ↔ IsDefinite S :=
+  ⟨fun h e he ↦ isLeftZero_op.1 (h (.op e) (congrArg MulOpposite.op he)),
+    fun h e he ↦ isLeftZero_op.2 (h e.unop (congrArg MulOpposite.unop he))⟩
+
+/-- A semigroup is locally trivial exactly when its opposite is. -/
+theorem isLocallyTrivial_mulOpposite : IsLocallyTrivial Sᵐᵒᵖ ↔ IsLocallyTrivial S :=
+  ⟨fun h e he s ↦ MulOpposite.op_injective <| by
+      simpa [mul_assoc] using h (.op e) (congrArg MulOpposite.op he) (.op s),
+    fun h e he s ↦ MulOpposite.unop_injective <| by
+      simpa [mul_assoc] using h e.unop (congrArg MulOpposite.unop he) s.unop⟩
+
+/-- A definite semigroup is locally trivial. -/
+theorem IsDefinite.isLocallyTrivial (h : IsDefinite S) : IsLocallyTrivial S :=
+  fun e he s ↦ by rw [mul_assoc, h e he s, he.eq]
+
+/-- A reverse definite semigroup is locally trivial. -/
+theorem IsReverseDefinite.isLocallyTrivial (h : IsReverseDefinite S) : IsLocallyTrivial S :=
+  fun e he s ↦ by rw [h e he s, he.eq]
+
+/-- In a locally trivial semigroup, anything placed between two idempotents is absorbed,
+`e * s * f = e * f` ([pin-mfa], Proposition XI.4.17). -/
+theorem IsLocallyTrivial.mul_mul_eq_mul (h : IsLocallyTrivial S) {e f : S}
+    (he : IsIdempotentElem e) (hf : IsIdempotentElem f) (s : S) : e * s * f = e * f :=
+  calc e * s * f = e * s * (f * e * f) := by rw [h f hf e]
+    _ = e * (s * f) * e * f := by simp only [mul_assoc]
+    _ = e * f := by rw [h e he (s * f)]
 
 /-! ### Closure properties -/
 
@@ -174,19 +202,19 @@ theorem IsReverseDefinite.isLeftZero_map (h : IsReverseDefinite S) (hw : Nat.car
   rw [hw, mul_assoc, h e he y]
   exact (h e he).mul_left x
 
-/-- In a finite locally trivial semigroup, a product of at least `|S|` elements absorbs anything
-placed between two copies of it ([pin-mfa], Proposition XI.4.17). -/
-theorem IsLocallyTrivial.map_mul_map_eq (h : IsLocallyTrivial S) (hw : Nat.card S ≤ w.length)
-    (s : S) : f w * s * f w = f w := by
-  obtain ⟨x, e, y, he, hw⟩ := FreeSemigroup.exists_isIdempotentElem_map_eq_mul_mul f hw
-  rw [hw, show x * e * y * s * (x * e * y) = x * (e * (y * s * x) * e) * y by
-    simp only [mul_assoc], h e he]
-
+/-- In a finite locally trivial semigroup, a product of at least `|S|` elements is idempotent. -/
 theorem IsLocallyTrivial.isIdempotentElem_map (h : IsLocallyTrivial S)
     (hw : Nat.card S ≤ w.length) : IsIdempotentElem (f w) := by
   obtain ⟨x, e, y, he, hw⟩ := FreeSemigroup.exists_isIdempotentElem_map_eq_mul_mul f hw
   rw [IsIdempotentElem, hw, show x * e * y * (x * e * y) = x * (e * (y * x) * e) * y by
     simp only [mul_assoc], h e he]
+
+/-- In a finite locally trivial semigroup, a product of at least `|S|` elements absorbs anything
+placed between two copies of it ([pin-mfa], Proposition XI.4.17). -/
+theorem IsLocallyTrivial.map_mul_map_eq (h : IsLocallyTrivial S) (hw : Nat.card S ≤ w.length)
+    (s : S) : f w * s * f w = f w :=
+  have he := h.isIdempotentElem_map f hw
+  (h.mul_mul_eq_mul he he s).trans he
 
 end LongProducts
 
