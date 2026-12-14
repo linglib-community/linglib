@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.InformationTheory.Entropy.Surprisal
 public import Linglib.Core.InformationTheory.BinaryEntropy
-public import Linglib.Core.Topology.UnitInterval
 public import Linglib.Data.Examples.BergenGoodman2015
 public import Linglib.Data.Examples.Readers
 public import Linglib.Pragmatics.RSA.Literal
@@ -396,7 +395,8 @@ theorem L0_of_bob {u a : Utterance} (hu : u = .bobWent ∨ u = .BOB_went) (ha : 
   simp only [L0, listener_apply_singleton]
   rcases hu with rfl | rfl <;> cases a <;>
     simp_all [Measure.comp_apply_singleton, truthful_apply_singleton, sum_univ_utt, sum_univ_mean,
-      N_apply_singleton, lit, slip, rate, one_add_one_eq_two, ENNReal.div_eq_inv_mul]
+      N_apply_singleton, lit, slip, rate, one_add_one_eq_two, ENNReal.div_eq_inv_mul,
+      ← ENNReal.coe_add]
 
 -- A speaker who knows that only Bob went weighs a sentence about Bob by half the exponential of
 -- minus the entropy of its channel.
