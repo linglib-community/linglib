@@ -39,11 +39,7 @@ posterior under its row, which on an input distribution of positive mass everywh
 measure tilted](##InformationTheory.blahutArimoto_eq_tilted) by that exponent. By the Gibbs
 variational principle the capacity-achieving input distributions of positive mass everywhere [are
 exactly](##InformationTheory.eq_channelCapacity_iff_eq_tilted) these tilts, that is, [the fixed
-points](##InformationTheory.eq_blahutArimoto_iff) of the update among them, and at such a fixed
-point every row lies at divergence exactly the capacity from the output marginal. An input of mass
-zero that shares an output with the inputs in use [keeps mass
-zero](##InformationTheory.blahutArimoto_apply_singleton_eq_zero), so the characterization of the
-fixed points is confined to input distributions of positive mass everywhere.
+points](##InformationTheory.eq_blahutArimoto_iff) of the update among them.
 
 ## References
 
@@ -149,12 +145,6 @@ theorem measureMutualInfo_compProd_deterministic {f : C → W} (hf : Measurable 
 theorem measureMutualInfo_compProd_le_log_card : Im[μ ⊗ₘ κ] ≤ log (Fintype.card W) :=
   (measureMutualInfo_le_measureEntropy_snd _).trans (measureEntropy_le_log_card _)
 
-theorem channelCapacity_le_log_card : channelCapacity κ ≤ log (Fintype.card W) :=
-  Real.iSup_le (fun μ ↦ measureMutualInfo_compProd_le_log_card κ μ) (log_natCast_nonneg _)
-
-theorem channelCapacity_nonneg : 0 ≤ channelCapacity κ :=
-  Real.iSup_nonneg fun _ ↦ measureMutualInfo_nonneg _
-
 theorem measureMutualInfo_compProd_le_channelCapacity : Im[μ ⊗ₘ κ] ≤ channelCapacity κ :=
   le_ciSup (f := fun μ : ProbabilityMeasure C ↦ Im[(μ : Measure C) ⊗ₘ κ])
     ⟨log (Fintype.card W), by
@@ -244,13 +234,6 @@ instance : IsProbabilityMeasure (blahutArimoto κ μ) := by
   exact Kernel.isProbabilityMeasure_ofWeights ⟨c, Measure.geomMean_ne_zero fun w hw ↦
     (posterior_apply_singleton_ne_zero_iff κ μ (Measure.comp_apply_singleton_ne_zero κ μ hc hw)
       c).2 ⟨hc, hw⟩⟩ fun _ ↦ Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _
-
-omit [Fintype W] in
-/-- An input of mass zero that shares an output with the inputs in use keeps mass zero. -/
-theorem blahutArimoto_apply_singleton_eq_zero {c : C} (hc : μ {c} = 0) {w : W}
-    (hw : κ c {w} ≠ 0) (hμw : (κ ∘ₘ μ) {w} ≠ 0) : blahutArimoto κ μ {c} = 0 :=
-  Kernel.ofWeights_apply_singleton_eq_zero (Measure.geomMean_eq_zero_of_apply_eq_zero hw
-    (by rw [posterior_apply_singleton κ μ hμw, hc, zero_mul, ENNReal.zero_div]))
 
 /-- On an input distribution of positive mass everywhere, the Blahut–Arimoto update is the
 counting measure tilted by each input's expected log posterior. -/
@@ -342,13 +325,6 @@ point of the Blahut–Arimoto update ([blahut-1972], [arimoto-1972]). -/
 theorem eq_blahutArimoto_iff (hμ : ∀ c, μ {c} ≠ 0) :
     Im[μ ⊗ₘ κ] = channelCapacity κ ↔ μ = blahutArimoto κ μ := by
   rw [blahutArimoto_eq_tilted κ μ hμ, ← eq_channelCapacity_iff_eq_tilted κ μ, and_iff_left hμ]
-
-theorem toReal_klDiv_eq_channelCapacity (hμ : ∀ c, μ {c} ≠ 0)
-    (h : Im[μ ⊗ₘ κ] = channelCapacity κ) (c : C) :
-    (klDiv (κ c) (κ ∘ₘ μ)).toReal = channelCapacity κ := by
-  have hD := toReal_klDiv_of_eq_tilted κ μ ((eq_channelCapacity_iff_eq_tilted κ μ).1 ⟨h, hμ⟩)
-  rw [← h, measureMutualInfo_compProd, Finset.sum_congr rfl fun c _ ↦ by rw [hD c],
-    ← Finset.sum_mul, sum_measureReal_singleton, Finset.coe_univ, probReal_univ, one_mul, hD c]
 
 end BlahutArimoto
 
