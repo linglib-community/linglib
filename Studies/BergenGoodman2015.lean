@@ -16,8 +16,11 @@ over the channel.
 
 A sentence fragment has no literal meaning, yet the literal listener reads "Bob" as Bob having gone
 at every positive deletion rate, since only the deletion of a sentence's predicate produces the
-fragment; without noise she never hears it and has no reading for it. The speaker utters the
-sentence for her meaning, so the pragmatic listener reads the fragment as the literal listener
+fragment; without noise she never hears it and has no reading for it. A speaker who knows who went
+utters the fragment for her meaning exactly when the deletion rate is positive. Since the fragment
+and the full sentence both reach the listener's reading, she chooses between them by their costs
+alone: her odds of the fragment are $\exp (C(\text{full}) - C(\text{fragment}))$ at every rate
+strictly between zero and one. The pragmatic listener reads the fragment as the literal listener
 does.
 
 Stress lowers the rate at which a name is misheard. A speaker who knows that only Bob went prefers
@@ -26,13 +29,15 @@ of the knowledgeable speaker to the power `p`, and so less often whenever `p` is
 
 ## Implementation notes
 
-* Priors over meanings and intended utterances are uniform, the rationality is `1` and costs are
-  `0`.
+* Priors over meanings and intended utterances are uniform and the rationality is `1`. The
+  ellipsis results hold at every cost of the utterances; for prosody costs are `0`.
 * The paper's channel inserts, deletes and replaces words independently. Here an intended utterance
-  slips to at most one other, so each row of the channel is a Bernoulli measure: the deletion of the
-  predicate for ellipsis, the replacement of one name by the other for prosody.
-* For ellipsis the speaker chooses among the full sentences, which are indexed by the meanings they
-  express, as in the paper's simplification.
+  slips to at most one other, so each row of the channel is a Bernoulli measure: the deletion of a
+  full sentence's predicate for ellipsis, the replacement of one name by the other for prosody. A
+  fragment has no predicate and reaches the listener intact, and a subject is never deleted, so
+  the speaker's odds of the fragment do not depend on the deletion rate.
+* For ellipsis the speaker chooses among the full sentences and their fragments. A fragment is true
+  at no meaning, so the truthful speaker of the literal listener never intends one.
 * Prosody is perceived without noise, so the stressed and unstressed forms have separate channels.
   Any stressed rate below an unstressed rate of at most a half gives the results, not only the
   paper's half. The conjunction is never misheard and never stressed.
@@ -45,7 +50,6 @@ of the knowledgeable speaker to the power `p`, and so less often whenever `p` is
 
 ## TODO
 
-* The speaker's use of fragments needs utterance costs.
 * The listener's exhaustive reading of stress needs her inference over the speaker's observations,
   whose distribution the paper does not give.
 
@@ -78,7 +82,7 @@ inductive Meaning
 
 instance : MeasurableSpace Meaning := ⊤
 
-/-- A perceived utterance is a full sentence "X went to the movies" or its subject alone. -/
+/-- An utterance is a full sentence "X went to the movies" or its subject alone. -/
 inductive Utterance
   | full (m : Meaning)
   | subject (m : Meaning)
@@ -86,9 +90,13 @@ inductive Utterance
 
 instance : MeasurableSpace Utterance := ⊤
 
-/-- The channel deletes the predicate of the intended sentence at rate `δ`. -/
-noncomputable def N (δ : I) : Kernel Meaning Utterance :=
-  Kernel.ofFunOfCountable fun m ↦ Ber(.subject m, .full m, δ)
+/-- Deleting the predicate of a sentence leaves its subject; a fragment has none to delete. -/
+def delete : Utterance → Utterance
+  | .full m | .subject m => .subject m
+
+/-- The channel deletes the predicate of the intended utterance at rate `δ`. -/
+noncomputable def N (δ : I) : Kernel Utterance Utterance :=
+  Kernel.ofFunOfCountable fun u ↦ Ber(delete u, u, δ)
 
 instance (δ : I) : IsMarkovKernel (N δ) :=
   inferInstanceAs (IsMarkovKernel (Kernel.ofFunOfCountable _))
@@ -96,102 +104,145 @@ instance (δ : I) : IsMarkovKernel (N δ) :=
 /-- The uniform prior over meanings. -/
 noncomputable abbrev μ : Measure Meaning := Measure.count
 
-/-- A full sentence is true exactly at the meaning it expresses. -/
-def lit (m : Meaning) : Set Meaning := {m}
+/-- A full sentence is true exactly at the meaning it expresses, and a fragment nowhere. -/
+def lit : Utterance → Set Meaning
+  | .full m => {m}
+  | .subject _ => ∅
 
-/-- The literal listener (eq. (6)) inverts the channel composed with a truthful speaker. -/
+/-- Eq. (6): The literal listener inverts the channel composed with a truthful speaker. -/
 noncomputable abbrev L0 (δ : I) : Kernel Utterance Meaning :=
   listener μ fun m ↦ N δ ∘ₘ truthful lit m
 
-/-- The speaker (eq. (7)), choosing among the full sentences. -/
-noncomputable abbrev S1 (δ : I) : Kernel Meaning Meaning :=
-  speaker 1 0 (geomPool (N δ) (L0 δ)) Measure.dirac
+/-- Eq. (7): The speaker, uttering a full sentence or its subject alone at the costs `C`. -/
+noncomputable abbrev S1 (δ : I) (C : Utterance → ℝ) : Kernel Meaning Utterance :=
+  speaker 1 C (geomPool (N δ) (L0 δ)) Measure.dirac
 
-/-- The pragmatic listener (eq. (8)) inverts the channel composed with the speaker. -/
-noncomputable abbrev L1 (δ : I) : Kernel Utterance Meaning :=
-  listener μ (N δ ∘ₖ S1 δ)
+/-- Eq. (8): The pragmatic listener inverts the channel composed with the speaker. -/
+noncomputable abbrev L1 (δ : I) (C : Utterance → ℝ) : Kernel Utterance Meaning :=
+  listener μ (N δ ∘ₖ S1 δ C)
 
 variable {δ : I}
 
-theorem N_apply_singleton (m : Meaning) (u : Utterance) :
-    N δ m {u} = if u = .full m then (unitInterval.toNNReal (σ δ) : ℝ≥0∞) else
+theorem N_full_apply_singleton (m : Meaning) (u : Utterance) :
+    N δ (.full m) {u} = if u = .full m then (unitInterval.toNNReal (σ δ) : ℝ≥0∞) else
       if u = .subject m then (unitInterval.toNNReal δ : ℝ≥0∞) else 0 := by
   classical
   rw [N, Kernel.ofFunOfCountable_apply, bernoulliMeasure_apply _ (.singleton u)]
-  rcases u with m' | m' <;> by_cases h : m' = m <;> simp [h, eq_comm]
+  rcases u with m' | m' <;> by_cases h : m' = m <;> simp [h, eq_comm, delete]
 
--- Each meaning has one sentence, so the literal listener decodes the channel.
-theorem L0_eq_listener : L0 δ = listener μ (N δ) := by
+theorem N_subject (m : Meaning) : N δ (.subject m) = Measure.dirac (.subject m) := by
+  simp [N, delete]
+
+-- Each meaning has one true sentence, so the literal listener decodes the channel from it.
+theorem L0_eq_listener : L0 δ = listener μ ((N δ).comap Utterance.full .of_discrete) := by
   refine congrArg (listener μ) (funext fun m ↦ ?_)
-  rw [truthful, show {m' | m ∈ lit m'} = {m} by ext; simp [lit, eq_comm],
+  rw [truthful, show {u | m ∈ lit u} = {.full m} by ext u; cases u <;> simp [lit, eq_comm],
     Measure.restrict_singleton, Measure.count_singleton, one_smul, Measure.dirac_bind
-    (Kernel.measurable _)]
+    (Kernel.measurable _), Kernel.comap_apply]
 
 private theorem listener_eq_dirac {κ : Kernel Meaning Utterance} {u : Utterance} {m : Meaning}
-    {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : c ≠ ∞) (h : ∀ w, κ w {u} = if w = m then c else 0) :
+    (h0 : κ m {u} ≠ 0) (hfin : κ m {u} ≠ ∞) (h : ∀ w ≠ m, κ w {u} = 0) :
     listener μ κ u = Measure.dirac m := by
-  have hmarg : (κ ∘ₘ μ) {u} = c := by
-    rw [Measure.comp_apply_singleton]
-    simp [h]
+  have hmarg : (κ ∘ₘ μ) {u} = κ m {u} := by
+    rw [Measure.comp_apply_singleton, Finset.sum_eq_single m (fun w _ hw ↦ by simp [h w hw])
+      (by simp)]
+    simp
   refine Measure.ext_of_singleton fun w ↦ ?_
-  rw [listener_apply_singleton_eq_div, hmarg, h, Measure.dirac_apply' _ (.singleton w)]
+  rw [listener_apply_singleton_eq_div, hmarg, Measure.dirac_apply' _ (.singleton w)]
   by_cases hw : w = m
   · subst hw
-    simp [ENNReal.div_self hc0 hc]
-  · simp [hw, Ne.symm hw]
+    simp [ENNReal.div_self h0 hfin]
+  · simp [h w hw, Ne.symm hw]
 
 /-- The literal listener reads a subject fragment as the meaning of the one sentence that deletes
 to it, at every positive deletion rate. -/
 theorem L0_subject (hδ : 0 < δ) (m : Meaning) : L0 δ (.subject m) = Measure.dirac m := by
   rw [L0_eq_listener]
-  refine listener_eq_dirac (c := unitInterval.toNNReal δ) ?_ ENNReal.coe_ne_top fun w ↦ ?_
-  · simpa [← NNReal.coe_eq_zero] using hδ.ne'
-  · by_cases h : w = m
-    · simp [N_apply_singleton, h]
-    · simp [N_apply_singleton, h, Ne.symm h]
+  refine listener_eq_dirac ?_ (by simp [N_full_apply_singleton]) fun w hw ↦ by
+    simp [N_full_apply_singleton, Ne.symm hw]
+  simpa [N_full_apply_singleton, ← NNReal.coe_eq_zero] using hδ.ne'
 
 -- Without noise a fragment is never perceived, so the literal listener has no reading for it.
 theorem L0_subject_zero (m : Meaning) : L0 0 (.subject m) = 0 :=
   Measure.ext_of_singleton fun w ↦ by
-    rw [L0_eq_listener, listener_apply_singleton_eq_zero (by simp [N_apply_singleton]),
+    rw [L0_eq_listener, listener_apply_singleton_eq_zero (by simp [N_full_apply_singleton]),
       FunLike.coe_zero, Pi.zero_apply]
 
 theorem L0_full (hδ : δ < 1) (m : Meaning) : L0 δ (.full m) = Measure.dirac m := by
   rw [L0_eq_listener]
-  refine listener_eq_dirac (c := unitInterval.toNNReal (σ δ)) ?_ ENNReal.coe_ne_top fun w ↦ ?_
-  · simpa [← NNReal.coe_eq_zero, sub_eq_zero] using fun h ↦ hδ.ne (Subtype.ext h.symm)
-  · by_cases h : w = m
-    · simp [N_apply_singleton, h]
-    · simp [N_apply_singleton, h, Ne.symm h]
+  refine listener_eq_dirac ?_ (by simp [N_full_apply_singleton]) fun w hw ↦ by
+    simp [N_full_apply_singleton, Ne.symm hw]
+  simpa [N_full_apply_singleton, ← NNReal.coe_eq_zero, sub_eq_zero] using
+    fun h ↦ hδ.ne (Subtype.ext h.symm)
+
+-- A fragment reaches the listener intact, so the speaker weighs it by the literal listener's
+-- reading.
+theorem geomPool_subject (m : Meaning) :
+    geomPool (N δ) (L0 δ) (.subject m) = L0 δ (.subject m) :=
+  Measure.ext_of_singleton fun w ↦ by
+    rw [geomPool_apply_singleton, N_subject, Measure.geomMean_dirac]
+
+/-- The speaker utters the fragment for her meaning exactly when the deletion rate is positive. -/
+theorem S1_subject_ne_zero_iff (C : Utterance → ℝ) (m : Meaning) :
+    S1 δ C m {.subject m} ≠ 0 ↔ 0 < δ := by
+  rw [Ne, S1, speaker_apply_singleton_eq_zero_iff one_pos, geomPool_subject]
+  rcases eq_or_lt_of_le (unitInterval.nonneg' : 0 ≤ δ) with rfl | hδ
+  · simp [L0_subject_zero]
+  · simp [L0_subject hδ, hδ]
 
 section
 
 variable (hδ₀ : 0 < δ) (hδ₁ : δ < 1)
 include hδ₀ hδ₁
 
--- Every perception of a sentence, whole or fragment, recovers its meaning.
-theorem geomPool_N_L0 : geomPool (N δ) (L0 δ) = Measure.dirac := by
-  funext m
-  refine Measure.ext_of_singleton fun w ↦ ?_
+-- Every perception of a full sentence recovers its meaning.
+theorem geomPool_full (m : Meaning) : geomPool (N δ) (L0 δ) (.full m) {m} = 1 := by
   rw [geomPool_apply_singleton]
   refine Measure.geomMean_of_forall_eq fun u hu ↦ ?_
   rcases u with m' | m' <;> by_cases h : m' = m <;>
-    simp_all [N_apply_singleton, L0_full hδ₁, L0_subject hδ₀]
+    simp_all [N_full_apply_singleton, L0_full hδ₁, L0_subject hδ₀]
 
--- The speaker utters the sentence for her meaning.
-theorem S1_eq_id : S1 δ = Kernel.id := by
-  ext1 w
-  rw [S1, geomPool_N_L0 hδ₀ hδ₁, speaker_dirac_eq_ofWeights, Kernel.id_apply]
-  exact Kernel.ofWeights_apply_eq_dirac (by simp) (by simp) fun m h ↦ by
-    simp [h, Measure.dirac_apply']
+-- The speaker never utters a sentence or a fragment about another meaning.
+theorem S1_apply_eq_zero {w m : Meaning} (hw : w ≠ m) (C : Utterance → ℝ) :
+    S1 δ C w {.full m} = 0 ∧ S1 δ C w {.subject m} = 0 := by
+  have hb : Measure.dirac w {w} ≠ 0 := by simp
+  refine ⟨speaker_apply_singleton_eq_zero one_pos hb ?_,
+    speaker_apply_singleton_eq_zero one_pos hb (by simp [geomPool_subject, L0_subject hδ₀, hw])⟩
+  rw [geomPool_apply_singleton]
+  refine Measure.geomMean_eq_zero_of_apply_eq_zero (a := .full m) ?_ (by simp [L0_full hδ₁, hw])
+  simpa [N_full_apply_singleton, ← NNReal.coe_eq_zero, sub_eq_zero] using
+    fun h ↦ hδ₁.ne (Subtype.ext h.symm)
 
-theorem L1_eq_L0 : L1 δ = L0 δ := by
-  rw [L1, S1_eq_id hδ₀ hδ₁, Kernel.comp_id, L0_eq_listener]
+-- The speaker's odds of the fragment against the full sentence are set by the costs alone.
+theorem S1_subject_div_full (C : Utterance → ℝ) (m : Meaning) :
+    (S1 δ C m).real {.subject m} / (S1 δ C m).real {.full m} =
+      exp (C (.full m) - C (.subject m)) := by
+  rw [S1, speaker_real_singleton_div zero_le_one fun w hw ↦ ?_, Measure.geomMean_dirac,
+    Measure.geomMean_dirac, geomPool_subject, L0_subject hδ₀, geomPool_full hδ₀ hδ₁]
+  · simp [Measure.dirac_apply_of_mem (Set.mem_singleton m)]
+  · obtain rfl : m = w := by simpa [Measure.dirac_apply'] using hw
+    simp [geomPool_full hδ₀ hδ₁]
 
-/-- The pragmatic listener reads a subject fragment as the literal listener does, at every deletion
-rate strictly between zero and one. -/
-theorem L1_subject (m : Meaning) : L1 δ (.subject m) = Measure.dirac m := by
-  rw [L1_eq_L0 hδ₀ hδ₁, L0_subject hδ₀]
+/-- The pragmatic listener reads a subject fragment as the meaning of the one sentence that deletes
+to it, at every deletion rate strictly between zero and one. -/
+theorem L1_subject (C : Utterance → ℝ) (m : Meaning) : L1 δ C (.subject m) = Measure.dirac m := by
+  have hsum (w : Meaning) : (N δ ∘ₖ S1 δ C) w {.subject m} =
+      ∑ u, N δ u {.subject m} * S1 δ C w {u} := by
+    rw [Kernel.comp_apply' _ _ _ (.singleton _), lintegral_fintype]
+  refine listener_eq_dirac ?_ (measure_ne_top _ _) fun w hw ↦ ?_
+  · rw [hsum]
+    intro h
+    refine (S1_subject_ne_zero_iff C m).2 hδ₀ ?_
+    simpa [N_subject] using Finset.sum_eq_zero_iff.1 h (.subject m) (Finset.mem_univ _)
+  · rw [hsum]
+    refine Finset.sum_eq_zero fun u _ ↦ ?_
+    rcases u with m' | m' <;> by_cases h : m' = m
+    · subst h
+      simp [(S1_apply_eq_zero hδ₀ hδ₁ hw C).1]
+    · simp [N_full_apply_singleton, Ne.symm h]
+    · subst h
+      simp [(S1_apply_eq_zero hδ₀ hδ₁ hw C).2]
+    · simp [N_subject, Measure.dirac_apply', h]
 
 end
 
@@ -207,14 +258,16 @@ def ofProposition : Examples.Proposition → Meaning
   | .bobWent => .bobWent
   | .nobodyWent => .nobodyWent
 
--- The pragmatic listener reads every fragment answer of the data as the proposition it expresses.
-theorem L1_fragment_rows (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
+-- The speaker utters every fragment answer of the data for the proposition it expresses, and the
+-- pragmatic listener reads it as that proposition.
+theorem fragment_rows (hδ₀ : 0 < δ) (hδ₁ : δ < 1) (C : Utterance → ℝ) :
     ∀ x : Examples.Example, ∀ n ∈ x.fragment, ∀ m ∈ x.proposition,
-      L1 δ (.subject (ofName n)) = Measure.dirac (ofProposition m) := by
+      S1 δ C (ofProposition m) {.subject (ofName n)} ≠ 0 ∧
+        L1 δ C (.subject (ofName n)) = Measure.dirac (ofProposition m) := by
   intro x n hn m hm
   cases x <;> simp [Examples.Example.fragment, Examples.Example.proposition] at hn hm
   subst hn hm
-  exact L1_subject hδ₀ hδ₁ _
+  exact ⟨(S1_subject_ne_zero_iff C _).2 hδ₀, L1_subject hδ₀ hδ₁ C _⟩
 
 end Ellipsis
 
@@ -392,8 +445,8 @@ theorem stressOdds_onlyBob :
   rw [mul_div_mul_left _ _ (by simp), ← exp_sub]
   ring_nf
 
-/-- The odds with which a speaker who believes with credence `p` that only Bob went stresses "Bob"
-are the odds of a speaker who knows it, to the power `p`. -/
+-- The odds with which a speaker who believes with credence `p` that only Bob went stresses "Bob"
+-- are the odds of a speaker who knows it, to the power `p`.
 theorem stressOdds_bobAtLeast :
     stressOdds ε ε' p .bobAtLeast = stressOdds ε ε' p .onlyBob ^ (p : ℝ) := by
   rw [stressOdds, stressOdds, S1, speaker_real_singleton_div zero_le_one
