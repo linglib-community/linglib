@@ -5,8 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Feature.Basic
-
 /-!
 # Voice heads
 
@@ -15,21 +13,18 @@ takes, as Kratzer proposed. Alexiadou, Anagnostopoulou and Schäfer classify the
 dimensions. Thematic Voice introduces an external-argument variable with an instruction for
 interpreting it, and expletive Voice introduces none. Active Voice bears a D-feature and projects
 a specifier, and non-active Voice does not, so that its variable, if any, is existentially bound.
-A head here carries two variables, each optional: its argument, which a DP in
-its specifier saturates, and its implicit argument, which it binds existentially. Every cell of the
-typology has [at most one of them](##Minimalist.Voice.Head.AtMostOneVariable); a head with both is
-a Voice head that introduces one argument and leaves another implicit. A head may also check the
-accusative Case that v otherwise checks, and carry Agree features. It has a value besides its
-variables, active or non-active by default, which a flavor of Voice such as the reflexive
-overrides. Heads are ordered by subsumption: one lies below another when the two share their
-value and variables and the other bears every D-feature, Case and Agree feature it does. D is
-thus privative, and [a head that only lacks D does not clash with one that has
-it](##Minimalist.Voice.Head.compat_iff), while two values do.
+A head here carries two variables, each optional: its argument, which a DP in its specifier
+saturates, and its implicit argument, which it binds existentially. Every cell of the typology has
+[at most one of them](##Minimalist.Voice.Head.AtMostOneVariable); a head with both is a Voice
+head that introduces one argument and leaves another implicit. A head may also check the
+accusative Case that v otherwise checks. It has a value besides its variables, active or
+non-active by default, which a flavor of Voice such as the reflexive overrides, and two heads with
+different values clash under ellipsis.
 
 ## Main definitions
 
 * `Minimalist.Voice.Value`: the values of a Voice head.
-* `Minimalist.Voice.Head`: a Voice head, its variables with its Case checking, features and value.
+* `Minimalist.Voice.Head`: a Voice head, its variables with its D-feature, Case checking and value.
 * `Minimalist.Voice.Head.IsThematic`, `Minimalist.Voice.Head.AssignsTheta`,
   `Minimalist.Voice.Head.IsPhasal`: the predicates on a head.
 * `Minimalist.Voice.agentive`, `Minimalist.Voice.anticausative`, `Minimalist.Voice.middle`,
@@ -105,8 +100,6 @@ structure Head where
   /-- Checks the accusative Case that v otherwise checks, as [collins-2005]'s passive Voice
   does. -/
   checksCase : Bool := false
-  /-- Agree-relevant features (e.g. [uOblique] for Mam *=(y)a'*). -/
-  features : FeatureBundle := ⊥
   /-- The value, active or non-active as the head bears D unless a flavor overrides it. -/
   value : Value := if hasD then .active else .nonActive
   deriving DecidableEq, Repr
@@ -156,55 +149,6 @@ instance : Decidable v.AtMostOneVariable := inferInstanceAs (Decidable (_ ∨ _)
 theorem AssignsTheta.isThematic {v : Head} (h : v.AssignsTheta) : v.IsThematic := .inl h
 
 theorem IsPhasal.assignsTheta {v : Head} (h : v.IsPhasal) : v.AssignsTheta := h.1
-
-/-! ### Subsumption -/
-
-/-- One head lies below another when the two share their multivalued features and the other bears
-every privative feature it does. The value and the two variables are multivalued. `Bool`, ordered
-with `false` below `true`, is what privative means: a D-feature or Case checking is absent or
-present, and never clashes. -/
-instance : PartialOrder Head where
-  le v w := v.value = w.value ∧ v.argument = w.argument ∧
-    v.implicitArgument = w.implicitArgument ∧ v.hasD ≤ w.hasD ∧ v.checksCase ≤ w.checksCase ∧
-      v.features ≤ w.features
-  le_refl _ := ⟨rfl, rfl, rfl, le_rfl, le_rfl, le_rfl⟩
-  le_trans _ _ _ h₁ h₂ := ⟨h₁.1.trans h₂.1, h₁.2.1.trans h₂.2.1, h₁.2.2.1.trans h₂.2.2.1,
-    h₁.2.2.2.1.trans h₂.2.2.2.1, h₁.2.2.2.2.1.trans h₂.2.2.2.2.1, h₁.2.2.2.2.2.trans h₂.2.2.2.2.2⟩
-  le_antisymm _ _ h₁ h₂ := Head.ext h₁.2.1 h₁.2.2.1 (h₁.2.2.2.1.antisymm h₂.2.2.2.1)
-    (h₁.2.2.2.2.1.antisymm h₂.2.2.2.2.1) (h₁.2.2.2.2.2.antisymm h₂.2.2.2.2.2) h₁.1
-
-theorem le_iff {v w : Head} : v ≤ w ↔ v.value = w.value ∧ v.argument = w.argument ∧
-    v.implicitArgument = w.implicitArgument ∧ v.hasD ≤ w.hasD ∧ v.checksCase ≤ w.checksCase ∧
-      v.features ≤ w.features := .rfl
-
-/-- `v` with the privative features of `w` added and the Agree features `f`. -/
-def join (v w : Head) (f : FeatureBundle) : Head :=
-  { v with hasD := v.hasD ⊔ w.hasD, checksCase := v.checksCase ⊔ w.checksCase, features := f }
-
-/-- Heads that share their multivalued features unify to the head with the privative features
-of both and the unification of their Agree features. -/
-theorem isLUB_join {v w : Head} {f : FeatureBundle} (hv : v.value = w.value)
-    (ha : v.argument = w.argument) (hi : v.implicitArgument = w.implicitArgument)
-    (hf : IsLUB {v.features, w.features} f) : IsLUB {v, w} (join v w f) := by
-  obtain ⟨hvf, hwf, hf'⟩ := isLUB_pair_iff_forall_le.1 hf
-  exact isLUB_pair_iff_forall_le.2 ⟨⟨rfl, rfl, rfl, le_sup_left, le_sup_left, hvf⟩,
-    ⟨hv.symm, ha.symm, hi.symm, le_sup_right, le_sup_right, hwf⟩, fun u hvu hwu ↦
-    ⟨hvu.1, hvu.2.1, hvu.2.2.1, sup_le hvu.2.2.2.1 hwu.2.2.2.1,
-      sup_le hvu.2.2.2.2.1 hwu.2.2.2.2.1, hf' _ hvu.2.2.2.2.2 hwu.2.2.2.2.2⟩⟩
-
-/-- Two heads clash exactly when they differ in a multivalued feature or their Agree features
-clash: a head that only lacks D or Case checking clashes with nothing. -/
-theorem compat_iff {v w : Head} : Compat v w ↔ v.value = w.value ∧ v.argument = w.argument ∧
-    v.implicitArgument = w.implicitArgument ∧ Compat v.features w.features := by
-  refine ⟨fun ⟨u, hu⟩ ↦ ?_, fun ⟨h₁, h₂, h₃, b, hb⟩ ↦ ?_⟩
-  · obtain ⟨hv, hw⟩ := mem_upperBounds_pair.1 hu
-    exact ⟨hv.1.trans hw.1.symm, hv.2.1.trans hw.2.1.symm, hv.2.2.1.trans hw.2.2.1.symm,
-      .of_le hv.2.2.2.2.2 hw.2.2.2.2.2⟩
-  · obtain ⟨hvb, hwb⟩ := mem_upperBounds_pair.1 hb
-    exact .of_le (u := join v w b) ⟨rfl, rfl, rfl, le_sup_left, le_sup_left, hvb⟩
-      ⟨h₁.symm, h₂.symm, h₃.symm, le_sup_right, le_sup_right, hwb⟩
-
-instance (v w : Head) : Decidable (Compat v w) := decidable_of_iff _ compat_iff.symm
 
 end Head
 
