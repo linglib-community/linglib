@@ -1,0 +1,742 @@
+{
+  "features": [
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Construction",
+      "doc": "The clause type the paper assigns the example.",
+      "levels": [
+        {
+          "name": "transitive",
+          "label": "transitive",
+          "doc": "a transitive clause, with an agent and a theme"
+        },
+        {
+          "name": "unaccusative",
+          "label": "unaccusative",
+          "doc": "an underived unaccusative, its sole argument a theme"
+        },
+        {
+          "name": "unergative",
+          "label": "unergative",
+          "doc": "an unergative, its sole argument an agent"
+        },
+        {
+          "name": "antipassive",
+          "label": "antipassive",
+          "doc": "an antipassive, with no theme"
+        },
+        {
+          "name": "passive",
+          "label": "passive",
+          "doc": "a passive, its theme the subject"
+        }
+      ]
+    },
+    {
+      "key": "voice",
+      "lean": "voice",
+      "type": "Voice",
+      "doc": "The v/Voice head of the clause, by the paper's table of Mam Voice heads.",
+      "levels": [
+        {
+          "name": "agentive",
+          "label": "AGT",
+          "doc": "agentive Voice, the suffix -n"
+        },
+        {
+          "name": "passiveVt",
+          "label": "-Vt",
+          "doc": "the passive -Vt"
+        },
+        {
+          "name": "passiveJ",
+          "label": "-j",
+          "doc": "the causer passive -j"
+        },
+        {
+          "name": "passiveNjtz",
+          "label": "-njtz",
+          "doc": "the causer passive -njtz"
+        },
+        {
+          "name": "passiveBaj",
+          "label": "-b'aj",
+          "doc": "the passive -b'aj"
+        },
+        {
+          "name": "unaccusative",
+          "label": "UNAC",
+          "doc": "unaccusative Voice, with no morph"
+        }
+      ]
+    },
+    {
+      "key": "directional",
+      "lean": "directional",
+      "type": "Directional",
+      "doc": "Whether the verbal complex has a directional.",
+      "levels": [
+        {
+          "name": "present",
+          "label": "present",
+          "doc": "a directional precedes the verb"
+        },
+        {
+          "name": "absent",
+          "label": "absent",
+          "doc": "no directional"
+        }
+      ]
+    },
+    {
+      "key": "variety",
+      "lean": "variety",
+      "type": "Variety",
+      "doc": "The variety of Mam the example is from.",
+      "levels": [
+        {
+          "name": "sanJuanAtitan",
+          "label": "SJA",
+          "doc": "San Juan Atitán Mam"
+        },
+        {
+          "name": "todosSantos",
+          "label": "TS",
+          "doc": "Todos Santos Cuchumatán Mam"
+        },
+        {
+          "name": "ixtahuacan",
+          "label": "Ixt",
+          "doc": "San Ildefonso Ixtahuacán Mam"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the source on directionals across verb classes and voices."
+  },
+  "examples": [
+    {
+      "id": "elkinsroyerscott2026_11a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(11a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma chn= ajqel-n=i.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["chn=", "B1SG="], ["ajqel-n=i", "run-AP=DA"]
+      ],
+      "translation": "I ran.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "unergative"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_11b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(11b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma chn= el ajqel-n=i.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["chn=", "B1SG="], ["el", "DIR:out"], ["ajqel-n=i", "run-AP=DA"]
+      ],
+      "translation": "I ran out.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "unergative"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_14b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ tzaj t-laq'o-'n Xwan jun xkoy.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["tzaj", "DIR:come"], ["t-laq'o-'n", "A2/3SG-buy-DS"],
+        ["Xwan", "Xwan"], ["jun", "one"], ["xkoy", "tomato"]
+      ],
+      "translation": "Xwan bought a tomato.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "SJA"]
+      ],
+      "comment": "Printed with the attribution (SJA Mam; Scott 2023: 76).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_14b_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ t-laq'o-'n Xwan jun xkoy.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["t-laq'o-'n", "A2/3SG-buy-DS"], ["Xwan", "Xwan"],
+        ["jun", "one"], ["xkoy", "tomato"]
+      ],
+      "translation": "Xwan bought a tomato.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "The variant without the directional, marked *. Printed with the attribution (SJA Mam; Scott 2023: 76).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_15",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(15)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ w-il xuuj.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["w-il", "A1SG-see"], ["xuuj", "woman"]
+      ],
+      "translation": "I saw the woman.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "TS"]
+      ],
+      "comment": "Repeated as (42).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_15_dir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(15)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ xi' w-il xuuj.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["xi'", "DIR:go"], ["w-il", "A1SG-see"], ["xuuj", "woman"]
+      ],
+      "translation": "I saw the woman.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [
+        {"form": "Ma ∅ tzaj w-il xuuj.", "judgment": "ungrammatical"},
+        {"form": "Ma ∅ kub' w-il xuuj.", "judgment": "ungrammatical"}
+      ],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "TS"]
+      ],
+      "comment": "The source prints the directionals as a set, {*xi', *tzaj, *kub'...}.",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_17",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(17)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma qo scha-n=i.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["qo", "1PL"], ["scha-n=i", "play-AP=DA"]
+      ],
+      "translation": "We played.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "unergative"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_18",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(18)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ kub' pax xk'utz'ib'il.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["kub'", "DIR:down"], ["pax", "break"],
+        ["xk'utz'ib'il", "computer"]
+      ],
+      "translation": "The computer broke.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "unaccusative"],
+        ["voice", "UNAC"],
+        ["directional", "present"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_18_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(18)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ pax xk'utz'ib'il.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["pax", "break"], ["xk'utz'ib'il", "computer"]
+      ],
+      "translation": "The computer broke.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "unaccusative"],
+        ["voice", "UNAC"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_20a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(20a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ kub' b'uch-j vas.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["kub'", "DIR:down"], ["b'uch-j", "shatter-PASS"],
+        ["vas", "glass"]
+      ],
+      "translation": "The glass shattered.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-j"],
+        ["directional", "present"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_20a_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(20a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ b'uch-j vas.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["b'uch-j", "shatter-PASS"], ["vas", "glass"]
+      ],
+      "translation": "The glass shattered.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-j"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "The source prints the directional in parentheses without a star: optional.",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_20b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(20b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ kub' b'u'ch-an Pey vas.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["kub'", "DIR:down"], ["b'u'ch-an", "shatter-DS"],
+        ["Pey", "Pey"], ["vas", "glass"]
+      ],
+      "translation": "Pey shattered the glass.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_20b_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(20b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ b'u'ch-an Pey vas.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["b'u'ch-an", "shatter-DS"], ["Pey", "Pey"],
+        ["vas", "glass"]
+      ],
+      "translation": "Pey shattered the glass.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_35",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(35)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ tzaj t-xhq'e-'n Pegr Xwan.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["tzaj", "DIR:come"], ["t-xhq'e-'n", "A2/3SG-hug-DS"],
+        ["Pegr", "Pegr"], ["Xwan", "Xwan"]
+      ],
+      "translation": "Pedro hugged Juan.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "TS"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_35_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(35)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ t-xhq'e-'n Pegr Xwan.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["t-xhq'e-'n", "A2/3SG-hug-DS"], ["Pegr", "Pegr"],
+        ["Xwan", "Xwan"]
+      ],
+      "translation": "Pedro hugged Juan.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "TS"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_45a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(45a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma chin chmo-n-i.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["chin", "B1S"], ["chmo-n-i", "weave-AP=DA"]
+      ],
+      "translation": "I did some weaving.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "antipassive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_45b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(45b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "N=chin b'yo-n=i t-i=y ew.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["N=chin", "IPFV=B1SG"], ["b'yo-n=i", "hit-AP=DA"], ["t-i=y", "A2/3SG-RN:PAT=DA"],
+        ["ew", "yesterday"]
+      ],
+      "translation": "I was hitting you yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "antipassive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "SJA"]
+      ],
+      "comment": "Printed with the attribution (antipassive; SJA Mam; Scott 2023: 80).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_47a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(47a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ja xin xjaal e-∅-b'iyoo-n t-e jel b'alam.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ja", "DEM"], ["xin", "CLF"], ["xjaal", "man"], ["e-∅-b'iyoo-n", "COM-B2/3SG-kill-AP"],
+        ["t-e", "A2/3SG-RN"], ["jel", "CLF"], ["b'alam", "jaguar"]
+      ],
+      "translation": "It was the man who hit the jaguar",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "antipassive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "TS"]
+      ],
+      "comment": "The source brackets t-e jel b'alam as an oblique.",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_47b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(47b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "E ∅ kub' t-b'iyo-'n xin xjaal jel b'alam.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["E", "COM"], ["∅", "B2/3SG"], ["kub'", "DIR"], ["t-b'iyo-'n", "A2/3SG-kill-DS"],
+        ["xin", "CLF"], ["xjaal", "man"], ["jel", "CLF"], ["b'alam", "jaguar"]
+      ],
+      "translation": "The man killed the jaguar",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "TS"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_47b_noDir",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(47b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "E ∅ t-b'iyo-'n xin xjaal jel b'alam.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["E", "COM"], ["∅", "B2/3SG"], ["t-b'iyo-'n", "A2/3SG-kill-DS"], ["xin", "CLF"],
+        ["xjaal", "man"], ["jel", "CLF"], ["b'alam", "jaguar"]
+      ],
+      "translation": "The man killed the jaguar",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "absent"],
+        ["variety", "TS"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_48a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(48a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "E ∅ pj-eet q'a Miguel t-u'n xin xjaal.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["E", "COM"], ["∅", "B2/3SG"], ["pj-eet", "hit-PASS"], ["q'a", "CLF"], ["Miguel", "Miguel"],
+        ["t-u'n", "A2/3SG-by"], ["xin", "CLF"], ["xjaal", "man"]
+      ],
+      "translation": "Miguel was hit by the man",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-Vt"],
+        ["directional", "absent"],
+        ["variety", "TS"]
+      ],
+      "comment": "The source brackets t-u'n xin xjaal as an oblique.",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_48b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(48b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "E tz'=ok t-pju-'n xin xjaal q'a Miguel.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["E", "COM"], ["tz'=ok", "B2/3SG=DIR"], ["t-pju-'n", "A2/3SG-hit-DS"], ["xin", "CLF"],
+        ["xjaal", "man"], ["q'a", "CLF"], ["Miguel", "Miguel"]
+      ],
+      "translation": "The man hit Miguel",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "transitive"],
+        ["voice", "AGT"],
+        ["directional", "present"],
+        ["variety", "TS"]
+      ],
+      "comment": "The source labels the example active.",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_49a",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49a)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ juus-j chib'j t-u'n Mal.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["juus-j", "burn-PASS"], ["chib'j", "meat/food"],
+        ["t-u'n", "A2/3SG-by"], ["Mal", "Maria"]
+      ],
+      "translation": "The food was burnt by Maria.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-j"],
+        ["directional", "absent"],
+        ["variety", "Ixt"]
+      ],
+      "comment": "Translated with 'by accident'; t-u'n Mal is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 205).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_49b",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49b)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma ∅ tzeeq'a-njtz Cheep t-u'n Kyel.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma", "PROX"], ["∅", "B2/3SG"], ["tzeeq'a-njtz", "hit-PASS"], ["Cheep", "José"],
+        ["t-u'n", "A2/3SG-by"], ["Kyel", "Miguel"]
+      ],
+      "translation": "José was hit by Miguel.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-njtz"],
+        ["directional", "absent"],
+        ["variety", "Ixt"]
+      ],
+      "comment": "Translated with 'by accident'; t-u'n Kyel is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 203).",
+      "verified": "page-image"
+    },
+    {
+      "id": "elkinsroyerscott2026_50",
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(50)"},
+      "reportedIn": null,
+      "language": "mamm1241",
+      "primaryText": "Ma=a' ch-ex q'i-b'aj eky' t-u'n Mal.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ma=a'", "PROX=EMPH"], ["ch-ex", "B2/3PL-DIR:go"], ["q'i-b'aj", "take/bring-PASS"],
+        ["eky'", "hen"], ["t-u'n", "A2/3SG-by"], ["Mal", "Maria"]
+      ],
+      "translation": "María went to bring the hens.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "passive"],
+        ["voice", "-b'aj"],
+        ["directional", "present"],
+        ["variety", "Ixt"]
+      ],
+      "comment": "t-u'n Mal is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 207).",
+      "verified": "page-image"
+    }
+  ]
+}
