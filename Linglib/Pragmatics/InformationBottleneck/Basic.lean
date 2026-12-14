@@ -1,6 +1,8 @@
 module
 
-public import Linglib.Core.InformationTheory.ChannelCapacity
+public import Linglib.Core.InformationTheory.Entropy.CompProd
+public import Linglib.Core.Probability.Kernel.Posterior
+public import Linglib.Core.Probability.Kernel.Softmax
 public import Linglib.Core.InformationTheory.KullbackLeibler.Tilted
 public import Linglib.Core.Order.Pareto
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
@@ -263,14 +265,15 @@ private theorem absolutelyContinuous_decoder (hmeanings : ∀ m u, meanings m {u
 probability times `exp (−β D[m ‖ m̂_w])`, so that at `β > 0` a word whose interpretation rules
 out part of the meaning gets weight zero. -/
 noncomputable def ibUpdate (β : ℝ) : Kernel M W :=
-  Kernel.ofWeights fun m w ↦ (encoder ∘ₘ source) {w} *
-    EReal.exp (-(β * (klDiv (meanings m) (decoder meanings source encoder w) : EReal)))
+  Kernel.gibbs (encoder ∘ₘ source) fun m w ↦
+    -(β * (klDiv (meanings m) (decoder meanings source encoder w) : EReal))
 
 -- for meanings of full support every divergence is finite and the update is a tilt
 theorem ibUpdate_apply_eq_tilted (hmeanings : ∀ m u, meanings m {u} ≠ 0) (β : ℝ) (m : M) :
     ibUpdate meanings source encoder β m = (encoder ∘ₘ source).tilted
       fun w => -β * (klDiv (meanings m) (decoder meanings source encoder w)).toReal :=
   Kernel.ofWeights_apply_eq_tilted (encoder ∘ₘ source) fun w ↦ by
+    beta_reduce
     rw [← EReal.coe_ennreal_toReal (klDiv_ne_top
         (absolutelyContinuous_decoder meanings source encoder hmeanings m w) .of_finite),
       ← EReal.coe_mul, ← EReal.coe_neg, EReal.exp_coe, neg_mul]
@@ -408,9 +411,9 @@ theorem isIBOptimum_id (hρ : ∀ a, ρ {a} ≠ 0) {β : ℝ} (hβ : 0 < β) :
     rw [decoder, Kernel.id_comp, hpost]
   refine Kernel.ext fun m => ?_
   rw [Kernel.id_apply]
-  unfold ibUpdate
+  unfold ibUpdate Kernel.gibbs
   refine (Kernel.ofWeights_apply_eq_dirac (b₀ := m) ?_ ?_ fun w hwm => ?_).symm <;>
-    rw [Measure.id_comp, hdec, Kernel.id_apply]
+    beta_reduce <;> rw [Measure.id_comp, hdec, Kernel.id_apply]
   · simpa using hρ m
   · simp
   · have hac : ¬ Measure.dirac m ≪ Measure.dirac w := fun h => one_ne_zero <|

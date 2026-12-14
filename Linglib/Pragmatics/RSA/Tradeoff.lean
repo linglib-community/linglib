@@ -2,7 +2,7 @@ module
 
 public import Linglib.Pragmatics.RSA.Listener
 public import Linglib.Pragmatics.RSA.Speaker
-public import Linglib.Core.InformationTheory.ChannelCapacity
+public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.InformationTheory.Entropy.Basic
 public import Linglib.Core.InformationTheory.Entropy.Tilted
 public import Mathlib.Data.EReal.BigOperators
@@ -324,7 +324,7 @@ noncomputable def rateDistortion (S : Kernel M U) (L : Kernel U M) : EReal :=
 its utility. -/
 noncomputable def rateDistortionSpeaker (α : ℝ) (C : U → ℝ) (L : Kernel U M) (ρ : Measure U) :
     Kernel M U :=
-  Kernel.ofWeights fun m u ↦ ρ {u} * EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)
+  Kernel.gibbs ρ fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u
 
 omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
 theorem rateDistortion_eq_top {m : M} {u : U} (hα : 0 < α)
@@ -357,7 +357,7 @@ theorem rateDistortionSpeaker_eq_speaker {ρ : Measure U} [IsFiniteMeasure ρ] (
     (hρ : ∀ u, ρ {u} ≠ 0) :
     rateDistortionSpeaker α C L ρ =
       speaker α (fun u ↦ C u - Real.log (ρ.real {u}) / α) L Measure.dirac := by
-  rw [speaker_dirac_eq_ofWeights, rateDistortionSpeaker]
+  rw [speaker_dirac_eq_ofWeights, rateDistortionSpeaker, Kernel.gibbs]
   refine congrArg Kernel.ofWeights (funext₂ fun m u ↦ ?_)
   have h : -(α * (C u - Real.log (ρ.real {u}) / α)) = -(α * C u) + Real.log (ρ.real {u}) := by
     field_simp
@@ -367,29 +367,10 @@ theorem rateDistortionSpeaker_eq_speaker {ρ : Measure U} [IsFiniteMeasure ρ] (
     ENNReal.ofReal_mul (Real.exp_nonneg _), measureReal_def,
     ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
-private theorem rateDistortionSpeaker_apply_singleton_eq_zero {ρ : Measure U} {m : M} {u : U}
-    (h : ρ {u} = 0 ∨ (0 < α ∧ utility C L (Measure.dirac m) u = ⊥)) :
-    rateDistortionSpeaker α C L ρ m {u} = 0 :=
-  Kernel.ofWeights_apply_singleton_eq_zero
-    (w := fun m u ↦ ρ {u} * EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)) <| by
-    obtain h | ⟨hα, hV⟩ := h
-    · rw [h, zero_mul]
-    · rw [hV, EReal.coe_mul_bot_of_pos hα, EReal.exp_bot, mul_zero]
-
 omit [Fintype M] [Fintype U] [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
-private theorem weight_ne_top [IsFiniteKernel L] {ρ : Measure U} [IsFiniteMeasure ρ] (hα : 0 < α)
-    (m : M) (u : U) :
-    ρ {u} * EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u) ≠ ∞ :=
-  ENNReal.mul_ne_top (measure_ne_top _ _) (mt EReal.exp_eq_top_iff.1
-    (by simp [EReal.mul_ne_top, hα.le, utility_ne_top]))
-
-private theorem rateDistortionSpeaker_apply_singleton_ne_zero [IsFiniteKernel L] {ρ : Measure U}
-    [IsFiniteMeasure ρ] {m : M} {u : U} (hα : 0 < α) (hρ : ρ {u} ≠ 0)
-    (hV : utility C L (Measure.dirac m) u ≠ ⊥) : rateDistortionSpeaker α C L ρ m {u} ≠ 0 :=
-  Kernel.ofWeights_apply_singleton_ne_zero
-    (w := fun m u ↦ ρ {u} * EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u))
-    (mul_ne_zero hρ (mt EReal.exp_eq_zero_iff.1 (by simp [EReal.mul_ne_bot, utility_ne_top, hV])))
-    (weight_ne_top hα m)
+private theorem mul_utility_ne_top [IsFiniteKernel L] (hα : 0 < α) (m : M) (u : U) :
+    (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := by
+  simp [EReal.mul_ne_top, hα.le, utility_ne_top]
 
 private theorem rateDistortion_add_toReal_klDiv [IsProbabilityMeasure P] [IsMarkovKernel S]
     [IsFiniteKernel L] (ρ : Measure U) [IsProbabilityMeasure ρ] (hα : 0 < α)
@@ -400,7 +381,7 @@ private theorem rateDistortion_add_toReal_klDiv [IsProbabilityMeasure P] [IsMark
         Real.log (∑ u, (ρ {u} *
           EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal)) : ℝ) : EReal) := by
   have hρ (m : M) : S m ≪ ρ := Measure.absolutelyContinuous_of_singleton fun u hu ↦
-    hS m (rateDistortionSpeaker_apply_singleton_eq_zero (.inl hu))
+    hS m (Kernel.gibbs_apply_singleton_eq_zero (.inl hu))
   have hrow (m : M) : (klDiv (S m) ρ).toReal -
         ∑ u, (S m).real {u} * (α * (utility C L (Measure.dirac m) u).toReal) =
       (klDiv (S m) (rateDistortionSpeaker α C L ρ m)).toReal -
@@ -408,7 +389,7 @@ private theorem rateDistortion_add_toReal_klDiv [IsProbabilityMeasure P] [IsMark
           EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal) := by
     have h := toReal_klDiv_sub_integral_toReal (q := S m)
       (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (a := m) ρ
-      (fun _ ↦ by simp [EReal.mul_ne_top, hα.le, utility_ne_top]) (hS m)
+      (mul_utility_ne_top hα m) (hS m)
     rw [integral_fintype .of_finite] at h
     simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at h
     exact h
@@ -441,17 +422,18 @@ theorem rateDistortion_speaker_le [IsProbabilityMeasure P] [IsMarkovKernel S] [I
   have hS (m : M) : S m ≪ rateDistortionSpeaker α C L (S ∘ₘ P) m := by
     refine Measure.absolutelyContinuous_of_singleton fun u hu ↦ ?_
     by_contra hSu
-    exact rateDistortionSpeaker_apply_singleton_ne_zero hα
+    exact Kernel.gibbs_apply_singleton_ne_zero (mul_utility_ne_top hα m)
       (Measure.comp_apply_singleton_ne_zero S P (hP m) hSu)
-      (hbot m u (mul_ne_zero ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hP m))
-        ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hSu))) hu
+      (by simpa [EReal.mul_eq_bot, hα, hα.not_gt] using
+        hbot m u (mul_ne_zero ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hP m))
+          ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hSu))) hu
   have : IsMarkovKernel (rateDistortionSpeaker α C L (S ∘ₘ P)) :=
-    ⟨fun m ↦ Kernel.isProbabilityMeasure_ofWeights_of_absolutelyContinuous
-      (weight_ne_top hα m) (hS m)⟩
+    ⟨fun m ↦ Kernel.isProbabilityMeasure_gibbs_of_absolutelyContinuous
+      (mul_utility_ne_top hα m) (hS m)⟩
   have hbot' : ∀ m u, P.real {m} * (rateDistortionSpeaker α C L (S ∘ₘ P) m).real {u} ≠ 0 →
       utility C L (Measure.dirac m) u ≠ ⊥ := fun m u hw hV ↦ right_ne_zero_of_mul hw (by
-    rw [measureReal_def, rateDistortionSpeaker_apply_singleton_eq_zero (.inr ⟨hα, hV⟩),
-      ENNReal.toReal_zero])
+    rw [measureReal_def, rateDistortionSpeaker, Kernel.gibbs_apply_singleton_eq_zero
+      (.inr (by rw [hV, EReal.coe_mul_bot_of_pos hα])), ENNReal.toReal_zero])
   have h1 := rateDistortion_add_toReal_klDiv (S ∘ₘ P) hα hbot hS
   have h2 := rateDistortion_add_toReal_klDiv (S := rateDistortionSpeaker α C L (S ∘ₘ P))
     (S ∘ₘ P) hα hbot' fun _ ↦ .rfl

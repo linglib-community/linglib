@@ -12,9 +12,10 @@ a probability measure, and the entropy of `q`, [add
 up](##InformationTheory.toReal_klDiv_ofWeights_add_measureEntropy) to the logarithm of the total
 weight less the expected log-weight under `q`; a row of the softmax kernel [is the
 case](##InformationTheory.toReal_klDiv_softmax_add_measureEntropy) of weights `exp ∘ score`. With a
-reference measure `ρ` and the weights `ρ {s} * exp (score s)`, the divergence from `ρ` less the
-expected score [is](##InformationTheory.toReal_klDiv_sub_integral_toReal) the divergence from the
-normalized weights less the log of their total. For the
+reference measure `ρ` and the weights `ρ {s} * exp (score s)` of `ProbabilityTheory.Kernel.gibbs`,
+the divergence from `ρ` less the expected score
+[is](##InformationTheory.toReal_klDiv_sub_integral_toReal) the divergence from the Gibbs row less
+the log of the total weight. For the
 weights `exp ∘ f` the normalized measure is the counting measure tilted by `f`, and the identity
 [reads](##InformationTheory.toReal_klDiv_count_tilted_add_measureEntropy) `KL(q ‖ count.tilted f) +
 H(q) = log ∑ exp f - ∫ f ∂q`. So the expected value of `f` plus the entropy [is at
@@ -88,19 +89,17 @@ theorem integral_toReal_add_measureEntropy_le_log_sum_exp (htop : ∀ s, score a
   linarith [toReal_klDiv_softmax_add_measureEntropy htop hq,
     ENNReal.toReal_nonneg (a := klDiv q (Kernel.softmax score a))]
 
-/-- For the weights `ρ {s} * exp (score a s)` over a reference measure `ρ`, the divergence from
-`ρ` less the expected score is the divergence from the normalized weights less the log of their
-total. -/
+/-- The divergence from a reference measure `ρ` less the expected score is the divergence from the
+row of the Gibbs kernel over `ρ` less the log of the total weight `∑ s, ρ {s} * exp (score a s)`. -/
 theorem toReal_klDiv_sub_integral_toReal (ρ : Measure S) [IsProbabilityMeasure ρ]
-    (htop : ∀ s, score a s ≠ ⊤)
-    (hq : q ≪ Kernel.ofWeights (fun a s ↦ ρ {s} * EReal.exp (score a s)) a) :
+    (htop : ∀ s, score a s ≠ ⊤) (hq : q ≪ Kernel.gibbs ρ score a) :
     (klDiv q ρ).toReal - ∫ s, (score a s).toReal ∂q =
-      (klDiv q (Kernel.ofWeights (fun a s ↦ ρ {s} * EReal.exp (score a s)) a)).toReal
+      (klDiv q (Kernel.gibbs ρ score a)).toReal
         - log (∑ s, (ρ {s} * EReal.exp (score a s)).toReal) := by
-  have hw : ∀ s, ρ {s} * EReal.exp (score a s) ≠ ∞ := fun s ↦
-    ENNReal.mul_ne_top (measure_ne_top _ _) (mt EReal.exp_eq_top_iff.1 (htop s))
+  have hw := Kernel.gibbs_weight_ne_top (ρ := ρ) htop
   have hqρ : q ≪ ρ := Measure.absolutelyContinuous_of_singleton fun s hs ↦
-    hq (Kernel.ofWeights_apply_singleton_eq_zero (by rw [hs, zero_mul]))
+    hq (Kernel.gibbs_apply_singleton_eq_zero (.inl hs))
+  rw [Kernel.gibbs] at hq ⊢
   have h1 := toReal_klDiv_ofWeights_add_measureEntropy (q := q)
     (w := fun a s ↦ ρ {s} * EReal.exp (score a s)) (i := a) hw hq
   have h2 := toReal_klDiv_add_measureEntropy hqρ

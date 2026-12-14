@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.InformationTheory.Entropy.Basic
+public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.MeasureTheory.Measure.GeomMean
 public import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Measure.Real
@@ -21,11 +21,7 @@ A channel from inputs `C` to outputs `W` is a Markov kernel `κ : Kernel C W`. A
 `InformationTheory.channelCapacity` of the channel is the supremum over input distributions of the
 mutual information `Im[μ ⊗ₘ κ]`.
 
-Over finite alphabets the mutual information [is the input
-average](##InformationTheory.measureMutualInfo_compProd) of the divergence of each row `κ c` from
-the output marginal, and averaging the divergence from any other reference measure [overshoots
-it](##InformationTheory.sum_mul_toReal_klDiv) by the divergence of the output marginal from that
-reference (the compensation identity). An input distribution [achieves
+An input distribution [achieves
 capacity](##InformationTheory.measureMutualInfo_compProd_eq_channelCapacity) when no row lies
 farther from its output marginal than the information it conveys.
 
@@ -39,7 +35,9 @@ posterior under its row, which on an input distribution of positive mass everywh
 measure tilted](##InformationTheory.blahutArimoto_eq_tilted) by that exponent. By the Gibbs
 variational principle the capacity-achieving input distributions of positive mass everywhere [are
 exactly](##InformationTheory.eq_channelCapacity_iff_eq_tilted) these tilts, that is, [the fixed
-points](##InformationTheory.eq_blahutArimoto_iff) of the update among them.
+points](##InformationTheory.eq_blahutArimoto_iff) of the update among them. On an input distribution
+of positive mass everywhere the update [does not
+lower](##InformationTheory.measureMutualInfo_compProd_le_blahutArimoto) the mutual information.
 
 ## References
 
@@ -74,76 +72,6 @@ noncomputable def blahutArimoto [Nonempty C] (κ : Kernel C W) [IsFiniteKernel �
   Kernel.ofWeights (fun (_ : Unit) c ↦ (κ c).geomMean fun w ↦ (κ†μ) w {c}) ()
 
 variable (κ : Kernel C W) [IsMarkovKernel κ] (μ : Measure C) [IsProbabilityMeasure μ]
-
-private theorem measureMutualInfo_compProd_eq_sum :
-    Im[μ ⊗ₘ κ] = ∑ c, μ.real {c} * ∑ w, (κ c).real {w}
-      * log ((κ c).real {w} / (κ ∘ₘ μ).real {w}) := by
-  rw [measureMutualInfo_eq_toReal_klDiv,
-    toReal_klDiv_eq_sum_log_div (Measure.absolutelyContinuous_fst_prod_snd _),
-    Measure.fst_compProd, Measure.snd_compProd, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun w _ ↦ ?_
-  rw [Measure.compProd_real_singleton, Measure.prod_real_singleton]
-  obtain hc | hc := eq_or_ne (μ.real {c}) 0
-  · simp [hc]
-  · rw [mul_div_mul_left _ _ hc, mul_assoc]
-
-/-- The compensation identity. Averaging the divergence of the rows of a channel from a
-reference measure overshoots the mutual information by the divergence of the output marginal
-from that reference. -/
-theorem sum_mul_toReal_klDiv (q : Measure W) [IsProbabilityMeasure q]
-    (hq : ∀ c, μ {c} ≠ 0 → κ c ≪ q) :
-    ∑ c, μ.real {c} * (klDiv (κ c) q).toReal = Im[μ ⊗ₘ κ] + (klDiv (κ ∘ₘ μ) q).toReal := by
-  have key (c : C) (w : W) :
-      μ.real {c} * ((κ c).real {w} * log ((κ c).real {w} / q.real {w}))
-        = μ.real {c} * ((κ c).real {w} * log ((κ c).real {w} / (κ ∘ₘ μ).real {w}))
-          + μ.real {c} * (κ c).real {w} * log ((κ ∘ₘ μ).real {w} / q.real {w}) := by
-    obtain h0 | h0 := eq_or_ne (μ.real {c} * (κ c).real {w}) 0
-    · rcases mul_eq_zero.mp h0 with h | h <;> simp [h]
-    obtain ⟨hc, hk⟩ := mul_ne_zero_iff.mp h0
-    have hq : q.real {w} ≠ 0 := by
-      rw [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)] at hc hk ⊢
-      exact fun h ↦ hk (hq c hc h)
-    have hr : (κ ∘ₘ μ).real {w} ≠ 0 := by
-      rw [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)] at hc hk ⊢
-      exact Measure.comp_apply_singleton_ne_zero κ μ hc hk
-    rw [← div_mul_div_cancel₀ hr, log_mul (div_ne_zero hk hr) (div_ne_zero hr hq)]
-    ring
-  have hac : κ ∘ₘ μ ≪ q := by
-    refine (Measure.AbsolutelyContinuous.comp_left (η := Kernel.const C q) μ
-      (ae_iff_of_countable.2 hq)).trans ?_
-    rw [Measure.const_comp]
-    exact Measure.smul_absolutelyContinuous
-  rw [measureMutualInfo_compProd_eq_sum, toReal_klDiv_eq_sum_log_div hac]
-  calc ∑ c, μ.real {c} * (klDiv (κ c) q).toReal
-      = ∑ c, ∑ w, μ.real {c} * ((κ c).real {w} * log ((κ c).real {w} / q.real {w})) := by
-        refine Finset.sum_congr rfl fun c _ ↦ ?_
-        obtain hc | hc := eq_or_ne (μ {c}) 0
-        · simp [measureReal_def, hc]
-        · rw [toReal_klDiv_eq_sum_log_div (hq c hc), Finset.mul_sum]
-    _ = _ := by
-        simp_rw [key, Finset.sum_add_distrib, ← Finset.mul_sum]
-        rw [Finset.sum_comm (f := fun c w ↦ μ.real {c} * (κ c).real {w}
-          * log ((κ ∘ₘ μ).real {w} / q.real {w}))]
-        simp_rw [← Finset.sum_mul, ← Measure.comp_real_singleton]
-
-/-- Mutual information across a channel is the input average of the divergence of each row from
-the output marginal. -/
-theorem measureMutualInfo_compProd :
-    Im[μ ⊗ₘ κ] = ∑ c, μ.real {c} * (klDiv (κ c) (κ ∘ₘ μ)).toReal := by
-  rw [sum_mul_toReal_klDiv κ μ _ fun c hc ↦ κ.absolutelyContinuous_comp μ hc, klDiv_self,
-    ENNReal.toReal_zero, add_zero]
-
-/-- A deterministic channel carries the entropy of its output. -/
-theorem measureMutualInfo_compProd_deterministic {f : C → W} (hf : Measurable f) :
-    Im[μ ⊗ₘ Kernel.deterministic f hf] = Hm[μ.map f] := by
-  rw [Measure.compProd_deterministic hf, ← entropy_def]
-  exact (mutualInfo_eq_measureMutualInfo measurable_id hf μ).symm.trans
-    ((mutualInfo_comm μ measurable_id hf).trans (mutualInfo_comp_self (X := id) μ measurable_id f))
-
-theorem measureMutualInfo_compProd_le_log_card : Im[μ ⊗ₘ κ] ≤ log (Fintype.card W) :=
-  (measureMutualInfo_le_measureEntropy_snd _).trans (measureEntropy_le_log_card _)
 
 theorem measureMutualInfo_compProd_le_channelCapacity : Im[μ ⊗ₘ κ] ≤ channelCapacity κ :=
   le_ciSup (f := fun μ : ProbabilityMeasure C ↦ Im[(μ : Measure C) ⊗ₘ κ])
@@ -271,6 +199,29 @@ private theorem toReal_klDiv_of_eq_tilted
   rw [toReal_klDiv_eq_integral_log_sub κ μ hc, hreal, log_softmax]
   ring
 
+/-- Take the expected log posteriors of an input distribution `μ` of positive mass everywhere as
+the exponent. The expected exponent plus the entropy of any input distribution is at most its
+mutual information. -/
+private theorem integral_integral_log_add_measureEntropy_le (hμ : ∀ c, μ {c} ≠ 0)
+    (ν : Measure C) [IsProbabilityMeasure ν] :
+    ∫ c, ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) ∂ν + Hm[ν] ≤ Im[ν ⊗ₘ κ] := by
+    rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
+    simp only [mul_sub, Finset.sum_sub_distrib, sub_le_sub_iff_right]
+    refine sum_mul_integral_log_le κ ν (κ†μ) fun w hw ↦ ?_
+    refine Measure.absolutelyContinuous_of_singleton fun c hc ↦ ?_
+    obtain ⟨c', hc', hk'⟩ : ∃ c', ν {c'} ≠ 0 ∧ κ c' {w} ≠ 0 := by
+      by_contra! h0
+      apply hw
+      rw [Measure.comp_apply_singleton]
+      refine Finset.sum_eq_zero fun c' _ ↦ ?_
+      by_cases hν : ν {c'} = 0
+      · rw [hν, zero_mul]
+      · rw [h0 c' hν, mul_zero]
+    have hμw : (κ ∘ₘ μ) {w} ≠ 0 := Measure.comp_apply_singleton_ne_zero κ μ (hμ c') hk'
+    by_contra hne
+    exact (posterior_apply_singleton_ne_zero_iff κ μ hμw c).2
+      ⟨hμ c, ((posterior_apply_singleton_ne_zero_iff κ ν hw c).1 hne).2⟩ hc
+
 /-- An input distribution achieves capacity with positive mass everywhere exactly when it is the
 counting measure tilted by each input's expected log posterior. -/
 theorem eq_channelCapacity_iff_eq_tilted :
@@ -278,26 +229,7 @@ theorem eq_channelCapacity_iff_eq_tilted :
       μ = Measure.count.tilted fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) := by
   constructor
   · rintro ⟨h, hμ⟩
-    -- every input distribution's expected value of `μ`'s expected log posterior, plus its entropy,
-    -- is at most its mutual information, with equality at `μ`
-    have hfe (ν : Measure C) [IsProbabilityMeasure ν] :
-        ∫ c, ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) ∂ν + Hm[ν] ≤ Im[ν ⊗ₘ κ] := by
-      rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
-      simp only [mul_sub, Finset.sum_sub_distrib, sub_le_sub_iff_right]
-      refine sum_mul_integral_log_le κ ν (κ†μ) fun w hw ↦ ?_
-      refine Measure.absolutelyContinuous_of_singleton fun c hc ↦ ?_
-      obtain ⟨c', hc', hk'⟩ : ∃ c', ν {c'} ≠ 0 ∧ κ c' {w} ≠ 0 := by
-        by_contra! h0
-        apply hw
-        rw [Measure.comp_apply_singleton]
-        refine Finset.sum_eq_zero fun c' _ ↦ ?_
-        by_cases hν : ν {c'} = 0
-        · rw [hν, zero_mul]
-        · rw [h0 c' hν, mul_zero]
-      have hμw : (κ ∘ₘ μ) {w} ≠ 0 := Measure.comp_apply_singleton_ne_zero κ μ (hμ c') hk'
-      by_contra hne
-      exact (posterior_apply_singleton_ne_zero_iff κ μ hμw c).2
-        ⟨hμ c, ((posterior_apply_singleton_ne_zero_iff κ ν hw c).1 hne).2⟩ hc
+    have hfe := integral_integral_log_add_measureEntropy_le κ μ hμ
     have hμeq : ∫ c, ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) ∂μ + Hm[μ] = Im[μ ⊗ₘ κ] := by
       rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
     have : IsProbabilityMeasure (Measure.count.tilted
@@ -319,6 +251,23 @@ theorem eq_channelCapacity_iff_eq_tilted :
     refine ⟨measureMutualInfo_compProd_eq_channelCapacity κ μ fun c ↦ ?_, hμ⟩
     rw [hI, ← hD c, ENNReal.ofReal_toReal]
     exact klDiv_ne_top (κ.absolutelyContinuous_comp μ (hμ c)) .of_finite
+
+/-- The Blahut–Arimoto update of an input distribution of positive mass everywhere does not lower
+the mutual information ([blahut-1972], [arimoto-1972]). -/
+theorem measureMutualInfo_compProd_le_blahutArimoto (hμ : ∀ c, μ {c} ≠ 0) :
+    Im[μ ⊗ₘ κ] ≤ Im[blahutArimoto κ μ ⊗ₘ κ] := by
+  have : IsProbabilityMeasure (Measure.count.tilted
+      fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c)) := isProbabilityMeasure_tilted .of_finite
+  calc Im[μ ⊗ₘ κ]
+      = ∫ c, ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) ∂μ + Hm[μ] := by
+        rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
+    _ ≤ log (∑ c, exp (∫ w, log (((κ†μ) w).real {c}) ∂(κ c))) :=
+        integral_add_measureEntropy_le_log_sum_exp μ _
+    _ ≤ Im[(Measure.count.tilted fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c)) ⊗ₘ κ] := by
+        linarith [measureEntropy_count_tilted fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c),
+          integral_integral_log_add_measureEntropy_le κ μ hμ
+            (Measure.count.tilted fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c))]
+    _ = Im[blahutArimoto κ μ ⊗ₘ κ] := by rw [blahutArimoto_eq_tilted κ μ hμ]
 
 /-- An input distribution of positive mass everywhere achieves capacity exactly when it is a fixed
 point of the Blahut–Arimoto update ([blahut-1972], [arimoto-1972]). -/
