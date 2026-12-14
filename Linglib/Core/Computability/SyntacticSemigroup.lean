@@ -110,6 +110,20 @@ theorem syntacticSemigroupCon_iff {u v : FreeSemigroup α} :
     L.syntacticSemigroupCon u v ↔ L.syntacticCon u.toFreeMonoid v.toFreeMonoid := by
   rw [syntacticSemigroupCon_eq_comap]; rfl
 
+/-- Two nonempty words have the same class in the syntactic semigroup exactly when no context
+separates them. -/
+theorem toSyntacticSemigroup_eq_iff_forall {u v : FreeSemigroup α} :
+    L.toSyntacticSemigroup u = L.toSyntacticSemigroup v ↔ ∀ x y : List α,
+      x ++ u.toFreeMonoid.toList ++ y ∈ L ↔ x ++ v.toFreeMonoid.toList ++ y ∈ L :=
+  toSyntacticSemigroup_eq_iff.trans (syntacticSemigroupCon_iff.trans syntacticCon_iff)
+
+/-- Two nonempty words separated by a context have different classes in the syntactic
+semigroup. -/
+theorem toSyntacticSemigroup_ne_of_mem_of_notMem {u v : FreeSemigroup α} (x y : List α)
+    (hu : x ++ u.toFreeMonoid.toList ++ y ∈ L) (hv : x ++ v.toFreeMonoid.toList ++ y ∉ L) :
+    L.toSyntacticSemigroup u ≠ L.toSyntacticSemigroup v :=
+  fun h ↦ hv ((toSyntacticSemigroup_eq_iff_forall.1 h x y).1 hu)
+
 /-- The syntactic congruence of `L` on the free semigroup is the kernel of the map sending a
 nonempty word to its class in the syntactic monoid. -/
 theorem syntacticSemigroupCon_eq_ker (L : Language α) :

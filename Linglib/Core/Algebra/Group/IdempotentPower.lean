@@ -20,18 +20,15 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 In a finite monoid the powers of an element repeat, so some positive power of every element is
 idempotent. Adjoining an identity transfers this to semigroups: a nonempty finite semigroup
-contains an idempotent, and a surjective homomorphism of finite semigroups lifts idempotents to
-idempotents. The file then factorizes long products: in a finite semigroup `S` with `n` elements,
-every product `s₁ ⋯ sₙ` has a prefix `s₁ ⋯ sᵢ` fixed on the right by an idempotent `e`, and so lies
-in `S e S`.
+contains an idempotent. The file then factorizes long products: in a finite semigroup `S` with
+`n` elements, every product `s₁ ⋯ sₙ` has a prefix `s₁ ⋯ sᵢ` fixed on the right by an idempotent
+`e`, and so lies in `S e S`.
 
 ## Main results
 
 * `Monoid.exists_pos_pow_isIdempotent`: in a finite monoid every element has an idempotent positive
   power.
 * `Semigroup.exists_isIdempotentElem`: a nonempty finite semigroup contains an idempotent.
-* `Semigroup.exists_isIdempotentElem_map_eq`: a surjective homomorphism of finite semigroups lifts
-  idempotents to idempotents.
 * `Semigroup.exists_lt_card_isIdempotentElem_mul_eq`: among the first `|S|` terms of a sequence of
   successive right multiples, one is fixed on the right by an idempotent.
 * `FreeSemigroup.exists_isIdempotentElem_map_eq_mul_mul`: a product of at least `|S|` elements lies
@@ -95,10 +92,7 @@ end Monoid
 
 `WithOne S` is a finite monoid when `S` is a finite semigroup, positive
 powers of a coerced element are themselves coerced, and `WithOne.coe_inj`
-transfers idempotency back. The payoff is the structural fact behind the
-equational description of semigroup pseudovarieties: a preimage of an
-idempotent need not be idempotent, but an idempotent *power* of a
-preimage is one and has the same image. -/
+transfers idempotency back. -/
 
 namespace WithOne
 
@@ -121,7 +115,7 @@ end WithOne
 
 namespace Semigroup
 
-variable {S T : Type*} [Semigroup S] [Semigroup T] [Finite S]
+variable {S : Type*} [Semigroup S] [Finite S]
 
 private theorem exists_pos_pow_isIdempotentElem_coe (x : S) :
     ∃ (n : ℕ) (e : S), 0 < n ∧ (x : WithOne S) ^ n = e ∧ IsIdempotentElem e := by
@@ -134,19 +128,6 @@ theorem exists_isIdempotentElem [Nonempty S] : ∃ e : S, IsIdempotentElem e :=
   have ⟨x⟩ := ‹Nonempty S›
   have ⟨_, e, _, _, he⟩ := exists_pos_pow_isIdempotentElem_coe x
   ⟨e, he⟩
-
-/-- A surjective homomorphism of finite semigroups lifts every idempotent to an idempotent, since
-an idempotent power of a preimage is still sent to it. -/
-theorem exists_isIdempotentElem_map_eq {f : S →ₙ* T} (hf : Function.Surjective f) {e' : T}
-    (he' : IsIdempotentElem e') : ∃ e : S, IsIdempotentElem e ∧ f e = e' := by
-  obtain ⟨x, rfl⟩ := hf e'
-  obtain ⟨n, e, hn, he, hidem⟩ := exists_pos_pow_isIdempotentElem_coe x
-  refine ⟨e, hidem, ?_⟩
-  have hmap : (WithOne.mapMulHom f) ((x : WithOne S) ^ n) = ((f x : T) : WithOne T) ^ n := by
-    rw [map_pow, WithOne.mapMulHom_coe]
-  rw [he, WithOne.mapMulHom_coe] at hmap
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rwa [(WithOne.isIdempotentElem_coe.2 he').pow_succ_eq, WithOne.coe_inj] at hmap
 
 /-! ### Long products -/
 
