@@ -4,7 +4,6 @@
 A Lean 4 library for formal linguistics, covering semantics, pragmatics,
 and their interfaces. See README.md for documentation links.
 import Linglib.Core.Algebra.Group.Aperiodic
-import Linglib.Core.Algebra.Group.Idempotent
 import Linglib.Core.Algebra.Group.Pseudovariety
 import Linglib.Core.Algebra.Group.Subquotient
 import Linglib.Core.Algebra.Group.IdempotentPower
