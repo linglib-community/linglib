@@ -40,6 +40,10 @@ nilpotent ones, are the finite and the cofinite languages.
   definite and generalized definite languages.
 * `Semigroup.mem_languages_definiteVariety_inf_reverseDefiniteVariety`: over a finite alphabet, the
   languages of the nilpotent semigroups are the finite and the cofinite languages.
+* `Language.exists_isDefinite_iff_forall_isIdempotentElem` and its two siblings: over a finite
+  alphabet, a language is definite, reverse definite or generalized definite exactly when its
+  syntactic semigroup is finite and its idempotents `e` satisfy `s * e = e`, `e * s = e` or
+  `e * s * e = e`.
 
 ## References
 
@@ -165,6 +169,30 @@ theorem isGeneralizedDefinite_iff_syntacticSemigroup (hk : k ≠ 0) :
     · rw [List.eq_of_take_eq_of_length_lt hl (not_le.1 h')]
     · rw [List.eq_of_take_eq_of_length_lt hl.symm (not_le.1 h')]
 
+/-! ### Idempotents
+
+An idempotent of the syntactic semigroup is a product of arbitrarily many elements, so it
+satisfies the equation of the class at every window. -/
+
+/-- In the syntactic semigroup of a definite language every idempotent is a right zero. -/
+theorem IsDefinite.mul_eq_of_isIdempotentElem (h : L.IsDefinite k) {e : L.SyntacticSemigroup}
+    (he : IsIdempotentElem e) (s : L.SyntacticSemigroup) : s * e = e :=
+  (isDefinite_iff_syntacticSemigroup k.succ_ne_zero).1 (h.mono k.le_succ) e
+    (he.mem_longProducts _) s
+
+/-- In the syntactic semigroup of a reverse definite language every idempotent is a left zero. -/
+theorem IsReverseDefinite.mul_eq_of_isIdempotentElem (h : L.IsReverseDefinite k)
+    {e : L.SyntacticSemigroup} (he : IsIdempotentElem e) (s : L.SyntacticSemigroup) : e * s = e :=
+  (isReverseDefinite_iff_syntacticSemigroup k.succ_ne_zero).1 (h.mono k.le_succ) e
+    (he.mem_longProducts _) s
+
+/-- In the syntactic semigroup of a generalized definite language every idempotent `e` satisfies
+`e * s * e = e`. -/
+theorem IsGeneralizedDefinite.mul_mul_eq_of_isIdempotentElem (h : L.IsGeneralizedDefinite k)
+    {e : L.SyntacticSemigroup} (he : IsIdempotentElem e) (s : L.SyntacticSemigroup) :
+    e * s * e = e :=
+  h.syntacticSemigroup e (he.mem_longProducts _) s
+
 end Language
 
 /-! ### The varieties -/
@@ -212,3 +240,33 @@ theorem mem_languages_definiteVariety_inf_reverseDefiniteVariety :
     fun ⟨k, hD, hR⟩ ↦ ⟨⟨k, hD⟩, k, hR⟩⟩
 
 end Semigroup
+
+namespace Language
+
+variable {α : Type u} [Finite α] {L : Language α}
+
+/-- Over a finite alphabet a language is definite exactly when its syntactic semigroup is finite
+and its idempotents are right zeros. -/
+theorem exists_isDefinite_iff_forall_isIdempotentElem :
+    (∃ k, L.IsDefinite k) ↔ Finite L.SyntacticSemigroup ∧
+      ∀ e : L.SyntacticSemigroup, IsIdempotentElem e → ∀ s, s * e = e :=
+  Semigroup.mem_languages_definiteVariety.symm.trans <|
+    and_congr_right fun _ ↦ Semigroup.exists_isDefinite_iff
+
+/-- Over a finite alphabet a language is reverse definite exactly when its syntactic semigroup is
+finite and its idempotents are left zeros. -/
+theorem exists_isReverseDefinite_iff_forall_isIdempotentElem :
+    (∃ k, L.IsReverseDefinite k) ↔ Finite L.SyntacticSemigroup ∧
+      ∀ e : L.SyntacticSemigroup, IsIdempotentElem e → ∀ s, e * s = e :=
+  Semigroup.mem_languages_reverseDefiniteVariety.symm.trans <|
+    and_congr_right fun _ ↦ Semigroup.exists_isReverseDefinite_iff
+
+/-- Over a finite alphabet a language is generalized definite exactly when its syntactic semigroup
+is finite and its idempotents `e` satisfy `e * s * e = e`. -/
+theorem exists_isGeneralizedDefinite_iff_forall_isIdempotentElem :
+    (∃ k, L.IsGeneralizedDefinite k) ↔ Finite L.SyntacticSemigroup ∧
+      ∀ e : L.SyntacticSemigroup, IsIdempotentElem e → ∀ s, e * s * e = e :=
+  Semigroup.mem_languages_locallyTrivialVariety.symm.trans <|
+    and_congr_right fun _ ↦ Semigroup.exists_isLocallyTrivial_iff
+
+end Language
