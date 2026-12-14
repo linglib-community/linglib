@@ -74,7 +74,8 @@ private theorem exists_toList_toFreeMonoid_eq {w : List α} (hw : 0 < w.length) 
 length `k` or more hides everything to its left from the window. -/
 theorem isDefinite_iff_syntacticSemigroup (hk : k ≠ 0) :
     L.IsDefinite k ↔ Semigroup.IsDefinite L.SyntacticSemigroup k := by
-  rw [Semigroup.isDefinite_iff_forall_mul_map_eq L.toSyntacticSemigroup_surjective]
+  refine Iff.trans ?_
+    (Semigroup.forall_mem_longProducts_iff L.toSyntacticSemigroup_surjective).symm
   refine ⟨fun h w hw s ↦ ?_, fun h ↦ isDefinite_iff_mem_rtake.2 fun w ↦ ?_⟩
   · obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
@@ -110,8 +111,8 @@ theorem isReverseDefinite_iff_syntacticSemigroup (hk : k ≠ 0) :
 /-- The syntactic semigroup of a generalized `k`-definite language is locally `k`-trivial. -/
 theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k) :
     Semigroup.IsLocallyTrivial L.SyntacticSemigroup k := by
-  rw [Semigroup.isLocallyTrivial_iff_forall_map_mul_map_eq L.toSyntacticSemigroup_surjective]
-  intro w hw s
+  refine (Semigroup.forall_mem_longProducts_iff L.toSyntacticSemigroup_surjective).2
+    fun w hw s ↦ ?_
   obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
   rw [← map_mul, ← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff,
     syntacticCon_iff]
@@ -130,14 +131,15 @@ theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k)
 private theorem mem_iff_take_append_rtake (hk : k ≠ 0)
     (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup k) {w : List α}
     (hw : 2 * k ≤ w.length) : w ∈ L ↔ w.take k ++ w.rtake k ∈ L := by
+  have hL := (Semigroup.forall_mem_longProducts_iff L.toSyntacticSemigroup_surjective).1 h
   rcases hw.eq_or_lt with hw | hw
   · rw [List.rtake, show w.length - k = k by omega, List.take_append_drop]
   · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq (w := w.take k) (by simp; omega)
     obtain ⟨v, hv⟩ := exists_toList_toFreeMonoid_eq (w := (w.drop k).rdrop k) (by simp; omega)
     obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq (w := w.rtake k) (by simp; omega)
-    have hP := h.map_mul_map_eq L.toSyntacticSemigroup (w := p) <| by
+    have hP := hL p <| by
       rw [← length_toList_toFreeMonoid, hp]; simp; omega
-    have hS := h.map_mul_map_eq L.toSyntacticSemigroup (w := s) <| by
+    have hS := hL s <| by
       rw [← length_toList_toFreeMonoid, hs]; simp; omega
     have key : L.toSyntacticSemigroup (p * v * s) = L.toSyntacticSemigroup (p * s) := by
       simp only [map_mul]
