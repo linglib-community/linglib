@@ -8,9 +8,10 @@ public import Linglib.Syntax.Category.Verb.Basic
 Most transitive clauses of Mam contain a directional, and omitting it is ungrammatical: *ma ∅
 tzaj q-i-n lan* 'we brought the wool thread' loses its grammaticality without *tzaj*. A handful of
 transitive verbs cannot combine with a directional: *tzqin* 'know', *aj* 'want', *ach* 'like',
-*ky'i* 'not like, not want' and *il* 'see'. The semantics of the first four may contribute to
-their inability to take a directional, but *il* 'see' never takes one while *ke'y* 'see, watch,
-look at' must.
+*ky'i* 'not like, not want' and *il* 'see'. Scott suggests that their semantics may contribute
+to their inability to take a directional, though *il* 'see' never takes one while *ke'y* 'see,
+watch, look at' must. Elkins, Royer and Scott count *il* as the only transitive verb that cannot
+take a directional.
 
 ## Main definitions
 

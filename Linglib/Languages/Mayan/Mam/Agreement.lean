@@ -11,8 +11,9 @@ intransitive subject; it is a word before a consonant, *chin*, zero, *qo* and *c
 proclitic before a vowel, *chn=*, *tz'=*, *qw=* and *chj=*. Both sets distinguish the first person
 from the second and third, which share every form, and the singular from the plural. The verbal
 complex runs negation, aspect, Set B, a directional, Set A, the root and its suffixes, as in
-*nti' ma tz'=ok ky-ke'y-an* 'they did not see', so Set B precedes the stem and Mam is a
-high-absolutive language. Scott's grammar of the San Juan Atitán variety is the source.
+*nti' ma tz'=ok ky-ke'y-an qa xjal jun ja* 'the people did not see a house', so Set B precedes
+the stem and Mam is a high-absolutive language. Scott's grammar of the San Juan Atitán variety
+is the source.
 
 ## Main definitions
 
@@ -29,15 +30,15 @@ high-absolutive language. Scott's grammar of the San Juan Atitán variety is the
 
 The paradigms have one first person plural cell. Scott distinguishes the inclusive from the
 exclusive, which share their Set A and Set B forms and differ in the enclitic pronoun *=i* of the
-exclusive. Before a vowel the third person singular Set B is *tz'=* in general, *tz=* with a few
-irregular verbs and *k'=* in the potential aspect, and it is zero after the imperfective aspect;
-the paradigm holds the general form. Scott prints the first person singular Set B before a
+exclusive. Before a vowel the second and third person singular Set B is *tz'=* in general, *tz=*
+with a few irregular verbs and *k'=* in the potential aspect, and it is zero after the imperfective
+aspect; the paradigm holds the general form. Scott prints the first person singular Set B before a
 consonant as *chi(n)* in her grammar sketch and as *chin* in her analysis of the paradigm, and the
 paradigm holds *chin*. A transitive verb usually carries the default third person singular Set B,
 the features of its object realized by a pronoun after the subject, and the agreeing Set B of the
-paradigm is acceptable for objects too. The suffixes after the root, which carry voice and the
-transitivity of the stem, are not among the Mayanist position classes, and the template records
-the slots before the stem.
+paradigm is acceptable for objects too. Unlike the other Mayan languages, Mam has no overt status
+suffix, and the suffixes after the root carry voice and the transitivity of the stem; the template
+records the position classes from the aspect marker to Set A and leaves out negation.
 
 ## References
 
@@ -52,8 +53,9 @@ open Mayan (ExponentTable)
 
 /-! ### The verbal complex -/
 
-/-- The position classes of the verbal complex before the stem: the aspect marker, Set B, the
-directional and Set A ([scott-2023] Table 2.23). -/
+/-- The position classes of the verbal complex from the aspect marker to the stem: the aspect
+marker, Set B, the directional and Set A ([scott-2023] Table 2.23). Mam has no status suffix
+([scott-2023] p. 113). -/
 def template : Morphotactics.Template Mayan.VerbSlot :=
   { prefixSlots := [.aspect, .setB, .directional, .setA], suffixSlots := [] }
 

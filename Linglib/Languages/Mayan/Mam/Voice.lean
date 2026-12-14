@@ -32,11 +32,14 @@ a directional.
 The antipassive leaves its patient an oblique by default and the passives leave their agent
 implicit by default; the oblique patient and the oblique agent are each optional. *V* in *-Vt* is
 a vowel, *-et* in San Juan Atitán *kl-et* 'be saved' and *-eet* in Todos Santos *pj-eet* 'be
-hit'.
+hit'. The passives differ in the role and the person of their oblique and in whether they require
+a directional, none of which participant structure records, so as voices they differ only in
+their markers.
 
 ## References
 
 * [scott-2023]
+* [england-1983]
 * [england-2017]
 * [elkins-royer-scott-2026]
 -/

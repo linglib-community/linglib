@@ -51,8 +51,8 @@ def ex_11b : Datum :=
 
 def ex_14b : Datum :=
   { id := "elkinsroyerscott2026_14b"
-    source := ⟨"scott-2023", "p. 76"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(14b)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(14b)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "Ma ∅ tzaj t-laq'o-'n Xwan jun xkoy."
@@ -67,8 +67,8 @@ def ex_14b : Datum :=
 
 def ex_14b_noDir : Datum :=
   { id := "elkinsroyerscott2026_14b_noDir"
-    source := ⟨"scott-2023", "p. 76"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(14b)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(14b)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "Ma ∅ t-laq'o-'n Xwan jun xkoy."
@@ -275,8 +275,8 @@ def ex_45a : Datum :=
 
 def ex_45b : Datum :=
   { id := "elkinsroyerscott2026_45b"
-    source := ⟨"scott-2023", "p. 80"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(45b)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(45b)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "N=chin b'yo-n=i t-i=y ew."
@@ -371,8 +371,8 @@ def ex_48b : Datum :=
 
 def ex_49a : Datum :=
   { id := "elkinsroyerscott2026_49a"
-    source := ⟨"england-1983", "p. 205"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(49a)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(49a)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "Ma ∅ juus-j chib'j t-u'n Mal."
@@ -387,8 +387,8 @@ def ex_49a : Datum :=
 
 def ex_49b : Datum :=
   { id := "elkinsroyerscott2026_49b"
-    source := ⟨"england-1983", "p. 203"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(49b)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(49b)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "Ma ∅ tzeeq'a-njtz Cheep t-u'n Kyel."
@@ -403,8 +403,8 @@ def ex_49b : Datum :=
 
 def ex_50 : Datum :=
   { id := "elkinsroyerscott2026_50"
-    source := ⟨"england-1983", "p. 207"⟩
-    reportedIn := some ⟨"elkins-royer-scott-2026", "(50)"⟩
+    source := ⟨"elkins-royer-scott-2026", "(50)"⟩
+    reportedIn := none
     method := some .elicitation
     language := "mamm1241"
     primaryText := "Ma=a' ch-ex q'i-b'aj eky' t-u'n Mal."

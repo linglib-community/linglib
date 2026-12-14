@@ -168,8 +168,8 @@
     },
     {
       "id": "elkinsroyerscott2026_14b",
-      "source": {"bibkey": "scott-2023", "paperLabel": "p. 76"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "Ma ∅ tzaj t-laq'o-'n Xwan jun xkoy.",
       "discourseSegments": [],
@@ -188,13 +188,13 @@
         ["directional", "present"],
         ["variety", "SJA"]
       ],
-      "comment": "As Elkins, Royer and Scott print it, the directional marked obligatory.",
+      "comment": "Printed with the attribution (SJA Mam; Scott 2023: 76).",
       "verified": "page-image"
     },
     {
       "id": "elkinsroyerscott2026_14b_noDir",
-      "source": {"bibkey": "scott-2023", "paperLabel": "p. 76"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(14b)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "Ma ∅ t-laq'o-'n Xwan jun xkoy.",
       "discourseSegments": [],
@@ -213,7 +213,7 @@
         ["directional", "absent"],
         ["variety", "SJA"]
       ],
-      "comment": "The variant without the directional that Elkins, Royer and Scott mark *.",
+      "comment": "The variant without the directional, marked *. Printed with the attribution (SJA Mam; Scott 2023: 76).",
       "verified": "page-image"
     },
     {
@@ -515,8 +515,8 @@
     },
     {
       "id": "elkinsroyerscott2026_45b",
-      "source": {"bibkey": "scott-2023", "paperLabel": "p. 80"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(45b)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(45b)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "N=chin b'yo-n=i t-i=y ew.",
       "discourseSegments": [],
@@ -535,7 +535,7 @@
         ["directional", "absent"],
         ["variety", "SJA"]
       ],
-      "comment": "",
+      "comment": "Printed with the attribution (antipassive; SJA Mam; Scott 2023: 80).",
       "verified": "page-image"
     },
     {
@@ -665,8 +665,8 @@
     },
     {
       "id": "elkinsroyerscott2026_49a",
-      "source": {"bibkey": "england-1983", "paperLabel": "p. 205"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49a)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49a)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "Ma ∅ juus-j chib'j t-u'n Mal.",
       "discourseSegments": [],
@@ -685,13 +685,13 @@
         ["directional", "absent"],
         ["variety", "Ixt"]
       ],
-      "comment": "Translated with 'by accident'; t-u'n Mal is bracketed as an oblique.",
+      "comment": "Translated with 'by accident'; t-u'n Mal is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 205).",
       "verified": "page-image"
     },
     {
       "id": "elkinsroyerscott2026_49b",
-      "source": {"bibkey": "england-1983", "paperLabel": "p. 203"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49b)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(49b)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "Ma ∅ tzeeq'a-njtz Cheep t-u'n Kyel.",
       "discourseSegments": [],
@@ -710,13 +710,13 @@
         ["directional", "absent"],
         ["variety", "Ixt"]
       ],
-      "comment": "Translated with 'by accident'; t-u'n Kyel is bracketed as an oblique.",
+      "comment": "Translated with 'by accident'; t-u'n Kyel is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 203).",
       "verified": "page-image"
     },
     {
       "id": "elkinsroyerscott2026_50",
-      "source": {"bibkey": "england-1983", "paperLabel": "p. 207"},
-      "reportedIn": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(50)"},
+      "source": {"bibkey": "elkins-royer-scott-2026", "paperLabel": "(50)"},
+      "reportedIn": null,
       "language": "mamm1241",
       "primaryText": "Ma=a' ch-ex q'i-b'aj eky' t-u'n Mal.",
       "discourseSegments": [],
@@ -735,7 +735,7 @@
         ["directional", "present"],
         ["variety", "Ixt"]
       ],
-      "comment": "t-u'n Mal is bracketed as an oblique.",
+      "comment": "t-u'n Mal is bracketed as an oblique. Printed with the attribution (Ixt Mam, England 1983b: 207).",
       "verified": "page-image"
     }
   ]

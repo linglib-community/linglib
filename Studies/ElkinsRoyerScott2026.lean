@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Verbal.Voice.Denotation
-public import Linglib.Languages.Mayan.Mam.Voice
+public import Linglib.Languages.Mayan.Mam.Verbs
 public import Linglib.Data.Examples.ElkinsRoyerScott2026
 
 /-!
@@ -17,36 +17,35 @@ need a directional, that an unergative never does, and that an antipassive or a 
 mostly does not. They sever the verb from both of its arguments. A root is a property of events,
 a directional introduces the theme, ⟦DIR⟧ = λx.λe. dir(e) ∧ THEME(e) = x, and the agentive Voice
 head introduces the agent, so a clause needs a directional when it has a theme that nothing else
-introduces. Three of the four passives of Mam dispense with the directional, and on their
-analysis the Voice heads of those passives introduce the theme themselves while binding an agent
-or a causer. Each of these heads has two variables, its argument and an implicit argument. The
-fourth passive, in *-b'aj*, keeps the directional, and its head binds an agent and introduces
-nothing.
+introduces. The one exception is the root *il* 'see', whose lexical entry already includes its
+theme. Of the four passives they discuss, three dispense with the directional, and on their
+analysis the Voice heads of those passives introduce the theme in their specifier while binding
+an agent or a causer. Each of these heads has two variables, its argument and an implicit
+argument. The fourth passive, in *-b'aj*, keeps the directional, and its head binds an agent and
+introduces nothing.
 
 The Voice heads of the analysis are Minimalist Voice heads, and their meanings are the library's
-denotations of those heads. Passivization is then restricted to roots compatible with an agent
-and a theme, and the prediction holds on every example of Elkins, Royer and Scott except those of
-*il* 'see'.
+denotations of those heads. A passive in *-Vt* is then confined to roots compatible with an agent
+and a theme, while nothing in the analysis confines a passive in *-j* to roots compatible with an
+agent. Over the recorded examples the prediction fails only where a directional is added to *il*,
+a ban that Elkins, Royer and Scott leave unexplained.
 
 ## Main definitions
 
 * `ElkinsRoyerScott2026.head`: the Voice head of each voice of the examples.
-* `ElkinsRoyerScott2026.dir`: the directional as an introducer of the theme.
-* `ElkinsRoyerScott2026.Examples.Example.NeedsDirectional`: a clause has a theme that its Voice
-  head does not introduce.
+* `ElkinsRoyerScott2026.Compatible`: some event of a root has a participant in a role.
+* `ElkinsRoyerScott2026.Examples.Example.NeedsDirectional`: a clause has a theme that neither its
+  Voice head nor its root introduces.
 
 ## Main statements
 
 * `ElkinsRoyerScott2026.not_atMostOneVariable_passAgent`: the agentive passive head has two
   variables.
-* `ElkinsRoyerScott2026.hasImplicitArgument_head_iff`: a Voice head of the analysis has an
-  implicit argument exactly when its voice is a passivization.
-* `ElkinsRoyerScott2026.not_passAgent_and_of_agent`: a root incompatible with an agent has no
-  passive in *-Vt*.
-* `ElkinsRoyerScott2026.exists_passCauser_and_of_agent`: the analysis does not exclude a passive
-  in *-j* of a root incompatible with an agent.
-* `ElkinsRoyerScott2026.predicted_iff`: the prediction holds on every example but those of *il*
-  'see'.
+* `ElkinsRoyerScott2026.compatible_of_denote_passAgent`: a root with a passive in *-Vt* is
+  compatible with an agent and a theme.
+* `ElkinsRoyerScott2026.exists_denote_passCauser_and_not_compatible_agent`: a root incompatible
+  with an agent may have a passive in *-j*.
+* `ElkinsRoyerScott2026.predicted_iff`: the prediction holds on every recorded example but one.
 
 ## Implementation notes
 
@@ -58,17 +57,19 @@ which role its implicit argument bears and not the restriction of the passives i
 denotations are defined here and shown to strengthen the denotations of their heads. Elkins,
 Royer and Scott adopt the analysis of the antipassive in which no theme is present, while the
 library's antipassive voice keeps the initial patient in participant structure as an oblique. The
-composition of the extended verb phrase by Event Identification, (38)–(41), is not formalized.
+root of an example is read off the morphemes of its glossed words.
 
 ## TODO
 
-Compose the extended verb phrase of (38)–(41), the root, the directional and the agentive head,
-once the Voice denotations rest on Event Identification in the composition substrate.
+State the composition of the passive heads with the verb phrase, by Event Identification for the
+heads that introduce the theme and by predicate modification for *-b'aj* (fn. 16), and the
+extended verb phrase of (38)–(41), from the composition rules of the Voice denotations.
 
 ## References
 
 * [elkins-royer-scott-2026]
 * [scott-2023]
+* [chomsky-2001]
 -/
 
 @[expose] public section
@@ -85,11 +86,12 @@ open Examples (Example)
 introduces the agent. -/
 def agt : Head := Minimalist.Voice.agentive
 
-/-- PASS.1 of *-Vt* (51a): it introduces the theme and binds an agent. -/
+/-- PASS.1 of *-Vt* (51a): it introduces the theme in its specifier (52) and binds an agent. -/
 def passAgent : Head :=
   { argument := some .theme, implicitArgument := some .agent, hasD := true, value := .nonActive }
 
-/-- PASS.1 of *-j* and *-njtz* (51b, c): it introduces the theme and binds a causer. -/
+/-- PASS.1 of *-j* and *-njtz* (51b, c): it introduces the theme in its specifier and binds a
+causer. -/
 def passCauser : Head := { passAgent with implicitArgument := some .causer }
 
 /-- PASS.2 of *-b'aj* (51d): it introduces nothing and binds an agent, the library's passive
@@ -107,14 +109,6 @@ def head : Examples.Voice → Head
   | .passiveBaj => passBaj
   | .unaccusative => unac
 
-/-- The Mam voice of each passive of the examples. -/
-def mamVoice : Examples.Voice → Option _root_.Voice
-  | .passiveVt => some Mam.vtPassive
-  | .passiveJ => some Mam.jPassive
-  | .passiveNjtz => some Mam.njtzPassive
-  | .passiveBaj => some Mam.bajPassive
-  | .agentive | .unaccusative => none
-
 theorem not_atMostOneVariable_passAgent : ¬ passAgent.AtMostOneVariable := by decide
 
 theorem not_atMostOneVariable_passCauser : ¬ passCauser.AtMostOneVariable := by decide
@@ -123,11 +117,12 @@ theorem not_atMostOneVariable_passCauser : ¬ passCauser.AtMostOneVariable := by
 theorem dCoherent_head (v : Examples.Voice) : (head v).DCoherent := by
   cases v <;> decide
 
-/-- A Voice head of the analysis has an implicit argument exactly when its voice is a
-passivization, the one dimension on which the Minimalist head and the typological voice agree. -/
-theorem hasImplicitArgument_head_iff (v : Examples.Voice) :
-    (head v).HasImplicitArgument ↔ ∃ w ∈ mamVoice v, w.IsPassivization := by
-  cases v <;> decide
+/-- The passive heads that introduce the theme are phase heads by the library's criterion, a
+θ-role assigned to a specifier, which does not read the voice, although [chomsky-2001]'s v* is
+the head of a verb with an external argument and these heads have none. -/
+theorem isPhasal_passAgent : passAgent.IsPhasal := by decide
+
+theorem isPhasal_passCauser : passCauser.IsPhasal := by decide
 
 /-! ### Denotations -/
 
@@ -161,11 +156,11 @@ def njtz (x : M.entity) (e : M.eventuality) : Prop :=
 /-- ⟦-b'aj⟧ (51d): an event with an agent that is not a participant of the speech act. -/
 def baj (e : M.eventuality) : Prop := ∃ y, ρ .agent y e ∧ ¬ part y
 
-theorem passCauser_of_njtz {x : M.entity} {e : M.eventuality} (h : njtz ρ part x e) :
+theorem denote_passCauser_of_njtz {x : M.entity} {e : M.eventuality} (h : njtz ρ part x e) :
     passCauser.denote ρ x e :=
   ⟨h.1, h.2.imp fun _ ↦ And.left⟩
 
-theorem passBaj_of_baj {e : M.eventuality} (h : baj ρ part e) : passBaj.denote ρ e :=
+theorem denote_passBaj_of_baj {e : M.eventuality} (h : baj ρ part e) : passBaj.denote ρ e :=
   h.imp fun _ ↦ And.left
 
 end Denotation
@@ -173,78 +168,81 @@ end Denotation
 /-! ### Passivization
 
 A passive verb is its root's property of events met by the passive head's denotation. Only a root
-compatible with an agent and a theme has a passive in *-Vt*: an unaccusative root is incompatible
-with an agent, and an unergative root with a theme. -/
+compatible with an agent and a theme has a passive in *-Vt* (p. 29): an unaccusative root is
+incompatible with an agent, and an unergative root with a theme. -/
 
 section Passivization
 
 variable {M : Domains} (ρ : Instruction → M.entity → M.eventuality → Prop)
   {r : M.eventuality → Prop}
 
-/-- The agent the passive head binds is an agent of an event of the root. -/
-theorem passAgent_and_iff (x : M.entity) (e : M.eventuality) :
-    (passAgent.denote ρ x e ∧ r e) ↔ ρ .theme x e ∧ ∃ y, ρ .agent y e ∧ r e := by
-  simp only [denote_passAgent, and_assoc, exists_and_right]
+/-- A root is compatible with a role when some event of the root has a participant in that
+role. -/
+def Compatible (r : M.eventuality → Prop) (i : Instruction) : Prop := ∃ x e, ρ i x e ∧ r e
 
-/-- A root incompatible with an agent, as an unaccusative root is, has no passive in *-Vt*. -/
-theorem not_passAgent_and_of_agent (hr : ∀ y e, ρ .agent y e → ¬ r e) (x : M.entity)
-    (e : M.eventuality) : ¬ (passAgent.denote ρ x e ∧ r e) :=
-  fun ⟨⟨_, y, hy⟩, he⟩ ↦ hr y e hy he
+/-- A root with a passive in *-Vt* is compatible with an agent and a theme. -/
+theorem compatible_of_denote_passAgent (h : ∃ x e, passAgent.denote ρ x e ∧ r e) :
+    Compatible ρ r .agent ∧ Compatible ρ r .theme :=
+  let ⟨x, e, ⟨hx, y, hy⟩, he⟩ := h
+  ⟨⟨y, e, hy, he⟩, ⟨x, e, hx, he⟩⟩
 
-/-- A root incompatible with an agent has no passive in *-b'aj*. -/
-theorem not_passBaj_and_of_agent (hr : ∀ y e, ρ .agent y e → ¬ r e) (e : M.eventuality) :
-    ¬ (passBaj.denote ρ e ∧ r e) :=
-  fun ⟨⟨y, hy⟩, he⟩ ↦ hr y e hy he
+/-- A root with a passive in *-j* or *-njtz* is compatible with a causer and a theme. -/
+theorem compatible_of_denote_passCauser (h : ∃ x e, passCauser.denote ρ x e ∧ r e) :
+    Compatible ρ r .causer ∧ Compatible ρ r .theme :=
+  let ⟨x, e, ⟨hx, y, hy⟩, he⟩ := h
+  ⟨⟨y, e, hy, he⟩, ⟨x, e, hx, he⟩⟩
 
-/-- A root incompatible with a theme, as an unergative root is, has no passive in *-Vt*. -/
-theorem not_passAgent_and_of_theme (hr : ∀ x e, ρ .theme x e → ¬ r e) (x : M.entity)
-    (e : M.eventuality) : ¬ (passAgent.denote ρ x e ∧ r e) :=
-  fun ⟨⟨hx, _⟩, he⟩ ↦ hr x e hx he
+/-- A root with a passive in *-b'aj* is compatible with an agent. -/
+theorem compatible_agent_of_denote_passBaj (h : ∃ e, passBaj.denote ρ e ∧ r e) :
+    Compatible ρ r .agent :=
+  let ⟨e, ⟨y, hy⟩, he⟩ := h
+  ⟨y, e, hy, he⟩
 
-/-- A root incompatible with a theme has no passive in *-j* or *-njtz*. -/
-theorem not_passCauser_and_of_theme (hr : ∀ x e, ρ .theme x e → ¬ r e) (x : M.entity)
-    (e : M.eventuality) : ¬ (passCauser.denote ρ x e ∧ r e) :=
-  fun ⟨⟨hx, _⟩, he⟩ ↦ hr x e hx he
-
-/-- A root incompatible with a theme takes no directional that introduces one, so the directional
-of an unergative is the lexical directional (34), a property of events alone. -/
-theorem not_dir_and_of_theme (hr : ∀ x e, ρ .theme x e → ¬ r e) (d : M.eventuality → Prop)
-    (x : M.entity) (e : M.eventuality) : ¬ (dir ρ d x e ∧ r e) :=
-  fun ⟨⟨_, hx⟩, he⟩ ↦ hr x e hx he
-
-/-- A root compatible with an agent and a theme, as a transitive root is, has a passive in *-Vt*
-at any event of the root with an agent and the theme. -/
-theorem passAgent_and_of_agent_theme {x y : M.entity} {e : M.eventuality} (hx : ρ .theme x e)
-    (hy : ρ .agent y e) (he : r e) : passAgent.denote ρ x e ∧ r e :=
-  ⟨⟨hx, y, hy⟩, he⟩
+/-- A root that takes a directional introducing a theme is compatible with a theme, so the
+directional of an unergative is the lexical directional (34), a property of events alone. -/
+theorem compatible_theme_of_dir {d : M.eventuality → Prop} (h : ∃ x e, dir ρ d x e ∧ r e) :
+    Compatible ρ r .theme :=
+  let ⟨x, e, ⟨_, hx⟩, he⟩ := h
+  ⟨x, e, hx, he⟩
 
 end Passivization
 
-/-- The analysis does not exclude a passive in *-j* of a root incompatible with an agent: in a
-model in which every eventuality has a causer and a theme and none an agent, the passive in *-j*
-of a root true of every eventuality is true of one. Elkins, Royer and Scott leave open whether
-*tz'aq* 'fall', an unaccusative root that takes a causative, has a passive in *-j*. -/
-theorem exists_passCauser_and_of_agent :
+/-- A root incompatible with an agent may have a passive in *-j*: in a model in which every
+eventuality has a causer and a theme and none has an agent, the root true of every eventuality
+has one. Elkins, Royer and Scott leave open whether *tz'aq* 'fall', an unaccusative root that
+takes a causative, has a passive in *-j* (fn. 17). -/
+theorem exists_denote_passCauser_and_not_compatible_agent :
     ∃ (M : Domains) (ρ : Instruction → M.entity → M.eventuality → Prop)
-      (r : M.eventuality → Prop), (∀ y e, ρ .agent y e → ¬ r e) ∧
-        ∃ x e, passCauser.denote ρ x e ∧ r e :=
-  ⟨{ entity := Unit }, fun i _ _ ↦ i ≠ .agent, fun _ ↦ True, fun _ _ h _ ↦ h rfl, (), (),
-    ⟨nofun, (), nofun⟩, trivial⟩
+      (r : M.eventuality → Prop),
+        (∃ x e, passCauser.denote ρ x e ∧ r e) ∧ ¬ Compatible ρ r .agent :=
+  ⟨{ entity := Unit }, fun i _ _ ↦ i ≠ .agent, fun _ ↦ True,
+    ⟨(), (), ⟨nofun, (), nofun⟩, trivial⟩, fun ⟨_, _, h, _⟩ ↦ h rfl⟩
 
 /-! ### The prediction on the examples -/
 
 /-- The clause types with a theme: the transitive, the unaccusative and the passive. The
-unergative has none, and so has the antipassive, on the analysis Elkins, Royer and Scott adopt. -/
-def HasTheme : Examples.Construction → Prop
-  | .transitive | .unaccusative | .passive => True
-  | .unergative | .antipassive => False
+unergative has none, and so has the antipassive, on the analysis Elkins, Royer and Scott
+adopt. -/
+def HasTheme (c : Examples.Construction) : Prop :=
+  c = .transitive ∨ c = .unaccusative ∨ c = .passive
 
-instance : DecidablePred HasTheme := fun c ↦ by cases c <;> unfold HasTheme <;> infer_instance
+instance : DecidablePred HasTheme := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
-/-- An example needs a directional when its clause has a theme that its Voice head does not
-introduce. -/
-def _root_.ElkinsRoyerScott2026.Examples.Example.NeedsDirectional (x : Example) : Prop :=
-  ∃ c ∈ x.construction, HasTheme c ∧ ∀ v ∈ x.voice, (head v).argument ≠ some .theme
+namespace Examples.Example
+
+/-- An example has the root of `v` when a morpheme of one of its glossed words has the form
+of `v`. -/
+def HasRoot (x : Example) (v : Verb) : Prop :=
+  ∃ w ∈ x.datum.glossedWords, ∃ m ∈ w.glossedMorphemes, m.morpheme = v.form.toList
+
+instance (x : Example) (v : Verb) : Decidable (x.HasRoot v) :=
+  inferInstanceAs (Decidable (∃ w ∈ x.datum.glossedWords, _))
+
+/-- An example needs a directional when its clause has a theme that neither its Voice head nor
+its root introduces. The root *il* 'see' is the one root whose entry includes its theme (43). -/
+def NeedsDirectional (x : Example) : Prop :=
+  ∃ c ∈ x.construction, HasTheme c ∧ (∀ v ∈ x.voice, (head v).argument ≠ some .theme) ∧
+    ¬ x.HasRoot Mam.Verbs.il
 
 instance (x : Example) : Decidable x.NeedsDirectional :=
   inferInstanceAs (Decidable (∃ c ∈ x.construction, _))
@@ -255,9 +253,12 @@ def Predicted (x : Example) : Prop :=
 
 instance : DecidablePred Predicted := fun _ ↦ inferInstanceAs (Decidable (_ ↔ _))
 
-/-- The prediction holds on every example but the two of *il* 'see', which never takes a
-directional, a root Elkins, Royer and Scott set aside as idiosyncratic. -/
-theorem predicted_iff (x : Example) : Predicted x ↔ x ∉ [.ex_15, .ex_15_dir] := by
+end Examples.Example
+
+/-- The prediction holds on every recorded example but the one that adds a directional to *il*
+'see'. The analysis predicts that *il* needs no directional, and why it cannot take one is left
+unexplained. -/
+theorem predicted_iff (x : Example) : x.Predicted ↔ x ≠ .ex_15_dir := by
   cases x <;> decide +kernel
 
 end ElkinsRoyerScott2026

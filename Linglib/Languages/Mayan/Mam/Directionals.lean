@@ -24,11 +24,9 @@ directional, one word with the spatial directional first and both reduced, as *j
 ## Implementation notes
 
 A directional is a `Verb` with an intransitive frame, since a directional is also used as a main
-verb of motion, and no entailment profile is recorded for its argument. The direction of a
-directional's path is recorded where it is one of the three paths, to a place for *come*,
-*arrive* and *in*, from a place for *out*, and past a place for *pass*; it is not recorded for
-the directionals of going, of vertical orientation, of remaining, of returning and of completion.
-Compound directionals are not recorded as entries. The forms and glosses are those of the San
+verb of motion. Neither an entailment profile for its argument nor the direction of its path is
+recorded, since the glosses do not classify the paths. Compound directionals are not recorded as
+entries. The forms and glosses are those of the San
 Juan Atitán variety.
 
 ## References
@@ -49,19 +47,16 @@ def xi' : Verb where
 def tzaj : Verb where
   morphs := [.root "tzaj"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .goal
 
-/-- *ul* 'arrive here', derived from the intransitive verb *uul* 'arrive here'. -/
+/-- *ul* 'arrive here'. -/
 def ul : Verb where
   morphs := [.root "ul"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .goal
 
 /-- *pon* 'arrive there'. -/
 def pon : Verb where
   morphs := [.root "pon"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .goal
 
 /-- *jaw* 'up; to the north'. -/
 def jaw : Verb where
@@ -77,13 +72,11 @@ def kub' : Verb where
 def el : Verb where
   morphs := [.root "el"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .source
 
 /-- *ok* 'in; to the east'. -/
 def ok : Verb where
   morphs := [.root "ok"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .goal
 
 /-- *kyaj* 'remain'. -/
 def kyaj : Verb where
@@ -99,7 +92,6 @@ def aj : Verb where
 def iky' : Verb where
   morphs := [.root "iky'"]
   valency := .ofFrame ArgumentFrame.intransitive [none]
-  direction := some .route
 
 /-- *b'aj* 'complete', which names the completion of the event and no direction of motion. -/
 def b'aj : Verb where
