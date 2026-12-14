@@ -25,7 +25,9 @@ Passive does this to the subject of a verb.
 
 We show that `mapArgs σ` and `comapArgs σ` form a Galois connection (`gc_mapArgs_comapArgs`). It
 follows that `mapArgs σ R = ⊥` exactly when `R = ⊥` (`mapArgs_eq_bot`). If `σ` is surjective,
-then `mapArgs σ (comapArgs σ R) = R` (`mapArgs_comapArgs`).
+then `mapArgs σ (comapArgs σ R) = R` (`mapArgs_comapArgs`). When `Ψ` is a frame, quantifying
+along `σ` commutes with the meet with a relation substituted along `σ`
+(`mapArgs_inf_comapArgs`), as the image of a set commutes with intersecting a preimage.
 
 When the arguments are tuples `I → E`, we define `mapIndex f R` for a partial map of indices
 `f : I → Option J`. The relation `mapIndex f R a y` is the supremum of `R a x` over the tuples `x`
@@ -69,6 +71,8 @@ def comapArgs (σ : Y → X) (R : A → X → Ψ) : A → Y → Ψ :=
 @[simp] theorem comapArgs_apply (σ : Y → X) (R : A → X → Ψ) (a : A) (y : Y) :
     comapArgs σ R a y = R a (σ y) :=
   rfl
+
+section CompleteLattice
 
 variable [CompleteLattice Ψ] {R : A → X → Ψ} {σ : X → Y}
 
@@ -207,5 +211,21 @@ theorem mapIndex_eq_bot [Nonempty E] (f : I → Option J)
     rw [hf i hex.choose j hj hex.choose_spec]
   exact (le_iSup₂ (f := fun x (_ : ∀ i, ∀ j ∈ f i, x i = y j) ↦ R a x) x hxy).trans
     (congrFun (congrFun h a) y).le
+
+end CompleteLattice
+
+section Frame
+
+variable [Order.Frame Ψ]
+
+/-- Frobenius reciprocity: quantifying along `σ` commutes with the meet with a relation
+substituted along `σ`. -/
+theorem mapArgs_inf_comapArgs (σ : X → Y) (R : A → X → Ψ) (S : A → Y → Ψ) :
+    mapArgs σ (R ⊓ comapArgs σ S) = mapArgs σ R ⊓ S := by
+  ext a y
+  simp only [mapArgs, comapArgs, Pi.inf_apply, iSup_inf_eq]
+  exact iSup_congr fun x ↦ iSup_congr fun h ↦ by rw [h]
+
+end Frame
 
 end ArgumentStructure
