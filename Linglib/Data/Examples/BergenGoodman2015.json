@@ -1,59 +1,176 @@
-[
-  {
-    "id": "bergengoodman2015_fragment_answer",
-    "source": {"bibkey": "bergen-goodman-2015", "paperLabel": "(1)"},
-    "language": "stan1293",
-    "primaryText": "Bob",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "A: Who went to the movies?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["fragment", "Bob"],
-      ["proposition", "Bob went to the movies"]
-    ],
-    "comment": "p. 337: the fragment expresses the proposition that Bob went to the movies, which the full sentence could also have expressed.",
-    "verified": "page-image"
+{
+  "features": [
+    {
+      "key": "fragment",
+      "lean": "fragment",
+      "type": "Name",
+      "doc": "The name a fragment answer to *Who went to the movies?* consists of.",
+      "levels": [
+        {
+          "name": "alice",
+          "label": "Alice",
+          "doc": "*Alice*"
+        },
+        {
+          "name": "bob",
+          "label": "Bob",
+          "doc": "*Bob*"
+        },
+        {
+          "name": "nobody",
+          "label": "Nobody",
+          "doc": "*Nobody*"
+        }
+      ]
+    },
+    {
+      "key": "proposition",
+      "lean": "proposition",
+      "type": "Proposition",
+      "doc": "The proposition a fragment answer expresses.",
+      "levels": [
+        {
+          "name": "aliceWent",
+          "label": "Alice went to the movies",
+          "doc": "Alice went to the movies."
+        },
+        {
+          "name": "bobWent",
+          "label": "Bob went to the movies",
+          "doc": "Bob went to the movies."
+        },
+        {
+          "name": "nobodyWent",
+          "label": "Nobody went to the movies",
+          "doc": "Nobody went to the movies."
+        }
+      ]
+    },
+    {
+      "key": "stress",
+      "lean": "stress",
+      "type": "Stress",
+      "doc": "Where the answer carries prosodic stress.",
+      "levels": [
+        {
+          "name": "subject",
+          "label": "subject",
+          "doc": "on the subject"
+        },
+        {
+          "name": "unstressed",
+          "label": "none",
+          "doc": "nowhere"
+        }
+      ]
+    },
+    {
+      "key": "reading",
+      "lean": "reading",
+      "type": "Reading",
+      "doc": "How the answer is read.",
+      "levels": [
+        {
+          "name": "exhaustive",
+          "label": "exhaustive",
+          "doc": "only the subject went"
+        },
+        {
+          "name": "nonExhaustive",
+          "label": "nonExhaustive",
+          "doc": "others may have gone as well"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
   },
-  {
-    "id": "bergengoodman2015_stressed_subject",
-    "source": {"bibkey": "bergen-goodman-2015", "paperLabel": "(2)"},
-    "language": "stan1293",
-    "primaryText": "BOB went to the movies.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "Q: Who went to the movies? (CAPS = prosodic stress)",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["stress", "subject"],
-      ["reading", "exhaustive"]
-    ],
-    "comment": "Migrated from Phenomena/Focus/ProsodicExhaustivity.lean stressedSubject. Stress on the subject signals exhaustive knowledge: only Bob went. Modeled by the noisy-channel Prosody model in Studies/BergenGoodman2015.lean (stress lowers the rate at which the subject is misheard).",
-    "verified": "page-image"
-  },
-  {
-    "id": "bergengoodman2015_unstressed_subject",
-    "source": {"bibkey": "bergen-goodman-2015", "paperLabel": "(2), unstressed"},
-    "language": "stan1293",
-    "primaryText": "Bob went to the movies.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "Q: Who went to the movies?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["stress", "none"],
-      ["reading", "nonExhaustive"]
-    ],
-    "comment": "Migrated from Phenomena/Focus/ProsodicExhaustivity.lean unstressedSubject. (2) without its stress, printed inline (e.g. §4.2, p. 346: the listener hears \"Bob went to the movies\"); p. 338: \"Without stress, this utterance is compatible with other people having gone to the movies in addition to Bob.\"",
-    "verified": "page-image"
-  }
-]
+  "examples": [
+    {
+      "id": "bergengoodman2015_fragment_answer",
+      "source": {
+        "bibkey": "bergen-goodman-2015",
+        "paperLabel": "(1)"
+      },
+      "language": "stan1293",
+      "primaryText": "Bob",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "A: Who went to the movies?",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "fragment",
+          "Bob"
+        ],
+        [
+          "proposition",
+          "Bob went to the movies"
+        ]
+      ],
+      "comment": "p. 337: the fragment expresses the proposition that Bob went to the movies, which the full sentence could also have expressed.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bergengoodman2015_stressed_subject",
+      "source": {
+        "bibkey": "bergen-goodman-2015",
+        "paperLabel": "(2)"
+      },
+      "language": "stan1293",
+      "primaryText": "BOB went to the movies.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "Q: Who went to the movies? (CAPS = prosodic stress)",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stress",
+          "subject"
+        ],
+        [
+          "reading",
+          "exhaustive"
+        ]
+      ],
+      "comment": "Migrated from Phenomena/Focus/ProsodicExhaustivity.lean stressedSubject. Stress on the subject signals exhaustive knowledge: only Bob went. Modeled by the noisy-channel Prosody model in Studies/BergenGoodman2015.lean (stress lowers the rate at which the subject is misheard).",
+      "verified": "page-image"
+    },
+    {
+      "id": "bergengoodman2015_unstressed_subject",
+      "source": {
+        "bibkey": "bergen-goodman-2015",
+        "paperLabel": "(2), unstressed"
+      },
+      "language": "stan1293",
+      "primaryText": "Bob went to the movies.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "Q: Who went to the movies?",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stress",
+          "none"
+        ],
+        [
+          "reading",
+          "nonExhaustive"
+        ]
+      ],
+      "comment": "Migrated from Phenomena/Focus/ProsodicExhaustivity.lean unstressedSubject. (2) without its stress, printed inline (e.g. §4.2, p. 346: the listener hears \"Bob went to the movies\"); p. 338: \"Without stress, this utterance is compatible with other people having gone to the movies in addition to Bob.\"",
+      "verified": "page-image"
+    }
+  ]
+}

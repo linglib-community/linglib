@@ -3,7 +3,6 @@ module
 public import Linglib.Core.InformationTheory.Entropy.Surprisal
 public import Linglib.Core.InformationTheory.BinaryEntropy
 public import Linglib.Data.Examples.BergenGoodman2015
-public import Linglib.Data.Examples.Readers
 public import Linglib.Pragmatics.RSA.Literal
 public import Linglib.Pragmatics.RSA.Noise
 
@@ -12,12 +11,18 @@ public import Linglib.Pragmatics.RSA.Noise
 
 This file models rational speech acts over a noisy channel from the utterance a speaker intends to
 the one a listener perceives. Each listener inverts the channel composed with a speaker, merely
-truthful for the literal listener. The speaker addresses the geometric pool of the listener over the
-channel. A sentence fragment has no literal meaning, yet [the
-pragmatic listener reads "Bob" as Bob having gone](##Ellipsis.L1_subject) at every deletion rate
-strictly between zero and one. Stress lowers the rate at which a name is misheard, so [a speaker who
-knows that only Bob went prefers to stress it](##Prosody.S1_bobWent_lt_BOB_went), and [one unsure
-whether Alice also went prefers it less](##Prosody.stressOdds_bobAtLeast_lt_onlyBob).
+truthful for the literal listener, and the speaker addresses the geometric pool of the listener
+over the channel.
+
+A sentence fragment has no literal meaning, yet the literal listener reads "Bob" as Bob having gone
+at every positive deletion rate, since only the deletion of a sentence's predicate produces the
+fragment; without noise she never hears it and has no reading for it. The speaker utters the
+sentence for her meaning, so the pragmatic listener reads the fragment as the literal listener
+does.
+
+Stress lowers the rate at which a name is misheard. A speaker who knows that only Bob went prefers
+to stress "Bob". One who believes with credence `p` that Bob went alone stresses it with the odds
+of the knowledgeable speaker to the power `p`, and so less often whenever `p` is below one.
 
 ## Implementation notes
 
@@ -33,8 +38,10 @@ whether Alice also went prefers it less](##Prosody.stressOdds_bobAtLeast_lt_only
   paper's half. The conjunction is never misheard and never stressed.
 * The paper's listener reasons about the speaker's observation as well as the meaning. At depth one
   the observation enters the literal listener only through a factor the same for every utterance,
-  so the speaker addresses the literal listener over meanings. The paper gives no observation model;
-  the speaker who knows only that Bob went believes the two states in which he went equally likely.
+  so the speaker addresses the literal listener over meanings. The paper gives no observation model,
+  so the speaker who observed that Bob went believes with an arbitrary credence that he went alone.
+* The data's readings are read as what the speaker has observed: the exhaustive reading of an
+  answer as her knowing that only Bob went.
 
 ## TODO
 
@@ -133,6 +140,8 @@ private theorem listener_eq_dirac {κ : Kernel Meaning Utterance} {u : Utterance
     simp [ENNReal.div_self hc0 hc]
   · simp [hw, Ne.symm hw]
 
+/-- The literal listener reads a subject fragment as the meaning of the one sentence that deletes
+to it, at every positive deletion rate. -/
 theorem L0_subject (hδ : 0 < δ) (m : Meaning) : L0 δ (.subject m) = Measure.dirac m := by
   rw [L0_eq_listener]
   refine listener_eq_dirac (c := unitInterval.toNNReal δ) ?_ ENNReal.coe_ne_top fun w ↦ ?_
@@ -179,33 +188,33 @@ theorem S1_eq_id : S1 δ = Kernel.id := by
 theorem L1_eq_L0 : L1 δ = L0 δ := by
   rw [L1, S1_eq_id hδ₀ hδ₁, Kernel.comp_id, L0_eq_listener]
 
-/-- The pragmatic listener reads a subject fragment as the meaning of the one sentence that deletes
-to it, at every deletion rate strictly between zero and one. -/
+/-- The pragmatic listener reads a subject fragment as the literal listener does, at every deletion
+rate strictly between zero and one. -/
 theorem L1_subject (m : Meaning) : L1 δ (.subject m) = Measure.dirac m := by
   rw [L1_eq_L0 hδ₀ hδ₁, L0_subject hδ₀]
 
 end
 
-/-- `fragmentOf` reads a row's `fragment` feature as a subject fragment. -/
-def fragmentOf (row : Datum) : Option Utterance :=
-  match row.feature? "fragment" with
-  | some "Alice" => some (.subject .aliceWent)
-  | some "Bob" => some (.subject .bobWent)
-  | some "Nobody" => some (.subject .nobodyWent)
-  | _ => none
+/-- The meaning of the full sentence whose subject is a name. -/
+def ofName : Examples.Name → Meaning
+  | .alice => .aliceWent
+  | .bob => .bobWent
+  | .nobody => .nobodyWent
 
-/-- `propositionOf` reads a row's `proposition` feature as a meaning. -/
-def propositionOf (row : Datum) : Option Meaning :=
-  match row.feature? "proposition" with
-  | some "Alice went to the movies" => some .aliceWent
-  | some "Bob went to the movies" => some .bobWent
-  | some "Nobody went to the movies" => some .nobodyWent
-  | _ => none
+/-- The meaning of a proposition of the data. -/
+def ofProposition : Examples.Proposition → Meaning
+  | .aliceWent => .aliceWent
+  | .bobWent => .bobWent
+  | .nobodyWent => .nobodyWent
 
-theorem model_matches_fragment_row (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
-    ∃ u m, fragmentOf Examples.fragment_answer = some u ∧
-      propositionOf Examples.fragment_answer = some m ∧ L1 δ u = Measure.dirac m :=
-  ⟨_, _, rfl, rfl, L1_subject hδ₀ hδ₁ _⟩
+-- The pragmatic listener reads every fragment answer of the data as the proposition it expresses.
+theorem L1_fragment_rows (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
+    ∀ x : Examples.Example, ∀ n ∈ x.fragment, ∀ m ∈ x.proposition,
+      L1 δ (.subject (ofName n)) = Measure.dirac (ofProposition m) := by
+  intro x n hn m hm
+  cases x <;> simp [Examples.Example.fragment, Examples.Example.proposition] at hn hm
+  subst hn hm
+  exact L1_subject hδ₀ hδ₁ _
 
 end Ellipsis
 
@@ -267,11 +276,11 @@ instance (ε ε' : I) : IsMarkovKernel (N ε ε') :=
 /-- The uniform prior over meanings. -/
 noncomputable abbrev μ : Measure Meaning := Measure.count
 
-/-- The literal listener (eq. (6)) inverts the channel composed with a truthful speaker. -/
+/-- Eq. (9): The literal listener inverts the channel composed with a truthful speaker. -/
 noncomputable abbrev L0 (ε ε' : I) : Kernel Utterance Meaning :=
   listener μ fun m ↦ N ε ε' ∘ₘ truthful lit m
 
-/-- What the speaker has observed: that only Bob went, or only that Bob went. -/
+/-- What the speaker has observed: that only Bob went, or that Bob went. -/
 inductive Observation
   | onlyBob
   | bobAtLeast
@@ -279,27 +288,24 @@ inductive Observation
 
 instance : MeasurableSpace Observation := ⊤
 
-/-- A speaker who observed that only Bob went is certain of it; one who observed only that Bob went
-believes the two states in which he went equally likely. -/
-noncomputable def belief : Observation → Measure Meaning
+/-- A speaker who observed that only Bob went is certain of it; one who observed that Bob went
+believes with credence `p` that he went alone, and otherwise that Alice went too. -/
+noncomputable def belief (p : I) : Observation → Measure Meaning
   | .onlyBob => Measure.dirac .onlyBob
-  | .bobAtLeast => uniformOn ({.onlyBob, .both} : Finset Meaning)
+  | .bobAtLeast => Ber(.onlyBob, .both, p)
 
-instance (o : Observation) : IsProbabilityMeasure (belief o) := by
-  cases o
-  · exact inferInstanceAs (IsProbabilityMeasure (Measure.dirac _))
-  · exact ProbabilityTheory.isProbabilityMeasure_uniformOn (Finset.finite_toSet _)
-      ⟨.onlyBob, by simp⟩
+instance (p : I) (o : Observation) : IsProbabilityMeasure (belief p o) := by
+  cases o <;> unfold belief <;> infer_instance
 
-/-- The speaker (eq. (7)), at the belief her observation gives her. -/
-noncomputable abbrev S1 (ε ε' : I) : Kernel Observation Utterance :=
-  speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) belief
+/-- p. 345: The speaker, at the belief her observation gives her. -/
+noncomputable abbrev S1 (ε ε' p : I) : Kernel Observation Utterance :=
+  speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) (belief p)
 
 /-- The odds with which the speaker stresses "Bob". -/
-noncomputable def stressOdds (ε ε' : I) (o : Observation) : ℝ :=
-  (S1 ε ε' o).real {.BOB_went} / (S1 ε ε' o).real {.bobWent}
+noncomputable def stressOdds (ε ε' p : I) (o : Observation) : ℝ :=
+  (S1 ε ε' p o).real {.BOB_went} / (S1 ε ε' p o).real {.bobWent}
 
-variable {ε ε' : I}
+variable {ε ε' p : I}
 
 private theorem sum_univ_utt {β : Type*} [AddCommMonoid β] (f : Utterance → β) :
     ∑ u, f u = f .aliceWent + f .ALICE_went + f .bobWent + f .BOB_went + f .aliceAndBobWent := by
@@ -350,15 +356,14 @@ theorem geomPool_both {u : Utterance} (hu : u = .bobWent ∨ u = .BOB_went) :
   exact Measure.geomMean_of_forall_eq fun a ha ↦ (L0_of_bob hu ha).2
 
 theorem geomMean_belief_onlyBob (u : Utterance) :
-    (belief .onlyBob).geomMean (fun w ↦ geomPool (N ε ε') (L0 ε ε') u {w}) =
+    (belief p .onlyBob).geomMean (fun w ↦ geomPool (N ε ε') (L0 ε ε') u {w}) =
       geomPool (N ε ε') (L0 ε ε') u {.onlyBob} := by
   rw [belief, Measure.geomMean_dirac]
 
 theorem geomMean_belief_bobAtLeast {u : Utterance} (hu : u = .bobWent ∨ u = .BOB_went) :
-    (belief .bobAtLeast).geomMean (fun w ↦ geomPool (N ε ε') (L0 ε ε') u {w}) =
-      geomPool (N ε ε') (L0 ε ε') u {.onlyBob} ^ (2⁻¹ : ℝ) * 2⁻¹ ^ (2⁻¹ : ℝ) := by
-  rw [belief, Measure.geomMean_eq_prod, prod_univ_mean, uniformOn_finset_real_singleton,
-    uniformOn_finset_real_singleton, uniformOn_finset_real_singleton, geomPool_both hu]
+    (belief p .bobAtLeast).geomMean (fun w ↦ geomPool (N ε ε') (L0 ε ε') u {w}) =
+      geomPool (N ε ε') (L0 ε ε') u {.onlyBob} ^ (p : ℝ) * 2⁻¹ ^ (1 - p : ℝ) := by
+  rw [belief, Measure.geomMean_eq_prod, prod_univ_mean, geomPool_both hu]
   simp
 
 private theorem geomPool_onlyBob_ne_zero {u : Utterance} (hu : u = .bobWent ∨ u = .BOB_went) :
@@ -366,20 +371,19 @@ private theorem geomPool_onlyBob_ne_zero {u : Utterance} (hu : u = .bobWent ∨ 
   rw [geomPool_onlyBob hu]
   exact mul_ne_zero (by simp) (ENNReal.ofReal_pos.mpr (exp_pos _)).ne'
 
-private theorem geomPool_bobWent_ne_zero (o : Observation) (w : Meaning) (hw : belief o {w} ≠ 0) :
+private theorem geomPool_bobWent_ne_zero (o : Observation) (w : Meaning)
+    (hw : belief p o {w} ≠ 0) :
     geomPool (N ε ε') (L0 ε ε') .bobWent {w} ≠ 0 := by
   cases w with
   | onlyAlice =>
     cases o with
     | onlyBob => simp [belief, Measure.dirac_apply'] at hw
-    | bobAtLeast =>
-      rw [belief, uniformOn_finset_apply_singleton] at hw
-      simp at hw
+    | bobAtLeast => simp [belief] at hw
   | onlyBob => exact geomPool_onlyBob_ne_zero (.inl rfl)
   | both => simp [geomPool_both (.inl rfl)]
 
 theorem stressOdds_onlyBob :
-    stressOdds ε ε' .onlyBob = exp (binEntropy ε - binEntropy ε') := by
+    stressOdds ε ε' p .onlyBob = exp (binEntropy ε - binEntropy ε') := by
   rw [stressOdds, S1, speaker_real_singleton_div zero_le_one (geomPool_bobWent_ne_zero _),
     geomMean_belief_onlyBob, geomMean_belief_onlyBob, geomPool_onlyBob (.inr rfl),
     geomPool_onlyBob (.inl rfl)]
@@ -388,18 +392,18 @@ theorem stressOdds_onlyBob :
   rw [mul_div_mul_left _ _ (by simp), ← exp_sub]
   ring_nf
 
--- The odds with which a speaker who knows only that Bob went stresses "Bob" are the square root
--- of the odds of a speaker who knows that only Bob went.
+/-- The odds with which a speaker who believes with credence `p` that only Bob went stresses "Bob"
+are the odds of a speaker who knows it, to the power `p`. -/
 theorem stressOdds_bobAtLeast :
-    stressOdds ε ε' .bobAtLeast = √(stressOdds ε ε' .onlyBob) := by
+    stressOdds ε ε' p .bobAtLeast = stressOdds ε ε' p .onlyBob ^ (p : ℝ) := by
   rw [stressOdds, stressOdds, S1, speaker_real_singleton_div zero_le_one
       (geomPool_bobWent_ne_zero _), speaker_real_singleton_div zero_le_one
       (geomPool_bobWent_ne_zero _), geomMean_belief_bobAtLeast (.inr rfl),
     geomMean_belief_bobAtLeast (.inl rfl), geomMean_belief_onlyBob, geomMean_belief_onlyBob]
   simp only [rpow_one, Pi.zero_apply, sub_zero, mul_zero, neg_zero, exp_zero, mul_one,
     ENNReal.toReal_mul, ← ENNReal.toReal_rpow]
-  rw [mul_div_mul_right _ _ (by simp), ← div_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
-    sqrt_eq_rpow, one_div]
+  rw [mul_div_mul_right _ _ (rpow_pos_of_pos (by simp) _).ne',
+    ← div_rpow ENNReal.toReal_nonneg ENNReal.toReal_nonneg]
 
 private theorem binEntropy_lt (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) :
     binEntropy ε' < binEntropy ε :=
@@ -409,51 +413,48 @@ private theorem binEntropy_lt (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) :
 /-- A speaker who knows that only Bob went prefers "BOB went" to "Bob went", at any stressed rate
 below an unstressed rate of at most a half. -/
 theorem S1_bobWent_lt_BOB_went (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) :
-    (S1 ε ε' .onlyBob).real {.bobWent} < (S1 ε ε' .onlyBob).real {.BOB_went} := by
-  have hpos : 0 < (S1 ε ε' .onlyBob).real {.bobWent} :=
+    (S1 ε ε' p .onlyBob).real {.bobWent} < (S1 ε ε' p .onlyBob).real {.BOB_went} := by
+  have hpos : 0 < (S1 ε ε' p .onlyBob).real {.bobWent} :=
     ENNReal.toReal_pos (speaker_apply_singleton_ne_zero zero_le_one (geomPool_bobWent_ne_zero _))
       (measure_ne_top _ _)
   rw [← one_lt_div hpos, ← stressOdds, stressOdds_onlyBob, one_lt_exp_iff, sub_pos]
   exact binEntropy_lt hε' hε
 
-/-- A speaker who knows only that Bob went is less likely to stress "Bob" than one who knows that
+/-- A speaker unsure whether Alice also went is less likely to stress "Bob" than one who knows that
 only Bob went. -/
-theorem stressOdds_bobAtLeast_lt_onlyBob (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) :
-    stressOdds ε ε' .bobAtLeast < stressOdds ε ε' .onlyBob := by
-  rw [stressOdds_bobAtLeast, stressOdds_onlyBob, ← exp_half, exp_lt_exp]
-  linarith [binEntropy_lt hε' hε]
+theorem stressOdds_bobAtLeast_lt_onlyBob (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) (hp : p < 1) :
+    stressOdds ε ε' p .bobAtLeast < stressOdds ε ε' p .onlyBob := by
+  have h : 1 < stressOdds ε ε' p .onlyBob := by
+    rw [stressOdds_onlyBob, one_lt_exp_iff, sub_pos]
+    exact binEntropy_lt hε' hε
+  rw [stressOdds_bobAtLeast]
+  simpa using rpow_lt_rpow_of_exponent_lt h (show (p : ℝ) < 1 from hp)
 
-/-- `uttOf` reads a row's `stress` feature as a sentence about Bob. -/
-def uttOf (row : Datum) : Option Utterance :=
-  match row.feature? "stress" with
-  | some "subject" => some .BOB_went
-  | some "none" => some .bobWent
-  | _ => none
+/-- The sentence about Bob with an answer's stress. -/
+def ofStress : Examples.Stress → Utterance
+  | .subject => .BOB_went
+  | .unstressed => .bobWent
 
-/-- `observationOf` reads a row's `reading` feature as what the speaker has observed. -/
-def observationOf (row : Datum) : Option Observation :=
-  match row.feature? "reading" with
-  | some "exhaustive" => some .onlyBob
-  | some "nonExhaustive" => some .bobAtLeast
-  | _ => none
+/-- What the speaker has observed, by the reading of her answer: that only Bob went for the
+exhaustive reading, that Bob went for the other. -/
+def ofReading : Examples.Reading → Observation
+  | .exhaustive => .onlyBob
+  | .nonExhaustive => .bobAtLeast
 
--- At the paper's rate of 1%, halved by stress, the speaker whose knowledge the stressed row's
--- reading attributes prefers the stressed form, and more strongly than the speaker of the
--- unstressed row's reading.
-theorem model_matches_stress_rows :
-    ∃ u_s u_u o_s o_u, uttOf Examples.stressed_subject = some u_s ∧
-      uttOf Examples.unstressed_subject = some u_u ∧
-      observationOf Examples.stressed_subject = some o_s ∧
-      observationOf Examples.unstressed_subject = some o_u ∧
-      let ε : I := ⟨1 / 100, by norm_num, by norm_num⟩
-      let ε' : I := ⟨1 / 200, by norm_num, by norm_num⟩
-      (S1 ε ε' o_s).real {u_u} < (S1 ε ε' o_s).real {u_s} ∧
-        (S1 ε ε' o_u).real {u_s} / (S1 ε ε' o_u).real {u_u} <
-          (S1 ε ε' o_s).real {u_s} / (S1 ε ε' o_s).real {u_u} :=
-  have hε' : (⟨1 / 200, by norm_num, by norm_num⟩ : I) < ⟨1 / 100, by norm_num, by norm_num⟩ :=
-    Subtype.mk_lt_mk.mpr (by norm_num)
-  ⟨_, _, _, _, rfl, rfl, rfl, rfl, S1_bobWent_lt_BOB_went hε' (by norm_num),
-    stressOdds_bobAtLeast_lt_onlyBob hε' (by norm_num)⟩
+-- A speaker who has observed what the stressed answer's reading says prefers that answer to its
+-- unstressed form, and stresses with higher odds than a speaker who has observed what the
+-- unstressed answer's reading says, at every credence below one.
+theorem stress_rows (hε' : ε' < ε) (hε : (ε : ℝ) ≤ 2⁻¹) (hp : p < 1) :
+    ∀ x y : Examples.Example, ∀ r ∈ x.reading, ∀ r' ∈ y.reading,
+      x.stress = some .subject → y.stress = some .unstressed →
+      (S1 ε ε' p (ofReading r)).real {ofStress .unstressed} <
+          (S1 ε ε' p (ofReading r)).real {ofStress .subject} ∧
+        stressOdds ε ε' p (ofReading r') < stressOdds ε ε' p (ofReading r) := by
+  intro x y r hr r' hr' hx hy
+  cases x <;> cases y <;>
+    simp [Examples.Example.reading, Examples.Example.stress] at hr hr' hx hy
+  subst hr hr'
+  exact ⟨S1_bobWent_lt_BOB_went hε' hε, stressOdds_bobAtLeast_lt_onlyBob hε' hε hp⟩
 
 end Prosody
 
