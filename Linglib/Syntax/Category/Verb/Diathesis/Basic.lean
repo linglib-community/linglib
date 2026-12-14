@@ -22,6 +22,12 @@ intransitive *break*. Which diatheses a verb has, and which participant fills wh
 lexical data; theories of argument linking are predicates on them. An alternation relates two
 diatheses of a verb, and a voice is an alternation the verb's form marks.
 
+A partial map of slots relinks a diathesis into a frame, moving the participant at each slot to
+the slot's image, or to no slot where the map has none. A map can permute slots, send a slot to
+no slot, or send two slots to one, the three modifications of a diathesis in Mel'čuk's sense, and
+relinking along one map and then another is relinking along their composite. Restricting a
+diathesis to the positions that satisfy a predicate unlinks the participants of the others.
+
 ## Main definitions
 
 * `Diathesis n`: an argument frame, the slot of each of `n` participants, the slots the subjects
@@ -38,6 +44,13 @@ diatheses of a verb, and a voice is an alternation the verb's form marks.
 * `Verb.Valency.ofLinks`, `Verb.Valency.of`, `Verb.Valency.ofFrames`: a valency from frames with
   the participants of their slots, with blanks or without, or from frames whose slots hold the
   participants in order.
+* `Diathesis.relink`, `Diathesis.restrict`: a diathesis relinked along a partial map of slots,
+  and restricted to the positions that satisfy a predicate.
+
+## Main results
+
+* `Diathesis.relink_relink`, `Diathesis.relink_some`: relinking is an action of the partial maps
+  of slots.
 
 ## Implementation notes
 
@@ -61,6 +74,10 @@ diatheses of a verb, and a voice is an alternation the verb's form marks.
 * A diathesis records the verb's form where the verb takes another form in it, as Spanish
   *romperse* beside *romper*, so an alternation the form marks stays within one valency, its
   participants followed across both forms. Mel'čuk's diathesis is the rest, without the form.
+* Relinking maps both slots of a control dependency, dropping the dependency when either has no
+  image, so that relinking is an action of the partial maps of slots under composition.
+* Restricting takes the predicate on positions as an argument because theories differ on which
+  positions hold arguments of the verb's relation.
 
 ## References
 
@@ -146,6 +163,44 @@ instance (d : Diathesis n) : Decidable d.IsRaising :=
 under object control. -/
 def controllerRole (d : Diathesis n) : Option ArgumentRole :=
   d.controller.bind d.participantRole
+
+/-! ### Relinking -/
+
+/-- The diathesis of frame `gr` in which a participant that `d` puts at slot `s` is at slot
+`τ s`, and at no slot if `τ s = none`. -/
+def relink (τ : Slot → Option Slot) (gr : ArgumentFrame) (d : Diathesis n) :
+    Diathesis n :=
+  { gr with
+    links := d.links.map (·.bind τ)
+    control := d.control.filterMap fun p ↦ (τ p.1).bind fun s ↦ (τ p.2).map (s, ·)
+    form := d.form }
+
+@[simp] theorem get_links_relink (τ : Slot → Option Slot) (gr : ArgumentFrame)
+    (d : Diathesis n) (i : Fin n) : (d.relink τ gr).links.get i = (d.links.get i).bind τ := by
+  simp [relink, Vector.get]
+
+/-- Relinking along `τ` and then along `σ` is relinking along their composite. -/
+@[simp] theorem relink_relink (τ σ : Slot → Option Slot) (gr hr : ArgumentFrame)
+    (d : Diathesis n) :
+    (d.relink τ gr).relink σ hr = d.relink (fun s ↦ (τ s).bind σ) hr := by
+  simp only [relink, Diathesis.mk.injEq, Vector.map_map, List.filterMap_filterMap,
+    true_and, and_true]
+  refine ⟨?_, ?_⟩
+  · congr 1; funext o; cases o <;> simp
+  · congr 1; funext ⟨s, t⟩
+    cases τ s <;> cases τ t <;> simp
+
+/-- Relinking along the identity into the same frame changes nothing. -/
+@[simp] theorem relink_some (d : Diathesis n) :
+    d.relink some d.toArgumentFrame = d := by
+  cases d
+  simp [relink]
+
+/-- The diathesis with the frame of `d` in which a participant keeps its slot only if its
+position satisfies `Open`. -/
+def restrict (Open : ArgumentFrame.Position → Prop) [DecidablePred Open]
+    (d : Diathesis n) : Diathesis n :=
+  d.relink (fun s ↦ if ∃ p ∈ d.get? s, Open p then some s else none) d.toArgumentFrame
 
 end Diathesis
 

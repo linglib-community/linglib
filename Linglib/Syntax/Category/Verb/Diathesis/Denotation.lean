@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
-public import Linglib.Syntax.Voice.Apply
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 
 /-!
 # The relation a diathesis denotes
