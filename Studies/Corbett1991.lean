@@ -15,6 +15,7 @@ public import Linglib.Languages.Swahili.Nouns
 public import Linglib.Languages.Afar.Gender
 public import Linglib.Languages.Romanian.Gender
 public import Linglib.Languages.Slavic.Russian.Gender
+public import Linglib.Languages.Slavic.Russian.Agreement
 public import Linglib.Languages.Hausa.Gender
 public import Linglib.Languages.Latin.Gender
 public import Linglib.Languages.Icelandic.Nouns
@@ -56,13 +57,16 @@ declension](##SerboCroat.not_morphological).
   name, the agreements of stacked targets from their labels. Rows still name the hybrid, target
   and agreement of chapter 8, the Swahili concords of chapter 3, and the conjuncts of Czech,
   Archi, Luganda and Polish, whose rules read person or meaning that no language file yet gives.
+* Russian's agreement classes are read off the targets of its language file, those of
+  attributive agreement off the long adjective, a regular modifier, where §6.4.1 tabulates the
+  determiner *ètot*, which it says marks the same distinctions.
 * Not modelled: chapters 4, 5, 7 and 10, Russian acronyms and indeclinables, and the optional
   Polish resolution rules of (60) to (62).
 
 ## TODO
 
-* Subgenders and consistent agreement patterns, which want chapter 6's paradigm tables in the
-  Russian language file.
+* The notions of a subgender and a dependent target gender (§6.4.1), which rest on a judgment
+  of minimal difference, and consistent agreement patterns (§6.4.5).
 * §9.8: resolution is never less semantic than assignment.
 * §9.6.2: resolved forms are the semantically justified ones that mark number clearly, which
   excludes the Slovene neuter.
@@ -407,6 +411,50 @@ theorem rows : Datum.Checks adjectiveRow? (fun r ↦ .ofProp (r.1.gender.adjForm
   decide +kernel
 
 end Romanian
+
+namespace Russian
+
+open _root_.Russian.Agreement
+
+-- p. 165: the attributive modifier distinguishes six agreement classes, each of the three
+-- genders with an animate and an inanimate subgender
+theorem card_agreementClasses_longAdjective :
+    Nat.card (Quotient (Gender.agreementClasses (longAdjective.along .gender))) = 6 := by
+  have h : Function.Injective (longAdjective.along .gender) := by decide
+  rw [Gender.card_quotient_agreementClasses, Nat.card_range_of_injective h,
+    Nat.card_eq_fintype_card]
+  rfl
+
+-- p. 165: the subgenders differ only in the accusative, and of the plural unless masculine
+theorem along_longAdjective_ne_iff (g : _root_.Russian.Gender.Value) (x : Cell) :
+    longAdjective.along .gender (g, .animate) x ≠
+        longAdjective.along .gender (g, .inanimate) x ↔
+      x .case = .acc ∧ (g = .masc ∨ x .number = ⟨.plural, by decide⟩) :=
+  (by decide : ∀ g n (c : Value .case), longEnding g .animate n c ≠ longEnding g .inanimate n c ↔
+    c = .acc ∧ (g = .masc ∨ n = ⟨.plural, by decide⟩)) g (x .number) (x .case)
+
+-- p. 165: predicate agreement reflects the three genders and not the subgenders
+theorem agreementClasses_shortAdjective :
+    Gender.agreementClasses (shortAdjective.along .gender) = Setoid.ker Prod.fst := by
+  ext g h
+  simp only [Setoid.ker_def]
+  refine ⟨fun e ↦ (by decide : Function.Injective (shortEnding · ⟨.singular, by decide⟩))
+    (congrFun e fun
+      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .case => .nom | .definiteness => ()),
+    fun e ↦ funext fun x ↦ congrArg (shortEnding · (x .number)) e⟩
+
+theorem agreementClasses_pastVerb :
+    Gender.agreementClasses (pastVerb.along .gender) = Setoid.ker Prod.fst := by
+  ext g h
+  simp only [Setoid.ker_def]
+  refine ⟨fun e ↦ injective_pastEnding
+    (congrFun e fun
+      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .case => .nom | .definiteness => ()),
+    fun e ↦ funext fun x ↦ congrArg (pastEnding · (x .number)) e⟩
+
+end Russian
 
 namespace German
 

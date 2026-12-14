@@ -13,12 +13,14 @@ public import Linglib.Syntax.Agreement.Hierarchy
 /-!
 # Agreement targets
 
-An agreement target is an element whose form agreement determines. This file records a target
-by the positions of the Agreement Hierarchy at which it occurs, its form in each cell of a
-paradigm, and the dimensions it inflects for. A cell gives each dimension a value a language
+An agreement target is an element whose form agreement determines. A target is given by the
+positions of the Agreement Hierarchy at which it occurs, its form in each cell of a paradigm,
+and the dimensions it inflects for. A cell gives each dimension a value a language
 distinguishes, and the target inflects for a dimension when changing that value alone changes the
 form somewhere. What a target agrees in is thus read off its forms, and the targets of one
-language may differ in it, as the two tenses of the Russian verb do.
+language may differ in it, as the two tenses of the Russian verb do. Read along one dimension,
+the forms of a target are an agreement map from the values of that dimension, so that two genders
+fall in one agreement class of a target when it takes the same form with each in every cell.
 
 ## Implementation notes
 
@@ -81,6 +83,11 @@ theorem ext {t u : Target V F} (hp : t.positions = u.positions) (hf : t.form = u
   obtain rfl : f = f' := hf
   obtain rfl : s = s' := Finset.ext fun d ↦ (hs d).trans (hs' d).symm
   rfl
+
+/-- The agreement map of a target in the dimension `d`: its form in each cell as a function of
+the value of `d`, the other values being those of the cell. -/
+def along (t : Target V F) (d : Dimension) : V d → (Π e, V e) → F :=
+  fun a x ↦ t.form (update x d a)
 
 end Target
 
