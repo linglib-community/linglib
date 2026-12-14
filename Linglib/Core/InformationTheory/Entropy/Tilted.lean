@@ -11,7 +11,10 @@ On a finite type, the divergence of a probability measure `q` from a family of w
 a probability measure, and the entropy of `q`, [add
 up](##InformationTheory.toReal_klDiv_ofWeights_add_measureEntropy) to the logarithm of the total
 weight less the expected log-weight under `q`; a row of the softmax kernel [is the
-case](##InformationTheory.toReal_klDiv_softmax_add_measureEntropy) of weights `exp ∘ score`. For the
+case](##InformationTheory.toReal_klDiv_softmax_add_measureEntropy) of weights `exp ∘ score`. With a
+reference measure `ρ` and the weights `ρ {s} * exp (score s)`, the divergence from `ρ` less the
+expected score [is](##InformationTheory.toReal_klDiv_sub_integral_toReal) the divergence from the
+normalized weights less the log of their total. For the
 weights `exp ∘ f` the normalized measure is the counting measure tilted by `f`, and the identity
 [reads](##InformationTheory.toReal_klDiv_count_tilted_add_measureEntropy) `KL(q ‖ count.tilted f) +
 H(q) = log ∑ exp f - ∫ f ∂q`. So the expected value of `f` plus the entropy [is at
@@ -84,6 +87,38 @@ theorem integral_toReal_add_measureEntropy_le_log_sum_exp (htop : ∀ s, score a
     ∫ s, (score a s).toReal ∂q + Hm[q] ≤ log (∑ s, (EReal.exp (score a s)).toReal) := by
   linarith [toReal_klDiv_softmax_add_measureEntropy htop hq,
     ENNReal.toReal_nonneg (a := klDiv q (Kernel.softmax score a))]
+
+/-- For the weights `ρ {s} * exp (score a s)` over a reference measure `ρ`, the divergence from
+`ρ` less the expected score is the divergence from the normalized weights less the log of their
+total. -/
+theorem toReal_klDiv_sub_integral_toReal (ρ : Measure S) [IsProbabilityMeasure ρ]
+    (htop : ∀ s, score a s ≠ ⊤)
+    (hq : q ≪ Kernel.ofWeights (fun a s ↦ ρ {s} * EReal.exp (score a s)) a) :
+    (klDiv q ρ).toReal - ∫ s, (score a s).toReal ∂q =
+      (klDiv q (Kernel.ofWeights (fun a s ↦ ρ {s} * EReal.exp (score a s)) a)).toReal
+        - log (∑ s, (ρ {s} * EReal.exp (score a s)).toReal) := by
+  have hw : ∀ s, ρ {s} * EReal.exp (score a s) ≠ ∞ := fun s ↦
+    ENNReal.mul_ne_top (measure_ne_top _ _) (mt EReal.exp_eq_top_iff.1 (htop s))
+  have hqρ : q ≪ ρ := Measure.absolutelyContinuous_of_singleton fun s hs ↦
+    hq (Kernel.ofWeights_apply_singleton_eq_zero (by rw [hs, zero_mul]))
+  have h1 := toReal_klDiv_ofWeights_add_measureEntropy (q := q)
+    (w := fun a s ↦ ρ {s} * EReal.exp (score a s)) (i := a) hw hq
+  have h2 := toReal_klDiv_add_measureEntropy hqρ
+  have hterm (s : S) : q.real {s} * log (ρ {s} * EReal.exp (score a s)).toReal =
+      q.real {s} * log (ρ.real {s}) + q.real {s} * (score a s).toReal := by
+    rcases eq_or_ne (q.real {s}) 0 with h | h
+    · simp [h]
+    · have hne : ρ {s} * EReal.exp (score a s) ≠ 0 := fun h0 ↦ h
+        ((measureReal_eq_zero_iff (measure_ne_top _ _)).2
+          (hq (Kernel.ofWeights_apply_singleton_eq_zero h0)))
+      obtain ⟨hρ, he⟩ := mul_ne_zero_iff.1 hne
+      rw [ENNReal.toReal_mul, log_mul (ENNReal.toReal_ne_zero.2 ⟨hρ, measure_ne_top _ _⟩)
+        (ENNReal.toReal_ne_zero.2 ⟨he, mt EReal.exp_eq_top_iff.1 (htop s)⟩),
+        EReal.log_toReal_exp, mul_add, measureReal_def (μ := ρ)]
+  rw [integral_fintype .of_finite]
+  simp only [smul_eq_mul]
+  rw [Finset.sum_congr rfl fun s _ ↦ hterm s, Finset.sum_add_distrib] at h1
+  linarith
 
 end Softmax
 

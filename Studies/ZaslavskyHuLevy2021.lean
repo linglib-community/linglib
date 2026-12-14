@@ -14,6 +14,11 @@ has the greatest tradeoff against that speaker. The tradeoff of the speaker and 
 round is therefore at least that of any speaker with the listener of the round before, so it
 does not decrease from one round to the next.
 
+The paper's second recursion lowers the rate–distortion tradeoff `I_S(M ; U) - α 𝔼_S[V_L]`
+instead: its speaker weighs each utterance by its marginal mass in the round before, and its
+listener is Bayesian. Neither step raises that tradeoff (`RSA.rateDistortion_speaker_le`,
+`RSA.rateDistortion_listener_le`).
+
 ## Implementation notes
 
 The recursion is `RSA.recurse` with the identity observation and a point belief, the speaker who
@@ -27,8 +32,8 @@ listener has that property.
   some utterance, which would state the results at every depth outright.
 * The fixed points of the recursion are stationary points of the tradeoff.
 * The recursion preserves the zeros of the lexicon.
-* The variant of the tradeoff with the entropy of the speaker's marginal utterance distribution,
-  which is a rate-distortion functional, and its recursion.
+* The second recursion as an iteration from the literal listener, and its behaviour on either
+  side of `α = 1`.
 
 ## References
 
