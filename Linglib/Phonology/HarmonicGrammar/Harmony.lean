@@ -6,38 +6,42 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Linglib.Core.LinearAlgebra.Matrix.DotProduct
 public import Linglib.Core.Order.Argmax
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Harmony
 
-A Harmonic Grammar gives each constraint of a constraint set a weight. The harmony of a candidate
-`c` is the negated weighted sum of its violations, `harmonyScore con w c = -(w ⬝ᵥ C(c))`, and a
-candidate of higher harmony is more grammatical. The weight vector plays the role of an OT
-ranking. `harmony T w` is the same quantity for violation vectors `T c` that need not be counts.
+A Harmonic Grammar weights the constraints of a tableau. Under a weight vector `w`, a candidate
+`c` with violation vector `T c` has the harmony `-(w ⬝ᵥ T c)`, the negated weighted sum of its
+violations, and a candidate of higher harmony is more grammatical. The violations need not be
+counts: a lexicon may scale them, and a MaxEnt model may read real-valued features.
 
-The difference of two harmonies [is](##HarmonicGrammar.harmonyScore_sub) the weight vector against
-the violation difference. Harmony [is additive](##HarmonicGrammar.harmonyScore_joint) over jointly
-evaluated constraint sets, so that [one tableau
-suffices](##OptimalityTheory.ConstraintSystem.hgLanguage_joint) for the grammar's language. With
-non-negative weights, a candidate with no more violations than another on every constraint [has
-at least its harmony](##HarmonicGrammar.harmonyScore_le_of_forall_le): harmonic bounding.
+Harmony is linear in the weights, and additive over a tableau whose violations add up those of
+several tableaux. The HG language of a weighting gives each input of a constraint system its
+candidates of greatest harmony. For a system with finitely many inputs, the language of the joint
+system, whose single tableau sums the violations of a candidate for each input, is the product of
+the languages: one HG tableau suffices, as one OT tableau does.
 
-## Implementation notes
+## Main definitions
 
-The weight ring is a parameter, so that a grammar with rational or integer weights keeps its
-scores exactly computable.
+* `harmony T w c`: the harmony `-(w ⬝ᵥ T c)`.
+* `harmonyLinearMap T`: harmony as a linear map of the weights.
+* `ConstraintSystem.hgLanguage S w i`: the candidates of input `i` of greatest harmony.
+
+## Main results
+
+* `ConstraintSystem.hgLanguage_joint`: the HG language of the joint system is the product of the
+  HG languages.
 
 ## References
 
 * [smolensky-legendre-2006]
-* [prince-smolensky-1993]
-* [magri-storme-2021]
+* [prince-2015]
 * [magri-2015]
+* [magri-storme-2021]
 -/
 
 @[expose] public section
@@ -46,105 +50,50 @@ namespace HarmonicGrammar
 
 open OptimalityTheory
 
-variable {C ι R : Type*} {n : ℕ}
+variable {C ι R : Type*} [Fintype ι]
 
-variable [Fintype ι]
-
-/-! ### Harmony -/
-
-/-- The harmony `-(w ⬝ᵥ T c)` of a candidate whose violations `T c` may be any elements of the
-weight ring, as when a lexicon scales the violations of faithfulness constraints. -/
+/-- The **harmony** of a candidate `c` under the weight vector `w` is `-(w ⬝ᵥ T c)`, where `T c` is
+the violation vector of `c` ([smolensky-legendre-2006]). -/
 def harmony [Ring R] (T : C → ι → R) (w : ι → R) (c : C) : R :=
   -(w ⬝ᵥ T c)
 
-/-- The **harmony** `H(c) = -(w ⬝ᵥ C(c))` of a candidate ([smolensky-legendre-2006]) is the
-negated weighted sum of its violations under the weight vector `w`, and higher harmony is more
-grammatical. It is `harmony` at the violation counts of a constraint set. -/
-def harmonyScore [Ring R] (con : ConstraintSet C ι) (w : ι → R) (c : C) : R :=
-  harmony con.violations w c
+section Ring
 
-theorem harmonyScore_def [Ring R] (con : ConstraintSet C ι) (w : ι → R) (c : C) :
-    harmonyScore con w c = -(w ⬝ᵥ fun j ↦ (con j c : R)) := rfl
+variable [Ring R]
 
-theorem harmonyScore_eq_neg_sum [Ring R] (con : ConstraintSet C ι) (w : ι → R) (c : C) :
-    harmonyScore con w c = -∑ j, w j * (con j c : R) := rfl
-
-@[simp] theorem harmony_violations [Ring R] (con : ConstraintSet C ι) (w : ι → R) :
-    harmony con.violations w = harmonyScore con w := rfl
-
-theorem harmony_add [Ring R] (T : C → ι → R) (w w' : ι → R) :
+theorem harmony_add (T : C → ι → R) (w w' : ι → R) :
     harmony T (w + w') = harmony T w + harmony T w' := by
   funext c
   simp only [harmony, Pi.add_apply, add_dotProduct, neg_add]
 
-theorem harmony_smul [CommRing R] (T : C → ι → R) (r : R) (w : ι → R) :
+theorem harmony_smul (T : C → ι → R) (r : R) (w : ι → R) :
     harmony T (r • w) = r • harmony T w := by
   funext c
   simp [harmony, smul_dotProduct]
 
-theorem harmony_sum [Ring R] {κ D : Type*} [Fintype κ] (T : κ → D → ι → R) (w : ι → R)
-    (f : κ → D) : harmony (fun f ↦ ∑ k, T k (f k)) w f = ∑ k, harmony (T k) w (f k) := by
+/-- Harmony as a linear map from weight vectors to the harmonies of the candidates. -/
+def harmonyLinearMap (T : C → ι → R) : (ι → R) →ₗ[R] C → R where
+  toFun := harmony T
+  map_add' := harmony_add T
+  map_smul' := harmony_smul T
+
+@[simp] theorem coe_harmonyLinearMap (T : C → ι → R) : ⇑(harmonyLinearMap T) = harmony T := rfl
+
+theorem harmonyLinearMap_apply (T : C → ι → R) (w : ι → R) :
+    harmonyLinearMap T w = harmony T w :=
+  rfl
+
+@[simp] theorem harmony_comp {D : Type*} (T : D → ι → R) (f : C → D) (w : ι → R) (c : C) :
+    harmony (T ∘ f) w c = harmony T w (f c) :=
+  rfl
+
+/-- The harmony of a tuple whose violation vector sums those of its coordinates is the sum of
+their harmonies. -/
+theorem harmony_sum {κ D : Type*} [Fintype κ] (T : κ → D → ι → R) (w : ι → R) (f : κ → D) :
+    harmony (fun f ↦ ∑ k, T k (f k)) w f = ∑ k, harmony (T k) w (f k) := by
   simp [harmony, dotProduct_sum]
 
-/-- The harmony difference of two candidates is the weight vector against their violation
-difference. -/
-theorem harmonyScore_sub [Ring R] (con : ConstraintSet C ι) (w : ι → R) (a b : C) :
-    harmonyScore con w a - harmonyScore con w b = -(w ⬝ᵥ con.violationDiff a b) := by
-  rw [show con.violationDiff a b = (fun j ↦ (con j a : R)) - fun j ↦ (con j b : R) from rfl,
-    dotProduct_sub, neg_sub, harmonyScore_def, harmonyScore_def, neg_sub_neg]
-
-@[simp] theorem harmonyScore_comap [Ring R] {D : Type*} (f : C → D) (con : ConstraintSet D ι)
-    (w : ι → R) (c : C) : harmonyScore (con.comap f) w c = harmonyScore con w (f c) := rfl
-
-/-! ### Evaluation by cons-recursion -/
-
-@[simp] theorem harmonyScore_nil (con : ConstraintSet C (Fin 0)) (w : Fin 0 → ℝ) (x : C) :
-    harmonyScore con w x = 0 := by
-  simp [harmonyScore_def, dotProduct]
-
-@[simp] theorem harmonyScore_cons (c₀ : Constraint C) (con : ConstraintSet C (Fin n))
-    (w₀ : ℝ) (w : Fin n → ℝ) (x : C) :
-    harmonyScore (Matrix.vecCons c₀ con) (Matrix.vecCons w₀ w) x =
-      -(w₀ * (c₀ x : ℝ)) + harmonyScore con w x := by
-  simp only [harmonyScore_def, dotProduct, Fin.sum_univ_succ, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, neg_add]
-
-@[simp] theorem harmonyScore_zero_weight (con : ConstraintSet C ι) (x : C) :
-    harmonyScore con (0 : ι → ℝ) x = 0 := by
-  simp [harmonyScore_def]
-
-/-- Harmony depends only on the violation vector. -/
-theorem harmonyScore_congr {con : ConstraintSet C ι} {w : ι → ℝ} {a b : C}
-    (h : ∀ j, con j a = con j b) : harmonyScore con w a = harmonyScore con w b := by
-  simp [harmonyScore_def, h]
-
-/-! ### Concatenated and jointly evaluated constraint sets -/
-
-/-- Harmony is additive over a concatenated constraint set and weight vector. -/
-theorem harmonyScore_append {m : ℕ} (c₁ : ConstraintSet C (Fin n))
-    (c₂ : ConstraintSet C (Fin m)) (w₁ : Fin n → ℝ) (w₂ : Fin m → ℝ) (x : C) :
-    harmonyScore (Fin.append c₁ c₂) (Fin.append w₁ w₂) x =
-      harmonyScore c₁ w₁ x + harmonyScore c₂ w₂ x := by
-  simp [harmonyScore_def, dotProduct, Fin.sum_univ_add, add_comm]
-
-/-- The harmony of a jointly evaluated constraint set is the sum of the mappings'
-harmonies — constraint summation is innocuous for harmony ([magri-storme-2021]). -/
-theorem harmonyScore_joint {κ I O : Type*} [Fintype κ] (inputs : κ → I)
-    (con : ConstraintSet (I × O) ι) (w : ι → ℝ) (f : κ → O) :
-    harmonyScore (con.joint inputs) w f = ∑ i, harmonyScore con w (inputs i, f i) := by
-  simp only [harmonyScore_def, dotProduct, ConstraintSet.joint_apply, Constraint.joint_apply,
-    Nat.cast_sum, Finset.mul_sum, Finset.sum_neg_distrib]
-  rw [Finset.sum_comm]
-
-/-! ### Harmonic bounding (Pareto dominance) -/
-
-variable {con : ConstraintSet C ι} {w : ι → ℝ} {a b : C}
-
-/-- With non-negative weights, a candidate incurring no more violations than `b` on every
-constraint has at least `b`'s harmony, which is harmonic bounding ([prince-smolensky-1993]). -/
-theorem harmonyScore_le_of_forall_le (hw : 0 ≤ w) (h : ∀ i, con i a ≤ con i b) :
-    harmonyScore con w b ≤ harmonyScore con w a :=
-  neg_le_neg (dotProduct_le_dotProduct_of_nonneg_left (fun i ↦ Nat.cast_le.2 (h i)) hw)
+end Ring
 
 /-! ### The languages of a constraint system -/
 
@@ -152,21 +101,24 @@ section System
 
 variable {I O : Type*}
 
-/-- The **HG language** of a weighting assigns each input its candidates of greatest harmony. -/
+/-- The **HG language** of a weighting gives each input its candidates of greatest harmony. -/
 def _root_.OptimalityTheory.ConstraintSystem.hgLanguage [Ring R] [Preorder R] [DecidableLE R]
     (S : ConstraintSystem I O ι) (w : ι → R) (i : I) : Finset O :=
-  (S.gen i).argmax (harmonyScore (S.conAt i) w)
+  (S.gen i).argmax (harmony (fun o k ↦ (S.marks i o k : R)) w)
 
 /-- The HG language of the joint system is the product of the system's HG languages, so that one
-HG tableau suffices as one OT tableau does ([magri-2015]). -/
+HG tableau suffices as one OT tableau does ([prince-2015], [magri-2015], [magri-storme-2021]). -/
 theorem _root_.OptimalityTheory.ConstraintSystem.hgLanguage_joint [Fintype I] [DecidableEq I]
     (S : ConstraintSystem I O ι) (w : ι → ℝ) :
     S.joint.hgLanguage w () = Fintype.piFinset (S.hgLanguage w) := by
+  have h : harmony (fun g k ↦ (S.joint.marks () g k : ℝ)) w =
+      fun g ↦ ∑ i, harmony (fun o k ↦ (S.marks i o k : ℝ)) w (g i) := by
+    funext g
+    rw [← harmony_sum]
+    simp [ConstraintSystem.joint, Finset.sum_fn]
   ext f
-  rw [Fintype.mem_piFinset, ConstraintSystem.hgLanguage,
-    show harmonyScore (S.joint.conAt ()) w = fun g ↦ ∑ i, harmonyScore (S.conAt i) w (g i) from
-      funext fun g ↦ harmonyScore_joint id S.con w g]
-  exact Finset.mem_argmax_piFinset_sum S.gen fun i ↦ harmonyScore (S.conAt i) w
+  rw [Fintype.mem_piFinset, ConstraintSystem.hgLanguage, h]
+  exact Finset.mem_argmax_piFinset_sum S.gen fun i ↦ harmony (fun o k ↦ (S.marks i o k : ℝ)) w
 
 end System
 
