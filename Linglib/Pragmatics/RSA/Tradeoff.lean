@@ -48,6 +48,11 @@ exponential of `α` times its utility, and the listener's step is again the Baye
   than the softmax speaker.
 * `RSA.expectedUtility_le_listener`, `RSA.tradeoff_le_tradeoff_listener`: against a fixed speaker,
   no listener has a greater expected utility, or a greater tradeoff, than the Bayesian listener.
+* `RSA.rateDistortion_eq_sub_tradeoff`: the rate–distortion tradeoff is the entropy of the
+  speaker's utterance marginal less the tradeoff.
+* `RSA.rateDistortionSpeaker_eq_speaker`: against a marginal of full support, the rate–distortion
+  speaker is the softmax speaker with the cost of each utterance lowered by the log of its
+  marginal mass over `α`.
 * `RSA.rateDistortion_speaker_le`: the speaker reweighed by the marginal of a speaker has at most
   that speaker's rate–distortion tradeoff.
 * `RSA.rateDistortion_listener_le`: against a fixed speaker, no listener has a lower
@@ -333,6 +338,34 @@ theorem rateDistortion_eq [IsFiniteKernel L]
     rateDistortion P C α S L = ((Im[P ⊗ₘ S] - α * ∑ m, ∑ u, P.real {m} * (S m).real {u} *
       (utility C L (Measure.dirac m) u).toReal : ℝ) : EReal) := by
   rw [rateDistortion, expectedUtility_eq hbot, ← EReal.coe_mul, ← EReal.coe_sub]
+
+/-- The rate–distortion tradeoff is the entropy of the speaker's utterance marginal less the
+tradeoff. -/
+theorem rateDistortion_eq_sub_tradeoff [IsProbabilityMeasure P] [IsMarkovKernel S] :
+    rateDistortion P C α S L = (Hm[S ∘ₘ P] : EReal) - tradeoff P C α S L := by
+  have h : Im[P ⊗ₘ S] = Hm[S ∘ₘ P] - H[Prod.snd | Prod.fst ; P ⊗ₘ S] := by
+    rw [condEntropy_snd_fst, Measure.snd_compProd]
+    ring
+  rw [rateDistortion, tradeoff, h, EReal.coe_sub]
+  simp only [sub_eq_add_neg, EReal.neg_add (.inl (EReal.coe_ne_bot _)) (.inl (EReal.coe_ne_top _)),
+    add_assoc]
+
+omit [MeasurableSingletonClass U] in
+/-- Against a marginal of full support, the rate–distortion speaker is the speaker whose cost of an
+utterance is lowered by the log of its marginal mass over `α`. -/
+theorem rateDistortionSpeaker_eq_speaker {ρ : Measure U} [IsFiniteMeasure ρ] (hα : α ≠ 0)
+    (hρ : ∀ u, ρ {u} ≠ 0) :
+    rateDistortionSpeaker α C L ρ =
+      speaker α (fun u ↦ C u - Real.log (ρ.real {u}) / α) L Measure.dirac := by
+  rw [speaker_dirac_eq_ofWeights, rateDistortionSpeaker]
+  refine congrArg Kernel.ofWeights (funext₂ fun m u ↦ ?_)
+  have h : -(α * (C u - Real.log (ρ.real {u}) / α)) = -(α * C u) + Real.log (ρ.real {u}) := by
+    field_simp
+    ring
+  rw [exp_mul_utility, Measure.geomMean_dirac, mul_comm, mul_assoc, h, Real.exp_add,
+    Real.exp_log (measureReal_def ρ {u} ▸ ENNReal.toReal_pos (hρ u) (measure_ne_top _ _)),
+    ENNReal.ofReal_mul (Real.exp_nonneg _), measureReal_def,
+    ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 private theorem rateDistortionSpeaker_apply_singleton_eq_zero {ρ : Measure U} {m : M} {u : U}
     (h : ρ {u} = 0 ∨ (0 < α ∧ utility C L (Measure.dirac m) u = ⊥)) :

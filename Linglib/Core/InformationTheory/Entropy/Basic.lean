@@ -561,6 +561,15 @@ theorem condEntropy_fst_snd (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
   show _ = H[Prod.fst ; ρ] - Im[ρ]
   linarith
 
+theorem condEntropy_snd_fst (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
+    H[Prod.snd | Prod.fst ; ρ] = Hm[ρ.snd] - Im[ρ] := by
+  have h := mutualInfo_eq_entropy_sub_condEntropy ρ measurable_snd measurable_fst
+  rw [mutualInfo_comm ρ measurable_snd measurable_fst,
+    mutualInfo_eq_measureMutualInfo measurable_fst measurable_snd,
+    show (fun p : S × T ↦ (p.1, p.2)) = id from rfl, Measure.map_id] at h
+  show _ = H[Prod.snd ; ρ] - Im[ρ]
+  linarith
+
 /-- Mutual information is at most the entropy of the second marginal. -/
 theorem measureMutualInfo_le_measureEntropy_snd (ρ : Measure (S × T)) [IsProbabilityMeasure ρ] :
     Im[ρ] ≤ Hm[ρ.snd] := by

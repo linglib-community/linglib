@@ -17,7 +17,9 @@ does not decrease from one round to the next.
 The paper's second recursion lowers the rate–distortion tradeoff `I_S(M ; U) - α 𝔼_S[V_L]`
 instead: its speaker weighs each utterance by its marginal mass in the round before, and its
 listener is Bayesian. Neither step raises that tradeoff (`RSA.rateDistortion_speaker_le`,
-`RSA.rateDistortion_listener_le`).
+`RSA.rateDistortion_listener_le`). At a fixed marginal that speaker is a softmax speaker whose cost
+is lowered by the log of the marginal (`RSA.rateDistortionSpeaker_eq_speaker`); the second
+recursion differs from the first because the marginal changes with each step.
 
 ## Implementation notes
 
