@@ -56,8 +56,8 @@ infimum is intersection.
 (`finite_of_mem`), so the order on pseudovarieties is inclusion of classes of finite structures and
 is antisymmetric. The structures live in a fixed universe `u`, like mathlib's `MorphismProperty`;
 concrete pseudovarieties are universe-polymorphic definitions. The semigroup pseudovarieties
-**D**, **K** and **LI** have no monoid counterpart, since their conditions at the idempotent `1`
-force triviality. The pseudovariety **N** of nilpotent semigroups is
+**D**, **K** and **LI** have no monoid counterpart, since a monoid satisfying one of their
+equations is trivial. The pseudovariety **N** of nilpotent semigroups is
 `definiteVariety ⊓ reverseDefiniteVariety`.
 
 ## References
@@ -388,28 +388,37 @@ end Pseudovariety
 
 /-! ### The bundled pseudovarieties -/
 
-/-- The pseudovariety **D** of definite semigroups. -/
+/-- The pseudovariety **D** of definite semigroups: the finite semigroups that are `k`-definite for
+some `k`. -/
 def definiteVariety : Pseudovariety.{u} :=
-  .ofPred @IsDefinite (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
-    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
+  .ofPred (fun S _ ↦ ∃ k, IsDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
 
-/-- The pseudovariety **K** of reverse definite semigroups. -/
+/-- The pseudovariety **K** of reverse definite semigroups: the finite semigroups that are reverse
+`k`-definite for some `k`. -/
 def reverseDefiniteVariety : Pseudovariety.{u} :=
-  .ofPred @IsReverseDefinite (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
-    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
+  .ofPred (fun S _ ↦ ∃ k, IsReverseDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
 
-/-- The pseudovariety **LI** of locally trivial semigroups. -/
+/-- The pseudovariety **LI** of locally trivial semigroups: the finite semigroups that are locally
+`k`-trivial for some `k`. -/
 def locallyTrivialVariety : Pseudovariety.{u} :=
-  .ofPred @IsLocallyTrivial (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
-    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
+  .ofPred (fun S _ ↦ ∃ k, IsLocallyTrivial S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
+    (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
+    (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
+    ⟨0, fun _ _ _ ↦ rfl⟩
 
 @[simp] theorem mem_definiteVariety {S : Type u} [Semigroup S] :
-    definiteVariety.mem S ↔ Finite S ∧ IsDefinite S := Iff.rfl
+    definiteVariety.mem S ↔ Finite S ∧ ∃ k, IsDefinite S k := Iff.rfl
 
 @[simp] theorem mem_reverseDefiniteVariety {S : Type u} [Semigroup S] :
-    reverseDefiniteVariety.mem S ↔ Finite S ∧ IsReverseDefinite S := Iff.rfl
+    reverseDefiniteVariety.mem S ↔ Finite S ∧ ∃ k, IsReverseDefinite S k := Iff.rfl
 
 @[simp] theorem mem_locallyTrivialVariety {S : Type u} [Semigroup S] :
-    locallyTrivialVariety.mem S ↔ Finite S ∧ IsLocallyTrivial S := Iff.rfl
+    locallyTrivialVariety.mem S ↔ Finite S ∧ ∃ k, IsLocallyTrivial S k := Iff.rfl
 
 end Semigroup
