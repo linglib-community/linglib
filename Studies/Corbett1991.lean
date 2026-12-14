@@ -514,6 +514,45 @@ end Tamil
 The hybrids of Table 8.1 and the English boat nouns of §6.4.5, each as the availability of
 semantic agreement at the positions for which the book has data. -/
 
+/-- Table 8.1: the availability of semantic agreement at a position, in the five degrees the
+table's notation distinguishes, from syntactic agreement alone, through each with a less frequent
+variant of the other and both alike, to semantic agreement alone. -/
+inductive Availability where
+  | syntacticOnly
+  | mostlySyntactic
+  | both
+  | mostlySemantic
+  | semanticOnly
+  deriving DecidableEq, Repr, Fintype
+
+namespace Availability
+
+/-- Availabilities are ordered by the likelihood of semantic agreement. -/
+instance : LinearOrder Availability := LinearOrder.lift' Availability.ctorIdx (by decide)
+
+instance : BoundedOrder Availability where
+  bot := .syntacticOnly
+  bot_le a := by cases a <;> decide
+  top := .semanticOnly
+  le_top a := by cases a <;> decide
+
+/-- Which agreement an availability admits: each, unless only the other is found. -/
+def Allows (a : Availability) : Kind → Prop
+  | .syntactic => a ≠ .semanticOnly
+  | .semantic => a ≠ .syntacticOnly
+
+instance (a : Availability) : DecidablePred a.Allows
+  | .syntactic => inferInstanceAs (Decidable (a ≠ .semanticOnly))
+  | .semantic => inferInstanceAs (Decidable (a ≠ .syntacticOnly))
+
+theorem monotone_allows_semantic : Monotone (Allows · .semantic) :=
+  (by decide : ∀ a b : Availability, a ≤ b → a.Allows .semantic → b.Allows .semantic)
+
+theorem antitone_allows_syntactic : Antitone (Allows · .syntactic) :=
+  (by decide : ∀ a b : Availability, a ≤ b → b.Allows .syntactic → a.Allows .syntactic)
+
+end Availability
+
 /-- French titles such as *Sa Sainteté*: feminine throughout, a masculine personal pronoun
 less often. -/
 def frenchTitles : Position → Option Availability := fun
@@ -827,10 +866,29 @@ person if a conjunct is first person, else the second if one is second, else the
 def personRules : List (ResolutionRule Person Person) :=
   [.any (· = .first) .first, .any (· = .second) .second, otherwise .third]
 
-theorem resolve_personRules_pair :
-    ∀ a ∈ [Person.first, .second, .third], ∀ b ∈ [Person.first, .second, .third],
-      resolve personRules [a, b] = some (a ⊔ b) := by
-  decide
+theorem resolve_personRules_cons (c : Person) (cs : List Person) :
+    resolve personRules (c :: cs) = (resolve personRules cs).map (c ⊔ ·) := by
+  cases c <;> by_cases h1 : Person.first ∈ cs <;> by_cases h2 : Person.second ∈ cs <;>
+    simp [personRules, h1, h2] <;> decide
+
+-- p. 262: the first person takes precedence over the second, and the second over the third
+theorem resolve_personRules (cs : List Person) :
+    resolve personRules cs = some (cs.foldr (· ⊔ ·) ⊥) := by
+  induction cs with
+  | nil => decide
+  | cons c cs ih => rw [resolve_personRules_cons, ih]; rfl
+
+-- p. 263: the rules have a semantic basis, the person of the conjuncts' referents together
+theorem resolve_personRules_eq_ofParticipants {cs : List Person}
+    {ss : List (Finset SpeechAct.Role)} (h : List.Forall₂ (fun c s ↦ s ∈ c.participantSets) cs ss) :
+    resolve personRules cs = some (Person.ofParticipants (ss.foldr (· ∪ ·) ∅)) := by
+  rw [resolve_personRules]
+  congr 1
+  induction h with
+  | nil => rfl
+  | cons hs _ ih =>
+    rw [List.foldr_cons, List.foldr_cons, Person.ofParticipants_union, ← ih,
+      ← Person.mem_participantSets_iff_eq_ofParticipants.1 hs]
 
 /-- By the number resolution rules of §9.1.2, two singular conjuncts alone take the dual where
 the system has one, any other coordination with a non-plural conjunct takes the plural, and one
