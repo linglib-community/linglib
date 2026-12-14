@@ -89,11 +89,13 @@ inductive StemInitial where
 /-! ### The verbal complex -/
 
 /-- A position class of the verbal complex, in the Mayanist categories, which keep Set A and
-Set B apart. The stem is not a slot: a slot's side of a `Morphotactics.Template` is its
-position relative to the stem. -/
+Set B apart. The directional is the slot of a directional auxiliary, which in Mam stands between
+Set B and Set A ([scott-2023] Table 2.23). The stem is not a slot: a slot's side of a
+`Morphotactics.Template` is its position relative to the stem. -/
 inductive VerbSlot where
   | aspect
   | setB
+  | directional
   | setA
   | status
   deriving DecidableEq, Repr, Fintype
