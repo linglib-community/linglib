@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.Nat.Hyperoperation
+public import Mathlib.Data.Nat.Hyperoperation
 public import Mathlib.Data.Set.Basic
 
 /-!
@@ -148,24 +148,27 @@ theorem calculate_add_two_add_two (d x y : ℕ) :
     calculate (d + 2) (x + 2) y = calculate (d + 1) (calculate (d + 2) (x + 1) y) y :=
   Function.iterate_succ_apply' ..
 
+theorem calculate_ne_zero {y : ℕ} (hy : y ≠ 0) : ∀ d x, calculate (d + 1) x y ≠ 0
+  | 0, x => by simp [hy]
+  | _ + 1, 0 | _ + 1, 1 => hy
+  | d + 1, x + 2 => calculate_add_two_add_two d x y ▸ calculate_ne_zero hy d _
+
 /-- On positive values CALCULATE at a positive depth `d` is the hyperoperation of level `d`,
 with the first value as the count. -/
 theorem calculate_eq_hyperoperation {d x y : ℕ} (hd : d ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) :
     calculate d x y = hyperoperation d y x := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hd
-  obtain ⟨x, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hx
-  clear hd hx
+  clear hd
   induction d generalizing x with
   | zero => rw [calculate_one, hyperoperation_one]
   | succ d ih =>
+    obtain ⟨x, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hx
+    clear hx
     induction x with
     | zero => exact (hyperoperation_ge_two_eq_self d y).symm
     | succ x ihx =>
-      obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero (hyperoperation_ge_two_ne_zero d hy x)
-      exact (calculate_add_two_add_two d x y).trans <|
-        (congrArg (calculate (d + 1) · y) (ihx.trans hj)).trans <| (ih j).trans <|
-          (congrArg (hyperoperation (d + 1) y) hj).symm.trans
-            (hyperoperation_recursion (d + 1) y (x + 1)).symm
+      rw [calculate_add_two_add_two, hyperoperation_recursion, ← ihx]
+      exact ih (calculate_ne_zero hy (d + 1) (x + 1))
 
 -- The hypothesis on the second value is needed from depth 4.
 example : calculate 4 2 0 = 0 ∧ hyperoperation 4 0 2 = 1 :=
