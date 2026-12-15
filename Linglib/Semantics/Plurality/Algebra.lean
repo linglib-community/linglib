@@ -49,11 +49,11 @@ Link's model is a complete atomic Boolean algebra `E` with a null element, and h
 are interpreted in `E \ {0}`, the null element being "a dummy object to which no predicate
 applies". Here the carrier likewise has a null individual `⊥`, and only `SemilatticeSup E`,
 `OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that joins be sums,
-`SupIsSum E`. The plural closure `*P` is mathlib's `supClosure` of the extension of `P`, which excludes `⊥`
-unless `P` holds of it, and `×P` adds it whatever `P` is. Link's materialization is a
+`SupIsSum E`. The plural closure `*P` is mathlib's `supClosure` of the extension of `P`, which
+excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is. Link's materialization is a
 homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`. Schwarzschild's set-based
-ontology, where an individual is its singleton and sum is union, is the `Finset α` instance,
-and the full powerset `Set α` is a model of Link's `E`.
+ontology, where an individual is its singleton and sum is union, is the `Finset α` instance, and
+the full powerset `Set α` is a model of Link's `E`.
 
 ## References
 
