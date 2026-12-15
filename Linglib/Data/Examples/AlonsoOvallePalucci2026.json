@@ -1,0 +1,93 @@
+{
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The readings of the indefinite.",
+    "levels": [
+      {
+        "name": "nonspecific",
+        "label": "non-specific",
+        "doc": "The indefinite below the modal."
+      },
+      {
+        "name": "specific",
+        "label": "specific",
+        "doc": "The indefinite above the modal."
+      }
+    ]
+  },
+  "examples": [
+    {
+      "id": "alonsoovallepalucci2026_16b",
+      "source": {"bibkey": "alonso-ovalle-palucci-2026", "paperLabel": "(16b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "The rumor had John quit the company.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "There is a rumor circulating that the CEO embezzled millions of dollars from the company. Suppose the rumor is pure fabrication. John, a worker at the company, doesn’t care whether the CEO embezzled money at all. However, in his view, having any sort of negative rumor associated with the company threatened its reputation. As a result, John left the company.",
+      "judgment": "acceptable",
+      "verdict": true,
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "alonsoovallepalucci2026_17b",
+      "source": {"bibkey": "alonso-ovalle-palucci-2026", "paperLabel": "(17b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Mary had a famous hockey player sign her hat.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "Mary is a huge hockey fan. When she was out with her friends, she thought that she spotted a group of famous hockey players having dinner—but she was mistaken, they were not hockey players at all, but members of the local accountants association. Mary asked if any of them would be willing to sign her hat. One of the accountants was confused but agreed.",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Repeated as (39b).",
+      "verified": "page-image"
+    },
+    {
+      "id": "alonsoovallepalucci2026_17c",
+      "source": {"bibkey": "alonso-ovalle-palucci-2026", "paperLabel": "(17c)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Mary wanted a famous hockey player to sign her hat.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "Mary is a huge hockey fan. When she was out with her friends, she thought that she spotted a group of famous hockey players having dinner—but she was mistaken, they were not hockey players at all, but members of the local accountants association. Mary asked if any of them would be willing to sign her hat. One of the accountants was confused but agreed.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "(39c) prints 'intended for/wanted a famous hockey player to sign her hat'.",
+      "verified": "page-image"
+    },
+    {
+      "id": "alonsoovallepalucci2026_31b",
+      "source": {"bibkey": "alonso-ovalle-palucci-2026", "paperLabel": "(31b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Rather than the usual chef, Mary had a butler make her dinner.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "Mary is rich and has many butlers at home, in addition to her personal chef. Today, the chef was busy and Mary didn’t have the patience to wait for her chef to cook. Instead, she decided that one of her butlers would make her dinner. There is no specific butler whose cooking Mary wanted.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {"name": "non-specific", "judgment": "acceptable"},
+        {"name": "specific", "judgment": "unacceptable"}
+      ],
+      "paperFeatures": [],
+      "comment": "The source reports the sentence true on the non-specific reading and false on the specific one.",
+      "verified": "page-image"
+    }
+  ]
+}
