@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.MeasureTheory.Group.Action
-public import Linglib.Core.SetTheory.Cardinal.NatCard
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
@@ -71,8 +70,12 @@ theorem countVec_snoc (c : α) (s : Fin n → α) :
 /-- Sequences have the same count vector exactly when one is a rearrangement of the other. -/
 theorem countVec_eq_countVec_iff {s t : Fin n → α} :
     countVec s = countVec t ↔ ∃ σ : Equiv.Perm (Fin n), s ∘ σ = t := by
-  rw [Equiv.exists_comp_eq_iff, funext_iff]
-  simp [countVec, Set.ncard_eq_toFinset_card', eq_comm]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have e (c : α) : {i // t i = c} ≃ {i // s i = c} :=
+      Fintype.equivOfCardEq (by simpa [countVec, Fintype.card_subtype] using (congrFun h c).symm)
+    exact ⟨.ofFiberEquiv e, funext (Equiv.ofFiberEquiv_map e)⟩
+  · rintro ⟨σ, rfl⟩
+    exact funext fun c ↦ (card_equiv σ (by simp)).symm
 
 theorem countVec_comp_perm (s : Fin n → α) (σ : Equiv.Perm (Fin n)) :
     countVec (s ∘ σ) = countVec s :=

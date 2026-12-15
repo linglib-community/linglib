@@ -2,8 +2,7 @@ module
 
 public import Linglib.Semantics.Quantifier.NumberTree.Basic
 public import Linglib.Semantics.Quantifier.QuantityInvariant
-public import Linglib.Core.SetTheory.Cardinal.NatCard
-public import Mathlib.Data.Set.Card
+public import Mathlib.SetTheory.Cardinal.NatCard
 public import Mathlib.Basic.Finite.Sum
 
 /-!
@@ -65,6 +64,27 @@ open Det
 
 variable {α : Type*} {d : Det α} {A B A' B' : Set α}
 
+/-- An equivalence of finite universes carries one restrictor and scope to another if and only if
+the four cells of their Venn diagrams have the same sizes. -/
+theorem _root_.Quantifier.exists_preimage_eq_and_preimage_eq_iff {β : Type*} [Finite α] [Finite β]
+    {A B : Set α} {A' B' : Set β} : (∃ e : α ≃ β, e ⁻¹' A' = A ∧ e ⁻¹' B' = B) ↔
+      (A ∩ B).ncard = (A' ∩ B').ncard ∧ (A \ B).ncard = (A' \ B').ncard ∧
+        (B \ A).ncard = (B' \ A').ncard ∧ (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard := by
+  refine ⟨?_, fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ?_⟩
+  · rintro ⟨e, rfl, rfl⟩
+    simp only [← Set.preimage_inter, ← Set.preimage_sdiff, ← Set.preimage_union,
+      ← Set.preimage_compl, Set.ncard_preimage_of_injective_subset_range e.injective
+      (e.range_eq_univ ▸ Set.subset_univ _), and_self]
+  · have h (c : Prop × Prop) :
+        Nat.card {x // (x ∈ A, x ∈ B) = c} = Nat.card {y // (y ∈ A', y ∈ B') = c} := by
+      simp only [Set.compl_union, Set.sdiff_eq, Set.inter_comm B, Set.inter_comm B',
+        ← Nat.card_coe_set_eq] at h₁ h₂ h₃ h₄
+      obtain ⟨p, q⟩ := c
+      by_cases p <;> by_cases q <;> simpa [*]
+    have e c := (Finite.card_eq.1 (h c)).some
+    have he x := Prod.mk.inj (Equiv.ofFiberEquiv_map e x)
+    exact ⟨.ofFiberEquiv e, Set.ext fun x ↦ iff_of_eq (he x).1, Set.ext fun x ↦ iff_of_eq (he x).2⟩
+
 /-- On a finite universe a determiner denotation is permutation invariant if and only if it depends
 only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`, the four cells of the Venn diagram of
 its arguments. -/
@@ -73,9 +93,9 @@ theorem _root_.Quantifier.Det.quantityInvariant_iff_forall_ncard_eq [Finite α] 
       (A \ B).ncard = (A' \ B').ncard → (B \ A).ncard = (B' \ A').ncard →
       (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard → (d A B ↔ d A' B') := by
   refine ⟨fun h A B A' B' h₁ h₂ h₃ h₄ ↦ ?_, fun h σ A B ↦ ?_⟩
-  · obtain ⟨e, rfl, rfl⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
+  · obtain ⟨e, rfl, rfl⟩ := exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
     exact h e A' B'
-  · obtain ⟨h₁, h₂, h₃, h₄⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.1 ⟨σ, rfl, rfl⟩
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := exists_preimage_eq_and_preimage_eq_iff.1 ⟨σ, rfl, rfl⟩
     exact h _ _ _ _ h₁ h₂ h₃ h₄
 
 /-- A conservative, permutation-invariant determiner denotation on a finite universe depends only
@@ -100,7 +120,9 @@ theorem _root_.Quantifier.QuantityInvariant.iff_of_ncard_eq [Finite α] {Q : Qua
     (hQ : Q.QuantityInvariant) {B B' : Set α} (h : B.ncard = B'.ncard) : Q B ↔ Q B' := by
   have := Set.ncard_add_ncard_compl B
   have := Set.ncard_add_ncard_compl B'
-  obtain ⟨e, rfl⟩ := Equiv.exists_preimage_eq_iff.2 ⟨h, by omega⟩
+  have hc : Bᶜ.ncard = B'ᶜ.ncard := by omega
+  obtain ⟨e, rfl, -⟩ := exists_preimage_eq_and_preimage_eq_iff (A := B) (B := B) (A' := B')
+    (B' := B') |>.2 ⟨by simpa using h, by simp, by simp, by simpa using hc⟩
   exact hQ e B'
 
 /-- A conservative permutation-invariant determiner denotation that is asymmetric fails of `A` and

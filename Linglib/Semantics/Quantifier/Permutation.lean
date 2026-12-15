@@ -68,7 +68,9 @@ theorem mem_orbit_perm_iff_ncard_eq [Finite α] {B B' : Set α} :
     exact Set.ncard_image_of_injective B σ.injective
   · have := Set.ncard_add_ncard_compl B
     have := Set.ncard_add_ncard_compl B'
-    obtain ⟨σ, rfl⟩ := Equiv.exists_preimage_eq_iff.2 ⟨h.symm, (by omega : Bᶜ.ncard = B'ᶜ.ncard)⟩
+    have hc : Bᶜ.ncard = B'ᶜ.ncard := by omega
+    obtain ⟨σ, rfl, -⟩ := exists_preimage_eq_and_preimage_eq_iff (A := B) (B := B) (A' := B')
+      (B' := B') |>.2 ⟨by simpa using h.symm, by simp, by simp, by simpa using hc⟩
     exact ⟨σ, σ.image_preimage B'⟩
 
 /-- On a finite universe, a quantifier is quantity invariant if and only if it depends only on the

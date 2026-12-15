@@ -213,9 +213,9 @@ theorem _root_.Quantifier.Det.Family.isom_iff_forall_ncard_eq :
       (B \ A).ncard = (B' \ A').ncard → (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard →
       (Q α A B ↔ Q β A' B') := by
   refine ⟨fun h α β _ _ A B A' B' h₁ h₂ h₃ h₄ ↦ ?_, fun h α β _ _ e A B ↦ ?_⟩
-  · obtain ⟨e, rfl, rfl⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
+  · obtain ⟨e, rfl, rfl⟩ := exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
     exact h e A' B'
-  · obtain ⟨h₁, h₂, h₃, h₄⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.1 ⟨e, rfl, rfl⟩
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := exists_preimage_eq_and_preimage_eq_iff.1 ⟨e, rfl, rfl⟩
     exact h _ _ _ _ h₁ h₂ h₃ h₄
 
 /-- A conservative global determiner denotation that satisfies extension does not change when the
@@ -234,11 +234,10 @@ theorem _root_.Quantifier.Det.Family.iff_of_ncard_eq (hC : Q.Conservative) (hK :
   have card {γ : Type u} (X Y : Set γ) : (Subtype.val ⁻¹' Y : Set X).ncard = (X ∩ Y).ncard := by
     rw [← Subtype.preimage_coe_self_inter,
       Set.ncard_preimage_of_injective_subset_range Subtype.val_injective (by simp)]
-  obtain ⟨e, he⟩ : ∃ e : A ≃ A', e ⁻¹' (Subtype.val ⁻¹' B') = (Subtype.val ⁻¹' B : Set A) := by
-    rw [Equiv.exists_preimage_eq_iff, ← Set.preimage_compl, ← Set.preimage_compl]
-    simpa only [card, ← Set.sdiff_eq] using ⟨hi, hd⟩
-  rw [← Det.Family.apply_univ_iff hC hK.ext A, ← Det.Family.apply_univ_iff hC hK.ext A', ← he]
-  exact hK.isom e .univ _
+  rw [← Det.Family.apply_univ_iff hC hK.ext A, ← Det.Family.apply_univ_iff hC hK.ext A']
+  refine Det.Family.isom_iff_forall_ncard_eq.1 hK.isom _ _ _ _ ?_ ?_ (by simp) (by simp)
+  · simpa only [Set.univ_inter, card]
+  · simpa only [← Set.compl_eq_univ_sdiff, ← Set.preimage_compl, card, ← Set.sdiff_eq]
 
 /-- A global determiner denotation is conservative and constant if and only if its value, on
 whatever universe, depends only on `|A \ B|` and `|A ∩ B|` ([peters-westerstahl-2006]). -/
