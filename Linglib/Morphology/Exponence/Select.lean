@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Data.List.Find
 public import Linglib.Core.Data.List.MinMax
 public import Linglib.Morphology.Exponence.Elsewhere
 public import Linglib.Core.Order.OrdConnected
@@ -166,14 +165,16 @@ theorem selectMinimal_eq_some_of_applies (h : ∀ s ∈ v, Applies s c → Appli
   rw [selectMinimal] at hr ⊢
   nth_rewrite 2 [applicable_eq_filter h]
   rw [List.find?_filter]
-  refine List.find?_eq_some_of_imp hr ?_ fun x hx hpx ↦ ?_
+  obtain ⟨-, l₁, l₂, hl, h₁⟩ := List.find?_eq_some_iff_append.1 hr
+  refine List.find?_eq_some_iff_append.2 ⟨?_, l₁, l₂, hl, fun x hx₁ ↦ ?_⟩
   · simpa [hrc] using fun s hs hlt ↦ hwr.not_lt (mem_applicable.mp hs) hlt
-  simp only [decide_eq_true_eq, List.all_eq_true] at hpx
-  obtain ⟨hxc, hxmin⟩ := hpx
+  have hx : x ∈ v.applicable c' := hl ▸ List.mem_append_left _ hx₁
+  obtain ⟨s, hs, hlt⟩ : ∃ s, (s ∈ v ∧ Applies s c') ∧ key s < key x := by simpa using h₁ x hx₁
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, List.all_eq_true]
+  rintro ⟨hxc, hxmin⟩
   have hwx : v.IsElsewhereWinner key c x := minimalFor_iff_forall_lt.mpr
     ⟨⟨(mem_applicable.mp hx).1, hxc⟩, fun s hlt hs ↦ hxmin s (mem_applicable.mpr hs) hlt⟩
-  have hxr : key x ≤ key r := hc hwx hwr
-  simpa using fun s hs hlt ↦ hwr'.not_lt (mem_applicable.mp hs) (lt_of_lt_of_le hlt hxr)
+  exact hwr'.not_lt hs (hlt.trans_le (hc hwx hwr))
 
 theorem selectMinimal_eq_none_of_applies (h : ∀ s ∈ v, Applies s c → Applies s c')
     (hr : v.selectMinimal key c' = none) : v.selectMinimal key c = none := by

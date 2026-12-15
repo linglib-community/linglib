@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Data.List.Find
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
@@ -277,23 +276,24 @@ derivations of p. 207 differ only in `i`, the length of that argument's path. -/
 def denyAt (c : AbstractCase) (args : List (Option LexicalCase)) (i : ℕ) : List AbstractCase :=
   args.mapIdx fun j o ↦ o.elim (if j = i then c else .acc) AbstractCase.lexical
 
-theorem count_take_eq_zero_iff {j : ℕ} (ha : none ∈ args) :
-    (args.take j).count none = 0 ↔ j ≤ args.idxOf none := by
-  induction args generalizing j with
-  | nil => simp at ha
-  | cons o r ih => cases o <;> cases j <;> simp_all
+theorem count_take_eq_zero_iff {i j : ℕ} (hi : IsLeast {i | args[i]? = some none} i) :
+    (args.take j).count none = 0 ↔ j ≤ i := by
+  rw [List.count_eq_zero, List.mem_iff_getElem?, not_exists]
+  refine ⟨fun h ↦ not_lt.1 fun hij ↦ h i (by simpa [hij] using hi.1), fun hji k hk ↦ ?_⟩
+  rw [List.getElem?_take] at hk
+  split_ifs at hk with hkj
+  exact (hi.2 hk).not_gt (hkj.trans_le hji)
 
-theorem denyAt_idxOf (c : AbstractCase) (args : List (Option LexicalCase)) :
-    denyAt c args (args.idxOf none) = assign [c] args := by
+theorem denyAt_of_isLeast (c : AbstractCase) {i : ℕ} (hi : IsLeast {i | args[i]? = some none} i) :
+    denyAt c args i = assign [c] args := by
   refine List.ext_getElem? fun j ↦ ?_
   rw [denyAt, List.getElem?_mapIdx, getElem?_assign]
   rcases hj : args[j]? with _ | _ | l
   · rfl
-  · have ha := List.mem_of_getElem? hj
-    by_cases h : j = args.idxOf none
-    · simp [h, (count_take_eq_zero_iff ha).2 le_rfl]
-    · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (mt (count_take_eq_zero_iff ha).1
-        (not_le.2 (lt_of_le_of_ne ((List.isLeast_idxOf ha).2 hj) (Ne.symm h))))
+  · by_cases h : j = i
+    · simp [h, (count_take_eq_zero_iff hi).2 le_rfl]
+    · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (mt (count_take_eq_zero_iff hi).1
+        (not_le.2 (lt_of_le_of_ne (hi.2 hj) (Ne.symm h))))
       simp [h, hk]
   · rfl
 
@@ -381,12 +381,10 @@ shortest path out of VP, the formula having fixed how many arguments are denied 
 theorem mem_derivations_obligatory_iff (ha : none ∈ args) :
     d ∈ derivations .obligatory c args ↔
       ∃ i, IsLeast {i | args[i]? = some none} i ∧ d = denyAt (highestCase c args) args i := by
-  rw [derivations_obligatory, Finset.mem_singleton, pattern, ← denyAt_idxOf]
-  constructor
-  · rintro rfl
-    exact ⟨_, List.isLeast_idxOf ha, rfl⟩
-  · rintro ⟨i, hi, rfl⟩
-    rw [hi.unique (List.isLeast_idxOf ha)]
+  have hl := Nat.isLeast_find (List.mem_iff_getElem?.1 ha)
+  rw [derivations_obligatory, Finset.mem_singleton, pattern]
+  exact ⟨fun h ↦ ⟨_, hl, h ▸ (denyAt_of_isLeast _ hl).symm⟩,
+    fun ⟨_, hi, h⟩ ↦ h ▸ denyAt_of_isLeast _ hi⟩
 
 /-! ### What the accusative setting can show
 
@@ -470,7 +468,7 @@ theorem lower_object_not_isLeast :
     denyAt .obj [some .erg, none, none] 2 = [.erg, .acc, .obj] ∧
       ([.erg, .acc, .obj] : List AbstractCase).count .acc = (maxAcc [some .erg, none, none]).toNat ∧
       ¬ IsLeast {i | ([some .erg, none, none] : List (Option LexicalCase))[i]? = some none} 2 :=
-  ⟨rfl, by decide, fun h ↦ absurd (h.unique (List.isLeast_idxOf (by simp))) (by decide)⟩
+  ⟨rfl, by decide, fun h ↦ absurd (mem_lowerBounds.1 h.2 1 rfl) (by decide)⟩
 
 -- without accusative the limit of one position has force
 theorem derivations_lacking_of_three : derivations .excluded .obj [none, none, none] = ∅ := by
