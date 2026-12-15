@@ -29,6 +29,8 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
   those satisfying the Limit Assumption.
 * `stalnakerAssumption_iff`: Stalnaker's Assumption says that the preorder well-orders the
   accessible worlds.
+* `stalnakerAssumption_iff_forall_mem_or_compl`: on every preorder, Stalnaker's Assumption is
+  conditional excluded middle for all antecedents and consequents.
 * `mem_variablyStrictImp_iff_exists`: on a total preorder it is Lewis's clause over
   comparative similarity.
 * `variablyStrictImp_subset_materialImp_iff`: the pairs of an accessibility assignment and a
@@ -46,6 +48,7 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
 * [lewis-1973b]
 * [lewis-1975]
 * [stalnaker-1968]
+* [stalnaker-1981]
 * [kratzer-1981]
 * [kratzer-1986]
 * [burgess-1981]
@@ -173,6 +176,29 @@ theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
     refine ⟨b, Set.eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
     have hm' := (hmin _ _).1 hm
     exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
+
+/-- Stalnaker's Assumption holds exactly when conditional excluded middle holds for every antecedent
+and consequent. The ordering need not be total, and the Limit Assumption, which [stalnaker-1981]
+pairs with a separate consequence principle, follows. -/
+theorem stalnakerAssumption_iff_forall_mem_or_compl :
+    StalnakerAssumption access ord i ↔
+      ∀ p q, i ∈ variablyStrictImp access ord p q ∨ i ∈ variablyStrictImp access ord p qᶜ := by
+  let := ord i
+  refine ⟨fun h p q ↦ ?_, fun h p hp ↦ ?_⟩
+  · rcases (access i ∩ p).eq_empty_or_nonempty with he | hne
+    · exact .inl fun u hu ↦ absurd (he ▸ hu) (Set.notMem_empty u)
+    · obtain ⟨v, hv⟩ := h p hne
+      have hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u :=
+        fun _ hu ↦ Preorder.exists_le_mem_minimals_of_wellFoundedOn h.wellFoundedOn
+          Set.inter_subset_left hu
+      simp only [mem_variablyStrictImp_iff_mem_orderingImp hlim]
+      change (ord i).minimals (access i ∩ p) ⊆ q ∨ (ord i).minimals (access i ∩ p) ⊆ qᶜ
+      rw [hv, Set.singleton_subset_iff, Set.singleton_subset_iff]
+      exact em (v ∈ q)
+  · obtain ⟨v, hv⟩ := (Filter.forall_mem_or_compl_mem_atBotOn_iff.1 (h p)).resolve_left hp.ne_empty
+    rw [Filter.atBotOn_eq_principal (Filter.exists_minimalFor_le_of_forall_mem_or_compl_mem (h p)),
+      ← Filter.principal_singleton, Filter.principal_eq_iff_eq] at hv
+    exact ⟨v, hv⟩
 
 section Centering
 
