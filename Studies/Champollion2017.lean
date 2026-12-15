@@ -46,7 +46,8 @@ open Mereology
 
 section Kill
 
-variable {E Entity : Type*} [SemilatticeSup E] [DistribLattice Entity] [OrderBot Entity]
+variable {E Entity : Type*} [SemilatticeSup E] [SemilatticeSup Entity] [OrderBot Entity]
+  [IsDistribSemilatticeSup Entity]
 
 /-- If a verb is distributive on its theme then an event of it whose theme is the sum of `b` and
 `c`, with `b` an atom, has a part in the verb's denotation whose theme is `b`: the officers killed

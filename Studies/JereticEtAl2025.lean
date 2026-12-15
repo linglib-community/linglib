@@ -32,9 +32,9 @@ what an unpronounceable alternative of `s` means. A parse that bars an alternati
 therefore an indirect alternative of `s` once it is pronounceable and the alternative is at most
 as complex as `s`.
 
-A noun denotes the nonnull parts `Set.Ioc ⊥ c` of the sum `c` of its atoms, in an atomic
-generalized Boolean algebra whose individuals have finitely many parts, which the number of atoms
-grades. Harbour's features act on a region of given numbers of atoms as they act on those numbers,
+A noun denotes the nonnull parts `Set.Ioc ⊥ c` of the sum `c` of its atoms, in a distributive
+join-semilattice in which every individual is the sum of its atoms and has finitely many parts, so
+that the number of atoms grades it. Harbour's features act on a region of given numbers of atoms as they act on those numbers,
 so the dual `[+minimal]` over `[−atomic]` selects the parts with two atoms, as the numeral *deux*
 does. Each parse thereby allows its subject's referent a set of numbers of atoms: the positive
 numbers for a plural noun, two for a dual one, and with a numeral the number it names. The
@@ -392,7 +392,8 @@ theorem numerosity_lesNum_deux (m : Bool) : Parse.numerosity ⟨.lesNum .deux, m
 theorem numerosity_lesNum_trois_subset (m : Bool) :
     Parse.numerosity ⟨.lesNum .trois, m⟩ ⊆ {3} := Set.inter_subset_right
 
-variable {W E : Type*} [GeneralizedBooleanAlgebra E] [IsAtomic E] [LocallyFiniteOrderBot E]
+variable {W E : Type*} [SemilatticeSup E] [OrderBot E]
+  [IsDistribSemilatticeSup E] [IsAtomistic E] [LocallyFiniteOrderBot E]
 
 /-- (26a): the members of a region with `n` atoms, the numeral's restriction. -/
 def exactly (n : ℕ) (P : Set E) : Set E := {x ∈ P | atomCount E x = n}
@@ -456,7 +457,7 @@ theorem Parse.meaning_congr (h : p.numerosity = q.numerosity) :
     p.meaning c full = q.meaning c full := by
   simp only [Parse.meaning, Parse.region_eq, h]
 
-omit [IsAtomic E] [LocallyFiniteOrderBot E] in
+omit [IsDistribSemilatticeSup E] [IsAtomistic E] [LocallyFiniteOrderBot E] in
 theorem Parse.presup_congr (h : p.meaning c full = q.meaning c full) :
     p.presup c full = q.presup c full := by
   rw [Parse.presup, Parse.presup, h]
@@ -476,7 +477,7 @@ theorem meaning_lesNum_deux :
     Parse.meaning c full ⟨.lesNum .deux, m⟩ = Parse.meaning c full ⟨.tous, true⟩ :=
   Parse.meaning_congr ((numerosity_lesNum_deux m).trans numerosity_tous_true.symm)
 
-omit [IsAtomic E] [LocallyFiniteOrderBot E] in
+omit [IsDistribSemilatticeSup E] [IsAtomistic E] [LocallyFiniteOrderBot E] in
 theorem meaning_les : Parse.meaning c full ⟨.les, m⟩ = Parse.meaning c full ⟨.tous, m⟩ := rfl
 
 theorem presup_tous_true_subset :
@@ -491,7 +492,8 @@ section Competition
 
 open Mereology Presupposition
 
-variable {W E : Type*} [GeneralizedBooleanAlgebra E] [IsAtomic E] [LocallyFiniteOrderBot E]
+variable {W E : Type*} [SemilatticeSup E] [OrderBot E]
+  [IsDistribSemilatticeSup E] [IsAtomistic E] [LocallyFiniteOrderBot E]
   {c : W → E} {full : W → Set E} {m : Bool}
 
 local notation "Bars'" => Bars Parse.spell (Parse.meaning c full) Parse.size
@@ -519,7 +521,7 @@ theorem pronounceable_lesNum_deux : Pronounceable' ⟨.lesNum .deux, m⟩ :=
     obtain rfl : s = .lesNum .deux := Parse.spell_eq_spell_iff.1 hs
     exact meaning_lesNum_deux.trans meaning_lesNum_deux.symm
 
-omit [IsAtomic E] [LocallyFiniteOrderBot E] in
+omit [IsDistribSemilatticeSup E] [IsAtomistic E] [LocallyFiniteOrderBot E] in
 -- (78)
 theorem pronounceable_les : Pronounceable' ⟨.les, m⟩ := by
   rintro ⟨s, m'⟩ hb

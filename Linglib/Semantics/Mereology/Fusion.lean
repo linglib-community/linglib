@@ -34,9 +34,9 @@ Remainder.
 
 ## TODO
 
-Whether unique Additive Remainder implies Remainder is not settled here. An exhaustive search
-finds no part structure with binary sums and at most seven elements that separates them, so a
-separating model, if there is one, is larger.
+Unique Additive Remainder implies Remainder in a finite structure and wherever every nonempty set has
+a least upper bound (`Mereology.isClassical_iff_uniqueAdditiveRemainder`). Whether it does in an
+infinite structure in which some overlapping individuals have no product is not settled here.
 
 ## References
 

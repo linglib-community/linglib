@@ -2,6 +2,8 @@ module
 
 public import Linglib.Core.Order.WithBot
 public import Linglib.Semantics.Mereology.Fusion
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
@@ -36,11 +38,15 @@ Unrestricted fusion quantifies over sets. The first-order axiom schema, over for
 models that are not complete Boolean algebras, and the representation theorem is for the
 second-order form.
 
-The part structure of [krifka-1998] has binary sums and a unique additive remainder, and that
-of [krifka-1989] is a complete join semilattice without bottom element with an additive
-remainder. Neither set of axioms gives Remainder: three individuals with no common part, any two
-of which sum to a fourth, have every least upper bound and additive remainders. The part structures
-of [champollion-krifka-2016] and [hovda-2009] are classical mereologies with no null element.
+The part structure of [krifka-1989] is a complete join semilattice without bottom element with an
+additive remainder, which need not be unique. These axioms do not give Remainder: three individuals
+with no common part, any two of which sum to a fourth, have every least upper bound and additive
+remainders (`Studies/Krifka1998.lean`). The part structure of [krifka-1998] has binary sums and a
+unique additive remainder. It is a classical mereology if every nonempty set has a least upper bound
+(`Mereology.isClassical_iff_uniqueAdditiveRemainder`), so in particular if it is finite. The part
+structures of [champollion-krifka-2016] and [hovda-2009] are classical mereologies with no null
+element.
+
 [hovda-2009] shows that complete join semilattices satisfying Landman's decomposition
 principle, that a part of `y ⊔ z` is part of `y`, part of `z`, or a sum of a part of each, need
 not be classical mereologies on an infinite domain (`Studies/Hovda2009.lean`).
@@ -290,5 +296,86 @@ theorem IsClassical.completeBooleanAlgebra_le (h : IsClassical X) :
     h.completeBooleanAlgebra.toLE = (inferInstance : LE (WithBot X)) := rfl
 
 end IsClassical
+
+section UniqueAdditiveRemainder
+
+variable {X : Type*} [SemilatticeSup X] {x y v r : X}
+
+/-- With unique remainders and products, the remainder of `x` in `y` is part of everything that sums
+with `x` to `y`. -/
+theorem UniqueAdditiveRemainder.le_of_sup_eq (hU : UniqueAdditiveRemainder X) (hP : Products X)
+    (hr : ¬ Overlap r x) (hry : x ⊔ r = y) (hv : x ⊔ v = y) : r ≤ v := by
+  have hxy : x < y := lt_of_le_of_ne (hry ▸ le_sup_left) fun h ↦
+    hr (.of_le (h ▸ hry ▸ le_sup_right))
+  suffices ∃ q ≤ v, ¬ Overlap q x ∧ x ⊔ q = y by
+    obtain ⟨q, hq, h⟩ := this
+    exact (hU hxy).unique ⟨hr, hry⟩ h ▸ hq
+  by_cases ho : Overlap x v
+  · obtain ⟨s, hs⟩ := hP ho
+    have hsx : s ≤ x := hs.1 (by simp)
+    have hsv : s < v := lt_of_le_of_ne (hs.1 (by simp)) fun h ↦
+      hxy.ne (by rw [← hv, sup_eq_left.2 (h ▸ hsx)])
+    obtain ⟨q, ⟨hq, hsq⟩, -⟩ := hU hsv
+    refine ⟨q, hsq ▸ le_sup_right, fun ⟨t, htq, htx⟩ ↦ hq ⟨t, htq, hs.2 ?_⟩, ?_⟩
+    · rintro _ (rfl | rfl)
+      exacts [htx, htq.trans (hsq ▸ le_sup_right)]
+    · rw [← hv, ← hsq, ← sup_assoc, sup_eq_left.2 hsx]
+  · exact ⟨v, le_rfl, fun h ↦ ho h.symm, hv⟩
+
+theorem UniqueAdditiveRemainder.filtration (hU : UniqueAdditiveRemainder X) (hP : Products X) :
+    Filtration X := fun s y ⟨a₀, ha₀⟩ hy z hzy ↦ by
+  by_contra! hno
+  obtain hlt | rfl := hzy.lt_or_eq
+  swap
+  · exact hno a₀ ha₀ (Overlap.of_le (hy.1 ha₀)).symm
+  obtain ⟨z', ⟨hz', hzz'⟩, -⟩ := hU hlt
+  refine hz' (Overlap.of_le ((hzy.trans (hy.2 fun a ha ↦ ?_)))).symm
+  by_contra hle
+  -- a part `c` of `a` that overlaps neither `z` nor its remainder `z'`
+  obtain ⟨c, hca, hc⟩ : ∃ c ≤ a, ¬ Overlap c z' := by
+    by_cases ho : Overlap a z'
+    · obtain ⟨b, hb⟩ := hP ho
+      obtain ⟨c, ⟨hc, hbc⟩, -⟩ := hU (lt_of_le_of_ne (hb.1 (by simp)) fun h ↦
+        hle (h ▸ hb.1 (by simp)) : b < a)
+      have hca : c ≤ a := hbc ▸ le_sup_right
+      refine ⟨c, hca, fun ⟨t, htc, htz⟩ ↦ hc ⟨t, htc, hb.2 ?_⟩⟩
+      rintro _ (rfl | rfl)
+      exacts [htc.trans hca, htz]
+    · exact ⟨a, le_rfl, ho⟩
+  have hcz : ¬ Overlap c z := fun ho ↦ hno a ha (ho.mono hca le_rfl).symm
+  have hcy : c ≤ y := hca.trans (hy.1 ha)
+  obtain ⟨c', ⟨hc', hcc'⟩, -⟩ := hU (lt_of_le_of_ne hcy fun h ↦
+    hcz ⟨z, h ▸ hzy, le_rfl⟩)
+  have key {u u' : X} (hu : u ⊔ u' = y) (hcu : ¬ Overlap c u') : u ⊔ c' = y := by
+    have hle : u ⊔ c' ≤ y := sup_le (hu ▸ le_sup_left) (hcc' ▸ le_sup_right)
+    by_contra hne
+    obtain ⟨m, ⟨hm, hum⟩, -⟩ := hU (lt_of_le_of_ne hle hne)
+    refine hcu ⟨m, hU.le_of_sup_eq hP hm hum ?_, hU.le_of_sup_eq hP hm hum ?_⟩
+    · rw [sup_assoc, sup_comm c', hcc', sup_eq_right.2 (hu ▸ le_sup_left)]
+    · rw [sup_right_comm, hu, sup_eq_left.2 (hcc' ▸ le_sup_right)]
+  have h₁ : z' ≤ c' := hU.le_of_sup_eq hP hz' hzz' (key hzz' hc)
+  have h₂ : z ≤ c' := hU.le_of_sup_eq hP (fun h ↦ hz' h.symm) (sup_comm z z' ▸ hzz')
+    (key (sup_comm z z' ▸ hzz') hcz)
+  exact hc' (Overlap.of_le (hcy.trans (hzz' ▸ sup_le h₂ h₁))).symm
+
+/-- With least upper bounds, the remainder principle of [krifka-1998] axiomatizes classical
+mereology. -/
+theorem isClassical_iff_uniqueAdditiveRemainder : IsClassical X ↔
+    (∀ s : Set X, s.Nonempty → ∃ x, IsLUB s x) ∧ UniqueAdditiveRemainder X := by
+  refine ⟨fun h ↦ ⟨h.exists_isLUB, h.remainder.uniqueAdditiveRemainder⟩, fun ⟨hL, hU⟩ ↦
+    isClassical_iff_filtration.2 ⟨hL, hU.additiveRemainder.weak, hU.filtration fun x y hxy ↦ ?_⟩⟩
+  obtain ⟨p, hp⟩ := hL {z | z ≤ x ∧ z ≤ y} hxy
+  exact ⟨p, by rintro _ (rfl | rfl); exacts [hp.2 fun _ h ↦ h.1, hp.2 fun _ h ↦ h.2],
+    fun w hw ↦ hp.1 ⟨hw (by simp), hw (by simp)⟩⟩
+
+/-- A finite join-semilattice with unique remainders is a classical mereology. -/
+theorem UniqueAdditiveRemainder.isClassical [Finite X] (hU : UniqueAdditiveRemainder X) :
+    IsClassical X :=
+  isClassical_iff_uniqueAdditiveRemainder.2 ⟨fun s hs ↦
+    have hs' : s.toFinite.toFinset.Nonempty := by simpa using hs
+    ⟨s.toFinite.toFinset.sup' hs' id, fun _ hy ↦ Finset.le_sup' id (by simpa using hy),
+      fun _ hu ↦ Finset.sup'_le hs' id fun _ hy ↦ hu (by simpa using hy)⟩, hU⟩
+
+end UniqueAdditiveRemainder
 
 end Mereology
