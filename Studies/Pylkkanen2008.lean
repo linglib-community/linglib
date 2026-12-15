@@ -167,46 +167,46 @@ structure Model (Entity V : Type) where
   speaker : Entity
 
 /-- Voice, which introduces the external argument. -/
-def agentVoice : LexicalItem.Token := ⟨.of .Voice [] "Voice", 300⟩
+def agentVoice : LexicalItem.Token := ⟨⟨.Voice, "Voice"⟩, 300⟩
 
 /-- The high benefactive applicative head of (3). -/
-def applBen : LexicalItem.Token := ⟨.of .Appl [.V] "Appl_Ben", 301⟩
+def applBen : LexicalItem.Token := ⟨⟨.Appl, "Appl_Ben"⟩, 301⟩
 
 /-- The low recipient applicative head, (15a). -/
-def applTo : LexicalItem.Token := ⟨.of .Appl [.D] "Appl_To", 302⟩
+def applTo : LexicalItem.Token := ⟨⟨.Appl, "Appl_To"⟩, 302⟩
 
 /-- The low source applicative head, (15b). -/
-def applFrom : LexicalItem.Token := ⟨.of .Appl [.D] "Appl_From", 303⟩
+def applFrom : LexicalItem.Token := ⟨⟨.Appl, "Appl_From"⟩, 303⟩
 
 /-- *eat*, which selects its theme. -/
-def eat : LexicalItem.Token := ⟨.of .V [.D] "eat", 304⟩
+def eat : LexicalItem.Token := ⟨⟨.V, "eat"⟩, 304⟩
 
 /-- *food*. -/
-def food : LexicalItem.Token := ⟨.of .D [] "food", 305⟩
+def food : LexicalItem.Token := ⟨⟨.D, "food"⟩, 305⟩
 
 /-- *he*. -/
-def he : LexicalItem.Token := ⟨.of .D [] "he", 306⟩
+def he : LexicalItem.Token := ⟨⟨.D, "he"⟩, 306⟩
 
 /-- *wife*. -/
-def wife : LexicalItem.Token := ⟨.of .D [] "wife", 307⟩
+def wife : LexicalItem.Token := ⟨⟨.D, "wife"⟩, 307⟩
 
 /-- *buy*, which selects its theme. -/
-def buy : LexicalItem.Token := ⟨.of .V [.D] "buy", 308⟩
+def buy : LexicalItem.Token := ⟨⟨.V, "buy"⟩, 308⟩
 
 /-- *Mary*. -/
-def mary : LexicalItem.Token := ⟨.of .D [] "Mary", 309⟩
+def mary : LexicalItem.Token := ⟨⟨.D, "Mary"⟩, 309⟩
 
 /-- *John*. -/
-def john : LexicalItem.Token := ⟨.of .D [] "John", 310⟩
+def john : LexicalItem.Token := ⟨⟨.D, "John"⟩, 310⟩
 
 /-- *the book*. -/
-def theBook : LexicalItem.Token := ⟨.of .D [] "the book", 311⟩
+def theBook : LexicalItem.Token := ⟨⟨.D, "the book"⟩, 311⟩
 
 /-- *run*, an unergative verb. -/
-def run : LexicalItem.Token := ⟨.of .V [] "run", 312⟩
+def run : LexicalItem.Token := ⟨⟨.V, "run"⟩, 312⟩
 
 /-- *I*. -/
-def me : LexicalItem.Token := ⟨.of .D [] "I", 313⟩
+def me : LexicalItem.Token := ⟨⟨.D, "I"⟩, 313⟩
 
 /-- (3), (6a): the Chaga benefactive, `[VoiceP he [Voice′ Voice [ApplP wife [Appl′ Appl_Ben [VP eat
 food]]]]]`. -/

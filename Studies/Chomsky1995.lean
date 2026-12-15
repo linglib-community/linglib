@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Minimalist.SyntacticObject.Position
-public import Linglib.Syntax.Minimalist.Label.RaisingHead
+public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Command.DominanceImage
 public import Linglib.Syntax.Projection.GornAddress
 public import Linglib.Languages.English.Determiners
@@ -28,16 +28,22 @@ saw it*, violates it.
 Under the copy theory of movement a raised term occurs twice in the object, its two occurrences
 told apart by their sisters, and the trace the LCA exempts is the lower one. The verb and object of
 (11) form the book's (14), a head and its complement, which violates the LCA, and (15), the
-complement merged again with that phrase, which satisfies it. Raising targets a category, which
-projects: the subject of (11), merged again with the phrase of the inflectional head, is the
-specifier of that head, and it is the target that projects although neither selects the other.
+complement merged again with that phrase, which satisfies it.
+
+A category formed by Merge is $\{γ, \{α, β\}\}$, where the label $γ$ is the head of $α$ or of $β$,
+the one that projects. Merge leaves the choice open, and under raising the target projects: the
+subject of (11), merged again with the phrase of the inflectional head, is the specifier of that
+head. Were the raised category to project it would not be maximal where its trace is, and the chain
+would not be uniform.
 
 ## Main definitions
 
 * `PhraseStructure.Precedes`, `PhraseStructure.Linearizes`: Kayne's precedence, and the LCA.
 * `PhraseStructure.IsVisible`, `PhraseStructure.bareCCommand`: the minimal and maximal
   projections, and c-command by them, the book's (157).
-* `Chomsky1995.HeadDaughterAt`: the head relation on the positions of a planar object.
+* `Chomsky1995.Category`: the categories of the bare theory, with the daughter that projects.
+* `Chomsky1995.Category.raise`: raising, in which the target projects.
+* `Chomsky1995.HeadDaughterAt`: the head relation on the positions of a category.
 
 ## Implementation notes
 
@@ -46,9 +52,12 @@ specifier of that head, and it is the target that projects although neither sele
 * The trace of a raised term is its lower copy under c-command,
   `PlanarSyntacticObject.IsLowerCopy`, and the terminals the LCA orders are
   `PlanarSyntacticObject.pronounced`, the leaves outside every lower copy.
+* A category records which of its two constituents projects, and its label is computed from that.
+  Its order of constituents is the order of the book's diagrams. That the raised category is a term
+  of the target is read off the objects without their labels.
 * Raising is the Merge of (15). A clitic attaching to a higher head and a noun incorporating, the
   raisings the book gives for a single-terminal complement, adjoin to a head.
-* The inflectional head I is a `T` that selects a verb phrase.
+* The inflectional head I is a silent `T`.
 * Dominance in Kayne's image is reflexive, so that a terminal specifier, the `j` of (154),
   precedes the head.
 * Example and note numbers are those of the book's chapter 4.
@@ -265,85 +274,141 @@ namespace Chomsky1995
 
 open RoseTree PhraseStructure Minimalist
 
-/-! ### The positions of a syntactic object -/
+/-! ### Categories -/
 
-variable (t : PlanarSyntacticObject LexicalItem.Token)
+/-- A category of the bare theory: a terminal element, or the Merge of two categories one of which
+projects, the book's $\{γ, \{α, β\}\}$ with $γ$ the head of the one that projects. -/
+inductive Category
+  /-- A terminal element. -/
+  | item (a : LexicalItem.Token)
+  /-- The Merge of `α` and `β` in which `α` projects. -/
+  | projLeft (α β : Category)
+  /-- The Merge of `α` and `β` in which `β` projects. -/
+  | projRight (α β : Category)
+
+namespace Category
+
+/-- The syntactic object of a category, without its labels. -/
+def toPlanar : Category → PlanarSyntacticObject LexicalItem.Token
+  | item a => .of a
+  | projLeft α β | projRight α β => α.toPlanar * β.toPlanar
+
+/-- The label of a category, its head `H(K)`. -/
+def label : Category → LexicalItem.Token
+  | item a => a
+  | projLeft α _ => α.label
+  | projRight _ β => β.label
+
+/-- The index of the daughter that projects, at each address. -/
+def headIndex (K : Category) (q : GornAddress) : Option ℕ := go K q.toList
+where
+  /-- The index of the daughter that projects, after following a list of daughter indices. -/
+  go : Category → List ℕ → Option ℕ
+    | projLeft _ _, [] => some 0
+    | projRight _ _, [] => some 1
+    | projLeft α _, 0 :: q | projRight α _, 0 :: q => go α q
+    | projLeft _ β, 1 :: q | projRight _ β, 1 :: q => go β q
+    | _, _ => none
+
+/-- Raising `α`, a term of `K`, to target `K`: the two are merged and the target projects. -/
+def raise (α K : Category)
+    (_ : α.toPlanar.toSyntacticObject < K.toPlanar.toSyntacticObject := by decide) : Category :=
+  projRight α K
+
+/-- The positions of a category. -/
+abbrev Positions (K : Category) : Type := K.toPlanar.toRoseTree.Positions
+
+end Category
+
+variable (t : Category)
 
 /-- The head relation on the positions of `t`, from the head daughter of each subtree. -/
-def HeadDaughterAt (m d : t.toRoseTree.Positions) : Prop := headDaughterRel (HeadDaughter.raising
-    t) m d
+def HeadDaughterAt (m d : t.Positions) : Prop := headDaughterRel t.headIndex m d
 
 instance : DecidableRel (HeadDaughterAt t) := fun m d ↦
-  inferInstanceAs (Decidable (headDaughterRel (HeadDaughter.raising t) m d))
+  inferInstanceAs (Decidable (headDaughterRel t.headIndex m d))
 
-theorem headDaughterAt_covBy {m d : t.toRoseTree.Positions} (h : HeadDaughterAt t m d) : m ⋖ d :=
+theorem headDaughterAt_covBy {m d : t.Positions} (h : HeadDaughterAt t m d) : m ⋖ d :=
   Positions.covBy_iff.2 (headDaughterRel_covBy _ h)
 
-instance (x : t.toRoseTree.Positions) : Decidable (IsMinimalProjection (HeadDaughterAt t) x) :=
+instance (x : t.Positions) : Decidable (IsMinimalProjection (HeadDaughterAt t) x) :=
   inferInstanceAs (Decidable (∀ _, _))
 
-instance (x : t.toRoseTree.Positions) : Decidable (IsMaximalProjection (HeadDaughterAt t) x) :=
+instance (x : t.Positions) : Decidable (IsMaximalProjection (HeadDaughterAt t) x) :=
   inferInstanceAs (Decidable (∀ _, _))
 
-instance (x : t.toRoseTree.Positions) : Decidable (IsVisible (HeadDaughterAt t) x) :=
+instance (x : t.Positions) : Decidable (IsVisible (HeadDaughterAt t) x) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
 instance : DecidablePred (· ∈ bareCCommand (HeadDaughterAt t)) := fun _ ↦
   decidable_of_iff' _ mem_bareCCommand
 
-theorem not_linearizes (ht : ¬ IsMax (⊥ : t.toRoseTree.Positions)) :
+theorem not_linearizes (ht : ¬ IsMax (⊥ : t.Positions)) :
     ¬ Linearizes (bareCCommand (HeadDaughterAt t)) {p | IsMax p} :=
   not_linearizes_of_not_isMax (fun _ _ ↦ headDaughterAt_covBy t)
     (fun _ ↦ PlanarSyntacticObject.isBranching_of_not_isMax) ht
 
+/-- The position at an address. -/
+def position (l : List ℕ) (h : (⟨l⟩ : GornAddress) ∈ t.toPlanar.toRoseTree.validPaths := by
+    exact rfl) : t.Positions :=
+  ⟨⟨l⟩, h⟩
+
+variable {t} {α K : Category}
+
+/-- A category merged with one that projects is a maximal projection. -/
+theorem isMaximalProjection_projRight {p : (Category.projRight α K).Positions}
+    (hp : p.val = .of 0) : IsMaximalProjection (HeadDaughterAt (.projRight α K)) p := by
+  rintro m ⟨i, hi, h⟩
+  have hm := congrArg GornAddress.parent (hp.symm.trans h)
+  rw [GornAddress.parent_mul_of, show (GornAddress.of 0).parent = 1 from rfl] at hm
+  rw [← hm] at hi h
+  obtain rfl : 1 = i := Option.some.inj hi
+  exact absurd (hp.symm.trans h) (by decide)
+
+/-- A category that projects is not a maximal projection. -/
+theorem not_isMaximalProjection_projLeft {p : (Category.projLeft α K).Positions}
+    (hp : p.val = .of 0) : ¬ IsMaximalProjection (HeadDaughterAt (.projLeft α K)) p :=
+  fun h ↦ h ⊥ ⟨0, rfl, hp⟩
+
 /-! ### *The man saw it*, (11) -/
 
-/-- A nominal argument c-selects a determiner phrase. -/
-def positionCat : ArgumentFrame.Position → Option Cat
-  | .nominal => some .D
-  | _ => none
-
-/-- The selectional stack of a verb's citation frame lists its complements and then its external
-argument, the specifier of the verb in (11). -/
-def selStack (v : English.Verbs.Verb) : List Cat :=
-  (v.valency.frames.head?.map fun fr ↦
-    (fr.complements ++ fr.external.toList).filterMap positionCat).getD []
-
-/-- *The*, a determiner selecting a noun, as in (8b). -/
-def the : LexicalItem.Token := ⟨.of .D [.N] English.Determiners.the.form, 0⟩
+/-- *The*. -/
+def the : LexicalItem.Token := ⟨⟨.D, English.Determiners.the.form⟩, 0⟩
 
 /-- *Man*. -/
-def man : LexicalItem.Token := ⟨.of .N [] English.Nouns.man.form, 0⟩
+def man : LexicalItem.Token := ⟨⟨.N, English.Nouns.man.form⟩, 0⟩
 
 /-- *Saw*, the past of *see*. -/
-def saw : LexicalItem.Token :=
-  ⟨.of .V (selStack English.Verbs.see) (English.Verbs.see.realize .past), 0⟩
+def saw : LexicalItem.Token := ⟨⟨.V, English.Verbs.see.realize .past⟩, 0⟩
 
 /-- *It*, a determiner without a complement. -/
-def it : LexicalItem.Token := ⟨.of .D [] English.Pronouns.it.form, 0⟩
+def it : LexicalItem.Token := ⟨⟨.D, English.Pronouns.it.form⟩, 0⟩
 
-/-- *The man saw it*, (11). -/
-def theManSawIt : PlanarSyntacticObject LexicalItem.Token := {{↑the, ↑man}, {↑saw, ↑it}}
+open Category
+
+/-- *The man*, labelled *the*. -/
+def theMan : Category := projLeft (item the) (item man)
 
 /-- (14), a head and its complement, with the verb and object of (11): *saw it*. -/
-def sawIt : PlanarSyntacticObject LexicalItem.Token := {↑saw, ↑it}
+def sawIt : Category := projLeft (item saw) (item it)
+
+/-- *The man saw it*, (11). -/
+def theManSawIt : Category := projRight theMan sawIt
 
 /-- (15), the complement of (14) raised: *it* merged again with *saw it*. -/
-def sawItRaised : PlanarSyntacticObject LexicalItem.Token := {↑it, sawIt}
+def sawItRaised : Category := raise (item it) sawIt
 
-/-- The position at an address. -/
-def position (l : List ℕ) (h : (⟨l⟩ : GornAddress) ∈ t.toRoseTree.validPaths := by exact rfl) :
-    t.toRoseTree.Positions :=
-  ⟨⟨l⟩, h⟩
+-- (11): the verb phrase is labelled *saw* and its specifier *the*
+theorem label_theManSawIt : theManSawIt.label = saw ∧ theMan.label = the := ⟨rfl, rfl⟩
 
 -- (11)
 theorem maximalProjectionAt_theManSawIt :
-    maximalProjectionAt (HeadDaughter.raising theManSawIt) ⟨[1, 0]⟩ = ⊥ ∧
-      maximalProjectionAt (HeadDaughter.raising theManSawIt) ⟨[0, 0]⟩ = ⟨[0]⟩ := by
+    maximalProjectionAt theManSawIt.headIndex ⟨[1, 0]⟩ = ⊥ ∧
+      maximalProjectionAt theManSawIt.headIndex ⟨[0, 0]⟩ = ⟨[0]⟩ := by
   decide
 
 -- (11), (10)
-theorem card_positions_theManSawIt : Fintype.card theManSawIt.toRoseTree.Positions = 7 := by decide
+theorem card_positions_theManSawIt : Fintype.card theManSawIt.Positions = 7 := by decide
 
 -- (9)
 theorem levels_theManSawIt :
@@ -361,35 +426,36 @@ theorem levels_theManSawIt :
 /-- (11) violates the LCA, since *the* and *man* are unordered, and so are *saw* and *it*. -/
 theorem not_linearizes_theManSawIt :
     ¬ Linearizes (bareCCommand (HeadDaughterAt theManSawIt))
-      (theManSawIt.pronounced CCommands) := by
+      (theManSawIt.toPlanar.pronounced CCommands) := by
   decide
 
 /-! ### The copy theory of movement, (14) and (15) -/
 
 /-- (14) violates the LCA: its two terminals are sisters. -/
 theorem not_linearizes_sawIt :
-    ¬ Linearizes (bareCCommand (HeadDaughterAt sawIt)) (sawIt.pronounced CCommands) := by
+    ¬ Linearizes (bareCCommand (HeadDaughterAt sawIt)) (sawIt.toPlanar.pronounced CCommands) := by
   decide
 
 /-- In (15) the raised term occurs twice, and the two occurrences have different sisters. -/
 theorem chain_sawItRaised :
-    sawItRaised.chain (position sawItRaised [0]) (position sawItRaised [1, 1]) ∧
-      sawItRaised.termAt (position sawItRaised [1]) ≠
-        sawItRaised.termAt (position sawItRaised [1, 0]) := by
+    sawItRaised.toPlanar.chain (position sawItRaised [0]) (position sawItRaised [1, 1]) ∧
+      sawItRaised.toPlanar.termAt (position sawItRaised [1]) ≠
+        sawItRaised.toPlanar.termAt (position sawItRaised [1, 0]) := by
   decide
 
 -- (15): the phrase projects, and the occurrence in the complement position is the lower copy
 theorem isLowerCopy_sawItRaised :
-    HeadDaughter.raising sawItRaised ⊥ = some 1 ∧
-      sawItRaised.IsLowerCopy CCommands (position sawItRaised [1, 1]) ∧
-      ¬ sawItRaised.IsLowerCopy CCommands (position sawItRaised [0]) := by
+    sawItRaised.label = saw ∧
+      sawItRaised.toPlanar.IsLowerCopy CCommands (position sawItRaised [1, 1]) ∧
+      ¬ sawItRaised.toPlanar.IsLowerCopy CCommands (position sawItRaised [0]) := by
   decide
 
 /-- With its complement raised the phrase satisfies the LCA: the lower copy is silent, and the
 raised term precedes the head. -/
 theorem linearizes_sawItRaised :
-    Linearizes (bareCCommand (HeadDaughterAt sawItRaised)) (sawItRaised.pronounced CCommands) ∧
-      (∀ p, p ∈ sawItRaised.pronounced CCommands ↔
+    Linearizes (bareCCommand (HeadDaughterAt sawItRaised))
+        (sawItRaised.toPlanar.pronounced CCommands) ∧
+      (∀ p, p ∈ sawItRaised.toPlanar.pronounced CCommands ↔
         p = position sawItRaised [0] ∨ p = position sawItRaised [1, 0]) ∧
       Precedes (bareCCommand (HeadDaughterAt sawItRaised))
         (position sawItRaised [0]) (position sawItRaised [1, 0]) := by
@@ -397,45 +463,46 @@ theorem linearizes_sawItRaised :
 
 /-! ### Raising the subject of (11) -/
 
-/-- An inflectional head selecting a verb phrase, the book's I. -/
-def infl : LexicalItem.Token := ⟨.of .T [.V], 0⟩
+/-- The inflectional head, the book's I. -/
+def infl : LexicalItem.Token := ⟨⟨.T, ""⟩, 0⟩
 
 /-- I merged with (11). -/
-def inflP : PlanarSyntacticObject LexicalItem.Token := {↑infl, theManSawIt}
+def inflP : Category := projLeft (item infl) theManSawIt
 
-/-- The inflectional phrase derived from (11): the subject raised to the root, merged again with
-the phrase of I. -/
-def subjectRaised : PlanarSyntacticObject LexicalItem.Token :=
-  {({↑the, ↑man} : PlanarSyntacticObject LexicalItem.Token), inflP}
+/-- The inflectional phrase derived from (11): the subject raised, targeting the phrase of I. -/
+def subjectRaised : Category := raise theMan inflP
 
-/-- The target of the raising projects, and selection does not decide it: the raised subject is a
-term of the target. -/
-theorem raisingProjects_subjectRaised :
-    SyntacticObject.RaisingProjects inflP.toSyntacticObject
-        (PlanarSyntacticObject.toSyntacticObject {↑the, ↑man}) ∧
-      ¬ (SyntacticObject.raisingState inflP.toSyntacticObject).Projects
-        (SyntacticObject.raisingState (PlanarSyntacticObject.toSyntacticObject {↑the, ↑man})) := by
-  decide
-
-/-- The phrase is headed by I, and the raised subject is a maximal projection beside the
-projection of I, its specifier. -/
+/-- The phrase is labelled I, and the raised subject is its specifier, a maximal projection beside
+the projection of I. -/
 theorem isMaximalProjection_subjectRaised :
-    subjectRaised.toSyntacticObject.raisingHead = some infl ∧
-      HeadDaughter.raising subjectRaised ⊥ = some 1 ∧
-      IsMaximalProjection (HeadDaughterAt subjectRaised) (position subjectRaised [0]) := by
-  decide
+    subjectRaised.label = infl ∧
+      IsMaximalProjection (HeadDaughterAt subjectRaised) (position subjectRaised [0]) :=
+  ⟨rfl, isMaximalProjection_projRight rfl⟩
+
+/-- The subject and its trace are both maximal when the target of the raising projects. Were the
+subject to project, the trace would be maximal and the subject not, and the chain would not be
+uniform. -/
+theorem uniform_subjectRaised :
+    (IsMaximalProjection (HeadDaughterAt subjectRaised) (position subjectRaised [0]) ∧
+        IsMaximalProjection (HeadDaughterAt subjectRaised) (position subjectRaised [1, 1, 0])) ∧
+      ¬ IsMaximalProjection (HeadDaughterAt (projLeft theMan inflP))
+        (position (projLeft theMan inflP) [0]) ∧
+      IsMaximalProjection (HeadDaughterAt (projLeft theMan inflP))
+        (position (projLeft theMan inflP) [1, 1, 0]) := by
+  refine ⟨⟨isMaximalProjection_projRight rfl, ?_⟩, not_isMaximalProjection_projLeft rfl, ?_⟩ <;>
+    decide
 
 -- the subject occurs twice, and its occurrence inside the verb phrase is the lower copy
 theorem isLowerCopy_subjectRaised :
-    subjectRaised.chain (position subjectRaised [0]) (position subjectRaised [1, 1, 0]) ∧
-      subjectRaised.IsLowerCopy CCommands (position subjectRaised [1, 1, 0]) ∧
-      ¬ subjectRaised.IsLowerCopy CCommands (position subjectRaised [0]) := by
+    subjectRaised.toPlanar.chain (position subjectRaised [0]) (position subjectRaised [1, 1, 0]) ∧
+      subjectRaised.toPlanar.IsLowerCopy CCommands (position subjectRaised [1, 1, 0]) ∧
+      ¬ subjectRaised.toPlanar.IsLowerCopy CCommands (position subjectRaised [0]) := by
   decide
 
 /-- The raised subject is pronounced and its lower copy is silent: the pronounced terminals are
 *the*, *man*, I, *saw* and *it*. -/
-theorem pronounced_subjectRaised (p : subjectRaised.toRoseTree.Positions) :
-    p ∈ subjectRaised.pronounced CCommands ↔
+theorem pronounced_subjectRaised (p : subjectRaised.Positions) :
+    p ∈ subjectRaised.toPlanar.pronounced CCommands ↔
       p = position subjectRaised [0, 0] ∨ p = position subjectRaised [0, 1] ∨
         p = position subjectRaised [1, 0] ∨ p = position subjectRaised [1, 1, 1, 0] ∨
         p = position subjectRaised [1, 1, 1, 1] := by

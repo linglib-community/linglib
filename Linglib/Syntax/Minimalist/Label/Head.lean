@@ -23,15 +23,14 @@ of one of the two objects merged. An object then contains the leaf of its head.
 ## Main results
 
 * `Minimalist.IsHeadFunction.leaf_le`: an object contains the leaf of its head.
+* `Minimalist.IsRaising.eq_of_mul_mul`: where one of two merged objects raises, the other heads the
+  result.
 
 ## Implementation notes
 
 * A head function is partial, with values in `Option`: the Merge of two objects neither of which
   projects is exocentric and has no head, and an item that does not label has none either.
-* A head function here is a function of the object. The head daughter at each position of a planar
-  object, which may depend on the object the position lies in, is `Minimalist.HeadDaughter` of
-  `SyntacticObject/Projection.lean`.
-
+* A head function here is a function of the object, the same wherever the object occurs.
 * In the object Internal Merge forms, the raised term keeps its lower occurrence, where Marcolli,
   Chomsky and Berwick put a cancelled copy. The remnant has neither.
 
@@ -81,5 +80,11 @@ structure IsRaising (h : SyntacticObject α → Option α) : Prop where
   /-- An object formed by raising has no head other than the head of the remnant. -/
   eq_of_isSome : ∀ {x T R : SyntacticObject α}, IsRemnant x T R → (h (x * T)).isSome →
     (h R).isSome → h (x * T) = h R
+
+/-- Where one of two merged objects raises out of their Merge, a head of the result is the head of
+the other. -/
+theorem IsRaising.eq_of_mul_mul (hh : IsRaising h) {x y : SyntacticObject α}
+    (hxy : (h (x * (x * y))).isSome) (hy : (h y).isSome) : h (x * (x * y)) = h y :=
+  hh.eq_of_isSome (.sister y) hxy hy
 
 end Minimalist

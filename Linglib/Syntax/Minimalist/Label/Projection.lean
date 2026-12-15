@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Label.Head
-public import Linglib.Syntax.Minimalist.SyntacticObject.Projection
+public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
 
 /-!
 # The head a projection relation gives
@@ -20,6 +20,7 @@ leaves or by none.
 ## Main definitions
 
 * `Minimalist.headLeaf`: the leaf that heads an object under a projection relation.
+* `Minimalist.headPath`: the address of the leaf that heads a planar object.
 
 ## Main results
 
@@ -71,6 +72,25 @@ theorem headLeaf_mul (l r : SyntacticObject α) :
 @[simp] theorem headLeaf_mul_self (x : SyntacticObject α) : headLeaf P (x * x) = none := by
   have hx : ¬ P x x := fun h ↦ Std.Asymm.asymm x x h h
   simp [headLeaf_mul, hx]
+
+local notation "toSO" => PlanarSyntacticObject.toSyntacticObject
+
+/-- The address of the leaf that heads a planar object: from the root, the daughter that projects,
+down to a leaf, and `none` where neither daughter of a Merge on the way projects. -/
+def headPath : PlanarSyntacticObject α → Option GornAddress
+  | .of _ => some 1
+  | .mul l r =>
+    if P (toSO l) (toSO r) then (headPath l).map (.of 0 * ·)
+    else if P (toSO r) (toSO l) then (headPath r).map (.of 1 * ·) else none
+
+omit [Std.Asymm P] in
+@[simp] theorem headPath_of (a : α) : headPath P (FreeMagma.of a) = some 1 := rfl
+
+omit [Std.Asymm P] in
+theorem headPath_mul (l r : PlanarSyntacticObject α) :
+    headPath P (l * r) =
+      if P (toSO l) (toSO r) then (headPath P l).map (.of 0 * ·)
+      else if P (toSO r) (toSO l) then (headPath P r).map (.of 1 * ·) else none := rfl
 
 /-- The leaf that heads an object is the leaf at the end of the head path of any planar form of
 it: the head read off the object and the head reached through the daughters that project are the

@@ -12,9 +12,9 @@ public import Linglib.Syntax.Minimalist.Category
 # Lexical items
 
 The leaves of syntactic objects are drawn from `SO₀`, the lexical items and syntactic features. A
-lexical item is a category with its selectional stack and its phonological form, and a token of it
-is the item with the index that tells its tokens apart. Syntactic features are elements of `SO₀`
-beside the items. The syntactic objects of a derivation have tokens for leaves.
+lexical item is a category with its phonological form, and a token of it is the item with the index
+that tells its tokens apart. Syntactic features are elements of `SO₀` beside the items. The
+syntactic objects of a derivation have tokens for leaves.
 
 ## Main definitions
 
@@ -29,21 +29,13 @@ beside the items. The syntactic objects of a derivation have tokens for leaves.
 
 namespace Minimalist
 
-/-- A lexical item is a category with its selectional stack and a phonological form, empty for a
-silent item. -/
+/-- A lexical item is a category with a phonological form, empty for a silent item. -/
 structure LexicalItem where
   /-- The category. -/
   cat : Cat
-  /-- The selectional stack, consumed left to right. -/
-  sel : List Cat
   /-- The phonological form, empty for a silent item. -/
   phonForm : String
   deriving Repr, DecidableEq
-
-/-- The lexical item of a category and selectional stack, silent unless the optional
-argument says otherwise. -/
-def LexicalItem.of (cat : Cat) (sel : List Cat) (phonForm : String := "") : LexicalItem :=
-  ⟨cat, sel, phonForm⟩
 
 /-- A token of a lexical item. Syntactic objects are compared as values, so two occurrences of
 one item, the two *the*s of a transitive clause, are different leaves only through their tokens;

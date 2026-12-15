@@ -20,7 +20,7 @@ The positions of a planar syntactic object, the paths to its vertices, form a ro
 (`RoseTree.Positions`). Each carries a term, the object at that address. A term at several
 positions has copies there, and those positions are its chain; nothing marks a copy, so a moved
 term is the same object at both places. Which daughter heads a position is not part of the object
-but of a head function (`SyntacticObject/Projection.lean`).
+but of a head function (`Label/Head.lean`).
 
 ## Main definitions
 
