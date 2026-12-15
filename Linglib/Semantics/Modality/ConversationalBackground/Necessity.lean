@@ -29,8 +29,12 @@ at every accessible world at least as good as `v`.
 * `ConversationalBackground.simpleNecessity f w`: the filter of propositions true at every world
   accessible from `w`.
 
+* `ConversationalBackground.ofAnchor c R`: the modal base of a relation from things to worlds.
+
 ## Main statements
 
+* `ConversationalBackground.isRealistic_ofAnchor_iff`: the modal base of a relation from things to
+  worlds is realistic if and only if the relation contains the world of each thing.
 * `ConversationalBackground.necessity_neBot_iff`: the necessities at `w` are consistent if and only
   if some world is accessible from `w`.
 * `ConversationalBackground.weakNecessity_of_mem_necessity`,
@@ -114,6 +118,41 @@ theorem ConversationalBackground.isRealistic_iff_refl {f : ConversationalBackgro
 theorem ConversationalBackground.isConsistent_iff_isSerial {f : ConversationalBackground W} :
     f.IsConsistent ↔ IsSerial f.accessible :=
   ⟨fun h ↦ ⟨h⟩, fun h ↦ h.serial⟩
+
+/-! ### The background of an anchor
+
+A relation `R` from things to worlds gives a modal base once each thing is assigned the world
+`c a` it is part of: the premises at a world are the domains that `R` gives its parts. -/
+
+section Anchor
+
+variable {α : Type*} {c : α → W} {R : SetRel α W} {a : α}
+
+/-- The background whose premises at `w` are the sets of worlds that `R` relates the parts of `w`
+to. -/
+def ConversationalBackground.ofAnchor (c : α → W) (R : SetRel α W) : ConversationalBackground W :=
+  fun w ↦ (fun a ↦ {v | a ~[R] v}) '' (c ⁻¹' {w})
+
+@[simp] theorem ConversationalBackground.mem_accessibleWorlds_ofAnchor {w v : W} :
+    v ∈ (ofAnchor c R).accessibleWorlds w ↔ ∀ a, c a = w → a ~[R] v := by
+  simp [ofAnchor]
+
+/-- Where a world has one part of the relevant kind, its accessible worlds are those that `R`
+relates that part to. -/
+theorem ConversationalBackground.accessibleWorlds_ofAnchor (hc : c.Injective) :
+    (ofAnchor c R).accessibleWorlds (c a) = {v | a ~[R] v} := by
+  ext v
+  rw [mem_accessibleWorlds_ofAnchor]
+  exact ⟨fun h ↦ h a rfl, fun h _ hb ↦ hc hb ▸ h⟩
+
+/-- The background of an anchor is realistic exactly when `R` relates each thing to the world it is
+part of. -/
+theorem ConversationalBackground.isRealistic_ofAnchor_iff :
+    (ofAnchor c R).IsRealistic ↔ c.graph ⊆ R := by
+  simp only [IsRealistic, mem_accessibleWorlds_ofAnchor]
+  exact ⟨fun h ⟨a, w⟩ ha ↦ h w a ha, fun h w a ha ↦ h (a := (a, w)) ha⟩
+
+end Anchor
 
 variable {f g : ConversationalBackground W} {w : W} {s : Set W}
 

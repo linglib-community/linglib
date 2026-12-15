@@ -1,0 +1,93 @@
+module
+
+public import Linglib.Logic.Modal.Definability
+
+/-!
+# Factual modality
+
+A modal can take its domain from a thing, its *anchor*, in two ways. If the anchor has content, the
+domain may be the worlds compatible with that content. Any anchor gives in addition a domain of
+worlds like its own: those that contain a counterpart of it. What is necessary in this sense, given
+a glass, is what holds wherever there is a glass like it.
+
+Let `w a` be the world that the anchor `a` is part of and let `C` relate things to their
+counterparts. A world contains a counterpart of `a` when it is reached from `a` by `C` followed by
+`w`, so the domain of factual modality is the composite relation `C ○ w.graph`. Further facts about
+the anchor and its circumstances can narrow the domain. We define `domain w C F`, where `F a` is the
+set of facts retained from the world of `a`.
+
+With no facts retained, a proposition is necessary at `a` exactly when it is true at the world of
+every counterpart of `a`. Retaining more facts leaves fewer worlds. If everything is its own
+counterpart, then what is necessary at an anchor is true at the world of the anchor, for every
+proposition and every anchor, exactly when the retained facts are all true there.
+
+## Main definitions
+
+* `Factual.domain`: the relation between an anchor and the worlds that contain a counterpart of it
+  and where the retained facts hold.
+
+## Main results
+
+* `Factual.box_domain_empty_iff`: what is necessary at an anchor, no facts being retained, is what
+  is true at the world of each of its counterparts.
+* `Factual.domain_subset_domain`: the domain shrinks as more facts are retained.
+* `Factual.box_domain_le_iff`: what is necessary at an anchor is true at its world iff the retained
+  facts are.
+
+## Implementation notes
+
+A thing is part of one world, as in counterpart theory, so the world of a thing is a function of it.
+The retained facts are not required to be facts. That they are is a hypothesis of the theorems that
+need it, and for a reflexive counterpart relation it is equivalent to the domain containing the
+world of the anchor.
+
+## References
+
+* [kratzer-2013]
+* [hacquard-2010]
+-/
+
+@[expose] public section
+
+namespace Factual
+
+open ModalLogic
+open scoped SetRel
+
+variable {α W : Type*} {w : α → W} {C C' : SetRel α α} {F F' : α → Set (Set W)} {a : α} {v : W}
+
+/-- The domain of factual modality relates `a` to the worlds that contain a counterpart of `a` and
+where the facts `F a` hold. -/
+def domain (w : α → W) (C : SetRel α α) (F : α → Set (Set W)) : SetRel α W :=
+  {(a, v) | a ~[C ○ w.graph] v ∧ v ∈ ⋂₀ F a}
+
+theorem mem_domain : a ~[domain w C F] v ↔ (∃ b, a ~[C] b ∧ w b = v) ∧ ∀ p ∈ F a, v ∈ p := .rfl
+
+theorem domain_empty : domain w C (fun _ ↦ ∅) = C ○ w.graph := by
+  ext ⟨a, v⟩
+  exact and_iff_left (by simp)
+
+@[gcongr]
+theorem domain_subset_domain (hC : C ⊆ C') (hF : F' ≤ F) : domain w C F ⊆ domain w C' F' :=
+  fun ⟨a, _⟩ ⟨⟨b, hb, hv⟩, h⟩ ↦ ⟨⟨b, hC hb, hv⟩, fun p hp ↦ h p (hF a hp)⟩
+
+/-- With no facts retained, a proposition is necessary at `a` exactly when it is true at the world
+of every counterpart of `a`. -/
+theorem box_domain_empty_iff {p : W → Prop} :
+    □[domain w C fun _ ↦ ∅] p a ↔ ∀ b, a ~[C] b → p (w b) := by
+  rw [domain_empty, box_comp, box_graph]
+  rfl
+
+/-- The domain contains the world of every anchor exactly when the retained facts are true there. -/
+theorem graph_subset_domain_iff [C.IsRefl] :
+    w.graph ⊆ domain w C F ↔ ∀ a, ∀ p ∈ F a, w a ∈ p :=
+  ⟨fun h a ↦ (h (show (a, w a) ∈ w.graph from rfl)).2,
+    fun h ⟨a, _⟩ ha ↦ ha ▸ ⟨⟨a, C.rfl, rfl⟩, h a⟩⟩
+
+/-- What is necessary at an anchor is true at its world, for every proposition, exactly when the
+retained facts are true there. -/
+theorem box_domain_le_iff [C.IsRefl] :
+    (∀ p, □[domain w C F] p ≤ p ∘ w) ↔ ∀ a, ∀ p ∈ F a, w a ∈ p :=
+  box_le_comp_iff.trans graph_subset_domain_iff
+
+end Factual

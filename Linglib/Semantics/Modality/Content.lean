@@ -82,4 +82,10 @@ theorem mem_preimage_Iic_iff :
     a ∈ con.preimage (Set.Iic {w | q w}) ↔ a ∈ con.Dom ∧ □[compatible con] q a := by
   rw [PFun.preimage_eq, Set.mem_inter_iff, box_compatible_iff_mem_core, and_comm]
 
+/-- The relation contains the world of each thing exactly when each thing has content that is true
+at its world. -/
+theorem graph_subset_compatible_iff {f : α → W} :
+    f.graph ⊆ compatible con ↔ ∀ a, ∃ C ∈ con a, f a ∈ C :=
+  ⟨fun h a ↦ h (show (a, f a) ∈ f.graph from rfl), fun h ⟨a, _⟩ ha ↦ ha ▸ h a⟩
+
 end Content
