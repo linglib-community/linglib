@@ -29,6 +29,11 @@ profiles, so that the language of a ranking is the language of a weighting. For 
 finitely many inputs, the language of the joint system, whose single tableau sums the violations
 of a candidate for each input, is the product of the languages: one tableau suffices.
 
+The weightings agree on the order the rankings agree on. A candidate has a lower penalty than
+another under every positive weighting iff it harmonically bounds it, violating no constraint more
+often and some constraint less often, and under some positive weighting iff some constraint
+prefers it.
+
 ## Main definitions
 
 * `harmony T w c`: the harmony `-(w ⬝ᵥ T c)`.
@@ -39,13 +44,8 @@ of a candidate for each input, is the product of the languages: one tableau suff
 
 * `ConstraintSystem.weightedLanguage_joint`: the language of a weighting for the joint system is
   the product of its languages for the system.
-
-## TODO
-
-A profile is below another under every ranking iff it is below it at every constraint. The
-analogue for weightings, that a candidate has a lower penalty than another under every positive
-weighting iff it violates no constraint more often and some constraint less often, is not yet
-stated.
+* `forall_linearCombination_lt_iff`: a candidate has a lower penalty than another under every
+  positive weighting iff it harmonically bounds it.
 
 ## References
 
@@ -136,5 +136,59 @@ theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype
   exact Finset.mem_argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
 
 end System
+
+/-! ### Dominance under every weighting -/
+
+section Dominance
+
+variable {M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedCancelAddMonoid M]
+  {u v : ι → ℕ}
+
+/-- A candidate that violates every constraint at most as often as another, and some constraint
+less often, has a lower penalty under every positive weighting. -/
+theorem linearCombination_lt_of_lt {w : ι → M} (hw : ∀ i, 0 < w i) (h : u < v) :
+    Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v := by
+  obtain ⟨hle, i, hi⟩ := Pi.lt_def.1 h
+  simp only [Fintype.linearCombination_apply]
+  exact Finset.sum_lt_sum (fun j _ ↦ nsmul_le_nsmul_left (hw j).le (hle j))
+    ⟨i, Finset.mem_univ i, nsmul_lt_nsmul_left (hw i) hi⟩
+
+theorem exists_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
+    (∃ w : ι → M, (∀ i, 0 < w i) ∧
+      Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v) ↔ ∃ i, u i < v i := by
+  refine ⟨fun ⟨w, hw, h⟩ ↦ ?_, fun ⟨i, hi⟩ ↦ ?_⟩
+  · by_contra! hvu
+    simp only [Fintype.linearCombination_apply] at h
+    exact (Finset.sum_le_sum fun j _ ↦ nsmul_le_nsmul_left (hw j).le (hvu j)).not_gt h
+  · classical
+    obtain ⟨ε, hε⟩ := hM
+    -- a weight on `i` above all the violations of `u`, the least positive weight elsewhere
+    let k : ι → ℕ := fun j ↦ 1 + if j = i then ∑ j, u j else 0
+    have hk (x : ι → ℕ) : Fintype.linearCombination ℕ (fun j ↦ k j • ε) x =
+        (∑ j, x j + x i * ∑ j, u j) • ε := by
+      simp [Fintype.linearCombination_apply, k, smul_smul, mul_add, Finset.sum_nsmul_assoc,
+        Finset.sum_add_distrib]
+    refine ⟨fun j ↦ k j • ε, fun j ↦ nsmul_pos hε (by simp [k]), ?_⟩
+    rw [hk, hk]
+    refine nsmul_lt_nsmul_left hε ?_
+    have h1 : v i ≤ ∑ j, v j := Finset.single_le_sum (fun j _ ↦ Nat.zero_le _) (Finset.mem_univ i)
+    have h2 : (u i + 1) * ∑ j, u j ≤ v i * ∑ j, u j := Nat.mul_le_mul_right _ hi
+    rw [add_mul, one_mul] at h2
+    omega
+
+/-- A candidate has a lower penalty than another under every positive weighting iff it
+harmonically bounds it: its violations are below the other's in the product order, the order on
+which every ranking agrees. -/
+theorem forall_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
+    (∀ w : ι → M, (∀ i, 0 < w i) →
+      Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v) ↔ u < v := by
+  refine ⟨fun h ↦ Pi.lt_def.2 ⟨fun i ↦ not_lt.1 fun hi ↦ ?_, ?_⟩,
+    fun h w hw ↦ linearCombination_lt_of_lt hw h⟩
+  · obtain ⟨w, hw, hlt⟩ := (exists_linearCombination_lt_iff hM).2 ⟨i, hi⟩
+    exact (h w hw).not_gt hlt
+  · obtain ⟨ε, hε⟩ := hM
+    exact (exists_linearCombination_lt_iff ⟨ε, hε⟩).1 ⟨_, fun _ ↦ hε, h _ fun _ ↦ hε⟩
+
+end Dominance
 
 end HarmonicGrammar
