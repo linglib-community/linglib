@@ -42,12 +42,18 @@ def Nouns.Noun.toWordSg (n : Nouns.Noun) : Word :=
 def Verbs.Verb.Cell.features : Verbs.Verb.Cell → Features
   | .base => Features.of (verbForm := some .infinitive)
   | .thirdSg => Features.of (number := some .singular) (person := some .third)
-      (voice := some .Act) (verbForm := some .finite) (tense := some .present)
-  | .plainPresent =>
-    Features.of (voice := some .Act) (verbForm := some .finite) (tense := some .present)
-  | .past => Features.of (verbForm := some .finite) (voice := some .Act) (tense := some .past)
+      (verbForm := some .finite) (tense := some .present)
+  | .plainPresent => Features.of (verbForm := some .finite) (tense := some .present)
+  | .past => Features.of (verbForm := some .finite) (tense := some .past)
   | .pastParticiple => Features.of (verbForm := some .participle) (participle := some .past)
   | .presentParticiple => Features.of (verbForm := some .participle) (participle := some .present)
+
+/-- A cell carries a tense exactly when it is finite: the preterite and the present tense forms
+are the primary forms, and the plain form and the participles are secondary
+([huddleston-pullum-2002] ch. 3 §1.1). -/
+theorem Verbs.Verb.Cell.features_tense_ne_none_iff (c : Verbs.Verb.Cell) :
+    c.features .tense ≠ none ↔ c.features .verbForm = some .finite := by
+  cases c <;> decide
 
 /-- The token of a verb in a cell has the entry's form there and the cell's features. -/
 def Verbs.Verb.toWord (v : Verbs.Verb) (c : Verbs.Verb.Cell) : Word :=

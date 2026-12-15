@@ -62,10 +62,9 @@ entry, English *are* of the second person and the plurals, carries no person or 
 cells it realizes are read off the paradigm that has it. The finite forms of an auxiliary in one use
 are computed from its paradigms, each form once with the agreement features that the cells it
 realizes share. The progressive and the passive of English are entered as two auxiliaries that share
-the forms of *be*, each determining one form. A participle carries no tense, and the participles are
-told apart by their kind. The evidential extension belongs to the auxiliary rather than to the modal
-item, since a modal adverb with an evidential sense is a lexical means, neither an evidential nor a
-strategy.
+the forms of *be*, each determining one form. The participles are told apart by their kind. The
+evidential extension belongs to the auxiliary rather than to the modal item, since a modal adverb
+with an evidential sense is a lexical means, neither an evidential nor a strategy.
 
 ## References
 

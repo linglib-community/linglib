@@ -12,11 +12,12 @@ public import Mathlib.Tactic.DeriveFintype
 # Verb forms
 
 A verb form is finite, or one of the nonfinite forms: the infinitive, the participle, a verbal
-adjective, and the converb, a verbal adverb. Tense is a category of the finite forms: of the six
-forms of an English lexical verb, [huddleston-pullum-2002] class the preterite and the two present
-tense forms as primary and the plain form, the gerund-participle and the past participle as
-secondary. A participle is present or past, as the names of the two English participles have it, and
-its kind is stated apart from its verb form.
+adjective, and the converb, a verbal adverb. Which forms carry tense differs between languages. Of
+the six forms of an English lexical verb, [huddleston-pullum-2002] class the preterite and the two
+present tense forms as primary and the plain form, the gerund-participle and the past participle as
+secondary. A Bulgarian verb form is specified for tense exactly when it is indicative or a
+participle [stump-2001]. A participle is present or past, as the names of the two English
+participles have it, and its kind is stated apart from its verb form.
 
 ## Main definitions
 
@@ -33,6 +34,7 @@ grammars and the gerund-participle of [huddleston-pullum-2002], who merge it wit
 ## References
 
 * [huddleston-pullum-2002]
+* [stump-2001]
 -/
 
 @[expose] public section

@@ -9,7 +9,7 @@ public import Mathlib.Basic.PEquiv
 public import Linglib.Morphology.Word.Features
 
 /-!
-# Universal Dependencies annotation of tokens
+# Universal Dependencies tags of feature values
 
 The annotation guidelines say which tag a value of person, number, case, tense or verb form is
 written as, so realization, a map from the analytical inventories to the tags, is the map the
@@ -19,11 +19,8 @@ bijectively. Number realizes partially, the annotation having no tag for five va
 realization and ingestion of number are a partial equivalence. Every case realizes as a tag, the
 oblique as `Acc` and the purposive as `Cau`, so ingestion inverts realization away from these two.
 The kind of a participle realizes as a tense tag, which the guidelines use to tell the kinds of
-participle apart, so the tense tag of a participle ingests as its kind and not as a tense. The
-analytical inventories have no value for the zero and the fourth person, four tags of number, five
-of case, three of tense and four of verb form. A token's features realize as an annotation, which
-leaves the written-token flags and the features a token does not record unset, and an annotation
-ingests as features, which drops them.
+participle apart. The analytical inventories have no value for the zero and the fourth person, four
+tags of number, five of case, three of tense and four of verb form.
 
 ## Main definitions
 
@@ -35,8 +32,6 @@ ingests as features, which drops them.
   `Participle.toUDEmbedding`: realization as embeddings.
 * `Clusivity.toUDEquiv`: realization and ingestion of clusivity, an equivalence.
 * `Number.toUDPEquiv`: realization and ingestion of number, a partial equivalence.
-* `Word.Features.toUD`, `Word.Features.ofUD`: realization and ingestion of a token's
-  features.
 
 ## Main results
 
@@ -46,8 +41,6 @@ ingests as features, which drops them.
   and is neither the oblique nor the purposive.
 * `Case.fromUD_toUD`: ingestion after realization is the identity except on the oblique and the
   purposive.
-* `Word.Features.ofUD_toUD`: for a token whose participle kind, if any, is on a participle that
-  carries no tense, ingestion after realization is the identity except at case and number.
 
 ## Implementation notes
 
@@ -322,79 +315,3 @@ theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
 @[simps] def toUDEmbedding : Participle ↪ UD.Tense := ⟨toUD, isPartialInv_fromUD.injective⟩
 
 end Participle
-
-/-! ### Tokens -/
-
-namespace Word.Features
-
-/-- The annotation of a token's features; the foreign, abbreviation and typo flags of the
-written token, and the features a token does not record, stay unset. -/
-def toUD (f : Features) : UD.MorphFeatures where
-  pronType := f .pronType
-  poss := (f .poss).isSome
-  reflex := (f .reflex).isSome
-  gender := f .gender
-  number := (f .number).bind Number.toUD
-  case := (f .case).map Case.toUD
-  definite := f .definiteness
-  verbForm := (f .verbForm).map VerbForm.toUD
-  mood := f .mood
-  tense := ((f .tense).map Tense.toUD).or ((f .participle).map Participle.toUD)
-  voice := f .voice
-  polarity := f .polarity
-  person := (f .person).map Person.toUD
-  clusivity := (f .clusivity).map Clusivity.toUD
-
-/-- The features an annotation ingests as. -/
-def ofUD (m : UD.MorphFeatures) : Features
-  | .person => m.person.bind Person.fromUD
-  | .clusivity => m.clusivity.map Clusivity.fromUD
-  | .number => m.number.bind Number.fromUD
-  | .gender => m.gender
-  | .case => m.case.bind Case.fromUD
-  | .definiteness => m.definite
-  | .pronType => m.pronType
-  | .poss => if m.poss then some () else none
-  | .reflex => if m.reflex then some () else none
-  | .verbForm => m.verbForm.bind VerbForm.fromUD
-  | .participle => if m.verbForm = some .Part then m.tense.bind Participle.fromUD else none
-  | .tense => if m.verbForm = some .Part then none else m.tense.bind Tense.fromUD
-  | .mood => m.mood
-  | .voice => m.voice
-  | .polarity => m.polarity
-
-/-- Ingestion inverts realization except at case and number, for a token whose participle kind, if
-any, is on a participle that carries no tense: the oblique case returns as the accusative and the
-purposive as the causal, and a number value without a tag returns as `none`. -/
-theorem ofUD_toUD (f : Features) (hk : f .participle ≠ none → f .verbForm = some .participle)
-    (ht : f .verbForm = some .participle → f .tense = none) (t : Feature) :
-    ofUD (toUD f) t =
-      match t with
-      | .case => (f .case).map fun c ↦ if c = .obl then .acc else if c = .purp then .caus else c
-      | .number => (f .number).bind fun n ↦ if n.toUD = none then none else some n
-      | t => f t := by
-  have hv : (f .verbForm).map VerbForm.toUD = some .Part ↔ f .verbForm = some .participle := by
-    rcases f .verbForm with - | v <;> [simp; (cases v <;> simp [VerbForm.toUD])]
-  cases t
-  case person => rcases h : f .person with - | p <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases p <;> rfl)]
-  case clusivity => rcases h : f .clusivity with - | c <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases c <;> rfl)]
-  case number => rcases h : f .number with - | n <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases n <;> rfl)]
-  case case => rcases h : f .case with - | c <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases c <;> rfl)]
-  case verbForm => rcases h : f .verbForm with - | v <;> simp [ofUD, toUD, h]
-  case participle =>
-    by_cases h : f .verbForm = some .participle
-    · rcases hp : f .participle with - | k <;> simp [ofUD, toUD, VerbForm.toUD, h, ht h, hp]
-    · simp [ofUD, toUD, hv, h, not_not.mp (mt hk h)]
-  case tense =>
-    by_cases h : f .verbForm = some .participle
-    · simp [ofUD, toUD, VerbForm.toUD, h, ht h]
-    · rcases h' : f .tense with - | u <;> simp [ofUD, toUD, hv, h, h', not_not.mp (mt hk h)]
-  case poss => rcases h : f .poss with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
-  case reflex => rcases h : f .reflex with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
-  all_goals rfl
-
-end Word.Features

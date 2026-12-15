@@ -30,8 +30,9 @@ names nothing.
 
 * The genders are also read in the spellings `MASC`, `FEM` and `NEUT`, which the rules' licence
   to deviate from the list (Rule 3) covers and which Corbett's books use.
-* Aspect and voice are not read: the list's perfective `PFV` and perfect `PRF` would both be the
-  annotation's `Perf`, and its causative and antipassive are derivations.
+* Aspect and voice are not token features, and their labels are not read: the list's perfective
+  `PFV` and perfect `PRF` would both be the annotation's `Perf`, and its causative and antipassive
+  are derivations.
 * Labels are lists of characters, as `GlossedWord.labels` produces them from a gloss, so that the
   reading is consumed by `decide`.
 
