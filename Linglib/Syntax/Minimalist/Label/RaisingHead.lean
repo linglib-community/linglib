@@ -12,10 +12,10 @@ public import Linglib.Syntax.Minimalist.SyntacticObject.Projection
 /-!
 # The raising head
 
-Marcolli, Chomsky and Berwick state labeling over a partial head function and require that
-function to be raising: the object Internal Merge forms is headed by the head of what it raised out
-of, so the landing site of a wh-phrase beside a C is headed by C. The raising head reads this off
-the finished object. Where selection decides between two merged objects the selecting one
+Marcolli, Chomsky and Berwick state labeling over a partial head function and require that function
+to be raising: the object Internal Merge forms is headed by the head of what it raised out of, so
+the landing site of a wh-phrase beside a C is headed by C. The raising head reads a head of this
+kind off the finished object. Where selection decides between two merged objects the selecting one
 projects; where it does not and one of the two is a term of the other, that one has raised out of
 the other, which projects. A planar embedding is a total head function extending it, and
 `HeadDaughter.raising` takes the daughter that projects, and the embedding's head where neither
@@ -36,6 +36,10 @@ does.
 * `Minimalist.SyntacticObject.raisingHead_eq_headLeaf`: the raising head is the head the raising
   projection relation gives.
 * `Minimalist.SyntacticObject.raisingHead_merge`: the raising head of a Merge is a daughter's.
+* `Minimalist.SyntacticObject.raisingHead_mul_of_lt`: a term that does not select the object it
+  raises out of leaves that object's head in place.
+* `Minimalist.SyntacticObject.not_isRaising_raisingHead`: the raising head is not a raising head
+  function, since a raised item that selects its target projects.
 * `Minimalist.exists_headIndex?_of_raisingHead`: the head daughter carries the raising head
   wherever there is one.
 
@@ -115,9 +119,8 @@ theorem RaisingProjects.asymm {x y : SyntacticObject LexicalItem.Token} (h : Rai
 
 instance : Std.Asymm RaisingProjects := ⟨fun _ _ ↦ RaisingProjects.asymm⟩
 
-/-- The raising head of a syntactic object, after [marcolli-chomsky-berwick-2025]'s raising head
-function: the selection head where there is one, and at a landing site the head of the phrase
-moved out of. -/
+/-- The raising head of a syntactic object: the selection head where there is one, and at a landing
+site the head of the phrase moved out of. -/
 def raisingHead (s : SyntacticObject LexicalItem.Token) : Option LexicalItem.Token :=
   (raisingState s).head
 
@@ -145,6 +148,24 @@ theorem raisingHead_merge_eq (l r : SyntacticObject LexicalItem.Token) :
           simp [h1, h2, h3, h4, hlr, hrl, raisingHead]
         · have hrl : ¬ RaisingProjects r l := by rintro (h | ⟨-, h⟩) <;> contradiction
           simp [h1, h2, h3, h4, hlr, hrl]
+
+/-- A term that does not select the object it raises out of leaves that object's head in place. -/
+theorem raisingHead_mul_of_lt {x T : SyntacticObject LexicalItem.Token} (h : x < T)
+    (hx : ¬ (raisingState x).Projects (raisingState T)) :
+    (x * T).raisingHead = T.raisingHead := by
+  have hT : RaisingProjects T x := .inr ⟨hx, h⟩
+  rw [raisingHead_merge_eq, ite_eq_right hT.asymm, ite_eq_left hT]
+
+/-- The raising head is not a raising head function: an item that selects the category of the
+object it raises out of projects over that object. -/
+theorem not_isRaising_raisingHead :
+    ¬ IsRaising (raisingHead : SyntacticObject LexicalItem.Token → Option LexicalItem.Token) := by
+  intro h
+  let a : LexicalItem.Token := ⟨.of .A [.A], 0⟩
+  let x : LexicalItem.Token := ⟨.of .A [.A], 1⟩
+  let b : LexicalItem.Token := ⟨.of .A [], 2⟩
+  have hr : IsRemnant (leaf x) ((leaf x * leaf b) * leaf a) (leaf b * leaf a) := .mul _ (.sister _)
+  exact absurd (h.eq_of_eq hr (by decide) (by decide)) (by decide)
 
 /-- The raising head is the head the raising projection relation gives. -/
 theorem raisingHead_eq_headLeaf : raisingHead = headLeaf RaisingProjects := by

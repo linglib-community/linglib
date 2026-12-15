@@ -25,6 +25,7 @@ as a daughter that has moved out of its sister is.
 
 * `Minimalist.SyntacticObject.terms`: the terms of an object, with multiplicity.
 * `Minimalist.SyntacticObject.leaves`: the leaves of an object, with multiplicity.
+* `Minimalist.SyntacticObject.IsRemnant`: what is left of an object when a term is removed.
 
 ## Main results
 
@@ -35,12 +36,15 @@ as a daughter that has moved out of its sister is.
 * `Minimalist.SyntacticObject.card_terms_add_one`: an object with `n` leaves has `2 n - 1` terms.
 * `Minimalist.SyntacticObject.count_terms_mul_left`: merging an object with another adds one
   occurrence of it.
+* `Minimalist.SyntacticObject.exists_isRemnant_iff`: the accessible terms are those that can be
+  removed.
 
 ## Implementation notes
 
 Syntactic objects are values and not occurrences, and a term at two vertices is one object of
 multiplicity two in `terms`. Relations between vertices, such as c-command, are stated on the
-positions of `SyntacticObject/Position.lean`.
+positions of `SyntacticObject/Position.lean`. An object that occurs twice can leave two remnants, so
+the remnant is a relation and not a function.
 
 ## References
 
@@ -206,6 +210,59 @@ theorem count_terms_mul_left [DecidableEq α] (x y : SyntacticObject α) :
     (x * y).terms.count x = y.terms.count x + 1 := by
   rw [terms_mul, Multiset.count_cons_of_ne (left_lt_mul x y).ne, Multiset.count_add,
     count_self_terms, add_comm]
+
+/-! ### Remnants -/
+
+/-- `IsRemnant x T R` says that `R` is what is left of `T` when one occurrence of its accessible
+term `x` is removed and the sister of that occurrence takes the place of their mother. -/
+inductive IsRemnant (x : SyntacticObject α) : SyntacticObject α → SyntacticObject α → Prop
+  /-- Removing a daughter leaves its sister. -/
+  | sister (y : SyntacticObject α) : IsRemnant x (x * y) y
+  /-- Removing a term of a daughter leaves the other daughter in place. -/
+  | mul {T R : SyntacticObject α} (y : SyntacticObject α) (h : IsRemnant x T R) :
+    IsRemnant x (T * y) (R * y)
+
+namespace IsRemnant
+
+variable {T R : SyntacticObject α}
+
+theorem lt (h : IsRemnant x T R) : x < T := by
+  induction h with
+  | sister y => exact left_lt_mul _ _
+  | mul y _ ih => exact ih.trans (left_lt_mul _ _)
+
+theorem leaves_eq (h : IsRemnant x T R) : T.leaves = x.leaves + R.leaves := by
+  induction h with
+  | sister y => exact leaves_mul _ _
+  | mul y _ ih => rw [leaves_mul, leaves_mul, ih, add_assoc]
+
+/-- The terms of an object are as many as those of the term removed and of the remnant, and one
+more for their mother. -/
+theorem card_terms (h : IsRemnant x T R) :
+    T.terms.card = x.terms.card + R.terms.card + 1 := by
+  have := congrArg Multiset.card h.leaves_eq
+  have := card_terms_add_one x
+  have := card_terms_add_one T
+  have := card_terms_add_one R
+  rw [Multiset.card_add] at *
+  omega
+
+end IsRemnant
+
+/-- The accessible terms of an object are those whose removal leaves a remnant. -/
+theorem exists_isRemnant_iff {T : SyntacticObject α} : (∃ R, IsRemnant x T R) ↔ x < T := by
+  refine ⟨fun ⟨_, h⟩ ↦ h.lt, fun h ↦ ?_⟩
+  induction T using FreeCommMagma.inductionOn with
+  | of a => exact absurd h not_lt_of
+  | mul l r hl hr =>
+    rcases lt_mul.1 h with h | h
+    · rcases h.eq_or_lt with rfl | h
+      · exact ⟨_, .sister _⟩
+      · exact (hl h).imp' (· * r) fun _ h ↦ .mul r h
+    · rw [mul_comm]
+      rcases h.eq_or_lt with rfl | h
+      · exact ⟨_, .sister _⟩
+      · exact (hr h).imp' (· * l) fun _ h ↦ .mul l h
 
 /-! ### Relabelling -/
 

@@ -18,6 +18,7 @@ of one of the two objects merged. An object then contains the leaf of its head.
 ## Main definitions
 
 * `Minimalist.IsHeadFunction`: a head function on syntactic objects.
+* `Minimalist.IsRaising`: a head function under which the target of raising projects.
 
 ## Main results
 
@@ -30,6 +31,9 @@ of one of the two objects merged. An object then contains the leaf of its head.
 * A head function here is a function of the object. The head daughter at each position of a planar
   object, which may depend on the object the position lies in, is `Minimalist.HeadDaughter` of
   `SyntacticObject/Projection.lean`.
+
+* In the object Internal Merge forms, the raised term keeps its lower occurrence, where Marcolli,
+  Chomsky and Berwick put a cancelled copy. The remnant has neither.
 
 ## References
 
@@ -65,5 +69,17 @@ theorem leaf_le (hh : IsHeadFunction h) (hs : a ∈ h s) : leaf a ≤ s := by
     exact le_mul_iff.2 (.inr ((hh.mem_or_mem hs).imp ihl ihr))
 
 end IsHeadFunction
+
+/-- A head function is raising when Internal Merge of a term `x` of `T` gives an object headed by
+the head of the remnant of `T`: it does wherever removing `x` does not change the head of `T`, and
+wherever both the object formed and the remnant have heads ([marcolli-chomsky-berwick-2025],
+Definition 1.15.1). -/
+structure IsRaising (h : SyntacticObject α → Option α) : Prop where
+  /-- A term whose removal does not change the head raises to an object with that head. -/
+  eq_of_eq : ∀ {x T R : SyntacticObject α}, IsRemnant x T R → (h T).isSome → h T = h R →
+    h (x * T) = h R
+  /-- An object formed by raising has no head other than the head of the remnant. -/
+  eq_of_isSome : ∀ {x T R : SyntacticObject α}, IsRemnant x T R → (h (x * T)).isSome →
+    (h R).isSome → h (x * T) = h R
 
 end Minimalist
