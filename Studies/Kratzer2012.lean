@@ -5,7 +5,7 @@ public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
-public import Linglib.Semantics.Modality.Factual
+public import Linglib.Semantics.Modality.Counterpart
 public import Linglib.Logic.ComparativeProbability.WorldOrdering
 
 /-!
@@ -89,7 +89,7 @@ abbrev Rumor := rumor
 /-- As evidence of things, the rumor makes accessible the worlds that contain a counterpart of it.
 Any two of the rumors are counterparts. -/
 def evidence : ConversationalBackground World :=
-  .ofAnchor Subtype.val (Factual.domain (Subtype.val : Rumor → World) .univ fun _ ↦ ∅)
+  .ofAnchor Subtype.val (Counterpart.domain (Subtype.val : Rumor → World) .univ fun _ ↦ ∅)
 
 /-- As a source of information, the rumor makes accessible the worlds compatible with its
 content. -/
@@ -99,7 +99,7 @@ def content : ConversationalBackground World :=
 theorem accessibleWorlds_evidence (r : Rumor) : evidence.accessibleWorlds r = rumor := by
   rw [evidence, ConversationalBackground.accessibleWorlds_ofAnchor Subtype.val_injective]
   ext v
-  simp [Factual.mem_domain]
+  simp [Counterpart.mem_domain]
 
 theorem accessibleWorlds_content (r : Rumor) : content.accessibleWorlds r = chief := by
   rw [content, ConversationalBackground.accessibleWorlds_ofAnchor Subtype.val_injective]
@@ -108,7 +108,7 @@ theorem accessibleWorlds_content (r : Rumor) : content.accessibleWorlds r = chie
 
 theorem evidence_realistic : evidence.IsRealistic :=
   ConversationalBackground.isRealistic_ofAnchor_iff.2 <|
-    Factual.graph_subset_domain_iff.2 fun _ _ h ↦ h.elim
+    Counterpart.graph_subset_domain_iff.2 fun _ _ h ↦ h.elim
 
 /-- The content of the rumor is no realistic background, since the rumor can be false. -/
 theorem content_not_realistic : ¬ content.IsRealistic := fun h ↦ by
@@ -133,7 +133,7 @@ theorem can_chief (r : Rumor) : evidence.simplePossibility r chief := by
 theorem must_of_reliable {α W : Type*} {w : α → W} {C : SetRel α α} {F : α → Set (Set W)}
     {reliable : Set α} {chief : W → Prop} (hC : ∀ a b, a ~[C] b → a ∈ reliable → b ∈ reliable)
     (h : ∀ a ∈ reliable, chief (w a)) {a : α} (ha : a ∈ reliable) :
-    □[Factual.domain w C F] chief a :=
+    □[Counterpart.domain w C F] chief a :=
   fun _ ⟨⟨b, hb, hv⟩, _⟩ ↦ hv ▸ h b (hC a b hb ha)
 
 /-! ### Necessity without closest worlds (§2.4) -/

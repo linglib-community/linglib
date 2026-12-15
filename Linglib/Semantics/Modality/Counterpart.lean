@@ -23,15 +23,15 @@ proposition and every anchor, exactly when the retained facts are all true there
 
 ## Main definitions
 
-* `Factual.domain`: the relation between an anchor and the worlds that contain a counterpart of it
+* `Counterpart.domain`: the relation between an anchor and the worlds that contain a counterpart of it
   and where the retained facts hold.
 
 ## Main results
 
-* `Factual.box_domain_empty_iff`: what is necessary at an anchor, no facts being retained, is what
+* `Counterpart.box_domain_empty_iff`: what is necessary at an anchor, no facts being retained, is what
   is true at the world of each of its counterparts.
-* `Factual.domain_subset_domain`: the domain shrinks as more facts are retained.
-* `Factual.box_domain_le_iff`: what is necessary at an anchor is true at its world iff the retained
+* `Counterpart.domain_subset_domain`: the domain shrinks as more facts are retained.
+* `Counterpart.box_domain_le_iff`: what is necessary at an anchor is true at its world iff the retained
   facts are.
 
 ## Implementation notes
@@ -49,7 +49,7 @@ world of the anchor.
 
 @[expose] public section
 
-namespace Factual
+namespace Counterpart
 
 open ModalLogic
 open scoped SetRel
@@ -90,4 +90,4 @@ theorem box_domain_le_iff [C.IsRefl] :
     (∀ p, □[domain w C F] p ≤ p ∘ w) ↔ ∀ a, ∀ p ∈ F a, w a ∈ p :=
   box_le_comp_iff.trans graph_subset_domain_iff
 
-end Factual
+end Counterpart
