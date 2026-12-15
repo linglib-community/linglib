@@ -24,6 +24,11 @@ define the global denotations of the determiners of `Quantifier/Basic.lean` and
 
 ## Main results
 
+* `Quantifier.Det.Family.isom_iff_forall_ncard_eq`: a global determiner denotation is closed under
+  isomorphism if and only if its value, on whatever universe, depends only on the sizes of the four
+  cells of the Venn diagram of `A` and `B`.
+* `Quantifier.Det.Family.conservative_and_constant_iff_forall_ncard_eq`: it is conservative and
+  constant if and only if its value depends only on `|A \ B|` and `|A ∩ B|`.
 * `Quantifier.NumberTree.familyOrderIso`: the conservative constant global determiner denotations
   are the trees of numbers, as Boolean algebras.
 * `Quantifier.NumberTree.relOrderIso`: relativization is an order isomorphism from the
@@ -199,13 +204,26 @@ theorem _root_.Quantifier.Det.Family.Constant.ext (h : Q.Constant) : Q.Ext :=
 theorem _root_.Quantifier.Det.Family.Constant.isom (h : Q.Constant) : Q.Isom :=
   (Det.Family.constant_iff.1 h).2
 
-private theorem ncard_image_sdiff {α β : Type*} {f : α → β} (hf : f.Injective) (A B : Set α) :
-    (f '' A \ f '' B).ncard = (A \ B).ncard := by
-  rw [← Set.image_sdiff hf, Set.ncard_image_of_injective _ hf]
+/-- A global determiner denotation is closed under isomorphism if and only if its value, on whatever
+universe, depends only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`
+([peters-westerstahl-2006]). -/
+theorem _root_.Quantifier.Det.Family.isom_iff_forall_ncard_eq :
+    Q.Isom ↔ ∀ ⦃α β : Type u⦄ [Finite α] [Finite β] (A B : Set α) (A' B' : Set β),
+      (A ∩ B).ncard = (A' ∩ B').ncard → (A \ B).ncard = (A' \ B').ncard →
+      (B \ A).ncard = (B' \ A').ncard → (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard →
+      (Q α A B ↔ Q β A' B') := by
+  refine ⟨fun h α β _ _ A B A' B' h₁ h₂ h₃ h₄ ↦ ?_, fun h α β _ _ e A B ↦ ?_⟩
+  · obtain ⟨e, rfl, rfl⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
+    exact h e A' B'
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.1 ⟨e, rfl, rfl⟩
+    exact h _ _ _ _ h₁ h₂ h₃ h₄
 
-private theorem ncard_image_inter {α β : Type*} {f : α → β} (hf : f.Injective) (A B : Set α) :
-    (f '' A ∩ f '' B).ncard = (A ∩ B).ncard := by
-  rw [← Set.image_inter hf, Set.ncard_image_of_injective _ hf]
+/-- A conservative global determiner denotation that satisfies extension does not change when the
+restrictor is taken as the universe. -/
+theorem _root_.Quantifier.Det.Family.apply_univ_iff (hC : Q.Conservative) (hE : Q.Ext)
+    {α : Type u} [Finite α] (A B : Set α) : Q A .univ (Subtype.val ⁻¹' B) ↔ Q α A B := by
+  have := hE A A (A ∩ B) subset_rfl Set.inter_subset_left
+  rwa [← hC, Set.preimage_inter, Subtype.coe_preimage_self, Set.univ_inter] at this
 
 /-- A conservative constant global determiner denotation holds of `A` and `B` on one universe
 exactly when it holds of `A'` and `B'` on another with the same `|A \ B|` and `|A ∩ B|`. -/
@@ -213,17 +231,29 @@ theorem _root_.Quantifier.Det.Family.iff_of_ncard_eq (hC : Q.Conservative) (hK :
     {α β : Type u} [Finite α] [Finite β] {A B : Set α} {A' B' : Set β}
     (hd : (A \ B).ncard = (A' \ B').ncard) (hi : (A ∩ B).ncard = (A' ∩ B').ncard) :
     Q α A B ↔ Q β A' B' := by
-  have h₁ := hK (Function.Embedding.inl (α := α) (β := β)) _ _
-    (Set.image_subset_range _ A) (Set.image_subset_range _ B)
-  have h₂ := hK (Function.Embedding.inr (α := α) (β := β)) _ _
-    (Set.image_subset_range _ A') (Set.image_subset_range _ B')
-  simp only [Set.preimage_image_eq _ (Function.Embedding.injective _)] at h₁ h₂
-  refine h₁.trans ((Det.iff_of_ncard_eq (hC _) (hK.isom.quantityInvariant _) ?_ ?_).trans
-    h₂.symm)
-  · rw [ncard_image_sdiff (Function.Embedding.injective _),
-      ncard_image_sdiff (Function.Embedding.injective _), hd]
-  · rw [ncard_image_inter (Function.Embedding.injective _),
-      ncard_image_inter (Function.Embedding.injective _), hi]
+  have card {γ : Type u} (X Y : Set γ) : (Subtype.val ⁻¹' Y : Set X).ncard = (X ∩ Y).ncard := by
+    rw [← Subtype.preimage_coe_self_inter,
+      Set.ncard_preimage_of_injective_subset_range Subtype.val_injective (by simp)]
+  obtain ⟨e, he⟩ : ∃ e : A ≃ A', e ⁻¹' (Subtype.val ⁻¹' B') = (Subtype.val ⁻¹' B : Set A) := by
+    rw [Equiv.exists_preimage_eq_iff, ← Set.preimage_compl, ← Set.preimage_compl]
+    simpa only [card, ← Set.sdiff_eq] using ⟨hi, hd⟩
+  rw [← Det.Family.apply_univ_iff hC hK.ext A, ← Det.Family.apply_univ_iff hC hK.ext A', ← he]
+  exact hK.isom e .univ _
+
+/-- A global determiner denotation is conservative and constant if and only if its value, on
+whatever universe, depends only on `|A \ B|` and `|A ∩ B|` ([peters-westerstahl-2006]). -/
+theorem _root_.Quantifier.Det.Family.conservative_and_constant_iff_forall_ncard_eq :
+    Q.Conservative ∧ Q.Constant ↔
+      ∀ ⦃α β : Type u⦄ [Finite α] [Finite β] (A B : Set α) (A' B' : Set β),
+        (A \ B).ncard = (A' \ B').ncard → (A ∩ B).ncard = (A' ∩ B').ncard →
+        (Q α A B ↔ Q β A' B') := by
+  refine ⟨fun ⟨hC, hK⟩ α β _ _ A B A' B' ↦ Det.Family.iff_of_ncard_eq hC hK, fun h ↦
+    ⟨fun α _ A B ↦ h _ _ _ _ (by rw [Set.sdiff_self_inter]) (by rw [← Set.inter_assoc,
+      Set.inter_self]), fun α β _ _ f A B hA _ ↦ h _ _ _ _ ?_ ?_⟩⟩
+  · rw [← Set.preimage_sdiff,
+      Set.ncard_preimage_of_injective_subset_range f.injective (Set.sdiff_subset.trans hA)]
+  · rw [← Set.preimage_inter,
+      Set.ncard_preimage_of_injective_subset_range f.injective (Set.inter_subset_left.trans hA)]
 
 /-- The tree of a global determiner denotation holds of `(a, b)` when the denotation holds of some
 `A` and `B` on some universe with `|A \ B| = a` and `|A ∩ B| = b`. -/
@@ -349,15 +379,11 @@ def _root_.Quantifier.Det.Family.atUniv (D : Det.Family.{u}) : Quantifier.Family
 theorem _root_.Quantifier.Det.Family.Isom.atUniv (h : D.Isom) : D.atUniv.Isom :=
   fun _ _ _ _ e B ↦ h e Set.univ B
 
-/-- A conservative constant global determiner denotation is the relativization of its quantifier
-at the universe. -/
-theorem _root_.Quantifier.Det.Family.rel_atUniv (hC : D.Conservative) (hK : D.Constant) :
-    D.atUniv.rel = D := by
-  funext α _ A B
-  refine propext ((Iff.of_eq ?_).trans ((hK (Function.Embedding.subtype (· ∈ A)) A (A ∩ B)
-    (by simp) (by simp)).trans (hC α A B).symm))
-  simp only [Det.Family.atUniv, Quantifier.Family.rel, Function.Embedding.coe_subtype,
-    Set.preimage_inter, Subtype.coe_preimage_self, Set.univ_inter]
+/-- A conservative global determiner denotation that satisfies extension is the relativization of
+its quantifier at the universe. -/
+theorem _root_.Quantifier.Det.Family.rel_atUniv (hC : D.Conservative) (hE : D.Ext) :
+    D.atUniv.rel = D :=
+  funext₃ fun _ _ A ↦ funext fun B ↦ propext (Det.Family.apply_univ_iff hC hE A B)
 
 /-- An isomorphism-closed quantifier is the quantifier at the universe of its relativization. -/
 theorem _root_.Quantifier.Family.Isom.atUniv_rel (h : Q.Isom) : Q.rel.atUniv = Q := by
@@ -372,7 +398,7 @@ noncomputable def relOrderIso :
   toFun Q := ⟨Q.1.rel, Q.1.conservative_rel, Q.2.constant_rel⟩
   invFun D := ⟨D.1.atUniv, D.2.2.isom.atUniv⟩
   left_inv Q := Subtype.ext Q.2.atUniv_rel
-  right_inv D := Subtype.ext (Det.Family.rel_atUniv D.2.1 D.2.2)
+  right_inv D := Subtype.ext (Det.Family.rel_atUniv D.2.1 D.2.2.ext)
   map_rel_iff' {Q Q'} := by
     change Q.1.rel ≤ Q'.1.rel ↔ Q.1 ≤ Q'.1
     rw [Det.Family.le_def, Quantifier.Family.le_def]

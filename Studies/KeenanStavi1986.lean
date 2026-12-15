@@ -5,8 +5,6 @@ public import Linglib.Semantics.Quantifier.Invariants
 public import Linglib.Semantics.Quantifier.Counting
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Order.Atoms
-public import Mathlib.Data.Sym.Card
-public import Mathlib.Order.Sym2
 public import Mathlib.Data.Fintype.Fin
 
 /-!
@@ -387,13 +385,6 @@ theorem isAtom_cardinal_iff [Fintype α] {f : cardinalSubalgebra (α := α)} :
 (the Appendix's `F_{m',m}` index). -/
 abbrev Triangle (n : ℕ) := {mm : Fin (n + 1) × Fin (n + 1) // mm.2 ≤ mm.1}
 
-theorem card_triangle (n : ℕ) : Nat.card (Triangle n) = (n + 1) * (n + 2) / 2 := by
-  have e : Triangle n ≃ {p : Fin (n + 1) × Fin (n + 1) // p.1 ≤ p.2} :=
-    (Equiv.prodComm _ _).subtypeEquiv fun mm ↦ Iff.rfl
-  rw [Nat.card_congr e, Nat.card_congr Sym2.sortEquiv.symm, Nat.card_eq_fintype_card,
-    Sym2.card, Fintype.card_fin, Nat.choose_two_right]
-  simp [Nat.mul_comm]
-
 /-- The sizes of the restrictor and of its meet with the scope. -/
 noncomputable def sizes [Fintype α] (p : Set α × Set α) : Triangle (Fintype.card α) :=
   ⟨(⟨Nat.card p.1, Nat.lt_succ_of_le (card_subtype_le_card _)⟩,
@@ -459,7 +450,9 @@ noncomputable def logicalOrderIso [Fintype α] :
 theorem card_logical [Fintype α] :
     Nat.card (logicalSubalgebra (α := α)) =
       2 ^ ((Fintype.card α + 1) * (Fintype.card α + 2) / 2) := by
-  rw [card_invariants rightInverse_sizes.surjective, card_triangle]
+  rw [Nat.card_congr (Equiv.subtypeEquivRight fun _ ↦ mem_logicalSubalgebra),
+    card_conservative_and_quantityInvariant, Nat.card_eq_fintype_card, Nat.choose_two_right]
+  simp [Nat.mul_comm]
 
 /-- *exactly m of the n* is the Appendix's atom `F_{n,m}` of the logical algebra. -/
 def exactlyOfThe (m n : ℕ) : Det α := fun R T ↦ Nat.card R = n ∧ Nat.card ↥(R ∩ T) = m

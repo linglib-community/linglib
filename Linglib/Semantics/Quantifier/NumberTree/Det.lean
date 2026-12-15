@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Quantifier.NumberTree.Basic
 public import Linglib.Semantics.Quantifier.QuantityInvariant
-public import Linglib.Core.Data.Fintype.EquivFin
+public import Linglib.Core.SetTheory.Cardinal.NatCard
 public import Mathlib.Data.Set.Card
 public import Mathlib.Basic.Finite.Sum
 
@@ -22,6 +22,9 @@ the tree `ofDet d`, which holds of `(a, b)` if `d` holds of some `A` and `B` wit
 
 ## Main results
 
+* `Quantifier.Det.quantityInvariant_iff_forall_ncard_eq`: a determiner denotation on a finite
+  universe is permutation invariant if and only if it depends only on the sizes of the four cells of
+  the Venn diagram of `A` and `B`.
 * `Quantifier.NumberTree.ofDet_iff`: a conservative, permutation-invariant determiner denotation
   on a finite universe holds of `A` and `B` if and only if its tree holds of `|A \ B|` and
   `|A ∩ B|`.
@@ -35,12 +38,6 @@ the tree `ofDet d`, which holds of `(a, b)` if `d` holds of some `A` and `B` wit
 
 Sizes are `Set.ncard`, which is `0` on an infinite set, so the theorems that relate a tree to a
 determiner denotation assume a finite universe.
-
-## TODO
-
-* Prove that on a universe of `n` individuals `ofDet` is a bijection from the conservative,
-  quantity-invariant quantifiers onto the sets of points in rows `0` to `n`, which with
-  `card_powerset_points` gives van Benthem's count.
 
 ## References
 
@@ -68,44 +65,18 @@ open Det
 
 variable {α : Type*} {d : Det α} {A B A' B' : Set α}
 
-/-- A determiner denotation has quantity when `d A B` depends only on the sizes of the four cells
-of the Venn diagram, `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`. -/
-def _root_.Quantifier.Det.Quantity (d : Det α) : Prop :=
-  ∀ A B A' B' : Set α, (A ∩ B).ncard = (A' ∩ B').ncard → (A \ B).ncard = (A' \ B').ncard →
-    (B \ A).ncard = (B' \ A').ncard → (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard → (d A B ↔ d A' B')
-
-open Classical in
-private theorem nat_card_fiber (A B : Set α) (p q : Bool) :
-    Nat.card {x // (decide (x ∈ A), decide (x ∈ B)) = (p, q)} =
-      ((bif p then A else Aᶜ) ∩ (bif q then B else Bᶜ)).ncard := by
-  rw [← Nat.card_coe_set_eq]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun x ↦ by cases p <;> cases q <;> simp)
-
-theorem _root_.Quantifier.Det.QuantityInvariant.quantity [Finite α] (h : d.QuantityInvariant) :
-    d.Quantity := by
-  classical
-  intro A B A' B' hTT hTF hFT hFF
-  have hFT' : (Aᶜ ∩ B).ncard = (A'ᶜ ∩ B').ncard := by
-    rwa [Set.inter_comm, Set.inter_comm A'ᶜ]
-  rw [Set.compl_union, Set.compl_union] at hFF
-  obtain ⟨e, he⟩ := Equiv.exists_comp_eq_of_card_fiber_eq
-    (f := fun x ↦ (decide (x ∈ A'), decide (x ∈ B')))
-    (g := fun x ↦ (decide (x ∈ A), decide (x ∈ B)))
-    fun ⟨p, q⟩ ↦ by
-      rw [nat_card_fiber, nat_card_fiber]
-      cases p <;> cases q
-      exacts [hFF, hFT', hTF, hTT]
-  have hA : e ⁻¹' A' = A := Set.ext fun x ↦ decide_eq_decide.1 (congrArg Prod.fst (congrFun he x))
-  have hB : e ⁻¹' B' = B := Set.ext fun x ↦ decide_eq_decide.1 (congrArg Prod.snd (congrFun he x))
-  rw [← h e A' B', hA, hB]
-
-private theorem ncard_preimage_perm (σ : Equiv.Perm α) (s : Set α) : (σ ⁻¹' s).ncard = s.ncard :=
-  Set.ncard_preimage_of_injective_subset_range σ.injective (by simp)
-
-theorem _root_.Quantifier.Det.Quantity.quantityInvariant (h : d.Quantity) :
-    d.QuantityInvariant :=
-  fun σ A B ↦ h _ _ A B (ncard_preimage_perm σ (A ∩ B)) (ncard_preimage_perm σ (A \ B))
-    (ncard_preimage_perm σ (B \ A)) (ncard_preimage_perm σ (A ∪ B)ᶜ)
+/-- On a finite universe a determiner denotation is permutation invariant if and only if it depends
+only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`, the four cells of the Venn diagram of
+its arguments. -/
+theorem _root_.Quantifier.Det.quantityInvariant_iff_forall_ncard_eq [Finite α] :
+    d.QuantityInvariant ↔ ∀ A B A' B' : Set α, (A ∩ B).ncard = (A' ∩ B').ncard →
+      (A \ B).ncard = (A' \ B').ncard → (B \ A).ncard = (B' \ A').ncard →
+      (A ∪ B)ᶜ.ncard = (A' ∪ B')ᶜ.ncard → (d A B ↔ d A' B') := by
+  refine ⟨fun h A B A' B' h₁ h₂ h₃ h₄ ↦ ?_, fun h σ A B ↦ ?_⟩
+  · obtain ⟨e, rfl, rfl⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.2 ⟨h₁, h₂, h₃, h₄⟩
+    exact h e A' B'
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := Equiv.exists_preimage_eq_and_preimage_eq_iff.1 ⟨σ, rfl, rfl⟩
+    exact h _ _ _ _ h₁ h₂ h₃ h₄
 
 /-- A conservative, permutation-invariant determiner denotation on a finite universe depends only
 on `|A \ B|` and `|A ∩ B|`. -/
@@ -117,7 +88,7 @@ theorem _root_.Quantifier.Det.iff_of_ncard_eq [Finite α] (hC : d.Conservative)
   have hc := Set.ncard_add_ncard_compl A
   have hc' := Set.ncard_add_ncard_compl A'
   rw [hC A B, hC A' B']
-  refine hQ.quantity _ _ _ _ ?_ ?_ ?_ ?_
+  refine Det.quantityInvariant_iff_forall_ncard_eq.1 hQ _ _ _ _ ?_ ?_ ?_ ?_
   · rwa [Set.inter_eq_right.2 Set.inter_subset_left, Set.inter_eq_right.2 Set.inter_subset_left]
   · rwa [Set.sdiff_self_inter, Set.sdiff_self_inter]
   · rw [Set.sdiff_eq_empty.2 Set.inter_subset_left, Set.sdiff_eq_empty.2 Set.inter_subset_left]
@@ -127,12 +98,10 @@ theorem _root_.Quantifier.Det.iff_of_ncard_eq [Finite α] (hC : d.Conservative)
 /-- A quantity-invariant quantifier on a finite universe holds of sets of the same size alike. -/
 theorem _root_.Quantifier.QuantityInvariant.iff_of_ncard_eq [Finite α] {Q : Quantifier α}
     (hQ : Q.QuantityInvariant) {B B' : Set α} (h : B.ncard = B'.ncard) : Q B ↔ Q B' := by
-  have hd : Det.QuantityInvariant (fun _ B ↦ Q B : Det α) := fun σ _ B ↦ hQ σ B
-  refine hd.quantity Set.univ B Set.univ B' (by simpa) ?_ (by simp) (by simp)
   have := Set.ncard_add_ncard_compl B
   have := Set.ncard_add_ncard_compl B'
-  rw [← Set.compl_eq_univ_sdiff, ← Set.compl_eq_univ_sdiff]
-  omega
+  obtain ⟨e, rfl⟩ := Equiv.exists_preimage_eq_iff.2 ⟨h, by omega⟩
+  exact hQ e B'
 
 /-- A conservative permutation-invariant determiner denotation that is asymmetric fails of `A` and
 `B` when `A \ B` and `B \ A` have the same size. -/
@@ -207,17 +176,14 @@ instance toDet.decidable [Fintype α] (q : NumberTree) [DecidableRel q] (A B : S
 theorem conservative_toDet (q : NumberTree) : (q.toDet : Det α).Conservative := fun A B ↦ by
   rw [toDet_apply, toDet_apply, Set.sdiff_self_inter, Set.inter_eq_right.2 Set.inter_subset_left]
 
-theorem quantity_toDet (q : NumberTree) : (q.toDet : Det α).Quantity :=
-  fun _ _ _ _ hi hd _ _ ↦ by rw [toDet_apply, toDet_apply, hi, hd]
-
-theorem quantityInvariant_toDet (q : NumberTree) : (q.toDet : Det α).QuantityInvariant :=
-  (quantity_toDet q).quantityInvariant
-
 theorem toDet_preimage {β : Type*} {f : α → β} (hf : f.Injective) {A : Set β} (B : Set β)
     (hA : A ⊆ Set.range f) (q : NumberTree) : q.toDet (f ⁻¹' A) (f ⁻¹' B) ↔ q.toDet A B := by
   rw [toDet_apply, toDet_apply, ← Set.preimage_sdiff, ← Set.preimage_inter,
     Set.ncard_preimage_of_injective_subset_range hf (Set.sdiff_subset.trans hA),
     Set.ncard_preimage_of_injective_subset_range hf (Set.inter_subset_left.trans hA)]
+
+theorem quantityInvariant_toDet (q : NumberTree) : (q.toDet : Det α).QuantityInvariant :=
+  fun σ _ B ↦ toDet_preimage σ.injective B (by simp) q
 
 /-! ### Cardinal determiner denotations -/
 
@@ -231,7 +197,8 @@ theorem _root_.Quantifier.Det.Cardinal.intersective (h : d.Cardinal) : d.Interse
 
 theorem _root_.Quantifier.Det.Cardinal.quantityInvariant (h : d.Cardinal) :
     d.QuantityInvariant :=
-  fun σ A B ↦ h _ _ _ _ (by rw [← Set.preimage_inter]; exact ncard_preimage_perm σ (A ∩ B))
+  fun σ A B ↦ h _ _ _ _ <| by
+    rw [← Set.preimage_inter, Set.ncard_preimage_of_injective_subset_range σ.injective (by simp)]
 
 theorem cardinal_toDet_cardinal (s : Set ℕ) : ((cardinal s).toDet : Det α).Cardinal :=
   fun _ _ _ _ h ↦ by rw [toDet_apply, toDet_apply, cardinal_apply, cardinal_apply, h]

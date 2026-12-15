@@ -66,12 +66,10 @@ theorem mem_orbit_perm_iff_ncard_eq [Finite α] {B B' : Set α} :
   refine ⟨?_, fun h ↦ ?_⟩
   · rintro ⟨σ, rfl⟩
     exact Set.ncard_image_of_injective B σ.injective
-  · have hQ : QuantityInvariant (· ∈ MulAction.orbit (Equiv.Perm α) B) := by
-      rw [quantityInvariant_iff_mem_fixedPoints]
-      refine mk.surjective.forall.2 fun σ ↦ funext fun C ↦ propext ?_
-      change σ • C ∈ MulAction.orbit (Equiv.Perm α) B ↔ C ∈ MulAction.orbit (Equiv.Perm α) B
-      rw [← MulAction.orbit_eq_iff, MulAction.orbit_smul, MulAction.orbit_eq_iff]
-    exact (hQ.iff_of_ncard_eq h.symm).1 (MulAction.mem_orbit_self B)
+  · have := Set.ncard_add_ncard_compl B
+    have := Set.ncard_add_ncard_compl B'
+    obtain ⟨σ, rfl⟩ := Equiv.exists_preimage_eq_iff.2 ⟨h.symm, (by omega : Bᶜ.ncard = B'ᶜ.ncard)⟩
+    exact ⟨σ, σ.image_preimage B'⟩
 
 /-- On a finite universe, a quantifier is quantity invariant if and only if it depends only on the
 number of elements of its scope. -/
