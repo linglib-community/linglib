@@ -6,6 +6,7 @@ public import Linglib.Semantics.Quantifier.QuantityInvariant
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.Data.Sym.Card
 public import Mathlib.GroupTheory.GroupAction.Defs
 public import Mathlib.Order.BooleanSubalgebra
 public import Mathlib.Order.Atoms
@@ -22,7 +23,9 @@ subalgebra of `Det α`, and shows that it is the power set of the codomain of `f
 section.
 
 Quantity invariance is such a class too: its function sends a restrictor and a scope to their
-orbit under the permutations of the universe.
+orbit under the permutations of the universe, or on a finite universe to the number of individuals
+in each cell of their Venn diagram. Counting the multisets of cells then counts the
+quantity-invariant denotations.
 
 ## Main results
 
@@ -40,10 +43,14 @@ orbit under the permutations of the universe.
 * `Quantifier.Det.quantityInvariant_iff_mem_invariants`: a determiner denotation is quantity
   invariant if and only if it depends only on the orbit of its arguments under the permutations of
   the universe.
+* `Quantifier.Det.card_quantityInvariant`, `Quantifier.Det.card_conservative_and_quantityInvariant`:
+  on `n` individuals there are `2 ^ (n + 3).choose 3` quantity-invariant determiner denotations, of
+  which `2 ^ (n + 2).choose 2` are conservative.
 
 ## References
 
 * [keenan-stavi-1986]
+* [van-benthem-1984]
 -/
 
 @[expose] public section
@@ -217,5 +224,104 @@ theorem mem_invariants_ncard_iff [Finite α] :
   rw [← SetLike.mem_coe, ← NumberTree.range_toDet]
   exact ⟨fun ⟨q, hq⟩ ↦ hq ▸ ⟨q.conservative_toDet, q.quantityInvariant_toDet⟩,
     fun ⟨hC, hQ⟩ ↦ ⟨_, NumberTree.toDet_ofDet hC hQ⟩⟩
+
+/-! ### Counting the quantity-invariant denotations
+
+A restrictor and a scope sort the individuals into the four cells of their Venn diagram, and a
+conservative denotation does not tell apart the two cells outside the restrictor. Permuting the
+universe leaves only the number of individuals in each cell, so the quantity-invariant denotations
+are the sets of multisets of cells. -/
+
+/-- The multiset of the cells `c p x` in which a restrictor and a scope `p` put the individuals. -/
+private def cells [Fintype α] (c : Set α × Set α → α → γ) (p : Set α × Set α) :
+    Sym γ (Fintype.card α) :=
+  Sym.map (c p) (.mk Finset.univ.val rfl)
+
+private theorem cells_surjective [Fintype α] {c : Set α × Set α → α → γ} (hc : Surjective c) :
+    Surjective (cells c) := by
+  rintro ⟨s, hs⟩
+  induction s using Quotient.inductionOn with | h l
+  have e : α ≃ Fin l.length := Fintype.equivFinOfCardEq hs.symm
+  obtain ⟨p, hp⟩ := hc (l.get ∘ e)
+  refine ⟨p, Sym.coe_injective ?_⟩
+  rw [cells, hp, Sym.coe_map, Sym.coe_mk, ← Multiset.map_map, Multiset.map_univ_val_equiv]
+  simp [Fin.univ_val_map]
+
+private theorem cells_eq_cells_iff [Fintype α] {c : Set α × Set α → α → γ} {p p' : Set α × Set α} :
+    cells c p = cells c p' ↔ ∀ b, {x | c p x = b}.ncard = {x | c p' x = b}.ncard := by
+  classical
+  rw [← Sym.coe_inj]
+  simp [cells, Multiset.ext, Multiset.count_map, Set.ncard_eq_toFinset_card', Finset.card_def,
+    eq_comm]
+
+private theorem card_invariants_cells [Fintype α] [Fintype γ] {c : Set α × Set α → α → γ}
+    (hc : Surjective c) :
+    Nat.card (invariants (cells c)) = 2 ^ (Fintype.card γ).multichoose (Fintype.card α) := by
+  classical
+  rw [card_invariants (cells_surjective hc), Nat.card_eq_fintype_card, Sym.card_sym_eq_multichoose]
+
+/-- The cell of the Venn diagram that an individual falls in. -/
+private def cell (p : Set α × Set α) (x : α) : Prop × Prop := (x ∈ p.1, x ∈ p.2)
+
+open Classical in
+/-- The cell of the Venn diagram that an individual falls in, with the two cells outside the
+restrictor identified. -/
+private noncomputable def restrictorCell (p : Set α × Set α) (x : α) : Option Prop :=
+  if x ∈ p.1 then some (x ∈ p.2) else none
+
+private theorem cell_surjective : Surjective (cell (α := α)) :=
+  fun f ↦ ⟨({x | (f x).1}, {x | (f x).2}), rfl⟩
+
+private theorem restrictorCell_surjective : Surjective (restrictorCell (α := α)) :=
+  fun f ↦ ⟨({x | (f x).isSome}, {x | f x = some True}), by
+    funext x; rcases h : f x with _ | p <;> simp [restrictorCell, h]⟩
+
+private theorem mem_invariants_cell_iff [Fintype α] :
+    d ∈ invariants (cells cell) ↔ d.QuantityInvariant := by
+  rw [quantityInvariant_iff_forall_ncard_eq, mem_invariants]
+  refine forall₄_congr fun A B A' B' ↦ ?_
+  simp only [cells_eq_cells_iff, cell, Prod.forall, Prop.forall, Prod.mk.injEq, eq_iff_iff,
+    iff_true, iff_false, Set.compl_union, Set.sdiff_eq, Set.inter_comm B, Set.inter_comm B']
+  exact ⟨fun h h₁ h₂ h₃ h₄ ↦ h ⟨⟨h₄, h₃⟩, h₂, h₁⟩, fun h ⟨⟨h₄, h₃⟩, h₂, h₁⟩ ↦ h h₁ h₂ h₃ h₄⟩
+
+private theorem mem_invariants_restrictorCell_iff [Fintype α] :
+    d ∈ invariants (cells restrictorCell) ↔ d.Conservative ∧ d.QuantityInvariant := by
+  rw [← mem_invariants_ncard_iff, mem_invariants, mem_invariants]
+  refine forall₄_congr fun A B A' B' ↦ imp_congr_left ?_
+  have out (X Y : Set α) : {x | restrictorCell (X, Y) x = none} = Xᶜ := by
+    ext; simp [restrictorCell]
+  have sdiff (X Y : Set α) : {x | restrictorCell (X, Y) x = some False} = X \ Y := by
+    ext; simp [restrictorCell]
+  have inter (X Y : Set α) : {x | restrictorCell (X, Y) x = some True} = X ∩ Y := by
+    ext; simp [restrictorCell]
+  rw [cells_eq_cells_iff, Option.forall, Prop.forall, out, out, sdiff, sdiff, inter, inter,
+    Prod.mk.injEq]
+  have := Set.ncard_inter_add_ncard_sdiff_eq_ncard A B
+  have := Set.ncard_inter_add_ncard_sdiff_eq_ncard A' B'
+  have := Set.ncard_add_ncard_compl A
+  have := Set.ncard_add_ncard_compl A'
+  omega
+
+/-- On a universe of `n` individuals there are `2 ^ (n + 3).choose 3` quantity-invariant determiner
+denotations. -/
+theorem card_quantityInvariant [Finite α] :
+    Nat.card {d : Det α // d.QuantityInvariant} = 2 ^ (Nat.card α + 3).choose 3 := by
+  have := Fintype.ofFinite α
+  refine (Nat.card_congr (Equiv.subtypeEquivRight fun _ ↦ mem_invariants_cell_iff.symm)).trans ?_
+  refine (card_invariants_cells cell_surjective).trans ?_
+  rw [Nat.multichoose_eq, Nat.card_eq_fintype_card, ← Nat.choose_symm_add]
+  simp [add_comm]
+
+/-- On a universe of `n` individuals there are `2 ^ (n + 2).choose 2` conservative,
+quantity-invariant determiner denotations ([van-benthem-1984]). -/
+theorem card_conservative_and_quantityInvariant [Finite α] :
+    Nat.card {d : Det α // d.Conservative ∧ d.QuantityInvariant} =
+      2 ^ (Nat.card α + 2).choose 2 := by
+  have := Fintype.ofFinite α
+  refine (Nat.card_congr (Equiv.subtypeEquivRight fun _ ↦
+    mem_invariants_restrictorCell_iff.symm)).trans ?_
+  refine (card_invariants_cells restrictorCell_surjective).trans ?_
+  rw [Nat.multichoose_eq, Nat.card_eq_fintype_card, ← Nat.choose_symm_add]
+  simp [add_comm]
 
 end Quantifier.Det

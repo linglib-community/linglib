@@ -10,7 +10,6 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
 public import Mathlib.GroupTheory.Perm.DomMulAct
-public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Count vectors and exchangeable laws of finite sequences
@@ -26,8 +25,6 @@ if the mass of a sequence depends only on its count vector.
 
 ## Main results
 
-* `Function.exists_perm_comp_eq_iff`: two functions on a finite type differ by a permutation of
-  the domain if and only if their fibres have the same cardinalities.
 * `ProbabilityTheory.countVec_eq_countVec_iff`: sequences with the same count vector are
   rearrangements of each other.
 * `ProbabilityTheory.card_filter_countVec_eq_multinomial`: the sequences with a given count vector
@@ -40,20 +37,6 @@ if the mass of a sequence depends only on its count vector.
 
 open Finset MeasureTheory
 open scoped Nat
-
-/-- Two functions on a finite type differ by a permutation of the domain if and only if their
-fibres have the same cardinalities. -/
-theorem Function.exists_perm_comp_eq_iff {ι α : Type*} [Fintype ι] [DecidableEq α]
-    {f g : ι → α} : (∃ σ : Equiv.Perm ι, f ∘ σ = g) ↔ ∀ c, #{i | f i = c} = #{i | g i = c} := by
-  refine ⟨?_, fun h ↦ ?_⟩
-  · rintro ⟨σ, rfl⟩ c
-    exact (card_bij (fun i _ ↦ σ i) (by simp) (fun _ _ _ _ h ↦ σ.injective h)
-      fun j hj ↦ ⟨σ.symm j, by simpa using hj, by simp⟩).symm
-  · have e (c : α) : {i // g i = c} ≃ {i // f i = c} :=
-      Fintype.equivOfCardEq (by simpa [Fintype.card_subtype] using (h c).symm)
-    exact ⟨(Equiv.sigmaFiberEquiv g).symm.trans
-      ((Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv f)),
-      funext fun i ↦ (e (g i) ⟨i, rfl⟩).2⟩
 
 namespace ProbabilityTheory
 
@@ -86,8 +69,13 @@ theorem countVec_snoc (c : α) (s : Fin n → α) :
 
 /-- Sequences have the same count vector exactly when one is a rearrangement of the other. -/
 theorem countVec_eq_countVec_iff {s t : Fin n → α} :
-    countVec s = countVec t ↔ ∃ σ : Equiv.Perm (Fin n), s ∘ σ = t :=
-  funext_iff.trans Function.exists_perm_comp_eq_iff.symm
+    countVec s = countVec t ↔ ∃ σ : Equiv.Perm (Fin n), s ∘ σ = t := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have e (c : α) : {i // t i = c} ≃ {i // s i = c} :=
+      Fintype.equivOfCardEq (by simpa [countVec, Fintype.card_subtype] using (congrFun h c).symm)
+    exact ⟨.ofFiberEquiv e, funext (Equiv.ofFiberEquiv_map e)⟩
+  · rintro ⟨σ, rfl⟩
+    exact funext fun c ↦ (card_equiv σ (by simp)).symm
 
 theorem countVec_comp_perm (s : Fin n → α) (σ : Equiv.Perm (Fin n)) :
     countVec (s ∘ σ) = countVec s :=

@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.UpperLower.Basic
-public import Mathlib.Data.Finset.NatAntidiagonal
-public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.Ring
 
@@ -287,24 +285,6 @@ theorem additive_notAll : NumberTree.notAll.Additive := fun _ _ _ _ h₁ _ ↦ b
 theorem additive_no : NumberTree.no.Additive := additive_all.innerNeg
 
 theorem additive_some : NumberTree.some.Additive := additive_notAll.innerNeg
-
-/-! ### Counting quantifiers -/
-
-/-- `points n` is the set of the points of rows `0` to `n` of the tree, each given with its row. -/
-def points (n : ℕ) : Finset (Σ _ : ℕ, ℕ × ℕ) := (Finset.range (n + 1)).sigma Finset.antidiagonal
-
-theorem card_points (n : ℕ) : (points n).card = (n + 1) * (n + 2) / 2 := by
-  have h : ∀ n, (∑ k ∈ Finset.range (n + 1), (k + 1)) * 2 = (n + 1) * (n + 2) := fun n ↦ by
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Finset.sum_range_succ, add_mul, ih]; ring
-  rw [points, Finset.card_sigma, Finset.sum_congr rfl fun k _ ↦ Finset.Nat.card_antidiagonal k,
-    ← h n, Nat.mul_div_cancel _ two_pos]
-
-/-- There are `2 ^ ((n + 1) * (n + 2) / 2)` sets of points in rows `0` to `n`. -/
-theorem card_powerset_points (n : ℕ) :
-    (points n).powerset.card = 2 ^ ((n + 1) * (n + 2) / 2) := by
-  rw [Finset.card_powerset, card_points]
 
 end NumberTree
 
