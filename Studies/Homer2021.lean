@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Projectivity
 public import Linglib.Semantics.Polarity.Environment
 public import Linglib.Data.Examples.Homer2021
 public import Studies.Chierchia2004
@@ -117,15 +118,44 @@ def modalBase : Set World := {w | w.2.Nonempty}
 theorem modalBase_ne_empty : modalBase ≠ ∅ :=
   Nonempty.ne_empty ⟨((false, {0}) : World), by simp [modalBase]⟩
 
+/-- The accessibility relation of the modals: every world accesses the worlds of the modal base. -/
+def accessible : SetRel World World := {p | p.2 ∈ modalBase}
+
+instance : accessible.IsSerial := 
+  ⟨fun _ ↦ nonempty_iff_ne_empty.2 modalBase_ne_empty⟩
+
+/-- *It is possible that `p`*: some world of the modal base is a `p`-world. -/
+def possibility : Layer := ⟨accessible.preimage, .additive, ModalLogic.holdsFor_additive_preimage _⟩
+
 /-- *It is impossible that `p`*: no world of the modal base is a `p`-world. -/
-def impossible : Layer :=
-  ⟨fun p ↦ {_w | Disjoint modalBase p}, .antiAdd, ProjectivitySignature.holdsFor_antiAdd_iff.2
-    ⟨fun _ _ ↦ by ext; simp, by simp⟩⟩
+def impossible : Layer := Environment.compl * possibility
 
 /-- *I am sure that `p`*, *I claim that `p`*: every world of the modal base is a `p`-world. -/
-def necessity : Layer :=
-  ⟨fun p ↦ {_w | modalBase ⊆ p}, .mono,
-    ProjectivitySignature.holdsFor_mono_iff.2 fun _ _ h _ hp ↦ (hp : modalBase ⊆ _).trans h⟩
+def necessity : Layer := ⟨accessible.core, .mult, ModalLogic.holdsFor_mult_core _⟩
+
+@[simp]
+theorem signature_possibility : possibility.signature = .additive :=
+  rfl
+
+@[simp]
+theorem signature_necessity : necessity.signature = .mult :=
+  rfl
+
+@[simp]
+theorem possibility_empty : possibility ∅ = ∅ :=
+  accessible.preimage_empty_right
+
+@[simp]
+theorem possibility_univ : possibility univ = univ :=
+  (ProjectivitySignature.holdsFor_additive_iff.1 possibility.holdsFor).2
+
+@[simp]
+theorem necessity_empty : necessity ∅ = ∅ :=
+  (ProjectivitySignature.holdsFor_mult_iff.1 necessity.holdsFor).2
+
+@[simp]
+theorem necessity_univ : necessity univ = univ :=
+  accessible.core_univ
 
 /-- *If `p`, `q`*, the material conditional with the consequent fixed. -/
 def conditional (q : Set World) : Layer :=
@@ -245,7 +275,7 @@ abbrev someoneItem : Requirement := .nonAA
 
 section FlipFlop
 
-attribute [local simp] path sentence polarity above impossible necessity
+attribute [local simp] path sentence polarity above impossible
   ProjectivitySignature.sign_mul
 
 theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit.Acceptable := by
