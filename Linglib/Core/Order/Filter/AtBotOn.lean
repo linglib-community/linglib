@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Order.Filter.Ker
 public import Mathlib.Order.Minimal
 public import Mathlib.Util.DelabNonCanonical
 
@@ -29,6 +30,9 @@ filter.
 * `Filter.atBotOn_id_univ`: on a nonempty codirected order, `atBotOn id univ = atBot`.
 * `Filter.atBotOn_eq_principal_iff`: the filter is the principal filter of the minimal points of
   `s` exactly when every point of `s` lies above a minimal point of `s`.
+* `Filter.ker_atBotOn`: the kernel of the filter is the set of minimal points of `s`.
+* `Filter.forall_mem_atBotOn_of_sInter_subset_iff`: the filter is closed under arbitrary
+  intersections exactly when every point of `s` lies above a minimal point of `s`.
 * `Filter.forall_mem_or_compl_mem_atBotOn_iff`: the filter contains every set or its complement
   exactly when `s` is empty or the filter is the principal filter of a point.
 
@@ -154,6 +158,31 @@ theorem atBotOn_eq_principal_iff :
   have hM : {x | MinimalFor (· ∈ s) f x} ∈ atBotOn f s := h ▸ mem_principal_self _
   obtain ⟨v, hv, hvu, hall⟩ := mem_atBotOn.1 hM u hu
   exact ⟨v, hall v hv le_rfl, hvu⟩
+
+theorem compl_singleton_mem_atBotOn_iff : {v}ᶜ ∈ atBotOn f s ↔ ¬ MinimalFor (· ∈ s) f v := by
+  refine ⟨fun h hv ↦ setOf_minimalFor_subset_of_mem_atBotOn h hv rfl, fun h u hu ↦ ?_⟩
+  by_cases hvu : v ∈ s ∧ f v ≤ f u
+  · simp only [MinimalFor, hvu.1, true_and, not_forall] at h
+    obtain ⟨x, hx, hxv, hvx⟩ := h
+    exact ⟨x, hx, hxv.trans hvu.2, fun y _ hyx hyv ↦ hvx (hyv ▸ hyx)⟩
+  · exact ⟨u, hu, le_rfl, fun y hy hyu hyv ↦ hvu ⟨hyv ▸ hy, hyv ▸ hyu⟩⟩
+
+/-- The kernel of the filter is the set of minimal points. -/
+@[simp] theorem ker_atBotOn : (atBotOn f s).ker = {x | MinimalFor (· ∈ s) f x} :=
+  Set.Subset.antisymm
+    (fun _ hx ↦ by_contra fun h ↦ mem_ker.1 hx _ (compl_singleton_mem_atBotOn_iff.2 h) rfl)
+    (subset_ker.2 fun _ ↦ setOf_minimalFor_subset_of_mem_atBotOn)
+
+/-- The filter is closed under arbitrary intersections exactly when every point of `s` lies above a
+minimal point of `s`. -/
+theorem forall_mem_atBotOn_of_sInter_subset_iff :
+    (∀ (T : Set (Set W)) (t : Set W), ⋂₀ T ⊆ t → (∀ a ∈ T, a ∈ atBotOn f s) → t ∈ atBotOn f s) ↔
+      ∀ u ∈ s, ∃ v, MinimalFor (· ∈ s) f v ∧ f v ≤ f u := by
+  refine ⟨fun h u hu ↦ ?_, fun h T t hT hmem ↦ ?_⟩
+  · obtain ⟨v, hv, hvu, hall⟩ := h _ _ (ker_atBotOn (f := f) (s := s)).subset (fun _ ↦ id) u hu
+    exact ⟨v, hall v hv le_rfl, hvu⟩
+  · rw [atBotOn_eq_principal h] at hmem ⊢
+    exact (Set.subset_sInter hmem).trans hT
 
 theorem atBotOn_eq_principal_of_wellFoundedLT [WellFoundedLT β] :
     atBotOn f s = 𝓟 {x | MinimalFor (· ∈ s) f x} :=
