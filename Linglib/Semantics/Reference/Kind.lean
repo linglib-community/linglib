@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Semantics.Mereology.Classical
 public import Linglib.Semantics.Reference.Description
 public import Linglib.Semantics.Reference.Iota
 public import Mathlib.Order.SupClosed
@@ -32,10 +31,8 @@ down to the sets on which the sum is attained. Closing a set under sums or under
 upper bounds, so the value of `Kind.down` on either closure is the least upper bound of the set
 (`isGreatest_supClosure_iff`, `upperBounds_lowerClosure`): the number of a nominal changes
 where ∩ and the definite are defined, and not what they denote. Closure under sums gives the
-largest member, not closure downward: in a classical mereology `Kind.down` is defined on a
-nonempty set that contains its sum, where its value is that sum
-(`Kind.down_dom_of_isClassical`), and on a finite nonempty set closed under binary sums
-(`Kind.down_dom_of_supClosed`). On the plural of a singular property, `Kind.up ∘ Kind.down`
+largest member, not closure downward: `Kind.down` is defined on a finite nonempty set closed under
+binary sums (`Kind.down_dom_of_supClosed`). On the plural of a singular property, `Kind.up ∘ Kind.down`
 restores the atoms beneath the pluralities (`Kind.up_down_of_forall_isMin`). ∩ of a singular
 property is no kind when no kind is singular wherever it has a value
 (`Kind.down_comp_notMem_of_isMin`). Derived kind predication, which applies a predicate of
@@ -61,8 +58,6 @@ where the plural has no member and ∩ no value (`Studies/Chierchia1998.lean`).
 @[expose] public section
 
 namespace Kind
-
-open Mereology
 
 variable {S E : Type*} {s t : Set E} {k : Part E} {d x : E}
 
@@ -214,25 +209,6 @@ theorem eq_sSup_of_mem_down (h : d ∈ down s) : d = sSup s :=
   (mem_down.1 h).isLUB.sSup_eq.symm
 
 end CompleteSemilatticeSup
-
-section Classical
-
-variable [PartialOrder E]
-
-/-- In a classical mereology ∩ is defined on a nonempty extension that contains its sum, and
-its value is that sum. -/
-theorem down_dom_of_isClassical (h : IsClassical E) (hsum : ∀ ⦃x⦄, IsLUB s x → x ∈ s)
-    (hne : s.Nonempty) : (down s).Dom :=
-  let ⟨x, hx⟩ := h.exists_isLUB s hne
-  Part.dom_iff_mem.2 ⟨x, mem_down.2 ⟨hsum hx, hx.1⟩⟩
-
-/-- ∪∩P = P at a situation where the extension is closed downward and contains its sum,
-whatever its size. -/
-theorem up_down_of_isClassical (h : IsClassical E) (hs : IsLowerSet s)
-    (hsum : ∀ ⦃x⦄, IsLUB s x → x ∈ s) : up (down s) = s :=
-  up_down hs (down_dom_of_isClassical h hsum)
-
-end Classical
 
 /-! ### ∪ and ∩ as inverse bijections -/
 

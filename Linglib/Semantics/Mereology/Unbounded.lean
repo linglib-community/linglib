@@ -114,7 +114,7 @@ theorem Boundedness.IsDivisive.of_forall_le (h0 : ⊥ ∉ s)
 
 theorem Boundedness.IsCumulative.of_cum {α : Type*} [SemilatticeSup α] [OrderBot α] {s : Set α}
     (hc : CUM s) : IsCumulative s :=
-  isCumulative_iff.2 fun _ hx ↦ ((cum_maximal_iff_isGreatest hc).1 hx).2
+  isCumulative_iff.2 fun _ hx ↦ (hc.directedOn.maximal_iff_isGreatest.1 hx).2
 
 /-- A cumulative predicate that holds of every part of a member other than the null individual,
 and not of the null individual, is unbounded unless it is quantized. -/

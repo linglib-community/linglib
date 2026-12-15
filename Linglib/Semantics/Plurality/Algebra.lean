@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Interval
 public import Linglib.Semantics.Mereology.Atomic
-public import Linglib.Semantics.Mereology.Classical
 public import Linglib.Semantics.Mereology.Stratified
 public import Linglib.Semantics.Plurality.Number
 

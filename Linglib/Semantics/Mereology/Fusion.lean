@@ -11,9 +11,7 @@ from overlap: it has every member as a part, and each of its parts overlaps a me
 Strong Supplementation a Leśniewski fusion is a least upper bound (`Mereology.IsFusion.isLUB`),
 and under Remainder the least upper bound of a nonempty set is its Leśniewski fusion
 (`IsLUB.isFusion`). Weak Supplementation is enough for the first if any two individuals have a
-fusion (`Mereology.IsFusion.isLUB_of_weak`). Goodman's fusion overlaps exactly what the members
-overlap; a Leśniewski fusion is one (`Mereology.IsFusion.isGoodmanFusion`), and without further
-principles a Goodman fusion need not have the members as parts.
+fusion (`Mereology.IsFusion.isLUB_of_weak`).
 
 With binary sums, Additive Remainder says that a proper part `x` of `y` has a `z` that does not
 overlap `x` with `x ⊔ z = y`. It follows from Remainder, under which that `z` is unique
@@ -95,15 +93,6 @@ variable (X) in
 /-- Product ([hovda-2009]; Unrestricted Product, A.37 of [cotnoir-varzi-2021]): two overlapping
 individuals have a greatest common part. -/
 def Products : Prop := ∀ ⦃x y : X⦄, Overlap x y → ∃ z, IsGLB {x, y} z
-
-/-- Goodman's fusion, defined from overlap alone: it overlaps exactly what the members
-overlap. -/
-def IsGoodmanFusion (s : Set X) (x : X) : Prop := ∀ y, Overlap y x ↔ ∃ z ∈ s, Overlap y z
-
-/-- A Leśniewski fusion is a Goodman fusion. -/
-theorem IsFusion.isGoodmanFusion (h : IsFusion s x) : IsGoodmanFusion s x := fun _ ↦
-  ⟨fun ⟨w, hwy, hwx⟩ ↦ let ⟨z, hz, v, hvw, hvz⟩ := h.2 w hwx; ⟨z, hz, v, hvw.trans hwy, hvz⟩,
-    fun ⟨z, hz, ho⟩ ↦ ho.mono le_rfl (h.1 z hz)⟩
 
 end PartialOrder
 

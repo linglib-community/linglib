@@ -72,8 +72,6 @@ def atomize (s : Set α) : Set α := {x | Minimal (· ∈ s) x}
 
 theorem atomize_subset (s : Set α) : atomize s ⊆ s := fun _ h ↦ h.prop
 
-theorem atomize_qua {s : Set α} : QUA (atomize s) := setOfPred_minimal_antichain (· ∈ s)
-
 @[simp] theorem atomize_Ici (a : α) : atomize (Set.Ici a) = {a} :=
   Set.ext fun _ ↦ minimal_ge_iff
 
@@ -99,15 +97,6 @@ theorem qua_and_cum_iff_subsingleton : QUA s ∧ CUM s ↔ s.Subsingleton :=
       (hQ.eq hx (hC hx hy) le_sup_left).trans (hQ.eq hy (hC hx hy) le_sup_right).symm,
     fun h ↦ ⟨h.isAntichain _, fun x hx y hy ↦ by rw [h hx hy, sup_idem]; exact hy⟩⟩
 
-theorem cum_maximal_iff_isGreatest (hCum : CUM s) {x : α} :
-    Maximal (· ∈ s) x ↔ IsGreatest s x :=
-  ⟨fun hx ↦ ⟨hx.1, fun _ hy ↦ le_sup_right.trans (hx.2 (hCum hx.1 hy) le_sup_left)⟩,
-    fun hx ↦ ⟨hx.1, fun _ hy _ ↦ hx.2 hy⟩⟩
-
-theorem cum_maximal_unique (hCum : CUM s) {x y : α} (hx : Maximal (· ∈ s) x)
-    (hy : Maximal (· ∈ s) y) : x = y :=
-  ((cum_maximal_iff_isGreatest hCum).1 hx).unique ((cum_maximal_iff_isGreatest hCum).1 hy)
-
 /-! ### Algebraic closure
 
 Link's `*P` ([link-1983]), the least region containing `P` and closed under binary sum, is
@@ -120,10 +109,8 @@ theorem map_mem_supClosure {β : Type*} [SemilatticeSup β] {t : Set β} {f : α
   | mem a ha => exact subset_supClosure (h a ha)
   | sup a b _ _ iha ihb => exact hf a b ▸ supClosed_supClosure iha ihb
 
-theorem exists_le_of_mem_supClosure {x : α} (h : x ∈ supClosure s) : ∃ a ∈ s, a ≤ x := by
-  induction h using supClosure_induction with
-  | mem a ha => exact ⟨a, ha, le_rfl⟩
-  | sup a b _ _ iha _ => obtain ⟨c, hc, hle⟩ := iha; exact ⟨c, hc, hle.trans le_sup_left⟩
+theorem exists_le_of_mem_supClosure {x : α} (h : x ∈ supClosure s) : ∃ a ∈ s, a ≤ x :=
+  mem_upperClosure.1 (supClosure_subset_upperClosure s h)
 
 section OrderBot
 
@@ -204,23 +191,8 @@ theorem not_isAtom_sup_of_ne [SemilatticeSup α] [OrderBot α] {x y : α} (hx : 
     (hy : IsAtom y) (hne : x ≠ y) : ¬ IsAtom (x ⊔ y) :=
   fun h ↦ hne (((h.le_iff_eq hx.1).1 le_sup_left).trans ((h.le_iff_eq hy.1).1 le_sup_right).symm)
 
-/-! ### Pluralities -/
-
-section Plural
-
-variable [SemilatticeSup α] {s : Set α} {x : α}
-
-/-- A proper plurality of a region ([link-1983]) is a sum of its members with two distinct proper
-parts in it. -/
-def IsPlural (s : Set α) (x : α) : Prop :=
-  x ∈ supClosure s ∧ ∃ a < x, ∃ b < x, a ∈ s ∧ b ∈ s ∧ a ≠ b
-
-theorem not_isPlural_of_subsingleton (h : s.Subsingleton) (x : α) : ¬ IsPlural s x :=
-  fun ⟨_, _, _, _, _, ha, hb, hne⟩ ↦ hne (h ha hb)
-
-variable [OrderBot α]
-
-theorem mem_of_mem_supClosure_of_isAtom (hx : x ∈ supClosure s) (h : IsAtom x) : x ∈ s := by
+theorem mem_of_mem_supClosure_of_isAtom [SemilatticeSup α] [OrderBot α] {s : Set α} {x : α}
+    (hx : x ∈ supClosure s) (h : IsAtom x) : x ∈ s := by
   induction hx using supClosure_induction with
   | mem a ha => exact ha
   | sup a b _ _ iha ihb =>
@@ -230,41 +202,6 @@ theorem mem_of_mem_supClosure_of_isAtom (hx : x ∈ supClosure s) (h : IsAtom x)
     · have heq := (h.le_iff_eq ha).1 le_sup_left
       rw [← heq] at h ⊢
       exact iha h
-
-theorem isPlural_iff_of_isAtom (hs : ∀ ⦃a⦄, a ∈ s → IsAtom a) :
-    IsPlural s x ↔ x ∈ supClosure s ∧ ¬ IsAtom x := by
-  constructor
-  · rintro ⟨hx, a, ha, -, -, hPa, -, -⟩
-    exact ⟨hx, fun h ↦ ha.ne ((h.le_iff_eq (hs hPa).1).1 ha.le)⟩
-  · rintro ⟨hx, hne⟩
-    refine ⟨hx, ?_⟩
-    induction hx using supClosure_induction with
-    | mem a h => exact absurd (hs h) hne
-    | sup y z hy hz ihy ihz =>
-      by_cases hay : IsAtom y
-      · by_cases haz : IsAtom z
-        · refine ⟨y, lt_of_le_of_ne le_sup_left fun h ↦ hne (by rw [← h]; exact hay),
-            z, lt_of_le_of_ne le_sup_right fun h ↦ hne (by rw [← h]; exact haz),
-            mem_of_mem_supClosure_of_isAtom hy hay, mem_of_mem_supClosure_of_isAtom hz haz,
-            fun h ↦ hne ?_⟩
-          subst h
-          rwa [sup_idem]
-        · obtain ⟨a, ha, b, hb, hPa, hPb, hab⟩ := ihz haz
-          exact ⟨a, ha.trans_le le_sup_right, b, hb.trans_le le_sup_right, hPa, hPb, hab⟩
-      · obtain ⟨a, ha, b, hb, hPa, hPb, hab⟩ := ihy hay
-        exact ⟨a, ha.trans_le le_sup_left, b, hb.trans_le le_sup_left, hPa, hPb, hab⟩
-
-theorem atomize_mem_supClosure (hs : ∀ ⦃a⦄, a ∈ s → IsAtom a) :
-    atomize (supClosure s) = s := by
-  ext x
-  refine ⟨fun hx ↦ ?_, fun hx ↦ ⟨subset_supClosure hx, fun y hy hyx ↦ ?_⟩⟩
-  · obtain ⟨a, ha, hax⟩ := exists_le_of_mem_supClosure hx.prop
-    exact hx.eq_of_le (subset_supClosure ha) hax ▸ ha
-  · obtain ⟨b, hb, hby⟩ := exists_le_of_mem_supClosure hy
-    rw [← ((hs hx).le_iff_eq (hs hb).1).1 (hby.trans hyx)]
-    exact hby
-
-end Plural
 
 /-! ### Finite sets -/
 
