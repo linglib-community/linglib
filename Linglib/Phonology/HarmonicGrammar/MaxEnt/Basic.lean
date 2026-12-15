@@ -20,10 +20,11 @@ to](##HarmonicGrammar.maxEnt_real_singleton) the exponential of its harmony `-(w
 [log-odds](##HarmonicGrammar.log_maxEnt_real_singleton_div) of two candidates are the difference
 of their harmonies. Scaling the weights up
 [concentrates](##HarmonicGrammar.tendsto_maxEnt_smul_atTop) the distribution on the candidate of
-greatest harmony, and when the violations of a tuple of outputs add up, the outputs [are
-independent](##HarmonicGrammar.maxEnt_sum). The conditional grammar
-`HarmonicGrammar.condMaxEnt T w` is the softmax kernel of the harmony, taking each input to the
-MaxEnt distribution of its candidates.
+greatest harmony; at an input of a constraint system, that is [the sole member of its weighted
+language](##OptimalityTheory.ConstraintSystem.tendsto_maxEnt_smul_atTop). When the violations
+of a tuple of outputs add up, the outputs [are independent](##HarmonicGrammar.maxEnt_sum). The
+conditional grammar `HarmonicGrammar.condMaxEnt T w` is the softmax kernel of the harmony, taking
+each input to the MaxEnt distribution of its candidates.
 
 ## Implementation notes
 
@@ -133,6 +134,18 @@ theorem tendsto_maxEnt_smul_atTop {c : C} (h : univ.argmax (harmony T w) = {c}) 
     Tendsto (fun α : ℝ ↦ (maxEnt T (α • w)).real {c}) atTop (𝓝 1) := by
   simpa [maxEnt_real_singleton, harmony_smul] using tendsto_softmax_atTop fun c' hc' ↦
     (Finset.argmax_eq_singleton_iff.1 h).2 c' (mem_univ c') hc'
+
+/-- Scaling the weights up concentrates the MaxEnt distribution of an input's candidates on the
+sole member of its weighted language. -/
+theorem _root_.OptimalityTheory.ConstraintSystem.tendsto_maxEnt_smul_atTop {I O : Type*}
+    [MeasurableSpace O] [MeasurableSingletonClass O] (S : OptimalityTheory.ConstraintSystem I O ι)
+    {w : ι → ℝ} {i : I} {o : S.gen i} (h : S.weightedLanguage w i = {o.1}) :
+    Tendsto (fun α : ℝ ↦ (maxEnt (fun c : S.gen i ↦ (S.conAt i).violations c) (α • w)).real {o})
+      atTop (𝓝 1) := by
+  rw [S.weightedLanguage_eq_argmax_harmony, Finset.argmax_eq_singleton_iff] at h
+  refine HarmonicGrammar.tendsto_maxEnt_smul_atTop _ w
+    (Finset.argmax_eq_singleton_iff.2 ⟨mem_univ o, fun c _ hc ↦ ?_⟩)
+  exact h.2 c c.2 (Subtype.coe_ne_coe.2 hc)
 
 /-! ### Joint evaluation -/
 

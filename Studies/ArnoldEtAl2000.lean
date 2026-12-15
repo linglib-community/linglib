@@ -118,18 +118,18 @@ def newDiff (p : Pair) : ℝ :=
 
 variable {wH wN wB : ℝ}
 
-theorem harmonyScore_themeLast_sub (p : Pair) :
-    harmonyScore con (weights wH wN wB) (p, .themeLast) -
-      harmonyScore con (weights wH wN wB) (p, .goalLast) =
+theorem harmony_themeLast_sub (p : Pair) :
+    harmony con.violations (weights wH wN wB) (p, .themeLast) -
+      harmony con.violations (weights wH wN wB) (p, .goalLast) =
         wH * heavyDiff p + wN * newDiff p - wB := by
   obtain ⟨th, gl⟩ := p
   have h : ((th.words - gl.words : ℕ) : ℝ) - ((gl.words - th.words : ℕ) : ℝ) =
       th.words - gl.words := by
     exact_mod_cast (by omega : ((th.words - gl.words : ℕ) : ℤ) - (gl.words - th.words : ℕ) =
       th.words - gl.words)
-  simp only [con, weights, harmonyScore_cons, harmonyScore_nil, Function.comp_apply, linearize,
-    Prod.map, heavyFirst, starThemeLast, Constraint.binary_apply, heavyDiff, newDiff,
-    reduceCtorEq, ite_true, ite_false]
+  simp only [harmony, dotProduct, Fin.sum_univ_three, ConstraintSet.violations_apply, con,
+    weights, Matrix.cons_val, Function.comp_apply, linearize, Prod.map, heavyFirst, starThemeLast,
+    Constraint.binary_apply, heavyDiff, newDiff, reduceCtorEq, ite_true, ite_false]
   push_cast
   linear_combination wH * h
 
@@ -137,14 +137,14 @@ theorem harmonyScore_themeLast_sub (p : Pair) :
 theorem themeLastProb_eq (p : Pair) :
     themeLastProb wH wN wB p = sigmoid (wH * heavyDiff p + wN * newDiff p - wB) := by
   rw [themeLastProb, maxEnt_real_singleton_of_pair _ _ (a := Order.themeLast) (b := .goalLast)
-    (by decide) (by decide), harmony_violations, harmonyScore_comap, harmonyScore_comap,
-    harmonyScore_themeLast_sub]
+    (by decide) (by decide), ConstraintSet.violations_comap, harmony_comp, harmony_comp,
+    harmony_themeLast_sub]
 
 theorem logit_themeLastProb (p : Pair) :
     logit (themeLastProb wH wN wB p) =
-      harmonyScore con (weights wH wN wB) (p, .themeLast) -
-        harmonyScore con (weights wH wN wB) (p, .goalLast) := by
-  rw [themeLastProb_eq, logit_sigmoid, harmonyScore_themeLast_sub]
+      harmony con.violations (weights wH wN wB) (p, .themeLast) -
+        harmony con.violations (weights wH wN wB) (p, .goalLast) := by
+  rw [themeLastProb_eq, logit_sigmoid, harmony_themeLast_sub]
 
 -- the newer and heavier the theme, the likelier it comes last
 theorem themeLastProb_le_themeLastProb (hH : 0 ≤ wH) (hN : 0 ≤ wN) {p q : Pair}
@@ -192,7 +192,7 @@ corpus regressions; the experiment's interaction lies outside the grammar. -/
 theorem interaction_logit_eq_zero (l l' : ℕ × ℕ) (s s' : Bool × Bool) :
     (cross l l' s s').interaction (fun p ↦ logit (themeLastProb wH wN wB p)) = 0 := by
   simpa only [logit_themeLastProb] using
-    (independent_cross l l' s s').interaction_harmonyScore_sub (weights wH wN wB)
+    (independent_cross l l' s s').interaction_harmony_sub (weights wH wN wB)
 
 /-- Newness raises the probability of the theme-last order the more, the weaker the prediction
 that heaviness and the construction's baseline make without it: the pattern of the corpus

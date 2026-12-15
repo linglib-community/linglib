@@ -153,12 +153,13 @@ theorem Independent.interaction_sum_eq_zero {con : ConstraintSet (X × Y) (Fin n
   exact Finset.sum_eq_zero fun k _ ↦ (h k).elim (·.comp _ |>.interaction_eq_zero)
     (·.comp _ |>.interaction_eq_zero)
 
-theorem Independent.interaction_harmonyScore_sub {con : ConstraintSet (X × Y) (Fin n)}
+theorem Independent.interaction_harmony_sub {con : ConstraintSet (X × Y) (Fin n)}
     {a b : Y} (h : sq.Independent con a b) (w : Fin n → R) :
-    sq.interaction (fun x ↦ harmonyScore con w (x, a) - harmonyScore con w (x, b)) = 0 := by
+    sq.interaction (fun x ↦ harmony con.violations w (x, a) - harmony con.violations w (x, b)) =
+      0 := by
   convert h.interaction_sum_eq_zero (fun k v ↦ w k * v.2 - w k * v.1) using 2
   ext x
-  simp only [harmonyScore_eq_neg_sum, Finset.sum_sub_distrib]
+  simp only [harmony, dotProduct, ConstraintSet.violations_apply, Finset.sum_sub_distrib]
   ring
 
 end Interaction
@@ -170,8 +171,8 @@ theorem Independent.interaction_logOdds_maxEnt [Fintype Y] [MeasurableSpace Y]
     (h : sq.Independent con a b) (w : Fin n → ℝ) :
     sq.interaction (fun x ↦ log ((maxEnt (con.comap (x, ·)).violations w).real {a} /
       (maxEnt (con.comap (x, ·)).violations w).real {b})) = 0 := by
-  simpa only [log_maxEnt_real_singleton_div, harmony_violations, harmonyScore_comap] using
-    h.interaction_harmonyScore_sub w
+  simpa only [log_maxEnt_real_singleton_div, ConstraintSet.violations_comap, harmony_comp] using
+    h.interaction_harmony_sub w
 
 end Square
 
