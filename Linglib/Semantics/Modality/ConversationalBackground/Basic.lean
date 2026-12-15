@@ -138,6 +138,8 @@ theorem isConsistent_iff_isSerial : f.IsConsistent ↔ f.accessible.IsSerial :=
 def restrict (f : ConversationalBackground α W) (p : Set W) : ConversationalBackground α W :=
   fun a ↦ insert p (f a)
 
+@[simp] theorem mem_restrict {p q : Set W} : q ∈ f.restrict p a ↔ q = p ∨ q ∈ f a := .rfl
+
 theorem accessibleWorlds_restrict (f : ConversationalBackground α W) (p : Set W) (a : α) :
     (f.restrict p).accessibleWorlds a = f.accessibleWorlds a ∩ p :=
   (Set.sInter_insert p (f a)).trans (Set.inter_comm _ _)

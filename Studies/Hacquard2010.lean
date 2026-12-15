@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.Actuality
 public import Linglib.Semantics.Modality.Content
+public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Syntax.Cartography.Clause
 public import Linglib.Data.Examples.Hacquard2010
 
@@ -24,10 +25,17 @@ The two positions are also the two scopes of a modal and aspect. A low modal in 
 an actuality entailment, as events keep their descriptions across worlds, and a high one has none.
 The imperfective is itself modal, and places the event only in its own, generic worlds.
 
+A purpose clause, as in *Jane a pu prendre l'avion pour aller à Londres* 'Jane could take the plane
+to go to London', restricts the modal base to the worlds where the goal is reached. The perfective
+sentence entails that the plane was taken and not that the goal was reached. The same holds of
+necessity, provided that the goal can be reached from the circumstances of the event.
+
 ## Implementation notes
 
 * The entries of the modals are necessity and possibility along a relation from events to worlds,
   without ordering sources. The circumstantial relation is left arbitrary.
+* The analysis of purpose clauses and their examples are from Hacquard's dissertation, where the
+  modal base is a function of the world of evaluation. Here it is a function of the event.
 * Tense is left out, and sentences are evaluated at a reference time.
 * An event without content has no epistemic modal base. The content function is partial, and the
   possibility modal is then false.
@@ -38,6 +46,7 @@ The imperfective is itself modal, and places the event only in its own, generic 
 
 * [hacquard-2010]
 * [hacquard-2009]
+* [hacquard-2006]
 * [bhatt-1999]
 * [cinque-1999]
 * [yalcin-2007]
@@ -144,6 +153,111 @@ theorem judgments :
       (Examples.ex17.readings.lookup "epistemic" = some .acceptable ↔ Deniable .high) := by
   simp only [deniable_iff]
   decide
+
+/-! ### Purpose clauses -/
+
+section Goal
+
+variable [LinearOrder T] {O : SetRel E W} {τ : E → NonemptyInterval T} {P : W → E → Prop}
+  {f : ConversationalBackground E W} {G : Set W} {e₀ : E} {w : W} {t : NonemptyInterval T}
+
+/-- A low necessity modal with the goal `G` in the perfective entails that the event described
+occurred, if the goal can be reached from the circumstances `f` of each event. The goal need not be
+reached in the world of evaluation. -/
+theorem happens_of_low_box_goal (hP : Preserved O P)
+    (hG : ∀ e, e ~[O] w → (f.accessibleWorlds e ∩ G).Nonempty)
+    (h : Sentence □[(f.restrict G).accessible] O τ P e₀ t .low w) : Happens O τ P t w := by
+  simp only [Sentence, Happens, ← viewpoint_perfective] at h ⊢
+  refine hP.viewpoint_box_le (fun e he ↦ ?_) t h
+  obtain ⟨v, hv⟩ := hG e he
+  exact ⟨v, ConversationalBackground.mem_accessibleWorlds_restrict.2 hv⟩
+
+end Goal
+
+namespace Journey
+
+/-- The ways of travelling. An event is the taking of one of them. -/
+inductive Vehicle
+  | train
+  | plane
+  deriving DecidableEq
+
+/-- What Jane takes, and whether she reaches London. -/
+abbrev World := Vehicle × Prop
+
+/-- The taking of a vehicle occurs in the worlds where Jane takes it. -/
+def occursIn : SetRel Vehicle World := {(e, v) | v.1 = e}
+
+/-- The worlds where Jane reaches London. -/
+def london : Set World := {v | v.2}
+
+/-- The circumstances where the plane is the one way to reach London. -/
+def onlyPlane : ConversationalBackground Vehicle World := fun _ ↦ {{v | v.2 → v.1 = .plane}}
+
+/-- Jane took `k`. -/
+def Took (k : Vehicle) : World → Prop :=
+  Happens occursIn (fun _ ↦ .pure 0) (fun _ e ↦ e = k) (.pure 0)
+
+/-- *Jane a pu*, or *a dû*, *prendre `k` pour aller à Londres*, with the modal `M` and the
+circumstances `f`. -/
+def ToLondon (M : SetRel Vehicle World → (World → Prop) → Vehicle → Prop)
+    (f : ConversationalBackground Vehicle World) (k : Vehicle) : World → Prop :=
+  Sentence (M (f.restrict london).accessible) occursIn (fun _ ↦ .pure 0) (fun _ e ↦ e = k) .train
+    (.pure 0) .low
+
+variable {f : ConversationalBackground Vehicle World} {k : Vehicle} {w : World}
+
+theorem preserved : Preserved occursIn fun _ e ↦ e = k := fun _ _ _ _ _ h ↦ h
+
+theorem took_iff : Took k w ↔ w.1 = k := by
+  simp [Took, Happens, perfective_iff, occursIn]
+
+theorem took_of_could (h : ToLondon Diamond f k w) : Took k w := happens_of_low preserved h
+
+theorem took_of_hadTo (hf : ∀ e, (f.accessibleWorlds e ∩ london).Nonempty)
+    (h : ToLondon Box f k w) : Took k w :=
+  happens_of_low_box_goal preserved (fun e _ ↦ hf e) h
+
+/-- Jane could, and had to, take the plane to go to London, in a world where she took it and never
+reached London. -/
+theorem goal_not_entailed :
+    ToLondon Diamond onlyPlane .plane (.plane, False) ∧
+      ToLondon Box onlyPlane .plane (.plane, False) ∧
+      Took .plane (.plane, False) ∧ (Vehicle.plane, False) ∉ london := by
+  refine ⟨perfective_iff.2 ⟨.plane, le_rfl, rfl, (.plane, True), ?_, rfl, rfl⟩,
+    perfective_iff.2 ⟨.plane, le_rfl, rfl, fun v hv ↦ ?_⟩, took_iff.2 rfl, id⟩
+  · simp [onlyPlane, london]
+  · simp only [ConversationalBackground.mem_accessible,
+      ConversationalBackground.mem_accessibleWorlds_restrict] at hv
+    exact ⟨hv.1 _ rfl hv.2, rfl⟩
+
+/-- Where there are other ways to reach London, Jane could take the plane to go there and did not
+have to. -/
+theorem could_and_not_hadTo :
+    ToLondon Diamond ⊥ .plane (.plane, True) ∧ ¬ ToLondon Box ⊥ .plane (.plane, True) := by
+  refine ⟨perfective_iff.2 ⟨.plane, le_rfl, rfl, (.plane, True), ?_, rfl, rfl⟩, fun h ↦ ?_⟩
+  · simp [london]
+  · obtain ⟨e, -, -, h⟩ := perfective_iff.1 h
+    have h' := h (.train, True) (by simp [london])
+    exact Vehicle.noConfusion (h'.1.trans h'.2)
+
+/-- It is a contradiction to continue that Jane took something else, after either modal, and not
+that she never reached London. -/
+theorem judgments :
+    (Examples.ex38a.judgment = .acceptable ↔
+        ∃ f w, ToLondon Diamond f .train w ∧ Took .plane w) ∧
+      (Examples.ex39a.judgment = .acceptable ↔
+        ∃ f w, (∀ e, (f.accessibleWorlds e ∩ london).Nonempty) ∧
+          ToLondon Box f .train w ∧ Took .plane w) ∧
+      (Examples.ex88.judgment = .acceptable ↔
+        ∃ f w, ToLondon Diamond f .plane w ∧ w ∉ london) := by
+  have hne {w : World} (h : Took .train w) (h' : Took .plane w) : False :=
+    Vehicle.noConfusion ((took_iff.1 h).symm.trans (took_iff.1 h'))
+  exact ⟨iff_of_false (by decide) fun ⟨_, _, h, h'⟩ ↦ hne (took_of_could h) h',
+    iff_of_false (by decide) fun ⟨_, _, hf, h, h'⟩ ↦ hne (took_of_hadTo hf h) h',
+    iff_of_true (by decide) ⟨_, _, goal_not_entailed.1, goal_not_entailed.2.2.2⟩⟩
+
+end Journey
 
 /-! ### Content -/
 

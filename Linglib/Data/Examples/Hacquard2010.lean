@@ -359,6 +359,45 @@ def ex63 : Datum :=
     readings := []
     paperFeatures := [("section", "6.2"), ("phenomenon", "circumstantial")] }
 
-def all : List Datum := [ex11, ex12, ex13a, ex13b, ex13c, ex14a, ex14b, ex16, ex17, ex18_19, ex22, ex23, ex24, ex25, ex26, ex27, ex28, ex45a, ex50, ex55, ex58a, ex59, ex60a, ex60b, ex62, ex63]
+def ex38a : Datum :=
+  { id := "hacquard2010_ex38a"
+    source := ⟨"hacquard-2006", "(38a)"⟩
+    reportedIn := none
+    language := "stan1290"
+    primaryText := "Jane a pu prendre le train pour aller à Londres, mais elle a pris l'avion."
+    glossedTokens := []
+    context := ""
+    judgment := .unacceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("phenomenon", "actualityEntailment")] }
+
+def ex39a : Datum :=
+  { id := "hacquard2010_ex39a"
+    source := ⟨"hacquard-2006", "(39a)"⟩
+    reportedIn := none
+    language := "stan1290"
+    primaryText := "Jane a dû prendre le train pour aller à Londres, mais elle a pris l'avion."
+    glossedTokens := []
+    context := ""
+    judgment := .unacceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("phenomenon", "actualityEntailment")] }
+
+def ex88 : Datum :=
+  { id := "hacquard2010_ex88"
+    source := ⟨"hacquard-2006", "(88)"⟩
+    reportedIn := none
+    language := "stan1290"
+    primaryText := "Jane a pu prendre l'avion pour aller à Londres, mais l'avion a été détourné vers Manchester, et elle n'est jamais arrivée à Londres."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("phenomenon", "goal")] }
+
+def all : List Datum := [ex11, ex12, ex13a, ex13b, ex13c, ex14a, ex14b, ex16, ex17, ex18_19, ex22, ex23, ex24, ex25, ex26, ex27, ex28, ex45a, ex50, ex55, ex58a, ex59, ex60a, ex60b, ex62, ex63, ex38a, ex39a, ex88]
 
 end Hacquard2010.Examples

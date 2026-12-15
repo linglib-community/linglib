@@ -16,9 +16,10 @@ Let `O` relate events to the worlds they occur in and let `P v e` say that `e` i
 `v`. The description `P` is *preserved* along `O` when an event that is a `P`-event in one of the
 worlds it occurs in is a `P`-event in all of them. We show that a modal in the scope of aspect then
 has an actuality entailment, for every accessibility relation `R` from events to worlds, and that
-preservation is necessary for this. If the world of evaluation is accessible, then possibility adds
-nothing to the sentence without the modal, and necessity adds that the event occurs in every
-accessible world.
+preservation is necessary for this. Necessity has the entailment as soon as some world is accessible
+from the event, which need not be the world of evaluation, and it adds that the event occurs in
+every accessible world. If the world of evaluation is accessible, possibility adds nothing to the
+sentence without the modal.
 
 ## Main definitions
 
@@ -29,9 +30,9 @@ accessible world.
 * `Actuality.preserved_iff`: a description is preserved iff every event that is possibly described
   by it is actually described by it.
 * `Actuality.Preserved.diamond_iff`, `Actuality.Preserved.box_iff`: possibility and necessity of a
-  preserved description, where the world of evaluation is accessible.
-* `Actuality.Preserved.viewpoint_diamond_le`: the actuality entailment of a possibility modal in the
-  scope of aspect.
+  preserved description, where the world of evaluation, or some world, is accessible.
+* `Actuality.Preserved.viewpoint_diamond_le`, `Actuality.Preserved.viewpoint_box_le`: the actuality
+  entailments of a possibility and of a necessity modal in the scope of aspect.
 
 ## Implementation notes
 
@@ -77,10 +78,11 @@ theorem Preserved.diamond_iff (hP : Preserved O P) (hw : e ~[O] w) (hR : e ~[R] 
   ⟨hP.of_diamond hw, fun hp ↦ ⟨w, hR, hw, hp⟩⟩
 
 /-- Necessity of a preserved description is the description together with the occurrence of the
-event in every accessible world. -/
-theorem Preserved.box_iff (hP : Preserved O P) (hw : e ~[O] w) (hR : e ~[R] w) :
+event in every accessible world, if some world is accessible. -/
+theorem Preserved.box_iff (hP : Preserved O P) (hw : e ~[O] w) (hR : e ∈ R.dom) :
     □[R] (fun v ↦ e ~[O] v ∧ P v e) e ↔ P w e ∧ □[R] (e ~[O] ·) e :=
-  ⟨fun h ↦ ⟨(h w hR).2, fun v hv ↦ (h v hv).1⟩, fun h v hv ↦ ⟨h.2 v hv, hP hw (h.2 v hv) h.1⟩⟩
+  ⟨fun h ↦ ⟨hP.of_diamond hw (hR.imp fun v hv ↦ ⟨hv, h v hv⟩), fun v hv ↦ (h v hv).1⟩,
+    fun h v hv ↦ ⟨h.2 v hv, hP hw (h.2 v hv) h.1⟩⟩
 
 variable [LinearOrder T] {τ : E → NonemptyInterval T} {A : IntervalAlgebra}
 
@@ -91,6 +93,21 @@ theorem Preserved.viewpoint_diamond_le (hP : Preserved O P) :
       viewpoint A τ fun e ↦ e ~[O] w ∧ P w e :=
   fun _ h ↦ let ⟨e, hA, hw, hd⟩ := viewpoint_iff.1 h
     viewpoint_iff.2 ⟨e, hA, hw, hP.of_diamond hw hd⟩
+
+/-- A necessity modal in the scope of aspect entails the corresponding possibility, if some world is
+accessible from each event that occurs in the world of evaluation. -/
+theorem viewpoint_box_le_diamond (hR : ∀ e, e ~[O] w → e ∈ R.dom) :
+    viewpoint A τ (fun e ↦ e ~[O] w ∧ □[R] (fun v ↦ e ~[O] v ∧ P v e) e) ≤
+      viewpoint A τ fun e ↦ e ~[O] w ∧ ◇[R] (fun v ↦ e ~[O] v ∧ P v e) e :=
+  fun _ h ↦ let ⟨e, hA, hw, hb⟩ := viewpoint_iff.1 h
+    viewpoint_iff.2 ⟨e, hA, hw, (hR e hw).imp fun v hv ↦ ⟨hv, hb v hv⟩⟩
+
+/-- A necessity modal in the scope of aspect entails the sentence without it, if the description is
+preserved and some world is accessible from each event that occurs in the world of evaluation. -/
+theorem Preserved.viewpoint_box_le (hP : Preserved O P) (hR : ∀ e, e ~[O] w → e ∈ R.dom) :
+    viewpoint A τ (fun e ↦ e ~[O] w ∧ □[R] (fun v ↦ e ~[O] v ∧ P v e) e) ≤
+      viewpoint A τ fun e ↦ e ~[O] w ∧ P w e :=
+  (viewpoint_box_le_diamond hR).trans hP.viewpoint_diamond_le
 
 /-- A necessity modal in the scope of aspect entails the sentence without it, if the world of
 evaluation is accessible from each event that occurs there. -/
