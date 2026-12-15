@@ -36,27 +36,24 @@ variable {α β : Type u} {X : AR (TwoTier α β)} {a : α} {j q : ℕ}
 /-- The tree of two tiers, the autosegments over their slots. -/
 def twoTier : ParentTree Tier := .ofIterate (fun _ ↦ lower) lower 1 fun _ ↦ rfl
 
-theorem dominates_twoTier_upper_iff : X.Dominates twoTier j upper q ↔ X.Link upper lower q j := by
-  rw [Dominates, Tier.card]
-  simp only [descendants, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_singleton]
-  constructor
-  · rintro (h | ⟨⟨t, p⟩, hc, h | ⟨⟨t', p'⟩, hc', h⟩⟩)
-    · exact absurd (congrArg Prod.fst h) (show upper ≠ lower by decide)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-      exact (mem_children.1 hc).2.2.symm
-    · exact absurd (mem_children.1 hc').1.symm (mem_children.1 hc).2.1
-  · exact fun h ↦ .inr ⟨(upper, q), mem_children.2 ⟨rfl, by decide, h.symm⟩, .inl rfl⟩
+theorem dom_twoTier_upper_iff :
+    X.Dom twoTier (lower, j) (upper, q) ↔ X.Link upper lower q j := by
+  refine (dom_root_iff_exists_link (T := twoTier) (j := upper) (by decide)).trans
+    ⟨fun ⟨p, hp, h⟩ ↦ ?_, fun h ↦ ⟨j, .refl, h.symm⟩⟩
+  obtain rfl := (dom_root_root_iff (T := twoTier)).1 hp
+  exact h.symm
 
 /-- On two tiers, a slot bears the labels of the autosegments linked to it. -/
 theorem mem_melody_twoTier_upper_iff : a ∈ X.melody twoTier j upper ↔ X.SurfacesWith a j := by
-  simp only [mem_melody_iff_exists_dominates, dominates_twoTier_upper_iff, SurfacesWith]
+  exact mem_melody_iff_exists_dom.trans
+    (exists_congr fun _ ↦ and_congr_left fun _ ↦ dom_twoTier_upper_iff)
 
 /-- A primitive bears its melody. -/
 theorem melody_primitive {as : List α} {b : β} : (primitive as b).melody twoTier 0 upper = as := by
   have h : ((primitive as b).word upper).zipIdx.filter
-      (fun x ↦ (primitive as b).Dominates twoTier 0 upper x.2) =
+      (fun x ↦ (primitive as b).Dom twoTier (twoTier.root, 0) (upper, x.2)) =
       ((primitive as b).word upper).zipIdx :=
-    List.filter_eq_self.2 fun x hx ↦ decide_eq_true (dominates_twoTier_upper_iff.2
+    List.filter_eq_self.2 fun x hx ↦ decide_eq_true (dom_twoTier_upper_iff.2
       (link_primitive.2 ⟨by simpa using List.snd_lt_of_mem_zipIdx hx, rfl⟩))
   rw [melody, h, List.zipIdx_map_fst]
   rfl
@@ -74,6 +71,5 @@ theorem melody_prod_map_primitive {S : Type*} (as : S → List α) (b : S → β
     {k : ℕ} (hk : k < w.length) :
     (w.map fun s ↦ primitive (as s) (b s)).prod.melody twoTier k upper = as w[k] :=
   (melody_prod_map twoTier _ (fun _ ↦ rfl) hk).trans melody_primitive
-
 
 end Autosegmental.AR

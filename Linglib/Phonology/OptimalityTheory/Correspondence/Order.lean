@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.Monotone.Monovary
+public import Linglib.Core.Order.SetRel
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Basic
 public import Mathlib.Order.Hom.Set
 public import Mathlib.Order.Interval.Set.OrdConnected
@@ -21,6 +22,10 @@ correspondence to preserve precedence, so that its pairs are a chain in the prod
 the two structures correspond. A correspondence that violates none of MAX, DEP, INTEGRITY,
 UNIFORMITY and LINEARITY is the graph of an order isomorphism
 (`Correspondence.isFaithful_iff_exists_orderIso`).
+
+LINEARITY is not preserved by composition in general: coalescence followed by breaking can
+reverse precedence. It is preserved when the first correspondence does not coalesce or the second
+does not break (`Correspondence.linearityViol_comp_eq_zero`).
 
 ## Implementation notes
 
@@ -75,6 +80,15 @@ theorem linearityViol_eq_zero_iff_of_graph {R : Correspondence ι κ} {f : ι �
   rw [linearityViol_eq_zero_iff, hf, isChain_iff_monovaryOn, monotone_iff_forall_lt]
   exact ⟨fun h i i' hlt ↦ h (i := (i, f i)) rfl (j := (i', f i')) rfl hlt,
     fun h ⟨_, _⟩ hi ⟨_, _⟩ hi' hlt ↦ hi ▸ hi' ▸ h hlt⟩
+
+/-- A composite of two correspondences that satisfy LINEARITY satisfies it, provided the first
+does not coalesce or the second does not break. -/
+theorem linearityViol_comp_eq_zero [Fintype κ] [LinearOrder μ] {R : Correspondence ι κ}
+    {S : Correspondence κ μ} (hR : R.linearityViol = 0) (hS : S.linearityViol = 0)
+    (h : R.uniformityViol = 0 ∨ S.integrityViol = 0) : (R.comp S).linearityViol = 0 := by
+  rw [linearityViol_eq_zero_iff] at *
+  rw [uniformityViol_eq_zero_iff, integrityViol_eq_zero_iff] at h
+  exact rel_comp R S ▸ hR.relComp hS h
 
 end Linearity
 

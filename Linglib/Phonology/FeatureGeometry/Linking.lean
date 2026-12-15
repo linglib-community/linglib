@@ -341,24 +341,24 @@ theorem link_ofSpec_parent_iff {t : Option (N ⊕ F)} (ht : t ≠ none) :
 
 variable [Fintype N]
 
-theorem mem_descendants_node (s : F → Option β) : ∀ (n : ℕ) (c : N), Order.pred^[n] c = ⊥ →
-    (c = ⊥ ∨ Bears node s c) → ((some (.inl c) : Option (N ⊕ F)), 0) ∈
-      (ofSpec node s).descendants (tiers node) (n + 1) (none, 0)
-  | 0, c, h, _ => by
+/-- The slot of the representation of a specification dominates the nodes the specification
+bears. -/
+theorem dom_ofSpec_node (s : F → Option β) {c : N} (hc : c = ⊥ ∨ Bears node s c) :
+    (ofSpec node s).Dom (tiers node) (none, 0) (some (.inl c), 0) := by
+  obtain ⟨n, h⟩ := (bot_le (a := c)).exists_pred_iterate
+  induction n generalizing c with
+  | zero =>
     obtain rfl : c = ⊥ := h
-    refine AR.mem_descendants_succ_of_mem_children (AR.mem_descendants_self 0 _)
-      (AR.mem_children.2 ⟨parent_bot, Option.some_ne_none _, ?_⟩)
+    refine .single (AR.mem_children.2 ⟨parent_bot, Option.some_ne_none _, ?_⟩)
     have := (link_ofSpec_node_iff (node := node) (s := s) (a := ⊥)).2 (.inl rfl)
     rwa [parent_bot] at this
-  | n + 1, c, h, hc => by
+  | succ n ih =>
     by_cases hbot : c = ⊥
     · subst hbot
-      exact AR.descendants_subset_succ _ _
-        (mem_descendants_node s n ⊥ (Function.iterate_fixed Order.pred_bot n) (.inl rfl))
+      exact ih (.inl rfl) (Function.iterate_fixed Order.pred_bot n)
     · have hb : Bears node s c := hc.resolve_left hbot
-      have ih := mem_descendants_node s n (Order.pred c)
-        (by rwa [Function.iterate_succ_apply] at h) (.inr (hb.of_le (Order.pred_le c)))
-      refine AR.mem_descendants_succ_of_mem_children ih
+      refine (ih (.inr (hb.of_le (Order.pred_le c)))
+        (by rwa [Function.iterate_succ_apply] at h)).tail
         (AR.mem_children.2 ⟨parent_node hbot, Option.some_ne_none _, ?_⟩)
       have := (link_ofSpec_node_iff (node := node) (s := s) (a := c)).2 (.inr hb)
       rwa [parent_node hbot] at this
@@ -369,7 +369,7 @@ theorem mem_melody_ofSpec_iff :
       if (node f).isSome then (s f).toList else [] := rfl
   constructor
   · intro h
-    obtain ⟨q, -, hb⟩ := AR.mem_melody_iff_exists_dominates.1 h
+    obtain ⟨q, -, hb⟩ := AR.mem_melody_iff_exists_dom.1 h
     rw [hword] at hb
     split_ifs at hb with hf
     · exact ⟨hf, Option.mem_toList.1 (List.mem_of_getElem? hb)⟩
@@ -377,23 +377,18 @@ theorem mem_melody_ofSpec_iff :
   · rintro ⟨hf, hs⟩
     obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hf
     have hb : Bears node s c := bears_of_isSome hc (by rw [hs]; rfl) le_rfl
-    obtain ⟨n, hn, hpn⟩ :=
-      Function.exists_iterate_eq_lt_card Order.pred (bot_le (a := c)).exists_pred_iterate
     have hchild : ((some (.inr f) : Option (N ⊕ F)), 0) ∈
         (ofSpec node s).children (tiers node) (some (.inl c), 0) :=
       AR.mem_children.2 ⟨by show tierParent node (some (.inr f)) = _; simp [tierParent, hc],
         Option.some_ne_none _,
         AR.link_fromRel.2 ⟨by simp, List.length_pos_iff.2 (word_ofSpec_node_ne_nil.2 (.inr hb)),
           by simp [tierWord, hf, hs], .inl ⟨by simp [tierParent, hc], Option.some_ne_none _⟩⟩⟩
-    refine AR.mem_melody_iff_exists_dominates.2 ⟨0, AR.descendants_mono ?_ _
-      (AR.mem_descendants_succ_of_mem_children (mem_descendants_node s n c hpn (.inr hb)) hchild),
-      by simp [hword, hf, hs]⟩
-    rw [Fintype.card_option, Fintype.card_sum]
-    omega
+    exact AR.mem_melody_iff_exists_dom.2
+      ⟨0, (dom_ofSpec_node s (.inr hb)).tail hchild, by simp [hword, hf, hs]⟩
 
 /-- The representation of a specification bears a slot. -/
 theorem mem_melody_ofSpec_slot : PUnit.unit ∈ (ofSpec node s).melody (tiers node) 0 none :=
-  AR.mem_melody_iff_exists_dominates.2 ⟨0, AR.mem_descendants_self _ _, rfl⟩
+  AR.mem_melody_iff_exists_dom.2 ⟨0, .refl, rfl⟩
 
 /-- The slot of the representation of a specification bears the nodes the specification
 bears. -/
@@ -402,17 +397,12 @@ theorem mem_melody_ofSpec_node_iff :
       a = ⊥ ∨ Bears node s a := by
   constructor
   · intro h
-    obtain ⟨q, -, hb⟩ := AR.mem_melody_iff_exists_dominates.1 h
+    obtain ⟨q, -, hb⟩ := AR.mem_melody_iff_exists_dom.1 h
     exact word_ofSpec_node_ne_nil.1 (List.ne_nil_of_length_pos
       (Nat.zero_lt_of_lt (List.getElem?_eq_some_iff.1 hb).1))
   · intro h
     have hword : (ofSpec node s).word (some (.inl a)) = [PUnit.unit] := ite_eq_left h
-    obtain ⟨n, hn, hpn⟩ :=
-      Function.exists_iterate_eq_lt_card Order.pred (bot_le (a := a)).exists_pred_iterate
-    refine AR.mem_melody_iff_exists_dominates.2
-      ⟨0, AR.descendants_mono ?_ _ (mem_descendants_node s n a hpn h), by rw [hword]; rfl⟩
-    rw [Fintype.card_option, Fintype.card_sum]
-    omega
+    exact AR.mem_melody_iff_exists_dom.2 ⟨0, dom_ofSpec_node s h, by rw [hword]; rfl⟩
 
 /-- The labels the slots of a realized word bear give back its segments. -/
 theorem mem_melody_ofWord_iff :

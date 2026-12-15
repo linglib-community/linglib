@@ -17,9 +17,8 @@ are the positions of the representation, a position dominates the positions that
 lines lead to, `AR.Dom`, and one position precedes another when both stand on one tier and the
 first is earlier. Positions on different tiers stand in no precedence.
 
-The tokens a slot dominates in `AR.Dominates` are those below it in the structure
-(`dominates_iff_dom`). No Crossing of the structure gives the No-Crossing Constraint between each
-tier and the tier it hangs from (`isChain_lines_of_noCrossing_toStructure`).
+No Crossing of the structure gives the No-Crossing Constraint between each tier and the tier it
+hangs from (`isChain_lines_of_noCrossing_toStructure`).
 
 ## Implementation notes
 
