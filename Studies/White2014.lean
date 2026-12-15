@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Order.SupClosed
 public import Linglib.Semantics.Events.Closure
+public import Linglib.Semantics.Modality.Actuality
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Data.Examples.White2014
 
@@ -30,7 +31,7 @@ The attitude's memory relation and the modal's best worlds are accessibility rel
 event arguments ([kratzer-1996], [hacquard-2009]); the compound event is the join of its
 parts, and actual events are closed under parts and joins. The step from an actual event
 described as a VP-event in the accessible worlds to its being a VP-event in the actual world
-is the hypothesis `EventDescriptionPreserved`, with events persisting into accessible worlds.
+is the hypothesis that descriptions are preserved, with events persisting into accessible worlds.
 The *again* modification facts of the restructuring test and the coordination data are
 recorded as examples only.
 
@@ -64,6 +65,9 @@ theorem modalized_infinitival_not_finite :
 
 section Semantics
 
+open Actuality
+open scoped SetRel
+
 variable {W E : Type*}
 
 /-- The attitude (19): the proposition holds in every world the memory event gives access
@@ -92,49 +96,42 @@ theorem restructure_attitude_cMod (mem : E → W → Set W) (best : W → Set W)
         ∀ w' ∈ mem e₁ w, ∀ w'' ∈ best w', vp w'' e₂ :=
   Iff.rfl
 
-variable (occurs : W → E → Prop)
+variable (O : SetRel E W)
 
 /-- (30): *Bo remembered to VP*, with matrix aspect binding the compound event in the
 evaluation world. -/
 def rememberedTo (mem : E → W → Set W) (best : W → Set W) (vp : W → E → Prop) (w : W) :
     Prop :=
-  ∃ e₀, occurs w e₀ ∧ restructure (attitude mem) (cMod best vp) w e₀
+  ∃ e₀, e₀ ~[O] w ∧ restructure (attitude mem) (cMod best vp) w e₀
 
 /-- (24): *Bo remembered that he VPed*, whose complement closes its own event. -/
 def rememberedThat (mem : E → W → Set W) (vp : W → E → Prop) (w : W) (e : E) : Prop :=
   attitude mem (Event.closure vp) w e
 
-/-- Preservation of event description: an event occurring in two worlds is described by the
-same predicate in both. -/
-def EventDescriptionPreserved (vp : W → E → Prop) : Prop :=
-  ∀ e w w', occurs w e → occurs w' e → vp w e → vp w' e
-
 /-- Events persist into the accessible worlds. -/
-def Persists (acc : W → Set W) : Prop := ∀ e w w', occurs w e → w' ∈ acc w → occurs w' e
+def Persists (acc : W → Set W) : Prop := ∀ e w w', e ~[O] w → w' ∈ acc w → e ~[O] w'
 
-variable {occurs} {mem : E → W → Set W} {best : W → Set W} {vp : W → E → Prop}
+variable {O} {mem : E → W → Set W} {best : W → Set W} {vp : W → E → Prop}
 
-theorem actuality (hpart : ∀ w, IsLowerSet {e | occurs w e})
-    (hped : EventDescriptionPreserved occurs vp)
-    (hmem : Persists occurs fun w ↦ ⋃ e, mem e w) (hbest : Persists occurs best)
+theorem actuality (hpart : ∀ w, IsLowerSet {e | e ~[O] w}) (hP : Preserved O vp)
+    (hmem : Persists O fun w ↦ ⋃ e, mem e w) (hbest : Persists O best)
     (hne : ∀ e w, ∃ w' ∈ mem e w, (best w').Nonempty) {w : W}
-    (h : rememberedTo occurs mem best vp w) : ∃ e, occurs w e ∧ vp w e := by
+    (h : rememberedTo O mem best vp w) : ∃ e, e ~[O] w ∧ vp w e := by
   obtain ⟨e₀, he₀, e₁, e₂, rfl, hatt⟩ := h
   obtain ⟨w', hw', w'', hw''⟩ := hne e₁ w
-  have he₂ : occurs w e₂ := hpart w le_sup_right he₀
-  have hocc' : occurs w' e₂ := hmem e₂ w w' he₂ (Set.mem_iUnion.mpr ⟨e₁, hw'⟩)
-  exact ⟨e₂, he₂, hped e₂ w'' w (hbest e₂ w' w'' hocc' hw'') he₂ (hatt w' hw' w'' hw'')⟩
+  have he₂ : e₂ ~[O] w := hpart w le_sup_right he₀
+  have hocc' : e₂ ~[O] w' := hmem e₂ w w' he₂ (Set.mem_iUnion.mpr ⟨e₁, hw'⟩)
+  exact ⟨e₂, he₂, preserved_iff.1 hP e₂ w he₂
+    ⟨w'', hbest e₂ w' w'' hocc' hw'', hatt w' hw' w'' hw''⟩⟩
 
 /-- With negation above aspect, an actual VP-event is excluded given an actual memory event (31). -/
-theorem negated_actuality (hjoin : ∀ w, SupClosed {e | occurs w e})
-    (hped : EventDescriptionPreserved occurs vp)
-    (hmem : Persists occurs fun w ↦ ⋃ e, mem e w) (hbest : Persists occurs best) {w : W}
-    {e₁ : E} (he₁ : occurs w e₁) (h : ¬ rememberedTo occurs mem best vp w) :
-    ¬ ∃ e, occurs w e ∧ vp w e := by
+theorem negated_actuality (hjoin : ∀ w, SupClosed {e | e ~[O] w}) (hP : Preserved O vp)
+    (hmem : Persists O fun w ↦ ⋃ e, mem e w) (hbest : Persists O best) {w : W}
+    {e₁ : E} (he₁ : e₁ ~[O] w) (h : ¬ rememberedTo O mem best vp w) :
+    ¬ ∃ e, e ~[O] w ∧ vp w e := by
   rintro ⟨e₂, he₂, hvp⟩
   exact h ⟨e₁ ⊔ e₂, hjoin w he₁ he₂, e₁, e₂, rfl, fun w' hw' w'' hw'' ↦
-    hped e₂ w w'' he₂
-      (hbest e₂ w' w'' (hmem e₂ w w' he₂ (Set.mem_iUnion.mpr ⟨e₁, hw'⟩)) hw'') hvp⟩
+    hP he₂ (hbest e₂ w' w'' (hmem e₂ w w' he₂ (Set.mem_iUnion.mpr ⟨e₁, hw'⟩)) hw'') hvp⟩
 
 /-- No actuality entailment with a finite complement (32): the remembered content can hold
 while no VP-event is actual. -/

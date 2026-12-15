@@ -374,7 +374,7 @@
         "judgment": "acceptable"
       },
       {
-        "name": "root: John managed to take the train, but it is possible he didn't",
+        "name": "root",
         "judgment": "unacceptable"
       }
     ],
@@ -811,7 +811,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: it was necessary, last night, given what Mary knew, that she took the train",
+        "name": "epistemic",
         "judgment": "unacceptable"
       }
     ],
@@ -844,7 +844,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: Mary being nice was compatible with what John came to know",
+        "name": "epistemic",
         "judgment": "acceptable"
       }
     ],
@@ -877,7 +877,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: Mary being nice was compatible with what John came to know",
+        "name": "epistemic",
         "judgment": "acceptable"
       }
     ],

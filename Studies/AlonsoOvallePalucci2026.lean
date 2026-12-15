@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aspect.Viewpoint.Basic
+public import Linglib.Semantics.Modality.Actuality
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.Counterpart
 public import Linglib.Data.Examples.AlonsoOvallePalucci2026
@@ -54,6 +54,7 @@ does.
 
 * [alonso-ovalle-palucci-2026]
 * [kratzer-2013]
+* [hacquard-2009]
 * [hill-2024]
 -/
 
@@ -152,6 +153,14 @@ theorem Have.let (hF : M.Factive F) (h : M.Have F A P x t e) : M.Let F A P x t e
 theorem let_of_outcome (hF : M.Factive F) (hx : x ≤ e) (h : M.Outcome A P t e (M.world e)) :
     M.Let F A P x t e :=
   ⟨hx, M.world e, hF rfl, h⟩
+
+/-- What was let happen did happen if its description is preserved across the worlds that contain
+counterparts of the anchor, as the description of an outcome need not be. -/
+theorem Let.outcome
+    (hP : Actuality.Preserved (M.counterpart ○ M.world.graph) fun v e ↦ M.Outcome A P t e v)
+    (h : M.Let F A P x t e) : M.Outcome A P t e (M.world e) :=
+  let ⟨v, hv, ho⟩ := h.2
+  hP.of_diamond (R := M.domain F) ⟨e, M.counterpart.rfl, rfl⟩ ⟨v, hv, hv.1, ho⟩
 
 /-! ### Scope -/
 
