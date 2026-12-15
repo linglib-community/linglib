@@ -39,7 +39,9 @@ monotone iff the weight of each constraint `p` that can be violated exceeds
 `∑ q > p, m q • w (σ q)`, the penalty of every violation the constraints below it can incur. The
 exponential weighting in base `m + 1`, which gives the constraint of rank `p` the weight
 `(m + 1) ^ (n - 1 - p)`, meets this for the bound `m` on every constraint by the geometric sum,
-and so has the same language as the ranking on such tableaux.
+and so has the same language as the ranking on such tableaux. The marks of a system with finitely
+many inputs are bounded, so the language of each of its rankings is the weighted language of a
+positive weighting in `ℕ`.
 
 With weights in a linearly ordered group, the condition holds at every bound iff the weights are
 positive and each lies in a lower Archimedean class than the weights of the constraints ranked
@@ -54,7 +56,8 @@ obstruents, but devoice a voiced geminate in a word with another voiced obstruen
 lets faithfulness beat each markedness constraint alone also lets it beat both together. So even
 in a system whose marks are at most one, where the language of every ranking is the language of
 its exponential weighting in base two, some positive weighting gives a language that no ranking
-gives.
+gives: the languages of the rankings are a proper part of the languages of the positive
+weightings.
 
 ## Main definitions
 
@@ -77,6 +80,8 @@ gives.
   language of its lexicographic weighting.
 * `ConstraintSystem.weightedLanguage_expWeighting`: in a base above every mark, the weighted
   language of the exponential weighting is the language of the ranking.
+* `ConstraintSystem.exists_weightedLanguage_eq_language`: with finitely many inputs, the language
+  of each ranking is the weighted language of a positive weighting in `ℕ`.
 * `Ranking.Enumeration.exists_argmin_ne_optimal`: no weighting in an Archimedean monoid selects the
   optimal candidates of every tableau under a ranking of two or more constraints.
 * `ConstraintSystem.exists_weightedLanguage_ne_language`: a gang effect gives a weighted language
@@ -435,12 +440,25 @@ theorem weightedLanguage_lexWeighting (S : ConstraintSystem I O ι) (r : Ranking
     S.weightedLanguage r.lexWeighting = S.language r :=
   funext fun _ ↦ r.argmin_lexWeighting _ _
 
-/-- The weighted language of the exponential weighting of a ranking, in a base above every mark of
-an input's candidates, is the language of the ranking at that input. -/
+/-- In a base above every mark of the system's candidates, the weighted language of the
+exponential weighting of a ranking is the language of the ranking. -/
 theorem weightedLanguage_expWeighting (S : ConstraintSystem I O ι) (r : Ranking.Enumeration ι n)
-    {i : I} {m : ℕ} (hm : ∀ o ∈ S.gen i, ∀ k, S.marks i o k ≤ m) :
-    S.weightedLanguage (r.expWeighting (m + 1)) i = S.language r i :=
-  r.argmin_expWeighting hm
+    {m : ℕ} (hm : ∀ i, ∀ o ∈ S.gen i, ∀ k, S.marks i o k ≤ m) :
+    S.weightedLanguage (r.expWeighting (m + 1)) = S.language r :=
+  funext fun i ↦ r.argmin_expWeighting (hm i)
+
+/-- In a system with finitely many inputs, the language of each ranking is the weighted language
+of a positive weighting in `ℕ`. -/
+theorem exists_weightedLanguage_eq_language [Finite I] (S : ConstraintSystem I O ι)
+    (r : Ranking.Enumeration ι n) :
+    ∃ w : ι → ℕ, (∀ k, 0 < w k) ∧ S.weightedLanguage w = S.language r := by
+  have := Fintype.ofFinite I
+  -- the greatest mark of the system
+  let m := univ.sup fun i ↦ (S.gen i).sup fun o ↦ univ.sup (S.marks i o)
+  refine ⟨r.expWeighting (m + 1), fun k ↦ pow_pos m.succ_pos _,
+    S.weightedLanguage_expWeighting r fun i o ho k ↦ ?_⟩
+  exact (le_sup (mem_univ k)).trans <| (le_sup (f := fun o ↦ univ.sup (S.marks i o)) ho).trans <|
+    le_sup (f := fun i ↦ (S.gen i).sup fun o ↦ univ.sup (S.marks i o)) (mem_univ i)
 
 /-- Two constraints can gang up on a third of greater weight: some system whose marks are at most
 one has, under a positive weighting, a weighted language that is the language of no ranking
