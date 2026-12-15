@@ -34,6 +34,7 @@ bundles are compatible.
 * `Dimension`: person, number, gender, case or definiteness.
 * `Feature`: a feature of a bundle, with its dimension `Feature.dimension`.
 * `Features`: the agreement features of an element, a value or none for each feature.
+* `Features.toPart`: the family of partial values a bundle names, along which bundles are ordered.
 * `Features.index x`: the restriction of `x` to the φ-features.
 * `Features.PhiCompat x y`: `x` and `y` agree in φ-features.
 * `Features.of`: the bundle specifying the named values and nothing else.
@@ -60,7 +61,8 @@ the exclusive are values of person in the classification the dimensions follow. 
 of its own in the bundle so that a bundle is one partial function.
 
 A bundle stores an option at each feature, so that bundles are compared and printed, and its
-order is that of the partial values the options name.
+order, least bundle and meet are those of the partial values the options name, pulled back along
+`Features.toPart`.
 
 Bundles are borne by pronouns and nominals as well as by agreement targets, and are spelled out
 by morphology, so the file stands with the feature inventories, below the agreement and the
@@ -127,56 +129,56 @@ variable {x y : Features}
 
 instance : DecidableEq Features := inferInstanceAs (DecidableEq ((f : Feature) → Option f.Value))
 
-/-- Bundles are ordered by extension: `x ≤ y` when `y` has every value that `x` has. -/
-instance : LE Features := ⟨fun x y ↦ ∀ f a, x f = some a → y f = some a⟩
+/-- The family of partial values a bundle names. -/
+def toPart (x : Features) : ∀ f : Feature, Part f.Value := fun f ↦ x f
+
+theorem toPart_injective : Function.Injective toPart := fun _ _ h ↦
+  funext fun f ↦ Part.ofOption_injective (congrFun h f)
+
+/-- Bundles are ordered by extension, the order of the partial values they name. -/
+instance : PartialOrder Features := PartialOrder.lift toPart toPart_injective
 
 /-- One bundle extends another when it has every value the other has. -/
-theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a := Iff.rfl
+theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a := by
+  show (∀ f, ∀ a ∈ (x f : Part f.Value), a ∈ (y f : Part f.Value)) ↔ _
+  simp only [Part.mem_coe, Option.mem_def]
 
 theorem le_iff_forall_eq_none_or : x ≤ y ↔ ∀ f, x f = none ∨ x f = y f :=
-  forall_congr' fun f ↦ by cases x f <;> simp [eq_comm]
+  le_iff.trans <| forall_congr' fun f ↦ by cases x f <;> simp [eq_comm]
 
 instance : DecidableLE Features := fun _ _ ↦ decidable_of_iff _ le_iff_forall_eq_none_or.symm
 
-instance : PartialOrder Features where
-  le_refl _ _ _ := id
-  le_trans _ _ _ h h' f a ha := h' f a (h f a ha)
-  le_antisymm x y h h' := funext fun f ↦ by
-    rcases le_iff_forall_eq_none_or.1 h f with hx | hx
-    · rcases le_iff_forall_eq_none_or.1 h' f with hy | hy
-      exacts [hx.trans hy.symm, hy.symm]
-    · exact hx
-
 instance : DecidableLT Features := decidableLTOfDecidableLE
 
-instance : OrderBot Features where
-  bot := fun _ ↦ none
-  bot_le _ := le_iff.2 fun _ _ h ↦ nomatch h
+instance : Bot Features := ⟨fun _ ↦ none⟩
 
 @[simp] theorem bot_apply (f : Feature) : (⊥ : Features) f = none := rfl
 
-/-- The meet of two bundles has the values on which they agree. -/
-instance : SemilatticeInf Features where
-  inf x y := fun f ↦ if x f = y f then x f else none
-  inf_le_left x y := le_iff.2 fun f a h ↦ by
-    change (if x f = y f then x f else none) = some a at h
-    split at h <;> simp_all
-  inf_le_right x y := le_iff.2 fun f a h ↦ by
-    change (if x f = y f then x f else none) = some a at h
-    split at h <;> simp_all
-  le_inf x y z hxy hxz := le_iff.2 fun f a h ↦
-    show (if y f = z f then y f else none) = some a by
-      simp [le_iff.1 hxy f a h, le_iff.1 hxz f a h]
+theorem toPart_bot : toPart ⊥ = ⊥ := rfl
+
+instance : OrderBot Features := OrderBot.lift toPart (fun _ _ ↦ id) toPart_bot
+
+instance : Min Features := ⟨fun x y f ↦ if x f = y f then x f else none⟩
 
 theorem inf_apply (x y : Features) (f : Feature) :
     (x ⊓ y) f = if x f = y f then x f else none := rfl
 
+theorem toPart_inf (x y : Features) : toPart (x ⊓ y) = toPart x ⊓ toPart y := by
+  funext f
+  refine Part.ext fun a ↦ ?_
+  simp only [toPart, inf_apply, Pi.inf_apply, Part.mem_inf, Part.mem_coe, Option.mem_def]
+  split_ifs with h
+  · simp [h]
+  · exact ⟨fun h' ↦ (nomatch h'), fun ⟨hx, hy⟩ ↦ h (hx.trans hy.symm)⟩
+
+/-- The meet of two bundles has the values on which they agree. -/
+instance : SemilatticeInf Features :=
+  toPart_injective.semilatticeInf toPart Iff.rfl Iff.rfl toPart_inf
+
 /-- Bundles under extension are the families of partial values. -/
 noncomputable def toPartOrderIso : Features ≃o ∀ f : Feature, Part f.Value where
   toEquiv := Equiv.piCongrRight fun _ ↦ Part.equivOption.symm
-  map_rel_iff' {x y} :=
-    show (∀ f, ∀ a ∈ (x f : Part f.Value), a ∈ (y f : Part f.Value)) ↔ _ by
-      simp only [Part.mem_coe, Option.mem_def]; rfl
+  map_rel_iff' := Iff.rfl
 
 @[simp] theorem toPartOrderIso_apply (x : Features) (f : Feature) :
     toPartOrderIso x f = ↑(x f) := rfl
