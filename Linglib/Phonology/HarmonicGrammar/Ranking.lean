@@ -128,6 +128,7 @@ theorem penalty_apply (σ : Ranking.Enumeration ι n) (w : ι → M) (v : Lex (F
     σ.penalty w v = ∑ p, ofLex v p • w (σ p) :=
   rfl
 
+@[simp]
 theorem penalty_single (σ : Ranking.Enumeration ι n) (w : ι → M) (p : Fin n) (k : ℕ) :
     σ.penalty w (toLex (Pi.single p k)) = k • w (σ p) :=
   Fintype.linearCombination_apply_single ℕ (w ∘ σ) p k
@@ -149,12 +150,10 @@ variable [Fintype ι] [AddCommMonoid M]
 least penalty are the optimal candidates. -/
 theorem argmin_eq_optimal_of_strictMonoOn [Preorder M] [DecidableLE M]
     (σ : Ranking.Enumeration ι n) {w : ι → M} {T : Tableau C ι} {s : Finset C}
-    {t : Set (Lex (Fin n → ℕ))} (h : StrictMonoOn (σ.penalty w) t)
-    (hs : ∀ c ∈ s, σ.profile T c ∈ t) :
-    s.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T s := by
-  ext c
-  simp only [optimal, mem_argmin, ← penalty_profile σ w T]
-  exact and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ h.le_iff_le (hs c hc) (hs d hd)
+    (h : StrictMonoOn (σ.penalty w) (σ.profile T '' s)) :
+    s.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T s :=
+  argmin_eq_argmin_of_le_iff fun c hc d hd ↦ by
+    simpa only [← penalty_profile σ w T] using h.le_iff_le ⟨d, hd, rfl⟩ ⟨c, hc, rfl⟩
 
 /-- Where the penalty is not strictly monotone on a set of profiles, some tableau of two candidates
 with profiles in the set has different candidates of least penalty and optimal candidates. -/
@@ -240,7 +239,7 @@ theorem strictMonoOn_penalty_iff [IsOrderedCancelAddMonoid M] (σ : Ranking.Enum
   have hpu : σ.penalty w (toLex u) = m • ∑ q > p, w (σ q) := by
     rw [penalty_apply, smul_sum, ← filter_lt_eq_Ioi, sum_filter]
     exact sum_congr rfl fun q _ ↦ by simp [u, ite_smul]
-  simpa [hpu, penalty_single] using h hu hp hlt
+  simpa [hpu] using h hu hp hlt
 
 end Bounded
 
@@ -254,7 +253,8 @@ theorem forall_le_argmin_eq_optimal_iff [AddCommMonoid M] [LinearOrder M]
         univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
       ∀ p, m • ∑ q > p, w (σ q) < w (σ p) := by
   rw [← strictMonoOn_penalty_iff σ w hm]
-  refine ⟨fun h ↦ ?_, fun h T hT ↦ σ.argmin_eq_optimal_of_strictMonoOn h fun c _ p ↦ hT c _⟩
+  refine ⟨fun h ↦ ?_, fun h T hT ↦ σ.argmin_eq_optimal_of_strictMonoOn
+    (h.mono (Set.image_subset_iff.2 fun c _ p ↦ hT c _))⟩
   by_contra h'
   obtain ⟨T, hT, hne⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn h'
   exact hne (h T fun c i ↦ by simpa using hT c (σ.symm i))
@@ -322,8 +322,7 @@ theorem forall_argmin_eq_optimal_iff [Fintype ι] (σ : Ranking.Enumeration ι n
         univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
       (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
   rw [← strictMono_penalty_iff]
-  refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)
-    fun _ _ ↦ Set.mem_univ _⟩
+  refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)⟩
   by_contra h'
   obtain ⟨T, -, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn (t := Set.univ)
     fun h ↦ h' (strictMonoOn_univ.1 h)
@@ -349,10 +348,8 @@ theorem penalty_lexWeighting (σ : Ranking.Enumeration ι n) :
 candidates. -/
 theorem argmin_lexWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) (T : Tableau C ι)
     (s : Finset C) :
-    s.argmin (fun c ↦ Fintype.linearCombination ℕ σ.lexWeighting (T c)) = σ.optimal T s := by
-  refine σ.argmin_eq_optimal_of_strictMonoOn (t := Set.univ) ?_ fun _ _ ↦ Set.mem_univ _
-  rw [penalty_lexWeighting]
-  exact fun _ _ _ _ h ↦ h
+    s.argmin (fun c ↦ Fintype.linearCombination ℕ σ.lexWeighting (T c)) = σ.optimal T s :=
+  σ.argmin_eq_optimal_of_strictMonoOn <| penalty_lexWeighting σ ▸ strictMono_id.strictMonoOn _
 
 /-! ### The exponential weighting -/
 
@@ -376,8 +373,8 @@ theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Ta
     {s : Finset C} {m : ℕ} (hm : ∀ c ∈ s, ∀ i, T c i ≤ m) :
     s.argmin (fun c ↦ Fintype.linearCombination ℕ (σ.expWeighting (m + 1)) (T c)) =
       σ.optimal T s :=
-  σ.argmin_eq_optimal_of_strictMonoOn (t := {v | ∀ p, ofLex v p ≤ m})
-    (strictMonoOn_sum_nsmul_of_lt (nsmul_sum_expWeighting_lt σ m)) fun c hc p ↦ hm c hc (σ p)
+  σ.argmin_eq_optimal_of_strictMonoOn <| (strictMonoOn_sum_nsmul_of_lt
+    (nsmul_sum_expWeighting_lt σ m)).mono (Set.image_subset_iff.2 fun c hc p ↦ hm c hc (σ p))
 
 /-! ### Weightings in an Archimedean monoid -/
 

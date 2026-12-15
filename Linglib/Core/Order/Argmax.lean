@@ -31,6 +31,8 @@ Option α`; the set-valued form is the natural companion of `Finset.max'` and
   element.
 * `argmax_nonempty` — nonempty on nonempty input, in a total preorder.
 * `argmax_subset_argmax_comp` — a monotone rescaling keeps every maximizer.
+* `argmax_eq_argmax_of_le_iff` — the argmax set depends only on the preorder the score
+  induces.
 * `argmax_comp_strictMono` — invariance under strictly monotone rescaling.
 * `argmin_argmin` — minimizing `g` over the minimizers of `f` minimizes `(f, g)`
   lexicographically.
@@ -87,10 +89,13 @@ theorem argmax_subset_argmax_comp [Preorder γ] [DecidableLE γ] {g : β → γ}
     s.argmax f ⊆ s.argmax (g ∘ f) := fun _ ha ↦
   mem_argmax.2 ⟨(mem_argmax.1 ha).1, fun b hb ↦ hg ((mem_argmax.1 ha).2 b hb)⟩
 
-theorem argmin_eq_argmax_of_le_iff [Preorder γ] [DecidableLE γ] {f' : α → γ}
-    (h : ∀ a ∈ s, ∀ b ∈ s, f a ≤ f b ↔ f' b ≤ f' a) : s.argmin f = s.argmax f' := by
-  ext a; simp only [mem_argmin, mem_argmax]
-  exact and_congr_right fun ha ↦ forall₂_congr fun b hb ↦ h a ha b hb
+/-- The argmax set depends on the score only through the preorder it induces on `s`. -/
+@[to_dual /-- The argmin set depends on the score only through the preorder it induces on `s`. -/]
+theorem argmax_eq_argmax_of_le_iff [Preorder γ] [DecidableLE γ] {f' : α → γ}
+    (h : ∀ a ∈ s, ∀ b ∈ s, f a ≤ f b ↔ f' a ≤ f' b) : s.argmax f = s.argmax f' := by
+  ext a
+  simp only [mem_argmax]
+  exact and_congr_right fun ha ↦ forall₂_congr fun b hb ↦ h b hb a ha
 
 theorem mem_argmax_comp_surjective {α' : Type*} [Fintype α] [Fintype α']
     {e : α → α'} (he : Function.Surjective e) (φ : α' → β) {a : α} :
@@ -221,9 +226,8 @@ theorem argmax_eq_argmax_of_support [Zero β] {t : Finset α} (hts : t ⊆ s) (h
 /-- The argmax set is invariant under strictly monotone rescaling of the
 score — inverse-temperature changes do not move the argmax. -/
 theorem argmax_comp_strictMono {g : β → γ} (hg : StrictMono g) :
-    s.argmax (g ∘ f) = s.argmax f := by
-  ext a
-  simp only [mem_argmax, Function.comp_apply, hg.le_iff_le]
+    s.argmax (g ∘ f) = s.argmax f :=
+  argmax_eq_argmax_of_le_iff fun _ _ _ _ ↦ hg.le_iff_le
 
 theorem mem_argmax_pi_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Y : ι → Type*} [∀ i, Fintype (Y i)] {K : Type*} [AddCommMonoid K]
