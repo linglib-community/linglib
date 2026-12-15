@@ -12,6 +12,9 @@ public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Algebra.Order.Archimedean.Class
 public import Mathlib.Algebra.Order.Group.PiLex
 public import Mathlib.Algebra.Order.Module.Equiv
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Rankings as weightings
@@ -37,11 +40,12 @@ so that no multiple of a lower weight reaches it. A ranking is thus a weighting 
 in distinct Archimedean classes, ordered by rank. In an Archimedean monoid, such as the reals, the
 penalty of two or more constraints is never strictly monotone.
 
-Bounded marks escape this. When every candidate violates each constraint fewer than `B` times,
-the exponential weighting in base `B`, which gives the constraint of rank `p` the weight
-`B ^ (n - 1 - p)`, has the same language as the ranking. Its penalty reads a profile as a numeral
-in base `B`, the most dominant constraint the most significant digit, and is strictly monotone on
-profiles below `B`.
+Bounded marks escape this. On tableaux whose candidates violate each constraint at most `m`
+times, a weighting selects the optimal candidates under a ranking iff each weight exceeds `m`
+times the sum of the weights below it, the penalty of every violation the constraints below can
+incur. The exponential weighting in base `m + 1`, which gives the constraint of rank `p` the weight
+`(m + 1) ^ (n - 1 - p)`, meets this by the geometric sum, and so has the same language as the
+ranking.
 
 Nor does every weighting come from a ranking. Under a weighting, two constraints can gang up on a
 third of greater weight: Japanese loanwords keep a voiced geminate, and keep a pair of voiced
@@ -66,6 +70,9 @@ gives.
   the ranking.
 * `Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly ordered group
   selects the optimal candidates of every tableau under a ranking iff its weights are so ordered.
+* `Ranking.Enumeration.forall_le_argmin_eq_optimal_iff`: a weighting selects the optimal
+  candidates of every tableau with marks at most `m` iff each weight exceeds `m` times the sum of
+  the weights below it.
 * `ConstraintSystem.weightedLanguage_lexWeighting`: the language of a ranking is the weighted
   language of its lexicographic weighting.
 * `ConstraintSystem.weightedLanguage_expWeighting`: in a base above every mark, the weighted
@@ -150,14 +157,15 @@ theorem argmin_eq_optimal_of_strictMonoOn [Preorder M] [DecidableLE M]
   simp only [optimal, mem_argmin, ← penalty_profile σ w T]
   exact and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ h.le_iff_le (hs c hc) (hs d hd)
 
-/-- Where the penalty is not strictly monotone, some tableau of two candidates has different
-candidates of least penalty and optimal candidates. -/
-theorem exists_argmin_ne_optimal_of_not_strictMono [LinearOrder M] (σ : Ranking.Enumeration ι n)
-    {w : ι → M} (h : ¬ StrictMono (σ.penalty w)) :
-    ∃ T : Tableau Bool ι,
+/-- Where the penalty is not strictly monotone on a set of profiles, some tableau of two candidates
+with profiles in the set has different candidates of least penalty and optimal candidates. -/
+theorem exists_argmin_ne_optimal_of_not_strictMonoOn [LinearOrder M]
+    (σ : Ranking.Enumeration ι n) {w : ι → M} {t : Set (Lex (Fin n → ℕ))}
+    (h : ¬ StrictMonoOn (σ.penalty w) t) :
+    ∃ T : Tableau Bool ι, (∀ c, σ.profile T c ∈ t) ∧
       univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) ≠ σ.optimal T univ := by
-  simp only [StrictMono, not_forall, not_lt] at h
-  obtain ⟨u, v, huv, hvu⟩ := h
+  simp only [StrictMonoOn, not_forall, not_lt] at h
+  obtain ⟨u, hu, v, hv, huv, hvu⟩ := h
   -- `true` has the profile `u` and `false` the greater profile `v`, but no greater penalty
   let T : Tableau Bool ι := fun c i ↦ ofLex (if c then u else v) (σ.symm i)
   have hT (c : Bool) : σ.profile T c = if c then u else v :=
@@ -165,7 +173,7 @@ theorem exists_argmin_ne_optimal_of_not_strictMono [LinearOrder M] (σ : Ranking
   have hpen (c : Bool) :
       Fintype.linearCombination ℕ w (T c) = σ.penalty w (if c then u else v) := by
     rw [← penalty_profile σ w T c, hT]
-  refine ⟨T, fun h ↦ ?_⟩
+  refine ⟨T, fun c ↦ by cases c <;> simp [hT, hu, hv], fun h ↦ ?_⟩
   have hF : false ∈ univ.argmin fun c ↦ Fintype.linearCombination ℕ w (T c) :=
     mem_argmin.2 ⟨mem_univ _, fun b _ ↦ by cases b <;> simp [hpen, hvu]⟩
   rw [h, mem_optimal_iff] at hF
@@ -247,10 +255,90 @@ theorem forall_argmin_eq_optimal_iff [Fintype ι] (σ : Ranking.Enumeration ι n
   refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)
     fun _ _ ↦ Set.mem_univ _⟩
   by_contra h'
-  obtain ⟨T, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMono h'
+  obtain ⟨T, -, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn (t := Set.univ)
+    fun h ↦ h' (strictMonoOn_univ.1 h)
   exact hT (h T)
 
 end ArchimedeanClass
+
+/-! ### Bounded marks -/
+
+section Bounded
+
+variable [AddCommMonoid M] [PartialOrder M]
+
+private theorem pos_of_nsmul_sum_lt [IsOrderedAddMonoid M] {x : Fin n → M} {m : ℕ}
+    (hx : ∀ p, m • ∑ q > p, x q < x p) (p : Fin n) : 0 < x p := by
+  induction p using WellFoundedGT.induction with
+  | _ p ih =>
+    exact (nsmul_nonneg (sum_nonneg fun q hq ↦ (ih q (mem_Ioi.1 hq)).le) m).trans_lt (hx p)
+
+private theorem strictMonoOn_sum_nsmul_of_lt [IsOrderedCancelAddMonoid M] {x : Fin n → M} {m : ℕ}
+    (hx : ∀ p, m • ∑ q > p, x q < x p) :
+    StrictMonoOn (fun v : Lex (Fin n → ℕ) ↦ ∑ p, ofLex v p • x p) {v | ∀ p, ofLex v p ≤ m} := by
+  induction n with
+  | zero => exact fun u _ v _ h ↦ absurd h (by rw [Subsingleton.elim u v]; exact lt_irrefl _)
+  | succ n ih =>
+    have hpos := pos_of_nsmul_sum_lt hx
+    intro u hu v hv h
+    simp only [Fin.sum_univ_succ]
+    rcases (Pi.toLex_lt_toLex_iff_succ (ofLex u) (ofLex v)).1 h with h0 | ⟨h0, ht⟩
+    · -- the violations of the constraints below the first weigh less than one of the first
+      have htail : ∑ q : Fin n, ofLex u q.succ • x q.succ < x 0 := by
+        refine (sum_le_sum fun q _ ↦ nsmul_le_nsmul_left (hpos _).le (hu q.succ)).trans_lt ?_
+        simpa [smul_sum, Fin.sum_Ioi_zero] using hx 0
+      calc _ < ofLex u 0 • x 0 + x 0 := (add_lt_add_iff_left _).2 htail
+        _ = (ofLex u 0 + 1) • x 0 := (succ_nsmul _ _).symm
+        _ ≤ ofLex v 0 • x 0 := nsmul_le_nsmul_left (hpos 0).le h0
+        _ ≤ _ := le_add_of_nonneg_right (sum_nonneg fun q _ ↦ nsmul_nonneg (hpos _).le _)
+    · rw [h0]
+      exact (add_lt_add_iff_left _).2 (ih (x := fun q ↦ x q.succ)
+        (fun p ↦ by simpa using hx p.succ) (fun p ↦ hu p.succ) (fun p ↦ hv p.succ) ht)
+
+/-- On profiles with at most `m ≠ 0` violations of each constraint, the penalty of a ranking is
+strictly monotone iff each weight exceeds `m` times the sum of the weights below it, the penalty
+of every violation the constraints below can incur ([smolensky-legendre-2006]). -/
+theorem strictMonoOn_penalty_iff [IsOrderedCancelAddMonoid M] (σ : Ranking.Enumeration ι n)
+    (w : ι → M) {m : ℕ} (hm : m ≠ 0) :
+    StrictMonoOn (σ.penalty w) {v | ∀ p, ofLex v p ≤ m} ↔ ∀ p, m • ∑ q > p, w (σ q) < w (σ p) := by
+  refine ⟨fun h p ↦ ?_, fun h ↦ strictMonoOn_sum_nsmul_of_lt h⟩
+  -- `m` violations of each constraint below `p`, against one violation of `p`
+  let u : Fin n → ℕ := fun q ↦ if p < q then m else 0
+  have hu : toLex u ∈ {v : Lex (Fin n → ℕ) | ∀ q, ofLex v q ≤ m} := fun q ↦ by
+    change (if p < q then m else 0) ≤ m
+    split_ifs <;> omega
+  have hp : toLex (Pi.single p 1 : Fin n → ℕ) ∈ {v : Lex (Fin n → ℕ) | ∀ q, ofLex v q ≤ m} :=
+    fun q ↦ by
+      change (Pi.single p 1 : Fin n → ℕ) q ≤ m
+      rw [Pi.single_apply]
+      split_ifs <;> omega
+  have hlt : toLex u < toLex (Pi.single p 1 : Fin n → ℕ) :=
+    ⟨p, fun j hj ↦ by
+      change (if p < j then m else 0) = (Pi.single p 1 : Fin n → ℕ) j
+      simp [lt_asymm hj, hj.ne], by
+      change (if p < p then m else 0) < (Pi.single p 1 : Fin n → ℕ) p
+      simp⟩
+  have hpu : σ.penalty w (toLex u) = m • ∑ q > p, w (σ q) := by
+    rw [penalty_apply, smul_sum, ← filter_lt_eq_Ioi, sum_filter]
+    exact sum_congr rfl fun q _ ↦ by simp [u, ite_smul]
+  simpa [hpu, penalty_single] using h hu hp hlt
+
+end Bounded
+
+/-- On tableaux whose candidates violate each constraint at most `m ≠ 0` times, a weighting selects
+the optimal candidates under a ranking iff each weight exceeds `m` times the sum of the weights
+below it. -/
+theorem forall_le_argmin_eq_optimal_iff [AddCommMonoid M] [LinearOrder M]
+    [IsOrderedCancelAddMonoid M] [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → M) {m : ℕ}
+    (hm : m ≠ 0) :
+    (∀ T : Tableau Bool ι, (∀ c i, T c i ≤ m) →
+        univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
+      ∀ p, m • ∑ q > p, w (σ q) < w (σ p) := by
+  rw [← strictMonoOn_penalty_iff σ w hm]
+  refine ⟨fun h ↦ ?_, fun h T hT ↦ σ.argmin_eq_optimal_of_strictMonoOn h fun c _ p ↦ hT c _⟩
+  by_contra h'
+  obtain ⟨T, hT, hne⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn h'
+  exact hne (h T fun c i ↦ by simpa using hT c (σ.symm i))
 
 /-! ### The lexicographic weighting -/
 
@@ -282,45 +370,23 @@ weight `B ^ (n - 1 - p)` ([prince-smolensky-1993]). -/
 def expWeighting (σ : Ranking.Enumeration ι n) (B : ℕ) (i : ι) : ℕ :=
   B ^ ((σ.symm i).rev : ℕ)
 
-theorem penalty_expWeighting_apply (σ : Ranking.Enumeration ι n) (B : ℕ)
-    (v : Lex (Fin n → ℕ)) :
-    σ.penalty (σ.expWeighting B) v = ∑ p, ofLex v p * B ^ (p.rev : ℕ) := by
-  simp [penalty_apply, expWeighting]
+theorem nsmul_sum_expWeighting_lt (σ : Ranking.Enumeration ι n) (m : ℕ) (p : Fin n) :
+    m • ∑ q > p, σ.expWeighting (m + 1) (σ q) < σ.expWeighting (m + 1) (σ p) := by
+  have h : ∑ q > p, σ.expWeighting (m + 1) (σ q) = ∑ k ∈ range p.rev, (m + 1) ^ k := by
+    rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, ← Fin.map_revPerm_Ioi, sum_map, sum_map]
+    simp [expWeighting]
+  rw [h, smul_eq_mul, expWeighting, Equiv.symm_apply_apply, mul_comm]
+  exact (Nat.lt_succ_self _).trans_eq (geom_sum_mul_add m _)
 
-private theorem sum_mul_pow_rev_lt {B : ℕ} (v : Fin n → ℕ) (hv : ∀ p, v p < B) :
-    ∑ p, v p * B ^ (p.rev : ℕ) < B ^ n := by
-  have := (finFunctionFinEquiv (fun q : Fin n ↦ (⟨v q.rev, hv _⟩ : Fin B))).isLt
-  rw [finFunctionFinEquiv_apply, ← Equiv.sum_comp Fin.revPerm] at this
-  simpa using this
-
-/-- Read as numerals in base `B`, the first coordinate most significant, tuples of naturals below
-`B` are ordered lexicographically. -/
-private theorem strictMonoOn_sum_mul_pow_rev {B : ℕ} :
-    StrictMonoOn (fun v : Lex (Fin n → ℕ) ↦ ∑ p, ofLex v p * B ^ (p.rev : ℕ))
-      {v | ∀ p, ofLex v p < B} := by
-  induction n with
-  | zero => exact fun u _ v _ h ↦ absurd h (by rw [Subsingleton.elim u v]; exact lt_irrefl _)
-  | succ n ih =>
-    intro u hu v hv h
-    simp only [Fin.sum_univ_succ, Fin.rev_zero, Fin.val_last, Fin.rev_succ, Fin.val_castSucc]
-    rcases (Pi.toLex_lt_toLex_iff_succ (ofLex u) (ofLex v)).1 h with h0 | ⟨h0, ht⟩
-    · calc _ < ofLex u 0 * B ^ n + B ^ n :=
-            Nat.add_lt_add_left (sum_mul_pow_rev_lt (Fin.tail (ofLex u)) fun p ↦ hu p.succ) _
-        _ = (ofLex u 0 + 1) * B ^ n := (Nat.succ_mul _ _).symm
-        _ ≤ ofLex v 0 * B ^ n := Nat.mul_le_mul_right _ h0
-        _ ≤ _ := Nat.le_add_right _ _
-    · rw [h0]
-      exact Nat.add_lt_add_left (ih (fun p ↦ hu p.succ) (fun p ↦ hv p.succ) ht) _
-
-/-- Under the exponential weighting in a base above every mark, the candidates of least penalty
-are the optimal candidates ([prince-smolensky-1993], [smolensky-legendre-2006]). -/
+/-- Under the exponential weighting in base `m + 1`, on candidates violating each constraint at most
+`m` times, the candidates of least penalty are the optimal candidates ([prince-smolensky-1993],
+[smolensky-legendre-2006]). -/
 theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Tableau C ι}
-    {s : Finset C} {B : ℕ} (hB : ∀ c ∈ s, ∀ i, T c i < B) :
-    s.argmin (fun c ↦ Fintype.linearCombination ℕ (σ.expWeighting B) (T c)) = σ.optimal T s := by
-  refine σ.argmin_eq_optimal_of_strictMonoOn (t := {v | ∀ p, ofLex v p < B}) ?_
-    fun c hc p ↦ hB c hc _
-  rw [show ⇑(σ.penalty (σ.expWeighting B)) = _ from funext (penalty_expWeighting_apply σ B)]
-  exact strictMonoOn_sum_mul_pow_rev
+    {s : Finset C} {m : ℕ} (hm : ∀ c ∈ s, ∀ i, T c i ≤ m) :
+    s.argmin (fun c ↦ Fintype.linearCombination ℕ (σ.expWeighting (m + 1)) (T c)) =
+      σ.optimal T s :=
+  σ.argmin_eq_optimal_of_strictMonoOn (t := {v | ∀ p, ofLex v p ≤ m})
+    (strictMonoOn_sum_nsmul_of_lt (nsmul_sum_expWeighting_lt σ m)) fun c hc p ↦ hm c hc (σ p)
 
 /-! ### Weightings in an Archimedean monoid -/
 
@@ -342,8 +408,9 @@ theorem exists_argmin_ne_optimal [Fintype ι] [AddCommMonoid M] [LinearOrder M] 
     refine hm.not_gt ⟨0, fun j hj ↦ absurd hj (Fin.not_lt_zero j), ?_⟩
     change (m • (Pi.single 1 1 : Fin (n + 2) → ℕ)) 0 < (Pi.single 0 1 : Fin (n + 2) → ℕ) 0
     simp
-  exact σ.exists_argmin_ne_optimal_of_not_strictMono fun h ↦
-    hlex (.comap (σ.penalty w).toAddMonoidHom h)
+  obtain ⟨T, -, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn (t := Set.univ)
+    fun h ↦ hlex (.comap (σ.penalty w).toAddMonoidHom (strictMonoOn_univ.1 h))
+  exact ⟨T, hT⟩
 
 end Ranking.Enumeration
 
@@ -361,9 +428,9 @@ theorem weightedLanguage_lexWeighting (S : ConstraintSystem I O ι) (r : Ranking
 /-- The weighted language of the exponential weighting of a ranking, in a base above every mark of
 an input's candidates, is the language of the ranking at that input. -/
 theorem weightedLanguage_expWeighting (S : ConstraintSystem I O ι) (r : Ranking.Enumeration ι n)
-    {i : I} {B : ℕ} (hB : ∀ o ∈ S.gen i, ∀ k, S.marks i o k < B) :
-    S.weightedLanguage (r.expWeighting B) i = S.language r i :=
-  r.argmin_expWeighting hB
+    {i : I} {m : ℕ} (hm : ∀ o ∈ S.gen i, ∀ k, S.marks i o k ≤ m) :
+    S.weightedLanguage (r.expWeighting (m + 1)) i = S.language r i :=
+  r.argmin_expWeighting hm
 
 /-- Two constraints can gang up on a third of greater weight: some system whose marks are at most
 one has, under a positive weighting, a weighted language that is the language of no ranking
