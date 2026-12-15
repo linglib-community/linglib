@@ -165,7 +165,7 @@ theorem isGreatest_two :
     rw [twoModel_real_singleton, twoModel_real_singleton]; norm_num
   refine ⟨⟨_, ⟨inferInstance, h2⟩, rfl⟩, ?_⟩
   rintro _ ⟨q, ⟨hq, h⟩, rfl⟩
-  refine measureEntropy_le_measureEntropy_count_tilted ?_
+  refine measureEntropy_le_measureEntropy_count_tilted (Eq.ge ?_)
   rw [integral_expModel, integral_expModel, h, h2]
   simp
 
@@ -200,7 +200,7 @@ theorem isGreatest_three :
     rw [threeModel_real_singleton, threeModel_real_singleton]; ring
   refine ⟨⟨_, ⟨inferInstance, h2, h3⟩, rfl⟩, ?_⟩
   rintro _ ⟨q, ⟨hq, h, h'⟩, rfl⟩
-  refine measureEntropy_le_measureEntropy_count_tilted ?_
+  refine measureEntropy_le_measureEntropy_count_tilted (Eq.ge ?_)
   rw [integral_expModel, integral_expModel, h, h', h2, h3]
 
 /-! ### Maximum entropy modeling -/

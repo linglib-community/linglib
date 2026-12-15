@@ -4,7 +4,8 @@ public import Linglib.Pragmatics.RSA.Listener
 public import Linglib.Pragmatics.RSA.Speaker
 public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.InformationTheory.Entropy.Basic
-public import Linglib.Core.InformationTheory.Entropy.Tilted
+public import Linglib.Core.InformationTheory.Entropy.Softmax
+import Linglib.Core.InformationTheory.RateDistortion
 public import Mathlib.Data.EReal.BigOperators
 
 /-!
@@ -55,6 +56,8 @@ exponential of `α` times its utility, and the listener's step is again the Baye
   marginal mass over `α`.
 * `RSA.rateDistortion_speaker_le`: the speaker reweighed by the marginal of a speaker has at most
   that speaker's rate–distortion tradeoff.
+* `RSA.eq_rateDistortionSpeaker_of_forall_le`: a speaker of least rate–distortion tradeoff against
+  a listener is its own reweighing.
 * `RSA.rateDistortion_listener_le`: against a fixed speaker, no listener has a lower
   rate–distortion tradeoff than the Bayesian listener.
 
@@ -66,18 +69,17 @@ exponential of `α` times its utility, and the listener's step is again the Baye
   speaker and every listener, with no condition on their supports.
 * The speaker's result is stated for `0 < α` and for a listener under which every meaning has
   positive mass at some utterance, which makes the softmax speaker a Markov kernel.
-* The rate–distortion speaker's result is stated for a prior of positive mass everywhere. Its
-  proof bounds the mutual information by the average divergence of the speaker's rows from a
-  reference marginal, which exceeds it by the divergence of the speaker's own marginal from the
-  reference, and applies the Gibbs variational principle to each row.
+* The rate–distortion speaker's results are stated for a prior of positive mass everywhere. They
+  are the general results on the rate–distortion tradeoff of a kernel at the score `α` times the
+  utility.
 
 ## TODO
 
 * The speaker's result at `α = 0`, where the tradeoff is the conditional entropy and the softmax
   speaker is uniform.
 * The fixed points of the recursion are stationary points of the tradeoff.
-* The fixed points of the rate–distortion steps, and the two regimes of `α` on either side of
-  `1`.
+* The joint fixed points of the rate–distortion steps of the speaker and the listener, and the two
+  regimes of `α` on either side of `1`.
 
 ## References
 
@@ -205,11 +207,14 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
     exact Kernel.softmax_apply_singleton_ne_zero
       (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (w := m) (u := u)
       (by simp [EReal.mul_ne_bot, utility_ne_top, hV]) htop hu
-  have key := integral_toReal_add_measureEntropy_le_log_sum_exp
+  have key := toReal_klDiv_softmax_add_measureEntropy
     (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) htop hac
   rw [integral_fintype .of_finite] at key
   simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at key
-  exact mul_le_mul_of_nonneg_left key measureReal_nonneg
+  refine mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
+  rw [rowValue]
+  linarith [ENNReal.toReal_nonneg (a := klDiv (S m) (Kernel.softmax
+    (fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) m))]
 
 theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < α)
     (hL : ∀ m, ∃ u, L u {m} ≠ 0) :
@@ -332,12 +337,16 @@ theorem rateDistortion_eq_top {m : M} {u : U} (hα : 0 < α)
     rateDistortion P C α S L = ⊤ := by
   rw [rateDistortion, expectedUtility_eq_bot hw hV, EReal.coe_mul_bot_of_pos hα, EReal.coe_sub_bot]
 
-omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
-theorem rateDistortion_eq [IsFiniteKernel L]
+theorem rateDistortion_eq [IsProbabilityMeasure P] [IsMarkovKernel S] [IsFiniteKernel L]
     (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥) :
-    rateDistortion P C α S L = ((Im[P ⊗ₘ S] - α * ∑ m, ∑ u, P.real {m} * (S m).real {u} *
-      (utility C L (Measure.dirac m) u).toReal : ℝ) : EReal) := by
-  rw [rateDistortion, expectedUtility_eq hbot, ← EReal.coe_mul, ← EReal.coe_sub]
+    rateDistortion P C α S L = ((Im[P ⊗ₘ S] - ∫ z, ((α : EReal) *
+      utility C L (Measure.dirac z.1) z.2).toReal ∂(P ⊗ₘ S) : ℝ) : EReal) := by
+  rw [rateDistortion, expectedUtility_eq hbot, ← EReal.coe_mul, ← EReal.coe_sub,
+    integral_fintype .of_finite, Fintype.sum_prod_type]
+  simp only [EReal.toReal_mul, EReal.toReal_coe, Measure.compProd_real_singleton, smul_eq_mul,
+    Finset.mul_sum]
+  congr 2
+  exact Finset.sum_congr rfl fun m _ ↦ Finset.sum_congr rfl fun u _ ↦ by ring
 
 /-- The rate–distortion tradeoff is the entropy of the speaker's utterance marginal less the
 tradeoff. -/
@@ -372,41 +381,31 @@ private theorem mul_utility_ne_top [IsFiniteKernel L] (hα : 0 < α) (m : M) (u 
     (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := by
   simp [EReal.mul_ne_top, hα.le, utility_ne_top]
 
-private theorem rateDistortion_add_toReal_klDiv [IsProbabilityMeasure P] [IsMarkovKernel S]
-    [IsFiniteKernel L] (ρ : Measure U) [IsProbabilityMeasure ρ] (hα : 0 < α)
-    (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥)
-    (hS : ∀ m, S m ≪ rateDistortionSpeaker α C L ρ m) :
-    rateDistortion P C α S L + ((klDiv (S ∘ₘ P) ρ).toReal : EReal) =
-      ((∑ m, P.real {m} * ((klDiv (S m) (rateDistortionSpeaker α C L ρ m)).toReal -
-        Real.log (∑ u, (ρ {u} *
-          EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal)) : ℝ) : EReal) := by
-  have hρ (m : M) : S m ≪ ρ := Measure.absolutelyContinuous_of_singleton fun u hu ↦
-    hS m (Kernel.gibbs_apply_singleton_eq_zero (.inl hu))
-  have hrow (m : M) : (klDiv (S m) ρ).toReal -
-        ∑ u, (S m).real {u} * (α * (utility C L (Measure.dirac m) u).toReal) =
-      (klDiv (S m) (rateDistortionSpeaker α C L ρ m)).toReal -
-        Real.log (∑ u, (ρ {u} *
-          EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal) := by
-    have h := toReal_klDiv_sub_integral_toReal (q := S m)
-      (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (a := m) ρ
-      (mul_utility_ne_top hα m) (hS m)
-    rw [integral_fintype .of_finite] at h
-    simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at h
-    exact h
-  have hcomp := sum_mul_toReal_klDiv S P ρ fun m _ ↦ hρ m
-  have hsum : α * ∑ m, ∑ u, P.real {m} * (S m).real {u} *
-        (utility C L (Measure.dirac m) u).toReal =
-      ∑ m, P.real {m} * ∑ u, (S m).real {u} *
-        (α * (utility C L (Measure.dirac m) u).toReal) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun m _ ↦ ?_
-    rw [Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun u _ ↦ by ring
-  rw [rateDistortion_eq hbot, ← EReal.coe_add, EReal.coe_eq_coe_iff,
-    Finset.sum_congr rfl fun m _ ↦ congrArg (P.real {m} * ·) (hrow m).symm]
-  simp only [mul_sub, Finset.sum_sub_distrib]
-  rw [hcomp, hsum]
-  ring
+omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
+private theorem utility_ne_bot_of_rateDistortion_ne_top (hα : 0 < α)
+    (hS : rateDistortion P C α S L ≠ ⊤) (m : M) (u : U) (hw : P.real {m} * (S m).real {u} ≠ 0) :
+    utility C L (Measure.dirac m) u ≠ ⊥ :=
+  fun hV ↦ hS (rateDistortion_eq_top hα hw hV)
+
+private theorem absolutelyContinuous_rateDistortionSpeaker [IsProbabilityMeasure P]
+    [IsMarkovKernel S] [IsFiniteKernel L] (hα : 0 < α) (hP : ∀ m, P {m} ≠ 0)
+    (hS : rateDistortion P C α S L ≠ ⊤) (m : M) :
+    S m ≪ rateDistortionSpeaker α C L (S ∘ₘ P) m :=
+  Kernel.absolutelyContinuous_gibbs_comp (hP m) (mul_utility_ne_top hα m) fun u hu ↦ by
+    simpa [EReal.mul_eq_bot, hα, hα.not_gt] using
+      utility_ne_bot_of_rateDistortion_ne_top hα hS m u
+        (mul_ne_zero ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hP m))
+          ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hu))
+
+private theorem rateDistortion_rateDistortionSpeaker_eq [IsProbabilityMeasure P]
+    [IsFiniteKernel L] (ρ : Measure U) [IsMarkovKernel (rateDistortionSpeaker α C L ρ)]
+    (hα : 0 < α) : rateDistortion P C α (rateDistortionSpeaker α C L ρ) L =
+      ((Im[P ⊗ₘ rateDistortionSpeaker α C L ρ] - ∫ z, ((α : EReal) *
+        utility C L (Measure.dirac z.1) z.2).toReal ∂(P ⊗ₘ rateDistortionSpeaker α C L ρ) : ℝ) :
+          EReal) :=
+  rateDistortion_eq fun m u hw hV ↦ right_ne_zero_of_mul hw (by
+    rw [measureReal_def, rateDistortionSpeaker, Kernel.gibbs_apply_singleton_eq_zero
+      (.inr (by rw [hV, EReal.coe_mul_bot_of_pos hα])), ENNReal.toReal_zero])
 
 /-- Reweighing the utterances by their marginal under a speaker does not raise the
 rate–distortion tradeoff: the speaker who weighs each utterance by its marginal mass under `S`
@@ -414,40 +413,35 @@ times the exponential of `α` times its utility has at most the tradeoff of `S`.
 theorem rateDistortion_speaker_le [IsProbabilityMeasure P] [IsMarkovKernel S] [IsFiniteKernel L]
     (hα : 0 < α) (hP : ∀ m, P {m} ≠ 0) :
     rateDistortion P C α (rateDistortionSpeaker α C L (S ∘ₘ P)) L ≤ rateDistortion P C α S L := by
-  by_cases hbot : ∃ m u, P.real {m} * (S m).real {u} ≠ 0 ∧ utility C L (Measure.dirac m) u = ⊥
-  · obtain ⟨m, u, hw, hV⟩ := hbot
-    rw [rateDistortion_eq_top hα hw hV]
-    exact le_top
-  simp only [not_exists, not_and] at hbot
-  have hS (m : M) : S m ≪ rateDistortionSpeaker α C L (S ∘ₘ P) m := by
-    refine Measure.absolutelyContinuous_of_singleton fun u hu ↦ ?_
-    by_contra hSu
-    exact Kernel.gibbs_apply_singleton_ne_zero (mul_utility_ne_top hα m)
-      (Measure.comp_apply_singleton_ne_zero S P (hP m) hSu)
-      (by simpa [EReal.mul_eq_bot, hα, hα.not_gt] using
-        hbot m u (mul_ne_zero ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 (hP m))
-          ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hSu))) hu
+  by_cases htop : rateDistortion P C α S L = ⊤
+  · exact htop ▸ le_top
+  have hS := absolutelyContinuous_rateDistortionSpeaker hα hP htop
   have : IsMarkovKernel (rateDistortionSpeaker α C L (S ∘ₘ P)) :=
     ⟨fun m ↦ Kernel.isProbabilityMeasure_gibbs_of_absolutelyContinuous
       (mul_utility_ne_top hα m) (hS m)⟩
-  have hbot' : ∀ m u, P.real {m} * (rateDistortionSpeaker α C L (S ∘ₘ P) m).real {u} ≠ 0 →
-      utility C L (Measure.dirac m) u ≠ ⊥ := fun m u hw hV ↦ right_ne_zero_of_mul hw (by
-    rw [measureReal_def, rateDistortionSpeaker, Kernel.gibbs_apply_singleton_eq_zero
-      (.inr (by rw [hV, EReal.coe_mul_bot_of_pos hα])), ENNReal.toReal_zero])
-  have h1 := rateDistortion_add_toReal_klDiv (S ∘ₘ P) hα hbot hS
-  have h2 := rateDistortion_add_toReal_klDiv (S := rateDistortionSpeaker α C L (S ∘ₘ P))
-    (S ∘ₘ P) hα hbot' fun _ ↦ .rfl
-  rw [klDiv_self, ENNReal.toReal_zero, EReal.coe_zero, add_zero] at h1
-  calc rateDistortion P C α (rateDistortionSpeaker α C L (S ∘ₘ P)) L
-      ≤ rateDistortion P C α (rateDistortionSpeaker α C L (S ∘ₘ P)) L +
-          ((klDiv (rateDistortionSpeaker α C L (S ∘ₘ P) ∘ₘ P) (S ∘ₘ P)).toReal : EReal) :=
-        le_add_of_nonneg_right (EReal.coe_nonneg.2 ENNReal.toReal_nonneg)
-    _ ≤ rateDistortion P C α S L := by
-        rw [h1, h2, EReal.coe_le_coe_iff]
-        refine Finset.sum_le_sum fun m _ ↦ mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
-        rw [klDiv_self, ENNReal.toReal_zero]
-        linarith [ENNReal.toReal_nonneg
-          (a := klDiv (S m) (rateDistortionSpeaker α C L (S ∘ₘ P) m))]
+  rw [rateDistortion_rateDistortionSpeaker_eq _ hα,
+    rateDistortion_eq (utility_ne_bot_of_rateDistortion_ne_top hα htop), EReal.coe_le_coe_iff]
+  exact (le_add_of_nonneg_right <| Finset.sum_nonneg fun _ _ ↦
+    mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg).trans
+      (measureMutualInfo_sub_integral_gibbs_add_le (mul_utility_ne_top hα) hS)
+
+/-- A speaker of finite rate–distortion tradeoff that no speaker improves on against the listener
+`L` is its own reweighing. -/
+theorem eq_rateDistortionSpeaker_of_forall_le [IsProbabilityMeasure P] [IsMarkovKernel S]
+    [IsFiniteKernel L] (hα : 0 < α) (hP : ∀ m, P {m} ≠ 0) (htop : rateDistortion P C α S L ≠ ⊤)
+    (hmin : ∀ (S' : Kernel M U) [IsMarkovKernel S'],
+      rateDistortion P C α S L ≤ rateDistortion P C α S' L) :
+    S = rateDistortionSpeaker α C L (S ∘ₘ P) := by
+  have hS := absolutelyContinuous_rateDistortionSpeaker hα hP htop
+  have : IsMarkovKernel (rateDistortionSpeaker α C L (S ∘ₘ P)) :=
+    ⟨fun m ↦ Kernel.isProbabilityMeasure_gibbs_of_absolutelyContinuous
+      (mul_utility_ne_top hα m) (hS m)⟩
+  have h := hmin (rateDistortionSpeaker α C L (S ∘ₘ P))
+  rw [rateDistortion_rateDistortionSpeaker_eq _ hα,
+    rateDistortion_eq (utility_ne_bot_of_rateDistortion_ne_top hα htop),
+    EReal.coe_le_coe_iff] at h
+  exact Kernel.ext fun m ↦
+    eq_gibbs_of_measureMutualInfo_sub_integral_le (mul_utility_ne_top hα) hS h (hP m)
 
 /-- Against a fixed speaker, no listener has a lower rate–distortion tradeoff than the Bayesian
 listener. -/

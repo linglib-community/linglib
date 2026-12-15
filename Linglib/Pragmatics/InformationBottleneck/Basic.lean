@@ -3,7 +3,7 @@ module
 public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.Probability.Kernel.Posterior
 public import Linglib.Core.Probability.Kernel.Softmax
-public import Linglib.Core.InformationTheory.KullbackLeibler.Tilted
+import Linglib.Core.InformationTheory.RateDistortion
 public import Linglib.Core.Order.Pareto
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 
@@ -46,8 +46,10 @@ optimally at the rate `β`.
   beaten in both complexity and distortion.
 * `InformationBottleneck.objective_const_le`: for `β ≤ 1` a lexicon that ignores the meaning
   minimizes the objective.
-* `InformationBottleneck.isIBOptimum_of_forall_objective_le`: for a source and meanings of full
-  support, every minimizer of the objective is its own Boltzmann encoder.
+* `InformationBottleneck.objective_ibUpdate_le`: for a source of full support, the Boltzmann
+  encoder built from a lexicon has at most its objective.
+* `InformationBottleneck.isIBOptimum_of_forall_objective_le`: for a source of full support, every
+  minimizer of the objective is its own Boltzmann encoder.
 * `InformationBottleneck.isIBOptimum_id`: for point-mass meanings, naming each meaning by a word of
   its own is its own Boltzmann encoder at every positive `β`.
 
@@ -60,10 +62,9 @@ optimally at the rate `β`.
 * The Boltzmann encoder weighs each word by its marginal probability times
   `exp (−β D[m ‖ m̂_w])` in `ℝ≥0∞`, through `EReal.exp`, so that an infinite divergence gives
   weight zero. For meanings of full support every divergence is finite and each row is the word
-  marginal tilted by `−β D[m ‖ m̂_w]`. The characterization of the minimizers applies the Gibbs
-  variational principle to each row: the objective plus `β` times the information of the meanings
-  is the source average of the negative free energies of the encoder's rows against its own word
-  marginal and Bayesian decoder, and at most that average against any other.
+  marginal tilted by `−β D[m ‖ m̂_w]`. With the decoder held fixed, the objective plus `β` times
+  the information of the meanings is the rate–distortion tradeoff for the score `−β D[m ‖ m̂_w]`,
+  and the Boltzmann encoder is its Gibbs kernel over the word marginal.
 * Equation numbers in the docstrings are those of [zaslavsky-kemp-regier-tishby-2018].
 
 ## References
@@ -186,15 +187,21 @@ theorem distortion_eq :
     fun m hm => meanings.absolutelyContinuous_comp source fun h => hm ?_]
   rw [posterior_apply_singleton encoder source hw, h, zero_mul, ENNReal.zero_div]
 
-/-- The Bayesian listener of eq. 1 is optimal: no decoder whose interpretations allow every
-state that a meaning allows has lower expected distortion. -/
-theorem distortion_le (d : Kernel W U) [IsMarkovKernel d] (hd : ∀ m w, meanings m ≪ d w) :
+/-- The Bayesian listener of eq. 1 is optimal: no decoder whose interpretation of a word allows
+every state that the meanings it names allow has lower expected distortion. -/
+theorem distortion_le (d : Kernel W U) [IsMarkovKernel d]
+    (hd : ∀ m w, source {m} ≠ 0 → encoder m {w} ≠ 0 → meanings m ≪ d w) :
     distortion meanings source encoder
       ≤ ∫ p, (klDiv (meanings p.1) (d p.2)).toReal ∂(source ⊗ₘ encoder) := by
   rw [distortion, integral_compProd_eq_sum_posterior, integral_compProd_eq_sum_posterior]
-  refine sum_le_sum fun w _ => mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
+  refine sum_le_sum fun w _ => ?_
+  obtain hw | hw := eq_or_ne ((encoder ∘ₘ source) {w}) 0
+  · simp [measureReal_def, hw]
+  refine mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
   dsimp only
-  rw [sum_posterior_toReal_klDiv meanings source encoder w (d w) fun m _ => hd m w]
+  rw [sum_posterior_toReal_klDiv meanings source encoder w (d w) fun m hm =>
+    let ⟨h₁, h₂⟩ := (posterior_apply_singleton_ne_zero_iff encoder source hw m).1 hm
+    hd m w h₁ h₂]
   exact le_add_of_nonneg_right ENNReal.toReal_nonneg
 
 /-! ### The information plane -/
@@ -278,12 +285,6 @@ theorem ibUpdate_apply_eq_tilted (hmeanings : ∀ m u, meanings m {u} ≠ 0) (β
         (absolutelyContinuous_decoder meanings source encoder hmeanings m w) .of_finite),
       ← EReal.coe_mul, ← EReal.coe_neg, EReal.exp_coe, neg_mul]
 
-theorem isMarkovKernel_ibUpdate (hmeanings : ∀ m u, meanings m {u} ≠ 0) (β : ℝ) :
-    IsMarkovKernel (ibUpdate meanings source encoder β) :=
-  ⟨fun m => by
-    rw [ibUpdate_apply_eq_tilted meanings source encoder hmeanings]
-    exact isProbabilityMeasure_tilted .of_finite⟩
-
 /-- The self-consistent form of the Information Bottleneck optima (eq. 7): the encoder is its
 own update. -/
 def IsIBOptimum (β : ℝ) : Prop := encoder = ibUpdate meanings source encoder β
@@ -307,85 +308,95 @@ theorem IsIBOptimum.real_pos {β : ℝ} (hmeanings : ∀ m u, meanings m {u} ≠
   exact ENNReal.toReal_pos (fun h0 => hw (absolutelyContinuous_tilted .of_finite h0))
     (measure_ne_top _ _)
 
-omit [Nonempty M] [IsMarkovKernel meanings] [Fintype U] [MeasurableSingletonClass U] in
-private theorem neg_sum_integral_sub_toReal_klDiv (q : Kernel M W) [IsMarkovKernel q]
-    (ρ : Measure W) (d : Kernel W U) (β : ℝ) :
-    -∑ m, source.real {m}
-        * (∫ w, -β * (klDiv (meanings m) (d w)).toReal ∂(q m) - (klDiv (q m) ρ).toReal)
-      = ∑ m, source.real {m} * (klDiv (q m) ρ).toReal
-        + β * ∫ p, (klDiv (meanings p.1) (d p.2)).toReal ∂(source ⊗ₘ q) := by
-  rw [integral_compProd, mul_sum, ← sum_add_distrib, ← sum_neg_distrib]
-  refine sum_congr rfl fun m _ => ?_
-  simp only [integral_fintype .of_finite, smul_eq_mul, mul_sum]
-  rw [mul_sub, mul_sum, neg_sub, sub_eq_add_neg, ← sum_neg_distrib]
-  congr 1
-  exact sum_congr rfl fun w _ => by ring
+omit [Fintype W] in
+-- a word that names a meaning has an interpretation at finite divergence from it
+private theorem klDiv_decoder_ne_top {m : M} {w : W} (hm : source {m} ≠ 0)
+    (hw : encoder m {w} ≠ 0) :
+    klDiv (meanings m) (decoder meanings source encoder w) ≠ ∞ :=
+  klDiv_ne_top (meanings.absolutelyContinuous_comp _ <|
+    (posterior_apply_singleton_ne_zero_iff encoder source
+      (Measure.comp_apply_singleton_ne_zero encoder source hm hw) m).2 ⟨hm, hw⟩) .of_finite
 
+omit [IsMarkovKernel meanings] [Fintype U] [Fintype W] [MeasurableSingletonClass U]
+  [MeasurableSingletonClass W] in
+private theorem neg_mul_klDiv_ne_top {β : ℝ} (hβ : 0 ≤ β) (m : M) (w : W) :
+    -(β * (klDiv (meanings m) (decoder meanings source encoder w) : EReal)) ≠ ⊤ := by
+  rw [Ne, EReal.neg_eq_top_iff]
+  exact (EReal.bot_lt_zero.trans_le
+    (mul_nonneg (EReal.coe_nonneg.2 hβ) (EReal.coe_ennreal_nonneg _))).ne'
+
+private theorem absolutelyContinuous_ibUpdate {β : ℝ} (hβ : 0 ≤ β) (hsource : ∀ m, source {m} ≠ 0)
+    (m : M) : encoder m ≪ ibUpdate meanings source encoder β m :=
+  Kernel.absolutelyContinuous_gibbs_comp (hsource m)
+    (neg_mul_klDiv_ne_top meanings source encoder hβ m) fun w hw ↦ by
+      rw [← EReal.coe_ennreal_toReal (klDiv_decoder_ne_top meanings source encoder (hsource m) hw),
+        ← EReal.coe_mul, ← EReal.coe_neg]
+      exact EReal.coe_ne_bot _
+
+theorem isMarkovKernel_ibUpdate {β : ℝ} (hβ : 0 ≤ β) (hsource : ∀ m, source {m} ≠ 0) :
+    IsMarkovKernel (ibUpdate meanings source encoder β) :=
+  ⟨fun m ↦ Kernel.isProbabilityMeasure_gibbs_of_absolutelyContinuous
+    (neg_mul_klDiv_ne_top meanings source encoder hβ m)
+    (absolutelyContinuous_ibUpdate meanings source encoder hβ hsource m)⟩
+
+-- the objective as a rate–distortion tradeoff against the encoder's own decoder
 private theorem objective_add_eq (β : ℝ) :
-    objective meanings source encoder β + β * sourceInfo meanings source
-      = -∑ m, source.real {m} *
-          (∫ w, -β * (klDiv (meanings m) (decoder meanings source encoder w)).toReal ∂(encoder m)
-            - (klDiv (encoder m) (encoder ∘ₘ source)).toReal) := by
-  rw [neg_sum_integral_sub_toReal_klDiv, ← complexity_eq, ← distortion, distortion_eq, objective]
+    objective meanings source encoder β + β * sourceInfo meanings source =
+      Im[source ⊗ₘ encoder] - ∫ p, (-(β * (klDiv (meanings p.1)
+        (decoder meanings source encoder p.2) : EReal))).toReal ∂(source ⊗ₘ encoder) := by
+  simp only [← EReal.neg_mul, ← EReal.coe_neg, EReal.toReal_mul, EReal.toReal_coe,
+    EReal.toReal_coe_ennreal, integral_const_mul, objective_eq_complexity_add_mul_distortion,
+    complexity, distortion]
   ring
 
-private theorem objective_add_le (q : Kernel M W) [IsMarkovKernel q] (ρ : Measure W)
-    [IsProbabilityMeasure ρ] (hq : ∀ m, q m ≪ ρ) (d : Kernel W U) [IsMarkovKernel d]
-    (hd : ∀ m w, meanings m ≪ d w) {β : ℝ} (hβ : 0 ≤ β) :
-    objective meanings source q β + β * sourceInfo meanings source
-      ≤ -∑ m, source.real {m}
-          * (∫ w, -β * (klDiv (meanings m) (d w)).toReal ∂(q m) - (klDiv (q m) ρ).toReal) := by
-  rw [neg_sum_integral_sub_toReal_klDiv, sum_mul_toReal_klDiv q source ρ fun m _ => hq m, objective,
+private theorem objective_ibUpdate_add_le {β : ℝ} (hβ : 0 ≤ β)
+    [IsMarkovKernel (ibUpdate meanings source encoder β)] :
+    objective meanings source (ibUpdate meanings source encoder β) β +
+        β * sourceInfo meanings source ≤
+      Im[source ⊗ₘ ibUpdate meanings source encoder β] - ∫ p, (-(β * (klDiv (meanings p.1)
+        (decoder meanings source encoder p.2) : EReal))).toReal
+          ∂(source ⊗ₘ ibUpdate meanings source encoder β) := by
+  simp only [← EReal.neg_mul, ← EReal.coe_neg, EReal.toReal_mul, EReal.toReal_coe,
+    EReal.toReal_coe_ennreal, integral_const_mul, objective_eq_complexity_add_mul_distortion,
     complexity]
-  have h := mul_le_mul_of_nonneg_left (distortion_le meanings source q d hd) hβ
-  rw [distortion_eq] at h
-  have : 0 ≤ (klDiv (q ∘ₘ source) ρ).toReal := ENNReal.toReal_nonneg
+  obtain rfl | hβ' := hβ.eq_or_lt
+  · simp
+  have := mul_le_mul_of_nonneg_left (distortion_le meanings source
+    (ibUpdate meanings source encoder β) (decoder meanings source encoder) fun m w _ hw ↦ by
+      by_contra hac
+      exact hw (Kernel.gibbs_apply_singleton_eq_zero (.inr (by
+        simp [klDiv_of_not_ac hac, EReal.coe_mul_top_of_pos hβ'])))) hβ
   linarith
 
-/-- Eq. 7: for a source and meanings of full support, every minimizer of the objective at
-`β ≥ 0` has the self-consistent Boltzmann form. -/
-theorem isIBOptimum_of_forall_objective_le {β : ℝ} (hβ : 0 ≤ β)
-    (hsource : ∀ m, source {m} ≠ 0) (hmeanings : ∀ m u, meanings m {u} ≠ 0)
+/-- For a source of full support, replacing a lexicon by its Boltzmann encoder does not raise the
+objective at `β ≥ 0`. -/
+theorem objective_ibUpdate_le {β : ℝ} (hβ : 0 ≤ β) (hsource : ∀ m, source {m} ≠ 0)
+    [IsMarkovKernel (ibUpdate meanings source encoder β)] :
+    objective meanings source (ibUpdate meanings source encoder β) β ≤
+      objective meanings source encoder β := by
+  have h := measureMutualInfo_sub_integral_gibbs_add_le (ν := source)
+    (neg_mul_klDiv_ne_top meanings source encoder hβ)
+    (absolutelyContinuous_ibUpdate meanings source encoder hβ hsource)
+  have h0 := sum_nonneg fun m (_ : m ∈ univ) ↦ mul_nonneg (measureReal_nonneg (μ := source)
+    (s := {m})) (klDiv (encoder m) (ibUpdate meanings source encoder β m)).toReal_nonneg
+  have h1 := objective_ibUpdate_add_le meanings source encoder hβ
+  rw [← objective_add_eq] at h
+  unfold ibUpdate at h0 h1 ⊢
+  linarith
+
+/-- Eq. 7: for a source of full support, every minimizer of the objective at `β ≥ 0` has the
+self-consistent Boltzmann form. -/
+theorem isIBOptimum_of_forall_objective_le {β : ℝ} (hβ : 0 ≤ β) (hsource : ∀ m, source {m} ≠ 0)
     (hmin : ∀ (q : Kernel M W) [IsMarkovKernel q],
       objective meanings source encoder β ≤ objective meanings source q β) :
     IsIBOptimum meanings source encoder β := by
-  have hq (m : M) : encoder m ≪ encoder ∘ₘ source :=
-    encoder.absolutelyContinuous_comp source (hsource m)
-  -- each row's free energy is at most the log partition function, attained at the Boltzmann row
-  have hle (m : M) := integral_sub_toReal_klDiv_le_log_integral_exp (μ := encoder ∘ₘ source)
-    (f := fun w => -β * (klDiv (meanings m) (decoder meanings source encoder w)).toReal)
-    (hq m) .of_finite .of_finite .of_finite
-  have hg (m : M) := toReal_klDiv_tilted_left_self (μ := encoder ∘ₘ source)
-    (f := fun w => -β * (klDiv (meanings m) (decoder meanings source encoder w)).toReal)
-    .of_finite .of_finite
-  -- minimality forces the average to be attained too
-  have hsum : ∑ m, source.real {m} * (log (∫ w, exp (-β * (klDiv (meanings m)
-        (decoder meanings source encoder w)).toReal) ∂(encoder ∘ₘ source))
-      - (∫ w, -β * (klDiv (meanings m) (decoder meanings source encoder w)).toReal ∂(encoder m)
-        - (klDiv (encoder m) (encoder ∘ₘ source)).toReal)) ≤ 0 := by
-    have := isMarkovKernel_ibUpdate meanings source encoder hmeanings β
-    have := objective_add_le meanings source (ibUpdate meanings source encoder β)
-      (encoder ∘ₘ source) (fun m => by
-        rw [ibUpdate_apply_eq_tilted meanings source encoder hmeanings]
-        exact tilted_absolutelyContinuous _ _)
-      (decoder meanings source encoder) (absolutelyContinuous_decoder meanings source encoder
-        hmeanings) hβ
-    simp only [ibUpdate_apply_eq_tilted meanings source encoder hmeanings, hg,
-      sub_sub_cancel] at this
-    have he := objective_add_eq meanings source encoder β
-    simp only [mul_sub, sum_sub_distrib] at he ⊢
-    linarith [hmin (ibUpdate meanings source encoder β)]
-  refine Kernel.ext fun m => ?_
-  rw [ibUpdate_apply_eq_tilted meanings source encoder hmeanings]
-  refine (integral_sub_toReal_klDiv_eq_log_integral_exp_iff (hq m) .of_finite .of_finite
-    .of_finite).1
-    (le_antisymm (hle m) ?_)
-  have := (sum_eq_zero_iff_of_nonneg fun m _ => mul_nonneg measureReal_nonneg
-    (sub_nonneg.2 (hle m))).1 (hsum.antisymm (sum_nonneg fun m _ => mul_nonneg
-      measureReal_nonneg (sub_nonneg.2 (hle m)))) m (mem_univ m)
-  rw [mul_eq_zero, sub_eq_zero] at this
-  exact (this.resolve_left (mt (measureReal_eq_zero_iff (measure_ne_top _ _)).1
-    (hsource m))).le
+  have := isMarkovKernel_ibUpdate meanings source encoder hβ hsource
+  refine Kernel.ext fun m ↦ eq_gibbs_of_measureMutualInfo_sub_integral_le (ν := source)
+    (neg_mul_klDiv_ne_top meanings source encoder hβ)
+    (absolutelyContinuous_ibUpdate meanings source encoder hβ hsource) ?_ (hsource m)
+  rw [← objective_add_eq]
+  exact (add_le_add_left (hmin (ibUpdate meanings source encoder β)) _).trans
+    (objective_ibUpdate_add_le meanings source encoder hβ)
 
 section Hard
 

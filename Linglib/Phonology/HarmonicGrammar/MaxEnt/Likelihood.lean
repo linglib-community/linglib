@@ -122,14 +122,14 @@ private theorem integral_harmony_eq {q : Measure C} [IsProbabilityMeasure q]
 
 theorem measureEntropy_le_maxEnt {q : Measure C} [IsProbabilityMeasure q]
     (hq : ∫ c, T c ∂q = ∫ c, T c ∂maxEnt T w) : Hm[q] ≤ Hm[maxEnt T w] :=
-  measureEntropy_le_measureEntropy_count_tilted (integral_harmony_eq hq)
+  measureEntropy_le_measureEntropy_count_tilted (integral_harmony_eq hq).ge
 
 /-- The MaxEnt distribution is the only distribution with its expected violations and its
 entropy. -/
 theorem eq_maxEnt_of_measureEntropy_eq {q : Measure C} [IsProbabilityMeasure q]
     (hq : ∫ c, T c ∂q = ∫ c, T c ∂maxEnt T w) (h : Hm[q] = Hm[maxEnt T w]) :
     q = maxEnt T w :=
-  (measureEntropy_eq_measureEntropy_count_tilted_iff (integral_harmony_eq hq)).1 h
+  (measureEntropy_eq_measureEntropy_count_tilted_iff (integral_harmony_eq hq).ge).1 h
 
 theorem measureEntropy_maxEnt [Nonempty C] :
     Hm[maxEnt T w] = w ⬝ᵥ (∫ c, T c ∂maxEnt T w) + logPartition T w := by
@@ -270,13 +270,13 @@ private theorem integral_harmony_compProd_eq {q : Kernel X Y} [IsMarkovKernel q]
 theorem condEntropy_le_condMaxEnt {q : Kernel X Y} [IsMarkovKernel q]
     (hq : ∫ z, T z ∂(ν ⊗ₘ q) = ∫ z, T z ∂(ν ⊗ₘ condMaxEnt T w)) :
     H[Prod.snd | Prod.fst ; ν ⊗ₘ q] ≤ H[Prod.snd | Prod.fst ; ν ⊗ₘ condMaxEnt T w] :=
-  condEntropy_le_condEntropy_softmax (integral_harmony_compProd_eq hq)
+  condEntropy_le_condEntropy_softmax (integral_harmony_compProd_eq hq).ge
 
 theorem eq_condMaxEnt_of_condEntropy_eq {q : Kernel X Y} [IsMarkovKernel q]
     (hq : ∫ z, T z ∂(ν ⊗ₘ q) = ∫ z, T z ∂(ν ⊗ₘ condMaxEnt T w))
     (h : H[Prod.snd | Prod.fst ; ν ⊗ₘ q] = H[Prod.snd | Prod.fst ; ν ⊗ₘ condMaxEnt T w]) {x : X}
     (hx : ν {x} ≠ 0) : q x = condMaxEnt T w x :=
-  eq_softmax_of_condEntropy_eq (integral_harmony_compProd_eq hq) h hx
+  eq_softmax_of_condEntropy_eq (integral_harmony_compProd_eq hq).ge h hx
 
 /-- The conditional MaxEnt grammar has the greatest conditional entropy among the conditional
 models with its average expected violations. -/

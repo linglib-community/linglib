@@ -12,30 +12,35 @@ public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 # Kullback–Leibler divergence from a tilted measure
 
 For probability measures `q` and `μ` and a function `f`, the divergence of `q` from the tilted
-measure `μ.tilted f` [is](##InformationTheory.toReal_klDiv_tilted_right)
-`KL(q ‖ μ) - ∫ f ∂q + log ∫ exp f ∂μ`. Since a divergence is nonnegative and vanishes only
-between equal measures, `∫ f ∂q - KL(q ‖ μ)`
-[is at most](##InformationTheory.integral_sub_toReal_klDiv_le_log_integral_exp)
-`log ∫ exp f ∂μ`, with equality
-[exactly at](##InformationTheory.integral_sub_toReal_klDiv_eq_log_integral_exp_iff)
-`μ.tilted f`. This is the Gibbs variational principle. For a σ-finite `μ` the same three
-statements hold with `∫ llr q μ ∂q` in place of `KL(q ‖ μ)`; the counting measure on a finite type
-is the case of Shannon entropy. Read as a lower bound on the divergence it
-is the Donsker–Varadhan inequality, which
-[holds](##InformationTheory.ofReal_integral_sub_log_integral_exp_le_klDiv) in `ℝ≥0∞` with no
-condition relating `q` to `μ`.
+measure `μ.tilted f` is `KL(q ‖ μ) - ∫ f ∂q + log ∫ exp f ∂μ`. Since a divergence is nonnegative and
+vanishes only between equal measures, `∫ f ∂q - KL(q ‖ μ)` is at most `log ∫ exp f ∂μ`, with
+equality exactly at `μ.tilted f`. This is the Gibbs variational principle. For a σ-finite `μ` the
+same three statements hold with `∫ llr q μ ∂q` in place of `KL(q ‖ μ)`; the counting measure on a
+finite type is the case of Shannon entropy. Read as a lower bound on the divergence, the principle
+is the Donsker–Varadhan inequality, which holds in `ℝ≥0∞` with no condition relating `q` to `μ`.
 
-Suppose `f` has the same integral against `q` as against `μ.tilted f`. Then the divergences
-[add](##InformationTheory.klDiv_eq_klDiv_tilted_add):
+Suppose `f` has the same integral against `q` as against `μ.tilted f`. Then the divergences add:
 `KL(q ‖ μ) = KL(q ‖ μ.tilted f) + KL(μ.tilted f ‖ μ)`. This is the Pythagorean identity for the
-tilted measure. It follows that `μ.tilted f` [is the closest
-measure](##InformationTheory.klDiv_tilted_left_self_le) to `μ` among those with that integral.
+tilted measure. The tilted measure is the closest to `μ` among the measures against which the
+integral of `f` is at least its integral against `μ.tilted f`.
+
+## Main results
+
+* `InformationTheory.toReal_klDiv_tilted_right`: the divergence from a tilted measure.
+* `InformationTheory.integral_sub_toReal_klDiv_le_log_integral_exp`,
+  `InformationTheory.integral_sub_toReal_klDiv_eq_log_integral_exp_iff`: the Gibbs variational
+  principle.
+* `InformationTheory.ofReal_integral_sub_log_integral_exp_le_klDiv`: the Donsker–Varadhan
+  inequality.
+* `InformationTheory.klDiv_eq_klDiv_tilted_add`: the Pythagorean identity.
+* `InformationTheory.klDiv_tilted_left_self_le`: the tilted measure minimizes the divergence from
+  `μ`.
+
+## Implementation notes
 
 `[UPSTREAM]` candidate for `Mathlib/InformationTheory/KullbackLeibler/Tilted.lean`: the module
 docstring of `Mathlib/MeasureTheory/Measure/Tilted.lean` names variational expressions for the
 divergence as a use of tilting by a general function.
-
-## Implementation notes
 
 The statements with `toReal` assume `q ≪ μ` and the integrability of `llr q μ`, as the
 `toReal_klDiv` lemmas of mathlib do, since `toReal` reads an infinite divergence as `0`. `μ` is
@@ -189,11 +194,16 @@ theorem klDiv_eq_klDiv_tilted_add (hf : Integrable f q) (hf' : Integrable f (μ.
     toReal_klDiv_tilted_left_self hf' h_exp, h]
   ring
 
-/-- If `∫ f ∂q = ∫ f ∂(μ.tilted f)`, then `μ.tilted f` is at least as close to `μ` as `q` is. -/
+/-- If `∫ f ∂(μ.tilted f) ≤ ∫ f ∂q`, then `μ.tilted f` is at least as close to `μ` as `q` is. -/
 theorem klDiv_tilted_left_self_le (hf : Integrable f q) (hf' : Integrable f (μ.tilted f))
-    (h_exp : Integrable (fun x ↦ exp (f x)) μ) (h : ∫ x, f x ∂q = ∫ x, f x ∂μ.tilted f) :
-    klDiv (μ.tilted f) μ ≤ klDiv q μ :=
-  klDiv_eq_klDiv_tilted_add hf hf' h_exp h ▸ le_add_self
+    (h_exp : Integrable (fun x ↦ exp (f x)) μ) (h : ∫ x, f x ∂μ.tilted f ≤ ∫ x, f x ∂q) :
+    klDiv (μ.tilted f) μ ≤ klDiv q μ := by
+  by_cases htop : klDiv q μ = ∞
+  · exact htop ▸ le_top
+  obtain ⟨hqμ, h_int⟩ := klDiv_ne_top_iff.1 htop
+  rw [← ENNReal.toReal_le_toReal (klDiv_tilted_left_self_ne_top hf' h_exp) htop,
+    toReal_klDiv_tilted_left_self hf' h_exp]
+  linarith [integral_sub_toReal_klDiv_le_log_integral_exp hqμ h_int hf h_exp]
 
 /-- **Donsker–Varadhan inequality**: the divergence of `q` from `μ` is at least
 `∫ f ∂q - log ∫ exp f ∂μ`, for every `f` integrable against `q` with `exp ∘ f` integrable against
