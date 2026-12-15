@@ -83,17 +83,20 @@ in the group `Lex (Fin n → ℤ)`; the failure in an Archimedean monoid needs n
 
 ## TODO
 
-A weighting in a linearly ordered group whose weights fall into `k` Archimedean classes should
-select the same candidates on every tableau as a weighting in `Lex (Fin k → ℝ)`: the constraints
-in `k` ranked strata, with real weights within each, by the Hahn embedding of the group the
-weights generate. Rankings would be the case of strata of one constraint, and real weightings the
-case of one stratum. This is not yet stated.
+Strictly ranked strata of weighted constraints have been proposed, to keep faithfulness and
+markedness constraints from ganging up, as has a grammar in which strictly dominating grammatical
+constraints combine with weighted pragmatic ones. A weighting in a linearly ordered group whose
+weights fall into `k` Archimedean classes should select the same candidates on every tableau as a
+weighting in `Lex (Fin k → ℝ)`: the constraints in `k` ranked strata, with real weights within each,
+by the Hahn embedding of the group the weights generate. Rankings would be the case of strata of one
+constraint, and real weightings the case of one stratum. This is not yet stated.
 
 ## References
 
 * [prince-smolensky-1993]
 * [smolensky-legendre-2006]
 * [pater-2009]
+* [bane-riggle-2010]
 -/
 
 @[expose] public section
@@ -204,9 +207,10 @@ private theorem strictMono_sum_nsmul {x : Fin n → G} (hpos : ∀ p, 0 < x p)
       exact (add_lt_add_iff_left _).2
         (ih (x := fun p ↦ x p.succ) (fun p ↦ hpos p.succ) (hx.comp Fin.strictMono_succ) ht)
 
-/-- With weights in a linearly ordered group, the penalty of a ranking is strictly monotone iff
-the weights are positive and each is infinitely greater than the weights of the constraints ranked
-below it, lying in a lower Archimedean class. -/
+/-- Infinite weights realize strict domination ([smolensky-legendre-2006]), and only they do: with
+weights in a linearly ordered group, the penalty of a ranking is strictly monotone iff the weights
+are positive and each is infinitely greater than the weights of the constraints ranked below it,
+lying in a lower Archimedean class. -/
 theorem strictMono_penalty_iff (σ : Ranking.Enumeration ι n) (w : ι → G) :
     StrictMono (σ.penalty w) ↔ (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
   refine ⟨fun h ↦ ?_, fun ⟨hpos, hx⟩ ↦ strictMono_sum_nsmul (fun p ↦ hpos _) hx⟩
@@ -321,7 +325,7 @@ theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Ta
 /-! ### Weightings in an Archimedean monoid -/
 
 /-- No weighting in an Archimedean monoid selects the optimal candidates of every tableau under a
-ranking of two or more constraints ([prince-smolensky-1993]). -/
+ranking of two or more constraints ([prince-smolensky-1993], [smolensky-legendre-2006]). -/
 theorem exists_argmin_ne_optimal [Fintype ι] [AddCommMonoid M] [LinearOrder M] [Archimedean M]
     (σ : Ranking.Enumeration ι (n + 2)) (w : ι → M) :
     ∃ T : Tableau Bool ι,
