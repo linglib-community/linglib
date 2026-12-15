@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Autosegmental.KripkeModel.Basic
-public import Linglib.Phonology.Autosegmental.TierTree.Spread
+public import Linglib.Phonology.Autosegmental.Spread
 
 /-!
 # Spreading as a bisimulation
@@ -145,7 +145,7 @@ theorem exists_isBisimulation_spreadTier {w : List S} {j : ι} {m n : ℕ} {s' :
     (hbelow : ∀ t, T.toPartialOrder.le j t → (g₀ s').word t = (g₀ w[m]).word t)
     (hrest : ∀ t, ¬ T.toPartialOrder.le j t → (g₀ s').word t = (g₀ w[n]).word t) :
     ∃ r, (((w.set n s').map g₀).prod.toKripkeModel T).IsBisimulation
-        ((spreadTier T g₀ w j m n).toKripkeModel T) r ∧
+        ((spreadTier g₀ w (T.parent j) j m n).toKripkeModel T) r ∧
       ∀ k < w.length, r (T.root, k) (T.root, k) := by
   have tok_below : ∀ {t : ι}, T.toPartialOrder.le j t →
       tokens g₀ (w.set n s') n t = tokens g₀ w m t := fun {t} hb ↦ by
@@ -165,7 +165,8 @@ theorem exists_isBisimulation_spreadTier {w : List S} {j : ι} {m n : ℕ} {s' :
     tierOffset_of_length_eq_one g₀ T.root v hroot hk
   have child := @mem_children_prod_map_tokens ι τ _ _ T S g₀ h1 htree
   refine ⟨_, isBisimulation_toKripkeModel (Y := ((w.set n s').map g₀).prod)
-    (Z := spreadTier T g₀ w j m n) (R := fun t q q' ↦ ∃ k, tokens g₀ (w.set n s') k t ≠ [] ∧
+    (Z := spreadTier g₀ w (T.parent j) j m n)
+    (R := fun t q q' ↦ ∃ k, tokens g₀ (w.set n s') k t ≠ [] ∧
       q = tierOffset g₀ t (w.set n s') k ∧ q' = spreadPos g₀ T w j m n t k) ?_ ?_ ?_,
     fun k hk ↦ ⟨T.root, k, k, rfl, rfl, k, ?_, ?_, ?_⟩⟩
   · rintro t q q' ⟨k, hk, rfl, rfl⟩
@@ -185,8 +186,8 @@ theorem exists_isBisimulation_spreadTier {w : List S} {j : ι} {m n : ℕ} {s' :
     obtain rfl : k = k₂ := eq_of_tierOffset_eq_tokens g₀ _ hk
       (tokens_parent_ne_nil g₀ htree hr hk₂) he
     refine ⟨_, mem_children.2 ⟨rfl, hr, ?_⟩, _, hk₂, rfl, rfl⟩
-    show (spreadTier T g₀ w j m n).Link (T.parent t) t _ _
-    rw [link_spreadTier T g₀ hj hm hn hmj hnp]
+    show (spreadTier g₀ w (T.parent j) j m n).Link (T.parent t) t _ _
+    rw [link_spreadTier g₀ (T.parent_ne hj) hm hn hmj hnp]
     by_cases hkn : k = n
     · subst hkn
       by_cases hbt : T.toPartialOrder.le j t
@@ -214,9 +215,9 @@ theorem exists_isBisimulation_spreadTier {w : List S} {j : ι} {m n : ℕ} {s' :
   · rintro i' p p' t q' ⟨k, hk, rfl, rfl⟩ hc
     obtain ⟨hp, hr, hl⟩ := mem_children.1 hc
     obtain rfl : T.parent t = i' := hp
-    replace hl : (spreadTier T g₀ w j m n).Link (T.parent t) t
+    replace hl : (spreadTier g₀ w (T.parent j) j m n).Link (T.parent t) t
         (spreadPos g₀ T w j m n (T.parent t) k) q' := hl
-    rw [link_spreadTier T g₀ hj hm hn hmj hnp] at hl
+    rw [link_spreadTier g₀ (T.parent_ne hj) hm hn hmj hnp] at hl
     rcases hl with ⟨hx, hne₁, -⟩ | ⟨-, htj, hp', hq'⟩ | ⟨h₁, h₂, -, -⟩
     · obtain ⟨k₂, hk₂, he, rfl, hl0⟩ :=
         (link_prod_map_of_length_le_one (fun s ↦ h1 s _) (fun s ↦ h1 s _)).1 hx
@@ -277,7 +278,8 @@ theorem mem_melody_spreadTier_iff {w : List S} {j : ι} {m n : ℕ} {s' : S} (hj
     (hbelow : ∀ t, T.toPartialOrder.le j t → (g₀ s').word t = (g₀ w[m]).word t)
     (hrest : ∀ t, ¬ T.toPartialOrder.le j t → (g₀ s').word t = (g₀ w[n]).word t)
     {k : ℕ} {t : ι} {b : τ t} :
-    b ∈ (spreadTier T g₀ w j m n).melody T k t ↔ b ∈ ((w.set n s').map g₀).prod.melody T k t := by
+    b ∈ (spreadTier g₀ w (T.parent j) j m n).melody T k t ↔
+      b ∈ ((w.set n s').map g₀).prod.melody T k t := by
   obtain ⟨r, hB, hr⟩ :=
     exists_isBisimulation_spreadTier g₀ hj h1 hroot htree hm hn hmj hnp hbelow hrest
   by_cases hk : k < w.length
@@ -285,7 +287,7 @@ theorem mem_melody_spreadTier_iff {w : List S} {j : ι} {m n : ℕ} {s' : S} (hj
   · have hlen : ∀ v : List S, ((v.map g₀).prod.word T.root).length = v.length := fun v ↦
       length_word_prod_map_of_length_eq_one g₀ T.root v hroot
     exact iff_of_false
-      (notMem_melody_of_length_le (X := spreadTier T g₀ w j m n) (by
+      (notMem_melody_of_length_le (X := spreadTier g₀ w (T.parent j) j m n) (by
         show ((w.map g₀).prod.word T.root).length ≤ k
         rw [hlen]; exact not_lt.1 hk))
       (notMem_melody_of_length_le (by rw [hlen]; simpa using not_lt.1 hk))

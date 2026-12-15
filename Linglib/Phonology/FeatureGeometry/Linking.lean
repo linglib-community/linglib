@@ -166,11 +166,11 @@ variable [IsPredArchimedean N]
 
 /-- Spreading the node `a` from segment `m` onto segment `n` by a change of lines. -/
 def linkNode (w : List (F → Option β)) (a : N) (m n : ℕ) : AR (Tiers N F β) :=
-  AR.spreadTier (tiers node) (ofSpec node) w (some (.inl a)) m n
+  AR.spreadTier (ofSpec node) w ((tiers node).parent (some (.inl a))) (some (.inl a)) m n
 
 /-- Spreading the feature `f` from segment `m` onto segment `n` by a change of lines. -/
 def linkFeature (w : List (F → Option β)) (f : F) (m n : ℕ) : AR (Tiers N F β) :=
-  AR.spreadTier (tiers node) (ofSpec node) w (some (.inr f)) m n
+  AR.spreadTier (ofSpec node) w ((tiers node).parent (some (.inr f))) (some (.inr f)) m n
 
 variable {node} {w : List (F → Option β)} {s : F → Option β} {a : N} {m n k : ℕ}
   {f g : F} {b : β}
@@ -209,8 +209,7 @@ theorem link_ofSpec_node_iff :
   constructor
   · exact fun h ↦ word_ofSpec_node_ne_nil.1 (List.ne_nil_of_length_pos h.lt_right)
   · intro h
-    refine AR.link_fromRel.2 ⟨fun he ↦ Option.some_ne_none _
-        ((tiers node).eq_root_of_iterate_eq (n := 1) one_ne_zero he),
+    refine AR.link_fromRel.2 ⟨(tiers node).parent_ne (Option.some_ne_none _),
       List.length_pos_iff.2 (word_ofSpec_parent_ne_nil ?_),
       List.length_pos_iff.2 (word_ofSpec_node_ne_nil.2 h), .inl ⟨rfl, Option.some_ne_none _⟩⟩
     exact h.imp_right fun hb ↦ .inr (hb.of_le (Order.pred_le a))
@@ -222,7 +221,8 @@ theorem noCrossing_linkNode_iff (hm : m < w.length) (hn : n < w.length)
     (hna : a = ⊥ ∨ Order.pred a = ⊥ ∨ Bears node w[n] (Order.pred a)) :
     (linkNode node w a m n).NoCrossing ↔
       ∀ k (hk : k < w.length), k ∈ Set.uIoo m n → ¬ (a = ⊥ ∨ Bears node w[k] a) := by
-  rw [linkNode, AR.noCrossing_spreadTier_iff (tiers node) (ofSpec node) (Option.some_ne_none _)
+  rw [linkNode, AR.noCrossing_spreadTier_iff (ofSpec node)
+    ((tiers node).parent_ne (Option.some_ne_none _))
     (fun s ↦ length_tierWord_le_one node s _) (fun s ↦ length_tierWord_le_one node s _) hm hn
     (word_ofSpec_node_ne_nil.2 hma) (word_ofSpec_parent_ne_nil hna) (noCrossing_ofWord node w)]
   exact forall_congr' fun k ↦ forall_congr' fun hk ↦ imp_congr_right fun _ ↦

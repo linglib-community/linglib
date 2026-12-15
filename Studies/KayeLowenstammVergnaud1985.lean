@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Phonology.Autosegmental.Map
-public import Linglib.Phonology.Autosegmental.TierTree.Flatten
+public import Linglib.Phonology.Autosegmental.Hierarchy.Flatten
 public import Linglib.Phonology.FeatureGeometry.Linking
 public import Linglib.Phonology.GovernmentPhonology.ElementTheory.Autosegmental
 public import Linglib.Phonology.Segmental.PHOIBLE

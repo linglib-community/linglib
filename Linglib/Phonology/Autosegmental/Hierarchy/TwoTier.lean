@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Autosegmental.TierTree.Realization
+public import Linglib.Phonology.Autosegmental.Hierarchy.Realization
 public import Linglib.Phonology.Autosegmental.TwoTier
 
 /-!

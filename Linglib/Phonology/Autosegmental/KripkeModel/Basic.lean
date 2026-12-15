@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Kripke
-public import Linglib.Phonology.Autosegmental.TierTree.Realization
+public import Linglib.Phonology.Autosegmental.Hierarchy.Realization
 
 /-!
 # The Kripke model of a representation along a tree of tiers

@@ -11,7 +11,7 @@ public import Mathlib.Data.List.Sigma
 public import Mathlib.Logic.Relation
 
 /-!
-# Representations along a tree of tiers
+# Hierarchical representations
 
 The tiers of a representation often form a tree, with the timing slots at the root and each
 other tier hanging from one tier above it: a melody over its slots, the planes of a multiplanar

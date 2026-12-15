@@ -289,7 +289,7 @@ theorem exists_mem_melody_line_ofForm_iff :
 position `n`: the root node of `n` is linked to the token of `e` at `m` and delinked from its own
 token of `e`. -/
 def spread (w : List Position) (e : Element) (m n : ℕ) : AR Tiers :=
-  AR.spreadTier tiers ofPosition w (.line e) m n
+  AR.spreadTier ofPosition w (tiers.parent (.line e)) (.line e) m n
 
 /-- The lines of `spread w e m n` do not cross if and only if no position strictly between `m` and
 `n` has `e`. -/
@@ -297,8 +297,8 @@ theorem noCrossing_spread_iff (hm : m < w.length) (hn : n < w.length)
     (he : ∃ m₁ ∈ w[m].melody, e ∈ m₁.elements) (hr : w[n].melody.isSome) :
     (spread w e m n).NoCrossing ↔
       ∀ k (hk : k < w.length), k ∈ Set.uIoo m n → ∀ m' ∈ w[k].melody, e ∉ m'.elements := by
-  refine (AR.noCrossing_spreadTier_iff (T := tiers) (g₀ := ofPosition) (j := .line e)
-    (by simp) (fun p ↦ p.length_word_le_one (tiers.parent (.line e)))
+  refine (AR.noCrossing_spreadTier_iff (g₀ := ofPosition) (j := .line e)
+    (tiers.parent_ne (by simp)) (fun p ↦ p.length_word_le_one (tiers.parent (.line e)))
     (fun p ↦ p.length_word_le_one (.line e)) hm hn
     (Position.word_line_ne_nil_iff.2 he) (Position.word_rootNode_ne_nil_iff.2 hr)
     (noCrossing_ofForm w)).trans ?_

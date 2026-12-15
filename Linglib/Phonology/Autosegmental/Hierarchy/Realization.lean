@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Autosegmental.Realization
-public import Linglib.Phonology.Autosegmental.TierTree.Basic
+public import Linglib.Phonology.Autosegmental.Hierarchy.Basic
 
 /-!
 # Realizations along a tree of tiers

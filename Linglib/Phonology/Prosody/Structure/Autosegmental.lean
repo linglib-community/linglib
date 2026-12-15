@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Autosegmental.TierTree.Basic
+public import Linglib.Phonology.Autosegmental.Hierarchy.Basic
 public import Linglib.Phonology.Prosody.Structure
 public import Mathlib.Data.Fintype.Sigma
 
@@ -85,7 +85,7 @@ theorem isChain_lines_of_noCrossing_toStructure (h : (X.toStructure T).NoCrossin
     (hj : j ≠ T.root) : IsChain (· ≤ ·) (X.lines (T.parent j) j : Set (ℕ × ℕ)) :=
   isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
     by_contra! hgt
-    have hne : T.parent j ≠ j := fun he ↦ hj (T.eq_root_of_iterate_eq (n := 1) one_ne_zero he)
+    have hne : T.parent j ≠ j := T.parent_ne hj
     have lt : ∀ {p q : ℕ} (hl : X.Link (T.parent j) j p q),
         @LT.lt (X.toStructure T).Node _ ⟨T.parent j, ⟨p, hl.lt_left⟩⟩ ⟨j, ⟨q, hl.lt_right⟩⟩ :=
       fun hl ↦ @lt_of_le_of_ne (X.toStructure T).Node _ _ _

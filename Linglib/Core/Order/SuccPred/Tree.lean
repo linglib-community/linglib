@@ -186,6 +186,10 @@ theorem depth_eq_depth_parent_add_one {a : α} (ha : a ≠ t.root) :
     rw [hn]
     exact Nat.succ_le_succ (t.depth_le h)
 
+/-- An element other than the root is not its own parent. -/
+theorem parent_ne {a : α} (ha : a ≠ t.root) : t.parent a ≠ a := fun h ↦
+  ha (t.eq_root_of_iterate_eq (n := 1) one_ne_zero h)
+
 theorem depth_lt_card [Fintype α] (a : α) : t.depth a < Fintype.card α := by
   obtain ⟨n, hn, h⟩ := Function.exists_iterate_eq_lt_card t.parent (t.exists_iterate_eq_root a)
   exact (t.depth_le h).trans_lt hn
