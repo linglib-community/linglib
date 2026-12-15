@@ -30,8 +30,8 @@ in the prefix order.
 * `List.infix_append_append_iff`: an infix of `u ++ m ++ v` at most one longer than `m` is an
   infix of `u ++ m` or of `m ++ v`.
 * `List.prefix_commonPrefix`: a common prefix of two lists is a prefix of their longest one.
-* `List.cylinder_inter_drop`: the lists beginning with `x` whose remainder begins with `z` are
-  those beginning with `x ++ z`.
+* `List.image_append_cylinder`: prefixing `x` to the lists beginning with `z` gives the lists
+  beginning with `x ++ z`.
 * `List.encard_setOf_prefix`: a list has one prefix more than its length.
 
 ## Implementation notes
@@ -140,15 +140,8 @@ theorem cylinder_anti (h : x <+: y) : cylinder y ⊆ cylinder x := fun _ ↦ h.t
 theorem cylinder_append_subset (x z : List α) : cylinder (x ++ z) ⊆ cylinder x :=
   cylinder_anti (prefix_append x z)
 
-/-- The lists beginning with `x` whose remainder begins with `z` are those beginning with
-`x ++ z`. -/
-theorem cylinder_inter_drop (x z : List α) :
-    cylinder x ∩ drop x.length ⁻¹' cylinder z = cylinder (x ++ z) := by
-  ext y
-  simp only [Set.mem_inter_iff, Set.mem_preimage, mem_cylinder]
-  refine ⟨fun ⟨⟨r, hr⟩, hz⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ?_⟩ <;> subst hr
-  · simpa using hz
-  · simp [append_assoc]
+theorem image_append_cylinder (x z : List α) : (x ++ ·) '' cylinder z = cylinder (x ++ z) := by
+  simp_rw [← range_append_left, ← Set.range_comp, Function.comp_def, append_assoc]
 
 theorem take_preimage_singleton (x : List α) : take x.length ⁻¹' {x} = cylinder x := by
   ext y

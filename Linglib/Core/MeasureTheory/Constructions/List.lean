@@ -37,6 +37,10 @@ open scoped ENNReal
 
 instance List.instMeasurableSpace {α : Type*} : MeasurableSpace (List α) := ⊤
 
+theorem List.measurableEmbedding_append_left {α : Type*} (c : List α) :
+    MeasurableEmbedding (c ++ ·) :=
+  ⟨List.append_right_injective c, .of_discrete, fun _ _ ↦ .of_discrete⟩
+
 namespace MeasureTheory.Measure
 
 /-! ### Cylinders -/

@@ -36,6 +36,10 @@ so a model is tight exactly when that probability reaches one or has a divergent
   probability reaches one or has a divergent sum.
 * `AutoregressiveSequenceModel.isTight_of_le_next_none`: a lower bound of infinite sum on the end
   probability after every prefix of each length makes a model tight.
+* `AutoregressiveSequenceModel.isTight_of_survival_after_le`: a bound below one on the probability
+  of surviving the next `n` steps after every prefix makes a model tight.
+* `AutoregressiveSequenceModel.IsTight.residual_stringMeasure`: in a tight model the residual of
+  the string law by a prefix is the string law of the model after the prefix.
 * `AutoregressiveSequenceModel.IsTight.stringMeasure_cylinder`: in a tight model the strings
   extending a prefix have total probability its prefix probability.
 * `AutoregressiveSequenceModel.IsTight.lintegral_length`: in a tight model the expected length is
@@ -109,19 +113,27 @@ theorem mul_survival_le_stopProb {n : ℕ} {c : ℝ≥0∞}
   gcongr
   exact hc x x.2
 
-/-- Surviving `n` steps after `x` is surviving `n + |x|` steps through `x`. -/
+/-- Strings of length `m + n` are the strings of length `m` followed by a string of length `n`. -/
+private def appendEquiv (m n : ℕ) :
+    {x : List α // x.length = m} × {z : List α // z.length = n} ≃
+      {y : List α // y.length = m + n} where
+  toFun p := ⟨p.1.1 ++ p.2.1, by simp [p.1.2, p.2.2]⟩
+  invFun y := (⟨y.1.take m, by simp [y.2]⟩, ⟨y.1.drop m, by simp [y.2]⟩)
+  left_inv := fun ⟨⟨x, hx⟩, z⟩ ↦ by subst hx; simp
+  right_inv y := Subtype.ext (List.take_append_drop m _)
+
+/-- Surviving `m + n` steps is generating some `x` of length `m` and surviving `n` steps after
+it. -/
+theorem survival_add (m n : ℕ) : M.survival (m + n) =
+    ∑' x : {x : List α // x.length = m}, M.prefixProb x * (M.after x).survival n := by
+  rw [survival, ← (appendEquiv m n).tsum_eq, tsum_prod']
+  simp only [appendEquiv, Equiv.coe_fn_mk, prefixProb_append, ENNReal.tsum_mul_left, survival]
+
 theorem prefixProb_mul_survival_after_le (x : List α) (n : ℕ) :
-    M.prefixProb x * (M.after x).survival n ≤ M.survival (n + x.length) := by
-  calc M.prefixProb x * (M.after x).survival n
-      = ∑' z : {z : List α // z.length = n}, M.prefixProb (x ++ z.1) := by
-        rw [survival, ← ENNReal.tsum_mul_left]
-        exact tsum_congr fun z ↦ (M.prefixProb_append x z).symm
-    _ ≤ M.survival (n + x.length) :=
-      tsum_comp_le_tsum_of_injective
-        (f := fun z ↦
-          (⟨x ++ z.1, by simp [z.2, add_comm]⟩ : {y : List α // y.length = n + x.length}))
-        (fun z z' h ↦ Subtype.ext (List.append_cancel_left (congrArg Subtype.val h)))
-        fun y ↦ M.prefixProb y.1
+    M.prefixProb x * (M.after x).survival n ≤ M.survival (x.length + n) :=
+  (le_tsum (fun y : {y : List α // y.length = x.length} ↦ M.prefixProb y * (M.after y).survival n)
+    ⟨x, rfl⟩).trans_eq
+    (M.survival_add x.length n).symm
 
 @[simp] theorem stopProb_zero : M.stopProb 0 = M.next [] {none} := by
   rw [stopProb, tsum_eq_single (⟨[], rfl⟩ : {x : List α // x.length = 0}) fun x hx ↦
@@ -144,7 +156,6 @@ theorem stopProb_succ (n : ℕ) :
   simp only [consEquiv, Equiv.coe_fn_mk, stringProb_cons, ENNReal.tsum_mul_left, stopProb]
 
 variable [MeasurableSingletonClass α] [Countable α]
-
 
 /-- After any prefix the model either ends or continues with some symbol. -/
 theorem next_none_add_tsum_next_some (x : List α) :
@@ -349,6 +360,25 @@ theorem survival_le_pow {c : ℝ≥0∞} (hc : ∀ x : List α, c ≤ M.next x {
     M.survival n ≤ (1 - c) ^ n := by
   simpa using M.survival_le_prod (c := fun _ ↦ c) hc n
 
+/-- A model that, after every prefix of positive probability, survives the next `n` steps with
+probability at most some `r < 1` is tight. -/
+theorem isTight_of_survival_after_le {n : ℕ} {r : ℝ≥0∞} (hr : r < 1)
+    (h : ∀ x, M.prefixProb x ≠ 0 → (M.after x).survival n ≤ r) : M.IsTight := by
+  have hpow (k : ℕ) : M.survival (k * n) ≤ r ^ k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [add_one_mul, survival_add, pow_succ]
+      refine (tsum_le_tsum fun x ↦ ?_).trans (ENNReal.tsum_mul_right.trans_le
+        (mul_le_mul_left ih r))
+      rcases eq_or_ne (M.prefixProb x) 0 with hx | hx
+      · simp [hx]
+      · gcongr
+        exact h x hx
+  rw [isTight_iff_iInf_survival_eq_zero, ← nonpos_iff_eq_zero]
+  exact ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hr) fun k ↦
+    (iInf_le _ _).trans (hpow k)
+
 /-- The string probabilities of any model sum to at most one. -/
 theorem tsum_stringProb_le_one : ∑' x, M.stringProb x ≤ 1 := by
   rw [tsum_stringProb, ENNReal.tsum_eq_iSup_nat]
@@ -358,8 +388,9 @@ theorem tsum_stringProb_le_one : ∑' x, M.stringProb x ≤ 1 := by
 theorem IsTight.after {M : AutoregressiveSequenceModel α} (hM : M.IsTight) {x : List α}
     (hx : M.prefixProb x ≠ 0) : (M.after x).IsTight := by
   rw [isTight_iff_tendsto_survival] at hM ⊢
-  have hlim : Tendsto (fun n ↦ M.survival (n + x.length) / M.prefixProb x) atTop (𝓝 0) := by
-    simpa using ENNReal.Tendsto.div_const ((tendsto_add_atTop_iff_nat x.length).2 hM) (.inr hx)
+  have hlim : Tendsto (fun n ↦ M.survival (x.length + n) / M.prefixProb x) atTop (𝓝 0) := by
+    simpa [add_comm] using
+      ENNReal.Tendsto.div_const ((tendsto_add_atTop_iff_nat x.length).2 hM) (.inr hx)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ bot_le)
     fun n ↦ ?_
   rw [ENNReal.le_div_iff_mul_le (.inl hx) (.inl (M.prefixProb_ne_top x)), mul_comm]
@@ -391,20 +422,14 @@ theorem IsTight.next_ofMeasure_stringMeasure {M : AutoregressiveSequenceModel α
       hM.stringMeasure_cylinder, stringProb, mul_comm (M.prefixProb x),
       ENNReal.mul_div_cancel_right hx (M.prefixProb_ne_top x)]
 
-/-- In a tight model the continuation of the string law after a prefix of positive probability is
-the string law of the model after the prefix. -/
-theorem IsTight.continuation_stringMeasure {M : AutoregressiveSequenceModel α} (hM : M.IsTight)
+/-- In a tight model the residual of the string law by a prefix of positive probability is the
+string law of the model after the prefix. -/
+theorem IsTight.residual_stringMeasure {M : AutoregressiveSequenceModel α} (hM : M.IsTight)
     {x : List α} (hx : M.prefixProb x ≠ 0) :
-    M.stringMeasure.continuation x = (M.after x).stringMeasure := by
-  have := M.isTight_iff_isProbabilityMeasure.1 hM
-  have := M.stringMeasure.isProbabilityMeasure_continuation
-    (by rwa [hM.stringMeasure_cylinder] : M.stringMeasure x.cylinder ≠ 0)
-  refine (stringMeasure_eq_of_next_eq fun u hu ↦ ?_).symm
-  rw [ofMeasure_continuation, next_after, next_after, hM.next_ofMeasure_stringMeasure]
-  refine fun h0 ↦ hu ?_
-  rw [Measure.continuation_cylinder,
-    cond_apply_of_subset .of_discrete (x.cylinder_append_subset u),
-    hM.stringMeasure_cylinder, h0, ENNReal.zero_div]
+    M.stringMeasure.residual x = (M.after x).stringMeasure := by
+  have := (M.after x).isTight_iff_isProbabilityMeasure.1 (hM.after hx)
+  rw [Measure.residual, leftQuotient_stringMeasure, cond_smul hx (M.prefixProb_ne_top x),
+    cond_univ]
 
 /-! ### Expected length
 

@@ -10,17 +10,25 @@ public import Linglib.Processing.LanguageModel.Autoregressive
 /-!
 # The autoregressive model of a language model
 
-A language model is a probability measure on strings. After each prefix of positive probability,
-the first symbol of its continuation, `none` where the continuation is empty, has a law, and
-these laws form an autoregressive model, `ofMeasure`. A language model is the string law of its
-model (`stringMeasure_ofMeasure`), and of every model that agrees with it after each prefix of
-positive probability (`stringMeasure_eq_of_next_eq`). Prefixes act on a measure by taking
-continuations and on a model by starting it after the prefix, and the passage from measures to
-models carries one action to the other (`ofMeasure_continuation`).
+A language model is a probability measure on strings. Its residual by a prefix of positive
+probability is the law of what follows the prefix, and the first symbol of what follows, `none`
+where nothing does, has a law in turn. These laws form an autoregressive model. A language model is
+the string law of its model, and of every model that agrees with it after each prefix of positive
+probability. Prefixes act on a measure by taking residuals and on a model by starting it after the
+prefix, and the passage from measures to models carries one action to the other.
 
 ## Main definitions
 
-* `ofMeasure μ`: the model of a measure on strings.
+* `AutoregressiveSequenceModel.ofMeasure μ`: the model of a measure on strings.
+
+## Main results
+
+* `AutoregressiveSequenceModel.ofMeasure_residual`: the model of the residual of a measure by `c`
+  is the model of the measure after `c`.
+* `AutoregressiveSequenceModel.stringMeasure_ofMeasure`: a language model is the string law of its
+  model.
+* `AutoregressiveSequenceModel.stringMeasure_eq_of_next_eq`: a language model is the string law of
+  every model that agrees with it after each prefix of positive probability.
 
 ## Implementation notes
 
@@ -44,43 +52,43 @@ variable {α : Type*} [MeasurableSpace α] (μ : Measure (List α))
 
 open Classical in
 /-- The model of a measure on strings: after a prefix of positive finite measure, the law of the
-first symbol of its continuation, and the end of the string after any other prefix. -/
+first symbol of its residual, and the end of the string after any other prefix. -/
 noncomputable def ofMeasure : AutoregressiveSequenceModel α where
-  next := ⟨fun x ↦ if μ.continuation x = 0 then .dirac none
-    else (μ.continuation x).map List.head?, .of_discrete⟩
+  next := ⟨fun x ↦ if μ.residual x = 0 then .dirac none
+    else (μ.residual x).map List.head?, .of_discrete⟩
   isMarkovKernel_next := ⟨fun x ↦ by
     change IsProbabilityMeasure (if _ then _ else _)
     split_ifs with h
     · infer_instance
-    · have := (eq_zero_or_isProbabilityMeasure (μ.continuation x)).resolve_left h
+    · have := (eq_zero_or_isProbabilityMeasure (μ.residual x)).resolve_left h
       infer_instance⟩
 
 open Classical in
 private theorem next_ofMeasure (x : List α) :
-    (ofMeasure μ).next x = if μ.continuation x = 0 then .dirac none
-      else (μ.continuation x).map List.head? :=
+    (ofMeasure μ).next x = if μ.residual x = 0 then .dirac none
+      else (μ.residual x).map List.head? :=
   rfl
 
-theorem next_ofMeasure_of_ne_zero {x : List α} (hx : μ.continuation x ≠ 0) :
-    (ofMeasure μ).next x = (μ.continuation x).map List.head? := by
+theorem next_ofMeasure_of_ne_zero {x : List α} (hx : μ.residual x ≠ 0) :
+    (ofMeasure μ).next x = (μ.residual x).map List.head? := by
   rw [next_ofMeasure, ite_eq_right hx]
 
-theorem next_ofMeasure_of_eq_zero {x : List α} (hx : μ.continuation x = 0) :
+theorem next_ofMeasure_of_eq_zero {x : List α} (hx : μ.residual x = 0) :
     (ofMeasure μ).next x = .dirac none := by
   rw [next_ofMeasure, ite_eq_left hx]
 
-/-- The model of the continuation of a measure after `c` is the model of the measure after `c`. -/
-theorem ofMeasure_continuation [IsFiniteMeasure μ] (c : List α) :
-    ofMeasure (μ.continuation c) = (ofMeasure μ).after c :=
+/-- The model of the residual of a measure by `c` is the model of the measure after `c`. -/
+theorem ofMeasure_residual [IsFiniteMeasure μ] (c : List α) :
+    ofMeasure (μ.residual c) = (ofMeasure μ).after c :=
   AutoregressiveSequenceModel.ext <| Kernel.ext fun u ↦ by
-    rw [next_after, next_ofMeasure, next_ofMeasure, Measure.continuation_continuation]
+    rw [next_after, next_ofMeasure, next_ofMeasure, ← Measure.residual_append]
 
 variable [MeasurableSingletonClass α]
 
 theorem next_ofMeasure_apply_some (x : List α) (a : α) :
     (ofMeasure μ).next x {some a} = μ[(x ++ [a]).cylinder | x.cylinder] := by
-  rw [← Measure.continuation_cylinder]
-  by_cases h : μ.continuation x = 0
+  rw [← Measure.residual_cylinder]
+  by_cases h : μ.residual x = 0
   · simp [next_ofMeasure_of_eq_zero μ h, h]
   rw [next_ofMeasure_of_ne_zero μ h, Measure.map_apply .of_discrete (measurableSet_singleton _)]
   congr 1
@@ -89,13 +97,11 @@ theorem next_ofMeasure_apply_some (x : List α) (a : α) :
 
 theorem next_ofMeasure_apply_none [IsFiniteMeasure μ] {x : List α} (hx : μ x.cylinder ≠ 0) :
     (ofMeasure μ).next x {none} = μ[{x} | x.cylinder] := by
-  have := μ.isProbabilityMeasure_continuation hx
+  have := Measure.isProbabilityMeasure_residual hx
   rw [next_ofMeasure_of_ne_zero μ (IsProbabilityMeasure.ne_zero _),
     Measure.map_apply .of_discrete (measurableSet_singleton _),
-    ← Measure.continuation_singleton_nil]
-  congr 1
-  ext l
-  cases l <;> simp
+    show List.head? ⁻¹' {none} = {([] : List α)} by ext l; cases l <;> simp,
+    Measure.residual_singleton, List.append_nil]
 
 variable [IsProbabilityMeasure μ] {μ}
 
@@ -123,9 +129,9 @@ continues with `x` with the conditional probability of the strings extending the
 `x`. -/
 theorem condPrefixProb_ofMeasure {c : List α} (hc : μ c.cylinder ≠ 0) (x : List α) :
     (ofMeasure μ).condPrefixProb c x = μ[(c ++ x).cylinder | c.cylinder] := by
-  have := μ.isProbabilityMeasure_continuation hc
-  rw [← prefixProb_after, ← ofMeasure_continuation, prefixProb_ofMeasure,
-    Measure.continuation_cylinder]
+  have := Measure.isProbabilityMeasure_residual hc
+  rw [← prefixProb_after, ← ofMeasure_residual, prefixProb_ofMeasure,
+    Measure.residual_cylinder]
 
 variable [Countable α]
 
@@ -146,11 +152,11 @@ theorem stringMeasure_ofMeasure : (ofMeasure μ).stringMeasure = μ :=
   stringMeasure_eq_of_next_eq fun _ _ ↦ rfl
 
 /-- After a prefix of positive probability, the model of a language model generates the
-continuation of the prefix. -/
+residual by the prefix. -/
 theorem stringMeasure_after_ofMeasure {c : List α} (hc : μ c.cylinder ≠ 0) :
-    ((ofMeasure μ).after c).stringMeasure = μ.continuation c := by
-  have := μ.isProbabilityMeasure_continuation hc
-  rw [← ofMeasure_continuation, stringMeasure_ofMeasure]
+    ((ofMeasure μ).after c).stringMeasure = μ.residual c := by
+  have := Measure.isProbabilityMeasure_residual hc
+  rw [← ofMeasure_residual, stringMeasure_ofMeasure]
 
 variable (μ) in
 theorem stringProb_ofMeasure (x : List α) : (ofMeasure μ).stringProb x = μ {x} := by
