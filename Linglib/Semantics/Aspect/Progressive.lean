@@ -48,20 +48,21 @@ def NonfinalPart (τ : E → NonemptyInterval T) (e e' : E) : Prop :=
 /-- `e` is in progress toward the event type `P` at `w` when in every best world of the
 circumstantial base `circ e P` under the ordering source `ni e`, the propositions that `e` is not
 interrupted, some event of type `P` includes `e` as a nonfinal part. -/
-def InProgress (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → ConversationalBackground W)
-    (ni : E → ConversationalBackground W) (e : E)
+def InProgress (τ : E → NonemptyInterval T)
+    (circ : E → (W → E → Prop) → ConversationalBackground W W)
+    (ni : E → ConversationalBackground W W) (e : E)
     (P : W → E → Prop) (w : W) : Prop :=
   ∀ v ∈ (circ e P).bestWorlds (ni e) w, ∃ e', NonfinalPart τ e e' ∧ P v e'
 
 /-- The progressive of `P` holds at the run times of the events in progress toward `P`. -/
-def progressive (τ : E → NonemptyInterval T) (circ : E → (W → E → Prop) → ConversationalBackground
-    W)
-    (ni : E → ConversationalBackground W)
+def progressive (τ : E → NonemptyInterval T)
+    (circ : E → (W → E → Prop) → ConversationalBackground W W)
+    (ni : E → ConversationalBackground W W)
     (P : W → E → Prop) (w : W) : NonemptyInterval T → Prop :=
   runTimes τ fun e ↦ InProgress τ circ ni e P w
 
-variable {circ : E → (W → E → Prop) → ConversationalBackground W} {ni : E → ConversationalBackground
-    W} {e e' : E}
+variable {circ : E → (W → E → Prop) → ConversationalBackground W W}
+    {ni : E → ConversationalBackground W W} {e e' : E}
   {P : W → E → Prop} {w : W} {t : NonemptyInterval T}
 
 theorem inProgress_iff :
@@ -76,13 +77,13 @@ theorem NonfinalPart.lt (h : NonfinalPart τ e e') : τ e < τ e' := h.2.lt
 
 /-- Over a totally realistic modal base, an event in progress toward `P` is part of an actual
 event of type `P`. -/
-theorem InProgress.exists_of_isTotallyRealistic (hf : (circ e P).IsTotallyRealistic)
+theorem InProgress.exists_of_isTotallyRealistic (hf : (circ e P).IsTotallyRealistic id)
     (h : InProgress τ circ ni e P w) : ∃ e', NonfinalPart τ e e' ∧ P w e' :=
   h w (hf.bestWorlds_eq_singleton (ni e) w ▸ rfl)
 
 /-- Over totally realistic modal bases the progressive entails the imperfective over the world of
 evaluation alone. -/
-theorem progressive_le_imperfective (hf : ∀ e, (circ e P).IsTotallyRealistic) :
+theorem progressive_le_imperfective (hf : ∀ e, (circ e P).IsTotallyRealistic id) :
     progressive τ circ ni P w ≤ imperfective τ (fun _ ↦ SetRel.id) P w := by
   intro t ht
   obtain ⟨e, rfl, he⟩ := progressive_iff.1 ht

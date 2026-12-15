@@ -79,19 +79,20 @@ structure Model (E W T : Type*) [LinearOrder T] where
 
 namespace Model
 
-variable {E W T : Type*} [LE E] [LinearOrder T] (M : Model E W T) {F : E → Set (Set W)}
+variable {E W T : Type*} [LE E] [LinearOrder T] (M : Model E W T) {F : ConversationalBackground E W}
   {A : IntervalAlgebra} {P Q : E → Prop} {x e : E} {t : NonemptyInterval T} {v : W}
 
 instance : M.counterpart.IsRefl := M.isRefl
 
 /-- The worlds that contain a counterpart of an anchor and where the facts `F` retains hold. -/
-abbrev domain (F : E → Set (Set W)) : SetRel E W := Counterpart.domain M.world M.counterpart F
+abbrev domain (F : ConversationalBackground E W) : SetRel E W :=
+  Counterpart.domain M.world M.counterpart F
 
 /-- A projection is factive when the world of each anchor is in its domain. -/
-def Factive (F : E → Set (Set W)) : Prop := M.world.graph ⊆ M.domain F
+def Factive (F : ConversationalBackground E W) : Prop := M.world.graph ⊆ M.domain F
 
 omit [LE E] in
-theorem factive_iff : M.Factive F ↔ ∀ e, ∀ p ∈ F e, M.world e ∈ p :=
+theorem factive_iff : M.Factive F ↔ F.IsRealistic M.world :=
   Counterpart.graph_subset_domain_iff
 
 /-- In `v` some counterpart of `e` has an outcome that does not start before it, a `P`-event whose
@@ -101,19 +102,20 @@ def Outcome (A : IntervalAlgebra) (P : E → Prop) (t : NonemptyInterval T) (e :
     ∃ o, M.world o = v ∧ (M.τ e').fst ≤ (M.τ o).fst ∧ relation (M.τ o) t ∈ A ∧ P o
 
 /-- (40): *`x` have `P`*, of an anchor `e` with `x` as a part. -/
-def Have (F : E → Set (Set W)) (A : IntervalAlgebra) (P : E → Prop) (x : E)
+def Have (F : ConversationalBackground E W) (A : IntervalAlgebra) (P : E → Prop) (x : E)
     (t : NonemptyInterval T) (e : E) : Prop :=
   x ≤ e ∧ □[M.domain F] (M.Outcome A P t e) e
 
 /-- *`x` let `P`*, of an anchor `e` with `x` as a part: the possibility whose necessity is
 *have*. -/
-def Let (F : E → Set (Set W)) (A : IntervalAlgebra) (P : E → Prop) (x : E)
+def Let (F : ConversationalBackground E W) (A : IntervalAlgebra) (P : E → Prop) (x : E)
     (t : NonemptyInterval T) (e : E) : Prop :=
   x ≤ e ∧ ◇[M.domain F] (M.Outcome A P t e) e
 
 /-- *`x` had `P`* in `v` at the reference time `t`, with the aspect `B` in the matrix clause and `A`
 in the complement. -/
-def Sentence (F : E → Set (Set W)) (B A : IntervalAlgebra) (P : E → Prop) (x : E) (v : W)
+def Sentence (F : ConversationalBackground E W) (B A : IntervalAlgebra) (P : E → Prop) (x : E)
+    (v : W)
     (t : NonemptyInterval T) : Prop :=
   viewpoint B M.τ (fun e ↦ M.world e = v ∧ M.Have F A P x t e) t
 
@@ -141,7 +143,7 @@ theorem factive_singleton : M.Factive fun e ↦ {{M.world e}} :=
 theorem exists_factive_have_iff :
     (∃ F, M.Factive F ∧ M.Have F A P x t e) ↔ x ≤ e ∧ M.Outcome A P t e (M.world e) :=
   ⟨fun ⟨_, hF, h⟩ ↦ ⟨h.1, h.outcome hF⟩, fun ⟨hx, h⟩ ↦
-    ⟨_, M.factive_singleton, hx, fun _ hv ↦ (hv.2 _ rfl : _ = _) ▸ h⟩⟩
+    ⟨_, M.factive_singleton, hx, fun v hv ↦ (show v = M.world e from hv.2 _ rfl) ▸ h⟩⟩
 
 /-! ### *Let* -/
 
@@ -243,7 +245,8 @@ instance {W : Type*} : LE (Eventuality W) :=
 
 section Scenario
 
-variable {W : Type*} {S : SetRel W W} {F : Eventuality W → Set (Set W)} {φ ψ : Set W} {v : W}
+variable {W : Type*} {S : SetRel W W} {F : ConversationalBackground (Eventuality W) W}
+    {φ ψ : Set W} {v : W}
   {k : Kind}
 
 /-- The scenario where chains are counterparts when `S` relates their worlds. -/
@@ -260,7 +263,8 @@ def occurs (φ : Set W) (o : Eventuality W) : Prop := o.kind = .effect ∧ o.wor
 
 /-- *The cause had the outcome occur*, of the anchor of kind `k` in `v`, with a prospective
 complement. -/
-abbrev Had (S : SetRel W W) [S.IsRefl] (F : Eventuality W → Set (Set W)) (φ : Set W) (k : Kind)
+abbrev Had (S : SetRel W W) [S.IsRefl] (F : ConversationalBackground (Eventuality W) W)
+    (φ : Set W) (k : Kind)
     (v : W) : Prop :=
   (scenario S).Have F ⟦ViewpointType.prospective⟧ (occurs φ) ⟨.cause, v⟩ (.pure 0) ⟨k, v⟩
 
@@ -326,7 +330,7 @@ def quits : Set World := {v | v.2 = true}
 def content : Eventuality World →. Set World := fun _ ↦ .some {v | v.1 = true}
 
 /-- What John cares about is retained. -/
-def facts (e : Eventuality World) : Set (Set World) := {{v | v.2 = e.world.2}}
+def facts : ConversationalBackground (Eventuality World) World := fun e ↦ {{v | v.2 = e.world.2}}
 
 /-- The rumor is false, and had John quit: he does so in the worlds with a rumor like it, and not in
 every world where what it says is true. -/
@@ -389,10 +393,10 @@ the head sorcerer, and not if none are retained. Both choices are factive. -/
 theorem spell_had_victim_turn_to_stone :
     ((scenario (.univ : SetRel Bool Bool)).Factive (fun e ↦ {{e.world}}) ∧
         Had .univ (fun e ↦ {{e.world}}) stone .cause true) ∧
-      (scenario (.univ : SetRel Bool Bool)).Factive (fun _ ↦ ∅) ∧
-        ¬ Had .univ (fun _ ↦ ∅) stone .cause true := by
+      (scenario (.univ : SetRel Bool Bool)).Factive ⊥ ∧
+        ¬ Had .univ ⊥ stone .cause true := by
   refine ⟨⟨(scenario .univ).factive_singleton, ?_⟩,
-    (scenario .univ).factive_iff.2 (by simp), ?_⟩ <;>
+    (scenario .univ).factive_iff.2 ConversationalBackground.isRealistic_bot, ?_⟩ <;>
     simp [had_cause_iff, stone]
 
 end Magicland
@@ -409,10 +413,10 @@ inductive Color
 /-- The flip had the light turn green if the anchor includes the state of the circuit, and not if it
 is the flip alone, which had the light turn red or green, either being possible. -/
 theorem flip_had_light_turn :
-    Had .id (fun _ ↦ ∅) {Color.green} .chain .green ∧
-      ¬ Had .id (fun _ ↦ ∅) {Color.green} .cause .green ∧
-      Had .id (fun _ ↦ ∅) {Color.red, .green} .cause .green ∧
-      ∀ c : Color, ◇[(scenario .id).domain fun _ ↦ ∅]
+    Had .id ⊥ {Color.green} .chain .green ∧
+      ¬ Had .id ⊥ {Color.green} .cause .green ∧
+      Had .id ⊥ {Color.red, .green} .cause .green ∧
+      ∀ c : Color, ◇[(scenario .id).domain ⊥]
         ((scenario .id).Outcome ⟦ViewpointType.prospective⟧ (occurs {c}) (.pure 0)
           ⟨.cause, .green⟩) ⟨.cause, .green⟩ := by
   refine ⟨(had_iff (by simp)).2 fun u h _ ↦ (h rfl).symm, ?_, ?_, fun c ↦ ?_⟩
@@ -424,7 +428,8 @@ theorem flip_had_light_turn :
 
 /-- No anchor and no choice of facts make it true that the light was had to turn green and possible
 that it turn red. -/
-theorem not_diamond_red {F : Eventuality Color → Set (Set Color)} {k : Kind} {v : Color}
+theorem not_diamond_red {F : ConversationalBackground (Eventuality Color) Color} {k : Kind}
+    {v : Color}
     (hk : k ≠ .effect) (h : Had .id F {Color.green} k v) :
     ¬ ◇[(scenario .id).domain F]
       ((scenario .id).Outcome ⟦ViewpointType.prospective⟧ (occurs {Color.red}) (.pure 0) ⟨k, v⟩)
@@ -443,8 +448,8 @@ namespace Butler
 /-- Mary decided that a butler would make dinner, and not which of them, `b` being the one who does
 in the world `b`. She had a butler make dinner, and had no particular butler make it. -/
 theorem mary_had_butler_make_dinner (v : Bool) :
-    Had .univ (fun _ ↦ ∅) (⋃ b : Bool, {b}) .cause v ∧
-      ¬ ∃ b : Bool, Had .univ (fun _ ↦ ∅) {b} .cause v := by
+    Had .univ ⊥ (⋃ b : Bool, {b}) .cause v ∧
+      ¬ ∃ b : Bool, Had .univ ⊥ {b} .cause v := by
   simp only [had_cause_iff]
   refine ⟨by simp, fun ⟨b, h⟩ ↦ ?_⟩
   simpa using h (!b) (by simp)
@@ -452,9 +457,9 @@ theorem mary_had_butler_make_dinner (v : Bool) :
 -- (31b)
 theorem readings (v : Bool) :
     (Examples.reading Examples.ex_31b .nonspecific = some .acceptable ↔
-        Had .univ (fun _ ↦ ∅) (⋃ b : Bool, {b}) .cause v) ∧
+        Had .univ ⊥ (⋃ b : Bool, {b}) .cause v) ∧
       (Examples.reading Examples.ex_31b .specific = some .acceptable ↔
-        ∃ b : Bool, Had .univ (fun _ ↦ ∅) {b} .cause v) :=
+        ∃ b : Bool, Had .univ ⊥ {b} .cause v) :=
   ⟨iff_of_true (by decide) (mary_had_butler_make_dinner v).1,
     iff_of_false (by decide) (mary_had_butler_make_dinner v).2⟩
 
@@ -470,12 +475,12 @@ def done : Set Bool := {v | v = true}
 /-- *Mary let Jo do the dishes* can be true where Jo did not do them, as *Mary had Jo do the dishes*
 cannot. -/
 theorem let_without_outcome :
-    (scenario .univ).Factive (fun _ : Eventuality Bool ↦ ∅) ∧
-      (scenario .univ).Let (fun _ ↦ ∅) ⟦ViewpointType.prospective⟧ (occurs done) ⟨.cause, false⟩
+    (scenario (.univ : SetRel Bool Bool)).Factive ⊥ ∧
+      (scenario .univ).Let ⊥ ⟦ViewpointType.prospective⟧ (occurs done) ⟨.cause, false⟩
         (.pure 0) ⟨.cause, false⟩ ∧
       (¬ ∃ o : Eventuality Bool, o.world = false ∧ occurs done o) ∧
       ∀ F, (scenario .univ).Factive F → ¬ Had .univ F done .cause false := by
-  refine ⟨(scenario .univ).factive_iff.2 (by simp),
+  refine ⟨(scenario .univ).factive_iff.2 ConversationalBackground.isRealistic_bot,
     ⟨⟨rfl, .inl rfl⟩, diamond_cause_iff.2 ⟨true, by simp, rfl⟩⟩, ?_, fun F hF h ↦ ?_⟩
   · rintro ⟨o, ho, -, hd⟩
     exact Bool.false_ne_true (ho.symm.trans hd)

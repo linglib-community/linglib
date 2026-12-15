@@ -227,7 +227,7 @@ world-indexed family of ordered information states. -/
 section ConversationalBackground
 
 
-variable (f g : ConversationalBackground W) (w : W)
+variable (f g : ConversationalBackground W W) (w : W)
 
 /-- The ordered information state that a modal base and an ordering source induce at a world. -/
 def ofBackground : OrderedInformationState W :=

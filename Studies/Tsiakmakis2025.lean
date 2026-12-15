@@ -95,7 +95,7 @@ def expletive : Negator → (W → Prop) → W → Prop
 
 /-- Along the worlds verifying every premise of an ordering source, the paper's best worlds,
 expletive NEG₂ is its formula (58): the proposition holds at each of them, (12). -/
-theorem expletive_neg2_accessible_iff {g : ConversationalBackground W} :
+theorem expletive_neg2_accessible_iff {g : ConversationalBackground W W} :
     neg2.expletive g.accessible p w ↔ ∀ v ∈ g.accessibleWorlds w, p v := .rfl
 
 /-! ### Co-occurrence with canonical negation (section 4) -/

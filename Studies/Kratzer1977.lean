@@ -56,7 +56,7 @@ namespace Kratzer1977
 
 section Definitions
 
-variable {W : Type*} {f : ConversationalBackground W} {φ : Set W} {i : W} {A B : Set (Set W)}
+variable {W : Type*} {f : ConversationalBackground W W} {φ : Set W} {i : W} {A B : Set (Set W)}
 
 /-- The consistent subsets of a premise set, the set `X` over which Definitions 7 and 8
 quantify. -/
@@ -66,13 +66,13 @@ def consistentSubsets (A : Set (Set W)) : Set (Set (Set W)) := {B | B ⊆ A ∧ 
 subsets of `f i`, "there is for every set in `X` a superset in `X` from which `φ` follows";
 in the revised version,
 `ν(p, f) = {w ∈ W : ∀A[A ∈ X_f(w) → ∃B[B ∈ X_f(w) & A ⊆ B & ⋂B ⊆ p]]}`. -/
-def MustInView (f : ConversationalBackground W) (φ : Set W) (i : W) : Prop :=
+def MustInView (f : ConversationalBackground W W) (φ : Set W) (i : W) : Prop :=
   ∀ B ∈ consistentSubsets (f i), ∃ C ∈ consistentSubsets (f i), B ⊆ C ∧ ⋂₀ C ⊆ φ
 
 /-- Definition 8: *can φ in view of f* holds at `i` when "there is a set in `X` such that `φ` is
 (logically) compatible with all its supersets in `X`"; in the revised version,
 `μ(p, f) = {w ∈ W : ∃A[A ∈ X_f(w) & ∀B[[B ∈ X_f(w) & A ⊆ B] → consistent(B ∪ {p})]]}`. -/
-def CanInView (f : ConversationalBackground W) (φ : Set W) (i : W) : Prop :=
+def CanInView (f : ConversationalBackground W W) (φ : Set W) (i : W) : Prop :=
   ∃ B ∈ consistentSubsets (f i), ∀ C ∈ consistentSubsets (f i), B ⊆ C → ¬ Disjoint (⋂₀ C) φ
 
 /-- Definition 7 is necessity over the empty modal base with `f` as ordering source: a world
