@@ -9,32 +9,46 @@ public import Mathlib.Basic.PEquiv
 public import Linglib.Morphology.Word.Features
 
 /-!
-# Universal Dependencies annotation of tokens
+# Universal Dependencies tags of feature values
 
-Each analytical inventory of person, number and case realizes as Universal Dependencies tags
-where they exist, and each tag ingests as a value where one exists. A first person realizes with
-its clusivity, so ingestion inverts the realization of person. The annotation has no tag for
-five values of number and tags the oblique case `Acc`; the analytical inventories have no value
-for the zero and the fourth person, four tags of number and six of case. A token's features
-realize as an annotation, which leaves the written-token flags unset, and an annotation ingests
-as features, which drops them.
+The annotation guidelines say which tag a value of person, number, case, tense or verb form is
+written as, so realization, a map from the analytical inventories to the tags, is the map the
+guidelines fix, and ingestion, from the tags back to the values, is read off it. Person, tense and
+verb form realize injectively, and their ingestion is the partial inverse. Clusivity realizes
+bijectively. Number realizes partially, the annotation having no tag for five values, and
+realization and ingestion of number are a partial equivalence. Every case realizes as a tag, the
+oblique as `Acc` and the purposive as `Cau`, so ingestion inverts realization away from these two.
+The kind of a participle realizes as a tense tag, which the guidelines use to tell the kinds of
+participle apart. The analytical inventories have no value for the zero and the fourth person, four
+tags of number, five of case, three of tense and four of verb form.
 
 ## Main definitions
 
-* `Person.toUD`, `Number.toUD`, `Case.toUD`: realization as tags.
-* `Person.fromUD`, `Number.fromUD`, `Case.fromUD`: ingestion of tags.
-* `Person.toUDPEquiv`, `Number.toUDPEquiv`: realization and ingestion of person and of number,
-  partial equivalences.
-* `Word.Features.toUD`, `Word.Features.ofUD`: realization and ingestion of a token's
-  features.
+* `Person.toUD`, `Clusivity.toUD`, `Number.toUD`, `Case.toUD`, `Tense.toUD`, `VerbForm.toUD`,
+  `Participle.toUD`: realization as tags.
+* `Person.fromUD`, `Clusivity.fromUD`, `Number.fromUD`, `Case.fromUD`, `Tense.fromUD`,
+  `VerbForm.fromUD`, `Participle.fromUD`: ingestion of tags.
+* `Person.toUDEmbedding`, `Tense.toUDEmbedding`, `VerbForm.toUDEmbedding`,
+  `Participle.toUDEmbedding`: realization as embeddings.
+* `Clusivity.toUDEquiv`: realization and ingestion of clusivity, an equivalence.
+* `Number.toUDPEquiv`: realization and ingestion of number, a partial equivalence.
 
 ## Main results
 
-* `Person.fromUD_toUD`: ingestion after realization is the identity, clusivity included.
+* `Person.isPartialInv_fromUD`, `Tense.isPartialInv_fromUD`, `VerbForm.isPartialInv_fromUD`,
+  `Participle.isPartialInv_fromUD`: ingestion is the partial inverse of realization.
+* `Case.fromUD_eq_some_iff`: a tag ingests as a case exactly when the case realizes as the tag
+  and is neither the oblique nor the purposive.
 * `Case.fromUD_toUD`: ingestion after realization is the identity except on the oblique and the
   purposive.
-* `Word.Features.ofUD_toUD`: for a token, ingestion after realization is the identity
-  except at case and number.
+
+## Implementation notes
+
+The guidelines tag the oblique of a language with only a direct and an oblique case `Acc`, whose
+gloss is *accusative / oblique*, and tag the purposive `Cau`, whose gloss is *causative /
+motivative / purposive*. Ingestion returns the value each gloss names first. A row can be matched
+against a value either way: its tag ingests as the value, or the value realizes as its tag. The
+two agree except at the oblique and the purposive, where only realization matches.
 
 ## References
 
@@ -60,14 +74,13 @@ def fromUD : UD.Person → Option Person
   | .third => some .third
   | _ => none
 
-/-- Realization and ingestion of person are a partial equivalence: a person has its tag exactly
-when the tag ingests as it. -/
-def toUDPEquiv : Person ≃. UD.Person where
-  toFun p := some p.toUD
-  invFun := fromUD
-  inv p u := by cases u <;> cases p <;> decide
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro p u; cases p <;> cases u <;> decide
 
-theorem fromUD_toUD (p : Person) : fromUD p.toUD = some p := by cases p <;> rfl
+@[simp] theorem fromUD_toUD (p : Person) : fromUD p.toUD = some p := isPartialInv_fromUD.eq p
+
+/-- Realization of person, an embedding. -/
+@[simps] def toUDEmbedding : Person ↪ UD.Person := ⟨toUD, isPartialInv_fromUD.injective⟩
 
 end Person
 
@@ -209,89 +222,96 @@ def fromUD : UD.Case → Option Case
   | .Cmp => some .cmpr
   | .Cns | .Dis | .Equ | .Add | .Lat => none
 
-/-- Ingestion after realization is the identity but on the oblique, which realizes as `Acc`, the
-tag UD's guidelines give the oblique of a language with a direct and an oblique case only, and
-ingests as the accusative, and on the purposive, which realizes as `Cau`, the tag for the
-causative, motivative and purposive, and ingests as the causal. -/
+/-- Ingestion after realization returns the oblique as the accusative, the purposive as the
+causal, and every other case unchanged. -/
 theorem fromUD_toUD (c : Case) :
     fromUD c.toUD = some (if c = .obl then .acc else if c = .purp then .caus else c) := by
   cases c <;> rfl
 
-theorem toUD_fromUD {u : UD.Case} {c : Case} (h : fromUD u = some c) : c.toUD = u := by
-  cases u <;> cases h <;> rfl
+theorem fromUD_eq_some_iff {u : UD.Case} {c : Case} :
+    fromUD u = some c ↔ c.toUD = u ∧ c ≠ .obl ∧ c ≠ .purp := by
+  cases u <;> cases c <;> decide
 
 end Case
 
-/-! ### Tokens -/
+/-! ### Tense -/
 
-namespace Word.Features
+namespace Tense
 
-/-- The annotation of a token's features; the foreign, abbreviation and typo flags of the
-written token are no features and stay unset. -/
-def toUD (f : Features) : UD.MorphFeatures where
-  pronType := f .pronType
-  numType := f .numType
-  poss := (f .poss).isSome
-  reflex := (f .reflex).isSome
-  gender := f .gender
-  animacy := f .animacy
-  number := (f .number).bind Number.toUD
-  case := (f .case).map Case.toUD
-  definite := f .definiteness
-  degree := f .degree
-  verbForm := f .verbForm
-  mood := f .mood
-  tense := f .tense
-  aspect := f .aspect
-  voice := f .voice
-  evident := f .evident
-  polarity := f .polarity
-  person := (f .person).map Person.toUD
-  clusivity := (f .clusivity).map Clusivity.toUD
-  polite := f .polite
+/-- Realization as a tense tag. -/
+def toUD : Tense → UD.Tense
+  | .past => .Past
+  | .present => .Pres
+  | .future => .Fut
 
-/-- The features an annotation ingests as. -/
-def ofUD (m : UD.MorphFeatures) : Features
-  | .person => m.person.bind Person.fromUD
-  | .clusivity => m.clusivity.map Clusivity.fromUD
-  | .number => m.number.bind Number.fromUD
-  | .gender => m.gender
-  | .animacy => m.animacy
-  | .case => m.case.bind Case.fromUD
-  | .definiteness => m.definite
-  | .degree => m.degree
-  | .pronType => m.pronType
-  | .numType => m.numType
-  | .poss => if m.poss then some () else none
-  | .reflex => if m.reflex then some () else none
-  | .verbForm => m.verbForm
-  | .tense => m.tense
-  | .aspect => m.aspect
-  | .mood => m.mood
-  | .voice => m.voice
-  | .evident => m.evident
-  | .polarity => m.polarity
-  | .polite => m.polite
+/-- Ingest a tense tag; the imperfect, the non-future and the pluperfect have no value. -/
+def fromUD : UD.Tense → Option Tense
+  | .Past => some .past
+  | .Pres => some .present
+  | .Fut => some .future
+  | .Imp | .Nfut | .Pqp => none
 
-/-- Ingestion inverts realization except at case and number: the oblique case returns as the
-accusative and the purposive as the causal, and a number value without a tag returns as `none`. -/
-theorem ofUD_toUD (f : Features) (t : Feature) :
-    ofUD (toUD f) t =
-      match t with
-      | .case => (f .case).map fun c ↦ if c = .obl then .acc else if c = .purp then .caus else c
-      | .number => (f .number).bind fun n ↦ if n.toUD = none then none else some n
-      | t => f t := by
-  cases t
-  case person => rcases h : f .person with - | p <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases p <;> rfl)]
-  case clusivity => rcases h : f .clusivity with - | c <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases c <;> rfl)]
-  case number => rcases h : f .number with - | n <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases n <;> rfl)]
-  case case => rcases h : f .case with - | c <;> simp only [ofUD, toUD, h] <;>
-    [rfl; (cases c <;> rfl)]
-  case poss => rcases h : f .poss with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
-  case reflex => rcases h : f .reflex with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
-  all_goals rfl
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro t u; cases t <;> cases u <;> decide
 
-end Word.Features
+@[simp] theorem fromUD_toUD (t : Tense) : fromUD t.toUD = some t := isPartialInv_fromUD.eq t
+
+/-- Realization of tense, an embedding. -/
+@[simps] def toUDEmbedding : Tense ↪ UD.Tense := ⟨toUD, isPartialInv_fromUD.injective⟩
+
+end Tense
+
+/-! ### Verb form -/
+
+namespace VerbForm
+
+/-- Realization as a verb form tag. -/
+def toUD : VerbForm → UD.VerbForm
+  | .finite => .Fin
+  | .infinitive => .Inf
+  | .participle => .Part
+  | .converb => .Conv
+
+/-- Ingest a verb form tag; the gerundive, the gerund, the supine and the verbal noun have no
+value. -/
+def fromUD : UD.VerbForm → Option VerbForm
+  | .Fin => some .finite
+  | .Inf => some .infinitive
+  | .Part => some .participle
+  | .Conv => some .converb
+  | .Gdv | .Ger | .Sup | .Vnoun => none
+
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro v u; cases v <;> cases u <;> decide
+
+@[simp] theorem fromUD_toUD (v : VerbForm) : fromUD v.toUD = some v := isPartialInv_fromUD.eq v
+
+/-- Realization of verb form, an embedding. -/
+@[simps] def toUDEmbedding : VerbForm ↪ UD.VerbForm := ⟨toUD, isPartialInv_fromUD.injective⟩
+
+end VerbForm
+
+/-! ### Participle -/
+
+namespace Participle
+
+/-- Realization of the kind of a participle as a tense tag. -/
+def toUD : Participle → UD.Tense
+  | .present => .Pres
+  | .past => .Past
+
+/-- Ingest the tense tag of a participle as its kind; the other tense tags have no value. -/
+def fromUD : UD.Tense → Option Participle
+  | .Pres => some .present
+  | .Past => some .past
+  | .Fut | .Imp | .Nfut | .Pqp => none
+
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro k u; cases k <;> cases u <;> decide
+
+@[simp] theorem fromUD_toUD (k : Participle) : fromUD k.toUD = some k := isPartialInv_fromUD.eq k
+
+/-- Realization of the kind of a participle, an embedding. -/
+@[simps] def toUDEmbedding : Participle ↪ UD.Tense := ⟨toUD, isPartialInv_fromUD.injective⟩
+
+end Participle

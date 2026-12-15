@@ -106,7 +106,7 @@ def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
 
 /-- The tokens of the past participle of a verb, one in each gender and number. -/
 def Verb.participleWords (v : Verb) : List Word :=
-  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
+  v.pastParticiples.words .VERB (.of (verbForm := some .participle) (participle := some .past))
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -302,9 +302,9 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
 conditional determines the past participle, and has the infinitive of the analytic infinitive,
 *avere* or *essere* with the past participle ([maiden-robustelli-2007] §17.22). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
-  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a),
-    (.finite .Pres (some .Cnd), auxiliaryConditional a)]
-  others := [⟨(auxiliary a).form, .of (verbForm := some .Inf)⟩]
+  finite := [(.finite .present (some .Ind), auxiliaryPresent a),
+    (.finite .present (some .Cnd), auxiliaryConditional a)]
+  others := [⟨(auxiliary a).form, .of (verbForm := some .infinitive)⟩]
   determines := .pastParticiple
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,

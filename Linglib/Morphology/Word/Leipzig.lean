@@ -30,8 +30,9 @@ names nothing.
 
 * The genders are also read in the spellings `MASC`, `FEM` and `NEUT`, which the rules' licence
   to deviate from the list (Rule 3) covers and which Corbett's books use.
-* Aspect and voice are not read: the list's perfective `PFV` and perfect `PRF` would both be the
-  annotation's `Perf`, and its causative and antipassive are derivations.
+* Aspect and voice are not token features, and their labels are not read: the list's perfective
+  `PFV` and perfect `PRF` would both be the annotation's `Perf`, and its causative and antipassive
+  are derivations.
 * Labels are lists of characters, as `GlossedWord.labels` produces them from a gloss, so that the
   reading is consumed by `decide`.
 
@@ -57,8 +58,9 @@ def Feature.labels : (f : Feature) → List (List Char × f.Value)
       ("ABL".toList, .abl), ("ALL".toList, .all), ("ERG".toList, .erg), ("ABS".toList, .abs),
       ("OBL".toList, .obl), ("COM".toList, .com), ("BEN".toList, .ben)]
   | .definiteness => [("DEF".toList, .Def), ("INDF".toList, .Ind)]
-  | .verbForm => [("INF".toList, .Inf), ("PTCP".toList, .Part), ("CVB".toList, .Conv)]
-  | .tense => [("PST".toList, .Past), ("PRS".toList, .Pres), ("FUT".toList, .Fut)]
+  | .verbForm => [("INF".toList, .infinitive), ("PTCP".toList, .participle),
+      ("CVB".toList, .converb)]
+  | .tense => [("PST".toList, .past), ("PRS".toList, .present), ("FUT".toList, .future)]
   | .mood => [("IMP".toList, .Imp), ("IND".toList, .Ind), ("SBJV".toList, .Sub),
       ("COND".toList, .Cnd)]
   | .polarity => [("NEG".toList, .Neg)]

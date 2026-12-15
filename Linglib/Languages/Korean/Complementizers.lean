@@ -28,20 +28,20 @@ namespace Korean.Complementizers
 (*ilk-ess-ta-ko*). -/
 def ta : Complementizer where
   morphs := [.suff "ta"]
-  verbForm := some .Fin
+  verbForm := some .finite
   types := {.declarative}
 
 /-- *-nun*, the adnominal ending, which turns a clause into a noun modifier and under *kes*
 'thing' yields a nominalized complement. -/
 def nun : Complementizer where
   morphs := [.suff "nun"]
-  verbForm := some .Part
+  verbForm := some .participle
   licenser := some .nominal
 
 /-- *-ko*, the connective ending on bare embedded clauses, adjacent to the verb. -/
 def ko : Complementizer where
   morphs := [.suff "ko"]
-  verbForm := some .Conv
+  verbForm := some .converb
   licenser := some .verbal
 
 /-- The clause-typing inventory. -/

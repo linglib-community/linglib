@@ -44,7 +44,7 @@ namespace German.Modals
 open Word (Features)
 
 /-- The features of an infinitive, the form an entry cites. -/
-def infinitive : Features := Features.of (verbForm := some .Inf)
+def infinitive : Features := Features.of (verbForm := some .infinitive)
 
 /-- *dürfen* 'may, be allowed to' is a deontic possibility modal. -/
 def duerfen : ModalAuxiliary where
@@ -90,8 +90,8 @@ def wollen : ModalAuxiliary where
 obligation and of logical probability. -/
 def sollte : ModalAuxiliary where
   form := "sollte"
-  features := Features.of (number := some .singular) (verbForm := some .Fin)
-    (tense := some .Past) (mood := some .Sub)
+  features := Features.of (number := some .singular) (verbForm := some .finite)
+    (tense := some .past) (mood := some .Sub)
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
 
 /-- The modal verbs. -/

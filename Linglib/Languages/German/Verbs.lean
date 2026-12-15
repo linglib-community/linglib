@@ -68,7 +68,7 @@ def Verb.ofStem (s : Conjugation.Stem) : Verb := { morphs := [.root s.infinitive
 /-- The token of the past participle, which does not agree as part of the perfect. -/
 def Verb.participleWords (v : Verb) : List Word :=
   [{ form := v.stem.pastParticiple, cat := .VERB
-     features := .of (verbForm := some .Part) (tense := some .Past) }]
+     features := .of (verbForm := some .participle) (participle := some .past) }]
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -491,8 +491,8 @@ def auxiliaryStem (a : _root_.Verb.PerfectAuxiliary) : Stem :=
 past participle, and has the infinitive of the perfect infinitive, *gesehen haben* and
 *angekommen sein* ([durrell-2011] §13.1.2). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
-  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
-  others := [⟨(auxiliaryStem a).infinitive, .of (verbForm := some .Inf)⟩]
+  finite := [(.finite .present (some .Ind), auxiliaryPresent a)]
+  others := [⟨(auxiliaryStem a).infinitive, .of (verbForm := some .infinitive)⟩]
   determines := .pastParticiple
 
 /-! ### Roles from case

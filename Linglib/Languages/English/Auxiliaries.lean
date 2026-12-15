@@ -139,8 +139,7 @@ def bePreteriteForm (p : Person) :
 
 /-- The present of a verb with a third person singular form `third` and a plain present form
 `plain`, which serves every other subject ([huddleston-pullum-2002] ch. 3 §1.1). -/
-def presentForm (third plain : String) (p : Person) :
-    Nouns.numberSystem → String :=
+def presentForm {α : Type*} (third plain : α) (p : Person) : Nouns.numberSystem → α :=
   Number.elim Nouns.numberSystem (match p with | .third => third | _ => plain) plain
 
 /-- The present of *be* inflects for person and number. -/
@@ -185,7 +184,7 @@ theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form b
 
 /-- The entry of the form of a cell in a tense, with the person and the number that every cell
 with that form shares. -/
-def ofCell (f : Person → Nouns.numberSystem → String) (tense : UD.Tense) (p : Person)
+def ofCell (f : Person → Nouns.numberSystem → String) (tense : Tense) (p : Person)
     (n : Nouns.numberSystem) : Auxiliary.Form where
   form := f p n
   features := (finite tense).withAgreement
@@ -201,14 +200,14 @@ beside *may*, and dynamic possibility, ability among it. Its epistemic use, *He 
 it deliberately*, is confined to non-affirmative contexts. -/
 def can : ModalAuxiliary where
   form := "can"
-  features := finite .Pres
+  features := finite .present
   meaning := {.possibility} ×ˢ {.deontic, .circumstantial}
 
 /-- *could*, the preterite of *can*: the deontic and dynamic uses of *can* in past time, and the
 epistemic possibility that *can* lacks ([huddleston-pullum-2002] ch. 3 §9.8). -/
 def could : ModalAuxiliary where
   form := "could"
-  features := finite .Past
+  features := finite .past
   meaning := {.possibility} ×ˢ {.epistemic, .deontic, .circumstantial}
 
 /-- *will*, strong modality of low degree ([huddleston-pullum-2002] ch. 3 §9.5): epistemic,
@@ -216,14 +215,14 @@ futurity among it, and dynamic volition. Its deontic use, *You will report back 
 implicature. -/
 def will : ModalAuxiliary where
   form := "will"
-  features := finite .Pres
+  features := finite .present
   meaning := {.necessity} ×ˢ {.epistemic, .circumstantial}
 
 /-- *would*, the preterite of *will*: volition and futurity in past time, and the tentative
 epistemic use of *He'd be about sixty* ([huddleston-pullum-2002] ch. 3 §9.8). -/
 def would : ModalAuxiliary where
   form := "would"
-  features := finite .Past
+  features := finite .past
   meaning := {.necessity} ×ˢ {.epistemic, .circumstantial}
 
 /-- *shall*, strong deontic modality in regulations, the speaker's guarantee and direction
@@ -231,7 +230,7 @@ questions, and with a first person subject a variant of *will* for futurity and 
 somewhat more formal ([huddleston-pullum-2002] ch. 3 §9.6). -/
 def shall : ModalAuxiliary where
   form := "shall"
-  features := finite .Pres
+  features := finite .present
   meaning := {.necessity} ×ˢ {.deontic, .epistemic, .circumstantial}
 
 /-- *should*, the preterite of *shall*, whose most frequent uses are idiomatic: medium strength
@@ -239,14 +238,14 @@ deontic and epistemic modality, interchangeable with *ought* ([huddleston-pullum
 §9.4). -/
 def should : ModalAuxiliary where
   form := "should"
-  features := finite .Past
+  features := finite .past
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
 
 /-- *may*, weak modality ([huddleston-pullum-2002] ch. 3 §9.3): epistemic possibility, and in
 formal style deontic permission and dynamic possibility. -/
 def may : ModalAuxiliary where
   form := "may"
-  features := finite .Pres
+  features := finite .present
   meaning := {.possibility} ×ˢ {.epistemic, .deontic, .circumstantial}
 
 /-- *might*, the preterite of *may*, or for some speakers a lexeme of its own: tentative
@@ -254,14 +253,14 @@ epistemic possibility, and the deontic and dynamic uses of *Might I have a littl
 and *It might be described as an act of provocation* ([huddleston-pullum-2002] ch. 3 §9.8). -/
 def might : ModalAuxiliary where
   form := "might"
-  features := finite .Past
+  features := finite .past
   meaning := {.possibility} ×ˢ {.epistemic, .deontic, .circumstantial}
 
 /-- *must*, strong modality with no preterite ([huddleston-pullum-2002] ch. 3 §9.3): epistemic
 and deontic necessity, and the fairly rare dynamic necessity of an internal need. -/
 def must : ModalAuxiliary where
   form := "must"
-  features := finite .Pres
+  features := finite .present
   meaning := {.necessity} ×ˢ {.epistemic, .deontic, .circumstantial}
 
 /-- *need*, strong modality with no preterite, confined to non-affirmative contexts
@@ -269,7 +268,7 @@ def must : ModalAuxiliary where
 deliberately* and deontic in *You needn't attend the lectures*. -/
 def need : ModalAuxiliary where
   form := "need"
-  features := finite .Pres
+  features := finite .present
   meaning := {.necessity} ×ˢ {.epistemic, .deontic}
 
 /-- *dare*, confined to non-affirmative contexts ([huddleston-pullum-2002] ch. 3 §2.5.5): the
@@ -277,60 +276,61 @@ dynamic modality of *I daren't tell her*, 'have the courage', which its entailme
 the weak modals (§9.7). -/
 def dare : ModalAuxiliary where
   form := "dare"
-  features := finite .Pres
+  features := finite .present
   meaning := {.possibility} ×ˢ {.circumstantial}
 
 /-- *ought*, medium strength deontic and epistemic modality like *should*, with a
 *to*-infinitival complement and no preterite ([huddleston-pullum-2002] ch. 3 §2.5.4, §9.4). -/
 def ought : ModalAuxiliary where
   form := "ought"
-  features := finite .Pres
+  features := finite .present
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
 
 /-! ### *Be*, *have* and *do* -/
 
 /-- *am*, the present of *be* in the first person singular. -/
-def am : Auxiliary.Form := ofCell bePresentForm .Pres .first ⟨.singular, by decide⟩
+def am : Auxiliary.Form := ofCell bePresentForm .present .first ⟨.singular, by decide⟩
 
 /-- *is*, the present of *be* in the third person singular. -/
-def is_ : Auxiliary.Form := ofCell bePresentForm .Pres .third ⟨.singular, by decide⟩
+def is_ : Auxiliary.Form := ofCell bePresentForm .present .third ⟨.singular, by decide⟩
 
 /-- *are*, the present of *be* in the second person and the plurals. -/
-def are : Auxiliary.Form := ofCell bePresentForm .Pres .second ⟨.singular, by decide⟩
+def are : Auxiliary.Form := ofCell bePresentForm .present .second ⟨.singular, by decide⟩
 
 /-- *was*, the preterite of *be* in the first and the third person singular. -/
-def was : Auxiliary.Form := ofCell bePreteriteForm .Past .third ⟨.singular, by decide⟩
+def was : Auxiliary.Form := ofCell bePreteriteForm .past .third ⟨.singular, by decide⟩
 
 /-- *were*, the preterite of *be* in the second person and the plurals. -/
-def were : Auxiliary.Form := ofCell bePreteriteForm .Past .second ⟨.singular, by decide⟩
+def were : Auxiliary.Form := ofCell bePreteriteForm .past .second ⟨.singular, by decide⟩
 
 /-- *were*, the irrealis of *be*, a form only in the first and the third person singular, *If I
 were you*, where it contrasts with the preterite *was* ([huddleston-pullum-2002] ch. 3 §1.7). -/
 def wereIrrealis : Auxiliary.Form where
   form := "were"
-  features := Features.of (number := some .singular) (verbForm := some .Fin) (mood := some .Irr)
+  features := Features.of (number := some .singular) (verbForm := some .finite) (mood := some .Irr)
 
 /-- *have*, the plain present of *have*. -/
-def have_ : Auxiliary.Form := ofCell (presentForm "has" "have") .Pres .first ⟨.singular, by decide⟩
+def have_ : Auxiliary.Form :=
+  ofCell (presentForm "has" "have") .present .first ⟨.singular, by decide⟩
 
 /-- *has*, the present of *have* in the third person singular. -/
-def has : Auxiliary.Form := ofCell (presentForm "has" "have") .Pres .third ⟨.singular, by decide⟩
+def has : Auxiliary.Form := ofCell (presentForm "has" "have") .present .third ⟨.singular, by decide⟩
 
 /-- *had*, the preterite of *have*, for every subject. -/
 def had : Auxiliary.Form where
   form := "had"
-  features := finite .Past
+  features := finite .past
 
 /-- *do*, the plain present of *do*. -/
-def do_ : Auxiliary.Form := ofCell (presentForm "does" "do") .Pres .first ⟨.singular, by decide⟩
+def do_ : Auxiliary.Form := ofCell (presentForm "does" "do") .present .first ⟨.singular, by decide⟩
 
 /-- *does*, the present of *do* in the third person singular. -/
-def does : Auxiliary.Form := ofCell (presentForm "does" "do") .Pres .third ⟨.singular, by decide⟩
+def does : Auxiliary.Form := ofCell (presentForm "does" "do") .present .third ⟨.singular, by decide⟩
 
 /-- *did*, the preterite of *do*, for every subject. -/
 def did : Auxiliary.Form where
   form := "did"
-  features := finite .Past
+  features := finite .past
 
 -- *are* shares neither person nor number across its cells, and *was* the singular alone
 example : are.features .person = none ∧ are.features .number = none ∧
@@ -360,27 +360,27 @@ form and a gerund-participle; a modal has no secondary forms ([huddleston-pullum
 /-- *be*, the plain form. -/
 def be : Auxiliary.Form where
   form := "be"
-  features := Features.of (verbForm := some .Inf)
+  features := Features.of (verbForm := some .infinitive)
 
 /-- *been*, the past participle of *be*. -/
 def been : Auxiliary.Form where
   form := "been"
-  features := Features.of (verbForm := some .Part) (tense := some .Past)
+  features := Features.of (verbForm := some .participle) (participle := some .past)
 
 /-- *being*, the gerund-participle of *be*. -/
 def being : Auxiliary.Form where
   form := "being"
-  features := Features.of (verbForm := some .Part) (tense := some .Pres)
+  features := Features.of (verbForm := some .participle) (participle := some .present)
 
 /-- *have*, the plain form of perfect *have*. -/
 def havePlain : Auxiliary.Form where
   form := "have"
-  features := Features.of (verbForm := some .Inf)
+  features := Features.of (verbForm := some .infinitive)
 
 /-- *having*, the gerund-participle of perfect *have*. -/
 def having : Auxiliary.Form where
   form := "having"
-  features := Features.of (verbForm := some .Part) (tense := some .Pres)
+  features := Features.of (verbForm := some .participle) (participle := some .present)
 
 /-- The secondary forms of the auxiliaries. -/
 def secondaryForms : List Auxiliary.Form := [be, been, being, havePlain, having]
@@ -450,7 +450,7 @@ def didnt : Auxiliary.Form := contract did "didn't"
 §5.5). It has no base of its own and is not among `contractions`. -/
 def aint : Auxiliary.Form where
   form := "ain't"
-  features := update (finite .Pres) .polarity (some .Neg)
+  features := update (finite .present) .polarity (some .Neg)
 
 /-- Each auxiliary paired with its negative forms, *can't* before *cannot*. -/
 def contractions : List (Auxiliary.Form × Auxiliary.Form) :=
@@ -501,14 +501,14 @@ def modal : Construction where
 
 /-- Perfect *have* determines the past participle. -/
 def perfect : Construction where
-  finite := [(finite .Pres, paradigm (presentForm "has" "have")),
-    (finite .Past, paradigm fun _ _ ↦ had.form)]
+  finite := [(finite .present, paradigm (presentForm "has" "have")),
+    (finite .past, paradigm fun _ _ ↦ had.form)]
   others := [havePlain, having] ++ negativesOf [have_, has, had]
   determines := .pastParticiple
 
 /-- Progressive *be* determines the gerund-participle. It has no gerund-participle itself. -/
 def progressive : Construction where
-  finite := [(finite .Pres, paradigm bePresentForm), (finite .Past, paradigm bePreteriteForm)]
+  finite := [(finite .present, paradigm bePresentForm), (finite .past, paradigm bePreteriteForm)]
   others := [wereIrrealis, be, been] ++ negativesOf [am, is_, are, was, were, wereIrrealis]
   determines := .presentParticiple
 
@@ -538,7 +538,7 @@ theorem canPrecede_iff : ∀ c ∈ sequence, ∀ c' ∈ sequence, c.CanPrecede c
       (c, c') ∈ [(progressive, perfect), (passive, progressive), (passive, passive)] := by
   decide
 
-theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .Fin := by
+theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .finite := by
   decide
 
 /-- In a sequence of forms each governing the next, a form of a modal is the first: the verb

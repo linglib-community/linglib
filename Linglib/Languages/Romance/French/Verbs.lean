@@ -90,7 +90,7 @@ def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
 
 /-- The tokens of the past participle of a verb, one in each gender and number. -/
 def Verb.participleWords (v : Verb) : List Word :=
-  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
+  v.pastParticiples.words .VERB (.of (verbForm := some .participle) (participle := some .past))
 
 end French
 
@@ -442,7 +442,7 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
 /-- The perfect with *être* or *avoir*: the auxiliary in the present indicative determines the past
 participle. -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
-  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  finite := [(.finite .present (some .Ind), auxiliaryPresent a)]
   determines := .pastParticiple
 
 /-! ### Attitude verbs
