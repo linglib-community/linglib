@@ -168,7 +168,7 @@ end Foot
 [lamont-2022c] [kager-2007]
 
 A **footing**: a flat parse into feet and stray (unfooted) syllables, no designated head
-([lamont-2022c]); the σ-type `S` carries quantity (`Unit` insensitive, `Syllable.Weight` not).
+([lamont-2022c]); the σ-type `S` carries quantity (`Unit` insensitive, a number of morae not).
 A prosodic word ω (an `IsWord` tree, `Prosody/Word.lean`) is the headed refinement of a
 footing. -/
 
