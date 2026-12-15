@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Data.Set.Card
-public import Linglib.Semantics.Mereology.Basic
+public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Mereology.Fusion
 
 /-!
@@ -56,22 +56,15 @@ theorem qua_inter_preimage_of_strictMonoOn {M : Type*} [PartialOrder α] [Preord
     {μ : α → M} (hμ : StrictMonoOn μ r) (n : M) : QUA (r ∩ μ ⁻¹' {n}) :=
   fun _ hx _ hy hne hle ↦ (hμ hx.1 hy.1 (lt_of_le_of_ne hle hne)).ne (hx.2.trans hy.2.symm)
 
-theorem atomCount_strictMonoOn [SemilatticeSup α] [OrderBot α] [Fintype α] {s : Set α}
+theorem atomCount_strictMonoOn [SemilatticeSup α] [OrderBot α] [Finite α] {s : Set α}
     (hs : ∀ ⦃a⦄, a ∈ s → IsAtom a) : StrictMonoOn (atomCount α) (supClosure s) := by
-  intro x _ y hy hxy
-  obtain ⟨t, ht, hPt, rfl⟩ := hy
-  have hsub : atomsBelow x ⊆ atomsBelow (t.sup' ht id) :=
-    fun a ha ↦ ⟨ha.1, ha.2.trans hxy.le⟩
-  obtain ⟨a, ha, hax⟩ : ∃ a ∈ t, ¬ a ≤ x := by
-    by_contra! hno
-    exact hxy.not_ge (Finset.sup'_le ht id hno)
-  rw [atomCount_eq_ncard, atomCount_eq_ncard]
-  exact Set.ncard_lt_ncard ((Set.ssubset_iff_of_subset hsub).2
-    ⟨a, ⟨hs (hPt ha), Finset.le_sup' id ha⟩, fun h ↦ hax h.2⟩) (Set.toFinite _)
+  rintro x _ _ ⟨t, ht, hts, rfl⟩ hxy
+  exact atomCount_lt_atomCount ⟨fun _ h ↦ h.2, fun _ hu ↦ Finset.sup'_le ht id fun a ha ↦
+    hu ⟨hs (hts ha), Finset.le_sup' id ha⟩⟩ (Set.toFinite _) hxy
 
 /-- The sums of `P`-atoms with `n` atoms form an antichain, so *two cats* is quantized
 ([champollion-krifka-2016]). -/
-theorem qua_supClosure_inter_atomCount [SemilatticeSup α] [OrderBot α] [Fintype α] {s : Set α}
+theorem qua_supClosure_inter_atomCount [SemilatticeSup α] [OrderBot α] [Finite α] {s : Set α}
     (hs : ∀ ⦃a⦄, a ∈ s → IsAtom a) (n : ℕ) : QUA (supClosure s ∩ atomCount α ⁻¹' {n}) :=
   qua_inter_preimage_of_strictMonoOn (atomCount_strictMonoOn hs) n
 

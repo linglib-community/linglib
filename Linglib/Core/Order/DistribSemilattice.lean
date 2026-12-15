@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Order.Atoms
 public import Mathlib.Order.Directed
+public import Mathlib.Order.Irreducible
 public import Mathlib.Order.SupClosed
 
 /-!
@@ -18,8 +20,9 @@ so that whatever a combination contains can be divided between its two parts. Ev
 lattice is distributive in this sense, and a lattice that is distributive in this sense obeys [the
 distributive law](##IsDistribSemilatticeSup.inf_sup_le). Any two elements of a distributive
 semilattice have a lower bound, and the largest downward-closed set inside a set closed under joins
-is again closed under joins. The notion is used here to say when the pairwise joins of two
-downward-closed sets are downward closed.
+is again closed under joins. An atom lies below a join only by lying below one of the two, so it is
+sup-prime. The notion is used here to say when the pairwise joins of two downward-closed sets are
+downward closed.
 
 ## Main definitions
 
@@ -69,3 +72,12 @@ theorem SupClosed.setOf_forall_le {s : Set α} (hs : SupClosed s) :
     SupClosed {x | ∀ y ≤ x, y ∈ s} := fun _ ha _ hb _ hc ↦
   let ⟨a', ha', b', hb', h⟩ := exists_sup_eq_of_le_sup hc
   h ▸ hs (ha a' ha') (hb b' hb')
+
+/-- In a distributive join-semilattice an atom lies below a join only by lying below one of the
+two. -/
+theorem IsAtom.supPrime [OrderBot α] {a : α} (ha : IsAtom a) : SupPrime a :=
+  ⟨mt isMin_iff_eq_bot.1 ha.1, fun b c h ↦ by
+    obtain ⟨b', hb, c', hc, rfl⟩ := exists_sup_eq_of_le_sup h
+    obtain rfl | h0 := eq_or_ne b' ⊥
+    · exact .inr (by rwa [bot_sup_eq])
+    · exact .inl ((ha.le_iff_eq h0).1 le_sup_left ▸ hb)⟩

@@ -17,7 +17,6 @@ Linglib/Logic/Team/Bilateral/FirstOrder/FreeChoice.lean	Studies/Yan2023.lean
 Linglib/Semantics/Dynamic/ContextChange.lean	Studies/GroenendijkStokhof1991.lean
 Linglib/Semantics/Dynamic/OrderedInformationState.lean	Studies/Veltman1996.lean
 Linglib/Semantics/Focus/Particles.lean	Studies/Francescotti1995.lean
-Linglib/Semantics/Mereology/Fusion.lean	Studies/CotnoirVarzi2021.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Abusch1997.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Klecha2016.lean
 Linglib/Semantics/Tense/Reichenbach.lean	Studies/Kiparsky2002.lean

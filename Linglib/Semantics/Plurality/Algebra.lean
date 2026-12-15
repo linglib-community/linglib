@@ -1,7 +1,7 @@
 module
 
+public import Mathlib.Data.Finset.Interval
 public import Linglib.Semantics.Mereology.Atomic
-public import Linglib.Semantics.Mereology.Classical
 public import Linglib.Semantics.Mereology.Stratified
 public import Linglib.Semantics.Plurality.Number
 
@@ -27,10 +27,10 @@ individuals, `*` reduces to distribution over members.
 
 * `Mereology.mem_supClosure_iff_of_isAtom`: on an atom, `*P` and `P` agree.
 * `Mereology.IsDistr.of_mem_supClosure_of_isAtom_le`: Link's distributive inference, in a
-  distributive lattice.
+  distributive join-semilattice.
 * `Mereology.D_of_mem_stratified`, `Mereology.mem_stratified_id_isAtom_iff`: an individual that
-  is a sum of atoms of `P` satisfies `D P`, and on finite sets of individuals `D P` holds of
-  exactly those and of the empty set.
+  is a sum of atoms of `P` satisfies `D P`, and where the individuals are sums of finitely many
+  atoms `D P` holds of exactly those and of `⊥`.
 * `Mereology.IsDistr.properPlural_sup`, `Mereology.cum_properPlural`: the sum
   of two distinct atoms of a distributive predicate is a proper plural, and proper plurals are
   closed under sum.
@@ -47,12 +47,12 @@ individuals, `*` reduces to distribution over members.
 Link's model is a complete atomic Boolean algebra `E` with a null element, and his predicates
 are interpreted in `E \ {0}`, the null element being "a dummy object to which no predicate
 applies". Here the carrier likewise has a null individual `⊥`, and only `SemilatticeSup E`,
-`OrderBot E` and `IsAtom` are used; Link's distributive inference uses distributivity besides.
-The plural closure `*P` is mathlib's `supClosure` of the extension of `P`, which excludes `⊥`
-unless `P` holds of it, and `×P` adds it whatever `P` is. Link's materialization is a
-homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`. Schwarzschild's set-based
-ontology, where an individual is its singleton and sum is union, is the `Finset α` instance,
-and the full powerset `Set α` is a model of Link's `E`.
+`OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that `E` be
+distributive, `IsDistribSemilatticeSup E`. The plural closure `*P` is mathlib's `supClosure` of
+the extension of `P`, which excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is.
+Link's materialization is a homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`.
+Schwarzschild's set-based ontology, where an individual is its singleton and sum is union, is the
+`Finset α` instance, and the full powerset `Set α` is a model of Link's `E`.
 
 ## References
 
@@ -158,19 +158,28 @@ theorem cum_properPlural : CUM (properPlural s) := by
     exact hy' h
   · exact hx' ((h.le_iff_eq hx0).1 le_sup_left ▸ h)
 
-/-- In a distributive lattice, an individual that is a sum of atoms of `P` satisfies `D P`: the
-operator of [champollion-2017] built on the closure entails the operator of [link-1987]. -/
-theorem D_of_mem_stratified {L : Type*} [DistribLattice L] [OrderBot L] {s : Set L} {x : L}
-    (h : x ∈ stratified (SupHom.id L) {a | IsAtom a} s) : D (· ∈ s) x := fun _ hle hy ↦
+/-- In a distributive part structure, an individual that is a sum of atoms of `P` satisfies `D P`:
+the operator of [champollion-2017] built on the closure entails the operator of [link-1987]. -/
+theorem D_of_mem_stratified [IsDistribSemilatticeSup E]
+    (h : x ∈ stratified (SupHom.id E) {a | IsAtom a} s) :
+    D (· ∈ s) x := fun _ hle hy ↦
   let ⟨_, hz, _, hzy⟩ := exists_le_of_mem_stratified_isAtom h hy hle
   hzy ▸ hz
 
-/-- In a distributive lattice, every atomic part of an element of `*P` satisfies a distributive
-`P`. -/
-theorem IsDistr.of_mem_supClosure_of_isAtom_le {L : Type*} [DistribLattice L] [OrderBot L]
-    {P : L → Prop} {x y : L} (hP : IsDistr P) (h : x ∈ supClosure {x | P x}) (hy : IsAtom y)
-    (hle : y ≤ x) : P y :=
-  have hs : {x | P x} ⊆ {x | P x} ∩ SupHom.id L ⁻¹' {a | IsAtom a} := fun a ha ↦ ⟨ha, hP a ha⟩
+/-- Where moreover the individuals are sums of finitely many atoms, the two operators agree but for
+the null individual, of which `D P` holds. -/
+theorem mem_stratified_id_isAtom_iff [IsDistribSemilatticeSup E] [IsAtomistic E]
+    [LocallyFiniteOrderBot E] :
+    x ∈ stratified id {a | IsAtom a} s ↔ x ≠ ⊥ ∧ D (· ∈ s) x := by
+  rw [stratified, mem_supClosure_iff_of_forall_isAtom (fun _ ↦ And.right) (finite_atomsBelow x)]
+  exact and_congr_right fun _ ↦
+    ⟨fun h _ hle hy ↦ (h ⟨hy, hle⟩).1, fun h _ ⟨hy, hle⟩ ↦ ⟨h _ hle hy, hy⟩⟩
+
+/-- In a distributive part structure, every atomic part of an element of `*P` satisfies a
+distributive `P`. -/
+theorem IsDistr.of_mem_supClosure_of_isAtom_le [IsDistribSemilatticeSup E] (hP : IsDistr P)
+    (h : x ∈ supClosure {x | P x}) (hy : IsAtom y) (hle : y ≤ x) : P y :=
+  have hs : {x | P x} ⊆ {x | P x} ∩ SupHom.id E ⁻¹' {a | IsAtom a} := fun a ha ↦ ⟨ha, hP a ha⟩
   D_of_mem_stratified (supClosure_mono hs h) y hle hy
 
 /-! ### Sets of individuals
@@ -184,50 +193,17 @@ variable {α : Type*} [DecidableEq α]
 /-- `*` of a set of individuals, taken as singletons, holds of exactly its nonempty subsets. -/
 theorem mem_supClosure_image_singleton (S : Set α) (x : Finset α) :
     x ∈ supClosure (({·} : α → Finset α) '' S) ↔ x.Nonempty ∧ ↑x ⊆ S := by
-  constructor
-  · intro h
-    induction h using supClosure_induction with
-    | mem _ h => obtain ⟨a, ha, rfl⟩ := h; exact ⟨Finset.singleton_nonempty a, by simpa⟩
-    | sup _ _ _ _ ih ih' =>
-      refine ⟨ih.1.mono Finset.subset_union_left, ?_⟩
-      rw [Finset.coe_union]
-      exact Set.union_subset ih.2 ih'.2
-  · rintro ⟨hx, hS⟩
-    have key : x.sup' hx (fun a ↦ ({a} : Finset α)) = x :=
-      le_antisymm ((Finset.sup'_le_iff _ _).2 fun a ha ↦ Finset.singleton_subset_iff.2 ha)
-        (Finset.subset_iff.2 fun a ha ↦
-          Finset.singleton_subset_iff.1 (Finset.le_sup' (fun a ↦ ({a} : Finset α)) ha))
-    rw [← key]
-    exact finsetSup'_mem_supClosure hx fun a ha ↦ ⟨a, hS ha, rfl⟩
+  rw [mem_supClosure_iff_of_forall_isAtom (by simp) (finite_atomsBelow x), atomsBelow_finset,
+    Set.image_subset_image_iff Finset.singleton_injective, Finset.bot_eq_empty,
+    Finset.nonempty_iff_ne_empty]
 
 theorem mem_supClosure_iff_of_subset_range_singleton {s : Set (Finset α)}
     (hs : s ⊆ Set.range ({·} : α → Finset α)) (x : Finset α) :
     x ∈ supClosure s ↔ x.Nonempty ∧ ∀ a ∈ x, {a} ∈ s := by
-  have : s = ({·} : α → Finset α) '' {a | {a} ∈ s} := by
-    ext t
-    constructor
-    · intro ht
-      obtain ⟨a, rfl⟩ := hs ht
-      exact ⟨a, ht, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact ha
-  conv_lhs => rw [this]
-  rw [mem_supClosure_image_singleton]
+  rw [mem_supClosure_iff_of_forall_isAtom (fun _ h ↦ let ⟨a, ha⟩ := hs h
+    ha ▸ Finset.isAtom_singleton a) (finite_atomsBelow x), atomsBelow_finset, Set.image_subset_iff,
+    Finset.bot_eq_empty, Finset.nonempty_iff_ne_empty]
   exact Iff.rfl
-
-/-- On finite sets of individuals, the sums of atoms of a region are the nonempty sets that
-satisfy `D`. -/
-theorem mem_stratified_id_isAtom_iff {s : Set (Finset α)} {x : Finset α} :
-    x ∈ stratified id {a | IsAtom a} s ↔ x.Nonempty ∧ D (· ∈ s) x := by
-  have hs : s ∩ {a | IsAtom a} ⊆ Set.range ({·} : α → Finset α) := fun _ ht ↦
-    let ⟨a, ha⟩ := Finset.isAtom_iff.1 ht.2
-    ⟨a, ha.symm⟩
-  rw [stratified, Set.preimage_id, mem_supClosure_iff_of_subset_range_singleton hs]
-  refine and_congr_right fun _ ↦ ⟨fun h y hle hy ↦ ?_, fun h a ha ↦ ?_⟩
-  · obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hy
-    exact (h a (Finset.singleton_subset_iff.1 hle)).1
-  · exact ⟨h _ (Finset.singleton_subset_iff.2 ha) (Finset.isAtom_singleton a),
-      Finset.isAtom_singleton a⟩
 
 /-- `×` of a set of individuals, taken as singletons, holds of exactly its subsets, the empty one
 among them. -/

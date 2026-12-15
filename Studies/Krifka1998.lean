@@ -19,6 +19,11 @@ and for verbs of movement it follows from expansion, adjacency, and the source a
 path. Quantized predicates are telic but not conversely, and cumulative predicates that apply to
 two non-contemporaneous events are atelic.
 
+A part structure is a join-semilattice in which a proper part has exactly one remainder, something
+that does not overlap it and sums with it to the whole. With least upper bounds of all nonempty sets
+this is classical mereology. Uniqueness matters: three parts with no common part and one whole have
+remainders, two for each part.
+
 ## Implementation notes
 
 * The model of *eat* identifies an event with the apples it consumes, so its verb phrases are the
@@ -59,6 +64,37 @@ open Mereology Aspect
 open scoped SetRel
 
 variable {α β : Type*}
+
+/-! ### Part structures -/
+
+section PartStructure
+
+/-- The structure of diagram (2e): three parts with no common part and one whole. -/
+abbrev Claw : Type := {s : Finset (Fin 3) // s.card = 1 ∨ s = Finset.univ}
+
+instance : SemilatticeSup Claw where
+  sup x y := if x = y then x else ⟨Finset.univ, .inr rfl⟩
+  le_sup_left := by decide
+  le_sup_right := by decide
+  sup_le := by decide
+
+instance : DecidableLE Claw := fun x y ↦ inferInstanceAs (Decidable (x.1 ⊆ y.1))
+
+instance : DecidableLT Claw := fun _ _ ↦ decidable_of_iff' _ lt_iff_le_not_ge
+
+instance : DecidableRel (Overlap (X := Claw)) := fun x y ↦
+  inferInstanceAs (Decidable (∃ z, z ≤ x ∧ z ≤ y))
+
+/-- In the structure (2e) a proper part has a remainder, the relative complementarity of
+[krifka-1989], and does not have a unique one, the remainder principle. -/
+theorem Claw.additiveRemainder_not_unique :
+    AdditiveRemainder Claw ∧ ¬ UniqueAdditiveRemainder Claw := by
+  refine ⟨by unfold AdditiveRemainder; decide, fun h ↦ ?_⟩
+  obtain ⟨x, y, z, z', hxy, hz, hz', hne⟩ : ∃ x y z z' : Claw, x < y ∧
+      (¬ Overlap z x ∧ x ⊔ z = y) ∧ (¬ Overlap z' x ∧ x ⊔ z' = y) ∧ z ≠ z' := by decide
+  exact hne ((h hxy).unique hz hz')
+
+end PartStructure
 
 /-! ### Measure adverbials -/
 

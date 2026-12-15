@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Mereology.Overlap
+public import Mathlib.Order.BooleanAlgebra.Basic
 
 /-!
 # Supplementation and remainders
@@ -13,6 +14,10 @@ the parts of `x` that do not overlap `y`. Remainder gives Strong Supplementation
 (`Mereology.Remainder.strong`), which gives Weak Supplementation. Under Strong Supplementation
 parthood is determined by overlap (`Mereology.StrongSupplementation.le_iff`), and under
 Remainder a part structure with two elements has no least one (`Mereology.Remainder.no_zero`).
+
+On a carrier with a least element `⊥` the principles are asked of the other elements. Those of a
+generalized Boolean algebra satisfy Remainder, the remainder being the difference
+(`Mereology.remainder_subtype_ne_bot`).
 
 ## References
 
@@ -68,5 +73,12 @@ theorem Remainder.no_zero (h : Remainder X) {a b : X} (hab : a ≠ b) : ¬ ∃ z
   · exact this hab.symm fun hba ↦ hab (le_antisymm (not_not.1 hle) hba)
   obtain ⟨r, hr⟩ := h hle
   exact ((hr z).1 (hz r)).2 ⟨z, le_rfl, hz b⟩
+
+/-- The elements of a generalized Boolean algebra other than `⊥` satisfy Remainder. -/
+theorem remainder_subtype_ne_bot {B : Type*} [GeneralizedBooleanAlgebra B] :
+    Remainder {x : B // x ≠ ⊥} := fun x y hxy ↦
+  ⟨⟨(x : B) \ y, fun h ↦ hxy (sdiff_eq_bot_iff.1 h)⟩, fun w ↦ by
+    rw [overlap_subtype_ne_bot, not_not]
+    exact le_sdiff⟩
 
 end Mereology

@@ -24,16 +24,17 @@ namespace Mereology
 
 variable {X B : Type*}
 
+/-- Two individuals overlap if they have a common part. -/
+def Overlap [LE X] (x y : X) : Prop := ∃ z, z ≤ x ∧ z ≤ y
+
+theorem Overlap.symm [LE X] {x y : X} : Overlap x y → Overlap y x :=
+  fun ⟨z, hx, hy⟩ ↦ ⟨z, hy, hx⟩
+
 section PartialOrder
 
 variable [PartialOrder X] {x y x' y' : X}
 
-/-- Two individuals overlap if they have a common part. -/
-def Overlap (x y : X) : Prop := ∃ z, z ≤ x ∧ z ≤ y
-
 theorem Overlap.refl (x : X) : Overlap x x := ⟨x, le_rfl, le_rfl⟩
-
-theorem Overlap.symm : Overlap x y → Overlap y x := fun ⟨z, hx, hy⟩ ↦ ⟨z, hy, hx⟩
 
 theorem Overlap.mono (hx : x ≤ x') (hy : y ≤ y') : Overlap x y → Overlap x' y' :=
   fun ⟨z, h₁, h₂⟩ ↦ ⟨z, h₁.trans hx, h₂.trans hy⟩
@@ -47,9 +48,10 @@ theorem overlap_iff_not_disjoint_coe : Overlap x y ↔ ¬ Disjoint (x : WithBot 
 end PartialOrder
 
 /-- Solid disjointness (D.37): the elements other than `⊥` overlap iff they are not disjoint. -/
-theorem overlap_subtype_ne_bot [SemilatticeInf B] [OrderBot B] {a b : {x : B // x ≠ ⊥}} :
+theorem overlap_subtype_ne_bot [PartialOrder B] [OrderBot B] {a b : {x : B // x ≠ ⊥}} :
     Overlap a b ↔ ¬ Disjoint (a : B) b :=
   ⟨fun ⟨z, hza, hzb⟩ h ↦ z.2 (le_bot_iff.1 (h hza hzb)),
-    fun h ↦ ⟨⟨(a : B) ⊓ b, fun h0 ↦ h (disjoint_iff.2 h0)⟩, inf_le_left, inf_le_right⟩⟩
+    fun h ↦ by_contra fun hno ↦ h fun z ha hb ↦ by_contra fun hz ↦
+      hno ⟨⟨z, fun h0 ↦ hz h0.le⟩, ha, hb⟩⟩
 
 end Mereology
