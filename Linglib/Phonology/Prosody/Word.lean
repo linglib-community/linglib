@@ -5,14 +5,24 @@ public import Linglib.Phonology.Prosody.Domination
 /-!
 # Prosodic words (ω)
 
-A prosodic word ω is a node of the prosodic tree, and `IsWord` is its well-formedness on that
-carrier: an ω-node dominating only feet, prosodic words and stray syllables, the Layeredness of
-[selkirk-1996]. A stray syllable and an ω over an ω (the extended prosodic word of
-[ito-mester-2009]) are admitted, since Exhaustivity and Nonrecursivity are violable; a
-[nonrecursive word](##Prosody.isWord_children) has only feet and syllables as daughters. The
-word-size notions `MinimalWord`, `MaximalWord` and `PerfectWord` are stated over the feet of the
-tree, and [the perfect word is the one that is both minimal and
-maximal](##Prosody.perfectWord_iff_minimal_and_maximal).
+A prosodic word ω is a node of the prosodic tree, well formed when it dominates only feet, prosodic
+words and stray syllables, the Layeredness of [selkirk-1996]. A stray syllable and an ω over an ω
+(the extended prosodic word of [ito-mester-2009]) are admitted, since Exhaustivity and
+Nonrecursivity are violable; a word that satisfies Nonrecursivity has only feet and syllables as
+daughters. The size of a word is read off the feet of its tree, and the perfect word is the one
+that is both minimal and maximal.
+
+## Main definitions
+
+* `Prosody.IsWord`: the well-formed prosodic words.
+* `Prosody.feet`: the weights of the syllables of each foot of a tree.
+* `Prosody.MinimalWord`, `MaximalWord`, `PerfectWord`: the word-size predicates.
+
+## Main results
+
+* `Prosody.IsWord.isFoot_or_syl_of_mem_children`: the daughters of a word without recursion.
+* `Prosody.perfectWord_iff_minimal_and_maximal`: a word is perfect exactly when it is minimal
+  and maximal.
 
 ## Implementation notes
 
@@ -53,16 +63,16 @@ open OptimalityTheory
 variable {M : Type*}
 
 /-- The content of a foot node: the marks of its direct σ-daughters, their weights in a `Tree`. -/
-def footContent (cs : List (RoseTree (Constituent Level M))) : List M :=
+def footContent (cs : List (RoseTree (Label Level M))) : List M :=
   cs.filterMap fun c => match c with
     | .node a [] => if a.level = .syl then some a.mark else none
     | _ => none
 
 /-- The feet of a prosodic tree are the contents of its `f`-nodes. -/
-def feet : RoseTree (Constituent Level M) → List (List M) := fun t => go t where
-  go : RoseTree (Constituent Level M) → List (List M)
+def feet : RoseTree (Label Level M) → List (List M) := fun t => go t where
+  go : RoseTree (Label Level M) → List (List M)
     | .node a cs => (if a.level = .ft then [footContent cs] else []) ++ goList cs
-  goList : List (RoseTree (Constituent Level M)) → List (List M)
+  goList : List (RoseTree (Label Level M)) → List (List M)
     | [] => []
     | t :: ts => go t ++ goList ts
 
@@ -80,7 +90,7 @@ def moraCount : Tree → Nat := fun t => go t where
 /-! ### The well-formed prosodic word ω
 
 `IsWord` is the Layeredness of [selkirk-1996] at the word: a tree rooted in an ω-node and
-licensed by `Constituent.Licenses`. Licensing is decidable, so a winner can be certified
+licensed by `Label.Licenses`. Licensing is decidable, so a winner can be certified
 `IsWord` by `decide`. -/
 
 /-- A well-formed prosodic word is a licensed tree rooted in an ω-node, so an ω-node dominating
@@ -88,32 +98,18 @@ licensed by `Constituent.Licenses`. Licensing is decidable, so a winner can be c
     [selkirk-1996]. A foot daughter is not required, since [dolatian-2020] reports languages
     with ω directly over σ and candidates often leave foot structure out; a stray σ and an ω
     over an ω are admitted, Exhaustivity and Nonrecursivity being violable. -/
-abbrev IsWord : RoseTree (Constituent Level M) → Prop := IsConstituent .om
+abbrev IsWord : RoseTree (Label Level M) → Prop := IsConstituent .om
 
-/-- The daughters of a word without recursion are feet and stray syllables. -/
-theorem isWord_children {a : Constituent Level M} {cs : List (RoseTree (Constituent Level M))}
-    (hw : IsWord (.node a cs)) (hr : noRec (.node a cs) = 0) :
-    a.level = .om ∧ ∀ c ∈ cs, IsFoot c ∨ (c.value.level = .syl ∧ c.children = []) := by
-  have ha : a.level = .om := hw.1
-  refine ⟨ha, fun c hc ↦ ?_⟩
-  have hcl := (hw.of_mem_children (c := c) hc).2
-  have hle : c.value.level ≤ .om := by
-    rw [← ha]
-    exact layeredness_eq_zero_iff.1 hw.layeredness_eq_zero _ (.refl _) c (.of_mem_children hc)
-  have hne : c.value.level ≠ .om := by
-    rw [← ha]
-    exact nonrecursivity_eq_zero_iff.1 (noRec_eq_zero_iff.1 hr _) _ (.refl _) rfl c hc
-  rcases c with ⟨cl, ccs⟩
-  simp only [RoseTree.value_node, RoseTree.children_node] at hle hne ⊢
-  cases hlv : cl.level with
-  | syl =>
-    have h := (RoseTree.licensed_node_iff.mp hcl).1
-    rw [Constituent.Licenses, hlv] at h
-    exact Or.inr ⟨rfl, by simpa [Level.Licenses] using h⟩
-  | ft => exact Or.inl ⟨hlv, hcl⟩
-  | om => exact absurd hlv hne
-  | ph => rw [hlv] at hle; exact absurd hle (by decide)
-  | iota => rw [hlv] at hle; exact absurd hle (by decide)
+/-- The daughters of a word that satisfies Nonrecursivity at ω are feet and stray syllables. -/
+theorem IsWord.isFoot_or_syl_of_mem_children {t c : RoseTree (Label Level M)} (hw : IsWord t)
+    (hn : nonrecursivity .om t = 0) (hc : c ∈ t.children) :
+    IsFoot c ∨ (c.value.level = .syl ∧ c.children = []) := by
+  have h : c.value.level = .ft ∨ c.value.level = .syl := by
+    have hle := hw.level_le_of_mem_children hc
+    have hne := nonrecursivity_eq_zero_iff.1 hn t (.refl t) hw.level_eq c hc
+    revert hle hne; generalize c.value.level = k; revert k; decide
+  exact h.imp (fun h ↦ ⟨h, (hw.of_mem_children hc).licensed⟩)
+    fun h ↦ ⟨h, (hw.of_mem_children hc).children_eq_nil_iff.2 h⟩
 
 /-! ### Word-size predicates -/
 
@@ -174,10 +170,18 @@ example : IsWord perfectW := by decide
 example : IsWord recursiveW := by decide
 example : ¬ IsWord (.om [.ph []] : Tree) := by decide
 
--- `noRec` reads the No-Recursion cost off the carrier: the recursive word scores
--- one ω-over-ω, the flat one zero.
-example : noRec recursiveW = 1 := by decide
+-- The empty ω has a terminal that is not a syllable.
+example : ¬ IsWord (.om [] : Tree) := by decide
+
+-- An ω of two syllables under an ω is one violation of Nonrecursivity and two of No-Recursion,
+-- which counts the syllables parsed again.
+example : nonrecursivity .om (.om [.σ 1, .om [.ft [.σ 1, .σ 1]]] : Tree) = 1 := by decide
+example : noRec (.om [.σ 1, .om [.ft [.σ 1, .σ 1]]] : Tree) = 2 := by decide
 example : noRec perfectW = 0 := by decide
+
+-- The two differ where recursion passes through a foot, which Layeredness excludes.
+example : nonrecursivity .om (.om [.ft [.om [.σ 1]]] : Tree) = 0 ∧
+    noRec (.om [.ft [.om [.σ 1]]] : Tree) = 1 := by decide
 
 -- The ω-over-ω word has the outer ω as its sole maximal projection and the inner ω as its
 -- sole minimal projection; the perfect (flat) word is both at once.

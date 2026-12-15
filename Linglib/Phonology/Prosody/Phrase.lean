@@ -11,13 +11,11 @@ public import Linglib.Phonology.Prosody.Word
 # Phonological and intonational phrases
 
 A phonological phrase φ and an intonational phrase ι are nodes of the prosodic tree, well formed
-when rooted at their level and layered. Layeredness leaves two departures from strict layering
-open at the phrase. A syllable immediately under a φ, the free clitic of [selkirk-1996],
-violates Exhaustivity at φ, and a φ under a φ, the phrasing that the Match Theory of
-[selkirk-2011] gives to nested syntactic phrases, violates Nonrecursivity. A phrase with neither
-[is a sequence of prosodic words](##Prosody.IsPhrase.isWord_of_mem_children), and an intonational
-phrase with neither [a sequence of phonological
-phrases](##Prosody.IsUtterance.isPhrase_of_mem_children).
+when rooted at their level and layered. Layeredness leaves two departures from strict layering open
+at the phrase. A syllable immediately under a φ, the free clitic of [selkirk-1996], violates
+Exhaustivity at φ, and a φ under a φ, the phrasing that the Match Theory of [selkirk-2011] gives to
+nested syntactic phrases, violates Nonrecursivity. A phrase with neither is a sequence of prosodic
+words, and an intonational phrase with neither a sequence of phonological phrases.
 
 ## References
 
@@ -29,14 +27,14 @@ phrases](##Prosody.IsUtterance.isPhrase_of_mem_children).
 
 namespace Prosody
 
-variable {M : Type*} {t c : RoseTree (Constituent Level M)}
+variable {M : Type*} {t c : RoseTree (Label Level M)}
 
 /-- A well-formed phonological phrase is a licensed tree rooted in a φ-node: a φ over nodes of
 level at most φ. -/
-abbrev IsPhrase : RoseTree (Constituent Level M) → Prop := IsConstituent .ph
+abbrev IsPhrase : RoseTree (Label Level M) → Prop := IsConstituent .ph
 
 /-- A well-formed intonational phrase, or utterance, is a licensed tree rooted in an ι-node. -/
-abbrev IsUtterance : RoseTree (Constituent Level M) → Prop := IsConstituent .iota
+abbrev IsUtterance : RoseTree (Label Level M) → Prop := IsConstituent .iota
 
 /-- The daughters of a phonological phrase that satisfies Exhaustivity and Nonrecursivity at φ
 are prosodic words. -/

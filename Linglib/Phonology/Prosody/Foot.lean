@@ -7,16 +7,14 @@ public import Linglib.Phonology.Prosody.Hierarchy
 
 The canonical metrical foot is a flat, headed constituent over syllable positions: a non-empty,
 ordered sequence of syllables with one distinguished `head`, the stressed daughter. Headedness
-(trochaic or iambic) and binarity are derived from the structure, not stored, and
-[a binary foot is a trochee or an iamb](##Prosody.Foot.IsBinary.eq_trochee_or_eq_iamb). The
-moraic versus syllabic split is a reading of syllable duration, a weight function. A foot's
-prosodic tree [is a well-formed foot](##Prosody.Foot.isFoot_toProsTree) whose σ-leaves carry
-[the foot's head flags](##Prosody.Foot.headFlags_toProsTree).
+(trochaic or iambic) and binarity are derived from the structure, not stored, and a binary foot is
+a trochee or an iamb. The moraic versus syllabic split is a reading of syllable duration, a weight
+function. A foot's prosodic tree is a well-formed foot whose σ-leaves carry the foot's head flags.
 
 ## Main definitions
 
 * `IsFoot` — a well-formed foot on the prosodic tree, an `f`-node over a non-empty list of
-  σ-leaves.
+  syllables and feet.
 * `Foot` — a headed constituent over syllable positions (`head : Fin _`, so non-empty).
 * `Foot.IsTrochaic` / `IsIambic` / `IsBinary` — derived shape predicates.
 * `Foot.moraCount` — mora count under a weight reading (the quantity axis).
@@ -48,26 +46,16 @@ non-empty list of syllables and feet, the inviolable Layeredness and σ-Headedne
 ([selkirk-1980]; [hayes-1995]). A foot under a foot is the internally layered foot of
 [martinez-paricio-kager-2015]; foot binarity and Nonrecursivity are violable and not part of
 it. -/
-abbrev IsFoot {M : Type*} : RoseTree (Constituent Level M) → Prop := IsConstituent .ft
+abbrev IsFoot {M : Type*} : RoseTree (Label Level M) → Prop := IsConstituent .ft
 
 /-- A daughter of a foot that is not itself a foot is a syllable. -/
-theorem IsFoot.syl_leaf {M : Type*} {t c : RoseTree (Constituent Level M)} (h : IsFoot t)
+theorem IsFoot.syl_leaf {M : Type*} {t c : RoseTree (Label Level M)} (h : IsFoot t)
     (hc : c ∈ t.children) (hn : c.value.level ≠ .ft) :
     c.value.level = .syl ∧ c.children = [] := by
-  rcases t with ⟨a, cs⟩
-  obtain ⟨hft, hl⟩ := h
-  have hR := (RoseTree.licensed_node_iff.mp hl).1
-  rw [Constituent.Licenses, show a.level = .ft from hft] at hR
-  have hle : c.value.level ≤ .ft :=
-    hR.2 _ (List.mem_map.2 ⟨c.value, List.mem_map_of_mem hc, rfl⟩)
   have hsyl : c.value.level = .syl := by
-    cases hlv : c.value.level <;>
-      first | rfl | exact absurd hlv hn | exact absurd (hlv ▸ hle) (by decide)
-  refine ⟨hsyl, ?_⟩
-  rcases c with ⟨cl, ccs⟩
-  have hc' := (RoseTree.licensed_node_iff.mp (hl.of_mem hc)).1
-  rw [Constituent.Licenses, show cl.level = .syl from hsyl] at hc'
-  simpa [Level.Licenses] using hc'
+    have hle := h.level_le_of_mem_children hc
+    revert hle hn; generalize c.value.level = k; revert k; decide
+  exact ⟨hsyl, (h.of_mem_children hc).children_eq_nil_iff.2 hsyl⟩
 
 /-! ### The canonical foot -/
 
@@ -165,12 +153,9 @@ def childHeadFlags : MetricalTree → List Bool
     head flags are exactly `headFlags f`, so both recover the foot's head. -/
 theorem headFlags_toProsTree (w : S → Syllable.Weight) (f : Foot S) :
     childHeadFlags (toProsTree w f) = headFlags f := by
-  simp [childHeadFlags, toProsTree, headFlags, List.map_map, Function.comp, Constituent.isHead]
+  simp [childHeadFlags, toProsTree, headFlags, List.map_map, Function.comp, Label.isHead]
 
-/-- A `Foot` record's prosodic-tree re-representation is always a well-formed foot tree, since
-    `toProsTree` lands in the depth-1 f/σ band that `IsFoot` carves out. With `headFlags_toProsTree`
-    (head-preservation) this is the load-bearing half of the `Foot S ≃ {t // IsFoot t}`
-    embedding that bridges footing-on-`Foot` to OT-on-`Tree`. -/
+/-- The metrical tree of a foot is a well-formed foot. -/
 theorem isFoot_toProsTree (w : S → Syllable.Weight) (f : Foot S) :
     IsFoot (f.toProsTree w) := by
   have hpos : 0 < f.syllables.length := f.head.pos
@@ -178,7 +163,7 @@ theorem isFoot_toProsTree (w : S → Syllable.Weight) (f : Foot S) :
   · simpa [List.finRange_eq_nil_iff] using hpos.ne'
   · simp only [List.map_map, List.forall_mem_map]
     exact fun _ _ ↦ show Level.syl ≤ Level.ft by decide
-  · simp [Constituent.Licenses, Level.Licenses]
+  · simp [Label.Licenses]
 
 end Foot
 

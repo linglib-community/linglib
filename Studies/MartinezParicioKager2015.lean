@@ -281,7 +281,8 @@ def fill (b t : MetricalTree) : Size → MetricalTree
   | .binary => b
   | .ternary => t
 
-example : IsWord (word [ter, ter, .σ, .σ]) ∧ noRec (word [ter, ter, .σ, .σ]) = 2 := by decide
+example : IsWord (word [ter, ter, .σ, .σ]) ∧
+    nonrecursivity .ft (word [ter, ter, .σ, .σ]) = 2 := by decide
 
 -- (9)
 theorem align_max_left :

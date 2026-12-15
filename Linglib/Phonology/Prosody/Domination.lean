@@ -9,6 +9,7 @@ public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 public import Linglib.Core.Data.RoseTree.Span
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Antichain
 public import Mathlib.Order.Cover
 public import Mathlib.Order.Grade
@@ -21,23 +22,37 @@ category may dominate which. Layeredness forbids a node from dominating a higher
 Headedness requires every node above the syllable to dominate the next level down; Exhaustivity
 forbids a node of a level from immediately dominating a node more than one level down, and
 Nonrecursivity forbids it from dominating its own level. Each is a violation count on the
-prosodic tree. The three stated of a node and its daughters count such pairs; Headedness, like
-the Parse-into-`ℓ` of [ito-mester-2003], is an alignment of the positions of the tree under
-dominance, each node of one family needing a partner in another below or above it.
-
-Layeredness, counted on mothers and daughters, [holds of everything a node
-dominates](##Prosody.layeredness_eq_zero_iff), and in a layered tree Nonrecursivity on mothers
-and daughters is [the absence of recursion at any depth](##Prosody.noLevelRecursion_iff). A
-tree [is strictly layered](##Prosody.isStrictlyLayered_iff) exactly when it violates none of
-the four, and a tree satisfying Headedness
-[has a node at every level below its root](##Prosody.exists_isSubtree_level_eq).
+prosodic tree.
 
 The constraints are facts about one map, from the nodes of a structure ordered by dominance to
-the categories. Layeredness says that [the map is
-antitone](##Prosody.layeredness_eq_zero_iff_antitone), and the Strict Layer Hypothesis that [it
-grades the nodes](##Prosody.isStrictlyLayered_iff_covBy): a daughter is one category below its
-mother and a node without daughters is of the lowest. Nothing in that reading asks the nodes to
-form a tree.
+the categories. Layeredness says that the map is antitone, and the Strict Layer Hypothesis that
+it grades the nodes: a daughter is one category below its mother and a node without daughters is
+of the lowest. Nothing in that reading asks the nodes to form a tree.
+
+## Main definitions
+
+* `Prosody.layeredness`, `headedness`, `exhaustivity`, `nonrecursivity`: the four constraints.
+* `Prosody.noRec`: No-Recursion, which counts the additional parses of the terminals.
+* `Prosody.parseInto`: the terminals outside every node of a level.
+* `Prosody.NoLevelRecursion`: no node of a level dominates another, at any depth.
+* `Prosody.maximalProjections`, `minimalProjections`: the topmost and the bottommost nodes of a
+  level.
+* `Prosody.IsStrictlyLayered`: the Strict Layer Hypothesis.
+
+## Main results
+
+* `Prosody.isStrictlyLayered_iff`: a tree is strictly layered exactly when it violates none of
+  the four constraints.
+* `Prosody.layeredness_eq_zero_iff_antitone`, `isStrictlyLayered_iff_covBy`: Layeredness and
+  strict layering as properties of the category map.
+* `Prosody.noLevelRecursion_iff`: in a layered tree, Nonrecursivity on mothers and daughters is
+  the absence of recursion at any depth.
+* `Prosody.noRec_eq_zero_iff`: No-Recursion is the absence of recursion at any depth, in every
+  tree.
+* `Prosody.exists_isSubtree_level_eq`: a tree satisfying Headedness has a node at every level
+  below its root.
+* `Prosody.isConstituent_of_headedness_eq_zero`: a tree satisfying Layeredness and Headedness
+  whose syllables do not recurse is a well-formed constituent.
 
 ## Implementation notes
 
@@ -45,9 +60,16 @@ The constraints are stated for trees over any linearly ordered categories and an
 lowest category in the role of the syllable, so they apply to a tree with or without prominence
 and to hierarchies with other categories than those of `Level`. Exhaustivity and Nonrecursivity
 take the level of the dominating node as an argument, as [selkirk-1996] ranks them level by
-level; `noRec` is the unindexed No-Recursion of
-[ito-mester-2009]. Headedness reads "dominates" at any depth, so that a prosodic word whose
-only foot lies inside a prosodic word it dominates satisfies it.
+level. Headedness reads "dominates" at any depth, so that a prosodic word whose only foot lies
+inside a prosodic word it dominates satisfies it.
+
+Layeredness, Exhaustivity and Nonrecursivity count pairs of a mother and a daughter, while
+Headedness, like the Parse-into-`ℓ` of [ito-mester-2003], is an alignment of the positions of the
+tree under dominance, each node of one family needing a partner in another below or above it.
+
+The No-Recursion of [ito-mester-2009] counts elements and not nodes, so a prosodic word of three
+syllables under a prosodic word costs three marks where Nonrecursivity costs one. The elements
+there are segments; here they are the terminals of the tree, its syllables.
 
 ## References
 
@@ -61,40 +83,16 @@ only foot lies inside a prosodic word it dominates satisfies it.
 namespace Prosody
 
 open OptimalityTheory RoseTree
-
-namespace Level
-
-/-- A level is covered by the level one rank up. -/
-theorem covBy_iff {a b : Level} : a ⋖ b ↔ a.toNat + 1 = b.toNat := by
-  refine ⟨fun ⟨hlt, h⟩ ↦ ?_, fun h ↦ ⟨show a.toNat < b.toNat by omega, fun c hac hcb ↦ ?_⟩⟩
-  · cases a <;> cases b <;> first
-      | rfl
-      | exact absurd hlt (by decide)
-      | exact (h (c := ft) (by decide) (by decide)).elim
-      | exact (h (c := om) (by decide) (by decide)).elim
-      | exact (h (c := ph) (by decide) (by decide)).elim
-  · have h₁ : a.toNat < c.toNat := hac
-    have h₂ : c.toNat < b.toNat := hcb
-    omega
-
-instance : DecidableRel (α := Level) (· ⋖ ·) := fun _ _ ↦ decidable_of_iff _ covBy_iff.symm
-
-theorem ft_covBy_om : ft ⋖ om := by decide
-
-theorem om_covBy_ph : om ⋖ ph := by decide
-
-theorem ph_covBy_iota : ph ⋖ iota := by decide
-
-end Level
+open scoped Finset
 
 variable {L M : Type*} [LinearOrder L] {r : L → L → Prop} [DecidableRel r]
-  {t s : RoseTree (Constituent L M)} {ℓ : L}
+  {t s : RoseTree (Label L M)} {ℓ : L}
 
 /-! ### Counting mothers and daughters -/
 
 /-- The number of pairs of a node of a tree and a daughter of it whose levels stand in the
 relation `r`. -/
-def countDaughters (r : L → L → Prop) [DecidableRel r] : Constraint (RoseTree (Constituent L M)) :=
+def countDaughters (r : L → L → Prop) [DecidableRel r] : Constraint (RoseTree (Label L M)) :=
   fun t ↦ (t.localTrees.map fun e ↦ e.2.countP fun k ↦ r e.1.level k.level).sum
 
 omit [LinearOrder L] in
@@ -110,16 +108,12 @@ theorem countDaughters_eq_zero_iff : countDaughters r t = 0 ↔
 
 /-- **Layeredness** ([selkirk-1996]): one violation for each node immediately dominating a node
 of a higher level. -/
-def layeredness : Constraint (RoseTree (Constituent L M)) := countDaughters (· < ·)
+def layeredness : Constraint (RoseTree (Label L M)) := countDaughters (· < ·)
 
 /-- **Nonrecursivity** with respect to the level `ℓ` ([selkirk-1996]): one violation for each
 `ℓ`-node that an `ℓ`-node immediately dominates. -/
-def nonrecursivity (ℓ : L) : Constraint (RoseTree (Constituent L M)) :=
+def nonrecursivity (ℓ : L) : Constraint (RoseTree (Label L M)) :=
   countDaughters fun a k ↦ a = ℓ ∧ k = ℓ
-
-/-- **No-Recursion** ([ito-mester-2009]) counts the pairs of a node and a daughter sharing a
-level, an element parsed into the same category twice. -/
-def noRec : Constraint (RoseTree (Constituent L M)) := countDaughters (· = ·)
 
 /-- A node dominates only nodes of its own level or below, at any depth, when no node
 immediately dominates a higher level. -/
@@ -138,12 +132,6 @@ theorem nonrecursivity_eq_zero_iff : nonrecursivity ℓ t = 0 ↔ ∀ s, IsSubtr
   exact forall₂_congr fun s _ ↦ ⟨fun h hs c hc hcℓ ↦ h c hc ⟨hs, hcℓ⟩,
     fun h c hc ⟨hs, hcℓ⟩ ↦ h hs c hc hcℓ⟩
 
-/-- No-Recursion is satisfied exactly when Nonrecursivity is at every level. -/
-theorem noRec_eq_zero_iff : noRec t = 0 ↔ ∀ ℓ, nonrecursivity ℓ t = 0 := by
-  simp only [noRec, countDaughters_eq_zero_iff, nonrecursivity_eq_zero_iff]
-  exact ⟨fun h ℓ s hs hsℓ c hc hcℓ ↦ h s hs c hc (hsℓ.trans hcℓ.symm),
-    fun h s hs c hc e ↦ h _ s hs rfl c hc e.symm⟩
-
 /-! ### Maximal and minimal projections
 
 The **projections** of a level `ℓ` ([ito-mester-2009]) are its extremal nodes under dominance.
@@ -153,33 +141,33 @@ and `Maximal` members of the ℓ-positions. That no ℓ-node dominates another a
 the ℓ-positions form an antichain, and it collapses the two. `nonrecursivity ℓ` counts only a
 daughter, so `ω(f(ω))`, which recurses through an intervening foot, satisfies it while its
 maximal and minimal ω-projections differ; that tree violates Layeredness, and
-[in a layered tree the two agree](##Prosody.noLevelRecursion_iff). The intonational utterance υ
+in a layered tree the two agree. The intonational utterance υ
 is the maximal ι-projection. -/
 
 /-- The category of the node at a position of `t`. -/
-def levelAt {t : RoseTree (Constituent L M)} (p : t.Positions) : L := p.subtree.value.level
+def levelAt {t : RoseTree (Label L M)} (p : t.Positions) : L := p.subtree.value.level
 
 /-- The positions of `t` at the level `ℓ`. -/
-abbrev levelPositions (ℓ : L) (t : RoseTree (Constituent L M)) : Set GornAddress :=
+abbrev levelPositions (ℓ : L) (t : RoseTree (Label L M)) : Set GornAddress :=
   RoseTree.positionsWhere (fun s ↦ s.value.level = ℓ) t
 
 /-- The spans of the `ℓ`-nodes of `t`, the image of `levelPositions ℓ t` in the frontier. -/
-abbrev levelSpans (ℓ : L) (t : RoseTree (Constituent L M)) : List (NonemptyInterval ℕ) :=
+abbrev levelSpans (ℓ : L) (t : RoseTree (Label L M)) : List (NonemptyInterval ℕ) :=
   t.spans (·.value.level = ℓ)
 
 /-- The maximal `ℓ`-projections of `t`, its topmost `ℓ`-nodes. -/
-abbrev maximalProjections (ℓ : L) (t : RoseTree (Constituent L M)) : Set GornAddress :=
+abbrev maximalProjections (ℓ : L) (t : RoseTree (Label L M)) : Set GornAddress :=
   {p | Minimal (· ∈ levelPositions ℓ t) p}
 
 /-- The minimal `ℓ`-projections of `t`, its bottommost `ℓ`-nodes. -/
-abbrev minimalProjections (ℓ : L) (t : RoseTree (Constituent L M)) : Set GornAddress :=
+abbrev minimalProjections (ℓ : L) (t : RoseTree (Label L M)) : Set GornAddress :=
   {p | Maximal (· ∈ levelPositions ℓ t) p}
 
 /-- No `ℓ`-node of `t` dominates another, at any depth. -/
-abbrev NoLevelRecursion (ℓ : L) (t : RoseTree (Constituent L M)) : Prop :=
+abbrev NoLevelRecursion (ℓ : L) (t : RoseTree (Label L M)) : Prop :=
   IsAntichain (· ≤ ·) (levelPositions ℓ t)
 
-instance (ℓ : L) (t : RoseTree (Constituent L M)) : Decidable (NoLevelRecursion ℓ t) :=
+instance (ℓ : L) (t : RoseTree (Label L M)) : Decidable (NoLevelRecursion ℓ t) :=
   decidable_of_iff (∀ p ∈ t.vertices, ∀ q ∈ t.vertices, p ∈ levelPositions ℓ t →
       q ∈ levelPositions ℓ t → p ≤ q → p = q)
     ⟨fun h _ hp _ hq hne hle ↦ hne <| h _
@@ -245,11 +233,39 @@ theorem noLevelRecursion_iff (h : layeredness t = 0) :
     (huℓ ▸ hle c ((IsSubtree.of_mem_children hcs).trans hst) u
       (isSubtree_iff_exists_getElem?.2 ⟨_, hcu⟩))
 
-/-- In a layered tree, No-Recursion is satisfied exactly when no node dominates another of its
-level at any depth. -/
-theorem noRec_eq_zero_iff_noLevelRecursion (h : layeredness t = 0) :
-    noRec t = 0 ↔ ∀ ℓ, NoLevelRecursion ℓ t := by
-  simp only [noRec_eq_zero_iff, noLevelRecursion_iff h]
+/-- **No-Recursion** ([ito-mester-2009]): one violation for each additional parse of a terminal
+into a category, the number of nodes over the terminal less the number of their categories. -/
+def noRec : Constraint (RoseTree (Label L M)) := fun t ↦
+  ∑ q : t.Positions with q.subtree.children = [],
+    (#{p : t.Positions | p ≤ q} - #(Finset.image levelAt {p : t.Positions | p ≤ q}))
+
+/-- No-Recursion is satisfied exactly when no node dominates another of its level, at any
+depth. -/
+theorem noRec_eq_zero_iff : noRec t = 0 ↔ ∀ ℓ, NoLevelRecursion ℓ t := by
+  have h : noRec t = 0 ↔ ∀ q : t.Positions, IsMax q → Set.InjOn levelAt {p | p ≤ q} := by
+    simp only [noRec, Finset.sum_eq_zero_iff, Finset.mem_filter, Finset.mem_univ, true_and,
+      tsub_eq_zero_iff_le, Positions.isMax_iff]
+    refine forall₂_congr fun q _ ↦ ?_
+    rw [Finset.card_image_le.ge_iff_eq, Finset.card_image_iff]
+    simp
+  rw [h]
+  constructor
+  · rintro h ℓ p ⟨s, hs, hsℓ⟩ q ⟨u, hu, huℓ⟩ hne hle
+    let p' : t.Positions := ⟨p, Option.isSome_iff_exists.2 ⟨s, hs⟩⟩
+    let q' : t.Positions := ⟨q, Option.isSome_iff_exists.2 ⟨u, hu⟩⟩
+    obtain ⟨m, hm, hmax⟩ := Finite.exists_le_maximal (p := fun _ : t.Positions ↦ True)
+      (a := q') trivial
+    have hp' : levelAt p' = ℓ := by rw [levelAt, Positions.subtree_eq_iff.2 hs, hsℓ]
+    have hq' : levelAt q' = ℓ := by rw [levelAt, Positions.subtree_eq_iff.2 hu, huℓ]
+    exact hne <| congrArg Subtype.val <| h m (fun _ hb ↦ hmax.2 trivial hb)
+      (show p' ≤ m from le_trans (show p' ≤ q' from hle) hm) hm (hp'.trans hq'.symm)
+  · intro h q _ p hp r hr e
+    have mem (p : t.Positions) : p.val ∈ levelPositions (levelAt p) t :=
+      ⟨p.subtree, p.getElem?_eq, rfl⟩
+    refine Subtype.ext ?_
+    obtain hle | hle := IsForestOrder.le_total_of_le_of_le (α := GornAddress) hp hr
+    · exact (h _).eq (mem p) (e ▸ mem r) hle
+    · exact ((h _).eq (e ▸ mem r) (mem p) hle).symm
 
 /-! ### Exhaustivity -/
 
@@ -259,7 +275,7 @@ variable [DecidableRel (α := L) (· ⋖ ·)]
 
 /-- **Exhaustivity** with respect to the level `ℓ` ([selkirk-1996]): one violation for each node
 more than one level down that an `ℓ`-node immediately dominates. -/
-def exhaustivity (ℓ : L) : Constraint (RoseTree (Constituent L M)) :=
+def exhaustivity (ℓ : L) : Constraint (RoseTree (Label L M)) :=
   countDaughters fun a k ↦ a = ℓ ∧ k < a ∧ ¬k ⋖ a
 
 theorem exhaustivity_eq_zero_iff : exhaustivity ℓ t = 0 ↔ ∀ s, IsSubtree s t →
@@ -275,8 +291,8 @@ variable [OrderBot L]
 
 /-- **Headedness** ([selkirk-1996]): one violation for each node above the lowest level that
 dominates no node of the next level down. -/
-def headedness : Constraint (RoseTree (Constituent L M)) :=
-  fun t ↦ (Correspondence.ofRel (fun (a b : GornAddress × RoseTree (Constituent L M)) ↦
+def headedness : Constraint (RoseTree (Label L M)) :=
+  fun t ↦ (Correspondence.ofRel (fun (a b : GornAddress × RoseTree (Label L M)) ↦
     a.1 ≤ b.1 ∧ b.2.value.level ⋖ a.2.value.level)
       (t.positionedSubtrees.filter fun x ↦ x.2.value.level ≠ ⊥).get
       t.positionedSubtrees.get).maxViol
@@ -301,8 +317,8 @@ theorem headedness_eq_zero_iff : headedness t = 0 ↔ ∀ s, IsSubtree s t →
 omit [DecidableRel (α := L) (· ⋖ ·)] in
 /-- **Parse-into-`ℓ`** ([ito-mester-2003]): one violation for each terminal, a node of the lowest
 level without daughters, that no `ℓ`-node dominates. -/
-def parseInto (ℓ : L) : Constraint (RoseTree (Constituent L M)) :=
-  fun t ↦ (Correspondence.ofRel (fun (a b : GornAddress × RoseTree (Constituent L M)) ↦ b.1 ≤ a.1)
+def parseInto (ℓ : L) : Constraint (RoseTree (Label L M)) :=
+  fun t ↦ (Correspondence.ofRel (fun (a b : GornAddress × RoseTree (Label L M)) ↦ b.1 ≤ a.1)
     (t.positionedSubtrees.filter fun x ↦ x.2.value.level = ⊥ ∧ x.2.children = []).get
     (t.positionedSubtrees.filter fun x ↦ x.2.value.level = ℓ).get).maxViol
 
@@ -328,7 +344,7 @@ from its root down, so that an utterance of a single syllable is a syllable, a f
 a phrase at once ([selkirk-1996]). -/
 theorem exists_isSubtree_level_eq [WellFoundedLT L] (h : headedness t = 0)
     (hℓ : ℓ ≤ t.value.level) : ∃ s, IsSubtree s t ∧ s.value.level = ℓ := by
-  suffices H : ∀ a (s : RoseTree (Constituent L M)), s.value.level = a → IsSubtree s t → ℓ ≤ a →
+  suffices H : ∀ a (s : RoseTree (Label L M)), s.value.level = a → IsSubtree s t → ℓ ≤ a →
       ∃ u, IsSubtree u s ∧ u.value.level = ℓ from H _ t rfl (.refl t) hℓ
   intro a
   induction a using WellFoundedLT.induction with
@@ -344,10 +360,10 @@ theorem exists_isSubtree_level_eq [WellFoundedLT L] (h : headedness t = 0)
 /-- A tree is **strictly layered** when every node above the lowest level has daughters and
 every daughter is of the next level down, the Strict Layer Hypothesis that [selkirk-1996]
 decomposes. -/
-def IsStrictlyLayered (t : RoseTree (Constituent L M)) : Prop :=
+def IsStrictlyLayered (t : RoseTree (Label L M)) : Prop :=
   t.Licensed fun a ks ↦ (a.level ≠ ⊥ → ks ≠ []) ∧ ∀ k ∈ ks, k.level ⋖ a.level
 
-instance (t : RoseTree (Constituent L M)) : Decidable (IsStrictlyLayered t) :=
+instance (t : RoseTree (Label L M)) : Decidable (IsStrictlyLayered t) :=
   inferInstanceAs (Decidable (t.Licensed _))
 
 omit [DecidableRel (α := L) (· ⋖ ·)] in
@@ -436,26 +452,45 @@ end Exhaustivity
 
 section IsConstituent
 
-variable {M : Type*} {t c : RoseTree (Constituent Level M)} {ℓ : Level}
+variable [OrderBot L] {c : RoseTree (Label L M)}
+
+/-- A well-formed constituent is a tree satisfying Layeredness whose terminals are its nodes of
+the lowest level. -/
+theorem isConstituent_iff_layeredness : IsConstituent ℓ t ↔ t.value.level = ℓ ∧
+    layeredness t = 0 ∧ ∀ s, IsSubtree s t → (s.children = [] ↔ s.value.level = ⊥) := by
+  rw [isConstituent_iff, layeredness, countDaughters_eq_zero_iff]
+  simp only [Licensed, Label.Licenses, List.map_eq_nil_iff, List.forall_mem_map, not_lt,
+    forall_and]
+  exact and_congr_right fun _ ↦ and_comm
 
 /-- A well-formed constituent satisfies Layeredness. -/
-theorem IsConstituent.layeredness_eq_zero (h : IsConstituent ℓ t) : layeredness t = 0 := by
-  rw [layeredness, countDaughters_eq_zero_iff]
-  exact fun s hs c hc ↦ not_lt.2 <| (h.2 s hs).le _
-    (List.mem_map.2 ⟨c.value, List.mem_map_of_mem hc, rfl⟩)
+theorem IsConstituent.layeredness_eq_zero (h : IsConstituent ℓ t) : layeredness t = 0 :=
+  (isConstituent_iff_layeredness.1 h).2.1
 
-theorem IsConstituent.of_mem_children (h : IsConstituent ℓ t) (hc : c ∈ t.children) :
-    IsConstituent c.value.level c :=
-  ⟨rfl, h.2.of_isSubtree (.of_mem_children hc)⟩
+/-- A tree satisfying Layeredness and Headedness in which no node of the lowest level dominates
+another is a well-formed constituent. -/
+theorem isConstituent_of_headedness_eq_zero [DecidableRel (α := L) (· ⋖ ·)]
+    (hl : layeredness t = 0) (hh : headedness t = 0) (hn : nonrecursivity ⊥ t = 0) :
+    IsConstituent t.value.level t := by
+  refine isConstituent_iff_layeredness.2 ⟨rfl, hl, fun s hs ↦ ⟨fun hnil ↦ ?_, fun hs' ↦ ?_⟩⟩
+  · by_contra hne
+    obtain ⟨u, hu, hcov⟩ := headedness_eq_zero_iff.1 hh s hs hne
+    obtain ⟨a, cs⟩ := s
+    obtain rfl : cs = [] := hnil
+    obtain rfl : u = node a [] := by simpa using isSubtree_node_iff.1 hu
+    exact hcov.lt.ne rfl
+  · refine List.eq_nil_iff_forall_not_mem.2 fun c hc ↦
+      nonrecursivity_eq_zero_iff.1 hn s hs hs' c hc <| le_bot_iff.1 ?_
+    exact hs' ▸ layeredness_eq_zero_iff.1 hl s hs c (.of_mem_children hc)
 
 /-- The daughters of a constituent that satisfies Exhaustivity and Nonrecursivity at its own
 level are of the next level down. -/
-theorem IsConstituent.level_covBy_of_mem_children (h : IsConstituent ℓ t)
-    (he : exhaustivity ℓ t = 0) (hn : nonrecursivity ℓ t = 0) (hc : c ∈ t.children) :
-    c.value.level ⋖ ℓ :=
-  exhaustivity_eq_zero_iff.1 he t (.refl t) h.1 c hc <| lt_of_le_of_ne
-    (h.1 ▸ layeredness_eq_zero_iff.1 h.layeredness_eq_zero t (.refl t) c (.of_mem_children hc))
-    (nonrecursivity_eq_zero_iff.1 hn t (.refl t) h.1 c hc)
+theorem IsConstituent.level_covBy_of_mem_children [DecidableRel (α := L) (· ⋖ ·)]
+    (h : IsConstituent ℓ t) (he : exhaustivity ℓ t = 0) (hn : nonrecursivity ℓ t = 0)
+    (hc : c ∈ t.children) : c.value.level ⋖ ℓ :=
+  exhaustivity_eq_zero_iff.1 he t (.refl t) h.level_eq c hc <|
+    (h.level_le_of_mem_children hc).lt_of_ne
+      (nonrecursivity_eq_zero_iff.1 hn t (.refl t) h.level_eq c hc)
 
 end IsConstituent
 
