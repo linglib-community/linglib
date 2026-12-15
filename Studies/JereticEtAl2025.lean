@@ -5,6 +5,7 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
+public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Plurality.NumberFeatures
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Presupposition.Strengthening

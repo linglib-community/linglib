@@ -1,7 +1,8 @@
 module
 
+public import Linglib.Core.Order.Grade
 public import Linglib.Core.Order.Minimal
-public import Linglib.Semantics.Mereology.Atomic
+public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Syntax.Feature.Number.Bivalent
 
 /-!

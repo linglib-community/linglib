@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Order.CompleteBooleanAlgebra
+public import Linglib.Core.Order.DistribSemilattice
 public import Linglib.Semantics.Mereology.Basic
 
 /-!
@@ -126,8 +127,8 @@ class HasProducts (α : Type*) [PartialOrder α] : Prop where
   exists_isGLB ⦃x y : α⦄ : SolidOverlap x y → ∃ p, IsGLB {x, y} p
 
 /-- In a part structure with binary sums, the join of two individuals is their sum: each of its
-non-null parts overlaps one of the two. Boolean algebras and classical mereologies satisfy this;
-the lattice of three atoms any two of which join to the top does not. -/
+non-null parts overlaps one of the two. Distributive lattices and classical mereologies satisfy
+this; the lattice of three atoms any two of which join to the top does not. -/
 class SupIsSum (α : Type*) [SemilatticeSup α] : Prop where
   isSum_sup (x y : α) : IsSum {x, y} (x ⊔ y)
 
@@ -198,10 +199,16 @@ theorem isSum_iff_isLUB : IsSum P t ↔ IsLUB P t := by
     le_sdiff.2 ⟨h.1 hx, (overlap_iff_not_disjoint.not_left.1 (hno x hx)).symm⟩
   exact (disjoint_sdiff_self_right.mono_right ht).eq_bot_of_le hy
 
-instance : SupIsSum α where
-  isSum_sup _ _ := isSum_iff_isLUB.2 isLUB_pair
-
 end GeneralizedBooleanAlgebra
+
+/-- In a distributive join-semilattice a join is a sum. -/
+instance (priority := 100) [SemilatticeSup α] [IsDistribSemilatticeSup α] : SupIsSum α where
+  isSum_sup x y := ⟨by simp, fun z hz hz0 ↦ by
+    obtain ⟨x', hx, y', hy, rfl⟩ := exists_sup_eq_of_le_sup hz
+    by_cases h : IsBot x'
+    · rw [sup_eq_right.2 (h y')] at hz0 ⊢
+      exact ⟨y, .inr rfl, .of_le hz0 hy⟩
+    · exact ⟨x, .inl rfl, x', h, le_sup_left, hx⟩⟩
 
 instance [SemilatticeInf α] : HasProducts α where
   exists_isGLB x y _ := ⟨x ⊓ y, isGLB_pair⟩

@@ -158,18 +158,18 @@ end SemilatticeSup
 
 /-! ### Atomic strata -/
 
-/-- The distributive inference: an individual stratified along a sum-preserving map into a
-distributive lattice at atomic granularity has, for each atom below its value, a part in the
-region whose value is that atom. -/
-theorem exists_le_of_mem_stratified_isAtom {F : Type*} [SemilatticeSup α] [DistribLattice β]
-    [OrderBot β] [FunLike F α β] [SupHomClass F α β] {θ : F} {s : Set α} {x : α} {a : β}
-    (hx : x ∈ stratified θ {b | IsAtom b} s) (ha : IsAtom a) (hle : a ≤ θ x) :
+/-- The distributive inference: an individual stratified along a sum-preserving map at atomic
+granularity has, for each atom below its value, a part in the region whose value is that atom, if
+joins of values are sums. -/
+theorem exists_le_of_mem_stratified_isAtom {F : Type*} [SemilatticeSup α] [SemilatticeSup β]
+    [OrderBot β] [SupIsSum β] [FunLike F α β] [SupHomClass F α β] {θ : F} {s : Set α} {x : α}
+    {a : β} (hx : x ∈ stratified θ {b | IsAtom b} s) (ha : IsAtom a) (hle : a ≤ θ x) :
     ∃ y ∈ s, y ≤ x ∧ θ y = a := by
   induction hx using supClosure_induction with
   | mem y hy => exact ⟨y, hy.1, le_rfl, (((hy.2 : IsAtom (θ y)).le_iff_eq ha.1).1 hle).symm⟩
   | sup y z _ _ ihy ihz =>
     rw [map_sup] at hle
-    obtain h | h := ha.le_sup_iff.1 hle
+    obtain h | h := ha.supPrime.le_sup.1 hle
     · obtain ⟨w, hw, hwy, rfl⟩ := ihy h
       exact ⟨w, hw, hwy.trans le_sup_left, rfl⟩
     · obtain ⟨w, hw, hwz, rfl⟩ := ihz h

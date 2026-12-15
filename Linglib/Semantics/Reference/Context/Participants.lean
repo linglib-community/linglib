@@ -13,7 +13,7 @@ referent [has at least the participants](##SpeechAct.Context.monotone_participan
 one. Forming a group from two referents is their sum, and
 [the participants of a sum are those of its summands](##SpeechAct.Context.participants_sup_iff)
 exactly when each holder is an individual, part of a sum only by being part of a summand,
-as an atom of a distributive lattice is (`IsAtom.le_sup_iff`). The participants are then
+as an atom is where joins are sums. The participants are then
 [a map preserving sums](##SpeechAct.Context.participantsHom), which is why the person of a
 coordination is a function of its conjuncts' persons, their union as sets of roles.
 
@@ -48,9 +48,9 @@ theorem mem_participants {r : SpeechAct.Role} : r ∈ c.participants x ↔ c.hol
 
 /-! ### Group formation
 
-Forming a group from two referents is their sum. The participants preserve it and atomicity
-does not factor through any map that does, so the person of a coordination is a function of its
-conjuncts' persons while its number is not a function of their numbers. -/
+Forming a group from two referents is their sum. The participants preserve it, so the
+person of a coordination is a function of its conjuncts' persons, while whether it is an atom is
+not a function of whether they are, by `Mereology.not_exists_isAtom_sup_iff`. -/
 
 section SemilatticeSup
 
