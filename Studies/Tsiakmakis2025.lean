@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Languages.Greek.StandardModern.Negation
@@ -94,7 +95,7 @@ def expletive : Negator → (W → Prop) → W → Prop
 
 /-- Along the worlds verifying every premise of an ordering source, the paper's best worlds,
 expletive NEG₂ is its formula (58): the proposition holds at each of them, (12). -/
-theorem expletive_neg2_accessible_iff {g : ConversationalBackground W} :
+theorem expletive_neg2_accessible_iff {g : ConversationalBackground W W} :
     neg2.expletive g.accessible p w ↔ ∀ v ∈ g.accessibleWorlds w, p v := .rfl
 
 /-! ### Co-occurrence with canonical negation (section 4) -/
@@ -112,7 +113,7 @@ variable {R} in
 /-- Expletive *min* conveys positive bias: the proposition is possible and its negation is not.
 A question with expletive *min* is therefore not the question of an ignorant speaker, for whom
 both are possible, (55). -/
-theorem bias_of_expletive_neg2 [IsSerial R] (h : neg2.expletive R p w) :
+theorem bias_of_expletive_neg2 [SetRel.IsSerial R] (h : neg2.expletive R p w) :
     ◇[R] p w ∧ ¬ ◇[R] pᶜ w :=
   ⟨box_D h, fun ⟨v, hv, hn⟩ ↦ hn (h v hv)⟩
 

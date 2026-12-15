@@ -73,7 +73,8 @@ namespace Kratzer1981
 /-! ### Grades of possibility -/
 
 -- p. 50: over the empty ordering source human necessity is simple necessity.
-example {W : Type*} (f : ConversationalBackground W) (w : W) : f.necessity ⊥ w = f.simpleNecessity w
+example {W : Type*} (f : ConversationalBackground W W) (w : W) :
+    f.necessity ⊥ w = f.simpleNecessity w
     :=
   ConversationalBackground.necessity_bot f w
 
@@ -81,14 +82,16 @@ example {W : Type*} (f : ConversationalBackground W) (w : W) : f.necessity ⊥ w
 
 -- (40), (41), p. 57: on a realistic base alone *must* would entail its prejacent, a stronger claim
 -- than the bare sentence, contrary to fact.
-theorem mem_of_mem_necessity_bot {W : Type*} {f : ConversationalBackground W} (hf : f.IsRealistic)
+theorem mem_of_mem_necessity_bot {W : Type*} {f : ConversationalBackground W W}
+    (hf : f.IsRealistic id)
     {p : Set W} {w : W} (h : p ∈ f.necessity ⊥ w) : w ∈ p := by
   rw [ConversationalBackground.necessity_bot] at h
   exact h (hf w)
 
 -- (41), p. 57: an ordering source of less reliable information frees *must* from its prejacent.
 theorem must_without_prejacent :
-    {true} ∈ (⊥ : ConversationalBackground Bool).necessity (Function.const Bool {{true}}) false :=
+    {true} ∈ (⊥ : ConversationalBackground Bool Bool).necessity
+      (Function.const Bool {{true}}) false :=
   ConversationalBackground.mem_necessity.2 fun _ _ ↦ ⟨true, by simp, by simp
       [Preorder.ofLowerSets_le_iff],
     fun z _ hz ↦ by simpa [Preorder.ofLowerSets_le_iff] using hz⟩
@@ -98,7 +101,7 @@ theorem must_without_prejacent :
 -- (26), p. 53: Kathl could make a pound of cheese given the general circumstances, though in view
 -- of everything known she will not.
 theorem can_circumstantial_not_epistemic :
-    (⊥ : ConversationalBackground Bool).simplePossibility false {true} ∧
+    (⊥ : ConversationalBackground Bool Bool).simplePossibility false {true} ∧
       ¬ ConversationalBackground.simplePossibility (fun w ↦ {{w}}) false {true} := by
   simp [ConversationalBackground.simplePossibility_iff]
 
@@ -111,14 +114,14 @@ abbrev World := Bool × Bool
 def w₀ : World := (false, false)
 
 /-- The relevant circumstances are that the speaker becomes mayor only by going to the pub. -/
-def circumstances : ConversationalBackground World := Function.const World {{w | w.1 = true → w.2 =
-    true}}
+def circumstances : ConversationalBackground World World := Function.const World
+    {{w | w.1 = true → w.2 = true}}
 
 /-- In the first inference all the speaker wants is to become mayor. -/
-def wantsOffice : ConversationalBackground World := Function.const World {{w | w.1 = true}}
+def wantsOffice : ConversationalBackground World World := Function.const World {{w | w.1 = true}}
 
 /-- In the second the speaker wants to become mayor and to avoid the pub. -/
-def desires : ConversationalBackground World :=
+def desires : ConversationalBackground World World :=
   Function.const World {{w | w.1 = true}, {w | w.2 = false}}
 
 /-- Decide a claim about the backgrounds and the ordering over the four worlds. -/
@@ -213,8 +216,8 @@ An if-clause adds its proposition to the modal base of the modal in its matrix c
 
 -- p. 68: the paper gives this for the empty ordering source; a totally realistic base leaves at
 -- most the world of evaluation to rank, whatever the ordering source.
-theorem material_implication {W : Type*} {f g : ConversationalBackground W} (hf :
-    f.IsTotallyRealistic)
+theorem material_implication {W : Type*} {f g : ConversationalBackground W W}
+    (hf : f.IsTotallyRealistic id)
     (α β : Set W) (w : W) : β ∈ (f.restrict α).necessity g w ↔ (w ∈ α → w ∈ β) := by
   have hacc (u : W) : u ∈ (f.restrict α).accessibleWorlds w ↔ u = w ∧ u ∈ α := by
     rw [ConversationalBackground.mem_accessibleWorlds_restrict, hf w]
@@ -237,8 +240,8 @@ theorem strict_implication {W : Type*} (α β : Set W) (w : W) :
 
 -- p. 69: where the antecedent is true, a counterfactual, with an empty base and a totally realistic
 -- ordering source, is the mirror image of material implication.
-theorem counterfactual_of_antecedent {W : Type*} {g : ConversationalBackground W}
-    (hg : g.IsTotallyRealistic) {α β : Set W} {w : W} (hα : w ∈ α) :
+theorem counterfactual_of_antecedent {W : Type*} {g : ConversationalBackground W W}
+    (hg : g.IsTotallyRealistic id) {α β : Set W} {w : W} (hα : w ∈ α) :
     β ∈ (ConversationalBackground.restrict ⊥ α).necessity g w ↔ w ∈ β := by
   have htrue : ∀ p ∈ g w, w ∈ p :=
     ConversationalBackground.mem_accessibleWorlds.1 (by rw [hg w]; rfl)
@@ -257,16 +260,17 @@ theorem counterfactual_of_antecedent {W : Type*} {g : ConversationalBackground W
   · exact (Preorder.ofLowerSets_le_iff ..).2 fun p hp _ ↦ htrue p hp
 
 /-- Two totally realistic backgrounds at a world: its facts severally, `g₁`, and jointly, `g₂`. -/
-def factsSeverally : ConversationalBackground World := fun w ↦ {{v | v.1 = w.1}, {v | v.2 = w.2}}
+def factsSeverally : ConversationalBackground World World := fun w ↦
+    {{v | v.1 = w.1}, {v | v.2 = w.2}}
 
 /-- The facts of a world jointly. -/
-def factsJointly : ConversationalBackground World := fun w ↦ {{w}}
+def factsJointly : ConversationalBackground World World := fun w ↦ {{w}}
 
-theorem isTotallyRealistic_factsSeverally : factsSeverally.IsTotallyRealistic := fun w ↦ by
+theorem isTotallyRealistic_factsSeverally : factsSeverally.IsTotallyRealistic id := fun w ↦ by
   ext v
   simp [factsSeverally, Prod.ext_iff]
 
-theorem isTotallyRealistic_factsJointly : factsJointly.IsTotallyRealistic := fun w ↦ by
+theorem isTotallyRealistic_factsJointly : factsJointly.IsTotallyRealistic id := fun w ↦ by
   ext v
   simp [factsJointly]
 
@@ -305,7 +309,7 @@ theorem counterfactual_vague :
 
 -- p. 71: on the traditional analysis, what must not be the case makes every material conditional
 -- with it as antecedent necessary.
-theorem traditional_vacuous {W : Type*} (f : ConversationalBackground W) (α β : Set W) (w : W)
+theorem traditional_vacuous {W : Type*} (f : ConversationalBackground W W) (α β : Set W) (w : W)
     (h : αᶜ ∈ f.simpleNecessity w) : {v | v ∈ α → v ∈ β} ∈ f.simpleNecessity w :=
   Filter.mem_of_superset h fun _ hv hα ↦ absurd hα hv
 
@@ -333,7 +337,7 @@ def silenced : Set Situation := {some .silenced}
 /-- What is morally commanded is that there be no injustice and that any injustice be amended for. A
 situation with amended injustice is not ideal, but it is closer to the ideal than one where the
 victim is reduced to silence (p. 71). -/
-def morallyCommanded : ConversationalBackground Situation :=
+def morallyCommanded : ConversationalBackground Situation Situation :=
   Function.const Situation {injusticeᶜ, {s | s ∈ injustice → s ∈ amended}}
 
 /-- Decide a claim about the backgrounds and the ordering over the four situations. -/
@@ -370,8 +374,8 @@ theorem deontic_conditionals :
 /-! #### Inference patterns -/
 
 -- p. 72: with the empty ordering source the patterns hold.
-theorem inference_patterns_of_bot {W : Type*} (f : ConversationalBackground W) (α β γ : Set W) (w :
-    W) :
+theorem inference_patterns_of_bot {W : Type*} (f : ConversationalBackground W W) (α β γ : Set W)
+    (w : W) :
     (β ∈ (f.restrict α).necessity ⊥ w → β ∈ (f.restrict (α ∩ γ)).necessity ⊥ w) ∧
     (β ∈ (f.restrict α).necessity ⊥ w → γ ∈ (f.restrict β).necessity ⊥ w →
       γ ∈ (f.restrict α).necessity ⊥ w) ∧

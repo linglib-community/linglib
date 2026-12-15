@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Semantics.Tense.Quantificational
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat

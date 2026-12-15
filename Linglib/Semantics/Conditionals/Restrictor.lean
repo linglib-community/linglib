@@ -31,7 +31,7 @@ open scoped PremiseOrdering
 namespace Conditional.Restrictor
 
 
-variable {W : Type*} (f g : ConversationalBackground W) (α β : Set W)
+variable {W : Type*} (f g : ConversationalBackground W W) (α β : Set W)
 
 /-- *If α, must β* is the variably strict conditional over the accessible worlds, under the
 preorders the ordering source induces. -/

@@ -32,11 +32,15 @@ is a closure operator whose closed elements are the transitive relations. The as
 * `SetRel.transGen`: the transitive closure, as a closure operator.
 * `SetRel.asymmetrize`: the asymmetric part.
 * `SetRel.IsPreorder`, `SetRel.IsEquiv`: preorders and equivalence relations.
+* `SetRel.IsSerial`, `SetRel.IsEuclidean`: serial and Euclidean relations.
 
 ## Implementation notes
 
 `SetRel.comp_union` and `SetRel.union_comp` are the statements of mathlib pull request 44241 and
 go when it is merged and the pin moves past it.
+
+That a reflexive Euclidean relation is symmetric and transitive is a theorem and not an instance,
+since instances from several properties to one would run on every search for it.
 -/
 
 @[expose] public section
@@ -166,6 +170,61 @@ instance isEquiv_id : SetRel.IsEquiv (SetRel.id : SetRel α α) where
 
 instance isEquiv_inter {R₁ R₂ : SetRel α α} [R₁.IsEquiv] [R₂.IsEquiv] : (R₁ ∩ R₂).IsEquiv where
   symm _ _ h := ⟨R₁.symm h.1, R₂.symm h.2⟩
+
+/-! ### Serial relations -/
+
+/-- A relation is *serial* when it relates every point to some point. This is mathlib's
+`Relator.LeftTotal`, as a class. -/
+class IsSerial (R : SetRel α β) : Prop where
+  serial : ∀ a, ∃ b, a ~[R] b
+
+theorem isSerial_iff_dom_eq_univ {R : SetRel α β} : R.IsSerial ↔ R.dom = Set.univ :=
+  ⟨fun h ↦ Set.eq_univ_of_forall h.serial, fun h ↦ ⟨fun a ↦ h.ge (Set.mem_univ a)⟩⟩
+
+theorem isSerial_iff_id_subset {R : SetRel α β} : R.IsSerial ↔ .id ⊆ R ○ R.inv :=
+  ⟨fun h ⟨a, _⟩ e ↦ e ▸ let ⟨b, hb⟩ := h.serial a; ⟨b, hb, hb⟩,
+    fun h ↦ ⟨fun a ↦ let ⟨b, hb, _⟩ := h (show (a, a) ∈ SetRel.id from rfl); ⟨b, hb⟩⟩⟩
+
+/-- Reflexive relations are serial. -/
+instance (priority := 100) IsRefl.isSerial {R : SetRel α α} [R.IsRefl] : R.IsSerial :=
+  ⟨fun a ↦ ⟨a, R.rfl⟩⟩
+
+/-- A composite of serial relations is serial. -/
+instance isSerial_comp {γ : Type*} {R : SetRel α β} {S : SetRel β γ} [R.IsSerial] [S.IsSerial] :
+    (R ○ S).IsSerial where
+  serial a := let ⟨b, hb⟩ := IsSerial.serial (R := R) a; let ⟨c, hc⟩ := IsSerial.serial (R := S) b
+    ⟨c, b, hb, hc⟩
+
+theorem disjoint_core_compl {R : SetRel α β} [R.IsSerial] {s : Set β} :
+    Disjoint (R.core s) (R.core sᶜ) :=
+  Set.disjoint_left.2 fun a h h' ↦ let ⟨_, hb⟩ := IsSerial.serial (R := R) a; h' hb (h hb)
+
+/-! ### Euclidean relations -/
+
+/-- A relation is *Euclidean* when any two points it relates one point to are related to each
+other. -/
+class IsEuclidean (R : SetRel α α) : Prop where
+  eucl : ∀ a b c, a ~[R] b → a ~[R] c → b ~[R] c
+
+theorem isEuclidean_iff_inv_comp_subset_self {R : SetRel α α} : R.IsEuclidean ↔ R.inv ○ R ⊆ R :=
+  ⟨fun h ⟨b, c⟩ ⟨a, hab, hac⟩ ↦ h.eucl a b c hab hac, fun h ↦ ⟨fun a _ _ hb hc ↦ h ⟨a, hb, hc⟩⟩⟩
+
+instance isEuclidean_univ : IsEuclidean (.univ : SetRel α α) := ⟨fun _ _ _ _ _ ↦ trivial⟩
+
+/-- Symmetric transitive relations are Euclidean. -/
+instance (priority := 100) IsSymm.isEuclidean {R : SetRel α α} [R.IsSymm] [R.IsTrans] :
+    R.IsEuclidean where
+  eucl _ _ _ hab hac := R.trans (R.symm hab) hac
+
+/-- Reflexive Euclidean relations are equivalence relations. -/
+theorem IsEquiv.of_isRefl_of_isEuclidean (R : SetRel α α) [R.IsRefl] [R.IsEuclidean] :
+    R.IsEquiv where
+  symm a b h := IsEuclidean.eucl a b a h R.rfl
+  trans a b c hab hbc := IsEuclidean.eucl b a c (IsEuclidean.eucl a b a hab R.rfl) hbc
+
+/-- The equivalence relations are the reflexive Euclidean relations. -/
+theorem isEquiv_iff {R : SetRel α α} : R.IsEquiv ↔ R.IsRefl ∧ R.IsEuclidean :=
+  ⟨fun _ ↦ ⟨inferInstance, inferInstance⟩, fun ⟨_, _⟩ ↦ .of_isRefl_of_isEuclidean R⟩
 
 /-! ### The asymmetric part -/
 

@@ -182,9 +182,9 @@ theorem subset_iff_pure_le (h : ControlPrinciple α θ .universal N) (he : e ∈
 
 /-- A relation that obeys the principle with necessity over a conversational background is
 factive exactly when the background is realistic. -/
-theorem subset_iff_isRealistic {a : X → ConversationalBackground W}
+theorem subset_iff_isRealistic {a : X → ConversationalBackground W W}
     (h : ControlPrinciple α θ .universal fun x ↦ (a x).simpleNecessity) (he : e ∈ θ x) :
-    (∀ P, α P x ⊆ P e) ↔ (a x).IsRealistic :=
+    (∀ P, α P x ⊆ P e) ↔ (a x).IsRealistic id :=
   (h.subset_iff_pure_le he).trans
       ConversationalBackground.isRealistic_iff_pure_le_simpleNecessity.symm
 

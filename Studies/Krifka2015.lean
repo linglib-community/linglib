@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Discourse.Commitment.Space.Basic
 public import Linglib.Discourse.Table.Basic
 
@@ -206,10 +206,10 @@ theorem stateOf_committed_le_of_mem_current_no_monopolar
 /-- (28): After a monopolar question on `φ` and the response *no* by `a` with no rejection, if
 `a`'s commitment relation is serial and `a` was not already committed to `φᶜ`, every resulting
 state is inconsistent. -/
-theorem eq_bot_of_mem_current_no_monopolar [IsSerial (O a)]
+theorem eq_bot_of_mem_current_no_monopolar [SetRel.IsSerial (O a)]
     (h : (a ⊢[O] φᶜ) ∉ ofDual D.current.root)
     (hd : d ∈ ((D.monopolar O s a φ).no O a φ).current) : ofDual d = ⊥ :=
-  empty_mem_iff_bot.1 <| (disjoint_core_compl (R := O a) (s := φ)).inter_eq ▸ inter_mem
+  empty_mem_iff_bot.1 <| (SetRel.disjoint_core_compl (R := O a) (s := φ)).inter_eq ▸ inter_mem
     (stateOf_le.1 (D.stateOf_committed_le_of_mem_current_no_monopolar O s a φ h hd))
     (stateOf_le.1 (le_of_mem_update _ hd))
 
@@ -230,13 +230,13 @@ theorem current_yes_monopolar :
   update_question_of_mem _ rfl
 
 -- Figure 14: the question with high negation is weaker than the monopolar question on `φᶜ`
-theorem current_monopolar_compl_le_current_highNegation [IsSerial (O a)] :
+theorem current_monopolar_compl_le_current_highNegation [SetRel.IsSerial (O a)] :
     (D.monopolar O s a φᶜ).current ≤ (D.highNegation O s a φ).current := by
   intro d hd
   rcases (mem_question _).1 hd with rfl | ⟨hd, p, rfl, hle⟩
   · exact root_mem _
   · exact (mem_question _).2 (.inr ⟨hd, _, rfl, le_trans (stateOf_le_stateOf.2
-      (Set.subset_compl_iff_disjoint_left.2 disjoint_core_compl)) hle⟩)
+      (Set.subset_compl_iff_disjoint_left.2 SetRel.disjoint_core_compl)) hle⟩)
 
 end Development
 

@@ -82,15 +82,15 @@ def crossing (v : Bus) (e : NonemptyInterval ℕ) : Prop := v = .crosses ∧ e =
 def walkIntoBus (v : Bus) (e : NonemptyInterval ℕ) : Prop := v = .hit ∧ e = iv 0 2
 
 /-- `NI(e)`: Max is not hit by a bus and does not turn around. -/
-def notInterrupted : ConversationalBackground Bus := fun _ ↦ {{.hit}ᶜ, {.turnsAround}ᶜ}
+def notInterrupted : ConversationalBackground Bus Bus := fun _ ↦ {{.hit}ᶜ, {.turnsAround}ᶜ}
 
 /-- The base (42) for the description that mentions the bus: a bus is on a path to hit Max. -/
-def withBus : ConversationalBackground Bus := fun _ ↦ {{.hit}}
+def withBus : ConversationalBackground Bus Bus := fun _ ↦ {{.hit}}
 
 open Classical in
 /-- `Circ(e, P)` (41), (42): facts about Max alone, unless the description mentions the bus. -/
 noncomputable def circ (_ : NonemptyInterval ℕ) (P : Bus → NonemptyInterval ℕ → Prop) :
-    ConversationalBackground Bus :=
+    ConversationalBackground Bus Bus :=
   if P = walkIntoBus then withBus else ⊥
 
 theorem crossing_ne_walkIntoBus : crossing ≠ walkIntoBus := fun h ↦ by
@@ -99,7 +99,7 @@ theorem crossing_ne_walkIntoBus : crossing ≠ walkIntoBus := fun h ↦ by
 
 theorem prog_crossing : InProgress id circ (fun _ ↦ notInterrupted) (iv 0 1) crossing .hit := by
   have hbest : ConversationalBackground.bestWorlds ⊥ notInterrupted Bus.hit = {.crosses} := by
-    have hacc : ((⊥ : ConversationalBackground Bus) ⊔ notInterrupted).accessibleWorlds .hit =
+    have hacc : ((⊥ : ConversationalBackground Bus Bus) ⊔ notInterrupted).accessibleWorlds .hit =
         {.crosses} := by
       ext v; cases v <;> simp [notInterrupted]
     rw [ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup
@@ -118,7 +118,7 @@ theorem prog_walkIntoBus :
 
 /-- A modal base fixed by the event alone cannot make both (11) and (39) true, so the base must
 depend on the description (p. 779). -/
-theorem not_prog_crossing_and_walkIntoBus (f : ConversationalBackground Bus)
+theorem not_prog_crossing_and_walkIntoBus (f : ConversationalBackground Bus Bus)
     (hne : (f.bestWorlds notInterrupted .hit).Nonempty) :
     ¬ (InProgress id (fun _ _ ↦ f) (fun _ ↦ notInterrupted) (iv 0 1) crossing .hit ∧
       InProgress id (fun _ _ ↦ f) (fun _ ↦ notInterrupted) (iv 0 1) walkIntoBus .hit) := by
@@ -156,10 +156,10 @@ inductive Army
 def wipeOut (v : Army) (e : NonemptyInterval ℕ) : Prop := v = .wipesOut ∧ e = iv 0 10
 
 /-- `NI(e)`: Mary defeats the soldiers she fights, a few dozen and then the whole army. -/
-def defeatsSoldiers : ConversationalBackground Army := fun _ ↦ {{.killedEarly}ᶜ, {.wipesOut}}
+def defeatsSoldiers : ConversationalBackground Army Army := fun _ ↦ {{.killedEarly}ᶜ, {.wipesOut}}
 
 /-- The circumstances of an ordinary Mary, whose abilities rule out defeating the whole army. -/
-def ordinary : ConversationalBackground Army := fun _ ↦ {{.wipesOut}ᶜ}
+def ordinary : ConversationalBackground Army Army := fun _ ↦ {{.wipesOut}ᶜ}
 
 theorem not_prog_ordinary (w : Army) :
     ¬ InProgress id (fun _ _ ↦ ordinary) (fun _ ↦ defeatsSoldiers) (iv 0 1) wipeOut w := by
@@ -178,7 +178,8 @@ theorem not_prog_ordinary (w : Army) :
 
 theorem prog_hero :
     InProgress id (fun _ _ ↦ ⊥) (fun _ ↦ defeatsSoldiers) (iv 0 1) wipeOut .wipesOut := by
-  have hacc : ((⊥ : ConversationalBackground Army) ⊔ defeatsSoldiers).accessibleWorlds .wipesOut =
+  have hacc : ((⊥ : ConversationalBackground Army Army) ⊔ defeatsSoldiers).accessibleWorlds
+      .wipesOut =
       {.wipesOut} := by
     ext v; cases v <;> simp [defeatsSoldiers]
   rw [InProgress, ConversationalBackground.bestWorlds_eq_accessibleWorlds_sup

@@ -4,7 +4,7 @@ public import Studies.GeurtsPouscoulous2009
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Data.Examples.Geurts2010
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Core.Relation.SetRel
 public import Mathlib.Order.Atoms
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.UpperLower.Basic
@@ -380,7 +380,7 @@ variable {some all : Set W}
 -- (47), (57), pp. 150, 156–157, with O of (39) as `exh`: the Power Principle prefers the
 -- narrow-scope parse (57b) of (56b), which yields the inference the text says does not go through.
 -- That it is the stronger needs a serial relation, which the text leaves tacit
-theorem isLeast_readings_core (R : SetRel W W) [ModalLogic.IsSerial R] (ha : all ⊂ some) :
+theorem isLeast_readings_core (R : SetRel W W) [SetRel.IsSerial R] (ha : all ⊂ some) :
     IsLeast {R.core some, exh {R.core some, R.core all} (R.core some),
         R.core (exh {some, all} some)} (R.core (exh {some, all} some)) := by
   have hcore : R.core (some \ all) ⊆ R.core some := fun _ hw _ hv ↦ (hw hv).1
@@ -391,7 +391,7 @@ theorem isLeast_readings_core (R : SetRel W W) [ModalLogic.IsSerial R] (ha : all
   · refine fun w hw ↦ ⟨hcore hw, ?_⟩
     rintro q (rfl | rfl) hwq
     · exact subset_rfl
-    · obtain ⟨v, hv⟩ := ModalLogic.IsSerial.serial (R := R) w
+    · obtain ⟨v, hv⟩ := SetRel.IsSerial.serial (R := R) w
       exact absurd (hwq hv) (hw hv).2
   · exact subset_rfl
 
@@ -583,7 +583,7 @@ example : Datum.ReadCount attitudeRow? Examples.all 3 := by decide
 
 -- (56), pp. 156–157: the Power Principle prefers the parse (57b) that yields each inference, and
 -- the text calls that prediction plain false
-theorem rows_56 (R : SetRel W W) [ModalLogic.IsSerial R] {some all : Set W} (ha : all ⊂ some) :
+theorem rows_56 (R : SetRel W W) [SetRel.IsSerial R] {some all : Set W} (ha : all ⊂ some) :
     ∀ r ∈ Examples.all.filterMap attitudeRow?,
       IsLeast {R.core some, Exhaustification.exh {R.core some, R.core all} (R.core some),
         R.core (Exhaustification.exh {some, all} some)}

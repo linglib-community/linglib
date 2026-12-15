@@ -94,14 +94,15 @@ variable {E W T : Type*} [LinearOrder T] {τ : E → NonemptyInterval T}
 for the description `P` at the reference interval, ranked by the ordering source, the reference
 interval lies within the run time of an event of type `N (P v)`. -/
 def IMP (τ : E → NonemptyInterval T) (N : Set E → Set E)
-    (circ ord : (W → E → Prop) → NonemptyInterval T → ConversationalBackground W) (P : W → E → Prop)
+    (circ ord : (W → E → Prop) → NonemptyInterval T → ConversationalBackground W W)
+      (P : W → E → Prop)
         :
     W → NonemptyInterval T → Prop :=
   Aspect.imperfective τ (fun t ↦ {p | p.2 ∈ (circ P t).bestWorlds (ord P t) p.1})
     fun v ↦ (· ∈ N {e | P v e})
 
-variable {N : Set E → Set E} {circ ord : (W → E → Prop) → NonemptyInterval T →
-    ConversationalBackground W}
+variable {N : Set E → Set E}
+    {circ ord : (W → E → Prop) → NonemptyInterval T → ConversationalBackground W W}
   {P : W → E → Prop} {w : W} {t : NonemptyInterval T}
 
 theorem IMP_iff : IMP τ N circ ord P w t ↔
@@ -110,7 +111,7 @@ theorem IMP_iff : IMP τ N circ ord P w t ↔
 
 /-- Over a modal base that admits only the world of evaluation, the imperfective is Kratzer's
 extensional one: the reference interval lies within the run time of an actual event. -/
-theorem IMP_eq_unbounded_of_isTotallyRealistic (h : ∀ P t, (circ P t).IsTotallyRealistic) :
+theorem IMP_eq_unbounded_of_isTotallyRealistic (h : ∀ P t, (circ P t).IsTotallyRealistic id) :
     IMP τ N circ ord P w = Aspect.unbounded τ (· ∈ N {e | P w e}) := by
   ext t
   rw [IMP_iff, (h P t).bestWorlds_eq_singleton (ord P t) w, Aspect.unbounded_iff]
@@ -158,17 +159,17 @@ theorem atomize_cross : crossing ∈ atomize {e | cross .crosses e} :=
 /-- The street (45): the facts about John and the street exclude neither world, and the ordering
 source prefers the world where nothing interrupts him. -/
 def streetBase : (Crossing → NonemptyInterval ℕ → Prop) → NonemptyInterval ℕ →
-    ConversationalBackground Crossing :=
+    ConversationalBackground Crossing Crossing :=
   fun _ _ _ ↦ ∅
 
 /-- `NI`: John is not interrupted. -/
 def notInterrupted : (Crossing → NonemptyInterval ℕ → Prop) → NonemptyInterval ℕ →
-    ConversationalBackground Crossing :=
+    ConversationalBackground Crossing Crossing :=
   fun _ _ _ ↦ {{.stopped}ᶜ}
 
 /-- The Atlantic (46): the facts about John and the ocean exclude his getting across. -/
 def atlanticBase : (Crossing → NonemptyInterval ℕ → Prop) → NonemptyInterval ℕ →
-    ConversationalBackground Crossing :=
+    ConversationalBackground Crossing Crossing :=
   fun _ _ _ ↦ {{.crosses}ᶜ}
 
 theorem IMP_street : IMP id atomize streetBase notInterrupted cross .stopped now := by
@@ -224,17 +225,20 @@ def playSoccer (v : Soccer) (e : Finset ℕ) : Prop := e.Nonempty ∧ e ⊆ play
 def utterance : NonemptyInterval ℕ := ⟨(3, 3), le_rfl⟩
 
 /-- The facts of (59), which exclude neither world. -/
-def soccerBase : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ → ConversationalBackground Soccer
+def soccerBase : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ →
+    ConversationalBackground Soccer Soccer
     :=
   fun _ _ _ ↦ ∅
 
 /-- The facts of (61): John cannot move his legs. -/
-def accidentBase : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ → ConversationalBackground Soccer
+def accidentBase : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ →
+    ConversationalBackground Soccer Soccer
     :=
   fun _ _ _ ↦ {{.accident}}
 
 /-- The ordering source (60): nothing interrupts John's playing. -/
-def keepsPlaying : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ → ConversationalBackground Soccer
+def keepsPlaying : (Soccer → Finset ℕ → Prop) → NonemptyInterval ℕ →
+    ConversationalBackground Soccer Soccer
     :=
   fun _ _ _ ↦ {{.accident}ᶜ}
 

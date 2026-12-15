@@ -576,7 +576,8 @@ theorem not_asymmRel_kratzer_bestWorlds :
 
 section Auxiliaries
 
-variable [MeasurableSpace W] (P : Measure W) {f : ConversationalBackground W} {w : W} {A B : Set W}
+variable [MeasurableSpace W] (P : Measure W) {f : ConversationalBackground W W} {w : W}
+    {A B : Set W}
 
 /-- The probabilistic *must* with threshold `θ` holds when `Pr(A) ≥ θ`; it is strong at
 `θ = 1` and weak below. -/

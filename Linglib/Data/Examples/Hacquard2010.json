@@ -374,7 +374,7 @@
         "judgment": "acceptable"
       },
       {
-        "name": "root: John managed to take the train, but it is possible he didn't",
+        "name": "root",
         "judgment": "unacceptable"
       }
     ],
@@ -811,7 +811,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: it was necessary, last night, given what Mary knew, that she took the train",
+        "name": "epistemic",
         "judgment": "unacceptable"
       }
     ],
@@ -844,7 +844,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: Mary being nice was compatible with what John came to know",
+        "name": "epistemic",
         "judgment": "acceptable"
       }
     ],
@@ -877,7 +877,7 @@
     "contrasts": [],
     "readings": [
       {
-        "name": "epistemic for the subject: Mary being nice was compatible with what John came to know",
+        "name": "epistemic",
         "judgment": "acceptable"
       }
     ],
@@ -948,6 +948,78 @@
       ]
     ],
     "comment": "A circumstantial reading with no agentive subject: the circumstances highlight properties of the location. Credited to Hackl (1998).",
+    "verified": "page-image"
+  },
+  {
+    "id": "hacquard2010_ex38a",
+    "source": {
+      "bibkey": "hacquard-2006",
+      "paperLabel": "(38a)"
+    },
+    "language": "stan1290",
+    "primaryText": "Jane a pu prendre le train pour aller à Londres, mais elle a pris l'avion.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Jane was able to take the train to go to London, but she took the plane.",
+    "context": "",
+    "judgment": "unacceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "phenomenon",
+        "actualityEntailment"
+      ]
+    ],
+    "comment": "The continuation contradicts the actuality entailment of the perfective possibility modal.",
+    "verified": "page-image"
+  },
+  {
+    "id": "hacquard2010_ex39a",
+    "source": {
+      "bibkey": "hacquard-2006",
+      "paperLabel": "(39a)"
+    },
+    "language": "stan1290",
+    "primaryText": "Jane a dû prendre le train pour aller à Londres, mais elle a pris l'avion.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Jane had to take the train to go to London, but she took the plane.",
+    "context": "",
+    "judgment": "unacceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "phenomenon",
+        "actualityEntailment"
+      ]
+    ],
+    "comment": "The continuation contradicts the actuality entailment of the perfective necessity modal.",
+    "verified": "page-image"
+  },
+  {
+    "id": "hacquard2010_ex88",
+    "source": {
+      "bibkey": "hacquard-2006",
+      "paperLabel": "(88)"
+    },
+    "language": "stan1290",
+    "primaryText": "Jane a pu prendre l'avion pour aller à Londres, mais l'avion a été détourné vers Manchester, et elle n'est jamais arrivée à Londres.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Jane could take the plane to go to London, but the plane got rerouted to Manchester, and she never reached London.",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "phenomenon",
+        "goal"
+      ]
+    ],
+    "comment": "The French speakers consulted agree on the judgment; Italian speakers split into two groups.",
     "verified": "page-image"
   }
 ]

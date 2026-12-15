@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Fintype.Powerset
 public import Linglib.Logic.Modal.FreeChoice
 public import Linglib.Semantics.Mereology.Basic
-public import Linglib.Semantics.Modality.EventRelativity
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Discourse.SpeechAct.Basic
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Languages.Mayan.Chuj.Verbs
@@ -35,7 +35,7 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 * An individual is a nonempty set of items, an item or a sum of items, and a world records the
   items the agent took; a sum was taken when each of its members was. A singular noun denotes
   the `atoms`, a number-neutral one the `sums`, Link's closure of the atoms (`mem_sums_iff`).
-* The anchors are `EventRelativity.Binder`'s. The speech event is the assertion of a declarative
+* The speech event is the assertion of a declarative
   and the order of an imperative; an order projects the worlds where the decision leading to it
   is fulfilled. Under an imperative the claim is evaluated at one permitted world.
 * (59)'s condition that the possible event be similar to the actual one (fn. 14) is left out,
@@ -79,7 +79,6 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 namespace AlonsoOvalleRoyer2024
 
 open Finset ModalLogic SpeechAct
-open EventRelativity (Binder)
 
 /-! ### The schema (59) -/
 
@@ -107,6 +106,16 @@ instance : Decidable (NotAll D Q w) := by unfold NotAll; infer_instance
 end Schema
 
 /-! ### Individuals, worlds and anchors -/
+
+/-- The events the anchor of a modal indefinite can be bound to. -/
+inductive Binder
+  /-- The speech event. -/
+  | speechAct
+  /-- The event of an attitude verb whose complement contains the indefinite. -/
+  | attitude
+  /-- The event of the verb phrase. -/
+  | vpEvent
+  deriving DecidableEq, Repr
 
 section Model
 

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.ForestOrder
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Core.Order.PointAlgebra
 public import Linglib.Logic.Temporal.Tense.Basic
 
@@ -120,13 +120,13 @@ theorem diamond_gt_box_lt_gc :
 
 /-- Every time has a past exactly when time has no first moment, so that $Hp \to Pp$ holds, the
 mirror image of the axiom A2 of [prior-1967] (p. 40). -/
-theorem isSerial_toSetRel_lt_iff : IsSerial (toSetRel {.lt} : SetRel T T) ↔ NoMinOrder T :=
+theorem isSerial_toSetRel_lt_iff : SetRel.IsSerial (toSetRel {.lt} : SetRel T T) ↔ NoMinOrder T :=
   ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.serial t; ⟨s, mem_toSetRel_lt.1 hs⟩⟩,
     fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.exists_lt t; ⟨s, mem_toSetRel_lt.2 hs⟩⟩⟩
 
 /-- Every time has a future exactly when time has no last moment, so that $Gp \to Fp$ holds, the
 axiom A2 of [prior-1967] (p. 38). -/
-theorem isSerial_toSetRel_gt_iff : IsSerial (toSetRel {.gt} : SetRel T T) ↔ NoMaxOrder T :=
+theorem isSerial_toSetRel_gt_iff : SetRel.IsSerial (toSetRel {.gt} : SetRel T T) ↔ NoMaxOrder T :=
   ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.serial t; ⟨s, mem_toSetRel_gt.1 hs⟩⟩,
     fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.exists_gt t; ⟨s, mem_toSetRel_gt.2 hs⟩⟩⟩
 
@@ -181,7 +181,7 @@ theorem diamond_lt_diamond_gt_le_iff :
 /-- Axiom 5 along the top element, the law `CMNMpNMp` of [prior-1967] read through
 `ModalLogic.box_five_iff`, holds exactly when time branches neither way. -/
 theorem isEuclidean_toSetRel_top_iff :
-    IsEuclidean (toSetRel ⊤ : SetRel T T) ↔ IsForestOrder T ∧ IsForestOrder Tᵒᵈ := by
+    SetRel.IsEuclidean (toSetRel ⊤ : SetRel T T) ↔ IsForestOrder T ∧ IsForestOrder Tᵒᵈ := by
   rw [isForestOrder_orderDual_iff]
   refine ⟨fun h ↦ ⟨⟨fun a b c ha hb ↦ ?_⟩, fun a b c ha hb ↦ ?_⟩,
     fun ⟨hl, hr⟩ ↦ ⟨fun w v u hv hu ↦ ?_⟩⟩

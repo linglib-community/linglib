@@ -465,8 +465,8 @@ theorem expectedValue_univ_lt_blockNeither (s : Shaft) :
   norm_num [saved]
 
 -- (16)
-theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V) (w : V) {inA inB bA bB
-    bN : Set V}
+theorem not_bestWorlds_subset {V : Type*} (f g : ConversationalBackground V V) (w : V)
+    {inA inB bA bB bN : Set V}
     (hbest : (f.bestWorlds g w).Nonempty) (hcover : f.accessibleWorlds w ⊆ inA ∪ inB)
     (hA : Disjoint bA bN) (hB : Disjoint bB bN) :
     ¬ (f.bestWorlds g w ⊆ bN ∧ (f.restrict inA).bestWorlds g w ⊆ bA ∧
@@ -562,7 +562,8 @@ theorem modal_conjunction_fallacy
 end Linda
 
 -- Table 2: Kratzer's necessity is closed under consequence
-theorem mem_necessity_of_subset {f g : ConversationalBackground W} {w : W} {φ ψ : Set W} (h : φ ⊆ ψ)
+theorem mem_necessity_of_subset {f g : ConversationalBackground W W} {w : W} {φ ψ : Set W}
+    (h : φ ⊆ ψ)
     (hφ : φ ∈ f.necessity g w) : ψ ∈ f.necessity g w :=
   Filter.mem_of_superset hφ h
 

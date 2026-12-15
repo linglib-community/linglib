@@ -3,7 +3,9 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
+public import Linglib.Semantics.Modality.Counterpart
 public import Linglib.Logic.ComparativeProbability.WorldOrdering
 
 /-!
@@ -40,12 +42,13 @@ merely possible ones are those holding at exactly one of the tied best worlds.
 
 ## Implementation notes
 
-The worlds record whether Roger was elected and whether the rumor exists, so every claim is
-decided over `Bool × Bool`. The evidence-of-things background at a world lists the status of
-the rumor there; the informational background lists the rumor's content. Reliability is stated
-generally, as a proposition of the background entailing the content wherever the rumor
-exists, rather than as an extra coordinate. Counterparts are identified with the rumor's
-status, since the model has no other individuals.
+The worlds record whether Roger was elected and whether the rumor exists. There is one rumor in
+each world where it exists, and both backgrounds are taken from it: the evidence-of-things
+background from the worlds that contain a counterpart of it, the informational one from the worlds
+compatible with its content. At a world without the rumor both are empty. Any two of the rumors
+are counterparts, so nothing is kept constant about how the rumor came about, as when the evidence
+is shaky. The case of a reliable source is stated for any counterpart relation that relates
+reliable sources only to reliable ones.
 
 The toy examples' worlds are `Fin 4`, the index of `wᵢ` being `i`, and all of them are
 accessible, so comparative possibility is `Kratzer` of the induced ordering with no modal
@@ -65,7 +68,8 @@ chapter proves.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open ModalLogic
+open scoped PremiseOrdering SetRel
 
 namespace Kratzer2012
 
@@ -79,46 +83,53 @@ def chief : Set World := {w | w.1 = true}
 /-- The rumor exists. -/
 def rumor : Set World := {w | w.2 = true}
 
-/-- As evidence of things, the rumor makes the background at `w` record its status in `w`, so
-the accessible worlds are those with a counterpart of the actual rumor, or with none if there is
-none. -/
-def evidence : ConversationalBackground World := fun w ↦ {{v | v.2 = w.2}}
+/-- The rumors, one for each world where the rumor exists. -/
+abbrev Rumor := rumor
 
-/-- As a source of information, the rumor makes the background list its content. -/
-def content : ConversationalBackground World := Function.const World {chief}
+/-- As evidence of things, the rumor makes accessible the worlds that contain a counterpart of it.
+Any two of the rumors are counterparts. -/
+def evidence : ConversationalBackground Rumor World :=
+  .ofRel (Counterpart.domain Subtype.val .univ ⊥)
 
-/-- Decide a claim about the backgrounds over the four worlds. -/
-scoped macro "decide_worlds" : tactic =>
-  `(tactic| ((try simp only [ConversationalBackground.mem_simpleNecessity,
-      ConversationalBackground.simplePossibility_iff,
-      Set.subset_def, ConversationalBackground.mem_accessibleWorlds,
-      ConversationalBackground.IsRealistic, evidence, content, chief, rumor, Function.const_apply,
-      Set.mem_singleton_iff, Set.mem_ofPred_eq, forall_eq, false_implies, implies_true,
-      and_true]) <;>
-      decide))
+/-- As a source of information, the rumor makes accessible the worlds compatible with its
+content. -/
+def content : ConversationalBackground Rumor World :=
+  .ofRel (Content.compatible fun _ ↦ Part.some chief)
 
-theorem evidence_realistic : evidence.IsRealistic := by decide_worlds
+theorem accessibleWorlds_evidence (r : Rumor) : evidence.accessibleWorlds r = rumor := by
+  ext v
+  simp [evidence, Counterpart.mem_domain]
 
-theorem content_not_realistic : ¬ content.IsRealistic := by decide_worlds
+theorem accessibleWorlds_content (r : Rumor) : content.accessibleWorlds r = chief := by
+  ext v
+  simp [content]
+
+theorem evidence_realistic : evidence.IsRealistic Subtype.val := fun r ↦
+  (accessibleWorlds_evidence r).symm ▸ r.2
+
+/-- The content of the rumor is no realistic background, since the rumor can be false. -/
+theorem content_not_realistic : ¬ content.IsRealistic Subtype.val := fun h ↦ by
+  simpa [accessibleWorlds_content, chief] using h ⟨(false, true), rfl⟩
 
 -- (8b)
-theorem sollen_holds (w : World) : chief ∈ content.simpleNecessity w := by
-  decide_worlds
+theorem sollen_holds (r : Rumor) : chief ∈ content.simpleNecessity r := by
+  simp [accessibleWorlds_content]
 
 -- (8a)
-theorem not_must_chief (w : World) : chief ∉ evidence.simpleNecessity w := by
-  revert w; decide_worlds
+theorem not_must_chief (r : Rumor) : chief ∉ evidence.simpleNecessity r := by
+  rw [ConversationalBackground.mem_simpleNecessity, accessibleWorlds_evidence]
+  exact fun h ↦ Bool.false_ne_true (h (show (false, true) ∈ rumor from rfl))
 
-theorem can_chief (w : World) (h : w ∈ rumor) : evidence.simplePossibility w chief := by
-  revert h w; decide_worlds
+theorem can_chief (r : Rumor) : evidence.simplePossibility r chief := by
+  rw [ConversationalBackground.simplePossibility_iff, accessibleWorlds_evidence]
+  exact ⟨(true, true), rfl, rfl⟩
 
 -- (8a)
-theorem must_of_reliable {W : Type*} (rumor chief reliable : Set W) (f : ConversationalBackground W)
-    (hf : ∀ w ∈ rumor, rumor ∈ f w ∧ reliable ∈ f w)
-    (hrel : ∀ v ∈ reliable, v ∈ rumor → v ∈ chief) (w : W) (hw : w ∈ rumor) :
-    chief ∈ f.simpleNecessity w := fun v hv ↦
-  have hv := ConversationalBackground.mem_accessibleWorlds.1 hv
-  hrel v (hv reliable (hf w hw).2) (hv rumor (hf w hw).1)
+theorem must_of_reliable {α W : Type*} {w : α → W} {C : SetRel α α} {F : α → Set (Set W)}
+    {reliable : Set α} {chief : W → Prop} (hC : ∀ a b, a ~[C] b → a ∈ reliable → b ∈ reliable)
+    (h : ∀ a ∈ reliable, chief (w a)) {a : α} (ha : a ∈ reliable) :
+    □[Counterpart.domain w C F] chief a :=
+  fun _ ⟨⟨b, hb, hv⟩, _⟩ ↦ hv ▸ h b (hC a b hb ha)
 
 /-! ### Necessity without closest worlds (§2.4) -/
 
@@ -127,7 +138,7 @@ section NoClosestWorlds
 open Filter
 
 /-- The ordering source whose premises, at every world, are the propositions "at least `n`". -/
-def atLeast : ConversationalBackground ℕ := fun _ ↦ Set.range Set.Ici
+def atLeast : ConversationalBackground ℕ ℕ := fun _ ↦ Set.range Set.Ici
 
 private theorem le_atLeast_iff (w a b : ℕ) : (a ≤[atLeast w] b) ↔ b ≤ a :=
   (Preorder.ofLowerSets_le_iff _ a b).trans
@@ -180,7 +191,7 @@ open MeasureTheory ComparativeProbability ComparativePossibility
 open scoped ENNReal
 
 -- §2.5
-theorem mem_necessity_iff_possibility {W : Type*} {f g : ConversationalBackground W}
+theorem mem_necessity_iff_possibility {W : Type*} {f g : ConversationalBackground W W}
     {w : W} (s : Set W) (hlim : f.LimitAssumption g w) (hne : (f.accessibleWorlds w).Nonempty)
     (htot : ∀ u ∈ f.accessibleWorlds w, ∀ v ∈ f.accessibleWorlds w, (u ≤[g w] v) ∨ (v ≤[g w] u))
     (hanti : ∀ u ∈ f.accessibleWorlds w, ∀ v ∈ f.accessibleWorlds w,
@@ -203,7 +214,7 @@ abbrev World := Fin 4
 
 /-- The ordering source of §2.4, `{w₃}`, `{w₂, w₃}` and `{w₁, w₂, w₃}` at every world, which
 induces the ranking `O₁` of §2.5. -/
-def ideal : ConversationalBackground World := fun _ ↦ {Set.Ici 3, Set.Ici 2, Set.Ici 1}
+def ideal : ConversationalBackground World World := fun _ ↦ {Set.Ici 3, Set.Ici 2, Set.Ici 1}
 
 theorem atLeastAsGoodAs_ideal_iff (v w z : World) : (w ≤[ideal v] z) ↔ z ≤ w := by
   simp only [Preorder.ofLowerSets_le_iff, ideal, Set.mem_insert_iff, Set.mem_singleton_iff,
@@ -248,11 +259,11 @@ theorem isTrans_kratzer_ideal : IsTrans (Set World) (Kratzer (≤[ideal 0]).le) 
 
 /-- The ordering source `{w₂}`, `{w₂, w₃}`, `{w₁, w₂, w₃}`, which induces the ranking `O₂`,
 `w₂ < w₃ < w₁ < w₀`. -/
-def swapped : ConversationalBackground World := fun _ ↦ {{2}, Set.Ici 2, Set.Ici 1}
+def swapped : ConversationalBackground World World := fun _ ↦ {{2}, Set.Ici 2, Set.Ici 1}
 
 /-- The ordering source `{w₂, w₃}`, `{w₁, w₂, w₃}` of p. 46, which induces the ranking `O₃`,
 `w₂, w₃ < w₁ < w₀`, with a tie. -/
-def tied : ConversationalBackground World := fun _ ↦ {Set.Ici 2, Set.Ici 1}
+def tied : ConversationalBackground World World := fun _ ↦ {Set.Ici 2, Set.Ici 1}
 
 theorem bestWorlds_ideal : ConversationalBackground.bestWorlds ⊥ ideal 0 = {3} := by
   ext x
@@ -282,13 +293,14 @@ theorem bestWorlds_tied : ConversationalBackground.bestWorlds ⊥ tied 0 = {2, 3
   revert x
   decide
 
-private theorem mem_necessity_iff_forall {g : ConversationalBackground World} (s : Set World) :
+private theorem mem_necessity_iff_forall {g : ConversationalBackground World World}
+    (s : Set World) :
     s ∈ ConversationalBackground.necessity ⊥ g 0 ↔ ∀ v ∈ ConversationalBackground.bestWorlds ⊥ g 0,
         v ∈ s := by
   rw [ConversationalBackground.necessity_eq_principal_of_finite, Filter.mem_principal,
       Set.subset_def]
 
-private theorem possibility_iff_exists {g : ConversationalBackground World} (s : Set World) :
+private theorem possibility_iff_exists {g : ConversationalBackground World World} (s : Set World) :
     ConversationalBackground.possibility ⊥ g 0 s ↔ ∃ v ∈ ConversationalBackground.bestWorlds ⊥ g 0,
         v ∈ s :=
   ConversationalBackground.possibility_iff_exists_bestWorlds (.of_finite _ _ _)

@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.RomeroHan2004
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Filter.Ker
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Discourse.Bias
 public import Linglib.Semantics.Questions.Inquisitive.Polar
@@ -136,10 +136,10 @@ theorem denotation_pi_eq_denotation_really :
   rw [denotation_eq, denotation_eq]; rfl
 
 -- the doubt cell holds every other degree of certainty, certainty of the negation among them
-theorem pronounced_ni_subset_pronounced_pi [ModalLogic.IsSerial (epi ○ conv)]
+theorem pronounced_ni_subset_pronounced_pi [SetRel.IsSerial (epi ○ conv)]
     (h : ∀ w, (cg w).NeBot) : ni.pronounced epi conv cg p ⊆ pi.pronounced epi conv cg p :=
   fun w hn hp ↦
-    have ⟨v, hv⟩ := ModalLogic.IsSerial.serial (R := epi ○ conv) w
+    have ⟨v, hv⟩ := SetRel.IsSerial.serial (R := epi ○ conv) w
     have := h v
     Filter.compl_notMem (hp v hv) (hn v hv)
 

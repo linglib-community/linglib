@@ -66,7 +66,8 @@ cooperative continuations, and of the thesis's three levels of discourse expecta
 namespace VanDerLeer2026
 
 open Commitment
-open ModalLogic (IsSerial IsEuclidean box_D box_four box_five box_le_box_left not_box box_iUnion)
+open SetRel (IsSerial IsEuclidean)
+open ModalLogic (box_D box_four box_five box_le_box_left not_box box_iUnion)
 open scoped ModalLogic
 open SetRel
 

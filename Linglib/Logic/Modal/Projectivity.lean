@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Core.Relation.SetRel
 public import Linglib.Logic.Natural.ProjectivitySignature
 
 /-!

@@ -19,16 +19,17 @@ preserves meets and possibility joins, and both compose as relations do.
 
 * `ModalLogic.Box`, `ModalLogic.Diamond`: necessity and possibility along a relation, with
   notation `□[R]` and `◇[R]`.
+* `ModalLogic.diamondOrderEmbedding`, `ModalLogic.boxOrderEmbedding`: the operators as order
+  embeddings of relations.
 
 ## Main results
 
 * `ModalLogic.box_eq_core`, `ModalLogic.diamond_eq_preimage`: the operators are mathlib's core
   and preimage of a relation.
 * `ModalLogic.diamond_box_gc`: possibility is left adjoint to necessity along the converse.
-* `ModalLogic.diamond_le_diamond_iff`: possibility is monotone in the relation, and reflects
-  inclusion.
+* `ModalLogic.diamond_le_diamond_iff`, `ModalLogic.box_le_box_iff`: possibility is monotone and
+  necessity antitone in the relation, and both reflect inclusion.
 * `ModalLogic.dependsOn_box_iff`: necessity at a world depends on exactly the worlds it accesses.
-* `ModalLogic.box_le_box_left`: necessity is antitone in the relation.
 * `ModalLogic.box_transGen_iff`: necessity along the transitive closure is iterated necessity.
 
 ## Implementation notes
@@ -111,6 +112,14 @@ theorem box_iUnion {ι : Sort*} (R : ι → SetRel W' W) : □[⋃ i, R i] p w �
 
 theorem box_id {u : W} : □[SetRel.id] p u ↔ p u :=
   Set.ext_iff.1 (core_id {v | p v}) u
+
+/-- Possibility along the identity relation is the identity. -/
+theorem diamond_id_eq_id : ◇[(SetRel.id : SetRel W W)] = id :=
+  funext fun _ ↦ funext fun _ ↦ propext ⟨fun ⟨_, h, hp⟩ ↦ h ▸ hp, fun hp ↦ ⟨_, rfl, hp⟩⟩
+
+/-- Necessity along the graph of a function is precomposition. -/
+@[simp] theorem box_graph (f : W' → W) (p : W → Prop) : □[Function.graph f] p = p ∘ f :=
+  funext fun _ ↦ propext ⟨fun h ↦ h _ rfl, fun h _ hv ↦ hv ▸ h⟩
 
 /-- Necessity along a union of relations is the meet of necessity along each. -/
 theorem box_sup (R S : SetRel W' W) : □[R ⊔ S] = □[R] ⊓ □[S] :=
@@ -211,6 +220,25 @@ theorem diamond_le_diamond_iff {S : SetRel W' W} : Diamond R ≤ Diamond S ↔ R
   rw [← preimage_le_preimage_iff, diamond_eq_preimage, diamond_eq_preimage]
   exact ⟨fun h s ↦ by simpa using Set.memOrderIso.symm.monotone (h (Set.memOrderIso s)),
     fun h p ↦ Set.memOrderIso.monotone (h _)⟩
+
+/-- Necessity along `R` entails necessity along `S` exactly when `R` contains `S`, so a law
+between necessities defines an inclusion of relations. -/
+theorem box_le_box_iff {R S : SetRel W' W} : Box R ≤ Box S ↔ S ⊆ R :=
+  ⟨fun h ⟨w, _⟩ hS ↦ h (w ~[R] ·) w (fun _ hv ↦ hv) _ hS, fun h ↦ box_le_box_left h⟩
+
+variable (W' W) in
+/-- Possibility, as an order embedding of relations in operators. -/
+def diamondOrderEmbedding : SetRel W' W ↪o ((W → Prop) → W' → Prop) :=
+  .ofMapLEIff Diamond fun _ _ ↦ diamond_le_diamond_iff
+
+@[simp] theorem coe_diamondOrderEmbedding : ⇑(diamondOrderEmbedding W' W) = Diamond := rfl
+
+variable (W' W) in
+/-- Necessity, as an order embedding of relations in operators, reversing the order. -/
+def boxOrderEmbedding : (SetRel W' W)ᵒᵈ ↪o ((W → Prop) → W' → Prop) :=
+  .ofMapLEIff (Box ∘ OrderDual.ofDual) fun _ _ ↦ box_le_box_iff
+
+@[simp] theorem coe_boxOrderEmbedding : ⇑(boxOrderEmbedding W' W) = Box ∘ OrderDual.ofDual := rfl
 
 /-- Along any relation $p$ entails $\Box_{R^{-1}} \Diamond_R p$, the unit of the adjunction. For
 tense this is the mixing principle $A \supset GPA$ that [prior-1967] takes from Ockham: what is the
