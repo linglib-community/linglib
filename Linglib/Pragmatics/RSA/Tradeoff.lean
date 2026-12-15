@@ -4,7 +4,7 @@ public import Linglib.Pragmatics.RSA.Listener
 public import Linglib.Pragmatics.RSA.Speaker
 public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.InformationTheory.Entropy.Basic
-public import Linglib.Core.InformationTheory.Entropy.Tilted
+public import Linglib.Core.InformationTheory.Entropy.Softmax
 public import Mathlib.Data.EReal.BigOperators
 
 /-!
@@ -205,11 +205,14 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
     exact Kernel.softmax_apply_singleton_ne_zero
       (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (w := m) (u := u)
       (by simp [EReal.mul_ne_bot, utility_ne_top, hV]) htop hu
-  have key := integral_toReal_add_measureEntropy_le_log_sum_exp
+  have key := toReal_klDiv_softmax_add_measureEntropy
     (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) htop hac
   rw [integral_fintype .of_finite] at key
   simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at key
-  exact mul_le_mul_of_nonneg_left key measureReal_nonneg
+  refine mul_le_mul_of_nonneg_left ?_ measureReal_nonneg
+  rw [rowValue]
+  linarith [ENNReal.toReal_nonneg (a := klDiv (S m) (Kernel.softmax
+    (fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) m))]
 
 theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < α)
     (hL : ∀ m, ∃ u, L u {m} ≠ 0) :

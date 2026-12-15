@@ -9,7 +9,6 @@ public import Linglib.Phonology.HarmonicGrammar.MaxEnt.Basic
 public import Linglib.Core.Analysis.Convex.Deriv
 public import Linglib.Core.InformationTheory.Entropy.Basic
 public import Linglib.Core.InformationTheory.Entropy.Softmax
-public import Linglib.Core.InformationTheory.Entropy.Tilted
 public import Mathlib.Analysis.Calculus.Deriv.Pi
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 

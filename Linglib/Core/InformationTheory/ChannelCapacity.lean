@@ -9,8 +9,9 @@ public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.MeasureTheory.Measure.GeomMean
 public import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Measure.Real
-public import Linglib.Core.InformationTheory.Entropy.Tilted
+public import Linglib.Core.InformationTheory.Entropy.Measure
 public import Linglib.Core.Probability.Kernel.Posterior
+public import Linglib.Core.Probability.Kernel.Softmax
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 /-!
@@ -149,6 +150,11 @@ theorem sum_mul_integral_log_le [Nonempty C] (φ : W → Measure C)
     rw [log_div hp hφc]
   rw [key]
   exact Finset.sum_nonneg fun w _ ↦ mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg
+
+private theorem integral_add_measureEntropy_eq_sum (f : C → ℝ) :
+    ∫ s, f s ∂μ + Hm[μ] = ∑ s, μ.real {s} * (f s - log (μ.real {s})) := by
+  rw [integral_fintype .of_finite, measureEntropy_eq_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun s _ ↦ by simp only [smul_eq_mul, negMulLog]; ring
 
 /-! ### The Blahut–Arimoto fixed point -/
 
