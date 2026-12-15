@@ -25,6 +25,10 @@ state of the circuit did. No anchor and no choice of facts make it true both tha
 green and that red was possible, so the free choice reading of *red or green* needs the smaller
 anchor.
 
+*Let* differs from *have* in force: it says that the outcome occurs in some of these worlds. What
+Mary had Jo do she let Jo do, but *Mary let Jo do the dishes* does not entail that Jo did them,
+since the world where the outcome occurs need not be the world of the anchor.
+
 The complement is an aspectual phrase that relates the outcome to the reference time, and the aspect
 of the matrix clause relates the anchor to it. An outcome that lies after a reference time
 containing the anchor cannot start before the anchor does. If instead the outcome surrounds the
@@ -100,6 +104,12 @@ def Have (F : E → Set (Set W)) (A : IntervalAlgebra) (P : E → Prop) (x : E)
     (t : NonemptyInterval T) (e : E) : Prop :=
   x ≤ e ∧ □[M.domain F] (M.Outcome A P t e) e
 
+/-- *`x` let `P`*, of an anchor `e` with `x` as a part: the possibility whose necessity is
+*have*. -/
+def Let (F : E → Set (Set W)) (A : IntervalAlgebra) (P : E → Prop) (x : E)
+    (t : NonemptyInterval T) (e : E) : Prop :=
+  x ≤ e ∧ ◇[M.domain F] (M.Outcome A P t e) e
+
 /-- *`x` had `P`* in `v` at the reference time `t`, with the aspect `B` in the matrix clause and `A`
 in the complement. -/
 def Sentence (F : E → Set (Set W)) (B A : IntervalAlgebra) (P : E → Prop) (x : E) (v : W)
@@ -131,6 +141,17 @@ theorem exists_factive_have_iff :
     (∃ F, M.Factive F ∧ M.Have F A P x t e) ↔ x ≤ e ∧ M.Outcome A P t e (M.world e) :=
   ⟨fun ⟨_, hF, h⟩ ↦ ⟨h.1, h.outcome hF⟩, fun ⟨hx, h⟩ ↦
     ⟨_, M.factive_singleton, hx, fun _ hv ↦ (hv.2 _ rfl : _ = _) ▸ h⟩⟩
+
+/-! ### *Let* -/
+
+/-- What an anchor had happen it let happen. -/
+theorem Have.let (hF : M.Factive F) (h : M.Have F A P x t e) : M.Let F A P x t e :=
+  ⟨h.1, M.world e, hF rfl, h.outcome hF⟩
+
+/-- An outcome that occurred was let happen, on every choice of facts. -/
+theorem let_of_outcome (hF : M.Factive F) (hx : x ≤ e) (h : M.Outcome A P t e (M.world e)) :
+    M.Let F A P x t e :=
+  ⟨hx, M.world e, hF rfl, h⟩
 
 /-! ### Scope -/
 
@@ -429,5 +450,28 @@ theorem readings (v : Bool) :
     iff_of_false (by decide) (mary_had_butler_make_dinner v).2⟩
 
 end Butler
+
+/-! #### The dishes -/
+
+namespace Dishes
+
+/-- Jo does the dishes. -/
+def done : Set Bool := {v | v = true}
+
+/-- *Mary let Jo do the dishes* can be true where Jo did not do them, as *Mary had Jo do the dishes*
+cannot. -/
+theorem let_without_outcome :
+    (scenario .univ).Factive (fun _ : Eventuality Bool ↦ ∅) ∧
+      (scenario .univ).Let (fun _ ↦ ∅) ⟦ViewpointType.prospective⟧ (occurs done) ⟨.cause, false⟩
+        (.pure 0) ⟨.cause, false⟩ ∧
+      (¬ ∃ o : Eventuality Bool, o.world = false ∧ occurs done o) ∧
+      ∀ F, (scenario .univ).Factive F → ¬ Had .univ F done .cause false := by
+  refine ⟨(scenario .univ).factive_iff.2 (by simp),
+    ⟨⟨rfl, .inl rfl⟩, diamond_cause_iff.2 ⟨true, by simp, rfl⟩⟩, ?_, fun F hF h ↦ ?_⟩
+  · rintro ⟨o, ho, -, hd⟩
+    exact Bool.false_ne_true (ho.symm.trans hd)
+  · exact Bool.false_ne_true ((outcome_iff (by simp)).1 (h.outcome hF)).2
+
+end Dishes
 
 end AlonsoOvallePalucci2026
