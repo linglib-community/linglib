@@ -139,8 +139,7 @@ def bePreteriteForm (p : Person) :
 
 /-- The present of a verb with a third person singular form `third` and a plain present form
 `plain`, which serves every other subject ([huddleston-pullum-2002] ch. 3 §1.1). -/
-def presentForm (third plain : String) (p : Person) :
-    Nouns.numberSystem → String :=
+def presentForm {α : Type*} (third plain : α) (p : Person) : Nouns.numberSystem → α :=
   Number.elim Nouns.numberSystem (match p with | .third => third | _ => plain) plain
 
 /-- The present of *be* inflects for person and number. -/
