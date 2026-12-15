@@ -9,6 +9,7 @@ public import Linglib.Phonology.HarmonicGrammar.Harmony
 public import Linglib.Phonology.OptimalityTheory.Typology
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.Archimedean.Class
 public import Mathlib.Algebra.Order.Group.PiLex
 public import Mathlib.Algebra.Order.Module.Equiv
 
@@ -28,14 +29,19 @@ and the language of the ranking is a weighted language. No multiple of the weigh
 reaches the weight of a constraint ranked above it: each weight is infinitely greater than the
 weights below it.
 
-When every candidate violates each constraint fewer than `B` times, the exponential weighting in
-base `B`, which gives the constraint of rank `p` the weight `B ^ (n - 1 - p)`, has the same
-language. Its penalty reads a profile as a numeral in base `B`, the most dominant constraint the
-most significant digit, and is strictly monotone on profiles below `B`. The bound cannot be
-dropped: a weighting in an Archimedean monoid, such as the reals, whose penalty were strictly
-monotone would make the lexicographic monoid Archimedean, so for two or more constraints some
-tableau of two candidates has different optimal candidates under the ranking and under the
-weighting.
+A weighting selects the optimal candidates of every tableau under a ranking iff its penalty is
+strictly monotone on profiles; where it is not, a tableau of two candidates tells them apart. With
+weights in a linearly ordered group, the penalty is strictly monotone iff the weights are positive
+and each lies in a lower Archimedean class than the weights of the constraints ranked below it,
+so that no multiple of a lower weight reaches it. A ranking is thus a weighting whose weights lie
+in distinct Archimedean classes, ordered by rank. In an Archimedean monoid, such as the reals, the
+penalty of two or more constraints is never strictly monotone.
+
+Bounded marks escape this. When every candidate violates each constraint fewer than `B` times,
+the exponential weighting in base `B`, which gives the constraint of rank `p` the weight
+`B ^ (n - 1 - p)`, has the same language as the ranking. Its penalty reads a profile as a numeral
+in base `B`, the most dominant constraint the most significant digit, and is strictly monotone on
+profiles below `B`.
 
 Nor does every weighting come from a ranking. Under a weighting, two constraints can gang up on a
 third of greater weight: Japanese loanwords keep a voiced geminate, and keep a pair of voiced
@@ -55,6 +61,11 @@ gives.
 
 * `Ranking.Enumeration.penalty_profile`: the penalty of a candidate is the penalty of its
   profile.
+* `Ranking.Enumeration.strictMono_penalty_iff`: in a linearly ordered group, the penalty of a
+  ranking is strictly monotone iff the weights are positive, in Archimedean classes increasing down
+  the ranking.
+* `Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly ordered group
+  selects the optimal candidates of every tableau under a ranking iff its weights are so ordered.
 * `ConstraintSystem.weightedLanguage_lexWeighting`: the language of a ranking is the weighted
   language of its lexicographic weighting.
 * `ConstraintSystem.weightedLanguage_expWeighting`: in a base above every mark, the weighted
@@ -63,6 +74,20 @@ gives.
   optimal candidates of every tableau under a ranking of two or more constraints.
 * `ConstraintSystem.exists_weightedLanguage_ne_language`: a gang effect gives a weighted language
   that is the language of no ranking.
+
+## Implementation notes
+
+Archimedean classes are those of a linearly ordered group, so the characterization by classes
+assumes one. The lexicographic weighting takes values in the monoid `Lex (Fin n → ℕ)`, which lies
+in the group `Lex (Fin n → ℤ)`; the failure in an Archimedean monoid needs no group.
+
+## TODO
+
+A weighting in a linearly ordered group whose weights fall into `k` Archimedean classes should
+select the same candidates on every tableau as a weighting in `Lex (Fin k → ℝ)`: the constraints
+in `k` ranked strata, with real weights within each, by the Hahn embedding of the group the
+weights generate. Rankings would be the case of strata of one constraint, and real weightings the
+case of one stratum. This is not yet stated.
 
 ## References
 
@@ -94,12 +119,134 @@ theorem penalty_apply (σ : Ranking.Enumeration ι n) (w : ι → M) (v : Lex (F
     σ.penalty w v = ∑ p, ofLex v p • w (σ p) :=
   rfl
 
+theorem penalty_single (σ : Ranking.Enumeration ι n) (w : ι → M) (p : Fin n) (k : ℕ) :
+    σ.penalty w (toLex (Pi.single p k)) = k • w (σ p) :=
+  Fintype.linearCombination_apply_single ℕ (w ∘ σ) p k
+
 /-- The penalty of a candidate is the penalty of its violation profile. -/
 theorem penalty_profile [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → M) (T : Tableau C ι)
     (c : C) : σ.penalty w (σ.profile T c) = Fintype.linearCombination ℕ w (T c) :=
   σ.sum_comp fun i ↦ T c i • w i
 
 end Weighting
+
+/-! ### Strictly monotone penalties -/
+
+section Fintype
+
+variable [Fintype ι] [AddCommMonoid M]
+
+/-- Where the penalty is strictly monotone on the profiles of the candidates, the candidates of
+least penalty are the optimal candidates. -/
+theorem argmin_eq_optimal_of_strictMonoOn [Preorder M] [DecidableLE M]
+    (σ : Ranking.Enumeration ι n) {w : ι → M} {T : Tableau C ι} {s : Finset C}
+    {t : Set (Lex (Fin n → ℕ))} (h : StrictMonoOn (σ.penalty w) t)
+    (hs : ∀ c ∈ s, σ.profile T c ∈ t) :
+    s.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T s := by
+  ext c
+  simp only [optimal, mem_argmin, ← penalty_profile σ w T]
+  exact and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ h.le_iff_le (hs c hc) (hs d hd)
+
+/-- Where the penalty is not strictly monotone, some tableau of two candidates has different
+candidates of least penalty and optimal candidates. -/
+theorem exists_argmin_ne_optimal_of_not_strictMono [LinearOrder M] (σ : Ranking.Enumeration ι n)
+    {w : ι → M} (h : ¬ StrictMono (σ.penalty w)) :
+    ∃ T : Tableau Bool ι,
+      univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) ≠ σ.optimal T univ := by
+  simp only [StrictMono, not_forall, not_lt] at h
+  obtain ⟨u, v, huv, hvu⟩ := h
+  -- `true` has the profile `u` and `false` the greater profile `v`, but no greater penalty
+  let T : Tableau Bool ι := fun c i ↦ ofLex (if c then u else v) (σ.symm i)
+  have hT (c : Bool) : σ.profile T c = if c then u else v :=
+    ofLex.injective (funext fun p ↦ by simp [T])
+  have hpen (c : Bool) :
+      Fintype.linearCombination ℕ w (T c) = σ.penalty w (if c then u else v) := by
+    rw [← penalty_profile σ w T c, hT]
+  refine ⟨T, fun h ↦ ?_⟩
+  have hF : false ∈ univ.argmin fun c ↦ Fintype.linearCombination ℕ w (T c) :=
+    mem_argmin.2 ⟨mem_univ _, fun b _ ↦ by cases b <;> simp [hpen, hvu]⟩
+  rw [h, mem_optimal_iff] at hF
+  exact (hF.2 true (mem_univ _)).not_gt (by simpa [hT] using huv)
+
+end Fintype
+
+/-! ### Weights in distinct Archimedean classes -/
+
+section ArchimedeanClass
+
+variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
+
+private theorem strictMono_sum_nsmul {x : Fin n → G} (hpos : ∀ p, 0 < x p)
+    (hx : StrictMono (ArchimedeanClass.mk ∘ x)) :
+    StrictMono fun v : Lex (Fin n → ℕ) ↦ ∑ p, ofLex v p • x p := by
+  induction n with
+  | zero => exact fun u v h ↦ absurd h (by rw [Subsingleton.elim u v]; exact lt_irrefl _)
+  | succ n ih =>
+    intro u v h
+    simp only [Fin.sum_univ_succ]
+    rcases (Pi.toLex_lt_toLex_iff_succ (ofLex u) (ofLex v)).1 h with h0 | ⟨h0, ht⟩
+    · -- the violations of the constraints below the first lie in its ball, below its weight
+      have hc : ArchimedeanClass.mk (x 0) ≠ ⊤ := by
+        rw [Ne, ArchimedeanClass.mk_eq_top_iff]
+        exact (hpos 0).ne'
+      have hA : ∑ p : Fin n, ofLex u p.succ • x p.succ ∈
+          ArchimedeanClass.ballAddSubgroup (ArchimedeanClass.mk (x 0)) :=
+        sum_mem fun p _ ↦ nsmul_mem
+          ((ArchimedeanClass.mem_ballAddSubgroup_iff hc).2 (hx (Fin.succ_pos p))) _
+      rw [ArchimedeanClass.mem_ballAddSubgroup_iff hc, ArchimedeanClass.mk_lt_mk] at hA
+      have hlt := hA 1
+      rw [one_nsmul, abs_of_pos (hpos 0)] at hlt
+      calc _ < ofLex u 0 • x 0 + x 0 := (add_lt_add_iff_left _).2 ((le_abs_self _).trans_lt hlt)
+        _ = (ofLex u 0 + 1) • x 0 := (succ_nsmul _ _).symm
+        _ ≤ ofLex v 0 • x 0 := nsmul_le_nsmul_left (hpos 0).le h0
+        _ ≤ _ := le_add_of_nonneg_right (sum_nonneg fun p _ ↦ nsmul_nonneg (hpos _).le _)
+    · rw [h0]
+      exact (add_lt_add_iff_left _).2
+        (ih (x := fun p ↦ x p.succ) (fun p ↦ hpos p.succ) (hx.comp Fin.strictMono_succ) ht)
+
+/-- With weights in a linearly ordered group, the penalty of a ranking is strictly monotone iff
+the weights are positive and each is infinitely greater than the weights of the constraints ranked
+below it, lying in a lower Archimedean class. -/
+theorem strictMono_penalty_iff (σ : Ranking.Enumeration ι n) (w : ι → G) :
+    StrictMono (σ.penalty w) ↔ (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
+  refine ⟨fun h ↦ ?_, fun ⟨hpos, hx⟩ ↦ strictMono_sum_nsmul (fun p ↦ hpos _) hx⟩
+  -- a single violation has a positive penalty
+  have hpos (i : ι) : 0 < w i := by
+    have h0 : (0 : Lex (Fin n → ℕ)) < toLex (Pi.single (σ.symm i) 1) :=
+      ⟨σ.symm i, fun j hj ↦ by
+        change (0 : ℕ) = (Pi.single (σ.symm i) 1 : Fin n → ℕ) j
+        simp [hj.ne], by
+        change (0 : ℕ) < (Pi.single (σ.symm i) 1 : Fin n → ℕ) (σ.symm i)
+        simp⟩
+    simpa [penalty_single] using h h0
+  refine ⟨hpos, fun p q hpq ↦ ?_⟩
+  -- any number of violations of a constraint is below one violation of a constraint above it
+  have hlt (k : ℕ) : toLex (Pi.single q k : Fin n → ℕ) < toLex (Pi.single p 1) :=
+    ⟨p, fun j hj ↦ by
+      change (Pi.single q k : Fin n → ℕ) j = (Pi.single p 1 : Fin n → ℕ) j
+      simp [hj.ne, (hj.trans hpq).ne], by
+      change (Pi.single q k : Fin n → ℕ) p < (Pi.single p 1 : Fin n → ℕ) p
+      simp [hpq.ne]⟩
+  change ArchimedeanClass.mk (w (σ p)) < ArchimedeanClass.mk (w (σ q))
+  rw [ArchimedeanClass.mk_lt_mk]
+  intro k
+  simpa [penalty_single, abs_of_pos (hpos (σ p)), abs_of_pos (hpos (σ q))] using h (hlt k)
+
+/-- A weighting in a linearly ordered group selects the optimal candidates of every tableau under
+a ranking iff its weights are positive and each is infinitely greater than the weights of the
+constraints ranked below it. -/
+theorem forall_argmin_eq_optimal_iff [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → G) :
+    (∀ T : Tableau Bool ι,
+        univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
+      (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
+  rw [← strictMono_penalty_iff]
+  refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)
+    fun _ _ ↦ Set.mem_univ _⟩
+  by_contra h'
+  obtain ⟨T, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMono h'
+  exact hT (h T)
+
+end ArchimedeanClass
 
 /-! ### The lexicographic weighting -/
 
@@ -115,22 +262,14 @@ theorem penalty_lexWeighting (σ : Ranking.Enumeration ι n) :
   change (∑ q, ofLex v q • (Pi.single (σ.symm (σ q)) 1 : Fin n → ℕ)) p = ofLex v p
   simp [Finset.sum_apply, Pi.single_apply]
 
-section Fintype
-
-variable [Fintype ι]
-
-theorem linearCombination_lexWeighting (σ : Ranking.Enumeration ι n) (T : Tableau C ι) (c : C) :
-    Fintype.linearCombination ℕ σ.lexWeighting (T c) = σ.profile T c := by
-  rw [← penalty_profile, penalty_lexWeighting, LinearMap.id_apply]
-
 /-- Under the lexicographic weighting, the candidates of least penalty are the optimal
 candidates. -/
-theorem argmin_lexWeighting (σ : Ranking.Enumeration ι n) (T : Tableau C ι) (s : Finset C) :
+theorem argmin_lexWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) (T : Tableau C ι)
+    (s : Finset C) :
     s.argmin (fun c ↦ Fintype.linearCombination ℕ σ.lexWeighting (T c)) = σ.optimal T s := by
-  simp only [linearCombination_lexWeighting]
-  rfl
-
-end Fintype
+  refine σ.argmin_eq_optimal_of_strictMonoOn (t := Set.univ) ?_ fun _ _ ↦ Set.mem_univ _
+  rw [penalty_lexWeighting]
+  exact fun _ _ _ _ h ↦ h
 
 /-! ### The exponential weighting -/
 
@@ -143,10 +282,6 @@ theorem penalty_expWeighting_apply (σ : Ranking.Enumeration ι n) (B : ℕ)
     (v : Lex (Fin n → ℕ)) :
     σ.penalty (σ.expWeighting B) v = ∑ p, ofLex v p * B ^ (p.rev : ℕ) := by
   simp [penalty_apply, expWeighting]
-
-section Fintype
-
-variable [Fintype ι]
 
 private theorem sum_mul_pow_rev_lt {B : ℕ} (v : Fin n → ℕ) (hv : ∀ p, v p < B) :
     ∑ p, v p * B ^ (p.rev : ℕ) < B ^ n := by
@@ -175,24 +310,19 @@ private theorem strictMonoOn_sum_mul_pow_rev {B : ℕ} :
 
 /-- Under the exponential weighting in a base above every mark, the candidates of least penalty
 are the optimal candidates ([prince-smolensky-1993], [smolensky-legendre-2006]). -/
-theorem argmin_expWeighting (σ : Ranking.Enumeration ι n) {T : Tableau C ι} {s : Finset C}
-    {B : ℕ} (hB : ∀ c ∈ s, ∀ i, T c i < B) :
+theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Tableau C ι}
+    {s : Finset C} {B : ℕ} (hB : ∀ c ∈ s, ∀ i, T c i < B) :
     s.argmin (fun c ↦ Fintype.linearCombination ℕ (σ.expWeighting B) (T c)) = σ.optimal T s := by
-  have key {c d : C} (hc : c ∈ s) (hd : d ∈ s) :
-      Fintype.linearCombination ℕ (σ.expWeighting B) (T c) ≤
-        Fintype.linearCombination ℕ (σ.expWeighting B) (T d) ↔ σ.profile T c ≤ σ.profile T d := by
-    rw [← penalty_profile σ _ T c, ← penalty_profile σ _ T d, penalty_expWeighting_apply,
-      penalty_expWeighting_apply]
-    exact strictMonoOn_sum_mul_pow_rev.le_iff_le (fun _ ↦ hB c hc _) (fun _ ↦ hB d hd _)
-  ext c
-  simp only [optimal, mem_argmin]
-  exact and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ key hc hd
+  refine σ.argmin_eq_optimal_of_strictMonoOn (t := {v | ∀ p, ofLex v p < B}) ?_
+    fun c hc p ↦ hB c hc _
+  rw [show ⇑(σ.penalty (σ.expWeighting B)) = _ from funext (penalty_expWeighting_apply σ B)]
+  exact strictMonoOn_sum_mul_pow_rev
 
 /-! ### Weightings in an Archimedean monoid -/
 
 /-- No weighting in an Archimedean monoid selects the optimal candidates of every tableau under a
 ranking of two or more constraints ([prince-smolensky-1993]). -/
-theorem exists_argmin_ne_optimal [AddCommMonoid M] [LinearOrder M] [Archimedean M]
+theorem exists_argmin_ne_optimal [Fintype ι] [AddCommMonoid M] [LinearOrder M] [Archimedean M]
     (σ : Ranking.Enumeration ι (n + 2)) (w : ι → M) :
     ∃ T : Tableau Bool ι,
       univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) ≠ σ.optimal T univ := by
@@ -208,25 +338,8 @@ theorem exists_argmin_ne_optimal [AddCommMonoid M] [LinearOrder M] [Archimedean 
     refine hm.not_gt ⟨0, fun j hj ↦ absurd hj (Fin.not_lt_zero j), ?_⟩
     change (m • (Pi.single 1 1 : Fin (n + 2) → ℕ)) 0 < (Pi.single 0 1 : Fin (n + 2) → ℕ) 0
     simp
-  -- so the penalty is not strictly monotone
-  have hmono : ¬ StrictMono (σ.penalty w) := fun h ↦
+  exact σ.exists_argmin_ne_optimal_of_not_strictMono fun h ↦
     hlex (.comap (σ.penalty w).toAddMonoidHom h)
-  simp only [StrictMono, not_forall, not_lt] at hmono
-  obtain ⟨u, v, huv, hvu⟩ := hmono
-  -- `true` has the profile `u` and `false` the greater profile `v`, but no greater penalty
-  let T : Tableau Bool ι := fun c i ↦ ofLex (if c then u else v) (σ.symm i)
-  have hT (c : Bool) : σ.profile T c = if c then u else v :=
-    ofLex.injective (funext fun p ↦ by simp [T])
-  have hpen (c : Bool) :
-      Fintype.linearCombination ℕ w (T c) = σ.penalty w (if c then u else v) := by
-    rw [← penalty_profile σ w T c, hT]
-  refine ⟨T, fun h ↦ ?_⟩
-  have hF : false ∈ univ.argmin fun c ↦ Fintype.linearCombination ℕ w (T c) :=
-    mem_argmin.2 ⟨mem_univ _, fun b _ ↦ by cases b <;> simp [hpen, hvu]⟩
-  rw [h, mem_optimal_iff] at hF
-  exact (hF.2 true (mem_univ _)).not_gt (by simpa [hT] using huv)
-
-end Fintype
 
 end Ranking.Enumeration
 
