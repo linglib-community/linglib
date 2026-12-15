@@ -93,9 +93,7 @@ end Syllable
 
 /-! ### Yields -/
 
-/-- A *yield* is the string of syllable weights of a prosodic structure, the unparsed input or
-    the leaves of a prosodic `Tree`. Unlike a prosodic word, which is a headed constituent, a
-    yield has no head and no constituency. -/
+/-- A *yield* is the string of weights of a string of syllables. -/
 abbrev Yield := List Syllable.Weight
 
 namespace Yield

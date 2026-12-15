@@ -54,20 +54,20 @@ namespace Prosody
 
 open OptimalityTheory
 
-variable {M : Type*} {α : List (NonemptyInterval ℕ)} {π : Level}
-  {t : RoseTree (Label Level M)}
+variable {α : List (NonemptyInterval ℕ)} {π : Level}
+  {t : Tree}
 
 /-- **Match(α, π)** ([selkirk-2011]): one violation for each span of the syntactic family `α`
 that is the span of no `π`-node. -/
 def syntaxProsodyMatch (α : List (NonemptyInterval ℕ)) (π : Level) :
-    Constraint (RoseTree (Label Level M)) :=
+    Constraint (Tree) :=
   fun t ↦ (Correspondence.ofSpans (edgesCoincide .left .left ⊓ edgesCoincide .right .right) α.get
     (levelSpans π t).get).maxViol
 
 /-- **Match(π, α)** ([selkirk-2011]): one violation for each `π`-node whose span is the span of no
 constituent of the syntactic family `α`. -/
 def prosodySyntaxMatch (π : Level) (α : List (NonemptyInterval ℕ)) :
-    Constraint (RoseTree (Label Level M)) :=
+    Constraint (Tree) :=
   fun t ↦ (Correspondence.ofSpans (edgesCoincide .left .left ⊓ edgesCoincide .right .right) α.get
     (levelSpans π t).get).depViol
 

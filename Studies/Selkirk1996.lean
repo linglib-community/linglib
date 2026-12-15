@@ -50,10 +50,10 @@ open Prosody OptimalityTheory
 /-! ### The four structures -/
 
 /-- A weak function word, a stressless syllable heading no foot. -/
-def fnc : Tree := .σ 1
+def fnc : Tree := .σ
 
 /-- The foot of the lexical word. -/
-def foot : Tree := .ft [.σ 2]
+def foot : Tree := .ft [.σ]
 
 /-- The lexical word, a prosodic word over its foot. -/
 def lex : Tree := .om [foot]
@@ -123,7 +123,7 @@ theorem violations (c : Con) :
 
 -- (14): a function word in isolation is footed, and its structure is strictly layered.
 theorem isStrictlyLayered_isolation :
-    IsStrictlyLayered (Tree.iota [.ph [.om [.ft [.σ 2]]]]) := by decide
+    IsStrictlyLayered (Tree.iota [.ph [.om [.ft [.σ]]]]) := by decide
 
 /-! ### Rankings -/
 

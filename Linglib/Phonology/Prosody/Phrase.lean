@@ -27,14 +27,14 @@ words, and an intonational phrase with neither a sequence of phonological phrase
 
 namespace Prosody
 
-variable {M : Type*} {t c : RoseTree (Label Level M)}
+variable {t c : Tree}
 
 /-- A well-formed phonological phrase is a licensed tree rooted in a φ-node: a φ over nodes of
 level at most φ. -/
-abbrev IsPhrase : RoseTree (Label Level M) → Prop := IsConstituent .ph
+abbrev IsPhrase : Tree → Prop := IsConstituent .ph
 
 /-- A well-formed intonational phrase, or utterance, is a licensed tree rooted in an ι-node. -/
-abbrev IsUtterance : RoseTree (Label Level M) → Prop := IsConstituent .iota
+abbrev IsUtterance : Tree → Prop := IsConstituent .iota
 
 /-- The daughters of a phonological phrase that satisfies Exhaustivity and Nonrecursivity at φ
 are prosodic words. -/
