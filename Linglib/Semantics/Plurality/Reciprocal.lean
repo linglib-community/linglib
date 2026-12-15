@@ -3,7 +3,6 @@ module
 public import Mathlib.Data.Finset.Pairwise
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Data.Set.Functor
 public import Linglib.Core.Order.SupClosed
 public import Linglib.Core.ModelTheory.Graph
 
@@ -45,8 +44,6 @@ that Beck orders by entailment.
   `Reciprocal.oneWayWeakReciprocity_iff`: the relativizations stated over the members of `X`.
 * `Reciprocal.IntermediateReciprocity.weak`, `Reciprocal.PartitionedStrongReciprocity.weak`:
   Weak Reciprocity follows from the intermediate and the partitioned schemes.
-* `Reciprocal.weakReciprocity_iff_liftRel`: Weak Reciprocity is the cumulation `Set.LiftRel` of
-  `R` with non-identity conjoined in.
 
 ## References
 
@@ -463,18 +460,14 @@ end Separation
 /-! ### Weak Reciprocity -/
 
 /-- Weak Reciprocity ([langendoen-1978]) holds when every member of `X` is `R`-related to another
-member, and another member is `R`-related to it. -/
+member, and another member is `R`-related to it. It is the coverage form of `**` applied to `R` with
+non-identity conjoined in, the bivalent common ground of [beck-2001] and [sternefeld-1998]. -/
 def WeakReciprocity (R : α → α → Prop) (X : Finset α) : Prop :=
   (∀ x ∈ X, ∃ y ∈ X, R x y ∧ x ≠ y) ∧ ∀ y ∈ X, ∃ x ∈ X, R x y ∧ x ≠ y
 
 instance [DecidableEq α] (R : α → α → Prop) [DecidableRel R] (X : Finset α) :
     Decidable (WeakReciprocity R X) :=
   inferInstanceAs (Decidable (_ ∧ _))
-
-/-- Weak Reciprocity is `**` of the relation with non-identity conjoined into it, in the coverage
-form `Set.LiftRel`, the bivalent common ground of [beck-2001] and [sternefeld-1998]. -/
-theorem weakReciprocity_iff_liftRel (R : α → α → Prop) (X : Finset α) :
-    WeakReciprocity R X ↔ Set.LiftRel (fun a b ↦ R a b ∧ a ≠ b) ↑X ↑X := Iff.rfl
 
 theorem weakReciprocity_pair [DecidableEq α] {a b : α} :
     WeakReciprocity R {a, b} ↔ a ≠ b ∧ R a b ∧ R b a := by

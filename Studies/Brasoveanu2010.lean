@@ -643,7 +643,7 @@ theorem exists_courtAt₂_output (hc : ∃ c, M.convention c) {f : E → E}
       rw [hCc c hc] at hO'
       simp only [mem_comp_test] at hO'
       obtain ⟨⟨⟨hi₄, w', hw'⟩, -⟩, -⟩ := hO'
-      obtain ⟨_, rfl, e, rfl⟩ := hi₄.2 o ho
+      obtain ⟨_, rfl, e, rfl⟩ := hi₄.2 ho
       rcases e.eq_none_or_eq_some with rfl | ⟨b, rfl⟩
       · exact .inl (by simp [← Part.bot_eq_none])
       · have hb : b ∈ value Dref.u₄ O' := ⟨_, ho, by simp⟩

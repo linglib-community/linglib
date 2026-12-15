@@ -1,8 +1,8 @@
 module
 
 public import Linglib.Core.Relation.SetRel
-public import Linglib.Core.Data.Set.Functor
 public import Mathlib.Algebra.GroupWithZero.Defs
+public import Mathlib.Data.Set.Lattice.Image
 public import Mathlib.Order.Minimal
 public import Mathlib.Tactic.TypeStar
 public import Mathlib.Tactic.ByContra
@@ -22,8 +22,6 @@ logic gives a formula such a relation between assignments.
 * `Update.IsTest`: updates that never change the state.
 * `Update.Fixes f D`: no transition of `D` changes the value of `f`.
 * `Update.maxBy`: the outputs of an update at which a valuation is locally maximal.
-* `Update.cumul`: the cumulative lift of an update to plural states, `Set.LiftRel` of its
-  relation.
 
 ## Main results
 
@@ -52,8 +50,6 @@ functions on whole information states in `ContextChange.lean`.
 * [J. Groenendijk and M. Stokhof, *Dynamic Predicate Logic*][groenendijk-stokhof-1991]
 * [H. Kamp and U. Reyle, *From Discourse to Logic*][kamp-reyle-1993]
 * [R. Muskens, *Combining Montague Semantics and Discourse Representation*][muskens-1996]
-* [A. Brasoveanu, *Decomposing Modal Quantification*][brasoveanu-2010]
-* [S. Beck and U. Sauerland, *Cumulation Is Needed: A Reply to Winter (2000)*][beck-sauerland-2000]
 -/
 
 @[expose] public section
@@ -274,53 +270,6 @@ theorem maxBy_eq_self {α : Type*} [Preorder α] {f : S → α} (h : Fixes f D) 
   ext ⟨i, j⟩
   refine ⟨And.left, fun hD ↦ ⟨hD, fun k hk _ ↦ ?_⟩⟩
   rw [← h hD, ← h hk]
-
-/-!
-### The plural lift
-
-A plural state is a set of states, its rows. An update of single states lifts to plural states
-cumulatively.
--/
-
-variable {I J : Set S}
-
-/-- The **cumulative lift** of an update relates two plural states when every row of the input has a
-successor under the update among the rows of the output, and every row of the output a predecessor
-among the rows of the input. It is Brasoveanu's lift ([brasoveanu-2010] (18)), and cumulation in the
-sense of [beck-sauerland-2000]. -/
-def cumul (D : Update S) : Update (Set S) := {(I, J) | Set.LiftRel (· ~[D] ·) I J}
-
-theorem mem_cumul : I ~[cumul D] J ↔ Set.LiftRel (· ~[D] ·) I J := Iff.rfl
-
-theorem cumul_id : cumul (SetRel.id : Update S) = SetRel.id := by
-  ext ⟨I, J⟩
-  exact Set.liftRel_eq
-
-theorem cumul_comp (D₁ D₂ : Update S) : cumul (D₁ ○ D₂) = cumul D₁ ○ cumul D₂ := by
-  ext ⟨I, J⟩
-  exact Set.liftRel_comp
-
-theorem cumul_mono (h : D₁ ⊆ D₂) : cumul D₁ ⊆ cumul D₂ :=
-  fun _ hp ↦ Set.LiftRel.imp (fun hD ↦ h hD) hp
-
-/-- The cumulative lift of a test is the test that every row of the plural state satisfies the
-condition ([brasoveanu-2010] (22)). -/
-theorem cumul_test (C : Condition S) : cumul (test C) = test {I | I ⊆ C} := by
-  ext ⟨I, J⟩
-  simp only [cumul, Set.LiftRel, test, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    have hIJ : I ⊆ J := fun i hi ↦ by obtain ⟨j, hj, rfl, -⟩ := h₁ i hi; exact hj
-    have hJI : J ⊆ I := fun j hj ↦ by obtain ⟨i, hi, rfl, -⟩ := h₂ j hj; exact hi
-    refine ⟨Set.Subset.antisymm hIJ hJI, fun i hi ↦ ?_⟩
-    obtain ⟨j, -, rfl, hC⟩ := h₁ i (hJI hi)
-    exact hC
-  · rintro ⟨rfl, hC⟩
-    exact ⟨fun i hi ↦ ⟨i, hi, rfl, hC hi⟩, fun j hj ↦ ⟨j, hj, rfl, hC hj⟩⟩
-
-/-- The cumulative lift of an update that fixes `f` fixes the image of a plural state under `f`. -/
-theorem Fixes.cumul {α : Type*} {f : S → α} (h : Fixes f D) : Fixes (f '' ·) (cumul D) :=
-  fun _ _ hIJ ↦ Set.liftRel_iff_image_eq.1 (hIJ.imp fun hij ↦ h hij)
 
 end Update
 

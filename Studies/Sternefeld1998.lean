@@ -77,7 +77,8 @@ variable [DecidableEq α] [DecidableEq β]
 
 -- (2b), (26a)
 theorem cumulation_map_iff (R : α → β → Prop) {A : Finset α} (hA : A.Nonempty) (B : Finset β) :
-    Cumulation (Relation.Map R ({·}) ({·})) A B ↔ Set.LiftRel R ↑A ↑B :=
+    Cumulation (Relation.Map R ({·}) ({·})) A B ↔
+      (∀ a ∈ A, ∃ b ∈ B, R a b) ∧ ∀ b ∈ B, ∃ a ∈ A, R a b :=
   (cumulation_map_singleton R A B).trans (and_iff_right hA)
 
 /-- Weak reciprocity (6), (26b): the reciprocal NP denotes the others, and non-identity is
@@ -89,7 +90,7 @@ def WR (R : Finset α → Finset α → Prop) (A : Finset α) : Prop :=
 theorem wr_of_weakReciprocity {R : Finset α → Finset α → Prop} {A : Finset α}
     (hA : A.Nonempty) (h : WeakReciprocity (fun a b ↦ R {a} {b}) A) : WR R A := by
   have := (cumulation_map_singleton (fun a b ↦ R {a} {b} ∧ a ≠ b) A A).2
-    ⟨hA, (weakReciprocity_iff_liftRel _ _).1 h⟩
+    ⟨hA, h⟩
   refine this.mono ?_
   rintro x y ⟨a, b, ⟨hab, hne⟩, rfl, rfl⟩
   exact ⟨hab, Finset.singleton_injective.ne hne⟩
@@ -105,8 +106,8 @@ theorem wr_map_iff (R : α → α → Prop) {A : Finset α} (hA : A.Nonempty) :
       exact ⟨a, b, ⟨hab, Finset.singleton_injective.ne_iff.1 hne⟩, rfl, rfl⟩
     · rintro ⟨a, b, ⟨hab, hne⟩, rfl, rfl⟩
       exact ⟨⟨a, b, hab, rfl, rfl⟩, Finset.singleton_injective.ne hne⟩
-  rw [WR, this, cumulation_map_singleton, and_iff_right hA,
-    weakReciprocity_iff_liftRel]
+  rw [WR, this, cumulation_map_singleton, and_iff_right hA]
+  rfl
 
 /-! ### Langendoen's model
 
