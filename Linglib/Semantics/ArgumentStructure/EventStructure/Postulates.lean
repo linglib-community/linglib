@@ -138,7 +138,7 @@ theorem EntailsMannerOfCause.diamond_cause_diamond_become_le (h : M.EntailsManne
     (hM : ∀ s ⦃e⦄, e ~[M.become] s → ∀ ⦃e'⦄, e' ~[M.become] s → e = e') :
     ◇[M.cause] (◇[M.become] p) ≤ Q :=
   (diamond_box_gc M.cause _ _).2 <| (diamond_box_gc M.become _ _).2 <| h.trans <|
-    (diamond_mono _ inf_le_right).trans (diamond_le_box_iff.2 hM _)
+    (diamond_mono _ inf_le_right).trans (diamond_le_box_self_iff.2 hM _)
 
 /-- If `p` entails the causative of an achievement and every event that causes a change into a
 `p`-state is a `Q`-event, then `Q` is the manner of the cause of `p`. -/
