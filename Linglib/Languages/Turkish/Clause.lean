@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Data.UD.Features
+public import Linglib.Syntax.Category.Verb.Form
 public import Linglib.Languages.Turkish.Morphotactics
 public import Linglib.Syntax.Clause.Chaining
 
@@ -100,7 +100,7 @@ def PersonMarked (c : Converb) : Prop := .person ≤ c.follows ∨ c = ken
 instance : DecidablePred PersonMarked := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The verb form of a converb. -/
-def verbForm (_ : Converb) : UD.VerbForm := .Conv
+def verbForm (_ : Converb) : VerbForm := .converb
 
 /-- The converbs as medial forms, neutral to switch-reference. -/
 instance : MedialForm Converb where

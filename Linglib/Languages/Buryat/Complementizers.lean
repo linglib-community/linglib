@@ -54,7 +54,7 @@ participle — two axes, two fields. -/
 def aasha : Complementizer where
   morphs := [.suff "Aːša"]
   coding := {.nominalized}
-  verbForm := some .Part
+  verbForm := some .participle
   licenser := some .nominal
 
 /-- *-žA* — imperfective converb ([skribnik-2003]); appears next to
@@ -62,7 +62,7 @@ verbs, also in analytical verb forms and sentential adjuncts (ex. 30). -/
 def zha : Complementizer where
   morphs := [.suff "žA"]
   coding := {.indicative}
-  verbForm := some .Conv
+  verbForm := some .converb
   licenser := some .verbal
 
 /-- The clause-typing inventory — closed per §4.3.1 ex. 30–32. -/

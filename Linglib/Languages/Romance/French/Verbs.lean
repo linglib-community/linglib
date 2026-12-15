@@ -90,7 +90,7 @@ def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
 
 /-- The tokens of the past participle of a verb, one in each gender and number. -/
 def Verb.participleWords (v : Verb) : List Word :=
-  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .past))
+  v.pastParticiples.words .VERB (.of (verbForm := some .participle) (participle := some .past))
 
 end French
 

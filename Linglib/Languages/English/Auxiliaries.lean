@@ -308,7 +308,7 @@ def were : Auxiliary.Form := ofCell bePreteriteForm .past .second ⟨.singular, 
 were you*, where it contrasts with the preterite *was* ([huddleston-pullum-2002] ch. 3 §1.7). -/
 def wereIrrealis : Auxiliary.Form where
   form := "were"
-  features := Features.of (number := some .singular) (verbForm := some .Fin) (mood := some .Irr)
+  features := Features.of (number := some .singular) (verbForm := some .finite) (mood := some .Irr)
 
 /-- *have*, the plain present of *have*. -/
 def have_ : Auxiliary.Form :=
@@ -361,27 +361,27 @@ form and a gerund-participle; a modal has no secondary forms ([huddleston-pullum
 /-- *be*, the plain form. -/
 def be : Auxiliary.Form where
   form := "be"
-  features := Features.of (verbForm := some .Inf)
+  features := Features.of (verbForm := some .infinitive)
 
 /-- *been*, the past participle of *be*. -/
 def been : Auxiliary.Form where
   form := "been"
-  features := Features.of (verbForm := some .Part) (tense := some .past)
+  features := Features.of (verbForm := some .participle) (participle := some .past)
 
 /-- *being*, the gerund-participle of *be*. -/
 def being : Auxiliary.Form where
   form := "being"
-  features := Features.of (verbForm := some .Part) (tense := some .present)
+  features := Features.of (verbForm := some .participle) (participle := some .present)
 
 /-- *have*, the plain form of perfect *have*. -/
 def havePlain : Auxiliary.Form where
   form := "have"
-  features := Features.of (verbForm := some .Inf)
+  features := Features.of (verbForm := some .infinitive)
 
 /-- *having*, the gerund-participle of perfect *have*. -/
 def having : Auxiliary.Form where
   form := "having"
-  features := Features.of (verbForm := some .Part) (tense := some .present)
+  features := Features.of (verbForm := some .participle) (participle := some .present)
 
 /-- The secondary forms of the auxiliaries. -/
 def secondaryForms : List Auxiliary.Form := [be, been, being, havePlain, having]
@@ -539,7 +539,7 @@ theorem canPrecede_iff : ∀ c ∈ sequence, ∀ c' ∈ sequence, c.CanPrecede c
       (c, c') ∈ [(progressive, perfect), (passive, progressive), (passive, passive)] := by
   decide
 
-theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .Fin := by
+theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .finite := by
   decide
 
 /-- In a sequence of forms each governing the next, a form of a modal is the first: the verb

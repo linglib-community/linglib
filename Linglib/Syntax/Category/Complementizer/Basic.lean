@@ -10,6 +10,7 @@ public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Clause.Marker
 public import Linglib.Syntax.Clause.Complementation
 public import Linglib.Morphology.Morph.Basic
+public import Linglib.Syntax.Category.Verb.Form
 
 /-!
 # Complementizer
@@ -70,8 +71,8 @@ consensus clause-typing axes. The subject it requires of its clause is its selec
 requires an overt accusative one ([huddleston-pullum-2002] ch. 14 §1.4.1). -/
 structure Complementizer extends Clause.Marker, Clause.Selection where
   types := if distribution.types.Nonempty then distribution.types else Finset.univ
-  /-- Verb form derived on the host (UD). -/
-  verbForm : Option UD.VerbForm := none
+  /-- The verb form of the host. -/
+  verbForm : Option VerbForm := none
   /-- Category of the adjacent licensing projection. -/
   licenser : Option Complementizer.Licenser := none
   /-- The morpheme itself carries a factive presupposition. -/
@@ -85,7 +86,7 @@ def form (c : Complementizer) : String := Morph.surface c.morphs
 
 /-- A complementizer is finite when its verb form is finite or every complement type it types
 is. -/
-def IsFinite (c : Complementizer) : Prop := c.verbForm = some .Fin ∨ ∀ k ∈ c.coding, k.IsFinite
+def IsFinite (c : Complementizer) : Prop := c.verbForm = some .finite ∨ ∀ k ∈ c.coding, k.IsFinite
 
 instance : DecidablePred IsFinite := fun c ↦
   inferInstanceAs (Decidable (_ ∨ ∀ k ∈ c.coding, _))

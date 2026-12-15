@@ -62,11 +62,10 @@ entry, English *are* of the second person and the plurals, carries no person or 
 cells it realizes are read off the paradigm that has it. The finite forms of an auxiliary in one use
 are computed from its paradigms, each form once with the agreement features that the cells it
 realizes share. The progressive and the passive of English are entered as two auxiliaries that share
-the forms of *be*, each determining one form. The participles are told apart by their tense, the
-past participle carrying the past and the present participle the present, as their names have it,
-and a gerund marks no nonfinite form here. The evidential extension belongs to the auxiliary rather
-than to the modal item, since a modal adverb with an evidential sense is a lexical means, neither an
-evidential nor a strategy.
+the forms of *be*, each determining one form. A participle carries no tense, and the participles are
+told apart by their kind. The evidential extension belongs to the auxiliary rather than to the modal
+item, since a modal adverb with an evidential sense is a lexical means, neither an evidential nor a
+strategy.
 
 ## References
 
@@ -82,18 +81,18 @@ open Tense.Form (Nonfinite)
 
 /-- The features of a finite form in a tense, and in a mood where the language marks one. -/
 def Word.Features.finite (tense : Tense) (mood : Option UD.Mood := none) : Features :=
-  .of (verbForm := some .Fin) (tense := some tense) (mood := mood)
+  .of (verbForm := some .finite) (tense := some tense) (mood := mood)
 
 /-- The nonfinite form that the features of a token mark: the infinitive, or the present or the
-past participle by its tense. -/
+past participle by its kind. -/
 def Word.Features.nonfinite (f : Features) : Option Nonfinite :=
-  match f .verbForm, f .tense with
-  | some .Inf, _ => some .infinitive
-  | some .Part, some .present => some .presentParticiple
-  | some .Part, some .past => some .pastParticiple
+  match f .verbForm, f .participle with
+  | some .infinitive, _ => some .infinitive
+  | some .participle, some .present => some .presentParticiple
+  | some .participle, some .past => some .pastParticiple
   | _, _ => none
 
-theorem Word.Features.nonfinite_eq_none_of_fin {f : Features} (h : f .verbForm = some .Fin) :
+theorem Word.Features.nonfinite_eq_none_of_fin {f : Features} (h : f .verbForm = some .finite) :
     f.nonfinite = none := by
   simp [Word.Features.nonfinite, h]
 

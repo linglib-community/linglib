@@ -109,7 +109,7 @@ def pastParticiple (v : Verb) : String :=
 /-- The token of the past participle, which does not agree. -/
 def participleWords (v : Verb) : List Word :=
   [{ form := v.pastParticiple, cat := .VERB
-     features := .of (verbForm := some .Part) (tense := some .past) }]
+     features := .of (verbForm := some .participle) (participle := some .past) }]
 
 /-- A verb is separable when it is formed with a particle. -/
 def IsSeparable (v : Verb) : Prop := ∃ p, v.formation = .particle p
@@ -354,7 +354,7 @@ a long time' ([broekhuis-corver-2026e]). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
   finite := [(.finite .present (some .Ind), auxiliaryPresent a)]
   others := match a with
-    | .have => [⟨"hebben", .of (verbForm := some .Inf)⟩]
+    | .have => [⟨"hebben", .of (verbForm := some .infinitive)⟩]
     | .be => []
   determines := .pastParticiple
 

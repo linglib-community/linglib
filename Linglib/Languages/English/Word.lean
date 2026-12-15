@@ -40,14 +40,14 @@ def Nouns.Noun.toWordSg (n : Nouns.Noun) : Word :=
 
 /-- The token features of an inflectional cell of a verb. -/
 def Verbs.Verb.Cell.features : Verbs.Verb.Cell → Features
-  | .base => Features.of (verbForm := some .Inf)
+  | .base => Features.of (verbForm := some .infinitive)
   | .thirdSg => Features.of (number := some .singular) (person := some .third)
-      (voice := some .Act) (verbForm := some .Fin) (tense := some .present)
+      (voice := some .Act) (verbForm := some .finite) (tense := some .present)
   | .plainPresent =>
-    Features.of (voice := some .Act) (verbForm := some .Fin) (tense := some .present)
-  | .past => Features.of (verbForm := some .Fin) (voice := some .Act) (tense := some .past)
-  | .pastParticiple => Features.of (verbForm := some .Part) (tense := some .past)
-  | .presentParticiple => Features.of (verbForm := some .Part) (tense := some .present)
+    Features.of (voice := some .Act) (verbForm := some .finite) (tense := some .present)
+  | .past => Features.of (verbForm := some .finite) (voice := some .Act) (tense := some .past)
+  | .pastParticiple => Features.of (verbForm := some .participle) (participle := some .past)
+  | .presentParticiple => Features.of (verbForm := some .participle) (participle := some .present)
 
 /-- The token of a verb in a cell has the entry's form there and the cell's features. -/
 def Verbs.Verb.toWord (v : Verbs.Verb) (c : Verbs.Verb.Cell) : Word :=

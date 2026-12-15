@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Data.UD.Features
+public import Linglib.Syntax.Category.Verb.Form
 public import Linglib.Syntax.Category.Verb.Tense
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -14,15 +15,17 @@ public import Linglib.Syntax.Feature.Person.Defs
 /-!
 # Token features
 
-The morphosyntactic features a word token carries: person, number, case and tense, valued in the
-analytical inventories `Person`, `Number`, `Case` and `Tense`, and gender, definiteness, pronoun
-type, possessivity, reflexivity, verb form, mood, voice and polarity, valued in the Universal
-Dependencies tags. Gender has no analytical inventory, a language's genders being its own; the other
-tag-valued features keep the tags until an analytical inventory exists. Clusivity is a feature
-beside person, valued in `Clusivity`, and the foreign-word, abbreviation and typo flags describe the
-written token rather than its morphosyntax and stay in the annotation record. A token's features
-give each feature a value or none, a partial function on the features; the Universal Dependencies
-annotation of a token is the matter of `Morphology/Word/UD.lean`.
+The morphosyntactic features a word token carries: person, number, case, tense, verb form and the
+kind of a participle, valued in the analytical inventories `Person`, `Number`, `Case`, `Tense`,
+`VerbForm` and `Participle`, and gender, definiteness, pronoun type, possessivity, reflexivity,
+mood, voice and polarity, valued in the Universal Dependencies tags. Tense is a feature of finite
+forms and the kind of a participle a feature of participles. Gender has no analytical inventory, a
+language's genders being its own; the other tag-valued features keep the tags until an analytical
+inventory exists. Clusivity is a feature beside person, valued in `Clusivity`, and the foreign-word,
+abbreviation and typo flags describe the written token rather than its morphosyntax and stay in the
+annotation record. A token's features give each feature a value or none, a partial function on the
+features; the Universal Dependencies annotation of a token is the matter of
+`Morphology/Word/UD.lean`.
 
 ## Main declarations
 
@@ -43,11 +46,12 @@ namespace Word
 /-- The morphosyntactic features of a token. -/
 inductive Feature where
   | person | clusivity | number | gender | case | definiteness | pronType | poss | reflex
-  | verbForm | tense | mood | voice | polarity
+  | verbForm | participle | tense | mood | voice | polarity
   deriving DecidableEq, Repr, Fintype
 
-/-- A feature takes its values in the analytical inventory for person, number, case and tense and
-in the Universal Dependencies tags otherwise, possessivity and reflexivity being privative. -/
+/-- A feature takes its values in the analytical inventory for person, number, case, tense, verb
+form and participle and in the Universal Dependencies tags otherwise, possessivity and reflexivity
+being privative. -/
 abbrev Feature.Value : Feature → Type
   | .person => Person
   | .clusivity => Clusivity
@@ -58,7 +62,8 @@ abbrev Feature.Value : Feature → Type
   | .pronType => UD.PronType
   | .poss => Unit
   | .reflex => Unit
-  | .verbForm => UD.VerbForm
+  | .verbForm => VerbForm
+  | .participle => Participle
   | .tense => Tense
   | .mood => UD.Mood
   | .voice => UD.Voice
@@ -78,9 +83,10 @@ def of (person : Option Person := none) (number : Option Number := none)
     (gender : Option UD.Gender := none) (case : Option Case := none)
     (definiteness : Option UD.Definite := none) (pronType : Option UD.PronType := none)
     (poss : Option Unit := none) (reflex : Option Unit := none)
-    (verbForm : Option UD.VerbForm := none) (tense : Option Tense := none)
-    (mood : Option UD.Mood := none) (voice : Option UD.Voice := none)
-    (polarity : Option UD.Polarity := none) (clusivity : Option Clusivity := none) : Features
+    (verbForm : Option VerbForm := none) (participle : Option Participle := none)
+    (tense : Option Tense := none) (mood : Option UD.Mood := none)
+    (voice : Option UD.Voice := none) (polarity : Option UD.Polarity := none)
+    (clusivity : Option Clusivity := none) : Features
   | .person => person
   | .clusivity => clusivity
   | .number => number
@@ -91,6 +97,7 @@ def of (person : Option Person := none) (number : Option Number := none)
   | .poss => poss
   | .reflex => reflex
   | .verbForm => verbForm
+  | .participle => participle
   | .tense => tense
   | .mood => mood
   | .voice => voice
@@ -99,7 +106,7 @@ def of (person : Option Person := none) (number : Option Number := none)
 instance : Repr Features where
   reprPrec f _ :=
     repr (f .person, f .clusivity, f .number, f .gender, f .case, f .definiteness, f .pronType,
-      f .poss, f .reflex, f .verbForm, f .tense, f .mood, f .voice, f .polarity)
+      f .poss, f .reflex, f .verbForm, f .participle, f .tense, f .mood, f .voice, f .polarity)
 
 /-- The token is an interrogative or relative pro-form. -/
 def IsWh (f : Features) : Prop := f .pronType = some .Int ∨ f .pronType = some .Rel

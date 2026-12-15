@@ -38,7 +38,7 @@ indicative or, under a mandative predicate, subjunctive ([huddleston-pullum-2002
 def that : Complementizer where
   morphs := [.free "that"]
   types := {.declarative}
-  verbForm := some .Fin
+  verbForm := some .finite
 
 /-- *if*, the variant of *whether* confined to finite clauses ([huddleston-pullum-2002]
 ch. 11 §5.2). -/
@@ -46,7 +46,7 @@ def if_ : Complementizer where
   morphs := [.free "if"]
   coding := {.indicative}
   types := {.polar, .alternative}
-  verbForm := some .Fin
+  verbForm := some .finite
 
 /-- *whether*, the subordinator of closed interrogatives, finite or infinitival. -/
 def whether : Complementizer where
@@ -60,7 +60,7 @@ def for_ : Complementizer where
   coding := {.infinitive}
   types := {.declarative}
   subject := {.overt (some .acc)}
-  verbForm := some .Inf
+  verbForm := some .infinitive
 
 /-- The complementizers. -/
 def complementizers : List Complementizer := [that, if_, whether, for_]

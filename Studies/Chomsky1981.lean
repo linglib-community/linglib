@@ -115,7 +115,7 @@ variable {t : Rep}
 
 /-- A position is finite, and so bears agreement, when the form of its word is finite. -/
 def IsFiniteAt (t : Rep) (p : GornAddress) : Prop :=
-  ∃ w ∈ t[p]?.bind token?, w.word.features .verbForm = some .Fin
+  ∃ w ∈ t[p]?.bind token?, w.word.features .verbForm = some .finite
 
 instance (p : GornAddress) : Decidable (IsFiniteAt t p) :=
   inferInstanceAs (Decidable (∃ _ ∈ _, _))
