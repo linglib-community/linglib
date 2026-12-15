@@ -114,12 +114,10 @@ Czech inventory with a number, gender being constant within a paradigm. -/
 abbrev CzCell : Type := Czech.Declension.Cell
 
 /-- The case of a cell of the tables. -/
-def caseOf (c : Wordlist.Cell) : Option Case :=
-  (c.features.case : Option UD.Case).bind Case.fromUD
+def caseOf (c : Wordlist.Cell) : Option Case := Word.Features.ofUD c.features .case
 
 /-- The number of a cell of the tables. -/
-def numberOf (c : Wordlist.Cell) : Option Number :=
-  (c.features.number : Option UD.Number).bind Number.fromUD
+def numberOf (c : Wordlist.Cell) : Option Number := Word.Features.ofUD c.features .number
 
 /-- The cells of the tables that a Czech content cell is: those with its case and number and no
 gender, the Sanskrit tables giving each cell a gender. -/

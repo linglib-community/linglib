@@ -11,30 +11,44 @@ public import Linglib.Morphology.Word.Features
 /-!
 # Universal Dependencies annotation of tokens
 
-Each analytical inventory of person, number and case realizes as Universal Dependencies tags
-where they exist, and each tag ingests as a value where one exists. A first person realizes with
-its clusivity, so ingestion inverts the realization of person. The annotation has no tag for
-five values of number and tags the oblique case `Acc`; the analytical inventories have no value
-for the zero and the fourth person, four tags of number and six of case. A token's features
-realize as an annotation, which leaves the written-token flags unset, and an annotation ingests
-as features, which drops them.
+The annotation guidelines say which tag a value of person, number or case is written as, so
+realization, a map from the analytical inventories to the tags, is the map the guidelines fix,
+and ingestion, from the tags back to the values, is read off it. Person realizes injectively,
+and its ingestion is the partial inverse. Clusivity realizes bijectively. Number realizes
+partially, the annotation having no tag for five values, and realization and ingestion of number
+are a partial equivalence. Every case realizes as a tag, the oblique as `Acc` and the purposive
+as `Cau`, so ingestion inverts realization away from these two. The analytical inventories have
+no value for the zero and the fourth person, four tags of number and five of case. A token's
+features realize as an annotation, which leaves the written-token flags unset, and an annotation
+ingests as features, which drops them.
 
 ## Main definitions
 
-* `Person.toUD`, `Number.toUD`, `Case.toUD`: realization as tags.
-* `Person.fromUD`, `Number.fromUD`, `Case.fromUD`: ingestion of tags.
-* `Person.toUDPEquiv`, `Number.toUDPEquiv`: realization and ingestion of person and of number,
-  partial equivalences.
+* `Person.toUD`, `Clusivity.toUD`, `Number.toUD`, `Case.toUD`: realization as tags.
+* `Person.fromUD`, `Clusivity.fromUD`, `Number.fromUD`, `Case.fromUD`: ingestion of tags.
+* `Person.toUDEmbedding`: realization of person, an embedding.
+* `Clusivity.toUDEquiv`: realization and ingestion of clusivity, an equivalence.
+* `Number.toUDPEquiv`: realization and ingestion of number, a partial equivalence.
 * `Word.Features.toUD`, `Word.Features.ofUD`: realization and ingestion of a token's
   features.
 
 ## Main results
 
-* `Person.fromUD_toUD`: ingestion after realization is the identity, clusivity included.
+* `Person.isPartialInv_fromUD`: ingestion of person is the partial inverse of realization.
+* `Case.fromUD_eq_some_iff`: a tag ingests as a case exactly when the case realizes as the tag
+  and is neither the oblique nor the purposive.
 * `Case.fromUD_toUD`: ingestion after realization is the identity except on the oblique and the
   purposive.
 * `Word.Features.ofUD_toUD`: for a token, ingestion after realization is the identity
   except at case and number.
+
+## Implementation notes
+
+The guidelines tag the oblique of a language with only a direct and an oblique case `Acc`, whose
+gloss is *accusative / oblique*, and tag the purposive `Cau`, whose gloss is *causative /
+motivative / purposive*. Ingestion returns the value each gloss names first. A row can be matched
+against a value either way: its tag ingests as the value, or the value realizes as its tag. The
+two agree except at the oblique and the purposive, where only realization matches.
 
 ## References
 
@@ -60,14 +74,13 @@ def fromUD : UD.Person → Option Person
   | .third => some .third
   | _ => none
 
-/-- Realization and ingestion of person are a partial equivalence: a person has its tag exactly
-when the tag ingests as it. -/
-def toUDPEquiv : Person ≃. UD.Person where
-  toFun p := some p.toUD
-  invFun := fromUD
-  inv p u := by cases u <;> cases p <;> decide
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro p u; cases p <;> cases u <;> decide
 
-theorem fromUD_toUD (p : Person) : fromUD p.toUD = some p := by cases p <;> rfl
+@[simp] theorem fromUD_toUD (p : Person) : fromUD p.toUD = some p := isPartialInv_fromUD.eq p
+
+/-- Realization of person, an embedding. -/
+@[simps] def toUDEmbedding : Person ↪ UD.Person := ⟨toUD, isPartialInv_fromUD.injective⟩
 
 end Person
 
@@ -209,16 +222,15 @@ def fromUD : UD.Case → Option Case
   | .Cmp => some .cmpr
   | .Cns | .Dis | .Equ | .Add | .Lat => none
 
-/-- Ingestion after realization is the identity but on the oblique, which realizes as `Acc`, the
-tag UD's guidelines give the oblique of a language with a direct and an oblique case only, and
-ingests as the accusative, and on the purposive, which realizes as `Cau`, the tag for the
-causative, motivative and purposive, and ingests as the causal. -/
+/-- Ingestion after realization returns the oblique as the accusative, the purposive as the
+causal, and every other case unchanged. -/
 theorem fromUD_toUD (c : Case) :
     fromUD c.toUD = some (if c = .obl then .acc else if c = .purp then .caus else c) := by
   cases c <;> rfl
 
-theorem toUD_fromUD {u : UD.Case} {c : Case} (h : fromUD u = some c) : c.toUD = u := by
-  cases u <;> cases h <;> rfl
+theorem fromUD_eq_some_iff {u : UD.Case} {c : Case} :
+    fromUD u = some c ↔ c.toUD = u ∧ c ≠ .obl ∧ c ≠ .purp := by
+  cases u <;> cases c <;> decide
 
 end Case
 
