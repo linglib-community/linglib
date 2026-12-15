@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Languages.Greek.StandardModern.Negation
@@ -112,7 +113,7 @@ variable {R} in
 /-- Expletive *min* conveys positive bias: the proposition is possible and its negation is not.
 A question with expletive *min* is therefore not the question of an ignorant speaker, for whom
 both are possible, (55). -/
-theorem bias_of_expletive_neg2 [IsSerial R] (h : neg2.expletive R p w) :
+theorem bias_of_expletive_neg2 [SetRel.IsSerial R] (h : neg2.expletive R p w) :
     ◇[R] p w ∧ ¬ ◇[R] pᶜ w :=
   ⟨box_D h, fun ⟨v, hv, hn⟩ ↦ hn (h v hv)⟩
 

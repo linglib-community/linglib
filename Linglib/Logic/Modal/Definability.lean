@@ -30,9 +30,15 @@ With `R` the relation of the future operators and `S` that of the past operators
 `p → □[R] ◇[S] p` and `p → □[S] ◇[R] p` are the two interaction axioms of the minimal tense logic,
 which together say that past and future run along converse relations.
 
+A normal modal system is named for the axioms it adds to K, and its frames are the relations with
+the properties those axioms define. The frames of S4 are the preorders and the frames of S5 the
+equivalence relations. The frames of the two systems of belief are named here: K45 frames are
+transitive and Euclidean, and KD45 frames are serial K45 frames. Every equivalence relation is a
+KD45 frame, so what holds of belief holds of knowledge.
+
 ## Main definitions
 
-* `ModalLogic.IsSerial`, `ModalLogic.IsEuclidean`: the frame conditions of D and 5.
+* `ModalLogic.IsK45Frame`, `ModalLogic.IsKD45Frame`: the frames of the systems K45 and KD45.
 
 ## Main results
 
@@ -43,24 +49,23 @@ which together say that past and future run along converse relations.
   `ModalLogic.box_four_iff`, `ModalLogic.box_five_iff`: the five classical correspondences.
 * `ModalLogic.box_compl_eq_iff`: Negation Swap defines the graphs of functions.
 * `ModalLogic.diamond_box_gc_iff`: `◇[S]` is left adjoint to `□[R]` iff `R.inv = S`.
-* `SetRel.isEquiv_iff`: the equivalence relations are the reflexive Euclidean relations.
 
 ## Implementation notes
 
 The frame conditions are stated as inclusions between composites of relations, as mathlib states
 reflexivity and transitivity (`SetRel.id_subset_iff`, `SetRel.isTrans_iff_comp_subset_self`), and
-the correspondences are read off them. [chellas-1980] states the schema for powers of one relation.
+the correspondences are read off them. The conditions are properties of relations and are kept with
+the relations. [chellas-1980] states the schema for powers of one relation.
 
-Reflexivity, symmetry and transitivity are mathlib's `SetRel.IsRefl`, `SetRel.IsSymm` and
-`SetRel.IsTrans`. Mathlib has seriality as `R.dom = Set.univ`, not a class, so `IsSerial` is one
-with that as a characterization. That a reflexive Euclidean relation is symmetric and transitive
-is a theorem and not an instance, since instances from several properties to one would run on
-every search for it.
+A system gets a class when instances of it are declared, as for the belief and commitment relations
+of a discourse. S4 and S5 have mathlib's `SetRel.IsPreorder` and `SetRel.IsEquiv`, and
+`SetRel.isEquiv_iff` gives the presentation of S5 by T and 5.
 
 ## References
 
 * [chellas-1980]
 * [blackburn-derijke-venema-2001]
+* [dowty-wall-peters-1981]
 * [prior-1967]
 * [goranko-2023]
 * [gabbay-shehtman-1998]
@@ -73,62 +78,11 @@ namespace ModalLogic
 
 open SetRel
 
-/-! ### Frame conditions -/
-
-/-- `R` is *serial* when every world accesses some world. -/
-class IsSerial {W' W : Type*} (R : SetRel W' W) : Prop where
-  serial : ∀ w, ∃ v, w ~[R] v
-
-theorem isSerial_iff_dom_eq_univ {W' W : Type*} {R : SetRel W' W} :
-    IsSerial R ↔ R.dom = Set.univ :=
-  ⟨fun h ↦ Set.eq_univ_of_forall h.serial, fun h ↦ ⟨fun w ↦ h.ge (Set.mem_univ w)⟩⟩
-
-theorem isSerial_iff_id_subset {W' W : Type*} {R : SetRel W' W} :
-    IsSerial R ↔ .id ⊆ R ○ R.inv :=
-  ⟨fun h ⟨w, _⟩ e ↦ e ▸ let ⟨v, hv⟩ := h.serial w; ⟨v, hv, hv⟩,
-    fun h ↦ ⟨fun w ↦ let ⟨v, hv, _⟩ := h (show (w, w) ∈ SetRel.id from rfl); ⟨v, hv⟩⟩⟩
+/-! ### The axioms along a relation -/
 
 section Frame
 
-variable {W : Type*} (R : SetRel W W)
-
-/-- `R` is *Euclidean* when any two worlds accessed from one world access each other. -/
-class IsEuclidean : Prop where
-  eucl : ∀ w v u, w ~[R] v → w ~[R] u → v ~[R] u
-
-variable {R}
-
-instance : IsEuclidean (.univ : SetRel W W) := ⟨fun _ _ _ _ _ ↦ trivial⟩
-
-theorem isEuclidean_iff_inv_comp_subset_self : IsEuclidean R ↔ R.inv ○ R ⊆ R :=
-  ⟨fun h ⟨v, u⟩ ⟨w, hwv, hwu⟩ ↦ h.eucl w v u hwv hwu, fun h ↦ ⟨fun w _ _ hv hu ↦ h ⟨w, hv, hu⟩⟩⟩
-
-/-- Reflexive relations are serial. -/
-instance (priority := 100) [R.IsRefl] : IsSerial R := ⟨fun w ↦ ⟨w, R.rfl⟩⟩
-
-/-- A composite of serial relations is serial. -/
-instance {S : SetRel W W} [IsSerial R] [IsSerial S] : IsSerial (R ○ S) where
-  serial w := let ⟨v, hv⟩ := IsSerial.serial (R := R) w; let ⟨u, hu⟩ := IsSerial.serial (R := S) v
-    ⟨u, v, hv, hu⟩
-
-/-- Symmetric and transitive implies Euclidean. -/
-instance (priority := 100) [R.IsSymm] [R.IsTrans] : IsEuclidean R where
-  eucl _ _ _ hwv hwu := R.trans (R.symm hwv) hwu
-
-variable (R) in
-/-- A reflexive Euclidean relation is an equivalence relation, the frames of S5 in the
-presentation by T and 5. -/
-theorem _root_.SetRel.IsEquiv.of_isRefl_of_isEuclidean [R.IsRefl] [IsEuclidean R] : R.IsEquiv where
-  symm w v h := IsEuclidean.eucl w v w h R.rfl
-  trans w v u hwv hvu := IsEuclidean.eucl v w u (IsEuclidean.eucl w v w hwv R.rfl) hvu
-
-/-- The equivalence relations are the reflexive Euclidean relations. -/
-theorem _root_.SetRel.isEquiv_iff : R.IsEquiv ↔ R.IsRefl ∧ IsEuclidean R :=
-  ⟨fun _ ↦ ⟨inferInstance, inferInstance⟩, fun ⟨_, _⟩ ↦ .of_isRefl_of_isEuclidean R⟩
-
-/-! ### Axiom correspondence -/
-
-variable {p q : W → Prop} {w : W}
+variable {W : Type*} {R : SetRel W W} {p q : W → Prop} {w : W}
 
 theorem box_K (hpq : □[R] (fun v ↦ p v → q v) w) (hp : □[R] p w) : □[R] q w :=
   fun v hwv ↦ hpq v hwv (hp v hwv)
@@ -137,11 +91,6 @@ theorem box_T [R.IsRefl] (h : □[R] p w) : p w := h w R.rfl
 
 theorem box_D [IsSerial R] (h : □[R] p w) : ◇[R] p w :=
   let ⟨v, hwv⟩ := IsSerial.serial (R := R) w; ⟨v, hwv, h v hwv⟩
-
-theorem disjoint_core_compl {s : Set W} [IsSerial R] : Disjoint (R.core s) (R.core sᶜ) :=
-  Set.disjoint_left.2 fun w h h' ↦
-    let ⟨_, hv⟩ := IsSerial.serial (R := R) w
-    h' hv (h hv)
 
 theorem box_B [R.IsSymm] (h : p w) : □[R] (◇[R] p) w := fun _ hwv ↦ ⟨w, R.symm hwv, h⟩
 
@@ -348,5 +297,26 @@ theorem diamond_box_gc_iff : GaloisConnection (Diamond S) (Box R) ↔ R.inv = S 
   exact funext fun _ ↦ (diamond_box_gc R.inv).l_unique h fun _ ↦ rfl
 
 end Pair
+
+/-! ### The frames of K45 and KD45 -/
+
+section Systems
+
+variable {W : Type*} (R : SetRel W W)
+
+/-- `R` is a *K45 frame* when it is transitive and Euclidean. -/
+class IsK45Frame : Prop extends R.IsTrans, IsEuclidean R
+
+/-- `R` is a *KD45 frame* when it is serial, transitive and Euclidean. -/
+class IsKD45Frame : Prop extends IsK45Frame R, IsSerial R
+
+/-- An equivalence relation is a KD45 frame. -/
+instance (priority := 100) IsKD45Frame.of_isEquiv [R.IsEquiv] : IsKD45Frame R where
+
+theorem diamond_box_iff [IsKD45Frame R] {p : W → Prop} {w : W} :
+    ◇[R] (□[R] p) w ↔ □[R] p w :=
+  ⟨box_of_diamond_box, diamond_box_of_box⟩
+
+end Systems
 
 end ModalLogic

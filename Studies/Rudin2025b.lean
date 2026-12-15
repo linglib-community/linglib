@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Discourse.Table.Basic
 public import Linglib.Discourse.SpeechAct.Role
 public import Linglib.Data.Examples.Rudin2025b

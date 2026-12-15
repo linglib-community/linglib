@@ -523,7 +523,7 @@ theorem falsumCz_eq_false_iff :
   simp [falsumCz]
 
 -- belief in the prejacent suffices for the presupposition of epistemic possibility
-theorem falsumCz_ne_undefined_of_box [ModalLogic.IsSerial epi] (h : □[epi] (· ∈ p) w) :
+theorem falsumCz_ne_undefined_of_box [SetRel.IsSerial epi] (h : □[epi] (· ∈ p) w) :
     falsumCz epi cg p w ≠ .undefined := by
   have ⟨v, hv, hp⟩ := ModalLogic.box_D h
   exact fun hu ↦ falsumCz_eq_undefined_iff.1 hu v hv hp
@@ -545,12 +545,12 @@ open scoped SetRel in
 /-- The Czech FALSUM is defined at a world exactly when the bias of its bearer's beliefs there is
 one with which Table 2 lists the interrogative negative question. -/
 theorem falsumCz_ne_undefined_iff_bias_mem {W : Type*} {epi : SetRel W W}
-    [ModalLogic.IsSerial epi] {cg : W → Filter W} {p : Set W} {w : W} :
+    [SetRel.IsSerial epi] {cg : W → Filter W} {p : Set W} {w : W} :
     falsumCz epi cg p w ≠ .undefined ↔
       (Filter.principal {v | w ~[epi] v}).bias p ∈
         (distribution czechForms .interNPQ).image Prod.snd := by
   have : (Filter.principal {v | w ~[epi] v}).NeBot :=
-    Filter.principal_neBot_iff.2 (ModalLogic.IsSerial.serial (R := epi) w)
+    Filter.principal_neBot_iff.2 (SetRel.IsSerial.serial (R := epi) w)
   rw [image_snd_distribution_interNPQ, bias_mem_minus_iff, Ne, falsumCz_eq_undefined_iff]
   rfl
 

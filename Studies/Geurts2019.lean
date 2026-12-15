@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
-public import Linglib.Logic.Modal.Definability
+public import Linglib.Core.Relation.SetRel
 
 /-!
 # Geurts (2019): Communication as commitment sharing
@@ -39,7 +39,7 @@ private commitment being a belief or an intention.
 namespace Geurts2019
 
 open Commitment
-open ModalLogic (IsSerial)
+open SetRel (IsSerial)
 open scoped SetRel
 
 variable {A W : Type*} (O : A × A → SetRel W W) (a b c : A) (p : Set W)
