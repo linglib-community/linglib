@@ -151,7 +151,7 @@ def ofWordHom : FreeMonoid (F → Option β) →* AR (Tiers N F β) := FreeMonoi
   FreeMonoid.lift_ofList _ _
 
 theorem noCrossing_ofSpec (s : F → Option β) : (ofSpec node s).NoCrossing :=
-  fun t' _ ↦ AR.isNonCrossing_lines_iff.2 fun p _ p' _ _ h₂ hlt ↦ by
+  fun t' _ ↦ AR.isChain_lines_iff.2 fun p _ p' _ _ h₂ hlt ↦ by
     have h : p' < (tierWord node s t').length := h₂.lt_left
     have := length_tierWord_le_one node s t'
     omega

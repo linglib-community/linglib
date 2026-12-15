@@ -513,8 +513,8 @@ theorem scanningCode_eq_iff (hX : X.NoCrossing) (hY : Y.NoCrossing) (hXi : X.wor
   have hXi' := List.length_pos_iff.2 hXi
   have hXj' := List.length_pos_iff.2 hXj
   refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂, h₃⟩ ↦ ?_⟩
-  · obtain ⟨h₁, h₂, h₃⟩ := scanFrom_inj (isNonCrossing_lines_iff.1 (hX i j))
-      (isNonCrossing_lines_iff.1 (hY i j)) (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩)
+  · obtain ⟨h₁, h₂, h₃⟩ := scanFrom_inj (isChain_lines_iff.1 (hX i j))
+      (isChain_lines_iff.1 (hY i j)) (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩)
       (fun _ _ h ↦ ⟨h.lt_left, h.lt_right⟩) hXi' hXj' (List.length_pos_iff.2 hYi)
       (List.length_pos_iff.2 hYj) h
     exact ⟨h₁, h₂, fun p q ↦ h₃ p q (Nat.zero_le _) (Nat.zero_le _)⟩
@@ -567,7 +567,7 @@ theorem not_forall_scanningCode_mul [DecidableEq ι] (hij : i ≠ j) (a : τ i) 
       List.length_cons, List.length_nil]
     simp only [hij, hij.symm, ne_eq, not_false_eq_true, true_and, false_and, or_false]
     omega
-  have hEnc : E.NoCrossing := fun i' j' ↦ isNonCrossing_lines_iff.2 fun p q p' q' h h' hlt ↦ by
+  have hEnc : E.NoCrossing := fun i' j' ↦ isChain_lines_iff.2 fun p q p' q' h h' hlt ↦ by
     simp only [E, link_fromRel] at h h'
     grind
   have h1 : E.scanningCode i j = scanFrom 2 2 (fun p q ↦ p = 1 ∧ q = 0) 0 0 := by

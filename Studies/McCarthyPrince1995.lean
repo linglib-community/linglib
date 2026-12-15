@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.McCarthyPrince1995
 public import Linglib.Languages.Akan.Phonology
+public import Linglib.Phonology.Autosegmental.Basic
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Typology
@@ -32,6 +33,11 @@ next syllable, as in *kɛsɪ*. A ranking that palatalizes leaves the reduplicant
 unpalatalized exactly when it blocks palatalization in *kɛsɪ* and has IDENT-BR dominate PAL
 (`Akan.underapplication_iff`), and under such a ranking the outputs are the forms the paper
 judges acceptable (`Akan.judgments`).
+
+The paper takes autosegmental association to be a special case of correspondence, with LINEARITY
+the analogue of the prohibition on crossing lines. The lines between two tiers are a
+correspondence between their positions, and a representation obeys the No-Crossing Constraint
+exactly when each of these correspondences satisfies LINEARITY.
 
 ## Implementation notes
 
@@ -119,6 +125,14 @@ example : (map ['x', 'y'] ['x', 'y', 'z'] [(0, 0), (1, 1)]).contigOViol .lhs .rh
 /-- Deleting the final segment keeps the left edges in correspondence and not the right. -/
 example : (map ['x', 'y', 'z'] ['x', 'y'] [(0, 0), (1, 1)]).anchorLViol .lhs .rhs = 0 ∧
     (map ['x', 'y', 'z'] ['x', 'y'] [(0, 0), (1, 1)]).anchorRViol .lhs .rhs = 1 := by decide
+
+/-! ### Association as correspondence -/
+
+/-- The No-Crossing Constraint is LINEARITY on the association lines between any two tiers. -/
+theorem noCrossing_iff_linearityViol_eq_zero {ι : Type*} {τ : ι → Type*}
+    (X : Autosegmental.AR τ) :
+    X.NoCrossing ↔ ∀ i j, Correspondence.linearityViol (X.lines i j) = 0 :=
+  forall₂_congr fun i j ↦ (Correspondence.linearityViol_eq_zero_iff (X.lines i j)).symm
 
 /-! ### Outputs of the basic model -/
 

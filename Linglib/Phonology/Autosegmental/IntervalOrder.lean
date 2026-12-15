@@ -32,7 +32,7 @@ that overlaps two slots overlaps every slot between them, whether or not a line 
 
 ## Main results
 
-* `IsNonCrossing.of_intervals`: overlaps of intervals placed in tier order are non-crossing.
+* `isChain_of_overlaps`: overlaps of intervals placed in tier order are non-crossing.
 * `AR.IsReading.noCrossing`: a reading whose relation joins no two precedences crosswise obeys
   the NCC.
 * `AR.hasIntervalOrder_iff_exists_isReading`: a representation has an interval order exactly
@@ -77,14 +77,14 @@ open NonemptyInterval
 
 section Intervals
 
-variable {ι κ T : Type*} [Preorder ι] [LinearOrder κ] [LinearOrder T] {R : SetRel ι κ}
+variable {ι κ T : Type*} [LinearOrder ι] [LinearOrder κ] [LinearOrder T] {R : Set (ι × κ)}
 
 /-- A relation whose pairs are overlaps of intervals placed in tier order is non-crossing
 ([sagey-1988]'s derivation of the No-Crossing Constraint). -/
-theorem IsNonCrossing.of_intervals {I : ι → NonemptyInterval T} {J : κ → NonemptyInterval T}
+theorem isChain_of_overlaps {I : ι → NonemptyInterval T} {J : κ → NonemptyInterval T}
     (hI : ∀ ⦃a b⦄, a < b → (I a).Precedes (I b)) (hJ : ∀ ⦃a b⦄, a < b → (J a).Precedes (J b))
-    (hR : ∀ x ∈ R, (I x.1).Overlaps (J x.2)) : IsNonCrossing R := by
-  intro x hx y hy hlt
+    (hR : ∀ x ∈ R, (I x.1).Overlaps (J x.2)) : IsChain (· ≤ ·) R := by
+  refine isChain_iff_monovaryOn.2 fun x hx y hy hlt ↦ ?_
   by_contra! hgt
   rcases IsIntervalOrder.two_plus_two (hI hlt) (hJ hgt) with h | h
   exacts [Precedes.not_overlaps h (hR x hx), Precedes.not_overlaps h (overlaps_symm (hR y hy))]
@@ -120,7 +120,7 @@ theorem IsReading.mono (h : X.IsReading prec ov I) (hov : ∀ ⦃a b⦄, ov a b 
 crosswise. -/
 theorem IsReading.noCrossing (h : X.IsReading prec ov I)
     (hc : ∀ ⦃w x y z⦄, prec w x → prec y z → ov w z → ov x y → False) : X.NoCrossing :=
-  fun i j ↦ isNonCrossing_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
+  fun i j ↦ isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
     by_contra! hgt
     exact hc (h.prec_of_lt i (show (⟨p, h₁.lt_left⟩ : Fin _) < ⟨p', h₂.lt_left⟩ from hlt))
       (h.prec_of_lt j (show (⟨q', h₂.lt_right⟩ : Fin _) < ⟨q, h₁.lt_right⟩ from hgt))
@@ -248,7 +248,8 @@ private theorem Placed.insert [Fintype ι] {G : SimpleGraph ι} (hX : X.assoc �
       obtain ⟨-, hw, p, hp, hpw⟩ := Finset.mem_filter.1 hw
       obtain ⟨j, r⟩ := w; obtain ⟨_, r'⟩ := v
       obtain rfl : j = _ := hℓ hw hv (hX hpw) (hX hqv)
-      obtain hlt | rfl := (show r ≤ r' from @hNC ℓ j (p, r) hpw (q, r') hqv hp).lt_or_eq
+      obtain hlt | rfl := (show r ≤ r' from
+        isChain_lines_iff.1 (hNC ℓ j) hpw hqv hp).lt_or_eq
       exacts [WithBot.coe_le_coe.2 ((I _).fst_le_snd.trans_lt (hI j hw hlt)).le, le_rfl]
     simp only [J, (fst_ne_of_adj hqv).symm, ↓reduceIte]
     exact ⟨lex_le (hM.trans (WithBot.coe_le_coe.2 (I v).fst_le_snd)) q.2.le,

@@ -197,7 +197,7 @@ theorem Position.word_rootNode_ne_nil_iff : p.word .rootNode ≠ [] ↔ p.melody
   rcases h : p.melody with _ | m <;> simp [Position.word, h]
 
 theorem noCrossing_ofPosition (p : Position) : (ofPosition p).NoCrossing :=
-  fun t' _ ↦ AR.isNonCrossing_lines_iff.2 fun q _ q' _ _ h₂ hlt ↦ by
+  fun t' _ ↦ AR.isChain_lines_iff.2 fun q _ q' _ _ h₂ hlt ↦ by
     have h : q' < (p.word t').length := h₂.lt_left
     have := p.length_word_le_one t'
     omega

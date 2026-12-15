@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Order.Monotone.Monovary
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Basic
 public import Mathlib.Order.Hom.Set
 public import Mathlib.Order.Interval.Set.OrdConnected
@@ -13,8 +14,9 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 # LINEARITY, CONTIGUITY and ANCHORING
 
 The faithfulness constraints that read the order of the positions. LINEARITY requires a
-correspondence to preserve precedence (`Correspondence.linearityViol_eq_zero_iff`), CONTIGUITY
-that its domain or its range be an interval (`Correspondence.contigIViol_eq_zero_iff`,
+correspondence to preserve precedence, so that its pairs are a chain in the product order
+(`Correspondence.linearityViol_eq_zero_iff`), CONTIGUITY that its domain or its range be an interval
+(`Correspondence.contigIViol_eq_zero_iff`,
 `Correspondence.contigOViol_eq_zero_iff`), and ANCHORING that the first or the last positions of
 the two structures correspond. A correspondence that violates none of MAX, DEP, INTEGRITY,
 UNIFORMITY and LINEARITY is the graph of an order isomorphism
@@ -53,15 +55,26 @@ variable [LinearOrder ι] [LinearOrder κ]
 def linearityViol (R : Correspondence ι κ) : ℕ :=
   ((R ×ˢ R).filter fun xy ↦ xy.1.1 < xy.2.1 ∧ xy.2.2 < xy.1.2).card
 
+/-- A correspondence satisfies LINEARITY exactly when its pairs are totally ordered
+componentwise. -/
 theorem linearityViol_eq_zero_iff (R : Correspondence ι κ) :
-    R.linearityViol = 0 ↔ ∀ ⦃i j⦄, i ~[R.rel] j → ∀ ⦃i' j'⦄, i' ~[R.rel] j' → i < i' → j ≤ j' := by
-  simp only [linearityViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_product,
-    and_imp, not_and, not_lt, Prod.forall, mem_rel]
-  exact ⟨fun h i j hij i' j' hij' ↦ h i j i' j' hij hij', fun h i j i' j' hij hij' ↦ h hij hij'⟩
+    R.linearityViol = 0 ↔ IsChain (· ≤ ·) R.rel := by
+  rw [isChain_iff_monovaryOn, linearityViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  simp only [Finset.mem_product, not_and, not_lt]
+  exact ⟨fun h _ ha _ hb ↦ h (x := (_, _)) ⟨ha, hb⟩, fun h _ hab ↦ h hab.1 hab.2⟩
 
-theorem linearityViol_eq_zero_of_graph {R : Correspondence ι κ} {f : ι → κ}
-    (hf : R.rel = Function.graph f) (hmono : Monotone f) : R.linearityViol = 0 :=
-  R.linearityViol_eq_zero_iff.2 <| hf ▸ fun _ _ h _ _ h' hlt ↦ h ▸ h' ▸ hmono hlt.le
+/-- LINEARITY counts the same inversions from either string. -/
+@[simp] theorem linearityViol_inv (R : Correspondence ι κ) :
+    R.inv.linearityViol = R.linearityViol :=
+  Finset.card_bij' (fun x _ ↦ (x.2.swap, x.1.swap)) (fun x _ ↦ (x.2.swap, x.1.swap))
+    (by simp +contextual) (by simp +contextual) (by simp) (by simp)
+
+/-- The correspondence of a map satisfies LINEARITY exactly when the map is monotone. -/
+theorem linearityViol_eq_zero_iff_of_graph {R : Correspondence ι κ} {f : ι → κ}
+    (hf : R.rel = Function.graph f) : R.linearityViol = 0 ↔ Monotone f := by
+  rw [linearityViol_eq_zero_iff, hf, isChain_iff_monovaryOn, monotone_iff_forall_lt]
+  exact ⟨fun h i i' hlt ↦ h (i := (i, f i)) rfl (j := (i', f i')) rfl hlt,
+    fun h ⟨_, _⟩ hi ⟨_, _⟩ hi' hlt ↦ hi ▸ hi' ▸ h hlt⟩
 
 end Linearity
 
@@ -159,9 +172,8 @@ theorem exists_orderEmbedding_rel_eq_graph (hmax : R.maxViol = 0) (hint : R.inte
     ∃ f : ι ↪o κ, R.rel = Function.graph f := by
   obtain ⟨f, hf⟩ := exists_rel_eq_graph hmax hint
   rw [uniformityViol_eq_zero_iff, hf] at huni
-  rw [linearityViol_eq_zero_iff, hf] at hlin
-  exact ⟨.ofStrictMono f fun a b hab ↦
-    (hlin rfl rfl hab).lt_of_ne fun h ↦ hab.ne (huni h rfl), hf⟩
+  exact ⟨.ofStrictMono f <| ((linearityViol_eq_zero_iff_of_graph hf).1 hlin).strictMono_of_injective
+    fun _ _ h ↦ huni h rfl, hf⟩
 
 /-- A correspondence is faithful exactly when it is the graph of an order isomorphism between
 the positions of the two strings. -/
@@ -175,13 +187,11 @@ theorem isFaithful_iff_exists_orderIso :
   · rintro ⟨e, he⟩
     exact ⟨maxViol_eq_zero_of_graph he, depViol_eq_zero_of_graph he e.surjective,
       integrityViol_eq_zero_of_graph he, uniformityViol_eq_zero_of_graph he e.injective,
-      linearityViol_eq_zero_of_graph he e.monotone⟩
+      (linearityViol_eq_zero_iff_of_graph he).2 e.monotone⟩
 
 theorem IsFaithful.inv (h : R.IsFaithful) : R.inv.IsFaithful :=
-  ⟨h.dep, by simpa using h.max, h.uniformity, by simpa using h.integrity, by
-    obtain ⟨e, he⟩ := isFaithful_iff_exists_orderIso.1 h
-    exact linearityViol_eq_zero_of_graph (f := e.symm)
-      (by rw [rel_inv, he]; ext ⟨j, i⟩; simp [e.symm_apply_eq, eq_comm]) e.symm.monotone⟩
+  ⟨h.dep, by simpa using h.max, h.uniformity, by simpa using h.integrity,
+    by simpa using h.linearity⟩
 
 theorem IsFaithful.contigIViol_eq_zero (h : R.IsFaithful) : R.contigIViol = 0 :=
   contigIViol_eq_zero_of_maxViol_eq_zero h.max

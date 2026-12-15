@@ -126,7 +126,6 @@ import Linglib.Morphology.Word.Agree
 import Linglib.Morphology.Word.Basic
 import Linglib.Phonology.Autosegmental.Factors
 import Linglib.Phonology.Autosegmental.Hull
-import Linglib.Phonology.Autosegmental.NonCrossing
 import Linglib.Phonology.Autosegmental.OCP
 import Linglib.Phonology.Autosegmental.Realization
 import Linglib.Phonology.FeatureGeometry

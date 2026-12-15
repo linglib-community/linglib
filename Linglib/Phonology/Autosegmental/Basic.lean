@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Group.Embedding
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Pi
-public import Linglib.Phonology.Autosegmental.NonCrossing
+public import Linglib.Core.Order.Monotone.Monovary
 
 /-!
 # Autosegmental representations
@@ -26,8 +26,9 @@ Representations concatenate tier by tier, as Kornai's bistrings do: the words ar
 the lines of both factors are kept, those of the right factor shifted past the words of the left
 one. Under concatenation the representations form a monoid in which representations on disjoint
 sets of tiers commute, McCarthy's observation that material on separate planes is unordered.
-Concatenation preserves Goldsmith's No-Crossing Constraint, under which no two lines between the
-same two tiers cross.
+The No-Crossing Constraint of Goldsmith says that no two lines between the same two tiers cross.
+Equivalently, the lines between two tiers are totally ordered componentwise, the order on edges
+in Yli-Jyrä's definition of an autosegmental graph. Concatenation preserves the constraint.
 
 ## Main definitions
 
@@ -58,6 +59,7 @@ instance does not survive `List.prod`.
 
 * [goldsmith-1976]
 * [coleman-local-1991]
+* [yli-jyra-2015]
 * [mccarthy-1989]
 * [kornai-1995]
 * [jardine-2016b]
@@ -185,7 +187,9 @@ theorem assoc_le_completeMultipartiteGraph :
 section Monoid
 
 /-- `shift a b` moves a line `a` positions along its first tier and `b` along its second. -/
-def shift (a b : ℕ) : ℕ × ℕ ↪ ℕ × ℕ := (addLeftEmbedding a).prodMap (addLeftEmbedding b)
+def shift (a b : ℕ) : ℕ × ℕ ↪o ℕ × ℕ where
+  toEmbedding := (addLeftEmbedding a).prodMap (addLeftEmbedding b)
+  map_rel_iff' := by simp [Prod.le_def]
 
 @[simp] theorem shift_apply (a b : ℕ) (p : ℕ × ℕ) : shift a b p = (a + p.1, b + p.2) := rfl
 
@@ -194,16 +198,18 @@ the right factor shifted past the words of the left one. -/
 instance : Mul (AR τ) where
   mul X Y :=
     { word i := X.word i ++ Y.word i
-      lines i j := X.lines i j ∪ (Y.lines i j).map (shift (X.word i).length (X.word j).length)
+      lines i j := X.lines i j ∪
+        (Y.lines i j).map (shift (X.word i).length (X.word j).length).toEmbedding
       lines_self i := by simp [X.lines_self, Y.lines_self]
       swap_mem_lines i j p q h := by
-        simp only [Finset.mem_union, Finset.mem_map, shift_apply, Prod.mk.injEq,
-          Prod.exists] at h ⊢
+        simp only [Finset.mem_union, Finset.mem_map, RelEmbedding.coe_toEmbedding, shift_apply,
+          Prod.mk.injEq, Prod.exists] at h ⊢
         rcases h with h | ⟨a, b, h, rfl, rfl⟩
         · exact .inl (X.swap_mem_lines h)
         · exact .inr ⟨b, a, Y.swap_mem_lines h, rfl, rfl⟩
       fst_lt_of_mem_lines i j p q h := by
-        simp only [Finset.mem_union, Finset.mem_map, shift_apply, Prod.mk.injEq, Prod.exists] at h
+        simp only [Finset.mem_union, Finset.mem_map, RelEmbedding.coe_toEmbedding, shift_apply,
+          Prod.mk.injEq, Prod.exists] at h
         rcases h with h | ⟨a, b, h, rfl, rfl⟩
         · have := X.fst_lt_of_mem_lines h
           simp only [List.length_append]
@@ -229,7 +235,7 @@ instance : Inhabited (AR τ) := ⟨1⟩
 @[simp] theorem word_mul (i : ι) : (X * Y).word i = X.word i ++ Y.word i := rfl
 
 @[simp] theorem lines_mul (i j : ι) : (X * Y).lines i j =
-    X.lines i j ∪ (Y.lines i j).map (shift (X.word i).length (X.word j).length) := rfl
+    X.lines i j ∪ (Y.lines i j).map (shift (X.word i).length (X.word j).length).toEmbedding := rfl
 
 @[simp] theorem word_one (i : ι) : (1 : AR τ).word i = [] := rfl
 
@@ -245,8 +251,8 @@ theorem link_mul (i j : ι) (p q : ℕ) :
     (X * Y).Link i j p q ↔ X.Link i j p q ∨
       (X.word i).length ≤ p ∧ (X.word j).length ≤ q ∧
         Y.Link i j (p - (X.word i).length) (q - (X.word j).length) := by
-  simp only [Link, lines_mul, Finset.mem_union, Finset.mem_map, shift_apply, Prod.mk.injEq,
-    Prod.exists]
+  simp only [Link, lines_mul, Finset.mem_union, Finset.mem_map, RelEmbedding.coe_toEmbedding,
+    shift_apply, Prod.mk.injEq, Prod.exists]
   refine or_congr_right ⟨?_, fun ⟨hp, hq, h⟩ ↦ ⟨_, _, h, by omega, by omega⟩⟩
   rintro ⟨a, b, h, rfl, rfl⟩
   exact ⟨by omega, by omega, by simpa using h⟩
@@ -328,51 +334,56 @@ end Monoid
 /-! ### The No-Crossing Constraint -/
 
 variable (X) in
-/-- The No-Crossing Constraint: between any two tiers, no two lines cross. -/
-def NoCrossing : Prop := ∀ i j, IsNonCrossing (X.lines i j : SetRel ℕ ℕ)
+/-- The No-Crossing Constraint: between any two tiers, the lines are totally ordered
+componentwise, so that of two lines one lies to the left of the other on both tiers. -/
+def NoCrossing : Prop := ∀ i j, IsChain (· ≤ ·) (X.lines i j : Set (ℕ × ℕ))
+
+/-- No two lines between two tiers cross exactly when a line that starts further left never ends
+further right. -/
+theorem isChain_lines_iff {i j : ι} : IsChain (· ≤ ·) (X.lines i j : Set (ℕ × ℕ)) ↔
+    ∀ ⦃p q p' q'⦄, X.Link i j p q → X.Link i j p' q' → p < p' → q ≤ q' :=
+  isChain_iff_monovaryOn.trans
+    ⟨fun h _ _ _ _ h₁ h₂ ↦ h h₁ h₂, fun h _ ha _ hb ↦ h ha hb⟩
 
 instance [Fintype ι] : Decidable X.NoCrossing :=
-  inferInstanceAs (Decidable (∀ i j, IsNonCrossing (X.lines i j : SetRel ℕ ℕ)))
+  decidable_of_iff
+    (∀ i j, ∀ a ∈ X.lines i j, ∀ b ∈ X.lines i j, a.1 < b.1 → a.2 ≤ b.2)
+    (forall₂_congr fun _ _ ↦ isChain_iff_monovaryOn.symm)
 
 @[simp] theorem NoCrossing.one : (1 : AR τ).NoCrossing := fun _ _ _ h ↦ by simp at h
 
-theorem isNonCrossing_lines_iff {i j : ι} : IsNonCrossing (X.lines i j : SetRel ℕ ℕ) ↔
-    ∀ ⦃p q p' q'⦄, X.Link i j p q → X.Link i j p' q' → p < p' → q ≤ q' :=
-  ⟨fun h _ _ _ _ h₁ h₂ ↦ h h₁ h₂, fun h _ ha _ hb ↦ h ha hb⟩
-
-theorem isNonCrossing_lines_self (i : ι) : IsNonCrossing (X.lines i i : SetRel ℕ ℕ) :=
-  isNonCrossing_lines_iff.2 fun _ _ _ _ h ↦ absurd rfl h.ne
+variable (X) in
+theorem isChain_lines_self (i : ι) : IsChain (· ≤ ·) (X.lines i i : Set (ℕ × ℕ)) := by
+  simp [X.lines_self]
 
 variable (X) in
-/-- The lines from tier `j` to tier `i` are the inverse relation of those from `i` to `j`. -/
-theorem inv_lines (i j : ι) : SetRel.inv (X.lines i j : SetRel ℕ ℕ) = X.lines j i :=
-  Set.ext fun ⟨_, _⟩ ↦ ⟨fun h ↦ X.swap_mem_lines h, fun h ↦ X.swap_mem_lines h⟩
+theorem image_swap_lines (i j : ι) :
+    Prod.swap '' (X.lines i j : Set (ℕ × ℕ)) = X.lines j i := by
+  ext ⟨p, q⟩
+  simpa [mem_lines] using link_comm
 
-theorem isNonCrossing_lines_comm {i j : ι} :
-    IsNonCrossing (X.lines i j : SetRel ℕ ℕ) ↔ IsNonCrossing (X.lines j i : SetRel ℕ ℕ) := by
-  rw [← X.inv_lines i j, isNonCrossing_inv]
+theorem isChain_lines_comm {i j : ι} : IsChain (· ≤ ·) (X.lines i j : Set (ℕ × ℕ)) ↔
+    IsChain (· ≤ ·) (X.lines j i : Set (ℕ × ℕ)) := by
+  rw [← image_swap_lines X i j]
+  exact (IsChain.image_iso_iff (φ := OrderIso.prodComm)).symm
 
 theorem NoCrossing.anti (hY : Y.NoCrossing) (h : X ≤ Y) : X.NoCrossing :=
-  fun i j ↦ (hY i j).subset (Finset.coe_subset.2 (h.2 i j))
+  fun i j ↦ (hY i j).mono (Finset.coe_subset.2 (h.2 i j))
 
-/-- Concatenation keeps the lines between two tiers non-crossing. -/
-theorem isNonCrossing_lines_mul {i j : ι} (hX : IsNonCrossing (X.lines i j : SetRel ℕ ℕ))
-    (hY : IsNonCrossing (Y.lines i j : SetRel ℕ ℕ)) :
-    IsNonCrossing ((X * Y).lines i j : SetRel ℕ ℕ) :=
-  isNonCrossing_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
-    replace hX := isNonCrossing_lines_iff.1 hX
-    replace hY := isNonCrossing_lines_iff.1 hY
-    rcases (link_mul i j p q).1 h₁ with h₁ | ⟨hp, hq, h₁⟩ <;>
-      rcases (link_mul i j p' q').1 h₂ with h₂ | ⟨hp', hq', h₂⟩
-    · exact hX h₁ h₂ hlt
-    · exact (h₁.lt_right.trans_le hq').le
-    · exact absurd (h₂.lt_left.trans_le hp) (by omega)
-    · have := hY h₁ h₂ (by omega)
-      omega
+/-- Concatenation keeps the lines between two tiers non-crossing: every line of the right factor
+lies to the right of every line of the left one. -/
+theorem isChain_lines_mul {i j : ι} (hX : IsChain (· ≤ ·) (X.lines i j : Set (ℕ × ℕ)))
+    (hY : IsChain (· ≤ ·) (Y.lines i j : Set (ℕ × ℕ))) :
+    IsChain (· ≤ ·) ((X * Y).lines i j : Set (ℕ × ℕ)) := by
+  rw [lines_mul, Finset.coe_union, Finset.coe_map]
+  refine isChain_union.2 ⟨hX, (IsChain.image_embedding_iff (φ := shift _ _)).2 hY, ?_⟩
+  rintro ⟨p, q⟩ h _ ⟨l, -, rfl⟩ -
+  exact .inl ⟨(Link.lt_left h).le.trans (Nat.le_add_right ..),
+    (Link.lt_right h).le.trans (Nat.le_add_right ..)⟩
 
 /-- Concatenation preserves the No-Crossing Constraint. -/
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
-  fun i j ↦ isNonCrossing_lines_mul (hX i j) (hY i j)
+  fun i j ↦ isChain_lines_mul (hX i j) (hY i j)
 
 /-- A product of representations obeying the No-Crossing Constraint obeys it ([jardine-2016b],
 Theorem 4). -/

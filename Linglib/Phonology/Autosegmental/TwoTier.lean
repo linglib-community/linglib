@@ -88,14 +88,14 @@ theorem not_link_of_lines_eq_empty (h : X.lines upper lower = ∅) (i j : Tier) 
 /-! ### The No-Crossing Constraint -/
 
 theorem noCrossing_iff_two_tier :
-    X.NoCrossing ↔ IsNonCrossing (X.lines upper lower : SetRel ℕ ℕ) := by
+    X.NoCrossing ↔ IsChain (· ≤ ·) (X.lines upper lower : Set (ℕ × ℕ)) := by
   refine ⟨fun h ↦ h upper lower, fun h i j ↦ ?_⟩
   cases i <;> cases j
-  exacts [isNonCrossing_lines_self _, h, isNonCrossing_lines_comm.1 h, isNonCrossing_lines_self _]
+  exacts [isChain_lines_self X _, h, isChain_lines_comm.1 h, isChain_lines_self X _]
 
 /-- A representation with at most one slot obeys the NCC. -/
 theorem noCrossing_of_length_lower_le_one (h : (X.word lower).length ≤ 1) : X.NoCrossing :=
-  noCrossing_iff_two_tier.2 <| isNonCrossing_lines_iff.2 fun _ _ _ _ h₁ h₂ _ ↦ by
+  noCrossing_iff_two_tier.2 <| isChain_lines_iff.2 fun _ _ _ _ h₁ h₂ _ ↦ by
     have := h₁.lt_right
     have := h₂.lt_right
     omega
