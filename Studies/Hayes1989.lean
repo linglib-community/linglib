@@ -57,7 +57,7 @@ asymmetries cover.
 ## TODO
 
 * A condition that orders the onset of a syllable before its morae, from which the need to delete
-the   syllable would follow.
+  the syllable would follow.
 * The trimming of Ilokano geminates by sonority, and the loss of unsyllabified consonants.
 * The comparison with X theory.
 
