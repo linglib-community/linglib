@@ -33,19 +33,19 @@ reaches the weight of a constraint ranked above it: each weight is infinitely gr
 weights below it.
 
 A weighting selects the optimal candidates of every tableau under a ranking iff its penalty is
-strictly monotone on profiles; where it is not, a tableau of two candidates tells them apart. With
-weights in a linearly ordered group, the penalty is strictly monotone iff the weights are positive
-and each lies in a lower Archimedean class than the weights of the constraints ranked below it,
-so that no multiple of a lower weight reaches it. A ranking is thus a weighting whose weights lie
-in distinct Archimedean classes, ordered by rank. In an Archimedean monoid, such as the reals, the
-penalty of two or more constraints is never strictly monotone.
+strictly monotone on profiles; where it is not, a tableau of two candidates tells them apart. On
+profiles with at most `m` violations of each constraint, the penalty is strictly monotone iff each
+weight exceeds `m` times the sum of the weights below it, the penalty of every violation the
+constraints below can incur. The exponential weighting in base `m + 1`, which gives the constraint
+of rank `p` the weight `(m + 1) ^ (n - 1 - p)`, meets this by the geometric sum, and so has the
+same language as the ranking on such tableaux.
 
-Bounded marks escape this. On tableaux whose candidates violate each constraint at most `m`
-times, a weighting selects the optimal candidates under a ranking iff each weight exceeds `m`
-times the sum of the weights below it, the penalty of every violation the constraints below can
-incur. The exponential weighting in base `m + 1`, which gives the constraint of rank `p` the weight
-`(m + 1) ^ (n - 1 - p)`, meets this by the geometric sum, and so has the same language as the
-ranking.
+With weights in a linearly ordered group, the condition holds at every bound iff the weights are
+positive and each lies in a lower Archimedean class than the weights of the constraints ranked
+below it, so that no multiple of a lower weight reaches it. A ranking is thus a weighting whose
+weights lie in distinct Archimedean classes, ordered by rank. In an Archimedean monoid, such as the
+reals, the penalty of two or more constraints is never strictly monotone, and a weighting agrees
+with a ranking only on tableaux with bounded marks.
 
 Nor does every weighting come from a ranking. Under a weighting, two constraints can gang up on a
 third of greater weight: Japanese loanwords keep a voiced geminate, and keep a pair of voiced
@@ -65,14 +65,13 @@ gives.
 
 * `Ranking.Enumeration.penalty_profile`: the penalty of a candidate is the penalty of its
   profile.
-* `Ranking.Enumeration.strictMono_penalty_iff`: in a linearly ordered group, the penalty of a
-  ranking is strictly monotone iff the weights are positive, in Archimedean classes increasing down
-  the ranking.
-* `Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly ordered group
-  selects the optimal candidates of every tableau under a ranking iff its weights are so ordered.
 * `Ranking.Enumeration.forall_le_argmin_eq_optimal_iff`: a weighting selects the optimal
   candidates of every tableau with marks at most `m` iff each weight exceeds `m` times the sum of
   the weights below it.
+* `Ranking.Enumeration.forall_nsmul_sum_lt_iff`: in a linearly ordered group, that holds at every
+  bound iff the weights are positive, in Archimedean classes increasing down the ranking.
+* `Ranking.Enumeration.forall_argmin_eq_optimal_iff`: a weighting in a linearly ordered group
+  selects the optimal candidates of every tableau under a ranking iff its weights are so ordered.
 * `ConstraintSystem.weightedLanguage_lexWeighting`: the language of a ranking is the weighted
   language of its lexicographic weighting.
 * `ConstraintSystem.weightedLanguage_expWeighting`: in a base above every mark, the weighted
@@ -181,86 +180,6 @@ theorem exists_argmin_ne_optimal_of_not_strictMonoOn [LinearOrder M]
 
 end Fintype
 
-/-! ### Weights in distinct Archimedean classes -/
-
-section ArchimedeanClass
-
-variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
-
-private theorem strictMono_sum_nsmul {x : Fin n → G} (hpos : ∀ p, 0 < x p)
-    (hx : StrictMono (ArchimedeanClass.mk ∘ x)) :
-    StrictMono fun v : Lex (Fin n → ℕ) ↦ ∑ p, ofLex v p • x p := by
-  induction n with
-  | zero => exact fun u v h ↦ absurd h (by rw [Subsingleton.elim u v]; exact lt_irrefl _)
-  | succ n ih =>
-    intro u v h
-    simp only [Fin.sum_univ_succ]
-    rcases (Pi.toLex_lt_toLex_iff_succ (ofLex u) (ofLex v)).1 h with h0 | ⟨h0, ht⟩
-    · -- the violations of the constraints below the first lie in its ball, below its weight
-      have hc : ArchimedeanClass.mk (x 0) ≠ ⊤ := by
-        rw [Ne, ArchimedeanClass.mk_eq_top_iff]
-        exact (hpos 0).ne'
-      have hA : ∑ p : Fin n, ofLex u p.succ • x p.succ ∈
-          ArchimedeanClass.ballAddSubgroup (ArchimedeanClass.mk (x 0)) :=
-        sum_mem fun p _ ↦ nsmul_mem
-          ((ArchimedeanClass.mem_ballAddSubgroup_iff hc).2 (hx (Fin.succ_pos p))) _
-      rw [ArchimedeanClass.mem_ballAddSubgroup_iff hc, ArchimedeanClass.mk_lt_mk] at hA
-      have hlt := hA 1
-      rw [one_nsmul, abs_of_pos (hpos 0)] at hlt
-      calc _ < ofLex u 0 • x 0 + x 0 := (add_lt_add_iff_left _).2 ((le_abs_self _).trans_lt hlt)
-        _ = (ofLex u 0 + 1) • x 0 := (succ_nsmul _ _).symm
-        _ ≤ ofLex v 0 • x 0 := nsmul_le_nsmul_left (hpos 0).le h0
-        _ ≤ _ := le_add_of_nonneg_right (sum_nonneg fun p _ ↦ nsmul_nonneg (hpos _).le _)
-    · rw [h0]
-      exact (add_lt_add_iff_left _).2
-        (ih (x := fun p ↦ x p.succ) (fun p ↦ hpos p.succ) (hx.comp Fin.strictMono_succ) ht)
-
-/-- Infinite weights realize strict domination ([smolensky-legendre-2006]), and only they do: with
-weights in a linearly ordered group, the penalty of a ranking is strictly monotone iff the weights
-are positive and each is infinitely greater than the weights of the constraints ranked below it,
-lying in a lower Archimedean class. -/
-theorem strictMono_penalty_iff (σ : Ranking.Enumeration ι n) (w : ι → G) :
-    StrictMono (σ.penalty w) ↔ (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
-  refine ⟨fun h ↦ ?_, fun ⟨hpos, hx⟩ ↦ strictMono_sum_nsmul (fun p ↦ hpos _) hx⟩
-  -- a single violation has a positive penalty
-  have hpos (i : ι) : 0 < w i := by
-    have h0 : (0 : Lex (Fin n → ℕ)) < toLex (Pi.single (σ.symm i) 1) :=
-      ⟨σ.symm i, fun j hj ↦ by
-        change (0 : ℕ) = (Pi.single (σ.symm i) 1 : Fin n → ℕ) j
-        simp [hj.ne], by
-        change (0 : ℕ) < (Pi.single (σ.symm i) 1 : Fin n → ℕ) (σ.symm i)
-        simp⟩
-    simpa [penalty_single] using h h0
-  refine ⟨hpos, fun p q hpq ↦ ?_⟩
-  -- any number of violations of a constraint is below one violation of a constraint above it
-  have hlt (k : ℕ) : toLex (Pi.single q k : Fin n → ℕ) < toLex (Pi.single p 1) :=
-    ⟨p, fun j hj ↦ by
-      change (Pi.single q k : Fin n → ℕ) j = (Pi.single p 1 : Fin n → ℕ) j
-      simp [hj.ne, (hj.trans hpq).ne], by
-      change (Pi.single q k : Fin n → ℕ) p < (Pi.single p 1 : Fin n → ℕ) p
-      simp [hpq.ne]⟩
-  change ArchimedeanClass.mk (w (σ p)) < ArchimedeanClass.mk (w (σ q))
-  rw [ArchimedeanClass.mk_lt_mk]
-  intro k
-  simpa [penalty_single, abs_of_pos (hpos (σ p)), abs_of_pos (hpos (σ q))] using h (hlt k)
-
-/-- A weighting in a linearly ordered group selects the optimal candidates of every tableau under
-a ranking iff its weights are positive and each is infinitely greater than the weights of the
-constraints ranked below it. -/
-theorem forall_argmin_eq_optimal_iff [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → G) :
-    (∀ T : Tableau Bool ι,
-        univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
-      (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
-  rw [← strictMono_penalty_iff]
-  refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)
-    fun _ _ ↦ Set.mem_univ _⟩
-  by_contra h'
-  obtain ⟨T, -, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn (t := Set.univ)
-    fun h ↦ h' (strictMonoOn_univ.1 h)
-  exact hT (h T)
-
-end ArchimedeanClass
-
 /-! ### Bounded marks -/
 
 section Bounded
@@ -339,6 +258,78 @@ theorem forall_le_argmin_eq_optimal_iff [AddCommMonoid M] [LinearOrder M]
   by_contra h'
   obtain ⟨T, hT, hne⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn h'
   exact hne (h T fun c i ↦ by simpa using hT c (σ.symm i))
+
+/-! ### Weights in distinct Archimedean classes -/
+
+section ArchimedeanClass
+
+variable {G : Type*} [AddCommGroup G] [LinearOrder G] [IsOrderedAddMonoid G]
+
+private theorem strictMono_iff_forall_strictMonoOn_le {β : Type*} [Preorder β]
+    {f : Lex (Fin n → ℕ) → β} :
+    StrictMono f ↔ ∀ m ≠ 0, StrictMonoOn f {v | ∀ p, ofLex v p ≤ m} := by
+  refine ⟨fun h _ _ ↦ h.strictMonoOn _, fun h u v huv ↦ ?_⟩
+  -- any two profiles lie in a common box
+  let m := univ.sup (fun p ↦ ofLex u p ⊔ ofLex v p) + 1
+  have hle (p : Fin n) : ofLex u p ⊔ ofLex v p ≤ m :=
+    (le_sup (f := fun p ↦ ofLex u p ⊔ ofLex v p) (mem_univ p)).trans (Nat.le_succ _)
+  exact h m (Nat.add_one_ne_zero _) (fun p ↦ le_sup_left.trans (hle p))
+    (fun p ↦ le_sup_right.trans (hle p)) huv
+
+/-- With weights in a linearly ordered group, each weight exceeds `m` times the sum of the weights
+below it at every bound `m` iff the weights are positive and each lies in a lower Archimedean
+class than the weights below it. -/
+theorem forall_nsmul_sum_lt_iff (σ : Ranking.Enumeration ι n) (w : ι → G) :
+    (∀ m ≠ 0, ∀ p, m • ∑ q > p, w (σ q) < w (σ p)) ↔
+      (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
+  constructor
+  · intro h
+    have hpos : ∀ p, 0 < w (σ p) := pos_of_nsmul_sum_lt (h 1 one_ne_zero)
+    refine ⟨fun i ↦ by simpa using hpos (σ.symm i), fun p q hpq ↦ ?_⟩
+    change ArchimedeanClass.mk (w (σ p)) < ArchimedeanClass.mk (w (σ q))
+    rw [ArchimedeanClass.mk_lt_mk]
+    intro k
+    rw [abs_of_pos (hpos p), abs_of_pos (hpos q)]
+    have hs : 0 ≤ ∑ r > p, w (σ r) := sum_nonneg fun r _ ↦ (hpos r).le
+    calc k • w (σ q) ≤ k • ∑ r > p, w (σ r) :=
+          nsmul_le_nsmul_right (single_le_sum (fun r _ ↦ (hpos r).le) (mem_Ioi.2 hpq)) k
+      _ ≤ (k + 1) • ∑ r > p, w (σ r) := nsmul_le_nsmul_left hs k.le_succ
+      _ < w (σ p) := h (k + 1) k.succ_ne_zero p
+  · rintro ⟨hpos, hx⟩ m - p
+    -- the weights below `p` lie in its ball, and so does their sum
+    have hc : ArchimedeanClass.mk (w (σ p)) ≠ ⊤ := by
+      rw [Ne, ArchimedeanClass.mk_eq_top_iff]
+      exact (hpos _).ne'
+    have hA : ∑ q > p, w (σ q) ∈ ArchimedeanClass.ballAddSubgroup (ArchimedeanClass.mk (w (σ p))) :=
+      sum_mem fun q hq ↦ (ArchimedeanClass.mem_ballAddSubgroup_iff hc).2 (hx (mem_Ioi.1 hq))
+    rw [ArchimedeanClass.mem_ballAddSubgroup_iff hc, ArchimedeanClass.mk_lt_mk] at hA
+    simpa [abs_of_pos (hpos _), abs_of_nonneg (sum_nonneg fun q _ ↦ (hpos (σ q)).le)] using hA m
+
+/-- Infinite weights realize strict domination ([smolensky-legendre-2006]), and only they do: with
+weights in a linearly ordered group, the penalty of a ranking is strictly monotone iff the weights
+are positive and each is infinitely greater than the weights of the constraints ranked below it,
+lying in a lower Archimedean class. -/
+theorem strictMono_penalty_iff (σ : Ranking.Enumeration ι n) (w : ι → G) :
+    StrictMono (σ.penalty w) ↔ (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
+  rw [← forall_nsmul_sum_lt_iff, strictMono_iff_forall_strictMonoOn_le]
+  exact forall₂_congr fun m hm ↦ strictMonoOn_penalty_iff σ w hm
+
+/-- A weighting in a linearly ordered group selects the optimal candidates of every tableau under
+a ranking iff its weights are positive and each is infinitely greater than the weights of the
+constraints ranked below it. -/
+theorem forall_argmin_eq_optimal_iff [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → G) :
+    (∀ T : Tableau Bool ι,
+        univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
+      (∀ i, 0 < w i) ∧ StrictMono (ArchimedeanClass.mk ∘ w ∘ σ) := by
+  rw [← strictMono_penalty_iff]
+  refine ⟨fun h ↦ ?_, fun h T ↦ σ.argmin_eq_optimal_of_strictMonoOn (h.strictMonoOn _)
+    fun _ _ ↦ Set.mem_univ _⟩
+  by_contra h'
+  obtain ⟨T, -, hT⟩ := σ.exists_argmin_ne_optimal_of_not_strictMonoOn (t := Set.univ)
+    fun h ↦ h' (strictMonoOn_univ.1 h)
+  exact hT (h T)
+
+end ArchimedeanClass
 
 /-! ### The lexicographic weighting -/
 
