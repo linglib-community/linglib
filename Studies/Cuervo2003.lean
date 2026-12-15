@@ -28,6 +28,11 @@ DP](##spanish_licenses_unergative_iff).
 
 ## Implementation notes
 
+* An event structure is the list of its verbal heads from the highest down, so causatives and
+  inchoatives are configurations and there is no CAUSE head: the two alternants of *cerrar* share
+  the lower state and differ in the dynamic head that embeds it.
+* Any site with two neighbours counts as affected, as the dissertation's remark on causatives
+  embedding an activity or a change has it.
 * A high applicative orients the event to the dative, read as an experiencer when the event is a
   state and as a benefactive or malefactive when it is an activity; over a change the table gives
   both, and the unintentional-responsibility reading of a dative with an inchoative is the
@@ -56,6 +61,140 @@ namespace Cuervo2003
 
 open Minimalist
 
+/-! ### Event structures -/
+
+/-- The flavors of v, the event introducers that verbalize a root. -/
+inductive LittleV where
+  /-- Dynamic activity: the root names a manner of acting; the only head Voice combines with. -/
+  | vDO
+  /-- Dynamic change, movement or happening; unaccusative. -/
+  | vGO
+  /-- State; unaccusative. -/
+  | vBE
+  deriving DecidableEq, Repr
+
+namespace LittleV
+
+variable {l lower : List LittleV} {v w : LittleV}
+
+/-- Dynamic heads, `vDO` and `vGO`, against stative `vBE`. -/
+def Dynamic (v : LittleV) : Prop := v ≠ .vBE
+
+instance : DecidablePred Dynamic := fun _ ↦ inferInstanceAs (Decidable (_ ≠ _))
+
+/-! ### Event types -/
+
+/-- A complex, bi-eventive event: at least two sub-events. -/
+def BiEventive (l : List LittleV) : Prop := 2 ≤ l.length
+
+/-- A causative: an event or result embedded under `vDO`; the causative reading is the
+interpretation of this configuration, not of a CAUSE head. -/
+def Causative (l : List LittleV) : Prop := l.head? = some .vDO ∧ BiEventive l
+
+/-- An inchoative: a result embedded under `vGO`. -/
+def Inchoative (l : List LittleV) : Prop := l.head? = some .vGO ∧ BiEventive l
+
+/-- Combines with Voice, and so licenses an external argument: `vDO`-headed structures only,
+predicates of change and states being unaccusative. -/
+def LicensesVoice (l : List LittleV) : Prop := l.head? = some .vDO
+
+instance : DecidablePred BiEventive := fun _ ↦ inferInstanceAs (Decidable (_ ≤ _))
+instance : DecidablePred Causative := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+instance : DecidablePred Inchoative := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+instance : DecidablePred LicensesVoice := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+
+theorem Causative.biEventive (h : Causative l) : BiEventive l := h.2
+
+theorem Inchoative.biEventive (h : Inchoative l) : BiEventive l := h.2
+
+theorem Causative.licensesVoice (h : Causative l) : LicensesVoice l := h.1
+
+theorem Inchoative.not_licensesVoice (h : Inchoative l) : ¬ LicensesVoice l :=
+  fun h' ↦ by simp [LicensesVoice, h.1] at h'
+
+/-- Causatives do not include inchoatives: the two differ in the higher head. -/
+theorem Causative.not_inchoative (h : Causative l) : ¬ Inchoative l :=
+  fun h' ↦ by simp [Inchoative, h.1] at h'
+
+/-! ### The causative alternation
+
+Over a shared lower event, `vDO` gives the causative and `vGO` the inchoative. *Vicki cerró la
+puerta* is `[vDO, vBE]` under Voice, and *se cerró la puerta* is `[vGO, vBE]` with *se* spelling
+out `vGO`. -/
+
+theorem causative_cons (h : lower ≠ []) : Causative (.vDO :: lower) :=
+  ⟨rfl, Nat.succ_le_succ (List.length_pos_iff.2 h)⟩
+
+theorem inchoative_cons (h : lower ≠ []) : Inchoative (.vGO :: lower) :=
+  ⟨rfl, Nat.succ_le_succ (List.length_pos_iff.2 h)⟩
+
+end LittleV
+
+/-! ### Sites of applicatives -/
+
+/-- A site in an event structure: the verbal heads above ApplP and the verbal heads of Appl's
+complement, each highest first. -/
+structure Site where
+  above : List LittleV
+  below : List LittleV
+  deriving DecidableEq, Repr
+
+namespace Site
+
+variable (s : Site)
+
+/-- The event structure the site is in. -/
+def heads : List LittleV := s.above ++ s.below
+
+/-- The head that takes ApplP as its complement, `none` when Voice or Tense takes it. -/
+def selector : Option LittleV := s.above.getLast?
+
+/-- The head of Appl's complement, `none` when the complement is the theme DP. -/
+def complementHead : Option LittleV := s.below.head?
+
+/-- A site is low when Appl takes the theme DP as its complement. -/
+def Low : Prop := s.below = []
+
+/-- A site is high when no verbal head takes ApplP as its complement. -/
+def High : Prop := s.above = []
+
+/-- A site is affected when Appl takes a vP as its complement and a verbal head takes ApplP, so
+the applied argument participates in two events. -/
+def Affected : Prop := s.above ≠ [] ∧ s.below ≠ []
+
+instance : DecidablePred Low := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+instance : DecidablePred High := fun _ ↦ inferInstanceAs (Decidable (_ = _))
+instance : DecidablePred Affected := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+/-- The sites in the structure `l`, from the highest. -/
+def all (l : List LittleV) : List Site :=
+  (List.range (l.length + 1)).map fun i ↦ ⟨l.take i, l.drop i⟩
+
+variable {s} {l : List LittleV}
+
+theorem complementHead_eq_none_iff : s.complementHead = none ↔ s.Low := List.head?_eq_none_iff
+
+theorem selector_eq_none_iff : s.selector = none ↔ s.High := List.getLast?_eq_none_iff
+
+theorem Affected.not_low (h : s.Affected) : ¬ s.Low := h.2
+
+theorem Affected.not_high (h : s.Affected) : ¬ s.High := h.1
+
+/-- The types exhaust the sites in a nonempty structure. -/
+theorem low_or_affected_or_high (h : s.heads ≠ []) : s.Low ∨ s.Affected ∨ s.High := by
+  by_cases hb : s.below = [] <;> by_cases ha : s.above = [] <;>
+    simp_all [heads, Low, Affected, High]
+
+theorem mem_all_iff : s ∈ all l ↔ s.heads = l := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨i, -, rfl⟩ := List.mem_map.1 h
+    exact List.take_append_drop i l
+  · subst h
+    exact List.mem_map.2 ⟨s.above.length,
+      List.mem_range.2 (by simp only [heads, List.length_append]; omega), by simp [heads]⟩
+
+end Site
+
 /-! ### Meanings -/
 
 /-- The meanings a dative argument can have, the columns of the table of datives. -/
@@ -78,7 +217,7 @@ inductive Column where
   deriving DecidableEq, Repr
 
 /-- The column of a site, given the relation a low applicative establishes. -/
-def column (s : Appl.Site) (r : Appl.LowRelation) : Column :=
+def column (s : Site) (r : Appl.LowRelation) : Column :=
   if s.Low then .low r else if s.High then .high else .affected
 
 /-- The table of datives: the meanings of a type of applicative combined with a verbal head. A
@@ -93,10 +232,10 @@ def meanings : Column × LittleV → Finset Meaning
 
 /-- The verbal head an applicative at the site combines with, the row of the table: the head
 that takes ApplP as its complement, or for a high applicative the head of its own complement. -/
-def row (s : Appl.Site) : Option LittleV := s.selector <|> s.complementHead
+def row (s : Site) : Option LittleV := s.selector <|> s.complementHead
 
 /-- The cell of the table a site falls in, given the relation a low applicative establishes. -/
-def cell (s : Appl.Site) (r : Appl.LowRelation) : Option (Column × LittleV) :=
+def cell (s : Site) (r : Appl.LowRelation) : Option (Column × LittleV) :=
   (row s).map (column s r, ·)
 
 /-! ### Predicates -/
@@ -236,7 +375,7 @@ def english : Inventory where
 /-- A dative argument as the applicative licenses it: its site, whether it is animate and whether
 it is a full DP rather than a clitic alone. -/
 structure Dative where
-  site : Appl.Site
+  site : Site
   animate : Bool
   fullDP : Bool
   deriving DecidableEq, Repr
@@ -255,7 +394,7 @@ instance (i : Inventory) (p : Predicate) (d : Dative) : Decidable (i.Licenses p 
 /-- The meanings of a dative of the given animacy and form with `p` in the language `i`. -/
 def Inventory.dativeMeanings (i : Inventory) (p : Predicate) (animate fullDP : Bool) :
     Finset Meaning :=
-  ((Appl.Site.all p.heads).filter fun s ↦ i.Licenses p ⟨s, animate, fullDP⟩).toFinset.biUnion
+  ((Site.all p.heads).filter fun s ↦ i.Licenses p ⟨s, animate, fullDP⟩).toFinset.biUnion
     fun s ↦ (cell s p.relation).elim ∅ meanings
 
 variable {i : Inventory} {p : Predicate} {d : Dative} {m : Meaning} {animate fullDP : Bool}
@@ -264,7 +403,7 @@ variable {i : Inventory} {p : Predicate} {d : Dative} {m : Meaning} {animate ful
 theorem mem_dativeMeanings : m ∈ i.dativeMeanings p animate fullDP ↔
     ∃ s, i.Licenses p ⟨s, animate, fullDP⟩ ∧ ∃ c ∈ cell s p.relation, m ∈ meanings c := by
   simp only [Inventory.dativeMeanings, Finset.mem_biUnion, List.mem_toFinset, List.mem_filter,
-    decide_eq_true_eq, Appl.Site.mem_all_iff]
+    decide_eq_true_eq, Site.mem_all_iff]
   refine exists_congr fun s ↦ ⟨fun ⟨⟨_, h⟩, hm⟩ ↦ ⟨h, ?_⟩, fun ⟨h, c, hc, hm⟩ ↦ ⟨⟨h.1, h⟩, ?_⟩⟩
   · cases hc : cell s p.relation <;> simp_all
   · simp_all
@@ -287,21 +426,21 @@ theorem english_licenses_iff : english.Licenses p d ↔
     obtain rfl : c = (.low .recipient, .vDO) := by simpa [english] using hmem
     simp only [cell, Option.mem_def, Option.map_eq_some_iff, Prod.mk.injEq] at hc
     obtain ⟨v, hv, hhead, rfl⟩ := hc
-    obtain ⟨hlow, hr⟩ : Appl.Site.Low ⟨a, b⟩ ∧ p.relation = .recipient := by
+    obtain ⟨hlow, hr⟩ : Site.Low ⟨a, b⟩ ∧ p.relation = .recipient := by
       unfold column at hhead; split_ifs at hhead; simp_all
     obtain rfl : b = [] := hlow
     have ht := hl rfl
-    rw [Appl.Site.heads, List.append_nil] at hh
+    rw [Site.heads, List.append_nil] at hh
     rcases a with _ | ⟨v, _ | ⟨w, t⟩⟩
-    · simp [row, Appl.Site.selector, Appl.Site.complementHead] at hv
-    · obtain rfl : v = .vDO := by simpa [row, Appl.Site.selector] using hv
+    · simp [row, Site.selector, Site.complementHead] at hv
+    · obtain rfl : v = .vDO := by simpa [row, Site.selector] using hv
       exact ⟨hh.symm, rfl, hr, ht⟩
     · exact absurd ht.2.1 (by simp [← hh, LittleV.BiEventive])
   · rintro ⟨hp, hd, hr, ht⟩
-    simp only [Appl.Site.mk.injEq] at hd
+    simp only [Site.mk.injEq] at hd
     obtain ⟨rfl, rfl⟩ := hd
     refine ⟨hp.symm, ⟨(.low .recipient, .vDO), ?_, ?_, ?_⟩, fun _ ↦ ht, ?_⟩ <;>
-      simp [cell, row, Appl.Site.selector, column, Appl.Site.Low, Appl.Site.High, hr,
+      simp [cell, row, Site.selector, column, Site.Low, Site.High, hr,
         english]
 
 -- (88), (89)
@@ -323,8 +462,8 @@ theorem spanish_licenses_unergative_iff (hp : p.heads = [.vDO]) (ho : ¬ p.RootL
     spanish.Licenses p d ↔ d = ⟨⟨[], [.vDO]⟩, true, false⟩ := by
   obtain ⟨⟨a, b⟩, an, dp⟩ := d
   rcases a with _ | ⟨v, a⟩ <;> rcases b with _ | ⟨w, b⟩ <;>
-    simp [Inventory.Licenses, Appl.Site.heads, hp, cell, row, column, Appl.Site.selector,
-      Appl.Site.complementHead, Appl.Site.Low, Appl.Site.High, spanish,
+    simp [Inventory.Licenses, Site.heads, hp, cell, row, column, Site.selector,
+      Site.complementHead, Site.Low, Site.High, spanish,
       Predicate.ThemeIsRootComplement, ho]
   rintro rfl rfl
   cases dp <;> simp
@@ -345,18 +484,18 @@ theorem spanish_dativeMeanings_inchoative (hp : p.heads = [.vGO, .vBE]) :
     spanish.dativeMeanings p true fullDP = {.affected, .experiencer, .benefactive} ∧
       spanish.dativeMeanings p false fullDP = {.affected} := by
   cases fullDP <;>
-    simp [Inventory.dativeMeanings, hp, Appl.Site.all, List.range_succ, Inventory.Licenses, spanish,
-      LittleV.BiEventive, Predicate.ThemeIsRootComplement, Appl.Site.Low, Appl.Site.High,
-      Appl.Site.heads, column, Appl.Site.complementHead, Appl.Site.selector, cell, row,
+    simp [Inventory.dativeMeanings, hp, Site.all, List.range_succ, Inventory.Licenses, spanish,
+      LittleV.BiEventive, Predicate.ThemeIsRootComplement, Site.Low, Site.High,
+      Site.heads, column, Site.complementHead, Site.selector, cell, row,
       meanings] <;>
     decide
 
 -- (35), (90a)
 theorem spanish_dativeMeanings_causative (hp : p.heads = [.vDO, .vBE]) :
     spanish.dativeMeanings p animate true = {.affected} := by
-  simp [Inventory.dativeMeanings, hp, Appl.Site.all, List.range_succ, Inventory.Licenses, spanish,
-    LittleV.BiEventive, Predicate.ThemeIsRootComplement, Appl.Site.Low, Appl.Site.High,
-    Appl.Site.heads, column, Appl.Site.complementHead, Appl.Site.selector, cell, row,
+  simp [Inventory.dativeMeanings, hp, Site.all, List.range_succ, Inventory.Licenses, spanish,
+    LittleV.BiEventive, Predicate.ThemeIsRootComplement, Site.Low, Site.High,
+    Site.heads, column, Site.complementHead, Site.selector, cell, row,
     meanings]
 
 /-! ### The rows -/

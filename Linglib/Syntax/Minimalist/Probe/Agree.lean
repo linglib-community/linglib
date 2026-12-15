@@ -30,7 +30,7 @@ every interacting goal satisfies the probe; and Multiple Agree is the case of an
 
 This is the one Agree of the library. A theory of Agree supplies a probe, which fixes what the
 search finds, and a copying operation, which fixes what Agree does to the state: valuation of
-feature bundles (`Minimalist.FeatureState.value`) or the features a probe accumulates
+feature bundles (`Minimalist.FeatureBundle.valueAt`) or the features a probe accumulates
 (`Probe.Spec.agree`). When the state is the list of goals itself, Agree replaces each entry it
 interacts with (`Probe.agreeList`). When copying joins the state with what each goal contributes,
 the order of the goals does not matter: [Agree joins the initial state with the contributions of
@@ -89,10 +89,10 @@ A specification is a presentation: its order and join are those of the lists of 
 specifications listing different bundles may present the same conditions. The meet of two
 presentations presents no meet of conditions, so specifications are a join-semilattice only.
 
-Movement, the M subfeatures of lines 5–6 and 9–10 of (30), is not modelled; `Probe.attract` gives
-movement a search of its own instead. Line 13 installs the closure of one feature marked for
-dynamic interaction; when a goal bears several, `Spec.dynamicUpdate` installs the features all of
-them dominate, which on a chain of features is the closure of the most specific one.
+Movement, the M subfeatures of lines 5–6 and 9–10 of (30), is not modelled. Line 13 installs the
+closure of one feature marked for dynamic interaction; when a goal bears several,
+`Spec.dynamicUpdate` installs the features all of them dominate, which on a chain of features is
+the closure of the most specific one.
 
 ## References
 

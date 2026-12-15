@@ -110,7 +110,7 @@ theorem cyclicGender_ne_hierarchicalGender_iff :
 
 /-- The predictions (19) for the structure (18): over a plain n that tops an n of gender `v`, the
 cyclic probe fails and the hierarchical probe copies `v`. -/
-theorem plain_over_gendered (i : Minimalist.Interpretability) (v : GenderValue) :
+theorem plain_over_gendered (i : Interpretability) (v : GenderValue) :
     cyclicGender ⟨r, hs ++ [.cat (.gendered i v), .cat .n_plain]⟩ = none ∧
       hierarchicalGender ⟨r, hs ++ [.cat (.gendered i v), .cat .n_plain]⟩ = some v := by
   refine ⟨?_, by simp [hierarchicalGender, Head.gender, Categorizer.gendered,
@@ -119,7 +119,7 @@ theorem plain_over_gendered (i : Minimalist.Interpretability) (v : GenderValue) 
   exact agreeingGender_lastCycle_concat_of_cyclic (h := Head.cat .n_plain) trivial
 
 -- over (18) the cyclic probe ends as it began, which no model where such a probe crashes allows
-theorem plain_over_gendered_not_timeBomb (i : Minimalist.Interpretability) (v : GenderValue)
+theorem plain_over_gendered_not_timeBomb (i : Interpretability) (v : GenderValue)
     (g : Option GenderValue) :
     ¬ (genderProbe Head.gender).TimeBomb (fun h _ ↦ h.gender) none
       ((⟨r, hs ++ [.cat (.gendered i v), .cat .n_plain]⟩ : ComplexHead Root Head).lastCycle

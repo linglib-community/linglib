@@ -7,6 +7,7 @@ public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.SyntacticObject.Term
+public import Linglib.Syntax.Minimalist.SyntacticObject.Token
 public import Linglib.Syntax.Minimalist.SyntacticObject.Constituency
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Label

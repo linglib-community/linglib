@@ -5,19 +5,20 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Probe.Basic
-public import Linglib.Syntax.Minimalist.Feature.Basic
+public import Linglib.Syntax.Feature.Agreement
+public import Linglib.Syntax.Minimalist.Probe.Valuation
 
 /-!
 # Nominals as goals of φ-probes
 
-The goals of a φ-probe are nominals. The bundle of a nominal carries its φ-cell and a checking slot
-for its case, and the nominal is active, visible to Agree, when that slot is unvalued: an unvalued
-structural case feature makes a goal active ([chomsky-2000]).
+The goals of a φ-probe are nominals. The bundle of a nominal has a checking slot at each agreement
+feature. It carries the nominal's φ-features, and the nominal is active, visible to Agree, when the
+slot for its case is unvalued.
 
 ## Main definitions
 
-* `Minimalist.FeatureBundle.nominal`: the bundle of a nominal with a φ-cell and a case slot.
+* `Minimalist.FeatureBundle.agreement`: the agreement features a bundle has values for.
+* `Minimalist.FeatureBundle.nominal`: the bundle of a nominal with given φ-features and case slot.
 * `Minimalist.FeatureBundle.IsActive`: a bundle whose case slot is unvalued.
 
 ## References
@@ -31,14 +32,26 @@ namespace Minimalist
 
 namespace FeatureBundle
 
-/-- The bundle of a nominal with φ-cell `c` and case slot `k`. -/
-def nominal (c : Agreement.Features) (k : FeatureSlot Case) : FeatureBundle :=
-  Function.update (ofAgreement c) .case k
+/-- The agreement features of a bundle, with no value at a feature that is absent or unvalued. -/
+def agreement (b : FeatureBundle Agreement.Feature.Value) : Agreement.Features :=
+  fun d ↦ (b d).value?
+
+/-- The bundle of a nominal with φ-features `c` and case slot `k`, absent at every other feature
+that `c` leaves unspecified. -/
+def nominal (c : Agreement.Features) (k : FeatureSlot Case) :
+    FeatureBundle Agreement.Feature.Value :=
+  Function.update (fun d ↦ .ofOption (c d)) .case k
 
 /-- A bundle is active when its case slot is unvalued. -/
-def IsActive (b : FeatureBundle) : Prop := b .case = .unvalued
+def IsActive (b : FeatureBundle Agreement.Feature.Value) : Prop := b .case = .unvalued
 
-instance (b : FeatureBundle) : Decidable b.IsActive := inferInstanceAs (Decidable (_ = _))
+instance (b : FeatureBundle Agreement.Feature.Value) : Decidable b.IsActive :=
+  inferInstanceAs (Decidable (_ = _))
+
+theorem agreement_update (b : FeatureBundle Agreement.Feature.Value) (d : Agreement.Feature)
+    (s : FeatureSlot d.Value) :
+    agreement (Function.update b d s) = Function.update b.agreement d s.value? :=
+  funext fun d' ↦ Function.apply_update (fun _ ↦ FeatureSlot.value?) b d s d'
 
 variable {c : Agreement.Features} {k : FeatureSlot Case}
 
@@ -49,7 +62,8 @@ variable {c : Agreement.Features} {k : FeatureSlot Case}
 
 @[simp] theorem agreement_nominal :
     (nominal c k).agreement = Function.update c .case k.value? := by
-  rw [nominal, agreement_update_agr, agreement_ofAgreement]
+  rw [nominal, agreement_update]
+  exact congrArg (Function.update · _ _) (funext fun d ↦ FeatureSlot.value?_ofOption (c d))
 
 theorem update_case_nominal (k' : FeatureSlot Case) :
     Function.update (nominal c k) .case k' = nominal c k' :=

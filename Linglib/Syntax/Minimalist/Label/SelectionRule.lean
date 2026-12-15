@@ -21,7 +21,7 @@ the other, and where neither selects, or neither outranks, the node has no head.
 The states of a rule are its constituents together with `0`, the failure of Merge. Their
 product is the constituent that projects, after it has selected its sister. It makes them a
 commutative magma with zero, so a selection state extends from lexical items to syntactic objects
-as a morphism of magmas (`Minimalist.Licensing`), and the head of a product is the head of a factor.
+as a morphism of magmas, and the head of a product is the head of a factor.
 
 ## Main definitions
 

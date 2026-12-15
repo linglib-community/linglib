@@ -2,7 +2,6 @@ module
 
 public import Linglib.Syntax.Minimalist.Probe.Minimal
 public import Linglib.Syntax.Minimalist.Probe.Phi
-public import Linglib.Syntax.Minimalist.Feature.Valuation
 
 /-!
 # Béjar and Rezac 2003: person licensing and the Person Case Constraint
@@ -67,9 +66,9 @@ open Minimalist Agreement
 /-- A nominal in the domain of a φ/Case head has a feature bundle, with its φ-cell and its case
 slot, and its person feature has or has not entered an Agree relation with a functional category. -/
 structure Nominal where
-  features : FeatureBundle
+  features : FeatureBundle Feature.Value
   licensed : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
 namespace Nominal
 
@@ -216,7 +215,7 @@ private theorem hasFirstOrSecond_valueCase (k : Case) (n : Nominal) :
     HasFirstOrSecond (valueCase k n).features.agreement ↔
       HasFirstOrSecond n.features.agreement := by
   rw [valueCase, FeatureBundle.valueAt, FeatureBundle.unifyAt]
-  cases (n.features FeatureType.case).unify _ <;> simp [FeatureBundle.agreement_update_agr]
+  cases (n.features Feature.case).unify _ <;> simp [FeatureBundle.agreement_update]
 
 private theorem plc_cons {n : Nominal} {ns : List Nominal} :
     PLC (n :: ns) ↔ (HasFirstOrSecond n.features.agreement → n.licensed = true) ∧ PLC ns :=

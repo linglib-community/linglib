@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.SyntacticObject.Position
-public import Linglib.Syntax.Minimalist.SyntacticObject.Token
 
 /-!
 # Projection on planar syntactic objects

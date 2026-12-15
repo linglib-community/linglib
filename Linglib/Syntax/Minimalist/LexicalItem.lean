@@ -7,15 +7,14 @@ module
 
 public import Mathlib.Data.Nat.Notation
 public import Linglib.Syntax.Minimalist.Category
-public import Linglib.Syntax.Minimalist.Feature.Basic
 
 /-!
 # Lexical items
 
 The leaves of syntactic objects are drawn from `SO₀`, the lexical items and syntactic features. A
-lexical item is a category with its selectional stack, its phonological form and its feature
-bundle, and a token of it is the item with the index that tells its tokens apart. The objects
-built over tokens are in `SyntacticObject/Token.lean`.
+lexical item is a category with its selectional stack and its phonological form, and a token of it
+is the item with the index that tells its tokens apart. Syntactic features are elements of `SO₀`
+beside the items. The objects built over tokens are in `SyntacticObject/Token.lean`.
 
 ## Main definitions
 
@@ -30,8 +29,8 @@ built over tokens are in `SyntacticObject/Token.lean`.
 
 namespace Minimalist
 
-/-- A lexical item is a category with its selectional stack, a phonological form, empty for a
-silent item, and a feature bundle. -/
+/-- A lexical item is a category with its selectional stack and a phonological form, empty for a
+silent item. -/
 structure LexicalItem where
   /-- The category. -/
   cat : Cat
@@ -39,15 +38,12 @@ structure LexicalItem where
   sel : List Cat
   /-- The phonological form, empty for a silent item. -/
   phonForm : String
-  /-- The feature bundle the item has in the lexicon. -/
-  features : FeatureBundle
   deriving Repr, DecidableEq
 
-/-- The lexical item of a category and selectional stack, silent and without features unless the
-optional arguments say otherwise. -/
-def LexicalItem.of (cat : Cat) (sel : List Cat) (phonForm : String := "")
-    (features : FeatureBundle := ⊥) : LexicalItem :=
-  ⟨cat, sel, phonForm, features⟩
+/-- The lexical item of a category and selectional stack, silent unless the optional
+argument says otherwise. -/
+def LexicalItem.of (cat : Cat) (sel : List Cat) (phonForm : String := "") : LexicalItem :=
+  ⟨cat, sel, phonForm⟩
 
 /-- A token of a lexical item. Syntactic objects are compared as values, so two occurrences of
 one item, the two *the*s of a transitive clause, are different leaves only through their tokens;

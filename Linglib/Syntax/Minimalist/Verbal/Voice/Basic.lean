@@ -38,8 +38,7 @@ head that introduces one argument and leaves another implicit.
   θ-assigning head derives with its internal argument implicit, oblique or absent. A head
   records its variables and its specifier and no further value, so Beslin's reflexive flavor of
   Voice, in the cell of the agentive head with a value of its own, is not a head of its own.
-* Cuervo's inchoatives have no Voice at all, and the event structure below Voice is
-  `Minimalist.LittleV`.
+* Cuervo's inchoatives have no Voice at all.
 
 ## References
 
