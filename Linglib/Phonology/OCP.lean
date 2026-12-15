@@ -173,6 +173,13 @@ theorem mergeAppend_assoc (xs ys zs : List α) :
   unfold mergeAppend
   split_ifs <;> simp
 
+theorem drop_mergeOffset_mergeAppend (xs ys : List α) :
+    (mergeAppend xs ys).drop (mergeOffset xs ys) = ys := by
+  unfold mergeAppend mergeOffset
+  split_ifs with h
+  · rcases xs.eq_nil_or_concat with rfl | ⟨l, a, rfl⟩ <;> rcases ys with _ | ⟨y, ys⟩ <;> simp_all
+  · simp
+
 theorem mergeOffset_congr_right (h : ys.head? = zs.head?) :
     mergeOffset xs ys = mergeOffset xs zs := by
   simp [mergeOffset, h]

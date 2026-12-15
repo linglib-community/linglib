@@ -124,7 +124,6 @@ import Linglib.Morphology.Root.Basic
 import Linglib.Morphology.Root.Consonantal
 import Linglib.Morphology.Word.Agree
 import Linglib.Morphology.Word.Basic
-import Linglib.Phonology.Autosegmental.Factors
 import Linglib.Phonology.Autosegmental.Hull
 import Linglib.Phonology.Autosegmental.NonCrossing
 import Linglib.Phonology.Autosegmental.OCP

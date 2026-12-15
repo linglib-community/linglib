@@ -6,31 +6,20 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-public import Mathlib.Data.Fin.VecNotation
-public import Linglib.Core.ModelTheory.Factor
-public import Linglib.Phonology.Autosegmental.Basic
+public import Linglib.Phonology.Autosegmental.Model
 
 /-!
-# Autosegmental representations as structures, and their subgraphs
+# Subgraphs of autosegmental representations
 
-An autosegmental representation is a structure on its positions: each carries a label of its tier,
-successor relates the neighbouring positions of one tier, and association the positions a line
-joins. One representation is contained in another exactly when each of its words occurs in the
-other's at an offset of the tier's own and its lines are lines there. A homomorphism between
-representations is always injective, since successor fixes the distance between any two positions
-of a tier, and both factors of a concatenation are contained in it.
-
-A graph of labelled nodes, arcs and lines need not be a representation. Jardine's subgraphs leave
-out arcs as well as nodes and lines, so that a tone linked to two slots may say nothing of the
-order of the slots, nor two tones linked to one slot of the order of the tones. A connected graph
-on at most `k` nodes is a `k`-factor, and a banned-subgraph grammar is a set of factors that a
-representation is to omit. Whether a representation contains a graph is decided by placing the
-nodes one at a time.
+A graph of labelled nodes, arcs and lines need not be an autosegmental representation. Jardine's
+subgraphs leave out arcs as well as nodes and lines, so that a tone linked to two slots may say
+nothing of the order of the slots, nor two tones linked to one slot of the order of the tones. A
+connected graph on at most `k` nodes is a `k`-factor, and a grammar of forbidden subgraphs is a set
+of factors that a representation is to omit. Whether a representation contains a graph is decided
+by placing the nodes one at a time.
 
 ## Main definitions
 
-* `Autosegmental.language τ`: the signature of representations with labels `τ`.
-* `Autosegmental.AR.Model X`: the positions of `X` as a structure.
 * `Autosegmental.Graph τ k`: a connected graph on at most `k` nodes, with labels, arcs and lines.
 * `Autosegmental.Graph.factor`: a graph as a `k`-factor.
 * `Autosegmental.Graph.IsPlacement`: an assignment of positions to the nodes of a graph that
@@ -38,17 +27,14 @@ nodes one at a time.
 
 ## Main results
 
-* `Autosegmental.AR.isContained_iff_exists_offset`: containment of representations by the offsets
-  of their tiers.
 * `Autosegmental.Graph.occurs_factor_iff`, `Autosegmental.Graph.isContained_factor_iff`: a graph
   occurs where its nodes have a placement, and is contained where they have an injective one.
 
 ## Implementation notes
 
 Containment and not the existence of a homomorphism is Jardine's relation between a subgraph and a
-representation. The two agree when the subgraph is itself a representation, since a homomorphism
-between representations is injective. They differ on graphs that leave out arcs: a homomorphism may
-send the two slots of a tone linked to two slots to one.
+representation. The two agree when the subgraph is itself a representation, and differ on graphs
+that leave out arcs: a homomorphism may send the two slots of a tone linked to two slots to one.
 
 The arcs and lines of a graph are lists of pairs of nodes, so that a grammar can be written down
 as it is drawn and checked by evaluation.
@@ -57,7 +43,6 @@ as it is drawn and checked by evaluation.
 
 * [jardine-2017]
 * [jardine-2019]
-* [chandlee-eyraud-heinz-jardine-rawski-2019]
 -/
 
 @[expose] public section
@@ -69,130 +54,6 @@ open FirstOrder FirstOrder.Language Structure Function
 namespace Autosegmental
 
 variable {ι : Type u} {τ : ι → Type v}
-
-/-- The relation symbols of autosegmental representations. -/
-inductive Rel (τ : ι → Type v) : ℕ → Type (max u v)
-  /-- A position is on a tier and bears a label there. -/
-  | label (a : Σ i, τ i) : Rel τ 1
-  /-- One position immediately precedes another on their tier. -/
-  | succ : Rel τ 2
-  /-- A line joins two positions. -/
-  | assoc : Rel τ 2
-
-variable (τ) in
-/-- The signature of autosegmental representations with labels in `τ i` on tier `i`. -/
-def language : FirstOrder.Language := ⟨fun _ ↦ Empty, Rel τ⟩
-
-instance : (language τ).IsRelational := fun _ ↦ inferInstanceAs (IsEmpty Empty)
-
-/-! ### Representations as structures -/
-
-namespace AR
-
-variable {X Y : AR τ}
-
-/-- The positions of a representation as a structure of the signature `language τ`. -/
-def Model (X : AR τ) : Type u := X.Pos
-
-instance (X : AR τ) : (language τ).Structure X.Model where
-  RelMap
-    | .label a, x => ⟨(x 0).1, X.label (x 0)⟩ = a
-    | .succ, x => (x 0).1 = (x 1).1 ∧ ((x 1).2 : ℕ) = (x 0).2 + 1
-    | .assoc, x => X.assoc.Adj (x 0) (x 1)
-
-theorem Pos.ext_val {v w : X.Pos} (h : v.1 = w.1) (h' : (v.2 : ℕ) = w.2) : v = w := by
-  obtain ⟨i, p⟩ := v
-  obtain ⟨j, q⟩ := w
-  obtain rfl : i = j := h
-  exact congrArg _ (Fin.ext h')
-
-theorem label_map (φ : X.Model →[language τ] Y.Model) (v : X.Pos) :
-    (⟨Sigma.fst (φ v : Y.Pos), Y.label (φ v)⟩ : Σ i, τ i) = ⟨v.1, X.label v⟩ :=
-  φ.map_rel (Rel.label ⟨v.1, X.label v⟩) ![v] rfl
-
-/-- A homomorphism of representations moves each tier by an offset of its own. -/
-theorem exists_offset (φ : X.Model →[language τ] Y.Model) : ∃ o : ι → ℕ, ∀ i p hp,
-    ∃ hq, φ (⟨i, p, hp⟩ : X.Pos) = (⟨i, p + o i, hq⟩ : Y.Pos) := by
-  classical
-  let f (v : X.Pos) : Y.Pos := φ v
-  have tier (v : X.Pos) : (f v).1 = v.1 := congrArg Sigma.fst (label_map φ v)
-  refine ⟨fun i ↦ if h : 0 < (X.word i).length then (f ⟨i, 0, h⟩).2 else 0, fun i p hp ↦ ?_⟩
-  suffices h : ((f ⟨i, p, hp⟩).2 : ℕ) = p + (f ⟨i, 0, Nat.zero_lt_of_lt hp⟩).2 by
-    simp only [Nat.zero_lt_of_lt hp, ↓reduceDIte]
-    have hlt := (f ⟨i, p, hp⟩).2.2
-    rw [h, show (f ⟨i, p, hp⟩).1 = i from tier _] at hlt
-    exact ⟨hlt, Pos.ext_val (tier _) h⟩
-  induction p with
-  | zero => simp
-  | succ p ih =>
-    have h : _ ∧ ((f ⟨i, p + 1, hp⟩).2 : ℕ) = (f ⟨i, p, by omega⟩).2 + 1 :=
-      φ.map_rel Rel.succ ![(⟨i, p, by omega⟩ : X.Pos), (⟨i, p + 1, hp⟩ : X.Pos)] ⟨rfl, rfl⟩
-    rw [h.2, ih (by omega)]
-    omega
-
-/-- A homomorphism of representations is injective. -/
-theorem injective_of_hom (φ : X.Model →[language τ] Y.Model) : Injective φ := by
-  obtain ⟨o, ho⟩ := exists_offset φ
-  rintro ⟨i, p, hp⟩ ⟨j, q, hq⟩ h
-  obtain ⟨_, hv⟩ := ho i p hp
-  obtain ⟨_, hw⟩ := ho j q hq
-  have h : (⟨i, p + o i, _⟩ : Y.Pos) = ⟨j, q + o j, _⟩ := hv.symm.trans (h.trans hw)
-  obtain rfl : i = j := congrArg Sigma.fst h
-  have : p + o i = q + o i := congrArg (fun v : Y.Pos ↦ (v.2 : ℕ)) h
-  exact Pos.ext_val rfl (by simpa using this)
-
-/-- One representation is contained in another exactly when its words occur in the other's at
-some offset of each tier, at which its lines are lines of the other. -/
-theorem isContained_iff_exists_offset : (language τ).IsContained X.Model Y.Model ↔
-    ∃ o : ι → ℕ, (∀ i, X.word i <+: (Y.word i).drop (o i)) ∧
-      ∀ i j p q, X.Link i j p q → Y.Link i j (p + o i) (q + o j) := by
-  constructor
-  · rintro ⟨φ, -⟩
-    obtain ⟨o, ho⟩ := exists_offset φ
-    refine ⟨o, fun i ↦ List.prefix_iff_getElem?.2 fun p hp ↦ ?_, fun i j p q h ↦ ?_⟩
-    · obtain ⟨hq, h⟩ := ho i p hp
-      have hl := label_map φ ⟨i, p, hp⟩
-      rw [h] at hl
-      rw [List.getElem?_drop, Nat.add_comm, List.getElem?_eq_getElem hq]
-      exact congrArg some (eq_of_heq (Sigma.mk.inj hl).2)
-    · obtain ⟨_, hv⟩ := ho i p h.lt_left
-      obtain ⟨_, hw⟩ := ho j q h.lt_right
-      have hr : Y.assoc.Adj (φ (⟨i, p, h.lt_left⟩ : X.Pos)) (φ (⟨j, q, h.lt_right⟩ : X.Pos)) :=
-        φ.map_rel Rel.assoc ![(⟨i, p, h.lt_left⟩ : X.Pos), (⟨j, q, h.lt_right⟩ : X.Pos)] h
-      rw [hv, hw] at hr
-      exact hr
-  · rintro ⟨o, hw, hl⟩
-    have hget (i p) (hp : p < (X.word i).length) : (Y.word i)[p + o i]? = some (X.word i)[p] := by
-      rw [← List.prefix_iff_getElem?.1 (hw i) p hp, List.getElem?_drop, Nat.add_comm]
-    let φ : X.Model →[language τ] Y.Model :=
-      { toFun v := ⟨v.1, v.2 + o v.1, (List.getElem?_eq_some_iff.1 (hget _ _ v.2.2)).1⟩
-        map_fun' f := isEmptyElim f
-        map_rel' := by
-          rintro _ (a | _ | _) x h
-          · obtain rfl : (⟨(x 0).1, X.label (x 0)⟩ : Σ i, τ i) = a := h
-            exact Sigma.ext rfl
-              (heq_of_eq (List.getElem?_eq_some_iff.1 (hget _ _ (x 0).2.2)).2)
-          · obtain ⟨h₁, h₂⟩ := h
-            refine ⟨h₁, ?_⟩
-            change ((x 1).2 : ℕ) + o (x 1).1 = (x 0).2 + o (x 0).1 + 1
-            have := congrArg o h₁
-            omega
-          · exact hl _ _ _ _ h }
-    exact ⟨φ, injective_of_hom φ⟩
-
-theorem isContained_mul_right (X Y : AR τ) :
-    (language τ).IsContained X.Model (X * Y).Model :=
-  isContained_iff_exists_offset.2
-    ⟨0, fun _ ↦ by simp, fun i j p q h ↦ by simpa using (link_mul i j p q).2 (.inl h)⟩
-
-theorem isContained_mul_left (X Y : AR τ) :
-    (language τ).IsContained Y.Model (X * Y).Model :=
-  isContained_iff_exists_offset.2 ⟨fun i ↦ (X.word i).length, fun _ ↦ by simp, fun i j p q h ↦
-    (link_mul i j _ _).2 <| .inr ⟨Nat.le_add_left .., Nat.le_add_left .., by simpa using h⟩⟩
-
-end AR
-
-/-! ### Graphs -/
 
 /-- A connected graph on at most `k` nodes, each with a tier and a label there, joined by directed
 arcs and by lines. -/
@@ -323,7 +184,7 @@ instance [DecidableEq ι] [∀ i, DecidableEq (τ i)] (l : List ℕ) :
 /-- The partial placements of the first `m` nodes of a graph, each found by placing one more node
 after a partial placement of the nodes before it. -/
 def partialPlacements [DecidableEq ι] [∀ i, DecidableEq (τ i)] : ℕ → List (List ℕ)
-  | 0 => [[]]
+  | 0 => [.nil]
   | m + 1 => (partialPlacements m).flatMap fun l ↦
       if h : m < G.n then
         ((List.range (X.word (G.label ⟨m, h⟩).1).length).map (l ++ [·])).filter

@@ -7,9 +7,8 @@ module
 
 public import Linglib.Data.Examples.Jardine2017
 public import Linglib.Data.Languages
-public import Linglib.Phonology.Autosegmental.Factors
-public import Linglib.Phonology.Autosegmental.Merge
 public import Linglib.Phonology.Autosegmental.TwoTier
+public import Linglib.Phonology.Subregular.Stringset.AutosegmentalStrictlyLocal
 public import Linglib.Phonology.Tone.Basic
 
 /-!
@@ -50,7 +49,7 @@ every length. Nor is the mirror image relating the Mende and Hausa grammars.
 
 @[expose] public section
 
-open Autosegmental FirstOrder.Language Order
+open Autosegmental FirstOrder.Language Subregular
 
 namespace Jardine2017
 
@@ -70,32 +69,17 @@ def melody : SyllableTone → List TRN
   | .rising => [TRN.L, TRN.H]
   | .risingFalling => [TRN.L, TRN.H, TRN.L]
 
-/-- A boundary on both tiers, with no line. -/
-def boundary : AR.WithMerge .upper Label :=
-  .toMerge (AR.ofLines [none] [none] ∅)
-
-/-- The representation of a string of syllable tones, the concatenation of their primitives
-between boundaries. -/
-def realize (w : List SyllableTone) : AR Label :=
-  (boundary * (w.map fun t ↦ .toMerge (AR.primitive ((melody t).map some) (some ()))).prod *
-    boundary).ofMerge
+/-- The primitive of a syllable tone, its melody over one unit, and that of a boundary, a boundary
+on each tier with no line. -/
+def primitive : Option SyllableTone → AR Label
+  | none => AR.ofLines [none] [none] ∅
+  | some t => AR.primitive ((melody t).map some) (some ())
 
 /-! ### Grammars -/
 
-/-- The representations that contain none of the graphs of a grammar. -/
-def licit (B : List (Graph Label 6)) : Set (AR Label) :=
-  lowerPolar ((language Label).Omits AR.Model 6) {f | ∃ G ∈ B, G.factor = f}
-
-theorem isExtent_licit (B : List (Graph Label 6)) :
-    IsExtent ((language Label).Omits AR.Model 6) (licit B) :=
-  isExtent_lowerPolar
-
-theorem mem_licit_iff {B : List (Graph Label 6)} {X : AR Label} :
-    X ∈ licit B ↔ ∀ G ∈ B, ¬ (language Label).IsContained (Fin G.factor.n) X.Model := by
-  simp [licit, mem_lowerPolar_iff, Omits]
-
-instance (B : List (Graph Label 6)) (X : AR Label) : Decidable (X ∈ licit B) :=
-  decidable_of_iff' _ mem_licit_iff
+/-- The strings of syllable tones whose representations contain none of the graphs of a grammar. -/
+abbrev licit (B : List (Graph Label 6)) : Language SyllableTone :=
+  .forbiddenSubgraph .upper primitive B
 
 /-- A node with a high tone. -/
 abbrev H : Σ t, Label t := ⟨.upper, some TRN.H⟩
@@ -181,16 +165,16 @@ theorem isSome_grammar? (x : Word) : (grammar? x).isSome := by
 /-- Each grammar admits the words the paper gives for its language and excludes the patterns the
 paper stars. -/
 theorem mem_licit_iff_acceptable (x : Word) :
-    ∀ B ∈ grammar? x, realize x.tones ∈ licit B ↔ x.datum.judgment = .acceptable := by
+    ∀ B ∈ grammar? x, x.tones ∈ licit B ↔ x.datum.judgment = .acceptable := by
   revert x
   decide +kernel
 
 /-- Three units with the melody HL are HLL in Mende and HHL in Hausa, and neither grammar admits
 the other's. -/
 theorem mende_hausa_disagree :
-    (realize [.high, .low, .low] ∈ licit mende ∧ realize [.high, .low, .low] ∉ licit hausa) ∧
-      realize [.high, .high, .low] ∉ licit mende ∧
-        realize [.high, .high, .low] ∈ licit hausa := by
+    ([.high, .low, .low] ∈ licit mende ∧ [.high, .low, .low] ∉ licit hausa) ∧
+      [.high, .high, .low] ∉ licit mende ∧
+        [.high, .high, .low] ∈ licit hausa := by
   decide +kernel
 
 /-! ### Containment and occurrence -/
@@ -198,9 +182,10 @@ theorem mende_hausa_disagree :
 /-- The first graph of the Mende grammar occurs in *ngílà* 'dog', an attested word that does not
 contain it: a homomorphism takes both its units to the first syllable. -/
 theorem occurs_not_isContained :
-    (nonfinalSpread H L).factor.Occurs (realize Word.mende_ngila.tones).Model ∧
+    (nonfinalSpread H L).factor.Occurs
+        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model ∧
       ¬ (language Label).IsContained (Fin (nonfinalSpread H L).factor.n)
-        (realize Word.mende_ngila.tones).Model := by
+        (AR.WithMerge.realize .upper primitive (boundary 2 Word.mende_ngila.tones)).Model := by
   refine ⟨(Graph.occurs_factor_iff _).2 ⟨![1, 2, 1, 1], ?_⟩, by decide +kernel⟩
   constructor <;> decide +kernel
 

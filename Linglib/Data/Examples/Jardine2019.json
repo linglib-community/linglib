@@ -1,1658 +1,3827 @@
-[
-  {
-    "id": "jardine2019_27_empty",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
-    },
-    "language": "",
-    "primaryText": "λ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
-      ],
-      [
-        "string",
-        ""
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
+{
+  "features": [
+    {
+      "key": "stringset",
+      "lean": "stringset",
+      "type": "Stringset",
+      "doc": "The sets of strings the paper gives grammars for.",
+      "levels": [
+        {
+          "name": "spreading",
+          "label": "spreading",
+          "doc": "strings without HH or HF"
+        },
+        {
+          "name": "kagoshima",
+          "label": "kagoshima",
+          "doc": "Kagoshima Japanese, one high tone, final or penultimate"
+        },
+        {
+          "name": "chuave",
+          "label": "chuave",
+          "doc": "Chuave, at least one high tone"
+        },
+        {
+          "name": "plateauing",
+          "label": "plateauing",
+          "doc": "unbounded tonal plateauing, at most one plateau of high tones"
+        },
+        {
+          "name": "kameyama",
+          "label": "kameyama",
+          "doc": "Kameyama Japanese, an initial plateau or a single high or falling tone"
+        }
       ]
-    ],
-    "comment": "",
-    "verified": "page-image"
+    },
+    {
+      "key": "symbol",
+      "lean": "symbols",
+      "type": "Symbol",
+      "doc": "The symbols of a string, in order.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "high",
+          "label": "H",
+          "doc": "a high-toned mora"
+        },
+        {
+          "name": "low",
+          "label": "L",
+          "doc": "a low-toned mora"
+        },
+        {
+          "name": "falling",
+          "label": "F",
+          "doc": "a falling-toned mora"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Word",
+    "doc": "The strings the paper lists for each set."
   },
-  {
-    "id": "jardine2019_27_L",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+  "examples": [
+    {
+      "id": "spreading_empty",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "λ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "L",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_L",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "L",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "L"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_H",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "H",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_H",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "H",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "H"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_F",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "F",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_F",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "F",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "F"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LH"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "LF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_HL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "HL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_FH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "FH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_FH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "FH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "F"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "FH"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_FF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "FF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_FF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "FF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "F"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "FF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LLL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LLH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LLH"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LLF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LLF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "LLF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LHL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LFL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LFL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LFL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LFL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LFL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_LFF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LFF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_LFF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "LFF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "LFF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_HLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "HLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HLL"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_HLH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HLH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "HLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HLH"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_27_HLF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(27)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HLF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HLF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(27)"
+      },
+      "language": "",
+      "primaryText": "HLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "HLF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_26_HH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(26)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(26)"
+      },
+      "language": "",
+      "primaryText": "HH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HH"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "no"
-      ]
-    ],
-    "comment": "The paper's prose after (26): the grammar describes \"the set of all strings in Σ* for Σ = {H, L, F} containing no HH or HF sequences of adjacent symbols\". The fused H spans two morae, Fig. 13.",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_26_HF",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(26)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HF",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.3"
+    {
+      "id": "spreading_HF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(26)"
+      },
+      "language": "",
+      "primaryText": "HF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "HF"
-      ],
-      [
-        "grammar",
-        "26"
-      ],
-      [
-        "member",
-        "no"
-      ]
-    ],
-    "comment": "The paper's prose after (26): the grammar describes \"the set of all strings in Σ* for Σ = {H, L, F} containing no HH or HF sequences of adjacent symbols\". The fused H spans two morae, Fig. 13.",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_empty",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "λ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "spreading_LHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 13"
+      },
+      "language": "",
+      "primaryText": "LHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        ""
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_L",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "L",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "spreading_HHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 13"
+      },
+      "language": "",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "L"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_H",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "H",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "spreading_LHF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 13"
+      },
+      "language": "",
+      "primaryText": "LHF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "spreading"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "H"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_empty",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "λ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ]
       ],
-      [
-        "string",
-        "LL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_H",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "H",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_HL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "HL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LLHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLLHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LLLHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LLH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LHL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LHH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LHH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(28)"
+      },
+      "language": "",
+      "primaryText": "LLLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HHL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HHH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HHH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_HLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 14a"
+      },
+      "language": "",
+      "primaryText": "HLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HHH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_HHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 14b"
+      },
+      "language": "",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LLLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLLH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLLH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_HLLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 14c"
+      },
+      "language": "",
+      "primaryText": "HLLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LLLH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 14d"
+      },
+      "language": "",
+      "primaryText": "LLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LLHL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LLHH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LLHH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_LF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 14e"
+      },
+      "language": "",
+      "primaryText": "LF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
       ],
-      [
-        "string",
-        "LLHH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LHLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "kagoshima_L",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(29d)"
+      },
+      "language": "",
+      "primaryText": "L",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kagoshima"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "LHLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LHHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "The prose after (29): the graph of any string of Ls contains (29d).",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_empty",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "λ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ]
       ],
-      [
-        "string",
-        "LHHL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_LHHH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "LHHH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_H",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "H",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "LHHH"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HLLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HLLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_HL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "HL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "string",
-        "HLLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HHLL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HHLL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_LH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "LH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HHLL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HHHL",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HHHL",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_HH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "HH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HHHL"
-      ],
-      [
-        "grammar",
-        "33"
-      ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "jardine2019_32_HHHH",
-    "source": {
-      "bibkey": "jardine-2019",
-      "paperLabel": "(32)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "",
-    "primaryText": "HHHH",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "6"
+    {
+      "id": "chuave_LLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "string",
-        "HHHH"
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_LHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "LHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
       ],
-      [
-        "grammar",
-        "33"
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_LHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "LHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
       ],
-      [
-        "member",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  }
-]
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_HLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "HLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_HLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "HLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_HHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_LLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(30)"
+      },
+      "language": "",
+      "primaryText": "LLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_LLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(31)"
+      },
+      "language": "",
+      "primaryText": "LLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "The prose after (31): the first subgraph excludes strings of all Ls, citing Fig. 14d.",
+      "verified": "page-image"
+    },
+    {
+      "id": "chuave_LF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(31)"
+      },
+      "language": "",
+      "primaryText": "LF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "chuave"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "The prose after (31): the second subgraph bans any string that contains F, as in Fig. 14e.",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_empty",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "λ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_L",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "L",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_H",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "H",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LLHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LLHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LHLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LHLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LHHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LHHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LHHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "LHHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HHLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HHLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HHHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HHHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HHHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(32)"
+      },
+      "language": "",
+      "primaryText": "HHHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_HLLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(33)"
+      },
+      "language": "",
+      "primaryText": "HLLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "The prose after (33): the grammar bans a string of Ls surrounded on both sides by Hs, citing Fig. 14c.",
+      "verified": "page-image"
+    },
+    {
+      "id": "plateauing_LF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(33)"
+      },
+      "language": "",
+      "primaryText": "LF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "plateauing"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "The set (32) has no string with F, and the second subgraph of (33) is that of Fig. 14e.",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_empty",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "λ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_H",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "H",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_F",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "F",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHHF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHHF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HHLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HHLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "HLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LHL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLLH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLLF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(34)"
+      },
+      "language": "",
+      "primaryText": "LLLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_HLLLF",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 16a"
+      },
+      "language": "",
+      "primaryText": "HLLLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "F"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLHHH",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 16b"
+      },
+      "language": "",
+      "primaryText": "LLHHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ],
+        [
+          "symbol",
+          "H"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_FLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "Fig. 16c"
+      },
+      "language": "",
+      "primaryText": "FLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "F"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kameyama_LLLL",
+      "source": {
+        "bibkey": "jardine-2019",
+        "paperLabel": "(35c)"
+      },
+      "language": "",
+      "primaryText": "LLLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "stringset",
+          "kameyama"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ],
+        [
+          "symbol",
+          "L"
+        ]
+      ],
+      "comment": "The prose after (35): (35c) bans strings of all Ls.",
+      "verified": "page-image"
+    }
+  ]
+}
