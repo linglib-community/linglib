@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Prosody.Mora
-public import Linglib.Phonology.Segmental.PHOIBLE
+public import Linglib.Data.Examples.Hayes1989
 
 /-!
 # Hayes (1989): Compensatory Lengthening in Moraic Phonology
@@ -24,26 +24,40 @@ coda consonant strands a mora only in a language where the consonant has one of 
 lengthening presupposes a distinction of syllable weight, and in a doubly closed syllable it
 presupposes syllables of three morae.
 
-The attested types are derived on the paper's own forms: the loss of a coda consonant in Latin, the
-double flop of Ancient Greek, the vowel loss of Middle English and the gemination of Ilokano.
+The attested changes are derived from the paper's own forms. A language contributes the number of
+morae its closed syllables may have and the side from which it fills an empty mora, and a word
+contributes the segment that is lost or becomes a glide. The derived form is the form the paper
+prints, whether or not it has a long segment.
 
 ## Implementation notes
 
 Every step of a derivation adds or removes lines and leaves the tiers as they are, so the number of
 morae is the same throughout by construction. A lost segment stays on its tier with no line.
-Which of the possible lengthenings a language makes is the choice of that language; the paper
-gives a rule of spreading from the left for Latin and from the right for Ilokano.
+The paper leaves the side of filling to each language, the preceding vowel in Latin and the
+following consonant in Ilokano.
+
+Segments are the letters of the paper's transcription, so that a derived form is compared with the
+word as printed, less its stress, hyphens and syllable breaks. The features of segments play no
+role.
 
 In the paper a mora that has lost its vowel is open to the vowel of the preceding syllable only
 once its own syllable is gone. No Crossing on the prosodic structure does not require this, since a
-syllable is unordered with respect to its own morae, so the derivation of Middle English is stated
-with the syllable gone and no claim is made about the form where it remains.
+syllable is unordered with respect to its own morae. The derivations delete the syllable as the
+paper does, but the derived forms do not depend on that step.
 
-Syllables are given by their onset, nucleus and coda, and the division of a word into syllables is
-taken from the paper.
+The division of a word into syllables is given, and so are the consonants that become an onset
+after the change: the *d* of Greek *oːdos* and the consonant and glide of Ilokano *baggyen*. The
+paper's syllabification yields both. The other consonants left without a syllable join the last
+mora.
+
+The rows not derived are the Ilokano ones where a geminate is trimmed or does not arise, the two
+stages of German without loss, and the two schematic rows for unattested changes, which the
+asymmetries cover.
 
 ## TODO
 
+* A condition that orders the onset of a syllable before its morae, from which the need to delete
+the   syllable would follow.
 * The trimming of Ilokano geminates by sonority, and the loss of unsyllabified consonants.
 * The comparison with X theory.
 
@@ -174,93 +188,158 @@ end General
 
 /-! ### The forms of the paper -/
 
-section Forms
-
-open Phonology Data.PHOIBLE
-
-def a : Segment := .ofChart .«a»
-def e : Segment := .ofChart .«e»
-def i : Segment := .ofChart .«i»
-def o : Segment := .ofChart .«o»
-def u : Segment := .ofChart .«u»
-def schwa : Segment := .ofChart .«ə»
-def ae : Segment := .ofChart .«æ»
-def b : Segment := .ofChart .«b»
-def d : Segment := .ofChart .«d»
-def g : Segment := .ofChart .«ɡ»
-def k : Segment := .ofChart .«k»
-def l : Segment := .ofChart .«l»
-def n : Segment := .ofChart .«n»
-def p : Segment := .ofChart .«p»
-def s : Segment := .ofChart .«s»
-def esh : Segment := .ofChart .«ʃ»
-def t : Segment := .ofChart .«t»
-def w : Segment := .ofChart .«w»
-
 -- (75): Persian light, heavy, superheavy and ultraheavy syllables
 theorem weight_persian :
-    [syllable 3 [b] e 1 [], syllable 3 [t] a 2 [], syllable 3 [b] ae 1 [d], syllable 3 [t] a 2 [b],
-      syllable 3 [d] ae 1 [s, t], syllable 3 [d] a 2 [esh, t]].map (weight · 0) =
-      [1, 2, 2, 3, 3, 3] := by
+    [syllable 3 ['b'] 'e' 1 [], syllable 3 ['t'] 'a' 2 [], syllable 3 ['b'] 'æ' 1 ['d'],
+      syllable 3 ['t'] 'a' 2 ['b'], syllable 3 ['d'] 'æ' 1 ['s', 't'],
+      syllable 3 ['d'] 'a' 2 ['š', 't']].map (weight · 0) = [1, 2, 2, 3, 3, 3] := by
   simp [weight_syllable]
 
-/-- Latin *kas.nus*. -/
-def kasnus : MoraicForm Segment := syllable 2 [k] a 1 [s] * syllable 2 [n] u 1 [s]
-
--- (17): the lost *s* lengthens the preceding vowel, or in other languages the following consonant
-theorem kasnus_canLengthen :
-    ∀ j < 6, CanLengthen (lose kasnus 2) 1 j ↔ j = 1 ∨ j = 3 := by decide
-
-/-- Greek *od.wos*. -/
-def odwos : MoraicForm Segment := syllable 2 [] o 1 [d] * syllable 2 [w] o 1 [s]
-
-/-- The loss of *w*, after which *d* becomes the onset of the second syllable. -/
-def odos : MoraicForm Segment :=
-  ((lose odwos 2).eraseLine .mora .segment 1 1).addLine .syllable .segment 1 1
-
--- (21): the loss of *w* strands nothing, and the resyllabification of *d* does
-theorem odos_canLengthen :
-    stranded (lose odwos 2) = ∅ ∧ stranded odos = {1} ∧ CanLengthen odos 1 0 := by decide
-
-/-- Middle English *ta.lə*. -/
-def tale : MoraicForm Segment := syllable 2 [t] a 1 [] * syllable 2 [l] schwa 1 []
-
--- (24)–(25): the mora is free once the second syllable has lost its lines, and the vowel fills it
-theorem tale_canLengthen : moraeOf (parasiticDelinking (lose tale 3)) 1 = ∅ ∧
-    CanLengthen (parasiticDelinking (lose tale 3)) 1 1 := by decide
-
-/-- The form *ə.la*, the mirror image of *ta.lə*. -/
-def ela : MoraicForm Segment := syllable 2 [] schwa 1 [] * syllable 2 [l] a 1 []
+/-- The form *ə.la* after the loss of its first vowel. -/
+def la : MoraicForm Char :=
+  parasiticDelinking (lose (syllable 2 [] 'ə' 1 [] * syllable 2 ['l'] 'a' 1 []) 0)
 
 -- (56), (66): only the consonant lengthens
-theorem ela_canLengthen :
-    ∀ j < 3, CanLengthen (parasiticDelinking (lose ela 0)) 0 j ↔ j = 1 := by decide
+theorem la_canLengthen : ∀ j < 3, CanLengthen la 0 j ↔ j = 1 := by decide
 
 /-- The crossing of (66) is between a line of a mora and a line of a syllable, which the
 No-Crossing Constraint on pairs of tiers permits. -/
-theorem ela_noCrossing :
-    ((parasiticDelinking (lose ela 0)).addLine .mora .segment 0 2).NoCrossing := by decide
+theorem la_noCrossing : (la.addLine .mora .segment 0 2).NoCrossing := by decide
 
-/-- The form *tal.pə*, with a closed first syllable. -/
-def talpe : MoraicForm Segment := syllable 2 [t] a 1 [l] * syllable 2 [p] schwa 1 []
+/-- The form *tal.pə* after the loss of its last vowel. -/
+def talp : MoraicForm Char :=
+  parasiticDelinking (lose (syllable 2 ['t'] 'a' 1 ['l'] * syllable 2 ['p'] 'ə' 1 []) 4)
 
 -- (68): the consonant could lengthen and the vowel could not
-theorem talpe_canLengthen :
-    ∀ j < 5, CanLengthen (parasiticDelinking (lose talpe 4)) 2 j ↔ j = 2 := by decide
+theorem talp_canLengthen : ∀ j < 5, CanLengthen talp 2 j ↔ j = 2 := by decide
 
-/-- Ilokano *ba.gi.en*. -/
-def bagien : MoraicForm Segment :=
-  syllable 2 [b] a 1 [] * syllable 2 [g] i 1 [] * syllable 2 [] e 1 [n]
+/-! ### Derivations -/
 
-/-- Glide formation removes *i* from its mora, and *g* and *i* become the onset of the last
-syllable. -/
-def bagyen : MoraicForm Segment :=
-  let X := parasiticDelinking (bagien.eraseLine .mora .segment 1 3)
-  (X.addLine .syllable .segment 2 2).addLine .syllable .segment 2 3
+/-- The side from which a language fills an empty mora. -/
+inductive Side
+  | left | right
 
--- (39)–(40), (44): the consonant lengthens, as in Ilokano, or the vowel, as in English *patience*
-theorem bagyen_canLengthen : ∀ j < 6, CanLengthen bagyen 1 j ↔ j = 1 ∨ j = 2 := by decide
+/-- The side of each language: the following consonant in Ilokano and Luganda, and the preceding
+vowel in the others. -/
+def side (l : Glottocode) : Side :=
+  if l = "ilok1237" ∨ l = "gand1255" then .right else .left
 
-end Forms
+/-- The greatest number of morae that a coda gives a syllable: three in Proto-Germanic, two in the
+others. -/
+def limit (l : Glottocode) : ℕ := if l = "germ1287" then 3 else 2
+
+/-- A change to a segment: its loss, or its change into a glide, which removes it from its mora. -/
+inductive Change
+  | loss (i : ℕ)
+  | glide (i : ℕ)
+
+/-- The segment a change affects. -/
+def Change.segment : Change → ℕ
+  | .loss i | .glide i => i
+
+/-- The segment a change loses. -/
+def Change.lost : Change → Option ℕ
+  | .loss i => some i
+  | .glide _ => none
+
+/-- A word with its change. -/
+structure Derivation where
+  /-- The syllables: onset, nucleus, morae of the nucleus, coda. -/
+  word : List (List Char × Char × ℕ × List Char)
+  /-- The change. -/
+  change : Change
+  /-- The syllables and segments of the onsets formed after the change. -/
+  onsets : List (ℕ × ℕ) := []
+
+/-- The form before the change. -/
+def Derivation.input (D : Derivation) (l : Glottocode) : MoraicForm Char :=
+  (D.word.map fun (o, v, n, c) ↦ syllable (limit l) o v n c).prod
+
+/-- The segments that can lengthen into mora `m`. -/
+def targets (X : MoraicForm Char) (m : ℕ) : List ℕ :=
+  (List.range (X.word .segment).length).filter (CanLengthen X m ·)
+
+/-- Compensatory lengthening: the first stranded mora is filled from the given side. -/
+def fill (X : MoraicForm Char) (d : Side) : MoraicForm Char :=
+  (((List.range (X.word .mora).length).find? (· ∈ stranded X)).bind fun m ↦
+    (match d with
+      | .left => (targets X m).head?
+      | .right => (targets X m).getLast?).map (X.addLine .mora .segment m)).getD X
+
+/-- Segment `i` becomes part of the onset of syllable `s`. -/
+def toOnset (X : MoraicForm Char) (p : ℕ × ℕ) : MoraicForm Char :=
+  (lose X p.2).addLine .syllable .segment p.1 p.2
+
+/-- The segments without a line, apart from a lost one, join the last mora. -/
+def adjoin (X : MoraicForm Char) (lost : Option ℕ) : MoraicForm Char :=
+  ((List.range (X.word .segment).length).filter fun i ↦ length X i = 0 ∧ some i ≠ lost).foldl
+    (fun Y ↦ Y.addLine .mora .segment ((X.word .mora).length - 1)) X
+
+/-- The form after the change: the syllable that lost its nucleus loses its lines, onsets are
+formed, the stranded mora is filled, and the remaining segments are adjoined. -/
+def Derivation.output (D : Derivation) (l : Glottocode) : MoraicForm Char :=
+  adjoin (fill (D.onsets.foldl toOnset (parasiticDelinking
+    (lose (D.input l) D.change.segment))) (side l)) D.change.lost
+
+/-- The letter of a high or mid vowel that has become a glide. -/
+def glide : Char → Char
+  | 'i' => 'y'
+  | 'o' => 'w'
+  | c => c
+
+/-- The segments of a form with their lengths, without a lost one. -/
+def surface (X : MoraicForm Char) (c : Option Change) : List (Char × ℕ) :=
+  (List.zipIdx (X.word .segment)).filterMap fun (x, i) ↦ match c with
+    | some (.loss j) => if i = j then none else some (x, length X i)
+    | some (.glide j) => some (if i = j then glide x else x, length X i)
+    | none => some (x, length X i)
+
+/-- The segments of a printed word with their lengths: a length mark or a repeated letter adds one,
+and stress, hyphens, syllable breaks and the asterisk are passed over. -/
+def read (w : List Char) : List (Char × ℕ) :=
+  (w.foldl (init := []) fun acc c ↦
+    let c := match c with
+      | 'á' => 'a' | 'é' => 'e' | 'ó' => 'o' | 'ú' => 'u' | c => c
+    if c = '*' ∨ c = '-' ∨ c = '.' then acc else
+    match acc with
+    | (d, n) :: r => if c = 'ː' ∨ c = d then (d, n + 1) :: r else (c, 1) :: acc
+    | [] => [(c, 1)]).reverse
+
+/-- The derivation of each example, if it has one. -/
+def derivation : Examples.Example → Option Derivation
+  | .ex12b1 => some ⟨[(['k'], 'a', 1, ['s']), (['n'], 'u', 1, ['s'])], .loss 2, []⟩
+  | .ex12b2 => some ⟨[(['k'], 'o', 1, ['s']), (['m'], 'i', 1, ['s'])], .loss 2, []⟩
+  | .ex12b3 => some ⟨[(['f'], 'i', 1, []), (['d'], 'e', 1, ['s']), (['l'], 'i', 1, []),
+      ([], 'a', 1, [])], .loss 4, []⟩
+  | .ex14a => some ⟨[(['s', 'm'], 'e', 1, []), (['r'], 'e', 1, []), ([], 'o', 2, [])], .loss 0, []⟩
+  | .ex14b => some ⟨[(['s', 'n'], 'u', 1, []), (['r'], 'u', 1, ['s'])], .loss 0, []⟩
+  | .ex14c => some ⟨[(['s', 'l'], 'u', 2, []), (['b', 'r'], 'i', 1, []), (['k'], 'u', 1, ['s'])],
+      .loss 0, []⟩
+  | .ex19a => some ⟨[(['w'], 'o', 1, ['i']), (['k'], 'o', 1, ['s'])], .loss 0, []⟩
+  | .ex19b => some ⟨[(['n'], 'e', 1, []), (['w'], 'o', 1, ['s'])], .loss 2, []⟩
+  | .ex19c => some ⟨[([], 'o', 1, ['d']), (['w'], 'o', 1, ['s'])], .loss 2, [(1, 1)]⟩
+  | .tale => some ⟨[(['t'], 'a', 1, []), (['l'], 'ə', 1, [])], .loss 3, []⟩
+  | .ex27a1 => some ⟨[(['l'], 'u', 1, []), (['t'], 'o', 1, []), ([], 'e', 1, ['n'])], .glide 3,
+      [(2, 2), (2, 3)]⟩
+  | .ex27a4 => some ⟨[(['b'], 'a', 1, []), (['g'], 'i', 1, []), ([], 'e', 1, ['n'])], .glide 3,
+      [(2, 2), (2, 3)]⟩
+  | .ex46 => some ⟨[(['p'], 'a', 1, []), (['s'], 'i', 1, []), ([], 'ə', 1, ['n', 's'])], .glide 3,
+      [(2, 2), (2, 3)]⟩
+  | .ex55a => some ⟨[([], 'a', 1, ['i']), (['k'], 'a', 1, [])], .loss 1, []⟩
+  | .turkish1 => some ⟨[(['s'], 'a', 1, ['v']), (['m'], 'a', 1, ['k'])], .loss 2, []⟩
+  | .turkish2 => some ⟨[(['d'], 'a', 1, []), (['v'], 'u', 1, ['l'])], .loss 2, []⟩
+  | .ex73a => some ⟨[(['s'], 'u', 1, ['l']), (['t'], 'a', 1, []), (['l'], 'i', 1, [])], .loss 2, []⟩
+  | .ex73b => some ⟨[(['s'], 'u', 1, ['l', 't']), (['n'], 'ɨ', 1, [])], .loss 2, []⟩
+  | .ex74 => some ⟨[(['θ'], 'a', 1, ['ŋ', 'x']), (['t'], 'a', 1, [])], .loss 2, []⟩
+  | .ex76c => some ⟨[(['s', 'p', 'r'], 'e', 2, []), (['k'], 'ə', 1, [])], .loss 5, []⟩
+  | .ex27b1 | .ex27c2 | .ex27d1 | .ex28 | .ex42 | .ex57 | .ex61 | .ex76a | .ex76b => none
+
+/-- The form derived for an example is a form the paper prints for it, and its input begins with
+one. -/
+theorem output_mem_printed (x : Examples.Example) : ∀ D ∈ derivation x,
+    surface (D.output x.datum.language) (some D.change) ∈
+        x.datum.glossedWords.map (read ·.word) ∧
+      ∃ w ∈ x.datum.glossedWords, read w.word <+: surface (D.input x.datum.language) none := by
+  cases x <;> decide
 
 end Hayes1989

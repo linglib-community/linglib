@@ -1,862 +1,629 @@
-[
-  {
-    "id": "hayes1989_ex12b1",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(12b)"
-    },
-    "language": "lati1261",
-    "primaryText": "*kasnus > kaːnus",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "gray",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
-      ],
-      [
-        "type",
-        "classical"
-      ]
-    ],
-    "comment": "Coda s-deletion before an anterior sonorant lengthens the preceding vowel.",
-    "verified": "page-image"
+{
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the file."
   },
-  {
-    "id": "hayes1989_ex12b2",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(12b)"
+  "examples": [
+    {
+      "id": "hayes1989_ex12b1",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(12b)"},
+      "language": "lati1261",
+      "primaryText": "*kasnus > kaːnus",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*kasnus", ""], ["kaːnus", ""]
+      ],
+      "translation": "gray",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "classical"]
+      ],
+      "comment": "Coda s-deletion before an anterior sonorant lengthens the preceding vowel.",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "*kosmis > koːmis",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "courteous",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
+    {
+      "id": "hayes1989_ex12b2",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(12b)"},
+      "language": "lati1261",
+      "primaryText": "*kosmis > koːmis",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*kosmis", ""], ["koːmis", ""]
       ],
-      [
-        "type",
-        "classical"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex12b3",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(12b)"
+      "translation": "courteous",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "classical"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "*fideslia > fideːlia",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "pot",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
+    {
+      "id": "hayes1989_ex12b3",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(12b)"},
+      "language": "lati1261",
+      "primaryText": "*fideslia > fideːlia",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*fideslia", ""], ["fideːlia", ""]
       ],
-      [
-        "type",
-        "classical"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex14a",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(14)"
+      "translation": "pot",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "classical"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "*smereoː > mereoː",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "deserve-1 sg.-pres.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
+    {
+      "id": "hayes1989_ex14a",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(14)"},
+      "language": "lati1261",
+      "primaryText": "*smereoː > mereoː",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*smereoː", ""], ["mereoː", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "Word-initial s-deletion strands no mora: no lengthening.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex14b",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(14)"
+      "translation": "deserve-1 sg.-pres.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "Word-initial s-deletion strands no mora: no lengthening.",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "*snurus > nurus",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "daughter-in-law",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
+    {
+      "id": "hayes1989_ex14b",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(14)"},
+      "language": "lati1261",
+      "primaryText": "*snurus > nurus",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*snurus", ""], ["nurus", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex14c",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(14)"
+      "translation": "daughter-in-law",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "*sluːbrikus > luːbrikus",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "slippery",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "3"
+    {
+      "id": "hayes1989_ex14c",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(14)"},
+      "language": "lati1261",
+      "primaryText": "*sluːbrikus > luːbrikus",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*sluːbrikus", ""], ["luːbrikus", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex19a",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(19)"
+      "translation": "slippery",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "3"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "anci1242",
-    "primaryText": "*woikos > oikos",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "house",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.1"
+    {
+      "id": "hayes1989_ex19a",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(19)"},
+      "language": "anci1242",
+      "primaryText": "*woikos > oikos",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*woikos", ""], ["oikos", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "East Ionic: initial w-deletion without lengthening.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex19b",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(19)"
+      "translation": "house",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.1"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "East Ionic: initial w-deletion without lengthening.",
+      "verified": "page-image"
     },
-    "language": "anci1242",
-    "primaryText": "*newos > neos",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "new",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.1"
+    {
+      "id": "hayes1989_ex19b",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(19)"},
+      "language": "anci1242",
+      "primaryText": "*newos > neos",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*newos", ""], ["neos", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex19c",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(19)"
+      "translation": "new",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.1"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "anci1242",
-    "primaryText": "*odwos > oːdos",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "threshold",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.1"
+    {
+      "id": "hayes1989_ex19c",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(19)"},
+      "language": "anci1242",
+      "primaryText": "*odwos > oːdos",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*odwos", ""], ["oːdos", ""]
       ],
-      [
-        "type",
-        "double flop"
-      ]
-    ],
-    "comment": "The vowel that lengthens is not adjacent to the deleted consonant.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_tale",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "§4.2"
+      "translation": "threshold",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.1"],
+        ["type", "double flop"]
+      ],
+      "comment": "The vowel that lengthens is not adjacent to the deleted consonant.",
+      "verified": "page-image"
     },
-    "language": "midd1317",
-    "primaryText": "talə > taːl",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "tale",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.2"
+    {
+      "id": "hayes1989_tale",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "§4.2"},
+      "language": "midd1317",
+      "primaryText": "talə > taːl",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["talə", ""], ["taːl", ""]
       ],
-      [
-        "type",
-        "vowel loss"
-      ]
-    ],
-    "comment": "Minkova (1982): the stressed penult lengthens just when the final schwa drops.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex27a1",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(27a)"
+      "translation": "tale",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.2"],
+        ["type", "vowel loss"]
+      ],
+      "comment": "Minkova (1982): the stressed penult lengthens just when the final schwa drops.",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "lúto ~ luttw-én, lutw-én",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "to cook ~ cook-goal focus",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex27a1",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(27a)"},
+      "language": "ilok1237",
+      "primaryText": "lúto ~ luttw-én, lutw-én",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["lúto", ""], ["luttw-én", ""], ["lutw-én", ""]
       ],
-      [
-        "type",
-        "glide formation"
+      "translation": "to cook ~ cook-goal focus",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["type", "glide formation"],
+        ["consonant", "obstruent"],
+        ["gemination", "usual"]
       ],
-      [
-        "consonant",
-        "obstruent"
-      ],
-      [
-        "gemination",
-        "usual"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex27a4",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(27a)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "bági ~ baggy-én, bagy-én",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "body, self ~ to have as one's own",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex27a4",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(27a)"},
+      "language": "ilok1237",
+      "primaryText": "bági ~ baggy-én, bagy-én",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["bági", ""], ["baggy-én", ""], ["bagy-én", ""]
       ],
-      [
-        "type",
-        "glide formation"
+      "translation": "body, self ~ to have as one's own",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["type", "glide formation"],
+        ["consonant", "obstruent"],
+        ["gemination", "usual"]
       ],
-      [
-        "consonant",
-        "obstruent"
-      ],
-      [
-        "gemination",
-        "usual"
-      ]
-    ],
-    "comment": "The derivation of (38)–(40): glide formation, Parasitic Delinking, spreading from the right.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex27b1",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(27b)"
+      "comment": "The derivation of (38)–(40): glide formation, Parasitic Delinking, spreading from the right.",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "dámo ~ damw-én",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "the first time ~ to be new to something",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [{"form": "dámo ~ dammw-én", "judgment": "marginal"}],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex27b1",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(27b)"},
+      "language": "ilok1237",
+      "primaryText": "dámo ~ damw-én",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["dámo", ""], ["damw-én", ""]
       ],
-      [
-        "type",
-        "glide formation"
+      "translation": "the first time ~ to be new to something",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [
+        {"form": "dámo ~ dammw-én", "judgment": "marginal"}
       ],
-      [
-        "consonant",
-        "nasal"
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["type", "glide formation"],
+        ["consonant", "nasal"],
+        ["gemination", "sporadic"]
       ],
-      [
-        "gemination",
-        "sporadic"
-      ]
-    ],
-    "comment": "The variant dammw-én is printed with ? (optionality, possibly lexical variation).",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex27c2",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(27c)"
+      "comment": "The variant dammw-én is printed with ? (optionality, possibly lexical variation).",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "káro ~ karw-án",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "intense ~ to intensify",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex27c2",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(27c)"},
+      "language": "ilok1237",
+      "primaryText": "káro ~ karw-án",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["káro", ""], ["karw-án", ""]
       ],
-      [
-        "type",
-        "glide formation"
+      "translation": "intense ~ to intensify",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["type", "glide formation"],
+        ["consonant", "r"],
+        ["gemination", "never"]
       ],
-      [
-        "consonant",
-        "r"
-      ],
-      [
-        "gemination",
-        "never"
-      ]
-    ],
-    "comment": "Degemination (41) removes the geminate created by lengthening.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex27d1",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(27d)"
+      "comment": "Degemination (41) removes the geminate created by lengthening.",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "sakdó ~ pag-sakdw-án",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "to fetch water ~ place where water is fetched",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex27d1",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(27d)"},
+      "language": "ilok1237",
+      "primaryText": "sakdó ~ pag-sakdw-án",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sakdó", ""], ["pag-sakdw-án", ""]
       ],
-      [
-        "type",
-        "glide formation"
+      "translation": "to fetch water ~ place where water is fetched",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["type", "glide formation"],
+        ["consonant", "cluster"],
+        ["gemination", "never"]
       ],
-      [
-        "consonant",
-        "cluster"
-      ],
-      [
-        "gemination",
-        "never"
-      ]
-    ],
-    "comment": "Neither member of a cluster geminates: the first half cannot be syllabified and is erased.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex28",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(28)"
+      "comment": "Neither member of a cluster geminates: the first half cannot be syllabified and is erased.",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "botélya",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "bottle",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex28",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(28)"},
+      "language": "ilok1237",
+      "primaryText": "botélya",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["botélya", ""]
       ],
-      [
-        "gemination",
-        "never"
-      ]
-    ],
-    "comment": "An underlying glide: consonants do not geminate before glides in general.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex42",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(42)"
+      "translation": "bottle",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["gemination", "never"]
+      ],
+      "comment": "An underlying glide: consonants do not geminate before glides in general.",
+      "verified": "page-image"
     },
-    "language": "ilok1237",
-    "primaryText": "punnó ~ punnwán, punwán",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "to fill",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.1"
+    {
+      "id": "hayes1989_ex42",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(42)"},
+      "language": "ilok1237",
+      "primaryText": "punnó ~ punnwán, punwán",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["punnó", ""], ["punnwán", ""], ["punwán", ""]
       ],
-      [
-        "degemination",
-        "yes"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex46",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(46)"
+      "translation": "to fill",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.1"],
+        ["degemination", "yes"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "patience: pasiəns > paːsyəns",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "patience",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "4.3.2"
+    {
+      "id": "hayes1989_ex46",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(46)"},
+      "language": "stan1293",
+      "primaryText": "patience: pasiəns > paːsyəns",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["pasiəns", ""], ["paːsyəns", ""]
       ],
-      [
-        "type",
-        "glide formation"
-      ]
-    ],
-    "comment": "Managerial Lengthening as compensatory lengthening from the left.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex55a",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(55a)"
+      "translation": "patience",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "4.3.2"],
+        ["type", "glide formation"]
+      ],
+      "comment": "Managerial Lengthening as compensatory lengthening from the left.",
+      "verified": "page-image"
     },
-    "language": "gand1255",
-    "primaryText": "aika > akka",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.1.7"
+    {
+      "id": "hayes1989_ex55a",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(55a)"},
+      "language": "gand1255",
+      "primaryText": "aika > akka",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["aika", ""], ["akka", ""]
       ],
-      [
-        "type",
-        "inverse"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex57",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(57)"
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.1.7"],
+        ["type", "inverse"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "#sa, osa: no #a:, oa:, o:a",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.2.1"
+    {
+      "id": "hayes1989_ex57",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(57)"},
+      "language": "lati1261",
+      "primaryText": "#sa, osa: no #a:, oa:, o:a",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.2.1"],
+        ["type", "onset deletion"]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "Schematic: lengthening from onset loss is unattested.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_turkish1",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "§5.2.1"
+      "comment": "Schematic: lengthening from onset loss is unattested.",
+      "verified": "page-image"
     },
-    "language": "nucl1301",
-    "primaryText": "savmak > saːmak",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "to get rid of",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.2.1"
+    {
+      "id": "hayes1989_turkish1",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "§5.2.1"},
+      "language": "nucl1301",
+      "primaryText": "savmak > saːmak",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["savmak", ""], ["saːmak", ""]
       ],
-      [
-        "type",
-        "classical"
-      ]
-    ],
-    "comment": "Sezer (1986): coda v-deletion before a labial lengthens.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_turkish2",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "§5.2.1"
+      "translation": "to get rid of",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.2.1"],
+        ["type", "classical"]
+      ],
+      "comment": "Sezer (1986): coda v-deletion before a labial lengthens.",
+      "verified": "page-image"
     },
-    "language": "nucl1301",
-    "primaryText": "davul > daul",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "drum",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [{"form": "davul > daːul", "judgment": "ungrammatical"}],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.2.1"
+    {
+      "id": "hayes1989_turkish2",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "§5.2.1"},
+      "language": "nucl1301",
+      "primaryText": "davul > daul",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["davul", ""], ["daul", ""]
       ],
-      [
-        "type",
-        "onset deletion"
-      ]
-    ],
-    "comment": "Onset v-deletion does not lengthen.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex61",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(61)"
+      "translation": "drum",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [
+        {"form": "davul > daːul", "judgment": "ungrammatical"}
+      ],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.2.1"],
+        ["type", "onset deletion"]
+      ],
+      "comment": "Onset v-deletion does not lengthen.",
+      "verified": "page-image"
     },
-    "language": "lati1261",
-    "primaryText": "#əla: no #laː",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "5.2.2"
+    {
+      "id": "hayes1989_ex61",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(61)"},
+      "language": "lati1261",
+      "primaryText": "#əla: no #laː",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.2.2"],
+        ["type", "vowel loss"]
       ],
-      [
-        "type",
-        "vowel loss"
-      ]
-    ],
-    "comment": "Schematic: a deleted vowel never lengthens the vowel to its right.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex73a",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "§7"
+      "comment": "Schematic: a deleted vowel never lengthens the vowel to its right.",
+      "verified": "page-image"
     },
-    "language": "komi1268",
-    "primaryText": "sul.ta.li > suːtali",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I stood up",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex73a",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "§7"},
+      "language": "komi1268",
+      "primaryText": "sul.ta.li > suːtali",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sul.ta.li", ""], ["suːtali", ""]
       ],
-      [
-        "type",
-        "vowel loss"
-      ]
-    ],
-    "comment": "Komi Ižma: l-loss lengthens when the l has its own mora.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex73b",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(73)"
+      "translation": "I stood up",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["type", "vowel loss"]
+      ],
+      "comment": "Komi Ižma: l-loss lengthens when the l has its own mora.",
+      "verified": "page-image"
     },
-    "language": "komi1268",
-    "primaryText": "sult.nɨ > sutnɨ",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "to stand up",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex73b",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(73)"},
+      "language": "komi1268",
+      "primaryText": "sult.nɨ > sutnɨ",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["sult.nɨ", ""], ["sutnɨ", ""]
       ],
-      [
-        "type",
-        "no lengthening"
-      ]
-    ],
-    "comment": "In a doubly closed syllable the deleted consonant shares a mora and strands nothing.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex74",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(74)"
+      "translation": "to stand up",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["type", "no lengthening"]
+      ],
+      "comment": "In a doubly closed syllable the deleted consonant shares a mora and strands nothing.",
+      "verified": "page-image"
     },
-    "language": "germ1287",
-    "primaryText": "*θaŋxta > θaːxta",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "thought",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex74",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(74)"},
+      "language": "germ1287",
+      "primaryText": "*θaŋxta > θaːxta",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*θaŋxta", ""], ["θaːxta", ""]
       ],
-      [
-        "type",
-        "classical"
+      "translation": "thought",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["type", "classical"],
+        ["trimoraic", "yes"]
       ],
-      [
-        "trimoraic",
-        "yes"
-      ]
-    ],
-    "comment": "Proto-Germanic: lengthening in a doubly closed syllable requires a trimoraic syllable.",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex76a",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(76a)"
+      "comment": "Proto-Germanic: lengthening in a doubly closed syllable requires a trimoraic syllable.",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "*sprikst > sprekst",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "speak-2 sg.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex76a",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(76a)"},
+      "language": "stan1295",
+      "primaryText": "*sprikst > sprekst",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*sprikst", ""], ["sprekst", ""]
       ],
-      [
-        "length",
-        "V"
-      ]
-    ],
-    "comment": "Dithmarschen/Stavenhagen German, after Hock (1986).",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex76b",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(76b)"
+      "translation": "speak-2 sg.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["length", "V"]
+      ],
+      "comment": "Dithmarschen/Stavenhagen German, after Hock (1986).",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "*sprekn̩ > spreːkn̩",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "speak-1 pl.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex76b",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(76b)"},
+      "language": "stan1295",
+      "primaryText": "*sprekn̩ > spreːkn̩",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*sprekn̩", ""], ["spreːkn̩", ""]
       ],
-      [
-        "length",
-        "Vː"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "hayes1989_ex76c",
-    "source": {
-      "bibkey": "hayes-1989",
-      "paperLabel": "(76c)"
+      "translation": "speak-1 pl.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["length", "Vː"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "*sprekə > spreːkə > spreːːk",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "speak-1 sg.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "section",
-        "7"
+    {
+      "id": "hayes1989_ex76c",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(76c)"},
+      "language": "stan1295",
+      "primaryText": "*sprekə > spreːkə > spreːːk",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["*sprekə", ""], ["spreːkə", ""], ["spreːːk", ""]
       ],
-      [
-        "length",
-        "Vːː"
+      "translation": "speak-1 sg.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "7"],
+        ["length", "Vːː"],
+        ["type", "vowel loss"]
       ],
-      [
-        "type",
-        "vowel loss"
-      ]
-    ],
-    "comment": "Schwa loss with lengthening yields the three-way length contrast.",
-    "verified": "page-image"
-  }
-]
+      "comment": "Schwa loss with lengthening yields the three-way length contrast.",
+      "verified": "page-image"
+    }
+  ]
+}
