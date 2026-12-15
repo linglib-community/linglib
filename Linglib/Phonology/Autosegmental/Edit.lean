@@ -12,13 +12,19 @@ public import Linglib.Phonology.Autosegmental.Basic
 
 Spreading an autosegment adds an association line, and delinking erases one. Both edits keep the
 words of a representation and change one line, read in both orientations; a line out of range,
-or one within a tier, is not added.
+or one within a tier, is not added. A line can be added to a representation without crossing
+exactly when every line between its two tiers lies to one side of it.
 
 ## Main definitions
 
 * `AR.addLine X i j p q`: `X` with a line from position `p` of tier `i` to position `q` of
   tier `j`.
 * `AR.eraseLine X i j p q`: `X` without that line.
+
+## Main results
+
+* `AR.noCrossing_addLine_iff`: adding a line keeps the No-Crossing Constraint if and only if the
+  line is comparable to every line between its tiers.
 
 ## Implementation notes
 
@@ -60,5 +66,41 @@ theorem link_eraseLine : (X.eraseLine i j p q).Link i' j' p' q' ↔ X.Link i' j'
     ¬ (i' = i ∧ j' = j ∧ p' = p ∧ q' = q) ∧ ¬ (i' = j ∧ j' = i ∧ p' = q ∧ q' = p) := by
   simp only [eraseLine, link_fromRel]
   grind [Link.ne, Link.lt_left, Link.lt_right, Link.symm]
+
+theorem le_addLine : X ≤ X.addLine i j p q :=
+  le_iff_link.2 ⟨rfl, fun _ _ _ _ h ↦ link_addLine.2 (.inl h)⟩
+
+theorem eraseLine_le : X.eraseLine i j p q ≤ X :=
+  le_iff_link.2 ⟨rfl, fun _ _ _ _ h ↦ (link_eraseLine.1 h).1⟩
+
+theorem lines_addLine (hij : i ≠ j) (hp : p < (X.word i).length) (hq : q < (X.word j).length) :
+    (X.addLine i j p q).lines i j = insert (p, q) (X.lines i j) := by
+  ext ⟨r, s⟩
+  simp [mem_lines, link_addLine, hij, hp, hq, or_comm]
+
+theorem lines_addLine_of_ne (h : ¬ (i' = i ∧ j' = j)) (h' : ¬ (i' = j ∧ j' = i)) :
+    (X.addLine i j p q).lines i' j' = X.lines i' j' := by
+  ext ⟨r, s⟩
+  rw [mem_lines, mem_lines, link_addLine]
+  tauto
+
+/-- A line can be added without crossing exactly when every line between its two tiers lies to
+one side of it. -/
+theorem noCrossing_addLine_iff (hij : i ≠ j) (hp : p < (X.word i).length)
+    (hq : q < (X.word j).length) : (X.addLine i j p q).NoCrossing ↔
+      X.NoCrossing ∧ ∀ l ∈ X.lines i j, (p, q) ≤ l ∨ l ≤ (p, q) := by
+  have hl := congrArg (fun s : Finset (ℕ × ℕ) ↦ (s : Set (ℕ × ℕ))) (lines_addLine hij hp hq)
+  simp only [Finset.coe_insert] at hl
+  refine ⟨fun h ↦ ⟨h.anti le_addLine, fun l hl' ↦ ?_⟩, fun ⟨h, hc⟩ i' j' ↦ ?_⟩
+  · exact (hl ▸ h i j).total (Set.mem_insert ..) (Set.mem_insert_of_mem _ hl')
+  have key := hl ▸ (h i j).insert fun l hl' _ ↦ hc l hl'
+  by_cases h₁ : i' = i ∧ j' = j
+  · obtain ⟨rfl, rfl⟩ := h₁
+    exact key
+  by_cases h₂ : i' = j ∧ j' = i
+  · obtain ⟨rfl, rfl⟩ := h₂
+    exact isChain_lines_comm.1 key
+  · rw [lines_addLine_of_ne h₁ h₂]
+    exact h i' j'
 
 end Autosegmental.AR

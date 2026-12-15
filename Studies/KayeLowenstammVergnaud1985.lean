@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Phonology.Autosegmental.Map
-public import Linglib.Phonology.Autosegmental.TierTree.Flatten
+public import Linglib.Phonology.Autosegmental.Hierarchy.Flatten
 public import Linglib.Phonology.FeatureGeometry.Linking
 public import Linglib.Phonology.GovernmentPhonology.ElementTheory.Autosegmental
 public import Linglib.Phonology.Segmental.PHOIBLE
@@ -334,23 +334,23 @@ theorem spec_apply_feature (p : Position) (l : Line) {b : Bool} :
 variable [PartialOrder N] [OrderBot N] [PredOrder N] [DecidableEq N] [DecidableLE N]
   [IsPredArchimedean N] [Fintype N] (node : Feature → Option N)
 
-private theorem dominates_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
-    (ofPosition p).Dominates ElementTheory.tiers i (.line l.element) j ↔
+private theorem dom_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
+    (ofPosition p).Dom ElementTheory.tiers (.skeleton, i) (.line l.element, j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
   constructor
   · intro h
-    have hi : i < 1 := h.lt_length (by simp)
-    have hj := h.lt_length_right hi
+    have hi : i < 1 := h.lt_length_left (by simp)
+    have hj : j < ((ofPosition p).word (.line l.element)).length := h.lt_length_right hi
     have h1 := p.length_word_le_one (.line l.element)
     rw [word_ofPosition] at hj
     exact ⟨by omega, by omega, Position.word_line_ne_nil_iff.1 (List.ne_nil_of_length_pos
       (by omega))⟩
   · rintro ⟨rfl, rfl, h⟩
-    exact dominates_ofPosition (Position.word_line_ne_nil_iff.2 h)
+    exact dom_ofPosition (Position.word_line_ne_nil_iff.2 h)
 
-private theorem dominates_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).isSome)
+private theorem dom_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).isSome)
     (p : Position) (l : Line) (i j : ℕ) :
-    (ofSpec node (spec p)).Dominates (FeatureGeometry.tiers node) i (some (.inr l.feature)) j ↔
+    (ofSpec node (spec p)).Dom (FeatureGeometry.tiers node) (none, i) (some (.inr l.feature), j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
   have hword : (ofSpec node (spec p)).word (some (.inr l.feature)) =
       (spec p l.feature).toList := by
@@ -358,8 +358,9 @@ private theorem dominates_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feat
     simp only [hnode l, ↓reduceIte]
   constructor
   · intro h
-    have hi : i < 1 := h.lt_length (by simp [FeatureGeometry.tiers])
-    have hj := h.lt_length_right hi
+    have hi : i < 1 := h.lt_length_left (by simp)
+    have hj : j < ((ofSpec node (spec p)).word (some (.inr l.feature))).length :=
+      h.lt_length_right hi
     rw [hword] at hj
     cases hs : spec p l.feature with
     | none => simp [hs] at hj
@@ -368,7 +369,8 @@ private theorem dominates_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feat
       exact ⟨by omega, by simpa using hj, ((spec_apply_feature p l).1 hs).2⟩
   · rintro ⟨rfl, rfl, h⟩
     have hs : spec p l.feature = some l.markedValue := (spec_apply_feature p l).2 ⟨rfl, h⟩
-    obtain ⟨q, hq, hb⟩ := AR.mem_melody_iff_exists_dominates.1
+    obtain ⟨q, hq, hb⟩ := (AR.mem_melody_iff_exists_dom (T := FeatureGeometry.tiers node)
+      (X := ofSpec node (spec p)) (k := 0) (j := some (.inr l.feature))).1
       (mem_melody_ofSpec_iff.2 ⟨hnode l, hs⟩)
     rw [hword, hs] at hb
     obtain rfl : q = 0 := by
@@ -403,8 +405,8 @@ private theorem flatten_comapDomain_ofPosition (hnode : ∀ l : Line, (node l.fe
       AR.link_flatten_iff]
     have hroot : (FeatureGeometry.tiers node).root = none := rfl
     rcases c with _ | l <;> rcases c' with _ | l' <;>
-      simp [toElementTier, toFeatureTier, hroot, dominates_ofPosition_line_iff,
-        dominates_ofSpec_feature_iff node hnode]
+      simp [toElementTier, toFeatureTier, hroot, dom_ofPosition_line_iff,
+        dom_ofSpec_feature_iff node hnode]
 
 /-- With each position linked to the tokens it dominates, the representation of elements and the
 feature geometry of the marked values are the same representation on the skeleton and the lines,

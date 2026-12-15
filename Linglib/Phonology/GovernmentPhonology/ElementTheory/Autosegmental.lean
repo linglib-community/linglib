@@ -197,7 +197,7 @@ theorem Position.word_rootNode_ne_nil_iff : p.word .rootNode ≠ [] ↔ p.melody
   rcases h : p.melody with _ | m <;> simp [Position.word, h]
 
 theorem noCrossing_ofPosition (p : Position) : (ofPosition p).NoCrossing :=
-  fun t' _ ↦ AR.isNonCrossing_lines_iff.2 fun q _ q' _ _ h₂ hlt ↦ by
+  fun t' _ ↦ AR.isChain_lines_iff.2 fun q _ q' _ _ h₂ hlt ↦ by
     have h : q' < (p.word t').length := h₂.lt_left
     have := p.length_word_le_one t'
     omega
@@ -220,22 +220,21 @@ theorem link_ofPosition_parent_iff {t : Tier} (ht : t ≠ .skeleton) :
     rcases h : p.melody with _ | m <;>
       simp [Tier.parent, Position.word, h, List.length_pos_iff]
 
-theorem dominates_ofPosition {t : Tier} (h : p.word t ≠ []) :
-    (ofPosition p).Dominates tiers 0 t 0 := by
-  have hcard : 1 < Fintype.card Tier := Fintype.one_lt_card_iff.2 ⟨.skeleton, .rootNode, by decide⟩
-  have hroot : p.word .rootNode ≠ [] → ((Tier.rootNode, 0) : Tier × ℕ) ∈
-      (ofPosition p).descendants tiers 1 (.skeleton, 0) := fun hr ↦
-    AR.mem_descendants_succ_of_mem_children (AR.mem_descendants_self 0 _)
-      (AR.mem_children.2 ⟨rfl, by decide, (link_ofPosition_parent_iff (by decide)).2 hr⟩)
+/-- The slot of a position dominates its token on each tier that has one. -/
+theorem dom_ofPosition {t : Tier} (h : p.word t ≠ []) :
+    (ofPosition p).Dom tiers (.skeleton, 0) (t, 0) := by
+  have hroot (hr : p.word .rootNode ≠ []) :
+      (ofPosition p).Dom tiers (.skeleton, 0) (.rootNode, 0) :=
+    .single (AR.mem_children.2 ⟨rfl, by decide, (link_ofPosition_parent_iff (by decide)).2 hr⟩)
   cases t with
-  | skeleton => exact AR.mem_descendants_self _ _
-  | rootNode => exact AR.descendants_mono (by omega) _ (hroot h)
+  | skeleton => exact .refl
+  | rootNode => exact hroot h
   | line e =>
     have hr : p.word .rootNode ≠ [] := by
       obtain ⟨m, hm, -⟩ := Position.word_line_ne_nil_iff.1 h
       exact Position.word_rootNode_ne_nil_iff.2 (by simp [Option.mem_def.1 hm])
-    exact AR.descendants_mono hcard _ (AR.mem_descendants_succ_of_mem_children (hroot hr)
-      (AR.mem_children.2 ⟨rfl, by simp, (link_ofPosition_parent_iff (by simp)).2 h⟩))
+    exact (hroot hr).tail
+      (AR.mem_children.2 ⟨rfl, by simp, (link_ofPosition_parent_iff (by simp)).2 h⟩)
 
 /-- The melody of a position on a tier is the list of its tokens on that tier. -/
 theorem melody_ofPosition (p : Position) (t : Tier) :
@@ -243,7 +242,7 @@ theorem melody_ofPosition (p : Position) (t : Tier) :
   have hlen := p.length_word_le_one t
   rcases hw : p.word t with _ | ⟨c, _ | ⟨d, l⟩⟩
   · simp [AR.melody, hw]
-  · have hd : (ofPosition p).Dominates tiers 0 t 0 := dominates_ofPosition (by simp [hw])
+  · have hd : (ofPosition p).Dom tiers (.skeleton, 0) (t, 0) := dom_ofPosition (by simp [hw])
     simp [AR.melody, hw, hd]
   · simp [hw] at hlen
 
@@ -289,7 +288,7 @@ theorem exists_mem_melody_line_ofForm_iff :
 position `n`: the root node of `n` is linked to the token of `e` at `m` and delinked from its own
 token of `e`. -/
 def spread (w : List Position) (e : Element) (m n : ℕ) : AR Tiers :=
-  AR.spreadTier tiers ofPosition w (.line e) m n
+  AR.spreadTier ofPosition w (tiers.parent (.line e)) (.line e) m n
 
 /-- The lines of `spread w e m n` do not cross if and only if no position strictly between `m` and
 `n` has `e`. -/
@@ -297,8 +296,8 @@ theorem noCrossing_spread_iff (hm : m < w.length) (hn : n < w.length)
     (he : ∃ m₁ ∈ w[m].melody, e ∈ m₁.elements) (hr : w[n].melody.isSome) :
     (spread w e m n).NoCrossing ↔
       ∀ k (hk : k < w.length), k ∈ Set.uIoo m n → ∀ m' ∈ w[k].melody, e ∉ m'.elements := by
-  refine (AR.noCrossing_spreadTier_iff (T := tiers) (g₀ := ofPosition) (j := .line e)
-    (by simp) (fun p ↦ p.length_word_le_one (tiers.parent (.line e)))
+  refine (AR.noCrossing_spreadTier_iff (g₀ := ofPosition) (j := .line e)
+    (tiers.parent_ne (by simp)) (fun p ↦ p.length_word_le_one (tiers.parent (.line e)))
     (fun p ↦ p.length_word_le_one (.line e)) hm hn
     (Position.word_line_ne_nil_iff.2 he) (Position.word_rootNode_ne_nil_iff.2 hr)
     (noCrossing_ofForm w)).trans ?_

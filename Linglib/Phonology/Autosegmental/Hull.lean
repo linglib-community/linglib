@@ -146,18 +146,18 @@ theorem hull_mono : Monotone (hull m : AR τ → AR τ) := (hullClosure m).monot
 /-- The hull preserves the No-Crossing Constraint: the positions of an earlier melody node all
 precede those of a later one, and so do their hulls. -/
 theorem NoCrossing.hull (h : X.NoCrossing) : (X.hull m).NoCrossing := by
-  have key (j : ι) : IsNonCrossing ((X.hull m).lines m j : SetRel ℕ ℕ) :=
-    isNonCrossing_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
+  have key (j : ι) : IsChain (· ≤ ·) ((X.hull m).lines m j : Set (ℕ × ℕ)) :=
+    isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
       obtain ⟨-, q₂, -, hq₂, -, hle⟩ := link_hull_left.1 h₁
       obtain ⟨q₁, -, hq₁, -, hle', -⟩ := link_hull_left.1 h₂
-      exact hle.trans ((isNonCrossing_lines_iff.1 (h m j) hq₂ hq₁ hlt).trans hle')
+      exact hle.trans ((isChain_lines_iff.1 (h m j) hq₂ hq₁ hlt).trans hle')
   intro i j
   rcases eq_or_ne i m with rfl | hi
   · exact key j
   · rcases eq_or_ne j m with rfl | hj
-    · exact isNonCrossing_lines_comm.1 (key i)
-    · exact isNonCrossing_lines_iff.2 fun p q p' q' h₁ h₂ ↦
-        isNonCrossing_lines_iff.1 (h i j) ((link_hull_of_ne hi hj).1 h₁)
+    · exact isChain_lines_comm.1 (key i)
+    · exact isChain_lines_iff.2 fun p q p' q' h₁ h₂ ↦
+        isChain_lines_iff.1 (h i j) ((link_hull_of_ne hi hj).1 h₁)
           ((link_hull_of_ne hi hj).1 h₂)
 
 end AR

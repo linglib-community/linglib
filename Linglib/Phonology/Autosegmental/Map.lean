@@ -88,12 +88,12 @@ theorem map_congr (hg : ∀ i, ∀ p < (X.word i).length, g i p < (w i).length)
 /-- Moving positions monotonically preserves the No-Crossing Constraint. -/
 theorem NoCrossing.map (hmono : ∀ i, MonotoneOn (f i) (Set.Iio (X.word i).length))
     (h : X.NoCrossing) : (X.map w f hf).NoCrossing := fun i j ↦
-  isNonCrossing_lines_iff.2 fun r s r' s' h₁ h₂ hlt ↦ by
+  isChain_lines_iff.2 fun r s r' s' h₁ h₂ hlt ↦ by
     obtain ⟨p, q, hl, rfl, rfl⟩ := link_map.1 h₁
     obtain ⟨p', q', hl', rfl, rfl⟩ := link_map.1 h₂
     have hpp' : p < p' := lt_of_not_ge fun hge ↦
       (hmono i hl'.lt_left hl.lt_left hge).not_gt hlt
-    exact hmono j hl.lt_right hl'.lt_right (isNonCrossing_lines_iff.1 (h i j) hl hl' hpp')
+    exact hmono j hl.lt_right hl'.lt_right (isChain_lines_iff.1 (h i j) hl hl' hpp')
 
 variable (X) in
 @[simp] theorem map_id : X.map X.word (fun _ ↦ id) (fun _ _ h ↦ h) = X :=

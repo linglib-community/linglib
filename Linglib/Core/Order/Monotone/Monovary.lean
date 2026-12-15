@@ -6,87 +6,36 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Monotone.Monovary
-public import Mathlib.Data.Set.Insert
-public import Mathlib.Data.Set.Image
-public import Mathlib.Data.Finset.Defs
+public import Mathlib.Order.Preorder.Chain
 
 /-!
-# `MonovaryOn` on `singleton`, `union`, `insert`, and `image`
+# Monovariance and chains
 
-`[UPSTREAM]` mathlib's `MonovaryOn` API (`Mathlib/Order/Monotone/Monovary.lean`)
-has `empty` / `subset` / `comp_right` / `comp_monotone_left`, but lacks the
-structural set-building lemmas that `Set.Pairwise` enjoys
-(`Set.pairwise_singleton` / `pairwise_union` / `pairwise_insert`). This file fills
-the gap, modelled on the `Set.Pairwise` family lemma-for-lemma, plus the `image`
-companion of `MonovaryOn.comp_right` (which is the preimage form). Each pairs with
-its `AntivaryOn` twin, as every lemma in the mathlib file does.
-
-Upstream home: `section Preorder` of `Mathlib/Order/Monotone/Monovary.lean`,
-beside `MonovaryOn.empty` and `MonovaryOn.comp_right`.
+Two functions vary together on a set when a strict change in one implies a change in the other.
+For functions into linear orders, this says that their pairs of values are totally ordered
+componentwise. We prove it for the two projections of a product: a set of pairs is a chain in the
+product order if and only if its second coordinate monovaries with its first.
 
 ## Main results
 
-* `monovaryOn_singleton`, `monovaryOn_union`, `monovaryOn_insert`: the `Set.pairwise_*`
-  analogues, with `antivaryOn_*` twins.
-* `monovaryOn_image`: `MonovaryOn f g (k '' u) ↔ MonovaryOn (f ∘ k) (g ∘ k) u`, the image
-  companion of `MonovaryOn.comp_right`, with an `antivaryOn_image` twin.
-* `MonovaryOn` and `AntivaryOn` on a finset are decidable, so `decide` checks them on finite
-  data.
+* `isChain_iff_monovaryOn`: a set of pairs is a chain if and only if its coordinates monovary.
+
+## Implementation notes
+
+`[UPSTREAM]` The statement belongs beside `monovary_comm` in mathlib's
+`Mathlib/Order/Monotone/Monovary.lean`. Mathlib has union, insertion and image lemmas for chains
+and none for `MonovaryOn`, so a condition on pairs is best stated as a chain.
 -/
 
-@[expose] public section
+public section
 
-variable {ι ι' α β : Type*} [Preorder α] [Preorder β] {f : ι → α} {g : ι → β}
-  {s t : Set ι}
+variable {α β : Type*} [LinearOrder α] [LinearOrder β] {s : Set (α × β)}
 
-/-! ### Monovary -/
-
-/-- Any two functions monovary on a singleton. -/
-@[simp] theorem monovaryOn_singleton (a : ι) : MonovaryOn f g {a} := by
-  simp [MonovaryOn]
-
-/-- Two functions monovary on a union iff they monovary on each part and neither part inverts
-the order against the other. The `Monovary` analogue of `Set.pairwise_union`. -/
-theorem monovaryOn_union : MonovaryOn f g (s ∪ t) ↔ MonovaryOn f g s ∧ MonovaryOn f g t ∧
-    ∀ a ∈ s, ∀ b ∈ t, (g a < g b → f a ≤ f b) ∧ (g b < g a → f b ≤ f a) := by
-  grind [MonovaryOn]
-
-/-- The `Monovary` analogue of `Set.pairwise_insert`. -/
-theorem monovaryOn_insert {a : ι} :
-    MonovaryOn f g (insert a s) ↔
-      MonovaryOn f g s ∧ ∀ b ∈ s, (g a < g b → f a ≤ f b) ∧ (g b < g a → f b ≤ f a) := by
-  grind [MonovaryOn]
-
-/-- `f` and `g` monovary on `k '' u` iff `f ∘ k` and `g ∘ k` monovary on `u`. The image
-companion of `MonovaryOn.comp_right`. -/
-theorem monovaryOn_image (k : ι' → ι) (u : Set ι') :
-    MonovaryOn f g (k '' u) ↔ MonovaryOn (f ∘ k) (g ∘ k) u := by
-  grind [MonovaryOn]
-
-/-! ### Antivary -/
-
-@[simp] theorem antivaryOn_singleton (a : ι) : AntivaryOn f g {a} := by
-  simp [AntivaryOn]
-
-theorem antivaryOn_union : AntivaryOn f g (s ∪ t) ↔ AntivaryOn f g s ∧ AntivaryOn f g t ∧
-    ∀ a ∈ s, ∀ b ∈ t, (g a < g b → f b ≤ f a) ∧ (g b < g a → f a ≤ f b) := by
-  grind [AntivaryOn]
-
-theorem antivaryOn_insert {a : ι} :
-    AntivaryOn f g (insert a s) ↔
-      AntivaryOn f g s ∧ ∀ b ∈ s, (g a < g b → f b ≤ f a) ∧ (g b < g a → f a ≤ f b) := by
-  grind [AntivaryOn]
-
-/-- `f` and `g` antivary on `k '' u` iff `f ∘ k` and `g ∘ k` antivary on `u`. The image
-companion of `AntivaryOn.comp_right`. -/
-theorem antivaryOn_image (k : ι' → ι) (u : Set ι') :
-    AntivaryOn f g (k '' u) ↔ AntivaryOn (f ∘ k) (g ∘ k) u := by
-  grind [AntivaryOn]
-
-/-! ### Decidability -/
-
-instance [DecidableLT β] [DecidableLE α] {t : Finset ι} : Decidable (MonovaryOn f g t) :=
-  inferInstanceAs (Decidable (∀ i ∈ t, ∀ j ∈ t, g i < g j → f i ≤ f j))
-
-instance [DecidableLT β] [DecidableLE α] {t : Finset ι} : Decidable (AntivaryOn f g t) :=
-  inferInstanceAs (Decidable (∀ i ∈ t, ∀ j ∈ t, g i < g j → f j ≤ f i))
+/-- A set of pairs is a chain in the product order if and only if its coordinates monovary. -/
+theorem isChain_iff_monovaryOn : IsChain (· ≤ ·) s ↔ MonovaryOn Prod.snd Prod.fst s := by
+  refine ⟨fun h a ha b hb hab ↦ ?_, fun h a ha b hb _ ↦ ?_⟩
+  · exact (h.le_of_not_gt hb ha fun hba ↦ hba.le.1.not_gt hab).2
+  · rcases lt_trichotomy a.1 b.1 with hab | hab | hab
+    · exact .inl ⟨hab.le, h ha hb hab⟩
+    · exact (le_total a.2 b.2).imp (⟨hab.le, ·⟩) (⟨hab.ge, ·⟩)
+    · exact .inr ⟨hab.le, h hb ha hab⟩

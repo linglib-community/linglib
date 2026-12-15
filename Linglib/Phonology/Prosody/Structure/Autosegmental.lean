@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Autosegmental.TierTree.Basic
+public import Linglib.Phonology.Autosegmental.Hierarchy.Basic
 public import Linglib.Phonology.Prosody.Structure
 public import Mathlib.Data.Fintype.Sigma
 
@@ -17,9 +17,8 @@ are the positions of the representation, a position dominates the positions that
 lines lead to, `AR.Dom`, and one position precedes another when both stand on one tier and the
 first is earlier. Positions on different tiers stand in no precedence.
 
-The tokens a slot dominates in `AR.Dominates` are those below it in the structure
-(`dominates_iff_dom`). No Crossing of the structure gives the No-Crossing Constraint between each
-tier and the tier it hangs from (`isNonCrossing_lines_of_noCrossing_toStructure`).
+No Crossing of the structure gives the No-Crossing Constraint between each tier and the tier it
+hangs from (`isChain_lines_of_noCrossing_toStructure`).
 
 ## Implementation notes
 
@@ -81,11 +80,11 @@ instance : Decidable (X.toStructure T).NoCrossing :=
 
 /-- No Crossing of the structure gives the No-Crossing Constraint between a tier and the tier it
 hangs from. -/
-theorem isNonCrossing_lines_of_noCrossing_toStructure (h : (X.toStructure T).NoCrossing) {j : ι}
-    (hj : j ≠ T.root) : IsNonCrossing (X.lines (T.parent j) j : SetRel ℕ ℕ) :=
-  isNonCrossing_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
+theorem isChain_lines_of_noCrossing_toStructure (h : (X.toStructure T).NoCrossing) {j : ι}
+    (hj : j ≠ T.root) : IsChain (· ≤ ·) (X.lines (T.parent j) j : Set (ℕ × ℕ)) :=
+  isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
     by_contra! hgt
-    have hne : T.parent j ≠ j := fun he ↦ hj (T.eq_root_of_iterate_eq (n := 1) one_ne_zero he)
+    have hne : T.parent j ≠ j := T.parent_ne hj
     have lt : ∀ {p q : ℕ} (hl : X.Link (T.parent j) j p q),
         @LT.lt (X.toStructure T).Node _ ⟨T.parent j, ⟨p, hl.lt_left⟩⟩ ⟨j, ⟨q, hl.lt_right⟩⟩ :=
       fun hl ↦ @lt_of_le_of_ne (X.toStructure T).Node _ _ _
