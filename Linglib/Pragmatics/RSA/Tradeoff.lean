@@ -380,19 +380,19 @@ private theorem rateDistortion_add_toReal_klDiv [IsProbabilityMeasure P] [IsMark
       ((∑ m, P.real {m} * ((klDiv (S m) (rateDistortionSpeaker α C L ρ m)).toReal -
         Real.log (∑ u, (ρ {u} *
           EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal)) : ℝ) : EReal) := by
-  have hρ (m : M) : S m ≪ ρ := Measure.absolutelyContinuous_of_singleton fun u hu ↦
-    hS m (Kernel.gibbs_apply_singleton_eq_zero (.inl hu))
+  have hρ (m : M) : S m ≪ ρ := (hS m).trans (Kernel.gibbs_absolutelyContinuous ρ _ m)
   have hrow (m : M) : (klDiv (S m) ρ).toReal -
         ∑ u, (S m).real {u} * (α * (utility C L (Measure.dirac m) u).toReal) =
       (klDiv (S m) (rateDistortionSpeaker α C L ρ m)).toReal -
         Real.log (∑ u, (ρ {u} *
           EReal.exp ((α : EReal) * utility C L (Measure.dirac m) u)).toReal) := by
-    have h := toReal_klDiv_sub_integral_toReal (q := S m)
-      (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (a := m) ρ
+    have h := toReal_klDiv_gibbs_right (q := S m) (ρ := ρ)
+      (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (a := m)
       (mul_utility_ne_top hα m) (hS m)
     rw [integral_fintype .of_finite] at h
     simp only [smul_eq_mul, EReal.toReal_mul, EReal.toReal_coe] at h
-    exact h
+    rw [rateDistortionSpeaker, h]
+    ring
   have hcomp := sum_mul_toReal_klDiv S P ρ fun m _ ↦ hρ m
   have hsum : α * ∑ m, ∑ u, P.real {m} * (S m).real {u} *
         (utility C L (Measure.dirac m) u).toReal =

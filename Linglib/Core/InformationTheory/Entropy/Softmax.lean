@@ -6,26 +6,28 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.Entropy.Basic
-public import Linglib.Core.InformationTheory.Entropy.Tilted
+public import Linglib.Core.Probability.Kernel.Softmax
+import Linglib.Core.InformationTheory.Entropy.Tilted
 
 /-!
 # Conditional entropy and the softmax kernel
 
 Let `g : α → β → ℝ` be a score on finite types, `σ` the softmax kernel of `g`, and `ν` a
 distribution of the inputs. For a Markov kernel `q`, write `H(q)` for the conditional entropy of
-the output given the input under `ν ⊗ₘ q`. Averaging the Gibbs identity of each row
-[gives](##InformationTheory.sum_toReal_klDiv_softmax_add_condEntropy)
+the output given the input under `ν ⊗ₘ q`. Averaging the Gibbs identity of each row gives
 `∑ a, ν a * KL(q a ‖ σ a) + H(q) = ∑ a, ν a * log ∑ b, exp (g a b) - ∫ g ∂(ν ⊗ₘ q)`.
-The log-likelihood of a sample `p` of pairs under `σ`
-[is](##InformationTheory.integral_log_softmax_real_singleton) the expected score minus the same
-average log-normalizer.
+So `∫ g ∂(ν ⊗ₘ q) + H(q)` falls short of its value at `σ` by the average divergence of the rows of
+`q` from those of `σ`. It follows that `σ` has the greatest conditional entropy among the kernels
+under which the expected score is at least its value under `σ`, and that a kernel with that entropy
+agrees with `σ` at every input of positive mass.
 
-Suppose `g` has the same expected value under `ν ⊗ₘ q` as under `ν ⊗ₘ σ`. Then `H(q)` [falls
-short](##InformationTheory.condEntropy_add_sum_toReal_klDiv_softmax) of `H(σ)` by the average
-divergence of the rows of `q` from those of `σ`. So `σ` [has the greatest conditional
-entropy](##InformationTheory.isGreatest_condEntropy_softmax) among such kernels, and a kernel with
-that entropy [agrees with `σ`](##InformationTheory.eq_softmax_of_condEntropy_eq) at every input of
-positive mass.
+## Main results
+
+* `InformationTheory.sum_toReal_klDiv_softmax_add_condEntropy`: the averaged Gibbs identity.
+* `InformationTheory.integral_log_softmax_real_singleton`: the expected log-probability of a sample
+  of pairs under the softmax kernel.
+* `InformationTheory.isGreatest_condEntropy_softmax`: the maximum conditional entropy principle.
+* `InformationTheory.eq_softmax_of_condEntropy_eq`: its equality case.
 -/
 
 @[expose] public section
@@ -79,41 +81,42 @@ theorem condEntropy_softmax :
   simpa using
     sum_toReal_klDiv_softmax_add_condEntropy g ν (Kernel.softmax fun a b ↦ (g a b : EReal))
 
-variable {g ν} {q : Kernel α β} [IsMarkovKernel q]
-
-/-- If the score has the same expected value under `ν ⊗ₘ q` as under `ν ⊗ₘ σ`, then the
-conditional entropy of `q` falls short of that of `σ` by the average divergence of its rows from
-those of `σ`. -/
-theorem condEntropy_add_sum_toReal_klDiv_softmax
-    (h : ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q) =
-      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal))) :
-    H[Prod.snd | Prod.fst ; ν ⊗ₘ q] +
+/-- The expected score plus the conditional entropy falls short of its value at the softmax kernel
+by the average divergence of the rows from those of the softmax kernel. -/
+theorem integral_add_condEntropy_add_sum_toReal_klDiv_softmax (q : Kernel α β)
+    [IsMarkovKernel q] :
+    ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q) + H[Prod.snd | Prod.fst ; ν ⊗ₘ q] +
         ∑ a, ν.real {a} * (klDiv (q a) (Kernel.softmax (fun a b ↦ (g a b : EReal)) a)).toReal =
-      H[Prod.snd | Prod.fst ; ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)] := by
+      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)) +
+        H[Prod.snd | Prod.fst ; ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)] := by
   linarith [sum_toReal_klDiv_softmax_add_condEntropy g ν q, condEntropy_softmax g ν]
 
-/-- If the score has the same expected value under `ν ⊗ₘ q` as under `ν ⊗ₘ σ`, then `q` has at
-most the conditional entropy of `σ`. -/
+variable {g ν} {q : Kernel α β} [IsMarkovKernel q]
+
+/-- If the expected score under `ν ⊗ₘ q` is at least that under `ν ⊗ₘ σ`, then `q` has at most the
+conditional entropy of `σ`. -/
 theorem condEntropy_le_condEntropy_softmax
-    (h : ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q) =
-      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal))) :
+    (h : ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)) ≤
+      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q)) :
     H[Prod.snd | Prod.fst ; ν ⊗ₘ q] ≤
       H[Prod.snd | Prod.fst ; ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)] := by
-  rw [← condEntropy_add_sum_toReal_klDiv_softmax h]
-  exact le_add_of_nonneg_right <| sum_nonneg fun a _ ↦
-    mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg
+  have := sum_nonneg fun a (_ : a ∈ univ) ↦ mul_nonneg (measureReal_nonneg (μ := ν) (s := {a}))
+    (klDiv (q a) (Kernel.softmax (fun a b ↦ (g a b : EReal)) a)).toReal_nonneg
+  linarith [integral_add_condEntropy_add_sum_toReal_klDiv_softmax g ν q]
 
-/-- If the score has the same expected value under `ν ⊗ₘ q` as under `ν ⊗ₘ σ` and `q` has the
+/-- If the expected score under `ν ⊗ₘ q` is at least that under `ν ⊗ₘ σ` and `q` has the
 conditional entropy of `σ`, then `q` agrees with `σ` at every input of positive mass. -/
 theorem eq_softmax_of_condEntropy_eq
-    (h : ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q) =
-      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)))
+    (h : ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)) ≤
+      ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q))
     (hH : H[Prod.snd | Prod.fst ; ν ⊗ₘ q] =
       H[Prod.snd | Prod.fst ; ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)])
     {a : α} (ha : ν {a} ≠ 0) : q a = Kernel.softmax (fun a b ↦ (g a b : EReal)) a := by
-  have hkl := condEntropy_add_sum_toReal_klDiv_softmax h
-  rw [hH, add_eq_left, sum_eq_zero_iff_of_nonneg fun a _ ↦
-    mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg] at hkl
+  have h0 (a : α) (_ : a ∈ univ) : 0 ≤ ν.real {a} *
+      (klDiv (q a) (Kernel.softmax (fun a b ↦ (g a b : EReal)) a)).toReal :=
+    mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg
+  have hkl := (sum_eq_zero_iff_of_nonneg h0).1 <| (sum_nonneg h0).antisymm' <| by
+    linarith [integral_add_condEntropy_add_sum_toReal_klDiv_softmax g ν q]
   have ha' := (mul_eq_zero.1 (hkl a (mem_univ a))).resolve_left
     ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 ha)
   rw [Kernel.softmax_coe_eq_count_tilted] at ha' ⊢
@@ -122,15 +125,15 @@ theorem eq_softmax_of_condEntropy_eq
       (absolutelyContinuous_tilted .of_finite)) .of_finite))
 
 variable (g ν) in
-/-- **Maximum conditional entropy**: among the Markov kernels `q` under which the score has the
-same expected value as under the softmax kernel, the softmax kernel has the greatest conditional
+/-- **Maximum conditional entropy**: among the Markov kernels under which the expected score is at
+least its value under the softmax kernel, the softmax kernel has the greatest conditional
 entropy. -/
 theorem isGreatest_condEntropy_softmax :
     IsGreatest ((fun q : Kernel α β ↦ H[Prod.snd | Prod.fst ; ν ⊗ₘ q]) ''
-      {q | IsMarkovKernel q ∧ ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q) =
-        ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal))})
+      {q | IsMarkovKernel q ∧ ∫ z, g z.1 z.2 ∂(ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)) ≤
+        ∫ z, g z.1 z.2 ∂(ν ⊗ₘ q)})
       (H[Prod.snd | Prod.fst ; ν ⊗ₘ Kernel.softmax fun a b ↦ (g a b : EReal)]) :=
-  ⟨⟨_, ⟨inferInstance, rfl⟩, rfl⟩, by
+  ⟨⟨_, ⟨inferInstance, le_rfl⟩, rfl⟩, by
     rintro _ ⟨q, ⟨hq, h⟩, rfl⟩
     exact condEntropy_le_condEntropy_softmax h⟩
 

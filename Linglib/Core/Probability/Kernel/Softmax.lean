@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
+public import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.MeasureTheory.Measure.Tilted
@@ -363,6 +364,13 @@ theorem softmax_coe_real_singleton_of_pair (f : α → β → ℝ) (w : α) {u u
 noncomputable def gibbs (ρ : Measure β) (score : α → β → EReal) : Kernel α β :=
   ofWeights fun a s ↦ ρ {s} * EReal.exp (score a s)
 
+instance (ρ : Measure β) (score : α → β → EReal) : IsFiniteKernel (gibbs ρ score) :=
+  inferInstanceAs (IsFiniteKernel (ofWeights _))
+
+instance (ρ : Measure β) (score : α → β → EReal) (a : α) :
+    IsZeroOrProbabilityMeasure (gibbs ρ score a) :=
+  inferInstanceAs (IsZeroOrProbabilityMeasure (ofWeights _ a))
+
 variable {ρ : Measure β} {s : β}
 
 /-- Over the counting measure the Gibbs kernel is the softmax kernel. -/
@@ -375,6 +383,10 @@ theorem gibbs_apply_singleton_eq_zero (h : ρ {s} = 0 ∨ score w s = ⊥) :
     obtain h | h := h
     · rw [h, zero_mul]
     · rw [h, EReal.exp_bot, mul_zero]
+
+theorem gibbs_absolutelyContinuous (ρ : Measure β) (score : α → β → EReal) (w : α) :
+    gibbs ρ score w ≪ ρ :=
+  Measure.absolutelyContinuous_of_singleton fun _ h ↦ gibbs_apply_singleton_eq_zero (.inl h)
 
 omit [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α] [Fintype β]
   [MeasurableSingletonClass β] in
