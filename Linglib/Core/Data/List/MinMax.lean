@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.List.Find
+public import Mathlib.Data.List.Find
 public import Mathlib.Data.List.MinMax
 public import Mathlib.Order.MinMax
 public import Mathlib.Order.Prod.Lex.Basic
@@ -90,9 +90,8 @@ theorem argmax_eq_find? (f : α → β) (l : List α) :
       · simp [argmax_eq_none.mp hc] at hb
       · have hac : f a < f c := hab.trans_le (le_of_mem_argmax hb hc)
         simp only [hac, ite_true]
-        refine (find?_eq_some_of_imp (ih ▸ hc) ?_ fun x _ hx ↦ ?_).symm
-        · simpa [hac.le] using fun b hb ↦ le_of_mem_argmax hb hc
-        · simp only [all_cons, Bool.and_eq_true] at hx; exact hx.2
+        rw [← hc, ih]
+        exact find?_congr fun x _ ↦ by simpa using fun h ↦ hac.le.trans (h c (argmax_mem hc))
 
 /-- The maximizer of a list is the element with strictly smaller scores before it and scores at
 most as large after it. -/
