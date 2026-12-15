@@ -7,14 +7,10 @@ module
 
 public import Linglib.Phonology.HarmonicGrammar.Harmony
 public import Linglib.Phonology.OptimalityTheory.Typology
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Algebra.Order.Archimedean.Class
-public import Mathlib.Algebra.Order.Group.PiLex
 public import Mathlib.Algebra.Order.Module.Equiv
 public import Mathlib.Algebra.Ring.GeomSum
-public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Rankings as weightings

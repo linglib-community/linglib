@@ -7,7 +7,6 @@ module
 
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 public import Linglib.Core.Order.Argmax
-public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 

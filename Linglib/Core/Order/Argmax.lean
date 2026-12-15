@@ -32,8 +32,8 @@ player or the optimal candidates of a tableau.
   preorder it induces on `s`.
 * `Finset.mem_argmax_iff_maximalFor`: in a linear order, the maximizers are the `MaximalFor`
   elements.
-* `Finset.mem_argmax_piFinset_sum`: the maximizers of a sum of scores of independent coordinates
-  are the tuples of maximizers.
+* `Finset.mem_argmin_piFinset_sum`: the minimizers of a sum of scores of independent coordinates
+  are the tuples of minimizers.
 * `Finset.argmin_argmin`: minimizing `g` over the minimizers of `f` minimizes `(f, g)`
   lexicographically.
 
@@ -162,21 +162,6 @@ section OrderedCancelAddCommMonoid
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι → Type*} {K : Type*} [AddCommMonoid K]
   [PartialOrder K] [IsOrderedCancelAddMonoid K] [DecidableLE K] (s : ∀ i, Finset (κ i))
   (φ : ∀ i, κ i → K) {g : ∀ i, κ i}
-
-theorem mem_argmax_piFinset_sum :
-    g ∈ (Fintype.piFinset s).argmax (fun g' ↦ ∑ i, φ i (g' i)) ↔
-      ∀ i, g i ∈ (s i).argmax (φ i) := by
-  simp only [mem_argmax, Fintype.mem_piFinset]
-  refine ⟨fun ⟨hg, h⟩ i ↦ ⟨hg i, fun b hb ↦ ?_⟩, fun h ↦ ⟨fun i ↦ (h i).1,
-    fun g' hg' ↦ sum_le_sum fun i _ ↦ (h i).2 _ (hg' i)⟩⟩
-  have key := h (Function.update g i b) fun j ↦ by
-    rcases eq_or_ne j i with rfl | hj
-    · simpa using hb
-    · simpa [hj] using hg j
-  simp only [Function.apply_update (fun k y ↦ φ k y)] at key
-  rw [sum_update_of_mem (mem_univ i), ← erase_eq,
-    ← add_sum_erase _ (fun k ↦ φ k (g k)) (mem_univ i)] at key
-  exact le_of_add_le_add_right key
 
 theorem mem_argmin_piFinset_sum :
     g ∈ (Fintype.piFinset s).argmin (fun g' ↦ ∑ i, φ i (g' i)) ↔
