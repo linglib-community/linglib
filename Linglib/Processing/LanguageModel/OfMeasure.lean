@@ -105,7 +105,8 @@ theorem residual_append (c u : List α) : μ.residual (c ++ u) = (μ.residual c)
       residual_eq_zero_iff.2 h, residual_eq_zero_iff.2 rfl]
   · rw [residual_eq_smul μ c, residual, residual, comap_smul,
       comap_comap (List.measurableEmbedding_append_left u).measurableSet_image'
-        (List.append_right_injective c) (List.measurableEmbedding_append_left c).measurableSet_image',
+        (List.append_right_injective c)
+        (List.measurableEmbedding_append_left c).measurableSet_image',
       cond_smul (ENNReal.inv_ne_zero.2 (measure_ne_top _ _)) (ENNReal.inv_ne_top.2 h)]
     simp [Function.comp_def]
 
