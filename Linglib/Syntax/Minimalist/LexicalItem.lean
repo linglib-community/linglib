@@ -14,7 +14,7 @@ public import Linglib.Syntax.Minimalist.Category
 The leaves of syntactic objects are drawn from `SO₀`, the lexical items and syntactic features. A
 lexical item is a category with its selectional stack and its phonological form, and a token of it
 is the item with the index that tells its tokens apart. Syntactic features are elements of `SO₀`
-beside the items. The objects built over tokens are in `SyntacticObject/Token.lean`.
+beside the items. The syntactic objects of a derivation have tokens for leaves.
 
 ## Main definitions
 

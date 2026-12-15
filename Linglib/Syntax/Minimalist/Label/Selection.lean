@@ -7,8 +7,7 @@ module
 
 public import Linglib.Syntax.Minimalist.Label.Head
 public import Linglib.Syntax.Minimalist.Label.SelectionRule
-public import Linglib.Syntax.Minimalist.SyntacticObject.Build
-public import Linglib.Syntax.Minimalist.SyntacticObject.Token
+public import Linglib.Syntax.Minimalist.LexicalItem
 
 /-!
 # Selection by a stack of categories
@@ -58,7 +57,7 @@ labeled, if at all, by the labeling algorithm.
 
 namespace Minimalist
 
-open RoseTree SyntacticObject
+open SyntacticObject
 
 /-! ### The stack rule -/
 
@@ -179,14 +178,14 @@ end SelectionRule
 
 /-! ### The selection head on `SyntacticObject` -/
 
-variable (s : SyntacticObject TokenLeaf) (tok : LexicalItem.Token)
+variable (s : SyntacticObject LexicalItem.Token) (tok : LexicalItem.Token)
 
 namespace SyntacticObject
 
 /-- The selection state of a syntactic object, the extension of the selection states of its
 leaves as a morphism of magmas: Merge multiplies constituents and selection multiplies their
 states. It is the selection instance of [marcolli-chomsky-berwick-2025]'s head functions. -/
-def selectionState : SyntacticObject TokenLeaf →ₙ* SelectionRule.stack.State :=
+def selectionState : SyntacticObject LexicalItem.Token →ₙ* SelectionRule.stack.State :=
   FreeCommMagma.lift fun tok ↦ .of tok tok.item.sel
 
 /-- The projecting head's lexical item, by c-selection. -/
@@ -202,19 +201,20 @@ def cat? : Option Cat := s.selectionHead.map (·.item.cat)
 
 @[simp] theorem selectionHead_leaf : (SyntacticObject.leaf tok).selectionHead = some tok := rfl
 
-@[simp] theorem selectionHead_merge_self (x : SyntacticObject TokenLeaf) :
-    (merge x x).selectionHead = none := by
+@[simp] theorem selectionHead_merge_self (x : SyntacticObject LexicalItem.Token) :
+    (x * x).selectionHead = none := by
   simp [selectionHead, map_mul]
 
 /-- The selection head of a merge is the selection head of a daughter. -/
-theorem selectionHead_merge {l r : SyntacticObject TokenLeaf} {t : LexicalItem.Token}
-    (h : (merge l r).selectionHead = some t) :
+theorem selectionHead_merge {l r : SyntacticObject LexicalItem.Token} {t : LexicalItem.Token}
+    (h : (l * r).selectionHead = some t) :
     l.selectionHead = some t ∨ r.selectionHead = some t :=
   SelectionRule.State.head_mul (map_mul selectionState l r ▸ h)
 
 /-- The selection head is a head function. -/
 theorem isHeadFunction_selectionHead :
-    IsHeadFunction (selectionHead : SyntacticObject TokenLeaf → Option LexicalItem.Token) where
+    IsHeadFunction
+      (selectionHead : SyntacticObject LexicalItem.Token → Option LexicalItem.Token) where
   eq_of_mem_leaf h := by simpa [eq_comm] using h
   mem_or_mem := selectionHead_merge
 

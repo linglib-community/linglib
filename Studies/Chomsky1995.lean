@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Minimalist.SyntacticObject.Build
+public import Linglib.Syntax.Minimalist.SyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Label.RaisingHead
 public import Linglib.Syntax.Command.DominanceImage
 public import Linglib.Syntax.Projection.GornAddress
@@ -267,7 +267,7 @@ open RoseTree PhraseStructure Minimalist
 
 /-! ### The positions of a syntactic object -/
 
-variable (t : PlanarSyntacticObject Minimalist.TokenLeaf)
+variable (t : PlanarSyntacticObject LexicalItem.Token)
 
 /-- The head relation on the positions of `t`, from the head daughter of each subtree. -/
 def HeadDaughterAt (m d : t.toRoseTree.Positions) : Prop := headDaughterRel (HeadDaughter.raising
@@ -323,13 +323,13 @@ def saw : LexicalItem.Token :=
 def it : LexicalItem.Token := ⟨.of .D [] English.Pronouns.it.form, 0⟩
 
 /-- *The man saw it*, (11). -/
-def theManSawIt : PlanarSyntacticObject Minimalist.TokenLeaf := {{↑the, ↑man}, {↑saw, ↑it}}
+def theManSawIt : PlanarSyntacticObject LexicalItem.Token := {{↑the, ↑man}, {↑saw, ↑it}}
 
 /-- (14), a head and its complement, with the verb and object of (11): *saw it*. -/
-def sawIt : PlanarSyntacticObject Minimalist.TokenLeaf := {↑saw, ↑it}
+def sawIt : PlanarSyntacticObject LexicalItem.Token := {↑saw, ↑it}
 
 /-- (15), the complement of (14) raised: *it* merged again with *saw it*. -/
-def sawItRaised : PlanarSyntacticObject Minimalist.TokenLeaf := {↑it, sawIt}
+def sawItRaised : PlanarSyntacticObject LexicalItem.Token := {↑it, sawIt}
 
 /-- The position at an address. -/
 def position (l : List ℕ) (h : (⟨l⟩ : GornAddress) ∈ t.toRoseTree.validPaths := by exact rfl) :
@@ -401,12 +401,12 @@ theorem linearizes_sawItRaised :
 def infl : LexicalItem.Token := ⟨.of .T [.V], 0⟩
 
 /-- I merged with (11). -/
-def inflP : PlanarSyntacticObject Minimalist.TokenLeaf := {↑infl, theManSawIt}
+def inflP : PlanarSyntacticObject LexicalItem.Token := {↑infl, theManSawIt}
 
 /-- The inflectional phrase derived from (11): the subject raised to the root, merged again with
 the phrase of I. -/
-def subjectRaised : PlanarSyntacticObject Minimalist.TokenLeaf :=
-  {({↑the, ↑man} : PlanarSyntacticObject Minimalist.TokenLeaf), inflP}
+def subjectRaised : PlanarSyntacticObject LexicalItem.Token :=
+  {({↑the, ↑man} : PlanarSyntacticObject LexicalItem.Token), inflP}
 
 /-- The target of the raising projects, and selection does not decide it: the raised subject is a
 term of the target. -/

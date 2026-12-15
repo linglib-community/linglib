@@ -49,7 +49,7 @@ open SyntacticObject
 
 section Leaves
 
-variable {α : Type} (P : SyntacticObject α → SyntacticObject α → Prop) [DecidableRel P]
+variable {α : Type*} (P : SyntacticObject α → SyntacticObject α → Prop) [DecidableRel P]
   [Std.Asymm P]
 
 /-- The leaf that heads an object, where `P x y` says that `x` projects over `y`: a leaf heads

@@ -6,8 +6,7 @@ public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Syntax.Minimalist.SyntacticObject.Term
-public import Linglib.Syntax.Minimalist.SyntacticObject.Token
+public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Minimalist.SyntacticObject.Constituency
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Label
@@ -211,22 +210,22 @@ def me : LexicalItem.Token := ⟨.of .D [] "I", 313⟩
 
 /-- (3), (6a): the Chaga benefactive, `[VoiceP he [Voice′ Voice [ApplP wife [Appl′ Appl_Ben [VP eat
 food]]]]]`. -/
-def chaga : PlanarSyntacticObject Minimalist.TokenLeaf := he *
+def chaga : PlanarSyntacticObject LexicalItem.Token := he *
     (agentVoice * (wife * (applBen * (eat * food))))
 
 /-- (16b): `[VoiceP Mary [Voice′ Voice [VP buy [ApplP John [Appl′ Appl the book]]]]]`. -/
-def buyTree : PlanarSyntacticObject Minimalist.TokenLeaf :=
+def buyTree : PlanarSyntacticObject LexicalItem.Token :=
   mary * (agentVoice * (buy * (john * (applTo * theBook))))
 
 /-- The high benefactive applicative merged with the unergative *run*, in its position of
 (6a). -/
-def unergative : PlanarSyntacticObject Minimalist.TokenLeaf := he *
+def unergative : PlanarSyntacticObject LexicalItem.Token := he *
     (agentVoice * (wife * (applBen * run)))
 
 /-- (103b): `[VoiceP [ApplP I [Appl′ Appl Mary]] [Voice′ Voice run]]`, the low applicative head `h`
 over a constituent whose open argument is the external argument; *I ran Mary* with the recipient
 head. -/
-def ranMary (h : LexicalItem.Token) : PlanarSyntacticObject Minimalist.TokenLeaf :=
+def ranMary (h : LexicalItem.Token) : PlanarSyntacticObject LexicalItem.Token :=
   (me * (h * mary)) * (agentVoice * run)
 
 /-- The words of the book's applicative sentences, by semantic type. -/
@@ -281,7 +280,7 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
   | _, .me => M.speaker
 
 /-- The meanings of a syntactic object in a model, by the book's rules. -/
-def meanings (t : PlanarSyntacticObject Minimalist.TokenLeaf) :
+def meanings (t : PlanarSyntacticObject LexicalItem.Token) :
     List (Denotation { entity := Entity, eventuality := V }) :=
   match t.toTree.skeleton (fun _ ↦ false) with
   | some s => rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
@@ -324,26 +323,26 @@ theorem meanings_ranMary_applFrom : meanings M (ranMary applFrom) = [⟨.vt,
 
 section CCommand
 
-open SyntacticObject
+open PhraseStructure SyntacticObject
 
 -- (6): the applied argument asymmetrically c-commands the direct object
-theorem wife_cCommands_food :
-    CCommands chaga.toSyntacticObject (leaf wife) (leaf food) ∧
-      ¬ CCommands chaga.toSyntacticObject (leaf food) (leaf wife) := by
-  constructor <;> decide
+theorem wife_cCommands_food : ∃ p q : chaga.toRoseTree.Positions,
+    chaga.termAt p = leaf wife ∧ chaga.termAt q = leaf food ∧
+      chaga.toRoseTree.CCommands p q ∧ ¬ chaga.toRoseTree.CCommands q p := by
+  decide
 
 -- (6)
-theorem john_cCommands_theBook :
-    CCommands buyTree.toSyntacticObject (leaf john) (leaf theBook) ∧
-      ¬ CCommands buyTree.toSyntacticObject (leaf theBook) (leaf john) := by
-  constructor <;> decide
+theorem john_cCommands_theBook : ∃ p q : buyTree.toRoseTree.Positions,
+    buyTree.termAt p = leaf john ∧ buyTree.termAt q = leaf theBook ∧
+      buyTree.toRoseTree.CCommands p q ∧ ¬ buyTree.toRoseTree.CCommands q p := by
+  decide
 
 end CCommand
 
 /-- The book's structure for an applicative head over the unergative *run*: the high applicative
 in its position of (6a), a low one in the structure of (103b). The static-possession applicative
 of [cuervo-2003] is outside the book's inventory. -/
-def unergativeTree? : Appl.Head → Option (PlanarSyntacticObject Minimalist.TokenLeaf)
+def unergativeTree? : Appl.Head → Option (PlanarSyntacticObject LexicalItem.Token)
   | .high => some unergative
   | .low .recipient => some (ranMary applTo)
   | .low .source => some (ranMary applFrom)
@@ -351,7 +350,7 @@ def unergativeTree? : Appl.Head → Option (PlanarSyntacticObject Minimalist.Tok
 
 /-- An object is satisfiable when, in some model where no agent of running is its theme, it
 means a predicate of eventualities true of some eventuality. -/
-def Satisfiable (t : PlanarSyntacticObject Minimalist.TokenLeaf) : Prop :=
+def Satisfiable (t : PlanarSyntacticObject LexicalItem.Token) : Prop :=
   ∃ (Entity V : Type) (M : Model Entity V),
     (∀ x e, M.running e → M.role .agent x e → ¬ M.theme x e) ∧
       ∃ P : V → Prop, ⟨.vt, P⟩ ∈ meanings M t ∧ ∃ e, P e
@@ -378,7 +377,7 @@ private theorem not_satisfiable_ranMary {h : LexicalItem.Token}
 /-- Diagnostic 1 (17), on the book's account of (103b): over the unergative *run*, an applicative
 head's structure is satisfiable exactly when the head is high, the low applicatives' structure
 being the contradiction where no agent of running is its theme. -/
-theorem unergative_satisfiable_iff {a : Appl.Head} {t : PlanarSyntacticObject Minimalist.TokenLeaf}
+theorem unergative_satisfiable_iff {a : Appl.Head} {t : PlanarSyntacticObject LexicalItem.Token}
     (ht : unergativeTree? a = some t) : Satisfiable t ↔ a = .high := by
   rcases a with _ | _ | (_ | _ | _) <;> simp only [unergativeTree?, Option.some.injEq,
     reduceCtorEq] at ht <;> subst ht

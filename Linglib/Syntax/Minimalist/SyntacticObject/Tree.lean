@@ -21,6 +21,7 @@ positions of `p.toRoseTree` are those of the tree.
 * `Minimalist.PlanarSyntacticObject.toRoseTree`: the ordered tree of a planar object.
 * `Minimalist.PlanarSyntacticObject.daughters`: the two daughters of a Merge, in order.
 * `Minimalist.PlanarSyntacticObject.subAt?`: the planar object at an address.
+* `Minimalist.PlanarSyntacticObject.yield`: the items of a planar object, in order.
 
 ## Implementation notes
 
@@ -40,7 +41,7 @@ namespace Minimalist
 
 open RoseTree
 
-variable {α : Type}
+variable {α : Type*}
 
 namespace PlanarSyntacticObject
 
@@ -118,6 +119,11 @@ theorem getElem?_toRoseTree (p : PlanarSyntacticObject α) (q : GornAddress) :
     · exact (ihl q).trans rfl
     · exact (ihr q).trans rfl
     · rfl
+
+/-- The items of a planar object, left to right. -/
+def yield (p : PlanarSyntacticObject α) : List α := p.toRoseTree.leafList.filterMap id
+
+@[simp] theorem yield_of (a : α) : yield (FreeMagma.of a : PlanarSyntacticObject α) = [a] := rfl
 
 end PlanarSyntacticObject
 

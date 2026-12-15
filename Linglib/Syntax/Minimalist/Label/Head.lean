@@ -21,7 +21,7 @@ of one of the two objects merged. An object then contains the leaf of its head.
 
 ## Main results
 
-* `Minimalist.IsHeadFunction.leaf_mem_terms`: an object contains the leaf of its head.
+* `Minimalist.IsHeadFunction.leaf_le`: an object contains the leaf of its head.
 
 ## Implementation notes
 
@@ -42,7 +42,7 @@ namespace Minimalist
 
 open SyntacticObject
 
-variable {α : Type} {h : SyntacticObject α → Option α} {s : SyntacticObject α} {a : α}
+variable {α : Type*} {h : SyntacticObject α → Option α} {s : SyntacticObject α} {a : α}
 
 /-- A head function on syntactic objects: an item is the only head of its leaf, and the head of a
 Merge is the head of a daughter, the characterization of heads in
@@ -56,16 +56,13 @@ structure IsHeadFunction (h : SyntacticObject α → Option α) : Prop where
 namespace IsHeadFunction
 
 /-- An object contains the leaf of its head. -/
-theorem leaf_mem_terms (hh : IsHeadFunction h) (hs : a ∈ h s) : leaf a ∈ s.terms := by
+theorem leaf_le (hh : IsHeadFunction h) (hs : a ∈ h s) : leaf a ≤ s := by
   induction s using FreeCommMagma.inductionOn with
   | of b =>
     obtain rfl := hh.eq_of_mem_leaf hs
-    exact SyntacticObject.mem_terms.2 .refl
+    exact le_rfl
   | mul l r ihl ihr =>
-    rw [terms_mul]
-    rcases hh.mem_or_mem hs with h' | h'
-    · exact Multiset.mem_cons_of_mem (Multiset.mem_add.2 (.inl (ihl h')))
-    · exact Multiset.mem_cons_of_mem (Multiset.mem_add.2 (.inr (ihr h')))
+    exact le_mul_iff.2 (.inr ((hh.mem_or_mem hs).imp ihl ihr))
 
 end IsHeadFunction
 

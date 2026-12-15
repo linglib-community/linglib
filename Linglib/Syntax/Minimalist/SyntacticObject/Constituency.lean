@@ -39,7 +39,7 @@ open PhraseStructure
 
 namespace SyntacticObject
 
-variable {L : Type}
+variable {L : Type*}
 
 /-- The label of a vertex in a constituency tree: an item is a terminal and the unlabelled vertex
 a projection. -/
@@ -51,7 +51,7 @@ end SyntacticObject
 
 namespace PlanarSyntacticObject
 
-variable {L : Type}
+variable {L : Type*}
 
 /-- The constituency tree of a planar object, its ordered tree relabelled. -/
 def toTree (t : PlanarSyntacticObject L) : Tree Unit L :=
