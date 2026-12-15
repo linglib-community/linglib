@@ -45,6 +45,16 @@ namespace MeasureTheory.Measure
 
 /-! ### Cylinders -/
 
+/-- The pullback of a measure along `c ++ ·` gives the cylinder of `w` the measure of the cylinder
+of `c ++ w`. -/
+theorem comap_append_left_cylinder {α : Type*} (μ : Measure (List α)) (c w : List α) :
+    μ.comap (c ++ ·) w.cylinder = μ (c ++ w).cylinder := by
+  rw [(List.measurableEmbedding_append_left c).comap_apply, List.image_append_cylinder]
+
+theorem comap_append_left_univ {α : Type*} (μ : Measure (List α)) (c : List α) :
+    μ.comap (c ++ ·) Set.univ = μ c.cylinder := by
+  simpa using μ.comap_append_left_cylinder c []
+
 section Cylinder
 
 variable {α : Type*} [Countable α] (μ : Measure (List α))

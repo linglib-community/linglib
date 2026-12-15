@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.Surprisal
+public import Linglib.Core.MeasureTheory.Constructions.List
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Core.Probability.Residual
 public import Mathlib.Probability.Kernel.Composition.MapComap
 
 /-!
@@ -34,8 +34,8 @@ string law of the model after it, scaled by the probability of the prefix.
   product of the conditional probabilities of the symbols.
 * `AutoregressiveSequenceModel.after_after`: the model after `c` and then after `c'` is the model
   after `c ++ c'`.
-* `AutoregressiveSequenceModel.leftQuotient_stringMeasure`: the left quotient of the string law by
-  `x` is the string law of the model after `x`, scaled by the prefix probability of `x`.
+* `AutoregressiveSequenceModel.comap_append_left_stringMeasure`: the pullback of the string law
+  along `x ++ ·` is the string law of the model after `x`, scaled by the prefix probability of `x`.
 
 ## Implementation notes
 
@@ -233,17 +233,17 @@ theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : Lis
   | nil => simp
   | cons a x ih => exact mul_ne_zero (h c a) (ih _)
 
-/-- The left quotient of the string law by `x` is the string law of the model after `x`, scaled by
-the prefix probability of `x`. -/
-theorem leftQuotient_stringMeasure (x : List α) :
-    M.stringMeasure.leftQuotient x = M.prefixProb x • (M.after x).stringMeasure := by
+/-- The pullback of the string law along `x ++ ·` is the string law of the model after `x`, scaled
+by the prefix probability of `x`. -/
+theorem comap_append_left_stringMeasure (x : List α) :
+    M.stringMeasure.comap (x ++ ·) = M.prefixProb x • (M.after x).stringMeasure := by
   classical
   ext s
   have hind (N : AutoregressiveSequenceModel α) (t : Set (List α)) :
       N.stringMeasure t = ∑' y, t.indicator N.stringProb y := by
     simp [stringMeasure, Measure.sum_apply _ .of_discrete, Set.indicator_apply]
   have hinj := List.append_right_injective x
-  rw [Measure.leftQuotient_apply, smul_apply, hind, hind, smul_eq_mul,
+  rw [(List.measurableEmbedding_append_left x).comap_apply, smul_apply, hind, hind, smul_eq_mul,
     ← ENNReal.tsum_mul_left, ← hinj.tsum_eq fun y hy ↦
       Set.image_subset_range _ _ (Set.mem_of_indicator_ne_zero hy)]
   refine tsum_congr fun z ↦ ?_
@@ -253,7 +253,7 @@ theorem leftQuotient_stringMeasure (x : List α) :
 total probability of the model after `x`. -/
 theorem stringMeasure_cylinder (x : List α) :
     M.stringMeasure x.cylinder = M.prefixProb x * ∑' z, (M.after x).stringProb z := by
-  rw [← Measure.leftQuotient_univ, leftQuotient_stringMeasure, smul_apply,
+  rw [← Measure.comap_append_left_univ, comap_append_left_stringMeasure, smul_apply,
     stringMeasure_univ, smul_eq_mul]
 
 end AutoregressiveSequenceModel

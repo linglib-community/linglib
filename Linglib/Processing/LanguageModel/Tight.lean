@@ -428,7 +428,7 @@ theorem IsTight.residual_stringMeasure {M : AutoregressiveSequenceModel α} (hM 
     {x : List α} (hx : M.prefixProb x ≠ 0) :
     M.stringMeasure.residual x = (M.after x).stringMeasure := by
   have := (M.after x).isTight_iff_isProbabilityMeasure.1 (hM.after hx)
-  rw [Measure.residual, leftQuotient_stringMeasure, cond_smul hx (M.prefixProb_ne_top x),
+  rw [Measure.residual, comap_append_left_stringMeasure, cond_smul hx (M.prefixProb_ne_top x),
     cond_univ]
 
 /-! ### Expected length

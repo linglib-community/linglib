@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Probability.ConditionalProbability
 public import Linglib.Processing.LanguageModel.Autoregressive
 
 /-!
@@ -19,10 +20,14 @@ prefix, and the passage from measures to models carries one action to the other.
 
 ## Main definitions
 
+* `MeasureTheory.Measure.residual μ c`: the law of what follows `c` among the strings beginning
+  with `c`.
 * `AutoregressiveSequenceModel.ofMeasure μ`: the model of a measure on strings.
 
 ## Main results
 
+* `MeasureTheory.Measure.residual_append`: the residual by `c ++ u` is the residual by `u` of the
+  residual by `c`.
 * `AutoregressiveSequenceModel.ofMeasure_residual`: the model of the residual of a measure by `c`
   is the model of the measure after `c`.
 * `AutoregressiveSequenceModel.stringMeasure_ofMeasure`: a language model is the string law of its
@@ -32,10 +37,16 @@ prefix, and the passage from measures to models carries one action to the other.
 
 ## Implementation notes
 
+The residual of `μ` by `c` is the pullback of `μ` along `c ++ ·`, normalized. The pullback is the
+analogue for measures of mathlib's `Language.leftQuotient`; it is linear in the measure and composes
+without hypotheses, so statements about residuals are derived from statements about it. Where no
+string beginning with `c` has positive probability the residual is the zero measure.
+
 The results about string laws take a countable alphabet with measurable singletons.
 
 ## References
 
+* [denis-esposito-2008]
 * [du-etal-2023]
 -/
 
@@ -43,6 +54,62 @@ The results about string laws take a countable alphabet with measurable singleto
 
 open InformationTheory MeasureTheory ProbabilityTheory
 open scoped ENNReal
+
+/-! ### Residuals -/
+
+namespace MeasureTheory.Measure
+
+variable {α : Type*} (μ : Measure (List α))
+
+/-- The residual of a measure on strings by `c` is the law of what follows `c` among the strings
+beginning with `c`. It gives `w` the probability `μ {c ++ w} / μ c.cylinder`. -/
+noncomputable def residual (c : List α) : Measure (List α) := (μ.comap (c ++ ·))[|Set.univ]
+
+theorem residual_eq_smul (c : List α) : μ.residual c = (μ c.cylinder)⁻¹ • μ.comap (c ++ ·) := by
+  rw [residual, ProbabilityTheory.cond, comap_append_left_univ, restrict_univ]
+
+instance (c : List α) : IsZeroOrProbabilityMeasure (μ.residual c) := by
+  unfold residual
+  infer_instance
+
+/-- The residual by `c` of a set `s` is the conditional probability of the strings `c ++ w` with
+`w ∈ s` among the strings beginning with `c`. -/
+theorem residual_apply (c : List α) (s : Set (List α)) :
+    μ.residual c s = μ[(c ++ ·) '' s | c.cylinder] := by
+  rw [residual_eq_smul, smul_apply, (List.measurableEmbedding_append_left c).comap_apply,
+    smul_eq_mul, cond_apply .of_discrete,
+    Set.inter_eq_right.2 (List.range_append_left c ▸ Set.image_subset_range _ s)]
+
+theorem residual_singleton (c w : List α) : μ.residual c {w} = μ[{c ++ w} | c.cylinder] := by
+  rw [residual_apply, Set.image_singleton]
+
+theorem residual_cylinder (c w : List α) :
+    μ.residual c w.cylinder = μ[(c ++ w).cylinder | c.cylinder] := by
+  rw [residual_apply, List.image_append_cylinder]
+
+variable [IsFiniteMeasure μ]
+
+variable {μ} in
+theorem residual_eq_zero_iff {c : List α} : μ.residual c = 0 ↔ μ c.cylinder = 0 := by
+  simp [residual, comap_append_left_univ]
+
+variable {μ} in
+theorem isProbabilityMeasure_residual {c : List α} (hc : μ c.cylinder ≠ 0) :
+    IsProbabilityMeasure (μ.residual c) :=
+  (eq_zero_or_isProbabilityMeasure _).resolve_left (residual_eq_zero_iff.not.2 hc)
+
+/-- The residual by `c ++ u` is the residual by `u` of the residual by `c`. -/
+theorem residual_append (c u : List α) : μ.residual (c ++ u) = (μ.residual c).residual u := by
+  rcases eq_or_ne (μ c.cylinder) 0 with h | h
+  · rw [residual_eq_zero_iff.2 (measure_mono_null (c.cylinder_append_subset u) h),
+      residual_eq_zero_iff.2 h, residual_eq_zero_iff.2 rfl]
+  · rw [residual_eq_smul μ c, residual, residual, comap_smul,
+      comap_comap (List.measurableEmbedding_append_left u).measurableSet_image'
+        (List.append_right_injective c) (List.measurableEmbedding_append_left c).measurableSet_image',
+      cond_smul (ENNReal.inv_ne_zero.2 (measure_ne_top _ _)) (ENNReal.inv_ne_top.2 h)]
+    simp [Function.comp_def]
+
+end MeasureTheory.Measure
 
 namespace AutoregressiveSequenceModel
 

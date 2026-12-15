@@ -104,7 +104,8 @@ theorem isRegular_setOf_ne_zero {μ : Measure (List α)} [IsFiniteMeasure μ]
   rintro _ ⟨c, rfl⟩
   refine ⟨_, ⟨c, rfl⟩, Set.ext fun w ↦ ?_⟩
   change μ.residual c {w} ≠ 0 ↔ μ {c ++ w} ≠ 0
-  simp [Measure.residual_eq_smul, measure_ne_top]
+  simp [Measure.residual_eq_smul, measure_ne_top,
+    (List.measurableEmbedding_append_left c).comap_apply]
 
 /-- A model with finitely many states is tight exactly when some string has positive probability
 after every prefix of positive probability ([du-etal-2023], Theorem 5.3). -/
