@@ -5,8 +5,10 @@ public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.ModelTheory.Basic
-public import Mathlib.Order.UpperLower.Basic
+public import Mathlib.Order.UpperLower.Closure
+public import Mathlib.SetTheory.Cardinal.NatCard
 
 /-!
 # Factors of relational structures
@@ -23,6 +25,12 @@ A member of a family of structures avoids a factor that does not occur in it. Th
 avoidance are the sets of members cut out by a set of forbidden factors, or equally by a set of
 permitted ones, and they grow with `k`.
 
+A structure is contained in another when an injective homomorphism maps it in, as for the copies of
+a graph in a graph. A homomorphism may merge the elements of a factor that no tuple tells apart,
+so a factor may occur where it is not contained. It occurs exactly where a factor above it is
+contained, and a set cut out by factors that must not occur is cut out by factors that must not be
+contained.
+
 ## Main definitions
 
 * `FirstOrder.Language.gaifman`: the Gaifman graph of a structure.
@@ -32,6 +40,8 @@ permitted ones, and they grow with `k`.
   `k`-factors of a structure.
 * `FirstOrder.Language.Avoids`: a member of a family of structures avoids a factor that does not
   occur in it.
+* `FirstOrder.Language.IsContained`, `FirstOrder.Language.Omits`: containment, and a member of a
+  family that does not contain a factor.
 * `FirstOrder.Language.Factor.castLE`, `FirstOrder.Language.Factor.castLEOrderEmb`: a `k`-factor
   as a `k'`-factor for `k ≤ k'`, an embedding of the subfactor orders.
 
@@ -41,6 +51,9 @@ permitted ones, and they grow with `k`.
   when it occurs in every structure the other occurs in.
 * `FirstOrder.Language.Hom.factors_subset_factors`: a homomorphism carries the factors of its
   domain to factors of its codomain.
+* `FirstOrder.Language.Factor.occurs_iff_exists_isContained`: a factor occurs in a structure
+  exactly when the structure contains a factor above it.
+* `FirstOrder.Language.IsExtent.omits`: an extent of avoidance is an extent of omission.
 * `FirstOrder.Language.isExtent_avoids_iff`: a set of members of a family is an extent of
   avoidance exactly when it contains every member whose factors all occur in its members.
 * `FirstOrder.Language.isLowerSet_factors`: the factors of a structure are closed under
@@ -62,7 +75,7 @@ permitted ones, and they grow with `k`.
 
 @[expose] public section
 
-universe u v w x
+universe u v w x y
 
 namespace FirstOrder.Language
 
@@ -198,6 +211,68 @@ theorem Hom.factors_subset_factors {k : ℕ} {M : Type w} {N : Type x} [L.Struct
 theorem isLowerSet_factors {k : ℕ} {M : Type w} [L.Structure M] : IsLowerSet (L.factors k M) :=
   fun _ _ h ↦ Factor.Occurs.of_le h
 
+/-! ### Containment -/
+
+section IsContained
+
+open Function
+
+variable {M : Type w} {N : Type x} {P : Type y} [L.Structure M] [L.Structure N] [L.Structure P]
+
+variable (L M N) in
+/-- A structure is contained in another when an injective homomorphism maps it in, so that the
+second has a copy of the first, possibly with more relations. -/
+def IsContained : Prop :=
+  ∃ φ : M →[L] N, Injective φ
+
+variable (L M) in
+@[refl] theorem IsContained.refl : L.IsContained M M := ⟨.id L M, injective_id⟩
+
+theorem IsContained.trans : L.IsContained M N → L.IsContained N P → L.IsContained M P :=
+  fun ⟨φ, hφ⟩ ⟨ψ, hψ⟩ ↦ ⟨ψ.comp φ, hψ.comp hφ⟩
+
+theorem Hom.reachable_gaifman (φ : M →[L] N) {a b : M} (h : (L.gaifman M).Reachable a b) :
+    (L.gaifman N).Reachable (φ a) (φ b) := by
+  obtain ⟨p⟩ := h
+  induction p with
+  | nil => rfl
+  | @cons a b _ h _ ih =>
+    refine .trans ?_ ih
+    by_cases hab : φ a = φ b
+    · rw [hab]
+    have key {a b : M} : (∃ (n : ℕ) (R : L.Relations n) (xs : Fin n → M),
+        RelMap R xs ∧ a ∈ Set.range xs ∧ b ∈ Set.range xs) → ∃ (n : ℕ) (R : L.Relations n)
+        (xs : Fin n → N), RelMap R xs ∧ φ a ∈ Set.range xs ∧ φ b ∈ Set.range xs := by
+      rintro ⟨n, R, xs, hR, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
+      exact ⟨n, R, φ ∘ xs, φ.map_rel R xs hR, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
+    exact SimpleGraph.Adj.reachable ⟨hab, h.2.imp key key⟩
+
+/-- A factor occurs in a structure exactly when the structure contains a factor above it, its
+image. -/
+theorem Factor.occurs_iff_exists_isContained [L.IsRelational] {k : ℕ} {f : L.Factor k} :
+    f.Occurs N ↔ ∃ g, f ≤ g ∧ L.IsContained (Fin g.n) N := by
+  refine ⟨fun ⟨φ⟩ ↦ ?_, fun ⟨_, hfg, ψ, _⟩ ↦ .of_le hfg ⟨ψ⟩⟩
+  let e := Finite.equivFin (Set.range φ)
+  let _ : L.Structure (Fin (Nat.card (Set.range φ))) :=
+    ⟨fun f ↦ isEmptyElim f, fun R xs ↦ RelMap R fun i ↦ (e.symm (xs i) : N)⟩
+  let ψ : Fin f.n →[L] Fin (Nat.card (Set.range φ)) :=
+    { toFun a := e (Set.rangeFactorization φ a)
+      map_fun' f := isEmptyElim f
+      map_rel' R xs h := by
+        have he : (fun i ↦ (e.symm (e (Set.rangeFactorization φ (xs i))) : N)) = φ ∘ xs :=
+          funext fun i ↦ congrArg Subtype.val (e.symm_apply_apply _)
+        change RelMap R fun i ↦ (e.symm (e (Set.rangeFactorization φ (xs i))) : N)
+        rw [he]
+        exact φ.map_rel R xs h }
+  refine ⟨⟨(Finite.card_range_le φ).trans (by simpa using f.n_le), fun a b ↦ ?_⟩, ⟨ψ⟩,
+    ⟨fun a ↦ e.symm a, fun f ↦ isEmptyElim f, fun _ _ ↦ id⟩,
+    Subtype.val_injective.comp e.symm.injective⟩
+  obtain ⟨⟨_, a, rfl⟩, rfl⟩ := e.surjective a
+  obtain ⟨⟨_, b, rfl⟩, rfl⟩ := e.surjective b
+  exact ψ.reachable_gaifman (f.preconnected a b)
+
+end IsContained
+
 /-! ### Avoidance -/
 
 section Avoids
@@ -250,5 +325,37 @@ theorem IsExtent.avoids_mono {k' : ℕ} (hS : IsExtent (L.Avoids M k) S) (h : k 
     simp only [lowerPolar_avoids, disjoint_image_right, preimage_castLE_factors]⟩
 
 end Avoids
+
+/-! ### Omission -/
+
+section Omits
+
+open Order Set
+
+variable {ι : Type*} (M : ι → Type w) [∀ i, L.Structure (M i)] (k : ℕ) {S : Set ι}
+
+variable (L) in
+/-- A member of a family of structures omits a factor that it does not contain. -/
+def Omits (i : ι) (f : L.Factor k) : Prop :=
+  ¬ L.IsContained (Fin f.n) (M i)
+
+variable {M k}
+
+/-- The members avoiding a set of factors are those omitting every factor above one of them. -/
+theorem lowerPolar_avoids_eq_lowerPolar_omits [L.IsRelational] (F : Set (L.Factor k)) :
+    lowerPolar (L.Avoids M k) F = lowerPolar (L.Omits M k) (upperClosure F) := by
+  ext i
+  simp only [mem_lowerPolar_iff, Avoids, Omits, Factor.occurs_iff_exists_isContained,
+    SetLike.mem_coe, mem_upperClosure]
+  exact ⟨fun h g ⟨f, hf, hfg⟩ hg ↦ h hf ⟨g, hfg, hg⟩,
+    fun h f hf ⟨g, hfg, hg⟩ ↦ h ⟨f, hf, hfg⟩ hg⟩
+
+/-- An extent of avoidance is an extent of omission. -/
+theorem IsExtent.omits [L.IsRelational] (hS : IsExtent (L.Avoids M k) S) :
+    IsExtent (L.Omits M k) S := by
+  obtain ⟨F, rfl⟩ := hS
+  exact ⟨_, (lowerPolar_avoids_eq_lowerPolar_omits F).symm⟩
+
+end Omits
 
 end FirstOrder.Language
