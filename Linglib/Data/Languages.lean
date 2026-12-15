@@ -1029,6 +1029,9 @@ def mbyáGuaraní : Glottocode := "mbya1239"
 /-- Mele-Fila, `mele1250` (ISO 639-3 `mxe`). -/
 def meleFila : Glottocode := "mele1250"
 
+/-- Mende (Sierra Leone), `mend1266` (ISO 639-3 `men`). -/
+def mendeSierraLeone : Glottocode := "mend1266"
+
 /-- Mezquital Otomi, `mezq1235` (ISO 639-3 `ote`). -/
 def mezquitalOtomi : Glottocode := "mezq1235"
 
@@ -1665,6 +1668,9 @@ def tedaga : Glottocode := "teda1241"
 /-- Teiwa, `teiw1235` (ISO 639-3 `twe`). -/
 def teiwa : Glottocode := "teiw1235"
 
+/-- Teke-Kukuya, `teke1280` (ISO 639-3 `kkw`). -/
+def tekeKukuya : Glottocode := "teke1280"
+
 /-- Christian Telkepe, `telk1238`, a dialect. -/
 def christianTelkepe : Glottocode := "telk1238"
 
@@ -1718,6 +1724,9 @@ def tonkawa : Glottocode := "tonk1249"
 
 /-- Tredici Communi Cimbrian, `tred1238`, a dialect. -/
 def trediciCommuniCimbrian : Glottocode := "tred1238"
+
+/-- Tsugaru, `tsug1237`. -/
+def tsugaru : Glottocode := "tsug1237"
 
 /-- Tswana, `tswa1253` (ISO 639-3 `tsn`). -/
 def tswana : Glottocode := "tswa1253"

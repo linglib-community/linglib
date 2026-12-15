@@ -1,0 +1,1323 @@
+{
+  "features": [
+    {
+      "key": "tone",
+      "lean": "tones",
+      "type": "SyllableTone",
+      "doc": "The tones of a word's tone-bearing units, in order.",
+      "multiple": true,
+      "levels": [
+        {
+          "name": "high",
+          "label": "H",
+          "doc": "high"
+        },
+        {
+          "name": "low",
+          "label": "L",
+          "doc": "low"
+        },
+        {
+          "name": "falling",
+          "label": "F",
+          "doc": "falling"
+        },
+        {
+          "name": "rising",
+          "label": "R",
+          "doc": "rising"
+        },
+        {
+          "name": "risingFalling",
+          "label": "R-F",
+          "doc": "rising-falling"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Word",
+    "doc": "The words and tone patterns of the paper."
+  },
+  "examples": [
+    {
+      "id": "mende_mbu",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "mbû",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "owl",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_ngila",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "ngílà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "dog",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_felama",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "félàmà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "junction",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_mba",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "mbǎ̂",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "companion",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "R-F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_nyaha",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "nyàhâ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "woman",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_nikili",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(4)"},
+      "language": "mend1266",
+      "primaryText": "nìkílì",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "groundnut",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_HHHL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(18)"},
+      "language": "mend1266",
+      "primaryText": "HHHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_LLH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(18)"},
+      "language": "mend1266",
+      "primaryText": "LLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_LHHL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(18)"},
+      "language": "mend1266",
+      "primaryText": "LHHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_FH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(20)"},
+      "language": "mend1266",
+      "primaryText": "FH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_RHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(20)"},
+      "language": "mend1266",
+      "primaryText": "RHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "R"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "mende_RFLL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(20)"},
+      "language": "mend1266",
+      "primaryText": "R-FLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "R-F"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_faadi",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "fáadì",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "fall",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_hantunaa",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "hántúnàa",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "noses",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_buhunhunaa",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "búhúnhúnàa",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "sacks",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_manta",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "mântá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "forget",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_karanta",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "káràntá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "read",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hausa_kakkaranta",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(6)"},
+      "language": "haus1257",
+      "primaryText": "kákkáràntá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "reread",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_pa",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "p-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "give",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_tora",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-à",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "take",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_toresa",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-ès-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "make take",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_toresera",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-és-èr-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "make take for",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_toreserana",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-és-ér-àn-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "make take for each other",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_toreseresana",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-és-ér-ès-àn-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "make take a lot for each other",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_toreseresesana",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(8)"},
+      "language": "shon1251",
+      "primaryText": "tór-és-ér-ès-ès-àn-á",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "make take a lot for each other",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_HHHLHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(26)"},
+      "language": "shon1251",
+      "primaryText": "HHHLHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_HH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(26)"},
+      "language": "shon1251",
+      "primaryText": "HH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_HHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(26)"},
+      "language": "shon1251",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "karanga_HHHHHLL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(27)"},
+      "language": "shon1251",
+      "primaryText": "HHHHHLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_ba",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "bá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "palms",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_baga",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "bágá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "show knives",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_balaga",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "bálágá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "fence",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_ka",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "kâ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "to pick",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_sama",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "sámà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "conversation",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_karaga",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "káràgà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "to be entangled",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_sa",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "sǎ",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "knot",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "R"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_kara",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "kàrá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "paralytic",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_mwaregi",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "mʷàrə̀gí",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "younger brother",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_LHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(9)"},
+      "language": "teke1280",
+      "primaryText": "LHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_HHL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(31)"},
+      "language": "teke1280",
+      "primaryText": "HHL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_LLR",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(32)"},
+      "language": "teke1280",
+      "primaryText": "LLR",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "R"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kukuya_FLL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(32)"},
+      "language": "teke1280",
+      "primaryText": "FLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_handle",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "é",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "handle",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_handleNom",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "è-gá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "handle.NOM",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_niwatori",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "nìwàtòrí",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "chicken",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_picture",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "ê",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "picture",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_pictureNom",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "é-gà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "picture.NOM",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_kaminari",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "kàmìnàrî",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "thunder",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_candy",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "àmé",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "candy",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_candyNom",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "àmè-gá",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "candy.NOM",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_kudamono",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "kùdàmónò",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "fruit",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_rain",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "àmê",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "rain",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_rainNom",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "àmé-gà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "rain.NOM",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_toranku",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "tòráǹkù",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "trunk",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_aki",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "ákì",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "autumn",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_akiga",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "ákì-gà",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "autumn.NOM",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_koomori",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(11)"},
+      "language": "tsug1237",
+      "primaryText": "kóòmòrì",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "bat",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_LL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(36)"},
+      "language": "tsug1237",
+      "primaryText": "LL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_LLL",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(36)"},
+      "language": "tsug1237",
+      "primaryText": "LLL",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_HLLLH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(36)"},
+      "language": "tsug1237",
+      "primaryText": "HLLLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_HLHLH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(36)"},
+      "language": "tsug1237",
+      "primaryText": "HLHLH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_LHLF",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(36)"},
+      "language": "tsug1237",
+      "primaryText": "LHLF",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "L"],
+        ["tone", "F"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_HHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(37)"},
+      "language": "tsug1237",
+      "primaryText": "HHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "H"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "hirosaki_LHH",
+      "source": {"bibkey": "jardine-2017", "paperLabel": "(37)"},
+      "language": "tsug1237",
+      "primaryText": "LHH",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["tone", "L"],
+        ["tone", "H"],
+        ["tone", "H"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

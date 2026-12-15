@@ -336,22 +336,8 @@ theorem le_add_one_of_adj {N : Type*} [(wordLanguage P {.succ}).Structure N]
 /-- Under successor an occurrence of a `k`-factor spans fewer than `k` steps. -/
 theorem le_add_of_occurs {k : ℕ} {f : (wordLanguage P {.succ}).Factor k}
     (r : Fin f.n →[wordLanguage P {.succ}] WordModel ℓ u)
-    (x y : Fin f.n) : ((r x).toFin : ℕ) ≤ (r y).toFin + (k - 1) := by
-  have walk : ∀ {a b : Fin f.n} (p : ((wordLanguage P {.succ}).gaifman (Fin f.n)).Walk a b),
-      ((r a).toFin : ℕ) ≤ (r b).toFin + p.length := by
-    intro a b p
-    induction p with
-    | nil => simp
-    | cons h p ih =>
-      have := le_add_one_of_adj r h
-      simp only [SimpleGraph.Walk.length_cons]
-      omega
-  obtain ⟨p⟩ := f.preconnected x y
-  have hlen := p.toPath.2.length_lt
-  simp only [Fintype.card_fin] at hlen
-  have := walk p.toPath.1
-  have := f.n_le
-  omega
+    (x y : Fin f.n) : ((r x).toFin : ℕ) ≤ (r y).toFin + (k - 1) :=
+  f.le_add_of_forall_adj _ (fun _ _ ↦ le_add_one_of_adj r) x y
 
 /-- A homomorphism of word models under successor picks out an infix whose positions carry the
 labels, position by position. -/

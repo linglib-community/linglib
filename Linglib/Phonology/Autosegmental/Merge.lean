@@ -25,6 +25,7 @@ merging concatenation.
 
 * `AR.WithMerge m τ`: representations under merging concatenation at melody tier `m`, a monoid.
 * `AR.WithMerge.collapseHom`: the collapse, as a monoid hom from bridging concatenation.
+* `AR.WithMerge.realize m g w`: the merging concatenation of the primitives of a string of symbols.
 
 ## Main results
 
@@ -326,6 +327,26 @@ theorem prod_map_toMerge {S : Type*} {g₀ : S → AR τ} (hg : ∀ s, (g₀ s).
       toMerge ((w.map g₀).prod.collapse m) := by
   rw [← ofMerge_collapseHom, toMerge_ofMerge, map_list_prod, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun s _ ↦ (collapseHom_of_isCleanAt (hg s)).symm)
+
+/-! ### Realization -/
+
+section Realize
+
+variable {S : Type*} (g : S → AR τ)
+
+variable (m) in
+/-- The realization of a string of symbols is the merging concatenation of their primitives. -/
+def realize (w : List S) : AR τ :=
+  (w.map fun s ↦ (toMerge (g s) : WithMerge m τ)).prod.ofMerge
+
+variable {g}
+
+/-- A concatenation of primitives whose seams are clean is their realization. -/
+theorem realize_eq_prod_map (hg : ∀ s, (g s).IsCleanAt m) {w : List S}
+    (hw : (w.map g).prod.IsCleanAt m) : realize m g w = (w.map g).prod := by
+  rw [realize, prod_map_toMerge hg, ofMerge_toMerge, hw.collapse_eq]
+
+end Realize
 
 end WithMerge
 

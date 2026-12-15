@@ -6,22 +6,31 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Phonology.Autosegmental.Factors
+public import Linglib.Phonology.Autosegmental.Basic
 
 /-!
 # Representations on two tiers
 
 A representation on two tiers has an upper tier of autosegments over a lower tier of slots. Its
-lines all run between the two tiers, so the lines from the upper to the lower tier
-[determine it](##Autosegmental.AR.ext_of_upper_lower), and every statement about its lines
-reduces to that one pair of tiers: the No-Crossing Constraint
-[is the constraint on them](##Autosegmental.AR.noCrossing_iff_two_tier), and one representation
-embeds in another as a factor when its two words occur at
-[a pair of bounded offsets](##Autosegmental.AR.factorEmbeds_iff_two_tier) at which its lines are
-lines of the host. Embedding and freedom from a banned-subgraph grammar are therefore decidable.
-`AR.ofLines` writes such a representation down from its two words and a finite set of lines, and
-[every one arises so](##Autosegmental.AR.ofLines_eta). Jardine's autosegmental graph primitive
-is `AR.primitive`, a melody over one timing slot.
+lines all run between the two tiers, so its words and the lines from the upper to the lower tier
+determine it, and the No-Crossing Constraint is a constraint on that one pair of tiers. Such a
+representation can be written down from its two words and a finite set of lines. Jardine's
+autosegmental graph primitive is the case of a melody over one timing slot.
+
+## Main definitions
+
+* `Autosegmental.TwoTier α β`: the alphabet with labels in `α` on the upper tier and in `β` on the
+  lower.
+* `Autosegmental.AR.ofLines`: the representation with two given words and the given lines.
+* `Autosegmental.AR.primitive`: a melody over one slot.
+* `Autosegmental.AR.SurfacesWith`: a slot is linked to an autosegment with a given label.
+
+## Main results
+
+* `Autosegmental.AR.ext_of_upper_lower`: equality of representations from the words and the lines
+  between them.
+* `Autosegmental.AR.noCrossing_iff_two_tier`: the No-Crossing Constraint on the one pair of tiers.
+* `Autosegmental.AR.ofLines_eta`: every representation on two tiers is given by its words and lines.
 
 ## Implementation notes
 
@@ -62,7 +71,7 @@ namespace AR
 
 open Tier
 
-variable {τ : Tier → Type*} {F X Y : AR τ}
+variable {τ : Tier → Type*} {X Y : AR τ}
 
 /-! ### Lines -/
 
@@ -99,39 +108,6 @@ theorem noCrossing_of_length_lower_le_one (h : (X.word lower).length ≤ 1) : X.
     have := h₁.lt_right
     have := h₂.lt_right
     omega
-
-/-! ### Factor embedding -/
-
-theorem isFactorAt_iff_two_tier {o : Tier → ℕ} : F.IsFactorAt X o ↔
-    F.word upper <+: (X.word upper).drop (o upper) ∧
-      F.word lower <+: (X.word lower).drop (o lower) ∧
-        ∀ p q, F.Link upper lower p q → X.Link upper lower (p + o upper) (q + o lower) := by
-  refine ⟨fun h ↦ ⟨h.window upper, h.window lower, h.link_map upper lower⟩, fun ⟨hu, hl, hk⟩ ↦
-    ⟨fun t ↦ by cases t <;> assumption, ?_⟩⟩
-  rintro (_ | _) (_ | _) p q h
-  exacts [absurd rfl h.ne, hk p q h, (hk q p h.symm).symm, absurd rfl h.ne]
-
-/-- One representation embeds in another as a factor iff its words occur in the host's at a pair
-of bounded offsets and its lines are lines of the host there. -/
-theorem factorEmbeds_iff_two_tier : F ⊑ X ↔
-    ∃ a ≤ (X.word upper).length, ∃ b ≤ (X.word lower).length,
-      F.word upper <+: (X.word upper).drop a ∧ F.word lower <+: (X.word lower).drop b ∧
-        ∀ p < (F.word upper).length, ∀ q < (F.word lower).length,
-          F.Link upper lower p q → X.Link upper lower (p + a) (q + b) := by
-  rw [factorEmbeds_iff_bounded]
-  constructor
-  · rintro ⟨o, hb, h⟩
-    obtain ⟨hu, hl, hk⟩ := isFactorAt_iff_two_tier.1 h
-    exact ⟨o upper, hb upper, o lower, hb lower, hu, hl, fun p _ q _ ↦ hk p q⟩
-  · rintro ⟨a, ha, b, hb, hu, hl, hk⟩
-    exact ⟨fun t ↦ Tier.rec a b t, fun t ↦ by cases t <;> assumption,
-      isFactorAt_iff_two_tier.2 ⟨hu, hl, fun p q h ↦ hk p h.lt_left q h.lt_right h⟩⟩
-
-instance [∀ t, DecidableEq (τ t)] : Decidable (F ⊑ X) :=
-  decidable_of_iff _ factorEmbeds_iff_two_tier.symm
-
-instance [∀ t, DecidableEq (τ t)] (B : List (AR τ)) : Decidable (X.Free B) :=
-  inferInstanceAs (Decidable (∀ F ∈ B, ¬ F ⊑ X))
 
 /-! ### Representations from words and lines -/
 
