@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.List.Lex
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Order.Fin.Tuple
@@ -12,22 +11,16 @@ In the lexicographic order `Pi.Lex r (· < ·)` on functions `x y : ∀ i, β i`
 to be below `y` when they agree at every index `r`-before some `i` with `x i < y i`. When `r` is a
 well-founded strict total order and each `β i` is linearly ordered, the agreement clause can be
 dropped: `x` is below `y` iff some index where `x` is smaller comes `r`-before every index where
-`x` is larger. A function read along `e : κ ≃ ι` is compared by the order of positions pulled back
-along `e.symm`.
+`x` is larger (`Pi.lex_iff_exists_forall`), and `y` is not below `x` iff every index where `x` is
+larger comes `r`-after one where it is smaller (`Pi.not_lex_iff_forall_exists`).
 
-On tuples `Fin n → α` the lexicographic order compares heads and then tails, so it is the order
-of the lists `List.ofFn`. On tuples of naturals below `B` it is the order of their values
-`∑ p, v p * B ^ (n - 1 - p)` as numerals in base `B`, the first coordinate most significant.
+For `e : κ ≃ ι`, a function `v : ι → β` read along `e` is `toLex (v ∘ e)`, and comparing two such
+is `Pi.Lex` for the order of positions `InvImage (· < ·) e.symm` on `ι`
+(`Pi.toLex_comp_lt_toLex_comp_iff`), so the statements above apply to it.
 
-## Main results
-
-* `Pi.lex_iff_exists_forall`: `x` is below `y` iff some index where `x` is smaller comes before
-  every index where `x` is larger.
-* `Pi.toLex_comp_lt_toLex_comp_iff`: comparing functions read along `e` is `Pi.Lex` for the
-  pulled-back order of positions.
-* `List.ofFn_le_ofFn_iff`: tuples compare as their lists do.
-* `Pi.toLex_le_toLex_iff_sum_mul_pow_rev_le`: tuples of naturals below `B` compare as their values
-  in base `B`.
+On tuples `Fin n → α` the lexicographic order compares heads and then tails
+(`Pi.toLex_lt_toLex_iff_succ`), so it is the order of the lists `List.ofFn`
+(`List.ofFn_lex_lt_iff`, `List.ofFn_le_ofFn_iff`).
 
 ## Implementation notes
 
@@ -90,44 +83,6 @@ theorem toLex_lt_toLex_iff_succ {α : Type*} [LT α] {n : ℕ} (f g : Fin (n + 1
   have h := Fin.pi_lex_lt_cons_cons (x₀ := f 0) (y₀ := g 0) (x := Fin.tail f) (y := Fin.tail g)
     (fun {_} ↦ (· < ·))
   rwa [Fin.cons_self_tail, Fin.cons_self_tail] at h
-
-section Digits
-
-open Finset
-
-variable {B n : ℕ}
-
-theorem sum_mul_pow_rev_lt (v : Fin n → ℕ) (hv : ∀ p, v p < B) :
-    ∑ p, v p * B ^ (p.rev : ℕ) < B ^ n := by
-  have := (finFunctionFinEquiv (fun q : Fin n ↦ (⟨v q.rev, hv _⟩ : Fin B))).isLt
-  rw [finFunctionFinEquiv_apply, ← Equiv.sum_comp Fin.revPerm] at this
-  simpa using this
-
-/-- The value of a tuple of naturals below `B` as a numeral in base `B`, the first coordinate most
-significant, is strictly monotone in the lexicographic order. -/
-theorem strictMonoOn_sum_mul_pow_rev :
-    StrictMonoOn (fun v : Lex (Fin n → ℕ) ↦ ∑ p, ofLex v p * B ^ (p.rev : ℕ))
-      {v | ∀ p, ofLex v p < B} := by
-  induction n with
-  | zero => exact fun u _ v _ h ↦ absurd h (by rw [Subsingleton.elim u v]; exact lt_irrefl _)
-  | succ n ih =>
-    intro u hu v hv h
-    simp only [Fin.sum_univ_succ, Fin.rev_zero, Fin.val_last, Fin.rev_succ, Fin.val_castSucc]
-    rcases (toLex_lt_toLex_iff_succ (ofLex u) (ofLex v)).1 h with h0 | ⟨h0, ht⟩
-    · calc _ < ofLex u 0 * B ^ n + B ^ n :=
-            Nat.add_lt_add_left (sum_mul_pow_rev_lt (Fin.tail (ofLex u)) fun p ↦ hu p.succ) _
-        _ = (ofLex u 0 + 1) * B ^ n := (Nat.succ_mul _ _).symm
-        _ ≤ ofLex v 0 * B ^ n := Nat.mul_le_mul_right _ h0
-        _ ≤ _ := Nat.le_add_right _ _
-    · rw [h0]
-      exact Nat.add_lt_add_left (ih (fun p ↦ hu p.succ) (fun p ↦ hv p.succ) ht) _
-
-theorem toLex_le_toLex_iff_sum_mul_pow_rev_le {u v : Fin n → ℕ} (hu : ∀ p, u p < B)
-    (hv : ∀ p, v p < B) :
-    toLex u ≤ toLex v ↔ ∑ p, u p * B ^ (p.rev : ℕ) ≤ ∑ p, v p * B ^ (p.rev : ℕ) :=
-  (strictMonoOn_sum_mul_pow_rev.le_iff_le hu hv).symm
-
-end Digits
 
 end Pi
 
