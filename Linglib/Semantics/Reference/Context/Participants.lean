@@ -13,7 +13,7 @@ referent [has at least the participants](##SpeechAct.Context.monotone_participan
 one. Forming a group from two referents is their sum, and
 [the participants of a sum are those of its summands](##SpeechAct.Context.participants_sup_iff)
 exactly when each holder is an individual, part of a sum only by being part of a summand,
-as an atom is where joins are sums. The participants are then
+as an atom of a distributive join-semilattice is. The participants are then
 [a map preserving sums](##SpeechAct.Context.participantsHom), which is why the person of a
 coordination is a function of its conjuncts' persons, their union as sets of roles.
 

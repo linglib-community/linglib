@@ -47,9 +47,10 @@ theorem overlap_iff_not_disjoint_coe : Overlap x y ↔ ¬ Disjoint (x : WithBot 
 end PartialOrder
 
 /-- Solid disjointness (D.37): the elements other than `⊥` overlap iff they are not disjoint. -/
-theorem overlap_subtype_ne_bot [SemilatticeInf B] [OrderBot B] {a b : {x : B // x ≠ ⊥}} :
+theorem overlap_subtype_ne_bot [PartialOrder B] [OrderBot B] {a b : {x : B // x ≠ ⊥}} :
     Overlap a b ↔ ¬ Disjoint (a : B) b :=
   ⟨fun ⟨z, hza, hzb⟩ h ↦ z.2 (le_bot_iff.1 (h hza hzb)),
-    fun h ↦ ⟨⟨(a : B) ⊓ b, fun h0 ↦ h (disjoint_iff.2 h0)⟩, inf_le_left, inf_le_right⟩⟩
+    fun h ↦ by_contra fun hno ↦ h fun z ha hb ↦ by_contra fun hz ↦
+      hno ⟨⟨z, fun h0 ↦ hz h0.le⟩, ha, hb⟩⟩
 
 end Mereology

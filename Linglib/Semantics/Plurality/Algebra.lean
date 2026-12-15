@@ -27,8 +27,8 @@ individuals, `*` reduces to distribution over members.
 ## Main results
 
 * `Mereology.mem_supClosure_iff_of_isAtom`: on an atom, `*P` and `P` agree.
-* `Mereology.IsDistr.of_mem_supClosure_of_isAtom_le`: Link's distributive inference, where
-  joins are sums.
+* `Mereology.IsDistr.of_mem_supClosure_of_isAtom_le`: Link's distributive inference, in a
+  distributive join-semilattice.
 * `Mereology.D_of_mem_stratified`, `Mereology.mem_stratified_id_isAtom_iff`: an individual that
   is a sum of atoms of `P` satisfies `D P`, and where the individuals are sums of finitely many
   atoms `D P` holds of exactly those and of `⊥`.
@@ -48,12 +48,12 @@ individuals, `*` reduces to distribution over members.
 Link's model is a complete atomic Boolean algebra `E` with a null element, and his predicates
 are interpreted in `E \ {0}`, the null element being "a dummy object to which no predicate
 applies". Here the carrier likewise has a null individual `⊥`, and only `SemilatticeSup E`,
-`OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that joins be sums,
-`SupIsSum E`. The plural closure `*P` is mathlib's `supClosure` of the extension of `P`, which
-excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is. Link's materialization is a
-homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`. Schwarzschild's set-based
-ontology, where an individual is its singleton and sum is union, is the `Finset α` instance, and
-the full powerset `Set α` is a model of Link's `E`.
+`OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that `E` be
+distributive, `IsDistribSemilatticeSup E`. The plural closure `*P` is mathlib's `supClosure` of
+the extension of `P`, which excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is.
+Link's materialization is a homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`.
+Schwarzschild's set-based ontology, where an individual is its singleton and sum is union, is the
+`Finset α` instance, and the full powerset `Set α` is a model of Link's `E`.
 
 ## References
 
@@ -159,23 +159,26 @@ theorem cum_properPlural : CUM (properPlural s) := by
     exact hy' h
   · exact hx' ((h.le_iff_eq hx0).1 le_sup_left ▸ h)
 
-/-- Where joins are sums, an individual that is a sum of atoms of `P` satisfies `D P`: the
-operator of [champollion-2017] built on the closure entails the operator of [link-1987]. -/
-theorem D_of_mem_stratified [SupIsSum E] (h : x ∈ stratified (SupHom.id E) {a | IsAtom a} s) :
+/-- In a distributive part structure, an individual that is a sum of atoms of `P` satisfies `D P`:
+the operator of [champollion-2017] built on the closure entails the operator of [link-1987]. -/
+theorem D_of_mem_stratified [IsDistribSemilatticeSup E]
+    (h : x ∈ stratified (SupHom.id E) {a | IsAtom a} s) :
     D (· ∈ s) x := fun _ hle hy ↦
   let ⟨_, hz, _, hzy⟩ := exists_le_of_mem_stratified_isAtom h hy hle
   hzy ▸ hz
 
-/-- Where the individuals are sums of finitely many atoms, the two operators agree but for the null
-individual, of which `D P` holds. -/
-theorem mem_stratified_id_isAtom_iff [SupIsSum E] [IsAtomistic E] [LocallyFiniteOrderBot E] :
+/-- Where moreover the individuals are sums of finitely many atoms, the two operators agree but for
+the null individual, of which `D P` holds. -/
+theorem mem_stratified_id_isAtom_iff [IsDistribSemilatticeSup E] [IsAtomistic E]
+    [LocallyFiniteOrderBot E] :
     x ∈ stratified id {a | IsAtom a} s ↔ x ≠ ⊥ ∧ D (· ∈ s) x := by
   rw [stratified, mem_supClosure_iff_of_forall_isAtom (fun _ ↦ And.right) (finite_atomsBelow x)]
   exact and_congr_right fun _ ↦
     ⟨fun h _ hle hy ↦ (h ⟨hy, hle⟩).1, fun h _ ⟨hy, hle⟩ ↦ ⟨h _ hle hy, hy⟩⟩
 
-/-- Where joins are sums, every atomic part of an element of `*P` satisfies a distributive `P`. -/
-theorem IsDistr.of_mem_supClosure_of_isAtom_le [SupIsSum E] (hP : IsDistr P)
+/-- In a distributive part structure, every atomic part of an element of `*P` satisfies a
+distributive `P`. -/
+theorem IsDistr.of_mem_supClosure_of_isAtom_le [IsDistribSemilatticeSup E] (hP : IsDistr P)
     (h : x ∈ supClosure {x | P x}) (hy : IsAtom y) (hle : y ≤ x) : P y :=
   have hs : {x | P x} ⊆ {x | P x} ∩ SupHom.id E ⁻¹' {a | IsAtom a} := fun a ha ↦ ⟨ha, hP a ha⟩
   D_of_mem_stratified (supClosure_mono hs h) y hle hy

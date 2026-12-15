@@ -1,9 +1,10 @@
 module
 
-public import Linglib.Semantics.Mereology.Solid
+public import Linglib.Core.Order.DistribSemilattice
+public import Linglib.Semantics.Mereology.Basic
+public import Linglib.Semantics.Mereology.Supplementation
 public import Mathlib.Data.Finset.Grade
 public import Mathlib.Order.Interval.Finset.Defs
-public import Mathlib.Order.Irreducible
 
 /-!
 # Atomic part structures
@@ -13,25 +14,25 @@ individual has an atom as a part, and *atomistic*, mathlib's `IsAtomistic`, if e
 the least upper bound of its atoms. Classical mereology leaves both open: count domains are taken
 to be atomic, while events, matter and time need not be.
 
-An atomistic part structure is an atomic one with Strong Supplementation, so the two agree in
-classical mereology. They differ on the natural numbers, where `1` is the only atom and is part of
-every other number.
+An atomistic part structure is an atomic one whose individuals other than `⊥` satisfy Strong
+Supplementation, so the two agree in classical mereology. They differ on the natural numbers, where
+`1` is the only atom and is part of every other number but `0`.
 
-If moreover a join is a mereological sum, an atom is part of a join only by being part of one of
-the two. Individuals with finitely many parts are then the finite sets of atoms, with inclusion as
+If moreover a part of a join is the join of a part of each of the two, an atom is part of a join
+only by being part of one of them, as *Ann* is part of the sum of some girls only by being one of
+them. Individuals with finitely many parts are then the finite sets of atoms, with inclusion as
 parthood, which is what lets sums be treated as sets and counted by their atoms.
 
 ## Main definitions
 
-* `Mereology.toFinsetOfIsAtom`: the order isomorphism between an atomistic part structure whose
-  individuals have finitely many parts and the finite sets of its atoms.
+* `Mereology.toFinsetOfIsAtom`: the order isomorphism between an atomistic distributive part
+  structure whose individuals have finitely many parts and the finite sets of its atoms.
 * `Mereology.gradeMinOrder`: such a part structure is graded by the number of atoms.
 
 ## Main results
 
-* `Mereology.isAtomistic_iff_isAtomic_and_stronglySupplemented`: atomistic is atomic and
+* `Mereology.isAtomistic_iff_isAtomic_and_strongSupplementation`: atomistic is atomic and
   strongly supplemented.
-* `IsAtom.supPrime`: where joins are sums, an atom is sup-prime.
 * `Mereology.mem_supClosure_iff_of_forall_isAtom`: the sums of a region of atoms are the non-null
   individuals all of whose atoms are in it.
 * `Mereology.isGreatest_atomCount_mem_iff`: the largest part of `c` whose number of atoms lies in
@@ -41,10 +42,9 @@ parthood, which is what lets sums be treated as sets and counted by their atoms.
 
 ## Implementation notes
 
-Generalized Boolean algebras, distributive lattices and classical mereologies all satisfy the
-hypotheses `StronglySupplemented` and `SupIsSum`, which are stated instead of any one of them. For
-a complete atomic Boolean algebra the isomorphism with the sets of atoms, finite or not, is
-mathlib's `CompleteAtomicBooleanAlgebra.toSetOfIsAtom`.
+The results are stated for distributive join-semilattices, which need no meets, and generalized
+Boolean algebras are among them. For a complete atomic Boolean algebra the isomorphism with the
+sets of atoms, finite or not, is mathlib's `CompleteAtomicBooleanAlgebra.toSetOfIsAtom`.
 
 ## References
 
@@ -82,30 +82,28 @@ theorem atomCount_lt_atomCount (hy : IsLUB (atomsBelow y) y) (hfin : (atomsBelow
     ⟨atomsBelow_mono h.le, fun hs ↦ h.not_ge (hy.2 fun _ ha ↦ (hs ha).2)⟩ hfin
 
 /-- Every individual is the sum of its atoms iff every individual other than `⊥` has an atom as a
-part and Strong Supplementation holds. -/
-theorem isAtomistic_iff_isAtomic_and_stronglySupplemented :
-    IsAtomistic α ↔ IsAtomic α ∧ StronglySupplemented α := by
-  refine ⟨fun _ ↦ ⟨inferInstance, ⟨fun x y h ↦ ?_⟩⟩, fun ⟨_, _⟩ ↦
+part and Strong Supplementation holds of the individuals other than `⊥`. -/
+theorem isAtomistic_iff_isAtomic_and_strongSupplementation :
+    IsAtomistic α ↔ IsAtomic α ∧ StrongSupplementation {x : α // x ≠ ⊥} := by
+  refine ⟨fun _ ↦ ⟨inferInstance, fun x y h ↦ ?_⟩, fun ⟨_, hS⟩ ↦
     ⟨fun x ↦ ⟨atomsBelow x, ⟨fun _ h ↦ h.2, fun y hy ↦ ?_⟩, fun _ h ↦ h.1⟩⟩⟩
-  · obtain ⟨a, ha, hax, hay⟩ : ∃ a, IsAtom a ∧ a ≤ x ∧ ¬ a ≤ y := by
-      simpa using mt le_iff_atom_le_imp.2 h
-    exact ⟨a, hax, mt isBot_iff_eq_bot.1 ha.1, fun ⟨z, hz, hza, hzy⟩ ↦
-      hay ((ha.le_iff_eq (mt isBot_iff_eq_bot.2 hz)).1 hza ▸ hzy)⟩
-  · by_contra h
-    obtain ⟨z, hzx, hz, hzy⟩ := StronglySupplemented.exists_not_overlap h
-    obtain ⟨a, ha, haz⟩ := (eq_bot_or_exists_atom_le z).resolve_left (mt isBot_iff_eq_bot.2 hz)
-    exact hzy ⟨a, mt isBot_iff_eq_bot.1 ha.1, haz, hy ⟨ha, haz.trans hzx⟩⟩
-
-instance (priority := 50) [IsAtomic α] [StronglySupplemented α] : IsAtomistic α :=
-  isAtomistic_iff_isAtomic_and_stronglySupplemented.2 ⟨inferInstance, inferInstance⟩
-
-/-- An atom that is part of a sum is part of one of the individuals summed. -/
-theorem IsSum.exists_le_of_isAtom {P : Set α} {t a : α} (h : IsSum P t) (ha : IsAtom a)
-    (hle : a ≤ t) : ∃ x ∈ P, a ≤ x :=
-  let ⟨x, hx, _, hz, hza, hzx⟩ := h.2 a hle (mt isBot_iff_eq_bot.1 ha.1)
-  ⟨x, hx, (ha.le_iff_eq (mt isBot_iff_eq_bot.2 hz)).1 hza ▸ hzx⟩
+  · obtain ⟨a, ha, hay, hax⟩ : ∃ a, IsAtom a ∧ a ≤ y.1 ∧ ¬ a ≤ x.1 := by
+      have h' : ¬ y.1 ≤ x.1 := h
+      simpa using mt le_iff_atom_le_imp.2 h'
+    exact ⟨⟨a, ha.1⟩, hay, fun ⟨z, hza, hzx⟩ ↦ hax ((ha.le_iff_eq z.2).1 hza ▸ hzx)⟩
+  · obtain rfl | hx := eq_or_ne x ⊥
+    · exact bot_le
+    have key (z : {x : α // x ≠ ⊥}) (hz : z.1 ≤ x) : ∃ a, IsAtom a ∧ a ≤ z.1 ∧ a ≤ y :=
+      let ⟨a, ha, haz⟩ := (eq_bot_or_exists_atom_le z.1).resolve_left z.2
+      ⟨a, ha, haz, hy ⟨ha, haz.trans hz⟩⟩
+    obtain ⟨b, hb, -, hby⟩ := key ⟨x, hx⟩ le_rfl
+    exact hS.le_of_forall_overlap (x := ⟨x, hx⟩) (y := ⟨y, ne_bot_of_le_ne_bot hb.1 hby⟩)
+      fun z hz ↦ let ⟨a, ha, haz, hay⟩ := key z hz; ⟨⟨a, ha.1⟩, haz, hay⟩
 
 end PartialOrder
+
+instance (priority := 50) [GeneralizedBooleanAlgebra α] [IsAtomic α] : IsAtomistic α :=
+  isAtomistic_iff_isAtomic_and_strongSupplementation.2 ⟨‹_›, remainder_subtype_ne_bot.strong⟩
 
 section SemilatticeSup
 
@@ -117,13 +115,7 @@ theorem not_exists_isAtom_sup_iff {a b : α} (ha : IsAtom a) (hb : IsAtom b) (ha
     ¬ ∃ g : Prop → Prop → Prop, ∀ x y : α, IsAtom (x ⊔ y) ↔ g (IsAtom x) (IsAtom y) :=
   fun ⟨_, hg⟩ ↦ not_isAtom_sup_of_ne ha hb hab <| (hg a b).2 <| by simpa [ha, hb] using hg a a
 
-variable [SupIsSum α]
-
-/-- Where joins are sums, an atom is part of a join only by being part of one of the two, as *Ann*
-is part of the sum of some girls only by being one of them. -/
-theorem _root_.IsAtom.supPrime {a : α} (ha : IsAtom a) : SupPrime a :=
-  ⟨mt isMin_iff_eq_bot.1 ha.1, fun x y h ↦ by
-    simpa using (isSum_sup x y).exists_le_of_isAtom ha h⟩
+variable [IsDistribSemilatticeSup α]
 
 theorem atomsBelow_finset_sup {s : Finset α} (hs : ∀ a ∈ s, IsAtom a) :
     atomsBelow (s.sup id) = s :=
@@ -147,7 +139,7 @@ theorem mem_supClosure_iff_of_forall_isAtom {s : Set α} (hs : ∀ a ∈ s, IsAt
     refine ⟨hx.toFinset, hx.toFinset_nonempty.2 ((eq_bot_or_exists_atom_le x).resolve_left h0),
       by simpa using h, ?_⟩
     rw [Finset.sup'_eq_sup]
-    exact IsLUB.unique (s := atomsBelow x) (by simpa using Finset.isLUB_sup_id (s := hx.toFinset)) 
+    exact IsLUB.unique (s := atomsBelow x) (by simpa using Finset.isLUB_sup_id (s := hx.toFinset))
       (isLUB_atoms_le x)
 
 /-- Among the parts of `c` whose number of atoms lies in `S`, one that the others are parts of is
@@ -182,7 +174,7 @@ variable [LocallyFiniteOrderBot α]
 
 variable (α) in
 open Classical in
-/-- An atomistic part structure in which joins are sums and individuals have finitely many parts is
+/-- An atomistic distributive part structure whose individuals have finitely many parts is
 isomorphic to the finite sets of its atoms. -/
 noncomputable def toFinsetOfIsAtom : α ≃o Finset {a : α // IsAtom a} where
   toFun x := (Finset.Iic x).subtype IsAtom
@@ -207,7 +199,7 @@ theorem card_toFinsetOfIsAtom (x : α) : (toFinsetOfIsAtom α x).card = atomCoun
     ext; simp [and_comm]
   rw [atomCount_eq_ncard, this, Set.ncard_coe_finset, Finset.card_map]
 
-/-- An atomistic part structure in which joins are sums and individuals have finitely many parts is
+/-- An atomistic distributive part structure whose individuals have finitely many parts is
 graded by the number of atoms. -/
 @[reducible] noncomputable def gradeMinOrder : GradeMinOrder ℕ α where
   grade := atomCount α

@@ -132,7 +132,7 @@ private theorem mem_supClosure_otherAtoms_iff :
   rw [mem_supClosure_iff_of_subset_range_singleton
     (s := {z | Disjoint z x ∧ z ≤ y ∧ IsAtom z}) fun z hz ↦
     let ⟨a, ha⟩ := Finset.isAtom_iff.1 hz.2.2; ⟨a, ha.symm⟩]
-  simp [overlap_iff_not_disjoint, Finset.isAtom_singleton, Finset.subset_iff, and_comm]
+  simp [Finset.isAtom_singleton, Finset.subset_iff, and_comm]
 
 theorem eachOther_atom_eq_some_iff : d ∈ eachOther IsAtom x y ↔ d.Nonempty ∧ d = y \ x := by
   rw [eachOther, mem_iota_isGreatest]

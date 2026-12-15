@@ -160,10 +160,11 @@ end SemilatticeSup
 
 /-- The distributive inference: an individual stratified along a sum-preserving map at atomic
 granularity has, for each atom below its value, a part in the region whose value is that atom, if
-joins of values are sums. -/
+the values form a distributive join-semilattice. -/
 theorem exists_le_of_mem_stratified_isAtom {F : Type*} [SemilatticeSup α] [SemilatticeSup β]
-    [OrderBot β] [SupIsSum β] [FunLike F α β] [SupHomClass F α β] {θ : F} {s : Set α} {x : α}
-    {a : β} (hx : x ∈ stratified θ {b | IsAtom b} s) (ha : IsAtom a) (hle : a ≤ θ x) :
+    [OrderBot β] [IsDistribSemilatticeSup β] [FunLike F α β] [SupHomClass F α β] {θ : F}
+    {s : Set α} {x : α} {a : β} (hx : x ∈ stratified θ {b | IsAtom b} s) (ha : IsAtom a)
+    (hle : a ≤ θ x) :
     ∃ y ∈ s, y ≤ x ∧ θ y = a := by
   induction hx using supClosure_induction with
   | mem y hy => exact ⟨y, hy.1, le_rfl, (((hy.2 : IsAtom (θ y)).le_iff_eq ha.1).1 hle).symm⟩

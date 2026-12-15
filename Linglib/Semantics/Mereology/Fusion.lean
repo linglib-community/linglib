@@ -27,7 +27,7 @@ Additive Remainder is the relative complement of [krifka-1989]. The Remainder Pr
 [krifka-1998] and the Unique Separation of [champollion-krifka-2016] are
 `UniqueAdditiveRemainder`. Three individuals with no common part, any two of which sum to a
 fourth, satisfy Additive Remainder and Strong Supplementation without uniqueness and without
-Remainder (`Studies/CotnoirVarzi2021.lean`).
+Remainder.
 
 ## TODO
 
