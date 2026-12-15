@@ -98,10 +98,8 @@ theorem argmax_subset_argmax_comp [Preorder γ] [DecidableLE γ] {g : β → γ}
 /-- The argmax set depends on the score only through the preorder it induces on `s`. -/
 @[to_dual /-- The argmin set depends on the score only through the preorder it induces on `s`. -/]
 theorem argmax_eq_argmax_of_le_iff [Preorder γ] [DecidableLE γ] {f' : α → γ}
-    (h : ∀ a ∈ s, ∀ b ∈ s, f a ≤ f b ↔ f' a ≤ f' b) : s.argmax f = s.argmax f' := by
-  ext a
-  simp only [mem_argmax]
-  exact and_congr_right fun ha ↦ forall₂_congr fun b hb ↦ h b hb a ha
+    (h : ∀ a ∈ s, ∀ b ∈ s, f a ≤ f b ↔ f' a ≤ f' b) : s.argmax f = s.argmax f' :=
+  filter_congr fun a ha ↦ forall₂_congr fun b hb ↦ h b hb a ha
 
 /-- The argmax is the singleton `{a}` iff `a ∈ s` beats every other element of `s`. -/
 @[to_dual /-- The argmin is the singleton `{a}` iff `a ∈ s` beats every other element of `s`. -/]
@@ -199,10 +197,11 @@ end OrderedCancelAddCommMonoid
 
 section LinearOrder
 
-variable [LinearOrder β] [LinearOrder γ]
+variable [LinearOrder β]
 
 /-- The argmax set is invariant under a strictly monotone rescaling of the score. -/
-theorem argmax_comp_strictMono {g : β → γ} (hg : StrictMono g) :
+@[to_dual /-- The argmin set is invariant under a strictly monotone rescaling of the score. -/]
+theorem argmax_comp_strictMono [Preorder γ] [DecidableLE γ] {g : β → γ} (hg : StrictMono g) :
     s.argmax (g ∘ f) = s.argmax f :=
   argmax_eq_argmax_of_le_iff fun _ _ _ _ ↦ hg.le_iff_le
 

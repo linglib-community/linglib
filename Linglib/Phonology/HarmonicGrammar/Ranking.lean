@@ -111,13 +111,11 @@ open Finset
 
 namespace OptimalityTheory
 
-variable {C ι M : Type*} {n : ℕ}
+variable {C ι M : Type*} [AddCommMonoid M] {n : ℕ}
 
 namespace Ranking.Enumeration
 
 section Weighting
-
-variable [AddCommMonoid M]
 
 /-- The **penalty** of a violation profile `v` under a weighting `w`, read along a ranking `σ`, is
 the total weight `∑ p, v p • w (σ p)` of its violations ([prince-smolensky-1993]). -/
@@ -144,7 +142,7 @@ end Weighting
 
 section Fintype
 
-variable [Fintype ι] [AddCommMonoid M]
+variable [Fintype ι]
 
 /-- Where the penalty is strictly monotone on the profiles of the candidates, the candidates of
 least penalty are the optimal candidates. -/
@@ -183,7 +181,7 @@ end Fintype
 
 section Bounded
 
-variable [AddCommMonoid M] [PartialOrder M]
+variable [PartialOrder M]
 
 private theorem pos_of_nsmul_sum_lt [IsOrderedAddMonoid M] {x : Fin n → M} {m : ℕ}
     (hx : ∀ p, m • ∑ q > p, x q < x p) (p : Fin n) : 0 < x p := by
@@ -246,9 +244,8 @@ end Bounded
 /-- On tableaux whose candidates violate each constraint at most `m ≠ 0` times, a weighting selects
 the optimal candidates under a ranking iff each weight exceeds `m` times the sum of the weights
 below it. -/
-theorem forall_le_argmin_eq_optimal_iff [AddCommMonoid M] [LinearOrder M]
-    [IsOrderedCancelAddMonoid M] [Fintype ι] (σ : Ranking.Enumeration ι n) (w : ι → M) {m : ℕ}
-    (hm : m ≠ 0) :
+theorem forall_le_argmin_eq_optimal_iff [LinearOrder M] [IsOrderedCancelAddMonoid M] [Fintype ι]
+    (σ : Ranking.Enumeration ι n) (w : ι → M) {m : ℕ} (hm : m ≠ 0) :
     (∀ T : Tableau Bool ι, (∀ c i, T c i ≤ m) →
         univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) = σ.optimal T univ) ↔
       ∀ p, m • ∑ q > p, w (σ q) < w (σ p) := by
@@ -380,7 +377,7 @@ theorem argmin_expWeighting [Fintype ι] (σ : Ranking.Enumeration ι n) {T : Ta
 
 /-- No weighting in an Archimedean monoid selects the optimal candidates of every tableau under a
 ranking of two or more constraints ([prince-smolensky-1993], [smolensky-legendre-2006]). -/
-theorem exists_argmin_ne_optimal [Fintype ι] [AddCommMonoid M] [LinearOrder M] [Archimedean M]
+theorem exists_argmin_ne_optimal [Fintype ι] [LinearOrder M] [Archimedean M]
     (σ : Ranking.Enumeration ι (n + 2)) (w : ι → M) :
     ∃ T : Tableau Bool ι,
       univ.argmin (fun c ↦ Fintype.linearCombination ℕ w (T c)) ≠ σ.optimal T univ := by

@@ -42,6 +42,8 @@ prefers it.
 
 ## Main results
 
+* `ConstraintSystem.weightedLanguage_eq_argmax_harmony`: under real weights, the weighted language
+  is the set of candidates of greatest harmony.
 * `ConstraintSystem.weightedLanguage_joint`: the language of a weighting for the joint system is
   the product of its languages for the system.
 * `forall_linearCombination_lt_iff`: a candidate has a lower penalty than another under every
@@ -90,10 +92,6 @@ def harmonyLinearMap (T : C → ι → R) : (ι → R) →ₗ[R] C → R where
 
 @[simp] theorem coe_harmonyLinearMap (T : C → ι → R) : ⇑(harmonyLinearMap T) = harmony T := rfl
 
-theorem harmonyLinearMap_apply (T : C → ι → R) (w : ι → R) :
-    harmonyLinearMap T w = harmony T w :=
-  rfl
-
 @[simp] theorem harmony_comp {D : Type*} (T : D → ι → R) (f : C → D) (w : ι → R) (c : C) :
     harmony (T ∘ f) w c = harmony T w (f c) :=
   rfl
@@ -122,8 +120,8 @@ def _root_.OptimalityTheory.ConstraintSystem.weightedLanguage [AddCommMonoid M] 
 so that one HG tableau suffices as one OT tableau does ([prince-2015], [magri-2015],
 [magri-storme-2021]). -/
 theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype I] [DecidableEq I]
-    [AddCommMonoid M] [LinearOrder M] [IsOrderedCancelAddMonoid M] (S : ConstraintSystem I O ι)
-    (w : ι → M) :
+    [AddCommMonoid M] [PartialOrder M] [IsOrderedCancelAddMonoid M] [DecidableLE M]
+    (S : ConstraintSystem I O ι) (w : ι → M) :
     S.joint.weightedLanguage w () = Fintype.piFinset (S.weightedLanguage w) := by
   have h (g : I → O) : Fintype.linearCombination ℕ w (S.joint.marks () g) =
       ∑ i, Fintype.linearCombination ℕ w (S.marks i (g i)) := by
@@ -135,6 +133,15 @@ theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype
   simp only [Fintype.mem_piFinset, ConstraintSystem.weightedLanguage, h]
   exact Finset.mem_argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
 
+/-- Under real weights, the weighted language at an input is the set of its candidates of greatest
+harmony. -/
+theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_eq_argmax_harmony [CommRing R]
+    [LinearOrder R] [IsStrictOrderedRing R] (S : ConstraintSystem I O ι) (w : ι → R) (i : I) :
+    S.weightedLanguage w i = (S.gen i).argmax (harmony (S.conAt i).violations w) := by
+  ext o
+  simp [ConstraintSystem.weightedLanguage, harmony, Fintype.linearCombination_apply, dotProduct,
+    ConstraintSystem.con, mul_comm]
+
 end System
 
 /-! ### Dominance under every weighting -/
@@ -144,10 +151,14 @@ section Dominance
 variable {M : Type*} [AddCommMonoid M] [PartialOrder M] [IsOrderedCancelAddMonoid M]
   {u v : ι → ℕ}
 
-/-- A candidate that violates every constraint at most as often as another, and some constraint
-less often, has a lower penalty under every positive weighting. -/
-theorem linearCombination_lt_of_lt {w : ι → M} (hw : ∀ i, 0 < w i) (h : u < v) :
-    Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v := by
+theorem linearCombination_mono {w : ι → M} (hw : ∀ i, 0 ≤ w i) :
+    Monotone (Fintype.linearCombination ℕ w) := fun _ _ h ↦
+  Fintype.sum_mono fun i ↦ nsmul_le_nsmul_left (hw i) (h i)
+
+/-- Under a positive weighting, a candidate that violates every constraint at most as often as
+another, and some constraint less often, has the lower penalty. -/
+theorem linearCombination_strictMono {w : ι → M} (hw : ∀ i, 0 < w i) :
+    StrictMono (Fintype.linearCombination ℕ w) := fun u v h ↦ by
   obtain ⟨hle, i, hi⟩ := Pi.lt_def.1 h
   simp only [Fintype.linearCombination_apply]
   exact Finset.sum_lt_sum (fun j _ ↦ nsmul_le_nsmul_left (hw j).le (hle j))
@@ -158,8 +169,7 @@ theorem exists_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
       Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v) ↔ ∃ i, u i < v i := by
   refine ⟨fun ⟨w, hw, h⟩ ↦ ?_, fun ⟨i, hi⟩ ↦ ?_⟩
   · by_contra! hvu
-    simp only [Fintype.linearCombination_apply] at h
-    exact (Finset.sum_le_sum fun j _ ↦ nsmul_le_nsmul_left (hw j).le (hvu j)).not_gt h
+    exact (linearCombination_mono (fun j ↦ (hw j).le) hvu).not_gt h
   · classical
     obtain ⟨ε, hε⟩ := hM
     -- a weight on `i` above all the violations of `u`, the least positive weight elsewhere
@@ -183,7 +193,7 @@ theorem forall_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
     (∀ w : ι → M, (∀ i, 0 < w i) →
       Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v) ↔ u < v := by
   refine ⟨fun h ↦ Pi.lt_def.2 ⟨fun i ↦ not_lt.1 fun hi ↦ ?_, ?_⟩,
-    fun h w hw ↦ linearCombination_lt_of_lt hw h⟩
+    fun h w hw ↦ linearCombination_strictMono hw h⟩
   · obtain ⟨w, hw, hlt⟩ := (exists_linearCombination_lt_iff hM).2 ⟨i, hi⟩
     exact (h w hw).not_gt hlt
   · obtain ⟨ε, hε⟩ := hM
