@@ -303,7 +303,8 @@ theorem weakReading_eq_undefined_iff : weakReading IsAtom R A = .undefined ↔ �
 -- (110), (128)
 theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
     cumulatedReading IsAtom IsAtom R z y = .true ↔
-      z.Nonempty ∧ Set.LiftRel (fun a b ↦ R {a} {b} ∧ a ≠ b) ↑z ↑y := by
+      z.Nonempty ∧ (∀ a ∈ z, ∃ b ∈ y, R {a} {b} ∧ a ≠ b) ∧
+        ∀ b ∈ y, ∃ a ∈ z, R {a} {b} ∧ a ≠ b := by
   have : {p : Finset α × Finset α | presupOfReferent (fun p ↦ eachOther IsAtom p.1 p.2)
       (fun d p ↦ IsAtom p.1 ∧ IsAtom p.2 ∧ R p.1 d) p = .true} =
       {p | Relation.Map (fun a b ↦ R {a} {b} ∧ a ≠ b) ({·}) ({·}) p.1 p.2} := by
@@ -322,8 +323,8 @@ theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
 
 /-- Cumulating the relation to the definite has the truth conditions of Weak Reciprocity. -/
 theorem weakReading_eq_true_iff :
-    weakReading IsAtom R A = .true ↔ A.Nonempty ∧ WeakReciprocity (fun a b ↦ R {a} {b}) A := by
-  rw [weakReading, cumulatedReading_atom_eq_true_iff, weakReciprocity_iff_liftRel]
+    weakReading IsAtom R A = .true ↔ A.Nonempty ∧ WeakReciprocity (fun a b ↦ R {a} {b}) A :=
+  cumulatedReading_atom_eq_true_iff
 
 theorem weakReading_eq_false_iff :
     weakReading IsAtom R A = .false ↔ A.Nontrivial ∧ ¬ WeakReciprocity (fun a b ↦ R {a} {b}) A := by
@@ -460,7 +461,7 @@ theorem cumulation_erase_of_free_contrast :
         (Finset.univ.erase 1) ∧
       ¬ Cumulation (Relation.Map (fun x y : Fin 3 ↦ y ≠ 1 ∧ x ≠ y) ({·}) ({·})) Finset.univ
         (Finset.univ.erase 0) := by
-  simp only [cumulation_map_singleton, Set.LiftRel, Finset.mem_coe]
+  simp only [cumulation_map_singleton]
   decide
 
 /-! ### The distinct subgroups effect -/

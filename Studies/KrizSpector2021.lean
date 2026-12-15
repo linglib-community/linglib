@@ -1049,7 +1049,8 @@ def Reciprocated (R : Atom → Atom → W → Prop) (z y : Finset Atom) (w : W) 
     (Relation.Map (R · · w) ({·}) ({·})) z y = .true
 
 theorem reciprocated_iff :
-    Reciprocated R z y w ↔ z.Nonempty ∧ Set.LiftRel (fun a b ↦ R a b w ∧ a ≠ b) ↑z ↑y := by
+    Reciprocated R z y w ↔ z.Nonempty ∧ (∀ a ∈ z, ∃ b ∈ y, R a b w ∧ a ≠ b) ∧
+      ∀ b ∈ y, ∃ a ∈ z, R a b w ∧ a ≠ b := by
   simp only [Reciprocated, Beck2001.cumulatedReading_atom_eq_true_iff,
     Sternefeld1998.map_singleton_singleton]
 
@@ -1095,7 +1096,7 @@ private theorem singleton_mem_partsParam {a : Atom} (ha : a ∈ x) (k : ℕ) :
 
 private theorem reciprocated_singleton_singleton {a b : Atom} (hR : R a b w) (hab : a ≠ b) :
     Reciprocated R {a} {b} w :=
-  reciprocated_iff.2 ⟨Finset.singleton_nonempty a, by simp [Set.LiftRel, hR, hab]⟩
+  reciprocated_iff.2 ⟨Finset.singleton_nonempty a, by simp [hR, hab]⟩
 
 private theorem exists_related_of_reciprocated (hr : Reciprocated R z y w) :
     ∃ a ∈ z, ∃ b ∈ y, a ≠ b ∧ R a b w := by
@@ -1234,7 +1235,6 @@ theorem basedOn_not_weakReciprocity :
     by decide⟩, forall_pred₂_reciprocated_iff.2 (reciprocated_self_iff.2 ⟨by decide, by
       show Reciprocal.WeakReciprocity (Beck2001.Stares situationThree) {0, 1, 2}
       decide⟩), by decide⟩
-  simp only [Set.LiftRel, Finset.mem_coe]
   decide
 
 /-- A situation in which all six pirates are in one cycle. -/

@@ -3,7 +3,6 @@ module
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Relation
-public import Linglib.Core.Data.Set.Functor
 public import Linglib.Semantics.Mereology.Basic
 
 /-!
@@ -11,12 +10,11 @@ public import Linglib.Semantics.Mereology.Basic
 
 This file relates the two forms of the cumulative operator `**` on relations between
 individuals. In the coverage form of [beck-sauerland-2000], `**R` holds of two pluralities when
-every member of the first is `R`-related to some member of the second and conversely: this is
-the relation lifting `Set.LiftRel R` of `Linglib/Core/Data/Set/Functor.lean`, and over a
-singleton it is distribution (`Set.liftRel_singleton_right`), the number effect of
-[johnston-2023]. In the closure form of [krifka-1986] and [sternefeld-1998], `**R` is the
-smallest relation containing `R` and closed under componentwise sum, which is Link's `*` on the
-product semilattice. The two agree on nonempty finite sets of individuals.
+every member of the first is `R`-related to some member of the second and conversely; over a
+singleton it is distribution, the number effect of [johnston-2023]. In the closure form of
+[krifka-1986] and [sternefeld-1998], `**R` is the smallest relation containing `R` and closed
+under componentwise sum, which is Link's `*` on the product semilattice. The two agree on nonempty
+finite sets of individuals.
 
 ## Definitions
 
@@ -27,7 +25,7 @@ product semilattice. The two agree on nonempty finite sets of individuals.
 
 * `Plurality.Cumulativity.cumulation_iff_of_cum`: a cumulative relation is its own cumulation.
 * `Plurality.Cumulativity.cumulation_map_singleton`: on finite sets, the closure form of a
-  relation between individuals is the coverage form, `Set.LiftRel`, of a nonempty pair.
+  relation between individuals is the coverage form, of a nonempty pair.
 
 ## References
 
@@ -88,53 +86,43 @@ variable {A B : Type*} [DecidableEq A] [DecidableEq B]
 bidirectional coverage of a nonempty pair: the closure form of [krifka-1986] and the coverage
 form of [beck-sauerland-2000] agree away from the empty pair. -/
 theorem cumulation_map_singleton (R : A → B → Prop) (x : Finset A) (y : Finset B) :
-    Cumulation (Relation.Map R ({·}) ({·})) x y ↔ x.Nonempty ∧ Set.LiftRel R ↑x ↑y := by
+    Cumulation (Relation.Map R ({·}) ({·})) x y ↔
+      x.Nonempty ∧ (∀ a ∈ x, ∃ b ∈ y, R a b) ∧ ∀ b ∈ y, ∃ a ∈ x, R a b := by
   constructor
-  · suffices ∀ p : Finset A × Finset B,
-        p ∈ supClosure {p : Finset A × Finset B | Relation.Map R ({·}) ({·}) p.1 p.2} →
-          p.1.Nonempty ∧ Set.LiftRel R ↑p.1 ↑p.2 from this (x, y)
+  · suffices ∀ p ∈ supClosure {p : Finset A × Finset B | Relation.Map R ({·}) ({·}) p.1 p.2},
+        p.1.Nonempty ∧ (∀ a ∈ p.1, ∃ b ∈ p.2, R a b) ∧ ∀ b ∈ p.2, ∃ a ∈ p.1, R a b from this (x, y)
     intro p h
     induction h using supClosure_induction with
     | mem p h =>
-      obtain ⟨x, y⟩ := p
-      change ∃ a b, R a b ∧ ({a} : Finset A) = x ∧ ({b} : Finset B) = y at h
+      obtain ⟨_, _⟩ := p
       obtain ⟨a, b, hab, rfl, rfl⟩ := h
-      refine ⟨Finset.singleton_nonempty a, ?_⟩
-      rw [Finset.coe_singleton, Finset.coe_singleton, Set.liftRel_singleton]
-      exact hab
+      simpa using hab
     | sup _ _ _ _ ih ih' =>
       refine ⟨ih.1.mono Finset.subset_union_left, ?_⟩
-      rw [Prod.fst_sup, Prod.snd_sup,
-        Finset.coe_union, Finset.coe_union]
-      exact ih.2.union ih'.2
-  · rintro ⟨hx, hl, hr⟩
-    have : Nonempty B := hx.elim fun a ha ↦ (hl a ha).elim fun b _ ↦ ⟨b⟩
-    have : Nonempty A := hx.elim fun a _ ↦ ⟨a⟩
-    choose! f hf hRf using hl
-    choose! g hg hRg using hr
-    have hy : y.Nonempty := hx.elim fun a ha ↦ ⟨f a, hf a ha⟩
-    have key : x.sup' hx (fun a ↦ ({a}, {f a})) ⊔ y.sup' hy (fun b ↦ ({g b}, {b})) = (x, y) := by
-      refine le_antisymm (sup_le ((Finset.sup'_le_iff _ _).2 fun a ha ↦ ?_)
-        ((Finset.sup'_le_iff _ _).2 fun b hb ↦ ?_))
-        (Prod.le_def.2 ⟨Finset.subset_iff.2 fun a ha ↦ ?_, Finset.subset_iff.2 fun b hb ↦ ?_⟩)
-      · exact Prod.le_def.2
-          ⟨Finset.singleton_subset_iff.2 ha, Finset.singleton_subset_iff.2 (hf a ha)⟩
-      · exact Prod.le_def.2
-          ⟨Finset.singleton_subset_iff.2 (hg b hb), Finset.singleton_subset_iff.2 hb⟩
-      · have hle :=
-          Prod.le_def.1 (Finset.le_sup' (fun a ↦ (({a} : Finset A), ({f a} : Finset B))) ha)
-        rw [Prod.fst_sup]
-        exact Finset.mem_union_left _ (Finset.singleton_subset_iff.1 hle.1)
-      · have hle :=
-          Prod.le_def.1 (Finset.le_sup' (fun b ↦ (({g b} : Finset A), ({b} : Finset B))) hb)
-        rw [Prod.snd_sup]
-        exact Finset.mem_union_right _ (Finset.singleton_subset_iff.1 hle.2)
-    have hmem (a : A) (b : B) (h : R a b) : (({a} : Finset A), ({b} : Finset B)) ∈
-        {p : Finset A × Finset B | Relation.Map R ({·}) ({·}) p.1 p.2} := ⟨a, b, h, rfl, rfl⟩
+      simp only [Prod.fst_sup, Prod.snd_sup, Finset.mem_union]
+      exact ⟨fun a ha ↦ ha.elim (fun ha ↦ (ih.2.1 a ha).imp fun _ h ↦ ⟨.inl h.1, h.2⟩)
+          fun ha ↦ (ih'.2.1 a ha).imp fun _ h ↦ ⟨.inr h.1, h.2⟩,
+        fun b hb ↦ hb.elim (fun hb ↦ (ih.2.2 b hb).imp fun _ h ↦ ⟨.inl h.1, h.2⟩)
+          fun hb ↦ (ih'.2.2 b hb).imp fun _ h ↦ ⟨.inr h.1, h.2⟩⟩
+  · classical
+    rintro ⟨⟨a₀, ha₀⟩, hl, hr⟩
+    have hD : ((x ×ˢ y).filter fun p ↦ R p.1 p.2).Nonempty :=
+      let ⟨b, hb, hab⟩ := hl a₀ ha₀; ⟨(a₀, b), by simp [ha₀, hb, hab]⟩
+    have key : ((x ×ˢ y).filter fun p ↦ R p.1 p.2).sup' hD
+        (fun p ↦ (({p.1} : Finset A), ({p.2} : Finset B))) = (x, y) := by
+      refine le_antisymm (Finset.sup'_le _ _ fun p hp ↦ ?_)
+        (Prod.le_def.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩)
+      · simp only [Finset.mem_filter, Finset.mem_product] at hp
+        simpa [Prod.le_def] using hp.1
+      · obtain ⟨b, hb, hab⟩ := hl a ha
+        exact Finset.singleton_subset_iff.1 (Prod.le_def.1 (Finset.le_sup' (f := fun p : A × B ↦
+          (({p.1} : Finset A), ({p.2} : Finset B))) (b := (a, b)) (by simp [ha, hb, hab]))).1
+      · obtain ⟨a, ha, hab⟩ := hr b hb
+        exact Finset.singleton_subset_iff.1 (Prod.le_def.1 (Finset.le_sup' (f := fun p : A × B ↦
+          (({p.1} : Finset A), ({p.2} : Finset B))) (b := (a, b)) (by simp [ha, hb, hab]))).2
     show (x, y) ∈ supClosure _
     rw [← key]
-    exact supClosed_supClosure (finsetSup'_mem_supClosure hx fun a ha ↦ hmem _ _ (hRf a ha))
-      (finsetSup'_mem_supClosure hy fun b hb ↦ hmem _ _ (hRg b hb))
+    exact finsetSup'_mem_supClosure hD fun p hp ↦ ⟨p.1, p.2, (Finset.mem_filter.1 hp).2, rfl, rfl⟩
 
 end Finset
 

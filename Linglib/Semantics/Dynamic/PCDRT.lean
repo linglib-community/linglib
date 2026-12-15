@@ -5,6 +5,7 @@ public import Linglib.Core.Data.Part
 public import Linglib.Semantics.Quantifier.Defs
 public import Mathlib.Order.SupClosed
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Topology.UniformSpace.Closeds
 
 /-!
 # Plural CDRT
@@ -142,6 +143,38 @@ theorem tuples_vec1 (u : R) (I : Set S) : tuples ![u] I = (fun x ↦ ![x]) '' va
 theorem tuples_vec2 (u v : R) (I : Set S) :
     tuples ![u, v] I = (fun p ↦ ![p.1, p.2]) '' dep u v I := by
   ext y; simp [funext_iff, Fin.forall_fin_two, dep]
+
+/-! ### The cumulative lift -/
+
+section Cumul
+
+variable {S : Type*} {D : Update S}
+
+/-- The **cumulative lift** of an update relates two plural states when every row of the input has a
+successor under the update among the rows of the output, and every row of the output a predecessor
+among the rows of the input. It is Brasoveanu's lift ([brasoveanu-2010] (18)), and cumulation in the
+sense of [beck-sauerland-2000]. -/
+abbrev cumul (D : Update S) : Update (Set S) := hausdorffEntourage D
+
+/-- The cumulative lift of a test is the test that every row of the plural state satisfies the
+condition ([brasoveanu-2010] (22)). -/
+theorem cumul_test (C : Condition S) : cumul (test C) = test {I | I ⊆ C} := by
+  ext ⟨I, J⟩
+  simp only [mem_hausdorffEntourage, preimage_test, image_test, mem_test]
+  grind
+
+/-- The cumulative lift of an update that fixes `f` fixes the image of a plural state under `f`. -/
+theorem _root_.DynamicSemantics.Update.Fixes.cumul {α : Type*} {f : S → α} (h : Fixes f D) :
+    Fixes (f '' ·) (cumul D) := by
+  rintro I J ⟨hI, hJ⟩
+  refine Set.Subset.antisymm (Set.image_subset_iff.2 fun i hi ↦ ?_)
+    (Set.image_subset_iff.2 fun j hj ↦ ?_)
+  · obtain ⟨j, hj, hij⟩ := hI hi
+    exact ⟨j, hj, (h hij).symm⟩
+  · obtain ⟨i, hi, hij⟩ := hJ hj
+    exact ⟨i, hi, h hij⟩
+
+end Cumul
 
 /-! ### Dref introduction and conditions -/
 
@@ -520,7 +553,7 @@ theorem nonDummy_subset_of_mem_max (hC : SupClosed C) (hJ : I ~[max u (test C)] 
   obtain ⟨hIK, hKC⟩ := mem_comp_test.1 hK
   have hIJK : I ~[intro u ○ test C] (J ∪ K) := by
     refine mem_comp_test.2 ⟨?_, hC hJC hKC⟩
-    have := Set.LiftRel.union hIJ hIK
+    have := union_mem_hausdorffEntourage _ hIJ hIK
     rwa [Set.union_self] at this
   exact fun k hk ↦ hJ'.le_of_le hIJK (nonDummy_mono Set.subset_union_left)
     (nonDummy_mono Set.subset_union_right hk)
@@ -544,7 +577,7 @@ theorem mem_max_test_atom_self_iff {P : (Fin 1 → E) → Prop} (hI : I.Nonempty
   have hsub : ∀ K, I ~[intro u ○ test (atom P ![u])] K → nonDummy u K ⊆ W := by
     rintro K hK k ⟨hk, hne⟩
     obtain ⟨hIK, hKP⟩ := mem_comp_test.1 hK
-    obtain ⟨i, hi, e, rfl⟩ := hIK.2 k hk
+    obtain ⟨i, hi, e, rfl⟩ := hIK.2 hk
     obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 hne
     rw [val_extend_self] at hx
     obtain rfl := Part.eq_some_iff.2 hx
@@ -603,7 +636,7 @@ theorem mem_maxSub_test_copy (hC : copy u' u I ∈ C) :
   rintro K ⟨K₀, hIK, hK⟩ k ⟨hk, hne⟩
   obtain ⟨⟨hK₀, -⟩, hK₀K⟩ := mem_test_comp.1 hK
   obtain ⟨rfl, -⟩ := hK₀K
-  obtain ⟨i, hi, e, rfl⟩ := hIK.2 k hk
+  obtain ⟨i, hi, e, rfl⟩ := hIK.2 hk
   refine ⟨⟨i, hi, ?_⟩, hne⟩
   rcases hK₀ _ hk with h | h
   · rw [val_extend_self, val_extend_of_ne _ _ _ _ hu] at h
@@ -778,7 +811,7 @@ theorem value_eq_of_mem_max_distribOrId (hD : Preserves ![u] D)
     have hxL : x ∈ value u L := hv ▸ hx
     refine ⟨cell u (.some x) L, ?_, let ⟨l, hl, hlx⟩ := hxL; ⟨l, hl, hlx⟩, _, hcell x hxL⟩
     rintro l ⟨hl, hlx⟩
-    obtain ⟨i, hi, e, rfl⟩ := hIL.2 l hl
+    obtain ⟨i, hi, e, rfl⟩ := hIL.2 hl
     rw [val_extend_self] at hlx
     exact ⟨i, hi, by rw [hlx]⟩
   · rintro ⟨C, hCI, hCne, O, hCO⟩
@@ -791,8 +824,8 @@ theorem value_eq_of_mem_max_distribOrId (hD : Preserves ![u] D)
       exact (hco 0).symm.trans (hC c hc)
     have hOne : O.Nonempty := Set.image_nonempty.1 (hD.image_eq hCO ▸ hCne.image _)
     have hIL' : I ~[intro u] (L ∪ C) :=
-      ⟨fun i hi ↦ let ⟨l, hl, h⟩ := hIL.1 i hi; ⟨l, .inl hl, h⟩,
-        fun l hl ↦ hl.elim (hIL.2 l) fun hc ↦ let ⟨i, hi, hil⟩ := hCI hc; ⟨i, hi, _, hil.symm⟩⟩
+      ⟨fun i hi ↦ let ⟨l, hl, h⟩ := hIL.1 hi; ⟨l, .inl hl, h⟩,
+        fun l hl ↦ hl.elim (hIL.2 ·) fun hc ↦ let ⟨i, hi, hil⟩ := hCI hc; ⟨i, hi, _, hil.symm⟩⟩
     have hK' : I ~[intro u ○ distribOrId u D] (K ∪ O) :=
       ⟨_, hIL', distrib_subset_distribOrId _ _
         (distrib_union hLK (hv ▸ hx) hC hO hCne hOne hCO)⟩
@@ -809,13 +842,13 @@ theorem cell_eq_image_of_mem_structSubAll {M : Set S} (huu' : u ≠ u') (hKM : K
   ext m
   constructor
   · rintro ⟨hm, hmx⟩
-    obtain ⟨k, hk, e, rfl⟩ := hKM.2 m hm
+    obtain ⟨k, hk, e, rfl⟩ := hKM.2 hm
     have hu := hss.1 _ hm
     rw [hmx, val_extend_of_ne _ _ _ _ huu'] at hu
     rw [val_extend_self] at hmx
     exact ⟨k, ⟨hk, (hu.resolve_right (by simp)).symm⟩, by rw [hmx]⟩
   · rintro ⟨k, ⟨hk, hkx⟩, rfl⟩
-    obtain ⟨m, hm, e, rfl⟩ := hKM.1 k hk
+    obtain ⟨m, hm, e, rfl⟩ := hKM.1 hk
     have := hss.2 _ hm x hx (by rw [val_extend_of_ne _ _ _ _ huu', hkx])
     rw [val_extend_self] at this
     exact ⟨this ▸ hm, val_extend_self ..⟩
@@ -860,11 +893,11 @@ theorem value_eq_of_mem_maxSub_distribOrId (huu' : u ≠ u') (hD : Preserves ![u
       exact (hco 0).symm.trans (hC c hc)
     have hOne : O.Nonempty := Set.image_nonempty.1 (hD.image_eq hCO ▸ hCne.image _)
     have hKM' : K ~[intro u'] (M \ T ∪ C) := by
-      refine ⟨fun k hk ↦ ?_, fun m hm ↦ hm.elim (fun hm ↦ hKM.2 m hm.1)
+      refine ⟨fun k hk ↦ ?_, fun m hm ↦ hm.elim (fun hm ↦ hKM.2 hm.1)
         fun hc ↦ let ⟨k, hk, hkm⟩ := hc; ⟨k, hk.1, _, hkm.symm⟩⟩
       by_cases hkx : val u k = .some x
       · exact ⟨_, .inr ⟨k, ⟨hk, hkx⟩, rfl⟩, _, rfl⟩
-      · obtain ⟨m, hm, e, rfl⟩ := hKM.1 k hk
+      · obtain ⟨m, hm, e, rfl⟩ := hKM.1 hk
         exact ⟨_, .inl ⟨hm, fun ht ↦ hkx (by simpa [val_extend_of_ne _ _ _ _ huu'] using ht.2)⟩,
           e, rfl⟩
     have hval : value u' (M \ T ∪ C) ⊆ insert x (value u' M) := by

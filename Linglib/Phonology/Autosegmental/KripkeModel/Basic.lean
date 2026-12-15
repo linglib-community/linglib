@@ -122,12 +122,14 @@ theorem isBisimulation_toKripkeModel {R : ι → ℕ → ℕ → Prop}
     rintro _ _ ⟨j, q, q', rfl, rfl, hR⟩ a
     show (Y.word j)[q]?.map (Sigma.mk j) = some a ↔ (Z.word j)[q']?.map (Sigma.mk j) = some a
     rw [label hR]
-  liftRel_access := by
-    rintro _ _ ⟨i, p, p', rfl, rfl, hR⟩
-    exact ⟨fun ⟨j, q⟩ hc ↦
-        let ⟨q', hc', hR'⟩ := forth hR hc; ⟨(j, q'), hc', j, q, q', rfl, rfl, hR'⟩,
-      fun ⟨j, q'⟩ hc ↦
-        let ⟨q, hc', hR'⟩ := back hR hc; ⟨(j, q), hc', j, q, q', rfl, rfl, hR'⟩⟩
+  forth := by
+    rintro _ _ ⟨i, p, p', rfl, rfl, hR⟩ ⟨j, q⟩ hc
+    obtain ⟨q', hc', hR'⟩ := forth hR hc
+    exact ⟨(j, q'), hc', j, q, q', rfl, rfl, hR'⟩
+  back := by
+    rintro _ _ ⟨i, p, p', rfl, rfl, hR⟩ ⟨j, q'⟩ hc
+    obtain ⟨q, hc', hR'⟩ := back hR hc
+    exact ⟨(j, q), hc', j, q, q', rfl, rfl, hR'⟩
 
 /-! ### The labels a slot bears as a complete invariant -/
 
@@ -220,15 +222,13 @@ theorem exists_mem_melody_iff_and_not_isBisimulation :
     have hlen : (straight.word j).length = 1 := rfl
     omega
   · rintro ⟨r, hB, hr⟩
-    obtain ⟨hforth, -⟩ := hB.liftRel_access hr
-    obtain ⟨v, hv, hrv⟩ := hforth (1, 1) (show (1, 1) ∈ forked.children chain (0, 0) by decide)
+    obtain ⟨v, hv, hrv⟩ := hB.forth hr (1, 1) (show (1, 1) ∈ forked.children chain (0, 0) by decide)
     have hv' : v ∈ straight.children chain (0, 0) := hv
     obtain rfl : v = (1, 0) := by
       rw [show straight.children chain (0, 0) = {(1, 0)} by decide] at hv'
       exact Finset.mem_singleton.1 hv'
-    obtain ⟨-, hback⟩ := hB.liftRel_access hrv
     obtain ⟨u, hu, -⟩ :=
-      hback (2, 0) (show (2, 0) ∈ straight.children chain (1, 0) by decide)
+      hB.back hrv (2, 0) (show (2, 0) ∈ straight.children chain (1, 0) by decide)
     have hu' : u ∈ forked.children chain (1, 1) := hu
     rw [show forked.children chain (1, 1) = ∅ by decide] at hu'
     exact absurd hu' (Finset.notMem_empty u)

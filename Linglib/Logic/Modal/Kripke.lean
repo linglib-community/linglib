@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Logic.Relation
-public import Linglib.Core.Data.Set.Functor
 public import Linglib.Logic.Modal.Basic
 
 /-!
@@ -93,13 +92,16 @@ theorem KripkeModel.diamond_accessible (M : KripkeModel W Atom) (p : W → Prop)
 /-! ### Bisimulation -/
 
 /-- A relation between the worlds of two Kripke models is a **bisimulation** when related worlds
-make the same atoms true and their successor sets are related by its lifting. -/
+make the same atoms true and each successor of one is related to a successor of the other. -/
 structure KripkeModel.IsBisimulation (M : KripkeModel W Atom) (M' : KripkeModel W' Atom)
     (r : W → W' → Prop) : Prop where
   /-- Related worlds make the same atoms true. -/
   val_iff : ∀ ⦃w w'⦄, r w w' → ∀ p, M.val p w ↔ M'.val p w'
-  /-- Each successor of one of two related worlds is related to a successor of the other. -/
-  liftRel_access : ∀ ⦃w w'⦄, r w w' → Set.LiftRel r ↑(M.access w) ↑(M'.access w')
+  /-- Each successor of the first of two related worlds is related to a successor of the second. -/
+  forth : ∀ ⦃w w'⦄, r w w' → ∀ v ∈ M.access w, ∃ v' ∈ M'.access w', r v v'
+  /-- Each successor of the second of two related worlds has a successor of the first related to
+  it. -/
+  back : ∀ ⦃w w'⦄, r w w' → ∀ v' ∈ M'.access w', ∃ v ∈ M.access w, r v v'
 
 namespace KripkeModel.IsBisimulation
 
@@ -108,7 +110,7 @@ variable {M : KripkeModel W Atom} {M' : KripkeModel W' Atom} {r : W → W' → P
 
 /-- The converse of a bisimulation is a bisimulation. -/
 protected theorem symm (h : M.IsBisimulation M' r) : M'.IsBisimulation M (Function.swap r) :=
-  ⟨fun _ _ hr p ↦ (h.val_iff hr p).symm, fun _ _ hr ↦ Set.liftRel_swap.2 (h.liftRel_access hr)⟩
+  ⟨fun _ _ hr p ↦ (h.val_iff hr p).symm, fun _ _ hr ↦ h.back hr, fun _ _ hr ↦ h.forth hr⟩
 
 /-- A world reached from one of two related worlds is related to a world reached from the
 other. -/
@@ -119,17 +121,15 @@ theorem exists_reflTransGen (h : M.IsBisimulation M' r) (hr : r w w') {u : W}
   | refl => exact ⟨w', .refl, hr⟩
   | tail _ hbc ih =>
     obtain ⟨b', hb', hrb⟩ := ih
-    obtain ⟨hforth, -⟩ := h.liftRel_access hrb
-    obtain ⟨c', hc', hrc⟩ := hforth _ hbc
+    obtain ⟨c', hc', hrc⟩ := h.forth hrb _ hbc
     exact ⟨c', hb'.tail hc', hrc⟩
 
 /-- Bisimilar worlds agree on the necessity of propositions the bisimulation respects. -/
 theorem box_iff (h : M.IsBisimulation M' r) {w : W} {w' : W'} (hr : r w w') {p : W → Prop}
     {p' : W' → Prop} (hp : ∀ ⦃v v'⦄, r v v' → (p v ↔ p' v')) :
-    □[M.accessible] p w ↔ □[M'.accessible] p' w' := by
-  obtain ⟨forth, back⟩ := h.liftRel_access hr
-  exact ⟨fun hb v' hv' ↦ let ⟨v, hv, hvv'⟩ := back v' hv'; (hp hvv').1 (hb v hv),
-    fun hb v hv ↦ let ⟨v', hv', hvv'⟩ := forth v hv; (hp hvv').2 (hb v' hv')⟩
+    □[M.accessible] p w ↔ □[M'.accessible] p' w' :=
+  ⟨fun hb v' hv' ↦ let ⟨v, hv, hvv'⟩ := h.back hr v' hv'; (hp hvv').1 (hb v hv),
+    fun hb v hv ↦ let ⟨v', hv', hvv'⟩ := h.forth hr v hv; (hp hvv').2 (hb v' hv')⟩
 
 end KripkeModel.IsBisimulation
 
