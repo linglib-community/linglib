@@ -34,12 +34,12 @@ as complex as `s`.
 
 A noun denotes the nonnull parts `Set.Ioc ⊥ c` of the sum `c` of its atoms, in a distributive
 join-semilattice in which every individual is the sum of its atoms and has finitely many parts, so
-that the number of atoms grades it. Harbour's features act on a region of given numbers of atoms as they act on those numbers,
-so the dual `[+minimal]` over `[−atomic]` selects the parts with two atoms, as the numeral *deux*
-does. Each parse thereby allows its subject's referent a set of numbers of atoms: the positive
-numbers for a plural noun, two for a dual one, and with a numeral the number it names. The
-definite article takes the largest member of its restrictor, which is `c` and exists exactly where
-the number of atoms of `c` is one the parse allows.
+that the number of atoms grades it. Harbour's features act on a region of given numbers of atoms as
+they act on those numbers, so the dual `[+minimal]` over `[−atomic]` selects the parts with two
+atoms, as the numeral *deux* does. Each parse thereby allows its subject's referent a set of
+numbers of atoms: the positive numbers for a plural noun, two for a dual one, and with a numeral
+the number it names. The definite article takes the largest member of its restrictor, which is `c`
+and exists exactly where the number of atoms of `c` is one the parse allows.
 
 The parses are those of *tous les verres sont pleins*, *les verres sont pleins*, *les deux verres
 sont pleins* and *les trois verres sont pleins*, each with either value of `[±minimal]`. No

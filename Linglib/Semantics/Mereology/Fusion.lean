@@ -34,9 +34,9 @@ Remainder.
 
 ## TODO
 
-Unique Additive Remainder implies Remainder in a finite structure and wherever every nonempty set has
-a least upper bound (`Mereology.isClassical_iff_uniqueAdditiveRemainder`). Whether it does in an
-infinite structure in which some overlapping individuals have no product is not settled here.
+Unique Additive Remainder implies Remainder in a finite structure and wherever every nonempty set
+has a least upper bound (`Mereology.isClassical_iff_uniqueAdditiveRemainder`). Whether it does in
+an infinite structure in which some overlapping individuals have no product is not settled here.
 
 ## References
 
