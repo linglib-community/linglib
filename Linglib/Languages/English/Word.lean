@@ -42,11 +42,12 @@ def Nouns.Noun.toWordSg (n : Nouns.Noun) : Word :=
 def Verbs.Verb.Cell.features : Verbs.Verb.Cell → Features
   | .base => Features.of (verbForm := some .Inf)
   | .thirdSg => Features.of (number := some .singular) (person := some .third)
-      (voice := some .Act) (verbForm := some .Fin) (tense := some .Pres)
-  | .plainPresent => Features.of (voice := some .Act) (verbForm := some .Fin) (tense := some .Pres)
-  | .past => Features.of (verbForm := some .Fin) (voice := some .Act) (tense := some .Past)
-  | .pastParticiple => Features.of (verbForm := some .Part) (tense := some .Past)
-  | .presentParticiple => Features.of (verbForm := some .Part) (tense := some .Pres)
+      (voice := some .Act) (verbForm := some .Fin) (tense := some .present)
+  | .plainPresent =>
+    Features.of (voice := some .Act) (verbForm := some .Fin) (tense := some .present)
+  | .past => Features.of (verbForm := some .Fin) (voice := some .Act) (tense := some .past)
+  | .pastParticiple => Features.of (verbForm := some .Part) (tense := some .past)
+  | .presentParticiple => Features.of (verbForm := some .Part) (tense := some .present)
 
 /-- The token of a verb in a cell has the entry's form there and the cell's features. -/
 def Verbs.Verb.toWord (v : Verbs.Verb) (c : Verbs.Verb.Cell) : Word :=

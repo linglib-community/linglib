@@ -109,7 +109,7 @@ def pastParticiple (v : Verb) : String :=
 /-- The token of the past participle, which does not agree. -/
 def participleWords (v : Verb) : List Word :=
   [{ form := v.pastParticiple, cat := .VERB
-     features := .of (verbForm := some .Part) (tense := some .Past) }]
+     features := .of (verbForm := some .Part) (tense := some .past) }]
 
 /-- A verb is separable when it is formed with a particle. -/
 def IsSeparable (v : Verb) : Prop := ∃ p, v.formation = .particle p
@@ -352,7 +352,7 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
 past participle. *hebben* has the infinitive of *na lang geregend te hebben* 'after raining for
 a long time' ([broekhuis-corver-2026e]). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
-  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  finite := [(.finite .present (some .Ind), auxiliaryPresent a)]
   others := match a with
     | .have => [⟨"hebben", .of (verbForm := some .Inf)⟩]
     | .be => []

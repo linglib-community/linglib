@@ -112,19 +112,19 @@ end TenseVerb
 def features (c : Cell) : Agreement.Features := .personNumber (c .person) (c .number)
 
 @[simp] theorem finite?_perfect_pres (c : Cell) :
-    perfect.finite? (.finite .Pres) (features c) = some (havePresent.form c) :=
+    perfect.finite? (.finite .present) (features c) = some (havePresent.form c) :=
   realize_paradigm _ _ _
 
 @[simp] theorem finite?_perfect_past (c : Cell) :
-    perfect.finite? (.finite .Past) (features c) = some had.form :=
+    perfect.finite? (.finite .past) (features c) = some had.form :=
   realize_paradigm _ _ _
 
 @[simp] theorem finite?_progressive_pres (c : Cell) :
-    progressive.finite? (.finite .Pres) (features c) = some (bePresent.form c) :=
+    progressive.finite? (.finite .present) (features c) = some (bePresent.form c) :=
   realize_paradigm _ _ _
 
 @[simp] theorem finite?_progressive_past (c : Cell) :
-    progressive.finite? (.finite .Past) (features c) = some (bePreterite.form c) :=
+    progressive.finite? (.finite .past) (features c) = some (bePreterite.form c) :=
   realize_paradigm _ _ _
 
 /-- English builds the tense forms of a verb for a subject in the cell `c`. A lexical verb has
@@ -139,10 +139,10 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
     | .lexical v, .present =>
       some (presentForm (v.realize .thirdSg) (v.realize .plainPresent) (c .person) (c .number))
     | .lexical v, .past => some (v.realize .past)
-    | .have, .present => perfect.finite? (.finite .Pres) (features c)
-    | .have, .past => perfect.finite? (.finite .Past) (features c)
-    | .be, .present => progressive.finite? (.finite .Pres) (features c)
-    | .be, .past => progressive.finite? (.finite .Past) (features c)
+    | .have, .present => perfect.finite? (.finite .present) (features c)
+    | .have, .past => perfect.finite? (.finite .past) (features c)
+    | .be, .present => progressive.finite? (.finite .present) (features c)
+    | .be, .past => progressive.finite? (.finite .past) (features c)
     | _, .future => none
   nonfinite
     | .lexical v, .infinitive => some (v.realize .base)

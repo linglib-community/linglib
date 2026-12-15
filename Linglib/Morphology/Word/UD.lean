@@ -11,22 +11,24 @@ public import Linglib.Morphology.Word.Features
 /-!
 # Universal Dependencies annotation of tokens
 
-The annotation guidelines say which tag a value of person, number or case is written as, so
-realization, a map from the analytical inventories to the tags, is the map the guidelines fix,
-and ingestion, from the tags back to the values, is read off it. Person realizes injectively,
-and its ingestion is the partial inverse. Clusivity realizes bijectively. Number realizes
-partially, the annotation having no tag for five values, and realization and ingestion of number
-are a partial equivalence. Every case realizes as a tag, the oblique as `Acc` and the purposive
-as `Cau`, so ingestion inverts realization away from these two. The analytical inventories have
-no value for the zero and the fourth person, four tags of number and five of case. A token's
-features realize as an annotation, which leaves the written-token flags unset, and an annotation
-ingests as features, which drops them.
+The annotation guidelines say which tag a value of person, number, case or tense is written as,
+so realization, a map from the analytical inventories to the tags, is the map the guidelines fix,
+and ingestion, from the tags back to the values, is read off it. Person and tense realize
+injectively, and their ingestion is the partial inverse. Clusivity realizes bijectively. Number
+realizes partially, the annotation having no tag for five values, and realization and ingestion of
+number are a partial equivalence. Every case realizes as a tag, the oblique as `Acc` and the
+purposive as `Cau`, so ingestion inverts realization away from these two. The analytical
+inventories have no value for the zero and the fourth person, four tags of number, five of case
+and three of tense. A token's features realize as an annotation, which leaves the written-token
+flags and the features a token does not record unset, and an annotation ingests as features,
+which drops them.
 
 ## Main definitions
 
-* `Person.toUD`, `Clusivity.toUD`, `Number.toUD`, `Case.toUD`: realization as tags.
-* `Person.fromUD`, `Clusivity.fromUD`, `Number.fromUD`, `Case.fromUD`: ingestion of tags.
-* `Person.toUDEmbedding`: realization of person, an embedding.
+* `Person.toUD`, `Clusivity.toUD`, `Number.toUD`, `Case.toUD`, `Tense.toUD`: realization as tags.
+* `Person.fromUD`, `Clusivity.fromUD`, `Number.fromUD`, `Case.fromUD`, `Tense.fromUD`: ingestion
+  of tags.
+* `Person.toUDEmbedding`, `Tense.toUDEmbedding`: realization of person and of tense, embeddings.
 * `Clusivity.toUDEquiv`: realization and ingestion of clusivity, an equivalence.
 * `Number.toUDPEquiv`: realization and ingestion of number, a partial equivalence.
 * `Word.Features.toUD`, `Word.Features.ofUD`: realization and ingestion of a token's
@@ -34,7 +36,8 @@ ingests as features, which drops them.
 
 ## Main results
 
-* `Person.isPartialInv_fromUD`: ingestion of person is the partial inverse of realization.
+* `Person.isPartialInv_fromUD`, `Tense.isPartialInv_fromUD`: ingestion of person and of tense is
+  the partial inverse of realization.
 * `Case.fromUD_eq_some_iff`: a tag ingests as a case exactly when the case realizes as the tag
   and is neither the oblique nor the purposive.
 * `Case.fromUD_toUD`: ingestion after realization is the identity except on the oblique and the
@@ -234,33 +237,54 @@ theorem fromUD_eq_some_iff {u : UD.Case} {c : Case} :
 
 end Case
 
+/-! ### Tense -/
+
+namespace Tense
+
+/-- Realization as a tense tag. -/
+def toUD : Tense → UD.Tense
+  | .past => .Past
+  | .present => .Pres
+  | .future => .Fut
+
+/-- Ingest a tense tag; the imperfect, the non-future and the pluperfect have no value. -/
+def fromUD : UD.Tense → Option Tense
+  | .Past => some .past
+  | .Pres => some .present
+  | .Fut => some .future
+  | .Imp | .Nfut | .Pqp => none
+
+theorem isPartialInv_fromUD : Function.IsPartialInv toUD fromUD := by
+  intro t u; cases t <;> cases u <;> decide
+
+@[simp] theorem fromUD_toUD (t : Tense) : fromUD t.toUD = some t := isPartialInv_fromUD.eq t
+
+/-- Realization of tense, an embedding. -/
+@[simps] def toUDEmbedding : Tense ↪ UD.Tense := ⟨toUD, isPartialInv_fromUD.injective⟩
+
+end Tense
+
 /-! ### Tokens -/
 
 namespace Word.Features
 
 /-- The annotation of a token's features; the foreign, abbreviation and typo flags of the
-written token are no features and stay unset. -/
+written token, and the features a token does not record, stay unset. -/
 def toUD (f : Features) : UD.MorphFeatures where
   pronType := f .pronType
-  numType := f .numType
   poss := (f .poss).isSome
   reflex := (f .reflex).isSome
   gender := f .gender
-  animacy := f .animacy
   number := (f .number).bind Number.toUD
   case := (f .case).map Case.toUD
   definite := f .definiteness
-  degree := f .degree
   verbForm := f .verbForm
   mood := f .mood
-  tense := f .tense
-  aspect := f .aspect
+  tense := (f .tense).map Tense.toUD
   voice := f .voice
-  evident := f .evident
   polarity := f .polarity
   person := (f .person).map Person.toUD
   clusivity := (f .clusivity).map Clusivity.toUD
-  polite := f .polite
 
 /-- The features an annotation ingests as. -/
 def ofUD (m : UD.MorphFeatures) : Features
@@ -268,22 +292,16 @@ def ofUD (m : UD.MorphFeatures) : Features
   | .clusivity => m.clusivity.map Clusivity.fromUD
   | .number => m.number.bind Number.fromUD
   | .gender => m.gender
-  | .animacy => m.animacy
   | .case => m.case.bind Case.fromUD
   | .definiteness => m.definite
-  | .degree => m.degree
   | .pronType => m.pronType
-  | .numType => m.numType
   | .poss => if m.poss then some () else none
   | .reflex => if m.reflex then some () else none
   | .verbForm => m.verbForm
-  | .tense => m.tense
-  | .aspect => m.aspect
+  | .tense => m.tense.bind Tense.fromUD
   | .mood => m.mood
   | .voice => m.voice
-  | .evident => m.evident
   | .polarity => m.polarity
-  | .polite => m.polite
 
 /-- Ingestion inverts realization except at case and number: the oblique case returns as the
 accusative and the purposive as the causal, and a number value without a tag returns as `none`. -/
@@ -302,6 +320,8 @@ theorem ofUD_toUD (f : Features) (t : Feature) :
     [rfl; (cases n <;> rfl)]
   case case => rcases h : f .case with - | c <;> simp only [ofUD, toUD, h] <;>
     [rfl; (cases c <;> rfl)]
+  case tense => rcases h : f .tense with - | u <;> simp only [ofUD, toUD, h] <;>
+    [rfl; (cases u <;> rfl)]
   case poss => rcases h : f .poss with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
   case reflex => rcases h : f .reflex with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
   all_goals rfl

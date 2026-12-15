@@ -91,7 +91,7 @@ obligation and of logical probability. -/
 def sollte : ModalAuxiliary where
   form := "sollte"
   features := Features.of (number := some .singular) (verbForm := some .Fin)
-    (tense := some .Past) (mood := some .Sub)
+    (tense := some .past) (mood := some .Sub)
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
 
 /-- The modal verbs. -/
