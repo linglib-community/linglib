@@ -10,42 +10,48 @@ public import Mathlib.Order.Prod.Lex.Basic
 /-!
 # The argmax set of a function on a finset
 
-`Finset.argmax s f` is the finset of elements of `s` at which `f` attains its
-maximum over `s`. Mathlib has only the tie-breaking `List.argmax : List α →
-Option α`; the set-valued form is the natural companion of `Finset.max'` and
-`Finset.exists_max_image`, and the carrier for argmax *correspondences*
-(set-valued best responses) in game-theoretic consumers.
-
-[UPSTREAM] candidate: `Mathlib.Data.Finset.Max`.
+`Finset.argmax s f` is the finset of the elements `a ∈ s` at which `f` is greatest on `s`, the
+`a ∈ s` with `f b ≤ f a` for every `b ∈ s`, and `Finset.argmin s f` is the finset of those at which
+it is least. Mathlib states an extremum on a set as a predicate, `IsMaxOn f s a`, and
+`List.argmax` picks one maximizer of a list. A finset of all the maximizers is what a consumer
+needs when the maximizers are themselves the object computed, such as the best responses of a
+player or the optimal candidates of a tableau.
 
 ## Main definitions
 
-* `Finset.argmax s f` — the score-maximal elements of `s`.
-* `Finset.argmin s f` — the score-minimal elements of `s`.
+* `Finset.argmax s f`: the elements of `s` at which `f` is greatest on `s`.
+* `Finset.argmin s f`: the elements of `s` at which `f` is least on `s`.
 
 ## Main statements
 
-* `mem_argmax` — membership characterization (simp normal form).
-* `argmax_eq_singleton_iff` — a sole maximizer strictly beats every other element.
-* `StrictAntiOn.argmin_eq_singleton` — a strictly antitone score is minimized at the greatest
-  element.
-* `argmax_nonempty` — nonempty on nonempty input, in a total preorder.
-* `argmax_subset_argmax_comp` — a monotone rescaling keeps every maximizer.
-* `argmax_eq_argmax_of_le_iff` — the argmax set depends only on the preorder the score
-  induces.
-* `argmax_comp_strictMono` — invariance under strictly monotone rescaling.
-* `argmin_argmin` — minimizing `g` over the minimizers of `f` minimizes `(f, g)`
+* `Finset.mem_argmax`: `a ∈ s.argmax f` iff `a ∈ s` and `f b ≤ f a` for every `b ∈ s`.
+* `Finset.argmax_eq_singleton_iff`: `s.argmax f = {a}` iff `a ∈ s` and `f b < f a` for every other
+  `b ∈ s`.
+* `Finset.argmax_nonempty`: in a total preorder, the argmax set of a nonempty finset is nonempty.
+* `Finset.argmax_eq_argmax_of_le_iff`: the argmax set depends on the score only through the
+  preorder it induces on `s`.
+* `Finset.mem_argmax_iff_maximalFor`: in a linear order, the maximizers are the `MaximalFor`
+  elements.
+* `Finset.mem_argmax_piFinset_sum`: the maximizers of a sum of scores of independent coordinates
+  are the tuples of maximizers.
+* `Finset.argmin_argmin`: minimizing `g` over the minimizers of `f` minimizes `(f, g)`
   lexicographically.
 
 ## Implementation notes
 
-As for `List.argmax`, the definition asks only for a preorder with decidable `≤`, not a linear
-order, and the existence and uniqueness lemmas ask for totality on top. A score type whose
-`LinearOrder` decides `≤` classically, such as `Lex (Fin n → ℕ)`, can then be scored under a
-computable `DecidableLE` instance and evaluated by `decide`. In a preorder that is not total,
-`argmax` is the set of elements at which `f` is greatest, which can be empty, not the set of
-`MaximalFor` elements. The lemmas stated for linear orders take the order's own decidability, so
-they do not apply under such a separate instance.
+The membership condition is the one `IsMaxOn f s a` unfolds to by `isMaxOn_iff`. `IsMaxOn` is
+defined through filters, which the consumers of this file do not otherwise import, so the lemmas
+state the unfolded condition. Like `IsMaxOn`, the condition asks for a greatest value, not a
+maximal one: in a preorder that is not total, `argmax` can be empty where `MaximalFor` elements
+exist, and the two agree in a linear order.
+
+The definition asks only for a preorder with decidable `≤`, and the existence and uniqueness
+lemmas ask for totality on top. A score type whose `LinearOrder` decides `≤` classically, such as
+`Lex (Fin n → ℕ)`, can then be scored under a computable `DecidableLE` instance and evaluated by
+`decide`. The lemmas stated for linear orders take the order's own decidability, so they do not
+apply under such a separate instance; the lemmas stated for preorders take any instance.
+
+[UPSTREAM] candidate: `Mathlib.Data.Finset.Max`.
 -/
 
 @[expose] public section
@@ -97,13 +103,6 @@ theorem argmax_eq_argmax_of_le_iff [Preorder γ] [DecidableLE γ] {f' : α → �
   simp only [mem_argmax]
   exact and_congr_right fun ha ↦ forall₂_congr fun b hb ↦ h b hb a ha
 
-theorem mem_argmax_comp_surjective {α' : Type*} [Fintype α] [Fintype α']
-    {e : α → α'} (he : Function.Surjective e) (φ : α' → β) {a : α} :
-    a ∈ Finset.univ.argmax (φ ∘ e) ↔ e a ∈ Finset.univ.argmax φ := by
-  simp only [mem_argmax, Finset.mem_univ, true_and, Function.comp_apply]
-  exact ⟨fun h b ↦ (he b).elim fun a' hb ↦ hb ▸ h a',
-    fun h a' ↦ h (e a')⟩
-
 /-- The argmax is the singleton `{a}` iff `a ∈ s` beats every other element of `s`. -/
 @[to_dual /-- The argmin is the singleton `{a}` iff `a ∈ s` beats every other element of `s`. -/]
 theorem argmax_eq_singleton_iff : s.argmax f = {a} ↔ a ∈ s ∧ ∀ b ∈ s, b ≠ a → f b < f a := by
@@ -116,11 +115,6 @@ theorem argmax_eq_singleton_iff : s.argmax f = {a} ↔ a ∈ s ∧ ∀ b ∈ s, 
     refine ⟨fun ⟨hb, hmax⟩ ↦ by_contra fun hba ↦ (h b hb hba).not_ge (hmax a ha), ?_⟩
     rintro rfl
     exact ⟨ha, fun c hc ↦ (eq_or_ne c b).elim (fun h ↦ h ▸ le_rfl) fun hcb ↦ (h c hc hcb).le⟩
-
-/-- A score strictly antitone on `s` is minimized exactly at the greatest element of `s`. -/
-theorem _root_.StrictAntiOn.argmin_eq_singleton [PartialOrder α] (hf : StrictAntiOn f s)
-    (ha : IsGreatest (s : Set α) a) : s.argmin f = {a} :=
-  argmin_eq_singleton_iff.2 ⟨ha.1, fun _ hb hba ↦ hf hb ha.1 ((ha.2 hb).lt_of_ne hba)⟩
 
 section Total
 
@@ -207,35 +201,10 @@ section LinearOrder
 
 variable [LinearOrder β] [LinearOrder γ]
 
-theorem argmax_eq_argmax_of_support [Zero β] {t : Finset α} (hts : t ⊆ s) (hne : t.Nonempty)
-    (hpos : ∀ a ∈ t, 0 < f a) (hzero : ∀ a ∈ s, a ∉ t → f a = 0) : s.argmax f = t.argmax f := by
-  obtain ⟨a₀, ha₀⟩ := hne
-  ext a; simp only [mem_argmax]
-  constructor
-  · rintro ⟨ha, hmax⟩
-    have hat : a ∈ t := by
-      by_contra hat
-      exact absurd (hmax a₀ (hts ha₀)) (not_le.mpr ((hzero a ha hat).symm ▸ hpos a₀ ha₀))
-    exact ⟨hat, fun b hb ↦ hmax b (hts hb)⟩
-  · rintro ⟨hat, hmax⟩
-    refine ⟨hts hat, fun b hb ↦ ?_⟩
-    by_cases hbt : b ∈ t
-    · exact hmax b hbt
-    · exact (hzero b hb hbt).symm ▸ (hpos a hat).le
-
-/-- The argmax set is invariant under strictly monotone rescaling of the
-score — inverse-temperature changes do not move the argmax. -/
+/-- The argmax set is invariant under a strictly monotone rescaling of the score. -/
 theorem argmax_comp_strictMono {g : β → γ} (hg : StrictMono g) :
     s.argmax (g ∘ f) = s.argmax f :=
   argmax_eq_argmax_of_le_iff fun _ _ _ _ ↦ hg.le_iff_le
-
-theorem mem_argmax_pi_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {Y : ι → Type*} [∀ i, Fintype (Y i)] {K : Type*} [AddCommMonoid K]
-    [LinearOrder K] [IsOrderedCancelAddMonoid K]
-    (φ : ∀ i, Y i → K) {g : ∀ i, Y i} :
-    g ∈ Finset.univ.argmax (fun g' : (∀ i, Y i) ↦ ∑ i, φ i (g' i)) ↔
-      ∀ i, g i ∈ Finset.univ.argmax (φ i) := by
-  simpa [Fintype.piFinset_univ] using mem_argmax_piFinset_sum (fun i ↦ (univ : Finset (Y i))) φ
 
 end LinearOrder
 
