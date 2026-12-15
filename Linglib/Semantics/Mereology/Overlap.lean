@@ -24,16 +24,17 @@ namespace Mereology
 
 variable {X B : Type*}
 
+/-- Two individuals overlap if they have a common part. -/
+def Overlap [LE X] (x y : X) : Prop := ∃ z, z ≤ x ∧ z ≤ y
+
+theorem Overlap.symm [LE X] {x y : X} : Overlap x y → Overlap y x :=
+  fun ⟨z, hx, hy⟩ ↦ ⟨z, hy, hx⟩
+
 section PartialOrder
 
 variable [PartialOrder X] {x y x' y' : X}
 
-/-- Two individuals overlap if they have a common part. -/
-def Overlap (x y : X) : Prop := ∃ z, z ≤ x ∧ z ≤ y
-
 theorem Overlap.refl (x : X) : Overlap x x := ⟨x, le_rfl, le_rfl⟩
-
-theorem Overlap.symm : Overlap x y → Overlap y x := fun ⟨z, hx, hy⟩ ↦ ⟨z, hy, hx⟩
 
 theorem Overlap.mono (hx : x ≤ x') (hy : y ≤ y') : Overlap x y → Overlap x' y' :=
   fun ⟨z, h₁, h₂⟩ ↦ ⟨z, h₁.trans hx, h₂.trans hy⟩

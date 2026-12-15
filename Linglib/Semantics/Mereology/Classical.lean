@@ -13,7 +13,11 @@ that do not overlap `y`. This is `Mereology.IsClassical`, the axiom system of
 [cotnoir-varzi-2021]. It is the same theory as Weak Supplementation with a Leśniewski fusion of
 every nonempty set (`Mereology.isClassical_iff_weak`), the axiomatization by supplementation
 and sums defined from overlap, and as the existence of exactly one Leśniewski fusion of every
-nonempty set (`Mereology.isClassical_iff_existsUnique`).
+nonempty set (`Mereology.isClassical_iff_existsUnique`). With least upper bounds, Remainder may be
+replaced by Weak Supplementation and Filtration (`Mereology.isClassical_iff_filtration`) or by
+Strong Complementation, that everything but the greatest element has a complement
+(`Mereology.isClassical_iff_strongComplementation`). With Goodman fusions Strong Supplementation is
+needed (`Mereology.isClassical_iff_goodman`).
 
 A classical mereology with two elements has no least one. A complete Boolean algebra without
 its least element is a classical mereology (`Mereology.isClassical_subtype_ne_bot`), and a
@@ -43,7 +47,8 @@ not be classical mereologies on an infinite domain (`Studies/Hovda2009.lean`).
 
 Strong Supplementation with Leśniewski fusions (`Mereology.isClassical_iff`) is a system that
 [cotnoir-varzi-2021] note results in classical mereology, and Weak Supplementation with
-Leśniewski fusions (`Mereology.isClassical_iff_weak`) is an axiomatization of [hovda-2009].
+Leśniewski fusions (`Mereology.isClassical_iff_weak`) is an axiomatization of [hovda-2009], as are
+the ones with Filtration and with Strong Complementation.
 
 ## References
 
@@ -91,7 +96,7 @@ same theory. -/
 theorem isClassical_iff : IsClassical X ↔
     StrongSupplementation X ∧ ∀ s : Set X, s.Nonempty → ∃ x, IsFusion s x :=
   ⟨fun h ↦ ⟨h.remainder.strong, fun s hs ↦
-      let ⟨x, hx⟩ := h.exists_isLUB s hs; ⟨x, hx.isFusion h.remainder hs⟩⟩,
+      let ⟨x, hx⟩ := h.exists_isLUB s hs; ⟨x, hx.isFusion h.remainder.filtration hs⟩⟩,
     fun ⟨hS, hF⟩ ↦ ⟨fun s hs ↦ let ⟨x, hx⟩ := hF s hs; ⟨x, hx.isLUB hS⟩,
       remainder_of_strong_of_fusion hS hF⟩⟩
 
@@ -129,6 +134,53 @@ theorem isClassical_iff_existsUnique :
   · by_contra! hno
     exact hxy.ne ((h {x} ⟨x, rfl⟩).unique ⟨by simp, fun z hz ↦ ⟨x, rfl, .of_le hz⟩⟩
       ⟨by simpa using hxy.le, fun z hz ↦ ⟨x, rfl, hno z hz⟩⟩)
+
+/-- The axiomatization by Strong Supplementation and unrestricted Goodman fusion is the same
+theory. -/
+theorem isClassical_iff_goodman : IsClassical X ↔
+    StrongSupplementation X ∧ ∀ s : Set X, s.Nonempty → ∃ x, IsGoodmanFusion s x :=
+  isClassical_iff.trans <| and_congr_right fun hS ↦ by simp only [isGoodmanFusion_iff hS]
+
+/-- The axiomatization by least upper bounds, Weak Supplementation and Filtration is the same
+theory. -/
+theorem isClassical_iff_filtration : IsClassical X ↔
+    (∀ s : Set X, s.Nonempty → ∃ x, IsLUB s x) ∧ WeakSupplementation X ∧ Filtration X :=
+  ⟨fun h ↦ ⟨h.exists_isLUB, h.remainder.strong.weak, h.remainder.filtration⟩,
+    fun ⟨hL, hW, hF⟩ ↦ isClassical_iff_weak.2
+      ⟨hW, fun s hs ↦ let ⟨x, hx⟩ := hL s hs; ⟨x, hx.isFusion hF hs⟩⟩⟩
+
+variable (X) in
+/-- Strong Complementation (A.35 of [cotnoir-varzi-2021], after [hovda-2009]): for every `x` that
+is not the greatest element there is a `z` such that what does not overlap `x` is part of `z`, what
+does not overlap `z` is part of `x`, and the two do not overlap. -/
+def StrongComplementation : Prop :=
+  ∀ x : X, ¬ IsTop x → ∃ z, ¬ Overlap z x ∧ ∀ y, (¬ Overlap y x → y ≤ z) ∧ (¬ Overlap y z → y ≤ x)
+
+theorem StrongComplementation.strong (h : StrongComplementation X) : StrongSupplementation X :=
+  fun x y hyx ↦ by
+    by_contra! hno
+    obtain ⟨z, hzx, hz⟩ := h x fun hx ↦ hyx (hx y)
+    exact hyx ((hz y).2 fun ⟨v, hvy, hvz⟩ ↦
+      let ⟨w, hwv, hwx⟩ := hno v hvy; hzx ⟨w, hwv.trans hvz, hwx⟩)
+
+theorem StrongComplementation.filtration (h : StrongComplementation X) : Filtration X :=
+  fun s x ⟨a, ha⟩ hx y hyx ↦ by
+    by_contra! hno
+    obtain ⟨z, hzy, hz⟩ := h y fun hy ↦ hno a ha (Overlap.of_le (hy a)).symm
+    exact hzy (Overlap.of_le (hyx.trans (hx.2 fun b hb ↦
+      (hz b).1 fun ho ↦ hno b hb ho.symm))).symm
+
+/-- The axiomatization by least upper bounds and Strong Complementation is the same theory. -/
+theorem isClassical_iff_strongComplementation : IsClassical X ↔
+    (∀ s : Set X, s.Nonempty → ∃ x, IsLUB s x) ∧ StrongComplementation X := by
+  refine ⟨fun h ↦ ⟨h.exists_isLUB, fun x hx ↦ ?_⟩, fun ⟨hL, hC⟩ ↦
+    isClassical_iff_filtration.2 ⟨hL, hC.strong.weak, hC.filtration⟩⟩
+  obtain ⟨u, hu⟩ := h.exists_isLUB Set.univ ⟨x, trivial⟩
+  obtain ⟨z, hz⟩ := h.remainder fun hux : u ≤ x ↦ hx fun y ↦ (hu.1 trivial).trans hux
+  refine ⟨z, ((hz z).1 le_rfl).2, fun y ↦ ⟨fun hy ↦ (hz y).2 ⟨hu.1 trivial, hy⟩, fun hy ↦ ?_⟩⟩
+  by_contra hyx
+  obtain ⟨w, hwy, hwx⟩ := h.remainder.strong hyx
+  exact hy ⟨w, hwy, (hz w).2 ⟨hu.1 trivial, hwx⟩⟩
 
 /-- A complete Boolean algebra without its least element is a classical mereology. -/
 theorem isClassical_subtype_ne_bot [CompleteBooleanAlgebra B] :
