@@ -1,0 +1,434 @@
+[
+  {
+    "id": "kennedymcnally2005_25a_tall",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25a)"},
+    "language": "stan1293",
+    "primaryText": "Her brother is completely tall.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Her", ""], ["brother", ""], ["is", ""], ["completely", ""], ["tall.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_25a_short",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25a)"},
+    "language": "stan1293",
+    "primaryText": "Her brother is completely short.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Her", ""], ["brother", ""], ["is", ""], ["completely", ""], ["short.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_25b_deep",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25b)"},
+    "language": "stan1293",
+    "primaryText": "The pond is 100% deep.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["pond", ""], ["is", ""], ["100%", ""], ["deep.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_25b_shallow",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25b)"},
+    "language": "stan1293",
+    "primaryText": "The pond is 100% shallow.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["pond", ""], ["is", ""], ["100%", ""], ["shallow.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_25c_eager",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25c)"},
+    "language": "stan1293",
+    "primaryText": "Max is fully eager to help.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Max", ""], ["is", ""], ["fully", ""], ["eager", ""], ["to", ""], ["help.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_25c_uneager",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(25c)"},
+    "language": "stan1293",
+    "primaryText": "Max is fully uneager to help.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Max", ""], ["is", ""], ["fully", ""], ["uneager", ""], ["to", ""], ["help.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Open scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26a_bent",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26a)"},
+    "language": "stan1293",
+    "primaryText": "The pipe is fully bent.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["pipe", ""], ["is", ""], ["fully", ""], ["bent.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26a_straight",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26a)"},
+    "language": "stan1293",
+    "primaryText": "The pipe is fully straight.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["pipe", ""], ["is", ""], ["fully", ""], ["straight.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26b_loud",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26b)"},
+    "language": "stan1293",
+    "primaryText": "The room became 100% loud.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["room", ""], ["became", ""], ["100%", ""], ["loud.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26b_quiet",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26b)"},
+    "language": "stan1293",
+    "primaryText": "The room became 100% quiet.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["room", ""], ["became", ""], ["100%", ""], ["quiet.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26c_famous",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26c)"},
+    "language": "stan1293",
+    "primaryText": "That author is completely famous.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["author", ""], ["is", ""], ["completely", ""], ["famous.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_26c_unknown",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(26c)"},
+    "language": "stan1293",
+    "primaryText": "That author is completely unknown.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["author", ""], ["is", ""], ["completely", ""], ["unknown.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Lower closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27a_certain",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27a)"},
+    "language": "stan1293",
+    "primaryText": "We are fully certain about the results.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["We", ""], ["are", ""], ["fully", ""], ["certain", ""], ["about", ""], ["the", ""], ["results.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27a_uncertain",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27a)"},
+    "language": "stan1293",
+    "primaryText": "We are fully uncertain about the results.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["We", ""], ["are", ""], ["fully", ""], ["uncertain", ""], ["about", ""], ["the", ""], ["results.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27b_pure",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27b)"},
+    "language": "stan1293",
+    "primaryText": "This product is 100% pure.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["This", ""], ["product", ""], ["is", ""], ["100%", ""], ["pure.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27b_impure",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27b)"},
+    "language": "stan1293",
+    "primaryText": "This product is 100% impure.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["This", ""], ["product", ""], ["is", ""], ["100%", ""], ["impure.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27c_safe",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27c)"},
+    "language": "stan1293",
+    "primaryText": "The treatment is completely safe.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["treatment", ""], ["is", ""], ["completely", ""], ["safe.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_27c_dangerous",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(27c)"},
+    "language": "stan1293",
+    "primaryText": "The treatment is completely dangerous.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["treatment", ""], ["is", ""], ["completely", ""], ["dangerous.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Upper closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28a_full",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28a)"},
+    "language": "stan1293",
+    "primaryText": "The room was 100% full.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["room", ""], ["was", ""], ["100%", ""], ["full.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28a_empty",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28a)"},
+    "language": "stan1293",
+    "primaryText": "The room was 100% empty.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["room", ""], ["was", ""], ["100%", ""], ["empty.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28b_open",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28b)"},
+    "language": "stan1293",
+    "primaryText": "The flower was fully open.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["flower", ""], ["was", ""], ["fully", ""], ["open.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28b_closed",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28b)"},
+    "language": "stan1293",
+    "primaryText": "The flower was fully closed.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["flower", ""], ["was", ""], ["fully", ""], ["closed.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28c_visible",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28c)"},
+    "language": "stan1293",
+    "primaryText": "The figure was completely visible.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["figure", ""], ["was", ""], ["completely", ""], ["visible.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  },
+  {
+    "id": "kennedymcnally2005_28c_invisible",
+    "source": {"bibkey": "kennedy-mcnally-2005", "paperLabel": "(28c)"},
+    "language": "stan1293",
+    "primaryText": "The figure was completely invisible.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["figure", ""], ["was", ""], ["completely", ""], ["invisible.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Closed scale pattern.",
+    "verified": "page-image"
+  }
+]

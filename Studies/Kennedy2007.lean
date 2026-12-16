@@ -6,6 +6,7 @@ public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Semantics.Negation.Antonym
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.Kennedy2007
+public import Linglib.Data.Examples.KennedyMcNally2005
 public import Linglib.Data.Examples.Gloss
 
 /-!
@@ -180,6 +181,19 @@ theorem printed :
 /-- The judgments on *perfectly* and *slightly* with the nineteen adjectives that have an entry are
 those the scales of the entries predict. -/
 theorem modifiers_check : Datum.Checks test? predicted Examples.all 38 := by
+  decide +kernel
+
+/-- The adjective entry of a row of Kennedy and McNally's (25)–(28), each of which tests a
+maximizer. -/
+def maximizerTest? (e : Datum) : Option (Adjective × EndpointModifier) :=
+  (adjectives e).head?.map (·, .maximizer)
+
+-- (25)–(28) of the earlier paper: only *100% quiet* differs from what the entries predict, the
+-- entries of *loud* and *quiet* having an open scale
+theorem maximizers_check :
+    Datum.ReadCount maximizerTest? KennedyMcNally2005.Examples.all 17 ∧
+      KennedyMcNally2005.Examples.all.filter (¬ ·.Fits maximizerTest? predicted) =
+        [KennedyMcNally2005.Examples.ex_26b_quiet] := by
   decide +kernel
 
 /-! ### Interpretive Economy (§4.2–§4.3) -/

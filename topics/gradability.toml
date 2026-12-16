@@ -29,8 +29,11 @@ sections = ["Linglib.Semantics.Degree.Superlative"]
 
 [[article]]
 title = "Scale boundedness"
-sections = ["Linglib.Semantics.Degree.Boundedness.Defs",
-            "Linglib.Semantics.Degree.Boundedness.Order"]
+sections = ["Linglib.Semantics.Degree.Boundedness.Defs"]
+
+[[article]]
+title = "The boundedness of an order"
+sections = ["Linglib.Semantics.Degree.Boundedness.Order"]
 
 [[article]]
 title = "The positive form"
