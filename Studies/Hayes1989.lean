@@ -40,10 +40,12 @@ Segments are the letters of the paper's transcription, so that a derived form is
 word as printed, less its stress, hyphens and syllable breaks. The features of segments play no
 role.
 
-In the paper a mora that has lost its vowel is open to the vowel of the preceding syllable only
-once its own syllable is gone. No Crossing on the prosodic structure does not require this, since a
-syllable is unordered with respect to its own morae. The derivations delete the syllable as the
-paper does, but the derived forms do not depend on that step.
+In the paper a consonant before the vowel is linked to the syllable and one after it to a mora, so
+the segments linked to a syllable directly are its onset. That they precede the rhyme is a condition
+on forms here and not part of No Crossing, since an account that links a coda to the syllable does
+not share it. It is what makes the deletion of a syllable without a vowel necessary in Middle
+English: the stranded mora of *ta.lə* is closed to the vowel of *ta* while *l* is the onset of its
+syllable.
 
 The division of a word into syllables is given, and so are the consonants that become an onset
 after the change: the *d* of Greek *oːdos* and the consonant and glide of Ilokano *baggyen*. The
@@ -56,8 +58,6 @@ asymmetries cover.
 
 ## TODO
 
-* A condition that orders the onset of a syllable before its morae, from which the need to delete
-  the syllable would follow.
 * The trimming of Ilokano geminates by sonority, and the loss of unsyllabified consonants.
 * The comparison with X theory.
 
@@ -92,17 +92,30 @@ def length (i : ℕ) : ℕ :=
   ((Finset.range (X.word .mora).length).filter (X.Link .mora .segment · i)).card +
     ((Finset.range (X.word .syllable).length).filter (X.Link .syllable .segment · i)).card
 
+/-- Onsets come first: the segments linked to a syllable directly precede those of its morae. -/
+def OnsetFirst : Prop :=
+  ∀ ⦃s i m j⦄, X.Link .syllable .segment s i → X.Link .syllable .mora s m →
+    X.Link .mora .segment m j → i < j
+
+instance : Decidable (OnsetFirst X) :=
+  decidable_of_iff (∀ a ∈ X.lines .syllable .segment, ∀ b ∈ X.lines .syllable .mora, a.1 = b.1 →
+      ∀ c ∈ X.lines .mora .segment, b.2 = c.1 → a.2 < c.2)
+    ⟨fun h _ _ _ _ h₁ h₂ h₃ ↦ h _ h₁ _ h₂ rfl _ h₃ rfl, by
+      rintro h ⟨s, i⟩ h₁ ⟨_, m⟩ h₂ rfl ⟨_, j⟩ h₃ rfl
+      exact h h₁ h₂ h₃⟩
+
 /-- Segment `i` can lengthen into mora `m`: the mora is stranded, the segment is linked, and a line
-joins them without crossing. -/
+joins them without crossing another or placing a segment of the rhyme before the onset. -/
 structure CanLengthen (m i : ℕ) : Prop where
   stranded : m ∈ stranded X
   length_pos : 0 < length X i
   noCrossing : (toStructure (X.addLine .mora .segment m i)).NoCrossing
+  onsetFirst : OnsetFirst (X.addLine .mora .segment m i)
 
 instance (m i : ℕ) : Decidable (CanLengthen X m i) :=
-  decidable_of_iff (m ∈ stranded X ∧ 0 < length X i ∧
+  decidable_of_iff (m ∈ stranded X ∧ 0 < length X i ∧ OnsetFirst (X.addLine .mora .segment m i) ∧
       (toStructure (X.addLine .mora .segment m i)).NoCrossing)
-    ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+    ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₄, h₃⟩, fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₄, h₃⟩⟩
 
 variable {X} {m n s i c v : ℕ}
 
@@ -138,6 +151,14 @@ theorem not_canLengthen_of_lt_coda (hc : X.Link .mora .segment n c) (hn : n < m)
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
     (.mora, m) (.inl rfl) (.mora, n) c (by simp) (.inr hc)
   exact absurd (this.2 ⟨rfl, hn⟩) (not_le.2 hvc)
+
+/-- A stranded mora of a syllable with an onset cannot lengthen the onset or anything before it. The
+mora is open to the preceding vowel only when it has left the syllable. -/
+theorem not_canLengthen_of_le_onset (hc : X.Link .syllable .segment s c)
+    (hm : X.Link .syllable .mora s m) (hvc : v ≤ c) : ¬ CanLengthen X m v := fun h ↦ by
+  refine not_lt.2 hvc (h.onsetFirst (AR.link_addLine.2 (.inl hc)) (AR.link_addLine.2 (.inl hm))
+    (AR.link_addLine.2 (.inr ?_)))
+  exact ⟨by decide, hm.lt_right, h.lt_length, .inl ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-! ### The weight prerequisite (§6, §7) -/
 
@@ -212,6 +233,14 @@ def talp : MoraicForm Char :=
 
 -- (68): the consonant could lengthen and the vowel could not
 theorem talp_canLengthen : ∀ j < 5, CanLengthen talp 2 j ↔ j = 2 := by decide
+
+/-- The form *ta.lə* after the loss of its last vowel. -/
+def tal : MoraicForm Char :=
+  lose (syllable 2 ['t'] 'a' 1 [] * syllable 2 ['l'] 'ə' 1 []) 3
+
+-- (24)–(25): nothing lengthens until the second syllable is gone, and then the vowel does
+theorem tal_canLengthen : (∀ j < 4, ¬ CanLengthen tal 1 j) ∧
+    ∀ j < 4, CanLengthen (parasiticDelinking tal) 1 j ↔ j = 1 := by decide
 
 /-! ### Derivations -/
 
