@@ -104,10 +104,10 @@ def plab2 : Constraint Cand := fun c ↦
   then 1 else 0
 
 /-- MAX: an input segment with no output correspondent. -/
-def maxIO : Constraint Cand := fun c ↦ c.maxViol .lhs .rhs
+def maxIO : Constraint Cand := fun c ↦ (c.rel .lhs .rhs).maxViol
 
 /-- UNIFORMITY: an output segment with two input correspondents. -/
-def uniformity : Constraint Cand := fun c ↦ c.uniformityViol .lhs .rhs
+def uniformity : Constraint Cand := fun c ↦ (c.rel .lhs .rhs).uniformityViol
 
 /-- IDENT[PHAREXP]: corresponding segments that differ in [Pharyngeal Expansion]. -/
 def identPharExp : Constraint Cand := fun c ↦
@@ -133,12 +133,11 @@ instance : DecidablePred InPrWd := fun _ ↦ inferInstanceAs (Decidable (_ ≠ _
 /-- The output segment at `j` is in the Prosodic Word when one of its input correspondents
 belongs to a morph inside it, `kinds` giving the morph of each input segment. -/
 def OutInPrWd (kinds : List Morph.Kind) (c : Cand) (j : ℕ) : Prop :=
-  ∃ y ∈ (c.toward .rhs .lhs)[j]?, ∃ x ∈ (c.toward .lhs .rhs).zipIdx,
-    x.1.Corresponds y ∧ ∃ k ∈ kinds[x.2]?, InPrWd k
+  ∃ x ∈ c.rel .lhs .rhs, (x.2 : ℕ) = j ∧ ∃ k ∈ kinds[(x.1 : ℕ)]?, InPrWd k
 
 instance (kinds : List Morph.Kind) (c : Cand) : DecidablePred (OutInPrWd kinds c) := fun j ↦
-  inferInstanceAs (Decidable (∃ y ∈ (c.toward .rhs .lhs)[j]?, ∃ x ∈ (c.toward .lhs .rhs).zipIdx,
-    x.1.Corresponds y ∧ ∃ k ∈ kinds[x.2]?, InPrWd k))
+  inferInstanceAs (Decidable (∃ x ∈ c.rel .lhs .rhs, (x.2 : ℕ) = j ∧
+    ∃ k ∈ kinds[(x.1 : ℕ)]?, InPrWd k))
 
 /-- CRISPEDGE[PRWD] (32): homorganic neighbours on the two sides of an edge of the Prosodic
 Word, whose place is linked across it. -/
@@ -148,9 +147,8 @@ def crispEdge (kinds : List Morph.Kind) : Constraint Cand := fun c ↦
 
 /-- UNIFORMITY of roots: an output segment with two input correspondents in a root. -/
 def uniformityRt (kinds : List Morph.Kind) : Constraint Cand := fun c ↦
-  (c.toward .rhs .lhs).countP fun y ↦
-    1 < (c.toward .lhs .rhs).zipIdx.countP fun x ↦
-      x.1.Corresponds y ∧ kinds[x.2]? = some .root
+  Correspondence.uniformityViol
+    ((c.rel .lhs .rhs).filter fun x : Fin _ × Fin _ ↦ kinds[(x.1 : ℕ)]? = some .root)
 
 /-- The outcomes of Pater's tableaux: fusion of the nasal and the consonant into one nasal,
 assimilation of the nasal, and the faithful cluster. -/

@@ -173,7 +173,7 @@ def system : ConstraintSystem Context Candidate Con where
     | .depBack => dep c .back true k
     | .depNonhigh => dep c .high false k
     | .depHigh => dep c .high true k
-    | .maxNode => (corr c k).maxViol .lhs .rhs
+    | .maxNode => ((corr c k).rel .lhs .rhs).maxViol
 
 /-- The constraints on the well-formedness of a string, against hiatus, clusters and empty nodes. -/
 def wellFormedness : Finset Con := {.noHiatus, .noCluster, .specify}

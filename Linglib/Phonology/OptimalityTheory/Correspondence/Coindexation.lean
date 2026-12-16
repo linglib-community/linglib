@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Ident
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Indices
+public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Order
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
 
@@ -16,9 +18,9 @@ A candidate of correspondence theory is a string for each role, the input and th
 input, the base and the reduplicant, with a correspondence relation between each two of them. A
 constraint is named for the two strings it reads, MAX-IO for the input and the output, IDENT-OI
 for the output and the input, IDENT-CC for the consonants of the output among themselves. Here
-each segment bears indices on its correspondence with the string of each role, and the string of
-one role as it corresponds with another is a coindexed string, on which the constraint families are
-those of two coindexed strings.
+each segment bears indices on its correspondence with the string of each role. Two positions
+correspond when their segments share an index, which gives a correspondence between the positions
+of every two roles, and the constraints on the two strings are those on that correspondence.
 
 A candidate with one input and one output can be written by indexing the input by position and
 giving each output segment the positions it realizes. The fully faithful candidate, deletion,
@@ -28,6 +30,7 @@ constraints are read off them.
 ## Main definitions
 
 * `Correspondence.Coindexation`: a string for each role, coindexed with those of the others.
+* `Correspondence.Coindexation.rel c r₁ r₂`: the correspondence between the positions of two roles.
 * `Correspondence.Coindexation.ofOutput s t`: the candidate with input `s` and indexed output `t`.
 * `Correspondence.Coindexation.ofPairs`: the candidate of given pairs of positions.
 * `Correspondence.Coindexation.IsFaithfulness`, `Correspondence.Coindexation.IsMarkedness`: the two
@@ -35,11 +38,21 @@ constraints are read off them.
 
 ## Implementation notes
 
-* The segments of a role correspond with those of another through the indices each bears toward
-  the other, so the relation between two roles is symmetric, and the relations of a role with
-  two others are independent.
+* In the sources a candidate comes with its correspondence relations, and indices notate them.
+  Here the indices are the data and the relations are derived, so the relation of `r₂` to `r₁` is
+  the converse of that of `r₁` to `r₂`, and the relations of a role with two others are
+  independent.
+* The positions of a role are those of its string, whichever role it is related to, so that the
+  relations of a candidate compose.
+* MAX, DEP and the other constraints that read positions alone are applied to `c.rel r₁ r₂`. Only
+  the constraints that read segments, IDENT and the MAX and DEP of a property, are defined here.
 * A constraint over binary candidates is faithfulness when the fully faithful candidate
   satisfies it, and markedness when it reads only the output string.
+
+## TODO
+
+* Within one string a segment shares its own indices, so a constraint on the correspondence of a
+  string with itself must set aside each segment's correspondence with itself.
 
 ## References
 
@@ -87,79 +100,111 @@ def string (r : Role) : List α := (c.form r).map Prod.fst
 /-- The string of `r₁` with the indices its segments bear toward `r₂`. -/
 def toward : List (Segment α) := (c.form r₁).map fun x ↦ ⟨x.1, x.2 r₂⟩
 
-/-! ### Constraint families -/
+/-! ### The correspondence between two roles -/
 
-/-- MAX counts the segments of `r₁` without a correspondent in `r₂`. -/
-def maxViol : ℕ := Segment.maxViol (c.toward r₁ r₂) (c.toward r₂ r₁)
+/-- The correspondence between the positions of `r₁` and those of `r₂`, two positions
+corresponding when the indices they bear toward each other's string share one. -/
+def rel : Correspondence (Fin (c.form r₁).length) (Fin (c.form r₂).length) :=
+  ofRel (fun x y ↦ ∃ k ∈ x.2 r₂, k ∈ y.2 r₁) (c.form r₁).get (c.form r₂).get
 
-/-- DEP counts the segments of `r₂` without a correspondent in `r₁`. -/
-def depViol : ℕ := Segment.depViol (c.toward r₁ r₂) (c.toward r₂ r₁)
+variable {c r₁ r₂} in
+theorem mem_rel {i : Fin (c.form r₁).length} {j : Fin (c.form r₂).length} :
+    (i, j) ∈ c.rel r₁ r₂ ↔ ∃ k ∈ (c.form r₁)[i].2 r₂, k ∈ (c.form r₂)[j].2 r₁ :=
+  mem_ofRel
 
-/-- MAX restricted to the segments of `r₁` satisfying `P`, as in MAX-V and MAX-C. -/
-def maxViolOn (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  Segment.maxViolOn P (c.toward r₁ r₂) (c.toward r₂ r₁)
-
-/-- DEP restricted to the segments of `r₂` satisfying `P`, as in DEP-V and DEP-C. -/
-def depViolOn (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  Segment.depViolOn P (c.toward r₁ r₂) (c.toward r₂ r₁)
-
-/-- MAX restricted to the positions of `r₁` that satisfy `P`, which is the form of a positional
-faithfulness constraint. -/
-def maxViolAt (P : ℕ → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  Segment.maxViolAt P (c.toward r₁ r₂) (c.toward r₂ r₁)
-
-/-- DEP restricted to the positions of `r₂` that satisfy `P`. -/
-def depViolAt (P : ℕ → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  Segment.depViolAt P (c.toward r₁ r₂) (c.toward r₂ r₁)
-
-theorem maxViolAt_true : maxViolAt (fun _ ↦ True) c r₁ r₂ = c.maxViol r₁ r₂ :=
-  Segment.maxViolAt_true _ _
-
-theorem depViolAt_true : depViolAt (fun _ ↦ True) c r₁ r₂ = c.depViol r₁ r₂ :=
-  Segment.maxViolAt_true _ _
+@[simp] theorem inv_rel : (c.rel r₁ r₂).inv = c.rel r₂ r₁ := by
+  ext ⟨j, i⟩
+  simp only [mem_inv, mem_rel, and_comm]
 
 /-- IDENT(F) for the feature `f` counts the corresponding pairs that differ under `f`. -/
 def identViolFeature [DecidableEq F] (f : α → F) (c : Coindexation Role α) (r₁ r₂ : Role) : ℕ :=
-  Segment.identViol f (c.toward r₁ r₂) (c.toward r₂ r₁)
+  (c.rel r₁ r₂).identViol (fun i ↦ f (c.form r₁)[i].1) fun j ↦ f (c.form r₂)[j].1
 
 /-- MAX of a privative property counts the corresponding pairs whose first member has `P` and
 whose second lacks it, the autosegment being lost. -/
 def maxViolFeature (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) :
     ℕ :=
-  Segment.maxViolFeature P (c.toward r₁ r₂) (c.toward r₂ r₁)
+  (c.rel r₁ r₂).maxViolFeature (fun i ↦ P (c.form r₁)[i].1) fun j ↦ P (c.form r₂)[j].1
 
 /-- DEP of a privative property counts the corresponding pairs whose second member has `P` and
 whose first lacks it, the autosegment being inserted. -/
 def depViolFeature (P : α → Prop) [DecidablePred P] (c : Coindexation Role α) (r₁ r₂ : Role) :
     ℕ :=
-  Segment.depViolFeature P (c.toward r₁ r₂) (c.toward r₂ r₁)
+  (c.rel r₁ r₂).depViolFeature (fun i ↦ P (c.form r₁)[i].1) fun j ↦ P (c.form r₂)[j].1
 
-/-- The correspondence between the positions of `r₁` and those of `r₂`. -/
-def rel : Correspondence (Fin (c.toward r₁ r₂).length) (Fin (c.toward r₂ r₁).length) :=
-  ofIndices (c.toward r₁ r₂) (c.toward r₂ r₁)
+/-! ### A string indexed by position
 
-/-- INTEGRITY counts the segments of `r₁` with more than one correspondent. -/
-def integrityViol : ℕ := Segment.integrityViol (c.toward r₁ r₂) (c.toward r₂ r₁)
+When the string of `r₁` is indexed by position toward `r₂`, its position `i` corresponds with the
+segments of `r₂` that bear the index `i`. -/
 
-/-- UNIFORMITY counts the segments of `r₂` with more than one correspondent. -/
-def uniformityViol : ℕ := Segment.uniformityViol (c.toward r₁ r₂) (c.toward r₂ r₁)
+section Indexed
 
-/-- LINEARITY counts the inversions of the correspondence. -/
-def linearityViol : ℕ := (c.rel r₁ r₂).linearityViol
+variable {c r₁ r₂} {s : List α} (h : c.toward r₁ r₂ = indexed s)
+include h
 
-/-- I-CONTIG is violated once unless the segments of `r₁` with a correspondent are a contiguous
-substring. -/
-def contigIViol : ℕ := (c.rel r₁ r₂).contigIViol
+theorem length_form_of_toward : (c.form r₁).length = s.length := by
+  simpa [toward] using congrArg List.length h
 
-/-- O-CONTIG is violated once unless the segments of `r₂` with a correspondent are a contiguous
-substring. -/
-def contigOViol : ℕ := (c.rel r₁ r₂).contigOViol
+theorem mem_rel_of_toward {i : Fin (c.form r₁).length} {j : Fin (c.form r₂).length} :
+    (i, j) ∈ c.rel r₁ r₂ ↔ (i : ℕ) ∈ (c.form r₂)[(j : ℕ)].2 r₁ := by
+  have hi : (c.form r₁)[i].2 r₂ = [(i : ℕ)] := by
+    have h' := congrArg (·[(i : ℕ)]?) h
+    have hs : (i : ℕ) < s.length := length_form_of_toward h ▸ i.2
+    simp only [toward, List.getElem?_map, getElem?_indexed, List.getElem?_eq_getElem i.2,
+      List.getElem?_eq_getElem hs, Option.map_some, Option.some.injEq] at h'
+    exact congrArg Segment.indices h'
+  rw [mem_rel, hi]
+  simp
 
-/-- L-ANCHOR is violated once unless the leftmost segments of the two strings correspond. -/
-def anchorLViol : ℕ := (c.rel r₁ r₂).anchorLViol
+theorem dom_rel_of_toward : (c.rel r₁ r₂).rel.dom =
+    {i : Fin _ | (i : ℕ) ∈ (c.toward r₂ r₁).flatMap (·.indices)} := by
+  ext i
+  simp only [SetRel.mem_dom, Correspondence.mem_rel, mem_rel_of_toward h, toward,
+    List.flatMap_map, Set.mem_ofPred_eq, List.mem_flatMap, List.mem_iff_getElem (l := c.form r₂),
+    Fin.exists_iff]
+  exact ⟨fun ⟨j, hj, hk⟩ ↦ ⟨_, ⟨j, hj, rfl⟩, hk⟩, fun ⟨_, ⟨j, hj, rfl⟩, hk⟩ ↦ ⟨j, hj, hk⟩⟩
 
-/-- R-ANCHOR is violated once unless the rightmost segments of the two strings correspond. -/
-def anchorRViol : ℕ := (c.rel r₁ r₂).anchorRViol
+/-- MAX counts the positions of the indexed string that no segment of the other bears as an
+index. -/
+theorem maxViolOn_of_toward (P : ℕ → Prop) [DecidablePred P] :
+    (c.rel r₁ r₂).maxViolOn (fun i : Fin _ ↦ P i) =
+      ((Finset.range s.length).filter fun k ↦
+        P k ∧ k ∉ (c.toward r₂ r₁).flatMap (·.indices)).card := by
+  rw [maxViolOn, ← Finset.card_map Fin.valEmbedding]
+  congr 1
+  ext k
+  have hd (i) : i ∈ (c.rel r₁ r₂).image Prod.fst ↔
+      (i : ℕ) ∈ (c.toward r₂ r₁).flatMap (·.indices) := by
+    rw [← Finset.mem_coe, ← dom_rel, dom_rel_of_toward h]; exact Iff.rfl
+  simp only [Finset.mem_map, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, hd,
+    Fin.valEmbedding_apply, Fin.exists_iff, Finset.mem_range, ← length_form_of_toward h]
+  exact ⟨fun ⟨_, hk, hP, e⟩ ↦ e ▸ ⟨hk, hP⟩, fun ⟨hk, hP⟩ ↦ ⟨k, hk, hP, rfl⟩⟩
+
+theorem maxViol_of_toward : (c.rel r₁ r₂).maxViol =
+    ((Finset.range s.length).filter (· ∉ (c.toward r₂ r₁).flatMap (·.indices))).card := by
+  simpa using maxViolOn_of_toward h fun _ ↦ True
+
+/-- DEP counts the segments of the other string that bear no index of a position. -/
+theorem depViol_of_toward : (c.rel r₁ r₂).depViol =
+    (c.toward r₂ r₁).countP fun y ↦ ∀ k ∈ y.indices, s.length ≤ k := by
+  rw [rel, depViol_ofRel_get, toward, List.countP_map]
+  refine List.countP_congr fun y _ ↦ ?_
+  have hx (k : ℕ) : (∃ x ∈ c.form r₁, k ∈ x.2 r₂) ↔ k < s.length := by
+    simpa [toward] using congrArg (k ∈ ·.flatMap (·.indices)) h
+  simp only [Function.comp_apply, decide_eq_true_eq, ← not_lt, ← hx]
+  exact ⟨fun H k hk ⟨x, hx, hkx⟩ ↦ H x hx ⟨k, hkx, hk⟩,
+    fun H x hx ⟨k, hkx, hk⟩ ↦ H k hk ⟨x, hx, hkx⟩⟩
+
+/-- Between two strings indexed by position the segments of the first beyond the length of the
+second have no correspondent. -/
+theorem maxViol_of_toward_of_toward {t : List α} (h' : c.toward r₂ r₁ = indexed t) :
+    (c.rel r₁ r₂).maxViol = s.length - t.length := by
+  rw [maxViol_of_toward h, h', ← Nat.card_Ico]
+  congr 1
+  ext
+  simp [and_comm]
+
+end Indexed
 
 /-! ### Faithfulness and markedness -/
 
@@ -195,19 +240,19 @@ variable (s : List α) (t : List (Segment α))
   simp [string, ofOutput, Function.comp_def]
 
 /-- MAX counts the positions of the input that the output does not bear as an index. -/
-theorem maxViolAt_ofOutput (P : ℕ → Prop) [DecidablePred P] :
-    (ofOutput s t).maxViolAt P .lhs .rhs =
+theorem maxViolOn_ofOutput (P : ℕ → Prop) [DecidablePred P] :
+    ((ofOutput s t).rel .lhs .rhs).maxViolOn (fun i : Fin _ ↦ P i) =
       ((Finset.range s.length).filter fun k ↦ P k ∧ k ∉ t.flatMap (·.indices)).card := by
-  simp only [maxViolAt, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, maxViolAt_indexed_left]
+  simpa using maxViolOn_of_toward (toward_ofOutput_lhs_rhs s t) P
 
-theorem maxViol_ofOutput : (ofOutput s t).maxViol .lhs .rhs =
+theorem maxViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).maxViol =
     ((Finset.range s.length).filter (· ∉ t.flatMap (·.indices))).card := by
-  simp only [maxViol, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, maxViol_indexed_left]
+  simpa using maxViol_of_toward (toward_ofOutput_lhs_rhs s t)
 
 /-- DEP counts the segments of the output that bear no position of the input. -/
-theorem depViol_ofOutput : (ofOutput s t).depViol .lhs .rhs =
+theorem depViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).depViol =
     t.countP fun y ↦ ∀ k ∈ y.indices, s.length ≤ k := by
-  simp only [depViol, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, depViol_indexed_left]
+  simpa using depViol_of_toward (toward_ofOutput_lhs_rhs s t)
 
 private theorem ordConnected_preimage_val {n : ℕ} {S : Set ℕ} (h : ∀ k ∈ S, k < n) :
     ((↑) ⁻¹' S : Set (Fin n)).OrdConnected ↔ S.OrdConnected :=
@@ -216,33 +261,33 @@ private theorem ordConnected_preimage_val {n : ℕ} {S : Set ℕ} (h : ∀ k ∈
     fun hS ↦ hS.preimage_mono Fin.val_strictMono.monotone⟩
 
 /-- I-CONTIG is satisfied exactly when the positions that the output bears are an interval. -/
-theorem contigIViol_ofOutput_eq_zero_iff : (ofOutput s t).contigIViol .lhs .rhs = 0 ↔
+theorem contigIViol_ofOutput_eq_zero_iff : ((ofOutput s t).rel .lhs .rhs).contigIViol = 0 ↔
     {k | k < s.length ∧ k ∈ t.flatMap (·.indices)}.OrdConnected := by
-  rw [contigIViol, rel, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs,
-    Correspondence.contigIViol_eq_zero_iff,
-    ← ordConnected_preimage_val (n := (indexed s).length) (by simp +contextual)]
+  have hs := length_form_of_toward (toward_ofOutput_lhs_rhs s t)
+  rw [contigIViol_eq_zero_iff, dom_rel_of_toward (toward_ofOutput_lhs_rhs s t),
+    ← ordConnected_preimage_val (n := ((ofOutput s t).form .lhs).length) (by
+      rintro k ⟨hk, -⟩; exact hs ▸ hk)]
   refine iff_of_eq (congrArg _ (Set.ext fun i ↦ ?_))
-  have hi : (i : ℕ) < s.length := by simpa using i.2
-  simp [Segment.ofIndex_corresponds, hi, List.mem_iff_getElem (l := t), Fin.exists_iff]
+  have hi : (i : ℕ) < s.length := hs ▸ i.2
+  simp [hi]
 
 /-- O-CONTIG is satisfied exactly when the segments of the output that bear a position of the
 input are an interval. -/
-theorem contigOViol_ofOutput_eq_zero_iff : (ofOutput s t).contigOViol .lhs .rhs = 0 ↔
+theorem contigOViol_ofOutput_eq_zero_iff : ((ofOutput s t).rel .lhs .rhs).contigOViol = 0 ↔
     {j : ℕ | ∃ y, t[j]? = some y ∧ ∃ k ∈ y.indices, k < s.length}.OrdConnected := by
-  rw [contigOViol, rel, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs,
-    Correspondence.contigOViol_eq_zero_iff,
-    ← ordConnected_preimage_val (n := t.length) (by
-      rintro k ⟨_, hy, _⟩; exact (List.getElem?_eq_some_iff.1 hy).1)]
+  have hs := length_form_of_toward (toward_ofOutput_lhs_rhs s t)
+  have ht : ((ofOutput s t).form .rhs).length = t.length := by simp [ofOutput]
+  rw [contigOViol_eq_zero_iff,
+    ← ordConnected_preimage_val (n := ((ofOutput s t).form .rhs).length) (by
+      rintro k ⟨_, hy, _⟩; exact ht ▸ (List.getElem?_eq_some_iff.1 hy).1)]
   refine iff_of_eq (congrArg _ (Set.ext fun j ↦ ?_))
-  simp [Segment.ofIndex_corresponds, Fin.exists_iff, and_comm]
+  have hj : (j : ℕ) < t.length := ht ▸ j.2
+  simp only [SetRel.mem_cod, Correspondence.mem_rel,
+    mem_rel_of_toward (toward_ofOutput_lhs_rhs s t), Fin.exists_iff, hs]
+  simp only [ofOutput, List.getElem_map]
+  simp [hj, and_comm]
 
 end ofOutput
-
-theorem toward_parallel_lhs_rhs (s₁ s₂ : List α) :
-    (parallel s₁ s₂).toward .lhs .rhs = indexed s₁ := toward_ofOutput_lhs_rhs ..
-
-theorem toward_parallel_rhs_lhs (s₁ s₂ : List α) :
-    (parallel s₁ s₂).toward .rhs .lhs = indexed s₂ := toward_ofOutput_rhs_lhs ..
 
 @[simp] theorem string_parallel_lhs (s₁ s₂ : List α) : (parallel s₁ s₂).string .lhs = s₁ :=
   string_ofOutput_lhs ..
@@ -252,14 +297,6 @@ theorem toward_parallel_rhs_lhs (s₁ s₂ : List α) :
 
 @[simp] theorem string_identity (s : List α) (r : BinaryRole) : (identity s).string r = s := by
   cases r <;> simp [identity]
-
-theorem toward_identity {s : List α} {r₁ r₂ : BinaryRole} (h : r₁ ≠ r₂) :
-    (identity s).toward r₁ r₂ = indexed s := by
-  cases r₁ <;> cases r₂ <;>
-    first
-    | exact absurd rfl h
-    | exact toward_parallel_lhs_rhs s s
-    | exact toward_parallel_rhs_lhs s s
 
 /-- The candidate with the strings `form` and, for each `(r₁, r₂, l)` of `pairs`, the positions
 of `r₁` and `r₂` paired in `l` corresponding. -/
@@ -280,26 +317,34 @@ def IsFaithfulness (k : Constraint (Coindexation BinaryRole α)) : Prop :=
 def IsMarkedness (out : Role) (k : Constraint (Coindexation Role α)) : Prop :=
   k.FactorsThrough (·.string out)
 
-theorem isFaithfulness_maxViol : IsFaithfulness (α := α) (maxViol · .lhs .rhs) := fun s ↦ by
-  show Segment.maxViol ((identity s).toward .lhs .rhs) ((identity s).toward .rhs .lhs) = 0
-  rw [toward_identity (by decide), toward_identity (by decide)]
-  exact maxViol_indexed_self s
+theorem mem_rel_identity {s : List α} {i : Fin ((identity s).form .lhs).length}
+    {j : Fin ((identity s).form .rhs).length} :
+    (i, j) ∈ (identity s).rel .lhs .rhs ↔ (i : ℕ) = j := by
+  refine (mem_rel_of_toward (c := identity s) (toward_ofOutput_lhs_rhs ..)).trans ?_
+  simp only [identity, parallel, ofOutput, List.getElem_map]
+  simp
 
-theorem isFaithfulness_depViol : IsFaithfulness (α := α) (depViol · .lhs .rhs) := fun s ↦ by
-  show Segment.maxViol ((identity s).toward .rhs .lhs) ((identity s).toward .lhs .rhs) = 0
-  rw [toward_identity (by decide), toward_identity (by decide)]
-  exact maxViol_indexed_self s
+theorem isFaithfulness_maxViol :
+    IsFaithfulness (α := α) fun c ↦ (c.rel .lhs .rhs).maxViol := fun s ↦ by
+  simp [identity, parallel, maxViol_ofOutput]
+
+theorem isFaithfulness_depViol :
+    IsFaithfulness (α := α) fun c ↦ (c.rel .lhs .rhs).depViol := fun s ↦ by
+  simp only [identity, parallel, depViol_ofOutput, List.countP_eq_zero, mem_indexed]
+  rintro _ ⟨k, hk, rfl⟩
+  simpa using hk
 
 theorem isFaithfulness_identViolFeature [DecidableEq F] (f : α → F) :
     IsFaithfulness (α := α) (identViolFeature f · .lhs .rhs) := fun s ↦ by
-  show Segment.identViol f ((identity s).toward .lhs .rhs) ((identity s).toward .rhs .lhs) = 0
-  rw [toward_identity (by decide), toward_identity (by decide)]
-  exact identViol_indexed_self f s
+  simp only [identViolFeature, identViol, Finset.card_eq_zero, Finset.filter_eq_empty_iff,
+    Prod.forall, mem_rel_identity, not_not, Fin.getElem_fin]
+  intro i j hij
+  simp only [identity, parallel, ofOutput, List.getElem_map, hij]
 
-@[simp] theorem maxViol_identity (s : List α) : (identity s).maxViol .lhs .rhs = 0 :=
+@[simp] theorem maxViol_identity (s : List α) : ((identity s).rel .lhs .rhs).maxViol = 0 :=
   isFaithfulness_maxViol s
 
-@[simp] theorem depViol_identity (s : List α) : (identity s).depViol .lhs .rhs = 0 :=
+@[simp] theorem depViol_identity (s : List α) : ((identity s).rel .lhs .rhs).depViol = 0 :=
   isFaithfulness_depViol s
 
 /-! ### One indexing of every string -/
@@ -322,6 +367,12 @@ def reduplication (input base reduplicant : List α) : Coindexation Reduplicatio
     | .input => indexed input
     | .base => indexed base
     | .reduplicant => indexed reduplicant
+
+theorem depViol_reduplication_input_base (input base reduplicant : List α) :
+    ((reduplication input base reduplicant).rel .input .base).depViol =
+      base.length - input.length := by
+  rw [← maxViol_inv, inv_rel]
+  exact maxViol_of_toward_of_toward (by simp [reduplication]) (by simp [reduplication])
 
 end Coindexation
 

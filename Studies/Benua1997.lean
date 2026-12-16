@@ -410,9 +410,9 @@ def ooIdentityOf (rel : Relation)
 
 /-- The epenthesis hierarchy of (88), `SON-CON >> OOJ-DEP >> *COMPLEX-CODA >> IO-DEP`. -/
 def epenthesis (r : Relation) : List (ParadigmConstraint Seg) :=
-  [markedness sonCon, ooIdentityOf .jussive Correspondence.Coindexation.depViol r,
+  [markedness sonCon, ooIdentityOf .jussive (fun c r₁ r₂ ↦ (c.rel r₁ r₂).depViol) r,
    markedness complexCoda,
-   ioFaith Correspondence.Coindexation.depViol]
+   ioFaith fun c r₁ r₂ ↦ (c.rel r₁ r₂).depViol]
 
 /-- The spirantization hierarchy of (136). -/
 def spirantization (r : Relation) : List (ParadigmConstraint Seg) :=

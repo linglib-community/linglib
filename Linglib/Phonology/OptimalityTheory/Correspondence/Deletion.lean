@@ -24,7 +24,7 @@ insertion.
 
 ## Main results
 
-* `Coindexation.maxViolAt_eraseIdxs`: positional MAX on a deletion.
+* `Coindexation.maxViolOn_eraseIdxs`: positional MAX on a deletion.
 * `Coindexation.contigIViol_eraseIdx_eq_zero_iff`: I-CONTIG allows deletion at the edges alone.
 * `Coindexation.contigOViol_insertIdx_eq_zero_iff`: O-CONTIG allows insertion at the edges alone.
 
@@ -42,7 +42,7 @@ variable {α : Type*} {s : List α}
 
 /-- An output whose segments are all segments of the input inserts nothing. -/
 theorem depViol_ofOutput_of_subset {t : List (Segment α)} (h : t ⊆ indexed s) :
-    (ofOutput s t).depViol .lhs .rhs = 0 := by
+    ((ofOutput s t).rel .lhs .rhs).depViol = 0 := by
   rw [depViol_ofOutput, List.countP_eq_zero]
   intro y hy
   obtain ⟨k, hk, rfl⟩ := mem_indexed.1 (h hy)
@@ -62,9 +62,10 @@ def eraseIdx (s : List α) (i : Fin s.length) : Coindexation BinaryRole α :=
 
 /-- A deletion of the positions `D` violates a positional MAX once for each protected position
 in `D`. -/
-theorem maxViolAt_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) (P : ℕ → Prop)
-    [DecidablePred P] : (eraseIdxs s D).maxViolAt P .lhs .rhs = (D.filter P).card := by
-  rw [eraseIdxs, maxViolAt_ofOutput]
+theorem maxViolOn_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) (P : ℕ → Prop)
+    [DecidablePred P] :
+    ((eraseIdxs s D).rel .lhs .rhs).maxViolOn (fun k : Fin _ ↦ P k) = (D.filter P).card := by
+  rw [eraseIdxs, maxViolOn_ofOutput]
   congr 1
   ext k
   have := hD k
@@ -72,7 +73,7 @@ theorem maxViolAt_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) (P
   simp [Segment.ofIndex]
   grind
 
-theorem depViol_eraseIdxs {D : Finset ℕ} : (eraseIdxs s D).depViol .lhs .rhs = 0 :=
+theorem depViol_eraseIdxs {D : Finset ℕ} : ((eraseIdxs s D).rel .lhs .rhs).depViol = 0 :=
   depViol_ofOutput_of_subset List.filter_sublist.subset
 
 section eraseIdx
@@ -87,25 +88,25 @@ private theorem mem_flatMap_indices_eraseIdx {k : ℕ} :
   simp [List.mem_eraseIdx_iff_getElem, Segment.ofIndex]
   grind
 
-theorem maxViolAt_eraseIdx (P : ℕ → Prop) [DecidablePred P] :
-    (eraseIdx s i).maxViolAt P .lhs .rhs = if P i then 1 else 0 := by
-  rw [eraseIdx, maxViolAt_ofOutput, ← Finset.card_singleton (i : ℕ), ← Finset.card_empty (α := ℕ),
+theorem maxViolOn_eraseIdx (P : ℕ → Prop) [DecidablePred P] :
+    ((eraseIdx s i).rel .lhs .rhs).maxViolOn (fun k : Fin _ ↦ P k) = if P i then 1 else 0 := by
+  rw [eraseIdx, maxViolOn_ofOutput, ← Finset.card_singleton (i : ℕ), ← Finset.card_empty (α := ℕ),
     ← apply_ite Finset.card]
   congr 1
   ext k
   simp only [mem_flatMap_indices_eraseIdx, Finset.mem_filter, Finset.mem_range]
   split_ifs <;> grind
 
-theorem maxViol_eraseIdx : (eraseIdx s i).maxViol .lhs .rhs = 1 := by
-  rw [← maxViolAt_true, maxViolAt_eraseIdx, ite_eq_left trivial]
+theorem maxViol_eraseIdx : ((eraseIdx s i).rel .lhs .rhs).maxViol = 1 := by
+  simpa using maxViolOn_eraseIdx (i := i) fun _ ↦ True
 
-theorem depViol_eraseIdx : (eraseIdx s i).depViol .lhs .rhs = 0 :=
+theorem depViol_eraseIdx : ((eraseIdx s i).rel .lhs .rhs).depViol = 0 :=
   depViol_ofOutput_of_subset (List.eraseIdx_subset ..)
 
 /-- The deletion of one segment satisfies I-CONTIG exactly when the segment is the first or the
 last. -/
 theorem contigIViol_eraseIdx_eq_zero_iff :
-    (eraseIdx s i).contigIViol .lhs .rhs = 0 ↔ (i : ℕ) = 0 ∨ i + 1 = s.length := by
+    ((eraseIdx s i).rel .lhs .rhs).contigIViol = 0 ↔ (i : ℕ) = 0 ∨ i + 1 = s.length := by
   simp only [eraseIdx, contigIViol_ofOutput_eq_zero_iff, mem_flatMap_indices_eraseIdx,
     Set.ordConnected_def, Set.subset_def, Set.mem_Icc, Set.mem_ofPred_eq]
   refine ⟨fun h ↦ ?_, by omega⟩
@@ -133,12 +134,12 @@ private theorem insertIdx_perm :
     ((indexed s).insertIdx i ⟨a, []⟩).Perm (⟨a, []⟩ :: indexed s) :=
   List.perm_insertIdx _ _ (by simpa using i.is_le)
 
-theorem maxViol_insertIdx : (insertIdx s i a).maxViol .lhs .rhs = 0 := by
+theorem maxViol_insertIdx : ((insertIdx s i a).rel .lhs .rhs).maxViol = 0 := by
   simp only [insertIdx, maxViol_ofOutput, Finset.card_eq_zero,
     (insertIdx_perm.flatMap_right _).mem_iff]
   simp
 
-theorem depViol_insertIdx : (insertIdx s i a).depViol .lhs .rhs = 1 := by
+theorem depViol_insertIdx : ((insertIdx s i a).rel .lhs .rhs).depViol = 1 := by
   rw [insertIdx, depViol_ofOutput, insertIdx_perm.countP_eq, List.countP_cons, ← depViol_ofOutput,
     depViol_ofOutput_of_subset (List.Subset.refl _)]
   simp
@@ -146,7 +147,7 @@ theorem depViol_insertIdx : (insertIdx s i a).depViol .lhs .rhs = 1 := by
 /-- The insertion of one segment satisfies O-CONTIG exactly when the segment is inserted before the
 first or after the last. -/
 theorem contigOViol_insertIdx_eq_zero_iff :
-    (insertIdx s i a).contigOViol .lhs .rhs = 0 ↔ (i : ℕ) = 0 ∨ (i : ℕ) = s.length := by
+    ((insertIdx s i a).rel .lhs .rhs).contigOViol = 0 ↔ (i : ℕ) = 0 ∨ (i : ℕ) = s.length := by
   have hj (j : ℕ) : (∃ y, ((indexed s).insertIdx i ⟨a, []⟩)[j]? = some y ∧
       ∃ k ∈ y.indices, k < s.length) ↔ j ≤ s.length ∧ j ≠ i := by
     rw [List.getElem?_insertIdx, length_indexed]
