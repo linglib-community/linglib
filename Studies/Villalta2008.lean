@@ -38,8 +38,9 @@ world, which is how the paper's discussion of the scenario reads the nearest wor
 *Be disappointed* is the comparison with desirability reversed, as the paper assumes, and its
 judgment is checked against the two alternatives of cake and pie.
 
-The degree of wanting is formalized as a measure, the degree of a proposition being its class,
-and not as a relation between propositions and degrees with a maximality operator.
+The degrees to which a proposition is wanted are the Cresswell degrees up to its own class, so the
+paper's maximality operator returns that class and the abstract degree morpheme of *want* is the
+superlative of the substrate.
 
 ## TODO
 
@@ -65,7 +66,6 @@ and not as a relation between propositions and degrees with a maximality operato
 namespace Villalta2008
 
 open Desire Desire.Conditional ComparativePossibility
-open scoped CresswellDegree
 
 variable {α W : Type*}
 
@@ -87,17 +87,21 @@ theorem BeatsAlternatives.anti (h : BeatsAlternatives R C p) (hC : C' ⊆ C) :
 theorem beatsAlternatives_pair (h : q ≠ p) : BeatsAlternatives R {p, q} p ↔ R p q := by
   simp [BeatsAlternatives, h]
 
-/-- The comparison of alternatives is the superlative over the degrees of the comparison, the
-classes of things it cannot tell apart, compared by the relation the comparison induces between
-them. -/
-theorem beatsAlternatives_iff_absoluteSuperlative (hp : p ∈ C) :
-    BeatsAlternatives R C p ↔
-      letI : LT (CresswellDegree R) := ⟨fun x y ↦ y >[R] x⟩
-      AbsoluteSuperlative (Quotient.mk (cresswellSetoid R)) C p := by
-  simp only [AbsoluteSuperlative, hp, true_and, BeatsAlternatives]
-  exact forall₃_congr fun q _ _ ↦ Iff.rfl
+-- The degrees form a scale when the comparison is a strict weak order.
+theorem superlative_mk_iff [Std.Asymm R] [IsOrderConnected α R] :
+    Superlative (fun q ↦ Set.Iic (⟦q⟧ : CresswellDegree R)) C p ↔ BeatsAlternatives R C p := by
+  classical
+  exact superlative_Iic.trans (forall₃_congr fun _ _ _ ↦ CresswellDegree.mk_lt_mk)
 
 end BeatsAlternatives
+
+/-- (165): a complement is wanted to a degree to which no alternative is, the superlative, exactly
+when it beats its alternatives under the comparison of propositions. -/
+theorem superlative_lewis_iff {r : W → W → Prop} [IsTrans W r] [Std.Total r] {C : Set (Set W)}
+    {p : Set W} :
+    Superlative (fun q ↦ Set.Iic (⟦q⟧ : CresswellDegree (AsymmRel (Lewis r)))) C p ↔
+      BeatsAlternatives (AsymmRel (Lewis r)) C p :=
+  superlative_mk_iff
 
 /-- Over the alternatives `p` and `¬p` the comparison of alternatives is Heim's conditional
 semantics. -/

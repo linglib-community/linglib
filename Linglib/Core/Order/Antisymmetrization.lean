@@ -49,6 +49,14 @@ theorem asymmRel_of_rel_of_asymmRel {α : Type*} {r : α → α → Prop} [IsTra
     (h : r a b) (h' : AsymmRel r b c) : AsymmRel r a c :=
   ⟨IsTrans.trans _ _ _ h h'.1, fun hca ↦ h'.2 (IsTrans.trans _ _ _ hca h)⟩
 
+instance {α : Type*} (r : α → α → Prop) : Std.Asymm (AsymmRel r) := ⟨fun _ _ h h' ↦ h.2 h'.1⟩
+
+/-- The asymmetric part of a total transitive relation is a strict weak order. -/
+instance {α : Type*} (r : α → α → Prop) [IsTrans α r] [Std.Total r] :
+    IsOrderConnected α (AsymmRel r) where
+  conn a b _ hac := (em (r b a)).symm.imp (fun hba ↦ ⟨(total_of r a b).resolve_right hba, hba⟩)
+    (asymmRel_of_rel_of_asymmRel · hac)
+
 namespace Antisymmetrization
 
 variable {α β : Type*} [Preorder α] [PartialOrder β]

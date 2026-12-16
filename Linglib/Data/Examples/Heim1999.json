@@ -1,0 +1,51 @@
+[
+  {
+    "id": "heim1999_18",
+    "source": {"bibkey": "heim-1999", "paperLabel": "(18)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "John wants to climb the highest mountain.",
+    "glossedTokens": [],
+    "translation": "",
+    "context": "The speaker has asked Mary, John and Bill how high a mountain each wants to climb. Mary wants to climb a mountain that is 4,000 m high, John one that is 6,000 m high and Bill one that is 1,000 m high, none of them with a particular mountain in mind.",
+    "judgment": "acceptable",
+    "verdict": true,
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Said of John as the most ambitious of those asked. The reading is available in an appropriate context, though it may not be the most salient one.",
+    "verified": "page-image"
+  },
+  {
+    "id": "heim1999_32",
+    "source": {"bibkey": "heim-1999", "paperLabel": "(32)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "John didn't climb the highest mountain: Bill climbed one just as tall, in fact the same one.",
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "variable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "No mark is printed: most speakers asked find it very hard to accept the text as true and coherent.",
+    "verified": "page-image"
+  },
+  {
+    "id": "heim1999_33",
+    "source": {"bibkey": "heim-1999", "paperLabel": "(33)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "John isn't the tallest man: Bill is equally tall.",
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "No mark is printed: everybody finds it perfectly natural.",
+    "verified": "page-image"
+  }
+]
