@@ -395,6 +395,27 @@
       "verified": "page-image"
     },
     {
+      "id": "hayes1989_ex50",
+      "source": {"bibkey": "hayes-1989", "paperLabel": "(50)"},
+      "language": "",
+      "primaryText": "tia > tyaː",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["tia", ""], ["tyaː", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["section", "5.1.3"],
+        ["type", "glide formation"]
+      ],
+      "comment": "Schematic: the best-known pattern of glide formation, given as widespread among Bantu languages.",
+      "verified": "page-image"
+    },
+    {
       "id": "hayes1989_ex55a",
       "source": {"bibkey": "hayes-1989", "paperLabel": "(55a)"},
       "language": "gand1255",
@@ -513,7 +534,7 @@
       "readings": [],
       "paperFeatures": [
         ["section", "7"],
-        ["type", "vowel loss"]
+        ["type", "classical"]
       ],
       "comment": "Komi Ižma: l-loss lengthens when the l has its own mora.",
       "verified": "page-image"

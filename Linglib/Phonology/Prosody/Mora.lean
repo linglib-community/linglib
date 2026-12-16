@@ -14,10 +14,11 @@ public import Mathlib.Tactic.DeriveFintype
 # Moraic forms
 
 The mora is the unit of syllable weight. A moraic form has a tier of syllables, a tier of morae
-and a tier of segments. A syllable is linked to its morae and, directly, to the consonants of its
-onset; a mora is linked to the segments of the rhyme. The weight of a syllable is its number of
-morae, so an onset adds no weight, a long vowel is one segment on two morae, and a geminate is
-one segment on a mora of one syllable and in the onset of the next. A moraic form is thus an
+and a tier of segments. A syllable is linked to its morae and, directly, to segments that bear no
+mora, such as the consonants of its onset; a mora is linked to the segments that bear it. The
+weight of a syllable is its number of morae, so an onset adds no weight, a long vowel is one
+segment on two morae, and a geminate is one segment on a mora of one syllable and in the onset of
+the next. A moraic form is thus an
 autosegmental representation on three tiers, and forms concatenate, lose lines and gain lines as
 representations do.
 
@@ -31,6 +32,7 @@ tiers at a time, does not.
 
 * `Prosody.MoraicForm α`: moraic forms over segments in `α`.
 * `MoraicForm.weight X s`: the number of morae of syllable `s`.
+* `MoraicForm.weights`: the weights of the syllables of a form, as a monoid homomorphism.
 * `MoraicForm.stranded X`: the morae linked to no segment.
 * `MoraicForm.syllable`: the syllable with a given onset, nucleus and coda, in a language whose
   codas bear morae up to a given limit.
@@ -49,6 +51,11 @@ Constituents above the segment are represented both by trees and by tiers joined
 tiers serve here because a geminate has two mothers and a stranded mora has none; feet and larger
 constituents are trees. A line from a syllable or a mora means dominance, and not the overlap in
 time that a line from a tone does.
+
+Accounts differ on whether a coda without a mora of its own shares the mora before it or is linked
+to the syllable. Both are moraic forms, so a line from a syllable to a segment does not by itself
+mark an onset. `syllable` builds the first kind, in a language where every coda consonant counts
+alike.
 
 Syllables and morae carry no label, and are named by their positions. A stranded mora keeps its
 position, so its place among the other morae, and through them among the syllables, is not lost
@@ -145,6 +152,21 @@ theorem weight_mul_right : weight (X * Y) ((X.word .syllable).length + s) = weig
       exact .inr ⟨by omega, by omega, by simpa using h⟩
   rw [weight, h, Finset.card_map, weight]
 
+/-- The weights of the syllables of a form in their order. Feet over syllables given by their
+weights, `Foot ℕ`, parse this list. -/
+def weights : MoraicForm α →* FreeMonoid ℕ where
+  toFun X := .ofList ((List.range (X.word .syllable).length).map (weight X))
+  map_one' := rfl
+  map_mul' X Y := by
+    rw [← FreeMonoid.ofList_append, AR.word_mul, List.length_append, List.range_add,
+      List.map_append, List.map_map]
+    refine congrArg _ (congrArg₂ _ (List.map_congr_left fun s hs ↦ ?_)
+      (List.map_congr_left fun s _ ↦ weight_mul_right))
+    exact weight_mul_left (List.mem_range.1 hs)
+
+theorem toList_weights : (weights X).toList =
+    (List.range (X.word .syllable).length).map (weight X) := rfl
+
 /-- The loss of segment `i` strands the morae that were linked to it alone. -/
 theorem stranded_detach : stranded (X.detach .segment (· = i)) =
     stranded X ∪ (Finset.range (X.word .mora).length).filter (moraSpan X · = {i}) := by
@@ -157,14 +179,16 @@ theorem stranded_detach : stranded (X.detach .segment (· = i)) =
 
 /-- The syllable with the given onset, nucleus and coda, whose nucleus has `n` morae. The
 consonants of the coda bear a mora each while the syllable has fewer than `limit` morae, and the
-others are linked to its last mora. In a language with `limit ≤ 1`, no coda bears a mora. -/
+others are linked to its last mora. With `limit ≤ 1`, a coda adds nothing to a nucleus that has a
+mora. The segments of the rhyme that find no mora are linked to the syllable. -/
 def syllable (limit : ℕ) (onset : List α) (nucleus : α) (n : ℕ) (coda : List α) : MoraicForm α :=
   .fromRel
     (fun
       | .syllable => [⟨⟩]
       | .mora => List.replicate (max n (min limit (n + coda.length))) ⟨⟩
       | .segment => onset ++ nucleus :: coda)
-    fun i j p q ↦ i = .syllable ∧ j = .mora ∨ i = .syllable ∧ j = .segment ∧ q < onset.length ∨
+    fun i j p q ↦ i = .syllable ∧ j = .mora ∨ i = .syllable ∧ j = .segment ∧
+        q < onset.length + (if 0 < n then 0 else if 0 < limit then 1 else 1 + coda.length) ∨
       i = .mora ∧ j = .segment ∧ (q = onset.length ∧ p < n ∨ onset.length < q ∧
         p = min (n + (q - onset.length - 1)) (max n (min limit (n + coda.length)) - 1))
 
@@ -206,7 +230,7 @@ instance : DecidableRel (Precedes X) := fun ⟨i, p⟩ ⟨j, q⟩ ↦ by
   cases i <;> cases j <;> unfold Precedes <;> infer_instance
 
 /-- The prosodic structure of a moraic form. -/
-def toStructure : Structure MoraicTier where
+def toStructure : Structure (Σ i, Label α i) where
   Node := X.Pos
   dominance :=
     { le := fun v w ↦ Dom X (v.1, v.2) (w.1, w.2)
@@ -216,7 +240,7 @@ def toStructure : Structure MoraicTier where
       le_antisymm := by
         rintro ⟨_ | _ | _, a⟩ ⟨_ | _ | _, b⟩ <;> simp +contextual [Dom, Fin.ext_iff] }
   Precedes v w := Precedes X (v.1, v.2) (w.1, w.2)
-  label v := v.1
+  label v := ⟨v.1, X.label v⟩
 
 instance : DecidableLE (toStructure X).Node := fun v w ↦
   inferInstanceAs (Decidable (Dom X (v.1, v.2) (w.1, w.2)))

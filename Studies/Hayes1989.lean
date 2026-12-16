@@ -17,44 +17,55 @@ another segment fills the mora. We state lengthening as a relation on moraic for
 can lengthen into mora `m` when `m` is stranded, `i` is already part of a syllable or a mora, and
 the line from `m` to `i` crosses no other.
 
-Two gaps in the typology follow for every form. The loss of an onset lengthens nothing, because
-an onset bears no mora. The loss of a vowel never lengthens the vowel of the following syllable,
-because the new line would cross the line to the onset of that syllable. The loss of a
-coda consonant strands a mora only in a language where the consonant has one of its own, so
-lengthening presupposes a distinction of syllable weight, and in a doubly closed syllable it
-presupposes syllables of three morae.
+Two gaps in the typology follow. In a form where every mora has a segment, the loss of an onset
+lengthens nothing, because an onset bears no mora. The loss of a vowel does not lengthen the vowel
+of the following syllable when that syllable has an onset, because the new line would cross the line
+to the onset. The loss of a coda consonant strands a mora only in a language where the consonant has
+one of its own, so lengthening presupposes a distinction of syllable weight, and in a doubly closed
+syllable it presupposes syllables of three morae.
 
 The attested changes are derived from the paper's own forms. A language contributes the number of
-morae its closed syllables may have and the side from which it fills an empty mora, and a word
-contributes the segment that is lost or becomes a glide. The derived form is the form the paper
-prints, whether or not it has a long segment.
+morae its closed syllables may have, the side from which it fills an empty mora, and the side of the
+syllable that takes in a mora whose own syllable is gone. A word contributes the segment that is
+lost or becomes a glide. The derived form is the outcome the paper prints, whether or not it has a
+long segment, and its syllables have as many morae as those of the source.
 
 ## Implementation notes
 
-Every step of a derivation adds or removes lines and leaves the tiers as they are, so the number of
-morae is the same throughout by construction. A lost segment stays on its tier with no line.
-The paper leaves the side of filling to each language, the preceding vowel in Latin and the
-following consonant in Ilokano.
+Every step of a derivation adds or removes lines and leaves the tiers as they are, so the morae on
+the tier are the same throughout by construction. That the syllables still have them all at the end
+is a theorem. A lost segment, and a syllable that has lost its nucleus, stay on their tiers without
+lines. The nucleus is read off the form before the change, as the first segment on the morae of the
+syllable.
 
 Segments are the letters of the paper's transcription, so that a derived form is compared with the
 word as printed, less its stress, hyphens and syllable breaks. The features of segments play no
 role.
 
 In the paper a consonant before the vowel is linked to the syllable and one after it to a mora, so
-the segments linked to a syllable directly are its onset. That they precede the rhyme is a condition
-on forms here and not part of No Crossing, since an account that links a coda to the syllable does
-not share it. It is what makes the deletion of a syllable without a vowel necessary in Middle
-English: the stranded mora of *ta.lə* is closed to the vowel of *ta* while *l* is the onset of its
-syllable.
+the segments linked to a syllable directly are its onset. That they precede the rhyme is assumed
+here as a condition on forms. The paper does not state it, and it is not part of No Crossing, since
+an account that links a coda to the syllable does not share it. It is what makes the deletion of a
+syllable without a nucleus necessary in Middle English: the stranded mora of *ta.lə* is closed to
+the vowel of *ta* while *l* is the onset of its syllable.
 
-The division of a word into syllables is given, and so are the consonants that become an onset
-after the change: the *d* of Greek *oːdos* and the consonant and glide of Ilokano *baggyen*. The
-paper's syllabification yields both. The other consonants left without a syllable join the last
-mora.
+A segment without any line cannot lengthen. The paper derives this from the maximality of
+syllabification, by which the mora of *ta.lə* is filled before *l* finds a place.
 
-The rows not derived are the Ilokano ones where a geminate is trimmed or does not arise, the two
-stages of German without loss, and the two schematic rows for unattested changes, which the
-asymmetries cover.
+The paper draws the line from a syllable to a stray mora together with the line that fills the mora.
+Here it comes first, before onsets are formed. A mora joins the syllable after it only if that
+syllable has no onset, for the reason that keeps *ə.la* from becoming *laː*. So *tia* becomes
+*tyaː*, with *t* and *y* made an onset afterwards; the paper gives this case without a derivation.
+The side of this syllable is recorded only for the languages where the paper has such a mora.
+
+The division of a word into syllables is given, and so are the consonants that become an onset after
+the change: the *d* of Greek *oːdos* and the consonant and glide of Ilokano *luttwen*. The paper's
+syllabification yields both. The other consonants left without a syllable join the last mora.
+
+Where the paper prints two outcomes for Ilokano, the one derived is the form with a geminate, which
+it describes as the usual one after obstruents. The rows not derived are the Ilokano ones where a
+geminate is trimmed or does not arise, the two stages of German without loss, and the two schematic
+rows for unattested changes, which the asymmetries cover.
 
 ## TODO
 
@@ -83,9 +94,16 @@ variable {α : Type u} (X : MoraicForm α)
 /-- The loss of segment `i`, which removes its lines. -/
 def lose (i : ℕ) : MoraicForm α := X.detach .segment (· = i)
 
-/-- (23): a syllable none of whose morae has a segment loses its lines. -/
-def parasiticDelinking : MoraicForm α :=
-  X.detach .syllable fun s ↦ ∀ m ∈ moraeOf X s, moraSpan X m = ∅
+/-- The segments on the morae of syllable `s`. -/
+def rhyme (s : ℕ) : Finset ℕ := (moraeOf X s).biUnion (moraSpan X)
+
+/-- The nucleus of a syllable is the first segment on its morae. -/
+def IsNucleus (s i : ℕ) : Prop := i ∈ rhyme X s ∧ ∀ j ∈ rhyme X s, i ≤ j
+
+instance (s i : ℕ) : Decidable (IsNucleus X s i) := by unfold IsNucleus; infer_instance
+
+/-- (23): a syllable whose nucleus is segment `i` loses its lines. -/
+def parasiticDelinking (i : ℕ) : MoraicForm α := X.detach .syllable (IsNucleus X · i)
 
 /-- The length of segment `i`, its number of lines. -/
 def length (i : ℕ) : ℕ :=
@@ -218,7 +236,7 @@ theorem weight_persian :
 
 /-- The form *ə.la* after the loss of its first vowel. -/
 def la : MoraicForm Char :=
-  parasiticDelinking (lose (syllable 2 [] 'ə' 1 [] * syllable 2 ['l'] 'a' 1 []) 0)
+  lose (parasiticDelinking (syllable 2 [] 'ə' 1 [] * syllable 2 ['l'] 'a' 1 []) 0) 0
 
 -- (56), (66): only the consonant lengthens
 theorem la_canLengthen : ∀ j < 3, CanLengthen la 0 j ↔ j = 1 := by decide
@@ -229,33 +247,33 @@ theorem la_noCrossing : (la.addLine .mora .segment 0 2).NoCrossing := by decide
 
 /-- The form *tal.pə* after the loss of its last vowel. -/
 def talp : MoraicForm Char :=
-  parasiticDelinking (lose (syllable 2 ['t'] 'a' 1 ['l'] * syllable 2 ['p'] 'ə' 1 []) 4)
+  lose (parasiticDelinking (syllable 2 ['t'] 'a' 1 ['l'] * syllable 2 ['p'] 'ə' 1 []) 4) 4
 
 -- (68): the consonant could lengthen and the vowel could not
 theorem talp_canLengthen : ∀ j < 5, CanLengthen talp 2 j ↔ j = 2 := by decide
 
-/-- The form *ta.lə* after the loss of its last vowel. -/
-def tal : MoraicForm Char :=
-  lose (syllable 2 ['t'] 'a' 1 [] * syllable 2 ['l'] 'ə' 1 []) 3
+/-- The form *ta.lə*. -/
+def tale : MoraicForm Char := syllable 2 ['t'] 'a' 1 [] * syllable 2 ['l'] 'ə' 1 []
 
--- (24)–(25): nothing lengthens until the second syllable is gone, and then the vowel does
-theorem tal_canLengthen : (∀ j < 4, ¬ CanLengthen tal 1 j) ∧
-    ∀ j < 4, CanLengthen (parasiticDelinking tal) 1 j ↔ j = 1 := by decide
+-- (24)–(25): when the last vowel is lost, nothing lengthens unless its syllable is lost too, and
+-- then the first vowel does
+theorem tale_canLengthen : (∀ j < 4, ¬ CanLengthen (lose tale 3) 1 j) ∧
+    ∀ j < 4, CanLengthen (lose (parasiticDelinking tale 3) 3) 1 j ↔ j = 1 := by decide
 
 /-! ### Derivations -/
 
-/-- The side from which a language fills an empty mora. -/
+/-- A side of a mora. -/
 inductive Side
   | left | right
 
-/-- The side of each language: the following consonant in Ilokano and Luganda, and the preceding
-vowel in the others. -/
-def side (l : Glottocode) : Side :=
-  if l = "ilok1237" ∨ l = "gand1255" then .right else .left
-
-/-- The greatest number of morae that a coda gives a syllable: three in Proto-Germanic, two in the
-others. -/
-def limit (l : Glottocode) : ℕ := if l = "germ1287" then 3 else 2
+/-- The part of the syllabification of a language that matters here. -/
+structure Syllabification where
+  /-- The greatest number of morae that a coda gives a syllable. -/
+  limit : ℕ
+  /-- The side from which an empty mora is filled. -/
+  filler : Side
+  /-- The side of the syllable that takes in a mora without one, where the paper has a case. -/
+  host : Option Side := none
 
 /-- A change to a segment: its loss, or its change into a glide, which removes it from its mora. -/
 inductive Change
@@ -273,27 +291,63 @@ def Change.lost : Change → Option ℕ
 
 /-- A word with its change. -/
 structure Derivation where
+  /-- The syllabification of the language. -/
+  language : Syllabification
   /-- The syllables: onset, nucleus, morae of the nucleus, coda. -/
   word : List (List Char × Char × ℕ × List Char)
   /-- The change. -/
   change : Change
   /-- The syllables and segments of the onsets formed after the change. -/
   onsets : List (ℕ × ℕ) := []
+  /-- The place of the form before the change among the printed words. -/
+  source : ℕ := 0
+  /-- The place of the form after the change among the printed words. -/
+  outcome : ℕ := 1
 
 /-- The form before the change. -/
-def Derivation.input (D : Derivation) (l : Glottocode) : MoraicForm Char :=
-  (D.word.map fun (o, v, n, c) ↦ syllable (limit l) o v n c).prod
+def Derivation.input (D : Derivation) : MoraicForm Char :=
+  (D.word.map fun (o, v, n, c) ↦ syllable D.language.limit o v n c).prod
 
-/-- The segments that can lengthen into mora `m`. -/
-def targets (X : MoraicForm Char) (m : ℕ) : List ℕ :=
-  (List.range (X.word .segment).length).filter (CanLengthen X m ·)
+/-- The first mora without a segment. -/
+def emptyMora (X : MoraicForm Char) : Option ℕ :=
+  (List.range (X.word .mora).length).find? (· ∈ stranded X)
 
-/-- Compensatory lengthening: the first stranded mora is filled from the given side. -/
-def fill (X : MoraicForm Char) (d : Side) : MoraicForm Char :=
-  (((List.range (X.word .mora).length).find? (· ∈ stranded X)).bind fun m ↦
-    (match d with
-      | .left => (targets X m).head?
-      | .right => (targets X m).getLast?).map (X.addLine .mora .segment m)).getD X
+/-- The syllable that takes in mora `m` from the given side: the last syllable before the mora, or
+the first after it if that syllable has no onset, since the line to the mora would cross the line
+to the onset. A mora that has a syllable stays in it. -/
+def host (X : MoraicForm Char) (d : Side) (m : ℕ) : Option ℕ :=
+  let syllables := List.range (X.word .syllable).length
+  if ∃ s ∈ syllables, X.Link .syllable .mora s m then none else
+  match d with
+  | .left => (syllables.filter fun s ↦ Precedes X (.syllable, s) (.mora, m)).getLast?
+  | .right => (syllables.find? fun s ↦ Precedes X (.mora, m) (.syllable, s)).filter fun s ↦
+      ∀ i ∈ List.range (X.word .segment).length, ¬ X.Link .syllable .segment s i
+
+/-- The empty mora joins the syllable on the given side, if that syllable can take it in. -/
+def joinHost (X : MoraicForm Char) (d : Side) : MoraicForm Char :=
+  ((emptyMora X).bind fun m ↦ (host X d m).map (X.addLine .syllable .mora · m)).getD X
+
+/-- Segment `i` lies on the given side of mora `m`: it is on an earlier mora, or it is on a later
+mora or in the onset of a later syllable. -/
+def Beside (X : MoraicForm Char) (m i : ℕ) : Side → Prop
+  | .left => ∃ n ∈ List.range m, X.Link .mora .segment n i
+  | .right => (∃ n ∈ List.range (X.word .mora).length, m < n ∧ X.Link .mora .segment n i) ∨
+      ∃ s ∈ List.range (X.word .syllable).length,
+        X.Link .syllable .segment s i ∧ Precedes X (.mora, m) (.syllable, s)
+
+instance (X : MoraicForm Char) (m i : ℕ) (d : Side) : Decidable (Beside X m i d) := by
+  cases d <;> unfold Beside <;> infer_instance
+
+-- (66): the stray mora of *ə.la* cannot join the following syllable, which has an onset
+theorem host_la : host la .right 0 = none := by decide
+
+/-- Compensatory lengthening: the empty mora, if there is one, is filled by a segment on the given
+side that can lengthen into it. There is no result when no segment can. -/
+def fill (X : MoraicForm Char) (d : Side) : Option (MoraicForm Char) :=
+  match emptyMora X with
+  | none => some X
+  | some m => ((List.range (X.word .segment).length).find? fun i ↦
+      Beside X m i d ∧ CanLengthen X m i).map (X.addLine .mora .segment m)
 
 /-- Segment `i` becomes part of the onset of syllable `s`. -/
 def toOnset (X : MoraicForm Char) (p : ℕ × ℕ) : MoraicForm Char :=
@@ -304,11 +358,14 @@ def adjoin (X : MoraicForm Char) (lost : Option ℕ) : MoraicForm Char :=
   ((List.range (X.word .segment).length).filter fun i ↦ length X i = 0 ∧ some i ≠ lost).foldl
     (fun Y ↦ Y.addLine .mora .segment ((X.word .mora).length - 1)) X
 
-/-- The form after the change: the syllable that lost its nucleus loses its lines, onsets are
-formed, the stranded mora is filled, and the remaining segments are adjoined. -/
-def Derivation.output (D : Derivation) (l : Glottocode) : MoraicForm Char :=
-  adjoin (fill (D.onsets.foldl toOnset (parasiticDelinking
-    (lose (D.input l) D.change.segment))) (side l)) D.change.lost
+/-- The form after the change, if the empty mora can be filled. The syllable that loses its nucleus
+loses its lines, its mora joins a neighbouring syllable, onsets are formed, the mora is filled, and
+the remaining segments are adjoined. -/
+def Derivation.output (D : Derivation) : Option (MoraicForm Char) :=
+  let i := D.change.segment
+  let X := lose (parasiticDelinking D.input i) i
+  let Y := D.language.host.elim X (joinHost X)
+  (fill (D.onsets.foldl toOnset Y) D.language.filler).map (adjoin · D.change.lost)
 
 /-- The letter of a high or mid vowel that has become a glide. -/
 def glide : Char → Char
@@ -334,41 +391,112 @@ def read (w : List Char) : List (Char × ℕ) :=
     | (d, n) :: r => if c = 'ː' ∨ c = d then (d, n + 1) :: r else (c, 1) :: acc
     | [] => [(c, 1)]).reverse
 
+-- §3: coda consonants bear a mora in Latin, and an empty mora is filled by the preceding vowel,
+-- as in most dialects of Greek
+def latin : Syllabification := { limit := 2, filler := .left }
+def greek : Syllabification := { limit := 2, filler := .left }
+-- (24)–(26)
+def middleEnglish : Syllabification := { limit := 2, filler := .left, host := some .left }
+-- (38)–(40)
+def ilokano : Syllabification := { limit := 2, filler := .right, host := some .left }
+-- (46)
+def english : Syllabification := { limit := 2, filler := .left, host := some .left }
+-- (50): the mora of the glide stays with the vowel after it
+def bantu : Syllabification := { limit := 2, filler := .right, host := some .right }
+-- (55a)
+def luganda : Syllabification := { limit := 2, filler := .right }
+def turkish : Syllabification := { limit := 2, filler := .left }
+-- (73): two morae at most, against three in (74) and (77)
+def komi : Syllabification := { limit := 2, filler := .left }
+def germanic : Syllabification := { limit := 3, filler := .left }
+def lowGerman : Syllabification := { limit := 3, filler := .left, host := some .left }
+
 /-- The derivation of each example, if it has one. -/
 def derivation : Examples.Example → Option Derivation
-  | .ex12b1 => some ⟨[(['k'], 'a', 1, ['s']), (['n'], 'u', 1, ['s'])], .loss 2, []⟩
-  | .ex12b2 => some ⟨[(['k'], 'o', 1, ['s']), (['m'], 'i', 1, ['s'])], .loss 2, []⟩
-  | .ex12b3 => some ⟨[(['f'], 'i', 1, []), (['d'], 'e', 1, ['s']), (['l'], 'i', 1, []),
-      ([], 'a', 1, [])], .loss 4, []⟩
-  | .ex14a => some ⟨[(['s', 'm'], 'e', 1, []), (['r'], 'e', 1, []), ([], 'o', 2, [])], .loss 0, []⟩
-  | .ex14b => some ⟨[(['s', 'n'], 'u', 1, []), (['r'], 'u', 1, ['s'])], .loss 0, []⟩
-  | .ex14c => some ⟨[(['s', 'l'], 'u', 2, []), (['b', 'r'], 'i', 1, []), (['k'], 'u', 1, ['s'])],
-      .loss 0, []⟩
-  | .ex19a => some ⟨[(['w'], 'o', 1, ['i']), (['k'], 'o', 1, ['s'])], .loss 0, []⟩
-  | .ex19b => some ⟨[(['n'], 'e', 1, []), (['w'], 'o', 1, ['s'])], .loss 2, []⟩
-  | .ex19c => some ⟨[([], 'o', 1, ['d']), (['w'], 'o', 1, ['s'])], .loss 2, [(1, 1)]⟩
-  | .tale => some ⟨[(['t'], 'a', 1, []), (['l'], 'ə', 1, [])], .loss 3, []⟩
-  | .ex27a1 => some ⟨[(['l'], 'u', 1, []), (['t'], 'o', 1, []), ([], 'e', 1, ['n'])], .glide 3,
-      [(2, 2), (2, 3)]⟩
-  | .ex27a4 => some ⟨[(['b'], 'a', 1, []), (['g'], 'i', 1, []), ([], 'e', 1, ['n'])], .glide 3,
-      [(2, 2), (2, 3)]⟩
-  | .ex46 => some ⟨[(['p'], 'a', 1, []), (['s'], 'i', 1, []), ([], 'ə', 1, ['n', 's'])], .glide 3,
-      [(2, 2), (2, 3)]⟩
-  | .ex55a => some ⟨[([], 'a', 1, ['i']), (['k'], 'a', 1, [])], .loss 1, []⟩
-  | .turkish1 => some ⟨[(['s'], 'a', 1, ['v']), (['m'], 'a', 1, ['k'])], .loss 2, []⟩
-  | .turkish2 => some ⟨[(['d'], 'a', 1, []), (['v'], 'u', 1, ['l'])], .loss 2, []⟩
-  | .ex73a => some ⟨[(['s'], 'u', 1, ['l']), (['t'], 'a', 1, []), (['l'], 'i', 1, [])], .loss 2, []⟩
-  | .ex73b => some ⟨[(['s'], 'u', 1, ['l', 't']), (['n'], 'ɨ', 1, [])], .loss 2, []⟩
-  | .ex74 => some ⟨[(['θ'], 'a', 1, ['ŋ', 'x']), (['t'], 'a', 1, [])], .loss 2, []⟩
-  | .ex76c => some ⟨[(['s', 'p', 'r'], 'e', 2, []), (['k'], 'ə', 1, [])], .loss 5, []⟩
+  | .ex12b1 => some
+      { language := latin, change := .loss 2,
+        word := [(['k'], 'a', 1, ['s']), (['n'], 'u', 1, ['s'])] }
+  | .ex12b2 => some
+      { language := latin, change := .loss 2,
+        word := [(['k'], 'o', 1, ['s']), (['m'], 'i', 1, ['s'])] }
+  | .ex12b3 => some
+      { language := latin, change := .loss 4,
+        word := [(['f'], 'i', 1, []), (['d'], 'e', 1, ['s']), (['l'], 'i', 1, []),
+          ([], 'a', 1, [])] }
+  | .ex14a => some
+      { language := latin, change := .loss 0,
+        word := [(['s', 'm'], 'e', 1, []), (['r'], 'e', 1, []), ([], 'o', 2, [])] }
+  | .ex14b => some
+      { language := latin, change := .loss 0,
+        word := [(['s', 'n'], 'u', 1, []), (['r'], 'u', 1, ['s'])] }
+  | .ex14c => some
+      { language := latin, change := .loss 0,
+        word := [(['s', 'l'], 'u', 2, []), (['b', 'r'], 'i', 1, []), (['k'], 'u', 1, ['s'])] }
+  | .ex19a => some
+      { language := greek, change := .loss 0,
+        word := [(['w'], 'o', 1, ['i']), (['k'], 'o', 1, ['s'])] }
+  | .ex19b => some
+      { language := greek, change := .loss 2,
+        word := [(['n'], 'e', 1, []), (['w'], 'o', 1, ['s'])] }
+  | .ex19c => some
+      { language := greek, change := .loss 2, onsets := [(1, 1)],
+        word := [([], 'o', 1, ['d']), (['w'], 'o', 1, ['s'])] }
+  | .tale => some
+      { language := middleEnglish, change := .loss 3,
+        word := [(['t'], 'a', 1, []), (['l'], 'ə', 1, [])] }
+  | .ex27a1 => some
+      { language := ilokano, change := .glide 3, onsets := [(2, 2), (2, 3)],
+        word := [(['l'], 'u', 1, []), (['t'], 'o', 1, []), ([], 'e', 1, ['n'])] }
+  | .ex27a4 => some
+      { language := ilokano, change := .glide 3, onsets := [(2, 2), (2, 3)],
+        word := [(['b'], 'a', 1, []), (['g'], 'i', 1, []), ([], 'e', 1, ['n'])] }
+  | .ex46 => some
+      { language := english, change := .glide 3, onsets := [(2, 2), (2, 3)],
+        word := [(['p'], 'a', 1, []), (['s'], 'i', 1, []), ([], 'ə', 1, ['n', 's'])] }
+  | .ex50 => some
+      { language := bantu, change := .glide 1, onsets := [(1, 0), (1, 1)],
+        word := [(['t'], 'i', 1, []), ([], 'a', 1, [])] }
+  | .ex55a => some
+      { language := luganda, change := .loss 1,
+        word := [([], 'a', 1, ['i']), (['k'], 'a', 1, [])] }
+  | .turkish1 => some
+      { language := turkish, change := .loss 2,
+        word := [(['s'], 'a', 1, ['v']), (['m'], 'a', 1, ['k'])] }
+  | .turkish2 => some
+      { language := turkish, change := .loss 2,
+        word := [(['d'], 'a', 1, []), (['v'], 'u', 1, ['l'])] }
+  | .ex73a => some
+      { language := komi, change := .loss 2,
+        word := [(['s'], 'u', 1, ['l']), (['t'], 'a', 1, []), (['l'], 'i', 1, [])] }
+  | .ex73b => some
+      { language := komi, change := .loss 2,
+        word := [(['s'], 'u', 1, ['l', 't']), (['n'], 'ɨ', 1, [])] }
+  | .ex74 => some
+      { language := germanic, change := .loss 2,
+        word := [(['θ'], 'a', 1, ['ŋ', 'x']), (['t'], 'a', 1, [])] }
+  | .ex76c => some
+      { language := lowGerman, change := .loss 5, source := 1, outcome := 2,
+        word := [(['s', 'p', 'r'], 'e', 2, []), (['k'], 'ə', 1, [])] }
   | .ex27b1 | .ex27c2 | .ex27d1 | .ex28 | .ex42 | .ex57 | .ex61 | .ex76a | .ex76b => none
 
-/-- The form derived for an example is a form the paper prints for it, and its input begins with
-one. -/
-theorem output_mem_printed (x : Examples.Example) : ∀ D ∈ derivation x,
-    surface (D.output x.datum.language) (some D.change) ∈
-        x.datum.glossedWords.map (read ·.word) ∧
-      ∃ w ∈ x.datum.glossedWords, read w.word <+: surface (D.input x.datum.language) none := by
+/-- The form derived for each example is the outcome the paper prints, from the source it prints.
+In Ilokano the printed source is the stem, without the suffix. -/
+theorem surface_output (x : Examples.Example) : ∀ D ∈ derivation x,
+    D.output.map (surface · (some D.change)) =
+        (x.datum.glossedWords[D.outcome]?).map (read ·.word) ∧
+      ∃ w ∈ x.datum.glossedWords[D.source]?, read w.word <+: surface D.input none := by
+  cases x <;> decide
+
+-- (26), (77): the filled mora belongs to the first syllable, and the second has no morae left
+theorem weights_output : [Examples.Example.tale, .ex76c].map (fun x ↦
+    ((derivation x).bind (·.output)).map fun X ↦ (weights X).toList) =
+      [some [2, 0], some [3, 0]] := by
+  decide
+
+/-- (64), Moraic Conservation: the syllables of the form derived have as many morae in all as those
+of its source. -/
+theorem sum_weights_output (x : Examples.Example) : ∀ D ∈ derivation x,
+    D.output.map (fun X ↦ (weights X).toList.sum) = some (weights D.input).toList.sum := by
   cases x <;> decide
 
 end Hayes1989

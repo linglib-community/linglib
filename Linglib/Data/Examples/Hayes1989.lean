@@ -268,6 +268,20 @@ def ex46 : Datum :=
     readings := []
     paperFeatures := [("section", "4.3.2"), ("type", "glide formation")] }
 
+def ex50 : Datum :=
+  { id := "hayes1989_ex50"
+    source := ⟨"hayes-1989", "(50)"⟩
+    reportedIn := none
+    language := ""
+    primaryText := "tia > tyaː"
+    glossedTokens := [("tia", ""), ("tyaː", "")]
+    glossedWords := [⟨['t', 'i', 'a'], [], [⟨['t', 'i', 'a'], [], none⟩]⟩, ⟨['t', 'y', 'a', 'ː'], [], [⟨['t', 'y', 'a', 'ː'], [], none⟩]⟩]
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("section", "5.1.3"), ("type", "glide formation")] }
+
 def ex55a : Datum :=
   { id := "hayes1989_ex55a"
     source := ⟨"hayes-1989", "(55a)"⟩
@@ -348,7 +362,7 @@ def ex73a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "7"), ("type", "vowel loss")] }
+    paperFeatures := [("section", "7"), ("type", "classical")] }
 
 def ex73b : Datum :=
   { id := "hayes1989_ex73b"
@@ -420,7 +434,7 @@ def ex76c : Datum :=
     readings := []
     paperFeatures := [("section", "7"), ("length", "Vːː"), ("type", "vowel loss")] }
 
-def all : List Datum := [ex12b1, ex12b2, ex12b3, ex14a, ex14b, ex14c, ex19a, ex19b, ex19c, tale, ex27a1, ex27a4, ex27b1, ex27c2, ex27d1, ex28, ex42, ex46, ex55a, ex57, turkish1, turkish2, ex61, ex73a, ex73b, ex74, ex76a, ex76b, ex76c]
+def all : List Datum := [ex12b1, ex12b2, ex12b3, ex14a, ex14b, ex14c, ex19a, ex19b, ex19c, tale, ex27a1, ex27a4, ex27b1, ex27c2, ex27d1, ex28, ex42, ex46, ex50, ex55a, ex57, turkish1, turkish2, ex61, ex73a, ex73b, ex74, ex76a, ex76b, ex76c]
 
 /-- The examples of the file. -/
 inductive Example where
@@ -442,6 +456,7 @@ inductive Example where
   | ex28
   | ex42
   | ex46
+  | ex50
   | ex55a
   | ex57
   | turkish1
@@ -458,8 +473,8 @@ inductive Example where
 /-- Every example of the file, in its order. -/
 def Example.all : List Example :=
   [.ex12b1, .ex12b2, .ex12b3, .ex14a, .ex14b, .ex14c, .ex19a, .ex19b, .ex19c, .tale, .ex27a1,
-    .ex27a4, .ex27b1, .ex27c2, .ex27d1, .ex28, .ex42, .ex46, .ex55a, .ex57, .turkish1, .turkish2,
-    .ex61, .ex73a, .ex73b, .ex74, .ex76a, .ex76b, .ex76c]
+    .ex27a4, .ex27b1, .ex27c2, .ex27d1, .ex28, .ex42, .ex46, .ex50, .ex55a, .ex57, .turkish1,
+    .turkish2, .ex61, .ex73a, .ex73b, .ex74, .ex76a, .ex76b, .ex76c]
 
 /-- The row of an example. -/
 def Example.datum : Example → Datum
@@ -481,6 +496,7 @@ def Example.datum : Example → Datum
   | .ex28 => _root_.Hayes1989.Examples.ex28
   | .ex42 => _root_.Hayes1989.Examples.ex42
   | .ex46 => _root_.Hayes1989.Examples.ex46
+  | .ex50 => _root_.Hayes1989.Examples.ex50
   | .ex55a => _root_.Hayes1989.Examples.ex55a
   | .ex57 => _root_.Hayes1989.Examples.ex57
   | .turkish1 => _root_.Hayes1989.Examples.turkish1
