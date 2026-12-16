@@ -6,15 +6,15 @@ public import Linglib.Semantics.Degree.Quantifier
 /-!
 # Degree negation and its scope
 
-The degree word *little* negates a degree property: *`d` little* holds of a set of degrees `P`
-when `d ∉ P`, so that abstracting over `d` gives the complement `Pᶜ`. Of the degrees `Set.Iic a`
-that an object measuring `a` reaches it leaves `Set.Ioi a`, the degrees it falls short of. *Less* is
-the comparative of *little*.
+The degree word *little* is a negation: *`d` little* holds of a set of degrees `P` when `d ∉ P`, so
+that abstracting over `d` gives the complement `Pᶜ`. Of the degrees `Set.Iic a` that an object
+measuring `a` reaches it leaves `Set.Ioi a`, the degrees it falls short of. *Less* is the
+comparative of *little*.
 
 Under a quantifier `Q` in the than-clause the negation applies to the degrees at which `Q` holds,
-above `Q`, or to the degree property of each entity, below it. Above, it can as well be in the
-degree phrase, and the comparative is the negative one. A negation below a quantifier is a negation
-above its dual, so the two coincide under a quantifier that is its own dual, as an individual is.
+above `Q`, or to the set of degrees of each entity, below it. Above, it can as well be in the degree
+phrase, and the comparative is the negative one. A negation below a quantifier is a negation above
+its dual, so the two coincide under a quantifier that is its own dual, as an individual is.
 
 Above a monotone quantifier the comparative of a subject measuring `c` says that `Q` holds of the
 entities measuring at least `e` for some `e` above `c`. On a complete scale that puts `c` below the

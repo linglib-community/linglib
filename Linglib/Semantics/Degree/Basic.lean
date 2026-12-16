@@ -5,14 +5,14 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.UpperLower.Basic
 
 /-!
-# Degree properties
+# Sets of degrees
 
-The degree property of an individual, a property of degrees, is the set of degrees to which a
-gradable predicate holds of it. A mountain 4,000 m high is 3,000 m high too, so the degree property
-of what measures `a` is the set `Set.Iic a` of the degrees up to `a`, and a measure `μ : α → D`
-gives the family of degree properties `Set.Iic ∘ μ`. In general a family is any `P : α → Set D`.
+The degrees to which a gradable predicate holds of an individual form a set. A mountain 4,000 m high
+is 3,000 m high too, so *high* holds of it to every degree up to 4,000 m, and a measure `μ : α → D`
+gives each individual `x` the set of degrees `Set.Iic (μ x)`. In general a predicate gives each
+individual `x` some set of degrees `P x`, for `P : α → Set D`.
 
-An extent is a degree property closed in one direction. A positive extent is a lower set, as the
+An extent is a set of degrees closed in one direction. A positive extent is a lower set, as the
 degrees an individual reaches are, and a negative extent is an upper set, as the degrees it falls
 short of are. The negative polarity acts on sets by complement and the complement of an upper set is
 a lower set, so `s` is an extent of polarity `p` when `p • s` is a lower set. On a linear scale a

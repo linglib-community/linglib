@@ -9,11 +9,11 @@ public import Linglib.Semantics.Focus.Particles
 
 *John climbed the highest mountain* may compare mountains, on its absolute reading, or climbers, on
 its comparative reading. Heim weighs two accounts of the second. Both use one entry for *-est*,
-which holds of `x`, a degree property and a comparison class when `x` has the property to some
-degree to which nothing else in the class has it. On the in-situ theory *-est* stays inside the
-definite description and the context supplies the class of mountains climbed by the people compared.
-On the movement theory the description is indefinite and *-est* applies to the climbers, over the
-degrees `d` such that `y` climbed a mountain `d` high.
+which holds of `x`, a gradable predicate and a comparison class when the predicate holds of `x` to
+some degree to which it holds of nothing else in the class. On the in-situ theory *-est* stays
+inside the definite description and the context supplies the class of mountains climbed by the
+people compared. On the movement theory the description is indefinite and *-est* applies to the
+climbers, over the degrees `d` such that `y` climbed a mountain `d` high.
 
 The moved superlative says that John climbed a mountain higher than every mountain anybody else
 climbed. If John climbed the highest of the mountains climbed, the in-situ reading is true, and the
@@ -27,13 +27,13 @@ John and Bill each name a height, with no mountain in mind. Moved above *want*, 
 heights wanted. The reading on which John wants to outclimb the others is false in the same
 situation, and there is no mountain that John wants to climb.
 
-Last, Heim turns to an entry with no argument for an individual: *-est* holds of a degree property
-and a class of such properties when the property has a degree that no other in the class has. This
-is the first entry with the degree properties themselves for individuals. The two agree when no two
-individuals compared have the same degree property. Properties identified with their sets of degrees
-do not meet that condition when two people are equally tall, and *John is tallest* then says only
-that nobody is taller than John. With properties of worlds and degrees it is enough that the two
-differ in height at some world.
+Last, Heim turns to an entry with no argument for an individual: *-est* holds of a property of
+degrees and a class of such properties when the property has a degree that no other in the class
+has. This is the first entry with the properties themselves for individuals. The two agree when no
+two individuals compared have the same property. Properties identified with their sets of degrees do
+not meet that condition when two people are equally tall, and *John is tallest* then says only that
+nobody is taller than John. With properties of worlds and degrees it is enough that the two differ
+in height at some world.
 
 ## Implementation notes
 
@@ -201,22 +201,22 @@ theorem superlative_iff_exists_only (hx : x ∈ C) :
   simp only [Superlative, Focus.only_eq_true_iff, Focus.mem_atLeast, Focus.mem_atMost]
   grind
 
-/-- (67): the entry (65), which is the first entry with degree properties for individuals, agrees
-with it when nobody else compared has the degree property of `x`. -/
+/-- (67): the entry (65), which is the first entry with sets of degrees for individuals, agrees with
+it when nobody else compared has the same degrees as `x`. -/
 theorem superlative_id_iff (h : ∀ y ∈ C, P y = P x → y = x) :
     Superlative id (P '' C) (P x) ↔ Superlative P C x :=
   superlative_image h
 
-/-- With degree properties identified with sets of degrees, the entry (65) says of a measure only
-that nothing in the class measures above `x`. -/
+/-- With properties identified with sets of degrees, the entry (65) says of a measure only that
+nothing in the class measures above `x`. -/
 theorem superlative_id_Iic_iff [LinearOrder D] {μ : α → D} :
     Superlative id ((Iic ∘ μ) '' C) (Iic (μ x)) ↔ ∀ y ∈ C, μ y ≤ μ x := by
   refine ⟨fun ⟨d, hd, h⟩ y hy ↦ le_of_not_gt fun hlt ↦ ?_, fun h ↦ ⟨μ x, le_refl (μ x), ?_⟩⟩
   · exact h _ (mem_image_of_mem _ hy) (Iic_injective.ne hlt.ne') (le_trans (mem_Iic.1 hd) hlt.le)
   · exact forall_mem_image.2 fun y hy hne hle ↦ hne (congrArg Iic ((h y hy).antisymm hle))
 
-/-- With degree properties as relations between worlds and degrees, the entry (65) agrees with the
-first at a world `w` when everybody else compared differs from `x` in degrees at some world. -/
+/-- With properties as relations between worlds and degrees, the entry (65) agrees with the first at
+a world `w` when everybody else compared differs from `x` in degrees at some world. -/
 theorem superlative_slice_iff {P : α → Set (W × D)} (w : W) (h : ∀ y ∈ C, P y = P x → y = x) :
     Superlative (fun Q : Set (W × D) ↦ {d | (w, d) ∈ Q}) (P '' C) (P x) ↔
       Superlative (fun y ↦ {d | (w, d) ∈ P y}) C x :=

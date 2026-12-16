@@ -7,16 +7,16 @@ public import Mathlib.Algebra.Order.Group.Defs
 /-!
 # Heim 2006: *little*
 
-The degree word *little* is a negation of degree properties, and a gradable predicate holds of
-the degrees its argument reaches, so *we grow `d` little* holds of the degrees above our growth.
-Under a modal the negation takes scope below it or above it. With `A` the accessible worlds and
-`μ` the measure in each, the degrees of *can … little* are
+The degree word *little* is a negation of sets of degrees, and a gradable predicate holds of the
+degrees its argument reaches, so *we grow `d` little* holds of the degrees above our growth. Under a
+modal the negation takes scope below it or above it. With `A` the accessible worlds and `μ` the
+measure in each, the degrees of *can … little* are
 `scopeDegrees (Det.some A) (fun v ↦ (Iic (μ v))ᶜ)`, those above the least measure
 (`scopeDegrees_some_compl_of_isLeast`), and the degrees of *little can …* are
 `(scopeDegrees (Det.some A) (Iic ∘ μ))ᶜ`, those above the greatest
 (`compl_scopeDegrees_some_of_isGreatest`).
 
-*very* says that a delineation interval `L` is included in the degree property. Over *little* over
+*very* says that a delineation interval `L` is included in the subject's degrees. Over *little* over
 *can* that is a necessity, `L ⊆ (Iic (μ v))ᶜ` at every accessible world
 (`subset_compl_scopeDegrees_some_iff`), and under *can* a possibility.
 

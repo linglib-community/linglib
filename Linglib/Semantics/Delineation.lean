@@ -3,7 +3,6 @@ module
 public import Linglib.Core.Order.Chain
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Logic.Trivalent.Supervaluation
-public import Linglib.Semantics.Degree.Comparative
 public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Order.UpperLower.CompleteLattice
@@ -58,8 +57,8 @@ standard, with a measure that represents the comparative.
   `Delineation.IsGapless.isMonotoneOn_iff_isChain_degree`: a gapless delineation meets the
   consistency constraint on a set of classes exactly when their positive extensions form a chain,
   and exactly when the degrees on them do.
-* `Delineation.IsGapless.outranks_iff_comparative`: under the consistency constraint the ordering
-  within a class is the comparative of degree semantics, strict inclusion, on the degrees.
+* `Delineation.IsGapless.outranks_iff_degree_ssubset`: under the consistency constraint the ordering
+  within a class is proper inclusion of degrees, the comparative of degree semantics.
 * `Delineation.IsGapless.total_preorder`, `Delineation.IsGapless.comparative_iff_preorder_lt`: a
   gapless delineation that meets the consistency constraint has a total equative, and Klein's
   comparative is its strict part.
@@ -520,12 +519,10 @@ theorem exists_mem_notMem_iff_degree_ssubset (hc : IsChain (· ⊆ ·) (Set.rang
     (hc.not_subset_iff_ssubset (Set.mem_range_self a) (Set.mem_range_self b))
 
 /-- On a gapless delineation under the consistency constraint, the ordering within a class is
-the comparative of degree semantics on the degrees on its subclasses. -/
-theorem IsGapless.outranks_iff_comparative (hd : d.IsGapless) (hm : d.IsMonotoneOn (𝒫 C)) :
-    d.Outranks C a b ↔
-      Polarity.Comparative .positive (d.degree (𝒫 C) b) (d.degree (𝒫 C) a) := by
-  rw [Polarity.comparative_positive,
-    ← exists_mem_notMem_iff_degree_ssubset (hd.isMonotoneOn_iff_isChain_degree.1 hm)]
+proper inclusion of the degrees on its subclasses, the comparative of degree semantics. -/
+theorem IsGapless.outranks_iff_degree_ssubset (hd : d.IsGapless) (hm : d.IsMonotoneOn (𝒫 C)) :
+    d.Outranks C a b ↔ d.degree (𝒫 C) b ⊂ d.degree (𝒫 C) a := by
+  rw [← exists_mem_notMem_iff_degree_ssubset (hd.isMonotoneOn_iff_isChain_degree.1 hm)]
   exact exists_congr fun X ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ hd.mem_neg_iff
 
 end Degree

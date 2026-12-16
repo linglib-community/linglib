@@ -15,12 +15,12 @@ the presupposition projects through the existential: *most students* presupposes
 students that do not overlap, and granting that of the semantics students does not make most of them
 diligent.
 
-A superlative with a comparison class needs its presupposition stated with care. If every member of
-the class has to have the degree property, as on Heim's entry, then the noun is true of the whole
-class and replacing it by another noun true of the class changes nothing, so the superlative is
-upward as well as downward entailing modulo presupposition. Singular definites are so too, and do
-not license *ever*. If only the thing compared and one other member have to have the property, the
-superlative is downward entailing modulo presupposition and not upward entailing.
+A superlative with a comparison class needs its presupposition stated with care. If the gradable
+predicate has to hold of every member of the class to some degree, as on Heim's entry, then the noun
+is true of the whole class and replacing it by another noun true of the class changes nothing, so
+the superlative is upward as well as downward entailing modulo presupposition. Singular definites
+are so too, and do not license *ever*. If it has to hold only of the thing compared and one other
+member, the superlative is downward entailing modulo presupposition and not upward entailing.
 
 ## Implementation notes
 
@@ -60,7 +60,7 @@ section Entries
 variable (C : Set α) (P : W → α → Set D) (x : α)
 
 /-- (37): *-est* presupposes that `x` is in the comparison class and that `x` and something else in
-the class have the degree property to some degree. -/
+the class have the property to some degree. -/
 noncomputable def est : W → Trivalent :=
   condEvent (fun w ↦ x ∈ C ∧ (P w x).Nonempty ∧ ∃ y ∈ C, y ≠ x ∧ (P w y).Nonempty)
     fun w ↦ Superlative (P w) C x
@@ -91,8 +91,8 @@ theorem heimEst_ne_undefined_iff : heimEst C P x w ≠ .undefined ↔
 
 end Entries
 
-/-- (4b): a gradable adjective with its noun has the degree property of the adjective, for the
-things the noun is true of. -/
+/-- (4b): a gradable adjective with its noun has the degrees of the adjective, for the things the
+noun is true of. -/
 def attributive (P : α → Set D) (N : W → Set α) (w : W) (y : α) : Set D := {d ∈ P y | y ∈ N w}
 
 variable {C : Set α} {P : α → Set D} {N : W → Set α} {x y : α} {w : W}

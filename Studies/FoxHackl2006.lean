@@ -15,15 +15,15 @@ public import Linglib.Logic.Modal.Basic
 
 This file formalizes Fox and Hackl's Universal Density of Measurement, the claim that the
 measurement scales of natural language semantics are dense, and the single mechanism it drives
-through scalar implicatures, *only*, degree questions and definite descriptions. Each maximizes
-a property of degrees with MAXinf, the most informative true degree, which is Dayal's strongest
-true answer of the degree property (`Question.IsStrongestTrueAnswer`), and the Constraint on
-Interval Maximization, `not_hasStrongestTrueAnswer_of_isNecessarilyOpen`, says this fails on a
-property that necessarily describes an open interval. *More than d* and *not … d* are such
-properties, so they carry no implicature, reject *only*, and make negative islands; a universal
-modal closes the interval (`hasStrongestTrueAnswer_box`) and an existential modal does not
-(`not_isGreatest_diamond`); at cardinality granularity *more than n* exhaustifies to
-*exactly n + 1* (`moreThan_exact_nat`).
+through scalar implicatures, *only*, degree questions and definite descriptions. Each maximizes a
+property of degrees with MAXinf, the most informative true degree, which is Dayal's strongest true
+answer of that property (`Question.IsStrongestTrueAnswer`), and the Constraint on Interval
+Maximization, `not_hasStrongestTrueAnswer_of_isNecessarilyOpen`, says this fails on a property that
+necessarily describes an open interval. *More than d* and *not … d* are such properties, so they
+carry no implicature, reject *only*, and make negative islands; a universal modal closes the
+interval (`hasStrongestTrueAnswer_box`) and an existential modal does not
+(`not_isGreatest_diamond`); at cardinality granularity *more than n* exhaustifies to *exactly n + 1*
+(`moreThan_exact_nat`).
 
 ## Implementation notes
 
