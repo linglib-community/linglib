@@ -9,6 +9,7 @@ public import Linglib.Semantics.Presupposition.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Superlative
+import Mathlib.Order.Interval.Set.Monotone
 
 /-!
 # Contexts from degree constructions
@@ -81,8 +82,8 @@ theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) :=
 
 /-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
-  fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative _ p.x fun _ _ _ ↦
-    (IsLowerSet.Iic _).total (IsLowerSet.Iic _)
+  fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
+    .mono (Set.range_comp_subset_range p.μ Set.Iic) monotone_Iic.isChain_range
 
 theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
   fun p ↦ isStrawsonDE_trivalentSuperlative _ p.x

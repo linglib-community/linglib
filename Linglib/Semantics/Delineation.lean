@@ -1,6 +1,8 @@
 module
 
+public import Linglib.Core.Order.Chain
 public import Linglib.Logic.Trivalent.Supervaluation
+public import Linglib.Semantics.Degree.Comparative
 public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Order.UpperLower.CompleteLattice
@@ -54,8 +56,8 @@ standard, with a measure that represents the comparative.
   `Delineation.IsGapless.isMonotoneOn_iff_isChain_degree`: a gapless delineation meets the
   consistency constraint on a set of classes exactly when their positive extensions form a chain,
   and exactly when the degrees on them do.
-* `Delineation.IsGapless.outranks_iff_degree_ssubset`: under the consistency constraint the
-  ordering within a class is the strict ordering of the degrees.
+* `Delineation.IsGapless.outranks_iff_comparative`: under the consistency constraint the ordering
+  within a class is the comparative of degree semantics, strict inclusion, on the degrees.
 * `Delineation.IsGapless.isMonotoneOn_iff_exists_ofStandard`,
   `Delineation.IsGapless.isMonotone_iff_exists_ofStandard`: a gapless delineation meets the
   consistency constraint exactly when it is the delineation of a measure into a linear order and
@@ -498,30 +500,23 @@ theorem exists_forall_eq_ofStandard_iff {D : Type*} [Preorder D] (m : E → D) :
 form a chain. -/
 theorem IsGapless.isMonotoneOn_iff_isChain_degree (hd : d.IsGapless) :
     d.IsMonotoneOn S ↔ IsChain (· ⊆ ·) (Set.range (d.degree S)) := by
-  rw [hd.eq_ofExtension, isMonotoneOn_ofExtension_iff, ← hd.eq_ofExtension]
-  refine ⟨?_, fun hc C₁ h₁ C₂ h₂ a b ha hb hb' ↦ ?_⟩
-  · rintro h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ -
-    by_contra hn
-    obtain ⟨hn₁, hn₂⟩ := not_or.1 hn
-    obtain ⟨X₁, h₁, ha, hb⟩ := not_degree_subset_degree_iff.1 hn₁
-    obtain ⟨X₂, h₂, hb', ha'⟩ := not_degree_subset_degree_iff.1 hn₂
-    exact ha' (h X₁ h₁ X₂ h₂ a b ha hb hb')
-  · rcases hc.total (Set.mem_range_self a) (Set.mem_range_self b) with h | h
-    exacts [absurd (h ⟨h₁, ha⟩).2 hb, (h ⟨h₂, hb'⟩).2]
+  rw [hd.eq_ofExtension, isMonotoneOn_ofExtension_iff_isChain, ← hd.eq_ofExtension]
+  exact isChain_image_iff_isChain_range
 
 /-- Where the degrees form a chain, some class of `S` puts `a` and not `b` in the positive
 extension exactly when the degree of `a` is strictly above the degree of `b`. -/
 theorem exists_mem_notMem_iff_degree_ssubset (hc : IsChain (· ⊆ ·) (Set.range (d.degree S))) :
-    (∃ X ∈ S, a ∈ d X ∧ b ∉ d X) ↔ d.degree S b ⊂ d.degree S a := by
-  rw [← not_degree_subset_degree_iff, Set.ssubset_def]
-  exact ⟨fun h ↦ ⟨(hc.total (Set.mem_range_self a) (Set.mem_range_self b)).resolve_left h, h⟩,
-    And.right⟩
+    (∃ X ∈ S, a ∈ d X ∧ b ∉ d X) ↔ d.degree S b ⊂ d.degree S a :=
+  not_degree_subset_degree_iff.symm.trans
+    (hc.not_subset_iff_ssubset (Set.mem_range_self a) (Set.mem_range_self b))
 
 /-- On a gapless delineation under the consistency constraint, the ordering within a class is
-the strict ordering of the degrees on its subclasses. -/
-theorem IsGapless.outranks_iff_degree_ssubset (hd : d.IsGapless) (hm : d.IsMonotoneOn (𝒫 C)) :
-    d.Outranks C a b ↔ d.degree (𝒫 C) b ⊂ d.degree (𝒫 C) a := by
-  rw [← exists_mem_notMem_iff_degree_ssubset (hd.isMonotoneOn_iff_isChain_degree.1 hm)]
+the comparative of degree semantics on the degrees on its subclasses. -/
+theorem IsGapless.outranks_iff_comparative (hd : d.IsGapless) (hm : d.IsMonotoneOn (𝒫 C)) :
+    d.Outranks C a b ↔
+      Polarity.Comparative .positive (d.degree (𝒫 C) b) (d.degree (𝒫 C) a) := by
+  rw [Polarity.comparative_positive,
+    ← exists_mem_notMem_iff_degree_ssubset (hd.isMonotoneOn_iff_isChain_degree.1 hm)]
   exact exists_congr fun X ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ hd.mem_neg_iff
 
 end Degree

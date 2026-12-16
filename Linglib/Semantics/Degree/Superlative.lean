@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Chain
 public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Presupposition.Strawson
 
@@ -49,8 +50,10 @@ and Strawson anti-additive over nested degree properties.
 
 ## Implementation notes
 
-Nestedness is the hypothesis `∀ y z, P y ⊆ P z ∨ P z ⊆ P y` on the family `P`, with no order on the
-degrees, and not downward closure on a linear scale, which implies it by `IsLowerSet.total`.
+Nestedness is the hypothesis that the degree properties form a chain under inclusion, with no order
+on the degrees, and not downward closure on a linear scale, which implies it by `IsLowerSet.total`.
+It is equivalent to the same condition on the sets of things that have the property to each degree,
+by `isChain_image_iff_isChain_range`.
 
 ## References
 
@@ -109,7 +112,7 @@ theorem superlative_restrict :
   grind
 
 section Nested
-variable (hP : ∀ y z, P y ⊆ P z ∨ P z ⊆ P y)
+variable (hP : IsChain (· ⊆ ·) (range P))
 include hP
 
 /-- Over nested degree properties the superlative is the comparative whose than-clause gives the
@@ -117,6 +120,7 @@ degrees to which something else in the class has the property. -/
 theorem superlative_iff_comparative :
     Superlative P C x ↔
       Polarity.Comparative .positive (scopeDegrees (Det.some (C \ {x})) P) (P x) := by
+  rw [isChain_range_iff] at hP
   rw [superlative_iff_not_subset, Polarity.comparative_positive, ssubset_iff_subset_not_subset,
     iff_and_self, scopeDegrees_some]
   exact fun h ↦ iUnion₂_subset fun y hy ↦
@@ -125,6 +129,7 @@ theorem superlative_iff_comparative :
 /-- Over nested degree properties the superlative is anti-additive in the comparison class. -/
 theorem superlative_union :
     Superlative P (C ∪ C') x ↔ Superlative P C x ∧ Superlative P C' x := by
+  rw [isChain_range_iff] at hP
   refine ⟨fun h ↦ ⟨superlative_anti P x subset_union_left h,
     superlative_anti P x subset_union_right h⟩, fun ⟨⟨d, hd, h⟩, ⟨e, he, h'⟩⟩ ↦ ?_⟩
   by_contra hn
@@ -138,6 +143,7 @@ theorem superlative_union :
 /-- A class has at most one superlative member over nested degree properties. -/
 theorem Superlative.unique (hxC : x ∈ C) (hyC : y ∈ C) (hx : Superlative P C x)
     (hy : Superlative P C y) : x = y := by
+  rw [isChain_range_iff] at hP
   by_contra hne
   obtain ⟨d, hd, h⟩ := hx
   obtain ⟨e, he, h'⟩ := hy
@@ -208,7 +214,7 @@ theorem isStrawsonDE_trivalentSuperlative : IsStrawsonDE (trivalentSuperlative P
 
 /-- Over nested degree properties the superlative is Strawson anti-additive in its comparison
 class. -/
-theorem isStrawsonAntiAdditive_trivalentSuperlative (hP : ∀ w y z, P w y ⊆ P w z ∨ P w z ⊆ P w y) :
+theorem isStrawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ ·) (range (P w))) :
     IsStrawsonAntiAdditive (trivalentSuperlative P · x) :=
   .of_map_sup (fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w)))
     fun _ _ ↦ condEvent_kLE
