@@ -13,30 +13,29 @@ vowel-final morph meets a vowel-initial one by elision, glide formation, merger,
 or epenthesis. A form has a hiatus at a position when that position and the next both hold vowels.
 
 Where a form records its syllables, two adjacent vowels are either in hiatus, as in [.ku.a.], or a
-diphthong, as in [.kua.]. The constraint NOHIATUS counts the first kind and NODIPH the second. The
-second vowel of a hiatus begins a syllable that has no onset, so a hiatus also violates ONSET, as
-does a vowel at the start of a word, which NOHIATUS allows.
+diphthong, as in [.kua.]. The constraint NOHIATUS counts the first kind and NODIPH the second. A
+string without syllables is read with every vowel beginning one, so that all its adjacent vowels
+are in hiatus.
 
 ## Main definitions
 
 * `Phonology.Hiatus.Free`: no two adjacent segments of a form are both vowels.
-* `Phonology.Hiatus.count`: the number of adjacent vowel pairs of a form.
 * `Phonology.Hiatus.At`: a form has a hiatus at a position.
 * `Phonology.Hiatus.noHiatus`, `Phonology.Hiatus.noDiph`: the constraints against hiatus and
   against diphthongs, on syllabified forms.
+* `Phonology.Hiatus.count`: NOHIATUS on a string in which every vowel begins a syllable.
 
 ## Main results
 
 * `Phonology.Hiatus.not_free_iff_exists_at`: a form is not free of hiatus exactly when it has a
   hiatus at some position.
-* `Phonology.Hiatus.noHiatus_add_noDiph`: the adjacent vowel pairs of a form are its violations of
-  NOHIATUS and of NODIPH.
-* `Phonology.Hiatus.noHiatus_le_onset`: ONSET is violated at least as often as NOHIATUS.
+* `Phonology.Hiatus.free_iff_count_eq_zero`: a form is free of hiatus exactly when it satisfies
+  NOHIATUS with every vowel beginning a syllable.
 
 ## Implementation notes
 
-`Hiatus.Free`, `Hiatus.count` and `Hiatus.At` read a string of segments without syllable
-boundaries, so they also take a diphthong for a hiatus.
+`Hiatus.Free`, `Hiatus.count` and `Hiatus.At` are for strings without syllable boundaries, so they
+also take a diphthong for a hiatus.
 
 ## References
 
@@ -53,15 +52,6 @@ open OptimalityTheory Prosody
 /-- A form is free of hiatus when no two adjacent segments are both vowels. -/
 abbrev Free (fm : List Segment) : Prop :=
   fm.IsChain fun a b ↦ ¬(a.IsVowel ∧ b.IsVowel)
-
-/-- `count fm` is the number of adjacent vowel pairs in the form, the violations of the markedness
-constraint against hiatus. Since a string has no syllable boundaries, it counts diphthongs too. -/
-abbrev count : Constraint (List Segment) :=
-  Constraint.ofForbiddenPairs fun a b ↦ a.IsVowel ∧ b.IsVowel
-
-/-- The categorical ban and the violation count agree. -/
-theorem free_iff_count_eq_zero (fm : List Segment) : Free fm ↔ count fm = 0 :=
-  Constraint.ofForbiddenPairs_eq_zero_iff.symm
 
 /-! ### Hiatus at a position -/
 
@@ -120,31 +110,14 @@ def noDiph : Constraint (List SyllabifiedSegment) :=
   Constraint.ofForbiddenPairs fun x y ↦
     x.segment.IsVowel ∧ y.segment.IsVowel ∧ y.isInitial = false
 
-/-- Each pair of adjacent vowels violates one of NOHIATUS and NODIPH. -/
-theorem noHiatus_add_noDiph (w : List SyllabifiedSegment) :
-    noHiatus w + noDiph w = count (w.map (·.segment)) := by
-  induction w using List.twoStepInduction with
-  | nil | singleton => simp [noHiatus, noDiph]
-  | cons_cons x y w _ ih =>
-    simp only [noHiatus, noDiph, count, List.map_cons, Constraint.ofForbiddenPairs_cons_cons]
-      at ih ⊢
-    rw [← ih]
-    by_cases hx : x.segment.IsVowel <;> by_cases hy : y.segment.IsVowel <;>
-      cases y.isInitial <;> simp [hx, hy] <;> omega
+/-- `count fm` is the violations of NOHIATUS by a string in which every vowel begins a syllable, the
+number of its adjacent vowel pairs. -/
+def count : Constraint (List Segment) :=
+  noHiatus.comap (List.map fun x ↦ ⟨x, x.IsVowel⟩)
 
-/-- The second vowel of a hiatus begins a syllable without an onset, so ONSET is violated at least
-as often as NOHIATUS. -/
-theorem noHiatus_le_onset (w : List SyllabifiedSegment) : noHiatus w ≤ onset w := by
-  suffices h : ∀ x, noHiatus (x :: w) ≤ onset w from
-    (h ⟨⊥, true⟩).trans' (by cases w <;> simp [noHiatus])
-  induction w with
-  | nil => simp [noHiatus]
-  | cons y w ih =>
-    intro x
-    have := ih y
-    simp only [noHiatus, Constraint.ofForbiddenPairs_cons_cons, onset_cons] at this ⊢
-    have : (x.segment.IsVowel ∧ y.segment.IsVowel ∧ y.isInitial = true) →
-        y.isInitial = true ∧ y.segment.IsSyllabic := fun h ↦ ⟨h.2.2, h.2.1.1⟩
-    split_ifs <;> first | omega | tauto
+theorem free_iff_count_eq_zero (fm : List Segment) : Free fm ↔ count fm = 0 := by
+  rw [count, Constraint.comap_apply, noHiatus, Constraint.ofForbiddenPairs_map,
+    Constraint.ofForbiddenPairs_eq_zero_iff]
+  simp [Free]
 
 end Phonology.Hiatus
