@@ -75,7 +75,7 @@ theorem kill_subset_stratified_theme : kill ⊆ stratified theme {a | IsAtom a} 
   have h : ({·} : Fin 2 → Finset (Fin 2)) '' Set.univ ⊆ kill ∩ theme ⁻¹' {a | IsAtom a} := by
     rintro _ ⟨i, -, rfl⟩
     exact ⟨Finset.singleton_nonempty i, (show ∀ i : Fin 2, IsAtom (theme {i}) by decide) i⟩
-  supClosure_mono h ((mem_supClosure_image_singleton Set.univ e).2 ⟨he, Set.subset_univ _⟩)
+  supClosure_mono h ((Finset.mem_supClosure_image_singleton Set.univ e).2 ⟨he, Set.subset_univ _⟩)
 
 /-- In the posse model *kill* is distributive on its theme and not on its agent, the two victims
 were killed, and no event of killing has Sheriff Jordan as its agent. -/

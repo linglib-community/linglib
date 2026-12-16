@@ -1,56 +1,60 @@
 module
 
 public import Studies.ElliottNicolaeSauerland2022
+public import Linglib.Semantics.Questions.Hamblin.Matching
 public import Linglib.Data.Examples.AlonsoOvalleRouillard2023
 public import Linglib.Data.Examples.Readers
 
 /-!
 # Alonso-Ovalle and Rouillard (2023): Spanish bare interrogatives and number
 
-Spanish *quién* admits singular and plural answers, *quiénes* only plural ones. With Maldonado's
-weak singular and strong plural [the judgments follow](##rows_agree), and ranging over conjunctions
-and disjunctions gives [two groups a strongest answer](##isStrongestTrueAnswer_hamblin_starred) and
-[free choice disjunctions](##inter_nonempty_atom_plurality), as individuals do not. Elliott, Nicolae
-and Sauerland's strong singular and weak plural leave a collective lifting only [the tautology as
-an answer](##ElliottNicolaeSauerland2022.isStrongestTrueAnswer_upwardGQ_starred_atoms)
-and under *must* keep [disjunctions competition cannot remove](##mem_strengthen_disjunction).
+Spanish *quién* admits singular and plural answers, *quiénes* only plural ones. Maldonado takes the
+singular to be weak, ranging over atoms and pluralities, and the plural to be strong, ranging over
+pluralities only. If the phrases range over conjunctions and disjunctions of these individuals, a
+question where two groups form committees has a strongest answer, and under *must* a disjunction can
+be the complete answer, which conveys free choice between its disjuncts.
+
+Elliott, Nicolae and Sauerland keep the singular strong and the plural weak. Where Ana and Blas lift
+a piano together, or between them talk to ten professors, their *quién* has no strongest answer over
+individuals, and over quantifiers the strongest is the tautology. Their *quiénes* has disjunctions
+of atoms as complete answers under *must*, and competition with the other forms does not remove
+them.
+
+With a predicate that is defined of pluralities only, the two Spanish phrases have the same
+presupposition by Dayal's condition. By Fox's, that pointwise exhaustification partition the
+context, *quién* is defined in no context, since an answer that is never true identifies no cell.
+*Quiénes* is defined over individuals where one group gathered. Over conjunctions and disjunctions
+it is defined in no context either, since the disjunction of two answers overlaps the cells of both.
 
 ## Implementation notes
 
-* A world of a collective or mixed nucleus is the extension of the predicate before closure under
-  sum, `ElliottNicolaeSauerland2022.starred`, and a world of a distributive one the plurality it
-  holds of.
-* Under *must* a world is replaced by its modal base. `Question.hasStrongestTrueAnswer_box_iff`
-  gives the equivalence at one world, and `contentMust` compares forms over every set of
-  pluralities, the empty one included; since (14) compares domains of worlds, this takes each base
-  to be realized.
-* The paper's Hamblin sets have undefined members, `#` in (41), (54) and (77). Here they are total:
-  the strong singular's set is over the atoms, as (50c) lists it. Since `#` is never true this does
-  not affect Dayal's presupposition.
-* `G+` (47) is a fragment of Elliott et al.'s range chosen for illustration, so the forms range over
-  `upwardGQ`, and `hamblinPlus` is the printed fragment. The reasoning of the paper's §5.3 needs the
-  former, where *quién(et)t* is
-  [vacuous under *must*](##ElliottNicolaeSauerland2022.hasStrongestAnswerOn_upwardGQ). On the
-  fragment [no member is strongest on the modal base of (68b)](##notMem_contentMust_hamblinPlus),
-  competition [does exclude (68a)](##notMem_strengthen_atoms), and EXHp [drops where the form is
-  undefined](##avoidsIneffability_hamblinPlus), as the paper's fallback paragraph says.
-* §5.3 treats *quién_e*, *quiénes_e* and *quién(et)t* as competitors of *quiénes(et)t*, `rivals`, a
-  wider set than `ElliottNicolaeSauerland2022.Form.alts`.
-* The weak singular ranges over nonempty restrictors, (32), (35), so it [presupposes
-  existence](##not_subset_presupposition_weak_singular), where Elliott et al.'s (57) and n. 19 have
-  *quién* acceptable without it.
+* A world of a distributive nucleus is the plurality it holds of. A world of a collective or mixed
+  nucleus is the extension of the predicate before closure under sum, and a world of a two-place
+  nucleus is the extension of the relation. The closure `∗∗R` is the sup-closure of `R` in the
+  product of the two lattices, so a cumulative nucleus is a starred one on pairs.
+* Under *must* a world is replaced by its modal base, as
+  `Question.hasStrongestTrueAnswer_box_iff` allows at one world. Forms are compared over every set
+  of pluralities, the empty one included; since (14) compares domains of worlds, this takes each
+  base to be realized.
+* The paper's Hamblin sets have undefined members, `#` in (41), (54) and (77). For the strong
+  singular the set is over the atoms, as (50c) lists it, and for collective predicates an undefined
+  member is the empty proposition. Since `#` is never true neither affects Dayal's presupposition.
+* The paper restricts Elliott et al.'s range to conjunctions and disjunctions for illustration,
+  (47). The forms here range over the generated sublattice, where *quién(et)t* is vacuous under
+  *must*, as §5.3 says. On the printed fragment it is not: no member is strongest on the modal base
+  of (68b), competition excludes (68a), and EXHp drops where the form is undefined, the paper's
+  fallback argument.
+* §5.3 treats *quién_e*, *quiénes_e* and *quién(et)t* as competitors of *quiénes(et)t*, a wider set
+  than Elliott et al.'s.
+* The weak singular ranges over nonempty restrictors, (32), (35), so it presupposes existence, where
+  Elliott et al.'s (57) and n. 19 have *quién* acceptable without it.
 * (52) says no alternative is defined, where Elliott et al.'s (45) says none is defined with EXH.
-  `ElliottNicolaeSauerland2022.AvoidsIneffability` is the latter, with every alternative counted as
-  equivalent, which is harmless over a distributive nucleus
-  (`ElliottNicolaeSauerland2022.Form.strawsonEquiv`). The alternatives in the one theorem using it
-  are undefined outright, so it holds on either statement.
+  The latter is used, with every alternative counted as equivalent. The alternatives in the one
+  theorem using it are undefined outright, so it holds on either statement.
 
 ## TODO
 
-* Cumulative answers, (59)–(63) and (71)–(72), which have the shape of the mixed predicates with a
-  two-place closure, and the *es grande* argument (56)–(58), are rows and prose only.
-* The speaker variation with collective predicates, (76)–(81), needs Hamblin sets with undefined
-  members and Fox's partition condition.
+* The argument from *es grande* that *quién* does not range over groups, (56)–(58), is a row only.
 
 ## References
 
@@ -59,6 +63,7 @@ and under *must* keep [disjunctions competition cannot remove](##mem_strengthen_
 * [elliott-nicolae-sauerland-2022]
 * [dayal-1996]
 * [spector-2008]
+* [fox-2018]
 -/
 
 @[expose] public section
@@ -67,9 +72,9 @@ namespace AlonsoOvalleRouillard2023
 
 open Examples (Phrase)
 
-open ElliottNicolaeSauerland2022 Question Set Presupposition Mereology
+open ElliottNicolaeSauerland2022 Question Set Presupposition Mereology Exhaustification
 
-variable {E W : Type*}
+variable {E F W : Type*}
 
 /-! ### Weak singulars and strong plurals -/
 
@@ -108,74 +113,77 @@ theorem Examples.Phrase.sup_mem_felicitous_iff (ha : IsAtom a) (hb : IsAtom b) (
 
 end Phrases
 
-/-! ### Collective and mixed predicates -/
+/-! ### Collective predicates (§4, §5.2) -/
 
 section Starred
 
-variable [SemilatticeSup E] {g g₁ g₂ x : E}
+variable [SemilatticeSup E] {D : Set E} {g₁ g₂ : E}
 
-variable {D : Set E} {v : Set E}
-
--- (26b) is `hasStrongestTrueAnswer_starred_image_iff`
-
-/-- Where two groups form committees, a phrase ranging over conjunctions and disjunctions has a
-strongest true answer, the conjunction of the two, (31). -/
-theorem isStrongestTrueAnswer_hamblin_starred (hg₁ : g₁ ∈ D) (hg₂ : g₂ ∈ D) :
+-- (31): the conjunction of two groups is the strongest answer where both form committees
+theorem isStrongestTrueAnswer_hamblin_starred_pair (hg₁ : g₁ ∈ D) (hg₂ : g₂ ∈ D) :
     IsStrongestTrueAnswer (hamblin starred D) {g₁, g₂} (starred g₁ ∩ starred g₂) := by
-  refine ⟨⟨.inl (inf_mem_infClosure (mem_image_of_mem _ hg₁) (mem_image_of_mem _ hg₂)),
-    subset_supClosure (Set.mem_insert _ _), subset_supClosure (Set.mem_insert_of_mem _ rfl)⟩, ?_⟩
-  rintro q ⟨hq, hw⟩
-  obtain ⟨X, -, -, rfl | rfl⟩ := mem_hamblin.1 hq
-  · exact subset_iInter₂ fun x hx ↦ starred_subset_of_pair_mem (mem_iInter₂.1 hw x hx)
-  · obtain ⟨x, hx, hwx⟩ := mem_iUnion₂.1 hw
-    exact (starred_subset_of_pair_mem hwx).trans (subset_biUnion_of_mem hx)
-
-/-- Where one group lifted the piano together, a domain containing the group answers by naming it,
-(70), the reading of (53b) that the weak singular allows and the strong singular does not. -/
-theorem isStrongestTrueAnswer_hamblin_starred_singleton (hg : g ∈ D) :
-    IsStrongestTrueAnswer (hamblin starred D) {g} (starred g) := by
-  refine ⟨⟨.inl (subset_infClosure (mem_image_of_mem _ hg)),
-    singleton_mem_starred_iff.2 rfl⟩, ?_⟩
-  rintro q ⟨hq, hw⟩
-  obtain ⟨X, -, -, rfl | rfl⟩ := mem_hamblin.1 hq
-  · exact subset_iInter₂ fun x hx ↦ singleton_mem_starred_iff.1 (mem_iInter₂.1 hw x hx) ▸ subset_rfl
-  · obtain ⟨x, hx, hwx⟩ := mem_iUnion₂.1 hw
-    exact singleton_mem_starred_iff.1 hwx ▸ subset_biUnion_of_mem hx
+  rw [isStrongestTrueAnswer_iff, weakAnswer_hamblin, weakAnswer_image_starred_pair hg₁ hg₂]
+  exact ⟨.inl (inf_mem_infClosure (mem_image_of_mem _ hg₁) (mem_image_of_mem _ hg₂)), rfl⟩
 
 end Starred
 
+/-! ### Cumulative answers (§5.2) -/
+
+section Cumulative
+
+variable [SemilatticeSup E] [SemilatticeSup F] {a b x : E} {c d t t₁ t₂ : F}
+
+-- `∗∗R(x, t)`, *x talked to those ten professors*, is `starred (x, t)` at the extension of `R`
+theorem pair_mem_starred_iff (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
+    {(a, t₁), (b, t₂)} ∈ starred (x, t₁ ⊔ t₂) ↔ x = a ⊔ b := by
+  change (x, t₁ ⊔ t₂) ∈ supClosure _ ↔ _
+  simp [mem_supClosure_pair, Prod.ext_iff, h₁₂, h₂₁]
+
+-- n. 27: where Ana spoke with Carl, and Blas with Carl and Dani, *which students did Ana and Blas
+-- talk to?* has no strongest answer over individuals, and over conjunctions it is not (ib)
+theorem cumulative_object (D : Set F) (hc : c ∈ D) (hcd : c ⊔ d ∈ D) (hd : ¬ d ≤ c) :
+    ¬ HasStrongestTrueAnswer ((fun y ↦ starred (a ⊔ b, y)) '' D) {(a, c), (b, c), (b, d)} ∧
+      ¬ IsStrongestTrueAnswer (hamblin (fun y ↦ starred (a ⊔ b, y)) D) {(a, c), (b, c), (b, d)}
+        (starred (a ⊔ b, c ⊔ d)) := by
+  set R : Set (E × F) := {(a, c), (b, c), (b, d)}
+  have h₁ : R ∈ starred (a ⊔ b, c) := by
+    simpa [starred] using supClosed_supClosure (s := R)
+      (subset_supClosure (.inl rfl)) (subset_supClosure (.inr (.inl rfl)))
+  have h₂ : R ∈ starred (a ⊔ b, c ⊔ d) := by
+    simpa [starred] using supClosed_supClosure (s := R)
+      (subset_supClosure (.inl rfl)) (subset_supClosure (.inr (.inr rfl)))
+  have hsub {y z : F} (h : starred (a ⊔ b, y) ⊆ starred (a ⊔ b, z)) : z = y :=
+    (Prod.ext_iff.1 (singleton_mem_starred_iff.1 (h (singleton_mem_starred_iff.2 rfl)))).2
+  refine ⟨?_, fun h ↦ hd (sup_eq_left.1
+    (hsub (h.2 ⟨image_subset_hamblin (mem_image_of_mem _ hc), h₁⟩)).symm)⟩
+  rintro ⟨_, ⟨⟨y, -, rfl⟩, -⟩, hle⟩
+  exact hd (sup_eq_left.1 ((hsub (hle ⟨mem_image_of_mem _ hcd, h₂⟩)).trans
+    (hsub (hle ⟨mem_image_of_mem _ hc, h₁⟩)).symm))
+
+end Cumulative
+
 /-! ### Free choice -/
 
--- n. 15: a maximally informative disjunction of independent members conveys free choice
-theorem inter_nonempty_of_isLeast_supported {H : Set (Set W)} {s p q : Set W}
+/-- A disjunction that is the strongest answer on a modal base conveys free choice: each disjunct
+is permitted without the other. -/
+theorem free_choice {H : Set (Set W)} {s p q : Set W}
     (h : IsLeast (supported H s) (p ∪ q)) (hp : p ∈ H) (hq : q ∈ H) (hpq : ¬ p ⊆ q)
-    (hqp : ¬ q ⊆ p) : (s ∩ p).Nonempty ∧ (s ∩ q).Nonempty := by
+    (hqp : ¬ q ⊆ p) : (s ∩ (p \ q)).Nonempty ∧ (s ∩ (q \ p)).Nonempty := by
   have key {p q : Set W} (hs : s ⊆ p ∪ q) (hsq : s ⊆ q → p ⊆ q) (hpq : ¬ p ⊆ q) :
-      (s ∩ p).Nonempty :=
+      (s ∩ (p \ q)).Nonempty :=
     let ⟨v, hv, hvq⟩ := not_subset.1 (mt hsq hpq)
-    ⟨v, hv, (hs hv).resolve_right hvq⟩
+    ⟨v, hv, (hs hv).resolve_right hvq, hvq⟩
   exact ⟨key h.1.2 (fun hsq ↦ subset_union_left.trans (h.2 ⟨hq, hsq⟩)) hpq,
     key (union_comm p q ▸ h.1.2) (fun hsp ↦ subset_union_right.trans (h.2 ⟨hp, hsp⟩)) hqp⟩
 
--- (27b), (38b): a disjunction of an atom and a plurality can be the strongest answer on the weak
--- singular, and it conveys that either alone is permitted
-theorem inter_nonempty_atom_plurality [CompleteLattice E] {a b c : E} (ha : IsAtom a)
-    (hb : IsAtom b) (hdis : Disjoint a (b ⊔ c)) :
-    IsLeast (supported (hamblin Ici (whDomain none)) {a, b ⊔ c}) (Ici a ∪ Ici (b ⊔ c)) ∧
-      (({a, b ⊔ c} : Set E) ∩ Ici a).Nonempty ∧ (({a, b ⊔ c} : Set E) ∩ Ici (b ⊔ c)).Nonempty := by
-  have hne : b ⊔ c ≠ ⊥ := fun h ↦ hb.ne_bot (sup_eq_bot_iff.1 h).1
-  have hmem {x : E} (hx : x ≠ ⊥) : x ∈ whDomain (E := E) none := by
-    rw [whDomain_of_ne_singular (by simp)]
-    exact hx
-  have hleast := isLeast_supported_hamblin_pair (hmem ha.ne_bot) (hmem hne) (s := {a, b ⊔ c})
-    (.inl rfl) (.inr rfl) (by simp [subset_def])
-  refine ⟨hleast, inter_nonempty_of_isLeast_supported hleast
-    (.inl (subset_infClosure (mem_image_of_mem _ (hmem ha.ne_bot))))
-    (.inl (subset_infClosure (mem_image_of_mem _ (hmem hne)))) (fun h ↦ ?_) fun h ↦ ?_⟩
-  · have hle : b ⊔ c ≤ a := h self_mem_Ici
-    exact hne (le_bot_iff.1 (hdis hle le_rfl))
-  · have hle : a ≤ b ⊔ c := h self_mem_Ici
-    exact ha.ne_bot (le_bot_iff.1 (hdis le_rfl hle))
+-- (27b), (28b): on every modal base where naming `u` or `v` is the complete answer
+theorem free_choice_hamblin [Preorder E] {D s : Set E} {u v : E} (hu : u ∈ D) (hv : v ∈ D)
+    (huv : ¬ u ≤ v) (hvu : ¬ v ≤ u)
+    (h : IsLeast (supported (hamblin Ici D) s) (Ici u ∪ Ici v)) :
+    (∃ w ∈ s, u ≤ w ∧ ¬ v ≤ w) ∧ ∃ w ∈ s, v ≤ w ∧ ¬ u ≤ w :=
+  free_choice h (image_subset_hamblin (mem_image_of_mem _ hu))
+    (image_subset_hamblin (mem_image_of_mem _ hv)) (fun h ↦ hvu (h self_mem_Ici))
+    fun h ↦ huv (h self_mem_Ici)
 
 /-! ### Elliott et al.'s strong singular and weak plural (§5.2, §5.3) -/
 
@@ -308,11 +316,11 @@ theorem avoidsIneffability_hamblinPlus [Finite E] (ha : IsAtom a) (hb : IsAtom b
   refine .inr ⟨fun _ _ ↦ by rw [contentMust_hamblinPlus_quienesGQ]; trivial, ?_⟩
   rintro _ (rfl | rfl | rfl) - hs
   · exact not_hasStrongestAnswerOn_image_Ici (D := whDomain (E := E) (some .singular))
-      (fun h ↦ h.2 rfl) hab (Or.inl rfl) (Or.inr rfl) (Exhaustification.exh_subset _ _ (hs (.inl rfl)))
+      (fun h ↦ h.2 rfl) hab (Or.inl rfl) (Or.inr rfl) (exh_subset _ _ (hs (.inl rfl)))
   · exact not_hasStrongestAnswerOn_image_Ici (D := whDomain (E := E) (some .plural))
-      (fun h ↦ h.2 rfl) hab (Or.inl rfl) (Or.inr rfl) (Exhaustification.exh_subset _ _ (hs (.inl rfl)))
+      (fun h ↦ h.2 rfl) hab (Or.inl rfl) (Or.inr rfl) (exh_subset _ _ (hs (.inl rfl)))
   · exact notMem_contentMust_hamblinPlus ha hb hc hbc hdis
-      (Exhaustification.exh_subset _ _ (hs (.inr rfl)))
+      (exh_subset _ _ (hs (.inr rfl)))
 
 end WeakPlural
 
@@ -364,41 +372,50 @@ private theorem sup_mem_whStrongPlural (ha : IsAtom a) (hb : IsAtom b) (hab : a 
   mem_whStrongPlural.2 ⟨fun h ↦ ha.ne_bot (sup_eq_bot_iff.1 h).1, fun h ↦
     not_isAtom_sup_of_ne (ha) (hb) hab (h)⟩
 
--- (36a), (38b): the weak singular has every disjunction
-theorem Disjunction.answer_mem_hamblin_whDomain (ha : IsAtom a) (hb : IsAtom b) (hc : IsAtom c)
-    (k : Disjunction) : k.answer a b c d ∈ hamblin Ici (whDomain none) := by
-  have hm {x : E} (hx : x ≠ ⊥) : Ici x ∈ Ici '' whDomain none :=
-    mem_image_of_mem _ (by rw [whDomain_of_ne_singular (by simp)]; exact hx)
+/-- A disjunction is a complete answer to a question under *must* over the domain `D` when it is the
+strongest one on some modal base. -/
+def Disjunction.Complete (D : Set E) (a b c d : E) (k : Disjunction) : Prop :=
+  ∃ s, IsLeast (supported (hamblin Ici D) s) (k.answer a b c d)
+
+-- (38b): the weak singular has every disjunction as a complete answer
+theorem Disjunction.complete_whDomain (ha : IsAtom a) (hb : IsAtom b) (hc : IsAtom c)
+    (k : Disjunction) : k.Complete (whDomain none) a b c d := by
+  have hm {x y : E} (hx : x ≠ ⊥) (hy : y ≠ ⊥) :
+      ∃ s, IsLeast (supported (hamblin Ici (whDomain none)) s) (Ici x ∪ Ici y) := by
+    rw [whDomain_of_ne_singular (by simp)]
+    exact ⟨{x, y}, isLeast_supported_hamblin_pair hx hy (.inl rfl) (.inr rfl)
+      (by simp [subset_def])⟩
   have hsup {x y : E} (hx : IsAtom x) : x ⊔ y ≠ ⊥ := fun h ↦ hx.ne_bot (sup_eq_bot_iff.1 h).1
-  refine .inr ?_
   cases k with
-  | atoms => exact sup_mem_supClosure (hm ha.ne_bot) (hm hb.ne_bot)
-  | atomPlurality => exact sup_mem_supClosure (hm ha.ne_bot) (hm (hsup hb))
-  | pluralities => exact sup_mem_supClosure (hm (hsup ha)) (hm (hsup hc))
+  | atoms => exact hm ha.ne_bot hb.ne_bot
+  | atomPlurality => exact hm ha.ne_bot (hsup hb)
+  | pluralities => exact hm (hsup ha) (hsup hc)
 
 -- (74), (75b): the strong plural has only the disjunction of pluralities
-theorem Disjunction.answer_mem_hamblin_whStrongPlural_iff (ha : IsAtom a) (hb : IsAtom b)
+theorem Disjunction.complete_whStrongPlural_iff (ha : IsAtom a) (hb : IsAtom b)
     (hc : IsAtom c) (hd : IsAtom d) (hab : a ≠ b) (hcd : c ≠ d) (k : Disjunction) :
-    k.answer a b c d ∈ hamblin Ici whStrongPlural ↔ k = .pluralities := by
-  refine ⟨fun h ↦ ?_, ?_⟩
+    k.Complete whStrongPlural a b c d ↔ k = .pluralities := by
+  refine ⟨fun ⟨_, h⟩ ↦ ?_, ?_⟩
   · cases k with
     | pluralities => rfl
-    | atoms => exact (notMem_of_mem_hamblin_whStrongPlural h ha (.inl self_mem_Ici)).elim
-    | atomPlurality => exact (notMem_of_mem_hamblin_whStrongPlural h ha (.inl self_mem_Ici)).elim
+    | atoms => exact (notMem_of_mem_hamblin_whStrongPlural h.1.1 ha (.inl self_mem_Ici)).elim
+    | atomPlurality =>
+      exact (notMem_of_mem_hamblin_whStrongPlural h.1.1 ha (.inl self_mem_Ici)).elim
   · rintro rfl
-    exact .inr (sup_mem_supClosure (mem_image_of_mem _ (sup_mem_whStrongPlural ha hb hab))
-      (mem_image_of_mem _ (sup_mem_whStrongPlural hc hd hcd)))
+    exact ⟨{a ⊔ b, c ⊔ d}, isLeast_supported_hamblin_pair (sup_mem_whStrongPlural ha hb hab)
+      (sup_mem_whStrongPlural hc hd hcd) (.inl rfl) (.inr rfl) (by simp [subset_def])⟩
 
--- the disjunctive answers judged for *quiénes*, (28), (66), (68), and the one row for *quién*, (27)
+/-- The disjunctive answers the paper accepts to *quién* and *quiénes* under *must* are the ones
+complete on some modal base, over the weak singular and the strong plural. -/
 theorem disjunction_rows_agree (ha : IsAtom a) (hb : IsAtom b) (hc : IsAtom c) (hd : IsAtom d)
     (hab : a ≠ b) (hcd : c ≠ d) :
     ∀ e ∈ Examples.all, ∀ r ∈ e.readings, ∀ k ∈ disjunction? r.1,
       (Examples.phrase e = some .sbi →
-        (k.answer a b c d ∈ hamblin Ici (whDomain none) ↔ r.2 = .acceptable)) ∧
+        (k.Complete (whDomain none) a b c d ↔ r.2 = .acceptable)) ∧
       (Examples.phrase e = some .pbi →
-        (k.answer a b c d ∈ hamblin Ici whStrongPlural ↔ r.2 = .acceptable)) := by
-  simp only [Disjunction.answer_mem_hamblin_whStrongPlural_iff ha hb hc hd hab hcd,
-    iff_true_intro (Disjunction.answer_mem_hamblin_whDomain ha hb hc _), true_iff]
+        (k.Complete whStrongPlural a b c d ↔ r.2 = .acceptable)) := by
+  simp only [Disjunction.complete_whStrongPlural_iff ha hb hc hd hab hcd,
+    iff_true_intro (Disjunction.complete_whDomain ha hb hc _), true_iff]
   decide +kernel
 
 -- the gap: a context not assuming existence does not support the weak singular
@@ -413,7 +430,8 @@ theorem two_group_answer_iff {g₁ g₂ : E} (hg₁ : g₁ ∈ whStrongPlural) (
     (HasStrongestTrueAnswer (hamblin starred whStrongPlural) {g₁, g₂} ↔
         Examples.ex_22a.readings.lookup "two-group answer" = some .acceptable) ∧
       ¬ HasStrongestTrueAnswer (starred '' whStrongPlural) {g₁, g₂} := by
-  refine ⟨iff_of_true ⟨_, isStrongestTrueAnswer_hamblin_starred hg₁ hg₂⟩ (by decide), fun h ↦ ?_⟩
+  refine ⟨iff_of_true ⟨_, isStrongestTrueAnswer_hamblin_starred_pair hg₁ hg₂⟩ (by decide),
+    fun h ↦ ?_⟩
   obtain ⟨z, -, huniq⟩ := hasStrongestTrueAnswer_starred_image_iff.1 h
   exact hne ((huniq g₁ ⟨hg₁, subset_supClosure (Set.mem_insert _ _)⟩).trans
     (huniq g₂ ⟨hg₂, subset_supClosure (Set.mem_insert_of_mem _ rfl)⟩).symm)
@@ -425,10 +443,130 @@ theorem collective_answer_iff {g : E} (hg : g ∈ whDomain none) (hna : ¬ IsAto
         Examples.ex_53a.readings.lookup "collective answer" = some .acceptable) ∧
       ¬ IsStrongestTrueAnswer (upwardGQ starred (whDomain (some Number.singular))) {g}
         (starred g) :=
-  ⟨iff_of_true (isStrongestTrueAnswer_hamblin_starred_singleton hg) (by decide), fun h ↦
+  ⟨iff_of_true (isStrongestTrueAnswer_image_starred_singleton hg).hamblin (by decide), fun h ↦
     starred_ne_univ (le_antisymm (subset_univ _)
       (h.unique (isStrongestTrueAnswer_upwardGQ_starred_atoms hna)).symm.le)⟩
 
+/-- Where two people each talked to some of the professors and together to all, the weak singular is
+answered by naming both. Over the strong singular there is no strongest answer among individuals,
+and among quantifiers it is the tautology. -/
+theorem cumulative_answer_iff [SemilatticeSup F] {t₁ t₂ : F} (ha : IsAtom a) (hb : IsAtom b)
+    (hab : a ≠ b) (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
+    (IsStrongestTrueAnswer (hamblin (fun x ↦ starred (x, t₁ ⊔ t₂)) (whDomain none))
+          {(a, t₁), (b, t₂)} (starred (a ⊔ b, t₁ ⊔ t₂)) ↔
+        Examples.ex_59a.readings.lookup "cumulative answer" = some .acceptable) ∧
+      ¬ HasStrongestTrueAnswer
+        ((fun x ↦ starred (x, t₁ ⊔ t₂)) '' whDomain (some Number.singular)) {(a, t₁), (b, t₂)} ∧
+      IsStrongestTrueAnswer
+        (upwardGQ (fun x ↦ starred (x, t₁ ⊔ t₂)) (whDomain (some Number.singular)))
+        {(a, t₁), (b, t₂)} univ := by
+  have hiff {x : E} := pair_mem_starred_iff (a := a) (b := b) (x := x) h₁₂ h₂₁
+  have hsg : ∀ x ∈ whDomain (some Number.singular),
+      ({(a, t₁), (b, t₂)} : Set (E × F)) ∉ starred (x, t₁ ⊔ t₂) := fun x hx h ↦
+    not_isAtom_sup_of_ne ha hb hab (hiff.1 h ▸ mem_whDomain_singular.1 hx)
+  have hmem : a ⊔ b ∈ whDomain (E := E) none := by
+    rw [whDomain_of_ne_singular (by simp)]
+    exact (sup_mem_whStrongPlural ha hb hab).1
+  refine ⟨iff_of_true (isStrongestTrueAnswer_image_of_forall_eq hmem (hiff.2 rfl)
+    fun _ _ h ↦ hiff.1 h).hamblin (by decide), fun h ↦ ?_, isStrongestTrueAnswer_upwardGQ_univ hsg⟩
+  obtain ⟨_, ⟨x, hx, rfl⟩, hw⟩ := h.exists_mem
+  exact hsg x hx hw
+
+/-- The nucleus of (62), where cumulation takes scope over the strong singular: `∗∗` applies to the
+part of the relation with atomic agents. -/
+def scopedCumulative [SemilatticeSup F] (t : F) (x : E) : Set (Set (E × F)) :=
+  {R | R ∩ {p | IsAtom p.1} ∈ starred (x, t)}
+
+-- (63): on that scope a singular *which*-question is answered by a plurality, with no uniqueness
+theorem isStrongestTrueAnswer_scopedCumulative [SemilatticeSup F] {t₁ t₂ : F} {D : Set E}
+    (ha : IsAtom a) (hb : IsAtom b) (hD : a ⊔ b ∈ D) (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
+    IsStrongestTrueAnswer (scopedCumulative (t₁ ⊔ t₂) '' D) {(a, t₁), (b, t₂)}
+      (scopedCumulative (t₁ ⊔ t₂) (a ⊔ b)) := by
+  have hR : ({(a, t₁), (b, t₂)} : Set (E × F)) ∩ {p | IsAtom p.1} = {(a, t₁), (b, t₂)} :=
+    inter_eq_left.2 (by rintro _ (rfl | rfl); exacts [ha, hb])
+  have hiff {x : E} : ({(a, t₁), (b, t₂)} : Set (E × F)) ∈ scopedCumulative (t₁ ⊔ t₂) x ↔
+      x = a ⊔ b := by
+    change _ ∩ _ ∈ starred _ ↔ _
+    rw [hR, pair_mem_starred_iff h₁₂ h₂₁]
+  exact isStrongestTrueAnswer_image_of_forall_eq hD (hiff.2 rfl) fun _ _ h ↦ hiff.1 h
+
 end Rows
+
+/-! ### Speaker variation with collective predicates (§6) -/
+
+section Gather
+
+variable [CompleteLattice E] {a : E}
+
+/-- The nucleus of *gathered*, defined of pluralities only, (77): the member for an atom is
+undefined, so true in no world. -/
+def gather (x : E) : Set (Set E) := {v | ¬ IsAtom x ∧ v ∈ starred x}
+
+theorem gather_of_isAtom (ha : IsAtom a) : gather a = ∅ :=
+  eq_empty_of_forall_notMem fun _ h ↦ h.1 ha
+
+theorem image_gather_whStrongPlural :
+    gather '' whStrongPlural = starred '' (whStrongPlural : Set E) :=
+  image_congr fun _ hx ↦ Set.ext fun _ ↦ and_iff_right hx.2
+
+-- on Dayal's condition the weak singular and the strong plural presuppose the same
+theorem presupposition_gather [Finite E] :
+    presupposition (hamblin gather (whDomain (E := E) none)) =
+      presupposition (hamblin gather whStrongPlural) := by
+  rw [presupposition_hamblin (toFinite _), presupposition_hamblin (toFinite _),
+    whDomain_of_ne_singular (by simp)]
+  ext v
+  simp only [mem_iUnion₂]
+  exact ⟨fun ⟨x, hx, h⟩ ↦ ⟨x, ⟨hx, h.1⟩, h⟩, fun ⟨x, hx, h⟩ ↦ ⟨x, hx.1, h⟩⟩
+
+/-- On Fox's condition (80) *quién* with a collective predicate is defined in no context, over
+individuals or over their conjunctions and disjunctions: an undefined member identifies no cell. -/
+theorem not_partitionsBy_gather (ha : IsAtom a) {H : Set (Set (Set E))}
+    (hH : gather '' whDomain none ⊆ H) (C : Set (Set E)) :
+    ¬ PartitionsBy (exhIE H) H C := fun h ↦
+  let ⟨_, hw⟩ := h.1 ∅ (hH ⟨a, mem_whDomain_of_isAtom _ ha, gather_of_isAtom ha⟩)
+  exhIE_subset H ∅ hw.1
+
+-- (79a): the strong plural is defined where one group gathered
+theorem partitionsBy_gather :
+    PartitionsBy (exhIE (gather '' whStrongPlural)) (gather '' whStrongPlural)
+      ((fun x : E ↦ {x}) '' whStrongPlural) := by
+  rw [image_gather_whStrongPlural]
+  have hmem {x y : E} (hy : y ∈ whStrongPlural) :
+      {y} ∈ exhIE (starred '' whStrongPlural) (starred x) ↔ y = x := by
+    refine ⟨fun h ↦ (singleton_mem_starred_iff.1 h.1).symm, ?_⟩
+    rintro rfl
+    exact exh_subset_exhIE _ _ ((mem_exh_iff_isStrongestTrueAnswer (mem_image_of_mem _ hy)).2
+      (isStrongestTrueAnswer_image_starred_singleton hy))
+  refine ⟨?_, ?_, ?_⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    exact ⟨{x}, (hmem hx).2 rfl, x, hx, rfl⟩
+  · rintro _ ⟨x, -, rfl⟩ _ ⟨y, -, rfl⟩
+    by_cases hxy : x = y
+    · exact .inl (by rw [hxy])
+    · refine .inr (disjoint_left.2 ?_)
+      rintro _ ⟨h₁, z, hz, rfl⟩ ⟨h₂, -⟩
+      exact hxy (((hmem hz).1 h₁).symm.trans ((hmem hz).1 h₂))
+  · rintro _ ⟨x, hx, rfl⟩
+    exact ⟨_, mem_image_of_mem _ hx, (hmem hx).2 rfl⟩
+
+/-- On Fox's condition (80) *quiénes* with a collective predicate is likewise defined in no context
+over conjunctions and disjunctions, (79b), once there are two groups: the disjunction of two
+answers about distinct groups overlaps the cells of both. -/
+theorem not_partitionsBy_hamblin_gather {g₁ g₂ : E} (hg₁ : g₁ ∈ whStrongPlural)
+    (hg₂ : g₂ ∈ whStrongPlural) (hne : g₁ ≠ g₂) (C : Set (Set E)) :
+    ¬ PartitionsBy (exhIE (hamblin gather whStrongPlural)) (hamblin gather whStrongPlural) C := by
+  have hgather : hamblin gather whStrongPlural = hamblin starred (whStrongPlural : Set E) := by
+    rw [hamblin, image_gather_whStrongPlural, hamblin]
+  have hsub {x y : E} (h : starred x ⊆ starred y) : y = x :=
+    singleton_mem_starred_iff.1 (h (singleton_mem_starred_iff.2 rfl))
+  rw [hgather]
+  exact not_partitionsBy_exhIE_of_isStrongestTrueAnswer
+    (.inr (sup_mem_supClosure (mem_image_of_mem _ hg₁) (mem_image_of_mem _ hg₂)))
+    (isStrongestTrueAnswer_image_starred_singleton hg₁).hamblin
+    (isStrongestTrueAnswer_image_starred_singleton hg₂).hamblin
+    (fun h ↦ hne (hsub h).symm) fun h ↦ hne (hsub h)
+
+end Gather
 
 end AlonsoOvalleRouillard2023

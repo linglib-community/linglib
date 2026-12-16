@@ -102,16 +102,6 @@ theorem qua_and_cum_iff_subsingleton : QUA s ∧ CUM s ↔ s.Subsingleton :=
 Link's `*P` ([link-1983]), the least region containing `P` and closed under binary sum, is
 mathlib's `supClosure`. -/
 
-theorem map_mem_supClosure {β : Type*} [SemilatticeSup β] {t : Set β} {f : α → β}
-    (hf : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (h : ∀ x ∈ s, f x ∈ t) {x : α}
-    (hx : x ∈ supClosure s) : f x ∈ supClosure t := by
-  induction hx using supClosure_induction with
-  | mem a ha => exact subset_supClosure (h a ha)
-  | sup a b _ _ iha ihb => exact hf a b ▸ supClosed_supClosure iha ihb
-
-theorem exists_le_of_mem_supClosure {x : α} (h : x ∈ supClosure s) : ∃ a ∈ s, a ≤ x :=
-  mem_upperClosure.1 (supClosure_subset_upperClosure s h)
-
 section OrderBot
 
 variable [OrderBot α]
@@ -190,18 +180,6 @@ end Atoms
 theorem not_isAtom_sup_of_ne [SemilatticeSup α] [OrderBot α] {x y : α} (hx : IsAtom x)
     (hy : IsAtom y) (hne : x ≠ y) : ¬ IsAtom (x ⊔ y) :=
   fun h ↦ hne (((h.le_iff_eq hx.1).1 le_sup_left).trans ((h.le_iff_eq hy.1).1 le_sup_right).symm)
-
-theorem mem_of_mem_supClosure_of_isAtom [SemilatticeSup α] [OrderBot α] {s : Set α} {x : α}
-    (hx : x ∈ supClosure s) (h : IsAtom x) : x ∈ s := by
-  induction hx using supClosure_induction with
-  | mem a ha => exact ha
-  | sup a b _ _ iha ihb =>
-    by_cases ha : a = ⊥
-    · rw [ha, bot_sup_eq] at h ⊢
-      exact ihb h
-    · have heq := (h.le_iff_eq ha).1 le_sup_left
-      rw [← heq] at h ⊢
-      exact iha h
 
 /-! ### Finite sets -/
 

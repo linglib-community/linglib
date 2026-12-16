@@ -17,7 +17,9 @@ propositions belong to its Hamblin set.
 * On the account of [spector-2008] and [fox-2018], it is closed under disjunction: it is
   `supClosure (Set.range a)`.
 
-Both closures raise the same partition question as the atoms themselves.
+Both closures raise the same partition question as the atoms themselves, and both leave the weak
+answer at each world as it was. What they change is whether the weak answer is a member, and so
+whether the question has a strongest true answer.
 
 We also define `hamblin P D`, which contains both the conjunctions and the disjunctions. Its
 strongest true answer is the conjunction of its true members. See
@@ -33,6 +35,9 @@ strongest true answer is the conjunction of its true members. See
 
 public section
 
+open scoped PremiseOrdering
+open Preorder (latticeClosure_subset_lowerSets)
+
 namespace Question
 
 variable {W ι : Type*} {a : ι → Set W}
@@ -45,19 +50,25 @@ theorem mem_biInter_iff_subset {S : Finset ι} {w : W} :
     w ∈ ⋂ i ∈ S, a i ↔ ↑S ⊆ {i | w ∈ a i} :=
   Set.mem_iInter₂.trans ⟨fun h _ hi ↦ h _ hi, fun h _ hi ↦ h hi⟩
 
+/-- Where some member is true, the weak answer of a finite family is a conjunction of its
+members. -/
+theorem weakAnswer_image_mem_infClosure {s : Set ι} {w : W} (hs : s.Finite)
+    (h : ∃ i ∈ s, w ∈ a i) : weakAnswer (a '' s) w ∈ infClosure (a '' s) := by
+  obtain ⟨i, his, hi⟩ := h
+  have hT : {i ∈ s | w ∈ a i}.Finite := hs.subset (Set.sep_subset _ _)
+  rw [weakAnswer_image]
+  exact Set.mem_infClosure_image.2 ⟨hT.toFinset, ⟨i, by simp [his, hi]⟩,
+    by simp +contextual [Set.subset_def], by simp⟩
+
 /-- The conjunction of the members true at a world is the strongest true member of the closure
 of a finite family under conjunction. -/
 theorem isStrongestTrueAnswer_infClosure_image {s : Set ι} {w : W} (hs : s.Finite)
     (h : ∃ i ∈ s, w ∈ a i) :
     IsStrongestTrueAnswer (infClosure (a '' s)) w (⋂ i ∈ {i ∈ s | w ∈ a i}, a i) := by
-  obtain ⟨i, his, hi⟩ := h
-  have hT : {i ∈ s | w ∈ a i}.Finite := hs.subset (Set.sep_subset _ _)
-  refine ⟨⟨Set.mem_infClosure_image.2 ⟨hT.toFinset, ⟨i, by simp [his, hi]⟩,
-    by simp +contextual [Set.subset_def], by simp⟩, by simp +contextual⟩, ?_⟩
-  rintro _ ⟨hq, hw⟩
-  obtain ⟨t, -, hts, rfl⟩ := Set.mem_infClosure_image.1 hq
-  exact Set.subset_iInter₂ fun j hj ↦
-    Set.biInter_subset_of_mem (s := {i ∈ s | w ∈ a i}) ⟨hts hj, Set.mem_iInter₂.1 hw j hj⟩
+  rw [isStrongestTrueAnswer_iff, ← weakAnswer_image]
+  exact ⟨weakAnswer_image_mem_infClosure hs h, (weakAnswer_eq_of_subset_lowerSets
+    subset_infClosure ((infClosure_min subset_latticeClosure
+      isSublattice_latticeClosure.infClosed).trans (latticeClosure_subset_lowerSets _)) w).symm⟩
 
 theorem presupposition_infClosure_image {s : Set ι} (hs : s.Finite) :
     presupposition (infClosure (a '' s)) = ⋃ i ∈ s, a i := by
@@ -97,16 +108,29 @@ theorem subset_biUnion_of_mem_hamblin (hq : q ∈ hamblin P D) : q ⊆ ⋃ x ∈
   · exact (Set.biInter_subset_of_mem hx).trans (Set.subset_biUnion_of_mem (hXD hx))
   · exact Set.biUnion_subset_biUnion_left hXD
 
+theorem image_subset_hamblin : P '' D ⊆ hamblin P D :=
+  subset_infClosure.trans Set.subset_union_left
+
+theorem hamblin_subset_lowerSets : hamblin P D ⊆ (≤[P '' D]).lowerSets :=
+  (Set.union_subset
+    (infClosure_min subset_latticeClosure isSublattice_latticeClosure.infClosed)
+    (supClosure_min subset_latticeClosure isSublattice_latticeClosure.supClosed)).trans
+    (latticeClosure_subset_lowerSets _)
+
+/-- Conjunctions and disjunctions leave the weak answer of the individual answers as it was. -/
+theorem weakAnswer_hamblin (P : ι → Set W) (D : Set ι) (w : W) :
+    weakAnswer (hamblin P D) w = weakAnswer (P '' D) w :=
+  weakAnswer_eq_of_subset_lowerSets image_subset_hamblin hamblin_subset_lowerSets w
+
+/-- A strongest true answer over individuals is one over their conjunctions and disjunctions. -/
+theorem IsStrongestTrueAnswer.hamblin (h : IsStrongestTrueAnswer (P '' D) w q) :
+    IsStrongestTrueAnswer (hamblin P D) w q :=
+  h.of_subset_lowerSets image_subset_hamblin hamblin_subset_lowerSets
+
 theorem isStrongestTrueAnswer_hamblin (hD : D.Finite) (h : ∃ x ∈ D, w ∈ P x) :
     IsStrongestTrueAnswer (hamblin P D) w (⋂ x ∈ {x ∈ D | w ∈ P x}, P x) := by
-  have hs := isStrongestTrueAnswer_infClosure_image hD h
-  refine ⟨⟨.inl hs.1.1, hs.1.2⟩, ?_⟩
-  rintro q ⟨hq | hq, hw⟩
-  · exact hs.2 ⟨hq, hw⟩
-  · obtain ⟨t, -, hts, rfl⟩ := Set.mem_supClosure_image.1 hq
-    obtain ⟨x, hx, hwx⟩ := Set.mem_iUnion₂.1 hw
-    exact (hs.2 ⟨subset_infClosure (Set.mem_image_of_mem _ (hts hx)), hwx⟩).trans
-      (Set.subset_biUnion_of_mem hx)
+  rw [isStrongestTrueAnswer_iff, weakAnswer_hamblin, ← weakAnswer_image]
+  exact ⟨.inl (weakAnswer_image_mem_infClosure hD h), rfl⟩
 
 /-- An interrogative over conjunctions and disjunctions presupposes only that some member of its
 domain makes the nucleus true: the conjunction over all such members is the strongest true answer,
