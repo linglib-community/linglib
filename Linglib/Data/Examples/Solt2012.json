@@ -1,0 +1,524 @@
+[
+  {
+    "id": "solt2012_1a_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is slightly dirty.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["slightly", ""], ["dirty.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1a_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is a little dirty.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["a", ""], ["little", ""], ["dirty.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1a_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is a bit dirty.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["a", ""], ["bit", ""], ["dirty.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1b_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is slightly wet.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["slightly", ""], ["wet.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1b_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is a little wet.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["a", ""], ["little", ""], ["wet.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1b_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is a bit wet.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["a", ""], ["bit", ""], ["wet.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1c_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is slightly dangerous.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["slightly", ""], ["dangerous.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1c_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is a little dangerous.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["a", ""], ["little", ""], ["dangerous.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_1c_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(1c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is a bit dangerous.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["a", ""], ["bit", ""], ["dangerous.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2a_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2a)"},
+    "language": "stan1293",
+    "primaryText": "John is slightly tall.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["John", ""], ["is", ""], ["slightly", ""], ["tall.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2a_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2a)"},
+    "language": "stan1293",
+    "primaryText": "John is a little tall.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["John", ""], ["is", ""], ["a", ""], ["little", ""], ["tall.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2a_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2a)"},
+    "language": "stan1293",
+    "primaryText": "John is a bit tall.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["John", ""], ["is", ""], ["a", ""], ["bit", ""], ["tall.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2b_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2b)"},
+    "language": "stan1293",
+    "primaryText": "The lake is slightly deep.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["lake", ""], ["is", ""], ["slightly", ""], ["deep.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2b_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2b)"},
+    "language": "stan1293",
+    "primaryText": "The lake is a little deep.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["lake", ""], ["is", ""], ["a", ""], ["little", ""], ["deep.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2b_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2b)"},
+    "language": "stan1293",
+    "primaryText": "The lake is a bit deep.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["lake", ""], ["is", ""], ["a", ""], ["bit", ""], ["deep.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2c_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2c)"},
+    "language": "stan1293",
+    "primaryText": "The rod is slightly long.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rod", ""], ["is", ""], ["slightly", ""], ["long.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2c_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2c)"},
+    "language": "stan1293",
+    "primaryText": "The rod is a little long.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rod", ""], ["is", ""], ["a", ""], ["little", ""], ["long.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_2c_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(2c)"},
+    "language": "stan1293",
+    "primaryText": "The rod is a bit long.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rod", ""], ["is", ""], ["a", ""], ["bit", ""], ["long.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "Has a reading on which the degree is slightly excessive.",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3a_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is slightly clean.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["slightly", ""], ["clean.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3a_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is a little clean.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["a", ""], ["little", ""], ["clean.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3a_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3a)"},
+    "language": "stan1293",
+    "primaryText": "The rug is a bit clean.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["rug", ""], ["is", ""], ["a", ""], ["bit", ""], ["clean.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3b_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is slightly dry.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["slightly", ""], ["dry.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3b_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is a little dry.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["a", ""], ["little", ""], ["dry.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3b_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3b)"},
+    "language": "stan1293",
+    "primaryText": "The towel is a bit dry.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["towel", ""], ["is", ""], ["a", ""], ["bit", ""], ["dry.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3c_slightly",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is slightly safe.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["slightly", ""], ["safe.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3c_a_little",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is a little safe.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["a", ""], ["little", ""], ["safe.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_3c_a_bit",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(3c)"},
+    "language": "stan1293",
+    "primaryText": "That neighborhood is a bit safe.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["That", ""], ["neighborhood", ""], ["is", ""], ["a", ""], ["bit", ""], ["safe.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_13_full",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(13)"},
+    "language": "stan1293",
+    "primaryText": "The bottle is slightly full.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["bottle", ""], ["is", ""], ["slightly", ""], ["full.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "solt2012_13_empty",
+    "source": {"bibkey": "solt-2012", "paperLabel": "(13)"},
+    "language": "stan1293",
+    "primaryText": "The bottle is slightly empty.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["The", ""], ["bottle", ""], ["is", ""], ["slightly", ""], ["empty.", ""]
+    ],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  }
+]

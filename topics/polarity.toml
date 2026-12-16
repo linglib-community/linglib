@@ -4,7 +4,7 @@
 # lists the declarations of a type that its files define, each on a page of everything stated
 # about it.
 
-title = "Polarity sensitivity"
+title = "Polarity"
 # The file whose opening sentence says what the topic is.
 lead = "Linglib.Semantics.Polarity.Item"
 

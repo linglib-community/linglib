@@ -7,7 +7,9 @@ module
 
 public import Linglib.Semantics.Presupposition.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
+public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Superlative
+import Mathlib.Order.Interval.Set.Monotone
 
 /-!
 # Contexts from degree constructions
@@ -44,29 +46,17 @@ structure Measured where
 
 attribute [instance] Measured.ord
 
-/-- A measure of the members of a comparison class, and the individual described. -/
-structure Superlative where
-  /-- The individuals. -/
-  α : Type
+/-- A measure, the individual described, and the worlds at which a comparison class is given. -/
+structure Superlative extends Measured where
   /-- The worlds. -/
   W : Type
-  /-- The degrees. -/
-  D : Type
-  /-- The degrees are preordered. -/
-  [pre : Preorder D]
-  /-- The measure. -/
-  μ : α → D
-  /-- The individual described. -/
-  x : α
-
-attribute [instance] Superlative.pre
 
 /-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
 abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ strictUpperBounds Δ
 
 /-- A superlative, as a function of its comparison class. -/
-noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.α) → p.W → Trivalent :=
-  fun C ↦ trivalentSuperlative p.μ C p.x
+noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.E) → p.W → Trivalent :=
+  fun C ↦ trivalentSuperlative (fun _ ↦ Set.Iic ∘ p.μ) C p.x
 
 /-- The clausal comparative is anti-additive and no stronger. The function placing the compared
 individual above the degrees of a clause is the scope of a universal over the degrees from the
@@ -87,20 +77,21 @@ theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
   not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
     lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) (Set.mem_univ 1))⟩
 
-theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) :=
-  not_forall.2 ⟨⟨Bool, Unit, ℕ, fun _ ↦ 0, true⟩,
-    not_isStrawsonUE_trivalentSuperlative (y := false) (by simp) (by simp)⟩
+theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) := fun h ↦ by
+  simpa using isStrawsonUE_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()
 
 /-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
-  fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative p.μ p.x
+  fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
+    .mono (Set.range_comp_subset_range p.μ Set.Iic) monotone_Iic.isChain_range
 
 theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
-  fun p ↦ (isStrawsonAntiAdditive_superlative p).isStrawsonDE
+  fun p ↦ isStrawsonDE_trivalentSuperlative _ p.x
 
 /-- With its presupposition counted, a superlative is not monotone decreasing. -/
 theorem not_hasStrength_superlative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
-  not_antitone_posExt_trivalentSuperlative (h ⟨Unit, Unit, ℕ, fun _ ↦ 0, ()⟩)
+  not_antitone_posExt_trivalentSuperlative (w := ()) ⟨(0 : ℕ), le_refl (0 : ℕ)⟩
+    (h ⟨⟨Unit, ℕ, fun _ ↦ 0, ()⟩, Unit⟩)
 
 end PolarityItem.Context

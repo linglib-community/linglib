@@ -212,7 +212,7 @@ theorem mem_exh_ltHybrid_iff_of_inter [Finite E] {w w' : W}
   simp only [exh, mem_ofPred_eq, hT, ltHybrid_iff_of_inter_eq rfl h]
 
 open Exhaustification in
-open scoped PremiseOrdering in
+open scoped Preorder in
 -- the hybrid order contains the strict part of the ordering by the answer's two restrictions
 theorem ltHybrid_of_lt {v w : W}
     (h : v <[(fun x ↦ {u | x ∉ P u}) '' T.positiveRestriction ∪
@@ -224,7 +224,7 @@ theorem ltHybrid_of_lt {v w : W}
   rintro (h | h)
   exacts [h.2 hp, h.2 hn]
 
-open scoped PremiseOrdering in
+open scoped Preorder in
 -- so exhaustive interpretation under the hybrid order keeps only worlds minimal in that ordering
 theorem exh_ltHybrid_subset :
     exh P T (ltHybrid P T) ⊆
@@ -604,7 +604,7 @@ theorem ltHybrid_nonePairThird :
     negativeRestriction_nonePairThird, Set.inter_univ, ← Finset.coe_inter, Finset.coe_ssubset]
   decide
 
-open scoped PremiseOrdering in
+open scoped Preorder in
 -- the inclusion `exh_ltHybrid_subset` is strict: for `nonePairThird` the world where `0` and `1`
 -- have the property is minimal in the ordering by the two restrictions
 theorem exh_ltHybrid_ssubset :

@@ -63,7 +63,7 @@ whatever exceeds `b` exceeds `a`. -/
   le_refl _ := ⟨fun _ ↦ id, fun _ ↦ id⟩
   le_trans _ _ _ h₁ h₂ := ⟨fun c h ↦ h₂.1 c (h₁.1 c h), fun c h ↦ h₁.2 c (h₂.2 c h)⟩
 
-instance : IsPreorder E (trace φ).le := @instIsPreorderLe E (trace φ)
+instance instIsPreorderTrace : IsPreorder E (trace φ).le := @instIsPreorderLe E (trace φ)
 
 theorem trace_le_iff : (trace φ).le a b ↔ (∀ c, φ a c → φ b c) ∧ ∀ c, φ c b → φ c a :=
   Iff.rfl

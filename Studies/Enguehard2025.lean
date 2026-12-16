@@ -99,7 +99,7 @@ of a non-atomic message does not depend on the prior.
 namespace Enguehard2025
 
 open Question Exhaustification Set Quantifier
-open scoped PremiseOrdering
+open scoped Preorder
 
 variable {W ι : Type*}
 

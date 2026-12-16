@@ -14,11 +14,10 @@ Cresswell builds degrees from a comparison instead of assuming them. Let `φ` be
 with `φ a b` read as *`a` exceeds `b`*. In the trace of `φ`, the preorder `Preorder.trace φ`, `a` is
 at most `b` when `b` exceeds whatever `a` exceeds and whatever exceeds `b` exceeds `a`. Two things
 are indistinguishable under `φ` when each is at most the other, that is, when they stand in `φ` to
-the same things on both sides. The
-degrees of `φ` are the classes of indistinguishable things, the antisymmetrization of the trace,
-and so they are partially ordered whatever `φ` is. The comparison also induces a relation between
-degrees, `⟦a⟧ >[φ] ⟦b⟧` when `φ a b`. The degrees are linearly ordered exactly when `φ` is Ferrers
-and semitransitive, which a semiorder is.
+the same things on both sides. The degrees of `φ` are the classes of indistinguishable things, the
+antisymmetrization of the trace, and so they are partially ordered whatever `φ` is. The comparison
+also induces a relation between degrees, `⟦a⟧ >[φ] ⟦b⟧` when `φ a b`. The degrees are linearly
+ordered exactly when `φ` is Ferrers and semitransitive, which a semiorder is.
 
 When `φ` is a strict weak order the trace is *does not exceed*, the degrees are linearly ordered,
 the induced relation is their strict order, and being indistinguishable is being incomparable.

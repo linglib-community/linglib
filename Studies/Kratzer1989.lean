@@ -54,7 +54,7 @@ drying up](##would_crucialSet_compl_ad).
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Kratzer1989
 

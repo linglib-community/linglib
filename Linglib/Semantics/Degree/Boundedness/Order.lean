@@ -12,9 +12,14 @@ public import Linglib.Semantics.Degree.Boundedness.Defs
 /-!
 # The boundedness of an order
 
-The boundedness of an order records which of a least and a greatest element it has. Reversing the
-order exchanges the two, a ray has the endpoint it starts from adjoined, and every boundedness is
-that of a linear order, the integers with the endpoints adjoined.
+The boundedness of an order is which of a least and a greatest element it has. An interval of a
+dense order is open, lower closed, upper closed or closed as it contains neither, one or both of its
+endpoints. Reversing an order exchanges the ends of its boundedness, and the elements from some
+element on have that element as a minimum.
+
+Every boundedness is that of a linear order, the integers with the endpoints adjoined. The
+automorphisms of this order carry any element strictly between the endpoints to any other, so the
+order distinguishes no degrees but its endpoints.
 
 ## Main definitions
 
@@ -24,10 +29,17 @@ that of a linear order, the integers with the endpoints adjoined.
 ## Main results
 
 * `Boundedness.ofOrder_orderDual`: the reversed order has the dual boundedness.
-* `Boundedness.ofOrder_Ici`: a ray of a directed order has a minimum adjoined.
+* `Boundedness.ofOrder_Ioo`, `Boundedness.ofOrder_Ico`, `Boundedness.ofOrder_Ioc`,
+  `Boundedness.ofOrder_Icc`: the boundedness of the four kinds of interval.
+* `Boundedness.ofOrder_Ici`: the elements from some element on have a minimum adjoined.
 * `Boundedness.ofOrder_degreeShape`: every boundedness is that of a linear order.
 * `Boundedness.exists_orderIso_degreeShape`: the automorphisms of `DegreeShape` carry any degree
   strictly between the endpoints to any other.
+
+## Implementation notes
+
+Kennedy and McNally take the four intervals of the reals between 0 and 1 as the scales of the
+typology. The integers have the same four shapes, and translations are their automorphisms.
 
 ## References
 
@@ -45,7 +57,7 @@ section OfOrder
 variable {D : Type*}
 
 open Classical in
-/-- The boundedness of an order records which of a least and a greatest element it has. -/
+/-- The boundedness of an order is which of a least and a greatest element it has. -/
 noncomputable def ofOrder (D : Type*) [LE D] : Boundedness :=
   if ∃ m : D, IsBot m then if ∃ m : D, IsTop m then closed else lowerClosed
   else if ∃ m : D, IsTop m then upperClosed else open_
@@ -81,15 +93,18 @@ end OfOrder
 
 /-! ### The reversed order -/
 
-/-- The negative antonym, measuring on the order dual, has the dual boundedness ([kennedy-2007]
-(60), [kennedy-mcnally-2005]). -/
+/-- The reversed order, on which the antonym measures, has the dual boundedness. -/
 @[simp] theorem ofOrder_orderDual {D : Type*} [LE D] : ofOrder Dᵒᵈ = (ofOrder D).dual :=
   ext (by simp [hasMin_ofOrder, hasMax_ofOrder, OrderDual.exists])
     (by simp [hasMin_ofOrder, hasMax_ofOrder, OrderDual.exists])
 
+/-! ### Intervals -/
+
 section Ray
 variable {D : Type*} [Preorder D] {a : D}
 
+/-- The elements of a directed order from some element on have the boundedness of the order with a
+minimum adjoined. -/
 theorem ofOrder_Ici [IsDirectedOrder D] : ofOrder (Set.Ici a) = (ofOrder D).withMin := by
   refine ext (iff_of_true (hasMin_ofOrder.2 ⟨⟨a, le_rfl⟩, fun x ↦ x.2⟩) (hasMin_withMin _)) ?_
   rw [hasMax_ofOrder, hasMax_withMin, hasMax_ofOrder]
@@ -97,25 +112,26 @@ theorem ofOrder_Ici [IsDirectedOrder D] : ofOrder (Set.Ici a) = (ofOrder D).with
   obtain ⟨c, hxc, hac⟩ := exists_ge_ge x a
   exact le_trans hxc (hm ⟨c, hac⟩)
 
-theorem ofOrder_Iic [IsCodirectedOrder D] : ofOrder (Set.Iic a) = (ofOrder D).withMax := by
-  refine ext ?_ (iff_of_true (hasMax_ofOrder.2 ⟨⟨a, le_rfl⟩, fun x ↦ x.2⟩) (hasMax_withMax _))
-  rw [hasMin_ofOrder, hasMin_withMax, hasMin_ofOrder]
-  refine ⟨fun ⟨⟨m, _⟩, hm⟩ ↦ ⟨m, fun x ↦ ?_⟩, fun ⟨m, hm⟩ ↦ ⟨⟨m, hm a⟩, fun x ↦ hm x⟩⟩
-  obtain ⟨c, hcx, hca⟩ := exists_le_le x a
-  exact le_trans (hm ⟨c, hca⟩) hcx
-
 end Ray
 
 section Interval
 variable {D : Type*} [Preorder D] {a b : D}
 
+/-- A closed interval is closed. -/
 theorem ofOrder_Icc (h : a ≤ b) : ofOrder (Set.Icc a b) = closed :=
   ext (iff_of_true (hasMin_ofOrder.2 ⟨⟨a, le_rfl, h⟩, fun x ↦ x.2.1⟩) trivial)
     (iff_of_true (hasMax_ofOrder.2 ⟨⟨b, h, le_rfl⟩, fun x ↦ x.2.2⟩) trivial)
 
+/-- An open interval of a dense order is open. -/
 theorem ofOrder_Ioo [DenselyOrdered D] : ofOrder (Set.Ioo a b) = open_ :=
   ext (iff_of_false not_hasMin_ofOrder id) (iff_of_false not_hasMax_ofOrder id)
 
+/-- An interval of a dense order with its lower endpoint alone is lower closed. -/
+theorem ofOrder_Ico [DenselyOrdered D] (h : a < b) : ofOrder (Set.Ico a b) = lowerClosed :=
+  ext (iff_of_true (hasMin_ofOrder.2 ⟨⟨a, le_rfl, h⟩, fun x ↦ x.2.1⟩) trivial)
+    (iff_of_false not_hasMax_ofOrder id)
+
+/-- An interval of a dense order with its upper endpoint alone is upper closed. -/
 theorem ofOrder_Ioc [DenselyOrdered D] (h : a < b) : ofOrder (Set.Ioc a b) = upperClosed :=
   ext (iff_of_false not_hasMin_ofOrder id)
     (iff_of_true (hasMax_ofOrder.2 ⟨⟨b, h, le_rfl⟩, fun x ↦ x.2.2⟩) trivial)
@@ -135,7 +151,7 @@ abbrev DegreeShape : Boundedness → Type
 instance instLinearOrderDegreeShape (b : Boundedness) : LinearOrder b.DegreeShape := by
   cases b <;> exact inferInstance
 
-/-- Every boundedness is that of a linear order, since `DegreeShape` is a section of `ofOrder`. -/
+/-- Every boundedness is that of a linear order. -/
 @[simp] theorem ofOrder_degreeShape : ∀ b : Boundedness, ofOrder b.DegreeShape = b
   | .open_ => ext (iff_of_false not_hasMin_ofOrder id) (iff_of_false not_hasMax_ofOrder id)
   | .lowerClosed =>
@@ -185,6 +201,8 @@ private theorem exists_orderIso_withTop_withBot {x y : WithTop (WithBot ℤ)}
     (fun h ↦ hyb (isBot_iff_eq_bot.2 (by simp [isBot_iff_eq_bot.1 h])))
   exact ⟨f.withTopCongr, by simp [hf]⟩
 
+/-- The automorphisms of `b.DegreeShape` carry any degree strictly between the endpoints to any
+other. -/
 theorem exists_orderIso_degreeShape (b : Boundedness) (x y : b.DegreeShape)
     (hxb : ¬ IsBot x) (hxt : ¬ IsTop x) (hyb : ¬ IsBot y) (hyt : ¬ IsTop y) :
     ∃ f : b.DegreeShape ≃o b.DegreeShape, f x = y := by

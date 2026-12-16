@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Degree.Threshold
+public import Linglib.Semantics.Degree.PositiveStandard.Basic
+public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Mathlib.Order.Bounds.Basic
 
@@ -80,10 +81,7 @@ theorem pos_eq_false_of_mem_Ioo (hC : x ∈ C) (hx : meas x ∈ Ioo lo hi) :
 the range. -/
 theorem exists_mem_standards_contextual (h : lo ≤ hi) :
     ∃ U ∈ PositiveStandard.contextual.standards D,
-      ∀ x ∈ C, pos C (Icc lo hi) (fun x d ↦ d ≤ meas x) x = .true ↔ meas x ∈ U := by
-  obtain ⟨U, hU, hUeq⟩ := PositiveStandard.exists_mem_standards_contextual (isGreatest_Icc h)
-  refine ⟨U, hU, fun x hx ↦ ?_⟩
-  rw [pos_le_eq_true_iff h, and_iff_right hx, ← SetLike.mem_coe, hUeq, mem_ofPred_eq,
-    PositiveStandard.every_Iic_iff, upperBounds_Icc h, mem_Ici]
+      ∀ x ∈ C, pos C (Icc lo hi) (fun x d ↦ d ≤ meas x) x = .true ↔ meas x ∈ U :=
+  ⟨.Ici hi, ⟨hi, .inr rfl⟩, fun _ hx ↦ (pos_le_eq_true_iff h).trans (and_iff_right hx)⟩
 
 end Solt2011a

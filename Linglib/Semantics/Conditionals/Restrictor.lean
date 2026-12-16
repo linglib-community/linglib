@@ -26,7 +26,7 @@ source the strict conditional.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Conditional.Restrictor
 

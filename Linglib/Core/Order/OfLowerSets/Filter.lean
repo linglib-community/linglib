@@ -15,16 +15,11 @@ stand in for the points, and inclusion among them for the order.
 * `Filter.atBotOn_ofLowerSets`: the ordering of a family is the ranking by the members containing a
   point.
 * `Filter.mem_atBotOn_satisfied_iff`: the bottom filter in terms of jointly satisfied criteria.
-
-## References
-
-* [kratzer-1981]
-* [lewis-1981]
 -/
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Preorder
 
@@ -40,7 +35,7 @@ namespace Filter
 
 variable {W : Type*} {s t : Set W}
 
-/-! ### Premise semantics
+/-! ### Satisfied criteria
 
 Ranked by the criteria a point satisfies, more being better, the filter can be stated without
 points: the sets of criteria satisfied together at some point of the domain stand in for the

@@ -52,7 +52,7 @@ directory outside any topic gets pages by naming it after `--texts` in the docs 
 `checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
 docstrings, read in order, so a declaration with no docstring is not in an article; a docstring
 line `Examples [key]: (14a); (15b)` or `Inferences [key]: (5); (6)` sets those rows of the
-work's data, numbered with the definitions and theorems. Only the order and the one-line framing
+work's data, numbered with the definitions and theorems, the rows under one label as one example. Only the order and the one-line framing
 of a topic are written by hand. The pages carry `noindex`.
 
 Each page is read as a text, and departs from the rules above to that end:

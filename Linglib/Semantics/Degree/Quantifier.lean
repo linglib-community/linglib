@@ -1,49 +1,64 @@
 module
 
-public import Mathlib.Data.Fintype.Lattice
-public import Mathlib.Order.Interval.Set.LinearOrder
-public import Mathlib.Order.Hom.CompleteLattice
-public import Mathlib.Order.UpperLower.Closure
-public import Linglib.Core.Order.StrictBounds
-public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.QuantityInvariant
-public import Mathlib.Order.Concept
-public import Mathlib.Order.Completion
+public import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mathlib.Order.Interval.Set.LinearOrder
+public import Mathlib.Order.UpperLower.Closure
 
 /-!
-# Degree quantifiers
+# Quantifiers and degrees
 
-A degree phrase says that the maximum of its degree predicate lies in an interval, `Quantifier.MaxIn
-U X`. Under a quantifier `Q` it scopes low, applied to each entity's own degree property, or high,
-applied to `Quantifier.scopeDegrees Q P`, the degrees at which `Q` holds. Over a monotone quantifier
-on a finite domain, [a degree quantifier at an upper set takes scope without truth-conditional
-effect](##Quantifier.highScope_maxIn_iff_lowScope); under an antitone one [the degree set has no
-maximum](##Quantifier.not_isGreatest_scopeDegrees). The exact degree quantifier over `every` [names
-the infimum of the measures](##Quantifier.highScope_maxIn_singleton_every) and over `some` [their
-greatest](##Quantifier.highScope_maxIn_singleton_some). The max-quantified comparative
-`MaxComparative c S T` relates the degrees `S` of a than-clause to the degrees `T` of a matrix
-clause: `S` has a greatest degree, and some degree of `T` stands in `c` to it. On a linear scale
-the strict comparative is `<` in the Dedekind–MacNeille completion of the scale, between the
-principal cut of the greatest degree of `S` and the cut that `T` generates,
-`maxComparative_gt_iff_principal_lt`, and every comparison of two degrees is the comparison of
-their principal cuts, `Comparison.rel_principal`.
+A quantifier `Q` over individuals has a set of degrees too, the degrees `d` such that `Q` holds of
+the individuals that a gradable predicate holds of to degree `d`. These are the degrees that *some*
+member of a set reaches, the union of the members' sets of degrees, or the degrees that *every*
+member reaches, their intersection. The Boolean operations on quantifiers are those on their
+degrees.
+
+A degree phrase says that the maximum of a set of degrees lies in a set `U`. *Taller than `t`* takes
+`U = Set.Ioi t`, *at least `t` tall* takes `Set.Ici t` and *exactly `t` tall* takes `{t}`. Under a
+quantifier `Q` over individuals a degree quantifier `𝒟` scopes low, in `Q {x | 𝒟 (P x)}`, applied to
+the set of degrees of each individual, or high, in `𝒟 (scopeDegrees Q P)`, applied to the degrees of
+`Q`.
+
+Over a monotone quantifier on a finite domain, a degree quantifier at an upper set takes scope
+without truth-conditional effect. The exact degree quantifier over *every* names the infimum of the
+measures and over *some* their greatest.
+
+## Main definitions
+
+* `Quantifier.scopeDegrees Q P`: the degrees at which the quantifier `Q` holds of the individuals
+  whose sets of degrees contain them.
+* `Quantifier.scopeDegreesHom P`: the same, as a homomorphism of complete lattices.
+* `Quantifier.MaxIn U X`: the greatest element of `X` lies in `U`.
+
+## Main results
+
+* `Quantifier.scopeDegrees_dual`: complementing each individual's degrees complements the degrees of
+  the dual quantifier.
+* `Quantifier.isLowerSet_scopeDegrees`, `Quantifier.isUpperSet_scopeDegrees`: the degrees of a
+  monotone quantifier are a lower set and those of an antitone one an upper set.
+* `Quantifier.exists_isGreatest_scopeDegrees`: over finitely many individuals the degrees of a
+  monotone quantifier have a greatest element, the measure of some individual.
+* `Quantifier.maxIn_scopeDegrees_iff`: the two scopes are equivalent at an upper set, over a
+  monotone quantifier on a finite domain.
+* `Quantifier.maxIn_singleton_scopeDegrees_every`,
+  `Quantifier.maxIn_singleton_scopeDegrees_some`: the exact degree quantifier over *every* and
+  *some*.
 
 ## Implementation notes
 
-A measured degree property `Iic (μ x)` is a principal lower set and contains the bottom degree;
-the structural lemmas ask only that each degree property be a lower set. For a count, the
-cardinalities of the pluralities a numeral ranges over, `Iic` is pluralization with the empty sum
-(`Mereology.card_image_fullSupClosure`); Link's pluralization, without it, gives `Icc 1 n`
-(`Finset.card_image_supClosure_image_singleton`), and a collective predicate need give no lower set.
+The lemmas about monotone and antitone quantifiers ask only that each set of degrees be a lower set.
+The degrees up to a measure, `Iic (μ x)`, contain the bottom degree. For a count, the cardinalities
+of the pluralities a numeral ranges over, `Iic` is pluralization with the empty sum; pluralization
+without it gives `Icc 1 n`, and a collective predicate need give no lower set.
 
 ## References
 
 * [heim-2001]
+* [heim-2006]
 * [von-stechow-1984]
 * [rullmann-1995]
-* [hoeksema-1983]
-* [bhatt-pancheva-2004]
 -/
 
 @[expose] public section
@@ -54,27 +69,16 @@ variable {α D : Type*}
 
 namespace Quantifier
 
-/-! ### Degree quantifiers and their scope
-
-An entity's degree property is the set of degrees at which the scope holds of it, the degree
-predicate `λd. φ(d)(x)`; for a measure `μ` it is `Iic ∘ μ`, the degrees the entity reaches. -/
+/-! ### The degrees of a quantifier -/
 
 section Scope
 variable {Q : Quantifier α} {P : α → Set D} {d : D}
 
-/-- The degrees at which `Q` holds of the entities whose degree property contains them, the
-degree predicate abstracted over the scope of `Q`. -/
+/-- The degrees at which `Q` holds of the entities whose sets of degrees contain them, the degree
+predicate abstracted over the scope of `Q`. -/
 def scopeDegrees (Q : Quantifier α) (P : α → Set D) : Set D := {d | Q {x | d ∈ P x}}
 
 theorem mem_scopeDegrees : d ∈ scopeDegrees Q P ↔ Q {x | d ∈ P x} := Iff.rfl
-
-/-- A degree quantifier `𝒟` scoping under `Q`, applied to each entity's own degree property. -/
-def LowScope (𝒟 : Quantifier D) (Q : Quantifier α) (P : α → Set D) : Prop :=
-  Q {x | 𝒟 (P x)}
-
-/-- A degree quantifier `𝒟` scoping over `Q`. -/
-def HighScope (𝒟 : Quantifier D) (Q : Quantifier α) (P : α → Set D) : Prop :=
-  𝒟 (scopeDegrees Q P)
 
 theorem scopeDegrees_some (R : Set α) (P : α → Set D) :
     scopeDegrees (Det.some R) P = ⋃ x ∈ R, P x := by
@@ -94,8 +98,8 @@ theorem scopeDegrees_preimage {D' : Type*} (f : D' → D) (Q : Quantifier α) (P
     scopeDegrees Q (fun x ↦ f ⁻¹' P x) = f ⁻¹' scopeDegrees Q P := rfl
 
 /-! In its quantifier, `scopeDegrees` is a preimage, so it commutes with the Boolean operations:
-outer negation complements the degrees, and inner negation complements each entity's degree
-property. -/
+outer negation complements the degrees, and inner negation complements each entity's set of
+degrees. -/
 
 theorem scopeDegrees_compl (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Qᶜ P = (scopeDegrees Q P)ᶜ := rfl
@@ -128,7 +132,7 @@ theorem scopeDegrees_innerNeg (Q : Quantifier α) (P : α → Set D) :
   simp [mem_scopeDegrees, Set.compl_ofPred]
 
 /-- A degree negation below a quantifier is a degree negation above its dual: complementing each
-entity's degree property complements the degrees of the dual quantifier. -/
+entity's set of degrees complements the degrees of the dual quantifier. -/
 theorem scopeDegrees_dual (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Q.dual P = (scopeDegrees Q fun x ↦ (P x)ᶜ)ᶜ := by
   rw [← scopeDegrees_innerNeg]
@@ -137,20 +141,7 @@ theorem scopeDegrees_dual (Q : Quantifier α) (P : α → Set D) :
 end Scope
 
 section Preorder
-variable [Preorder D] {Q : Quantifier α} {P : α → Set D} {μ : α → D} {d : D}
-
-/-- The greatest element of `P` lies in `U`. These are the degree quantifiers of [heim-2001],
-*-er than `t`* at `U = Ioi t`, *less than `t`* at `Iio t`, *exactly `δ` -er than `t`* at
-`{t + δ}`, and the equative at `Ici t`. -/
-def MaxIn (U X : Set D) : Prop := ∃ m ∈ U, IsGreatest X m
-
-theorem maxIn_singleton {X : Set D} {a : D} : MaxIn {a} X ↔ IsGreatest X a := exists_eq_left
-
-/-- At an upper set, the greatest degree of a set lies in it exactly when some degree of the set
-does: the positive form of a degree property at a standard. -/
-theorem maxIn_iff_inter_nonempty {U X : Set D} {m : D} (hU : IsUpperSet U) (h : IsGreatest X m) :
-    MaxIn U X ↔ (X ∩ U).Nonempty :=
-  ⟨fun ⟨n, hn, hg⟩ ↦ ⟨n, hg.1, hn⟩, fun ⟨_, hd, hdU⟩ ↦ ⟨m, hU (h.2 hd) hdU, h⟩⟩
+variable [Preorder D] {Q : Quantifier α} {P : α → Set D}
 
 theorem scopeDegrees_some_Iic (R : Set α) (μ : α → D) :
     scopeDegrees (Det.some R) (Iic ∘ μ) = lowerClosure (μ '' R) := by
@@ -183,52 +174,8 @@ theorem scopeDegrees_eq_Iic (hQ : Monotone Q) (hP : ∀ x, IsLowerSet (P x)) {m 
 
 end Preorder
 
-section PartialOrder
-variable [PartialOrder D] {U P : Set D} {Q : Quantifier α} {μ : α → D}
-
-theorem maxIn_Iic {a : D} : MaxIn U (Iic a) ↔ a ∈ U :=
-  ⟨fun ⟨_, hm, h⟩ ↦ h.unique isGreatest_Iic ▸ hm, fun h ↦ ⟨a, h, isGreatest_Iic⟩⟩
-
-theorem maxIn_compl : MaxIn Uᶜ P ↔ (∃ m, IsGreatest P m) ∧ ¬ MaxIn U P :=
-  ⟨fun ⟨m, hm, h⟩ ↦ ⟨⟨m, h⟩, fun ⟨_, hm', h'⟩ ↦ hm (h'.unique h ▸ hm')⟩,
-    fun ⟨⟨m, h⟩, hn⟩ ↦ ⟨m, fun hm ↦ hn ⟨m, hm, h⟩, h⟩⟩
-
-theorem lowScope_maxIn : LowScope (MaxIn U) Q (Iic ∘ μ) ↔ Q {x | μ x ∈ U} := by
-  simp only [LowScope, Function.comp_apply, maxIn_Iic]
-
-theorem lowScope_of_highScope (hQ : Monotone Q) (hU : IsUpperSet U)
-    (h : HighScope (MaxIn U) Q (Iic ∘ μ)) : LowScope (MaxIn U) Q (Iic ∘ μ) :=
-  let ⟨_, hmU, hm⟩ := h; lowScope_maxIn.2 (hQ (fun _ hx ↦ hU hx hmU) hm.1)
-
-theorem highScope_every_of_lowScope {R : Set α} (hR : ∃ x ∈ R, ∀ y ∈ R, μ x ≤ μ y)
-    (h : LowScope (MaxIn U) (every R) (Iic ∘ μ)) : HighScope (MaxIn U) (every R) (Iic ∘ μ) := by
-  rw [lowScope_maxIn] at h
-  obtain ⟨x₀, hx₀, hmin⟩ := hR
-  exact ⟨μ x₀, h hx₀, fun y hy ↦ hmin y hy, fun _ hd ↦ hd hx₀⟩
-
-/-- Over `every R` the greatest degree every `R`-witness reaches is the infimum of their measures.
--/
-theorem highScope_maxIn_singleton_every {R : Set α} {m : D} :
-    HighScope (MaxIn {m}) (every R) (Iic ∘ μ) ↔ IsGLB (μ '' R) m := by
-  rw [HighScope, maxIn_singleton, scopeDegrees_every_Iic]; rfl
-
-/-- Over `some R` the greatest degree some `R`-witness reaches is the greatest of their measures. -/
-theorem highScope_maxIn_singleton_some {R : Set α} {m : D} :
-    HighScope (MaxIn {m}) (Det.some R) (Iic ∘ μ) ↔ IsGreatest (μ '' R) m := by
-  rw [HighScope, maxIn_singleton, scopeDegrees_some_Iic, IsGreatest, upperBounds_lowerClosure]
-  exact and_congr_left fun hm ↦
-    ⟨fun ⟨_, ha, hma⟩ ↦ hma.antisymm (hm ha) ▸ ha, (subset_lowerClosure ·)⟩
-
-theorem lowScope_some_of_highScope {R : Set α}
-    (h : HighScope (MaxIn U) (Det.some R) (Iic ∘ μ)) :
-    LowScope (MaxIn U) (Det.some R) (Iic ∘ μ) := by
-  obtain ⟨m, hmU, ⟨x, hx, hmx⟩, hub⟩ := h
-  exact lowScope_maxIn.2 ⟨x, hx, show μ x ∈ U from hmx.antisymm (hub ⟨x, hx, le_rfl⟩) ▸ hmU⟩
-
-end PartialOrder
-
 section LinearOrder
-variable [LinearOrder D] {U : Set D} {Q Q' : Quantifier α} {μ : α → D}
+variable [LinearOrder D] {Q Q' : Quantifier α} {μ : α → D}
 
 theorem exists_isGreatest_scopeDegrees [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
     (h : (scopeDegrees Q (Iic ∘ μ)).Nonempty) :
@@ -247,31 +194,6 @@ theorem exists_isGreatest_scopeDegrees [Finite α] (hQ : Monotone Q) (hQ₀ : ¬
   refine ⟨m, hm, fun d hd ↦ ?_⟩
   obtain ⟨y, hdy, hy⟩ := step d hd
   exact hdy.trans (hmax ⟨y, hy⟩)
-
-theorem highScope_of_lowScope [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥) (hU : IsUpperSet U)
-    (h : LowScope (MaxIn U) Q (Iic ∘ μ)) : HighScope (MaxIn U) Q (Iic ∘ μ) := by
-  rw [lowScope_maxIn] at h
-  have : Nonempty {x // μ x ∈ U} :=
-    not_isEmpty_iff.1 fun h' ↦ hQ₀ (hQ (fun x hx ↦ h'.false ⟨x, hx⟩) h)
-  obtain ⟨⟨x₀, hx₀⟩, hmin⟩ := Finite.exists_min fun x : {x // μ x ∈ U} ↦ μ x.1
-  have hd₀ : μ x₀ ∈ scopeDegrees Q (Iic ∘ μ) := hQ (fun x hx ↦ hmin ⟨x, hx⟩) h
-  obtain ⟨m, hm⟩ := exists_isGreatest_scopeDegrees hQ hQ₀ ⟨_, hd₀⟩
-  exact ⟨μ m, hU (hm.2 hd₀) hx₀, hm⟩
-
-/-- Over a monotone quantifier on a finite domain, a degree quantifier at an upper set,
-comparative or equative, takes scope without truth-conditional effect. -/
-theorem highScope_maxIn_iff_lowScope [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
-    (hU : IsUpperSet U) : HighScope (MaxIn U) Q (Iic ∘ μ) ↔ LowScope (MaxIn U) Q (Iic ∘ μ) :=
-  ⟨lowScope_of_highScope hQ hU, highScope_of_lowScope hQ hQ₀ hU⟩
-
-theorem highScope_maxIn_Iio_iff [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
-    (hne : (scopeDegrees Q (Iic ∘ μ)).Nonempty) {t : D} :
-    HighScope (MaxIn (Iio t)) Q (Iic ∘ μ) ↔ ¬ Q {x | t ≤ μ x} := by
-  have h := highScope_maxIn_iff_lowScope (μ := μ) hQ hQ₀ (IsUpperSet.Ici t)
-  simp only [lowScope_maxIn, mem_Ici] at h
-  rw [← compl_Ici, ← h]
-  obtain ⟨x, hx⟩ := exists_isGreatest_scopeDegrees hQ hQ₀ hne
-  exact maxIn_compl.trans (and_iff_right ⟨_, hx⟩)
 
 /-- Under the meet of a quantifier with an antitone one, *exactly n* as *at least n* and *at
 most n*, the maximum of the degree set, when defined, is that of the other conjunct, so
@@ -315,216 +237,92 @@ theorem sSup_scopeDegrees_some (R : Set α) (μ : α → D) :
 
 end CompleteLinearOrder
 
+/-! ### Scope of degree quantifiers -/
+
+section Preorder
+variable [Preorder D] {Q : Quantifier α} {P : α → Set D} {μ : α → D} {d : D}
+
+/-- The greatest element of `X` lies in `U`. These are the degree quantifiers of [heim-2001],
+*-er than `t`* at `U = Ioi t`, *less than `t`* at `Iio t`, *exactly `δ` -er than `t`* at
+`{t + δ}`, and the equative at `Ici t`. -/
+def MaxIn (U X : Set D) : Prop := ∃ m ∈ U, IsGreatest X m
+
+theorem maxIn_singleton {X : Set D} {a : D} : MaxIn {a} X ↔ IsGreatest X a := exists_eq_left
+
+/-- At an upper set, the greatest degree of a set lies in it exactly when some degree of the set
+does: the positive form of a gradable predicate at a standard. -/
+theorem maxIn_iff_inter_nonempty {U X : Set D} {m : D} (hU : IsUpperSet U) (h : IsGreatest X m) :
+    MaxIn U X ↔ (X ∩ U).Nonempty :=
+  ⟨fun ⟨n, hn, hg⟩ ↦ ⟨n, hg.1, hn⟩, fun ⟨_, hd, hdU⟩ ↦ ⟨m, hU (h.2 hd) hdU, h⟩⟩
+
+end Preorder
+
+section PartialOrder
+variable [PartialOrder D] {U P : Set D} {Q : Quantifier α} {μ : α → D}
+
+theorem maxIn_Iic {a : D} : MaxIn U (Iic a) ↔ a ∈ U :=
+  ⟨fun ⟨_, hm, h⟩ ↦ h.unique isGreatest_Iic ▸ hm, fun h ↦ ⟨a, h, isGreatest_Iic⟩⟩
+
+theorem maxIn_compl : MaxIn Uᶜ P ↔ (∃ m, IsGreatest P m) ∧ ¬ MaxIn U P :=
+  ⟨fun ⟨m, hm, h⟩ ↦ ⟨⟨m, h⟩, fun ⟨_, hm', h'⟩ ↦ hm (h'.unique h ▸ hm')⟩,
+    fun ⟨⟨m, h⟩, hn⟩ ↦ ⟨m, fun hm ↦ hn ⟨m, hm, h⟩, h⟩⟩
+
+theorem of_maxIn_scopeDegrees (hQ : Monotone Q) (hU : IsUpperSet U)
+    (h : MaxIn U (scopeDegrees Q (Iic ∘ μ))) : Q {x | μ x ∈ U} :=
+  let ⟨_, hmU, hm⟩ := h; hQ (fun _ hx ↦ hU hx hmU) hm.1
+
+theorem maxIn_scopeDegrees_every {R : Set α} (hR : ∃ x ∈ R, ∀ y ∈ R, μ x ≤ μ y)
+    (h : every R {x | μ x ∈ U}) : MaxIn U (scopeDegrees (every R) (Iic ∘ μ)) := by
+  obtain ⟨x₀, hx₀, hmin⟩ := hR
+  exact ⟨μ x₀, h hx₀, fun y hy ↦ hmin y hy, fun _ hd ↦ hd hx₀⟩
+
+/-- Over `every R` the greatest degree every `R`-witness reaches is the infimum of their measures.
+-/
+theorem maxIn_singleton_scopeDegrees_every {R : Set α} {m : D} :
+    MaxIn {m} (scopeDegrees (every R) (Iic ∘ μ)) ↔ IsGLB (μ '' R) m := by
+  rw [maxIn_singleton, scopeDegrees_every_Iic]; rfl
+
+/-- Over `some R` the greatest degree some `R`-witness reaches is the greatest of their measures. -/
+theorem maxIn_singleton_scopeDegrees_some {R : Set α} {m : D} :
+    MaxIn {m} (scopeDegrees (Det.some R) (Iic ∘ μ)) ↔ IsGreatest (μ '' R) m := by
+  rw [maxIn_singleton, scopeDegrees_some_Iic, IsGreatest, upperBounds_lowerClosure]
+  exact and_congr_left fun hm ↦
+    ⟨fun ⟨_, ha, hma⟩ ↦ hma.antisymm (hm ha) ▸ ha, (subset_lowerClosure ·)⟩
+
+theorem some_of_maxIn_scopeDegrees {R : Set α}
+    (h : MaxIn U (scopeDegrees (Det.some R) (Iic ∘ μ))) : Det.some R {x | μ x ∈ U} := by
+  obtain ⟨m, hmU, ⟨x, hx, hmx⟩, hub⟩ := h
+  exact ⟨x, hx, show μ x ∈ U from hmx.antisymm (hub ⟨x, hx, le_rfl⟩) ▸ hmU⟩
+
+end PartialOrder
+
+section LinearOrder
+variable [LinearOrder D] {U : Set D} {Q Q' : Quantifier α} {μ : α → D}
+
+theorem maxIn_scopeDegrees [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥) (hU : IsUpperSet U)
+    (h : Q {x | μ x ∈ U}) : MaxIn U (scopeDegrees Q (Iic ∘ μ)) := by
+  have : Nonempty {x // μ x ∈ U} :=
+    not_isEmpty_iff.1 fun h' ↦ hQ₀ (hQ (fun x hx ↦ h'.false ⟨x, hx⟩) h)
+  obtain ⟨⟨x₀, hx₀⟩, hmin⟩ := Finite.exists_min fun x : {x // μ x ∈ U} ↦ μ x.1
+  have hd₀ : μ x₀ ∈ scopeDegrees Q (Iic ∘ μ) := hQ (fun x hx ↦ hmin ⟨x, hx⟩) h
+  obtain ⟨m, hm⟩ := exists_isGreatest_scopeDegrees hQ hQ₀ ⟨_, hd₀⟩
+  exact ⟨μ m, hU (hm.2 hd₀) hx₀, hm⟩
+
+/-- Over a monotone quantifier on a finite domain, a degree quantifier at an upper set,
+comparative or equative, takes scope without truth-conditional effect. -/
+theorem maxIn_scopeDegrees_iff [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
+    (hU : IsUpperSet U) : MaxIn U (scopeDegrees Q (Iic ∘ μ)) ↔ Q {x | μ x ∈ U} :=
+  ⟨of_maxIn_scopeDegrees hQ hU, maxIn_scopeDegrees hQ hQ₀ hU⟩
+
+theorem maxIn_Iio_scopeDegrees_iff [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
+    (hne : (scopeDegrees Q (Iic ∘ μ)).Nonempty) {t : D} :
+    MaxIn (Iio t) (scopeDegrees Q (Iic ∘ μ)) ↔ ¬ Q {x | t ≤ μ x} := by
+  have h := maxIn_scopeDegrees_iff (μ := μ) hQ hQ₀ (IsUpperSet.Ici t)
+  simp only [mem_Ici] at h
+  rw [← compl_Ici, ← h]
+  obtain ⟨x, hx⟩ := exists_isGreatest_scopeDegrees hQ hQ₀ hne
+  exact maxIn_compl.trans (and_iff_right ⟨_, hx⟩)
+
+end LinearOrder
+
 end Quantifier
-
-/-! ### The max-quantified comparative
-
-The clausal comparative of von Stechow and Rullmann relates the degrees `S` of the than-clause to
-the degrees `T` of the matrix clause: `S` has a greatest degree, and some degree of `T` stands in
-a comparison to it, *more* at `.gt` and *as* at `.ge`. At these it says that `S` has a greatest
-degree and that some degree of `T` bounds `S`, strictly or weakly. When `T` has a greatest degree
-it is `Quantifier.MaxIn` of the than-clause, and between lower sets it is inclusion. The matrix
-degree is existential, so at `.le` and `.lt` the relation does not compare greatest degrees; a
-downward comparison of a degree property is `Quantifier.MaxIn` at a lower interval. -/
-
-section MaxComparative
-variable [Preorder D] {c c' : Comparison} {R S T : Set D} {a b : D}
-
-/-- The max-quantified comparative under the comparison `c` holds of the than-clause degrees `S`
-and the matrix degrees `T` when `S` has a greatest degree `δ` and some degree of `T` stands in
-`c` to `δ`. -/
-def MaxComparative (c : Comparison) (S T : Set D) : Prop :=
-  ∃ δ, IsGreatest S δ ∧ (T ∩ c.interval δ).Nonempty
-
-/-- A max-quantified comparative entails the comparatives with weaker comparisons, the equative
-from the strict comparative in particular. -/
-theorem MaxComparative.mono (hc : ∀ a b : D, c.Rel a b → c'.Rel a b)
-    (h : MaxComparative c S T) : MaxComparative c' S T :=
-  let ⟨δ, hδ, d, hd, hr⟩ := h
-  ⟨δ, hδ, d, hd, hc _ _ hr⟩
-
-/-- The strict comparative holds when the than-clause has a greatest degree and some matrix
-degree lies strictly above every degree of the than-clause. -/
-theorem maxComparative_gt_iff :
-    MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ (T ∩ strictUpperBounds S).Nonempty :=
-  ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨⟨δ, hδ⟩, by rwa [hδ.strictUpperBounds_eq]⟩,
-    fun ⟨⟨δ, hδ⟩, h⟩ ↦ ⟨δ, hδ, by rwa [hδ.strictUpperBounds_eq] at h⟩⟩
-
-/-- The equative holds when the than-clause has a greatest degree and some matrix degree is an
-upper bound of the than-clause. -/
-theorem maxComparative_ge_iff :
-    MaxComparative .ge S T ↔ (∃ δ, IsGreatest S δ) ∧ (T ∩ upperBounds S).Nonempty :=
-  ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨⟨δ, hδ⟩, by rwa [hδ.upperBounds_eq]⟩,
-    fun ⟨⟨δ, hδ⟩, h⟩ ↦ ⟨δ, hδ, by rwa [hδ.upperBounds_eq] at h⟩⟩
-
-theorem MaxComparative.exists_lt (h : MaxComparative .gt S T) (ha : a ∈ S) : ∃ d ∈ T, a < d :=
-  let ⟨_, hδ, d, hd, hlt⟩ := h
-  ⟨d, hd, (hδ.2 ha).trans_lt hlt⟩
-
-/-- The max-quantified comparative is transitive, so *more P than Q* and *more Q than R* give
-*more P than R* with no uniqueness assumption on any of the three sides. -/
-theorem MaxComparative.trans (h₁ : MaxComparative .gt S T) (h₂ : MaxComparative .gt R S) :
-    MaxComparative .gt R T :=
-  let ⟨δ, hδ, _, hd, hlt⟩ := h₂
-  let ⟨e, he, hlt'⟩ := h₁.exists_lt hd
-  ⟨δ, hδ, e, he, hlt.trans hlt'⟩
-
-@[simp]
-theorem maxComparative_singleton : MaxComparative c {b} {a} ↔ c.Rel a b :=
-  ⟨fun ⟨_, hδ, _, hd, hr⟩ ↦ mem_singleton_iff.1 hδ.1 ▸ mem_singleton_iff.1 hd ▸ hr,
-    fun h ↦ ⟨b, isGreatest_singleton, a, rfl, h⟩⟩
-
-/-- Under unique matrix and than-clause witnesses, the max-quantified comparative compares their
-measures directly. -/
-theorem maxComparative_image_iff_of_unique {μ : α → D} {P Q : Set α} {xa xb : α} (ha : xa ∈ P)
-    (ha' : ∀ x ∈ P, x = xa) (hb : xb ∈ Q) (hb' : ∀ x ∈ Q, x = xb) :
-    MaxComparative c (μ '' Q) (μ '' P) ↔ c.Rel (μ xa) (μ xb) := by
-  rw [eq_singleton_iff_unique_mem.2 ⟨ha, ha'⟩, eq_singleton_iff_unique_mem.2 ⟨hb, hb'⟩,
-    image_singleton, image_singleton, maxComparative_singleton]
-
-/-- When the matrix degrees have a greatest degree `a`, the equative says that the greatest
-than-clause degree is at most `a`. -/
-theorem maxComparative_ge_iff_maxIn (hT : IsGreatest T a) :
-    MaxComparative .ge S T ↔ Quantifier.MaxIn (Iic a) S :=
-  ⟨fun ⟨δ, hδ, _, hd, hle⟩ ↦ ⟨δ, hle.trans (hT.2 hd), hδ⟩,
-    fun ⟨δ, hle, hδ⟩ ↦ ⟨δ, hδ, a, hT.1, hle⟩⟩
-
-/-- When the matrix degrees have a greatest degree `a`, the strict comparative says that the
-greatest than-clause degree is below `a`. -/
-theorem maxComparative_gt_iff_maxIn (hT : IsGreatest T a) :
-    MaxComparative .gt S T ↔ Quantifier.MaxIn (Iio a) S :=
-  ⟨fun ⟨δ, hδ, _, hd, hlt⟩ ↦ ⟨δ, lt_of_lt_of_le hlt (hT.2 hd), hδ⟩,
-    fun ⟨δ, hlt, hδ⟩ ↦ ⟨δ, hδ, a, hT.1, hlt⟩⟩
-
-/-- Into a lower set of matrix degrees, the equative is inclusion of a than-clause that has a
-greatest degree. -/
-theorem maxComparative_ge_iff_subset (hT : IsLowerSet T) :
-    MaxComparative .ge S T ↔ (∃ δ, IsGreatest S δ) ∧ S ⊆ T :=
-  ⟨fun ⟨δ, hδ, _, hd, hle⟩ ↦ ⟨⟨δ, hδ⟩, fun _ hs ↦ hT ((hδ.2 hs).trans hle) hd⟩,
-    fun ⟨⟨δ, hδ⟩, h⟩ ↦ ⟨δ, hδ, δ, h hδ.1, le_rfl⟩⟩
-
-theorem maxComparative_gt_image_iff_of_isGreatest [Preorder α] {μ : α → D} {P Q : Set α}
-    {xa xb : α} (ha : IsGreatest P xa) (hμa : MonotoneOn μ P) (hb : IsGreatest Q xb)
-    (hμb : MonotoneOn μ Q) : MaxComparative .gt (μ '' Q) (μ '' P) ↔ μ xb < μ xa :=
-  (maxComparative_gt_iff_maxIn (hμa.map_isGreatest ha)).trans
-    ⟨fun ⟨_, hm, hg⟩ ↦ (hg.2 ⟨xb, hb.1, rfl⟩).trans_lt hm,
-      fun h ↦ ⟨_, h, hμb.map_isGreatest hb⟩⟩
-
-end MaxComparative
-
-section MaxComparativePartialOrder
-variable [PartialOrder D] {S T : Set D} {a b : D}
-
-@[simp]
-theorem maxComparative_ge_Iic_Iic : MaxComparative .ge (Iic b) (Iic a) ↔ b ≤ a := by
-  rw [maxComparative_ge_iff_maxIn isGreatest_Iic, Quantifier.maxIn_Iic, mem_Iic]
-
-@[simp]
-theorem maxComparative_gt_Iic_Iic : MaxComparative .gt (Iic b) (Iic a) ↔ b < a := by
-  rw [maxComparative_gt_iff_maxIn isGreatest_Iic, Quantifier.maxIn_Iic, mem_Iio]
-
-theorem MaxComparative.antisymm (ha : IsGreatest S a) (hb : IsGreatest T b)
-    (h₁ : MaxComparative .ge S T) (h₂ : MaxComparative .ge T S) : a = b :=
-  let ⟨_, hle, hm⟩ := (maxComparative_ge_iff_maxIn hb).1 h₁
-  let ⟨_, hle', hm'⟩ := (maxComparative_ge_iff_maxIn ha).1 h₂
-  (hm.unique ha ▸ hle : a ≤ b).antisymm (hm'.unique hb ▸ hle')
-
-end MaxComparativePartialOrder
-
-section MaxComparativeLinearOrder
-variable [LinearOrder D] {S T : Set D} {a b : D}
-
-theorem maxComparative_ge_total (ha : IsGreatest S a) (hb : IsGreatest T b) :
-    MaxComparative .ge S T ∨ MaxComparative .ge T S :=
-  (le_total a b).imp (fun h ↦ ⟨a, ha, b, hb.1, h⟩) fun h ↦ ⟨b, hb, a, ha.1, h⟩
-
-theorem maxComparative_gt_trichotomy (ha : IsGreatest S a) (hb : IsGreatest T b) :
-    MaxComparative .gt S T ∨ a = b ∨ MaxComparative .gt T S :=
-  (lt_trichotomy a b).imp (fun h ↦ ⟨a, ha, b, hb.1, h⟩) <|
-    Or.imp_right fun h ↦ ⟨b, hb, a, ha.1, h⟩
-
-/-- Between lower sets, the strict comparative is strict inclusion of a than-clause that has a
-greatest degree. -/
-theorem maxComparative_gt_iff_ssubset (hS : IsLowerSet S) (hT : IsLowerSet T) :
-    MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ S ⊂ T := by
-  refine ⟨fun ⟨δ, hδ, d, hd, hlt⟩ ↦ ⟨⟨δ, hδ⟩, fun _ hs ↦ hT ((hδ.2 hs).trans hlt.le) hd,
-    fun h ↦ (hδ.2 (h hd)).not_gt hlt⟩, fun ⟨⟨δ, hδ⟩, h⟩ ↦ ?_⟩
-  obtain ⟨d, hd, hdS⟩ := not_subset.1 h.2
-  exact ⟨δ, hδ, d, hd, lt_of_not_ge fun hle ↦ hdS (hS hle hδ.1)⟩
-
-end MaxComparativeLinearOrder
-
-/-! ### Set-of-degrees comparative
-
-The S-comparative of [hoeksema-1983] generalizes the point-standard comparative from a single
-standard to a degree-set standard. Its extension is `μ ⁻¹' strictUpperBounds Δ`, the entities
-measuring above every standard degree, and the binary comparator is its singleton case
-(`strictUpperBounds_singleton`). It is the strict max-quantified comparative without the
-requirement that the standard have a greatest degree (`maxComparative_gt_iff`). -/
-
-section SetOfDegrees
-variable [Preorder D] (μ : α → D) {Δ : Set D}
-
-theorem mem_gtOverSet_iff_subset_Iio (y : α) : y ∈ μ ⁻¹' strictUpperBounds Δ ↔ Δ ⊆ Iio (μ y) :=
-  Iff.rfl
-
-theorem gtOverSet_union (Δ Δ' : Set D) :
-    μ ⁻¹' strictUpperBounds (Δ ∪ Δ') = μ ⁻¹' strictUpperBounds Δ ∩ μ ⁻¹' strictUpperBounds Δ' :=
-  (congrArg (μ ⁻¹' ·) (upperPolar_union (· < ·) Δ Δ')).trans Set.preimage_inter
-
-theorem gtOverSet_eq_singleton_of_isGreatest {m : D} (hm : IsGreatest Δ m) :
-    μ ⁻¹' strictUpperBounds Δ = μ ⁻¹' strictUpperBounds {m} := by
-  ext y
-  simp only [mem_gtOverSet_iff_subset_Iio, singleton_subset_iff, mem_Iio]
-  exact ⟨(· hm.1), fun h _ hd ↦ (hm.2 hd).trans_lt h⟩
-
-end SetOfDegrees
-
-/-! ### Comparison in the completion
-
-A set of degrees generates a cut of the scale, `Concept.ofObjects (· ≤ ·) S`, its least upper
-bound in the Dedekind–MacNeille completion, and a set with a greatest degree generates the
-principal cut of that degree. Comparing two degrees is comparing their principal cuts, along
-`DedekindCut.principalEmbedding`, and the strict comparative compares the greatest than-clause
-degree with the cut of the matrix degrees. -/
-
-section Cut
-open DedekindCut
-
-theorem DedekindCut.ofObjects_eq_principal [PartialOrder D] {S : Set D} {δ : D}
-    (h : IsGreatest S δ) : Concept.ofObjects (· ≤ ·) S = principal δ :=
-  DedekindCut.ext' <| Set.ext fun _ ↦ ⟨fun hx ↦ hx h.1, fun hx _ hs ↦ (h.2 hs).trans hx⟩
-
-theorem Comparison.rel_principal [PartialOrder D] (c : Comparison) {a b : D} :
-    c.Rel (principal a) (principal b) ↔ c.Rel a b :=
-  Comparison.rel_map_iff principalEmbedding c
-
-variable [LinearOrder D] {S T : Set D} {a b : D}
-
-/-- On a linear scale the strict comparative holds when the principal cut of the greatest
-than-clause degree lies strictly below the cut the matrix degrees generate. -/
-theorem maxComparative_gt_iff_principal_lt :
-    MaxComparative .gt S T ↔
-      ∃ δ, IsGreatest S δ ∧ principal δ < Concept.ofObjects (· ≤ ·) T := by
-  refine exists_congr fun δ ↦ and_congr_right fun _ ↦ Iff.trans ?_ principal_lt_iff.symm
-  exact ⟨fun ⟨t, ht, hlt⟩ ↦ ⟨t, fun _ hu ↦ hu ht, hlt⟩, fun ⟨_, hb, hlt⟩ ↦ by_contra fun hn ↦
-    (hb (b := δ) fun t ht ↦ le_of_not_gt fun h ↦ hn ⟨t, ht, h⟩).not_gt hlt⟩
-
-/-- When both sets have a greatest degree, the equative is `≤` of the cuts they generate. -/
-theorem maxComparative_ge_iff_ofObjects_le (hS : IsGreatest S b) (hT : IsGreatest T a) :
-    MaxComparative .ge S T ↔
-      Concept.ofObjects (· ≤ ·) S ≤ Concept.ofObjects (· ≤ ·) T := by
-  rw [ofObjects_eq_principal hS, ofObjects_eq_principal hT, principal_le_principal,
-    maxComparative_ge_iff_maxIn hT]
-  exact ⟨fun ⟨_, hm, h⟩ ↦ h.unique hS ▸ hm, fun h ↦ ⟨b, h, hS⟩⟩
-
-/-- When both sets have a greatest degree, the strict comparative is `<` of the cuts they
-generate. -/
-theorem maxComparative_gt_iff_ofObjects_lt (hS : IsGreatest S b) (hT : IsGreatest T a) :
-    MaxComparative .gt S T ↔
-      Concept.ofObjects (· ≤ ·) S < Concept.ofObjects (· ≤ ·) T := by
-  rw [ofObjects_eq_principal hS, ofObjects_eq_principal hT, principal_lt_principal,
-    maxComparative_gt_iff_maxIn hT]
-  exact ⟨fun ⟨_, hm, h⟩ ↦ h.unique hS ▸ hm, fun h ↦ ⟨b, h, hS⟩⟩
-
-end Cut

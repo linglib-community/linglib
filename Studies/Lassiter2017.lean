@@ -8,6 +8,7 @@ public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Embedding.Preference.ExpectedValue
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Languages.English.Adjectives
+public import Studies.Kennedy2007
 public import Studies.Lassiter2015
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 
@@ -28,7 +29,7 @@ Interpretive Economy excludes, `Boundedness.Admits`, and what the book's own typ
 (`coherent_and_not_admits_contextual_probability`). The distribution of *completely* and
 *slightly*, which Kennedy reads off the scale, the book reads off the positive form (§4.2.9);
 Kennedy's licensing is the book's quantified over the standards Interpretive Economy admits
-(`licenses_iff_exists_admits`), so the two disagree exactly on adjectives like *likely*, which
+(`requires_iff_exists_admits`), so the two disagree exactly on adjectives like *likely*, which
 license neither (`not_licensesPos_contextual`).
 
 The auxiliaries are thresholds on the same scale (6.29), Lassiter 2015's `probMust` and
@@ -176,22 +177,22 @@ theorem ofOrder_Ioo_zero_one :
 
 /-- As the book licenses maximizers and minimizers (§4.2.9), *completely* takes the positive
 form of a maximum adjective and *slightly* that of a minimum adjective, whatever the scale. -/
-def LicensesPos : EndpointModifier → PositiveStandard → Prop
-  | .maximizer, s => s = .maxEndpoint
-  | .minimizer, s => s = .minEndpoint
+def LicensesPos : Kennedy2007.Examples.Modifier → PositiveStandard → Prop
+  | .perfectly, s => s = .maxEndpoint
+  | .slightly, s => s = .minEndpoint
 
 instance : ∀ m s, Decidable (LicensesPos m s)
-  | .maximizer, s => inferInstanceAs (Decidable (s = .maxEndpoint))
-  | .minimizer, s => inferInstanceAs (Decidable (s = .minEndpoint))
+  | .perfectly, s => inferInstanceAs (Decidable (s = .maxEndpoint))
+  | .slightly, s => inferInstanceAs (Decidable (s = .minEndpoint))
 
-theorem licenses_iff_exists_admits (m : EndpointModifier) (b : Boundedness) :
-    b.Licenses m ↔ ∃ s, b.Admits s ∧ LicensesPos m s := by
-  cases m <;> cases b <;> simp [Boundedness.Licenses, LicensesPos, Boundedness.HasMin,
-    Boundedness.HasMax]
+-- Kennedy's condition on the scale is the book's at some standard Interpretive Economy admits
+theorem requires_iff_exists_admits (m : Kennedy2007.Examples.Modifier) (b : Boundedness) :
+    m.Requires b ↔ ∃ s, b.Admits s ∧ LicensesPos m s := by
+  cases m <;> simp [Kennedy2007.Examples.Modifier.Requires, LicensesPos]
 
 /-- A relative adjective licenses neither endpoint modifier, so *completely likely* and *slightly
 likely* lack a degree reading ((4.62), (4.63)). -/
-theorem not_licensesPos_contextual (m : EndpointModifier) :
+theorem not_licensesPos_contextual (m : Kennedy2007.Examples.Modifier) :
     ¬ LicensesPos m .contextual := by
   cases m <;> simp [LicensesPos]
 

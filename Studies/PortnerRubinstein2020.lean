@@ -48,7 +48,7 @@ outcomes](##want_alice_and_want_sue) but [not hope for both](##not_hope_both).
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace PortnerRubinstein2020
 

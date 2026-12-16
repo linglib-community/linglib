@@ -3,17 +3,31 @@ module
 public import Linglib.Semantics.Degree.Boundedness.Defs
 
 /-!
-# Kinds of positive standard
+# Positive standards
 
-The positive form of a gradable predicate compares a degree with a standard. A `PositiveStandard`
-is the kind of that standard: the norm of a comparison class, an endpoint of the scale, or a
-threshold the lexicon fixes. A scale takes the contextual standard by default when it is open and
-an endpoint standard when it has an endpoint, the maximum when it has both.
+The positive form of a gradable predicate, as in *the rod is long*, compares the degree of an
+individual with a *standard*. A relative adjective such as *tall* takes a contextual standard, the
+norm of a comparison class. An absolute adjective takes an endpoint of its scale: *wet* and *bent*
+hold of whatever exceeds the minimum, and *full* and *dry* of whatever reaches the maximum.
+
+Antonyms measure on one scale in opposite orders. When one takes the minimum and the other the
+maximum, denying one asserts the other. When both take contextual standards, an individual may fall
+under neither.
+
+Inferences [kennedy-2007]: (47a); (48a)
+
+Other predicates take a threshold that is neither an endpoint nor the norm of a comparison class. A
+mildly positive adjective such as *decent* holds of what has the minimum value needed to be pursued,
+and an extreme adjective such as *gigantic* of what exceeds every degree salient in the context.
+*Expensive for a three-year-old*, of a hat, holds of what costs more than a purpose allows.
+
+A scale takes the contextual standard by default when it is open, the endpoint when it has one, and
+the maximum when it has both.
 
 ## Main definitions
 
 * `PositiveStandard`: the kinds of standard.
-* `PositiveStandard.dual`: the kind with the minimum and the maximum exchanged, by which the
+* `PositiveStandard.dual`: the kind of the same standard on the reversed scale, by which the
   negative polarity acts.
 * `Boundedness.defaultStandard`: the kind of standard a scale takes by default.
 
@@ -25,22 +39,21 @@ an endpoint standard when it has an endpoint, the maximum when it has both.
 ## Implementation notes
 
 The file has only what a lexical entry needs. The standards of each kind on a scale, and
-Interpretive Economy, which the default is the outcome of, are in
-`Linglib/Semantics/Degree/PositiveStandard/Basic.lean`.
+Interpretive Economy, which the default is the outcome of, are in a file of their own.
 
 ## References
 
 * [kennedy-2007]
 * [kennedy-levin-2008]
 * [beltrama-2025]
+* [bylinina-2012]
 * [morzycki-2012]
 -/
 
 @[expose] public section
 
-/-- A positive standard is a kind of standard for the positive form: the contextual norm of a
-relative adjective, an endpoint of the scale for an absolute one ([kennedy-2007]), or a threshold
-an adjective fixes lexically. -/
+/-- A positive standard is a kind of standard for the positive form: the norm of a comparison class,
+an endpoint of the scale, or a threshold of another source. -/
 inductive PositiveStandard where
   /-- The norm of a comparison class, as for *tall*. -/
   | contextual
@@ -48,20 +61,25 @@ inductive PositiveStandard where
   | minEndpoint
   /-- The maximum of the scale, as for *full* and *dry*. -/
   | maxEndpoint
-  /-- The minimum degree for pursuit ([beltrama-2025]). -/
+  /-- The minimum value an object must have to be pursued, as for *decent* ([beltrama-2025]). -/
   | necessity
-  /-- A standard beyond that of the weak adjective on the same pole, as for *gigantic* and
-  *pristine* ([morzycki-2012]). -/
+  /-- The most a purpose allows, which an object exceeds, as for *expensive for a three-year-old*
+  said of a hat ([bylinina-2012]). -/
+  | excess
+  /-- A standard beyond every degree salient in the context, as for *gigantic*
+  ([morzycki-2012]). -/
   | extreme
   deriving DecidableEq, Repr
 
 namespace PositiveStandard
 
-/-- The dual of a kind of standard exchanges the minimum and the maximum and fixes the kinds of
-threshold. -/
+/-- The dual of a kind of standard exchanges the minimum and the maximum, and the least a purpose
+needs and the most it allows, and fixes the other kinds. -/
 def dual : PositiveStandard → PositiveStandard
   | .minEndpoint => .maxEndpoint
   | .maxEndpoint => .minEndpoint
+  | .necessity => .excess
+  | .excess => .necessity
   | s => s
 
 theorem dual_involutive : Function.Involutive dual := fun s ↦ by cases s <;> rfl

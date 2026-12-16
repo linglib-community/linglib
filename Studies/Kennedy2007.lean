@@ -6,26 +6,28 @@ public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Semantics.Negation.Antonym
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.Kennedy2007
+public import Linglib.Data.Examples.KennedyMcNally2005
 public import Linglib.Data.Examples.Gloss
 
 /-!
 # Kennedy (2007): Vagueness and Grammar
 
-A relative gradable adjective such as *tall* compares with a standard the context supplies, and
-an absolute one with an endpoint of its scale: the minimum for *wet* and *bent*, the maximum for
-*full* and *dry*. The positive form of a measure `μ` at these standards is the preimage of
-`Set.Ioi θ`, of `Set.Ioi ⊥` and of `Set.Ici ⊤`. The file derives from them the contrasts between
-relative and absolute adjectives in definite descriptions, the Sorites argument, comparatives and
-antonym pairs, checks the judgments on *perfectly* and *slightly* against the scales of the
-English adjectives, and states what Interpretive Economy admits on those scales.
+A relative gradable adjective such as *tall* compares with a standard the context supplies, and an
+absolute one with an endpoint of its scale: the minimum for *wet* and *bent*, the maximum for *full*
+and *dry*. The positive form of a measure `μ` at these standards is the preimage of `Set.Ioi θ`, of
+`Set.Ioi ⊥` and of `Set.Ici ⊤`. The file derives from them the contrasts between relative and
+absolute adjectives in definite descriptions, the Sorites argument, comparatives and antonym pairs,
+checks the judgments on *perfectly* and *slightly* and the inferences between antonyms against the
+entries of the English adjectives, and states what Interpretive Economy admits on those scales.
 
 ## Implementation notes
 
-The rows are the thirty adjectives of the modifier paradigm with each of the two modifiers.
+The modifier rows are the thirty adjectives of the modifier paradigm with each of the two modifiers.
 Nineteen of the adjectives have an entry in the English adjectives file and are marked with it;
 the prediction is read off the scale of the entry. The paper measures *bent* and *dirty* towards
 the positive pole of a lower-closed scale, and the language file measures *straight* and *clean*
-towards the positive pole of the dual scale, which gives each adjective the same endpoints.
+towards the positive pole of the dual scale, which gives each adjective the same endpoints. The
+inferences between antonyms are checked for the three pairs that have an entry.
 
 ## References
 
@@ -48,8 +50,8 @@ theorem definite_relative (μ : Entity → D) {a b : Entity} (h : μ b < μ a) :
     ∃ θ, a ∈ μ ⁻¹' Set.Ioi θ ∧ b ∉ μ ⁻¹' Set.Ioi θ :=
   ⟨μ b, h, lt_irrefl _⟩
 
-/-- A maximum-standard adjective distinguishes two objects only when exactly one is at the maximum,
-as in *the full one* (54). -/
+-- (54): a maximum-standard adjective distinguishes two objects only when exactly one is at the
+-- maximum
 theorem definite_maximum [OrderTop D] (μ : Entity → D) (a b : Entity) :
     a ∈ μ ⁻¹' Set.Ici ⊤ ∧ b ∉ μ ⁻¹' Set.Ici ⊤ ↔ μ a = ⊤ ∧ μ b ≠ ⊤ := by
   simp
@@ -81,6 +83,20 @@ theorem denotation_simple [OrderBot D] (μ : Entity → D) (f : AntonymForm) :
       AntonymForm.denotation
         (Polarity.rec (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤)) f :=
   AntonymForm.denotation_simple_of_isCompl (antonyms_isCompl μ) f
+
+/-- The antonym pair of the English adjectives file that an inference from the denial of one pole to
+the other tests. -/
+def antonyms? : Examples.Inference → Option AntonymPair
+  | .inf47a => some English.Adjectives.openness
+  | .inf47b => some English.Adjectives.wetness
+  | .inf48a => some English.Adjectives.size
+  | .inf47c | .inf48b | .inf48c | .inf49 | .inf50 => none
+
+/-- Denying the positive pole entails the negative one exactly for the pairs whose entries take
+complementary standards. -/
+theorem inferences_complementary (i : Examples.Inference) : ∀ p ∈ antonyms? i,
+    (i.row.label = .entailment ↔ p.ComplementaryStandards) := by
+  cases i <;> decide
 
 /-! ### Comparatives (§3.2, (49)–(52)) -/
 
@@ -123,10 +139,14 @@ def Examples.Lexeme.entry : Examples.Lexeme → Adjective
   | .empty => English.Adjectives.empty
   | .closed => English.Adjectives.closed_
 
-/-- *Perfectly* picks out a maximal degree and *slightly* a minimal one. -/
-def Examples.Modifier.endpoint : Examples.Modifier → EndpointModifier
-  | .perfectly => .maximizer
-  | .slightly => .minimizer
+/-- (61): *perfectly* requires a maximum on the scale of its adjective and *slightly* a minimum. -/
+def Examples.Modifier.Requires : Examples.Modifier → Boundedness → Prop
+  | .perfectly => Boundedness.HasMax
+  | .slightly => Boundedness.HasMin
+
+instance : ∀ m : Examples.Modifier, DecidablePred m.Requires
+  | .perfectly => inferInstanceAs (DecidablePred Boundedness.HasMax)
+  | .slightly => inferInstanceAs (DecidablePred Boundedness.HasMin)
 
 /-- The adjectives of the English adjectives file a row prints, in order: the occurrences of
 their forms among the words of the row. -/
@@ -134,16 +154,16 @@ def adjectives (e : Datum) : List Adjective :=
   Gloss.occurrences (English.Adjectives.allEntries.map fun a ↦ (a.form, a))
     (Gloss.tokens e.primaryText)
 
-/-- The adjective entry and the endpoint modifier a row tests. -/
-def test? (e : Datum) : Option (Adjective × EndpointModifier) := do
+/-- The adjective entry and the modifier a row tests. -/
+def test? (e : Datum) : Option (Adjective × Examples.Modifier) := do
   let a ← (adjectives e).head?
   let m ← Examples.modifier e
-  pure (a, m.endpoint)
+  pure (a, m)
 
-/-- A modifier is predicted acceptable with an adjective whose scale has the endpoint it picks
-out. -/
-def predicted (t : Adjective × EndpointModifier) : Judgment.Band :=
-  .ofProp (∃ b ∈ t.1.boundedness, b.Licenses t.2)
+/-- A modifier is predicted acceptable with an adjective whose scale has the endpoint it
+requires. -/
+def predicted (t : Adjective × Examples.Modifier) : Judgment.Band :=
+  .ofProp (∃ b ∈ t.1.boundedness, t.2.Requires b)
 
 -- every lexeme of the rows is an entry of the English adjectives file
 theorem entry_mem_allEntries :
@@ -154,7 +174,7 @@ theorem entry_mem_allEntries :
 theorem adjectives_eq_spans :
     ∀ x : Examples.Example, (adjectives x.datum).map (·.form) =
       x.labelledLexemes.map (·.2.entry.form) := by
-  decide
+  decide +kernel
 
 -- every span that names a lexeme is printed as its entry is written
 theorem printed :
@@ -165,13 +185,26 @@ theorem printed :
 /-- The judgments on *perfectly* and *slightly* with the nineteen adjectives that have an entry are
 those the scales of the entries predict. -/
 theorem modifiers_check : Datum.Checks test? predicted Examples.all 38 := by
-  decide
+  decide +kernel
+
+/-- The adjective entry of a row of Kennedy and McNally's (25)–(28), each of which tests a
+maximizer, as *perfectly* is. -/
+def maximizerTest? (e : Datum) : Option (Adjective × Examples.Modifier) :=
+  (adjectives e).head?.map (·, .perfectly)
+
+-- (25)–(28) of the earlier paper: only *100% quiet* differs from what the entries predict, the
+-- entries of *loud* and *quiet* having an open scale
+theorem maximizers_check :
+    Datum.ReadCount maximizerTest? KennedyMcNally2005.Examples.all 17 ∧
+      KennedyMcNally2005.Examples.all.filter (¬ ·.Fits maximizerTest? predicted) =
+        [KennedyMcNally2005.Examples.ex_26b_quiet] := by
+  decide +kernel
 
 /-! ### Interpretive Economy (§4.2–§4.3) -/
 
 -- §4.2
-theorem open_requires_comparison_class : Boundedness.IsRelative .open_ :=
-  Boundedness.isRelative_iff.2 rfl
+theorem not_isAbsolute_defaultStandard_open : ¬ Boundedness.open_.defaultStandard.IsAbsolute :=
+  mt Boundedness.isAbsolute_defaultStandard_iff.1 (not_not.2 rfl)
 
 open English.Adjectives in
 /-- *Bent* and *straight* could take a relative standard, but their scale fixes the transition

@@ -72,7 +72,7 @@ stated relative to backgrounds here.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 open Filter ModalLogic SetRel
 

@@ -63,7 +63,7 @@ if `1 / 2 ≤ n` and fails on a fair coin otherwise.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Yalcin2010
 

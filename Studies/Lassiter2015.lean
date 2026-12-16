@@ -47,7 +47,7 @@ likely to win as not; the lottery's probability measure makes the first true and
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Lassiter2015
 

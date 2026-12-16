@@ -59,7 +59,7 @@ the run time of an actual event.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Ferreira2016
 

@@ -72,7 +72,8 @@ def pair : AdjectiveType → Strength → AntonymPair
 theorem pair_standard_eq_extreme_iff : (pair t s).pos.standard = some .extreme ↔ s = .strong := by
   revert t s; decide
 
-theorem pair_isRelative_iff : (pair t s).dimension.boundedness.IsRelative ↔ t = .relative := by
+theorem pair_boundedness_eq_open_iff :
+    (pair t s).dimension.boundedness = .open_ ↔ t = .relative := by
   revert t s; decide
 
 theorem complementaryStandards_pair_iff :
@@ -226,8 +227,9 @@ def formOf (row : Datum) : Option AntonymForm :=
 theorem row_factors :
     ∀ row ∈ Examples.all, ∀ a ∈ (row.feature? "adjective").bind lookup,
       (row.feature? "strength" = some "strong" ↔ a.standard = some .extreme) ∧
-        (row.feature? "adjectiveType" = some "relative" ↔ ∃ b ∈ a.boundedness, b.IsRelative) ∧
-        (row.feature? "polarity" = some "positive" ↔ a.gradability.map (·.polarity) = some .positive) := by
+        (row.feature? "adjectiveType" = some "relative" ↔ a.boundedness = some .open_) ∧
+        (row.feature? "polarity" = some "positive" ↔
+          a.gradability.map (·.polarity) = some .positive) := by
   decide
 
 theorem negated_iff_not :

@@ -1,0 +1,233 @@
+{
+  "inferences": [
+    {
+      "id": "gajewski2010_inf2",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(2)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Most students are diligent."
+      ],
+      "hypothesis": "Most semantics students are diligent.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_inf13",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(13)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Erin is the quickest athlete."
+      ],
+      "hypothesis": "Erin is the quickest volleyball player.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_inf14",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(14)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Erin is the quickest athlete.",
+        "Erin is a volleyball player.",
+        "There is another volleyball player."
+      ],
+      "hypothesis": "Erin is the quickest volleyball player.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_inf33",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(33)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "The student is tall.",
+        "There is exactly one semantics student."
+      ],
+      "hypothesis": "The semantics student is tall.",
+      "label": "entailment",
+      "comment": "Printed with the note that the first premise implies that there is exactly one student.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_inf34",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(34)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "The semantics student is tall.",
+        "There is exactly one student."
+      ],
+      "hypothesis": "The student is tall.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_inf39",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(39)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Bill is the tallest semantics student."
+      ],
+      "hypothesis": "Bill is the tallest student.",
+      "label": "nonEntailment",
+      "comment": "The paper denies the inference with the presuppositions of both sentences granted. Both superlatives carry the comparison class C.",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "gajewski2010_ex1",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(1)"
+      },
+      "language": "stan1293",
+      "primaryText": "Most people with any brains have already left town.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex8",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(8)"
+      },
+      "language": "stan1293",
+      "primaryText": "You are the best mother I have.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Printed with # and credited to Hackl 2009; odd or ironic, since no one can have more than one biological mother.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex11b",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(11b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Art is the tallest biologist who has any publications in Crustacea.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex27a",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(27a)"
+      },
+      "language": "stan1293",
+      "primaryText": "Sue ever owns the most books.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Printed as Sue (*ever) owns the most books: the sentence is good without ever.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex27b",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(27b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Sue owns the most books that have ever been banned for profanity.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex35",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(35)"
+      },
+      "language": "stan1293",
+      "primaryText": "The student I have ever seen is tall.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2010_ex36",
+      "source": {
+        "bibkey": "gajewski-2010",
+        "paperLabel": "(36)"
+      },
+      "language": "stan1293",
+      "primaryText": "Of all the Canadians I know, Bill owns the longest yacht.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The paper says that the sentence does not suggest that all the Canadians the speaker knows own yachts.",
+      "verified": "page-image"
+    }
+  ]
+}

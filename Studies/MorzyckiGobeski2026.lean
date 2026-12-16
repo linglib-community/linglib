@@ -14,14 +14,13 @@ or individuals in an order, with a start and an end, and *from … to* is a prop
 endpoints, which are [the points from one endpoint to the
 other](##MorzyckiGobeski2026.between_eq_Icc).
 
-In a cardinal or a measure phrase the range raises, and a type shift relates the degree property
-it leaves to paths that contain its greatest degree. Closed existentially, the sentence says that
-the greatest degree [lies from the start to the
-end](##MorzyckiGobeski2026.exists_fromTo_pathShift_iff), the singleton punctual reading. Under a
-universal quantifier the range takes scope: below the quantifier each individual's degree lies in
-the range, the set punctual reading, and above it the degree that all share does. Where a least
-degree is attained the first reading entails the second, and [not
-conversely](##MorzyckiGobeski2026.highScope_not_lowScope).
+In a cardinal or a measure phrase the range raises, and a type shift relates the set of degrees it
+leaves to paths that contain its greatest degree. Closed existentially, the sentence says that the
+greatest degree [lies from the start to the end](##MorzyckiGobeski2026.exists_fromTo_pathShift_iff),
+the singleton punctual reading. Under a universal quantifier the range takes scope: below the
+quantifier each individual's degree lies in the range, the set punctual reading, and above it the
+degree that all share does. Where a least degree is attained the first reading entails the second,
+and [not conversely](##MorzyckiGobeski2026.highScope_not_lowScope).
 
 *Through* relates a path to a contextual superpath: a *through* path [is the whole stretch of the
 superpath between its start and its end](##MorzyckiGobeski2026.carrier_eq_of_mem_through), the
@@ -124,7 +123,7 @@ theorem between_eq_Icc : between a b = Icc a b :=
 
 /-! ### Cardinals and measure phrases (§4.3, §4.5) -/
 
-/-- (64): the type shift from a degree property to the paths that contain its greatest degree. -/
+/-- (64): the type shift from a set of degrees to the paths that contain its greatest degree. -/
 def pathShift (D : Set α) : Set (RangePath α) := {p | ∃ m, IsGreatest D m ∧ m ∈ p}
 
 /-- (69): some path from `a` to `b` contains the greatest degree of `D` exactly when that degree
@@ -134,8 +133,8 @@ theorem exists_fromTo_pathShift_iff :
   ⟨fun ⟨p, ⟨hs, hf⟩, m, hm, hmp⟩ ↦ ⟨m, ⟨hs ▸ p.start_le m hmp, hf ▸ p.le_finish m hmp⟩, hm⟩,
     fun ⟨m, hmU, hm⟩ ↦ ⟨.Icc a b, ⟨rfl, rfl⟩, m, hm, hmU⟩⟩
 
--- (95): the alternative shift, to the paths that include the whole degree property, agrees with
--- (64) on the degree property of an exact numeral.
+-- (95): the alternative shift, to the paths that include the whole set of degrees, agrees with
+-- (64) on the set of degrees of an exact numeral.
 theorem exists_fromTo_singleton_subset_iff {n : α} :
     (∃ p ∈ fromTo a b, {n} ⊆ p.carrier) ↔ ∃ p ∈ fromTo a b, p ∈ pathShift {n} :=
   exists_congr fun _ ↦ and_congr_right fun _ ↦
@@ -162,21 +161,21 @@ variable [PartialOrder α] {a b : α} {ε : Type*} {R : Set ε} {μ : ε → α}
 -- (75), the set punctual reading: the range below the universal says that each individual's
 -- measure lies in it.
 theorem lowScope_iff :
-    LowScope (MaxIn (Icc a b)) (every R) (Iic ∘ μ) ↔ ∀ y ∈ R, μ y ∈ Icc a b :=
-  lowScope_maxIn
+    every R {x | MaxIn (Icc a b) (Iic (μ x))} ↔ ∀ y ∈ R, μ y ∈ Icc a b := by
+  simp only [maxIn_Iic]; rfl
 
 -- (73): the range above the universal says that the measure all individuals reach lies in it.
 theorem highScope_iff {m : α} (hm : IsLeast (μ '' R) m) :
-    HighScope (MaxIn (Icc a b)) (every R) (Iic ∘ μ) ↔ m ∈ Icc a b := by
-  rw [HighScope, scopeDegrees_every_Iic]
+    MaxIn (Icc a b) (scopeDegrees (every R) (Iic ∘ μ)) ↔ m ∈ Icc a b := by
+  rw [scopeDegrees_every_Iic]
   exact ⟨fun ⟨n, hn, hg⟩ ↦ hg.unique hm.isGLB ▸ hn, fun h ↦ ⟨m, h, hm.isGLB⟩⟩
 
 /-- The range above a universal can hold where the range below it fails: of two tourists who saw
 seven and twelve capybaras, the number both saw is from five to ten, and the number one of them
 saw is not. -/
 theorem highScope_not_lowScope :
-    ∃ μ : Bool → ℕ, HighScope (MaxIn (Icc 5 10)) (every univ) (Iic ∘ μ) ∧
-      ¬ LowScope (MaxIn (Icc 5 10)) (every univ) (Iic ∘ μ) := by
+    ∃ μ : Bool → ℕ, MaxIn (Icc 5 10) (scopeDegrees (every univ) (Iic ∘ μ)) ∧
+      ¬ every univ {x | MaxIn (Icc 5 10) (Iic (μ x))} := by
   refine ⟨fun y ↦ bif y then 12 else 7, (highScope_iff (m := 7) ⟨⟨false, trivial, rfl⟩, ?_⟩).2
     (by decide), fun h ↦ ?_⟩
   · rintro _ ⟨y, -, rfl⟩

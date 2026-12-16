@@ -3,7 +3,6 @@ module
 public import Linglib.Data.Examples.Buring2007
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Semantics.Degree.Little
-public import Linglib.Semantics.Degree.Extent
 
 /-!
 # Büring 2007: cross-polar nomalies
@@ -13,14 +12,13 @@ A degree interval is a set of degrees, and the positive extent of an object meas
 as the identity and LITTLE as complement, so that a negative adjective such as *short*, LITTLE
 *long*, has the extent `Polarity.negative • Set.Iic a`, the degrees above `a`. The comparative
 morpheme takes the modifier `m` in its degree phrase and two intervals, and
-`comparative m i j` says that `m • i ⊂ m • j` for the than-clause interval `i` and the matrix
-interval `j`.
+`Polarity.Comparative m i j` says that `m • i ⊂ m • j` for the than-clause interval `i` and the
+matrix interval `j`.
 
 Two extents stand in a comparative only if they have the same polarity
-(`polarity_eq_of_comparative`, from `Polarity.eq_of_smul_Iic_subset`), which is the cross-polar
-anomaly of *John is shorter than Mary is
-tall*. Since the polarities act, a modifier may be moved between the degree phrase and both
-adjectives, `comparative m (q • i) (q • j) ↔ comparative (m * q) i j`.
+(`Polarity.eq_of_comparative_smul_Iic`), which is the cross-polar anomaly of *John is shorter than
+Mary is tall*. Since the polarities act, a modifier may be moved between the degree phrase and both
+adjectives (`Polarity.comparative_smul`).
 
 A comparative with *-er* on a negative adjective has two logical forms, `Comparative.literal` with
 MUCH in the degree phrase and LITTLE on the adjective, and `Comparative.reanalysis` with LITTLE in
@@ -43,7 +41,7 @@ positive than-clause under a monotone quantifier is never properly included in t
 in the degree phrase.
 
 Between positive extents the comparative with MUCH is the max-quantified comparative
-`MaxComparative .gt` (`maxComparative_gt_iff_ssubset`).
+`MaxComparative .gt` (`maxComparative_gt_iff_comparative`).
 
 ## Implementation notes
 
@@ -68,44 +66,6 @@ needs a scale with no greatest degree, since the degrees above the greatest one 
 namespace Buring2007
 
 open Polarity
-
-/-! ### The comparative and the degree modifiers -/
-
-section Comparative
-
-variable {D : Type*} {i j : Set D}
-
-/-- (21c): the comparative morpheme with the modifier `m` in its degree phrase, MUCH or LITTLE,
-holds of the than-clause interval and the matrix interval when the first, modified, is properly
-included in the second, modified. -/
-def comparative (m : Polarity) (thanClause matrix : Set D) : Prop :=
-  m • thanClause ⊂ m • matrix
-
--- LITTLE inverts both intervals, which makes a *less*-comparative of a *more*-comparative.
-theorem comparative_negative : comparative .negative i j ↔ j ⊂ i :=
-  compl_lt_compl_iff_lt
-
-theorem comparative_smul (m q : Polarity) :
-    comparative m (q • i) (q • j) ↔ comparative (m * q) i j := by
-  simp only [comparative, mul_smul]
-
-variable [LinearOrder D] {a b : D}
-
-theorem comparative_positive_Iic : comparative .positive (Set.Iic b) (Set.Iic a) ↔ b < a :=
-  Set.Iic_ssubset_Iic
-
-theorem comparative_negative_Iic : comparative .negative (Set.Iic b) (Set.Iic a) ↔ a < b :=
-  comparative_negative.trans Set.Iic_ssubset_Iic
-
-/-- On a scale with no greatest degree, two extents that stand in a comparative have the same
-polarity. -/
-theorem polarity_eq_of_comparative [NoMaxOrder D] {m q₁ q₂ : Polarity}
-    (h : comparative m (q₂ • Set.Iic b) (q₁ • Set.Iic a)) : q₁ = q₂ := by
-  rcases m with _ | _
-  · exact (eq_of_smul_Iic_subset h.subset).symm
-  · exact eq_of_smul_Iic_subset (comparative_negative.mp h).subset
-
-end Comparative
 
 /-! ### Logical forms and comparative deletion -/
 
@@ -136,7 +96,7 @@ variable {Entity D : Type*} [LinearOrder D] {lf : LF} {meas : AntonymPair → En
 /-- A logical form holds of a subject `x` and a standard `y`, on measure functions for the
 positive adjectives, when the comparative holds of the extent of `y` and the extent of `x`. -/
 def Holds (lf : LF) (meas : AntonymPair → Entity → D) (x y : Entity) : Prop :=
-  comparative lf.deg (lf.thanClause.polarity • Set.Iic (meas lf.thanClause.pair y))
+  Polarity.Comparative lf.deg (lf.thanClause.polarity • Set.Iic (meas lf.thanClause.pair y))
     (lf.matrix.polarity • Set.Iic (meas lf.matrix.pair x))
 
 /-- A logical form is of one sort when its two adjectives have the same polarity. -/
@@ -150,7 +110,7 @@ instance : DecidablePred SameSort := fun _ ↦ inferInstanceAs (Decidable (_ = _
 instance : DecidablePred Deletable := fun _ ↦ inferInstanceAs (Decidable (_ = _))
 
 theorem Holds.sameSort [NoMaxOrder D] (h : lf.Holds meas x y) : lf.SameSort :=
-  polarity_eq_of_comparative h
+  eq_of_comparative_smul_Iic h
 
 theorem sameSort_iff_exists_holds :
     lf.SameSort ↔ ∃ (meas : AntonymPair → Bool → ℕ) (x y : Bool), lf.Holds meas x y := by
@@ -254,23 +214,25 @@ variable {W D : Type*} [LinearOrder D] {Q : Quantifier W} {μ : W → D} {c : D}
 /-- (30): with LITTLE in the matrix degree phrase, the comparative is the *less*-comparative with
 the degree negation above the than-clause quantifier. -/
 theorem comparative_negative_scopeDegrees :
-    comparative .negative (scopeDegrees Q (Set.Iic ∘ μ)) (Set.Iic c) ↔ LittleAbove Q μ c := .rfl
+    Polarity.Comparative .negative (scopeDegrees Q (Set.Iic ∘ μ)) (Set.Iic c) ↔
+      LittleAbove Q μ c := .rfl
 
 /-- (32): with LITTLE on both adjectives, the comparative is the *less*-comparative with the
 degree negation below the than-clause quantifier. -/
 theorem comparative_positive_scopeDegrees :
-    comparative .positive (scopeDegrees Q fun v ↦ Polarity.negative • Set.Iic (μ v))
+    Polarity.Comparative .positive (scopeDegrees Q fun v ↦ Polarity.negative • Set.Iic (μ v))
       (Polarity.negative • Set.Iic c) ↔ LittleBelow Q μ c := .rfl
 
 -- With the negation left on the matrix adjective and none in the than-clause, the comparative
 -- relates a positive extent to a negative one under any monotone quantifier, and never holds.
 theorem not_comparative_positive_scopeDegrees (hQ : Monotone Q)
     (hne : (scopeDegrees Q (Set.Iic ∘ μ)).Nonempty) :
-    ¬ comparative .positive (scopeDegrees Q (Set.Iic ∘ μ)) (Polarity.negative • Set.Iic c) :=
+    ¬ Polarity.Comparative .positive (scopeDegrees Q (Set.Iic ∘ μ))
+      (Polarity.negative • Set.Iic c) :=
   fun h ↦ Polarity.noConfusion <|
-    IsExtent.polarity_eq (p := .positive) (isLowerSet_scopeDegrees hQ fun _ ↦ IsLowerSet.Iic _)
-      (isExtent_smul_Iic .negative c) hne (fun hu ↦ (hu.ge trivial : c ∈ (Set.Iic c)ᶜ) le_rfl)
-      h.subset
+    eq_of_isLowerSet_smul (p := .positive) (isLowerSet_scopeDegrees hQ fun _ ↦ IsLowerSet.Iic _)
+      (isLowerSet_smul_smul_Iic .negative c) hne
+      (fun hu ↦ (hu.ge trivial : c ∈ (Set.Iic c)ᶜ) le_rfl) h.subset
 
 -- Without a quantifier the two analyses are one: LITTLE moves between the degree phrase and both
 -- adjectives.

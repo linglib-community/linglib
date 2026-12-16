@@ -87,12 +87,12 @@ theorem DimensionBindingType.dets_negate {ι : Type*} (b : DimensionBindingType)
 
 /-- The binding type a standard predicts is conjunctive for the maximum standard of a total
 adjective, disjunctive for the minimum standard of a partial one, and mixed for a contextual
-standard (Hypothesis set 3, (23)). Necessity and extreme standards, which the paper does not treat,
-are context-dependent like contextual ones. -/
+standard (Hypothesis set 3, (23)). Necessity, excess and extreme standards, which the paper does not
+treat, are context-dependent like contextual ones. -/
 def predictedBinding : PositiveStandard → DimensionBindingType
   | .maxEndpoint => .conjunctive
   | .minEndpoint => .disjunctive
-  | .contextual | .necessity | .extreme => .mixed
+  | .contextual | .necessity | .excess | .extreme => .mixed
 
 
 /-- An adjective is conjunctive when its dimensional uses in positive contexts are at least three
@@ -134,6 +134,16 @@ theorem antonyms_negate :
   decide +kernel
 
 /-! ### Standard type -/
+
+-- p. 348: a total adjective holds of `x` when the measure of `x` is at least every degree
+theorem mem_Ici_top_iff_every {α D : Type*} [PartialOrder D] [OrderTop D] (f : α → D) (x : α) :
+    f x ∈ UpperSet.Ici (⊤ : D) ↔ Det.every .univ {r | r ≤ f x} :=
+  ⟨fun h _ _ ↦ le_top.trans h, fun h ↦ h (Set.mem_univ ⊤)⟩
+
+-- p. 348: a partial adjective holds of `x` when the measure of `x` exceeds some degree
+theorem mem_Ioi_bot_iff_some {α D : Type*} [PartialOrder D] [OrderBot D] (f : α → D) (x : α) :
+    f x ∈ UpperSet.Ioi (⊥ : D) ↔ Det.some .univ {r | r < f x} :=
+  ⟨fun h ↦ ⟨⊥, Set.mem_univ _, h⟩, fun ⟨_, _, h⟩ ↦ bot_le.trans_lt h⟩
 
 /-- The positive standard of each of the paper's standard types, by the inference tests. -/
 def positiveStandard : Examples.Standard → PositiveStandard

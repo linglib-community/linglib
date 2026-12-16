@@ -40,7 +40,7 @@ lower sets; the degree questions are those whose order comes from a measure.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Question
 

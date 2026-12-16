@@ -215,14 +215,18 @@ class Site:
 
     @functools.lru_cache(None)
     def rows(self, key):
-        """The examples recorded for a work, by the label its source prints."""
+        """The examples recorded for a work, under the label its source prints; a contrast the
+        source prints is several of them under one label."""
         path = self.data_path(key)
         if path is None:
             sys.exit(f"topics: no example data for [{key}]")
         data = json.loads(path.read_text(encoding="utf-8"))
         rows = data["examples"] if isinstance(data, dict) else data
-        return {row["source"]["paperLabel"]: row for row in rows
-                if row["source"]["bibkey"] == key}
+        out = {}
+        for row in rows:
+            if row["source"]["bibkey"] == key:
+                out.setdefault(row["source"]["paperLabel"], []).append(row)
+        return out
 
     @functools.lru_cache(None)
     def inferences(self, key):
@@ -441,7 +445,9 @@ class Page:
             elif bold:
                 out.append(f'<b class="term">{self.inline(bold, auto=False)}</b>')
             else:
-                out.append(f"<em>{self.inline(em, auto=False)}</em>")
+                # An affix such as *-est* is not broken after its hyphen.
+                affix = ' class="affix"' if em.startswith("-") else ""
+                out.append(f"<em{affix}>{self.inline(em, auto=False)}</em>")
         return "".join(out + [plain(text[at:])])
 
     def blocks(self, text, links=True):
@@ -568,7 +574,8 @@ class Page:
 
         def label(text, cx, cy, cls=""):
             lines, cur = [], ""
-            for word in text.split():
+            # An SVG text has no inline markup, so the marks of a title's emphasis and code go.
+            for word in re.sub(r"[*`]", "", text).split():
                 if cur and len(cur) + len(word) > 17:
                     lines.append(cur)
                     cur = word
@@ -759,20 +766,22 @@ def inferred(page, key, labels, count):
 
 
 def drawn(page, key, labels, count):
-    """Examples of a work drawn from its data, each numbered as an example of the text."""
+    """Examples of a work drawn from its data, each numbered as an example of the text. The rows
+    under one label are set as one example."""
     out = []
     for label in (x.strip() for x in labels.split(";")):
-        row = page.site.rows(key).get(label)
-        if row is None:
+        rows = page.site.rows(key).get(label)
+        if not rows:
             sys.exit(f"topics: [{key}] has no example {label}")
         count[0] += 1
-        under = (f'<p class="exr">\u2018{esc(row["translation"])}\u2019</p>'
-                 if row.get("translation") else "")
+        lines = "".join(
+            f'<p class="ext"><span class="exj">{esc(MARK.get(row.get("judgment"), ""))}</span>'
+            f'{esc(row["primaryText"])}</p>'
+            + (f'<p class="exr">\u2018{esc(row["translation"])}\u2019</p>'
+               if row.get("translation") else "") for row in rows)
         out.append(
             f'<div class="ex own"><span class="exno head">Example '
-            f'<span class="no">{count[0]}.</span></span><div><p class="ext">'
-            f'<span class="exj">{esc(MARK.get(row.get("judgment"), ""))}</span>'
-            f'{esc(row["primaryText"])}</p>{under}'
+            f'<span class="no">{count[0]}.</span></span><div>{lines}'
             f'<p class="exr">{esc(page.site.label(key))}, {esc(label)}</p></div></div>')
     return out
 

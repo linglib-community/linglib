@@ -1,5 +1,7 @@
 module
 
+public import Linglib.Core.Order.Chain
+public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.UpperLower.Closure
@@ -38,6 +40,7 @@ standard, with a measure that represents the comparative.
   value across the subclasses of a class, and across more determinate delineations.
 * `Delineation.ofStandard`: the delineation of a measure and a class-relative standard.
 * `Delineation.degree`: the classes of a set that put an entity in the positive extension.
+* `Delineation.preorder`: the equative, the ordering that the positive extensions induce.
 * `Delineation.ofMeasure`: the delineation of a measure, positive above some member of the class.
 * `Delineation.very`, `Delineation.fairly`: degree modifiers as narrowings of the class.
 
@@ -54,8 +57,11 @@ standard, with a measure that represents the comparative.
   `Delineation.IsGapless.isMonotoneOn_iff_isChain_degree`: a gapless delineation meets the
   consistency constraint on a set of classes exactly when their positive extensions form a chain,
   and exactly when the degrees on them do.
-* `Delineation.IsGapless.outranks_iff_degree_ssubset`: under the consistency constraint the
-  ordering within a class is the strict ordering of the degrees.
+* `Delineation.IsGapless.outranks_iff_degree_ssubset`: under the consistency constraint the ordering
+  within a class is proper inclusion of degrees, the comparative of degree semantics.
+* `Delineation.IsGapless.total_preorder`, `Delineation.IsGapless.comparative_iff_preorder_lt`: a
+  gapless delineation that meets the consistency constraint has a total equative, and Klein's
+  comparative is its strict part.
 * `Delineation.IsGapless.isMonotoneOn_iff_exists_ofStandard`,
   `Delineation.IsGapless.isMonotone_iff_exists_ofStandard`: a gapless delineation meets the
   consistency constraint exactly when it is the delineation of a measure into a linear order and
@@ -93,7 +99,11 @@ degrees and on the positive extensions. For finite sets a biorder is represented
 scales, with `u` related to `X` when the scale value of `u` exceeds that of `X`; here the
 threshold of a class is an upper set of degrees, which needs no finiteness.
 
-A standard is an upper set of degrees, as in `Semantics/Degree/PositiveStandard/Basic.lean`, and the
+The equative is the ordering a family of sets induces, the construction that orders worlds by a set
+of propositions, with the positive extensions for the propositions. It is total here because the
+consistency constraint nests the extensions.
+
+A standard is an upper set of degrees, as it is for the positive form, and the
 class-relative standard `σ : Set E → UpperSet D` is Klein's shape. A standard an adjective fixes
 whatever the class is a constant `σ`, and a standard fixed from the measure on the class, as
 Kennedy's standard-fixing function is, is a `σ` that depends on `C` through the restriction of
@@ -118,7 +128,7 @@ the measure to it.
 
 @[expose] public section
 
-/-- A delineation sends each comparison class to a positive and a negative extension of a
+/-- A **delineation** sends each comparison class to a positive and a negative extension of a
 gradable adjective relative to it, which are disjoint; what lies in neither is in the extension
 gap. -/
 @[ext]
@@ -363,15 +373,17 @@ theorem IsGapless.isOrderConnected_outranks (hd : d.IsGapless) :
 theorem IsMonotoneOn.asymm_outranks (hm : d.IsMonotoneOn (𝒫 C)) : Std.Asymm (d.Outranks C) :=
   ⟨fun _ _ ↦ hm.outranks_asymm⟩
 
-/-! ### The Fine duality
+/-! ### Supervaluation over comparison classes
 
-Comparison classes are specification points: Klein's comparative is the existential dual of
-Fine's supervaluation. -/
+With comparison classes as specification points, an adjective is definitely true of what every
+class puts in the positive extension. -/
 
 section Supervaluation
 
 variable [∀ C (x : E), Decidable (x ∈ d C)] {a b : E} (S : Finset (Set E))
 
+/-- Under the consistency constraint, if some class separates `a` from `b` and the adjective is
+definitely true of `b`, it is definitely true of `a`. -/
 theorem IsMonotoneOn.supervaluation_eq_true_of_comparative (hmono : d.IsMonotoneOn ↑S)
     (hdisc : ∃ C ∈ S, a ∈ d C ∧ b ∈ d.neg C)
     (hb : Trivalent.supervaluation S (b ∈ d ·) = .true) :
@@ -381,6 +393,7 @@ theorem IsMonotoneOn.supervaluation_eq_true_of_comparative (hmono : d.IsMonotone
   exact fun C hC ↦ (hmono C₀ hC₀ C hC a b haC₀ hbC₀).1 (hb C hC)
 
 variable (d) in
+/-- If some class separates `a` from `b`, the adjective is not definitely true of `b`. -/
 theorem supervaluation_ne_true_of_comparative (hdisc : ∃ C ∈ S, a ∈ d C ∧ b ∈ d.neg C) :
     Trivalent.supervaluation S (b ∈ d ·) ≠ .true := fun h ↦
   let ⟨C₀, hC₀, _, hb⟩ := hdisc
@@ -498,27 +511,18 @@ theorem exists_forall_eq_ofStandard_iff {D : Type*} [Preorder D] (m : E → D) :
 form a chain. -/
 theorem IsGapless.isMonotoneOn_iff_isChain_degree (hd : d.IsGapless) :
     d.IsMonotoneOn S ↔ IsChain (· ⊆ ·) (Set.range (d.degree S)) := by
-  rw [hd.eq_ofExtension, isMonotoneOn_ofExtension_iff, ← hd.eq_ofExtension]
-  refine ⟨?_, fun hc C₁ h₁ C₂ h₂ a b ha hb hb' ↦ ?_⟩
-  · rintro h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ -
-    by_contra hn
-    obtain ⟨hn₁, hn₂⟩ := not_or.1 hn
-    obtain ⟨X₁, h₁, ha, hb⟩ := not_degree_subset_degree_iff.1 hn₁
-    obtain ⟨X₂, h₂, hb', ha'⟩ := not_degree_subset_degree_iff.1 hn₂
-    exact ha' (h X₁ h₁ X₂ h₂ a b ha hb hb')
-  · rcases hc.total (Set.mem_range_self a) (Set.mem_range_self b) with h | h
-    exacts [absurd (h ⟨h₁, ha⟩).2 hb, (h ⟨h₂, hb'⟩).2]
+  rw [hd.eq_ofExtension, isMonotoneOn_ofExtension_iff_isChain, ← hd.eq_ofExtension]
+  exact isChain_image_iff_isChain_range
 
 /-- Where the degrees form a chain, some class of `S` puts `a` and not `b` in the positive
 extension exactly when the degree of `a` is strictly above the degree of `b`. -/
 theorem exists_mem_notMem_iff_degree_ssubset (hc : IsChain (· ⊆ ·) (Set.range (d.degree S))) :
-    (∃ X ∈ S, a ∈ d X ∧ b ∉ d X) ↔ d.degree S b ⊂ d.degree S a := by
-  rw [← not_degree_subset_degree_iff, Set.ssubset_def]
-  exact ⟨fun h ↦ ⟨(hc.total (Set.mem_range_self a) (Set.mem_range_self b)).resolve_left h, h⟩,
-    And.right⟩
+    (∃ X ∈ S, a ∈ d X ∧ b ∉ d X) ↔ d.degree S b ⊂ d.degree S a :=
+  not_degree_subset_degree_iff.symm.trans
+    (hc.not_subset_iff_ssubset (Set.mem_range_self a) (Set.mem_range_self b))
 
 /-- On a gapless delineation under the consistency constraint, the ordering within a class is
-the strict ordering of the degrees on its subclasses. -/
+proper inclusion of the degrees on its subclasses, the comparative of degree semantics. -/
 theorem IsGapless.outranks_iff_degree_ssubset (hd : d.IsGapless) (hm : d.IsMonotoneOn (𝒫 C)) :
     d.Outranks C a b ↔ d.degree (𝒫 C) b ⊂ d.degree (𝒫 C) a := by
   rw [← exists_mem_notMem_iff_degree_ssubset (hd.isMonotoneOn_iff_isChain_degree.1 hm)]
@@ -528,8 +532,8 @@ end Degree
 
 /-- A gapless delineation meets the consistency constraint on a set `S` of classes exactly when
 some measure into a linear order and some standard give its positive extension relative to each
-class of `S`, and the measure can be taken to order two entities as the classes of `S` that
-separate them do. -/
+class of `S`. The measure can be taken to order two entities as the classes of `S` that separate
+them do. -/
 theorem IsGapless.isMonotoneOn_iff_exists_ofStandard.{u} {E : Type u} {d : Delineation E}
     (hd : d.IsGapless) (S : Set (Set E)) :
     d.IsMonotoneOn S ↔ ∃ (D : Type u) (_ : LinearOrder D) (m : E → D) (σ : Set E → UpperSet D),
@@ -569,8 +573,7 @@ theorem IsGapless.isMonotone_iff_exists_ofStandard.{u} {E : Type u} {d : Delinea
 
 /-! ### The delineation of a measure
 
-`ofMeasure` maps threshold semantics into delineation semantics, and `outranks_ofMeasure_iff`
-says the map is faithful to the comparative. -/
+The delineation of a measure takes for the standard of a class the degrees above some member. -/
 
 section Measure
 
@@ -645,15 +648,37 @@ theorem fairly_disjoint_very (hcc : ∀ C, d C ⊆ C) (C : Set E) : Disjoint (d.
 
 /-! ### The equative -/
 
+section Equative
+
+variable {a b : E}
+
 variable (d) in
-/-- In the equative preorder `u ≤ v` holds when every comparison class whose positive extension
-contains `v` also contains `u`, so `u ≤ v` says that *u is as A as v*: the degree of `u` on all
-classes contains that of `v`. -/
-abbrev preorder : Preorder E :=
-  Preorder.lift fun u ↦ OrderDual.toDual (d.degree Set.univ u)
+/-- The equative preorder is the ordering that the positive extensions of a delineation induce, so
+`u ≤ v` says that *u is as A as v*: every comparison class whose positive extension contains `v`
+also has `u` in it. -/
+abbrev preorder : Preorder E := .ofLowerSets (Set.range d)
 
 theorem preorder_le_iff : (d.preorder).le u v ↔ ∀ C, v ∈ d C → u ∈ d C :=
-  degree_subset_degree_iff.trans ⟨fun h C ↦ h C trivial, fun h C _ ↦ h C⟩
+  (Preorder.ofLowerSets_le_iff ..).trans Set.forall_mem_range
+
+/-- On a gapless delineation under the consistency constraint, of any two entities one is as A as
+the other. -/
+theorem IsGapless.total_preorder (hd : d.IsGapless) (hm : d.IsMonotone) :
+    Std.Total (d.preorder).le := by
+  rw [IsMonotone, hd.eq_ofExtension, isMonotoneOn_ofExtension_iff_isChain, Set.image_univ] at hm
+  exact Preorder.total_ofLowerSets hm
+
+/-- On a gapless delineation under the consistency constraint, Klein's comparative is the strict
+part of the equative preorder: *a is more A than b* when *a* is as A as *b* and *b* is not as A as
+*a*. -/
+theorem IsGapless.comparative_iff_preorder_lt (hd : d.IsGapless) (hm : d.IsMonotone) :
+    d.Comparative a b ↔ (d.preorder).lt a b := by
+  have h : d.Comparative a b ↔ ¬ (d.preorder).le b a := by
+    simp [preorder_le_iff, Comparative, hd.mem_neg_iff]
+  rw [h, Preorder.ofLowerSets_lt_iff]
+  exact ⟨fun hn ↦ ⟨((hd.total_preorder hm).total a b).resolve_right hn, hn⟩, And.right⟩
+
+end Equative
 
 /-! ### Faithfulness to a scalar relation
 

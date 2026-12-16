@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Inference
 public import Linglib.Data.Examples.Readers
 public import Mathlib.Tactic.DeriveFintype
 
@@ -917,7 +918,37 @@ def ex_65b_slightly_transparent : Datum :=
     spans := [⟨1, 1, "adjective", none⟩]
     paperFeatures := [("section", "4.2"), ("modifier", "slightly")] }
 
-def all : List Datum := [ex_62a_perfectly_tall, ex_62a_slightly_tall, ex_62a_perfectly_deep, ex_62a_slightly_deep, ex_62a_perfectly_expensive, ex_62a_slightly_expensive, ex_62a_perfectly_likely, ex_62a_slightly_likely, ex_62b_perfectly_short, ex_62b_slightly_short, ex_62b_perfectly_shallow, ex_62b_slightly_shallow, ex_62b_perfectly_inexpensive, ex_62b_slightly_inexpensive, ex_62b_perfectly_unlikely, ex_62b_slightly_unlikely, ex_63a_perfectly_bent, ex_63a_slightly_bent, ex_63a_perfectly_bumpy, ex_63a_slightly_bumpy, ex_63a_perfectly_dirty, ex_63a_slightly_dirty, ex_63a_perfectly_worried, ex_63a_slightly_worried, ex_63b_perfectly_straight, ex_63b_slightly_straight, ex_63b_perfectly_flat, ex_63b_slightly_flat, ex_63b_perfectly_clean, ex_63b_slightly_clean, ex_63b_perfectly_unworried, ex_63b_slightly_unworried, ex_64a_perfectly_certain, ex_64a_slightly_certain, ex_64a_perfectly_safe, ex_64a_slightly_safe, ex_64a_perfectly_pure, ex_64a_slightly_pure, ex_64a_perfectly_accurate, ex_64a_slightly_accurate, ex_64b_perfectly_uncertain, ex_64b_slightly_uncertain, ex_64b_perfectly_dangerous, ex_64b_slightly_dangerous, ex_64b_perfectly_impure, ex_64b_slightly_impure, ex_64b_perfectly_inaccurate, ex_64b_slightly_inaccurate, ex_65a_perfectly_full, ex_65a_slightly_full, ex_65a_perfectly_open, ex_65a_slightly_open, ex_65a_perfectly_opaque, ex_65a_slightly_opaque, ex_65b_perfectly_empty, ex_65b_slightly_empty, ex_65b_perfectly_closed, ex_65b_slightly_closed, ex_65b_perfectly_transparent, ex_65b_slightly_transparent]
+def ex_67a : Datum :=
+  { id := "kennedy2007_67a"
+    source := ⟨"kennedy-2007", "(67a)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "The glass is almost opaque, but not quite. It’s still transparent."
+    glossedTokens := [("The", ""), ("glass", ""), ("is", ""), ("almost", ""), ("opaque,", ""), ("but", ""), ("not", ""), ("quite.", ""), ("It’s", ""), ("still", ""), ("transparent.", "")]
+    glossedWords := [⟨['T', 'h', 'e'], [], [⟨['T', 'h', 'e'], [], none⟩]⟩, ⟨['g', 'l', 'a', 's', 's'], [], [⟨['g', 'l', 'a', 's', 's'], [], none⟩]⟩, ⟨['i', 's'], [], [⟨['i', 's'], [], none⟩]⟩, ⟨['a', 'l', 'm', 'o', 's', 't'], [], [⟨['a', 'l', 'm', 'o', 's', 't'], [], none⟩]⟩, ⟨['o', 'p', 'a', 'q', 'u', 'e', ','], [], [⟨['o', 'p', 'a', 'q', 'u', 'e'], [], none⟩]⟩, ⟨['b', 'u', 't'], [], [⟨['b', 'u', 't'], [], none⟩]⟩, ⟨['n', 'o', 't'], [], [⟨['n', 'o', 't'], [], none⟩]⟩, ⟨['q', 'u', 'i', 't', 'e', '.'], [], [⟨['q', 'u', 'i', 't', 'e'], [], none⟩]⟩, ⟨['I', 't', '’', 's'], [], [⟨['I', 't', '’', 's'], [], none⟩]⟩, ⟨['s', 't', 'i', 'l', 'l'], [], [⟨['s', 't', 'i', 'l', 'l'], [], none⟩]⟩, ⟨['t', 'r', 'a', 'n', 's', 'p', 'a', 'r', 'e', 'n', 't', '.'], [], [⟨['t', 'r', 'a', 'n', 's', 'p', 'a', 'r', 'e', 'n', 't'], [], none⟩]⟩]
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    spans := [⟨4, 1, "adjective", none⟩, ⟨10, 1, "adjective", none⟩]
+    paperFeatures := [("section", "4.3")] }
+
+def ex_67b : Datum :=
+  { id := "kennedy2007_67b"
+    source := ⟨"kennedy-2007", "(67b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "The glass is almost transparent, but not quite. It’s still opaque."
+    glossedTokens := [("The", ""), ("glass", ""), ("is", ""), ("almost", ""), ("transparent,", ""), ("but", ""), ("not", ""), ("quite.", ""), ("It’s", ""), ("still", ""), ("opaque.", "")]
+    glossedWords := [⟨['T', 'h', 'e'], [], [⟨['T', 'h', 'e'], [], none⟩]⟩, ⟨['g', 'l', 'a', 's', 's'], [], [⟨['g', 'l', 'a', 's', 's'], [], none⟩]⟩, ⟨['i', 's'], [], [⟨['i', 's'], [], none⟩]⟩, ⟨['a', 'l', 'm', 'o', 's', 't'], [], [⟨['a', 'l', 'm', 'o', 's', 't'], [], none⟩]⟩, ⟨['t', 'r', 'a', 'n', 's', 'p', 'a', 'r', 'e', 'n', 't', ','], [], [⟨['t', 'r', 'a', 'n', 's', 'p', 'a', 'r', 'e', 'n', 't'], [], none⟩]⟩, ⟨['b', 'u', 't'], [], [⟨['b', 'u', 't'], [], none⟩]⟩, ⟨['n', 'o', 't'], [], [⟨['n', 'o', 't'], [], none⟩]⟩, ⟨['q', 'u', 'i', 't', 'e', '.'], [], [⟨['q', 'u', 'i', 't', 'e'], [], none⟩]⟩, ⟨['I', 't', '’', 's'], [], [⟨['I', 't', '’', 's'], [], none⟩]⟩, ⟨['s', 't', 'i', 'l', 'l'], [], [⟨['s', 't', 'i', 'l', 'l'], [], none⟩]⟩, ⟨['o', 'p', 'a', 'q', 'u', 'e', '.'], [], [⟨['o', 'p', 'a', 'q', 'u', 'e'], [], none⟩]⟩]
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    spans := [⟨4, 1, "adjective", none⟩, ⟨10, 1, "adjective", none⟩]
+    paperFeatures := [("section", "4.3")] }
+
+def all : List Datum := [ex_62a_perfectly_tall, ex_62a_slightly_tall, ex_62a_perfectly_deep, ex_62a_slightly_deep, ex_62a_perfectly_expensive, ex_62a_slightly_expensive, ex_62a_perfectly_likely, ex_62a_slightly_likely, ex_62b_perfectly_short, ex_62b_slightly_short, ex_62b_perfectly_shallow, ex_62b_slightly_shallow, ex_62b_perfectly_inexpensive, ex_62b_slightly_inexpensive, ex_62b_perfectly_unlikely, ex_62b_slightly_unlikely, ex_63a_perfectly_bent, ex_63a_slightly_bent, ex_63a_perfectly_bumpy, ex_63a_slightly_bumpy, ex_63a_perfectly_dirty, ex_63a_slightly_dirty, ex_63a_perfectly_worried, ex_63a_slightly_worried, ex_63b_perfectly_straight, ex_63b_slightly_straight, ex_63b_perfectly_flat, ex_63b_slightly_flat, ex_63b_perfectly_clean, ex_63b_slightly_clean, ex_63b_perfectly_unworried, ex_63b_slightly_unworried, ex_64a_perfectly_certain, ex_64a_slightly_certain, ex_64a_perfectly_safe, ex_64a_slightly_safe, ex_64a_perfectly_pure, ex_64a_slightly_pure, ex_64a_perfectly_accurate, ex_64a_slightly_accurate, ex_64b_perfectly_uncertain, ex_64b_slightly_uncertain, ex_64b_perfectly_dangerous, ex_64b_slightly_dangerous, ex_64b_perfectly_impure, ex_64b_slightly_impure, ex_64b_perfectly_inaccurate, ex_64b_slightly_inaccurate, ex_65a_perfectly_full, ex_65a_slightly_full, ex_65a_perfectly_open, ex_65a_slightly_open, ex_65a_perfectly_opaque, ex_65a_slightly_opaque, ex_65b_perfectly_empty, ex_65b_slightly_empty, ex_65b_perfectly_closed, ex_65b_slightly_closed, ex_65b_perfectly_transparent, ex_65b_slightly_transparent, ex_67a, ex_67b]
 
 /-- The degree modifiers the paper uses to probe for an endpoint. -/
 inductive Modifier where
@@ -987,7 +1018,7 @@ inductive Lexeme where
 def lexeme? (p : Datum.Span) : Option Lexeme :=
   p.lexeme.bind (List.lookup · [("tall", .tall), ("deep", .deep), ("expensive", .expensive), ("short", .short), ("shallow", .shallow), ("bent", .bent), ("dirty", .dirty), ("straight", .straight), ("flat", .flat), ("clean", .clean), ("certain", .certain), ("safe", .safe), ("pure", .pure), ("uncertain", .uncertain), ("dangerous", .dangerous), ("full", .full), ("open", .openAdj), ("empty", .empty), ("closed", .closed)])
 
-/-- The modifier judgments of (62)–(65), one per modifier and adjective. -/
+/-- The modifier judgments of (62)–(65), one per modifier and adjective, and the sentences of (67). -/
 inductive Example where
   | ex_62a_perfectly_tall
   | ex_62a_slightly_tall
@@ -1049,6 +1080,8 @@ inductive Example where
   | ex_65b_slightly_closed
   | ex_65b_perfectly_transparent
   | ex_65b_slightly_transparent
+  | ex_67a
+  | ex_67b
   deriving DecidableEq, Repr, Fintype
 
 /-- Every example of the file, in its order. -/
@@ -1072,7 +1105,7 @@ def Example.all : List Example :=
     .ex_65a_perfectly_open, .ex_65a_slightly_open, .ex_65a_perfectly_opaque,
     .ex_65a_slightly_opaque, .ex_65b_perfectly_empty, .ex_65b_slightly_empty,
     .ex_65b_perfectly_closed, .ex_65b_slightly_closed, .ex_65b_perfectly_transparent,
-    .ex_65b_slightly_transparent]
+    .ex_65b_slightly_transparent, .ex_67a, .ex_67b]
 
 /-- The row of an example. -/
 def Example.datum : Example → Datum
@@ -1136,6 +1169,8 @@ def Example.datum : Example → Datum
   | .ex_65b_slightly_closed => _root_.Kennedy2007.Examples.ex_65b_slightly_closed
   | .ex_65b_perfectly_transparent => _root_.Kennedy2007.Examples.ex_65b_perfectly_transparent
   | .ex_65b_slightly_transparent => _root_.Kennedy2007.Examples.ex_65b_slightly_transparent
+  | .ex_67a => _root_.Kennedy2007.Examples.ex_67a
+  | .ex_67b => _root_.Kennedy2007.Examples.ex_67b
 
 theorem Example.map_datum_all :
     Example.all.map Example.datum = _root_.Kennedy2007.Examples.all := rfl
@@ -1202,6 +1237,8 @@ def Example.modifier : Example → Option Modifier
   | .ex_65b_slightly_closed => some .slightly
   | .ex_65b_perfectly_transparent => some .perfectly
   | .ex_65b_slightly_transparent => some .slightly
+  | .ex_67a => none
+  | .ex_67b => none
 
 theorem Example.modifier_datum :
     ∀ x : Example, _root_.Kennedy2007.Examples.modifier x.datum = x.modifier := by
@@ -1269,6 +1306,8 @@ def Example.labelledLexemes : Example → List (SpanLabel × Lexeme)
   | .ex_65b_slightly_closed => [(.adjective, .closed)]
   | .ex_65b_perfectly_transparent => []
   | .ex_65b_slightly_transparent => []
+  | .ex_67a => []
+  | .ex_67b => []
 
 /-- The lexemes the spans of the example labelled `l` name, in order. -/
 def Example.lexemes (x : Example) (l : SpanLabel) : List Lexeme :=
@@ -1278,5 +1317,102 @@ theorem Example.lexemes_datum : ∀ (x : Example) (l : SpanLabel),
     (x.datum.spans.filter (_root_.Kennedy2007.Examples.label? · = some l)).filterMap _root_.Kennedy2007.Examples.lexeme? =
       x.lexemes l := by
   decide +kernel
+
+def inf47a : InferenceJudgment :=
+  { id := "kennedy2007_inf47a"
+    source := ⟨"kennedy-2007", "(47a)"⟩
+    language := "stan1293"
+    premises := ["The door is not open."]
+    hypothesis := "The door is closed."
+    label := .entailment }
+
+def inf47b : InferenceJudgment :=
+  { id := "kennedy2007_inf47b"
+    source := ⟨"kennedy-2007", "(47b)"⟩
+    language := "stan1293"
+    premises := ["The table is not wet."]
+    hypothesis := "The table is dry."
+    label := .entailment }
+
+def inf47c : InferenceJudgment :=
+  { id := "kennedy2007_inf47c"
+    source := ⟨"kennedy-2007", "(47c)"⟩
+    language := "stan1293"
+    premises := ["The baby is not awake."]
+    hypothesis := "The baby is asleep."
+    label := .entailment }
+
+def inf48a : InferenceJudgment :=
+  { id := "kennedy2007_inf48a"
+    source := ⟨"kennedy-2007", "(48a)"⟩
+    language := "stan1293"
+    premises := ["The door is not large."]
+    hypothesis := "The door is small."
+    label := .nonEntailment }
+
+def inf48b : InferenceJudgment :=
+  { id := "kennedy2007_inf48b"
+    source := ⟨"kennedy-2007", "(48b)"⟩
+    language := "stan1293"
+    premises := ["The table is not expensive."]
+    hypothesis := "The table is inexpensive."
+    label := .nonEntailment }
+
+def inf48c : InferenceJudgment :=
+  { id := "kennedy2007_inf48c"
+    source := ⟨"kennedy-2007", "(48c)"⟩
+    language := "stan1293"
+    premises := ["The baby is not energetic."]
+    hypothesis := "The baby is lethargic."
+    label := .nonEntailment }
+
+def inf49 : InferenceJudgment :=
+  { id := "kennedy2007_inf49"
+    source := ⟨"kennedy-2007", "(49)"⟩
+    language := "stan1293"
+    premises := ["The floor is wetter than the countertop."]
+    hypothesis := "The floor is wet."
+    label := .entailment }
+
+def inf50 : InferenceJudgment :=
+  { id := "kennedy2007_inf50"
+    source := ⟨"kennedy-2007", "(50)"⟩
+    language := "stan1293"
+    premises := ["The floor is drier than the countertop."]
+    hypothesis := "The countertop is not dry."
+    label := .entailment }
+
+/-- The inference judgments of the paper. -/
+def inferences : List InferenceJudgment := [inf47a, inf47b, inf47c, inf48a, inf48b, inf48c, inf49, inf50]
+
+/-- The inference judgments of the paper, by name. -/
+inductive Inference where
+  | inf47a
+  | inf47b
+  | inf47c
+  | inf48a
+  | inf48b
+  | inf48c
+  | inf49
+  | inf50
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every inference judgment of the file, in its order. -/
+def Inference.all : List Inference :=
+  [.inf47a, .inf47b, .inf47c, .inf48a, .inf48b, .inf48c, .inf49, .inf50]
+
+/-- The row of an inference judgment. -/
+def Inference.row : Inference → InferenceJudgment
+  | .inf47a => _root_.Kennedy2007.Examples.inf47a
+  | .inf47b => _root_.Kennedy2007.Examples.inf47b
+  | .inf47c => _root_.Kennedy2007.Examples.inf47c
+  | .inf48a => _root_.Kennedy2007.Examples.inf48a
+  | .inf48b => _root_.Kennedy2007.Examples.inf48b
+  | .inf48c => _root_.Kennedy2007.Examples.inf48c
+  | .inf49 => _root_.Kennedy2007.Examples.inf49
+  | .inf50 => _root_.Kennedy2007.Examples.inf50
+
+theorem Inference.map_row_all :
+    Inference.all.map Inference.row = _root_.Kennedy2007.Examples.inferences := rfl
 
 end Kennedy2007.Examples

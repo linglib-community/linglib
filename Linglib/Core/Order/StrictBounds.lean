@@ -75,3 +75,16 @@ closure. -/]
 theorem strictUpperBounds_eq_compl_lowerClosure {α : Type*} [LinearOrder α] (s : Set α) :
     strictUpperBounds s = (lowerClosure s : Set α)ᶜ := by
   ext; simp [strictUpperBounds]
+
+/-- The upper closure of a set with a least element are the points from that element on. -/
+@[to_dual]
+theorem IsLeast.coe_upperClosure_eq (h : IsLeast s a) : (upperClosure s : Set α) = Set.Ici a :=
+  Set.ext fun _ ↦ ⟨fun ⟨_, hb, hx⟩ ↦ (h.2 hb).trans hx, fun hx ↦ ⟨a, h.1, hx⟩⟩
+
+/-- In a linear order the points strictly above a set are those outside its upper closure in the
+reversed order. -/
+theorem isCompl_strictUpperBounds {α : Type*} [LinearOrder α] (s : Set α) :
+    IsCompl (strictUpperBounds s)
+      (OrderDual.toDual ⁻¹' (upperClosure (OrderDual.ofDual ⁻¹' s) : Set αᵒᵈ)) := by
+  rw [strictUpperBounds_eq_compl_lowerClosure]
+  exact isCompl_compl.symm

@@ -78,7 +78,7 @@ theorem atLeastAsRound_iff_mem_extentClosure : AtLeastAsRound r d e ↔ e ∈ ex
   simp only [extentClosure_apply, mem_lowerPolar_iff, mem_upperPolar_singleton]
   exact Iff.rfl
 
-open scoped PremiseOrdering in
+open scoped Preorder in
 /-- `e` is at least as round as `d` if and only if `e` lies below `d` in the ordering that the
 family of roundness properties induces. -/
 theorem atLeastAsRound_iff_ofLowerSets_le :

@@ -44,7 +44,7 @@ worlds with a family of its lower sets containing the principal ones. See
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Question
 

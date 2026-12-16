@@ -46,7 +46,7 @@ the property, and the second when more do.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Exhaustification
 

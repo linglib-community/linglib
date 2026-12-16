@@ -6,41 +6,54 @@ public import Linglib.Semantics.Polarity.Basic
 /-!
 # Scale boundedness
 
-`Boundedness` classifies a scale by the endpoints it has, a classification for which Kennedy and
-McNally and, independently, Rotstein and Winter gave evidence from degree modifiers. The negative
-member of an antonym pair measures on the same degrees in the reverse order, which exchanges the
-endpoints, and an endpoint modifier such as *completely* is licensed by the endpoint it picks out.
+The degrees of a gradable predicate form a *scale*, a linear order, and the *boundedness* of the
+scale is which of a least and a greatest degree it has. An open scale has neither, as for *tall*. A
+lower closed scale has a minimum and no maximum, as for *bent*, and an upper closed scale a maximum
+and no minimum, as for *certain*. A closed scale has both, as for *full*.
+
+The negative member of an antonym pair measures on the same degrees in the reverse order, which
+exchanges the endpoints. The scale of *straight* has a maximum and no minimum, since that of *bent*
+has a minimum and no maximum.
+
+A maximizer such as *completely* or *fully* is acceptable with a predicate whose scale has a
+maximum.
+
+Examples [kennedy-mcnally-2005]: (25a); (26a); (27a); (28a)
+
+*Completely* and *totally* also have a use close to that of *very*, as in *totally intrigued*, which
+does not entail that the end of a scale is reached.
 
 ## Main definitions
 
 * `Boundedness`: which of a minimum and a maximum a scale has.
 * `Boundedness.dual`: the boundedness with its ends exchanged, by which the negative polarity acts.
-* `Boundedness.withMin`, `Boundedness.withMax`: a boundedness with an endpoint adjoined.
-* `Boundedness.Licenses`: the scale has the endpoint an endpoint modifier picks out.
+* `Boundedness.withMin`: a boundedness with a minimum adjoined.
 
 ## Implementation notes
 
 A lexical entry stores the tag, since a record field cannot hold an `OrderTop` instance. The file
-has only what a lexical entry needs; `Linglib/Semantics/Degree/Boundedness/Order.lean` reads the
-tag off an order.
+has only what a lexical entry needs, and the tag is read off an order in a file of its own.
 
 ## References
 
 * [kennedy-mcnally-2005]
-* [rotstein-winter-2004]
 * [kennedy-2007]
 -/
 
 @[expose] public section
 
-/-- Which endpoints a scale has ([kennedy-mcnally-2005] (23), [kennedy-2007] (59)). Open
-scales may further approach a value without reaching it or be unbounded ([kennedy-2007]
-fn. 28); the tag does not record that. -/
+/-- The boundedness of a scale is which of a minimum and a maximum it has
+([kennedy-mcnally-2005] (23), [kennedy-2007] (59)). An open end may approach a value without
+reaching it or be unbounded, which the boundedness does not record. -/
 inductive Boundedness where
-  | open_        -- neither endpoint: *tall*
-  | lowerClosed -- a minimum, no maximum: *wet*
-  | upperClosed -- a maximum, no minimum: *dry*
-  | closed       -- both: *full*
+  /-- Neither endpoint, as for *tall*. -/
+  | open_
+  /-- A minimum and no maximum, as for *bent*. -/
+  | lowerClosed
+  /-- A maximum and no minimum, as for *certain*. -/
+  | upperClosed
+  /-- Both endpoints, as for *full*. -/
+  | closed
   deriving DecidableEq, Repr, Fintype
 
 namespace Boundedness
@@ -69,13 +82,9 @@ instance : DecidablePred HasMax
     b = c := by
   revert hmin hmax; cases b <;> cases c <;> decide
 
-theorem eq_upperClosed_iff {b : Boundedness} : b = .upperClosed ↔ b.HasMax ∧ ¬ b.HasMin := by
-  cases b <;> decide
-
 /-! ### The ends exchanged -/
 
-/-- The dual of a boundedness exchanges its ends, giving the scale of the antonym
-([kennedy-2007] (60)). -/
+/-- The dual of a boundedness exchanges its ends, giving the boundedness of the antonym's scale. -/
 def dual : Boundedness → Boundedness
   | .open_ => .open_
   | .lowerClosed => .upperClosed
@@ -92,65 +101,23 @@ theorem dual_involutive : Function.Involutive dual := fun b ↦ by cases b <;> r
 
 @[simp] theorem dual_dual (b : Boundedness) : b.dual.dual = b := dual_involutive b
 
-/-- The negative member of an antonym pair measures on the dual scale; two inversions restore the
-ordering, so the antonym of *short* is *tall*. Markedness is a separate matter, since equipollent
-pairs like *hot* and *cold* have no unmarked member. -/
+/-- The negative polarity exchanges the ends of a scale, and the positive polarity leaves them. -/
 instance : MulAction Polarity Boundedness :=
   .ofEndHom (Polarity.lift ⟨dual, dual_involutive.comp_self⟩)
 
 @[simp] theorem negative_smul (b : Boundedness) : Polarity.negative • b = b.dual := rfl
 
-/-! ### An endpoint adjoined -/
+/-! ### A minimum adjoined -/
 
-/-- `b.withMin` is `b` with a least degree adjoined, the shape of a ray `Set.Ici a`. -/
+/-- `b.withMin` is `b` with a minimum adjoined, the boundedness of the degrees from some degree
+on. -/
 def withMin : Boundedness → Boundedness
   | .open_ | .lowerClosed => .lowerClosed
   | .upperClosed | .closed => .closed
-
-/-- `b.withMax` is `b` with a greatest degree adjoined, the shape of a ray `Set.Iic a`. -/
-def withMax : Boundedness → Boundedness
-  | .open_ | .upperClosed => .upperClosed
-  | .lowerClosed | .closed => .closed
 
 @[simp] theorem hasMin_withMin (b : Boundedness) : b.withMin.HasMin := by cases b <;> trivial
 
 @[simp] theorem hasMax_withMin {b : Boundedness} : b.withMin.HasMax ↔ b.HasMax := by
   cases b <;> exact Iff.rfl
 
-@[simp] theorem hasMax_withMax (b : Boundedness) : b.withMax.HasMax := by cases b <;> trivial
-
-@[simp] theorem hasMin_withMax {b : Boundedness} : b.withMax.HasMin ↔ b.HasMin := by
-  cases b <;> exact Iff.rfl
-
-@[simp] theorem dual_withMin (b : Boundedness) : b.withMin.dual = b.dual.withMax := by
-  cases b <;> rfl
-
-@[simp] theorem dual_withMax (b : Boundedness) : b.withMax.dual = b.dual.withMin := by
-  cases b <;> rfl
-
 end Boundedness
-
-/-! ### Endpoint modifiers -/
-
-/-- An endpoint modifier is a degree modifier that refers to an endpoint of the scale, a maximizer
-such as *completely* or *fully*, or a minimizer such as *slightly* or *partially*
-([kennedy-mcnally-2005], [kennedy-2007] (61)). -/
-inductive EndpointModifier where
-  | maximizer
-  | minimizer
-  deriving DecidableEq, Repr
-
-/-- A scale licenses an endpoint modifier when it has the endpoint the modifier picks out. -/
-def Boundedness.Licenses (b : Boundedness) : EndpointModifier → Prop
-  | .maximizer => b.HasMax
-  | .minimizer => b.HasMin
-
-instance (b : Boundedness) : DecidablePred b.Licenses
-  | .maximizer => inferInstanceAs (Decidable b.HasMax)
-  | .minimizer => inferInstanceAs (Decidable b.HasMin)
-
-@[simp] theorem Boundedness.licenses_maximizer {b : Boundedness} :
-    b.Licenses .maximizer ↔ b.HasMax := Iff.rfl
-
-@[simp] theorem Boundedness.licenses_minimizer {b : Boundedness} :
-    b.Licenses .minimizer ↔ b.HasMin := Iff.rfl

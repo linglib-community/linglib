@@ -67,7 +67,7 @@ are false.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 open scoped Filter
 
