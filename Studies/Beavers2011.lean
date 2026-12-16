@@ -19,10 +19,11 @@ quantized change, *the soup cooled* a non-quantized one, and both entail that th
 telic reading that Kennedy and Levin derive for a degree achievement on a scale closed above is a
 quantized change to the maximum, and the atelic reading a non-quantized change.
 
-Each degree of affectedness is an existential generalization of the one above it, so the
-entailments a predicate has about its theme form one of four sets, the four contentful thematic
-roles of patienthood in Beavers's earlier work. A change to a fixed goal is telic and a change to
-some goal is not, since an initial part of a rise that has already risen is itself a rise.
+Each degree of affectedness is an existential generalization of the one above it. Along a single
+scale a non-quantized change is quantized exactly when all of the events of a theme leave it at one
+degree. A change to a goal from some set is quantized exactly when it is telic of each theme: an
+initial part of a rise that has already reached one of two goals is itself a change to a goal, and
+with a single goal there is no such part.
 
 An event is related to its theme and its scale together, and a part of the event to a part of the
 theme or a part of the scale. A predicate is then telic exactly when all of the theme crosses all
@@ -73,8 +74,6 @@ ball rolled further* are not.
   Achievements”* (1999)][hay-kennedy-levin-1999]
 * [C. Kennedy and B. Levin, *Measure of Change: The Adjectival Core of Degree Achievements*
   (2008)][kennedy-levin-2008]
-* [J. Beavers, *The structure of lexical meaning: Why semantics really matters*
-  (2010)][beavers-2010]
 -/
 
 @[expose] public section
@@ -105,16 +104,14 @@ theorem exists_lt_of_nonQuantizedChange (h : NonQuantizedChange θ (Result τ m 
   let ⟨s, hs, _, h₁, h₂, h₃⟩ := h x e hx
   ⟨s, hs, (h₁.trans_lt h₂).trans_eq h₃.symm⟩
 
-theorem snd_eq_of_quantizedChange {s₀ : S} {g : D} (hθ : ∀ x s e, θ x s e → s = s₀)
-    (h : QuantizedChange θ (Result τ m b) φ g) {x : α} {e : E} (hx : φ x e) :
-    m s₀ x (τ e).snd = g :=
-  h.eq_of_result (f := fun x e ↦ m s₀ x (τ e).snd) (fun x s e hs hr ↦ hθ x s e hs ▸ hr.2.2) hx
-
--- p. 357
-theorem not_quantizedChange_of_snd_ne {s₀ : S} (hθ : ∀ x s e, θ x s e → s = s₀) {x x' : α}
-    {e e' : E} (hx : φ x e) (hx' : φ x' e') (hne : m s₀ x (τ e).snd ≠ m s₀ x' (τ e').snd) :
-    ¬ ∃ g, QuantizedChange θ (Result τ m b) φ g := fun ⟨_, h⟩ ↦
-  hne ((snd_eq_of_quantizedChange hθ h hx).trans (snd_eq_of_quantizedChange hθ h hx').symm)
+-- p. 357: the predicate of a quantized change supplies its goal
+theorem exists_quantizedChange_iff {s₀ : S} (hθ : ∀ x s e, θ x s e → s = s₀)
+    (h : NonQuantizedChange θ (Result τ m b) φ) :
+    (∃ g, QuantizedChange θ (Result τ m b) φ g) ↔
+      ∀ ⦃x e e'⦄, φ x e → φ x e' → m s₀ x (τ e).snd = m s₀ x (τ e').snd :=
+  have : Nonempty D := ⟨b⟩
+  h.exists_quantizedChange_iff (f := fun x e ↦ m s₀ x (τ e).snd)
+    fun x s _ e hs hr ↦ hθ x s e hs ▸ hr.2.2
 
 -- (48): along a nondecreasing measure, the result relation says that the theme's degrees over
 -- the run time of the event enter the degrees at or above the goal, from the source to the goal.
@@ -143,6 +140,37 @@ theorem qua_setOf_result [PartialOrder E] (hτ : StrictMono τ) {x : α} {s : S}
       hne (NonemptyInterval.ext (hI.trans hJ.symm))
   (ht.preimage (Event.strictMono_stretch (γ := ⟨m s x, hm.monotone⟩) hτ hm)).subset
     fun _ h ↦ Prod.ext h.1 h.2.2
+
+/-- A change along one scale to a goal among `A x` is quantized exactly when, for each theme, it
+describes no proper part of its events, the telicity row of (63) in both directions: telicity is
+read off the goals of one theme at a time. An event is assumed to have an initial part up to each of
+its times. -/
+theorem exists_quantizedChange_iff_forall_qua [PartialOrder E] (hτ : StrictMono τ) {s₀ : S}
+    (hm : ∀ x, StrictMono (m s₀ x))
+    (hini : ∀ e, ∀ t ∈ τ e, ∃ e' ≤ e, (τ e').fst = (τ e).fst ∧ (τ e').snd = t) (A : α → Set D) :
+    (∃ g, QuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b)
+        (fun x e ↦ ∃ g ∈ A x, Result τ m b x s₀ g e) g) ↔
+      ∀ x, Mereology.QUA {e | ∃ g ∈ A x, Result τ m b x s₀ g e} := by
+  rw [exists_quantizedChange_iff (s₀ := s₀) (fun _ _ _ ↦ id)
+    fun x e ⟨g, _, h⟩ ↦ ⟨s₀, rfl, g, h⟩]
+  refine ⟨fun h x e he e' he' ↦ ?_, fun h x e e' he he' ↦ ?_⟩
+  · obtain ⟨g, hg, hr⟩ := id he
+    obtain ⟨g', hg', hr'⟩ := id he'
+    have hgg : g' = g := hr'.2.2.symm.trans ((h he he').symm.trans hr.2.2)
+    exact qua_setOf_result hτ (hm x) g hr (hgg ▸ hr')
+  · have key {e e' : E} (he : ∃ g ∈ A x, Result τ m b x s₀ g e)
+        (he' : ∃ g ∈ A x, Result τ m b x s₀ g e') : ¬ m s₀ x (τ e').snd < m s₀ x (τ e).snd := by
+      intro hlt
+      have hb : m s₀ x (τ e).fst = b := let ⟨_, _, hr⟩ := he; hr.1
+      obtain ⟨g', hg', hb', hlt', hr'⟩ := he'
+      have hfst : (τ e').fst = (τ e).fst := (hm x).injective (hb'.trans hb.symm)
+      obtain ⟨e'', hle, h₁, h₂⟩ := hini e (τ e').snd
+        ⟨hfst ▸ (τ e').fst_le_snd, ((hm x).lt_iff_lt.1 hlt).le⟩
+      have hr'' : Result τ m b x s₀ g' e'' :=
+        ⟨(congrArg (m s₀ x) h₁).trans hb, hlt', (congrArg (m s₀ x) h₂).trans hr'⟩
+      refine h x ⟨g', hg', hr''⟩ he (fun heq ↦ ?_) hle
+      exact hlt.ne (by rw [← heq, h₂])
+    exact le_antisymm (not_lt.1 (key he he')) (not_lt.1 (key he' he))
 
 /-- A change to some goal is atelic when events have a part at each of their times, the first row
 of (63) for non-quantized change: a part of a change to one goal that is a change to another goal
@@ -179,7 +207,7 @@ variable [AddCommGroup D] [LinearOrder D] [IsOrderedAddMonoid D] {m : S → α �
 
 -- (58a) [hay-kennedy-levin-1999]
 theorem quantizedChange_iff_describes_measurePhrase {n : D} (hn : 0 < n) :
-    QuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ (b + n) ↔
+    QuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ (fun _ ↦ b + n) ↔
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         Describes (m s₀) x (measurePhrase n) (τ e).fst (τ e).snd := by
   refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_
@@ -219,7 +247,7 @@ variable [LinearOrder D] {m : S → α → T → D} {b : D} {s₀ : S} {φ : α 
 
 -- [kennedy-levin-2008]
 theorem quantizedChange_top_iff_maxStandard [OrderTop D] (hb : b ≠ ⊤) :
-    QuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ ⊤ ↔
+    QuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ (fun _ ↦ ⊤) ↔
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         (τ e).snd ∈ measureOfChange (m s₀) x (τ e).fst ⁻¹' Set.Ici ⊤ := by
   refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_

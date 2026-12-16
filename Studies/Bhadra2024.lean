@@ -189,17 +189,18 @@ theorem exists_res_mem_of_re_ne_undefined {Q : Set State} (h : re τ k P T x e �
 
 section ScalarChange
 
-variable {S : Type*} {θ : Entity → S → E → Prop} {R : Entity → S → State → E → Prop} {g : State}
+variable {S : Type*} {θ : Entity → S → E → Prop} {R : Entity → S → State → E → Prop}
+  {g : Entity → State}
 
 theorem subsingleton_res_image_of_quantizedChange
-    (hR : ∀ x s e, θ x s e → R x s g e → res τ k x e = g) (h : QuantizedChange θ R P g) :
+    (hR : ∀ x s e, θ x s e → R x s (g x) e → res τ k x e = g x) (h : QuantizedChange θ R P g) :
     (res τ k x '' {e | P x e}).Subsingleton := by
   rintro _ ⟨e₁, h₁, rfl⟩ _ ⟨e₂, h₂, rfl⟩
   rw [h.eq_of_result hR h₁, h.eq_of_result hR h₂]
 
 -- a root that effects a quantized change has one result
 theorem un_eq_undefined_of_quantizedChange
-    (hR : ∀ x s e, θ x s e → R x s g e → res τ k x e = g) (h : QuantizedChange θ R P g)
+    (hR : ∀ x s e, θ x s e → R x s (g x) e → res τ k x e = g x) (h : QuantizedChange θ R P g)
     (hO : O ⊆ res τ k x '' {e | P x e}) : un τ k P O x e = .undefined :=
   un_eq_undefined_of_subsingleton ((subsingleton_res_image_of_quantizedChange hR h).anti hO)
 

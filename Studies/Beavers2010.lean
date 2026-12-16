@@ -9,6 +9,7 @@ public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.WithTopBot
+public import Mathlib.Order.Birkhoff
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
@@ -19,15 +20,13 @@ entailments closed under entailment, and an alternating participant's role as ob
 weaker than its role as direct argument. The affectedness entailments are the conditions of the
 Affectedness Hierarchy, with the scalar relation read, as the paper reads it, as possibly ending at
 some goal. A variant's logical form says where the participant ends up, at the goal the predicate
-supplies, at some goal, or possibly so, and [the role it lexically assigns is the degree that
-result names](##mem_lexicalRole). [Each alternation the paper assigns roles to is then a
-minimal contrast](##lexicalRole_wcovBy_of_mem_attested), as is [a conative that embeds the object's
-result under a modality, unless that result is the predicate's goal](##degree_possibly_wcovBy_iff),
-and [the judgments of the conatives and of the *load* locative under diagnostics of change
-follow](##diagnosed_rows). The double modality of *hit at* leaves it unspecified for change [only
-along a modal base that is not transitive](##holds_potential_possibly_of_isTrans). Total traversal
-of a path is quantized change read of the scale, and the dative alternation runs on a chain of
-arrival and possession.
+supplies, at some goal, or possibly so, and the role it lexically assigns is the degree that result
+names. Each alternation the paper assigns roles to is then a minimal contrast, as is a conative that
+embeds the object's result under a modality, unless that result is the predicate's goal, and the
+judgments of the conatives and of the *load* locative under diagnostics of change follow. The double
+modality of *hit at* leaves it unspecified for change only along a modal base that is not
+transitive. Total traversal of a path is quantized change read of the scale, and the dative
+alternation runs on a chain of arrival and possession.
 
 ## Implementation notes
 
@@ -51,9 +50,9 @@ arrival and possession.
   extended hierarchy of roles, and naming a role by its strongest entailment rules out affected
   paths, as the paper assumes.
 * The paper states its conditions of a sentence with the theme and event given; the file states
-  them of a relation, over all themes and events. A goal the predicate supplies is fixed across its
-  events and read by the result relation relative to the theme and scale, as the size of the pizza
-  or the end of the stairs.
+  them of a relation, over all themes and events. A goal the predicate supplies is a function of
+  the participant, as the size of the pizza is, and the end of the stairs is read by the result
+  relation relative to the scale.
 * Beavers's rough correspondence with Dowty's proto-patient entailments is not formalized, since
   it marks two of its cells as uncertain.
 
@@ -86,15 +85,56 @@ open scoped SetRel
 /-! ### L-thematic roles as sets of entailments ((65)–(67))
 
 An L-thematic role is a set of lexical entailments. The three affectedness entailments of (65)
-entail one another, so a set of them is contentful exactly when it is closed under entailment, and
-the contentful sets are the degrees of affectedness (`AffectednessDegree.entailments`). -/
+entail one another, so a set of them is contentful exactly when it is closed under entailment. -/
+
+theorem supIrred_iff_ne_bot {d : AffectednessDegree} : SupIrred d ↔ d ≠ ⊥ := by
+  rw [supIrred_iff_not_isMin, isMin_iff_eq_bot]
+
+instance : DecidablePred (SupIrred : AffectednessDegree → Prop) :=
+  fun _ ↦ decidable_of_iff _ supIrred_iff_ne_bot.symm
+
+/-- (65): an affectedness entailment is a degree that is not the join of weaker ones, one of the
+three degrees above `unspecified`. -/
+abbrev AffectednessEntailment := {d : AffectednessDegree // SupIrred d}
+
+/-- (66): a degree is the set of entailments at most as strong as it, and every set of entailments
+closed under entailment is a degree, by Birkhoff's representation of the chain of degrees. -/
+noncomputable def entailments : AffectednessDegree ≃o LowerSet AffectednessEntailment :=
+  OrderIso.lowerSetSupIrred
+
+@[simp] theorem mem_entailments {d : AffectednessDegree} {e : AffectednessEntailment} :
+    e ∈ entailments d ↔ e.1 ≤ d :=
+  .rfl
+
+theorem coe_entailments (d : AffectednessDegree) :
+    (entailments d : Set AffectednessEntailment) = {e | e.1 ≤ d} :=
+  rfl
 
 example : Fintype.card AffectednessEntailment = 3 := by decide
 
 example : Fintype.card (Set AffectednessEntailment) = 8 := by rw [Fintype.card_set]; rfl
 
 example : Nat.card (LowerSet AffectednessEntailment) = 4 := by
-  rw [← Nat.card_congr AffectednessDegree.entailments.toEquiv, Nat.card_eq_fintype_card]; rfl
+  rw [← Nat.card_congr entailments.toEquiv, Nat.card_eq_fintype_card]; rfl
+
+section Role
+
+variable {α S G β : Type*} (θ : α → S → β → Prop) (R : α → S → G → β → Prop)
+
+/-- The role a predicate assigns its theme is the set of affectedness entailments it has, those at
+most as strong as its degree of affectedness. -/
+noncomputable def affectednessRole (φ : α → β → Prop) : LowerSet AffectednessEntailment :=
+  entailments (affectedness θ R φ)
+
+variable {θ R} in
+theorem mem_affectednessRole {φ : α → β → Prop} {e : AffectednessEntailment} :
+    e ∈ affectednessRole θ R φ ↔ AffectednessDegree.Holds θ R φ e.1 :=
+  le_affectedness_iff
+
+theorem affectednessRole_antitone : Antitone (affectednessRole θ R) :=
+  entailments.monotone.comp_antitone (affectedness_antitone θ R)
+
+end Role
 
 /-! ### Models of the logical forms ((31), (38), (40)) -/
 
@@ -118,8 +158,8 @@ structure Model where
   w₀ : W
   /-- The actual world is among the worlds its modal base admits. -/
   refl : w₀ ~[acc] w₀
-  /-- The goal the predicate supplies. -/
-  goal : G
+  /-- The goal the predicate supplies for a participant, as the size of the pizza in (42a). -/
+  goal : α → G
   /-- The verb's own relation between the participant and the event. -/
   V : α → β → Prop
   /-- The result relation: at `w`, the participant `x` ends `e` at `g` on `s`. -/
@@ -140,7 +180,7 @@ variable {M} {φ : M.α → M.β → Prop}
 -- (31a)
 theorem holds_quantized_iff :
     AffectednessDegree.Holds M.possibleResult (M.R M.w₀) φ .quantized ↔
-      ∃ g, ∀ x e, φ x e → ∃ s, M.R M.w₀ x s g e :=
+      ∃ g : M.α → M.G, ∀ x e, φ x e → ∃ s, M.R M.w₀ x s (g x) e :=
   exists_congr fun _ ↦ forall₂_congr fun _ _ ↦ imp_congr_right fun _ ↦
     ⟨fun ⟨s, _, h⟩ ↦ ⟨s, h⟩, fun ⟨s, h⟩ ↦ ⟨s, ⟨M.w₀, M.refl, _, h⟩, h⟩⟩
 
@@ -173,7 +213,7 @@ namespace Result
 
 /-- What a result says of a participant, a scale and an event at a world. -/
 def HoldsAt (M : Model) : Result → M.W → M.α → M.S → M.β → Prop
-  | .goal, w, x, s, e => M.R w x s M.goal e
+  | .goal, w, x, s, e => M.R w x s (M.goal x) e
   | .someGoal, w, x, s, e => ∃ g, M.R w x s g e
   | .possibly r, w, x, s, e => ◇[M.acc] (fun v ↦ r.HoldsAt M v x s e) w
 
@@ -184,9 +224,18 @@ def form (r : Result) (M : Model) : M.α → M.β → Prop :=
 
 /-- The role a result lexically assigns: the affectedness entailments its logical form has in every
 model. -/
-def lexicalRole (r : Result) : LowerSet AffectednessEntailment :=
-  ⟨⋂ M : Model, affectednessRole M.possibleResult (M.R M.w₀) (r.form M),
-    isLowerSet_iInter fun _ ↦ LowerSet.lower _⟩
+noncomputable def lexicalRole (r : Result) : LowerSet AffectednessEntailment :=
+  ⨅ M : Model, affectednessRole M.possibleResult (M.R M.w₀) (r.form M)
+
+-- (42a): *ate the pizza* is quantized by the size of each pizza, with no goal for all pizzas
+example : ∃ M : Model, AffectednessDegree.Holds M.possibleResult (M.R M.w₀) (goal.form M)
+    .quantized ∧ ¬ ∃ g, QuantizedChange M.possibleResult (M.R M.w₀) (goal.form M) fun _ ↦ g := by
+  let M : Model := ⟨Unit, Bool, Unit, Bool, Unit, .univ, (), Set.mem_univ _, id, fun _ _ ↦ True,
+    fun _ x _ g _ ↦ g = x⟩
+  refine ⟨M, ⟨id, fun x e _ ↦ ⟨(), ⟨(), Set.mem_univ _, x, rfl⟩, rfl⟩⟩, fun ⟨g, h⟩ ↦ ?_⟩
+  obtain ⟨_, _, h₁⟩ := h true () ⟨trivial, (), rfl⟩
+  obtain ⟨_, _, h₂⟩ := h false () ⟨trivial, (), rfl⟩
+  exact Bool.false_ne_true (h₂.symm.trans h₁)
 
 /-- The degree of affectedness a result names. -/
 def degree : Result → AffectednessDegree
@@ -206,29 +255,29 @@ theorem holds_degree (M : Model) :
 private theorem holdsAt_of_forall {M : Model} {w : M.W} (hw : w ~[M.acc] w)
     (hR : ∀ x s g e, M.R w x s g e) : ∀ (r : Result) x s e, r.HoldsAt M w x s e
   | .goal, x, s, e => hR x s _ e
-  | .someGoal, x, s, e => ⟨M.goal, hR x s _ e⟩
+  | .someGoal, x, s, e => ⟨M.goal x, hR x s _ e⟩
   | .possibly r, x, s, e => ⟨w, hw, holdsAt_of_forall hw hR r x s e⟩
 
 /-- Two events of the predicate end at different goals. -/
 private def twoGoals : Model :=
-  ⟨Unit, Unit, Unit, Bool, Bool, .univ, (), Set.mem_univ _, true, fun _ _ ↦ True,
+  ⟨Unit, Unit, Unit, Bool, Bool, .univ, (), Set.mem_univ _, fun _ ↦ true, fun _ _ ↦ True,
     fun _ _ _ g e ↦ g = e⟩
 
 /-- The result holds at a world the actual world accesses, but not at the actual world. -/
 private def elsewhere : Model :=
-  ⟨Bool, Unit, Unit, Unit, Unit, .univ, false, Set.mem_univ _, (), fun _ _ ↦ True,
+  ⟨Bool, Unit, Unit, Unit, Unit, .univ, false, Set.mem_univ _, fun _ ↦ (), fun _ _ ↦ True,
     fun w _ _ _ _ ↦ w = true⟩
 
 /-- The actual world reaches in two steps a world it does not access. -/
 private def twoSteps : Model :=
-  ⟨ℕ, Unit, Unit, Unit, Unit, {p | p.2 = p.1 ∨ p.2 = p.1 + 1}, 0, Or.inl rfl, (), fun _ _ ↦ True,
-    fun w _ _ _ _ ↦ w = 2⟩
+  ⟨ℕ, Unit, Unit, Unit, Unit, {p | p.2 = p.1 ∨ p.2 = p.1 + 1}, 0, Or.inl rfl, fun _ ↦ (),
+    fun _ _ ↦ True, fun w _ _ _ _ ↦ w = 2⟩
 
 private theorem not_quantized_twoGoals : ¬ AffectednessDegree.Holds twoGoals.possibleResult
     (twoGoals.R twoGoals.w₀) (someGoal.form twoGoals) .quantized := by
   rintro ⟨g, h⟩
-  obtain ⟨_, _, h⟩ := h () (!g) ⟨trivial, (), _, rfl⟩
-  revert h; cases g <;> nofun
+  obtain ⟨_, _, h⟩ := h () (!g ()) ⟨trivial, (), _, rfl⟩
+  revert h; cases g () <;> nofun
 
 private theorem not_nonquantized_elsewhere (r : Result) : ¬ AffectednessDegree.Holds
     elsewhere.possibleResult (elsewhere.R elsewhere.w₀) ((possibly r).form elsewhere)
@@ -260,11 +309,11 @@ private theorem exists_not_holds : ∀ {r : Result} {d : AffectednessDegree}, r.
 degree its result names, so the roles of the variants are those Tables 3 and 4 give. -/
 theorem mem_lexicalRole {r : Result} {e : AffectednessEntailment} :
     e ∈ r.lexicalRole ↔ e.1 ≤ r.degree := by
-  rw [lexicalRole, LowerSet.mem_mk, Set.mem_iInter]
+  simp only [lexicalRole, LowerSet.mem_iInf_iff, mem_affectednessRole]
   exact ⟨fun h ↦ le_of_not_gt fun hlt ↦ let ⟨M, hM⟩ := exists_not_holds hlt; hM (h M),
     fun h M ↦ AffectednessDegree.holds_antitone _ _ _ h (holds_degree M r)⟩
 
-theorem lexicalRole_eq (r : Result) : r.lexicalRole = r.degree.entailments :=
+theorem lexicalRole_eq (r : Result) : r.lexicalRole = entailments r.degree :=
   SetLike.ext fun _ ↦ mem_lexicalRole
 
 /-- Embedding the object variant's result under a modality, as the *cut* and *hit* conatives do,
@@ -310,27 +359,27 @@ minimally weaker than its role as direct argument ((69)). -/
 
 -- (66)
 theorem entailments_wcovBy_entailments_iff (d d' : AffectednessDegree) :
-    d.entailments ⩿ d'.entailments ↔ d ⩿ d' :=
-  apply_wcovBy_apply_iff AffectednessDegree.entailments
+    entailments d ⩿ entailments d' ↔ d ⩿ d' :=
+  apply_wcovBy_apply_iff entailments
 
 -- p. 849: a minimal contrast drops one entailment of the direct role, its strongest
 theorem exists_eq_insert_of_covBy {o d : AffectednessDegree} (h : o ⋖ d) :
-    ∃ e ∉ o.entailments, e.1 = d ∧
-      (d.entailments : Set AffectednessEntailment) = insert e (o.entailments : Set _) :=
-  ⟨⟨d, AffectednessDegree.supIrred_iff_ne_bot.2 (ne_bot_of_gt h.lt)⟩, h.lt.not_ge, rfl,
+    ∃ e ∉ entailments o, e.1 = d ∧
+      (entailments d : Set AffectednessEntailment) = insert e (entailments o : Set _) :=
+  ⟨⟨d, supIrred_iff_ne_bot.2 (ne_bot_of_gt h.lt)⟩, h.lt.not_ge, rfl,
     Set.ext fun e ↦ by
-      simp only [AffectednessDegree.coe_entailments, Set.mem_ofPred_eq, Set.mem_insert_iff,
+      simp only [coe_entailments, Set.mem_ofPred_eq, Set.mem_insert_iff,
         Subtype.ext_iff, ← h.lt_iff_le_left, le_iff_eq_or_lt]⟩
 
-theorem card_entailments (d : AffectednessDegree) : Nat.card d.entailments = d.strength := by
-  rw [show Nat.card d.entailments = Nat.card {e : AffectednessEntailment // e.1 ≤ d} from rfl,
+theorem card_entailments (d : AffectednessDegree) : Nat.card (entailments d) = d.strength := by
+  rw [show Nat.card (entailments d) = Nat.card {e : AffectednessEntailment // e.1 ≤ d} from rfl,
     Nat.card_eq_fintype_card]
   cases d <;> decide
 
 -- (61), (63): counted, as Dowty's Corollary 2 counts them, Beavers's entailments order roles as
 -- inclusion does
 theorem card_entailments_lt_card_iff {o d : AffectednessDegree} :
-    Nat.card o.entailments < Nat.card d.entailments ↔ o < d := by
+    Nat.card (entailments o) < Nat.card (entailments d) ↔ o < d := by
   rw [card_entailments, card_entailments]
   cases o <;> cases d <;> decide
 
