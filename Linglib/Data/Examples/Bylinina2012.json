@@ -1,0 +1,307 @@
+{
+  "features": [
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Construction",
+      "doc": "The constructions whose standards the paper compares.",
+      "levels": [
+        {
+          "name": "comparisonClass",
+          "label": "comparison class",
+          "doc": "a *for*-phrase giving the class the subject is compared with"
+        },
+        {
+          "name": "judge",
+          "label": "judge",
+          "doc": "a *for*-phrase giving the person whose taste is at issue"
+        },
+        {
+          "name": "functionalStandard",
+          "label": "functional standard",
+          "doc": "a *for*-phrase that supplies a purpose"
+        },
+        {
+          "name": "attributiveInfinitive",
+          "label": "attributive with infinitive",
+          "doc": "an attributive adjective with an infinitival clause that gives a purpose"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "bylinina2012_27a",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(27a)"},
+      "language": "stan1293",
+      "primaryText": "John is slightly tall for a basketball player.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["John", ""], ["is", ""], ["slightly", ""], ["tall", ""], ["for", ""], ["a", ""],
+        ["basketball", ""], ["player.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "comparison class"]
+      ],
+      "comment": "Printed with the two marks ??/#. Footnote 4: the sentence is fine without the inclusion presupposition, which is not the comparison class reading.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_27b",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(27b)"},
+      "language": "stan1293",
+      "primaryText": "This soup is slightly tasty for me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["soup", ""], ["is", ""], ["slightly", ""], ["tasty", ""], ["for", ""],
+        ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "judge"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28a_slightly",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28a)"},
+      "language": "stan1293",
+      "primaryText": "This swimming pool is slightly deep for a 3-year old.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["swimming", ""], ["pool", ""], ["is", ""], ["slightly", ""], ["deep", ""],
+        ["for", ""], ["a", ""], ["3-year", ""], ["old.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28a_a_little_bit",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28a)"},
+      "language": "stan1293",
+      "primaryText": "This swimming pool is a little bit deep for a 3-year old.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["swimming", ""], ["pool", ""], ["is", ""], ["a", ""], ["little", ""],
+        ["bit", ""], ["deep", ""], ["for", ""], ["a", ""], ["3-year", ""], ["old.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28a_somewhat",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28a)"},
+      "language": "stan1293",
+      "primaryText": "This swimming pool is somewhat deep for a 3-year old.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["swimming", ""], ["pool", ""], ["is", ""], ["somewhat", ""], ["deep", ""],
+        ["for", ""], ["a", ""], ["3-year", ""], ["old.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28b_slightly",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28b)"},
+      "language": "stan1293",
+      "primaryText": "This mountain is slightly far for me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["mountain", ""], ["is", ""], ["slightly", ""], ["far", ""], ["for", ""],
+        ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28b_a_little_bit",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28b)"},
+      "language": "stan1293",
+      "primaryText": "This mountain is a little bit far for me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["mountain", ""], ["is", ""], ["a", ""], ["little", ""], ["bit", ""],
+        ["far", ""], ["for", ""], ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28b_somewhat",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28b)"},
+      "language": "stan1293",
+      "primaryText": "This mountain is somewhat far for me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["mountain", ""], ["is", ""], ["somewhat", ""], ["far", ""], ["for", ""],
+        ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28c_slightly",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28c)"},
+      "language": "stan1293",
+      "primaryText": "This car is slightly expensive for someone like me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["car", ""], ["is", ""], ["slightly", ""], ["expensive", ""], ["for", ""],
+        ["someone", ""], ["like", ""], ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28c_a_little_bit",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28c)"},
+      "language": "stan1293",
+      "primaryText": "This car is a little bit expensive for someone like me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["car", ""], ["is", ""], ["a", ""], ["little", ""], ["bit", ""],
+        ["expensive", ""], ["for", ""], ["someone", ""], ["like", ""], ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_28c_somewhat",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(28c)"},
+      "language": "stan1293",
+      "primaryText": "This car is somewhat expensive for someone like me.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["This", ""], ["car", ""], ["is", ""], ["somewhat", ""], ["expensive", ""], ["for", ""],
+        ["someone", ""], ["like", ""], ["me.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "functional standard"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_39a",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(39a)"},
+      "language": "stan1293",
+      "primaryText": "Middlemarch is a slightly long book to assign.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Middlemarch", ""], ["is", ""], ["a", ""], ["slightly", ""], ["long", ""], ["book", ""],
+        ["to", ""], ["assign.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "attributive with infinitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bylinina2012_39b",
+      "source": {"bibkey": "bylinina-2012", "paperLabel": "(39b)"},
+      "language": "stan1293",
+      "primaryText": "Bob is a slightly short guy for the Lakers to draft.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Bob", ""], ["is", ""], ["a", ""], ["slightly", ""], ["short", ""], ["guy", ""],
+        ["for", ""], ["the", ""], ["Lakers", ""], ["to", ""], ["draft.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["construction", "attributive with infinitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}
