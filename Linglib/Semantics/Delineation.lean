@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Order.Chain
+public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Degree.Comparative
 public import Mathlib.Order.Antisymmetrization
@@ -40,6 +41,7 @@ standard, with a measure that represents the comparative.
   value across the subclasses of a class, and across more determinate delineations.
 * `Delineation.ofStandard`: the delineation of a measure and a class-relative standard.
 * `Delineation.degree`: the classes of a set that put an entity in the positive extension.
+* `Delineation.preorder`: the equative, the ordering that the positive extensions induce.
 * `Delineation.ofMeasure`: the delineation of a measure, positive above some member of the class.
 * `Delineation.very`, `Delineation.fairly`: degree modifiers as narrowings of the class.
 
@@ -58,6 +60,9 @@ standard, with a measure that represents the comparative.
   and exactly when the degrees on them do.
 * `Delineation.IsGapless.outranks_iff_comparative`: under the consistency constraint the ordering
   within a class is the comparative of degree semantics, strict inclusion, on the degrees.
+* `Delineation.IsGapless.total_preorder`, `Delineation.IsGapless.comparative_iff_preorder_lt`: a
+  gapless delineation that meets the consistency constraint has a total equative, and Klein's
+  comparative is its strict part.
 * `Delineation.IsGapless.isMonotoneOn_iff_exists_ofStandard`,
   `Delineation.IsGapless.isMonotone_iff_exists_ofStandard`: a gapless delineation meets the
   consistency constraint exactly when it is the delineation of a measure into a linear order and
@@ -94,6 +99,10 @@ when this ordering, or the like ordering of the classes, is connected is a propo
 degrees and on the positive extensions. For finite sets a biorder is represented by two real
 scales, with `u` related to `X` when the scale value of `u` exceeds that of `X`; here the
 threshold of a class is an upper set of degrees, which needs no finiteness.
+
+The equative is the ordering a family of sets induces, the construction that orders worlds by a set
+of propositions, with the positive extensions for the propositions. It is total here because the
+consistency constraint nests the extensions.
 
 A standard is an upper set of degrees, as in `Semantics/Degree/PositiveStandard/Basic.lean`, and the
 class-relative standard `σ : Set E → UpperSet D` is Klein's shape. A standard an adjective fixes
@@ -640,15 +649,37 @@ theorem fairly_disjoint_very (hcc : ∀ C, d C ⊆ C) (C : Set E) : Disjoint (d.
 
 /-! ### The equative -/
 
+section Equative
+
+variable {a b : E}
+
 variable (d) in
-/-- In the equative preorder `u ≤ v` holds when every comparison class whose positive extension
-contains `v` also contains `u`, so `u ≤ v` says that *u is as A as v*: the degree of `u` on all
-classes contains that of `v`. -/
-abbrev preorder : Preorder E :=
-  Preorder.lift fun u ↦ OrderDual.toDual (d.degree Set.univ u)
+/-- The equative preorder is the ordering that the positive extensions of a delineation induce, so
+`u ≤ v` says that *u is as A as v*: every comparison class whose positive extension contains `v`
+also has `u` in it. -/
+abbrev preorder : Preorder E := .ofLowerSets (Set.range d)
 
 theorem preorder_le_iff : (d.preorder).le u v ↔ ∀ C, v ∈ d C → u ∈ d C :=
-  degree_subset_degree_iff.trans ⟨fun h C ↦ h C trivial, fun h C _ ↦ h C⟩
+  (Preorder.ofLowerSets_le_iff ..).trans Set.forall_mem_range
+
+/-- On a gapless delineation under the consistency constraint, of any two entities one is as A as
+the other. -/
+theorem IsGapless.total_preorder (hd : d.IsGapless) (hm : d.IsMonotone) :
+    Std.Total (d.preorder).le := by
+  rw [IsMonotone, hd.eq_ofExtension, isMonotoneOn_ofExtension_iff_isChain, Set.image_univ] at hm
+  exact Preorder.total_ofLowerSets hm
+
+/-- On a gapless delineation under the consistency constraint, Klein's comparative is the strict
+part of the equative preorder: *a is more A than b* when *a* is as A as *b* and *b* is not as A as
+*a*. -/
+theorem IsGapless.comparative_iff_preorder_lt (hd : d.IsGapless) (hm : d.IsMonotone) :
+    d.Comparative a b ↔ (d.preorder).lt a b := by
+  have h : d.Comparative a b ↔ ¬ (d.preorder).le b a := by
+    simp [preorder_le_iff, Comparative, hd.mem_neg_iff]
+  rw [h, Preorder.ofLowerSets_lt_iff]
+  exact ⟨fun hn ↦ ⟨((hd.total_preorder hm).total a b).resolve_right hn, hn⟩, And.right⟩
+
+end Equative
 
 /-! ### Faithfulness to a scalar relation
 
