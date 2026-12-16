@@ -133,7 +133,6 @@ import Linglib.Phonology.OCP
 import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
 import Linglib.Phonology.Prosody.Foot
 import Linglib.Phonology.Prosody.Phrase
-import Linglib.Phonology.Prosody.Syllable
 import Linglib.Phonology.Prosody.Word
 import Linglib.Phonology.Segmental.Basic
 import Linglib.Phonology.Segmental.FeatureClass

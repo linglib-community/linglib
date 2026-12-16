@@ -45,7 +45,7 @@ right edge of the word.
 
 ## Implementation notes
 
-* Candidates are `Prosody.MetricalTree`s with every weight zero, since the systems are
+* Candidates are `Prosody.MetricalTree`s, which record no syllable weight, since the systems are
   quantity-insensitive. A strong syllable is a foot head; a strong foot under a foot is the
   minimal foot of a layered one, and a strong foot under the word carries primary stress.
 * A layered foot is a foot node over a foot and a syllable, well formed under
@@ -186,26 +186,27 @@ def alignAdjunct (e : Edge) : Constraint MetricalTree := fun t ↦
 /-! ### Feet -/
 
 /-- A layered foot: a weak syllable adjoined at the edge `e` of a foot, which heads the result. -/
-def adjoin (e : Edge) (f : Foot ℕ) (main : Bool := false) : MetricalTree :=
-  .ft main (e.orient [.σ, f.toProsTree id true])
+def adjoin (e : Edge) (f : Foot Unit) (main : Bool := false) : MetricalTree :=
+  .ft main (e.orient [.σ, f.toProsTree true])
 
 /-- (6a): the four layered feet. -/
 def ternary : List MetricalTree :=
-  [adjoin .right (.trochee 0 0), adjoin .right (.iamb 0 0), adjoin .left (.trochee 0 0),
-    adjoin .left (.iamb 0 0)]
+  [adjoin .right (.trochee () ()), adjoin .right (.iamb () ()), adjoin .left (.trochee () ()),
+    adjoin .left (.iamb () ())]
 
 /-- (6b): the two binary feet. -/
-def binary : List MetricalTree := [(Foot.trochee 0 0).toProsTree id, (Foot.iamb 0 0).toProsTree id]
+def binary : List MetricalTree := [(Foot.trochee () ()).toProsTree, (Foot.iamb () ()).toProsTree]
 
 /-- (6c): the unary foot `(σ́)`. -/
-def una : MetricalTree := (Foot.monosyllable 0).toProsTree id
+def una : MetricalTree := (Foot.monosyllable ()).toProsTree
 
 /-- (6): the seven maximal feet, four layered, two binary and one unary. -/
 def feet : List MetricalTree := ternary ++ binary ++ [una]
 
 -- (5b): each of the seven is a well-formed foot with at most one layer of recursion.
 theorem isFoot_feet : ∀ f ∈ feet,
-    IsFoot f ∧ nonrecursivity .ft f = if IsNonMinimal f then 1 else 0 := by
+    IsFoot f.constituency ∧
+      nonrecursivity .ft f.constituency = if IsNonMinimal f then 1 else 0 := by
   decide
 
 -- (19)
@@ -213,12 +214,12 @@ theorem trochee_add_iamb : ∀ f ∈ feet, trochee f + iamb f = 1 := by decide
 
 -- (19)
 theorem footForm_marks (e : Edge) :
-    trochee (adjoin e (.trochee 0 0)) = 0 ∧ trochee (adjoin e (.iamb 0 0)) = 1 ∧
-      iamb ((Foot.monosyllable 0).toProsTree id) = 1 := by
+    trochee (adjoin e (.trochee () ())) = 0 ∧ trochee (adjoin e (.iamb () ())) = 1 ∧
+      iamb ((Foot.monosyllable ()).toProsTree) = 1 := by
   cases e <;> decide
 
 -- (19)
-theorem alignAdjunct_adjoin (e : Edge) (f : Foot ℕ) (hf : f = .trochee 0 0 ∨ f = .iamb 0 0) :
+theorem alignAdjunct_adjoin (e : Edge) (f : Foot Unit) (hf : f = .trochee () () ∨ f = .iamb () ()) :
     alignAdjunct e (adjoin e f) = 1 ∧ alignAdjunct e.swap (adjoin e f) = 0 := by
   rcases hf with rfl | rfl <;> cases e <;> decide
 
@@ -229,10 +230,10 @@ theorem alignAdjunct_minimal : ∀ f ∈ feet, IsMinimal f → ∀ e, alignAdjun
 /-! ### Words -/
 
 /-- A binary foot `(σ́σ)`. -/
-def bin : MetricalTree := (Foot.trochee 0 0).toProsTree id
+def bin : MetricalTree := (Foot.trochee () ()).toProsTree
 
 /-- A ternary foot `((σ́σ)σ)`. -/
-def ter : MetricalTree := adjoin .right (.trochee 0 0)
+def ter : MetricalTree := adjoin .right (.trochee () ())
 
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
@@ -281,7 +282,8 @@ def fill (b t : MetricalTree) : Size → MetricalTree
   | .binary => b
   | .ternary => t
 
-example : IsWord (word [ter, ter, .σ, .σ]) ∧ noRec (word [ter, ter, .σ, .σ]) = 2 := by decide
+example : IsWord (word [ter, ter, .σ, .σ]).constituency ∧
+    nonrecursivity .ft (word [ter, ter, .σ, .σ]).constituency = 2 := by decide
 
 -- (9)
 theorem align_max_left :
@@ -504,7 +506,7 @@ def garawa : Con → Fin 2
 unfooted. -/
 def cayuvavaParse (n : ℕ) : List MetricalTree :=
   (if n = 2 then [.binary] else .replicate (n / 3) .ternary ++ .replicate (n % 3) .syl).map
-    (fill bin (adjoin .left (.trochee 0 0)))
+    (fill bin (adjoin .left (.trochee () ())))
 
 /-- Ternary feet `((σ́σ)σ)` from the right edge, and the one or two syllables left over unfooted
 at the left edge. -/
@@ -517,7 +519,7 @@ for two syllables left over and by two for four. -/
 def chugachParse (n : ℕ) : List MetricalTree :=
   (.replicate ((n - 2 * ((3 - n % 3) % 3)) / 3) .ternary ++
     .replicate ((3 - n % 3) % 3) .binary : List Size).map
-    (fill ((Foot.iamb 0 0).toProsTree id) (adjoin .right (.iamb 0 0)))
+    (fill ((Foot.iamb () ()).toProsTree) (adjoin .right (.iamb () ())))
 
 /-- Binary feet `(σ́σ)`, after one ternary foot `((σ́σ)σ)` at the left edge in odd parity. -/
 def garawaParse (n : ℕ) : List MetricalTree :=
