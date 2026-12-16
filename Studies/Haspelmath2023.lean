@@ -27,9 +27,9 @@ forms the paper cites for Definition 2 these are exactly the contentful morphs
 (`roots_contentful`), and the other examples take the contentful morphs as roots. The English
 article's distribution comes from the 2021 paper's *a house*, *a big house*. The genitive *'s* is
 also given without a possessum, *the boy I love's*, since a noun follows it in each of the
-paper's three forms. Likewise the German genitive is also given as *Kim-s* alone, which shows that *-s*
-belongs to the noun it follows, and *aus-zu-geh-en* is joined by *geh-en*, which shows that *aus-*
-and *zu-* can be left out. Compounds are not formalized.
+paper's three forms. Likewise the German genitive is also given as *Kim-s* alone, which shows that
+*-s* belongs to the noun it follows, and *aus-zu-geh-en* is joined by *geh-en*, which shows that
+*aus-* and *zu-* can be left out. Compounds are not formalized.
 
 ## References
 
