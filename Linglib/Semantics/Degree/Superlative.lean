@@ -38,7 +38,7 @@ and Strawson anti-additive over nested degree properties.
   degrees to which something else in the class has the property.
 * `superlative_iff_ssubset`: over nested degree properties it is proper inclusion of the second in
   the first, the comparative with the standard *than anything else in the class is*.
-* `superlative_Iic`: the superlative of a measure.
+* `superlative_Iic`, `superlative_Ici`: the superlative of a measure and of its polar opposite.
 * `superlative_restrict`: a noun restricting the degree properties restricts the class and is
   asserted of `x`.
 * `superlative_union`: over nested degree properties the superlative is anti-additive in the class.
@@ -162,6 +162,11 @@ class. -/
     Superlative (Iic ∘ μ) C x ↔ ∀ y ∈ C, y ≠ x → μ y < μ x :=
   ⟨fun ⟨_, hd, h⟩ y hy hne ↦ (not_le.1 (h y hy hne)).trans_le hd,
     fun h ↦ ⟨μ x, le_rfl, fun y hy hne ↦ (h y hy hne).not_ge⟩⟩
+
+/-- The superlative of the polar opposite, *least*: `x` measures below the others. -/
+@[simp] theorem superlative_Ici {μ : α → D} :
+    Superlative (Ici ∘ μ) C x ↔ ∀ y ∈ C, y ≠ x → μ x < μ y :=
+  superlative_Iic (D := Dᵒᵈ) (μ := OrderDual.toDual ∘ μ)
 
 /-- Over downward closed degree properties with greatest degrees, the superlative compares the
 greatest degrees. -/
