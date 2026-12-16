@@ -34,9 +34,11 @@ sections = ["Linglib.Semantics.Degree.Boundedness.Defs",
 
 [[article]]
 title = "The positive form"
-sections = ["Linglib.Semantics.Degree.PositiveStandard.Defs",
-            "Linglib.Semantics.Degree.PositiveStandard.Basic",
-            "Linglib.Semantics.Degree.Threshold"]
+sections = ["Linglib.Semantics.Degree.PositiveStandard.Defs"]
+
+[[article]]
+title = "Interpretive Economy"
+sections = ["Linglib.Semantics.Degree.PositiveStandard.Basic"]
 
 [[article]]
 title = "Delineation semantics"

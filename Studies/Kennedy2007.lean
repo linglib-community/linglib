@@ -11,21 +11,22 @@ public import Linglib.Data.Examples.Gloss
 /-!
 # Kennedy (2007): Vagueness and Grammar
 
-A relative gradable adjective such as *tall* compares with a standard the context supplies, and
-an absolute one with an endpoint of its scale: the minimum for *wet* and *bent*, the maximum for
-*full* and *dry*. The positive form of a measure `μ` at these standards is the preimage of
-`Set.Ioi θ`, of `Set.Ioi ⊥` and of `Set.Ici ⊤`. The file derives from them the contrasts between
-relative and absolute adjectives in definite descriptions, the Sorites argument, comparatives and
-antonym pairs, checks the judgments on *perfectly* and *slightly* against the scales of the
-English adjectives, and states what Interpretive Economy admits on those scales.
+A relative gradable adjective such as *tall* compares with a standard the context supplies, and an
+absolute one with an endpoint of its scale: the minimum for *wet* and *bent*, the maximum for *full*
+and *dry*. The positive form of a measure `μ` at these standards is the preimage of `Set.Ioi θ`, of
+`Set.Ioi ⊥` and of `Set.Ici ⊤`. The file derives from them the contrasts between relative and
+absolute adjectives in definite descriptions, the Sorites argument, comparatives and antonym pairs,
+checks the judgments on *perfectly* and *slightly* and the inferences between antonyms against the
+entries of the English adjectives, and states what Interpretive Economy admits on those scales.
 
 ## Implementation notes
 
-The rows are the thirty adjectives of the modifier paradigm with each of the two modifiers.
+The modifier rows are the thirty adjectives of the modifier paradigm with each of the two modifiers.
 Nineteen of the adjectives have an entry in the English adjectives file and are marked with it;
 the prediction is read off the scale of the entry. The paper measures *bent* and *dirty* towards
 the positive pole of a lower-closed scale, and the language file measures *straight* and *clean*
-towards the positive pole of the dual scale, which gives each adjective the same endpoints.
+towards the positive pole of the dual scale, which gives each adjective the same endpoints. The
+inferences between antonyms are checked for the three pairs that have an entry.
 
 ## References
 
@@ -48,8 +49,8 @@ theorem definite_relative (μ : Entity → D) {a b : Entity} (h : μ b < μ a) :
     ∃ θ, a ∈ μ ⁻¹' Set.Ioi θ ∧ b ∉ μ ⁻¹' Set.Ioi θ :=
   ⟨μ b, h, lt_irrefl _⟩
 
-/-- A maximum-standard adjective distinguishes two objects only when exactly one is at the maximum,
-as in *the full one* (54). -/
+-- (54): a maximum-standard adjective distinguishes two objects only when exactly one is at the
+-- maximum
 theorem definite_maximum [OrderTop D] (μ : Entity → D) (a b : Entity) :
     a ∈ μ ⁻¹' Set.Ici ⊤ ∧ b ∉ μ ⁻¹' Set.Ici ⊤ ↔ μ a = ⊤ ∧ μ b ≠ ⊤ := by
   simp
@@ -81,6 +82,20 @@ theorem denotation_simple [OrderBot D] (μ : Entity → D) (f : AntonymForm) :
       AntonymForm.denotation
         (Polarity.rec (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤)) f :=
   AntonymForm.denotation_simple_of_isCompl (antonyms_isCompl μ) f
+
+/-- The antonym pair of the English adjectives file that an inference from the denial of one pole to
+the other tests. -/
+def antonyms? : Examples.Inference → Option AntonymPair
+  | .inf47a => some English.Adjectives.openness
+  | .inf47b => some English.Adjectives.wetness
+  | .inf48a => some English.Adjectives.size
+  | .inf47c | .inf48b | .inf48c | .inf49 | .inf50 => none
+
+/-- Denying the positive pole entails the negative one exactly for the pairs whose entries take
+complementary standards. -/
+theorem inferences_complementary (i : Examples.Inference) : ∀ p ∈ antonyms? i,
+    (i.row.label = .entailment ↔ p.ComplementaryStandards) := by
+  cases i <;> decide
 
 /-! ### Comparatives (§3.2, (49)–(52)) -/
 
@@ -154,7 +169,7 @@ theorem entry_mem_allEntries :
 theorem adjectives_eq_spans :
     ∀ x : Examples.Example, (adjectives x.datum).map (·.form) =
       x.labelledLexemes.map (·.2.entry.form) := by
-  decide
+  decide +kernel
 
 -- every span that names a lexeme is printed as its entry is written
 theorem printed :
@@ -165,7 +180,7 @@ theorem printed :
 /-- The judgments on *perfectly* and *slightly* with the nineteen adjectives that have an entry are
 those the scales of the entries predict. -/
 theorem modifiers_check : Datum.Checks test? predicted Examples.all 38 := by
-  decide
+  decide +kernel
 
 /-! ### Interpretive Economy (§4.2–§4.3) -/
 

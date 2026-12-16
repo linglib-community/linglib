@@ -135,6 +135,16 @@ theorem antonyms_negate :
 
 /-! ### Standard type -/
 
+-- p. 348: a total adjective holds of `x` when the measure of `x` is at least every degree
+theorem mem_Ici_top_iff_every {α D : Type*} [PartialOrder D] [OrderTop D] (f : α → D) (x : α) :
+    f x ∈ UpperSet.Ici (⊤ : D) ↔ Det.every .univ {r | r ≤ f x} :=
+  ⟨fun h _ _ ↦ le_top.trans h, fun h ↦ h (Set.mem_univ ⊤)⟩
+
+-- p. 348: a partial adjective holds of `x` when the measure of `x` exceeds some degree
+theorem mem_Ioi_bot_iff_some {α D : Type*} [PartialOrder D] [OrderBot D] (f : α → D) (x : α) :
+    f x ∈ UpperSet.Ioi (⊥ : D) ↔ Det.some .univ {r | r < f x} :=
+  ⟨fun h ↦ ⟨⊥, Set.mem_univ _, h⟩, fun ⟨_, _, h⟩ ↦ bot_le.trans_lt h⟩
+
 /-- The positive standard of each of the paper's standard types, by the inference tests. -/
 def positiveStandard : Examples.Standard → PositiveStandard
   | .totalAdjective => .maxEndpoint

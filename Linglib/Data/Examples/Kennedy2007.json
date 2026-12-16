@@ -135,7 +135,7 @@
   },
   "index": {
     "type": "Example",
-    "doc": "The modifier judgments of (62)–(65), one per modifier and adjective."
+    "doc": "The modifier judgments of (62)–(65), one per modifier and adjective, and the sentences of (67)."
   },
   "examples": [
     {
@@ -1575,6 +1575,136 @@
         ["section", "4.2"],
         ["modifier", "slightly"]
       ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_67a",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(67a)"},
+      "language": "stan1293",
+      "primaryText": "The glass is almost opaque, but not quite. It’s still transparent.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["The", ""], ["glass", ""], ["is", ""], ["almost", ""], ["opaque,", ""], ["but", ""], ["not", ""], ["quite.", ""], ["It’s", ""], ["still", ""], ["transparent.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "length": 1, "label": "adjective"},
+        {"start": 10, "length": 1, "label": "adjective"}
+      ],
+      "paperFeatures": [
+        ["section", "4.3"]
+      ],
+      "comment": "Opaque at the maximum standard, transparent at the minimum.",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_67b",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(67b)"},
+      "language": "stan1293",
+      "primaryText": "The glass is almost transparent, but not quite. It’s still opaque.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["The", ""], ["glass", ""], ["is", ""], ["almost", ""], ["transparent,", ""], ["but", ""], ["not", ""], ["quite.", ""], ["It’s", ""], ["still", ""], ["opaque.", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "length": 1, "label": "adjective"},
+        {"start": 10, "length": 1, "label": "adjective"}
+      ],
+      "paperFeatures": [
+        ["section", "4.3"]
+      ],
+      "comment": "Transparent at the maximum standard, opaque at the minimum.",
+      "verified": "page-image"
+    }
+  ],
+  "inferences": [
+    {
+      "id": "kennedy2007_inf47a",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(47a)"},
+      "language": "stan1293",
+      "premises": ["The door is not open."],
+      "hypothesis": "The door is closed.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf47b",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(47b)"},
+      "language": "stan1293",
+      "premises": ["The table is not wet."],
+      "hypothesis": "The table is dry.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf47c",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(47c)"},
+      "language": "stan1293",
+      "premises": ["The baby is not awake."],
+      "hypothesis": "The baby is asleep.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf48a",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(48a)"},
+      "language": "stan1293",
+      "premises": ["The door is not large."],
+      "hypothesis": "The door is small.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf48b",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(48b)"},
+      "language": "stan1293",
+      "premises": ["The table is not expensive."],
+      "hypothesis": "The table is inexpensive.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf48c",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(48c)"},
+      "language": "stan1293",
+      "premises": ["The baby is not energetic."],
+      "hypothesis": "The baby is lethargic.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf49",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(49)"},
+      "language": "stan1293",
+      "premises": ["The floor is wetter than the countertop."],
+      "hypothesis": "The floor is wet.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "kennedy2007_inf50",
+      "source": {"bibkey": "kennedy-2007", "paperLabel": "(50)"},
+      "language": "stan1293",
+      "premises": ["The floor is drier than the countertop."],
+      "hypothesis": "The countertop is not dry.",
+      "label": "entailment",
       "comment": "",
       "verified": "page-image"
     }
