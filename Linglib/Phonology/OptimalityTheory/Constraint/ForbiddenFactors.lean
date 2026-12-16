@@ -172,6 +172,16 @@ theorem ofForbiddenPairs_append_cons_cons (l₁ : List α) (b c : α) (l₂ : Li
       ofForbiddenPairs R (l₁ ++ [b]) + (if R b c then 1 else 0) + ofForbiddenPairs R (c :: l₂) := by
   rw [ofForbiddenPairs_split, ofForbiddenPairs_cons_cons, Nat.add_assoc]
 
+/-- A last element adds a violation when it is related to the one before it. -/
+theorem ofForbiddenPairs_concat (w : List α) (a : α) :
+    ofForbiddenPairs R (w ++ [a]) =
+      ofForbiddenPairs R w + if ∃ x ∈ w.getLast?, R x a then 1 else 0 := by
+  rcases List.eq_nil_or_concat w with rfl | ⟨w, b, rfl⟩
+  · simp
+  · rw [List.concat_eq_append, List.append_assoc, List.singleton_append,
+      ofForbiddenPairs_append_cons_cons]
+    simp
+
 /-- Mapping the elements of a string by `f` pulls the forbidden relation back along `f`, as in
 `List.isChain_map`. -/
 theorem ofForbiddenPairs_map (f : β → α) (w : List β) :

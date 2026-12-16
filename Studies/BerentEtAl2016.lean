@@ -1,7 +1,7 @@
 module
 
+public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 
 /-!
@@ -120,23 +120,17 @@ def candidates [DecidableEq α] (x y : α) : Level → Finset (Parse α)
 /-- DEP counts the constituents of the stem without a correspondent in the taught base.
 With no base taught, a name is its own input and DEP is vacuous. -/
 def dep (base : Option (List α)) : Constraint (Parse α) := fun p ↦
-  base.elim 0 fun b ↦ (p.correspondence b).depViol .input .base
+  base.elim 0 fun b ↦ ((p.correspondence b).rel .input .base).depViol
 
 @[simp] theorem dep_none (p : Parse α) : dep none p = 0 := rfl
 
 @[simp] theorem dep_some_simplex (b form : List α) :
     dep (some b) (.simplex form) = form.length - b.length :=
-  (congrArg₂ Correspondence.Segment.maxViol
-    (Correspondence.Coindexation.toward_ofStrings _ _ _)
-    (Correspondence.Coindexation.toward_ofStrings _ _ _)).trans
-      (Correspondence.maxViol_indexed form b)
+  Correspondence.Coindexation.depViol_reduplication_input_base ..
 
 @[simp] theorem dep_some_reduplicated (b base : List α) :
     dep (some b) (.reduplicated base) = base.length - b.length :=
-  (congrArg₂ Correspondence.Segment.maxViol
-    (Correspondence.Coindexation.toward_ofStrings _ _ _)
-    (Correspondence.Coindexation.toward_ofStrings _ _ _)).trans
-      (Correspondence.maxViol_indexed base b)
+  Correspondence.Coindexation.depViol_reduplication_input_base ..
 
 variable [DecidableEq α]
 

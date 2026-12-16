@@ -4,8 +4,8 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.McCarthyPrince1995
 public import Linglib.Languages.Akan.Phonology
 public import Linglib.Phonology.Autosegmental.Basic
+public import Linglib.Phonology.OptimalityTheory.Candidate.Deletion
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Typology
 
 /-!
@@ -99,32 +99,41 @@ def intervocalic [DecidableEq σ] (x : σ) : Constraint (List σ) :=
 
 end Surface
 
-/-! ### Contiguity and anchoring
+/-! ### Correspondence and contiguity -/
 
-The paper illustrates the two contiguity constraints of its Appendix A on maps between strings of
-*x*, *y* and *z*: deleting or inserting a medial segment violates one of them, and deleting or
-inserting a final segment violates neither. -/
+section Strings
 
-/-- The map from the string `s` to the string `t` relating the positions paired in `l`. -/
-private def map (s t : List Char) (l : List (ℕ × ℕ)) :
-    Correspondence.Coindexation BinaryRole Char :=
-  .ofPairs (fun | .lhs => s | .rhs => t) [(.lhs, .rhs, l)]
+open Correspondence Correspondence.Coindexation
 
-/-- The map *xyz* → *xz* skips *y* and violates I-CONTIG. -/
-example : (map ['x', 'y', 'z'] ['x', 'z'] [(0, 0), (2, 1)]).contigIViol .lhs .rhs = 1 := by decide
+/-- The input /paukta/ of (11b). -/
+def paukta : List Char := ['p', 'a', 'u', 'k', 't', 'a']
 
-/-- The map *xyz* → *xy* deletes at the edge and satisfies I-CONTIG. -/
-example : (map ['x', 'y', 'z'] ['x', 'y'] [(0, 0), (1, 1)]).contigIViol .lhs .rhs = 0 := by decide
+/-- (11b): the violations of MAX, DEP and IDENT by the candidates for /paukta/. The faithful
+*paukta* has none, *paʔukta* has an epenthetic *ʔ*, *pukta* loses *a*, *pautta* has a non-identical
+correspondent of *k*, and no segment of *blurk* has a correspondent. -/
+theorem violations_paukta :
+    let violations (c : Coindexation BinaryRole Char) :=
+      ((c.rel .lhs .rhs).maxViol, (c.rel .lhs .rhs).depViol, c.identViolFeature id .lhs .rhs)
+    violations (identity paukta) = (0, 0, 0) ∧
+      violations (insertIdx paukta 2 'ʔ') = (0, 1, 0) ∧
+      violations (eraseIdx paukta ⟨1, by decide⟩) = (1, 0, 0) ∧
+      violations (ofOutput paukta ((indexed paukta).set 3 (.ofIndex 't' 3))) = (0, 0, 1) ∧
+      violations (ofOutput paukta (['b', 'l', 'u', 'r', 'k'].map (⟨·, []⟩))) = (6, 5, 0) := by
+  decide
 
-/-- The map *xz* → *xyz* intrudes *y* and violates O-CONTIG. -/
-example : (map ['x', 'z'] ['x', 'y', 'z'] [(0, 0), (1, 2)]).contigOViol .lhs .rhs = 1 := by decide
+-- (A.4a): of the deletions from *xyz*, only *xz* violates I-CONTIG
+example (i : Fin 3) : ((eraseIdx ['x', 'y', 'z'] i).rel .lhs .rhs).contigIViol = 0 ↔ i ≠ 1 :=
+  contigIViol_eraseIdx_eq_zero_iff.trans (by revert i; decide)
 
-/-- The map *xy* → *xyz* inserts at the edge and satisfies O-CONTIG. -/
-example : (map ['x', 'y'] ['x', 'y', 'z'] [(0, 0), (1, 1)]).contigOViol .lhs .rhs = 0 := by decide
+-- (A.4b): of the insertions of *y* into *xz*, only *xyz* violates O-CONTIG
+example (i : Fin 3) : ((insertIdx ['x', 'z'] i 'y').rel .lhs .rhs).contigOViol = 0 ↔ i ≠ 1 :=
+  contigOViol_insertIdx_eq_zero_iff.trans (by revert i; decide)
 
-/-- Deleting the final segment keeps the left edges in correspondence and not the right. -/
-example : (map ['x', 'y', 'z'] ['x', 'y'] [(0, 0), (1, 1)]).anchorLViol .lhs .rhs = 0 ∧
-    (map ['x', 'y', 'z'] ['x', 'y'] [(0, 0), (1, 1)]).anchorRViol .lhs .rhs = 1 := by decide
+-- (A.5): deleting the final segment keeps the left edges in correspondence and not the right
+example : ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorLViol = 0 ∧
+    ((eraseIdx ['x', 'y', 'z'] 2).rel .lhs .rhs).anchorRViol = 1 := by decide
+
+end Strings
 
 /-! ### Association as correspondence -/
 
@@ -249,9 +258,9 @@ def system : ConstraintSystem Input (Form Seg) Con where
   marks i c
     | .maxBR => match i with
       | .word => 0
-      | .reduplicated => (c.correspondence i.stem).maxViol .base .reduplicant
+      | .reduplicated => ((c.correspondence i.stem).rel .base .reduplicant).maxViol
     | .noVhV => intervocalic Seg.IsVowel .h (c.base ++ c.reduplicant ++ [.e])
-    | .maxIO => (c.correspondence i.stem).maxViol .input .base
+    | .maxIO => ((c.correspondence i.stem).rel .input .base).maxViol
 
 -- (39)
 theorem marks_reduplicated :
@@ -387,14 +396,14 @@ def system : ConstraintSystem Input (Form Seg) Con where
     | .word => {faithful, codaless}
     | .reduplicated => {unfaithfulBase, exactCopy, codalessReduplicant, skippingReduplicant}
   marks i c
-    | .maxIO => (c.correspondence stem).maxViol .input .base
+    | .maxIO => ((c.correspondence stem).rel .input .base).maxViol
     | .noCoda => codas Seg.IsVowel (c.reduplicant ++ c.base)
     | .maxBR => match i with
       | .word => 0
-      | .reduplicated => (c.correspondence stem).maxViol .base .reduplicant
+      | .reduplicated => ((c.correspondence stem).rel .base .reduplicant).maxViol
     | .contigBR => match i with
       | .word => 0
-      | .reduplicated => (c.correspondence stem).contigIViol .base .reduplicant
+      | .reduplicated => ((c.correspondence stem).rel .base .reduplicant).contigIViol
 
 -- (106), and the reduplicant *tata* of the discussion of (15)
 theorem marks_reduplicated :

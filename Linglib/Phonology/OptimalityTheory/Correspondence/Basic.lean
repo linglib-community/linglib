@@ -70,6 +70,10 @@ def integrityViol (R : Correspondence ι κ) : ℕ :=
     R.maxViolOn (fun _ ↦ True) = R.maxViol := by
   simp [maxViolOn, maxViol]
 
+theorem maxViolOn_le_maxViol (P : ι → Prop) [DecidablePred P] (R : Correspondence ι κ) :
+    R.maxViolOn P ≤ R.maxViol :=
+  Finset.card_le_card (Finset.sdiff_subset_sdiff (Finset.subset_univ _) subset_rfl)
+
 theorem maxViol_eq_zero_iff (R : Correspondence ι κ) : R.maxViol = 0 ↔ R.rel.dom = Set.univ := by
   rw [maxViol, Finset.card_eq_zero, Finset.sdiff_eq_empty_iff_subset, Finset.univ_subset_iff,
     dom_rel, Finset.coe_eq_univ]

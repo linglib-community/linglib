@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Deletion
+public import Linglib.Phonology.OptimalityTheory.Candidate.Deletion
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 
 /-!
@@ -56,15 +56,19 @@ def maxAt : Constraint (Finset ℕ) := fun D ↦ (D.filter P).card
 
 /-- On the deletion of one position from a string, `maxAt P` counts the input segments in `P`
 that have no correspondent in the output. -/
-theorem maxAt_singleton_eq_maxViolAt {α : Type*} {s : List α} (k : Fin s.length) :
-    maxAt P {(k : ℕ)} = (Correspondence.Coindexation.eraseIdx s k).maxViolAt P .lhs .rhs := by
-  rw [maxAt_singleton, Correspondence.Coindexation.maxViolAt_eraseIdx]
+theorem maxAt_singleton_eq_maxViolOn {α : Type*} {s : List α} (k : Fin s.length) :
+    maxAt P {(k : ℕ)} =
+      ((Correspondence.Coindexation.eraseIdx s k).rel .lhs .rhs).maxViolOn
+        fun k : Fin _ ↦ P k := by
+  rw [maxAt_singleton, Correspondence.Coindexation.maxViolOn_eraseIdx]
 
 /-- On the deletion of the positions `D` from a string, `maxAt P` counts the input segments in `P`
 that have no correspondent in the output. -/
-theorem maxAt_eq_maxViolAt {α : Type*} {s : List α} {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) :
-    maxAt P D = (Correspondence.Coindexation.eraseIdxs s D).maxViolAt P .lhs .rhs :=
-  (Correspondence.Coindexation.maxViolAt_eraseIdxs hD P).symm
+theorem maxAt_eq_maxViolOn {α : Type*} {s : List α} {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) :
+    maxAt P D =
+      ((Correspondence.Coindexation.eraseIdxs s D).rel .lhs .rhs).maxViolOn
+        fun k : Fin _ ↦ P k :=
+  (Correspondence.Coindexation.maxViolOn_eraseIdxs hD P).symm
 
 end MaxAt
 
