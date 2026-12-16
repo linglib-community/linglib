@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Order.Filter.Ker
 public import Mathlib.Order.Minimal
 public import Mathlib.Util.DelabNonCanonical
 
@@ -28,6 +30,11 @@ filter.
 * `Filter.atBotOn_id_univ`: on a nonempty codirected order, `atBotOn id univ = atBot`.
 * `Filter.atBotOn_eq_principal_iff`: the filter is the principal filter of the minimal points of
   `s` exactly when every point of `s` lies above a minimal point of `s`.
+* `Filter.ker_atBotOn`: the kernel of the filter is the set of minimal points of `s`.
+* `Filter.forall_mem_atBotOn_of_sInter_subset_iff`: the filter is closed under arbitrary
+  intersections exactly when every point of `s` lies above a minimal point of `s`.
+* `Filter.forall_mem_or_compl_mem_atBotOn_iff`: the filter contains every set or its complement
+  exactly when `s` is empty or the filter is the principal filter of a point.
 
 ## Implementation notes
 
@@ -152,6 +159,31 @@ theorem atBotOn_eq_principal_iff :
   obtain ⟨v, hv, hvu, hall⟩ := mem_atBotOn.1 hM u hu
   exact ⟨v, hall v hv le_rfl, hvu⟩
 
+theorem compl_singleton_mem_atBotOn_iff : {v}ᶜ ∈ atBotOn f s ↔ ¬ MinimalFor (· ∈ s) f v := by
+  refine ⟨fun h hv ↦ setOf_minimalFor_subset_of_mem_atBotOn h hv rfl, fun h u hu ↦ ?_⟩
+  by_cases hvu : v ∈ s ∧ f v ≤ f u
+  · simp only [MinimalFor, hvu.1, true_and, not_forall] at h
+    obtain ⟨x, hx, hxv, hvx⟩ := h
+    exact ⟨x, hx, hxv.trans hvu.2, fun y _ hyx hyv ↦ hvx (hyv ▸ hyx)⟩
+  · exact ⟨u, hu, le_rfl, fun y hy hyu hyv ↦ hvu ⟨hyv ▸ hy, hyv ▸ hyu⟩⟩
+
+/-- The kernel of the filter is the set of minimal points. -/
+@[simp] theorem ker_atBotOn : (atBotOn f s).ker = {x | MinimalFor (· ∈ s) f x} :=
+  Set.Subset.antisymm
+    (fun _ hx ↦ by_contra fun h ↦ mem_ker.1 hx _ (compl_singleton_mem_atBotOn_iff.2 h) rfl)
+    (subset_ker.2 fun _ ↦ setOf_minimalFor_subset_of_mem_atBotOn)
+
+/-- The filter is closed under arbitrary intersections exactly when every point of `s` lies above a
+minimal point of `s`. -/
+theorem forall_mem_atBotOn_of_sInter_subset_iff :
+    (∀ (T : Set (Set W)) (t : Set W), ⋂₀ T ⊆ t → (∀ a ∈ T, a ∈ atBotOn f s) → t ∈ atBotOn f s) ↔
+      ∀ u ∈ s, ∃ v, MinimalFor (· ∈ s) f v ∧ f v ≤ f u := by
+  refine ⟨fun h u hu ↦ ?_, fun h T t hT hmem ↦ ?_⟩
+  · obtain ⟨v, hv, hvu, hall⟩ := h _ _ (ker_atBotOn (f := f) (s := s)).subset (fun _ ↦ id) u hu
+    exact ⟨v, hall v hv le_rfl, hvu⟩
+  · rw [atBotOn_eq_principal h] at hmem ⊢
+    exact (Set.subset_sInter hmem).trans hT
+
 theorem atBotOn_eq_principal_of_wellFoundedLT [WellFoundedLT β] :
     atBotOn f s = 𝓟 {x | MinimalFor (· ∈ s) f x} :=
   atBotOn_eq_principal fun u hu ↦
@@ -165,6 +197,73 @@ theorem atBotOn_eq_pure (hv : v ∈ s) (hle : ∀ u ∈ s, f v ≤ f u)
       fun u hu ↦ hlt u hu.1 (hu.2 hv (hle u hu.1))⟩
   rw [atBotOn_eq_principal fun u hu ↦ ⟨v, (Set.ext_iff.1 hmin v).2 rfl, hle u hu⟩, hmin,
     principal_singleton]
+
+/-! ### Filters that decide every set -/
+
+/-- A map none of whose orbits repeats has a set that each step of the map enters or leaves. -/
+private theorem exists_set_apply_mem_iff_notMem {X : Type*} (g : X → X)
+    (hg : ∀ x, (fun n ↦ g^[n] x).Injective) : ∃ c : Set X, ∀ x, g x ∈ c ↔ x ∉ c := by
+  -- `x` is in the set when it meets the orbit of a chosen point of its component evenly
+  let r : Setoid X :=
+    { r := fun x y ↦ ∃ m n, g^[m] x = g^[n] y
+      iseqv := ⟨fun _ ↦ ⟨0, 0, rfl⟩, fun ⟨m, n, e⟩ ↦ ⟨n, m, e.symm⟩, fun ⟨m, n, e⟩ ⟨k, l, e'⟩ ↦
+        ⟨k + m, n + l, by
+          rw [Function.iterate_add_apply, e, ← Function.iterate_add_apply, Nat.add_comm k n,
+            Function.iterate_add_apply, e', ← Function.iterate_add_apply]⟩⟩ }
+  let ρ (x : X) : X := (Quotient.mk r x).out
+  have hρ (x) : ρ (g x) = ρ x := congrArg Quotient.out (Quotient.sound (s := r) ⟨0, 1, rfl⟩)
+  have uniq {x m n m' n'} (e : g^[m] x = g^[n] (ρ x)) (e' : g^[m'] x = g^[n'] (ρ x)) :
+      m + n' = m' + n := hg x <| by
+    change g^[m + n'] x = g^[m' + n] x
+    rw [Nat.add_comm m, Nat.add_comm m', Function.iterate_add_apply, e,
+      Function.iterate_add_apply, e', ← Function.iterate_add_apply, ← Function.iterate_add_apply,
+      Nat.add_comm]
+  refine ⟨{x | ∃ m n, g^[m] x = g^[n] (ρ x) ∧ Even (m + n)}, fun x ↦ ⟨?_, fun hx ↦ ?_⟩⟩
+  · rintro ⟨m, n, e, he⟩ ⟨m', n', e', he'⟩
+    have := uniq (m := m + 1) (hρ x ▸ e) e'
+    grind
+  · obtain ⟨m, n, e⟩ := r.symm (Quotient.mk_out (s := r) x)
+    have hne : ¬ Even (m + n) := fun he ↦ hx ⟨m, n, e, he⟩
+    refine ⟨m, n + 1, ?_, by grind⟩
+    rw [hρ, ← Function.iterate_succ_apply, Function.iterate_succ_apply', e,
+      ← Function.iterate_succ_apply' g n]
+
+theorem exists_minimalFor_le_of_forall_mem_or_compl_mem
+    (h : ∀ t, t ∈ atBotOn f s ∨ tᶜ ∈ atBotOn f s) :
+    ∀ u ∈ s, ∃ v, MinimalFor (· ∈ s) f v ∧ f v ≤ f u := by
+  by_contra! ⟨u, hu, hno⟩
+  -- below `u` every point has one strictly below it, and the descent splits every lower part
+  have step (x : {x // x ∈ s ∧ f x ≤ f u}) : ∃ y : {x // x ∈ s ∧ f x ≤ f u}, f y < f x := by
+    by_contra! hx
+    exact hno x ⟨x.2.1, fun y hy hyx ↦ by_contra fun hxy ↦
+      hx ⟨y, hy, hyx.trans x.2.2⟩ (lt_of_le_not_ge hyx hxy)⟩ x.2.2
+  choose g hg using step
+  have anti (x) : StrictAnti fun n ↦ f (g^[n] x) := strictAnti_nat_of_succ_lt fun n ↦ by
+    simpa only [Function.iterate_succ_apply'] using hg (g^[n] x)
+  obtain ⟨c, hc⟩ := exists_set_apply_mem_iff_notMem g fun x _ _ e ↦
+    (anti x).injective (congrArg (f ∘ Subtype.val) e)
+  rcases h (Subtype.val '' c) with h | h <;>
+  · obtain ⟨v, hv, hvu, hall⟩ := h u hu
+    have h₁ := hall v hv le_rfl
+    have h₂ := hall _ (g ⟨v, hv, hvu⟩).2.1 (hg ⟨v, hv, hvu⟩).le
+    grind
+
+/-- The filter contains every set or its complement exactly when `s` is empty or the filter is the
+principal filter of a point. -/
+theorem forall_mem_or_compl_mem_atBotOn_iff :
+    (∀ t, t ∈ atBotOn f s ∨ tᶜ ∈ atBotOn f s) ↔ s = ∅ ∨ ∃ v, atBotOn f s = pure v := by
+  constructor
+  · intro h
+    refine s.eq_empty_or_nonempty.imp id fun ⟨u, hu⟩ ↦ ?_
+    have hlim := exists_minimalFor_le_of_forall_mem_or_compl_mem h
+    obtain ⟨v, hv, -⟩ := hlim u hu
+    refine ⟨v, ?_⟩
+    simp only [atBotOn_eq_principal hlim, mem_principal] at h ⊢
+    rw [← principal_singleton, principal_eq_iff_eq]
+    exact ((h {v}).resolve_right fun h ↦ h hv rfl).antisymm (Set.singleton_subset_iff.2 hv)
+  · rintro (rfl | ⟨v, hv⟩) t
+    · exact .inl fun _ hu ↦ hu.elim
+    · exact hv ▸ em (v ∈ t)
 
 /-! ### A least point -/
 

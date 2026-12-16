@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Logic.Modal.ComparativePossibility
-public import Linglib.Core.Order.Filter.Ultrafilter
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968
 public import Linglib.Semantics.Conditionals.VariablyStrict
@@ -286,10 +285,8 @@ theorem not_mem_variablyStrictImp_line_two (ha : a ≤ 1) :
 -- §3.4: conditional excluded middle at an antecedent
 theorem forall_mem_variablyStrictImp_or_compl_iff :
     (∀ q, i ∈ variablyStrictImp access ord p q ∨ i ∈ variablyStrictImp access ord p qᶜ) ↔
-      atBotOn[ord i] (access i ∩ p) = ⊥ ∨
-        IsAtom (atBotOn[ord i] (access i ∩ p)) :=
-  show (∀ q, q ∈ atBotOn[ord i] _ ∨ qᶜ ∈ atBotOn[ord i] _) ↔ _ from
-    Filter.forall_mem_or_compl_mem_iff
+      access i ∩ p = ∅ ∨ ∃ v, atBotOn[ord i] (access i ∩ p) = pure v :=
+  forall_mem_or_compl_mem_atBotOn_iff
 
 -- Conditional excluded middle fails for the line although lengths over an inch are never tied.
 theorem not_cem_line (ha : a ≤ 1) :
@@ -415,24 +412,12 @@ theorem validOn_centeringSchema [(SetRel.cgraph access).IsRefl] [IsCentered ord]
     exact fun h ↦ inter_subset_variablyStrictImp h
 
 -- §6.1: (8) is valid under Stalnaker's Assumption
-theorem validOn_cemSchema [∀ w, Std.Total (ord w).le]
-    (hS : ∀ w, StalnakerAssumption access ord w) (hA : A ∈ cemSchema) : ValidOn access ord A := by
+theorem validOn_cemSchema (hS : ∀ w, StalnakerAssumption access ord w) (hA : A ∈ cemSchema) :
+    ValidOn access ord A := by
   obtain ⟨φ, ψ, rfl⟩ := hA
   refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_
   simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
-  rcases (access w ∩ φ.eval (variablyStrictImp access ord) V).eq_empty_or_nonempty with h | h
-  · intro _ u hu
-    exact absurd (h ▸ hu) (Set.notMem_empty u)
-  · obtain ⟨v, hv⟩ := hS w _ h
-    have hmin : v ∈ (ord w).minimals (access w ∩ φ.eval (variablyStrictImp access ord) V) := by
-      rw [hv]; exact Set.mem_singleton v
-    let := ord w
-    have hv' :
-        {x | MinimalFor (· ∈ access w ∩ φ.eval (variablyStrictImp access ord) V) id x} = {v} := hv
-    rw [atBotOn_eq_principal (f := id) fun u hu ↦
-      ⟨v, hmin, (Preorder.mem_minimals_iff_forall_le.1 hmin).2 u hu⟩, hv',
-      mem_principal, mem_principal, Set.singleton_subset_iff, Set.singleton_subset_iff]
-    exact id
+  exact (stalnakerAssumption_iff_forall_mem_or_compl.1 (hS w) _ _).resolve_left
 
 /-- Lewis's axiomatization over a set of characteristic axioms is sound for every total family of
 preorders on which those axioms are valid (§6.1). -/

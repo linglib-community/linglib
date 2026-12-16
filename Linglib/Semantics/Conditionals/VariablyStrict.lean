@@ -29,6 +29,8 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
   those satisfying the Limit Assumption.
 * `stalnakerAssumption_iff`: Stalnaker's Assumption says that the preorder well-orders the
   accessible worlds.
+* `stalnakerAssumption_iff_forall_mem_or_compl`: on every preorder, Stalnaker's Assumption is
+  conditional excluded middle for all antecedents and consequents.
 * `mem_variablyStrictImp_iff_exists`: on a total preorder it is Lewis's clause over
   comparative similarity.
 * `variablyStrictImp_subset_materialImp_iff`: the pairs of an accessibility assignment and a
@@ -38,14 +40,17 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
   satisfies system P on every preorder, and rational monotonicity on every total one.
 * `not_exists_select_subset_iff_variablyStrictImp`, `not_forall_consequence_iff_variablyStrictImp`:
   on the integers it is the consequence relation of no selection, and so of no preferential model.
-* `mem_variablyStrictImp_compl_singleton`: without closest antecedent-worlds, *if p, it would not
-  be v* holds for every world `v`.
+* `forall_mem_variablyStrictImp_of_sInter_subset_iff`: an antecedent satisfies the Limit Assumption
+  exactly when what follows from any set of its consequents is one of its consequents.
+* `mem_variablyStrictImp_compl_singleton`: *if p, it would not be v* holds exactly when `v` is not
+  among the closest antecedent-worlds.
 
 ## References
 
 * [lewis-1973b]
 * [lewis-1975]
 * [stalnaker-1968]
+* [stalnaker-1981]
 * [kratzer-1981]
 * [kratzer-1986]
 * [burgess-1981]
@@ -120,6 +125,22 @@ theorem forall_mem_variablyStrictImp_iff_mem_orderingImp :
   refine Iff.trans ?_ (Filter.atBotOn_eq_principal_iff (f := id) (s := access i ∩ p))
   exact ⟨fun h ↦ Filter.ext fun q ↦ h q, fun h q ↦ by rw [mem_variablyStrictImp, h]; rfl⟩
 
+/-- An antecedent satisfies the Limit Assumption exactly when any proposition that follows from a
+set, possibly infinite, of its consequents is one of its consequents: the consequence principle
+that [stalnaker-1981] pairs with the assumption. -/
+theorem forall_mem_variablyStrictImp_of_sInter_subset_iff :
+    (∀ (Γ : Set (Set W)) (q : Set W), ⋂₀ Γ ⊆ q →
+        (∀ r ∈ Γ, i ∈ variablyStrictImp access ord p r) → i ∈ variablyStrictImp access ord p q) ↔
+      ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u :=
+  Filter.forall_mem_atBotOn_of_sInter_subset_iff
+
+/-- *If p, it would not be v* is true exactly when `v` is not among the closest accessible
+antecedent-worlds. For an antecedent with no closest worlds, as for [lewis-1973b]'s line more than
+an inch long, it is true for every world `v`. -/
+theorem mem_variablyStrictImp_compl_singleton {v : W} :
+    i ∈ variablyStrictImp access ord p {v}ᶜ ↔ v ∉ (ord i).minimals (access i ∩ p) :=
+  Filter.compl_singleton_mem_atBotOn_iff
+
 theorem mem_variablyStrictImp_iff_mem_orderingImp
     (hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u) :
     i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q :=
@@ -173,6 +194,28 @@ theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
     refine ⟨b, Set.eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
     have hm' := (hmin _ _).1 hm
     exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
+
+/-- Stalnaker's Assumption holds exactly when conditional excluded middle holds for every antecedent
+and consequent. The ordering need not be total, and the Limit Assumption follows. -/
+theorem stalnakerAssumption_iff_forall_mem_or_compl :
+    StalnakerAssumption access ord i ↔
+      ∀ p q, i ∈ variablyStrictImp access ord p q ∨ i ∈ variablyStrictImp access ord p qᶜ := by
+  let := ord i
+  refine ⟨fun h p q ↦ ?_, fun h p hp ↦ ?_⟩
+  · rcases (access i ∩ p).eq_empty_or_nonempty with he | hne
+    · exact .inl fun u hu ↦ absurd (he ▸ hu) (Set.notMem_empty u)
+    · obtain ⟨v, hv⟩ := h p hne
+      have hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u :=
+        fun _ hu ↦ Preorder.exists_le_mem_minimals_of_wellFoundedOn h.wellFoundedOn
+          Set.inter_subset_left hu
+      simp only [mem_variablyStrictImp_iff_mem_orderingImp hlim]
+      change (ord i).minimals (access i ∩ p) ⊆ q ∨ (ord i).minimals (access i ∩ p) ⊆ qᶜ
+      rw [hv, Set.singleton_subset_iff, Set.singleton_subset_iff]
+      exact em (v ∈ q)
+  · obtain ⟨v, hv⟩ := (Filter.forall_mem_or_compl_mem_atBotOn_iff.1 (h p)).resolve_left hp.ne_empty
+    rw [Filter.atBotOn_eq_principal (Filter.exists_minimalFor_le_of_forall_mem_or_compl_mem (h p)),
+      ← Filter.principal_singleton, Filter.principal_eq_iff_eq] at hv
+    exact ⟨v, hv⟩
 
 section Centering
 
@@ -245,23 +288,11 @@ theorem closestImp_eq_variablyStrictImp_of_finite [∀ w, Std.Total (ord w).le] 
     closestImp ord p q = variablyStrictImp (fun _ ↦ Set.univ) ord p q :=
   closestImp_eq_variablyStrictImp fun w ↦ (ord w).minimals_nonempty_of_finite hp
 
-/-- Where an antecedent has no closest worlds, as for [lewis-1973b]'s line more than an inch long,
-*if p, it would not be v* is true for every world `v`, since every antecedent-world has a
-strictly closer one. -/
-theorem mem_variablyStrictImp_compl_singleton {w : W} (h : (ord w).minimals p = ∅) (v : W) :
-    w ∈ variablyStrictImp (fun _ ↦ Set.univ) ord p {v}ᶜ := by
-  rw [mem_variablyStrictImp, Set.univ_inter]
-  intro u hu
-  by_cases hvu : v ∈ p ∧ (ord w).le v u
-  · have hvm : v ∉ (ord w).minimals p := h ▸ Set.notMem_empty v
-    simp only [Preorder.mem_minimals_iff, hvu.1, true_and, not_forall] at hvm
-    obtain ⟨x, hx, hxv, hvx⟩ := hvm
-    exact ⟨x, hx, (ord w).le_trans _ _ _ hxv hvu.2, fun y _ hyx hyv ↦ hvx (hyv ▸ hyx)⟩
-  · exact ⟨u, hu, (ord w).le_refl u, fun y hy hyu hyv ↦ hvu ⟨hyv ▸ hy, hyv ▸ hyu⟩⟩
-
 theorem notMem_might_variablyStrictImp_singleton {w : W} (h : (ord w).minimals p = ∅) (v : W) :
     w ∉ might (variablyStrictImp (fun _ ↦ Set.univ) ord) p {v} :=
-  fun hm ↦ hm (mem_variablyStrictImp_compl_singleton h v)
+  fun hm ↦ hm <| mem_variablyStrictImp_compl_singleton.2 <| by
+    rw [Set.univ_inter, h]
+    exact Set.notMem_empty v
 
 end Universal
 

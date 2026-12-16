@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Data.Fin.VecNotation
-public import Linglib.Core.Data.Set.Image
 public import Linglib.Logic.PIP.Felicity
 public import Linglib.Logic.PIP.Intensional
 public import Linglib.Data.Examples.AbneyKeshet2025
@@ -414,6 +413,14 @@ theorem realize_pred₂ (c : Lex 2) (s t : Tm) :
   simp only [pred₂, Formula.realize_atom, Matrix.comp_vecCons, Matrix.comp_vecEmpty,
     Term.realize_var, Scenario.model, Model.intensional_apply₂, exists_comp_inr₂]
 
+theorem felicitous_sgPronoun_iff_existsUnique {φ : Fm} {i : Var} {p : E → Prop}
+    (hφ : ∀ g, φ.Felicitous S.model g)
+    (hp : Term.realize S.model h (.sigma i φ) = Sum.inr '' {e | p e}) :
+    (Term.sgPronoun i φ).Felicitous S.model h ↔ ∃! e, p e := by
+  rw [Term.felicitous_sgPronoun, and_iff_right (Term.felicitous_sigma_of_forall _ _ hφ), hp,
+    Set.singleton_iff_unique_mem]
+  simp [ExistsUnique]
+
 /-! ### Singular indefinites -/
 
 /-- `SG(i) ∧ c_w([i])`: a singular indefinite `[i]` of kind `c`. -/
@@ -520,10 +527,9 @@ theorem realize_sigmaW_indefOwned (hx : h .x = {Sum.inr x₀}) (hyw : y ≠ .w) 
 theorem felicitous_sgPronoun_indefOwned_iff (hw : h .w = world w₀) (hx : h .x = {Sum.inr x₀})
     (hyw : y ≠ .w) (hyx : y ≠ .x) :
     (Term.sgPronoun y (indefOwned c₁ c₂ y)).Felicitous S.model h ↔
-      ∃! e, S.rel c₁ w₀ ![e] ∧ S.rel c₂ w₀ ![x₀, e] := by
-  rw [Term.felicitous_sgPronoun, realize_sigma_indefOwned S h c₁ c₂ hw hx hyw hyx,
-    Sum.inr_injective.exists_image_eq_singleton_iff, Set.singleton_iff_unique_mem]
-  exact and_iff_right (Term.felicitous_sigma_of_forall _ _ fun g => felicitous_indefOwned S g c₁ c₂)
+      ∃! e, S.rel c₁ w₀ ![e] ∧ S.rel c₂ w₀ ![x₀, e] :=
+  felicitous_sgPronoun_iff_existsUnique S h (felicitous_indefOwned S · c₁ c₂)
+    (realize_sigma_indefOwned S h c₁ c₂ hw hx hyw hyx)
 
 /-- `O ≡ CAR_w([c]) ∧ OWNS_w(x, c)` (137). -/
 def ownCar : Fm := indefOwned .car .owns .c
@@ -649,9 +655,9 @@ theorem felicitous_bathroom143_iff (hw : h .w = world w₀) :
     Formula.felicitous_mem, Formula.felicitous_labelDef, Formula.realize_neg, not_not,
     Term.felicitous_var, Term.felicitous_sigma_of_forall _ _ (felicitous_bathroomX S),
     realize_mem_world S h hw, realize_sigmaW_bathroomX, Set.mem_image, Set.mem_ofPred_eq,
-    Sum.inl.injEq, exists_eq_right, felicitous_pred₁, Term.felicitous_sgPronoun,
-    realize_sigmaB_bathroomX S h hw, Sum.inr_injective.exists_image_eq_singleton_iff,
-    Set.singleton_iff_unique_mem, implies_true, true_and, and_true]
+    Sum.inl.injEq, exists_eq_right, felicitous_pred₁,
+    felicitous_sgPronoun_iff_existsUnique S h (felicitous_bathroomX S)
+      (realize_sigmaB_bathroomX S h hw), implies_true, true_and, and_true]
 
 /-! ### Donkey pronouns -/
 
@@ -866,10 +872,9 @@ theorem realize_sigmaK_monarchK {m₀ : E} (hw : h .w = world w₀) (hm : h .m =
 
 theorem felicitous_sgPronoun_monarchK_iff {m₀ : E} (hw : h .w = world w₀)
     (hm : h .m = {Sum.inr m₀}) :
-    (Term.sgPronoun .k monarchK).Felicitous S.model h ↔ ∃! e, S.rel .monarchOf w₀ ![e, m₀] := by
-  rw [Term.felicitous_sgPronoun, realize_sigmaK_monarchK S h hw hm,
-    Sum.inr_injective.exists_image_eq_singleton_iff, Set.singleton_iff_unique_mem]
-  exact and_iff_right (Term.felicitous_sigma_of_forall _ _ (felicitous_monarchK S))
+    (Term.sgPronoun .k monarchK).Felicitous S.model h ↔ ∃! e, S.rel .monarchOf w₀ ![e, m₀] :=
+  felicitous_sgPronoun_iff_existsUnique S h (felicitous_monarchK S)
+    (realize_sigmaK_monarchK S h hw hm)
 
 theorem felicitous_sigmaM_cherishBody'_iff {ρ : Fm} {Q : E → Prop} (hw : h .w = world w₀)
     (hlw : Var.w ∉ ρ.locals) (hρf : ∀ g, ρ.Felicitous S.model g)

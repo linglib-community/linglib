@@ -2,7 +2,6 @@ module
 
 public import Linglib.Logic.Epistemic.Basic
 public import Linglib.Data.Examples.Gazdar1979
-public import Linglib.Core.Data.Fintype.Sets
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
 public import Linglib.Core.Order.Coloops
@@ -57,8 +56,6 @@ entails.
 namespace Gazdar1979
 
 open EpistemicLogic EpistemicLogic.Formula Set
-
-attribute [local instance] Set.decidableSubsetOfFintype
 
 /-! ### Contexts and satisfiable incrementation -/
 
@@ -303,6 +300,10 @@ abbrev info (adm : Finset (Bool × Bool)) : Model (Fin 2) Unit (World adm) where
 instance (adm : Finset (Bool × Bool)) (φ : Formula (Fin 2) Unit) :
     DecidablePred (· ∈ den (info adm) φ) :=
   fun w ↦ (info adm).decSat φ w
+
+instance (adm : Finset (Bool × Bool)) (φ ψ : Formula (Fin 2) Unit) :
+    Decidable (den (info adm) φ ⊆ den (info adm) ψ) :=
+  inferInstanceAs (Decidable (∀ w, w ∈ den (info adm) φ → w ∈ den (info adm) ψ))
 
 /-- The scale `⟨and, or⟩` (p. 59): the stronger alternative of a disjunction is the conjunction. -/
 def andOr : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)

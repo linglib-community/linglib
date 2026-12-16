@@ -22,7 +22,6 @@ import Linglib.Core.Computability.SyntacticSemigroup
 import Linglib.Core.Computability.TransitionMonoid
 import Linglib.Core.Data.Fin.VecNotation
 import Linglib.Core.Data.Fintype.List
-import Linglib.Core.Data.Fintype.Sets
 import Linglib.Core.Data.List.Chain
 import Linglib.Core.Data.List.DropRight
 import Linglib.Core.Data.List.TakeDrop
