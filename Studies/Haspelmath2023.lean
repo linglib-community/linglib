@@ -7,6 +7,7 @@ module
 
 public import Linglib.Morphology.Root.Basic
 public import Linglib.Morphology.Morph.Distributional
+public import Studies.Haspelmath2021c
 
 /-!
 # Haspelmath (2023): Defining the word
@@ -16,7 +17,9 @@ by nonrequired affixes and augmented by required affixes if there are any. A cli
 morph that is neither a root nor an affix, and a required affix is one that must be present in
 a free form unless another affix replaces it. This file checks the definitions,
 `Morphology.Distributional.IsWord` and its parts, against the paper's examples, and compares
-the definition with Bloomfield's minimum free form, which it is meant to correct.
+the definition with Bloomfield's minimum free form, which it is meant to correct. It also computes
+the division of a text into words that the definition gives, which departs from the spelling where
+a marker spelled as a suffix stands on roots of two classes.
 
 ## Implementation notes
 
@@ -162,7 +165,7 @@ def genitivesDe' : List (List Form) := genitivesDe ++ [[kim, s_genDe]]
 /-- German *-s* stands next to both nouns of *Kim-s Ring* but is a suffix, so *Kim-s* is a word
 and *-s Ring* is not. -/
 theorem genitive_word :
-    IsAffixAt genitivesDe' Form.meaning .after s_genDe ∧
+    s_genDe ∈ sideAffixes genitivesDe' Form.meaning .after ∧
       IsWord genitivesDe' Form.meaning [kim, s_genDe] ∧
       ¬ IsWord genitivesDe' Form.meaning [s_genDe, ring] := by
   decide
@@ -284,6 +287,24 @@ theorem wordsAt_affix_words :
       (∀ f ∈ italian, ∀ w ∈ wordsAt .affix f, IsWord italian Form.meaning w) ∧
       wordsAt .clitic [a, tree] = [[a, tree]] ∧
       ¬ IsWord trees Form.meaning [a, tree] := by
+  decide
+
+/-! ### Division of a text into words -/
+
+/-- The phrase *Kim-s Ring* alone leaves open which noun *-s* belongs to. With *Kim-s* the sides are
+settled, and the phrase divides into *Kim-s* and *Ring*. -/
+theorem genitive_division :
+    ¬ Settled genitivesDe Form.meaning ∧ Settled genitivesDe' Form.meaning ∧
+      words genitivesDe' Form.meaning [kim, s_genDe, ring] = [[kim, s_genDe], [ring]] := by
+  decide
+
+open Haspelmath2021c (latinCase hort us) in
+/-- The Latin case marker *-us* occurs on nouns and on adjectives, so it is a clitic, and *hort-us*,
+spelled as one word, divides into two. -/
+theorem hortus_division :
+    Settled latinCase Form.meaning ∧ IsClitic latinCase Form.meaning us ∧
+      words latinCase Form.meaning [hort, us] = [[hort], [us]] ∧
+      wordsAt .affix [hort, us] = [[hort, us]] := by
   decide
 
 end Haspelmath2023
