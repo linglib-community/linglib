@@ -67,8 +67,25 @@ theorem uniformityViol_ofOutput_of_forall {t : List (Segment α)}
     ((ofOutput s t).rel .lhs .rhs).uniformityViol = 0 := by
   rw [uniformityViol_ofOutput, countP_one_lt_card_eq_zero h]
 
-@[simp] theorem uniformityViol_identity : ((identity s).rel .lhs .rhs).uniformityViol = 0 :=
+theorem maxViol_parallel {t : List α} (h : s.length ≤ t.length) :
+    ((parallel s t).rel .lhs .rhs).maxViol = 0 := by
+  rw [parallel, maxViol_ofOutput, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro k hk
+  simpa using (Finset.mem_range.1 hk).trans_le h
+
+theorem depViol_parallel {t : List α} (h : t.length ≤ s.length) :
+    ((parallel s t).rel .lhs .rhs).depViol = 0 := by
+  rw [parallel, depViol_ofOutput, List.countP_eq_zero]
+  intro y hy
+  obtain ⟨k, hk, rfl⟩ := mem_indexed.1 hy
+  simpa using hk.trans_le h
+
+@[simp] theorem uniformityViol_parallel (t : List α) :
+    ((parallel s t).rel .lhs .rhs).uniformityViol = 0 :=
   uniformityViol_ofOutput_of_forall fun _ hy ↦ (length_indices_of_mem_indexed hy).le
+
+@[simp] theorem uniformityViol_identity : ((identity s).rel .lhs .rhs).uniformityViol = 0 :=
+  uniformityViol_parallel s
 
 /-! ### Deletion -/
 

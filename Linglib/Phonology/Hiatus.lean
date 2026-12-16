@@ -13,6 +13,7 @@ vowel-final morph meets a vowel-initial one by elision, glide formation, merger,
 or epenthesis. A form has a hiatus at a position when that position and the next both hold vowels.
 Eliding either vowel, merging the two into one, and inserting a consonant between them each remove
 that hiatus and no other, so the constraint against hiatus does not choose among these repairs.
+Making the first vowel a glide also removes a hiatus between it and a vowel before it.
 
 ## Main definitions
 
@@ -29,18 +30,21 @@ that hiatus and no other, so the constraint against hiatus does not choose among
   `Phonology.Hiatus.At.count_take_append_cons_drop`, `Phonology.Hiatus.At.count_insertIdx`:
   elision of the first vowel, elision of the second, merger and epenthesis each lower the count
   by one.
+* `Phonology.Hiatus.At.count_modify`: glide formation lowers the count by one, and by two when a
+  vowel precedes.
 
 ## Implementation notes
 
 Forms carry no syllable boundaries, so `Hiatus.count` also counts a vowel sequence within one
-syllable, such as a diphthong. Glide formation and diphthong formation, which turn on
-syllabification, are not defined.
+syllable, such as a diphthong. Diphthong formation, which changes the syllabification alone, is not
+defined.
 
 A repair is the operation on lists that it performs at the position of the hiatus: elision of
 the first vowel is `List.eraseIdx k`, elision of the second `List.eraseIdx (k + 1)`, epenthesis
-`List.insertIdx (k + 1)`, and merger into `v` the form `fm.take k ++ v :: fm.drop (k + 2)`. Merger
-into the second vowel has the form of elision of the first; the two remain different
-correspondences, which violate UNIFORMITY and MAX respectively.
+`List.insertIdx (k + 1)`, glide formation `List.modify k` making the vowel [−syllabic], and merger
+into `v` the form `fm.take k ++ v :: fm.drop (k + 2)`. Merger into the second vowel has the form of
+elision of the first; the two remain different correspondences, which violate UNIFORMITY and MAX
+respectively.
 
 ## References
 
@@ -152,5 +156,17 @@ theorem At.count_insertIdx (h : At fm k) (hc : ¬ c.IsVowel) :
   rw [count_append_cons_cons l r ha hb]
   simp [List.insertIdx_append_of_length_le, List.insertIdx_succ_cons,
     Constraint.ofForbiddenPairs_append_cons_cons, hc]
+
+/-- Making the first vowel non-syllabic removes the hiatus, and one more if a vowel precedes it. -/
+theorem At.count_modify (h : At fm k) :
+    count (fm.modify k (·.setFeature .syllabic false)) + 1 +
+      (if ∃ x ∈ (fm.take k).getLast?, x.IsVowel then 1 else 0) = count fm := by
+  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
+  have hg : ¬ (a.setFeature .syllabic false).IsVowel := fun h ↦ by
+    simp [Segment.IsVowel, Segment.IsSyllabic, Segment.setFeature] at h
+  rw [count_append_cons_cons l r ha hb, count, Constraint.ofForbiddenPairs_concat]
+  simp [List.modify_eq_take_cons_drop, Constraint.ofForbiddenPairs_append_cons_cons,
+    Constraint.ofForbiddenPairs_concat, ha, hg]
+  omega
 
 end Phonology.Hiatus
