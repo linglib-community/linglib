@@ -55,12 +55,15 @@ theorem comparative_positive : Comparative .positive S T ↔ S ⊂ T := .rfl
 /-- The negative comparative is the positive one with its clauses exchanged. -/
 theorem comparative_negative : Comparative .negative S T ↔ T ⊂ S := compl_lt_compl_iff_lt
 
+/-- A polarity on both clauses moves into the degree phrase. -/
 theorem comparative_smul (m q : Polarity) :
     Comparative m (q • S) (q • T) ↔ Comparative (m * q) S T := by
   simp only [Comparative, mul_smul]
 
 variable {a b : D}
 
+/-- Between the degrees up to `b` and the degrees up to `a`, the positive comparative says that `b`
+is below `a`. -/
 theorem comparative_positive_Iic [Preorder D] :
     Comparative .positive (Iic b) (Iic a) ↔ b < a :=
   Iic_ssubset_Iic

@@ -98,8 +98,8 @@ theorem scopeDegrees_preimage {D' : Type*} (f : D' → D) (Q : Quantifier α) (P
     scopeDegrees Q (fun x ↦ f ⁻¹' P x) = f ⁻¹' scopeDegrees Q P := rfl
 
 /-! In its quantifier, `scopeDegrees` is a preimage, so it commutes with the Boolean operations:
-outer negation complements the degrees, and inner negation complements each entity's degree
-property. -/
+outer negation complements the degrees, and inner negation complements each entity's set of
+degrees. -/
 
 theorem scopeDegrees_compl (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Qᶜ P = (scopeDegrees Q P)ᶜ := rfl
@@ -254,7 +254,7 @@ end Scope
 section Preorder
 variable [Preorder D] {Q : Quantifier α} {P : α → Set D} {μ : α → D} {d : D}
 
-/-- The greatest element of `P` lies in `U`. These are the degree quantifiers of [heim-2001],
+/-- The greatest element of `X` lies in `U`. These are the degree quantifiers of [heim-2001],
 *-er than `t`* at `U = Ioi t`, *less than `t`* at `Iio t`, *exactly `δ` -er than `t`* at
 `{t + δ}`, and the equative at `Ici t`. -/
 def MaxIn (U X : Set D) : Prop := ∃ m ∈ U, IsGreatest X m

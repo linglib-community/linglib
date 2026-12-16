@@ -120,9 +120,9 @@ orderings of [kennedy-2015] (4). -/
 
 /-! ### Comparisons as modifiers
 
-A comparison is a modifier of degree sets acting on each degree through its interval, so the modified
-numeral is the modifier applied to the bare numeral's two-sided meaning: *at least* is the upward
-closure, *at most* the downward closure and *exactly* the identity. The two halves of
+A comparison is a modifier of sets of degrees, acting on each degree through its interval. The
+modified numeral is the modifier applied to the bare numeral's two-sided meaning: *at least* is the
+upward closure, *at most* the downward closure and *exactly* the identity. The two halves of
 [kennedy-2015] (4) are then properties of the modifier, extensive when the comparison is inclusive
 and disjoint from each singleton when it is strict. -/
 
@@ -189,7 +189,7 @@ theorem dual_involutive : Function.Involutive dual := fun c ↦ by cases c <;> r
 @[simp] theorem dual_dual (c : Comparison) : c.dual.dual = c := dual_involutive c
 
 /-- The negative member of an antonym pair compares on the reversed scale, so its comparison is
-the dual one, so that *shorter* is `Polarity.negative • Comparison.gt`. -/
+the dual one: *shorter* is `Polarity.negative • Comparison.gt`. -/
 instance : MulAction Polarity Comparison :=
   .ofEndHom (Polarity.lift ⟨dual, dual_involutive.comp_self⟩)
 

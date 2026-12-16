@@ -172,13 +172,12 @@ theorem maxComparative_gt_iff_comparative (hS : IsLowerSet S) (hT : IsLowerSet T
 
 end MaxComparativeLinearOrder
 
-/-! ### Set-of-degrees comparative
+/-! ### The comparative with a set of degrees
 
-The S-comparative of [hoeksema-1983] generalizes the point-standard comparative from a single
-standard to a degree-set standard. Its extension is `μ ⁻¹' strictUpperBounds Δ`, the entities
-measuring above every standard degree, and the binary comparator is its singleton case
-(`strictUpperBounds_singleton`). It is the strict max-quantified comparative without the
-requirement that the standard have a greatest degree (`maxComparative_gt_iff`). -/
+The S-comparative of [hoeksema-1983] takes a set of degrees `Δ` for its standard in place of a
+single degree. Its extension is `μ ⁻¹' strictUpperBounds Δ`, the entities measuring above every
+degree of `Δ`, and for `Δ` a singleton it is the comparative with a degree. It is the strict
+max-quantified comparative without the requirement that the standard have a greatest degree. -/
 
 section SetOfDegrees
 variable [Preorder D] (μ : α → D) {Δ : Set D}

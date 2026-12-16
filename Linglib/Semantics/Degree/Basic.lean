@@ -7,10 +7,11 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Sets of degrees
 
-The degrees to which a gradable predicate holds of an individual form a set. A mountain 4,000 m high
-is 3,000 m high too, so *high* holds of it to every degree up to 4,000 m, and a measure `μ : α → D`
-gives each individual `x` the set of degrees `Set.Iic (μ x)`. In general a predicate gives each
-individual `x` some set of degrees `P x`, for `P : α → Set D`.
+A *gradable* predicate is one that holds of an individual to a degree, as *high* does. The degrees
+to which it holds of an individual form a set. A mountain 4,000 m high is 3,000 m high too, so
+*high* holds of it to every degree up to 4,000 m, and a measure `μ : α → D` gives each individual
+`x` the set of degrees `Set.Iic (μ x)`. In general a predicate gives each individual `x` some set of
+degrees `P x`, for `P : α → Set D`.
 
 An extent is a set of degrees closed in one direction. A positive extent is a lower set, as the
 degrees an individual reaches are, and a negative extent is an upper set, as the degrees it falls
@@ -42,7 +43,7 @@ section Preorder
 
 variable [Preorder D]
 
-/-- A set of degrees is an extent of polarity `p` when it is a lower set for the positive
+/-- A set of degrees is an **extent** of polarity `p` when it is a lower set for the positive
 polarity and an upper set for the negative one. -/
 def IsExtent (p : Polarity) (s : Set D) : Prop := IsLowerSet (p • s)
 

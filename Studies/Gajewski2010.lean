@@ -65,7 +65,7 @@ noncomputable def est : W → Trivalent :=
   condEvent (fun w ↦ x ∈ C ∧ (P w x).Nonempty ∧ ∃ y ∈ C, y ≠ x ∧ (P w y).Nonempty)
     fun w ↦ Superlative (P w) C x
 
-/-- (29): on Heim's entry *-est* presupposes that everything in the comparison class has the degree
+/-- (29): on Heim's entry *-est* presupposes that everything in the comparison class has the
 property to some degree. -/
 noncomputable def heimEst : W → Trivalent :=
   condEvent (fun w ↦ x ∈ C ∧ (∃ y ∈ C, y ≠ x) ∧ ∀ z ∈ C, (P w z).Nonempty)

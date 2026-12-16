@@ -113,6 +113,7 @@ theorem littleAbove_iff_highScope (hQ : Monotone Q)
 
 /-! ### Without a quantifier -/
 
+/-- Without a quantifier, the subject measures less than the individual of the than-clause. -/
 theorem littleAbove_individual : LittleAbove (individual a) μ c ↔ c < μ a :=
   Polarity.comparative_negative_Iic
 
@@ -121,17 +122,24 @@ theorem littleBelow_individual : LittleBelow (individual a) μ c ↔ c < μ a :=
 
 /-! ### Universal and existential quantifiers -/
 
+/-- With the negation above *every*, the subject measures below some degree that every member of
+`A` reaches. -/
 theorem littleAbove_every : LittleAbove (every A) μ c ↔ ∃ e, c < e ∧ e ∈ lowerBounds (μ '' A) :=
   (littleAbove_iff (monotone_every A)).trans <|
     exists_congr fun _ ↦ and_congr_right fun _ ↦ (mem_lowerBounds.trans forall_mem_image).symm
 
+/-- With the negation above *some*, the subject measures less than some member of `A`. -/
 theorem littleAbove_some : LittleAbove (Det.some A) μ c ↔ ∃ x ∈ A, c < μ x :=
   (littleAbove_iff (monotone_some A)).trans
     ⟨fun ⟨_, hce, x, hx, he⟩ ↦ ⟨x, hx, hce.trans_le he⟩, fun ⟨x, hx, hc⟩ ↦ ⟨_, hc, x, hx, le_rfl⟩⟩
 
+/-- With the negation below *every*, the subject measures less than some member of `A`, as with
+the negation above *some*. -/
 theorem littleBelow_every : LittleBelow (every A) μ c ↔ ∃ x ∈ A, c < μ x := by
   rw [littleBelow_iff_littleAbove_dual, ← dual_apply', dual_every, littleAbove_some]
 
+/-- With the negation below *some*, the subject measures below some degree that every member of
+`A` reaches, as with the negation above *every*. -/
 theorem littleBelow_some :
     LittleBelow (Det.some A) μ c ↔ ∃ e, c < e ∧ e ∈ lowerBounds (μ '' A) := by
   rw [littleBelow_iff_littleAbove_dual, ← dual_apply', dual_some, littleAbove_every]

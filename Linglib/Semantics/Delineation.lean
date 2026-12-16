@@ -103,7 +103,7 @@ The equative is the ordering a family of sets induces, the construction that ord
 of propositions, with the positive extensions for the propositions. It is total here because the
 consistency constraint nests the extensions.
 
-A standard is an upper set of degrees, as in `Semantics/Degree/PositiveStandard/Basic.lean`, and the
+A standard is an upper set of degrees, as it is for the positive form, and the
 class-relative standard `σ : Set E → UpperSet D` is Klein's shape. A standard an adjective fixes
 whatever the class is a constant `σ`, and a standard fixed from the measure on the class, as
 Kennedy's standard-fixing function is, is a `σ` that depends on `C` through the restriction of
@@ -128,7 +128,7 @@ the measure to it.
 
 @[expose] public section
 
-/-- A delineation sends each comparison class to a positive and a negative extension of a
+/-- A **delineation** sends each comparison class to a positive and a negative extension of a
 gradable adjective relative to it, which are disjoint; what lies in neither is in the extension
 gap. -/
 @[ext]
@@ -373,15 +373,17 @@ theorem IsGapless.isOrderConnected_outranks (hd : d.IsGapless) :
 theorem IsMonotoneOn.asymm_outranks (hm : d.IsMonotoneOn (𝒫 C)) : Std.Asymm (d.Outranks C) :=
   ⟨fun _ _ ↦ hm.outranks_asymm⟩
 
-/-! ### The Fine duality
+/-! ### Supervaluation over comparison classes
 
-Comparison classes are specification points: Klein's comparative is the existential dual of
-Fine's supervaluation. -/
+With comparison classes as specification points, an adjective is definitely true of what every
+class puts in the positive extension. -/
 
 section Supervaluation
 
 variable [∀ C (x : E), Decidable (x ∈ d C)] {a b : E} (S : Finset (Set E))
 
+/-- Under the consistency constraint, if some class separates `a` from `b` and the adjective is
+definitely true of `b`, it is definitely true of `a`. -/
 theorem IsMonotoneOn.supervaluation_eq_true_of_comparative (hmono : d.IsMonotoneOn ↑S)
     (hdisc : ∃ C ∈ S, a ∈ d C ∧ b ∈ d.neg C)
     (hb : Trivalent.supervaluation S (b ∈ d ·) = .true) :
@@ -391,6 +393,7 @@ theorem IsMonotoneOn.supervaluation_eq_true_of_comparative (hmono : d.IsMonotone
   exact fun C hC ↦ (hmono C₀ hC₀ C hC a b haC₀ hbC₀).1 (hb C hC)
 
 variable (d) in
+/-- If some class separates `a` from `b`, the adjective is not definitely true of `b`. -/
 theorem supervaluation_ne_true_of_comparative (hdisc : ∃ C ∈ S, a ∈ d C ∧ b ∈ d.neg C) :
     Trivalent.supervaluation S (b ∈ d ·) ≠ .true := fun h ↦
   let ⟨C₀, hC₀, _, hb⟩ := hdisc
@@ -529,8 +532,8 @@ end Degree
 
 /-- A gapless delineation meets the consistency constraint on a set `S` of classes exactly when
 some measure into a linear order and some standard give its positive extension relative to each
-class of `S`, and the measure can be taken to order two entities as the classes of `S` that
-separate them do. -/
+class of `S`. The measure can be taken to order two entities as the classes of `S` that separate
+them do. -/
 theorem IsGapless.isMonotoneOn_iff_exists_ofStandard.{u} {E : Type u} {d : Delineation E}
     (hd : d.IsGapless) (S : Set (Set E)) :
     d.IsMonotoneOn S ↔ ∃ (D : Type u) (_ : LinearOrder D) (m : E → D) (σ : Set E → UpperSet D),
@@ -570,8 +573,7 @@ theorem IsGapless.isMonotone_iff_exists_ofStandard.{u} {E : Type u} {d : Delinea
 
 /-! ### The delineation of a measure
 
-`ofMeasure` maps threshold semantics into delineation semantics, and `outranks_ofMeasure_iff`
-says the map is faithful to the comparative. -/
+The delineation of a measure takes for the standard of a class the degrees above some member. -/
 
 section Measure
 

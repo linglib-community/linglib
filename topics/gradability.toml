@@ -1,0 +1,47 @@
+# The articles in an order to read them in (see `polarity.toml`).
+
+title = "Gradability"
+lead = "Linglib.Semantics.Degree.Basic"
+
+[[article]]
+title = "Sets of degrees"
+sections = ["Linglib.Semantics.Degree.Basic"]
+
+[[article]]
+title = "The comparative"
+sections = ["Linglib.Semantics.Degree.Comparative"]
+
+[[article]]
+title = "Quantifiers and degrees"
+sections = ["Linglib.Semantics.Degree.Quantifier"]
+
+[[article]]
+title = "The max-quantified comparative"
+sections = ["Linglib.Semantics.Degree.MaxComparative"]
+
+[[article]]
+title = "Degree negation"
+sections = ["Linglib.Semantics.Degree.Little"]
+
+[[article]]
+title = "Superlatives"
+sections = ["Linglib.Semantics.Degree.Superlative"]
+
+[[article]]
+title = "Scale boundedness"
+sections = ["Linglib.Semantics.Degree.Boundedness.Defs",
+            "Linglib.Semantics.Degree.Boundedness.Order"]
+
+[[article]]
+title = "The positive form"
+sections = ["Linglib.Semantics.Degree.PositiveStandard.Defs",
+            "Linglib.Semantics.Degree.PositiveStandard.Basic",
+            "Linglib.Semantics.Degree.Threshold"]
+
+[[article]]
+title = "Delineation semantics"
+sections = ["Linglib.Semantics.Delineation"]
+
+[[article]]
+title = "Degrees as equivalence classes"
+sections = ["Linglib.Semantics.Degree.Cresswell"]

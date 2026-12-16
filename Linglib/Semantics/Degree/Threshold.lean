@@ -9,9 +9,8 @@ public import Linglib.Semantics.Quantifier.Basic
 The positive form of a maximum-standard adjective holds of what a measure `g` maps to the
 greatest degree in its range, and that of a minimum-standard adjective of what it maps above the
 least. Equivalently, the first quantifies universally over degrees, `g x` is at least every
-degree, and the second existentially, `g x` exceeds some degree. This file states the two
-quantified forms with the determiners `Det.every` and `Det.some` and proves them equivalent to
-the forms with a greatest and a least degree, over the range of a measure and over a whole scale.
+degree, and the second existentially, `g x` exceeds some degree. The
+two formulations are equivalent over the range of a measure and over a whole scale.
 
 On a scale with a top the universal form is the maximum standard, and on a linear scale with a
 bottom the existential form is the minimum standard. Where there is no greatest degree the

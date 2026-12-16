@@ -441,7 +441,9 @@ class Page:
             elif bold:
                 out.append(f'<b class="term">{self.inline(bold, auto=False)}</b>')
             else:
-                out.append(f"<em>{self.inline(em, auto=False)}</em>")
+                # An affix such as *-est* is not broken after its hyphen.
+                affix = ' class="affix"' if em.startswith("-") else ""
+                out.append(f"<em{affix}>{self.inline(em, auto=False)}</em>")
         return "".join(out + [plain(text[at:])])
 
     def blocks(self, text, links=True):
@@ -568,7 +570,8 @@ class Page:
 
         def label(text, cx, cy, cls=""):
             lines, cur = [], ""
-            for word in text.split():
+            # An SVG text has no inline markup, so the marks of a title's emphasis and code go.
+            for word in re.sub(r"[*`]", "", text).split():
                 if cur and len(cur) + len(word) > 17:
                     lines.append(cur)
                     cur = word
