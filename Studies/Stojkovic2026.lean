@@ -3,7 +3,7 @@ module
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Data.Wordlist.Stojkovic2026
 public import Linglib.Phonology.Hiatus
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Deletion
+public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Typology
 
 /-!
@@ -111,19 +111,21 @@ variable (c : Context)
 /-- The input is the stem-final consonant, the two nodes of the verbalizer, and the theme. -/
 def input : List Segment := [c.stemFinal.segment, node₀, glide₀, c.theme.segment]
 
-/-- `output c k` is the string of segments of the candidate `k`. -/
-def output : Candidate → List Segment
-  | .faithful => input c
-  | .u => [c.stemFinal.segment, vowel true true, c.theme.segment]
-  | .v => [c.stemFinal.segment, v, c.theme.segment]
-  | .fill back high => [c.stemFinal.segment, vowel back high, v, c.theme.segment]
+/-- `realization c k` is the output of the candidate `k`, each segment bearing the position of the
+input it realizes. The outputs [u] and [v] leave out the empty node, at position 1. -/
+def realization : Candidate → List (Correspondence.Segment Segment)
+  | .faithful => Correspondence.indexed (input c)
+  | .u => [.ofIndex c.stemFinal.segment 0, .ofIndex (vowel true true) 2, .ofIndex c.theme.segment 3]
+  | .v => [.ofIndex c.stemFinal.segment 0, .ofIndex v 2, .ofIndex c.theme.segment 3]
+  | .fill back high => [.ofIndex c.stemFinal.segment 0, .ofIndex (vowel back high) 1, .ofIndex v 2,
+      .ofIndex c.theme.segment 3]
 
-/-- `corr c k` is the correspondence of the candidate `k` to the input, a deletion of the empty
-node for [u] and [v] and position by position for the others. -/
-def corr : Candidate → Correspondence.Coindexation BinaryRole Segment
-  | .u => .deletion (input c) (output c .u) (Fin.succAbove 1)
-  | .v => .deletion (input c) (output c .v) (Fin.succAbove 1)
-  | k => .parallel (input c) (output c k)
+/-- `output c k` is the string of segments of the candidate `k`. -/
+def output (k : Candidate) : List Segment := (realization c k).map (·.seg)
+
+/-- `corr c k` is the correspondence of the candidate `k` to the input. -/
+def corr (k : Candidate) : Correspondence.Coindexation BinaryRole Segment :=
+  .ofOutput (input c) (realization c k)
 
 /-- The candidates of a context. A front vowel is a candidate only after a palatal. -/
 def candidates : Finset Candidate :=

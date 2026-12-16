@@ -18,12 +18,26 @@ public import Mathlib.Order.Fin.Basic
 
 Correspondent segments are written with matching subscripted indices: /p₁a₂t₃/ and [p₁a₂t₃],
 a coalesced segment bearing the indices of both its sources. Here a segment carries its
-indices, and two segments [correspond](##OptimalityTheory.Correspondence.Segment.Corresponds)
-when they share one. The positions of two strings that correspond form
-[a correspondence](##OptimalityTheory.Correspondence.ofIndices), whose converse is that of the
-two strings [exchanged](##OptimalityTheory.Correspondence.inv_ofIndices), and each faithfulness
-constraint is a count over the two strings
-[equal to that on the correspondence](##OptimalityTheory.Correspondence.Segment.maxViolOn_eq).
+indices, and two segments correspond when they share one. The positions of two strings that
+correspond form a correspondence, whose converse is that of the two strings exchanged, and each
+faithfulness constraint is a count over the two strings equal to that on the correspondence.
+
+Indexing a string by position gives each segment the index of its own position. Against such a
+string the output need only say which positions each of its segments realizes: MAX counts the
+positions that no segment bears, and DEP the segments that bear none.
+
+## Main definitions
+
+* `Correspondence.Segment`: a segment with the indices it bears.
+* `Correspondence.ofIndices s t`: the correspondence between the positions of two strings.
+* `Correspondence.indexed l`: the string `l` indexed by position.
+
+## Main results
+
+* `Correspondence.Segment.maxViolOn_eq`: MAX over the strings is MAX on their correspondence, and
+  likewise for the other constraints.
+* `Correspondence.maxViolAt_indexed_left`, `Correspondence.depViol_indexed_left`: MAX and DEP on a
+  string indexed by position and any other.
 
 ## Implementation notes
 
@@ -261,6 +275,69 @@ def indexed (l : List α) : List (Segment α) :=
     (Segment.ofIndex a i).Corresponds (.ofIndex b j) ↔ i = j := by
   simp [Segment.Corresponds, Segment.ofIndex]
 
+theorem Segment.ofIndex_corresponds {a : α} {k : ℕ} {x : Segment α} :
+    (Segment.ofIndex a k).Corresponds x ↔ k ∈ x.indices := by
+  simp [Segment.Corresponds, Segment.ofIndex]
+
+theorem getElem?_indexed (l : List α) (k : ℕ) :
+    (indexed l)[k]? = l[k]?.map (Segment.ofIndex · k) := by
+  simp [indexed, Function.comp_def]
+
+@[simp] theorem getElem_indexed (l : List α) (k : ℕ) (h : k < (indexed l).length) :
+    (indexed l)[k] = .ofIndex (l[k]'(by simpa using h)) k := by
+  simp [indexed]
+
+theorem mem_indexed {l : List α} {x : Segment α} :
+    x ∈ indexed l ↔ ∃ k, ∃ h : k < l.length, Segment.ofIndex l[k] k = x := by
+  simp [List.mem_iff_getElem]
+
+@[simp] theorem flatMap_indices_indexed (l : List α) :
+    (indexed l).flatMap (·.indices) = List.range l.length := by
+  rw [indexed, List.flatMap_map, List.range_eq_range', ← List.zipIdx_map_snd 0 l]
+  exact List.flatMap_singleton' _ ▸ List.flatMap_map .. |>.symm
+
+/-! ### A string indexed by position against any other
+
+The position `k` of a string indexed by position has a correspondent in `t` exactly when `k` is
+among the indices that the segments of `t` bear. -/
+
+/-- MAX on a string indexed by position counts the positions that no segment of `t` bears as an
+index. -/
+theorem maxViolAt_indexed_left (P : ℕ → Prop) [DecidablePred P] (s : List α)
+    (t : List (Segment α)) : Segment.maxViolAt P (indexed s) t =
+      ((Finset.range s.length).filter fun k ↦ P k ∧ k ∉ t.flatMap (·.indices)).card := by
+  have h : (indexed s).zipIdx = s.zipIdx.map fun x ↦ (.ofIndex x.1 x.2, x.2) :=
+    List.ext_getElem (by simp) fun k _ _ ↦ by simp
+  rw [Segment.maxViolAt, h, List.countP_map, Finset.card_def, Finset.filter_val, Finset.range_val,
+    Multiset.range, Multiset.filter_coe, Multiset.coe_card, ← List.countP_eq_length_filter,
+    List.range_eq_range', ← List.zipIdx_map_snd 0 s, List.countP_map]
+  exact List.countP_congr fun x _ ↦ by simp [Segment.ofIndex_corresponds]
+
+theorem maxViol_indexed_left (s : List α) (t : List (Segment α)) :
+    Segment.maxViol (indexed s) t =
+      ((Finset.range s.length).filter (· ∉ t.flatMap (·.indices))).card := by
+  simp only [← Segment.maxViolAt_true, maxViolAt_indexed_left, true_and]
+
+/-- DEP on a string indexed by position counts the segments of `t` that bear no index of a
+position. -/
+theorem depViol_indexed_left (s : List α) (t : List (Segment α)) :
+    Segment.depViol (indexed s) t = t.countP fun y ↦ ∀ k ∈ y.indices, s.length ≤ k := by
+  refine List.countP_congr fun y _ ↦ ?_
+  simp only [decide_eq_true_eq, mem_indexed, forall_exists_index, Segment.corresponds_comm (x := y)]
+  exact ⟨fun h k hk ↦ not_lt.1 fun hlt ↦ h _ k hlt rfl (Segment.ofIndex_corresponds.2 hk),
+    fun h _ k hk e hc ↦ (h k (Segment.ofIndex_corresponds.1 (e ▸ hc))).not_gt hk⟩
+
+/-- Between two strings indexed by position the segments of the first beyond the length of the
+second have no correspondent. -/
+theorem maxViol_indexed (s t : List α) :
+    Segment.maxViol (indexed s) (indexed t) = s.length - t.length := by
+  rw [maxViol_indexed_left, ← Nat.card_Ico]
+  congr 1
+  ext
+  simp [and_comm]
+
+/-! ### Two strings indexed by position -/
+
 /-- The pairs of corresponding segments of two strings indexed from `k` that stand in `q` are
 the pairs of the two strings zipped that do. -/
 private theorem sum_countP_zipIdx (q : α → α → Prop) [∀ a b, Decidable (q a b)] (s t : List α)
@@ -298,35 +375,6 @@ private theorem sum_countP_zipIdx (q : α → α → Prop) [∀ a b, Decidable (
       simp only [List.zipIdx_cons, List.map_cons, List.sum_cons, List.zip_cons_cons]
       rw [List.map_congr_left h₂, ih t (k + 1), List.countP_cons, List.countP_cons, h₁]
       simp [add_comm]
-
-private theorem countP_zipIdx_forall_not_corresponds (s t : List α) (k : ℕ) :
-    ((s.zipIdx k).map fun x ↦ Segment.ofIndex x.1 x.2).countP (fun x ↦
-      ∀ y ∈ (t.zipIdx k).map fun y ↦ Segment.ofIndex y.1 y.2, ¬ x.Corresponds y) =
-        s.length - t.length := by
-  induction s generalizing t k with
-  | nil => simp
-  | cons a s ih =>
-    cases t with
-    | nil => simp
-    | cons b t =>
-      have h : ∀ x ∈ (s.zipIdx (k + 1)).map fun x ↦ Segment.ofIndex x.1 x.2,
-          (∀ y ∈ Segment.ofIndex b k :: (t.zipIdx (k + 1)).map fun y ↦ Segment.ofIndex y.1 y.2,
-            ¬ x.Corresponds y) ↔
-          ∀ y ∈ (t.zipIdx (k + 1)).map fun y ↦ Segment.ofIndex y.1 y.2, ¬ x.Corresponds y :=
-        fun x hx ↦ by
-          obtain ⟨⟨c, j⟩, hj, rfl⟩ := List.mem_map.1 hx
-          have := (List.mem_zipIdx hj).1
-          simp only [List.forall_mem_cons, Segment.corresponds_ofIndex, and_iff_right_iff_imp]
-          omega
-      simp only [List.zipIdx_cons, List.map_cons, List.length_cons, Nat.add_sub_add_right]
-      rw [List.countP_cons_of_neg (by simp), ← ih t (k + 1)]
-      exact List.countP_congr fun x hx ↦ by simpa using h x hx
-
-/-- Between two strings indexed by position the segments of the first beyond the length of the
-second have no correspondent. -/
-theorem maxViol_indexed (s t : List α) :
-    Segment.maxViol (indexed s) (indexed t) = s.length - t.length :=
-  countP_zipIdx_forall_not_corresponds s t 0
 
 theorem maxViolFeature_indexed (P : α → Prop) [DecidablePred P] (s t : List α) :
     Segment.maxViolFeature P (indexed s) (indexed t) =
@@ -369,9 +417,6 @@ theorem maxViolFeature_indexed_self (P : α → Prop) [DecidablePred P] (l : Lis
 
 /-- A string corresponds with itself, indexed by position, without a MAX violation. -/
 theorem maxViol_indexed_self (l : List α) : Segment.maxViol (indexed l) (indexed l) = 0 := by
-  rw [Segment.maxViol, List.countP_eq_zero]
-  intro x hx
-  obtain ⟨a, -, rfl⟩ := List.mem_map.1 hx
-  simpa using ⟨_, hx, a.2, List.mem_singleton_self _, List.mem_singleton_self _⟩
+  rw [maxViol_indexed, Nat.sub_self]
 
 end OptimalityTheory.Correspondence

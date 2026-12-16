@@ -5,14 +5,28 @@ public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 /-!
 # Deletion and insertion
 
-The deletion of a set of positions of a string leaves every other segment coindexed with itself,
-so it violates a positional MAX
-[once at each deleted position](##OptimalityTheory.Correspondence.Coindexation.maxViolAt_eraseIdxs)
-the constraint protects, and
-[no DEP](##OptimalityTheory.Correspondence.Coindexation.depViol_eraseIdxs). An inserted segment
-bears no index, so an insertion
-[violates DEP once](##OptimalityTheory.Correspondence.Coindexation.depViol_insertIdx) and
-[no MAX](##OptimalityTheory.Correspondence.Coindexation.maxViol_insertIdx).
+A candidate deletes a segment of the input when no segment of the output bears its index, and
+inserts a segment when the output has one that bears no index. From the input /p₁a₂u₃/ the output
+[p₁u₃] deletes the second segment and the output [p₁a₂ʔu₃] inserts a glottal stop. We define the
+candidates that delete a set of positions or one position, or insert one segment, and leave every
+other segment unchanged.
+
+A deletion violates DEP nowhere and violates MAX, restricted to any set of positions, once for each
+position deleted in that set. An insertion violates DEP once and MAX nowhere. I-CONTIG tells the
+deletion of a medial segment from that of a first or last one, and O-CONTIG does the same for
+insertion.
+
+## Main definitions
+
+* `Coindexation.eraseIdxs s D`: the deletion of the positions `D` of `s`.
+* `Coindexation.eraseIdx s i`: the deletion of the position `i` of `s`.
+* `Coindexation.insertIdx s i a`: the insertion of `a` at the position `i` of `s`.
+
+## Main results
+
+* `Coindexation.maxViolAt_eraseIdxs`: positional MAX on a deletion.
+* `Coindexation.contigIViol_eraseIdx_eq_zero_iff`: I-CONTIG allows deletion at the edges alone.
+* `Coindexation.contigOViol_insertIdx_eq_zero_iff`: O-CONTIG allows insertion at the edges alone.
 
 ## References
 
@@ -22,186 +36,128 @@ bears no index, so an insertion
 
 @[expose] public section
 
-namespace OptimalityTheory.Correspondence
+namespace OptimalityTheory.Correspondence.Coindexation
 
-variable {α : Type*}
+variable {α : Type*} {s : List α}
 
-/-- The positions of a string indexed by position are the indices of its segments. -/
-theorem zipIdx_indexed (s : List α) :
-    (indexed s).zipIdx = s.zipIdx.map fun x ↦ (Segment.ofIndex x.1 x.2, x.2) := by
-  rw [indexed, List.zipIdx_map]
-  suffices h : ∀ k, (s.zipIdx k).zipIdx k = (s.zipIdx k).map fun x ↦ (x, x.2) by
-    rw [h 0, List.map_map]
-    rfl
-  intro k
-  induction s generalizing k with
-  | nil => rfl
-  | cons a s ih => simp [List.zipIdx_cons, ih (k + 1)]
+/-- An output whose segments are all segments of the input inserts nothing. -/
+theorem depViol_ofOutput_of_subset {t : List (Segment α)} (h : t ⊆ indexed s) :
+    (ofOutput s t).depViol .lhs .rhs = 0 := by
+  rw [depViol_ofOutput, List.countP_eq_zero]
+  intro y hy
+  obtain ⟨k, hk, rfl⟩ := mem_indexed.1 (h hy)
+  simpa [Segment.ofIndex] using hk
 
-namespace Coindexation
+/-! ### Deletion -/
 
-/-- `deletion s t f` relates `s` to the string `t` along `f`: each segment of `t` bears the index
-of the position `f j` of `s` it comes from, and the positions of `s` off the range of `f` are
-deleted. The segments of `t` need not be those of `s`. -/
-def deletion (s t : List α) (f : Fin t.length → Fin s.length) : Coindexation BinaryRole α :=
-  ofStrings fun
-    | .lhs => indexed s
-    | .rhs => List.ofFn fun j ↦ .ofIndex t[j] (f j)
-
-/-! ### Deletion of a set of positions -/
-
-/-- `eraseIdxs s D` is the deletion of the segments at the positions `D` of `s` with every other
-segment unchanged, each surviving segment bearing the index of its position in `s`. Positions
-past the end of `s` delete nothing. -/
+/-- `eraseIdxs s D` is the deletion of the segments at the positions `D` of `s`, every other
+segment unchanged. Positions past the end of `s` delete nothing. -/
 def eraseIdxs (s : List α) (D : Finset ℕ) : Coindexation BinaryRole α :=
-  ofStrings fun
-    | .lhs => indexed s
-    | .rhs => (s.zipIdx.filter fun p ↦ p.2 ∉ D).map fun p ↦ .ofIndex p.1 p.2
+  ofOutput s ((indexed s).filter fun x ↦ ∀ k ∈ x.indices, k ∉ D)
 
-section eraseIdxs
-
-variable {s : List α} {D : Finset ℕ}
-
-@[simp] theorem eraseIdxs_string_lhs : (eraseIdxs s D).string .lhs = s := by
-  simp [eraseIdxs]
-
-@[simp] theorem eraseIdxs_string_rhs :
-    (eraseIdxs s D).string .rhs = (s.zipIdx.filter fun p ↦ p.2 ∉ D).map Prod.fst := by
-  simp [eraseIdxs, Function.comp_def]
-
-/-- A segment of `s` has a correspondent after the deletion of `D` exactly when its position is
-not in `D`. -/
-private theorem forall_not_corresponds_iff {x : α × ℕ} (hx : x ∈ s.zipIdx) :
-    (∀ y ∈ (s.zipIdx.filter fun p ↦ p.2 ∉ D).map fun p ↦ Segment.ofIndex p.1 p.2,
-      ¬ (Segment.ofIndex x.1 x.2).Corresponds y) ↔ x.2 ∈ D := by
-  constructor
-  · intro h
-    by_contra hD
-    exact h _ (List.mem_map.2 ⟨x, List.mem_filter.2 ⟨hx, by simpa using hD⟩, rfl⟩) (by simp)
-  · rintro hD _ hy
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy
-    rw [Segment.corresponds_ofIndex]
-    intro h
-    simpa [← h, hD] using (List.mem_filter.1 hp).2
+/-- `eraseIdx s i` is the deletion of the segment at the position `i` of `s`, every other segment
+unchanged. -/
+def eraseIdx (s : List α) (i : Fin s.length) : Coindexation BinaryRole α :=
+  ofOutput s ((indexed s).eraseIdx i)
 
 /-- A deletion of the positions `D` violates a positional MAX once for each protected position
 in `D`. -/
-theorem maxViolAt_eraseIdxs (hD : ∀ k ∈ D, k < s.length) (P : ℕ → Prop) [DecidablePred P] :
-    (eraseIdxs s D).maxViolAt P .lhs .rhs = (D.filter P).card := by
-  rw [maxViolAt, eraseIdxs, toward_ofStrings, toward_ofStrings, Segment.maxViolAt,
-    zipIdx_indexed, List.countP_map]
-  rw [List.countP_congr (q := fun x ↦ decide (P x.2 ∧ x.2 ∈ D)) fun x hx ↦ by
-    simp only [Function.comp_apply, decide_eq_true_eq]
-    rw [forall_not_corresponds_iff hx]]
-  rw [show (fun x : α × ℕ ↦ decide (P x.2 ∧ x.2 ∈ D)) =
-    (fun k ↦ decide (P k ∧ k ∈ D)) ∘ Prod.snd from rfl, ← List.countP_map,
-    List.zipIdx_map_snd, ← List.range_eq_range', List.countP_eq_length_filter]
-  have : D.filter P = (Finset.range s.length).filter fun k ↦ P k ∧ k ∈ D := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_range]
-    exact ⟨fun ⟨hk, hP⟩ ↦ ⟨hD k hk, hP, hk⟩, fun ⟨_, hP, hk⟩ ↦ ⟨hk, hP⟩⟩
-  rw [this, Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range,
-    Multiset.filter_coe, Multiset.coe_card]
+theorem maxViolAt_eraseIdxs {D : Finset ℕ} (hD : ∀ k ∈ D, k < s.length) (P : ℕ → Prop)
+    [DecidablePred P] : (eraseIdxs s D).maxViolAt P .lhs .rhs = (D.filter P).card := by
+  rw [eraseIdxs, maxViolAt_ofOutput]
+  congr 1
+  ext k
+  have := hD k
+  simp only [Finset.mem_filter, Finset.mem_range, List.mem_flatMap, List.mem_filter, mem_indexed]
+  simp [Segment.ofIndex]
+  grind
 
-/-- A segment of a string indexed by position corresponds with itself. -/
-private theorem corresponds_self_of_mem_indexed {l : List α} {x : Segment α}
-    (hx : x ∈ indexed l) : x.Corresponds x := by
-  obtain ⟨p, -, rfl⟩ := List.mem_map.1 hx
-  simp
-
-theorem depViol_eraseIdxs : (eraseIdxs s D).depViol .lhs .rhs = 0 := by
-  rw [depViol, eraseIdxs, toward_ofStrings, toward_ofStrings, Segment.depViol, Segment.maxViol,
-    List.countP_eq_zero]
-  intro y hy
-  obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy
-  simpa using ⟨_, List.mem_map.2 ⟨p, (List.mem_filter.1 hp).1, rfl⟩, by simp⟩
-
-end eraseIdxs
-
-/-! ### One segment -/
-
-/-- `eraseIdx s i` is the deletion of the segment at position `i` of `s` with every other segment
-unchanged. -/
-def eraseIdx (s : List α) (i : Fin s.length) : Coindexation BinaryRole α := eraseIdxs s {(i : ℕ)}
-
-/-- `insertIdx s i a` is the insertion of the segment `a`, bearing no index, at position `i` of
-`s`. -/
-def insertIdx (s : List α) (i : Fin (s.length + 1)) (a : α) : Coindexation BinaryRole α :=
-  ofStrings fun
-    | .lhs => indexed s
-    | .rhs => (indexed s).insertIdx i ⟨a, []⟩
+theorem depViol_eraseIdxs {D : Finset ℕ} : (eraseIdxs s D).depViol .lhs .rhs = 0 :=
+  depViol_ofOutput_of_subset List.filter_sublist.subset
 
 section eraseIdx
 
-variable {s : List α} {i : Fin s.length}
-
-@[simp] theorem eraseIdx_string_lhs : (eraseIdx s i).string .lhs = s := eraseIdxs_string_lhs
-
-private theorem map_fst_filter_zipIdx (l : List α) (k n : ℕ) :
-    ((l.zipIdx k).filter fun p ↦ p.2 ∉ ({k + n} : Finset ℕ)).map Prod.fst = l.eraseIdx n := by
-  induction l generalizing k n with
-  | nil => rfl
-  | cons a l ih =>
-    cases n with
-    | zero =>
-      have h : ∀ p ∈ l.zipIdx (k + 1), decide (p.2 ∉ ({k + 0} : Finset ℕ)) = true := fun p hp ↦ by
-        have := (List.mem_zipIdx hp).1
-        simp only [add_zero, Finset.mem_singleton, decide_eq_true_eq]
-        omega
-      rw [List.zipIdx_cons, List.filter_cons_of_neg (by simp), List.filter_eq_self.2 h,
-        List.zipIdx_map_fst]
-      rfl
-    | succ n =>
-      have := ih (k + 1) n
-      simp only [List.zipIdx_cons, List.eraseIdx_cons_succ] at this ⊢
-      rw [List.filter_cons_of_pos (by simp), List.map_cons, ← this]
-      simp [add_assoc, add_comm 1 n]
+variable {i : Fin s.length}
 
 @[simp] theorem eraseIdx_string_rhs : (eraseIdx s i).string .rhs = s.eraseIdx i := by
-  rw [eraseIdx, eraseIdxs_string_rhs]
-  simpa using map_fst_filter_zipIdx s 0 i
+  simp [eraseIdx, ← List.eraseIdx_map]
+
+private theorem mem_flatMap_indices_eraseIdx {k : ℕ} :
+    k ∈ ((indexed s).eraseIdx i).flatMap (·.indices) ↔ k < s.length ∧ k ≠ i := by
+  simp [List.mem_eraseIdx_iff_getElem, Segment.ofIndex]
+  grind
 
 theorem maxViolAt_eraseIdx (P : ℕ → Prop) [DecidablePred P] :
     (eraseIdx s i).maxViolAt P .lhs .rhs = if P i then 1 else 0 := by
-  rw [eraseIdx, maxViolAt_eraseIdxs (by simp) P, Finset.filter_singleton]
-  split_ifs <;> rfl
+  rw [eraseIdx, maxViolAt_ofOutput, ← Finset.card_singleton (i : ℕ), ← Finset.card_empty (α := ℕ),
+    ← apply_ite Finset.card]
+  congr 1
+  ext k
+  simp only [mem_flatMap_indices_eraseIdx, Finset.mem_filter, Finset.mem_range]
+  split_ifs <;> grind
 
 theorem maxViol_eraseIdx : (eraseIdx s i).maxViol .lhs .rhs = 1 := by
   rw [← maxViolAt_true, maxViolAt_eraseIdx, ite_eq_left trivial]
 
-theorem depViol_eraseIdx : (eraseIdx s i).depViol .lhs .rhs = 0 := depViol_eraseIdxs
+theorem depViol_eraseIdx : (eraseIdx s i).depViol .lhs .rhs = 0 :=
+  depViol_ofOutput_of_subset (List.eraseIdx_subset ..)
+
+/-- The deletion of one segment satisfies I-CONTIG exactly when the segment is the first or the
+last. -/
+theorem contigIViol_eraseIdx_eq_zero_iff :
+    (eraseIdx s i).contigIViol .lhs .rhs = 0 ↔ (i : ℕ) = 0 ∨ i + 1 = s.length := by
+  simp only [eraseIdx, contigIViol_ofOutput_eq_zero_iff, mem_flatMap_indices_eraseIdx,
+    Set.ordConnected_def, Set.subset_def, Set.mem_Icc, Set.mem_ofPred_eq]
+  refine ⟨fun h ↦ ?_, by omega⟩
+  by_contra! hc
+  have := h (x := 0) (by omega) (y := i + 1) (by omega) i (by omega)
+  omega
 
 end eraseIdx
 
+/-! ### Insertion -/
+
+/-- `insertIdx s i a` is the insertion of the segment `a`, bearing no index, at the position `i` of
+`s`. -/
+def insertIdx (s : List α) (i : Fin (s.length + 1)) (a : α) : Coindexation BinaryRole α :=
+  ofOutput s ((indexed s).insertIdx i ⟨a, []⟩)
+
 section insertIdx
 
-variable {s : List α} {i : Fin (s.length + 1)} {a : α}
-
-@[simp] theorem insertIdx_string_lhs : (insertIdx s i a).string .lhs = s := by
-  simp [insertIdx]
+variable {i : Fin (s.length + 1)} {a : α}
 
 @[simp] theorem insertIdx_string_rhs : (insertIdx s i a).string .rhs = s.insertIdx i a := by
   simp [insertIdx, List.map_insertIdx]
 
+private theorem insertIdx_perm :
+    ((indexed s).insertIdx i ⟨a, []⟩).Perm (⟨a, []⟩ :: indexed s) :=
+  List.perm_insertIdx _ _ (by simpa using i.is_le)
+
 theorem maxViol_insertIdx : (insertIdx s i a).maxViol .lhs .rhs = 0 := by
-  rw [maxViol, insertIdx, toward_ofStrings, toward_ofStrings, Segment.maxViol,
-    List.countP_eq_zero]
-  intro x hx
-  have hi : (i : ℕ) ≤ (indexed s).length := by simpa using i.is_le
-  simpa using ⟨x, (List.mem_insertIdx hi).2 (.inr hx), corresponds_self_of_mem_indexed hx⟩
+  simp only [insertIdx, maxViol_ofOutput, Finset.card_eq_zero,
+    (insertIdx_perm.flatMap_right _).mem_iff]
+  simp
 
 theorem depViol_insertIdx : (insertIdx s i a).depViol .lhs .rhs = 1 := by
-  have hi : (i : ℕ) ≤ (indexed s).length := by simpa using i.is_le
-  rw [depViol, insertIdx, toward_ofStrings, toward_ofStrings, Segment.depViol, Segment.maxViol,
-    (List.perm_insertIdx _ _ hi).countP_eq, List.countP_cons]
-  have h : (indexed s).countP (fun x ↦ ∀ y ∈ indexed s, ¬ x.Corresponds y) = 0 :=
-    List.countP_eq_zero.2 fun x hx ↦ by
-      simpa using ⟨x, hx, corresponds_self_of_mem_indexed hx⟩
-  rw [h]
-  simp [Segment.Corresponds]
+  rw [insertIdx, depViol_ofOutput, insertIdx_perm.countP_eq, List.countP_cons, ← depViol_ofOutput,
+    depViol_ofOutput_of_subset (List.Subset.refl _)]
+  simp
+
+/-- The insertion of one segment satisfies O-CONTIG exactly when the segment is inserted before the
+first or after the last. -/
+theorem contigOViol_insertIdx_eq_zero_iff :
+    (insertIdx s i a).contigOViol .lhs .rhs = 0 ↔ (i : ℕ) = 0 ∨ (i : ℕ) = s.length := by
+  have hj (j : ℕ) : (∃ y, ((indexed s).insertIdx i ⟨a, []⟩)[j]? = some y ∧
+      ∃ k ∈ y.indices, k < s.length) ↔ j ≤ s.length ∧ j ≠ i := by
+    rw [List.getElem?_insertIdx, length_indexed]
+    split_ifs <;> simp [getElem?_indexed, Segment.ofIndex, List.getElem?_eq_some_iff] <;> omega
+  simp only [insertIdx, contigOViol_ofOutput_eq_zero_iff, hj, Set.ordConnected_def, Set.subset_def,
+    Set.mem_Icc, Set.mem_ofPred_eq]
+  refine ⟨fun h ↦ ?_, by omega⟩
+  by_contra! hc
+  have := h (x := 0) (by omega) (y := i + 1) (by omega) i (by omega)
+  omega
 
 end insertIdx
 
-end Coindexation
-
-end OptimalityTheory.Correspondence
+end OptimalityTheory.Correspondence.Coindexation

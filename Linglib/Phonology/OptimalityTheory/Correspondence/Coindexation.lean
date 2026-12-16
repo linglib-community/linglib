@@ -16,9 +16,22 @@ A candidate of correspondence theory is a string for each role, the input and th
 input, the base and the reduplicant, with a correspondence relation between each two of them. A
 constraint is named for the two strings it reads, MAX-IO for the input and the output, IDENT-OI
 for the output and the input, IDENT-CC for the consonants of the output among themselves. Here
-each segment bears indices on its correspondence with the string of each role, and the string
-of one role [as it corresponds with another](##OptimalityTheory.Correspondence.Coindexation.toward)
-is a coindexed string, on which the constraint families are those of two coindexed strings.
+each segment bears indices on its correspondence with the string of each role, and the string of
+one role as it corresponds with another is a coindexed string, on which the constraint families are
+those of two coindexed strings.
+
+A candidate with one input and one output can be written by indexing the input by position and
+giving each output segment the positions it realizes. The fully faithful candidate, deletion,
+insertion and coalescence differ in those positions alone, and MAX, DEP and the two contiguity
+constraints are read off them.
+
+## Main definitions
+
+* `Correspondence.Coindexation`: a string for each role, coindexed with those of the others.
+* `Correspondence.Coindexation.ofOutput s t`: the candidate with input `s` and indexed output `t`.
+* `Correspondence.Coindexation.ofPairs`: the candidate of given pairs of positions.
+* `Correspondence.Coindexation.IsFaithfulness`, `Correspondence.Coindexation.IsMarkedness`: the two
+  kinds of constraint.
 
 ## Implementation notes
 
@@ -150,32 +163,92 @@ def anchorRViol : ℕ := (c.rel r₁ r₂).anchorRViol
 
 /-! ### Faithfulness and markedness -/
 
-/-- The two strings coindexed position by position, the segments of each string bearing no
-index toward their own. -/
-def parallel (s₁ s₂ : List α) : Coindexation BinaryRole α where
+/-- `ofOutput s t` is the candidate with input `s` and output `t`, the segments of `s` indexed by
+position and those of `t` bearing the positions of their correspondents, as in the input
+/p₁a₂t₃/ with the output [p₁t₃]. No segment bears an index toward its own string. -/
+def ofOutput (s : List α) (t : List (Segment α)) : Coindexation BinaryRole α where
   form
-    | .lhs => s₁.zipIdx.map fun x ↦ (x.1, fun | .rhs => [x.2] | .lhs => [])
-    | .rhs => s₂.zipIdx.map fun x ↦ (x.1, fun | .lhs => [x.2] | .rhs => [])
+    | .lhs => (indexed s).map fun x ↦ (x.seg, fun | .rhs => x.indices | .lhs => [])
+    | .rhs => t.map fun x ↦ (x.seg, fun | .lhs => x.indices | .rhs => [])
+
+/-- The two strings coindexed position by position. -/
+def parallel (s₁ s₂ : List α) : Coindexation BinaryRole α := ofOutput s₁ (indexed s₂)
 
 /-- `identity s` is the fully faithful candidate, a string and itself coindexed position by
 position. -/
 def identity (s : List α) : Coindexation BinaryRole α := parallel s s
 
+section ofOutput
+
+variable (s : List α) (t : List (Segment α))
+
+@[simp] theorem toward_ofOutput_lhs_rhs : (ofOutput s t).toward .lhs .rhs = indexed s := by
+  simp [toward, ofOutput, Function.comp_def]
+
+@[simp] theorem toward_ofOutput_rhs_lhs : (ofOutput s t).toward .rhs .lhs = t := by
+  simp [toward, ofOutput, Function.comp_def]
+
+@[simp] theorem string_ofOutput_lhs : (ofOutput s t).string .lhs = s := by
+  simp [string, ofOutput, Function.comp_def]
+
+@[simp] theorem string_ofOutput_rhs : (ofOutput s t).string .rhs = t.map (·.seg) := by
+  simp [string, ofOutput, Function.comp_def]
+
+/-- MAX counts the positions of the input that the output does not bear as an index. -/
+theorem maxViolAt_ofOutput (P : ℕ → Prop) [DecidablePred P] :
+    (ofOutput s t).maxViolAt P .lhs .rhs =
+      ((Finset.range s.length).filter fun k ↦ P k ∧ k ∉ t.flatMap (·.indices)).card := by
+  simp only [maxViolAt, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, maxViolAt_indexed_left]
+
+theorem maxViol_ofOutput : (ofOutput s t).maxViol .lhs .rhs =
+    ((Finset.range s.length).filter (· ∉ t.flatMap (·.indices))).card := by
+  simp only [maxViol, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, maxViol_indexed_left]
+
+/-- DEP counts the segments of the output that bear no position of the input. -/
+theorem depViol_ofOutput : (ofOutput s t).depViol .lhs .rhs =
+    t.countP fun y ↦ ∀ k ∈ y.indices, s.length ≤ k := by
+  simp only [depViol, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs, depViol_indexed_left]
+
+private theorem ordConnected_preimage_val {n : ℕ} {S : Set ℕ} (h : ∀ k ∈ S, k < n) :
+    ((↑) ⁻¹' S : Set (Fin n)).OrdConnected ↔ S.OrdConnected :=
+  ⟨fun hS ↦ ⟨fun i hi j hj k hk ↦ hS.out (x := ⟨i, h i hi⟩) (y := ⟨j, h j hj⟩) hi hj
+    (show (⟨k, hk.2.trans_lt (h j hj)⟩ : Fin n) ∈ Set.Icc _ _ from hk)⟩,
+    fun hS ↦ hS.preimage_mono Fin.val_strictMono.monotone⟩
+
+/-- I-CONTIG is satisfied exactly when the positions that the output bears are an interval. -/
+theorem contigIViol_ofOutput_eq_zero_iff : (ofOutput s t).contigIViol .lhs .rhs = 0 ↔
+    {k | k < s.length ∧ k ∈ t.flatMap (·.indices)}.OrdConnected := by
+  rw [contigIViol, rel, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs,
+    Correspondence.contigIViol_eq_zero_iff,
+    ← ordConnected_preimage_val (n := (indexed s).length) (by simp +contextual)]
+  refine iff_of_eq (congrArg _ (Set.ext fun i ↦ ?_))
+  have hi : (i : ℕ) < s.length := by simpa using i.2
+  simp [Segment.ofIndex_corresponds, hi, List.mem_iff_getElem (l := t), Fin.exists_iff]
+
+/-- O-CONTIG is satisfied exactly when the segments of the output that bear a position of the
+input are an interval. -/
+theorem contigOViol_ofOutput_eq_zero_iff : (ofOutput s t).contigOViol .lhs .rhs = 0 ↔
+    {j : ℕ | ∃ y, t[j]? = some y ∧ ∃ k ∈ y.indices, k < s.length}.OrdConnected := by
+  rw [contigOViol, rel, toward_ofOutput_lhs_rhs, toward_ofOutput_rhs_lhs,
+    Correspondence.contigOViol_eq_zero_iff,
+    ← ordConnected_preimage_val (n := t.length) (by
+      rintro k ⟨_, hy, _⟩; exact (List.getElem?_eq_some_iff.1 hy).1)]
+  refine iff_of_eq (congrArg _ (Set.ext fun j ↦ ?_))
+  simp [Segment.ofIndex_corresponds, Fin.exists_iff, and_comm]
+
+end ofOutput
+
 theorem toward_parallel_lhs_rhs (s₁ s₂ : List α) :
-    (parallel s₁ s₂).toward .lhs .rhs = indexed s₁ := by
-  simp [toward, parallel, indexed, Segment.ofIndex]
+    (parallel s₁ s₂).toward .lhs .rhs = indexed s₁ := toward_ofOutput_lhs_rhs ..
 
 theorem toward_parallel_rhs_lhs (s₁ s₂ : List α) :
-    (parallel s₁ s₂).toward .rhs .lhs = indexed s₂ := by
-  simp [toward, parallel, indexed, Segment.ofIndex]
+    (parallel s₁ s₂).toward .rhs .lhs = indexed s₂ := toward_ofOutput_rhs_lhs ..
 
-@[simp] theorem string_parallel_lhs (s₁ s₂ : List α) : (parallel s₁ s₂).string .lhs = s₁ := by
-  rw [string, parallel, List.map_map]
-  exact (List.map_congr_left fun _ _ ↦ rfl).trans (List.zipIdx_map_fst 0 _)
+@[simp] theorem string_parallel_lhs (s₁ s₂ : List α) : (parallel s₁ s₂).string .lhs = s₁ :=
+  string_ofOutput_lhs ..
 
 @[simp] theorem string_parallel_rhs (s₁ s₂ : List α) : (parallel s₁ s₂).string .rhs = s₂ := by
-  rw [string, parallel, List.map_map]
-  exact (List.map_congr_left fun _ _ ↦ rfl).trans (List.zipIdx_map_fst 0 _)
+  simp [parallel]
 
 @[simp] theorem string_identity (s : List α) (r : BinaryRole) : (identity s).string r = s := by
   cases r <;> simp [identity]
@@ -187,13 +260,6 @@ theorem toward_identity {s : List α} {r₁ r₂ : BinaryRole} (h : r₁ ≠ r�
     | exact absurd rfl h
     | exact toward_parallel_lhs_rhs s s
     | exact toward_parallel_rhs_lhs s s
-
-theorem toward_identity_self (s : List α) (r : BinaryRole) :
-    (identity s).toward r r = s.map fun a ↦ ⟨a, []⟩ := by
-  cases r <;>
-  · rw [toward, identity, parallel, List.map_map]
-    conv_rhs => rw [← List.zipIdx_map_fst 0 s, List.map_map]
-    exact List.map_congr_left fun x _ ↦ by simp
 
 /-- The candidate with the strings `form` and, for each `(r₁, r₂, l)` of `pairs`, the positions
 of `r₁` and `r₂` paired in `l` corresponding. -/
