@@ -37,7 +37,10 @@ the worlds accessible from `a`, and those of an ordering source rank them.
 
 ## Implementation notes
 
-* The ordering a premise set induces is written `≤[A]`, notation of the scope `PremiseOrdering`.
+* The ordering a premise set induces is the ordering `Preorder.ofLowerSets` of a family of sets,
+  written `≤[A]` in the scope `Preorder`: `w ≤[A] z` says that `w` is at least as good as `z`, and
+  `w <[A] z` that it is strictly better. It is the ordering of Kratzer, which Lewis compares with
+  orderings given outright.
   A `DecidableRel` instance on that order would be keyed on every `≤`-goal downstream, so a study
   that decides a premise ordering supplies a local instance for its own ordering source.
 
@@ -50,12 +53,13 @@ the worlds accessible from `a`, and those of an ordering source rank them.
 * [kratzer-1977]
 * [kratzer-1981]
 * [kratzer-2012]
+* [lewis-1981]
 * [hacquard-2010]
 -/
 
 @[expose] public section
 
-open scoped PremiseOrdering SetRel
+open scoped Preorder SetRel
 
 variable {α W : Type*}
 

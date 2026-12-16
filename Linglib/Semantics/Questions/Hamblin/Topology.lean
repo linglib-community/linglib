@@ -22,7 +22,7 @@ its negated members just in case the unions of members of `H` are the intersecti
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 open TopologicalSpace
 
 namespace Question

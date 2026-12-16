@@ -58,7 +58,7 @@ whether their denotations are admissible.
 namespace Fox2018
 
 open Question Inquisitive Inquisitive.Proposition Exhaustification Set
-open scoped SetRel PremiseOrdering
+open scoped SetRel Preorder
 
 variable {W : Type*}
 

@@ -52,7 +52,7 @@ Conditionals takes the conjunction of its premises as a `List.foldr`. Centering 
 namespace Lewis1973b
 
 open Conditional Filter Set Topology
-open scoped PremiseOrdering
+open scoped Preorder
 
 variable {I W : Type*} {access : I → Set W} {ord : I → Preorder W} {i : I} {p q : Set W}
   {A S : Set W} {𝒮 : Set (Set W)} {j k : W}

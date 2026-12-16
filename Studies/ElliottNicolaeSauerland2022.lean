@@ -76,7 +76,7 @@ that uniqueness holds.
 namespace ElliottNicolaeSauerland2022
 
 open Question Set Presupposition Mereology Exhaustification
-open scoped PremiseOrdering
+open scoped Preorder
 
 variable {E W : Type*}
 

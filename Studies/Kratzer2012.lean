@@ -69,7 +69,7 @@ chapter proves.
 @[expose] public section
 
 open ModalLogic
-open scoped PremiseOrdering SetRel
+open scoped Preorder SetRel
 
 namespace Kratzer2012
 

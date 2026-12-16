@@ -65,7 +65,7 @@ contraposition fail](##inference_patterns_fail).
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Kratzer1981
 

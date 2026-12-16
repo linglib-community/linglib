@@ -29,16 +29,11 @@ set just in case every lower set is an intersection of members.
 * `Preorder.image_sUnion_powerset_eq_image_sInter_powerset_iff`: the unions of members are the
   intersections of members just in case `A` contains every principal lower set and the complement
   of every principal upper set.
-
-## References
-
-* [kratzer-1981]
-* [lewis-1981]
 -/
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 open TopologicalSpace Set
 
 namespace Preorder

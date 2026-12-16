@@ -18,7 +18,7 @@ and a union of families gives the meet.
 ## Main definitions
 
 * `Preorder.lowerSets`: the lower sets of a preorder given as a term.
-* `PremiseOrdering.gi`: the Galois insertion between families of sets and preorders.
+* `Preorder.giOfLowerSets`: the Galois insertion between families of sets and preorders.
 
 ## Main results
 
@@ -28,16 +28,11 @@ and a union of families gives the meet.
 * `Preorder.ofLowerSets_insert`: adding a set meets the ordering with that of the set.
 * `Preorder.ofLowerSets_latticeClosure`: closing a family under finite unions and intersections
   does not change its ordering.
-
-## References
-
-* [kratzer-1981]
-* [lewis-1981]
 -/
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Preorder
 
@@ -123,7 +118,7 @@ between families of sets and preorders: a preorder refines `≤[A]` just in case
 is one of its lower sets, and every preorder is induced by its own lower sets. Both maps reverse
 inclusion, so it is stated into the dual order. Its closure operator sends `A` to
 `(≤[A]).lowerSets`, the largest family inducing the ordering of `A`. -/
-protected def PremiseOrdering.gi {α : Type*} :
+def Preorder.giOfLowerSets {α : Type*} :
     GaloisInsertion (fun A : Set (Set α) ↦ OrderDual.toDual (≤[A]))
       (fun p ↦ (OrderDual.ofDual p).lowerSets) :=
   GaloisConnection.toGaloisInsertion (fun _ _ ↦ Preorder.le_ofLowerSets_iff)
@@ -135,7 +130,7 @@ variable {α : Type*} {A B : Set (Set α)}
 
 /-- More sets give a finer ordering. -/
 theorem ofLowerSets_anti : Antitone (ofLowerSets (α := α)) :=
-  fun _ _ h ↦ PremiseOrdering.gi.gc.monotone_l h
+  fun _ _ h ↦ giOfLowerSets.gc.monotone_l h
 
 /-- A family of sets nested by inclusion induces a total ordering. -/
 theorem total_ofLowerSets (h : IsChain (· ⊆ ·) A) : Std.Total (≤[A]).le where
@@ -146,11 +141,11 @@ theorem total_ofLowerSets (h : IsChain (· ⊆ ·) A) : Std.Total (≤[A]).le wh
 
 /-- No sets give the ordering relating every two points. -/
 @[simp] theorem ofLowerSets_empty : ≤[(∅ : Set (Set α))] = ⊤ :=
-  congrArg OrderDual.ofDual (PremiseOrdering.gi (α := α)).gc.l_bot
+  congrArg OrderDual.ofDual (giOfLowerSets (α := α)).gc.l_bot
 
 /-- The ordering of a union of families is the meet of their orderings. -/
 theorem ofLowerSets_union (A B : Set (Set α)) : ≤[A ∪ B] = ≤[A] ⊓ ≤[B] :=
-  congrArg OrderDual.ofDual (PremiseOrdering.gi.gc.l_sup (a₁ := A) (a₂ := B))
+  congrArg OrderDual.ofDual (giOfLowerSets.gc.l_sup (a₁ := A) (a₂ := B))
 
 /-- Adding a set meets the ordering with the ordering of that set. -/
 theorem ofLowerSets_insert (s : Set α) (A : Set (Set α)) :

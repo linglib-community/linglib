@@ -47,7 +47,7 @@ premise or two.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Kratzer1977
 

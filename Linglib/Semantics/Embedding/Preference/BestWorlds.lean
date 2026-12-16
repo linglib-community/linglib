@@ -59,7 +59,7 @@ Civic case; the replacement is `VonFintel1999.gladBetter`.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Desire.BestWorlds
 

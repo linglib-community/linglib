@@ -40,7 +40,7 @@ assertor's evidence leaving both open and the participant knowing the actual one
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Rudin2025a
 

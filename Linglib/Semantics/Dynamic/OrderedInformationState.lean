@@ -46,7 +46,7 @@ coreference of Groenendijk, Stokhof and Veltman.
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace DynamicSemantics
 

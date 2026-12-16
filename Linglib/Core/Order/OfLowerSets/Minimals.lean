@@ -13,16 +13,11 @@ the set is.
 
 * `Preorder.minimals_ofLowerSets_eq`: the minimal points are those in every member of `A`, when
   some point is.
-
-## References
-
-* [kratzer-1981]
-* [lewis-1981]
 -/
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Preorder
 

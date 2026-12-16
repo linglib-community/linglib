@@ -50,7 +50,7 @@ alone, inside which the progressive over a totally realistic base falls
 
 @[expose] public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Portner1998
 

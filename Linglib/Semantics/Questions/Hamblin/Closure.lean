@@ -35,7 +35,7 @@ strongest true answer is the conjunction of its true members. See
 
 public section
 
-open scoped PremiseOrdering
+open scoped Preorder
 open Preorder (latticeClosure_subset_lowerSets)
 
 namespace Question

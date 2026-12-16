@@ -14,8 +14,8 @@ in the same members, and the complements of the members induce the reverse order
 ## Main definitions
 
 * `Preorder.ofCriterion`: the ordering of a single predicate.
-* `Preorder.ofLowerSets`, with notation `≤[A]`, `w ≤[A] z`, `w <[A] z` in the scope
-  `PremiseOrdering`: the ordering a family of sets induces.
+* `Preorder.ofLowerSets`, with notation `≤[A]`, `a ≤[A] b`, `a <[A] b` in the scope `Preorder`: the
+  ordering a family of sets induces.
 
 ## Main results
 
@@ -30,11 +30,6 @@ in the same members, and the complements of the members induce the reverse order
 dual of the sets of members. Its unfolded condition `∀ s ∈ A, b ∈ s → a ∈ s` is
 `Preorder.ofLowerSets_le_iff`. The same relation is mathlib's specialization in the topology
 `A` generates; the order-theoretic form is used so that no topology is imported.
-
-## References
-
-* [kratzer-1981]
-* [lewis-1981]
 -/
 
 @[expose] public section
@@ -50,20 +45,18 @@ containing `b` contains `a`. -/
 
 end Preorder
 
-/-- `≤[A]` is the ordering a family `A` of propositions induces on the worlds, ranking `w` below
-`z` when every proposition of `A` true at `z` is true at `w`. -/
-scoped[PremiseOrdering] notation "≤[" A "]" => Preorder.ofLowerSets A
+/-- `≤[A]` is the ordering the family `A` of sets induces. -/
+scoped[Preorder] notation "≤[" A "]" => Preorder.ofLowerSets A
 
-/-- `w ≤[A] z` says that `w` is at least as good as `z` under the premise set `A`, verifying every
-premise of `A` that `z` verifies. -/
-scoped[PremiseOrdering] notation:50 w " ≤[" A "] " z =>
-  @LE.le _ (@Preorder.toLE _ (Preorder.ofLowerSets A)) w z
+/-- `a ≤[A] b` says that `a` lies in every member of `A` that `b` lies in. -/
+scoped[Preorder] notation:50 a " ≤[" A "] " b =>
+  @LE.le _ (@Preorder.toLE _ (Preorder.ofLowerSets A)) a b
 
-/-- `w <[A] z` says that `w` is strictly better than `z` under the premise set `A`. -/
-scoped[PremiseOrdering] notation:50 w " <[" A "] " z =>
-  @LT.lt _ (@Preorder.toLT _ (Preorder.ofLowerSets A)) w z
+/-- `a <[A] b` says that `a` lies in every member of `A` that `b` lies in, and not conversely. -/
+scoped[Preorder] notation:50 a " <[" A "] " b =>
+  @LT.lt _ (@Preorder.toLT _ (Preorder.ofLowerSets A)) a b
 
-open scoped PremiseOrdering
+open scoped Preorder
 
 namespace Preorder
 
