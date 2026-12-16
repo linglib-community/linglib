@@ -1,0 +1,553 @@
+{
+  "meta": {
+    "bibkey": "sassoon-2012",
+    "method": "experiment",
+    "description": "An acceptability survey of 30 English gradable adjectives, 14 relative and 16 absolute, with 25 native speakers. Each adjective occurs in six contexts, with the modifiers *slightly*, *completely*, *extremely* and *rarely* and in small clauses under *saw* and *consider*. Participants rated passages from 1 (makes no sense) to 7 (makes complete sense), in two lists of 60 target items and 40 fillers. The groups of adjectives were fixed before the survey, by intuitions on the endpoints of the scale and by inference tests for the standard. The last column of Table 2, headed max(comp, slight), and the Mann-Whitney tests and correlations in the text are not recorded.",
+    "rawData": []
+  },
+  "types": [
+    {
+      "name": "Group",
+      "doc": "The groups of adjectives by type of scale and of standard.",
+      "levels": [
+        {
+          "name": "upperClosedTotal",
+          "label": "Upper Closed Total",
+          "doc": "a maximum on the scale, taken as the standard"
+        },
+        {
+          "name": "doublyClosedTotal",
+          "label": "Doubly Closed Total",
+          "doc": "both endpoints, with the maximum as the standard"
+        },
+        {
+          "name": "doublyClosedPartial",
+          "label": "Doubly Closed Partial",
+          "doc": "both endpoints, with the minimum as the standard"
+        },
+        {
+          "name": "lowerClosedPartial",
+          "label": "Lower Closed Partial",
+          "doc": "a minimum on the scale, taken as the standard"
+        },
+        {
+          "name": "relative",
+          "label": "Relative",
+          "doc": "a standard the context supplies"
+        }
+      ]
+    },
+    {
+      "name": "Item",
+      "doc": "The adjectives of the survey.",
+      "levels": [
+        {
+          "name": "healthy",
+          "label": "healthy",
+          "doc": "*the N is healthy*"
+        },
+        {
+          "name": "dry",
+          "label": "dry",
+          "doc": "*the N is dry*"
+        },
+        {
+          "name": "clean",
+          "label": "clean",
+          "doc": "*the N is clean*"
+        },
+        {
+          "name": "calm",
+          "label": "calm",
+          "doc": "*the N is calm*"
+        },
+        {
+          "name": "empty",
+          "label": "empty",
+          "doc": "*the N is empty*"
+        },
+        {
+          "name": "full",
+          "label": "full",
+          "doc": "*the N is full*"
+        },
+        {
+          "name": "closed",
+          "label": "closed",
+          "doc": "*the N is closed*"
+        },
+        {
+          "name": "opaque",
+          "label": "opaque",
+          "doc": "*the N is opaque*"
+        },
+        {
+          "name": "openAdj",
+          "label": "open",
+          "doc": "*the N is open*"
+        },
+        {
+          "name": "transparent",
+          "label": "transparent",
+          "doc": "*the N is transparent*"
+        },
+        {
+          "name": "sick",
+          "label": "sick",
+          "doc": "*the N is sick*"
+        },
+        {
+          "name": "wet",
+          "label": "wet",
+          "doc": "*the N is wet*"
+        },
+        {
+          "name": "dirty",
+          "label": "dirty",
+          "doc": "*the N is dirty*"
+        },
+        {
+          "name": "nervous",
+          "label": "nervous",
+          "doc": "*the N is nervous*"
+        },
+        {
+          "name": "late",
+          "label": "late",
+          "doc": "*the N is late*"
+        },
+        {
+          "name": "early",
+          "label": "early",
+          "doc": "*the N is early*"
+        },
+        {
+          "name": "long",
+          "label": "long",
+          "doc": "*the N is long*"
+        },
+        {
+          "name": "short",
+          "label": "short",
+          "doc": "*the N is short*"
+        },
+        {
+          "name": "small",
+          "label": "small",
+          "doc": "*the N is small*"
+        },
+        {
+          "name": "narrow",
+          "label": "narrow",
+          "doc": "*the N is narrow*"
+        },
+        {
+          "name": "shallow",
+          "label": "shallow",
+          "doc": "*the N is shallow*"
+        },
+        {
+          "name": "ugly",
+          "label": "ugly",
+          "doc": "*the N is ugly*"
+        },
+        {
+          "name": "inexpensive",
+          "label": "inexpensive",
+          "doc": "*the N is inexpensive*"
+        },
+        {
+          "name": "young",
+          "label": "young",
+          "doc": "*the N is young*"
+        },
+        {
+          "name": "tall",
+          "label": "tall",
+          "doc": "*the N is tall*"
+        },
+        {
+          "name": "wide",
+          "label": "wide",
+          "doc": "*the N is wide*"
+        },
+        {
+          "name": "deep",
+          "label": "deep",
+          "doc": "*the N is deep*"
+        },
+        {
+          "name": "beautiful",
+          "label": "beautiful",
+          "doc": "*the N is beautiful*"
+        },
+        {
+          "name": "expensive",
+          "label": "expensive",
+          "doc": "*the N is expensive*"
+        },
+        {
+          "name": "old",
+          "label": "old",
+          "doc": "*the N is old*"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "median",
+      "structure": "Median",
+      "doc": "the median acceptability rating of an adjective in each context.",
+      "locator": "Table 2, p. 174",
+      "verified": "page-image",
+      "key": [
+        "item"
+      ],
+      "columns": [
+        {
+          "name": "item",
+          "type": "Item",
+          "doc": "The adjective."
+        },
+        {
+          "name": "group",
+          "type": "Group",
+          "doc": "The group of the adjective."
+        },
+        {
+          "name": "slightly",
+          "type": "decimal",
+          "doc": "The median with *slightly*, as *the floor is slightly dirty*."
+        },
+        {
+          "name": "completely",
+          "type": "decimal",
+          "doc": "The median with *completely*."
+        },
+        {
+          "name": "extremely",
+          "type": "decimal",
+          "doc": "The median with *extremely*, a filler."
+        },
+        {
+          "name": "rarely",
+          "type": "decimal",
+          "doc": "The median with *rarely*, as *the floor is rarely dirty*."
+        },
+        {
+          "name": "saw",
+          "type": "decimal",
+          "doc": "The median in a small clause under *saw*, as *we also saw the floor dirty*."
+        },
+        {
+          "name": "considers",
+          "type": "decimal",
+          "doc": "The median in a small clause under *consider*, a filler."
+        }
+      ],
+      "rows": [
+        {
+          "item": "healthy",
+          "group": "Upper Closed Total",
+          "slightly": "3",
+          "completely": "7",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "6",
+          "considers": "7"
+        },
+        {
+          "item": "dry",
+          "group": "Upper Closed Total",
+          "slightly": "3.5",
+          "completely": "7",
+          "extremely": "6",
+          "rarely": "7",
+          "saw": "5",
+          "considers": "5"
+        },
+        {
+          "item": "clean",
+          "group": "Upper Closed Total",
+          "slightly": "2",
+          "completely": "7",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "2",
+          "considers": "6.5"
+        },
+        {
+          "item": "calm",
+          "group": "Upper Closed Total",
+          "slightly": "3",
+          "completely": "7",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "3",
+          "considers": "6.5"
+        },
+        {
+          "item": "empty",
+          "group": "Doubly Closed Total",
+          "slightly": "2",
+          "completely": "7",
+          "extremely": "3",
+          "rarely": "7",
+          "saw": "5",
+          "considers": "5"
+        },
+        {
+          "item": "full",
+          "group": "Doubly Closed Total",
+          "slightly": "5",
+          "completely": "7",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "3",
+          "considers": "6"
+        },
+        {
+          "item": "closed",
+          "group": "Doubly Closed Total",
+          "slightly": "4.5",
+          "completely": "7",
+          "extremely": "1",
+          "rarely": "7",
+          "saw": "7",
+          "considers": "3"
+        },
+        {
+          "item": "opaque",
+          "group": "Doubly Closed Total",
+          "slightly": "5",
+          "completely": "6.5",
+          "extremely": "6",
+          "rarely": "3",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "open",
+          "group": "Doubly Closed Partial",
+          "slightly": "7",
+          "completely": "7",
+          "extremely": "3.5",
+          "rarely": "7",
+          "saw": "6.5",
+          "considers": "4"
+        },
+        {
+          "item": "transparent",
+          "group": "Doubly Closed Partial",
+          "slightly": "6",
+          "completely": "7",
+          "extremely": "4",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "6"
+        },
+        {
+          "item": "sick",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "2",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "5",
+          "considers": "5"
+        },
+        {
+          "item": "wet",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "6.5",
+          "extremely": "6.5",
+          "rarely": "7",
+          "saw": "5.5",
+          "considers": "6"
+        },
+        {
+          "item": "dirty",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "5.5",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "4",
+          "considers": "7"
+        },
+        {
+          "item": "nervous",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "4",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "late",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "2.5",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "3",
+          "considers": "3"
+        },
+        {
+          "item": "early",
+          "group": "Lower Closed Partial",
+          "slightly": "7",
+          "completely": "1",
+          "extremely": "7",
+          "rarely": "7",
+          "saw": "2",
+          "considers": "5"
+        },
+        {
+          "item": "long",
+          "group": "Relative",
+          "slightly": "4",
+          "completely": "1",
+          "extremely": "7",
+          "rarely": "2",
+          "saw": "2",
+          "considers": "7"
+        },
+        {
+          "item": "short",
+          "group": "Relative",
+          "slightly": "6",
+          "completely": "1",
+          "extremely": "7",
+          "rarely": "1.5",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "small",
+          "group": "Relative",
+          "slightly": "7",
+          "completely": "3",
+          "extremely": "7",
+          "rarely": "2",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "narrow",
+          "group": "Relative",
+          "slightly": "5",
+          "completely": "4",
+          "extremely": "7",
+          "rarely": "4",
+          "saw": "1",
+          "considers": "6"
+        },
+        {
+          "item": "shallow",
+          "group": "Relative",
+          "slightly": "5",
+          "completely": "4.5",
+          "extremely": "7",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "ugly",
+          "group": "Relative",
+          "slightly": "2",
+          "completely": "3",
+          "extremely": "6.5",
+          "rarely": "3",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "inexpensive",
+          "group": "Relative",
+          "slightly": "2",
+          "completely": "2",
+          "extremely": "6",
+          "rarely": "2",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "young",
+          "group": "Relative",
+          "slightly": "5",
+          "completely": "2",
+          "extremely": "7",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "6"
+        },
+        {
+          "item": "tall",
+          "group": "Relative",
+          "slightly": "6",
+          "completely": "1.5",
+          "extremely": "7",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "6"
+        },
+        {
+          "item": "wide",
+          "group": "Relative",
+          "slightly": "4",
+          "completely": "3",
+          "extremely": "7",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "6.5"
+        },
+        {
+          "item": "deep",
+          "group": "Relative",
+          "slightly": "3.5",
+          "completely": "3",
+          "extremely": "7",
+          "rarely": "3",
+          "saw": "1.5",
+          "considers": "6"
+        },
+        {
+          "item": "beautiful",
+          "group": "Relative",
+          "slightly": "1.5",
+          "completely": "3",
+          "extremely": "7",
+          "rarely": "2",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "expensive",
+          "group": "Relative",
+          "slightly": "7",
+          "completely": "2",
+          "extremely": "7",
+          "rarely": "4.5",
+          "saw": "1",
+          "considers": "7"
+        },
+        {
+          "item": "old",
+          "group": "Relative",
+          "slightly": "5",
+          "completely": "2",
+          "extremely": "7",
+          "rarely": "1",
+          "saw": "1",
+          "considers": "6"
+        }
+      ]
+    }
+  ]
+}
