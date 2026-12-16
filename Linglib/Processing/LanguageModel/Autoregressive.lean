@@ -6,19 +6,19 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.Surprisal
+public import Linglib.Core.MeasureTheory.Constructions.List
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Core.Probability.Kernel.Continuation
 public import Mathlib.Probability.Kernel.Composition.MapComap
 
 /-!
 # Autoregressive sequence models
 
 An autoregressive sequence model over an alphabet `α` gives, after every prefix, a distribution
-over the next symbol or the end of the string, `none` [du-etal-2023]. The probability that a
-string begins with a prefix is the product of the conditional probabilities along it
-(`condPrefixProb_eq_prod`), and the probability of the string itself multiplies in the probability of
-ending after it. Prefixes act on
-a model by starting it after the prefix (`after_after`).
+over the next symbol or the end of the string, `none`. The probability that a string begins with a
+prefix is the product of the conditional probabilities along it, and the probability of the string
+itself multiplies in the probability of ending after it. Prefixes act on a model by starting it
+after the prefix, and the part of the string law carried by the strings extending a prefix is the
+string law of the model after it, scaled by the probability of the prefix.
 
 ## Main definitions
 
@@ -27,6 +27,15 @@ a model by starting it after the prefix (`after_after`).
   begins with a string, that a string begins with a prefix, and of a string itself.
 * `stringMeasure`: the law of the generated string.
 * `after`: the model after a context.
+
+## Main results
+
+* `AutoregressiveSequenceModel.condPrefixProb_eq_prod`: the conditional prefix probability is the
+  product of the conditional probabilities of the symbols.
+* `AutoregressiveSequenceModel.after_after`: the model after `c` and then after `c'` is the model
+  after `c ++ c'`.
+* `AutoregressiveSequenceModel.comap_append_left_stringMeasure`: the pullback of the string law
+  along `x ++ ·` is the string law of the model after `x`, scaled by the prefix probability of `x`.
 
 ## Implementation notes
 
@@ -224,18 +233,27 @@ theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : Lis
   | nil => simp
   | cons a x ih => exact mul_ne_zero (h c a) (ih _)
 
+/-- The pullback of the string law along `x ++ ·` is the string law of the model after `x`, scaled
+by the prefix probability of `x`. -/
+theorem comap_append_left_stringMeasure (x : List α) :
+    M.stringMeasure.comap (x ++ ·) = M.prefixProb x • (M.after x).stringMeasure := by
+  classical
+  ext s
+  have hind (N : AutoregressiveSequenceModel α) (t : Set (List α)) :
+      N.stringMeasure t = ∑' y, t.indicator N.stringProb y := by
+    simp [stringMeasure, Measure.sum_apply _ .of_discrete, Set.indicator_apply]
+  have hinj := List.append_right_injective x
+  rw [(List.measurableEmbedding_append_left x).comap_apply, smul_apply, hind, hind, smul_eq_mul,
+    ← ENNReal.tsum_mul_left, ← hinj.tsum_eq fun y hy ↦
+      Set.image_subset_range _ _ (Set.mem_of_indicator_ne_zero hy)]
+  refine tsum_congr fun z ↦ ?_
+  simp [Set.indicator_apply, stringProb_append]
+
 /-- The strings extending `x` have total probability the prefix probability of `x` times the
 total probability of the model after `x`. -/
 theorem stringMeasure_cylinder (x : List α) :
     M.stringMeasure x.cylinder = M.prefixProb x * ∑' z, (M.after x).stringProb z := by
-  classical
-  have hind (y : List α) : (M.stringProb y • Measure.dirac y) x.cylinder =
-      x.cylinder.indicator M.stringProb y := by
-    simp [Measure.dirac_apply' _ MeasurableSet.of_discrete, Set.indicator_apply]
-  rw [stringMeasure, Measure.sum_apply _ .of_discrete, tsum_congr hind, ← ENNReal.tsum_mul_left,
-    ← (List.append_right_injective x).tsum_eq (f := x.cylinder.indicator M.stringProb)
-      fun y hy ↦ Set.mem_of_indicator_ne_zero hy]
-  exact tsum_congr fun z ↦ (Set.indicator_of_mem (s := x.cylinder) (x.append_mem_cylinder z)
-    _).trans (M.stringProb_append x z)
+  rw [← Measure.comap_append_left_univ, comap_append_left_stringMeasure, smul_apply,
+    stringMeasure_univ, smul_eq_mul]
 
 end AutoregressiveSequenceModel
