@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Plurality.Algebra
-public import Linglib.Semantics.Plurality.Cumulativity
 public import Linglib.Semantics.Plurality.Reciprocal
 
 /-!
@@ -43,7 +42,7 @@ jointly.
 
 namespace Sternefeld1998
 
-open Mereology Plurality.Cumulativity Reciprocal
+open Mereology Reciprocal
 
 variable {α β : Type*}
 
@@ -76,38 +75,39 @@ variable [DecidableEq α] [DecidableEq β]
 /-! ### Weak distributivity and weak reciprocity -/
 
 -- (2b), (26a)
-theorem cumulation_map_iff (R : α → β → Prop) {A : Finset α} (hA : A.Nonempty) (B : Finset β) :
-    Cumulation (Relation.Map R ({·}) ({·})) A B ↔
+theorem mem_supClosure_image_iff (R : α → β → Prop) {A : Finset α} (hA : A.Nonempty)
+    (B : Finset β) :
+    (A, B) ∈ supClosure (Prod.map ({·}) ({·}) '' {p : α × β | R p.1 p.2}) ↔
       (∀ a ∈ A, ∃ b ∈ B, R a b) ∧ ∀ b ∈ B, ∃ a ∈ A, R a b :=
-  (cumulation_map_singleton R A B).trans (and_iff_right hA)
+  (mem_supClosure_image_singleton_prod _ A B).trans (and_iff_right hA)
 
 /-- Weak reciprocity (6), (26b): the reciprocal NP denotes the others, and non-identity is
-conjoined into the relation before cumulation. -/
+conjoined into the relation before `**` applies. -/
 def WR (R : Finset α → Finset α → Prop) (A : Finset α) : Prop :=
-  Cumulation (fun x y ↦ R x y ∧ x ≠ y) A A
+  (A, A) ∈ supClosure {p : Finset α × Finset α | R p.1 p.2 ∧ p.1 ≠ p.2}
 
 -- (25b), (26b)
 theorem wr_of_weakReciprocity {R : Finset α → Finset α → Prop} {A : Finset α}
     (hA : A.Nonempty) (h : WeakReciprocity (fun a b ↦ R {a} {b}) A) : WR R A := by
-  have := (cumulation_map_singleton (fun a b ↦ R {a} {b} ∧ a ≠ b) A A).2
-    ⟨hA, h⟩
-  refine this.mono ?_
-  rintro x y ⟨a, b, ⟨hab, hne⟩, rfl, rfl⟩
+  refine supClosure_mono ?_
+    ((mem_supClosure_image_iff (fun a b ↦ R {a} {b} ∧ a ≠ b) hA A).2 h)
+  rintro _ ⟨⟨a, b⟩, ⟨hab, hne⟩, rfl⟩
   exact ⟨hab, Finset.singleton_injective.ne hne⟩
 
 -- (26b), (25b)
 theorem wr_map_iff (R : α → α → Prop) {A : Finset α} (hA : A.Nonempty) :
     WR (Relation.Map R ({·}) ({·})) A ↔ WeakReciprocity R A := by
-  have : (fun x y : Finset α ↦ Relation.Map R ({·}) ({·}) x y ∧ x ≠ y) =
-      Relation.Map (fun a b ↦ R a b ∧ a ≠ b) ({·}) ({·}) := by
-    ext x y
+  have : {p : Finset α × Finset α | Relation.Map R ({·}) ({·}) p.1 p.2 ∧ p.1 ≠ p.2} =
+      Prod.map ({·}) ({·}) '' {p : α × α | R p.1 p.2 ∧ p.1 ≠ p.2} := by
+    ext ⟨x, y⟩
     constructor
     · rintro ⟨⟨a, b, hab, rfl, rfl⟩, hne⟩
-      exact ⟨a, b, ⟨hab, Finset.singleton_injective.ne_iff.1 hne⟩, rfl, rfl⟩
-    · rintro ⟨a, b, ⟨hab, hne⟩, rfl, rfl⟩
+      exact ⟨(a, b), ⟨hab, Finset.singleton_injective.ne_iff.1 hne⟩, rfl⟩
+    · rintro ⟨⟨a, b⟩, ⟨hab, hne⟩, h⟩
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
       exact ⟨⟨a, b, hab, rfl, rfl⟩, Finset.singleton_injective.ne hne⟩
-  rw [WR, this, cumulation_map_singleton, and_iff_right hA]
-  rfl
+  rw [WR, this]
+  exact mem_supClosure_image_iff (fun a b ↦ R a b ∧ a ≠ b) hA A
 
 /-! ### Langendoen's model
 
@@ -132,13 +132,13 @@ theorem langendoenModel_ne_map (R : Fin 3 → Fin 3 → Prop) :
 
 -- (26b)
 theorem wr_langendoenModel : WR langendoenModel Finset.univ := by
-  have h₁ : ({0, 1} : Finset (Fin 3)) ⊔ ({2} ⊔ {2}) = Finset.univ := by decide
-  have h₂ : ({2} : Finset (Fin 3)) ⊔ ({0} ⊔ {1}) = Finset.univ := by decide
-  have h := (Cumulation.of_rel (R := fun x y ↦ langendoenModel x y ∧ x ≠ y)
-      (x := {0, 1}) (y := {2}) (by decide)).sup
-    ((Cumulation.of_rel (x := {2}) (y := {0}) (by decide)).sup
-      (Cumulation.of_rel (x := {2}) (y := {1}) (by decide)))
-  simpa only [WR, h₁, h₂] using h
+  have key {x y : Finset (Fin 3)} (h : langendoenModel x y ∧ x ≠ y) :
+      (x, y) ∈ supClosure {p | langendoenModel p.1 p.2 ∧ p.1 ≠ p.2} := subset_supClosure h
+  have h := supClosed_supClosure (key (x := {0, 1}) (y := {2}) (by decide))
+    (supClosed_supClosure (key (x := {2}) (y := {0}) (by decide))
+      (key (x := {2}) (y := {1}) (by decide)))
+  rwa [show ((({0, 1}, {2}) : Finset (Fin 3) × Finset (Fin 3)) ⊔ (({2}, {0}) ⊔ ({2}, {1}))) =
+    (Finset.univ, Finset.univ) by decide] at h
 
 -- (25b)
 theorem not_weakReciprocity_langendoenModel :

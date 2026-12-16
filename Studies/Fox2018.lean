@@ -1,7 +1,9 @@
 module
 
+public import Linglib.Semantics.Exhaustification.Nonmonotonic
 public import Linglib.Semantics.Questions.Hamblin.Closure
 public import Linglib.Semantics.Questions.Hamblin.Degree
+public import Linglib.Semantics.Questions.Hamblin.Matching
 public import Linglib.Semantics.Exhaustification.InnocentInclusion
 public import Studies.Fox2007
 public import Studies.FoxHackl2006
@@ -13,19 +15,17 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Fox (2018): Partition by Exhaustification
 
-Fox derives Dayal's maximality presupposition from a matching condition between a question's
-Hamblin set and the partition it induces on the context set. Each member is exhaustified pointwise:
-Cell Identification asks that every cell be a member's exhaustification and Non-Vacuity that every
-member's exhaustification be a cell, together [that pointwise exhaustification partition the context
-set](##qpm_iff_partitionsBy). With the exhaustification (11), which holds where a member is the
-strongest true one, [Cell Identification is Dayal's presupposition](##cellIdentification_exh_iff),
-while Non-Vacuity [fails on a question with the disjunction of two independent
-members](##not_nonVacuity_exh_of_union), the negative island of higher-order questions. With
-exhaustification as cell identification (32), a question closed under conjunction and its
-disjunctive counterpart identify the same cells by different members, and [the answer operator
-(35) returns several answers for the latter](##not_subsingleton_ans_supClosure_range): mention-some.
-[The judgments of the degree and higher-order questions](##rows_predicted) follow from whether
-their denotations are admissible.
+Fox derives Dayal's maximality presupposition from a matching condition between a question's Hamblin
+set and the partition it induces on the context set. Each member is exhaustified pointwise: Cell
+Identification asks that every cell be a member's exhaustification and Non-Vacuity that every
+member's exhaustification be a cell, together that pointwise exhaustification partition the context
+set. With the exhaustification (11), which holds where a member is the strongest true one, Cell
+Identification is Dayal's presupposition, while Non-Vacuity fails on a question with the disjunction
+of two independent members, the negative island of higher-order questions. With exhaustification as
+cell identification (32), a question closed under conjunction and its disjunctive counterpart
+identify the same cells by different members, and the answer operator (35) returns several answers
+for the latter: mention-some. The judgments of the degree and higher-order questions follow from
+whether their denotations are admissible.
 
 ## Implementation notes
 
@@ -58,96 +58,11 @@ their denotations are admissible.
 namespace Fox2018
 
 open Question Inquisitive Inquisitive.Proposition Exhaustification Set
-open scoped SetRel
+open scoped SetRel PremiseOrdering
 
 variable {W : Type*}
 
-/-! ### Question Partition Matching -/
-
-section Matching
-
-variable (Exh : Set W → Set W) (H : Set (Set W)) (A : Set W)
-
-/-- The contextual partition restricts the strong answers to the context set. -/
-def contextualPartition : Set (Set W) := {C | ∃ w ∈ A, C = strongAnswer H w ∩ A}
-
-/-- Cell Identification holds when every cell of the contextual partition is the
-exhaustification of some member. -/
-def CellIdentification : Prop := ∀ C ∈ contextualPartition H A, ∃ p ∈ H, Exh p ∩ A = C
-
-/-- Non-Vacuity holds when every member exhaustifies to a cell of the contextual partition. -/
-def NonVacuity : Prop := ∀ p ∈ H, ∃ C ∈ contextualPartition H A, Exh p ∩ A = C
-
-/-- Question Partition Matching. -/
-def QPM : Prop := CellIdentification Exh H A ∧ NonVacuity Exh H A
-
-/-- The pointwise exhaustifications partition the context set. -/
-def PartitionsBy : Prop :=
-  (∀ p ∈ H, (Exh p ∩ A).Nonempty) ∧
-    (∀ p ∈ H, ∀ q ∈ H, Exh p ∩ A = Exh q ∩ A ∨ Disjoint (Exh p ∩ A) (Exh q ∩ A)) ∧
-    ∀ w ∈ A, ∃ p ∈ H, w ∈ Exh p
-
-/-- An exhaustifier identifies cells when each of its non-empty values is a strong answer. -/
-def IsCellValued : Prop := ∀ p ∈ H, ∀ w ∈ Exh p, Exh p = strongAnswer H w
-
-variable {Exh H A}
-
-theorem mem_contextualPartition {C : Set W} :
-    C ∈ contextualPartition H A ↔ ∃ w ∈ A, C = strongAnswer H w ∩ A := Iff.rfl
-
-/-- For an exhaustifier whose values are cells, Question Partition Matching (20) is the demand that
-pointwise exhaustification partition the context set, Schwarzschild's restatement (38). -/
-theorem qpm_iff_partitionsBy (h : IsCellValued Exh H) : QPM Exh H A ↔ PartitionsBy Exh H A := by
-  constructor
-  · rintro ⟨hCI, hNV⟩
-    refine ⟨fun p hp ↦ ?_, fun p hp q hq ↦ ?_, fun w hw ↦ ?_⟩
-    · obtain ⟨_, ⟨w, hw, rfl⟩, hpw⟩ := hNV p hp
-      exact ⟨w, by rw [hpw]; exact ⟨self_mem_strongAnswer H w, hw⟩⟩
-    · obtain ⟨_, ⟨w, hw, rfl⟩, hpw⟩ := hNV p hp
-      obtain ⟨_, ⟨v, hv, rfl⟩, hqv⟩ := hNV q hq
-      rw [hpw, hqv]
-      rcases strongAnswer_eq_or_disjoint H w v with heq | hdisj
-      · exact Or.inl (by rw [heq])
-      · exact Or.inr (Disjoint.mono inter_subset_left inter_subset_left hdisj)
-    · obtain ⟨p, hp, hpw⟩ := hCI _ ⟨w, hw, rfl⟩
-      have : w ∈ Exh p ∩ A := by rw [hpw]; exact ⟨self_mem_strongAnswer H w, hw⟩
-      exact ⟨p, hp, this.1⟩
-  · rintro ⟨hne, -, hcov⟩
-    refine ⟨?_, fun p hp ↦ ?_⟩
-    · rintro _ ⟨w, hw, rfl⟩
-      obtain ⟨p, hp, hwp⟩ := hcov w hw
-      exact ⟨p, hp, by rw [h p hp w hwp]⟩
-    · obtain ⟨w, hwp, hwA⟩ := hne p hp
-      exact ⟨_, ⟨w, hwA, rfl⟩, by rw [h p hp w hwp]⟩
-
-end Matching
-
-/-! ### Dayal's presupposition -/
-
-section Dayal
-
-variable {H : Set (Set W)} {A : Set W}
-
-theorem isCellValued_exh : IsCellValued (exh H) H :=
-  fun _ hp w hw ↦ exh_eq_strongAnswer H w ((mem_exh_iff_isStrongestTrueAnswer hp).1 hw)
-
-/-- With the exhaustification (11), Cell Identification (19) is Dayal's presupposition at every
-world of the context set ((12) and its converse). -/
-theorem cellIdentification_exh_iff :
-    CellIdentification (exh H) H A ↔ ∀ w ∈ A, HasStrongestTrueAnswer H w := by
-  rw [forall_hasStrongestTrueAnswer_iff_exh_inter]
-  exact ⟨fun h w hw ↦ h _ ⟨w, hw, rfl⟩, fun h _ ⟨w, hw, hC⟩ ↦ hC ▸ h w hw⟩
-
-theorem nonVacuity_exh_iff :
-    NonVacuity (exh H) H A ↔ ∀ p ∈ H, ∃ w ∈ A, IsStrongestTrueAnswer H w p := by
-  constructor
-  · intro h p hp
-    obtain ⟨_, ⟨w, hw, rfl⟩, hpw⟩ := h p hp
-    have : w ∈ exh H p ∩ A := by rw [hpw]; exact ⟨self_mem_strongAnswer H w, hw⟩
-    exact ⟨w, hw, (mem_exh_iff_isStrongestTrueAnswer hp).1 this.1⟩
-  · intro h p hp
-    obtain ⟨w, hw, hwp⟩ := h p hp
-    exact ⟨_, ⟨w, hw, rfl⟩, by rw [exh_eq_strongAnswer H w hwp]⟩
+/-! ### Singular questions -/
 
 theorem hasStrongestTrueAnswer_range_iff_existsUnique {ι : Type*} {a : ι → Set W}
     (ha : ∀ i j, a i ⊆ a j → i = j) (w : W) :
@@ -156,56 +71,11 @@ theorem hasStrongestTrueAnswer_range_iff_existsUnique {ι : Type*} {a : ι → S
   exact exists_congr fun i ↦ and_congr_right fun _ ↦
     ⟨fun h j hj ↦ (ha _ _ (h j hj)).symm, fun h j hj ↦ by rw [h j hj]⟩
 
-/-! ### Negative islands -/
-
-/-- A question containing the disjunction of two members neither of which entails the other fails
-Non-Vacuity, the negative island of higher-order questions ((26)', (28)). -/
-theorem not_nonVacuity_exh_of_union {q₁ q₂ : Set W} (h₁ : q₁ ∈ H) (h₂ : q₂ ∈ H)
-    (hu : q₁ ∪ q₂ ∈ H) (h₁₂ : ¬ q₁ ⊆ q₂) (h₂₁ : ¬ q₂ ⊆ q₁) : ¬ NonVacuity (exh H) H A := by
-  rw [nonVacuity_exh_iff]
-  intro h
-  obtain ⟨w, -, hw⟩ := h _ hu
-  exact not_dominated_of_isStrongestTrueAnswer hw (dominated_union h₁ h₂ h₁₂ h₂₁)
-
-theorem isStrongestTrueAnswer_box {W' : Type*} {R : SetRel W' W} {p : Set W} (hp : p ∈ H)
-    {x : W'} (hx : ∀ v, x ~[R] v ↔ v ∈ p) : IsStrongestTrueAnswer (box H R) x (R.core p) := by
-  refine ⟨⟨⟨p, hp, rfl⟩, fun v hv ↦ (hx v).1 hv⟩, ?_⟩
-  rintro _ ⟨⟨q, -, rfl⟩, hxq⟩ y hy v hyv
-  exact hxq ((hx v).2 (hy hyv))
-
-theorem nonVacuity_box {W' : Type*} {R : SetRel W' W} {A : Set W'}
-    (h : ∀ p ∈ H, ∃ x ∈ A, ∀ v, x ~[R] v ↔ v ∈ p) :
-    NonVacuity (exh (box H R)) (box H R) A := by
-  rw [nonVacuity_exh_iff]
-  rintro _ ⟨p, hp, rfl⟩
-  obtain ⟨x, hx, hxp⟩ := h p hp
-  exact ⟨x, hx, isStrongestTrueAnswer_box hp hxp⟩
-
-end Dayal
-
 /-! ### Exhaustivity as cell identification -/
 
 section Cell
 
 variable {H : Set (Set W)}
-
-theorem cell_eq_strongAnswer {p : Set W} (hp : p ∈ H) {w : W} (hw : w ∈ cell H p) :
-    cell H p = strongAnswer H w := by
-  ext v
-  rw [mem_strongAnswer]
-  constructor
-  · intro hv q hq
-    by_cases hIE : q ∈ IE H p
-    · exact ⟨fun hwq ↦ (hw.2.1 q hIE hwq).elim, fun hvq ↦ (hv.2.1 q hIE hvq).elim⟩
-    · exact ⟨fun _ ↦ hv.2.2 q hq hIE, fun _ ↦ hw.2.2 q hq hIE⟩
-  · intro hv
-    exact ⟨(hv p hp).1 hw.1, fun q hIE hvq ↦ hw.2.1 q hIE ((hv q hIE.1).2 hvq),
-      fun r hr hnr ↦ (hv r hr).1 (hw.2.2 r hr hnr)⟩
-
-theorem isCellValued_cell : IsCellValued (cell H) H := fun _ hp _ hw ↦ cell_eq_strongAnswer hp hw
-
-theorem qpm_cell_iff_partitionsBy {A : Set W} : QPM (cell H) H A ↔ PartitionsBy (cell H) H A :=
-  qpm_iff_partitionsBy isCellValued_cell
 
 theorem cell_diamond {w s n e : Set W} (h : Fox2007.IsDiamond w s n e) :
     cell {w, s, n, e} w = (s ∩ n) \ e := by
@@ -269,30 +139,16 @@ theorem strongAnswer_supClosure_range_eq {T : Finset ι} {w : W} (hw : atoms w =
   rw [strongAnswer_eq_cell, Setoid.ofProps_supClosure, Setoid.ofProps_range, Setoid.mem_cell,
     Setoid.ker_def, hw, mem_atomCell]
 
-theorem sep_infClosure_range_subset_iff {u v : W} :
-    (u ≤ₐ[infClosure (range a)] v) ↔
-      atoms u ⊆ atoms v := by
-  constructor
-  · intro h i hi
-    exact mem_satisfied_iff.2
-      (h ⟨subset_infClosure (mem_range_self i), mem_satisfied_iff.1 hi⟩).2
-  · rintro h q ⟨hq, hu⟩
-    refine ⟨hq, ?_⟩
-    obtain ⟨S, -, rfl⟩ := mem_infClosure_range.1 hq
-    exact mem_biInter_iff_subset.2 ((mem_biInter_iff_subset.1 hu).trans h)
-
-theorem sep_supClosure_range_subset_iff {u v : W} :
-    (u ≤ₐ[supClosure (range a)] v) ↔
-      atoms u ⊆ atoms v := by
-  constructor
-  · intro h i hi
-    exact mem_satisfied_iff.2
-      (h ⟨subset_supClosure (mem_range_self i), mem_satisfied_iff.1 hi⟩).2
-  · rintro h q ⟨hq, hu⟩
-    refine ⟨hq, ?_⟩
-    obtain ⟨S, -, rfl⟩ := mem_supClosure_range.1 hq
-    obtain ⟨i, hi, hui⟩ := mem_iUnion₂.1 hu
-    exact mem_biUnion hi (mem_satisfied_iff.1 (h (mem_satisfied_iff.2 hui)))
+/-- The disjunctions of the atoms order the worlds as the atoms do, by inclusion of the atoms true
+there. -/
+theorem altLE_supClosure_range_iff {u v : W} :
+    (u ≤ₐ[supClosure (range a)] v) ↔ atoms u ⊆ atoms v := by
+  have h : ≤[supClosure (range a)] = ≤[range a] :=
+    le_antisymm (Preorder.ofLowerSets_anti subset_supClosure)
+      ((Preorder.ofLowerSets_latticeClosure _).ge.trans (Preorder.ofLowerSets_anti
+        (supClosure_min subset_latticeClosure isSublattice_latticeClosure.supClosed)))
+  rw [le_iff_ofLowerSets_le, h, Preorder.ofLowerSets_le_iff, forall_mem_range]
+  simp only [subset_def, mem_satisfied_iff]
 
 variable (hrich : Rich a)
 include hrich
@@ -354,23 +210,23 @@ theorem mem_exhMW_supClosure_range_iff {T : Finset ι} {u : W} :
   · rintro ⟨hu, hmin⟩
     obtain ⟨i, hi, hui⟩ := mem_iUnion₂.1 hu
     obtain ⟨v, hv⟩ := hrich ({i} : Finset ι)
-    have hvu := (sep_supClosure_range_subset_iff (u := v) (v := u)).2 (by
+    have hvu := (altLE_supClosure_range_iff (u := v) (v := u)).2 (by
       rw [hv, Finset.coe_singleton]
       exact singleton_subset_iff.2 (mem_satisfied_iff.2 hui))
     have huv := hmin (mem_biUnion hi (hsing hv)) hvu
     refine ⟨i, hi, subset_antisymm ?_ ?_⟩
     · rw [← hv]
-      exact sep_supClosure_range_subset_iff.1 huv
+      exact altLE_supClosure_range_iff.1 huv
     · rw [Finset.coe_singleton]
       exact singleton_subset_iff.2 (mem_satisfied_iff.2 hui)
   · rintro ⟨i, hi, hu⟩
     refine ⟨mem_biUnion hi (hsing hu), fun v hv hvu ↦ ?_⟩
     obtain ⟨j, -, hvj⟩ := mem_iUnion₂.1 hv
     have hj : j ∈ atoms v := mem_satisfied_iff.2 hvj
-    have hji : j ∈ atoms u := sep_supClosure_range_subset_iff.1 hvu hj
+    have hji : j ∈ atoms u := altLE_supClosure_range_iff.1 hvu hj
     rw [hu, Finset.coe_singleton, mem_singleton_iff] at hji
     subst hji
-    refine sep_supClosure_range_subset_iff.2 ?_
+    refine altLE_supClosure_range_iff.2 ?_
     rw [hu, Finset.coe_singleton]
     exact singleton_subset_iff.2 hj
 
@@ -503,7 +359,8 @@ higher-order question of Spector's fragments quantifies over Fox's type shift of
 section Data
 
 /-- A question is admissible when some nonempty context set meets Question Partition Matching. -/
-def Admissible {W : Type*} (H : Set (Set W)) : Prop := ∃ A : Set W, A.Nonempty ∧ QPM (exh H) H A
+def Admissible {W : Type*} (H : Set (Set W)) : Prop :=
+  ∃ A : Set W, A.Nonempty ∧ PartitionMatching (exh H) H A
 
 /-- A world seen through its modal base: the possibilities the base allows. -/
 abbrev modalBase (S : Type*) : SetRel (Set S) S := {p | p.2 ∈ p.1}
@@ -512,13 +369,14 @@ abbrev modalBase (S : Type*) : SetRel (Set S) S := {p | p.2 ∈ p.1}
 -- are its members
 theorem admissible_box {S : Type*} {H : Set (Set S)} (hH : H.Nonempty) :
     Admissible (box H (modalBase S)) :=
-  ⟨H, hH, cellIdentification_exh_iff.2 fun _ hx ↦ ⟨_, isStrongestTrueAnswer_box hx fun _ ↦ .rfl⟩,
-    nonVacuity_box fun p hp ↦ ⟨p, hp, fun _ ↦ .rfl⟩⟩
+  ⟨H, hH, partitionMatching_iff.2 ⟨cellIdentification_exh_iff.2 fun _ hx ↦
+      ⟨_, isStrongestTrueAnswer_box hx fun _ ↦ .rfl⟩,
+    nonVacuity_box fun p hp ↦ ⟨p, hp, fun _ ↦ .rfl⟩⟩⟩
 
 -- (26), (28): a question with the disjunction of two independent members is inadmissible
 theorem not_admissible_of_union {W : Type*} {H : Set (Set W)} {q₁ q₂ : Set W} (h₁ : q₁ ∈ H)
     (h₂ : q₂ ∈ H) (hu : q₁ ∪ q₂ ∈ H) (h₁₂ : ¬ q₁ ⊆ q₂) (h₂₁ : ¬ q₂ ⊆ q₁) : ¬ Admissible H :=
-  fun ⟨_, _, _, hNV⟩ ↦ not_nonVacuity_exh_of_union h₁ h₂ hu h₁₂ h₂₁ hNV
+  fun ⟨_, _, h⟩ ↦ not_nonVacuity_exh_of_union h₁ h₂ hu h₁₂ h₂₁ (partitionMatching_iff.1 h).2
 
 variable {D : Type*} [LinearOrder D]
 
@@ -527,13 +385,14 @@ theorem isStrongestTrueAnswer_Ici (w : D) : IsStrongestTrueAnswer (range Ici) w 
 
 -- (16a), (17a), (18a)
 theorem admissible_Ici [Nonempty D] : Admissible (range Ici : Set (Set D)) :=
-  ⟨univ, univ_nonempty, cellIdentification_exh_iff.2 fun w _ ↦ ⟨_, isStrongestTrueAnswer_Ici w⟩,
-    nonVacuity_exh_iff.2 fun _ ⟨d, hd⟩ ↦ ⟨d, mem_univ d, hd ▸ isStrongestTrueAnswer_Ici d⟩⟩
+  ⟨univ, univ_nonempty, partitionMatching_iff.2
+    ⟨cellIdentification_exh_iff.2 fun w _ ↦ ⟨_, isStrongestTrueAnswer_Ici w⟩,
+      nonVacuity_exh_iff.2 fun _ ⟨d, hd⟩ ↦ ⟨d, mem_univ d, hd ▸ isStrongestTrueAnswer_Ici d⟩⟩⟩
 
 -- (16b), (17b), (18b): on a dense scale the negative degree question is inadmissible
 theorem not_admissible_Iio [DenselyOrdered D] : ¬ Admissible (range Iio : Set (Set D)) :=
-  fun ⟨_, ⟨w, hw⟩, hCI, _⟩ ↦ FoxHackl2006.negation_not_hasStrongestTrueAnswer id
-    Function.surjective_id w (cellIdentification_exh_iff.1 hCI w hw)
+  fun ⟨_, ⟨w, hw⟩, h⟩ ↦ FoxHackl2006.negation_not_hasStrongestTrueAnswer id
+    Function.surjective_id w (cellIdentification_exh_iff.1 (partitionMatching_iff.1 h).1 w hw)
 
 variable {ι : Type*}
 

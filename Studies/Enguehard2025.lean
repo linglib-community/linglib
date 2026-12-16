@@ -1,6 +1,6 @@
 module
 
-public import Studies.Fox2018
+public import Linglib.Semantics.Questions.Hamblin.Matching
 public import Linglib.Semantics.Questions.Hamblin.Topology
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.QuantityInvariant
@@ -56,8 +56,8 @@ of a non-atomic message does not depend on the prior.
 * The paper compares strong stability with the condition of a 2020 manuscript of Fox's, that
   exhaustification yield exactly the induced partition rather than contain it. Fox's 2018 paper
   states the same condition, Question Partition Matching, so the comparison runs through
-  `Fox2018.QPM`, taken with the basic exhaustifier: under it the monotone propositions over two
-  atoms are strongly stable and do not satisfy the matching condition.
+  `Question.PartitionMatching`, taken with the basic exhaustifier: under it the monotone
+  propositions over two atoms are strongly stable and do not satisfy the matching condition.
 * A symmetric proposition is one that, read as a quantifier over the atoms, is
   `Quantifier.QuantityInvariant`, Mostowski's invariance and the counterpart of Keenan and Stavi's
   logicality for one argument. A projectively symmetric one lives on a set of atoms and is
@@ -98,7 +98,7 @@ of a non-atomic message does not depend on the prior.
 
 namespace Enguehard2025
 
-open Question Inquisitive Inquisitive.Proposition Exhaustification Set Quantifier
+open Question Exhaustification Set Quantifier
 open scoped PremiseOrdering
 
 variable {W ι : Type*}
@@ -423,13 +423,15 @@ theorem bilaterallyStronglyStable_isUpperSet {P : Type*} [Preorder P] :
 
 -- fn. 24: the monotone propositions over two atoms fail [fox-2018]'s matching condition, since the
 -- dominated `p ∨ q` exhaustifies to no cell
-theorem not_qpm_isUpperSet :
-    ¬ Fox2018.QPM (exh {φ : Set (Set (Fin 2)) | IsUpperSet φ}) {φ | IsUpperSet φ} univ := by
+theorem not_partitionMatching_isUpperSet :
+    ¬ PartitionMatching (exh {φ : Set (Set (Fin 2)) | IsUpperSet φ})
+      {φ | IsUpperSet φ} univ := by
   have hup : ∀ i : Fin 2, IsUpperSet {I : Set (Fin 2) | i ∈ I} := fun _ _ _ hIJ h ↦ hIJ h
-  exact fun h ↦ Fox2018.not_nonVacuity_exh_of_union (H := {φ | IsUpperSet φ})
+  exact fun h ↦ not_nonVacuity_exh_of_union (H := {φ | IsUpperSet φ})
     (q₁ := {I | 0 ∈ I}) (q₂ := {I | 1 ∈ I}) (hup 0) (hup 1) ((hup 0).union (hup 1))
     (fun h ↦ by simpa using h (show ({0} : Set (Fin 2)) ∈ {I | 0 ∈ I} from rfl))
-    (fun h ↦ by simpa using h (show ({1} : Set (Fin 2)) ∈ {I | 1 ∈ I} from rfl)) h.2
+    (fun h ↦ by simpa using h (show ({1} : Set (Fin 2)) ∈ {I | 1 ∈ I} from rfl))
+    (partitionMatching_iff.1 h).2
 
 /-! ### Two atoms -/
 

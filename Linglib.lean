@@ -169,7 +169,6 @@ import Linglib.Semantics.Modification.Basic
 import Linglib.Semantics.Mood.State
 import Linglib.Semantics.Mood.Verbal
 import Linglib.Semantics.Plurality.Algebra
-import Linglib.Semantics.Plurality.Cumulativity
 import Linglib.Semantics.Plurality.Groups
 import Linglib.Semantics.Plurality.Reciprocal
 import Linglib.Semantics.Possession.Quantifier

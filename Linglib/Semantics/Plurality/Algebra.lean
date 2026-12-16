@@ -38,6 +38,8 @@ individuals, `*` reduces to distribution over members.
   singletons, `*` holds of exactly the nonempty subsets, Sternefeld's identification of `*P` with
   `D P` (15), and the full closure `Mereology.fullSupClosure`, Bylinina and Nouwen's `×`, of
   all subsets (`mem_fullSupClosure_image_singleton`).
+* `Mereology.mem_supClosure_image_singleton_prod`: on finite sets of individuals the closure `**`
+  of a relation is coverage in both directions.
 * `Mereology.card_image_fullSupClosure`, `Mereology.card_image_supClosure`: the
   pluralities of `×S` have `0, …, |S|` atoms and those of `*S` have `1, …, |S|`, so only with
   the empty sum does a count's set of degrees reach `0`.
@@ -50,6 +52,7 @@ applies". Here the carrier likewise has a null individual `⊥`, and only `Semil
 `OrderBot E` and `IsAtom` are used; Link's distributive inference also asks that `E` be
 distributive, `IsDistribSemilatticeSup E`. The plural closure `*P` is mathlib's `supClosure` of
 the extension of `P`, which excludes `⊥` unless `P` holds of it, and `×P` adds it whatever `P` is.
+The closure `**R` of a relation is `supClosure` of its extension in the product semilattice.
 Link's materialization is a homomorphism from `E \ {0}`; here it is a `SupHom` on all of `E`.
 Schwarzschild's set-based ontology, where an individual is its singleton and sum is union, is the
 `Finset α` instance, and the full powerset `Set α` is a model of Link's `E`.
@@ -65,6 +68,9 @@ Schwarzschild's set-based ontology, where an individual is its singleton and sum
 * [L. Champollion, *Distributivity in formal semantics* (2019)][champollion-2019]
 * [R. Schwarzschild, *Pluralities* (1996)][schwarzschild-1996]
 * [W. Sternefeld, *Reciprocity and cumulative predication* (1998)][sternefeld-1998]
+* [M. Krifka, *Nominalreferenz und Zeitkonstitution* (1986)][krifka-1986]
+* [S. Beck and U. Sauerland, *Cumulation is needed: A reply to Winter (2000)*
+  (2000)][beck-sauerland-2000]
 * [L. Bylinina and R. Nouwen, *On 'zero' and semantic plurality* (2018)][bylinina-nouwen-2018]
 -/
 
@@ -204,6 +210,46 @@ theorem mem_supClosure_iff_of_subset_range_singleton {s : Set (Finset α)}
     ha ▸ Finset.isAtom_singleton a) (finite_atomsBelow x), atomsBelow_finset, Set.image_subset_iff,
     Finset.bot_eq_empty, Finset.nonempty_iff_ne_empty]
   exact Iff.rfl
+
+/-- `**` of a relation between individuals, taken as singletons, holds of two pluralities just in
+case they are nonempty, each member of the first is related to a member of the second, and each
+member of the second to a member of the first. The closure of a relation under sum
+([krifka-1986], [sternefeld-1998]) is thus coverage in both directions ([beck-sauerland-2000]). -/
+theorem mem_supClosure_image_singleton_prod {β : Type*} [DecidableEq β] (R : Set (α × β))
+    (x : Finset α) (y : Finset β) :
+    (x, y) ∈ supClosure (Prod.map ({·} : α → Finset α) ({·} : β → Finset β) '' R) ↔
+      x.Nonempty ∧ (∀ a ∈ x, ∃ b ∈ y, (a, b) ∈ R) ∧ ∀ b ∈ y, ∃ a ∈ x, (a, b) ∈ R := by
+  classical
+  let f : α × β → Finset α × Finset β := Prod.map ({·}) ({·})
+  have hsup (t : Finset (α × β)) (ht : t.Nonempty) :
+      t.sup' ht f = (t.image Prod.fst, t.image Prod.snd) := by
+    have hle {p} (hp : p ∈ t) := Prod.le_def.1 (Finset.le_sup' f hp)
+    refine le_antisymm (Finset.sup'_le _ _ fun p hp ↦ Prod.le_def.2 ?_) (Prod.le_def.2 ?_)
+    · exact ⟨Finset.singleton_subset_iff.2 (Finset.mem_image_of_mem _ hp),
+        Finset.singleton_subset_iff.2 (Finset.mem_image_of_mem _ hp)⟩
+    · exact ⟨Finset.image_subset_iff.2 fun _ hp ↦ Finset.singleton_subset_iff.1 (hle hp).1,
+        Finset.image_subset_iff.2 fun _ hp ↦ Finset.singleton_subset_iff.1 (hle hp).2⟩
+  rw [mem_supClosure_image]
+  constructor
+  · rintro ⟨t, ht, htR, h⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj ((hsup t ht).symm.trans h)
+    refine ⟨ht.image _, ?_, ?_⟩ <;> simp only [Finset.forall_mem_image] <;> intro p hp
+    exacts [⟨p.2, Finset.mem_image_of_mem _ hp, htR hp⟩,
+      ⟨p.1, Finset.mem_image_of_mem _ hp, htR hp⟩]
+  · rintro ⟨⟨a, ha⟩, hl, hr⟩
+    have hmem {p : α × β} : p ∈ (x ×ˢ y).filter (· ∈ R) ↔ (p.1 ∈ x ∧ p.2 ∈ y) ∧ p ∈ R := by
+      rw [Finset.mem_filter, Finset.mem_product]
+    obtain ⟨b, hb, hab⟩ := hl a ha
+    refine ⟨(x ×ˢ y).filter (· ∈ R), ⟨(a, b), hmem.2 ⟨⟨ha, hb⟩, hab⟩⟩,
+      fun p hp ↦ (hmem.1 hp).2, (hsup _ _).trans (Prod.ext ?_ ?_)⟩
+    · refine Finset.Subset.antisymm (Finset.image_subset_iff.2 fun p hp ↦ (hmem.1 hp).1.1)
+        fun a ha ↦ ?_
+      obtain ⟨b, hb, hab⟩ := hl a ha
+      exact Finset.mem_image.2 ⟨(a, b), hmem.2 ⟨⟨ha, hb⟩, hab⟩, rfl⟩
+    · refine Finset.Subset.antisymm (Finset.image_subset_iff.2 fun p hp ↦ (hmem.1 hp).1.2)
+        fun b hb ↦ ?_
+      obtain ⟨a, ha, hab⟩ := hr b hb
+      exact Finset.mem_image.2 ⟨(a, b), hmem.2 ⟨⟨ha, hb⟩, hab⟩, rfl⟩
 
 /-- `×` of a set of individuals, taken as singletons, holds of exactly its subsets, the empty one
 among them. -/

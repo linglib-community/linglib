@@ -1,7 +1,7 @@
 module
 
 public import Studies.ElliottNicolaeSauerland2022
-public import Studies.Fox2018
+public import Linglib.Semantics.Questions.Hamblin.Matching
 public import Linglib.Data.Examples.AlonsoOvalleRouillard2023
 public import Linglib.Data.Examples.Readers
 
@@ -23,6 +23,8 @@ them.
 With a predicate that is defined of pluralities only, the two Spanish phrases have the same
 presupposition by Dayal's condition. By Fox's, that pointwise exhaustification partition the
 context, *quién* is defined in no context, since an answer that is never true identifies no cell.
+*Quiénes* is defined over individuals where one group gathered. Over conjunctions and disjunctions
+it is defined in no context either, since the disjunction of two answers overlaps the cells of both.
 
 ## Implementation notes
 
@@ -53,7 +55,6 @@ context, *quién* is defined in no context, since an answer that is never true i
 ## TODO
 
 * The argument from *es grande* that *quién* does not range over groups, (56)–(58), is a row only.
-* Over conjunctions and disjunctions of pluralities, (79b), Fox's condition is not examined.
 
 ## References
 
@@ -132,29 +133,26 @@ section Cumulative
 
 variable [SemilatticeSup E] [SemilatticeSup F] {a b x : E} {c d t t₁ t₂ : F}
 
-/-- The nucleus `∗∗R(x, t)` of *talked to those ten professors*, with `t` the professors: a world is
-the extension of `R`, and its closure under sum holds of the pair. -/
-def cumulative (t : F) (x : E) : Set (Set (E × F)) := starred (x, t)
-
-theorem pair_mem_cumulative_iff (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
-    {(a, t₁), (b, t₂)} ∈ cumulative (t₁ ⊔ t₂) x ↔ x = a ⊔ b := by
+-- `∗∗R(x, t)`, *x talked to those ten professors*, is `starred (x, t)` at the extension of `R`
+theorem pair_mem_starred_iff (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
+    {(a, t₁), (b, t₂)} ∈ starred (x, t₁ ⊔ t₂) ↔ x = a ⊔ b := by
   change (x, t₁ ⊔ t₂) ∈ supClosure _ ↔ _
   simp [mem_supClosure_pair, Prod.ext_iff, h₁₂, h₂₁]
 
 -- n. 27: where Ana spoke with Carl, and Blas with Carl and Dani, *which students did Ana and Blas
 -- talk to?* has no strongest answer over individuals, and over conjunctions it is not (ib)
 theorem cumulative_object (D : Set F) (hc : c ∈ D) (hcd : c ⊔ d ∈ D) (hd : ¬ d ≤ c) :
-    ¬ HasStrongestTrueAnswer ((cumulative · (a ⊔ b)) '' D) {(a, c), (b, c), (b, d)} ∧
-      ¬ IsStrongestTrueAnswer (hamblin (cumulative · (a ⊔ b)) D) {(a, c), (b, c), (b, d)}
-        (cumulative (c ⊔ d) (a ⊔ b)) := by
+    ¬ HasStrongestTrueAnswer ((fun y ↦ starred (a ⊔ b, y)) '' D) {(a, c), (b, c), (b, d)} ∧
+      ¬ IsStrongestTrueAnswer (hamblin (fun y ↦ starred (a ⊔ b, y)) D) {(a, c), (b, c), (b, d)}
+        (starred (a ⊔ b, c ⊔ d)) := by
   set R : Set (E × F) := {(a, c), (b, c), (b, d)}
-  have h₁ : R ∈ cumulative c (a ⊔ b) := by
-    simpa [cumulative, starred] using supClosed_supClosure (s := R)
+  have h₁ : R ∈ starred (a ⊔ b, c) := by
+    simpa [starred] using supClosed_supClosure (s := R)
       (subset_supClosure (.inl rfl)) (subset_supClosure (.inr (.inl rfl)))
-  have h₂ : R ∈ cumulative (c ⊔ d) (a ⊔ b) := by
-    simpa [cumulative, starred] using supClosed_supClosure (s := R)
+  have h₂ : R ∈ starred (a ⊔ b, c ⊔ d) := by
+    simpa [starred] using supClosed_supClosure (s := R)
       (subset_supClosure (.inl rfl)) (subset_supClosure (.inr (.inr rfl)))
-  have hsub {y z : F} (h : cumulative y (a ⊔ b) ⊆ cumulative z (a ⊔ b)) : z = y :=
+  have hsub {y z : F} (h : starred (a ⊔ b, y) ⊆ starred (a ⊔ b, z)) : z = y :=
     (Prod.ext_iff.1 (singleton_mem_starred_iff.1 (h (singleton_mem_starred_iff.2 rfl)))).2
   refine ⟨?_, fun h ↦ hd (sup_eq_left.1
     (hsub (h.2 ⟨image_subset_hamblin (mem_image_of_mem _ hc), h₁⟩)).symm)⟩
@@ -454,16 +452,17 @@ answered by naming both. Over the strong singular there is no strongest answer a
 and among quantifiers it is the tautology. -/
 theorem cumulative_answer_iff [SemilatticeSup F] {t₁ t₂ : F} (ha : IsAtom a) (hb : IsAtom b)
     (hab : a ≠ b) (h₁₂ : ¬ t₁ ≤ t₂) (h₂₁ : ¬ t₂ ≤ t₁) :
-    (IsStrongestTrueAnswer (hamblin (cumulative (t₁ ⊔ t₂)) (whDomain none))
-          {(a, t₁), (b, t₂)} (cumulative (t₁ ⊔ t₂) (a ⊔ b)) ↔
+    (IsStrongestTrueAnswer (hamblin (fun x ↦ starred (x, t₁ ⊔ t₂)) (whDomain none))
+          {(a, t₁), (b, t₂)} (starred (a ⊔ b, t₁ ⊔ t₂)) ↔
         Examples.ex_59a.readings.lookup "cumulative answer" = some .acceptable) ∧
-      ¬ HasStrongestTrueAnswer (cumulative (t₁ ⊔ t₂) '' whDomain (some Number.singular))
-        {(a, t₁), (b, t₂)} ∧
-      IsStrongestTrueAnswer (upwardGQ (cumulative (t₁ ⊔ t₂)) (whDomain (some Number.singular)))
+      ¬ HasStrongestTrueAnswer
+        ((fun x ↦ starred (x, t₁ ⊔ t₂)) '' whDomain (some Number.singular)) {(a, t₁), (b, t₂)} ∧
+      IsStrongestTrueAnswer
+        (upwardGQ (fun x ↦ starred (x, t₁ ⊔ t₂)) (whDomain (some Number.singular)))
         {(a, t₁), (b, t₂)} univ := by
-  have hiff {x : E} := pair_mem_cumulative_iff (a := a) (b := b) (x := x) h₁₂ h₂₁
+  have hiff {x : E} := pair_mem_starred_iff (a := a) (b := b) (x := x) h₁₂ h₂₁
   have hsg : ∀ x ∈ whDomain (some Number.singular),
-      ({(a, t₁), (b, t₂)} : Set (E × F)) ∉ cumulative (t₁ ⊔ t₂) x := fun x hx h ↦
+      ({(a, t₁), (b, t₂)} : Set (E × F)) ∉ starred (x, t₁ ⊔ t₂) := fun x hx h ↦
     not_isAtom_sup_of_ne ha hb hab (hiff.1 h ▸ mem_whDomain_singular.1 hx)
   have hmem : a ⊔ b ∈ whDomain (E := E) none := by
     rw [whDomain_of_ne_singular (by simp)]
@@ -476,7 +475,7 @@ theorem cumulative_answer_iff [SemilatticeSup F] {t₁ t₂ : F} (ha : IsAtom a)
 /-- The nucleus of (62), where cumulation takes scope over the strong singular: `∗∗` applies to the
 part of the relation with atomic agents. -/
 def scopedCumulative [SemilatticeSup F] (t : F) (x : E) : Set (Set (E × F)) :=
-  {R | R ∩ {p | IsAtom p.1} ∈ cumulative t x}
+  {R | R ∩ {p | IsAtom p.1} ∈ starred (x, t)}
 
 -- (63): on that scope a singular *which*-question is answered by a plurality, with no uniqueness
 theorem isStrongestTrueAnswer_scopedCumulative [SemilatticeSup F] {t₁ t₂ : F} {D : Set E}
@@ -487,8 +486,8 @@ theorem isStrongestTrueAnswer_scopedCumulative [SemilatticeSup F] {t₁ t₂ : F
     inter_eq_left.2 (by rintro _ (rfl | rfl); exacts [ha, hb])
   have hiff {x : E} : ({(a, t₁), (b, t₂)} : Set (E × F)) ∈ scopedCumulative (t₁ ⊔ t₂) x ↔
       x = a ⊔ b := by
-    change _ ∩ _ ∈ cumulative _ _ ↔ _
-    rw [hR, pair_mem_cumulative_iff h₁₂ h₂₁]
+    change _ ∩ _ ∈ starred _ ↔ _
+    rw [hR, pair_mem_starred_iff h₁₂ h₂₁]
   exact isStrongestTrueAnswer_image_of_forall_eq hD (hiff.2 rfl) fun _ _ h ↦ hiff.1 h
 
 end Rows
@@ -524,13 +523,13 @@ theorem presupposition_gather [Finite E] :
 individuals or over their conjunctions and disjunctions: an undefined member identifies no cell. -/
 theorem not_partitionsBy_gather (ha : IsAtom a) {H : Set (Set (Set E))}
     (hH : gather '' whDomain none ⊆ H) (C : Set (Set E)) :
-    ¬ Fox2018.PartitionsBy (exhIE H) H C := fun h ↦
+    ¬ PartitionsBy (exhIE H) H C := fun h ↦
   let ⟨_, hw⟩ := h.1 ∅ (hH ⟨a, mem_whDomain_of_isAtom _ ha, gather_of_isAtom ha⟩)
   exhIE_subset H ∅ hw.1
 
 -- (79a): the strong plural is defined where one group gathered
 theorem partitionsBy_gather :
-    Fox2018.PartitionsBy (exhIE (gather '' whStrongPlural)) (gather '' whStrongPlural)
+    PartitionsBy (exhIE (gather '' whStrongPlural)) (gather '' whStrongPlural)
       ((fun x : E ↦ {x}) '' whStrongPlural) := by
   rw [image_gather_whStrongPlural]
   have hmem {x y : E} (hy : y ∈ whStrongPlural) :
@@ -550,6 +549,23 @@ theorem partitionsBy_gather :
       exact hxy (((hmem hz).1 h₁).symm.trans ((hmem hz).1 h₂))
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨_, mem_image_of_mem _ hx, (hmem hx).2 rfl⟩
+
+/-- On Fox's condition (80) *quiénes* with a collective predicate is likewise defined in no context
+over conjunctions and disjunctions, (79b), once there are two groups: the disjunction of two
+answers about distinct groups overlaps the cells of both. -/
+theorem not_partitionsBy_hamblin_gather {g₁ g₂ : E} (hg₁ : g₁ ∈ whStrongPlural)
+    (hg₂ : g₂ ∈ whStrongPlural) (hne : g₁ ≠ g₂) (C : Set (Set E)) :
+    ¬ PartitionsBy (exhIE (hamblin gather whStrongPlural)) (hamblin gather whStrongPlural) C := by
+  have hgather : hamblin gather whStrongPlural = hamblin starred (whStrongPlural : Set E) := by
+    rw [hamblin, image_gather_whStrongPlural, hamblin]
+  have hsub {x y : E} (h : starred x ⊆ starred y) : y = x :=
+    singleton_mem_starred_iff.1 (h (singleton_mem_starred_iff.2 rfl))
+  rw [hgather]
+  exact not_partitionsBy_exhIE_of_isStrongestTrueAnswer
+    (.inr (sup_mem_supClosure (mem_image_of_mem _ hg₁) (mem_image_of_mem _ hg₂)))
+    (isStrongestTrueAnswer_image_starred_singleton hg₁).hamblin
+    (isStrongestTrueAnswer_image_starred_singleton hg₂).hamblin
+    (fun h ↦ hne (hsub h).symm) fun h ↦ hne (hsub h)
 
 end Gather
 

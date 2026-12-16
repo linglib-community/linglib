@@ -73,7 +73,7 @@ asserted distinctness [is trivial or idle](##inSitu_dichotomy).
 
 namespace Beck2001
 
-open Mereology Plurality.Cumulativity Presupposition Reciprocal
+open Mereology Presupposition Reciprocal
 
 /-! ### Pluralizing a partial predicate -/
 
@@ -307,7 +307,7 @@ theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
         ∀ b ∈ y, ∃ a ∈ z, R {a} {b} ∧ a ≠ b := by
   have : {p : Finset α × Finset α | presupOfReferent (fun p ↦ eachOther IsAtom p.1 p.2)
       (fun d p ↦ IsAtom p.1 ∧ IsAtom p.2 ∧ R p.1 d) p = .true} =
-      {p | Relation.Map (fun a b ↦ R {a} {b} ∧ a ≠ b) ({·}) ({·}) p.1 p.2} := by
+      Prod.map ({·}) ({·}) '' {p : α × α | R {p.1} {p.2} ∧ p.1 ≠ p.2} := by
     ext ⟨x, y⟩
     simp only [Set.mem_ofPred_eq, presupOfReferent_eq_true_iff]
     constructor
@@ -315,11 +315,13 @@ theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
       obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hx
       obtain ⟨b, rfl⟩ := Finset.isAtom_iff.1 hy
       obtain ⟨hne, rfl⟩ := eachOther_isAtom_singleton_eq_some_iff.1 hd
-      exact ⟨a, b, ⟨hR, hne⟩, rfl, rfl⟩
-    · rintro ⟨a, b, ⟨hR, hne⟩, rfl, rfl⟩
+      exact ⟨(a, b), ⟨hR, hne⟩, rfl⟩
+    · rintro ⟨⟨a, b⟩, ⟨hR, hne⟩, h⟩
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
       exact ⟨_, eachOther_isAtom_singleton_of_ne hne, Finset.isAtom_singleton a,
         Finset.isAtom_singleton b, hR⟩
-  rw [cumulatedReading, pluralize_eq_true_iff, ← cumulation_map_singleton, Cumulation, this]
+  rw [cumulatedReading, pluralize_eq_true_iff, this]
+  exact mem_supClosure_image_singleton_prod _ z y
 
 /-- Cumulating the relation to the definite has the truth conditions of Weak Reciprocity. -/
 theorem weakReading_eq_true_iff :
@@ -456,12 +458,12 @@ theorem strongReading_ne_collectiveReading :
 
 -- (96): without distribution over the antecedent the contrast argument stays free, and the value
 -- depends on the assignment.
-theorem cumulation_erase_of_free_contrast :
-    Cumulation (Relation.Map (fun x y : Fin 3 ↦ y ≠ 1 ∧ x ≠ y) ({·}) ({·})) Finset.univ
-        (Finset.univ.erase 1) ∧
-      ¬ Cumulation (Relation.Map (fun x y : Fin 3 ↦ y ≠ 1 ∧ x ≠ y) ({·}) ({·})) Finset.univ
-        (Finset.univ.erase 0) := by
-  simp only [cumulation_map_singleton]
+theorem mem_supClosure_erase_of_free_contrast :
+    (Finset.univ, Finset.univ.erase 1) ∈
+        supClosure (Prod.map ({·}) ({·}) '' {p : Fin 3 × Fin 3 | p.2 ≠ 1 ∧ p.1 ≠ p.2}) ∧
+      (Finset.univ, Finset.univ.erase 0) ∉
+        supClosure (Prod.map ({·}) ({·}) '' {p : Fin 3 × Fin 3 | p.2 ≠ 1 ∧ p.1 ≠ p.2}) := by
+  simp only [mem_supClosure_image_singleton_prod, Set.mem_ofPred_eq]
   decide
 
 /-! ### The distinct subgroups effect -/
@@ -474,9 +476,10 @@ variable {γ : Type*} {Q : Quantifier γ}
 when the quantifier holds of the empty set, and otherwise has distinctness outside the quantifier.
 -/
 theorem inSitu_dichotomy (φ : α → α → γ → Prop) (hA : A.Nonempty) :
-    (Q ∅ → Cumulation (Relation.Map (fun a b ↦ Q {z | a ≠ b ∧ φ a b z}) ({·}) ({·})) A A) ∧
+    (Q ∅ → (A, A) ∈
+        supClosure (Prod.map ({·}) ({·}) '' {p : α × α | Q {z | p.1 ≠ p.2 ∧ φ p.1 p.2 z}})) ∧
       (¬ Q ∅ → ∀ a b, Q {z | a ≠ b ∧ φ a b z} ↔ a ≠ b ∧ Q {z | φ a b z}) :=
-  ⟨fun hQ ↦ (cumulation_map_singleton _ A A).2
+  ⟨fun hQ ↦ (mem_supClosure_image_singleton_prod _ A A).2
       ⟨hA, fun a ha ↦ ⟨a, ha, by simpa using hQ⟩, fun a ha ↦ ⟨a, ha, by simpa using hQ⟩⟩,
     fun hQ a b ↦ by obtain rfl | h := eq_or_ne a b <;> simp [*]⟩
 
@@ -558,13 +561,14 @@ def introductions : Fin 4 → Fin 4 × Fin 4 := ![(0, 1), (1, 0), (2, 3), (3, 2)
 
 -- (105) to (107)
 theorem exactlyTwo_row :
-    Cumulation (Relation.Map (fun a b : Fin 4 ↦ {z | a ≠ b ∧ (a, b) = introductions z}.ncard = 2)
-        ({·}) ({·})) Finset.univ Finset.univ ↔
+    (Finset.univ, Finset.univ) ∈ supClosure (Prod.map ({·}) ({·}) ''
+        {p : Fin 4 × Fin 4 | {z | p.1 ≠ p.2 ∧ p = introductions z}.ncard = 2}) ↔
       true ∈ Examples.ex105a.verdict := by
   refine iff_of_false ?_ (by decide)
-  rw [cumulation_map_singleton]
+  rw [mem_supClosure_image_singleton_prod]
   rintro ⟨-, h, -⟩
   obtain ⟨b, -, hb⟩ := h 0 (Finset.mem_univ 0)
+  change {z | (0 : Fin 4) ≠ b ∧ (0, b) = introductions z}.ncard = 2 at hb
   have hinj : Function.Injective introductions := by decide
   have : {z | (0 : Fin 4) ≠ b ∧ (0, b) = introductions z}.ncard ≤ 1 :=
     (Set.ncard_le_one (Set.toFinite _)).2 fun z hz w hw ↦ hinj (hz.2.symm.trans hw.2)

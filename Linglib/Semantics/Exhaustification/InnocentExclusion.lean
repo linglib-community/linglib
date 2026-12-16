@@ -108,6 +108,19 @@ theorem Maximal.notMem_IE {X : Set (Set World)} {a : Set World}
     ¬ a ∈ IE ALT φ :=
   fun h ↦ ha (h.2 X hX)
 
+/-- Where `q` is innocently excludable given `p`, every alternative innocently excludable given
+`p ∪ q` is so given `p`: a maximal exclusion for `p` denies `q`, so it is maximal for `p ∪ q`. -/
+theorem IE_union_subset {p q : Set World} (h : q ∈ IE ALT p) : IE ALT (p ∪ q) ⊆ IE ALT p := by
+  refine fun a ha ↦ ⟨ha.1, fun X hX ↦ ha.2 X ⟨⟨hX.1.1, hX.1.2.mono ?_⟩, fun Y hY hXY ↦
+    hX.2 ⟨hY.1, ?_⟩ hXY⟩⟩
+  · exact sdiff_subset_sdiff_left subset_union_left
+  · obtain ⟨v, hv, hvY⟩ := hY.2
+    exact ⟨v, hv.resolve_right fun hq ↦ hvY ⟨q, hXY (h.2 X hX), hq⟩, hvY⟩
+
+theorem exhIE_subset_exhIE_union {p q : Set World} (h : q ∈ IE ALT p) :
+    exhᴵᴱ ALT p ⊆ exhᴵᴱ ALT (p ∪ q) :=
+  fun _ hw ↦ ⟨.inl hw.1, fun a ha ↦ hw.2 a (IE_union_subset h ha)⟩
+
 theorem mem_IE_of_forall_subset_or_notMem {a : Set World} {w : World}
     (ha : a ∈ ALT) (hw : w ∈ φ) (hwa : w ∉ a) (h : ∀ b ∈ ALT, φ ⊆ b ∨ w ∉ b) :
     a ∈ IE ALT φ := by
