@@ -11,7 +11,7 @@ public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Sum
-public import Mathlib.Order.BoundedOrder.Basic
+public import Mathlib.Order.Hom.BoundedLattice
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -25,50 +25,51 @@ clause, where it has one of its own, is overt or unexpressed.
 
 A predicate selects complement clauses, and a complementizer types them, in these three respects.
 A *selection* is the set of complement types, the set of sentence types and the set of subject
-realizations admitted: the selection of *whether* is the polar and the alternative interrogative,
-with every complement type and every subject. One selection is at most another, `k ≤ l`, when it
-admits at most the other's values in each respect, so the more specific selection is the smaller,
-and the selection admitting everything is `⊤`. A selection takes another when some clause is
-admitted by both and both restrict a common respect.
-
-The size of a complement is the semantic sort it denotes, which fixes the structure it needs.
+realizations admitted, and the clauses it admits are the product of the three: the selection of
+*if* is the polar and the alternative interrogative in the indicative, with every subject. One
+selection is at most another, `k ≤ l`, when it admits at most the other's values in each respect,
+so the more specific selection is the smaller, the selection admitting everything is `⊤`, and the
+clauses admitted by `k ⊓ l` are those admitted by both. Two selections are *compatible* when some
+clause is admitted by both.
 
 ## Main definitions
 
 * `Clause.ComplementType`: the six complement types.
 * `Clause.EmbeddedSubject`: the realization of a complement clause's own subject.
 * `Clause.Selection`: the complement types, sentence types and subject realizations admitted.
-* `Clause.Selection.Takes`: two selections admit a common clause and restrict a common respect.
-* `Clause.Size`: the semantic size of a complement clause, ordered by containment.
+* `Clause.Selection.admits`: the clauses a selection admits, as a map preserving `⊓` and `⊤`
+  `Clause.Selection.admitsHom`.
+* `Clause.Selection.Compatible`: some clause is admitted by two selections.
 
 ## Main results
 
 * `Clause.Selection.le_iff_admits_subset`: for a selection admitting some clause, the order is
   inclusion of the clauses admitted.
-* `Clause.Selection.not_disjoint_admits`: two selections admit a common clause exactly when they
-  share a value in each respect.
+* `Clause.Selection.Compatible.mono`: selections above compatible ones are compatible, so
+  recording more of a predicate or a complementizer can only rule clauses out.
+* `Clause.Selection.compatible_iff`: two selections are compatible exactly when they share a value
+  in each respect.
 
 ## Implementation notes
 
 * A complement type is reduced when it has fewer syntactic and inflectional possibilities than an
   indicative main clause. That is a fact about a language's complement types rather than about
   the six labels, since the subjunctive is typically reduced but need not be, so no predicate on
-  `ComplementType` states it; the predicate that is a fact about the labels is
-  `ComplementType.IsSentenceLike`.
-* A selection is a set of admissible values in each respect, not an optional value: a respect on
-  which nothing is recorded admits everything, two selections are consistent when they admit a
-  common clause, and they unify to their intersection.
-* `Selection.Takes` asks for more than a common clause. An entry that restricts nothing, as a
-  converb suffix or the complement position of a small clause, falls outside the complement types
-  and is taken by nothing, though the set it admits is every clause; the second condition of
-  `Takes` records this.
+  `ComplementType` states it.
+* A selection is a set of admissible values in each respect, not an optional value, and a respect
+  on which nothing is recorded admits everything. Compatibility is therefore the absence of a
+  recorded conflict. A complement that is no clause of the six types has no selection, and is not
+  given the selection `⊤`, which is that of every clause.
+* A selection is a product, so it records no dependence between the respects. English *whether*
+  introduces finite clauses and infinitivals, and only the finite ones have a subject of their
+  own; its selection admits an infinitival with a subject too. A predicate with several frames
+  has several selections, which need not form a product.
 
 ## References
 
 * [noonan-2007]
 * [bondarenko-2022]
-* [wurmbrand-lohninger-2023]
-* [wurmbrand-2024]
+* [huddleston-pullum-2002]
 -/
 
 @[expose] public section
@@ -105,41 +106,18 @@ def IsFinite : ComplementType → Prop
 
 instance : DecidablePred IsFinite := fun c ↦ by cases c <;> unfold IsFinite <;> infer_instance
 
-/-- A complement type is sentence-like when its predicate stands in the relation to its subject
-and other arguments that it has in a main clause ([noonan-2007] §1.3.1), as in the indicative and
-the subjunctive. A paratactic clause is fully inflected but does not form a constituent with its
-subject. -/
-def IsSentenceLike : ComplementType → Prop
-  | indicative | subjunctive => True
-  | paratactic | infinitive | nominalized | participle => False
-
-instance : DecidablePred IsSentenceLike := fun c ↦ by
-  cases c <;> unfold IsSentenceLike <;> infer_instance
-
 end ComplementType
 
-/-! ### Subject and size -/
+/-! ### Subject -/
 
 /-- The realization of a complement clause's subject: unpronounced, as under control or raising,
-or overt, optionally with a fixed case. Genitive marking on the subject is
-[noonan-2007]'s criterion for the nominalized complement type, and the genitive subjects of Buryat
-nominalized clauses are a modern instance ([bondarenko-2022]). -/
+or overt in some case. Genitive marking on the subject is [noonan-2007]'s criterion for the
+nominalized complement type, and the genitive subjects of Buryat nominalized clauses are a modern
+instance ([bondarenko-2022]). -/
 inductive EmbeddedSubject where
   | null
-  | overt (subjCase : Option Case)
+  | overt (subjCase : Case)
   deriving DecidableEq, Repr, Fintype
-
-/-- The semantic sort of a complement clause, which fixes the minimal structure it needs in
-[wurmbrand-lohninger-2023]'s implicational complementation hierarchy. An event needs only the
-thematic domain, a situation adds the tense–mood–aspect domain, and a proposition adds the
-operator domain. Ordered by containment. -/
-inductive Size where
-  | event
-  | situation
-  | proposition
-  deriving DecidableEq, Repr, Fintype
-
-instance : LinearOrder Size := .lift' Size.ctorIdx (by decide)
 
 /-! ### Selections -/
 
@@ -147,8 +125,7 @@ instance : Repr (Finset ComplementType) :=
   ⟨fun s _ ↦ repr (ComplementType.enumList.filter (· ∈ s))⟩
 
 instance : Repr (Finset EmbeddedSubject) :=
-  ⟨fun s _ ↦ repr ((EmbeddedSubject.null :: .overt none ::
-    Case.enumList.map fun c ↦ .overt (some c)).filter (· ∈ s))⟩
+  ⟨fun s _ ↦ repr ((EmbeddedSubject.null :: Case.enumList.map .overt).filter (· ∈ s))⟩
 
 /-- What a predicate selects of a complement clause, and what a complementizer types: the
 complement types, the sentence types and the subject realizations admitted, each all of them
@@ -165,15 +142,34 @@ structure Selection where
 
 namespace Selection
 
-variable {k l : Selection}
+variable {k k' l l' : Selection}
+
+/-- The three sets of values of a selection, along which its order and its meet are lifted. -/
+def toProd (k : Selection) :
+    Finset ComplementType × Finset SentenceType × Finset EmbeddedSubject :=
+  (k.coding, k.types, k.subject)
+
+theorem toProd_injective : Function.Injective toProd := fun k l h ↦ by
+  cases k; cases l; simp_all [toProd]
 
 /-- A selection is at most another when it admits at most the other's values in each respect. -/
-instance : PartialOrder Selection :=
-  PartialOrder.lift (fun k ↦ (k.coding, k.types, k.subject)) fun k l h ↦ by
-    cases k; cases l; simp_all
+instance : PartialOrder Selection := PartialOrder.lift toProd toProd_injective
 
 theorem le_def :
     k ≤ l ↔ k.coding ⊆ l.coding ∧ k.types ⊆ l.types ∧ k.subject ⊆ l.subject := Iff.rfl
+
+instance : Min Selection :=
+  ⟨fun k l ↦ ⟨k.coding ∩ l.coding, k.types ∩ l.types, k.subject ∩ l.subject⟩⟩
+
+/-- The meet of two selections admits in each respect the values both admit. -/
+instance : SemilatticeInf Selection :=
+  toProd_injective.semilatticeInf _ .rfl .rfl fun _ _ ↦ rfl
+
+@[simp] theorem coding_inf : (k ⊓ l).coding = k.coding ∩ l.coding := rfl
+
+@[simp] theorem types_inf : (k ⊓ l).types = k.types ∩ l.types := rfl
+
+@[simp] theorem subject_inf : (k ⊓ l).subject = k.subject ∩ l.subject := rfl
 
 /-- The selection admitting everything. -/
 instance : OrderTop Selection where
@@ -185,10 +181,6 @@ instance : OrderTop Selection where
 @[simp] theorem types_top : (⊤ : Selection).types = Finset.univ := rfl
 
 @[simp] theorem subject_top : (⊤ : Selection).subject = Finset.univ := rfl
-
-theorem eq_top_iff' :
-    k = ⊤ ↔ k.coding = Finset.univ ∧ k.types = Finset.univ ∧ k.subject = Finset.univ :=
-  Selection.ext_iff
 
 /-- The order, decided without enumerating a respect the larger selection leaves unrestricted. -/
 instance : DecidableLE Selection := fun k l ↦
@@ -227,51 +219,44 @@ theorem le_iff_admits_subset (hk : k.admits.Nonempty) : k ≤ l ↔ k.admits ⊆
   · exact (mem_admits.1 (h' (mem_admits.2 ⟨h.1, ht, h.2.2⟩))).2.1
   · exact (mem_admits.1 (h' (mem_admits.2 ⟨h.1, h.2.1, hs⟩))).2.2
 
-/-- Two selections admit a common clause exactly when they share a value in each respect. -/
-theorem not_disjoint_admits :
-    ¬ Disjoint k.admits l.admits ↔ ¬ Disjoint k.coding l.coding ∧ ¬ Disjoint k.types l.types ∧
-      ¬ Disjoint k.subject l.subject := by
-  simp only [admits, Finset.not_disjoint_iff_nonempty_inter, Finset.product_inter_product,
-    Finset.nonempty_product]
+@[simp] theorem admits_top : (⊤ : Selection).admits = Finset.univ := rfl
 
-/-! ### Taking -/
+@[simp] theorem admits_inf : (k ⊓ l).admits = k.admits ∩ l.admits := by
+  simp only [admits, Finset.product_inter_product, coding_inf, types_inf, subject_inf]
 
-/-- A selection takes another when some clause is admitted by both and both restrict a common
-respect. The relation is symmetric; it is read with `k` the selection of a predicate and `l`
-that of a complementizer. -/
-def Takes (k l : Selection) : Prop :=
-  ¬ Disjoint k.admits l.admits ∧
-    (k.coding ≠ Finset.univ ∧ l.coding ≠ Finset.univ ∨
-      k.types ≠ Finset.univ ∧ l.types ≠ Finset.univ ∨
-        k.subject ≠ Finset.univ ∧ l.subject ≠ Finset.univ)
+/-- `Selection.admits` as a map preserving finite meets. -/
+def admitsHom : InfTopHom Selection (Finset (ComplementType × SentenceType × EmbeddedSubject)) where
+  toFun := admits
+  map_inf' _ _ := admits_inf
+  map_top' := admits_top
 
-/-- `Takes`, decided by a common value in each respect and the sizes of the sets. -/
-instance : Decidable (k.Takes l) :=
-  decidable_of_iff
-    (((∃ c ∈ k.coding, c ∈ l.coding) ∧ (∃ t ∈ k.types, t ∈ l.types) ∧
-        ∃ s ∈ k.subject, s ∈ l.subject) ∧
-      (k.coding.card ≠ Fintype.card ComplementType ∧
-          l.coding.card ≠ Fintype.card ComplementType ∨
-        k.types.card ≠ Fintype.card SentenceType ∧ l.types.card ≠ Fintype.card SentenceType ∨
-          k.subject.card ≠ Fintype.card EmbeddedSubject ∧
-            l.subject.card ≠ Fintype.card EmbeddedSubject)) <| by
-    rw [Takes, not_disjoint_admits]
-    simp only [Finset.not_disjoint_iff, ne_eq, Finset.card_eq_iff_eq_univ]
+@[simp] theorem coe_admitsHom : ⇑admitsHom = admits := rfl
 
-theorem Takes.symm (h : k.Takes l) : l.Takes k :=
-  ⟨fun hd ↦ h.1 hd.symm, h.2.imp And.symm (Or.imp And.symm And.symm)⟩
+/-! ### Compatibility -/
 
-/-- A selection restricting nothing takes nothing. -/
-theorem not_top_takes : ¬ (⊤ : Selection).Takes l := fun h ↦ by
-  simpa using h.2
+/-- Two selections are compatible when some clause is admitted by both. -/
+def Compatible (k l : Selection) : Prop := ¬ Disjoint k.admits l.admits
 
-/-- A selection restricting nothing is taken by nothing. -/
-theorem not_takes_top : ¬ k.Takes ⊤ := fun h ↦ not_top_takes h.symm
+theorem compatible_iff_admits_inf_nonempty : k.Compatible l ↔ (k ⊓ l).admits.Nonempty := by
+  rw [Compatible, Finset.not_disjoint_iff_nonempty_inter, admits_inf]
 
-/-- A selection takes itself exactly when it admits some clause and restricts some respect. -/
-theorem takes_self_iff : k.Takes k ↔ k.admits.Nonempty ∧ k ≠ ⊤ := by
-  simp only [Takes, disjoint_self, Finset.bot_eq_empty, ← Finset.nonempty_iff_ne_empty, and_self,
-    ne_eq, eq_top_iff', not_and_or]
+/-- Two selections are compatible exactly when they share a value in each respect. -/
+theorem compatible_iff :
+    k.Compatible l ↔ (∃ c ∈ k.coding, c ∈ l.coding) ∧ (∃ t ∈ k.types, t ∈ l.types) ∧
+      ∃ s ∈ k.subject, s ∈ l.subject := by
+  rw [compatible_iff_admits_inf_nonempty, admits_nonempty]
+  simp [Finset.Nonempty]
+
+instance : Decidable (k.Compatible l) := decidable_of_iff' _ compatible_iff
+
+theorem Compatible.symm (h : k.Compatible l) : l.Compatible k := fun hd ↦ h hd.symm
+
+/-- Selections above compatible ones are compatible. -/
+theorem Compatible.mono (hk : k ≤ k') (hl : l ≤ l') (h : k.Compatible l) : k'.Compatible l' :=
+  fun hd ↦ h (hd.mono (admits_mono hk) (admits_mono hl))
+
+theorem top_compatible_iff : (⊤ : Selection).Compatible l ↔ l.admits.Nonempty := by
+  rw [compatible_iff_admits_inf_nonempty, top_inf_eq]
 
 end Selection
 

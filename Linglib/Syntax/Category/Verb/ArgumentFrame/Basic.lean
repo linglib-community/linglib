@@ -19,13 +19,13 @@ complement and a spatial adpositional complement. The subject is the complement 
 verb phrase and the others are internal to it, in the terms of the Cambridge Grammar, whatever
 participant fills it: the sole argument of an unaccusative verb is the subject of its frame.
 
-A *position* is nominal, adpositional, clausal, implicit, incorporated or expletive, and says what
-may fill it: the types of case, in Blake's sense, that an adpositional position admits, and the
-adposition it selects, if it selects one; the selection of a clausal position, the complement
-types, sentence types and subject realizations of its clause; the interpretations an implicit
-position admits. A set left out admits everything. A position is at most another, `p ≤ q`, when
-the two are of one kind and `p` admits at most what `q` does, and a frame is at most another when
-the two have the same slots and it is at most the other at each. The more specific frame is the
+A *position* is nominal, adpositional, clausal, predicative, implicit, incorporated or expletive,
+and says what may fill it: the types of case, in Blake's sense, that an adpositional position
+admits, and the adposition it selects, if it selects one; the selection of a clausal position, the
+complement types, sentence types and subject realizations of its clause; the interpretations an
+implicit position admits. A set left out admits everything. A position is at most another, `p ≤ q`,
+when the two are of one kind and `p` admits at most what `q` does, and a frame is at most another
+when the two have the same slots and it is at most the other at each. The more specific frame is the
 smaller: the frame whose infinitival complement has an unpronounced subject lies below the frame
 with an infinitival complement, and a frame instantiates a schematic one by lying below it.
 
@@ -49,8 +49,11 @@ and T of its core slots are computed from their number and order.
   open.
 * What a position admits is a set of values, not an optional value, so a verb taking the
   indicative or the subjunctive has one position admitting both, and the order is inclusion. A
-  frame that records nothing of an axis admits everything on it; `ArgumentFrame.hasType` and
-  `ArgumentFrame.codings` read only the positions that restrict the axis.
+  frame that records nothing of an axis admits everything on it; `ArgumentFrame.codings` reads
+  only the positions that restrict the complement type.
+* A predicative complement, as *sad* in *that makes me sad*, is not a clause of any of the
+  complement types, so it is a position of its own and not a clausal position restricting nothing,
+  which would be the schema of every clause.
 * The adposition is a lexical item of a type that is not finite, so the position records the item
   selected, and a position selecting none admits every adposition.
 * The type of case of an adpositional position is that of the value its use marks, not of every
@@ -108,7 +111,8 @@ instance : Repr (Finset Case.Kind) :=
 
 /-- An argument position of a frame is nominal; adpositional, with the types of case admitted and
 the adposition selected, if one is; clausal, with the selection of its clause; implicit, an
-unexpressed argument with the interpretations admitted; incorporated, a bare noun incorporated or
+unexpressed argument with the interpretations admitted; predicative, a phrase predicated of the
+subject or the object; incorporated, a bare noun incorporated or
 pseudo-incorporated into the verb, expressing the argument without projecting a noun phrase
 ([creissels-2024] §17.1); or expletive. A set left out admits everything. -/
 inductive Position where
@@ -116,6 +120,7 @@ inductive Position where
   | adpositional (relation : Finset Case.Kind := Finset.univ)
       (adposition : Option Adposition := none)
   | clausal (selection : Clause.Selection := ⊤)
+  | predicative
   | implicit (interp : Finset ImplicitInterp := Finset.univ)
   | incorporated
   | expletive
@@ -158,6 +163,7 @@ inductive Kind where
   | nominal
   | adpositional
   | clausal
+  | predicative
   | implicit
   | incorporated
   | expletive
@@ -168,6 +174,7 @@ def kind : Position → Kind
   | nominal => .nominal
   | adpositional .. => .adpositional
   | clausal .. => .clausal
+  | predicative => .predicative
   | implicit _ => .implicit
   | incorporated => .incorporated
   | expletive => .expletive
@@ -181,8 +188,9 @@ abbrev IsAdpositional (p : Position) : Prop := p.kind = .adpositional
 /-- The position is clausal. -/
 abbrev IsClausal (p : Position) : Prop := p.kind = .clausal
 
-/-- The position is expressed when it is nominal, adpositional or clausal. -/
-abbrev IsExpressed (p : Position) : Prop := p.IsNominal ∨ p.IsAdpositional ∨ p.IsClausal
+/-- The position is expressed when it is nominal, adpositional, clausal or predicative. -/
+abbrev IsExpressed (p : Position) : Prop :=
+  p.IsNominal ∨ p.IsAdpositional ∨ p.IsClausal ∨ p.kind = .predicative
 
 /-- The position is a finite clause when every complement type it admits is finite. -/
 def IsFinite (p : Position) : Prop := ∀ c ∈ p.selection.coding, c.IsFinite
@@ -343,7 +351,8 @@ def leaveImplicit (i : ℕ) (a : Finset ImplicitInterp := Finset.univ) : Argumen
   { fr with complements := fr.complements.set i (.implicit a) }
 
 /-- Add a nominal object before the complements of a frame, as for an object-control or causative
-verb before its infinitive or small clause in *persuade him to leave* or *make him leave*. -/
+verb before its infinitive or predicative complement in *persuade him to leave* or *make him
+sad*. -/
 def withObject : ArgumentFrame := { fr with complements := .nominal :: fr.complements }
 
 /-- A site of a frame, for a dependency between positions: one of its slots, or the subject of
@@ -363,13 +372,6 @@ by a complement that does not admit them all. -/
 def codings : Finset Clause.ComplementType :=
   Finset.univ.filter fun c ↦
     ∃ p ∈ fr.complements, p.selection.coding ≠ Finset.univ ∧ c ∈ p.selection.coding
-
-/-- Some complement of the frame restricts the sentence types of its clause and admits `t`. -/
-def hasType (t : Clause.SentenceType) : Prop :=
-  ∃ p ∈ fr.complements, p.selection.types ≠ Finset.univ ∧ t ∈ p.selection.types
-
-instance (t : Clause.SentenceType) : Decidable (fr.hasType t) :=
-  inferInstanceAs (Decidable (∃ p ∈ _, _ ∧ _))
 
 /-! ### Smart constructors -/
 
@@ -421,16 +423,19 @@ complement, as an object-experiencer psychological verb (*It worried Peti that .
 def clausalSubject : ArgumentFrame :=
   ⟨some (.clausal { coding := {.indicative}, types := {.declarative} }), [.nominal]⟩
 
-/-- Infinitival clause, its subject unrestricted. Its subject is equi-deleted, raised, or marked by
-an adposition ([noonan-2007] §1.3.4), depending on a slot of the frame under equi and raising. -/
-def infinitival : ArgumentFrame := ⟨some .nominal, [.clausal { coding := {.infinitive} }]⟩
+/-- Infinitival declarative clause, its subject unrestricted. Its subject is equi-deleted, raised,
+or marked by an adposition ([noonan-2007] §1.3.4), depending on a slot of the frame under equi and
+raising. -/
+def infinitival : ArgumentFrame :=
+  ⟨some .nominal, [.clausal { coding := {.infinitive}, types := {.declarative} }]⟩
 
-/-- Gerund / nominalized clause. -/
-def gerund : ArgumentFrame := ⟨some .nominal, [.clausal { coding := {.nominalized} }]⟩
+/-- Nominalized declarative clause, as the English gerund. -/
+def gerund : ArgumentFrame :=
+  ⟨some .nominal, [.clausal { coding := {.nominalized}, types := {.declarative} }]⟩
 
-/-- Small clause (*consider X happy*; causative *make X leave*). It falls outside [noonan-2007]'s
-inventory of complement types, so the position restricts nothing. -/
-def smallClause : ArgumentFrame := ⟨some .nominal, [.clausal]⟩
+/-- The frame with one predicative complement; with an object, the complex-transitive frame of *that
+makes me sad*. -/
+def predicative : ArgumentFrame := ⟨some .nominal, [.predicative]⟩
 
 /-- The frame of an embedded question. The sentence type is orthogonal to the [noonan-2007]
 complement type, so every complement type is admitted. -/
@@ -439,12 +444,15 @@ def question : ArgumentFrame :=
 
 /-! ### The order on frames -/
 
-example : (⟨some .nominal, [.clausal { coding := {.infinitive}, subject := {.null} }]⟩ :
+example : (⟨some .nominal,
+    [.clausal { coding := {.infinitive}, types := {.declarative}, subject := {.null} }]⟩ :
     ArgumentFrame) ≤ infinitival := by decide
 
 example : clausalSubject ≤ ⟨some .clausal, [.nominal]⟩ := by decide
 
 example : ¬ infinitival ≤ question := by decide
+
+example : ¬ finiteClause ≤ predicative := by decide
 
 example : ¬ np ≤ intransitive := by decide
 

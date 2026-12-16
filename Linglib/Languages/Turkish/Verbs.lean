@@ -99,12 +99,14 @@ def öldür : Verb where
   voice := [.causative]
   valency := .ofFrame ArgumentFrame.np
 
-/-- *yaptır-* 'have done, make do', the causative of *yap-* 'do, make'. -/
+/-- *yaptır-* 'have done, make do', the causative of *yap-* 'do, make'. It heads one clause, whose
+object is that of *yap-* and whose causee, if expressed, is a dative noun phrase, as in *Bu evi
+Ahmet'e yaptırdım* 'I got Ahmet to build this house' ([goksel-kerslake-2005] §13.2.1). -/
 def yaptır : Verb where
   morphs := [.root "yaptır"]
   rootSegments := [y, a, p]
   voice := [.causative]
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.np_np, [0, 2, 1])]
 
 /-- `verbs` lists the entries. -/
 def verbs : List Verb := [kork, um, endişelen, dolan, öldür, yaptır]

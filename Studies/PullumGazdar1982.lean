@@ -905,7 +905,7 @@ def TakesInfinitival (v : Dutch.Verbs.Verb) : Prop :=
 /-- A verb comes with a noun phrase of its own beside its bare infinitival if the subject of the
 infinitival is an accusative noun phrase. -/
 def TakesAccusativeSubject (v : Dutch.Verbs.Verb) : Prop :=
-  ∃ p ∈ v.valency.complements, p.selection.subject = {.overt (some .acc)}
+  ∃ p ∈ v.valency.complements, p.selection.subject = {.overt .acc}
 
 instance : DecidablePred TakesInfinitival := fun _ ↦ inferInstanceAs (Decidable (∃ fr ∈ _, _))
 

@@ -75,7 +75,7 @@ def complementizers : List Complementizer := [ge, aasha, zha]
 (§4.3.1). Richer than the bare `ArgumentFrame.gerund` cell: it records the
 embedded-subject case. -/
 def nominalizedFrame : ArgumentFrame :=
-  { complements := [.clausal { coding := {.nominalized}, subject := {.overt (some .gen)} }] }
+  { complements := [.clausal { coding := {.nominalized}, subject := {.overt .gen} }] }
 
 /-- *hanaxa* 'think', translated 'remember' with a nominalized complement (§4.4.3): one verb,
 whose nominalized complement carries a presupposition that the event it describes started

@@ -133,6 +133,7 @@ def passive (fr : ArgumentFrame := .np) : Voice := (Voice.passive fr).marked [.f
 /-- *che* introduces a finite complement clause, indicative or subjunctive. -/
 def che : Complementizer where
   morphs := [.free "che"]
+  coding := {.indicative, .subjunctive}
   types := {.declarative}
 
 /-- *di* introduces an infinitival complement. -/

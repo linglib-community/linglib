@@ -89,18 +89,18 @@ def werdenPassive (fr : ArgumentFrame := .np) : Voice :=
 
 /-! ### Causative verbs -/
 
-/-- *lassen* 'let' is a permissive causative with a small clause, as in *Sie ließ ihn gehen* 'she
+/-- *lassen* 'let' is a permissive causative with a bare infinitive, as in *Sie ließ ihn gehen* 'she
 let him go'. -/
 def lassen : Verb :=
   { Verb.ofStem (strong "lassen" "lässt" "ließ" "gelassen") with
-    valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+    valency := .ofFrame ArgumentFrame.infinitival.withObject (controller := some 1)
     objects := [.acc] }
 
-/-- *machen* 'make' is the productive causative, as in *Das macht mich traurig* 'that makes me
-sad'. -/
+/-- *machen* 'make' is the productive causative, with a predicative complement in *Das macht mich
+traurig* 'that makes me sad'. -/
 def machen : Verb :=
   { Verb.ofStem (weak "machen") with
-    valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+    valency := .ofFrame ArgumentFrame.predicative.withObject
     objects := [.acc] }
 
 /-- *töten* 'kill' is a lexical causative formed on the adjective *tot* 'dead'. -/

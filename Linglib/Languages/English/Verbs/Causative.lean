@@ -39,7 +39,7 @@ def make : Verb where
   morphs := [.root "make"]
   levin := some Levin1993.Index.make
   past := "made"
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .ofFrame bareInfinitive.withObject (controller := some 1)
   implicative := ⟨.some .positive, none⟩
 
 /-- *let* is the permissive causative, *let him leave*. -/
@@ -47,7 +47,7 @@ def let_ : Verb where
   morphs := [.root "let"]
   levin := none
   past := "let"
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .ofFrame bareInfinitive.withObject (controller := some 1)
 
 /-- *have* in its causative use takes an object and a bare infinitive, *have him leave*. -/
 def have_caus : Verb where
@@ -55,7 +55,7 @@ def have_caus : Verb where
   levin := none
   thirdSg := "has"
   past := "had"
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .ofFrame bareInfinitive.withObject (controller := some 1)
   implicative := ⟨.some .positive, none⟩
   senseTag := .causative
 
