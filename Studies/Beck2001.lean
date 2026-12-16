@@ -129,7 +129,7 @@ theorem eachOther_dom_iff :
 
 private theorem mem_supClosure_otherAtoms_iff :
     d ∈ supClosure {z | Disjoint z x ∧ z ≤ y ∧ IsAtom z} ↔ d.Nonempty ∧ d ⊆ y \ x := by
-  rw [mem_supClosure_iff_of_subset_range_singleton
+  rw [Finset.mem_supClosure_iff_of_subset_range_singleton
     (s := {z | Disjoint z x ∧ z ≤ y ∧ IsAtom z}) fun z hz ↦
     let ⟨a, ha⟩ := Finset.isAtom_iff.1 hz.2.2; ⟨a, ha.symm⟩]
   simp [Finset.isAtom_singleton, Finset.subset_iff, and_comm]
@@ -226,7 +226,7 @@ private theorem mem_supClosure_sdiff_self_iff :
     A ∈ supClosure {x | (A \ x).Nonempty} ↔ A.Nontrivial := by
   refine ⟨fun h ↦ nontrivial_of_mem_supClosure_sdiff_pair (mem_supClosure_sdiff_pair_of_self h),
     fun hA ↦ supClosure_mono (fun z hz ↦ ?_)
-      ((mem_supClosure_image_singleton ↑A A).2 ⟨hA.nonempty, subset_rfl⟩)⟩
+      ((Finset.mem_supClosure_image_singleton ↑A A).2 ⟨hA.nonempty, subset_rfl⟩)⟩
   obtain ⟨a, -, rfl⟩ := hz
   obtain ⟨b, hb, hne⟩ := hA.exists_ne a
   exact ⟨b, by simp [hb, hne]⟩
@@ -255,7 +255,8 @@ theorem collectiveReading_eq_true_iff :
       Finset.sdiff_singleton_eq_erase]
     exact ⟨fun ⟨_, ⟨hd, e⟩, _, hR⟩ ↦ e ▸ ⟨hd, hR⟩,
       fun ⟨hd, hR⟩ ↦ ⟨_, ⟨hd, rfl⟩, Finset.isAtom_singleton a, hR⟩⟩
-  rw [collectiveReading, pluralize_eq_true_iff, mem_supClosure_iff_of_subset_range_singleton hP]
+  rw [collectiveReading, pluralize_eq_true_iff,
+    Finset.mem_supClosure_iff_of_subset_range_singleton hP]
   simp only [Set.mem_ofPred_eq, key]
   refine ⟨fun ⟨⟨a, ha⟩, h⟩ ↦ ⟨(Finset.erase_nonempty ha).1 (h a ha).1, fun a ha ↦ (h a ha).2⟩,
     fun ⟨hA, h⟩ ↦ ⟨hA.nonempty, fun a ha ↦ ⟨(Finset.erase_nonempty ha).2 hA, h a ha⟩⟩⟩
@@ -270,7 +271,8 @@ theorem strongReading_eq_true_iff :
   refine and_congr_right fun hA ↦ ?_
   have key (a : α) (ha : a ∈ A) : A.erase a ∈ supClosure {y | IsAtom y ∧ R {a} y} ↔
       ∀ b ∈ A.erase a, R {a} {b} := by
-    rw [mem_supClosure_iff_of_subset_range_singleton (s := {y | IsAtom y ∧ R {a} y}) fun z hz ↦
+    rw [Finset.mem_supClosure_iff_of_subset_range_singleton
+      (s := {y | IsAtom y ∧ R {a} y}) fun z hz ↦
       let ⟨b, hb⟩ := Finset.isAtom_iff.1 hz.1; ⟨b, hb.symm⟩]
     simp [Finset.isAtom_singleton, Finset.erase_nonempty ha, hA]
   refine ⟨fun h x hx y hy hxy ↦ (key x hx).1 (h x hx) y (Finset.mem_erase.2 ⟨hxy.symm, hy⟩),
@@ -321,7 +323,7 @@ theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
       exact ⟨_, eachOther_isAtom_singleton_of_ne hne, Finset.isAtom_singleton a,
         Finset.isAtom_singleton b, hR⟩
   rw [cumulatedReading, pluralize_eq_true_iff, this]
-  exact mem_supClosure_image_singleton_prod _ z y
+  exact Finset.mem_supClosure_image_prodMap_singleton _ z y
 
 /-- Cumulating the relation to the definite has the truth conditions of Weak Reciprocity. -/
 theorem weakReading_eq_true_iff :
@@ -463,7 +465,7 @@ theorem mem_supClosure_erase_of_free_contrast :
         supClosure (Prod.map ({·}) ({·}) '' {p : Fin 3 × Fin 3 | p.2 ≠ 1 ∧ p.1 ≠ p.2}) ∧
       (Finset.univ, Finset.univ.erase 0) ∉
         supClosure (Prod.map ({·}) ({·}) '' {p : Fin 3 × Fin 3 | p.2 ≠ 1 ∧ p.1 ≠ p.2}) := by
-  simp only [mem_supClosure_image_singleton_prod, Set.mem_ofPred_eq]
+  simp only [Finset.mem_supClosure_image_prodMap_singleton, Set.mem_ofPred_eq]
   decide
 
 /-! ### The distinct subgroups effect -/
@@ -479,7 +481,7 @@ theorem inSitu_dichotomy (φ : α → α → γ → Prop) (hA : A.Nonempty) :
     (Q ∅ → (A, A) ∈
         supClosure (Prod.map ({·}) ({·}) '' {p : α × α | Q {z | p.1 ≠ p.2 ∧ φ p.1 p.2 z}})) ∧
       (¬ Q ∅ → ∀ a b, Q {z | a ≠ b ∧ φ a b z} ↔ a ≠ b ∧ Q {z | φ a b z}) :=
-  ⟨fun hQ ↦ (mem_supClosure_image_singleton_prod _ A A).2
+  ⟨fun hQ ↦ (Finset.mem_supClosure_image_prodMap_singleton _ A A).2
       ⟨hA, fun a ha ↦ ⟨a, ha, by simpa using hQ⟩, fun a ha ↦ ⟨a, ha, by simpa using hQ⟩⟩,
     fun hQ a b ↦ by obtain rfl | h := eq_or_ne a b <;> simp [*]⟩
 
@@ -565,7 +567,7 @@ theorem exactlyTwo_row :
         {p : Fin 4 × Fin 4 | {z | p.1 ≠ p.2 ∧ p = introductions z}.ncard = 2}) ↔
       true ∈ Examples.ex105a.verdict := by
   refine iff_of_false ?_ (by decide)
-  rw [mem_supClosure_image_singleton_prod]
+  rw [Finset.mem_supClosure_image_prodMap_singleton]
   rintro ⟨-, h, -⟩
   obtain ⟨b, -, hb⟩ := h 0 (Finset.mem_univ 0)
   change {z | (0 : Fin 4) ≠ b ∧ (0, b) = introductions z}.ncard = 2 at hb
@@ -770,7 +772,7 @@ private theorem mem_supClosure_triple_iff {β γ : Type*} [DecidableEq β] [Deci
       refine ⟨?_, ?_, ?_⟩ <;> ext <;> simp [W] <;> grind
     rw [← hg]
     refine map_mem_supClosure (f := g) (by simp [g, Finset.image_union]) ?_
-      ((mem_supClosure_image_singleton {q : α × β × γ | R q.1 q.2.1 q.2.2} W).2
+      ((Finset.mem_supClosure_image_singleton {q : α × β × γ | R q.1 q.2.1 q.2.2} W).2
         ⟨⟨(a, b, t), by simp [W, *]⟩, fun q hq ↦ (Finset.mem_filter.1 hq).2⟩)
     rintro _ ⟨q, hq, rfl⟩
     exact ⟨_, _, _, hq, by simp [g]⟩
@@ -781,8 +783,8 @@ theorem situationWeakReading_eq_undefined_iff [DecidableEq τ] {CovS : Finset τ
   rw [situationWeakReading, pluralize_eq_undefined_iff, not_iff_not,
     ← mem_supClosure_sdiff_pair_iff]
   simp only [ne_eq, presupOfReferent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
-  exact ⟨map_mem_supClosure (x := (A, A, s)) (f := fun q ↦ (q.1, q.2.1)) (by simp) fun _ ↦ id,
-    map_mem_supClosure (x := (A, A)) (f := fun p ↦ (p.1, p.2, s)) (by simp) fun _ ↦ id⟩
+  exact ⟨map_mem_supClosure (a := (A, A, s)) (f := fun q ↦ (q.1, q.2.1)) (by simp) fun _ ↦ id,
+    map_mem_supClosure (a := (A, A)) (f := fun p ↦ (p.1, p.2, s)) (by simp) fun _ ↦ id⟩
 
 -- (193a), (193b)
 theorem situationWeakReading_eq_true_iff [DecidableEq τ]

@@ -56,7 +56,7 @@ theorem map_singleton_singleton (R : α → β → Prop) (a : α) (b : β) :
 theorem mem_supClosure_map_iff [DecidableEq β] (R : α → β → Prop) (a : α) (B : Finset β) :
     B ∈ supClosure {y | Relation.Map R ({·}) ({·}) ({a} : Finset α) y} ↔
       B.Nonempty ∧ ∀ b ∈ B, R a b := by
-  rw [mem_supClosure_iff_of_subset_range_singleton]
+  rw [Finset.mem_supClosure_iff_of_subset_range_singleton]
   · simp only [Set.mem_ofPred_eq, map_singleton_singleton]
   · rintro _ ⟨_, b, _, _, rfl⟩
     exact ⟨b, rfl⟩
@@ -79,7 +79,7 @@ theorem mem_supClosure_image_iff (R : α → β → Prop) {A : Finset α} (hA : 
     (B : Finset β) :
     (A, B) ∈ supClosure (Prod.map ({·}) ({·}) '' {p : α × β | R p.1 p.2}) ↔
       (∀ a ∈ A, ∃ b ∈ B, R a b) ∧ ∀ b ∈ B, ∃ a ∈ A, R a b :=
-  (mem_supClosure_image_singleton_prod _ A B).trans (and_iff_right hA)
+  (Finset.mem_supClosure_image_prodMap_singleton _ A B).trans (and_iff_right hA)
 
 /-- Weak reciprocity (6), (26b): the reciprocal NP denotes the others, and non-identity is
 conjoined into the relation before `**` applies. -/
@@ -160,13 +160,14 @@ def SR (R : α → α → Prop) (A : Finset α) : Prop :=
 -- (7), (2a)
 theorem sd_iff (R : α → β → Prop) {A : Finset α} {B : Finset β} (hA : A.Nonempty)
     (hB : B.Nonempty) : SD R A B ↔ ∀ a ∈ A, ∀ b ∈ B, R a b := by
-  rw [SD, mem_supClosure_iff_of_subset_range_singleton (supClosure_map_subset_range R fun _ ↦ B),
+  rw [SD,
+    Finset.mem_supClosure_iff_of_subset_range_singleton (supClosure_map_subset_range R fun _ ↦ B),
     and_iff_right hA]
   exact forall₂_congr fun a _ ↦ (mem_supClosure_map_iff R a B).trans (and_iff_right hB)
 
 -- (48b), (3a)
 theorem sr_iff (R : α → α → Prop) {A : Finset α} : SR R A ↔ StrongReciprocity R A := by
-  rw [SR, mem_supClosure_iff_of_subset_range_singleton (supClosure_map_subset_range R _),
+  rw [SR, Finset.mem_supClosure_iff_of_subset_range_singleton (supClosure_map_subset_range R _),
     strongReciprocity_iff, ← Finset.one_lt_card_iff_nontrivial]
   simp only [Set.mem_ofPred_eq, mem_supClosure_map_iff, Finset.mem_filter, ne_eq,
     Finset.singleton_inj, Finset.filter_nonempty_iff]

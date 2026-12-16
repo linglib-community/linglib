@@ -110,7 +110,7 @@ def ofAtoms (D : Set Atom) (n : ℕ) : Set (Finset Atom) :=
   supClosure (({·} : Atom → Finset Atom) '' D) ∩ Finset.card ⁻¹' {n}
 
 @[simp] theorem mem_ofAtoms : x ∈ ofAtoms D n ↔ (x.Nonempty ∧ ↑x ⊆ D) ∧ x.card = n :=
-  and_congr_left' (mem_supClosure_image_singleton D x)
+  and_congr_left' (Finset.mem_supClosure_image_singleton D x)
 
 /-- The semantic plural of a count noun is Link's closure of its atoms under sum. -/
 theorem iUnion_ofAtoms (D : Set Atom) :
@@ -185,12 +185,12 @@ theorem isGreatest_iUnion_ofAtoms :
   rw [iUnion_ofAtoms]
   constructor
   · rintro ⟨hx, hub⟩
-    obtain ⟨hne, hD⟩ := (mem_supClosure_image_singleton D x).1 hx
+    obtain ⟨hne, hD⟩ := (Finset.mem_supClosure_image_singleton D x).1 hx
     exact ⟨hne, hD.antisymm fun a ha ↦
       Finset.singleton_subset_iff.1 (hub (subset_supClosure ⟨a, ha, rfl⟩))⟩
   · rintro ⟨hne, rfl⟩
-    exact ⟨(mem_supClosure_image_singleton _ x).2 ⟨hne, subset_rfl⟩,
-      fun y hy ↦ Finset.coe_subset.1 ((mem_supClosure_image_singleton _ y).1 hy).2⟩
+    exact ⟨(Finset.mem_supClosure_image_singleton _ x).2 ⟨hne, subset_rfl⟩,
+      fun y hy ↦ Finset.coe_subset.1 ((Finset.mem_supClosure_image_singleton _ y).1 hy).2⟩
 
 end Atoms
 

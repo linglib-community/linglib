@@ -25,7 +25,6 @@ individuals, `*` reduces to distribution over members.
 
 ## Main results
 
-* `Mereology.mem_supClosure_iff_of_isAtom`: on an atom, `*P` and `P` agree.
 * `Mereology.IsDistr.of_mem_supClosure_of_isAtom_le`: Link's distributive inference, in a
   distributive join-semilattice.
 * `Mereology.D_of_mem_stratified`, `Mereology.mem_stratified_id_isAtom_iff`: an individual that
@@ -34,13 +33,13 @@ individuals, `*` reduces to distribution over members.
 * `Mereology.IsDistr.properPlural_sup`, `Mereology.cum_properPlural`: the sum
   of two distinct atoms of a distributive predicate is a proper plural, and proper plurals are
   closed under sum.
-* `Mereology.mem_supClosure_image_singleton`: on finite sets of individuals, taken as
+* `Finset.mem_supClosure_image_singleton`: on finite sets of individuals, taken as
   singletons, `*` holds of exactly the nonempty subsets, Sternefeld's identification of `*P` with
   `D P` (15), and the full closure `Mereology.fullSupClosure`, Bylinina and Nouwen's `×`, of
   all subsets (`mem_fullSupClosure_image_singleton`).
-* `Mereology.mem_supClosure_image_singleton_prod`: on finite sets of individuals the closure `**`
+* `Finset.mem_supClosure_image_prodMap_singleton`: on finite sets of individuals the closure `**`
   of a relation is coverage in both directions.
-* `Mereology.card_image_fullSupClosure`, `Mereology.card_image_supClosure`: the
+* `Mereology.card_image_fullSupClosure`, `Finset.card_image_supClosure_image_singleton`: the
   pluralities of `×S` have `0, …, |S|` atoms and those of `*S` have `1, …, |S|`, so only with
   the empty sum does a count's set of degrees reach `0`.
 
@@ -142,10 +141,6 @@ end Constitution
 
 /-! ### Link's theorems -/
 
-/-- On an atom, `*P` and `P` agree (T.8). -/
-theorem mem_supClosure_iff_of_isAtom (hx : IsAtom x) : x ∈ supClosure s ↔ x ∈ s :=
-  ⟨(mem_of_mem_supClosure_of_isAtom · hx), fun h ↦ subset_supClosure h⟩
-
 theorem IsDistr.not_properPlural (hP : IsDistr P) (hx : P x) : x ∉ properPlural {x | P x} :=
   fun h ↦ h.2 (hP x hx)
 
@@ -188,12 +183,17 @@ theorem IsDistr.of_mem_supClosure_of_isAtom_le [IsDistribSemilatticeSup E] (hP :
   have hs : {x | P x} ⊆ {x | P x} ∩ SupHom.id E ⁻¹' {a | IsAtom a} := fun a ha ↦ ⟨ha, hP a ha⟩
   D_of_mem_stratified (supClosure_mono hs h) y hle hy
 
+end Mereology
+
 /-! ### Sets of individuals
 
 In Schwarzschild's set-based ontology, pluralities are finite sets of individuals, an
 individual is its singleton, and sum is union. -/
 
-section Finset
+namespace Finset
+
+open Mereology
+
 variable {α : Type*} [DecidableEq α]
 
 /-- `*` of a set of individuals, taken as singletons, holds of exactly its nonempty subsets. -/
@@ -215,7 +215,7 @@ theorem mem_supClosure_iff_of_subset_range_singleton {s : Set (Finset α)}
 case they are nonempty, each member of the first is related to a member of the second, and each
 member of the second to a member of the first. The closure of a relation under sum
 ([krifka-1986], [sternefeld-1998]) is thus coverage in both directions ([beck-sauerland-2000]). -/
-theorem mem_supClosure_image_singleton_prod {β : Type*} [DecidableEq β] (R : Set (α × β))
+theorem mem_supClosure_image_prodMap_singleton {β : Type*} [DecidableEq β] (R : Set (α × β))
     (x : Finset α) (y : Finset β) :
     (x, y) ∈ supClosure (Prod.map ({·} : α → Finset α) ({·} : β → Finset β) '' R) ↔
       x.Nonempty ∧ (∀ a ∈ x, ∃ b ∈ y, (a, b) ∈ R) ∧ ∀ b ∈ y, ∃ a ∈ x, (a, b) ∈ R := by
@@ -251,16 +251,37 @@ theorem mem_supClosure_image_singleton_prod {β : Type*} [DecidableEq β] (R : S
       obtain ⟨a, ha, hab⟩ := hr b hb
       exact Finset.mem_image.2 ⟨(a, b), hmem.2 ⟨⟨ha, hb⟩, hab⟩, rfl⟩
 
+/-- The pluralities of `*S` for a finite `S` number `1, …, |S|` atoms: without the empty sum none
+has zero. -/
+theorem card_image_supClosure_image_singleton {S : Set α} (h : S.Finite) :
+    Finset.card '' supClosure (({·} : α → Finset α) '' S) = Set.Icc 1 S.ncard := by
+  rw [show supClosure (({·} : α → Finset α) '' S) = {x | x.Nonempty ∧ x ⊆ h.toFinset} from
+    Set.ext fun x ↦
+      (Finset.mem_supClosure_image_singleton S x).trans (and_congr_right' h.subset_toFinset.symm),
+    Set.ncard_eq_toFinset_card _ h]
+  ext d
+  refine ⟨fun ⟨x, ⟨hx, hS⟩, hd⟩ ↦ hd ▸ ⟨hx.card_pos, Finset.card_le_card hS⟩, fun ⟨h1, hd⟩ ↦ ?_⟩
+  obtain ⟨y, hy, hc⟩ := Finset.exists_subset_card_eq hd
+  exact ⟨y, ⟨Finset.card_pos.1 (hc ▸ h1), hy⟩, hc⟩
+
+end Finset
+
+namespace Mereology
+
+section Finset
+
+variable {α : Type*} [DecidableEq α]
+
 /-- `×` of a set of individuals, taken as singletons, holds of exactly its subsets, the empty one
 among them. -/
 theorem mem_fullSupClosure_image_singleton (S : Set α) (x : Finset α) :
     x ∈ fullSupClosure (({·} : α → Finset α) '' S) ↔ ↑x ⊆ S := by
-  rw [fullSupClosure, Set.mem_insert_iff, mem_supClosure_image_singleton]
+  rw [fullSupClosure, Set.mem_insert_iff, Finset.mem_supClosure_image_singleton]
   refine ⟨fun h ↦ h.elim (fun h ↦ by simp [h]) And.right, fun h ↦ ?_⟩
   rcases x.eq_empty_or_nonempty with rfl | hx
   exacts [.inl rfl, .inr ⟨hx, h⟩]
 
-/-- The pluralities of `×S` for a finite `S` number `0, …, |S|` atoms. -/
+/-- The pluralities of `×S` for a finite `S` number `0, …, |S|` atoms, the empty sum included. -/
 theorem card_image_fullSupClosure {S : Set α} (h : S.Finite) :
     Finset.card '' fullSupClosure (({·} : α → Finset α) '' S) = Set.Iic S.ncard := by
   rw [show fullSupClosure (({·} : α → Finset α) '' S) = {x | x ⊆ h.toFinset} from
@@ -269,18 +290,6 @@ theorem card_image_fullSupClosure {S : Set α} (h : S.Finite) :
   ext d
   exact ⟨fun ⟨x, hx, hd⟩ ↦ hd ▸ Finset.card_le_card hx,
     fun hd ↦ let ⟨y, hy, hc⟩ := Finset.exists_subset_card_eq hd; ⟨y, hy, hc⟩⟩
-
-/-- Those of `*S` number `1, …, |S|`: without the empty sum no plurality has zero atoms. -/
-theorem card_image_supClosure {S : Set α} (h : S.Finite) :
-    Finset.card '' supClosure (({·} : α → Finset α) '' S) = Set.Icc 1 S.ncard := by
-  rw [show supClosure (({·} : α → Finset α) '' S) = {x | x.Nonempty ∧ x ⊆ h.toFinset} from
-    Set.ext fun x ↦
-      (mem_supClosure_image_singleton S x).trans (and_congr_right' h.subset_toFinset.symm),
-    Set.ncard_eq_toFinset_card _ h]
-  ext d
-  refine ⟨fun ⟨x, ⟨hx, hS⟩, hd⟩ ↦ hd ▸ ⟨hx.card_pos, Finset.card_le_card hS⟩, fun ⟨h1, hd⟩ ↦ ?_⟩
-  obtain ⟨y, hy, hc⟩ := Finset.exists_subset_card_eq hd
-  exact ⟨y, ⟨Finset.card_pos.1 (hc ▸ h1), hy⟩, hc⟩
 
 end Finset
 

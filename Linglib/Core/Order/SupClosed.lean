@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Order.SupClosed
 public import Mathlib.Data.Finset.Image
+public import Mathlib.Order.Atoms
 public import Mathlib.Order.CompleteLattice.Finset
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.UpperLower.Closure
@@ -25,6 +26,7 @@ exactly when the points sent there are sup-closed.
 * `supClosure_induction`: induction on the sup-closure of a set.
 * `mem_supClosure_image`, `mem_infClosure_image`: membership in the closure of an image.
 * `Set.mem_supClosure_image`, `Set.mem_infClosure_image`: the same for a family of sets.
+* `IsAtom.mem_supClosure_iff`: closing a set adds no atom.
 * `sInf_supClosure`, `sSup_infClosure`: the closures keep the infimum and the supremum.
 * `upperClosure_supClosure`, `lowerClosure_infClosure`: the closures keep the upper and the lower
   closure.
@@ -85,6 +87,28 @@ theorem mem_supClosure_inter_Iic {s : Set α} :
   rintro ⟨t, ht, hts, rfl⟩
   exact finsetSup'_mem_supClosure (f := id) ht fun i hi ↦ ⟨hts hi, Finset.le_sup' id hi⟩
 
+/-- A map preserving sups that sends `s` into `t` sends the sup-closure of `s` into that of `t`. -/
+theorem map_mem_supClosure {β : Type*} [SemilatticeSup β] {s : Set α} {t : Set β} {f : α → β}
+    (hf : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (h : ∀ x ∈ s, f x ∈ t) (ha : a ∈ supClosure s) :
+    f a ∈ supClosure t := by
+  induction ha using supClosure_induction with
+  | mem a ha => exact subset_supClosure (h a ha)
+  | sup a b _ _ iha ihb => exact hf a b ▸ supClosed_supClosure iha ihb
+
+/-- An atom is in the sup-closure of a set just in case it is in the set. -/
+theorem IsAtom.mem_supClosure_iff [OrderBot α] {s : Set α} (ha : IsAtom a) :
+    a ∈ supClosure s ↔ a ∈ s := by
+  refine ⟨fun h ↦ ?_, fun h ↦ subset_supClosure h⟩
+  induction h using supClosure_induction with
+  | mem a h => exact h
+  | sup a b _ _ iha ihb =>
+    obtain rfl | hne := eq_or_ne a ⊥
+    · rw [bot_sup_eq] at ha ⊢
+      exact ihb ha
+    · have heq := (ha.le_iff_eq hne).1 le_sup_left
+      rw [← heq] at ha ⊢
+      exact iha ha
+
 end SemilatticeSup
 
 @[to_dual]
@@ -102,6 +126,10 @@ variable [SemilatticeSup α] {s : Set α} {a : α}
 @[to_dual]
 theorem supClosure_subset_upperClosure (s : Set α) : supClosure s ⊆ upperClosure s :=
   supClosure_min subset_upperClosure (upperClosure s).upper.supClosed
+
+@[to_dual exists_ge_of_mem_infClosure]
+theorem exists_le_of_mem_supClosure (h : a ∈ supClosure s) : ∃ b ∈ s, b ≤ a :=
+  mem_upperClosure.1 (supClosure_subset_upperClosure s h)
 
 @[to_dual (attr := simp)]
 theorem upperClosure_supClosure (s : Set α) : upperClosure (supClosure s) = upperClosure s := by
