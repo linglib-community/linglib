@@ -76,6 +76,7 @@ that uniqueness holds.
 namespace ElliottNicolaeSauerland2022
 
 open Question Set Presupposition Mereology Exhaustification
+open scoped PremiseOrdering
 
 variable {E W : Type*}
 
@@ -102,49 +103,33 @@ theorem isLeast_supported_hamblinPlus (hs : s.Nonempty)
   · exact absurd (subset_empty_iff.1 hsr) hs.ne_empty
   · exact h.2 ⟨hr, hsr⟩
 
-theorem exists_mem_of_mem_latticeClosure (hr : r ∈ latticeClosure (P '' D)) (hw : w ∈ r) :
-    ∃ x ∈ D, w ∈ P x := by
-  have ht : IsSublattice {r : Set W | w ∈ r → ∃ x ∈ D, w ∈ P x} := by
-    refine ⟨fun r₁ h₁ r₂ h₂ h ↦ ?_, fun r₁ h₁ r₂ _ h ↦ ?_⟩
-    · rcases h with h | h
-      exacts [h₁ h, h₂ h]
-    · obtain ⟨h, -⟩ := h
-      exact h₁ h
-  exact latticeClosure_min (by rintro _ ⟨x, hx, rfl⟩ h; exact ⟨x, hx, h⟩) ht hr hw
+theorem image_subset_upwardGQ : P '' D ⊆ upwardGQ P D :=
+  fun _ h ↦ .inr (.inr (subset_latticeClosure h))
 
-theorem biInter_subset_of_mem_latticeClosure (hr : r ∈ latticeClosure (P '' D)) (hw : w ∈ r) :
-    ⋂ x ∈ {x ∈ D | w ∈ P x}, P x ⊆ r := by
-  have ht : IsSublattice {r : Set W | w ∈ r → ⋂ x ∈ {x ∈ D | w ∈ P x}, P x ⊆ r} := by
-    refine ⟨fun r₁ h₁ r₂ h₂ h ↦ ?_, fun r₁ h₁ r₂ h₂ h ↦ ?_⟩
-    · rcases h with h | h
-      exacts [(h₁ h).trans subset_union_left, (h₂ h).trans subset_union_right]
-    · obtain ⟨h, h'⟩ := h
-      exact subset_inter (h₁ h) (h₂ h')
-  exact latticeClosure_min
-    (by rintro _ ⟨x, hx, rfl⟩ h; exact biInter_subset_of_mem ⟨hx, h⟩) ht hr hw
+theorem upwardGQ_subset_lowerSets : upwardGQ P D ⊆ (≤[P '' D]).lowerSets :=
+  insert_subset (fun _ _ _ _ ↦ trivial)
+    (insert_subset (fun _ _ _ h ↦ h) (Preorder.latticeClosure_subset_lowerSets _))
+
+theorem weakAnswer_upwardGQ (P : E → Set W) (D : Set E) (w : W) :
+    weakAnswer (upwardGQ P D) w = weakAnswer (P '' D) w :=
+  weakAnswer_eq_of_subset_lowerSets image_subset_upwardGQ upwardGQ_subset_lowerSets w
 
 -- where no member of the domain holds the only true answer is the tautology
 theorem isStrongestTrueAnswer_upwardGQ_univ (h : ∀ x ∈ D, w ∉ P x) :
     IsStrongestTrueAnswer (upwardGQ P D) w univ := by
-  refine ⟨⟨.inl rfl, trivial⟩, ?_⟩
-  rintro r ⟨rfl | rfl | hr, hwr⟩
-  · exact le_rfl
-  · exact hwr.elim
-  · obtain ⟨x, hx, hwx⟩ := exists_mem_of_mem_latticeClosure hr hwr
-    exact (h x hx hwx).elim
+  rw [isStrongestTrueAnswer_iff, weakAnswer_upwardGQ]
+  refine ⟨.inl rfl, (eq_univ_of_forall fun _ ↦ (mem_weakAnswer _ _).2 ?_).symm⟩
+  rintro _ ⟨x, hx, rfl⟩ hw
+  exact (h x hx hw).elim
 
 -- a phrase over the upward-entailing quantifiers presupposes nothing: the conjunction of what holds
 -- is the strongest true answer, and where nothing holds the tautology is
 theorem presupposition_upwardGQ (hD : D.Finite) : presupposition (upwardGQ P D) = univ := by
   refine eq_univ_of_forall fun w ↦ ?_
   by_cases h : ∃ x ∈ D, w ∈ P x
-  · have hs := isStrongestTrueAnswer_infClosure_image hD h
-    refine ⟨_, ⟨.inr (.inr (infClosure_min subset_latticeClosure
-      isSublattice_latticeClosure.infClosed hs.1.1)), hs.1.2⟩, ?_⟩
-    rintro r ⟨rfl | rfl | hr, hwr⟩
-    · exact subset_univ _
-    · exact hwr.elim
-    · exact biInter_subset_of_mem_latticeClosure hr hwr
+  · rw [mem_presupposition, hasStrongestTrueAnswer_iff, weakAnswer_upwardGQ]
+    exact .inr (.inr (infClosure_min subset_latticeClosure
+      isSublattice_latticeClosure.infClosed (weakAnswer_image_mem_infClosure hD h)))
   · exact ⟨_, isStrongestTrueAnswer_upwardGQ_univ fun x hx hw ↦ h ⟨x, hx, hw⟩⟩
 
 end Ranges
@@ -161,16 +146,11 @@ theorem isUpperSet_of_mem_latticeClosure (hr : r ∈ latticeClosure (Ici '' D)) 
 variable [IsAtomistic E]
 
 -- the strongest true answer at a world, wherever there is one, says what holds there
-theorem weakAnswer_upwardGQ (hD : ∀ a : E, IsAtom a → a ∈ D) (w : E) :
+theorem weakAnswer_upwardGQ_Ici (hD : ∀ a : E, IsAtom a → a ∈ D) (w : E) :
     weakAnswer (upwardGQ Ici D) w = Ici w := by
-  refine subset_antisymm (fun v hv ↦ ?_) (subset_sInter ?_)
-  · rw [mem_Ici, ← sSup_atoms_le_eq w]
-    exact sSup_le fun a ha ↦ hv (Ici a) ⟨.inr (.inr (subset_latticeClosure
-      (mem_image_of_mem _ (hD a ha.1)))), ha.2⟩
-  · rintro r ⟨rfl | rfl | hr, hwr⟩
-    · exact subset_univ _
-    · exact hwr.elim
-    · exact fun v hv ↦ isUpperSet_of_mem_latticeClosure hr hv hwr
+  rw [weakAnswer_upwardGQ, weakAnswer_image, ← Ici_sSup]
+  exact congrArg Ici (le_antisymm (sSup_le fun _ h ↦ h.2) ((sSup_atoms_le_eq w).ge.trans
+    (sSup_le_sSup fun a h ↦ ⟨hD a h.1, h.2⟩)))
 
 variable [Finite E]
 
@@ -285,7 +265,8 @@ def Article.content (u : Set W) : Article → Set W
 theorem exh_a (hu : u ≠ univ) :
     exh (Article.content u '' Article.alts .a) (Article.content u .a) = uᶜ := by
   rw [exh_eq_sdiff_of_forall (C := Article.content u '' Article.alts .a)
-    (p := Article.content u .a) (q := Article.content u .the) ⟨.the, rfl, rfl⟩ (fun h ↦ hu (univ_subset_iff.1 h))
+    (p := Article.content u .a) (q := Article.content u .the) ⟨.the, rfl, rfl⟩
+    (fun h ↦ hu (univ_subset_iff.1 h))
     (Set.forall_mem_image.2 (by rintro _ rfl; exact .inr subset_rfl))]
   exact Set.ext fun w ↦ by simp [Article.content]
 
@@ -393,9 +374,9 @@ theorem Form.weakAnswer_answers (f : Form) (w : E) : weakAnswer f.answers w = Ic
   · exact weakAnswer_whHamblin _ w
   · exact weakAnswer_whHamblin _ w
   · exact weakAnswer_whHamblin _ w
-  · exact weakAnswer_upwardGQ (fun a ha ↦ mem_whDomain_singular.2 ha) w
+  · exact weakAnswer_upwardGQ_Ici (fun a ha ↦ mem_whDomain_singular.2 ha) w
   · exact weakAnswer_whHamblin _ w
-  · exact weakAnswer_upwardGQ (fun a ha ↦ mem_whDomain_of_isAtom _ ha) w
+  · exact weakAnswer_upwardGQ_Ici (fun a ha ↦ mem_whDomain_of_isAtom _ ha) w
 
 theorem Form.strawsonEquiv (f g : Form) : StrawsonEquiv (f.answers (E := E)) g.answers :=
   fun w _ _ hp hq ↦ (((isStrongestTrueAnswer_iff _ w).1 hp).2.trans (f.weakAnswer_answers w)).trans
@@ -853,29 +834,33 @@ theorem hasStrongestTrueAnswer_starred_image_iff :
     rintro _ ⟨⟨x, hx, rfl⟩, hxv⟩
     exact huniq x ⟨hx, hxv⟩ ▸ subset_rfl
 
+theorem weakAnswer_image_starred_pair (hg₁ : g₁ ∈ D) (hg₂ : g₂ ∈ D) :
+    weakAnswer (starred '' D) {g₁, g₂} = starred g₁ ∩ starred g₂ := by
+  rw [weakAnswer_image]
+  exact subset_antisymm (subset_inter
+    (biInter_subset_of_mem (s := {x ∈ D | _}) ⟨hg₁, subset_supClosure (.inl rfl)⟩)
+    (biInter_subset_of_mem (s := {x ∈ D | _}) ⟨hg₂, subset_supClosure (.inr rfl)⟩))
+    (subset_iInter₂ fun _ hx ↦ starred_subset_of_pair_mem hx.2)
+
+-- where one group satisfies the predicate the answer naming it is the strongest
+theorem isStrongestTrueAnswer_image_starred_singleton (hg : g ∈ D) :
+    IsStrongestTrueAnswer (starred '' D) {g} (starred g) :=
+  isStrongestTrueAnswer_image_of_forall_eq hg (singleton_mem_starred_iff.2 rfl)
+    fun _ _ h ↦ singleton_mem_starred_iff.1 h
+
 -- (76), (77): over the quantifiers two groups have a strongest answer, their conjunction
 theorem isStrongestTrueAnswer_upwardGQ_starred_pair (hg₁ : g₁ ∈ D) (hg₂ : g₂ ∈ D) :
     IsStrongestTrueAnswer (upwardGQ starred D) {g₁, g₂} (starred g₁ ∩ starred g₂) := by
-  refine ⟨⟨.inr (.inr (isSublattice_latticeClosure.infClosed
+  rw [isStrongestTrueAnswer_iff, weakAnswer_upwardGQ, weakAnswer_image_starred_pair hg₁ hg₂]
+  exact ⟨.inr (.inr (isSublattice_latticeClosure.infClosed
     (subset_latticeClosure (mem_image_of_mem _ hg₁))
-    (subset_latticeClosure (mem_image_of_mem _ hg₂)))), subset_supClosure (Set.mem_insert _ _),
-    subset_supClosure (Set.mem_insert_of_mem _ rfl)⟩, ?_⟩
-  rintro r ⟨rfl | rfl | hr, hw⟩
-  · exact subset_univ _
-  · exact hw.elim
-  · exact (subset_iInter₂ fun x hx ↦ starred_subset_of_pair_mem hx.2).trans
-      (biInter_subset_of_mem_latticeClosure (P := starred) hr hw)
+    (subset_latticeClosure (mem_image_of_mem _ hg₂)))), rfl⟩
 
 -- (82): with one group the quantifiers over pluralities answer by naming it
 theorem isStrongestTrueAnswer_upwardGQ_starred_singleton (hg : g ∈ D) :
-    IsStrongestTrueAnswer (upwardGQ starred D) {g} (starred g) := by
-  refine ⟨⟨.inr (.inr (subset_latticeClosure (mem_image_of_mem _ hg))),
-    singleton_mem_starred_iff.2 rfl⟩, ?_⟩
-  rintro r ⟨rfl | rfl | hr, hw⟩
-  · exact subset_univ _
-  · exact hw.elim
-  · exact (subset_iInter₂ fun x hx ↦ singleton_mem_starred_iff.1 hx.2 ▸ subset_rfl).trans
-      (biInter_subset_of_mem_latticeClosure (P := starred) hr hw)
+    IsStrongestTrueAnswer (upwardGQ starred D) {g} (starred g) :=
+  (isStrongestTrueAnswer_image_starred_singleton hg).of_subset_lowerSets image_subset_upwardGQ
+    upwardGQ_subset_lowerSets
 
 end Starred
 

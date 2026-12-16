@@ -93,6 +93,24 @@ theorem weakAnswer_eq_setOf_le :
   ext v
   simp [Preorder.ofLowerSets_le_iff]
 
+/-- A Hamblin set extended by lower sets of the order it induces has the same weak answers. -/
+theorem weakAnswer_eq_of_subset_lowerSets {H K : Set (Set W)} (h₁ : H ⊆ K)
+    (h₂ : K ⊆ (≤[H]).lowerSets) (w : W) : weakAnswer K w = weakAnswer H w := by
+  rw [weakAnswer_eq_setOf_le, weakAnswer_eq_setOf_le,
+    le_antisymm (Preorder.ofLowerSets_anti h₁) (Preorder.le_ofLowerSets_iff.2 h₂)]
+
+/-- Closing a Hamblin set under conjunction and disjunction leaves its weak answers as they were:
+the closure can only make the weak answer at a world a member. -/
+theorem weakAnswer_latticeClosure : weakAnswer (latticeClosure H) w = weakAnswer H w :=
+  weakAnswer_eq_of_subset_lowerSets subset_latticeClosure
+    (Preorder.latticeClosure_subset_lowerSets H) w
+
+theorem IsStrongestTrueAnswer.of_subset_lowerSets {H K : Set (Set W)} {w : W} {p : Set W}
+    (h : IsStrongestTrueAnswer H w p) (h₁ : H ⊆ K) (h₂ : K ⊆ (≤[H]).lowerSets) :
+    IsStrongestTrueAnswer K w p := by
+  rw [isStrongestTrueAnswer_iff] at h ⊢
+  exact ⟨h₁ h.1, h.2.trans (weakAnswer_eq_of_subset_lowerSets h₁ h₂ w).symm⟩
+
 /-- Dayal's presupposition holds at every world just in case every principal lower set of the
 order `H` induces is a member of `H`. -/
 theorem forall_hasStrongestTrueAnswer_iff_setOf_le_mem :
@@ -225,6 +243,19 @@ theorem karttunen_image (P : α → Set W) (D : Set α) (w : W) :
     exact ⟨a, ⟨ha, hw⟩, rfl⟩
   · rintro ⟨a, ⟨ha, hw⟩, rfl⟩
     exact ⟨⟨a, ha, rfl⟩, hw⟩
+
+theorem weakAnswer_image (P : α → Set W) (D : Set α) (w : W) :
+    weakAnswer (P '' D) w = ⋂ a ∈ {a ∈ D | w ∈ P a}, P a := by
+  rw [weakAnswer, karttunen_image, Set.sInter_image]
+
+/-- Where the nucleus holds of one member of the domain only, the answer naming it is the
+strongest true one. -/
+theorem isStrongestTrueAnswer_image_of_forall_eq {P : α → Set W} {D : Set α} {w : W} {a : α}
+    (ha : a ∈ D) (hw : w ∈ P a) (h : ∀ b ∈ D, w ∈ P b → b = a) :
+    IsStrongestTrueAnswer (P '' D) w (P a) := by
+  refine ⟨⟨Set.mem_image_of_mem _ ha, hw⟩, ?_⟩
+  rintro _ ⟨⟨b, hb, rfl⟩, hwb⟩
+  rw [h b hb hwb]
 
 theorem karttunen_range (P : α → Set W) (w : W) :
     karttunen (Set.range P) w = P '' {a | w ∈ P a} := by

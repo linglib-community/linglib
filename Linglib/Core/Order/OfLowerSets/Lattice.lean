@@ -4,6 +4,7 @@ public import Linglib.Core.Order.PreorderLattice
 public import Linglib.Core.Order.OfLowerSets.Defs
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Preorder.Chain
+public import Mathlib.Order.SupClosed
 
 /-!
 # The lattice of orderings that families of sets induce
@@ -25,6 +26,8 @@ and a union of families gives the meet.
   of its lower sets.
 * `Preorder.ofLowerSets_lowerSets`: every preorder is the ordering its lower sets induce.
 * `Preorder.ofLowerSets_insert`: adding a set meets the ordering with that of the set.
+* `Preorder.ofLowerSets_latticeClosure`: closing a family under finite unions and intersections
+  does not change its ordering.
 
 ## References
 
@@ -105,6 +108,14 @@ theorem ofLowerSets_eq_of_subset_lowerSets (p : Preorder α) (hlow : A ⊆ p.low
   ofLowerSets_eq_of_subset_lowerSets p subset_rfl
     fun b _ _ hab (ha : p.le _ b) ↦ p.le_trans _ _ _ hab ha
 
+theorem isSublattice_lowerSets (p : Preorder α) : IsSublattice p.lowerSets where
+  supClosed _ hs _ ht _ _ hab h := h.imp (hs hab) (ht hab)
+  infClosed _ hs _ ht _ _ hab h := ⟨hs hab h.1, ht hab h.2⟩
+
+theorem latticeClosure_subset_lowerSets (A : Set (Set α)) :
+    latticeClosure A ⊆ (≤[A]).lowerSets :=
+  latticeClosure_min (subset_lowerSets_ofLowerSets A) (isSublattice_lowerSets _)
+
 end Preorder
 
 /-- The ordering a family of sets induces and the lower sets of a preorder form a Galois insertion
@@ -151,5 +162,11 @@ theorem ofLowerSets_eq_of_subset (h₁ : A ⊆ B) (h₂ : ∀ s ∈ B, ≤[A] �
     ≤[B] = ≤[A] :=
   le_antisymm (ofLowerSets_anti h₁)
     (le_ofLowerSets_iff.2 fun _ hs ↦ le_ofCriterion_iff_isLowerSet.1 (h₂ _ hs))
+
+/-- Closing a family under finite unions and intersections does not change the ordering it
+induces. -/
+@[simp] theorem ofLowerSets_latticeClosure (A : Set (Set α)) : ≤[latticeClosure A] = ≤[A] :=
+  le_antisymm (ofLowerSets_anti subset_latticeClosure)
+    (le_ofLowerSets_iff.2 (latticeClosure_subset_lowerSets A))
 
 end Preorder

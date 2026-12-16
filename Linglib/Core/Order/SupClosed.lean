@@ -55,6 +55,18 @@ theorem supClosure_induction {s : Set α} {p : (a : α) → a ∈ supClosure s �
   (supClosure_min (t := {a | ∃ h : a ∈ supClosure s, p a h}) (fun a ha ↦ ⟨_, mem a ha⟩)
     (fun a ⟨ha, hpa⟩ b ⟨hb, hpb⟩ ↦ ⟨_, sup a b ha hb hpa hpb⟩) ha).2
 
+theorem mem_supClosure_pair {a b c : α} :
+    c ∈ supClosure {a, b} ↔ c = a ∨ c = b ∨ c = a ⊔ b := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction h using supClosure_induction with
+    | mem _ h => exact h.imp_right .inl
+    | sup _ _ _ _ h₁ h₂ => rcases h₁ with rfl | rfl | rfl <;> rcases h₂ with rfl | rfl | rfl <;>
+        simp [sup_comm]
+  · have ha : a ∈ supClosure {a, b} := subset_supClosure (.inl rfl)
+    have hb : b ∈ supClosure {a, b} := subset_supClosure (.inr rfl)
+    rintro (rfl | rfl | rfl)
+    exacts [ha, hb, supClosed_supClosure ha hb]
+
 @[to_dual]
 theorem mem_supClosure_image :
     a ∈ supClosure (f '' s) ↔ ∃ (t : Finset ι) (ht : t.Nonempty), ↑t ⊆ s ∧ t.sup' ht f = a := by
