@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Morphology.DistributedMorphology.Locality
-public import Linglib.Syntax.Minimalist.Feature.Interpretability
 
 /-!
 # Gender on the nominal categorizer
@@ -83,6 +82,12 @@ structure GenderValue where
   dim : GenderDimension
   /-- The sign. -/
   pole : GenderValue.Pole
+  deriving DecidableEq, Repr, Fintype
+
+/-- A feature is interpretable when it is legible at LF, and uninterpretable otherwise. -/
+inductive Interpretability where
+  | interpretable
+  | uninterpretable
   deriving DecidableEq, Repr, Fintype
 
 /-- A gender value together with its interpretability. -/

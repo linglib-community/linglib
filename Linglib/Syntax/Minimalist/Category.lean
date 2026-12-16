@@ -12,13 +12,12 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Categories
 
-The categories that label heads, those of the clausal spine and of the nominal and adpositional
-extended projections, and the selectional stack, the categories a head selects, consumed left to
-right. Each category belongs to one of four families, verbal, nominal, adjectival and
-adpositional, each with its lexical head, V, N, A and P, and a functional head belongs to the
-family of the lexical head it extends. There are two categorial features, `N` and `V`, and a family
-is specified by the set of them it is positive for: `{V}` for the verbal family, `{N}` for the
-nominal, both for the adjectival and neither for the adpositional.
+The categories that label heads are those of the clausal spine and of the nominal and adpositional
+extended projections. Each category belongs to one of four families, verbal, nominal, adjectival and
+adpositional, each with its lexical head, V, N, A and P, and a functional head belongs to the family
+of the lexical head it extends. There are two categorial features, `N` and `V`, and a family is
+specified by the set of them it is positive for: `{V}` for the verbal family, `{N}` for the nominal,
+both for the adjectival and neither for the adpositional.
 
 ## Main definitions
 

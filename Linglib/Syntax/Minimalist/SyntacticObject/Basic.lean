@@ -10,22 +10,33 @@ public import Linglib.Core.Algebra.FreeCommMagma
 /-!
 # Syntactic objects
 
-[marcolli-chomsky-berwick-2025] define the syntactic objects as the free nonassociative
-commutative magma on the lexical items, with Merge as its product, and the planar syntactic
-objects as the free magma on the same items. Here `SyntacticObject α` and
-`PlanarSyntacticObject α` are those two magmas on any leaves `α`, and
-[forgetting the order of daughters](##Minimalist.PlanarSyntacticObject.toSyntacticObject) is the
-projection between them. A map of leaves relabels them, injectively when it is injective. The
-trees of the two kinds of object are in `SyntacticObject/Tree.lean`.
+Marcolli, Chomsky and Berwick define the syntactic objects as the free nonassociative commutative
+magma on the lexical items and syntactic features, with Merge as its product, and the planar
+syntactic objects as the free magma on the same set. Here `SyntacticObject α` and
+`PlanarSyntacticObject α` are those two magmas on any leaves `α`, Merge is `*`, also written in
+braces, and forgetting the order of daughters is the projection from the second to the first. It
+has no section that commutes with Merge.
+
+## Main definitions
+
+* `Minimalist.SyntacticObject`: the syntactic objects on some leaves.
+* `Minimalist.PlanarSyntacticObject`: the syntactic objects with an order of daughters.
+* `Minimalist.PlanarSyntacticObject.toSyntacticObject`: forgetting the order.
+
+## Main results
+
+* `Minimalist.PlanarSyntacticObject.isEmpty_mulHom`: no homomorphism of magmas goes from syntactic
+  objects to planar ones.
 
 ## Implementation notes
 
-* The leaves are a parameter with no default, so this file does not import the lexicon. The
-  objects of a derivation are on `Minimalist.TokenLeaf` of `SyntacticObject/Token.lean`, the
-  tokens of lexical items; a file that names it is about lexical items, and a file that does not
-  is about any leaves.
+* The leaves are a parameter with no default, so these files do not import the lexicon. A file
+  about lexical items takes the leaves to be `Minimalist.LexicalItem.Token`.
 * The two types are abbreviations, so the API of `FreeMagma` and `FreeCommMagma` applies to them
-  directly: `*` is Merge, and a map out of either is determined by its values on the leaves.
+  directly: a map out of either is determined by its values on the leaves, and relabelling leaves
+  is `FreeCommMagma.map`.
+* Lean reads `{a, b}` as `insert a {b}`, so with `{b} = b` the braces `{a, {b, c}}` are
+  `a * (b * c)`.
 * No leaf is a trace. A term that has moved occurs at each place it has been, and its
   occurrences are the copies of `SyntacticObject/Position.lean`.
 
@@ -40,26 +51,37 @@ namespace Minimalist
 
 /-- The planar syntactic objects on the leaves `α`, the free magma on them:
 [marcolli-chomsky-berwick-2025] §1.12's planar syntactic objects. -/
-abbrev PlanarSyntacticObject (α : Type) : Type :=
+abbrev PlanarSyntacticObject (α : Type*) :=
   FreeMagma α
 
 /-- The syntactic objects on the leaves `α`, the free commutative magma on them. -/
-abbrev SyntacticObject (α : Type) : Type :=
+abbrev SyntacticObject (α : Type*) :=
   FreeCommMagma α
 
-variable {α β γ : Type}
+variable {α : Type*}
 
 namespace PlanarSyntacticObject
 
 /-- A leaf, the object of one item. -/
 abbrev leaf (a : α) : PlanarSyntacticObject α := FreeMagma.of a
 
-/-- Merge, with the daughters in the given order, also written `*`. -/
-abbrev merge (l r : PlanarSyntacticObject α) : PlanarSyntacticObject α := l * r
+instance : Coe α (PlanarSyntacticObject α) := ⟨leaf⟩
+
+instance : Singleton (PlanarSyntacticObject α) (PlanarSyntacticObject α) := ⟨id⟩
+
+instance : Insert (PlanarSyntacticObject α) (PlanarSyntacticObject α) := ⟨(· * ·)⟩
+
+@[simp] theorem singleton_def (p : PlanarSyntacticObject α) : ({p} : PlanarSyntacticObject α) = p :=
+  rfl
+
+@[simp] theorem insert_def (l r : PlanarSyntacticObject α) :
+    (insert l r : PlanarSyntacticObject α) = l * r := rfl
 
 /-- Forgetting the order is the quotient map to the syntactic object. -/
 @[coe] def toSyntacticObject (p : PlanarSyntacticObject α) : SyntacticObject α :=
   FreeMagma.toFreeCommMagma p
+
+instance : Coe (PlanarSyntacticObject α) (SyntacticObject α) := ⟨toSyntacticObject⟩
 
 @[simp] theorem toSyntacticObject_of (a : α) :
     toSyntacticObject (FreeMagma.of a : PlanarSyntacticObject α) = FreeCommMagma.of a := rfl
@@ -72,6 +94,19 @@ theorem toSyntacticObject_surjective :
     Function.Surjective (toSyntacticObject : PlanarSyntacticObject α → SyntacticObject α) :=
   FreeMagma.toFreeCommMagma_surjective
 
+/-- No magma homomorphism maps syntactic objects to planar ones, so no choice of an order of
+daughters commutes with Merge. -/
+theorem isEmpty_mulHom [Nonempty α] : IsEmpty (SyntacticObject α →ₙ* PlanarSyntacticObject α) := by
+  obtain ⟨a⟩ := ‹Nonempty α›
+  refine ⟨fun φ ↦ ?_⟩
+  let x : SyntacticObject α := FreeCommMagma.of a
+  have h : φ x * (φ x * φ x) = φ x * φ x * φ x := by
+    simpa only [map_mul] using congrArg φ (mul_comm x (x * x))
+  injection h with h _
+  have hlen : (φ x).length = (φ x).length + (φ x).length := congrArg FreeMagma.length h
+  have := (φ x).length_pos
+  omega
+
 end PlanarSyntacticObject
 
 namespace SyntacticObject
@@ -79,32 +114,16 @@ namespace SyntacticObject
 /-- A leaf, the object of one item. -/
 abbrev leaf (a : α) : SyntacticObject α := FreeCommMagma.of a
 
-/-- Merge on the carrier, the product of the free commutative magma, also written `*`. -/
-abbrev merge (l r : SyntacticObject α) : SyntacticObject α := l * r
-
 theorem leaf_injective : Function.Injective (leaf : α → SyntacticObject α) :=
   FreeCommMagma.of_injective
 
-/-- The object with its leaves relabelled by `f`. -/
-def map (f : α → β) (s : SyntacticObject α) : SyntacticObject β := FreeCommMagma.map f s
+instance : Coe α (SyntacticObject α) := ⟨leaf⟩
 
-@[simp] theorem map_of (f : α → β) (a : α) :
-    map f (FreeCommMagma.of a : SyntacticObject α) = FreeCommMagma.of (f a) := rfl
+instance : Singleton (SyntacticObject α) (SyntacticObject α) := ⟨id⟩
 
-@[simp] theorem map_merge (f : α → β) (l r : SyntacticObject α) :
-    map f (l * r) = map f l * map f r :=
-  map_mul (FreeCommMagma.map f) l r
+instance : Insert (SyntacticObject α) (SyntacticObject α) := ⟨(· * ·)⟩
 
-@[simp] theorem map_id (s : SyntacticObject α) : map id s = s := by
-  rw [map, FreeCommMagma.map_id]; rfl
-
-@[simp] theorem map_map (f : α → β) (g : β → γ) (s : SyntacticObject α) :
-    map g (map f s) = map (g ∘ f) s := by
-  rw [map, map, map, FreeCommMagma.map_comp]; rfl
-
-theorem map_injective {f : α → β} (hf : Function.Injective f) :
-    Function.Injective (map f : SyntacticObject α → SyntacticObject β) :=
-  FreeCommMagma.map_injective hf
+@[simp] theorem insert_def (l r : SyntacticObject α) : ({l, r} : SyntacticObject α) = l * r := rfl
 
 end SyntacticObject
 

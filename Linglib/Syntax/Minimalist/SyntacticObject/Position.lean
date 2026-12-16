@@ -11,6 +11,7 @@ public import Linglib.Syntax.Command.Closeness
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Syntax.Projection.GornAddress
 public import Linglib.Syntax.Minimalist.SyntacticObject.Term
+public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
 
 /-!
 # Positions of planar syntactic objects
@@ -19,7 +20,7 @@ The positions of a planar syntactic object, the paths to its vertices, form a ro
 (`RoseTree.Positions`). Each carries a term, the object at that address. A term at several
 positions has copies there, and those positions are its chain; nothing marks a copy, so a moved
 term is the same object at both places. Which daughter heads a position is not part of the object
-but of a head function (`SyntacticObject/Projection.lean`).
+but of a head function (`Label/Head.lean`).
 
 ## Main definitions
 
@@ -33,6 +34,8 @@ but of a head function (`SyntacticObject/Projection.lean`).
 
 ## Main statements
 
+* `PlanarSyntacticObject.map_termAt_univ`: the objects at the positions are the terms, one per
+  position.
 * `PlanarSyntacticObject.isLowerCopy_commands_of_chain`: under command bounded by a set of
   positions, a copy whose mother is no boundary commands the copies inside its mother's sister.
 * `PlanarSyntacticObject.isBranching_of_not_isMax`: a position that is not a leaf branches.
@@ -58,7 +61,7 @@ namespace Minimalist
 
 open RoseTree SyntacticObject PhraseStructure
 
-variable {α : Type}
+variable {α : Type*}
 
 /-! ### Terms at positions -/
 
@@ -94,6 +97,31 @@ def termAt (p : t.toRoseTree.Positions) : SyntacticObject α :=
 
 @[simp] theorem toSyntacticObject_planarTermAt :
     (t.planarTermAt p).toSyntacticObject = t.termAt p := rfl
+
+/-- The objects at the positions are the terms, one per position. -/
+theorem map_termAt_univ (t : PlanarSyntacticObject α) :
+    (Finset.univ : Finset t.toRoseTree.Positions).val.map t.termAt =
+      t.toSyntacticObject.terms := by
+  obtain ⟨M, hM, hterms⟩ : ∃ M : Multiset (PlanarSyntacticObject α),
+      M.map toRoseTree = t.toRoseTree.subtrees ∧
+        M.map toSyntacticObject = t.toSyntacticObject.terms := by
+    induction t using FreeMagma.recOnMul with
+    | ih1 a => exact ⟨{FreeMagma.of a}, by simp, by simp⟩
+    | ih2 l r hl hr =>
+      obtain ⟨L, hL, hL'⟩ := hl
+      obtain ⟨N, hN, hN'⟩ := hr
+      exact ⟨(l * r) ::ₘ (L + N), by simp [hL, hN], by simp [hL', hN']⟩
+  have h : (Finset.univ : Finset t.toRoseTree.Positions).val.map t.planarTermAt = M := by
+    apply Multiset.map_injective toRoseTree_injective
+    rw [hM, ← Positions.map_subtree_univ, Multiset.map_map]
+    exact Multiset.map_congr rfl fun _ _ ↦ toRoseTree_planarTermAt
+  rw [← hterms, ← h, Multiset.map_map]
+  rfl
+
+/-- A term of an object is the object at some position. -/
+theorem exists_termAt_eq_iff : (∃ p, t.termAt p = y) ↔ y ≤ t.toSyntacticObject := by
+  rw [← mem_terms, ← map_termAt_univ]
+  simp
 
 theorem length_children_subtree (hp : ¬ IsMax p) : p.subtree.children.length = 2 := by
   rw [Positions.isMax_iff] at hp
