@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Order.Chain
 public import Linglib.Semantics.Degree.Comparative
+public import Linglib.Semantics.Degree.Quantifier
 public import Linglib.Semantics.Presupposition.Strawson
 
 /-!
