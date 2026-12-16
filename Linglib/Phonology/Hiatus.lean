@@ -1,8 +1,8 @@
 module
 
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
+public import Linglib.Phonology.Prosody.Syllabification
 public import Linglib.Phonology.Segmental.Defs
-public import Linglib.Core.Data.List.InsertIdx
 public import Mathlib.Data.List.Chain
 
 /-!
@@ -11,40 +11,32 @@ public import Mathlib.Data.List.Chain
 Hiatus is the adjacency of two vowels in separate syllables, which many languages repair where a
 vowel-final morph meets a vowel-initial one by elision, glide formation, merger, diphthongization
 or epenthesis. A form has a hiatus at a position when that position and the next both hold vowels.
-Eliding either vowel, merging the two into one, and inserting a consonant between them each remove
-that hiatus and no other, so the constraint against hiatus does not choose among these repairs.
-Making the first vowel a glide also removes a hiatus between it and a vowel before it.
+
+Where a form records its syllables, two adjacent vowels are either in hiatus, as in [.ku.a.], or a
+diphthong, as in [.kua.]. The constraint NOHIATUS counts the first kind and NODIPH the second. The
+second vowel of a hiatus begins a syllable that has no onset, so a hiatus also violates ONSET, as
+does a vowel at the start of a word, which NOHIATUS allows.
 
 ## Main definitions
 
 * `Phonology.Hiatus.Free`: no two adjacent segments of a form are both vowels.
-* `Phonology.Hiatus.count`: the number of adjacent vowel pairs of a form, the violations of the
-  constraint against hiatus.
+* `Phonology.Hiatus.count`: the number of adjacent vowel pairs of a form.
 * `Phonology.Hiatus.At`: a form has a hiatus at a position.
+* `Phonology.Hiatus.noHiatus`, `Phonology.Hiatus.noDiph`: the constraints against hiatus and
+  against diphthongs, on syllabified forms.
 
 ## Main results
 
 * `Phonology.Hiatus.not_free_iff_exists_at`: a form is not free of hiatus exactly when it has a
   hiatus at some position.
-* `Phonology.Hiatus.At.count_eraseIdx`, `Phonology.Hiatus.At.count_eraseIdx_succ`,
-  `Phonology.Hiatus.At.count_take_append_cons_drop`, `Phonology.Hiatus.At.count_insertIdx`:
-  elision of the first vowel, elision of the second, merger and epenthesis each lower the count
-  by one.
-* `Phonology.Hiatus.At.count_modify`: glide formation lowers the count by one, and by two when a
-  vowel precedes.
+* `Phonology.Hiatus.noHiatus_add_noDiph`: the adjacent vowel pairs of a form are its violations of
+  NOHIATUS and of NODIPH.
+* `Phonology.Hiatus.noHiatus_le_onset`: ONSET is violated at least as often as NOHIATUS.
 
 ## Implementation notes
 
-Forms carry no syllable boundaries, so `Hiatus.count` also counts a vowel sequence within one
-syllable, such as a diphthong. Diphthong formation, which changes the syllabification alone, is not
-defined.
-
-A repair is the operation on lists that it performs at the position of the hiatus: elision of
-the first vowel is `List.eraseIdx k`, elision of the second `List.eraseIdx (k + 1)`, epenthesis
-`List.insertIdx (k + 1)`, glide formation `List.modify k` making the vowel [−syllabic], and merger
-into `v` the form `fm.take k ++ v :: fm.drop (k + 2)`. Merger into the second vowel has the form of
-elision of the first; the two remain different correspondences, which violate UNIFORMITY and MAX
-respectively.
+`Hiatus.Free`, `Hiatus.count` and `Hiatus.At` read a string of segments without syllable
+boundaries, so they also take a diphthong for a hiatus.
 
 ## References
 
@@ -56,15 +48,14 @@ respectively.
 
 namespace Phonology.Hiatus
 
-open OptimalityTheory
+open OptimalityTheory Prosody
 
 /-- A form is free of hiatus when no two adjacent segments are both vowels. -/
 abbrev Free (fm : List Segment) : Prop :=
   fm.IsChain fun a b ↦ ¬(a.IsVowel ∧ b.IsVowel)
 
 /-- `count fm` is the number of adjacent vowel pairs in the form, the violations of the markedness
-constraint against hiatus. Since a form has no syllable boundaries, this is not quite NOHIATUS in
-tableau (30) of [casali-2011], which the diphthong candidate [.kua.bo.] does not violate. -/
+constraint against hiatus. Since a string has no syllable boundaries, it counts diphthongs too. -/
 abbrev count : Constraint (List Segment) :=
   Constraint.ofForbiddenPairs fun a b ↦ a.IsVowel ∧ b.IsVowel
 
@@ -82,7 +73,7 @@ def At (fm : List Segment) (k : ℕ) : Prop :=
 instance (fm : List Segment) (k : ℕ) : Decidable (At fm k) :=
   inferInstanceAs (Decidable (∃ a ∈ fm[k]?, ∃ b ∈ fm[k + 1]?, a.IsVowel ∧ b.IsVowel))
 
-variable {fm l r : List Segment} {a b c v : Segment} {k : ℕ}
+variable {fm l r : List Segment} {a b : Segment} {k : ℕ}
 
 @[simp] theorem at_append_cons_cons :
     At (l ++ a :: b :: r) l.length ↔ a.IsVowel ∧ b.IsVowel := by
@@ -117,56 +108,43 @@ theorem not_free_iff_exists_at : ¬ Free fm ↔ ∃ k, At fm k := by
     obtain ⟨l, a, b, r, rfl, -, hab⟩ := at_iff_exists_append.1 hk
     exact h rfl hab
 
-/-! ### The repairs remove the hiatus -/
+/-! ### Syllabified forms -/
 
-private theorem count_append_cons_cons (l r : List Segment) (ha : a.IsVowel) (hb : b.IsVowel) :
-    count (l ++ a :: b :: r) = count (l ++ [a]) + count (b :: r) + 1 := by
-  simp [Constraint.ofForbiddenPairs_append_cons_cons, ha, hb, Nat.add_right_comm]
+/-- NOHIATUS counts the adjacent vowels that a syllable boundary separates. -/
+def noHiatus : Constraint (List SyllabifiedSegment) :=
+  Constraint.ofForbiddenPairs fun x y ↦
+    x.segment.IsVowel ∧ y.segment.IsVowel ∧ y.isInitial = true
 
-private theorem count_append_cons (l r : List Segment) (ha : a.IsVowel) (hb : b.IsVowel)
-    (hv : v.IsVowel) : count (l ++ v :: r) = count (l ++ [a]) + count (b :: r) := by
-  unfold count
-  rw [Constraint.ofForbiddenPairs_split,
-    Constraint.ofForbiddenPairs_congr_last _ (a := v) (b := a) (by simp [hv, ha]),
-    Constraint.ofForbiddenPairs_congr_head _ (a := v) (b := b) (by simp [hv, hb])]
+/-- NODIPH counts the adjacent vowels of one syllable. -/
+def noDiph : Constraint (List SyllabifiedSegment) :=
+  Constraint.ofForbiddenPairs fun x y ↦
+    x.segment.IsVowel ∧ y.segment.IsVowel ∧ y.isInitial = false
 
-/-- Merger of the two vowels into a vowel removes the hiatus and no other. -/
-theorem At.count_take_append_cons_drop (h : At fm k) (hv : v.IsVowel) :
-    count (fm.take k ++ v :: fm.drop (k + 2)) + 1 = count fm := by
-  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
-  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb hv]
-  simp [List.drop_append, List.drop_eq_nil_of_le (Nat.le_add_right l.length 2)]
+/-- Each pair of adjacent vowels violates one of NOHIATUS and NODIPH. -/
+theorem noHiatus_add_noDiph (w : List SyllabifiedSegment) :
+    noHiatus w + noDiph w = count (w.map (·.segment)) := by
+  induction w using List.twoStepInduction with
+  | nil | singleton => simp [noHiatus, noDiph]
+  | cons_cons x y w _ ih =>
+    simp only [noHiatus, noDiph, count, List.map_cons, Constraint.ofForbiddenPairs_cons_cons]
+      at ih ⊢
+    rw [← ih]
+    by_cases hx : x.segment.IsVowel <;> by_cases hy : y.segment.IsVowel <;>
+      cases y.isInitial <;> simp [hx, hy] <;> omega
 
-/-- Elision of the first vowel removes the hiatus and no other. -/
-theorem At.count_eraseIdx (h : At fm k) : count (fm.eraseIdx k) + 1 = count fm := by
-  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
-  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb hb]
-  simp [List.eraseIdx_append_of_length_le]
-
-/-- Elision of the second vowel removes the hiatus and no other. -/
-theorem At.count_eraseIdx_succ (h : At fm k) : count (fm.eraseIdx (k + 1)) + 1 = count fm := by
-  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
-  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb ha]
-  simp [List.eraseIdx_append_of_length_le]
-
-/-- Insertion of a consonant between the two vowels removes the hiatus and no other. -/
-theorem At.count_insertIdx (h : At fm k) (hc : ¬ c.IsVowel) :
-    count (fm.insertIdx (k + 1) c) + 1 = count fm := by
-  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
-  rw [count_append_cons_cons l r ha hb]
-  simp [List.insertIdx_append_of_length_le, List.insertIdx_succ_cons,
-    Constraint.ofForbiddenPairs_append_cons_cons, hc]
-
-/-- Making the first vowel non-syllabic removes the hiatus, and one more if a vowel precedes it. -/
-theorem At.count_modify (h : At fm k) :
-    count (fm.modify k (·.setFeature .syllabic false)) + 1 +
-      (if ∃ x ∈ (fm.take k).getLast?, x.IsVowel then 1 else 0) = count fm := by
-  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
-  have hg : ¬ (a.setFeature .syllabic false).IsVowel := fun h ↦ by
-    simp [Segment.IsVowel, Segment.IsSyllabic, Segment.setFeature] at h
-  rw [count_append_cons_cons l r ha hb, count, Constraint.ofForbiddenPairs_concat]
-  simp [List.modify_eq_take_cons_drop, Constraint.ofForbiddenPairs_append_cons_cons,
-    Constraint.ofForbiddenPairs_concat, ha, hg]
-  omega
+/-- The second vowel of a hiatus begins a syllable without an onset, so ONSET is violated at least
+as often as NOHIATUS. -/
+theorem noHiatus_le_onset (w : List SyllabifiedSegment) : noHiatus w ≤ onset w := by
+  suffices h : ∀ x, noHiatus (x :: w) ≤ onset w from
+    (h ⟨⊥, true⟩).trans' (by cases w <;> simp [noHiatus])
+  induction w with
+  | nil => simp [noHiatus]
+  | cons y w ih =>
+    intro x
+    have := ih y
+    simp only [noHiatus, Constraint.ofForbiddenPairs_cons_cons, onset_cons] at this ⊢
+    have : (x.segment.IsVowel ∧ y.segment.IsVowel ∧ y.isInitial = true) →
+        y.isInitial = true ∧ y.segment.IsSyllabic := fun h ↦ ⟨h.2.2, h.2.1.1⟩
+    split_ifs <;> first | omega | tauto
 
 end Phonology.Hiatus
