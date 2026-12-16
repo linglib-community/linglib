@@ -101,12 +101,12 @@ theorem littleAbove_iff_of_finite [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q �
     LittleAbove Q μ c ↔ Q {x | c < μ x} :=
   (littleAbove_iff hQ).trans
     ⟨fun ⟨_, hce, he⟩ ↦ hQ (fun _ hx ↦ hce.trans_le hx) he, fun h ↦
-      let ⟨e, hce, he⟩ := highScope_of_lowScope hQ hQ₀ (IsUpperSet.Ioi c) (lowScope_maxIn.2 h)
+      let ⟨e, hce, he⟩ := maxIn_scopeDegrees hQ hQ₀ (IsUpperSet.Ioi c) h
       ⟨e, hce, he.1⟩⟩
 
-theorem littleAbove_iff_highScope (hQ : Monotone Q)
+theorem littleAbove_iff_maxIn (hQ : Monotone Q)
     (h : ∃ m, IsGreatest (scopeDegrees Q (Iic ∘ μ)) m) :
-    LittleAbove Q μ c ↔ HighScope (MaxIn (Ioi c)) Q (Iic ∘ μ) :=
+    LittleAbove Q μ c ↔ MaxIn (Ioi c) (scopeDegrees Q (Iic ∘ μ)) :=
   let ⟨m, hm⟩ := h
   (littleAbove_iff hQ).trans
     ⟨fun ⟨_, hce, he⟩ ↦ ⟨m, hce.trans_le (hm.2 he), hm⟩, fun ⟨e, hce, he⟩ ↦ ⟨e, hce, he.1⟩⟩

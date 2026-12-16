@@ -468,15 +468,9 @@ theorem complementary_defaultStandard_dual_iff :
       b = .lowerClosed ∨ b = .upperClosed := by
   cases b <;> decide
 
-/-- A scale is **relative** when its default standard is not absolute, as for *tall*, *expensive*
-and *big*. -/
-def IsRelative (b : Boundedness) : Prop := ¬ b.defaultStandard.IsAbsolute
-
-instance : DecidablePred IsRelative :=
-  fun b ↦ inferInstanceAs (Decidable ¬ b.defaultStandard.IsAbsolute)
-
-/-- The relative scales are the open ones. -/
-theorem isRelative_iff : b.IsRelative ↔ b = .open_ := by
+/-- The default standard of a scale is absolute unless the scale is open. An open scale gives the
+relative adjectives, *tall*, *expensive* and *big*. -/
+theorem isAbsolute_defaultStandard_iff : b.defaultStandard.IsAbsolute ↔ b ≠ .open_ := by
   cases b <;> decide
 
 /-- A scale with a least degree adjoined admits the minimum standard, and the maximum iff the

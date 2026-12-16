@@ -16,16 +16,12 @@ selects an order interval, and the entities a measure `μ` sends into that inter
 interval](##Comparison.self_mem_interval_iff), and as a modifier of degree sets it is [extensive
 exactly when not strict](##Comparison.isExtensive_modifier_iff). [Reversing the scale exchanges its
 two sides](##Comparison.rel_dual), and an order embedding [preserves it when the threshold moves
-along](##Comparison.preimage_interval). Maximality on a scale is the
-[greatest](##Comparison.mem_maxOnScale_gt) or [least](##Comparison.mem_maxOnScale_lt) member of a
-set, the two [exchanged by reversing the scale](##Comparison.mem_maxOnScale_dual).
+along](##Comparison.preimage_interval).
 
 ## Implementation notes
 
 Strictness belongs to the comparison and not to its interval: over the integers *fewer than 11*
-and *at most 10* select the same numbers. `maxOnScale` returns a member of its set, so on a dense
-scale an open interval has no maximum at its open end; mathlib's `IsLUB` and `IsGLB` are the
-versions that do not require membership.
+and *at most 10* select the same numbers.
 
 ## References
 
@@ -34,8 +30,6 @@ versions that do not require membership.
 * [nouwen-2010]
 * [geurts-nouwen-2007]
 * [rett-2015a]
-* [rett-2020a]
-* [rett-2026]
 -/
 
 @[expose] public section
@@ -253,41 +247,5 @@ theorem forall_preimage_interval_eq_iff (g : α ≃o α) (c : Comparison) :
   rfl
 
 end CompLinear
-
-/-! ### Scale-sensitive maximality
-
-What counts as maximal depends on the ordering of the scale, so the same operator picks the latest
-time of a clause under *after* and the earliest under *before*. -/
-
-section Maximality
-
-variable [Preorder α] {X : Set α} {x : α}
-
-/-- Scale-sensitive maximality, [rett-2015a] (32), [rett-2020a] (17) and [rett-2026] (44), picks
-the members of `X` that stand in `c` to every other member. The papers let the relation range over
-`>` and `<`. -/
-def maxOnScale (c : Comparison) (X : Set α) : Set α :=
-  {x | x ∈ X ∧ ∀ x' ∈ X, x' ≠ x → c.Rel x x'}
-
-/-- Maximality on the dual comparison is maximality on the reversed scale, "the same relation
-involved in each, just applied to reverse scales" ([rett-2026] n. 13). -/
-theorem mem_maxOnScale_dual (c : Comparison) :
-    x ∈ maxOnScale c.dual X ↔ OrderDual.toDual x ∈ maxOnScale c (OrderDual.ofDual ⁻¹' X) := by
-  cases c <;> exact Iff.rfl
-
-end Maximality
-
-section MaximalityPartial
-
-variable [PartialOrder α] {X : Set α} {x : α}
-
-theorem mem_maxOnScale_gt : x ∈ maxOnScale .gt X ↔ IsGreatest X x :=
-  and_congr_right fun _ ↦ forall₂_congr fun y _ ↦ by
-    rw [Comparison.rel_gt, le_iff_lt_or_eq, or_comm, or_iff_not_imp_left]
-
-theorem mem_maxOnScale_lt : x ∈ maxOnScale .lt X ↔ IsLeast X x :=
-  (mem_maxOnScale_dual (X := X) .gt).trans mem_maxOnScale_gt
-
-end MaximalityPartial
 
 end Comparison

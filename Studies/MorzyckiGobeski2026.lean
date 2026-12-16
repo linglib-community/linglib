@@ -161,21 +161,21 @@ variable [PartialOrder α] {a b : α} {ε : Type*} {R : Set ε} {μ : ε → α}
 -- (75), the set punctual reading: the range below the universal says that each individual's
 -- measure lies in it.
 theorem lowScope_iff :
-    LowScope (MaxIn (Icc a b)) (every R) (Iic ∘ μ) ↔ ∀ y ∈ R, μ y ∈ Icc a b :=
-  lowScope_maxIn
+    every R {x | MaxIn (Icc a b) (Iic (μ x))} ↔ ∀ y ∈ R, μ y ∈ Icc a b := by
+  simp only [maxIn_Iic]; rfl
 
 -- (73): the range above the universal says that the measure all individuals reach lies in it.
 theorem highScope_iff {m : α} (hm : IsLeast (μ '' R) m) :
-    HighScope (MaxIn (Icc a b)) (every R) (Iic ∘ μ) ↔ m ∈ Icc a b := by
-  rw [HighScope, scopeDegrees_every_Iic]
+    MaxIn (Icc a b) (scopeDegrees (every R) (Iic ∘ μ)) ↔ m ∈ Icc a b := by
+  rw [scopeDegrees_every_Iic]
   exact ⟨fun ⟨n, hn, hg⟩ ↦ hg.unique hm.isGLB ▸ hn, fun h ↦ ⟨m, h, hm.isGLB⟩⟩
 
 /-- The range above a universal can hold where the range below it fails: of two tourists who saw
 seven and twelve capybaras, the number both saw is from five to ten, and the number one of them
 saw is not. -/
 theorem highScope_not_lowScope :
-    ∃ μ : Bool → ℕ, HighScope (MaxIn (Icc 5 10)) (every univ) (Iic ∘ μ) ∧
-      ¬ LowScope (MaxIn (Icc 5 10)) (every univ) (Iic ∘ μ) := by
+    ∃ μ : Bool → ℕ, MaxIn (Icc 5 10) (scopeDegrees (every univ) (Iic ∘ μ)) ∧
+      ¬ every univ {x | MaxIn (Icc 5 10) (Iic (μ x))} := by
   refine ⟨fun y ↦ bif y then 12 else 7, (highScope_iff (m := 7) ⟨⟨false, trivial, rfl⟩, ?_⟩).2
     (by decide), fun h ↦ ?_⟩
   · rintro _ ⟨y, -, rfl⟩

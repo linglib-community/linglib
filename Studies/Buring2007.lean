@@ -230,9 +230,9 @@ theorem not_comparative_positive_scopeDegrees (hQ : Monotone Q)
     ¬ Polarity.Comparative .positive (scopeDegrees Q (Set.Iic ∘ μ))
       (Polarity.negative • Set.Iic c) :=
   fun h ↦ Polarity.noConfusion <|
-    IsExtent.polarity_eq (p := .positive) (isLowerSet_scopeDegrees hQ fun _ ↦ IsLowerSet.Iic _)
-      (isExtent_smul_Iic .negative c) hne (fun hu ↦ (hu.ge trivial : c ∈ (Set.Iic c)ᶜ) le_rfl)
-      h.subset
+    eq_of_isLowerSet_smul (p := .positive) (isLowerSet_scopeDegrees hQ fun _ ↦ IsLowerSet.Iic _)
+      (isLowerSet_smul_smul_Iic .negative c) hne
+      (fun hu ↦ (hu.ge trivial : c ∈ (Set.Iic c)ᶜ) le_rfl) h.subset
 
 -- Without a quantifier the two analyses are one: LITTLE moves between the degree phrase and both
 -- adjectives.

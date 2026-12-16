@@ -44,7 +44,6 @@ modifiers are open, and *n or more* is not in the language file.
 namespace Rett2015a
 
 open Quantifier Quantifier.Det Set OrderDual
-open Comparison (maxOnScale mem_maxOnScale_dual mem_maxOnScale_gt mem_maxOnScale_lt)
 open scoped Denotes
 
 /-! ### Comparison and strengthening -/
@@ -75,24 +74,30 @@ theorem maxIn_eq_iff {X : Set D} :
 /-- An MP equative under the quantifier `Q` over its correlates with its Q-implicature: the
 equative holds, (84a) and (86a), and the comparative does not, (84b) and (86b). -/
 def Strengthened (Q : Quantifier E) (μ : E → D) (n : D) : Prop :=
-  LowScope (MaxIn (Comparison.ge.interval n)) Q (Iic ∘ μ) ∧
-    ¬ LowScope (MaxIn (Comparison.gt.interval n)) Q (Iic ∘ μ)
+  Q {x | MaxIn (Comparison.ge.interval n) (Iic (μ x))} ∧
+    ¬ Q {x | MaxIn (Comparison.gt.interval n) (Iic (μ x))}
 
 theorem lowScope_some_iff {c : Comparison} :
-    LowScope (MaxIn (c.interval n)) (Det.some R) (Iic ∘ μ) ↔ ∃ x ∈ R, c.Rel (μ x) n := by
-  rw [lowScope_maxIn]
+    Det.some R {x | MaxIn (c.interval n) (Iic (μ x))} ↔ ∃ x ∈ R, c.Rel (μ x) n := by
+  simp only [maxIn_Iic]
   exact ⟨fun ⟨x, hx, h⟩ ↦ ⟨x, hx, h⟩, fun ⟨x, hx, h⟩ ↦ ⟨x, hx, h⟩⟩
 
 theorem lowScope_every_iff {c : Comparison} :
-    LowScope (MaxIn (c.interval n)) (every R) (Iic ∘ μ) ↔ ∀ x ∈ R, c.Rel (μ x) n := by
-  rw [lowScope_maxIn]
+    every R {x | MaxIn (c.interval n) (Iic (μ x))} ↔ ∀ x ∈ R, c.Rel (μ x) n := by
+  simp only [maxIn_Iic]
   rfl
+
+-- (32): the maximum on a scale ordered by `>`
+theorem isGreatest_iff_forall_ne {X : Set D} :
+    IsGreatest X n ↔ n ∈ X ∧ ∀ d ∈ X, d ≠ n → n > d :=
+  and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦
+    ⟨fun h hne ↦ lt_of_le_of_ne h hne, fun h ↦ le_of_not_gt fun hlt ↦ (h hlt.ne').not_gt hlt⟩
 
 /-- The plural MP equative with its Q-implicature is the "inclusive at most" reading: the standard
 is the greatest of the correlates' measures. -/
 theorem strengthened_some_iff :
-    Strengthened (Det.some R) μ n ↔ n ∈ maxOnScale .gt (μ '' R) := by
-  rw [Strengthened, lowScope_some_iff, lowScope_some_iff, mem_maxOnScale_gt]
+    Strengthened (Det.some R) μ n ↔ IsGreatest (μ '' R) n := by
+  rw [Strengthened, lowScope_some_iff, lowScope_some_iff]
   constructor
   · rintro ⟨⟨x, hx, hxn⟩, h⟩
     have hle : ∀ y ∈ R, μ y ≤ n := fun y hy ↦ not_lt.1 fun hlt ↦ h ⟨y, hy, hlt⟩
@@ -102,7 +107,7 @@ theorem strengthened_some_iff :
 
 -- (65c): a singular correlate is measured exactly.
 theorem strengthened_some_singleton_iff {x : E} : Strengthened (Det.some {x}) μ n ↔ μ x = n := by
-  rw [strengthened_some_iff, mem_maxOnScale_gt, image_singleton]
+  rw [strengthened_some_iff, image_singleton]
   exact ⟨fun h ↦ h.1.symm, fun h ↦ h ▸ isGreatest_singleton⟩
 
 /-- A correlate may measure anything up to the standard and nothing above it, the contrast of (5):
@@ -111,9 +116,9 @@ theorem exists_strengthened_iff {v n : D} :
     (∃ μ : Bool → D, Strengthened (Det.some univ) μ n ∧ μ false = v) ↔ v ≤ n := by
   constructor
   · rintro ⟨μ, h, rfl⟩
-    exact (mem_maxOnScale_gt.1 (strengthened_some_iff.1 h)).2 (mem_image_of_mem μ (mem_univ _))
+    exact (strengthened_some_iff.1 h).2 (mem_image_of_mem μ (mem_univ _))
   · intro hv
-    refine ⟨fun b ↦ b.rec v n, strengthened_some_iff.2 (mem_maxOnScale_gt.2 ?_), rfl⟩
+    refine ⟨fun b ↦ b.rec v n, strengthened_some_iff.2 ?_, rfl⟩
     refine ⟨⟨true, trivial, rfl⟩, ?_⟩
     rintro _ ⟨b, -, rfl⟩
     cases b
@@ -128,17 +133,17 @@ theorem exists_strengthened_singleton_iff {v n : D} :
 /-- A negative antonym reads the measure on the reversed scale, so *as short as* names the least of
 the correlates' measures, as in (11). -/
 theorem as_short_as_iff :
-    Strengthened (Det.some R) (toDual ∘ μ) (toDual n) ↔ n ∈ maxOnScale .lt (μ '' R) := by
+    Strengthened (Det.some R) (toDual ∘ μ) (toDual n) ↔ IsLeast (μ '' R) n := by
   have h : (toDual ∘ μ) '' R = ofDual ⁻¹' (μ '' R) := by
     ext d
     exact ⟨fun ⟨x, hx, hd⟩ ↦ ⟨x, hx, hd⟩, fun ⟨x, hx, hd⟩ ↦ ⟨x, hx, hd⟩⟩
   rw [strengthened_some_iff, h]
-  exact (mem_maxOnScale_dual (c := .gt)).symm
+  rfl
 
 -- (84c) is the prose gloss, that the correlates differ, wherever the Q-implicature holds.
 theorem not_every_iff_nontrivial (h : Strengthened (Det.some R) μ n) :
     ¬ every R {x | n ≤ μ x} ↔ (μ '' R).Nontrivial := by
-  obtain ⟨⟨x, hx, rfl⟩, hub⟩ := mem_maxOnScale_gt.1 (strengthened_some_iff.1 h)
+  obtain ⟨⟨x, hx, rfl⟩, hub⟩ := strengthened_some_iff.1 h
   have hle : ∀ y ∈ R, μ y ≤ μ x := fun y hy ↦ hub (mem_image_of_mem μ hy)
   constructor
   · intro hne
@@ -152,7 +157,7 @@ theorem not_every_iff_nontrivial (h : Strengthened (Det.some R) μ n) :
 -- The MP construction is an R-alternative only over a punctual correlate value.
 theorem subsingleton_and_strengthened_iff :
     (μ '' R).Subsingleton ∧ Strengthened (Det.some R) μ n ↔ R.Nonempty ∧ ∀ x ∈ R, μ x = n := by
-  rw [strengthened_some_iff, mem_maxOnScale_gt]
+  rw [strengthened_some_iff]
   constructor
   · rintro ⟨hs, ⟨x, hx, rfl⟩, -⟩
     exact ⟨⟨x, hx⟩, fun y hy ↦ hs (mem_image_of_mem μ hy) (mem_image_of_mem μ hx)⟩
@@ -165,19 +170,19 @@ theorem subsingleton_and_strengthened_iff :
 
 -- (86c) is the implicature computed under the universal.
 theorem lowScope_eq_every_iff :
-    LowScope (MaxIn (Comparison.eq.interval n)) (every R) (Iic ∘ μ) ↔
+    every R {x | MaxIn (Comparison.eq.interval n) (Iic (μ x))} ↔
       ∀ x ∈ R, MaxIn (Comparison.ge.interval n) (Iic (μ x)) ∧
         ¬ MaxIn (Comparison.gt.interval n) (Iic (μ x)) :=
   ⟨fun h _ hx ↦ maxIn_ge_and_not_gt_iff.2 (h hx), fun h _ hx ↦ maxIn_ge_and_not_gt_iff.1 (h _ hx)⟩
 
 -- (87c) is the greatest lower bound of the heights across the accessible worlds.
 theorem highScope_eq_every_iff :
-    HighScope (MaxIn (Comparison.eq.interval n)) (every R) (Iic ∘ μ) ↔ IsGLB (μ '' R) n :=
-  highScope_maxIn_singleton_every
+    MaxIn (Comparison.eq.interval n) (scopeDegrees (every R) (Iic ∘ μ)) ↔ IsGLB (μ '' R) n :=
+  maxIn_singleton_scopeDegrees_every
 
 -- The strengthened universal DP has no range to offer.
 theorem not_nontrivial_of_lowScope_eq_every
-    (h : LowScope (MaxIn (Comparison.eq.interval n)) (every R) (Iic ∘ μ)) :
+    (h : every R {x | MaxIn (Comparison.eq.interval n) (Iic (μ x))}) :
     ¬ (μ '' R).Nontrivial := by
   have hμ := lowScope_every_iff.1 h
   rintro ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab⟩
@@ -192,12 +197,12 @@ def twoHeights : Fin 2 → ℕ := ![60, 72]
 
 theorem strengthened_every_not_eq :
     Strengthened (every univ) twoHeights 60 ∧
-      ¬ LowScope (MaxIn (Comparison.eq.interval 60)) (every univ) (Iic ∘ twoHeights) := by
+      ¬ every univ {x | MaxIn (Comparison.eq.interval 60) (Iic (twoHeights x))} := by
   simp only [Strengthened, lowScope_every_iff]
   simp [twoHeights, Fin.forall_fin_two]
 
 theorem eq_some_not_strengthened :
-    LowScope (MaxIn (Comparison.eq.interval 60)) (Det.some univ) (Iic ∘ twoHeights) ∧
+    Det.some univ {x | MaxIn (Comparison.eq.interval 60) (Iic (twoHeights x))} ∧
       ¬ Strengthened (Det.some univ) twoHeights 60 := by
   refine ⟨lowScope_some_iff.2 ⟨0, trivial, rfl⟩, fun h ↦ ?_⟩
   exact absurd (h.2 (lowScope_some_iff.2 ⟨1, trivial, by simp [twoHeights]⟩)) (by simp)
@@ -217,10 +222,10 @@ universal, as under *must*, and not when a universal DP scopes over it, the cont
 (87). -/
 theorem range_iff_judgment :
     ((∃ (μ : Fin 2 → ℕ) (n : ℕ), (μ '' univ).Nontrivial ∧
-        LowScope (MaxIn (Comparison.eq.interval n)) (every univ) (Iic ∘ μ)) ↔
+        every univ {x | MaxIn (Comparison.eq.interval n) (Iic (μ x))}) ↔
       ex_86.judgment = .acceptable) ∧
     ((∃ (μ : Fin 2 → ℕ) (n : ℕ), (μ '' univ).Nontrivial ∧
-        HighScope (MaxIn (Comparison.eq.interval n)) (every univ) (Iic ∘ μ)) ↔
+        MaxIn (Comparison.eq.interval n) (scopeDegrees (every univ) (Iic ∘ μ))) ↔
       ex_87.judgment = .acceptable) := by
   refine ⟨⟨fun ⟨_, _, hr, h⟩ ↦ absurd hr (not_nontrivial_of_lowScope_eq_every h),
       fun h ↦ absurd h (by decide)⟩, ⟨fun _ ↦ by decide, fun _ ↦ ?_⟩⟩
@@ -329,7 +334,7 @@ theorem as_short_as_iff_judgment :
         ex_11.judgment = .acceptable) ∧
       (Strengthened (Det.some univ) (toDual ∘ dates 66) (toDual 64) ↔
         ex_11_odd.judgment = .acceptable) := by
-  simp only [as_short_as_iff, mem_maxOnScale_lt]
+  simp only [as_short_as_iff]
   refine ⟨⟨fun _ ↦ by decide, fun _ ↦ ⟨⟨0, trivial, rfl⟩, ?_⟩⟩,
     ⟨fun ⟨⟨i, _, hi⟩, _⟩ ↦ ?_, fun h ↦ absurd h (by decide)⟩⟩
   · rintro _ ⟨i, -, rfl⟩
