@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.Quantifier
-public import Linglib.Logic.Trivalent.Proposition
+public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Presupposition.Strawson
 
 /-!
@@ -36,8 +35,8 @@ and Strawson anti-additive over nested degree properties.
 
 * `superlative_iff_not_subset`: the superlative says that the degrees of `x` are not covered by the
   degrees to which something else in the class has the property.
-* `superlative_iff_ssubset`: over nested degree properties it is proper inclusion of the second in
-  the first, the comparative with the standard *than anything else in the class is*.
+* `superlative_iff_comparative`: over nested degree properties it is the comparative with
+  the standard *than anything else in the class is*.
 * `superlative_Iic`, `superlative_Ici`: the superlative of a measure and of its polar opposite.
 * `superlative_restrict`: a noun restricting the degree properties restricts the class and is
   asserted of `x`.
@@ -113,11 +112,13 @@ section Nested
 variable (hP : ∀ y z, P y ⊆ P z ∨ P z ⊆ P y)
 include hP
 
-/-- Over nested degree properties the superlative is proper inclusion of the degrees to which
-something else in the class has the property in the degrees of `x`. -/
-theorem superlative_iff_ssubset :
-    Superlative P C x ↔ scopeDegrees (Det.some (C \ {x})) P ⊂ P x := by
-  rw [superlative_iff_not_subset, ssubset_iff_subset_not_subset, iff_and_self, scopeDegrees_some]
+/-- Over nested degree properties the superlative is the comparative whose than-clause gives the
+degrees to which something else in the class has the property. -/
+theorem superlative_iff_comparative :
+    Superlative P C x ↔
+      Polarity.Comparative .positive (scopeDegrees (Det.some (C \ {x})) P) (P x) := by
+  rw [superlative_iff_not_subset, Polarity.comparative_positive, ssubset_iff_subset_not_subset,
+    iff_and_self, scopeDegrees_some]
   exact fun h ↦ iUnion₂_subset fun y hy ↦
     (hP y x).resolve_right fun hxy ↦ h (hxy.trans (subset_biUnion_of_mem hy))
 

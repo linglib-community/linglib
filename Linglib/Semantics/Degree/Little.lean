@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Degree.Comparative
 public import Linglib.Semantics.Degree.Quantifier
 
 /-!
@@ -7,27 +8,30 @@ public import Linglib.Semantics.Degree.Quantifier
 
 The degree word *little* negates a degree property: *`d` little* holds of a set of degrees `P`
 when `d ∉ P`, so that abstracting over `d` gives the complement `Pᶜ`. Of the degrees `Set.Iic a`
-that an object measuring `a` reaches it leaves `Set.Ioi a`, the degrees it falls short of.
+that an object measuring `a` reaches it leaves `Set.Ioi a`, the degrees it falls short of. *Less* is
+the comparative of *little*.
 
-Under a quantifier `Q` the negation applies to each entity's degree property or to the degrees at
-which `Q` holds. A comparative says that the than-clause degrees are properly included in the
-matrix degrees, and *less* is the comparative of *little*, so for a matrix subject measuring `c`
-and a than-clause with the quantifier `Q` and the measure `μ` we define
+Under a quantifier `Q` in the than-clause the negation applies to the degrees at which `Q` holds,
+above `Q`, or to the degree property of each entity, below it. Above, it can as well be in the
+degree phrase, and the comparative is the negative one. A negation below a quantifier is a negation
+above its dual, so the two coincide under a quantifier that is its own dual, as an individual is.
 
-* `Quantifier.LittleBelow Q μ c`, with the negation below `Q`, as
-  `scopeDegrees Q (fun x ↦ (Iic (μ x))ᶜ) ⊂ (Iic c)ᶜ`;
-* `Quantifier.LittleAbove Q μ c`, with the negation above `Q`, as
-  `(scopeDegrees Q (Iic ∘ μ))ᶜ ⊂ (Iic c)ᶜ`.
+Above a monotone quantifier the comparative of a subject measuring `c` says that `Q` holds of the
+entities measuring at least `e` for some `e` above `c`. On a complete scale that puts `c` below the
+supremum of the degrees `Q` reaches, which is the infimum of the measures for *every* and their
+supremum for *some*. Under a quantifier that entails its dual the negation above entails the
+negation below.
 
-A negation below a quantifier is a negation above its dual,
-`Quantifier.littleBelow_iff_littleAbove_dual`, so the two coincide under a quantifier that is its
-own dual, `Quantifier.littleBelow_iff_littleAbove_of_dual_eq`, as an individual is. Above a
-monotone quantifier the comparative says that `Q` holds of the entities measuring at least `e`
-for some `e` above `c`, `Quantifier.littleAbove_iff`. On a complete scale that puts `c` below
-the supremum of the degrees `Q` reaches, `Quantifier.littleAbove_iff_lt_sSup`, which is the
-infimum of the measures for *every* and their supremum for *some*. The comparative is monotone
-in `Q`, so under a quantifier that entails its dual the negation above entails the negation
-below, `Quantifier.LittleAbove.littleBelow`.
+## Main definitions
+
+* `Quantifier.LittleAbove Q μ c`, `Quantifier.LittleBelow Q μ c`: the *less*-comparative of a
+  subject measuring `c` with the degree negation above or below the quantifier `Q`.
+
+## Main results
+
+* `Quantifier.littleBelow_iff_littleAbove_dual`: a negation below `Q` is a negation above its dual.
+* `Quantifier.littleAbove_iff`: the comparative above a monotone quantifier.
+* `Quantifier.LittleAbove.littleBelow`: the negation above entails the negation below.
 
 ## References
 
@@ -48,17 +52,17 @@ variable {α D : Type*} [LinearOrder D] {Q : Quantifier α} {μ : α → D} {c m
 /-- The *less*-comparative of a subject measuring `c` with the degree negation of its than-clause
 above the quantifier `Q`. -/
 def LittleAbove (Q : Quantifier α) (μ : α → D) (c : D) : Prop :=
-  (scopeDegrees Q (Iic ∘ μ))ᶜ ⊂ (Iic c)ᶜ
+  Polarity.Comparative .negative (scopeDegrees Q (Iic ∘ μ)) (Iic c)
 
 /-- The *less*-comparative of a subject measuring `c` with the degree negation of its than-clause
 below the quantifier `Q`. -/
 def LittleBelow (Q : Quantifier α) (μ : α → D) (c : D) : Prop :=
-  scopeDegrees Q (fun x ↦ (Iic (μ x))ᶜ) ⊂ (Iic c)ᶜ
+  Polarity.Comparative .positive (scopeDegrees Q fun x ↦ (Iic (μ x))ᶜ) (Iic c)ᶜ
 
 /-- A degree negation below a quantifier is a degree negation above its dual. -/
 theorem littleBelow_iff_littleAbove_dual : LittleBelow Q μ c ↔ LittleAbove Q.dual μ c := by
-  rw [LittleAbove, scopeDegrees_dual, compl_compl]
-  rfl
+  rw [LittleAbove, scopeDegrees_dual]
+  exact iff_of_eq (congrArg (· ⊂ (Iic c)ᶜ) (compl_compl _).symm)
 
 /-- Under a quantifier that is its own dual, an individual or any ultrafilter, the scope of the
 degree negation makes no difference. -/
@@ -68,7 +72,8 @@ theorem littleBelow_iff_littleAbove_of_dual_eq (h : Q.dual = Q) :
 
 theorem littleAbove_iff (hQ : Monotone Q) :
     LittleAbove Q μ c ↔ ∃ e, c < e ∧ Q {x | e ≤ μ x} := by
-  refine compl_lt_compl_iff_lt.trans ⟨fun h ↦ ?_, fun ⟨e, hce, he⟩ ↦ ⟨fun e' he' ↦ ?_, fun h ↦ ?_⟩⟩
+  refine Polarity.comparative_negative.trans ⟨fun h ↦ ?_,
+    fun ⟨e, hce, he⟩ ↦ ⟨fun e' he' ↦ ?_, fun h ↦ ?_⟩⟩
   · obtain ⟨e, he, hec⟩ := exists_of_ssubset h
     exact ⟨e, not_le.mp hec, he⟩
   · exact hQ (fun x hx ↦ (he'.trans hce.le).trans hx) he
@@ -109,7 +114,7 @@ theorem littleAbove_iff_highScope (hQ : Monotone Q)
 /-! ### Without a quantifier -/
 
 theorem littleAbove_individual : LittleAbove (individual a) μ c ↔ c < μ a :=
-  compl_lt_compl_iff_lt.trans Iic_ssubset_Iic
+  Polarity.comparative_negative_Iic
 
 theorem littleBelow_individual : LittleBelow (individual a) μ c ↔ c < μ a :=
   (littleBelow_iff_littleAbove_of_dual_eq (dual_individual a)).trans littleAbove_individual

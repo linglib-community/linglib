@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Rett2020b
-public import Linglib.Semantics.Degree.Quantifier
+public import Linglib.Semantics.Degree.MaxComparative
 
 /-!
 # Rett (2020): Separate but equal: a typology of equative constructions

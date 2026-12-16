@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Algebra.Order.Group.Indicator
 public import Linglib.Semantics.Delineation
-public import Linglib.Semantics.Degree.Quantifier
+public import Linglib.Semantics.Degree.MaxComparative
 public import Linglib.Languages.English.Adjectives
 
 /-!

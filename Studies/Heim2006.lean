@@ -96,7 +96,8 @@ theorem littleAbove_every_iff_littleBelow_some :
 /-- (32): a comparative without *little* under a possibility modal has the subject above every
 accessible measure. -/
 theorem more_some_iff :
-    scopeDegrees (Det.some A) (Iic ∘ μ) ⊂ Iic c ↔ ∀ v ∈ A, μ v < c :=
+    Polarity.Comparative .positive (scopeDegrees (Det.some A) (Iic ∘ μ)) (Iic c) ↔
+      ∀ v ∈ A, μ v < c :=
   ⟨fun h v hv ↦ lt_of_not_ge fun hc ↦ h.2 fun _ he ↦ ⟨v, hv, le_trans he hc⟩,
     fun h ↦ ⟨fun _ ⟨v, hv, he⟩ ↦ le_trans he (h v hv).le,
       fun hsub ↦ let ⟨v, hv, hc⟩ := hsub (le_refl c); (h v hv).not_ge hc⟩⟩
