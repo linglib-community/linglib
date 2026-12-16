@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Indonesian.Phonology
-public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
+public import Linglib.Phonology.OptimalityTheory.Candidate.Deletion
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 public import Linglib.Data.PHOIBLE.Inventories.Muna
@@ -161,7 +161,7 @@ inductive Outcome
 /-- The candidates of the nasal `N` before `x` under each outcome, with `y` the nasal that `N`
 assimilates to, which is also the fused nasal. -/
 def junctureCorr (N x y : Segment) : Outcome → Cand
-  | .fuse => .ofPairs (fun | .lhs => [N, x] | .rhs => [y]) [(.lhs, .rhs, [(0, 0), (1, 0)])]
+  | .fuse => .coalesce [N, x] 0 y
   | .assimilate => .parallel [N, x] [y, x]
   | .faithful => .identity [N, x]
 

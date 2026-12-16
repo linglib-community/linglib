@@ -254,6 +254,41 @@ theorem depViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).depViol =
     t.countP fun y ↦ ∀ k ∈ y.indices, s.length ≤ k := by
   simpa using depViol_of_toward (toward_ofOutput_lhs_rhs s t)
 
+private theorem card_filter_getElem {β : Type*} (l : List β) (p : β → Prop) [DecidablePred p] :
+    (Finset.univ.filter fun i : Fin l.length ↦ p l[(i : ℕ)]).card = l.countP (p ·) := by
+  conv_rhs => rw [← List.ofFn_get l]
+  rw [← Multiset.coe_countP, ← Fin.univ_val_map, Multiset.countP_map, Finset.card_def,
+    Finset.filter_val]
+  rfl
+
+/-- UNIFORMITY counts the segments of the output that bear several positions of the input. -/
+theorem uniformityViol_ofOutput : ((ofOutput s t).rel .lhs .rhs).uniformityViol =
+    t.countP fun y ↦ 1 < ((Finset.range s.length).filter (· ∈ y.indices)).card := by
+  have hs := length_form_of_toward (toward_ofOutput_lhs_rhs s t)
+  have hm {j : Fin ((ofOutput s t).form .rhs).length} {i : Fin ((ofOutput s t).form .lhs).length} :
+      (j, i) ∈ (ofOutput s t).rel .rhs .lhs ↔
+        (i : ℕ) ∈ (((ofOutput s t).form .rhs)[(j : ℕ)]).2 .lhs := by
+    rw [← inv_rel, mem_inv, mem_rel_of_toward (toward_ofOutput_lhs_rhs s t)]
+  have hcard (j : Fin ((ofOutput s t).form .rhs).length) :
+      (((ofOutput s t).rel .rhs .lhs).filter fun x ↦ x.1 = j).card =
+        ((Finset.range s.length).filter
+          (· ∈ (((ofOutput s t).form .rhs)[(j : ℕ)]).2 .lhs)).card := by
+    refine Finset.card_bij (fun x _ ↦ (x.2 : ℕ)) ?_ ?_ ?_
+    · rintro ⟨_, i⟩ h
+      obtain ⟨hr, rfl⟩ := Finset.mem_filter.1 h
+      exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (hs ▸ i.2), hm.1 hr⟩
+    · rintro ⟨a, i⟩ h ⟨b, i'⟩ h' e
+      obtain rfl : a = j := (Finset.mem_filter.1 h).2
+      obtain rfl : b = a := (Finset.mem_filter.1 h').2
+      exact Prod.ext rfl (Fin.ext e)
+    · intro k hk
+      obtain ⟨hk, h⟩ := Finset.mem_filter.1 hk
+      exact ⟨(j, ⟨k, hs ▸ Finset.mem_range.1 hk⟩), Finset.mem_filter.2 ⟨hm.2 h, rfl⟩, rfl⟩
+  rw [uniformityViol, inv_rel, integrityViol]
+  simp only [hcard]
+  exact (card_filter_getElem ((ofOutput s t).form .rhs) fun x ↦
+    1 < ((Finset.range s.length).filter (· ∈ x.2 .lhs)).card).trans List.countP_map
+
 private theorem ordConnected_preimage_val {n : ℕ} {S : Set ℕ} (h : ∀ k ∈ S, k < n) :
     ((↑) ⁻¹' S : Set (Fin n)).OrdConnected ↔ S.OrdConnected :=
   ⟨fun hS ↦ ⟨fun i hi j hj k hk ↦ hS.out (x := ⟨i, h i hi⟩) (y := ⟨j, h j hj⟩) hi hj

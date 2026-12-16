@@ -26,8 +26,9 @@ that hiatus and no other, so the constraint against hiatus does not choose among
 * `Phonology.Hiatus.not_free_iff_exists_at`: a form is not free of hiatus exactly when it has a
   hiatus at some position.
 * `Phonology.Hiatus.At.count_eraseIdx`, `Phonology.Hiatus.At.count_eraseIdx_succ`,
-  `Phonology.Hiatus.At.count_set_eraseIdx`, `Phonology.Hiatus.At.count_insertIdx`: elision of
-  the first vowel, elision of the second, merger and epenthesis each lower the count by one.
+  `Phonology.Hiatus.At.count_take_append_cons_drop`, `Phonology.Hiatus.At.count_insertIdx`:
+  elision of the first vowel, elision of the second, merger and epenthesis each lower the count
+  by one.
 
 ## Implementation notes
 
@@ -37,9 +38,9 @@ syllabification, are not defined.
 
 A repair is the operation on lists that it performs at the position of the hiatus: elision of
 the first vowel is `List.eraseIdx k`, elision of the second `List.eraseIdx (k + 1)`, epenthesis
-`List.insertIdx (k + 1)`, and merger into `v` the form `(fm.eraseIdx k).set k v`. Merger into the
-second vowel has the form of elision of the first; the two remain different correspondences,
-which violate UNIFORMITY and MAX respectively.
+`List.insertIdx (k + 1)`, and merger into `v` the form `fm.take k ++ v :: fm.drop (k + 2)`. Merger
+into the second vowel has the form of elision of the first; the two remain different
+correspondences, which violate UNIFORMITY and MAX respectively.
 
 ## References
 
@@ -126,11 +127,11 @@ private theorem count_append_cons (l r : List Segment) (ha : a.IsVowel) (hb : b.
     Constraint.ofForbiddenPairs_congr_head _ (a := v) (b := b) (by simp [hv, hb])]
 
 /-- Merger of the two vowels into a vowel removes the hiatus and no other. -/
-theorem At.count_set_eraseIdx (h : At fm k) (hv : v.IsVowel) :
-    count ((fm.eraseIdx k).set k v) + 1 = count fm := by
+theorem At.count_take_append_cons_drop (h : At fm k) (hv : v.IsVowel) :
+    count (fm.take k ++ v :: fm.drop (k + 2)) + 1 = count fm := by
   obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
   rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb hv]
-  simp [List.eraseIdx_append_of_length_le]
+  simp [List.drop_append, List.drop_eq_nil_of_le (Nat.le_add_right l.length 2)]
 
 /-- Elision of the first vowel removes the hiatus and no other. -/
 theorem At.count_eraseIdx (h : At fm k) : count (fm.eraseIdx k) + 1 = count fm := by

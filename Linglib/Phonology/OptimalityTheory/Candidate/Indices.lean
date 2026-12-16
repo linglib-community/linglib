@@ -74,6 +74,11 @@ theorem mem_indexed {l : List α} {x : Segment α} :
     x ∈ indexed l ↔ ∃ k, ∃ h : k < l.length, Segment.ofIndex l[k] k = x := by
   simp [List.mem_iff_getElem]
 
+theorem length_indices_of_mem_indexed {l : List α} {x : Segment α} (h : x ∈ indexed l) :
+    x.indices.length = 1 := by
+  obtain ⟨_, _, rfl⟩ := mem_indexed.1 h
+  rfl
+
 @[simp] theorem flatMap_indices_indexed (l : List α) :
     (indexed l).flatMap (·.indices) = List.range l.length := by
   rw [indexed, List.flatMap_map, List.range_eq_range', ← List.zipIdx_map_snd 0 l]

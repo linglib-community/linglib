@@ -169,6 +169,18 @@ theorem optimal_eq_singleton_iff_of_mem (hc : c ∈ σ.optimal T s) :
   · exact Finset.mem_singleton.1 (h ▸ (mem_optimal_iff_of_mem hc).2 ⟨hd, he⟩)
   · exact h d (optimal_subset hd) ((mem_optimal_iff_of_mem hc).1 hd).2
 
+/-- When each candidate violates a constraint of its own once, beyond marks that all incur alike,
+a candidate is the sole winner iff its constraint is ranked below those of the others. -/
+theorem optimal_eq_singleton_iff_of_single [DecidableEq ι] {f : C → ι} {g : ι → ℕ}
+    (hf : Set.InjOn f s) (hT : ∀ c ∈ s, T c = Pi.single (f c) 1 + g) (hc : c ∈ s) :
+    σ.optimal T s = {c} ↔ ∀ d ∈ s, d ≠ c → σ.Dominates (f d) (f c) := by
+  rw [optimal_congr_add (T := fun c ↦ Pi.single (f c) 1) hT, optimal_eq_singleton_iff_profile_lt,
+    and_iff_right hc]
+  refine forall₂_congr fun d hd ↦ imp_congr_right fun hne ↦ ?_
+  have hfne : f d ≠ f c := fun h ↦ hne (hf hd hc h)
+  refine profile_lt_iff_dominates (fun k ↦ ?_) fun k ↦ ?_ <;>
+    simp only [Pi.single_apply] <;> split_ifs <;> simp_all
+
 /-- A candidate is the sole winner under every ranking that extends a relation `R` on the
 constraints, such as the Hasse diagram an analysis prints, if against each competitor some
 constraint preferring it is `R`-above every constraint preferring the competitor. -/
