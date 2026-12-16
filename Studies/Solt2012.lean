@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Order.Group.Defs
 public import Studies.Kennedy2007
 public import Studies.Solt2011a
+public import Linglib.Semantics.Degree.Modifier
 public import Linglib.Data.Examples.Solt2012
 
 /-!
@@ -128,10 +129,22 @@ end Modifiers
 
 /-! ### The acceptability of low degree modifiers (§2.1–§2.2) -/
 
+/-- Some degree of a scale exceeds every standard of its default kind exactly when the scale has a
+minimum and no maximum. -/
+theorem exists_exceeding_defaultStandard_iff (b : Boundedness) :
+    (∃ d, ∀ U ∈ b.defaultStandard.standards b.DegreeShape, d ∈ U.exceeding) ↔
+      b = .lowerClosed := by
+  rw [PositiveStandard.exists_forall_mem_exceeding_iff b.admits_defaultStandard.nonempty]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · revert h; cases b <;> simp [Boundedness.defaultStandard]
+  · rintro rfl
+    exact ⟨rfl, ((0 : ℤ) : WithBot ℤ), ((1 : ℤ) : WithBot ℤ),
+      fun h ↦ (h ⊥).not_gt (WithBot.bot_lt_coe _), by simp⟩
+
 /-- The condition of Kennedy, a minimum on the scale, and that of the paper, a minimum standard,
 agree for the default standard of a scale exactly when the scale is not closed. -/
-theorem licenses_minimizer_iff_defaultStandard (b : Boundedness) :
-    (b.Licenses .minimizer ↔ b.defaultStandard = .minEndpoint) ↔ b ≠ .closed := by
+theorem hasMin_iff_defaultStandard (b : Boundedness) :
+    (b.HasMin ↔ b.defaultStandard = .minEndpoint) ↔ b ≠ .closed := by
   cases b <;> decide
 
 /-- The adjective entry of a row. -/
@@ -148,14 +161,14 @@ theorem judgments_check : Datum.Checks adjective? predicted Examples.all 29 := b
 
 -- (13): the condition on the scale differs from the judgments on *full* and *empty* alone
 theorem filter_not_fits_licenses :
-    Examples.all.filter (¬ ·.Fits (fun e ↦ (adjective? e).map (·, .minimizer))
+    Examples.all.filter (¬ ·.Fits (fun e ↦ (adjective? e).map (·, .slightly))
       Kennedy2007.predicted) = [Examples.ex_13_full, Examples.ex_13_empty] := by
   decide +kernel
 
 /-- The adjective entry of a row of Kennedy's that tests *slightly*. -/
 def kennedyAdjective? (e : Datum) : Option Adjective :=
   match Kennedy2007.test? e with
-  | some (a, .minimizer) => some a
+  | some (a, .slightly) => some a
   | _ => none
 
 -- Kennedy's own judgments on *slightly* differ from the condition on the standard for the

@@ -139,10 +139,14 @@ def Examples.Lexeme.entry : Examples.Lexeme → Adjective
   | .empty => English.Adjectives.empty
   | .closed => English.Adjectives.closed_
 
-/-- *Perfectly* picks out a maximal degree and *slightly* a minimal one. -/
-def Examples.Modifier.endpoint : Examples.Modifier → EndpointModifier
-  | .perfectly => .maximizer
-  | .slightly => .minimizer
+/-- (61): *perfectly* requires a maximum on the scale of its adjective and *slightly* a minimum. -/
+def Examples.Modifier.Requires : Examples.Modifier → Boundedness → Prop
+  | .perfectly => Boundedness.HasMax
+  | .slightly => Boundedness.HasMin
+
+instance : ∀ m : Examples.Modifier, DecidablePred m.Requires
+  | .perfectly => inferInstanceAs (DecidablePred Boundedness.HasMax)
+  | .slightly => inferInstanceAs (DecidablePred Boundedness.HasMin)
 
 /-- The adjectives of the English adjectives file a row prints, in order: the occurrences of
 their forms among the words of the row. -/
@@ -150,16 +154,16 @@ def adjectives (e : Datum) : List Adjective :=
   Gloss.occurrences (English.Adjectives.allEntries.map fun a ↦ (a.form, a))
     (Gloss.tokens e.primaryText)
 
-/-- The adjective entry and the endpoint modifier a row tests. -/
-def test? (e : Datum) : Option (Adjective × EndpointModifier) := do
+/-- The adjective entry and the modifier a row tests. -/
+def test? (e : Datum) : Option (Adjective × Examples.Modifier) := do
   let a ← (adjectives e).head?
   let m ← Examples.modifier e
-  pure (a, m.endpoint)
+  pure (a, m)
 
-/-- A modifier is predicted acceptable with an adjective whose scale has the endpoint it picks
-out. -/
-def predicted (t : Adjective × EndpointModifier) : Judgment.Band :=
-  .ofProp (∃ b ∈ t.1.boundedness, b.Licenses t.2)
+/-- A modifier is predicted acceptable with an adjective whose scale has the endpoint it
+requires. -/
+def predicted (t : Adjective × Examples.Modifier) : Judgment.Band :=
+  .ofProp (∃ b ∈ t.1.boundedness, t.2.Requires b)
 
 -- every lexeme of the rows is an entry of the English adjectives file
 theorem entry_mem_allEntries :
@@ -184,9 +188,9 @@ theorem modifiers_check : Datum.Checks test? predicted Examples.all 38 := by
   decide +kernel
 
 /-- The adjective entry of a row of Kennedy and McNally's (25)–(28), each of which tests a
-maximizer. -/
-def maximizerTest? (e : Datum) : Option (Adjective × EndpointModifier) :=
-  (adjectives e).head?.map (·, .maximizer)
+maximizer, as *perfectly* is. -/
+def maximizerTest? (e : Datum) : Option (Adjective × Examples.Modifier) :=
+  (adjectives e).head?.map (·, .perfectly)
 
 -- (25)–(28) of the earlier paper: only *100% quiet* differs from what the entries predict, the
 -- entries of *loud* and *quiet* having an open scale

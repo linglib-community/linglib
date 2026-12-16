@@ -23,17 +23,11 @@ Examples [kennedy-mcnally-2005]: (25a); (26a); (27a); (28a)
 *Completely* and *totally* also have a use close to that of *very*, as in *totally intrigued*, which
 does not entail that the end of a scale is reached.
 
-What a minimizer such as *slightly* requires is debated. Kennedy takes it to require a minimum in
-the same way. Solt and Sassoon relate it to the standard of the positive form instead, since it is
-less acceptable with *full* and *empty*, whose scale has a minimum but whose standard is the
-maximum, than with *dirty* and *wet*.
-
 ## Main definitions
 
 * `Boundedness`: which of a minimum and a maximum a scale has.
 * `Boundedness.dual`: the boundedness with its ends exchanged, by which the negative polarity acts.
 * `Boundedness.withMin`: a boundedness with a minimum adjoined.
-* `Boundedness.Licenses`: the scale has the endpoint an endpoint modifier picks out.
 
 ## Implementation notes
 
@@ -44,8 +38,6 @@ has only what a lexical entry needs, and the tag is read off an order in a file 
 
 * [kennedy-mcnally-2005]
 * [kennedy-2007]
-* [sassoon-2012]
-* [solt-2012]
 -/
 
 @[expose] public section
@@ -129,29 +121,3 @@ def withMin : Boundedness → Boundedness
   cases b <;> exact Iff.rfl
 
 end Boundedness
-
-/-! ### Endpoint modifiers -/
-
-/-- An endpoint modifier is a degree modifier that refers to an endpoint of the scale, a maximizer
-such as *completely* or *fully*, or a minimizer such as *slightly* or *partially*
-([kennedy-mcnally-2005], [kennedy-2007] (61)). -/
-inductive EndpointModifier where
-  | maximizer
-  | minimizer
-  deriving DecidableEq, Repr
-
-/-- A scale **licenses** an endpoint modifier when it has the endpoint the modifier picks out
-([kennedy-2007]). -/
-def Boundedness.Licenses (b : Boundedness) : EndpointModifier → Prop
-  | .maximizer => b.HasMax
-  | .minimizer => b.HasMin
-
-instance (b : Boundedness) : DecidablePred b.Licenses
-  | .maximizer => inferInstanceAs (Decidable b.HasMax)
-  | .minimizer => inferInstanceAs (Decidable b.HasMin)
-
-@[simp] theorem Boundedness.licenses_maximizer {b : Boundedness} :
-    b.Licenses .maximizer ↔ b.HasMax := Iff.rfl
-
-@[simp] theorem Boundedness.licenses_minimizer {b : Boundedness} :
-    b.Licenses .minimizer ↔ b.HasMin := Iff.rfl
