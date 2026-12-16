@@ -7,6 +7,7 @@ module
 
 public import Linglib.Morphology.Root.Basic
 public import Linglib.Morphology.Morph.Distributional
+public import Studies.Haspelmath2021c
 
 /-!
 # Haspelmath (2023): Defining the word
@@ -16,7 +17,9 @@ by nonrequired affixes and augmented by required affixes if there are any. A cli
 morph that is neither a root nor an affix, and a required affix is one that must be present in
 a free form unless another affix replaces it. This file checks the definitions,
 `Morphology.Distributional.IsWord` and its parts, against the paper's examples, and compares
-the definition with Bloomfield's minimum free form, which it is meant to correct.
+the definition with Bloomfield's minimum free form, which it is meant to correct. It also computes
+the division of a text into words that the definition gives, which departs from the spelling where
+a marker spelled as a suffix stands on roots of two classes.
 
 ## Implementation notes
 
@@ -27,7 +30,9 @@ forms the paper cites for Definition 2 these are exactly the contentful morphs
 (`roots_contentful`), and the other examples take the contentful morphs as roots. The English
 article's distribution comes from the 2021 paper's *a house*, *a big house*. The genitive *'s* is
 also given without a possessum, *the boy I love's*, since a noun follows it in each of the
-paper's three forms. Compounds are not formalized.
+paper's three forms. Likewise the German genitive is also given as *Kim-s* alone, which shows that
+*-s* belongs to the noun it follows, and *aus-zu-geh-en* is joined by *geh-en*, which shows that
+*aus-* and *zu-* can be left out. Compounds are not formalized.
 
 ## References
 
@@ -106,8 +111,8 @@ def en : Form := ⟨.suff "en", none⟩
 def ausZuGehen : List (List Form) :=
   [[aus, zu, geh, en]]
 
-/-- English *to* precedes an adverb as well as a verb, so it is a clitic, while German *zu-*
-always occurs on a verb root and is a prefix. -/
+-- English *to* precedes an adverb as well as a verb, so it is a clitic, while German *zu-*
+-- always occurs on a verb root and is a prefix.
 theorem to_clitic_zu_prefix :
     IsClitic infinitives Form.meaning «to» ∧
       zu ∈ affixes ausZuGehen Form.meaning := by
@@ -147,11 +152,22 @@ def ring : Form := ⟨.root "Ring", some .object⟩
 def genitivesDe : List (List Form) :=
   [[kim, s_genDe, ring]]
 
-/-- English *'s* also follows a verb, so it is a clitic, while German *-s* always follows a noun
-and is a suffix. -/
+-- English *'s* also follows a verb, so it is a clitic, while German *-s* always follows a noun
+-- and is a suffix.
 theorem genitive_clitic_suffix :
     IsClitic genitives Form.meaning s_gen ∧
       s_genDe ∈ affixes genitivesDe Form.meaning := by
+  decide
+
+/-- The German genitive phrase together with *Kim-s* on its own. -/
+def genitivesDe' : List (List Form) := genitivesDe ++ [[kim, s_genDe]]
+
+/-- German *-s* stands next to both nouns of *Kim-s Ring* but is a suffix, so *Kim-s* is a word
+and *-s Ring* is not. -/
+theorem genitive_word :
+    s_genDe ∈ sideAffixes genitivesDe' Form.meaning .after ∧
+      IsWord genitivesDe' Form.meaning [kim, s_genDe] ∧
+      ¬ IsWord genitivesDe' Form.meaning [s_genDe, ring] := by
   decide
 
 /-! ### Required affixes -/
@@ -167,8 +183,8 @@ def i_pl : Form := ⟨.suff "i", none⟩
 def italian : List (List Form) :=
   [[alber, o], [alber, i_pl]]
 
-/-- *alber* needs *-o* unless *-i* replaces it, so *-o* is a required affix, *alber* is not a
-word and *alber-o* is. -/
+-- *alber* needs *-o* unless *-i* replaces it, so *-o* is a required affix, *alber* is not a
+-- word and *alber-o* is.
 theorem alber_required :
     IsRequiredAffix italian Form.meaning o alber ∧
       ¬ IsWord italian Form.meaning [alber] ∧
@@ -184,11 +200,22 @@ def t : Form := ⟨.suff "t", none⟩
 def german : List (List Form) :=
   [[geb, en], [geb, t]]
 
-/-- *geb* takes *-en* or the alternative required suffix *-t*, so the bare root is not a
-word. -/
+-- *geb* takes *-en* or the alternative required suffix *-t*, so the bare root is not a
+-- word.
 theorem geb_required :
     IsRequiredAffix german Form.meaning en geb ∧
       ¬ IsWord german Form.meaning [geb] := by
+  decide
+
+/-- The German infinitives *aus-zu-geh-en* and *geh-en*. -/
+def gehen : List (List Form) := ausZuGehen ++ [[geh, en]]
+
+/-- The prefixes of *aus-zu-geh-en* are not required, since *geh-en* lacks them, while *-en* is, so
+the prefixes cannot stand in for it and *zu-geh* is not a word. -/
+theorem gehen_required :
+    (∀ x ∈ [aus, zu, en], IsRequiredAffix gehen Form.meaning x geh ↔ x = en) ∧
+      IsWord gehen Form.meaning [aus, zu, geh, en] ∧
+      ¬ IsWord gehen Form.meaning [zu, geh] := by
   decide
 
 /-- The English object root *tree*. -/
@@ -224,12 +251,27 @@ theorem bloomfield_too_narrow :
   ⟨⟨by decide, fun h ↦ by simpa [trees] using h.1⟩, by decide,
     fun h ↦ by simpa [infinitives] using h.1⟩
 
-/-- Bloomfield's definition is too broad: *a tree* cannot be broken up into free forms, so it
-is a minimum free form, but it is a clitic and a root, not a word. -/
+/-- The English object root *Leipzig*. -/
+def leipzig : Form := ⟨.root "Leipzig", some .object⟩
+/-- The English action root *put*. -/
+def put : Form := ⟨.root "put", some .action⟩
+/-- The English pronoun *it*. -/
+def it : Form := ⟨.encl "it", none⟩
+/-- The English adverb *there*. -/
+def there : Form := ⟨.free "there", none⟩
+
+/-- The English free forms *a tree*, *to Leipzig* and *put it there*, with *Leipzig* and *there*,
+which are free, and the forms above with *a* and *to*. -/
+def phrases : List (List Form) :=
+  [[a, tree], [«to», leipzig], [put, it, there], [leipzig], [there]] ++ trees ++ infinitives
+
+/-- Bloomfield's definition is too broad: *a tree*, *to Leipzig* and *put it there* cannot be
+broken up into free forms, so they are minimum free forms, but they are not words. -/
 theorem bloomfield_too_broad :
-    IsMinimalFreeForm trees [a, tree] ∧
-      ¬ IsWord trees Form.meaning [a, tree] :=
-  ⟨isMinimalFreeForm_of_take (by decide) (by decide), by decide⟩
+    ∀ w ∈ phrases.take 3, IsMinimalFreeForm phrases w ∧ ¬ IsWord phrases Form.meaning w :=
+  fun w hw ↦ ⟨isMinimalFreeForm_of_take (List.mem_append_left _ <| List.mem_append_left _ <|
+      List.mem_of_mem_take (i := 3) (by simpa [phrases] using hw)) (by revert w; decide),
+    by revert w; decide⟩
 
 /-! ### Words at an attachment -/
 
@@ -238,13 +280,31 @@ it. -/
 def wordsAt (l : Morph.Attachment) (fs : List Form) : List (List Form) :=
   fs.splitBy fun x y ↦ decide (Morph.JoinsAt l x.shape y.shape)
 
-/-- The words at `.affix` of the English forms with *tree* and of the Italian forms are words,
-while *a=tree*, one word at `.clitic`, is not. -/
+-- The words at `.affix` of the English forms with *tree* and of the Italian forms are words,
+-- while *a=tree*, one word at `.clitic`, is not.
 theorem wordsAt_affix_words :
     (∀ f ∈ trees, ∀ w ∈ wordsAt .affix f, IsWord trees Form.meaning w) ∧
       (∀ f ∈ italian, ∀ w ∈ wordsAt .affix f, IsWord italian Form.meaning w) ∧
       wordsAt .clitic [a, tree] = [[a, tree]] ∧
       ¬ IsWord trees Form.meaning [a, tree] := by
+  decide
+
+/-! ### Division of a text into words -/
+
+/-- The phrase *Kim-s Ring* alone leaves open which noun *-s* belongs to. With *Kim-s* the sides are
+settled, and the phrase divides into *Kim-s* and *Ring*. -/
+theorem genitive_division :
+    ¬ Settled genitivesDe Form.meaning ∧ Settled genitivesDe' Form.meaning ∧
+      words genitivesDe' Form.meaning [kim, s_genDe, ring] = [[kim, s_genDe], [ring]] := by
+  decide
+
+open Haspelmath2021c (latinCase hort us) in
+/-- The Latin case marker *-us* occurs on nouns and on adjectives, so it is a clitic, and *hort-us*,
+spelled as one word, divides into two. -/
+theorem hortus_division :
+    Settled latinCase Form.meaning ∧ IsClitic latinCase Form.meaning us ∧
+      words latinCase Form.meaning [hort, us] = [[hort], [us]] ∧
+      wordsAt .affix [hort, us] = [[hort, us]] := by
   decide
 
 end Haspelmath2023
