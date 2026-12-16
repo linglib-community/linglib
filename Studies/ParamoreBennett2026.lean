@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Statistics.ParamoreBennett2026
 public import Linglib.Data.Wordlist.ParamoreBennett2026
 public import Linglib.Languages.Punjabi.Phonology
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Transderivational
+public import Linglib.Phonology.OptimalityTheory.Transderivational
 public import Linglib.Phonology.RuleInteraction
 public import Linglib.Phonology.Harmony.Nasal
 public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
+public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
 public import Linglib.Phonology.OptimalityTheory.Filtration
 public import Mathlib.Tactic.DeriveFintype
 

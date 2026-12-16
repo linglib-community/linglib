@@ -3,7 +3,7 @@ module
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Data.Wordlist.Stojkovic2026
 public import Linglib.Phonology.Hiatus
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
+public import Linglib.Phonology.OptimalityTheory.Candidate.Basic
 public import Linglib.Phonology.OptimalityTheory.Typology
 
 /-!

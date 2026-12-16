@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Transderivational
+public import Linglib.Phonology.OptimalityTheory.Transderivational
 public import Linglib.Phonology.Segmental.Sonority.Sequencing
 public import Linglib.Phonology.Segmental.NasalCompatibility
 public import Linglib.Phonology.Segmental.PHOIBLE

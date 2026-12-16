@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Prosody.Domination
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Alignment
+public import Linglib.Phonology.OptimalityTheory.Alignment
 
 /-!
 # Match constraints

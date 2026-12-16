@@ -4,8 +4,8 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.McCarthyPrince1995
 public import Linglib.Languages.Akan.Phonology
 public import Linglib.Phonology.Autosegmental.Basic
+public import Linglib.Phonology.OptimalityTheory.Candidate.Deletion
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
-public import Linglib.Phonology.OptimalityTheory.Correspondence.Deletion
 public import Linglib.Phonology.OptimalityTheory.Typology
 
 /-!
