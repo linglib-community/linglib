@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.Alignment
+public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Morphology.Morphotactics.Template.Basic

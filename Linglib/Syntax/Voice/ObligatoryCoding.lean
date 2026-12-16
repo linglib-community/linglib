@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Clause.ParticipantCoding
+public import Linglib.Syntax.Voice.ParticipantCoding
 public import Linglib.Syntax.Voice.Alternation
 
 /-!

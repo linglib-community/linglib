@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.Alignment
+public import Linglib.Syntax.Alignment.Basic
 public import Mathlib.Logic.Function.DependsOn
 
 /-!
@@ -36,7 +36,6 @@ the internal position is conditioned by S and P, an ergative pattern.
 
 ## Main definitions
 
-* `ArgumentRole.ofRank`: the role of the argument of a given rank among a given number.
 * `ArgumentStructure.ArgPosition`: the internal and external positions.
 * `ArgumentStructure.Valency`: a set of positions.
 * `ArgumentStructure.Valency.role`: the comparative role of a position in a clause.
@@ -72,17 +71,6 @@ whose argument is being replaced, and a list of positions filtered through the r
 -/
 
 @[expose] public section
-
-/-- The comparative role of the argument of rank `k`, counted from the highest, among `n` core
-arguments: the one argument of an intransitive clause is S, the two of a transitive clause A and
-P, and the three of a ditransitive clause A, R and T. -/
-def ArgumentRole.ofRank : ℕ → ℕ → Option ArgumentRole
-  | 1, 0 => some .S
-  | _ + 2, 0 => some .A
-  | 2, 1 => some .P
-  | 3, 1 => some .R
-  | 3, 2 => some .T
-  | _, _ => none
 
 namespace ArgumentStructure
 

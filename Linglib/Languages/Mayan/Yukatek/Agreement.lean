@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.Mayan.Agreement
 public import Linglib.Languages.Mayan.Yukatek.VerbClasses
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Alignment.Role
 
 /-!
 # Yucatec Maya agreement

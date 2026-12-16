@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Alignment.Role
 
 /-!
 # Mayan extraction morphology

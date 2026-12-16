@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Category.Verb.Defs
-public import Linglib.Syntax.Clause.CodingFrame
+public import Linglib.Syntax.Voice.CodingFrame
 
 /-!
 # The types of voice alternation

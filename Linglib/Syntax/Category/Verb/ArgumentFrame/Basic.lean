@@ -7,7 +7,7 @@ module
 
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Syntax.Clause.Complementation
-public import Linglib.Syntax.Clause.Arguments
+public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Category.Adposition.Basic
 public import Linglib.Core.Data.List.Forall2
 

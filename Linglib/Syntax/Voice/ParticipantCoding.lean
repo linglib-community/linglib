@@ -6,9 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Category.Verb.CaseFrame
-public import Linglib.Syntax.Clause.Alignment
+public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Syntax.Category.Verb.Diathesis.Basic
-public import Linglib.Syntax.Clause.CodingFrame
+public import Linglib.Syntax.Voice.CodingFrame
 
 /-!
 # Roles from coding

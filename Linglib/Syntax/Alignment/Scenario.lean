@@ -26,13 +26,13 @@ over his prominence scales.
 
 ## Main declarations
 
-* `Clause.Scenario`: the two prominence values, `high` and `low`, with `Scenario.map` and
+* `Alignment.Scenario`: the two prominence values, `high` and `low`, with `Scenario.map` and
   `Scenario.equivProd`, ordered with `⊤ = ⟨⊤, ⊥⟩`.
-* `Clause.Scenario.Kind`: upstream, balanced, downstream, as a bounded linear order in that
+* `Alignment.Scenario.Kind`: upstream, balanced, downstream, as a bounded linear order in that
   order.
-* `Clause.Scenario.kind`: the kind of a scenario over a linearly ordered scale, monotone
+* `Alignment.Scenario.kind`: the kind of a scenario over a linearly ordered scale, monotone
   (`kind_mono`) and unchanged by a strictly monotone map of the scale (`kind_map`).
-* `Clause.Scenario.kind_lt_kind_iff`: on a two-element scale one scenario's kind is below
+* `Alignment.Scenario.kind_lt_kind_iff`: on a two-element scale one scenario's kind is below
   another's exactly when the scenario is below the other.
 
 ## Implementation notes
@@ -52,7 +52,7 @@ on a rank map `p` as `s.map p`.
 
 @[expose] public section
 
-namespace Clause
+namespace Alignment
 
 /-- A scenario records the prominence values of the two co-arguments of a clause, the
 higher-ranked one first. Haspelmath writes `X > Y` for `⟨X, Y⟩`. -/
@@ -239,4 +239,4 @@ end LinearOrder
 
 end Scenario
 
-end Clause
+end Alignment

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.Atoms
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.Scenario
+public import Linglib.Syntax.Alignment.Scenario
 public import Linglib.Syntax.Feature.Person.Decomposition
 
 /-!
@@ -109,9 +109,9 @@ theorem toScale_mono : Monotone toScale := by
 
 /-- A scenario is downstream on the binary person scale exactly when its higher-ranked argument
 alone is a speech-act participant. -/
-theorem kind_map_toScale_eq_downstream_iff {s : Clause.Scenario Person} :
+theorem kind_map_toScale_eq_downstream_iff {s : Alignment.Scenario Person} :
     (s.map toScale).kind = .downstream ↔ s.high ≠ .third ∧ s.low = .third := by
-  rw [Clause.Scenario.kind_eq_downstream_iff_eq_top, Clause.Scenario.ext_iff]
+  rw [Alignment.Scenario.kind_eq_downstream_iff_eq_top, Alignment.Scenario.ext_iff]
   exact and_congr toScale_eq_locuphoric_iff toScale_eq_aliophoric_iff
 
 end Person

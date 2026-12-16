@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Data.List.Pairwise
 public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Feature.Slot
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Fin.Basic

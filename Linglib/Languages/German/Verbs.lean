@@ -7,7 +7,7 @@ public import Linglib.Languages.German.Conjugation
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Voice.Basic
-public import Linglib.Syntax.Clause.ParticipantCoding
+public import Linglib.Syntax.Voice.ParticipantCoding
 public import Linglib.Syntax.Voice.Alternation
 
 /-!
