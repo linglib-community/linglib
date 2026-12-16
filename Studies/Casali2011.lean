@@ -5,6 +5,7 @@ public import Linglib.Phonology.Hiatus
 public import Linglib.Phonology.OptimalityTheory.Candidate.Deletion
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 public import Linglib.Phonology.Segmental.PHOIBLE
+public import Studies.Casali1997
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -16,25 +17,32 @@ violates MAX, epenthesis DEP, coalescence UNIFORMITY, diphthong formation NODIPH
 formation \*CG, which bans a consonant before a glide. To a first approximation the repair a
 language uses is the one whose constraint is ranked lowest.
 
-We take an arbitrary syllabified form with a hiatus and its six candidates. Where the first vowel
-follows a consonant in its syllable, as in /ku abo/, each candidate violates one constraint of its
-own, beyond marks that all of them share. So under every ranking there is one winner, the candidate
-whose constraint is ranked lowest, and hiatus survives when that constraint is NOHIATUS. Where no
-consonant precedes, as in /u abo/, glide formation violates none of the constraints, and it wins
-under every ranking.
+We take an arbitrary syllabified form with a hiatus and the six candidates of the survey's tableau.
+Where the first vowel follows a consonant in its syllable, as in /ku abo/, each candidate violates
+one constraint of its own, beyond marks that all of them share. So under every ranking there is one
+winner, the candidate whose constraint is ranked lowest, and hiatus survives when that constraint is
+NOHIATUS. Where no consonant precedes, as in /u abo/, glide formation violates none of the
+constraints, and it wins under every ranking.
 
 The survey then asks whether it is hiatus or the lack of an onset that drives the repairs. Both
 results hold alike with ONSET in place of NOHIATUS, so the choice of repair does not tell the two
 constraints apart. A form that begins with a vowel does: ONSET forces epenthesis at its start when
 ranked above DEP, and NOHIATUS never does.
 
+For the choice between the two vowels the survey turns to [casali-1997], where MAX constraints
+protect the vowels of prominent positions. Elision of either vowel violates the constraints of the
+tableau alike, so in a ranking of all the constraints together the choice is the one that the
+earlier analysis makes. After a consonant, a vowel then elides only where every constraint that
+another candidate violates dominates every MAX constraint that protects the elided vowel, so that a
+vowel in a prominent position can resist elision though general MAX is ranked lowest.
+
 ## Implementation notes
 
 The input has no syllables. A candidate is a correspondence, which the faithfulness constraints
 read, with a syllabified form of its output, which the markedness constraints read. Each repair
 leaves the two vowels, or what remains of them, in the syllable of the first vowel, except that an
-inserted consonant begins the syllable of the second. Elision is of the first vowel, as in the
-tableau; which vowel elides is the subject of [casali-1997].
+inserted consonant begins the syllable of the second. The tableau has elision of the first vowel
+alone, and `tableau30` leaves out the candidate that elides the second.
 
 The glide is the first vowel made [−syllabic], its other features unchanged, so it is fixed by the
 form. Coalescence and epenthesis take the segment they introduce as a parameter. \*CG reads a
@@ -55,12 +63,14 @@ consonant as a [+consonantal] segment and a glide as a [−syllabic, −consonan
 namespace Casali2011
 
 open Phonology Phonology.Hiatus Prosody OptimalityTheory OptimalityTheory.Correspondence
+open Data.Hiatus (ElidedVowel)
 
-/-- The candidates for a form with a hiatus: the faithful one and five repairs. -/
+/-- The candidates for a form with a hiatus: the faithful one and the repairs, with elision of
+either vowel. -/
 inductive Outcome
   | faithful
   | diphthong
-  | elide
+  | elide (e : ElidedVowel)
   | glide
   | coalesce
   | epenthesize
@@ -116,15 +126,24 @@ that epenthesis inserts. -/
 def output : Outcome → List SyllabifiedSegment
   | .faithful => l ++ ⟨a, i⟩ :: ⟨b, true⟩ :: r
   | .diphthong => l ++ ⟨a, i⟩ :: ⟨b, false⟩ :: r
-  | .elide => l ++ ⟨b, i⟩ :: r
+  | .elide .first => l ++ ⟨b, i⟩ :: r
+  | .elide .second => l ++ ⟨a, i⟩ :: r
   | .glide => l ++ ⟨glideOf a, i⟩ :: ⟨b, false⟩ :: r
   | .coalesce => l ++ ⟨v, i⟩ :: r
   | .epenthesize => l ++ ⟨a, i⟩ :: ⟨c, true⟩ :: ⟨b, false⟩ :: r
 
+/-- The position in the input of the vowel that `e` elides. -/
+def elided : ElidedVowel → ℕ
+  | .first => l.length
+  | .second => l.length + 1
+
+theorem elided_lt (e : ElidedVowel) : elided l e < (input l r a b).length := by
+  cases e <;> simp [elided]
+
 /-- The correspondence of each outcome. -/
 def corr : Outcome → Coindexation BinaryRole Segment
   | .faithful | .diphthong => .identity (input l r a b)
-  | .elide => .eraseIdx (input l r a b) ⟨l.length, by simp⟩
+  | .elide e => .eraseIdx (input l r a b) ⟨elided l e, elided_lt l r a b e⟩
   | .glide => .parallel (input l r a b) (input l r (glideOf a) b)
   | .coalesce => .coalesce (input l r a b) l.length v
   | .epenthesize => .insertIdx (input l r a b) ⟨l.length + 1, by simp⟩ c
@@ -135,31 +154,40 @@ def cand (o : Outcome) : Candidate where
   output := output l r a b v c i o
   map_segment_output := by
     have hl : l.length = (l.map (·.segment)).length := by simp
-    cases o <;> simp only [corr, output, input, Coindexation.string_identity,
-      Coindexation.eraseIdx_string_rhs, Coindexation.string_parallel_rhs,
+    rcases o with _ | _ | (_ | _) | _ | _ | _ <;> simp only [corr, output, input, elided,
+      Coindexation.string_identity, Coindexation.eraseIdx_string_rhs,
+      Coindexation.string_parallel_rhs,
       Coindexation.coalesce_string_rhs, Coindexation.insertIdx_string_rhs, hl]
     case coalesce => simp [List.drop_append]
     all_goals simp [List.eraseIdx_append_of_length_le, List.insertIdx_append_of_length_le,
       List.insertIdx_succ_cons]
 
 /-- The constraint that each outcome violates, glide formation after a consonant. -/
-def cost : Outcome ≃ Con where
-  toFun
-    | .faithful => .hiatus
-    | .diphthong => .noDiph
-    | .elide => .max
-    | .glide => .noCG
-    | .coalesce => .uniformity
-    | .epenthesize => .dep
-  invFun
-    | .hiatus => .faithful
-    | .noDiph => .diphthong
-    | .max => .elide
-    | .noCG => .glide
-    | .uniformity => .coalesce
-    | .dep => .epenthesize
-  left_inv o := by cases o <;> rfl
-  right_inv i := by cases i <;> rfl
+def cost : Outcome → Con
+  | .faithful => .hiatus
+  | .diphthong => .noDiph
+  | .elide _ => .max
+  | .glide => .noCG
+  | .coalesce => .uniformity
+  | .epenthesize => .dep
+
+/-- The candidates of tableau (30), where elision is of the first vowel. -/
+def tableau30 : Finset Outcome := {.elide .second}ᶜ
+
+/-- The candidate of tableau (30) that violates each constraint. -/
+def repair : Con → Outcome
+  | .hiatus => .faithful
+  | .noDiph => .diphthong
+  | .max => .elide .first
+  | .noCG => .glide
+  | .uniformity => .coalesce
+  | .dep => .epenthesize
+
+@[simp] theorem cost_repair (j : Con) : cost (repair j) = j := by cases j <;> rfl
+
+theorem repair_mem (j : Con) : repair j ∈ tableau30 := by cases j <;> decide
+
+theorem repair_cost : ∀ o ∈ tableau30, repair (cost o) = o := by decide
 
 /-! ### The violations -/
 
@@ -186,7 +214,7 @@ private theorem pairs_split (x y : SyllabifiedSegment) (w : List SyllabifiedSegm
 private theorem pairs_output
     (h₁ : ∀ z i, R z ⟨a, i⟩ ↔ R z ⟨b, i⟩) (h₂ : ∀ z i, R z ⟨v, i⟩ ↔ R z ⟨b, i⟩)
     (h₃ : ∀ z i j, R ⟨v, i⟩ z ↔ R ⟨b, j⟩ z) (h₄ : ∀ z i j, R ⟨b, i⟩ z ↔ R ⟨b, j⟩ z)
-    (o : Outcome) :
+    (h₅ : ∀ z i j, R ⟨a, i⟩ z ↔ R ⟨b, j⟩ z) (o : Outcome) :
     Constraint.ofForbiddenPairs R (output l r a b v c i o) =
       Constraint.ofForbiddenPairs R
         (l ++ [⟨if o = .glide then glideOf a else a, i⟩]) +
@@ -204,8 +232,14 @@ private theorem pairs_output
   have hv : Constraint.ofForbiddenPairs R (⟨v, i⟩ :: r) =
       Constraint.ofForbiddenPairs R (⟨b, true⟩ :: r) :=
     Constraint.ofForbiddenPairs_congr_head _ (h₃ · i true) r
-  cases o
-  case elide => simp [output, pairs_split ⟨b, i⟩ ⟨a, i⟩ r fun z ↦ (h₁ z i).symm, hb i]
+  have ha : Constraint.ofForbiddenPairs R (⟨a, i⟩ :: r) =
+      Constraint.ofForbiddenPairs R (⟨b, true⟩ :: r) :=
+    Constraint.ofForbiddenPairs_congr_head _ (h₅ · i true) r
+  rcases o with _ | _ | (_ | _) | _ | _ | _
+  case elide.first => simp [output, pairs_split ⟨b, i⟩ ⟨a, i⟩ r fun z ↦ (h₁ z i).symm, hb i]
+  case elide.second =>
+    rw [output, Constraint.ofForbiddenPairs_split, ha]
+    simp
   case coalesce =>
     simp [output, pairs_split ⟨v, i⟩ ⟨a, i⟩ r fun z ↦ (h₂ z i).trans (h₁ z i).symm, hv]
   all_goals
@@ -242,8 +276,10 @@ theorem noHiatus_output (o : Outcome) (ho : o = .glide → i = false) :
   have hg := not_isVowel_glideOf (a := a)
   have hc' : ¬ c.IsVowel := fun h ↦ hc h.1
   unfold noHiatus
-  rw [pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp),
-    pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)]
+  rw [pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)
+    (by simp [ha, hb]),
+    pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)
+    (by simp [ha, hb])]
   cases o <;> simp [ha, hb, hg, hc', Constraint.ofForbiddenPairs_concat]
   simp [ho rfl]
 
@@ -253,8 +289,10 @@ theorem noDiph_output (o : Outcome) (ho : o = .glide → AfterC l) :
   have hg := not_isVowel_glideOf (a := a)
   have hc' : ¬ c.IsVowel := fun h ↦ hc h.1
   unfold noDiph
-  rw [pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp),
-    pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)]
+  rw [pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)
+    (by simp [ha, hb]),
+    pairs_output (by simp [ha, hb]) (by simp [hv, hb]) (by simp [hv, hb]) (by simp)
+    (by simp [ha, hb])]
   cases o <;> simp [ha, hb, hg, hc', Constraint.ofForbiddenPairs_concat]
   have := not_vowel_of_afterC (ho rfl)
   simp_all
@@ -270,8 +308,10 @@ theorem noCG_output (o : Outcome) :
   have sb : b .syllabic = true := hb.1
   have sv : v .syllabic = true := hv.1
   unfold noCG
-  rw [pairs_output (by simp [sa, sb]) (by simp [sv, sb]) (by simp [h₃, h₂]) (by simp),
-    pairs_output (by simp [sa, sb]) (by simp [sv, sb]) (by simp [h₃, h₂]) (by simp)]
+  rw [pairs_output (by simp [sa, sb]) (by simp [sv, sb]) (by simp [h₃, h₂]) (by simp)
+      (by simp [h₁, h₂]),
+    pairs_output (by simp [sa, sb]) (by simp [sv, sb]) (by simp [h₃, h₂]) (by simp)
+      (by simp [h₁, h₂])]
   cases o <;> simp [h₁, sa, sb, Constraint.ofForbiddenPairs_concat, Segment.setFeature, ha.2,
     AfterC]
   omega
@@ -279,7 +319,7 @@ theorem noCG_output (o : Outcome) :
 theorem onset_output (o : Outcome) (ho : o = .glide → i = false) :
     onset (output l r a b v c i o) =
       onset (output l r a b v c i .diphthong) + if o = .faithful then 1 else 0 := by
-  cases o <;> simp [output, ha.1, hb.1, hv.1, hc]
+  rcases o with _ | _ | (_ | _) | _ | _ | _ <;> simp [output, ha.1, hb.1, hv.1, hc]
   · omega
   · simp [ho rfl]
 
@@ -337,23 +377,27 @@ theorem marks_glide_le (hd : d = noHiatus ∨ d = onset) (hC : ¬ AfterC l) :
 
 variable {n : ℕ}
 
-/-- After a consonant of its syllable, an outcome is the sole winner iff the constraint it violates
-is ranked below the five others. -/
+/-- After a consonant of its syllable, a candidate of tableau (30) is the sole winner iff the
+constraint it violates is ranked below the five others. -/
 theorem optimal_eq_singleton_iff (σ : Ranking.Enumeration Con n) (hd : d = noHiatus ∨ d = onset)
-    (hC : AfterC l) (o : Outcome) :
-    σ.optimal (fun o ↦ marks d (cand l r a b v c false o)) Finset.univ = {o} ↔
+    (hC : AfterC l) {o : Outcome} (ho : o ∈ tableau30) :
+    σ.optimal (fun o ↦ marks d (cand l r a b v c false o)) tableau30 = {o} ↔
       ∀ j ≠ cost o, σ.Dominates j (cost o) := by
-  rw [σ.optimal_eq_singleton_iff_of_single cost.injective.injOn
-    (fun _ _ ↦ marks_cand ha hb hv hc hd fun _ ↦ ⟨hC, rfl⟩) (Finset.mem_univ o)]
-  simp [cost.surjective.forall]
+  rw [σ.optimal_eq_singleton_iff_of_single
+    (fun o ho o' ho' h ↦ by rw [← repair_cost o ho, h, repair_cost o' ho'])
+    (fun _ _ ↦ marks_cand ha hb hv hc hd fun _ ↦ ⟨hC, rfl⟩) ho]
+  refine ⟨fun h j hj ↦ ?_, fun h o' ho' hne ↦ h _ fun hc ↦ hne ?_⟩
+  · simpa using h (repair j) (repair_mem j) fun h ↦ hj (by rw [← h, cost_repair])
+  · rw [← repair_cost o' ho', hc, repair_cost o ho]
 
-/-- After a consonant of its syllable, the winner under every ranking is the outcome that violates
-the lowest-ranked constraint, whether NOHIATUS or ONSET drives the repairs. -/
+/-- After a consonant of its syllable, the winner of tableau (30) under every ranking is the
+candidate that violates the lowest-ranked constraint, whether NOHIATUS or ONSET drives the
+repairs. -/
 theorem optimal_eq_singleton (σ : Ranking.Enumeration Con (n + 1))
     (hd : d = noHiatus ∨ d = onset) (hC : AfterC l) :
-    σ.optimal (fun o ↦ marks d (cand l r a b v c false o)) Finset.univ =
-      {cost.symm (σ (Fin.last n))} := by
-  rw [optimal_eq_singleton_iff ha hb hv hc σ hd hC, Equiv.apply_symm_apply]
+    σ.optimal (fun o ↦ marks d (cand l r a b v c false o)) tableau30 =
+      {repair (σ (Fin.last n))} := by
+  rw [optimal_eq_singleton_iff ha hb hv hc σ hd hC (repair_mem _), cost_repair]
   intro j hj
   rw [Ranking.Enumeration.Dominates, Equiv.symm_apply_apply, Fin.lt_last_iff_ne_last]
   exact fun h ↦ hj (σ.symm_apply_eq.1 h)
@@ -366,6 +410,141 @@ theorem optimal_eq_glide (σ : Ranking.Enumeration Con n) (hd : d = noHiatus ∨
   refine Ranking.Enumeration.optimal_eq_singleton_of_forall_lt (Finset.mem_univ _) fun o _ ho ↦ ?_
   simp only [marks_cand ha hb hv hc hd fun h ↦ absurd h ho]
   exact (marks_glide_le ha hb hv hd hC).trans_lt (Pi.lt_def.2 ⟨fun j ↦ by simp, cost o, by simp⟩)
+
+/-! ### Which vowel elides -/
+
+section positional
+
+variable {ι : Type*} (P : ι → ℕ → Prop) [∀ p, DecidablePred (P p)]
+
+/-- The marks of a candidate when MAX restricted to each class of positions `P p` joins the
+constraints of tableau (30). -/
+def joint (d : Constraint (List SyllabifiedSegment)) (x : Candidate) : Con ⊕ ι → ℕ
+  | .inl j => marks d x j
+  | .inr p => (x.corr.rel .lhs .rhs).maxViolOn fun k : Fin _ ↦ P p k
+
+/-- `protects P k` holds of the MAX constraints that protect the position `k`, general MAX
+among them. -/
+def protects (k : ℕ) : Con ⊕ ι → Prop
+  | .inl j => j = .max
+  | .inr p => P p k
+
+instance (k : ℕ) : DecidablePred (protects P k) := fun j ↦ by
+  cases j <;> unfold protects <;> infer_instance
+
+variable {P}
+
+theorem joint_elide (hd : d = noHiatus ∨ d = onset) (e : ElidedVowel) :
+    joint P d (cand l r a b v c i (.elide e)) =
+      (fun j ↦ if protects P (elided l e) j then 1 else 0) +
+        Sum.elim (common l r a b i d) 0 := by
+  funext j
+  rcases j with j | p
+  · simp [joint, marks_cand ha hb hv hc hd (o := .elide e) (by simp), protects, cost,
+      Pi.single_apply]
+  · simpa [joint, protects, cand, corr] using
+      Coindexation.maxViolOn_eraseIdx (s := input l r a b) (i := ⟨_, elided_lt l r a b e⟩) (P p)
+
+theorem joint_of_cost_ne_max [DecidableEq ι] (hd : d = noHiatus ∨ d = onset) (hC : AfterC l)
+    {o : Outcome} (ho : cost o ≠ .max) :
+    joint P d (cand l r a b v c false o) =
+      Pi.single (.inl (cost o)) 1 + Sum.elim (common l r a b false d) 0 := by
+  have hm := marks_cand (r := r) ha hb hv hc hd (o := o) fun _ ↦ ⟨hC, rfl⟩
+  funext j
+  rcases j with j | p
+  · simp [joint, hm, Pi.single_apply]
+  · have h : (((cand l r a b v c false o).corr).rel .lhs .rhs).maxViol = 0 := by
+      simpa [marks, common, ho.symm] using congrFun hm .max
+    simpa [joint, h] using maxViolOn_le_maxViol (fun k : Fin _ ↦ P p k)
+      ((cand l r a b v c false o).corr.rel .lhs .rhs)
+
+/-- An elision beats a candidate that deletes nothing iff the constraint that the candidate
+violates dominates every MAX constraint that protects the elided vowel. -/
+theorem profile_elide_lt_iff [DecidableEq ι] (σ : Ranking.Enumeration (Con ⊕ ι) n)
+    (hd : d = noHiatus ∨ d = onset) (hC : AfterC l) (e : ElidedVowel) {o : Outcome}
+    (ho : cost o ≠ .max) :
+    σ.profile (fun o ↦ joint P d (cand l r a b v c false o)) (.elide e) <
+        σ.profile (fun o ↦ joint P d (cand l r a b v c false o)) o ↔
+      ∀ j, protects P (elided l e) j → σ.Dominates (.inl (cost o)) j := by
+  have hp : ¬ protects P (elided l e) (.inl (cost o)) := ho
+  rw [Ranking.Enumeration.profile_lt_iff_forall_dominates (i := .inl (cost o))]
+  · refine forall_congr' fun j ↦ imp_congr_left ?_
+    simp only [joint_elide ha hb hv hc hd, joint_of_cost_ne_max ha hb hv hc hd hC ho,
+      Pi.add_apply, Nat.add_lt_add_iff_right, Pi.single_apply]
+    split_ifs <;> simp_all
+  · intro j
+    simp only [joint_elide ha hb hv hc hd, joint_of_cost_ne_max ha hb hv hc hd hC ho,
+      Pi.add_apply, Nat.add_lt_add_iff_right, Pi.single_apply]
+    split_ifs <;> simp_all
+
+/-- After a consonant of its syllable, elision of the vowel `e` is the sole winner iff it wins
+between the two elisions and every constraint that another candidate violates dominates every MAX
+constraint that protects the elided vowel. -/
+theorem optimal_eq_elide_iff [DecidableEq ι] (σ : Ranking.Enumeration (Con ⊕ ι) n)
+    (hd : d = noHiatus ∨ d = onset) (hC : AfterC l) (e : ElidedVowel) :
+    σ.optimal (fun o ↦ joint P d (cand l r a b v c false o)) Finset.univ = {.elide e} ↔
+      σ.optimal (fun e ↦ joint P d (cand l r a b v c false (.elide e))) {.first, .second} = {e} ∧
+        ∀ c' ≠ .max, ∀ j, protects P (elided l e) j → σ.Dominates (.inl c') j := by
+  simp only [Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt, Finset.mem_univ, true_and,
+    true_implies]
+  constructor
+  · refine fun h ↦ ⟨⟨by cases e <;> simp, fun e' _ hne ↦ h (.elide e') (by simpa using hne)⟩,
+      fun c' hc' ↦ ?_⟩
+    have := (profile_elide_lt_iff (P := P) (r := r) ha hb hv hc σ hd hC e (o := repair c')
+      (by simpa using hc')).1 (h _ fun h ↦ hc' (by rw [← cost_repair c', h]; rfl))
+    simpa using this
+  · rintro ⟨⟨-, h⟩, h'⟩ o ho
+    by_cases hm : cost o = .max
+    · obtain ⟨e', rfl⟩ : ∃ e', o = .elide e' := by cases o <;> simp_all [cost]
+      exact h e' (by cases e' <;> simp) (by simpa using ho)
+    · exact (profile_elide_lt_iff ha hb hv hc σ hd hC e hm).2 (h' _ hm)
+
+/-- A vowel does not elide where a MAX constraint that protects it dominates the constraint of
+another repair, however low general MAX is ranked. -/
+theorem elide_notMem_optimal [DecidableEq ι] (σ : Ranking.Enumeration (Con ⊕ ι) n)
+    (hd : d = noHiatus ∨ d = onset) (hC : AfterC l) (e : ElidedVowel) {p : ι}
+    (hp : P p (elided l e)) {c' : Con} (hc' : c' ≠ .max) (h : σ.Dominates (.inr p) (.inl c')) :
+    .elide e ∉ σ.optimal (fun o ↦ joint P d (cand l r a b v c false o)) Finset.univ := by
+  refine Ranking.Enumeration.notMem_optimal_of_forall_dominates (d := repair c') (i := .inr p)
+    (Finset.mem_univ _) ?_ fun j hj ↦ ?_ <;>
+    simp only [joint_elide ha hb hv hc hd, joint_of_cost_ne_max ha hb hv hc hd hC
+      (o := repair c') (by simpa using hc'), Pi.add_apply, Nat.add_lt_add_iff_right] at *
+  · simp [protects, hp]
+  · obtain rfl : j = .inl c' := by
+      by_contra hne
+      simp [hne] at hj
+    exact h
+
+end positional
+
+/-- Between the two elisions, the constraints of tableau (30) decide nothing: where two morphs of
+`ms` meet at the hiatus, the winner is that of [casali-1997] under the ranking's order of general
+MAX and the positional MAX constraints. -/
+theorem exists_optimal_elide_eq (ms : Morphology.Segmentation Segment) (k : ℕ)
+    (h₁ : ms.last k = l.length) (h₂ : ms.start (k + 1) = l.length + 1)
+    (σ : Ranking.Enumeration (Con ⊕ Casali1997.Prominence) n) (hd : d = noHiatus ∨ d = onset) :
+    ∃ τ : Ranking (Option Casali1997.Prominence),
+      (∀ p q, τ.Dominates p q ↔
+        σ.Dominates (p.elim (.inl .max) .inr) (q.elim (.inl .max) .inr)) ∧
+      σ.optimal (fun e ↦ joint (fun p ↦ Casali1997.protects ms (some p)) d
+        (cand l r a b v c i (.elide e))) {.first, .second} = Casali1997.optimal ms k τ := by
+  have hpos (e) : Casali1997.position ms k e = elided l e := by cases e <;> assumption
+  obtain ⟨τ, hτ, h⟩ := Ranking.Enumeration.exists_optimal_comp σ
+    (fun p : Option Casali1997.Prominence ↦ p.elim (.inl Con.max) .inr)
+    (by rintro (_ | p) (_ | q) <;> simp)
+  refine ⟨τ, hτ, ?_⟩
+  simp only [joint_elide ha hb hv hc hd]
+  rw [← h]
+  · refine Ranking.Enumeration.optimal_congr_add
+      (g := fun p ↦ Sum.elim (common l r a b i d) 0 (p.elim (.inl Con.max) .inr)) fun e _ ↦ ?_
+    funext p
+    simp only [Casali1997.marks, hpos]
+    rcases p with _ | p <;> simp [protects, Casali1997.protects]
+  · intro e _ e' _ j hj
+    rcases j with j | p
+    · have : j ≠ .max := fun h ↦ hj none (by simp [h])
+      simp [protects, this]
+    · exact absurd rfl (hj (some p))
 
 end marks
 
@@ -380,9 +559,9 @@ def kuabo : Outcome → Candidate :=
 /-- With DEP ranked lowest, /ku abo/ surfaces with an inserted glottal stop. -/
 theorem optimal_kuabo :
     (Ranking.ofList [Con.hiatus, .max, .noDiph, .noCG, .uniformity, .dep]).optimal
-      (fun o ↦ marks noHiatus (kuabo o)) Finset.univ = {.epenthesize} :=
+      (fun o ↦ marks noHiatus (kuabo o)) tableau30 = {.epenthesize} :=
   (optimal_eq_singleton_iff (by decide) (by decide) (by decide) (by decide) _ (.inl rfl)
-    (by decide) _).2 (by decide)
+    (by decide) (by decide)).2 (by decide)
 
 /-- With no consonant before the hiatus, as in /u abo/, the first vowel surfaces as a glide under
 every ranking. -/
@@ -391,6 +570,25 @@ theorem optimal_uabo {n : ℕ} (σ : Ranking.Enumeration Con n) :
       (.ofChart .«u») (.ofChart .«a») (.ofChart .«o») (.ofChart .«ʔ») true o)) Finset.univ =
       {.glide} :=
   optimal_eq_glide (by decide) (by decide) (by decide) (by decide) σ (.inl rfl) (by decide)
+
+/-- A prefix /ku/ before a root /abo/, of the shape of tableau (32). -/
+def kuAbo : Morphology.Segmentation Segment :=
+  [(.bound .before .affix, [.ofChart .«k», .ofChart .«u»]),
+    (.root, [.ofChart .«a», .ofChart .«b», .ofChart .«o»])]
+
+/-- At a juncture of a prefix and a root, as in tableau (32), no ranking prefers elision of the
+second vowel to elision of the first. -/
+theorem optimal_elide_kuAbo {n : ℕ} (σ : Ranking.Enumeration (Con ⊕ Casali1997.Prominence) n) :
+    σ.optimal (fun e ↦ joint (fun p ↦ Casali1997.protects kuAbo (some p)) noHiatus
+      (kuabo (.elide e))) {.first, .second} = {.first} := by
+  obtain ⟨τ, -, h⟩ := exists_optimal_elide_eq (l := [⟨.ofChart .«k», true⟩])
+    (r := [⟨.ofChart .«b», true⟩, ⟨.ofChart .«o», false⟩]) (a := .ofChart .«u»)
+    (b := .ofChart .«a») (v := .ofChart .«o») (c := .ofChart .«ʔ») (i := false)
+    (by decide) (by decide) (by decide) (by decide) kuAbo 0 (by decide) (by decide) σ (.inl rfl)
+  refine h.trans (Casali1997.optimal_eq_singleton_of_ssubset (e' := .second) (by decide) ?_ τ)
+  refine ssubset_iff_subset_not_subset.2
+    ⟨(Casali1997.violations_first_subset_second_iff rfl rfl (by simp) (by simp)).2 ?_,
+      mt (Casali1997.violations_second_subset_first_iff rfl rfl (by simp) (by simp)).1 ?_⟩ <;> simp
 
 /-! ### NOHIATUS and ONSET -/
 
