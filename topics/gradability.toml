@@ -44,6 +44,10 @@ title = "Interpretive Economy"
 sections = ["Linglib.Semantics.Degree.PositiveStandard.Basic"]
 
 [[article]]
+title = "Excess and sufficiency"
+sections = ["Linglib.Semantics.Degree.PositiveStandard.Excess"]
+
+[[article]]
 title = "Degree modifiers"
 sections = ["Linglib.Semantics.Degree.Modifier"]
 

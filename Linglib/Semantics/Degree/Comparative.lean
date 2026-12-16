@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Basic
 
 /-!
@@ -12,9 +13,10 @@ the negation as the negative polarity, acting on sets of degrees by complement, 
 polarity `m` holds of a than-clause `S` and a matrix clause `T` when `m • S ⊂ m • T`.
 
 Between the degrees up to `b` and up to `a` the positive comparative says that `b < a` and the
-negative that `a < b`. A polarity on both clauses moves into the degree phrase. Two extents of one
-scale stand in a comparative only when they have the same polarity, on a scale with no greatest
-degree.
+negative that `a < b`. When the than-clause holds the degrees up to some degree in a set `S`, the
+positive comparative says that `a` is above every degree in `S`. A polarity on both clauses moves
+into the degree phrase. Two extents of one scale stand in a comparative only when they have the same
+polarity, on a scale with no greatest degree.
 
 ## Main definitions
 
@@ -23,6 +25,8 @@ degree.
 
 ## Main results
 
+* `Polarity.comparative_positive_lowerClosure`: the comparative with the degrees up to a set holds
+  of the degrees above every degree in the set.
 * `Polarity.comparative_smul`: a polarity on both clauses moves into the degree phrase.
 * `Polarity.eq_of_comparative_smul_Iic`: extents that stand in a comparative have one polarity.
 
@@ -61,6 +65,18 @@ theorem comparative_smul (m q : Polarity) :
   simp only [Comparative, mul_smul]
 
 variable {a b : D}
+
+/-- Between the degrees up to some degree in `S` and the degrees up to `a`, the positive comparative
+says that `a` is above every degree in `S`. -/
+theorem comparative_positive_lowerClosure [Preorder D] :
+    Comparative .positive (lowerClosure S : Set D) (Iic a) ↔ a ∈ strictUpperBounds S := by
+  refine comparative_positive.trans ⟨fun h s hs ↦ ?_, fun h ↦ ⟨?_, fun hle ↦ ?_⟩⟩
+  · exact lt_iff_le_not_ge.2 ⟨h.1 (subset_lowerClosure hs),
+      fun has ↦ h.2 fun _ hd ↦ ⟨s, hs, le_trans hd has⟩⟩
+  · rintro _ ⟨s, hs, hd⟩
+    exact hd.trans (h hs).le
+  · obtain ⟨s, hs, has⟩ := hle (mem_Iic.2 le_rfl)
+    exact (h hs).not_ge has
 
 /-- Between the degrees up to `b` and the degrees up to `a`, the positive comparative says that `b`
 is below `a`. -/

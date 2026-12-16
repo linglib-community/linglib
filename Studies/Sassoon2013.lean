@@ -87,12 +87,12 @@ theorem DimensionBindingType.dets_negate {ι : Type*} (b : DimensionBindingType)
 
 /-- The binding type a standard predicts is conjunctive for the maximum standard of a total
 adjective, disjunctive for the minimum standard of a partial one, and mixed for a contextual
-standard (Hypothesis set 3, (23)). Necessity and extreme standards, which the paper does not treat,
-are context-dependent like contextual ones. -/
+standard (Hypothesis set 3, (23)). Necessity, excess and extreme standards, which the paper does not
+treat, are context-dependent like contextual ones. -/
 def predictedBinding : PositiveStandard → DimensionBindingType
   | .maxEndpoint => .conjunctive
   | .minEndpoint => .disjunctive
-  | .contextual | .necessity | .extreme => .mixed
+  | .contextual | .necessity | .excess | .extreme => .mixed
 
 
 /-- An adjective is conjunctive when its dimensional uses in positive contexts are at least three

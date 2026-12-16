@@ -111,6 +111,11 @@ theorem IsInvariant.apply_mem (hU : IsInvariant U) (f : D ≃o D) {x : D} (hx : 
   rw [← hU f, UpperSet.mem_map]
   simpa using hx
 
+theorem not_isInvariant_Ioi {D : Type*} [LinearOrder D] {x : D} (f : D ≃o D) (h : f x ≠ x) :
+    ¬ IsInvariant (UpperSet.Ioi x) :=
+  fun hU ↦ h (Set.Ioi_injective (congrArg ((↑) : UpperSet D → Set D)
+    ((UpperSet.map_Ioi f x).symm.trans (hU f))))
+
 theorem not_isInvariant_Ici {x : D} (f : D ≃o D) (h : f x ≠ x) : ¬ IsInvariant (UpperSet.Ici x) :=
   fun hU ↦ h (UpperSet.Ici_injective ((UpperSet.map_Ici f x).symm.trans (hU f)))
 
@@ -188,14 +193,17 @@ end UpperSet
 /-! ### Kinds of standard -/
 
 /-- The standards of a kind on a scale. A minimum standard is the set of degrees above a least
-degree and a maximum standard the set from a greatest one; a contextual, necessity or extreme
-standard is a threshold, the degrees above or from some degree. -/
+degree and a maximum standard the set from a greatest one. An excess standard is the set of degrees
+above some degree and a necessity standard the set from some degree, and a contextual or extreme
+standard is either. -/
 def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
     Set (UpperSet D) :=
   match s with
   | .minEndpoint => {U | ∃ m, IsBot m ∧ U = .Ioi m}
   | .maxEndpoint => {U | ∃ m, IsTop m ∧ U = .Ici m}
-  | .contextual | .necessity | .extreme => {U | ∃ θ, U = .Ioi θ ∨ U = .Ici θ}
+  | .excess => {U | ∃ θ, U = .Ioi θ}
+  | .necessity => {U | ∃ θ, U = .Ici θ}
+  | .contextual | .extreme => {U | ∃ θ, U = .Ioi θ ∨ U = .Ici θ}
 
 namespace PositiveStandard
 
@@ -230,6 +238,18 @@ theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard
       exact ⟨.Ici (ofDual m), ⟨_, fun x ↦ hm (toDual x), rfl⟩, by ext x; simp⟩
     · rintro ⟨_, ⟨m, hm, rfl⟩, h⟩
       exact ⟨toDual m, fun x ↦ hm (ofDual x), SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  case excess =>
+    constructor
+    · rintro ⟨θ, rfl⟩
+      exact ⟨.Ioi (ofDual θ), ⟨_, rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨θ, rfl⟩, h⟩
+      exact ⟨toDual θ, SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  case necessity =>
+    constructor
+    · rintro ⟨θ, rfl⟩
+      exact ⟨.Ici (ofDual θ), ⟨_, rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨θ, rfl⟩, h⟩
+      exact ⟨toDual θ, SetLike.coe_injective (by rw [h]; ext x; simp)⟩
   all_goals
     constructor
     · rintro ⟨θ, rfl | rfl⟩
@@ -252,6 +272,9 @@ theorem isAbsolute_iff {s : PositiveStandard} :
     cases s
     case minEndpoint => exact .inl rfl
     case maxEndpoint => exact .inr rfl
+    case excess =>
+      exact absurd (h ℤ _ ⟨0, rfl⟩) (UpperSet.not_isInvariant_Ioi (OrderIso.addRight 1) (by simp))
+    case necessity => exact absurd (h ℤ _ ⟨0, rfl⟩) h0
     all_goals exact absurd (h ℤ _ ⟨0, .inr rfl⟩) h0
   · rintro (rfl | rfl) D _ _ ⟨m, hm, rfl⟩
     exacts [UpperSet.isInvariant_Ioi_of_isBot hm, UpperSet.isInvariant_Ici_of_isTop hm]
@@ -297,31 +320,34 @@ theorem complementary_iff {s t : PositiveStandard} :
       s = .minEndpoint ∧ t = .maxEndpoint ∨ s = .maxEndpoint ∧ t = .minEndpoint := by
   constructor
   · intro h
-    -- a standard of each kind on a closed scale and on its reversal, with three degrees as tests
+    -- a standard of each kind on a closed scale and on its reversal, with four degrees as tests
     let rep : PositiveStandard → UpperSet (WithTop (WithBot ℤ))
       | .minEndpoint => .Ioi ⊥
       | .maxEndpoint => .Ici ⊤
+      | .necessity => .Ici ((0 : ℤ) : WithBot ℤ)
       | _ => .Ioi ((0 : ℤ) : WithBot ℤ)
     let drep : PositiveStandard → UpperSet (WithTop (WithBot ℤ))ᵒᵈ
       | .minEndpoint => .Ioi ⊥
       | .maxEndpoint => .Ici ⊤
-      | _ => .Ioi (OrderDual.toDual ((0 : ℤ) : WithBot ℤ))
+      | .necessity => .Ici (OrderDual.toDual ((2 : ℤ) : WithBot ℤ))
+      | _ => .Ioi (OrderDual.toDual ((2 : ℤ) : WithBot ℤ))
     have hrep (s : PositiveStandard) : rep s ∈ s.standards _ := by
       cases s
-      exacts [⟨_, .inl rfl⟩, ⟨⊥, isBot_bot, rfl⟩, ⟨⊤, isTop_top, rfl⟩, ⟨_, .inl rfl⟩,
+      exacts [⟨_, .inl rfl⟩, ⟨⊥, isBot_bot, rfl⟩, ⟨⊤, isTop_top, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩,
         ⟨_, .inl rfl⟩]
     have hdrep (t : PositiveStandard) : drep t ∈ t.standards _ := by
       cases t
-      exacts [⟨_, .inl rfl⟩, ⟨⊥, isBot_bot, rfl⟩, ⟨⊤, isTop_top, rfl⟩, ⟨_, .inl rfl⟩,
+      exacts [⟨_, .inl rfl⟩, ⟨⊥, isBot_bot, rfl⟩, ⟨⊤, isTop_top, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩,
         ⟨_, .inl rfl⟩]
     have hx := fun x ↦ Set.ext_iff.1 (h _ _ (hrep s) _ (hdrep t)).compl_eq x
     have h0 := hx ((0 : ℤ) : WithBot ℤ)
     have h1 := hx ((1 : ℤ) : WithBot ℤ)
     have h2 := hx ((-1 : ℤ) : WithBot ℤ)
+    have h3 := hx ((3 : ℤ) : WithBot ℤ)
     cases s <;> cases t <;>
       simp only [rep, drep, UpperSet.coe_Ioi, UpperSet.coe_Ici, Set.mem_Ioi, Set.mem_Ici,
-        Set.mem_compl_iff, Set.mem_preimage] at h0 h1 h2 <;>
-      first | (exfalso; revert h0 h1 h2; decide) | simp
+        Set.mem_compl_iff, Set.mem_preimage] at h0 h1 h2 h3 <;>
+      first | (exfalso; revert h0 h1 h2 h3; decide) | simp
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U hU V hV
     exacts [isCompl_of_mem_standards_minEndpoint hU hV,
       isCompl_of_mem_standards_maxEndpoint hU hV]
@@ -370,22 +396,25 @@ private theorem exists_orderIso_apply_ne (b : Boundedness) :
   · exact ⟨(((0 : ℤ) : WithBot ℤ) : WithTop (WithBot ℤ)),
       (OrderIso.addRight 1).withBotCongr.withTopCongr, by simp⟩
 
-/-- A kind whose standards are the thresholds is admitted exactly on an open scale. -/
+/-- A kind with a standard at every threshold is admitted exactly on an open scale. -/
 private theorem admits_iff_of_standards
-    (h : s.standards b.DegreeShape = {U | ∃ θ, U = .Ioi θ ∨ U = .Ici θ}) :
+    (h : ∀ x, .Ioi x ∈ s.standards b.DegreeShape ∨ .Ici x ∈ s.standards b.DegreeShape) :
     b.Admits s ↔ b = .open_ := by
   obtain ⟨x, f, hf⟩ := b.exists_orderIso_apply_ne
   refine ⟨fun hs ↦ by_contra fun hb ↦ ?_, fun hb ↦ ⟨?_, fun hU ↦ ?_⟩⟩
-  · exact UpperSet.not_isInvariant_Ici f hf
-      (hs.isInvariant (exists_isInvariant_ne_iff.2 hb) _ (h ▸ ⟨x, .inr rfl⟩))
-  · exact h ▸ ⟨.Ici x, x, .inr rfl⟩
+  · have hU := hs.isInvariant (exists_isInvariant_ne_iff.2 hb)
+    exact (h x).elim (fun hx ↦ UpperSet.not_isInvariant_Ioi f hf (hU _ hx))
+      fun hx ↦ UpperSet.not_isInvariant_Ici f hf (hU _ hx)
+  · exact (h x).elim (⟨_, ·⟩) (⟨_, ·⟩)
   · exact (exists_isInvariant_ne_iff.1 hU hb).elim
 
 /-- A kind of standard that is not absolute is admitted exactly on an open scale. -/
 theorem admits_iff_of_not_isAbsolute (hs : ¬ s.IsAbsolute) : b.Admits s ↔ b = .open_ := by
   cases s
   case minEndpoint | maxEndpoint => exact absurd (by decide) hs
-  all_goals exact admits_iff_of_standards rfl
+  case necessity => exact admits_iff_of_standards fun x ↦ .inr ⟨x, rfl⟩
+  case excess => exact admits_iff_of_standards fun x ↦ .inl ⟨x, rfl⟩
+  all_goals exact admits_iff_of_standards fun x ↦ .inl ⟨x, .inl rfl⟩
 
 @[simp] theorem admits_contextual : b.Admits .contextual ↔ b = .open_ :=
   admits_iff_of_not_isAbsolute (by decide)
@@ -403,7 +432,7 @@ theorem admits_iff_of_not_isAbsolute (hs : ¬ s.IsAbsolute) : b.Admits s ↔ b =
 instance (b : Boundedness) : (s : PositiveStandard) → Decidable (b.Admits s)
   | .minEndpoint => decidable_of_iff _ admits_minEndpoint.symm
   | .maxEndpoint => decidable_of_iff _ admits_maxEndpoint.symm
-  | .contextual | .necessity | .extreme =>
+  | .contextual | .necessity | .excess | .extreme =>
     decidable_of_iff _ (admits_iff_of_not_isAbsolute (by decide)).symm
 
 theorem not_admits_contextual_of_ne_open (h : b ≠ .open_) :

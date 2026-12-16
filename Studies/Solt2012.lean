@@ -132,9 +132,9 @@ end Modifiers
 /-- Some degree of a scale exceeds every standard of its default kind exactly when the scale has a
 minimum and no maximum. -/
 theorem exists_exceeding_defaultStandard_iff (b : Boundedness) :
-    (∃ d, ∀ U ∈ b.defaultStandard.standards b.DegreeShape, d ∈ U.exceeding) ↔
+    (∃ d, ∀ U ∈ b.defaultStandard.standards b.DegreeShape, ∃ e ∈ U, e < d) ↔
       b = .lowerClosed := by
-  rw [PositiveStandard.exists_forall_mem_exceeding_iff b.admits_defaultStandard.nonempty]
+  rw [PositiveStandard.exists_forall_exists_lt_iff b.admits_defaultStandard.nonempty]
   refine ⟨fun h ↦ ?_, ?_⟩
   · revert h; cases b <;> simp [Boundedness.defaultStandard]
   · rintro rfl
