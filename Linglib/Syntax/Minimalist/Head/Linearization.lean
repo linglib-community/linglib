@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Group.Equiv.Opposite
 public import Mathlib.Algebra.Star.Free
 public import Mathlib.Data.Option.NAry
-public import Linglib.Syntax.Minimalist.Label.Projection
+public import Linglib.Syntax.Minimalist.Head.Projection
 
 /-!
 # The word order a projection relation gives

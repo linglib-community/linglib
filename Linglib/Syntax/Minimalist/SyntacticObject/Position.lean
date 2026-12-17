@@ -14,7 +14,7 @@ public import Linglib.Syntax.Minimalist.SyntacticObject.Planar
 
 The positions of a planar syntactic object, the paths to the vertices of its constituency tree,
 form a rooted tree (`RoseTree.Positions`). Each carries a term, the object at that address. Which
-daughter heads a position is not part of the object but of a head function (`Label/Head.lean`).
+daughter heads a position is not part of the object but of a head function (`Head/Basic.lean`).
 
 ## Main definitions
 
