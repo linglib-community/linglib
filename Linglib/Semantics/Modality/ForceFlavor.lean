@@ -12,8 +12,8 @@ public import Mathlib.Tactic.DeriveFintype
 
 This file defines the vocabulary of modal typology. A modal force is a quantificational
 strength, necessity, weak necessity or possibility, ordered by strength. A modal flavor is a
-source of modality, epistemic, deontic, bouletic or circumstantial, after Kratzer, and a
-force-flavor pair is one point of the space of modal meanings.
+source of modality, epistemic, deontic, teleological, bouletic or circumstantial, after Kratzer,
+and a force-flavor pair is one point of the space of modal meanings.
 
 A modal of universal force claims that its prejacent is a necessity, and one of existential force
 that the negation of its prejacent is not. What is necessary at a world is a filter of
@@ -57,6 +57,7 @@ fixed; here that is a second filter with more members.
 * [agha-jeretic-2022]
 * [agha-jeretic-2026]
 * [imel-guo-steinert-threlkeld-2026]
+* [kuhn-ramdani-2026]
 * [zeijlstra-2007]
 * [nauze-2008]
 * [matthewson-2016]
@@ -155,17 +156,21 @@ end ModalForce
 
 /-- A modal flavor is the source of a modal claim: an epistemic or a circumstantial modal base,
 or a circumstantial base ordered by what the law requires or what someone wants
-([kratzer-1981]); teleological modality, ordered by goals, counts as circumstantial. -/
+([kratzer-1981]), or by someone's goals, as in *You have to take the bus to get to the airport*.
+This last, teleological modality, is a flavor of its own: more modals express exactly it and
+deontic modality than exactly it and circumstantial modality ([kuhn-ramdani-2026]). -/
 inductive ModalFlavor where
   | epistemic
   | deontic
+  | teleological
   | bouletic
   | circumstantial
   deriving DecidableEq, Repr, Inhabited, Fintype
 
 /-- A force-flavor pair is one point of the modal semantic space of
 [imel-guo-steinert-threlkeld-2026], which has two forces and three flavors; weak necessity
-([agha-jeretic-2026]) and bouletic flavor ([kratzer-1981]) extend the space to twelve points. -/
+([agha-jeretic-2026]) and teleological and bouletic flavor ([kuhn-ramdani-2026]) extend the space
+to fifteen points. -/
 abbrev ForceFlavor := ModalForce × ModalFlavor
 
 /-- The force of a force-flavor pair. -/

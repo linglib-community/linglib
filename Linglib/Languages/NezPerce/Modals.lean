@@ -15,8 +15,9 @@ being epistemic.
 
 ## Implementation notes
 
-* Counterfactual and teleological readings count as circumstantial, the library's flavours
-  drawing no finer line.
+* Counterfactual readings count as circumstantial, the library's flavours drawing no finer line.
+* The teleological modality of the participial construction is that of function and design, what a
+  thing is for; it is entered as the teleological flavour, whose source is a goal.
 * A modal's meaning records its uses in upward-entailing contexts, *o'qa*'s spanning both
   forces as Gitksan *ima('a)*'s do.
 * Of the epistemic particles only *pay's* and *páalwit* 'maybe' are entered. *'éete* 'surely,
@@ -46,7 +47,7 @@ def oqa : ModalItem :=
 circumstantial possibility akin to English *-able*, and teleological modality, never deontic or
 counterfactual ([deal-2011] §2.6). -/
 def participialEs : ModalItem :=
-  { form := "-(n/t)e's", meaning := {.possibility} ×ˢ {.circumstantial} }
+  { form := "-(n/t)e's", meaning := {.possibility} ×ˢ {.circumstantial, .teleological} }
 
 /-- The suffix *'ax̂*, no longer productive, which the speakers who have it judge essentially
 equivalent to *o'qa* in meaning ([deal-2011] §2.6). -/
