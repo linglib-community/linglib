@@ -234,6 +234,7 @@ def toStructure : Structure (Σ i, Label α i) where
   Node := X.Pos
   dominance :=
     { le := fun v w ↦ Dom X (v.1, v.2) (w.1, w.2)
+      lt := fun v w ↦ Dom X (v.1, v.2) (w.1, w.2) ∧ ¬ Dom X (w.1, w.2) (v.1, v.2)
       le_refl := fun _ ↦ .inl rfl
       le_trans := by
         rintro ⟨_ | _ | _, a⟩ ⟨_ | _ | _, b⟩ ⟨_ | _ | _, c⟩ <;> simp [Dom] <;> grind

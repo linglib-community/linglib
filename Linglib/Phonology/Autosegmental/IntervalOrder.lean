@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
+public import Linglib.Core.Order.IntervalOrder.Extension
 public import Linglib.Core.Order.IntervalOrder.Representation
 public import Linglib.Phonology.Autosegmental.Hull
 
@@ -14,15 +14,22 @@ public import Linglib.Phonology.Autosegmental.Hull
 
 Read in time, the order of each tier is precedence and an association line is overlap. A
 reading of a representation sends its positions to events so that the order of each tier goes to
-a precedence and each line to a relation between events, and it has no crossing lines whenever
-no two precedences are joined crosswise by the relation. A representation has an interval order
+a precedence and each line to a relation between events. A representation has an interval order
 when some interval order on its positions extends the order of each tier and leaves associated
-positions incomparable. The `2 + 2` condition of an
-interval order is the No-Crossing Constraint between two tiers, and when lines join only tiers
-adjacent in a forest, every non-crossing representation has an interval order. Around a cycle
-of three tiers, lines that cross none pairwise can chain into a precedence that no interval
-order admits. A reading in intervals does not tell a representation from its hull: a position
-that overlaps two slots overlaps every slot between them, whether or not a line says so.
+positions incomparable, which is to say that it has a reading in intervals of a line of time.
+
+If a position precedes the start of a line, it ends before the other end of the line does. The
+precedences and overlaps that a representation states are consistent when no chain of such steps
+returns to the position it starts from, and a representation has an interval order exactly when
+they are. Two crossing lines are a chain of two steps that returns, so a representation with an
+interval order obeys the No-Crossing Constraint. A chain between tiers that form a forest can
+return only by way of two crossing lines, so there the converse holds. Around a cycle of three
+tiers, lines that cross none pairwise can form a chain of three steps that returns.
+
+A reading in intervals does not tell a representation from its hull: a position that overlaps
+two slots overlaps every slot between them, whether or not a line says so. On a forest of tiers,
+the representations whose lines are exactly the overlaps of a reading in intervals are those that
+obey the No-Crossing Constraint and are their own hulls.
 
 ## Main definitions
 
@@ -32,33 +39,25 @@ that overlaps two slots overlaps every slot between them, whether or not a line 
 
 ## Main results
 
-* `isChain_of_overlaps`: overlaps of intervals placed in tier order are non-crossing.
-* `AR.IsReading.noCrossing`: a reading whose relation joins no two precedences crosswise obeys
-  the NCC.
 * `AR.hasIntervalOrder_iff_exists_isReading`: a representation has an interval order exactly
   when it has a reading in intervals.
+* `AR.hasIntervalOrder_iff_forall_not_transGen`: a representation has an interval order exactly
+  when the precedences and overlaps it states are consistent.
 * `AR.HasIntervalOrder.noCrossing`: a representation with an interval order obeys the NCC.
 * `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse holds,
   and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
 * `AR.exists_noCrossing_not_hasIntervalOrder`: on a cycle of three tiers it fails.
 * `AR.IsReading.hull`: a reading in intervals of a representation is a reading of its hull.
-* `AR.IsReading.hull_eq`: a representation whose lines are exactly the overlaps of a reading in
-  intervals is its own hull at every tier.
+* `AR.noCrossing_and_hull_eq_iff_exists_isReading`: on a forest of tiers, the NCC and equality
+  with the hull characterize the representations whose lines are the overlaps of a reading.
 
 ## Implementation notes
 
 A representation fixes precedence only within tiers, so a floating tone and a toneless timing
 slot can be ordered either way: a representation has interval orders, generally many, and is
 not one. The least precedence it forces is not an interval order in general, since two tiers
-without lines form a `2 + 2`. The intervals for a forest of tiers are built one leaf tier at a
-time, each step passing to the lexicographic product of the previous line of time with `ℕ`.
-
-## TODO
-
-On two tiers the converse of `AR.IsReading.hull_eq` should hold: a representation that obeys the
-No-Crossing Constraint and is its own hull at both tiers has a reading in intervals whose
-overlaps between the tiers are exactly its lines. Every set of lines on two tiers of at most
-three positions each agrees.
+without lines form a `2 + 2`. The reading built on a forest of tiers orders such a pair by an
+arbitrary linear order of the tiers.
 
 ## References
 
@@ -71,27 +70,7 @@ three positions each agrees.
 
 namespace Autosegmental
 
-open NonemptyInterval
-
-/-! ### Relations between two tiers -/
-
-section Intervals
-
-variable {ι κ T : Type*} [LinearOrder ι] [LinearOrder κ] [LinearOrder T] {R : Set (ι × κ)}
-
-/-- A relation whose pairs are overlaps of intervals placed in tier order is non-crossing
-([sagey-1988]'s derivation of the No-Crossing Constraint). -/
-theorem isChain_of_overlaps {I : ι → NonemptyInterval T} {J : κ → NonemptyInterval T}
-    (hI : ∀ ⦃a b⦄, a < b → (I a).Precedes (I b)) (hJ : ∀ ⦃a b⦄, a < b → (J a).Precedes (J b))
-    (hR : ∀ x ∈ R, (I x.1).Overlaps (J x.2)) : IsChain (· ≤ ·) R := by
-  refine isChain_iff_monovaryOn.2 fun x hx y hy hlt ↦ ?_
-  by_contra! hgt
-  rcases IsIntervalOrder.two_plus_two (hI hlt) (hJ hgt) with h | h
-  exacts [Precedes.not_overlaps h (hR x hx), Precedes.not_overlaps h (overlaps_symm (hR y hy))]
-
-end Intervals
-
-/-! ### Representations -/
+open NonemptyInterval Relation
 
 namespace AR
 
@@ -108,7 +87,7 @@ variable (X prec ov I) in
 and each line to the relation `ov`. -/
 structure IsReading : Prop where
   /-- The order of each tier is precedence. -/
-  prec_of_lt : ∀ i ⦃p q : Fin (X.word i).length⦄, p < q → prec (I ⟨i, p⟩) (I ⟨i, q⟩)
+  prec_of_lt : ∀ ⦃v w⦄, v < w → prec (I v) (I w)
   /-- Each line is in the relation. -/
   ov_of_adj : ∀ ⦃v w⦄, X.assoc.Adj v w → ov (I v) (I w)
 
@@ -120,11 +99,8 @@ theorem IsReading.mono (h : X.IsReading prec ov I) (hov : ∀ ⦃a b⦄, ov a b 
 crosswise. -/
 theorem IsReading.noCrossing (h : X.IsReading prec ov I)
     (hc : ∀ ⦃w x y z⦄, prec w x → prec y z → ov w z → ov x y → False) : X.NoCrossing :=
-  fun i j ↦ isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
-    by_contra! hgt
-    exact hc (h.prec_of_lt i (show (⟨p, h₁.lt_left⟩ : Fin _) < ⟨p', h₂.lt_left⟩ from hlt))
-      (h.prec_of_lt j (show (⟨q', h₂.lt_right⟩ : Fin _) < ⟨q, h₁.lt_right⟩ from hgt))
-      (h.ov_of_adj h₁.adj) (h.ov_of_adj h₂.adj)
+  noCrossing_iff_not_lt_of_adj.2 fun _ _ _ _ h₁ h₂ hv hw ↦
+    hc (h.prec_of_lt hv) (h.prec_of_lt hw) (h.ov_of_adj h₁) (h.ov_of_adj h₂)
 
 end Reading
 
@@ -134,9 +110,8 @@ variable (X : AR τ) in
 /-- `X` has an interval order: an interval order on its positions that extends the order of
 each tier and leaves associated positions incomparable. -/
 def HasIntervalOrder : Prop :=
-  ∃ r : X.Pos → X.Pos → Prop, IsIntervalOrder X.Pos r ∧
-    (∀ i ⦃p q : Fin (X.word i).length⦄, p < q → r ⟨i, p⟩ ⟨i, q⟩) ∧
-      ∀ ⦃v w⦄, X.assoc.Adj v w → ¬ r v w
+  ∃ r : X.Pos → X.Pos → Prop, IsIntervalOrder X.Pos r ∧ (∀ ⦃v w⦄, v < w → r v w) ∧
+    ∀ ⦃v w⦄, X.assoc.Adj v w → ¬ r w v
 
 variable {X : AR τ}
 
@@ -144,7 +119,7 @@ variable {X : AR τ}
 theorem IsReading.hasIntervalOrder {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
     (h : X.IsReading Precedes Overlaps I) : X.HasIntervalOrder :=
   ⟨InvImage Precedes I, isIntervalOrder_precedes.invImage I, h.prec_of_lt,
-    fun _ _ hvw hp ↦ Precedes.not_overlaps hp (h.ov_of_adj hvw)⟩
+    fun _ _ hvw hp ↦ Precedes.not_overlaps hp (h.ov_of_adj hvw.symm)⟩
 
 /-- A representation has an interval order exactly when it has a reading in the intervals of some
 line of time, with precedence and overlap. -/
@@ -152,11 +127,27 @@ theorem hasIntervalOrder_iff_exists_isReading.{u} {ι : Type u} {τ : ι → Typ
     X.HasIntervalOrder ↔ ∃ (T : Type u) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
       X.IsReading Precedes Overlaps I :=
   ⟨fun ⟨r, _, hlt, hadj⟩ ↦ ⟨_, inferInstance, IsIntervalOrder.toInterval r,
-      fun _ _ _ hpq ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt _ hpq),
-      fun _ _ hvw ↦ overlaps_iff_not_precedes.2
-        ⟨fun h ↦ hadj hvw (IsIntervalOrder.precedes_toInterval_iff.1 h),
-          fun h ↦ hadj hvw.symm (IsIntervalOrder.precedes_toInterval_iff.1 h)⟩⟩,
+      fun _ _ hvw ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt hvw),
+      fun _ _ hvw ↦ IsIntervalOrder.overlaps_toInterval_iff.2 ⟨hadj hvw.symm, hadj hvw⟩⟩,
     fun ⟨_, _, _, h⟩ ↦ h.hasIntervalOrder⟩
+
+/-- A representation has an interval order exactly when the precedences and overlaps it states
+are consistent ([bird-klein-1990]): no chain of steps, each from a position to a later one on its
+tier and then along a line or not, returns to the position it starts from. -/
+theorem hasIntervalOrder_iff_forall_not_transGen : X.HasIntervalOrder ↔
+    ∀ v, ¬ TransGen (Relation.Comp (· < ·) (ReflGen X.assoc.Adj)) v v :=
+  exists_isIntervalOrder_iff
+
+instance [Fintype ι] [DecidableEq ι] : Decidable X.HasIntervalOrder :=
+  decidable_of_iff' _ hasIntervalOrder_iff_forall_not_transGen
+
+/-- A representation with an interval order obeys the No-Crossing Constraint ([sagey-1988]): two
+crossing lines would make the order of their tiers a `2 + 2`. -/
+theorem HasIntervalOrder.noCrossing (h : X.HasIntervalOrder) : X.NoCrossing := by
+  obtain ⟨r, hr, hlt, hadj⟩ := h
+  exact (IsReading.mk (I := id) (ov := fun a b ↦ ¬ r a b ∧ ¬ r b a) hlt
+    fun _ _ hvw ↦ ⟨hadj hvw.symm, hadj hvw⟩).noCrossing
+      fun _ _ _ _ hwx hyz hwz hxy ↦ (hr.two_plus_two hwx hyz).elim hwz.1 hxy.2
 
 /-! ### Convexity -/
 
@@ -164,19 +155,17 @@ section Convex
 
 variable {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
 
-/-- In a reading in intervals, a position that is associated with two slots overlaps every slot
-between them. -/
-theorem IsReading.overlaps_of_link_of_link (h : X.IsReading Precedes Overlaps I) {i j : ι}
-    {p q₁ q q₂ : ℕ} (h₁ : X.Link i j p q₁) (h₂ : X.Link i j p q₂) (hle₁ : q₁ ≤ q)
-    (hle₂ : q ≤ q₂) :
-    (I ⟨i, ⟨p, h₁.lt_left⟩⟩).Overlaps (I ⟨j, ⟨q, hle₂.trans_lt h₂.lt_right⟩⟩) := by
-  rcases hle₁.eq_or_lt with rfl | hlt₁
-  · exact h.ov_of_adj h₁.adj
-  rcases hle₂.eq_or_lt with rfl | hlt₂
-  · exact h.ov_of_adj h₂.adj
-  exact (h.ov_of_adj h₁.adj).of_precedes_of_precedes (h.ov_of_adj h₂.adj)
-    (h.prec_of_lt j (show (⟨q₁, h₁.lt_right⟩ : Fin _) < ⟨q, _⟩ from hlt₁))
-    (h.prec_of_lt j (show (⟨q, _⟩ : Fin _) < ⟨q₂, h₂.lt_right⟩ from hlt₂))
+/-- In a reading in intervals, a position that is associated with two positions of a tier overlaps
+every position between them. -/
+theorem IsReading.overlaps_of_adj_of_adj (h : X.IsReading Precedes Overlaps I)
+    {v w₁ w w₂ : X.Pos} (h₁ : X.assoc.Adj v w₁) (h₂ : X.assoc.Adj v w₂) (hle₁ : w₁ ≤ w)
+    (hle₂ : w ≤ w₂) : (I v).Overlaps (I w) := by
+  obtain rfl | hlt₁ := hle₁.eq_or_lt
+  · exact h.ov_of_adj h₁
+  obtain rfl | hlt₂ := hle₂.eq_or_lt
+  · exact h.ov_of_adj h₂
+  exact (h.ov_of_adj h₁).of_precedes_of_precedes (h.ov_of_adj h₂) (h.prec_of_lt hlt₁)
+    (h.prec_of_lt hlt₂)
 
 /-- A reading in intervals of a representation is a reading of its hull. A position associated
 with two slots and not with one between them has a reading ([sagey-1988]), and in it the
@@ -185,137 +174,211 @@ theorem IsReading.hull [DecidableEq ι] (h : X.IsReading Precedes Overlaps I) (m
     (X.hull m).IsReading Precedes Overlaps I where
   prec_of_lt := h.prec_of_lt
   ov_of_adj := by
+    have key {i : ι} {p : Fin (X.word m).length} {q : Fin (X.word i).length}
+        (hl : (X.hull m).Link m i p q) : (I ⟨m, p⟩).Overlaps (I ⟨i, q⟩) := by
+      obtain ⟨q₁, q₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl
+      exact h.overlaps_of_adj_of_adj h₁.adj h₂.adj (Sigma.mk_le_mk_iff.2 hle₁)
+        (Sigma.mk_le_mk_iff.2 hle₂)
     rintro ⟨i, p⟩ ⟨j, q⟩ (hl : (X.hull m).Link i j p q)
-    rcases eq_or_ne i m with rfl | hi
-    · obtain ⟨q₁, q₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl
-      exact h.overlaps_of_link_of_link h₁ h₂ hle₁ hle₂
-    · rcases eq_or_ne j m with rfl | hj
-      · obtain ⟨p₁, p₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl.symm
-        exact overlaps_symm (h.overlaps_of_link_of_link h₁ h₂ hle₁ hle₂)
-      · exact h.ov_of_adj ((link_hull_of_ne hi hj).1 hl)
+    obtain rfl | hi := eq_or_ne i m
+    · exact key hl
+    obtain rfl | hj := eq_or_ne j m
+    · exact overlaps_symm (key hl.symm)
+    · exact h.ov_of_adj ((link_hull_of_ne hi hj).1 hl)
 
-/-- A representation whose lines are exactly the overlaps of a reading in intervals is its own
-hull at every tier. -/
+/-- If lines join only tiers adjacent in `G`, a representation whose lines are the overlaps
+between adjacent tiers in a reading in intervals is its own hull at every tier. -/
 theorem IsReading.hull_eq [DecidableEq ι] (h : X.IsReading Precedes Overlaps I)
-    (hov : ∀ ⦃v w : X.Pos⦄, v.1 ≠ w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w) (m : ι) :
-    X.hull m = X :=
-  ((hullClosure m).le_closure X).antisymm' <| le_iff_link.2 ⟨rfl, fun i j p q hl ↦
-    hov (v := ⟨i, ⟨p, hl.lt_left⟩⟩) (w := ⟨j, ⟨q, hl.lt_right⟩⟩) hl.ne
-      ((h.hull m).ov_of_adj hl.adj)⟩
+    {G : SimpleGraph ι} (hX : X.assoc ≤ G.comap Sigma.fst)
+    (hov : ∀ ⦃v w : X.Pos⦄, G.Adj v.1 w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w) (m : ι) :
+    X.hull m = X := by
+  refine ((hullClosure m).le_closure X).antisymm' <| le_iff_link.2 ⟨rfl, fun i j p q hl ↦
+    hov (v := ⟨i, p, hl.lt_left⟩) (w := ⟨j, q, hl.lt_right⟩) ?_ ((h.hull m).ov_of_adj hl.adj)⟩
+  have key {i p q} (hl : (X.hull m).Link m i p q) : G.Adj m i :=
+    let ⟨_, _, h, _⟩ := link_hull_left.1 hl
+    hX h.adj
+  obtain rfl | hi := eq_or_ne i m
+  · exact key hl
+  obtain rfl | hj := eq_or_ne j m
+  · exact (key hl.symm).symm
+  · exact hX ((link_hull_of_ne hi hj).1 hl).adj
 
 end Convex
 
-/-- A representation with an interval order obeys the No-Crossing Constraint: two crossing
-lines would make the order of their tiers a `2 + 2`. -/
-theorem HasIntervalOrder.noCrossing (h : X.HasIntervalOrder) : X.NoCrossing := by
-  obtain ⟨r, hr, htier, hadj⟩ := h
-  exact (IsReading.mk (I := id) (ov := fun a b ↦ ¬ r a b ∧ ¬ r b a) htier
-    fun _ _ hvw ↦ ⟨hadj hvw, hadj hvw.symm⟩).noCrossing
-      fun _ _ _ _ hwx hyz hwz hxy ↦ (hr.two_plus_two hwx hyz).elim hwz.1 hxy.2
+/-! ### Forests of tiers -/
 
-/-- Intervals place the tiers of `s`: in order along each tier, with the lines among them
-overlaps. -/
-private def Placed (X : AR τ) (s : Set ι) : Prop :=
-  ∃ (T : Type) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
-    (∀ i ∈ s, ∀ ⦃p q : Fin (X.word i).length⦄, p < q → (I ⟨i, p⟩).Precedes (I ⟨i, q⟩)) ∧
-      ∀ ⦃v w⦄, v.1 ∈ s → w.1 ∈ s → X.assoc.Adj v w → (I v).Overlaps (I w)
+section Forest
 
-private theorem Placed.insert [Fintype ι] {G : SimpleGraph ι} (hX : X.assoc ≤ G.comap Sigma.fst)
-    (hNC : X.NoCrossing) {s : Set ι} {ℓ : ι}
-    (hℓ : ∀ ⦃i j⦄, i ∈ s → j ∈ s → G.Adj ℓ i → G.Adj ℓ j → i = j) (h : Placed X s) :
-    Placed X (insert ℓ s) := by
+private theorem fst_eq_of_le {v w : X.Pos} (h : v ≤ w) : v.1 = w.1 := (Sigma.le_def.1 h).1
+
+private theorem lt_or_le_of_fst_eq {v w : X.Pos} (h : v.1 = w.1) : v < w ∨ w ≤ v := by
+  obtain ⟨i, p⟩ := v
+  obtain ⟨j, q⟩ := w
+  obtain rfl : i = j := h
+  simpa using lt_or_ge p q
+
+private theorem le_total_of_fst_eq {v w : X.Pos} (h : v.1 = w.1) : v ≤ w ∨ w ≤ v :=
+  (lt_or_le_of_fst_eq h).imp_left le_of_lt
+
+variable (X) in
+/-- A line joins `v` or a later position to `w` or an earlier one, so that `w` cannot precede
+`v`. -/
+private def Reaches (v w : X.Pos) : Prop := ∃ v' w', v ≤ v' ∧ X.assoc.Adj v' w' ∧ w' ≤ w
+
+private theorem Reaches.mono {v v' w w' : X.Pos} (h : X.Reaches v w) (hv : v' ≤ v)
+    (hw : w ≤ w') : X.Reaches v' w' :=
+  let ⟨a, b, ha, hab, hb⟩ := h
+  ⟨a, b, hv.trans ha, hab, hb.trans hw⟩
+
+private theorem reaches_of_adj {v w : X.Pos} (h : X.assoc.Adj v w) : X.Reaches v w :=
+  ⟨v, w, le_rfl, h, le_rfl⟩
+
+private theorem NoCrossing.not_reaches (h : X.NoCrossing) {v v' w w' : X.Pos} (hv : v < v')
+    (hw : w < w') (h₁ : X.Reaches v' w) : ¬ X.Reaches w' v := fun h₂ ↦
+  let ⟨_, _, ha, hab, hb⟩ := h₁
+  let ⟨_, _, hc, hcd, hd⟩ := h₂
+  noCrossing_iff_not_lt_of_adj.1 h hcd.symm hab (hd.trans_lt (hv.trans_le ha))
+    (hb.trans_lt (hw.trans_le hc))
+
+section Before
+
+variable [LinearOrder ι] {v v' w w' : X.Pos}
+
+variable (X) in
+/-- A position is before a later one on its tier, and before `w` on another tier when no line
+keeps it from preceding `w` and either a line keeps `w` from preceding it or its tier is the
+first of the two. -/
+private def Before (v w : X.Pos) : Prop :=
+  v < w ∨ v.1 ≠ w.1 ∧ ¬ X.Reaches w v ∧ (X.Reaches v w ∨ v.1 < w.1)
+
+private theorem Before.mono (h : X.Before v w) (hv : v' ≤ v) (hw : w ≤ w') : X.Before v' w' := by
+  obtain h | ⟨hne, hr, h⟩ := h
+  · exact .inl ((hv.trans_lt h).trans_le hw)
+  · rw [← fst_eq_of_le hv, fst_eq_of_le hw] at *
+    exact .inr ⟨hne, fun h ↦ hr (h.mono hw hv), h.imp_left (·.mono hv hw)⟩
+
+private theorem Before.lt (h : X.Before v w) (he : v.1 = w.1) : v < w :=
+  h.resolve_right fun h ↦ h.1 he
+
+private theorem Before.asymm (h : X.Before v w) : ¬ X.Before w v := by
+  rintro (h' | ⟨hne, hr, h'⟩)
+  · exact (h.lt (fst_eq_of_le h'.le).symm).asymm h'
+  · obtain ⟨-, hr', h⟩ := h.resolve_left fun h ↦ hne (fst_eq_of_le h.le).symm
+    exact lt_asymm (h.resolve_left hr) (h'.resolve_left hr')
+
+/-- Any two tiers of a representation without crossing lines are interval ordered by precedence
+of positions. The No-Crossing Constraint is the case of two pairs of positions, one on each
+tier. -/
+private theorem NoCrossing.isIntervalOrder_before (h : X.NoCrossing) (i j : ι) :
+    IsIntervalOrder {v : X.Pos // v.1 = i ∨ v.1 = j} fun v w ↦ X.Before v w where
+  irrefl v hv := hv.asymm hv
+  two_plus_two := by
+    rintro ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩ ⟨d, hd⟩ (hab : X.Before a b) (hcd : X.Before c d)
+    change X.Before a d ∨ X.Before c b
+    by_cases hac : a.1 = c.1
+    · obtain h | h := le_total_of_fst_eq hac
+      exacts [.inl (hcd.mono h le_rfl), .inr (hab.mono h le_rfl)]
+    by_cases hbd : b.1 = d.1
+    · obtain h | h := le_total_of_fst_eq hbd
+      exacts [.inl (hab.mono le_rfl h), .inr (hcd.mono le_rfl h)]
+    by_cases hab' : a.1 = b.1
+    · have hcd' : c.1 = d.1 := by grind
+      have hr := h.not_reaches (hab.lt hab') (hcd.lt hcd')
+      have hab := (hab.lt hab').le
+      have hcd := (hcd.lt hcd').le
+      have h₁ : X.Reaches d a → X.Reaches c b := (·.mono hcd hab)
+      have h₂ : X.Reaches b c → X.Reaches a d := (·.mono hab hcd)
+      have := lt_or_gt_of_ne hac
+      unfold Before
+      grind
+    · obtain had | hda := lt_or_le_of_fst_eq (show a.1 = d.1 by grind)
+      · exact .inl (.inl had)
+      obtain hcb | hbc := lt_or_le_of_fst_eq (show c.1 = b.1 by grind)
+      · exact .inr (.inl hcb)
+      exact ((hab.mono le_rfl hbc).asymm (hcd.mono le_rfl hda)).elim
+
+end Before
+
+/-- On a forest of tiers, a representation without crossing lines has an interval order in which
+positions of adjacent tiers are incomparable only when lines keep each from preceding the
+other. -/
+private theorem NoCrossing.exists_isIntervalOrder {G : SimpleGraph ι} (hG : G.IsAcyclic)
+    (h : X.NoCrossing) : ∃ r, IsIntervalOrder X.Pos r ∧ (∀ ⦃v w⦄, v < w → r v w) ∧
+      ∀ ⦃v w⦄, G.Adj v.1 w.1 → (¬ r v w ∧ ¬ r w v ↔ X.Reaches v w ∧ X.Reaches w v) := by
   classical
-  obtain ⟨T, _, I, hI, hA⟩ := h
-  let M (k : ℕ) : WithBot T := (Finset.univ.filter fun v : X.Pos ↦ v.1 ∈ s ∧
-    ∃ p : Fin (X.word ℓ).length, (p : ℕ) < k ∧ X.assoc.Adj ⟨ℓ, p⟩ v).sup fun v ↦ ↑(I v).fst
-  have le_M {p : Fin (X.word ℓ).length} {v : X.Pos} {k : ℕ} (hv : v.1 ∈ s) (hp : (p : ℕ) < k)
-      (hpv : X.assoc.Adj ⟨ℓ, p⟩ v) : ((I v).fst : WithBot T) ≤ M k :=
-    Finset.le_sup (f := fun v ↦ ((I v).fst : WithBot T))
-      (Finset.mem_filter.2 ⟨Finset.mem_univ _, hv, p, hp, hpv⟩)
-  have M_mono : Monotone M := fun k k' hk ↦ Finset.sup_le fun v hv ↦ by
-    obtain ⟨-, hv, p, hp, hpv⟩ := Finset.mem_filter.1 hv
-    exact le_M hv (hp.trans_le hk) hpv
-  have lex_le {a b : WithBot T} {m n : ℕ} (h₁ : a ≤ b) (h₂ : m ≤ n) : toLex (a, m) ≤ toLex (b, n) :=
-    Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h₁, h₂⟩)
-  let J (v : X.Pos) : NonemptyInterval (WithBot T ×ₗ ℕ) :=
-    if v.1 = ℓ then ⟨(toLex (M v.2, v.2), toLex (M (v.2 + 1), v.2)),
-      lex_le (M_mono (Nat.le_succ _)) le_rfl⟩
-    else ⟨(toLex ((I v).fst, 0), toLex ((I v).snd, (X.word ℓ).length)),
-      lex_le (WithBot.coe_le_coe.2 (I v).fst_le_snd) (Nat.zero_le _)⟩
-  have hJ {q : Fin (X.word ℓ).length} {v : X.Pos} (hv : v.1 ∈ s) (hqv : X.assoc.Adj ⟨ℓ, q⟩ v) :
-      (J ⟨ℓ, q⟩).Overlaps (J v) := by
-    have hM : M q ≤ (I v).fst := Finset.sup_le fun w hw ↦ by
-      obtain ⟨-, hw, p, hp, hpw⟩ := Finset.mem_filter.1 hw
-      obtain ⟨j, r⟩ := w; obtain ⟨_, r'⟩ := v
-      obtain rfl : j = _ := hℓ hw hv (hX hpw) (hX hqv)
-      obtain hlt | rfl := (show r ≤ r' from
-        isChain_lines_iff.1 (hNC ℓ j) hpw hqv hp).lt_or_eq
-      exacts [WithBot.coe_le_coe.2 ((I _).fst_le_snd.trans_lt (hI j hw hlt)).le, le_rfl]
-    simp only [J, (fst_ne_of_adj hqv).symm, ↓reduceIte]
-    exact ⟨lex_le (hM.trans (WithBot.coe_le_coe.2 (I v).fst_le_snd)) q.2.le,
-      lex_le (le_M hv (Nat.lt_succ_self _) hqv) (Nat.zero_le _)⟩
-  refine ⟨WithBot T ×ₗ ℕ, inferInstance, J, fun i hi p q hpq ↦ ?_, ?_⟩
-  · obtain rfl | h := eq_or_ne ℓ i
-    · simp only [J, ↓reduceIte]
-      exact Prod.Lex.toLex_strictMono (Prod.mk_lt_mk.2
-        (.inr ⟨M_mono (show (p : ℕ) + 1 ≤ q from hpq), hpq⟩))
-    · simp only [J, h.symm, ↓reduceIte]
-      exact Prod.Lex.toLex_lt_toLex.2 <| .inl <| WithBot.coe_lt_coe.2 <|
-        hI i (hi.resolve_left h.symm) hpq
-  · rintro ⟨i, p⟩ ⟨j, q⟩ hi hj h
-    obtain rfl | hi' := eq_or_ne ℓ i
-    · exact hJ (hj.resolve_left fun hj ↦ fst_ne_of_adj h hj.symm) h
-    obtain rfl | hj' := eq_or_ne ℓ j
-    · exact overlaps_symm (hJ (hi.resolve_left hi'.symm) h.symm)
-    obtain ⟨h₁, h₂⟩ := hA (hi.resolve_left hi'.symm) (hj.resolve_left hj'.symm) h
-    simp only [J, hi'.symm, hj'.symm, ↓reduceIte]
-    exact ⟨lex_le (WithBot.coe_le_coe.2 h₁) (Nat.zero_le _),
-      lex_le (WithBot.coe_le_coe.2 h₂) (Nat.zero_le _)⟩
+  let _ : LinearOrder ι := linearOrderOfSTO WellOrderingRel
+  obtain ⟨r, hr, hrp⟩ := exists_isIntervalOrder_of_isAcyclic (f := Sigma.fst) hG
+    (fun v w hvw ↦ (lt_or_le_of_fst_eq hvw).imp .inl fun h ↦ h.eq_or_lt.imp .symm .inl)
+    fun i j _ ↦ h.isIntervalOrder_before i j
+  refine ⟨r, hr, fun v w hvw ↦ (hrp (.inl (fst_eq_of_le hvw.le))).2 (.inl hvw), fun v w hvw ↦ ?_⟩
+  have hv : ¬ v < w := fun h ↦ hvw.ne (fst_eq_of_le h.le)
+  have hw : ¬ w < v := fun h ↦ hvw.ne (fst_eq_of_le h.le).symm
+  rw [hrp (.inr hvw), hrp (.inr hvw.symm)]
+  have := hvw.ne
+  have := lt_or_gt_of_ne hvw.ne
+  unfold Before
+  have := @lt_asymm _ _ v.1 w.1
+  tauto
+
+variable {G : SimpleGraph ι}
 
 /-- If lines join only tiers adjacent in a forest, a representation obeys the No-Crossing
-Constraint iff it has an interval order. The tiers are placed one leaf at a time. -/
-theorem noCrossing_iff_hasIntervalOrder_of_isAcyclic [Finite ι] {G : SimpleGraph ι}
-    (hG : G.IsAcyclic) (hX : X.assoc ≤ G.comap Sigma.fst) :
-    X.NoCrossing ↔ X.HasIntervalOrder := by
-  classical
-  refine ⟨fun h ↦ ?_, HasIntervalOrder.noCrossing⟩
-  have := Fintype.ofFinite ι
-  suffices ∀ s : Finset ι, Placed X s by
-    obtain ⟨T, _, I, hI, hA⟩ := this .univ
-    exact (IsReading.mk (fun i ↦ hI i (by simp)) fun _ _ ↦ hA (by simp) (by simp)).hasIntervalOrder
-  intro s
-  induction s using Finset.strongInduction with | H s ih => ?_
-  obtain rfl | hs := s.eq_empty_or_nonempty
-  · exact ⟨ℕ, inferInstance, fun _ ↦ .pure 0, by simp, by simp⟩
-  have : Nonempty (s : Set ι) := hs.to_set.to_subtype
-  obtain ⟨⟨ℓ, hℓ⟩, hleaf⟩ := (hG.induce s).exists_neighborSet_subsingleton
-  have := (ih (s.erase ℓ) (Finset.erase_ssubset hℓ)).insert hX h (ℓ := ℓ) fun i j hi hj hi' hj' ↦
-    congrArg Subtype.val <|
-      @hleaf ⟨i, Finset.mem_of_mem_erase hi⟩ hi' ⟨j, Finset.mem_of_mem_erase hj⟩ hj'
-  rwa [Finset.coe_erase, Set.insert_sdiff_singleton, Set.insert_eq_of_mem hℓ] at this
+Constraint iff it has an interval order. -/
+theorem noCrossing_iff_hasIntervalOrder_of_isAcyclic (hG : G.IsAcyclic)
+    (hX : X.assoc ≤ G.comap Sigma.fst) : X.NoCrossing ↔ X.HasIntervalOrder :=
+  ⟨fun h ↦
+    let ⟨r, hr, hlt, hadj⟩ := h.exists_isIntervalOrder hG
+    ⟨r, hr, hlt, fun _ _ hvw ↦
+      ((hadj (hX hvw)).2 ⟨reaches_of_adj hvw, reaches_of_adj hvw.symm⟩).2⟩,
+    HasIntervalOrder.noCrossing⟩
 
 /-- On at most two tiers, which always form a forest, a representation obeys the No-Crossing
 Constraint iff it has an interval order. -/
-theorem noCrossing_iff_hasIntervalOrder_of_card_le_two [Finite ι] (h : ENat.card ι ≤ 2) :
+theorem noCrossing_iff_hasIntervalOrder_of_card_le_two (h : ENat.card ι ≤ 2) :
     X.NoCrossing ↔ X.HasIntervalOrder :=
   noCrossing_iff_hasIntervalOrder_of_isAcyclic (.of_card_le_two h)
     X.assoc_le_completeMultipartiteGraph
 
-/-- On a cycle of three tiers the converse fails: with each tier's first position linked to the
-next tier's second, no two lines cross, yet the precedences chain from the last tier's first
-position to the first tier's second, to which it is linked. -/
+/-- If lines join only tiers adjacent in a forest, the lines of a representation are the overlaps
+between adjacent tiers in some reading in intervals iff it obeys the No-Crossing Constraint and
+each position is associated with an interval of each tier. -/
+theorem noCrossing_and_hull_eq_iff_exists_isReading.{u} {ι : Type u} {τ : ι → Type*} {X : AR τ}
+    [DecidableEq ι] {G : SimpleGraph ι} (hG : G.IsAcyclic) (hX : X.assoc ≤ G.comap Sigma.fst) :
+    (X.NoCrossing ∧ ∀ m, X.hull m = X) ↔
+      ∃ (T : Type u) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
+        X.IsReading Precedes Overlaps I ∧
+          ∀ ⦃v w⦄, G.Adj v.1 w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w := by
+  refine ⟨fun ⟨h, hhull⟩ ↦ ?_, fun ⟨T, _, I, h, hov⟩ ↦
+    ⟨h.hasIntervalOrder.noCrossing, h.hull_eq hX hov⟩⟩
+  obtain ⟨r, hr, hlt, hadj⟩ := h.exists_isIntervalOrder hG
+  refine ⟨_, inferInstance, IsIntervalOrder.toInterval r,
+    ⟨fun _ _ hvw ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt hvw), fun _ _ hvw ↦
+      IsIntervalOrder.overlaps_toInterval_iff.2
+        ((hadj (hX hvw)).2 ⟨reaches_of_adj hvw, reaches_of_adj hvw.symm⟩)⟩, fun v w hvw ho ↦ ?_⟩
+  -- the lines `a b` and `d c` run on either side of `v` and `w`
+  obtain ⟨⟨a, b, hva, hab, hbw⟩, c, d, hwc, hcd, hdv⟩ :=
+    (hadj hvw).1 (IsIntervalOrder.overlaps_toInterval_iff.1 ho)
+  have conv {x y y₁ y₂ : X.Pos} (h₁ : X.assoc.Adj x y₁) (h₂ : X.assoc.Adj x y₂) (hy₁ : y₁ ≤ y)
+      (hy₂ : y ≤ y₂) : X.assoc.Adj x y := by
+    obtain ⟨j, q₁, q, hq₁⟩ := hy₁
+    obtain ⟨_, _, q₂, hq₂⟩ := hy₂
+    exact (hull_eq_self_iff x.1 X).1 (hhull _) j x.2 |>.out h₁ h₂ ⟨hq₁, hq₂⟩
+  obtain hda | rfl := (hdv.trans hva).lt_or_eq
+  · have hbc : ¬ b < c := noCrossing_iff_not_lt_of_adj.1 h hcd.symm hab hda
+    obtain rfl := hbw.eq_or_lt.resolve_right fun h ↦ hbc (h.trans_le hwc)
+    obtain rfl := hwc.eq_or_lt.resolve_right hbc
+    exact (conv hcd hab.symm hdv hva).symm
+  · obtain rfl : v = d := hva.antisymm hdv
+    exact conv hab hcd.symm hbw hwc
+
+end Forest
+
+/-- On a cycle of three tiers the converse fails. With each tier's first position linked to the
+next tier's second, no two lines cross, yet each first position precedes a position associated
+with the first position of another tier, and the third such step returns. -/
 theorem exists_noCrossing_not_hasIntervalOrder :
-    ∃ X : AR fun _ : Fin 3 ↦ Unit, X.NoCrossing ∧ ¬ X.HasIntervalOrder := by
-  refine ⟨fromRel (fun _ ↦ [(), ()]) fun i j p q ↦ p = 0 ∧ q = 1 ∧ j = i + 1, by decide, ?_⟩
-  rintro ⟨r, hr, htier, hadj⟩
-  have h₀ := htier 0 (show (⟨0, by decide⟩ : Fin 2) < ⟨1, by decide⟩ by decide)
-  have h₁ := htier 1 (show (⟨0, by decide⟩ : Fin 2) < ⟨1, by decide⟩ by decide)
-  have h₂ := htier 2 (show (⟨0, by decide⟩ : Fin 2) < ⟨1, by decide⟩ by decide)
-  rcases hr.two_plus_two h₂ h₁ with h | h
-  · rcases hr.two_plus_two h h₀ with h' | h'
-    · exact hadj (by decide) h'
-    · exact hadj (by decide) h'
-  · exact hadj (by decide) h
+    ∃ X : AR fun _ : Fin 3 ↦ Unit, X.NoCrossing ∧ ¬ X.HasIntervalOrder :=
+  ⟨fromRel (fun _ ↦ [(), ()]) fun i j p q ↦ p = 0 ∧ q = 1 ∧ j = i + 1, by decide +kernel⟩
 
 end AR
 

@@ -49,7 +49,8 @@ crossing lines, so that the No-Crossing Constraint is not a separate condition.
 Lines of dominance, as in metrical structure, are another matter. Read as domination, by
 `Autosegmental.AR.toStructure`, a node shared by two slots is allowed, as an ambisyllabic
 segment is, and a shared node with two tokens below it is not, though none of its lines cross
-(`noCrossing_toStructure_shared`).
+(`noCrossing_toStructure_shared`). Read as overlap, both can be placed in time
+(`hasIntervalOrder_shared`).
 
 ## Implementation notes
 
@@ -366,13 +367,15 @@ variable {ι E : Type*} {τ : ι → Type*} {X : AR τ} {prec : E → E → Prop
 
 private theorem lt_of_lt [IsStrictOrder E prec] (h : X.IsReading prec Eq I) {i j : ι}
     {p q p' q' : ℕ} (h₁ : X.Link i j p q) (h₂ : X.Link i j p' q') (hlt : p < p') : q < q' := by
-  have hq := h.prec_of_lt i (show (⟨p, h₁.lt_left⟩ : Fin _) < ⟨p', h₂.lt_left⟩ from hlt)
+  have hq := h.prec_of_lt (Sigma.mk_lt_mk_iff.2
+    (show (⟨p, h₁.lt_left⟩ : Fin _) < ⟨p', h₂.lt_left⟩ from hlt))
   rw [h.ov_of_adj h₁.adj, h.ov_of_adj h₂.adj] at hq
   by_contra! hge
   obtain rfl | hlt' := hge.eq_or_lt
   · exact irrefl_of prec _ hq
   · exact irrefl_of prec _ (trans_of prec hq
-      (h.prec_of_lt j (show (⟨q', h₂.lt_right⟩ : Fin _) < ⟨q, h₁.lt_right⟩ from hlt')))
+      (h.prec_of_lt (Sigma.mk_lt_mk_iff.2
+        (show (⟨q', h₂.lt_right⟩ : Fin _) < ⟨q, h₁.lt_right⟩ from hlt'))))
 
 /-- Read as simultaneity, the two positions of a line at one event, the lines between two tiers
 pair their positions one to one and in order. -/
@@ -443,5 +446,17 @@ theorem noCrossing_toStructure_shared :
     sharedNode.NoCrossing ∧ (sharedNode.toStructure chain).NoCrossing ∧
       sharedContour.NoCrossing ∧ ¬ (sharedContour.toStructure chain).NoCrossing := by
   decide
+
+/-- The lines of both run along the tree of tiers and none crosses another, so both can be placed in
+time: what dominance excludes, overlap allows. -/
+theorem hasIntervalOrder_shared : sharedNode.HasIntervalOrder ∧ sharedContour.HasIntervalOrder := by
+  refine ⟨(AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic chain.isAcyclic_graph ?_).1
+      noCrossing_toStructure_shared.1,
+    (AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic chain.isAcyclic_graph ?_).1
+      noCrossing_toStructure_shared.2.2.1⟩ <;>
+  · rintro ⟨i, p⟩ ⟨j, q⟩ h
+    obtain ⟨-, -, -, (⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩) | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩⟩ :=
+      AR.link_fromRel.1 h
+    all_goals exact chain.graph_adj.2 (by dsimp only; decide)
 
 end Sagey1986

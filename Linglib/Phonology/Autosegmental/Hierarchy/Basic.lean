@@ -46,12 +46,6 @@ each tier and bears at most one label there.
 Domination is decided by the search `AR.descendants`, which follows at most as many lines as there
 are tiers.
 
-## TODO
-
-* The graph of a tree of tiers is acyclic, so by `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`
-  a representation whose lines run along it obeys the No-Crossing Constraint exactly when it has
-  an interval order.
-
 ## References
 
 * [mccarthy-1981]

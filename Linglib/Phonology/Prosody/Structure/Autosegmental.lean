@@ -46,6 +46,7 @@ def toStructure : Prosody.Structure (Σ i, τ i) where
   Node := X.Pos
   dominance :=
     { le := fun v w ↦ X.Dom T (v.1, v.2) (w.1, w.2)
+      lt := fun v w ↦ X.Dom T (v.1, v.2) (w.1, w.2) ∧ ¬ X.Dom T (w.1, w.2) (v.1, v.2)
       le_refl := fun _ ↦ .refl
       le_trans := fun _ _ _ ↦ .trans
       le_antisymm := fun v w hvw hwv ↦ by
@@ -59,7 +60,7 @@ def toStructure : Prosody.Structure (Σ i, τ i) where
           · exact (key h').symm
           · simp only at h h'
             omega }
-  Precedes := fun v w ↦ v.1 = w.1 ∧ (v.2 : ℕ) < w.2
+  Precedes := fun v w : X.Pos ↦ v < w
   label := fun v ↦ ⟨v.1, X.label v⟩
 
 variable {T X}
@@ -70,7 +71,7 @@ instance : DecidableLE (X.toStructure T).Node := fun v w ↦
 instance : DecidableLT (X.toStructure T).Node := decidableLTOfDecidableLE
 
 instance : DecidableRel (X.toStructure T).Precedes := fun v w ↦
-  inferInstanceAs (Decidable (v.1 = w.1 ∧ (v.2 : ℕ) < w.2))
+  inferInstanceAs (Decidable ((show X.Pos from v) < (show X.Pos from w)))
 
 instance : Fintype (X.toStructure T).Node := inferInstanceAs (Fintype X.Pos)
 
@@ -90,7 +91,7 @@ theorem isChain_lines_of_noCrossing_toStructure (h : (X.toStructure T).NoCrossin
       fun hl ↦ @lt_of_le_of_ne (X.toStructure T).Node _ _ _
         (Relation.ReflTransGen.single (mem_children.2 ⟨rfl, hj, hl⟩))
         fun he ↦ hne (congrArg Sigma.fst he)
-    exact h (a := ⟨_, ⟨p, h₁.lt_left⟩⟩) (a' := ⟨_, ⟨p', h₂.lt_left⟩⟩) ⟨rfl, hlt⟩ (lt h₁) (lt h₂)
-      ⟨rfl, hgt⟩
+    exact h (a := ⟨_, ⟨p, h₁.lt_left⟩⟩) (a' := ⟨_, ⟨p', h₂.lt_left⟩⟩)
+      (Pos.lt_iff.2 ⟨rfl, hlt⟩) (lt h₁) (lt h₂) (Pos.lt_iff.2 ⟨rfl, hgt⟩)
 
 end Autosegmental.AR

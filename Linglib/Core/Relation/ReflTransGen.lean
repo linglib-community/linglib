@@ -30,6 +30,7 @@ relation.
 * `Relation.ReflTransGen.mem_reach_iff`: `reach` is the set of points reached.
 * `Relation.ReflTransGen.exists_boundary`: a path from inside a set to outside it has a step
   that leaves the set.
+* `Relation.TransGen.exists_seq`: a path in one or more steps as a finite sequence.
 * `Finite.wellFounded_of_irrefl_transGen`: on a finite type, an acyclic relation is well
   founded.
 * `Relation.not_transGen_self_of_forall_lt`: a relation that lowers a rank is acyclic.
@@ -67,6 +68,24 @@ theorem ReflTransGen.rank_le {β : Type*} [Preorder β] {rank : α → β}
 theorem not_transGen_self_of_forall_lt {β : Type*} [Preorder β] {rank : α → β}
     (hrank : ∀ a b, r a b → rank b < rank a) (a : α) : ¬ TransGen r a a := fun ha ↦
   lt_irrefl _ (transGen_minimal (r' := (· > ·) on rank) hrank a a ha)
+
+/-- A path in one or more steps is a finite sequence of points, each related to the next. -/
+theorem TransGen.exists_seq (h : TransGen r a b) :
+    ∃ (n : ℕ) (u : ℕ → α), 0 < n ∧ u 0 = a ∧ u n = b ∧ ∀ k < n, r (u k) (u (k + 1)) := by
+  induction h using TransGen.head_induction_on with
+  | @single a h => exact ⟨1, fun k ↦ k.casesOn a fun _ ↦ b, by simp, rfl, rfl, by simpa using h⟩
+  | @head a c h _ ih =>
+    obtain ⟨n, u, -, rfl, hb, hu⟩ := ih
+    refine ⟨n + 1, fun k ↦ k.casesOn a u, by simp, rfl, hb, ?_⟩
+    rintro (_ | k) hk
+    exacts [h, hu k (by omega)]
+
+instance [DecidableEq α] [DecidableRel r] : DecidableRel (ReflGen r) := fun _ _ ↦
+  decidable_of_iff' _ (reflGen_iff ..)
+
+instance {β γ : Type*} [Fintype β] {s : α → β → Prop} {t : β → γ → Prop} [DecidableRel s]
+    [DecidableRel t] : DecidableRel (Relation.Comp s t) := fun _ _ ↦
+  inferInstanceAs (Decidable (∃ _, _ ∧ _))
 
 namespace ReflTransGen
 
