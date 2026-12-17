@@ -5,19 +5,36 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Autosegmental.Hierarchy.Basic
+public import Linglib.Core.Order.SuccPred.Tree
+public import Linglib.Phonology.Autosegmental.Dominance
 public import Linglib.Phonology.Prosody.Structure
 
 /-!
 # The prosodic structure of an autosegmental representation
 
-A representation along a tree of tiers denotes a prosodic structure, `AR.toStructure`: its nodes
-are the positions of the representation, a position dominates the positions that descending
-lines lead to, `AR.Dom`, and one position precedes another when both stand on one tier and the
-first is earlier. Positions on different tiers stand in no precedence.
+When no tier of a representation stands below itself, the representation denotes a prosodic
+structure. Its nodes are the positions of the representation, ordered by dominance, and one node
+precedes another when it is earlier than all that the other dominates on its tier, or all that it
+dominates on the tier of the other is earlier than the other.
 
-No Crossing of the structure gives the No-Crossing Constraint between each tier and the tier it
-hangs from (`isChain_lines_of_noCrossing_toStructure`).
+No Crossing of the structure says that of two nodes, the first preceding the second, the first
+dominates nothing on any tier that is later than something the second dominates there. If the tiers
+form a tree, it is enough to compare nodes of one tier: descending lines from a node to a lower
+tier pass through each tier between, so nodes of different tiers cross only if nodes of one tier
+do. If a tier hangs from two others, as segments hang from morae and from syllables, a line from
+the one can cross a line from the other.
+
+## Main definitions
+
+* `AR.toStructure`: the prosodic structure of a representation.
+
+## Main results
+
+* `AR.noCrossing_toStructure_iff`: No Crossing compares what two nodes dominate on each tier.
+* `AR.noCrossing_toStructure_isParent_iff`: along a tree of tiers, No Crossing compares what two
+  nodes of one tier dominate on each tier.
+* `AR.isChain_lines_of_noCrossing_toStructure`: along a tree of tiers, No Crossing gives the
+  No-Crossing Constraint between each tier and the tier it hangs from.
 
 ## Implementation notes
 
@@ -38,51 +55,125 @@ has both relations at once, the transitive closure of dominance contained in ove
 
 namespace Autosegmental.AR
 
-variable {ι : Type*} {τ : ι → Type*} (T : ParentTree ι) (X : AR τ)
+open Relation
 
-/-- The prosodic structure of a representation along a tree of tiers. -/
+variable {ι : Type*} {τ : ι → Type*} {below : ι → ι → Prop} (X : AR τ)
+  (h : ∀ i, ¬ TransGen below i i)
+
+/-- The prosodic structure of a representation, `below i j` saying that tier `j` stands directly
+below tier `i`. -/
 def toStructure : Prosody.Structure (Σ i, τ i) where
   Node := X.Pos
-  dominance := X.dominance T.not_transGen_isParent
-  Precedes := fun v w : X.Pos ↦ v < w
+  dominance := X.dominance h
+  Precedes := fun v w ↦ X.Precedes below (v.1, v.2) (w.1, w.2)
   label := fun v ↦ ⟨v.1, X.label v⟩
 
-variable {T X}
+variable {X h}
 
-theorem toStructure_lt_iff {v w : (X.toStructure T).Node} :
-    v < w ↔ X.Dom T.IsParent (v.1, v.2) (w.1, w.2) ∧ v ≠ w :=
-  dominance_lt_iff T.not_transGen_isParent
+theorem toStructure_lt_iff {v w : (X.toStructure h).Node} :
+    v < w ↔ X.Dom below (v.1, v.2) (w.1, w.2) ∧ v ≠ w :=
+  dominance_lt_iff h
 
-instance [DecidableEq ι] : DecidableRel (X.toStructure T).Precedes := fun v w ↦
-  inferInstanceAs (Decidable ((show X.Pos from v) < (show X.Pos from w)))
+/-- Of two nodes, the first preceding the second, the first dominates nothing that is later on its
+tier than something the second dominates. -/
+theorem noCrossing_toStructure_iff : (X.toStructure h).NoCrossing ↔
+    ∀ ⦃v w : ι × ℕ⦄, X.Precedes below v w → ∀ ⦃j q q'⦄, v ≠ (j, q) → X.Dom below v (j, q) →
+      w ≠ (j, q') → X.Dom below w (j, q') → q ≤ q' := by
+  constructor
+  · intro hX v w hvw j q q' hv hvq hw hwq
+    have h₁ := hvq.lt_length_left hv
+    have h₂ := hwq.lt_length_left hw
+    exact not_lt.1 fun hlt ↦ hX (a := ⟨v.1, v.2, h₁⟩) (a' := ⟨w.1, w.2, h₂⟩)
+      (b := ⟨j, q, hvq.lt_length_right h₁⟩) (b' := ⟨j, q', hwq.lt_length_right h₂⟩) hvw
+      (toStructure_lt_iff.2 ⟨hvq, fun he ↦ hv (Pos.mk_inj.2 he)⟩)
+      (toStructure_lt_iff.2 ⟨hwq, fun he ↦ hw (Pos.mk_inj.2 he)⟩) ((precedes_iff_lt h).2 hlt)
+  · intro hX a a' b b' haa hab hab' hbb
+    obtain ⟨hab, hne⟩ := toStructure_lt_iff.1 hab
+    obtain ⟨hab', hne'⟩ := toStructure_lt_iff.1 hab'
+    obtain ⟨⟨q, hq⟩, hlt⟩ | ⟨⟨q, hq⟩, hlt⟩ := hbb
+    · refine (hlt q hq).not_ge (hX haa (fun he ↦ hne ?_) (hab.trans hq) (mt Pos.mk_inj.1 hne') hab')
+      exact Pos.mk_inj.1 (hab.antisymm h (he ▸ hq))
+    · refine (hlt q hq).not_ge (hX haa (mt Pos.mk_inj.1 hne) hab (fun he ↦ hne' ?_) (hab'.trans hq))
+      exact Pos.mk_inj.1 (hab'.antisymm h (he ▸ hq))
 
-variable [Fintype ι]
+instance [DecidableRel (X.Dom below)] : DecidableRel (X.toStructure h).Precedes := fun v w ↦
+  inferInstanceAs (Decidable (X.Precedes below (v.1, v.2) (w.1, w.2)))
 
-instance : Fintype (X.toStructure T).Node := inferInstanceAs (Fintype X.Pos)
+instance [Fintype ι] : Fintype (X.toStructure h).Node := inferInstanceAs (Fintype X.Pos)
 
-variable [DecidableEq ι]
+instance [DecidableEq ι] : DecidableEq (X.toStructure h).Node :=
+  inferInstanceAs (DecidableEq X.Pos)
 
-instance : DecidableEq (X.toStructure T).Node := inferInstanceAs (DecidableEq X.Pos)
+instance [DecidableEq ι] [DecidableRel (X.Dom below)] : DecidableLT (X.toStructure h).Node :=
+  fun _ _ ↦ decidable_of_iff' _ toStructure_lt_iff
 
-instance : DecidableLT (X.toStructure T).Node := fun _ _ ↦
-  decidable_of_iff' _ toStructure_lt_iff
+/-- No Crossing in the order in which it is decided: dominated tokens first and precedence last. -/
+theorem forall_pos_iff_noCrossing_toStructure :
+    (∀ v b : X.Pos, v.1 ≠ b.1 → X.Dom below (v.1, v.2) (b.1, b.2) → ∀ q' < (b.2 : ℕ),
+      ∀ w : X.Pos, w.1 ≠ b.1 → X.Dom below (w.1, w.2) (b.1, q') →
+        ¬ X.Precedes below (v.1, v.2) (w.1, w.2)) ↔ (X.toStructure h).NoCrossing := by
+  rw [noCrossing_toStructure_iff]
+  constructor
+  · intro hX v w hvw j q q' hv hvq hw hwq
+    have h₁ := hvq.lt_length_left hv
+    exact not_lt.1 fun hlt ↦ hX ⟨v.1, v.2, h₁⟩ ⟨j, q, hvq.lt_length_right h₁⟩
+      (fun he ↦ hv (hvq.eq_of_fst_eq h he)) hvq q' hlt ⟨w.1, w.2, hwq.lt_length_left hw⟩
+      (fun he ↦ hw (hwq.eq_of_fst_eq h he)) hwq hvw
+  · intro hX v b hv hvq q' hlt w hw hwq hvw
+    exact hlt.not_ge (hX hvw (fun he ↦ hv (congrArg Prod.fst he)) hvq
+      (fun he ↦ hw (congrArg Prod.fst he)) hwq)
 
-instance : Decidable (X.toStructure T).NoCrossing :=
-  inferInstanceAs (Decidable (∀ a a' b b' : (X.toStructure T).Node,
-    (X.toStructure T).Precedes a a' → a < b → a' < b' → ¬ (X.toStructure T).Precedes b' b))
+instance [Fintype ι] [DecidableEq ι] [DecidableRel (X.Dom below)] :
+    Decidable (X.toStructure h).NoCrossing :=
+  decidable_of_iff _ forall_pos_iff_noCrossing_toStructure
 
-omit [Fintype ι] [DecidableEq ι] in
-/-- No Crossing of the structure gives the No-Crossing Constraint between a tier and the tier it
-hangs from. -/
-theorem isChain_lines_of_noCrossing_toStructure (h : (X.toStructure T).NoCrossing) {j : ι}
-    (hj : j ≠ T.root) : IsChain (· ≤ ·) (X.lines (T.parent j) j : Set (ℕ × ℕ)) :=
-  isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ by
-    by_contra! hgt
-    have lt {p q : ℕ} (hl : X.Link (T.parent j) j p q) :
-        @LT.lt (X.toStructure T).Node _ ⟨T.parent j, ⟨p, hl.lt_left⟩⟩ ⟨j, ⟨q, hl.lt_right⟩⟩ :=
-      toStructure_lt_iff.2 ⟨.single ⟨⟨rfl, hj⟩, hl⟩,
-        fun he ↦ T.parent_ne hj (congrArg Sigma.fst he)⟩
-    exact h (a := ⟨_, ⟨p, h₁.lt_left⟩⟩) (a' := ⟨_, ⟨p', h₂.lt_left⟩⟩)
-      (Pos.lt_iff.2 ⟨rfl, hlt⟩) (lt h₁) (lt h₂) (Pos.lt_iff.2 ⟨rfl, hgt⟩)
+/-! ### Trees of tiers -/
+
+variable {T : ParentTree ι}
+
+/-- Along a tree of tiers, descending lines pass through each tier between the two they join. -/
+theorem Dom.exists_between {v w : ι × ℕ} (hd : X.Dom T.IsParent v w) {i : ι}
+    (hv : ReflTransGen T.IsParent v.1 i) (hw : ReflTransGen T.IsParent i w.1) :
+    ∃ q, X.Dom T.IsParent v (i, q) ∧ X.Dom T.IsParent (i, q) w := by
+  induction hd with
+  | refl =>
+    obtain he | hv := reflTransGen_iff_eq_or_transGen.1 hv
+    · subst he
+      exact ⟨v.2, .refl, .refl⟩
+    · exact (T.not_transGen_isParent _ (hv.trans_left hw)).elim
+  | @tail b c hd hc ih =>
+    obtain rfl | ⟨k, hk, hkc⟩ := hw.cases_tail
+    · exact ⟨c.2, hd.tail hc, .refl⟩
+    · obtain rfl : k = b.1 := hkc.1.symm.trans hc.1.1
+      obtain ⟨q, h₁, h₂⟩ := ih hk
+      exact ⟨q, h₁, h₂.tail hc⟩
+
+/-- Along a tree of tiers, No Crossing says that of two nodes of one tier the earlier dominates
+nothing on any tier that is later than something the other dominates there. -/
+theorem noCrossing_toStructure_isParent_iff :
+    (X.toStructure T.not_transGen_isParent).NoCrossing ↔ ∀ ⦃i j p p' q q'⦄, p < p' →
+      X.Dom T.IsParent (i, p) (j, q) → X.Dom T.IsParent (i, p') (j, q') → q ≤ q' := by
+  have acyc := T.not_transGen_isParent
+  refine noCrossing_toStructure_iff.trans ⟨fun hX i j p p' q q' hlt hd hd' ↦ ?_,
+    fun hX v w hvw j q q' _ hv _ hw ↦ ?_⟩
+  · by_cases hij : i = j
+    · obtain ⟨-, rfl⟩ := Prod.mk.inj (hd.eq_of_fst_eq acyc hij)
+      obtain ⟨-, rfl⟩ := Prod.mk.inj (hd'.eq_of_fst_eq acyc hij)
+      exact hlt.le
+    · exact hX ((precedes_iff_lt acyc).2 hlt) (fun h ↦ hij (congrArg Prod.fst h)) hd
+        (fun h ↦ hij (congrArg Prod.fst h)) hd'
+  · obtain ⟨⟨r, hr⟩, hlt⟩ | ⟨⟨r, hr⟩, hlt⟩ := hvw
+    · obtain ⟨r', h₁, h₂⟩ := hw.exists_between hr.reflTransGen_fst hv.reflTransGen_fst
+      exact hX (hlt r' h₁) hv h₂
+    · obtain ⟨r', h₁, h₂⟩ := hv.exists_between hr.reflTransGen_fst hw.reflTransGen_fst
+      exact hX (hlt r' h₁) h₂ hw
+
+/-- Along a tree of tiers, No Crossing of the structure gives the No-Crossing Constraint between a
+tier and the tier it hangs from. -/
+theorem isChain_lines_of_noCrossing_toStructure
+    (h : (X.toStructure T.not_transGen_isParent).NoCrossing) {j : ι} (hj : j ≠ T.root) :
+    IsChain (· ≤ ·) (X.lines (T.parent j) j : Set (ℕ × ℕ)) :=
+  isChain_lines_iff.2 fun _ _ _ _ h₁ h₂ hlt ↦ noCrossing_toStructure_isParent_iff.1 h hlt
+    (.single ⟨⟨rfl, hj⟩, h₁⟩) (.single ⟨⟨rfl, hj⟩, h₂⟩)
 
 end Autosegmental.AR

@@ -25,11 +25,17 @@ token back to it, and dominance is a partial order on the positions of the repre
 dominating position the lesser. In a concatenation, a token dominates the tokens it dominates in
 the factor it belongs to.
 
+Tokens of one tier precede one another in the order of the tier, and a token precedes one of a
+higher tier when it is earlier than all that the higher token dominates on its tier: a mora precedes
+a syllable when it precedes every mora of the syllable. A single condition covers both cases, since
+the only token of its own tier that a token dominates is itself.
+
 ## Main definitions
 
 * `AR.Down`: a line leads from one token down to another.
 * `AR.Dom`: descending lines lead from one token to another.
 * `AR.dominance`: dominance as a partial order on positions.
+* `AR.Precedes`: one token precedes another.
 
 ## Main results
 
@@ -83,6 +89,23 @@ theorem Dom.lt_length_left (h : X.Dom below v w) (hne : v ≠ w) :
   obtain rfl | ⟨_, hc, -⟩ := h.cases_head
   exacts [absurd rfl hne, hc.2.lt_left]
 
+/-- What a token dominates lies on its tier or below it. -/
+theorem Dom.reflTransGen_fst (hd : X.Dom below v w) : ReflTransGen below v.1 w.1 :=
+  ReflTransGen.lift Prod.fst (fun _ _ hc ↦ hc.1) _ _ hd
+
+theorem Dom.eq_of_fst_eq (h : ∀ i, ¬ TransGen below i i) (hd : X.Dom below v w)
+    (he : v.1 = w.1) : v = w := by
+  obtain hd | hd := reflTransGen_iff_eq_or_transGen.1 hd
+  · exact hd.symm
+  · have : TransGen below v.1 w.1 := TransGen.lift Prod.fst (fun _ _ hc ↦ hc.1) _ _ hd
+    exact (h _ (he ▸ this)).elim
+
+theorem Dom.antisymm (h : ∀ i, ¬ TransGen below i i) (h₁ : X.Dom below v w)
+    (h₂ : X.Dom below w v) : v = w := by
+  obtain hd | hd := reflTransGen_iff_eq_or_transGen.1 h₁
+  · exact hd.symm
+  · exact (h _ (TransGen.lift Prod.fst (fun _ _ hc ↦ hc.1) _ _ (hd.trans_left h₂))).elim
+
 /-- Dominance between positions is reachability on the positions, so it is decidable when the
 tiers are finite in number. -/
 theorem dom_iff_exists_pos : X.Dom below v w ↔ v = w ∨ ∃ (hv : v.2 < (X.word v.1).length)
@@ -130,6 +153,48 @@ theorem dominance_lt_iff (h : ∀ i, ¬ TransGen below i i) {v w : X.Pos} :
   exact lt_iff_le_and_ne.trans (and_congr_left' (dominance_le_iff h))
 
 end Order
+
+/-! ### Precedence -/
+
+section Precedes
+
+variable (X : AR τ) (below : ι → ι → Prop)
+
+/-- The token `v` precedes the token `w` when `w` dominates tokens on the tier of `v` and `v` is
+earlier than all of them, or `v` dominates tokens on the tier of `w` and all of them are earlier
+than `w`. -/
+def Precedes (v w : ι × ℕ) : Prop :=
+  ((∃ q, X.Dom below w (v.1, q)) ∧ ∀ q, X.Dom below w (v.1, q) → v.2 < q) ∨
+    (∃ p, X.Dom below v (w.1, p)) ∧ ∀ p, X.Dom below v (w.1, p) → p < w.2
+
+variable {X below} {v w : ι × ℕ}
+
+/-- Precedence between two tokens of one tier is the order of the tier. -/
+theorem precedes_iff_lt (h : ∀ i, ¬ TransGen below i i) {i : ι} {p q : ℕ} :
+    X.Precedes below (i, p) (i, q) ↔ p < q := by
+  have key {p q : ℕ} : X.Dom below (i, p) (i, q) ↔ p = q :=
+    ⟨fun hd ↦ (Prod.mk.inj (hd.eq_of_fst_eq h rfl)).2, fun he ↦ he ▸ .refl⟩
+  simp [Precedes, key]
+
+theorem Dom.lt_max {i : ι} {q : ℕ} (hd : X.Dom below v (i, q)) :
+    q < max (X.word i).length (v.2 + 1) := by
+  obtain rfl | hne := eq_or_ne v (i, q)
+  · simp
+  · exact lt_max_of_lt_left (hd.lt_length_right (hd.lt_length_left hne))
+
+instance [DecidableRel (X.Dom below)] : DecidableRel (X.Precedes below) := fun v w ↦
+  decidable_of_iff
+    (((∃ q < max (X.word v.1).length (w.2 + 1), X.Dom below w (v.1, q)) ∧
+        ∀ q < max (X.word v.1).length (w.2 + 1), X.Dom below w (v.1, q) → v.2 < q) ∨
+      (∃ p < max (X.word w.1).length (v.2 + 1), X.Dom below v (w.1, p)) ∧
+        ∀ p < max (X.word w.1).length (v.2 + 1), X.Dom below v (w.1, p) → p < w.2) <|
+    or_congr
+      (and_congr (exists_congr fun _ ↦ and_iff_right_of_imp Dom.lt_max)
+        (forall_congr' fun _ ↦ ⟨fun h hd ↦ h hd.lt_max hd, fun h _ ↦ h⟩))
+      (and_congr (exists_congr fun _ ↦ and_iff_right_of_imp Dom.lt_max)
+        (forall_congr' fun _ ↦ ⟨fun h hd ↦ h hd.lt_max hd, fun h _ ↦ h⟩))
+
+end Precedes
 
 /-! ### Concatenation -/
 

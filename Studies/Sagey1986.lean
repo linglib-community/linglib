@@ -443,8 +443,9 @@ def sharedContour : AR fun _ : Fin 3 ↦ Unit :=
 
 -- No line of either crosses another; read as dominance, the second has a crossing.
 theorem noCrossing_toStructure_shared :
-    sharedNode.NoCrossing ∧ (sharedNode.toStructure chain).NoCrossing ∧
-      sharedContour.NoCrossing ∧ ¬ (sharedContour.toStructure chain).NoCrossing := by
+    sharedNode.NoCrossing ∧ (sharedNode.toStructure chain.not_transGen_isParent).NoCrossing ∧
+      sharedContour.NoCrossing ∧
+        ¬ (sharedContour.toStructure chain.not_transGen_isParent).NoCrossing := by
   decide
 
 /-- Read as overlap, a node shared by two slots can be placed in time, whether or not it has two

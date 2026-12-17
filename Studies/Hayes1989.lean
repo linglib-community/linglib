@@ -160,7 +160,7 @@ theorem not_canLengthen_of_onset_lt (hc : X.Link .syllable .segment s c)
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
     (.mora, m) .refl (.syllable, s) c (by simp)
     (.single ⟨(by decide : MoraicTier.syllable < .segment), hc⟩)
-  exact absurd (this.1 ⟨hs, hm⟩) (not_le.2 hcv)
+  exact absurd (this.1 (precedes_mora_syllable_iff.2 ⟨hs, hm⟩)) (not_le.2 hcv)
 
 -- (68)
 /-- A stranded mora to the right of a moraic coda cannot lengthen anything that precedes the
@@ -170,7 +170,7 @@ theorem not_canLengthen_of_lt_coda (hc : X.Link .mora .segment n c) (hn : n < m)
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
     (.mora, m) .refl (.mora, n) c (by simp)
     (.single ⟨(by decide : MoraicTier.mora < .segment), hc⟩)
-  exact absurd (this.2 ⟨rfl, hn⟩) (not_le.2 hvc)
+  exact absurd (this.2 ((AR.precedes_iff_lt MoraicTier.not_transGen_lt).2 hn)) (not_le.2 hvc)
 
 /-- A stranded mora of a syllable with an onset cannot lengthen the onset or anything before it. The
 mora is open to the preceding vowel only when it has left the syllable. -/
@@ -321,8 +321,8 @@ def host (X : MoraicForm Char) (d : Side) (m : ℕ) : Option ℕ :=
   let syllables := List.range (X.word .syllable).length
   if ∃ s ∈ syllables, X.Link .syllable .mora s m then none else
   match d with
-  | .left => (syllables.filter fun s ↦ Precedes X (.syllable, s) (.mora, m)).getLast?
-  | .right => (syllables.find? fun s ↦ Precedes X (.mora, m) (.syllable, s)).filter fun s ↦
+  | .left => (syllables.filter fun s ↦ X.Precedes (· < ·) (.syllable, s) (.mora, m)).getLast?
+  | .right => (syllables.find? fun s ↦ X.Precedes (· < ·) (.mora, m) (.syllable, s)).filter fun s ↦
       ∀ i ∈ List.range (X.word .segment).length, ¬ X.Link .syllable .segment s i
 
 /-- The empty mora joins the syllable on the given side, if that syllable can take it in. -/
@@ -335,7 +335,7 @@ def Beside (X : MoraicForm Char) (m i : ℕ) : Side → Prop
   | .left => ∃ n ∈ List.range m, X.Link .mora .segment n i
   | .right => (∃ n ∈ List.range (X.word .mora).length, m < n ∧ X.Link .mora .segment n i) ∨
       ∃ s ∈ List.range (X.word .syllable).length,
-        X.Link .syllable .segment s i ∧ Precedes X (.mora, m) (.syllable, s)
+        X.Link .syllable .segment s i ∧ X.Precedes (· < ·) (.mora, m) (.syllable, s)
 
 instance (X : MoraicForm Char) (m i : ℕ) (d : Side) : Decidable (Beside X m i d) := by
   cases d <;> unfold Beside <;> infer_instance
