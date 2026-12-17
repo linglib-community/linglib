@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.DenicEtAl2021
-public import Linglib.Data.Examples.Gloss
+public import Linglib.Data.Examples.Fragment
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Languages.English.Determiners
@@ -280,9 +280,6 @@ def words : Derivation → List String
       (match n with | .sub => ["siamese"] | .sup => []) ++ [Nouns.cat.form] ++
       if atAll then [PolarityItems.atAll.form] else []
 
-/-- The sentence of a derivation as a list of words. -/
-def realize (d : Derivation) : List (List Char) := d.words.flatMap Gloss.tokens
-
 /-- The environment a derivation puts its noun in. -/
 def environment : Derivation → Environment
   | see f _ _ => f.environment
@@ -304,18 +301,6 @@ def HasNPI (d : Derivation) : Prop :=
 instance : DecidablePred HasNPI := fun d ↦ by unfold HasNPI; infer_instance
 
 end Derivation
-
-/-- The parses of a sentence are the derivations with its words. -/
-def parses (s : String) : Finset Derivation :=
-  Finset.univ.filter fun d ↦ d.realize = Gloss.tokens s ∧ d.Agrees
-
--- *Some* gives a sentence two parses, and a determiner with a noun in the wrong number none.
-theorem parses_ex25 : parses "Exactly 12 aliens saw some doves." =
-    {.see .exactly12 .someNarrow .sub, .see .exactly12 .someWide .sub} := by
-  decide +kernel
-
-theorem parses_every_aliens : parses "Every aliens saw doves." = ∅ := by
-  decide +kernel
 
 /-! ### Truth conditions -/
 
@@ -344,8 +329,25 @@ def Holds (M : Model) : Derivation → Prop
   | d@(see _ _ n) => d.environment.denote M.toScene (M.saw.preimage (M.birds n))
   | d@(animal _ _ n) => d.environment.denote M.toScene (M.cats n)
 
-/-- A derivation entails another when the other holds wherever it does. -/
-def Entails (d e : Derivation) : Prop := ∀ M, d.Holds M → e.Holds M
+end Derivation
+
+/-- The fragment of English of the stimuli, with truth at a model. -/
+def fragment : Fragment Derivation Model where
+  derivations := Finset.univ.filter Derivation.Agrees
+  words := Derivation.words
+  interpret d := {M | d.Holds M}
+
+-- *Some* gives a sentence two parses, and a determiner with a noun in the wrong number none.
+theorem parses_ex25 : fragment.parses "Exactly 12 aliens saw some doves." =
+    {.see .exactly12 .someNarrow .sub, .see .exactly12 .someWide .sub} := by
+  decide +kernel
+
+theorem parses_every_aliens : fragment.parses "Every aliens saw doves." = ∅ := by
+  decide +kernel
+
+namespace Derivation
+
+variable {d e : Derivation} {M : Model}
 
 /-- The noun of a derivation is the object of *see*. -/
 def IsSee : Derivation → Prop
@@ -361,7 +363,8 @@ def vp (M : Model) : Derivation → Set M.ι
   | see _ _ n => M.saw.preimage (M.birds n)
   | animal _ _ n => M.cats n
 
-theorem holds_iff (hd : ¬ d.IsWide) : d.Holds M ↔ d.environment.denote M.toScene (d.vp M) := by
+theorem mem_interpret_iff (hd : ¬ d.IsWide) :
+    M ∈ fragment.interpret d ↔ d.environment.denote M.toScene (d.vp M) := by
   match d with
   | see _ .someWide _ => exact absurd ⟨_, _, rfl⟩ hd
   | see _ .bare _ | see _ .any _ | see _ .someNarrow _ | animal .. => rfl
@@ -384,19 +387,19 @@ theorem vp_subset (h : d.IsSee ↔ e.IsSee) (hd : d.noun = .sub) (he : e.noun = 
 -- scope of *some* in the first.
 theorem entails_of_ue (he : d.environment = e.environment) (hs : d.IsSee ↔ e.IsSee)
     (hu : UE d.environment) (hd : d.noun = .sub) (hn : e.noun = .sup) (hw : ¬ e.IsWide) :
-    d.Entails e := fun M h ↦ by
-  rw [holds_iff hw, ← he]
+    fragment.interpret d ⊆ fragment.interpret e := fun M h ↦ by
+  rw [mem_interpret_iff hw, ← he]
   by_cases hd' : d.IsWide
   · obtain ⟨V, hV, h⟩ := holds_of_isWide hd' h
     exact hu _ (hV.trans (vp_subset hs hd hn)) h
-  · exact hu _ (vp_subset hs hd hn) ((holds_iff hd').1 h)
+  · exact hu _ (vp_subset hs hd hn) ((mem_interpret_iff hd').1 h)
 
 -- In a downward entailing environment a sentence entails the one with the smaller noun.
 theorem entails_of_de (he : d.environment = e.environment) (hs : d.IsSee ↔ e.IsSee)
     (hu : DE d.environment) (hd : d.noun = .sup) (hn : e.noun = .sub) (hd' : ¬ d.IsWide)
-    (hw : ¬ e.IsWide) : d.Entails e := fun M h ↦ by
-  rw [holds_iff hw, ← he]
-  exact hu _ (vp_subset hs.symm hn hd) ((holds_iff hd').1 h)
+    (hw : ¬ e.IsWide) : fragment.interpret d ⊆ fragment.interpret e := fun M h ↦ by
+  rw [mem_interpret_iff hw, ← he]
+  exact hu _ (vp_subset hs.symm hn hd) ((mem_interpret_iff hd').1 h)
 
 /-- The model in which the noun pairs have the extensions `V ⊆ W` and everyone saw themselves. -/
 def reflexiveModel (s : Scene) {V W : Set s.ι} (h : V ⊆ W) : Model where
@@ -416,21 +419,24 @@ theorem vp_reflexiveModel {s : Scene} {V W : Set s.ι} (h : V ⊆ W) :
 
 theorem not_entails_of_not_ue (he : d.environment = e.environment) (hu : ¬ UE d.environment)
     (hd : d.noun = .sub) (hn : e.noun = .sup) (hd' : ¬ d.IsWide) (hw : ¬ e.IsWide) :
-    ¬ d.Entails e := fun h ↦ hu fun s V W hVW hV ↦ by
-  have := h (reflexiveModel s hVW)
-  rw [holds_iff hd', holds_iff hw, vp_reflexiveModel, vp_reflexiveModel, hd, hn, ← he] at this
+    ¬ fragment.interpret d ⊆ fragment.interpret e := fun h ↦ hu fun s V W hVW hV ↦ by
+  have := @h (reflexiveModel s hVW)
+  rw [mem_interpret_iff hd', mem_interpret_iff hw, vp_reflexiveModel, vp_reflexiveModel, hd, hn,
+    ← he] at this
   exact this hV
 
 theorem not_entails_of_not_de (he : d.environment = e.environment) (hu : ¬ DE d.environment)
     (hd : d.noun = .sup) (hn : e.noun = .sub) (hd' : ¬ d.IsWide) (hw : ¬ e.IsWide) :
-    ¬ d.Entails e := fun h ↦ hu fun s V W hVW hW ↦ by
-  have := h (reflexiveModel s hVW)
-  rw [holds_iff hd', holds_iff hw, vp_reflexiveModel, vp_reflexiveModel, hd, hn, ← he] at this
+    ¬ fragment.interpret d ⊆ fragment.interpret e := fun h ↦ hu fun s V W hVW hW ↦ by
+  have := @h (reflexiveModel s hVW)
+  rw [mem_interpret_iff hd', mem_interpret_iff hw, vp_reflexiveModel, vp_reflexiveModel, hd, hn,
+    ← he] at this
   exact this hW
 
 /-- With wide scope in both, a sentence with *some* entails the one with the larger noun in every
 frame. -/
-theorem entails_wide (f : Frame) : (see f .someWide .sub).Entails (see f .someWide .sup) :=
+theorem entails_wide (f : Frame) : 
+    fragment.interpret (see f .someWide .sub) ⊆ fragment.interpret (see f .someWide .sup) :=
   fun M ⟨y, hy, h⟩ ↦ ⟨y, M.birds_subset hy, h⟩
 
 end Derivation
@@ -454,73 +460,73 @@ def Refutes (d e : Derivation) : Prop :=
 instance : DecidableRel Supports := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 instance : DecidableRel Refutes := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
-theorem Supports.entails {d e : Derivation} : Supports d e → d.Entails e
+theorem Supports.entails {d e : Derivation} :
+    Supports d e → fragment.interpret d ⊆ fragment.interpret e
   | ⟨he, hs, hw, .inl ⟨hu, hd, hn⟩⟩ => entails_of_ue he hs hu hd hn hw
   | ⟨he, hs, hw, .inr ⟨hu, hd, hn, hd'⟩⟩ => entails_of_de he hs hu hd hn hd' hw
 
-theorem Refutes.not_entails {d e : Derivation} : Refutes d e → ¬ d.Entails e
+theorem Refutes.not_entails {d e : Derivation} :
+    Refutes d e → ¬ fragment.interpret d ⊆ fragment.interpret e
   | ⟨he, hd', hw, .inl ⟨hu, hd, hn⟩⟩ => not_entails_of_not_ue he hu hd hn hd' hw
   | ⟨he, hd', hw, .inr ⟨hu, hd, hn⟩⟩ => not_entails_of_not_de he hu hd hn hd' hw
-
-/-- The parses of the premise of an inference. -/
-def Examples.Inference.premiseParses (i : Inference) : Finset Derivation :=
-  i.row.premises.toFinset.biUnion parses
-
-/-- The parses of the conclusion of an inference. -/
-def Examples.Inference.conclusionParses (i : Inference) : Finset Derivation :=
-  parses i.row.hypothesis
 
 /-- The direction of an inference from a sentence with the noun. -/
 def Noun.direction : Noun → Direction
   | .sub => .subsetToSuperset
   | .sup => .supersetToSubset
 
+theorem length_premises : ∀ i : Inference, i.row.premises.length = 1 := by
+  decide
+
 -- The grammar covers every inference but the two training items, (11) and (12); the environment
 -- and direction recorded with an inference are those of its parses; and the parses meet the
 -- conditions of the entailment its label states or denies.
 theorem checked : ∀ i : Inference, i ≠ .ex_11 → i ≠ .ex_12 →
-    (i.premiseParses.Nonempty ∧ i.conclusionParses.Nonempty) ∧
-    (∀ d ∈ i.premiseParses, i.environment = some d.environment ∧
-      i.direction = some d.noun.direction) ∧
-    if i.row.label = .entailment then
-      ∀ d ∈ i.premiseParses, ∀ e ∈ i.conclusionParses, Supports d e
-    else ∃ d ∈ i.premiseParses, ∃ e ∈ i.conclusionParses, Refutes d e := by
+    fragment.Covers i.row ∧ ∀ s ∈ i.row.premises,
+      (∀ d ∈ fragment.parses s, i.environment = some d.environment ∧
+        i.direction = some d.noun.direction) ∧
+      if i.row.label = .entailment then
+        ∀ d ∈ fragment.parses s, ∀ e ∈ fragment.parses i.row.hypothesis, Supports d e
+      else ∃ d ∈ fragment.parses s, ∃ e ∈ fragment.parses i.row.hypothesis, Refutes d e := by
   decide +kernel
 
-/-- An inference of the paper is an entailment just in case every parse of its premise entails every
-parse of its conclusion. -/
+/-- An inference of the paper is an entailment just in case the fragment predicts it to be one,
+every parse of its premise entailing every parse of its conclusion. -/
 theorem label_eq_entailment_iff (i : Inference) (h₁ : i ≠ .ex_11) (h₂ : i ≠ .ex_12) :
-    i.row.label = .entailment ↔
-      ∀ d ∈ i.premiseParses, ∀ e ∈ i.conclusionParses, d.Entails e := by
-  have := (checked i h₁ h₂).2.2
-  split_ifs at this with h
-  · exact iff_of_true h fun d hd e he ↦ (this d hd e he).entails
-  · obtain ⟨d, hd, e, he, hr⟩ := this
-    exact iff_of_false h fun ha ↦ hr.not_entails (ha d hd e he)
+    i.row.label = .entailment ↔ fragment.PredictsEntailment i.row := by
+  rw [Fragment.predictsEntailment_iff_of_length_eq_one (length_premises i)]
+  have hs := (checked i h₁ h₂).2
+  by_cases h : i.row.label = .entailment
+  · exact iff_of_true h fun s hm d hd e he ↦ ((ite_eq_left h ▸ (hs s hm).2 :) d hd e he).entails
+  · obtain ⟨s, hm⟩ := List.exists_mem_of_length_pos (length_premises i ▸ Nat.one_pos)
+    obtain ⟨d, hd, e, he, hr⟩ := (ite_eq_right h ▸ (hs s hm).2 :)
+    exact iff_of_false h fun ha ↦ hr.not_entails (ha s hm d hd e he)
 
 /-- *Exactly 12 aliens saw some doves* entails *Exactly 12 aliens saw some birds* on some parses of
 the two and not on others, (25). -/
-theorem entails_on_some_parses :
-    (∃ d ∈ Inference.ex_25.premiseParses, ∃ e ∈ Inference.ex_25.conclusionParses, d.Entails e) ∧
-      ∃ d ∈ Inference.ex_25.premiseParses, ∃ e ∈ Inference.ex_25.conclusionParses,
-        ¬ d.Entails e :=
-  ⟨⟨_, by decide +kernel, _, by decide +kernel, entails_wide .exactly12⟩,
-    see .exactly12 .someNarrow .sub, by decide +kernel, see .exactly12 .someNarrow .sup,
-    by decide +kernel, Refutes.not_entails (by decide)⟩
+theorem entails_on_some_parses : ∀ s ∈ Inference.ex_25.row.premises,
+    (∃ d ∈ fragment.parses s, ∃ e ∈ fragment.parses Inference.ex_25.row.hypothesis,
+      fragment.interpret d ⊆ fragment.interpret e) ∧
+    ∃ d ∈ fragment.parses s, ∃ e ∈ fragment.parses Inference.ex_25.row.hypothesis,
+      ¬ fragment.interpret d ⊆ fragment.interpret e :=
+  List.forall_mem_singleton.2
+    ⟨⟨_, by decide +kernel, _, by decide +kernel, entails_wide .exactly12⟩,
+      see .exactly12 .someNarrow .sub, by decide +kernel, see .exactly12 .someNarrow .sup,
+      by decide +kernel, Refutes.not_entails (by decide)⟩
 
 /-! ### Negative polarity items -/
 
 /-- Of the sentences with a negative polarity item that the grammar parses, the accepted ones are
 those whose environment is not upward entailing, and the doubly negative one, whose environment
 is. -/
-theorem npi_accepted_iff : ∀ x : Example, ∀ d ∈ parses x.datum.primaryText, d.HasNPI →
+theorem npi_accepted_iff : ∀ x : Example, ∀ d ∈ fragment.parses x.datum.primaryText, d.HasNPI →
     (x.datum.judgment.band = .accepted ↔
       ¬ UE d.environment ∨ d.environment = .everyNot) := by
   decide +kernel
 
 -- The sentences it covers, (3), (4), (8b), (22b).
 theorem npi_parsed :
-    Example.all.filter (fun x ↦ ∃ d ∈ parses x.datum.primaryText, d.HasNPI) =
+    Example.all.filter (fun x ↦ ∃ d ∈ fragment.parses x.datum.primaryText, d.HasNPI) =
       [.ex_3, .ex_4, .ex_8b, .ex_22b] := by
   decide +kernel
 

@@ -422,3 +422,9 @@ judgment as it names an example. A feature declared in `features` may be recorde
 inference judgments or both, and is a reader `Inference.<lean>` on that type where an inference
 judgment records it; a feature only inference judgments record needs the index. The rows hold no relation between meanings: which relation predicts the label is
 the study's linking function.
+
+A study that gives the sentences a grammar states it as a `Fragment` (`Fragment.lean`): derivations with
+their words, spelled by the entries of `Languages/`, and their truth conditions. `Fragment.parses`
+reads a printed sentence, `Fragment.Covers` says that each sentence of an inference has a parse, and
+`Fragment.PredictsEntailment` is the prediction to compare with the label. `Studies/DenicEtAl2021.lean`
+and `Studies/Gajewski2011.lean` are the worked examples.

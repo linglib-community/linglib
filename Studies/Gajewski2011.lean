@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Gajewski2011
-public import Linglib.Data.Examples.Gloss
+public import Linglib.Data.Examples.Fragment
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Languages.English.Complementizers
 public import Linglib.Languages.English.Coordination
@@ -626,17 +626,31 @@ def words : Derivation → List String
   | and q a n h h' => q.phrase a n ++ (VP.habit h).words n false ++
       [Coordination.and_.morph.form] ++ q.phrase a n ++ (VP.habit h').words n false
 
-/-- The sentence of a derivation as a list of words. -/
-def realize (d : Derivation) : List (List Char) := d.words.flatMap Gloss.tokens
-
 end Derivation
 
-/-- The parses of a sentence are the derivations with its words. -/
-def parses (s : String) : Finset Derivation :=
-  Finset.univ.filter fun d ↦ d.Agrees ∧ d.realize = Gloss.tokens s
+/-- A frame with an extension for each verb phrase. -/
+structure Model extends Frame where
+  /-- Who does what in which world. -/
+  vp : VP → ι → Set W
+  /-- Smoking Camels is smoking. -/
+  smokeCamels_le : vp .smokeCamels ≤ vp (.habit .smoke)
+  /-- Disjunction is union. -/
+  vp_or : ∀ h h', vp (.or h h') = vp (.habit h) ⊔ vp (.habit h')
+
+/-- A derivation is true in a world of a model. -/
+def Derivation.Holds (M : Model) (w : M.W) : Derivation → Prop
+  | clause o v => o.denote M.toFrame (M.vp v) w = .true
+  | and q a n h h' => (Operator.quant q a n).denote M.toFrame (M.vp (.habit h)) w = .true ∧
+      (Operator.quant q a n).denote M.toFrame (M.vp (.habit h')) w = .true
+
+/-- The fragment of English of the examples, with truth at a world of a model. -/
+def fragment : Fragment Derivation (Σ M : Model, M.W) where
+  derivations := Finset.univ.filter Derivation.Agrees
+  words := Derivation.words
+  interpret d := {p | d.Holds p.1 p.2}
 
 -- A determiner with a noun in the wrong number has no parse.
-theorem parses_few_student : parses "Few student ever said anything." = ∅ := by
+theorem parses_few_student : fragment.parses "Few student ever said anything." = ∅ := by
   decide +kernel
 
 /-! ### The judgments -/
@@ -679,7 +693,7 @@ end Derivation
 -- the operator and the strength recorded with the example; and they are licensed where it is
 -- accepted.
 theorem checked : ∀ x : Example, (x ∉ [Example.ex16, .ex17, .ex18] →
-      (parses x.datum.primaryText).Nonempty) ∧ ∀ d ∈ parses x.datum.primaryText,
+      (fragment.parses x.datum.primaryText).Nonempty) ∧ ∀ d ∈ fragment.parses x.datum.primaryText,
     (x.licenser = some d.operator.label ∧ d.items ≠ [] ∧
       ∀ i ∈ d.items, x.strength = some i.strength) ∧
     (x.datum.judgment.band = .accepted ↔ d.Licensed) := by
@@ -688,7 +702,7 @@ theorem checked : ∀ x : Example, (x ∉ [Example.ex16, .ex17, .ex18] →
 /-- A sentence is acceptable just in case the operator of its parse licenses each of its polarity
 items. -/
 theorem accepted_iff_licensed (x : Example) {d : Derivation}
-    (hd : d ∈ parses x.datum.primaryText) :
+    (hd : d ∈ fragment.parses x.datum.primaryText) :
     x.datum.judgment.band = .accepted ↔ d.Licensed :=
   ((checked x).2 d hd).2
 
@@ -701,52 +715,23 @@ theorem few_attested : ∀ x ∈ [Example.ex16, .ex17, .ex18],
 
 /-! ### The entailments -/
 
-/-- A frame with an extension for each verb phrase. -/
-structure Model extends Frame where
-  /-- Who does what in which world. -/
-  vp : VP → ι → Set W
-  /-- Smoking Camels is smoking. -/
-  smokeCamels_le : vp .smokeCamels ≤ vp (.habit .smoke)
-  /-- Disjunction is union. -/
-  vp_or : ∀ h h', vp (.or h h') = vp (.habit h) ⊔ vp (.habit h')
-
-namespace Derivation
-
-/-- A derivation is true in a world of a model. -/
-def Holds (M : Model) (w : M.W) : Derivation → Prop
-  | clause o v => o.denote M.toFrame (M.vp v) w = .true
-  | and q a n h h' => (Operator.quant q a n).denote M.toFrame (M.vp (.habit h)) w = .true ∧
-      (Operator.quant q a n).denote M.toFrame (M.vp (.habit h')) w = .true
-
-/-- A derivation entails another when the other holds wherever it does. -/
-def Entails (d e : Derivation) : Prop := ∀ M w, d.Holds M w → e.Holds M w
-
-end Derivation
-
-/-- The parses of the premise of an inference. -/
-def Examples.Inference.premiseParses (i : Inference) : Finset Derivation :=
-  i.row.premises.toFinset.biUnion parses
-
-/-- The parses of the conclusion of an inference. -/
-def Examples.Inference.conclusionParses (i : Inference) : Finset Derivation :=
-  parses i.row.hypothesis
-
 /-- The singular. -/
 abbrev sg : Nouns.numberSystem := ⟨.singular, by decide⟩
 
 /-- The plural. -/
 abbrev pl : Nouns.numberSystem := ⟨.plural, by decide⟩
 
-theorem parses_inferences : ∀ i : Inference, (i.premiseParses, i.conclusionParses) = match i with
-    | .inf5 => ({.clause (.quant .no false sg) (.habit .smoke)},
+theorem parses_inferences : ∀ i : Inference,
+    (i.row.premises.map fragment.parses, fragment.parses i.row.hypothesis) = match i with
+    | .inf5 => ([{.clause (.quant .no false sg) (.habit .smoke)}],
         {.clause (.quant .no false sg) .smokeCamels})
-    | .inf6 => ({.clause (.quant .betweenFiveAndTen false pl) (.habit .smoke)},
+    | .inf6 => ([{.clause (.quant .betweenFiveAndTen false pl) (.habit .smoke)}],
         {.clause (.quant .betweenFiveAndTen false pl) .smokeCamels})
-    | .inf12a => ({.clause (.quant .no false sg) (.or .smoke .drink)},
+    | .inf12a => ([{.clause (.quant .no false sg) (.or .smoke .drink)}],
         {.and .no false sg .smoke .drink})
-    | .inf12b => ({.and .no false sg .smoke .drink},
+    | .inf12b => ([{.and .no false sg .smoke .drink}],
         {.clause (.quant .no false sg) (.or .smoke .drink)})
-    | .inf13 => ({.and .few false pl .smoke .drink},
+    | .inf13 => ([{.and .few false pl .smoke .drink}],
         {.clause (.quant .few false pl) (.or .smoke .drink)}) := by
   decide +kernel
 
@@ -778,36 +763,38 @@ def fiveWith (smoke camels drink : Set (Fin 5)) (h : camels ⊆ smoke) : Model w
 end Derivation
 
 open Derivation in
-/-- An inference of the paper is an entailment just in case every parse of its premise entails every
-parse of its conclusion. -/
-theorem label_eq_entailment_iff (i : Inference) : i.row.label = .entailment ↔
-    ∀ d ∈ i.premiseParses, ∀ e ∈ i.conclusionParses, d.Entails e := by
+/-- An inference of the paper is an entailment just in case the fragment predicts it to be one,
+every parse of its premise entailing every parse of its conclusion. -/
+theorem label_eq_entailment_iff (i : Inference) :
+    i.row.label = .entailment ↔ fragment.PredictsEntailment i.row := by
+  rw [Fragment.predictsEntailment_iff_of_length_eq_one (by revert i; decide)]
   have hp := parses_inferences i
   rw [Prod.mk.injEq] at hp
-  rw [hp.1, hp.2]
-  cases i <;> simp only [Finset.mem_singleton, forall_eq]
+  rw [hp.2, ← List.forall_mem_map (f := fragment.parses)
+    (P := fun c ↦ ∀ d ∈ c, ∀ e ∈ _, fragment.interpret d ⊆ fragment.interpret e), hp.1]
+  cases i <;> simp only [List.mem_singleton, Finset.mem_singleton, forall_eq]
   case inf5 =>
-    refine iff_of_true rfl fun M w h ↦ denote_quant_iff.2 ?_
+    refine iff_of_true rfl fun ⟨M, w⟩ h ↦ denote_quant_iff.2 ?_
     exact Det.antitone_no _ (fun x hx ↦ M.smokeCamels_le x hx) (denote_quant_iff.1 h)
   case inf6 =>
     refine iff_of_false (by decide) fun h ↦ ?_
-    have := denote_quant_iff.1 (h (fiveWith Set.univ {0, 1} ∅ (Set.subset_univ _)) ()
+    have := denote_quant_iff.1 (@h ⟨fiveWith Set.univ {0, 1} ∅ (Set.subset_univ _), ()⟩
       (denote_quant_iff.2 (show Det.between 5 10 (Set.univ : Set (Fin 5)) Set.univ by decide)))
     exact absurd this (show ¬ Det.between 5 10 (Set.univ : Set (Fin 5))
       {x | x ∈ ({0, 1} : Set (Fin 5))} by decide)
   case inf12a =>
-    refine iff_of_true rfl fun M w h ↦ ?_
+    refine iff_of_true rfl fun ⟨M, w⟩ h ↦ ?_
     have h := denote_quant_iff.1 h
     rw [M.vp_or] at h
     exact ⟨denote_quant_iff.2 fun _ ha hx ↦ h ha (.inl hx),
       denote_quant_iff.2 fun _ ha hx ↦ h ha (.inr hx)⟩
   case inf12b =>
-    refine iff_of_true rfl fun M w h ↦ denote_quant_iff.2 ?_
+    refine iff_of_true rfl fun ⟨M, w⟩ h ↦ denote_quant_iff.2 ?_
     rw [M.vp_or]
     exact fun _ ha hx ↦ hx.elim (denote_quant_iff.1 h.1 ha) (denote_quant_iff.1 h.2 ha)
   case inf13 =>
     refine iff_of_false (by decide) fun h ↦ ?_
-    have := denote_quant_iff.1 (h (fiveWith {0, 1} ∅ {2, 3} (Set.empty_subset _)) ()
+    have := denote_quant_iff.1 (@h ⟨fiveWith {0, 1} ∅ {2, 3} (Set.empty_subset _), ()⟩
       ⟨denote_quant_iff.2 (show Det.few (Set.univ : Set (Fin 5))
         {x | x ∈ ({0, 1} : Set (Fin 5))} by decide),
         denote_quant_iff.2 (show Det.few (Set.univ : Set (Fin 5))
