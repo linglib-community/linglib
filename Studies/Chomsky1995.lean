@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Minimalist.SyntacticObject.Position
+public import Linglib.Syntax.Minimalist.SyntacticObject.Copy
 public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Command.DominanceImage
 public import Linglib.Syntax.Projection.GornAddress
@@ -316,7 +316,7 @@ def raise (α K : Category)
   projRight α K
 
 /-- The positions of a category. -/
-abbrev Positions (K : Category) : Type := K.toPlanar.toRoseTree.Positions
+abbrev Positions (K : Category) : Type := K.toPlanar.toTree.Positions
 
 end Category
 
@@ -349,7 +349,7 @@ theorem not_linearizes (ht : ¬ IsMax (⊥ : t.Positions)) :
     (fun _ ↦ PlanarSyntacticObject.isBranching_of_not_isMax) ht
 
 /-- The position at an address. -/
-def position (l : List ℕ) (h : (⟨l⟩ : GornAddress) ∈ t.toPlanar.toRoseTree.validPaths := by
+def position (l : List ℕ) (h : (⟨l⟩ : GornAddress) ∈ t.toPlanar.toTree.validPaths := by
     exact rfl) : t.Positions :=
   ⟨⟨l⟩, h⟩
 

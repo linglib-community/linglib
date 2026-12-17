@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Minimalist.Label.Head
-public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
+public import Linglib.Syntax.Minimalist.Head.Basic
+public import Linglib.Syntax.Minimalist.SyntacticObject.Planar
 
 /-!
 # The head a projection relation gives
