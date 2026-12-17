@@ -25,8 +25,9 @@ of out-neighbours and of in-neighbours of a vertex and the finite set of arcs, a
 
 ## Main results
 
-* `Digraph.sum_consecutiveArcs_fst`, `Digraph.sum_consecutiveArcs_snd`: a sum over consecutive
-  arcs of a function of one of the two arcs is a sum over arcs weighted by degree.
+* `Digraph.prod_consecutiveArcs_fst`, `Digraph.prod_consecutiveArcs_snd`: a product over
+  consecutive arcs of a function of one of the two arcs is a product over arcs of its powers by
+  degree, and likewise for sums.
 -/
 
 @[expose] public section
@@ -68,25 +69,27 @@ def consecutiveArcs : Finset ((V × V) × (V × V)) := {x ∈ G.arcs ×ˢ G.arcs
 
 theorem consecutiveArcs_subset : G.consecutiveArcs ⊆ G.arcs ×ˢ G.arcs := Finset.filter_subset _ _
 
-variable {M : Type*} [AddCommMonoid M] (f : V × V → M)
+variable {M : Type*} [CommMonoid M] (f : V × V → M)
 
-theorem sum_consecutiveArcs_fst :
-    ∑ x ∈ G.consecutiveArcs, f x.1 = ∑ p ∈ G.arcs, (G.outNeighborFinset p.2).card • f p := by
-  rw [consecutiveArcs, Finset.sum_filter, Finset.sum_product]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [← Finset.sum_filter]
+@[to_additive]
+theorem prod_consecutiveArcs_fst :
+    ∏ x ∈ G.consecutiveArcs, f x.1 = ∏ p ∈ G.arcs, f p ^ (G.outNeighborFinset p.2).card := by
+  rw [consecutiveArcs, Finset.prod_filter, Finset.prod_product]
+  refine Finset.prod_congr rfl fun p _ ↦ ?_
+  rw [← Finset.prod_filter]
   dsimp only
-  rw [Finset.sum_const]
+  rw [Finset.prod_const]
   congr 1
   refine Finset.card_bij' (fun q _ ↦ q.2) (fun w _ ↦ (p.2, w)) ?_ ?_ ?_ ?_ <;> aesop
 
-theorem sum_consecutiveArcs_snd :
-    ∑ x ∈ G.consecutiveArcs, f x.2 = ∑ p ∈ G.arcs, (G.inNeighborFinset p.1).card • f p := by
-  rw [consecutiveArcs, Finset.sum_filter, Finset.sum_product_right]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [← Finset.sum_filter]
+@[to_additive]
+theorem prod_consecutiveArcs_snd :
+    ∏ x ∈ G.consecutiveArcs, f x.2 = ∏ p ∈ G.arcs, f p ^ (G.inNeighborFinset p.1).card := by
+  rw [consecutiveArcs, Finset.prod_filter, Finset.prod_product_right]
+  refine Finset.prod_congr rfl fun p _ ↦ ?_
+  rw [← Finset.prod_filter]
   dsimp only
-  rw [Finset.sum_const]
+  rw [Finset.prod_const]
   congr 1
   refine Finset.card_bij' (fun q _ ↦ q.1) (fun v _ ↦ (v, p.1)) ?_ ?_ ?_ ?_ <;> aesop
 

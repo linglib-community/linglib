@@ -40,8 +40,9 @@ each dependency independently, or keep the observed directions, and then lineari
 
 * `WordOrder.exists_isProjective_headDirection_eq`: every direction pattern on a branching is
   realized by a projective arrangement.
-* `WordOrder.linearize_comp_agree`: the directions of the linearized sentence have the law they
-  were drawn from.
+* `WordOrder.linearize_comp_preimage_pattern`: the directions of the linearized sentence have the
+  law they were drawn from.
+* `WordOrder.linearize_comp_withDensity`: a density on directions commutes with linearization.
 * `WordOrder.measurePreserving_mirror_linearize`: a law of the directions invariant under reversal
   gives a law of the sentence invariant under mirroring.
 
@@ -245,6 +246,7 @@ theorem exists_isProjective_headDirection_eq [Fintype V] {n : ℕ} (hn : Fintype
 /-! ### Random linearization -/
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 instance : MeasurableSpace HeadDirection := ⊤
 
@@ -293,26 +295,33 @@ theorem isMarkovKernel_linearize (hn : Fintype.card V = n) (hG : G.IsBranching) 
     IsMarkovKernel (linearize G : Kernel (DirectionPattern V) (Arrangement V n)) :=
   ⟨fun d ↦ isProbabilityMeasure_uniformOn (Set.toFinite _) (linearizations_nonempty hn hG d)⟩
 
-/-- Random linearization realizes the directions it is given. -/
+/-- Random linearization realizes the directions it is given: a set of patterns that depends on the
+directions of the arcs alone keeps its probability. -/
+theorem linearize_comp_preimage_pattern (hn : Fintype.card V = n) (hG : G.IsBranching)
+    (π : Measure (DirectionPattern V)) {S : Set (DirectionPattern V)}
+    (hS : ∀ d d' : DirectionPattern V, (∀ p : V × V, G.Adj p.1 p.2 → d p = d' p) →
+      (d ∈ S ↔ d' ∈ S)) :
+    (linearize G ∘ₘ π : Measure (Arrangement V n)) (Arrangement.pattern ⁻¹' S) = π S := by
+  rw [Measure.bind_apply .of_discrete (Kernel.aemeasurable _),
+    ← lintegral_indicator_one (.of_discrete)]
+  refine lintegral_congr fun d ↦ ?_
+  rw [linearize_apply]
+  by_cases h : d ∈ S
+  · rw [Set.indicator_of_mem h, Pi.one_apply]
+    exact uniformOn_eq_one_of (Set.toFinite _) (linearizations_nonempty hn hG d)
+      fun σ hσ ↦ (hS _ _ hσ.1).2 h
+  · rw [Set.indicator_of_notMem h, uniformOn_eq_zero_iff (Set.toFinite _),
+      Set.eq_empty_iff_forall_notMem]
+    exact fun σ hσ ↦ h ((hS _ _ hσ.1.1).1 hσ.2)
+
 theorem linearize_comp_agree (hn : Fintype.card V = n) (hG : G.IsBranching)
     (π : Measure (DirectionPattern V)) (d : DirectionPattern V) :
     (linearize G ∘ₘ π : Measure (Arrangement V n))
         {σ | ∀ p : V × V, G.Adj p.1 p.2 → σ.pattern p = d p} =
-      π {d' | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p} := by
-  rw [Measure.bind_apply .of_discrete (Kernel.aemeasurable _),
-    ← lintegral_indicator_one (.of_discrete)]
-  refine lintegral_congr fun d' ↦ ?_
-  rw [linearize_apply]
-  by_cases h : ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p
-  · rw [Set.indicator_of_mem
-      (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h,
-      Pi.one_apply]
-    exact uniformOn_eq_one_of (Set.toFinite _) (linearizations_nonempty hn hG d')
-      fun σ hσ p hp ↦ (hσ.1 p hp).trans (h p hp)
-  · rw [Set.indicator_of_notMem
-      (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h,
-      uniformOn_eq_zero_iff (Set.toFinite _), Set.eq_empty_iff_forall_notMem]
-    exact fun σ hσ ↦ h fun p hp ↦ (hσ.1.1 p hp).symm.trans (hσ.2 p hp)
+      π {d' | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p} :=
+  linearize_comp_preimage_pattern hn hG π
+    (S := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p})
+    fun _ _ h ↦ forall₂_congr fun p hp ↦ by rw [h p hp]
 
 theorem linearize_comp_singleton (π : Measure (DirectionPattern V)) {σ : Arrangement V n}
     (hσ : (G.comap σ.symm).IsProjective) :
@@ -333,6 +342,26 @@ theorem linearize_comp_singleton (π : Measure (DirectionPattern V)) {σ : Arran
       (s := {d : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p}) h,
       uniformOn_eq_zero_iff (Set.toFinite _), Set.inter_singleton_eq_empty]
     exact fun hd ↦ h fun p hp ↦ (hd.1 p hp).symm
+
+/-- A density that depends on the directions of the arcs alone can be applied before or after
+linearization. -/
+theorem linearize_comp_withDensity (π : Measure (DirectionPattern V))
+    {f : DirectionPattern V → ℝ≥0∞}
+    (hf : ∀ d d' : DirectionPattern V, (∀ p : V × V, G.Adj p.1 p.2 → d p = d' p) → f d = f d') :
+    (linearize G ∘ₘ π : Measure (Arrangement V n)).withDensity (fun σ ↦ f σ.pattern) =
+      linearize G ∘ₘ π.withDensity f := by
+  refine Measure.ext_of_singleton fun σ ↦ ?_
+  rw [withDensity_apply _ .of_discrete, lintegral_singleton,
+    Measure.bind_apply .of_discrete (Kernel.aemeasurable _),
+    Measure.bind_apply .of_discrete (Kernel.aemeasurable _),
+    lintegral_withDensity_eq_lintegral_mul _ .of_discrete .of_discrete,
+    ← lintegral_const_mul _ .of_discrete]
+  refine lintegral_congr fun d ↦ ?_
+  rw [Pi.mul_apply, linearize_apply]
+  by_cases h : σ ∈ linearizations G d
+  · rw [hf _ _ h.1]
+  · rw [(uniformOn_eq_zero_iff (Set.toFinite _)).2 (Set.inter_singleton_eq_empty.2 h), mul_zero,
+      mul_zero]
 
 theorem linearize_comp_singleton_eq_zero (π : Measure (DirectionPattern V)) {σ : Arrangement V n}
     (hσ : ¬ (G.comap σ.symm).IsProjective) :

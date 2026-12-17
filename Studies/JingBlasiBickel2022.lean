@@ -32,15 +32,20 @@ head-initial pairs. A score falling with head-finality needs a cause that sees d
 A probabilistic final-over-final condition is a penalty on every catena that is final over
 initial. Under a proper penalty a hierarchical catena is less often harmonic when its lower
 dependency is head-final, and two dependents of a head that is itself a dependent pile up before
-the head more often than after it. In free word order, where every dependency takes either
-direction with equal probability, the first of these holds at each hierarchical catena of the
-sentence, whatever the rest of the tree. On a whole tree the penalty amounts to a symmetric one on
-disharmony together with a bias on each dependency, towards head-initial order the more dependents
-its dependent has and towards head-final order if its head is itself a dependent. The penalty
-depends on directions alone, so it relates the score to head-finality only through the frequencies
-of the patterns of directions. At each pattern the score has the distribution it has at the
-reversed pattern. In particular a sentence whose dependencies are all head-final scores like one
-whose dependencies are all head-initial.
+the head more often than after it. The first of these holds at each hierarchical catena of a
+sentence whose dependencies have independent directions, provided that none of them is head-final
+more often than head-initial. The proviso is needed: where a head-final order of the upper
+dependency is frequent enough, the asymmetry is reversed.
+
+A penalty on final over initial is a penalty on disharmony with other proportions of the two
+directions. Independent directions under the first penalty have the law of independent directions
+with other proportions under the second. Each dependency becomes less often head-final for every
+dependent of its dependent, and more often if its head is itself a dependent. The condition thus
+contributes no interaction between heads beyond harmony. The penalty depends on directions alone,
+so it relates the score to head-finality only through the frequencies of the patterns of
+directions. At each pattern the score has the distribution it has at the reversed pattern. In
+particular a sentence whose dependencies are all head-final scores like one whose dependencies are
+all head-initial.
 
 In free word order a verb with two adverbs under a higher verb is less often in its shorter order
 at two head-final dependencies than at one. For a noun with two adjectives, one of them modified
@@ -63,10 +68,12 @@ precede it than when both follow it.
 * The model drops both restrictions of Biberauer, Holmberg and Roberts, that the two heads lie in
   one extended projection and share their value of ±V.
 * The three baselines linearize a sentence in one way and differ in the law of the directions:
-  independent fair choices for free word order, independent choices with the frequency of each
-  relation for the authors' own baseline, and the observed directions for fixed head positions.
-  Dependents on one side of a head are ordered at random, taken here to mean uniformly. The law
-  of the directions is that of free word order in the results on one tree.
+  independent fair choices for free word order, independent choices with the proportion of each
+  relation in the language for the baseline used in the paper, and the observed directions for
+  fixed head positions. Dependents on one side of a head are ordered at random, taken here to mean
+  uniformly. The results on the trees of Table 3 are for free word order.
+* The reduction to harmony takes the penalty as a square, since one final-over-initial catena
+  counts twice in the identity between the two penalties.
 * The symmetry argument is the one Roberts makes against harmony as the source of the condition,
   in his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by
   Sheehan weighs the parsing accounts of the condition.
@@ -74,7 +81,7 @@ precede it than when both follow it.
 ## TODO
 
 * Words outside the four categories, which the baselines keep in place.
-* The results on one tree for directions drawn with the frequencies of the relations.
+* The asymmetry on an arbitrary tree when some dependencies are head-final more often than not.
 * Behaghel's law against nested ordering: the second is mirror-symmetric and the first is not.
 
 ## References
@@ -470,18 +477,30 @@ private theorem cond_lt_cond_iff {s t A : Set (Arrangement (Fin n) n)} (hs₀ : 
     rw [← div_eq_inv_mul, ← div_eq_inv_mul, div_lt_div_iff₀ hab (pos_iff_ne_zero.2 h), mul_add,
       mul_add, mul_comm a c, add_lt_add_iff_left]
 
-/-! ### The free-word-order baseline, §2.3 -/
+/-! ### The baselines of §2.3 -/
+
+/-- §2.3: the proportional baseline, in which the direction of each dependency is drawn
+independently, with the proportion of its relation in the language, and the sentence is linearized
+projectively with those directions. -/
+noncomputable def proportionalOrder (G : Digraph (Fin n))
+    (q : Fin n × Fin n → Measure HeadDirection) : Measure (Arrangement (Fin n) n) :=
+  linearize G ∘ₘ Measure.pi q
 
 /-- §2.3: the free-word-order baseline, in which every dependency is head-initial or head-final
-with equal probability and the sentence is linearized projectively with those directions. -/
+with equal probability. -/
 noncomputable def freeWordOrder (G : Digraph (Fin n)) : Measure (Arrangement (Fin n) n) :=
-  linearize G ∘ₘ fairDirections (Fin n)
+  proportionalOrder G fun _ ↦ uniformOn .univ
+
+omit [DecidableRel G.Adj] in
+theorem isProbabilityMeasure_proportionalOrder (hG : G.IsBranching)
+    (q : Fin n × Fin n → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)] :
+    IsProbabilityMeasure (proportionalOrder G q) :=
+  have := isMarkovKernel_linearize (Fintype.card_fin n) hG
+  inferInstanceAs (IsProbabilityMeasure (linearize G ∘ₘ Measure.pi q))
 
 omit [DecidableRel G.Adj] in
 theorem isProbabilityMeasure_freeWordOrder (hG : G.IsBranching) :
-    IsProbabilityMeasure (freeWordOrder G) :=
-  have := isMarkovKernel_linearize (Fintype.card_fin n) hG
-  inferInstanceAs (IsProbabilityMeasure (linearize G ∘ₘ fairDirections (Fin n)))
+    IsProbabilityMeasure (freeWordOrder G) := isProbabilityMeasure_proportionalOrder hG _
 
 omit [DecidableRel G.Adj] in
 theorem measurePreserving_mirror_freeWordOrder (hG : G.IsBranching) :
@@ -653,127 +672,208 @@ theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
     have h₀ := measure_mono_null (inter_isHarmonic .headFinal ▸ Set.inter_subset_left) h
     rwa [penalize_singleton_apply, ite_eq_right (by decide), one_mul] at h₀
 
-/-- The patterns of directions that agree with `σ` on the dependencies of `G`. -/
-private def agreeing (G : Digraph (Fin n)) [DecidableRel G.Adj] (σ : Arrangement (Fin n) n) :
-    Finset (DirectionPattern (Fin n)) := {d | ∀ p ∈ G.arcs, σ.pattern p = d p}
+-- a penalty on directions can be put on the directions before they are linearized
+theorem penalize_linearize (π : Measure (DirectionPattern (Fin n))) (ε : ℝ≥0∞) :
+    penalize (linearize G ∘ₘ π) G.consecutiveArcs ε =
+      linearize G ∘ₘ π.withDensity fun d ↦ ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
+  refine linearize_comp_withDensity π
+    (f := fun d ↦ ε ^ #(d.finalOverInitial G.consecutiveArcs)) fun d d' h ↦
+      congrArg (ε ^ #·) (filter_congr fun y hy ↦ ?_)
+  obtain ⟨h₁, h₂⟩ := mem_product.1 (G.consecutiveArcs_subset hy)
+  rw [h _ (Digraph.mem_arcs.1 h₁), h _ (Digraph.mem_arcs.1 h₂)]
 
-private theorem card_agreeing (σ : Arrangement (Fin n) n) :
-    #(agreeing G σ) = ∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 := by
-  have : agreeing G σ =
-      Fintype.piFinset fun p ↦ if p ∈ G.arcs then {σ.pattern p} else univ := by
-    ext d
-    simp only [agreeing, mem_filter_univ, Fintype.mem_piFinset]
-    refine forall_congr' fun p ↦ ?_
-    split_ifs with h <;> simp [h, eq_comm]
-  rw [this, Fintype.card_piFinset]
-  refine prod_congr rfl fun p _ ↦ ?_
-  split_ifs <;> rfl
-
--- if every assignment of directions to the dependencies is equally likely, the penalized law
--- gives a pair of directions the weight of the patterns that have it
-private theorem card_mul_penalize_directions {c : ℝ≥0∞}
-    (hν : ∀ d : DirectionPattern (Fin n), ν {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} = c)
+private theorem penalize_proportionalOrder_directions (hG : G.IsBranching)
+    (q : Fin n × Fin n → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
     (hx : x ∈ G.consecutiveArcs) (s t : HeadDirection) :
-    ((∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 : ℕ) : ℝ≥0∞) *
-        penalize ν G.consecutiveArcs ε {σ | directions σ x = (s, t)} =
-      c * ∑ d : DirectionPattern (Fin n) with d x.1 = s ∧ d x.2 = t,
-        ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
+    penalize (proportionalOrder G q) G.consecutiveArcs ε {σ | directions σ x = (s, t)} =
+      ∑ d : DirectionPattern (Fin n) with d x.1 = s ∧ d x.2 = t,
+        (∏ p, q p {d p}) * ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
   obtain ⟨hx₁, hx₂⟩ := mem_product.1 (G.consecutiveArcs_subset hx)
-  have hA : ∀ d : DirectionPattern (Fin n),
-      penalize ν G.consecutiveArcs ε {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} =
-        c * ε ^ #(d.finalOverInitial G.consecutiveArcs) := fun d ↦ by
-    rw [penalize_apply (k := #(d.finalOverInitial G.consecutiveArcs)) fun σ hσ ↦ ?_, hν, mul_comm]
-    refine congrArg _ (filter_congr fun y hy ↦ ?_)
-    obtain ⟨h₁, h₂⟩ := mem_product.1 (G.consecutiveArcs_subset hy)
-    rw [hσ _ h₁, hσ _ h₂]
-  have hs : ∀ (s : Set (Arrangement (Fin n) n)) [DecidablePred (· ∈ s)],
-      penalize ν G.consecutiveArcs ε s =
-        ∑ σ, if σ ∈ s then penalize ν G.consecutiveArcs ε {σ} else 0 := fun s _ ↦ by
-    rw [← sum_filter, sum_measure_singleton]
-    exact congrArg _ (by ext; simp)
-  rw [hs {σ | _}, mul_sum, mul_sum, sum_congr rfl fun d _ ↦ (hA d).symm.trans (hs _), sum_comm]
-  simp only [Set.mem_ofPred_eq]
-  refine sum_congr rfl fun σ _ ↦ ?_
-  have hd : ∀ d ∈ agreeing G σ, d x.1 = σ.pattern x.1 ∧ d x.2 = σ.pattern x.2 := fun d hd ↦
-    have h := (mem_filter.1 hd).2
-    ⟨(h _ hx₁).symm, (h _ hx₂).symm⟩
-  rw [← sum_filter, filter_filter, mul_ite, mul_zero, ← card_agreeing σ,
-    ← nsmul_eq_mul, ← sum_const]
-  split_ifs with h
-  · refine sum_congr ?_ fun _ _ ↦ rfl
-    ext d
-    simp only [agreeing, mem_filter_univ]
-    refine ⟨fun hd' ↦ ⟨?_, hd'⟩, And.right⟩
-    have := hd d (mem_filter.2 ⟨mem_univ _, hd'⟩)
-    rw [this.1, this.2]
-    exact Prod.ext_iff.1 h
-  · refine (sum_eq_zero fun d hd' ↦ absurd ?_ h).symm
-    obtain ⟨-, ⟨h₁, h₂⟩, h₃⟩ := mem_filter.1 hd'
-    have := hd d (mem_filter.2 ⟨mem_univ _, h₃⟩)
-    exact Prod.ext (this.1.symm.trans h₁) (this.2.symm.trans h₂)
+  have e : {σ : Arrangement (Fin n) n | directions σ x = (s, t)} = Arrangement.pattern ⁻¹'
+      ↑({d | d x.1 = s ∧ d x.2 = t} : Finset (DirectionPattern (Fin n))) := by
+    ext σ; simp [directions, -Arrangement.pattern_apply]
+  rw [proportionalOrder, penalize_linearize, e,
+    linearize_comp_preimage_pattern (Fintype.card_fin n) hG, ← sum_measure_singleton]
+  · refine sum_congr rfl fun d _ ↦ ?_
+    rw [withDensity_apply _ .of_discrete, lintegral_singleton, Measure.pi_singleton, mul_comm]
+  · intro d d' h
+    simp [h _ (Digraph.mem_arcs.1 hx₁), h _ (Digraph.mem_arcs.1 hx₂)]
 
--- Fig. 6 for a whole sentence, under any law that makes every assignment of directions to the
--- dependencies equally likely
-theorem cond_isHarmonic_penalize_consecutiveArcs_lt [IsFiniteMeasure ν] (hG : G.IsBranching)
-    {c : ℝ≥0∞} (hν : ∀ d : DirectionPattern (Fin n), ν {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} = c)
-    (hc : c ≠ 0) (hx : x ∈ G.consecutiveArcs) (hε : ε < 1) :
-    (penalize ν G.consecutiveArcs ε)[{σ | IsHarmonic σ x} | {σ | (directions σ x).2 = .headFinal}] <
-      (penalize ν G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+/-- Fig. 6 for a whole sentence: when no dependency is head-final more often than head-initial
+and each final-over-initial pair is downweighted by `ε < 1`, at every hierarchical catena the lower
+dependency is less often harmonic when head-final than when head-initial. -/
+theorem cond_isHarmonic_penalize_proportionalOrder_lt (hG : G.IsBranching)
+    (q : Fin n × Fin n → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
+    (hq₀ : ∀ p, q p {.headFinal} ≠ 0) (hq : ∀ p, q p {.headFinal} ≤ q p {.headInitial})
+    (hx : x ∈ G.consecutiveArcs) (hε : ε < 1) :
+    (penalize (proportionalOrder G q) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+        {σ | (directions σ x).2 = .headFinal}] <
+      (penalize (proportionalOrder G q) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headInitial}] := by
-  have := isFiniteMeasure_penalize (ν := ν) (C := G.consecutiveArcs) hε.ne_top
-  have hc' : c ≠ ⊤ := hν (fun _ ↦ .headInitial) ▸ measure_ne_top _ _
-  set N : ℕ := ∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 with hN
-  have hN₀ : (N : ℝ≥0∞) ≠ 0 := by
-    rw [Nat.cast_ne_zero, hN, prod_ne_zero_iff]
-    intro p _
-    split_ifs <;> simp
-  have key := card_mul_penalize_directions (ε := ε) hν hx
-  rw [← hN] at key
-  have hlt : (∑ d : DirectionPattern (Fin n) with d x.1 = .headFinal ∧ d x.2 = .headFinal,
-        ε ^ #(d.finalOverInitial G.consecutiveArcs)) *
-      ∑ d : DirectionPattern (Fin n) with d x.1 = .headFinal ∧ d x.2 = .headInitial,
-        ε ^ #(d.finalOverInitial G.consecutiveArcs) <
-      (∑ d : DirectionPattern (Fin n) with d x.1 = .headInitial ∧ d x.2 = .headInitial,
-        ε ^ #(d.finalOverInitial G.consecutiveArcs)) *
-      ∑ d : DirectionPattern (Fin n) with d x.1 = .headInitial ∧ d x.2 = .headFinal,
-        ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
-    lift ε to NNReal using hε.ne_top
-    have h := DirectionPattern.sum_weight_mul_sum_weight_lt (R := ℝ) (x := x)
-      (v := fun s t ↦ if s = .headFinal ∧ t = .headInitial then (ε : ℝ) else 1) hG
-      (by simp) (by simp) (by simp)
-      (by simpa [FinalOverFinalEffect] using hε) (by simpa using hε) hx
-    simp only [DirectionPattern.weight_ite] at h
-    exact_mod_cast h
+  have := isProbabilityMeasure_proportionalOrder hG q
+  have := isFiniteMeasure_penalize (ν := proportionalOrder G q) (C := G.consecutiveArcs) hε.ne_top
+  have hq₁ : ∀ p s, q p {s} ≠ 0 := fun p s ↦ by
+    cases s
+    exacts [fun h ↦ hq₀ p (le_zero_iff.1 (h ▸ hq p)), hq₀ p]
   rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), inter_isHarmonic,
     inter_isHarmonic, sdiff_isHarmonic, sdiff_isHarmonic]
-  · have h := ENNReal.mul_lt_mul_right (pow_ne_zero 2 hc) (ENNReal.pow_ne_top hc') hlt
-    rw [← ENNReal.mul_lt_mul_iff_right (pow_ne_zero 2 hN₀)
-      (ENNReal.pow_ne_top (ENNReal.natCast_ne_top N))]
-    have hsq : ∀ a b : ℝ≥0∞, (N : ℝ≥0∞) ^ 2 * (a * b) = N * a * (N * b) := fun _ _ ↦ by ring
-    convert h using 1
-    · rw [hsq, key, HeadDirection.swap_headInitial, key]
-      ring
-    · rw [hsq, key, HeadDirection.swap_headFinal, key]
-      ring
+  · simp only [penalize_proportionalOrder_directions hG q hx, HeadDirection.swap_headInitial,
+      HeadDirection.swap_headFinal]
+    lift ε to NNReal using hε.ne_top
+    obtain ⟨g, hg⟩ : ∃ g : Fin n × Fin n → HeadDirection → NNReal, ∀ p s, q p {s} = g p s :=
+      ⟨fun p s ↦ (q p {s}).toNNReal, fun p s ↦ (ENNReal.coe_toNNReal (measure_ne_top _ _)).symm⟩
+    simp only [hg] at hq hq₁ ⊢
+    have h := DirectionPattern.sum_weight_mul_sum_weight_lt (R := ℝ) (x := x)
+      (v := fun s t ↦ if s = .headFinal ∧ t = .headInitial then (ε : ℝ) else 1)
+      (g := fun p s ↦ (g p s : ℝ)) hG
+      (by simp) (by simp) (by simp) (by simpa [FinalOverFinalEffect] using hε) (by simpa using hε)
+      (fun p s ↦ NNReal.coe_pos.2 (pos_iff_ne_zero.2 (ENNReal.coe_ne_zero.1 (hq₁ p s))))
+      (fun p ↦ NNReal.coe_le_coe.2 (ENNReal.coe_le_coe.1 (hq p))) hx
+    simp only [DirectionPattern.weight_ite] at h
+    exact_mod_cast h
   · intro h
     have h₀ := measure_mono_null (inter_isHarmonic .headFinal ▸ Set.inter_subset_left) h
-    have := key .headFinal .headFinal
-    rw [h₀, mul_zero, eq_comm, mul_eq_zero, or_iff_right hc, sum_eq_zero_iff] at this
-    have h₁ := this (fun _ ↦ .headFinal) (by simp)
-    simp [DirectionPattern.finalOverInitial] at h₁
+    rw [penalize_proportionalOrder_directions hG q hx, sum_eq_zero_iff] at h₀
+    have h₁ := h₀ (fun _ ↦ .headFinal) (by simp)
+    have e : DirectionPattern.finalOverInitial (fun _ ↦ .headFinal) G.consecutiveArcs = ∅ :=
+      filter_eq_empty_iff.2 fun _ _ h ↦ by simp at h
+    rw [e, card_empty, pow_zero, mul_one, prod_eq_zero_iff] at h₁
+    obtain ⟨p, -, hp⟩ := h₁
+    exact hq₀ p hp
 
-/-- Fig. 6 for a whole sentence: in free word order with each final-over-initial pair downweighted
-by `ε < 1`, at every hierarchical catena the lower dependency is less often harmonic when
-head-final than when head-initial. -/
-theorem cond_isHarmonic_penalize_freeWordOrder_lt (hG : G.IsBranching) (hx : x ∈ G.consecutiveArcs)
-    (hε : ε < 1) :
-    (penalize (freeWordOrder G) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+-- for a sentence with one hierarchical catena the proportion of head-final order in its upper
+-- dependency decides: a strongly head-final one reverses the asymmetry under a proper penalty
+theorem cond_isHarmonic_penalize_proportionalOrder_lt_iff (hG : G.IsBranching)
+    (q : Fin n × Fin n → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
+    (hq : ∀ p s, q p {s} ≠ 0) (hx : G.consecutiveArcs = {x}) (hε : ε ≠ ⊤) :
+    (penalize (proportionalOrder G q) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headFinal}] <
-      (penalize (freeWordOrder G) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
-        {σ | (directions σ x).2 = .headInitial}] :=
-  have := isProbabilityMeasure_freeWordOrder hG
-  cond_isHarmonic_penalize_consecutiveArcs_lt hG (freeWordOrder_agree hG)
-    (pow_ne_zero _ (by simp)) hx hε
+      (penalize (proportionalOrder G q) G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+        {σ | (directions σ x).2 = .headInitial}] ↔
+      ε * q x.1 {.headFinal} ^ 2 < q x.1 {.headInitial} ^ 2 := by
+  have := isProbabilityMeasure_proportionalOrder hG q
+  have := isFiniteMeasure_penalize (ν := proportionalOrder G q) (C := G.consecutiveArcs) hε
+  have hx' : x ∈ G.consecutiveArcs := hx ▸ mem_singleton_self x
+  have hne : x.1 ≠ x.2 := fun h ↦ by
+    obtain ⟨h₁, h₂⟩ := mem_filter.1 hx'
+    exact hG.ne_of_adj (Digraph.mem_arcs.1 (mem_product.1 h₁).1) (h ▸ h₂.symm)
+  have hsum : ∀ s t, ∑ d : DirectionPattern (Fin n) with d x.1 = s ∧ d x.2 = t,
+      ∏ p, q p {d p} = q x.1 {s} * q x.2 {t} := fun s t ↦ by
+    have e : (↑({d | d x.1 = s ∧ d x.2 = t} : Finset (DirectionPattern (Fin n))) :
+        Set (DirectionPattern (Fin n))) =
+        Set.univ.pi fun p ↦ if p = x.1 then {s} else if p = x.2 then {t} else .univ := by
+      ext d
+      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq, Set.mem_univ_pi]
+      refine ⟨fun h p ↦ ?_, fun h ↦ ⟨by simpa using h x.1, by simpa [hne.symm] using h x.2⟩⟩
+      split_ifs with h₁ h₂
+      exacts [h₁ ▸ h.1, h₂ ▸ h.2, trivial]
+    simp only [← Measure.pi_singleton]
+    rw [sum_measure_singleton, e, Measure.pi_pi, ← mul_prod_erase _ _ (mem_univ x.1),
+      ← mul_prod_erase _ _ (mem_erase.2 ⟨hne.symm, mem_univ x.2⟩), prod_eq_one]
+    · simp [hne.symm]
+    · intro p hp
+      simp only [mem_erase] at hp
+      simp [hp.1, hp.2.1]
+  have hval : ∀ s t, penalize (proportionalOrder G q) G.consecutiveArcs ε
+      {σ | directions σ x = (s, t)} =
+        q x.1 {s} * q x.2 {t} * if s = .headFinal ∧ t = .headInitial then ε else 1 := fun s t ↦ by
+    rw [penalize_proportionalOrder_directions hG q hx', ← hsum, sum_mul]
+    refine sum_congr rfl fun d hd ↦ ?_
+    obtain ⟨-, rfl, rfl⟩ := mem_filter.1 hd
+    rw [DirectionPattern.finalOverInitial, hx, filter_singleton]
+    split_ifs <;> simp
+  rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), inter_isHarmonic,
+    inter_isHarmonic, sdiff_isHarmonic, sdiff_isHarmonic]
+  · simp only [hval, HeadDirection.swap_headInitial, HeadDirection.swap_headFinal, reduceCtorEq,
+      and_self, and_true, and_false, ite_true, ite_false, mul_one]
+    have h₀ : q x.2 {.headFinal} * q x.2 {.headInitial} ≠ 0 := mul_ne_zero (hq _ _) (hq _ _)
+    refine Iff.trans (iff_of_eq (congrArg₂ _ ?_ ?_)) (ENNReal.mul_lt_mul_iff_right h₀
+      (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))) <;> ring
+  · intro h
+    have h₀ := measure_mono_null (inter_isHarmonic .headFinal ▸ Set.inter_subset_left) h
+    rw [hval] at h₀
+    simp [hq] at h₀
+
+/-! ### Final over final as harmony -/
+
+/-- A penalty on final over initial turns the proportional baseline into one with other
+proportions and a penalty on disharmony. The odds of head-final order are lowered by a factor for
+each dependent of the dependent and raised by one for each head of the head. -/
+theorem exists_penalize_proportionalOrder_eq (q : Fin n × Fin n → Measure HeadDirection)
+    [∀ p, IsProbabilityMeasure (q p)] {δ : ℝ≥0∞} (h₀ : δ ≠ 0) (hδ : δ ≠ ⊤) :
+    ∃ q' : Fin n × Fin n → Measure HeadDirection, (∀ p, IsProbabilityMeasure (q' p)) ∧
+      (∀ p ∈ G.arcs, q' p {.headFinal} * q p {.headInitial} * δ ^ #(G.inNeighborFinset p.1) =
+        q p {.headFinal} * q' p {.headInitial} * δ ^ #(G.outNeighborFinset p.2)) ∧
+      ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ⊤ ∧ penalize (proportionalOrder G q) G.consecutiveArcs (δ ^ 2) =
+        c • (proportionalOrder G q').withDensity
+          fun σ ↦ δ ^ #(σ.pattern.disharmonic G.consecutiveArcs) := by
+  let f : Fin n × Fin n → HeadDirection → ℝ≥0∞ := fun p s ↦
+    if p ∈ G.arcs ∧ s = .headFinal then
+      δ ^ #(G.outNeighborFinset p.2) * (δ ^ #(G.inNeighborFinset p.1))⁻¹ else 1
+  have hf₀ : ∀ p s, f p s ≠ 0 := fun p s ↦ by
+    dsimp only [f]
+    split_ifs
+    exacts [mul_ne_zero (pow_ne_zero _ h₀) (ENNReal.inv_ne_zero.2 (ENNReal.pow_ne_top hδ)),
+      one_ne_zero]
+  have hf : ∀ p s, f p s ≠ ⊤ := fun p s ↦ by
+    dsimp only [f]
+    split_ifs
+    exacts [ENNReal.mul_ne_top (ENNReal.pow_ne_top hδ) (ENNReal.inv_ne_top.2 (pow_ne_zero _ h₀)),
+      ENNReal.one_ne_top]
+  let Z : Fin n × Fin n → ℝ≥0∞ := fun p ↦ (q p).withDensity (f p) .univ
+  have hZ₀ : ∀ p, Z p ≠ 0 := fun p h ↦ by
+    have := (withDensity_apply_eq_zero' (μ := q p) (f := f p) (s := .univ) .of_discrete).1 h
+    simp [hf₀] at this
+  have hZ : ∀ p, Z p ≠ ⊤ := fun p ↦ by
+    simp only [Z, withDensity_apply _ MeasurableSet.of_discrete, Measure.restrict_univ,
+      lintegral_fintype]
+    exact ENNReal.sum_ne_top.2 fun s _ ↦ ENNReal.mul_ne_top (hf p s) (measure_ne_top _ _)
+  let q' : Fin n × Fin n → Measure HeadDirection := fun p ↦ (Z p)⁻¹ • (q p).withDensity (f p)
+  have hq' : ∀ p s, q' p {s} = (Z p)⁻¹ * (f p s * q p {s}) := fun p s ↦ by
+    rw [smul_apply, smul_eq_mul, withDensity_apply _ .of_discrete, lintegral_singleton]
+  have hP : ∀ p, IsProbabilityMeasure (q' p) := fun p ↦
+    ⟨ENNReal.inv_mul_cancel (hZ₀ p) (hZ p)⟩
+  refine ⟨q', hP, fun p hp ↦ ?_, ∏ p, Z p, prod_ne_zero_iff.2 fun p _ ↦ hZ₀ p,
+    ENNReal.prod_ne_top fun p _ ↦ hZ p, ?_⟩
+  · have : (δ ^ #(G.inNeighborFinset p.1))⁻¹ * δ ^ #(G.inNeighborFinset p.1) = 1 :=
+      ENNReal.inv_mul_cancel (pow_ne_zero _ h₀) (ENNReal.pow_ne_top hδ)
+    simp only [hq', f, hp, true_and, ite_true, reduceCtorEq, and_false, ite_false, one_mul]
+    calc _ = (Z p)⁻¹ * q p {.headFinal} * q p {.headInitial} * δ ^ #(G.outNeighborFinset p.2) *
+        ((δ ^ #(G.inNeighborFinset p.1))⁻¹ * δ ^ #(G.inNeighborFinset p.1)) := by ring
+      _ = _ := by rw [this]; ring
+  · have hdis : (proportionalOrder G q').withDensity
+        (fun σ ↦ δ ^ #(σ.pattern.disharmonic G.consecutiveArcs)) = linearize G ∘ₘ
+          (Measure.pi q').withDensity fun d : DirectionPattern (Fin n) ↦
+            δ ^ #(d.disharmonic G.consecutiveArcs) := by
+      refine linearize_comp_withDensity _
+        (f := fun d ↦ δ ^ #(d.disharmonic G.consecutiveArcs)) fun d d' h ↦
+          congrArg (δ ^ #·) (filter_congr fun y hy ↦ ?_)
+      obtain ⟨h₁, h₂⟩ := mem_product.1 (G.consecutiveArcs_subset hy)
+      rw [h _ (Digraph.mem_arcs.1 h₁), h _ (Digraph.mem_arcs.1 h₂)]
+    rw [hdis, proportionalOrder, penalize_linearize, ← Measure.comp_smul]
+    refine congrArg (linearize G ∘ₘ ·) (Measure.ext_of_singleton fun d ↦ ?_)
+    have hid : (δ ^ 2) ^ #(d.finalOverInitial G.consecutiveArcs) =
+        δ ^ #(d.disharmonic G.consecutiveArcs) * ∏ p, f p (d p) := by
+      have h := congrArg (δ ^ ·) (d.two_mul_card_finalOverInitial_add_sum G)
+      simp only [pow_add, pow_mul, ← prod_pow_eq_pow_sum] at h
+      have e : ∏ p, f p (d p) =
+          (∏ p ∈ G.arcs with d p = .headFinal, δ ^ #(G.outNeighborFinset p.2)) *
+          (∏ p ∈ G.arcs with d p = .headFinal, δ ^ #(G.inNeighborFinset p.1))⁻¹ := by
+        rw [ENNReal.prod_inv_distrib fun _ _ _ _ _ ↦ .inl (pow_ne_zero _ h₀), ← prod_mul_distrib,
+          ← prod_filter]
+        refine prod_congr ?_ fun _ _ ↦ rfl
+        ext p; simp
+      rw [e, ← mul_assoc, ← h, mul_assoc, ENNReal.mul_inv_cancel, mul_one]
+      · exact prod_ne_zero_iff.2 fun _ _ ↦ pow_ne_zero _ h₀
+      · exact ENNReal.prod_ne_top fun _ _ ↦ ENNReal.pow_ne_top hδ
+    simp only [smul_apply, smul_eq_mul, withDensity_apply _ MeasurableSet.of_discrete,
+      lintegral_singleton, Measure.pi_singleton, hq', hid, prod_mul_distrib]
+    have hc : (∏ p, Z p) * ∏ p, (Z p)⁻¹ = 1 := by
+      rw [← prod_mul_distrib]
+      exact prod_eq_one fun p _ ↦ ENNReal.mul_inv_cancel (hZ₀ p) (hZ p)
+    calc _ = ((∏ p, Z p) * ∏ p, (Z p)⁻¹) * (δ ^ #(d.disharmonic G.consecutiveArcs) *
+        (∏ p, f p (d p)) * ∏ p, q p {d p}) := by rw [hc, one_mul]
+      _ = _ := by ring
 
 -- the penalized law shows a final-over-final effect exactly when the penalty is proper
 theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
@@ -849,9 +949,9 @@ private theorem measure_triple (s : Finset (HeadDirection × HeadDirection × He
     μ (triple h m d₁ d₂ ⁻¹' s) = ∑ c ∈ s, μ (triple h m d₁ d₂ ⁻¹' {c}) :=
   (sum_measure_preimage_singleton s fun _ _ ↦ .of_discrete).symm
 
-/-- p. 411: two dependents pile up before their head more often than after it exactly if the
-penalty is proper, in a mirror-invariant law that can place their head before a higher head and
-both of them after it. -/
+-- p. 411: two dependents pile up before their head more often than after it exactly if the
+-- penalty is proper, in a mirror-invariant law that can place their head before a higher head and
+-- both of them after it
 theorem penalize_pileUp_lt_iff [IsFiniteMeasure ν]
     (hν : MeasurePreserving Arrangement.mirror ν ν)
     (h₀ : h ≠ m) (h₁ : m ≠ d₁) (h₂ : m ≠ d₂) (hd : d₁ ≠ d₂)
@@ -960,8 +1060,9 @@ private theorem freeWordOrder_singleton (σ : Arrangement (Fin n) n) :
   split_ifs with h
   · have e : (linearizations G σ.pattern : Set (Arrangement (Fin n) n)) = ↑(fellows G σ) := by
       ext τ; simp [linearizations, fellows]
-    rw [freeWordOrder, linearize_comp_singleton _ h, fairDirections_agree, e,
-      Measure.count_apply_finset, mul_comm]
+    have h' := linearize_comp_singleton (fairDirections (Fin n)) h
+    rw [fairDirections_agree, e, Measure.count_apply_finset, mul_comm] at h'
+    exact h'
   · exact linearize_comp_singleton_eq_zero _ h
 
 -- the weight of a set of orders is a polynomial in the penalty, when at most two orders have the
