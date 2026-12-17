@@ -2,7 +2,6 @@ module
 
 public import Linglib.Data.Examples.Elbourne2026
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.ArgumentStructure.ThematicRole
 public import Linglib.Core.ModelTheory.ManySorted.Simulation
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Mode
@@ -34,8 +33,8 @@ differ in their two orders](##exists_not_commute_former), a difference of scope 
 * The syntax of §2 enters through the selector features of (8) and External Merge (4a), which
   puts the bearer of `E_R` on the left as the function. Predicate Abstraction and traces are Lean
   binders; Scope Economy (7) is not represented.
-* *Agent* and *Theme* are the relations of an `ArgumentStructure.ThematicFrame`, and `CUL` is a
-  function from events to times.
+* *Agent* and *Theme* are relations between individuals and events, and `CUL` is a function from
+  events to times.
 
 ## References
 
@@ -358,41 +357,41 @@ internal argument. -/
 def localTo (near : I → E → E → Prop) (z : E) : Modifier (I → E → Prop) :=
   intersective fun t x ↦ near t x z
 
-variable {S : Type*} (F : ArgumentStructure.ThematicFrame E S) (cul : S → I)
+variable {S : Type*} (agent theme : E → S → Prop) (cul : S → I)
 
 /-- A transitive verb such as *inspect* (8) or *enter* (56d),
 `λR⟨i,it⟩.λx.λe.λt.P(e) & Theme(e)(x) & R(CUL(e))(t)`, where `CUL(e)` is the culmination of
 `e`, the last time at which it obtains. -/
 def transitive (P : S → Prop) (R : I → I → Prop) (x : E) (e : S) (t : I) : Prop :=
-  P e ∧ F.theme x e ∧ R (cul e) t
+  P e ∧ theme x e ∧ R (cul e) t
 
 /-- Little v (8), (56f), `λF⟨s,it⟩.λx.λt.∃e(F(e)(t) & Agent(e)(x))`. -/
 def littleV (G : S → I → Prop) : I → E → Prop :=
-  fun t x ↦ ∃ e, G e t ∧ F.agent x e
+  fun t x ↦ ∃ e, G e t ∧ agent x e
 
 -- (14), (20)–(21)
 theorem inverse_scope [LT I] (woman donkey : I → E → Prop) (inspection : S → Prop) (t : I) :
     atTime Quantifier.Det.some donkey (fun t x ↦ atTime Quantifier.Det.every woman
-        (littleV F (transitive F cul inspection (· < ·) x)) t) t ↔
+        (littleV agent (transitive theme cul inspection (· < ·) x)) t) t ↔
       ∃ x, donkey t x ∧ ∀ y, woman t y →
-        ∃ e, inspection e ∧ F.theme x e ∧ cul e < t ∧ F.agent y e := by
+        ∃ e, inspection e ∧ theme x e ∧ cul e < t ∧ agent y e := by
   simp only [atTime_every, atTime_some, littleV, transitive, and_assoc]
 
 -- (14), (22)–(23)
 theorem surface_scope [LT I] (woman donkey : I → E → Prop) (inspection : S → Prop) (t : I) :
     atTime Quantifier.Det.every woman (fun t y ↦ atTime Quantifier.Det.some donkey
-        (fun t x ↦ littleV F (transitive F cul inspection (· < ·) x) t y) t) t ↔
+        (fun t x ↦ littleV agent (transitive theme cul inspection (· < ·) x) t y) t) t ↔
       ∀ y, woman t y → ∃ x, donkey t x ∧
-        ∃ e, inspection e ∧ F.theme x e ∧ cul e < t ∧ F.agent y e := by
+        ∃ e, inspection e ∧ theme x e ∧ cul e < t ∧ agent y e := by
   simp only [atTime_every, atTime_some, littleV, transitive, and_assoc]
 
 -- (55)–(58): *everyone* (56a) is *every* restricted to persons.
 theorem everyone_entered_a_local_bar [LT I] (person bar : I → E → Prop)
     (near : I → E → E → Prop) (entering : S → Prop) (t : I) :
     atTime Quantifier.Det.every person (fun t x ↦ atTime Quantifier.Det.some (localTo near x bar)
-        (fun t y ↦ littleV F (transitive F cul entering (· < ·) y) t x) t) t ↔
+        (fun t y ↦ littleV agent (transitive theme cul entering (· < ·) y) t x) t) t ↔
       ∀ x, person t x → ∃ y, bar t y ∧ near t y x ∧
-        ∃ e, entering e ∧ F.theme y e ∧ cul e < t ∧ F.agent x e := by
+        ∃ e, entering e ∧ theme y e ∧ cul e < t ∧ agent x e := by
   simp only [atTime_every, atTime_some, localTo, intersective_apply, Pi.inf_apply, inf_Prop_eq,
     littleV, transitive, and_assoc, and_left_comm (a := near t _ _)]
 

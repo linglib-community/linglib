@@ -27,7 +27,7 @@ from judgments import MARK  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "Linglib" / "Data" / "VerbClasses"
-ALTERNATIONS = ROOT / "Linglib" / "Semantics" / "ArgumentStructure" / "LevinClass" / "Alternation.lean"
+ALTERNATIONS = ROOT / "Linglib" / "Data" / "VerbClasses" / "Levin1993" / "Alternation.lean"
 
 JUDGMENTS = {"acceptable", "ungrammatical", "marginal"}  # the marks the book prints
 assert JUDGMENTS <= set(MARK)
