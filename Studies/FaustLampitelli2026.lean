@@ -920,14 +920,14 @@ theorem isStrict_positions (f : Form) :
 
 -- the consonantal position of a unit has a token of an element iff its consonant has the element
 theorem exists_mem_melody_positions_iff (e : Element) (f : Form) (i : ℕ) :
-    (∃ s, s ∈ (ofForm (positions f)).melody tiers (2 * i) (.line e)) ↔ HasAt e f i := by
+    (∃ s, s ∈ (ofForm (positions f)).melody (2 * i) (.line e)) ↔ HasAt e f i := by
   rw [exists_mem_melody_line_ofForm_iff, getElem?_positions_two_mul]
   unfold HasAt
   cases f[i]? <;> simp [Has]
 
 -- the vocalic position of a unit has a root node iff its nucleus holds a vowel
 theorem mem_melody_rootNode_positions_iff (f : Form) (i : ℕ) :
-    () ∈ (ofForm (positions f)).melody tiers (2 * i + 1) .rootNode ↔
+    () ∈ (ofForm (positions f)).melody (2 * i + 1) .rootNode ↔
       ∃ u ∈ f[i]?, u.v.melody = .associated := by
   rw [mem_melody_rootNode_ofForm_iff, getElem?_positions_two_mul_add_one]
   rcases f[i]? with _ | ⟨c, n⟩
@@ -954,8 +954,8 @@ theorem elements_nucleus_fusion (f : Form) (i : ℕ) :
 
 -- fusion changes the elements of no position
 theorem exists_mem_melody_positions_fusion_iff (f : Form) (k : ℕ) (e : Element) :
-    (∃ s, s ∈ (ofForm (positions (fusion f))).melody tiers k (.line e)) ↔
-      ∃ s, s ∈ (ofForm (positions f)).melody tiers k (.line e) := by
+    (∃ s, s ∈ (ofForm (positions (fusion f))).melody k (.line e)) ↔
+      ∃ s, s ∈ (ofForm (positions f)).melody k (.line e) := by
   rw [exists_mem_melody_line_ofForm_iff, exists_mem_melody_line_ofForm_iff]
   obtain ⟨i, rfl | rfl⟩ : ∃ i, k = 2 * i ∨ k = 2 * i + 1 := ⟨k / 2, by omega⟩
   · rw [getElem?_positions_two_mul, getElem?_positions_two_mul]
@@ -977,8 +977,8 @@ def imperativeAsk : Form :=
 -- (20), (21), (27): when |A| spreads from its consonant, a nucleus has it as a head after a
 -- pharyngeal and as a dependent after a glottal; `fusion` gives the vowel a head after both
 theorem mem_melody_spread_status :
-    Status.head ∈ (spread (positions imperativePull) .A 2 3).melody tiers 3 (.line .A) ∧
-      Status.dependent ∈ (spread (positions imperativeAsk) .A 2 3).melody tiers 3 (.line .A) ∧
+    Status.head ∈ (spread (positions imperativePull) .A 2 3).melody 3 (.line .A) ∧
+      Status.dependent ∈ (spread (positions imperativeAsk) .A 2 3).melody 3 (.line .A) ∧
       ∀ f ∈ [imperativePull, imperativeAsk],
         ((positions (fusion f))[3]?.bind (·.melody)).map (·.status .A) = some .head := by
   decide +kernel

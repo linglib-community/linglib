@@ -304,18 +304,18 @@ section FeatureGeometry
 
 open Phonology.FeatureGeometry
 
-variable {N : Type}
+variable {N : Type} (node : Feature → Option N)
 
 /-- A tier of the paper as a tier of a feature geometry: the timing slots, and the feature of a
 line. -/
-def toFeatureTier : Tier → Option (N ⊕ Feature)
-  | .skeleton => none
-  | .line l => some (.inr l.feature)
+def toFeatureTier : Tier → FeatureGeometry.Tier node
+  | .skeleton => .slot
+  | .line l => .feature l.feature
 
 /-- The relabelling of the tiers of the paper: a slot loses its label, and a token of an element
 becomes the marked value of its line. -/
 def relabel : ∀ c, ElementTheory.Tiers (toElementTier c) →
-    FeatureGeometry.Tiers N Feature Bool (toFeatureTier (N := N) c)
+    FeatureGeometry.Tiers node Bool (toFeatureTier node c)
   | .skeleton, _ => PUnit.unit
   | .line l, _ => l.markedValue
 
@@ -335,7 +335,7 @@ variable [PartialOrder N] [OrderBot N] [PredOrder N] [DecidableEq N] [DecidableL
   [IsPredArchimedean N] [Fintype N] (node : Feature → Option N)
 
 private theorem dom_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
-    (ofPosition p).Dom ElementTheory.tiers.IsParent (.skeleton, i) (.line l.element, j) ↔
+    (ofPosition p).Dom (· ⋖ ·) (.skeleton, i) (.line l.element, j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
   constructor
   · intro h
@@ -350,17 +350,17 @@ private theorem dom_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
 
 private theorem dom_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).isSome)
     (p : Position) (l : Line) (i j : ℕ) :
-    (ofSpec node (spec p)).Dom (FeatureGeometry.tiers node).IsParent (none, i)
-        (some (.inr l.feature), j) ↔
+    (ofSpec node (spec p)).Dom (· ⋖ ·) (.slot, i)
+        (.feature l.feature, j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
-  have hword : (ofSpec node (spec p)).word (some (.inr l.feature)) =
+  have hword : (ofSpec node (spec p)).word (.feature l.feature) =
       (spec p l.feature).toList := by
     show (if (node l.feature).isSome then (spec p l.feature).toList else []) = _
     simp only [hnode l, ↓reduceIte]
   constructor
   · intro h
     have hi : i < 1 := h.lt_length_left (by simp)
-    have hj : j < ((ofSpec node (spec p)).word (some (.inr l.feature))).length :=
+    have hj : j < ((ofSpec node (spec p)).word (.feature l.feature)).length :=
       h.lt_length_right hi
     rw [hword] at hj
     cases hs : spec p l.feature with
@@ -370,8 +370,8 @@ private theorem dom_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).i
       exact ⟨by omega, by simpa using hj, ((spec_apply_feature p l).1 hs).2⟩
   · rintro ⟨rfl, rfl, h⟩
     have hs : spec p l.feature = some l.markedValue := (spec_apply_feature p l).2 ⟨rfl, h⟩
-    obtain ⟨q, hq, hb⟩ := (AR.mem_melody_iff_exists_dom (T := FeatureGeometry.tiers node)
-      (X := ofSpec node (spec p)) (k := 0) (j := some (.inr l.feature))).1
+    obtain ⟨q, hq, hb⟩ := (AR.mem_melody_iff_exists_dom
+      (X := ofSpec node (spec p)) (k := 0) (j := .feature l.feature)).1
       (mem_melody_ofSpec_iff.2 ⟨hnode l, hs⟩)
     rw [hword, hs] at hb
     obtain rfl : q = 0 := by
@@ -381,9 +381,9 @@ private theorem dom_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).i
 
 private theorem flatten_comapDomain_ofPosition (hnode : ∀ l : Line, (node l.feature).isSome)
     (p : Position) :
-    (((ofPosition p).flatten ElementTheory.tiers).comapDomain toElementTier).mapRange relabel =
-      ((ofSpec node (spec p)).flatten (FeatureGeometry.tiers node)).comapDomain
-        toFeatureTier := by
+    (((ofPosition p).flatten).comapDomain toElementTier).mapRange (relabel node) =
+      ((ofSpec node (spec p)).flatten).comapDomain
+        (toFeatureTier node) := by
   refine AR.ext (funext fun c ↦ ?_) fun c c' i j ↦ ?_
   · rcases c with _ | l
     · rfl
@@ -404,9 +404,8 @@ private theorem flatten_comapDomain_ofPosition (hnode : ∀ l : Line, (node l.fe
         simp [hs, hw]
   · rw [AR.link_mapRange, AR.link_comapDomain, AR.link_comapDomain, AR.link_flatten_iff,
       AR.link_flatten_iff]
-    have hroot : (FeatureGeometry.tiers node).root = none := rfl
     rcases c with _ | l <;> rcases c' with _ | l' <;>
-      simp [toElementTier, toFeatureTier, hroot, dom_ofPosition_line_iff,
+      simp [toElementTier, toFeatureTier, dom_ofPosition_line_iff,
         dom_ofSpec_feature_iff node hnode]
 
 /-- With each position linked to the tokens it dominates, the representation of elements and the
@@ -414,10 +413,10 @@ feature geometry of the marked values are the same representation on the skeleto
 in any geometry that places the features of the lines. -/
 theorem flatten_comapDomain_ofForm (hnode : ∀ l : Line, (node l.feature).isSome)
     (w : List Position) :
-    (((ElementTheory.ofForm w).flatten ElementTheory.tiers).comapDomain toElementTier).mapRange
-        relabel =
-      ((ofWord node (w.map spec)).flatten (FeatureGeometry.tiers node)).comapDomain
-        toFeatureTier := by
+    (((ElementTheory.ofForm w).flatten).comapDomain toElementTier).mapRange
+        (relabel node) =
+      ((ofWord node (w.map spec)).flatten).comapDomain
+        (toFeatureTier node) := by
   induction w with
   | nil => simp [ElementTheory.ofForm, ofWord]
   | cons p w ih =>
@@ -440,9 +439,9 @@ def mid : Position := ⟨.V, some (.headedSimplex .I ⊔ .simplex .A)⟩
 
 /-- [ɛ] followed by a position with no root node, in the geometry with a class node, with each
 slot linked to what it dominates and only the tiers of the paper kept. -/
-def flattened : AR fun c ↦ FeatureGeometry.Tiers (Fin 2) Feature Bool (toFeatureTier c) :=
-  ((Phonology.FeatureGeometry.ofWord classed ([mid, ⟨.V, none⟩].map spec)).flatten
-    (Phonology.FeatureGeometry.tiers classed)).comapDomain toFeatureTier
+def flattened : AR fun c ↦ FeatureGeometry.Tiers classed Bool (toFeatureTier classed c) :=
+  ((Phonology.FeatureGeometry.ofWord classed ([mid, ⟨.V, none⟩].map spec)).flatten).comapDomain
+    (toFeatureTier classed)
 
 -- the first slot has a line to its token on the BACK line and on the HIGH line and none on the
 -- ROUND line, and the slot with no root node has no line
@@ -457,7 +456,7 @@ theorem lines_flattened :
 theorem lines_comapDomain_eq_empty :
     (∀ c c', ((ElementTheory.ofForm [mid]).comapDomain toElementTier).lines c c' = ∅) ∧
       ∀ c c', ((Phonology.FeatureGeometry.ofWord classed ([mid].map spec)).comapDomain
-        (toFeatureTier (N := Fin 2))).lines c c' = ∅ := by
+        (toFeatureTier classed)).lines c c' = ∅ := by
   decide +kernel
 
 end KayeLowenstammVergnaud1985

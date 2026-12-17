@@ -5,6 +5,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Logic.Relator
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Cover
 public import Mathlib.Order.Preorder.Finite
 
 /-!
@@ -68,6 +69,12 @@ theorem ReflTransGen.rank_le {β : Type*} [Preorder β] {rank : α → β}
 theorem not_transGen_self_of_forall_lt {β : Type*} [Preorder β] {rank : α → β}
     (hrank : ∀ a b, r a b → rank b < rank a) (a : α) : ¬ TransGen r a a := fun ha ↦
   lt_irrefl _ (transGen_minimal (r' := (· > ·) on rank) hrank a a ha)
+
+theorem not_transGen_lt [Preorder α] (a : α) : ¬ TransGen (· < ·) a a :=
+  not_transGen_self_of_forall_lt (β := αᵒᵈ) (rank := OrderDual.toDual) (fun _ _ h ↦ h) a
+
+theorem not_transGen_covBy [Preorder α] (a : α) : ¬ TransGen (· ⋖ ·) a a :=
+  not_transGen_self_of_forall_lt (β := αᵒᵈ) (rank := OrderDual.toDual) (fun _ _ h ↦ h.lt) a
 
 /-- A path in one or more steps is a finite sequence of points, each related to the next. -/
 theorem TransGen.exists_seq (h : TransGen r a b) :

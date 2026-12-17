@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.SuccPred.Tree
 public import Linglib.Core.Relation.ReflTransGen
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
@@ -19,19 +18,16 @@ in one fibre that is transitive, and that holds of the two ends of an excursion 
 fibre whenever it holds within that fibre, therefore holds of the two ends of every path from a
 fibre to itself.
 
-The tree of a parent map, with an edge between each element and its parent, is a forest.
+The Hasse diagram of an order in which every element has a predecessor is a forest.
 
 `[UPSTREAM]` candidate for `Mathlib/Combinatorics/SimpleGraph/Acyclic.lean`.
-
-## Main definitions
-
-* `ParentTree.graph`: the graph with an edge between each element of a rooted tree and its parent.
 
 ## Main results
 
 * `SimpleGraph.IsAcyclic.rel_of_transGen`: induction along paths over a forest that return to the
   fibre they start from.
-* `ParentTree.isAcyclic_graph`: the graph of a rooted tree is a forest.
+* `SimpleGraph.isAcyclic_hasse_of_predOrder`: the Hasse diagram of an order with predecessors is a
+  forest.
 -/
 
 @[expose] public section
@@ -46,7 +42,7 @@ variable {V α : Type*} {G : SimpleGraph V}
 every path along `r` from a fibre to itself, if it holds of each step of `r` within a fibre and
 of the ends of each excursion `a, b, …, c, d` to an adjacent fibre whose middle part satisfies
 it. -/
-theorem IsAcyclic.rel_of_transGen 
+theorem IsAcyclic.rel_of_transGen
     (hG : G.IsAcyclic) {f : α → V} {r s : α → α → Prop}
     (hr : ∀ ⦃a b⦄, r a b → f a = f b ∧ s a b ∨ G.Adj (f a) (f b))
     (trans : ∀ ⦃a b c⦄, f a = f b → f b = f c → s a b → s b c → s a c)
@@ -98,36 +94,21 @@ theorem IsAcyclic.rel_of_transGen
       (IH hkm (by omega) (by omega) (by omega) h₁.symm) (hu m (by omega)))
     (IH (by omega) (by omega) le_rfl (by omega) (h₂.trans hk))
 
+/-- The Hasse diagram of an order in which every element has a predecessor is a forest: without the
+edge from `a` up to `b`, the elements above `b` are cut off from the rest. -/
+theorem isAcyclic_hasse_of_predOrder (α : Type*) [PartialOrder α] [PredOrder α] :
+    (hasse α).IsAcyclic := by
+  refine isAcyclic_iff_forall_adj_isBridge.2 fun a b hab ↦ ?_
+  wlog h : a ⋖ b generalizing a b
+  · exact Sym2.eq_swap ▸ this b a hab.symm (hab.resolve_left h)
+  refine isBridge_iff.2 fun ⟨w⟩ ↦ ?_
+  obtain ⟨⟨⟨u, v⟩, huv⟩, -, hu, hv⟩ := w.exists_boundary_dart (Set.Ici b)ᶜ h.lt.not_ge (by simp)
+  simp only [Set.mem_compl_iff, Set.mem_Ici, not_not] at hu hv
+  obtain ⟨huv, he⟩ := deleteEdges_adj.1 huv
+  obtain huv | huv := hasse_adj.1 huv
+  · obtain rfl | hlt := hv.eq_or_lt
+    · exact he (by rw [← h.pred_eq, ← huv.pred_eq]; rfl)
+    · exact hu ((Order.le_pred_of_lt hlt).trans_eq huv.pred_eq)
+  · exact hu (hv.trans huv.le)
+
 end SimpleGraph
-
-namespace ParentTree
-
-variable {α : Type*} (t : ParentTree α) {a b : α}
-
-/-- The graph of a rooted tree, with an edge between each element and its parent. -/
-def graph : SimpleGraph α := .fromRel fun a b ↦ t.parent a = b
-
-@[simp] theorem graph_adj : t.graph.Adj a b ↔ a ≠ b ∧ (t.parent a = b ∨ t.parent b = a) := .rfl
-
-/-- The graph of a rooted tree is a forest: without the edge from `a` to its parent, the elements
-below `a` are cut off from the rest. -/
-theorem isAcyclic_graph : t.graph.IsAcyclic := by
-  refine SimpleGraph.isAcyclic_iff_forall_adj_isBridge.2 fun a b h ↦ ?_
-  wlog hab : t.parent a = b generalizing a b
-  · exact Sym2.eq_swap ▸ this b a h.symm ((t.graph_adj.1 h).2.resolve_left hab)
-  subst hab
-  have ha : a ≠ t.root := fun ha ↦ h.ne (by rw [ha, t.parent_root])
-  rw [SimpleGraph.isBridge_iff]
-  rintro ⟨p⟩
-  suffices ∀ {b c} (_ : (t.graph.deleteEdges {s(a, t.parent a)}).Walk b c),
-      t.toPartialOrder.le a b → t.toPartialOrder.le a c from
-    t.not_le_parent ha (this p ⟨0, rfl⟩)
-  intro b c p hb
-  induction p with
-  | nil => exact hb
-  | @cons b c _ hbc _ ih =>
-    obtain ⟨⟨-, rfl | rfl⟩, he⟩ := SimpleGraph.deleteEdges_adj.1 hbc
-    · exact ih ((t.le_iff_eq_or_le_parent.1 hb).resolve_left fun h ↦ he (by simp [h]))
-    · exact ih (t.le_iff_eq_or_le_parent.2 (.inr hb))
-
-end ParentTree

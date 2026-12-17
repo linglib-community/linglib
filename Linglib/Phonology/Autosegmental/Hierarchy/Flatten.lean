@@ -13,13 +13,12 @@ public import Linglib.Phonology.Autosegmental.Hierarchy.Basic
 
 In a representation along a tree of tiers, a slot dominates the tokens that descending lines
 lead to. The flattening of a representation has the same words, a line from each slot to every
-token the slot dominates, and no other line. Its tiers form a star: every tier hangs from the
-slots.
+token the slot dominates, and no other line. Its lines pass over the tiers between, so dominance in
+the flattening descends along the order of the tiers and not only along covering tiers.
 
-Flattening does not change what a slot dominates, so the melody of a slot is the same before and
-after, and flattening twice is flattening once. It commutes with concatenation. When each token
-has at most one line to each lower tier, flattening preserves the No-Crossing Constraint, since
-the lines of the flattening are composites of the lines it replaces.
+Flattening does not change what a slot dominates, and it commutes with concatenation. When each
+token has at most one line to each lower tier, flattening preserves the No-Crossing Constraint,
+since the lines of the flattening are composites of the lines it replaces.
 
 Flattening is how an intermediate tier is contracted: after it, `AR.comapDomain` can drop the
 tier without losing the lines that ran through it.
@@ -31,7 +30,7 @@ tier without losing the lines that ran through it.
 
 ## Main results
 
-* `AR.melody_flatten`: flattening preserves the melody of each slot.
+* `AR.dom_flatten`: flattening preserves what each slot dominates.
 * `AR.NoCrossing.flatten`: flattening a functional representation preserves the No-Crossing
   Constraint.
 -/
@@ -40,20 +39,21 @@ tier without losing the lines that ran through it.
 
 namespace Autosegmental.AR
 
-variable {ι : Type*} {τ : ι → Type*} [Fintype ι] [DecidableEq ι] (T : ParentTree ι)
+variable {ι : Type*} {τ : ι → Type*} [PartialOrder ι] [OrderBot ι] [Fintype ι] [DecidableEq ι]
+  [DecidableRel ((· ⋖ ·) : ι → ι → Prop)]
   (X Y : AR τ) {i j : ι} {k p q : ℕ}
 
 /-- The flattening of a representation: each slot has a line to every token it dominates, and
 there is no other line. -/
-def flatten : AR τ := fromRel X.word fun i j p q ↦ i = T.root ∧ X.Dom T.IsParent (T.root, p) (j, q)
+def flatten : AR τ := fromRel X.word fun i j p q ↦ i = ⊥ ∧ X.Dom (· ⋖ ·) (⊥, p) (j, q)
 
-@[simp] theorem word_flatten : (X.flatten T).word = X.word := rfl
+@[simp] theorem word_flatten : X.flatten.word = X.word := rfl
 
-variable {T X}
+variable {X}
 
-theorem link_flatten_iff : (X.flatten T).Link i j p q ↔
-    i ≠ j ∧ (i = T.root ∧ X.Dom T.IsParent (T.root, p) (j, q) ∨
-      j = T.root ∧ X.Dom T.IsParent (T.root, q) (i, p)) := by
+theorem link_flatten_iff : X.flatten.Link i j p q ↔
+    i ≠ j ∧ (i = ⊥ ∧ X.Dom (· ⋖ ·) (⊥, p) (j, q) ∨
+      j = ⊥ ∧ X.Dom (· ⋖ ·) (⊥, q) (i, p)) := by
   rw [flatten, link_fromRel]
   refine and_congr_right fun hij ↦ ⟨fun h ↦ h.2.2, fun h ↦ ?_⟩
   rcases h with ⟨rfl, hd⟩ | ⟨rfl, hd⟩
@@ -64,88 +64,84 @@ theorem link_flatten_iff : (X.flatten T).Link i j p q ↔
 
 /-- In a flattening, a slot has a line to a token of another tier if and only if it dominates
 the token. -/
-theorem link_flatten (hj : j ≠ T.root) :
-    (X.flatten T).Link T.root j k q ↔ X.Dom T.IsParent (T.root, k) (j, q) := by
+theorem link_flatten (hj : j ≠ ⊥) :
+    X.flatten.Link ⊥ j k q ↔ X.Dom (· ⋖ ·) (⊥, k) (j, q) := by
   rw [link_flatten_iff]
   exact ⟨fun h ↦ h.2.elim (·.2) fun h' ↦ absurd h'.1 hj, fun h ↦ ⟨Ne.symm hj, .inl ⟨rfl, h⟩⟩⟩
 
-/-- A slot dominates in the flattening what it dominates in the representation. -/
-@[simp] theorem dom_flatten :
-    (X.flatten T).Dom (ParentTree.star T.root).IsParent (T.root, k) (j, q) ↔
-      X.Dom T.IsParent (T.root, k) (j, q) := by
-  by_cases hj : j = T.root
-  · subst hj
-    exact (dom_root_root_iff (T := .star T.root)).trans dom_root_root_iff.symm
-  · refine (dom_root_iff_exists_link (T := .star T.root) hj).trans ?_
-    simp only [ParentTree.star_parent, link_flatten hj]
-    exact ⟨fun ⟨p, hp, h⟩ ↦ (dom_root_root_iff (T := .star T.root)).1 hp ▸ h,
-      fun h ↦ ⟨k, .refl, h⟩⟩
+/-- A slot dominates in the flattening what it dominates in the representation, although the lines
+that lead to a token of the flattening pass over the tiers between. -/
+theorem dom_flatten :
+    X.flatten.Dom (· < ·) (⊥, k) (j, q) ↔ X.Dom (· ⋖ ·) (⊥, k) (j, q) := by
+  constructor
+  · intro h
+    obtain he | ⟨⟨i, p⟩, hd, hlt, hl⟩ := h.cases_tail
+    · exact he ▸ .refl
+    obtain ⟨-, ⟨rfl, hl⟩ | ⟨rfl, -⟩⟩ := link_flatten_iff.1 hl
+    · exact Dom.eq_of_fst_eq Relation.not_transGen_lt hd rfl ▸ hl
+    · exact absurd hlt not_lt_bot
+  · intro h
+    obtain rfl | hj := eq_or_ne j ⊥
+    · exact dom_root_root_iff.1 h ▸ .refl
+    · exact .single ⟨bot_lt_iff_ne_bot.2 hj, (link_flatten hj).2 h⟩
 
-/-- The melody of a slot in the flattening is its melody in the representation. -/
-@[simp] theorem melody_flatten (k : ℕ) (j : ι) :
-    (X.flatten T).melody (.star T.root) k j = X.melody T k j := by
-  simp only [melody, word_flatten]
-  exact congrArg _ (List.filter_congr fun x _ ↦ decide_eq_decide.2 dom_flatten)
-
-/-- Flattening twice is flattening once. -/
-theorem flatten_flatten : (X.flatten T).flatten (.star T.root) = X.flatten T :=
-  AR.ext rfl fun i j p q ↦ by
-    simp only [link_flatten_iff, ParentTree.star_root, dom_flatten]
-
-omit [Fintype ι] in
+omit [Fintype ι] [DecidableRel ((· ⋖ ·) : ι → ι → Prop)] in
 /-- What a slot dominates on a tier is the composite of the lines on the way down to it, so in a
 functional representation that obeys the No-Crossing Constraint it is a chain. -/
-theorem IsFunctional.isChain_dom (hf : X.IsFunctional T) (h : X.NoCrossing) (j : ι) :
-    IsChain (· ≤ ·) {(k, q) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (j, q)} := by
-  obtain ⟨n, hn⟩ := T.exists_iterate_eq_root j
+theorem IsFunctional.isChain_dom [PredOrder ι] [IsPredArchimedean ι]
+    (hf : X.IsFunctional) (h : X.NoCrossing) (j : ι) :
+    IsChain (· ≤ ·) {(k, q) : ℕ × ℕ | X.Dom (· ⋖ ·) (⊥, k) (j, q)} := by
+  obtain ⟨n, hn⟩ := (bot_le (a := j)).exists_pred_iterate
   induction n generalizing j with
   | zero =>
-    obtain rfl : j = T.root := hn
+    obtain rfl : j = ⊥ := hn
     rintro ⟨k, q⟩ hq ⟨k', q'⟩ hq' -
     obtain rfl := dom_root_root_iff.1 hq
     obtain rfl := dom_root_root_iff.1 hq'
     exact (le_total q q').imp (fun h ↦ ⟨h, h⟩) fun h ↦ ⟨h, h⟩
   | succ n ih =>
-    by_cases hj : j = T.root
-    · exact hj ▸ ih _ (T.iterate_root n)
-    · have hcomp : {(k, q) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (j, q)} =
-          SetRel.comp {(k, p) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (T.parent j, p)}
-            (X.lines (T.parent j) j) := Set.ext fun ⟨_, _⟩ ↦ dom_root_iff_exists_link hj
+    by_cases hj : j = ⊥
+    · exact hj ▸ ih _ (Function.iterate_fixed Order.pred_bot n)
+    · have hcomp : {(k, q) : ℕ × ℕ | X.Dom (· ⋖ ·) (⊥, k) (j, q)} =
+          SetRel.comp {(k, p) : ℕ × ℕ | X.Dom (· ⋖ ·) (⊥, k) (Order.pred j, p)}
+            (X.lines (Order.pred j) j) := Set.ext fun ⟨_, _⟩ ↦ dom_root_iff_exists_link hj
       rw [hcomp]
-      exact (ih _ hn).relComp (h _ _) (.inr fun _ _ _ hl hl' ↦ hf hj hl hl')
+      exact (ih _ hn).relComp (h _ _)
+        (.inr fun _ _ _ hl hl' ↦ hf (Order.pred_covBy_of_ne_bot hj) hl hl')
 
 /-- Flattening a functional representation crosses no lines that did not cross. -/
-theorem NoCrossing.flatten (h : X.NoCrossing) (hf : X.IsFunctional T) :
-    (X.flatten T).NoCrossing := by
-  have root (j : ι) : IsChain (· ≤ ·) ((X.flatten T).lines T.root j : Set (ℕ × ℕ)) := by
-    by_cases hj : j = T.root
+theorem NoCrossing.flatten [PredOrder ι] [IsPredArchimedean ι]
+    (h : X.NoCrossing) (hf : X.IsFunctional) :
+    X.flatten.NoCrossing := by
+  have root (j : ι) : IsChain (· ≤ ·) (X.flatten.lines ⊥ j : Set (ℕ × ℕ)) := by
+    by_cases hj : j = ⊥
     · exact hj ▸ isChain_lines_self _ _
     · exact (hf.isChain_dom h j).mono fun ⟨_, _⟩ hl ↦ (link_flatten hj).1 hl
   intro i j
-  by_cases hi : i = T.root
+  by_cases hi : i = ⊥
   · exact hi ▸ root j
-  by_cases hj : j = T.root
+  by_cases hj : j = ⊥
   · exact hj ▸ isChain_lines_comm.1 (root i)
   · rintro ⟨_, _⟩ hl
     exact absurd (link_flatten_iff.1 hl).2 (by simp [hi, hj])
 
-variable (T X)
+variable (X)
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem dom_root_mul : (X * Y).Dom T.IsParent (T.root, k) (j, q) ↔
-    k < (X.word T.root).length ∧ X.Dom T.IsParent (T.root, k) (j, q) ∨
-      (X.word T.root).length ≤ k ∧ (X.word j).length ≤ q ∧
-        Y.Dom T.IsParent (T.root, k - (X.word T.root).length) (j, q - (X.word j).length) := by
-  by_cases hk : k < (X.word T.root).length
-  · simp [hk, dom_mul_left X Y (v := (T.root, k)) hk]
+omit [Fintype ι] [DecidableEq ι] [DecidableRel ((· ⋖ ·) : ι → ι → Prop)] in
+theorem dom_root_mul : (X * Y).Dom (· ⋖ ·) (⊥, k) (j, q) ↔
+    k < (X.word ⊥).length ∧ X.Dom (· ⋖ ·) (⊥, k) (j, q) ∨
+      (X.word ⊥).length ≤ k ∧ (X.word j).length ≤ q ∧
+        Y.Dom (· ⋖ ·) (⊥, k - (X.word ⊥).length) (j, q - (X.word j).length) := by
+  by_cases hk : k < (X.word ⊥).length
+  · simp [hk, dom_mul_left X Y (v := (⊥, k)) hk]
   · obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le (not_lt.1 hk)
     simp [dom_root_mul_right_iff X Y]
 
-@[simp] theorem flatten_one : (1 : AR τ).flatten T = 1 :=
+@[simp] theorem flatten_one : (1 : AR τ).flatten = 1 :=
   AR.ext rfl fun i j p q ↦ by simp [flatten, link_fromRel]
 
 /-- Flattening commutes with concatenation. -/
-theorem flatten_mul : (X * Y).flatten T = X.flatten T * Y.flatten T := by
+theorem flatten_mul : (X * Y).flatten = X.flatten * Y.flatten := by
   refine AR.ext rfl fun i j p q ↦ ?_
   simp only [link_mul, link_flatten_iff, dom_root_mul, word_flatten]
   constructor
@@ -162,10 +158,10 @@ theorem flatten_mul : (X * Y).flatten T = X.flatten T * Y.flatten T := by
 
 /-- `AR.flatten` as a monoid homomorphism. -/
 def flattenHom : AR τ →* AR τ where
-  toFun X := X.flatten T
-  map_one' := flatten_one T
-  map_mul' := flatten_mul T
+  toFun X := X.flatten
+  map_one' := flatten_one
+  map_mul' := flatten_mul
 
-@[simp] theorem flattenHom_apply : flattenHom T X = X.flatten T := rfl
+@[simp] theorem flattenHom_apply : flattenHom X = X.flatten := rfl
 
 end Autosegmental.AR

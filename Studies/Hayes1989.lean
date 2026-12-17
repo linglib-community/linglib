@@ -170,7 +170,7 @@ theorem not_canLengthen_of_lt_coda (hc : X.Link .mora .segment n c) (hn : n < m)
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
     (.mora, m) .refl (.mora, n) c (by simp)
     (.single ⟨(by decide : MoraicTier.mora < .segment), hc⟩)
-  exact absurd (this.2 ((AR.precedes_iff_lt MoraicTier.not_transGen_lt).2 hn)) (not_le.2 hvc)
+  exact absurd (this.2 ((AR.precedes_iff_lt Relation.not_transGen_lt).2 hn)) (not_le.2 hvc)
 
 /-- A stranded mora of a syllable with an onset cannot lengthen the onset or anything before it. The
 mora is open to the preceding vowel only when it has left the syllable. -/

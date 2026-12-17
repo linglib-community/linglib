@@ -102,30 +102,33 @@ def Tier.parent : Tier → Tier
   | .line _ => .rootNode
   | _ => .skeleton
 
-/-- The tree of tiers, with the skeleton as its root. -/
-def tiers : ParentTree Tier :=
-  .ofIterate Tier.parent .skeleton 2 (by rintro (_ | _ | _) <;> rfl)
+theorem Tier.isParentMap_parent : Function.IsParentMap Tier.parent .skeleton :=
+  .of_iterate_eq 2 (by rintro (_ | _ | _) <;> rfl)
 
-@[simp] theorem tiers_root : tiers.root = .skeleton := rfl
+/-- A tier precedes those that stand below it, the skeleton being the least. -/
+instance : PartialOrder Tier := Tier.isParentMap_parent.toPartialOrder
 
-@[simp] theorem tiers_parent (t : Tier) : tiers.parent t = t.parent := rfl
+instance : DecidableLE Tier := Tier.isParentMap_parent.decidableLE
 
-theorem iterate_parent_ne_line {t : Tier} (ht : ∀ e, t ≠ .line e) :
-    ∀ (n : ℕ) (e : Element), Tier.parent^[n] t ≠ .line e
-  | 0, e => ht e
-  | n + 1, e => by
-    rw [Function.iterate_succ_apply]
-    exact iterate_parent_ne_line (by cases t <;> simp [Tier.parent]) n e
+instance : DecidableLT Tier := decidableLTOfDecidableLE
 
-/-- A tier lies at or below the line of `e` in the tree of tiers if and only if it is that line. -/
-theorem tiers_le_line_iff {e : Element} {t : Tier} :
-    tiers.toPartialOrder.le (.line e) t ↔ t = .line e := by
-  refine ⟨fun ⟨n, hn⟩ ↦ ?_, fun h ↦ h ▸ ⟨0, rfl⟩⟩
-  cases n with
-  | zero => exact hn
-  | succ n =>
-    rw [tiers, ParentTree.ofIterate, Function.iterate_succ_apply] at hn
-    exact absurd hn (iterate_parent_ne_line (by cases t <;> simp [Tier.parent]) n e)
+instance : OrderBot Tier := Tier.isParentMap_parent.toOrderBot
+
+instance : PredOrder Tier := Tier.isParentMap_parent.toPredOrder
+
+instance : IsPredArchimedean Tier := Tier.isParentMap_parent.isPredArchimedean
+
+@[simp] theorem Tier.bot_eq : (⊥ : Tier) = .skeleton := rfl
+
+@[simp] theorem Tier.pred_eq (t : Tier) : Order.pred t = t.parent := rfl
+
+/-- The tier above a tier other than the skeleton covers it. -/
+theorem Tier.parent_covBy {t : Tier} (ht : t ≠ .skeleton) : t.parent ⋖ t :=
+  Order.pred_covBy_of_ne_bot ht
+
+/-- The only tier at or below the line of an element is that line. -/
+theorem Tier.line_le_iff {e : Element} {t : Tier} : Tier.line e ≤ t ↔ t = .line e := by
+  decide +revert
 
 /-- The alphabet of each tier: slots on the skeleton, a single symbol on the tier of root nodes, and
 head or dependent on each line. -/
@@ -222,10 +225,10 @@ theorem link_ofPosition_parent_iff {t : Tier} (ht : t ≠ .skeleton) :
 
 /-- The slot of a position dominates its token on each tier that has one. -/
 theorem dom_ofPosition {t : Tier} (h : p.word t ≠ []) :
-    (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (t, 0) := by
+    (ofPosition p).Dom (· ⋖ ·) (.skeleton, 0) (t, 0) := by
   have hroot (hr : p.word .rootNode ≠ []) :
-      (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (.rootNode, 0) :=
-    .single ⟨⟨rfl, by decide⟩, (link_ofPosition_parent_iff (by decide)).2 hr⟩
+      (ofPosition p).Dom (· ⋖ ·) (.skeleton, 0) (.rootNode, 0) :=
+    .single ⟨Tier.parent_covBy (by decide), (link_ofPosition_parent_iff (by decide)).2 hr⟩
   cases t with
   | skeleton => exact .refl
   | rootNode => exact hroot h
@@ -234,15 +237,15 @@ theorem dom_ofPosition {t : Tier} (h : p.word t ≠ []) :
       obtain ⟨m, hm, -⟩ := Position.word_line_ne_nil_iff.1 h
       exact Position.word_rootNode_ne_nil_iff.2 (by simp [Option.mem_def.1 hm])
     exact (hroot hr).tail
-      ⟨⟨rfl, by simp⟩, (link_ofPosition_parent_iff (by simp)).2 h⟩
+      ⟨Tier.parent_covBy (by simp), (link_ofPosition_parent_iff (by simp)).2 h⟩
 
 /-- The melody of a position on a tier is the list of its tokens on that tier. -/
 theorem melody_ofPosition (p : Position) (t : Tier) :
-    (ofPosition p).melody tiers 0 t = p.word t := by
+    (ofPosition p).melody 0 t = p.word t := by
   have hlen := p.length_word_le_one t
   rcases hw : p.word t with _ | ⟨c, _ | ⟨d, l⟩⟩
   · simp [AR.melody, hw]
-  · have hd : (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (t, 0) :=
+  · have hd : (ofPosition p).Dom (· ⋖ ·) (.skeleton, 0) (t, 0) :=
       dom_ofPosition (by simp [hw])
     simp [AR.melody, hw, hd]
   · simp [hw] at hlen
@@ -250,18 +253,18 @@ theorem melody_ofPosition (p : Position) (t : Tier) :
 /-- The melody of position `k` of a form on a tier is the list of tokens of that position on the
 tier. -/
 theorem melody_ofForm (hk : k < w.length) (t : Tier) :
-    (ofForm w).melody tiers k t = w[k].word t :=
-  (AR.melody_prod_map tiers ofPosition (fun _ ↦ rfl) hk).trans (melody_ofPosition _ _)
+    (ofForm w).melody k t = w[k].word t :=
+  (AR.melody_prod_map ofPosition (fun _ ↦ rfl) hk).trans (melody_ofPosition _ _)
 
 theorem mem_melody_ofForm_iff {t : Tier} {b : Tiers t} :
-    b ∈ (ofForm w).melody tiers k t ↔ ∃ hk : k < w.length, b ∈ w[k].word t :=
-  (AR.mem_melody_prod_map tiers ofPosition fun _ ↦ rfl).trans
+    b ∈ (ofForm w).melody k t ↔ ∃ hk : k < w.length, b ∈ w[k].word t :=
+  (AR.mem_melody_prod_map ofPosition fun _ ↦ rfl).trans
     (exists_congr fun _ ↦ by rw [melody_ofPosition])
 
 /-- The melody of position `k` of a form contains a root node if and only if the position has one.
 -/
 theorem mem_melody_rootNode_ofForm_iff :
-    () ∈ (ofForm w).melody tiers k .rootNode ↔ ∃ p ∈ w[k]?, p.melody.isSome := by
+    () ∈ (ofForm w).melody k .rootNode ↔ ∃ p ∈ w[k]?, p.melody.isSome := by
   refine (mem_melody_ofForm_iff (t := .rootNode) (b := ())).trans ?_
   simp only [List.getElem?_eq_some_iff, Option.mem_def]
   constructor
@@ -273,7 +276,7 @@ theorem mem_melody_rootNode_ofForm_iff :
 /-- The melody of position `k` of a form contains a token of the element `e` if and only if the
 expression of the position contains `e`. -/
 theorem exists_mem_melody_line_ofForm_iff :
-    (∃ s, s ∈ (ofForm w).melody tiers k (.line e)) ↔
+    (∃ s, s ∈ (ofForm w).melody k (.line e)) ↔
       ∃ p ∈ w[k]?, ∃ m ∈ p.melody, e ∈ m.elements := by
   refine (exists_congr fun s ↦ mem_melody_ofForm_iff (t := .line e) (b := s)).trans ?_
   simp only [List.getElem?_eq_some_iff, Option.mem_def]
@@ -289,7 +292,7 @@ theorem exists_mem_melody_line_ofForm_iff :
 position `n`: the root node of `n` is linked to the token of `e` at `m` and delinked from its own
 token of `e`. -/
 def spread (w : List Position) (e : Element) (m n : ℕ) : AR Tiers :=
-  AR.spreadTier ofPosition w (tiers.parent (.line e)) (.line e) m n
+  AR.spreadTier ofPosition w .rootNode (.line e) m n
 
 /-- The lines of `spread w e m n` do not cross if and only if no position strictly between `m` and
 `n` has `e`. -/
@@ -297,13 +300,14 @@ theorem noCrossing_spread_iff (hm : m < w.length) (hn : n < w.length)
     (he : ∃ m₁ ∈ w[m].melody, e ∈ m₁.elements) (hr : w[n].melody.isSome) :
     (spread w e m n).NoCrossing ↔
       ∀ k (hk : k < w.length), k ∈ Set.uIoo m n → ∀ m' ∈ w[k].melody, e ∉ m'.elements := by
-  refine (AR.noCrossing_spreadTier_iff (g₀ := ofPosition) (j := .line e)
-    (tiers.parent_ne (by simp)) (fun p ↦ p.length_word_le_one (tiers.parent (.line e)))
+  refine (AR.noCrossing_spreadTier_iff (g₀ := ofPosition) (i := .rootNode) (j := .line e)
+    (by simp) (fun p ↦ p.length_word_le_one .rootNode)
     (fun p ↦ p.length_word_le_one (.line e)) hm hn
     (Position.word_line_ne_nil_iff.2 he) (Position.word_rootNode_ne_nil_iff.2 hr)
     (noCrossing_ofForm w)).trans ?_
   refine forall₃_congr fun k hk _ ↦ ?_
-  rw [tiers_parent, link_ofPosition_parent_iff (by simp), not_not]
+  refine (not_congr (link_ofPosition_parent_iff (t := .line e) (by simp))).trans ?_
+  rw [not_not]
   refine ⟨fun h m' hm' he' ↦ Position.word_line_ne_nil_iff.2 ⟨m', hm', he'⟩ h, fun h ↦ ?_⟩
   by_contra hne
   obtain ⟨m', hm', he'⟩ := Position.word_line_ne_nil_iff.1 hne
@@ -314,21 +318,21 @@ position `n` has `e` with the status that `e` has at `m`. -/
 theorem mem_melody_spread_iff (hm : m < w.length) (hn : n < w.length) {m₁ m₂ : MR}
     (h₁ : w[m].melody = some m₁) (he : e ∈ m₁.elements) (h₂ : w[n].melody = some m₂)
     {t : Tier} {b : Tiers t} :
-    b ∈ (spread w e m n).melody tiers k t ↔
-      b ∈ (ofForm (w.set n ⟨w[n].slot, some (m₂.adopt m₁ e)⟩)).melody tiers k t := by
+    b ∈ (spread w e m n).melody k t ↔
+      b ∈ (ofForm (w.set n ⟨w[n].slot, some (m₂.adopt m₁ e)⟩)).melody k t := by
   refine AR.mem_melody_spreadTier_iff ofPosition (by simp)
     (fun p t ↦ p.length_word_le_one t) (fun _ ↦ rfl) ?_ hm hn ?_ ?_ ?_ ?_
   · intro p t ht
-    rw [tiers_parent, link_ofPosition_parent_iff (by simpa using ht), word_ofPosition]
+    rw [Tier.pred_eq, link_ofPosition_parent_iff (by simpa using ht), word_ofPosition]
   · exact Position.word_line_ne_nil_iff.2 ⟨m₁, h₁, he⟩
   · exact Position.word_rootNode_ne_nil_iff.2 (by simp [h₂])
   · intro t ht
-    obtain rfl := tiers_le_line_iff.1 ht
+    obtain rfl := Tier.line_le_iff.1 ht
     simp [Position.word, h₁, he, MR.mem_elements_adopt, MR.status_adopt_self]
   · rintro (_ | _ | e') ht
     · rfl
     · simp [Position.word, h₂]
-    · have hne : e' ≠ e := fun h ↦ ht (tiers_le_line_iff.2 (h ▸ rfl))
+    · have hne : e' ≠ e := fun h ↦ ht (Tier.line_le_iff.2 (h ▸ rfl))
       simp [Position.word, h₂, MR.mem_elements_adopt, hne, MR.status_adopt_of_ne _ _ hne]
 
 /-- If positions `m` and `n` both have `e`, then after `e` spreads from `m` to `n` each position has
@@ -336,8 +340,8 @@ tokens of the same elements as before. -/
 theorem exists_mem_melody_spread_iff (hm : m < w.length) (hn : n < w.length) {m₁ m₂ : MR}
     (h₁ : w[m].melody = some m₁) (he : e ∈ m₁.elements) (h₂ : w[n].melody = some m₂)
     (he' : e ∈ m₂.elements) {e' : Element} :
-    (∃ s, s ∈ (spread w e m n).melody tiers k (.line e')) ↔
-      ∃ s, s ∈ (ofForm w).melody tiers k (.line e') := by
+    (∃ s, s ∈ (spread w e m n).melody k (.line e')) ↔
+      ∃ s, s ∈ (ofForm w).melody k (.line e') := by
   rw [exists_congr fun s ↦ mem_melody_spread_iff (t := .line e') (b := s) hm hn h₁ he h₂,
     exists_mem_melody_line_ofForm_iff, exists_mem_melody_line_ofForm_iff]
   by_cases hk : n = k
@@ -350,7 +354,7 @@ theorem exists_mem_melody_spread_iff (hm : m < w.length) (hn : n < w.length) {m�
 /-- After `e` spreads from `m` to `n`, position `n` has `e` with the status that `e` has at `m`. -/
 theorem mem_melody_spread_self_iff (hm : m < w.length) (hn : n < w.length) {m₁ m₂ : MR}
     (h₁ : w[m].melody = some m₁) (he : e ∈ m₁.elements) (h₂ : w[n].melody = some m₂) :
-    s ∈ (spread w e m n).melody tiers n (.line e) ↔ s = m₁.status e := by
+    s ∈ (spread w e m n).melody n (.line e) ↔ s = m₁.status e := by
   rw [mem_melody_spread_iff hm hn h₁ he h₂, mem_melody_ofForm_iff]
   simp [hn, Position.word, MR.mem_elements_adopt, MR.status_adopt_self]
 

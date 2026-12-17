@@ -89,10 +89,6 @@ theorem Dom.lt_length_left (h : X.Dom below v w) (hne : v ≠ w) :
   obtain rfl | ⟨_, hc, -⟩ := h.cases_head
   exacts [absurd rfl hne, hc.2.lt_left]
 
-/-- What a token dominates lies on its tier or below it. -/
-theorem Dom.reflTransGen_fst (hd : X.Dom below v w) : ReflTransGen below v.1 w.1 :=
-  ReflTransGen.lift Prod.fst (fun _ _ hc ↦ hc.1) _ _ hd
-
 theorem Dom.eq_of_fst_eq (h : ∀ i, ¬ TransGen below i i) (hd : X.Dom below v w)
     (he : v.1 = w.1) : v = w := by
   obtain hd | hd := reflTransGen_iff_eq_or_transGen.1 hd

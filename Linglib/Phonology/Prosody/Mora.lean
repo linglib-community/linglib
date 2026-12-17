@@ -93,10 +93,6 @@ instance : PartialOrder MoraicTier :=
 instance : DecidableLT MoraicTier := fun i j ↦
   inferInstanceAs (Decidable (i.ctorIdx < j.ctorIdx))
 
-theorem MoraicTier.not_transGen_lt (i : MoraicTier) : ¬ Relation.TransGen (· < ·) i i := by
-  rw [Relation.transGen_eq_self]
-  exact lt_irrefl i
-
 /-- The labels of a tier: a segment is labelled, a syllable and a mora are not. -/
 abbrev MoraicTier.Label (α : Type u) : MoraicTier → Type u
   | .syllable | .mora => PUnit
@@ -263,7 +259,7 @@ theorem precedes_syllable_mora_iff : X.Precedes (· < ·) (.syllable, s) (.mora,
 
 variable (X) in
 /-- The prosodic structure of a moraic form. -/
-abbrev toStructure : Structure (Σ i, Label α i) := AR.toStructure X MoraicTier.not_transGen_lt
+abbrev toStructure : Structure (Σ i, Label α i) := AR.toStructure X Relation.not_transGen_lt
 
 variable (hm : m < (X.word .mora).length) (hi : i < (X.word .segment).length)
 include hm hi

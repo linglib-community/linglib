@@ -11,15 +11,19 @@ public import Mathlib.Data.List.Iterate
 public import Mathlib.Order.SuccPred.Archimedean
 
 /-!
-# Rooted trees from a parent map
+# The rooted tree of a parent map
 
 `Mathlib/Order/SuccPred/Tree.lean` represents a rooted tree by its ancestorship order, with the
-parent of an element as its predecessor. This file goes the other way. A `ParentTree α` is a map
-`parent : α → α` with a `root` that is its own parent and that every element reaches by iterating
-the map. We define the ancestorship order `a ≤ b ↔ ∃ n, parent^[n] b = a`, for which the root is
-`⊥` and the parent is `Order.pred`, and the predecessor is archimedean, so that the order is a
-rooted tree in mathlib's sense. On a finite type the order is decidable. The `depth` of an element
-is the number of steps from it to the root, one more than the depth of its parent.
+parent of an element as its predecessor. A finite tree is easier to give by the map `f` that sends
+each element to its parent and the root to itself. If iterating `f` leads from every element to the
+root, then `a ≤ b ↔ ∃ n, f^[n] b = a` is a partial order with the root as `⊥` and `f` as
+`Order.pred`, and the predecessor is archimedean, so that the order is a rooted tree in mathlib's
+sense. On a finite type the order is decidable.
+
+## Main definitions
+
+* `Function.IsParentMap f r`: iterating `f` leads from every element to its fixed point `r`.
+* `Function.IsParentMap.toPartialOrder`: the ancestorship order of a parent map.
 
 `[UPSTREAM]` candidate for `Mathlib/Order/SuccPred/Tree.lean`.
 -/
@@ -43,98 +47,63 @@ theorem Function.exists_iterate_eq_lt_card {α : Type*} [Fintype α] (f : α →
   rw [Function.iterate_add_apply, he, ← Function.iterate_add_apply,
     Nat.sub_add_cancel (by omega), Nat.find_spec h]
 
-/-- A rooted tree given by its parent map: the root is its own parent, and every element reaches
-the root by iterating the map. -/
-structure ParentTree (α : Type*) where
-  /-- The parent of an element, the root being its own. -/
-  parent : α → α
-  /-- The root. -/
-  root : α
-  parent_root : parent root = root
-  exists_iterate_eq_root : ∀ a, ∃ n, parent^[n] a = root
+/-- The map `f` sends each element of a rooted tree to its parent and the root `r` to itself:
+`r` is a fixed point, and iterating `f` leads to it from every element. -/
+structure Function.IsParentMap {α : Type*} (f : α → α) (r : α) : Prop where
+  map_root : f r = r
+  exists_iterate_eq : ∀ a, ∃ n, f^[n] a = r
 
-namespace ParentTree
+namespace Function.IsParentMap
 
-variable {α : Type*}
+variable {α : Type*} {f : α → α} {r a b : α}
 
-/-- A parent map some iterate of which is constant is a rooted tree. -/
-def ofIterate (parent : α → α) (root : α) (k : ℕ) (h : ∀ a, parent^[k] a = root) :
-    ParentTree α where
-  parent := parent
-  root := root
-  parent_root := calc
-    parent root = parent (parent^[k] root) := by rw [h]
-    _ = parent^[k] (parent root) :=
-      (Function.iterate_succ_apply' parent k root).symm.trans
-        (Function.iterate_succ_apply parent k root)
-    _ = root := h _
-  exists_iterate_eq_root a := ⟨k, h a⟩
+/-- A map some iterate of which is constant is a parent map. -/
+theorem of_iterate_eq (k : ℕ) (h : ∀ a, f^[k] a = r) : IsParentMap f r where
+  map_root := calc
+    f r = f (f^[k] r) := by rw [h]
+    _ = f^[k] (f r) := (iterate_succ_apply' f k r).symm.trans (iterate_succ_apply f k r)
+    _ = r := h _
+  exists_iterate_eq a := ⟨k, h a⟩
 
-/-- The tree in which every element other than the root is a child of the root. -/
-def star (root : α) : ParentTree α := ofIterate (fun _ ↦ root) root 1 fun _ ↦ rfl
-
-@[simp] theorem star_root (root : α) : (star root).root = root := rfl
-
-@[simp] theorem star_parent (root a : α) : (star root).parent a = root := rfl
-
-variable (t : ParentTree α) {a b : α}
-
-theorem iterate_root (n : ℕ) : t.parent^[n] t.root = t.root :=
-  Function.iterate_fixed t.parent_root n
+variable (t : IsParentMap f r)
+include t
 
 /-- The root is the only element that returns to itself. -/
-theorem eq_root_of_iterate_eq {n : ℕ} (hn : n ≠ 0) (h : t.parent^[n] a = a) : a = t.root := by
-  obtain ⟨m, hm⟩ := t.exists_iterate_eq_root a
+theorem eq_root_of_iterate_eq {n : ℕ} (hn : n ≠ 0) (h : f^[n] a = a) : a = r := by
+  obtain ⟨m, hm⟩ := t.exists_iterate_eq a
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-  have h₁ : t.parent^[(k + 1) * m] a = a := by
-    rw [Function.iterate_mul]
-    exact Function.iterate_fixed h m
-  rw [← h₁, Nat.succ_mul, Function.iterate_add_apply, hm, t.iterate_root]
+  have h₁ : f^[(k + 1) * m] a = a := by
+    rw [iterate_mul]
+    exact iterate_fixed h m
+  rw [← h₁, Nat.succ_mul, iterate_add_apply, hm, iterate_fixed t.map_root]
 
-/-- The ancestorship order of a rooted tree: `a ≤ b` when iterating the parent map from `b`
-reaches `a`. -/
+/-- The ancestorship order of a parent map: `a ≤ b` when iterating the map from `b` reaches
+`a`. -/
 @[reducible] def toPartialOrder : PartialOrder α where
-  le a b := ∃ n, t.parent^[n] b = a
+  le a b := ∃ n, f^[n] b = a
   le_refl _ := ⟨0, rfl⟩
-  le_trans _ _ _ := fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ ⟨m + n, by rw [Function.iterate_add_apply, hn, hm]⟩
+  le_trans _ _ _ := fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ ⟨m + n, by rw [iterate_add_apply, hn, hm]⟩
   le_antisymm a b := fun ⟨m, hm⟩ ⟨n, hn⟩ ↦ by
     obtain rfl | hm0 := Nat.eq_zero_or_pos m
     · exact hm.symm
-    · have ha : a = t.root := t.eq_root_of_iterate_eq (n := m + n) (by omega)
-        (by rw [Function.iterate_add_apply, hn, hm])
-      rw [ha, ← hn, ha, t.iterate_root]
-
-/-- An element is at or above another when it is that element or is at or above its parent. -/
-theorem le_iff_eq_or_le_parent :
-    t.toPartialOrder.le a b ↔ b = a ∨ t.toPartialOrder.le a (t.parent b) := by
-  constructor
-  · rintro ⟨n, hn⟩
-    cases n with
-    | zero => exact .inl hn
-    | succ n => exact .inr ⟨n, by rwa [Function.iterate_succ_apply] at hn⟩
-  · rintro (rfl | ⟨n, hn⟩)
-    · exact ⟨0, rfl⟩
-    · exact ⟨n + 1, by rwa [Function.iterate_succ_apply]⟩
-
-/-- An element other than the root is not at or above its parent. -/
-theorem not_le_parent (ha : a ≠ t.root) : ¬ t.toPartialOrder.le a (t.parent a) := fun ⟨n, hn⟩ ↦
-  ha (t.eq_root_of_iterate_eq (n := n + 1) (Nat.succ_ne_zero n)
-    (by rwa [Function.iterate_succ_apply]))
+    · have ha : a = r := t.eq_root_of_iterate_eq (n := m + n) (by omega)
+        (by rw [iterate_add_apply, hn, hm])
+      rw [ha, ← hn, ha, iterate_fixed t.map_root]
 
 /-- The root is the least element. -/
 @[reducible] def toOrderBot : @OrderBot α t.toPartialOrder.toLE :=
   letI := t.toPartialOrder
-  { bot := t.root
-    bot_le := t.exists_iterate_eq_root }
+  { bot := r
+    bot_le := t.exists_iterate_eq }
 
 /-- The parent is the predecessor. -/
 @[reducible] def toPredOrder : @PredOrder α t.toPartialOrder.toPreorder :=
   letI := t.toPartialOrder
-  { pred := t.parent
+  { pred := f
     pred_le := fun _ ↦ ⟨1, rfl⟩
     min_of_le_pred := fun {a} ⟨n, hn⟩ b _ ↦ by
       rw [t.eq_root_of_iterate_eq (n := n + 1) (by omega) hn]
-      exact t.exists_iterate_eq_root b
+      exact t.exists_iterate_eq b
     le_pred_of_lt := fun {a b} h ↦ by
       obtain ⟨⟨n, hn⟩, hba⟩ := lt_iff_le_not_ge.1 h
       cases n with
@@ -150,67 +119,21 @@ theorem isPredArchimedean :
 /-- On a finite type the ancestorship order is decided by walking from an element to the root. -/
 @[reducible] def decidableLE [Fintype α] [DecidableEq α] :
     @DecidableLE α t.toPartialOrder.toLE :=
-  fun a b ↦ decidable_of_iff (a ∈ List.iterate t.parent b (Fintype.card α))
+  fun a b ↦ decidable_of_iff (a ∈ List.iterate f b (Fintype.card α))
     ⟨fun h ↦ let ⟨n, _, hn⟩ := List.mem_iterate.1 h; ⟨n, hn.symm⟩,
       fun h ↦ List.mem_iterate.2 <|
-        (Function.exists_iterate_eq_lt_card t.parent h).imp fun _ hn ↦ ⟨hn.1, hn.2.symm⟩⟩
+        (exists_iterate_eq_lt_card f h).imp fun _ hn ↦ ⟨hn.1, hn.2.symm⟩⟩
 
-/-! ### Depth -/
+end Function.IsParentMap
 
-open Classical in
-/-- The depth of an element: the number of steps to the root. -/
-noncomputable def depth (a : α) : ℕ := Nat.find (t.exists_iterate_eq_root a)
+/-! ### Covering in a rooted tree -/
 
-open Classical in
-theorem iterate_depth (a : α) : t.parent^[t.depth a] a = t.root :=
-  Nat.find_spec (t.exists_iterate_eq_root a)
+/-- In an order with a least element and predecessors, the elements covered are the predecessors of
+those other than `⊥`. -/
+theorem Order.covBy_iff_pred_eq_and_ne_bot {α : Type*} [PartialOrder α] [OrderBot α] [PredOrder α]
+    {a b : α} : a ⋖ b ↔ Order.pred b = a ∧ b ≠ ⊥ :=
+  ⟨fun h ↦ ⟨h.pred_eq, h.lt.ne_bot⟩, fun ⟨h, hb⟩ ↦ h ▸ Order.pred_covBy_of_not_isMin (by simpa)⟩
 
-open Classical in
-theorem depth_le {a : α} {n : ℕ} (h : t.parent^[n] a = t.root) : t.depth a ≤ n :=
-  Nat.find_min' (t.exists_iterate_eq_root a) h
-
-theorem depth_eq_zero_iff {a : α} : t.depth a = 0 ↔ a = t.root := by
-  constructor
-  · intro h
-    have := t.iterate_depth a
-    rwa [h] at this
-  · rintro rfl
-    exact Nat.le_zero.1 (t.depth_le rfl)
-
-theorem depth_eq_depth_parent_add_one {a : α} (ha : a ≠ t.root) :
-    t.depth a = t.depth (t.parent a) + 1 := by
-  apply le_antisymm
-  · exact t.depth_le (by rw [Function.iterate_succ_apply]; exact t.iterate_depth _)
-  · obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (mt t.depth_eq_zero_iff.1 ha)
-    have h := t.iterate_depth a
-    rw [hn, Function.iterate_succ_apply] at h
-    rw [hn]
-    exact Nat.succ_le_succ (t.depth_le h)
-
-/-- An element other than the root is not its own parent. -/
-theorem parent_ne {a : α} (ha : a ≠ t.root) : t.parent a ≠ a := fun h ↦
-  ha (t.eq_root_of_iterate_eq (n := 1) one_ne_zero h)
-
-/-- `t.IsParent a b` when `a` is the parent of `b`, the root being a child of nothing. -/
-def IsParent (a b : α) : Prop := t.parent b = a ∧ b ≠ t.root
-
-instance [DecidableEq α] : DecidableRel t.IsParent := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-
-theorem IsParent.depth_eq {t : ParentTree α} {a b : α} (h : t.IsParent a b) :
-    t.depth b = t.depth a + 1 := by
-  rw [t.depth_eq_depth_parent_add_one h.2, h.1]
-
-/-- No element descends from itself. -/
-theorem not_transGen_isParent (a : α) : ¬ Relation.TransGen t.IsParent a a := by
-  suffices ∀ {b}, Relation.TransGen t.IsParent a b → t.depth a < t.depth b from
-    fun h ↦ (this h).false
-  intro b h
-  induction h with
-  | single h => exact h.depth_eq ▸ Nat.lt_succ_self _
-  | tail _ h ih => exact ih.trans (h.depth_eq ▸ Nat.lt_succ_self _)
-
-theorem depth_lt_card [Fintype α] (a : α) : t.depth a < Fintype.card α := by
-  obtain ⟨n, hn, h⟩ := Function.exists_iterate_eq_lt_card t.parent (t.exists_iterate_eq_root a)
-  exact (t.depth_le h).trans_lt hn
-
-end ParentTree
+theorem Order.pred_covBy_of_ne_bot {α : Type*} [PartialOrder α] [OrderBot α] [PredOrder α] {b : α}
+    (hb : b ≠ ⊥) : Order.pred b ⋖ b :=
+  covBy_iff_pred_eq_and_ne_bot.2 ⟨rfl, hb⟩

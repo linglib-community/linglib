@@ -117,19 +117,18 @@ def pred : Node → Node
   | .softPalate | .place => .supralaryngeal
   | .labial | .coronal | .dorsal => .place
 
-/-- (4): the tree of class nodes. -/
-def tree : ParentTree Node := .ofIterate pred .root 3 (by decide)
+theorem isParentMap_pred : pred.IsParentMap .root := .of_iterate_eq 3 (by decide)
 
 /-- `a ≤ b` when `a` dominates `b`, so the root is `⊥` and the parent is `Order.pred`. -/
-instance : PartialOrder Node := tree.toPartialOrder
+instance : PartialOrder Node := isParentMap_pred.toPartialOrder
 
-instance : DecidableLE Node := tree.decidableLE
+instance : DecidableLE Node := isParentMap_pred.decidableLE
 
 instance : DecidableLT Node := decidableLTOfDecidableLE
 
-instance : OrderBot Node := tree.toOrderBot
+instance : OrderBot Node := isParentMap_pred.toOrderBot
 
-instance : PredOrder Node := tree.toPredOrder
+instance : PredOrder Node := isParentMap_pred.toPredOrder
 
 /-- The articulator nodes under place. -/
 def articulators : Finset Node := {.labial, .coronal, .dorsal}
@@ -349,13 +348,13 @@ theorem noCrossing_linkNode :
 
 -- (19)
 theorem mem_melody_linkNode_kp_nasalStop : ∀ f b,
-    b ∈ (linkNode node [⇑nasalStop, ⇑kp] .place 1 0).melody (tiers node) 0 (some (.inr f)) ↔
+    b ∈ (linkNode node [⇑nasalStop, ⇑kp] .place 1 0).melody 0 (.feature f) ↔
       Segment.spread node .place kp nasalStop f = some b := by
   decide +kernel
 
 -- Spreading the root node gives total assimilation, one segment on two slots.
 theorem mem_melody_linkNode_root : ∀ f b,
-    b ∈ (linkNode node [⇑kp, ⇑nasalStop] ⊥ 0 1).melody (tiers node) 1 (some (.inr f)) ↔
+    b ∈ (linkNode node [⇑kp, ⇑nasalStop] ⊥ 0 1).melody 1 (.feature f) ↔
       kp f = some b := by
   decide +kernel
 
@@ -426,10 +425,9 @@ theorem hasIntervalOrder_contour_geminate_discontinuous :
 theorem not_hasIntervalOrder_crossing : ¬ crossing.HasIntervalOrder :=
   fun h ↦ absurd h.noCrossing (by decide)
 
-/-! ### Lines as dominance -/
+/-! ### Lines as dominance
 
-/-- Three tiers in a chain: the slots, a node under them and a feature under the node. -/
-def chain : ParentTree (Fin 3) := .ofIterate (fun | 0 => 0 | 1 => 0 | 2 => 1) 0 2 (by decide)
+The tiers are `Fin 3`: the slots, a node under them and a feature under the node. -/
 
 /-- Two slots sharing one node, which has one token below it. -/
 def sharedNode : AR fun _ : Fin 3 ↦ Unit :=
@@ -443,21 +441,21 @@ def sharedContour : AR fun _ : Fin 3 ↦ Unit :=
 
 -- No line of either crosses another; read as dominance, the second has a crossing.
 theorem noCrossing_toStructure_shared :
-    sharedNode.NoCrossing ∧ (sharedNode.toStructure chain.not_transGen_isParent).NoCrossing ∧
+    sharedNode.NoCrossing ∧ (sharedNode.toStructure Relation.not_transGen_covBy).NoCrossing ∧
       sharedContour.NoCrossing ∧
-        ¬ (sharedContour.toStructure chain.not_transGen_isParent).NoCrossing := by
+        ¬ (sharedContour.toStructure Relation.not_transGen_covBy).NoCrossing := by
   decide
 
 /-- Read as overlap, a node shared by two slots can be placed in time, whether or not it has two
 tokens below it. -/
 theorem hasIntervalOrder_shared : sharedNode.HasIntervalOrder ∧ sharedContour.HasIntervalOrder := by
-  refine ⟨(AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic chain.isAcyclic_graph ?_).1
+  refine ⟨(AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic (SimpleGraph.isAcyclic_pathGraph 3) ?_).1
       noCrossing_toStructure_shared.1,
-    (AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic chain.isAcyclic_graph ?_).1
+    (AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic (SimpleGraph.isAcyclic_pathGraph 3) ?_).1
       noCrossing_toStructure_shared.2.2.1⟩ <;>
   · rintro ⟨i, p⟩ ⟨j, q⟩ h
     obtain ⟨-, -, -, (⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩) | ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩⟩ :=
       AR.link_fromRel.1 h
-    all_goals exact chain.graph_adj.2 (by dsimp only; decide)
+    all_goals exact SimpleGraph.pathGraph_adj.2 (by dsimp only; decide)
 
 end Sagey1986

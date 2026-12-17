@@ -89,13 +89,12 @@ def pred : Node → Node
   | .cPlace | .labial | .lingual => .cPlace
   | .coronal | .dorsal => .lingual
 
-/-- The tree under C-place. -/
-def tree : ParentTree Node := .ofIterate pred .cPlace 2 (by decide)
+theorem isParentMap_pred : pred.IsParentMap .cPlace := .of_iterate_eq 2 (by decide)
 
 /-- `a ≤ b` when `a` dominates `b`. -/
-instance : PartialOrder Node := tree.toPartialOrder
+instance : PartialOrder Node := isParentMap_pred.toPartialOrder
 
-instance : DecidableLE Node := tree.decidableLE
+instance : DecidableLE Node := isParentMap_pred.decidableLE
 
 end Node
 
