@@ -2,7 +2,7 @@ module
 
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
-public import Linglib.Syntax.WordOrder.HeadDirection
+public import Linglib.Syntax.WordOrder.Harmony
 public import Linglib.Syntax.WordOrder.Domain
 public import Linglib.Core.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -39,8 +39,8 @@ The ratio of constituents to words is the same for an order and its mirror image
 left-to-right ratio is not: for a constituent with $a$ words after its constructing word followed
 by one with $b$ words before its own, it exceeds that of the mirror image by
 $(1 / (a + 1) - 1 / (b + 1)) / 2$. Of a head over a phrase whose head has a complement, the
-consistent orders score best left to right, and the head kept leftmost beats the phrase kept
-leftmost.
+consistent orders score best on both ratios, and left to right the head kept leftmost beats the
+phrase kept leftmost.
 
 ## Implementation notes
 
@@ -417,6 +417,28 @@ theorem leftToRight_binary_lt {m : ℕ} (hm : 0 < m) (d : HeadDirection) :
     linarith
   · rw [div_lt_one two_pos, ← lt_sub_iff_add_lt', div_lt_iff₀ (by positivity)]
     linarith
+
+-- pp. 96–97: left to right the consistent orders are preferred when the lower head has a complement
+theorem prefersHarmony_leftToRight_iff {m : ℕ} :
+    WordOrder.PrefersHarmony (fun top bottom ↦ leftToRight (binary top bottom m)) ↔ 0 < m := by
+  refine ⟨fun h ↦ Nat.pos_of_ne_zero ?_, fun hm top bottom d hne ↦ ?_⟩
+  · rintro rfl
+    have := h .headInitial .headFinal .headInitial (by decide)
+    simp only [binary_zero, lt_self_iff_false] at this
+  · have h := leftToRight_binary_lt hm d
+    cases top <;> cases bottom
+    exacts [absurd rfl hne, h.2.1, h.1.trans h.2.1, absurd rfl hne]
+
+-- the ratio of constituents to words has the same preference
+theorem prefersHarmony_icToWord_iff {m : ℕ} :
+    WordOrder.PrefersHarmony (fun top bottom ↦ icToWord (binary top bottom m)) ↔ 0 < m := by
+  have h : ∀ top bottom, icToWord (binary top.swap bottom.swap m) =
+      icToWord (binary top bottom m) := fun top bottom ↦ by rw [binary_swap, icToWord_mirror]
+  refine (WordOrder.prefersHarmony_iff_of_swap h).trans ?_
+  rw [show HeadDirection.headFinal = HeadDirection.headInitial.swap from rfl,
+    icToWord_binary_swap, icToWord_binary_consistent, div_lt_one (by positivity)]
+  rw [← Nat.cast_pos (α := ℚ)]
+  constructor <;> intro <;> linarith
 
 /-! ### (5.3) and (5.4) -/
 

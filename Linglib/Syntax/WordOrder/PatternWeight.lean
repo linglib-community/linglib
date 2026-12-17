@@ -38,15 +38,22 @@ multiplied out is `Z F F * Z F I < Z I I * Z I F`.
 
 ## Main results
 
+* `WordOrder.DirectionPattern.sum_weight_swap`: a valuation invariant under reversal gives a pair
+  of directions at two dependencies the weight of the reversed pair, so that it shows no such
+  asymmetry.
 * `WordOrder.DirectionPattern.sum_weight_mul_sum_weight_lt`: the asymmetry at every pair of
   consecutive arcs of a branching.
 
 ## Implementation notes
 
+A product over pairs of heads is one way to extend a valuation to a tree, the one by which a factor
+for each occurrence of an order acts. A theory that averages the scores of the phrases of a
+sentence extends its valuation differently, and the results here are not about it.
+
 The final-over-final effect itself is not inherited by every pair of a branching, and so the
-conclusion compares products of weights and not `Z F I` with `Z I F`. The condition on the
-product of the disharmonic values is weaker than a preference for harmony. It is met by a penalty
-on final over initial alone, whose other three values are equal.
+conclusion compares products of weights and not `Z F I` with `Z I F`. The condition on the product
+of the disharmonic values follows from a preference for harmony and is weaker. It is met by a
+penalty on final over initial alone, whose other three values are equal.
 
 The proof sums out one dependency at a time, the last first. The weights of the remaining
 dependencies are then no longer uniform, and the induction is over weights that favour
@@ -347,8 +354,25 @@ theorem weight_ite [CommMonoid R] (ε : R) (d : DirectionPattern V) :
   rw [weight, prod_ite, prod_const, prod_const_one, mul_one]
   rfl
 
+theorem sum_weight_swap [CommSemiring R] {v : HeadDirection → HeadDirection → R}
+    (hv : ∀ top bottom, v top.swap bottom.swap = v top bottom) (p q : V × V)
+    (s t : HeadDirection) :
+    ∑ d : DirectionPattern V with d p = s.swap ∧ d q = t.swap, d.weight v G =
+      ∑ d : DirectionPattern V with d p = s ∧ d q = t, d.weight v G := by
+  refine sum_nbij' swap swap ?_ ?_ (fun d _ ↦ d.swap_swap) (fun d _ ↦ d.swap_swap) fun d _ ↦ ?_
+  · simp [HeadDirection.swap_eq_iff_eq_swap]
+  · simp +contextual
+  · exact (prod_congr rfl fun x _ ↦ hv (d x.1) (d x.2)).symm
+
 variable [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
   {v : HeadDirection → HeadDirection → R}
+
+/-- A preference for harmony bounds the product of the two disharmonic values. -/
+theorem _root_.WordOrder.PrefersHarmony.mul_lt_sq (hv : PrefersHarmony v)
+    (h₀ : 0 ≤ v .headFinal .headInitial) (h₁ : 0 ≤ v .headInitial .headFinal) :
+    v .headInitial .headFinal * v .headFinal .headInitial < v .headInitial .headInitial ^ 2 := by
+  rw [sq]
+  exact mul_lt_mul'' (hv _ _ _ (by decide)) (hv _ _ _ (by decide)) h₁ h₀
 
 /-- If a valuation with equal harmonic values shows a final-over-final effect, and the product of
 its disharmonic values is less than the square of the harmonic one, then at every pair of

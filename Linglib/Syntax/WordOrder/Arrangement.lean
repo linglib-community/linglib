@@ -28,6 +28,7 @@ each labelled by its list of constituents ("SOV", …).
 * `WordOrder.Arrangement`: a linear arrangement of a finite type over ranks.
 * `Arrangement.Precedes`, `Adjacent`, `headDirection`, `mirror`: precedence, adjacency, the head
   direction of a pair, and the reversed arrangement.
+* `Arrangement.pattern`: the head directions of all pairs.
 * `Arrangement.IsInitial`, `Arrangement.IsFinal`, `Arrangement.IsMedial`: first, last, or neither.
 * `Arrangement.ofList`: the arrangement of the elements of a duplicate-free list.
 * `Arrangement.sov` and its siblings, `Arrangement.label`: the six basic orders and their labels.
@@ -128,6 +129,12 @@ theorem headDirection_mirror (h : x ≠ y) :
   unfold headDirection
   rw [← HeadDirection.ofLT_swap (a.injective.ne h)]
   simp [mirror, HeadDirection.ofLT]
+
+/-- The direction in `a` of each pair of a head and a dependent. -/
+def pattern (a : Arrangement α n) : DirectionPattern α := fun p ↦ a.headDirection p.1 p.2
+
+@[simp] theorem pattern_apply (a : Arrangement α n) (p : α × α) :
+    a.pattern p = a.headDirection p.1 p.2 := rfl
 
 /-! ### Adjacency -/
 

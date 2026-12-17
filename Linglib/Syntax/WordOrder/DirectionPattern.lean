@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Combinatorics.Digraph.Finite
-public import Linglib.Syntax.WordOrder.Arrangement
+public import Linglib.Syntax.WordOrder.HeadDirection
 
 /-!
 # Direction patterns
@@ -27,8 +27,6 @@ head is a dependent and whose dependent has none.
 
 ## Main definitions
 
-* `WordOrder.DirectionPattern`: an assignment of directions to pairs of a head and a dependent.
-* `WordOrder.Arrangement.pattern`: the directions in a linear arrangement.
 * `WordOrder.DirectionPattern.disharmonic`, `WordOrder.DirectionPattern.finalOverInitial`: the
   pairs of dependencies with two directions, and with the first final and the second initial.
 
@@ -58,16 +56,6 @@ open Finset
 namespace WordOrder
 
 variable {V : Type*}
-
-/-- An assignment of a head direction to each pair of a head and a dependent. -/
-abbrev DirectionPattern (V : Type*) := V × V → HeadDirection
-
-/-- The direction in `a` of each pair of a head and a dependent. -/
-def Arrangement.pattern {n : ℕ} (a : Arrangement V n) : DirectionPattern V :=
-  fun p ↦ a.headDirection p.1 p.2
-
-@[simp] theorem Arrangement.pattern_apply {n : ℕ} (a : Arrangement V n) (p : V × V) :
-    a.pattern p = a.headDirection p.1 p.2 := rfl
 
 namespace DirectionPattern
 
