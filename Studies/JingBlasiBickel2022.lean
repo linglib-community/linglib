@@ -55,7 +55,8 @@ when both follow it.
 * The model drops both restrictions of Biberauer, Holmberg and Roberts, that the two heads lie in
   one extended projection and share their value of ±V.
 * The trees with adverbs and adjectives are weighed under the uniform law on projective orders.
-  The baselines of the treebank study draw directions first and then order the dependents on each side.
+  The baselines of the treebank study draw directions first and then order the dependents on each
+  side.
 * The symmetry argument is the one Roberts makes against harmony as the source of the condition,
   in his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by
   Sheehan weighs the parsing accounts of the condition.
@@ -65,9 +66,9 @@ when both follow it.
 * The three baselines as laws on projective linearizations, which needs the
   supplementary materials on function words and the order of siblings. The results on mirroring
   hold for every baseline.
-* The comparison of harmony by the lower dependency for a catena of a larger tree, when directions are drawn independently
-  and every final-over-initial catena of the tree is penalized. The final-over-final effect itself
-  need not hold at every catena of such a tree.
+* The comparison of harmony by the lower dependency for a catena of a larger tree, when directions
+  are drawn independently and every final-over-initial catena of the tree is penalized. The
+  final-over-final effect itself need not hold at every catena of such a tree.
 * Behaghel's law against nested ordering: the second is mirror-symmetric and the first is not.
 
 ## References
