@@ -398,11 +398,8 @@ theorem sum_weight_mul_sum_weight_lt (hG : G.IsBranching) (h₀ : 0 ≤ v .headF
     refine prod_congr rfl fun q hq ↦ if_congr ?_ rfl rfl
     simp only [r, hq, he, true_and]
   have hr : WellFounded fun x y ↦ r y x := by
-    have : Std.Irrefl fun v w ↦ Relation.TransGen G.Adj w v := ⟨hG.not_transGen_self⟩
-    have : IsTrans V fun v w ↦ Relation.TransGen G.Adj w v := ⟨fun _ _ _ h₁ h₂ ↦ h₂.trans h₁⟩
     refine Subrelation.wf (fun {p q} h ↦ ?_)
-      (InvImage.wf Prod.snd (Finite.wellFounded_of_trans_of_irrefl
-        fun v w ↦ Relation.TransGen G.Adj w v))
+      (InvImage.wf Prod.snd hG.wellFounded_flip_transGen)
     exact .single (h.2.2 ▸ Digraph.mem_arcs.1 h.2.1)
   have hu : ∀ p q e, r p e → r q e → p = q := fun p q e hp hq ↦ by
     have h : p.2 = q.2 := hp.2.2.trans hq.2.2.symm
