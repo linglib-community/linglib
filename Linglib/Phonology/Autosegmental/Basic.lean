@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Group.Embedding
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Sigma
 public import Linglib.Core.Order.Monotone.Monovary
 
 /-!
@@ -89,8 +90,30 @@ namespace AR
 
 variable (X Y Z : AR τ)
 
-/-- The positions of a representation: a tier and an index into its word. -/
+/-- The positions of a representation: a tier and an index into its word. Positions are ordered
+within each tier, and positions of distinct tiers are incomparable. -/
 abbrev Pos : Type _ := (i : ι) × Fin (X.word i).length
+
+variable {X} in
+theorem Pos.lt_iff {v w : X.Pos} : v < w ↔ v.1 = w.1 ∧ (v.2 : ℕ) < w.2 := by
+  refine ⟨fun ⟨_, _, _, h⟩ ↦ ⟨rfl, h⟩, ?_⟩
+  obtain ⟨i, p⟩ := v
+  obtain ⟨j, q⟩ := w
+  rintro ⟨rfl : i = j, h⟩
+  exact Sigma.mk_lt_mk_iff.2 h
+
+variable {X} in
+theorem Pos.mk_inj {v w : X.Pos} : ((v.1, (v.2 : ℕ)) : ι × ℕ) = (w.1, (w.2 : ℕ)) ↔ v = w := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
+  obtain ⟨i, p⟩ := v
+  obtain ⟨j, q⟩ := w
+  obtain ⟨rfl, h⟩ := Prod.mk.inj h
+  exact congrArg _ (Fin.ext h)
+
+instance [DecidableEq ι] : DecidableEq X.Pos :=
+  inferInstanceAs (DecidableEq (Σ i, Fin (X.word i).length))
+
+instance [DecidableEq ι] : DecidableLT X.Pos := fun _ _ ↦ decidable_of_iff' _ Pos.lt_iff
 
 /-- The label at a position. -/
 def label (v : X.Pos) : τ v.1 := (X.word v.1)[v.2]
@@ -344,6 +367,15 @@ theorem isChain_lines_iff {i j : ι} : IsChain (· ≤ ·) (X.lines i j : Set (�
     ∀ ⦃p q p' q'⦄, X.Link i j p q → X.Link i j p' q' → p < p' → q ≤ q' :=
   isChain_iff_monovaryOn.trans
     ⟨fun h _ _ _ _ h₁ h₂ ↦ h h₁ h₂, fun h _ ha _ hb ↦ h ha hb⟩
+
+/-- No line crosses another exactly when, of two lines, one that starts at an earlier position of
+a tier never ends at a later position of another. -/
+theorem noCrossing_iff_not_lt_of_adj : X.NoCrossing ↔ ∀ ⦃v v' w w' : X.Pos⦄,
+    X.assoc.Adj v w → X.assoc.Adj v' w' → v < v' → ¬ w' < w := by
+  refine ⟨?_, fun h i j ↦ isChain_lines_iff.2 fun p q p' q' h₁ h₂ hlt ↦ not_lt.1 fun hgt ↦
+    h h₁.adj h₂.adj (Sigma.mk_lt_mk_iff.2 hlt) (Sigma.mk_lt_mk_iff.2 hgt)⟩
+  rintro h _ _ _ _ h₁ h₂ ⟨i, p, p', hp⟩ ⟨j, q, q', hq⟩
+  exact (isChain_lines_iff.1 (h i j) h₁ h₂ hp).not_gt hq
 
 instance [Fintype ι] : Decidable X.NoCrossing :=
   decidable_of_iff

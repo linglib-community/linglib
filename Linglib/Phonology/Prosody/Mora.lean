@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.Autosegmental.Edit
-public import Linglib.Phonology.Prosody.Structure
+public import Linglib.Phonology.Prosody.Structure.Autosegmental
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.DeriveFintype
 
@@ -61,9 +61,9 @@ Syllables and morae carry no label, and are named by their positions. A stranded
 position, so its place among the other morae, and through them among the syllables, is not lost
 with its lines. A syllable without morae is unordered with respect to the morae.
 
-The order of a mora and a syllable is computed from the lines between them and not stored. The
-tiers do not form a tree, since a segment hangs from both the morae and the syllables, so the
-structure is defined here and not through `Autosegmental.AR.toStructure`.
+The tiers are ordered from the top down, and dominance follows lines down this order. They do not
+form a tree, since a segment hangs from both the morae and the syllables. The precedence of a mora
+and a syllable is computed from the lines between them and not stored.
 
 ## References
 
@@ -85,6 +85,13 @@ namespace Prosody
 inductive MoraicTier
   | syllable | mora | segment
   deriving DecidableEq, Repr, Fintype
+
+/-- The tiers from the top down. -/
+instance : PartialOrder MoraicTier :=
+  .lift (·.ctorIdx) fun i j ↦ by cases i <;> cases j <;> simp [MoraicTier.ctorIdx]
+
+instance : DecidableLT MoraicTier := fun i j ↦
+  inferInstanceAs (Decidable (i.ctorIdx < j.ctorIdx))
 
 /-- The labels of a tier: a segment is labelled, a syllable and a mora are not. -/
 abbrev MoraicTier.Label (α : Type u) : MoraicTier → Type u
@@ -206,130 +213,112 @@ theorem weight_syllable (limit : ℕ) (onset : List α) (nucleus : α) (n : ℕ)
 
 variable (X)
 
-/-- Dominance: a syllable dominates its morae, the segments they are linked to, and the segments
-it is linked to itself. -/
-def Dom (v w : MoraicTier × ℕ) : Prop := v = w ∨
-  match v, w with
-  | (.syllable, s), (.mora, m) => X.Link .syllable .mora s m
-  | (.mora, m), (.segment, i) => X.Link .mora .segment m i
-  | (.syllable, s), (.segment, i) =>
-    X.Link .syllable .segment s i ∨ ∃ m ∈ moraeOf X s, X.Link .mora .segment m i
-  | _, _ => False
+/-- A syllable dominates its morae, the segments they are linked to, and the segments it is linked
+to itself. -/
+theorem dom_iff {v w : MoraicTier × ℕ} : X.Dom (· < ·) v w ↔ v = w ∨
+    match v, w with
+    | (.syllable, s), (.mora, m) => X.Link .syllable .mora s m
+    | (.mora, m), (.segment, i) => X.Link .mora .segment m i
+    | (.syllable, s), (.segment, i) =>
+      X.Link .syllable .segment s i ∨ ∃ m ∈ moraeOf X s, X.Link .mora .segment m i
+    | _, _ => False := by
+  have lt₁ : MoraicTier.syllable < .mora := by decide
+  have lt₂ : MoraicTier.mora < .segment := by decide
+  have lt₃ : MoraicTier.syllable < .segment := by decide
+  constructor
+  · intro h
+    induction h with
+    | refl => exact .inl rfl
+    | @tail b c _ h ih =>
+      obtain ⟨hr, hl⟩ := h
+      obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := b <;> obtain ⟨_ | _ | _, c⟩ := c <;>
+        first | (simp at *; done) | (simp at *; grind)
+  · rintro (rfl | h)
+    · exact .refl
+    obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := w <;> simp only [mem_moraeOf] at h
+    · exact .single ⟨lt₁, h⟩
+    · obtain h | ⟨m, h₁, h₂⟩ := h
+      · exact .single ⟨lt₃, h⟩
+      · exact .tail (b := (.mora, m)) (.single ⟨lt₁, h₁⟩) ⟨lt₂, h₂⟩
+    · exact .single ⟨lt₂, h⟩
 
-/-- Precedence: nodes of one tier stand in the order of the tier, and a mora precedes, or
-follows, a syllable when it precedes, or follows, every mora of the syllable. -/
-def Precedes : MoraicTier × ℕ → MoraicTier × ℕ → Prop
-  | (.mora, m), (.syllable, s) => (moraeOf X s).Nonempty ∧ ∀ m' ∈ moraeOf X s, m < m'
-  | (.syllable, s), (.mora, m) => (moraeOf X s).Nonempty ∧ ∀ m' ∈ moraeOf X s, m' < m
-  | (i, p), (j, q) => i = j ∧ p < q
-
-instance : DecidableRel (Dom X) := fun ⟨i, p⟩ ⟨j, q⟩ ↦ by
-  cases i <;> cases j <;> unfold Dom <;> infer_instance
-
-instance : DecidableRel (Precedes X) := fun ⟨i, p⟩ ⟨j, q⟩ ↦ by
-  cases i <;> cases j <;> unfold Precedes <;> infer_instance
-
-/-- The prosodic structure of a moraic form. -/
-def toStructure : Structure (Σ i, Label α i) where
-  Node := X.Pos
-  dominance :=
-    { le := fun v w ↦ Dom X (v.1, v.2) (w.1, w.2)
-      le_refl := fun _ ↦ .inl rfl
-      le_trans := by
-        rintro ⟨_ | _ | _, a⟩ ⟨_ | _ | _, b⟩ ⟨_ | _ | _, c⟩ <;> simp [Dom] <;> grind
-      le_antisymm := by
-        rintro ⟨_ | _ | _, a⟩ ⟨_ | _ | _, b⟩ <;> simp +contextual [Dom, Fin.ext_iff] }
-  Precedes v w := Precedes X (v.1, v.2) (w.1, w.2)
-  label v := ⟨v.1, X.label v⟩
-
-instance : DecidableLE (toStructure X).Node := fun v w ↦
-  inferInstanceAs (Decidable (Dom X (v.1, v.2) (w.1, w.2)))
-
-instance : DecidableLT (toStructure X).Node := decidableLTOfDecidableLE
-
-instance : DecidableRel (toStructure X).Precedes := fun v w ↦
-  inferInstanceAs (Decidable (Precedes X (v.1, v.2) (w.1, w.2)))
-
-instance : Fintype (toStructure X).Node := inferInstanceAs (Fintype X.Pos)
-
-instance : Decidable (toStructure X).NoCrossing :=
-  decidable_of_iff (∀ a a', (toStructure X).Precedes a a' → ∀ b, a < b → ∀ b', a' < b' →
-      ¬ (toStructure X).Precedes b' b)
-    ⟨fun h a a' b b' hp hb hb' ↦ h a a' hp b hb b' hb', fun h _ _ hp _ hb _ hb' ↦ h hp hb hb'⟩
+instance : DecidableRel (X.Dom (· < ·)) := fun ⟨i, p⟩ ⟨j, q⟩ ↦ by
+  cases i <;> cases j <;> exact decidable_of_iff' _ (dom_iff X)
 
 variable {X}
 
-private theorem Dom.lt_length {v w : MoraicTier × ℕ} (h : Dom X v w) (hne : v ≠ w) :
-    v.2 < (X.word v.1).length ∧ w.2 < (X.word w.1).length := by
-  obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := w <;>
-    simp only [Dom, mem_moraeOf, or_false, hne, false_or] at h
-  · exact ⟨h.lt_left, h.lt_right⟩
-  · obtain h | ⟨m, h, h'⟩ := h
-    exacts [⟨h.lt_left, h.lt_right⟩, ⟨h.lt_left, h'.lt_right⟩]
-  · exact ⟨h.lt_left, h.lt_right⟩
+/-- A mora precedes a syllable when it precedes every mora of the syllable. -/
+theorem precedes_mora_syllable_iff : X.Precedes (· < ·) (.mora, m) (.syllable, s) ↔
+    (moraeOf X s).Nonempty ∧ ∀ m' ∈ moraeOf X s, m < m' := by
+  simp [AR.Precedes, dom_iff, Finset.Nonempty]
 
-theorem noCrossing_iff : (toStructure X).NoCrossing ↔
-    ∀ v v' w w', Precedes X v v' → Dom X v w → v ≠ w → Dom X v' w' → v' ≠ w' →
-      ¬ Precedes X w' w := by
-  have lt_iff {a b : (toStructure X).Node} :
-      a < b ↔ Dom X (a.1, a.2) (b.1, b.2) ∧
-        ((a.1, (a.2 : ℕ)) : MoraicTier × ℕ) ≠ (b.1, (b.2 : ℕ)) := by
-    refine lt_iff_le_and_ne.trans (and_congr_right' (not_congr ⟨fun h ↦ by rw [h], fun h ↦ ?_⟩))
-    obtain ⟨i, p⟩ := a
-    obtain ⟨j, q⟩ := b
-    obtain ⟨rfl, hpq⟩ := Prod.mk.inj h
-    exact congrArg _ (Fin.ext hpq)
-  refine ⟨fun h v v' w w' hp hw hne hw' hne' ↦ ?_, fun h a a' b b' hp hb hb' ↦ ?_⟩
-  · have h₁ := hw.lt_length hne
-    have h₂ := hw'.lt_length hne'
-    exact h (a := ⟨v.1, v.2, h₁.1⟩) (a' := ⟨v'.1, v'.2, h₂.1⟩) (b := ⟨w.1, w.2, h₁.2⟩)
-      (b' := ⟨w'.1, w'.2, h₂.2⟩) hp (lt_iff.2 ⟨hw, hne⟩) (lt_iff.2 ⟨hw', hne'⟩)
-  · exact h _ _ _ _ hp (lt_iff.1 hb).1 (lt_iff.1 hb).2 (lt_iff.1 hb').1 (lt_iff.1 hb').2
+/-- A mora follows a syllable when it follows every mora of the syllable. -/
+theorem precedes_syllable_mora_iff : X.Precedes (· < ·) (.syllable, s) (.mora, m) ↔
+    (moraeOf X s).Nonempty ∧ ∀ m' ∈ moraeOf X s, m' < m := by
+  simp [AR.Precedes, dom_iff, Finset.Nonempty]
+
+variable (X) in
+/-- The prosodic structure of a moraic form. -/
+abbrev toStructure : Structure (Σ i, Label α i) := AR.toStructure X Relation.not_transGen_lt
 
 variable (hm : m < (X.word .mora).length) (hi : i < (X.word .segment).length)
 include hm hi
 
-private theorem dom_addLine {v w : MoraicTier × ℕ} : Dom (X.addLine .mora .segment m i) v w ↔
-    Dom X v w ∨ Dom X v (.mora, m) ∧ w = (.segment, i) := by
+private theorem dom_addLine {v w : MoraicTier × ℕ} :
+    (X.addLine .mora .segment m i).Dom (· < ·) v w ↔
+    X.Dom (· < ·) v w ∨ X.Dom (· < ·) v (.mora, m) ∧ w = (.segment, i) := by
   obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := w <;>
-    simp [Dom, AR.link_addLine, hm, hi]; grind
+    simp [dom_iff, AR.link_addLine, hm, hi]; grind
+
+private theorem precedes_addLine {v w : MoraicTier × ℕ} (hv : v.1 ≠ .segment)
+    (hw : w.1 ≠ .segment) : (X.addLine .mora .segment m i).Precedes (· < ·) v w ↔
+      X.Precedes (· < ·) v w := by
+  simp [AR.Precedes, dom_addLine hm hi, hv, hw]
 
 omit hm hi in
-private theorem precedes_addLine {v w : MoraicTier × ℕ} :
-    Precedes (X.addLine .mora .segment m i) v w ↔ Precedes X v w := by
-  have h (s) : moraeOf (X.addLine .mora .segment m i) s = moraeOf X s := by
-    ext
-    simp [AR.link_addLine]
-  obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := w <;> simp only [Precedes, h]
+private theorem fst_ne_segment {v w : MoraicTier × ℕ} (h : X.Dom (· < ·) v w) (hne : v ≠ w) :
+    v.1 ≠ .segment := by
+  obtain ⟨_ | _ | _, a⟩ := v <;> obtain ⟨_ | _ | _, b⟩ := w <;> simp_all [dom_iff]
 
 /-- A mora can be linked to segment `i` without crossing exactly when `i` is no later than any
 segment of a node that the mora or its syllable precedes, and no earlier than any segment of a
 node that precedes the mora or its syllable. -/
 theorem noCrossing_addLine_iff :
     (toStructure (X.addLine .mora .segment m i)).NoCrossing ↔ (toStructure X).NoCrossing ∧
-      ∀ v, Dom X v (.mora, m) → ∀ w j, w ≠ (.segment, j) → Dom X w (.segment, j) →
-        (Precedes X v w → i ≤ j) ∧ (Precedes X w v → j ≤ i) := by
-  simp only [noCrossing_iff, precedes_addLine, dom_addLine hm hi]
-  have hseg {a b : ℕ} : Precedes X (.segment, a) (.segment, b) ↔ a < b := by simp [Precedes]
-  have hirr (v) : ¬ Precedes X v v := by obtain ⟨_ | _ | _, a⟩ := v <;> simp [Precedes]
-  have hne {v : MoraicTier × ℕ} (hv : Dom X v (.mora, m)) : v ≠ (.segment, i) := by
-    rintro rfl
-    simp [Dom] at hv
-  have tier {w a} (h : Precedes X w (.segment, a) ∨ Precedes X (.segment, a) w) :
-      ∃ b, w = (.segment, b) := by
-    obtain ⟨_ | _ | _, b⟩ := w <;> simp [Precedes] at h ⊢
+      ∀ v, X.Dom (· < ·) v (.mora, m) → ∀ w j, w ≠ (.segment, j) → X.Dom (· < ·) w (.segment, j) →
+        (X.Precedes (· < ·) v w → i ≤ j) ∧ (X.Precedes (· < ·) w v → j ≤ i) := by
+  have hne {v : MoraicTier × ℕ} (hv : X.Dom (· < ·) v (.mora, m)) : v.1 ≠ .segment := by
+    obtain ⟨_ | _ | _, a⟩ := v <;> simp_all [dom_iff]
+  have hne' {v : MoraicTier × ℕ} (hv : X.Dom (· < ·) v (.mora, m)) : v ≠ (.segment, i) :=
+    fun h ↦ hne hv (congrArg Prod.fst h)
+  have old {v w : MoraicTier × ℕ} (h : X.Dom (· < ·) v w) :=
+    (dom_addLine hm hi).2 (.inl h)
+  have new {v : MoraicTier × ℕ} (h : X.Dom (· < ·) v (.mora, m)) :=
+    (dom_addLine hm hi).2 (.inr ⟨h, rfl⟩)
+  simp only [AR.noCrossing_toStructure_iff]
   constructor
-  · refine fun h ↦ ⟨fun v v' w w' hp hw hn hw' hn' ↦ h v v' w w' hp (.inl hw) hn (.inl hw') hn',
+  · intro h
+    refine ⟨fun v w hp j q q' hv hvq hw hwq ↦ h ?_ hv (old hvq) hw (old hwq),
       fun v hv w j hwj hw ↦ ⟨fun hp ↦ ?_, fun hp ↦ ?_⟩⟩
-    · exact not_lt.1 fun hlt ↦ h v w _ _ hp (.inr ⟨hv, rfl⟩) (hne hv) (.inl hw) hwj (hseg.2 hlt)
-    · exact not_lt.1 fun hlt ↦ h w v _ _ hp (.inl hw) hwj (.inr ⟨hv, rfl⟩) (hne hv) (hseg.2 hlt)
-  · rintro ⟨h, hc⟩ v v' w w' hp (hw | ⟨hw, rfl⟩) hn (hw' | ⟨hw', rfl⟩) hn' hp'
-    · exact h v v' w w' hp hw hn hw' hn' hp'
-    · obtain ⟨b, rfl⟩ := tier (.inr hp')
-      exact absurd ((hc v' hw' v b hn hw).2 hp) (not_le.2 (hseg.1 hp'))
-    · obtain ⟨b, rfl⟩ := tier (.inl hp')
-      exact absurd ((hc v hw v' b hn' hw').1 hp) (not_le.2 (hseg.1 hp'))
-    · exact hirr _ hp'
+    · exact (precedes_addLine hm hi (fst_ne_segment hvq hv) (fst_ne_segment hwq hw)).2 hp
+    · exact h ((precedes_addLine hm hi (hne hv) (fst_ne_segment hw hwj)).2 hp) (hne' hv) (new hv)
+        hwj (old hw)
+    · exact h ((precedes_addLine hm hi (fst_ne_segment hw hwj) (hne hv)).2 hp) hwj (old hw)
+        (hne' hv) (new hv)
+  · rintro ⟨h, hc⟩ v w hp j q q' hv hvq hw hwq
+    rw [dom_addLine hm hi] at hvq hwq
+    have hp := (precedes_addLine hm hi
+      (hvq.elim (fst_ne_segment · hv) fun h ↦ hne h.1)
+      (hwq.elim (fst_ne_segment · hw) fun h ↦ hne h.1)).1 hp
+    obtain hvq | ⟨hvm, he⟩ := hvq <;> obtain hwq | ⟨hwm, he'⟩ := hwq
+    · exact h hp hv hvq hw hwq
+    · cases he'
+      exact (hc w hwm v q hv hvq).2 hp
+    · cases he
+      exact (hc v hvm w q' hw hwq).1 hp
+    · cases he
+      cases he'
+      exact le_rfl
 
 end MoraicForm
 

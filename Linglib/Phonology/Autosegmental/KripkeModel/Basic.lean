@@ -64,26 +64,32 @@ open ModalLogic
 
 namespace Autosegmental.AR
 
-variable {ι : Type*} {τ : ι → Type*} [Fintype ι] [DecidableEq ι] {T : ParentTree ι}
-  {X Y Z : AR τ}
+variable {ι : Type*} {τ : ι → Type*} [PartialOrder ι] [Fintype ι] [DecidableEq ι]
+  [DecidableRel ((· ⋖ ·) : ι → ι → Prop)] {X Y Z : AR τ}
 
 /-- The Kripke model of a representation along a tree of tiers: a position sees its children,
 and the atom `⟨j, b⟩` is true at the positions of tier `j` labelled `b`. -/
-def toKripkeModel (T : ParentTree ι) (X : AR τ) : KripkeModel (ι × ℕ) (Σ j, τ j) where
-  access := X.children T
+def toKripkeModel  (X : AR τ) : KripkeModel (ι × ℕ) (Σ j, τ j) where
+  access := X.children
   val a := fun (i, q) ↦ (X.word i)[q]?.map (Sigma.mk i) = some a
 
 @[simp] theorem toKripkeModel_access (v : ι × ℕ) :
-    (X.toKripkeModel T).access v = X.children T v := rfl
+    (X.toKripkeModel).access v = X.children v := rfl
 
 theorem toKripkeModel_val_self {j : ι} {q : ℕ} {b : τ j} :
-    (X.toKripkeModel T).val ⟨j, b⟩ (j, q) ↔ (X.word j)[q]? = some b :=
+    (X.toKripkeModel).val ⟨j, b⟩ (j, q) ↔ (X.word j)[q]? = some b :=
   Option.map_eq_some_iff.trans
     ⟨fun ⟨_, ha, he⟩ ↦ by cases he; exact ha, fun h ↦ ⟨b, h, rfl⟩⟩
 
+/-- What a token reaches in the model is what it dominates. -/
+theorem reflTransGen_toKripkeModel_access :
+    Relation.ReflTransGen (fun v w ↦ w ∈ (X.toKripkeModel).access v) = X.Dom (· ⋖ ·) :=
+  congrArg _ (funext₂ fun _ _ ↦ propext down_covBy_iff.symm)
+
 /-- A slot bears a label on a tier when a position it reaches makes the atom true. -/
-theorem mem_melody_iff_exists_val {k : ℕ} {j : ι} {b : τ j} :
-    b ∈ X.melody T k j ↔ ∃ v, X.Dom T (T.root, k) v ∧ (X.toKripkeModel T).val ⟨j, b⟩ v := by
+theorem mem_melody_iff_exists_val [OrderBot ι] {k : ℕ} {j : ι} {b : τ j} :
+    b ∈ X.melody k j ↔
+      ∃ v, X.Dom (· ⋖ ·) (⊥, k) v ∧ (X.toKripkeModel).val ⟨j, b⟩ v := by
   rw [mem_melody_iff_exists_dom]
   constructor
   · rintro ⟨q, hq, hb⟩
@@ -95,11 +101,12 @@ theorem mem_melody_iff_exists_val {k : ℕ} {j : ι} {b : τ j} :
 
 /-- Representations whose Kripke models are related by a bisimulation bear the same labels at
 related slots. -/
-theorem _root_.ModalLogic.KripkeModel.IsBisimulation.mem_melody_iff {r : ι × ℕ → ι × ℕ → Prop}
-    (h : (Y.toKripkeModel T).IsBisimulation (Z.toKripkeModel T) r) {k k' : ℕ}
-    (hr : r (T.root, k) (T.root, k')) {j : ι} {b : τ j} :
-    b ∈ Y.melody T k j ↔ b ∈ Z.melody T k' j := by
-  simp only [mem_melody_iff_exists_val]
+theorem _root_.ModalLogic.KripkeModel.IsBisimulation.mem_melody_iff [OrderBot ι]
+    {r : ι × ℕ → ι × ℕ → Prop}
+    (h : (Y.toKripkeModel).IsBisimulation (Z.toKripkeModel) r) {k k' : ℕ}
+    (hr : r (⊥, k) (⊥, k')) {j : ι} {b : τ j} :
+    b ∈ Y.melody k j ↔ b ∈ Z.melody k' j := by
+  simp only [mem_melody_iff_exists_val, ← reflTransGen_toKripkeModel_access]
   constructor
   · rintro ⟨v, hv, hval⟩
     obtain ⟨v', hv', hrv⟩ := h.exists_reflTransGen hr hv
@@ -112,11 +119,11 @@ theorem _root_.ModalLogic.KripkeModel.IsBisimulation.mem_melody_iff {r : ι × �
 carry the same label and each child of one is related to a child of the other. -/
 theorem isBisimulation_toKripkeModel {R : ι → ℕ → ℕ → Prop}
     (label : ∀ ⦃j q q'⦄, R j q q' → (Y.word j)[q]? = (Z.word j)[q']?)
-    (forth : ∀ ⦃i p p' j q⦄, R i p p' → (j, q) ∈ Y.children T (i, p) →
-      ∃ q', (j, q') ∈ Z.children T (i, p') ∧ R j q q')
-    (back : ∀ ⦃i p p' j q'⦄, R i p p' → (j, q') ∈ Z.children T (i, p') →
-      ∃ q, (j, q) ∈ Y.children T (i, p) ∧ R j q q') :
-    (Y.toKripkeModel T).IsBisimulation (Z.toKripkeModel T)
+    (forth : ∀ ⦃i p p' j q⦄, R i p p' → (j, q) ∈ Y.children (i, p) →
+      ∃ q', (j, q') ∈ Z.children (i, p') ∧ R j q q')
+    (back : ∀ ⦃i p p' j q'⦄, R i p p' → (j, q') ∈ Z.children (i, p') →
+      ∃ q, (j, q) ∈ Y.children (i, p) ∧ R j q q') :
+    (Y.toKripkeModel).IsBisimulation (Z.toKripkeModel)
       fun v v' ↦ ∃ j q q', v = (j, q) ∧ v' = (j, q') ∧ R j q q' where
   val_iff := by
     rintro _ _ ⟨j, q, q', rfl, rfl, hR⟩ a
@@ -133,25 +140,30 @@ theorem isBisimulation_toKripkeModel {R : ι → ℕ → ℕ → Prop}
 
 /-! ### The labels a slot bears as a complete invariant -/
 
-private theorem forth_of_mem_melody (hY : Y.IsFunctional T) {k k' : ℕ}
-    (h : ∀ (j : ι) (b : τ j), b ∈ X.melody T k j → b ∈ Y.melody T k' j) {i j : ι} {p p' q : ℕ}
-    (hp : X.Dom T (T.root, k) (i, p)) (hp' : Y.Dom T (T.root, k') (i, p'))
-    (hc : (j, q) ∈ X.children T (i, p)) :
-    ∃ q', (j, q') ∈ Y.children T (i, p') ∧ X.Dom T (T.root, k) (j, q) ∧
-      Y.Dom T (T.root, k') (j, q') := by
-  obtain ⟨hpar, hr, hl⟩ := mem_children.1 hc
-  have hq : X.Dom T (T.root, k) (j, q) := hp.tail hc
+section Invariant
+
+variable [OrderBot ι] [PredOrder ι]
+
+private theorem forth_of_mem_melody (hY : Y.IsFunctional) {k k' : ℕ}
+    (h : ∀ (j : ι) (b : τ j), b ∈ X.melody k j → b ∈ Y.melody k' j) {i j : ι} {p p' q : ℕ}
+    (hp : X.Dom (· ⋖ ·) (⊥, k) (i, p)) (hp' : Y.Dom (· ⋖ ·) (⊥, k') (i, p'))
+    (hc : (j, q) ∈ X.children (i, p)) :
+    ∃ q', (j, q') ∈ Y.children (i, p') ∧ X.Dom (· ⋖ ·) (⊥, k) (j, q) ∧
+      Y.Dom (· ⋖ ·) (⊥, k') (j, q') := by
+  obtain ⟨hcov, hl⟩ := mem_children.1 hc
+  have hq : X.Dom (· ⋖ ·) (⊥, k) (j, q) := hp.tail (down_covBy_iff.2 hc)
   obtain ⟨q', hq', -⟩ := mem_melody_iff_exists_dom.1
     (h j _ (mem_melody_iff_exists_dom.2 ⟨q, hq, List.getElem?_eq_getElem hl.lt_right⟩))
   refine ⟨q', ?_, hq, hq'⟩
   rcases Relation.ReflTransGen.cases_tail hq' with he | ⟨u, hu, hc'⟩
-  · exact absurd (congrArg Prod.fst he) hr
-  · obtain rfl : u = (i, p') := hY.eq_of_dom hu hp' ((mem_children.1 hc').1.symm.trans hpar)
-    exact hc'
+  · exact absurd (congrArg Prod.fst he) hcov.lt.ne_bot
+  · obtain rfl : u = (i, p') := hY.eq_of_dom hu hp' (hc'.1.pred_eq.symm.trans hcov.pred_eq)
+    exact down_covBy_iff.1 hc'
 
-private theorem label_of_mem_melody (hY : Y.IsFunctional T) {k k' : ℕ}
-    (h : ∀ (j : ι) (b : τ j), b ∈ X.melody T k j → b ∈ Y.melody T k' j) {j : ι} {q q' : ℕ}
-    (hq : X.Dom T (T.root, k) (j, q)) (hq' : Y.Dom T (T.root, k') (j, q')) {b : τ j}
+private theorem label_of_mem_melody (hY : Y.IsFunctional) {k k' : ℕ}
+    (h : ∀ (j : ι) (b : τ j), b ∈ X.melody k j → b ∈ Y.melody k' j) {j : ι} {q q' : ℕ}
+    (hq : X.Dom (· ⋖ ·) (⊥, k) (j, q))
+    (hq' : Y.Dom (· ⋖ ·) (⊥, k') (j, q')) {b : τ j}
     (hb : (X.word j)[q]? = some b) : (Y.word j)[q']? = some b := by
   obtain ⟨q₁, hd, hb'⟩ := mem_melody_iff_exists_dom.1
     (h j b (mem_melody_iff_exists_dom.2 ⟨q, hq, hb⟩))
@@ -160,18 +172,18 @@ private theorem label_of_mem_melody (hY : Y.IsFunctional T) {k k' : ℕ}
 
 /-- When each token of two representations has at most one line to each lower tier, two slots
 are bisimilar exactly when they bear the same labels. -/
-theorem exists_isBisimulation_iff_mem_melody (hX : X.IsFunctional T) (hY : Y.IsFunctional T)
+theorem exists_isBisimulation_iff_mem_melody (hX : X.IsFunctional) (hY : Y.IsFunctional)
     {k k' : ℕ} :
-    (∃ r, (X.toKripkeModel T).IsBisimulation (Y.toKripkeModel T) r ∧
-        r (T.root, k) (T.root, k')) ↔
-      ∀ (j : ι) (b : τ j), b ∈ X.melody T k j ↔ b ∈ Y.melody T k' j := by
+    (∃ r, (X.toKripkeModel).IsBisimulation (Y.toKripkeModel) r ∧
+        r (⊥, k) (⊥, k')) ↔
+      ∀ (j : ι) (b : τ j), b ∈ X.melody k j ↔ b ∈ Y.melody k' j := by
   constructor
   · rintro ⟨r, hB, hr⟩ j b
     exact hB.mem_melody_iff hr
   · intro h
     refine ⟨_, isBisimulation_toKripkeModel (R := fun j q q' ↦
-      X.Dom T (T.root, k) (j, q) ∧ Y.Dom T (T.root, k') (j, q')) ?_ ?_ ?_,
-      T.root, k, k', rfl, rfl, .refl, .refl⟩
+      X.Dom (· ⋖ ·) (⊥, k) (j, q) ∧ Y.Dom (· ⋖ ·) (⊥, k') (j, q')) ?_ ?_ ?_,
+      ⊥, k, k', rfl, rfl, .refl, .refl⟩
     · rintro j q q' ⟨hq, hq'⟩
       exact Option.ext fun b ↦ ⟨label_of_mem_melody hY (fun j b ↦ (h j b).1) hq hq',
         label_of_mem_melody hX (fun j b ↦ (h j b).2) hq' hq⟩
@@ -185,19 +197,18 @@ theorem exists_isBisimulation_iff_mem_melody (hX : X.IsFunctional T) (hY : Y.IsF
 /-- A slot of a functional representation is bisimilar to the slot of a symbol in a realization
 exactly when it bears the labels that the primitive of that symbol bears. -/
 theorem exists_isBisimulation_prod_map_iff {S : Type*} (g₀ : S → AR τ) {w : List S}
-    (hX : X.IsFunctional T) (h1 : ∀ s t, ((g₀ s).word t).length ≤ 1)
-    (hroot : ∀ s, ((g₀ s).word T.root).length = 1) {k k' : ℕ} (hk' : k' < w.length) :
-    (∃ r, (X.toKripkeModel T).IsBisimulation ((w.map g₀).prod.toKripkeModel T) r ∧
-        r (T.root, k) (T.root, k')) ↔
-      ∀ (j : ι) (b : τ j), b ∈ X.melody T k j ↔ b ∈ (g₀ w[k']).melody T 0 j :=
-  (exists_isBisimulation_iff_mem_melody hX (isFunctional_prod_map T h1)).trans <|
+    (hX : X.IsFunctional) (h1 : ∀ s t, ((g₀ s).word t).length ≤ 1)
+    (hroot : ∀ s, ((g₀ s).word ⊥).length = 1) {k k' : ℕ} (hk' : k' < w.length) :
+    (∃ r, (X.toKripkeModel).IsBisimulation ((w.map g₀).prod.toKripkeModel) r ∧
+        r (⊥, k) (⊥, k')) ↔
+      ∀ (j : ι) (b : τ j), b ∈ X.melody k j ↔ b ∈ (g₀ w[k']).melody 0 j :=
+  (exists_isBisimulation_iff_mem_melody hX (isFunctional_prod_map h1)).trans <|
     forall_congr' fun _ ↦ forall_congr' fun _ ↦ iff_congr Iff.rfl
-      ((mem_melody_prod_map T g₀ hroot).trans ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hk', h⟩⟩)
+      ((mem_melody_prod_map g₀ hroot).trans ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hk', h⟩⟩)
+
+end Invariant
 
 /-! ### Slots that bear the same labels and are not bisimilar -/
-
-private def chain : ParentTree (Fin 3) :=
-  .ofIterate (fun i ↦ if i = 2 then 1 else 0) 0 2 (by decide)
 
 /-- A slot with two tokens on the middle tier, the first of them with a token below it. -/
 private def forked : AR fun _ : Fin 3 ↦ Unit :=
@@ -212,25 +223,25 @@ private def straight : AR fun _ : Fin 3 ↦ Unit :=
 tier: a slot with two tokens on the tier below, one of them childless, bears the labels of a
 slot with one. -/
 theorem exists_mem_melody_iff_and_not_isBisimulation :
-    ∃ (T : ParentTree (Fin 3)) (X Y : AR fun _ : Fin 3 ↦ Unit), Y.IsFunctional T ∧
-      (∀ j b, b ∈ X.melody T 0 j ↔ b ∈ Y.melody T 0 j) ∧
-      ¬ ∃ r, (X.toKripkeModel T).IsBisimulation (Y.toKripkeModel T) r ∧
-        r (T.root, 0) (T.root, 0) := by
-  refine ⟨chain, forked, straight, fun j p q q' _ hl hl' ↦ ?_, by decide, ?_⟩
+    ∃ (X Y : AR fun _ : Fin 3 ↦ Unit), Y.IsFunctional ∧
+      (∀ j b, b ∈ X.melody 0 j ↔ b ∈ Y.melody 0 j) ∧
+      ¬ ∃ r, (X.toKripkeModel).IsBisimulation (Y.toKripkeModel) r ∧
+        r (⊥, 0) (⊥, 0) := by
+  refine ⟨forked, straight, fun i j p q q' _ hl hl' ↦ ?_, by decide, ?_⟩
   · have h := hl.lt_right
     have h' := hl'.lt_right
     have hlen : (straight.word j).length = 1 := rfl
     omega
   · rintro ⟨r, hB, hr⟩
-    obtain ⟨v, hv, hrv⟩ := hB.forth hr (1, 1) (show (1, 1) ∈ forked.children chain (0, 0) by decide)
-    have hv' : v ∈ straight.children chain (0, 0) := hv
+    obtain ⟨v, hv, hrv⟩ := hB.forth hr (1, 1) (show (1, 1) ∈ forked.children (0, 0) by decide)
+    have hv' : v ∈ straight.children (0, 0) := hv
     obtain rfl : v = (1, 0) := by
-      rw [show straight.children chain (0, 0) = {(1, 0)} by decide] at hv'
+      rw [show straight.children (0, 0) = {(1, 0)} by decide] at hv'
       exact Finset.mem_singleton.1 hv'
     obtain ⟨u, hu, -⟩ :=
-      hB.back hrv (2, 0) (show (2, 0) ∈ straight.children chain (1, 0) by decide)
-    have hu' : u ∈ forked.children chain (1, 1) := hu
-    rw [show forked.children chain (1, 1) = ∅ by decide] at hu'
+      hB.back hrv (2, 0) (show (2, 0) ∈ straight.children (1, 0) by decide)
+    have hu' : u ∈ forked.children (1, 1) := hu
+    rw [show forked.children (1, 1) = ∅ by decide] at hu'
     exact absurd hu' (Finset.notMem_empty u)
 
 end Autosegmental.AR

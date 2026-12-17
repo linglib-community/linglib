@@ -98,19 +98,18 @@ def pred : Node → Node
   | .laryngeal | .supralaryngeal => .root
   | .manner | .place => .supralaryngeal
 
-/-- The tree (3). -/
-def tree : ParentTree Node := .ofIterate pred .root 2 (by decide)
+theorem isParentMap_pred : pred.IsParentMap .root := .of_iterate_eq 2 (by decide)
 
 /-- `a ≤ b` when `a` dominates `b`, so the root is `⊥` and the parent is `Order.pred`. -/
-instance : PartialOrder Node := tree.toPartialOrder
+instance : PartialOrder Node := isParentMap_pred.toPartialOrder
 
-instance : DecidableLE Node := tree.decidableLE
+instance : DecidableLE Node := isParentMap_pred.decidableLE
 
 instance : DecidableLT Node := decidableLTOfDecidableLE
 
-instance : OrderBot Node := tree.toOrderBot
+instance : OrderBot Node := isParentMap_pred.toOrderBot
 
-instance : PredOrder Node := tree.toPredOrder
+instance : PredOrder Node := isParentMap_pred.toPredOrder
 
 end Node
 
