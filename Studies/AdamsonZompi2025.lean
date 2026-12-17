@@ -48,15 +48,15 @@ is run on the bundles the pronouns agree as.
   Strong one excludes. The prediction is accordingly a band of judgments: divided where the two
   grammars differ.
 * In the copular sentences the verb agrees with the subject and must also realize the person and
-  the plural of the predicate, as on the account of Coon and Keine that the paper discusses. The
+  the plural of the predicate, as on the account of Coon and Keine. The
   past tense forms that are syncretic between two persons are not modelled.
 * A configuration in which one object is stressed or the dative stands in a prepositional phrase
   has no cluster, and the constraint does not apply to it.
 
 ## TODO
 
-The examples with a clitic that refers to an attitude holder fall under a restriction on points of
-view that the paper takes from Pancheva and Zubizarreta, and it is not formalized.
+The examples with a clitic that refers to an attitude holder fall under Pancheva and Zubizarreta's
+restriction on points of view, which is not formalized.
 
 ## References
 
@@ -115,7 +115,7 @@ def nominal (f : PersonalPronoun → Features) (x : Example) (s : Datum.Span) : 
   | some k => f k.entry
   | none => (glossed x s).set .person .third
 
-/-- The pronouns in the language files of the paper's three languages. -/
+/-- The pronouns in the language files of Italian, Spanish and German. -/
 def inventories : List (Glottocode × Finset PersonalPronoun) :=
   [(.italian, Italian.Pronouns.personal ∪ {Lexeme.tiRefl.entry, Lexeme.si.entry}),
     (.spanish, Spanish.Pronouns.personal), (.german, German.Pronouns.personal)]

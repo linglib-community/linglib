@@ -1363,7 +1363,7 @@ def ex_48 : Datum :=
 
 def ex_49a : Datum :=
   { id := "adamsonzompi2025_49a"
-    source := ⟨"adamson-zompi-2025", "(51a)"⟩
+    source := ⟨"adamson-zompi-2025", "(49a)"⟩
     reportedIn := none
     method := some .elicitation
     language := "stan1295"
@@ -1380,7 +1380,7 @@ def ex_49a : Datum :=
 
 def ex_49b : Datum :=
   { id := "adamsonzompi2025_49b"
-    source := ⟨"adamson-zompi-2025", "(51b)"⟩
+    source := ⟨"adamson-zompi-2025", "(49b)"⟩
     reportedIn := none
     method := some .elicitation
     language := "stan1295"
@@ -1397,7 +1397,7 @@ def ex_49b : Datum :=
 
 def ex_50a : Datum :=
   { id := "adamsonzompi2025_50a"
-    source := ⟨"adamson-zompi-2025", "(52a)"⟩
+    source := ⟨"adamson-zompi-2025", "(50a)"⟩
     reportedIn := none
     method := some .elicitation
     language := "stan1295"
@@ -1414,7 +1414,7 @@ def ex_50a : Datum :=
 
 def ex_50b : Datum :=
   { id := "adamsonzompi2025_50b"
-    source := ⟨"adamson-zompi-2025", "(52b)"⟩
+    source := ⟨"adamson-zompi-2025", "(50b)"⟩
     reportedIn := none
     method := some .elicitation
     language := "stan1295"
