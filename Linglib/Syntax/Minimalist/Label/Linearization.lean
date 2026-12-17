@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Group.Equiv.Opposite
+public import Mathlib.Algebra.Star.Free
 public import Mathlib.Data.Option.NAry
 public import Linglib.Syntax.Minimalist.Label.Projection
 
@@ -88,10 +89,10 @@ def mirrorEquiv : PlanarSyntacticObject α ≃* (PlanarSyntacticObject α)ᵐᵒ
   | ih2 l r hl hr => simp [hl, hr, mul_comm]
 
 @[simp] theorem yield_mirror (p : PlanarSyntacticObject α) :
-    yield p.mirror = (yield p).reverse := by
+    yield p.mirror = star (yield p) := by
   induction p using FreeMagma.recOnMul with
   | ih1 a => rfl
-  | ih2 l r hl hr => rw [mirror_mul, map_mul, map_mul, FreeMonoid.reverse_mul, hl, hr]
+  | ih2 l r hl hr => rw [mirror_mul, map_mul, map_mul, star_mul, hl, hr]
 
 theorem toList_yield_ne_nil (p : PlanarSyntacticObject α) : (yield p).toList ≠ [] :=
   List.ne_nil_of_length_pos (length_toList_yield p ▸ card_leaves_pos _)
