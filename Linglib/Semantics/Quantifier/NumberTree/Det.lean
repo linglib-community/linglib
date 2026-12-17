@@ -85,6 +85,19 @@ theorem _root_.Quantifier.exists_preimage_eq_and_preimage_eq_iff {β : Type*} [F
     have he x := Prod.mk.inj (Equiv.ofFiberEquiv_map e x)
     exact ⟨.ofFiberEquiv e, Set.ext fun x ↦ iff_of_eq (he x).1, Set.ext fun x ↦ iff_of_eq (he x).2⟩
 
+/-- An equivalence of finite universes carries one set to another if and only if the sets have the
+same size and so do the universes. -/
+theorem _root_.Quantifier.exists_preimage_eq_iff {β : Type*} [Finite α] [Finite β] {B : Set α}
+    {B' : Set β} :
+    (∃ e : α ≃ β, e ⁻¹' B' = B) ↔ B.ncard = B'.ncard ∧ Nat.card α = Nat.card β := by
+  have h := Set.ncard_add_ncard_compl B
+  have h' := Set.ncard_add_ncard_compl B'
+  have := exists_preimage_eq_and_preimage_eq_iff (A := B) (B := B) (A' := B') (B' := B')
+  simp only [and_self, Set.inter_self, sdiff_self, Set.ncard_empty, Set.union_self, true_and,
+    Set.bot_eq_empty] at this
+  rw [this]
+  omega
+
 /-- On a finite universe a determiner denotation is permutation invariant if and only if it depends
 only on the sizes of `A ∩ B`, `A \ B`, `B \ A` and `(A ∪ B)ᶜ`, the four cells of the Venn diagram of
 its arguments. -/
@@ -118,11 +131,7 @@ theorem _root_.Quantifier.Det.iff_of_ncard_eq [Finite α] (hC : d.Conservative)
 /-- A quantity-invariant quantifier on a finite universe holds of sets of the same size alike. -/
 theorem _root_.Quantifier.QuantityInvariant.iff_of_ncard_eq [Finite α] {Q : Quantifier α}
     (hQ : Q.QuantityInvariant) {B B' : Set α} (h : B.ncard = B'.ncard) : Q B ↔ Q B' := by
-  have := Set.ncard_add_ncard_compl B
-  have := Set.ncard_add_ncard_compl B'
-  have hc : Bᶜ.ncard = B'ᶜ.ncard := by omega
-  obtain ⟨e, rfl, -⟩ := exists_preimage_eq_and_preimage_eq_iff (A := B) (B := B) (A' := B')
-    (B' := B') |>.2 ⟨by simpa using h, by simp, by simp, by simpa using hc⟩
+  obtain ⟨e, rfl⟩ := exists_preimage_eq_iff.2 ⟨h, rfl⟩
   exact hQ e B'
 
 /-- A conservative permutation-invariant determiner denotation that is asymmetric fails of `A` and

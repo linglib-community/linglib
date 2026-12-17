@@ -16,14 +16,14 @@ public import Mathlib.Order.Bounds.Defs
 /-!
 # Dalrymple, Kanazawa, Kim, Mchombo and Peters (1998): Reciprocal Expressions and the Concept of Reciprocity
 
-The reciprocal is one polyadic quantifier whose six settings (`Reciprocal.Recip`) order its readings
-as entailment does (`Reciprocal.setOf_recip_subset_iff`); [no iteration of a quantifier and a
-permutation-invariant one yields Intermediate
-Reciprocity](##intermediateReciprocity_not_iterateOtherPairs). By the Strongest Meaning Hypothesis a
-sentence is felicitous when one interpretation consistent with the context entails the others,
-[exactly when the consistent settings are closed under joins](##felicitous_iff), as for
-[measles](##measles_isLeast). As the paper concedes, it [accepts *John and Bill are taller than each
-other*](##smh_mispredicts_taller) and [denies the staring pirates eye contact](##pirates_isLeast).
+The reciprocal is one polyadic quantifier over the antecedent set and the scope relation, whose six
+readings are ordered by entailment. No iteration of a quantifier over individuals and a
+permutation-invariant quantifier over pairs yields Intermediate Reciprocity, since a cycle of six
+and two cycles of three look the same to such an iteration. By the Strongest Meaning Hypothesis a
+sentence is felicitous when one reading consistent with the context entails the others, which is so
+exactly when the consistent readings are closed under joins. Then *gave each other measles*
+expresses Intermediate Alternative Reciprocity. The hypothesis accepts *John and Bill are taller
+than each other*, and it denies the pirates who stare at each other any eye contact.
 
 ## Implementation notes
 
@@ -32,7 +32,8 @@ is the set of relations satisfying a quantifier, the non-linguistic information 
 relations, entailment is inclusion, and the hypothesis is `IsLeast` over the interpretations
 consistent with that information. Each context is stated by the properties of the relation the paper
 appeals to, the symmetry of *sit alongside* among them. The witnesses of consistency carry a circle
-on positions to the group along its enumeration. The footnote's argument needs only the inner
+on positions to the group along an enumeration of it, as the reciprocal is the same quantifier on
+every universe. The footnote's argument needs only the inner
 quantifier to be permutation invariant. The quantified antecedents of §7 are not formalized.
 
 ## References
@@ -53,9 +54,9 @@ variable {A : Type*} {R : A → A → Prop} {X : Finset A} {I : Set (A → A →
 
 -- §5.4
 theorem recip_alternative_iff [Std.Symm R] (c : Coverage) :
-    Recip (c, .alternative) R X ↔ Recip (c, .plain) R X := by
-  have : SymmGen R = R := funext₂ fun x y ↦ propext ⟨fun h ↦ h.elim id (symm_of R), .inl⟩
-  cases c <;> simp only [Recip, Direction.rel, this]
+    Recip (c, .alternative) R X ↔ Recip (c, .plain) R X :=
+  recip_congr (q := (c, .plain)) (R := SymmGen R)
+    fun _ _ _ _ _ ↦ ⟨fun h ↦ h.elim id (symm_of R), .inl⟩
 
 /-! ### The reciprocal is not an iteration (§5.2, footnote 8)
 
@@ -325,46 +326,38 @@ theorem card_le_of_strongAlternative (hR : R ∈ boundedDegree k)
 
 /-! ### Relations carried from an enumeration
 
-A relation on the positions `Fin X.card` carries to the members of `X` along their enumeration,
-keeping Intermediate Reciprocity, symmetry, and how many others each bears it to. -/
+A relation `r` on `Fin X.card` carries along an enumeration `e` of `X` to the relation
+`Relation.Map r e e`, under which `X` has the readings that the positions have under `r`. -/
 
-/-- A relation on `Fin X.card` carried to the members of `X` along the enumeration of `X`. -/
-def ofFin (X : Finset A) (r : Fin X.card → Fin X.card → Prop) (a b : A) : Prop :=
-  ∃ (ha : a ∈ X) (hb : b ∈ X), r (X.equivFin ⟨a, ha⟩) (X.equivFin ⟨b, hb⟩)
+section Enumeration
 
-section OfFin
+variable {n : ℕ} {r : Fin n → Fin n → Prop} (e : Fin n ↪ A)
 
-variable {r : Fin X.card → Fin X.card → Prop}
+theorem exists_univ_map_eq (X : Finset A) : ∃ e : Fin X.card ↪ A, Finset.univ.map e = X :=
+  ⟨X.equivFin.symm.toEmbedding.trans (.subtype _), by
+    rw [← Finset.map_map, Finset.map_univ_equiv, Finset.univ_eq_attach, Finset.attach_map_val]⟩
 
-instance [Std.Symm r] : Std.Symm (ofFin X r) := ⟨fun _ _ ⟨ha, hb, h⟩ ↦ ⟨hb, ha, symm_of r h⟩⟩
+theorem recip_relationMap_iff {q : Coverage × Direction} (he : Finset.univ.map e = X) :
+    Recip q (Relation.Map r e e) X ↔ Recip q r Finset.univ := by
+  rw [← he, recip_map_iff, Relation.onFun_map_eq_of_injective r e.injective]
 
-theorem intermediateReciprocity_ofFin (h : IntermediateReciprocity r Finset.univ) :
-    IntermediateReciprocity (ofFin X r) X := by
-  obtain ⟨hn, h⟩ := intermediateReciprocity_iff.1 h
-  refine intermediateReciprocity_iff.2 ⟨?_, fun a ha b hb hab ↦ ?_⟩
-  · rw [← Finset.one_lt_card_iff_nontrivial] at hn ⊢
-    simpa using hn
-  · have := TransGen.lift (p := fun x y ↦ x ∈ X ∧ y ∈ X ∧ ofFin X r x y)
-      (fun i ↦ (X.equivFin.symm i : A))
-      (fun i j hij ↦ ⟨(X.equivFin.symm i).2, (X.equivFin.symm j).2, (X.equivFin.symm i).2,
-        (X.equivFin.symm j).2, by simpa using hij.2.2⟩) _ _
-      (h (Finset.mem_univ (X.equivFin ⟨a, ha⟩)) (Finset.mem_univ (X.equivFin ⟨b, hb⟩))
-        (by simpa using hab))
-    simpa only [Function.onFun, Equiv.symm_apply_apply] using this
-
-theorem ofFin_mem_boundedDegree (hr : r ∈ boundedDegree k) : ofFin X r ∈ boundedDegree k := by
+theorem relationMap_mem_boundedDegree (hr : r ∈ boundedDegree k) :
+    Relation.Map r e e ∈ boundedDegree k := by
   intro a
-  by_cases ha : a ∈ X
-  · refine (Set.encard_le_encard fun b hb ↦ ?_).trans <|
-      (Set.encard_image_le (fun i ↦ (X.equivFin.symm i : A)) _).trans (hr (X.equivFin ⟨a, ha⟩))
-    obtain ⟨_, hb', h⟩ := hb
-    exact ⟨X.equivFin ⟨b, hb'⟩, h, by simp⟩
-  · simp [ofFin, ha]
+  obtain ⟨i, rfl⟩ | ha := em (a ∈ Set.range e)
+  · refine (Set.encard_le_encard ?_).trans ((Set.encard_image_le e {j | r i j}).trans (hr i))
+    rintro _ ⟨i', j, h, hi, rfl⟩
+    exact ⟨j, e.injective hi ▸ h, rfl⟩
+  · have : {b | Relation.Map r e e a b} = ∅ :=
+      Set.eq_empty_of_forall_notMem fun _ ⟨i, _, _, hi, _⟩ ↦ ha ⟨i, hi⟩
+    simp [this]
 
-theorem ofFin_mem_singleValued (hr : r ∈ singleValued) : ofFin X r ∈ singleValued :=
-  fun _ _ _ ⟨_, _, h⟩ ⟨_, _, h'⟩ ↦ congrArg Subtype.val (X.equivFin.injective (hr _ _ _ h h'))
+theorem relationMap_mem_singleValued (hr : r ∈ singleValued) :
+    Relation.Map r e e ∈ singleValued := by
+  rintro _ _ _ ⟨i, j, h, rfl, rfl⟩ ⟨i', j', h', hi, rfl⟩
+  exact congrArg e (hr i j j' h (e.injective hi ▸ h'))
 
-end OfFin
+end Enumeration
 
 /-! ### Pitchers sitting alongside each other (§6.1) -/
 
@@ -385,9 +378,12 @@ theorem pitchers_isLeast (hX : 4 ≤ X.card) :
     IsLeast (Set.range (interpretation X) ∩ {p | (p ∩ alongside).Nonempty})
       (interpretation X (.lin, .plain)) := by
   have : NeZero X.card := ⟨by omega⟩
-  refine isLeast_of_blocked ⟨ofFin X circle,
-    intermediateReciprocity_ofFin (intermediate_circle (n := X.card) (by omega)), inferInstance,
-    ofFin_mem_boundedDegree circle_mem_boundedDegree⟩ (t := {(.ful, .alternative)}) (by decide) ?_
+  obtain ⟨e, he⟩ := exists_univ_map_eq X
+  refine isLeast_of_blocked ⟨Relation.Map circle e e,
+    (recip_relationMap_iff e he).2 (intermediate_circle (by omega)),
+    ⟨fun _ _ ⟨i, j, h, hi, hj⟩ ↦ ⟨j, i, symm_of circle h, hj, hi⟩⟩,
+    relationMap_mem_boundedDegree e circle_mem_boundedDegree⟩
+    (t := {(.ful, .alternative)}) (by decide) ?_
   simp only [Finset.mem_singleton, forall_eq]
   rintro ⟨R, h, _, hR⟩
   have := card_le_of_strongReciprocity hR ((recip_alternative_iff (R := R) .ful).1 h)
@@ -457,13 +453,9 @@ theorem exists_intermediateAlternative_measles (hX : X.Nontrivial) {s : A} (hs :
   · obtain ⟨b, ⟨rfl, -⟩, -⟩ := TransGen.head'_iff.1 hx
     obtain ⟨c, -, -, hne⟩ := TransGen.tail'_iff.1 hx
     exact hne rfl
-  · show IntermediateReciprocity (SymmGen fun x y ↦ x = s ∧ y ≠ s) X
-    refine intermediateReciprocity_iff.2 ⟨hX, fun x hx y hy hxy ↦ ?_⟩
-    by_cases hxs : x = s
-    · exact .single ⟨hx, hy, .of_rel ⟨hxs, hxs ▸ hxy.symm⟩⟩
-    by_cases hys : y = s
-    · exact .single ⟨hx, hy, .of_rel_symm ⟨hys, hys ▸ hxy⟩⟩
-    exact .tail (.single ⟨hx, hs, .of_rel_symm ⟨rfl, hxs⟩⟩) ⟨hs, hy, .of_rel ⟨rfl, hys⟩⟩
+  · exact (intermediateReciprocity_hub hX hs).imp (S := SymmGen fun x y ↦ x = s ∧ y ≠ s)
+      fun x _ y _ hxy h ↦ h.elim (fun h ↦ .of_rel ⟨h, h ▸ hxy.symm⟩)
+        fun h ↦ .of_rel_symm ⟨h, h ▸ hxy⟩
 
 /-- With three or more students, *gave each other measles* expresses Intermediate Alternative
 Reciprocity (98), since every stronger quantifier is inconsistent with the measles facts. -/
@@ -556,9 +548,10 @@ theorem pirates_isLeast (hX : 4 ≤ X.card) :
     IsLeast (Set.range (interpretation X) ∩ {p | (p ∩ singleValued).Nonempty})
       (interpretation X (.lin, .plain)) := by
   have : NeZero X.card := ⟨by omega⟩
-  refine isLeast_of_blocked ⟨ofFin X stareRound,
-    intermediateReciprocity_ofFin (intermediate_of_succ (n := X.card) (by omega) fun _ ↦ rfl),
-    ofFin_mem_singleValued fun _ _ _ h h' ↦ h.trans h'.symm⟩ (t := {(.ful, .alternative)})
+  obtain ⟨e, he⟩ := exists_univ_map_eq X
+  refine isLeast_of_blocked ⟨Relation.Map stareRound e e,
+    (recip_relationMap_iff e he).2 (intermediate_of_succ (by omega) fun _ ↦ rfl),
+    relationMap_mem_singleValued e fun _ _ _ h h' ↦ h.trans h'.symm⟩ (t := {(.ful, .alternative)})
     (by decide) ?_
   simp only [Finset.mem_singleton, forall_eq]
   rintro ⟨R, h, hR⟩
