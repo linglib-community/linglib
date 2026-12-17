@@ -32,7 +32,7 @@ points all define the same referents, the *uniform* ones.
 A state has no domain apart from its points, so at the absurd state every referent is both familiar
 and novel. Heim's files keep their domain of cards apart from their satisfaction set, and a false
 file still has cards; a result that needs a familiarity failure must assume its state nonempty. The
-two are compared in `Dynamic/File.lean`.
+two are compared in `Dynamic/FileState.lean`.
 
 The order has the more informed state lower, as inclusion of sets does. Kamp, van Genabith and Reyle
 draw it the other way up, with the initial state at the bottom; the content is the same. Since two

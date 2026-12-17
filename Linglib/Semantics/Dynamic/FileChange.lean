@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Dynamic.File
-public import Linglib.Semantics.Dynamic.Partial
+public import Linglib.Semantics.Dynamic.PartialUpdate
 
 /-!
 # File change semantics
@@ -19,10 +19,8 @@ The update by a file, negation and the conditional descend in the information or
 indefinite or a definite does when its content does. Under such an update no card is removed, no
 point is added, and a file false in a world stays false in it. So a pronoun cannot precede its
 antecedent in a conjunction: the pronoun needs the card in the file, and the indefinite after it
-needs the card to be new. On the information states of files, negation and the conditional are then
-those of Groenendijk, Stokhof and Veltman: negation keeps the points that do not subsist in the
-update, and the conditional the points whose every extension in the first update subsists in the
-second.
+needs the card to be new. A double negation closes the update existentially off the cards of its
+input, so it keeps the truth of the update and loses its referents.
 
 ## Main definitions
 
@@ -35,14 +33,12 @@ second.
 
 * `FCP.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below its content's.
 * `FCP.dom_eq_of_mem_neg`: negation adds no card.
-* `FCP.toState_of_mem_neg`, `FCP.toState_of_mem_cond`: negation and the conditional on information
-  states.
+* `FCP.neg_neg_apply`: double negation is existential closure off the cards of the input.
 
 ## References
 
 * [heim-1982]
 * [heim-1983]
-* [groenendijk-stokhof-veltman-1996]
 -/
 
 @[expose] public section
@@ -185,23 +181,15 @@ theorem isEliminative_cond (φ ψ : FCP W V M) : (PartialUpdate.cond φ ψ).IsEl
     obtain ⟨_, -, _, -, rfl⟩ := PartialUpdate.mem_cond.mp h
     exact File.sdiff_le F _
 
-/-- Negation keeps the points of the input that do not subsist in the update, when the update
-removes no card. This is the negation of [groenendijk-stokhof-veltman-1996], Def. 3.1. -/
-theorem toState_of_mem_neg (hφ : φ.IsEliminative) (h : F' ∈ PartialUpdate.neg φ F) :
-    ∃ G ∈ φ F, F'.toState = {r ∈ F.toState | r ∉ lowerClosure G.toState} := by
-  obtain ⟨G, hG, rfl⟩ := PartialUpdate.mem_neg.mp h
-  exact ⟨G, hG, File.toState_sdiff (File.dom_anti (hφ F G hG))⟩
-
-/-- The conditional keeps the points of the input whose every extension in the update by the
-antecedent subsists in the further update by the consequent, when neither update removes a card.
-This is the conditional of [groenendijk-stokhof-veltman-1996], Fact 3.2. -/
-theorem toState_of_mem_cond (hφ : φ.IsEliminative) (hψ : ψ.IsEliminative)
-    (h : F' ∈ PartialUpdate.cond φ ψ F) :
-    ∃ G ∈ φ F, ∃ H ∈ ψ G, F'.toState =
-      {r ∈ F.toState | ∀ q ∈ G.toState, r ≤ q → q ∈ lowerClosure H.toState} := by
-  obtain ⟨G, hG, H, hH, rfl⟩ := PartialUpdate.mem_cond.mp h
-  exact ⟨G, hG, H, hH, File.toState_sdiff_sdiff (File.dom_anti (hφ F G hG))
-    (File.dom_anti (hψ G H hH))⟩
+/-- A doubly negated update is the existential closure of the update off the cards of its input, so
+it is true in the same worlds and forgets the cards that the update adds. -/
+theorem neg_neg_apply (hφ : φ.IsEliminative) (F : File W V M) :
+    PartialUpdate.neg (PartialUpdate.neg φ) F = (φ F).map (·.restrict F.dom) := by
+  simp only [PartialUpdate.neg, Part.map_map]
+  refine Part.ext fun F' ↦ ?_
+  simp only [Part.mem_map_iff]
+  exact exists_congr fun G ↦ and_congr_right fun hG ↦ by
+    rw [← File.sdiff_sdiff_of_le (hφ F G hG)]; rfl
 
 end FCP
 

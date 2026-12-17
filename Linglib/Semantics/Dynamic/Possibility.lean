@@ -327,6 +327,11 @@ theorem res_eq_res_iff : p.res X = q.res X ↔ p.EqOn q X :=
 @[simp] theorem restrict_res : (p.res Y).restrict X = p.res (X ∩ Y) :=
   Possibility.ext rfl <| funext fun _ ↦ Part.ext fun _ ↦ by simp [and_assoc]
 
+theorem res_insert [DecidableEq V] {x : V} :
+    p.res (insert x X) = (p.res X).update x (.some (p.assignment x)) :=
+  eq_update_of_le (res_le_res_iff.2 ⟨Set.subset_insert _ _, .refl _ _⟩) rfl <|
+    Part.eq_some_iff.2 <| mem_res_assignment.2 ⟨Set.mem_insert _ _, rfl⟩
+
 theorem exists_res_eq [Nonempty M] (r : Possibility W V (Part M)) :
     ∃ p : Possibility W V M, p.res r.domain = r := by
   classical
