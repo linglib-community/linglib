@@ -40,6 +40,26 @@
           "name": "sorry",
           "label": "sorry",
           "doc": "the adversative *sorry*"
+        },
+        {
+          "name": "not",
+          "label": "not",
+          "doc": "sentential negation"
+        },
+        {
+          "name": "betweenFiveAndTen",
+          "label": "betweenFiveAndTen",
+          "doc": "*between 5 and 10* NP"
+        },
+        {
+          "name": "all",
+          "label": "all",
+          "doc": "*all* NP"
+        },
+        {
+          "name": "most",
+          "label": "most",
+          "doc": "*most* NP"
         }
       ]
     },
@@ -145,6 +165,518 @@
   ],
   "examples": [
   {
+    "id": "gajewski2011_ex1a",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1a)"
+    },
+    "language": "stan1293",
+    "primaryText": "Bill didn't ever say anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "not"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1b",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1b)"
+    },
+    "language": "stan1293",
+    "primaryText": "No student ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "no"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1c",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1c)"
+    },
+    "language": "stan1293",
+    "primaryText": "Few students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1d",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1d)"
+    },
+    "language": "stan1293",
+    "primaryText": "At most 5 students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "atMostFive"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1e",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1e)"
+    },
+    "language": "stan1293",
+    "primaryText": "Between 5 and 10 students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "betweenFiveAndTen"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1f_all",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1f)"
+    },
+    "language": "stan1293",
+    "primaryText": "All students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "all"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "Printed as one line with *some* and the other quantifier.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1f_most",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1f)"
+    },
+    "language": "stan1293",
+    "primaryText": "Most students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "most"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "Printed as one line with *some* and the other quantifier.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex1f",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(1f)"
+    },
+    "language": "stan1293",
+    "primaryText": "Some students ever said anything.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "some"
+      ],
+      [
+        "strength",
+        "weak"
+      ],
+      [
+        "npi",
+        "ever, anything"
+      ]
+    ],
+    "comment": "Upward entailing in its scope.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7a",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7a)"
+    },
+    "language": "stan1293",
+    "primaryText": "Bill didn't leave until his birthday.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "not"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7b",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7b)"
+    },
+    "language": "stan1293",
+    "primaryText": "No student left until his birthday.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "no"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7c",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7c)"
+    },
+    "language": "stan1293",
+    "primaryText": "Few students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7d",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7d)"
+    },
+    "language": "stan1293",
+    "primaryText": "At most 5 students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "atMostFive"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7e",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7e)"
+    },
+    "language": "stan1293",
+    "primaryText": "Between 5 and 10 students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "betweenFiveAndTen"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7f_all",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7f)"
+    },
+    "language": "stan1293",
+    "primaryText": "All students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "all"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "Printed as one line with *some* and the other quantifier.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7f_most",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7f)"
+    },
+    "language": "stan1293",
+    "primaryText": "Most students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "most"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "Printed as one line with *some* and the other quantifier.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex7f",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(7f)"
+    },
+    "language": "stan1293",
+    "primaryText": "Some students left until their birthdays.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "some"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
     "id": "gajewski2011_ex14a",
     "source": {
       "bibkey": "gajewski-2011",
@@ -174,38 +706,6 @@
       ]
     ],
     "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "gajewski2011_ex15a",
-    "source": {
-      "bibkey": "gajewski-2011",
-      "paperLabel": "(15a)"
-    },
-    "language": "stan1293",
-    "primaryText": "No doctor has seen Mary in weeks.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "licenser",
-        "no"
-      ],
-      [
-        "strength",
-        "strong"
-      ],
-      [
-        "npi",
-        "in weeks"
-      ]
-    ],
-    "comment": "No sits at the end of its scale, so its enriched meaning is its plain, downward-entailing meaning.",
     "verified": "page-image"
   },
   {
@@ -241,6 +741,38 @@
     "verified": "page-image"
   },
   {
+    "id": "gajewski2011_ex15a",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(15a)"
+    },
+    "language": "stan1293",
+    "primaryText": "No doctor has seen Mary in weeks.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "no"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "in weeks"
+      ]
+    ],
+    "comment": "No sits at the end of its scale, so its enriched meaning is its plain, downward-entailing meaning.",
+    "verified": "page-image"
+  },
+  {
     "id": "gajewski2011_ex15b",
     "source": {
       "bibkey": "gajewski-2011",
@@ -269,7 +801,7 @@
         "in weeks"
       ]
     ],
-    "comment": "Excluding the stronger alternative at most four leaves exactly five, which is not downward entailing.",
+    "comment": "Downward entailing, with the implicature that some doctors have.",
     "verified": "page-image"
   },
   {
@@ -366,70 +898,6 @@
       ]
     ],
     "comment": "From de Swart 1996; in the paper *few people* and *them* are coindexed.",
-    "verified": "page-image"
-  },
-  {
-    "id": "gajewski2011_ex1f",
-    "source": {
-      "bibkey": "gajewski-2011",
-      "paperLabel": "(1f)"
-    },
-    "language": "stan1293",
-    "primaryText": "Some students ever said anything.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "licenser",
-        "some"
-      ],
-      [
-        "strength",
-        "weak"
-      ],
-      [
-        "npi",
-        "ever"
-      ]
-    ],
-    "comment": "Upward entailing in its scope.",
-    "verified": "page-image"
-  },
-  {
-    "id": "gajewski2011_ex7f",
-    "source": {
-      "bibkey": "gajewski-2011",
-      "paperLabel": "(7f)"
-    },
-    "language": "stan1293",
-    "primaryText": "Some students left until their birthdays.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "licenser",
-        "some"
-      ],
-      [
-        "strength",
-        "strong"
-      ],
-      [
-        "npi",
-        "until"
-      ]
-    ],
-    "comment": "",
     "verified": "page-image"
   },
   {

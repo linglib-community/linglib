@@ -20,52 +20,36 @@ namespace Cohen2013.Examples
 def ex_12b : Datum :=
   { id := "cohen2013_12b"
     source := ⟨"cohen-2013", "(12b)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "Storks have a favorite nesting area."
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
     readings := [("narrow", .acceptable), ("wide", .acceptable)]
     paperFeatures := [("construction", "generic")] }
 
 def ex_17a : Datum :=
   { id := "cohen2013_17a"
     source := ⟨"cohen-2013", "(17a)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John smokes a cigarette."
-    glossedTokens := []
-    context := ""
     judgment := .unacceptable
-    contrasts := []
     readings := [("narrow", .acceptable), ("wide", .unacceptable)]
     paperFeatures := [("construction", "habitual")] }
 
 def ex_17b : Datum :=
   { id := "cohen2013_17b"
     source := ⟨"cohen-2013", "(17b)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John smokes a brand of French cigarette."
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
     readings := [("narrow", .acceptable), ("wide", .unacceptable)]
     paperFeatures := [("construction", "habitual")] }
 
 def ex_25a : Datum :=
   { id := "cohen2013_25a"
     source := ⟨"cohen-2013", "(25a)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John needed but didn't buy a new coat."
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
     readings := [("narrow", .acceptable), ("wide", .unacceptable)]
     paperFeatures := [("construction", "verb conjunction")] }
 

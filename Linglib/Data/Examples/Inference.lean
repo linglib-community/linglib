@@ -11,7 +11,7 @@ public import Linglib.Data.Examples.Schema
 # Inference judgments
 
 An **inference judgment** is a datum whose task is whether a hypothesis follows from premises:
-the sentences, and the response the source reports. It is a kind of data of its own, beside the
+the sentences, and whether the source says it follows. It is a kind of data of its own, beside the
 acceptability of an expression and its truth in a context. A row has the shape of a problem of the
 FraCaS test suite, one or more premises with a hypothesis and an answer, and its labels are those
 of natural language inference data, so a single-premise row is an item of such a dataset.
@@ -27,6 +27,9 @@ of natural language inference data, so a single-premise row is an item of such a
   in the paper, one for each direction that the source judges.
 * A source that calls an argument invalid denies entailment without saying whether the hypothesis
   is left open or excluded. Such a row is `nonEntailment`, which says no more than the source.
+* The label is the source's statement of whether the hypothesis follows, not the answer its
+  participants give. An illusory inference, which most participants accept and the source calls
+  fallacious, is `nonEntailment`; the rate of acceptance is kept in the data file.
 * The row holds no relation between meanings. Which relation a theory takes to predict the
   response, such as entailment or entailment that grants the presupposition of the hypothesis, is
   stated by the study that reads the row.
@@ -39,8 +42,8 @@ of natural language inference data, so a single-premise row is an item of such a
 
 @[expose] public section
 
-/-- The response to an inference task. FraCaS's answers *yes*, *unknown* and *no* are
-`entailment`, `neutral` and `contradiction`. -/
+/-- Whether the hypothesis of an inference follows from its premises. FraCaS's answers *yes*,
+*unknown* and *no* are `entailment`, `neutral` and `contradiction`. -/
 inductive InferenceJudgment.Label where
   /-- The hypothesis follows from the premises. -/
   | entailment
@@ -65,6 +68,6 @@ structure InferenceJudgment where
   premises : List String
   /-- The hypothesis. -/
   hypothesis : String
-  /-- The response the source reports. -/
+  /-- Whether the hypothesis follows, as the source states it. -/
   label : InferenceJudgment.Label
   deriving DecidableEq, Repr

@@ -18,15 +18,9 @@ namespace Hackl2009.Examples
 def ex_43 : Datum :=
   { id := "hackl2009_43"
     source := ⟨"hackl-2009", "(43)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John has climbed most of the two mountains in his county."
-    glossedTokens := []
-    context := ""
-    judgment := .questionable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .questionable }
 
 def all : List Datum := [ex_43]
 

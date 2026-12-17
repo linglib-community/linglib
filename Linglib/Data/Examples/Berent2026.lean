@@ -18,29 +18,19 @@ namespace Berent2026.Examples
 def dideb : Datum :=
   { id := "berent2026_dideb"
     source := ⟨"berent-2026", "p. 11"⟩
-    reportedIn := none
     language := "hebr1245"
     primaryText := "dideb"
-    glossedTokens := []
     context := "A form on the root d-d-b, which begins with two identical consonants."
-    judgment := .ungrammatical
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .ungrammatical }
 
 def bided : Datum :=
   { id := "berent2026_bided"
     source := ⟨"berent-2026", "p. 11"⟩
-    reportedIn := none
     method := some .description
     language := "hebr1245"
     primaryText := "bided"
-    glossedTokens := []
     context := "A form on the root b-d-d, which ends with two identical consonants."
-    judgment := .acceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .acceptable }
 
 def all : List Datum := [dideb, bided]
 

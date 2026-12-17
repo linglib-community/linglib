@@ -9,6 +9,7 @@ public import Linglib.Languages.Latin.Phonology
 public import Linglib.Languages.Turkish.Phonology
 public import Studies.Yang2016
 public import Linglib.Data.Examples.Belth2026
+public import Linglib.Data.Examples.Readers
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Data.Languages
 
@@ -769,9 +770,6 @@ theorem lunaris_mispredicted :
 
 /-! ### Finnish backness harmony (52) -/
 
-/-- The forms of a row listing several, its glossed tokens. -/
-def forms (e : Datum) : List String := e.glossedTokens.map (·.1)
-
 namespace Finnish
 
 open _root_.Finnish Phonology
@@ -789,7 +787,7 @@ def segments (cs : List Char) : List Segment := cs.filterMap ofChar
 def ur (form : String) : List Segment := segments (stem form) ++ [n, A]
 
 -- (52), (51)
-theorem rows : ∀ f ∈ forms Examples.ex_51,
+theorem rows : ∀ f ∈ Examples.ex_51.surfaceTokens,
     palatalHarmony.searchCopy.apply (ur f) = segments f.toList := by
   decide
 
@@ -823,7 +821,7 @@ def ur (form : String) : List Segment :=
   | stem :: affixes => stem.filterMap ofChar ++ affixes.flatMap (·.filterMap ofAffixChar)
 
 -- (49a), (46), (47)
-theorem rows : ∀ e ∈ [Examples.ex_46, Examples.ex_47], ∀ f ∈ forms e,
+theorem rows : ∀ e ∈ [Examples.ex_46, Examples.ex_47], ∀ f ∈ e.surfaceTokens,
     surface (ur f) = segments f := by
   decide +kernel
 

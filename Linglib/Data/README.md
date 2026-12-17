@@ -39,6 +39,7 @@ Linglib/Data/
   Examples/
     Schema.lean              # the row type, `Datum`
     Readers.lean             # the lookups and fits studies make on rows
+    Fragment.lean            # derivations with words and truth conditions: parses, predicted entailments
     README.md                # JSON format + Leipzig conventions
     {AuthorYear}.json        # per-paper example data
     {AuthorYear}.lean        # generated from the JSON

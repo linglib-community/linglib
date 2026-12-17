@@ -18,28 +18,16 @@ namespace Roberts2003.Examples
 def enriched_definite : Datum :=
   { id := "roberts2003_enriched_definite"
     source := ⟨"roberts-2003", "(33)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "A strange man lives here (and another one lives down the block). If the strange man who lives here sees a cat, he screams."
-    glossedTokens := []
-    context := ""
-    judgment := .acceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .acceptable }
 
 def two_strange_men : Datum :=
   { id := "roberts2003_two_strange_men"
     source := ⟨"roberts-2003", "(35)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "A strange man lives here, and another one lives down the block. This situation makes me very nervous. If the strange man sees a cat, he screams. The other one never says anything at all."
-    glossedTokens := []
-    context := ""
-    judgment := .unacceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .unacceptable }
 
 def all : List Datum := [enriched_definite, two_strange_men]
 

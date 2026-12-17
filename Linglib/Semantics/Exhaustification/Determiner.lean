@@ -6,19 +6,21 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Exhaustification.Basic
-public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Counting
 
 /-!
 # Determiners exhaustified against their scale-mates
 
 A determiner on a scale is strengthened by denying its stronger scale-mates. At a restrictor, the
 exhaustified determiner holds of the scopes at which the determiner holds and at which every
-scale-mate that holds is one the determiner entails.
+scale-mate that holds is one the determiner entails. Where denying every stronger scale-mate would
+be contradictory, a weaker operator denies one of them.
 
 ## Main definitions
 
 * `Quantifier.Det.exhaustified`: a determiner with its scale-mates denied where it does not entail
   them.
+* `Quantifier.Det.weaklyExhaustified`: a determiner with some scale-mate denied.
 
 ## Main results
 
@@ -26,6 +28,8 @@ scale-mate that holds is one the determiner entails.
   and entails every scale-mate that holds.
 * `Quantifier.Det.exhaustified_eq_of_forall_le`: a determiner that entails each scale-mate
   wherever one holds is unchanged.
+* `Quantifier.Det.weaklyExhaustified_atMost`: weakly exhaustified against the numerals, *at most n*
+  is *at most n but some*.
 
 ## References
 
@@ -66,5 +70,21 @@ theorem exhaustified_no : exhaustified (no : Det α) {everyᶜ} = no := by
   subst hQ'
   obtain ⟨x, hx, -⟩ := Set.not_subset.1 hP
   exact fun _ hno hev ↦ hno hx (hev hx)
+
+/-! ### Weak exhaustification -/
+
+/-- The determiner `Q` weakly exhaustified against its scale-mates `C` holds where `Q` holds and
+some scale-mate does not ([gajewski-2011]'s `W-O`). -/
+def weaklyExhaustified (Q : Det α) (C : Set (Det α)) : Det α :=
+  fun A P ↦ Q A P ∧ ∃ Q' ∈ C, ¬ Q' A P
+
+/-- Weakly exhaustified against the numerals, *at most `n`* is *at most `n` but some*. -/
+theorem weaklyExhaustified_atMost [Finite α] (n : ℕ) :
+    weaklyExhaustified (atMost n : Det α) (Set.range atMost) = atMost n ⊓ Det.some := by
+  ext A P
+  refine and_congr_right fun _ ↦ ?_
+  simp only [Set.exists_range_iff, atMost_apply, not_le]
+  exact ⟨fun ⟨_, h⟩ ↦ Set.nonempty_of_ncard_ne_zero (by omega),
+    fun h ↦ ⟨0, (Set.ncard_pos (Set.toFinite _)).2 h⟩⟩
 
 end Quantifier.Det

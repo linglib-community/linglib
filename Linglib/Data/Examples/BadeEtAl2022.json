@@ -1,427 +1,347 @@
-[
-  {
-    "id": "bpcm2022_1_disjunction",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(1)"
+{
+  "inferences": [
+    {
+      "id": "bpcm2022_1_disjunction",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(1)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John speaks English and Mary speaks French, or else Bill speaks German.",
+        "John speaks English."
+      ],
+      "hypothesis": "Mary speaks French.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises? Simplified from Walsh & Johnson-Laird's original items.",
+      "paperFeatures": [
+        [
+          "generator",
+          "disjunction"
+        ],
+        [
+          "structure",
+          "canonical"
+        ],
+        [
+          "acceptance",
+          "80-85%"
+        ]
+      ],
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "Mary speaks French.",
-    "discourseSegments": [
-      "John speaks English and Mary speaks French, or else Bill speaks German.",
-      "John speaks English."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises? Simplified from Walsh & Johnson-Laird's original items.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_3_indefinite",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(3)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Some pilot writes poems.",
+        "John is a pilot."
       ],
-      [
-        "generator",
-        "disjunction"
+      "hypothesis": "John writes poems.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises?",
+      "paperFeatures": [
+        [
+          "generator",
+          "indefinite"
+        ],
+        [
+          "structure",
+          "canonical"
+        ],
+        [
+          "acceptance",
+          "35% (Mascarenhas & Koralus 2017)"
+        ]
       ],
-      [
-        "structure",
-        "canonical"
-      ],
-      [
-        "acceptance",
-        "80-85%"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_3_indefinite",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(3)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John writes poems.",
-    "discourseSegments": [
-      "Some pilot writes poems.",
-      "John is a pilot."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_10_miranda",
+      "source": {
+        "bibkey": "mascarenhas-picat-2019",
+        "paperLabel": "(7)"
+      },
+      "reportedIn": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(10)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Miranda might play the piano and be afraid of spiders.",
+        "Miranda plays the piano."
       ],
-      [
-        "generator",
-        "indefinite"
+      "hypothesis": "Miranda is afraid of spiders.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises?",
+      "paperFeatures": [
+        [
+          "generator",
+          "might"
+        ],
+        [
+          "structure",
+          "canonical"
+        ]
       ],
-      [
-        "structure",
-        "canonical"
-      ],
-      [
-        "acceptance",
-        "35% (Mascarenhas & Koralus 2017)"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_6_might_london",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(6)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John might be in London.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "form",
-        "John is in London ∨ ⊤ (7a)"
+    {
+      "id": "bpcm2022_13a_epistemic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13a)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John might have stolen from the rich and given to the poor.",
+        "John stole from the rich."
       ],
-      [
-        "alternatives",
-        "{John is in London, ⊤} (7b)"
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises?",
+      "paperFeatures": [
+        [
+          "generator",
+          "might"
+        ],
+        [
+          "structure",
+          "canonical"
+        ],
+        [
+          "modal",
+          "epistemic"
+        ]
       ],
-      [
-        "analysis",
-        "attentive content, Ciardelli, Groenendijk & Roelofsen 2009"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_10_miranda",
-    "source": {
-      "bibkey": "mascarenhas-picat-2019",
-      "paperLabel": "(7)"
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(10)"
+    {
+      "id": "bpcm2022_13a_deontic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13a)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John was allowed to steal from the rich and give to the poor.",
+        "John stole from the rich."
+      ],
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises?",
+      "paperFeatures": [
+        [
+          "generator",
+          "allowed to"
+        ],
+        [
+          "structure",
+          "canonical"
+        ],
+        [
+          "modal",
+          "deontic"
+        ]
+      ],
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "Miranda is afraid of spiders.",
-    "discourseSegments": [
-      "Miranda might play the piano and be afraid of spiders.",
-      "Miranda plays the piano."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_13b_epistemic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13b)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John stole from the rich, and he might have stolen from the rich and given to the poor."
       ],
-      [
-        "generator",
-        "might"
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task, flat structure: both premises combined into one sentence.",
+      "paperFeatures": [
+        [
+          "generator",
+          "might"
+        ],
+        [
+          "structure",
+          "flat"
+        ],
+        [
+          "modal",
+          "epistemic"
+        ]
       ],
-      [
-        "structure",
-        "canonical"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13a_epistemic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13a)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John might have stolen from the rich and given to the poor.",
-      "John stole from the rich."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_13b_deontic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13b)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John stole from the rich, and he was allowed to steal from the rich and give to the poor."
       ],
-      [
-        "generator",
-        "might"
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task, flat structure: both premises combined into one sentence.",
+      "paperFeatures": [
+        [
+          "generator",
+          "allowed to"
+        ],
+        [
+          "structure",
+          "flat"
+        ],
+        [
+          "modal",
+          "deontic"
+        ]
       ],
-      [
-        "structure",
-        "canonical"
-      ],
-      [
-        "modal",
-        "epistemic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13a_deontic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13a)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John was allowed to steal from the rich and give to the poor.",
-      "John stole from the rich."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_13c_epistemic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13c)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John stole from the rich.",
+        "John might have stolen from the rich and given to the poor."
       ],
-      [
-        "generator",
-        "allowed to"
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task, reversed structure: the hint precedes the alternative-raising premise.",
+      "paperFeatures": [
+        [
+          "generator",
+          "might"
+        ],
+        [
+          "structure",
+          "reversed"
+        ],
+        [
+          "modal",
+          "epistemic"
+        ]
       ],
-      [
-        "structure",
-        "canonical"
-      ],
-      [
-        "modal",
-        "deontic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13b_epistemic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13b)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John stole from the rich, and he might have stolen from the rich and given to the poor."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task, flat structure: both premises combined into one sentence.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_13c_deontic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(13c)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John stole from the rich.",
+        "John was allowed to steal from the rich and give to the poor."
       ],
-      [
-        "generator",
-        "might"
+      "hypothesis": "John gave to the poor.",
+      "label": "nonEntailment",
+      "context": "Reasoning task, reversed structure: the hint precedes the alternative-raising premise.",
+      "paperFeatures": [
+        [
+          "generator",
+          "allowed to"
+        ],
+        [
+          "structure",
+          "reversed"
+        ],
+        [
+          "modal",
+          "deontic"
+        ]
       ],
-      [
-        "structure",
-        "flat"
-      ],
-      [
-        "modal",
-        "epistemic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13b_deontic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13b)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John stole from the rich, and he was allowed to steal from the rich and give to the poor."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task, flat structure: both premises combined into one sentence.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_16_package_deal",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "(16a)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John is allowed to steal from the rich and give to the poor."
       ],
-      [
-        "generator",
-        "allowed to"
+      "hypothesis": "John is allowed to steal from the rich.",
+      "label": "nonEntailment",
+      "context": "Package deal (Merin 1992, van Rooy 2000): permission for both actions or neither.",
+      "paperFeatures": [
+        [
+          "inference",
+          "package deal"
+        ],
+        [
+          "reading",
+          "biconditional permission (van Rooy 2000)"
+        ]
       ],
-      [
-        "structure",
-        "flat"
-      ],
-      [
-        "modal",
-        "deontic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13c_epistemic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13c)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John stole from the rich.",
-      "John might have stolen from the rich and given to the poor."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task, reversed structure: the hint precedes the alternative-raising premise.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
+    {
+      "id": "bpcm2022_app_daniel_deontic",
+      "source": {
+        "bibkey": "bade-picat-chung-mascarenhas-2022",
+        "paperLabel": "Appendix, Targets"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Daniel was allowed to skip a day of work and go to a march in Washington.",
+        "Daniel skipped a day of work."
       ],
-      [
-        "generator",
-        "might"
+      "hypothesis": "Daniel went to a march in Washington.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow from the two premises?",
+      "paperFeatures": [
+        [
+          "itemType",
+          "target"
+        ],
+        [
+          "generator",
+          "allowed to"
+        ],
+        [
+          "modal",
+          "deontic"
+        ]
       ],
-      [
-        "structure",
-        "reversed"
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "bpcm2022_6_might_london",
+      "source": {"bibkey": "bade-picat-chung-mascarenhas-2022", "paperLabel": "(6)"},
+      "language": "stan1293",
+      "primaryText": "John might be in London.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["form", "John is in London ∨ ⊤ (7a)"],
+        ["alternatives", "{John is in London, ⊤} (7b)"],
+        ["analysis", "attentive content, Ciardelli, Groenendijk & Roelofsen 2009"]
       ],
-      [
-        "modal",
-        "epistemic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_13c_deontic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(13c)"
-    },
-    "language": "stan1293",
-    "primaryText": "John gave to the poor.",
-    "discourseSegments": [
-      "John stole from the rich.",
-      "John was allowed to steal from the rich and give to the poor."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task, reversed structure: the hint precedes the alternative-raising premise.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
-      ],
-      [
-        "generator",
-        "allowed to"
-      ],
-      [
-        "structure",
-        "reversed"
-      ],
-      [
-        "modal",
-        "deontic"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_16_package_deal",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "(16)"
-    },
-    "language": "stan1293",
-    "primaryText": "John is allowed to steal from the rich and give to the poor.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Package deal (Merin 1992, van Rooy 2000): permission for both actions or neither.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {
-        "name": "John is allowed to steal from the rich (16a)",
-        "judgment": "unacceptable"
-      }
-    ],
-    "paperFeatures": [
-      [
-        "inference",
-        "package deal"
-      ],
-      [
-        "reading",
-        "biconditional permission (van Rooy 2000)"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "bpcm2022_app_daniel_deontic",
-    "source": {
-      "bibkey": "bade-picat-chung-mascarenhas-2022",
-      "paperLabel": "Appendix, Targets"
-    },
-    "language": "stan1293",
-    "primaryText": "Daniel went to a march in Washington.",
-    "discourseSegments": [
-      "Daniel was allowed to skip a day of work and go to a march in Washington.",
-      "Daniel skipped a day of work."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow from the two premises?",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "itemType",
-        "target"
-      ],
-      [
-        "generator",
-        "allowed to"
-      ],
-      [
-        "modal",
-        "deontic"
-      ]
-    ],
-    "verified": "page-image"
-  }
-]
+      "verified": "page-image"
+    }
+  ]
+}
