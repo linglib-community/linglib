@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Presupposition.Formula
-public import Linglib.Semantics.Dynamic.Partial
+public import Linglib.Semantics.Dynamic.Update.Trivalent
 
 /-!
 # Context change potentials of the propositional fragment

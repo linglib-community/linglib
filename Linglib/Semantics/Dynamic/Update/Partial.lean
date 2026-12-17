@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.PFun
-public import Linglib.Semantics.Dynamic.Consequence
+public import Linglib.Semantics.Dynamic.Update.Consequence
 
 /-!
 # Partial updates

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Modal.Basic
-public import Linglib.Semantics.Dynamic.OrderedInformationState
+public import Linglib.Semantics.Dynamic.State.Ordered
 public import Linglib.Semantics.Dynamic.DomainSemantics
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Studies.Khoo2015

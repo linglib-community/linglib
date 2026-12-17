@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Semantics.Dynamic.FileChange
-public import Linglib.Semantics.Dynamic.State
+public import Linglib.Semantics.Dynamic.FileChange.Basic
+public import Linglib.Semantics.Dynamic.State.Basic
 
 /-!
 # Files as information states

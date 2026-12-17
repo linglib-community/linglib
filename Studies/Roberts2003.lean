@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.FileChange
+public import Linglib.Semantics.Dynamic.FileChange.Basic
 public import Linglib.Semantics.Reference.Iota
 public import Linglib.Data.Examples.Roberts2003
 

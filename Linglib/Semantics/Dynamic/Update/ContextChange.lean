@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Semantics.Dynamic.Consequence
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.Update.Consequence
+public import Linglib.Semantics.Dynamic.Update.Basic
 import Linglib.Core.Data.Set.Lattice.Order
 import Linglib.Core.Order.BooleanAlgebra
 

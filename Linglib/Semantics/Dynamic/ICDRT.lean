@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Assignment
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.Update.Basic
 public import Mathlib.Basic.Rel
 public import Mathlib.Control.Monad.Basic
 public import Mathlib.Data.PFun

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
-public import Linglib.Semantics.Dynamic.ContextChange
+public import Linglib.Semantics.Dynamic.Update.ContextChange
 
 /-!
 # Ordered information states
@@ -27,8 +27,8 @@ a text that crashes his validity₁ and the one here can differ.
 
 ## TODO
 
-Rank the points of the states of `Dynamic/State.lean`, world–assignment pairs, rather than bare
-worlds, so that a default can bind discourse referents, combining Veltman's defaults with the
+Rank the points of the states of `Dynamic/State/Basic.lean`, world–assignment pairs, rather than
+bare worlds, so that a default can bind discourse referents, combining Veltman's defaults with the
 coreference of Groenendijk, Stokhof and Veltman.
 
 ## References

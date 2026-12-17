@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Possibility
+public import Linglib.Semantics.Dynamic.State.Possibility
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Order.Closure

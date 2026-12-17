@@ -3,8 +3,8 @@ module
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Logic.Trivalent.Part
-public import Linglib.Semantics.Dynamic.State
-public import Linglib.Semantics.Dynamic.ContextChange
+public import Linglib.Semantics.Dynamic.State.Basic
+public import Linglib.Semantics.Dynamic.Update.ContextChange
 
 /-!
 # Bilateral Update Semantics

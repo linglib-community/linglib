@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.PartialUpdate
+public import Linglib.Semantics.Dynamic.Update.Partial
 public import Linglib.Semantics.Presupposition.Context
 
 /-!
@@ -43,11 +43,11 @@ are Peters'.
 ## Implementation notes
 
 The partiality is of the update and not of the points. The partial assignments of
-`Dynamic/State.lean` encode referential growth rather than presupposition, the sense of partial
-dynamic semantics in Haug's work. Heim gives context change potentials for negation, conjunction
-and the conditional only, and the disjunction follows Beaver. [george-2014]'s error context `#`
-is the undefinedness of a `Part`, so every update sends `#` to `#`; updates that recover from
-`#`, such as his (6a), are not representable, but every trivalentisable update is of this kind.
+`Dynamic/State/Basic.lean` encode referential growth rather than presupposition, the sense of
+partial dynamic semantics in Haug's work. Heim gives context change potentials for negation,
+conjunction and the conditional only, and the disjunction follows Beaver. [george-2014]'s error
+context `#` is the undefinedness of a `Part`, so every update sends `#` to `#`; updates that recover
+from `#`, such as his (6a), are not representable, but every trivalentisable update is of this kind.
 
 ## References
 

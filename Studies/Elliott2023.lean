@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Elliott2023
 public import Linglib.Semantics.Dynamic.Bilateral
-public import Linglib.Semantics.Dynamic.FileState
+public import Linglib.Semantics.Dynamic.FileChange.State
 public import Mathlib.Order.Setoid.Basic
 
 /-!

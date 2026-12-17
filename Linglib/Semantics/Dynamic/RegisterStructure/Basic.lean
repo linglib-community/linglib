@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.Update.Basic
 public import Mathlib.Data.Finset.NoncommProd
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.Fin
