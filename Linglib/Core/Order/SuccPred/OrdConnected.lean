@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Interval.Set.OrdConnected
-public import Linglib.Core.Order.ForestOrder
+public import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Order.Atoms
 
@@ -41,13 +41,13 @@ open Finset
 
 /-- In a forest, two order-connected sets with least elements that meet have an intersection with a
 least element. -/
-theorem Set.OrdConnected.exists_isLeast_inter {α : Type*} [Preorder α] [IsForestOrder α]
-    {s t : Set α} (hs : s.OrdConnected) (ht : t.OrdConnected) (hs' : ∃ r, IsLeast s r)
-    (ht' : ∃ r, IsLeast t r) (h : (s ∩ t).Nonempty) : ∃ r, IsLeast (s ∩ t) r := by
+theorem Set.OrdConnected.exists_isLeast_inter {α : Type*} [Preorder α] [PredOrder α]
+    [IsPredArchimedean α] {s t : Set α} (hs : s.OrdConnected) (ht : t.OrdConnected)
+    (hs' : ∃ r, IsLeast s r) (ht' : ∃ r, IsLeast t r) (h : (s ∩ t).Nonempty) : ∃ r, IsLeast (s ∩ t) r := by
   obtain ⟨r, hr, hrs⟩ := hs'
   obtain ⟨q, hq, hqt⟩ := ht'
   obtain ⟨x, hxs, hxt⟩ := h
-  obtain h | h := IsForestOrder.le_total_of_le_of_le (hrs hxs) (hqt hxt)
+  obtain h | h := (le_total_of_directed (hrs hxs) (hqt hxt)).symm
   · exact ⟨q, ⟨hs.out hr hxs ⟨h, hqt hxt⟩, hq⟩, fun _ hv ↦ hqt hv.2⟩
   · exact ⟨r, ⟨hr, ht.out hq hxt ⟨h, hrs hxs⟩⟩, fun _ hv ↦ hrs hv.1⟩
 
@@ -133,8 +133,11 @@ private theorem card_piecesFrom (r : α) :
     refine ⟨?_, fun hx ↦ ⟨.inr ⟨w, mem_filter.1 hw, hx⟩, (hl hf hw hx).1⟩⟩
     rintro ⟨rfl | ⟨u, hu, hx⟩, hwx⟩
     · exact ((hc hw).lt.not_ge hwx).elim
-    · obtain rfl := IsForestOrder.eq_of_covBy_of_le hu.2 (hc hw) (hl hf _ hx).1 hwx
-      exact hx
+    · have huw : u = w := by
+        obtain h | h := le_total_of_directed (hl hf _ hx).1 hwx
+        · exact (hu.2.eq_or_eq (hc hw).le h).resolve_left (hc hw).ne' |>.symm
+        · exact ((hc hw).eq_or_eq hu.2.le h).resolve_left hu.2.ne'
+      exact huw ▸ hx
 
 /-- A finite forest has `∑ r, f r` order-connected sets with a least element, where `f r`, the
 number of those with least element `r`, is the product of `f w + 1` over the `w` covering `r`. -/

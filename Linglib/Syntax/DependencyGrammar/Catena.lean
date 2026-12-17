@@ -189,7 +189,8 @@ theorem isConstituent_iff :
 theorem isCatena_inter (hs : G.IsCatena s) (ht : G.IsCatena t) (h : (s ∩ t).Nonempty) :
     G.IsCatena (s ∩ t) := by
   let := hB.partialOrder
-  have := hB.isForestOrder
+  let := hB.predOrder
+  have := hB.isPredArchimedean
   rw [hB.isCatena_iff, hB.isConvex_iff_ordConnected] at hs ht ⊢
   exact ⟨hs.1.inter ht.1, hs.1.exists_isLeast_inter ht.1 hs.2 ht.2 h⟩
 
