@@ -43,6 +43,8 @@ adjacency are the unbroken stretches. The existence of a root is then automatic.
   dependents.
 * `Digraph.IsBranching.isCatena_inter`: in a forest, two catenae that meet do so in a catena.
 * `Digraph.IsBranching.card_isConstituent`: a forest has as many constituents as words.
+* `Digraph.IsBranching.card_isCatena`: the catenae of a forest with a given root are counted by a
+  product over the dependents of the root.
 
 ## Implementation notes
 
@@ -222,6 +224,116 @@ theorem card_isConstituent : #{s : Finset V | G.IsConstituent s} = Fintype.card 
     (fun v _ w _ h ↦ hB.reachSet_injective (Set.toFinset_inj.1 h)) fun s hs ↦ ?_).symm
   obtain ⟨v, hv⟩ := (mem_filter.1 hs).2
   exact ⟨v, mem_univ v, by simp [hv]⟩
+
+variable (G) in
+/-- The catenae with root `v`. -/
+private def catenaeFrom (v : V) : Finset (Finset V) :=
+  {s | G.IsCatena s ∧ v ∈ s ∧ ∀ w ∈ s, G.Reachable v w}
+
+omit hB in
+private theorem mem_catenaeFrom {s : Finset V} :
+    s ∈ catenaeFrom G v ↔ G.IsCatena s ∧ v ∈ s ∧ ∀ w ∈ s, G.Reachable v w := by
+  simp [catenaeFrom]
+
+private theorem insert_biUnion_mem_catenaeFrom {f : V → Finset V}
+    (hf : ∀ w, f w = ∅ ∨ G.Adj v w ∧ f w ∈ catenaeFrom G w) :
+    insert v (univ.biUnion f) ∈ catenaeFrom G v := by
+  have hf' {w x : V} (hx : x ∈ f w) : G.Adj v w ∧ f w ∈ catenaeFrom G w :=
+    (hf w).resolve_left (ne_empty_of_mem hx)
+  have hv {x : V} (hx : x ∈ insert v (univ.biUnion f)) : G.Reachable v x := by
+    obtain rfl | hx := mem_insert.1 hx
+    · exact .refl
+    · obtain ⟨w, -, hx⟩ := mem_biUnion.1 hx
+      exact .head (hf' hx).1 ((mem_catenaeFrom.1 (hf' hx).2).2.2 x hx)
+  refine mem_catenaeFrom.2 ⟨hB.isCatena_iff.2 ⟨fun a b c ha hc hab hbc ↦ ?_,
+    v, by simp, fun _ ↦ hv⟩, by simp, fun _ ↦ hv⟩
+  have hvb := (hv ha).trans hab
+  obtain rfl | hc := mem_insert.1 hc
+  · exact hB.reachable_antisymm hbc hvb ▸ by simp
+  · obtain ⟨w, -, hc⟩ := mem_biUnion.1 hc
+    obtain ⟨hvw, hw⟩ := hf' hc
+    obtain ⟨hw, hww, hwr⟩ := mem_catenaeFrom.1 hw
+    have mem {x : V} (hx : x ∈ f w) : x ∈ insert v (univ.biUnion f) :=
+      mem_insert_of_mem (mem_biUnion.2 ⟨w, mem_univ w, hx⟩)
+    obtain h | h := hB.reachable_total hbc (hwr c hc)
+    · obtain rfl | hne := eq_or_ne b w
+      · exact mem hww
+      · exact hB.reachable_antisymm (hB.reachable_of_reachable_of_adj h hne hvw) hvb ▸ by simp
+    · exact mem ((hB.isCatena_iff.1 hw).1 hww hc h hbc)
+
+private theorem filter_reachable_eq_empty_or_mem_catenaeFrom {s : Finset V}
+    (hs : s ∈ catenaeFrom G v) (hw : G.Adj v w) :
+    {x ∈ s | G.Reachable w x} = ∅ ∨ {x ∈ s | G.Reachable w x} ∈ catenaeFrom G w := by
+  obtain ⟨hs, hv, -⟩ := mem_catenaeFrom.1 hs
+  refine (eq_empty_or_nonempty _).imp id fun ⟨x, hx⟩ ↦ ?_
+  obtain ⟨hx, hwx⟩ := mem_filter.1 hx
+  have hws : w ∈ s := (hB.isCatena_iff.1 hs).1 hv hx (.single hw) hwx
+  have he : (↑({x ∈ s | G.Reachable w x} : Finset V) : Set V) = ↑s ∩ G.reachSet w := by
+    ext; simp
+  exact mem_catenaeFrom.2 ⟨he ▸ hB.isCatena_inter hs (G.isCatena_reachSet w) ⟨w, hws, .refl⟩,
+    mem_filter.2 ⟨hws, .refl⟩, fun _ hx ↦ (mem_filter.1 hx).2⟩
+
+private theorem card_catenaeFrom (v : V) :
+    #(catenaeFrom G v) = ∏ w ∈ G.outNeighborFinset v, (#(catenaeFrom G w) + 1) := by
+  let t (w : V) : Finset (Finset V) := if G.Adj v w then insert ∅ (catenaeFrom G w) else {∅}
+  have ht {f : V → Finset V} : f ∈ Fintype.piFinset t ↔
+      ∀ w, f w = ∅ ∨ G.Adj v w ∧ f w ∈ catenaeFrom G w := by
+    refine Fintype.mem_piFinset.trans (forall_congr' fun w ↦ ?_)
+    by_cases h : G.Adj v w <;> simp [t, h]
+  have hcard (w : V) : #(t w) = if G.Adj v w then #(catenaeFrom G w) + 1 else 1 := by
+    by_cases h : G.Adj v w
+    · simp only [t, h, ite_true]
+      exact card_insert_of_notMem fun h ↦ by simpa using (mem_catenaeFrom.1 h).2.1
+    · simp [t, h]
+  rw [outNeighborFinset, prod_filter, ← prod_congr rfl fun w _ ↦ hcard w, ← Fintype.card_piFinset]
+  refine card_nbij' (fun s w ↦ if G.Adj v w then {x ∈ s | G.Reachable w x} else ∅)
+    (fun f ↦ insert v (univ.biUnion f)) (fun s hs ↦ mem_coe.2 (ht.2 fun w ↦ ?_))
+    (fun f hf ↦ hB.insert_biUnion_mem_catenaeFrom (ht.1 hf)) (fun s hs ↦ ?_) fun f hf ↦ ?_
+  · by_cases h : G.Adj v w
+    · simpa [h] using hB.filter_reachable_eq_empty_or_mem_catenaeFrom hs h
+    · simp [h]
+  · obtain ⟨-, hv, hs⟩ := mem_catenaeFrom.1 hs
+    ext x
+    simp only [mem_insert, mem_biUnion, mem_univ, true_and]
+    refine ⟨?_, fun hx ↦ (ReflTransGen.cases_head (hs x hx)).imp Eq.symm
+      fun ⟨w, hvw, hwx⟩ ↦ ⟨w, by simp [hvw, hx, hwx]⟩⟩
+    rintro (rfl | ⟨w, hx⟩)
+    · exact hv
+    · split_ifs at hx
+      exacts [(mem_filter.1 hx).1, by simp at hx]
+  · have hf := ht.1 hf
+    have hf' {w x : V} (hx : x ∈ f w) : G.Adj v w ∧ G.Reachable w x :=
+      have h := (hf w).resolve_left (ne_empty_of_mem hx)
+      ⟨h.1, (mem_catenaeFrom.1 h.2).2.2 x hx⟩
+    ext w x
+    by_cases h : G.Adj v w
+    · simp only [h, ite_true, mem_filter, mem_insert, mem_biUnion, mem_univ, true_and]
+      refine ⟨?_, fun hx ↦ ⟨.inr ⟨w, hx⟩, (hf' hx).2⟩⟩
+      rintro ⟨rfl | ⟨u, hx⟩, hwx⟩
+      · exact (hB.not_reachable_of_adj h hwx).elim
+      · by_contra hne
+        have huw : u ≠ w := fun e ↦ hne (e ▸ hx)
+        exact Set.disjoint_left.1 (hB.disjoint_reachSet_of_adj (hf' hx).1 h huw) (hf' hx).2 hwx
+    · simpa [h] using fun hx ↦ h (hf' hx).1
+
+/-- A forest has `∑ v, f v` catenae, where `f v`, the number of those with root `v`, is the product
+of `f w + 1` over the dependents `w` of `v`: the catena leaves `w` out or goes on from it. -/
+theorem card_isCatena {f : V → ℕ} (hf : ∀ v, f v = ∏ w ∈ G.outNeighborFinset v, (f w + 1)) :
+    #{s : Finset V | G.IsCatena s} = ∑ v, f v := by
+  have key (v : V) : f v = #(catenaeFrom G v) := by
+    induction v using hB.wellFounded_flip_transGen.induction with
+    | _ v ih =>
+      rw [hf, hB.card_catenaeFrom]
+      exact prod_congr rfl fun w hw ↦ by rw [ih w (.single (mem_outNeighborFinset.1 hw))]
+  have he : ({s | G.IsCatena s} : Finset (Finset V)) = univ.biUnion (catenaeFrom G) := by
+    ext s
+    simp only [mem_filter, mem_univ, true_and, mem_biUnion, mem_catenaeFrom]
+    exact ⟨fun h ↦ (hB.isCatena_iff.1 h).2.imp fun _ hr ↦ ⟨h, hr⟩, fun ⟨_, h, _⟩ ↦ h⟩
+  rw [he, card_biUnion, sum_congr rfl fun v _ ↦ key v]
+  refine fun v _ w _ hne ↦ disjoint_left.2 fun s hv hw ↦ hne ?_
+  obtain ⟨-, hv, hv'⟩ := mem_catenaeFrom.1 hv
+  obtain ⟨-, hw, hw'⟩ := mem_catenaeFrom.1 hw
+  exact hB.reachable_antisymm (hv' w hw) (hw' v hv)
 
 end Fintype
 
