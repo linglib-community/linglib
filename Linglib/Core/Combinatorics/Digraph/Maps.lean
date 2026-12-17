@@ -7,13 +7,20 @@ module
 
 public import Mathlib.Combinatorics.Digraph.Orientation
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Maps between digraphs
 
 This file defines the pullback of a digraph along a function between vertex types. For a digraph
 `G` on `W` and a function `f : V → W`, the digraph `G.comap f` on `V` has an arc from `a` to `b`
-when `G` has an arc from `f a` to `f b`. It is the analogue of `SimpleGraph.comap`.
+when `G` has an arc from `f a` to `f b`. It is the analogue of `SimpleGraph.comap`. The mirror
+image of a digraph on `Fin n` is its pullback along the reversal of `Fin n`.
+
+## Main definitions
+
+* `Digraph.comap`: the pullback of a digraph along a function.
+* `Digraph.mirror`: the mirror image of a digraph on `Fin n`.
 
 ## Implementation notes
 
@@ -54,5 +61,27 @@ theorem toSimpleGraphInclusive_comap {f : V → W} (hf : Function.Injective f) (
     (G.comap f).toSimpleGraphInclusive = G.toSimpleGraphInclusive.comap f := by
   ext a b
   simp [toSimpleGraphInclusive, hf.ne_iff]
+
+/-! ### The mirror image -/
+
+section Mirror
+
+variable {n : ℕ}
+
+/-- The mirror image of a digraph on `Fin n`, read from the last vertex to the first. -/
+def mirror (G : Digraph (Fin n)) : Digraph (Fin n) := G.comap Fin.rev
+
+@[simp] theorem mirror_adj (G : Digraph (Fin n)) (v w : Fin n) :
+    G.mirror.Adj v w ↔ G.Adj v.rev w.rev := Iff.rfl
+
+instance (G : Digraph (Fin n)) [DecidableRel G.Adj] : DecidableRel G.mirror.Adj :=
+  inferInstanceAs (DecidableRel (G.comap _).Adj)
+
+@[simp] theorem mirror_mirror (G : Digraph (Fin n)) : G.mirror.mirror = G :=
+  Digraph.ext (by ext; simp)
+
+theorem mirror_involutive : Function.Involutive (mirror (n := n)) := mirror_mirror
+
+end Mirror
 
 end Digraph

@@ -17,7 +17,8 @@ constituents or the dependency of one word on another, is processed in a domain:
 connected sequence of words that holds the words the relation needs. For a set `s` of positions
 this is the set of positions lying between two members of `s`, the intersection of the upper and
 the lower closure of `s`. The domain of two words is the unordered interval between them, and a
-nonempty domain is the closed interval from its first position to its last.
+nonempty domain is the closed interval from its first position to its last. A set of words is its own
+domain exactly when it is an unbroken stretch of the sentence.
 
 ## Main definitions
 
@@ -26,6 +27,7 @@ nonempty domain is the closed interval from its first position to its last.
 ## Main results
 
 * `WordOrder.coe_domain`: the domain is the upper closure intersected with the lower closure.
+* `WordOrder.domain_eq_self_iff`: the sets that are their own domain are the order-connected ones.
 * `WordOrder.domain_pair`: the domain of two positions is the unordered interval between them.
 * `WordOrder.domain_eq_Icc`: a nonempty domain runs from its first position to its last.
 
@@ -60,6 +62,12 @@ theorem coe_domain (s : Finset ι) :
 theorem ordConnected_domain (s : Finset ι) : (domain s : Set ι).OrdConnected := by
   rw [coe_domain]
   exact (UpperSet.upper _).ordConnected.inter (LowerSet.lower _).ordConnected
+
+theorem domain_eq_self_iff {s : Finset ι} : domain s = s ↔ (s : Set ι).OrdConnected := by
+  refine ⟨fun h ↦ h ▸ ordConnected_domain s, fun h ↦ Finset.ext fun x ↦ ?_⟩
+  rw [mem_domain]
+  exact ⟨fun ⟨⟨_, ha, hx⟩, _, hb, hy⟩ ↦ h.out ha hb ⟨hx, hy⟩,
+    fun hx ↦ ⟨⟨x, hx, le_rfl⟩, x, hx, le_rfl⟩⟩
 
 theorem subset_domain (s : Finset ι) : s ⊆ domain s := fun x hx ↦
   mem_domain.2 ⟨⟨x, hx, le_rfl⟩, x, hx, le_rfl⟩

@@ -6,21 +6,20 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Combinatorics.Digraph.Arborescence
-public import Linglib.Syntax.WordOrder.Digraph
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
-# Catenae, constituents and local subtrees
+# Catenae, constituents and treelets
 
 A *catena* is a set of words that is connected by dependencies, taken in either direction. Two
 kinds of catena are picked out by a word `v`.
 
 * The *constituent* of `v` is its yield: `v` together with everything it dominates.
-* The *local subtree* of `v` is `v` together with its dependents.
+* The *treelet* of `v` is `v` together with its dependents.
 
-The local subtree of `v` is contained in the constituent of `v`, and both are catenae. In a
+The treelet of `v` is contained in the constituent of `v`, and both are catenae. In a
 forest the two are equal exactly when the dependents of `v` have no dependents of their own.
 Not every catena is a constituent: a head with one of its several dependents is not.
 
@@ -31,9 +30,9 @@ Not every catena is a constituent: a head with one of its several dependents is 
 
 ## Main statements
 
-* `Digraph.IsConstituent.isCatena`, `Digraph.isCatena_localSubtree`: every constituent and every
-  local subtree is a catena.
-* `Digraph.IsBranching.isConstituent_localSubtree_iff`: in a forest, a local subtree is a
+* `Digraph.IsConstituent.isCatena`, `Digraph.isCatena_treelet`: every constituent and every
+  treelet is a catena.
+* `Digraph.IsBranching.isConstituent_treelet_iff`: in a forest, a treelet is a
   constituent exactly when the dependents of its head have no dependents.
 * `Digraph.IsBranching.isCatena_iff_existsUnique`: in a forest, a catena is a set of positions
   exactly one of which, its root, has no head among them.
@@ -116,39 +115,39 @@ theorem Digraph.not_isConstituent_pair {G : Digraph (Fin n)} [DecidableRel G.Adj
   · rw [Finset.mem_singleton] at hcw; subst hcw
     exact hF.not_reachable_of_adj hw ((hc v).1 (by simp))
 
-/-! ### Local subtrees -/
+/-! ### Treelets -/
 
-/-- The local subtree of a position is a catena. -/
-theorem Digraph.isCatena_localSubtree (G : Digraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
-    G.IsCatena (G.localSubtree v) := by
+/-- The treelet of a position is a catena. -/
+theorem Digraph.isCatena_treelet (G : Digraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
+    G.IsCatena (G.treelet (some v)) := by
   refine (SimpleGraph.connected_iff_exists_forall_reachable _).mpr
-    ⟨⟨v, mem_coe.2 (G.self_mem_localSubtree v)⟩, ?_⟩
+    ⟨⟨v, mem_coe.2 (Digraph.mem_treelet_some.2 (.inl rfl))⟩, ?_⟩
   rintro ⟨w, hw⟩
   rcases eq_or_ne v w with rfl | hne
   · exact .rfl
   · exact SimpleGraph.Adj.reachable
-      ⟨hne, .inl ((Digraph.mem_localSubtree_iff.1 (mem_coe.1 hw)).resolve_left hne.symm)⟩
+      ⟨hne, .inl ((Digraph.mem_treelet_some.1 (mem_coe.1 hw)).resolve_left hne.symm)⟩
 
-/-- In a forest, the local subtree of a position is a constituent exactly when the dependents of
+/-- In a forest, the treelet of a position is a constituent exactly when the dependents of
 the position have no dependents. -/
-theorem Digraph.IsBranching.isConstituent_localSubtree_iff {G : Digraph (Fin n)}
+theorem Digraph.IsBranching.isConstituent_treelet_iff {G : Digraph (Fin n)}
     [DecidableRel G.Adj] (hF : G.IsBranching) {v : Fin n} :
-    G.IsConstituent (G.localSubtree v) ↔ ∀ ⦃w u⦄, G.Adj v w → ¬ G.Adj w u := by
+    G.IsConstituent (G.treelet (some v)) ↔ ∀ ⦃w u⦄, G.Adj v w → ¬ G.Adj w u := by
   rw [Digraph.isConstituent_iff]
   refine ⟨fun ⟨c, hc⟩ w u hw hu ↦ ?_, fun h ↦ ⟨v, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩⟩
   · obtain rfl : c = v :=
-      (Digraph.mem_localSubtree_iff.1 ((hc c).2 .refl)).resolve_right fun h ↦
-        hF.not_reachable_of_adj h ((hc v).1 (G.self_mem_localSubtree v))
-    rcases Digraph.mem_localSubtree_iff.1 ((hc u).2 (.tail (.single hw) hu)) with rfl | h
+      (Digraph.mem_treelet_some.1 ((hc c).2 .refl)).resolve_right fun h ↦
+        hF.not_reachable_of_adj h ((hc v).1 (Digraph.mem_treelet_some.2 (.inl rfl)))
+    rcases Digraph.mem_treelet_some.1 ((hc u).2 (.tail (.single hw) hu)) with rfl | h
     · exact hF.not_reachable_of_adj hu (.single hw)
     · obtain rfl := hF.leftUnique_adj h hu
       exact hF.not_adj_self hw
-  · rcases Digraph.mem_localSubtree_iff.1 hw with rfl | hw
+  · rcases Digraph.mem_treelet_some.1 hw with rfl | hw
     exacts [.refl, .single hw]
   · rcases Relation.ReflTransGen.cases_head hw with rfl | ⟨x, hx, hxw⟩
-    · exact G.self_mem_localSubtree _
+    · exact Digraph.mem_treelet_some.2 (.inl rfl)
     · rcases Relation.ReflTransGen.cases_head hxw with rfl | ⟨y, hy, -⟩
-      exacts [Digraph.mem_localSubtree_of_adj hx, absurd hy (h hx)]
+      exacts [Digraph.mem_treelet_some.2 (.inr hx), absurd hy (h hx)]
 
 /-! ### Catenae in a forest -/
 

@@ -25,7 +25,6 @@ which a head stands.
 * `HeadDirection.headEdge`, `HeadDirection.equivEdge`: the edge of its dependents at which the
   head stands, such as the edge of a coordination whose conjunct an adjacent selector or probe
   sees.
-* `WordOrder.DirectionPattern`: a direction for each pair of a head and a dependent.
 
 ## References
 
@@ -118,6 +117,3 @@ def equivEdge : HeadDirection ≃ Edge where
 theorem headEdge_injective : Function.Injective headEdge := equivEdge.injective
 
 end HeadDirection
-
-/-- An assignment of a head direction to each pair of a head and a dependent. -/
-abbrev WordOrder.DirectionPattern (V : Type*) := V × V → HeadDirection

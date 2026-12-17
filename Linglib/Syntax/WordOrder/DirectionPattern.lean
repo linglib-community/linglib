@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Combinatorics.Digraph.Finite
+public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.HeadDirection
 
 /-!
@@ -27,6 +28,9 @@ head is a dependent and whose dependent has none.
 
 ## Main definitions
 
+* `WordOrder.DirectionPattern`: a direction for each pair of a head and a dependent.
+* `WordOrder.Arrangement.headDirection`, `WordOrder.Arrangement.pattern`: the direction that an
+  arrangement gives to a pair of a head and a dependent, and to all pairs.
 * `WordOrder.DirectionPattern.disharmonic`, `WordOrder.DirectionPattern.finalOverInitial`: the
   pairs of dependencies with two directions, and with the first final and the second initial.
 
@@ -55,7 +59,39 @@ open Finset
 
 namespace WordOrder
 
+/-- An assignment of a head direction to each pair of a head and a dependent. -/
+abbrev DirectionPattern (V : Type*) := V × V → HeadDirection
+
 variable {V : Type*}
+
+namespace Arrangement
+
+variable {α : Type*} {n : ℕ} {a : Arrangement α n} {x y : α}
+
+/-- The direction of the head `x` with respect to its dependent `y`. -/
+def headDirection (a : Arrangement α n) (x y : α) : HeadDirection := .ofLT (a x) (a y)
+
+@[simp] theorem headDirection_eq_headInitial :
+    a.headDirection x y = .headInitial ↔ a.Precedes x y :=
+  HeadDirection.ofLT_eq_headInitial
+
+@[simp] theorem headDirection_eq_headFinal :
+    a.headDirection x y = .headFinal ↔ ¬ a.Precedes x y :=
+  HeadDirection.ofLT_eq_headFinal
+
+theorem headDirection_mirror (h : x ≠ y) :
+    a.mirror.headDirection x y = (a.headDirection x y).swap := by
+  unfold headDirection
+  rw [← HeadDirection.ofLT_swap (a.injective.ne h)]
+  simp [mirror, HeadDirection.ofLT]
+
+/-- The direction in `a` of each pair of a head and a dependent. -/
+def pattern (a : Arrangement α n) : DirectionPattern α := fun p ↦ a.headDirection p.1 p.2
+
+@[simp] theorem pattern_apply (a : Arrangement α n) (p : α × α) :
+    a.pattern p = a.headDirection p.1 p.2 := rfl
+
+end Arrangement
 
 namespace DirectionPattern
 

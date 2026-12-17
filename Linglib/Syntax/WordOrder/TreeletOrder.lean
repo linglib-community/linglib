@@ -30,7 +30,6 @@ the head is forgotten.
 
 ## Main definitions
 
-* `Digraph.treelet`: a vertex with its out-neighbours.
 * `WordOrder.TreeletOrder`: an order of each treelet.
 * `WordOrder.TreeletOrder.arrangement`: the order of the sentence that treelet orders determine.
 * `WordOrder.projectiveEquivTreeletOrder`: the projective arrangements of a branching are its
@@ -63,17 +62,10 @@ phrase are the lists with a common initial part, which is why a phrase is unbrok
 
 open Finset Relation
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
-
-/-- The treelet of a vertex: the vertex with its out-neighbours. The vertices without an
-in-neighbour form a further treelet, that of `none`. -/
-def Digraph.treelet (G : Digraph V) [DecidableRel G.Adj] : Option V → Finset V
-  | none => {w | ∀ v, ¬ G.Adj v w}
-  | some v => insert v (G.outNeighborFinset v)
-
 namespace WordOrder
 
-variable {G : Digraph V} [DecidableRel G.Adj] {n : ℕ} {i : Option V} {a b v w x y : V}
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : Digraph V} [DecidableRel G.Adj] {n : ℕ}
+  {i : Option V} {a b v w x y : V}
 
 /-- An order of each treelet of `G`. -/
 abbrev TreeletOrder (G : Digraph V) [DecidableRel G.Adj] :=

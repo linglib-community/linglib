@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.WordOrder.Digraph
+public import Linglib.Core.Combinatorics.Digraph.Finite
+public import Linglib.Core.Combinatorics.Digraph.Maps
+public import Linglib.Core.Combinatorics.Digraph.Reachable
 
 /-!
 # Dependency graphs
@@ -26,9 +28,8 @@ the words it dominates. The dependents of `v` are its out-neighbours, and its he
 in-neighbours. A *forest* is a branching (`G.IsBranching`), and a *tree* with root `r` is an
 arborescence (`G.IsArborescence r`).
 
-This file defines dependency graphs, builds them from lists of arcs, and defines a dependency
-graph read in another order of its words. Digraphs on positions, without relations, are in
-`Syntax/WordOrder/Digraph.lean`.
+This file defines dependency graphs, builds them from lists of arcs, and pulls them back along a
+function between positions.
 
 ## Main definitions
 
@@ -36,7 +37,7 @@ graph read in another order of its words. Digraphs on positions, without relatio
   (head, dependent, relation) triples.
 * `DependencyGraph.unlabelled`: the arcs, without their relations; `DependencyGraph.rel r` is the
   digraph of the arcs bearing `r`.
-* `DependencyGraph.comap`, `DependencyGraph.linearize`: a dependency graph read in another order of
+* `DependencyGraph.comap`: a dependency graph read in another order of
   its positions.
 
 ## Implementation notes
@@ -124,16 +125,6 @@ def comap (f : W → V) (g : DependencyGraph L V) : DependencyGraph L W where
     (g.comap f).label v w = g.label (f v) (f w) := rfl
 
 @[simp] theorem unlabelled_comap (f : W → V) : (g.comap f).unlabelled = g.unlabelled.comap f := rfl
-
-/-- The dependency graph read in the order `order`, as `Digraph.linearize`. -/
-def linearize (g : DependencyGraph L (Fin n)) (order : List (Fin n))
-    (h : order.Perm (List.finRange n)) : DependencyGraph L (Fin n) :=
-  g.comap (Digraph.orderPerm order h)
-
-@[simp] theorem unlabelled_linearize (g : DependencyGraph L (Fin n)) (order : List (Fin n))
-    (h : order.Perm (List.finRange n)) :
-    (g.linearize order h).unlabelled = g.unlabelled.linearize order h :=
-  g.unlabelled_comap _
 
 end DependencyGraph
 

@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.WordOrder.HeadDirection
 public import Mathlib.Data.Fin.Rev
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.NodupEquivFin
@@ -13,45 +12,32 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Order.Cover
 import Mathlib.Order.WellFounded
 public import Mathlib.Logic.Function.Basic
-public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Linear arrangements
 
-This file defines the linear arrangement of a finite set of constituents
-(`WordOrder.Arrangement`), in particular of the subject, object and verb of a clause. An
-arrangement of `α` over `n` ranks is a bijection `α ≃ Fin n`; precedence, adjacency, the head
-direction of a pair, the ends and the mirror image are all defined from the ranks. The six
-arrangements `Arrangement Constituent 3` are the basic word orders of the typological literature,
-each labelled by its list of constituents ("SOV", …).
+A linear arrangement puts the elements of a finite type in order, each element at one of `n`
+ranks. The words of a sentence stand in a linear arrangement, as do the constituents of a clause.
+Any injection of the elements into a linear order gives one.
 
-## Main declarations
+## Main definitions
 
 * `WordOrder.Arrangement`: a linear arrangement of a finite type over ranks.
-* `Arrangement.Precedes`, `Adjacent`, `headDirection`, `mirror`: precedence, adjacency, the head
-  direction of a pair, and the reversed arrangement.
-* `Arrangement.pattern`: the head directions of all pairs.
+* `Arrangement.Precedes`, `Arrangement.Adjacent`, `Arrangement.mirror`: precedence, adjacency, and
+  the reversed arrangement.
 * `Arrangement.IsInitial`, `Arrangement.IsFinal`, `Arrangement.IsMedial`: first, last, or neither.
 * `Arrangement.ofInjective`: the arrangement by the values of an injection into a linear order.
 * `Arrangement.restrict`: the arrangement of some of the elements, in the order they stand in.
 * `Arrangement.ofList`: the arrangement of the elements of a duplicate-free list.
-* `Arrangement.sov` and its siblings, `Arrangement.label`: the six basic orders and their labels.
 
 ## Implementation notes
 
-The WALS classification of a language's dominant orders, with its "no dominant order" value, is
-data (WALS Feature 81A and its siblings). A language file records the arrangements a language
-admits as
-a `Finset (Arrangement Constituent 3)`; the pairwise orders the language fixes are those every
-member agrees on, so no separate consistency invariant is needed. The rank count is a parameter
-rather than `Fintype.card α`, so that numerals and `decide` reduce; the ends are defined by rank
-for the same reason.
+The rank count is a parameter rather than `Fintype.card α`, so that numerals and `decide` reduce;
+the ends are defined by rank for the same reason.
 
 ## References
 
-* [dryer-1992]
-* [dryer-2013-wals]
-* [greenberg-1963]
+* [kuhlmann-nivre-2006]
 -/
 
 @[expose] public section
@@ -74,42 +60,25 @@ instance : Decidable (a.Precedes x y) := inferInstanceAs (Decidable (_ < _))
 /-- `x` and `y` stand next to each other, one rank covering the other. -/
 def Adjacent : Prop := a x ⋖ a y ∨ a y ⋖ a x
 
-/-- The direction of the head `x` with respect to its dependent `y`. -/
-def headDirection : HeadDirection := .ofLT (a x) (a y)
-
 /-- The mirror image, every rank reversed. -/
 def mirror : Arrangement α n := a.trans Fin.revPerm
 
-/-- `a.IsEnd x d` holds when `x` is a head in direction `d` of every other element, that is, when
-`x` stands first if `d` is head-initial and last if it is head-final. -/
-def IsEnd : HeadDirection → Prop
-  | .headInitial => (a x : ℕ) = 0
-  | .headFinal => (a x : ℕ) + 1 = n
-
 /-- `x` stands first. -/
-abbrev IsInitial : Prop := a.IsEnd x .headInitial
+def IsInitial : Prop := (a x : ℕ) = 0
 
 /-- `x` stands last. -/
-abbrev IsFinal : Prop := a.IsEnd x .headFinal
+def IsFinal : Prop := (a x : ℕ) + 1 = n
 
 /-- `x` stands neither first nor last. -/
 def IsMedial : Prop := ¬ a.IsInitial x ∧ ¬ a.IsFinal x
 
-instance : ∀ d, Decidable (a.IsEnd x d)
-  | .headInitial => inferInstanceAs (Decidable ((a x : ℕ) = 0))
-  | .headFinal => inferInstanceAs (Decidable ((a x : ℕ) + 1 = n))
+instance : Decidable (a.IsInitial x) := inferInstanceAs (Decidable (_ = _))
+
+instance : Decidable (a.IsFinal x) := inferInstanceAs (Decidable (_ = _))
 
 instance : Decidable (a.IsMedial x) := inferInstanceAs (Decidable (_ ∧ _))
 
 variable {a x y}
-
-@[simp] theorem headDirection_eq_headInitial :
-    a.headDirection x y = .headInitial ↔ a.Precedes x y :=
-  HeadDirection.ofLT_eq_headInitial
-
-@[simp] theorem headDirection_eq_headFinal :
-    a.headDirection x y = .headFinal ↔ ¬ a.Precedes x y :=
-  HeadDirection.ofLT_eq_headFinal
 
 theorem Precedes.trans {z : α} (h₁ : a.Precedes x y) (h₂ : a.Precedes y z) : a.Precedes x z :=
   lt_trans h₁ h₂
@@ -127,18 +96,6 @@ theorem mirror_involutive : Function.Involutive (mirror (α := α) (n := n)) := 
 
 theorem precedes_mirror : a.mirror.Precedes x y ↔ a.Precedes y x := by
   simp [mirror, Precedes]
-
-theorem headDirection_mirror (h : x ≠ y) :
-    a.mirror.headDirection x y = (a.headDirection x y).swap := by
-  unfold headDirection
-  rw [← HeadDirection.ofLT_swap (a.injective.ne h)]
-  simp [mirror, HeadDirection.ofLT]
-
-/-- The direction in `a` of each pair of a head and a dependent. -/
-def pattern (a : Arrangement α n) : DirectionPattern α := fun p ↦ a.headDirection p.1 p.2
-
-@[simp] theorem pattern_apply (a : Arrangement α n) (p : α × α) :
-    a.pattern p = a.headDirection p.1 p.2 := rfl
 
 /-! ### Adjacency -/
 
@@ -196,23 +153,13 @@ theorem isFinal_iff : a.IsFinal x ↔ ∀ y, y ≠ x → a.Precedes y x := by
     simp only [Precedes, Fin.lt_def, Equiv.apply_symm_apply] at this
     omega
 
-theorem isEnd_iff {d : HeadDirection} : a.IsEnd x d ↔ ∀ y, y ≠ x → a.headDirection x y = d := by
-  cases d
-  · simpa only [headDirection_eq_headInitial] using isInitial_iff
-  · simp only [headDirection_eq_headFinal]
-    refine isFinal_iff.trans (forall₂_congr fun y hy ↦ ?_)
-    have : a y ≠ a x := a.injective.ne hy
-    simp only [Precedes, not_lt]
-    exact ⟨le_of_lt, fun h ↦ lt_of_le_of_ne h this⟩
-
-theorem isEnd_mirror {d : HeadDirection} : a.mirror.IsEnd x d ↔ a.IsEnd x d.swap := by
+theorem isInitial_mirror : a.mirror.IsInitial x ↔ a.IsFinal x := by
   have := (a x).isLt
-  cases d <;> simp only [IsEnd, mirror_apply, Fin.val_rev, HeadDirection.swap_headInitial,
-    HeadDirection.swap_headFinal] <;> omega
+  simp only [IsInitial, IsFinal, mirror_apply, Fin.val_rev]
+  omega
 
-theorem isInitial_mirror : a.mirror.IsInitial x ↔ a.IsFinal x := isEnd_mirror
-
-theorem isFinal_mirror : a.mirror.IsFinal x ↔ a.IsInitial x := isEnd_mirror
+theorem isFinal_mirror : a.mirror.IsFinal x ↔ a.IsInitial x := by
+  simpa using (isInitial_mirror (a := a.mirror) (x := x)).symm
 
 theorem isMedial_mirror : a.mirror.IsMedial x ↔ a.IsMedial x := by
   simp only [IsMedial, isInitial_mirror, isFinal_mirror, and_comm]
@@ -227,7 +174,7 @@ theorem adjacent_iff_not_isMedial {a : Arrangement α 3} {x y z : α} (hxy : x �
   have := (a x).isLt
   have := (a y).isLt
   have := (a z).isLt
-  simp only [adjacent_iff_val, IsMedial, IsEnd, ne_eq, Fin.ext_iff] at *
+  simp only [adjacent_iff_val, IsMedial, IsInitial, IsFinal, ne_eq, Fin.ext_iff] at *
   omega
 
 /-! ### The elements before and after an element -/
@@ -323,67 +270,6 @@ theorem map_val_toList_ofList (hl : l.Nodup) : (ofList l hl).toList.map Subtype.
   simp [toList, ofList, List.Nodup.getEquiv]
 
 end ofList
-
-end Arrangement
-
-/-- The three constituents of a transitive clause. -/
-inductive Constituent where
-  | subject
-  | object
-  | verb
-  deriving DecidableEq, Repr, Fintype
-
-/-- The letter of a constituent in the labels "SOV", "SVO", … of the typological literature. -/
-def Constituent.letter : Constituent → Char
-  | .subject => 'S'
-  | .object => 'O'
-  | .verb => 'V'
-
-namespace Arrangement
-
-/-- Subject, object, verb. -/
-def sov : Arrangement Constituent 3 :=
-  ⟨fun | .subject => 0 | .object => 1 | .verb => 2,
-    fun | 0 => .subject | 1 => .object | 2 => .verb, by decide, by decide⟩
-
-/-- Subject, verb, object. -/
-def svo : Arrangement Constituent 3 :=
-  ⟨fun | .subject => 0 | .verb => 1 | .object => 2,
-    fun | 0 => .subject | 1 => .verb | 2 => .object, by decide, by decide⟩
-
-/-- Verb, subject, object. -/
-def vso : Arrangement Constituent 3 :=
-  ⟨fun | .verb => 0 | .subject => 1 | .object => 2,
-    fun | 0 => .verb | 1 => .subject | 2 => .object, by decide, by decide⟩
-
-/-- Verb, object, subject. -/
-def vos : Arrangement Constituent 3 :=
-  ⟨fun | .verb => 0 | .object => 1 | .subject => 2,
-    fun | 0 => .verb | 1 => .object | 2 => .subject, by decide, by decide⟩
-
-/-- Object, verb, subject. -/
-def ovs : Arrangement Constituent 3 :=
-  ⟨fun | .object => 0 | .verb => 1 | .subject => 2,
-    fun | 0 => .object | 1 => .verb | 2 => .subject, by decide, by decide⟩
-
-/-- Object, subject, verb. -/
-def osv : Arrangement Constituent 3 :=
-  ⟨fun | .object => 0 | .subject => 1 | .verb => 2,
-    fun | 0 => .object | 1 => .subject | 2 => .verb, by decide, by decide⟩
-
-/-- The six basic orders. -/
-def basicOrders : List (Arrangement Constituent 3) := [sov, svo, vso, vos, ovs, osv]
-
-theorem mem_basicOrders : ∀ a : Arrangement Constituent 3, a ∈ basicOrders := by decide
-
-/-- The label of an arrangement of the three constituents, "SOV" for `sov`. -/
-def label (a : Arrangement Constituent 3) : String := .ofList (a.toList.map Constituent.letter)
-
-/-- The basic order with the label `s`, if any. -/
-def ofLabel? (s : String) : Option (Arrangement Constituent 3) := basicOrders.find? (·.label = s)
-
-@[simp] theorem ofLabel?_label : ∀ a : Arrangement Constituent 3, ofLabel? a.label = some a := by
-  decide
 
 end Arrangement
 
