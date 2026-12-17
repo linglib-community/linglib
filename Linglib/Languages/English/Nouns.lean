@@ -88,6 +88,7 @@ def letter : Noun := .common "letter"
 def lawyer : Noun := .common "lawyer"
 def student : Noun := .common "student"
 def teacher : Noun := .common "teacher"
+def doctor : Noun := .common "doctor"
 def soldier : Noun := .common "soldier"
 def horse : Noun := .common "horse"
 def brother : Noun := .common "brother"
@@ -98,6 +99,9 @@ def bean : Noun := .common "bean"
 def lentil : Noun := .common "lentil"
 def spider : Noun := .common "spider"
 def bird : Noun := .common "bird"
+def pancake : Noun := .common "pancake"
+def birthday : Noun := .common "birthday"
+def secret : Noun := .common "secret"
 def dove : Noun := .common "dove"
 def alien : Noun := .common "alien"
 def pollenGrain : Noun := .common "pollen grain"
@@ -130,8 +134,8 @@ def mold : Noun := .mass "mold"
 /-- The common nouns. -/
 def nouns : List Noun :=
   [pizza, year, book, cat, dog, girl, boy, ball, table, squirrel, kitchen, story, picture, letter,
-    lawyer, student, teacher, soldier, horse, brother, spy, idea, lot, bean, lentil, spider,
-    bird, dove, alien, pollenGrain, father, mother, man, woman, fireman, person, child, water, mud,
+    lawyer, student, teacher, doctor, soldier, horse, brother, spy, idea, lot, bean, lentil,
+    spider, bird, pancake, birthday, secret, dove, alien, pollenGrain, father, mother, man, woman, fireman, person, child, water, mud,
     sand, trash, furniture, rice, gold, air, wine, coffee, beer, milk, tea, pollen, mold]
 
 /-! ### Proper names -/

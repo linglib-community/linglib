@@ -18,6 +18,134 @@ this module; declarations live in `namespace Gajewski2011.Examples`.
 
 namespace Gajewski2011.Examples
 
+def ex1a : Datum :=
+  { id := "gajewski2011_ex1a"
+    source := ⟨"gajewski-2011", "(1a)"⟩
+    language := "stan1293"
+    primaryText := "Bill didn't ever say anything."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "not"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1b : Datum :=
+  { id := "gajewski2011_ex1b"
+    source := ⟨"gajewski-2011", "(1b)"⟩
+    language := "stan1293"
+    primaryText := "No student ever said anything."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "no"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1c : Datum :=
+  { id := "gajewski2011_ex1c"
+    source := ⟨"gajewski-2011", "(1c)"⟩
+    language := "stan1293"
+    primaryText := "Few students ever said anything."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "few"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1d : Datum :=
+  { id := "gajewski2011_ex1d"
+    source := ⟨"gajewski-2011", "(1d)"⟩
+    language := "stan1293"
+    primaryText := "At most 5 students ever said anything."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "atMostFive"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1e : Datum :=
+  { id := "gajewski2011_ex1e"
+    source := ⟨"gajewski-2011", "(1e)"⟩
+    language := "stan1293"
+    primaryText := "Between 5 and 10 students ever said anything."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "betweenFiveAndTen"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1f_all : Datum :=
+  { id := "gajewski2011_ex1f_all"
+    source := ⟨"gajewski-2011", "(1f)"⟩
+    language := "stan1293"
+    primaryText := "All students ever said anything."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "all"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1f_most : Datum :=
+  { id := "gajewski2011_ex1f_most"
+    source := ⟨"gajewski-2011", "(1f)"⟩
+    language := "stan1293"
+    primaryText := "Most students ever said anything."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "most"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex1f : Datum :=
+  { id := "gajewski2011_ex1f"
+    source := ⟨"gajewski-2011", "(1f)"⟩
+    language := "stan1293"
+    primaryText := "Some students ever said anything."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "some"), ("strength", "weak"), ("npi", "ever, anything")] }
+
+def ex7a : Datum :=
+  { id := "gajewski2011_ex7a"
+    source := ⟨"gajewski-2011", "(7a)"⟩
+    language := "stan1293"
+    primaryText := "Bill didn't leave until his birthday."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "not"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7b : Datum :=
+  { id := "gajewski2011_ex7b"
+    source := ⟨"gajewski-2011", "(7b)"⟩
+    language := "stan1293"
+    primaryText := "No student left until his birthday."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "no"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7c : Datum :=
+  { id := "gajewski2011_ex7c"
+    source := ⟨"gajewski-2011", "(7c)"⟩
+    language := "stan1293"
+    primaryText := "Few students left until their birthdays."
+    judgment := .questionable
+    paperFeatures := [("licenser", "few"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7d : Datum :=
+  { id := "gajewski2011_ex7d"
+    source := ⟨"gajewski-2011", "(7d)"⟩
+    language := "stan1293"
+    primaryText := "At most 5 students left until their birthdays."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "atMostFive"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7e : Datum :=
+  { id := "gajewski2011_ex7e"
+    source := ⟨"gajewski-2011", "(7e)"⟩
+    language := "stan1293"
+    primaryText := "Between 5 and 10 students left until their birthdays."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "betweenFiveAndTen"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7f_all : Datum :=
+  { id := "gajewski2011_ex7f_all"
+    source := ⟨"gajewski-2011", "(7f)"⟩
+    language := "stan1293"
+    primaryText := "All students left until their birthdays."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "all"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7f_most : Datum :=
+  { id := "gajewski2011_ex7f_most"
+    source := ⟨"gajewski-2011", "(7f)"⟩
+    language := "stan1293"
+    primaryText := "Most students left until their birthdays."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "most"), ("strength", "strong"), ("npi", "until")] }
+
+def ex7f : Datum :=
+  { id := "gajewski2011_ex7f"
+    source := ⟨"gajewski-2011", "(7f)"⟩
+    language := "stan1293"
+    primaryText := "Some students left until their birthdays."
+    judgment := .ungrammatical
+    paperFeatures := [("licenser", "some"), ("strength", "strong"), ("npi", "until")] }
+
 def ex14a : Datum :=
   { id := "gajewski2011_ex14a"
     source := ⟨"gajewski-2011", "(14a)"⟩
@@ -26,14 +154,6 @@ def ex14a : Datum :=
     judgment := .acceptable
     paperFeatures := [("licenser", "no"), ("strength", "weak"), ("npi", "anyone")] }
 
-def ex15a : Datum :=
-  { id := "gajewski2011_ex15a"
-    source := ⟨"gajewski-2011", "(15a)"⟩
-    language := "stan1293"
-    primaryText := "No doctor has seen Mary in weeks."
-    judgment := .acceptable
-    paperFeatures := [("licenser", "no"), ("strength", "strong"), ("npi", "in weeks")] }
-
 def ex14b : Datum :=
   { id := "gajewski2011_ex14b"
     source := ⟨"gajewski-2011", "(14b)"⟩
@@ -41,6 +161,14 @@ def ex14b : Datum :=
     primaryText := "At most 5 doctors have seen anyone."
     judgment := .acceptable
     paperFeatures := [("licenser", "atMostFive"), ("strength", "weak"), ("npi", "anyone")] }
+
+def ex15a : Datum :=
+  { id := "gajewski2011_ex15a"
+    source := ⟨"gajewski-2011", "(15a)"⟩
+    language := "stan1293"
+    primaryText := "No doctor has seen Mary in weeks."
+    judgment := .acceptable
+    paperFeatures := [("licenser", "no"), ("strength", "strong"), ("npi", "in weeks")] }
 
 def ex15b : Datum :=
   { id := "gajewski2011_ex15b"
@@ -73,22 +201,6 @@ def ex18 : Datum :=
     primaryText := "He invited few people until he knew she liked them."
     judgment := .acceptable
     paperFeatures := [("licenser", "few"), ("strength", "strong"), ("npi", "until")] }
-
-def ex1f : Datum :=
-  { id := "gajewski2011_ex1f"
-    source := ⟨"gajewski-2011", "(1f)"⟩
-    language := "stan1293"
-    primaryText := "Some students ever said anything."
-    judgment := .ungrammatical
-    paperFeatures := [("licenser", "some"), ("strength", "weak"), ("npi", "ever")] }
-
-def ex7f : Datum :=
-  { id := "gajewski2011_ex7f"
-    source := ⟨"gajewski-2011", "(7f)"⟩
-    language := "stan1293"
-    primaryText := "Some students left until their birthdays."
-    judgment := .ungrammatical
-    paperFeatures := [("licenser", "some"), ("strength", "strong"), ("npi", "until")] }
 
 def ex39a : Datum :=
   { id := "gajewski2011_ex39a"
@@ -186,7 +298,7 @@ def ex41d : Datum :=
     judgment := .ungrammatical
     paperFeatures := [("licenser", "sorry"), ("strength", "strong"), ("npi", "until")] }
 
-def all : List Datum := [ex14a, ex15a, ex14b, ex15b, ex16, ex17, ex18, ex1f, ex7f, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
+def all : List Datum := [ex1a, ex1b, ex1c, ex1d, ex1e, ex1f_all, ex1f_most, ex1f, ex7a, ex7b, ex7c, ex7d, ex7e, ex7f_all, ex7f_most, ex7f, ex14a, ex14b, ex15a, ex15b, ex16, ex17, ex18, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
 
 /-- The expression over the item. -/
 inductive Licenser where
@@ -204,12 +316,21 @@ inductive Licenser where
   | conditional
   /-- sorry: the adversative *sorry* -/
   | sorry
+  /-- not: sentential negation -/
+  | not
+  /-- betweenFiveAndTen: *between 5 and 10* NP -/
+  | betweenFiveAndTen
+  /-- all: *all* NP -/
+  | all
+  /-- most: *most* NP -/
+  | most
   deriving DecidableEq, Repr, Fintype
 
 /-- The value a row records under `licenser`. -/
 def licenser (e : Datum) : Option Licenser :=
   e.parse? "licenser" [("no", .no), ("atMostFive", .atMostFive), ("few", .few), ("some", .some), ("only", .only),
-    ("conditional", .conditional), ("sorry", .sorry)]
+    ("conditional", .conditional), ("sorry", .sorry), ("not", .not),
+    ("betweenFiveAndTen", .betweenFiveAndTen), ("all", .all), ("most", .most)]
 
 /-- Weak items are *any* and *ever*, strong ones *in weeks*, *either* and *until*. -/
 inductive Strength where
@@ -225,15 +346,29 @@ def strength (e : Datum) : Option Strength :=
 
 /-- The examples of the paper. -/
 inductive Example where
+  | ex1a
+  | ex1b
+  | ex1c
+  | ex1d
+  | ex1e
+  | ex1f_all
+  | ex1f_most
+  | ex1f
+  | ex7a
+  | ex7b
+  | ex7c
+  | ex7d
+  | ex7e
+  | ex7f_all
+  | ex7f_most
+  | ex7f
   | ex14a
-  | ex15a
   | ex14b
+  | ex15a
   | ex15b
   | ex16
   | ex17
   | ex18
-  | ex1f
-  | ex7f
   | ex39a
   | ex39b
   | ex39c
@@ -250,20 +385,35 @@ inductive Example where
 
 /-- Every example of the file, in its order. -/
 def Example.all : List Example :=
-  [.ex14a, .ex15a, .ex14b, .ex15b, .ex16, .ex17, .ex18, .ex1f, .ex7f, .ex39a, .ex39b, .ex39c,
-    .ex39d, .ex40a, .ex40b, .ex40c, .ex40d, .ex41a, .ex41b, .ex41c, .ex41d]
+  [.ex1a, .ex1b, .ex1c, .ex1d, .ex1e, .ex1f_all, .ex1f_most, .ex1f, .ex7a, .ex7b, .ex7c, .ex7d,
+    .ex7e, .ex7f_all, .ex7f_most, .ex7f, .ex14a, .ex14b, .ex15a, .ex15b, .ex16, .ex17, .ex18,
+    .ex39a, .ex39b, .ex39c, .ex39d, .ex40a, .ex40b, .ex40c, .ex40d, .ex41a, .ex41b, .ex41c, .ex41d]
 
 /-- The row of an example. -/
 def Example.datum : Example → Datum
+  | .ex1a => _root_.Gajewski2011.Examples.ex1a
+  | .ex1b => _root_.Gajewski2011.Examples.ex1b
+  | .ex1c => _root_.Gajewski2011.Examples.ex1c
+  | .ex1d => _root_.Gajewski2011.Examples.ex1d
+  | .ex1e => _root_.Gajewski2011.Examples.ex1e
+  | .ex1f_all => _root_.Gajewski2011.Examples.ex1f_all
+  | .ex1f_most => _root_.Gajewski2011.Examples.ex1f_most
+  | .ex1f => _root_.Gajewski2011.Examples.ex1f
+  | .ex7a => _root_.Gajewski2011.Examples.ex7a
+  | .ex7b => _root_.Gajewski2011.Examples.ex7b
+  | .ex7c => _root_.Gajewski2011.Examples.ex7c
+  | .ex7d => _root_.Gajewski2011.Examples.ex7d
+  | .ex7e => _root_.Gajewski2011.Examples.ex7e
+  | .ex7f_all => _root_.Gajewski2011.Examples.ex7f_all
+  | .ex7f_most => _root_.Gajewski2011.Examples.ex7f_most
+  | .ex7f => _root_.Gajewski2011.Examples.ex7f
   | .ex14a => _root_.Gajewski2011.Examples.ex14a
-  | .ex15a => _root_.Gajewski2011.Examples.ex15a
   | .ex14b => _root_.Gajewski2011.Examples.ex14b
+  | .ex15a => _root_.Gajewski2011.Examples.ex15a
   | .ex15b => _root_.Gajewski2011.Examples.ex15b
   | .ex16 => _root_.Gajewski2011.Examples.ex16
   | .ex17 => _root_.Gajewski2011.Examples.ex17
   | .ex18 => _root_.Gajewski2011.Examples.ex18
-  | .ex1f => _root_.Gajewski2011.Examples.ex1f
-  | .ex7f => _root_.Gajewski2011.Examples.ex7f
   | .ex39a => _root_.Gajewski2011.Examples.ex39a
   | .ex39b => _root_.Gajewski2011.Examples.ex39b
   | .ex39c => _root_.Gajewski2011.Examples.ex39c
@@ -282,15 +432,29 @@ theorem Example.map_datum_all :
 
 /-- The value the example records under `licenser`. -/
 def Example.licenser : Example → Option Licenser
+  | .ex1a => some .not
+  | .ex1b => some .no
+  | .ex1c => some .few
+  | .ex1d => some .atMostFive
+  | .ex1e => some .betweenFiveAndTen
+  | .ex1f_all => some .all
+  | .ex1f_most => some .most
+  | .ex1f => some .some
+  | .ex7a => some .not
+  | .ex7b => some .no
+  | .ex7c => some .few
+  | .ex7d => some .atMostFive
+  | .ex7e => some .betweenFiveAndTen
+  | .ex7f_all => some .all
+  | .ex7f_most => some .most
+  | .ex7f => some .some
   | .ex14a => some .no
-  | .ex15a => some .no
   | .ex14b => some .atMostFive
+  | .ex15a => some .no
   | .ex15b => some .atMostFive
   | .ex16 => some .few
   | .ex17 => some .few
   | .ex18 => some .few
-  | .ex1f => some .some
-  | .ex7f => some .some
   | .ex39a => some .only
   | .ex39b => some .only
   | .ex39c => some .only
@@ -310,15 +474,29 @@ theorem Example.licenser_datum :
 
 /-- The value the example records under `strength`. -/
 def Example.strength : Example → Option Strength
+  | .ex1a => some .weak
+  | .ex1b => some .weak
+  | .ex1c => some .weak
+  | .ex1d => some .weak
+  | .ex1e => some .weak
+  | .ex1f_all => some .weak
+  | .ex1f_most => some .weak
+  | .ex1f => some .weak
+  | .ex7a => some .strong
+  | .ex7b => some .strong
+  | .ex7c => some .strong
+  | .ex7d => some .strong
+  | .ex7e => some .strong
+  | .ex7f_all => some .strong
+  | .ex7f_most => some .strong
+  | .ex7f => some .strong
   | .ex14a => some .weak
-  | .ex15a => some .strong
   | .ex14b => some .weak
+  | .ex15a => some .strong
   | .ex15b => some .strong
   | .ex16 => some .strong
   | .ex17 => some .strong
   | .ex18 => some .strong
-  | .ex1f => some .weak
-  | .ex7f => some .strong
   | .ex39a => some .weak
   | .ex39b => some .strong
   | .ex39c => some .strong

@@ -6,20 +6,17 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Polarity.Context.Boolean
-public import Linglib.Semantics.Exhaustification.Determiner
 public import Linglib.Semantics.Quantifier.Counting
 
 /-!
 # Contexts from determiners
 
 The scope of *nobody* and the restrictors of *every* and *no* are anti-additive and no stronger.
-The scopes of *few* and *at most n* are monotone decreasing and no stronger, and are no longer
-monotone decreasing once exhaustified against their stronger scale-mates.
+The scopes of *few* and *at most n* are monotone decreasing and no stronger.
 
 ## References
 
 * [zwarts-1998]
-* [gajewski-2011]
 -/
 
 @[expose] public section
@@ -54,14 +51,6 @@ abbrev universalRestrictor (p : Predicate) : Set p.ι → Prop := fun R ↦ Det.
 
 /-- A negative quantifier, as a function of its restrictor. -/
 abbrev noRestrictor (p : Predicate) : Set p.ι → Prop := fun R ↦ Det.no R p.A
-
-/-- *Few* strengthened against the stronger *no*, as a function of its scope. -/
-abbrev fewEnriched (p : FinitePredicate) : Set p.ι → Prop :=
-  Det.exhaustified Det.few {Det.no} p.A
-
-/-- *At most n* strengthened against the stronger *at most n − 1*, as a function of its scope. -/
-abbrev atMostEnriched (p : BoundedPredicate) : Set p.ι → Prop :=
-  Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A
 
 /-- The scope of a negative quantifier is anti-additive and no stronger. -/
 theorem hasStrength_nobody_iff {s : Negation.Strength} :
@@ -132,31 +121,5 @@ theorem not_monotone_universalRestrictor : ¬ ∀ p, Monotone (universalRestrict
 theorem not_monotone_noRestrictor : ¬ ∀ p, Monotone (noRestrictor p) :=
   not_forall.2 ⟨⟨Unit, Set.univ⟩,
     fun h ↦ h (bot_le (a := ⊤)) (Set.empty_subset _) (Set.mem_univ ()) (Set.mem_univ ())⟩
-
-/-- *Few* strengthened against the stronger *no* is not monotone decreasing in its scope. -/
-theorem not_hasStrength_fewEnriched :
-    ¬ ∀ p, HasStrength (fewEnriched p) .monotoneDecreasing := fun h ↦ by
-  have hA : ¬ Det.few (Set.univ : Set (Fin 3)) ≤ Det.no Set.univ := fun hle ↦
-    absurd (hle {0} (by decide)) (by decide)
-  have hanti : Antitone (Det.exhaustified Det.few {Det.no} (Set.univ : Set (Fin 3))) :=
-    (h ⟨⟨Fin 3, Set.univ⟩⟩)
-  refine Det.not_exhaustified_of_not_le (Set.mem_singleton _) (fun _ _ hx ↦ hx) hA
-    (hanti (a := ∅) (b := {0}) (Set.empty_subset _) (Det.exhaustified_iff.2 ⟨by decide, ?_⟩))
-  rintro _ rfl hno
-  exact absurd hno (by decide)
-
-/-- *At most n* strengthened against the stronger *at most n − 1* is not monotone decreasing in its
-scope. -/
-theorem not_hasStrength_atMostEnriched :
-    ¬ ∀ p, HasStrength (atMostEnriched p) .monotoneDecreasing := fun h ↦ by
-  have hA : ¬ Det.atMost 1 (Set.univ : Set Bool) ≤ Det.atMost 0 Set.univ := fun hle ↦
-    absurd (hle {true} (by decide)) (by decide)
-  have hanti : Antitone (Det.exhaustified (Det.atMost 1) {Det.atMost 0} (Set.univ : Set Bool)) :=
-    (h ⟨⟨⟨Bool, Set.univ⟩⟩, 1⟩)
-  refine Det.not_exhaustified_of_not_le (Set.mem_singleton _)
-    (show Det.atMost 0 (Set.univ : Set Bool) ∅ by decide) hA
-    (hanti (a := ∅) (b := {true}) (Set.empty_subset _) (Det.exhaustified_iff.2 ⟨by decide, ?_⟩))
-  rintro _ rfl hle
-  exact absurd hle (by decide)
 
 end PolarityItem.Context
