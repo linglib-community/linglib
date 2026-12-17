@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
-public import Linglib.Semantics.ArgumentStructure.ThematicRole
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency

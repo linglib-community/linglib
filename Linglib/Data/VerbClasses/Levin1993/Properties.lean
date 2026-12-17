@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.VerbClasses.Levin1993
-public import Linglib.Semantics.ArgumentStructure.LevinClass.Alternation
+public import Linglib.Data.VerbClasses.Levin1993.Alternation
 
 /-!
 # The property tables of the Levin classes

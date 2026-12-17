@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.ArgumentStructure.ThematicRole
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
@@ -10,9 +11,12 @@ public import Mathlib.Tactic.DeriveFintype
 An `EntailmentProfile` is the set of Dowty's ten proto-role entailments a verb imposes on one of
 its arguments. Proto-Agent and Proto-Patient are cluster concepts: each is a set of five
 entailments, the two sets are complementary, and an argument's agenthood and patienthood are the
-parts of its profile that fall in each, `p ∩ agentCluster` and `p ∩ patientCluster`. The
-entailments are ordered by entailment, volition entailing sentience, and a profile is well formed
-when it is closed under entailment, a lower set.
+parts of its profile that fall in each, `p ∩ agentCluster` and `p ∩ patientCluster`.
+
+If each of the ten entailments is interpreted as a predicate, the profile of a predicate is its
+thematic role in this vocabulary. The entailments are ordered by entailment, volition entailing
+sentience, and when the interpretation respects the order the profile of a predicate is closed under
+entailment, a lower set.
 
 ## Main definitions
 
@@ -21,6 +25,8 @@ when it is closed under entailment, a lower set.
 * `EntailmentProfile`: the entailments a verb imposes on an argument.
 * `EntailmentProfile.protoAgent`, `EntailmentProfile.protoPatient`: its parts in the two
   clusters.
+* `EntailmentProfile.ofPredicate`: the profile of a predicate, under an interpretation of the ten
+  entailments.
 * `EntailmentProfile.IsComplexRole`: entailments from both clusters.
 
 ## Main results
@@ -31,6 +37,8 @@ when it is closed under entailment, a lower set.
   parts.
 * `EntailmentProfile.isLowerSet_iff`: a profile is closed under entailment iff it imposes sentience
   wherever it imposes volition.
+* `EntailmentProfile.isLowerSet_ofPredicate`: if volition is interpreted so as to entail
+  sentience, the profile of every predicate is closed under entailment.
 
 ## Implementation notes
 
@@ -187,6 +195,49 @@ theorem isLowerSet_iff (p : EntailmentProfile) :
   rintro h a b (rfl | ⟨rfl, rfl⟩) ha
   · exact ha
   · exact h ha
+
+/-! ### The profile of a predicate -/
+
+section OfPredicate
+
+variable {P : Type*} {I : ProtoRoleFeature → P} {φ ψ : P}
+
+/-- An interpretation respects the order of the entailments exactly when volition entails
+sentience. -/
+theorem _root_.ArgumentStructure.ProtoRoleFeature.antitone_iff [Preorder P] :
+    Antitone I ↔ I .volition ≤ I .sentience := by
+  refine ⟨fun h ↦ h (.inr ⟨rfl, rfl⟩), ?_⟩
+  rintro h a b (rfl | ⟨rfl, rfl⟩)
+  · exact le_rfl
+  · exact h
+
+open Classical in
+/-- The profile of a predicate, under an interpretation of the ten entailments, is the set of those
+it has. -/
+noncomputable def ofPredicate [LE P] (I : ProtoRoleFeature → P) (φ : P) : EntailmentProfile :=
+  Finset.univ.filter (· ∈ thematicRole I φ)
+
+@[simp]
+theorem mem_ofPredicate [LE P] : f ∈ ofPredicate I φ ↔ φ ≤ I f := by simp [ofPredicate]
+
+@[simp]
+theorem coe_ofPredicate [LE P] : (ofPredicate I φ : Set ProtoRoleFeature) = thematicRole I φ :=
+  Set.ext fun _ ↦ mem_ofPredicate
+
+theorem isLowerSet_ofPredicate [Preorder P] (hI : I .volition ≤ I .sentience) (φ : P) :
+    IsLowerSet (ofPredicate I φ : Set ProtoRoleFeature) :=
+  (coe_ofPredicate (I := I)).symm ▸ isLowerSet_thematicRole (antitone_iff.2 hI) φ
+
+theorem ofPredicate_sup [SemilatticeSup P] :
+    ofPredicate I (φ ⊔ ψ) = ofPredicate I φ ∩ ofPredicate I ψ := by
+  ext; simp
+
+/-- A predicate that conjoins two others imposes the entailments of both. -/
+theorem union_subset_ofPredicate_inf [SemilatticeInf P] :
+    ofPredicate I φ ∪ ofPredicate I ψ ⊆ ofPredicate I (φ ⊓ ψ) := by
+  simpa [← Finset.coe_subset] using thematicRole_union_subset I φ ψ
+
+end OfPredicate
 
 end EntailmentProfile
 

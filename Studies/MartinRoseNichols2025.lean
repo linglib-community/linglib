@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.LevinClass.Properties
+public import Linglib.Data.VerbClasses.Levin1993.Properties
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Postulates
