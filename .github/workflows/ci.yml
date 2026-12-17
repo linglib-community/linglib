@@ -65,6 +65,9 @@ jobs:
       - name: Check generated hiatus data
         run: python3 scripts/gen_hiatus.py --check
 
+      - name: Check the force-flavor modules are in sync
+        run: python3 scripts/gen_force_flavor.py --check
+
       - name: Check example literals in studies
         run: python3 scripts/check_examples.py
 
