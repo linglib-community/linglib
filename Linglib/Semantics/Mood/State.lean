@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Filter.Basic
-public import Linglib.Semantics.Dynamic.State.Ordered
+public import Linglib.Semantics.Dynamic.OrderedInformationState
 public import Linglib.Semantics.Questions.Inquisitive.Entailment
 public import Mathlib.Tactic.DeriveFintype
 
