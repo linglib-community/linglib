@@ -91,6 +91,11 @@ theorem wellFounded_transGen [Finite V] : WellFounded (TransGen G.Adj) :=
   haveI : Std.Irrefl (TransGen G.Adj) := ⟨hB.not_transGen_self⟩
   Finite.wellFounded_of_trans_of_irrefl _
 
+theorem wellFounded_flip_transGen [Finite V] : WellFounded fun v w ↦ TransGen G.Adj w v :=
+  haveI : Std.Irrefl fun v w ↦ TransGen G.Adj w v := ⟨hB.not_transGen_self⟩
+  haveI : IsTrans V fun v w ↦ TransGen G.Adj w v := ⟨fun _ _ _ h₁ h₂ ↦ h₂.trans h₁⟩
+  Finite.wellFounded_of_trans_of_irrefl _
+
 /-- The reachability order of a branching: `v ≤ w` when `w` is reachable from `v`. -/
 @[reducible] def partialOrder : PartialOrder V := partialOrderOfAcyclic G.Adj hB.not_transGen_self
 

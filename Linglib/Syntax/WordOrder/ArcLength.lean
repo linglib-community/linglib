@@ -5,8 +5,11 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.WordOrder.Projectivity
+public import Linglib.Core.Combinatorics.Digraph.Finite
+public import Linglib.Core.Combinatorics.Digraph.Maps
+public import Linglib.Core.Combinatorics.Digraph.Reachable
 public import Linglib.Syntax.WordOrder.Arrangement
+public import Linglib.Syntax.WordOrder.Domain
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -39,6 +42,7 @@ stands next to its head.
   its head is no longer than any reordering of its positions.
 * `Digraph.card_arcs_lt_totalLength`: the bound is not attained when a head has two dependents on
   one side.
+* `WordOrder.card_domain_pair`: an arc is one shorter than the domain of its two ends.
 
 ## References
 
@@ -158,12 +162,20 @@ end LowerBound
 
 /-! ### Arc length and the dependent's phrase -/
 
-theorem Digraph.ncard_reachSet_le_dist (G : Digraph (Fin n)) [DecidableRel G.Adj] {v w : Fin n}
-    (hv : v ∉ G.reachSet w)
-    (h : ∀ x ∈ G.reachSet w, x ∈ Set.uIcc v w) : (G.reachSet w).ncard ≤ Nat.dist v w := by
-  have hsub : G.reachSet w ⊆ Set.uIcc v w \ {v} := Set.subset_sdiff_singleton h hv
-  refine (Set.ncard_le_ncard hsub).trans (le_of_eq ?_)
-  rw [Set.ncard_sdiff_singleton_of_mem Set.left_mem_uIcc, Set.ncard_uIcc, Fin.card_uIcc,
-    Nat.add_sub_cancel]
+/-- The domain of two positions has one position more than the length of an arc between them. -/
+theorem WordOrder.card_domain_pair (v w : Fin n) : (domain {v, w}).card = Nat.dist v w + 1 := by
+  rw [domain_pair, Fin.card_uIcc]
   simp only [Nat.dist]
   omega
+
+/-- A phrase inside the domain of two positions, one of them outside the phrase, has no more words
+than the length of an arc between them. -/
+theorem Digraph.ncard_reachSet_le_dist (G : Digraph (Fin n)) [DecidableRel G.Adj] {v w : Fin n}
+    (hv : v ∉ G.reachSet w) (h : G.reachSet w ⊆ WordOrder.domain {v, w}) :
+    (G.reachSet w).ncard ≤ Nat.dist v w := by
+  classical
+  have hsub : G.reachSet w ⊆ ↑((WordOrder.domain {v, w}).erase v) := fun x hx ↦
+    Finset.mem_coe.2 (Finset.mem_erase.2 ⟨fun e ↦ hv (e ▸ hx), h hx⟩)
+  refine (Set.ncard_le_ncard hsub).trans ?_
+  rw [Set.ncard_coe_finset, Finset.card_erase_of_mem (WordOrder.subset_domain _ (by simp)),
+    WordOrder.card_domain_pair, Nat.add_sub_cancel]
