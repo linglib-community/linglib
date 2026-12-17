@@ -304,10 +304,13 @@ theorem linearize_comp_agree (hn : Fintype.card V = n) (hG : G.IsBranching)
   refine lintegral_congr fun d' ↦ ?_
   rw [linearize_apply]
   by_cases h : ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p
-  · rw [Set.indicator_of_mem (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h, Pi.one_apply]
+  · rw [Set.indicator_of_mem
+      (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h,
+      Pi.one_apply]
     exact uniformOn_eq_one_of (Set.toFinite _) (linearizations_nonempty hn hG d')
       fun σ hσ p hp ↦ (hσ.1 p hp).trans (h p hp)
-  · rw [Set.indicator_of_notMem (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h,
+  · rw [Set.indicator_of_notMem
+      (s := {d' : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d' p = d p}) h,
       uniformOn_eq_zero_iff (Set.toFinite _), Set.eq_empty_iff_forall_notMem]
     exact fun σ hσ ↦ h fun p hp ↦ (hσ.1.1 p hp).symm.trans (hσ.2 p hp)
 
@@ -321,11 +324,13 @@ theorem linearize_comp_singleton (π : Measure (DirectionPattern V)) {σ : Arran
   refine lintegral_congr fun d ↦ ?_
   rw [linearize_apply]
   by_cases h : ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p
-  · rw [Set.indicator_of_mem (s := {d : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p}) h,
+  · rw [Set.indicator_of_mem
+      (s := {d : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p}) h,
       linearizations_congr h, uniformOn,
       cond_apply .of_discrete, Set.inter_eq_right.2, Measure.count_singleton, mul_one]
     exact Set.singleton_subset_iff.2 ⟨fun _ _ ↦ rfl, hσ⟩
-  · rw [Set.indicator_of_notMem (s := {d : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p}) h,
+  · rw [Set.indicator_of_notMem
+      (s := {d : DirectionPattern V | ∀ p : V × V, G.Adj p.1 p.2 → d p = σ.pattern p}) h,
       uniformOn_eq_zero_iff (Set.toFinite _), Set.inter_singleton_eq_empty]
     exact fun hd ↦ h fun p hp ↦ (hd.1 p hp).symm
 
