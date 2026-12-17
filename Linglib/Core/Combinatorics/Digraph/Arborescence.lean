@@ -169,10 +169,6 @@ theorem reachable_of_reachable_of_adj (hvw : G.Reachable v w) (hne : v ≠ w) (h
   · exact absurd rfl hne
   · exact hB.leftUnique_adj hzw hu ▸ hvz
 
-theorem reachable_total (hv : G.Reachable v x) (hw : G.Reachable w x) :
-    G.Reachable v w ∨ G.Reachable w v :=
-  hB.isForestOrder.le_total_of_le_of_le hv hw
-
 /-- Vertices of a branching neither of which reaches the other have disjoint reach sets. -/
 theorem disjoint_reachSet (hvw : ¬ G.Reachable v w) (hwv : ¬ G.Reachable w v) :
     Disjoint (G.reachSet v) (G.reachSet w) :=

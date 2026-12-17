@@ -155,11 +155,7 @@ def IsRemnant (G : Digraph V) (s t : Set V) : Prop :=
 `G.IsCatena s`. -/
 def RemnantCondition (G : Digraph V) (s : Set V) : Prop := ∀ t, IsRemnant G s t → G.IsConstituent t
 
-/-- The set `s` contains every word that lies between two of its words in the order of dominance. -/
-def IsConvex (G : Digraph V) (s : Set V) : Prop :=
-  ∀ ⦃u v w⦄, u ∈ s → w ∈ s → G.Reachable u v → G.Reachable v w → v ∈ s
-
-theorem IsConvex.reachSet_subset (hs : IsConvex G s) {v : V} (hv : v ∈ overtBelow G s) :
+theorem reachSet_subset_overtBelow (hs : G.IsConvex s) {v : V} (hv : v ∈ overtBelow G s) :
     G.reachSet v ⊆ overtBelow G s := fun _ hw ↦
   let ⟨hvs, u, hu, huv⟩ := hv
   ⟨fun hws ↦ hvs (hs hu hws huv hw), u, hu, huv.trans hw⟩
@@ -167,22 +163,22 @@ theorem IsConvex.reachSet_subset (hs : IsConvex G s) {v : V} (hv : v ∈ overtBe
 variable [Finite V] (hB : G.IsBranching)
 include hB
 
-/-- When the elided words contain every word between two of them, the remnants are the yields of the
-overt words with an elided head. -/
-theorem isRemnant_iff (hs : IsConvex G s) :
+/-- When the elided words are convex in the order of dominance, the remnants are the yields of the overt
+words with an elided head. -/
+theorem isRemnant_iff (hs : G.IsConvex s) :
     IsRemnant G s t ↔ ∃ u ∈ s, ∃ w ∉ s, G.Adj u w ∧ G.reachSet w = t := by
   constructor
   · rintro ⟨⟨hc, hts⟩, hmax⟩
     obtain ⟨-, r, hr, hrt⟩ := hB.isCatena_iff.1 hc
     have grow {v : V} (hv : v ∈ overtBelow G s) (hvr : G.Reachable v r) : G.reachSet v ⊆ t :=
-      hmax ⟨G.isCatena_reachSet v, hs.reachSet_subset hv⟩ fun _ hx ↦ hvr.trans (hrt _ hx)
+      hmax ⟨G.isCatena_reachSet v, reachSet_subset_overtBelow hs hv⟩ fun _ hx ↦ hvr.trans (hrt _ hx)
     obtain ⟨hrs, u, hu, hur⟩ := hts hr
     obtain rfl | ⟨p, hup, hpr⟩ := ReflTransGen.cases_tail hur
     · exact absurd hu hrs
     refine ⟨p, by_contra fun hp ↦ ?_, r, hrs, hpr, (grow (hts hr) .refl).antisymm hrt⟩
     exact hB.not_reachable_of_adj hpr (hrt p (grow ⟨hp, u, hu, hup⟩ (.single hpr) .refl))
   · rintro ⟨u, hu, w, hw, huw, rfl⟩
-    refine ⟨⟨G.isCatena_reachSet w, hs.reachSet_subset ⟨hw, u, hu, .single huw⟩⟩,
+    refine ⟨⟨G.isCatena_reachSet w, reachSet_subset_overtBelow hs ⟨hw, u, hu, .single huw⟩⟩,
       fun t ⟨hc, hts⟩ hwt x hx ↦ ?_⟩
     obtain ⟨ht, r, hr, hrt⟩ := hB.isCatena_iff.1 hc
     obtain rfl | ⟨p, hrp, hpw⟩ := ReflTransGen.cases_tail (hrt w (hwt .refl))
@@ -192,7 +188,7 @@ theorem isRemnant_iff (hs : IsConvex G s) :
 
 /-- Every remnant is a constituent exactly when the elided words contain every word that lies
 between two of them in the order of dominance. -/
-theorem remnantCondition_iff : RemnantCondition G s ↔ IsConvex G s := by
+theorem remnantCondition_iff : RemnantCondition G s ↔ G.IsConvex s := by
   refine ⟨fun h u v w hu hw huv hvw ↦ by_contra fun hv ↦ ?_, fun hs t ht ↦ ?_⟩
   · have hv' : G.IsCatena {v} ∧ {v} ⊆ overtBelow G s :=
       ⟨G.isCatena_singleton v, Set.singleton_subset_iff.2 ⟨hv, u, hu, huv⟩⟩
@@ -213,10 +209,6 @@ theorem isCatena_iff_remnantCondition : G.IsCatena s ↔
 end Ellipsis
 
 /-! ### The book's ellipses -/
-
-instance (s : Stemma Unit String) (t : Finset (Fin s.size)) : Decidable (IsConvex (tree s) t) :=
-  decidable_of_iff (∀ u ∈ t, ∀ w ∈ t, ∀ v, (tree s).Reachable u v → (tree s).Reachable v w → v ∈ t)
-    ⟨fun h _ _ _ hu hw ↦ h _ hu _ hw _, fun h _ hu _ hw _ ↦ h hu hw⟩
 
 /-- (8) of chapter 12: *Who is waiting for what?*, with *is waiting* elided. -/
 def sluice : Stemma Unit String :=
