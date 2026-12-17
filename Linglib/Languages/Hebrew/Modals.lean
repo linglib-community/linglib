@@ -18,10 +18,13 @@ others fewer.
   was mostly not asked about, so its absence is no evidence that the modal cannot express it.
 * Forms are in the dataset's romanization. *amoora* is feminine, and *tzarikh* stands for the
   feminine *tzrikha* too. *asur* 'forbidden', offered only for impossibility, is not entered.
+* Glosses follow Glinert, who lists *tzarikh* among the expressions of certainty too, 'must be',
+  where the dataset leaves its epistemic meanings undetermined.
 
 ## References
 
 * [uegaki-etal-2025]
+* [glinert-1989]
 -/
 
 @[expose] public section
@@ -33,19 +36,19 @@ open Data.ForceFlavor
 /-- *khayav* 'must, have to'. -/
 def khayav : ModalItem := .ofExpression Hebrew.«khayav»
 
-/-- *tzarikh* 'need'. -/
+/-- *tzarikh* 'must, need'. -/
 def tzarikh : ModalItem := .ofExpression Hebrew.«tzarikh»
 
-/-- *batuakh* 'certain'. -/
+/-- *batuakh* 'certain, certainly', an adjective that also serves as a sentence adverb. -/
 def batuakh : ModalItem := .ofExpression Hebrew.«batuakh»
 
 /-- *amoora* 'supposed to', the feminine. -/
 def amoora : ModalItem := .ofExpression Hebrew.«amoora»
 
-/-- *kedai* 'worthwhile', with a finite complement. -/
+/-- *kedai* 'worthwhile', elicited with a finite complement. -/
 def kedai : ModalItem := .ofExpression Hebrew.«kedai»
 
-/-- *ratsuy* 'desirable', with a finite complement. -/
+/-- *ratsuy* 'desirable', elicited with a finite complement. -/
 def ratsuy : ModalItem := .ofExpression Hebrew.«ratsuy»
 
 /-- *yakhol* 'can, may'. -/
