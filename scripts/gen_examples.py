@@ -713,7 +713,12 @@ def emit_spans(decl: dict) -> str:
     return "\n\n".join(out)
 
 
-def emit_feature(ft: dict) -> str:
+def records(rows: list, ft: dict) -> bool:
+    """Whether some row records the declared feature."""
+    return any(k == ft["key"] for row in rows for k, _ in row.get("paperFeatures", []))
+
+
+def emit_feature(ft: dict, reader_on_rows: bool = True) -> str:
     ctors = "\n".join(f"  /-- {lv['label']}: {lv['doc']} -/\n  | {lv['name']}" for lv in ft["levels"])
     entries = [f"({lean_string(lv['label'])}, .{lv['name']})" for lv in ft["levels"]]
     lines, cur = [], ""
@@ -734,7 +739,7 @@ def emit_feature(ft: dict) -> str:
                   f"def {ft['lean']} (e : Datum) : Option {ft['type']} :=\n"
                   f"  e.parse? {lean_string(ft['key'])} [{table}]")
     return (f"/-- {ft['doc']} -/\ninductive {ft['type']} where\n{ctors}\n"
-            f"  deriving DecidableEq, Repr, Fintype\n\n{reader}")
+            f"  deriving DecidableEq, Repr, Fintype" + (f"\n\n{reader}" if reader_on_rows else ""))
 
 
 def emit_readings(rd: dict) -> str:
@@ -750,12 +755,13 @@ def emit_readings(rd: dict) -> str:
 
 
 def emit_inferences(rows: list, author_year_lower: str, where: str,
-                    author_year: str | None = None) -> str:
+                    author_year: str | None = None, features: list | None = None) -> str:
     """The inference judgments of a paper, each a definition, and their list. With `author_year`,
     which a file that declares an index passes, also the finite type of them, as the index gives
     for the examples: a study names and compares inference judgments by its constructors. The
     keys `reportedIn`, `method`, `context`, `paperFeatures`, `comment` and `verified` are the
-    source's record, validated and not emitted."""
+    source's record, validated and not emitted, except that a declared feature the rows record
+    is a reader on the finite type."""
     out, names = [], []
     for i, row in enumerate(rows):
         w = f"{where}: inferences[{i}]"
@@ -812,6 +818,19 @@ def emit_inferences(rows: list, author_year_lower: str, where: str,
             f"def Inference.row : Inference → InferenceJudgment\n{arms}\n\n"
             "theorem Inference.map_row_all :\n"
             f"    Inference.all.map Inference.row = _root_.{author_year}.Examples.inferences := rfl")
+        for ft in features or []:
+            if not records(rows, ft):
+                continue
+            level = {lv["label"]: lv["name"] for lv in ft["levels"]}
+            vals = [[f".{level[v]}" for k, v in row.get("paperFeatures", []) if k == ft["key"]]
+                    for row in rows]
+            if ft.get("multiple", False):
+                typ, cells = f"List {ft['type']}", [f"[{', '.join(vs)}]" for vs in vals]
+            else:
+                typ, cells = f"Option {ft['type']}", [f"some {vs[0]}" if vs else "none" for vs in vals]
+            arms = "\n".join(f"  | .{n} => {c}" for n, c in zip(names, cells))
+            out.append(f"/-- What the inference judgment records under `{ft['key']}`. -/\n"
+                       f"def Inference.{ft['lean']} : Inference → {typ}\n{arms}")
     return "\n\n".join(out)
 
 
@@ -836,7 +855,7 @@ def emit_module(author_year: str, examples: list, features: list | None = None,
         ]
         all_def = f"def all : List Datum := [{', '.join(local_ids)}]"
     features = features or []
-    feats = "".join("\n\n" + emit_feature(ft) for ft in features)
+    feats = "".join("\n\n" + emit_feature(ft, records(examples, ft)) for ft in features)
     if readings is not None:
         feats += "\n\n" + emit_readings(readings)
     if spans is not None:
@@ -845,7 +864,9 @@ def emit_module(author_year: str, examples: list, features: list | None = None,
         feats += "\n\n" + emit_boundaries(boundaries)
     if index is not None and examples:
         feats += "\n\n" + emit_index(index, author_year, local_ids)
-        readers = emit_index_readers(index, author_year, local_ids, examples, features, readings, spans)
+        readers = emit_index_readers(index, author_year, local_ids, examples,
+                                     [ft for ft in features if records(examples, ft)],
+                                     readings, spans)
         if readers:
             feats += "\n\n" + readers
     typed = (features or readings is not None or spans is not None or boundaries is not None
@@ -856,7 +877,7 @@ def emit_module(author_year: str, examples: list, features: list | None = None,
                              "inference judgments")
         feats += "\n\n" + emit_inferences(
             inferences, ay_lower, f"Linglib/Data/Examples/{author_year}.json",
-            author_year if index is not None else None)
+            author_year if index is not None else None, features)
     imports = "import Linglib.Data.Examples.Schema" + (
         "\nimport Linglib.Data.Examples.Inference" if inferences else "") + (
         "\nimport Linglib.Data.Examples.Readers" if features else "") + (
@@ -904,7 +925,10 @@ def process(author_year: str, check: bool, named: bool) -> bool:
         where = str(json_path.relative_to(ROOT))
         inferences = examples.get("inferences") if isinstance(examples, dict) else None
         features, readings, spans, boundaries, index, examples = split_data(examples, where)
-        validate_features(features, examples, where)
+        validate_features(features, examples + (inferences or []), where)
+        if inferences and index is None and any(
+                records(inferences, ft) and not records(examples, ft) for ft in features):
+            raise ValueError(f"{where}: a feature only the inferences record needs an `index`")
         validate_readings(readings, features, examples, where)
         validate_spans(spans, features, readings, examples, where)
         taken = {ft["type"] for ft in features} | ({readings["type"]} if readings else set())

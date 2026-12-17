@@ -1,4 +1,109 @@
 {
+  "features": [
+    {
+      "key": "environment",
+      "lean": "environment",
+      "type": "Environment",
+      "doc": "The environments of the polarity item or noun under test.",
+      "levels": [
+        {
+          "name": "positive",
+          "label": "positive",
+          "doc": "a positive sentence with a definite or pronominal subject"
+        },
+        {
+          "name": "every",
+          "label": "every",
+          "doc": "the scope of *every*"
+        },
+        {
+          "name": "many",
+          "label": "many",
+          "doc": "the scope of *many*"
+        },
+        {
+          "name": "negative",
+          "label": "negative",
+          "doc": "a negated sentence"
+        },
+        {
+          "name": "no",
+          "label": "no",
+          "doc": "the scope of *no*"
+        },
+        {
+          "name": "few",
+          "label": "few",
+          "doc": "the scope of *few*"
+        },
+        {
+          "name": "exactly12",
+          "label": "exactly12",
+          "doc": "the scope of *exactly 12*"
+        },
+        {
+          "name": "only12",
+          "label": "only12",
+          "doc": "the scope of *only 12*"
+        },
+        {
+          "name": "everyNot",
+          "label": "everyNot",
+          "doc": "a negated relative clause on *every*"
+        },
+        {
+          "name": "noWithout",
+          "label": "noWithout",
+          "doc": "a *without*-phrase in the scope of *no*"
+        }
+      ]
+    },
+    {
+      "key": "direction",
+      "lean": "direction",
+      "type": "Direction",
+      "doc": "The direction of a monotonicity inference.",
+      "levels": [
+        {
+          "name": "subsetToSuperset",
+          "label": "subsetToSuperset",
+          "doc": "from the smaller set to the larger, an upward inference"
+        },
+        {
+          "name": "supersetToSubset",
+          "label": "supersetToSubset",
+          "doc": "from the larger set to the smaller, a downward inference"
+        }
+      ]
+    },
+    {
+      "key": "pi",
+      "lean": "pi",
+      "type": "PolarityItem",
+      "doc": "The polarity item of a sentence, or of the premise of an inference.",
+      "levels": [
+        {
+          "name": "noPI",
+          "label": "noPI",
+          "doc": "no polarity item"
+        },
+        {
+          "name": "ppi",
+          "label": "ppi",
+          "doc": "the positive polarity item *some*"
+        },
+        {
+          "name": "npi",
+          "label": "npi",
+          "doc": "a negative polarity item, *any* or *at all*"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper, by name."
+  },
   "inferences": [
     {
       "id": "denicetal2021_1",

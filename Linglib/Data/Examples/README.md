@@ -407,7 +407,7 @@ labels of natural language inference data.
 | `premises` | array of strings | one or more sentences |
 | `hypothesis` | string | the sentence judged against them |
 | `label` | `entailment`, `neutral`, `contradiction` or `nonEntailment` | `nonEntailment` where the source denies that the hypothesis follows and says no more |
-| `reportedIn`, `method`, `context`, `paperFeatures`, `comment`, `verified` | optional | the source's record, with the keys' meanings for an example; validated and not emitted |
+| `reportedIn`, `method`, `context`, `paperFeatures`, `comment`, `verified` | optional | the source's record, with the keys' meanings for an example; validated and not emitted, but for a declared feature |
 
 The label is the source's statement of whether the hypothesis follows, not the answer its
 participants give: an illusory inference that most accept and the source calls fallacious is
@@ -418,5 +418,7 @@ A row is one direction, so an equivalence a source prints is two rows with one `
 generator writes each row as an `InferenceJudgment` (`Inference.lean`) and their list as
 `inferences`. In a file that declares an index it also writes their finite type,
 `Examples.Inference`, with `Inference.all` and `Inference.row`, so that a study names an inference
-judgment as it names an example. The rows hold no relation between meanings: which relation predicts the label is
+judgment as it names an example. A feature declared in `features` may be recorded by examples,
+inference judgments or both, and is a reader `Inference.<lean>` on that type where an inference
+judgment records it; a feature only inference judgments record needs the index. The rows hold no relation between meanings: which relation predicts the label is
 the study's linking function.

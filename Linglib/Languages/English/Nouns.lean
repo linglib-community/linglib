@@ -98,6 +98,8 @@ def bean : Noun := .common "bean"
 def lentil : Noun := .common "lentil"
 def spider : Noun := .common "spider"
 def bird : Noun := .common "bird"
+def dove : Noun := .common "dove"
+def alien : Noun := .common "alien"
 def pollenGrain : Noun := .common "pollen grain"
 def father : Noun := { Noun.common "father" with referentGender := some .male }
 def mother : Noun := { Noun.common "mother" with referentGender := some .female }
@@ -129,8 +131,8 @@ def mold : Noun := .mass "mold"
 def nouns : List Noun :=
   [pizza, year, book, cat, dog, girl, boy, ball, table, squirrel, kitchen, story, picture, letter,
     lawyer, student, teacher, soldier, horse, brother, spy, idea, lot, bean, lentil, spider,
-    pollenGrain, father, mother, man, woman, fireman, person, child, water, sand, trash,
-    furniture, rice, gold, air, wine, coffee, beer, milk, tea, pollen, mold]
+    bird, dove, alien, pollenGrain, father, mother, man, woman, fireman, person, child, water, mud,
+    sand, trash, furniture, rice, gold, air, wine, coffee, beer, milk, tea, pollen, mold]
 
 /-! ### Proper names -/
 
