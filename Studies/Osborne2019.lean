@@ -163,16 +163,15 @@ theorem reachSet_subset_overtBelow (hs : G.IsConvex s) {v : V} (hv : v ∈ overt
 variable [Finite V] (hB : G.IsBranching)
 include hB
 
-/-- When the elided words are convex in the order of dominance, the remnants are the yields of the overt
-words with an elided head. -/
+/-- When the elided words are convex in the order of dominance, the remnants are the yields of the
+overt words with an elided head. -/
 theorem isRemnant_iff (hs : G.IsConvex s) :
     IsRemnant G s t ↔ ∃ u ∈ s, ∃ w ∉ s, G.Adj u w ∧ G.reachSet w = t := by
   constructor
   · rintro ⟨⟨hc, hts⟩, hmax⟩
     obtain ⟨-, r, hr, hrt⟩ := hB.isCatena_iff.1 hc
     have grow {v : V} (hv : v ∈ overtBelow G s) (hvr : G.Reachable v r) : G.reachSet v ⊆ t :=
-      hmax ⟨G.isCatena_reachSet v, reachSet_subset_overtBelow hs hv⟩ fun _ hx ↦
-        hvr.trans (hrt _ hx)
+      hmax ⟨G.isCatena_reachSet v, reachSet_subset_overtBelow hs hv⟩ fun _ hx ↦ hvr.trans (hrt _ hx)
     obtain ⟨hrs, u, hu, hur⟩ := hts hr
     obtain rfl | ⟨p, hup, hpr⟩ := ReflTransGen.cases_tail hur
     · exact absurd hu hrs
