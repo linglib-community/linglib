@@ -171,7 +171,8 @@ theorem isRemnant_iff (hs : G.IsConvex s) :
   · rintro ⟨⟨hc, hts⟩, hmax⟩
     obtain ⟨-, r, hr, hrt⟩ := hB.isCatena_iff.1 hc
     have grow {v : V} (hv : v ∈ overtBelow G s) (hvr : G.Reachable v r) : G.reachSet v ⊆ t :=
-      hmax ⟨G.isCatena_reachSet v, reachSet_subset_overtBelow hs hv⟩ fun _ hx ↦ hvr.trans (hrt _ hx)
+      hmax ⟨G.isCatena_reachSet v, reachSet_subset_overtBelow hs hv⟩ fun _ hx ↦
+        hvr.trans (hrt _ hx)
     obtain ⟨hrs, u, hu, hur⟩ := hts hr
     obtain rfl | ⟨p, hup, hpr⟩ := ReflTransGen.cases_tail hur
     · exact absurd hu hrs
