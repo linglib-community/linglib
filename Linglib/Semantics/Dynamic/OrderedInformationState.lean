@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
-public import Linglib.Semantics.Dynamic.Consequence
+public import Linglib.Semantics.Dynamic.ContextChange
 
 /-!
 # Ordered information states
@@ -23,8 +23,7 @@ States are ordered by inclusion in both coordinates, so that a state with more i
 more expectations lies lower; Veltman orders them the other way. Assertion and promotion never
 crash. Veltman identifies every state with empty information or an incoherent pattern with the
 absurd state, and his update with *normally φ* crashes when no normal world is a `φ`-world, so on
-a text that crashes his validity₁ and the one here can differ. His crashing updates are in
-`Studies/Veltman1996.lean`, as those of his section 4 on general rules.
+a text that crashes his validity₁ and the one here can differ.
 
 ## TODO
 

@@ -80,7 +80,7 @@ theorem ofFile_inf : ofFile (A ⊓ B) = (ofFile A).seq (ofFile B) :=
   rw [PartialUpdate.supports_iff_mem, mem_ofFile, eq_comm, inf_eq_left]
 
 theorem isEliminative_ofFile (A : File W V M) : (ofFile A).IsEliminative :=
-  fun _ _ h ↦ mem_ofFile.mp h ▸ inf_le_left
+  PartialUpdate.isEliminative_lift.2 fun _ ↦ inf_le_left
 
 /-! ### Entailment -/
 

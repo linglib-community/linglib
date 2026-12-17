@@ -67,9 +67,8 @@ def Admits (u : PartialUpdate α) (s : α) : Prop := (u s).Dom
 def seq (φ ψ : PartialUpdate α) : PartialUpdate α := ψ.comp φ
 
 /-- Sequencing is Kleisli composition for the `Part` monad, since a partial update is
-    definitionally a Kleisli arrow `α → Part α`. This is the partiality column of the effect
-    view of dynamic semantics, beside the powerset column in `Collapse.lean` ([moggi-1991],
-    [shan-2001]). -/
+    definitionally a Kleisli arrow `α → Part α`. This is the effect view of dynamic
+    semantics with partiality as the effect ([moggi-1991], [shan-2001]). -/
 theorem seq_eq_kleisliComp (φ ψ : α → Part α) :
     (seq φ ψ : α → Part α) = φ >=> ψ := rfl
 
@@ -79,6 +78,11 @@ theorem seq_eq_kleisliComp (φ ψ : α → Part α) :
 input, as [heim-1982]'s principle (A) requires of a satisfaction set
 ([groenendijk-stokhof-1990]'s `↓`-direction). -/
 def IsEliminative [LE α] (φ : PartialUpdate α) : Prop := ∀ s, ∀ s' ∈ φ s, s' ≤ s
+
+/-- A total update is eliminative as a partial one exactly when it lies below the identity. -/
+@[simp] theorem isEliminative_lift [Preorder α] {f : α → α} :
+    IsEliminative (PFun.lift f) ↔ f ≤ id :=
+  ⟨fun h s ↦ h s _ (Part.mem_some _), fun h s _ hs ↦ Part.mem_some_iff.1 hs ▸ h s⟩
 
 theorem isEliminative_id [Preorder α] : IsEliminative (PFun.id α) :=
   fun _ _ h ↦ le_of_eq (Part.mem_some_iff.mp h)

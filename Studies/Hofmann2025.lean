@@ -172,8 +172,8 @@ theorem hasTruthSet_stoneExistential : (stoneExistential R v).HasTruthSet fun _ 
 
 -- (14), (15): a local context under Heim's negation lies in the global context, so none is
 -- available to a pronoun whose referent exists only in the negated worlds
-theorem eq_empty_of_subset_ccp_neg {X : Type*} {f g : CCP X} {c : Set X} (hg : g.IsEliminative)
-    (h : g (CCP.neg f c) ⊆ f c) : g (CCP.neg f c) = ∅ :=
+theorem eq_empty_of_subset_sdiff {X : Type*} {f g : CCP X} {c : Set X} (hg : g ≤ id)
+    (h : g (c \ f c) ⊆ f c) : g (c \ f c) = ∅ :=
   Set.eq_empty_of_subset_empty fun _ hw ↦ (hg _ hw).2 (h hw)
 
 /-! ### Acceptability (§3.3.1) -/
