@@ -6,6 +6,7 @@ public import Linglib.Syntax.WordOrder.ArcLength
 public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Linglib.Morphology.Word.Basic
 public import Linglib.Syntax.WordOrder.Harmony
+public import Linglib.Syntax.WordOrder.DirectionPattern
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
@@ -29,10 +30,13 @@ head-initial pairs. A score falling with head-finality needs a cause that sees d
 A probabilistic final-over-final condition is a penalty on every catena that is final over
 initial. Under a proper penalty a hierarchical catena is less often harmonic when its lower
 dependency is head-final, and two dependents of a head that is itself a dependent pile up before
-the head more often than after it. The penalty depends on directions alone, so it relates the
-score to head-finality only through the frequencies of the patterns of directions. At each
-pattern the score has the distribution it has at the reversed pattern. In particular a sentence
-whose dependencies are all head-final scores like one whose dependencies are all head-initial.
+the head more often than after it. On a whole tree the penalty amounts to a symmetric one on
+disharmony together with a bias on each dependency, towards head-initial order the more dependents
+its dependent has and towards head-final order if its head is itself a dependent. The penalty
+depends on directions alone, so it relates the score to head-finality only through the frequencies
+of the patterns of directions. At each pattern the score has the distribution it has at the
+reversed pattern. In particular a sentence whose dependencies are all head-final scores like one
+whose dependencies are all head-initial.
 
 A verb with two adverbs under a higher verb is less often in its shorter order at two head-final
 dependencies than at one. For a noun with two adjectives, one of them modified by an adverb, the
@@ -93,11 +97,6 @@ variable {n : ℕ} {G : Digraph (Fin n)} [DecidableRel G.Adj]
 
 /-! ### Two-dependency catenae, §2.2 -/
 
-/-- The hierarchical two-dependency catenae of `G`: an arc and an arc out of its dependent. -/
-def hierarchical (G : Digraph (Fin n)) [DecidableRel G.Adj] :
-    Finset ((Fin n × Fin n) × (Fin n × Fin n)) :=
-  {x ∈ G.arcs ×ˢ G.arcs | x.1.2 = x.2.1}
-
 /-- The parallel two-dependency catenae of `G`: two arcs out of one head, each pair counted once,
 with the first dependent at the lower position of `G`. -/
 def parallel (G : Digraph (Fin n)) [DecidableRel G.Adj] :
@@ -122,9 +121,10 @@ private theorem exists_symmGen_adj (hcat : G.IsCatena {a, b, c}) (hab : a ≠ b)
 
 private theorem exists_of_symmGen_adj (hg : G.IsBranching) {m x y : Fin n} (hx : SymmGen G.Adj m x)
     (hy : SymmGen G.Adj m y) (hxy : x ≠ y) :
-    ∃ z ∈ hierarchical G ∪ parallel G,
+    ∃ z ∈ G.consecutiveArcs ∪ parallel G,
       ({z.1.1, z.1.2, z.2.1, z.2.2} : Finset (Fin n)) = {m, x, y} := by
-  simp only [hierarchical, parallel, mem_union, mem_filter, mem_product, Digraph.mem_arcs]
+  simp only [Digraph.consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
+    Digraph.mem_arcs]
   rcases hx with hx | hx <;> rcases hy with hy | hy
   · rcases lt_or_gt_of_ne hxy with h | h
     · exact ⟨((m, x), (m, y)), Or.inr ⟨⟨hx, hy⟩, rfl, h⟩, by ext; simp; tauto⟩
@@ -142,7 +142,7 @@ private theorem symmGen_adj_or (hcat : G.IsCatena {a, b, c}) (hab : a ≠ b) :
 
 -- §2.2: the catenae of three words are the hierarchical and the parallel ones
 theorem isCatena_triple_iff (hg : G.IsBranching) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    G.IsCatena {a, b, c} ↔ ∃ x ∈ hierarchical G ∪ parallel G,
+    G.IsCatena {a, b, c} ↔ ∃ x ∈ G.consecutiveArcs ∪ parallel G,
       ({x.1.1, x.1.2, x.2.1, x.2.2} : Finset (Fin n)) = {a, b, c} := by
   constructor
   · intro hcat
@@ -164,7 +164,8 @@ theorem isCatena_triple_iff (hg : G.IsBranching) (hab : a ≠ b) (hac : a ≠ c)
         exact ⟨z, hz, e.trans (by ext; simp; tauto)⟩
   · rintro ⟨x, hx, e⟩
     rw [← e, Digraph.IsCatena]
-    simp only [hierarchical, parallel, mem_union, mem_filter, mem_product, Digraph.mem_arcs] at hx
+    simp only [Digraph.consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
+    Digraph.mem_arcs] at hx
     rcases hx with ⟨⟨h₁, h₂⟩, h⟩ | ⟨⟨h₁, h₂⟩, h, -⟩
     all_goals
       have e : (↑({x.1.1, x.1.2, x.2.1, x.2.2} : Finset (Fin n)) : Set (Fin n)) =
@@ -189,7 +190,7 @@ variable (σ : Arrangement (Fin n) n) (C : Finset ((Fin n × Fin n) × (Fin n ×
 
 /-- The directions in `σ` of the two arcs of a catena. -/
 def directions : HeadDirection × HeadDirection :=
-  (σ.headDirection x.1.1 x.1.2, σ.headDirection x.2.1 x.2.2)
+  (σ.pattern x.1, σ.pattern x.2)
 
 /-- A catena is harmonic in `σ` when its two arcs have one direction. -/
 def IsHarmonic : Prop := (directions σ x).1 = (directions σ x).2
@@ -306,13 +307,13 @@ abbrev fig1 : Digraph (Fin 9) := fig1Stemma.toGraph.unlabelled
 /-- The dependencies of Figure 1 between lexical words. -/
 abbrev fig1Lexical : Digraph (Fin 9) := lexical fig1Stemma.word fig1
 
--- Table 2: in Figure 1 the two hierarchical catenae, one of them harmonic, have three pairs of
+-- Table 2: in Figure 1 the two catenae.consecutiveArcs, one of them harmonic, have three pairs of
 -- summed length 7, one of them head-final, and the two parallel catenae, neither harmonic, have
 -- four pairs of summed length 8, two of them head-final.
 theorem table2 :
-    (#(hierarchical fig1Lexical), #(harmonic (Equiv.refl _) (hierarchical fig1Lexical)),
-        #(pairs (hierarchical fig1Lexical)), length (Equiv.refl _) (hierarchical fig1Lexical),
-        #(pairsIn (Equiv.refl _) (hierarchical fig1Lexical) .headFinal)) = (2, 1, 3, 7, 1) ∧
+    (#fig1Lexical.consecutiveArcs, #(harmonic (Equiv.refl _) fig1Lexical.consecutiveArcs),
+        #(pairs fig1Lexical.consecutiveArcs), length (Equiv.refl _) fig1Lexical.consecutiveArcs,
+        #(pairsIn (Equiv.refl _) fig1Lexical.consecutiveArcs .headFinal)) = (2, 1, 3, 7, 1) ∧
       (#(parallel fig1Lexical), #(harmonic (Equiv.refl _) (parallel fig1Lexical)),
         #(pairs (parallel fig1Lexical)), length (Equiv.refl _) (parallel fig1Lexical),
         #(pairsIn (Equiv.refl _) (parallel fig1Lexical) .headFinal)) = (2, 0, 4, 8, 2) := by
@@ -326,7 +327,7 @@ def fig2a : Arrangement (Fin 9) 9 :=
 -- §2.4: the baseline sample is projective and its hierarchical catenae are 12 words long
 theorem length_fig2a :
     (fig1.comap fig2a.symm).IsProjective ∧
-      length fig2a (hierarchical fig1Lexical) = 12 := by
+      length fig2a fig1Lexical.consecutiveArcs = 12 := by
   decide
 
 /-! ### The four orders of a chain, (6) -/
@@ -467,20 +468,14 @@ private theorem cond_lt_cond_iff {s t A : Set (Arrangement (Fin n) n)} (hs₀ : 
 
 /-! ### A penalty on final over initial, (6) -/
 
-/-- The catenae of `C` that are final over initial in `σ`. -/
-def finalOverInitial (σ : Arrangement (Fin n) n)
-    (C : Finset ((Fin n × Fin n) × (Fin n × Fin n))) :
-    Finset ((Fin n × Fin n) × (Fin n × Fin n)) :=
-  {y ∈ C | directions σ y = (.headFinal, .headInitial)}
-
 /-- The law `ν` with every final-over-initial catena of `C` downweighted by the factor `ε`. -/
 noncomputable def penalize (ν : Measure (Arrangement (Fin n) n))
     (C : Finset ((Fin n × Fin n) × (Fin n × Fin n))) (ε : ℝ≥0∞) :
     Measure (Arrangement (Fin n) n) :=
-  ν.withDensity fun σ ↦ ε ^ #(finalOverInitial σ C)
+  ν.withDensity fun σ ↦ ε ^ #(σ.pattern.finalOverInitial C)
 
 theorem penalize_apply {s : Set (Arrangement (Fin n) n)} {k : ℕ}
-    (h : ∀ σ ∈ s, #(finalOverInitial σ C) = k) : penalize ν C ε s = ε ^ k * ν s := by
+    (h : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) = k) : penalize ν C ε s = ε ^ k * ν s := by
   rw [penalize, withDensity_apply _ .of_discrete, ← setLIntegral_const]
   exact setLIntegral_congr_fun .of_discrete fun σ hσ ↦ congrArg (ε ^ ·) (h σ hσ)
 
@@ -494,7 +489,7 @@ theorem isFiniteMeasure_penalize [IsFiniteMeasure ν] (hε : ε ≠ ⊤) :
 
 -- the penalty is invisible once the number of final-over-initial catenae is fixed
 theorem cond_penalize {s : Set (Arrangement (Fin n) n)} {k : ℕ}
-    (h : ∀ σ ∈ s, #(finalOverInitial σ C) = k) (h₀ : ε ^ k ≠ 0) (h₁ : ε ^ k ≠ ⊤) :
+    (h : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) = k) (h₀ : ε ^ k ≠ 0) (h₁ : ε ^ k ≠ ⊤) :
     (penalize ν C ε)[|s] = ν[|s] := by
   ext t -
   rw [cond_apply .of_discrete, cond_apply .of_discrete, penalize_apply h,
@@ -502,20 +497,34 @@ theorem cond_penalize {s : Set (Arrangement (Fin n) n)} {k : ℕ}
     ← ENNReal.div_eq_inv_mul, ENNReal.mul_div_mul_left _ _ h₀ h₁]
 
 private theorem finalOverInitial_eq_filter_headFinal (σ : Arrangement (Fin n) n) :
-    finalOverInitial σ C =
+    σ.pattern.finalOverInitial C =
       {y ∈ C | y.1 ∈ pairsIn σ C .headFinal ∧ y.2 ∉ pairsIn σ C .headFinal} := by
   refine filter_congr fun y hy ↦ ?_
   have h₁ : y.1 ∈ pairs C := mem_union_left _ (mem_image_of_mem _ hy)
   have h₂ : y.2 ∈ pairs C := mem_union_right _ (mem_image_of_mem _ hy)
-  simp [directions, pairsIn, h₁, h₂]
+  simp [pairsIn, h₁, h₂]
 
 private theorem finalOverInitial_eq_filter_headInitial (σ : Arrangement (Fin n) n) :
-    finalOverInitial σ C =
+    σ.pattern.finalOverInitial C =
       {y ∈ C | y.1 ∉ pairsIn σ C .headInitial ∧ y.2 ∈ pairsIn σ C .headInitial} := by
   refine filter_congr fun y hy ↦ ?_
   have h₁ : y.1 ∈ pairs C := mem_union_left _ (mem_image_of_mem _ hy)
   have h₂ : y.2 ∈ pairs C := mem_union_right _ (mem_image_of_mem _ hy)
-  simp [directions, pairsIn, h₁, h₂]
+  simp [pairsIn, h₁, h₂]
+
+/-- The penalty on final over initial, squared, is a penalty on disharmony together with a factor
+for each head-final dependency, raised by the dependents below it and lowered by the heads above
+it. -/
+theorem penalize_sq_withDensity :
+    (penalize ν G.consecutiveArcs (ε ^ 2)).withDensity
+        (fun σ ↦ ε ^ ∑ p ∈ G.arcs with σ.pattern p = .headFinal, #(G.inNeighborFinset p.1)) =
+      (ν.withDensity fun σ ↦ ε ^ #(σ.pattern.disharmonic G.consecutiveArcs)).withDensity
+        fun σ ↦ ε ^ ∑ p ∈ G.arcs with σ.pattern p = .headFinal, #(G.outNeighborFinset p.2) := by
+  rw [penalize, ← withDensity_mul _ .of_discrete .of_discrete,
+    ← withDensity_mul _ .of_discrete .of_discrete]
+  congr 1
+  ext σ
+  simp only [Pi.mul_apply, ← pow_mul, ← pow_add, σ.pattern.two_mul_card_finalOverInitial_add_sum G]
 
 /-- Given which dependencies of a sentence are head-final, the DLM score has the same
 distribution as when the same ones are head-initial and the rest head-final. The penalty can
@@ -562,7 +571,7 @@ private theorem penalize_singleton_apply (c : HeadDirection × HeadDirection) :
   rw [penalize_apply (k := if c = (.headFinal, .headInitial) then 1 else 0)]
   · split_ifs <;> simp
   · rintro σ rfl
-    rw [finalOverInitial, filter_singleton]
+    simp only [DirectionPattern.finalOverInitial, filter_singleton, directions, Prod.mk.injEq]
     split_ifs <;> rfl
 
 -- Fig. 6: a head-final lower dependency is harmonic as often as without the penalty
@@ -570,8 +579,8 @@ theorem cond_penalize_singleton_headFinal :
     (penalize ν {x} ε)[|{σ | (directions σ x).2 = .headFinal}] =
       ν[|{σ | (directions σ x).2 = .headFinal}] := by
   refine cond_penalize (k := 0) (fun σ hσ ↦ ?_) (by simp) (by simp)
-  rw [finalOverInitial, filter_singleton, ite_eq_right, card_empty]
-  exact fun h ↦ absurd (hσ.symm.trans (Prod.ext_iff.1 h).2) (by decide)
+  rw [DirectionPattern.finalOverInitial, filter_singleton, ite_eq_right, card_empty]
+  exact fun h ↦ absurd (hσ.symm.trans h.2) (by decide)
 
 /-- Fig. 6: under a mirror-invariant law with final over initial downweighted by `ε`, the lower of
 two dependencies is less often harmonic with the upper one when head-final than when head-initial
@@ -661,9 +670,10 @@ private theorem penalize_triple_apply (hd : d₁ ≠ d₂)
   refine penalize_apply fun σ hσ ↦ ?_
   obtain rfl : triple h m d₁ d₂ σ = c := hσ
   have hne : ((h, m), (m, d₁)) ≠ ((h, m), (m, d₂)) := by simp [hd]
-  rw [finalOverInitial, overPair, card_filter, sum_pair hne]
-  simp only [directions, triple, violations, Prod.mk.injEq]
-  cases σ.headDirection h m <;> simp
+  rw [DirectionPattern.finalOverInitial, overPair, card_filter, sum_pair hne]
+  have key : ∀ a b c : HeadDirection, ((if a = .headFinal ∧ b = .headInitial then 1 else 0) +
+      if a = .headFinal ∧ c = .headInitial then 1 else 0) = violations (a, b, c) := by decide
+  exact key _ _ _
 
 private theorem measure_triple_swap (hν : MeasurePreserving Arrangement.mirror ν ν)
     (h₀ : h ≠ m) (h₁ : m ≠ d₁) (h₂ : m ≠ d₂) (a b c : HeadDirection) :
@@ -781,15 +791,18 @@ section Table3
 
 -- under the uniform law the weight of a set is the generating function of its violations
 private theorem penalize_count_apply (s : Finset (Arrangement (Fin n) n)) {m : ℕ} (c : Fin m → ℕ)
-    (hm : #C < m) (hc : ∀ k : Fin m, #{σ ∈ s | #(finalOverInitial σ C) = k} = c k) :
+    (hm : #C < m) (hc : ∀ k : Fin m, #{σ ∈ s | #(σ.pattern.finalOverInitial C) = k} = c k) :
     penalize .count C ε ↑s = ∑ k, c k * ε ^ (k : ℕ) := by
   rw [← sum_measure_singleton]
-  have hσ : ∀ σ, penalize .count C ε {σ} = ε ^ #(finalOverInitial σ C) := fun σ ↦ by
-    rw [penalize_apply (k := #(finalOverInitial σ C)) (by simp), Measure.count_singleton, mul_one]
+  have hσ : ∀ σ, penalize .count C ε {σ} =
+      ε ^ #(σ.pattern.finalOverInitial C) := fun σ ↦ by
+    rw [penalize_apply (k := #(σ.pattern.finalOverInitial C)) (by simp),
+      Measure.count_singleton, mul_one]
   simp only [hσ, ← hc]
-  have hv : ∀ σ ∈ s, #(finalOverInitial σ C) ∈ range m := fun σ _ ↦
+  have hv : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) ∈ range m := fun σ _ ↦
     mem_range.2 ((card_le_card (filter_subset _ _)).trans_lt hm)
-  rw [Fin.sum_univ_eq_sum_range (fun k ↦ (#{σ ∈ s | #(finalOverInitial σ C) = k} : ℝ≥0∞) * ε ^ k),
+  rw [Fin.sum_univ_eq_sum_range
+      (fun k ↦ (#{σ ∈ s | #(σ.pattern.finalOverInitial C) = k} : ℝ≥0∞) * ε ^ k),
     ← sum_fiberwise_of_maps_to hv]
   refine sum_congr rfl fun k _ ↦ ?_
   rw [sum_congr rfl fun σ hσ ↦ by rw [(mem_filter.1 hσ).2], sum_const, nsmul_eq_mul]
@@ -817,10 +830,10 @@ def projectiveWith (G : Digraph (Fin n)) [DecidableRel G.Adj]
 /-- Table 3, adverbs: an order with two head-final dependencies is the shorter one, of length 4
 and not 6, less often than an order with one exactly if the penalty is proper. -/
 theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
-    (penalize .count (hierarchical adverbs) ε)[{σ | length σ (hierarchical adverbs) = 4} |
-        ↑(projectiveWith adverbs (hierarchical adverbs) 2)] <
-      (penalize .count (hierarchical adverbs) ε)[{σ | length σ (hierarchical adverbs) = 4} |
-        ↑(projectiveWith adverbs (hierarchical adverbs) 1)] ↔ ε < 1 := by
+    (penalize .count adverbs.consecutiveArcs ε)[{σ | length σ adverbs.consecutiveArcs = 4} |
+        ↑(projectiveWith adverbs adverbs.consecutiveArcs 2)] <
+      (penalize .count adverbs.consecutiveArcs ε)[{σ | length σ adverbs.consecutiveArcs = 4} |
+        ↑(projectiveWith adverbs adverbs.consecutiveArcs 1)] ↔ ε < 1 := by
   rw [cond_count_lt_iff hε, penalize_count_apply _ ![0, 2, 0] (by decide)
       (by decide +kernel), penalize_count_apply _ ![0, 0, 2] (by decide)
       (by decide +kernel), penalize_count_apply _ ![2, 0, 0] (by decide)
@@ -838,9 +851,9 @@ theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
 /-- Table 3, adjectives: when both adjectives precede the noun their dependencies have the least
 length 3 more often than when both follow it, exactly if the penalty is proper. -/
 theorem cond_length_adjectives_lt_iff (hε : ε ≠ ⊤) :
-    (penalize .count (hierarchical adjectives) ε)[{σ | length σ (parallel adjectives) = 3} |
+    (penalize .count adjectives.consecutiveArcs ε)[{σ | length σ (parallel adjectives) = 3} |
         ↑(projectiveWith adjectives (parallel adjectives) 0)] <
-      (penalize .count (hierarchical adjectives) ε)[{σ | length σ (parallel adjectives) = 3} |
+      (penalize .count adjectives.consecutiveArcs ε)[{σ | length σ (parallel adjectives) = 3} |
         ↑(projectiveWith adjectives (parallel adjectives) 2)] ↔ ε < 1 := by
   rw [cond_count_lt_iff hε, penalize_count_apply _ ![1, 0] (by decide)
       (by decide +kernel), penalize_count_apply _ ![1, 2] (by decide)
@@ -905,9 +918,9 @@ example :
 -- a law concentrated on one order is not mirror-invariant: the identity order of the chain has no
 -- head-final pair and two head-initial ones, against `measure_dlm_card_pairsIn`
 example : Measure.dirac (Equiv.refl (Fin 3))
-      {σ | #(pairsIn σ (hierarchical chain) .headFinal) = 0} = 1 ∧
+      {σ | #(pairsIn σ chain.consecutiveArcs .headFinal) = 0} = 1 ∧
     Measure.dirac (Equiv.refl (Fin 3))
-      {σ | #(pairsIn σ (hierarchical chain) .headInitial) = 0} = 0 := by
+      {σ | #(pairsIn σ chain.consecutiveArcs .headInitial) = 0} = 0 := by
   refine ⟨Measure.dirac_apply_of_mem (by decide), ?_⟩
   rw [Measure.dirac_apply, Set.indicator_of_notMem (by decide)]
 
