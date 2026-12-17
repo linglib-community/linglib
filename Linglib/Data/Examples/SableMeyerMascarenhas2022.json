@@ -1,548 +1,385 @@
-[
-  {
-    "id": "sm2022_1_classical",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(1)"
-    },
-    "language": "stan1293",
-    "primaryText": "Mary speaks French.",
-    "discourseSegments": [
-      "John speaks English and Mary speaks French, or otherwise Bill speaks German.",
-      "John speaks English."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: does the conclusion follow? Adapted from Walsh and Johnson-Laird's items.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
-      ],
-      [
-        "kind",
-        "classical"
-      ],
-      [
-        "acceptance",
-        "85%"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_2_indirect",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(2)"
-    },
-    "language": "stan1293",
-    "primaryText": "The guitar was out of tune.",
-    "discourseSegments": [
-      "The car slowed down and the guitar was out of tune, or someone was in the attic.",
-      "The brake was depressed."
-    ],
-    "glossedTokens": [],
-    "context": "Reasoning task: the hint does not match any conjunct of the first premise; it is causally connected to 'the car slowed down'.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
-      ],
-      [
-        "kind",
-        "indirect, hint step"
-      ],
-      [
-        "link",
-        "the brake was depressed causes the car slowed down"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_3_walsh_johnson_laird",
-    "source": {
-      "bibkey": "walsh-johnson-laird-2004",
-      "paperLabel": "items"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(3)"
-    },
-    "language": "stan1293",
-    "primaryText": "She is looking at the TV.",
-    "discourseSegments": [
-      "Either Jane is kneeling by the fire and she is looking at the TV, or otherwise Mark is standing at the window and he is peering into the garden.",
-      "Jane is kneeling by the fire."
-    ],
-    "glossedTokens": [],
-    "context": "The original four-proposition items.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
-      ],
-      [
-        "kind",
-        "classical"
-      ],
-      [
-        "acceptance",
-        "85%"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_11_conclusion_step",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(11)"
-    },
-    "language": "stan1293",
-    "primaryText": "The car slowed down.",
-    "discourseSegments": [
-      "The guitar was out of tune and the brake was depressed, or someone was in the attic.",
-      "The guitar was out of tune."
-    ],
-    "glossedTokens": [],
-    "context": "Experiment 2: the hint matches a conjunct exactly; the causal link does its work at the conclusion step.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "mark",
-        "fallacious"
-      ],
-      [
-        "kind",
-        "indirect, conclusion step"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_13_two_conclusions",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(13)"
-    },
-    "language": "stan1293",
-    "primaryText": "Ccl. 1: Mary speaks French. Ccl. 2: Bill speaks German.",
-    "discourseSegments": [
-      "John speaks English and Mary speaks French, or otherwise Bill speaks German.",
-      "John speaks English."
-    ],
-    "glossedTokens": [],
-    "context": "The asymmetry between the two candidate conclusions: the revised mental model theory's weak necessity certifies both.",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Bill speaks German. (Ccl. 2)",
-        "judgment": "acceptable"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "conclusion1",
-        "Mary speaks French: attractive, acceptance about 85%"
-      ],
-      [
-        "conclusion2",
-        "Bill speaks German: either not at all a compelling fallacy, or a very weak illusion; original mental model theory predicts not-c"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_17_linda",
-    "source": {
-      "bibkey": "tversky-kahneman-1983",
-      "paperLabel": "Linda task"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(17)"
-    },
-    "language": "stan1293",
-    "primaryText": "Which of these two options is the most probable?",
-    "discourseSegments": [
-      "Linda is 31 years old, single, outspoken, and very bright. She majored in philosophy. As a student, she was deeply concerned with issues of discrimination and social justice, and also participated in anti-nuclear demonstrations."
-    ],
-    "glossedTokens": [],
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Linda is a bank teller.",
-        "judgment": "acceptable"
+{
+  "features": [
+    {"key": "illusion", "lean": "illusion", "type": "Illusion",
+     "doc": "The illusory inference from disjunction that participants draw; absent where the paper reports none.",
+     "levels": [
+       {"name": "classical", "label": "classical", "doc": "the second premise is a conjunct of the first, and the conclusion the other conjunct"},
+       {"name": "hintStep", "label": "hintStep", "doc": "the second premise is causally linked to a conjunct of the first, Experiment 1"},
+       {"name": "conclusionStep", "label": "conclusionStep", "doc": "the conclusion is causally linked to a conjunct of the first premise, Experiment 2"}]},
+    {"key": "block", "lean": "block", "type": "Block",
+     "doc": "The block of the norming study a conditional belongs to.",
+     "levels": [
+       {"name": "hintToConjunct", "label": "hintToConjunct", "doc": "from the second premise to a conjunct of the first, d to a"},
+       {"name": "conjunctToConjunct", "label": "conjunctToConjunct", "doc": "from one conjunct to the other, a to b"},
+       {"name": "hintToConclusion", "label": "hintToConclusion", "doc": "from the second premise to the conclusion, d to b"}]}
+  ],
+  "index": {"type": "Example", "doc": "The examples of the paper, by name."},
+  "inferences": [
+    {
+      "id": "sablemeyermascarenhas2022_inf1",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(1)"
       },
-      {
-        "form": "Linda is a bank teller and she is active in the feminist movement.",
-        "judgment": "acceptable"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "puzzle",
-        "conjunction fallacy"
+      "language": "stan1293",
+      "premises": [
+        "John speaks English and Mary speaks French, or otherwise Bill speaks German.",
+        "John speaks English."
       ],
-      [
-        "parallel",
-        "the options are the disjunctive premise (f and b) or b; the description is the hint pointing to f (18)"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_0_fertilizer",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 0"
-    },
-    "language": "stan1293",
-    "primaryText": "If fertilizer was put on the plants, then the plants grew quickly.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+      "hypothesis": "Mary speaks French.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: does the conclusion follow? Adapted from Walsh and Johnson-Laird's items.",
+      "paperFeatures": [
+        ["illusion", "classical"],
+        [
+          "acceptance",
+          "85%"
+        ]
       ],
-      [
-        "item",
-        "0"
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_inf2",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(2)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "The car slowed down and the guitar was out of tune, or someone was in the attic.",
+        "The brake was depressed."
       ],
-      [
-        "removed",
-        "excluded from the inference tasks: the d-to-b control block showed an effect driven by this item"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_1_brake",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 1"
-    },
-    "language": "stan1293",
-    "primaryText": "If the brake was depressed, then the car slowed down.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+      "hypothesis": "The guitar was out of tune.",
+      "label": "nonEntailment",
+      "context": "Reasoning task: the hint does not match any conjunct of the first premise; it is causally connected to 'the car slowed down'.",
+      "paperFeatures": [
+        ["illusion", "hintStep"],
+        [
+          "link",
+          "the brake was depressed causes the car slowed down"
+        ]
       ],
-      [
-        "item",
-        "1"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_2_pool",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 2"
-    },
-    "language": "stan1293",
-    "primaryText": "If Mary jumped into the swimming pool, then Mary got wet.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+    {
+      "id": "sablemeyermascarenhas2022_inf3",
+      "source": {
+        "bibkey": "walsh-johnson-laird-2004",
+        "paperLabel": "items"
+      },
+      "reportedIn": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(3)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Either Jane is kneeling by the fire and she is looking at the TV, or otherwise Mark is standing at the window and he is peering into the garden.",
+        "Jane is kneeling by the fire."
       ],
-      [
-        "item",
-        "2"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_3_trigger",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 3"
-    },
-    "language": "stan1293",
-    "primaryText": "If the trigger was pulled, then the gun fired.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block; also the (8i) exemplar.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+      "hypothesis": "She is looking at the TV.",
+      "label": "nonEntailment",
+      "context": "The original four-proposition items.",
+      "paperFeatures": [
+        ["illusion", "classical"],
+        [
+          "acceptance",
+          "85%"
+        ]
       ],
-      [
-        "item",
-        "3"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_4_fingerprints",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 4"
-    },
-    "language": "stan1293",
-    "primaryText": "If Larry grasped the glass with his bare hands, then Larry left fingerprints on his glass.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+    {
+      "id": "sablemeyermascarenhas2022_inf11",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(11)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "The guitar was out of tune and the brake was depressed, or someone was in the attic.",
+        "The guitar was out of tune."
       ],
-      [
-        "item",
-        "4"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_5_gong",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 5"
-    },
-    "language": "stan1293",
-    "primaryText": "If the gong was struck, then the gong sounded.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+      "hypothesis": "The car slowed down.",
+      "label": "nonEntailment",
+      "context": "Experiment 2: the hint matches a conjunct exactly; the causal link does its work at the conclusion step.",
+      "paperFeatures": [
+        ["illusion", "conclusionStep"]
       ],
-      [
-        "item",
-        "5"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_6_studied",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 6"
-    },
-    "language": "stan1293",
-    "primaryText": "If John studied hard, then John did well on the test.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+    {
+      "id": "sablemeyermascarenhas2022_inf13_1",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(13)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John speaks English and Mary speaks French, or otherwise Bill speaks German.",
+        "John speaks English."
       ],
-      [
-        "item",
-        "6"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_9_7_apples",
-    "source": {
-      "bibkey": "cummins-1995",
-      "paperLabel": "materials"
-    },
-    "reportedIn": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(9), item 7"
-    },
-    "language": "stan1293",
-    "primaryText": "If the apples were ripe, then the apples fell from the tree.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming study, d-to-a block.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "d to a"
+      "hypothesis": "Mary speaks French.",
+      "label": "nonEntailment",
+      "context": "The asymmetry between the two candidate conclusions: the revised mental model theory's weak necessity certifies both.",
+      "paperFeatures": [
+        ["illusion", "classical"],
+        [
+          "acceptance",
+          "85%"
+        ]
       ],
-      [
-        "item",
-        "7"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_7_instructions",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(7)"
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "The principal was worried.",
-    "discourseSegments": [
-      "At least one student was late to class today.",
-      "When two or more students are late to class, the principal gets worried."
-    ],
-    "glossedTokens": [],
-    "context": "The instructions' example of an invalid but inductively attractive conclusion; the paper's printed correct answer is no.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "role",
-        "instructions example"
+    {
+      "id": "sablemeyermascarenhas2022_inf13_2",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(13)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "John speaks English and Mary speaks French, or otherwise Bill speaks German.",
+        "John speaks English."
       ],
-      [
-        "validity",
-        "invalid"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_8i_trigger_gun",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(8i)"
+      "hypothesis": "Bill speaks German.",
+      "label": "nonEntailment",
+      "context": "The asymmetry between the two candidate conclusions: the revised mental model theory's weak necessity certifies both.",
+      "comment": "Either not at all a compelling fallacy, or a very weak illusion; the original mental model theory predicts the negation of this conclusion.",
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "If the trigger was pulled, then the gun fired.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming block (i), the crucial d-to-a dependence; ratings are not printed.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "(i) d to a"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_8ii_gun_guitar",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(8ii)"
+    {
+      "id": "sablemeyermascarenhas2022_inf7",
+      "source": {
+        "bibkey": "sable-meyer-mascarenhas-2022",
+        "paperLabel": "(7)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "At least one student was late to class today.",
+        "When two or more students are late to class, the principal gets worried."
+      ],
+      "hypothesis": "The principal was worried.",
+      "label": "nonEntailment",
+      "context": "The instructions' example of an invalid but inductively attractive conclusion; the paper's printed correct answer is no.",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "sablemeyermascarenhas2022_17_linda",
+      "source": {"bibkey": "tversky-kahneman-1983", "paperLabel": "Linda task"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(17)"},
+      "language": "stan1293",
+      "primaryText": "Which of these two options is the most probable?",
+      "discourseSegments": [
+        "Linda is 31 years old, single, outspoken, and very bright. She majored in philosophy. As a student, she was deeply concerned with issues of discrimination and social justice, and also participated in anti-nuclear demonstrations."
+      ],
+      "glossedTokens": [],
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [
+        {"form": "Linda is a bank teller.", "judgment": "acceptable"},
+        {"form": "Linda is a bank teller and she is active in the feminist movement.", "judgment": "acceptable"}
+      ],
+      "readings": [],
+      "paperFeatures": [
+        ["puzzle", "conjunction fallacy"],
+        ["parallel", "the options are the disjunctive premise (f and b) or b; the description is the hint pointing to f (18)"]
+      ],
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "If the gun fired, then the guitar was out of tune.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming block (ii), the a-to-b control; ratings are not printed.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "(ii) a to b"
-      ]
-    ],
-    "verified": "page-image"
-  },
-  {
-    "id": "sm2022_8iii_trigger_guitar",
-    "source": {
-      "bibkey": "sable-meyer-mascarenhas-2022",
-      "paperLabel": "(8iii)"
+    {
+      "id": "sablemeyermascarenhas2022_9_0_fertilizer",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 0"},
+      "language": "stan1293",
+      "primaryText": "If fertilizer was put on the plants, then the plants grew quickly.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "0"],
+        ["removed", "excluded from the inference tasks: the d-to-b control block showed an effect driven by this item"]
+      ],
+      "verified": "page-image"
     },
-    "language": "stan1293",
-    "primaryText": "If the trigger was pulled, then the guitar was out of tune.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "context": "Norming block (iii), the d-to-b control; ratings are not printed.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "block",
-        "(iii) d to b"
-      ]
-    ],
-    "verified": "page-image"
-  }
-]
+    {
+      "id": "sablemeyermascarenhas2022_9_1_brake",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 1"},
+      "language": "stan1293",
+      "primaryText": "If the brake was depressed, then the car slowed down.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "1"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_2_pool",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 2"},
+      "language": "stan1293",
+      "primaryText": "If Mary jumped into the swimming pool, then Mary got wet.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "2"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_3_trigger",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 3"},
+      "language": "stan1293",
+      "primaryText": "If the trigger was pulled, then the gun fired.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block; also the (8i) exemplar.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "3"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_4_fingerprints",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 4"},
+      "language": "stan1293",
+      "primaryText": "If Larry grasped the glass with his bare hands, then Larry left fingerprints on his glass.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "4"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_5_gong",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 5"},
+      "language": "stan1293",
+      "primaryText": "If the gong was struck, then the gong sounded.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "5"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_6_studied",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 6"},
+      "language": "stan1293",
+      "primaryText": "If John studied hard, then John did well on the test.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "6"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_9_7_apples",
+      "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
+      "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 7"},
+      "language": "stan1293",
+      "primaryText": "If the apples were ripe, then the apples fell from the tree.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming study, d-to-a block.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"],
+        ["item", "7"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_8i_trigger_gun",
+      "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8i)"},
+      "language": "stan1293",
+      "primaryText": "If the trigger was pulled, then the gun fired.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming block (i), the crucial d-to-a dependence; ratings are not printed.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConjunct"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_8ii_gun_guitar",
+      "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8ii)"},
+      "language": "stan1293",
+      "primaryText": "If the gun fired, then the guitar was out of tune.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming block (ii), the a-to-b control; ratings are not printed.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "conjunctToConjunct"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "sablemeyermascarenhas2022_8iii_trigger_guitar",
+      "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8iii)"},
+      "language": "stan1293",
+      "primaryText": "If the trigger was pulled, then the guitar was out of tune.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "context": "Norming block (iii), the d-to-b control; ratings are not printed.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["block", "hintToConclusion"]
+      ],
+      "verified": "page-image"
+    }
+  ]
+}

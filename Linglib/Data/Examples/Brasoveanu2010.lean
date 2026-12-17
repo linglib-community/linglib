@@ -18,28 +18,18 @@ namespace Brasoveanu2010.Examples
 def ex_5 : Datum :=
   { id := "brasoveanu2010_5"
     source := ⟨"brasoveanu-2010", "(5)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "Harvey courts a woman at every convention. She is very pretty."
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
-    readings := [("same woman", .acceptable), ("possibly different women", .unacceptable)]
-    paperFeatures := [] }
+    readings := [("same woman", .acceptable), ("possibly different women", .unacceptable)] }
 
 def ex_6 : Datum :=
   { id := "brasoveanu2010_6"
     source := ⟨"brasoveanu-2010", "(6)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "Harvey courts a woman at every convention. She always comes to the banquet with him."
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
-    readings := [("same woman", .acceptable), ("possibly different women", .acceptable)]
-    paperFeatures := [] }
+    readings := [("same woman", .acceptable), ("possibly different women", .acceptable)] }
 
 def all : List Datum := [ex_5, ex_6]
 

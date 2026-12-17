@@ -114,83 +114,61 @@ def parallel (G : Digraph (Fin n)) [DecidableRel G.Adj] :
     Finset ((Fin n × Fin n) × (Fin n × Fin n)) :=
   {x ∈ G.arcs ×ˢ G.arcs | x.1.1 = x.2.1 ∧ x.1.2 < x.2.2}
 
-section Catena
-
-variable {a b c : Fin n}
-
-private theorem exists_symmGen_adj (hcat : G.IsCatena {a, b, c}) (hab : a ≠ b) {v : Fin n}
-    (hv : v ∈ ({a, b, c} : Finset (Fin n))) :
-    ∃ w ∈ ({a, b, c} : Finset (Fin n)), w ≠ v ∧ SymmGen G.Adj v w := by
-  have : Nontrivial ↥(↑({a, b, c} : Finset (Fin n)) : Set (Fin n)) :=
-    ⟨⟨⟨a, by simp⟩, ⟨b, by simp⟩, fun h ↦ hab (congrArg Subtype.val h)⟩⟩
-  obtain ⟨⟨w, hw⟩, h⟩ := SimpleGraph.Preconnected.exists_adj_of_nontrivial
-    (SimpleGraph.Connected.preconnected hcat) ⟨v, by simpa using hv⟩
-  rw [SimpleGraph.comap_adj, Function.Embedding.subtype_apply,
-    Function.Embedding.subtype_apply] at h
-  obtain ⟨hne, hl⟩ : v ≠ w ∧ SymmGen G.Adj v w := h
-  exact ⟨w, by simpa using hw, fun e ↦ hne e.symm, hl⟩
-
-private theorem exists_of_symmGen_adj (hg : G.IsBranching) {m x y : Fin n} (hx : SymmGen G.Adj m x)
-    (hy : SymmGen G.Adj m y) (hxy : x ≠ y) :
-    ∃ z ∈ G.consecutiveArcs ∪ parallel G,
-      ({z.1.1, z.1.2, z.2.1, z.2.2} : Finset (Fin n)) = {m, x, y} := by
+-- §2.2: the catenae of three words are the hierarchical and the parallel ones
+theorem isCatena_iff_of_card_eq_three (hg : G.IsBranching) {s : Finset (Fin n)} (hs : #s = 3) :
+    G.IsCatena s ↔ ∃ x ∈ G.consecutiveArcs ∪ parallel G,
+      ({x.1.1, x.1.2, x.2.2} : Finset (Fin n)) = s := by
   simp only [Digraph.consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
     Digraph.mem_arcs]
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · rcases lt_or_gt_of_ne hxy with h | h
-    · exact ⟨((m, x), (m, y)), Or.inr ⟨⟨hx, hy⟩, rfl, h⟩, by ext; simp; tauto⟩
-    · exact ⟨((m, y), (m, x)), Or.inr ⟨⟨hy, hx⟩, rfl, h⟩, by ext; simp; tauto⟩
-  · exact ⟨((y, m), (m, x)), Or.inl ⟨⟨hy, hx⟩, rfl⟩, by ext; simp; tauto⟩
-  · exact ⟨((x, m), (m, y)), Or.inl ⟨⟨hx, hy⟩, rfl⟩, by ext; simp; tauto⟩
-  · exact absurd (hg.leftUnique_adj hx hy) hxy
-
-private theorem symmGen_adj_or (hcat : G.IsCatena {a, b, c}) (hab : a ≠ b) :
-    SymmGen G.Adj a b ∨ SymmGen G.Adj a c := by
-  obtain ⟨t, ht, hta, h⟩ := exists_symmGen_adj hcat hab (v := a) (by simp)
-  simp only [mem_insert, mem_singleton] at ht
-  rcases ht with rfl | rfl | rfl
-  exacts [absurd rfl hta, .inl h, .inr h]
-
--- §2.2: the catenae of three words are the hierarchical and the parallel ones
-theorem isCatena_triple_iff (hg : G.IsBranching) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    G.IsCatena {a, b, c} ↔ ∃ x ∈ G.consecutiveArcs ∪ parallel G,
-      ({x.1.1, x.1.2, x.2.1, x.2.2} : Finset (Fin n)) = {a, b, c} := by
   constructor
-  · intro hcat
-    rcases symmGen_adj_or hcat hab with h₁ | h₂
-    · by_cases h₂ : SymmGen G.Adj a c
-      · exact exists_of_symmGen_adj hg h₁ h₂ hbc
-      · have hc : SymmGen G.Adj c a ∨ SymmGen G.Adj c b :=
-          symmGen_adj_or
-            (by rwa [show ({c, a, b} : Finset (Fin n)) = {a, b, c} by ext; simp; tauto]) hac.symm
-        obtain ⟨z, hz, e⟩ :=
-          exists_of_symmGen_adj hg h₁.symm (hc.resolve_left fun h ↦ h₂ h.symm).symm hac
-        exact ⟨z, hz, e.trans (by ext; simp; tauto)⟩
-    · by_cases h₁ : SymmGen G.Adj a b
-      · exact exists_of_symmGen_adj hg h₁ h₂ hbc
-      · have hb : SymmGen G.Adj b a ∨ SymmGen G.Adj b c :=
-          symmGen_adj_or (by rwa [insert_comm]) hab.symm
-        obtain ⟨z, hz, e⟩ :=
-          exists_of_symmGen_adj hg h₂.symm (hb.resolve_left fun h ↦ h₁ h.symm).symm hab
-        exact ⟨z, hz, e.trans (by ext; simp; tauto)⟩
-  · rintro ⟨x, hx, e⟩
-    rw [← e, Digraph.IsCatena]
-    simp only [Digraph.consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
-    Digraph.mem_arcs] at hx
-    rcases hx with ⟨⟨h₁, h₂⟩, h⟩ | ⟨⟨h₁, h₂⟩, h, -⟩
-    all_goals
-      have e : (↑({x.1.1, x.1.2, x.2.1, x.2.2} : Finset (Fin n)) : Set (Fin n)) =
-          ↑({x.1.1, x.1.2} : Finset (Fin n)) ∪ ↑({x.2.1, x.2.2} : Finset (Fin n)) := by
-        ext; simp; tauto
-      rw [e]
-      exact SimpleGraph.induce_union_connected
-        (SimpleGraph.Connected.preconnected
-          (Digraph.isCatena_pair G h₁ (hg.ne_of_adj h₁)))
-        (SimpleGraph.Connected.preconnected
-          (Digraph.isCatena_pair G h₂ (hg.ne_of_adj h₂)))
-        ⟨x.2.1, by simp [h]⟩
-
-end Catena
+  · rw [hg.isCatena_iff_card_arcs, hs, show 3 = 2 + 1 from rfl, Nat.add_right_cancel_iff,
+      card_eq_two]
+    rintro ⟨⟨a, b⟩, ⟨c, d⟩, hne, h⟩
+    have hp : (a, b) ∈ ({(a, b), (c, d)} : Finset (Fin n × Fin n)) := by simp
+    have hq : (c, d) ∈ ({(a, b), (c, d)} : Finset (Fin n × Fin n)) := by simp
+    simp only [← h, mem_filter, Digraph.mem_arcs] at hp hq
+    obtain ⟨hab, ha, hb⟩ := hp
+    obtain ⟨hcd, hc, hd⟩ := hq
+    have hbd : b ≠ d := fun e ↦ hne (Prod.ext (hg.leftUnique_adj hab (e ▸ hcd)) e)
+    have hab' := hg.ne_of_adj hab
+    have hcd' := hg.ne_of_adj hcd
+    have key {x y z : Fin n} (hx : x ∈ s) (hy : y ∈ s) (hz : z ∈ s) (hxy : x ≠ y) (hxz : x ≠ z)
+        (hyz : y ≠ z) : ({x, y, z} : Finset (Fin n)) = s :=
+      eq_of_subset_of_card_le (by simp [insert_subset_iff, hx, hy, hz])
+        (by rw [hs, card_eq_three.2 ⟨x, y, z, hxy, hxz, hyz, rfl⟩])
+    by_cases hac : a = c
+    · subst hac
+      rcases lt_or_gt_of_ne hbd with h | h
+      · exact ⟨((a, b), (a, d)), .inr ⟨⟨hab, hcd⟩, rfl, h⟩,
+          key ha hb hd hab' hcd' hbd⟩
+      · exact ⟨((a, d), (a, b)), .inr ⟨⟨hcd, hab⟩, rfl, h⟩,
+          key ha hd hb hcd' hab' hbd.symm⟩
+    by_cases hbc : b = c
+    · subst hbc
+      exact ⟨((a, b), (b, d)), .inl ⟨⟨hab, hcd⟩, rfl⟩, key ha hb hd hac
+        (fun e : a = d ↦ hg.not_reachable_of_adj hab (.single (e ▸ hcd))) hcd'⟩
+    by_cases hda : d = a
+    · subst hda
+      exact ⟨((c, d), (d, b)), .inl ⟨⟨hcd, hab⟩, rfl⟩, key hc hd hb hcd'
+        (Ne.symm hbc) hab'⟩
+    · have hd' := hd
+      rw [← key ha hb hc hab' hac hbc] at hd'
+      simp [hda, hbd.symm, hcd'.symm] at hd'
+  · rintro ⟨⟨⟨a, b⟩, ⟨c, d⟩⟩, hx, rfl⟩
+    obtain ⟨⟨hab, hcd⟩, h⟩ : (G.Adj a b ∧ G.Adj c d) ∧ (b = c ∨ a = c) := by
+      dsimp only at hx
+      tauto
+    clear hx hs
+    refine Digraph.isCatena_of_forall_reflTransGen (v := a) (by simp) fun w hw ↦ ?_
+    have hb : ReflTransGen (fun x y ↦ x ∈ (↑({a, b, d} : Finset (Fin n)) : Set (Fin n)) ∧
+        y ∈ (↑({a, b, d} : Finset (Fin n)) : Set (Fin n)) ∧ G.Adj x y) a b :=
+      .single ⟨by simp, by simp, hab⟩
+    simp only [coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hw
+    obtain rfl | rfl | rfl := hw
+    · exact .refl
+    · exact hb
+    · obtain rfl | rfl := h
+      exacts [hb.tail ⟨by simp, by simp, hcd⟩, .single ⟨by simp, by simp, hcd⟩]
 
 /-! ### Harmony, head-finality, length and the DLM score -/
 

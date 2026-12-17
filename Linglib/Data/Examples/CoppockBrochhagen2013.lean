@@ -20,27 +20,19 @@ namespace CoppockBrochhagen2013.Examples
 def ex_70a : Datum :=
   { id := "coppockbrochhagen2013_70a"
     source := ⟨"coppock-brochhagen-2013", "(70a)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "A hexagon has at least five sides."
-    glossedTokens := []
     context := "Spoken by someone who knows how many sides hexagons have."
     judgment := .unacceptable
-    contrasts := []
-    readings := []
     paperFeatures := [("modifier", "at least"), ("numeral", "5")] }
 
 def ex_70b : Datum :=
   { id := "coppockbrochhagen2013_70b"
     source := ⟨"coppock-brochhagen-2013", "(70b)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "A hexagon has more than four sides."
-    glossedTokens := []
     context := "Spoken by someone who knows how many sides hexagons have."
     judgment := .acceptable
-    contrasts := []
-    readings := []
     paperFeatures := [("modifier", "more than"), ("numeral", "4")] }
 
 def all : List Datum := [ex_70a, ex_70b]

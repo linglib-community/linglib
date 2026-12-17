@@ -18,27 +18,17 @@ namespace Chierchia2004.Examples
 def ex128a : Datum :=
   { id := "chierchia2004_ex128a"
     source := ⟨"chierchia-2004", "(128a)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "I doubt that John ate the cake and drank any coffee"
-    glossedTokens := []
-    context := ""
     judgment := .ungrammatical
-    contrasts := []
-    readings := []
     paperFeatures := [("connective", "and")] }
 
 def ex130a : Datum :=
   { id := "chierchia2004_ex130a"
     source := ⟨"chierchia-2004", "(130a)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "I doubt that John ate the cake or drank any coffee"
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
-    readings := []
     paperFeatures := [("connective", "or")] }
 
 def all : List Datum := [ex128a, ex130a]

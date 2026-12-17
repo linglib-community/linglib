@@ -26,7 +26,7 @@ the reader reads, so that the fit cannot go silently vacuous.
 * `Datum.parse?`, `Datum.parseAll?`: the first value and every value of a key read through a table.
 * `Datum.byLanguage`: the entry of a table under a row's language, keyed by the `Glottocode`
   constants of `Data/Languages.lean`.
-* `Datum.digits?`, `Datum.nat?`, `Datum.int?`, `Datum.decimal?`: numerals.
+* `Datum.digits?`, `Datum.nat?`: numerals.
 * `Datum.bool?`: a truth value written `true` or `false`.
 * `Datum.Span.words`, `Datum.spansIn`: the glossed words a span of a row covers, and the spans
   that lie within a span.
@@ -110,11 +110,11 @@ def digits? (cs : List Char) : Option ℕ :=
 
 variable (e : Datum) (key : String)
 
-/-- `e.surfaceTokens` is the `Analyzed_Word` column, the words of `e.glossedTokens`. -/
-def surfaceTokens : List String := e.glossedTokens.map Prod.fst
+/-- `e.surfaceTokens` is the `Analyzed_Word` column, the words of the gloss line as strings. -/
+def surfaceTokens : List String := e.glossedWords.map (String.ofList ·.word)
 
-/-- `e.glossLine` is the `Gloss` column, the glosses of `e.glossedTokens`. -/
-def glossLine : List String := e.glossedTokens.map Prod.snd
+/-- `e.glossLine` is the `Gloss` column, the glosses of the gloss line as strings. -/
+def glossLine : List String := e.glossedWords.map (String.ofList ·.gloss)
 
 /-- `e.feature? key` is the first value of `key` in `e.paperFeatures`, if there is one. -/
 def feature? : Option String := e.paperFeatures.lookup key
@@ -140,22 +140,6 @@ def byLanguage {α : Type*} (table : List (Glottocode × α)) : Option α := tab
 /-- `e.nat? key` is the first value of `key` in `e` read as a decimal numeral. -/
 def nat? : Option ℕ := (e.feature? key).bind fun s ↦ digits? s.toList
 
-/-- `e.int? key` is the first value of `key` in `e` read as a decimal integer, an optional `-`
-followed by digits. -/
-def int? : Option ℤ :=
-  (e.feature? key).bind fun s ↦
-    match s.toList with
-    | '-' :: cs => (digits? cs).map fun n ↦ -(n : ℤ)
-    | cs => (digits? cs).map fun n ↦ (n : ℤ)
-
-/-- `e.decimal? key` is the first value of `key` in `e` read as an unsigned decimal numeral,
-digits with an optional fractional part after a point. -/
-def decimal? : Option Rat :=
-  (e.feature? key).bind fun s ↦
-    match s.toList.span (· ≠ '.') with
-    | (i, []) => (digits? i).map fun n ↦ (n : Rat)
-    | (i, _ :: f) => do pure ((← digits? i) + (← digits? f) / 10 ^ f.length)
-
 /-- `s.words e` is the glossed words of `e` that the span `s` covers, none for a span of length
 zero. -/
 def Span.words (s : Span) (e : Datum) : List GlossedWord :=
@@ -179,15 +163,20 @@ def JudgedFelicitous : Prop :=
 
 instance : Decidable e.JudgedFelicitous := inferInstanceAs (Decidable (_ ∧ _))
 
-/-- The prediction `P` over what the reader `f` reads off `e` fits the row: the band of `e`'s
-judgment is the predicted band. A row the reader does not read is unconstrained, so a `Fits`
+/-- The prediction `P` over what the reader `f` reads off `e` fits the row: the band of every mark
+the paper prints on `e` is the predicted band, so a split mark across two bands fits no
+prediction. A row the reader does not read is unconstrained, so a `Fits`
 theorem is paired with a `Datum.ReadCount` for its reader. -/
 def Fits {α : Type*} (f : Datum → Option α) (P : α → Judgment.Band) : Prop :=
-  ∀ a ∈ f e, e.judgment.band = P a
+  ∀ a ∈ f e, ∀ j ∈ e.judgments, j.band = P a
 
 instance {α : Type*} (f : Datum → Option α) (P : α → Judgment.Band) :
     Decidable (e.Fits f P) :=
-  inferInstanceAs (Decidable (∀ a ∈ f e, _ = _))
+  inferInstanceAs (Decidable (∀ a ∈ f e, ∀ j ∈ e.judgments, _ = _))
+
+theorem Fits.band_judgment {α : Type*} {e : Datum} {f : Datum → Option α}
+    {P : α → Judgment.Band} (h : e.Fits f P) {a : α} (ha : a ∈ f e) : e.judgment.band = P a :=
+  h a ha _ List.mem_cons_self
 
 /-- The prediction `P` over what the reader `f` reads off `e` fits the row's truth-value
 judgment: where the source reports a verdict, it is the predicted one. The `judgment` of such a

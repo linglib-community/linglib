@@ -234,7 +234,7 @@ end GlossedWord
 
 /-- The glossed word of the row printed as `w`, the first if there are several. -/
 def Datum.glossedWord? (e : Datum) (w : String) : Option GlossedWord :=
-  ((e.glossedTokens.map (·.1)).zip e.glossedWords).lookup w
+  e.glossedWords.find? (String.ofList ·.word = w)
 
 /-- The row's morphemes as a stream, decapitalized, a word that is not valid counting as one
 morpheme: the stream in which an affix or a clitic of a language file occurs. -/

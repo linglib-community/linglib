@@ -18,44 +18,29 @@ namespace Dowty1979.Examples
 def coin_heads : Datum :=
   { id := "dowty1979_coin_heads"
     source := ⟨"dowty-1979", "p. 147"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "The coin is coming up heads."
-    glossedTokens := []
     context := "A coin is being flipped but has not yet landed, and nothing else about the situation predetermines how it will land."
     judgment := .acceptable
-    verdict := some false
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    verdict := some false }
 
 def coin_tails : Datum :=
   { id := "dowty1979_coin_tails"
     source := ⟨"dowty-1979", "p. 147"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "The coin is coming up tails."
-    glossedTokens := []
     context := "A coin is being flipped but has not yet landed, and nothing else about the situation predetermines how it will land."
     judgment := .acceptable
-    verdict := some false
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    verdict := some false }
 
 def ex28 : Datum :=
   { id := "dowty1979_ex28"
     source := ⟨"dowty-1979", "(28)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John was watching television when he fell asleep."
-    glossedTokens := []
     context := "John fell asleep while watching television, so his watching did not extend beyond the time he fell asleep."
     judgment := .acceptable
-    verdict := some true
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    verdict := some true }
 
 def all : List Datum := [coin_heads, coin_tails, ex28]
 

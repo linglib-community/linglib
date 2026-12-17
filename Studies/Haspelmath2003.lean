@@ -386,7 +386,7 @@ theorem conforms_iff_connected {inv : Finset Case} :
   rcases (positions inv).eq_empty_or_nonempty with h | h
   · simp [Conforms, h, isLowerSet_empty]
   · rw [Conforms, isLowerSet_iff_ordConnected_and_bot_mem (Finset.coe_nonempty.2 h),
-      induce_hasse_connected_iff]
+      induce_hasse_connected_iff_of_linearOrder]
     simp [h, h.ne_empty]
 
 end Haspelmath2003

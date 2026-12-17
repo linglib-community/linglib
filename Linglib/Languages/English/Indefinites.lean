@@ -29,6 +29,9 @@ def someone : IndefinitePronoun := { form := "someone", ontology := {.person} }
 /-- *anyone*, of the *any-* series. -/
 def anyone : IndefinitePronoun := { form := "anyone", ontology := {.person} }
 
+/-- *anything*, of the *any-* series. -/
+def anything : IndefinitePronoun := { form := "anything", ontology := {.thing} }
+
 /-- *no one*, of the *no-* series. -/
 def noOne : IndefinitePronoun := { form := "no one", ontology := {.person} }
 
@@ -44,7 +47,7 @@ def someSeries : IndefinitePronoun.Series :=
 /-- The *any-* series. -/
 def anySeries : IndefinitePronoun.Series :=
   ⟨"any-", {{ form := "anybody", ontology := {.person} }, anyone,
-    { form := "anything", ontology := {.thing} },
+    anything,
     { form := "anywhere", ontology := {.place} }, { form := "anytime", ontology := {.time} },
     { form := "anyhow", ontology := {.manner} }, { form := "any", ontology := {.determiner} }}⟩
 

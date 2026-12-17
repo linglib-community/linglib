@@ -104,6 +104,11 @@ def budgeAnInch : PolarityItem :=
 def inYears : PolarityItem :=
   { form := "in years" }
 
+/-- *in weeks*, a temporal strong negative polarity item, *No doctor has seen Mary in weeks*
+([gajewski-2011] (15a)). -/
+def inWeeks : PolarityItem :=
+  { form := "in weeks" }
+
 /-- *until*, a temporal strong negative polarity item in its punctual use. -/
 def until_ : PolarityItem :=
   { form := "until" }

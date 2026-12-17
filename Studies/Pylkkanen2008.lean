@@ -6,7 +6,7 @@ public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem
-public import Linglib.Syntax.Minimalist.SyntacticObject.Constituency
+public import Linglib.Syntax.Minimalist.SyntacticObject.Position
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Label
 public import Linglib.Syntax.Minimalist.Verbal.Applicative
@@ -325,15 +325,15 @@ section CCommand
 open PhraseStructure SyntacticObject
 
 -- (6): the applied argument asymmetrically c-commands the direct object
-theorem wife_cCommands_food : ∃ p q : chaga.toRoseTree.Positions,
+theorem wife_cCommands_food : ∃ p q : chaga.toTree.Positions,
     chaga.termAt p = leaf wife ∧ chaga.termAt q = leaf food ∧
-      chaga.toRoseTree.CCommands p q ∧ ¬ chaga.toRoseTree.CCommands q p := by
+      chaga.toTree.CCommands p q ∧ ¬ chaga.toTree.CCommands q p := by
   decide
 
 -- (6)
-theorem john_cCommands_theBook : ∃ p q : buyTree.toRoseTree.Positions,
+theorem john_cCommands_theBook : ∃ p q : buyTree.toTree.Positions,
     buyTree.termAt p = leaf john ∧ buyTree.termAt q = leaf theBook ∧
-      buyTree.toRoseTree.CCommands p q ∧ ¬ buyTree.toRoseTree.CCommands q p := by
+      buyTree.toTree.CCommands p q ∧ ¬ buyTree.toTree.CCommands q p := by
   decide
 
 end CCommand
