@@ -12,23 +12,22 @@ public import Linglib.Syntax.Feature.Person.Configuration
 /-!
 # The referential categories of a pronoun
 
-A pronoun bears a person, a clusivity and a number as labels, and a personal pronoun names the
-cells of the person and number paradigm it is used for. This file reads the labels as the
-referents they cover: the referential categories of Cysouw whose referents lie in the region of
-the person, narrowed by the clusivity, and have the number. English *we*, a first person plural
-with no clusivity, has the three groups that contain the speaker, and Tagalog *tayo*, a first
-person inclusive plural, the speaker and the addressee with others. A cell with no person or no
-number has no category.
+A pronoun fills cells of a paradigm, each labelled by a person, a clusivity and a number. This file
+reads the labels as the referents they cover: the referential categories of Cysouw whose referents
+lie in the region of the person, narrowed by the clusivity, and have the number. English *we*, a
+first person plural with no clusivity, has the three groups that contain the speaker, and Tagalog
+*tayo*, a first person inclusive plural, the speaker and the addressee with others. A cell with no
+person or no number has no category.
 
-The referential categories of a personal pronoun are those of the cells it is used for. Italian
-*Lei* is a second person singular and agrees as a third person feminine singular, so it denotes
-the addressee: the labels it agrees as govern agreement, clitic allomorphy and reflexive binding,
-and its referential categories the person-case constraint and resolved agreement.
+The referential categories of a pronoun are those of the cells it fills. Italian *Lei* is a second
+person singular and agrees as a third person feminine singular, so it denotes the addressee: the
+labels it agrees as govern agreement, clitic allomorphy and reflexive binding, and its referential
+categories the person-case constraint and resolved agreement.
 
 ## Main definitions
 
 * `Features.categories b`: the referential categories the cell `b` covers.
-* `PersonalPronoun.referential p`: the referential categories of the cells `p` is used for.
+* `Pronoun.referential p`: the referential categories of the cells `p` fills.
 * `PersonalPronoun.IsOrdinary p`: `p` denotes what the labels it agrees as cover.
 * `PersonalPronoun.paradigm I k`: the forms of the pronouns of `I` that denote the category
   `k`.
@@ -47,15 +46,15 @@ such as the first person plural with no clusivity. -/
 def Agreement.Features.categories (b : Agreement.Features) : Finset Person.Category :=
   (Option.map₂ (Person.Category.ofPersonNumber · b.clusivity ·) b.person (b .number)).getD ∅
 
+/-- The referential categories a pronoun can denote, those of the cells it fills. Italian *Lei*
+denotes the addressee and German *Sie* the addressee alone or with others
+([adamson-zompi-2025]). -/
+def Pronoun.referential (p : Pronoun) : Finset Person.Category :=
+  p.cells.biUnion Agreement.Features.categories
+
 namespace PersonalPronoun
 
 variable {p : PersonalPronoun}
-
-/-- The referential categories a personal pronoun can denote, those of the cells it is used
-for. Italian *Lei* denotes the addressee and German *Sie* the addressee alone or with others
-([adamson-zompi-2025]). -/
-def referential (p : PersonalPronoun) : Finset Person.Category :=
-  p.cells.biUnion Agreement.Features.categories
 
 /-- An ordinary pronoun denotes exactly the categories that the labels it agrees as cover. -/
 def IsOrdinary (p : PersonalPronoun) : Prop := p.referential = p.agreement.categories

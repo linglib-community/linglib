@@ -15,10 +15,6 @@ third person reflexive *sich*.
 
 * `German.Pronouns.personal`: the personal pronouns.
 
-## Main results
-
-* `German.Pronouns.shared_cells`: each pronoun is named by what its cells share.
-
 ## References
 
 * [adamson-zompi-2025]
@@ -31,52 +27,61 @@ namespace German.Pronouns
 
 /-- The first person singular *ich*. -/
 def ich : PersonalPronoun :=
-  { form := "ich", person := some .first, number := some .singular, cases := {.nom} }
+  { form := "ich",
+    cells := {.of (person := some .first) (number := some .singular) (case := some .nom)} }
 
 /-- The familiar second person singular *du*. -/
 def du : PersonalPronoun :=
-  { form := "du", person := some .second, number := some .singular, cases := {.nom} }
+  { form := "du",
+    cells := {.of (person := some .second) (number := some .singular) (case := some .nom)} }
 
 /-- The third person singular masculine *er*. -/
 def er : PersonalPronoun :=
-  { form := "er", person := some .third, number := some .singular, cases := {.nom},
-    gender := some .Masc }
+  { form := "er",
+    cells := {
+      .of (person := some .third) (number := some .singular) (gender := some .Masc)
+        (case := some .nom)} }
 
 /-- The third person singular feminine *sie*. -/
 def sie_sg : PersonalPronoun :=
-  { form := "sie", person := some .third, number := some .singular, cases := {.nom},
-    gender := some .Fem }
+  { form := "sie",
+    cells := {
+      .of (person := some .third) (number := some .singular) (gender := some .Fem)
+        (case := some .nom)} }
 
 /-- The third person singular neuter *es*. -/
 def es : PersonalPronoun :=
-  { form := "es", person := some .third, number := some .singular, cases := {.nom},
-    gender := some .Neut }
+  { form := "es",
+    cells := {
+      .of (person := some .third) (number := some .singular) (gender := some .Neut)
+        (case := some .nom)} }
 
 /-- The first person plural *wir*. -/
 def wir : PersonalPronoun :=
-  { form := "wir", person := some .first, number := some .plural, cases := {.nom} }
+  { form := "wir",
+    cells := {.of (person := some .first) (number := some .plural) (case := some .nom)} }
 
 /-- The familiar second person plural *ihr*. -/
 def ihr : PersonalPronoun :=
-  { form := "ihr", person := some .second, number := some .plural, cases := {.nom} }
+  { form := "ihr",
+    cells := {.of (person := some .second) (number := some .plural) (case := some .nom)} }
 
 /-- The polite second person *Sie*, for one or several addressees, with third person plural
 agreement. -/
 def sie_formal : PersonalPronoun :=
-  { form := "Sie", person := some .second, cases := {.nom},
-    cells := {.personNumber .second .singular, .personNumber .second .plural},
+  { form := "Sie",
+    cells := {
+      .of (person := some .second) (number := some .singular) (case := some .nom),
+      .of (person := some .second) (number := some .plural) (case := some .nom)},
     agreement := .personNumber .third .plural }
 
 /-- The third person plural *sie*. -/
 def sie_pl : PersonalPronoun :=
-  { form := "sie", person := some .third, number := some .plural, cases := {.nom} }
+  { form := "sie",
+    cells := {.of (person := some .third) (number := some .plural) (case := some .nom)} }
 
 /-- The personal pronouns. -/
 def personal : Finset PersonalPronoun :=
   {ich, du, er, sie_sg, es, wir, ihr, sie_formal, sie_pl}
-
-/-- Each pronoun is named by what the cells it is used for share. -/
-theorem shared_cells : ∀ p ∈ personal, Agreement.Features.shared p.cells id = p.cell := by
-  decide
 
 end German.Pronouns

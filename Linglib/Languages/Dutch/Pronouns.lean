@@ -21,7 +21,6 @@ with third person singular agreement.
 
 ## Main results
 
-* `Dutch.Pronouns.shared_cells`: each pronoun is named by what its cells share.
 * `Dutch.Pronouns.addressee_number`, `Dutch.Pronouns.u_referential`: the polite grade does not
   distinguish one addressee from several, and *u* denotes what the two familiar forms denote
   together.
@@ -49,52 +48,61 @@ namespace Pronouns
 
 /-- The first person singular *ik*. -/
 def ik : PersonalPronoun :=
-  { form := "ik", person := some .first, number := some .singular, cases := {.nom},
+  { form := "ik",
+    cells := {.of (person := some .first) (number := some .singular) (case := some .nom)},
     strength := some .strong }
 
 /-- The familiar second person singular *jij*. -/
 def jij : PersonalPronoun :=
-  { form := "jij", person := some .second, number := some .singular, cases := {.nom},
+  { form := "jij",
+    cells := {.of (person := some .second) (number := some .singular) (case := some .nom)},
     strength := some .strong }
 
 /-- The polite second person *u*, for one or several addressees, with singular agreement. -/
 def u : PersonalPronoun :=
-  { form := "u", person := some .second, strength := some .strong,
-    cells := {.personNumber .second .singular, .personNumber .second .plural},
-    agreement := .personNumber .second .singular }
+  { form := "u", cells := {.personNumber .second .singular, .personNumber .second .plural},
+    strength := some .strong, agreement := .personNumber .second .singular }
 
 /-- The third person singular masculine *hij*. -/
 def hij : PersonalPronoun :=
-  { form := "hij", person := some .third, number := some .singular, cases := {.nom},
-    gender := some .Masc, strength := some .strong }
+  { form := "hij",
+    cells := {
+      .of (person := some .third) (number := some .singular) (gender := some .Masc)
+        (case := some .nom)}, strength := some .strong }
 
 /-- The third person singular feminine *zij*. -/
 def zij_sg : PersonalPronoun :=
-  { form := "zij", person := some .third, number := some .singular, cases := {.nom},
-    gender := some .Fem, strength := some .strong }
+  { form := "zij",
+    cells := {
+      .of (person := some .third) (number := some .singular) (gender := some .Fem)
+        (case := some .nom)}, strength := some .strong }
 
 /-- The third person singular neuter *het*. -/
 def het : PersonalPronoun :=
-  { form := "het", person := some .third, number := some .singular, gender := some .Neut,
+  { form := "het",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Neut)},
     strength := some .strong }
 
 /-- The first person plural *wij*. -/
 def wij : PersonalPronoun :=
-  { form := "wij", person := some .first, number := some .plural, cases := {.nom},
+  { form := "wij",
+    cells := {.of (person := some .first) (number := some .plural) (case := some .nom)},
     strength := some .strong }
 
 /-- The familiar second person plural *jullie*. -/
 def jullie : PersonalPronoun :=
-  { form := "jullie", person := some .second, number := some .plural, strength := some .strong }
+  { form := "jullie", cells := {.personNumber .second .plural}, strength := some .strong }
 
 /-- The third person plural *zij*. -/
 def zij_pl : PersonalPronoun :=
-  { form := "zij", person := some .third, number := some .plural, cases := {.nom},
+  { form := "zij",
+    cells := {.of (person := some .third) (number := some .plural) (case := some .nom)},
     strength := some .strong }
 
 /-- The impersonal *men* 'one', a subject form with third person singular agreement. -/
 def men : Pronoun :=
-  { form := "men", person := some .third, number := some .singular, cases := {.nom} }
+  { form := "men",
+    cells := {.of (person := some .third) (number := some .singular) (case := some .nom)} }
 
 /-- The pronoun for a single addressee at each grade. -/
 def addresseeSg : Grade → PersonalPronoun
@@ -108,10 +116,6 @@ def addresseePl : Grade → PersonalPronoun
 
 /-- The strong subject pronouns. -/
 def personal : Finset PersonalPronoun := {ik, jij, u, hij, zij_sg, het, wij, jullie, zij_pl}
-
-/-- Each pronoun is named by what the cells it is used for share. -/
-theorem shared_cells : ∀ p ∈ personal, Agreement.Features.shared p.cells id = p.cell := by
-  decide
 
 /-- The familiar grade distinguishes one addressee from several, and the polite grade does not. -/
 theorem addressee_number :

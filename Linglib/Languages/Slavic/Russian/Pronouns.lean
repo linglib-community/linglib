@@ -50,13 +50,15 @@ def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak,
 /-- *ètot* (этот) 'this', for something close to hand, before a noun and alone
 ([wade-2020] §126). -/
 def ètot : DemonstrativePronoun :=
-  { form := "ètot", person := some .third, number := some .singular, gender := some .Masc,
+  { form := "ètot",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *tot* (тот) 'that', for something further removed, before a noun and alone
 ([wade-2020] §126). -/
 def tot : DemonstrativePronoun :=
-  { form := "tot", person := some .third, number := some .singular, gender := some .Masc,
+  { form := "tot",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The demonstratives, masculine singular. -/

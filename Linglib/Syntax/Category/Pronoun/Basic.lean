@@ -17,24 +17,33 @@ public import Linglib.Syntax.Feature.Person.Defs
 /-!
 # Pronouns
 
-This file defines the pronoun as a lexical object: a surface form with the person, number, gender
-and cases every pronoun kind shares. The kinds extend it, each in its own file: the personal,
-logophoric, reflexive and reciprocal pronouns, and the proforms with their interrogative, indefinite
-and demonstrative kinds. A pronoun has no denotation or pronoun type of its own; the kind supplies
-them. Its person, clusivity and number are labels: the referential categories they cover are in
-`Syntax/Category/Pronoun/Reference.lean`, and its token is in `Syntax/Category/Pronoun/Word.lean`.
+This file defines the pronoun as a lexical object: a surface form with the cells of the pronoun
+paradigm it fills. A cell is a bundle of a person, a clusivity, a number, a gender and a case, as a
+grammar's table labels it. Most forms fill one cell, and a syncretic form several: German *Sie*
+fills the polite second person in both numbers, and Italian *le* the third person singular feminine
+dative and the plural feminine accusative. The person, number, gender and case of a pronoun are
+those its cells share, so *le* is a third person feminine with no number and no case. The kinds
+extend it, each in its own file: the personal, logophoric, reflexive and reciprocal pronouns, and
+the proforms with their interrogative, indefinite and demonstrative kinds. A pronoun has no
+denotation or pronoun type of its own; the kind supplies them. The cells are labels: the referential
+categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its token is in
+`Syntax/Category/Pronoun/Word.lean`.
 
 ## Main definitions
 
 * `Pronoun.Strength`: the clitic, weak and strong classes of Cardinaletti and Starke, a
   bounded linear order by structural deficiency.
-* `Pronoun`: the form, person, number, cases and gender of a pronoun, with its script form
-  and the strength class of its series.
-* `Pronoun.case`: the case of a pronoun, the one case it fills if there is one.
-* `Pronoun.cell`: the paradigm cell that a pronoun's person, clusivity, number and gender
-  name.
+* `Pronoun`: a form and the cells it fills, with its script form and the strength class of its
+  series.
+* `Pronoun.cell`: the features that the cells of a pronoun share, with `Pronoun.person`,
+  `Pronoun.clusivity`, `Pronoun.number`, `Pronoun.gender` and `Pronoun.case` its values.
+* `Pronoun.cases`: the cases of the cells of a pronoun.
 * `Pronoun.ofTable label table f`: the pronoun of the form `f`, filling every cell that a table with
   labelled cells gives it.
+
+## Main results
+
+* `Pronoun.cell_ofTable`: a pronoun of a table has the features that the labels of its cells share.
 
 ## References
 
@@ -85,23 +94,17 @@ end Pronoun.Strength
 
 /-! ### The pronoun -/
 
-/-- A pronoun is a surface form with agreement features, the core every pronoun kind shares. -/
+/-- A pronoun is a surface form with the cells of the paradigm it fills, the core every pronoun
+kind shares. -/
 @[ext]
 structure Pronoun where
   /-- The surface form, romanized or orthographic. -/
   form : String
-  /-- The grammatical person. -/
-  person : Option Person := none
-  /-- The clusivity of a form that marks it: Tagalog *tayo* is inclusive and *kami* exclusive,
-  English *we* neither. -/
-  clusivity : Option Clusivity := none
-  /-- The grammatical number. -/
-  number : Option Number := none
-  /-- The cases the form fills: one for most forms, several for a syncretic one such as English
-  *you*, none where they are unrecorded. -/
-  cases : Finset Case := ∅
-  /-- The grammatical gender, `none` where the form marks none. -/
-  gender : Option UD.Gender := none
+  /-- The cells of the pronoun paradigm the form fills, each with the features the paradigm
+  labels it by: one for most forms, several for a syncretic one such as English *you*, none where
+  they are unrecorded. Tagalog *tayo* fills an inclusive cell and *kami* an exclusive one, and
+  English *we* a cell with no clusivity. -/
+  cells : Finset Agreement.Features := ∅
   /-- The form in its native script. -/
   script : Option String := none
   /-- The strength class of the series the form belongs to, `none` where it is unrecorded or
@@ -114,37 +117,44 @@ namespace Pronoun
 
 variable (p : Pronoun)
 
-/-- The case of a pronoun: the one case it fills, none for a syncretic form and for one whose
-cases are unrecorded. -/
-def case : Option Case :=
-  Agreement.Features.shared p.cases (fun c ↦ .of (case := c)) .case
+/-- The features that the cells of a pronoun share. -/
+def cell : Agreement.Features := .shared p.cells id
 
-/-- The paradigm cell that the pronoun's person, clusivity, number and gender name: the
-agreement bundle bearing them and nothing else. -/
-def cell : Agreement.Features :=
-  .of (person := p.person) (clusivity := p.clusivity) (number := p.number) (gender := p.gender)
+/-- The person that the cells of a pronoun share. -/
+def person : Option Person := p.cell.person
+
+/-- The clusivity that the cells of a pronoun share. -/
+def clusivity : Option Clusivity := p.cell.clusivity
+
+/-- The number that the cells of a pronoun share, none for Italian *si*, which is singular and
+plural. -/
+def number : Option Number := p.cell .number
+
+/-- The gender that the cells of a pronoun share. -/
+def gender : Option UD.Gender := p.cell .gender
+
+/-- The case that the cells of a pronoun share, none for a form such as English *you* that does not
+distinguish the nominative from the accusative. -/
+def case : Option Case := p.cell .case
+
+/-- The cases of the cells of a pronoun. -/
+def cases : Finset Case := p.cells.biUnion fun c ↦ (c .case).toFinset
 
 /-! ### The pronouns of a table -/
 
 section Table
 
-variable {C : Type*} (label : C → Agreement.Features)
+variable {C : Type*} [Fintype C] (label : C → Agreement.Features) (table : C → Finset String)
+  (f : String)
 
-/-- The pronoun `f` filling the cells `s` of a table whose cell `c` is labelled `label c`. It has
-the person, clusivity, number and gender that the labels of the cells share, and the case of every
-cell. -/
-def ofCells (s : Finset C) (f : String) : Pronoun :=
-  let shared := Agreement.Features.shared s label
-  { form := f, person := shared.person, clusivity := shared.clusivity, number := shared .number,
-    cases := s.biUnion fun c ↦ (label c .case).toFinset, gender := shared .gender }
+/-- The pronoun `f` of a table whose cell `c` is labelled `label c`, filling every cell the table
+gives it. -/
+def ofTable : Pronoun :=
+  { form := f, cells := (Morphology.formCellsOf table f).image label }
 
-@[simp] theorem cell_ofCells (s : Finset C) (f : String) :
-    (ofCells label s f).cell = (Agreement.Features.shared s label).index := by
-  funext x; cases x <;> rfl
-
-/-- The pronoun `f` of a table, filling every cell the table gives it. -/
-def ofTable [Fintype C] (table : C → Finset String) (f : String) : Pronoun :=
-  ofCells label (Morphology.formCellsOf table f) f
+@[simp] theorem cell_ofTable :
+    (ofTable label table f).cell = .shared (Morphology.formCellsOf table f) label :=
+  Agreement.Features.shared_image _ _
 
 end Table
 
