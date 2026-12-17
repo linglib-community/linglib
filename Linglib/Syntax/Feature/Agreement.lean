@@ -289,7 +289,7 @@ def of (person : Option Person := none) (clusivity : Option Clusivity := none)
   | .definiteness => definiteness
 
 /-- The bundle valued in person and number alone. -/
-def personNumber (p : Person) (n : Number) : Features := set .person p (set .number n ⊥)
+def personNumber (p : Person) (n : Number) : Features := .of (person := p) (number := n)
 
 /-- A bundle is plural when its number is. -/
 def IsPlural (b : Features) : Prop := b .number = some Number.plural
