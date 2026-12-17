@@ -1,8 +1,9 @@
 module
 
-public import Mathlib.Order.Basic
-public import Mathlib.Order.Birkhoff
-public import Mathlib.Order.Monotone.Defs
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Order.Hom.Basic
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -14,27 +15,33 @@ the theme reaches a goal the predicate fixes (a quantized change), that the them
 (a non-quantized change), that the theme is related to a scale without necessarily changing
 (potential for change), or nothing about change at all. Each degree is an existential
 generalization of the one above it, over the goal, over the result and over the scalar relation, so
-the degrees form a chain of weakening truth conditions. The three degrees above the bottom are the
-entailments, and each degree is the set of entailments at most as strong as it. The role a predicate
-assigns its theme is the set of entailments it has, closed under entailment, and every such set is
-the role of some predicate, so exactly four roles are contentful.
+the degrees form a chain of weakening truth conditions, and a predicate that has one degree has
+every weaker one. The degree of affectedness of a predicate is the strongest degree it has.
+
+The goal of a quantized change may depend on the theme, as the goal of *eat* is the size of what is
+eaten, but not on the event: `∀ x, ∃ g, ∀ e` against the `∀ x e, ∃ g` of a non-quantized change. The
+non-quantized changes are the joins of quantized ones, and a non-quantized change is quantized when
+the events of each theme all reach one goal.
 
 ## Main definitions
 
 * `AffectednessDegree`: the four degrees, ordered by strength.
-* `AffectednessEntailment`: the three degrees above the bottom, the affectedness entailments.
-* `AffectednessDegree.entailments`: a degree as the set of entailments it comprises.
 * `QuantizedChange`: the predicate entails that the theme reaches a goal it fixes.
 * `NonQuantizedChange`: the predicate entails that the theme reaches some goal.
 * `PotentialChange`: the predicate relates the theme to a scale.
 * `AffectednessDegree.Holds`: the condition each degree names.
-* `affectednessRole`: the entailments a predicate has, as a lower set.
+* `affectedness`: the degree of affectedness of a predicate, the strongest degree it has.
 
 ## Main results
 
+* `nonQuantizedChange_iff_exists_iSup`: a non-quantized change is a join of quantized changes.
+* `NonQuantizedChange.exists_quantizedChange_iff`: a non-quantized change is quantized exactly when
+  the events of each theme all reach one goal.
 * `AffectednessDegree.holds_antitone`: each degree entails every weaker one.
-* `affectednessRole_antitone`: a predicate that entails another has at least its entailments.
-* `exists_affectednessRole_eq`: every lower set of entailments is the role of some predicate.
+* `le_affectedness_iff`: a predicate has the degrees at most as strong as its degree of
+  affectedness.
+* `affectedness_antitone`: a predicate that entails another is at least as affecting.
+* `exists_affectedness_eq`: every degree is the degree of some predicate.
 
 ## Implementation notes
 
@@ -46,16 +53,15 @@ the role of some predicate, so exactly four roles are contentful.
   Beavers's existential over θ-relations is trivial unless it ranges over the predicate's own roles,
   so the scalar relation `θ` is a parameter, and any predicate has potential for change under
   `θ := fun _ _ _ ↦ True`. For the same reason the unspecified degree holds of every predicate.
-* A quantized change fixes one goal for every event of the predicate, and a non-quantized change
-  one goal for each event, `∃ g, ∀ x e` against `∀ x e, ∃ g`.
+* The goal of a quantized change is a function `g : α → G` of the theme, since the paper defines the
+  degrees for a given theme. A predicate such as *break*, with one goal for all themes, has a
+  constant function.
 * The paper binds the event existentially and states the degrees of a sentence; here they are
   stated of a relation between themes and events.
 
 ## References
 
 * [J. Beavers, *On Affectedness* (2011)][beavers-2011]
-* [J. Beavers, *The structure of lexical meaning: Why semantics really matters*
-  (2010)][beavers-2010]
 -/
 
 @[expose] public section
@@ -103,28 +109,7 @@ instance : OrderBot AffectednessDegree where
   bot := .unspecified
   bot_le a := by cases a <;> decide
 
-theorem supIrred_iff_ne_bot {d : AffectednessDegree} : SupIrred d ↔ d ≠ ⊥ := by
-  rw [supIrred_iff_not_isMin, isMin_iff_eq_bot]
-
-instance : DecidablePred (SupIrred : AffectednessDegree → Prop) :=
-  fun _ ↦ decidable_of_iff _ supIrred_iff_ne_bot.symm
-
 end AffectednessDegree
-
-/-- An affectedness entailment is a degree that is not the join of weaker ones, one of the three
-degrees above `unspecified`, entailing a quantized change, a non-quantized change or potential for
-change. -/
-abbrev AffectednessEntailment := {d : AffectednessDegree // SupIrred d}
-
-/-- A degree is the set of entailments at most as strong as it, and every set of entailments closed
-under entailment is a degree, by Birkhoff's representation of the chain of degrees. -/
-noncomputable def AffectednessDegree.entailments :
-    AffectednessDegree ≃o LowerSet AffectednessEntailment :=
-  OrderIso.lowerSetSupIrred
-
-theorem AffectednessDegree.coe_entailments (d : AffectednessDegree) :
-    (d.entailments : Set AffectednessEntailment) = {e | e.1 ≤ d} :=
-  rfl
 
 /-! ### The affectedness conditions -/
 
@@ -133,9 +118,9 @@ section Conditions
 variable {α S G β : Type*} (θ : α → S → β → Prop) (R : α → S → G → β → Prop)
   (φ : α → β → Prop)
 
-/-- A predicate effects a **quantized change** to the goal `g` when every event of it relates its
-theme to a scale on which the theme reaches `g` ([beavers-2011] (60a)). -/
-def QuantizedChange (g : G) : Prop := ∀ x e, φ x e → ∃ s, θ x s e ∧ R x s g e
+/-- A predicate effects a **quantized change** to the goals `g` when every event of it relates its
+theme `x` to a scale on which the theme reaches `g x` ([beavers-2011] (60a)). -/
+def QuantizedChange (g : α → G) : Prop := ∀ x e, φ x e → ∃ s, θ x s e ∧ R x s (g x) e
 
 /-- A predicate effects a **non-quantized change** when every event of it relates its theme to a
 scale on which the theme reaches some goal ([beavers-2011] (60b)). -/
@@ -147,20 +132,54 @@ def PotentialChange : Prop := ∀ x e, φ x e → ∃ s, θ x s e
 
 variable {θ R φ}
 
-theorem QuantizedChange.nonQuantizedChange {g : G} (h : QuantizedChange θ R φ g) :
+theorem QuantizedChange.nonQuantizedChange {g : α → G} (h : QuantizedChange θ R φ g) :
     NonQuantizedChange θ R φ :=
-  fun x e hx ↦ let ⟨s, hs, hg⟩ := h x e hx; ⟨s, hs, g, hg⟩
+  fun x e hx ↦ let ⟨s, hs, hg⟩ := h x e hx; ⟨s, hs, g x, hg⟩
 
 theorem NonQuantizedChange.potentialChange (h : NonQuantizedChange θ R φ) :
     PotentialChange θ φ :=
   fun x e hx ↦ let ⟨s, hs, _⟩ := h x e hx; ⟨s, hs⟩
 
+theorem nonQuantizedChange_iSup_iff {ι : Sort*} {ψ : ι → α → β → Prop} :
+    NonQuantizedChange θ R (⨆ i, ψ i) ↔ ∀ i, NonQuantizedChange θ R (ψ i) :=
+  iSup_le_iff (a := fun x e ↦ ∃ s, θ x s e ∧ ∃ g, R x s g e)
+
+/-- A predicate effects a non-quantized change exactly when it is a join of predicates that each
+effect a quantized change to one goal for all themes. -/
+theorem nonQuantizedChange_iff_exists_iSup :
+    NonQuantizedChange θ R φ ↔
+      ∃ ψ : G → α → β → Prop, (∀ g, QuantizedChange θ R (ψ g) fun _ ↦ g) ∧ φ = ⨆ g, ψ g := by
+  refine ⟨fun h ↦ ⟨fun g x e ↦ φ x e ∧ ∃ s, θ x s e ∧ R x s g e, fun _ _ _ ↦ And.right, ?_⟩, ?_⟩
+  · ext x e
+    simp only [iSup_apply, iSup_Prop_eq, exists_and_left]
+    exact ⟨fun hx ↦ ⟨hx, let ⟨s, hs, g, hg⟩ := h x e hx; ⟨g, s, hs, hg⟩⟩, And.left⟩
+  · rintro ⟨ψ, hψ, rfl⟩
+    exact nonQuantizedChange_iSup_iff.2 fun g ↦ (hψ g).nonQuantizedChange
+
 /-- Under a quantized change to `g`, a quantity of the theme and the event that each result fixes
-at its goal has the value `g` at every event of the predicate. -/
-theorem QuantizedChange.eq_of_result {f : α → β → G} {g : G} (h : QuantizedChange θ R φ g)
-    (hR : ∀ x s e, θ x s e → R x s g e → f x e = g) {x : α} {e : β} (hx : φ x e) : f x e = g :=
+at its goal has the value `g x` at every event of the predicate with the theme `x`. -/
+theorem QuantizedChange.eq_of_result {f : α → β → G} {g : α → G} (h : QuantizedChange θ R φ g)
+    (hR : ∀ x s e, θ x s e → R x s (g x) e → f x e = g x) {x : α} {e : β} (hx : φ x e) :
+    f x e = g x :=
   let ⟨s, hs, hg⟩ := h x e hx
   hR x s e hs hg
+
+/-- When each result fixes a quantity `f` of the theme and the event at its goal, a non-quantized
+change is quantized exactly when `f` takes one value on the events of each theme. -/
+theorem NonQuantizedChange.exists_quantizedChange_iff [Nonempty G] {f : α → β → G}
+    (h : NonQuantizedChange θ R φ) (hR : ∀ x s g e, θ x s e → R x s g e → f x e = g) :
+    (∃ g, QuantizedChange θ R φ g) ↔ ∀ ⦃x e e'⦄, φ x e → φ x e' → f x e = f x e' := by
+  refine ⟨fun ⟨g, hg⟩ x e e' hx hx' ↦ ?_, fun hf ↦ ?_⟩
+  · have hR' x s e := hR x s (g x) e
+    exact (hg.eq_of_result hR' hx).trans (hg.eq_of_result hR' hx').symm
+  · have (x : α) : ∃ g, ∀ e, φ x e → f x e = g := by
+      by_cases hx : ∃ e, φ x e
+      · exact let ⟨e₀, h₀⟩ := hx; ⟨f x e₀, fun _ he ↦ hf he h₀⟩
+      · exact ⟨Classical.arbitrary G, fun e he ↦ (hx ⟨e, he⟩).elim⟩
+    choose g hg using this
+    refine ⟨g, fun x e hx ↦ ?_⟩
+    obtain ⟨s, hs, g', hg'⟩ := h x e hx
+    exact ⟨s, hs, (hR x s g' e hs hg').symm.trans (hg x e hx) ▸ hg'⟩
 
 variable (θ R φ)
 
@@ -183,16 +202,6 @@ theorem AffectednessDegree.holds_antitone : Antitone (AffectednessDegree.Holds �
     | exact NonQuantizedChange.potentialChange
     | exact fun ⟨_, hq⟩ ↦ hq.nonQuantizedChange.potentialChange
 
-/-- The conditions of the degrees, as a monotone map into the propositions under reverse
-entailment. -/
-def AffectednessDegree.holdsOrderHom : AffectednessDegree →o Propᵒᵈ :=
-  ⟨OrderDual.toDual ∘ AffectednessDegree.Holds θ R φ,
-    (AffectednessDegree.holds_antitone θ R φ).dual_right⟩
-
-@[simp] theorem AffectednessDegree.holdsOrderHom_apply (d : AffectednessDegree) :
-    AffectednessDegree.holdsOrderHom θ R φ d = OrderDual.toDual (d.Holds θ R φ) :=
-  rfl
-
 variable {θ R φ} in
 theorem AffectednessDegree.Holds.of_le {ψ : α → β → Prop} (h : φ ≤ ψ) :
     ∀ {d}, AffectednessDegree.Holds θ R ψ d → AffectednessDegree.Holds θ R φ d
@@ -203,63 +212,64 @@ theorem AffectednessDegree.Holds.of_le {ψ : α → β → Prop} (h : φ ≤ ψ)
 
 end Conditions
 
-/-! ### The role of a predicate -/
+/-! ### The degree of a predicate -/
 
-section Role
+section Degree
 
 variable {α S G β : Type*} (θ : α → S → β → Prop) (R : α → S → G → β → Prop)
   (φ : α → β → Prop)
 
-/-- The role a predicate assigns its theme is the set of affectedness entailments it has
-([beavers-2010] (65)), closed under entailment by the Affectedness Hierarchy. -/
-def affectednessRole : LowerSet AffectednessEntailment :=
-  ⟨{e | AffectednessDegree.Holds θ R φ e.1},
-    fun _ _ h ↦ AffectednessDegree.holds_antitone θ R φ h⟩
+open Classical in
+/-- The degree of affectedness of a predicate is the strongest degree it has ([beavers-2011]
+(63)). -/
+noncomputable def affectedness : AffectednessDegree :=
+  ({d | AffectednessDegree.Holds θ R φ d} : Finset AffectednessDegree).sup id
 
 variable {θ R φ}
 
-@[simp] theorem mem_affectednessRole {e : AffectednessEntailment} :
-    e ∈ affectednessRole θ R φ ↔ AffectednessDegree.Holds θ R φ e.1 :=
-  .rfl
+open Classical in
+/-- A predicate has exactly the degrees at most as strong as its degree of affectedness. -/
+theorem le_affectedness_iff {d : AffectednessDegree} :
+    d ≤ affectedness θ R φ ↔ AffectednessDegree.Holds θ R φ d := by
+  refine ⟨fun h ↦ ?_, fun h ↦ Finset.le_sup (f := id) (by simpa using h)⟩
+  obtain ⟨d', hd', he⟩ := Finset.exists_mem_eq_sup
+    ({d | AffectednessDegree.Holds θ R φ d} : Finset AffectednessDegree)
+    ⟨.unspecified, by simp [AffectednessDegree.Holds]⟩ id
+  exact AffectednessDegree.holds_antitone θ R φ (h.trans he.le) (Finset.mem_filter.1 hd').2
+
+theorem affectedness_eq_iff {d : AffectednessDegree} :
+    affectedness θ R φ = d ↔ ∀ d', AffectednessDegree.Holds θ R φ d' ↔ d' ≤ d := by
+  simp only [← le_affectedness_iff]
+  exact ⟨fun h _ ↦ h ▸ Iff.rfl, eq_of_forall_le_iff⟩
 
 variable (θ R) in
-/-- A predicate that entails another has at least its entailments. -/
-theorem affectednessRole_antitone : Antitone (affectednessRole θ R) :=
-  fun _ _ h _ ↦ AffectednessDegree.Holds.of_le h
+/-- A predicate that entails another is at least as affecting. -/
+theorem affectedness_antitone : Antitone (affectedness θ R) :=
+  fun _ _ h ↦ le_affectedness_iff.2 ((le_affectedness_iff.1 le_rfl).of_le h)
 
 variable (θ R) in
-/-- The role of a predicate, as a monotone map from predicates under entailment into the sets of
-entailments under reverse inclusion. -/
-def affectednessRoleOrderHom : (α → β → Prop) →o (LowerSet AffectednessEntailment)ᵒᵈ :=
-  ⟨OrderDual.toDual ∘ affectednessRole θ R, (affectednessRole_antitone θ R).dual_right⟩
+/-- The degree of affectedness, as a monotone map from predicates under reverse entailment. -/
+noncomputable def affectednessOrderHom : (α → β → Prop)ᵒᵈ →o AffectednessDegree :=
+  ⟨affectedness θ R ∘ OrderDual.ofDual, (affectedness_antitone θ R).dual_left⟩
 
-@[simp] theorem affectednessRoleOrderHom_apply :
-    affectednessRoleOrderHom θ R φ = OrderDual.toDual (affectednessRole θ R φ) :=
+@[simp] theorem affectednessOrderHom_apply (φ : (α → β → Prop)ᵒᵈ) :
+    affectednessOrderHom θ R φ = affectedness θ R φ.ofDual :=
   rfl
 
-theorem affectednessRole_eq_entailments_iff {d : AffectednessDegree} :
-    affectednessRole θ R φ = d.entailments ↔
-      ∀ e : AffectednessEntailment, AffectednessDegree.Holds θ R φ e.1 ↔ e.1 ≤ d := by
-  rw [← SetLike.coe_set_eq, AffectednessDegree.coe_entailments, Set.ext_iff]
-  rfl
-
-/-- Every lower set of affectedness entailments is the role of some predicate, so each of the four
-roles of [beavers-2010] (66) is contentful. -/
-theorem exists_affectednessRole_eq (s : LowerSet AffectednessEntailment) :
+/-- Every degree is the degree of affectedness of some predicate, so no two degrees coincide. -/
+theorem exists_affectedness_eq (d : AffectednessDegree) :
     ∃ (θ : Unit → Unit → Bool → Prop) (R : Unit → Unit → Bool → Bool → Prop)
-      (φ : Unit → Bool → Prop), affectednessRole θ R φ = s := by
-  obtain ⟨d, rfl⟩ := AffectednessDegree.entailments.surjective s
+      (φ : Unit → Bool → Prop), affectedness θ R φ = d := by
   cases d
   on_goal 1 => refine ⟨fun _ _ _ ↦ False, fun _ _ _ _ ↦ False, fun _ _ ↦ True, ?_⟩
   on_goal 2 => refine ⟨fun _ _ _ ↦ True, fun _ _ _ _ ↦ False, fun _ _ ↦ True, ?_⟩
   on_goal 3 => refine ⟨fun _ _ _ ↦ True, fun _ _ g e ↦ g = e, fun _ _ ↦ True, ?_⟩
   on_goal 4 => refine ⟨fun _ _ _ ↦ True, fun _ _ _ _ ↦ True, fun _ _ ↦ True, ?_⟩
   all_goals
-    refine affectednessRole_eq_entailments_iff.2 fun ⟨e, he⟩ ↦ ?_
-    cases e <;> simp_all [AffectednessDegree.Holds,
-      QuantizedChange, NonQuantizedChange, PotentialChange,
-      AffectednessDegree.le_iff_strength_le, AffectednessDegree.strength]
+    refine affectedness_eq_iff.2 fun d ↦ ?_
+    cases d <;> simp [AffectednessDegree.Holds, QuantizedChange, NonQuantizedChange,
+      PotentialChange, AffectednessDegree.le_iff_strength_le, AffectednessDegree.strength]
 
-end Role
+end Degree
 
 end ArgumentStructure

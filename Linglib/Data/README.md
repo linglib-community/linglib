@@ -9,6 +9,7 @@ Three sibling directories at this level:
 | `Wordlist/` | Per-paper word forms, CLDF Wordlist and Paralex (`LexemeTable`, `CellTable`, `FormTable`; custom relation, paradigm, root-class and analysis tables) | JSON, one file per paper | `Wordlist/{AuthorYear}.lean` |
 | `StructureDataset/` | Per-paper CLDF language samples (`ContributionTable`, `LanguageTable`, `ParameterTable`, `CodeTable`, `ValueTable`) | JSON, one file per paper | `StructureDataset/{AuthorYear}.lean` |
 | `PHOIBLE/` | Cross-linguistic phonological inventories | CSV (raw under `PHOIBLE/raw/`) | `Inventories/{Lang}.lean` |
+| `ForceFlavor/` | Force-flavor combinations of modal expressions in 24 languages | CSV (raw under `ForceFlavor/raw/`) | `ForceFlavor/{Language}.lean`, the languages some module imports |
 | `WALS/` | World Atlas of Language Structures | CSV (raw under `WALS/raw/`) | `Features/F*.lean`, the features some module imports |
 
 Generated `.lean` files are checked in alongside the raw data so `lake build`
@@ -214,6 +215,24 @@ python3 scripts/gen_phoible.py jpn ces    # specific ISOs
 python3 scripts/gen_phoible.py kor=2197   # a chosen inventory, by InventoryID
 python3 scripts/gen_phoible.py --chart    # the glyph chart
 python3 scripts/gen_phoible.py --check    # chart and inventories in sync (CI)
+```
+
+### Force-flavor combinations in modal elements
+
+- **Source**: [Cross-linguistic Dataset of Force-Flavor Combinations in Modal Elements](https://doi.org/10.7488/ds/8104), release 1.1.0 (Uegaki, Mucha, Engels, Hannon & Whibley)
+- **Format**: one CSV summary table per language, named by ISO 639-3 code
+- **License**: CC BY 4.0
+- **Citation**: Uegaki, Wataru, Anne Mucha, James Engels, Ella Hannon & Fred Whibley. 2025. Cross-linguistic dataset of force-flavor combinations in modal elements. *Linguistic Variation* 25(2), 269–305. DOI: 10.1075/lv.23057.ueg
+- **Download**: <https://doi.org/10.7488/ds/8104> (the `*-summary.csv` tables, unchanged, in `ForceFlavor/raw/`)
+- **Generator**: `scripts/gen_force_flavor.py`
+- **Output**: `Linglib/Data/ForceFlavor/{Language}.lean`, one constant per expression, generated only for the languages some module imports.
+
+An expression holds the force-flavor pairs marked `1` and those marked `0`, in positive and in negative contexts. Most pairs are marked `?`, undetermined, and are in neither list. The evidence, the full forms and the notes stay in the CSV.
+
+```bash
+python3 scripts/gen_force_flavor.py heb cmn   # languages about to be imported
+python3 scripts/gen_force_flavor.py --all     # every imported language
+python3 scripts/gen_force_flavor.py --check   # verify sync (CI)
 ```
 
 ### WALS v2020.4

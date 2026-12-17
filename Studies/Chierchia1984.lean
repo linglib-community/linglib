@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
 public import Linglib.Syntax.Category.Verb.Diathesis.Denotation
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
-public import Linglib.Semantics.Modality.ForceFlavor
+public import Linglib.Semantics.Modality.Claim
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Data.Examples.Chierchia1984
 public import Linglib.Syntax.Voice.Apply

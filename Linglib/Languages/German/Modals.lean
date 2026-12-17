@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.ForceFlavor
-public import Linglib.Syntax.Category.Auxiliary.Basic
+public import Linglib.Syntax.Category.Auxiliary.Modal
 
 /-!
 # German modal verbs

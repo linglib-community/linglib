@@ -59,12 +59,6 @@ open Phonology Segment Order Concept
 
 /-! ### The lattice of representations -/
 
-/-- A representation bears a feature value. -/
-def Bears (x : Segment) (p : Feature × Bool) : Prop := x p.1 = p.2
-
-instance (x : Segment) (p : Feature × Bool) : Decidable (Bears x p) :=
-  inferInstanceAs (Decidable (x p.1 = p.2))
-
 @[inherit_doc Bears]
 local notation "bears[" I "]" => fun x : (I : Finset Segment) ↦ Bears (x : Segment)
 
@@ -74,9 +68,6 @@ variable {I I' S : Finset Segment} {p q : Feature × Bool} {x d : Segment}
 
 theorem bears_iff_setFeature_bot_le : Bears x p ↔ (⊥ : Segment).setFeature p.1 p.2 ≤ x := by
   rw [setFeature_le_iff (bot_apply _), and_iff_left bot_le, Bears]
-
-theorem le_iff_forall_bears : d ≤ x ↔ ∀ p, Bears d p → Bears x p :=
-  le_def.trans (Prod.forall (p := fun p ↦ Bears d p → Bears x p)).symm
 
 /-- The lattice of representations of an inventory (§5.2.2, Stage 2): the formal concepts of the
 relation between its segments and the feature values they bear. The extent of a node is a class
@@ -98,64 +89,27 @@ theorem lowerPolar_univ (I : Finset Segment) :
   have h₂ : (x : Segment) .syllabic = some false := hx (b := (.syllabic, false)) trivial
   exact absurd (h₁.symm.trans h₂) (by decide)
 
--- the segments with a set of feature values are its lower polar
-theorem lowerPolar_bears_coe (A : Finset (Feature × Bool)) (I : Finset Segment) :
-    lowerPolar bears[I] ↑A = {x : I | ↑x ∈ extent A I} := by
-  ext x
-  exact ⟨fun h ↦ mem_extent.2 ⟨x.2, fun ⟨_, _⟩ hp ↦ mem_specs.2 (h (Finset.mem_coe.2 hp))⟩,
-    fun h ⟨_, _⟩ hp ↦ mem_specs.1 ((mem_extent.1 h).2 (Finset.mem_coe.1 hp))⟩
-
--- what the members of a set of segments share is its upper polar
-theorem upperPolar_bears (hS : S ⊆ I) :
-    upperPolar bears[I] {x : I | (x : Segment) ∈ S} = ↑(sharedSpecs S) := by
-  ext ⟨f, v⟩
-  rw [Finset.mem_coe, mem_sharedSpecs]
-  exact ⟨fun h y hy ↦ h (a := ⟨y, hS hy⟩) hy, fun h y hy ↦ h y hy⟩
-
-theorem isExtent_iff (hS : S ⊆ I) :
-    IsExtent bears[I] {x : I | (x : Segment) ∈ S} ↔ IsNaturalClass I S := by
-  constructor
-  · intro h
-    have := h.eq
-    rw [upperPolar_bears hS, lowerPolar_bears_coe] at this
-    exact isNaturalClass_iff.2 <| Finset.ext fun x ↦
-      ⟨fun hx ↦ (Set.ext_iff.1 this ⟨x, (mem_extent.1 hx).1⟩).1 hx,
-        fun hx ↦ (Set.ext_iff.1 this ⟨x, hS hx⟩).2 hx⟩
-  · rintro ⟨A, rfl⟩
-    exact ⟨_, lowerPolar_bears_coe A I⟩
-
-/-- The classes of an inventory: the extents of its lattice of representations. -/
+/-- The classes of an inventory: the extents of its lattice of representations. These are the
+natural classes of the inventory, the empty class among them. -/
 def classes (I : Finset Segment) : Finset (Finset Segment) :=
-  I.powerset.filter fun S ↦ IsExtent bears[I] {x : I | (x : Segment) ∈ S}
+  I.powerset.filter (IsNaturalClass I)
 
-theorem mem_classes :
-    S ∈ classes I ↔ S ⊆ I ∧ IsExtent bears[I] {x : I | (x : Segment) ∈ S} := by
-  rw [classes, Finset.mem_filter, Finset.mem_powerset]
-
-/-- The classes of the lattice of representations are the natural classes of the inventory,
-the empty class among them. -/
 theorem mem_classes_iff : S ∈ classes I ↔ IsNaturalClass I S := by
-  rw [mem_classes]
-  exact ⟨fun h ↦ (isExtent_iff h.1).1 h.2, fun h ↦ ⟨h.subset, (isExtent_iff h.subset).2 h⟩⟩
-
-theorem classes_eq (I : Finset Segment) : classes I = I.powerset.filter (IsNaturalClass I) := by
-  ext S
-  simp only [mem_classes_iff, Finset.mem_filter, Finset.mem_powerset]
-  exact ⟨fun h ↦ ⟨h.subset, h⟩, And.right⟩
+  rw [classes, Finset.mem_filter, Finset.mem_powerset, and_iff_right_of_imp (·.1)]
 
 /-- The lattice of descriptions (5) is the lattice of denotations (6) with its nodes relabelled:
 the classes of an inventory under inclusion are its lattice of representations. -/
 noncomputable def classesOrderIso (I : Finset Segment) : classes I ≃o Representations I :=
   RelIso.ofSurjective
-    (OrderEmbedding.ofMapLEIff (fun S ↦ ofIsExtent _ _ (mem_classes.1 S.2).2) fun S _ ↦
-      ⟨fun h x hx ↦ h (a := ⟨x, (mem_classes.1 S.2).1 hx⟩) hx, fun h _ hx ↦ h hx⟩)
+    (OrderEmbedding.ofMapLEIff (fun S ↦ ofIsExtent _ _ (mem_classes_iff.1 S.2).2) fun S _ ↦
+      ⟨fun h x hx ↦ h (a := ⟨x, (mem_classes_iff.1 S.2).1 hx⟩) hx, fun h _ hx ↦ h hx⟩)
     fun c ↦ by
       classical
       obtain ⟨T, hTI, hT⟩ : ∃ T : Finset Segment, T ⊆ I ∧ {x : I | (x : Segment) ∈ T} = c.extent :=
         ⟨(Finset.univ.filter (· ∈ c.extent)).map (.subtype _), fun x hx ↦ by
           obtain ⟨y, -, rfl⟩ := Finset.mem_map.1 hx
           exact y.2, by ext x; simp⟩
-      exact ⟨⟨T, mem_classes.2 ⟨hTI, hT ▸ c.isExtent_extent⟩⟩, Concept.ext hT⟩
+      exact ⟨⟨T, mem_classes_iff.2 ⟨hTI, hT ▸ c.isExtent_extent⟩⟩, Concept.ext hT⟩
 
 @[simp] theorem extent_classesOrderIso (S : classes I) :
     (classesOrderIso I S).extent = {x : I | (x : Segment) ∈ (S : Finset Segment)} := rfl
@@ -374,16 +328,16 @@ theorem mem_naturalClasses_attributeExtents :
         (ih fun b hb ↦ hsub b (List.mem_cons_of_mem _ hb))
   · have hmem (p : Feature × Bool) : p ∈ Feature.allFeatures ×ˢ [true, false] := by
       revert p; decide
-    rintro ⟨A, rfl⟩
-    refine ⟨((Feature.allFeatures ×ˢ [true, false]).filter (· ∈ A)).map
+    intro hS
+    refine ⟨((Feature.allFeatures ×ˢ [true, false]).filter fun p ↦ ∀ x ∈ S, x.Bears p).map
       fun p ↦ naturalClass ((⊥ : Segment).setFeature p.1 p.2) I, fun b hb ↦ ?_, ?_⟩
     · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hb
       exact List.mem_map.2 ⟨p, List.mem_of_mem_filter hp, rfl⟩
     · rw [foldr_inf_naturalClass]
       ext x
-      simp only [Finset.mem_filter, mem_extent, subset_specs_iff, List.mem_filter,
-        decide_eq_true_eq, and_imp]
-      exact and_congr_right fun _ ↦ ⟨fun h p _ hp ↦ h p hp, fun h p hp ↦ h p (hmem p) hp⟩
+      simp only [Finset.mem_filter, List.mem_filter, decide_eq_true_eq, and_imp]
+      exact ⟨fun hx ↦ ⟨hS.1 hx, fun p _ hp ↦ hp x hx⟩,
+        fun h ↦ (isNaturalClass_iff.1 hS).2 x h.1 fun p hp ↦ h.2 p (hmem p) hp⟩
 
 theorem toFinset_naturalClasses_attributeExtents (I : Finset Segment) :
     (naturalClasses I (attributeExtents I)).toFinset = classes I := by
@@ -422,7 +376,6 @@ open Quileute
 -- (6)
 theorem quileute_classes :
     classes vowels = {vowels, {i, u}, {a, «ɑ»}, {«ɑ», u}, {i, a}, {i}, {a}, {«ɑ»}, {u}, ∅} := by
-  rw [classes_eq]
   decide
 
 -- every combination is attested, so no value of [high] or [back] predicts another
@@ -434,7 +387,6 @@ theorem quileute_no_redundancy : ∀ p ∈ values, ∀ q ∈ values,
 -- (9)
 theorem quileutePrime_classes :
     classes vowels' = {vowels', {i, u}, {«ɑ», u}, {i}, {«ɑ»}, {u}, ∅} := by
-  rw [classes_eq]
   decide
 
 /-- Without the low front vowel the redundancy rules [−back] → [+high] and [−high] → [+back] hold
