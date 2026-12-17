@@ -81,9 +81,15 @@ theorem toKripkeModel_val_self {j : ι} {q : ℕ} {b : τ j} :
   Option.map_eq_some_iff.trans
     ⟨fun ⟨_, ha, he⟩ ↦ by cases he; exact ha, fun h ↦ ⟨b, h, rfl⟩⟩
 
+/-- What a token reaches in the model is what it dominates. -/
+theorem reflTransGen_toKripkeModel_access :
+    Relation.ReflTransGen (fun v w ↦ w ∈ (X.toKripkeModel T).access v) = X.Dom T.IsParent :=
+  congrArg _ (funext₂ fun _ _ ↦ propext down_isParent_iff.symm)
+
 /-- A slot bears a label on a tier when a position it reaches makes the atom true. -/
 theorem mem_melody_iff_exists_val {k : ℕ} {j : ι} {b : τ j} :
-    b ∈ X.melody T k j ↔ ∃ v, X.Dom T (T.root, k) v ∧ (X.toKripkeModel T).val ⟨j, b⟩ v := by
+    b ∈ X.melody T k j ↔
+      ∃ v, X.Dom T.IsParent (T.root, k) v ∧ (X.toKripkeModel T).val ⟨j, b⟩ v := by
   rw [mem_melody_iff_exists_dom]
   constructor
   · rintro ⟨q, hq, hb⟩
@@ -99,7 +105,7 @@ theorem _root_.ModalLogic.KripkeModel.IsBisimulation.mem_melody_iff {r : ι × �
     (h : (Y.toKripkeModel T).IsBisimulation (Z.toKripkeModel T) r) {k k' : ℕ}
     (hr : r (T.root, k) (T.root, k')) {j : ι} {b : τ j} :
     b ∈ Y.melody T k j ↔ b ∈ Z.melody T k' j := by
-  simp only [mem_melody_iff_exists_val]
+  simp only [mem_melody_iff_exists_val, ← reflTransGen_toKripkeModel_access]
   constructor
   · rintro ⟨v, hv, hval⟩
     obtain ⟨v', hv', hrv⟩ := h.exists_reflTransGen hr hv
@@ -135,23 +141,24 @@ theorem isBisimulation_toKripkeModel {R : ι → ℕ → ℕ → Prop}
 
 private theorem forth_of_mem_melody (hY : Y.IsFunctional T) {k k' : ℕ}
     (h : ∀ (j : ι) (b : τ j), b ∈ X.melody T k j → b ∈ Y.melody T k' j) {i j : ι} {p p' q : ℕ}
-    (hp : X.Dom T (T.root, k) (i, p)) (hp' : Y.Dom T (T.root, k') (i, p'))
+    (hp : X.Dom T.IsParent (T.root, k) (i, p)) (hp' : Y.Dom T.IsParent (T.root, k') (i, p'))
     (hc : (j, q) ∈ X.children T (i, p)) :
-    ∃ q', (j, q') ∈ Y.children T (i, p') ∧ X.Dom T (T.root, k) (j, q) ∧
-      Y.Dom T (T.root, k') (j, q') := by
+    ∃ q', (j, q') ∈ Y.children T (i, p') ∧ X.Dom T.IsParent (T.root, k) (j, q) ∧
+      Y.Dom T.IsParent (T.root, k') (j, q') := by
   obtain ⟨hpar, hr, hl⟩ := mem_children.1 hc
-  have hq : X.Dom T (T.root, k) (j, q) := hp.tail hc
+  have hq : X.Dom T.IsParent (T.root, k) (j, q) := hp.tail (down_isParent_iff.2 hc)
   obtain ⟨q', hq', -⟩ := mem_melody_iff_exists_dom.1
     (h j _ (mem_melody_iff_exists_dom.2 ⟨q, hq, List.getElem?_eq_getElem hl.lt_right⟩))
   refine ⟨q', ?_, hq, hq'⟩
   rcases Relation.ReflTransGen.cases_tail hq' with he | ⟨u, hu, hc'⟩
   · exact absurd (congrArg Prod.fst he) hr
-  · obtain rfl : u = (i, p') := hY.eq_of_dom hu hp' ((mem_children.1 hc').1.symm.trans hpar)
-    exact hc'
+  · obtain rfl : u = (i, p') := hY.eq_of_dom hu hp' (hc'.1.1.symm.trans hpar)
+    exact down_isParent_iff.1 hc'
 
 private theorem label_of_mem_melody (hY : Y.IsFunctional T) {k k' : ℕ}
     (h : ∀ (j : ι) (b : τ j), b ∈ X.melody T k j → b ∈ Y.melody T k' j) {j : ι} {q q' : ℕ}
-    (hq : X.Dom T (T.root, k) (j, q)) (hq' : Y.Dom T (T.root, k') (j, q')) {b : τ j}
+    (hq : X.Dom T.IsParent (T.root, k) (j, q))
+    (hq' : Y.Dom T.IsParent (T.root, k') (j, q')) {b : τ j}
     (hb : (X.word j)[q]? = some b) : (Y.word j)[q']? = some b := by
   obtain ⟨q₁, hd, hb'⟩ := mem_melody_iff_exists_dom.1
     (h j b (mem_melody_iff_exists_dom.2 ⟨q, hq, hb⟩))
@@ -170,7 +177,7 @@ theorem exists_isBisimulation_iff_mem_melody (hX : X.IsFunctional T) (hY : Y.IsF
     exact hB.mem_melody_iff hr
   · intro h
     refine ⟨_, isBisimulation_toKripkeModel (R := fun j q q' ↦
-      X.Dom T (T.root, k) (j, q) ∧ Y.Dom T (T.root, k') (j, q')) ?_ ?_ ?_,
+      X.Dom T.IsParent (T.root, k) (j, q) ∧ Y.Dom T.IsParent (T.root, k') (j, q')) ?_ ?_ ?_,
       T.root, k, k', rfl, rfl, .refl, .refl⟩
     · rintro j q q' ⟨hq, hq'⟩
       exact Option.ext fun b ↦ ⟨label_of_mem_melody hY (fun j b ↦ (h j b).1) hq hq',

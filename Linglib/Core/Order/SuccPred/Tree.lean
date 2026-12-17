@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Logic.Relation
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.List.Iterate
 public import Mathlib.Order.SuccPred.Archimedean
@@ -189,6 +190,24 @@ theorem depth_eq_depth_parent_add_one {a : α} (ha : a ≠ t.root) :
 /-- An element other than the root is not its own parent. -/
 theorem parent_ne {a : α} (ha : a ≠ t.root) : t.parent a ≠ a := fun h ↦
   ha (t.eq_root_of_iterate_eq (n := 1) one_ne_zero h)
+
+/-- `t.IsParent a b` when `a` is the parent of `b`, the root being a child of nothing. -/
+def IsParent (a b : α) : Prop := t.parent b = a ∧ b ≠ t.root
+
+instance [DecidableEq α] : DecidableRel t.IsParent := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+theorem IsParent.depth_eq {t : ParentTree α} {a b : α} (h : t.IsParent a b) :
+    t.depth b = t.depth a + 1 := by
+  rw [t.depth_eq_depth_parent_add_one h.2, h.1]
+
+/-- No element descends from itself. -/
+theorem not_transGen_isParent (a : α) : ¬ Relation.TransGen t.IsParent a a := by
+  suffices ∀ {b}, Relation.TransGen t.IsParent a b → t.depth a < t.depth b from
+    fun h ↦ (this h).false
+  intro b h
+  induction h with
+  | single h => exact h.depth_eq ▸ Nat.lt_succ_self _
+  | tail _ h ih => exact ih.trans (h.depth_eq ▸ Nat.lt_succ_self _)
 
 theorem depth_lt_card [Fintype α] (a : α) : t.depth a < Fintype.card α := by
   obtain ⟨n, hn, h⟩ := Function.exists_iterate_eq_lt_card t.parent (t.exists_iterate_eq_root a)

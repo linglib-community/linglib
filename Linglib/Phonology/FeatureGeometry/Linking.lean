@@ -341,15 +341,16 @@ theorem link_ofSpec_parent_iff {t : Option (N ⊕ F)} (ht : t ≠ none) :
 
 variable [Fintype N]
 
+omit [Fintype N] in
 /-- The slot of the representation of a specification dominates the nodes the specification
 bears. -/
 theorem dom_ofSpec_node (s : F → Option β) {c : N} (hc : c = ⊥ ∨ Bears node s c) :
-    (ofSpec node s).Dom (tiers node) (none, 0) (some (.inl c), 0) := by
+    (ofSpec node s).Dom (tiers node).IsParent (none, 0) (some (.inl c), 0) := by
   obtain ⟨n, h⟩ := (bot_le (a := c)).exists_pred_iterate
   induction n generalizing c with
   | zero =>
     obtain rfl : c = ⊥ := h
-    refine .single (AR.mem_children.2 ⟨parent_bot, Option.some_ne_none _, ?_⟩)
+    refine .single ⟨⟨parent_bot, Option.some_ne_none _⟩, ?_⟩
     have := (link_ofSpec_node_iff (node := node) (s := s) (a := ⊥)).2 (.inl rfl)
     rwa [parent_bot] at this
   | succ n ih =>
@@ -359,7 +360,7 @@ theorem dom_ofSpec_node (s : F → Option β) {c : N} (hc : c = ⊥ ∨ Bears no
     · have hb : Bears node s c := hc.resolve_left hbot
       refine (ih (.inr (hb.of_le (Order.pred_le c)))
         (by rwa [Function.iterate_succ_apply] at h)).tail
-        (AR.mem_children.2 ⟨parent_node hbot, Option.some_ne_none _, ?_⟩)
+        ⟨⟨parent_node hbot, Option.some_ne_none _⟩, ?_⟩
       have := (link_ofSpec_node_iff (node := node) (s := s) (a := c)).2 (.inr hb)
       rwa [parent_node hbot] at this
 
@@ -384,7 +385,8 @@ theorem mem_melody_ofSpec_iff :
         AR.link_fromRel.2 ⟨by simp, List.length_pos_iff.2 (word_ofSpec_node_ne_nil.2 (.inr hb)),
           by simp [tierWord, hf, hs], .inl ⟨by simp [tierParent, hc], Option.some_ne_none _⟩⟩⟩
     exact AR.mem_melody_iff_exists_dom.2
-      ⟨0, (dom_ofSpec_node s (.inr hb)).tail hchild, by simp [hword, hf, hs]⟩
+      ⟨0, (dom_ofSpec_node s (.inr hb)).tail (AR.down_isParent_iff.2 hchild),
+        by simp [hword, hf, hs]⟩
 
 /-- The representation of a specification bears a slot. -/
 theorem mem_melody_ofSpec_slot : PUnit.unit ∈ (ofSpec node s).melody (tiers node) 0 none :=

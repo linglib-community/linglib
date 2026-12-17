@@ -37,7 +37,7 @@ variable {α β : Type u} {X : AR (TwoTier α β)} {a : α} {j q : ℕ}
 def twoTier : ParentTree Tier := .ofIterate (fun _ ↦ lower) lower 1 fun _ ↦ rfl
 
 theorem dom_twoTier_upper_iff :
-    X.Dom twoTier (lower, j) (upper, q) ↔ X.Link upper lower q j := by
+    X.Dom twoTier.IsParent (lower, j) (upper, q) ↔ X.Link upper lower q j := by
   refine (dom_root_iff_exists_link (T := twoTier) (j := upper) (by decide)).trans
     ⟨fun ⟨p, hp, h⟩ ↦ ?_, fun h ↦ ⟨j, .refl, h.symm⟩⟩
   obtain rfl := (dom_root_root_iff (T := twoTier)).1 hp
@@ -51,7 +51,7 @@ theorem mem_melody_twoTier_upper_iff : a ∈ X.melody twoTier j upper ↔ X.Surf
 /-- A primitive bears its melody. -/
 theorem melody_primitive {as : List α} {b : β} : (primitive as b).melody twoTier 0 upper = as := by
   have h : ((primitive as b).word upper).zipIdx.filter
-      (fun x ↦ (primitive as b).Dom twoTier (twoTier.root, 0) (upper, x.2)) =
+      (fun x ↦ (primitive as b).Dom twoTier.IsParent (twoTier.root, 0) (upper, x.2)) =
       ((primitive as b).word upper).zipIdx :=
     List.filter_eq_self.2 fun x hx ↦ decide_eq_true (dom_twoTier_upper_iff.2
       (link_primitive.2 ⟨by simpa using List.snd_lt_of_mem_zipIdx hx, rfl⟩))

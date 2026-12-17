@@ -102,6 +102,17 @@ theorem Pos.lt_iff {v w : X.Pos} : v < w ↔ v.1 = w.1 ∧ (v.2 : ℕ) < w.2 := 
   rintro ⟨rfl : i = j, h⟩
   exact Sigma.mk_lt_mk_iff.2 h
 
+variable {X} in
+theorem Pos.mk_inj {v w : X.Pos} : ((v.1, (v.2 : ℕ)) : ι × ℕ) = (w.1, (w.2 : ℕ)) ↔ v = w := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
+  obtain ⟨i, p⟩ := v
+  obtain ⟨j, q⟩ := w
+  obtain ⟨rfl, h⟩ := Prod.mk.inj h
+  exact congrArg _ (Fin.ext h)
+
+instance [DecidableEq ι] : DecidableEq X.Pos :=
+  inferInstanceAs (DecidableEq (Σ i, Fin (X.word i).length))
+
 instance [DecidableEq ι] : DecidableLT X.Pos := fun _ _ ↦ decidable_of_iff' _ Pos.lt_iff
 
 /-- The label at a position. -/

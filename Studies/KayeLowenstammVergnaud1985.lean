@@ -335,7 +335,7 @@ variable [PartialOrder N] [OrderBot N] [PredOrder N] [DecidableEq N] [DecidableL
   [IsPredArchimedean N] [Fintype N] (node : Feature → Option N)
 
 private theorem dom_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
-    (ofPosition p).Dom ElementTheory.tiers (.skeleton, i) (.line l.element, j) ↔
+    (ofPosition p).Dom ElementTheory.tiers.IsParent (.skeleton, i) (.line l.element, j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
   constructor
   · intro h
@@ -350,7 +350,8 @@ private theorem dom_ofPosition_line_iff (p : Position) (l : Line) (i j : ℕ) :
 
 private theorem dom_ofSpec_feature_iff (hnode : ∀ l : Line, (node l.feature).isSome)
     (p : Position) (l : Line) (i j : ℕ) :
-    (ofSpec node (spec p)).Dom (FeatureGeometry.tiers node) (none, i) (some (.inr l.feature), j) ↔
+    (ofSpec node (spec p)).Dom (FeatureGeometry.tiers node).IsParent (none, i)
+        (some (.inr l.feature), j) ↔
       i = 0 ∧ j = 0 ∧ ∃ m ∈ p.melody, l.element ∈ m.elements := by
   have hword : (ofSpec node (spec p)).word (some (.inr l.feature)) =
       (spec p l.feature).toList := by

@@ -158,7 +158,8 @@ theorem not_canLengthen_of_onset_lt (hc : X.Link .syllable .segment s c)
     (hs : (moraeOf X s).Nonempty) (hm : ∀ n ∈ moraeOf X s, m < n) (hcv : c < v) :
     ¬ CanLengthen X m v := fun h ↦ by
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
-    (.mora, m) (.inl rfl) (.syllable, s) c (by simp) (.inr (.inl hc))
+    (.mora, m) .refl (.syllable, s) c (by simp)
+    (.single ⟨(by decide : MoraicTier.syllable < .segment), hc⟩)
   exact absurd (this.1 ⟨hs, hm⟩) (not_le.2 hcv)
 
 -- (68)
@@ -167,7 +168,8 @@ coda. -/
 theorem not_canLengthen_of_lt_coda (hc : X.Link .mora .segment n c) (hn : n < m) (hvc : v < c) :
     ¬ CanLengthen X m v := fun h ↦ by
   have := ((noCrossing_addLine_iff (mem_stranded.1 h.stranded).1 h.lt_length).1 h.noCrossing).2
-    (.mora, m) (.inl rfl) (.mora, n) c (by simp) (.inr hc)
+    (.mora, m) .refl (.mora, n) c (by simp)
+    (.single ⟨(by decide : MoraicTier.mora < .segment), hc⟩)
   exact absurd (this.2 ⟨rfl, hn⟩) (not_le.2 hvc)
 
 /-- A stranded mora of a syllable with an onset cannot lengthen the onset or anything before it. The

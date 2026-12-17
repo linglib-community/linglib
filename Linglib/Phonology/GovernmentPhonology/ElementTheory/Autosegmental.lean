@@ -222,10 +222,10 @@ theorem link_ofPosition_parent_iff {t : Tier} (ht : t ≠ .skeleton) :
 
 /-- The slot of a position dominates its token on each tier that has one. -/
 theorem dom_ofPosition {t : Tier} (h : p.word t ≠ []) :
-    (ofPosition p).Dom tiers (.skeleton, 0) (t, 0) := by
+    (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (t, 0) := by
   have hroot (hr : p.word .rootNode ≠ []) :
-      (ofPosition p).Dom tiers (.skeleton, 0) (.rootNode, 0) :=
-    .single (AR.mem_children.2 ⟨rfl, by decide, (link_ofPosition_parent_iff (by decide)).2 hr⟩)
+      (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (.rootNode, 0) :=
+    .single ⟨⟨rfl, by decide⟩, (link_ofPosition_parent_iff (by decide)).2 hr⟩
   cases t with
   | skeleton => exact .refl
   | rootNode => exact hroot h
@@ -234,7 +234,7 @@ theorem dom_ofPosition {t : Tier} (h : p.word t ≠ []) :
       obtain ⟨m, hm, -⟩ := Position.word_line_ne_nil_iff.1 h
       exact Position.word_rootNode_ne_nil_iff.2 (by simp [Option.mem_def.1 hm])
     exact (hroot hr).tail
-      (AR.mem_children.2 ⟨rfl, by simp, (link_ofPosition_parent_iff (by simp)).2 h⟩)
+      ⟨⟨rfl, by simp⟩, (link_ofPosition_parent_iff (by simp)).2 h⟩
 
 /-- The melody of a position on a tier is the list of its tokens on that tier. -/
 theorem melody_ofPosition (p : Position) (t : Tier) :
@@ -242,7 +242,8 @@ theorem melody_ofPosition (p : Position) (t : Tier) :
   have hlen := p.length_word_le_one t
   rcases hw : p.word t with _ | ⟨c, _ | ⟨d, l⟩⟩
   · simp [AR.melody, hw]
-  · have hd : (ofPosition p).Dom tiers (.skeleton, 0) (t, 0) := dom_ofPosition (by simp [hw])
+  · have hd : (ofPosition p).Dom tiers.IsParent (.skeleton, 0) (t, 0) :=
+      dom_ofPosition (by simp [hw])
     simp [AR.melody, hw, hd]
   · simp [hw] at hlen
 

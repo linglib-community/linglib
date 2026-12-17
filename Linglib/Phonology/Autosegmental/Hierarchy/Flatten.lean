@@ -45,33 +45,34 @@ variable {ι : Type*} {τ : ι → Type*} [Fintype ι] [DecidableEq ι] (T : Par
 
 /-- The flattening of a representation: each slot has a line to every token it dominates, and
 there is no other line. -/
-def flatten : AR τ := fromRel X.word fun i j p q ↦ i = T.root ∧ X.Dom T (T.root, p) (j, q)
+def flatten : AR τ := fromRel X.word fun i j p q ↦ i = T.root ∧ X.Dom T.IsParent (T.root, p) (j, q)
 
 @[simp] theorem word_flatten : (X.flatten T).word = X.word := rfl
 
 variable {T X}
 
 theorem link_flatten_iff : (X.flatten T).Link i j p q ↔
-    i ≠ j ∧ (i = T.root ∧ X.Dom T (T.root, p) (j, q) ∨
-      j = T.root ∧ X.Dom T (T.root, q) (i, p)) := by
+    i ≠ j ∧ (i = T.root ∧ X.Dom T.IsParent (T.root, p) (j, q) ∨
+      j = T.root ∧ X.Dom T.IsParent (T.root, q) (i, p)) := by
   rw [flatten, link_fromRel]
   refine and_congr_right fun hij ↦ ⟨fun h ↦ h.2.2, fun h ↦ ?_⟩
   rcases h with ⟨rfl, hd⟩ | ⟨rfl, hd⟩
-  · have hp := hd.lt_length_left hij
+  · have hp := hd.lt_length_left fun h ↦ hij (congrArg Prod.fst h)
     exact ⟨hp, hd.lt_length_right hp, .inl ⟨rfl, hd⟩⟩
-  · have hq := hd.lt_length_left (Ne.symm hij)
+  · have hq := hd.lt_length_left fun h ↦ hij (congrArg Prod.fst h).symm
     exact ⟨hd.lt_length_right hq, hq, .inr ⟨rfl, hd⟩⟩
 
 /-- In a flattening, a slot has a line to a token of another tier if and only if it dominates
 the token. -/
 theorem link_flatten (hj : j ≠ T.root) :
-    (X.flatten T).Link T.root j k q ↔ X.Dom T (T.root, k) (j, q) := by
+    (X.flatten T).Link T.root j k q ↔ X.Dom T.IsParent (T.root, k) (j, q) := by
   rw [link_flatten_iff]
   exact ⟨fun h ↦ h.2.elim (·.2) fun h' ↦ absurd h'.1 hj, fun h ↦ ⟨Ne.symm hj, .inl ⟨rfl, h⟩⟩⟩
 
 /-- A slot dominates in the flattening what it dominates in the representation. -/
 @[simp] theorem dom_flatten :
-    (X.flatten T).Dom (.star T.root) (T.root, k) (j, q) ↔ X.Dom T (T.root, k) (j, q) := by
+    (X.flatten T).Dom (ParentTree.star T.root).IsParent (T.root, k) (j, q) ↔
+      X.Dom T.IsParent (T.root, k) (j, q) := by
   by_cases hj : j = T.root
   · subst hj
     exact (dom_root_root_iff (T := .star T.root)).trans dom_root_root_iff.symm
@@ -91,10 +92,11 @@ theorem flatten_flatten : (X.flatten T).flatten (.star T.root) = X.flatten T :=
   AR.ext rfl fun i j p q ↦ by
     simp only [link_flatten_iff, ParentTree.star_root, dom_flatten]
 
+omit [Fintype ι] in
 /-- What a slot dominates on a tier is the composite of the lines on the way down to it, so in a
 functional representation that obeys the No-Crossing Constraint it is a chain. -/
 theorem IsFunctional.isChain_dom (hf : X.IsFunctional T) (h : X.NoCrossing) (j : ι) :
-    IsChain (· ≤ ·) {(k, q) : ℕ × ℕ | X.Dom T (T.root, k) (j, q)} := by
+    IsChain (· ≤ ·) {(k, q) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (j, q)} := by
   obtain ⟨n, hn⟩ := T.exists_iterate_eq_root j
   induction n generalizing j with
   | zero =>
@@ -106,8 +108,8 @@ theorem IsFunctional.isChain_dom (hf : X.IsFunctional T) (h : X.NoCrossing) (j :
   | succ n ih =>
     by_cases hj : j = T.root
     · exact hj ▸ ih _ (T.iterate_root n)
-    · have hcomp : {(k, q) : ℕ × ℕ | X.Dom T (T.root, k) (j, q)} =
-          SetRel.comp {(k, p) : ℕ × ℕ | X.Dom T (T.root, k) (T.parent j, p)}
+    · have hcomp : {(k, q) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (j, q)} =
+          SetRel.comp {(k, p) : ℕ × ℕ | X.Dom T.IsParent (T.root, k) (T.parent j, p)}
             (X.lines (T.parent j) j) := Set.ext fun ⟨_, _⟩ ↦ dom_root_iff_exists_link hj
       rw [hcomp]
       exact (ih _ hn).relComp (h _ _) (.inr fun _ _ _ hl hl' ↦ hf hj hl hl')
@@ -129,10 +131,11 @@ theorem NoCrossing.flatten (h : X.NoCrossing) (hf : X.IsFunctional T) :
 
 variable (T X)
 
-theorem dom_root_mul : (X * Y).Dom T (T.root, k) (j, q) ↔
-    k < (X.word T.root).length ∧ X.Dom T (T.root, k) (j, q) ∨
+omit [Fintype ι] [DecidableEq ι] in
+theorem dom_root_mul : (X * Y).Dom T.IsParent (T.root, k) (j, q) ↔
+    k < (X.word T.root).length ∧ X.Dom T.IsParent (T.root, k) (j, q) ∨
       (X.word T.root).length ≤ k ∧ (X.word j).length ≤ q ∧
-        Y.Dom T (T.root, k - (X.word T.root).length) (j, q - (X.word j).length) := by
+        Y.Dom T.IsParent (T.root, k - (X.word T.root).length) (j, q - (X.word j).length) := by
   by_cases hk : k < (X.word T.root).length
   · simp [hk, dom_mul_left X Y (v := (T.root, k)) hk]
   · obtain ⟨k', rfl⟩ := Nat.exists_eq_add_of_le (not_lt.1 hk)
@@ -152,8 +155,8 @@ theorem flatten_mul : (X * Y).flatten T = X.flatten T * Y.flatten T := by
     · exact .inl ⟨hij, .inr ⟨rfl, hd⟩⟩
     · exact .inr ⟨hp, hq, hij, .inr ⟨rfl, hd⟩⟩
   · rintro (⟨hij, ⟨rfl, hd⟩ | ⟨rfl, hd⟩⟩ | ⟨hp, hq, hij, ⟨rfl, hd⟩ | ⟨rfl, hd⟩⟩)
-    · exact ⟨hij, .inl ⟨rfl, .inl ⟨hd.lt_length_left hij, hd⟩⟩⟩
-    · exact ⟨hij, .inr ⟨rfl, .inl ⟨hd.lt_length_left (Ne.symm hij), hd⟩⟩⟩
+    · exact ⟨hij, .inl ⟨rfl, .inl ⟨hd.lt_length_left fun h ↦ hij (congrArg Prod.fst h), hd⟩⟩⟩
+    · exact ⟨hij, .inr ⟨rfl, .inl ⟨hd.lt_length_left fun h ↦ hij (congrArg Prod.fst h).symm, hd⟩⟩⟩
     · exact ⟨hij, .inl ⟨rfl, .inr ⟨hp, hq, hd⟩⟩⟩
     · exact ⟨hij, .inr ⟨rfl, .inr ⟨hq, hp, hd⟩⟩⟩
 
