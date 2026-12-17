@@ -39,10 +39,16 @@ def load_papers():
     papers = {}
     for path in glob.glob(os.path.join(EXAMPLES, "*.json")):
         rows = json.load(open(path, encoding="utf-8"))
+        inferences = []
         if isinstance(rows, dict):
+            inferences = rows.get("inferences", [])
             rows = rows["examples"]
         info = dict(ids=set(), keys=set(), dupkeys=set(), vals=collections.defaultdict(set),
                     readings=set(), judgments=set(), bibkeys=set())
+        for r in inferences:
+            for src in (r.get("source"), r.get("reportedIn")):
+                if isinstance(src, dict) and src.get("bibkey"):
+                    info["bibkeys"].add(src["bibkey"])
         for r in rows:
             info["ids"].add(r.get("id"))
             info["judgments"].add(r.get("judgment"))

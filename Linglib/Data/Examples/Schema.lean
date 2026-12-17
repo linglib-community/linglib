@@ -67,10 +67,7 @@ of `Data/Wordlist/`.
 
 ## TODO
 
-* 103 rows in 25 papers with `discourseSegments` do not have their concatenation as `primaryText`.
-  Most of those of `BadeEtAl2022`, `DenicEtAl2021` and `SableMeyerMascarenhas2022` are inferences
-  from premises to a conclusion, the shape of an `InferenceJudgment` of
-  `Data/Examples/Inference.lean`.
+* 66 rows in 24 papers with `discourseSegments` do not have their concatenation as `primaryText`.
 
 ## References
 

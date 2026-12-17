@@ -753,14 +753,29 @@ def emit_inferences(rows: list, author_year_lower: str, where: str,
                     author_year: str | None = None) -> str:
     """The inference judgments of a paper, each a definition, and their list. With `author_year`,
     which a file that declares an index passes, also the finite type of them, as the index gives
-    for the examples: a study names and compares inference judgments by its constructors."""
+    for the examples: a study names and compares inference judgments by its constructors. The
+    keys `reportedIn`, `method`, `context`, `paperFeatures`, `comment` and `verified` are the
+    source's record, validated and not emitted."""
     out, names = [], []
     for i, row in enumerate(rows):
         w = f"{where}: inferences[{i}]"
         extra = set(row) - {"id", "source", "language", "premises", "hypothesis", "label",
-                            "comment", "verified"}
+                            "reportedIn", "method", "context", "paperFeatures", "comment",
+                            "verified"}
         if extra:
             raise ValueError(f"{w}: unknown keys {sorted(extra)}")
+        if row.get("reportedIn") is not None:
+            emit_source_ref(row["reportedIn"], f"{w}.reportedIn")
+        if row.get("method", "unclassified") not in METHODS + ("unclassified",):
+            raise ValueError(f"{w}: method {row['method']!r}; expected one of "
+                             f"{', '.join(METHODS)} or unclassified")
+        if row.get("verified", "page-image") not in VERIFIED:
+            raise ValueError(f"{w}: verified {row['verified']!r}; expected one of "
+                             f"{sorted(VERIFIED)}")
+        for key in ("context", "comment"):
+            if not isinstance(row.get(key, ""), str):
+                raise ValueError(f"{w}.{key}: expected a string")
+        emit_string_pair_list(row.get("paperFeatures", []), f"{w}.paperFeatures")
         if not (isinstance(row.get("premises"), list) and row["premises"]
                 and all(isinstance(p, str) and p for p in row["premises"])):
             raise ValueError(f"{w}: `premises` is a non-empty array of sentences")

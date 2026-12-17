@@ -386,6 +386,8 @@ aimed at. Known gaps:
   but the export writes every feature into the custom JSON column `Paper_Features`. Whether the
   declared ones fit CLDF's `ParameterTable` and `CodeTable` for values attached to an example
   is to be checked against the specification before anything is written.
+- **Inference judgments in the CLDF export.** The export reads a file's `examples` and not its
+  `inferences`, for which the CLDF examples component has no column.
 - **Adoption of typed features.** Most data files predate them and their studies read closed
   columns through `parse?` tables; a column is declared when its study is next audited.
 
@@ -405,7 +407,12 @@ labels of natural language inference data.
 | `premises` | array of strings | one or more sentences |
 | `hypothesis` | string | the sentence judged against them |
 | `label` | `entailment`, `neutral`, `contradiction` or `nonEntailment` | `nonEntailment` where the source denies that the hypothesis follows and says no more |
-| `comment`, `verified` | optional | the source's record, as for an example |
+| `reportedIn`, `method`, `context`, `paperFeatures`, `comment`, `verified` | optional | the source's record, with the keys' meanings for an example; validated and not emitted |
+
+The label is the source's statement of whether the hypothesis follows, not the answer its
+participants give: an illusory inference that most accept and the source calls fallacious is
+`nonEntailment`, with the rate of acceptance in `paperFeatures`. A premise printed with optional
+words, as `saw (some/any) birds`, is one row for each sentence.
 
 A row is one direction, so an equivalence a source prints is two rows with one `paperLabel`. The
 generator writes each row as an `InferenceJudgment` (`Inference.lean`) and their list as
