@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Concept
 public import Linglib.Phonology.Segmental.Basic
 
 /-!
@@ -11,27 +12,23 @@ features, so that /p t k/ are the voiceless stops of English and not of Persian,
 as well. The natural class of a feature matrix `d` in an inventory `I` is the set of the
 segments of `I` that include `d`.
 
-What the segments of a set share is the feature values they all have, which Albright and
-Hayes's minimal generalization reduces two differing segments to, and the segments with those
-values are the smallest natural class containing the set. A set is a natural class exactly when
-it is that smallest class, which makes the property decidable, and two natural classes meet in
-a natural class. Ordered by inclusion, the natural classes form Broe's lattice of
-representations.
+The natural classes of an inventory are the extents, in the sense of formal concept analysis, of
+the relation between its segments and the feature values they bear. A set of segments is
+therefore a natural class exactly when it has every segment of the inventory that bears all the
+values its members share, and two natural classes meet in a natural class. Ordered by inclusion,
+the natural classes form Broe's lattice of representations.
 
 ## Main definitions
 
-* `extent A I`: the segments of `I` that have every feature value in `A`.
-* `sharedSpecs S`: the feature values that every segment of `S` has.
+* `Segment.Bears x p`: the segment `x` has the feature value `p`.
 * `naturalClass d I`: the segments of `I` that include the matrix `d`.
-* `IsNaturalClass I S`: `S` is `extent A I` for some set `A` of feature values.
+* `IsNaturalClass I S`: `S` is an extent of the relation `Segment.Bears` on `I`.
 
 ## Main results
 
-* `subset_extent_iff`: `S ⊆ extent A I` exactly when `S ⊆ I` and `A ⊆ sharedSpecs S`.
-* `isNaturalClass_iff`: `S` is a natural class of `I` exactly when
-  `extent (sharedSpecs S) I = S`.
+* `isNaturalClass_iff`: `S ⊆ I` is a natural class of `I` exactly when it has every segment of
+  `I` that bears the feature values common to `S`.
 * `IsNaturalClass.inter`: two natural classes meet in a natural class.
-* `sharedSpecs_pair`: what two segments share is the feature values of their meet.
 * `isNaturalClass_pair_iff`: two segments are a natural class exactly when they are the natural
   class of their meet.
 * `naturalClass_setFeature_inf`: the meet of two such segments, with a feature on which they
@@ -39,16 +36,12 @@ representations.
 
 ## Implementation notes
 
-The theory is that of formal concept analysis for the relation of a segment to the feature
-values it has: `extent` and `sharedSpecs` form an antitone Galois connection between sets of
-segments and sets of feature values. A set with both values of a feature is the set of values
-of no feature matrix and no segment has it, so the empty set is a natural class, the bottom of
-the lattice, and what the empty set shares is every feature value.
+No segment bears both values of a feature, so the empty set is a natural class, the bottom of the
+lattice.
 
 ## References
 
 * [hayes-2009]
-* [albright-hayes-2003]
 * [broe-1993]
 -/
 
@@ -56,74 +49,24 @@ the lattice, and what the empty set shares is every feature value.
 
 namespace Phonology
 
-variable {I J S T : Finset Segment} {A B : Finset (Feature × Bool)} {d x : Segment}
-  {f : Feature} {v : Bool}
+open Order
 
-/-! ### The Galois connection -/
+variable {I S T : Finset Segment} {d x y : Segment} {f : Feature} {v : Bool}
 
-/-- The segments of an inventory that have every feature value in a set. -/
-def extent (A : Finset (Feature × Bool)) (I : Finset Segment) : Finset Segment :=
-  I.filter fun x ↦ ∀ p ∈ A, x p.1 = some p.2
+/-- A segment bears a feature value when it is specified for the feature with that value. -/
+def Segment.Bears (x : Segment) (p : Feature × Bool) : Prop := x p.1 = some p.2
 
-@[simp] theorem mem_extent : x ∈ extent A I ↔ x ∈ I ∧ A ⊆ x.specs := by
-  rw [extent, Finset.mem_filter, Segment.subset_specs_iff]
+instance (x : Segment) (p : Feature × Bool) : Decidable (x.Bears p) :=
+  inferInstanceAs (Decidable (x p.1 = some p.2))
 
-theorem extent_subset (A : Finset (Feature × Bool)) (I : Finset Segment) : extent A I ⊆ I :=
-  Finset.filter_subset _ _
+theorem Segment.le_iff_forall_bears : d ≤ x ↔ ∀ p, d.Bears p → x.Bears p :=
+  le_def.trans (Prod.forall (p := fun p ↦ d.Bears p → x.Bears p)).symm
 
-@[simp] theorem extent_empty (I : Finset Segment) : extent ∅ I = I :=
-  Finset.filter_true_of_mem fun _ _ ↦ by simp
+theorem Segment.bears_inf_iff {p : Feature × Bool} :
+    (x ⊓ y).Bears p ↔ x.Bears p ∧ y.Bears p := by
+  simpa [Bears, specs] using Finset.ext_iff.1 (specs_inf x y) p
 
-theorem extent_anti (I : Finset Segment) : Antitone (extent · I) := fun _ _ h _ hx ↦
-  mem_extent.2 ⟨(mem_extent.1 hx).1, h.trans (mem_extent.1 hx).2⟩
-
-theorem extent_union (A B : Finset (Feature × Bool)) (I : Finset Segment) :
-    extent (A ∪ B) I = extent A I ∩ extent B I := by
-  ext x
-  simp only [mem_extent, Finset.mem_inter, Finset.union_subset_iff]
-  tauto
-
-/-- What the segments of a set share: the feature values they all have. -/
-def sharedSpecs (S : Finset Segment) : Finset (Feature × Bool) :=
-  Finset.univ.filter fun p ↦ ∀ x ∈ S, x p.1 = some p.2
-
-@[simp] theorem mem_sharedSpecs : (f, v) ∈ sharedSpecs S ↔ ∀ x ∈ S, x f = some v := by
-  simp [sharedSpecs]
-
-/-- A set of feature values is among what a set shares exactly when each member has it. -/
-theorem subset_sharedSpecs_iff : A ⊆ sharedSpecs S ↔ ∀ x ∈ S, A ⊆ x.specs := by
-  simp only [Finset.subset_iff, Prod.forall, mem_sharedSpecs, Segment.mem_specs]
-  exact ⟨fun h x hx f v hd ↦ h f v hd x hx, fun h f v hd x hx ↦ h x hx f v hd⟩
-
-/-- A set of segments has a set of feature values exactly when it lies in the inventory and
-its members share them. -/
-theorem subset_extent_iff : S ⊆ extent A I ↔ S ⊆ I ∧ A ⊆ sharedSpecs S := by
-  simp only [Finset.subset_iff (s₁ := S), mem_extent, forall_and, subset_sharedSpecs_iff]
-
-@[simp] theorem sharedSpecs_singleton (x : Segment) : sharedSpecs {x} = x.specs := by
-  ext ⟨f, v⟩; simp
-
-theorem sharedSpecs_union (S T : Finset Segment) :
-    sharedSpecs (S ∪ T) = sharedSpecs S ∩ sharedSpecs T := by
-  ext ⟨f, v⟩
-  simp only [mem_sharedSpecs, Finset.mem_union, Finset.mem_inter]
-  exact ⟨fun h ↦ ⟨fun x hx ↦ h x (.inl hx), fun x hx ↦ h x (.inr hx)⟩,
-    fun h x hx ↦ hx.elim (h.1 x) (h.2 x)⟩
-
-/-- What two segments share is the feature values of their meet. -/
-theorem sharedSpecs_pair (x y : Segment) : sharedSpecs {x, y} = (x ⊓ y).specs := by
-  rw [Finset.insert_eq, sharedSpecs_union, sharedSpecs_singleton, sharedSpecs_singleton,
-    Segment.specs_inf]
-
-theorem subset_extent_sharedSpecs (hS : S ⊆ I) : S ⊆ extent (sharedSpecs S) I :=
-  subset_extent_iff.2 ⟨hS, subset_rfl⟩
-
-/-- The segments with what a set shares are the smallest such class containing the set. -/
-theorem extent_sharedSpecs_subset_iff (hS : S ⊆ I) :
-    extent (sharedSpecs S) I ⊆ extent A I ↔ S ⊆ extent A I :=
-  ⟨(subset_extent_sharedSpecs hS).trans, fun h ↦ extent_anti I (subset_extent_iff.1 h).2⟩
-
-/-! ### Natural classes -/
+/-! ### The natural class of a matrix -/
 
 /-- The natural class of a feature matrix `d` in an inventory `I` is the complete set of
 segments of `I` that include `d`. -/
@@ -132,20 +75,11 @@ def naturalClass (d : Segment) (I : Finset Segment) : Finset Segment := I.filter
 @[simp] theorem mem_naturalClass : x ∈ naturalClass d I ↔ x ∈ I ∧ d ≤ x :=
   Finset.mem_filter
 
-theorem naturalClass_eq_extent (d : Segment) (I : Finset Segment) :
-    naturalClass d I = extent d.specs I := by
-  ext x; rw [mem_naturalClass, mem_extent, Segment.le_iff_specs_subset]
-
 theorem naturalClass_subset (d : Segment) (I : Finset Segment) : naturalClass d I ⊆ I :=
   Finset.filter_subset _ _
 
 theorem naturalClass_mono (d : Segment) : Monotone (naturalClass d) :=
   fun _ _ h ↦ Finset.filter_subset_filter _ h
-
-/-- A set lies in the natural class of `d` exactly when it lies in the inventory and its
-members share the values of `d`. -/
-theorem subset_naturalClass_iff : S ⊆ naturalClass d I ↔ S ⊆ I ∧ d.specs ⊆ sharedSpecs S := by
-  rw [naturalClass_eq_extent, subset_extent_iff]
 
 /-- The natural class of a matrix with one more value is the part of the natural class of the
 rest that has that value. -/
@@ -155,16 +89,10 @@ theorem naturalClass_setFeature (h : d f = none) (v : Bool) (I : Finset Segment)
   simp only [mem_naturalClass, Finset.mem_filter, Segment.setFeature_le_iff h]
   tauto
 
-/-- The natural class of the meet of two segments is the set of segments with what the two
-share. -/
-theorem naturalClass_inf (x y : Segment) (I : Finset Segment) :
-    naturalClass (x ⊓ y) I = extent (sharedSpecs {x, y}) I := by
-  rw [naturalClass_eq_extent, sharedSpecs_pair]
-
 /-- When two segments are the natural class of their meet and differ on a feature, setting that
 feature on the meet leaves the one with that value: the archisegment of an alternation, with
 the alternating feature supplied, picks out one alternant. -/
-theorem naturalClass_setFeature_inf {x y : Segment} (h : naturalClass (x ⊓ y) I = {x, y})
+theorem naturalClass_setFeature_inf (h : naturalClass (x ⊓ y) I = {x, y})
     (hx : x f = some v) (hy : y f = some !v) :
     naturalClass ((x ⊓ y).setFeature f v) I = {x} := by
   have hne : x f ≠ y f := by rw [hx, hy]; cases v <;> decide
@@ -172,42 +100,53 @@ theorem naturalClass_setFeature_inf {x y : Segment} (h : naturalClass (x ⊓ y) 
     ite_eq_left hx, Finset.filter_singleton, ite_eq_right (by rw [hy]; cases v <;> decide)]
   rfl
 
+/-! ### Natural classes -/
+
 /-- A set of segments is a natural class of the inventory `I` when it is the complete set of
-segments of `I` that have some set of feature values. -/
-def IsNaturalClass (I S : Finset Segment) : Prop := ∃ A, extent A I = S
+segments of `I` that bear some set of feature values. -/
+def IsNaturalClass (I S : Finset Segment) : Prop :=
+  S ⊆ I ∧ IsExtent (fun x : I ↦ (x : Segment).Bears) {x | (x : Segment) ∈ S}
 
-theorem IsNaturalClass.subset (h : IsNaturalClass I S) : S ⊆ I := by
-  obtain ⟨A, rfl⟩ := h; exact extent_subset A I
+theorem IsNaturalClass.subset (h : IsNaturalClass I S) : S ⊆ I := h.1
 
-theorem isNaturalClass_naturalClass (d : Segment) (I : Finset Segment) :
-    IsNaturalClass I (naturalClass d I) :=
-  ⟨d.specs, (naturalClass_eq_extent d I).symm⟩
-
-theorem isNaturalClass_self (I : Finset Segment) : IsNaturalClass I I := ⟨∅, extent_empty I⟩
-
-/-- A set is a natural class exactly when it is the set of segments with what its members
-share. -/
-theorem isNaturalClass_iff : IsNaturalClass I S ↔ extent (sharedSpecs S) I = S := by
-  refine ⟨?_, fun h ↦ ⟨_, h⟩⟩
-  rintro ⟨A, rfl⟩
-  have hI := extent_subset A I
-  exact ((extent_sharedSpecs_subset_iff hI).2 subset_rfl).antisymm (subset_extent_sharedSpecs hI)
+/-- A set is a natural class exactly when it has every segment of the inventory that bears the
+feature values common to its members. -/
+theorem isNaturalClass_iff : IsNaturalClass I S ↔
+    S ⊆ I ∧ ∀ z ∈ I, (∀ p, (∀ x ∈ S, x.Bears p) → z.Bears p) → z ∈ S := by
+  refine and_congr_right fun hS ↦ isExtent_iff_lowerPolar_upperPolar_subset.trans ?_
+  refine Subtype.forall.trans <| forall₂_congr fun z hz ↦ imp_congr_left ?_
+  exact forall_congr' fun p ↦ imp_congr_left
+    ⟨fun h x hx ↦ h (a := ⟨x, hS hx⟩) hx, fun h x hx ↦ h x hx⟩
 
 instance (I S : Finset Segment) : Decidable (IsNaturalClass I S) :=
   decidable_of_iff _ isNaturalClass_iff.symm
 
+theorem isNaturalClass_naturalClass (d : Segment) (I : Finset Segment) :
+    IsNaturalClass I (naturalClass d I) :=
+  isNaturalClass_iff.2 ⟨naturalClass_subset d I, fun _ hz h ↦ mem_naturalClass.2
+    ⟨hz, Segment.le_iff_forall_bears.2 fun p hp ↦
+      h p fun _ hx ↦ Segment.le_iff_forall_bears.1 (mem_naturalClass.1 hx).2 p hp⟩⟩
+
+theorem isNaturalClass_self (I : Finset Segment) : IsNaturalClass I I :=
+  isNaturalClass_iff.2 ⟨subset_rfl, fun _ hz _ ↦ hz⟩
+
+/-- Two natural classes meet in a natural class. -/
+theorem IsNaturalClass.inter (hS : IsNaturalClass I S) (hT : IsNaturalClass I T) :
+    IsNaturalClass I (S ∩ T) :=
+  ⟨Finset.inter_subset_left.trans hS.1, by simpa [Set.ofPred_and] using hS.2.inter hT.2⟩
+
 /-- Two segments of an inventory are a natural class of it exactly when they are the natural
 class of their meet: an archisegment stands for its two alternants when no third segment has
 what the two share. -/
-theorem isNaturalClass_pair_iff {x y : Segment} :
+theorem isNaturalClass_pair_iff :
     IsNaturalClass I {x, y} ↔ naturalClass (x ⊓ y) I = {x, y} := by
-  rw [isNaturalClass_iff, naturalClass_inf]
-
-/-- Two natural classes meet in a natural class, that of their feature values together. -/
-theorem IsNaturalClass.inter (hS : IsNaturalClass I S) (hT : IsNaturalClass I T) :
-    IsNaturalClass I (S ∩ T) := by
-  obtain ⟨A, rfl⟩ := hS
-  obtain ⟨B, rfl⟩ := hT
-  exact ⟨A ∪ B, extent_union A B I⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ isNaturalClass_naturalClass _ I⟩
+  refine Finset.Subset.antisymm (fun z hz ↦ ?_) fun z hz ↦ mem_naturalClass.2 ⟨h.1 hz, ?_⟩
+  · rw [mem_naturalClass, Segment.le_iff_forall_bears] at hz
+    exact (isNaturalClass_iff.1 h).2 z hz.1 fun p hp ↦
+      hz.2 p (Segment.bears_inf_iff.2 (by simpa using hp))
+  · rcases Finset.mem_insert.1 hz with rfl | hz
+    · exact inf_le_left
+    · exact Finset.mem_singleton.1 hz ▸ inf_le_right
 
 end Phonology
