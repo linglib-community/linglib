@@ -5,25 +5,21 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.DirectionPattern
-public import Linglib.Syntax.WordOrder.Projectivity
-public import Linglib.Syntax.WordOrder.ArcLength
+public import Linglib.Syntax.WordOrder.TreeletOrder
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.UniformOn
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Order.CountableDenseLinearOrder
-import Mathlib.Data.Fintype.Sort
+import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Linearizations of a dependency tree
 
 A linearization of a digraph `G` of dependencies orders its words so that every phrase is
 unbroken. Each head then precedes or follows each of its dependents. Conversely, on a branching
-every choice of these directions is realized by some projective order: a word without dependents
-can be put next to its head, on either side, and breaks no phrase.
+every choice of these directions is realized by some projective order: order each head with its
+dependents as the directions require, the dependents on one side in any order, and the orders of
+these treelets determine one of the sentence.
 
 Random linearization takes a direction pattern to the uniform law on the projective orders that
 realize it. It is a Markov kernel, and a law of the directions composed with it is a law of the
@@ -48,13 +44,13 @@ each dependency independently, or keep the observed directions, and then lineari
 
 ## Implementation notes
 
-The realizing order is built as an injection into the rationals, by induction on the arcs, so that
-a word can be placed between two others without renumbering. Directions are drawn for all pairs of
+Directions are drawn for all pairs of
 words, and only those of the arcs matter.
 
 ## References
 
 * [jing-blasi-bickel-2022]
+* [kuhlmann-2007]
 * [kuhlmann-nivre-2006]
 -/
 
@@ -66,182 +62,30 @@ namespace WordOrder
 
 variable {V : Type*} {G : Digraph V}
 
-/-- Positions `f` at which every yield is unbroken and every arc has the direction `d` gives it. -/
-private structure IsPlacement (G : Digraph V) (d : DirectionPattern V) (f : V → ℚ) : Prop where
-  injective : Injective f
-  mem_of_between {u x y z : V} : G.Reachable u x → G.Reachable u y → f x < f z → f z < f y →
-    G.Reachable u z
-  direction {v w : V} : G.Adj v w → HeadDirection.ofLT (f v) (f w) = d (v, w)
-
-private theorem exists_near [Finite V] (f : V → ℚ) (v : V) (s : HeadDirection) :
-    ∃ t, HeadDirection.ofLT (f v) t = s ∧ (∀ z, t ≠ f z) ∧
-      ∀ z, f z ≠ f v → (f z < t ↔ f z < f v) := by
-  classical
-  have := Fintype.ofFinite V
-  cases s
-  · obtain ⟨t, h₁, h₂⟩ := Order.exists_between_finsets
-      ((Finset.univ.image f).filter (· ≤ f v)) ((Finset.univ.image f).filter (f v < ·))
-      (fun x hx y hy ↦ (Finset.mem_filter.1 hx).2.trans_lt (Finset.mem_filter.1 hy).2)
-    simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, and_imp,
-      forall_exists_index, forall_apply_eq_imp_iff] at h₁ h₂
-    refine ⟨t, HeadDirection.ofLT_eq_headInitial.2 (h₁ v le_rfl), fun z h ↦ ?_, fun z hz ↦ ?_⟩
-    · rcases le_or_gt (f z) (f v) with h' | h'
-      exacts [(h₁ z h').ne' h, (h₂ z h').ne h]
-    · rcases lt_or_gt_of_ne hz with h' | h'
-      exacts [iff_of_true (h₁ z h'.le) h', iff_of_false (h₂ z h').not_gt h'.not_gt]
-  · obtain ⟨t, h₁, h₂⟩ := Order.exists_between_finsets
-      ((Finset.univ.image f).filter (· < f v)) ((Finset.univ.image f).filter (f v ≤ ·))
-      (fun x hx y hy ↦ (Finset.mem_filter.1 hx).2.trans_le (Finset.mem_filter.1 hy).2)
-    simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, and_imp,
-      forall_exists_index, forall_apply_eq_imp_iff] at h₁ h₂
-    refine ⟨t, HeadDirection.ofLT_eq_headFinal.2 (h₂ v le_rfl).not_gt, fun z h ↦ ?_, fun z hz ↦ ?_⟩
-    · rcases lt_or_ge (f z) (f v) with h' | h'
-      exacts [(h₁ z h').ne' h, (h₂ z h').ne h]
-    · rcases lt_or_gt_of_ne hz with h' | h'
-      exacts [iff_of_true (h₁ z h') h', iff_of_false (h₂ z h'.le).not_gt h'.not_gt]
-
-/-- A branching without its arcs into `w`. -/
-private def prune (G : Digraph V) (w : V) : Digraph V := ⟨fun a b ↦ G.Adj a b ∧ b ≠ w⟩
-
-private theorem reachable_prune {w a b : V} (h : (prune G w).Reachable a b) : G.Reachable a b :=
-  ReflTransGen.mono (fun _ _ h ↦ h.1) _ _ h
-
-private theorem reachable_prune_of_leaf (hG : G.IsBranching) {v w : V} (hvw : G.Adj v w)
-    (hw : ∀ x, ¬ G.Adj w x) {u x : V} (h : G.Reachable u x) (hu : u ≠ w) :
-    (x ≠ w → (prune G w).Reachable u x) ∧ (x = w → (prune G w).Reachable u v) := by
-  induction h with
-  | refl => exact ⟨fun _ ↦ .refl, fun h ↦ absurd h hu⟩
-  | @tail b c _ hbc ih =>
-    have hb : b ≠ w := fun h ↦ hw c (h ▸ hbc)
-    refine ⟨fun hc ↦ (ih.1 hb).tail ⟨hbc, hc⟩, fun hc ↦ ?_⟩
-    rw [← hG.leftUnique_adj (hc ▸ hbc) hvw]
-    exact ih.1 hb
-
-private theorem IsPlacement.update [DecidableEq V] (hG : G.IsBranching) {d : DirectionPattern V}
-    {f : V → ℚ} {v w : V} (hvw : G.Adj v w) (hw : ∀ x, ¬ G.Adj w x)
-    (hf : IsPlacement (prune G w) d f) {t : ℚ} (hs : HeadDirection.ofLT (f v) t = d (v, w))
-    (ht : ∀ z, t ≠ f z) (hn : ∀ z, f z ≠ f v → (f z < t ↔ f z < f v)) :
-    IsPlacement G d (update f w t) where
-  injective a b h := by
-    by_cases ha : a = w <;> by_cases hb : b = w
-    · rw [ha, hb]
-    · subst ha; rw [update_self, update_of_ne hb] at h; exact absurd h (ht b)
-    · subst hb; rw [update_self, update_of_ne ha] at h; exact absurd h.symm (ht a)
-    · rw [update_of_ne ha, update_of_ne hb] at h; exact hf.injective h
-  mem_of_between {u x y z} hx hy hxz hzy := by
-    by_cases hu : u = w
-    · subst hu
-      have key : ∀ {x}, G.Reachable u x → x = u := fun h ↦
-        ((ReflTransGen.cases_head h).resolve_right fun ⟨c, hc, _⟩ ↦ hw c hc).symm
-      rw [key hx, key hy] at *
-      exact absurd (hxz.trans hzy) (lt_irrefl _)
-    have hx' := reachable_prune_of_leaf hG hvw hw hx hu
-    have hy' := reachable_prune_of_leaf hG hvw hw hy hu
-    have hne : v ≠ w := hG.ne_of_adj hvw
-    -- it is enough to reach the head of the added word when `z` is that head or the word itself
-    by_cases hz : z = v ∨ z = w
-    · suffices h : (prune G w).Reachable u v by
-        rcases hz with rfl | rfl
-        exacts [reachable_prune h, (reachable_prune h).tail hvw]
-      by_cases hxw : x = w
-      · exact hx'.2 hxw
-      by_cases hyw : y = w
-      · exact hy'.2 hyw
-      by_cases hxv : x = v
-      · exact hxv ▸ hx'.1 hxw
-      by_cases hyv : y = v
-      · exact hyv ▸ hy'.1 hyw
-      rw [update_of_ne hxw] at hxz
-      rw [update_of_ne hyw] at hzy
-      refine hf.mem_of_between (hx'.1 hxw) (hy'.1 hyw) ?_ ?_
-      · rcases hz with rfl | rfl
-        · rwa [update_of_ne hne] at hxz
-        · rw [update_self] at hxz
-          exact (hn x (hf.injective.ne hxv)).1 hxz
-      · rcases hz with rfl | rfl
-        · rwa [update_of_ne hne] at hzy
-        · rw [update_self] at hzy
-          refine (lt_or_gt_of_ne (hf.injective.ne hyv)).resolve_left fun h ↦ ?_
-          exact hzy.not_gt ((hn y (hf.injective.ne hyv)).2 h)
-    · push Not at hz
-      have hzv := hn z (hf.injective.ne hz.1)
-      rw [update_of_ne hz.2] at hxz hzy
-      refine reachable_prune (hf.mem_of_between (x := if x = w then v else x)
-        (y := if y = w then v else y) ?_ ?_ ?_ ?_)
-      · split_ifs with h
-        exacts [hx'.2 h, hx'.1 h]
-      · split_ifs with h
-        exacts [hy'.2 h, hy'.1 h]
-      · split_ifs with h
-        · subst h
-          rw [update_self] at hxz
-          exact (lt_or_gt_of_ne (hf.injective.ne hz.1)).resolve_left
-            fun h ↦ hxz.not_gt (hzv.2 h)
-        · rwa [update_of_ne h] at hxz
-      · split_ifs with h
-        · subst h
-          rw [update_self] at hzy
-          exact hzv.1 hzy
-        · rwa [update_of_ne h] at hzy
-  direction {a b} hab := by
-    have ha : a ≠ w := fun h ↦ hw b (h ▸ hab)
-    rw [update_of_ne ha]
-    by_cases hb : b = w
-    · subst hb
-      rw [update_self, hG.leftUnique_adj hab hvw, hs]
-    · rw [update_of_ne hb]
-      exact hf.direction ⟨hab, hb⟩
-
-private theorem exists_isPlacement [Finite V] (hG : G.IsBranching) (d : DirectionPattern V) :
-    ∃ f, IsPlacement G d f := by
-  classical
-  induction hS : {p : V × V | G.Adj p.1 p.2} using WellFoundedLT.induction generalizing G with
-  | _ S ih =>
-  by_cases h : ∃ v w, G.Adj v w
-  · obtain ⟨v₀, w₀, h₀⟩ := h
-    obtain ⟨w, ⟨v, hvw⟩, hw⟩ := hG.wellFounded_flip_transGen.has_min {w | ∃ v, G.Adj v w}
-      ⟨w₀, v₀, h₀⟩
-    have hw : ∀ x, ¬ G.Adj w x := fun x hx ↦ hw x ⟨w, hx⟩ (.single hx)
-    have hG' : (prune G w).IsBranching :=
-      ⟨fun _ _ h h' ↦ hG.not_reachable_of_adj h.1 (reachable_prune h'),
-        fun _ _ _ h h' ↦ hG.leftUnique_adj h.1 h'.1⟩
-    obtain ⟨f, hf⟩ := ih {p | (prune G w).Adj p.1 p.2}
-      (hS ▸ ⟨fun _ h ↦ h.1, fun h ↦ (h (show (v, w) ∈ _ from hvw)).2 rfl⟩) hG' rfl
-    obtain ⟨t, hs, ht, hn⟩ := exists_near f v (d (v, w))
-    exact ⟨_, hf.update hG hvw hw hs ht hn⟩
-  · push Not at h
-    have := Fintype.ofFinite V
-    have key : ∀ {u x}, G.Reachable u x → x = u := fun h' ↦
-      ((ReflTransGen.cases_head h').resolve_right fun ⟨c, hc, _⟩ ↦ h _ c hc).symm
-    refine ⟨fun v ↦ (Fintype.equivFin V v : ℕ), ⟨fun a b hab ↦ ?_, fun hx hy hxz hzy ↦ ?_,
-      fun hab ↦ absurd hab (h _ _)⟩⟩
-    · exact (Fintype.equivFin V).injective (Fin.ext (by exact_mod_cast hab))
-    · rw [key hx, key hy] at *
-      exact absurd (hxz.trans hzy) (lt_irrefl _)
-
 /-- Every assignment of directions to the arcs of a branching is realized by a projective
 arrangement. -/
 theorem exists_isProjective_headDirection_eq [Fintype V] {n : ℕ} (hn : Fintype.card V = n)
     (hG : G.IsBranching) (d : DirectionPattern V) :
     ∃ σ : Arrangement V n, (G.comap σ.symm).IsProjective ∧
       ∀ v w, G.Adj v w → σ.headDirection v w = d (v, w) := by
-  obtain ⟨f, hf⟩ := exists_isPlacement hG d
-  let : LinearOrder V := LinearOrder.lift' f hf.injective
-  let σ := (Fintype.orderIsoFinOfCardEq V hn).symm
-  refine ⟨σ.toEquiv, (Digraph.isProjective_iff _).2 fun v x hx y hy z hxz hzy ↦ ?_,
-    fun v w h ↦ ?_⟩
-  · rw [Digraph.reachable_comap] at hx hy ⊢
-    rcases hxz.eq_or_lt with rfl | hxz
-    · exact hx
-    rcases hzy.eq_or_lt with rfl | hzy
-    · exact hy
-    exact hf.mem_of_between hx hy (σ.symm.strictMono hxz) (σ.symm.strictMono hzy)
-  · rw [← hf.direction h]
-    by_cases hvw : f v < f w
-    · rw [HeadDirection.ofLT_eq_headInitial.2 hvw, Arrangement.headDirection_eq_headInitial]
-      exact σ.strictMono hvw
-    · rw [HeadDirection.ofLT_eq_headFinal.2 hvw, Arrangement.headDirection_eq_headFinal]
-      exact fun h' ↦ hvw (σ.lt_iff_lt.1 h')
+  classical
+  -- in the treelet of `v`: the dependents before `v`, then `v`, then the dependents after it
+  let side (v w : V) : ℕ := if w = v then 1 else if d (v, w) = .headFinal then 0 else 2
+  let key (i : Option V) (w : V) : ℕ ×ₗ Fin (Fintype.card V) :=
+    toLex (i.elim 0 (side · w), Fintype.equivFin V w)
+  have hkey : ∀ i, Function.Injective fun w : G.treelet i ↦ key i w := fun i a b h ↦
+    Subtype.ext ((Fintype.equivFin V).injective (Prod.ext_iff.1 (toLex.injective h)).2)
+  let o : TreeletOrder G := fun i ↦ .ofInjective _ (hkey i) (Fintype.card_coe _)
+  refine ⟨o.arrangement hn hG, o.isProjective_arrangement hn hG, fun v w h ↦ ?_⟩
+  have hwv : w ≠ v := (hG.ne_of_adj h).symm
+  have hlt := o.arrangement_lt_iff hn hG (i := some v) (x := ⟨v, Finset.mem_insert_self _ _⟩)
+    (y := ⟨w, Finset.mem_insert_of_mem (Digraph.mem_outNeighborFinset.2 h)⟩)
+  have hdir : o.arrangement hn hG v < o.arrangement hn hG w ↔ d (v, w) = .headInitial := by
+    refine hlt.trans ((Arrangement.ofInjective_lt_iff _ _).trans ?_)
+    cases hd : d (v, w) <;> simp [key, side, hwv, hd, Prod.Lex.toLex_lt_toLex]
+  cases hd : d (v, w)
+  · exact Arrangement.headDirection_eq_headInitial.2 (hdir.2 hd)
+  · exact Arrangement.headDirection_eq_headFinal.2 fun h' ↦ by simp [hdir.1 h'] at hd
 
 /-! ### Random linearization -/
 

@@ -7,9 +7,11 @@ module
 
 public import Linglib.Syntax.WordOrder.HeadDirection
 public import Mathlib.Data.Fin.Rev
+public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.NodupEquivFin
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Order.Cover
+import Mathlib.Order.WellFounded
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Tactic.DeriveFintype
 
@@ -30,6 +32,8 @@ each labelled by its list of constituents ("SOV", …).
   direction of a pair, and the reversed arrangement.
 * `Arrangement.pattern`: the head directions of all pairs.
 * `Arrangement.IsInitial`, `Arrangement.IsFinal`, `Arrangement.IsMedial`: first, last, or neither.
+* `Arrangement.ofInjective`: the arrangement by the values of an injection into a linear order.
+* `Arrangement.restrict`: the arrangement of some of the elements, in the order they stand in.
 * `Arrangement.ofList`: the arrangement of the elements of a duplicate-free list.
 * `Arrangement.sov` and its siblings, `Arrangement.label`: the six basic orders and their labels.
 
@@ -251,6 +255,40 @@ theorem before_eq_after_mirror : a.before x = a.mirror.after x := by
   simp [precedes_mirror]
 
 end Fintype
+
+/-! ### Arrangements from an order -/
+
+/-- Two arrangements that order their elements alike are equal. -/
+theorem ext_of_lt {a b : Arrangement α n} (h : ∀ x y, a x < a y → b x < b y) : a = b := by
+  have hm : StrictMono (a.symm.trans b) := fun i j hij ↦ h _ _ (by simpa using hij)
+  have := (StrictMono.range_inj_of_wellFoundedLT hm strictMono_id).1
+    ((a.symm.trans b).surjective.range_eq.trans Set.range_id.symm)
+  exact Equiv.ext fun x ↦ by simpa using (congrFun this (a x)).symm
+
+section OfInjective
+
+variable {β : Type*} [LinearOrder β] [Fintype α] {f : α → β}
+
+/-- The arrangement of the elements in the order of their values under an injection. -/
+noncomputable def ofInjective (f : α → β) (hf : Function.Injective f)
+    (hn : Fintype.card α = n) : Arrangement α n :=
+  let _ : LinearOrder α := LinearOrder.lift' f hf
+  (Fintype.orderIsoFinOfCardEq α hn).symm.toEquiv
+
+@[simp] theorem ofInjective_lt_iff (hf : Function.Injective f) (hn : Fintype.card α = n) {x y : α} :
+    ofInjective f hf hn x < ofInjective f hf hn y ↔ f x < f y :=
+  let _ : LinearOrder α := LinearOrder.lift' f hf
+  (Fintype.orderIsoFinOfCardEq α hn).symm.lt_iff_lt
+
+end OfInjective
+
+/-- The arrangement of the elements of `s` in the order in which they stand in `a`. -/
+noncomputable def restrict (a : Arrangement α n) (s : Finset α) : Arrangement s s.card :=
+  ofInjective (fun x : s ↦ a x) (a.injective.comp Subtype.val_injective) (Fintype.card_coe s)
+
+@[simp] theorem restrict_lt_iff (a : Arrangement α n) (s : Finset α) {x y : s} :
+    a.restrict s x < a.restrict s y ↔ a x < a y :=
+  ofInjective_lt_iff _ _
 
 /-! ### Lists -/
 

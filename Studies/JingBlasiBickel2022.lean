@@ -1115,6 +1115,12 @@ abbrev adverbs : Digraph (Fin 4) := .ofArcs [(0, 1), (1, 2), (1, 3)]
 /-- Table 3: a noun over two adjectives, the first modified by an adverb. -/
 abbrev adjectives : Digraph (Fin 4) := .ofArcs [(0, 1), (0, 2), (1, 3)]
 
+-- the projective orders of the tree: two of the upper verb with the lower, six of the lower verb
+-- with its adverbs
+example : Nat.card {σ : Arrangement (Fin 4) 4 // (adverbs.comap σ.symm).IsProjective} = 12 := by
+  rw [card_projective_of_isArborescence (r := 0) (Fintype.card_fin 4) (by decide)]
+  decide
+
 /-- Table 3, adverbs: in free word order an order with two head-final dependencies is the shorter
 one, of length 4 and not 6, less often than an order with one exactly if the penalty is proper. -/
 theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
