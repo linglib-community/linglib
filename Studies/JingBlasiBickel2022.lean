@@ -7,6 +7,7 @@ public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Linglib.Morphology.Word.Basic
 public import Linglib.Syntax.WordOrder.Harmony
 public import Linglib.Syntax.WordOrder.DirectionPattern
+public import Linglib.Syntax.WordOrder.PatternWeight
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
@@ -30,7 +31,9 @@ head-initial pairs. A score falling with head-finality needs a cause that sees d
 A probabilistic final-over-final condition is a penalty on every catena that is final over
 initial. Under a proper penalty a hierarchical catena is less often harmonic when its lower
 dependency is head-final, and two dependents of a head that is itself a dependent pile up before
-the head more often than after it. On a whole tree the penalty amounts to a symmetric one on
+the head more often than after it. If every assignment of directions to the dependencies of a
+sentence is equally likely, the first of these holds at each hierarchical catena of the sentence,
+whatever the rest of the tree. On a whole tree the penalty amounts to a symmetric one on
 disharmony together with a bias on each dependency, towards head-initial order the more dependents
 its dependent has and towards head-final order if its head is itself a dependent. The penalty
 depends on directions alone, so it relates the score to head-finality only through the frequencies
@@ -70,9 +73,6 @@ when both follow it.
 * The three baselines as laws on projective linearizations, which needs the
   supplementary materials on function words and the order of siblings. The results on mirroring
   hold for every baseline.
-* The comparison of harmony by the lower dependency for a catena of a larger tree, when directions
-  are drawn independently and every final-over-initial catena of the tree is penalized. The
-  final-over-final effect itself need not hold at every catena of such a tree.
 * Behaghel's law against nested ordering: the second is mirror-symmetric and the first is not.
 
 ## References
@@ -512,9 +512,9 @@ private theorem finalOverInitial_eq_filter_headInitial (σ : Arrangement (Fin n)
   have h₂ : y.2 ∈ pairs C := mem_union_right _ (mem_image_of_mem _ hy)
   simp [pairsIn, h₁, h₂]
 
-/-- The penalty on final over initial, squared, is a penalty on disharmony together with a factor
-for each head-final dependency, raised by the dependents below it and lowered by the heads above
-it. -/
+-- The penalty on final over initial, squared, is a penalty on disharmony together with a factor
+-- for each head-final dependency, raised by the dependents below it and lowered by the heads above
+-- it.
 theorem penalize_sq_withDensity :
     (penalize ν G.consecutiveArcs (ε ^ 2)).withDensity
         (fun σ ↦ ε ^ ∑ p ∈ G.arcs with σ.pattern p = .headFinal, #(G.inNeighborFinset p.1)) =
@@ -582,9 +582,20 @@ theorem cond_penalize_singleton_headFinal :
   rw [DirectionPattern.finalOverInitial, filter_singleton, ite_eq_right, card_empty]
   exact fun h ↦ absurd (hσ.symm.trans h.2) (by decide)
 
-/-- Fig. 6: under a mirror-invariant law with final over initial downweighted by `ε`, the lower of
-two dependencies is less often harmonic with the upper one when head-final than when head-initial
-exactly if the penalty is proper. -/
+private theorem inter_isHarmonic (d : HeadDirection) :
+    {σ : Arrangement (Fin n) n | (directions σ x).2 = d} ∩ {σ | IsHarmonic σ x} =
+      {σ | directions σ x = (d, d)} := by
+  ext σ; simp only [IsHarmonic, Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.ext_iff]; grind
+
+private theorem sdiff_isHarmonic (d : HeadDirection) :
+    {σ : Arrangement (Fin n) n | (directions σ x).2 = d} \ {σ | IsHarmonic σ x} =
+      {σ | directions σ x = (d.swap, d)} := by
+  ext σ
+  rcases h : directions σ x with ⟨_ | _, _ | _⟩ <;> cases d <;> simp [IsHarmonic, h]
+
+-- Fig. 6: under a mirror-invariant law with final over initial downweighted by `ε`, the lower of
+-- two dependencies is less often harmonic with the upper one when head-final than when head-
+-- initial exactly if the penalty is proper.
 theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
     (hν : MeasurePreserving Arrangement.mirror ν ν) (hg : G.IsBranching)
     (hx : x ∈ G.arcs ×ˢ G.arcs) (hε : ε ≠ ⊤)
@@ -594,17 +605,11 @@ theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
         (penalize ν {x} ε)[{σ | IsHarmonic σ x} | {σ | (directions σ x).2 = .headInitial}] ↔
       ε < 1 := by
   have := isFiniteMeasure_penalize (ν := ν) (C := {x}) hε
-  have hh : ∀ d, {σ : Arrangement (Fin n) n | (directions σ x).2 = d} ∩ {σ | IsHarmonic σ x} =
-      {σ | directions σ x = (d, d)} := fun d ↦ by
-    ext σ; simp only [IsHarmonic, Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.ext_iff]; grind
-  have hd : ∀ d, {σ : Arrangement (Fin n) n | (directions σ x).2 = d} \ {σ | IsHarmonic σ x} =
-      {σ | directions σ x = (d.swap, d)} := fun d ↦ by
-    ext σ
-    rcases h : directions σ x with ⟨_ | _, _ | _⟩ <;> cases d <;> simp [IsHarmonic, h]
   have hFF := measure_directions_swap hν hg hx .headInitial .headInitial
   have hIF := measure_directions_swap hν hg hx .headFinal .headInitial
   simp only [HeadDirection.swap_headInitial, HeadDirection.swap_headFinal] at hFF hIF
-  rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), hh, hh, hd, hd]
+  rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), inter_isHarmonic,
+    inter_isHarmonic, sdiff_isHarmonic, sdiff_isHarmonic]
   · simp only [penalize_singleton_apply, HeadDirection.swap_headInitial,
       HeadDirection.swap_headFinal, hFF, hIF, Prod.mk.injEq, reduceCtorEq, and_self, and_false,
       and_true, ↓reduceIte, one_mul]
@@ -612,8 +617,118 @@ theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
     nth_rw 2 [← one_mul (ν _)]
     exact ENNReal.mul_lt_mul_iff_left hFI (measure_ne_top _ _)
   · refine fun h ↦ hII (hFF ▸ ?_)
-    have h₀ := measure_mono_null (hh .headFinal ▸ Set.inter_subset_left) h
+    have h₀ := measure_mono_null (inter_isHarmonic .headFinal ▸ Set.inter_subset_left) h
     rwa [penalize_singleton_apply, ite_eq_right (by decide), one_mul] at h₀
+
+/-- The patterns of directions that agree with `σ` on the dependencies of `G`. -/
+private def agreeing (G : Digraph (Fin n)) [DecidableRel G.Adj] (σ : Arrangement (Fin n) n) :
+    Finset (DirectionPattern (Fin n)) := {d | ∀ p ∈ G.arcs, σ.pattern p = d p}
+
+private theorem card_agreeing (σ : Arrangement (Fin n) n) :
+    #(agreeing G σ) = ∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 := by
+  have : agreeing G σ =
+      Fintype.piFinset fun p ↦ if p ∈ G.arcs then {σ.pattern p} else univ := by
+    ext d
+    simp only [agreeing, mem_filter_univ, Fintype.mem_piFinset]
+    refine forall_congr' fun p ↦ ?_
+    split_ifs with h <;> simp [h, eq_comm]
+  rw [this, Fintype.card_piFinset]
+  refine prod_congr rfl fun p _ ↦ ?_
+  split_ifs <;> rfl
+
+-- if every assignment of directions to the dependencies is equally likely, the penalized law
+-- gives a pair of directions the weight of the patterns that have it
+private theorem card_mul_penalize_directions {c : ℝ≥0∞}
+    (hν : ∀ d : DirectionPattern (Fin n), ν {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} = c)
+    (hx : x ∈ G.consecutiveArcs) (s t : HeadDirection) :
+    ((∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 : ℕ) : ℝ≥0∞) *
+        penalize ν G.consecutiveArcs ε {σ | directions σ x = (s, t)} =
+      c * ∑ d : DirectionPattern (Fin n) with d x.1 = s ∧ d x.2 = t,
+        ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
+  obtain ⟨hx₁, hx₂⟩ := mem_product.1 (G.consecutiveArcs_subset hx)
+  have hA : ∀ d : DirectionPattern (Fin n),
+      penalize ν G.consecutiveArcs ε {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} =
+        c * ε ^ #(d.finalOverInitial G.consecutiveArcs) := fun d ↦ by
+    rw [penalize_apply (k := #(d.finalOverInitial G.consecutiveArcs)) fun σ hσ ↦ ?_, hν, mul_comm]
+    refine congrArg _ (filter_congr fun y hy ↦ ?_)
+    obtain ⟨h₁, h₂⟩ := mem_product.1 (G.consecutiveArcs_subset hy)
+    rw [hσ _ h₁, hσ _ h₂]
+  have hs : ∀ (s : Set (Arrangement (Fin n) n)) [DecidablePred (· ∈ s)],
+      penalize ν G.consecutiveArcs ε s =
+        ∑ σ, if σ ∈ s then penalize ν G.consecutiveArcs ε {σ} else 0 := fun s _ ↦ by
+    rw [← sum_filter, sum_measure_singleton]
+    exact congrArg _ (by ext; simp)
+  rw [hs {σ | _}, mul_sum, mul_sum, sum_congr rfl fun d _ ↦ (hA d).symm.trans (hs _), sum_comm]
+  simp only [Set.mem_ofPred_eq]
+  refine sum_congr rfl fun σ _ ↦ ?_
+  have hd : ∀ d ∈ agreeing G σ, d x.1 = σ.pattern x.1 ∧ d x.2 = σ.pattern x.2 := fun d hd ↦
+    have h := (mem_filter.1 hd).2
+    ⟨(h _ hx₁).symm, (h _ hx₂).symm⟩
+  rw [← sum_filter, filter_filter, mul_ite, mul_zero, ← card_agreeing σ,
+    ← nsmul_eq_mul, ← sum_const]
+  split_ifs with h
+  · refine sum_congr ?_ fun _ _ ↦ rfl
+    ext d
+    simp only [agreeing, mem_filter_univ]
+    refine ⟨fun hd' ↦ ⟨?_, hd'⟩, And.right⟩
+    have := hd d (mem_filter.2 ⟨mem_univ _, hd'⟩)
+    rw [this.1, this.2]
+    exact Prod.ext_iff.1 h
+  · refine (sum_eq_zero fun d hd' ↦ absurd ?_ h).symm
+    obtain ⟨-, ⟨h₁, h₂⟩, h₃⟩ := mem_filter.1 hd'
+    have := hd d (mem_filter.2 ⟨mem_univ _, h₃⟩)
+    exact Prod.ext (this.1.symm.trans h₁) (this.2.symm.trans h₂)
+
+/-- Fig. 6 for a whole sentence: if every assignment of directions to its dependencies is equally
+likely and each final-over-initial pair is downweighted by `ε < 1`, then at every hierarchical
+catena the lower dependency is less often harmonic when head-final than when head-initial. -/
+theorem cond_isHarmonic_penalize_consecutiveArcs_lt [IsFiniteMeasure ν] (hG : G.IsBranching)
+    {c : ℝ≥0∞} (hν : ∀ d : DirectionPattern (Fin n), ν {σ | ∀ p ∈ G.arcs, σ.pattern p = d p} = c)
+    (hc : c ≠ 0) (hx : x ∈ G.consecutiveArcs) (hε : ε < 1) :
+    (penalize ν G.consecutiveArcs ε)[{σ | IsHarmonic σ x} | {σ | (directions σ x).2 = .headFinal}] <
+      (penalize ν G.consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+        {σ | (directions σ x).2 = .headInitial}] := by
+  have := isFiniteMeasure_penalize (ν := ν) (C := G.consecutiveArcs) hε.ne_top
+  have hc' : c ≠ ⊤ := hν (fun _ ↦ .headInitial) ▸ measure_ne_top _ _
+  set N : ℕ := ∏ p : Fin n × Fin n, if p ∈ G.arcs then 1 else 2 with hN
+  have hN₀ : (N : ℝ≥0∞) ≠ 0 := by
+    rw [Nat.cast_ne_zero, hN, prod_ne_zero_iff]
+    intro p _
+    split_ifs <;> simp
+  have key := card_mul_penalize_directions (ε := ε) hν hx
+  rw [← hN] at key
+  have hlt : (∑ d : DirectionPattern (Fin n) with d x.1 = .headFinal ∧ d x.2 = .headFinal,
+        ε ^ #(d.finalOverInitial G.consecutiveArcs)) *
+      ∑ d : DirectionPattern (Fin n) with d x.1 = .headFinal ∧ d x.2 = .headInitial,
+        ε ^ #(d.finalOverInitial G.consecutiveArcs) <
+      (∑ d : DirectionPattern (Fin n) with d x.1 = .headInitial ∧ d x.2 = .headInitial,
+        ε ^ #(d.finalOverInitial G.consecutiveArcs)) *
+      ∑ d : DirectionPattern (Fin n) with d x.1 = .headInitial ∧ d x.2 = .headFinal,
+        ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
+    lift ε to NNReal using hε.ne_top
+    have h := DirectionPattern.sum_weight_mul_sum_weight_lt (R := ℝ) (x := x)
+      (v := fun s t ↦ if s = .headFinal ∧ t = .headInitial then (ε : ℝ) else 1) hG
+      (by simp) (by simp) (by simp)
+      (by simpa [FinalOverFinalEffect] using hε) (by simpa using hε) hx
+    simp only [DirectionPattern.weight_ite] at h
+    exact_mod_cast h
+  rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), inter_isHarmonic,
+    inter_isHarmonic, sdiff_isHarmonic, sdiff_isHarmonic]
+  · have h := ENNReal.mul_lt_mul_right (pow_ne_zero 2 hc) (ENNReal.pow_ne_top hc') hlt
+    rw [← ENNReal.mul_lt_mul_iff_right (pow_ne_zero 2 hN₀)
+      (ENNReal.pow_ne_top (ENNReal.natCast_ne_top N))]
+    have hsq : ∀ a b : ℝ≥0∞, (N : ℝ≥0∞) ^ 2 * (a * b) = N * a * (N * b) := fun _ _ ↦ by ring
+    convert h using 1
+    · rw [hsq, key, HeadDirection.swap_headInitial, key]
+      ring
+    · rw [hsq, key, HeadDirection.swap_headFinal, key]
+      ring
+  · intro h
+    have h₀ := measure_mono_null (inter_isHarmonic .headFinal ▸ Set.inter_subset_left) h
+    have := key .headFinal .headFinal
+    rw [h₀, mul_zero, eq_comm, mul_eq_zero, or_iff_right hc, sum_eq_zero_iff] at this
+    have h₁ := this (fun _ ↦ .headFinal) (by simp)
+    simp [DirectionPattern.finalOverInitial] at h₁
 
 -- the penalized law shows a final-over-final effect exactly when the penalty is proper
 theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
@@ -898,6 +1013,20 @@ example : chain.IsBranching ∧ ((0, 1), (1, 2)) ∈ chain.arcs ×ˢ chain.arcs 
   rw [Measure.restrict_apply .of_discrete, Ne, Measure.count_eq_zero_iff]
   obtain ⟨σ, hσ, rfl⟩ := projective_chain.2.surjOn (Set.mem_univ c)
   exact Set.Nonempty.ne_empty ⟨σ, rfl, hσ⟩
+
+-- on the projective orders of the chain every assignment of directions is equally likely
+example (d : DirectionPattern (Fin 3)) :
+    Measure.count.restrict {σ : Arrangement (Fin 3) 3 | (chain.comap σ.symm).IsProjective}
+      {σ | ∀ p ∈ chain.arcs, σ.pattern p = d p} = 1 := by
+  have h : ∀ s t, #{σ : Arrangement (Fin 3) 3 | (σ.pattern (0, 1) = s ∧ σ.pattern (1, 2) = t) ∧
+      (chain.comap σ.symm).IsProjective} = 1 := by decide
+  have e : {σ : Arrangement (Fin 3) 3 | ∀ p ∈ chain.arcs, σ.pattern p = d p} ∩
+      {σ | (chain.comap σ.symm).IsProjective} =
+      ↑({σ | (σ.pattern (0, 1) = d (0, 1) ∧ σ.pattern (1, 2) = d (1, 2)) ∧
+        (chain.comap σ.symm).IsProjective} : Finset (Arrangement (Fin 3) 3)) := by
+    ext σ
+    simp [show chain.arcs = {(0, 1), (1, 2)} by decide]
+  rw [Measure.restrict_apply .of_discrete, e, Measure.count_apply_finset, h, Nat.cast_one]
 
 -- the adverbs of Table 3 meet the hypotheses on two dependents under a higher head
 example :
