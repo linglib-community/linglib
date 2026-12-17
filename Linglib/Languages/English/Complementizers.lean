@@ -34,9 +34,10 @@ namespace English.Complementizers
 
 /-- *that*, the subordinator of finite declaratives, omissible under most verbs. The clause is
 indicative or, under a mandative predicate, subjunctive ([huddleston-pullum-2002] ch. 11
-§3.2, §7.1.1), so no coding is recorded. -/
+§3.2, §7.1.1). -/
 def that : Complementizer where
   morphs := [.free "that"]
+  coding := {.indicative, .subjunctive}
   types := {.declarative}
   verbForm := some .finite
 
@@ -51,6 +52,7 @@ def if_ : Complementizer where
 /-- *whether*, the subordinator of closed interrogatives, finite or infinitival. -/
 def whether : Complementizer where
   morphs := [.free "whether"]
+  coding := {.indicative, .infinitive}
   types := {.polar, .alternative}
 
 /-- *for*, the subordinator of infinitival declaratives with a subject
@@ -59,18 +61,31 @@ def for_ : Complementizer where
   morphs := [.free "for"]
   coding := {.infinitive}
   types := {.declarative}
-  subject := {.overt (some .acc)}
+  subject := {.overt .acc}
   verbForm := some .infinitive
 
 /-- The complementizers. -/
 def complementizers : List Complementizer := [that, if_, whether, for_]
 
-/-- The infinitival interrogative complement, *make up one's mind whether to accept*. -/
+/-- The infinitival interrogative complement, *make up one's mind whether to accept*. It has no
+subject, *\*I can't decide whether (for) us to go with them* ([huddleston-pullum-2002] p. 1178). -/
 def infinitivalQuestion : ArgumentFrame :=
   ⟨some .nominal,
-    [.clausal { coding := {.infinitive}, types := Clause.SentenceType.interrogatives }]⟩
+    [.clausal
+      { coding := {.infinitive}
+        types := Clause.SentenceType.interrogatives
+        subject := {.null} }]⟩
 
 /-! ### Selection -/
+
+/-- The position of a *for*-clause takes *for* and no other complementizer. -/
+theorem forClause_takes_iff :
+    ∀ z ∈ complementizers, (⟨some .nominal, [.clausal for_.toSelection]⟩ : ArgumentFrame).Takes z ↔
+      z = for_ := by
+  decide
+
+theorem toInfinitive_not_takes : ∀ z ∈ complementizers, ¬ Verbs.toInfinitive.Takes z := by
+  decide
 
 theorem subjunctiveClause_takes_that : ArgumentFrame.subjunctiveClause.Takes that := by
   decide

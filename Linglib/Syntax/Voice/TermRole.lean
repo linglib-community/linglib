@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Alignment.Role
 
 /-!
 # Transitivity-related roles

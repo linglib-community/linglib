@@ -104,12 +104,12 @@ open ArgumentStructure
 lire* 'make read'. -/
 def faire : Verb where
   morphs := [.root "faire"]
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .ofFrame ArgumentFrame.infinitival.withObject (controller := some 1)
 
 /-- *laisser* 'let', the permissive causative. -/
 def laisser : Verb where
   morphs := [.root "laisser"]
-  valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
+  valency := .ofFrame ArgumentFrame.infinitival.withObject (controller := some 1)
 
 /-! ### Anticausatives
 

@@ -3,7 +3,7 @@ module
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Languages.Icelandic.Case
-public import Linglib.Syntax.Clause.ParticipantCoding
+public import Linglib.Syntax.Voice.ParticipantCoding
 
 /-!
 # Icelandic verbs

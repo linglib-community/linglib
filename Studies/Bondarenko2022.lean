@@ -527,13 +527,13 @@ theorem typers_eq :
 example : Datum.ReadCount (fun r ↦ (exponence? r).bind fun _ ↦ clause? r) Examples.all 13 := by
   decide +kernel
 
--- §4.4.3
+-- §4.4.3; *gɘ* is found with a bare clause in (173) and (174a)
 theorem hanaxa_typers :
     (ArgumentFrame.finiteClause.Takes (buryat.comp .verbal) ∧
         ¬ ArgumentFrame.finiteClause.Takes (buryat.comp .nominal)) ∧
       (nominalizedFrame.Takes (buryat.comp .nominal) ∧
         ¬ nominalizedFrame.Takes (buryat.comp .verbal)) ∧
-      hanaxa.valency.typers complementizers = [aasha, zha] := by
+      hanaxa.valency.typers complementizers = [ge, aasha, zha] := by
   decide
 
 /-- *hanaxa* has the same attitude with either complement, and is veridical with a nominalized

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Obligatoriness
 
 /-!

@@ -13,11 +13,14 @@ public import Linglib.Syntax.Category.Complementizer.Basic
 
 Which complementizers a clausal position takes. A clausal position and a complementizer each have
 a selection, the complement types, sentence types and subject realizations of a clause, and a
-position takes a complementizer when its selection takes the complementizer's
-(`Clause.Selection.Takes`): some clause is admitted by both, and both restrict a common respect.
-A frame takes a complementizer when some complement does. A complement whose subject is
+position takes a complementizer when the two selections are compatible: some clause is admitted by
+both. A frame takes a complementizer when some complement does. A complement whose subject is
 unpronounced takes no complementizer requiring a pronounced one, as *for* requires an overt
 accusative subject. The selection of a valency is in `Syntax/Category/Verb/Takes.lean`.
+
+Taking is monotone in the position and in the frame, so a predicate recorded more specifically
+takes no more complementizers than before. That a position takes a complementizer says that no
+recorded property of either rules the pair out, and that it does not says that one does.
 
 Selection is by these three respects alone, so two complementizers with the same selection are
 taken by the same positions; a lexical restriction beyond them, as of Bulgarian *deto* to some
@@ -27,12 +30,13 @@ emotive factives, is a list the language file records.
 
 * `ArgumentFrame.Position.Takes`: a position takes a complementizer.
 * `ArgumentFrame.Takes`: a frame takes a complementizer.
-* `ArgumentFrame.typedBy`: the frame whose one complement is the clause a complementizer types.
 
 ## Main results
 
+* `ArgumentFrame.Position.Takes.mono`, `ArgumentFrame.Takes.mono`: a position or a frame takes
+  whatever a more specific one takes.
 * `ArgumentFrame.Position.exists_takes_iff`: some position takes a complementizer exactly when its
-  selection admits a clause and restricts some respect.
+  selection admits a clause.
 
 ## References
 
@@ -43,54 +47,29 @@ emotive factives, is a list the language file records.
 
 namespace ArgumentFrame.Position
 
-variable {p q : Position} {z : Complementizer} {s : Finset Clause.EmbeddedSubject}
+variable {p q : Position} {z : Complementizer}
 
-/-- The clausal position `z` types, with `z`'s selection and the subject realizations narrowed
-to those the selecting predicate admits. -/
-def typedBy (z : Complementizer) (s : Finset Clause.EmbeddedSubject := Finset.univ) : Position :=
-  .clausal { z.toSelection with subject := z.subject ∩ s }
+/-- The position takes the complementizer `z` when it is clausal and some clause is admitted by
+both its selection and `z`'s. -/
+def Takes (p : Position) (z : Complementizer) : Prop :=
+  p.IsClausal ∧ p.selection.Compatible z.toSelection
 
-@[simp] theorem kind_typedBy : (typedBy z s).kind = .clausal := rfl
+instance : Decidable (p.Takes z) := inferInstanceAs (Decidable (_ ∧ _))
 
-@[simp] theorem selection_typedBy :
-    (typedBy z s).selection = { z.toSelection with subject := z.subject ∩ s } := rfl
+/-- A position takes whatever a more specific position takes. -/
+theorem Takes.mono (hpq : p ≤ q) (h : p.Takes z) : q.Takes z :=
+  ⟨(kind_eq_of_le hpq).symm.trans h.1, h.2.mono (selection_mono hpq) le_rfl⟩
 
-theorem selection_typedBy_univ : (typedBy z).selection = z.toSelection := by
-  simp [typedBy, selection]
-
-/-- The position takes the complementizer `z` when its selection takes `z`'s. A position that is
-not clausal restricts no respect of a clause and takes nothing. -/
-def Takes (p : Position) (z : Complementizer) : Prop := p.selection.Takes z.toSelection
-
-instance : Decidable (p.Takes z) := inferInstanceAs (Decidable (Clause.Selection.Takes _ _))
-
-/-- A position taking a complementizer is clausal. -/
-theorem Takes.isClausal (h : p.Takes z) : p.IsClausal := by
-  cases p <;> first | rfl | exact absurd h Clause.Selection.not_top_takes
-
-/-- No position takes a complementizer restricting nothing. -/
-theorem not_takes_of_eq_top (hz : z.toSelection = ⊤) : ¬ p.Takes z := by
-  rw [Takes, hz]
-  exact Clause.Selection.not_takes_top
-
-/-- Some position takes a complementizer exactly when its selection admits a clause and restricts
-some respect. -/
-theorem exists_takes_iff :
-    (∃ p : Position, p.Takes z) ↔ z.toSelection.admits.Nonempty ∧ z.toSelection ≠ ⊤ :=
-  ⟨fun ⟨_, h⟩ ↦ ⟨by
-      have h' := h.1
-      rw [Finset.not_disjoint_iff] at h'
-      exact h'.imp fun _ ha ↦ ha.2,
-    fun hz ↦ not_takes_of_eq_top hz h⟩,
-   fun h ↦ ⟨typedBy z, by
-      rw [Takes, selection_typedBy_univ]
-      exact Clause.Selection.takes_self_iff.2 h⟩⟩
+/-- Some position takes a complementizer exactly when its selection admits a clause. -/
+theorem exists_takes_iff : (∃ p : Position, p.Takes z) ↔ z.toSelection.admits.Nonempty := by
+  rw [← Clause.Selection.top_compatible_iff]
+  exact ⟨fun ⟨_, h⟩ ↦ h.2.mono le_top le_rfl, fun h ↦ ⟨.clausal, rfl, h⟩⟩
 
 end ArgumentFrame.Position
 
 namespace ArgumentFrame
 
-variable {fr fr' : ArgumentFrame} {z : Complementizer} {s : Finset Clause.EmbeddedSubject}
+variable {fr fr' : ArgumentFrame} {z : Complementizer}
 
 /-- The frame takes `z` when some complement does. -/
 def Takes (fr : ArgumentFrame) (z : Complementizer) : Prop :=
@@ -98,31 +77,15 @@ def Takes (fr : ArgumentFrame) (z : Complementizer) : Prop :=
 
 instance : Decidable (fr.Takes z) := inferInstanceAs (Decidable (∃ p ∈ fr.complements, _))
 
-/-- Taking is monotone under complement extension. -/
-theorem Takes.mono (hsub : fr.complements ⊆ fr'.complements) (h : fr.Takes z) : fr'.Takes z :=
-  h.imp fun _ ⟨hp, ht⟩ ↦ ⟨hsub hp, ht⟩
+/-- A frame takes whatever a more specific frame takes. -/
+theorem Takes.mono (hle : fr ≤ fr') (h : fr.Takes z) : fr'.Takes z := by
+  obtain ⟨p, hp, ht⟩ := h
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hp
+  have hl := hle.2.length_eq
+  exact ⟨_, List.getElem_mem (hl ▸ hi), ht.mono (hle.2.get hi (hl ▸ hi))⟩
 
 /-- A frame taking a complementizer has a clausal complement. -/
 theorem Takes.hasClausal (h : fr.Takes z) : fr.HasClausal :=
-  h.imp fun _ ⟨hp, ht⟩ ↦ ⟨hp, ht.isClausal⟩
-
-/-- No frame takes a complementizer restricting nothing. -/
-theorem not_takes_of_eq_top (hz : z.toSelection = ⊤) : ¬ fr.Takes z :=
-  fun ⟨_, _, h⟩ ↦ Position.not_takes_of_eq_top hz h
-
-/-- Small clauses take no complementizer. -/
-theorem not_takes_smallClause (z : Complementizer) : ¬ smallClause.Takes z := by
-  rintro ⟨p, hp, ht⟩
-  rw [List.mem_singleton.1 hp] at ht
-  exact Clause.Selection.not_top_takes ht
-
-/-- The frame whose one complement is the clause `z` types, with the subject realizations
-narrowed to `s`: the frame a language file derives from its complementizer entry, where it would
-otherwise retype the complementizer's selection. -/
-def typedBy (z : Complementizer) (s : Finset Clause.EmbeddedSubject := Finset.univ) :
-    ArgumentFrame :=
-  ⟨some .nominal, [.typedBy z s]⟩
-
-@[simp] theorem complements_typedBy : (typedBy z s).complements = [.typedBy z s] := rfl
+  h.imp fun _ ⟨hp, ht⟩ ↦ ⟨hp, ht.1⟩
 
 end ArgumentFrame

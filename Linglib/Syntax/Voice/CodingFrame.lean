@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Clause.TermRole
+public import Linglib.Syntax.Voice.TermRole
 
 /-!
 # Coding frames

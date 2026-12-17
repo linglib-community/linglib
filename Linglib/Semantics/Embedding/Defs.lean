@@ -51,7 +51,6 @@ a property of a predicate on a frame.
 * [karttunen-1971b]
 * [nairn-condoravdi-karttunen-2006]
 * [bondarenko-2022]
-* [wurmbrand-lohninger-2023]
 -/
 
 @[expose] public section
@@ -59,7 +58,7 @@ a property of a predicate on a frame.
 namespace Clause.Embedding
 
 /-- The reading of a predicate on one frame overrides the predicate's attitude and factivity
-there, `none` leaving the predicate's own, and records the sort of the frame's complement.
+there, `none` leaving the predicate's own.
 Buryat *hanaxa* 'think' has one for its nominalized frame ([bondarenko-2022] §4.4.3). -/
 structure Reading where
   /-- The reading applies to every frame of the predicate at most this one, in the order on
@@ -69,8 +68,6 @@ structure Reading where
   attitude : Option Attitude := none
   /-- Frame-conditioned factivity override. -/
   factivity : Option Presupposition.Factivity := none
-  /-- The semantic sort of the complement on this frame ([wurmbrand-lohninger-2023]). -/
-  size : Option Size := none
   deriving DecidableEq, Repr
 
 end Clause.Embedding

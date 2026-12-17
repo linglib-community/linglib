@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Case.Assignment
-public import Linglib.Syntax.Clause.Alignment
+public import Linglib.Syntax.Alignment.Basic
 
 /-!
 # Dependent case

@@ -12,6 +12,7 @@ introduces it, so the subject of a bare *to*-infinitive is unpronounced.
 ## References
 
 * [huddleston-pullum-2002]
+* [noonan-2007]
 -/
 
 @[expose] public section
@@ -21,6 +22,12 @@ namespace English.Verbs
 /-- The English *to*-infinitive. Its subject is unpronounced, since an infinitive has a subject
 of its own only when *for* introduces one ([huddleston-pullum-2002] p. 1178). -/
 def toInfinitive : ArgumentFrame :=
-  ⟨some .nominal, [.clausal { coding := {.infinitive}, subject := {.null} }]⟩
+  ⟨some .nominal,
+    [.clausal { coding := {.infinitive}, types := {.declarative}, subject := {.null} }]⟩
+
+/-- The English bare infinitive, which *make* and *let* take in place of one with *to*
+([noonan-2007] (18), (19)). A frame does not record the marker *to*, so its position is that of
+`toInfinitive`. -/
+def bareInfinitive : ArgumentFrame := toInfinitive
 
 end English.Verbs

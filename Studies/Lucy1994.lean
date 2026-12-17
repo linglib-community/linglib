@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Kind
-public import Linglib.Syntax.Clause.Arguments
+public import Linglib.Syntax.Alignment.Arguments
 public import Linglib.Morphology.Exponence.Select
 public import Linglib.Data.Wordlist.Lucy1994
 

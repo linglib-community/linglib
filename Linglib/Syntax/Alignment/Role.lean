@@ -24,6 +24,7 @@ one with an A and a P. Dixon's O is P.
 
 * `ArgumentRole`: the five roles.
 * `ArgumentRole.core`: S, A and P, the roles monotransitive alignment compares.
+* `ArgumentRole.ofRank`: the role of the argument of a given rank among a given number.
 
 ## Implementation notes
 
@@ -70,5 +71,16 @@ def core : Finset ArgumentRole := {.S, .A, .P}
 
 @[simp] theorem mem_core {r : ArgumentRole} : r ∈ core ↔ r = .S ∨ r = .A ∨ r = .P := by
   simp [core]
+
+/-- The comparative role of the argument of rank `k`, counted from the highest, among `n` core
+arguments: the one argument of an intransitive clause is S, the two of a transitive clause A and
+P, and the three of a ditransitive clause A, R and T. -/
+def ofRank : ℕ → ℕ → Option ArgumentRole
+  | 1, 0 => some .S
+  | _ + 2, 0 => some .A
+  | 2, 1 => some .P
+  | 3, 1 => some .R
+  | 3, 2 => some .T
+  | _, _ => none
 
 end ArgumentRole

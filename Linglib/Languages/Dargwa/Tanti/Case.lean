@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Clause.Alignment
+public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Morphology.Morph.Basic
 
 /-!
