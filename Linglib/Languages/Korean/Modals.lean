@@ -16,12 +16,15 @@ permission by *-to toy-*, so that *toy-* is in both and the connective tells the
   was mostly not asked about, so its absence is no evidence that the modal cannot express it.
 * The dataset's combination of *-ya* with *-keyss-*, its double negative *an -myeon an-toy-* 'it
   will not do not to', and the expressions offered only in negative contexts are not entered.
+* The literal meanings of the constructions with *toy-* and *swu* follow Chung and Sohn.
 * Forms are in the dataset's romanization. Inferential *-na-po* is also an evidential,
   `Korean.Evidentiality.napo`, where *-keyss* is taken as modal.
 
 ## References
 
 * [uegaki-etal-2025]
+* [chung-2019]
+* [sohn-1994]
 -/
 
 @[expose] public section
@@ -45,7 +48,7 @@ def yaToy : ModalItem := .ofExpression Korean.«-ya + toy-»
 /-- *-ko siph-* 'want to'. -/
 def koSiph : ModalItem := .ofExpression Korean.«-ko + siph-»
 
-/-- *-ul ke-*, the noun *kes* with the copula. -/
+/-- *-ul ke-* 'will probably', the noun *kes* with the copula. -/
 def ke : ModalItem := .ofExpression Korean.«ke-»
 
 /-- *-ul they-*, the noun *the* with the copula. -/

@@ -14,6 +14,7 @@ polarity item, was offered for necessity only under negation, for every flavor b
 
 * A meaning holds the pairs that one speaker offered or accepted in translation. A pair it lacks
   was mostly not asked about, so its absence is no evidence that the modal cannot express it.
+* Glosses follow Broekhuis and Corver.
 * Verbs are cited by the infinitive, as the dataset's forms *zal*, *mag* and *wil* are finite.
 * *hoeven* has the meaning it has under negation, as `ModalItem` takes the meanings of an item
   confined to non-affirmative contexts. It is also `Dutch.PolarityItems.hoeven`.
@@ -23,6 +24,8 @@ polarity item, was offered for necessity only under negation, for every flavor b
 ## References
 
 * [uegaki-etal-2025]
+* [broekhuis-corver-2026e]
+* [broekhuis-corver-2026f]
 -/
 
 @[expose] public section

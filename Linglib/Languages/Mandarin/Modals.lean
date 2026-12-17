@@ -15,13 +15,16 @@ auxiliaries only *kěnéng* and *yīnggāi* were offered for epistemic modality.
 * A meaning holds the pairs that one speaker offered or accepted in translation. A pair it lacks
   was mostly not asked about, so its absence is no evidence that the modal cannot express it.
 * Combinations of two entered modals are in the dataset and not entered here:
-  *yīdìng yào*, *yīdìng děi*, *bìxū yào* and *yīnggāi yào*, the last offered for deontic and
-  teleological weak necessity where *yīnggāi* alone was not.
-* Forms are in pinyin with tones, which the dataset omits.
+  *yīdìng yào*, *yīdìng děi*, *bìxū yào* and *yīnggāi yào*. The dataset files under *yīnggāi yào*
+  two examples of teleological weak necessity that have *yīnggāi* alone, so that the meaning of
+  *yīnggāi* here lacks a pair that the speaker offered.
+* Forms are in pinyin with the tones of the single syllables, before sandhi, as in Ross et al. The dataset omits
+  tones, and the characters are those of the speaker's questionnaire.
 
 ## References
 
 * [uegaki-etal-2025]
+* [ross-etal-2024]
 -/
 
 @[expose] public section

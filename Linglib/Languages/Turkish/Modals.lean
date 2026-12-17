@@ -18,10 +18,12 @@ of Force-Flavor Combinations: the obligative *-mAlI*, the possibility suffix *-(
   exponents `mali` and `abil` of `Turkish.Morphotactics`.
 * *-mAlI-DIr*, *belki* 'maybe' with *-mAlI*, and the paraphrase *iyi olur* 'it would be good' are
   not entered, nor is *-(y)AmA-*, the negative of *-(y)Abil*.
+* Glosses follow Göksel and Kerslake.
 
 ## References
 
 * [uegaki-etal-2025]
+* [goksel-kerslake-2005]
 -/
 
 @[expose] public section
@@ -38,7 +40,7 @@ def mali : ModalItem := { ModalItem.ofExpression Turkish.«-malı-» with form :
 /-- *-(y)Abil* 'can, may'. -/
 def abil : ModalItem := { ModalItem.ofExpression Turkish.«-abil // -ebil» with form := "-(y)Abil" }
 
-/-- *-DIr*, epistemic. -/
+/-- *-DIr*, of assumptions, 'presumably'. -/
 def dir : ModalItem := { ModalItem.ofExpression Turkish.«-dır» with form := "-DIr" }
 
 /-! ### Predicates -/
@@ -49,7 +51,7 @@ def gerek : ModalItem := .ofExpression Turkish.«gerek»
 /-- *lazım* 'necessary'. -/
 def lazim : ModalItem := .ofExpression Turkish.«lazım»
 
-/-- *şart* 'necessary', literally 'condition'. -/
+/-- *şart* 'essential', a stronger obligation than *gerek* or *lazım*. -/
 def sart : ModalItem := .ofExpression Turkish.«şart»
 
 /-- *mümkün* 'possible'. -/

@@ -18,11 +18,14 @@ not, it will not do', for necessity, and *-te mo ii*, 'even if, it is good', for
 * Forms are in the dataset's romanization. *koto-ga deki* and *koto-ga dekiru* are separate
   expressions there and one modal here, the verb *dekiru* with a clause in *koto*; its meaning is
   what was accepted of either.
+* Glosses follow Kaiser, Ichikawa, Kobayashi and Yamamoto, and Narrog.
 * *darō* is also a clause-typing particle, `Japanese.Particles.daroo`.
 
 ## References
 
 * [uegaki-etal-2025]
+* [kaiser-ichikawa-kobayashi-yamamoto-2013]
+* [narrog-2009a]
 -/
 
 @[expose] public section
@@ -34,7 +37,7 @@ open Data.ForceFlavor
 /-- *hazu* 'should, must', a noun with the copula. -/
 def hazu : ModalItem := .ofExpression Japanese.«hazu»
 
-/-- *ni chigai nai* 'there is no mistake'. -/
+/-- *ni chigai nai* 'must be, no doubt', literally 'there is no mistake'. -/
 def niChigaiNai : ModalItem := .ofExpression Japanese.«ni chigai nai»
 
 /-- *-(a)nakereba naranai* 'must', a negative conditional with 'will not do'. -/
