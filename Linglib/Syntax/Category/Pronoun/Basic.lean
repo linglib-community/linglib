@@ -5,9 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Option.NAry
 public import Mathlib.Order.Nat
-public import Mathlib.Data.Finset.Fold
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
@@ -35,7 +33,8 @@ them. Its person, clusivity and number are labels: the referential categories th
 * `Pronoun.case`: the case of a pronoun, the one case it fills if there is one.
 * `Pronoun.cell`: the paradigm cell that a pronoun's person, clusivity, number and gender
   name.
-* `Pronoun.ofTable table f`: the pronoun of the form `f`, filling every cell the table gives it.
+* `Pronoun.ofTable label table f`: the pronoun of the form `f`, filling every cell that a table with
+  labelled cells gives it.
 
 ## References
 
@@ -113,31 +112,12 @@ instance : DecidableEq Pronoun := fun _ _ ↦ decidable_of_iff _ Pronoun.ext_iff
 
 namespace Pronoun
 
-section Shared
-
-variable {α ι : Type*} [DecidableEq α]
-
-/-- The value two options share, none where they differ. -/
-def shared₂ (x y : Option α) : Option α := if x = y then x else none
-
-instance : Std.Commutative (shared₂ (α := α)) :=
-  ⟨fun x y ↦ by unfold shared₂; split_ifs <;> simp_all⟩
-
-instance : Std.Associative (shared₂ (α := α)) :=
-  ⟨fun x y z ↦ by unfold shared₂; split_ifs <;> simp_all⟩
-
-/-- The value the options `v i` share over a finset `s` of indices, none where two of them differ
-or `s` is empty. -/
-def shared (s : Finset ι) (v : ι → Option α) : Option α :=
-  (s.fold (Option.merge shared₂) none fun i ↦ some (v i)).join
-
-end Shared
-
 variable (p : Pronoun)
 
 /-- The case of a pronoun: the one case it fills, none for a syncretic form and for one whose
 cases are unrecorded. -/
-def case : Option Case := shared p.cases some
+def case : Option Case :=
+  Agreement.Features.shared p.cases (fun c ↦ .of (case := c)) .case
 
 /-- The paradigm cell that the pronoun's person, clusivity, number and gender name: the
 agreement bundle bearing them and nothing else. -/
@@ -148,28 +128,23 @@ def cell : Agreement.Features :=
 
 section Table
 
-variable {C : Type*} (person : C → Person) (clusivity : C → Option Clusivity)
-  (number : C → Option Number) (gender : C → Option UD.Gender) (case : C → Option Case)
+variable {C : Type*} (label : C → Agreement.Features)
 
-/-- The numbers of the cells `s`, a cell with no number contributing none. -/
-def cellNumbers (s : Finset C) : Finset Number := s.biUnion fun c ↦ (number c).toFinset
-
-/-- The pronoun `f` filling the cells `s`, where a cell has a person and may have a clusivity, a
-number, a gender and a case: the cases of the cells, the person, clusivity and gender they share,
-and the number of the cells where they have one, `general` where they have several, the form then
-being noncommittal between them. -/
+/-- The pronoun `f` filling the cells `s` of a table whose cell `c` is labelled `label c`. It has
+the person, clusivity, number and gender that the labels of the cells share, and the case of every
+cell. -/
 def ofCells (s : Finset C) (f : String) : Pronoun :=
-  { form := f,
-    person := shared s fun c ↦ some (person c),
-    clusivity := shared s clusivity,
-    number := (shared (cellNumbers number s) some).or
-      (if (cellNumbers number s).Nonempty then some .general else none),
-    cases := s.biUnion fun c ↦ (case c).toFinset,
-    gender := shared s gender }
+  let shared := Agreement.Features.shared s label
+  { form := f, person := shared.person, clusivity := shared.clusivity, number := shared .number,
+    cases := s.biUnion fun c ↦ (label c .case).toFinset, gender := shared .gender }
+
+@[simp] theorem cell_ofCells (s : Finset C) (f : String) :
+    (ofCells label s f).cell = (Agreement.Features.shared s label).index := by
+  funext x; cases x <;> rfl
 
 /-- The pronoun `f` of a table, filling every cell the table gives it. -/
 def ofTable [Fintype C] (table : C → Finset String) (f : String) : Pronoun :=
-  ofCells person clusivity number gender case (Morphology.formCellsOf table f) f
+  ofCells label (Morphology.formCellsOf table f) f
 
 end Table
 

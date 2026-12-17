@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Order.Hom.Lattice
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
@@ -37,6 +39,7 @@ bundles are compatible.
 * `Features.toPart`: the family of partial values a bundle names, along which bundles are ordered.
 * `Features.index x`: the restriction of `x` to the φ-features.
 * `Features.PhiCompat x y`: `x` and `y` agree in φ-features.
+* `Features.shared s v`: the values that the bundles `v i`, for `i` in the finset `s`, share.
 * `Features.of`: the bundle specifying the named values and nothing else.
 * `Features.personNumber p n`: the bundle valued `p` in person and `n` in number alone.
 
@@ -47,6 +50,8 @@ bundles are compatible.
 * `Features.compat_iff`: two bundles are compatible when they differ at no feature both value.
 * `Features.phiCompat_iff`: two bundles agree in φ-features when they differ at no φ-feature
   both value.
+* `Features.le_shared_iff`: the shared values are the greatest bundle below every `v i`.
+* `Features.phiCompat_shared`: the shared values agree in φ-features with every `v i`.
 
 ## Implementation notes
 
@@ -209,6 +214,59 @@ theorem phiCompat_iff :
 theorem phiCompat_self (x : Features) : x.PhiCompat x := compat_self _
 
 theorem PhiCompat.symm (h : x.PhiCompat y) : y.PhiCompat x := Compat.symm h
+
+theorem index_inf (x y : Features) : (x ⊓ y).index = x.index ⊓ y.index := by
+  funext f
+  by_cases h : f.dimension ∈ Dimension.phi <;> simp [index, inf_apply, h]
+
+/-- `Features.index` as an `InfHom`. -/
+def indexInfHom : InfHom Features Features := ⟨index, index_inf⟩
+
+@[simp] theorem coe_indexInfHom : ⇑indexInfHom = index := rfl
+
+theorem index_mono : Monotone index := OrderHomClass.mono indexInfHom
+
+/-- A bundle agrees in φ-features with every bundle that extends it. -/
+theorem phiCompat_of_le (h : x ≤ y) : x.PhiCompat y := .of_le (index_mono h) le_rfl
+
+/-! ### The values a family of bundles shares -/
+
+section Shared
+
+variable {ι : Type*} {s : Finset ι} {v : ι → Features} {i : ι}
+
+/-- The values that the bundles `v i` share over the finset `s`: their meet, and the unspecified
+bundle over the empty finset. -/
+def shared (s : Finset ι) (v : ι → Features) : Features :=
+  if hs : s.Nonempty then s.inf' hs v else ⊥
+
+theorem shared_eq_inf' (hs : s.Nonempty) : shared s v = s.inf' hs v := dite_eq_left hs
+
+@[simp] theorem shared_empty : shared ∅ v = ⊥ := rfl
+
+@[simp] theorem shared_singleton : shared {i} v = v i := rfl
+
+theorem le_shared_iff (hs : s.Nonempty) : x ≤ shared s v ↔ ∀ i ∈ s, x ≤ v i := by
+  rw [shared_eq_inf' hs, Finset.le_inf'_iff]
+
+theorem shared_le (hi : i ∈ s) : shared s v ≤ v i := (le_shared_iff ⟨i, hi⟩).1 le_rfl i hi
+
+theorem shared_image {κ : Type*} [DecidableEq κ] (g : ι → κ) (w : κ → Features) :
+    shared (s.image g) w = shared s (w ∘ g) := by
+  simp only [shared, Finset.image_nonempty]
+  split_ifs with hs
+  exacts [Finset.inf'_image _ _, rfl]
+
+theorem index_shared : (shared s v).index = shared s (index ∘ v) := by
+  simp only [shared]
+  split_ifs with hs
+  exacts [map_finset_inf' indexInfHom hs v, funext fun f ↦ ite_self _]
+
+/-- The values that bundles share agree in φ-features with each of the bundles. -/
+theorem phiCompat_shared (hi : i ∈ s) : (shared s v).PhiCompat (v i) :=
+  phiCompat_of_le (shared_le hi)
+
+end Shared
 
 /-- The person of a bundle, a value or none. -/
 def person (x : Features) : Option Person := x .person

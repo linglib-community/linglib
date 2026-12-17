@@ -309,10 +309,6 @@ theorem sharedPerson_ofPersonNumber (p : Person) (cl : Option Clusivity) (n : Nu
     (h : (ofPersonNumber p cl n).Nonempty) : sharedPerson (ofPersonNumber p cl n) = some p := by
   revert h; revert p cl n; decide
 
-theorem sharedNumber_ofPersonNumber_eq_general (p : Person) (cl : Option Clusivity) (n : Number)
-    (h : sharedNumber (ofPersonNumber p cl n) = some .general) : n = .general := by
-  revert h; revert p cl n; decide
-
 end Category
 
 end Person

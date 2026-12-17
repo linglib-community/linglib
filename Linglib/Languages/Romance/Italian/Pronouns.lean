@@ -28,6 +28,7 @@ but it follows the verb, never enters a cluster and bears word stress.
   `Italian.Pronouns.reflexive` — the atonic series
 * `Italian.Pronouns.atonic_acc_eq_atonic_dat_iff`, `Italian.Pronouns.atonic_eq_reflexiveForms_iff` —
   the atonic series differ in the third person alone
+* `Italian.Pronouns.phiCompat_si_iff` — reflexive *si* agrees with whatever agrees as a third person
 * `Italian.Pronouns.strength_eq_weak_iff` — dative *loro* is the one atonic form that is not a
   clitic
 
@@ -166,6 +167,10 @@ def Row.gender : Row → Option UD.Gender
   | .sg3f | .pl3f => some .Fem
   | _ => none
 
+/-- The person, number and gender of a row. -/
+def Row.features (r : Row) : Agreement.Features :=
+  .of (person := r.person) (number := r.number) (gender := r.gender)
+
 /-- The cases of the atonic pronouns. -/
 inductive Case where
   /-- The accusative, the direct object. -/
@@ -196,8 +201,7 @@ def atonic : Row × Case → Finset String
 
 /-- The clitic `f` filling the cells `s`. -/
 def cliticOf (s : Finset (Row × Case)) (f : String) : PersonalPronoun :=
-  { PersonalPronoun.ofCells (·.1.person) (fun _ ↦ none) (some ·.1.number) (·.1.gender)
-      (some ·.2.label) s f with
+  { PersonalPronoun.ofCells (fun c ↦ c.1.features.set .case c.2.label) s f with
     strength := some .clitic }
 
 /-- The clitic `f`, filling every cell the table gives it. -/
@@ -264,9 +268,7 @@ def reflexiveForms : Row → Finset String
 
 /-- The reflexive clitic `f`, with the rows it fills. -/
 def reflexiveOf (f : String) : ReflexivePronoun :=
-  ⟨{ Pronoun.ofTable Row.person (fun _ ↦ none) (some ·.number) Row.gender (fun _ ↦ none)
-        reflexiveForms f with
-      strength := some .clitic }⟩
+  ⟨{ Pronoun.ofTable Row.features reflexiveForms f with strength := some .clitic }⟩
 
 /-- *mi*, first person singular reflexive. -/
 def mi_refl : ReflexivePronoun := reflexiveOf "mi"
@@ -285,6 +287,12 @@ def vi_refl : ReflexivePronoun := reflexiveOf "vi"
 
 /-- The reflexive series. -/
 def reflexive : Finset ReflexivePronoun := (Finset.univ.biUnion reflexiveForms).image reflexiveOf
+
+/-- The reflexive *si* agrees in φ-features with the tonic pronouns that agree as a third person,
+polite *Lei* and *Loro* among them ([adamson-zompi-2025]). -/
+theorem phiCompat_si_iff {p : PersonalPronoun} (hp : p ∈ personal) :
+    si.cell.PhiCompat p.agreement ↔ p.agreement.person = some .third := by
+  revert p; decide +kernel
 
 /-! ### Syncretism and strength -/
 

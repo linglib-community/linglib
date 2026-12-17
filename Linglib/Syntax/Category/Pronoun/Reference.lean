@@ -7,7 +7,6 @@ module
 
 public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Linglib.Syntax.Category.Pronoun.Personal
-public import Linglib.Syntax.Category.Pronoun.Reflexive
 public import Linglib.Syntax.Feature.Person.Configuration
 
 /-!
@@ -32,7 +31,6 @@ and its referential categories the person-case constraint and resolved agreement
 * `Pronoun.categories p`: the referential categories the person, clusivity and number of `p`
   cover.
 * `PersonalPronoun.referential p`: the referential categories of the cells `p` is used for.
-* `PersonalPronoun.referentialPerson p`: the person the categories `p` denotes share.
 * `PersonalPronoun.IsOrdinary p`: `p` denotes what the labels it agrees as cover.
 * `PersonalPronoun.paradigm I k`: the forms of the pronouns of `I` that denote the category
   `k`.
@@ -55,7 +53,7 @@ namespace Pronoun
 
 /-- The referential categories that the pronoun's own person, clusivity and number cover. -/
 def categories (p : Pronoun) : Finset Person.Category :=
-  (Option.map₂ (Person.Category.ofPersonNumber · p.clusivity ·) p.person p.number).getD ∅
+  p.cell.categories
 
 end Pronoun
 
@@ -68,21 +66,6 @@ for. Italian *Lei* denotes the addressee and German *Sie* the addressee alone or
 ([adamson-zompi-2025]). -/
 def referential (p : PersonalPronoun) : Finset Person.Category :=
   p.cells.biUnion Agreement.Features.categories
-
-/-- The person a pronoun contributes to interpretation: the one its referential categories
-share. -/
-def referentialPerson (p : PersonalPronoun) : Option Person :=
-  Person.Category.sharedPerson p.referential
-
-/-- The clusivity a pronoun contributes to interpretation: the one its referential categories
-share. -/
-def referentialClusivity (p : PersonalPronoun) : Option Clusivity :=
-  Person.Category.sharedClusivity p.referential
-
-/-- The number a pronoun contributes to interpretation: the one its referential categories
-share, `general` for a number-neutral form such as polite *Sie*. -/
-def referentialNumber (p : PersonalPronoun) : Option Number :=
-  Person.Category.sharedNumber p.referential
 
 /-- An ordinary pronoun denotes exactly the categories that the labels it agrees as cover. -/
 def IsOrdinary (p : PersonalPronoun) : Prop := p.referential = p.agreement.categories
@@ -111,16 +94,3 @@ theorem paradigm_mono (h : I ⊆ J) (c : Person.Category) : paradigm I c ⊆ par
 end Paradigm
 
 end PersonalPronoun
-
-namespace ReflexivePronoun
-
-/-- The paradigm of an inventory assigns each category the forms of the reflexives whose person
-and number cover it: the cells of a reflexive are those of its own labels. -/
-def paradigm : Finset ReflexivePronoun → Person.Category → Finset String :=
-  Morphology.formsAt (·.categories) (·.form)
-
-theorem mem_paradigm {I : Finset ReflexivePronoun} {c : Person.Category} {f : String} :
-    f ∈ paradigm I c ↔ ∃ p ∈ I, c ∈ p.categories ∧ p.form = f :=
-  Morphology.mem_formsAt
-
-end ReflexivePronoun
