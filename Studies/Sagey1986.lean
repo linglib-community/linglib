@@ -447,8 +447,8 @@ theorem noCrossing_toStructure_shared :
       sharedContour.NoCrossing ∧ ¬ (sharedContour.toStructure chain).NoCrossing := by
   decide
 
-/-- The lines of both run along the tree of tiers and none crosses another, so both can be placed in
-time: what dominance excludes, overlap allows. -/
+/-- Read as overlap, a node shared by two slots can be placed in time, whether or not it has two
+tokens below it. -/
 theorem hasIntervalOrder_shared : sharedNode.HasIntervalOrder ∧ sharedContour.HasIntervalOrder := by
   refine ⟨(AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic chain.isAcyclic_graph ?_).1
       noCrossing_toStructure_shared.1,
