@@ -15,9 +15,9 @@ gives rise to a state of which the embedded template holds, and a causation when
 template holds of an event that causes an eventuality of which the caused template holds.
 
 A template is realized under a choice of model, thematic relation, state predicate and manner when
-it holds of some actor, undergoer and eventuality, and each kind of entailment is a condition on the
+it holds of some actor, undergoer and eventuality. Each kind of entailment is a condition on the
 same choice: that something is in the state, that something is done in the manner, that a change
-comes about, that something is caused. The kinds of a template are the thematic role of its
+comes about, or that something is caused. The kinds of a template are the thematic role of its
 realization, the kinds of entailment it has.
 
 ## Main definitions
