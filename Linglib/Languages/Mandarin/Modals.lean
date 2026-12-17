@@ -18,8 +18,8 @@ auxiliaries only *kěnéng* and *yīnggāi* were offered for epistemic modality.
   *yīdìng yào*, *yīdìng děi*, *bìxū yào* and *yīnggāi yào*. The dataset files under *yīnggāi yào*
   two examples of teleological weak necessity that have *yīnggāi* alone, so that the meaning of
   *yīnggāi* here lacks a pair that the speaker offered.
-* Forms are in pinyin with the tones of the single syllables, before sandhi, as in Ross et al. The dataset omits
-  tones, and the characters are those of the speaker's questionnaire.
+* Forms are in pinyin with the tones of the single syllables, before sandhi, as in Ross et al.
+  The dataset omits tones, and the characters are those of the speaker's questionnaire.
 
 ## References
 
