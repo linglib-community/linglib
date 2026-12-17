@@ -8,8 +8,6 @@ module
 public import Mathlib.Data.List.Sublists
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Morphology.Word.Features
-public import Linglib.Semantics.Evidentiality.Term
-public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Category.Verb.Tense
 
 /-!
@@ -30,12 +28,8 @@ auxiliary, where the German modals, which have infinitives, do.
 
 This file provides the entry of a member of such a class, a word form in the cells it is entered
 for with the features those cells share, and an auxiliary in one of its uses, its finite
-paradigms and its other forms with the nonfinite form it determines in the next verb. It also
-provides the entry of a modal auxiliary, an auxiliary that is also a modal item, expressing
-force–flavor pairs. Per-language language
-files supply the entries. A modal auxiliary may also mark the source of information, as German
-*sollen* reports a rumour; since its main meaning is modal, that evidential extension makes it
-an evidentiality strategy.
+paradigms and its other forms with the nonfinite form it determines in the next verb. Language
+files supply the entries.
 
 ## Main declarations
 
@@ -50,9 +44,6 @@ an evidentiality strategy.
   order, the first in a primary form and each later one in the form its predecessor determines.
 * `Auxiliary.Governs`: a form of an auxiliary governs a form in the nonfinite form the auxiliary
   determines.
-* `ModalAuxiliary`: the entry of an auxiliary that is a modal item.
-* `ModalAuxiliary.toEvidential`, `ModalAuxiliary.strategies`: the evidential extension of a
-  modal auxiliary, and the strategies among a list of them.
 
 ## Implementation notes
 
@@ -62,13 +53,10 @@ entry, English *are* of the second person and the plurals, carries no person or 
 cells it realizes are read off the paradigm that has it. The finite forms of an auxiliary in one use
 are computed from its paradigms, each form once with the agreement features that the cells it
 realizes share. The progressive and the passive of English are entered as two auxiliaries that share
-the forms of *be*, each determining one form. The participles are told apart by their kind. The
-evidential extension belongs to the auxiliary rather than to the modal item, since a modal adverb
-with an evidential sense is a lexical means, neither an evidential nor a strategy.
+the forms of *be*, each determining one form. The participles are told apart by their kind.
 
 ## References
 
-* [aikhenvald-2004]
 * [anderson-2006a]
 * [huddleston-pullum-2002]
 -/
@@ -239,29 +227,3 @@ theorem Construction.IsSequence.isChain_governs {l : List Form} {m : Option Nonf
   h.isChain_governs fun _ hc ↦ (List.mem_sublists.1 hcs).subset hc
 
 end Auxiliary
-
-/-- A modal auxiliary: an auxiliary that is a modal item, with the force–flavor pairs it
-expresses. -/
-structure ModalAuxiliary extends Auxiliary.Form, ModalItem where
-  /-- The information sources the auxiliary's evidential extension covers, empty when it has
-  none. -/
-  evidential : Finset Evidential.Parameter := ∅
-  deriving DecidableEq
-
-attribute [coe] ModalAuxiliary.toForm
-
-instance : CoeOut ModalAuxiliary Auxiliary.Form := ⟨ModalAuxiliary.toForm⟩
-
-namespace ModalAuxiliary
-
-/-- The evidential extension of a modal auxiliary: its form, with the sources the extension
-covers. -/
-def toEvidential (m : ModalAuxiliary) : Evidential :=
-  { morphs := [.free m.form], covers := m.evidential }
-
-/-- The evidentiality strategies among modal auxiliaries are the extensions of those that have
-one. -/
-def strategies (ms : List ModalAuxiliary) : List Evidential :=
-  (ms.filter (·.evidential.Nonempty)).map toEvidential
-
-end ModalAuxiliary

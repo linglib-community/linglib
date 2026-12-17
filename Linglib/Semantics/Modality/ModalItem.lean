@@ -12,17 +12,17 @@ scale when they differ in quantificational force and share a flavor.
 
 ## Main definitions
 
-* `ModalItem`, with its domain and variation predicates, its classical reading
-  `ModalItem.quantificationalMeaning`, and the Horn scales it forms, `ModalItem.Scalemates`,
-  with the forces of its scalemates, `ModalItem.scalemateForces`.
-* `ModalItem.claims`: the claims an item can make about a proposition, one for each of its
-  force-flavor pairs.
+* `ModalItem`, with the forces and the flavors it expresses, `ModalItem.forces`,
+  `ModalItem.quantificationalForces` and `ModalItem.flavors`.
+* `ModalItem.Scalemates`: two items form a Horn scale, with `ModalItem.scalemateForces`, the
+  forces of an item's scalemates in an inventory.
 
 ## References
 
 * [imel-guo-steinert-threlkeld-2026]
 * [deal-2011]
 * [grano-2026]
+* [nauze-2008]
 -/
 
 @[expose] public section
@@ -50,57 +50,18 @@ def flavors (m : ModalItem) : Finset ModalFlavor := m.meaning.image Prod.snd
 /-- A modal item is epistemic when it expresses no other flavour. -/
 def Epistemic (m : ModalItem) : Prop := m.flavors ⊆ {.epistemic}
 
-/-- A modal item is circumstantial, in the broad sense covering the priority flavours, when it
-does not express the epistemic flavour. -/
-def Circumstantial (m : ModalItem) : Prop := .epistemic ∉ m.flavors
+instance : DecidablePred Epistemic :=
+  fun m ↦ inferInstanceAs (Decidable (m.flavors ⊆ {.epistemic}))
 
 /-- The forces a modal item expresses under a flavour. -/
 def forcesOf (m : ModalItem) (fl : ModalFlavor) : Finset ModalForce :=
   (m.meaning.filter (·.flavor = fl)).image Prod.fst
 
-/-- A modal item varies in force when it expresses two forces. -/
-def VariesForce (m : ModalItem) : Prop := 2 ≤ m.forces.card
-
-/-- A modal item varies in flavour when it expresses two flavours. -/
-def VariesFlavor (m : ModalItem) : Prop := 2 ≤ m.flavors.card
-
-instance : DecidablePred Epistemic :=
-  fun m ↦ inferInstanceAs (Decidable (m.flavors ⊆ {.epistemic}))
-
-instance : DecidablePred Circumstantial :=
-  fun m ↦ inferInstanceAs (Decidable (.epistemic ∉ m.flavors))
-
-instance : DecidablePred VariesForce := fun _ ↦ inferInstanceAs (Decidable (_ ≤ _))
-
-instance : DecidablePred VariesFlavor := fun _ ↦ inferInstanceAs (Decidable (_ ≤ _))
-
-/-- The meaning of a modal item by quantificational force, its weak necessity quantifying
-universally: the two-way scale of necessity and possibility along which [nauze-2008] and
-[matthewson-2016] compare modal systems. -/
-def quantificationalMeaning (m : ModalItem) : Finset (QuantificationalForce × ModalFlavor) :=
-  m.meaning.image (Prod.map ModalForce.quantificational id)
-
-/-- The quantificational forces a modal item expresses. -/
+/-- The quantificational forces a modal item expresses, its weak necessity quantifying universally:
+the two-way scale of necessity and possibility along which [nauze-2008] and [matthewson-2016]
+compare modal systems. -/
 def quantificationalForces (m : ModalItem) : Finset QuantificationalForce :=
   m.forces.image ModalForce.quantificational
-
-@[simp]
-theorem image_fst_quantificationalMeaning (m : ModalItem) :
-    m.quantificationalMeaning.image Prod.fst = m.quantificationalForces := by
-  simp only [quantificationalMeaning, quantificationalForces, forces, Finset.image_image,
-    Prod.map_fst']
-
-@[simp]
-theorem image_snd_quantificationalMeaning (m : ModalItem) :
-    m.quantificationalMeaning.image Prod.snd = m.flavors := by
-  simp only [quantificationalMeaning, flavors, Finset.image_image, Prod.map_snd',
-    Function.id_comp]
-
-/-- A modal item varies in quantificational force when it expresses both. -/
-def VariesQuantificationalForce (m : ModalItem) : Prop := 2 ≤ m.quantificationalForces.card
-
-instance : DecidablePred VariesQuantificationalForce :=
-  fun _ ↦ inferInstanceAs (Decidable (_ ≤ _))
 
 /-- Two modals are scalemates, forming a Horn scale, when their lexical quantificational forces
 `lex` differ and they share a flavour: only quantifiers over the same domain form a scale
@@ -135,18 +96,5 @@ instance (lex : ModalItem → QuantificationalForce) (L : List ModalItem) (m : M
 instance (lex : ModalItem → QuantificationalForce) (L : List ModalItem) (m : ModalItem) :
     DecidablePred (· ∈ scalemateForces lex L m) := fun _ ↦
   inferInstanceAs (Decidable (∃ _ ∈ _, _ ∧ _))
-
-/-! ### Claims -/
-
-variable {W : Type*}
-
-/-- The claims a modal item can make about `p`, one for each force-flavor pair it expresses, over
-the necessities a context supplies for each flavor. -/
-def claims (m : ModalItem) (N N' : ModalFlavor → W → Filter W) (p : Set W) : Set (Set W) :=
-  ForceFlavor.claim N N' p '' m.meaning
-
-theorem mem_claims {m : ModalItem} {N N' : ModalFlavor → W → Filter W} {p s : Set W} :
-    s ∈ m.claims N N' p ↔ ∃ r ∈ m.meaning, ForceFlavor.claim N N' p r = s := by
-  simp [claims]
 
 end ModalItem

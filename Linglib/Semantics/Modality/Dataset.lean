@@ -13,8 +13,8 @@ flavors are those of `ModalFlavor`.
 
 ## Main definitions
 
-* `Data.ForceFlavor.Force.equivModalForce`, `Data.ForceFlavor.Flavor.equivModalFlavor`: the
-  dataset's labels as modal forces and flavors.
+* `Data.ForceFlavor.Force.toModalForce`, `Data.ForceFlavor.Flavor.toModalFlavor`: the modal force
+  and flavor of the dataset's labels.
 * `Data.ForceFlavor.Judgments.meaning`: the force-flavor pairs accepted of an expression.
 * `ModalItem.ofExpression`: the modal item of an expression, with what it expresses in positive
   contexts.
@@ -34,43 +34,31 @@ not the modal can express it; the rejected pairs are in the dataset's entry.
 
 namespace Data.ForceFlavor
 
-/-- The dataset's forces are the modal forces, *strong* being necessity and *weak* possibility. -/
-def Force.equivModalForce : Force ≃ ModalForce where
-  toFun
-    | .strong => .necessity
-    | .weakNecessity => .weakNecessity
-    | .weak => .possibility
-  invFun
-    | .necessity => .strong
-    | .weakNecessity => .weakNecessity
-    | .possibility => .weak
-  left_inv := by rintro (_ | _ | _) <;> rfl
-  right_inv := by rintro (_ | _ | _) <;> rfl
+/-- The modal force of a force of the dataset, *strong* being necessity and *weak* possibility. -/
+def Force.toModalForce : Force → ModalForce
+  | .strong => .necessity
+  | .weakNecessity => .weakNecessity
+  | .weak => .possibility
 
-/-- The dataset's flavors are the modal flavors. -/
-def Flavor.equivModalFlavor : Flavor ≃ ModalFlavor where
-  toFun
-    | .epistemic => .epistemic
-    | .deontic => .deontic
-    | .teleological => .teleological
-    | .circumstantial => .circumstantial
-    | .bouletic => .bouletic
-  invFun
-    | .epistemic => .epistemic
-    | .deontic => .deontic
-    | .teleological => .teleological
-    | .circumstantial => .circumstantial
-    | .bouletic => .bouletic
-  left_inv := by rintro (_ | _ | _ | _ | _) <;> rfl
-  right_inv := by rintro (_ | _ | _ | _ | _) <;> rfl
+theorem Force.toModalForce_injective : Function.Injective toModalForce := by decide
+
+/-- The modal flavor of a flavor of the dataset. -/
+def Flavor.toModalFlavor : Flavor → ModalFlavor
+  | .epistemic => .epistemic
+  | .deontic => .deontic
+  | .teleological => .teleological
+  | .circumstantial => .circumstantial
+  | .bouletic => .bouletic
+
+theorem Flavor.toModalFlavor_injective : Function.Injective toModalFlavor := by decide
 
 /-- The force-flavor pairs accepted of an expression. -/
 def Judgments.meaning (j : Judgments) : Finset _root_.ForceFlavor :=
-  (j.accepted.map (Prod.map Force.equivModalForce Flavor.equivModalFlavor)).toFinset
+  (j.accepted.map (Prod.map Force.toModalForce Flavor.toModalFlavor)).toFinset
 
 theorem Judgments.mem_meaning {j : Judgments} {f : Force} {fl : Flavor} :
-    (f.equivModalForce, fl.equivModalFlavor) ∈ j.meaning ↔ (f, fl) ∈ j.accepted := by
-  simp [meaning]
+    (f.toModalForce, fl.toModalFlavor) ∈ j.meaning ↔ (f, fl) ∈ j.accepted := by
+  simp [meaning, Force.toModalForce_injective.eq_iff, Flavor.toModalFlavor_injective.eq_iff]
 
 end Data.ForceFlavor
 

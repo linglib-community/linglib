@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.ForceFlavor.Japanese
-public import Linglib.Semantics.Modality.ForceFlavorData
+public import Linglib.Semantics.Modality.Dataset
 
 /-!
 # Japanese modals
