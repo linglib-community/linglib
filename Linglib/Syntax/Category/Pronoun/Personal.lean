@@ -14,7 +14,9 @@ A personal pronoun is a pronoun with the labels it agrees as and the cells of th
 pronoun paradigm it is used for. Its own person, number and gender name the cell it fills, where
 a grammar's table lists it, and by default it agrees as that and is used for that one cell. A
 form that fills several cells of a table is named by what their labels share: Italian dative *gli*,
-third person singular and plural, is a third person with no number.
+third person singular and plural, is a third person with no number. A grammar may name such a form
+more narrowly, but not less: Tamil *nii-ŋgæ* is a second person plural that also serves as the
+polite singular.
 
 A polite pronoun departs from the default: Italian *Lei* fills the second person singular and
 agrees as a third person feminine singular, and German *Sie* fills the second person, singular

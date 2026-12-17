@@ -21,6 +21,7 @@ with third person singular agreement.
 
 ## Main results
 
+* `Dutch.Pronouns.shared_cells`: each pronoun is named by what its cells share.
 * `Dutch.Pronouns.addressee_number`, `Dutch.Pronouns.u_referential`: the polite grade does not
   distinguish one addressee from several, and *u* denotes what the two familiar forms denote
   together.
@@ -107,6 +108,10 @@ def addresseePl : Grade → PersonalPronoun
 
 /-- The strong subject pronouns. -/
 def personal : Finset PersonalPronoun := {ik, jij, u, hij, zij_sg, het, wij, jullie, zij_pl}
+
+/-- Each pronoun is named by what the cells it is used for share. -/
+theorem shared_cells : ∀ p ∈ personal, Agreement.Features.shared p.cells id = p.cell := by
+  decide
 
 /-- The familiar grade distinguishes one addressee from several, and the polite grade does not. -/
 theorem addressee_number :

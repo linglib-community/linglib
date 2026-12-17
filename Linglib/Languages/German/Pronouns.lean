@@ -15,6 +15,10 @@ third person reflexive *sich*.
 
 * `German.Pronouns.personal`: the personal pronouns.
 
+## Main results
+
+* `German.Pronouns.shared_cells`: each pronoun is named by what its cells share.
+
 ## References
 
 * [adamson-zompi-2025]
@@ -70,5 +74,9 @@ def sie_pl : PersonalPronoun :=
 /-- The personal pronouns. -/
 def personal : Finset PersonalPronoun :=
   {ich, du, er, sie_sg, es, wir, ihr, sie_formal, sie_pl}
+
+/-- Each pronoun is named by what the cells it is used for share. -/
+theorem shared_cells : ∀ p ∈ personal, Agreement.Features.shared p.cells id = p.cell := by
+  decide
 
 end German.Pronouns

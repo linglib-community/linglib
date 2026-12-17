@@ -28,8 +28,6 @@ and its referential categories the person-case constraint and resolved agreement
 ## Main definitions
 
 * `Features.categories b`: the referential categories the cell `b` covers.
-* `Pronoun.categories p`: the referential categories the person, clusivity and number of `p`
-  cover.
 * `PersonalPronoun.referential p`: the referential categories of the cells `p` is used for.
 * `PersonalPronoun.IsOrdinary p`: `p` denotes what the labels it agrees as cover.
 * `PersonalPronoun.paradigm I k`: the forms of the pronouns of `I` that denote the category
@@ -48,14 +46,6 @@ and number cover: none when the person or the number is unspecified, several for
 such as the first person plural with no clusivity. -/
 def Agreement.Features.categories (b : Agreement.Features) : Finset Person.Category :=
   (Option.map₂ (Person.Category.ofPersonNumber · b.clusivity ·) b.person (b .number)).getD ∅
-
-namespace Pronoun
-
-/-- The referential categories that the pronoun's own person, clusivity and number cover. -/
-def categories (p : Pronoun) : Finset Person.Category :=
-  p.cell.categories
-
-end Pronoun
 
 namespace PersonalPronoun
 

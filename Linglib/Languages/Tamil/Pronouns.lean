@@ -25,6 +25,11 @@ them.
 * `Tamil.Pronouns.addressee`, `Tamil.Pronouns.thirdSg`: the singular pronouns at each grade.
 * `Tamil.Pronouns.ŋgæ`: the plural suffix, which is also the allocutive marker.
 
+## Main results
+
+* `Tamil.Pronouns.shared_cells_le`, `Tamil.Pronouns.shared_cells_eq_iff`: a pronoun is named by
+  what its cells share, and *nii-ŋgæ* alone by more.
+
 ## References
 
 * [alok-bhalla-2026]
@@ -98,6 +103,16 @@ def thirdSg : Grade → Finset PersonalPronoun
 /-- The personal pronouns. -/
 def personal : Finset PersonalPronoun :=
   {naan, naam, naanŋgæ, nii, niiŋgæ, avan, avaL, avar, avanŋgæ}
+
+/-- The name of each pronoun has at least what the cells it is used for share. -/
+theorem shared_cells_le : ∀ p ∈ personal, Agreement.Features.shared p.cells id ≤ p.cell := by
+  decide
+
+/-- The name of *nii-ŋgæ* alone says more than its cells share: it is a plural, and is used for
+one addressee as well. -/
+theorem shared_cells_eq_iff :
+    ∀ p ∈ personal, Agreement.Features.shared p.cells id = p.cell ↔ p ≠ niiŋgæ := by
+  decide
 
 /-! ### The plural suffix and the allocutive marker -/
 
