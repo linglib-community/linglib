@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.List.Edge
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Basic
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Tactic.DeriveFintype
@@ -63,6 +64,11 @@ theorem swap_eq_iff_eq_swap {d e : HeadDirection} : d.swap = e ↔ d = e.swap :=
   swap_involutive.eq_iff
 
 theorem eq_or_eq_swap : ∀ d e : HeadDirection, e = d ∨ e = d.swap := by decide
+
+theorem sum_univ {α : Type*} [AddCommMonoid α] (f : HeadDirection → α) :
+    ∑ d, f d = f headInitial + f headFinal := by
+  rw [show (Finset.univ : Finset HeadDirection) = {headInitial, headFinal} from rfl,
+    Finset.sum_pair (by decide)]
 
 section ofLT
 

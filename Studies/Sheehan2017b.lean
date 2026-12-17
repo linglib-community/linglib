@@ -1,6 +1,7 @@
 module
 
 public import Studies.Hawkins1994
+public import Linglib.Syntax.WordOrder.Harmony
 public import Linglib.Data.Statistics.Sheehan2017b
 
 /-!
@@ -55,7 +56,7 @@ polar question particles and complementizers show the effect without the prefere
 
 namespace Sheehan2017b
 
-open Hawkins1994 PhraseStructure
+open Hawkins1994 PhraseStructure WordOrder
 
 /-! ### Examples (6) to (9) -/
 
@@ -101,33 +102,6 @@ theorem ex6_to_ex9 :
 end Examples
 
 /-! ### Harmony and the final-over-final effect -/
-
-section Valuation
-
-variable {α : Type*} [Preorder α] {v : HeadDirection → HeadDirection → α}
-
-/-- A valuation of the four orders of a head over a phrase, by the directions of the upper and
-the lower head, prefers harmony if it values each consistent order above each disharmonic one. -/
-def PrefersHarmony (v : HeadDirection → HeadDirection → α) : Prop :=
-  ∀ top bottom d, top ≠ bottom → v top bottom < v d d
-
-/-- A valuation of the four orders of a head over a phrase shows a final-over-final effect if it
-values the final-over-initial order below the initial-over-final one. -/
-def FinalOverFinalEffect (v : HeadDirection → HeadDirection → α) : Prop :=
-  v .headFinal .headInitial < v .headInitial .headFinal
-
-instance [DecidableLT α] : Decidable (PrefersHarmony v) :=
-  inferInstanceAs (Decidable (∀ top bottom d, top ≠ bottom → v top bottom < v d d))
-
-instance [DecidableLT α] : Decidable (FinalOverFinalEffect v) :=
-  inferInstanceAs (Decidable (v .headFinal .headInitial < v .headInitial .headFinal))
-
--- a valuation blind to the direction of reading shows no effect
-theorem not_finalOverFinalEffect_of_swap
-    (h : ∀ top bottom, v top.swap bottom.swap = v top bottom) : ¬ FinalOverFinalEffect v :=
-  fun hv ↦ lt_irrefl _ (hv.trans_eq (h .headFinal .headInitial))
-
-end Valuation
 
 theorem prefersHarmony_leftToRight_iff {m : ℕ} :
     PrefersHarmony (fun top bottom ↦ leftToRight (binary top bottom m)) ↔ 0 < m := by
@@ -176,17 +150,13 @@ complement, and never shows a final-over-final effect. -/
 theorem prefersHarmony_icToWord_iff {m : ℕ} :
     (PrefersHarmony (fun top bottom ↦ icToWord (binary top bottom m)) ↔ 0 < m) ∧
       ¬ FinalOverFinalEffect fun top bottom ↦ icToWord (binary top bottom m) := by
-  refine ⟨⟨fun h ↦ Nat.pos_of_ne_zero ?_, fun hm top bottom d hne ↦ ?_⟩,
-    not_finalOverFinalEffect_of_swap fun top bottom ↦ by rw [binary_swap, icToWord_mirror]⟩
-  · rintro rfl
-    have := h .headInitial .headFinal .headInitial (by decide)
-    simp only [binary_zero, lt_self_iff_false] at this
-  · obtain rfl : bottom = top.swap := by
-      cases top <;> cases bottom <;> first | rfl | exact absurd rfl hne
-    have hm : (0 : ℚ) < m := by exact_mod_cast hm
-    change icToWord _ < icToWord _
-    rw [icToWord_binary_swap, icToWord_binary_consistent, div_lt_one (by positivity)]
-    linarith
+  have h : ∀ top bottom, icToWord (binary top.swap bottom.swap m) =
+      icToWord (binary top bottom m) := fun top bottom ↦ by rw [binary_swap, icToWord_mirror]
+  refine ⟨(prefersHarmony_iff_of_swap h).trans ?_, not_finalOverFinalEffect_of_swap h⟩
+  rw [show HeadDirection.headFinal = HeadDirection.headInitial.swap from rfl,
+    icToWord_binary_swap, icToWord_binary_consistent, div_lt_one (by positivity)]
+  rw [← Nat.cast_pos (α := ℚ)]
+  constructor <;> intro <;> linarith
 
 /-! ### Polar question particles and complementizers, Table 5.2 -/
 
