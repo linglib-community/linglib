@@ -516,8 +516,8 @@ variable {D E : Type*} [SemilatticeSup E] [DecidableEq D] {V : Set E} {ag th : E
 
 theorem eachOtherLF_pair (R : D → D → Prop) (hne : d₁ ≠ d₂) :
     HeimLasnikMay1991.eachOtherLF {d₁, d₂} R ↔ R d₁ d₂ ∧ R d₂ d₁ := by
-  rw [HeimLasnikMay1991.eachOtherLF_iff_strongReciprocity (by simp [Finset.card_pair hne]),
-    strongReciprocity_pair, and_iff_right hne]
+  rw [HeimLasnikMay1991.eachOtherLF_iff_strongReciprocity (by simp [Finset.card_pair hne])]
+  exact (recip_pair .ful .plain).trans (and_iff_right hne)
 
 theorem accumulation_of_eachOtherLF (hne : d₁ ≠ d₂)
     (h : HeimLasnikMay1991.eachOtherLF {d₁, d₂} (fun a b ↦ ∃ e ∈ V, ag e = a ∧ th e = b)) :

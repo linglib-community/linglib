@@ -546,7 +546,7 @@ theorem symm_of_strongReciprocity (h : StrongReciprocity R X) :
   ⟨fun a b hab ↦ by
     by_cases hba : b = a
     · exact hba ▸ hab
-    · exact h.2 hba⟩
+    · exact h.2 b.2 a.2 fun e ↦ hba (Subtype.ext e)⟩
 
 theorem RadialConfig.not_symm (h : RadialConfig R X) :
     ¬ Std.Symm fun a b : (X : Set A) ↦ R a b := by
