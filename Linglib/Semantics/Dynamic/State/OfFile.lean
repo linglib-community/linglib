@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.FileChange.Basic
+public import Linglib.Semantics.Dynamic.State.File
 public import Linglib.Semantics.Dynamic.State.Basic
 
 /-!
@@ -26,10 +26,8 @@ it is the union restricted to the shared cards.
 
 * `File.toState_le_toState_iff`: on files that some point satisfies, the order of files is the order
   of their information states.
-* `File.toState_inf`, `File.toState_restrict`, `File.toState_sup`, `File.toState_sdiff`: the
-  operations on files as operations on information states.
-* `FCP.toState_of_mem_neg`, `FCP.toState_of_mem_cond`: negation and the conditional on information
-  states.
+* `File.toState_inf`, `File.toState_restrict`, `File.toState_sup`, `File.toState_sdiff`,
+  `File.toState_sdiff_sdiff`: the operations on files as operations on information states.
 
 ## References
 
@@ -210,7 +208,8 @@ theorem toState_sup (F G : File W V M) :
 
 /-- When the second file has every card of the first, the information state of the difference keeps
 the points of the first that do not subsist in the second, those that no point of the second
-extends. -/
+extends. So Heim's negation, the difference of a file and its update, is the negation of
+[groenendijk-stokhof-veltman-1996], Def. 3.1. -/
 theorem toState_sdiff (h : F.dom ⊆ G.dom) :
     (F \ G).toState = {r ∈ F.toState | r ∉ lowerClosure G.toState} := by
   ext r
@@ -225,7 +224,8 @@ theorem toState_sdiff (h : F.dom ⊆ G.dom) :
       hn ⟨_, res_mem_toState.2 hq, res_le_res_iff.2 ⟨h, he.symm⟩⟩⟩, rfl⟩
 
 /-- When each file has every card of the one before, the information state of `F \ (G \ H)` keeps
-the points of `F` whose every extension in `G` subsists in `H`. -/
+the points of `F` whose every extension in `G` subsists in `H`. So Heim's conditional is the
+conditional of [groenendijk-stokhof-veltman-1996], Fact 3.2. -/
 theorem toState_sdiff_sdiff (h : F.dom ⊆ G.dom) (h' : G.dom ⊆ H.dom) :
     (F \ (G \ H)).toState =
       {r ∈ F.toState | ∀ q ∈ G.toState, r ≤ q → q ∈ lowerClosure H.toState} := by
@@ -237,31 +237,5 @@ theorem toState_sdiff_sdiff (h : F.dom ⊆ G.dom) (h' : G.dom ⊆ H.dom) :
   exact hH (hn q hq hrq)
 
 end File
-
-/-! ### File change on information states -/
-
-namespace FCP
-
-variable {F F' : File W V M} {φ ψ : FCP W V M}
-
-/-- Negation keeps the points of the input that do not subsist in the update, when the update
-removes no card. This is the negation of [groenendijk-stokhof-veltman-1996], Def. 3.1. -/
-theorem toState_of_mem_neg (hφ : φ.IsEliminative) (h : F' ∈ PartialUpdate.neg φ F) :
-    ∃ G ∈ φ F, F'.toState = {r ∈ F.toState | r ∉ lowerClosure G.toState} := by
-  obtain ⟨G, hG, rfl⟩ := PartialUpdate.mem_neg.mp h
-  exact ⟨G, hG, File.toState_sdiff (File.dom_anti (hφ F G hG))⟩
-
-/-- The conditional keeps the points of the input whose every extension in the update by the
-antecedent subsists in the further update by the consequent, when neither update removes a card.
-This is the conditional of [groenendijk-stokhof-veltman-1996], Fact 3.2. -/
-theorem toState_of_mem_cond (hφ : φ.IsEliminative) (hψ : ψ.IsEliminative)
-    (h : F' ∈ PartialUpdate.cond φ ψ F) :
-    ∃ G ∈ φ F, ∃ H ∈ ψ G, F'.toState =
-      {r ∈ F.toState | ∀ q ∈ G.toState, r ≤ q → q ∈ lowerClosure H.toState} := by
-  obtain ⟨G, hG, H, hH, rfl⟩ := PartialUpdate.mem_cond.mp h
-  exact ⟨G, hG, H, hH, File.toState_sdiff_sdiff (File.dom_anti (hφ F G hG))
-    (File.dom_anti (hψ G H hH))⟩
-
-end FCP
 
 end DynamicSemantics

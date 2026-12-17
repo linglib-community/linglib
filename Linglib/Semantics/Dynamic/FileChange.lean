@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.FileChange.File
+public import Linglib.Semantics.Dynamic.State.File
 public import Linglib.Semantics.Dynamic.Update.Partial
 
 /-!
