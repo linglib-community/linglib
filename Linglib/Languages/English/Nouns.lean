@@ -104,6 +104,15 @@ def birthday : Noun := .common "birthday"
 def secret : Noun := .common "secret"
 def dove : Noun := .common "dove"
 def alien : Noun := .common "alien"
+def car : Noun := .common "car"
+def guitar : Noun := .common "guitar"
+def attic : Noun := .common "attic"
+def brake : Noun := .common "brake"
+def trigger : Noun := .common "trigger"
+def gun : Noun := .common "gun"
+def window : Noun := .common "window"
+def garden : Noun := .common "garden"
+def principal : Noun := .common "principal"
 def pollenGrain : Noun := .common "pollen grain"
 def father : Noun := { Noun.common "father" with referentGender := some .male }
 def mother : Noun := { Noun.common "mother" with referentGender := some .female }
@@ -135,8 +144,9 @@ def mold : Noun := .mass "mold"
 def nouns : List Noun :=
   [pizza, year, book, cat, dog, girl, boy, ball, table, squirrel, kitchen, story, picture, letter,
     lawyer, student, teacher, doctor, soldier, horse, brother, spy, idea, lot, bean, lentil,
-    spider, bird, pancake, birthday, secret, dove, alien, pollenGrain, father, mother, man, woman, fireman, person, child, water, mud,
-    sand, trash, furniture, rice, gold, air, wine, coffee, beer, milk, tea, pollen, mold]
+    spider, bird, pancake, birthday, secret, dove, alien, car, guitar, attic, brake, trigger, gun,
+    window, garden, principal, pollenGrain, father, mother, man, woman, fireman, person, child,
+    water, mud, sand, trash, furniture, rice, gold, air, wine, coffee, beer, milk, tea, pollen, mold]
 
 /-! ### Proper names -/
 

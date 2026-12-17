@@ -1,7 +1,22 @@
 {
+  "features": [
+    {"key": "illusion", "lean": "illusion", "type": "Illusion",
+     "doc": "The illusory inference from disjunction that participants draw; absent where the paper reports none.",
+     "levels": [
+       {"name": "classical", "label": "classical", "doc": "the second premise is a conjunct of the first, and the conclusion the other conjunct"},
+       {"name": "hintStep", "label": "hintStep", "doc": "the second premise is causally linked to a conjunct of the first, Experiment 1"},
+       {"name": "conclusionStep", "label": "conclusionStep", "doc": "the conclusion is causally linked to a conjunct of the first premise, Experiment 2"}]},
+    {"key": "block", "lean": "block", "type": "Block",
+     "doc": "The block of the norming study a conditional belongs to.",
+     "levels": [
+       {"name": "hintToConjunct", "label": "hintToConjunct", "doc": "from the second premise to a conjunct of the first, d to a"},
+       {"name": "conjunctToConjunct", "label": "conjunctToConjunct", "doc": "from one conjunct to the other, a to b"},
+       {"name": "hintToConclusion", "label": "hintToConclusion", "doc": "from the second premise to the conclusion, d to b"}]}
+  ],
+  "index": {"type": "Example", "doc": "The examples of the paper, by name."},
   "inferences": [
     {
-      "id": "sm2022_1_classical",
+      "id": "sablemeyermascarenhas2022_inf1",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(1)"
@@ -15,10 +30,7 @@
       "label": "nonEntailment",
       "context": "Reasoning task: does the conclusion follow? Adapted from Walsh and Johnson-Laird's items.",
       "paperFeatures": [
-        [
-          "kind",
-          "classical"
-        ],
+        ["illusion", "classical"],
         [
           "acceptance",
           "85%"
@@ -27,7 +39,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_2_indirect",
+      "id": "sablemeyermascarenhas2022_inf2",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(2)"
@@ -41,10 +53,7 @@
       "label": "nonEntailment",
       "context": "Reasoning task: the hint does not match any conjunct of the first premise; it is causally connected to 'the car slowed down'.",
       "paperFeatures": [
-        [
-          "kind",
-          "indirect, hint step"
-        ],
+        ["illusion", "hintStep"],
         [
           "link",
           "the brake was depressed causes the car slowed down"
@@ -53,7 +62,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_3_walsh_johnson_laird",
+      "id": "sablemeyermascarenhas2022_inf3",
       "source": {
         "bibkey": "walsh-johnson-laird-2004",
         "paperLabel": "items"
@@ -71,10 +80,7 @@
       "label": "nonEntailment",
       "context": "The original four-proposition items.",
       "paperFeatures": [
-        [
-          "kind",
-          "classical"
-        ],
+        ["illusion", "classical"],
         [
           "acceptance",
           "85%"
@@ -83,7 +89,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_11_conclusion_step",
+      "id": "sablemeyermascarenhas2022_inf11",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(11)"
@@ -97,15 +103,12 @@
       "label": "nonEntailment",
       "context": "Experiment 2: the hint matches a conjunct exactly; the causal link does its work at the conclusion step.",
       "paperFeatures": [
-        [
-          "kind",
-          "indirect, conclusion step"
-        ]
+        ["illusion", "conclusionStep"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_13_conclusion1",
+      "id": "sablemeyermascarenhas2022_inf13_1",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(13)"
@@ -119,6 +122,7 @@
       "label": "nonEntailment",
       "context": "The asymmetry between the two candidate conclusions: the revised mental model theory's weak necessity certifies both.",
       "paperFeatures": [
+        ["illusion", "classical"],
         [
           "acceptance",
           "85%"
@@ -127,7 +131,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_13_conclusion2",
+      "id": "sablemeyermascarenhas2022_inf13_2",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(13)"
@@ -144,7 +148,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_7_instructions",
+      "id": "sablemeyermascarenhas2022_inf7",
       "source": {
         "bibkey": "sable-meyer-mascarenhas-2022",
         "paperLabel": "(7)"
@@ -162,7 +166,7 @@
   ],
   "examples": [
     {
-      "id": "sm2022_17_linda",
+      "id": "sablemeyermascarenhas2022_17_linda",
       "source": {"bibkey": "tversky-kahneman-1983", "paperLabel": "Linda task"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(17)"},
       "language": "stan1293",
@@ -185,7 +189,7 @@
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_0_fertilizer",
+      "id": "sablemeyermascarenhas2022_9_0_fertilizer",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 0"},
       "language": "stan1293",
@@ -197,14 +201,14 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "0"],
         ["removed", "excluded from the inference tasks: the d-to-b control block showed an effect driven by this item"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_1_brake",
+      "id": "sablemeyermascarenhas2022_9_1_brake",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 1"},
       "language": "stan1293",
@@ -216,13 +220,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "1"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_2_pool",
+      "id": "sablemeyermascarenhas2022_9_2_pool",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 2"},
       "language": "stan1293",
@@ -234,13 +238,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "2"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_3_trigger",
+      "id": "sablemeyermascarenhas2022_9_3_trigger",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 3"},
       "language": "stan1293",
@@ -252,13 +256,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "3"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_4_fingerprints",
+      "id": "sablemeyermascarenhas2022_9_4_fingerprints",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 4"},
       "language": "stan1293",
@@ -270,13 +274,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "4"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_5_gong",
+      "id": "sablemeyermascarenhas2022_9_5_gong",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 5"},
       "language": "stan1293",
@@ -288,13 +292,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "5"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_6_studied",
+      "id": "sablemeyermascarenhas2022_9_6_studied",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 6"},
       "language": "stan1293",
@@ -306,13 +310,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "6"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_9_7_apples",
+      "id": "sablemeyermascarenhas2022_9_7_apples",
       "source": {"bibkey": "cummins-1995", "paperLabel": "materials"},
       "reportedIn": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(9), item 7"},
       "language": "stan1293",
@@ -324,13 +328,13 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "d to a"],
+        ["block", "hintToConjunct"],
         ["item", "7"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_8i_trigger_gun",
+      "id": "sablemeyermascarenhas2022_8i_trigger_gun",
       "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8i)"},
       "language": "stan1293",
       "primaryText": "If the trigger was pulled, then the gun fired.",
@@ -341,12 +345,12 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "(i) d to a"]
+        ["block", "hintToConjunct"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_8ii_gun_guitar",
+      "id": "sablemeyermascarenhas2022_8ii_gun_guitar",
       "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8ii)"},
       "language": "stan1293",
       "primaryText": "If the gun fired, then the guitar was out of tune.",
@@ -357,12 +361,12 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "(ii) a to b"]
+        ["block", "conjunctToConjunct"]
       ],
       "verified": "page-image"
     },
     {
-      "id": "sm2022_8iii_trigger_guitar",
+      "id": "sablemeyermascarenhas2022_8iii_trigger_guitar",
       "source": {"bibkey": "sable-meyer-mascarenhas-2022", "paperLabel": "(8iii)"},
       "language": "stan1293",
       "primaryText": "If the trigger was pulled, then the guitar was out of tune.",
@@ -373,7 +377,7 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["block", "(iii) d to b"]
+        ["block", "hintToConclusion"]
       ],
       "verified": "page-image"
     }

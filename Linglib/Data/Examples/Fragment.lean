@@ -8,6 +8,7 @@ module
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Inference
 public import Mathlib.Data.Finset.Filter
+public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Set.Basic
 
 /-!
@@ -34,6 +35,9 @@ reading.
 
 ## Main results
 
+* `Fragment.predictsEntailment_iff_of_parses`: an inference whose sentences have one parse each is
+  predicted to be an entailment when those parses of the premises together entail that of the
+  hypothesis.
 * `Fragment.predictsEntailment_iff_of_length_eq_one`: an inference with one premise is predicted to
   be an entailment when each parse of the premise entails each parse of the hypothesis.
 
@@ -86,6 +90,22 @@ variable {F}
 theorem mem_parses : d ∈ F.parses s ↔
     d ∈ F.derivations ∧ (F.words d).flatMap Gloss.tokens = Gloss.tokens s :=
   Finset.mem_filter
+
+/-- If each of some sentences has one parse, those parses are the only choice of one for each. -/
+theorem forall₂_mem_parses_iff {ds ds' : List D} {ss : List String}
+    (h : List.Forall₂ (fun d s ↦ F.parses s = {d}) ds ss) :
+    List.Forall₂ (fun d s ↦ d ∈ F.parses s) ds' ss ↔ ds' = ds := by
+  induction h generalizing ds' with
+  | nil => exact List.forall₂_nil_right_iff
+  | cons hd _ ih => simp [List.forall₂_cons_right_iff, hd, ih]
+
+/-- An inference whose sentences have one parse each is predicted to be an entailment just in case
+the parses of the premises together entail the parse of the hypothesis. -/
+theorem predictsEntailment_iff_of_parses {ds : List D} {e : D}
+    (hds : List.Forall₂ (fun d s ↦ F.parses s = {d}) ds i.premises)
+    (he : F.parses i.hypothesis = {e}) :
+    F.PredictsEntailment i ↔ {p | ∀ d ∈ ds, p ∈ F.interpret d} ⊆ F.interpret e := by
+  simp only [PredictsEntailment, forall₂_mem_parses_iff hds, he, Finset.mem_singleton, forall_eq]
 
 /-- An inference with one premise is predicted to be an entailment just in case each parse of the
 premise entails each parse of the hypothesis. -/

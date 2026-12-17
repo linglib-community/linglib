@@ -427,4 +427,5 @@ A study that gives the sentences a grammar states it as a `Fragment` (`Fragment.
 their words, spelled by the entries of `Languages/`, and their truth conditions. `Fragment.parses`
 reads a printed sentence, `Fragment.Covers` says that each sentence of an inference has a parse, and
 `Fragment.PredictsEntailment` is the prediction to compare with the label. `Studies/DenicEtAl2021.lean`
-and `Studies/Gajewski2011.lean` are the worked examples.
+and `Studies/Gajewski2011.lean` are the worked examples, and `Studies/SableMeyerMascarenhas2022.lean`
+the one with several premises.
