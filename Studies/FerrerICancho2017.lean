@@ -2,7 +2,6 @@ module
 
 public import Linglib.Data.UD.DepRel
 public import Linglib.Syntax.DependencyGrammar.Basic
-public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Syntax.WordOrder.Projectivity
 public import Linglib.Syntax.WordOrder.ArcLength
 public import Linglib.Core.Combinatorics.SimpleGraph.Crossings
@@ -34,7 +33,7 @@ $(n - 2) (n - 3) / 6$.
 * The paper neglects the direction of a dependency, and its results are those of
   `Linglib/Core/Combinatorics/SimpleGraph/Crossings.lean` on the undirected view of a dependency
   graph. `Digraph.crossings` is the crossings of that view, and its relabellings are the
-  linearizations of the graph (`Digraph.toSimpleGraphInclusive_map`). $C_{pairs}$ is
+  linearizations of the graph (`Digraph.toSimpleGraphInclusive_comap`). $C_{pairs}$ is
   `SimpleGraph.disjointEdgePairs` of that view.
 * Expectations are stated as counts over all $n!$ linearizations, with the divisions cleared, and
   the second moment as the sum $∑ k^2 = n ⟨k^2⟩$.

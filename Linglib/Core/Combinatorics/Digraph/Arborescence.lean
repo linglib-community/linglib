@@ -7,8 +7,8 @@ module
 
 public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Linglib.Core.Combinatorics.Digraph.Reachable
+public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
 public import Linglib.Core.Order.OfAcyclic
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Branchings and arborescences
@@ -19,13 +19,17 @@ A digraph is an *arborescence* with root `r` if it is a branching in which every
 reachable from `r`, that is, a single rooted tree.
 
 In a branching, the vertices that reach a given vertex form a chain under reachability. Two
-vertices neither of which reaches the other therefore have disjoint reach sets.
+vertices neither of which reaches the other therefore have disjoint reach sets. Reachability is a
+partial order in which the in-neighbour of a vertex is its predecessor, and the undirected view of a
+branching is the Hasse diagram of that order. The undirected view of a branching is therefore
+acyclic, and that of an arborescence is a tree.
 
 ## Main definitions
 
 * `Digraph.IsBranching`: no directed cycle, and at most one in-neighbour for each vertex.
 * `Digraph.IsArborescence`: a branching all of whose vertices are reachable from a root.
 * `Digraph.IsBranching.partialOrder`: the reachability order of a branching, which is a forest.
+* `Digraph.IsBranching.predOrder`: the in-neighbour of a vertex as its predecessor.
 
 ## Main statements
 
@@ -35,6 +39,10 @@ vertices neither of which reaches the other therefore have disjoint reach sets.
   in-neighbours, the root has none, and every vertex is reachable from the root.
 * `Digraph.IsBranching.disjoint_reachSet`: vertices neither of which reaches the other have
   disjoint reach sets.
+* `Digraph.IsBranching.toSimpleGraphInclusive_eq_hasse`: the undirected view of a branching is the
+  Hasse diagram of its reachability order.
+* `Digraph.IsArborescence.isTree_toSimpleGraphInclusive`: the undirected view of an arborescence is
+  a tree.
 * `Digraph.IsArborescence.card_arcs_add_one`: an arborescence has one arc fewer than vertices.
 
 ## Implementation notes
@@ -43,11 +51,6 @@ The root is an argument of `IsArborescence` and not data of the digraph; it is d
 digraph (`Digraph.IsArborescence.root_unique`). `Quiver.Arborescence` is the same notion for a
 quiver, as a class on the vertex type. Here several digraphs on one vertex type are compared, so
 the notion is a predicate on a digraph.
-
-## TODO
-
-* The reachability order of a branching as a `PredOrder`, with the in-neighbour as predecessor.
-  `Digraph.IsBranching.partialOrder` is the order, and it is a forest.
 -/
 
 @[expose] public section
@@ -71,6 +74,14 @@ reachable from `r`. -/
 structure IsArborescence (G : Digraph V) (r : V) : Prop extends G.IsBranching where
   /-- Every vertex is reachable from the root. -/
   reachable (v : V) : G.Reachable r v
+
+theorem reachable_toSimpleGraphInclusive (h : G.Reachable v w) :
+    G.toSimpleGraphInclusive.Reachable v w := by
+  induction h with
+  | refl => exact .rfl
+  | @tail b c _ hbc ih =>
+    obtain rfl | hne := eq_or_ne b c
+    exacts [ih, ih.trans (SimpleGraph.Adj.reachable ⟨hne, .inl hbc⟩)]
 
 namespace IsBranching
 
@@ -102,6 +113,52 @@ theorem wellFounded_flip_transGen [Finite V] : WellFounded fun v w ↦ TransGen 
 /-- The reachability order of a branching is a forest. -/
 theorem isForestOrder : @IsForestOrder V hB.partialOrder.toLE :=
   isForestOrder_partialOrderOfAcyclic hB.leftUnique_adj
+
+theorem covBy_iff_adj : @CovBy V hB.partialOrder.toLT v w ↔ G.Adj v w :=
+  covBy_partialOrderOfAcyclic_iff_of_leftUnique hB.leftUnique_adj
+
+open Classical in
+/-- The in-neighbour of a vertex of a branching is its predecessor in the reachability order. -/
+@[reducible] noncomputable def predOrder : @PredOrder V hB.partialOrder.toPreorder :=
+  letI := hB.partialOrder
+  { pred := fun w ↦ if h : ∃ v, G.Adj v w then h.choose else w
+    pred_le := fun w ↦ by
+      split_ifs with h
+      exacts [.single h.choose_spec, le_rfl]
+    min_of_le_pred := fun {w} hw ↦ by
+      split_ifs at hw with h
+      · exact absurd hw (hB.not_reachable_of_adj h.choose_spec)
+      · intro v hv
+        obtain rfl | ⟨u, -, hu⟩ := ReflTransGen.cases_tail hv
+        exacts [le_rfl, (h ⟨u, hu⟩).elim]
+    le_pred_of_lt := fun {v w} hvw ↦ by
+      obtain ⟨u, hvu, huw⟩ := TransGen.tail'_iff.1 (partialOrderOfAcyclic_lt_iff.1 hvw)
+      have h : ∃ v, G.Adj v w := ⟨u, huw⟩
+      rw [dite_eq_left h, hB.leftUnique_adj h.choose_spec huw]
+      exact hvu }
+
+theorem isPredArchimedean : @IsPredArchimedean V hB.partialOrder.toPreorder hB.predOrder :=
+  let := hB.partialOrder
+  let := hB.predOrder
+  ⟨fun h ↦ by
+    induction h with
+    | refl => exact ⟨0, rfl⟩
+    | tail _ h ih =>
+      obtain ⟨n, hn⟩ := ih
+      exact ⟨n + 1, by rw [Function.iterate_succ_apply, (hB.covBy_iff_adj.2 h).pred_eq, hn]⟩⟩
+
+/-- The undirected view of a branching is the Hasse diagram of its reachability order. -/
+theorem toSimpleGraphInclusive_eq_hasse :
+    G.toSimpleGraphInclusive = @SimpleGraph.hasse V hB.partialOrder.toPreorder := by
+  let := hB.partialOrder
+  ext v w
+  rw [SimpleGraph.hasse_adj, hB.covBy_iff_adj, hB.covBy_iff_adj]
+  exact and_iff_right_of_imp fun h ↦ h.elim hB.ne_of_adj fun h ↦ (hB.ne_of_adj h).symm
+
+theorem isAcyclic_toSimpleGraphInclusive : G.toSimpleGraphInclusive.IsAcyclic := by
+  let := hB.partialOrder
+  let := hB.predOrder
+  exact hB.toSimpleGraphInclusive_eq_hasse ▸ SimpleGraph.isAcyclic_hasse_of_predOrder V
 
 theorem reachable_antisymm (hvw : G.Reachable v w) (hwv : G.Reachable w v) : v = w :=
   hB.partialOrder.le_antisymm v w hvw hwv
@@ -154,6 +211,12 @@ theorem root_unique {r' : V} (hA' : G.IsArborescence r') : r = r' :=
 theorem comap (e : W ≃ V) : (G.comap e).IsArborescence (e.symm r) where
   toIsBranching := hA.toIsBranching.comap e
   reachable v := (reachable_comap e).2 (by simpa using hA.reachable (e v))
+
+/-- The undirected view of an arborescence is a tree. -/
+theorem isTree_toSimpleGraphInclusive : G.toSimpleGraphInclusive.IsTree where
+  connected := (SimpleGraph.connected_iff_exists_forall_reachable _).2
+    ⟨r, fun v ↦ reachable_toSimpleGraphInclusive (hA.reachable v)⟩
+  isAcyclic := hA.isAcyclic_toSimpleGraphInclusive
 
 /-- An arborescence has one arc fewer than vertices. -/
 theorem card_arcs_add_one [Fintype V] [DecidableEq V] [DecidableRel G.Adj] :

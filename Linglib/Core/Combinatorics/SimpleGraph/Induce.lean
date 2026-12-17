@@ -9,14 +9,21 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.SuccPred.LinearLocallyFinite
+public import Mathlib.Order.SuccPred.Relation
+public import Linglib.Core.Order.ForestOrder
 
 /-!
 # Vertex sets that induce a connected graph
 
 For a graph `G` on `V` and a set `s : Set V` we study when `(G.induce s).Connected`. The sets
 with this property determine `G`, since two distinct vertices induce a connected graph exactly
-when they are adjacent. Under the Hasse diagram of a locally finite linear order they are the
-nonempty intervals.
+when they are adjacent.
+
+Under the Hasse diagram of a forest, an order whose elements each have at most one predecessor,
+they are the nonempty sets that are order-connected and codirected: with any two elements they
+contain everything between them and an element below both. When `<` is well-founded, such a set has
+a least element, its root. In a linear order every set is codirected, and the sets that induce a
+connected graph are the nonempty intervals.
 
 `[UPSTREAM]` candidates for `Mathlib/Combinatorics/SimpleGraph/Connectivity/Subgraph.lean` and
 `Mathlib/Combinatorics/SimpleGraph/Hasse.lean`.
@@ -29,8 +36,18 @@ nonempty intervals.
   every vertex has a neighbour in the set.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
-* `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a locally finite linear
-  order, the sets that induce a connected graph are the nonempty intervals.
+* `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a forest, the sets that
+  induce a connected graph are the nonempty, order-connected, codirected sets.
+* `SimpleGraph.induce_hasse_connected_iff_exists_isLeast`: when `<` is well-founded, they are the
+  order-connected sets with a least element.
+* `SimpleGraph.induce_hasse_connected_iff_of_linearOrder`: under the Hasse diagram of a locally
+  finite linear order, they are the nonempty intervals.
+
+## Implementation notes
+
+A forest is given as in `Mathlib/Order/SuccPred/Tree.lean`, by a `PredOrder` whose predecessor is
+archimedean. That half of the characterization which reads the order off the graph holds in any
+`IsForestOrder`.
 -/
 
 public section
@@ -94,27 +111,79 @@ theorem induce_hasse_of_ordConnected [Preorder α] (hs : s.OrdConnected) :
     Set.OrdConnected.apply_covBy_apply_iff (OrderEmbedding.subtype (· ∈ s)) (by simpa using hs)
   simp [hasse_adj, key]
 
-variable [LinearOrder α]
+/-- In a forest, two vertices joined by a path of the Hasse diagram inside `s` have a common lower
+bound in `s` from which `s` contains the interval up to each of them. -/
+theorem Reachable.exists_Icc_subset [PartialOrder α] [IsForestOrder α] {x y : s}
+    (h : ((hasse α).induce s).Reachable x y) :
+    ∃ m ∈ s, m ≤ x ∧ m ≤ y ∧ Set.Icc m ↑x ⊆ s ∧ Set.Icc m ↑y ⊆ s := by
+  rw [reachable_iff_reflTransGen] at h
+  induction h with
+  | refl => exact ⟨x, x.2, le_rfl, le_rfl, by simp, by simp⟩
+  | @tail y z _ hyz ih =>
+    obtain ⟨m, hm, hmx, hmy, hx, hy⟩ := ih
+    obtain hyz | hzy : (y : α) ⋖ z ∨ (z : α) ⋖ y := hyz
+    · refine ⟨m, hm, hmx, hmy.trans hyz.le, hx, fun c hc ↦ ?_⟩
+      obtain h | h := hc.2.eq_or_lt
+      · exact h ▸ z.2
+      · exact hy ⟨hc.1, IsForestOrder.le_of_lt_of_covBy hyz h⟩
+    · obtain rfl | h := hmy.eq_or_lt
+      · refine ⟨z, z.2, hzy.le.trans hmx, le_rfl, fun c hc ↦ ?_, by simp⟩
+        obtain h | h := IsForestOrder.le_total_of_le_of_le hc.2 hmx
+        · obtain h | h := hzy.eq_or_eq hc.1 h
+          exacts [h ▸ z.2, h ▸ y.2]
+        · exact hx ⟨h, hc.2⟩
+      · exact ⟨m, hm, hmx, IsForestOrder.le_of_lt_of_covBy hzy h, hx,
+          (Set.Icc_subset_Icc_right hzy.le).trans hy⟩
 
-/-- Under the Hasse diagram of a linear order in which every element is reached by successors,
-the sets that induce a preconnected graph are the intervals. -/
-theorem induce_hasse_preconnected_iff [SuccOrder α] [IsSuccArchimedean α] :
-    ((hasse α).induce s).Preconnected ↔ s.OrdConnected := by
-  refine ⟨fun hc ↦ ⟨fun a ha b hb x hx ↦ ?_⟩, fun hs ↦ ?_⟩
-  · obtain ⟨p⟩ := hc ⟨a, ha⟩ ⟨b, hb⟩
-    have hmem := (p.map (Embedding.induce s).toHom).mem_support_hasse_of_ge_of_le _ hx.1 hx.2
-    rw [Walk.support_map] at hmem
-    obtain ⟨y, -, rfl⟩ := List.mem_map.1 hmem
-    exact y.2
-  · rw [induce_hasse_of_ordConnected hs]
-    exact preconnected_hasse_of_succOrder s
+section PredOrder
+
+variable [PartialOrder α] [PredOrder α] [IsPredArchimedean α]
+
+theorem reachable_hasse_of_le {a b : α} (h : a ≤ b) : (hasse α).Reachable a b :=
+  (reachable_iff_reflTransGen _ _).2 <| reflTransGen_of_pred_of_le _
+    (fun _ hc ↦ .inl (Order.pred_covBy_of_not_isMin hc.1.not_isMin)) h
+
+/-- Under the Hasse diagram of a forest, the sets that induce a preconnected graph are the
+order-connected sets any two elements of which have a lower bound in the set. -/
+theorem induce_hasse_preconnected_iff :
+    ((hasse α).induce s).Preconnected ↔ s.OrdConnected ∧ DirectedOn (· ≥ ·) s := by
+  refine ⟨fun h ↦ ⟨⟨fun x hx y hy c hc ↦ ?_⟩, fun x hx y hy ↦ ?_⟩, fun ⟨hs, hd⟩ x y ↦ ?_⟩
+  · obtain ⟨m, -, hmx, -, -, hy⟩ := (h ⟨x, hx⟩ ⟨y, hy⟩).exists_Icc_subset
+    exact hy ⟨hmx.trans hc.1, hc.2⟩
+  · obtain ⟨m, hm, hmx, hmy, -⟩ := (h ⟨x, hx⟩ ⟨y, hy⟩).exists_Icc_subset
+    exact ⟨m, hm, hmx, hmy⟩
+  · obtain ⟨m, hm, hmx, hmy⟩ := hd x x.2 y y.2
+    rw [induce_hasse_of_ordConnected hs]
+    exact (reachable_hasse_of_le (a := ⟨m, hm⟩) hmx).symm.trans (reachable_hasse_of_le hmy)
+
+/-- Under the Hasse diagram of a forest, the sets that induce a connected graph are the nonempty,
+order-connected, codirected sets. -/
+theorem induce_hasse_connected_iff :
+    ((hasse α).induce s).Connected ↔ s.Nonempty ∧ s.OrdConnected ∧ DirectedOn (· ≥ ·) s := by
+  rw [connected_iff, induce_hasse_preconnected_iff, Set.nonempty_coe_sort, and_comm]
+
+/-- Under the Hasse diagram of a forest in which `<` is well-founded, the sets that induce a
+connected graph are the order-connected sets with a least element. -/
+theorem induce_hasse_connected_iff_exists_isLeast [WellFoundedLT α] :
+    ((hasse α).induce s).Connected ↔ s.OrdConnected ∧ ∃ r, IsLeast s r := by
+  rw [induce_hasse_connected_iff, and_left_comm]
+  refine and_congr_right fun _ ↦ ⟨fun ⟨hne, hd⟩ ↦ ?_, fun ⟨r, hr, hle⟩ ↦
+    ⟨⟨r, hr⟩, fun x hx y hy ↦ ⟨r, hr, hle hx, hle hy⟩⟩⟩
+  obtain ⟨r, hr, hmin⟩ := wellFounded_lt.has_min s hne
+  refine ⟨r, hr, fun x hx ↦ ?_⟩
+  obtain ⟨m, hm, hmr, hmx⟩ := hd r hr x hx
+  exact hmr.eq_of_not_lt (hmin m hm) ▸ hmx
+
+end PredOrder
 
 /-- Under the Hasse diagram of a locally finite linear order, the sets that induce a connected
 graph are the nonempty intervals. -/
-theorem induce_hasse_connected_iff [LocallyFiniteOrder α] :
+theorem induce_hasse_connected_iff_of_linearOrder [LinearOrder α] [LocallyFiniteOrder α] :
     ((hasse α).induce s).Connected ↔ s.Nonempty ∧ s.OrdConnected := by
-  let := LinearLocallyFiniteOrder.succOrder α
-  rw [connected_iff, induce_hasse_preconnected_iff, Set.nonempty_coe_sort, and_comm]
+  let := LinearLocallyFiniteOrder.predOrder α
+  rw [induce_hasse_connected_iff]
+  exact and_congr_right fun _ ↦ and_iff_left fun x hx y hy ↦ (le_total x y).elim
+    (fun h ↦ ⟨x, hx, le_rfl, h⟩) fun h ↦ ⟨y, hy, h, le_rfl⟩
 
 end Hasse
 
