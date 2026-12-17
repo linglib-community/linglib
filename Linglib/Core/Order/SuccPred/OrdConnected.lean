@@ -43,7 +43,8 @@ open Finset
 least element. -/
 theorem Set.OrdConnected.exists_isLeast_inter {α : Type*} [Preorder α] [PredOrder α]
     [IsPredArchimedean α] {s t : Set α} (hs : s.OrdConnected) (ht : t.OrdConnected)
-    (hs' : ∃ r, IsLeast s r) (ht' : ∃ r, IsLeast t r) (h : (s ∩ t).Nonempty) : ∃ r, IsLeast (s ∩ t) r := by
+    (hs' : ∃ r, IsLeast s r) (ht' : ∃ r, IsLeast t r) (h : (s ∩ t).Nonempty) :
+    ∃ r, IsLeast (s ∩ t) r := by
   obtain ⟨r, hr, hrs⟩ := hs'
   obtain ⟨q, hq, hqt⟩ := ht'
   obtain ⟨x, hxs, hxt⟩ := h
