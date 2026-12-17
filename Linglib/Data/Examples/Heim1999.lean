@@ -18,42 +18,25 @@ namespace Heim1999.Examples
 def ex_18 : Datum :=
   { id := "heim1999_18"
     source := ⟨"heim-1999", "(18)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John wants to climb the highest mountain."
-    glossedTokens := []
     context := "The speaker has asked Mary, John and Bill how high a mountain each wants to climb. Mary wants to climb a mountain that is 4,000 m high, John one that is 6,000 m high and Bill one that is 1,000 m high, none of them with a particular mountain in mind."
     judgment := .acceptable
-    verdict := some true
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    verdict := some true }
 
 def ex_32 : Datum :=
   { id := "heim1999_32"
     source := ⟨"heim-1999", "(32)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John didn't climb the highest mountain: Bill climbed one just as tall, in fact the same one."
-    glossedTokens := []
-    context := ""
-    judgment := .variable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .variable }
 
 def ex_33 : Datum :=
   { id := "heim1999_33"
     source := ⟨"heim-1999", "(33)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "John isn't the tallest man: Bill is equally tall."
-    glossedTokens := []
-    context := ""
-    judgment := .acceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .acceptable }
 
 def all : List Datum := [ex_18, ex_32, ex_33]
 

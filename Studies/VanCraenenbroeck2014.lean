@@ -126,7 +126,7 @@ theorem not_checks_complement (X : Cat) (n : ℕ) :
     ¬ Datum.Checks use? (fun u ↦ .ofProp (Analysis.complement.Licenses u.1 X .argument u.2))
       Examples.all n := fun h ↦ by
   have h11 : _ = Judgment.Band.ofProp (Analysis.complement.Licenses verb X .argument .stranded) :=
-    h.1 Examples.ex_11 (by decide) (verb, .stranded) rfl
+    (h.1 Examples.ex_11 (by decide)).band_judgment (a := (verb, .stranded)) rfl
   rw [Judgment.Band.ofProp, ite_eq_right (not_strands_complement verb X)] at h11
   exact absurd h11 (by decide)
 
@@ -216,7 +216,7 @@ theorem not_checks_of_altered_eq {idiom : String} {e e' : Datum} {f g : Form}
     (hg : form? idiom e' = some g) (h : f.altered = g.altered)
     (hj : e.judgment.band ≠ e'.judgment.band) (d : Domain) (n : ℕ) :
     ¬ Datum.Checks (form? idiom) (fun f ↦ .ofProp (Survives d f)) Examples.all n := fun hc ↦
-  hj <| by simp only [hc.1 e he f hf, hc.1 e' he' g hg, Survives, h]
+  hj <| by simp only [(hc.1 e he).band_judgment hf, (hc.1 e' he').band_judgment hg, Survives, h]
 
 /-- **No domain fits.** *De strijdbijl begraven* and *het ijs breken* keep their reading as
 nominalized infinitives in (20b) and (21b) and lose it under the nominalizing suffix in (22),

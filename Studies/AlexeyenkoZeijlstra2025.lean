@@ -356,7 +356,7 @@ def place (l : SpanLabel) (s : Datum.Span) : ℕ :=
 /-- The string of an example: the items its spans mark, in the order of the words. -/
 def items (x : Example) : List Item :=
   let marked := x.datum.spans.filterMap fun s ↦ (label? s).map fun l ↦ (place l s, Item.ofLabel l)
-  (range (3 * (x.datum.glossedTokens.length + 1))).flatMap fun k ↦
+  (range (3 * (x.datum.glossedWords.length + 1))).flatMap fun k ↦
     (marked.filter (·.1 = k)).map (·.2)
 
 /-- An adjective with a noun is attributive, one without is predicative. -/

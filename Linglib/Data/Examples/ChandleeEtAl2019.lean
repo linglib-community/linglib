@@ -18,29 +18,19 @@ namespace ChandleeEtAl2019.Examples
 def hasxintilawas : Datum :=
   { id := "chandleeetal2019_hasxintilawas"
     source := ⟨"chandlee-eyraud-heinz-jardine-rawski-2019", "section 5.2"⟩
-    reportedIn := none
     method := some .description
     language := "ines1240"
     primaryText := "hasxintilawas"
-    glossedTokens := []
-    context := ""
     judgment := .acceptable
-    contrasts := []
-    readings := []
     paperFeatures := [("section", "5.2")] }
 
 def hasxintilawaesh : Datum :=
   { id := "chandleeetal2019_hasxintilawaesh"
     source := ⟨"chandlee-eyraud-heinz-jardine-rawski-2019", "section 5.2"⟩
-    reportedIn := none
     method := some .description
     language := "ines1240"
     primaryText := "hasxintilawaʃ"
-    glossedTokens := []
-    context := ""
     judgment := .ungrammatical
-    contrasts := []
-    readings := []
     paperFeatures := [("section", "5.2")] }
 
 def all : List Datum := [hasxintilawas, hasxintilawaesh]

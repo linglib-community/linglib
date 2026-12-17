@@ -6,7 +6,7 @@ example is what the paper prints under a number; a row is a `Datum`, one
 piece of data the paper reports with an example (Tonhauser and Matthewson
 2016): an expression, the context it is judged in, and the judgment. Each
 file is a top-level JSON array of rows: the fields of the `Datum` Lean
-struct plus four record-only keys (see Schema below).
+struct plus five record-only keys (see Schema below).
 
 ## Generator
 
@@ -24,8 +24,7 @@ python3 scripts/export_examples_cldf.py --report          # per-paper rows to ch
 pairs packed onto wrapped lines, one feature/alternative/reading per line)
 and refuses to write if reformatting would change the parsed data. It needs
 a paper name: most JSON files predate the formatter, and reformatting them
-all buries the diff. The generator rejects a key that is neither a field of
-`Datum` nor one of the four record-only keys.
+all buries the diff. The generator rejects a key that is not in the table below.
 
 Reads `Linglib/Data/Examples/<AuthorYear>.json` and, for a paper named on the
 command line or imported by some module, writes a standalone
@@ -51,8 +50,8 @@ that reads rows imports it beside its data module. Quick key reference:
 | `language` | string (Glottocode) | e.g. `"stan1293"` for Standard English; must be in `languages.csv`; `""` only for a constructed string of no language (a formal-language pattern) |
 | `primaryText` | string | surface form; for a discourse, its utterances joined by single spaces |
 | `discourseSegments` | array of strings | empty `[]` for a single sentence; the utterances of a discourse, in order |
-| `glossedTokens` | array of 2-string arrays | `[[surface, gloss], ...]`. Empty `[]` if the source prints no word line (e.g., English-glossed-as-English). Where it prints segmented words without glosses, as a reference grammar may, each word has the gloss `""`: CLDF's `Analyzed_Word` without `Gloss`. The generator then segments each word at its own boundaries, as `pyigt` segments a word alone, and the row has no `LGR_Conformance` |
-| `glossedWords`, `lgrConformance` | derived, not written | the generator pairs each word of `glossedTokens` with its morphemes and their glosses, and records the example's CLDF `LGR_Conformance` (`scripts/lgr.py`, shared with the CLDF export) |
+| `glossedTokens` | array of 2-string arrays | `[[surface, gloss], ...]`. Empty `[]` if the source prints no word line (e.g., English-glossed-as-English). Where it prints segmented words without glosses, as a reference grammar may, each word has the gloss `""`: CLDF's `Analyzed_Word` without `Gloss`. The generator then segments each word at its own boundaries, as `pyigt` segments a word alone, and the export gives the row no `LGR_Conformance` |
+| `glossedWords` | derived, not written | the Lean field that holds the gloss line: the generator pairs each word of `glossedTokens` with its morphemes and their glosses (`scripts/lgr.py`, shared with the CLDF export) |
 | `translation` | string | English translation; empty for an English example |
 | `context` | string | scenario/discourse context where the judgment holds |
 | `judgment` | one of `acceptable, marginal, questionable, unacceptable, nearlyUngrammatical, ungrammatical, variable` | the mark the source prints: none, `?`, `??`, `#`, `?*` (also printed `*?`), `*`, and `%` for speakers differing |
@@ -64,9 +63,11 @@ that reads rows imports it beside its data module. Quick key reference:
 | `comment` | string | analyst notes |
 | `verified` | `"page-image"` or `"text-layer"`, optional | how the row was last checked against its source |
 
-`discourseSegments`, `translation`, `comment` and `verified` are the source's record, not Lean
-fields: no theorem reads them, and every field of the Lean row is paid for when a kernel `decide`
-reduces it. The generator validates them and the CLDF export carries them.
+`discourseSegments`, `translation`, `reportedIn`, `comment` and `verified` are the source's record,
+not Lean fields: no theorem reads them, and a statement that compares two rows compares every
+field. The generator validates them and the CLDF export carries them. `glossedTokens` is the Lean
+field `glossedWords`, whose words and glosses a study reads as strings with `Datum.surfaceTokens`
+and `Datum.glossLine`. The generated row omits a field the JSON leaves empty.
 
 Translations are English, so there is no metalanguage field. CLDF's
 `LGR_Conformance` is not recorded either: `glossedTokens` pairs are word
@@ -271,7 +272,8 @@ The mark `%` says that speakers differ without saying how, and is the judgment `
 records who accepts the example, a variety or a stage, as a paper feature where the source says.
 A mark a source prints split between speakers (`*/??`, `?/√`) gives one sentence several marks.
 The row's `judgment` is the first mark printed, and the further marks are the row's `alsoJudged`
-list, in printed order; a study reads them all with `Datum.judgments`.
+list, in printed order. `Datum.judgments` is all of them, and `Datum.Fits` holds a prediction to
+each, so that a mark split across two bands fits no prediction.
 A judgment that holds only in a scenario records the scenario in `context`.
 A discourse is one row: `discourseSegments` lists its utterances, `primaryText`
 joins them with single spaces, and the judgment is of the last utterance in
@@ -309,8 +311,8 @@ The generator emits each row's gloss line as `Datum.glossedWords`, modelled on `
 `GlossedWord` and `GlossedMorpheme`: a word with its gloss and, when the two are segmented alike
 by the same separators (`-`, `=`, and `~` for reduplication), the pairs of a morpheme and its
 gloss. A study reads morphemes and category labels from it without splitting a string in the
-kernel. The generator also records the example's `LGR_Conformance` as the CLDF export derives
-it: `MORPHEME_ALIGNED` when every word is segmented as its gloss is and some word is segmented,
+kernel. The CLDF export derives the example's `LGR_Conformance` from the same segmentation:
+`MORPHEME_ALIGNED` when every word is segmented as its gloss is and some word is segmented,
 otherwise `WORD_ALIGNED`.
 
 A word the source prints with a different segmentation than its gloss (`képet` glossed

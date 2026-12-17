@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Nat.Notation
-public import Mathlib.Tactic.TypeStar
 public import Linglib.Data.Examples.Judgment
 public import Linglib.Data.Glottocode
 
@@ -19,14 +18,15 @@ one alternant of it, the context it is judged in, and the judgment, less the inf
 speakers, which papers seldom give. A datum is a row of the Examples component of the
 Cross-Linguistic Data Formats of Forkel et al., in version 1.3, and the sentence-level counterpart
 of `Data/Wordlist/`.
+
 ## Main definitions
 
-* `Datum`: a piece of data about an example, with the judgment layer (`judgment`, `alsoJudged`,
-  `contrasts`, `readings`) and the paper's own columns (`paperFeatures`).
+* `Datum`: a piece of data about an example, with its responses (`judgment`, `alsoJudged`,
+  `verdict`, `contrasts`, `readings`) and the paper's own columns (`paperFeatures`).
 * `SourceRef`: a reference to a paper, a bibkey with a locator.
-* `GlossedWord`, `GlossedMorpheme`, `LGRConformance`: a word of the gloss line with its morphemes
-  and their glosses, as `pyigt` models them, and the conformance of an example with the
-  Leipzig Glossing Rules.
+* `GlossedWord`, `GlossedMorpheme`: a word of the gloss line with its morphemes and their glosses,
+  as `pyigt` models them.
+* `Datum.Span`: a run of the glossed words, with the lexeme it is a form of.
 
 ## Implementation notes
 
@@ -35,19 +35,23 @@ of `Data/Wordlist/`.
   `namespace {AuthorYear}.Examples`. The JSON keys are the field names, and `id` uses only the
   characters of a CLDF identifier. `scripts/export_examples_cldf.py` writes the data as a CLDF
   dataset, which CI validates.
-* Four JSON keys are the source's record and not fields, since no theorem reads them and every field
-  is paid for when a kernel `decide` reduces a row: `translation` (`Translated_Text`, empty
-  for an English example), `discourseSegments` (the utterances of a discourse), `comment`, and
-  `verified` (how the row was last checked against its source). The generator validates them and the
-  CLDF export carries them.
-* `language` is a Glottocode, which the generator checks against `Linglib/Data/languages.csv`, the language table
-  of the data drawn from Glottolog; it is empty for a constructed string that belongs to no
-  language, such as a pattern of a formal language.
-* `glossedTokens` pairs each analysed word with its gloss, so the word-by-word alignment of Rule 1
-  of the Leipzig Glossing Rules holds by construction. CLDF's `LGR_Conformance` column is not
-  stored: whether a gloss also aligns morpheme by morpheme (Rule 2) is a property of the pairs.
-* Translations are into English, the default of CLDF's `Meta_Language_ID`, which is therefore not
-  stored.
+* Five JSON keys are the source's record and not fields, since no theorem reads them and a
+  statement that compares two rows compares every field: `translation` (`Translated_Text`, empty
+  for an English example), `discourseSegments` (the utterances of a discourse), `reportedIn` (the
+  paper whose data file holds the row, when it only reports an example from `source`), `comment`,
+  and `verified` (how the row was last checked against its source). The generator validates them
+  and the CLDF export carries them.
+* `language` is a Glottocode, which the generator checks against `Linglib/Data/languages.csv`, the
+  language table of the data drawn from Glottolog; it is empty for a constructed string that
+  belongs to no language, such as a pattern of a formal language.
+* The gloss line is stored once. The JSON key `glossedTokens` pairs each analysed word with its
+  gloss, so the word-by-word alignment of Rule 1 of the Leipzig Glossing Rules holds by
+  construction, and the generator segments each pair into a `GlossedWord`. The line as strings is
+  read off these, as `Datum.surfaceTokens` and `Datum.glossLine`. CLDF's `LGR_Conformance` column
+  is not a field: whether a gloss also aligns morpheme by morpheme (Rule 2) is a property of the
+  glossed words, which the export computes.
+* Translations are into English, so a row does not record a language of translation, and the
+  export writes English in CLDF's `Meta_Language_ID`.
 * A discourse is one datum: `primaryText` joins its utterances with single spaces, and the judgment
   is of the last utterance in the context of the others.
 * `paperFeatures` are the paper's own columns: what the paper states about the datum, such as the
@@ -63,8 +67,10 @@ of `Data/Wordlist/`.
 
 ## TODO
 
-* 86 rows in 21 papers with `discourseSegments` do not have their concatenation as `primaryText`
-  (the `discourse` column of `scripts/export_examples_cldf.py --report`).
+* 103 rows in 25 papers with `discourseSegments` do not have their concatenation as `primaryText`.
+  Most of those of `BadeEtAl2022`, `DenicEtAl2021` and `SableMeyerMascarenhas2022` are inferences
+  from premises to a conclusion, the shape of an `InferenceJudgment` of
+  `Data/Examples/Inference.lean`.
 
 ## References
 
@@ -96,16 +102,6 @@ inductive Datum.Method where
   | experiment
   /-- Cited from a grammar or dictionary that does not say how it was obtained. -/
   | description
-  deriving DecidableEq, Repr
-
-/-- The **conformance** of an example with the Leipzig Glossing Rules says whether its words are
-aligned with their glosses, or its morphemes are too. It is CLDF's `LGR_Conformance`. -/
-inductive LGRConformance where
-  /-- `WORD_ALIGNED`: each word has its gloss (Rule 1). -/
-  | wordAligned
-  /-- `MORPHEME_ALIGNED`: every word is segmented as its gloss is, and some word is segmented
-  (Rule 2). -/
-  | morphemeAligned
   deriving DecidableEq, Repr
 
 /-- A **glossed morpheme** is a morpheme of a word together with its gloss, as in `pyigt`'s
@@ -158,8 +154,6 @@ structure Datum where
   id : String
   /-- The paper that introduced the example. -/
   source : SourceRef
-  /-- The paper whose data file holds the row, when it only reports an example from `source`. -/
-  reportedIn : Option SourceRef := none
   /-- How the example and its judgment were obtained; `none` where that is not yet classified. -/
   method : Option Datum.Method := none
   /-- The `Language_ID` column holds the Glottocode of the language of the expression; empty for
@@ -167,17 +161,12 @@ structure Datum where
   language : Glottocode
   /-- The `Primary_Text` column holds the expression without judgment marks. -/
   primaryText : String
-  /-- The `Analyzed_Word` and `Gloss` columns paired, each word with its gloss, the gloss empty
-  for a word the source segments without glossing it; empty when the source gives no word
-  line. -/
-  glossedTokens : List (String × String)
-  /-- The words of `glossedTokens` with their morphemes, which the generator derives. -/
+  /-- The `Analyzed_Word` and `Gloss` columns, each word with its gloss and its morphemes, the
+  gloss empty for a word the source segments without glossing it; empty when the source gives no
+  word line. -/
   glossedWords : List GlossedWord := []
-  /-- The `LGR_Conformance` column, which the generator derives from `glossedTokens`; `none`
-  when the source gives no gloss. -/
-  lgrConformance : Option LGRConformance := none
   /-- The scenario the source gives for the judgment; empty when it gives none. -/
-  context : String
+  context : String := ""
   /-- The judgment the source reports for the expression in the context. -/
   judgment : Judgment
   /-- The further marks of a split mark such as `??/*`, in printed order. -/

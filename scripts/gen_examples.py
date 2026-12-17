@@ -22,8 +22,9 @@ JSON file format: a top-level JSON array of example objects, or an object
 `{"features": [...], "readings": {...}, "spans": {...}, "examples": [...]}` that also declares
 the paper's feature taxonomy, its readings and the labels and lexemes of its spans (see Typed
 features, Typed readings and Spans below). Each
-object's keys are the fields of the `Datum` Lean struct, plus the
-record-only keys `discourseSegments`, `translation`, `comment` and `verified`:
+object's keys are the fields of the `Datum` Lean struct, with `glossedTokens` for the field
+`glossedWords` the generator derives from it, plus the record-only keys `discourseSegments`,
+`translation`, `reportedIn`, `comment` and `verified`:
 
   {
     "id": "charlow2014_donkey1",
@@ -59,10 +60,10 @@ Behavior:
   them, and no theorem reads them, so the Lean rows that `decide` reduces stay
   small. `verified` (`"page-image"`, `"text-layer"` or `"supplement"`) is how the row was last
   checked against its source.
-- Emits, beside `glossedTokens`, the derived `glossedWords`, each word with its gloss and, when
-  the two are segmented alike, its morpheme-gloss pairs, as `pyigt` models a glossed word, and
-  `lgrConformance`, the example's CLDF `LGR_Conformance` (`scripts/lgr.py`, shared with the CLDF
-  export). They are lists of characters, so that no theorem splits a string in the kernel.
+- Emits the pairs of `glossedTokens` as `glossedWords`, each word with its gloss and, when
+  the two are segmented alike, its morpheme-gloss pairs, as `pyigt` models a glossed word. They
+  are lists of characters, so that no theorem splits a string in the kernel.
+- Emits a field only where the row fills it; the defaults of `Datum` are the empty values.
 - Errors out on schema violations (a key that is not a field, an id outside
   the CLDF identifier characters `[A-Za-z0-9_-]`, a language that is neither
   empty nor a Glottocode of `Linglib/Data/languages.csv`, unknown judgment value (also in
@@ -154,7 +155,7 @@ from check_module_frontier import as_module_if_possible  # noqa: E402
 from data_module import settle  # noqa: E402
 from gen_languages import LANGUAGES, LEAN_KEYWORDS, known_languages  # noqa: E402
 from judgments import MARK  # noqa: E402
-from lgr import glossed_morphemes, leipzig_pairs, lgr_conformance  # noqa: E402
+from lgr import glossed_morphemes  # noqa: E402
 
 ROOT       = Path(__file__).resolve().parent.parent
 JSON_DIR   = ROOT / "Linglib" / "Data" / "Examples"
@@ -225,13 +226,6 @@ def emit_source_ref(s: dict, where: str) -> str:
     return f"⟨{lean_string(bib)}, {lean_string(lab)}⟩"
 
 
-def emit_reported_in(r, where: str) -> str:
-    """Emit `none` for null/absent, `some ⟨…⟩` for a SourceRef object."""
-    if r is None:
-        return "none"
-    return f"some {emit_source_ref(r, where + '.reportedIn')}"
-
-
 def emit_string_list(xs, where: str) -> str:
     if not isinstance(xs, list) or not all(isinstance(x, str) for x in xs):
         raise ValueError(f"{where}: expected list of strings")
@@ -240,24 +234,17 @@ def emit_string_list(xs, where: str) -> str:
     return "[" + ", ".join(lean_string(x) for x in xs) + "]"
 
 
-def emit_glossed_tokens(xs, where: str) -> str:
-    """Emit a List (String × String) literal from JSON pairs.
-
-    Each entry must be a 2-element array: [analyzedWord, gloss].
-    """
+def check_glossed_tokens(xs, where: str) -> list:
+    """The gloss pairs `xs`, each a 2-element array `[analyzedWord, gloss]` of strings."""
     if not isinstance(xs, list):
         raise ValueError(f"{where}: glossedTokens must be an array")
-    if not xs:
-        return "[]"
-    items = []
     for i, pair in enumerate(xs):
         if not (isinstance(pair, list) and len(pair) == 2
                 and all(isinstance(s, str) for s in pair)):
             raise ValueError(
                 f"{where}.glossedTokens[{i}]: expected 2-string array, got {pair!r}"
             )
-        items.append(f"({lean_string(pair[0])}, {lean_string(pair[1])})")
-    return "[" + ", ".join(items) + "]"
+    return xs
 
 
 def lean_chars(s: str) -> str:
@@ -277,9 +264,6 @@ def emit_glossed_words(xs, boundaries=None) -> str:
             for m, g, sep in gms)
         words.append(f"⟨{lean_chars(word)}, {lean_chars(gloss)}, [{items}]⟩")
     return "[" + ", ".join(words) + "]"
-
-
-CONFORMANCE = {"WORD_ALIGNED": ".wordAligned", "MORPHEME_ALIGNED": ".morphemeAligned"}
 
 
 def emit_string_pair_list(xs, where: str) -> str:
@@ -352,7 +336,8 @@ def emit_example(ex: dict, author_year_lower: str, default_method: str,
         raise ValueError(f"{where}: verified {ex['verified']!r}; expected one of {sorted(VERIFIED)}")
 
     src         = emit_source_ref(ex.get("source") or {}, where + ".source")
-    reported_in = emit_reported_in(ex.get("reportedIn"), where)
+    if ex.get("reportedIn") is not None:
+        emit_source_ref(ex["reportedIn"], where + ".reportedIn")
     if "method" in ex and ex["method"] not in METHODS + ("unclassified",):
         raise ValueError(f"{where}: method {ex['method']!r}; expected one of "
                          f"{', '.join(METHODS)} or unclassified")
@@ -367,30 +352,18 @@ def emit_example(ex: dict, author_year_lower: str, default_method: str,
             raise ValueError(f"{where}.{key}: expected a string")
     emit_string_list(ex.get("discourseSegments", []), where + ".discourseSegments")
     primary     = ex.get("primaryText") or ""
-    glossed     = emit_glossed_tokens(ex.get("glossedTokens", []), where)
-    pairs_      = ex.get("glossedTokens", [])
-    gloss_lines = ""
-    if pairs_:
-        gloss_lines = f"\n    glossedWords := {emit_glossed_words(pairs_, boundaries)}"
-        level = lgr_conformance(leipzig_pairs(pairs_, boundaries))
-        if level is not None:
-            gloss_lines += f"\n    lgrConformance := some {CONFORMANCE[level]}"
+    pairs_      = check_glossed_tokens(ex.get("glossedTokens", []), where)
     context     = ex.get("context") or ""
     judgment    = parse_judgment(ex.get("judgment", ""), where + ".judgment")
     also        = ex.get("alsoJudged", [])
     if not isinstance(also, list) or (not also and "alsoJudged" in ex):
         raise ValueError(f"{where}.alsoJudged: expected a nonempty list of judgments")
-    also_line   = ""
-    if also:
-        marks = [parse_judgment(j, f"{where}.alsoJudged[{i}]") for i, j in enumerate(also)]
-        also_line = f"\n    alsoJudged := [{', '.join(marks)}]"
     verdict     = ex.get("verdict")
     if verdict is not None and not isinstance(verdict, bool):
         raise ValueError(f"{where}.verdict: expected a JSON boolean")
     contrasts   = emit_form_judgment_list(ex.get("contrasts", []), where + ".contrasts", "form")
     readings    = emit_form_judgment_list(ex.get("readings", []), where + ".readings", "name")
     features    = emit_string_pair_list(ex.get("paperFeatures", []), where + ".paperFeatures")
-    spans_line  = ""
     span_items  = []
     for i, p in enumerate(ex.get("spans", [])):
         w = f"{where}.spans[{i}]"
@@ -405,8 +378,6 @@ def emit_example(ex: dict, author_year_lower: str, default_method: str,
             raise ValueError(f"{w}: the span lies outside the {len(pairs_)} words of the gloss line")
         lex = "none" if "lexeme" not in p else f"some {lean_string(p['lexeme'])}"
         span_items.append(f"⟨{idx}, {ln}, {lean_string(p['label'])}, {lex}⟩")
-    if span_items:
-        spans_line = f"\n    spans := [{', '.join(span_items)}]"
     raw = ex.get("paperFeatures", [])
     pairs = raw.items() if isinstance(raw, dict) else [
         (e[0], e[1]) if isinstance(e, list) else (e["key"], e["value"]) for e in raw]
@@ -414,22 +385,25 @@ def emit_example(ex: dict, author_year_lower: str, default_method: str,
         if k == "alsoJudged":
             raise ValueError(f"{where}.paperFeatures: `alsoJudged` is a key of the row")
 
-    method_line = "" if method == "unclassified" else f"\n    method := some .{method}"
-    verdict_line = ""
+    lines = [f"id := {lean_string(ex_id)}", f"source := {src}"]
+    if method != "unclassified":
+        lines.append(f"method := some .{method}")
+    lines += [f"language := {lean_string(language)}", f"primaryText := {lean_string(primary)}"]
+    if pairs_:
+        lines.append(f"glossedWords := {emit_glossed_words(pairs_, boundaries)}")
+    if context:
+        lines.append(f"context := {lean_string(context)}")
+    lines.append(f"judgment := {judgment}")
+    if also:
+        marks = [parse_judgment(j, f"{where}.alsoJudged[{i}]") for i, j in enumerate(also)]
+        lines.append(f"alsoJudged := [{', '.join(marks)}]")
     if verdict is not None:
-        verdict_line = f"\n    verdict := some {'true' if verdict else 'false'}"
-    return f"""def {local} : Datum :=
-  {{ id := {lean_string(ex_id)}
-    source := {src}
-    reportedIn := {reported_in}{method_line}
-    language := {lean_string(language)}
-    primaryText := {lean_string(primary)}
-    glossedTokens := {glossed}{gloss_lines}
-    context := {lean_string(context)}
-    judgment := {judgment}{also_line}{verdict_line}
-    contrasts := {contrasts}
-    readings := {readings}{spans_line}
-    paperFeatures := {features} }}"""
+        lines.append(f"verdict := some {'true' if verdict else 'false'}")
+    lines += [f"{field} := {value}" for field, value in (
+        ("contrasts", contrasts), ("readings", readings),
+        ("spans", f"[{', '.join(span_items)}]"), ("paperFeatures", features)) if value != "[]"]
+    body = "\n    ".join(lines)
+    return f"def {local} : Datum :=\n  {{ {body} }}"
 
 
 IDENT = re.compile(r"^[a-z][A-Za-z0-9]*$")

@@ -19,41 +19,26 @@ namespace Iatridou2014.Examples
 def ex26 : Datum :=
   { id := "iatridou2014_ex26"
     source := ⟨"iatridou-2014", "(26)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "It has been a year since I saw him."
-    glossedTokens := []
     context := "I saw him a year ago and again last week."
-    judgment := .unacceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .unacceptable }
 
 def ex35b : Datum :=
   { id := "iatridou2014_ex35b"
     source := ⟨"iatridou-2014", "(35b)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "It has been five years since he got married."
-    glossedTokens := []
     context := "John got married in St. Patrick's Cathedral."
-    judgment := .acceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .acceptable }
 
 def ex46 : Datum :=
   { id := "iatridou2014_ex46"
     source := ⟨"iatridou-2014", "(46)"⟩
-    reportedIn := none
     language := "stan1293"
     primaryText := "It has been two years since I cut my hair, and I am still not used to my new look."
-    glossedTokens := []
     context := "The speaker long had very long hair and now has it very short; she has had haircuts within the last two years."
-    judgment := .acceptable
-    contrasts := []
-    readings := []
-    paperFeatures := [] }
+    judgment := .acceptable }
 
 def all : List Datum := [ex26, ex35b, ex46]
 
