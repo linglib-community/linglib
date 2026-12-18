@@ -54,14 +54,14 @@ noncomputable def _root_.Propositional.Connective.ccp :
 /-- The interpretation of the connectives in partial updates by Heim's negation and the dynamic
 connectives. -/
 noncomputable def _root_.Propositional.Interpretation.ccp :
-    Propositional.Interpretation Connective (CCP.Partial W) :=
-  ⟨PartialUpdate.neg, Connective.ccp⟩
+    Propositional.Interpretation Empty Connective (CCP.Partial W) :=
+  ⟨PartialUpdate.neg, nofun, Connective.ccp⟩
 
 /-- The update of a trivalent proposition is a homomorphism from the pointwise Middle Kleene
 interpretation to the dynamic one: Heim's connectives are Peters'. -/
 theorem isHom_ofTrivalent :
     (Propositional.Interpretation.middleKleene.pi W).IsHom .ccp CCP.Partial.ofTrivalent :=
-  ⟨CCP.Partial.ofTrivalent_neg, fun c p q ↦ by
+  ⟨CCP.Partial.ofTrivalent_neg, nofun, fun c p q ↦ by
     cases c <;> [exact CCP.Partial.ofTrivalent_meetMiddle p q;
       exact CCP.Partial.ofTrivalent_joinMiddle p q; exact CCP.Partial.ofTrivalent_cond p q]⟩
 

@@ -188,6 +188,7 @@ theorem exclusive_denote {r : S → S → Prop} [Std.Symm r] (hr : Monotone r)
   induction φ with
   | atom a => exact hV a
   | neg φ ih => exact ih.compl
+  | op o => exact o.elim
   | bin b φ ψ ihφ ihψ => cases b <;> [exact ihφ.conj hr ihψ; exact ihφ.disj hr ihψ]
 
 theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula L) :
@@ -195,6 +196,7 @@ theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula L) :
   induction φ with
   | atom a => exact hV a
   | neg φ ih => exact ih.compl
+  | op o => exact o.elim
   | bin b φ ψ ihφ ihψ => cases b <;> [exact ihφ.conj ihψ; exact ihφ.disj ihψ]
 
 end Formula

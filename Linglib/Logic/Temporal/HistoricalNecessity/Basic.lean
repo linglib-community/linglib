@@ -75,14 +75,8 @@ variable {M Atom I : Type*} {F : SetRel I I} {R : M → SetRel I I} {V : Atom �
 
 /-- The truth of a formula at a point depends only on the valuation of the atoms that occur in
 it. -/
-theorem dependsOn_sat (a : Formula M Atom) : DependsOn (fun V ↦ a.Sat F R V) a.atoms := by
-  induction a with
-  | atom p => exact fun _ _ h ↦ h p rfl
-  | neg a ih => exact fun _ _ h ↦ congrArg (fun f i ↦ ¬ f i) (ih h)
-  | and a b iha ihb =>
-    exact fun _ _ h ↦ congrArg₂ (fun f g i ↦ f i ∧ g i) (iha fun p hp ↦ h p (.inl hp))
-      (ihb fun p hp ↦ h p (.inr hp))
-  | op o a ih => exact fun _ _ h ↦ congrArg □[o.rel F R] (ih h)
+theorem dependsOn_sat (a : Formula M Atom) : DependsOn (fun V ↦ a.Sat F R V) a.atoms :=
+  a.dependsOn_eval (interpretation F R)
 
 /-- Points related by a relation that is a bisimulation for the operators occurring in a formula,
 and that respects the atoms occurring in it, agree on the formula. -/
@@ -91,19 +85,11 @@ theorem sat_iff_of_comp_subset {I' : Type*} {F' : SetRel I' I'} {R' : M → SetR
     (hV : ∀ p ∈ a.atoms, ∀ ⦃i j⦄, i ~[Z] j → (V p i ↔ V' p j))
     (forth : ∀ o ∈ a.operators, Z.inv ○ o.rel F R ⊆ o.rel F' R' ○ Z.inv)
     (back : ∀ o ∈ a.operators, Z ○ o.rel F' R' ⊆ o.rel F R ○ Z) ⦃i : I⦄ ⦃j : I'⦄ (h : i ~[Z] j) :
-    a.Sat F R V i ↔ a.Sat F' R' V' j := by
-  induction a generalizing i j with
-  | atom p => exact hV p rfl h
-  | neg a ih => exact not_congr (ih hV forth back h)
-  | and a b iha ihb =>
-    exact and_congr
-      (iha (fun p hp ↦ hV p (.inl hp)) (fun o ho ↦ forth o (.inl ho)) (fun o ho ↦ back o (.inl ho))
-        h)
-      (ihb (fun p hp ↦ hV p (.inr hp)) (fun o ho ↦ forth o (.inr ho)) (fun o ho ↦ back o (.inr ho))
-        h)
-  | op o a ih =>
-    exact box_iff_of_comp_subset (forth o (.inl rfl)) (back o (.inl rfl))
-      (fun _ _ h ↦ ih hV (fun o ho ↦ forth o (.inr ho)) (fun o ho ↦ back o (.inr ho)) h) h
+    a.Sat F R V i ↔ a.Sat F' R' V' j :=
+  Propositional.Formula.eval_rel_of_mem
+    (R := fun (p : I → Prop) (p' : I' → Prop) ↦ ∀ ⦃i j⦄, i ~[Z] j → (p i ↔ p' j))
+    (fun _ _ hp _ _ h ↦ not_congr (hp h)) (fun _ _ _ hp _ _ hq _ _ h ↦ and_congr (hp h) (hq h)) a
+    (fun o ho _ _ hp _ _ h ↦ box_iff_of_comp_subset (forth o ho) (back o ho) hp h) hV h
 
 end Formula
 

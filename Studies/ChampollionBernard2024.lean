@@ -232,7 +232,7 @@ variable (excl) in
 /-- (26), (27), (29): The proposition a formula expresses when `I` assigns verifiers to the
 atoms. -/
 def denote (I : A → Set E) (φ : Formula A) : Set E :=
-  φ.eval ⟨neg excl, fun | .conj => (· ⊻ ·) | .disj => (· ∪ ·)⟩ I
+  φ.eval ⟨neg excl, nofun, fun | .conj => (· ⊻ ·) | .disj => (· ∪ ·)⟩ I
 
 /-- Under Harmony and Rashōmon, a formula is true at a world exactly when it is realized by the
 valuation making an atom true when the world contains one of its verifiers. -/
@@ -241,7 +241,8 @@ theorem mem_upperClosure_denote_iff (hH : Harmony excl) (hR : PossibleFusion exc
     w ∈ upperClosure (denote excl I φ) ↔ φ.Realize fun a ↦ w ∈ upperClosure (I a) :=
   iff_of_eq (Propositional.Interpretation.IsHom.map_eval (J := .lattice Prop)
     (h := (w ∈ upperClosure ·)) ⟨fun _ ↦ propext (mem_upperClosure_neg_iff hH hR hw),
-      fun b _ _ ↦ by cases b <;> simp [Propositional.Interpretation.lattice, upperClosure_sups]⟩
+      nofun, fun b _ _ ↦ by
+        cases b <;> simp [Propositional.Interpretation.lattice, upperClosure_sups]⟩
     I φ)
 
 /-! ### Emergent exclusion and de Morgan's law -/

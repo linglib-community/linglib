@@ -249,7 +249,7 @@ abbrev satTree (v : Atom → M → Prop) (a : Formula Unit Atom) : Point M → P
 theorem sat_nec_atom_iff [IsForestOrder M] (p : Atom) (i : Point M) :
     satTree v (.nec () (.atom p)) i ↔ satTree v (.atom p) i :=
   sat_nec_iff future_comp_historical_subset (fun p _ _ (h : _ = _) ↦ by rw [h])
-    (by simp [Formula.operators])
+    (by simp)
 
 /-- (19) is valid on treelike frames (p. 222): if on every branch it will always be possible that
 `p` will hold, then on some branch `p` will always be going to hold. -/

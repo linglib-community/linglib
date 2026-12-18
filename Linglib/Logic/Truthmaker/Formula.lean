@@ -49,12 +49,14 @@ namespace Truthmaker
 
 /-- The formulas of propositional truthmaker semantics, built from sentence letters by negation,
 conjunction and disjunction. -/
-abbrev Formula (A : Type*) := Propositional.Formula Junction A
+abbrev Formula (A : Type*) := Propositional.Formula Empty Junction A
 
 /-- The interpretation of the connectives in bilateral propositions: negation swaps verifiers and
 falsifiers, and conjunction and disjunction are those of propositions. -/
-def interpretation {S : Type*} [SemilatticeSup S] : Interpretation Junction (Set S ⊙ Set S) where
+def interpretation {S : Type*} [SemilatticeSup S] :
+    Interpretation Empty Junction (Set S ⊙ Set S) where
   neg := (·ᶜ)
+  op := nofun
   bin
     | .conj => conj
     | .disj => disj
@@ -62,7 +64,7 @@ def interpretation {S : Type*} [SemilatticeSup S] : Interpretation Junction (Set
 /-- The value of a proposition at a state is a homomorphism to the four truth values. -/
 theorem isHom_valueAt {S : Type*} [SemilatticeSup S] (w : S) :
     interpretation.IsHom (.lattice (Prop ⊙ Prop)) (valueAt w) :=
-  ⟨valueAt_compl w, fun b ↦ by cases b <;> [exact valueAt_conj w; exact valueAt_disj w]⟩
+  ⟨valueAt_compl w, nofun, fun b ↦ by cases b <;> [exact valueAt_conj w; exact valueAt_disj w]⟩
 
 /-- The exact pair of a truth value is a homomorphism from the truth values to the four truth
 values. -/

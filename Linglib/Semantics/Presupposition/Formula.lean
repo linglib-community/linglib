@@ -58,7 +58,7 @@ open Propositional (Connective)
 
 /-- The propositional fragment of L (C.1): the propositional formulas whose sentence letters are
 atoms and triggers, a trigger presupposing its first atom and asserting its second. -/
-abbrev Formula (Atom : Type*) := Propositional.Formula Connective (Atom ⊕ Atom × Atom)
+abbrev Formula (Atom : Type*) := Propositional.Formula Empty Connective (Atom ⊕ Atom × Atom)
 
 namespace Formula
 
@@ -84,6 +84,7 @@ theorem induction {motive : Formula Atom → Prop} (atom : ∀ p, motive (atom p
   induction F with
   | atom a => rcases a with p | ⟨p, p'⟩ <;> [exact atom p; exact trigger p p']
   | neg F ih => exact not F ih
+  | op o => exact o.elim
   | bin c F G ihF ihG => exact bin c F G ihF ihG
 
 end Formula

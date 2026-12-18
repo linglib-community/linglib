@@ -57,7 +57,7 @@ variable {Atom : Type*}
 the threshold, so with the strong Kleene connectives `Realize .strongKleene M .k3` is strong Kleene
 satisfaction and `Realize .strongKleene M .lp` is Priest's LP. -/
 def Realize (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
-    (φ : Formula Connective Atom) : Prop :=
+    (φ : Formula Empty Connective Atom) : Prop :=
   d.threshold ≤ eval C.interpretation M φ
 
 @[inherit_doc] scoped notation:50 M " ⊨[" C ", " d "] " φ => Formula.Realize C M d φ
@@ -68,7 +68,7 @@ variable (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
   Iff.rfl
 
 /-- Negation swaps the designation standards at the level of formulas, under any connectives. -/
-@[simp] theorem realize_neg (φ : Formula Connective Atom) :
+@[simp] theorem realize_neg (φ : Formula Empty Connective Atom) :
     (M ⊨[C, d] Formula.neg φ) ↔ ¬(M ⊨[C, d.dual] φ) := by
   have h := Trivalent.Designation.dual_threshold_le_compl_iff d.dual (eval C.interpretation M φ)
   rwa [Trivalent.Designation.dual_dual] at h
@@ -78,20 +78,20 @@ theorem isDual :
     IsDual Formula.neg (fun M : Model Atom ↦ Realize C M d.dual) (Realize C · d) := fun _ _ ↦ by
   simp
 
-theorem realize_ofBool (v : Atom → Bool) (φ : Formula Connective Atom) :
+theorem realize_ofBool (v : Atom → Bool) (φ : Formula Empty Connective Atom) :
     (Model.ofBool v ⊨[.strongKleene, d] φ) ↔ evalBool v φ = Bool.true := by
   rw [Realize, eval_ofBool, Trivalent.Designation.threshold_le_ofProp_iff]
 
-@[simp] theorem realize_conj (φ ψ : Formula Connective Atom) :
+@[simp] theorem realize_conj (φ ψ : Formula Empty Connective Atom) :
     (M ⊨[.strongKleene, d] Formula.conj φ ψ) ↔
       (M ⊨[.strongKleene, d] φ) ∧ (M ⊨[.strongKleene, d] ψ) :=
   le_inf_iff
 
-@[simp] theorem realize_disj (φ ψ : Formula Connective Atom) :
+@[simp] theorem realize_disj (φ ψ : Formula Empty Connective Atom) :
     (M ⊨[.strongKleene, d] φ.disj ψ) ↔ (M ⊨[.strongKleene, d] φ) ∨ (M ⊨[.strongKleene, d] ψ) :=
   le_sup_iff
 
-@[simp] theorem realize_cond (φ ψ : Formula Connective Atom) :
+@[simp] theorem realize_cond (φ ψ : Formula Empty Connective Atom) :
     (M ⊨[.strongKleene, d] φ.cond ψ) ↔
       ((M ⊨[.strongKleene, d.dual] φ) → (M ⊨[.strongKleene, d] ψ)) := by
   change d.threshold ≤ (eval _ M φ)ᶜ ⊔ eval _ M ψ ↔ _
@@ -103,7 +103,7 @@ end Formula
 /-- Mixed consequence under the connectives `C` takes premises at standard `m` and conclusions at
 standard `n`. -/
 abbrev Consequence {Atom : Type*} (C : Connectives) (m n : Trivalent.Designation)
-    (Γ Δ : Set (Formula Connective Atom)) : Prop :=
+    (Γ Δ : Set (Formula Empty Connective Atom)) : Prop :=
   MixedConsequence (Formula.Realize C · m) (Formula.Realize C · n) Γ Δ
 
 /-! ### Meta-theorems -/
@@ -115,22 +115,23 @@ variable {Atom : Type*}
 /-- Negation dualizes consequence, so K3 and LP are each other's duals ([cobreros-etal-2012], Lemma
 6). -/
 theorem consequence_iff_dual {C : Connectives} {m n : Trivalent.Designation}
-    {Γ Δ : Set (Formula Connective Atom)} :
+    {Γ Δ : Set (Formula Empty Connective Atom)} :
     Consequence C m n Γ Δ ↔ Consequence C n.dual m.dual (.neg '' Δ) (.neg '' Γ) :=
   mixedConsequence_iff_dual (Formula.isDual C m) (Formula.isDual C n)
 
-theorem eval_const_undefined (φ : Formula Connective Atom) :
+theorem eval_const_undefined (φ : Formula Empty Connective Atom) :
     Formula.eval .strongKleene (fun _ : Atom ↦ .undefined) φ = .undefined := by
   induction φ with
   | atom _ => rfl
   | neg ψ ih => simp [ih]
+  | op o => exact o.elim
   | bin b ψ χ ihψ ihχ =>
     cases b <;> simp only [Formula.eval_conj, Formula.eval_disj, Formula.eval_cond, ihψ, ihχ] <;>
       decide
 
 /-- K3 has no tautologies, since nothing is designated in the model sending every atom to
 `undefined` ([cobreros-etal-2012], Theorem 2). -/
-theorem k3_no_tautologies (φ : Formula Connective Atom) :
+theorem k3_no_tautologies (φ : Formula Empty Connective Atom) :
     ¬(∀ M : Model Atom, M ⊨[.strongKleene, .k3] φ) := by
   intro h
   have := h fun _ ↦ .undefined
@@ -138,14 +139,14 @@ theorem k3_no_tautologies (φ : Formula Connective Atom) :
 
 /-- Every formula is LP-satisfiable, since the model sending every atom to `undefined` designates
 everything ([cobreros-etal-2012], Theorem 2). -/
-theorem lp_all_satisfiable (φ : Formula Connective Atom) :
+theorem lp_all_satisfiable (φ : Formula Empty Connective Atom) :
     (fun _ : Atom ↦ .undefined) ⊨[.strongKleene, .lp] φ := by
   simp [Formula.Realize, eval_const_undefined]
 
 /-- Explosion fails in LP, since `{a ∧ ¬a} ⊭ b` with countermodel `M a = .undefined` and
 `M b = .false`. -/
 theorem lp_no_explosion :
-    ∃ (φ ψ : Formula Connective Bool),
+    ∃ (φ ψ : Formula Empty Connective Bool),
       ¬Consequence .strongKleene .lp .lp {.conj φ (.neg φ)} {ψ} := by
   refine ⟨.atom Bool.true, .atom Bool.false, fun h ↦ ?_⟩
   have := mixedConsequence_singleton_singleton.1 h (fun b ↦ if b then .undefined else .false)

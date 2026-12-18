@@ -40,13 +40,14 @@ inductive Connective
   deriving DecidableEq
 
 /-- The formulas of conditional logic over the sentence letters `α`. -/
-abbrev Formula (α : Type*) : Type _ := Propositional.Formula Connective α
+abbrev Formula (α : Type*) : Type _ := Propositional.Formula Empty Connective α
 
 /-- The interpretation of the connectives in sets of worlds: complement, material implication,
 and the operation `op` for the corner. -/
 def interpretation {W : Type*} (op : Set W → Set W → Set W) :
-    Propositional.Interpretation Connective (Set W) where
+    Propositional.Interpretation Empty Connective (Set W) where
   neg := (·ᶜ)
+  op := nofun
   bin
     | .imp, p, q => {w | w ∈ p → w ∈ q}
     | .corner, p, q => op p q
@@ -99,6 +100,7 @@ theorem eval_eq_eval_interpretation (A : Formula α) :
   induction A with
   | atom => rfl
   | neg A ih => exact congrArg (·ᶜ) ih
+  | op o => exact o.elim
   | bin b A B ihA ihB => cases b <;> simp only [eval, ihA, ihB] <;> rfl
 
 @[simp] theorem eval_atom {a : α} : (atom a).eval op V = V a := rfl

@@ -131,7 +131,7 @@ its bivalent variants is true, the variant reading each item at its own standard
 the operator at K3 (`readings_pex_k3`) and without it at LP (`readings_pex_lp`) (§5)
 ((21), (24)). -/
 theorem eval_strongKleene_pex_eq_true_iff [DecidableEq U]
-    (φ : Propositional.Formula Propositional.Connective U) :
+    (φ : Propositional.Formula Empty Propositional.Connective U) :
     Propositional.Formula.eval .strongKleene (fun σ ↦ pex (ALT σ) (lit σ) w) φ = .true ↔
       ∀ ψ ∈ φ.bivalentVariants, Propositional.Formula.evalBool (fun x ↦
         decide (w ∈ readings (fun σ ↦ pex (ALT σ) (lit σ)) x.2 x.1)) ψ = true := by

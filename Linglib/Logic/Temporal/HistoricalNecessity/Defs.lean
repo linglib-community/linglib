@@ -9,6 +9,7 @@ public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Logic.Modal.Index.Basic
+public import Linglib.Logic.Propositional.Basic
 
 /-!
 # Tense and historical necessity: frames, language and satisfaction
@@ -31,10 +32,10 @@ equivalence at the time of the index.
 * `Temporal.Operator`: the tenses `G` and `H` and a necessity `nec m` for each `m`, with
   `Temporal.Operator.rel` the relation each is necessity along.
 * `Temporal.Formula`: formulas in atoms, negation, conjunction and the operators.
+* `Temporal.Formula.interpretation`: the interpretation of the language in the propositions about
+  the points of a frame.
 * `Temporal.Formula.Sat`: truth of a formula at a point, given a relation for the tenses and a
   relation for each necessity.
-* `Temporal.Formula.atoms`, `Temporal.Formula.operators`: the sentential constants and the
-  operators occurring in a formula.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
 * `Temporal.TWFrame.ofDatedFacts`: the T × W frame in which worlds are equivalent at a time when
   they agree on the facts dated up to it.
@@ -47,9 +48,10 @@ equivalence at the time of the index.
   the frames of [zanardo-1996].
 * [von-kutschera-1997] takes negation and material implication as the primitive connectives;
   `Formula` takes negation and conjunction, with `Formula.imp` and `Formula.or` derived.
-* The operators are one constructor indexed by `Operator`, so that a statement about the operators
-  occurring in a formula is a statement about a set of them, and a formula without the future
-  tense is one in which `G` does not occur.
+* The formulas are the propositional formulas over the operators and one binary connective, and
+  truth is the value of a formula under an interpretation, so the atoms and the operators that
+  occur in a formula, and the results about any such value, are those of propositional formulas. A
+  formula without the future tense is one in which `G` does not occur.
 * The necessities are indexed by a type. [thomason-1984] has one, historical necessity, and
   [von-kutschera-1997] adds truth in all worlds at the time.
 * The sources order time linearly. A T × W frame here is over any preorder, and the theorems that
@@ -87,21 +89,22 @@ def Operator.rel {M I : Type*} (F : SetRel I I) (R : M → SetRel I I) : Operato
   | .H => F.inv
   | .nec m => R m
 
-/-- Formulas with the tenses `G` and `H` and a necessity for each `m : M`. -/
-inductive Formula (M Atom : Type*) where
-  /-- A sentential constant. -/
-  | atom : Atom → Formula M Atom
-  /-- Negation. -/
-  | neg : Formula M Atom → Formula M Atom
-  /-- Conjunction. -/
-  | and : Formula M Atom → Formula M Atom → Formula M Atom
-  /-- An operator applied to a formula. -/
-  | op : Operator M → Formula M Atom → Formula M Atom
-  deriving DecidableEq
+/-- Formulas with the tenses `G` and `H` and a necessity for each `m : M`: the formulas in
+negation, the operators and one binary connective, conjunction. -/
+abbrev Formula (M Atom : Type*) : Type _ := Propositional.Formula (Operator M) Unit Atom
 
 namespace Formula
 
 variable {M Atom I : Type*}
+
+/-- A sentential constant. -/
+@[match_pattern] abbrev atom (p : Atom) : Formula M Atom := Propositional.Formula.atom p
+
+/-- Negation. -/
+@[match_pattern] abbrev neg (a : Formula M Atom) : Formula M Atom := Propositional.Formula.neg a
+
+/-- Conjunction. -/
+@[match_pattern] abbrev and (a b : Formula M Atom) : Formula M Atom := .bin () a b
 
 /-- `G`, "it will always be that". -/
 @[match_pattern] abbrev G (a : Formula M Atom) : Formula M Atom := .op .G a
@@ -127,28 +130,21 @@ protected def imp (a b : Formula M Atom) : Formula M Atom := .neg (.and a (.neg 
 /-- Disjunction, `¬(¬a ∧ ¬b)`. -/
 protected def or (a b : Formula M Atom) : Formula M Atom := .neg (.and (.neg a) (.neg b))
 
-/-- The sentential constants occurring in a formula. -/
-def atoms : Formula M Atom → Set Atom
-  | .atom p => {p}
-  | .neg a => a.atoms
-  | .and a b => a.atoms ∪ b.atoms
-  | .op _ a => a.atoms
-
-/-- The operators occurring in a formula. -/
-def operators : Formula M Atom → Set (Operator M)
-  | .atom _ => ∅
-  | .neg a => a.operators
-  | .and a b => a.operators ∪ b.operators
-  | .op o a => insert o a.operators
+/-- The interpretation of the language in the propositions about the points of a frame: `G` and
+`H` are necessity along the relation `F` and its converse, and `nec m` is necessity along
+`R m`. -/
+def interpretation (F : SetRel I I) (R : M → SetRel I I) :
+    Propositional.Interpretation (Operator M) Unit (I → Prop) where
+  neg p i := ¬ p i
+  op o := □[o.rel F R]
+  bin _ p q i := p i ∧ q i
 
 /-- `a.Sat F R V i` is the truth of the formula `a` at the point `i` under the valuation `V`,
 where `G` and `H` are necessity along the relation `F` and its converse and `nec m` is necessity
 along `R m`. -/
-def Sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) : Formula M Atom → I → Prop
-  | .atom p => V p
-  | .neg a => fun i ↦ ¬ a.Sat F R V i
-  | .and a b => fun i ↦ a.Sat F R V i ∧ b.Sat F R V i
-  | .op o a => □[o.rel F R] (a.Sat F R V)
+def Sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) (a : Formula M Atom) :
+    I → Prop :=
+  a.eval (interpretation F R) V
 
 end Formula
 
