@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.Probability.Kernel.Invariance
 public import Linglib.Core.Probability.ProductMeasure
-public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.Probability.ConditionalProbability
 
@@ -14,20 +13,35 @@ being of type $T_i$ after a small interval with probability $p(T_k \to T_i)$. It
 universal is its stationary law, the one law that independently changing languages keep once they
 reach it, and a law is stationary exactly when the languages leaving each type balance those
 entering it. A typology has a universal that gives every type a positive probability exactly when
-its types are strongly connected. Where the shifts of a coarser typology depend on its own types
-alone, summing the universal of a finer typology over each coarse type gives the coarser
-typology's own universal; for interdependent typologies that sum is the definition of the coarser
-universal. Of two types the more probable is the one the process leaves with the lower
-probability. Splitting and dying that ignore type keep the expected frequency of a type among the
-surviving languages at its ancestral frequency.
+its types are strongly connected.
+
+The time interval is small, so that a language keeps its type over it with positive probability.
+Such a process has a universal exactly when some type is reached from every type, and the
+universal is then the law that the type of a language approaches whatever its initial type. A
+process that shifts every language at each step has a universal and its languages never forget
+their initial type; a process with a path from one type to another and none back has a universal
+that its languages approach from either type.
+
+Where the shifts of a coarser typology depend on its own types alone, summing the universal of a
+finer typology over each coarse type gives the coarser typology's own universal; for
+interdependent typologies that sum is the definition of the coarser universal. Of two types whose
+flows to each other balance, the more probable is the one the process leaves for the other with
+the lower probability; the flows of a typology of two types always balance, and those of a larger
+typology need not.
+
+Splitting and dying that ignore type keep the expected frequency of a type among the surviving
+languages at its ancestral frequency.
 
 ## Implementation notes
 
 * A typology is a finite type with measurable singletons and its type-shift process a Markov
   kernel; `typeShift P` is the process with transition probabilities `P`. Strong connection is
-  irreducibility with respect to the counting measure. The time interval is small, so that a
-  language most likely keeps its type over it; this is not imposed on the definitions, and the
-  processes `absorbing` and `cycle` keep each type with probability at least nine tenths.
+  irreducibility with respect to the counting measure.
+* A distributional universal is defined by stationarity and uniqueness alone. That a language
+  keeps its type over the small time interval with positive probability is the hypothesis
+  `∀ k, κ k {k} ≠ 0` of the theorems that need it, under which the definition is equivalent to
+  independence of the initial type; the processes `absorbing` and `cycle` keep each type with
+  probability at least nine tenths, and `alternating` keeps none.
 * That the shifts of a coarser typology depend on the coarse type alone is the condition
   `κ (g s) = (κS s).map g` on the coarsening `g` of a finer typology.
 * The birth-and-death process enters only through the law of the numbers of descendants of the
@@ -40,9 +54,9 @@ surviving languages at its ancestral frequency.
 
 ## TODO
 
-* The independence of the initial type that the definition rests on: `(κ ^ n) a` tends to the
-  universal for a strongly connected process that keeps each type with positive probability, and
-  with it the tests that compare the distributions within genetic groupings and within areas.
+* The tests that compare the distributions within genetic groupings and within areas.
+* A process with a type reached from every type has one stationary law whether or not it keeps
+  its types with positive probability.
 * The Feller–Arley process of the appendix, (A1) to (A9) and (A11) to (A12), and with it the
   variance estimates (4) to (6), Tables 1 to 3 and Figures 1 to 3.
 * The estimation of transition probabilities from genetic groupings of small time depth and from
@@ -85,12 +99,16 @@ theorem isMarkovKernel_typeShift {P : T → T → ℝ} (hP : ∀ k i, 0 ≤ P k 
 
 /-- A distributional universal is the stationary law of the type-shift process, the one law that
 languages changing independently keep once they reach it. -/
-def IsDistributionalUniversal (κ : Kernel T T) (π : Measure T) : Prop :=
-  IsProbabilityMeasure π ∧ κ.Invariant π ∧
-    ∀ ν : Measure T, IsProbabilityMeasure ν → κ.Invariant ν → ν = π
+structure IsDistributionalUniversal (κ : Kernel T T) (π : Measure T) : Prop where
+  /-- The universal is a probability law on the types. -/
+  isProbabilityMeasure : IsProbabilityMeasure π
+  /-- One step of the process keeps the universal. -/
+  invariant : κ.Invariant π
+  /-- Every law that one step of the process keeps is the universal. -/
+  eq_of_invariant (ν : Measure T) : IsProbabilityMeasure ν → κ.Invariant ν → ν = π
 
-/-- (1): a law is stationary exactly when, for each type, the languages leaving the type balance
-the languages entering it. -/
+-- (1): a law is stationary exactly when, for each type, the languages leaving the type balance
+-- the languages entering it
 theorem invariant_iff_flow [IsMarkovKernel κ] [IsFiniteMeasure π] :
     κ.Invariant π ↔ ∀ i, ∫⁻ k in {i}, κ k {i}ᶜ ∂π = ∫⁻ k in {i}ᶜ, κ k {i} ∂π := by
   refine ⟨fun h i ↦ h.setLIntegral_compl (measurableSet_singleton i), fun h ↦ ?_⟩
@@ -107,6 +125,35 @@ theorem isIrreducible_iff_exists_isDistributionalUniversal [Nonempty T] [IsMarko
       hπ.measure_singleton_ne_zero (IsProbabilityMeasure.ne_zero π)⟩
   · exact isIrreducible_count_of_measure_singleton_ne_zero fun ν hνp hν ↦ hu ν hνp hν ▸ hpos
 
+theorem IsDistributionalUniversal.exists_forall_exists_pow_ne_zero [Nonempty T]
+    [IsMarkovKernel κ] (h : IsDistributionalUniversal κ π) : ∃ i, ∀ k, ∃ n, (κ ^ n) k {i} ≠ 0 :=
+  exists_forall_exists_pow_apply_singleton_ne_zero fun μ ν hμp hνp hμ hν ↦
+    (h.eq_of_invariant μ hμp hμ).trans (h.eq_of_invariant ν hνp hν).symm
+
+-- a process that keeps each type with positive probability has a distributional universal
+-- exactly when some type is reached from every type
+theorem exists_isDistributionalUniversal_iff [Nonempty T] [IsMarkovKernel κ]
+    (hκ : ∀ k, κ k {k} ≠ 0) :
+    (∃ π, IsDistributionalUniversal κ π) ↔ ∃ i, ∀ k, ∃ n, (κ ^ n) k {i} ≠ 0 := by
+  refine ⟨fun ⟨π, hπ⟩ ↦ hπ.exists_forall_exists_pow_ne_zero, fun ⟨i, hi⟩ ↦ ?_⟩
+  obtain ⟨π, hπp, hπ⟩ := exists_isProbabilityMeasure_invariant κ
+  exact ⟨π, hπp, hπ, fun ν _ hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero hπ (hκ i) hi⟩
+
+/-- For a process that keeps each type with positive probability, the distributional universal is
+the law that the type of a language approaches whatever its initial type. -/
+theorem isDistributionalUniversal_iff_tendsto [Nonempty T] [IsMarkovKernel κ] [IsFiniteMeasure π]
+    (hκ : ∀ k, κ k {k} ≠ 0) :
+    IsDistributionalUniversal κ π ↔
+      ∀ k i, Tendsto (fun n ↦ ((κ ^ n) k).real {i}) atTop (𝓝 (π.real {i})) := by
+  refine ⟨fun h k i ↦ ?_, fun h ↦ ?_⟩
+  · have := h.isProbabilityMeasure
+    obtain ⟨b, hb⟩ := h.exists_forall_exists_pow_ne_zero
+    simpa [Measure.dirac_bind (Kernel.measurable _)] using
+      h.invariant.tendsto_pow_comp_real_singleton_of_exists_pow (Measure.dirac k) (hκ b) hb i
+  · obtain ⟨ν, hνp, hν⟩ := exists_isProbabilityMeasure_invariant κ
+    obtain rfl := hν.eq_of_tendsto_pow_real_singleton h
+    exact ⟨hνp, hν, fun μ _ hμ ↦ hμ.eq_of_tendsto_pow_real_singleton h⟩
+
 omit [Fintype T] in
 /-- (2): when the shifts of a coarser typology `T` depend on the coarse type alone, its universal
 gives each coarse type the sum of what the universal of the finer typology `S` gives to the fine
@@ -115,15 +162,72 @@ theorem IsDistributionalUniversal.apply_eq_sum [DecidableEq T] {S : Type*} [Meas
     [Fintype S] [MeasurableSingletonClass S] {κS : Kernel S S} {πS : Measure S} {g : S → T}
     (hg : ∀ s, κ (g s) = (κS s).map g) (hS : IsDistributionalUniversal κS πS)
     (hT : IsDistributionalUniversal κ π) (t : T) : π {t} = ∑ s with g s = t, πS {s} := by
-  have := hS.1
+  have := hS.isProbabilityMeasure
   have hgm : Measurable g := measurable_of_countable g
-  rw [← hT.2.2 (πS.map g) inferInstance (hS.2.1.map hgm hg),
+  rw [← hT.eq_of_invariant (πS.map g) inferInstance (hS.invariant.map hgm hg),
     Measure.map_apply hgm (measurableSet_singleton t), sum_measure_singleton, coe_filter]
   congr 1
   ext s
   simp
 
+-- §2.3: when the finer typology keeps each type with positive probability, those sums are the
+-- universal of the coarser typology
+theorem IsDistributionalUniversal.map [IsMarkovKernel κ] {S : Type*} [MeasurableSpace S]
+    [Fintype S] [MeasurableSingletonClass S] {κS : Kernel S S} [IsMarkovKernel κS]
+    {πS : Measure S} {g : S → T} (hg : ∀ s, κ (g s) = (κS s).map g) (hgs : g.Surjective)
+    (hκS : ∀ s, κS s {s} ≠ 0) (hS : IsDistributionalUniversal κS πS) :
+    IsDistributionalUniversal κ (πS.map g) := by
+  have := hS.isProbabilityMeasure
+  have hgm : Measurable g := measurable_of_countable g
+  have : Nonempty S := nonempty_of_isProbabilityMeasure πS
+  obtain ⟨b, hb⟩ := hS.exists_forall_exists_pow_ne_zero
+  have hle (μ : Measure S) (s : S) : μ {s} ≤ μ.map g {g s} := by
+    rw [Measure.map_apply hgm (measurableSet_singleton _)]
+    exact measure_mono fun x hx ↦ congrArg g hx
+  have hinv := hS.invariant.map hgm hg
+  refine ⟨(Measure.isProbabilityMeasure_map_iff hgm.aemeasurable).2 ‹_›, hinv, fun ν _ hν ↦
+    hν.eq_of_exists_pow_apply_singleton_ne_zero hinv (b := g b) ?_ fun t ↦ ?_⟩
+  · exact fun h0 ↦ hκS b (nonpos_iff_eq_zero.1 ((hle _ b).trans_eq (hg b ▸ h0)))
+  · obtain ⟨s, rfl⟩ := hgs t
+    obtain ⟨n, hn⟩ := hb s
+    exact ⟨n, fun h0 ↦ hn <| nonpos_iff_eq_zero.1 <|
+      (hle _ b).trans_eq (pow_apply_map hgm hg n s ▸ h0)⟩
+
 /-! ### Preferred types -/
+
+private theorem lt_of_lt_of_mul_eq_mul {x y a b : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : 0 ≤ b)
+    (h : x * a = y * b) (hab : 0 < a + b) (hlt : y < x) : a < b := by
+  by_contra! hge
+  have h₁ : b * (x - y) ≤ 0 := by nlinarith [mul_le_mul_of_nonneg_left hge hx]
+  have hb0 : b = 0 :=
+    (mul_eq_zero.1 (h₁.antisymm (mul_nonneg hb (sub_nonneg.2 hlt.le)))).resolve_right
+      (sub_pos.2 hlt).ne'
+  have ha0 : a = 0 := (mul_eq_zero.1 (h.trans (by rw [hb0, mul_zero]))).resolve_left
+    (hy.trans_lt hlt).ne'
+  linarith
+
+omit [Fintype T] [MeasurableSingletonClass T] in
+-- of two types whose flows to each other balance, the more probable is the one the process
+-- leaves for the other with the lower probability
+theorem lt_iff_of_mul_eq_mul {i j : T}
+    (hbal : π.real {i} * (κ i).real {j} = π.real {j} * (κ j).real {i})
+    (hπ : 0 < π.real {i} + π.real {j}) (h : 0 < (κ i).real {j} + (κ j).real {i}) :
+    π.real {j} < π.real {i} ↔ (κ i).real {j} < (κ j).real {i} :=
+  ⟨lt_of_lt_of_mul_eq_mul measureReal_nonneg measureReal_nonneg measureReal_nonneg hbal h,
+    lt_of_lt_of_mul_eq_mul measureReal_nonneg measureReal_nonneg measureReal_nonneg
+      (by rw [mul_comm, ← hbal, mul_comm]) (by rwa [add_comm])⟩
+
+omit [Fintype T] in
+-- p. 313: under detailed balance every two types compare so
+theorem lt_iff_of_isReversible [IsMarkovKernel κ] [IsFiniteMeasure π] (hπ : IsReversible κ π)
+    {i j : T} (hij : 0 < π.real {i} + π.real {j}) (h : 0 < (κ i).real {j} + (κ j).real {i}) :
+    π.real {j} < π.real {i} ↔ (κ i).real {j} < (κ j).real {i} := by
+  have h₁ := hπ (measurableSet_singleton i) (measurableSet_singleton j)
+  rw [lintegral_singleton, lintegral_singleton] at h₁
+  have h₂ := congrArg ENNReal.toReal h₁
+  rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ← measureReal_def, ← measureReal_def,
+    ← measureReal_def, ← measureReal_def] at h₂
+  exact lt_iff_of_mul_eq_mul (by linarith) hij h
 
 /-- Of two types, the more probable under a stationary law is the one the process leaves with the
 lower probability. -/
@@ -140,41 +244,9 @@ theorem lt_iff_of_invariant {κ : Kernel Bool Bool} [IsMarkovKernel κ] {π : Me
   have hκ1 := hsum (κ true) inferInstance
   simp only [Fintype.univ_bool, mem_singleton, Bool.true_eq_false, not_false_eq_true,
     sum_insert, sum_singleton] at hb
-  set x := π.real {true}
-  set y := π.real {false}
-  set p := (κ false).real {true}
-  set q := (κ true).real {false}
-  have key : y * (p + q) = q := by
-    rw [show (κ true).real {true} = 1 - q by linarith, show x = 1 - y by linarith] at hb
-    linarith
-  constructor
-  · intro hlt
-    nlinarith [mul_lt_mul_of_pos_right (show 2 * y < 1 by linarith) h]
-  · intro hlt
-    by_contra hge
-    nlinarith [mul_le_mul_of_nonneg_right (show 1 ≤ 2 * y by linarith) h.le]
-
-omit [Fintype T] in
--- p. 313: under detailed balance, as for any two types, the comparison holds pairwise
-theorem lt_iff_of_isReversible [IsMarkovKernel κ] [IsFiniteMeasure π] (hπ : IsReversible κ π)
-    {i j : T} (hi : 0 < π.real {i}) (hj : 0 < π.real {j})
-    (h : 0 < (κ i).real {j} + (κ j).real {i}) :
-    π.real {j} < π.real {i} ↔ (κ i).real {j} < (κ j).real {i} := by
-  have h₁ := hπ (measurableSet_singleton i) (measurableSet_singleton j)
-  rw [lintegral_singleton, lintegral_singleton] at h₁
-  have h₂ := congrArg ENNReal.toReal h₁
-  rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ← measureReal_def, ← measureReal_def,
-    ← measureReal_def, ← measureReal_def] at h₂
-  have hq₁ : 0 ≤ (κ i).real {j} := measureReal_nonneg
-  have hq₂ : 0 ≤ (κ j).real {i} := measureReal_nonneg
-  constructor
-  · intro hlt
-    by_contra! hge
-    nlinarith [mul_le_mul_of_nonneg_left hge hj.le, mul_lt_mul_of_pos_left hlt
-      (show 0 < (κ i).real {j} by nlinarith)]
-  · intro hlt
-    by_contra! hge
-    nlinarith [mul_le_mul_of_nonneg_left hge hq₂, mul_lt_mul_of_pos_left hlt hi]
+  refine lt_iff_of_mul_eq_mul ?_ (by linarith) (by rwa [add_comm])
+  rw [show (κ true).real {true} = 1 - (κ true).real {false} by linarith] at hb
+  linarith
 
 /-! ### Three processes -/
 
@@ -198,19 +270,19 @@ private theorem absorbing_nonneg (k i : Bool) :
 instance : IsMarkovKernel absorbing :=
   isMarkovKernel_typeShift absorbing_nonneg fun k ↦ by cases k <;> norm_num [Fintype.univ_bool]
 
+private theorem absorbing_self_ne_zero (k : Bool) : absorbing k {k} ≠ 0 := by
+  cases k <;> norm_num [absorbing, typeShift_apply_singleton]
+
 -- §2.2: a process with a path from `true` to `false` and none back has a distributional universal
 theorem isDistributionalUniversal_absorbing :
     IsDistributionalUniversal absorbing (Measure.dirac false) := by
   have hfalse : absorbing false = Measure.dirac false :=
     Measure.ext_of_singleton fun i ↦ by cases i <;> simp [absorbing, typeShift_apply_singleton]
-  refine ⟨inferInstance, by rw [Invariant, Measure.dirac_bind absorbing.measurable, hfalse],
-    fun ν hν hinv ↦ Measure.eq_dirac_of_ae_eq (ae_iff.2 ?_)⟩
-  have h := invariant_iff_forall_real_singleton.1 hinv true
-  simp only [Fintype.univ_bool, mem_singleton, Bool.true_eq_false, not_false_eq_true,
-    sum_insert, sum_singleton, absorbing, typeShift_real_singleton absorbing_nonneg] at h
-  norm_num at h
-  rw [show {x : Bool | ¬ x = false} = {true} by ext x; cases x <;> simp]
-  exact (measureReal_eq_zero_iff (measure_ne_top _ _)).1 (by linarith)
+  have hinv : absorbing.Invariant (Measure.dirac false) := by
+    rw [Invariant, Measure.dirac_bind absorbing.measurable, hfalse]
+  exact ⟨inferInstance, hinv, fun ν _ hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero hinv
+    (absorbing_self_ne_zero false) fun k ↦ ⟨1, by
+      cases k <;> norm_num [absorbing, typeShift_apply_singleton]⟩⟩
 
 -- §2.2, p. 312: the probability of `true` is zero from `false` and decays from `true`
 theorem absorbing_pow_apply_true : ∀ n : ℕ,
@@ -223,16 +295,53 @@ theorem absorbing_pow_apply_true : ∀ n : ℕ,
       sum_singleton, h₁, h₂]
     simp [absorbing, typeShift_apply_singleton, mul_comm]
 
-theorem tendsto_absorbing_pow_true :
-    Tendsto (fun n ↦ (absorbing ^ n) true {true}) atTop (𝓝 0) := by
-  simp_rw [fun n ↦ (absorbing_pow_apply_true n).2]
-  exact ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
+-- the type of a language approaches `false` whatever its initial type
+theorem tendsto_absorbing_pow (k i : Bool) :
+    Tendsto (fun n ↦ ((absorbing ^ n) k).real {i}) atTop (𝓝 ((Measure.dirac false).real {i})) :=
+  (isDistributionalUniversal_iff_tendsto absorbing_self_ne_zero).1
+    isDistributionalUniversal_absorbing k i
 
 -- §2.2: but it is not strongly connected
 theorem not_isIrreducible_absorbing : ¬ IsIrreducible Measure.count absorbing := fun h ↦ by
   have := h
-  exact isDistributionalUniversal_absorbing.2.1.measure_singleton_ne_zero
+  exact isDistributionalUniversal_absorbing.invariant.measure_singleton_ne_zero
     (IsProbabilityMeasure.ne_zero _) true (by simp)
+
+/-- A process that shifts every language to the other type at each step. -/
+noncomputable def alternating : Kernel Bool Bool :=
+  Kernel.deterministic not (measurable_of_countable _)
+
+instance : IsMarkovKernel alternating :=
+  inferInstanceAs (IsMarkovKernel (Kernel.deterministic _ _))
+
+private theorem alternating_pow_two_mul (n : ℕ) : alternating ^ (2 * n) = 1 := by
+  have h : alternating ^ 2 = 1 := by
+    rw [pow_two, Kernel.mul_def, alternating, deterministic_comp_deterministic, one_def, Kernel.id]
+    congr 1
+    ext b
+    simp
+  rw [pow_mul, h, one_pow]
+
+-- n. 2: a process that never keeps a type has a distributional universal, and the type of a
+-- language depends on its initial type forever
+theorem alternating_not_tendsto : (∃ π, IsDistributionalUniversal alternating π) ∧
+    ¬ ∃ π : Measure Bool, ∀ k i,
+      Tendsto (fun n ↦ ((alternating ^ n) k).real {i}) atTop (𝓝 (π.real {i})) := by
+  have hirr : IsIrreducible Measure.count alternating := isIrreducible_count_iff.2 fun a b ↦ by
+    by_cases h : a = b
+    · exact ⟨0, by simp [h, one_def, id_apply]⟩
+    · exact ⟨1, by cases a <;> cases b <;> simp_all [alternating, deterministic_apply]⟩
+  refine ⟨(isIrreducible_iff_exists_isDistributionalUniversal.1 hirr).imp fun π h ↦ h.1, ?_⟩
+  rintro ⟨π, h⟩
+  have h2 : Tendsto (fun n : ℕ ↦ 2 * n) atTop atTop :=
+    tendsto_atTop_atTop.2 fun b ↦ ⟨b, fun n hn ↦ by omega⟩
+  have hc (k : Bool) : (fun n ↦ ((alternating ^ n) k).real {true}) ∘ (fun n : ℕ ↦ 2 * n) =
+      fun _ ↦ (Measure.dirac k).real {true} :=
+    funext fun n ↦ by simp [alternating_pow_two_mul, one_def, id_apply]
+  have h₁ := tendsto_nhds_unique ((h true true).comp h2) (hc true ▸ tendsto_const_nhds)
+  have h₀ := tendsto_nhds_unique ((h false true).comp h2) (hc false ▸ tendsto_const_nhds)
+  simp at h₁ h₀
+  linarith
 
 /-- A three-type process that moves only forward around the cycle `0 → 1 → 2 → 0`, keeping each
 type with probability at least nine tenths. -/

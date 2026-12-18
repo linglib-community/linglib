@@ -23,6 +23,8 @@ On a finite state space with measurable singletons, every Markov kernel has an i
 probability measure. When the kernel is irreducible with respect to the counting measure, every
 state reaching every state, it has exactly one, and that measure charges every state; conversely a
 Markov kernel whose invariant probability measures all charge every state is irreducible.
+A Markov kernel with at most one invariant probability measure has a state that every state
+reaches.
 
 When every row of a Markov kernel on a finite type dominates a function `m`, one step shrinks
 the total difference in mass of two probability measures by the factor `1 - ∑ b, m b`. If `m` has
@@ -34,6 +36,8 @@ can follow itself and is reached from every state.
 
 * `ProbabilityTheory.Kernel.Invariant.map`: if `η (f a) = (κ a).map f` for all `a`, an invariant
   measure of `κ` maps along `f` to an invariant measure of `η`.
+* `ProbabilityTheory.Kernel.pow_apply_map`: under the same hypothesis,
+  `(η ^ n) (f a) = ((κ ^ n) a).map f`.
 * `ProbabilityTheory.Kernel.comp_apply_eq_iff_setLIntegral_compl`: `(κ ∘ₘ μ) s = μ s` exactly
   when `∫⁻ a in s, κ a sᶜ ∂μ = ∫⁻ a in sᶜ, κ a s ∂μ`.
 * `ProbabilityTheory.Kernel.isIrreducible_count_iff`: irreducibility with respect to the counting
@@ -46,6 +50,11 @@ can follow itself and is reached from every state.
   every point.
 * `ProbabilityTheory.Kernel.isIrreducible_count_of_measure_singleton_ne_zero`: a Markov kernel on
   a finite type whose invariant probability measures all charge every point is irreducible.
+* `ProbabilityTheory.Kernel.exists_forall_exists_pow_apply_singleton_ne_zero`: a Markov kernel on a
+  finite type with at most one invariant probability measure has a state that every state reaches.
+* `ProbabilityTheory.Kernel.Invariant.eq_of_tendsto_pow_real_singleton`: when the chain converges
+  from every state to the masses of one measure, that measure is the only invariant probability
+  measure.
 * `ProbabilityTheory.Kernel.sum_abs_comp_real_singleton_sub_le`,
   `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le`: the contraction of
   one step under a lower bound on the rows, and the geometric bound it gives after `n` steps.
@@ -87,6 +96,16 @@ theorem Invariant.map {η : Kernel β β} {f : α → β} (hf : Measurable f)
 theorem Invariant.pow (hμ : κ.Invariant μ) : ∀ n, (κ ^ n).Invariant μ
   | 0 => by rw [pow_zero, one_def]; exact Measure.id_comp
   | n + 1 => by rw [pow_succ, mul_def]; exact (hμ.pow n).comp hμ
+
+/-- A map that intertwines two kernels intertwines their powers. -/
+theorem pow_apply_map {η : Kernel β β} {f : α → β} (hf : Measurable f)
+    (h : ∀ a, η (f a) = (κ a).map f) : ∀ (n : ℕ) (a : α), (η ^ n) (f a) = ((κ ^ n) a).map f
+  | 0, a => by simp [one_def, id_apply, Measure.map_dirac' hf]
+  | n + 1, a => by
+    rw [pow_succ, mul_def, comp_apply, pow_succ, mul_def, comp_apply, h,
+      Measure.bind_map hf.aemeasurable (η ^ n).measurable.aemeasurable]
+    simp_rw [pow_apply_map hf h n]
+    rw [← Measure.map_bind (κ ^ n).measurable.aemeasurable hf.aemeasurable]
 
 /-- One step of a Markov kernel leaves the mass of a set unchanged exactly when the flow out of the
 set balances the flow into it. -/
@@ -200,7 +219,7 @@ theorem Invariant.eq_of_isIrreducible [IsMarkovKernel κ] [IsIrreducible Measure
       rw [invariant_iff_forall_real_singleton.1 hν b, invariant_iff_forall_real_singleton.1 hμ b]
   have hw0 : ∀ a, w a = 0 := by
     by_contra! ⟨a, ha⟩
-    refine hwinv.measure_singleton_ne_zero (fun h0 ↦ ?_) a₀ 
+    refine hwinv.measure_singleton_ne_zero (fun h0 ↦ ?_) a₀
       (by rw [Measure.finsetSum_smul_dirac_singleton, hwa₀, ENNReal.ofReal_zero])
     have := congrArg (· {a}) h0
     simp only [Measure.finsetSum_smul_dirac_singleton, FunLike.coe_zero,
@@ -215,14 +234,13 @@ theorem Invariant.eq_of_isIrreducible [IsMarkovKernel κ] [IsIrreducible Measure
   rw [← measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)]
   linarith [hw0 a, show c * μ.real {a} = μ.real {a} by rw [hc, one_mul]]
 
-/-- A Markov kernel on a finite type is irreducible when each of its invariant probability
-measures charges every point. -/
-theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
-    (h : ∀ μ : Measure α, IsProbabilityMeasure μ → κ.Invariant μ → ∀ a, μ {a} ≠ 0) :
-    IsIrreducible Measure.count κ := by
+/-- A Markov kernel on a finite type has an invariant probability measure that charges only the
+points reached from a given point. -/
+theorem exists_isProbabilityMeasure_invariant_forall_pow_apply_singleton_eq_zero
+    (κ : Kernel α α) [IsMarkovKernel κ] (a : α) :
+    ∃ μ : Measure α, IsProbabilityMeasure μ ∧ κ.Invariant μ ∧
+      ∀ b, (∀ n, (κ ^ n) a {b} = 0) → μ {b} = 0 := by
   classical
-  refine isIrreducible_count_iff.2 fun a b ↦ ?_
-  by_contra! hab
   set R : Set α := {x | ∃ n, (κ ^ n) a {x} ≠ 0}
   have haR : a ∈ R := ⟨0, by simp [one_def, id_apply]⟩
   have hclosed : ∀ x ∈ R, ∀ y ∉ R, κ x {y} = 0 := fun x ⟨n, hn⟩ y hy ↦ by
@@ -240,11 +258,48 @@ theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
     · have hay : a ∉ ({y} : Set α) := fun h ↦ hy (h ▸ haR)
       simp [piecewise_apply, hx, hay]
   have hRc : μ Rᶜ = 0 := (measure_null_iff_singleton Rᶜ.to_countable).2 hout
-  have hκ : κ.Invariant μ := by
-    have hae : ∀ᵐ x ∂μ, κ x = piecewise hRm κ (const α (Measure.dirac a)) x := ae_iff.2 <|
-      measure_mono_null (t := Rᶜ) (fun x hx hxR ↦ hx (by simp [piecewise_apply, hxR])) hRc
-    exact (Measure.comp_congr hae).trans hμ.def
-  exact h μ hμp hκ b (hout b fun ⟨n, hn⟩ ↦ hn (hab n))
+  have hae : ∀ᵐ x ∂μ, κ x = piecewise hRm κ (const α (Measure.dirac a)) x := ae_iff.2 <|
+    measure_mono_null (t := Rᶜ) (fun x hx hxR ↦ hx (by simp [piecewise_apply, hxR])) hRc
+  exact ⟨μ, hμp, (Measure.comp_congr hae).trans hμ.def, fun b hb ↦ hout b fun ⟨n, hn⟩ ↦ hn (hb n)⟩
+
+/-- A Markov kernel on a finite type is irreducible when each of its invariant probability
+measures charges every point. -/
+theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
+    (h : ∀ μ : Measure α, IsProbabilityMeasure μ → κ.Invariant μ → ∀ a, μ {a} ≠ 0) :
+    IsIrreducible Measure.count κ := by
+  refine isIrreducible_count_iff.2 fun a b ↦ ?_
+  by_contra! hab
+  obtain ⟨μ, hμp, hμ, hout⟩ :=
+    exists_isProbabilityMeasure_invariant_forall_pow_apply_singleton_eq_zero κ a
+  exact h μ hμp hμ b (hout b hab)
+
+/-- A Markov kernel on a finite type with at most one invariant probability measure has a state
+that every state reaches. -/
+theorem exists_forall_exists_pow_apply_singleton_ne_zero [Nonempty α] [IsMarkovKernel κ]
+    (h : ∀ μ ν : Measure α, IsProbabilityMeasure μ → IsProbabilityMeasure ν → κ.Invariant μ →
+      κ.Invariant ν → μ = ν) : ∃ b, ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0 := by
+  obtain ⟨π, hπp, hπ⟩ := exists_isProbabilityMeasure_invariant κ
+  obtain ⟨b, hb⟩ := Measure.exists_measure_singleton_ne_zero π
+  refine ⟨b, fun a ↦ ?_⟩
+  by_contra! hab
+  obtain ⟨μ, hμp, hμ, hout⟩ :=
+    exists_isProbabilityMeasure_invariant_forall_pow_apply_singleton_eq_zero κ a
+  exact hb (h μ π hμp hπp hμ hπ ▸ hout b hab)
+
+/-- When the chain of a kernel on a finite type converges from every state to the masses of `μ`,
+every invariant probability measure is `μ`. -/
+theorem Invariant.eq_of_tendsto_pow_real_singleton [IsMarkovKernel κ] [IsProbabilityMeasure ν]
+    [IsFiniteMeasure μ] (hν : κ.Invariant ν)
+    (h : ∀ a b, Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n) a).real {b}) Filter.atTop
+      (nhds (μ.real {b}))) : ν = μ := by
+  refine Measure.ext_of_measureReal_singleton fun b ↦ ?_
+  have h₁ : Filter.Tendsto (fun n : ℕ ↦ ∑ a, ν.real {a} * ((κ ^ n) a).real {b}) Filter.atTop
+      (nhds (ν.real {b})) := by
+    simp_rw [← Measure.comp_real_singleton, (hν.pow _).def]
+    exact tendsto_const_nhds
+  have h₂ := tendsto_finsetSum univ fun a _ ↦ (h a b).const_mul (ν.real {a})
+  rw [← sum_mul, sum_measureReal_singleton, coe_univ, probReal_univ, one_mul] at h₂
+  exact tendsto_nhds_unique h₁ h₂
 
 /-- A state that can follow itself and that every state reaches is reached from every state in
 one and the same number of steps. -/
