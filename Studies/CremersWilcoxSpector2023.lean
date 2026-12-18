@@ -23,7 +23,8 @@ world of both rise above its prior? Each model's section ends in its verdict, st
 
 ## TODO
 
-* The verdict on Degen and colleagues' model and the Bayesian wonkiness threshold (A.2).
+* The verdict on Degen and colleagues' model, for which the paper gives the limits as the prior
+  tends to 0 and to 1 and a numerical example, with no closed form.
 * The second-level speakers, the production models of Appendix B, and the data of §5.
 
 ## References
@@ -207,9 +208,6 @@ def cost : Message → ℝ
 noncomputable abbrev costFactor (u : Message) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (-(s.lam * s.cost u)))
 
-theorem costFactor_ne_zero (u : Message) : s.costFactor u ≠ 0 :=
-  (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
-
 theorem costFactor_ne_top (u : Message) : s.costFactor u ≠ ∞ := ENNReal.ofReal_ne_top
 
 theorem costFactor_toReal (u : Message) :
@@ -228,39 +226,35 @@ theorem logistic_lt {x y : ℝ} (h : x < y) : s.logistic x < s.logistic y :=
   s.logistic_lt_iff.mpr h
 
 /-- The weight of a world under the measured prior. -/
-noncomputable def priorWeight : World → ℝ≥0∞
-  | .wa => ENNReal.ofReal (1 - s.p)
-  | .wab => ENNReal.ofReal s.p
+def priorWeight : World → ℝ
+  | .wa => 1 - s.p
+  | .wab => s.p
+
+theorem priorWeight_pos (w : World) : 0 < s.priorWeight w := by
+  cases w
+  · exact sub_pos.2 s.p_lt_one
+  · exact s.p_pos
 
 /-- The measured prior over the two worlds. -/
-noncomputable def prior : Measure World := ∑ w, s.priorWeight w • Measure.dirac w
-
-theorem prior_apply_singleton (w : World) : s.prior {w} = s.priorWeight w :=
-  Measure.finsetSum_smul_dirac_singleton
-
-theorem prior_wa : s.prior {.wa} = ENNReal.ofReal (1 - s.p) := prior_apply_singleton s .wa
-
-theorem prior_wab : s.prior {.wab} = ENNReal.ofReal s.p := prior_apply_singleton s .wab
+noncomputable def prior : Measure World :=
+  ∑ w, ENNReal.ofReal (s.priorWeight w) • Measure.dirac w
 
 instance : IsProbabilityMeasure s.prior :=
-  ⟨by
-    rw [← Finset.coe_univ, ← sum_measure_singleton, sum_world, prior_wa, prior_wab,
-      ← ENNReal.ofReal_add (by linarith [s.p_lt_one]) s.p_pos.le, sub_add_cancel,
-      ENNReal.ofReal_one]⟩
+  Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac (fun w ↦ (s.priorWeight_pos w).le)
+    ((sum_world _).trans (sub_add_cancel 1 s.p))
 
 theorem prior_ne_zero (w : World) : s.prior {w} ≠ 0 := by
-  cases w
-  · exact prior_wa s ▸ (ENNReal.ofReal_pos.mpr (by linarith [s.p_lt_one])).ne'
-  · exact prior_wab s ▸ (ENNReal.ofReal_pos.mpr s.p_pos).ne'
+  rw [prior, Measure.finsetSum_smul_dirac_singleton]
+  exact (ENNReal.ofReal_pos.2 (s.priorWeight_pos w)).ne'
 
 theorem prior_support (w : World) (_ : s.prior {w} ≠ 0) : w = .wab ∨ w = .wa := by
   cases w <;> simp
 
-theorem prior_real_wa : s.prior.real {.wa} = 1 - s.p := by
-  rw [measureReal_def, prior_wa, ENNReal.toReal_ofReal (by linarith [s.p_lt_one])]
+theorem prior_real_wa : s.prior.real {.wa} = 1 - s.p :=
+  Measure.finsetSum_ofReal_smul_dirac_real_singleton (fun w ↦ (s.priorWeight_pos w).le) .wa
 
-theorem prior_real_wab : s.prior.real {.wab} = s.p := by
-  rw [measureReal_def, prior_wab, ENNReal.toReal_ofReal s.p_pos.le]
+theorem prior_real_wab : s.prior.real {.wab} = s.p :=
+  Measure.finsetSum_ofReal_smul_dirac_real_singleton (fun w ↦ (s.priorWeight_pos w).le) .wab
 
 /-- A posterior over the worlds is anti-exhaustive when it puts more on the world of both than the
 prior does (6b). -/
@@ -358,6 +352,10 @@ theorem speaker_real_singleton_of_pair {u v : Message} {w : World} (huv : u ≠ 
 
 end Speaker
 
+theorem L0_truth_a (P : Measure World) [IsProbabilityMeasure P] (w : World) :
+    L0 P truth .a {w} = P {w} :=
+  RSA.literalListener_apply_singleton_of_eq_univ P truth rfl w
+
 /-- The literal listener with the measured prior. -/
 noncomputable abbrev Setting.L0 (s : Setting) (m : Meaning) : Kernel Message World :=
   CremersWilcoxSpector2023.L0 s.prior m
@@ -430,7 +428,7 @@ theorem baseline_aAndB_lt_a_iff :
       -s.cAndB < Real.log s.p := by
   rw [speaker_real_singleton_lt_iff s.prior s.prior_ne_zero truth s rfl (Set.mem_univ _),
     L0_eq_one s.prior s.prior_ne_zero truth (u := .aAndB) rfl,
-    RSA.literalListener_apply_singleton_of_eq_univ _ truth (u := .a) rfl]
+    L0_truth_a s.prior]
   simp only [ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def,
     Setting.prior_real_wab, zero_sub, sub_zero]
 
@@ -439,7 +437,7 @@ theorem baseline_a_lt_aAndNotB_iff :
       Real.log (1 - s.p) < -s.cAndNotB := by
   rw [speaker_real_singleton_lt_iff s.prior s.prior_ne_zero truth s (Set.mem_univ _) rfl,
     L0_eq_one s.prior s.prior_ne_zero truth (u := .aAndNotB) rfl,
-    RSA.literalListener_apply_singleton_of_eq_univ _ truth (u := .a) rfl]
+    L0_truth_a s.prior]
   simp only [ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def,
     Setting.prior_real_wa, zero_sub, sub_zero]
 
@@ -658,6 +656,59 @@ theorem antiExhaustive_bayesWonkyListener_iff [IsProbabilityMeasure β] :
   rw [Setting.AntiExhaustive, bayesWonkyListener_real_wab, Setting.prior_real_wab,
     lt_div_iff₀ (by nlinarith [s.p_pos])]
   constructor <;> intro h <;> nlinarith [mul_pos s.p_pos hp']
+
+open Filter Topology in
+/-- Some prior on the worlds makes the Bayesian wonky listener anti-exhaustive iff the prior of
+the wonky background is below a threshold fixed by the costs. -/
+theorem exists_antiExhaustive_bayesWonkyListener_iff [IsProbabilityMeasure β] :
+    (∃ (p : ℝ) (hp : 0 < p) (hp1 : p < 1),
+        Setting.AntiExhaustive { s with p, p_pos := hp, p_lt_one := hp1 }
+          (bayesWonkyListener { s with p, p_pos := hp, p_lt_one := hp1 } β .a)) ↔
+      β.real {.wonky} < s.logistic s.cAndB /
+        (s.logistic s.cAndB - s.logistic (s.cAndB - Real.log 2) +
+          s.logistic (s.cAndNotB - Real.log 2)) := by
+  have hβ : β.real {.wonky} + β.real {.measured} = 1 := by
+    rw [← sum_background (fun b ↦ β.real {b}), sum_measureReal_singleton, Finset.coe_univ,
+      probReal_univ]
+  have hm' : β.real {.measured} = 1 - β.real {.wonky} := eq_sub_of_add_eq' hβ
+  have hm := measureReal_nonneg (μ := β) (s := {.measured})
+  have h2 := s.logistic_lt (sub_lt_self s.cAndB (Real.log_pos one_lt_two))
+  rw [lt_div_iff₀ (by linarith [s.logistic_nonneg (s.cAndNotB - Real.log 2)])]
+  constructor
+  · rintro ⟨p, hp, hp1, h⟩
+    rw [antiExhaustive_bayesWonkyListener_iff] at h
+    simp only [Setting.logistic] at h h2 ⊢
+    have h1 : Real.sigmoid (s.lam * (s.cAndB + Real.log p)) < Real.sigmoid (s.lam * s.cAndB) :=
+      Real.sigmoid_lt_iff.2 (by nlinarith [s.lam_pos, Real.log_neg hp hp1])
+    rw [hm'] at h hm
+    linarith [mul_nonneg hm (add_nonneg (sub_nonneg.2 h1.le)
+      (Real.sigmoid_pos (s.lam * (s.cAndNotB + Real.log (1 - p)))).le)]
+  · intro h
+    have h0 : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝[<] 1) (𝓝[≠] 0) := by
+      have h1 : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝 1) (𝓝 (1 - 1)) :=
+        (continuous_const.sub continuous_id).tendsto 1
+      rw [sub_self] at h1
+      exact tendsto_nhdsWithin_iff.2 ⟨h1.mono_left nhdsWithin_le_nhds,
+        eventually_mem_nhdsWithin.mono fun p hp ↦ (sub_pos.2 hp).ne'⟩
+    have hlog : Tendsto (fun p : ℝ ↦ Real.log (1 - p)) (𝓝[<] 1) atBot :=
+      Real.tendsto_log_nhdsNE_zero.comp h0
+    have hlim : Tendsto (fun p : ℝ ↦ β.real {.measured} *
+          (Real.sigmoid (s.lam * (s.cAndB + Real.log p)) -
+            Real.sigmoid (s.lam * (s.cAndNotB + Real.log (1 - p)))) +
+          β.real {.wonky} * (s.logistic (s.cAndB - Real.log 2) -
+            s.logistic (s.cAndNotB - Real.log 2))) (𝓝[<] 1)
+        (𝓝 (β.real {.measured} * (Real.sigmoid (s.lam * (s.cAndB + Real.log 1)) - 0) +
+          β.real {.wonky} * (s.logistic (s.cAndB - Real.log 2) -
+            s.logistic (s.cAndNotB - Real.log 2)))) :=
+      (((Tendsto.mono_left (ContinuousAt.tendsto (by fun_prop (disch := norm_num)))
+        nhdsWithin_le_nhds).sub (Real.tendsto_sigmoid_atBot.comp
+          ((tendsto_atBot_add_const_left _ _ hlog).const_mul_atBot s.lam_pos))).const_mul
+            _).add_const _
+    obtain ⟨p, hp, hp0, hp1⟩ := ((hlim.eventually_const_lt (u := 0) (by
+      rw [Real.log_one, add_zero, sub_zero, hm']
+      simp only [Setting.logistic] at h ⊢
+      linarith)).and (Ioo_mem_nhdsLT one_pos)).exists
+    exact ⟨p, hp0, hp1, (antiExhaustive_bayesWonkyListener_iff _ β).2 hp⟩
 
 end Wonky
 
@@ -943,9 +994,11 @@ theorem liMessageSpeaker_real_wab_a :
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wab),
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wab), Fintype.sum_prod_type,
     sum_message]
-  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning, Setting.L0,
+  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning,
+    Setting.L0,
     weight_toReal s.prior s.prior_ne_zero, weight_eq_zero s.prior, ENNReal.toReal_zero]
-  simp (disch := simp [truth]) only [RSA.literalListener_apply_singleton_of_eq_univ s.prior truth (u := .a) rfl, L0_eq_one s.prior s.prior_ne_zero, ← measureReal_def,
+  simp (disch := simp [truth]) only [L0_truth_a s.prior, L0_eq_one s.prior s.prior_ne_zero,
+    ← measureReal_def,
     Setting.prior_real_wab, ENNReal.toReal_one, Real.log_one, Setting.cost, sub_zero, zero_sub,
     mul_neg, add_zero]
   ring
@@ -958,9 +1011,11 @@ theorem liMessageSpeaker_real_wa_a :
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wa),
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wa), Fintype.sum_prod_type,
     sum_message]
-  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning, Setting.L0,
+  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning,
+    Setting.L0,
     weight_toReal s.prior s.prior_ne_zero, weight_eq_zero s.prior, ENNReal.toReal_zero]
-  simp (disch := simp [truth]) only [RSA.literalListener_apply_singleton_of_eq_univ s.prior truth (u := .a) rfl, L0_eq_one s.prior s.prior_ne_zero, ← measureReal_def,
+  simp (disch := simp [truth]) only [L0_truth_a s.prior, L0_eq_one s.prior s.prior_ne_zero,
+    ← measureReal_def,
     Setting.prior_real_wa, ENNReal.toReal_one, Real.log_one, Setting.cost, sub_zero, zero_sub,
     mul_neg, mul_zero, Real.exp_zero, add_zero]
   ring
