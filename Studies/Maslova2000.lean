@@ -15,8 +15,8 @@ reach it, and a law is stationary exactly when the languages leaving each type b
 entering it. A typology has a universal that gives every type a positive probability exactly when
 its types are strongly connected.
 
-A type is accessible from another when a language of the second type is of the first with
-positive probability after some number of intervals. The time interval is small, so that a
+A type is accessible from another when shifts of positive probability lead from the second to
+the first. The time interval is small, so that a
 language keeps its type over it with positive probability.
 A typology has a universal exactly when some type is accessible from every type, and for such a
 process the universal is the law that the type of a language approaches whatever its initial
@@ -274,7 +274,7 @@ theorem isDistributionalUniversal_absorbing :
   have hinv : absorbing.Invariant (Measure.dirac false) := by
     rw [Invariant, Measure.dirac_bind absorbing.measurable, hfalse]
   exact ⟨inferInstance, hinv, fun ν _ hν ↦ hν.eq_of_forall_accessible hinv (b := false) fun k ↦
-    .of_apply_ne_zero (by cases k <;> norm_num [absorbing, typeShift_apply_singleton])⟩
+    .single (by cases k <;> norm_num [absorbing, typeShift_apply_singleton])⟩
 
 -- §2.2, p. 312: the probability of `true` is zero from `false` and decays from `true`
 theorem absorbing_pow_apply_true : ∀ n : ℕ,
@@ -321,8 +321,8 @@ theorem alternating_not_tendsto : (∃ π, IsDistributionalUniversal alternating
       Tendsto (fun n ↦ ((alternating ^ n) k).real {i}) atTop (𝓝 (π.real {i})) := by
   have hirr : IsIrreducible Measure.count alternating := isIrreducible_count_iff.2 fun a b ↦ by
     by_cases h : a = b
-    · exact h ▸ .refl _ a
-    · exact .of_apply_ne_zero (by
+    · exact h ▸ .refl
+    · exact .single (by
         cases a <;> cases b <;> simp_all [alternating, deterministic_apply])
   refine ⟨(isIrreducible_iff_exists_isDistributionalUniversal.1 hirr).imp fun π h ↦ h.1, ?_⟩
   rintro ⟨π, h⟩
@@ -355,7 +355,7 @@ private theorem cycle_isIrreducible : IsIrreducible Measure.count cycle := by
     fin_cases a <;> fin_cases b <;> norm_num [c, cycle, typeShift_apply_singleton]
   have h₂ : cycle c {b} ≠ 0 := by
     fin_cases a <;> fin_cases b <;> norm_num [c, cycle, typeShift_apply_singleton]
-  exact (Accessible.of_apply_ne_zero h₁).tail h₂
+  exact .tail (.single h₁) h₂
 
 -- p. 313: type 0 is more probable than type 1, though the process shifts 0 to 1 and never 1 to 0
 theorem cycle_counterexample :

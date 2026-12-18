@@ -239,7 +239,7 @@ private theorem accessible_posterior_comp (hμ : ∀ ω, μ {ω} ≠ 0) {ω ω' 
     (h : Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω') :
     (κ†μ ∘ₖ κ).Accessible ω ω' := by
   induction h with
-  | refl => exact .refl _ _
+  | refl => exact .refl
   | tail _ hstep ih =>
     exact ih.tail ((posterior_comp_apply_singleton_ne_zero_iff κ μ (hμ _) _).2 ⟨hμ _, hstep⟩)
 
