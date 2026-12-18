@@ -553,30 +553,33 @@ noncomputable def bayesWonkyJointListener : Kernel Message (World × Background)
 
 /-- The speaker averaged over the backgrounds (item 5). -/
 noncomputable def bayesWonkySpeaker : Kernel World Message :=
-  Kernel.ofFunOfCountable fun w ↦ ∑ b, β {b} • bgSpeaker s b w
+  wonkySpeaker s ∘ₖ (Kernel.id ×ₖ Kernel.const World β)
 
 /-- The Bayesian listener as the inverse of the averaged speaker (item 5). -/
 noncomputable def bayesWonkyListener : Kernel Message World :=
   RSA.listener s.prior (bayesWonkySpeaker s β)
 
+theorem bayesWonkySpeaker_apply [SFinite β] (w : World) :
+    bayesWonkySpeaker s β w = ∑ b, β {b} • bgSpeaker s b w :=
+  Kernel.comp_id_prod_apply _ _ w
+
 theorem bayesWonkySpeaker_dirac_measured :
     bayesWonkySpeaker s (Measure.dirac .measured) = s.speaker truth := by
   ext1 w
-  simp [bayesWonkySpeaker, sum_background, bgSpeaker, worldPrior]
+  simp [bayesWonkySpeaker_apply, sum_background, bgSpeaker, worldPrior]
 
-theorem bayesWonkyJointListener_fst :
+theorem bayesWonkyJointListener_fst [SFinite β] :
     (bayesWonkyJointListener s β).fst = bayesWonkyListener s β := by
   rw [bayesWonkyJointListener, RSA.listener_prod_fst, bayesWonkyListener]
-  rfl
+  exact congrArg _ (funext fun w ↦ (bayesWonkySpeaker_apply s β w).symm)
 
 variable [IsFiniteMeasure β]
 
 instance : IsFiniteMeasure (wonkyJoint s β) := by
   unfold wonkyJoint; infer_instance
 
-instance (w : World) : IsFiniteMeasure (bayesWonkySpeaker s β w) :=
-  have (b : Background) := (bgSpeaker s b w).smul_finite (measure_ne_top β {b})
-  inferInstanceAs (IsFiniteMeasure (∑ b, β {b} • bgSpeaker s b w))
+instance : IsFiniteKernel (bayesWonkySpeaker s β) := by
+  unfold bayesWonkySpeaker; infer_instance
 
 omit [IsFiniteMeasure β] in
 theorem wonkyJoint_real_singleton (w : World) (b : Background) :
@@ -591,8 +594,7 @@ theorem bayesWonkySpeaker_real_singleton (w : World) (u : Message) :
     (bayesWonkySpeaker s β w).real {u} =
       β.real {.wonky} * (bgSpeaker s .wonky w).real {u} +
         β.real {.measured} * (bgSpeaker s .measured w).real {u} := by
-  simp only [bayesWonkySpeaker, Kernel.ofFunOfCountable_apply, measureReal_def, sum_apply,
-    smul_apply, smul_eq_mul]
+  simp only [bayesWonkySpeaker_apply, measureReal_def, sum_apply, smul_apply, smul_eq_mul]
   rw [sum_background,
     ENNReal.toReal_add (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))
       (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)),
@@ -852,26 +854,38 @@ section LexicalUncertainty
 variable (s : Setting) {I : Type*} [Fintype I] [MeasurableSpace I] [MeasurableSingletonClass I]
   (meaning : I → Meaning)
 
+/-- The speaker at a world and an interpretation function. -/
+noncomputable def luJointSpeaker : Kernel (World × I) Message :=
+  Kernel.ofFunOfCountable fun p ↦ s.speaker (meaning p.2) p.1
+
+instance : IsFiniteKernel (luJointSpeaker s meaning) :=
+  ⟨⟨1, ENNReal.one_lt_top, fun p ↦ by
+    rw [luJointSpeaker, Kernel.ofFunOfCountable_apply, Setting.speaker, speaker, RSA.speaker]
+    exact prob_le_one⟩⟩
+
 /-- The speaker marginalised over equiprobable interpretation functions (item 4 of the §4.3
 model). -/
 noncomputable def luSpeaker : Kernel World Message :=
-  Kernel.ofFunOfCountable fun w ↦ ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w
+  luJointSpeaker s meaning ∘ₖ (Kernel.id ×ₖ Kernel.const World (uniformOn Set.univ))
 
-instance (w : World) : IsFiniteMeasure (luSpeaker s meaning w) :=
-  have (i : I) := (s.speaker (meaning i) w).smul_finite (measure_ne_top (uniformOn Set.univ) {i})
-  inferInstanceAs (IsFiniteMeasure (∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w))
+instance : IsFiniteKernel (luSpeaker s meaning) := by
+  unfold luSpeaker; infer_instance
+
+theorem luSpeaker_apply (w : World) :
+    luSpeaker s meaning w = ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w :=
+  Kernel.comp_id_prod_apply _ _ w
 
 theorem luSpeaker_real_singleton (w : World) (u : Message) :
     (luSpeaker s meaning w).real {u} =
       (Fintype.card I : ℝ)⁻¹ * ∑ i, (s.speaker (meaning i) w).real {u} := by
-  simp only [luSpeaker, Kernel.ofFunOfCountable_apply, measureReal_def, sum_apply, smul_apply,
-    smul_eq_mul, uniformOn_univ_apply_singleton, ← Finset.mul_sum]
+  simp only [luSpeaker_apply, measureReal_def, sum_apply, smul_apply, smul_eq_mul,
+    uniformOn_univ_apply_singleton, ← Finset.mul_sum]
   rw [ENNReal.toReal_mul, ENNReal.toReal_sum fun _ _ ↦ measure_ne_top _ _, ENNReal.toReal_inv,
     ENNReal.toReal_natCast]
 
 theorem luSpeaker_apply_singleton_ne_zero_iff {w : World} {u : Message} :
     luSpeaker s meaning w {u} ≠ 0 ↔ ∃ i, s.speaker (meaning i) w {u} ≠ 0 := by
-  simp [luSpeaker, sum_apply, uniformOn_univ_singleton_ne_zero]
+  simp [luSpeaker_apply, sum_apply, uniformOn_univ_singleton_ne_zero]
 
 theorem comp_luSpeaker_ne_zero {i : I} {u : Message} (hu : (meaning i u).Nonempty) :
     (luSpeaker s meaning ∘ₘ s.prior) {u} ≠ 0 :=
@@ -886,11 +900,11 @@ noncomputable def luListener : Kernel Message World := RSA.listener s.prior (luS
 /-- The joint posterior over worlds and interpretation functions, under independent priors over
 the two. -/
 noncomputable def luJointListener : Kernel Message (World × I) :=
-  RSA.listener (s.prior.prod (uniformOn Set.univ)) fun p ↦ s.speaker (meaning p.2) p.1
+  RSA.listener (s.prior.prod (uniformOn Set.univ)) (luJointSpeaker s meaning)
 
 theorem luJointListener_fst : (luJointListener s meaning).fst = luListener s meaning := by
   rw [luJointListener, RSA.listener_prod_fst, luListener]
-  rfl
+  exact congrArg _ (funext fun w ↦ (luSpeaker_apply s meaning w).symm)
 
 /-- The grammatical lexical-uncertainty listener is exhaustive when *A and B* costs no more than
 *A and not B* (§4.3). -/

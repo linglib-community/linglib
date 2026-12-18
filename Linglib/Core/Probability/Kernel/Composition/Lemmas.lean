@@ -247,6 +247,18 @@ theorem comp_apply_singleton [Fintype β] [MeasurableSingletonClass β]
     (η ∘ₖ κ) a {c} = ∑ b, κ a {b} * η b {c} := by
   rw [comp_apply, Measure.comp_apply_singleton]
 
+/-- Composing a kernel on pairs with a kernel on the second coordinate averages its rows. -/
+theorem comp_id_prod_apply [Fintype α] [MeasurableSingletonClass α] [Fintype β]
+    [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
+    (η : Kernel (α × β) γ) (κ : Kernel α β) [IsSFiniteKernel κ] (a : α) :
+    (η ∘ₖ (Kernel.id ×ₖ κ)) a = ∑ b, κ a {b} • η (a, b) := by
+  refine Measure.ext_of_singleton fun c ↦ ?_
+  rw [comp_apply_singleton, Fintype.sum_prod_type, Finset.sum_eq_single a]
+  · simp [prod_apply, Measure.prod_apply_singleton, id_apply]
+  · intro x _ hx
+    simp [prod_apply, Measure.prod_apply_singleton, id_apply, Ne.symm hx]
+  · simp
+
 theorem comp_apply_singleton_ne_zero_iff [Fintype β] [MeasurableSingletonClass β]
     [MeasurableSingletonClass γ] (η : Kernel β γ) (κ : Kernel α β) {a : α} {c : γ} :
     (η ∘ₖ κ) a {c} ≠ 0 ↔ ∃ b, κ a {b} ≠ 0 ∧ η b {c} ≠ 0 := by
