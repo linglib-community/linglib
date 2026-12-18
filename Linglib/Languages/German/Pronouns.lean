@@ -27,49 +27,49 @@ namespace German.Pronouns
 
 /-- The first person singular *ich*. -/
 def ich : PersonalPronoun :=
-  { form := "ich",
+  { morphs := [.free "ich"],
     cells := {.of (person := some .first) (number := some .singular) (case := some .nom)} }
 
 /-- The familiar second person singular *du*. -/
 def du : PersonalPronoun :=
-  { form := "du",
+  { morphs := [.free "du"],
     cells := {.of (person := some .second) (number := some .singular) (case := some .nom)} }
 
 /-- The third person singular masculine *er*. -/
 def er : PersonalPronoun :=
-  { form := "er",
+  { morphs := [.free "er"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Masc)
         (case := some .nom)} }
 
 /-- The third person singular feminine *sie*. -/
 def sie_sg : PersonalPronoun :=
-  { form := "sie",
+  { morphs := [.free "sie"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Fem)
         (case := some .nom)} }
 
 /-- The third person singular neuter *es*. -/
 def es : PersonalPronoun :=
-  { form := "es",
+  { morphs := [.free "es"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Neut)
         (case := some .nom)} }
 
 /-- The first person plural *wir*. -/
 def wir : PersonalPronoun :=
-  { form := "wir",
+  { morphs := [.free "wir"],
     cells := {.of (person := some .first) (number := some .plural) (case := some .nom)} }
 
 /-- The familiar second person plural *ihr*. -/
 def ihr : PersonalPronoun :=
-  { form := "ihr",
+  { morphs := [.free "ihr"],
     cells := {.of (person := some .second) (number := some .plural) (case := some .nom)} }
 
 /-- The polite second person *Sie*, for one or several addressees, with third person plural
 agreement. -/
 def sie_formal : PersonalPronoun :=
-  { form := "Sie",
+  { morphs := [.free "Sie"],
     cells := {
       .of (person := some .second) (number := some .singular) (case := some .nom),
       .of (person := some .second) (number := some .plural) (case := some .nom)},
@@ -77,7 +77,7 @@ def sie_formal : PersonalPronoun :=
 
 /-- The third person plural *sie*. -/
 def sie_pl : PersonalPronoun :=
-  { form := "sie",
+  { morphs := [.free "sie"],
     cells := {.of (person := some .third) (number := some .plural) (case := some .nom)} }
 
 /-- The personal pronouns. -/

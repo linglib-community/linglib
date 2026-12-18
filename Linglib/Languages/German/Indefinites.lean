@@ -30,34 +30,36 @@ region for each.
 namespace German.Indefinites
 
 /-- *jemand* 'someone', of the *etwas-* series. -/
-def jemand : IndefinitePronoun := { form := "jemand", ontology := {.person} }
+def jemand : IndefinitePronoun := { morphs := [.free "jemand"], ontology := {.person} }
 
 /-- *irgendwer*, of the *irgend-* series. -/
-def irgendwer : IndefinitePronoun := { form := "irgendwer", ontology := {.person} }
+def irgendwer : IndefinitePronoun := { morphs := [.free "irgendwer"], ontology := {.person} }
 
 /-- Temporal *je* 'ever'. -/
-def je : IndefinitePronoun := { form := "je", ontology := {.time} }
+def je : IndefinitePronoun := { morphs := [.free "je"], ontology := {.time} }
 
 /-- The determiner *jeder* 'any, every'. -/
-def jeder : IndefinitePronoun := { form := "jeder", ontology := {.determiner} }
+def jeder : IndefinitePronoun := { morphs := [.free "jeder"], ontology := {.determiner} }
 
 /-- *niemand* 'nobody', of the *n-* series. -/
-def niemand : IndefinitePronoun := { form := "niemand", ontology := {.person} }
+def niemand : IndefinitePronoun := { morphs := [.free "niemand"], ontology := {.person} }
 
 /-! ### The series -/
 
 /-- The series of *jemand* and *etwas*, which Haspelmath names the *etwas-* series. -/
 def etwasSeries : IndefinitePronoun.Series := ⟨"etwas-", {jemand,
-    { form := "etwas", ontology := {.thing} }}⟩
+    { morphs := [.free "etwas"], ontology := {.thing} }}⟩
 
 /-- The *irgend-* series. -/
 def irgendSeries : IndefinitePronoun.Series :=
-  ⟨"irgend-", {irgendwer, { form := "irgendjemand", ontology := {.person} },
-    { form := "irgendwas", ontology := {.thing} },
-    { form := "irgendetwas", ontology := {.thing} }, { form := "irgendwo", ontology := {.place} },
-    { form := "irgendwann", ontology := {.time} }, { form := "irgendwie", ontology := {.manner} },
-    { form := "irgendein", ontology := {.determiner} },
-    { form := "irgendwelche", ontology := {.determiner} }}⟩
+  ⟨"irgend-", {irgendwer, { morphs := [.free "irgendjemand"], ontology := {.person} },
+    { morphs := [.free "irgendwas"], ontology := {.thing} },
+    { morphs := [.free "irgendetwas"], ontology := {.thing} },
+    { morphs := [.free "irgendwo"], ontology := {.place} },
+    { morphs := [.free "irgendwann"], ontology := {.time} },
+    { morphs := [.free "irgendwie"], ontology := {.manner} },
+    { morphs := [.free "irgendein"], ontology := {.determiner} },
+    { morphs := [.free "irgendwelche"], ontology := {.determiner} }}⟩
 
 /-- The series of temporal *je*. -/
 def jeSeries : IndefinitePronoun.Series := ⟨"je", {je}⟩
@@ -67,8 +69,9 @@ def jederSeries : IndefinitePronoun.Series := ⟨"jeder", {jeder}⟩
 
 /-- The negative *n-* series. -/
 def nSeries : IndefinitePronoun.Series :=
-  ⟨"n-", {niemand, { form := "nichts", ontology := {.thing} },
-    { form := "nirgends", ontology := {.place} },
-    { form := "nie", ontology := {.time} }, { form := "kein", ontology := {.determiner} }}⟩
+  ⟨"n-", {niemand, { morphs := [.free "nichts"], ontology := {.thing} },
+    { morphs := [.free "nirgends"], ontology := {.place} },
+    { morphs := [.free "nie"], ontology := {.time} },
+    { morphs := [.free "kein"], ontology := {.determiner} }}⟩
 
 end German.Indefinites

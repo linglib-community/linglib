@@ -37,7 +37,7 @@ def sja : Marker :=
 
 /-- себя *sebja* — the reflexive pronoun (for contrast), one form for every person and
     number. -/
-def sebja : ReflexivePronoun := { form := "sebja", script := some "себя" }
+def sebja : ReflexivePronoun := { morphs := [.free "sebja"], script := some "себя" }
 
 /-- Marker inventory. -/
 def markers : Finset Marker := {drugDruga, sja}

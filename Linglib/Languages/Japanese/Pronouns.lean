@@ -66,49 +66,51 @@ namespace Pronouns
 
 /-- 私 *watashi* 'I', formal in men's speech and plain in women's. -/
 def watashi : PersonalPronoun :=
-  { form := "watashi", script := some "私", cells := {.personNumber .first .singular} }
+  { morphs := [.free "watashi"], script := some "私", cells := {.personNumber .first .singular} }
 
 /-- 僕 *boku* 'I', plain in men's speech. -/
 def boku : PersonalPronoun :=
-  { form := "boku", script := some "僕", cells := {.personNumber .first .singular} }
+  { morphs := [.free "boku"], script := some "僕", cells := {.personNumber .first .singular} }
 
 /-- 俺 *ore* 'I', deprecatory in men's speech. -/
 def ore : PersonalPronoun :=
-  { form := "ore", script := some "俺", cells := {.personNumber .first .singular} }
+  { morphs := [.free "ore"], script := some "俺", cells := {.personNumber .first .singular} }
 
 /-- 私たち *watashitachi* 'we'. -/
 def watashitachi : PersonalPronoun :=
-  { form := "watashitachi", script := some "私たち", cells := {.personNumber .first .plural} }
+  { morphs := [.free "watashitachi"], script := some "私たち",
+    cells := {.personNumber .first .plural} }
 
 /-- 君 *kimi* 'you', of the plain grade. -/
 def kimi : PersonalPronoun :=
-  { form := "kimi", script := some "君", cells := {.personNumber .second .singular} }
+  { morphs := [.free "kimi"], script := some "君", cells := {.personNumber .second .singular} }
 
 /-- あなた *anata* 'you', of the polite grade. -/
 def anata : PersonalPronoun :=
-  { form := "anata", script := some "あなた", cells := {.personNumber .second .singular} }
+  { morphs := [.free "anata"], script := some "あなた", cells := {.personNumber .second .singular} }
 
 /-- 君たち *kimitachi* 'you', several addressees, of the plain grade. -/
 def kimitachi : PersonalPronoun :=
-  { form := "kimitachi", script := some "君たち", cells := {.personNumber .second .plural} }
+  { morphs := [.free "kimitachi"], script := some "君たち", cells := {.personNumber .second .plural} }
 
 /-- あなたたち *anatatachi* 'you', several addressees, of the polite grade. -/
 def anatatachi : PersonalPronoun :=
-  { form := "anatatachi", script := some "あなたたち", cells := {.personNumber .second .plural} }
+  { morphs := [.free "anatatachi"], script := some "あなたたち",
+    cells := {.personNumber .second .plural} }
 
 /-- 彼 *kare* 'he'. -/
 def kare : PersonalPronoun :=
-  { form := "kare", script := some "彼",
+  { morphs := [.free "kare"], script := some "彼",
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- 彼女 *kanojo* 'she'. -/
 def kanojo : PersonalPronoun :=
-  { form := "kanojo", script := some "彼女",
+  { morphs := [.free "kanojo"], script := some "彼女",
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- 彼ら *karera* 'they'. -/
 def karera : PersonalPronoun :=
-  { form := "karera", script := some "彼ら", cells := {.personNumber .third .plural} }
+  { morphs := [.free "karera"], script := some "彼ら", cells := {.personNumber .third .plural} }
 
 /-- The second person singular at each grade. -/
 def addresseeSg : Grade → PersonalPronoun
@@ -135,92 +137,92 @@ theorem addresseeSg_ne_addresseePl (g : Grade) : addresseeSg g ≠ addresseePl g
 
 /-- 互い *otagai* 'each other', the reciprocal, distinct from the reflexive *jibun*. -/
 def otagai : ReciprocalPronoun :=
-  { form := "otagai", script := some "互い", cells := {.of (number := some .plural)} }
+  { morphs := [.free "otagai"], script := some "互い", cells := {.of (number := some .plural)} }
 
 /-- 自分 *jibun*, romanized *zibun* in [sells-1987], is the reflexive, which also takes an
 antecedent outside its clause. -/
-def jibun : ReflexivePronoun := { form := "jibun", script := some "自分" }
+def jibun : ReflexivePronoun := { morphs := [.free "jibun"], script := some "自分" }
 
 /-! ### Indeterminate pronouns -/
 
 /-- 誰 *dare* 'who'. -/
-def dare : ProForm := { form := "dare", script := some "誰", ontology := {.person} }
+def dare : ProForm := { morphs := [.free "dare"], script := some "誰", ontology := {.person} }
 
 /-- 何 *nani* 'what'. -/
-def nani : ProForm := { form := "nani", script := some "何", ontology := {.thing} }
+def nani : ProForm := { morphs := [.free "nani"], script := some "何", ontology := {.thing} }
 
 /-- どの *dono* 'which', a determiner. -/
 def dono : ProForm :=
-  { form := "dono", script := some "どの", ontology := {.determiner} }
+  { morphs := [.free "dono"], script := some "どの", ontology := {.determiner} }
 
 /-- どこ *doko* 'where'. -/
-def doko : ProForm := { form := "doko", script := some "どこ", ontology := {.place} }
+def doko : ProForm := { morphs := [.free "doko"], script := some "どこ", ontology := {.place} }
 
 /-- いつ *itsu* 'when'. -/
-def itsu : ProForm := { form := "itsu", script := some "いつ", ontology := {.time} }
+def itsu : ProForm := { morphs := [.free "itsu"], script := some "いつ", ontology := {.time} }
 
 /-- なぜ *naze* 'why'. -/
-def naze : ProForm := { form := "naze", script := some "なぜ", ontology := {.reason} }
+def naze : ProForm := { morphs := [.free "naze"], script := some "なぜ", ontology := {.reason} }
 
 /-- どう *dō* 'how'. -/
-def doo : ProForm := { form := "dō", script := some "どう", ontology := {.manner} }
+def doo : ProForm := { morphs := [.free "dō"], script := some "どう", ontology := {.manner} }
 
 /-- 何 *nan-* 'how many', before a classifier. -/
-def nan : ProForm := { form := "nan", script := some "何", ontology := {.amount} }
+def nan : ProForm := { morphs := [.free "nan"], script := some "何", ontology := {.amount} }
 
 /-- どれ *dore* 'which one', the determiner of Haspelmath's table, a pronoun. -/
 def dore : ProForm :=
-  { form := "dore", script := some "どれ", ontology := {.determiner}, cats := {.PRON} }
+  { morphs := [.free "dore"], script := some "どれ", ontology := {.determiner}, cats := {.PRON} }
 
 /-- いくら *ikura* 'how much'. -/
-def ikura : ProForm := { form := "ikura", script := some "いくら", ontology := {.amount} }
+def ikura : ProForm := { morphs := [.free "ikura"], script := some "いくら", ontology := {.amount} }
 
 /-- いくつ *ikutsu* 'how many'. -/
 def ikutsu : ProForm :=
-  { form := "ikutsu", script := some "いくつ", ontology := {.amount} }
+  { morphs := [.free "ikutsu"], script := some "いくつ", ontology := {.amount} }
 
 /-! ### Demonstrative pronouns -/
 
 /-- これ *kore* 'this one', near the speaker ([tsujimura-2014] (24)). -/
 def kore : DemonstrativePronoun :=
-  { form := "kore", script := some "これ", cells := {.of (person := some .third)},
+  { morphs := [.free "kore"], script := some "これ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- それ *sore* 'that one', removed from the speaker but close to the listener. Tsujimura also
 gives the so-series a reading slightly removed from both participants, a degree of distance, which
 is not recorded ([tsujimura-2014] (24)). -/
 def sore : DemonstrativePronoun :=
-  { form := "sore", script := some "それ", cells := {.of (person := some .third)},
+  { morphs := [.free "sore"], script := some "それ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.addressee, .plus⟩ }
 
 /-- あれ *are* 'that one', far from both the speaker and the listener ([tsujimura-2014] (24)). -/
 def are : DemonstrativePronoun :=
-  { form := "are", script := some "あれ", cells := {.of (person := some .third)},
+  { morphs := [.free "are"], script := some "あれ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.participant, .minus⟩ }
 
 /-- ここ *koko* 'here', the location of the ko-series ([tsujimura-2014] (24)). -/
 def koko : DemonstrativePronoun :=
-  { form := "koko", script := some "ここ", ontology := {.place}, deixis := kore.deixis }
+  { morphs := [.free "koko"], script := some "ここ", ontology := {.place}, deixis := kore.deixis }
 
 /-- そこ *soko* 'there', the location of the so-series ([tsujimura-2014] (24)). -/
 def soko : DemonstrativePronoun :=
-  { form := "soko", script := some "そこ", ontology := {.place}, deixis := sore.deixis }
+  { morphs := [.free "soko"], script := some "そこ", ontology := {.place}, deixis := sore.deixis }
 
 /-- あそこ *asoko* 'over there', the location of the a-series ([tsujimura-2014] (24)). -/
 def asoko : DemonstrativePronoun :=
-  { form := "asoko", script := some "あそこ", ontology := {.place}, deixis := are.deixis }
+  { morphs := [.free "asoko"], script := some "あそこ", ontology := {.place}, deixis := are.deixis }
 
 /-- こう *kō* 'in this manner', the manner of the ko-series ([tsujimura-2014] (24)). -/
 def koo : DemonstrativePronoun :=
-  { form := "kō", script := some "こう", ontology := {.manner}, deixis := kore.deixis }
+  { morphs := [.free "kō"], script := some "こう", ontology := {.manner}, deixis := kore.deixis }
 
 /-- そう *sō*, the manner of the so-series ([tsujimura-2014] (24)). -/
 def soo : DemonstrativePronoun :=
-  { form := "sō", script := some "そう", ontology := {.manner}, deixis := sore.deixis }
+  { morphs := [.free "sō"], script := some "そう", ontology := {.manner}, deixis := sore.deixis }
 
 /-- ああ *ā*, the manner of the a-series ([tsujimura-2014] (24)). -/
 def aa : DemonstrativePronoun :=
-  { form := "ā", script := some "ああ", ontology := {.manner}, deixis := are.deixis }
+  { morphs := [.free "ā"], script := some "ああ", ontology := {.manner}, deixis := are.deixis }
 
 /-- The demonstrative pronouns. -/
 def demonstratives : List DemonstrativePronoun := [kore, sore, are, koko, soko, asoko, koo, soo, aa]

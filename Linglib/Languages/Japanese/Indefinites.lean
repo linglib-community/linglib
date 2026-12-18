@@ -30,15 +30,15 @@ open Pronouns
 
 /-- The *-ka* marker puts *-ka* after the indeterminate. -/
 def ka : ProForm → IndefinitePronoun :=
-  IndefinitePronoun.ofProForm (· ++ "-ka")
+  IndefinitePronoun.ofProForm (· ++ [.suff "ka"])
 
 /-- The *-mo* marker puts *-mo* after the indeterminate. -/
 def mo : ProForm → IndefinitePronoun :=
-  IndefinitePronoun.ofProForm (· ++ "-mo")
+  IndefinitePronoun.ofProForm (· ++ [.suff "mo"])
 
 /-- The *-demo* marker puts *-demo* after the indeterminate. -/
 def demo : ProForm → IndefinitePronoun :=
-  IndefinitePronoun.ofProForm (· ++ "-demo")
+  IndefinitePronoun.ofProForm (· ++ [.suff "demo"])
 
 /-! ### The person row -/
 

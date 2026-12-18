@@ -53,15 +53,17 @@ instance : DecidableEq IndefinitePronoun :=
 namespace IndefinitePronoun
 
 /-- The indefinite a series marker builds on a proform. It has the base's features, categories and
-word classes and the marked form. The marker acts on the romanized form, so the native script of
-the marked form is left unrecorded. -/
+word classes and the marked exponent. The marker acts on the romanized morphs, so the native
+script of the marked form is left unrecorded. -/
 @[simps ontology cats]
-def ofProForm (mark : String → String) (q : ProForm) : IndefinitePronoun :=
-  { q with form := mark q.form, script := none }
+def ofProForm (mark : List Morphology.Morph → List Morphology.Morph) (q : ProForm) :
+    IndefinitePronoun :=
+  { q with morphs := mark q.morphs, script := none }
 
 /-- The indefinite a series marker builds on an interrogative pronoun, as Russian *-nibud'* builds
 *kto-nibud'* on *kto*. -/
-abbrev ofInterrogative (mark : String → String) (q : InterrogativePronoun) : IndefinitePronoun :=
+abbrev ofInterrogative (mark : List Morphology.Morph → List Morphology.Morph)
+    (q : InterrogativePronoun) : IndefinitePronoun :=
   ofProForm mark q.toProForm
 
 /-- A proform is a quexistential of a language when it is among its interrogatives and among its

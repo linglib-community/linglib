@@ -77,75 +77,76 @@ namespace Pronouns
 
 /-- The neutral first person *na*. -/
 def na : PersonalPronoun :=
-  { form := "na", script := some "나", cells := {.personNumber .first .singular} }
+  { morphs := [.free "na"], script := some "나", cells := {.personNumber .first .singular} }
 
 /-- The humble first person *jeo*, used to a senior or an adult equal where the plain *na* is
 used to a child or a younger adult ([sohn-1999]). -/
 def jeo : PersonalPronoun :=
-  { form := "jeo", script := some "저", cells := {.personNumber .first .singular} }
+  { morphs := [.free "jeo"], script := some "저", cells := {.personNumber .first .singular} }
 
 /-- The neutral first person plural *uri*. -/
 def uri : PersonalPronoun :=
-  { form := "uri", script := some "우리", cells := {.personNumber .first .plural} }
+  { morphs := [.free "uri"], script := some "우리", cells := {.personNumber .first .plural} }
 
 /-- The humble first person plural *jeohui*. -/
 def jeohui : PersonalPronoun :=
-  { form := "jeohui", script := some "저희", cells := {.personNumber .first .plural} }
+  { morphs := [.free "jeohui"], script := some "저희", cells := {.personNumber .first .plural} }
 
 /-- The plain second person *neo*, to a child or an intimate. -/
 def neo : PersonalPronoun :=
-  { form := "neo", script := some "너", cells := {.personNumber .second .singular} }
+  { morphs := [.free "neo"], script := some "너", cells := {.personNumber .second .singular} }
 
 /-- The familiar second person *jane*, to an adult or pre-adult inferior. -/
 def jane : PersonalPronoun :=
-  { form := "jane", script := some "자네", cells := {.personNumber .second .singular} }
+  { morphs := [.free "jane"], script := some "자네", cells := {.personNumber .second .singular} }
 
 /-- The blunt second person *dangsin*, to an adult equal or inferior and between spouses. -/
 def dangsin : PersonalPronoun :=
-  { form := "dangsin", script := some "당신", cells := {.personNumber .second .singular} }
+  { morphs := [.free "dangsin"], script := some "당신", cells := {.personNumber .second .singular} }
 
 /-- The deferential second person *taek*, to an adult stranger. -/
 def taek : PersonalPronoun :=
-  { form := "taek", script := some "댁", cells := {.personNumber .second .singular} }
+  { morphs := [.free "taek"], script := some "댁", cells := {.personNumber .second .singular} }
 
 /-- The second person *jagi*, of the blunt level beside *dangsin*: a recent form used between
 young couples and close friends ([sohn-1994]). -/
 def jagi : PersonalPronoun :=
-  { form := "jagi", script := some "자기", cells := {.personNumber .second .singular} }
+  { morphs := [.free "jagi"], script := some "자기", cells := {.personNumber .second .singular} }
 
 /-- The plain second person plural *neohui*, *neo* with the suffix *-hui*. -/
 def neohui : PersonalPronoun :=
-  { form := "neohui", script := some "너희", cells := {.personNumber .second .plural} }
+  { morphs := [.free "neohui"], script := some "너희", cells := {.personNumber .second .plural} }
 
 /-- The familiar second person plural *janedeul*. -/
 def janedeul : PersonalPronoun :=
-  { form := "janedeul", script := some "자네들", cells := {.personNumber .second .plural} }
+  { morphs := [.free "janedeul"], script := some "자네들", cells := {.personNumber .second .plural} }
 
 /-- The blunt second person plural *dangsindeul*. -/
 def dangsindeul : PersonalPronoun :=
-  { form := "dangsindeul", script := some "당신들", cells := {.personNumber .second .plural} }
+  { morphs := [.free "dangsindeul"], script := some "당신들",
+    cells := {.personNumber .second .plural} }
 
 /-- The deferential second person plural *taekdeul*. -/
 def taekdeul : PersonalPronoun :=
-  { form := "taekdeul", script := some "댁들", cells := {.personNumber .second .plural} }
+  { morphs := [.free "taekdeul"], script := some "댁들", cells := {.personNumber .second .plural} }
 
 /-- The written-narrative masculine third person *geu*. -/
 def geu : PersonalPronoun :=
-  { form := "geu", script := some "그",
+  { morphs := [.free "geu"], script := some "그",
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- The written-narrative feminine third person *geunyeo*. -/
 def geunyeo : PersonalPronoun :=
-  { form := "geunyeo", script := some "그녀",
+  { morphs := [.free "geunyeo"], script := some "그녀",
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- The colloquial third person *gyae*, neutral for gender. -/
 def gyae : PersonalPronoun :=
-  { form := "gyae", script := some "걔", cells := {.personNumber .third .singular} }
+  { morphs := [.free "gyae"], script := some "걔", cells := {.personNumber .third .singular} }
 
 /-- The written-narrative third person plural *geudeul*. -/
 def geudeul : PersonalPronoun :=
-  { form := "geudeul", script := some "그들", cells := {.personNumber .third .plural} }
+  { morphs := [.free "geudeul"], script := some "그들", cells := {.personNumber .third .plural} }
 
 /-- The second person singular at each grade. -/
 def addresseeSg : Grade → PersonalPronoun
@@ -204,22 +205,22 @@ The interrogative words, which are used bare as indefinites, *nwukwu* 'who' for 
 forms are those of Haspelmath's table, in his Yale romanization. -/
 
 /-- 누구 *nwukwu* 'who, someone'. -/
-def nwukwu : ProForm := { form := "nwukwu", script := some "누구", ontology := {.person} }
+def nwukwu : ProForm := { morphs := [.free "nwukwu"], script := some "누구", ontology := {.person} }
 
 /-- *mues* 'what, something'. -/
-def mues : ProForm := { form := "mues", ontology := {.thing} }
+def mues : ProForm := { morphs := [.free "mues"], ontology := {.thing} }
 
 /-- *etten* 'what kind of, some kind of'. -/
-def etten : ProForm := { form := "etten", ontology := {.property} }
+def etten : ProForm := { morphs := [.free "etten"], ontology := {.property} }
 
 /-- *eti* 'where, somewhere'. -/
-def eti : ProForm := { form := "eti", ontology := {.place} }
+def eti : ProForm := { morphs := [.free "eti"], ontology := {.place} }
 
 /-- *encey* 'when, sometime'. -/
-def encey : ProForm := { form := "encey", ontology := {.time} }
+def encey : ProForm := { morphs := [.free "encey"], ontology := {.time} }
 
 /-- *enu* 'which, some'. -/
-def enu : ProForm := { form := "enu", ontology := {.determiner} }
+def enu : ProForm := { morphs := [.free "enu"], ontology := {.determiner} }
 
 /-- The quexistentials. -/
 def quexistentials : Finset ProForm := {nwukwu, mues, etten, eti, encey, enu}

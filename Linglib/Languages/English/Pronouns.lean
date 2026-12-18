@@ -55,69 +55,69 @@ namespace English.Pronouns
 
 /-- The first person singular nominative *I*. -/
 def i : PersonalPronoun :=
-  { form := "I",
+  { morphs := [.free "I"],
     cells := {.of (person := some .first) (number := some .singular) (case := some .nom)} }
 
 /-- The first person singular accusative *me*. -/
 def me : PersonalPronoun :=
-  { form := "me",
+  { morphs := [.free "me"],
     cells := {.of (person := some .first) (number := some .singular) (case := some .acc)} }
 
 /-- The first person plural nominative *we*. -/
 def we : PersonalPronoun :=
-  { form := "we",
+  { morphs := [.free "we"],
     cells := {.of (person := some .first) (number := some .plural) (case := some .nom)} }
 
 /-- The first person plural accusative *us*. -/
 def us : PersonalPronoun :=
-  { form := "us",
+  { morphs := [.free "us"],
     cells := {.of (person := some .first) (number := some .plural) (case := some .acc)} }
 
 /-- The second person singular *you*, one form for both cases. -/
 def you : PersonalPronoun :=
-  { form := "you",
+  { morphs := [.free "you"],
     cells := {
       .of (person := some .second) (number := some .singular) (case := some .nom),
       .of (person := some .second) (number := some .singular) (case := some .acc)} }
 
 /-- The second person plural *you*, one form for both cases. -/
 def you_pl : PersonalPronoun :=
-  { form := "you",
+  { morphs := [.free "you"],
     cells := {
       .of (person := some .second) (number := some .plural) (case := some .nom),
       .of (person := some .second) (number := some .plural) (case := some .acc)} }
 
 /-- The third person singular masculine nominative *he*. -/
 def he : PersonalPronoun :=
-  { form := "he",
+  { morphs := [.free "he"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Masc)
         (case := some .nom)} }
 
 /-- The third person singular masculine accusative *him*. -/
 def him : PersonalPronoun :=
-  { form := "him",
+  { morphs := [.free "him"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Masc)
         (case := some .acc)} }
 
 /-- The third person singular feminine nominative *she*. -/
 def she : PersonalPronoun :=
-  { form := "she",
+  { morphs := [.free "she"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Fem)
         (case := some .nom)} }
 
 /-- The third person singular feminine accusative *her*. -/
 def her : PersonalPronoun :=
-  { form := "her",
+  { morphs := [.free "her"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Fem)
         (case := some .acc)} }
 
 /-- The third person singular neuter *it*, one form for both cases. -/
 def it : PersonalPronoun :=
-  { form := "it",
+  { morphs := [.free "it"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Neut)
         (case := some .nom),
@@ -126,24 +126,24 @@ def it : PersonalPronoun :=
 
 /-- The third person plural nominative *they*. -/
 def they : PersonalPronoun :=
-  { form := "they",
+  { morphs := [.free "they"],
     cells := {.of (person := some .third) (number := some .plural) (case := some .nom)} }
 
 /-- The third person plural accusative *them*. -/
 def them : PersonalPronoun :=
-  { form := "them",
+  { morphs := [.free "them"],
     cells := {.of (person := some .third) (number := some .plural) (case := some .acc)} }
 
 /-- Singular *they* in the nominative, for a referent of unknown or unspecified gender and for
 a person whose pronoun it is ([balhorn-2004], [arnold-2026]). It bears no gender feature
 ([konnelly-cowper-2020]). -/
 def they_sg : PersonalPronoun :=
-  { form := "they",
+  { morphs := [.free "they"],
     cells := {.of (person := some .third) (number := some .singular) (case := some .nom)} }
 
 /-- Singular *they* in the accusative. -/
 def them_sg : PersonalPronoun :=
-  { form := "them",
+  { morphs := [.free "them"],
     cells := {.of (person := some .third) (number := some .singular) (case := some .acc)} }
 
 /-- The personal pronoun inventory. -/
@@ -177,26 +177,26 @@ Dependencies tags them; `English.Determiners.my` records *my* as a determiner in
 
 /-- The first person singular genitive *my*. -/
 def my : PersonalPronoun :=
-  { form := "my",
+  { morphs := [.free "my"],
     cells := {.of (person := some .first) (number := some .singular) (case := some .gen)} }
 
 /-- The third person singular masculine genitive *his*. -/
 def his : PersonalPronoun :=
-  { form := "his",
+  { morphs := [.free "his"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Masc)
         (case := some .gen)} }
 
 /-- The third person plural genitive *their*. -/
 def their : PersonalPronoun :=
-  { form := "their",
+  { morphs := [.free "their"],
     cells := {.of (person := some .third) (number := some .plural) (case := some .gen)} }
 
 /-! ### Reflexive pronouns -/
 
 /-- The reflexive of a personal pronoun, with the person, number and gender of its cells. -/
 def reflexive (p : PersonalPronoun) (form : String) : ReflexivePronoun :=
-  { form, cells := p.cells.image Agreement.Features.index }
+  { morphs := [.free form], cells := p.cells.image Agreement.Features.index }
 
 /-- The first person singular reflexive *myself*. -/
 def myself : ReflexivePronoun := reflexive me "myself"
@@ -238,10 +238,12 @@ theorem exists_reflexive :
 /-! ### Reciprocal pronouns -/
 
 /-- The reciprocal *each other*, a two-part noun phrase. -/
-def eachOther : ReciprocalPronoun := { form := "each other", strategy := .bipartiteNP }
+def eachOther : ReciprocalPronoun :=
+  { morphs := [.free "each", .free "other"], strategy := .bipartiteNP }
 
 /-- The reciprocal *one another*, a two-part noun phrase. -/
-def oneAnother : ReciprocalPronoun := { form := "one another", strategy := .bipartiteNP }
+def oneAnother : ReciprocalPronoun :=
+  { morphs := [.free "one", .free "another"], strategy := .bipartiteNP }
 
 /-- The reciprocal pronoun inventory. -/
 def reciprocals : Finset ReciprocalPronoun := {eachOther, oneAnother}
@@ -249,26 +251,26 @@ def reciprocals : Finset ReciprocalPronoun := {eachOther, oneAnother}
 /-! ### Interrogative pronouns -/
 
 /-- The interrogative *who*, for persons. -/
-def who : InterrogativePronoun := { form := "who", ontology := {.person} }
+def who : InterrogativePronoun := { morphs := [.free "who"], ontology := {.person} }
 
 /-- The accusative *whom* of *who*. -/
 def whom : InterrogativePronoun :=
-  { form := "whom", cells := {.of (case := some .acc)}, ontology := {.person} }
+  { morphs := [.free "whom"], cells := {.of (case := some .acc)}, ontology := {.person} }
 
 /-- The interrogative *what*, for things. -/
-def what : InterrogativePronoun := { form := "what", ontology := {.thing} }
+def what : InterrogativePronoun := { morphs := [.free "what"], ontology := {.thing} }
 
 /-- The interrogative *where*, for places. -/
-def where_ : InterrogativePronoun := { form := "where", ontology := {.place} }
+def where_ : InterrogativePronoun := { morphs := [.free "where"], ontology := {.place} }
 
 /-- The interrogative *when*, for times. -/
-def when_ : InterrogativePronoun := { form := "when", ontology := {.time} }
+def when_ : InterrogativePronoun := { morphs := [.free "when"], ontology := {.time} }
 
 /-- The interrogative *how*, for manners. -/
-def how : InterrogativePronoun := { form := "how", ontology := {.manner} }
+def how : InterrogativePronoun := { morphs := [.free "how"], ontology := {.manner} }
 
 /-- The interrogative *which*, a determiner, for a choice among the referents of its noun. -/
-def which : InterrogativePronoun := { form := "which", ontology := {.determiner} }
+def which : InterrogativePronoun := { morphs := [.free "which"], ontology := {.determiner} }
 
 /-- The interrogative pronoun inventory. -/
 def interrogatives : Finset InterrogativePronoun := {who, whom, what, where_, when_, how, which}
@@ -277,22 +279,22 @@ def interrogatives : Finset InterrogativePronoun := {who, whom, what, where_, wh
 
 /-- The singular proximal demonstrative *this*, a determiner before a noun and a pronoun alone. -/
 def this_ : DemonstrativePronoun :=
-  { form := "this", cells := {.personNumber .third .singular}, ontology := {.determiner},
+  { morphs := [.free "this"], cells := {.personNumber .third .singular}, ontology := {.determiner},
     cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The singular distal demonstrative *that*. -/
 def that_ : DemonstrativePronoun :=
-  { form := "that", cells := {.personNumber .third .singular}, ontology := {.determiner},
+  { morphs := [.free "that"], cells := {.personNumber .third .singular}, ontology := {.determiner},
     cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The plural proximal demonstrative *these*. -/
 def these : DemonstrativePronoun :=
-  { form := "these", cells := {.personNumber .third .plural}, ontology := {.determiner},
+  { morphs := [.free "these"], cells := {.personNumber .third .plural}, ontology := {.determiner},
     cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The plural distal demonstrative *those*. -/
 def those : DemonstrativePronoun :=
-  { form := "those", cells := {.personNumber .third .plural}, ontology := {.determiner},
+  { morphs := [.free "those"], cells := {.personNumber .third .plural}, ontology := {.determiner},
     cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The demonstratives, each a determiner before a noun and a pronoun alone. -/

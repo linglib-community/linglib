@@ -223,10 +223,10 @@ def inventory : Determiner.Inventory :=
       { form := partitive (.sg, .masculine) .consonant, definiteness := {.nonSpecific, .specific},
         exponent := .dedicatedMorpheme },
     .demonstrative
-      { form := questo (.sg, .masculine), ontology := {.determiner},
+      { morphs := [.free (questo (.sg, .masculine))], ontology := {.determiner},
         deixis := some ⟨.speaker, .plus⟩ },
     .demonstrative
-      { form := quello (.sg, .masculine) .consonant, ontology := {.determiner},
+      { morphs := [.free (quello (.sg, .masculine) .consonant)], ontology := {.determiner},
         deixis := some ⟨.speaker, .minus⟩ } ] ++
     quantityWords.map (.quantifier ·.toQuantificationalDeterminer)
 

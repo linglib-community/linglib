@@ -40,7 +40,7 @@ namespace Hungarian.Reciprocals
 open Reciprocal
 
 /-- The reciprocal pronoun *egymás* 'each other', invariable in person and number. -/
-def egymas : ReciprocalPronoun := { form := "egymás" }
+def egymas : ReciprocalPronoun := { morphs := [.free "egymás"] }
 
 /-- The verbal suffix *-óz-* of the reciprocal verb *csókolózik* 'kiss'. -/
 def ozSuffix : Marker := { morphs := [.suff "óz"], strategy := .verbalAffix }

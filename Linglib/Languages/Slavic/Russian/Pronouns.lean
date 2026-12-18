@@ -24,25 +24,25 @@ the space at the speaker, and stand before a noun as well as alone.
 namespace Russian.Pronouns
 
 /-- *kto* (кто) 'who' asks about a person ([wade-2020] §121). -/
-def kto : InterrogativePronoun := { form := "kto", ontology := {.person} }
+def kto : InterrogativePronoun := { morphs := [.free "kto"], ontology := {.person} }
 
 /-- *čto* (что) 'what' asks about a thing ([wade-2020] §121). -/
-def čto : InterrogativePronoun := { form := "čto", ontology := {.thing} }
+def čto : InterrogativePronoun := { morphs := [.free "čto"], ontology := {.thing} }
 
 /-- *gde* 'where' asks about a place. -/
-def gde : InterrogativePronoun := { form := "gde", ontology := {.place} }
+def gde : InterrogativePronoun := { morphs := [.free "gde"], ontology := {.place} }
 
 /-- *kogda* 'when' asks about a time. -/
-def kogda : InterrogativePronoun := { form := "kogda", ontology := {.time} }
+def kogda : InterrogativePronoun := { morphs := [.free "kogda"], ontology := {.time} }
 
 /-- *kak* 'how' asks about a manner. -/
-def kak : InterrogativePronoun := { form := "kak", ontology := {.manner} }
+def kak : InterrogativePronoun := { morphs := [.free "kak"], ontology := {.manner} }
 
 /-- *skol'ko* 'how much' asks about an amount. -/
-def skol'ko : InterrogativePronoun := { form := "skol'ko", ontology := {.amount} }
+def skol'ko : InterrogativePronoun := { morphs := [.free "skol'ko"], ontology := {.amount} }
 
 /-- *kakoj* 'which' is the interrogative determiner. -/
-def kakoj : InterrogativePronoun := { form := "kakoj", ontology := {.determiner} }
+def kakoj : InterrogativePronoun := { morphs := [.free "kakoj"], ontology := {.determiner} }
 
 /-- The interrogatives on which the indefinite series are built. -/
 def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak, skol'ko, kakoj}
@@ -50,14 +50,14 @@ def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak,
 /-- *ètot* (этот) 'this', for something close to hand, before a noun and alone
 ([wade-2020] §126). -/
 def ètot : DemonstrativePronoun :=
-  { form := "ètot",
+  { morphs := [.free "ètot"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *tot* (тот) 'that', for something further removed, before a noun and alone
 ([wade-2020] §126). -/
 def tot : DemonstrativePronoun :=
-  { form := "tot",
+  { morphs := [.free "tot"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 

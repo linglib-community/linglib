@@ -153,7 +153,8 @@ def inventory : Determiner.Inventory :=
     .article { form := "ein", definiteness := {.nonSpecific, .specific},
                exponent := .dedicatedMorpheme,
                numberRestriction := some .singular },
-    .demonstrative { form := dieser (.sg .masc) .nom, ontology := {.determiner}, deixis := none },
+    .demonstrative
+      { morphs := [.free (dieser (.sg .masc) .nom)], ontology := {.determiner}, deixis := none },
     .possessive { form := "mein" } ]
 
 end German.Determiners

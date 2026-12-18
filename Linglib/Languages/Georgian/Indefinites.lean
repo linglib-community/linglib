@@ -45,30 +45,31 @@ open Pronouns
 
 /-- The *-γac*-series attaches the specific suffix *-γac* to the interrogative. -/
 def γac : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-γac")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "γac"])
 
 /-- The *-me*-series attaches the non-specific suffix *-me* to the interrogative. -/
 def me : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-me")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "me"])
 
 /-- The negative series with prefix `neg` attaches `neg` to the interrogative; the prefix is
 *ara* in the neutral series, *vera* in the potential and *nura* in the prohibitive. -/
 def negative (neg : String) : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (neg ++ "-" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref neg] ++ ·)
 
 /-- The thing member of a negative series is built on *peri* in place of *ra*, as in *ara-peri*
 'nothing'. -/
-def peri (neg : String) : IndefinitePronoun := { negative neg ra with form := neg ++ "-peri" }
+def peri (neg : String) : IndefinitePronoun :=
+  { negative neg ra with morphs := [.pref neg, .free "peri"] }
 
 /-- The determiner member of a negative series is built on *vitari* in place of *romeli*, as in
 *ara-vitari* 'no'. -/
 def vitari (neg : String) : IndefinitePronoun :=
-  { negative neg romeli with form := neg ++ "-vitari" }
+  { negative neg romeli with morphs := [.pref neg, .free "vitari"] }
 
 /-! ### The person row -/
 
 /-- *vi-γac* 'someone' is the *-γac*-member of *vin* 'who', built on its stem *vi-*. -/
-def viγac : IndefinitePronoun := { γac vin with form := "vi-γac" }
+def viγac : IndefinitePronoun := { γac vin with morphs := [.free "vi", .suff "γac"] }
 
 /-- *vin-me* 'anyone' is the *-me*-member of *vin* 'who'. -/
 def vinMe : IndefinitePronoun := me vin
@@ -90,7 +91,7 @@ def meSeries : IndefinitePronoun.Series :=
 member; *ar-sad* 'nowhere' takes the short prefix and *ara-sodes* 'never' is built on *sodes*. -/
 def araSeries : IndefinitePronoun.Series :=
   ⟨"ara-", {araVin, peri "ara", negative "ara" ra, negative "ar" sad,
-    { negative "ara" rodis with form := "ara-sodes" }, vitari "ara"}⟩
+    { negative "ara" rodis with morphs := [.pref "ara", .free "sodes"] }, vitari "ara"}⟩
 
 /-- The potential series has the members *vera-vin* 'nobody', *vera-peri* 'nothing' and
 *vera-vitari* 'no'. -/
