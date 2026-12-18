@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Definability
+public import Linglib.Logic.Propositional.Basic
 
 /-!
 # The language of knowledge and belief
@@ -24,9 +25,13 @@ worlds satisfy there what they satisfied.
 
 ## Main definitions
 
-* `EpistemicLogic.Formula`: the formulas in atoms `V` with agents `A`.
+* `EpistemicLogic.Operator`, `EpistemicLogic.Formula`: the four operators for each agent in `A`,
+  and the formulas in atoms `V` built with them, negation, conjunction and disjunction.
+* `EpistemicLogic.Model.interpretation`: the interpretation of the language in the propositions
+  about the worlds of a model.
 * `EpistemicLogic.Model`: a model with reflexive epistemic and serial doxastic alternativeness.
-* `EpistemicLogic.Model.Sat`: satisfaction of a formula at a world.
+* `EpistemicLogic.Model.Sat`: satisfaction of a formula at a world, its value under that
+  interpretation.
 * `EpistemicLogic.Model.theory`, `EpistemicLogic.Model.truthSet`: the formulas true at a world and
   the worlds at which a formula is true.
 * `EpistemicLogic.Model.IsBisimulation`: a bisimulation between two models.
@@ -63,24 +68,61 @@ namespace EpistemicLogic
 
 open ModalLogic SetRel
 
-/-- The formulas of the language of knowledge and belief: atomic sentences, negation,
-conjunction, disjunction and the epistemic operators `K a` ("a knows that"), `P a` ("it is
+/-- The operators of the language of knowledge and belief: `K a` ("a knows that"), `P a` ("it is
 possible, for all that a knows, that"), `B a` ("a believes that") and `C a` ("it is compatible
 with everything a believes that"). -/
-inductive Formula (V A : Type*)
-  | atom : V → Formula V A
-  | neg : Formula V A → Formula V A
-  | and : Formula V A → Formula V A → Formula V A
-  | or : Formula V A → Formula V A → Formula V A
-  | K : A → Formula V A → Formula V A
-  | P : A → Formula V A → Formula V A
-  | B : A → Formula V A → Formula V A
-  | C : A → Formula V A → Formula V A
+inductive Operator (A : Type*)
+  | K (a : A)
+  | P (a : A)
+  | B (a : A)
+  | C (a : A)
   deriving DecidableEq
+
+/-- The formulas of the language of knowledge and belief: atomic sentences, negation,
+conjunction, disjunction and the epistemic operators. -/
+abbrev Formula (V A : Type*) : Type _ :=
+  Propositional.Formula (Operator A) Propositional.Junction V
 
 namespace Formula
 
 variable {V A : Type*}
+
+/-- An atomic sentence. -/
+@[match_pattern] abbrev atom (v : V) : Formula V A := Propositional.Formula.atom v
+
+/-- The negation of a formula. -/
+@[match_pattern] abbrev neg (p : Formula V A) : Formula V A := Propositional.Formula.neg p
+
+/-- The conjunction of two formulas. -/
+@[match_pattern] abbrev and (p q : Formula V A) : Formula V A := .bin .conj p q
+
+/-- The disjunction of two formulas. -/
+@[match_pattern] abbrev or (p q : Formula V A) : Formula V A := .bin .disj p q
+
+/-- `a` knows that `p`. -/
+@[match_pattern] abbrev K (a : A) (p : Formula V A) : Formula V A := .op (.K a) p
+
+/-- It is possible, for all that `a` knows, that `p`. -/
+@[match_pattern] abbrev P (a : A) (p : Formula V A) : Formula V A := .op (.P a) p
+
+/-- `a` believes that `p`. -/
+@[match_pattern] abbrev B (a : A) (p : Formula V A) : Formula V A := .op (.B a) p
+
+/-- It is compatible with everything `a` believes that `p`. -/
+@[match_pattern] abbrev C (a : A) (p : Formula V A) : Formula V A := .op (.C a) p
+
+/-- Induction on formulas by atoms, negation, conjunction, disjunction and the four operators. -/
+@[elab_as_elim]
+theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (atom v))
+    (neg : ∀ p, motive p → motive (neg p)) (and : ∀ p q, motive p → motive q → motive (and p q))
+    (or : ∀ p q, motive p → motive q → motive (or p q)) (K : ∀ a p, motive p → motive (K a p))
+    (P : ∀ a p, motive p → motive (P a p)) (B : ∀ a p, motive p → motive (B a p))
+    (C : ∀ a p, motive p → motive (C a p)) (p : Formula V A) : motive p := by
+  induction p with
+  | atom v => exact atom v
+  | neg p ih => exact neg p ih
+  | op o p ih => cases o <;> [exact K _ p ih; exact P _ p ih; exact B _ p ih; exact C _ p ih]
+  | bin b p q ihp ihq => cases b <;> [exact and p q ihp ihq; exact or p q ihp ihq]
 
 /-- Negation. -/
 scoped notation:max "∼" p:66 => Formula.neg p
@@ -129,17 +171,25 @@ instance (a : A) : (M.epi a).IsRefl := M.epi_refl a
 
 instance (a : A) : IsSerial (M.dox a) := M.dox_serial a
 
-/-- Satisfaction: the epistemic operators are `box` and `diamond` over the agent's
-alternativeness. -/
-def Sat : Formula V A → W → Prop
-  | .atom v, w => M.val v w
-  | .neg p, w => ¬ Sat p w
-  | .and p q, w => Sat p w ∧ Sat q w
-  | .or p q, w => Sat p w ∨ Sat q w
-  | .K a p, w => □[M.epi a] (Sat p) w
-  | .P a p, w => ◇[M.epi a] (Sat p) w
-  | .B a p, w => □[M.dox a] (Sat p) w
-  | .C a p, w => ◇[M.dox a] (Sat p) w
+/-- The operation on propositions that an operator is interpreted by: necessity or possibility
+along the agent's epistemic or doxastic alternativeness. -/
+def op : Operator A → (W → Prop) → W → Prop
+  | .K a => □[M.epi a]
+  | .P a => ◇[M.epi a]
+  | .B a => □[M.dox a]
+  | .C a => ◇[M.dox a]
+
+/-- The interpretation of the language in the propositions about the worlds of a model. -/
+def interpretation :
+    Propositional.Interpretation (Operator A) Propositional.Junction (W → Prop) where
+  neg p w := ¬ p w
+  op := M.op
+  bin
+    | .conj => fun p q w ↦ p w ∧ q w
+    | .disj => fun p q w ↦ p w ∨ q w
+
+/-- Satisfaction of a formula at a world: its value under the interpretation of the model. -/
+def Sat (p : Formula V A) : W → Prop := p.eval M.interpretation M.val
 
 /-- The theory of a world, the formulas true at it. -/
 def theory (w : W) : Set (Formula V A) := {p | M.Sat p w}
@@ -202,17 +252,16 @@ variable {M} in
 /-- Worlds related by a bisimulation satisfy the same formulas. -/
 theorem IsBisimulation.sat_iff {M' : Model V A W'} {Z : SetRel W W'} (h : M.IsBisimulation M' Z)
     (p : Formula V A) {w : W} {w' : W'} (hw : w ~[Z] w') : M.Sat p w ↔ M'.Sat p w' := by
-  induction p generalizing w w' with
-  | atom v => exact h.val_iff hw v
-  | neg p ih => exact not_congr (ih hw)
-  | and p q ihp ihq => exact and_congr (ihp hw) (ihq hw)
-  | or p q ihp ihq => exact or_congr (ihp hw) (ihq hw)
-  | K a p ih => exact box_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) (fun _ _ h ↦ ih h) hw
-  | P a p ih =>
-    exact diamond_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) (fun _ _ h ↦ ih h) hw
-  | B a p ih => exact box_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) (fun _ _ h ↦ ih h) hw
-  | C a p ih =>
-    exact diamond_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) (fun _ _ h ↦ ih h) hw
+  refine Propositional.Formula.eval_rel
+    (R := fun (q : W → Prop) (q' : W' → Prop) ↦ ∀ ⦃w w'⦄, w ~[Z] w' → (q w ↔ q' w'))
+    (fun _ _ hq _ _ hw ↦ not_congr (hq hw)) ?_ ?_ (fun v _ _ hw ↦ h.val_iff hw v) p hw
+  · rintro (a | a | a | a) _ _ hq _ _ hw
+    exacts [box_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) hq hw,
+      diamond_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) hq hw,
+      box_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) hq hw,
+      diamond_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) hq hw]
+  · rintro (_ | _) _ _ hp _ _ hq _ _ hw
+    exacts [and_congr (hp hw) (hq hw), or_congr (hp hw) (hq hw)]
 
 /-! ### A world before a world
 

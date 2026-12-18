@@ -147,12 +147,8 @@ variable {V W : Type*} (M : Model V Unit W) {φ χ : Formula V Unit} {c : Set (S
 def parts : Formula V Unit → List (Formula V Unit)
   | .atom v => [.atom v]
   | .neg p => .neg p :: parts p
-  | .and p q => .and p q :: (parts p ++ parts q)
-  | .or p q => .or p q :: (parts p ++ parts q)
-  | .K a p => .K a p :: parts p
-  | .P a p => .P a p :: parts p
-  | .B a p => .B a p :: parts p
-  | .C a p => .C a p :: parts p
+  | .op o p => .op o p :: parts p
+  | .bin b p q => .bin b p q :: (parts p ++ parts q)
 
 /-- (V): the clausal implicatures of `φ`, that the speaker leaves possible each part `ψ` that `φ`
 neither entails nor contradicts, and leaves its negation possible. -/

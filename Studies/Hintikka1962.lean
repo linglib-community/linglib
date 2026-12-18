@@ -375,7 +375,7 @@ variable [S.IsKKStar] [S.IsBBStar]
 theorem sat_toModel (p : Formula V A) (μ : S.sets) :
     (p ∈ (μ : Set (Formula V A)) → S.toModel.Sat p μ) ∧
       (∼p ∈ (μ : Set (Formula V A)) → ¬ S.toModel.Sat p μ) := by
-  induction p generalizing μ with
+  induction p using Formula.induction generalizing μ with
   | atom v => exact ⟨id, fun h h' ↦ S.neg μ.2 h' h⟩
   | neg p ih => exact ⟨(ih μ).2, fun h hn ↦ hn ((ih μ).1 (S.neg_neg μ.2 h))⟩
   | and p q ihp ihq =>
