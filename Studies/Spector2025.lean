@@ -573,42 +573,21 @@ namespace TwoMarbles
 
 open CremersWilcoxSpector2023 (World truth Setting)
 
-/-- The literal meanings. -/
-def literal (u : CremersWilcoxSpector2023.Message) : Set World := {w | truth u w = true}
-
-/-- The alternatives of Cremers, Wilcox and Spector, as sets of worlds: *A* has the scale-mate
-*A and B*. -/
-def alternatives (u : CremersWilcoxSpector2023.Message) : Set (Set World) :=
-  (fun f ↦ {w | f w = true}) '' {f | f ∈ CremersWilcoxSpector2023.alternatives u}
-
-/-- The `pex` meaning of a message. -/
+/-- The `pex` meaning of a message, over the alternatives of Cremers, Wilcox and Spector. -/
 noncomputable def meaning (u : CremersWilcoxSpector2023.Message) : World → Trivalent :=
-  pex (alternatives u) (literal u)
+  pex (CremersWilcoxSpector2023.alternatives u) (truth u)
 
 theorem readings_lp_meaning (u : CremersWilcoxSpector2023.Message) :
-    readings meaning .lp u = literal u :=
+    readings meaning .lp u = truth u :=
   readings_pex_lp
 
-theorem alternatives_a : alternatives .a = {literal .a, literal .aAndB} := by
-  rw [alternatives, show {f | f ∈ CremersWilcoxSpector2023.alternatives .a} =
-    {truth .a, truth .aAndB} by ext; simp [CremersWilcoxSpector2023.alternatives],
-    Set.image_insert_eq, Set.image_singleton]
-  rfl
-
-theorem alternatives_aAndNotB : alternatives .aAndNotB = {literal .aAndNotB} := by
-  rw [alternatives, show {f | f ∈ CremersWilcoxSpector2023.alternatives .aAndNotB} =
-    {truth .aAndNotB} by ext; simp [CremersWilcoxSpector2023.alternatives], Set.image_singleton]
-  rfl
-
 theorem meaning_a_eq_true_iff {w : World} : meaning .a w = .true ↔ w = .wa := by
-  rw [meaning, pex_eq_true_iff, alternatives_a,
-    exhIE_pair_sdiff (φ := literal .a) (d := literal .aAndB) ⟨.wa, by simp [literal, truth]⟩]
-  cases w <;> simp [literal, truth]
+  rw [meaning, pex_eq_true_iff]
+  exact Set.ext_iff.1 CremersWilcoxSpector2023.exh_a w
 
 theorem meaning_aAndNotB_eq_true_iff {w : World} : meaning .aAndNotB w = .true ↔ w = .wa := by
-  rw [meaning, pex_eq_true_iff, alternatives_aAndNotB,
-    exhIE_eq_self_of_forall _ _ fun a ha _ ↦ (Set.mem_singleton_iff.1 ha).ge]
-  cases w <;> simp [literal, truth]
+  rw [meaning, pex_eq_true_iff]
+  exact Set.ext_iff.1 CremersWilcoxSpector2023.exh_aAndNotB w
 
 -- (19), §6, (19b)
 theorem judgments_19 (s : Setting) :
@@ -616,13 +595,12 @@ theorem judgments_19 (s : Setting) :
       listener s.prior (speaker s.prior s.lam s.cost (readings meaning)) .a {.wab} = 0 ∧
       ((speaker s.prior s.lam s.cost (readings meaning) .wa).real {.a} <
           (speaker s.prior s.lam s.cost (readings meaning) .wa).real {.aAndNotB} ↔
-        (s.speaker CremersWilcoxSpector2023.literal .wa).real {.a} <
-          (s.speaker CremersWilcoxSpector2023.literal .wa).real {.aAndNotB}) := by
+        (s.speaker truth .wa).real {.a} < (s.speaker truth .wa).real {.aAndNotB}) := by
   refine ⟨rfl, listener_apply_singleton_eq_zero (speaker_apply_singleton_eq_zero s.lam_pos
     (i := .k3) fun h ↦ absurd (meaning_a_eq_true_iff.1 ((show (.true : Trivalent) ≤ _ ↔ _ by
       cases meaning .a .wab <;> decide).1 h)) (by decide)), ?_⟩
-  have hlit : literal .a = .univ := by ext w; cases w <;> simp [literal, truth]
-  have hwa : literal .aAndNotB = {.wa} := by ext w; cases w <;> simp [literal, truth]
+  have hlit : truth .a = .univ := rfl
+  have hwa : truth .aAndNotB = {.wa} := rfl
   rw [speaker_readings_real_lt_iff s.lam_pos (s.prior_ne_zero .wa)
       (meaning_a_eq_true_iff.2 rfl) (meaning_aAndNotB_eq_true_iff.2 rfl),
     readings_lp_meaning, readings_lp_meaning, CremersWilcoxSpector2023.baseline_a_lt_aAndNotB_iff,
