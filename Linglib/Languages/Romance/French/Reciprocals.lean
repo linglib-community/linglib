@@ -44,7 +44,7 @@ def lunLautre : Marker :=
 def markers : Finset Marker := {se, lunLautre}
 
 /-- The form of the reflexive clitic *se*. -/
-def reflexiveForms : Finset (List Morphology.Morph) := {[.free French.Clitics.se.form]}
+def reflexiveForms : Finset (List Morphology.Morph) := {French.Clitics.se.morphs}
 
 /-- The value of the inventory on the map of [maslova-nedjalkov-2013] is the one the map gives
 the language. -/

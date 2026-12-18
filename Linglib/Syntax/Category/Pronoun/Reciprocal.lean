@@ -11,37 +11,44 @@ public import Linglib.Syntax.Reciprocal
 /-!
 # Reciprocal pronouns
 
-A reciprocal pronoun is a pronoun that is the nominal exponent of reciprocity: it carries the
-marker data of `Syntax/Reciprocal.lean` and the nominal strategy it realizes. A language file writes the pronoun once and
-derives its `Reciprocal.Marker` with `toMarker`; Hungarian *egymás*, Japanese *otagai* and Wan
-*ɔ̄ŋ̄* are such objects. Verbal and clitic reciprocal strategies are not pronouns and stay bare
-markers.
+A reciprocal pronoun is a pronoun that expresses reciprocity in an argument position, as English
+*each other*, Hungarian *egymás* and Japanese *otagai* do. It realizes one of the nominal
+strategies of the typology of reciprocal constructions: a noun phrase of two parts, a free
+reciprocal pronoun or a bound one. A reciprocal marked on the predicate, by an affix, an auxiliary
+or a clitic, is not a pronoun and is a marker only.
 
 ## Main definitions
 
-* `ReciprocalPronoun`: a pronoun with its reciprocal strategy.
-* `ReciprocalPronoun.toMarker`: its entry in a marker inventory.
+* `ReciprocalPronoun`: a pronoun with the nominal strategy it realizes.
+* `ReciprocalPronoun.toMarker`: the reciprocal marker of the pronoun, its exponent with its
+  strategy.
 
 ## References
 
-* [nordlinger-2023]
+* [R. Nordlinger, *The Typology of Reciprocal Constructions* (2023)][nordlinger-2023]
+* [N. Evans, *Reciprocal Constructions: Towards a Structural Typology* (2008)][evans-2008]
 -/
 
 @[expose] public section
 
-/-- A reciprocal pronoun is a `Pronoun` that is the nominal exponent of reciprocity, with the
-strategy it realizes. -/
+/-- A reciprocal pronoun is a `Pronoun` that expresses reciprocity in an argument position, with
+the nominal strategy it realizes. -/
 @[ext]
 structure ReciprocalPronoun extends Pronoun where
-  /-- The nominal strategy, a dedicated pronoun (*egymás*, *otagai*) or a two-part quantifier
-  noun phrase (*each other*). -/
+  /-- The strategy: a free reciprocal pronoun (*egymás*, *otagai*), a bound one, or a noun phrase
+  of two parts (*each other*). -/
   strategy : Reciprocal.Strategy := .recipPronoun
+  /-- The strategy marks an argument position. -/
+  isNominal_strategy : strategy.IsNominal := by decide
+
+namespace ReciprocalPronoun
 
 instance : DecidableEq ReciprocalPronoun :=
   fun _ _ ↦ decidable_of_iff _ ReciprocalPronoun.ext_iff.symm
 
-/-- The marker entry of a reciprocal pronoun. -/
-def ReciprocalPronoun.toMarker (p : ReciprocalPronoun) : Reciprocal.Marker :=
-  { morphs := [.free p.form], script := p.script, strategy := p.strategy }
+/-- The reciprocal marker of a pronoun is its exponent with its strategy. -/
+@[simps]
+def toMarker (p : ReciprocalPronoun) : Reciprocal.Marker :=
+  { morphs := p.morphs, script := p.script, strategy := p.strategy }
 
-
+end ReciprocalPronoun

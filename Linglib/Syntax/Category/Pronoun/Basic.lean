@@ -9,6 +9,7 @@ public import Mathlib.Order.Nat
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -38,12 +39,19 @@ categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its t
 * `Pronoun.cell`: the features that the cells of a pronoun share, with `Pronoun.person`,
   `Pronoun.clusivity`, `Pronoun.number`, `Pronoun.gender` and `Pronoun.case` its values.
 * `Pronoun.cases`: the cases of the cells of a pronoun.
+* `Pronoun.morphs`: the exponent of a pronoun, its form as a single free morph.
 * `Pronoun.ofTable label table f`: the pronoun of the form `f`, filling every cell that a table with
   labelled cells gives it.
 
 ## Main results
 
 * `Pronoun.cell_ofTable`: a pronoun of a table has the features that the labels of its cells share.
+
+## Implementation notes
+
+A pronoun stores its form as a string, where an adposition or a complementizer stores its morphs
+and derives its form from them. The exponent of a pronoun is therefore its form as one free morph,
+which does not tell a clitic, a bound pronoun or a noun phrase of two parts from a free word.
 
 ## References
 
@@ -139,6 +147,10 @@ def case : Option Case := p.cell .case
 
 /-- The cases of the cells of a pronoun. -/
 def cases : Finset Case := p.cells.biUnion fun c ↦ (c .case).toFinset
+
+/-- The exponent of a pronoun is its form as a single free morph, the shape in which an inventory
+of markers compares it with the other exponents of a language. -/
+def morphs : List Morphology.Morph := [.free p.form]
 
 /-! ### The pronouns of a table -/
 
