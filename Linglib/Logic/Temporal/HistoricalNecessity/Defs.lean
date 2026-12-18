@@ -28,10 +28,13 @@ equivalence at the time of the index.
 
 ## Main definitions
 
-* `Temporal.Formula`: formulas with the tenses `G` and `H` and a necessity `nec m` for each `m`.
+* `Temporal.Operator`: the tenses `G` and `H` and a necessity `nec m` for each `m`, with
+  `Temporal.Operator.rel` the relation each is necessity along.
+* `Temporal.Formula`: formulas in atoms, negation, conjunction and the operators.
 * `Temporal.Formula.Sat`: truth of a formula at a point, given a relation for the tenses and a
   relation for each necessity.
-* `Temporal.Formula.atoms`: the sentential constants occurring in a formula.
+* `Temporal.Formula.atoms`, `Temporal.Formula.operators`: the sentential constants and the
+  operators occurring in a formula.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
 * `Temporal.TWFrame.ofDatedFacts`: the T × W frame in which worlds are equivalent at a time when
   they agree on the facts dated up to it.
@@ -44,6 +47,9 @@ equivalence at the time of the index.
   the frames of [zanardo-1996].
 * [von-kutschera-1997] takes negation and material implication as the primitive connectives;
   `Formula` takes negation and conjunction, with `Formula.imp` and `Formula.or` derived.
+* The operators are one constructor indexed by `Operator`, so that a statement about the operators
+  occurring in a formula is a statement about a set of them, and a formula without the future
+  tense is one in which `G` does not occur.
 * The necessities are indexed by a type. [thomason-1984] has one, historical necessity, and
   [von-kutschera-1997] adds truth in all worlds at the time.
 * The sources order time linearly. A T × W frame here is over any preorder, and the theorems that
@@ -64,6 +70,23 @@ namespace Temporal
 
 /-! ### The language -/
 
+/-- The operators of the language: the tenses `G` and `H` and a necessity for each `m : M`. -/
+inductive Operator (M : Type*) where
+  /-- `G`, "it will always be that". -/
+  | G : Operator M
+  /-- `H`, "it has always been that". -/
+  | H : Operator M
+  /-- The necessity `m`. -/
+  | nec : M → Operator M
+  deriving DecidableEq
+
+/-- The relation an operator is necessity along: the tense relation `F` for `G`, its converse for
+`H`, and `R m` for the necessity `m`. -/
+def Operator.rel {M I : Type*} (F : SetRel I I) (R : M → SetRel I I) : Operator M → SetRel I I
+  | .G => F
+  | .H => F.inv
+  | .nec m => R m
+
 /-- Formulas with the tenses `G` and `H` and a necessity for each `m : M`. -/
 inductive Formula (M Atom : Type*) where
   /-- A sentential constant. -/
@@ -72,17 +95,22 @@ inductive Formula (M Atom : Type*) where
   | neg : Formula M Atom → Formula M Atom
   /-- Conjunction. -/
   | and : Formula M Atom → Formula M Atom → Formula M Atom
-  /-- `G`, "it will always be that". -/
-  | G : Formula M Atom → Formula M Atom
-  /-- `H`, "it has always been that". -/
-  | H : Formula M Atom → Formula M Atom
-  /-- The necessity `m`. -/
-  | nec : M → Formula M Atom → Formula M Atom
+  /-- An operator applied to a formula. -/
+  | op : Operator M → Formula M Atom → Formula M Atom
   deriving DecidableEq
 
 namespace Formula
 
 variable {M Atom I : Type*}
+
+/-- `G`, "it will always be that". -/
+@[match_pattern] abbrev G (a : Formula M Atom) : Formula M Atom := .op .G a
+
+/-- `H`, "it has always been that". -/
+@[match_pattern] abbrev H (a : Formula M Atom) : Formula M Atom := .op .H a
+
+/-- The necessity `m`. -/
+@[match_pattern] abbrev nec (m : M) (a : Formula M Atom) : Formula M Atom := .op (.nec m) a
 
 /-- The possibility dual to the necessity `m`. -/
 def poss (m : M) (a : Formula M Atom) : Formula M Atom := .neg (.nec m (.neg a))
@@ -104,9 +132,14 @@ def atoms : Formula M Atom → Set Atom
   | .atom p => {p}
   | .neg a => a.atoms
   | .and a b => a.atoms ∪ b.atoms
-  | .G a => a.atoms
-  | .H a => a.atoms
-  | .nec _ a => a.atoms
+  | .op _ a => a.atoms
+
+/-- The operators occurring in a formula. -/
+def operators : Formula M Atom → Set (Operator M)
+  | .atom _ => ∅
+  | .neg a => a.operators
+  | .and a b => a.operators ∪ b.operators
+  | .op o a => insert o a.operators
 
 /-- `a.Sat F R V i` is the truth of the formula `a` at the point `i` under the valuation `V`,
 where `G` and `H` are necessity along the relation `F` and its converse and `nec m` is necessity
@@ -115,9 +148,7 @@ def Sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) : Form
   | .atom p => V p
   | .neg a => fun i ↦ ¬ a.Sat F R V i
   | .and a b => fun i ↦ a.Sat F R V i ∧ b.Sat F R V i
-  | .G a => □[F] (a.Sat F R V)
-  | .H a => □[F.inv] (a.Sat F R V)
-  | .nec m a => □[R m] (a.Sat F R V)
+  | .op o a => □[o.rel F R] (a.Sat F R V)
 
 end Formula
 

@@ -24,6 +24,8 @@ into the future.
 * `Temporal.Formula.sat_Fut`, `Temporal.Formula.sat_Pst`, `Temporal.Formula.sat_poss`: the dual
   operators are possibility.
 * `Temporal.Formula.dependsOn_sat`: truth depends only on the valuation of the atoms that occur.
+* `Temporal.Formula.sat_iff_of_comp_subset`: truth is invariant under a relation that is a
+  bisimulation for the operators that occur.
 * `Temporal.TWFrame.future_comp_historical_subset`: on a T × W frame a future step followed by a
   step to an alternative is a step to an alternative followed by a future step.
 
@@ -80,9 +82,28 @@ theorem dependsOn_sat (a : Formula M Atom) : DependsOn (fun V ↦ a.Sat F R V) a
   | and a b iha ihb =>
     exact fun _ _ h ↦ congrArg₂ (fun f g i ↦ f i ∧ g i) (iha fun p hp ↦ h p (.inl hp))
       (ihb fun p hp ↦ h p (.inr hp))
-  | G a ih => exact fun _ _ h ↦ congrArg □[F] (ih h)
-  | H a ih => exact fun _ _ h ↦ congrArg □[F.inv] (ih h)
-  | nec m a ih => exact fun _ _ h ↦ congrArg □[R m] (ih h)
+  | op o a ih => exact fun _ _ h ↦ congrArg □[o.rel F R] (ih h)
+
+/-- Points related by a relation that is a bisimulation for the operators occurring in a formula,
+and that respects the atoms occurring in it, agree on the formula. -/
+theorem sat_iff_of_comp_subset {I' : Type*} {F' : SetRel I' I'} {R' : M → SetRel I' I'}
+    {V' : Atom → I' → Prop} {Z : SetRel I I'} (a : Formula M Atom)
+    (hV : ∀ p ∈ a.atoms, ∀ ⦃i j⦄, i ~[Z] j → (V p i ↔ V' p j))
+    (forth : ∀ o ∈ a.operators, Z.inv ○ o.rel F R ⊆ o.rel F' R' ○ Z.inv)
+    (back : ∀ o ∈ a.operators, Z ○ o.rel F' R' ⊆ o.rel F R ○ Z) ⦃i : I⦄ ⦃j : I'⦄ (h : i ~[Z] j) :
+    a.Sat F R V i ↔ a.Sat F' R' V' j := by
+  induction a generalizing i j with
+  | atom p => exact hV p rfl h
+  | neg a ih => exact not_congr (ih hV forth back h)
+  | and a b iha ihb =>
+    exact and_congr
+      (iha (fun p hp ↦ hV p (.inl hp)) (fun o ho ↦ forth o (.inl ho)) (fun o ho ↦ back o (.inl ho))
+        h)
+      (ihb (fun p hp ↦ hV p (.inr hp)) (fun o ho ↦ forth o (.inr ho)) (fun o ho ↦ back o (.inr ho))
+        h)
+  | op o a ih =>
+    exact box_iff_of_comp_subset (forth o (.inl rfl)) (back o (.inl rfl))
+      (fun _ _ h ↦ ih hV (fun o ho ↦ forth o (.inr ho)) (fun o ho ↦ back o (.inr ho)) h) h
 
 end Formula
 
