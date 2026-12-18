@@ -3,6 +3,7 @@ module
 public import Linglib.Logic.Epistemic.Basic
 public import Linglib.Data.Examples.Hintikka1962
 public import Linglib.Discourse.SpeechAct.Role
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Logic.Relation
 
 /-!
@@ -235,34 +236,34 @@ theorem doxasticallyIndefensible_iff : DoxasticallyIndefensible a p ↔ Indefens
 
 Section 2.8 glosses the notions in terms of worlds "in which everybody follows the
 consequences of what he knows as far as they lead him": a sentence is defensible when it is true
-at some such world. The formulas true at a world of a model form a model set, and the truth sets
-of a model form a model system, which satisfies (C.KK*) and (C.BB*) when the relations are
-transitive, the condition (C.trans) of Section 3.4. -/
+at some such world. The theory of a world of a model is a model set, and the theories of the
+worlds of a model form a model system, which satisfies (C.KK*) and (C.BB*) when the relations
+are transitive, the condition (C.trans) of Section 3.4. -/
 
 section Models
 
 variable {W : Type*} (M : Model V A W)
 
-theorem isModelSet_truthSet (w : W) : IsModelSet (M.truthSet w) where
+theorem isModelSet_theory (w : W) : IsModelSet (M.theory w) where
   neg hp hnp := hnp hp
   and h := h
   or h := h
   neg_neg h := not_not.mp h
   neg_and h := not_and_or.mp h
   neg_or h := not_or.mp h
-  know h := h w ((M.epi_refl _).refl w)
+  know h := box_T (p := M.Sat _) h
   neg_know h := not_box.mp h
   neg_poss h := not_diamond.mp h
   neg_believe h := not_box.mp h
   neg_compat h := not_diamond.mp h
 
-/-- The truth sets of a model, with alternativeness inherited from the worlds, form a model
-system. -/
+/-- The theories of the worlds of a model, with alternativeness inherited from the worlds, form
+a model system. -/
 def ModelSystem.ofModel : ModelSystem V A where
-  sets := Set.range M.truthSet
-  epi a := Prod.map M.truthSet M.truthSet '' M.epi a
-  dox a := Prod.map M.truthSet M.truthSet '' M.dox a
-  isModelSet := by rintro _ ⟨w, rfl⟩; exact isModelSet_truthSet M w
+  sets := Set.range M.theory
+  epi a := Prod.map M.theory M.theory '' M.epi a
+  dox a := Prod.map M.theory M.theory '' M.dox a
+  isModelSet := by rintro _ ⟨w, rfl⟩; exact isModelSet_theory M w
   P_star := by
     rintro a p _ ⟨w, rfl⟩ ⟨v, hv, hp⟩
     exact ⟨_, ⟨v, rfl⟩, ⟨(w, v), hv, rfl⟩, hp⟩
@@ -287,17 +288,17 @@ instance [∀ a, (M.dox a).IsTrans] : (ModelSystem.ofModel M).IsBBStar where
     rintro a p _ _ ⟨⟨w, v⟩, hwv, ⟨⟩⟩ h u hvu
     exact h u ((M.dox a).trans hwv hvu)
 
-theorem ModelSystem.mem_ofModel (w : W) : M.truthSet w ∈ (ModelSystem.ofModel M).sets :=
+theorem ModelSystem.mem_ofModel (w : W) : M.theory w ∈ (ModelSystem.ofModel M).sets :=
   ⟨w, rfl⟩
 
 variable [∀ a, (M.epi a).IsTrans] [∀ a, (M.dox a).IsTrans]
 
-theorem defensible_of_subset_truthSet {Γ : Set (Formula V A)} {w : W}
-    (h : Γ ⊆ M.truthSet w) : Defensible Γ :=
+theorem defensible_of_subset_theory {Γ : Set (Formula V A)} {w : W}
+    (h : Γ ⊆ M.theory w) : Defensible Γ :=
   ⟨ModelSystem.ofModel M, inferInstance, inferInstance, _, ModelSystem.mem_ofModel M w, h⟩
 
 theorem defensible_of_sat {w : W} (h : M.Sat p w) : Defensible {p} :=
-  defensible_of_subset_truthSet M (Set.singleton_subset_iff.mpr h)
+  defensible_of_subset_theory M (Set.singleton_subset_iff.mpr h)
 
 theorem not_virtuallyImplies_of_sat {w : W} (h : M.Sat (p ⋏ ∼q) w) : ¬ VirtuallyImplies p q :=
   not_not_intro (defensible_of_sat M (not_not_intro h))
@@ -405,8 +406,8 @@ theorem sat_toModel (p : Formula V A) (μ : S.sets) :
       exact ⟨⟨ν, hν⟩, .inl (.single hμν), (ih ⟨ν, hν⟩).1 hp⟩
     · exact (ih ν).2 (mem_of_dox_toModel (S.neg_compat μ.2 h) hμν) hp
 
-theorem subset_truthSet_toModel (μ : S.sets) :
-    (μ : Set (Formula V A)) ⊆ S.toModel.truthSet μ :=
+theorem subset_theory_toModel (μ : S.sets) :
+    (μ : Set (Formula V A)) ⊆ S.toModel.theory μ :=
   fun p hp ↦ (sat_toModel p μ).1 hp
 
 end ModelSystem
@@ -416,10 +417,10 @@ Section 2.8: a set of sentences is defensible exactly when it is true together a
 which everybody follows the consequences of what he knows as far as they lead him. -/
 theorem defensible_iff_exists_sat {Γ : Set (Formula V A)} :
     Defensible Γ ↔ ∃ (W : Type (max u v)) (M : Model V A W) (_ : ∀ a, (M.epi a).IsTrans)
-      (_ : ∀ a, (M.dox a).IsTrans) (w : W), Γ ⊆ M.truthSet w :=
+      (_ : ∀ a, (M.dox a).IsTrans) (w : W), Γ ⊆ M.theory w :=
   ⟨fun ⟨S, _, _, μ, hμ, hΓ⟩ ↦ ⟨S.sets, S.toModel, inferInstance, inferInstance, ⟨μ, hμ⟩,
-      hΓ.trans (S.subset_truthSet_toModel ⟨μ, hμ⟩)⟩,
-    fun ⟨_, M, _, _, _, h⟩ ↦ defensible_of_subset_truthSet M h⟩
+      hΓ.trans (S.subset_theory_toModel ⟨μ, hμ⟩)⟩,
+    fun ⟨_, M, _, _, _, h⟩ ↦ defensible_of_subset_theory M h⟩
 
 -- Section 2.8
 theorem selfSustaining_iff : SelfSustaining p ↔ ∀ (W : Type (max u v)) (M : Model V A W),
@@ -523,7 +524,7 @@ abbrev mUndecided : Model Unit (Option Role) (Fin 2) where
 instance (a : Option Role) : (mUndecided.epi a).IsTrans := ⟨by decide +revert⟩
 instance (a : Option Role) : (mUndecided.dox a).IsTrans := ⟨by decide +revert⟩
 
-/-- A model with intransitive alternativeness, whose truth sets satisfy neither (C.KK*) nor
+/-- A model with intransitive alternativeness, whose theories satisfy neither (C.KK*) nor
 (C.BB*). -/
 abbrev nonTransitive : Model Unit (Option Role) (Fin 3) where
   epi _ := {p | p.1 = p.2 ∨ p.2 = p.1 + 1}

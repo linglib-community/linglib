@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Epistemic.Basic
+public import Studies.Hintikka1962
 public import Linglib.Data.Examples.Gazdar1979
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
@@ -33,7 +33,8 @@ entails.
 
 ## Implementation notes
 
-* Sentences are formulas of `EpistemicLogic` with the speaker as their one agent. In the examples a
+* Sentences are formulas of `EpistemicLogic` with the speaker as their one agent, and the
+  proposition a sentence expresses is its truth set in a model. In the examples a
   world pairs a valuation of two atoms with the valuations the speaker's information leaves open,
   so that knowledge is S5 there, a special case of the S4 Gazdar takes from Hintikka.
 * Presuppositions are not modelled: their potential set is empty, and condition (iv) of (V), which
@@ -56,6 +57,8 @@ entails.
 namespace Gazdar1979
 
 open EpistemicLogic EpistemicLogic.Formula Set
+open ModalLogic (box_T)
+open Hintikka1962 (ModelSystem)
 
 /-! ### Contexts and satisfiable incrementation -/
 
@@ -140,9 +143,6 @@ section Implicatures
 variable {V W : Type*} (M : Model V Unit W) {φ χ : Formula V Unit} {c : Set (Set W)}
   {s : Formula V Unit → List (Formula V Unit)}
 
-/-- The proposition a sentence expresses, the worlds at which it is true. -/
-abbrev den (φ : Formula V Unit) : Set W := {w | M.Sat φ w}
-
 /-- The parts of a sentence, its subformulas, the `ψ` of `X⌢ψ⌢Y` in (IV) and (V). -/
 def parts : Formula V Unit → List (Formula V Unit)
   | .atom v => [.atom v]
@@ -157,110 +157,111 @@ def parts : Formula V Unit → List (Formula V Unit)
 /-- (V): the clausal implicatures of `φ`, that the speaker leaves possible each part `ψ` that `φ`
 neither entails nor contradicts, and leaves its negation possible. -/
 def clausal (φ : Formula V Unit) : Set (Set W) :=
-  {x | ∃ ψ ∈ parts φ, ¬ den M φ ⊆ den M ψ ∧ ¬ den M φ ⊆ den M ∼ψ ∧
-    (x = den M (P () ψ) ∨ x = den M (P () ∼ψ))}
+  {x | ∃ ψ ∈ parts φ, ¬ M.truthSet φ ⊆ M.truthSet ψ ∧ ¬ M.truthSet φ ⊆ M.truthSet ∼ψ ∧
+    (x = M.truthSet (P () ψ) ∨ x = M.truthSet (P () ∼ψ))}
 
 /-- (IV): the scalar implicatures of `φ` on a scale `s` giving the stronger alternatives of a
 part, that the speaker knows false each stronger alternative of a part that `φ` entails. -/
 def scalar (s : Formula V Unit → List (Formula V Unit)) (φ : Formula V Unit) : Set (Set W) :=
-  {x | ∃ ψ ∈ parts φ, ∃ χ ∈ s ψ, den M φ ⊆ den M ψ ∧ x = den M (K () ∼χ)}
+  {x | ∃ ψ ∈ parts φ, ∃ χ ∈ s ψ, M.truthSet φ ⊆ M.truthSet ψ ∧ x = M.truthSet (K () ∼χ)}
 
 /-- (XV) and (XVII): the context after asserting `φ` in the context `c`, which adds that the
 speaker knows `φ`, then the clausal and then the scalar implicatures that fit. -/
 def update (s : Formula V Unit → List (Formula V Unit)) (c : Set (Set W)) (φ : Formula V Unit) :
     Set (Set W) :=
-  (insert (den M (K () φ)) c ∪! clausal M φ) ∪! scalar M s φ
+  (insert (M.truthSet (K () φ)) c ∪! clausal M φ) ∪! scalar M s φ
 
 theorem forall_mem_clausal {q : Set W → Prop} : (∀ x ∈ clausal M φ, q x) ↔
-    ∀ ψ ∈ parts φ, ¬ den M φ ⊆ den M ψ → ¬ den M φ ⊆ den M ∼ψ →
-      q (den M (P () ψ)) ∧ q (den M (P () ∼ψ)) :=
+    ∀ ψ ∈ parts φ, ¬ M.truthSet φ ⊆ M.truthSet ψ → ¬ M.truthSet φ ⊆ M.truthSet ∼ψ →
+      q (M.truthSet (P () ψ)) ∧ q (M.truthSet (P () ∼ψ)) :=
   ⟨fun h ψ hψ h₁ h₂ ↦ ⟨h _ ⟨ψ, hψ, h₁, h₂, .inl rfl⟩, h _ ⟨ψ, hψ, h₁, h₂, .inr rfl⟩⟩,
     fun h _ ⟨ψ, hψ, h₁, h₂, hx⟩ ↦ hx.elim (fun hx ↦ hx ▸ (h ψ hψ h₁ h₂).1)
       fun hx ↦ hx ▸ (h ψ hψ h₁ h₂).2⟩
 
 theorem forall_mem_scalar {q : Set W → Prop} :
-    (∀ x ∈ scalar M s φ, q x) ↔ ∀ ψ ∈ parts φ, ∀ χ ∈ s ψ, den M φ ⊆ den M ψ → q (den M (K () ∼χ)) :=
+    (∀ x ∈ scalar M s φ, q x) ↔
+      ∀ ψ ∈ parts φ, ∀ χ ∈ s ψ, M.truthSet φ ⊆ M.truthSet ψ → q (M.truthSet (K () ∼χ)) :=
   ⟨fun h ψ hψ χ hχ hφ ↦ h _ ⟨ψ, hψ, χ, hχ, hφ, rfl⟩, fun h _ ⟨ψ, hψ, χ, hχ, hφ, hx⟩ ↦
     hx ▸ h ψ hψ χ hχ hφ⟩
 
 theorem finite_clausal : (clausal M φ).Finite :=
-  (((parts φ).finite_toSet.image fun ψ ↦ den M (P () ψ)).union
-    ((parts φ).finite_toSet.image fun ψ ↦ den M (P () ∼ψ))).subset fun _ ⟨ψ, hψ, _, _, hx⟩ ↦
+  (((parts φ).finite_toSet.image fun ψ ↦ M.truthSet (P () ψ)).union
+    ((parts φ).finite_toSet.image fun ψ ↦ M.truthSet (P () ∼ψ))).subset fun _ ⟨ψ, hψ, _, _, hx⟩ ↦
       hx.elim (fun hx ↦ .inl ⟨ψ, hψ, hx.symm⟩) fun hx ↦ .inr ⟨ψ, hψ, hx.symm⟩
 
 theorem finite_scalar : (scalar M s φ).Finite :=
   (((parts φ).finite_toSet.biUnion fun ψ _ ↦ (s ψ).finite_toSet).image
-    fun χ ↦ den M (K () ∼χ)).subset fun _ ⟨ψ, hψ, χ, hχ, _, hx⟩ ↦
+    fun χ ↦ M.truthSet (K () ∼χ)).subset fun _ ⟨ψ, hψ, χ, hχ, _, hx⟩ ↦
       ⟨χ, mem_iUnion₂.2 ⟨ψ, hψ, hχ⟩, hx.symm⟩
 
-theorem update_eq (h : Con (insert (den M (K () φ)) c ∪ clausal M φ ∪ scalar M s φ)) :
-    update M s c φ = insert (den M (K () φ)) c ∪ clausal M φ ∪ scalar M s φ := by
+theorem update_eq (h : Con (insert (M.truthSet (K () φ)) c ∪ clausal M φ ∪ scalar M s φ)) :
+    update M s c φ = insert (M.truthSet (K () φ)) c ∪ clausal M φ ∪ scalar M s φ := by
   rw [update, incr_eq_union (h.mono subset_union_left), incr_eq_union h]
 
 /-- (X): the context after asserting `φ` is consistent exactly when the context is consistent with
 the speaker's knowing `φ`, whatever the implicatures of `φ`. -/
-theorem con_update_iff : Con (update M s c φ) ↔ Con (insert (den M (K () φ)) c) := by
+theorem con_update_iff : Con (update M s c φ) ↔ Con (insert (M.truthSet (K () φ)) c) := by
   rw [update, con_incr_iff (finite_scalar M), con_incr_iff (finite_clausal M)]
 
-theorem disjoint_den_P_den_K_neg (χ : Formula V Unit) :
-    Disjoint (den M (P () χ)) (den M (K () ∼χ)) :=
+theorem disjoint_truthSet_P_truthSet_K_neg (χ : Formula V Unit) :
+    Disjoint (M.truthSet (P () χ)) (M.truthSet (K () ∼χ)) :=
   disjoint_left.2 fun _ ⟨v, hv, hχ⟩ hK ↦ hK v hv hχ
 
-theorem disjoint_den_K_den_K_neg (χ : Formula V Unit) :
-    Disjoint (den M (K () χ)) (den M (K () ∼χ)) :=
-  disjoint_left.2 fun w h hK ↦ hK w ((M.epi_refl ()).refl w) (h w ((M.epi_refl ()).refl w))
+theorem disjoint_truthSet_K_truthSet_K_neg (χ : Formula V Unit) :
+    Disjoint (M.truthSet (K () χ)) (M.truthSet (K () ∼χ)) :=
+  disjoint_left.2 fun _ h hK ↦ box_T hK (box_T h)
 
-theorem con_clausal {w : W} (hc : ∀ x ∈ c, w ∈ x) (hK : w ∈ den M (K () φ))
-    (hcl : ∀ x ∈ clausal M φ, w ∈ x) : Con (insert (den M (K () φ)) c ∪ clausal M φ) :=
+theorem con_clausal {w : W} (hc : ∀ x ∈ c, w ∈ x) (hK : w ∈ M.truthSet (K () φ))
+    (hcl : ∀ x ∈ clausal M φ, w ∈ x) : Con (insert (M.truthSet (K () φ)) c ∪ clausal M φ) :=
   con_of_forall_mem fun x hx ↦ by
     rcases hx with (rfl | hx) | hx
     exacts [hK, hc x hx, hcl x hx]
 
-theorem con_scalar {w : W} (hc : ∀ x ∈ c, w ∈ x) (hK : w ∈ den M (K () φ))
+theorem con_scalar {w : W} (hc : ∀ x ∈ c, w ∈ x) (hK : w ∈ M.truthSet (K () φ))
     (hcl : ∀ x ∈ clausal M φ, w ∈ x) (hsc : ∀ x ∈ scalar M s φ, w ∈ x) :
-    Con (insert (den M (K () φ)) c ∪ clausal M φ ∪ scalar M s φ) :=
+    Con (insert (M.truthSet (K () φ)) c ∪ clausal M φ ∪ scalar M s φ) :=
   con_of_forall_mem fun x hx ↦ by
     rcases hx with ((rfl | hx) | hx) | hx
     exacts [hK, hc x hx, hcl x hx, hsc x hx]
 
 /-- (XVII) and p. 136: a scalar implicature that the speaker knows not `χ` is cancelled when a
 clausal implicature that the speaker leaves `χ` possible is added before it. -/
-theorem K_neg_notMem_update (hcon : Con (insert (den M (K () φ)) c ∪ clausal M φ))
-    (hP : den M (P () χ) ∈ clausal M φ) : den M (K () ∼χ) ∉ update M s c φ := by
+theorem K_neg_notMem_update (hcon : Con (insert (M.truthSet (K () φ)) c ∪ clausal M φ))
+    (hP : M.truthSet (P () χ) ∈ clausal M φ) : M.truthSet (K () ∼χ) ∉ update M s c φ := by
   rw [update, incr_eq_union hcon]
-  exact notMem_incr_of_disjoint hcon (.inr hP) (disjoint_den_P_den_K_neg M χ)
+  exact notMem_incr_of_disjoint hcon (.inr hP) (disjoint_truthSet_P_truthSet_K_neg M χ)
 
 -- p. 137: a scalar implicature that the speaker knows not `χ` is cancelled in a context to which
 -- the speaker's knowing `χ` belongs
-theorem K_neg_notMem_update_of_mem (hcon : Con (insert (den M (K () φ)) c))
-    (hc : den M (K () χ) ∈ c) : den M (K () ∼χ) ∉ update M s c φ :=
+theorem K_neg_notMem_update_of_mem (hcon : Con (insert (M.truthSet (K () φ)) c))
+    (hc : M.truthSet (K () χ) ∈ c) : M.truthSet (K () ∼χ) ∉ update M s c φ :=
   notMem_incr_of_disjoint ((con_incr_iff (finite_clausal M)).2 hcon) (subset_incr (.inr hc))
-    (disjoint_den_K_den_K_neg M χ)
+    (disjoint_truthSet_K_truthSet_K_neg M χ)
 
 -- (25) and (26): asserting *φ but I do not know that φ* commits the speaker to knowing it, which
 -- is necessarily false, Hintikka's solution to Moore's problem
-theorem den_K_moore (φ : Formula V Unit) : den M (K () (φ ⋏ ∼K () φ)) = ∅ :=
-  eq_empty_iff_forall_notMem.2 fun w h ↦
-    (h w ((M.epi_refl ()).refl w)).2 fun v hv ↦ (h v hv).1
+theorem truthSet_K_moore (φ : Formula V Unit) : M.truthSet (K () (φ ⋏ ∼K () φ)) = ∅ :=
+  eq_empty_iff_forall_notMem.2 fun w ↦
+    (ModelSystem.ofModel M).K_moore_not_mem () φ (ModelSystem.mem_ofModel M w)
 
 -- p. 138: knowing a disjunction and that not both disjuncts hold is knowing that exactly one does
-theorem notMem_den_K_neg_xor {a b : Formula V Unit} {w : W} (h₁ : w ∈ den M (K () (a ⋎ b)))
-    (h₂ : w ∈ den M (K () ∼(a ⋏ b))) : w ∉ den M (K () ∼((a ⋎ b) ⋏ ∼(a ⋏ b))) :=
-  fun h ↦ h w ((M.epi_refl ()).refl w)
-    ⟨h₁ w ((M.epi_refl ()).refl w), h₂ w ((M.epi_refl ()).refl w)⟩
+theorem notMem_truthSet_K_neg_xor {a b : Formula V Unit} {w : W}
+    (h₁ : w ∈ M.truthSet (K () (a ⋎ b))) (h₂ : w ∈ M.truthSet (K () ∼(a ⋏ b))) :
+    w ∉ M.truthSet (K () ∼((a ⋎ b) ⋏ ∼(a ⋏ b))) :=
+  fun h ↦ box_T h ⟨box_T h₁, box_T h₂⟩
 
 /-! ### Disjunctions of a sentence with one it entails -/
 
 /-- (52), the constraint of [hurford-1974]: two sentences are joined by *or* only if neither
 entails the other. -/
 def HurfordAcceptable (φ ψ : Formula V Unit) : Prop :=
-  ¬ den M φ ⊆ den M ψ ∧ ¬ den M ψ ⊆ den M φ
+  ¬ M.truthSet φ ⊆ M.truthSet ψ ∧ ¬ M.truthSet ψ ⊆ M.truthSet φ
 
 /-- (66): two sentences are joined by *or* only if, where one entails the other, the entailed
 sentence has the scalar implicature that the speaker knows the entailing one false. -/
 def OrAcceptable (s : Formula V Unit → List (Formula V Unit)) (φ ψ : Formula V Unit) : Prop :=
-  (den M φ ⊆ den M ψ → den M (K () ∼φ) ∈ scalar M s ψ) ∧
-    (den M ψ ⊆ den M φ → den M (K () ∼ψ) ∈ scalar M s φ)
+  (M.truthSet φ ⊆ M.truthSet ψ → M.truthSet (K () ∼φ) ∈ scalar M s ψ) ∧
+    (M.truthSet ψ ⊆ M.truthSet φ → M.truthSet (K () ∼ψ) ∈ scalar M s φ)
 
 theorem HurfordAcceptable.orAcceptable {ψ : Formula V Unit} (h : HurfordAcceptable M φ ψ) :
     OrAcceptable M s φ ψ :=
@@ -298,12 +299,12 @@ abbrev info (adm : Finset (Bool × Bool)) : Model (Fin 2) Unit (World adm) where
   dox_le_epi _ _ h := h
 
 instance (adm : Finset (Bool × Bool)) (φ : Formula (Fin 2) Unit) :
-    DecidablePred (· ∈ den (info adm) φ) :=
+    DecidablePred (· ∈ (info adm).truthSet φ) :=
   fun w ↦ (info adm).decSat φ w
 
 instance (adm : Finset (Bool × Bool)) (φ ψ : Formula (Fin 2) Unit) :
-    Decidable (den (info adm) φ ⊆ den (info adm) ψ) :=
-  inferInstanceAs (Decidable (∀ w, w ∈ den (info adm) φ → w ∈ den (info adm) ψ))
+    Decidable ((info adm).truthSet φ ⊆ (info adm).truthSet ψ) :=
+  inferInstanceAs (Decidable (∀ w, w ∈ (info adm).truthSet φ → w ∈ (info adm).truthSet ψ))
 
 /-- The scale `⟨and, or⟩` (p. 59): the stronger alternative of a disjunction is the conjunction. -/
 def andOr : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)
@@ -335,9 +336,9 @@ def allToSome : Finset (Bool × Bool) := Finset.univ.filter fun v ↦ v.2 = true
 -- them did it* does not, its clausal implicature that the speaker leaves (20) possible excluding
 -- the scalar one
 theorem exclusive :
-    den (info .univ) (𝐚 ⋎ 𝐛) = den (info .univ) (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)) ∧
-      den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛) ∧
-      den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∉ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)) := by
+    (info .univ).truthSet (𝐚 ⋎ 𝐛) = (info .univ).truthSet (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)) ∧
+      (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛) ∧
+      (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∉ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)) := by
   set M := info .univ
   -- the speaker knows that exactly one of them did it
   let w : World .univ := ⟨((true, false), {(true, false), (false, true)}), by decide⟩
@@ -353,12 +354,13 @@ theorem exclusive :
 -- (XVII), p. 132: the order is not itself explained, but it matters, for added before the
 -- clausal implicatures the scalar implicature of (19) would survive
 theorem K_neg_mem_of_scalar_first :
-    den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∈
-      (insert (den (info .univ) (K () (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)))) ∅ ∪! scalar (info .univ) andOr
+    (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∈
+      (insert ((info .univ).truthSet (K () (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)))) ∅ ∪! scalar (info .univ) andOr
         (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛))) ∪! clausal (info .univ) (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)) := by
   set M := info .univ
   let w : World .univ := ⟨((true, false), {(true, false), (false, true)}), by decide⟩
-  have hcon : Con (insert (den M (K () (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)))) ∅ ∪ scalar M andOr (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛))) :=
+  have hcon : Con (insert (M.truthSet (K () (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛)))) ∅ ∪
+      scalar M andOr (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛))) :=
     con_of_forall_mem (w := w) fun x hx ↦ by
       rcases hx with (rfl | hx) | hx
       · decide
@@ -371,8 +373,8 @@ theorem K_neg_mem_of_scalar_first :
 has the stronger alternatives *and* and *xor*, asserting it adds neither scalar implicature, each
 being inconsistent with the other and the speaker's knowing the disjunction. -/
 theorem inclusive :
-    den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∉ update (info .univ) andXorOr ∅ (𝐚 ⋎ 𝐛) ∧
-      den (info .univ) (K () ∼((𝐚 ⋎ 𝐛) ⋏ ∼(𝐚 ⋏ 𝐛))) ∉
+    (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∉ update (info .univ) andXorOr ∅ (𝐚 ⋎ 𝐛) ∧
+      (info .univ).truthSet (K () ∼((𝐚 ⋎ 𝐛) ⋏ ∼(𝐚 ⋏ 𝐛))) ∉
         update (info .univ) andXorOr ∅ (𝐚 ⋎ 𝐛) := by
   set M := info .univ
   -- the speaker knows that exactly one of them did it
@@ -381,16 +383,17 @@ theorem inclusive :
   let w' : World .univ := ⟨((true, true), {(true, false), (false, true), (true, true)}), by decide⟩
   -- the speaker knows that both did it
   let u : World .univ := ⟨((true, true), {(true, true)}), by decide⟩
-  have hall : ∀ x ∈ insert (den M (K () (𝐚 ⋎ 𝐛))) ∅ ∪ clausal M (𝐚 ⋎ 𝐛), w' ∈ x := fun x hx ↦ by
+  have hall : ∀ x ∈ insert (M.truthSet (K () (𝐚 ⋎ 𝐛))) ∅ ∪ clausal M (𝐚 ⋎ 𝐛), w' ∈ x := by
+    intro x hx
     rcases hx with (rfl | hx) | hx
     · decide
     · exact hx.elim
     · revert x hx; exact (forall_mem_clausal M).2 (by decide)
-  have hK : den M (K () (𝐚 ⋎ 𝐛)) ∈ insert (den M (K () (𝐚 ⋎ 𝐛))) ∅ ∪ clausal M (𝐚 ⋎ 𝐛) :=
+  have hK : M.truthSet (K () (𝐚 ⋎ 𝐛)) ∈ insert (M.truthSet (K () (𝐚 ⋎ 𝐛))) ∅ ∪ clausal M (𝐚 ⋎ 𝐛) :=
     .inl (.inl rfl)
-  have hand : den M (K () ∼(𝐚 ⋏ 𝐛)) ∈ scalar M andXorOr (𝐚 ⋎ 𝐛) :=
+  have hand : M.truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∈ scalar M andXorOr (𝐚 ⋎ 𝐛) :=
     ⟨𝐚 ⋎ 𝐛, by decide, 𝐚 ⋏ 𝐛, .head _, subset_rfl, rfl⟩
-  have hxor : den M (K () ∼((𝐚 ⋎ 𝐛) ⋏ ∼(𝐚 ⋏ 𝐛))) ∈ scalar M andXorOr (𝐚 ⋎ 𝐛) :=
+  have hxor : M.truthSet (K () ∼((𝐚 ⋎ 𝐛) ⋏ ∼(𝐚 ⋏ 𝐛))) ∈ scalar M andXorOr (𝐚 ⋎ 𝐛) :=
     ⟨𝐚 ⋎ 𝐛, by decide, (𝐚 ⋎ 𝐛) ⋏ ∼(𝐚 ⋏ 𝐛), .tail _ (.head _), subset_rfl, rfl⟩
   rw [update, incr_eq_union (con_of_forall_mem hall)]
   refine ⟨notMem_incr (notMem_of_forall_mem hall (by decide))
@@ -398,19 +401,19 @@ theorem inclusive :
     notMem_incr (notMem_of_forall_mem hall (by decide))
       (pair_subset (.inl hK) (.inr hand)) (con_of_forall_mem (w := w) ?_) ?_⟩
   · rintro x (rfl | rfl) <;> decide
-  · exact fun ⟨v, hv⟩ ↦ notMem_den_K_neg_xor M (hv _ (.inr (.inl rfl))) (hv _ (.inl rfl))
+  · exact fun ⟨v, hv⟩ ↦ notMem_truthSet_K_neg_xor M (hv _ (.inr (.inl rfl))) (hv _ (.inl rfl))
       (hv _ (.inr (.inr rfl)))
   · rintro x (rfl | rfl) <;> decide
-  · exact fun ⟨v, hv⟩ ↦ notMem_den_K_neg_xor M (hv _ (.inr (.inl rfl))) (hv _ (.inr (.inr rfl)))
-      (hv _ (.inl rfl))
+  · exact fun ⟨v, hv⟩ ↦ notMem_truthSet_K_neg_xor M (hv _ (.inr (.inl rfl)))
+      (hv _ (.inr (.inr rfl))) (hv _ (.inl rfl))
 
 -- (21)-(23): *some of the students were there* implicates that the speaker knows *not all of
 -- them were*, and *some, if not all, of the students were there* does not, its clausal
 -- implicature that the speaker leaves (23) possible excluding the scalar one
 theorem notAll :
-    den (info allToSome) 𝐚 = den (info allToSome) (∼𝐛 ⟹ 𝐚) ∧
-      den (info allToSome) (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ 𝐚 ∧
-      den (info allToSome) (K () ∼𝐛) ∉ update (info allToSome) allSome ∅ (∼𝐛 ⟹ 𝐚) := by
+    (info allToSome).truthSet 𝐚 = (info allToSome).truthSet (∼𝐛 ⟹ 𝐚) ∧
+      (info allToSome).truthSet (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ 𝐚 ∧
+      (info allToSome).truthSet (K () ∼𝐛) ∉ update (info allToSome) allSome ∅ (∼𝐛 ⟹ 𝐚) := by
   set M := info allToSome
   -- the speaker knows that some but not all were there
   let w : World allToSome := ⟨((true, false), {(true, false)}), by decide⟩
@@ -426,8 +429,8 @@ theorem notAll :
 -- (27): after *all of the cats talk*, *some of the cats talk* does not implicate that the speaker
 -- knows *not all of them do*
 theorem not_notAll_of_all :
-    den (info allToSome) (K () ∼𝐛) ∉
-      update (info allToSome) allSome {den (info allToSome) (K () 𝐛)} 𝐚 :=
+    (info allToSome).truthSet (K () ∼𝐛) ∉
+      update (info allToSome) allSome {(info allToSome).truthSet (K () 𝐛)} 𝐚 :=
   K_neg_notMem_update_of_mem _ (con_of_forall_mem
     (w := (⟨((true, true), {(true, true)}), by decide⟩ : World allToSome))
     (by rintro x (rfl | rfl) <;> decide)) rfl
@@ -436,16 +439,16 @@ theorem not_notAll_of_all :
 or *not all* exactly when its update adds the scalar implicature. -/
 theorem rows_reading :
     (Examples.reading Examples.ex_18 .notBoth = some .acceptable ↔
-        den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛)) ∧
+        (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛)) ∧
       (Examples.reading Examples.ex_19 .notBoth = some .acceptable ↔
-        den (info .univ) (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛))) ∧
+        (info .univ).truthSet (K () ∼(𝐚 ⋏ 𝐛)) ∈ update (info .univ) andOr ∅ (𝐚 ⋎ 𝐛 ⋎ (𝐚 ⋏ 𝐛))) ∧
       (Examples.reading Examples.ex_21 .notAll = some .acceptable ↔
-        den (info allToSome) (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ 𝐚) ∧
+        (info allToSome).truthSet (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ 𝐚) ∧
       (Examples.reading Examples.ex_22 .notAll = some .acceptable ↔
-        den (info allToSome) (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ (∼𝐛 ⟹ 𝐚)) ∧
+        (info allToSome).truthSet (K () ∼𝐛) ∈ update (info allToSome) allSome ∅ (∼𝐛 ⟹ 𝐚)) ∧
       (Examples.reading Examples.ex_27_3 .notAll = some .acceptable ↔
-        den (info allToSome) (K () ∼𝐛) ∈
-          update (info allToSome) allSome {den (info allToSome) (K () 𝐛)} 𝐚) :=
+        (info allToSome).truthSet (K () ∼𝐛) ∈
+          update (info allToSome) allSome {(info allToSome).truthSet (K () 𝐛)} 𝐚) :=
   ⟨iff_of_true (by decide) exclusive.2.1, iff_of_false (by decide) exclusive.2.2,
     iff_of_true (by decide) notAll.2.1, iff_of_false (by decide) notAll.2.2,
     iff_of_false (by decide) not_notAll_of_all⟩

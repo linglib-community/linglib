@@ -30,6 +30,8 @@ preserves meets and possibility joins, and both compose as relations do.
 * `ModalLogic.diamond_le_diamond_iff`, `ModalLogic.box_le_box_iff`: possibility is monotone and
   necessity antitone in the relation, and both reflect inclusion.
 * `ModalLogic.dependsOn_box_iff`: necessity at a world depends on exactly the worlds it accesses.
+* `ModalLogic.box_iff_of_comp_subset`, `ModalLogic.diamond_iff_of_comp_subset`: points related by
+  a bisimulation agree on the necessity and the possibility of propositions it respects.
 * `ModalLogic.box_transGen_iff`: necessity along the transitive closure is iterated necessity.
 
 ## Implementation notes
@@ -269,6 +271,43 @@ theorem diamond_inf_diamond_diamond_le {T : SetRel α β} {U : SetRel α α} {V 
   fun _ ⟨⟨b, hb, hq⟩, a', ha, b', hb', hp⟩ ↦ ⟨b, hb, hq, b', h ⟨a', ⟨_, hb, ha⟩, hb'⟩, hp⟩
 
 end Comp
+
+/-! ### Transfer along a simulation
+
+Relations `Z` and `Z'` carry necessity along `R` to necessity along `R'` when every step along
+`R'` from a `Z`-related point is matched by a step along `R`, and carry possibility when every step
+along `R` is matched by a step along `R'`. The two conditions are the back and forth conditions of
+a bisimulation. -/
+
+section Simulation
+
+variable {α β α' β' : Type*} {R : SetRel α β} {R' : SetRel α' β'} {Z : SetRel α α'}
+  {Z' : SetRel β β'} {p : β → Prop} {p' : β' → Prop} {w : α} {w' : α'}
+
+theorem box_of_comp_subset (back : Z ○ R' ⊆ R ○ Z') (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → p v → p' v')
+    (hw : w ~[Z] w') (h : □[R] p w) : □[R'] p' w' := fun v' hv' ↦
+  let ⟨v, hv, hvv'⟩ := back (a := (w, v')) ⟨w', hw, hv'⟩
+  hp hvv' (h v hv)
+
+theorem diamond_of_inv_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv)
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → p v → p' v') (hw : w ~[Z] w') (h : ◇[R] p w) : ◇[R'] p' w' :=
+  let ⟨v, hv, hpv⟩ := h
+  let ⟨v', hv', hvv'⟩ := forth (a := (w', v)) ⟨w, hw, hv⟩
+  ⟨v', hv', hp hvv' hpv⟩
+
+/-- Points related by a bisimulation agree on the necessity of propositions it respects. -/
+theorem box_iff_of_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv) (back : Z ○ R' ⊆ R ○ Z')
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → (p v ↔ p' v')) (hw : w ~[Z] w') : □[R] p w ↔ □[R'] p' w' :=
+  ⟨box_of_comp_subset back (fun _ _ h ↦ (hp h).1) hw,
+    box_of_comp_subset (Z := Z.inv) (Z' := Z'.inv) forth (fun _ _ h ↦ (hp h).2) hw⟩
+
+/-- Points related by a bisimulation agree on the possibility of propositions it respects. -/
+theorem diamond_iff_of_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv) (back : Z ○ R' ⊆ R ○ Z')
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → (p v ↔ p' v')) (hw : w ~[Z] w') : ◇[R] p w ↔ ◇[R'] p' w' :=
+  ⟨diamond_of_inv_comp_subset forth (fun _ _ h ↦ (hp h).1) hw,
+    diamond_of_inv_comp_subset (Z := Z.inv) (Z' := Z'.inv) back (fun _ _ h ↦ (hp h).2) hw⟩
+
+end Simulation
 
 variable {W : Type*} (R : SetRel W W)
 

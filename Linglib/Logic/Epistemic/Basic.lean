@@ -1,7 +1,11 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
-public import Linglib.Logic.Modal.Basic
-public import Mathlib.Data.Fintype.Option
+public import Linglib.Logic.Modal.Definability
 
 /-!
 # The language of knowledge and belief
@@ -11,16 +15,29 @@ agent knows and believes and their duals, and its possible-worlds semantics. A m
 agent, an epistemic and a doxastic alternativeness relation, the doxastic alternatives among the
 epistemic ones, and knowing and believing are necessity along them, the box `ModalLogic.Box`.
 
+The *theory* of a world is the set of formulas true at it, and the *truth set* of a formula is the
+set of worlds at which it is true. A relation between the worlds of two models is a *bisimulation*
+when related worlds satisfy the same atomic sentences and each alternative of one is related to an
+alternative of the other. Worlds related by a bisimulation satisfy the same formulas. A model is
+related in this way to the model that places a new world before one of its worlds, so the old
+worlds satisfy there what they satisfied.
+
 ## Main definitions
 
 * `EpistemicLogic.Formula`: the formulas in atoms `V` with agents `A`.
 * `EpistemicLogic.Model`: a model with reflexive epistemic and serial doxastic alternativeness.
 * `EpistemicLogic.Model.Sat`: satisfaction of a formula at a world.
+* `EpistemicLogic.Model.theory`, `EpistemicLogic.Model.truthSet`: the formulas true at a world and
+  the worlds at which a formula is true.
+* `EpistemicLogic.Model.IsBisimulation`: a bisimulation between two models.
 * `EpistemicLogic.Model.withPredecessor`: a model with a new world placed before a given one.
 
 ## Main results
 
-* `EpistemicLogic.Model.sat_withPredecessor`: the old worlds satisfy what they satisfied.
+* `EpistemicLogic.Model.IsBisimulation.sat_iff`: worlds related by a bisimulation satisfy the same
+  formulas.
+* `EpistemicLogic.Model.isBisimulation_withPredecessor`: a model is bisimilar to its extension by
+  a predecessor, along the inclusion of its worlds.
 
 ## Implementation notes
 
@@ -28,10 +45,16 @@ The frame conditions every model shares are fields. Transitivity, the condition 
 for his (C.KK*) and (C.BB*), is left to `SetRel.IsTrans` instances, so that a result which does
 not need it is stated without it.
 
+The forth and back conditions of a bisimulation `Z` are the inclusions `Z.inv ○ R ⊆ R' ○ Z.inv`
+and `Z ○ R' ⊆ R ○ Z` between composites of relations, as the frame conditions that modal axioms
+define are stated. A bounded morphism is the case in which `Z` is the graph of a function, and a
+generated submodel the case of an inclusion.
+
 ## References
 
 * [hintikka-1962]
-* [blackburn-derijke-venema-2001] — generated submodels
+* [blackburn-derijke-venema-2001]
+* [chellas-1980]
 -/
 
 @[expose] public section
@@ -100,7 +123,11 @@ structure Model (V A W : Type*) where
 
 namespace Model
 
-variable {W : Type*} (M : Model V A W)
+variable {W W' : Type*} (M : Model V A W)
+
+instance (a : A) : (M.epi a).IsRefl := M.epi_refl a
+
+instance (a : A) : IsSerial (M.dox a) := M.dox_serial a
 
 /-- Satisfaction: the epistemic operators are `box` and `diamond` over the agent's
 alternativeness. -/
@@ -114,8 +141,17 @@ def Sat : Formula V A → W → Prop
   | .B a p, w => □[M.dox a] (Sat p) w
   | .C a p, w => ◇[M.dox a] (Sat p) w
 
-/-- The formulas true at a world. -/
-def truthSet (w : W) : Set (Formula V A) := {p | M.Sat p w}
+/-- The theory of a world, the formulas true at it. -/
+def theory (w : W) : Set (Formula V A) := {p | M.Sat p w}
+
+/-- The truth set of a formula, the worlds at which it is true: the proposition it expresses. -/
+def truthSet (p : Formula V A) : Set W := {w | M.Sat p w}
+
+variable {M} in
+@[simp] theorem mem_theory {p : Formula V A} {w : W} : p ∈ M.theory w ↔ M.Sat p w := .rfl
+
+variable {M} in
+@[simp] theorem mem_truthSet {p : Formula V A} {w : W} : w ∈ M.truthSet p ↔ M.Sat p w := .rfl
 
 /-! ### Decidability over finitely many worlds -/
 
@@ -137,9 +173,46 @@ def decSat : ∀ (p : Formula V A) (w : W), Decidable (M.Sat p w)
 
 instance (p : Formula V A) (w : W) : Decidable (M.Sat p w) := M.decSat p w
 
-instance (p : Formula V A) (w : W) : Decidable (p ∈ M.truthSet w) := M.decSat p w
+instance (p : Formula V A) (w : W) : Decidable (p ∈ M.theory w) := M.decSat p w
 
 end Decidable
+
+/-! ### Bisimulation -/
+
+/-- A relation between the worlds of two models is a *bisimulation* when related worlds satisfy
+the same atomic sentences and each epistemic or doxastic alternative of one is related to an
+alternative of the other. -/
+structure IsBisimulation (M : Model V A W) (M' : Model V A W') (Z : SetRel W W') : Prop where
+  /-- Related worlds satisfy the same atomic sentences. -/
+  val_iff : ∀ ⦃w w'⦄, w ~[Z] w' → ∀ v, M.val v w ↔ M'.val v w'
+  /-- Each epistemic alternative of the first of two related worlds is related to one of the
+  second. -/
+  epi_forth : ∀ a, Z.inv ○ M.epi a ⊆ M'.epi a ○ Z.inv
+  /-- Each epistemic alternative of the second of two related worlds has one of the first related
+  to it. -/
+  epi_back : ∀ a, Z ○ M'.epi a ⊆ M.epi a ○ Z
+  /-- Each doxastic alternative of the first of two related worlds is related to one of the
+  second. -/
+  dox_forth : ∀ a, Z.inv ○ M.dox a ⊆ M'.dox a ○ Z.inv
+  /-- Each doxastic alternative of the second of two related worlds has one of the first related
+  to it. -/
+  dox_back : ∀ a, Z ○ M'.dox a ⊆ M.dox a ○ Z
+
+variable {M} in
+/-- Worlds related by a bisimulation satisfy the same formulas. -/
+theorem IsBisimulation.sat_iff {M' : Model V A W'} {Z : SetRel W W'} (h : M.IsBisimulation M' Z)
+    (p : Formula V A) {w : W} {w' : W'} (hw : w ~[Z] w') : M.Sat p w ↔ M'.Sat p w' := by
+  induction p generalizing w w' with
+  | atom v => exact h.val_iff hw v
+  | neg p ih => exact not_congr (ih hw)
+  | and p q ihp ihq => exact and_congr (ihp hw) (ihq hw)
+  | or p q ihp ihq => exact or_congr (ihp hw) (ihq hw)
+  | K a p ih => exact box_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) (fun _ _ h ↦ ih h) hw
+  | P a p ih =>
+    exact diamond_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) (fun _ _ h ↦ ih h) hw
+  | B a p ih => exact box_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) (fun _ _ h ↦ ih h) hw
+  | C a p ih =>
+    exact diamond_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) (fun _ _ h ↦ ih h) hw
 
 /-! ### A world before a world
 
@@ -186,21 +259,28 @@ instance [∀ a, (M.dox a).IsTrans] (a : A) : ((M.withPredecessor w₀).dox a).I
     Or.inr (Or.elim hxy (fun h ↦ h ▸ hyz) fun h ↦ (M.dox a).trans h hyz), False.elim hxy,
     False.elim hxy, False.elim hyz, (M.dox a).trans hxy hyz]⟩
 
+/-- A model is bisimilar to its extension by a predecessor, along the inclusion of its worlds. -/
+theorem isBisimulation_withPredecessor :
+    M.IsBisimulation (M.withPredecessor w₀) (Function.graph some) where
+  val_iff := by rintro w _ rfl v; exact .rfl
+  epi_forth a := by
+    rintro ⟨x, v⟩ ⟨w, hw, hwv⟩
+    obtain rfl : some w = x := hw
+    exact ⟨some v, hwv, rfl⟩
+  epi_back a := by
+    rintro ⟨w, _ | v⟩ ⟨_, rfl, h⟩
+    exacts [h.elim, ⟨v, h, rfl⟩]
+  dox_forth a := by
+    rintro ⟨x, v⟩ ⟨w, hw, hwv⟩
+    obtain rfl : some w = x := hw
+    exact ⟨some v, hwv, rfl⟩
+  dox_back a := by
+    rintro ⟨w, _ | v⟩ ⟨_, rfl, h⟩
+    exacts [h.elim, ⟨v, h, rfl⟩]
+
 theorem sat_withPredecessor (p : Formula V A) (w : W) :
-    (M.withPredecessor w₀).Sat p (some w) ↔ M.Sat p w := by
-  induction p generalizing w with
-  | atom v => rfl
-  | neg p ih => exact not_congr (ih w)
-  | and p q ihp ihq => exact and_congr (ihp w) (ihq w)
-  | or p q ihp ihq => exact or_congr (ihp w) (ihq w)
-  | K a p ih | B a p ih =>
-    exact ⟨fun h v hv ↦ (ih v).1 (h (some v) hv), fun h ↦ fun
-      | some v, hv => (ih v).2 (h v hv)
-      | none, hv => False.elim hv⟩
-  | P a p ih | C a p ih =>
-    exact ⟨fun
-      | ⟨some v, hv, hp⟩ => ⟨v, hv, (ih v).1 hp⟩
-      | ⟨none, hv, _⟩ => False.elim hv, fun ⟨v, hv, hp⟩ ↦ ⟨some v, hv, (ih v).2 hp⟩⟩
+    (M.withPredecessor w₀).Sat p (some w) ↔ M.Sat p w :=
+  ((M.isBisimulation_withPredecessor w₀).sat_iff p rfl).symm
 
 theorem sat_withPredecessor_none_neg_B {a : A} {p : Formula V A} (h : ¬ M.Sat p w₀) :
     (M.withPredecessor w₀).Sat (∼B a p) none :=
