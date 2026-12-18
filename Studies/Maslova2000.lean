@@ -15,9 +15,12 @@ reach it, and a law is stationary exactly when the languages leaving each type b
 entering it. A typology has a universal that gives every type a positive probability exactly when
 its types are strongly connected.
 
-The time interval is small, so that a language keeps its type over it with positive probability.
-Such a process has a universal exactly when some type is reached from every type, and the
-universal is then the law that the type of a language approaches whatever its initial type. A
+A type is accessible from another when a language of the second type is of the first with
+positive probability after some number of intervals. The time interval is small, so that a
+language keeps its type over it with positive probability.
+A typology has a universal exactly when some type is accessible from every type, and for such a
+process the universal is the law that the type of a language approaches whatever its initial
+type. A
 process that shifts every language at each step has a universal and its languages never forget
 their initial type; a process with a path from one type to another and none back has a universal
 that its languages approach from either type.
@@ -55,8 +58,6 @@ languages at its ancestral frequency.
 ## TODO
 
 * The tests that compare the distributions within genetic groupings and within areas.
-* A process with a type reached from every type has one stationary law whether or not it keeps
-  its types with positive probability.
 * The Feller–Arley process of the appendix, (A1) to (A9) and (A11) to (A12), and with it the
   variance estimates (4) to (6), Tables 1 to 3 and Figures 1 to 3.
 * The estimation of transition probabilities from genetic groupings of small time depth and from
@@ -125,19 +126,18 @@ theorem isIrreducible_iff_exists_isDistributionalUniversal [Nonempty T] [IsMarko
       hπ.measure_singleton_ne_zero (IsProbabilityMeasure.ne_zero π)⟩
   · exact isIrreducible_count_of_measure_singleton_ne_zero fun ν hνp hν ↦ hu ν hνp hν ▸ hpos
 
-theorem IsDistributionalUniversal.exists_forall_exists_pow_ne_zero [Nonempty T]
-    [IsMarkovKernel κ] (h : IsDistributionalUniversal κ π) : ∃ i, ∀ k, ∃ n, (κ ^ n) k {i} ≠ 0 :=
-  exists_forall_exists_pow_apply_singleton_ne_zero fun μ ν hμp hνp hμ hν ↦
+theorem IsDistributionalUniversal.exists_forall_accessible [Nonempty T] [IsMarkovKernel κ]
+    (h : IsDistributionalUniversal κ π) : ∃ i, ∀ k, κ.Accessible k i :=
+  Kernel.exists_forall_accessible fun μ ν hμp hνp hμ hν ↦
     (h.eq_of_invariant μ hμp hμ).trans (h.eq_of_invariant ν hνp hν).symm
 
--- a process that keeps each type with positive probability has a distributional universal
--- exactly when some type is reached from every type
-theorem exists_isDistributionalUniversal_iff [Nonempty T] [IsMarkovKernel κ]
-    (hκ : ∀ k, κ k {k} ≠ 0) :
-    (∃ π, IsDistributionalUniversal κ π) ↔ ∃ i, ∀ k, ∃ n, (κ ^ n) k {i} ≠ 0 := by
-  refine ⟨fun ⟨π, hπ⟩ ↦ hπ.exists_forall_exists_pow_ne_zero, fun ⟨i, hi⟩ ↦ ?_⟩
+/-- A typology has a distributional universal exactly when some type is accessible from every
+type. -/
+theorem exists_isDistributionalUniversal_iff [Nonempty T] [IsMarkovKernel κ] :
+    (∃ π, IsDistributionalUniversal κ π) ↔ ∃ i, ∀ k, κ.Accessible k i := by
+  refine ⟨fun ⟨π, hπ⟩ ↦ hπ.exists_forall_accessible, fun ⟨i, hi⟩ ↦ ?_⟩
   obtain ⟨π, hπp, hπ⟩ := exists_isProbabilityMeasure_invariant κ
-  exact ⟨π, hπp, hπ, fun ν _ hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero hπ (hκ i) hi⟩
+  exact ⟨π, hπp, hπ, fun ν _ hν ↦ hν.eq_of_forall_accessible hπ hi⟩
 
 /-- For a process that keeps each type with positive probability, the distributional universal is
 the law that the type of a language approaches whatever its initial type. -/
@@ -147,9 +147,10 @@ theorem isDistributionalUniversal_iff_tendsto [Nonempty T] [IsMarkovKernel κ] [
       ∀ k i, Tendsto (fun n ↦ ((κ ^ n) k).real {i}) atTop (𝓝 (π.real {i})) := by
   refine ⟨fun h k i ↦ ?_, fun h ↦ ?_⟩
   · have := h.isProbabilityMeasure
-    obtain ⟨b, hb⟩ := h.exists_forall_exists_pow_ne_zero
+    obtain ⟨b, hb⟩ := h.exists_forall_accessible
     simpa [Measure.dirac_bind (Kernel.measurable _)] using
-      h.invariant.tendsto_pow_comp_real_singleton_of_exists_pow (Measure.dirac k) (hκ b) hb i
+      h.invariant.tendsto_pow_comp_real_singleton_of_forall_accessible (Measure.dirac k) (hκ b)
+        hb i
   · obtain ⟨ν, hνp, hν⟩ := exists_isProbabilityMeasure_invariant κ
     obtain rfl := hν.eq_of_tendsto_pow_real_singleton h
     exact ⟨hνp, hν, fun μ _ hμ ↦ hμ.eq_of_tendsto_pow_real_singleton h⟩
@@ -170,28 +171,20 @@ theorem IsDistributionalUniversal.apply_eq_sum [DecidableEq T] {S : Type*} [Meas
   ext s
   simp
 
--- §2.3: when the finer typology keeps each type with positive probability, those sums are the
--- universal of the coarser typology
+-- §2.3: those sums are then the universal of the coarser typology
 theorem IsDistributionalUniversal.map [IsMarkovKernel κ] {S : Type*} [MeasurableSpace S]
     [Fintype S] [MeasurableSingletonClass S] {κS : Kernel S S} [IsMarkovKernel κS]
     {πS : Measure S} {g : S → T} (hg : ∀ s, κ (g s) = (κS s).map g) (hgs : g.Surjective)
-    (hκS : ∀ s, κS s {s} ≠ 0) (hS : IsDistributionalUniversal κS πS) :
-    IsDistributionalUniversal κ (πS.map g) := by
+    (hS : IsDistributionalUniversal κS πS) : IsDistributionalUniversal κ (πS.map g) := by
   have := hS.isProbabilityMeasure
   have hgm : Measurable g := measurable_of_countable g
   have : Nonempty S := nonempty_of_isProbabilityMeasure πS
-  obtain ⟨b, hb⟩ := hS.exists_forall_exists_pow_ne_zero
-  have hle (μ : Measure S) (s : S) : μ {s} ≤ μ.map g {g s} := by
-    rw [Measure.map_apply hgm (measurableSet_singleton _)]
-    exact measure_mono fun x hx ↦ congrArg g hx
+  obtain ⟨b, hb⟩ := hS.exists_forall_accessible
   have hinv := hS.invariant.map hgm hg
   refine ⟨(Measure.isProbabilityMeasure_map_iff hgm.aemeasurable).2 ‹_›, hinv, fun ν _ hν ↦
-    hν.eq_of_exists_pow_apply_singleton_ne_zero hinv (b := g b) ?_ fun t ↦ ?_⟩
-  · exact fun h0 ↦ hκS b (nonpos_iff_eq_zero.1 ((hle _ b).trans_eq (hg b ▸ h0)))
-  · obtain ⟨s, rfl⟩ := hgs t
-    obtain ⟨n, hn⟩ := hb s
-    exact ⟨n, fun h0 ↦ hn <| nonpos_iff_eq_zero.1 <|
-      (hle _ b).trans_eq (pow_apply_map hgm hg n s ▸ h0)⟩
+    hν.eq_of_forall_accessible hinv (b := g b) fun t ↦ ?_⟩
+  obtain ⟨s, rfl⟩ := hgs t
+  exact (hb s).map hgm hg
 
 /-! ### Preferred types -/
 
@@ -280,9 +273,8 @@ theorem isDistributionalUniversal_absorbing :
     Measure.ext_of_singleton fun i ↦ by cases i <;> simp [absorbing, typeShift_apply_singleton]
   have hinv : absorbing.Invariant (Measure.dirac false) := by
     rw [Invariant, Measure.dirac_bind absorbing.measurable, hfalse]
-  exact ⟨inferInstance, hinv, fun ν _ hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero hinv
-    (absorbing_self_ne_zero false) fun k ↦ ⟨1, by
-      cases k <;> norm_num [absorbing, typeShift_apply_singleton]⟩⟩
+  exact ⟨inferInstance, hinv, fun ν _ hν ↦ hν.eq_of_forall_accessible hinv (b := false) fun k ↦
+    .of_apply_ne_zero (by cases k <;> norm_num [absorbing, typeShift_apply_singleton])⟩
 
 -- §2.2, p. 312: the probability of `true` is zero from `false` and decays from `true`
 theorem absorbing_pow_apply_true : ∀ n : ℕ,
@@ -329,8 +321,9 @@ theorem alternating_not_tendsto : (∃ π, IsDistributionalUniversal alternating
       Tendsto (fun n ↦ ((alternating ^ n) k).real {i}) atTop (𝓝 (π.real {i})) := by
   have hirr : IsIrreducible Measure.count alternating := isIrreducible_count_iff.2 fun a b ↦ by
     by_cases h : a = b
-    · exact ⟨0, by simp [h, one_def, id_apply]⟩
-    · exact ⟨1, by cases a <;> cases b <;> simp_all [alternating, deterministic_apply]⟩
+    · exact h ▸ .refl _ a
+    · exact .of_apply_ne_zero (by
+        cases a <;> cases b <;> simp_all [alternating, deterministic_apply])
   refine ⟨(isIrreducible_iff_exists_isDistributionalUniversal.1 hirr).imp fun π h ↦ h.1, ?_⟩
   rintro ⟨π, h⟩
   have h2 : Tendsto (fun n : ℕ ↦ 2 * n) atTop atTop :=
@@ -356,13 +349,13 @@ instance : IsMarkovKernel cycle :=
   isMarkovKernel_typeShift cycle_nonneg fun k ↦ by fin_cases k <;> norm_num [Fin.sum_univ_three]
 
 private theorem cycle_isIrreducible : IsIrreducible Measure.count cycle := by
-  refine isIrreducible_count_iff.2 fun a b ↦ ⟨2, ?_⟩
+  refine isIrreducible_count_iff.2 fun a b ↦ ?_
   set c : Fin 3 := if b = a + 2 then a + 1 else a
   have h₁ : cycle a {c} ≠ 0 := by
     fin_cases a <;> fin_cases b <;> norm_num [c, cycle, typeShift_apply_singleton]
   have h₂ : cycle c {b} ≠ 0 := by
     fin_cases a <;> fin_cases b <;> norm_num [c, cycle, typeShift_apply_singleton]
-  exact pow_succ_apply_singleton_ne_zero (n := 1) (by rwa [pow_one]) h₂
+  exact (Accessible.of_apply_ne_zero h₁).tail h₂
 
 -- p. 313: type 0 is more probable than type 1, though the process shifts 0 to 1 and never 1 to 0
 theorem cycle_counterexample :
