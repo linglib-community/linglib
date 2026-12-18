@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Possibility
+public import Linglib.Semantics.Dynamic.State.Possibility
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Order.Closure
@@ -10,40 +10,46 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Files
 
-A *file* records what a discourse has established. It has a set of cards `dom`, one for each
-individual mentioned so far, and a satisfaction set `sat`, the pairs of a world and a sequence of
-individuals that fit every entry. The two are separate data, tied by one condition: the
-satisfaction set does not distinguish two points that agree on the cards. So a file says nothing
-about an individual it has no card for, and a file that nothing satisfies still has its cards.
+A *file* records what a discourse has established. It has a set of cards, one for each individual
+mentioned so far, and a satisfaction set, the pairs of a world and a sequence of individuals that
+fit every entry. The two are separate data, tied by one condition: the satisfaction set does not
+distinguish two points that agree on the cards. So a file says nothing about an individual it has no
+card for, and a file that nothing satisfies still has its cards.
 
-Files are ordered by information, `F ≤ G` when `G.dom ⊆ F.dom` and `F.sat ⊆ G.sat`, and they
-form a complete lattice. The meet `F ⊓ G` has the cards of both and the points that satisfy both.
-The join `F ⊔ G` has the cards they share and the points that agree on those cards with a point
-of either. The top is the file with no cards that every point satisfies, and the bottom the file
-with every card that no point satisfies. The world set `File.worlds F` is the set of worlds at
-which some sequence satisfies `F`, the worlds in which the file is true; a join is true where
-either file is (`File.worldsHom`).
+Files are ordered by information, a file lying below another when it has every card of the other and
+its points all satisfy the other, and they form a complete lattice. The meet of two files has the
+cards of both and the points that satisfy both. The join has the cards they share and the points
+that agree on those cards with a point of either. A file is true in the worlds at which some
+sequence satisfies it, and a join is true where either file is.
 
-The existential closure `F.restrict X` forgets the cards outside `X`, keeping every point that
-agrees on `X` with a point of `F`. It is the join of `F` with the file that has the cards in `X`
-and no points (`File.restrict_eq_sup`), so it is a closure operator (`File.restrictClosure`); it
-is true in the same worlds as `F` (`File.worlds_restrict`), and below a file whose cards lie in
-`X` it changes nothing (`File.restrict_le_iff`). The difference `F \ G` keeps the cards of `F`
-and the points of `F` that no point of `G` agrees with on those cards. When `G` has no card that
-`F` lacks, it is the difference of the satisfaction sets (`File.sat_sdiff_of_dom_subset`).
+The existential closure of a file off a set of cards forgets the cards outside the set, keeping
+every point that agrees on the set with a point of the file. It is a closure operator, and it is
+true in the same worlds. The difference of two files keeps the cards of the first and its points
+that no point of the second agrees with on those cards. Subtracting that difference from the first
+file gives the existential closure of the second off the cards of the first, when the second lies
+below it.
+
+## Main definitions
+
+* `File`: a set of cards and the set of points that satisfy it.
+* `File.atom`: the file of an atomic formula.
+* `File.restrict`, `File.restrictClosure`: the existential closure off a set of cards.
+* `File.worlds`, `File.worldsHom`: the worlds in which a file is true.
+
+## Main results
+
+* `File.restrict_eq_sup`: existential closure is a join with a file that has no points.
+* `File.sdiff_sdiff_of_le`: the double difference is an existential closure.
 
 ## Implementation notes
 
-The condition tying `sat` to `dom` is stated for all cards outside `dom` at once, where
-[heim-1982]'s principle (B) changes one card at a time. This is the form under which
-`F.restrict F.dom = F` (`File.restrict_dom`).
+The condition tying the satisfaction set to the cards is stated for all other cards at once, where
+Heim's changes one card at a time. This is the form under which a file is its
+own existential closure off its cards.
 
 The difference of files is not a co-Heyting difference: `F \ F` keeps the cards of `F`.
 
-The points are those of `Dynamic/Possibility.lean` with total assignments, [heim-1982]'s
-world–sequence pairs. The information states of `Dynamic/State.lean` are sets of partial points
-with no domain apart from the points, where a state that nothing satisfies makes every referent
-both familiar and novel.
+The points are possibilities with total assignments, Heim's pairs of a world and a sequence.
 
 ## References
 
@@ -377,6 +383,14 @@ theorem sdiff_le (F G : File W V M) : F \ G ≤ F := le_iff.mpr ⟨subset_rfl, S
 of their satisfaction sets. -/
 theorem sat_sdiff_of_dom_subset (h : G.dom ⊆ F.dom) : (F \ G).sat = F.sat \ G.sat := by
   rw [sat_sdiff, restrict_eq_self_iff.mpr h]
+
+/-- The double difference of a file and one below it is the existential closure of the lower file
+off the cards of the upper. -/
+theorem sdiff_sdiff_of_le (h : G ≤ F) : F \ (F \ G) = G.restrict F.dom := by
+  refine File.ext (Set.inter_eq_right.2 (dom_anti h)).symm ?_
+  have hd : (F \ G).dom ⊆ F.dom := subset_rfl
+  rw [sat_sdiff_of_dom_subset hd, sat_sdiff, sdiff_sdiff_right_self]
+  exact Set.inter_eq_right.2 fun _ ⟨_, hq, he⟩ ↦ F.mem_sat_of_eqOn he (sat_mono h hq)
 
 /-- The points of `F \ (G \ H)` are the points of `F` each of whose variants in `G` on the cards
 of `F` has a variant in `H` on the cards of `G`. -/

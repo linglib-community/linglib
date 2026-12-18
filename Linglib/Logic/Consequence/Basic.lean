@@ -60,7 +60,7 @@ can be replaced by dilution and cut on one formula.
 * Premises are sets, as theories are in `Mathlib.ModelTheory`, so the order and multiplicity of
   premises play no role and consequence is monotone in them. The order-sensitive consequence
   relations of update semantics take lists of updates and are in
-  `Semantics/Dynamic/Consequence.lean`.
+  `Semantics/Dynamic/Update/Consequence.lean`.
 * Relations and notions of satisfaction are ordered pointwise: `Entails p ≤ Entails p'` says that
   every inference valid for `p` is valid for `p'`.
 * The structural rules are stated as overlap and the rule that whatever follows from consequences

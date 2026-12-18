@@ -2,6 +2,8 @@ module
 
 public import Linglib.Data.Examples.Elliott2023
 public import Linglib.Semantics.Dynamic.Bilateral
+public import Linglib.Semantics.Dynamic.FileChange
+public import Linglib.Semantics.Dynamic.State.OfFile
 public import Mathlib.Order.Setoid.Basic
 
 /-!
@@ -19,6 +21,13 @@ keeps the worlds where every bathroom is in a funny place, unless the question u
 distinguishes no worlds. Since the negative update of an existential is defined by subsistence, the
 anaphoric presupposition of a free variable in its scope projects.
 
+Elliott takes his information states to be Heim's files with partial assignments. At the state of a
+file, the positive update of the donkey disjunction is the union of two files' states: that of the
+file with Heim's negation of the first bathroom sentence, and that of the file with a bathroom in a
+funny place. Heim's own double negation closes the bathroom existentially, so the pronoun finds no
+card. The two parts of the union define different referents, so where both are nonempty it is the
+state of no file. Restricted to the cards of the input, it is the state of the two files' join.
+
 ## Implementation notes
 
 * Assertion and exhaustive assertion are a definedness condition, `BilateralUpdate.Assertable`, and
@@ -33,6 +42,7 @@ anaphoric presupposition of a free variable in its scope projects.
 ## References
 
 * [elliott-2023]
+* [heim-1982]
 * [krahmer-muskens-1995]
 * [groenendijk-stokhof-veltman-1996]
 * [champollion-bumford-henderson-2019]
@@ -182,6 +192,87 @@ theorem nonempty_lnc_iff [Nonempty E] (hx : State.Novel s x) :
   · rintro ⟨p, hp, ⟨e', hB', hU'⟩, e, hB, hU⟩
     exact ⟨_, (mem_negative_donkey B U).2 ⟨p.update x (.some e'),
       (mem_positive_donkey B U hx).2 (.inr ⟨p, hp, e', rfl, hB', hU'⟩), e, rfl, hB, hU⟩⟩
+
+/-! ### Donkey disjunctions and files (§2) -/
+
+section File
+
+variable {F : File W V E}
+
+omit [DecidableEq V] in
+theorem positive_pred1_toState (P : E → W → Prop) (hx : x ∈ F.dom) :
+    (pred1 P x).positive F.toState = (F ⊓ File.atomAt x (flip P)).toState := by
+  have hdom : (F ⊓ File.atomAt x (flip P)).dom = F.dom :=
+    Set.union_eq_self_of_subset_right (by simpa using hx)
+  ext r
+  rw [mem_positive_pred1, File.mem_toState, File.mem_toState, hdom]
+  constructor
+  · rintro ⟨⟨p, hp, rfl⟩, e, he, hP⟩
+    obtain ⟨-, rfl⟩ := Possibility.mem_res_assignment.1 he
+    exact ⟨p, ⟨hp, hP⟩, rfl⟩
+  · rintro ⟨p, ⟨hp, hP⟩, rfl⟩
+    exact ⟨⟨p, hp, rfl⟩, _, Possibility.mem_res_assignment.2 ⟨hx, rfl⟩, hP⟩
+
+theorem positive_exists_toState (hx : x ∉ F.dom) :
+    (exists_ x (pred1 B x)).positive F.toState = (F ⊓ File.atomAt x (flip B)).toState := by
+  change (pred1 B x).positive (State.randomAssign F.toState x) = _
+  rw [File.randomAssign_toState hx, positive_pred1_toState B (by simp), inf_assoc]
+  congr 2
+  exact File.ext (Set.union_self _) (Set.univ_inter _)
+
+theorem toState_neg_neg {K : File W V E} (hx : x ∉ F.dom)
+    (hK : K ∈ PartialUpdate.neg (PartialUpdate.neg (FCP.ofFile (File.atomAt x (flip B)))) F) :
+    K.toState = State.restrict F.dom ((~~(exists_ x (pred1 B x))).positive F.toState) := by
+  rw [FCP.neg_neg_apply (FCP.isEliminative_ofFile _), FCP.ofFile_apply, Part.map_some,
+    Part.mem_some_iff] at hK
+  rw [hK, File.toState_restrict, positive_neg, negative_neg, positive_exists_toState B hx]
+
+omit [DecidableEq V] in
+theorem not_admits_definite_neg_neg {K : File W V E} (hx : x ∉ F.dom)
+    (hK : K ∈ PartialUpdate.neg (PartialUpdate.neg (FCP.ofFile (File.atomAt x (flip B)))) F) :
+    ¬ (FCP.definite x (FCP.ofFile (File.atomAt x (flip U)))).Admits K :=
+  FCP.not_admits_definite_of_mem_neg hx hK
+
+/-- At the state of a file without the card, the positive update of the donkey disjunction is the
+union of the states of two files: Heim's negation of the bathroom sentence, and the file with a
+bathroom in a funny place. -/
+theorem positive_donkey_toState [Nonempty E] (hx : x ∉ F.dom) :
+    (donkey B U x).positive F.toState =
+      (F \ (F ⊓ File.atomAt x (flip B))).toState ∪
+        (F ⊓ File.atomAt x (flip B) ⊓ File.atomAt x (flip U)).toState := by
+  rw [positive_donkey B U (File.novel_toState hx), positive_exists_toState B hx,
+    positive_pred1_toState U (by simp), File.toState_sdiff Set.subset_union_left,
+    ← positive_exists_toState B hx]
+  congr 1
+  ext r
+  refine and_congr_right fun hr ↦ ?_
+  change _ ↔ r ∉ lowerClosure ((pred1 B x).positive (State.randomAssign F.toState x))
+  rw [mem_lowerClosure_positive_pred1_randomAssign B hr (File.novel_toState hx), not_exists]
+
+theorem restrict_positive_donkey_toState [Nonempty E] (hx : x ∉ F.dom) :
+    State.restrict F.dom ((donkey B U x).positive F.toState) =
+      (F \ (F ⊓ File.atomAt x (flip B)) ⊔
+        F ⊓ File.atomAt x (flip B) ⊓ File.atomAt x (flip U)).toState := by
+  rw [positive_donkey_toState B U hx, File.toState_sup]
+  congr 1
+  exact (Set.inter_eq_left.2 (Set.subset_union_left.trans Set.subset_union_left)).symm
+
+theorem positive_donkey_ne_toState [Nonempty E] (hx : x ∉ F.dom)
+    (h₁ : ∃ p ∈ F.sat, ∀ e, ¬ B e p.world) (h₂ : ∃ p ∈ F.sat, ∃ e, B e p.world ∧ U e p.world)
+    (G : File W V E) : (donkey B U x).positive F.toState ≠ G.toState := by
+  intro h
+  obtain ⟨p, hp, hB⟩ := h₁
+  obtain ⟨q, hq, e, hB', hU⟩ := h₂
+  have hp' := (mem_positive_donkey B U (File.novel_toState hx)).2
+    (.inl ⟨File.res_mem_toState.2 hp, hB⟩)
+  have hq' := (mem_positive_donkey B U (File.novel_toState hx)).2
+    (.inr ⟨_, File.res_mem_toState.2 hq, e, rfl, hB', hU⟩)
+  rw [h] at hp' hq'
+  have hd := (G.uniformAt_toState _ hp').trans (G.uniformAt_toState _ hq').symm
+  rw [Possibility.domain_update_some] at hd
+  exact hx (hd.ge (Set.mem_insert _ _))
+
+end File
 
 /-! ### Exhaustive assertion (§3) -/
 

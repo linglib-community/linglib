@@ -34,7 +34,7 @@ wide, in light and dark mode, before opening a PR.
 ## The text pages
 
 A file that has a text is read at its address in the API docs, in place of the page there:
-`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` runs after
+`/docs/Linglib/Semantics/Dynamic/State/Basic.html`. `gen_checks_pages.py` runs after
 `gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
 the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
 of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a

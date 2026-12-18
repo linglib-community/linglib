@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.Update.Basic
 public import Linglib.Core.Algebra.AntidomainMonoid.Test
 
 /-!

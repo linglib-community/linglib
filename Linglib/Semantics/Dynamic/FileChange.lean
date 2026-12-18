@@ -1,29 +1,39 @@
 module
 
-public import Linglib.Semantics.Dynamic.File
-public import Linglib.Semantics.Dynamic.Partial
+public import Linglib.Semantics.Dynamic.State.File
+public import Linglib.Semantics.Dynamic.Update.Partial
 
 /-!
 # File change semantics
 
-A *file change potential* is a partial function on files, the meaning of a sentence: the change
-its utterance makes to the file, defined where the sentence is felicitous. The update by an
-atomic formula is the meet with the formula's file `File.atom`, which adds the cards of its
-variables and removes the points that falsify it. An indefinite is felicitous where its card is
-new, and a definite where its card is present and the file entails its descriptive content,
-where `F` entails an update that removes no point of `F` (`File.Entails`). For a one-place
-content at the definite's own card, the condition is that the file lies below the content's file
-(`FCP.admits_definite_ofFile_atomAt`). Negation is `PartialUpdate.neg` at the difference of
-files, the negation of [heim-1983] where the update adds no card, and the cards introduced under
-it are forgotten (`FCP.dom_eq_of_mem_neg`). So a pronoun after a negated indefinite, as in a
-bathroom sentence, finds no card.
+A *file change potential* is a partial function on files, the meaning of a sentence: the change its
+utterance makes to the file, defined where the sentence is felicitous. The update by an atomic
+formula is the meet with the formula's file, which adds the cards of its variables and removes the
+points that falsify it. An indefinite is felicitous where its card is new, and a definite where its
+card is present and the file entails its descriptive content, where a file entails an update that
+removes none of its points. The negation of an update takes the difference of the file and its
+update, so the cards introduced under negation are forgotten, and a pronoun after a negated
+indefinite, as in a bathroom sentence, finds no card.
 
 The update by a file, negation and the conditional descend in the information order, and an
-indefinite or a definite does when its content does (`PartialUpdate.IsEliminative`). Under such
-an update no card is removed, no point is added, and a file false in a world stays false in it,
-since `File.dom` is antitone and `File.sat` and `File.worlds` are monotone. So a pronoun cannot
-precede its antecedent in a conjunction: the pronoun needs the card in the file, and the
-indefinite after it needs the card to be new.
+indefinite or a definite does when its content does. Under such an update no card is removed, no
+point is added, and a file false in a world stays false in it. So a pronoun cannot precede its
+antecedent in a conjunction: the pronoun needs the card in the file, and the indefinite after it
+needs the card to be new. A double negation closes the update existentially off the cards of its
+input, so it keeps the truth of the update and loses its referents.
+
+## Main definitions
+
+* `FCP`: file change potentials.
+* `FCP.ofFile`: the update by a file.
+* `File.Entails`: a file entails an update that removes none of its points.
+* `FCP.indefinite`, `FCP.definite`: the updates of an indefinite and a definite at a card.
+
+## Main results
+
+* `FCP.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below its content's.
+* `FCP.dom_eq_of_mem_neg`: negation adds no card.
+* `FCP.neg_neg_apply`: double negation is existential closure off the cards of the input.
 
 ## References
 
@@ -70,7 +80,7 @@ theorem ofFile_inf : ofFile (A ⊓ B) = (ofFile A).seq (ofFile B) :=
   rw [PartialUpdate.supports_iff_mem, mem_ofFile, eq_comm, inf_eq_left]
 
 theorem isEliminative_ofFile (A : File W V M) : (ofFile A).IsEliminative :=
-  fun _ _ h ↦ mem_ofFile.mp h ▸ inf_le_left
+  PartialUpdate.isEliminative_lift.2 fun _ ↦ inf_le_left
 
 /-! ### Entailment -/
 
@@ -170,6 +180,16 @@ theorem isEliminative_cond (φ ψ : FCP W V M) : (PartialUpdate.cond φ ψ).IsEl
   fun F _ h ↦ by
     obtain ⟨_, -, _, -, rfl⟩ := PartialUpdate.mem_cond.mp h
     exact File.sdiff_le F _
+
+/-- A doubly negated update is the existential closure of the update off the cards of its input, so
+it is true in the same worlds and forgets the cards that the update adds. -/
+theorem neg_neg_apply (hφ : φ.IsEliminative) (F : File W V M) :
+    PartialUpdate.neg (PartialUpdate.neg φ) F = (φ F).map (·.restrict F.dom) := by
+  simp only [PartialUpdate.neg, Part.map_map]
+  refine Part.ext fun F' ↦ ?_
+  simp only [Part.mem_map_iff]
+  exact exists_congr fun G ↦ and_congr_right fun hG ↦ by
+    rw [← File.sdiff_sdiff_of_le (hφ F G hG)]; rfl
 
 end FCP
 

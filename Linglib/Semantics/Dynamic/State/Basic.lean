@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Possibility
+public import Linglib.Semantics.Dynamic.State.Possibility
 public import Linglib.Core.Data.Set.Sups
 public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
@@ -17,8 +17,7 @@ A hearer takes in a discourse one sentence at a time, and each sentence changes 
 the case. An **information state** models where she stands: the possibilities she has not yet ruled
 out. In a discourse with pronouns a possibility has to say two things, how the world is and which
 individuals the discourse referents stand for, so a state is a set of pairs of a world and an
-assignment. This is Heim's **file**. The assignments are partial, since a referent that has not been
-introduced has no value.
+assignment. The assignments are partial, since a referent that has not been introduced has no value.
 
 An example of Elliott's has two worlds, *w*ₐ where only *a* is P and *w*₀ where nothing is, and the
 state {(*w*ₐ, [x ↦ a]), (*w*ₐ, [x ↦ b]), (*w*₀, [ ])}. It leaves open whether anything is P. Where
@@ -26,9 +25,14 @@ something is, x stands for *a* or for *b*; where nothing is, x has no value.
 
 ## Implementation notes
 
+The points of a state may define different referents, as in the example, which is Elliott's. The
+states of Groenendijk, Stokhof and Veltman and of Kamp, van Genabith and Reyle are those whose
+points all define the same referents, the *uniform* ones.
+
 A state has no domain apart from its points, so at the absurd state every referent is both familiar
 and novel. Heim's files keep their domain of cards apart from their satisfaction set, and a false
-file still has cards; a result that needs a familiarity failure must assume its state nonempty.
+file still has cards; a result that needs a familiarity failure must assume its state nonempty. The
+two are compared in `Dynamic/State/OfFile.lean`.
 
 The order has the more informed state lower, as inclusion of sets does. Kamp, van Genabith and Reyle
 draw it the other way up, with the initial state at the bottom; the content is the same. Since two
@@ -37,7 +41,7 @@ states can each be as informed as the other without being equal, the order is a 
 ## References
 
 * [heim-1982]
-* [groenendijk-stokhof-veltman-1996], Defs. 2.8 (extension) and 2.9 (descendants, subsistence)
+* [groenendijk-stokhof-veltman-1996]
 * [groenendijk-stokhof-veltman-1996b]
 * [kamp-vangenabith-reyle-2011]
 * [elliott-2023]
@@ -125,19 +129,11 @@ theorem eq_empty_of_le_bot (h : s ≤ ⊥) : s = ∅ :=
   Set.eq_empty_of_forall_notMem fun p hp ↦ let ⟨_, hq, _⟩ := le_def.mp h p hp; hq.elim
 
 /-!
-### Subsistence
-
-Introducing a referent replaces a point by its extensions, one for each value the referent may take,
-so the point itself is gone from the new state. Groenendijk, Stokhof and Veltman call an extension
-of it in the new state a *descendant*, and say that the point **subsists** when it has one.
-Elliott's negative update of an existential is stated with subsistence.
--/
-
-/-!
 ### Merging states
 
 Two states **merge** into the state of their unifications: a point of each, in the same world, with
-assignments that agree wherever both are defined. Merging pools what the two states know.
+assignments that agree wherever both are defined. Merging pools what the two states know. It is the
+consistent merge of Kamp, van Genabith and Reyle, for two states.
 -/
 
 /-- The **merge** of two states, written `s * s'`, is the set of the unifications of a point of the
@@ -155,13 +151,15 @@ instance : CommMonoid (State W V M) where
   mul_assoc := Set.lubs_assoc
   one_mul s := Set.ext fun r ↦
     ⟨fun ⟨_, ⟨w, rfl⟩, p, hp, h⟩ ↦
-      have hw : Possibility.bot w ≤ p := Possibility.bot_le_of_compat (Compat.symm ⟨r, h.1⟩)
+      have hw : Possibility.bot w ≤ p :=
+        Possibility.bot_le_iff.2 (Possibility.compat_iff.1 ⟨r, h.1⟩).1
       h.unique (isLUB_pair_iff_forall_le.2 ⟨hw, le_rfl, fun _ _ hu ↦ hu⟩) ▸ hp,
      fun hr ↦ ⟨_, ⟨r.world, rfl⟩, r, hr,
       isLUB_pair_iff_forall_le.2 ⟨Possibility.bot_le, le_rfl, fun _ _ hu ↦ hu⟩⟩⟩
   mul_one s := Set.ext fun r ↦
     ⟨fun ⟨p, hp, _, ⟨w, rfl⟩, h⟩ ↦
-      have hw : Possibility.bot w ≤ p := Possibility.bot_le_of_compat ⟨r, h.1⟩
+      have hw : Possibility.bot w ≤ p :=
+        Possibility.bot_le_iff.2 (Possibility.compat_iff.1 ⟨r, h.1⟩).1.symm
       h.unique (isLUB_pair_iff_forall_le.2 ⟨le_rfl, hw, fun _ hu _ ↦ hu⟩) ▸ hp,
      fun hr ↦ ⟨r, hr, _, ⟨r.world, rfl⟩,
       isLUB_pair_iff_forall_le.2 ⟨le_rfl, Possibility.bot_le, fun _ hu _ ↦ hu⟩⟩⟩
@@ -300,7 +298,8 @@ def stratum (X : Set V) : State W V M := {p | p.domain = X}
 @[simp] theorem mem_stratum : p ∈ (stratum X : State W V M) ↔ p.domain = X := Iff.rfl
 
 /-- A state is **uniform** at a set of referents when each of its points defines exactly those
-referents. -/
+referents. The set is the *base* of the state ([kamp-vangenabith-reyle-2011], Def. 23), which a
+nonempty state determines. -/
 def UniformAt (X : Set V) (s : State W V M) : Prop :=
   ∀ p ∈ s, Possibility.domain p = X
 
@@ -389,7 +388,7 @@ theorem UniformAt.mul_eq_inter (hs : UniformAt X s) (hs' : UniformAt X s') :
     s * s' = s ∩ s' := by
   rw [mul_eq_sep_of_uniformAt hs', mul_stratum_eq_self fun p hp ↦ (hs p hp).symm.subset]
   exact ext fun r ↦ and_congr_right fun hr ↦ by
-    rw [Possibility.restrict_eq_self (hs r hr)]
+    rw [Possibility.restrict_eq_self_iff.2 (hs r hr).subset]
 
 /-- The **restriction** of a state to a set of referents forgets, at each point, the values of the
 referents outside the set. -/
@@ -401,8 +400,9 @@ theorem mem_restrict : p ∈ s.restrict X ↔ ∃ q ∈ s, q.restrict X = p :=
 
 theorem UniformAt.restrict_eq (hs : UniformAt X s) : s.restrict X = s :=
   ext fun p =>
-    ⟨fun ⟨q, hq, hqp⟩ => (hqp.symm.trans (Possibility.restrict_eq_self (hs q hq))) ▸ hq,
-     fun hp => ⟨p, hp, Possibility.restrict_eq_self (hs p hp)⟩⟩
+    ⟨fun ⟨q, hq, hqp⟩ =>
+      (hqp.symm.trans (Possibility.restrict_eq_self_iff.2 (hs q hq).subset)) ▸ hq,
+     fun hp => ⟨p, hp, Possibility.restrict_eq_self_iff.2 (hs p hp).subset⟩⟩
 
 theorem mem_lowerClosure_iff_mem_restrict (hp : p.domain = X) :
     p ∈ lowerClosure s ↔ p ∈ s.restrict X :=
@@ -424,7 +424,7 @@ theorem UniformAt.lowerClosure_le_iff (hs : UniformAt X s) (hs' : UniformAt X s'
 
 theorem UniformAt.mem_upperClosure (hs : UniformAt X s) (hq : q.domain = X) :
     q ∈ upperClosure s ↔ q ∈ s :=
-  hs.mem_upperClosure_iff_restrict_mem.trans (by rw [Possibility.restrict_eq_self hq])
+  hs.mem_upperClosure_iff_restrict_mem.trans (by rw [Possibility.restrict_eq_self_iff.2 hq.subset])
 
 theorem UniformAt.le_iff_subset (hs : UniformAt X s) (hs' : UniformAt X s') :
     s ≤ s' ↔ s ⊆ s' :=

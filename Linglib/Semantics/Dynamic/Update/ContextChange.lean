@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Dynamic.Update
+public import Linglib.Semantics.Dynamic.Update.Consequence
+public import Linglib.Semantics.Dynamic.Update.Basic
 import Linglib.Core.Data.Set.Lattice.Order
 import Linglib.Core.Order.BooleanAlgebra
 
@@ -15,7 +16,7 @@ inspects the state as a whole, as *might* does, need not be among them.
 ## Main definitions
 
 * `CCP.guard`, `CCP.might`, `CCP.must`, `CCP.negTest`: whole-state tests.
-* `CCP.IsEliminative`, `CCP.IsTest`, `CCP.IsDistributive`, `CCP.IsClassical`: the classification of
+* `CCP.IsTest`, `CCP.IsDistributive`, `CCP.IsClassical`: the classification of
   transformers.
 * `CCP.up`, `CCP.down`: the content–update coercions.
 * `CCP.lower`: the inverse of `SetRel.image` on distributive transformers.
@@ -28,18 +29,18 @@ inspects the state as a whole, as *might* does, need not be among them.
 * `CCP.isClassical_iff_up_down_eq`, `CCP.exists_eq_image_test_iff`: the classical transformers are
   exactly the static ones, `up` of their own content and the
   images of tests; `CCP.might_not_isDistributive` separates.
-* `CCP.isClassical_iff_isEliminative_and_map_union`: an eliminative transformer is classical once
+* `CCP.isClassical_iff_le_id_and_map_union`: an eliminative transformer is classical once
   it preserves binary unions.
-* `Update.isEliminative_image_iff`: the image of an update is eliminative exactly when the update
-  is a test.
+* `CCP.isAdditive_iff_isClassical`: the classical transformers are the additive updates of sets.
+* `Update.image_le_id_iff_isTest`: the image of an update is eliminative exactly when the update is
+  a test.
 
 ## Implementation notes
 
-The whole-state test of failure (`CCP.negTest`) is not negation by set difference (`CCP.neg`); the
-repairs and comparisons particular to a framework are in the studies. Groenendijk and Stokhof's
-entailment notions are in `Studies/GroenendijkStokhof1991.lean`. Acceptance and the consequence
-relations of dynamic meanings are in `Consequence.lean`, and the monadic reading of the pair is in
-`Collapse.lean`.
+An update is eliminative when it lies below the identity, `u ≤ id` in the pointwise order, as in the
+theory of updates of an arbitrary ordered type. The whole-state test of failure (`CCP.negTest`) is
+not negation by set difference, which returns `s \ u s`; the repairs and comparisons particular to a
+framework are in the studies.
 
 ## References
 
@@ -86,10 +87,6 @@ scoped instance : Monoid (CCP S) where
   one_mul _ := rfl
   mul_one _ := rfl
 
-/-- Dynamic **negation** returns the possibilities of a state that the negated update removes, that
-is, the state minus its update ([heim-1982]; [veltman-1996]). -/
-def neg (φ : CCP S) : CCP S := fun s ↦ s \ φ s
-
 /-!
 ### Whole-state tests
 
@@ -127,24 +124,16 @@ def must (φ : CCP S) : CCP S := guard (fun s ↦ φ s = s)
 /-!
 ### Classification
 
-Three properties sort context change potentials. An eliminative one never adds possibilities, and a
-test returns its input or the empty state. A distributive one treats each possibility separately.
+Three properties sort context change potentials. An eliminative one, which lies below the identity,
+never adds possibilities. A test returns its input or the empty state, and a distributive one treats
+each possibility separately.
 -/
-
-/-- A context change potential is **eliminative** if it never adds possibilities. -/
-def IsEliminative (u : CCP S) : Prop := u ≤ id
-
-theorem isEliminative_id : IsEliminative (id : CCP S) := le_rfl
-
-theorem IsEliminative.seq (hu : IsEliminative u) (hv : IsEliminative v) :
-    IsEliminative (u.seq v) :=
-  fun s ↦ (hv (u s)).trans (hu s)
 
 /-- A context change potential is a **test** if it returns either its input or the empty state, as
 Veltman's tests do ([veltman-1996]). -/
 def IsTest (u : CCP S) : Prop := ∀ s, u s = s ∨ u s = ∅
 
-theorem IsTest.isEliminative (h : IsTest u) : IsEliminative u :=
+theorem IsTest.le_id (h : IsTest u) : u ≤ id :=
   fun s p hp ↦ (h s).elim (· ▸ hp) (fun hemp ↦ (Set.notMem_empty p (hemp ▸ hp)).elim)
 
 theorem guard_isTest (C : Set S → Prop) : IsTest (guard C) :=
@@ -191,12 +180,12 @@ def down (u : CCP S) : Set S := {i | (u {i}).Nonempty}
 @[simp] theorem down_up (c : Set S) : down (up c) = c :=
   Set.ext fun _ ↦ Set.singleton_inter_nonempty
 
-theorem IsEliminative.down_eq (he : IsEliminative u) : down u = {i | u {i} = {i}} :=
+theorem down_eq_of_le_id (he : u ≤ id) : down u = {i | u {i} = {i}} :=
   Set.ext fun i ↦ show (u {i}).Nonempty ↔ u {i} = {i} from
     ⟨fun h ↦ h.subset_singleton_iff.mp (he {i}), fun h ↦ (Set.singleton_nonempty i).mono h.ge⟩
 
 /-- A context change potential is **classical** if it is eliminative and distributive. -/
-def IsClassical (u : CCP S) : Prop := IsEliminative u ∧ IsDistributive u
+def IsClassical (u : CCP S) : Prop := u ≤ id ∧ IsDistributive u
 
 theorem monotone_up (c : Set S) : Monotone (up c) :=
   fun _ _ h ↦ Set.inter_subset_inter_left _ h
@@ -271,17 +260,16 @@ theorem CCP.up_eq_image_test (C : Condition S) : CCP.up C = (test C).image :=
   funext fun σ ↦ (image_test C σ).symm
 
 /-- The image of an update is eliminative exactly when the update is a test. -/
-theorem Update.isEliminative_image_iff : CCP.IsEliminative R.image ↔ IsTest R :=
+theorem Update.image_le_id_iff_isTest : R.image ≤ id ↔ IsTest R :=
   image_le_id_iff
 
-theorem Update.image_test_isEliminative (C : Condition S) :
-    CCP.IsEliminative (test C).image :=
-  isEliminative_image_iff.2 (isTest_test C)
+theorem Update.image_test_le_id (C : Condition S) : (test C).image ≤ id :=
+  image_le_id_iff_isTest.2 (isTest_test C)
 
 /-- A context change potential is the image of a test exactly when it is classical. -/
 theorem CCP.exists_eq_image_test_iff {φ : CCP S} :
     (∃ C : Condition S, φ = (test C).image) ↔ CCP.IsClassical φ := by
-  refine ⟨fun ⟨C, hC⟩ ↦ hC ▸ ⟨image_test_isEliminative C, image_isDistributive _⟩,
+  refine ⟨fun ⟨C, hC⟩ ↦ hC ▸ ⟨image_test_le_id C, image_isDistributive _⟩,
     fun ⟨he, hd⟩ ↦ ⟨{i | i ∈ φ {i}}, funext fun s ↦ ?_⟩⟩
   rw [hd s, image_test]
   ext p
@@ -298,8 +286,8 @@ theorem CCP.isClassical_iff_up_down_eq {φ : CCP S} :
 
 /-- A context change potential is classical exactly when it is eliminative and preserves binary
 unions, so that among eliminative potentials finite additivity already gives distributivity. -/
-theorem CCP.isClassical_iff_isEliminative_and_map_union {φ : CCP S} :
-    CCP.IsClassical φ ↔ CCP.IsEliminative φ ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
+theorem CCP.isClassical_iff_le_id_and_map_union {φ : CCP S} :
+    CCP.IsClassical φ ↔ φ ≤ id ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
   refine ⟨fun h ↦ ⟨h.1, fun s t ↦ ?_⟩, fun h ↦ ?_⟩
   · rw [← isClassical_iff_up_down_eq.1 h]
     exact Set.union_inter_distrib_right s t _
@@ -308,5 +296,26 @@ theorem CCP.isClassical_iff_isEliminative_and_map_union {φ : CCP S} :
     exact key ▸ CCP.isClassical_up _
 
 end RelationalBridge
+
+/-! ### Additive updates of sets -/
+
+section Additive
+
+open Function
+
+variable {S : Type*} {u : CCP S} {c s : Set S}
+
+theorem CCP.isAdditive_up (c : Set S) : IsAdditive (CCP.up c) := isAdditive_inf_right c
+
+theorem CCP.isFixedPt_up_iff : IsFixedPt (CCP.up c) s ↔ s ⊆ c := Set.inter_eq_left
+
+/-- On sets of possibilities the additive updates are the classical ones, eliminative and
+distributive. -/
+theorem CCP.isAdditive_iff_isClassical : IsAdditive u ↔ u.IsClassical := by
+  rw [CCP.isClassical_iff_up_down_eq]
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ CCP.isAdditive_up _⟩
+  rw [show u = CCP.up (u ⊤) from funext h, CCP.down_up]
+
+end Additive
 
 end DynamicSemantics

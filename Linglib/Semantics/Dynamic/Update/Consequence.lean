@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Semantics.Dynamic.ContextChange
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Data.Set.Piecewise
 public import Mathlib.Dynamics.FixedPoints.Basic
@@ -270,25 +269,6 @@ theorem preservesAcceptance_iff_forall_le (hψs : ∀ ψ ∈ ψs, IsAdditive ψ)
     (forall₂_congr fun ψ hψ ↦ (hψs ψ hψ).isFixedPt_iff) hφ.isFixedPt_iff
 
 end Additive
-
-/-! ### Sets of possibilities -/
-
-section CCP
-
-variable {S : Type*} {u : CCP S} {c s : Set S}
-
-theorem CCP.isAdditive_up (c : Set S) : IsAdditive (CCP.up c) := isAdditive_inf_right c
-
-theorem CCP.isFixedPt_up_iff : IsFixedPt (CCP.up c) s ↔ s ⊆ c := Set.inter_eq_left
-
-/-- On sets of possibilities the additive updates are the classical ones, eliminative and
-distributive. -/
-theorem CCP.isAdditive_iff_isClassical : IsAdditive u ↔ u.IsClassical := by
-  rw [CCP.isClassical_iff_up_down_eq]
-  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ CCP.isAdditive_up _⟩
-  rw [show u = CCP.up (u ⊤) from funext h, CCP.down_up]
-
-end CCP
 
 /-! ### Structural rules -/
 
