@@ -12,7 +12,7 @@ public import Linglib.Semantics.Plurality.NumberFeatures
 public import Studies.Harbour2014
 public import Studies.Cysouw2003
 public import Linglib.Semantics.Plurality.FeatureAction
-public import Linglib.Syntax.Category.Pronoun.Basic
+public import Linglib.Syntax.Category.Pronoun.Reference
 public import Linglib.Languages.Tamil.Pronouns
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Semantics.Reference.Demonstrative
@@ -485,28 +485,28 @@ theorem pattern_eq_noWe {σ : Setting} (h : σ ≠ ⟨true, true, false⟩) :
 
 /-! ### The Tamil clusivity contrast
 
-A pronoun entry reaches Harbour's signs through the categories its person, number and clusivity
-realize (`Pronoun.categories`). Tamil's first person plural forms *naam* (inclusive) and
+A pronoun entry reaches Harbour's signs through the categories it denotes
+(`PersonalPronoun.referential`). Tamil's first person plural forms *naam* (inclusive) and
 *naan-ŋgæ* (exclusive) realize distinct signs, where the membership bundles give both categories
 `{participant, author}`. -/
 
 open Tamil.Pronouns (naam naanŋgæ)
 
-/-- The signs a pronoun realizes are those of its categories, several where its φ-features
-underdetermine the category. -/
-def harbourSign (p : Pronoun) : Finset Sign := p.categories.image signOf
+/-- The signs a pronoun realizes are those of the categories it denotes, several where its
+φ-features underdetermine the category. -/
+def harbourSign (p : PersonalPronoun) : Finset Sign := p.referential.image signOf
 
-theorem naam_sign : harbourSign naam.toPronoun = {⟨true, true⟩} := by decide
+theorem naam_sign : harbourSign naam = {⟨true, true⟩} := by decide
 
-theorem naanŋgæ_sign : harbourSign naanŋgæ.toPronoun = {⟨true, false⟩} := by decide
+theorem naanŋgæ_sign : harbourSign naanŋgæ = {⟨true, false⟩} := by decide
 
 /-- Harbour's signs distinguish *naam* from *naan-ŋgæ* through the Pronoun API. -/
 theorem tamil_clusivity_distinguished :
-    harbourSign naam.toPronoun ≠ harbourSign naanŋgæ.toPronoun := by decide
+    harbourSign naam ≠ harbourSign naanŋgæ := by decide
 
 theorem tamil_clusivity_collapsed_by_toFeatures :
-    naam.toPronoun.categories.image (Category.toFeatures {.participant, .speaker}) =
-      naanŋgæ.toPronoun.categories.image (Category.toFeatures {.participant, .speaker}) := by
+    naam.referential.image (Category.toFeatures {.participant, .speaker}) =
+      naanŋgæ.referential.image (Category.toFeatures {.participant, .speaker}) := by
   decide
 
 theorem signOf_speakerOthers : signOf .speakerOthers = ⟨true, false⟩ := by decide +kernel

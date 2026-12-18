@@ -28,15 +28,15 @@ but it follows the verb, never enters a cluster and bears word stress.
   `Italian.Pronouns.reflexive` — the atonic series
 * `Italian.Pronouns.atonic_acc_eq_atonic_dat_iff`, `Italian.Pronouns.atonic_eq_reflexiveForms_iff` —
   the atonic series differ in the third person alone
+* `Italian.Pronouns.phiCompat_si_iff` — reflexive *si* agrees with whatever agrees as a third person
 * `Italian.Pronouns.strength_eq_weak_iff` — dative *loro* is the one atonic form that is not a
   clitic
 
 ## Implementation notes
 
-An atonic pronoun is a form with the cells it fills, so *mi* is one clitic with the accusative and
-the dative of the first person singular, as Table 6.A gives it. A form whose cells are not all the
-combinations of their categories and cases is split: *le* is a singular dative and a plural
-accusative, and two entries (`formCellsOf_atonic_le`). The variants *me*, *te*, *glie*, *ce* and
+An atonic pronoun is a form with every cell the tables give it, so *mi* is one clitic with the
+accusative and the dative of the first person singular, as Table 6.A gives it, and *le* one clitic
+with a singular dative and a plural accusative cell. The variants *me*, *te*, *glie*, *ce* and
 *ve* that clitics take before another clitic (§6.2) are not recorded.
 
 ## References
@@ -68,58 +68,58 @@ namespace Pronouns
 
 /-- *io* — 1sg. -/
 def io : PersonalPronoun :=
-  { form := "io", person := some .first, number := some .singular, strength := some .strong }
+  { form := "io", cells := {.personNumber .first .singular}, strength := some .strong }
 
 /-- *tu* — 2sg familiar (T form). -/
 def tu : PersonalPronoun :=
-  { form := "tu", person := some .second, number := some .singular,
-    strength := some .strong }
+  { form := "tu", cells := {.personNumber .second .singular}, strength := some .strong }
 
 /-- *me* — 1sg, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
 def me_tonic : PersonalPronoun :=
-  { form := "me", person := some .first, number := some .singular, strength := some .strong }
+  { form := "me", cells := {.personNumber .first .singular}, strength := some .strong }
 
 /-- *te* — 2sg familiar, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
 def te_tonic : PersonalPronoun :=
-  { form := "te", person := some .second, number := some .singular, strength := some .strong }
+  { form := "te", cells := {.personNumber .second .singular}, strength := some .strong }
 
 /-- The polite second person singular *Lei*, the V form. It agrees as a third person feminine
 singular, patterns with the feminine singular clitics and binds the third-person reflexive *si*,
 but it denotes the addressee, so it triggers PCC and Fancy Constraint effects and second person
 plural resolved agreement in coordination ([adamson-zompi-2025]). -/
 def lei_formal : PersonalPronoun :=
-  { form := "Lei", person := some .second, number := some .singular, strength := some .strong,
+  { form := "Lei", cells := {.personNumber .second .singular}, strength := some .strong,
     agreement := (Agreement.Features.personNumber .third .singular).set .gender .Fem }
 
 /-- *lui* — 3sg masculine. -/
 def lui : PersonalPronoun :=
-  { form := "lui", person := some .third, number := some .singular, gender := some .Masc,
+  { form := "lui",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     strength := some .strong }
 
 /-- *lei* — 3sg feminine. -/
 def lei : PersonalPronoun :=
-  { form := "lei", person := some .third, number := some .singular, gender := some .Fem,
+  { form := "lei",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)},
     strength := some .strong }
 
 /-- *noi* — 1pl. -/
 def noi : PersonalPronoun :=
-  { form := "noi", person := some .first, number := some .plural, strength := some .strong }
+  { form := "noi", cells := {.personNumber .first .plural}, strength := some .strong }
 
 /-- *voi* — 2pl (familiar; also used as general 2pl in modern Italian). -/
 def voi : PersonalPronoun :=
-  { form := "voi", person := some .second, number := some .plural,
-    strength := some .strong }
+  { form := "voi", cells := {.personNumber .second .plural}, strength := some .strong }
 
 /-- The polite second person plural *Loro*, archaic and largely replaced by *voi*. Like *Lei* it
 is identical in form to the third person pronoun and takes third person plural verb forms
 ([maiden-robustelli-2007]), and it denotes the addressees. -/
 def loro_formal : PersonalPronoun :=
-  { form := "Loro", person := some .second, number := some .plural, strength := some .strong,
+  { form := "Loro", cells := {.personNumber .second .plural}, strength := some .strong,
     agreement := .personNumber .third .plural }
 
 /-- *loro* — 3pl. -/
 def loro : PersonalPronoun :=
-  { form := "loro", person := some .third, number := some .plural, strength := some .strong }
+  { form := "loro", cells := {.personNumber .third .plural}, strength := some .strong }
 
 /-- Polite *Lei* has no gender of its own and agrees as a feminine, as third person *lei*, which
 is feminine, does. -/
@@ -166,6 +166,10 @@ def Row.gender : Row → Option UD.Gender
   | .sg3f | .pl3f => some .Fem
   | _ => none
 
+/-- The person, number and gender of a row. -/
+def Row.features (r : Row) : Agreement.Features :=
+  .of (person := r.person) (number := r.number) (gender := r.gender)
+
 /-- The cases of the atonic pronouns. -/
 inductive Case where
   /-- The accusative, the direct object. -/
@@ -194,14 +198,10 @@ def atonic : Row × Case → Finset String
   | (.pl3f, .acc) => {"le"}
   | (.pl3m, .dat) | (.pl3f, .dat) => {"loro", "gli"}
 
-/-- The clitic `f` filling the cells `s`. -/
-def cliticOf (s : Finset (Row × Case)) (f : String) : PersonalPronoun :=
-  { PersonalPronoun.ofCells (·.1.person) (fun _ ↦ none) (some ·.1.number) (·.1.gender)
-      (some ·.2.label) s f with
-    strength := some .clitic }
-
 /-- The clitic `f`, filling every cell the table gives it. -/
-def clitic (f : String) : PersonalPronoun := cliticOf (Morphology.formCellsOf atonic f) f
+def clitic (f : String) : PersonalPronoun :=
+  { toPronoun := { Pronoun.ofTable (fun c ↦ c.1.features.set .case c.2.label) atonic f with
+      strength := some .clitic } }
 
 /-- *mi*, first person singular. -/
 def mi : PersonalPronoun := clitic "mi"
@@ -227,24 +227,17 @@ def li : PersonalPronoun := clitic "li"
 /-- *gli*, third person singular masculine dative and third person plural dative. -/
 def gli : PersonalPronoun := clitic "gli"
 
-/-- *le*, third person singular feminine dative. -/
-def le_dat : PersonalPronoun := cliticOf {(.sg3f, .dat)} "le"
-
-/-- *le*, third person plural feminine accusative. -/
-def le_acc : PersonalPronoun := cliticOf {(.pl3f, .acc)} "le"
+/-- *le*, third person singular feminine dative and third person plural feminine accusative. -/
+def le : PersonalPronoun := clitic "le"
 
 /-- *loro*, third person plural dative, a weak pronoun that follows the verb. -/
 def loro_dat : PersonalPronoun := { clitic "loro" with strength := some .weak }
 
 /-- The accusative series. -/
-def accusative : Finset PersonalPronoun := {mi, ti, lo, la, ci, vi, li, le_acc}
+def accusative : Finset PersonalPronoun := {mi, ti, lo, la, ci, vi, li, le}
 
 /-- The dative series. -/
-def dative : Finset PersonalPronoun := {mi, ti, gli, le_dat, ci, vi, loro_dat}
-
-theorem formCellsOf_atonic_le :
-    Morphology.formCellsOf atonic "le" = {(.sg3f, .dat), (.pl3f, .acc)} := by
-  decide
+def dative : Finset PersonalPronoun := {mi, ti, gli, le, ci, vi, loro_dat}
 
 theorem forms_accusative_dative :
     accusative.image (·.form) = Finset.univ.biUnion (fun r ↦ atonic (r, .acc)) ∧
@@ -264,9 +257,7 @@ def reflexiveForms : Row → Finset String
 
 /-- The reflexive clitic `f`, with the rows it fills. -/
 def reflexiveOf (f : String) : ReflexivePronoun :=
-  ⟨{ Pronoun.ofTable Row.person (fun _ ↦ none) (some ·.number) Row.gender (fun _ ↦ none)
-        reflexiveForms f with
-      strength := some .clitic }⟩
+  ⟨{ Pronoun.ofTable Row.features reflexiveForms f with strength := some .clitic }⟩
 
 /-- *mi*, first person singular reflexive. -/
 def mi_refl : ReflexivePronoun := reflexiveOf "mi"
@@ -285,6 +276,12 @@ def vi_refl : ReflexivePronoun := reflexiveOf "vi"
 
 /-- The reflexive series. -/
 def reflexive : Finset ReflexivePronoun := (Finset.univ.biUnion reflexiveForms).image reflexiveOf
+
+/-- The reflexive *si* agrees in φ-features with the tonic pronouns that agree as a third person,
+polite *Lei* and *Loro* among them ([adamson-zompi-2025]). -/
+theorem phiCompat_si_iff {p : PersonalPronoun} (hp : p ∈ personal) :
+    si.cell.PhiCompat p.agreement ↔ p.agreement.person = some .third := by
+  revert p; decide +kernel
 
 /-! ### Syncretism and strength -/
 

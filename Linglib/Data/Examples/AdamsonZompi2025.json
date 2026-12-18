@@ -1,1654 +1,2550 @@
-[
-  {
-    "id": "adamsonzompi2025_2a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(2a)"
-    },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Te la hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted her to you.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "2"
-      ],
-      [
-        "accusative",
-        "3"
-      ],
-      [
-        "cell",
-        "2>3"
+{
+  "features": [
+    {
+      "key": "environment",
+      "lean": "environment",
+      "type": "Environment",
+      "doc": "The configurations in which the paper tests what a polite pronoun patterns with.",
+      "levels": [
+        {
+          "name": "verb",
+          "label": "subject-verb agreement",
+          "doc": "a finite verb with a pronominal subject"
+        },
+        {
+          "name": "reflexive",
+          "label": "reflexive binding",
+          "doc": "a reflexive clitic with a pronominal antecedent"
+        },
+        {
+          "name": "order",
+          "label": "clitic order",
+          "doc": "an accusative clitic beside the locative clitic"
+        },
+        {
+          "name": "participle",
+          "label": "participle agreement",
+          "doc": "a past participle after an accusative clitic"
+        },
+        {
+          "name": "adjective",
+          "label": "predicative adjective",
+          "doc": "a predicative adjective with a pronominal subject"
+        },
+        {
+          "name": "cluster",
+          "label": "clitic cluster",
+          "doc": "a dative and an accusative weak pronoun in one cluster"
+        },
+        {
+          "name": "causative",
+          "label": "faire infinitif",
+          "doc": "a causative with a dative causee and an accusative clitic"
+        },
+        {
+          "name": "coordination",
+          "label": "resolved agreement",
+          "doc": "a finite verb with a coordinate subject"
+        },
+        {
+          "name": "identity",
+          "label": "assumed identity",
+          "doc": "a copular sentence in which the subject takes on the role of the predicate"
+        },
+        {
+          "name": "separated",
+          "label": "separated objects",
+          "doc": "two objects of which one is stressed or the dative is in a prepositional phrase"
+        }
       ]
-    ],
-    "comment": "",
-    "verified": "page-image"
+    },
+    {
+      "key": "referent",
+      "lean": "referent",
+      "type": "Referent",
+      "doc": "The gender with which the person the pronoun refers to identifies.",
+      "levels": [
+        {
+          "name": "male",
+          "label": "male",
+          "doc": "a male-identifying person"
+        },
+        {
+          "name": "female",
+          "label": "female",
+          "doc": "a female-identifying person"
+        }
+      ]
+    }
+  ],
+  "spans": {
+    "labels": {
+      "type": "SpanLabel",
+      "doc": "The labels of the spans the rows mark.",
+      "levels": [
+        {
+          "name": "subject",
+          "label": "subject",
+          "doc": "the subject, an unpronounced one as a span of no words"
+        },
+        {
+          "name": "target",
+          "label": "target",
+          "doc": "the verb, participle or adjective whose agreement is under test"
+        },
+        {
+          "name": "reflexive",
+          "label": "reflexive",
+          "doc": "the reflexive clitic"
+        },
+        {
+          "name": "accusative",
+          "label": "accusative",
+          "doc": "the direct object"
+        },
+        {
+          "name": "dative",
+          "label": "dative",
+          "doc": "the indirect object, or the causee of a causative"
+        },
+        {
+          "name": "locative",
+          "label": "locative",
+          "doc": "the locative clitic"
+        },
+        {
+          "name": "conjunct",
+          "label": "conjunct",
+          "doc": "a conjunct of the subject"
+        },
+        {
+          "name": "predicate",
+          "label": "predicate",
+          "doc": "the predicate nominal of a copular sentence"
+        }
+      ]
+    },
+    "lexemes": {
+      "type": "Lexeme",
+      "doc": "The pronouns under test, each the name of its series of forms.",
+      "levels": [
+        {
+          "name": "io",
+          "label": "io",
+          "doc": "Italian *io* 'I'"
+        },
+        {
+          "name": "tu",
+          "label": "tu",
+          "doc": "Italian *tu* 'you'"
+        },
+        {
+          "name": "lui",
+          "label": "lui",
+          "doc": "Italian *lui* 'he'"
+        },
+        {
+          "name": "lei",
+          "label": "lei",
+          "doc": "Italian *lei* 'she'"
+        },
+        {
+          "name": "leiPolite",
+          "label": "LEI",
+          "doc": "Italian polite *Lei* 'you'"
+        },
+        {
+          "name": "tiRefl",
+          "label": "tiRefl",
+          "doc": "the Italian second person singular reflexive *ti*"
+        },
+        {
+          "name": "si",
+          "label": "si",
+          "doc": "the Italian third person reflexive *si*"
+        },
+        {
+          "name": "el",
+          "label": "el",
+          "doc": "Spanish *él* 'he'"
+        },
+        {
+          "name": "ella",
+          "label": "ella",
+          "doc": "Spanish *ella* 'she'"
+        },
+        {
+          "name": "ellos",
+          "label": "ellos",
+          "doc": "Spanish *ellos* 'they'"
+        },
+        {
+          "name": "usted",
+          "label": "USTED",
+          "doc": "Spanish polite *usted* 'you'"
+        },
+        {
+          "name": "du",
+          "label": "du",
+          "doc": "German *du* 'you'"
+        },
+        {
+          "name": "er",
+          "label": "er",
+          "doc": "German *er* 'he'"
+        },
+        {
+          "name": "es",
+          "label": "es",
+          "doc": "German *es* 'it'"
+        },
+        {
+          "name": "ihr",
+          "label": "ihr",
+          "doc": "German *ihr* 'you', plural"
+        },
+        {
+          "name": "sie",
+          "label": "sie",
+          "doc": "German *sie* 'they'"
+        },
+        {
+          "name": "siePolite",
+          "label": "SIE",
+          "doc": "German polite *Sie* 'you'"
+        }
+      ]
+    }
   },
-  {
-    "id": "adamsonzompi2025_2b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(2b)"
-    },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Glie la hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted her to her/him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
-      ],
-      [
-        "accusative",
-        "3"
-      ],
-      [
-        "cell",
-        "3>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper on polite pronouns."
   },
-  {
-    "id": "adamsonzompi2025_3a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(3a)"
+  "examples": [
+    {
+      "id": "adamsonzompi2025_2a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(2a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Te la hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Te", "2SG.DAT"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"],
+        ["affidata", "entrusted.F.SG"]
+      ],
+      "translation": "They have entrusted her to you.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "tu"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Gli ti hanno affidato.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: They have entrusted you to her/him.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_2b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(2b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Glie la hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Glie", "3SG.DAT"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"],
+        ["affidata", "entrusted.F.SG"]
       ],
-      [
-        "accusative",
-        "2"
+      "translation": "They have entrusted her to her/him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
       ],
-      [
-        "cell",
-        "3>2"
-      ]
-    ],
-    "comment": "Ungrammatical in either clitic order and with either allomorph (gli/le, ti/te).",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_4a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(4a)"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Intendo affidar glie la.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I intend to entrust her to her/him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_3a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(3a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Gli ti hanno affidato.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Gli", "3SG.DAT"], ["ti", "2SG.ACC"], ["hanno", "have.3PL"], ["affidato", "entrusted.M.SG"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "Intended: They have entrusted you to her/him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 1, "label": "accusative", "lexeme": "tu"}
       ],
-      [
-        "cell",
-        "3>3"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
       ],
-      [
-        "host",
-        "infinitive enclisis"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_4b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(4b)"
+      "comment": "Ungrammatical in either clitic order and with either allomorph (gli/le, ti/te).",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Intendo affidar gli ti.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: I intend to entrust you to him.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_4a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(4a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Intendo affidar glie la.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Intendo", "intend.1SG"], ["affidar", "entrust.INF"], ["glie", "3SG.DAT"],
+        ["la", "3SG.ACC"]
       ],
-      [
-        "accusative",
-        "2"
+      "translation": "I intend to entrust her to her/him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "dative", "lexeme": "lui"},
+        {"start": 3, "label": "accusative", "lexeme": "lei"}
       ],
-      [
-        "cell",
-        "3>2"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
       ],
-      [
-        "host",
-        "infinitive enclisis"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_5a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(5a)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Gli hanno affidato te.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted you to her/him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_4b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(4b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Intendo affidar gli ti.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Intendo", "intend.1SG"], ["affidar", "entrust.INF"], ["gli", "3SG.DAT"], ["ti", "2SG.ACC"]
       ],
-      [
-        "accusative",
-        "2 stressed"
+      "translation": "Intended: I intend to entrust you to him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "dative", "lexeme": "lui"},
+        {"start": 3, "label": "accusative", "lexeme": "tu"}
       ],
-      [
-        "repair",
-        "stressed pronoun"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_5b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(5b)"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Ti hanno affidato a lui.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted you to her/him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3 PP"
+    {
+      "id": "adamsonzompi2025_5a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(5a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Gli hanno affidato te.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Gli", "3SG.DAT"], ["hanno", "have.3PL"], ["affidato", "entrusted.M.SG"],
+        ["te", "2SG.STRESS"]
       ],
-      [
-        "accusative",
-        "2"
+      "translation": "They have entrusted you to her/him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 3, "label": "accusative", "lexeme": "tu"}
       ],
-      [
-        "repair",
-        "prepositional dative"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_6",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(6)"
+      "paperFeatures": [
+        ["environment", "separated objects"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Mi ti hanno affidato.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted you to me / me to you.",
-    "context": "",
-    "judgment": "marginal",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "1 or 2"
+    {
+      "id": "adamsonzompi2025_5b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(5b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ti hanno affidato a lui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ti", "2SG.ACC"], ["hanno", "have.3PL"], ["affidato", "entrusted.M.SG"], ["a", "to"],
+        ["lui", "3SG.M.STRESS"]
       ],
-      [
-        "accusative",
-        "2 or 1"
+      "translation": "They have entrusted you to her/him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "tu"},
+        {"start": 4, "label": "dative", "lexeme": "lui"}
       ],
-      [
-        "cell",
-        "1>2 / 2>1"
-      ]
-    ],
-    "comment": "Marked %: accepted by Weak PCC speakers, rejected by Strong PCC speakers.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_8a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(8a)"
+      "paperFeatures": [
+        ["environment", "separated objects"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Lei è qui.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "You (polite) are here.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Lei sei qui.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "subject",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_6",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(6)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Mi ti hanno affidato.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mi", "1SG"], ["ti", "2SG"], ["hanno", "have.3PL"], ["affidato", "entrusted.M.SG"]
       ],
-      [
-        "agreement",
-        "3SG"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_10",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(10)"
+      "translation": "They have entrusted you to me / me to you.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "io"},
+        {"start": 1, "label": "accusative", "lexeme": "tu"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "Marked %: accepted by Weak PCC speakers, rejected by Strong PCC speakers. The clitics are syncretic for case, and the sentence has the same mark with mi accusative and ti dative.",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "(Lei) si vede.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "You see yourself.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "(Lei) ti vede.",
-        "judgment": "unacceptable"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "subject",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_7a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(7a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Tu sei qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Tu", "2SG.NOM"], ["sei", "be.2SG"], ["qui", "here"]
       ],
-      [
-        "reflexive",
-        "3 si"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_11c",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(11c)"
+      "translation": "You are here.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "tu"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Ce La hanno portata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have brought you (polite) there.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "La ci hanno portata.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "accusative",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_7a_3sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(7a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Tu è qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Tu", "2SG.NOM"], ["è", "be.3SG"], ["qui", "here"]
       ],
-      [
-        "order",
-        "LOC > LEI"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_14",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(14)"
+      "translation": "You are here.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "tu"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "La ho vist-a ieri in TV.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Doctor Biagi, I saw you on TV yesterday.",
-    "context": "Addressed to Dottor Biagi.",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "La ho vist-o ieri in TV.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "accusative",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_7b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(7b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei è qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "3SG.F.NOM"], ["è", "be.3SG"], ["qui", "here"]
       ],
-      [
-        "participle agreement",
-        "F.SG obligatory"
-      ]
-    ],
-    "comment": "Adapted from Maiden and Robustelli 2013; participle agreement matches the formal feminine of LEI, not the referent's gender.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_16",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(16)"
+      "translation": "She is here.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "lei"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Glie la hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted her to her/him/you (polite).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "LEI or 3"
+    {
+      "id": "adamsonzompi2025_7b_2sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(7b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei sei qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "3SG.F.NOM"], ["sei", "be.2SG"], ["qui", "here"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "She is here.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "lei"},
+        {"start": 1, "label": "target"}
       ],
-      [
-        "cell",
-        "LEI>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_17",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(17)"
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Glie La hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: They have entrusted you (polite) to her/him.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_8a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(8a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei è qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["è", "be.3SG"], ["qui", "here"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "You (polite) are here.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "LEI"},
+        {"start": 1, "label": "target"}
       ],
-      [
-        "cell",
-        "3>LEI"
-      ]
-    ],
-    "comment": "String-identical to (16) apart from capitalization.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_18",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(18)"
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Io glie La avevo affidata sperando che La curasse perbene (e invece ...)",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: I entrusted you to him hoping that he would take proper care of you (and instead ...)",
-    "context": "Oh avvocato, come sta? Non sa quanto mi è dispiaciuto che il mio medico L'abbia trattata male. Quello lì è proprio un cretino, sa?",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_8a_2sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(8a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei sei qui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["sei", "be.2SG"], ["qui", "here"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "You (polite) are here.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "LEI"},
+        {"start": 1, "label": "target"}
       ],
-      [
-        "cell",
-        "3>LEI"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_19a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(19a)"
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Glie la hanno raccomandata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have recommended her to you (polite).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_9a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(9a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ti vedi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ti", "2SG.ACC"], ["vedi", "see.2SG"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "You see yourself.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 0, "label": "subject", "lexeme": "tu"},
+        {"start": 0, "label": "reflexive", "lexeme": "tiRefl"}
       ],
-      [
-        "cell",
-        "LEI>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_19b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(19b)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Glie La hanno raccomandata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: They have recommended you (polite) to her/him.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_9a_si",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(9a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Si vedi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Si", "3SG.REFL"], ["vedi", "see.2SG"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "You see yourself.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 0, "label": "subject", "lexeme": "tu"},
+        {"start": 0, "label": "reflexive", "lexeme": "si"}
       ],
-      [
-        "cell",
-        "3>LEI"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_20a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(20a)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Intendo affidar Glie la.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I intend to entrust her to her/him/you (polite).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "LEI or 3"
+    {
+      "id": "adamsonzompi2025_9b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(9b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Si vede.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Si", "3SG.REFL"], ["vede", "see.3SG"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "She sees herself/He sees himself.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 0, "label": "subject", "lexeme": "lui"},
+        {"start": 0, "label": "reflexive", "lexeme": "si"}
       ],
-      [
-        "host",
-        "infinitive enclisis"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_20b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(20b)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Intendo affidar glie La.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: I intend to entrust you (polite) to her/him.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_9b_ti",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(9b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ti vede.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ti", "2SG.ACC"], ["vede", "see.3SG"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "She sees herself/He sees himself.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 0, "label": "subject", "lexeme": "lui"},
+        {"start": 0, "label": "reflexive", "lexeme": "tiRefl"}
       ],
-      [
-        "host",
-        "infinitive enclisis"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_21a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(21a)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Gli hanno affidato Lei.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted you (polite) to him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_10",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(10)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "(Lei) si vede.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["si", "LEI.REFL"], ["vede", "see.3SG"]
       ],
-      [
-        "accusative",
-        "LEI stressed"
+      "translation": "You see yourself.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "LEI"},
+        {"start": 1, "label": "reflexive", "lexeme": "si"}
       ],
-      [
-        "repair",
-        "stressed pronoun"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_21b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(21b)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "La hanno affidata a lui.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted you (polite) to him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3 PP"
+    {
+      "id": "adamsonzompi2025_10_ti",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(10)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "(Lei) ti vede.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["ti", "2SG.ACC"], ["vede", "see.3SG"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "You see yourself.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "LEI"},
+        {"start": 1, "label": "reflexive", "lexeme": "tiRefl"}
       ],
-      [
-        "repair",
-        "prepositional dative"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_24",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(24)"
+      "paperFeatures": [
+        ["environment", "reflexive binding"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Micol la fa pettinare a Carlo.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Micol is making Carlo comb her hair.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Micol ti fa pettinare a Carlo.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "faire infinitif"
+    {
+      "id": "adamsonzompi2025_11a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ti ci hanno portato.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ti", "2SG.ACC"], ["ci", "LOC"], ["hanno", "have.3PL"], ["portato", "brought.M.SG"]
       ],
-      [
-        "causee",
-        "3"
+      "translation": "They have brought you there.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "tu"},
+        {"start": 1, "label": "locative"}
       ],
-      [
-        "accusative",
-        "3"
-      ]
-    ],
-    "comment": "Adapted from D'Alessandro and Pescarini 2016; the Fancy Constraint.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_25",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(25)"
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Signor Biagi, Micol La fa pettinare a Carlo.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Signor Biagi, Micol is making Carlo comb your hair.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "faire infinitif"
+    {
+      "id": "adamsonzompi2025_11a_loc",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ci ti hanno portato.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ci", "LOC"], ["ti", "2SG.ACC"], ["hanno", "have.3PL"], ["portato", "brought.M.SG"]
       ],
-      [
-        "causee",
-        "3"
+      "translation": "They have brought you there.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "locative"},
+        {"start": 1, "label": "accusative", "lexeme": "tu"}
       ],
-      [
-        "accusative",
-        "LEI"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_26",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(26)"
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Micol fa pettinare Lei a Carlo.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Micol makes Carlo comb your (polite) hair.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "faire infinitif"
+    {
+      "id": "adamsonzompi2025_11b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ce la hanno portata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ce", "LOC"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"], ["portata", "brought.F.SG"]
       ],
-      [
-        "causee",
-        "3"
+      "translation": "They have brought her there.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "locative"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
       ],
-      [
-        "accusative",
-        "LEI stressed"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_27",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(27)"
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Vostro Onore, glie lo hanno già presentato, all'ambasciatrice?",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Have they already introduced Your Honor to the ambassador?",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_11b_acc",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ci hanno portata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "3SG.F.ACC"], ["ci", "LOC"], ["hanno", "have.3PL"], ["portata", "brought.F.SG"]
       ],
-      [
-        "accusative",
-        "3 resuming camouflage nominal"
+      "translation": "They have brought her there.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "lei"},
+        {"start": 1, "label": "locative"}
       ],
-      [
-        "cell",
-        "3>imposter"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_29a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(29a)"
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Il signor Duca, glie lo hanno già presentato, all'ambasciatrice?",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Have they already introduced the duke (you) to the ambassador?",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_11c",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11c)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Ce La hanno portata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ce", "LOC"], ["La", "LEI.ACC"], ["hanno", "have.3PL"], ["portata", "brought.F.SG"]
       ],
-      [
-        "accusative",
-        "3 resuming imposter"
+      "translation": "They have brought you (polite) there.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "locative"},
+        {"start": 1, "label": "accusative", "lexeme": "LEI"}
       ],
-      [
-        "cell",
-        "3>imposter"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_30",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(30)"
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Lei e l'ambasciatore di Svezia vi incontrerete domani.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "You (polite) and the ambassador from Sweden will meet tomorrow.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Lei e l'ambasciatore di Svezia si incontreranno domani.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "conjuncts",
-        "LEI + 3"
+    {
+      "id": "adamsonzompi2025_11c_acc",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(11c)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ci hanno portata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "LEI.ACC"], ["ci", "LOC"], ["hanno", "have.3PL"], ["portata", "brought.F.SG"]
       ],
-      [
-        "resolved",
-        "2PL"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_31",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(31)"
+      "translation": "They have brought you (polite) there.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "LEI"},
+        {"start": 1, "label": "locative"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic order"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Vostro Onore e l'ambasciatore di Svezia si incontreranno domani.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Your Honor and the ambassador from Sweden will meet tomorrow.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Vostro Onore e l'ambasciatore di Svezia vi incontrerete domani.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "conjuncts",
-        "camouflage + 3"
+    {
+      "id": "adamsonzompi2025_12a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(12a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Maria, ti ho vist-a ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["ti", "2SG.ACC"], ["ho", "have.1SG"], ["vist-a", "seen-F.SG"],
+        ["ieri", "yesterday"], ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "resolved",
-        "3PL"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_32",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(32)"
+      "translation": "Maria, I saw you on TV yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "tu"},
+        {"start": 3, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Il signor Duca e l'ambasciatore di Svezia si incontreranno domani.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "The duke (you) and the ambassador from Sweden will meet tomorrow.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Il signor Duca e l'ambasciatore di Svezia vi incontrerete domani.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "conjuncts",
-        "imposter + 3"
+    {
+      "id": "adamsonzompi2025_12a_m",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(12a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Maria, ti ho vist-o ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["ti", "2SG.ACC"], ["ho", "have.1SG"], ["vist-o", "seen-M.SG"],
+        ["ieri", "yesterday"], ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "resolved",
-        "3PL"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_37",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(37)"
+      "translation": "Maria, I saw you on TV yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "tu"},
+        {"start": 3, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Maria credeva che qualcuno glie la avrebbe raccommandata (al capo) per la promozione.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Maria believed that someone would recommend her to the boss for the promotion.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_12b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(12b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Pietro, ti ho vist-a ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Pietro", "Pietro"], ["ti", "2SG.ACC"], ["ho", "have.1SG"], ["vist-a", "seen-F.SG"],
+        ["ieri", "yesterday"], ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "3 attitude holder"
-      ]
-    ],
-    "comment": "Adapted from Charnavel and Mateu 2015; the accusative clitic refers to the attitude holder Maria.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_38",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(38)"
+      "translation": "Pietro, I saw you on TV yesterday.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "tu"},
+        {"start": 3, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Maria credeva che qualcuno te la avrebbe raccommandata per la promozione.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Maria believed that someone would recommend her to you for the promotion.",
-    "context": "",
-    "judgment": "marginal",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "2"
+    {
+      "id": "adamsonzompi2025_12b_m",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(12b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Pietro, ti ho vist-o ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Pietro", "Pietro"], ["ti", "2SG.ACC"], ["ho", "have.1SG"], ["vist-o", "seen-M.SG"],
+        ["ieri", "yesterday"], ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "3 attitude holder"
-      ]
-    ],
-    "comment": "Marked %: accepted by some of the speakers consulted.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_39",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(39)"
+      "translation": "Pietro, I saw you on TV yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "tu"},
+        {"start": 3, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Maria credeva che qualcuno Glie la avrebbe raccommandata per la promozione.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Maria believed that someone would recommend her to you (polite) for the promotion.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "LEI"
+    {
+      "id": "adamsonzompi2025_13a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(13a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ho vist-a ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "3SG.F.ACC"], ["ho", "have.1SG"], ["vist-a", "seen-F.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "3 attitude holder"
-      ]
-    ],
-    "comment": "Tested with a speaker who accepts (38).",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_42",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(42)"
+      "translation": "I saw her on TV yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "lei"},
+        {"start": 2, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1288",
-    "primaryText": "Yo la respeto (a usted).",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I respect you (polite).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "accusative",
-        "USTED"
+    {
+      "id": "adamsonzompi2025_13a_m",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(13a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ho vist-o ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "3SG.F.ACC"], ["ho", "have.1SG"], ["vist-o", "seen-M.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "clitic",
-        "3SG la"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_43",
-    "source": {
-      "bibkey": "rezac-2011",
-      "paperLabel": "(36b)"
+      "translation": "I saw her on TV yesterday.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "lei"},
+        {"start": 2, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(43)"
+    {
+      "id": "adamsonzompi2025_13b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(13b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lo ho vist-a ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lo", "3SG.M.ACC"], ["ho", "have.1SG"], ["vist-a", "seen-F.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
+      ],
+      "translation": "I saw him on TV yesterday.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "lui"},
+        {"start": 2, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1288",
-    "primaryText": "Se la presentaré (a los estudiantes).",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I will introduce her/*you (polite) to the students.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {
-        "name": "accusative 3SG.F",
-        "judgment": "acceptable"
-      },
-      {
-        "name": "accusative USTED",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "paperFeatures": [
-      [
-        "dative",
-        "3 (spurious se)"
+    {
+      "id": "adamsonzompi2025_13b_m",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(13b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lo ho vist-o ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lo", "3SG.M.ACC"], ["ho", "have.1SG"], ["vist-o", "seen-M.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "3 or USTED"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_44a",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(44a)"
+      "translation": "I saw him on TV yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "lui"},
+        {"start": 2, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1288",
-    "primaryText": "Yo se lo encomendé (con la esperanza de que lo cuidara bien).",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "I entrusted him to you (in the hope that you would take good care of him).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "USTED or 3"
+    {
+      "id": "adamsonzompi2025_14",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(14)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ho vist-a ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "LEI.ACC"], ["ho", "have.1SG"], ["vist-a", "seen-F.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "Doctor Biagi, I saw you on TV yesterday.",
+      "context": "Addressed to Dottor Biagi.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "LEI"},
+        {"start": 2, "label": "target"}
       ],
-      [
-        "cell",
-        "USTED>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_44b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(44b)"
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "Adapted from Maiden and Robustelli 2013; participle agreement matches the formal feminine of LEI, not the referent's gender.",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1288",
-    "primaryText": "Yo se lo encomendé (con la esperanza de que lo cuidara bien).",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: I entrusted you (polite) to her/him (in the hope that she/he would take good care of you).",
-    "context": "",
-    "judgment": "unacceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_14_m",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(14)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La ho vist-o ieri in TV.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "LEI.ACC"], ["ho", "have.1SG"], ["vist-o", "seen-M.SG"], ["ieri", "yesterday"],
+        ["in", "in"], ["TV", "TV"]
       ],
-      [
-        "accusative",
-        "USTED"
+      "translation": "Doctor Biagi, I saw you on TV yesterday.",
+      "context": "Addressed to Dottor Biagi.",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "LEI"},
+        {"start": 2, "label": "target"}
       ],
-      [
-        "cell",
-        "3>USTED"
-      ]
-    ],
-    "comment": "String-identical to (44a); the reading with accusative USTED is unavailable.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_45b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(45b)"
+      "paperFeatures": [
+        ["environment", "participle agreement"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Sie sind nett.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "You (SG/PL polite) are nice.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Sie bist nett.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "subject",
-        "SIE"
+    {
+      "id": "adamsonzompi2025_n14ia",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "n. 14 (ia)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Dottor Biagi, Lei è così buono.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dottor", "Doctor"], ["Biagi", "Biagi"], ["Lei", "LEI.NOM"], ["è", "be.3SG"],
+        ["così", "so"], ["buono", "good.M.SG"]
       ],
-      [
-        "agreement",
-        "3PL"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_46b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(46b)"
+      "translation": "Doctor Biagi, you are so good.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "subject", "lexeme": "LEI"},
+        {"start": 5, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "predicative adjective"],
+        ["referent", "male"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "weil dich ihm irgendwer vorgestellt hat",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: because someone introduced you to him",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_n14ia_f",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "n. 14 (ia)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Dottor Biagi, Lei è così buona.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dottor", "Doctor"], ["Biagi", "Biagi"], ["Lei", "LEI.NOM"], ["è", "be.3SG"],
+        ["così", "so"], ["buona", "good.F.SG"]
       ],
-      [
-        "accusative",
-        "2"
+      "translation": "Doctor Biagi, you are so good.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "subject", "lexeme": "LEI"},
+        {"start": 5, "label": "target"}
       ],
-      [
-        "cell",
-        "3>2"
+      "paperFeatures": [
+        ["environment", "predicative adjective"],
+        ["referent", "male"]
       ],
-      [
-        "position",
-        "Wackernagel cluster before subject"
-      ]
-    ],
-    "comment": "Reported from Anagnostopoulou 2008; the effect is restricted and judgments unstable.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_47",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(47)"
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Wer Maria und Johanna liebt, hat auch Angst, dass sie ihm jemand wegnehmen könnte.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Whoever loves Maria and Johanna is also afraid that someone could take them away from him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_n14ib",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "n. 14 (ib)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Dottoressa Biagi, Lei è così buono.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dottoressa", "Doctor"], ["Biagi", "Biagi"], ["Lei", "LEI.NOM"], ["è", "be.3SG"],
+        ["così", "so"], ["buono", "good.M.SG"]
       ],
-      [
-        "accusative",
-        "3PL"
+      "translation": "Doctor Biagi, you are so good.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "subject", "lexeme": "LEI"},
+        {"start": 5, "label": "target"}
       ],
-      [
-        "cell",
-        "3>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_48",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(48)"
+      "paperFeatures": [
+        ["environment", "predicative adjective"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Wer Sie liebt, hat auch Angst, dass Sie ihm jemand wegnehmen könnte.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Whoever loves you (polite) is also afraid that someone could take you away from him.",
-    "context": "",
-    "judgment": "questionable",
-    "alsoJudged": ["ungrammatical"],
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "3"
+    {
+      "id": "adamsonzompi2025_n14ib_f",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "n. 14 (ib)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Dottoressa Biagi, Lei è così buona.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Dottoressa", "Doctor"], ["Biagi", "Biagi"], ["Lei", "LEI.NOM"], ["è", "be.3SG"],
+        ["così", "so"], ["buona", "good.F.SG"]
       ],
-      [
-        "accusative",
-        "SIE"
+      "translation": "Doctor Biagi, you are so good.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "subject", "lexeme": "LEI"},
+        {"start": 5, "label": "target"}
       ],
-      [
-        "cell",
-        "3>SIE"
-      ]
-    ],
-    "comment": "Marked ??/*; the authors flag the need for experimental confirmation.",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_49a",
-    "source": {
-      "bibkey": "coon-keine-2021",
-      "paperLabel": "(51a)"
+      "paperFeatures": [
+        ["environment", "predicative adjective"],
+        ["referent", "female"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(49a)"
+    {
+      "id": "adamsonzompi2025_16",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(16)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Glie la hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Glie", "LEI.DAT"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"],
+        ["affidata", "entrusted.F.SG"]
+      ],
+      "translation": "They have entrusted her to her/him/you (polite).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "LEI"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "The dative is glossed {3SG.DAT / LEI.DAT}; with a third person dative the sentence is (2b).",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "Du bist Martin.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "You are Martin.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_17",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(17)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Glie La hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Glie", "3SG.DAT"], ["La", "LEI.ACC"], ["hanno", "have.3PL"],
+        ["affidata", "entrusted.F.SG"]
       ],
-      [
-        "DP1",
-        "2SG"
+      "translation": "Intended: They have entrusted you (polite) to her/him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 1, "label": "accusative", "lexeme": "LEI"}
       ],
-      [
-        "DP2",
-        "3SG"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_49b",
-    "source": {
-      "bibkey": "coon-keine-2021",
-      "paperLabel": "(51b)"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "String-identical to (16) apart from capitalization.",
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(49b)"
+    {
+      "id": "adamsonzompi2025_18",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(18)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Io glie La avevo affidata sperando che La curasse perbene (e invece ...)",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Io", "1SG.NOM"], ["glie", "3SG.DAT"], ["La", "LEI.ACC"], ["avevo", "had.1SG"],
+        ["affidata", "entrusted.F.SG"], ["sperando", "hoping"], ["che", "that"], ["La", "LEI.ACC"],
+        ["curasse", "cure.SBJV.IMPF.3SG"], ["perbene", "properly"], ["e", "and"],
+        ["invece", "instead"]
+      ],
+      "translation": "Intended: I entrusted you to him hoping that he would take proper care of you (and instead ...)",
+      "context": "Oh avvocato, come sta? Non sa quanto mi è dispiaciuto che il mio medico L'abbia trattata male. Quello lì è proprio un cretino, sa?",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "dative", "lexeme": "lui"},
+        {"start": 2, "label": "accusative", "lexeme": "LEI"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "Martin ist du.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Martin is you.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_19a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(19a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Glie la hanno raccomandata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Glie", "LEI.DAT"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"],
+        ["raccomandata", "recommended.F.SG"]
       ],
-      [
-        "DP1",
-        "3SG"
+      "translation": "They have recommended her to you (polite).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "LEI"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
       ],
-      [
-        "DP2",
-        "2SG"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_50a",
-    "source": {
-      "bibkey": "coon-keine-2021",
-      "paperLabel": "(52a)"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(50a)"
+    {
+      "id": "adamsonzompi2025_19b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(19b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Glie La hanno raccomandata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Glie", "3SG.DAT"], ["La", "LEI.ACC"], ["hanno", "have.3PL"],
+        ["raccomandata", "recommended.F.SG"]
+      ],
+      "translation": "Intended: They have recommended you (polite) to her/him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 1, "label": "accusative", "lexeme": "LEI"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "Die Kinder sind der Baum.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "The children are the tree.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_20a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(20a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Intendo affidar Glie la.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Intendo", "intend.1SG"], ["affidar", "entrust.INF"], ["Glie", "LEI.DAT"],
+        ["la", "3SG.ACC"]
       ],
-      [
-        "DP1",
-        "3PL"
+      "translation": "I intend to entrust her to her/him/you (polite).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "dative", "lexeme": "LEI"},
+        {"start": 3, "label": "accusative", "lexeme": "lei"}
       ],
-      [
-        "DP2",
-        "3SG"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_50b",
-    "source": {
-      "bibkey": "coon-keine-2021",
-      "paperLabel": "(52b)"
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(50b)"
+    {
+      "id": "adamsonzompi2025_20b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(20b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Intendo affidar glie La.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Intendo", "intend.1SG"], ["affidar", "entrust.INF"], ["glie", "3SG.DAT"],
+        ["La", "LEI.ACC"]
+      ],
+      "translation": "Intended: I intend to entrust you (polite) to her/him.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "dative", "lexeme": "lui"},
+        {"start": 3, "label": "accusative", "lexeme": "LEI"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "language": "stan1295",
-    "primaryText": "Maria ist die Bäume.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Maria is the trees.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_21a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(21a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Gli hanno affidato Lei.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Gli", "3SG.DAT"], ["hanno", "have.3PL"], ["affidato", "entrusted.M.SG"],
+        ["Lei", "LEI.STRESS"]
       ],
-      [
-        "DP1",
-        "3SG"
+      "translation": "They have entrusted you (polite) to him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "lui"},
+        {"start": 3, "label": "accusative", "lexeme": "LEI"}
       ],
-      [
-        "DP2",
-        "3PL"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_52",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(52)"
+      "paperFeatures": [
+        ["environment", "separated objects"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Die Zwillinge sind sie.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "The twins are them.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [
-      {
-        "form": "Die Zwillinge sind ihr.",
-        "judgment": "ungrammatical"
-      }
-    ],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_21b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(21b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "La hanno affidata a lui.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["La", "LEI.ACC"], ["hanno", "have.3PL"], ["affidata", "entrusted.F.SG"], ["a", "to"],
+        ["lui", "3SG.M"]
       ],
-      [
-        "DP1",
-        "3PL"
+      "translation": "They have entrusted you (polite) to him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "accusative", "lexeme": "LEI"},
+        {"start": 4, "label": "dative", "lexeme": "lui"}
       ],
-      [
-        "DP2",
-        "3PL"
-      ]
-    ],
-    "comment": "DP2 sie marked (?).",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_53",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(53)"
+      "paperFeatures": [
+        ["environment", "separated objects"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Die Zwillinge sind Sie.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "The twins are you (SG/PL).",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_24",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(24)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Micol la fa pettinare a Carlo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Micol", "Micol"], ["la", "3SG.F.ACC"], ["fa", "make.3SG"], ["pettinare", "comb.INF"],
+        ["a", "to"], ["Carlo", "Carlo"]
       ],
-      [
-        "DP1",
-        "3PL"
+      "translation": "Micol is making Carlo comb her hair.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "lei"},
+        {"start": 5, "label": "dative"}
       ],
-      [
-        "DP2",
-        "SIE"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_fn27i",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "fn. 27 (i)"
+      "paperFeatures": [
+        ["environment", "faire infinitif"]
+      ],
+      "comment": "Adapted from D'Alessandro and Pescarini 2016; the Fancy Constraint.",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Maria ist Sie.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Intended: Maria is you (SG/PL).",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "construction",
-        "assumed identity"
+    {
+      "id": "adamsonzompi2025_24_2sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(24)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Micol ti fa pettinare a Carlo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Micol", "Micol"], ["ti", "2SG.ACC"], ["fa", "make.3SG"], ["pettinare", "comb.INF"],
+        ["a", "to"], ["Carlo", "Carlo"]
       ],
-      [
-        "DP1",
-        "3SG"
+      "translation": "Micol is making Carlo comb your hair.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "tu"},
+        {"start": 5, "label": "dative"}
       ],
-      [
-        "DP2",
-        "SIE"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_55b",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(55b)"
+      "paperFeatures": [
+        ["environment", "faire infinitif"]
+      ],
+      "comment": "Adapted from D'Alessandro and Pescarini 2016; the Fancy Constraint.",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Me la hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "They have entrusted her to me.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "1"
+    {
+      "id": "adamsonzompi2025_25",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(25)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Signor Biagi, Micol La fa pettinare a Carlo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Signor", "Signor"], ["Biagi", "Biagi"], ["Micol", "Micol"], ["La", "LEI.ACC"],
+        ["fa", "make.3SG"], ["pettinare", "comb.INF"], ["a", "to"], ["Carlo", "Carlo"]
       ],
-      [
-        "accusative",
-        "3"
+      "translation": "Intended: Signor Biagi, Micol is making Carlo comb your hair.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "accusative", "lexeme": "LEI"},
+        {"start": 7, "label": "dative"}
       ],
-      [
-        "cell",
-        "1>3"
-      ]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "adamsonzompi2025_56",
-    "source": {
-      "bibkey": "adamson-zompi-2025",
-      "paperLabel": "(56)"
+      "paperFeatures": [
+        ["environment", "faire infinitif"]
+      ],
+      "comment": "",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "ital1282",
-    "primaryText": "Me La hanno affidata.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Doctor Biagi, they have entrusted you to me.",
-    "context": "Addressed to Dottor Biagi.",
-    "judgment": "marginal",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      [
-        "dative",
-        "1"
+    {
+      "id": "adamsonzompi2025_26",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(26)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Micol fa pettinare Lei a Carlo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Micol", "Micol"], ["fa", "make.3SG"], ["pettinare", "comb.INF"], ["Lei", "LEI.STRESS"],
+        ["a", "to"], ["Carlo", "Carlo"]
       ],
-      [
-        "accusative",
-        "LEI"
+      "translation": "Micol makes Carlo comb your (polite) hair.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "accusative", "lexeme": "LEI"},
+        {"start": 5, "label": "dative"}
       ],
-      [
-        "cell",
-        "1>LEI"
-      ]
-    ],
-    "comment": "Marked %: rejected by some speakers who accept (55a); no correlation with (55a) judgments was found.",
-    "verified": "page-image"
-  }
-]
+      "paperFeatures": [
+        ["environment", "separated objects"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_27",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(27)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Vostro Onore, glie lo hanno già presentato, all'ambasciatrice?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Vostro", "2PL.POSS"], ["Onore", "honor"], ["glie", "3SG.DAT"], ["lo", "3SG.M.ACC"],
+        ["hanno", "have.3PL"], ["già", "already"], ["presentato", "introduced.M.SG"],
+        ["all'", "to.the"], ["ambasciatrice", "ambassador.F"]
+      ],
+      "translation": "Have they already introduced Your Honor to the ambassador?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "dative", "lexeme": "lei"},
+        {"start": 3, "label": "accusative", "lexeme": "lui"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_28",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(28)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Vostro Onore, il professore lo farà esaminare all'assistente.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Vostro", "2PL.POSS"], ["Onore", "honor"], ["il", "the"], ["professore", "professor"],
+        ["lo", "3SG.M.ACC"], ["farà", "make.FUT.3SG"], ["esaminare", "examine.INF"],
+        ["all'", "to.the"], ["assistente", "assistant"]
+      ],
+      "translation": "The professor will make the assistant examine Your Honor.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "accusative", "lexeme": "lui"},
+        {"start": 7, "length": 2, "label": "dative"}
+      ],
+      "paperFeatures": [
+        ["environment", "faire infinitif"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_29a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(29a)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Il signor Duca, glie lo hanno già presentato, all'ambasciatrice?",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Il", "the"], ["signor", "mister"], ["Duca", "duke"], ["glie", "3SG.DAT"],
+        ["lo", "3SG.M.ACC"], ["hanno", "have.3PL"], ["già", "already"],
+        ["presentato", "introduced.M.SG"], ["all'", "to.the"], ["ambasciatrice", "ambassador.F"]
+      ],
+      "translation": "Have they already introduced the duke (you) to the ambassador?",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "dative", "lexeme": "lei"},
+        {"start": 4, "label": "accusative", "lexeme": "lui"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_29b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(29b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Il signor Duca, lo faranno esaminare all'assistente.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Il", "the"], ["signor", "mister"], ["Duca", "duke"], ["lo", "3SG.M.ACC"],
+        ["faranno", "make.FUT.3PL"], ["esaminare", "examine.INF"], ["all'", "to.the"],
+        ["assistente", "assistant"]
+      ],
+      "translation": "They will make the assistant examine the duke (you).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "accusative", "lexeme": "lui"},
+        {"start": 6, "length": 2, "label": "dative"}
+      ],
+      "paperFeatures": [
+        ["environment", "faire infinitif"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_30",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(30)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei e l'ambasciatore di Svezia vi incontrerete domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["e", "and"], ["l'", "the"], ["ambasciatore", "ambassador.M"],
+        ["di", "of"], ["Svezia", "Sweden"], ["vi", "2PL.ACC"], ["incontrerete", "meet.FUT.2PL"],
+        ["domani", "tomorrow"]
+      ],
+      "translation": "You (polite) and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "conjunct", "lexeme": "LEI"},
+        {"start": 2, "length": 4, "label": "conjunct"},
+        {"start": 7, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_30_3pl",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(30)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Lei e l'ambasciatore di Svezia si incontreranno domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Lei", "LEI.NOM"], ["e", "and"], ["l'", "the"], ["ambasciatore", "ambassador.M"],
+        ["di", "of"], ["Svezia", "Sweden"], ["si", "3.REFL"], ["incontreranno", "meet.FUT.3PL"],
+        ["domani", "tomorrow"]
+      ],
+      "translation": "You (polite) and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "conjunct", "lexeme": "LEI"},
+        {"start": 2, "length": 4, "label": "conjunct"},
+        {"start": 7, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_31",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(31)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Vostro Onore e l'ambasciatore di Svezia si incontreranno domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Vostro", "2PL.POSS"], ["Onore", "honor"], ["e", "and"], ["l'", "the"],
+        ["ambasciatore", "ambassador.M"], ["di", "of"], ["Svezia", "Sweden"], ["si", "3.REFL"],
+        ["incontreranno", "meet.FUT.3PL"], ["domani", "tomorrow"]
+      ],
+      "translation": "Your Honor and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "conjunct"},
+        {"start": 3, "length": 4, "label": "conjunct"},
+        {"start": 8, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_31_2pl",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(31)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Vostro Onore e l'ambasciatore di Svezia vi incontrerete domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Vostro", "2PL.POSS"], ["Onore", "honor"], ["e", "and"], ["l'", "the"],
+        ["ambasciatore", "ambassador.M"], ["di", "of"], ["Svezia", "Sweden"], ["vi", "2PL.ACC"],
+        ["incontrerete", "meet.FUT.2PL"], ["domani", "tomorrow"]
+      ],
+      "translation": "Your Honor and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "conjunct"},
+        {"start": 3, "length": 4, "label": "conjunct"},
+        {"start": 8, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_32",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(32)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Il signor Duca e l'ambasciatore di Svezia si incontreranno domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Il", "the"], ["signor", "mister"], ["Duca", "duke"], ["e", "and"], ["l'", "the"],
+        ["ambasciatore", "ambassador.M"], ["di", "of"], ["Svezia", "Sweden"], ["si", "3.REFL"],
+        ["incontreranno", "meet.FUT.3PL"], ["domani", "tomorrow"]
+      ],
+      "translation": "The duke (you) and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 3, "label": "conjunct"},
+        {"start": 4, "length": 4, "label": "conjunct"},
+        {"start": 9, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_32_2pl",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(32)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Il signor Duca e l'ambasciatore di Svezia vi incontrerete domani.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Il", "the"], ["signor", "mister"], ["Duca", "duke"], ["e", "and"], ["l'", "the"],
+        ["ambasciatore", "ambassador.M"], ["di", "of"], ["Svezia", "Sweden"], ["vi", "2PL.ACC"],
+        ["incontrerete", "meet.FUT.2PL"], ["domani", "tomorrow"]
+      ],
+      "translation": "The duke (you) and the ambassador from Sweden will meet tomorrow.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 3, "label": "conjunct"},
+        {"start": 4, "length": 4, "label": "conjunct"},
+        {"start": 9, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "resolved agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_37",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(37)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Maria credeva che qualcuno glie la avrebbe raccommandata (al capo) per la promozione.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["credeva", "believed.3SG"], ["che", "that"], ["qualcuno", "someone"],
+        ["glie", "3SG.DAT"], ["la", "3SG.F.ACC"], ["avrebbe", "have.CDL.3SG"],
+        ["raccommandata", "recommended.F.SG"], ["al", "to.the"], ["capo", "boss"], ["per", "for"],
+        ["la", "the"], ["promozione", "promotion"]
+      ],
+      "translation": "Intended: Maria believed that someone would recommend her to the boss for the promotion.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "dative", "lexeme": "lui"},
+        {"start": 5, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [],
+      "comment": "Adapted from Charnavel and Mateu 2015; the accusative clitic refers to the attitude holder Maria.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_38",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(38)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Maria credeva che qualcuno te la avrebbe raccommandata per la promozione.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["credeva", "believed.3SG"], ["che", "that"], ["qualcuno", "someone"],
+        ["te", "2SG.DAT"], ["la", "3SG.F.ACC"], ["avrebbe", "have.CDL.3SG"],
+        ["raccommandata", "recommended.F.SG"], ["per", "for"], ["la", "the"],
+        ["promozione", "promotion"]
+      ],
+      "translation": "Intended: Maria believed that someone would recommend her to you for the promotion.",
+      "context": "",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "dative", "lexeme": "tu"},
+        {"start": 5, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [],
+      "comment": "Marked %: accepted by some of the speakers consulted.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_39",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(39)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Maria credeva che qualcuno Glie la avrebbe raccommandata per la promozione.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["credeva", "believed.3SG"], ["che", "that"], ["qualcuno", "someone"],
+        ["Glie", "LEI.DAT"], ["la", "3SG.F.ACC"], ["avrebbe", "have.CDL.3SG"],
+        ["raccommandata", "recommended.F.SG"], ["per", "for"], ["la", "the"],
+        ["promozione", "promotion"]
+      ],
+      "translation": "Maria believed that someone would recommend her to you (polite) for the promotion.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "dative", "lexeme": "LEI"},
+        {"start": 5, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [],
+      "comment": "Tested with a speaker who accepts (38).",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_42",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(42)"},
+      "reportedIn": null,
+      "language": "stan1288",
+      "primaryText": "Yo la respeto (a usted).",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yo", "1SG.NOM"], ["la", "USTED.ACC"], ["respeto", "respect.1SG"], ["a", "DOM"],
+        ["usted", "USTED"]
+      ],
+      "translation": "I respect you (polite).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "USTED"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_43",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(43)"},
+      "reportedIn": null,
+      "language": "stan1288",
+      "primaryText": "Se la presentaré (a los estudiantes).",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Se", "SE(=3PL.DAT)"], ["la", "3SG.F.ACC"], ["presentaré", "present.FUT.1SG"], ["a", "to"],
+        ["los", "the"], ["estudiantes", "students"]
+      ],
+      "translation": "I will introduce her to the students.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "ellos"},
+        {"start": 1, "label": "accusative", "lexeme": "ella"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_43_usted",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(43)"},
+      "reportedIn": null,
+      "language": "stan1288",
+      "primaryText": "Se la presentaré (a los estudiantes).",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Se", "SE(=3PL.DAT)"], ["la", "USTED.ACC"], ["presentaré", "present.FUT.1SG"], ["a", "to"],
+        ["los", "the"], ["estudiantes", "students"]
+      ],
+      "translation": "I will introduce you (polite) to the students.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "ellos"},
+        {"start": 1, "label": "accusative", "lexeme": "USTED"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_44a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(44a)"},
+      "reportedIn": null,
+      "language": "stan1288",
+      "primaryText": "Yo se lo encomendé (con la esperanza de que lo cuidara bien).",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yo", "1SG.NOM"], ["se", "USTED.DAT"], ["lo", "3SG.M.ACC"],
+        ["encomendé", "entrust.PST.1SG"], ["con", "with"], ["la", "the"], ["esperanza", "hope"],
+        ["de", "of"], ["que", "that"], ["lo", "3SG.M.ACC"], ["cuidara", "take.care.SBJV.IMPF.3SG"],
+        ["bien", "well"]
+      ],
+      "translation": "I entrusted him to you (in the hope that you would take good care of him).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "dative", "lexeme": "USTED"},
+        {"start": 2, "label": "accusative", "lexeme": "el"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_44b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(44b)"},
+      "reportedIn": null,
+      "language": "stan1288",
+      "primaryText": "Yo se lo encomendé (con la esperanza de que lo cuidara bien).",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yo", "1SG.NOM"], ["se", "3SG.DAT"], ["lo", "USTED.ACC"], ["encomendé", "entrust.PST.1SG"],
+        ["con", "with"], ["la", "the"], ["esperanza", "hope"], ["de", "of"], ["que", "that"],
+        ["lo", "USTED.ACC"], ["cuidara", "take.care.SBJV.IMPF.3SG"], ["bien", "well"]
+      ],
+      "translation": "Intended: I entrusted you (polite) to her/him (in the hope that she/he would take good care of you).",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "dative", "lexeme": "el"},
+        {"start": 2, "label": "accusative", "lexeme": "USTED"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "String-identical to (44a); the reading with accusative USTED is unavailable.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_45a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(45a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Sie sind nett.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Sie", "3PL.NOM"], ["sind", "be.3PL"], ["nett", "nice"]
+      ],
+      "translation": "They are nice.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "sie"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_45a_2sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(45a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Sie bist nett.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Sie", "3PL.NOM"], ["bist", "be.2SG"], ["nett", "nice"]
+      ],
+      "translation": "They are nice.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "sie"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_45b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(45b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Sie sind nett.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Sie", "SIE.NOM"], ["sind", "be.3PL"], ["nett", "nice"]
+      ],
+      "translation": "You (SG/PL polite) are nice.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "SIE"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_45b_2sg",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(45b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Sie bist nett.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Sie", "SIE.NOM"], ["bist", "be.2SG"], ["nett", "nice"]
+      ],
+      "translation": "You (SG/PL polite) are nice.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "SIE"},
+        {"start": 1, "label": "target"}
+      ],
+      "paperFeatures": [
+        ["environment", "subject-verb agreement"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_46a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(46a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "dass es ihm der Fritz gegeben hat",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["dass", "that"], ["es", "3SG.N.NOM"], ["ihm", "3SG.M.DAT"], ["der", "the.NOM"],
+        ["Fritz", "Fritz"], ["gegeben", "given"], ["hat", "have.3SG"]
+      ],
+      "translation": "that Fritz gave it to him",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "es"},
+        {"start": 2, "label": "dative", "lexeme": "er"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "Reported from Anagnostopoulou 2008. The gloss prints NOM for the direct object es.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_46b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(46b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "weil dich ihm irgendwer vorgestellt hat",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["weil", "because"], ["dich", "2SG.ACC"], ["ihm", "3SG.M.DAT"], ["irgendwer", "someone.NOM"],
+        ["vorgestellt", "introduced"], ["hat", "have.3SG"]
+      ],
+      "translation": "Intended: because someone introduced you to him",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "accusative", "lexeme": "du"},
+        {"start": 2, "label": "dative", "lexeme": "er"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "Reported from Anagnostopoulou 2008; the effect is restricted and judgments unstable.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_47",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(47)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Wer Maria und Johanna liebt, hat auch Angst, dass sie ihm jemand wegnehmen könnte.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Wer", "who.NOM"], ["Maria", "Maria"], ["und", "and"], ["Johanna", "Johanna"],
+        ["liebt", "love.3SG"], ["hat", "have.3SG"], ["auch", "also"], ["Angst", "fear"],
+        ["dass", "that"], ["sie", "3PL.ACC"], ["ihm", "3SG.M.DAT"], ["jemand", "someone.NOM"],
+        ["wegnehmen", "take.away"], ["könnte", "could.3SG"]
+      ],
+      "translation": "Whoever loves Maria and Johanna is also afraid that someone could take them away from him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 9, "label": "accusative", "lexeme": "sie"},
+        {"start": 10, "label": "dative", "lexeme": "er"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_48",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(48)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Wer Sie liebt, hat auch Angst, dass Sie ihm jemand wegnehmen könnte.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Wer", "who.NOM"], ["Sie", "SIE.ACC"], ["liebt", "love.3SG"], ["hat", "have.3SG"],
+        ["auch", "also"], ["Angst", "fear"], ["dass", "that"], ["Sie", "SIE.ACC"],
+        ["ihm", "3SG.M.DAT"], ["jemand", "someone.NOM"], ["wegnehmen", "take.away"],
+        ["könnte", "could.3SG"]
+      ],
+      "translation": "Intended: Whoever loves you (polite) is also afraid that someone could take you away from him.",
+      "context": "",
+      "judgment": "questionable",
+      "alsoJudged": ["ungrammatical"],
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 7, "label": "accusative", "lexeme": "SIE"},
+        {"start": 8, "label": "dative", "lexeme": "er"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "Marked ??/*; the authors flag the need for experimental confirmation.",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_49a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(49a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Du bist Martin.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Du", "2SG.NOM"], ["bist", "be.2SG"], ["Martin", "Martin"]
+      ],
+      "translation": "You are Martin.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject", "lexeme": "du"},
+        {"start": 1, "label": "target"},
+        {"start": 2, "label": "predicate"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_49b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(49b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Martin ist du.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Martin", "Martin"], ["ist", "be.3SG"], ["du", "2SG.NOM"]
+      ],
+      "translation": "Intended: Martin is you.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject"},
+        {"start": 1, "label": "target"},
+        {"start": 2, "label": "predicate", "lexeme": "du"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_50a",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(50a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Die Kinder sind der Baum.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Die", "the.PL"], ["Kinder", "child.PL"], ["sind", "be.3PL"], ["der", "the.SG"],
+        ["Baum", "tree"]
+      ],
+      "translation": "The children are the tree.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "subject"},
+        {"start": 2, "label": "target"},
+        {"start": 3, "length": 2, "label": "predicate"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_50b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(50b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Maria ist die Bäume.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["ist", "be.3SG"], ["die", "the.PL"], ["Bäume", "tree.PL"]
+      ],
+      "translation": "Intended: Maria is the trees.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject"},
+        {"start": 1, "label": "target"},
+        {"start": 2, "length": 2, "label": "predicate"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_52",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(52)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Die Zwillinge sind sie.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Die", "the.PL"], ["Zwillinge", "twin.PL"], ["sind", "be.3PL"], ["sie", "3PL.NOM"]
+      ],
+      "translation": "The twins are them.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "subject"},
+        {"start": 2, "label": "target"},
+        {"start": 3, "label": "predicate", "lexeme": "sie"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "DP2 sie marked (?).",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_52_2pl",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(52)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Die Zwillinge sind ihr.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Die", "the.PL"], ["Zwillinge", "twin.PL"], ["sind", "be.3PL"], ["ihr", "2PL.NOM"]
+      ],
+      "translation": "The twins are you.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "subject"},
+        {"start": 2, "label": "target"},
+        {"start": 3, "label": "predicate", "lexeme": "ihr"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_53",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(53)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Die Zwillinge sind Sie.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Die", "the.PL"], ["Zwillinge", "twin.PL"], ["sind", "be.3PL"], ["Sie", "SIE.NOM"]
+      ],
+      "translation": "The twins are you (SG/PL).",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "length": 2, "label": "subject"},
+        {"start": 2, "label": "target"},
+        {"start": 3, "label": "predicate", "lexeme": "SIE"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_fn27i",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "fn. 27 (i)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Maria ist Sie.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria", "Maria"], ["ist", "be.3SG"], ["Sie", "SIE.NOM"]
+      ],
+      "translation": "Intended: Maria is you (SG/PL).",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "subject"},
+        {"start": 1, "label": "target"},
+        {"start": 2, "label": "predicate", "lexeme": "SIE"}
+      ],
+      "paperFeatures": [
+        ["environment", "assumed identity"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_55b",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(55b)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Me la hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "1SG"], ["la", "3SG.F.ACC"], ["hanno", "have.3PL"], ["affidata", "entrusted.F.SG"]
+      ],
+      "translation": "They have entrusted her to me.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "io"},
+        {"start": 1, "label": "accusative", "lexeme": "lei"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "adamsonzompi2025_56",
+      "source": {"bibkey": "adamson-zompi-2025", "paperLabel": "(56)"},
+      "reportedIn": null,
+      "language": "ital1282",
+      "primaryText": "Me La hanno affidata.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Me", "1SG.DAT"], ["La", "LEI.ACC"], ["hanno", "have.3PL"], ["affidata", "entrusted.F.SG"]
+      ],
+      "translation": "Doctor Biagi, they have entrusted you to me.",
+      "context": "Addressed to Dottor Biagi.",
+      "judgment": "marginal",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "dative", "lexeme": "io"},
+        {"start": 1, "label": "accusative", "lexeme": "LEI"}
+      ],
+      "paperFeatures": [
+        ["environment", "clitic cluster"]
+      ],
+      "comment": "Marked %: rejected by some speakers who accept (55a); no correlation with (55a) judgments was found.",
+      "verified": "page-image"
+    }
+  ]
+}

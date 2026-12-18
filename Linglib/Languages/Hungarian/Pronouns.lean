@@ -71,24 +71,24 @@ def melyik : InterrogativePronoun := { form := "melyik", ontology := {.determine
 /-! ### Reflexive pronouns -/
 
 /-- *magam* 'myself'. -/
-def magam : ReflexivePronoun := { form := "magam", person := some .first, number := some .singular }
+def magam : ReflexivePronoun := { form := "magam", cells := {.personNumber .first .singular} }
 
 /-- *magad* 'yourself'. -/
 def magad : ReflexivePronoun :=
-  { form := "magad", person := some .second, number := some .singular }
+  { form := "magad", cells := {.personNumber .second .singular} }
 
 /-- *maga* 'himself, herself, itself'. -/
-def maga : ReflexivePronoun := { form := "maga", person := some .third, number := some .singular }
+def maga : ReflexivePronoun := { form := "maga", cells := {.personNumber .third .singular} }
 
 /-- *magunk* 'ourselves'. -/
-def magunk : ReflexivePronoun := { form := "magunk", person := some .first, number := some .plural }
+def magunk : ReflexivePronoun := { form := "magunk", cells := {.personNumber .first .plural} }
 
 /-- *magatok* 'yourselves'. -/
 def magatok : ReflexivePronoun :=
-  { form := "magatok", person := some .second, number := some .plural }
+  { form := "magatok", cells := {.personNumber .second .plural} }
 
 /-- *maguk* 'themselves'. -/
-def maguk : ReflexivePronoun := { form := "maguk", person := some .third, number := some .plural }
+def maguk : ReflexivePronoun := { form := "maguk", cells := {.personNumber .third .plural} }
 
 /-- The reflexive paradigm. -/
 def reflexives : Finset ReflexivePronoun := {magam, magad, maga, magunk, magatok, maguk}

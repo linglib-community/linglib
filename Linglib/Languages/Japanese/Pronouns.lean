@@ -66,52 +66,49 @@ namespace Pronouns
 
 /-- 私 *watashi* 'I', formal in men's speech and plain in women's. -/
 def watashi : PersonalPronoun :=
-  { form := "watashi", script := some "私", person := some .first, number := some .singular }
+  { form := "watashi", script := some "私", cells := {.personNumber .first .singular} }
 
 /-- 僕 *boku* 'I', plain in men's speech. -/
 def boku : PersonalPronoun :=
-  { form := "boku", script := some "僕", person := some .first, number := some .singular }
+  { form := "boku", script := some "僕", cells := {.personNumber .first .singular} }
 
 /-- 俺 *ore* 'I', deprecatory in men's speech. -/
 def ore : PersonalPronoun :=
-  { form := "ore", script := some "俺", person := some .first, number := some .singular }
+  { form := "ore", script := some "俺", cells := {.personNumber .first .singular} }
 
 /-- 私たち *watashitachi* 'we'. -/
 def watashitachi : PersonalPronoun :=
-  { form := "watashitachi", script := some "私たち", person := some .first,
-    number := some .plural }
+  { form := "watashitachi", script := some "私たち", cells := {.personNumber .first .plural} }
 
 /-- 君 *kimi* 'you', of the plain grade. -/
 def kimi : PersonalPronoun :=
-  { form := "kimi", script := some "君", person := some .second, number := some .singular }
+  { form := "kimi", script := some "君", cells := {.personNumber .second .singular} }
 
 /-- あなた *anata* 'you', of the polite grade. -/
 def anata : PersonalPronoun :=
-  { form := "anata", script := some "あなた", person := some .second, number := some .singular }
+  { form := "anata", script := some "あなた", cells := {.personNumber .second .singular} }
 
 /-- 君たち *kimitachi* 'you', several addressees, of the plain grade. -/
 def kimitachi : PersonalPronoun :=
-  { form := "kimitachi", script := some "君たち", person := some .second,
-    number := some .plural }
+  { form := "kimitachi", script := some "君たち", cells := {.personNumber .second .plural} }
 
 /-- あなたたち *anatatachi* 'you', several addressees, of the polite grade. -/
 def anatatachi : PersonalPronoun :=
-  { form := "anatatachi", script := some "あなたたち", person := some .second,
-    number := some .plural }
+  { form := "anatatachi", script := some "あなたたち", cells := {.personNumber .second .plural} }
 
 /-- 彼 *kare* 'he'. -/
 def kare : PersonalPronoun :=
-  { form := "kare", script := some "彼", person := some .third, number := some .singular,
-    gender := some .Masc }
+  { form := "kare", script := some "彼",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- 彼女 *kanojo* 'she'. -/
 def kanojo : PersonalPronoun :=
-  { form := "kanojo", script := some "彼女", person := some .third, number := some .singular,
-    gender := some .Fem }
+  { form := "kanojo", script := some "彼女",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- 彼ら *karera* 'they'. -/
 def karera : PersonalPronoun :=
-  { form := "karera", script := some "彼ら", person := some .third, number := some .plural }
+  { form := "karera", script := some "彼ら", cells := {.personNumber .third .plural} }
 
 /-- The second person singular at each grade. -/
 def addresseeSg : Grade → PersonalPronoun
@@ -138,7 +135,7 @@ theorem addresseeSg_ne_addresseePl (g : Grade) : addresseeSg g ≠ addresseePl g
 
 /-- 互い *otagai* 'each other', the reciprocal, distinct from the reflexive *jibun*. -/
 def otagai : ReciprocalPronoun :=
-  { form := "otagai", script := some "互い", number := some .plural }
+  { form := "otagai", script := some "互い", cells := {.of (number := some .plural)} }
 
 /-- 自分 *jibun*, romanized *zibun* in [sells-1987], is the reflexive, which also takes an
 antecedent outside its clause. -/
@@ -186,19 +183,19 @@ def ikutsu : ProForm :=
 
 /-- これ *kore* 'this one', near the speaker ([tsujimura-2014] (24)). -/
 def kore : DemonstrativePronoun :=
-  { form := "kore", script := some "これ", person := some .third,
+  { form := "kore", script := some "これ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- それ *sore* 'that one', removed from the speaker but close to the listener. Tsujimura also
 gives the so-series a reading slightly removed from both participants, a degree of distance, which
 is not recorded ([tsujimura-2014] (24)). -/
 def sore : DemonstrativePronoun :=
-  { form := "sore", script := some "それ", person := some .third,
+  { form := "sore", script := some "それ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.addressee, .plus⟩ }
 
 /-- あれ *are* 'that one', far from both the speaker and the listener ([tsujimura-2014] (24)). -/
 def are : DemonstrativePronoun :=
-  { form := "are", script := some "あれ", person := some .third,
+  { form := "are", script := some "あれ", cells := {.of (person := some .third)},
     ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.participant, .minus⟩ }
 
 /-- ここ *koko* 'here', the location of the ko-series ([tsujimura-2014] (24)). -/

@@ -29,7 +29,7 @@ a set of participants, as for Harbour and for Dalrymple and Kaplan, and differ i
 where the exclusive is a group, as here.
 
 A form that can denote several categories, as English *we* can any group containing the
-speaker, has a person and a number only as far as its categories share one.
+speaker, has a person only as far as its categories share one.
 
 ## Main definitions
 
@@ -219,12 +219,7 @@ theorem person_strictly_between :
       ¬ (Category.addressee.IsGroup ↔ Category.addresseeOthers.IsGroup)) := by
   decide
 
-/-! ### The person and number of a set of categories
-
-A form that can denote several categories, the polite German *Sie* for an addressee or
-addressees or English *we* for any group containing the speaker, has a person and a number
-only up to the values neutral between them, the clusivity-unmarked `first` and the
-noncommittal `general`. -/
+/-! ### The person of a set of categories -/
 
 /-- The person shared by a set of referential categories: first where all include the speaker,
 second where all include the addressee and not the speaker, third where none includes either,
@@ -236,42 +231,8 @@ def sharedPerson (s : Finset Category) : Option Person :=
   else if ∀ c ∈ s, ¬ c.IncludesSpeaker ∧ ¬ c.IncludesAddressee then some .third
   else none
 
-/-- The clusivity shared by a set of referential categories: one that all of them have, and
-`none` for the empty set and for categories that differ in clusivity or have none. -/
-def sharedClusivity (s : Finset Category) : Option Clusivity :=
-  if s = ∅ then none
-  else if ∀ c ∈ s, c.clusivity = some .inclusive then some .inclusive
-  else if ∀ c ∈ s, c.clusivity = some .exclusive then some .exclusive
-  else none
-
-/-- The number shared by a set of referential categories is singular or plural when the
-categories agree, `general` when they mix individuals and groups, and `none` for the empty set.
-Cysouw's categories do not separate dual from plural, so the projection is at that
-granularity. -/
-def sharedNumber (s : Finset Category) : Option Number :=
-  if s = ∅ then none
-  else if ∀ c ∈ s, c.IsSingular then some .singular
-  else if ∀ c ∈ s, c.IsGroup then some .plural
-  else some .general
-
 theorem sharedPerson_singleton (c : Category) : sharedPerson {c} = some c.person := by
   cases c <;> decide
-
-theorem sharedClusivity_singleton (c : Category) : sharedClusivity {c} = c.clusivity := by
-  cases c <;> decide
-
-/-- Categories sharing the third person share no clusivity, none of them holding the speaker. -/
-theorem sharedClusivity_eq_none_of_sharedPerson_eq_third {s : Finset Category}
-    (h : sharedPerson s = some .third) : sharedClusivity s = none := by
-  unfold sharedPerson at h
-  split_ifs at h with h0 _ _ h3
-  iterate 2 cases h
-  obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.2 h0
-  have hcl : c.clusivity = none := by
-    simpa [clusivity, IncludesSpeaker] using fun _ ↦ (h3 c hc).1
-  have hne (cl : Clusivity) : ¬ ∀ c ∈ s, c.clusivity = some cl := fun hall ↦ by
-    simpa [hcl] using hall c hc
-  simp [sharedClusivity, h0, hne]
 
 end Category
 

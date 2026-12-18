@@ -50,39 +50,44 @@ namespace Pronouns
 /-! ### Personal pronouns -/
 
 /-- The first person singular *naan*. -/
-def naan : PersonalPronoun := { form := "naan", person := some .first, number := some .singular }
+def naan : PersonalPronoun := { form := "naan", cells := {.personNumber .first .singular} }
 
 /-- The first person plural inclusive *naam*. -/
 def naam : PersonalPronoun :=
-  { form := "naam", person := some .first, clusivity := some .inclusive, number := some .plural }
+  { form := "naam",
+    cells := {.of (person := some .first) (clusivity := some .inclusive) (number := some .plural)} }
 
 /-- The first person plural exclusive *naan-ŋgæ*, the plural of *naan*. -/
 def naanŋgæ : PersonalPronoun :=
-  { form := "naan-ŋgæ", person := some .first, clusivity := some .exclusive,
-    number := some .plural }
+  { form := "naan-ŋgæ",
+    cells := {.of (person := some .first) (clusivity := some .exclusive) (number := some .plural)} }
 
 /-- The familiar second person singular *nii*. -/
-def nii : PersonalPronoun := { form := "nii", person := some .second, number := some .singular }
+def nii : PersonalPronoun := { form := "nii", cells := {.personNumber .second .singular} }
 
-/-- The second person plural *nii-ŋgæ*, which is also the polite singular. -/
+/-- The second person plural *nii-ŋgæ*, which is also the polite singular, with plural
+agreement. -/
 def niiŋgæ : PersonalPronoun :=
-  { form := "nii-ŋgæ", person := some .second, number := some .plural,
-    cells := {.personNumber .second .singular, .personNumber .second .plural} }
+  { form := "nii-ŋgæ", cells := {.personNumber .second .singular, .personNumber .second .plural},
+    agreement := .personNumber .second .plural }
 
 /-- The third person singular masculine *avan*. -/
 def avan : PersonalPronoun :=
-  { form := "avan", person := some .third, number := some .singular, gender := some .Masc }
+  { form := "avan",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- The third person singular feminine *avaɭ*. -/
 def avaL : PersonalPronoun :=
-  { form := "avaɭ", person := some .third, number := some .singular, gender := some .Fem }
+  { form := "avaɭ",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- The polite third person singular *avar*. -/
-def avar : PersonalPronoun := { form := "avar", person := some .third, number := some .singular }
+def avar : PersonalPronoun := { form := "avar", cells := {.personNumber .third .singular} }
 
 /-- The third person plural *avan-ŋgæ*, the plural of *avan*. -/
 def avanŋgæ : PersonalPronoun :=
-  { form := "avan-ŋgæ", person := some .third, number := some .plural, gender := some .Masc }
+  { form := "avan-ŋgæ",
+    cells := {.of (person := some .third) (number := some .plural) (gender := some .Masc)} }
 
 /-- The second person singular at each grade. -/
 def addressee : Grade → PersonalPronoun

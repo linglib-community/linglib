@@ -99,9 +99,9 @@ def table : Category × Case → Finset String
 
 /-- The pronoun `f`, with the person, clusivity and number of the category whose cell it fills
 and the comparative value of its series. -/
-def entry : String → PersonalPronoun :=
-  .ofTable (·.1.person) (·.1.clusivity) (fun x ↦ some (number x.1)) (fun _ ↦ none)
-    (some ·.2.label) table
+def entry (f : String) : PersonalPronoun :=
+  { toPronoun := .ofTable (fun x ↦ .of (person := x.1.person) (clusivity := x.1.clusivity)
+      (number := number x.1) (case := x.2.label)) table f }
 
 /-- The pronoun inventory: the entry of every form of the table. -/
 def personal : Finset PersonalPronoun := (Finset.univ.biUnion table).image entry

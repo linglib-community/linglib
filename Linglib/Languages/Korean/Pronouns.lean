@@ -77,76 +77,75 @@ namespace Pronouns
 
 /-- The neutral first person *na*. -/
 def na : PersonalPronoun :=
-  { form := "na", script := some "나", person := some .first, number := some .singular }
+  { form := "na", script := some "나", cells := {.personNumber .first .singular} }
 
 /-- The humble first person *jeo*, used to a senior or an adult equal where the plain *na* is
 used to a child or a younger adult ([sohn-1999]). -/
 def jeo : PersonalPronoun :=
-  { form := "jeo", script := some "저", person := some .first, number := some .singular }
+  { form := "jeo", script := some "저", cells := {.personNumber .first .singular} }
 
 /-- The neutral first person plural *uri*. -/
 def uri : PersonalPronoun :=
-  { form := "uri", script := some "우리", person := some .first, number := some .plural }
+  { form := "uri", script := some "우리", cells := {.personNumber .first .plural} }
 
 /-- The humble first person plural *jeohui*. -/
 def jeohui : PersonalPronoun :=
-  { form := "jeohui", script := some "저희", person := some .first, number := some .plural }
+  { form := "jeohui", script := some "저희", cells := {.personNumber .first .plural} }
 
 /-- The plain second person *neo*, to a child or an intimate. -/
 def neo : PersonalPronoun :=
-  { form := "neo", script := some "너", person := some .second, number := some .singular }
+  { form := "neo", script := some "너", cells := {.personNumber .second .singular} }
 
 /-- The familiar second person *jane*, to an adult or pre-adult inferior. -/
 def jane : PersonalPronoun :=
-  { form := "jane", script := some "자네", person := some .second, number := some .singular }
+  { form := "jane", script := some "자네", cells := {.personNumber .second .singular} }
 
 /-- The blunt second person *dangsin*, to an adult equal or inferior and between spouses. -/
 def dangsin : PersonalPronoun :=
-  { form := "dangsin", script := some "당신", person := some .second, number := some .singular }
+  { form := "dangsin", script := some "당신", cells := {.personNumber .second .singular} }
 
 /-- The deferential second person *taek*, to an adult stranger. -/
 def taek : PersonalPronoun :=
-  { form := "taek", script := some "댁", person := some .second, number := some .singular }
+  { form := "taek", script := some "댁", cells := {.personNumber .second .singular} }
 
 /-- The second person *jagi*, of the blunt level beside *dangsin*: a recent form used between
 young couples and close friends ([sohn-1994]). -/
 def jagi : PersonalPronoun :=
-  { form := "jagi", script := some "자기", person := some .second, number := some .singular }
+  { form := "jagi", script := some "자기", cells := {.personNumber .second .singular} }
 
 /-- The plain second person plural *neohui*, *neo* with the suffix *-hui*. -/
 def neohui : PersonalPronoun :=
-  { form := "neohui", script := some "너희", person := some .second, number := some .plural }
+  { form := "neohui", script := some "너희", cells := {.personNumber .second .plural} }
 
 /-- The familiar second person plural *janedeul*. -/
 def janedeul : PersonalPronoun :=
-  { form := "janedeul", script := some "자네들", person := some .second, number := some .plural }
+  { form := "janedeul", script := some "자네들", cells := {.personNumber .second .plural} }
 
 /-- The blunt second person plural *dangsindeul*. -/
 def dangsindeul : PersonalPronoun :=
-  { form := "dangsindeul", script := some "당신들", person := some .second,
-    number := some .plural }
+  { form := "dangsindeul", script := some "당신들", cells := {.personNumber .second .plural} }
 
 /-- The deferential second person plural *taekdeul*. -/
 def taekdeul : PersonalPronoun :=
-  { form := "taekdeul", script := some "댁들", person := some .second, number := some .plural }
+  { form := "taekdeul", script := some "댁들", cells := {.personNumber .second .plural} }
 
 /-- The written-narrative masculine third person *geu*. -/
 def geu : PersonalPronoun :=
-  { form := "geu", script := some "그", person := some .third, number := some .singular,
-    gender := some .Masc }
+  { form := "geu", script := some "그",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- The written-narrative feminine third person *geunyeo*. -/
 def geunyeo : PersonalPronoun :=
-  { form := "geunyeo", script := some "그녀", person := some .third, number := some .singular,
-    gender := some .Fem }
+  { form := "geunyeo", script := some "그녀",
+    cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- The colloquial third person *gyae*, neutral for gender. -/
 def gyae : PersonalPronoun :=
-  { form := "gyae", script := some "걔", person := some .third, number := some .singular }
+  { form := "gyae", script := some "걔", cells := {.personNumber .third .singular} }
 
 /-- The written-narrative third person plural *geudeul*. -/
 def geudeul : PersonalPronoun :=
-  { form := "geudeul", script := some "그들", person := some .third, number := some .plural }
+  { form := "geudeul", script := some "그들", cells := {.personNumber .third .plural} }
 
 /-- The second person singular at each grade. -/
 def addresseeSg : Grade → PersonalPronoun
