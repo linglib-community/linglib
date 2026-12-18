@@ -110,7 +110,7 @@ def localContext (I : Atom → Set W) : Step Atom → Set W → Set W
 
 theorem truth_fill (I : Atom → Set W) (s : Step Atom) (X : Formula Atom) :
     (s.fill X).truth I = s.truth I (X.truth I) := by
-  cases s <;> rfl
+  cases s <;> first | rfl | exact Formula.truth_bin ..
 
 theorem localContext_eq_inter (I : Atom → Set W) (s : Step Atom) (C : Set W) :
     s.localContext I C = C ∩ s.localContext I Set.univ := by

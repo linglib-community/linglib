@@ -121,10 +121,9 @@ theorem consequence_iff_dual {C : Connectives} {m n : Trivalent.Designation}
 
 theorem eval_const_undefined (φ : Formula Empty Connective Atom) :
     Formula.eval .strongKleene (fun _ : Atom ↦ .undefined) φ = .undefined := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom _ => rfl
   | neg ψ ih => simp [ih]
-  | op o => exact o.elim
   | bin b ψ χ ihψ ihχ =>
     cases b <;> simp only [Formula.eval_conj, Formula.eval_disj, Formula.eval_cond, ihψ, ihχ] <;>
       decide

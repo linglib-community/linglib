@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Set.Insert
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Logic.Relator
+public import Mathlib.Order.BooleanAlgebra.Set
 public import Mathlib.Order.Lattice
 public import Mathlib.Tactic.DeriveFintype
 
@@ -27,7 +28,8 @@ in it.
 A propositional language has no operators, `O = Empty`, and a modal language has one for each of
 its modalities. Two choices of `B` are used here, both without operators. `Junction` has
 conjunction and disjunction, interpreted in any type with a complement, a meet and a join.
-`Connective` adds the conditional, with its classical interpretations in `Prop` and in `Bool`.
+`Connective` adds the conditional, interpreted in any type that also has an implication, as the
+Boolean values and the sets of worlds do.
 
 ## Main definitions
 
@@ -42,9 +44,10 @@ conjunction and disjunction, interpreted in any type with a complement, a meet a
 * `Propositional.Interpretation.pi`: the pointwise interpretation in functions to the carrier.
 * `Propositional.Interpretation.derive`, `Propositional.Formula.translate`: the interpretation
   whose connectives are terms of another, and the translation of formulas by those terms.
-* `Propositional.Interpretation.lattice`, `Propositional.Interpretation.classical`,
-  `Propositional.Interpretation.bool`, `Propositional.Interpretation.set`: the interpretations by
-  `ᶜ`, `⊓` and `⊔`, and the classical ones in propositions, Boolean values and sets.
+* `Propositional.Interpretation.free`: the interpretation of the connectives in the formulas.
+* `Propositional.Interpretation.lattice`, `Propositional.Interpretation.heyting`: the
+  interpretations by `ᶜ`, `⊓` and `⊔`, and by those and `⇨` for the conditional, of which the
+  classical ones in Boolean values and in sets are cases.
 * `Propositional.Formula.bind`: substitution of formulas for sentence letters.
 * `Propositional.Formula.Interchange`: a formula with occurrences of one subformula replaced by
   another.
@@ -60,6 +63,10 @@ conjunction and disjunction, interpreted in any type with a complement, a meet a
   letters that occur in it.
 * `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with
   the value of a formula.
+* `Propositional.Interpretation.isHom_eval`, `Propositional.Interpretation.IsHom.eq_eval`: the
+  value of a formula is the one homomorphism from the formulas with given values on the letters.
+* `Propositional.Formula.induction_of_isEmpty`: induction on the formulas of a language without
+  operators.
 * `Propositional.Formula.eval_translate`: the value of a translated formula is the value of the
   formula under the derived interpretation.
 
@@ -69,14 +76,19 @@ An interpretation is a value and not a typeclass on `β`, since one carrier has 
 three truth values carry five tables of connectives, and conjunction of truthmaker propositions is
 not the meet of their lattice. Negation is a constructor of its own and not an operator, since every
 language here has it and the operators of a modal language are then exactly its modalities. The
-connectives are sorted by arity in two types, and a formula is not a term of a
-`FirstOrder.Language`, whose arguments are functions out of `Fin n` that neither pattern matching
-nor `cases` can decompose.
+connectives are sorted by arity in two types. A formula is a term, in mathlib's
+`FirstOrder.Language.Term`, of the language with a unary symbol for negation and for each operator
+and a binary symbol for each connective, and an interpretation is a structure for that language.
+The type here is its own inductive type because the arguments of a term are a function out of
+`Fin n`, so that a definition by cases on the shape of a formula could not name the connectives in
+its patterns.
 -/
 
 @[expose] public section
 
 namespace Propositional
+
+/-! ### Formulas and their values -/
 
 /-- Formulas over the operators `O`, the binary connectives `B` and the sentence letters `A`. -/
 inductive Formula (O B A : Type*) where
@@ -128,6 +140,8 @@ variable (I : Interpretation O B β) (v : A → β)
 
 end Eval
 
+/-! ### The letters and the operators that occur -/
+
 /-- The sentence letters that occur in a formula. -/
 def atoms : Formula O B A → Set A :=
   eval ⟨id, fun _ ↦ id, fun _ s t ↦ s ∪ t⟩ fun a ↦ {a}
@@ -154,6 +168,13 @@ def operators : Formula O B A → Set O :=
 
 @[simp] theorem operators_bin (b : B) (φ ψ : Formula O B A) :
     (Formula.bin b φ ψ).operators = φ.operators ∪ ψ.operators := rfl
+
+/-! ### Relations that the operations preserve
+
+The value of a formula is computed by the operations of an interpretation, so a relation between
+two carriers that the operations preserve relates the two values of every formula. The results on
+homomorphisms, on the letters a value depends on and on substitution below are cases of this
+one. -/
 
 open Relator
 
@@ -187,6 +208,8 @@ theorem dependsOn_eval (I : Interpretation O B β) (φ : Formula O B A) :
     (fun _ _ _ _ e ↦ congrArg _ e) h
 
 end Formula
+
+/-! ### Homomorphisms -/
 
 namespace Interpretation
 
@@ -222,7 +245,11 @@ theorem eval_pi_apply (I : Interpretation O B β) {ι : Type*} (v : A → ι →
     (i : ι) : φ.eval (I.pi ι) v i = φ.eval I fun a ↦ v a i :=
   (I.isHom_apply i).map_eval v φ
 
-/-! ### Derived connectives -/
+/-! ### The interpretation in formulas
+
+The formulas carry an interpretation of their own connectives, and the value of a formula is the
+one homomorphism from it that sends each letter to its value. Substitution is the value in the
+formulas. -/
 
 /-- The interpretation of the connectives in formulas by the connectives themselves. -/
 def free (O B A : Type*) : Interpretation O B (Formula O B A) :=
@@ -232,6 +259,39 @@ def free (O B A : Type*) : Interpretation O B (Formula O B A) :=
 theorem isHom_eval (I : Interpretation O B β) (v : A → β) :
     IsHom (free O B A) I (Formula.eval I v) :=
   ⟨fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
+@[simp] theorem _root_.Propositional.Formula.eval_free_atom (φ : Formula O B A) :
+    φ.eval (free O B A) .atom = φ := by
+  induction φ with
+  | atom => rfl
+  | neg φ ih => exact congrArg Formula.neg ih
+  | op o φ ih => exact congrArg (Formula.op o) ih
+  | bin b φ ψ ih ih' => exact congrArg₂ (Formula.bin b) ih ih'
+
+/-- A homomorphism from the formulas is the value of a formula at its values on the letters. -/
+theorem IsHom.eq_eval {I : Interpretation O B β} {h : Formula O B A → β}
+    (hh : IsHom (free O B A) I h) (φ : Formula O B A) : h φ = φ.eval I fun a ↦ h (.atom a) := by
+  simpa using hh.map_eval .atom φ
+
+end Interpretation
+
+namespace Formula
+
+/-- The formula with a formula substituted for each sentence letter. -/
+def bind {A' : Type*} (σ : A → Formula O B A') : Formula O B A → Formula O B A' :=
+  eval (.free O B A') σ
+
+/-- The value of a substituted formula is the value of the formula at the values of the
+substituted formulas. -/
+theorem eval_bind {A' : Type*} (I : Interpretation O B β) (v : A' → β) (σ : A → Formula O B A')
+    (φ : Formula O B A) : (φ.bind σ).eval I v = φ.eval I fun a ↦ (σ a).eval I v :=
+  (I.isHom_eval v).map_eval σ φ
+
+end Formula
+
+/-! ### Derived connectives -/
+
+namespace Interpretation
 
 /-- The interpretation of the connectives `B` derived from an interpretation of `B'` by a term
 `t b` in two letters for each connective `b`, the letter `false` standing for the first argument
@@ -251,16 +311,6 @@ end Interpretation
 
 namespace Formula
 
-/-- The formula with a formula substituted for each sentence letter. -/
-def bind {A' : Type*} (σ : A → Formula O B A') : Formula O B A → Formula O B A' :=
-  eval (.free O B A') σ
-
-/-- The value of a substituted formula is the value of the formula at the values of the
-substituted formulas. -/
-theorem eval_bind {A' : Type*} (I : Interpretation O B β) (v : A' → β) (σ : A → Formula O B A')
-    (φ : Formula O B A) : (φ.bind σ).eval I v = φ.eval I fun a ↦ (σ a).eval I v :=
-  (I.isHom_eval v).map_eval σ φ
-
 /-- The translation of a formula over `B` into one over `B'` that replaces each connective by its
 term. -/
 def translate (t : B → Formula O B' Bool) : Formula O B A → Formula O B' A :=
@@ -273,6 +323,8 @@ theorem eval_translate (I : Interpretation O B' β) (t : B → Formula O B' Bool
   ((I.isHom_eval v).derive t).map_eval atom φ
 
 end Formula
+
+/-! ### Replacement and subformulas -/
 
 namespace Formula
 
@@ -304,6 +356,20 @@ inductive Subformula : Formula O B A → Formula O B A → Prop
       Subformula φ (.bin b ψ χ)
   | bin_right (b : B) {φ χ : Formula O B A} (ψ : Formula O B A) : Subformula φ χ →
       Subformula φ (.bin b ψ χ)
+
+/-! ### Languages without operators -/
+
+/-- Induction on the formulas of a language without operators, by letters, negation and the binary
+connectives. -/
+@[elab_as_elim]
+theorem induction_of_isEmpty [IsEmpty O] {motive : Formula O B A → Prop}
+    (atom : ∀ a, motive (atom a)) (neg : ∀ φ, motive φ → motive φ.neg)
+    (bin : ∀ b φ ψ, motive φ → motive ψ → motive (bin b φ ψ)) (φ : Formula O B A) : motive φ := by
+  induction φ with
+  | atom a => exact atom a
+  | neg φ ih => exact neg φ ih
+  | op o => exact isEmptyElim o
+  | bin b φ ψ ih ih' => exact bin b φ ψ ih ih'
 
 end Formula
 
@@ -360,32 +426,41 @@ def Connective.eval : Connective → Prop → Prop → Prop
   | .disj, a, b => a ∨ b
   | .cond, a, b => a → b
 
-/-- The classical truth table of a connective. -/
-@[simp] def Connective.bool : Connective → Bool → Bool → Bool
-  | .conj, x, y => x && y
-  | .disj, x, y => x || y
-  | .cond, x, y => !x || y
+namespace Interpretation
 
-/-- The classical interpretation in propositions. -/
-def Interpretation.classical : Interpretation Empty Connective Prop := ⟨Not, nofun, Connective.eval⟩
+variable {D : Type*}
+
+/-- The interpretation of conjunction, disjunction and the conditional by the meet, the join and
+the implication of a type, with its complement for negation. -/
+def heyting (D : Type*) [Compl D] [Min D] [Max D] [HImp D] : Interpretation Empty Connective D where
+  neg := (·ᶜ)
+  op := nofun
+  bin
+    | .conj => (· ⊓ ·)
+    | .disj => (· ⊔ ·)
+    | .cond => (· ⇨ ·)
+
+section Heyting
+
+variable [Compl D] [Min D] [Max D] [HImp D]
+
+@[simp] theorem heyting_neg (x : D) : (heyting D).neg x = xᶜ := rfl
+
+@[simp] theorem heyting_bin_conj (x y : D) : (heyting D).bin .conj x y = x ⊓ y := rfl
+
+@[simp] theorem heyting_bin_disj (x y : D) : (heyting D).bin .disj x y = x ⊔ y := rfl
+
+@[simp] theorem heyting_bin_cond (x y : D) : (heyting D).bin .cond x y = x ⇨ y := rfl
+
+end Heyting
 
 /-- The classical interpretation in Boolean values. -/
-def Interpretation.bool : Interpretation Empty Connective Bool := ⟨(!·), nofun, Connective.bool⟩
+abbrev bool : Interpretation Empty Connective Bool := heyting Bool
 
 /-- The classical interpretation in sets, pointwise. -/
-def Interpretation.set (W : Type*) : Interpretation Empty Connective (Set W) :=
-  ⟨(·ᶜ), nofun, fun c X Y ↦ {w | c.eval (w ∈ X) (w ∈ Y)}⟩
+abbrev set (W : Type*) : Interpretation Empty Connective (Set W) := heyting (Set W)
 
-@[simp] theorem Interpretation.classical_neg (p : Prop) : Interpretation.classical.neg p = ¬ p :=
-  rfl
-
-@[simp] theorem Interpretation.classical_bin (c : Connective) (p q : Prop) :
-    Interpretation.classical.bin c p q = c.eval p q := rfl
-
-@[simp] theorem Interpretation.bool_neg (x : Bool) : Interpretation.bool.neg x = !x := rfl
-
-@[simp] theorem Interpretation.bool_bin (c : Connective) (x y : Bool) :
-    Interpretation.bool.bin c x y = c.bool x y := rfl
+end Interpretation
 
 namespace Formula
 
@@ -417,7 +492,9 @@ theorem evalBool_disj (v : A → Bool) (φ ψ : Formula Empty Connective A) :
     evalBool v (φ.disj ψ) = (evalBool v φ || evalBool v ψ) := rfl
 
 theorem evalBool_cond (v : A → Bool) (φ ψ : Formula Empty Connective A) :
-    evalBool v (φ.cond ψ) = (!evalBool v φ || evalBool v ψ) := rfl
+    evalBool v (φ.cond ψ) = (!evalBool v φ || evalBool v ψ) := by
+  change (evalBool v φ ⇨ evalBool v ψ) = _
+  cases evalBool v φ <;> cases evalBool v ψ <;> rfl
 
 end Formula
 

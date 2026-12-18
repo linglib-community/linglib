@@ -137,25 +137,23 @@ private theorem strongKleene_ofProp (x y : Bool) :
 /-- On a Boolean model the strong Kleene tables are the classical ones. -/
 theorem eval_ofBool (v : Atom → Bool) (φ : Formula Empty Connective Atom) :
     eval .strongKleene (Model.ofBool v) φ = ofProp (evalBool v φ) := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom a => rfl
   | neg φ ih => rw [eval_compl, evalBool_neg, ih]; cases evalBool v φ <;> decide
-  | op o => exact o.elim
   | bin b φ ψ ihφ ihψ =>
     cases b
     · rw [eval_conj, ihφ, ihψ]; exact (strongKleene_ofProp _ _).1
     · rw [eval_disj, ihφ, ihψ]; exact (strongKleene_ofProp _ _).2.1
-    · rw [eval_cond, ihφ, ihψ]; exact (strongKleene_ofProp _ _).2.2
+    · rw [eval_cond, ihφ, ihψ, evalBool_cond]; exact (strongKleene_ofProp _ _).2.2
 
 /-! ### Atoms and definability -/
 
 /-- Under the Weak Kleene connectives a formula is undefined exactly when one of its atoms is. -/
 theorem eval_weakKleene_eq_undefined_iff (M : Model Atom) (φ : Formula Empty Connective Atom) :
     eval .weakKleene M φ = .undefined ↔ ∃ a ∈ φ.atoms, M a = .undefined := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom a => simp
   | neg φ ih => simpa using ih
-  | op o => exact o.elim
   | bin b φ ψ ihφ ihψ =>
     cases b <;> simp [ihφ, ihψ, Trivalent.joinWeak_eq_undefined_iff, or_and_right, exists_or]
 
@@ -240,10 +238,9 @@ def bivalentVariants :
 
 theorem bivalentVariants_nonempty (φ : Formula Empty Connective Atom) :
     φ.bivalentVariants.Nonempty := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom => exact Finset.univ_nonempty.image _
   | neg _ ih => exact ih.image _
-  | op o => exact o.elim
   | bin _ _ _ ihφ ihψ => exact ihφ.image₂ ihψ
 
 /-- The Strong Kleene value of a formula is the supervaluation of its bivalent variants, each
@@ -251,7 +248,7 @@ occurrence of an atom designated at its standard ([spector-2025], §5). -/
 theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Empty Connective Atom) :
     eval .strongKleene M φ = supervaluation φ.bivalentVariants
       fun ψ ↦ evalBool (fun x ↦ decide (x.2.threshold ≤ M x.1)) ψ = Bool.true := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom a =>
     simp only [bivalentVariants, supervaluation_image]
     exact (supervaluation_threshold_le (M a)).symm.trans (supervaluation_congr fun _ _ ↦ by simp)
@@ -259,7 +256,6 @@ theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Empty
     rw [eval_compl, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
     simp only [bivalentVariants, supervaluation_image]
     exact supervaluation_congr fun _ _ ↦ by simp
-  | op o => exact o.elim
   | bin b φ ψ ihφ ihψ =>
     cases b
     · simp only [eval_conj, Connectives.strongKleene_conj, ihφ, ihψ]
@@ -274,6 +270,6 @@ theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Empty
       rw [← supervaluation_not _ φ.bivalentVariants_nonempty,
         ← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
       simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def, himp_eq, or_comm]
 
 end Propositional.Formula

@@ -97,10 +97,9 @@ def eval (op : Set W → Set W → Set W) (V : α → Set W) : Formula α → Se
 /-- The set a formula expresses is its value under the interpretation in sets of worlds. -/
 theorem eval_eq_eval_interpretation (A : Formula α) :
     A.eval op V = Propositional.Formula.eval (interpretation op) V A := by
-  induction A with
+  induction A using Propositional.Formula.induction_of_isEmpty with
   | atom => rfl
   | neg A ih => exact congrArg (·ᶜ) ih
-  | op o => exact o.elim
   | bin b A B ihA ihB => cases b <;> simp only [eval, ihA, ihB] <;> rfl
 
 @[simp] theorem eval_atom {a : α} : (atom a).eval op V = V a := rfl

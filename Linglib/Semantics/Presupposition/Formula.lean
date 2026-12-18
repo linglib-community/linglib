@@ -81,10 +81,9 @@ namespace Formula
 theorem induction {motive : Formula Atom → Prop} (atom : ∀ p, motive (atom p))
     (trigger : ∀ p p', motive (trigger p p')) (not : ∀ F, motive F → motive (not F))
     (bin : ∀ c F G, motive F → motive G → motive (bin c F G)) (F : Formula Atom) : motive F := by
-  induction F with
+  induction F using Propositional.Formula.induction_of_isEmpty with
   | atom a => rcases a with p | ⟨p, p'⟩ <;> [exact atom p; exact trigger p p']
   | neg F ih => exact not F ih
-  | op o => exact o.elim
   | bin c F G ihF ihG => exact bin c F G ihF ihG
 
 end Formula
@@ -107,7 +106,8 @@ def truth (F : Formula Atom) : Set W :=
 @[simp] theorem truth_not (F : Formula Atom) : (not F).truth I = (F.truth I)ᶜ := rfl
 
 @[simp] theorem truth_bin (c : Connective) (F G : Formula Atom) :
-    (bin c F G).truth I = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := rfl
+    (bin c F G).truth I = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := by
+  cases c <;> rfl
 
 /-- The trivalent model at a world, in which an atom is classical and a trigger is the conditional
 event of its assertion on its presupposition. -/
