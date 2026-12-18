@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Core.Probability.Kernel.Module
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Pragmatics.RSA.QUD
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
@@ -603,7 +602,8 @@ noncomputable def bayesWonkyJointListener : Kernel Message (World × Background)
   RSA.listener (s.prior.prod β) (wonkySpeaker s)
 
 /-- The speaker averaged over the backgrounds (item 5). -/
-noncomputable def bayesWonkySpeaker : Kernel World Message := ∑ b, β {b} • bgSpeaker s b
+noncomputable def bayesWonkySpeaker : Kernel World Message :=
+  Kernel.ofFunOfCountable fun w ↦ ∑ b, β {b} • bgSpeaker s b w
 
 /-- The Bayesian listener as the inverse of the averaged speaker (item 5). -/
 noncomputable def bayesWonkyListener : Kernel Message World :=
@@ -617,15 +617,16 @@ theorem bayesWonkySpeaker_dirac_measured :
 theorem bayesWonkyJointListener_fst :
     (bayesWonkyJointListener s β).fst = bayesWonkyListener s β := by
   rw [bayesWonkyJointListener, RSA.listener_prod_fst, bayesWonkyListener]
-  congr 1
+  rfl
 
 variable [IsFiniteMeasure β]
 
 instance : IsFiniteMeasure (wonkyJoint s β) := by
   unfold wonkyJoint; infer_instance
 
-instance : IsFiniteKernel (bayesWonkySpeaker s β) :=
-  IsFiniteKernel.finsetSum _ fun _ _ ↦ IsFiniteKernel.smul_of_ne_top _ (measure_ne_top _ _)
+instance (w : World) : IsFiniteMeasure (bayesWonkySpeaker s β w) :=
+  have (b : Background) := (bgSpeaker s b w).smul_finite (measure_ne_top β {b})
+  inferInstanceAs (IsFiniteMeasure (∑ b, β {b} • bgSpeaker s b w))
 
 omit [IsFiniteMeasure β] in
 theorem wonkyJoint_real_singleton (w : World) (b : Background) :
@@ -640,7 +641,7 @@ theorem bayesWonkySpeaker_real_singleton (w : World) (u : Message) :
     (bayesWonkySpeaker s β w).real {u} =
       β.real {.wonky} * (bgSpeaker s .wonky w).real {u} +
         β.real {.measured} * (bgSpeaker s .measured w).real {u} := by
-  simp only [bayesWonkySpeaker, measureReal_def, sum_apply, smul_apply, sum_apply,
+  simp only [bayesWonkySpeaker, Kernel.ofFunOfCountable_apply, measureReal_def, sum_apply,
     smul_apply, smul_eq_mul]
   rw [sum_background,
     ENNReal.toReal_add (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))
@@ -854,16 +855,17 @@ variable (s : Setting) {I : Type*} [Fintype I] [MeasurableSpace I] [MeasurableSi
 /-- The speaker marginalised over equiprobable interpretation functions (item 4 of the §4.3
 model). -/
 noncomputable def luSpeaker : Kernel World Message :=
-  ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i)
+  Kernel.ofFunOfCountable fun w ↦ ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w
 
-instance : IsFiniteKernel (luSpeaker s meaning) :=
-  IsFiniteKernel.finsetSum _ fun _ _ ↦ IsFiniteKernel.smul_of_ne_top _ (measure_ne_top _ _)
+instance (w : World) : IsFiniteMeasure (luSpeaker s meaning w) :=
+  have (i : I) := (s.speaker (meaning i) w).smul_finite (measure_ne_top (uniformOn Set.univ) {i})
+  inferInstanceAs (IsFiniteMeasure (∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w))
 
 theorem luSpeaker_real_singleton (w : World) (u : Message) :
     (luSpeaker s meaning w).real {u} =
       (Fintype.card I : ℝ)⁻¹ * ∑ i, (s.speaker (meaning i) w).real {u} := by
-  simp only [luSpeaker, measureReal_def, sum_apply, smul_apply, sum_apply,
-    smul_apply, smul_eq_mul, uniformOn_univ_apply_singleton, ← Finset.mul_sum]
+  simp only [luSpeaker, Kernel.ofFunOfCountable_apply, measureReal_def, sum_apply, smul_apply,
+    smul_eq_mul, uniformOn_univ_apply_singleton, ← Finset.mul_sum]
   rw [ENNReal.toReal_mul, ENNReal.toReal_sum fun _ _ ↦ measure_ne_top _ _, ENNReal.toReal_inv,
     ENNReal.toReal_natCast]
 
@@ -889,9 +891,7 @@ noncomputable def luJointListener : Kernel Message (World × I) :=
 
 theorem luJointListener_fst : (luJointListener s meaning).fst = luListener s meaning := by
   rw [luJointListener, RSA.listener_prod_fst, luListener]
-  congr 1
-  ext w : 1
-  simp [luSpeaker]
+  rfl
 
 /-- The grammatical lexical-uncertainty listener is exhaustive when *A and B* costs no more than
 *A and not B* (§4.3). -/
