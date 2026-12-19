@@ -13,7 +13,6 @@ public import Linglib.Core.Data.List.Infix
 public import Linglib.Core.Data.Set.Finite.List
 public import Linglib.Core.Data.List.TakeDrop
 public import Linglib.Core.Data.Setoid.Basic
-public import Linglib.Core.GroupTheory.Congruence.Basic
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Computability.Language
 public import Mathlib.Data.Set.Finite.Lemmas
@@ -290,8 +289,13 @@ theorem IsReverseDefinite.isRegular [Finite α] (h : L.IsReverseDefinite k) : L.
 
 /-- A generalized definite language over a finite alphabet is regular. -/
 theorem IsGeneralizedDefinite.isRegular [Finite α] (h : L.IsGeneralizedDefinite k) :
-    L.IsRegular :=
-  Con.isRegular_of_mem_languages h.mem_languages
+    L.IsRegular := by
+  replace h := isGeneralizedDefinite_iff_mem_closure.1 h
+  induction h using BooleanSubalgebra.closure_bot_sup_induction with
+  | mem _ hL => exact hL.elim IsDefinite.isRegular IsReverseDefinite.isRegular
+  | bot => exact IsDefinite.isRegular (k := 0) fun _ _ _ ↦ .rfl
+  | sup _ _ _ _ hL hL' => exact hL.add hL'
+  | compl _ _ hL => exact hL.compl
 
 /-! ### Definite and reverse definite languages
 

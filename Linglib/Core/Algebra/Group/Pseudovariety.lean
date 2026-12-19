@@ -10,7 +10,6 @@ module
 public import Linglib.Core.Algebra.Group.Aperiodic
 public import Linglib.Core.Algebra.Group.LocallyTrivial
 public import Linglib.Core.Algebra.Group.Subquotient
-public import Linglib.Core.GroupTheory.Congruence.Basic
 public import Linglib.Core.GroupTheory.Congruence.Hom
 public import Mathlib.Algebra.Group.Pi.Lemmas
 public import Mathlib.Algebra.Group.Prod
@@ -154,7 +153,8 @@ theorem mem_quotient_ker {M N : Type u} [Monoid M] [Monoid N] (f : M →* N) (h 
 /-- The quotient by the meet of two congruences is a member when both quotients are. -/
 theorem mem_quotient_inf {M : Type u} [Monoid M] {c d : Con M} (hc : V.mem c.Quotient)
     (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient :=
-  V.sub (Con.quotientInfToProd_injective c d) (V.prod hc hd)
+  V.mem_quotient_of_le (fun _ _ h ↦ (Prod.ext_iff.1 h).imp c.eq.1 d.eq.1)
+    (V.mem_quotient_ker (c.mk'.prod d.mk') (V.prod hc hd))
 
 /-- The congruences of `M` whose quotient lies in `V` form a filter of the lattice of
 congruences. -/
@@ -339,7 +339,8 @@ theorem mem_quotient_ker {S T : Type u} [Semigroup S] [Semigroup T] (f : S →�
 /-- The quotient by the meet of two congruences is a member when both quotients are. -/
 theorem mem_quotient_inf {S : Type u} [Semigroup S] {c d : Con S} (hc : V.mem c.Quotient)
     (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient :=
-  V.sub (Con.quotientInfToProdMulHom_injective c d) (V.prod hc hd)
+  V.mem_quotient_of_le (fun _ _ h ↦ (Prod.ext_iff.1 h).imp c.eq.1 d.eq.1)
+    (V.mem_quotient_ker (c.mkMulHom.prod d.mkMulHom) (V.prod hc hd))
 
 /-- The congruences of `S` whose quotient lies in `V` form a filter of the lattice of
 congruences. -/
