@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Temporal.PointAlgebra
+public import Linglib.Logic.Temporal.PointAlgebra.Basic
 public import Linglib.Semantics.Denotation
 public import Linglib.Syntax.Category.Verb.Tense
 
