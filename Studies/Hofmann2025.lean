@@ -88,14 +88,14 @@ theorem mem_dom_not_comp_predicate :
 
 /-- A veridical anaphor to a negated antecedent leaves the speaker no consistent commitments
 (§3.4.2), whatever the model. -/
-theorem mem_dom_not_comp_it_self :
+theorem mem_dom_not_comp_predicate_self :
     g ∈ ((existential R v).not.dec dc ○ (predicate S v).dec dc).dom ↔ dc = ∅ := by
   have : (witnessed R)ᶜ ∩ witnessed (R ⊓ S) = ∅ :=
     Set.eq_empty_of_forall_notMem fun _ ⟨h, h'⟩ ↦ h (witnessed_mono inf_le_left h')
   rw [mem_dom_not_comp_predicate, ← Set.subset_inter_iff, this, Set.subset_empty_iff]
 
 -- (18a), (18c): the weak reading of a veridical antecedent
-theorem mem_dom_comp_it_of_introduces (hP : P.Introduces R v (witnessed R)) :
+theorem mem_dom_comp_predicate_of_introduces (hP : P.Introduces R v (witnessed R)) :
     g ∈ (P.dec dc ○ (predicate S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) :=
   hP.mem_dom_comp_predicate.trans <| and_iff_right_of_imp (·.trans (witnessed_mono inf_le_left))
 
@@ -105,7 +105,7 @@ theorem mem_dom_not_not_comp_predicate :
     g ∈ ((existential R v).not.not.dec dc ○ (predicate S v).dec dc).dom ↔
       dc ⊆ witnessed (R ⊓ S) := by
   rw [Clause.dec_not_not]
-  exact mem_dom_comp_it_of_introduces introduces_existential
+  exact mem_dom_comp_predicate_of_introduces introduces_existential
 
 -- (15): the second prejacent's context lies in the counterfactual first, so the speaker commits
 -- to nothing about `S`
@@ -407,7 +407,7 @@ theorem mem_comp_predicate_atom (hP : P.Introduces (atom b s) v A) :
   simp [mem_comp_atom hP, mem_dec_predicate, sat_refer_atom]
 
 -- the outputs of a connective over an antecedent and a pronoun: Figure 9
-theorem mem_dec_or_it_atom (hP : P.Introduces (atom b s) v A) :
+theorem mem_dec_or_predicate_atom (hP : P.Introduces (atom b s) v A) :
     g ~[(P.or (predicate (atom b t) v)).dec dc] h ↔ dc ⊆ A ∪ s ∩ t ∧ h = g[v ↦ refer b s] := by
   simp [hP.hasTruthSet_or_predicate.mem_dec, hP.mem_connective_predicate, isWitness_atom_iff,
     sat_refer_atom, witnessed_atom_inf_atom]
@@ -491,7 +491,7 @@ theorem mem_thereIsntOr_bathroom :
   have hT : ({.wu, .w0} ∪ {.wbu} : Set World) = {.wbu, .wu, .w0} := by
     ext w
     cases w <;> simp
-  rw [thereIsntOr, mem_dec_or_it_atom introduces_not_bathroom, bathroom_worlds_inter, hT]
+  rw [thereIsntOr, mem_dec_or_predicate_atom introduces_not_bathroom, bathroom_worlds_inter, hT]
 
 -- Figure 10: each interlocutor's commitments stay consistent, though they cannot overlap
 theorem mem_disagree_bathroom :
@@ -754,7 +754,7 @@ theorem rows_veridical (h : (witnessed (R ⊓ S)).Nonempty) : ∀ d ∈ [ex1a, e
     ((Acceptable fun dc ↦ nullAssignment ∈ (thereIs R dc ○ itIs S dc).dom) ↔
       d.judgment = .acceptable) :=
   fun d hd ↦ iff_of_true ((acceptable_iff_nonempty fun _ ↦
-      mem_dom_comp_it_of_introduces introduces_existential).mpr h)
+      mem_dom_comp_predicate_of_introduces introduces_existential).mpr h)
     (by revert d; decide)
 
 theorem rows_negated : ∀ d ∈ [ex1b, ex6a, ex18bc, ex26],
@@ -762,7 +762,7 @@ theorem rows_negated : ∀ d ∈ [ex1b, ex6a, ex18bc, ex26],
       d.judgment = .acceptable) := fun d hd ↦ by
   refine iff_of_false ?_ (by revert d; decide)
   rintro ⟨dc, hne, hj⟩
-  exact hne.ne_empty (mem_dom_not_comp_it_self.mp hj)
+  exact hne.ne_empty (mem_dom_not_comp_predicate_self.mp hj)
 
 theorem rows_doubleNeg (h : (witnessed (R ⊓ S)).Nonempty) : ∀ d ∈ [ex2a, ex9, ex42a],
     ((Acceptable fun dc ↦ nullAssignment ∈ (notThereIsnt R dc ○ itIs S dc).dom) ↔
