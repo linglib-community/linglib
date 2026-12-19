@@ -81,36 +81,36 @@ variable {W E : Type u} {g h : ℕ → (W →. E)} {s t dc dc' A : Set W} {R S :
 
 /-- Interlocutors may contradict each other (§4.3): the first commits that there is no `R`, the
 second that an `R` is an `S`, and neither commitment set need be empty. -/
-theorem mem_dom_not_comp_it :
-    g ∈ ((existential R v).not.dec dc ○ (it S v).dec dc').dom ↔
+theorem mem_dom_not_comp_predicate :
+    g ∈ ((existential R v).not.dec dc ○ (predicate S v).dec dc').dom ↔
       dc ⊆ (witnessed R)ᶜ ∧ dc' ⊆ witnessed (R ⊓ S) :=
-  introduces_existential.not.mem_dom_comp_it
+  introduces_existential.not.mem_dom_comp_predicate
 
 /-- A veridical anaphor to a negated antecedent leaves the speaker no consistent commitments
 (§3.4.2), whatever the model. -/
 theorem mem_dom_not_comp_it_self :
-    g ∈ ((existential R v).not.dec dc ○ (it S v).dec dc).dom ↔ dc = ∅ := by
+    g ∈ ((existential R v).not.dec dc ○ (predicate S v).dec dc).dom ↔ dc = ∅ := by
   have : (witnessed R)ᶜ ∩ witnessed (R ⊓ S) = ∅ :=
     Set.eq_empty_of_forall_notMem fun _ ⟨h, h'⟩ ↦ h (witnessed_mono inf_le_left h')
-  rw [mem_dom_not_comp_it, ← Set.subset_inter_iff, this, Set.subset_empty_iff]
+  rw [mem_dom_not_comp_predicate, ← Set.subset_inter_iff, this, Set.subset_empty_iff]
 
 -- (18a), (18c): the weak reading of a veridical antecedent
 theorem mem_dom_comp_it_of_introduces (hP : P.Introduces R v (witnessed R)) :
-    g ∈ (P.dec dc ○ (it S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) :=
-  hP.mem_dom_comp_it.trans <| and_iff_right_of_imp (·.trans (witnessed_mono inf_le_left))
+    g ∈ (P.dec dc ○ (predicate S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) :=
+  hP.mem_dom_comp_predicate.trans <| and_iff_right_of_imp (·.trans (witnessed_mono inf_le_left))
 
 /-- A veridical anaphor to a doubly negated antecedent has the weak reading of §4.5: it is true
 where some `R` is an `S`, whatever other `R`s there are. -/
-theorem mem_dom_not_not_comp_it :
-    g ∈ ((existential R v).not.not.dec dc ○ (it S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) := by
+theorem mem_dom_not_not_comp_predicate :
+    g ∈ ((existential R v).not.not.dec dc ○ (predicate S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) := by
   rw [Clause.dec_not_not]
   exact mem_dom_comp_it_of_introduces introduces_existential
 
 -- (15): the second prejacent's context lies in the counterfactual first, so the speaker commits
 -- to nothing about `S`
-theorem mem_dom_not_comp_not_it :
-    g ∈ ((existential R v).not.dec dc ○ (it S v).not.dec dc).dom ↔ dc ⊆ (witnessed R)ᶜ := by
-  rw [introduces_existential.not.mem_dom_comp hasTruthSet_it.not]
+theorem mem_dom_not_comp_not_predicate :
+    g ∈ ((existential R v).not.dec dc ○ (predicate S v).not.dec dc).dom ↔ dc ⊆ (witnessed R)ᶜ := by
+  rw [introduces_existential.not.mem_dom_comp hasTruthSet_predicate.not]
   refine and_iff_left_of_imp fun hr ↦ ?_
   obtain ⟨e, he, -⟩ := exists_isWitness_sat_eq R S
   simp only [Function.update_self]
@@ -118,30 +118,54 @@ theorem mem_dom_not_comp_not_it :
 
 /-- The bathroom disjunction has the weak reading of §4.5: it is true where there is no `R` or
 some `R` is an `S`. -/
-theorem mem_dom_or_not_it :
-    g ∈ (((existential R v).not.or (it S v)).dec dc).dom ↔
+theorem mem_dom_or_not_predicate :
+    g ∈ (((existential R v).not.or (predicate S v)).dec dc).dom ↔
       dc ⊆ (witnessed R)ᶜ ∪ witnessed (R ⊓ S) :=
-  introduces_existential.not.hasTruthSet_or_it.mem_dom_dec
+  introduces_existential.not.hasTruthSet_or_predicate.mem_dom_dec
 
 -- (61): the conditional and the bathroom disjunction agree, with no stipulated equivalence
-theorem mem_dom_ifThen_it :
-    g ∈ (((existential R v).ifThen (it S v)).dec dc).dom ↔
+theorem mem_dom_ifThen_predicate :
+    g ∈ (((existential R v).ifThen (predicate S v)).dec dc).dom ↔
       dc ⊆ (witnessed R)ᶜ ∪ witnessed (R ⊓ S) :=
-  (introduces_existential.hasTruthSet_connective_it (f := fun s t ↦ sᶜ ∪ t)
+  (introduces_existential.hasTruthSet_connective_predicate (f := fun s t ↦ sᶜ ∪ t)
     fun _ _ h ↦ Set.union_subset_union_right _ h).mem_dom_dec
 
 -- (45): the semantics admits it
-theorem mem_dom_or_existential_it :
-    g ∈ (((existential R v).or (it S v)).dec dc).dom ↔ dc ⊆ witnessed R := by
-  rw [introduces_existential.hasTruthSet_or_it.mem_dom_dec,
+theorem mem_dom_or_existential_predicate :
+    g ∈ (((existential R v).or (predicate S v)).dec dc).dom ↔ dc ⊆ witnessed R := by
+  rw [introduces_existential.hasTruthSet_or_predicate.mem_dom_dec,
     Set.union_eq_left.mpr (witnessed_mono inf_le_left)]
 
 -- (45): the second disjunct's context lies in the first's
-theorem subset_of_mem_or_existential_it (hj : g ~[((existential R v).or (it S v)).dec dc] h) :
+theorem subset_of_mem_or_existential_predicate (hj : g ~[((existential R v).or (predicate S v)).dec dc] h) :
     sat S (h v) ⊆ witnessed R := by
-  obtain ⟨-, hk⟩ := introduces_existential.hasTruthSet_or_it.mem_dec.mp hj
-  obtain ⟨e, he, -, rfl⟩ := introduces_existential.mem_connective_it.mp hk
+  obtain ⟨-, hk⟩ := introduces_existential.hasTruthSet_or_predicate.mem_dec.mp hj
+  obtain ⟨e, he, -, rfl⟩ := introduces_existential.mem_connective_predicate.mp hk
   simpa using he.sat_subset.trans Set.inter_subset_left
+
+/-! ### Attitudes -/
+
+theorem mem_maximal_predicate : (s, h) ∈ (predicate S v).maximal.run g ↔ s = sat S (g v) ∧ h = g := by
+  simp [hasTruthSet_predicate.mem_maximal, mem_predicate]
+
+/-- *`a` believes it is `S`* ([hofmann-2025] (52)): a proper name, and the attitude over a pronoun.
+-/
+abbrev believes (a : E) (dox : E → W → Set W) (S : E → W → Prop) (v v' : ℕ) : Clause W E :=
+  properName a v' (Clause.believed dox (predicate S v))
+
+theorem mem_believes (hv : v ≠ v') : (s, h) ∈ (believes a dox S v v').run g ↔
+    s ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
+  simp [Clause.mem_believed, mem_maximal_predicate, Function.update_of_ne hv, and_comm]
+
+theorem hasTruthSet_believes (hv : v ≠ v') :
+    (believes a dox S v v').HasTruthSet fun g ↦ {w | dox a w ⊆ sat S (g v)} := by
+  simpa [Function.update_of_ne hv] using
+    ((hasTruthSet_predicate (S := S) (v := v)).believed (dox := dox) (v := v')).properName (a := a)
+
+theorem mem_dec_believes (hv : v ≠ v') : g ~[(believes a dox S v v').dec dc] h ↔
+    dc ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
+  rw [(hasTruthSet_believes hv).mem_dec, mem_believes hv]
+  simp
 
 -- (51): the speaker commits that there is no `R`, and to where the attitude holds of a witness
 theorem mem_dom_not_comp_believes (hv : v ≠ v') :
@@ -152,12 +176,12 @@ theorem mem_dom_not_comp_believes (hv : v ≠ v') :
 /-! ### The relative update and the local context (§§2.1, 3.2.1) -/
 
 -- (16), (18a), (25): the negated scope needs the referent exactly outside where it exists
-theorem eq_univ_of_mem_indefinite_not_it
-    (hj : (s, h) ∈ (indefinite v (commonNoun R) (fun u ↦ (it S u).not)).run g) :
+theorem eq_univ_of_mem_indefinite_not_predicate
+    (hj : (s, h) ∈ (indefinite v (predicate R) (fun u ↦ (predicate S u).not)).run g) :
     s = Set.univ ∧ witnessed R = Set.univ := by
   obtain ⟨e, k, hd, hk, hj⟩ := hj
-  obtain ⟨hR, rfl⟩ := mem_commonNoun.mp hk
-  obtain ⟨rfl, -⟩ := hasTruthSet_it.mem_not.mp hj
+  obtain ⟨hR, rfl⟩ := mem_predicate.mp hk
+  obtain ⟨rfl, -⟩ := hasTruthSet_predicate.mem_not.mp hj
   simp only [Function.update_self] at hd hR ⊢
   have he : sat S e = ∅ := le_compl_self.mp (hd ▸ sat_subset_dom S e)
   rw [he, Set.compl_empty] at hd hR ⊢
@@ -242,45 +266,45 @@ abbrev notThereIsnt (R : E → W → Prop) (dc : Set W) : Update ((ℕ → (W �
   (existential R υ).not.not.dec dc
 
 /-- *It is `S`.* (30) -/
-abbrev itIs (S : E → W → Prop) (dc : Set W) : Update ((ℕ → (W →. E))) := (it S υ).dec dc
+abbrev itIs (S : E → W → Prop) (dc : Set W) : Update ((ℕ → (W →. E))) := (predicate S υ).dec dc
 
 /-- *There isn't an `R`, or it is `S`.* (2b), (42b) -/
 abbrev thereIsntOr (R S : E → W → Prop) (dc : Set W) : Update ((ℕ → (W →. E))) :=
-  ((existential R υ).not.or (it S υ)).dec dc
+  ((existential R υ).not.or (predicate S υ)).dec dc
 
 /-! ### The status of antecedent and anaphor (16), (36), (37) -/
 
 -- whatever embeds it, the antecedent's dref refers at exactly the worlds where its restrictor is
 -- witnessed, and the anaphor's speaker commits to the pronoun's local context
-theorem status_of_introduces (hP : P.Introduces R v A) (hj : g ~[P.dec dc ○ (it S v).dec dc'] h) :
+theorem status_of_introduces (hP : P.Introduces R v A) (hj : g ~[P.dec dc ○ (predicate S v).dec dc'] h) :
     dc ⊆ A ∧ (h v).Dom = witnessed R ∧ dc' ⊆ sat S (h v) := by
   obtain ⟨hA, e, he, hk⟩ := hP.mem_comp.mp hj
-  obtain ⟨hs, rfl⟩ := mem_dec_it.mp hk
+  obtain ⟨hs, rfl⟩ := mem_dec_predicate.mp hk
   simp only [Function.update_self] at hs ⊢
   exact ⟨hA, he.eq_dom.symm, hs⟩
 
 -- (1a), (2a), (9), (18a), (18c), (42a), at `introduces_existential` and its double negation: a
 -- veridical antecedent and a veridical anaphor
 theorem status_veridical (hP : P.Introduces R v (witnessed R))
-    (hj : g ~[P.dec dc ○ (it S v).dec dc'] h) : dc ⊆ (h v).Dom ∧ dc' ⊆ sat S (h v) := by
+    (hj : g ~[P.dec dc ○ (predicate S v).dec dc'] h) : dc ⊆ (h v).Dom ∧ dc' ⊆ sat S (h v) := by
   obtain ⟨hA, hd, hs⟩ := status_of_introduces hP hj
   exact ⟨hd ▸ hA, hs⟩
 
 -- (1b), (2c), (6a), (12), (18b), (18c), (26), (42c): the antecedent is counterfactual for the first
 -- speaker and veridical for the second, whose anaphor is veridical
 theorem status_counterfactual (hP : P.Introduces R v (witnessed R)ᶜ)
-    (hj : g ~[P.dec dc ○ (it S v).dec dc'] h) :
+    (hj : g ~[P.dec dc ○ (predicate S v).dec dc'] h) :
     Disjoint dc (h v).Dom ∧ dc' ⊆ (h v).Dom ∧ dc' ⊆ sat S (h v) := by
   obtain ⟨hA, hd, hs⟩ := status_of_introduces hP hj
   exact ⟨hd ▸ Set.subset_compl_iff_disjoint_right.mp hA, hs.trans (sat_subset_dom S _), hs⟩
 
 -- (15): a counterfactual antecedent, and an anaphor in a context disjoint from the commitments
-theorem status_thereIsnt_comp_not_it
-    (hj : g ~[(existential R v).not.dec dc ○ (it S v).not.dec dc] h) :
+theorem status_thereIsnt_comp_not_predicate
+    (hj : g ~[(existential R v).not.dec dc ○ (predicate S v).not.dec dc] h) :
     Disjoint dc (h v).Dom ∧ Disjoint dc (sat S (h v)) := by
   obtain ⟨hdc, e, he, hk⟩ := introduces_existential.not.mem_comp.mp hj
-  obtain ⟨-, hm⟩ := hasTruthSet_it.not.mem_dec.mp hk
-  obtain ⟨-, rfl⟩ := mem_it.mp (hasTruthSet_it.mem_not.mp hm).2
+  obtain ⟨-, hm⟩ := hasTruthSet_predicate.not.mem_dec.mp hk
+  obtain ⟨-, rfl⟩ := mem_predicate.mp (hasTruthSet_predicate.mem_not.mp hm).2
   have hd : Disjoint dc e.Dom := he.eq_dom ▸ Set.subset_compl_iff_disjoint_right.mp hdc
   simpa using ⟨hd, hd.mono_right (sat_subset_dom S e)⟩
 
@@ -288,10 +312,10 @@ theorem status_thereIsnt_comp_not_it
 -- counterfactual antecedent excludes
 theorem eq_empty_of_mem_not_comp_knows (hv : v ≠ v')
     (hj : g ~[(existential R v).not.dec dc ○
-      (properName a v' (Clause.knows dox (it S v))).dec dc] h) :
+      (properName a v' (Clause.knows dox (predicate S v))).dec dc] h) :
     dc = ∅ := by
   obtain ⟨hdc, e, he, hk⟩ := introduces_existential.not.mem_comp.mp hj
-  have hs := (hasTruthSet_it.knows.properName.mem_dec.mp hk).1
+  have hs := (hasTruthSet_predicate.knows.properName.mem_dec.mp hk).1
   simp only [Function.update_of_ne hv, Function.update_self] at hs
   exact Set.eq_empty_of_subset_empty fun w hw ↦ hdc hw (he.sat_subset (hs hw).1).1
 
@@ -300,11 +324,11 @@ theorem eq_empty_of_mem_not_comp_knows (hv : v ≠ v')
 -- being counterfactual, its anaphor is not veridical, and the disjuncts' contexts do not overlap
 theorem status_thereIsntOr (hX : ((witnessed R)ᶜ).Nonempty) (hY : (witnessed (R ⊓ S)).Nonempty)
     (hdc : dc = (witnessed R)ᶜ ∪ witnessed (R ⊓ S))
-    (hj : g ~[((existential R v).not.or (it S v)).dec dc] h) :
+    (hj : g ~[((existential R v).not.or (predicate S v)).dec dc] h) :
     ¬ dc ⊆ (h v).Dom ∧ ¬ Disjoint dc (h v).Dom ∧ ¬ dc ⊆ sat S (h v) ∧
       Disjoint (witnessed R)ᶜ (sat S (h v)) := by
-  obtain ⟨-, hk⟩ := introduces_existential.not.hasTruthSet_or_it.mem_dec.mp hj
-  obtain ⟨e, he, -, rfl⟩ := introduces_existential.not.mem_connective_it.mp hk
+  obtain ⟨-, hk⟩ := introduces_existential.not.hasTruthSet_or_predicate.mem_dec.mp hj
+  obtain ⟨e, he, -, rfl⟩ := introduces_existential.not.mem_connective_predicate.mp hk
   simp only [Function.update_self, ← he.eq_dom, hdc]
   have hsub : sat S e ⊆ witnessed R := he.sat_subset.trans Set.inter_subset_left
   obtain ⟨x, hx⟩ := hX
@@ -375,13 +399,13 @@ theorem mem_comp_atom {D : Update ((ℕ → (W →. E)))} (hP : P.Introduces (at
   simp [hP.mem_comp, isWitness_atom_iff]
 
 theorem mem_comp_it_atom (hP : P.Introduces (atom b s) v A) :
-    g ~[P.dec dc ○ (it (atom b t) v).dec dc'] h ↔ dc ⊆ A ∧ dc' ⊆ s ∩ t ∧ h = g[v ↦ refer b s] := by
-  simp [mem_comp_atom hP, mem_dec_it, sat_refer_atom]
+    g ~[P.dec dc ○ (predicate (atom b t) v).dec dc'] h ↔ dc ⊆ A ∧ dc' ⊆ s ∩ t ∧ h = g[v ↦ refer b s] := by
+  simp [mem_comp_atom hP, mem_dec_predicate, sat_refer_atom]
 
 -- the outputs of a connective over an antecedent and a pronoun: Figure 9
 theorem mem_dec_or_it_atom (hP : P.Introduces (atom b s) v A) :
-    g ~[(P.or (it (atom b t) v)).dec dc] h ↔ dc ⊆ A ∪ s ∩ t ∧ h = g[v ↦ refer b s] := by
-  simp [hP.hasTruthSet_or_it.mem_dec, hP.mem_connective_it, isWitness_atom_iff, sat_refer_atom,
+    g ~[(P.or (predicate (atom b t) v)).dec dc] h ↔ dc ⊆ A ∪ s ∩ t ∧ h = g[v ↦ refer b s] := by
+  simp [hP.hasTruthSet_or_predicate.mem_dec, hP.mem_connective_predicate, isWitness_atom_iff, sat_refer_atom,
     witnessed_atom_inf_atom]
 
 end Models
@@ -472,9 +496,9 @@ theorem mem_disagree_bathroom :
   rw [mem_comp_it_atom introduces_not_bathroom, bathroom_worlds_inter]
 
 -- an indefinite outscoping negation has no output on the model
-theorem not_mem_indefinite_not_it :
-    (s, h) ∉ indefinite υ (commonNoun bathroom) (fun u ↦ (it upstairs u).not) g := fun hj ↦ by
-  have := (eq_univ_of_mem_indefinite_not_it hj).2
+theorem not_mem_indefinite_not_predicate :
+    (s, h) ∉ indefinite υ (predicate bathroom) (fun u ↦ (predicate upstairs u).not) g := fun hj ↦ by
+  have := (eq_univ_of_mem_indefinite_not_predicate hj).2
   rw [witnessed_atom] at this
   simpa using this.ge (Set.mem_univ World.wu)
 
@@ -486,7 +510,7 @@ theorem stone_admits_26 :
   have hsat : witnessed bathroom ⊆ sat bathroom e := by
     rw [sat_lift_const, witnessed_atom]
     exact fun w hw ↦ ⟨rfl, hw⟩
-  refine ⟨_, g[υ ↦ e], hT.not.mem_dec.mpr ⟨?_, ?_⟩, mem_dec_it.mpr ⟨?_, rfl⟩⟩
+  refine ⟨_, g[υ ↦ e], hT.not.mem_dec.mpr ⟨?_, ?_⟩, mem_dec_predicate.mpr ⟨?_, rfl⟩⟩
   · simp [witnessed_atom, compl_bathroom_worlds]
   · refine hT.mem_not.mpr ⟨rfl, e, fun w _ ↦ ?_, hsat, rfl⟩
     simp [e]
@@ -739,32 +763,32 @@ theorem rows_negated : ∀ d ∈ [ex1b, ex6a, ex18bc, ex26],
 theorem rows_doubleNeg (h : (witnessed (R ⊓ S)).Nonempty) : ∀ d ∈ [ex2a, ex9, ex42a],
     ((Acceptable fun dc ↦ nullAssignment ∈ (notThereIsnt R dc ○ itIs S dc).dom) ↔
       d.judgment = .acceptable) :=
-  fun d hd ↦ iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_not_not_comp_it).mpr h)
+  fun d hd ↦ iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_not_not_comp_predicate).mpr h)
     (by revert d; decide)
 
 theorem rows_bathDisj (h : ((witnessed R)ᶜ ∪ witnessed (R ⊓ S)).Nonempty) :
     ∀ d ∈ [ex2b, ex10, ex42b],
     ((Acceptable fun dc ↦ nullAssignment ∈ (thereIsntOr R S dc).dom) ↔
       d.judgment = .acceptable) :=
-  fun d hd ↦ iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_or_not_it).mpr h)
+  fun d hd ↦ iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_or_not_predicate).mpr h)
     (by revert d; decide)
 
 theorem rows_disagree (h : ((witnessed R)ᶜ).Nonempty) (h' : (witnessed (R ⊓ S)).Nonempty) :
     ∀ d ∈ [ex2c, ex12, ex42c],
     ((Acceptable fun dcA ↦ Acceptable fun dcB ↦
         nullAssignment ∈ (thereIsnt R dcA ○ itIs S dcB).dom) ↔ d.judgment = .acceptable) :=
-  fun d hd ↦ iff_of_true ⟨_, h, _, h', mem_dom_not_comp_it.mpr ⟨subset_rfl, subset_rfl⟩⟩
+  fun d hd ↦ iff_of_true ⟨_, h, _, h', mem_dom_not_comp_predicate.mpr ⟨subset_rfl, subset_rfl⟩⟩
     (by revert d; decide)
 
 -- (15), without its modal
 theorem rows_15 (h : ((witnessed R)ᶜ).Nonempty) :
-    ((Acceptable fun dc ↦ nullAssignment ∈ (thereIsnt R dc ○ (it S υ).not.dec dc).dom) ↔
+    ((Acceptable fun dc ↦ nullAssignment ∈ (thereIsnt R dc ○ (predicate S υ).not.dec dc).dom) ↔
       ex15.judgment = .acceptable) :=
-  iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_not_comp_not_it).mpr h) (by decide)
+  iff_of_true ((acceptable_iff_nonempty fun _ ↦ mem_dom_not_comp_not_predicate).mpr h) (by decide)
 
 theorem rows_knows (a : E) (dox : E → W → Set W) :
     ((Acceptable fun dc ↦ nullAssignment ∈
-        (thereIsnt R dc ○ (properName a υ₂ (Clause.knows dox (it S υ))).dec dc).dom) ↔
+        (thereIsnt R dc ○ (properName a υ₂ (Clause.knows dox (predicate S υ))).dec dc).dom) ↔
       ex13b.judgment = .acceptable) := by
   refine iff_of_false ?_ (by decide)
   rintro ⟨dc, hne, j, hj⟩
@@ -773,11 +797,11 @@ theorem rows_knows (a : E) (dox : E → W → Set W) :
 -- §4.2.2: the semantics admits the unacceptable (45), whose second disjunct's context lies in the
 -- first's; Hurford's constraint "might be viewed" as the pragmatic filter on it (p. 34)
 theorem rows_45 (h : (witnessed R).Nonempty) :
-    (Acceptable fun dc ↦ nullAssignment ∈ (((existential R υ).or (it S υ)).dec dc).dom) ∧
-      (∀ (g h : ℕ → (W →. E)) dc, g ~[((existential R υ).or (it S υ)).dec dc] h →
+    (Acceptable fun dc ↦ nullAssignment ∈ (((existential R υ).or (predicate S υ)).dec dc).dom) ∧
+      (∀ (g h : ℕ → (W →. E)) dc, g ~[((existential R υ).or (predicate S υ)).dec dc] h →
         sat S (h υ) ⊆ witnessed R) ∧ ex45.judgment = .unacceptable :=
-  ⟨(acceptable_iff_nonempty fun _ ↦ mem_dom_or_existential_it).mpr h,
-    fun _ _ _ ↦ subset_of_mem_or_existential_it, rfl⟩
+  ⟨(acceptable_iff_nonempty fun _ ↦ mem_dom_or_existential_predicate).mpr h,
+    fun _ _ _ ↦ subset_of_mem_or_existential_predicate, rfl⟩
 
 -- (6c) and (13a) are `Cole said` at the doxastic state `dox`, (49) and (51) Sue's
 theorem rows_attitude (a : E) (dox : E → W → Set W)

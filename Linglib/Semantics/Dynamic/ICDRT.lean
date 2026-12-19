@@ -164,9 +164,10 @@ abbrev Clause (W E : Type u) := StateT ((ℕ → (W →. E))) Set (Set W)
 /-- Any context that entails `c`, with no change of assignment. -/
 def within (c : Set W) : Clause W E := StateT.lift (Set.Iic c)
 
-/-- A common noun or intransitive verb holds in a context where its argument satisfies it
-([hofmann-2025] App. C (15)). -/
-def commonNoun (R : E → W → Prop) (v : ℕ) : Clause W E :=
+/-- A predicate holds of a dref in a context where the dref's referent satisfies it. This is the
+entry of a common noun or intransitive verb ([hofmann-2025] App. C (15)), and of *it is `S`* at
+the pronoun's index (App. C (17)). -/
+def predicate (R : E → W → Prop) (v : ℕ) : Clause W E :=
   (do within (sat R ((← get) v)) : StateT _ Set _)
 
 /-- The indefinite introduces its dref with a referent at exactly the worlds of the context, in
@@ -180,10 +181,7 @@ def properName (a : E) (v : ℕ) (P : ℕ → Clause W E) : Clause W E :=
 
 /-- *There is an `R`* ([hofmann-2025] (24)) is the indefinite with a vacuous scope (fn. 8). -/
 def existential (R : E → W → Prop) (v : ℕ) : Clause W E :=
-  indefinite v (commonNoun R) fun _ ↦ within Set.univ
-
-/-- *It is `S`* ([hofmann-2025] (30)) is the predicate at the pronoun's index (App. C (17)). -/
-def it (S : E → W → Prop) (v : ℕ) : Clause W E := commonNoun S v
+  indefinite v (predicate R) fun _ ↦ within Set.univ
 
 namespace Clause
 
@@ -244,8 +242,8 @@ variable {P Q : Clause W E} {T : (ℕ → (W →. E)) → Set W} {f : Set W → 
     (s, h) ∈ (within c : Clause W E).run g ↔ s ⊆ c ∧ h = g := by
   simp [within, StateT.run_lift, eq_comm]
 
-theorem mem_commonNoun : (s, h) ∈ (commonNoun R v).run g ↔ s ⊆ sat R (g v) ∧ h = g := by
-  simp [commonNoun]
+theorem mem_predicate : (s, h) ∈ (predicate R v).run g ↔ s ⊆ sat R (g v) ∧ h = g := by
+  simp [predicate]
 
 theorem mem_indefinite {P P' : ℕ → Clause W E} :
     (s, h) ∈ (indefinite v P P').run g ↔
@@ -255,11 +253,9 @@ theorem mem_indefinite {P P' : ℕ → Clause W E} :
     (properName a v P).run g = (P v).run g[v ↦ PFun.lift fun _ ↦ a] := by
   simp [properName]
 
-theorem mem_it : (s, h) ∈ (it S v).run g ↔ s ⊆ sat S (g v) ∧ h = g := mem_commonNoun
-
 theorem mem_existential :
     (s, h) ∈ (existential R v).run g ↔ ∃ e, IsWitness R s e ∧ h = g[v ↦ e] := by
-  simp [existential, mem_indefinite, mem_commonNoun, isWitness_iff]
+  simp [existential, mem_indefinite, mem_predicate, isWitness_iff]
   grind
 
 namespace Clause
@@ -394,14 +390,11 @@ protected theorem properName {P : ℕ → Clause W E} (hP : (P v).HasTruthSet T)
 
 end Clause.HasTruthSet
 
-theorem hasTruthSet_it : (it S v).HasTruthSet fun g ↦ sat S (g v) := fun g ↦
-  ⟨⟨g, mem_it.2 ⟨subset_rfl, rfl⟩⟩, fun _ ⟨_, h⟩ ↦ (mem_it.1 h).1⟩
+theorem hasTruthSet_predicate : (predicate S v).HasTruthSet fun g ↦ sat S (g v) := fun g ↦
+  ⟨⟨g, mem_predicate.2 ⟨subset_rfl, rfl⟩⟩, fun _ ⟨_, h⟩ ↦ (mem_predicate.1 h).1⟩
 
-theorem mem_maximal_it : (s, h) ∈ (it S v).maximal.run g ↔ s = sat S (g v) ∧ h = g := by
-  simp [hasTruthSet_it.mem_maximal, mem_it]
-
-theorem mem_dec_it : g ~[(it S v).dec dc] h ↔ dc ⊆ sat S (g v) ∧ h = g := by
-  simp [hasTruthSet_it.mem_dec, mem_it]
+theorem mem_dec_predicate : g ~[(predicate S v).dec dc] h ↔ dc ⊆ sat S (g v) ∧ h = g := by
+  simp [hasTruthSet_predicate.mem_dec, mem_predicate]
 
 theorem hasTruthSet_existential : (existential R v).HasTruthSet fun _ ↦ witnessed R := fun _ ↦
   let ⟨e, he, _⟩ := exists_isWitness_sat_eq R ⊤
@@ -484,9 +477,9 @@ theorem mem_dom_comp (hP : P.Introduces R v A) (hQ : Q.HasTruthSet T) :
   rw [exists_comm]
   simp only [exists_and_left]
 
-theorem mem_dom_comp_it (hP : P.Introduces R v A) :
-    g ∈ (P.dec dc ○ (it S v).dec dc').dom ↔ dc ⊆ A ∧ dc' ⊆ witnessed (R ⊓ S) := by
-  simp [hP.mem_dom_comp hasTruthSet_it, exists_isWitness_subset_sat_iff]
+theorem mem_dom_comp_predicate (hP : P.Introduces R v A) :
+    g ∈ (P.dec dc ○ (predicate S v).dec dc').dom ↔ dc ⊆ A ∧ dc' ⊆ witnessed (R ⊓ S) := by
+  simp [hP.mem_dom_comp hasTruthSet_predicate, exists_isWitness_subset_sat_iff]
 
 /-! ### Connectives over an antecedent -/
 
@@ -509,41 +502,20 @@ theorem hasTruthSet_connective {U : (ℕ → (W →. E)) → Set W} (hP : P.Intr
   simp only [Set.mem_image, Set.mem_ofPred_eq, hP.mem_run]
   grind
 
-theorem mem_connective_it (hP : P.Introduces R v A) :
-    (s, h) ∈ (Clause.connective f P (it S v)).run g ↔
+theorem mem_connective_predicate (hP : P.Introduces R v A) :
+    (s, h) ∈ (Clause.connective f P (predicate S v)).run g ↔
       ∃ e, IsWitness R (witnessed R) e ∧ s = f A (sat S e) ∧ h = g[v ↦ e] := by
-  simp [hP.mem_connective hasTruthSet_it, mem_it, and_comm]
+  simp [hP.mem_connective hasTruthSet_predicate, mem_predicate, and_comm]
 
-theorem hasTruthSet_connective_it (hP : P.Introduces R v A) (hf : Monotone (f A)) :
-    (Clause.connective f P (it S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) :=
-  hP.hasTruthSet_connective hasTruthSet_it hf fun _ ↦ by
+theorem hasTruthSet_connective_predicate (hP : P.Introduces R v A) (hf : Monotone (f A)) :
+    (Clause.connective f P (predicate S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) :=
+  hP.hasTruthSet_connective hasTruthSet_predicate hf fun _ ↦ by
     simpa using isGreatest_sat_isWitness R S
 
-theorem hasTruthSet_or_it (hP : P.Introduces R v A) :
-    (P.or (it S v)).HasTruthSet fun _ ↦ A ∪ witnessed (R ⊓ S) :=
-  hP.hasTruthSet_connective_it fun _ _ h ↦ Set.union_subset_union_right _ h
+theorem hasTruthSet_or_predicate (hP : P.Introduces R v A) :
+    (P.or (predicate S v)).HasTruthSet fun _ ↦ A ∪ witnessed (R ⊓ S) :=
+  hP.hasTruthSet_connective_predicate fun _ _ h ↦ Set.union_subset_union_right _ h
 
 end Clause.Introduces
-
-/-! ### Attitudes -/
-
-/-- *`a` believes it is `S`* ([hofmann-2025] (52)): a proper name, and the attitude over a pronoun.
--/
-abbrev believes (a : E) (dox : E → W → Set W) (S : E → W → Prop) (v v' : ℕ) : Clause W E :=
-  properName a v' (Clause.believed dox (it S v))
-
-theorem mem_believes (hv : v ≠ v') : (s, h) ∈ (believes a dox S v v').run g ↔
-    s ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
-  simp [Clause.mem_believed, mem_maximal_it, Function.update_of_ne hv, and_comm]
-
-theorem hasTruthSet_believes (hv : v ≠ v') :
-    (believes a dox S v v').HasTruthSet fun g ↦ {w | dox a w ⊆ sat S (g v)} := by
-  simpa [Function.update_of_ne hv] using
-    ((hasTruthSet_it (S := S) (v := v)).believed (dox := dox) (v := v')).properName (a := a)
-
-theorem mem_dec_believes (hv : v ≠ v') : g ~[(believes a dox S v v').dec dc] h ↔
-    dc ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
-  rw [(hasTruthSet_believes hv).mem_dec, mem_believes hv]
-  simp
 
 end ICDRT
