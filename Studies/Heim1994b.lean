@@ -80,7 +80,7 @@ theorem self_mem_ans₁ {q : W → Set (Set W)} (hq : IsVeridical q) (w : W) : w
   Set.mem_sInter.2 (hq w)
 
 theorem ker_le_ker_ans₁ (q : W → Set (Set W)) : Setoid.ker q ≤ Setoid.ker (ans₁ q) :=
-  Setoid.ker_le_ker_comp q Set.sInter
+  Setoid.ker_le_comap q (.ker Set.sInter)
 
 -- §6
 theorem ans₂_subset_ans₁ {q : W → Set (Set W)} (hq : IsVeridical q) (w : W) :

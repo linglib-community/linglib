@@ -13,21 +13,16 @@ public import Mathlib.Order.Setoid.Partition
 /-!
 # Kernel monotonicity, meets, and decidable order for setoids
 
-This file adds to `Mathlib/Data/Setoid/Basic.lean` the monotonicity of `Setoid.ker` under
-composition and its equality case for an injective outer map, the relation of an indexed meet
+This file adds to `Mathlib/Order/Setoid/Basic.lean` the kernel of a composite with an injective
+outer map, the relation of an indexed meet
 of setoids, the kernel of a map into a product as the meet of its coordinates' kernels, the
 classes of a meet and the order in terms of classes, the strict antitonicity of the number of
 classes on a finite type, and decidability of the order and of equality of setoids on a finite
-type. Mathlib has the
-monotonicity for algebraic kernels (`LinearMap.ker_le_ker_comp`, `MonoidHom.comap_ker`,
-`RingHom.ker_comp_of_injective`) but not for the plain `Setoid.ker` they specialize. [UPSTREAM]
+type. Mathlib has the first for algebraic kernels (`RingHom.ker_comp_of_injective`) but not for
+the plain `Setoid.ker` they specialize. [UPSTREAM]
 -/
 
 @[expose] public section
-
-theorem Setoid.ker_le_ker_comp {α β γ : Type*} (f : α → β) (h : β → γ) :
-    Setoid.ker f ≤ Setoid.ker (h ∘ f) :=
-  Setoid.le_def.mpr fun hxy ↦ congrArg h hxy
 
 theorem Setoid.ker_comp_of_injective {α β γ : Type*} (f : α → β) {g : β → γ}
     (hg : Function.Injective g) : Setoid.ker (g ∘ f) = Setoid.ker f :=
