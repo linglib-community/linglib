@@ -235,16 +235,13 @@ variable [Fintype Ω] [MeasurableSingletonClass Ω] [StandardBorelSpace Ω] [Non
   [IsProbabilityMeasure μ]
 
 omit [Fintype Ω] in
-private theorem exists_pow_posterior_comp_apply_singleton_ne_zero (hμ : ∀ ω, μ {ω} ≠ 0)
-    {ω ω' : Ω}
+private theorem accessible_posterior_comp (hμ : ∀ ω, μ {ω} ≠ 0) {ω ω' : Ω}
     (h : Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω') :
-    ∃ n, ((κ†μ ∘ₖ κ) ^ n) ω {ω'} ≠ 0 := by
+    (κ†μ ∘ₖ κ).Accessible ω ω' := by
   induction h with
-  | refl => exact ⟨0, by simp [Kernel.one_def, Kernel.id_apply]⟩
+  | refl => exact .refl
   | tail _ hstep ih =>
-    obtain ⟨n, hn⟩ := ih
-    exact ⟨n + 1, Kernel.pow_succ_apply_singleton_ne_zero hn
-      ((posterior_comp_apply_singleton_ne_zero_iff κ μ (hμ _) _).2 ⟨hμ _, hstep⟩)⟩
+    exact ih.tail ((posterior_comp_apply_singleton_ne_zero_iff κ μ (hμ _) _).2 ⟨hμ _, hstep⟩)
 
 /-- On a finite space of states that the prior charges and that shared observations connect, the
 prior is the only invariant probability measure of the chain that observes and then draws from the
@@ -252,9 +249,8 @@ posterior. -/
 theorem invariant_posterior_comp_iff (hμ : ∀ ω, μ {ω} ≠ 0)
     (h : ∀ ω ω', Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω')
     (ν : Measure Ω) [IsProbabilityMeasure ν] : (κ†μ ∘ₖ κ).Invariant ν ↔ ν = μ :=
-  ⟨fun hν ↦ hν.eq_of_exists_pow_apply_singleton_ne_zero invariant_posterior_comp
-    (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
-    fun ω ↦ exists_pow_posterior_comp_apply_singleton_ne_zero hμ (h ω _),
+  ⟨fun hν ↦ hν.eq_of_forall_accessible invariant_posterior_comp
+    fun ω ↦ accessible_posterior_comp hμ (h ω (Classical.arbitrary Ω)),
     fun hν ↦ by subst hν; exact invariant_posterior_comp⟩
 
 /-- On a finite space of states that the prior charges and that shared observations connect, the
@@ -264,9 +260,9 @@ theorem tendsto_pow_posterior_comp_real_singleton (hμ : ∀ ω, μ {ω} ≠ 0)
     (ν : Measure Ω) [IsProbabilityMeasure ν] (ω : Ω) :
     Filter.Tendsto (fun n : ℕ ↦ (((κ†μ ∘ₖ κ) ^ n : Kernel Ω Ω) ∘ₘ ν).real {ω}) Filter.atTop
       (nhds (μ.real {ω})) :=
-  (invariant_posterior_comp (κ := κ) (μ := μ)).tendsto_pow_comp_real_singleton_of_exists_pow ν
-    (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
-    (fun ω ↦ exists_pow_posterior_comp_apply_singleton_ne_zero hμ (h ω _)) ω
+  (invariant_posterior_comp (κ := κ) (μ := μ)).tendsto_pow_comp_real_singleton_of_forall_accessible
+    ν (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
+    (fun ω ↦ accessible_posterior_comp hμ (h ω _)) ω
 
 /-- When the prior charges every state, a kernel equal to the posterior on the observations the
 prior predicts gives the same chain as the posterior. -/

@@ -19,10 +19,16 @@ chain on a finite state space needs. An invariant measure is carried along a map
 two kernels, and it is invariant for every power of its kernel. One step of a Markov kernel leaves
 the mass of a set unchanged exactly when the flow out of the set balances the flow into it.
 
-On a finite state space with measurable singletons, every Markov kernel has an invariant
-probability measure. When the kernel is irreducible with respect to the counting measure, every
-state reaching every state, it has exactly one, and that measure charges every state; conversely a
-Markov kernel whose invariant probability measures all charge every state is irreducible.
+A state `b` is accessible from a state `a` when steps of positive probability lead from `a` to
+`b`: accessibility is the reflexive and transitive closure of the relation `κ a {b} ≠ 0`. On a
+finite state space with measurable singletons it holds exactly when the chain started at `a` is
+at `b` with positive probability after some number of steps, and an invariant measure that
+charges a state charges every state accessible from it.
+
+On such a space every Markov kernel has an invariant probability measure. It has exactly one
+when some state is accessible from every state, and conversely. That measure charges every state
+exactly when the kernel is irreducible with respect to the counting measure, which is to say that
+every state is accessible from every state.
 
 When every row of a Markov kernel on a finite type dominates a function `m`, one step shrinks
 the total difference in mass of two probability measures by the factor `1 - ∑ b, m b`. If `m` has
@@ -36,33 +42,44 @@ can follow itself and is reached from every state.
   measure of `κ` maps along `f` to an invariant measure of `η`.
 * `ProbabilityTheory.Kernel.comp_apply_eq_iff_setLIntegral_compl`: `(κ ∘ₘ μ) s = μ s` exactly
   when `∫⁻ a in s, κ a sᶜ ∂μ = ∫⁻ a in sᶜ, κ a s ∂μ`.
+* `ProbabilityTheory.Kernel.accessible_iff_exists_pow`: on a finite type, `b` is accessible from
+  `a` exactly when `(κ ^ n) a {b} ≠ 0` for some `n`.
 * `ProbabilityTheory.Kernel.isIrreducible_count_iff`: irreducibility with respect to the counting
-  measure is reachability of every point from every point.
+  measure is accessibility of every state from every state.
+* `ProbabilityTheory.Kernel.Invariant.measure_singleton_ne_zero_of_accessible`: an invariant
+  measure that charges a state charges every state accessible from it.
 * `ProbabilityTheory.Kernel.exists_isProbabilityMeasure_invariant`: on a finite type, a Markov
   kernel has an invariant probability measure.
-* `ProbabilityTheory.Kernel.Invariant.eq_of_isIrreducible`,
-  `ProbabilityTheory.Kernel.Invariant.measure_singleton_ne_zero`: an irreducible kernel on a finite
-  type has at most one invariant probability measure, and a nonzero invariant measure charges
-  every point.
+* `ProbabilityTheory.Kernel.Invariant.eq_of_forall_accessible`,
+  `ProbabilityTheory.Kernel.exists_forall_accessible`: a Markov kernel on a finite type has at
+  most one invariant probability measure exactly when some state is accessible from every state.
 * `ProbabilityTheory.Kernel.isIrreducible_count_of_measure_singleton_ne_zero`: a Markov kernel on
   a finite type whose invariant probability measures all charge every point is irreducible.
+* `ProbabilityTheory.Kernel.Invariant.eq_of_tendsto_pow_real_singleton`: when the chain converges
+  from every state to the masses of one measure, that measure is the only invariant probability
+  measure.
 * `ProbabilityTheory.Kernel.sum_abs_comp_real_singleton_sub_le`,
   `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le`: the contraction of
   one step under a lower bound on the rows, and the geometric bound it gives after `n` steps.
 * `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le_of_pow`: the
   geometric bound when the lower bound holds for the `k`th power of the kernel.
-* `ProbabilityTheory.Kernel.Invariant.eq_of_exists_pow_apply_singleton_ne_zero`,
-  `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_exists_pow`: a kernel
-  with a state that can follow itself and that every state reaches has at most one invariant
-  probability measure, and its chain converges to it.
+* `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_forall_accessible`: the
+  chain of a kernel with a state that can follow itself and is accessible from every state
+  converges to its invariant probability measure.
+
+## Main definitions
+
+* `ProbabilityTheory.Kernel.Accessible κ`: the reflexive and transitive closure of the relation
+  `κ a {b} ≠ 0`.
 
 ## Implementation notes
 
 The existence proof is linear algebra rather than compactness: the transition matrix `P` fixes the
 constant vector, so `P - 1` is singular and has a nonzero left null vector, whose absolute value
-is a nonnegative fixed vector. Uniqueness is the minimum-ratio argument: subtracting from one
-invariant law the largest multiple of another that stays nonnegative leaves an invariant measure
-that vanishes at a point, hence everywhere. Neither needs the Perron–Frobenius theorem.
+is a nonnegative fixed vector. Uniqueness uses the same step: the absolute value of the difference
+of two invariant laws is invariant, so the positive and the negative part of the difference are
+invariant measures of equal mass with disjoint supports, and both would charge a state accessible
+from every state. Neither needs the Perron–Frobenius theorem.
 `[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Invariance.lean`.
 -/
 
@@ -114,25 +131,33 @@ theorem pow_succ_apply_singleton_ne_zero [MeasurableSingletonClass α] {n : ℕ}
   rw [pow_succ', mul_def, comp_apply]
   exact Measure.comp_apply_singleton_ne_zero κ _ hab hbc
 
-/-- On a space with measurable singletons, `κ` is irreducible with respect to the counting measure
-when every point is reached from every point. -/
-theorem isIrreducible_count_iff [MeasurableSingletonClass α] :
-    IsIrreducible Measure.count κ ↔ ∀ a b, ∃ n, (κ ^ n) a {b} ≠ 0 := by
-  refine ⟨fun h a b ↦ ?_, fun h ↦ ⟨fun A hA hφA a ↦ ?_⟩⟩
-  · obtain ⟨n, hn⟩ := h.irreducible (measurableSet_singleton b) (by simp) a
-    exact ⟨n, hn.ne'⟩
-  · obtain ⟨b, hb⟩ : A.Nonempty := Set.nonempty_iff_ne_empty.2 fun h ↦ by simp [h] at hφA
-    obtain ⟨n, hn⟩ := h a b
-    exact ⟨n, (pos_iff_ne_zero.2 hn).trans_le (measure_mono (Set.singleton_subset_iff.2 hb))⟩
+/-! ### Accessibility -/
 
-/-- A nonzero invariant measure of an irreducible kernel charges every point. -/
-theorem Invariant.measure_singleton_ne_zero [MeasurableSingletonClass α] [Countable α]
-    [IsIrreducible Measure.count κ] (hμ : κ.Invariant μ) (hμ0 : μ ≠ 0) (a : α) : μ {a} ≠ 0 := by
-  have : NeZero μ := ⟨hμ0⟩
-  obtain ⟨b, hb⟩ := Measure.exists_measure_singleton_ne_zero μ
-  obtain ⟨n, hn⟩ := isIrreducible_count_iff.1 ‹_› b a
-  rw [← (hμ.pow n).def]
-  exact Measure.comp_apply_singleton_ne_zero _ _ hb hn
+/-- The state `b` is accessible from the state `a` when steps of positive probability lead from
+`a` to `b`: the reflexive and transitive closure of the relation `κ a {b} ≠ 0`. -/
+abbrev Accessible (κ : Kernel α α) : α → α → Prop :=
+  Relation.ReflTransGen fun a b ↦ κ a {b} ≠ 0
+
+/-- A map that intertwines two kernels preserves accessibility. -/
+theorem Accessible.map {η : Kernel β β} {f : α → β} (hf : Measurable f)
+    (h : ∀ a, η (f a) = (κ a).map f) {a b : α} (hab : κ.Accessible a b) :
+    η.Accessible (f a) (f b) := by
+  induction hab with
+  | refl => exact .refl
+  | tail _ hstep ih =>
+    refine ih.tail fun h0 ↦ hstep (nonpos_iff_eq_zero.1 ?_)
+    rw [← h0, h]
+    exact (measure_mono fun x hx ↦ congrArg f hx).trans (Measure.le_map_apply hf.aemeasurable _)
+
+/-- An invariant measure that charges a state charges every state accessible from it. -/
+theorem Invariant.measure_singleton_ne_zero_of_accessible [MeasurableSingletonClass α]
+    [Countable α] (hμ : κ.Invariant μ) {a b : α} (ha : μ {a} ≠ 0) (hab : κ.Accessible a b) :
+    μ {b} ≠ 0 := by
+  induction hab with
+  | refl => exact ha
+  | tail _ hstep ih =>
+    rw [← hμ.def]
+    exact Measure.comp_apply_singleton_ne_zero _ _ ih hstep
 
 section Finite
 
@@ -145,6 +170,42 @@ theorem invariant_iff_forall_real_singleton [IsMarkovKernel κ] [IsFiniteMeasure
   · rw [← Measure.comp_real_singleton, h.def]
   · rw [← measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _),
       Measure.comp_real_singleton, h b]
+
+/-- On a finite type, a state is accessible from another when some power of the kernel moves the
+second to the first with positive probability. -/
+theorem accessible_iff_exists_pow {a b : α} : κ.Accessible a b ↔ ∃ n, (κ ^ n) a {b} ≠ 0 := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction h with
+    | refl => exact ⟨0, by simp [one_def, id_apply]⟩
+    | tail _ hstep ih => exact ih.imp' (· + 1) fun n hn ↦ pow_succ_apply_singleton_ne_zero hn hstep
+  · rintro ⟨n, hn⟩
+    induction n generalizing b with
+    | zero =>
+      rw [pow_zero, one_def, id_apply] at hn
+      rcases eq_or_ne a b with rfl | hab
+      · exact .refl
+      · exact absurd (by simp [hab]) hn
+    | succ n ih =>
+      rw [pow_succ', mul_def, comp_apply, Measure.comp_apply_singleton] at hn
+      obtain ⟨c, -, hc⟩ := exists_ne_zero_of_sum_ne_zero hn
+      exact (ih (b := c) (left_ne_zero_of_mul hc)).tail (right_ne_zero_of_mul hc)
+
+/-- On a finite type, `κ` is irreducible with respect to the counting measure when every state is
+accessible from every state. -/
+theorem isIrreducible_count_iff : IsIrreducible Measure.count κ ↔ ∀ a b, κ.Accessible a b := by
+  refine ⟨fun h a b ↦ ?_, fun h ↦ ⟨fun A hA hφA a ↦ ?_⟩⟩
+  · obtain ⟨n, hn⟩ := h.irreducible (measurableSet_singleton b) (by simp) a
+    exact accessible_iff_exists_pow.2 ⟨n, hn.ne'⟩
+  · obtain ⟨b, hb⟩ : A.Nonempty := Set.nonempty_iff_ne_empty.2 fun h ↦ by simp [h] at hφA
+    obtain ⟨n, hn⟩ := accessible_iff_exists_pow.1 (h a b)
+    exact ⟨n, (pos_iff_ne_zero.2 hn).trans_le (measure_mono (Set.singleton_subset_iff.2 hb))⟩
+
+/-- A nonzero invariant measure of an irreducible kernel charges every point. -/
+theorem Invariant.measure_singleton_ne_zero [IsIrreducible Measure.count κ] (hμ : κ.Invariant μ)
+    (hμ0 : μ ≠ 0) (a : α) : μ {a} ≠ 0 := by
+  have : NeZero μ := ⟨hμ0⟩
+  obtain ⟨b, hb⟩ := Measure.exists_measure_singleton_ne_zero μ
+  exact hμ.measure_singleton_ne_zero_of_accessible hb (isIrreducible_count_iff.1 ‹_› b a)
 
 /-- A Markov kernel on a finite type has an invariant probability measure. -/
 theorem exists_isProbabilityMeasure_invariant [Nonempty α] (κ : Kernel α α) [IsMarkovKernel κ] :
@@ -181,53 +242,74 @@ theorem exists_isProbabilityMeasure_invariant [Nonempty α] (κ : Kernel α α) 
   rw [← hw b, sum_div]
   exact sum_congr rfl fun a _ ↦ div_mul_eq_mul_div _ _ _
 
+/-- A Markov kernel on a finite type with a state accessible from every state has at most one
+invariant probability measure. -/
+theorem Invariant.eq_of_forall_accessible [IsMarkovKernel κ] [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : κ.Invariant μ) (hν : κ.Invariant ν) {b : α}
+    (hb : ∀ a, κ.Accessible a b) : μ = ν := by
+  set d : α → ℝ := fun a ↦ μ.real {a} - ν.real {a}
+  have hd c : ∑ a, d a * (κ a).real {c} = d c := by
+    simp only [d, sub_mul, sum_sub_distrib]
+    rw [invariant_iff_forall_real_singleton.1 hμ c, invariant_iff_forall_real_singleton.1 hν c]
+  have hle : ∀ c ∈ univ, |d c| ≤ ∑ a, |d a| * (κ a).real {c} := fun c _ ↦ by
+    calc |d c| = |∑ a, d a * (κ a).real {c}| := by rw [hd c]
+      _ ≤ ∑ a, |d a * (κ a).real {c}| := abs_sum_le_sum_abs _ _
+      _ = _ := sum_congr rfl fun a _ ↦ by rw [abs_mul, abs_of_nonneg measureReal_nonneg]
+  have hsum : ∑ c, |d c| = ∑ c, ∑ a, |d a| * (κ a).real {c} := by
+    rw [Finset.sum_comm]
+    simp_rw [← mul_sum, sum_measureReal_singleton, coe_univ, probReal_univ, mul_one]
+  have habs c : ∑ a, |d a| * (κ a).real {c} = |d c| :=
+    ((sum_eq_sum_iff_of_le hle).1 hsum c (mem_univ c)).symm
+  have key (w : α → ℝ) (hw : ∀ a, 0 ≤ w a) (hinv : ∀ c, ∑ a, w a * (κ a).real {c} = w c)
+      (a : α) (ha : w a ≠ 0) : w b ≠ 0 := by
+    have hm : κ.Invariant (∑ a, ENNReal.ofReal (w a) • Measure.dirac a) :=
+      invariant_iff_forall_real_singleton.2 fun c ↦ by
+        simp_rw [Measure.finsetSum_ofReal_smul_dirac_real_singleton hw]
+        exact hinv c
+    have h1 := hm.measure_singleton_ne_zero_of_accessible (a := a) (by
+      rw [Measure.finsetSum_smul_dirac_singleton, Ne, ENNReal.ofReal_eq_zero, not_le]
+      exact (hw a).lt_of_ne' ha) (hb a)
+    rw [Measure.finsetSum_smul_dirac_singleton, Ne, ENNReal.ofReal_eq_zero, not_le] at h1
+    exact h1.ne'
+  refine Measure.ext_of_measureReal_singleton fun a₀ ↦ sub_eq_zero.1 ?_
+  by_contra ha₀
+  have h0 : ∑ a, d a = 0 := by
+    simp only [d, sum_sub_distrib, sum_measureReal_singleton, coe_univ, probReal_univ, sub_self]
+  have hS : ∑ a, |d a| ≠ 0 := fun h ↦
+    ha₀ (abs_eq_zero.1 ((sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _).1 h a₀ (mem_univ _)))
+  obtain ⟨a₁, ha₁⟩ : ∃ a, |d a| + d a ≠ 0 := by
+    by_contra! h
+    exact hS (by simpa [sum_add_distrib, h0] using sum_eq_zero fun a (_ : a ∈ univ) ↦ h a)
+  obtain ⟨a₂, ha₂⟩ : ∃ a, |d a| - d a ≠ 0 := by
+    by_contra! h
+    exact hS (by simpa [sum_sub_distrib, h0] using sum_eq_zero fun a (_ : a ∈ univ) ↦ h a)
+  have hp := key (fun a ↦ |d a| + d a) (fun a ↦ by linarith [neg_abs_le (d a)])
+    (fun c ↦ by simp_rw [add_mul, sum_add_distrib, habs, hd]) a₁ ha₁
+  have hq := key (fun a ↦ |d a| - d a) (fun a ↦ by linarith [le_abs_self (d a)])
+    (fun c ↦ by simp_rw [sub_mul, sum_sub_distrib, habs, hd]) a₂ ha₂
+  rcases le_total 0 (d b) with h | h
+  · exact hq (by rw [abs_of_nonneg h, sub_self])
+  · exact hp (by rw [abs_of_nonpos h, neg_add_cancel])
+
 /-- An irreducible Markov kernel on a finite type has at most one invariant probability measure. -/
 theorem Invariant.eq_of_isIrreducible [IsMarkovKernel κ] [IsIrreducible Measure.count κ]
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : κ.Invariant μ) (hν : κ.Invariant ν) :
-    μ = ν := by
-  have := nonempty_of_isProbabilityMeasure μ
-  have hp a : 0 < μ.real {a} := ENNReal.toReal_pos
-    (hμ.measure_singleton_ne_zero (IsProbabilityMeasure.ne_zero μ) a) (measure_ne_top _ _)
-  obtain ⟨a₀, -, ha₀⟩ := exists_min_image univ (fun a ↦ ν.real {a} / μ.real {a}) univ_nonempty
-  set c := ν.real {a₀} / μ.real {a₀}
-  set w : α → ℝ := fun a ↦ ν.real {a} - c * μ.real {a}
-  have hw a : 0 ≤ w a := sub_nonneg.2 ((le_div_iff₀ (hp a)).1 (ha₀ a (mem_univ a)))
-  have hwa₀ : w a₀ = 0 := by simp only [w, c, div_mul_cancel₀ _ (hp a₀).ne', sub_self]
-  have hwinv : κ.Invariant (∑ a, ENNReal.ofReal (w a) • Measure.dirac a) :=
-    invariant_iff_forall_real_singleton.2 fun b ↦ by
-      simp_rw [Measure.finsetSum_ofReal_smul_dirac_real_singleton hw]
-      simp only [w, sub_mul, sum_sub_distrib, mul_assoc, ← mul_sum]
-      rw [invariant_iff_forall_real_singleton.1 hν b, invariant_iff_forall_real_singleton.1 hμ b]
-  have hw0 : ∀ a, w a = 0 := by
-    by_contra! ⟨a, ha⟩
-    refine hwinv.measure_singleton_ne_zero (fun h0 ↦ ?_) a₀ 
-      (by rw [Measure.finsetSum_smul_dirac_singleton, hwa₀, ENNReal.ofReal_zero])
-    have := congrArg (· {a}) h0
-    simp only [Measure.finsetSum_smul_dirac_singleton, FunLike.coe_zero,
-      Pi.zero_apply, ENNReal.ofReal_eq_zero] at this
-    exact ha (le_antisymm this (hw a))
-  have hc : c = 1 := by
-    have := sum_congr rfl fun a (_ : a ∈ univ) ↦ hw0 a
-    simp only [w, sum_sub_distrib, ← mul_sum, sum_measureReal_singleton, coe_univ,
-      probReal_univ, sum_const_zero] at this
-    linarith
-  refine (Measure.ext_of_singleton fun a ↦ ?_).symm
-  rw [← measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)]
-  linarith [hw0 a, show c * μ.real {a} = μ.real {a} by rw [hc, one_mul]]
+    μ = ν :=
+  have ⟨b⟩ := nonempty_of_isProbabilityMeasure μ
+  hμ.eq_of_forall_accessible hν fun a ↦ isIrreducible_count_iff.1 ‹_› a b
 
-/-- A Markov kernel on a finite type is irreducible when each of its invariant probability
-measures charges every point. -/
-theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
-    (h : ∀ μ : Measure α, IsProbabilityMeasure μ → κ.Invariant μ → ∀ a, μ {a} ≠ 0) :
-    IsIrreducible Measure.count κ := by
+/-- A Markov kernel on a finite type has an invariant probability measure that charges only the
+states accessible from a given state. -/
+theorem exists_isProbabilityMeasure_invariant_forall_not_accessible
+    (κ : Kernel α α) [IsMarkovKernel κ] (a : α) :
+    ∃ μ : Measure α, IsProbabilityMeasure μ ∧ κ.Invariant μ ∧
+      ∀ b, ¬ κ.Accessible a b → μ {b} = 0 := by
   classical
-  refine isIrreducible_count_iff.2 fun a b ↦ ?_
-  by_contra! hab
-  set R : Set α := {x | ∃ n, (κ ^ n) a {x} ≠ 0}
-  have haR : a ∈ R := ⟨0, by simp [one_def, id_apply]⟩
-  have hclosed : ∀ x ∈ R, ∀ y ∉ R, κ x {y} = 0 := fun x ⟨n, hn⟩ y hy ↦ by
+  set R : Set α := {x | κ.Accessible a x}
+  have haR : a ∈ R := Relation.ReflTransGen.refl
+  have hclosed : ∀ x ∈ R, ∀ y ∉ R, κ x {y} = 0 := fun x hx y hy ↦ by
     by_contra hxy
-    exact hy ⟨n + 1, pow_succ_apply_singleton_ne_zero hn hxy⟩
+    exact hy (Relation.ReflTransGen.tail hx hxy)
   have hRm : MeasurableSet R := R.toFinite.measurableSet
   have : Nonempty α := ⟨a⟩
   obtain ⟨μ, hμp, hμ⟩ :=
@@ -240,17 +322,52 @@ theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
     · have hay : a ∉ ({y} : Set α) := fun h ↦ hy (h ▸ haR)
       simp [piecewise_apply, hx, hay]
   have hRc : μ Rᶜ = 0 := (measure_null_iff_singleton Rᶜ.to_countable).2 hout
-  have hκ : κ.Invariant μ := by
-    have hae : ∀ᵐ x ∂μ, κ x = piecewise hRm κ (const α (Measure.dirac a)) x := ae_iff.2 <|
-      measure_mono_null (t := Rᶜ) (fun x hx hxR ↦ hx (by simp [piecewise_apply, hxR])) hRc
-    exact (Measure.comp_congr hae).trans hμ.def
-  exact h μ hμp hκ b (hout b fun ⟨n, hn⟩ ↦ hn (hab n))
+  have hae : ∀ᵐ x ∂μ, κ x = piecewise hRm κ (const α (Measure.dirac a)) x := ae_iff.2 <|
+    measure_mono_null (t := Rᶜ) (fun x hx hxR ↦ hx (by simp [piecewise_apply, hxR])) hRc
+  exact ⟨μ, hμp, (Measure.comp_congr hae).trans hμ.def, hout⟩
 
-/-- A state that can follow itself and that every state reaches is reached from every state in
-one and the same number of steps. -/
+/-- A Markov kernel on a finite type is irreducible when each of its invariant probability
+measures charges every point. -/
+theorem isIrreducible_count_of_measure_singleton_ne_zero [IsMarkovKernel κ]
+    (h : ∀ μ : Measure α, IsProbabilityMeasure μ → κ.Invariant μ → ∀ a, μ {a} ≠ 0) :
+    IsIrreducible Measure.count κ := by
+  refine isIrreducible_count_iff.2 fun a b ↦ ?_
+  by_contra hab
+  obtain ⟨μ, hμp, hμ, hout⟩ := exists_isProbabilityMeasure_invariant_forall_not_accessible κ a
+  exact h μ hμp hμ b (hout b hab)
+
+/-- A Markov kernel on a finite type with at most one invariant probability measure has a state
+accessible from every state. -/
+theorem exists_forall_accessible [Nonempty α] [IsMarkovKernel κ]
+    (h : ∀ μ ν : Measure α, IsProbabilityMeasure μ → IsProbabilityMeasure ν → κ.Invariant μ →
+      κ.Invariant ν → μ = ν) : ∃ b, ∀ a, κ.Accessible a b := by
+  obtain ⟨π, hπp, hπ⟩ := exists_isProbabilityMeasure_invariant κ
+  obtain ⟨b, hb⟩ := Measure.exists_measure_singleton_ne_zero π
+  refine ⟨b, fun a ↦ ?_⟩
+  by_contra hab
+  obtain ⟨μ, hμp, hμ, hout⟩ := exists_isProbabilityMeasure_invariant_forall_not_accessible κ a
+  exact hb (h μ π hμp hπp hμ hπ ▸ hout b hab)
+
+/-- When the chain of a kernel on a finite type converges from every state to the masses of `μ`,
+every invariant probability measure is `μ`. -/
+theorem Invariant.eq_of_tendsto_pow_real_singleton [IsMarkovKernel κ] [IsProbabilityMeasure ν]
+    [IsFiniteMeasure μ] (hν : κ.Invariant ν)
+    (h : ∀ a b, Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n) a).real {b}) Filter.atTop
+      (nhds (μ.real {b}))) : ν = μ := by
+  refine Measure.ext_of_measureReal_singleton fun b ↦ ?_
+  have h₁ : Filter.Tendsto (fun n : ℕ ↦ ∑ a, ν.real {a} * ((κ ^ n) a).real {b}) Filter.atTop
+      (nhds (ν.real {b})) := by
+    simp_rw [← Measure.comp_real_singleton, (hν.pow _).def]
+    exact tendsto_const_nhds
+  have h₂ := tendsto_finsetSum univ fun a _ ↦ (h a b).const_mul (ν.real {a})
+  rw [← sum_mul, sum_measureReal_singleton, coe_univ, probReal_univ, one_mul] at h₂
+  exact tendsto_nhds_unique h₁ h₂
+
+/-- A state that can follow itself and is accessible from every state is reached from every state
+in one and the same number of steps. -/
 theorem exists_pow_forall_apply_singleton_ne_zero {b : α} (hbb : κ b {b} ≠ 0)
-    (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) : ∃ k, k ≠ 0 ∧ ∀ a, (κ ^ k) a {b} ≠ 0 := by
-  choose n hn using hb
+    (hb : ∀ a, κ.Accessible a b) : ∃ k, k ≠ 0 ∧ ∀ a, (κ ^ k) a {b} ≠ 0 := by
+  choose n hn using fun a ↦ accessible_iff_exists_pow.1 (hb a)
   have mono (a : α) (j : ℕ) : (κ ^ (n a + j)) a {b} ≠ 0 := by
     induction j with
     | zero => exact hn a
@@ -325,34 +442,6 @@ theorem Invariant.sum_abs_pow_comp_real_singleton_sub_le (hμ : κ.Invariant μ)
         mul_le_mul_of_nonneg_left ih (sub_nonneg.2 (sum_le_one_of_forall_le μ hm))
       _ = _ := by ring
 
-/-- A Markov kernel on a finite type whose rows dominate a function of positive total has at most
-one invariant probability measure. -/
-theorem Invariant.eq_of_forall_le_real_singleton (hμ : κ.Invariant μ) (hν : κ.Invariant ν)
-    (hm : ∀ a b, m b ≤ (κ a).real {b}) (hpos : 0 < ∑ b, m b) : μ = ν := by
-  have h := sum_abs_comp_real_singleton_sub_le κ μ ν hm
-  rw [hμ.def, hν.def] at h
-  have h0 : ∑ a, |μ.real {a} - ν.real {a}| = 0 :=
-    le_antisymm (by nlinarith) (sum_nonneg fun _ _ ↦ abs_nonneg _)
-  exact Measure.ext_of_measureReal_singleton fun a ↦ sub_eq_zero.1 <| abs_eq_zero.1 <|
-    (sum_eq_zero_iff_of_nonneg fun _ _ ↦ abs_nonneg _).1 h0 a (mem_univ a)
-
-/-- A Markov chain on a finite type whose kernel has rows dominating a function of positive total
-converges, from any start, to its invariant probability measure. -/
-theorem Invariant.tendsto_pow_comp_real_singleton (hμ : κ.Invariant μ) (ν : Measure α)
-    [IsProbabilityMeasure ν] (hm : ∀ a b, m b ≤ (κ a).real {b}) (hpos : 0 < ∑ b, m b) (b : α) :
-    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {b}) Filter.atTop
-      (nhds (μ.real {b})) := by
-  rw [← tendsto_sub_nhds_zero_iff]
-  have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one
-    (sub_nonneg.2 (sum_le_one_of_forall_le μ hm)) (by linarith)).mul_const
-    (∑ a, |ν.real {a} - μ.real {a}|)
-  rw [zero_mul] at hlim
-  refine squeeze_zero_norm (fun n ↦ ?_) hlim
-  rw [Real.norm_eq_abs]
-  exact (single_le_sum (f := fun b ↦ |((κ ^ n : Kernel α α) ∘ₘ ν).real {b} - μ.real {b}|)
-    (fun _ _ ↦ abs_nonneg _) (mem_univ b)).trans
-    (hμ.sum_abs_pow_comp_real_singleton_sub_le ν hm n)
-
 omit [MeasurableSingletonClass α] [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] in
 private theorem exists_forall_le_real_singleton [Nonempty α] {b : α} (hb : ∀ a, κ a {b} ≠ 0) :
     ∃ m : α → ℝ, (∀ a b, m b ≤ (κ a).real {b}) ∧ 0 < ∑ b, m b := by
@@ -365,24 +454,6 @@ private theorem exists_forall_le_real_singleton [Nonempty α] {b : α} (hb : ∀
     · simp [h]
   · simp only [sum_pi_single', mem_univ, ↓reduceIte]
     exact ENNReal.toReal_pos (hb a₀) (measure_ne_top _ _)
-
-/-- A Markov kernel on a finite type with a state that every state reaches in one step has at
-most one invariant probability measure. -/
-theorem Invariant.eq_of_forall_apply_singleton_ne_zero (hμ : κ.Invariant μ) (hν : κ.Invariant ν)
-    {b : α} (hb : ∀ a, κ a {b} ≠ 0) : μ = ν := by
-  have := nonempty_of_isProbabilityMeasure μ
-  obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hb
-  exact hμ.eq_of_forall_le_real_singleton hν hm hpos
-
-/-- A Markov chain on a finite type with a state that every state reaches in one step converges,
-from any start, to its invariant probability measure. -/
-theorem Invariant.tendsto_pow_comp_real_singleton_of_forall_ne_zero (hμ : κ.Invariant μ)
-    (ν : Measure α) [IsProbabilityMeasure ν] {b : α} (hb : ∀ a, κ a {b} ≠ 0) (c : α) :
-    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {c}) Filter.atTop
-      (nhds (μ.real {c})) := by
-  have := nonempty_of_isProbabilityMeasure μ
-  obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hb
-  exact hμ.tendsto_pow_comp_real_singleton ν hm hpos c
 
 /-- When every row of the `k`th power of a Markov kernel on a finite type dominates `m`, the total
 difference in mass between the chain after `n` steps and an invariant probability measure is at
@@ -420,27 +491,25 @@ theorem Invariant.tendsto_pow_comp_real_singleton_of_pow (hμ : κ.Invariant μ)
     (fun _ _ ↦ abs_nonneg _) (mem_univ b)).trans
     (hμ.sum_abs_pow_comp_real_singleton_sub_le_of_pow ν hm n)
 
-/-- A Markov kernel on a finite type with a state that can follow itself and that every state
-reaches has at most one invariant probability measure. -/
-theorem Invariant.eq_of_exists_pow_apply_singleton_ne_zero (hμ : κ.Invariant μ)
-    (hν : κ.Invariant ν) {b : α} (hbb : κ b {b} ≠ 0) (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) :
-    μ = ν := by
-  have := nonempty_of_isProbabilityMeasure μ
-  obtain ⟨k, -, hk⟩ := exists_pow_forall_apply_singleton_ne_zero hbb hb
-  obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hk
-  exact (hμ.pow k).eq_of_forall_le_real_singleton (hν.pow k) hm hpos
-
-/-- A Markov chain on a finite type with a state that can follow itself and that every state
-reaches converges, from any start, to its invariant probability measure. -/
-theorem Invariant.tendsto_pow_comp_real_singleton_of_exists_pow (hμ : κ.Invariant μ)
+/-- A Markov chain on a finite type with a state that can follow itself and is accessible from
+every state converges, from any start, to its invariant probability measure. -/
+theorem Invariant.tendsto_pow_comp_real_singleton_of_forall_accessible (hμ : κ.Invariant μ)
     (ν : Measure α) [IsProbabilityMeasure ν] {b : α} (hbb : κ b {b} ≠ 0)
-    (hb : ∀ a, ∃ n, (κ ^ n) a {b} ≠ 0) (c : α) :
+    (hb : ∀ a, κ.Accessible a b) (c : α) :
     Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {c}) Filter.atTop
       (nhds (μ.real {c})) := by
   have := nonempty_of_isProbabilityMeasure μ
   obtain ⟨k, hk0, hk⟩ := exists_pow_forall_apply_singleton_ne_zero hbb hb
   obtain ⟨m, hm, hpos⟩ := exists_forall_le_real_singleton hk
   exact hμ.tendsto_pow_comp_real_singleton_of_pow ν hk0 hm hpos c
+
+/-- A Markov chain on a finite type with a state that every state reaches in one step converges,
+from any start, to its invariant probability measure. -/
+theorem Invariant.tendsto_pow_comp_real_singleton_of_forall_ne_zero (hμ : κ.Invariant μ)
+    (ν : Measure α) [IsProbabilityMeasure ν] {b : α} (hb : ∀ a, κ a {b} ≠ 0) (c : α) :
+    Filter.Tendsto (fun n : ℕ ↦ ((κ ^ n : Kernel α α) ∘ₘ ν).real {c}) Filter.atTop
+      (nhds (μ.real {c})) :=
+  hμ.tendsto_pow_comp_real_singleton_of_forall_accessible ν (hb b) (fun a ↦ .single (hb a)) c
 
 end Convergence
 
