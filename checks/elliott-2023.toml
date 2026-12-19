@@ -29,7 +29,7 @@ relation = "exact"
 notes    = """
 With the prose before it: a file is a set of world–assignment pairs (`Possibility`, `State`), and
 assignments are total maps into `Part E`, whose `⊥` (`Part.none`) is the undefined individual `#e`.
-A sentence denotes a positive and a negative update, each a map from states to states (`CCP`).
+A sentence denotes a positive and a negative update, each a map from states to states (`ContextChange`).
 """
 
 [[item]]
