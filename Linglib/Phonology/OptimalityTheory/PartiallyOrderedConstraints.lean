@@ -55,7 +55,7 @@ the probability that it selects `o` for the input `i` is that measure at
 `{σ | S.language σ i = {o}}`: the fraction of the linear extensions with `o` as sole winner. -/
 
 variable {Input Output : Type*}
-variable {S : ConstraintSystem Input Output ι} {con : ConstraintSet (Input × Output) ι}
+variable {S : ConstraintSystem Input Output ι} {T : Tableau Output ι}
   {r : ι → ι → Prop} {σ : Ranking.Enumeration ι n} {i : Input} {o o' chosen other : Output}
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -165,32 +165,27 @@ active on the pair favors it, and the rates of an ERC are the rates at which `ch
 Anttila's observation that the tableaux need not be drawn: the count of the freely ranked
 constraints on each side gives the result. -/
 
-/-- The constraints *active* on the candidates `o` and `o'` of the input `i` are those assigning
+/-- The constraints *active* on the candidates `o` and `o'` of a tableau are those assigning
 them different violations, the non-neutral constraints of the winner–loser ERC of `o` against
 `o'`. An inactive constraint cannot affect the competition ([anttila-1997]). -/
-def active (con : ConstraintSet (Input × Output) ι) (i : Input) (o o' : Output) :
-    Finset ι :=
-  (ercOfProfiles (con · (i, o)) (con · (i, o'))).support
+def active (T : Tableau Output ι) (o o' : Output) : Finset ι :=
+  (ercOfProfiles (T o) (T o')).support
 
-/-- The constraints *favoring* `o` over `o'` at the input `i` are those assigning `o` strictly
-fewer violations, the winner-preferring constraints of the winner–loser ERC of `o` against
-`o'`. -/
-def favoring (con : ConstraintSet (Input × Output) ι) (i : Input) (o o' : Output) :
-    Finset ι :=
-  (ercOfProfiles (con · (i, o)) (con · (i, o'))).W
+/-- The constraints *favoring* `o` over `o'` are those assigning `o` strictly fewer violations,
+the winner-preferring constraints of the winner–loser ERC of `o` against `o'`. -/
+def favoring (T : Tableau Output ι) (o o' : Output) : Finset ι :=
+  (ercOfProfiles (T o) (T o')).W
 
 omit [DecidableEq ι] in
-@[simp] theorem mem_active {c : ι} :
-    c ∈ active con i o o' ↔ con c (i, o) ≠ con c (i, o') :=
+@[simp] theorem mem_active {c : ι} : c ∈ active T o o' ↔ T o c ≠ T o' c :=
   mem_support_ercOfProfiles
 
 omit [DecidableEq ι] in
-@[simp] theorem mem_favoring {c : ι} :
-    c ∈ favoring con i o o' ↔ con c (i, o) < con c (i, o') :=
+@[simp] theorem mem_favoring {c : ι} : c ∈ favoring T o o' ↔ T o c < T o' c :=
   mem_W_ercOfProfiles
 
 omit [DecidableEq ι] in
-theorem favoring_subset_active : favoring con i o o' ⊆ active con i o o' :=
+theorem favoring_subset_active : favoring T o o' ⊆ active T o o' :=
   ERC.W_subset_support
 
 variable [DecidableEq Output]
@@ -212,7 +207,7 @@ constraint active on the pair favors `chosen`. -/
 theorem language_eq_singleton_binary_iff_exists_favoring_isMinOn
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other) (σ : Ranking.Enumeration ι n) :
     S.language σ i = {chosen} ↔
-      ∃ x ∈ favoring S.con i chosen other, IsMinOn σ.symm (active S.con i chosen other) x :=
+      ∃ x ∈ favoring (S.marks i) chosen other, IsMinOn σ.symm (active (S.marks i) chosen other) x :=
   (language_eq_singleton_binary_iff_lex_pos h_two h_ne σ).trans ERC.lex_pos_iff_exists_isMinOn
 
 /-- The linear extensions that pick `chosen`, counted against all of them, when the grammar ranks
@@ -221,13 +216,13 @@ act transitively on `D`: their number times `|D|` is the number of linear extens
 `|favoring ∩ D|`. -/
 theorem card_filter_language_eq_singleton_mul_card [DecidableRel r] {D : Finset ι}
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
-    (hD : D ⊆ active S.con i chosen other)
-    (h_lead : ∀ a ∈ active S.con i chosen other, a ∉ D → ∃ d ∈ D, r d a)
+    (hD : D ⊆ active (S.marks i) chosen other)
+    (h_lead : ∀ a ∈ active (S.marks i) chosen other, a ∉ D → ∃ d ∈ D, r d a)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
       g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧ g ⁻¹'o r = r) :
     #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {chosen}} * #D =
       #(Ranking.Enumeration.linearExtensions
-          (n := n) r) * #(favoring S.con i chosen other ∩ D) := by
+          (n := n) r) * #(favoring (S.marks i) chosen other ∩ D) := by
   rw [filter_congr fun σ _ ↦ language_eq_singleton_binary_iff_lex_pos h_two h_ne σ]
   exact ERC.card_filter_lex_pos_mul_card hD h_lead h_aut
 
@@ -235,15 +230,15 @@ theorem card_filter_language_eq_singleton_mul_card [DecidableRel r] {D : Finset 
 rate `|favoring ∩ D| / |D|`. -/
 theorem uniformOn_real_language_eq_singleton_binary [IsPartialOrder ι r] [DecidableRel r]
     {D : Finset ι} (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
-    (hD : D ⊆ active S.con i chosen other)
-    (h_lead : ∀ a ∈ active S.con i chosen other, a ∉ D → ∃ d ∈ D, r d a)
+    (hD : D ⊆ active (S.marks i) chosen other)
+    (h_lead : ∀ a ∈ active (S.marks i) chosen other, a ∉ D → ∃ d ∈ D, r d a)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
       g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧ g ⁻¹'o r = r)
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn ((Ranking.Enumeration.linearExtensions r : Finset (Ranking.Enumeration ι n)) : Set
         (Ranking.Enumeration ι n))).real
         {σ | S.language σ i = {chosen}} =
-      (#(favoring S.con i chosen other ∩ D) : ℝ) / #D := by
+      (#(favoring (S.marks i) chosen other ∩ D) : ℝ) / #D := by
   have h : {σ | S.language σ i = {chosen}} =
       {σ : Ranking.Enumeration ι n |
         toLex 0 < toLex (ercOfProfiles (S.marks i chosen) (S.marks i other) ∘ σ)} :=
@@ -258,7 +253,7 @@ theorem uniformOn_real_language_eq_singleton_discrete_binary
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn (Set.univ : Set (Ranking.Enumeration ι n))).real {σ | S.language σ i = {chosen}} =
-      (#(favoring S.con i chosen other) : ℝ) / #(active S.con i chosen other) := by
+      (#(favoring (S.marks i) chosen other) : ℝ) / #(active (S.marks i) chosen other) := by
   have h := uniformOn_real_language_eq_singleton_binary (r := (· = ·)) (hn := hn) h_two h_ne
     Subset.rfl
     (fun a ha h ↦ absurd ha h) fun d hd d' hd' ↦
@@ -281,13 +276,13 @@ theorem card_filter_language_eq_singleton_stratified_binary [IsPartialOrder ι i
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → inner a b → a = b)
     (h_tie : ∀ c, stratumOf c < k → S.marks i chosen c = S.marks i other c)
-    (h_dec : ((active S.con i chosen other).filter (stratumOf · = k)).Nonempty) :
+    (h_dec : ((active (S.marks i) chosen other).filter (stratumOf · = k)).Nonempty) :
     #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) (stratified stratumOf inner) |
         S.language σ i = {chosen}} *
-        #((active S.con i chosen other).filter (stratumOf · = k)) =
+        #((active (S.marks i) chosen other).filter (stratumOf · = k)) =
       #(Ranking.Enumeration.linearExtensions (n := n) (stratified stratumOf inner)) *
-        #(favoring S.con i chosen other ∩
-          (active S.con i chosen other).filter (stratumOf · = k)) := by
+        #(favoring (S.marks i) chosen other ∩
+          (active (S.marks i) chosen other).filter (stratumOf · = k)) := by
   obtain ⟨d, hd⟩ := h_dec
   refine card_filter_language_eq_singleton_mul_card h_two h_ne (filter_subset _ _)
     (fun a ha haD ↦ ?_)
@@ -305,14 +300,14 @@ theorem uniformOn_real_language_eq_singleton_stratified_binary [IsPartialOrder �
     [DecidableRel inner] (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → inner a b → a = b)
     (h_tie : ∀ c, stratumOf c < k → S.marks i chosen c = S.marks i other c)
-    (h_dec : ((active S.con i chosen other).filter (stratumOf · = k)).Nonempty)
+    (h_dec : ((active (S.marks i) chosen other).filter (stratumOf · = k)).Nonempty)
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn ((Ranking.Enumeration.linearExtensions (stratified stratumOf inner) :
       Finset (Ranking.Enumeration ι n)) : Set (Ranking.Enumeration ι n))).real
         {σ | S.language σ i = {chosen}} =
-      (#(favoring S.con i chosen other ∩
-          (active S.con i chosen other).filter (stratumOf · = k)) : ℝ) /
-        #((active S.con i chosen other).filter (stratumOf · = k)) := by
+      (#(favoring (S.marks i) chosen other ∩
+          (active (S.marks i) chosen other).filter (stratumOf · = k)) : ℝ) /
+        #((active (S.marks i) chosen other).filter (stratumOf · = k)) := by
   rw [uniformOn_finset_real_setOf, div_eq_div_iff
     (by exact_mod_cast (Ranking.Enumeration.linearExtensions_nonempty _ hn).card_pos.ne')
     (by exact_mod_cast h_dec.card_pos.ne')]

@@ -40,19 +40,19 @@ variable {C : Type*} {n : ℕ}
 
 /-- The violation profile of a candidate under constraints in rank order, position `0` most
 dominant. -/
-abbrev of (cs : ConstraintSet C (Fin n)) (c : C) : ViolationProfile n := toLex (cs.marks c)
+abbrev of (cs : Fin n → Constraint C) (c : C) : ViolationProfile n := toLex fun k ↦ cs k c
 
 /-- The violation profile of a candidate under a list of constraints in rank order. -/
 def ofList (ranking : List (Constraint C)) : C → ViolationProfile ranking.length := of ranking.get
 
-theorem of_lt_iff {cs : ConstraintSet C (Fin (n + 1))} {d e : C} :
+theorem of_lt_iff {cs : Fin (n + 1) → Constraint C} {d e : C} :
     of cs d < of cs e ↔
       cs 0 d < cs 0 e ∨ cs 0 d = cs 0 e ∧ of (Fin.tail cs) d < of (Fin.tail cs) e :=
   Pi.toLex_lt_toLex_iff_succ _ _
 
 /-- A candidate is minimal under ranked constraints iff it is minimal under the lower constraints
 among the candidates doing best on the top constraint. -/
-theorem minimalFor_of_iff {P : C → Prop} {cs : ConstraintSet C (Fin (n + 1))} {c : C} :
+theorem minimalFor_of_iff {P : C → Prop} {cs : Fin (n + 1) → Constraint C} {c : C} :
     MinimalFor P (of cs) c ↔ MinimalFor (MinimalFor P (cs 0)) (of (Fin.tail cs)) c := by
   simp only [minimalFor_iff_forall_lt, of_lt_iff]
   refine ⟨fun ⟨hc, hmin⟩ ↦ ⟨⟨hc, fun d hd ↦ hmin (.inl hd)⟩, fun d hd ⟨hdR, hdF⟩ ↦ ?_⟩,

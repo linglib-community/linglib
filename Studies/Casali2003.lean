@@ -382,10 +382,10 @@ def reversal : Finset LowSuffixCand :=
   Constraint.eval
     {⟨⟨true, false⟩, true⟩, ⟨⟨false, false⟩, true⟩, ⟨⟨true, true⟩, true⟩, ⟨⟨true, true⟩, false⟩}
     [.binary fun c ↦ c.affix ∧ c.low, .binary fun c ↦ ¬ c.low,
-      ((system InventoryType.fiveHeight.specifiedValue).conAt ⟨true, false⟩ .harmony).comap
-        LowSuffixCand.toWord,
-      ((system InventoryType.fiveHeight.specifiedValue).conAt ⟨true, false⟩ .maxAtr).comap
-        LowSuffixCand.toWord]
+      Constraint.comap LowSuffixCand.toWord
+        ((system InventoryType.fiveHeight.specifiedValue).marks ⟨true, false⟩ · .harmony),
+      Constraint.comap LowSuffixCand.toWord
+        ((system InventoryType.fiveHeight.specifiedValue).marks ⟨true, false⟩ · .maxAtr)]
 
 /-- Indirect [−ATR] dominance: before the low-vowel suffix the [+ATR] root gives up its
 specification, [tɔla]. -/

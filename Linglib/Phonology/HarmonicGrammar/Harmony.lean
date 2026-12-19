@@ -132,10 +132,10 @@ theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype
 harmony. -/
 theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_eq_argmax_harmony [CommRing R]
     [LinearOrder R] [IsStrictOrderedRing R] (S : ConstraintSystem I O ι) (w : ι → R) (i : I) :
-    S.weightedLanguage w i = (S.gen i).argmax (harmony (S.conAt i).violations w) := by
+    S.weightedLanguage w i = (S.gen i).argmax (harmony (S.marks i).violations w) := by
   ext o
   simp [ConstraintSystem.weightedLanguage, harmony, Fintype.linearCombination_apply, dotProduct,
-    ConstraintSystem.con, mul_comm]
+    mul_comm]
 
 end System
 

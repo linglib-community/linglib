@@ -29,7 +29,7 @@ each input to the MaxEnt distribution of its candidates.
 ## Implementation notes
 
 * The candidates of one input form a finite type. A conditional grammar takes, at an input `i`,
-  the violations `(con.comap (i, ·)).violations` of the candidates paired with `i`, and
+  the violations `T.violations ∘ (i, ·)` of the candidates paired with `i`, and
   `condMaxEnt` assembles these into a kernel over finitely many inputs.
 * Goldwater and Johnson write the exponent as `∑ i, wᵢ fᵢ` without a sign; harmony negates the
   weighted violations here, as in Hayes and Wilson, so that positive weights penalize.
@@ -140,7 +140,7 @@ sole member of its weighted language. -/
 theorem _root_.OptimalityTheory.ConstraintSystem.tendsto_maxEnt_smul_atTop {I O : Type*}
     [MeasurableSpace O] [MeasurableSingletonClass O] (S : OptimalityTheory.ConstraintSystem I O ι)
     {w : ι → ℝ} {i : I} {o : S.gen i} (h : S.weightedLanguage w i = {o.1}) :
-    Tendsto (fun α : ℝ ↦ (maxEnt (fun c : S.gen i ↦ (S.conAt i).violations c) (α • w)).real {o})
+    Tendsto (fun α : ℝ ↦ (maxEnt (fun c : S.gen i ↦ (S.marks i).violations c) (α • w)).real {o})
       atTop (𝓝 1) := by
   rw [S.weightedLanguage_eq_argmax_harmony, Finset.argmax_eq_singleton_iff] at h
   refine HarmonicGrammar.tendsto_maxEnt_smul_atTop _ w

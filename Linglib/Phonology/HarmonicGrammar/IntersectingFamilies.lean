@@ -57,12 +57,12 @@ def InsensitiveToRow (f : X → α) : Prop := f sq.tl = f sq.bl ∧ f sq.tr = f 
 [magri-2025]). -/
 def InsensitiveToCol (f : X → α) : Prop := f sq.tl = f sq.tr ∧ f sq.bl = f sq.br
 
-/-- The rows and columns are independent dimensions relative to `con` on the surface variants
+/-- The rows and columns are independent dimensions relative to the tableau `T` on the surface variants
 `a` and `b` (§2.4 of [magri-2025]): each constraint is insensitive to the rows or to the columns,
 reading its violations of the two variants of a form. -/
-def Independent (con : ConstraintSet (X × Y) (Fin n)) (a b : Y) : Prop :=
-  ∀ k, sq.InsensitiveToRow (fun x ↦ (con k (x, a), con k (x, b))) ∨
-    sq.InsensitiveToCol (fun x ↦ (con k (x, a), con k (x, b)))
+def Independent (T : Tableau (X × Y) (Fin n)) (a b : Y) : Prop :=
+  ∀ k, sq.InsensitiveToRow (fun x ↦ (T (x, a) k, T (x, b) k)) ∨
+    sq.InsensitiveToCol (fun x ↦ (T (x, a) k, T (x, b) k))
 
 variable {sq}
 
@@ -145,21 +145,21 @@ theorem InsensitiveToCol.interaction_eq_zero {f : X → R} (h : sq.InsensitiveTo
 
 /-- Under independence, a sum of per-constraint terms, each reading only its constraint's
 violations of the two variants of a form, has zero interaction. -/
-theorem Independent.interaction_sum_eq_zero {con : ConstraintSet (X × Y) (Fin n)} {a b : Y}
-    (h : sq.Independent con a b) (φ : Fin n → ℕ × ℕ → R) :
-    sq.interaction (fun x ↦ ∑ k, φ k (con k (x, a), con k (x, b))) = 0 := by
-  rw [show (fun x ↦ ∑ k, φ k (con k (x, a), con k (x, b))) =
-      ∑ k, φ k ∘ fun x ↦ (con k (x, a), con k (x, b)) by ext; simp, map_sum]
+theorem Independent.interaction_sum_eq_zero {T : Tableau (X × Y) (Fin n)} {a b : Y}
+    (h : sq.Independent T a b) (φ : Fin n → ℕ × ℕ → R) :
+    sq.interaction (fun x ↦ ∑ k, φ k (T (x, a) k, T (x, b) k)) = 0 := by
+  rw [show (fun x ↦ ∑ k, φ k (T (x, a) k, T (x, b) k)) =
+      ∑ k, φ k ∘ fun x ↦ (T (x, a) k, T (x, b) k) by ext; simp, map_sum]
   exact Finset.sum_eq_zero fun k _ ↦ (h k).elim (·.comp _ |>.interaction_eq_zero)
     (·.comp _ |>.interaction_eq_zero)
 
-theorem Independent.interaction_harmony_sub {con : ConstraintSet (X × Y) (Fin n)}
-    {a b : Y} (h : sq.Independent con a b) (w : Fin n → R) :
-    sq.interaction (fun x ↦ harmony con.violations w (x, a) - harmony con.violations w (x, b)) =
+theorem Independent.interaction_harmony_sub {T : Tableau (X × Y) (Fin n)}
+    {a b : Y} (h : sq.Independent T a b) (w : Fin n → R) :
+    sq.interaction (fun x ↦ harmony T.violations w (x, a) - harmony T.violations w (x, b)) =
       0 := by
   convert h.interaction_sum_eq_zero (fun k v ↦ w k * v.2 - w k * v.1) using 2
   ext x
-  simp only [harmony, dotProduct, ConstraintSet.violations_apply, Finset.sum_sub_distrib]
+  simp only [harmony, dotProduct, Tableau.violations_apply, Finset.sum_sub_distrib]
   ring
 
 end Interaction
@@ -167,11 +167,11 @@ end Interaction
 /-- Under independence, the MaxEnt log-odds of the two variants have zero interaction, for every
 weighting and every candidate set. -/
 theorem Independent.interaction_logOdds_maxEnt [Fintype Y] [MeasurableSpace Y]
-    [MeasurableSingletonClass Y] {con : ConstraintSet (X × Y) (Fin n)} {a b : Y}
-    (h : sq.Independent con a b) (w : Fin n → ℝ) :
-    sq.interaction (fun x ↦ log ((maxEnt (con.comap (x, ·)).violations w).real {a} /
-      (maxEnt (con.comap (x, ·)).violations w).real {b})) = 0 := by
-  simpa only [log_maxEnt_real_singleton_div, ConstraintSet.violations_comap, harmony_comp] using
+    [MeasurableSingletonClass Y] {T : Tableau (X × Y) (Fin n)} {a b : Y}
+    (h : sq.Independent T a b) (w : Fin n → ℝ) :
+    sq.interaction (fun x ↦ log ((maxEnt (T.violations ∘ (x, ·)) w).real {a} /
+      (maxEnt (T.violations ∘ (x, ·)) w).real {b})) = 0 := by
+  simpa only [log_maxEnt_real_singleton_div, harmony_comp] using
     h.interaction_harmony_sub w
 
 end Square

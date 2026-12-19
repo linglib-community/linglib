@@ -28,7 +28,7 @@ same duality](##HarmonicGrammar.isGreatest_condEntropy_of_isMaxOn) with conditio
 ## Implementation notes
 
 * The candidates of one input form a finite type. A conditional grammar takes, at an input `i`,
-  the violations `(con.comap (i, ·)).violations` of the candidates paired with `i`, and
+  the violations `T.violations ∘ (i, ·)` of the candidates paired with `i`, and
   `condMaxEnt` assembles these into a kernel over finitely many inputs.
 * Goldwater and Johnson write the exponent as `∑ i, wᵢ fᵢ` without a sign; harmony negates the
   weighted violations here, as in Hayes and Wilson, so that positive weights penalize.

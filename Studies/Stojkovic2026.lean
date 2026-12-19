@@ -342,8 +342,8 @@ def restrict {ι : Type*} (e : ι → Con) : ConstraintSystem Context Candidate 
 abbrev paperSystem : ConstraintSystem Context Candidate PaperCon := restrict Subtype.val
 
 private theorem con_high_lt_con_mid (c : Context) (b : Bool) :
-    (∀ i, paperSystem.conAt c i (.fill b true) ≤ paperSystem.conAt c i (.fill b false)) ∧
-      ∃ i, paperSystem.conAt c i (.fill b true) < paperSystem.conAt c i (.fill b false) := by
+    (∀ i, paperSystem.marks c (.fill b true) i ≤ paperSystem.marks c (.fill b false) i) ∧
+      ∃ i, paperSystem.marks c (.fill b true) i < paperSystem.marks c (.fill b false) i := by
   obtain ⟨_ | _, _ | _⟩ := c <;> revert b <;> decide
 
 /-- No ranking of the paper's constraints gives a mid vowel, since a high vowel with the same

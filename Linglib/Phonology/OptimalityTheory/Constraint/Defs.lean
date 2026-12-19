@@ -23,17 +23,21 @@ vanishes on the identity candidate, and a constraint over an opaque candidate ty
 
 * `OptimalityTheory.Constraint C`: a violation-counting function `C → ℕ`.
 * `Constraint.binary`: the indicator constraint of a decidable predicate.
-* `Constraint.comap`, `ConstraintSet.comap`: the pullback of a constraint or constraint set along
-  a candidate map.
-* `ConstraintSet C ι`: a grammar's constraint set, CON, a family of constraints indexed by `ι`.
-* `Tableau C ι`: a constraint tableau, giving each candidate its marks on the constraints `ι`;
-  `ConstraintSet.marks` is the tableau of a constraint set.
-* `ConstraintSet.violations`: the violation vector of a candidate, with entries in a ring.
+* `Constraint.comap`: the pullback of a constraint along a candidate map.
+* `Tableau C ι`: a constraint tableau, giving each candidate its marks on the constraints `ι`.
+* `Tableau.violations`: the marks of a candidate, with entries in a ring.
 * `ConstraintSystem I O ι`: a constraint system, each input's candidates (GEN) and their marks
   on the constraints (CON); `ConstraintSystem.joint` its single-input Minkowski sum, which sums
   each constraint's violations over the inputs.
 
-The Harmonic Grammar scores of a constraint set are in `HarmonicGrammar/Harmony.lean`.
+The Harmonic Grammar scores of a tableau are in `HarmonicGrammar/Harmony.lean`.
+
+## Implementation notes
+
+A tableau has a row for each candidate, and the constraint `k` is its column `(T · k)`. A family
+of constraints `cs : ι → Constraint C` is the tableau `fun c k ↦ cs k c`; the family has no type
+of its own, so that marks are compared, summed and weighted in one orientation. The pullback of a
+tableau along a candidate map `f` is `T ∘ f`.
 
 ## References
 
@@ -80,49 +84,25 @@ def Constraint.comap (f : C → D) (con : Constraint D) : Constraint C := con �
 @[simp] theorem Constraint.comap_apply (f : C → D) (con : Constraint D) (c : C) :
     Constraint.comap f con c = con (f c) := rfl
 
-/-- A grammar's **constraint set**, CON in [prince-smolensky-1993], is a family of constraints over
-candidates `C` indexed by the constraint names `ι`. An OT grammar ranks it (a
-`Ranking.Enumeration ι n`), a Harmonic Grammar weights its violations by a vector `ι → ℝ`, and
-MaxEnt takes the softmax of the resulting harmonies. A constraint set written as a vector
-`![C₀, …]` is indexed by `Fin n`. -/
-abbrev ConstraintSet (C : Type*) (ι : Type*) := ι → Constraint C
-
 /-- A **constraint tableau** ([prince-smolensky-1993]) has a row for each candidate and a column
 for each constraint: `T c` is the *marks* of the candidate `c`, and `T c k` the number of its
 violations of the constraint `k`. Evaluation compares the marks of candidates in `ι → ℕ`, in the
-product order for harmonic bounding and lexicographically along a ranking. -/
+product order for harmonic bounding and lexicographically along a ranking. An OT grammar ranks the
+constraints `ι`, a Harmonic Grammar weights them by a vector `ι → ℝ`, and MaxEnt takes the softmax
+of the resulting harmonies. -/
 abbrev Tableau (C : Type*) (ι : Type*) := C → ι → ℕ
 
-namespace ConstraintSet
+namespace Tableau
 
-variable {ι : Type*}
+variable {ι R : Type*} [Ring R]
 
-/-- The pullback of a constraint set along a candidate map pulls back each constraint. -/
-def comap (f : C → D) (con : ConstraintSet D ι) : ConstraintSet C ι := fun i ↦ (con i).comap f
+/-- The marks of a candidate as a vector over the weight ring. -/
+def violations (T : Tableau C ι) (c : C) : ι → R := fun k ↦ (T c k : R)
 
-@[simp] theorem comap_apply (f : C → D) (con : ConstraintSet D ι) (i : ι) (c : C) :
-    con.comap f i c = con i (f c) := rfl
+@[simp] theorem violations_apply (T : Tableau C ι) (c : C) (k : ι) :
+    T.violations c k = (T c k : R) := rfl
 
-/-- The tableau of a constraint set: the marks of a candidate are its violations of each
-constraint. -/
-def marks (con : ConstraintSet C ι) : Tableau C ι := fun c k ↦ con k c
-
-@[simp] theorem marks_apply (con : ConstraintSet C ι) (c : C) (k : ι) : con.marks c k = con k c :=
-  rfl
-
-variable {R : Type*} [Ring R]
-
-/-- The marks of a candidate as a vector over the weight ring, a row of a tableau. -/
-def violations (con : ConstraintSet C ι) (c : C) : ι → R :=
-  fun j ↦ (con.marks c j : R)
-
-@[simp] theorem violations_apply (con : ConstraintSet C ι) (c : C) (j : ι) :
-    con.violations c j = (con j c : R) := rfl
-
-@[simp] theorem violations_comap (f : C → D) (con : ConstraintSet D ι) :
-    (con.comap f).violations = (con.violations ∘ f : C → ι → R) := rfl
-
-end ConstraintSet
+end Tableau
 
 /-! ### Constraint systems -/
 
@@ -134,18 +114,6 @@ structure ConstraintSystem (I O ι : Type*) where
   gen : I → Finset O
   /-- The tableau of each input: the marks of its outputs. -/
   marks : I → Tableau O ι
-
-/-- The constraints of a system, evaluated on input–output mappings. -/
-def ConstraintSystem.con {I O ι : Type*} (S : ConstraintSystem I O ι) : ConstraintSet (I × O) ι :=
-  fun k p ↦ S.marks p.1 p.2 k
-
-/-- The constraints of a system at an input, evaluated on its outputs. -/
-def ConstraintSystem.conAt {I O ι : Type*} (S : ConstraintSystem I O ι) (i : I) :
-    ConstraintSet O ι :=
-  S.con.comap (i, ·)
-
-@[simp] theorem ConstraintSystem.conAt_apply {I O ι : Type*} (S : ConstraintSystem I O ι) (i : I)
-    (j : ι) (o : O) : S.conAt i j o = S.con j (i, o) := rfl
 
 /-- The **joint** system of a system with finitely many inputs has a single input, whose
 candidates are the tuples choosing a candidate for every input; each constraint sums its
