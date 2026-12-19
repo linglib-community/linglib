@@ -151,7 +151,8 @@ theorem mem_dom_not_comp_believes (hv : v ≠ v') :
 theorem eq_univ_of_mem_indefinite_not_it
     (hj : (s, h) ∈ (indefinite v (commonNoun R) (fun u ↦ (it S u).not)).run g) :
     s = Set.univ ∧ witnessed R = Set.univ := by
-  obtain ⟨e, k, hd, ⟨hR, rfl⟩, hj⟩ := hj
+  obtain ⟨e, k, hd, hk, hj⟩ := hj
+  obtain ⟨hR, rfl⟩ := mem_commonNoun.mp hk
   obtain ⟨rfl, -⟩ := hasTruthSet_it.mem_not.mp hj
   simp only [Function.update_self] at hd hR ⊢
   have he : sat S e = ∅ := le_compl_self.mp (hd ▸ sat_subset_dom S e)
@@ -160,7 +161,7 @@ theorem eq_univ_of_mem_indefinite_not_it
 
 /-- Stone's relative variable update has only the implication from the context to a referent. -/
 def stoneExistential (R : E → W → Prop) (v : ℕ) : Clause W E :=
-  fun g ↦ {p | ∃ e, p.1 ⊆ e.Dom ∧ p.1 ⊆ sat R e ∧ p.2 = g[v ↦ e]}
+  .mk fun g ↦ {(s, h) | ∃ e, s ⊆ e.Dom ∧ s ⊆ sat R e ∧ h = g[v ↦ e]}
 
 theorem hasTruthSet_stoneExistential : (stoneExistential R v).HasTruthSet fun _ ↦ witnessed R :=
   fun g ↦ by

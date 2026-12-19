@@ -31,6 +31,8 @@ under any number of negations that update is Muskens's box `[v | C]`, with `C` t
 * `ICDRT.Clause.dec_not_empty`: negation keeps the update of its prejacent.
 * `ICDRT.Clause.HasTruthSet.dec_eq`: an assertion tests that the commitments entail the truth set,
   then updates the assignment.
+* `ICDRT.Clause.HasTruthSet.connective_iff`: a connective over clauses with truth sets has one iff
+  the contexts it computes from the outputs of its first operand have a greatest element.
 * `ICDRT.Clause.Introduces.dec_eq`: asserted under commitments that entail its truth set, *there is
   an `R`* under any number of negations is a box.
 * `ICDRT.Clause.Introduces.mem_comp`: an antecedent followed by any update runs that update from a
@@ -135,6 +137,13 @@ theorem exists_isWitness_sat_eq (R S : E → W → Prop) :
   exact ⟨_, hW, (hW.sat_subset.trans Set.inter_subset_right).antisymm fun w hc ↦
     ⟨_, ⟨witnessed_mono inf_le_left hc, rfl⟩, hS w _ hc⟩⟩
 
+/-- Among the witnesses of `R`, the greatest set of worlds where the referent is an `S` is the set
+where some `R` is an `S`. -/
+theorem isGreatest_sat_isWitness (R S : E → W → Prop) :
+    IsGreatest {s | ∃ e, IsWitness R (witnessed R) e ∧ s = sat S e} (witnessed (R ⊓ S)) :=
+  ⟨let ⟨e, he, h⟩ := exists_isWitness_sat_eq R S; ⟨e, he, h.symm⟩,
+    fun _ ⟨_, he, hs⟩ ↦ hs ▸ he.sat_subset.trans Set.inter_subset_right⟩
+
 theorem exists_isWitness_subset_sat_iff :
     (∃ e, IsWitness R (witnessed R) e ∧ s ⊆ sat S e) ↔ s ⊆ witnessed (R ⊓ S) := by
   refine ⟨fun ⟨e, he, hs⟩ ↦ hs.trans (he.sat_subset.trans Set.inter_subset_right), fun hs ↦ ?_⟩
@@ -153,21 +162,21 @@ context in which it holds and an output assignment. -/
 abbrev Clause (W E : Type u) := StateT ((ℕ → (W →. E))) Set (Set W)
 
 /-- Any context that entails `c`, with no change of assignment. -/
-def within (c : Set W) : Clause W E := .mk fun g ↦ {p | p.1 ⊆ c ∧ p.2 = g}
+def within (c : Set W) : Clause W E := StateT.lift (Set.Iic c)
 
 /-- A common noun or intransitive verb holds in a context where its argument satisfies it
 ([hofmann-2025] App. C (15)). -/
 def commonNoun (R : E → W → Prop) (v : ℕ) : Clause W E :=
-  .mk fun g ↦ (within (sat R (g v))).run g
+  (do within (sat R ((← get) v)) : StateT _ Set _)
 
 /-- The indefinite introduces its dref with a referent at exactly the worlds of the context, in
 which its restrictor and its scope hold ([hofmann-2025] App. C (16)). -/
 def indefinite (v : ℕ) (P P' : ℕ → Clause W E) : Clause W E :=
-  .mk fun g ↦ {p | ∃ e k, p.1 = e.Dom ∧ (p.1, k) ∈ (P v).run g[v ↦ e] ∧ p ∈ (P' v).run k}
+  .mk fun g ↦ {(s, h) | ∃ e k, s = e.Dom ∧ (s, k) ∈ (P v).run g[v ↦ e] ∧ (s, h) ∈ (P' v).run k}
 
 /-- A proper name introduces a dref equal to its constant ([hofmann-2025] App. C (14)). -/
 def properName (a : E) (v : ℕ) (P : ℕ → Clause W E) : Clause W E :=
-  .mk fun g ↦ (P v).run g[v ↦ PFun.lift fun _ ↦ a]
+  (do modify fun g ↦ g[v ↦ PFun.lift fun _ ↦ a]; P v : StateT _ Set _)
 
 /-- *There is an `R`* ([hofmann-2025] (24)) is the indefinite with a vacuous scope (fn. 8). -/
 def existential (R : E → W → Prop) (v : ℕ) : Clause W E :=
@@ -180,7 +189,7 @@ namespace Clause
 
 /-- Maximization keeps the runs whose context is maximal among the contexts of the clause. -/
 def maximal (P : Clause W E) : Clause W E :=
-  .mk fun g ↦ {p ∈ P.run g | Maximal (· ∈ SetRel.dom (P.run g)) p.1}
+  .mk fun g ↦ {(s, h) | (s, h) ∈ P.run g ∧ Maximal (· ∈ SetRel.dom (P.run g)) s}
 
 /-- Negation returns the complement of the prejacent's context ([hofmann-2025] App. C (18a)). -/
 def not (P : Clause W E) : Clause W E := (compl <$> P.maximal : StateT _ Set _)
@@ -200,16 +209,17 @@ abbrev ifThen (P Q : Clause W E) : Clause W E := connective (fun s t ↦ sᶜ �
 /-- An attitude verb holds where the subject's doxastic state entails its complement's context
 ([hofmann-2025] App. C (18e), fn. 14). -/
 def believed (dox : E → W → Set W) (P : Clause W E) (v : ℕ) : Clause W E :=
-  .mk fun g ↦ {p | ∃ t, (t, p.2) ∈ P.maximal.run g ∧ p.1 ⊆ sat (fun a w ↦ dox a w ⊆ t) (g v)}
+  (do let g ← get; let t ← P.maximal; within (sat (fun a w ↦ dox a w ⊆ t) (g v)) : StateT _ Set _)
 
 /-- A veridical attitude's context, moreover, entails its complement's ([hofmann-2025] §2.4). -/
 def knows (dox : E → W → Set W) (P : Clause W E) (v : ℕ) : Clause W E :=
-  .mk fun g ↦ {p | ∃ t, (t, p.2) ∈ P.maximal.run g ∧ p.1 ⊆ t ∩ sat (fun a w ↦ dox a w ⊆ t) (g v)}
+  (do let g ← get; let t ← P.maximal; within (t ∩ sat (fun a w ↦ dox a w ⊆ t) (g v)) :
+    StateT _ Set _)
 
 /-- The declarative takes the maximal context of the clause, which the speaker's commitments `dc`
 entail ([hofmann-2025] (20a), App. C (19)). -/
 def dec (P : Clause W E) (dc : Set W) : Update ((ℕ → (W →. E))) :=
-  {p | ∃ s, (s, p.2) ∈ P.maximal.run p.1 ∧ dc ⊆ s}
+  {(g, h) | ∃ s, (s, h) ∈ P.maximal.run g ∧ dc ⊆ s}
 
 /-- A clause has truth set `T` if `T` is its greatest context. -/
 def HasTruthSet (P : Clause W E) (T : (ℕ → (W →. E)) → Set W) : Prop :=
@@ -230,11 +240,26 @@ end Clause
 
 variable {P Q : Clause W E} {T : (ℕ → (W →. E)) → Set W} {f : Set W → Set W → Set W}
 
-theorem mem_it : (s, h) ∈ (it S v).run g ↔ s ⊆ sat S (g v) ∧ h = g := Iff.rfl
+@[simp] theorem mem_within {c : Set W} :
+    (s, h) ∈ (within c : Clause W E).run g ↔ s ⊆ c ∧ h = g := by
+  simp [within, StateT.run_lift, eq_comm]
+
+theorem mem_commonNoun : (s, h) ∈ (commonNoun R v).run g ↔ s ⊆ sat R (g v) ∧ h = g := by
+  simp [commonNoun]
+
+theorem mem_indefinite {P P' : ℕ → Clause W E} :
+    (s, h) ∈ (indefinite v P P').run g ↔
+      ∃ e k, s = e.Dom ∧ (s, k) ∈ (P v).run g[v ↦ e] ∧ (s, h) ∈ (P' v).run k := Iff.rfl
+
+@[simp] theorem run_properName (a : E) (v : ℕ) (P : ℕ → Clause W E) (g : ℕ → (W →. E)) :
+    (properName a v P).run g = (P v).run g[v ↦ PFun.lift fun _ ↦ a] := by
+  simp [properName]
+
+theorem mem_it : (s, h) ∈ (it S v).run g ↔ s ⊆ sat S (g v) ∧ h = g := mem_commonNoun
 
 theorem mem_existential :
     (s, h) ∈ (existential R v).run g ↔ ∃ e, IsWitness R s e ∧ h = g[v ↦ e] := by
-  simp [existential, indefinite, commonNoun, within, isWitness_iff]
+  simp [existential, mem_indefinite, mem_commonNoun, isWitness_iff]
   grind
 
 namespace Clause
@@ -250,6 +275,14 @@ theorem mem_connective :
     (s, h) ∈ (connective f P Q).run g ↔
       ∃ t k, (t, k) ∈ P.maximal.run g ∧ ∃ u, (u, h) ∈ Q.maximal.run k ∧ f t u = s := by
   simpa [connective] using exists_comm
+
+theorem mem_believed : (s, h) ∈ (P.believed dox v).run g ↔
+    ∃ t, (t, h) ∈ P.maximal.run g ∧ s ⊆ sat (fun a w ↦ dox a w ⊆ t) (g v) := by
+  simp [believed, and_comm]
+
+theorem mem_knows : (s, h) ∈ (P.knows dox v).run g ↔
+    ∃ t, (t, h) ∈ P.maximal.run g ∧ s ⊆ t ∩ sat (fun a w ↦ dox a w ⊆ t) (g v) := by
+  simp [knows, and_comm, and_assoc]
 
 theorem mem_dec : g ~[P.dec dc] h ↔ ∃ s, (s, h) ∈ P.maximal.run g ∧ dc ⊆ s := Iff.rfl
 
@@ -313,7 +346,7 @@ protected theorem not (hP : P.HasTruthSet T) : P.not.HasTruthSet fun g ↦ (T g)
 theorem mem_believed (hP : P.HasTruthSet T) :
     (s, h) ∈ (P.believed dox v).run g ↔
       s ⊆ sat (fun a w ↦ dox a w ⊆ T g) (g v) ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.believed, hP.mem_maximal, and_comm]
+  simp [Clause.mem_believed, hP.mem_maximal, and_comm]
 
 protected theorem believed (hP : P.HasTruthSet T) :
     (P.believed dox v).HasTruthSet fun g ↦ sat (fun a w ↦ dox a w ⊆ T g) (g v) := fun g ↦
@@ -323,21 +356,46 @@ protected theorem believed (hP : P.HasTruthSet T) :
 theorem mem_knows (hP : P.HasTruthSet T) :
     (s, h) ∈ (P.knows dox v).run g ↔
       s ⊆ T g ∩ sat (fun a w ↦ dox a w ⊆ T g) (g v) ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.knows, hP.mem_maximal, and_comm]
+  simp [Clause.mem_knows, hP.mem_maximal, and_comm]
 
 protected theorem knows (hP : P.HasTruthSet T) :
     (P.knows dox v).HasTruthSet fun g ↦ T g ∩ sat (fun a w ↦ dox a w ⊆ T g) (g v) := fun g ↦
   let ⟨k, hk⟩ := (hP g).1
   ⟨⟨k, hP.mem_knows.2 ⟨subset_rfl, hk⟩⟩, fun _ ⟨_, hk⟩ ↦ (hP.mem_knows.1 hk).1⟩
 
+theorem mem_connective {T' : (ℕ → (W →. E)) → Set W} (hP : P.HasTruthSet T)
+    (hQ : Q.HasTruthSet T') :
+    (s, h) ∈ (connective f P Q).run g ↔
+      ∃ k, (T g, k) ∈ P.run g ∧ (T' k, h) ∈ Q.run k ∧ s = f (T g) (T' k) := by
+  simp only [Clause.mem_connective, hP.mem_maximal, hQ.mem_maximal]
+  grind
+
+/-- A connective over clauses with truth sets has a truth set iff the contexts it computes from
+the outputs of its first operand have a greatest element. -/
+theorem connective_iff {T' U : (ℕ → (W →. E)) → Set W} (hP : P.HasTruthSet T)
+    (hQ : Q.HasTruthSet T') :
+    (connective f P Q).HasTruthSet U ↔
+      ∀ g, IsGreatest ((fun k ↦ f (T g) (T' k)) '' {k | (T g, k) ∈ P.run g}) (U g) := by
+  refine forall_congr' fun g ↦ ?_
+  have : SetRel.dom ((connective f P Q).run g) =
+      (fun k ↦ f (T g) (T' k)) '' {k | (T g, k) ∈ P.run g} := by
+    ext s
+    refine ⟨fun ⟨_, hs⟩ ↦ ?_, ?_⟩
+    · obtain ⟨k, hk, -, rfl⟩ := (hP.mem_connective hQ).1 hs
+      exact ⟨k, hk, rfl⟩
+    · rintro ⟨k, hk, rfl⟩
+      obtain ⟨h, hh⟩ := (hQ k).1
+      exact ⟨h, (hP.mem_connective hQ).2 ⟨k, hk, hh, rfl⟩⟩
+  rw [this]
+
 protected theorem properName {P : ℕ → Clause W E} (hP : (P v).HasTruthSet T) :
     (properName a v P).HasTruthSet fun g ↦ T g[v ↦ PFun.lift fun _ ↦ a] :=
-  fun _ ↦ hP _
+  fun g ↦ (run_properName a v P g).symm ▸ hP _
 
 end Clause.HasTruthSet
 
 theorem hasTruthSet_it : (it S v).HasTruthSet fun g ↦ sat S (g v) := fun g ↦
-  ⟨⟨g, subset_rfl, rfl⟩, fun _ ⟨_, h, _⟩ ↦ h⟩
+  ⟨⟨g, mem_it.2 ⟨subset_rfl, rfl⟩⟩, fun _ ⟨_, h⟩ ↦ (mem_it.1 h).1⟩
 
 theorem mem_maximal_it : (s, h) ∈ (it S v).maximal.run g ↔ s = sat S (g v) ∧ h = g := by
   simp [hasTruthSet_it.mem_maximal, mem_it]
@@ -430,27 +488,36 @@ theorem mem_dom_comp_it (hP : P.Introduces R v A) :
     g ∈ (P.dec dc ○ (it S v).dec dc').dom ↔ dc ⊆ A ∧ dc' ⊆ witnessed (R ⊓ S) := by
   simp [hP.mem_dom_comp hasTruthSet_it, exists_isWitness_subset_sat_iff]
 
-/-! ### Connectives over a pronoun -/
+/-! ### Connectives over an antecedent -/
+
+theorem mem_connective (hP : P.Introduces R v A) (hQ : Q.HasTruthSet T) :
+    (s, h) ∈ (Clause.connective f P Q).run g ↔ ∃ e, IsWitness R (witnessed R) e ∧
+      (T g[v ↦ e], h) ∈ Q.run g[v ↦ e] ∧ s = f A (T g[v ↦ e]) := by
+  simp only [hP.hasTruthSet.mem_connective hQ, hP.mem_run]
+  grind
+
+/-- A connective over an antecedent and a clause with a truth set, monotone in the context of the
+second, has the truth set that it has at the greatest of the second's truth sets over the witnesses
+for the antecedent's dref. -/
+theorem hasTruthSet_connective {U : (ℕ → (W →. E)) → Set W} (hP : P.Introduces R v A)
+    (hQ : Q.HasTruthSet T) (hf : Monotone (f A))
+    (hU : ∀ g, IsGreatest {s | ∃ e, IsWitness R (witnessed R) e ∧ s = T g[v ↦ e]} (U g)) :
+    (Clause.connective f P Q).HasTruthSet fun g ↦ f A (U g) := by
+  refine (hP.hasTruthSet.connective_iff hQ).2 fun g ↦ ?_
+  convert hf.map_isGreatest (hU g) using 1
+  ext s
+  simp only [Set.mem_image, Set.mem_ofPred_eq, hP.mem_run]
+  grind
 
 theorem mem_connective_it (hP : P.Introduces R v A) :
     (s, h) ∈ (Clause.connective f P (it S v)).run g ↔
       ∃ e, IsWitness R (witnessed R) e ∧ s = f A (sat S e) ∧ h = g[v ↦ e] := by
-  simp only [Clause.mem_connective, hP.hasTruthSet.mem_maximal, hP.mem_run, mem_maximal_it]
-  constructor
-  · rintro ⟨_, _, ⟨rfl, e, he, rfl⟩, _, ⟨rfl, rfl⟩, rfl⟩
-    exact ⟨e, he, by simp, rfl⟩
-  · rintro ⟨e, he, rfl, rfl⟩
-    exact ⟨_, _, ⟨rfl, e, he, rfl⟩, _, ⟨by simp, rfl⟩, rfl⟩
+  simp [hP.mem_connective hasTruthSet_it, mem_it, and_comm]
 
-/-- A connective over an antecedent and a pronoun, monotone in the pronoun's context, has the truth
-set that it has at a witness choosing an `S` wherever some `R` is one. -/
 theorem hasTruthSet_connective_it (hP : P.Introduces R v A) (hf : Monotone (f A)) :
-    (Clause.connective f P (it S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) := fun g ↦ by
-  refine ⟨?_, fun s ⟨j, hj⟩ ↦ ?_⟩
-  · obtain ⟨e, he, h⟩ := exists_isWitness_sat_eq R S
-    exact ⟨_, hP.mem_connective_it.mpr ⟨e, he, by rw [h], rfl⟩⟩
-  · obtain ⟨e, he, rfl, -⟩ := hP.mem_connective_it.mp hj
-    exact hf (he.sat_subset.trans Set.inter_subset_right)
+    (Clause.connective f P (it S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) :=
+  hP.hasTruthSet_connective hasTruthSet_it hf fun _ ↦ by
+    simpa using isGreatest_sat_isWitness R S
 
 theorem hasTruthSet_or_it (hP : P.Introduces R v A) :
     (P.or (it S v)).HasTruthSet fun _ ↦ A ∪ witnessed (R ⊓ S) :=
@@ -467,7 +534,7 @@ abbrev believes (a : E) (dox : E → W → Set W) (S : E → W → Prop) (v v' :
 
 theorem mem_believes (hv : v ≠ v') : (s, h) ∈ (believes a dox S v v').run g ↔
     s ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
-  simp [properName, Clause.believed, mem_maximal_it, Function.update_of_ne hv, and_comm]
+  simp [Clause.mem_believed, mem_maximal_it, Function.update_of_ne hv, and_comm]
 
 theorem hasTruthSet_believes (hv : v ≠ v') :
     (believes a dox S v v').HasTruthSet fun g ↦ {w | dox a w ⊆ sat S (g v)} := by
@@ -476,6 +543,7 @@ theorem hasTruthSet_believes (hv : v ≠ v') :
 
 theorem mem_dec_believes (hv : v ≠ v') : g ~[(believes a dox S v v').dec dc] h ↔
     dc ⊆ {w | dox a w ⊆ sat S (g v)} ∧ h = g[v' ↦ PFun.lift fun _ ↦ a] := by
-  simp [(hasTruthSet_believes hv).mem_dec, mem_believes hv]
+  rw [(hasTruthSet_believes hv).mem_dec, mem_believes hv]
+  simp
 
 end ICDRT
