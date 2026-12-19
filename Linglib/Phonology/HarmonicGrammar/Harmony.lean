@@ -119,18 +119,14 @@ def _root_.OptimalityTheory.ConstraintSystem.weightedLanguage [AddCommMonoid M] 
 so that one HG tableau suffices as one OT tableau does ([prince-2015], [magri-2015],
 [magri-storme-2021]). -/
 theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype I] [DecidableEq I]
-    [AddCommMonoid M] [PartialOrder M] [IsOrderedCancelAddMonoid M] [DecidableLE M]
+    [AddCommMonoid M] [Preorder M] [IsOrderedCancelAddMonoid M] [DecidableLE M]
     (S : ConstraintSystem I O ι) (w : ι → M) :
     S.joint.weightedLanguage w () = Fintype.piFinset (S.weightedLanguage w) := by
-  have h (g : I → O) : Fintype.linearCombination ℕ w (S.joint.marks () g) =
-      ∑ i, Fintype.linearCombination ℕ w (S.marks i (g i)) := by
-    rw [← map_sum]
-    congr 1
-    ext k
-    simp [ConstraintSystem.joint]
-  ext f
-  simp only [Fintype.mem_piFinset, ConstraintSystem.weightedLanguage, h]
-  exact Finset.mem_argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
+  have h : (fun g ↦ Fintype.linearCombination ℕ w (S.joint.marks () g)) =
+      fun g ↦ ∑ i, Fintype.linearCombination ℕ w (S.marks i (g i)) :=
+    funext fun g ↦ map_sum (Fintype.linearCombination ℕ w) _ _
+  rw [ConstraintSystem.weightedLanguage, h]
+  exact Finset.argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
 
 /-- Under real weights, the weighted language at an input is the set of its candidates of greatest
 harmony. -/

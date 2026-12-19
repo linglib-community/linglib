@@ -154,6 +154,6 @@ violations over the inputs. Its tableau is the Minkowski sum of the system's tab
 def ConstraintSystem.joint {I O ι : Type*} [Fintype I] [DecidableEq I]
     (S : ConstraintSystem I O ι) : ConstraintSystem Unit (I → O) ι where
   gen _ := Fintype.piFinset S.gen
-  marks _ g k := ∑ i, S.marks i (g i) k
+  marks _ g := ∑ i, S.marks i (g i)
 
 end OptimalityTheory

@@ -387,10 +387,10 @@ theorem not_alternation {ι : Type*} {e : ι → Con} (he : ∀ i, e i ≠ .noCl
   have hlt' := hj (.fill b h) ((mem_candidates_fill ..).2 ((mem_candidates_fill ..).1 hm)) nofun
   have e₁ : r.profile ((restrict e).marks ⟨s, .a⟩) .v =
       r.profile ((restrict e).marks ⟨s, .je⟩) .u :=
-    congrArg toLex (funext fun p ↦ (con_a_eq_con_je s _ (he (r p))).1)
+    Ranking.Enumeration.profile_inj.2 (funext fun k ↦ (con_a_eq_con_je s _ (he k)).1)
   have e₂ : r.profile ((restrict e).marks ⟨s, .a⟩) (.fill b h) =
       r.profile ((restrict e).marks ⟨s, .je⟩) (.fill b h) :=
-    congrArg toLex (funext fun p ↦ (con_a_eq_con_je s _ (he (r p))).2 b h)
+    Ranking.Enumeration.profile_inj.2 (funext fun k ↦ (con_a_eq_con_je s _ (he k)).2 b h)
   rw [e₁, e₂] at hlt
   exact lt_asymm hlt hlt'
 

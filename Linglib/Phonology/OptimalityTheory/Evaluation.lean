@@ -3,6 +3,7 @@ module
 public import Linglib.Phonology.OptimalityTheory.Filtration
 public import Linglib.Phonology.OptimalityTheory.Ranking.Basic
 public import Linglib.Phonology.OptimalityTheory.ViolationProfile
+public import Mathlib.Algebra.Order.Group.Equiv
 public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
@@ -13,14 +14,29 @@ optimal candidates are those of least profile, the *harmonic ordering of forms* 
 [prince-smolensky-1993]. The marks are given by a tableau `T`, with `T c` the marks of the
 candidate `c`, and the candidates by a finite set.
 
-Profiles are compared as the violation vectors are in the lexicographic order of the constraints
-under dominance (`OptimalityTheory.Ranking.Enumeration.profile_lt_iff_lex`), so one candidate
-[beats](##OptimalityTheory.Ranking.Enumeration.profile_lt_iff_exists_dominates)
-another iff some constraint preferring it dominates every constraint preferring the other, ties
-[do not depend on the ranking](##OptimalityTheory.Ranking.Enumeration.mem_optimal_iff_of_mem),
-and the optimal candidates are
-[the survivors of filtration](##OptimalityTheory.Ranking.Enumeration.optimal_eq_filtration)
-along the ranking.
+Reading a violation vector in rank order is an additive equivalence onto the profiles, monotone
+for the product order. Profiles are compared as the violation vectors are in the lexicographic
+order of the constraints under dominance. So one candidate beats another iff some constraint
+preferring it dominates every constraint preferring the other, and it does so under every ranking
+iff it harmonically bounds the other. Two winners have the same marks under any ranking.
+
+## Main definitions
+
+* `OptimalityTheory.Ranking.Enumeration.profile`: the marks of a candidate in rank order.
+* `OptimalityTheory.Ranking.Enumeration.profileAddEquiv`: reading a violation vector in rank
+  order, as an additive equivalence.
+* `OptimalityTheory.Ranking.Enumeration.optimal`: the candidates of least profile.
+
+## Main results
+
+* `OptimalityTheory.Ranking.Enumeration.profile_lt_iff_exists_dominates`: one candidate beats
+  another iff some constraint preferring it dominates every constraint preferring the other.
+* `OptimalityTheory.Ranking.Enumeration.mem_optimal_iff_of_mem`: beside a winner, the winners are
+  the candidates with the same marks.
+* `OptimalityTheory.Ranking.Enumeration.optimal_eq_filtration`: the optimal candidates are the
+  survivors of filtration along the ranking.
+* `OptimalityTheory.Ranking.Enumeration.forall_profile_lt_iff`: one candidate beats another under
+  every ranking iff its marks are below the other's in the product order.
 
 ## References
 
@@ -40,10 +56,29 @@ def profile (c : C) : ViolationProfile n := toLex fun p ↦ T c (σ p)
 
 @[simp] theorem profile_apply (c : C) (p : Fin n) : σ.profile T c p = T c (σ p) := rfl
 
+/-- Reading a violation vector in rank order, as an additive equivalence onto the profiles. -/
+def profileAddEquiv : (ι → ℕ) ≃+ ViolationProfile n :=
+  (AddEquiv.arrowCongr σ.symm (.refl ℕ)).trans (toLexAddEquiv (Fin n → ℕ))
+
+@[simp] theorem profileAddEquiv_apply (v : ι → ℕ) (p : Fin n) :
+    σ.profileAddEquiv v p = v (σ p) := rfl
+
+theorem profile_eq_profileAddEquiv (c : C) : σ.profile T c = σ.profileAddEquiv (T c) := rfl
+
+theorem profileAddEquiv_monotone : Monotone σ.profileAddEquiv := fun _ _ h ↦
+  Pi.toLex_monotone fun p ↦ h (σ p)
+
 /-- The optimal candidates under a ranking: those of least profile. -/
 def optimal : Finset C := s.argmin (σ.profile T)
 
 variable {σ T s}
+
+theorem profile_inj {C' : Type*} {T' : Tableau C' ι} {d : C'} :
+    σ.profile T c = σ.profile T' d ↔ T c = T' d :=
+  σ.profileAddEquiv.apply_eq_iff_eq
+
+theorem profile_eq_zero : σ.profile T c = 0 ↔ T c = 0 :=
+  σ.profileAddEquiv.map_eq_zero_iff
 
 theorem mem_optimal_iff :
     c ∈ σ.optimal T s ↔ c ∈ s ∧ ∀ d ∈ s, σ.profile T c ≤ σ.profile T d :=
@@ -62,12 +97,10 @@ theorem optimal_eq_singleton_iff_profile_lt :
 /-- Marks that every candidate incurs alike do not affect which candidates are optimal. -/
 theorem optimal_congr_add {T' : Tableau C ι} {g : ι → ℕ} (h : ∀ c ∈ s, T' c = T c + g) :
     σ.optimal T' s = σ.optimal T s := by
-  have hp : ∀ c ∈ s, σ.profile T' c = σ.profile T c + toLex fun p ↦ g (σ p) := fun c hc ↦ by
-    rw [profile, h c hc]; rfl
   ext c
   simp only [mem_optimal_iff]
   refine and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ ?_
-  rw [hp c hc, hp d hd, add_le_add_iff_right]
+  simp only [profile_eq_profileAddEquiv, h c hc, h d hd, map_add, add_le_add_iff_right]
 
 /-- The optimal candidates are the survivors of filtration along the ranking. -/
 theorem optimal_eq_filtration : σ.optimal T s = filtration T s (List.ofFn σ) := by
@@ -152,15 +185,11 @@ theorem optimal_eq_singleton_iff :
 same violations. -/
 theorem mem_optimal_iff_of_mem (hc : c ∈ σ.optimal T s) :
     d ∈ σ.optimal T s ↔ d ∈ s ∧ T d = T c := by
-  constructor
-  · intro hd
-    refine ⟨optimal_subset hd, funext fun i ↦ ?_⟩
-    have h := le_antisymm ((mem_optimal_iff.1 hd).2 c (optimal_subset hc))
-      ((mem_optimal_iff.1 hc).2 d (optimal_subset hd))
-    simpa using congrFun (congrArg ofLex h) (σ.symm i)
-  · rintro ⟨hd, h⟩
-    have he : σ.profile T d = σ.profile T c := congrArg toLex (funext fun p ↦ congrFun h (σ p))
-    exact mem_optimal_iff.2 ⟨hd, fun e he' ↦ he ▸ (mem_optimal_iff.1 hc).2 e he'⟩
+  refine ⟨fun hd ↦ ⟨optimal_subset hd, profile_inj.1 <| le_antisymm
+    ((mem_optimal_iff.1 hd).2 c (optimal_subset hc))
+    ((mem_optimal_iff.1 hc).2 d (optimal_subset hd))⟩, fun ⟨hd, h⟩ ↦ ?_⟩
+  exact mem_optimal_iff.2
+    ⟨hd, fun e he ↦ (profile_inj.2 h).trans_le ((mem_optimal_iff.1 hc).2 e he)⟩
 
 /-- A winner is the sole winner iff no other candidate has the same violations. -/
 theorem optimal_eq_singleton_iff_of_mem (hc : c ∈ σ.optimal T s) :
@@ -201,20 +230,14 @@ theorem optimal_eq_singleton_of_forall_lt (hc : c ∈ s) (hlt : ∀ d ∈ s, d �
 
 /-- A candidate with no violations wins under every ranking. -/
 theorem zero_mem_optimal (hc : c ∈ s) (hzero : T c = 0) : c ∈ σ.optimal T s :=
-  mem_optimal_iff.2 ⟨hc, fun d _ ↦ by
-    rw [show σ.profile T c = 0 from congrArg toLex (funext fun p ↦ congrFun hzero (σ p))]
-    exact bot_le⟩
+  mem_optimal_iff.2 ⟨hc, fun _ _ ↦ (profile_eq_zero.2 hzero).trans_le bot_le⟩
 
 /-- If some candidate satisfies every constraint, then under every ranking so does every
 winner. -/
 theorem eq_zero_of_mem_optimal (hc : c ∈ σ.optimal T s) (hd : d ∈ s) (h0 : T d = 0) :
-    T c = 0 := by
-  have hp : σ.profile T c = 0 :=
-    le_antisymm (by
-      rw [← show σ.profile T d = 0 from congrArg toLex (funext fun p ↦ congrFun h0 (σ p))]
-      exact (mem_optimal_iff.1 hc).2 d hd) bot_le
-  have h2 : (fun p ↦ T c (σ p)) = 0 := congrArg ofLex hp
-  exact funext fun i ↦ by simpa using congrFun h2 (σ.symm i)
+    T c = 0 :=
+  profile_eq_zero.1 <| le_antisymm
+    (((mem_optimal_iff.1 hc).2 d hd).trans_eq (profile_eq_zero.2 h0)) bot_le
 
 /-- If the constraints `U` dominate all the others, a candidate satisfying all of `U` beats a
 candidate violating any of them. -/
@@ -232,11 +255,10 @@ the first. -/
 theorem mem_optimal_of_forall_le {C' : Type*} {T' : Tableau C' ι} {s' : Finset C'} {d : C'}
     (hc : c ∈ σ.optimal T s) (hd : d ∈ s') (hdc : T' d ≤ T c)
     (h : ∀ d' ∈ s', ∃ c' ∈ s, T c' ≤ T' d') : d ∈ σ.optimal T' s' := by
-  have hm {a b : ι → ℕ} (h : a ≤ b) : toLex (a ∘ σ) ≤ toLex (b ∘ σ) :=
-    Pi.toLex_monotone fun p ↦ h (σ p)
   refine mem_optimal_iff.2 ⟨hd, fun d' hd' ↦ ?_⟩
   obtain ⟨c', hc', hle⟩ := h d' hd'
-  exact (hm hdc).trans (((mem_optimal_iff.1 hc).2 c' hc').trans (hm hle))
+  exact (σ.profileAddEquiv_monotone hdc).trans <|
+    ((mem_optimal_iff.1 hc).2 c' hc').trans (σ.profileAddEquiv_monotone hle)
 
 /-- Against its only competitor a candidate is the sole winner iff its profile is less. -/
 theorem optimal_eq_singleton_iff_pair [DecidableEq C] (hs : s = {c, d}) (hne : c ≠ d) :
@@ -260,9 +282,7 @@ theorem optimal_eq_pair_iff [DecidableEq C] (hs : s = {c, d}) :
     · have hle : ∀ x ∈ ({c, d} : Finset C), ∀ y ∈ ({c, d} : Finset C),
           σ.profile T x ≤ σ.profile T y := by simp [h]
       exact mem_optimal_iff.2 ⟨he, fun y hy ↦ hle e he y hy⟩
-  rw [base]
-  refine ⟨fun h ↦ funext fun i ↦ ?_, fun h ↦ congrArg toLex (funext fun p ↦ congrFun h (σ p))⟩
-  simpa using congrFun (congrArg ofLex h) (σ.symm i)
+  rw [base, profile_inj]
 
 /-- If some candidate violates none of the constraints a ranking puts above its last, the winners
 are the candidates violating none of them that do best on the last. -/

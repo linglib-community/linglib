@@ -198,10 +198,8 @@ def Grammar.Enumeration.ofWinner (T : Tableau C ι) (candidates : Finset C)
 
 /-- The rankings of the grammar of a winner are those under which it is optimal. -/
 theorem Grammar.Enumeration.mem_extent_ofWinner (hw : w ∈ candidates) :
-    σ ∈ (Grammar.Enumeration.ofWinner T candidates w).extent ↔
-      w ∈ filtration T candidates (List.ofFn σ) := by
-  rw [← Ranking.Enumeration.optimal_eq_filtration, σ.mem_optimal_iff_satisfiedBy,
-    and_iff_right hw]
+    σ ∈ (Grammar.Enumeration.ofWinner T candidates w).extent ↔ w ∈ σ.optimal T candidates := by
+  rw [σ.mem_optimal_iff_satisfiedBy, and_iff_right hw]
   exact ⟨fun h l hl ↦ h ⟨l, Finset.mem_coe.2 hl, rfl⟩, by rintro h _ ⟨l, hl, rfl⟩; exact h l hl⟩
 
 /-- Two winners are optimal together under no ranking when an ERC of the one and an ERC of the
@@ -232,8 +230,8 @@ theorem ConstraintSystem.picksAt_iff_mem_extent_ofWinner {I O : Type*}
     · exact le_rfl
     · exact ((ConstraintSystem.picksAt_iff.1 h).2 o' (Finset.mem_coe.1 ho') hne).le
   · refine lt_of_le_of_ne ((satisfiedBy_ercOfProfiles_iff_le σ _ _).1
-      (h ⟨o', Finset.mem_coe.2 ho', rfl⟩)) fun heq ↦ hvp o' ho' hne (funext fun c ↦ ?_)
-    simpa using congrFun (toLex_inj.1 heq) (σ.symm c)
+      (h ⟨o', Finset.mem_coe.2 ho', rfl⟩)) fun heq ↦ hvp o' ho' hne ?_
+    exact Ranking.Enumeration.profile_inj.1 heq
 
 /-! ### The grammars of a typology -/
 
