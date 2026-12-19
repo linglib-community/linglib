@@ -190,6 +190,17 @@ theorem mem_box_singleton_comp {D : Update S} :
   rw [box_singleton, comp_assoc, mem_randomAssign_comp]
   simp only [mem_test_comp]
 
+/-- A box whose condition is a property of the value of its register relates a state to its
+extensions by the values with that property. -/
+theorem mem_box_singleton_val {p : E → Prop} :
+    i ~[box {r} {k | p (val r k)}] j ↔ ∃ e, p e ∧ j = extend i r e := by
+  rw [mem_box_singleton, mem_randomAssign]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨⟨e, rfl⟩, he⟩
+    exact ⟨e, by simpa [val_extend_self] using he, rfl⟩
+  · rintro ⟨e, he, rfl⟩
+    exact ⟨⟨e, rfl⟩, by simpa [val_extend_self] using he⟩
+
 theorem fixes_box {s : Finset R} (h : r ∉ s) (C : Condition S) : Fixes (val r) (box s C) :=
   (Finset.noncommProd_induction _ _ _ (Fixes (val r)) (fun _ _ ↦ Fixes.comp) (fixes_id _)
     fun _ hr' ↦ fixes_randomAssign_of_ne fun hr ↦ h (hr ▸ hr')).comp (fixes_test _ C)

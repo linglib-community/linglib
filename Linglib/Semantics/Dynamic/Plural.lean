@@ -34,20 +34,25 @@ same two sets.
 
 ## Main results
 
-* `PCDRT.distrib_test_atom_self`: distributivity over a dref's own atomic condition is redundant.
-* `PCDRT.value_eq_of_mem_max_distribOrId`: after `max^u(⟨u⟩(D))` the values of `u` are the
-  individuals `x` for which some non-empty set of input rows, with `u` set to `x`, has an output
+* `DynamicSemantics.Plural.distrib_test_atom_self`: distributivity over a dref's own atomic
+  condition is redundant.
+* `DynamicSemantics.Plural.value_eq_of_mem_max_distribOrId`: after `max^u(⟨u⟩(D))` the values of
+  `u` are the individuals `x` for which some non-empty set of input rows, with `u` set to `x`, has
+  an output
   under `D`.
-* `PCDRT.value_eq_of_mem_maxSub_distribOrId`: after `max^{u'⊑u}(⟨u'⟩(D))` the values of `u'` are
-  the values `x` of `u` whose whole cell, with `u'` set to `x`, has an output under `D`.
-* `PCDRT.mem_maxSub_distribOrId_of_forall_cell`: an output of `max^{u'⊑u}(⟨u'⟩(D))` is glued from
-  one output of `D` for each cell that has one, each not properly included in another.
-* `PCDRT.mem_determiner_iff_inter`: the generalized determiner of `q` is that of the conservative
-  determiner `fun A B ↦ q A (A ∩ B)`.
-* `PCDRT.mem_determiner_iff`: on a non-empty restrictor, and for a static determiner false of an
-  empty nuclear scope, `⟨·⟩` can be replaced by `_·` in the generalized determiner.
-* `PCDRT.not_mem_max_comp_maxSub_distrib`: with `_·` in place of `⟨·⟩`, a determiner that relates
-  only disjoint sets has no output.
+* `DynamicSemantics.Plural.value_eq_of_mem_maxSub_distribOrId`: after `max^{u'⊑u}(⟨u'⟩(D))` the
+  values of `u'` are the values `x` of `u` whose whole cell, with `u'` set to `x`, has an output
+  under `D`.
+* `DynamicSemantics.Plural.mem_maxSub_distribOrId_of_forall_cell`: an output of
+  `max^{u'⊑u}(⟨u'⟩(D))` is glued from one output of `D` for each cell that has one, each not
+  properly included in another.
+* `DynamicSemantics.Plural.mem_determiner_iff_inter`: the generalized determiner of `q` is that of
+  the conservative determiner `fun A B ↦ q A (A ∩ B)`.
+* `DynamicSemantics.Plural.mem_determiner_iff`: on a non-empty restrictor, and for a static
+  determiner false of an empty nuclear scope, `⟨·⟩` can be replaced by `_·` in the generalized
+  determiner.
+* `DynamicSemantics.Plural.not_mem_max_comp_maxSub_distrib`: with `_·` in place of `⟨·⟩`, a
+  determiner that relates only disjoint sets has no output.
 
 ## Implementation notes
 
@@ -67,7 +72,7 @@ and ★ is the undefined value.
 
 @[expose] public section
 
-namespace PCDRT
+namespace DynamicSemantics.Plural
 
 open DynamicSemantics Update SetRel RegisterStructure
 
@@ -1063,4 +1068,4 @@ theorem mem_determiner_iff_inter {q : Quantifier.Det E} {P P' : R → Update (Se
 
 end
 
-end PCDRT
+end DynamicSemantics.Plural

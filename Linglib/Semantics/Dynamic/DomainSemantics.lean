@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.DomainSemantics
 public import Linglib.Semantics.Dynamic.Update.ContextChange
+public import Linglib.Semantics.Dynamic.Update.Consequence
 
 /-!
 # Updates of domain semantics
@@ -53,7 +54,7 @@ variable (φ : Sentence W) {s : Set W}
 
 /-- The update of a state with a sentence keeps the worlds at which the sentence is true relative
 to the state. -/
-def update : CCP W := fun s ↦ {w ∈ s | φ s w}
+def update : ContextChange W := fun s ↦ {w ∈ s | φ s w}
 
 @[simp] theorem mem_update {w : W} : w ∈ φ.update s ↔ w ∈ s ∧ φ s w := .rfl
 
@@ -61,13 +62,13 @@ def update : CCP W := fun s ↦ {w ∈ s | φ s w}
 theorem isFixedPt_update_iff : Function.IsFixedPt φ.update s ↔ φ.AcceptedIn s :=
   Set.sep_eq_self_iff_mem_true
 
-theorem update_ofProp (p : Set W) : (ofProp p).update = CCP.up p := rfl
+theorem update_ofProp (p : Set W) : (ofProp p).update = ContextChange.up p := rfl
 
-theorem update_might : φ.might.update = CCP.might φ.update := rfl
+theorem update_might : φ.might.update = ContextChange.might φ.update := rfl
 
-theorem update_must : φ.must.update = CCP.must φ.update := by
+theorem update_must : φ.must.update = ContextChange.must φ.update := by
   ext s w
-  simp [update, must, CCP.must, Set.sep_eq_self_iff_mem_true]
+  simp [update, must, ContextChange.must, Set.sep_eq_self_iff_mem_true]
 
 theorem fixedPoints_update : Function.fixedPoints φ.update = {s | φ.AcceptedIn s} :=
   Set.ext fun _ ↦ φ.isFixedPt_update_iff
@@ -83,7 +84,7 @@ theorem update_sup (φ ψ : Sentence W) : (φ ⊔ ψ).update = φ.update ⊔ ψ.
 /-! ### Monotone updates -/
 
 theorem monotone_update_ofProp (p : Set W) : Monotone (ofProp p).update :=
-  (CCP.isAdditive_up p).monotone
+  (ContextChange.isAdditive_up p).monotone
 
 variable {φ} in
 theorem monotone_update_might (h : Monotone φ.update) : Monotone φ.might.update :=

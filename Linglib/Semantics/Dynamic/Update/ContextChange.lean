@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Dynamic.Update.Consequence
+public import Linglib.Semantics.Dynamic.Update.Additive
 public import Linglib.Semantics.Dynamic.Update.Basic
 import Linglib.Core.Data.Set.Lattice.Order
 import Linglib.Core.Order.BooleanAlgebra
@@ -15,30 +15,33 @@ inspects the state as a whole, as *might* does, need not be among them.
 
 ## Main definitions
 
-* `CCP.guard`, `CCP.might`, `CCP.must`, `CCP.negTest`: whole-state tests.
-* `CCP.IsTest`, `CCP.IsDistributive`, `CCP.IsClassical`: the classification of
-  transformers.
-* `CCP.up`, `CCP.down`: the content–update coercions.
-* `CCP.lower`: the inverse of `SetRel.image` on distributive transformers.
+* `ContextChange.guard`, `ContextChange.might`, `ContextChange.must`, `ContextChange.negTest`:
+  whole-state tests.
+* `ContextChange.IsTest`, `ContextChange.IsDistributive`, `ContextChange.IsClassical`: the
+  classification of transformers.
+* `ContextChange.up`, `ContextChange.down`: the content–update coercions.
+* `ContextChange.lower`: the inverse of `SetRel.image` on distributive transformers.
 
 ## Main results
 
-* `CCP.IsTest.eq_guard`: a test is a guard of its acceptance condition.
-* `Update.lower_image`, `CCP.image_lower`: the image and `lower` are mutually inverse on
+* `ContextChange.IsTest.eq_guard`: a test is a guard of its acceptance condition.
+* `Update.lower_image`, `ContextChange.image_lower`: the image and `lower` are mutually inverse on
   distributive transformers.
-* `CCP.isClassical_iff_up_down_eq`, `CCP.exists_eq_image_test_iff`: the classical transformers are
-  exactly the static ones, `up` of their own content and the
-  images of tests; `CCP.might_not_isDistributive` separates.
-* `CCP.isClassical_iff_le_id_and_map_union`: an eliminative transformer is classical once
+* `ContextChange.isClassical_iff_up_down_eq`, `ContextChange.exists_eq_image_test_iff`: the
+  classical transformers are exactly the static ones, `up` of their own content and the
+  images of tests; `ContextChange.might_not_isDistributive` separates.
+* `ContextChange.isClassical_iff_le_id_and_map_union`: an eliminative transformer is classical once
   it preserves binary unions.
-* `CCP.isAdditive_iff_isClassical`: the classical transformers are the additive updates of sets.
+* `ContextChange.isAdditive_iff_isClassical`: the classical transformers are the additive updates
+  of sets.
 * `Update.image_le_id_iff_isTest`: the image of an update is eliminative exactly when the update is
   a test.
 
 ## Implementation notes
 
 An update is eliminative when it lies below the identity, `u ≤ id` in the pointwise order, as in the
-theory of updates of an arbitrary ordered type. The whole-state test of failure (`CCP.negTest`) is
+theory of updates of an arbitrary ordered type. The whole-state test of failure
+(`ContextChange.negTest`) is
 not negation by set difference, which returns `s \ u s`; the repairs and comparisons particular to a
 framework are in the studies.
 
@@ -69,18 +72,18 @@ others are present.
 -/
 
 /-- A **context change potential** is a function from information states to information states. -/
-abbrev CCP (S : Type*) := Set S → Set S
+abbrev ContextChange (S : Type*) := Set S → Set S
 
-namespace CCP
+namespace ContextChange
 
-variable {S : Type*} {u v : CCP S}
+variable {S : Type*} {u v : ContextChange S}
 
 /-- The **sequence** of two context change potentials applies the second to the result of the
 first. -/
-def seq (u v : CCP S) : CCP S := fun s ↦ v (u s)
+def seq (u v : ContextChange S) : ContextChange S := fun s ↦ v (u s)
 
 /-- Context change potentials form a monoid under sequencing. -/
-scoped instance : Monoid (CCP S) where
+scoped instance : Monoid (ContextChange S) where
   mul := seq
   one := id
   mul_assoc _ _ _ := rfl
@@ -97,7 +100,7 @@ state, *must* that it change nothing.
 
 /-- The **guard** of a property of whole states returns a state unchanged if it has the property,
 and the empty state otherwise. -/
-def guard (C : Set S → Prop) : CCP S := fun s ↦ { p ∈ s | C s }
+def guard (C : Set S → Prop) : ContextChange S := fun s ↦ { p ∈ s | C s }
 
 @[simp] theorem guard_pos {C : Set S → Prop} {s} (h : C s) : guard C s = s :=
   Set.ext fun _ ↦ and_iff_left h
@@ -111,15 +114,15 @@ def guard (C : Set S → Prop) : CCP S := fun s ↦ { p ∈ s | C s }
 /-- The **negative test** of an update returns a state unchanged if the update leaves nothing of it,
 and the empty state otherwise. It tests the state as a whole, and so differs from negation by set
 difference. -/
-def negTest (φ : CCP S) : CCP S := guard (fun s ↦ ¬ (φ s).Nonempty)
+def negTest (φ : ContextChange S) : ContextChange S := guard (fun s ↦ ¬ (φ s).Nonempty)
 
 /-- **Might**, applied to an update, returns a state unchanged if the update leaves something of it,
 and the empty state otherwise ([veltman-1996]). -/
-def might (φ : CCP S) : CCP S := guard (fun s ↦ (φ s).Nonempty)
+def might (φ : ContextChange S) : ContextChange S := guard (fun s ↦ (φ s).Nonempty)
 
 /-- **Must**, applied to an update, returns a state unchanged if the update does not change it, and
 the empty state otherwise ([veltman-1996]). -/
-def must (φ : CCP S) : CCP S := guard (fun s ↦ φ s = s)
+def must (φ : ContextChange S) : ContextChange S := guard (fun s ↦ φ s = s)
 
 /-!
 ### Classification
@@ -131,7 +134,7 @@ each possibility separately.
 
 /-- A context change potential is a **test** if it returns either its input or the empty state, as
 Veltman's tests do ([veltman-1996]). -/
-def IsTest (u : CCP S) : Prop := ∀ s, u s = s ∨ u s = ∅
+def IsTest (u : ContextChange S) : Prop := ∀ s, u s = s ∨ u s = ∅
 
 theorem IsTest.le_id (h : IsTest u) : u ≤ id :=
   fun s p hp ↦ (h s).elim (· ▸ hp) (fun hemp ↦ (Set.notMem_empty p (hemp ▸ hp)).elim)
@@ -151,15 +154,15 @@ theorem isTest_iff_exists_guard : IsTest u ↔ ∃ C, u = guard C :=
 
 /-- A context change potential is **distributive** if its result on a state is the union of its
 results on the points of the state, each taken alone. -/
-def IsDistributive (φ : CCP S) : Prop :=
+def IsDistributive (φ : ContextChange S) : Prop :=
   ∀ s, φ s = {p | ∃ i ∈ s, p ∈ φ {i}}
 
 /-- A context change potential is distributive exactly when it preserves arbitrary unions of
 states. -/
-theorem isDistributive_iff_map_sSup (φ : CCP S) :
-    CCP.IsDistributive φ ↔ ∀ T : Set (Set S), φ (sSup T) = sSup (φ '' T) := by
+theorem isDistributive_iff_map_sSup (φ : ContextChange S) :
+    ContextChange.IsDistributive φ ↔ ∀ T : Set (Set S), φ (sSup T) = sSup (φ '' T) := by
   have h : ∀ s : Set S, {p | ∃ i ∈ s, p ∈ φ {i}} = ⨆ i ∈ s, φ {i} := fun s ↦ by ext; simp
-  simp only [CCP.IsDistributive, h, sSup_image]
+  simp only [ContextChange.IsDistributive, h, sSup_image]
   exact Set.forall_map_sSup_iff.symm
 
 /-!
@@ -171,11 +174,11 @@ classical when it is eliminative and distributive.
 -/
 
 /-- The **update of a content**, a set of points, intersects a state with the content. -/
-def up (c : Set S) : CCP S := fun s ↦ s ∩ c
+def up (c : Set S) : ContextChange S := fun s ↦ s ∩ c
 
 /-- The **content** of a context change potential is the set of points it does not reject when each
 is taken as a state on its own. -/
-def down (u : CCP S) : Set S := {i | (u {i}).Nonempty}
+def down (u : ContextChange S) : Set S := {i | (u {i}).Nonempty}
 
 @[simp] theorem down_up (c : Set S) : down (up c) = c :=
   Set.ext fun _ ↦ Set.singleton_inter_nonempty
@@ -185,7 +188,7 @@ theorem down_eq_of_le_id (he : u ≤ id) : down u = {i | u {i} = {i}} :=
     ⟨fun h ↦ h.subset_singleton_iff.mp (he {i}), fun h ↦ (Set.singleton_nonempty i).mono h.ge⟩
 
 /-- A context change potential is **classical** if it is eliminative and distributive. -/
-def IsClassical (u : CCP S) : Prop := u ≤ id ∧ IsDistributive u
+def IsClassical (u : ContextChange S) : Prop := u ≤ id ∧ IsDistributive u
 
 theorem monotone_up (c : Set S) : Monotone (up c) :=
   fun _ _ h ↦ Set.inter_subset_inter_left _ h
@@ -198,7 +201,7 @@ theorem isClassical_up (c : Set S) : IsClassical (up c) :=
 /-- *Might* is not distributive in general. A point can pass as part of a larger state and yet be
 rejected when it is taken alone. -/
 theorem might_not_isDistributive :
-    ∃ (S : Type) (φ : CCP S), ¬IsDistributive (might φ) := by
+    ∃ (S : Type) (φ : ContextChange S), ¬IsDistributive (might φ) := by
   refine ⟨Bool, (fun s ↦ {p ∈ s | p = true}), fun hD ↦ ?_⟩
   have hfalse :
       false ∈ might (fun s : Set Bool ↦ {p ∈ s | p = true}) {true, false} :=
@@ -210,7 +213,7 @@ theorem might_not_isDistributive :
   · obtain ⟨x, hx, hx'⟩ := hmem.2
     exact Bool.false_ne_true (hx ▸ hx')
 
-end CCP
+end ContextChange
 
 /-!
 ## From one to the other
@@ -231,20 +234,22 @@ open Update SetRel
 each output of the potential on that point taken alone. In the other direction a relation gives a
 context change potential by taking images, the strongest postcondition of
 [muskens-van-benthem-visser-2011]. -/
-def CCP.lower (φ : CCP S) : Update S := {p | p.2 ∈ φ {p.1}}
+def ContextChange.lower (φ : ContextChange S) : Update S := {p | p.2 ∈ φ {p.1}}
 
-@[simp] theorem CCP.mem_lower {φ : CCP S} : i ~[CCP.lower φ] j ↔ j ∈ φ {i} := Iff.rfl
+@[simp] theorem ContextChange.mem_lower {φ : ContextChange S} :
+    i ~[ContextChange.lower φ] j ↔ j ∈ φ {i} := Iff.rfl
 
-theorem Update.image_isDistributive (R : Update S) : CCP.IsDistributive R.image :=
+theorem Update.image_isDistributive (R : Update S) : ContextChange.IsDistributive R.image :=
   fun _ ↦ by ext; simp only [mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff]; grind
 
 /-- A relation is recovered by lowering its image, so nothing is lost in passing from relations to
 functions on states. -/
-theorem Update.lower_image (R : Update S) : CCP.lower R.image = R := by
+theorem Update.lower_image (R : Update S) : ContextChange.lower R.image = R := by
   ext ⟨i, j⟩; simp
 
 /-- Lowering a distributive context change potential and then taking the image gives it back. -/
-theorem CCP.image_lower (φ : CCP S) (hd : CCP.IsDistributive φ) : (lower φ).image = φ :=
+theorem ContextChange.image_lower (φ : ContextChange S) (hd : ContextChange.IsDistributive φ) :
+    (lower φ).image = φ :=
   funext fun σ ↦ (hd σ).symm
 
 /-!
@@ -256,7 +261,7 @@ eliminativity, but its whole-state tests break distributivity; the random reassi
 predicate logic does the reverse ([groenendijk-stokhof-1990], §4).
 -/
 
-theorem CCP.up_eq_image_test (C : Condition S) : CCP.up C = (test C).image :=
+theorem ContextChange.up_eq_image_test (C : Condition S) : ContextChange.up C = (test C).image :=
   funext fun σ ↦ (image_test C σ).symm
 
 /-- The image of an update is eliminative exactly when the update is a test. -/
@@ -267,8 +272,8 @@ theorem Update.image_test_le_id (C : Condition S) : (test C).image ≤ id :=
   image_le_id_iff_isTest.2 (isTest_test C)
 
 /-- A context change potential is the image of a test exactly when it is classical. -/
-theorem CCP.exists_eq_image_test_iff {φ : CCP S} :
-    (∃ C : Condition S, φ = (test C).image) ↔ CCP.IsClassical φ := by
+theorem ContextChange.exists_eq_image_test_iff {φ : ContextChange S} :
+    (∃ C : Condition S, φ = (test C).image) ↔ ContextChange.IsClassical φ := by
   refine ⟨fun ⟨C, hC⟩ ↦ hC ▸ ⟨image_test_le_id C, image_isDistributive _⟩,
     fun ⟨he, hd⟩ ↦ ⟨{i | i ∈ φ {i}}, funext fun s ↦ ?_⟩⟩
   rw [hd s, image_test]
@@ -277,23 +282,23 @@ theorem CCP.exists_eq_image_test_iff {φ : CCP S} :
     fun ⟨hp, hC⟩ ↦ ⟨p, hp, hC⟩⟩
 
 /-- A context change potential is classical exactly when it is intersection with its own content. -/
-theorem CCP.isClassical_iff_up_down_eq {φ : CCP S} :
-    CCP.IsClassical φ ↔ CCP.up (CCP.down φ) = φ :=
+theorem ContextChange.isClassical_iff_up_down_eq {φ : ContextChange S} :
+    ContextChange.IsClassical φ ↔ ContextChange.up (ContextChange.down φ) = φ :=
   ⟨fun h ↦ by
       obtain ⟨C, rfl⟩ := exists_eq_image_test_iff.mpr h
       rw [← up_eq_image_test, down_up],
-    fun h ↦ h ▸ CCP.isClassical_up _⟩
+    fun h ↦ h ▸ ContextChange.isClassical_up _⟩
 
 /-- A context change potential is classical exactly when it is eliminative and preserves binary
 unions, so that among eliminative potentials finite additivity already gives distributivity. -/
-theorem CCP.isClassical_iff_le_id_and_map_union {φ : CCP S} :
-    CCP.IsClassical φ ↔ φ ≤ id ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
+theorem ContextChange.isClassical_iff_le_id_and_map_union {φ : ContextChange S} :
+    ContextChange.IsClassical φ ↔ φ ≤ id ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
   refine ⟨fun h ↦ ⟨h.1, fun s t ↦ ?_⟩, fun h ↦ ?_⟩
   · rw [← isClassical_iff_up_down_eq.1 h]
     exact Set.union_inter_distrib_right s t _
-  · have key : φ = CCP.up (φ Set.univ) :=
+  · have key : φ = ContextChange.up (φ Set.univ) :=
       funext fun s ↦ (forall_eq_map_top_inf_iff.2 h s).trans (Set.inter_comm _ _)
-    exact key ▸ CCP.isClassical_up _
+    exact key ▸ ContextChange.isClassical_up _
 
 end RelationalBridge
 
@@ -303,18 +308,20 @@ section Additive
 
 open Function
 
-variable {S : Type*} {u : CCP S} {c s : Set S}
+variable {S : Type*} {u : ContextChange S} {c s : Set S}
 
-theorem CCP.isAdditive_up (c : Set S) : IsAdditive (CCP.up c) := isAdditive_inf_right c
+theorem ContextChange.isAdditive_up (c : Set S) : IsAdditive (ContextChange.up c) :=
+  isAdditive_inf_right c
 
-theorem CCP.isFixedPt_up_iff : IsFixedPt (CCP.up c) s ↔ s ⊆ c := Set.inter_eq_left
+theorem ContextChange.isFixedPt_up_iff : IsFixedPt (ContextChange.up c) s ↔ s ⊆ c :=
+  Set.inter_eq_left
 
 /-- On sets of possibilities the additive updates are the classical ones, eliminative and
 distributive. -/
-theorem CCP.isAdditive_iff_isClassical : IsAdditive u ↔ u.IsClassical := by
-  rw [CCP.isClassical_iff_up_down_eq]
-  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ CCP.isAdditive_up _⟩
-  rw [show u = CCP.up (u ⊤) from funext h, CCP.down_up]
+theorem ContextChange.isAdditive_iff_isClassical : IsAdditive u ↔ u.IsClassical := by
+  rw [ContextChange.isClassical_iff_up_down_eq]
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ ContextChange.isAdditive_up _⟩
+  rw [show u = ContextChange.up (u ⊤) from funext h, ContextChange.down_up]
 
 end Additive
 

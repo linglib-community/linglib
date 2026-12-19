@@ -48,7 +48,8 @@ invariance. The reading of universal entailments and presuppositions on the Hass
 ## TODO
 
 * Integrate George's isomorphism between Heim's updates and trivalent propositions, already
-  formalized as `CCP.Partial.ofTrivalentEquiv` in `Linglib.Semantics.Dynamic.Update.Trivalent`.
+  formalized as `ContextChange.Partial.ofTrivalentEquiv` in
+  `Linglib.Semantics.Dynamic.Update.Trivalent`.
 * George's comparison with the experiments of Chemla, importing `Chemla2009a`: deployment derives
   entailments for *exactly three* (note 26), where Chemla finds rates like those of the
   existentials.

@@ -83,6 +83,8 @@ theorem antidomain_def (D : Update S) : ∼D = test D.domᶜ := rfl
 theorem antidomain_antidomain (D : Update S) : ∼∼D = test D.dom := by
   rw [antidomain_def, dom_antidomain, compl_compl]
 
+theorem isTest_antidomain (D : Update S) : IsTest (∼D) := isTest_test _
+
 /-- Dynamic implication is a test. It lets a state through when every output of the first update
 from that state is a state at which the second update has an output. -/
 theorem dimp_eq (D₁ D₂ : Update S) : dimp D₁ D₂ = test (D₁.core D₂.dom) := by

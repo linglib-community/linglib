@@ -44,9 +44,9 @@ variable {W V E : Type*}
 of asserting a sentence at a state, and its negative update, `s[φ]⁻`, the result of denying it. -/
 @[ext] structure BilateralUpdate (W V E : Type*) where
   /-- The positive update. -/
-  positive : CCP (Possibility W V (Part E))
+  positive : ContextChange (Possibility W V (Part E))
   /-- The negative update. -/
-  negative : CCP (Possibility W V (Part E))
+  negative : ContextChange (Possibility W V (Part E))
 
 namespace BilateralUpdate
 
@@ -93,7 +93,7 @@ theorem unknownUpdate_neg (φ : BilateralUpdate W V E) (s) :
 
 /-- The **update at a truth value** is the positive update at true, the negative update at false and
 the unknown update at undefined. -/
-def update (φ : BilateralUpdate W V E) : Trivalent → CCP (Possibility W V (Part E))
+def update (φ : BilateralUpdate W V E) : Trivalent → ContextChange (Possibility W V (Part E))
   | .true => φ.positive
   | .false => φ.negative
   | .undefined => φ.unknownUpdate
@@ -120,8 +120,8 @@ true and where it is false. A predication is undefined at a point that gives its
 positive update keeps the points where the proposition is true, and its negative update the points
 where it is false. -/
 def ofTrivalent (v : Possibility W V (Part E) → Trivalent) : BilateralUpdate W V E where
-  positive := CCP.up (Trivalent.posExt v)
-  negative := CCP.up (Trivalent.negExt v)
+  positive := ContextChange.up (Trivalent.posExt v)
+  negative := ContextChange.up (Trivalent.negExt v)
 
 variable {v : Possibility W V (Part E) → Trivalent}
 

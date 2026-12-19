@@ -85,7 +85,7 @@ theorem isClausallyDistributive_univ_iff_exists :
 
 /-- A predicate is clausally distributive on all sets of propositions exactly when it distributes
 over unions of questions: as a map into `Prop` it preserves suprema, like a distributive context
-change potential, `DynamicSemantics.CCP.isDistributive_iff_map_sSup`. -/
+change potential, `DynamicSemantics.ContextChange.isDistributive_iff_map_sSup`. -/
 theorem isClausallyDistributive_univ_iff_sUnion :
     IsClausallyDistributive Set.univ V ↔
       ∀ x w (𝒯 : Set (Set (Set W))), V x (⋃₀ 𝒯) w ↔ ∃ Q ∈ 𝒯, V x Q w := by

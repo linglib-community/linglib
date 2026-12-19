@@ -1,10 +1,7 @@
 module
 
+public import Linglib.Semantics.Dynamic.Update.Additive
 public import Mathlib.Order.FixedPoints
-public import Mathlib.Data.Set.Piecewise
-public import Mathlib.Dynamics.FixedPoints.Basic
-public import Mathlib.Order.BoundedOrder.Lattice
-public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.TFAE
 
 /-!
@@ -16,20 +13,31 @@ a text updates a state sentence by sentence. An argument is valid₁ (`EntailsFr
 the minimal state with the premises yields a state that accepts the conclusion, valid₂ when updating
 any state does, and valid₃ when every state that accepts the premises accepts the conclusion.
 
-Validity₂ [implies validity₃](##Entails.preservesAcceptance) in every update system, and each
-converse needs only part of Veltman's four constraints. Strengthening and Monotony alone give
-each state [a greatest state below it](##isGreatest_gfp_inf_const) that accepts the sentence, a
-greatest fixed point. Together the constraints say [that an update is
-additive](##isAdditive_iff), meeting its input with a fixed content, and then [the three notions
-coincide](##tfae_entails). Each notion is characterized by its structural rules:
-[validity₁](##exists_update_entailsFrom_iff) by Reflexivity, Sequential Monotony and Sequential
-Cut, [validity₂](##exists_update_entails_iff) by these and Left Monotony, and
-[validity₃](##exists_update_preservesAcceptance_iff) by the rules of a classical consequence
-relation.
+Validity₂ implies validity₃ in every update system, and each converse needs only part of Veltman's
+four constraints. Strengthening and Monotony alone give each state a greatest state below it that
+accepts the sentence, a greatest fixed point. For additive updates, which satisfy all four, the
+three notions coincide. Each notion is characterized by its structural rules: validity₁ by
+Reflexivity, Sequential Monotony and Sequential Cut, validity₂ by these and Left Monotony, and
+validity₃ by the rules of a classical consequence relation.
+
+## Main definitions
+
+* `DynamicSemantics.text`: the update of a state with a list of sentences.
+* `DynamicSemantics.EntailsFrom`, `DynamicSemantics.Entails`,
+  `DynamicSemantics.PreservesAcceptance`: the three notions of validity.
+
+## Main results
+
+* `DynamicSemantics.Entails.preservesAcceptance`: validity₂ implies validity₃.
+* `DynamicSemantics.isGreatest_gfp_inf_const`: the greatest accepting state below a state.
+* `DynamicSemantics.tfae_entails`: for additive updates the three notions coincide.
+* `DynamicSemantics.exists_update_entailsFrom_iff`, `DynamicSemantics.exists_update_entails_iff`,
+  `DynamicSemantics.exists_update_preservesAcceptance_iff`: the structural rules of each notion.
 
 ## Implementation notes
 
-States are ordered by inclusion, as for `DynamicSemantics.CCP`: a more informed state lies lower,
+States are ordered by inclusion, as for `DynamicSemantics.ContextChange`: a more informed state
+lies lower,
 the minimal state is `⊤`, and Strengthening says that an update never adds possibilities. Veltman
 orients the order the other way, with the minimal state `0` at the bottom and the sum of two states
 their join; on `Set` that orientation would make `⊥` the minimal state rather than the absurd state
@@ -188,68 +196,7 @@ theorem isGreatest_gfp_inf_const [CompleteLattice α] (f : α →o α) (hle : �
 
 section Additive
 
-variable [SemilatticeInf α] [OrderTop α] {f φ : α → α} {ψs : List (α → α)} {σ : α}
-
-/-- An update is *additive* when it meets its input with the update of the minimal state, so that
-a static content determines it. -/
-def IsAdditive (f : α → α) : Prop := ∀ σ, f σ = σ ⊓ f ⊤
-
-theorem isAdditive_inf_right (a : α) : IsAdditive (· ⊓ a) := fun _ ↦ by simp
-
-theorem isAdditive_id : IsAdditive (id : α → α) := fun _ ↦ (inf_top_eq _).symm
-
-/-- The additive updates are the meets with a fixed content. -/
-theorem isAdditive_iff_exists : IsAdditive f ↔ ∃ a, f = (· ⊓ a) :=
-  ⟨fun h ↦ ⟨f ⊤, funext h⟩, by rintro ⟨a, rfl⟩; exact isAdditive_inf_right a⟩
-
-namespace IsAdditive
-
-variable {g : α → α}
-
-theorem le (hf : IsAdditive f) : f ≤ id := fun σ ↦ (hf σ).trans_le inf_le_left
-
-theorem monotone (hf : IsAdditive f) : Monotone f := fun σ τ h ↦ by
-  rw [hf σ, hf τ]
-  exact inf_le_inf_right _ h
-
-theorem isFixedPt_iff (hf : IsAdditive f) : IsFixedPt f σ ↔ σ ≤ f ⊤ := by
-  rw [IsFixedPt, hf σ, inf_eq_left]
-
-theorem isFixedPt_apply (hf : IsAdditive f) (σ : α) : IsFixedPt f (f σ) :=
-  hf.isFixedPt_iff.2 ((hf σ).trans_le inf_le_right)
-
-theorem isLowerSet_fixedPoints (hf : IsAdditive f) : IsLowerSet (fixedPoints f) :=
-  fun _ _ hτσ hσ ↦ hf.isFixedPt_iff.2 (hτσ.trans (hf.isFixedPt_iff.1 hσ))
-
-/-- The content of a sequence of two additive updates is the meet of their contents. -/
-theorem comp (hf : IsAdditive f) (hg : IsAdditive g) : IsAdditive (f ∘ g) := by
-  obtain ⟨a, rfl⟩ := isAdditive_iff_exists.1 hf
-  obtain ⟨b, rfl⟩ := isAdditive_iff_exists.1 hg
-  exact isAdditive_iff_exists.2 ⟨b ⊓ a, funext fun σ ↦ inf_assoc σ b a⟩
-
-/-- Additive updates commute, so a text of them is insensitive to the order of its sentences. -/
-theorem commute (hf : IsAdditive f) (hg : IsAdditive g) : Function.Commute f g := by
-  obtain ⟨a, rfl⟩ := isAdditive_iff_exists.1 hf
-  obtain ⟨b, rfl⟩ := isAdditive_iff_exists.1 hg
-  exact fun σ ↦ inf_right_comm σ b a
-
-/-- Applying an additive update to the members of a family indexed by `s` and leaving the other
-members alone is an additive update of the family. -/
-theorem piecewise {ι : Type*} (hf : IsAdditive f) (s : Set ι) [∀ i, Decidable (i ∈ s)] :
-    IsAdditive fun d : ι → α ↦ s.piecewise (fun i ↦ f (d i)) d := fun d ↦ funext fun i ↦ by
-  by_cases hi : i ∈ s
-  · simpa [Set.piecewise_eq_of_mem _ _ _ hi] using hf (d i)
-  · simp [Set.piecewise_eq_of_notMem _ _ _ hi]
-
-end IsAdditive
-
-/-- An update is additive exactly when it satisfies Strengthening, never adding possibilities,
-Monotony, Idempotence, and Persistence, the states that accept it being closed downward. -/
-theorem isAdditive_iff : IsAdditive f ↔
-    f ≤ id ∧ Monotone f ∧ (∀ σ, IsFixedPt f (f σ)) ∧ IsLowerSet (fixedPoints f) :=
-  ⟨fun h ↦ ⟨h.le, h.monotone, h.isFixedPt_apply, h.isLowerSet_fixedPoints⟩,
-    fun ⟨hle, hmono, hidem, hpers⟩ σ ↦ le_antisymm (le_inf (hle σ) (hmono le_top)) <|
-      (hpers inf_le_right (hidem ⊤)).symm.le.trans (hmono inf_le_left)⟩
+variable [SemilatticeInf α] [OrderTop α] {φ : α → α} {ψs : List (α → α)}
 
 /-- For additive updates the three consequence relations coincide. -/
 theorem tfae_entails (hψs : ∀ ψ ∈ ψs, IsAdditive ψ) (hφ : IsAdditive φ) :

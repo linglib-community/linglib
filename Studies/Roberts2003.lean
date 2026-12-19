@@ -72,11 +72,12 @@ theorem informationallyUnique_iff :
 /-- Heim's Familiarity Condition, the first clause of (32), holds of the referents in the domain
 that the context entails to have the content (p. 310). -/
 theorem admits_definite_iff_mem_candidates :
-    (FCP.definite i (FCP.ofFile (File.atomAt i desc))).Admits C ↔ i ∈ candidates C desc :=
-  FCP.admits_definite_ofFile_atomAt
+    (FileChange.definite i (FileChange.ofFile (File.atomAt i desc))).Admits C ↔
+      i ∈ candidates C desc :=
+  FileChange.admits_definite_ofFile_atomAt
 
 theorem admits_definite_of_informationallyUnique (h : InformationallyUnique C desc i) :
-    (FCP.definite i (FCP.ofFile (File.atomAt i desc))).Admits C :=
+    (FileChange.definite i (FileChange.ofFile (File.atomAt i desc))).Admits C :=
   let ⟨hi, _⟩ := informationallyUnique_iff.mp h
   admits_definite_iff_mem_candidates.mpr hi
 
@@ -109,7 +110,8 @@ def strangeManHere : Unit → Man → Prop := fun _ m ↦ m = .here
 informationally unique for it, while *the strange man who lives here* is, as the judgments on
 (35) and (33) have it. -/
 theorem strangeMen :
-    (FCP.definite 0 (FCP.ofFile (File.atomAt 0 strangeMan))).Admits strangeMenContext ∧
+    (FileChange.definite 0 (FileChange.ofFile (File.atomAt 0 strangeMan))).Admits
+      strangeMenContext ∧
       ((∃ i, InformationallyUnique strangeMenContext strangeMan i) ↔
         Examples.two_strange_men.judgment = .acceptable) ∧
       (InformationallyUnique strangeMenContext strangeManHere 0 ↔

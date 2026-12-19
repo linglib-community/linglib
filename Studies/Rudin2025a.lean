@@ -84,7 +84,7 @@ end Machinery
 
 section Simple
 
-variable {p c i : Set W} {s s' : Sentence W} {f : CCP W}
+variable {p c i : Set W} {s s' : Sentence W} {f : ContextChange W}
 
 theorem MI_id (s : Sentence W) : MI id s = {i | s.AcceptedIn i} := rfl
 
@@ -125,7 +125,7 @@ theorem dissociation {a r : Set W} (ha : (a ∩ p).Nonempty) (hr : r ⊆ pᶜ) :
 
 /-- An update is the assertive update of a sentence when it takes each context to its greatest
 refinement in the sentence's meta-intensionalization. -/
-def IsAssertiveUpdate (s : Sentence W) (f : CCP W) : Prop :=
+def IsAssertiveUpdate (s : Sentence W) (f : ContextChange W) : Prop :=
   ∀ c, IsGreatest (Set.Iic c ∩ MI id s) (f c)
 
 theorem isGreatest_of_mem (h : c ∈ MI id s) : IsGreatest (Set.Iic c ∩ MI id s) c :=
@@ -136,7 +136,7 @@ theorem isGreatest_empty_of_not_compatible (h : ¬ Compatible id s c) :
   ⟨⟨Set.empty_subset c, mem_MI_of_eq_empty (b := id) s rfl⟩, fun c' hc' ↦
     (Set.not_nonempty_iff_eq_empty.1 fun hn ↦ h ⟨c', hc'.1, hn, hc'.2⟩).le⟩
 
-theorem IsAssertiveUpdate.unique {g : CCP W} (hf : IsAssertiveUpdate s f)
+theorem IsAssertiveUpdate.unique {g : ContextChange W} (hf : IsAssertiveUpdate s f)
     (hg : IsAssertiveUpdate s g) : f = g :=
   funext fun c ↦ (hf c).unique (hg c)
 
@@ -181,24 +181,25 @@ theorem not_exists_isAssertiveUpdate_must_sup (hp : p.Nonempty) (hp' : pᶜ.None
     Set.mem_union, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, Set.mem_compl_iff] at this
   tauto
 
-theorem isAssertiveUpdate_up (p : Set W) : IsAssertiveUpdate (ofProp p) (CCP.up p) :=
+theorem isAssertiveUpdate_up (p : Set W) : IsAssertiveUpdate (ofProp p) (ContextChange.up p) :=
   fun c ↦ Set.Iic_inter_Iic (a := c) (b := p) ▸ isGreatest_Iic
 
 /-- Veltman's consistency test is the assertive update of *might p*. -/
 theorem isAssertiveUpdate_might (p : Set W) :
-    IsAssertiveUpdate (ofProp p).might (CCP.might (CCP.up p)) := fun c ↦ by
+    IsAssertiveUpdate (ofProp p).might (ContextChange.might (ContextChange.up p)) := fun c ↦ by
   by_cases h : (c ∩ p).Nonempty
-  · rw [show CCP.might (CCP.up p) c = c from CCP.guard_pos h]
+  · rw [show ContextChange.might (ContextChange.up p) c = c from ContextChange.guard_pos h]
     exact isGreatest_of_mem fun _ _ ↦ h
-  · rw [show CCP.might (CCP.up p) c = ∅ from CCP.guard_neg h]
+  · rw [show ContextChange.might (ContextChange.up p) c = ∅ from ContextChange.guard_neg h]
     exact isGreatest_empty_of_not_compatible (compatible_might.not.2 h)
 
-theorem isAssertiveUpdate_must (p : Set W) : IsAssertiveUpdate (ofProp p).must (CCP.up p) :=
+theorem isAssertiveUpdate_must (p : Set W) :
+    IsAssertiveUpdate (ofProp p).must (ContextChange.up p) :=
   fun c ↦ MI_must (ofProp p) ▸ isAssertiveUpdate_up p c
 
 /-- An update is conservative for a sentence when, whatever it guarantees on the compatible
 contexts, the sentence entails world by world at each of them. -/
-def Conservative (s : Sentence W) (f : CCP W) : Prop :=
+def Conservative (s : Sentence W) (f : ContextChange W) : Prop :=
   ∀ s' : Sentence W, (∀ c, Compatible id s c → f c ∈ MI id s') →
     ∀ c, Compatible id s c → s c ≤ s' c
 

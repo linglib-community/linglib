@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Brasoveanu2010
-public import Linglib.Semantics.Dynamic.PCDRT
+public import Linglib.Semantics.Dynamic.Plural
 public import Linglib.Semantics.Quantifier.Basic
 import Mathlib.Tactic.Set
 import Mathlib.Tactic.FinCases
@@ -39,7 +39,7 @@ has an output under the distributivity operators (75) and none under (74).
 
 * Negation (52), the definite articles (53), (54), (78), (79), and the donkey sentences and
   anaphora to quantifier domains of §2.3.
-* Intensional PCDRT (§3) and the entailment particles of §4.
+* Intensional plural CDRT (§3) and the entailment particles of §4.
 
 ## References
 
@@ -53,7 +53,7 @@ has an output under the distributivity operators (75) and none under (74).
 
 namespace Brasoveanu2010
 
-open DynamicSemantics Update PCDRT SetRel Quantifier RegisterStructure
+open DynamicSemantics Update DynamicSemantics.Plural SetRel Quantifier RegisterStructure
 
 /-- The drefs of the examples. -/
 inductive Dref where
