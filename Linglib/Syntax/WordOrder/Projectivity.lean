@@ -188,16 +188,25 @@ theorem isPlanar_iff_crossings_eq_zero [Fintype V] [DecidableRel G.Adj] :
     G.IsPlanar ↔ G.crossings = 0 := by
   rw [crossings, SimpleGraph.crossings, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   constructor
-  · rintro h ⟨a, b, c, d⟩ - ⟨h1, h2, h3⟩
-    exact h h1.2 h2.2 h3
-  · exact fun h a b c d h1 h2 h3 ↦ h (Finset.mem_univ (a, b, c, d))
-      ⟨⟨(h3.1.trans h3.2.1).ne, h1⟩, ⟨(h3.2.1.trans h3.2.2).ne, h2⟩, h3⟩
+  · rintro h ⟨e, f⟩ hp
+    induction e with | h a b
+    induction f with | h c d
+    simp only [Finset.mem_product, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at hp
+    rw [Sym2.inf_mk, Sym2.sup_mk, Sym2.inf_mk, Sym2.sup_mk, alternate_inf_sup_iff]
+    rintro (h' | h' | h' | h')
+    exacts [h hp.1.2 hp.2.2 h', h hp.1.2.symm hp.2.2 h', h hp.1.2 hp.2.2.symm h',
+      h hp.1.2.symm hp.2.2.symm h']
+  · intro h a b c d h1 h2 h3
+    exact h (x := (s(a, b), s(c, d)))
+      (Finset.mem_product.2 ⟨SimpleGraph.mem_edgeFinset.2 ⟨(h3.1.trans h3.2.1).ne, h1⟩,
+        SimpleGraph.mem_edgeFinset.2 ⟨(h3.2.1.trans h3.2.2).ne, h2⟩⟩)
+      (alternate_inf_sup_iff.2 (.inl h3))
 
 theorem crossings_comap [Fintype V] [DecidableRel G.Adj] {f : V → V} (hf : Function.Injective f) :
     (G.comap f).crossings = (G.toSimpleGraphInclusive.comap f).crossings := by
-  unfold crossings SimpleGraph.crossings
-  refine congrArg Finset.card (Finset.filter_congr fun x _ ↦ ?_)
-  simp [toSimpleGraphInclusive, hf.ne_iff]
+  unfold crossings
+  congr!
+  exact toSimpleGraphInclusive_comap hf G
 
 theorem IsPlanar.mem_uIcc_of_symmGen (hPl : G.IsPlanar) {lo hi p q : V}
     (hL : SymmGen G.Adj lo hi) (hL' : SymmGen G.Adj p q) (hlp : lo < p) (hph : p < hi) :
