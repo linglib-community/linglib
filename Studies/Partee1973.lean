@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Interval.Algebra.Basic
+public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
 public import Linglib.Semantics.Tense.Pronoun
 
 /-!

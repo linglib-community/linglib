@@ -284,6 +284,10 @@ subinterval. -/
   ⟨fun h ↦ let ⟨_, hs, hp⟩ := inclusive_iff.1 h
     (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ hp, le_inclusive p _⟩
 
+@[simp] theorem durative_pure_iff : durative p (.pure a) ↔ p (.pure a) :=
+  ⟨fun h ↦ durative_le p _ h, fun h ↦ durative_iff.2 fun _ hs ↦
+    (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ h⟩
+
 /-- A property has the subinterval property at the moments when it holds at every moment of
 each of its intervals. -/
 theorem hasSubintervalProperty_isPoint_iff :

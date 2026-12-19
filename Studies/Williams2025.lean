@@ -177,9 +177,10 @@ theorem precedes_of_den_cons (hd : den τ (h :: hs) P w t e) : (τ e).Precedes t
 -- (32), (34): with dense time, a complement under any heads closes to Kratzer's perfect, its event
 -- over by the reference time
 theorem closure_den_cons [DenselyOrdered T] (h : Head) (hs : List Head) (P : W → E → Prop)
-    (w : W) : (den τ (h :: hs) P).closure w = Kratzer1998.AspectHead.perfect.denote τ (P w) := by
+    (w : W) : (den τ (h :: hs) P).closure w =
+      Aspect.viewpoint Kratzer1998.AspectHead.perfect.cell τ (P w) := by
   ext t
-  rw [Kratzer1998.AspectHead.denote_iff]
+  rw [Aspect.viewpoint_iff]
   refine ⟨fun ⟨e, hd⟩ ↦ ⟨e, Kratzer1998.AspectHead.relation_mem_cell_perfect.2
     (precedes_of_den_cons hd), pred_of_den hd⟩, ?_⟩
   rintro ⟨e, he, hP⟩
@@ -246,7 +247,7 @@ theorem forall_needsMod_den_iff [DenselyOrdered T] [Nonempty W]
   obtain ⟨e, f, hef⟩ := hE
   refine (H (fun _ x ↦ x = e) f (Classical.arbitrary W) (preEx_den_cons_iff.2 ?_)).elim
   rw [closure_den_cons]
-  exact Kratzer1998.AspectHead.denote_iff.2
+  exact Aspect.viewpoint_iff.2
     ⟨e, Kratzer1998.AspectHead.relation_mem_cell_perfect.2 hef, rfl⟩
 
 open Classical in
@@ -311,7 +312,7 @@ theorem presupposes_cons_closure [DenselyOrdered T] [Nonempty W]
     Presupposes W E τ (h :: hs) fun P _ ↦ Event.closure P := by
   intro P plan e w hp
   rw [lf_cons hE, preEx_den_cons_iff, closure_den_cons] at hp
-  obtain ⟨e', -, he'⟩ := Kratzer1998.AspectHead.denote_iff.1 hp
+  obtain ⟨e', -, he'⟩ := Aspect.viewpoint_iff.1 hp
   exact ⟨e', he'⟩
 
 private theorem exists_precedes_rat :
@@ -326,7 +327,7 @@ theorem not_presupposes_cons_planned :
   obtain ⟨_, _, hs'⟩ := H (fun w e ↦ w = true ∧ e = .pure 0) (fun _ _ _ ↦ {false}) (.pure 1) true
     (by
       rw [lf_cons exists_precedes_rat, preEx_den_cons_iff, closure_den_cons]
-      exact Kratzer1998.AspectHead.denote_iff.2 ⟨.pure 0,
+      exact Aspect.viewpoint_iff.2 ⟨.pure 0,
         Kratzer1998.AspectHead.relation_mem_cell_perfect.2 (show (0 : ℚ) < 1 by norm_num),
         rfl, rfl⟩)
   obtain ⟨_, -, hf, -⟩ := mod_aspP_iff.1 hs' false rfl
@@ -373,7 +374,7 @@ theorem contradiction_rows :
 theorem preEx_lf_cons_eq_iff [DenselyOrdered T] [Nonempty W]
     (hE : ∃ e f : E, (τ e).Precedes (τ f)) {e₀ f : E} :
     PreEx τ (lf τ plan (h :: hs) fun (_ : W) e ↦ e = e₀) f w ↔ (τ e₀).Precedes (τ f) := by
-  rw [lf_cons hE, preEx_den_cons_iff, closure_den_cons, Kratzer1998.AspectHead.denote_iff]
+  rw [lf_cons hE, preEx_den_cons_iff, closure_den_cons, Aspect.viewpoint_iff]
   simp
 
 /-- In (21) Mary's twin tells her on day `d` to call her back, starting the plan state `.pure d`,

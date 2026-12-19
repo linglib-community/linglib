@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Data.Fintype.Order
 public import Linglib.Core.Order.ForestOrder.Sigma
-public import Linglib.Logic.Temporal.Tense.Basic
+public import Linglib.Logic.Temporal.Tense
 public import Linglib.Logic.Modal.Definability
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin

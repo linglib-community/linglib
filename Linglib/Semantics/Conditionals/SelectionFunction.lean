@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Mathlib.Order.Hom.CompleteLattice
@@ -30,6 +31,8 @@ impossible. Under Stalnaker's condition (4) the selection at a world is a ration
 * `SelectionFunction.modal_eq_core`, `SelectionFunction.modal_inter_refl`,
   `SelectionFunction.modal_eq_id`: the selectional modal along a relation is necessity along a
   function, idle where the relation is reflexive and the identity along a reflexive relation.
+* `SelectionFunction.box_compl_eq_iff_box_eq_comp_along`: necessity along a relation commutes
+  with negation exactly when it is selection along the relation.
 * `SelectionFunction.IsCSO.isRational`: under condition (4) the selection is a rational choice.
 
 ## Implementation notes
@@ -160,6 +163,7 @@ the worlds that access themselves. -/
 
 section Along
 
+open ModalLogic
 open scoped SetRel
 
 variable {W : Type*} (s : SelectionFunction W) (R : SetRel W W) {A : Set W} {w : W}
@@ -196,6 +200,20 @@ theorem modal_eq_id [R.IsRefl] : s.modal R = CompleteLatticeHom.id (Set W) := by
   ext A w
   change s.along R w ∈ A ↔ w ∈ A
   rw [along_eq_self R.rfl]
+
+/-- Selection along the graph of a function is the function. -/
+@[simp] theorem along_graph (f : W → W) : s.along (Function.graph f) = f :=
+  funext fun w ↦ (rel_along (R := Function.graph f) ⟨f w, rfl⟩).symm
+
+variable (s R) in
+/-- Necessity along a relation commutes with negation exactly when it is selection along the
+relation: the selectional modal is the only relational necessity that is scopeless under
+negation. -/
+theorem box_compl_eq_iff_box_eq_comp_along :
+    (∀ p : W → Prop, □[R] pᶜ = (□[R] p)ᶜ) ↔ ∀ p : W → Prop, □[R] p = p ∘ s.along R := by
+  refine ⟨fun h p ↦ ?_, fun h p ↦ by rw [h, h]; rfl⟩
+  obtain ⟨f, rfl⟩ := box_compl_eq_iff.1 h
+  rw [box_graph, along_graph]
 
 end SelectionFunction
 

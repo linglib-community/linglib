@@ -2,14 +2,14 @@ module
 
 public import Linglib.Core.Order.ForestOrder
 public import Linglib.Logic.Modal.Basic
-public import Linglib.Core.Order.PointAlgebra
-public import Linglib.Logic.Temporal.Tense.Basic
+public import Linglib.Logic.Temporal.PointAlgebra.Basic
+public import Linglib.Logic.Temporal.Tense
 
 /-!
 # The point algebra's elements as tense operators
 
 Possibility and necessity along the relations of the point algebra are the operators of tense
-logic (`Logic/Temporal/Tense/Basic.lean`): the relation of `{.gt}` is `<`, so `◇[toSetRel {.gt}]`
+logic (`Logic/Temporal/Tense.lean`): the relation of `{.gt}` is `<`, so `◇[toSetRel {.gt}]`
 is `𝐅`, that of `{.lt}` is its converse, so `◇[toSetRel {.lt}]` is `𝐏`, and `◇[toSetRel ⊤]` is
 `𝐄`. The correspondences of tense logic are restated for these elements. Two results are about
 the algebra itself. Reversing time exchanges the operator of each element with the operator of
