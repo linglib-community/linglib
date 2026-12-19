@@ -12,7 +12,8 @@ her beliefs about the world and about the latent are [the two marginals of her
 posterior](##RSA.listener_fst_real_singleton). In the lexical-uncertainty model of Bergen, Levy
 and Goodman the latent is a lexicon with a prior independent of the state's. The paper states the
 listener's belief about the state as the listener of the speaker averaged over lexica, and [the
-two presentations agree](##RSA.listener_prod_fst); her belief about the lexicon is [the listener
+two presentations agree](##RSA.listener_prod_fst), as they do [when the prior of the latent
+depends on the state](##RSA.listener_compProd_fst); her belief about the lexicon is [the listener
 of the speaker averaged over states](##RSA.listener_prod_snd). A state is possible after an
 utterance exactly when it has positive prior and some lexicon of positive prior has its speaker
 produce the utterance there ([the union of the lexica's
@@ -238,21 +239,29 @@ variable {A B U : Type*} [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpac
   [Fintype A] [Fintype B] [MeasurableSingletonClass A] [MeasurableSingletonClass B]
   [Countable U] [MeasurableSingletonClass U]
 
-/-- **Lexical uncertainty.** Against a product prior, the first marginal of the listener is the
-listener of the speaker averaged over the second coordinate by its prior. -/
-theorem listener_prod_fst (μ : Measure A) (ν : Measure B) (S : A × B → Measure U) :
-    (listener (μ.prod ν) S).fst = listener μ fun a ↦ ∑ b, ν {b} • S (a, b) := by
+/-- Against a prior under which the second coordinate is drawn by `κ` given the first, the first
+marginal of the listener is the listener of the speaker averaged over the second coordinate by
+`κ`. -/
+theorem listener_compProd_fst (μ : Measure A) (κ : Kernel A B) (S : A × B → Measure U) :
+    (listener (μ ⊗ₘ κ) S).fst = listener μ fun a ↦ ∑ b, κ a {b} • S (a, b) := by
   ext u : 1
   refine Measure.ext_of_singleton fun a ↦ ?_
-  change (listener (μ.prod ν) S u).fst {a} = _
+  change (listener (μ ⊗ₘ κ) S u).fst {a} = _
   simp_rw [Measure.fst_apply (.singleton a), measure_preimage_fst_singleton_eq_sum,
     listener_apply_singleton, div_eq_mul_inv, ← Finset.sum_mul,
-    Fintype.sum_prod_type, Measure.prod_apply_singleton,
+    Fintype.sum_prod_type, Measure.compProd_apply_singleton,
     sum_apply, smul_apply, smul_eq_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun _ _ ↦ ?_
   congr 1
   · ring
   · exact congrArg _ <| Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- **Lexical uncertainty.** Against a product prior, the first marginal of the listener is the
+listener of the speaker averaged over the second coordinate by its prior. -/
+theorem listener_prod_fst (μ : Measure A) (ν : Measure B) (S : A × B → Measure U) :
+    (listener (μ.prod ν) S).fst = listener μ fun a ↦ ∑ b, ν {b} • S (a, b) := by
+  rw [← Measure.compProd_const, listener_compProd_fst]
+  rfl
 
 /-- Against a product prior, the second marginal of the listener, her belief about the latent, is
 the listener of the speaker averaged over the first coordinate by its prior. -/

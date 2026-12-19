@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Core.Probability.Kernel.Module
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Pragmatics.RSA.QUD
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
@@ -24,7 +23,8 @@ world of both rise above its prior? Each model's section ends in its verdict, st
 
 ## TODO
 
-* The verdict on Degen and colleagues' model and the Bayesian wonkiness threshold (A.2).
+* The verdict on Degen and colleagues' model, for which the paper gives the limits as the prior
+  tends to 0 and to 1 and a numerical example, with no closed form.
 * The second-level speakers, the production models of Appendix B, and the data of §5.
 
 ## References
@@ -66,68 +66,41 @@ instance : MeasurableSpace Message := ⊤
 instance : DiscreteMeasurableSpace Message := ⟨fun _ ↦ trivial⟩
 
 /-- The literal meaning of each message. -/
-def truth : Message → World → Bool
-  | .a, _ => true
-  | .aAndB, .wab => true
-  | .aAndB, .wa => false
-  | .aAndNotB, .wa => true
-  | .aAndNotB, .wab => false
+def truth : Message → Set World
+  | .a => Set.univ
+  | .aAndB => {.wab}
+  | .aAndNotB => {.wa}
 
 /-- *A* has the scale-mate *A and B* as its alternative. -/
-def alternatives : Message → List (World → Bool)
-  | .a => [truth .a, truth .aAndB]
-  | u => [truth u]
+def alternatives : Message → Set (Set World)
+  | .a => {truth .a, truth .aAndB}
+  | u => {truth u}
 
 /-- The exhaustified meaning, by innocent exclusion of the alternatives. -/
-def exh (u : Message) (w : World) : Bool :=
-  decide (w ∈ Exhaustification.exhIE ((fun f ↦ {w | f w = true}) '' {f | f ∈ alternatives u})
-    {w | truth u w = true})
+def exh (u : Message) : Set World := Exhaustification.exhIE (alternatives u) (truth u)
 
-theorem exh_a : exh .a = truth .aAndNotB := by decide
+@[simp] theorem exh_a : exh .a = {.wa} := by
+  rw [exh, alternatives, Exhaustification.exhIE_pair_sdiff (φ := truth .a) (d := truth .aAndB)
+    ⟨.wa, trivial, by simp [truth]⟩]
+  ext w
+  cases w <;> simp [truth]
 
-theorem exh_aAndB : exh .aAndB = truth .aAndB := by decide
+@[simp] theorem exh_aAndB : exh .aAndB = {.wab} := Exhaustification.exhIE_singleton_self _
 
-theorem exh_aAndNotB : exh .aAndNotB = truth .aAndNotB := by decide
+@[simp] theorem exh_aAndNotB : exh .aAndNotB = {.wa} :=
+  Exhaustification.exhIE_singleton_self _
 
-/-- An interpretation function under which every message is true somewhere and every world is
-described by some message. -/
-structure Meaning where
-  /-- The truth value of a message at a world. -/
-  sat : Message → World → Bool
-  /-- Every message is true somewhere. -/
-  exists_world : ∀ u, ∃ w, sat u w = true
-  /-- Every world is described by some message. -/
-  exists_message : ∀ w, ∃ u, sat u w = true
-
-namespace Meaning
-
-variable (m : Meaning)
-
-/-- The extension of a message. -/
-def extension (u : Message) : Set World := {w | m.sat u w = true}
-
-theorem mem_extension {u : Message} {w : World} : w ∈ m.extension u ↔ m.sat u w = true :=
-  Iff.rfl
-
-theorem extension_eq_univ {u : Message} (h : ∀ w, m.sat u w = true) :
-    m.extension u = Set.univ :=
-  Set.eq_univ_of_forall h
-
-theorem extension_eq_singleton {u : Message} {w : World}
-    (h : ∀ w', m.sat u w' = true ↔ w' = w) : m.extension u = {w} :=
-  Set.ext fun w' ↦ (h w').trans Set.mem_singleton_iff.symm
-
-end Meaning
-
-/-- The literal interpretation. -/
-def literal : Meaning := ⟨truth, by decide, by decide⟩
-
-/-- The exhaustified interpretation, *A* read as *A and not B*. -/
-def exhaustified : Meaning := ⟨exh, by decide, by decide⟩
+/-- An interpretation function gives each message the set of worlds it is true at. -/
+abbrev Meaning := Message → Set World
 
 /-- The anti-exhaustive interpretation, *A* read as *A and B*. -/
-def antiExhaustive : Meaning :=
-  ⟨fun u w ↦ match u with | .a => truth .aAndB w | u => truth u w, by decide, by decide⟩
+def antiExh : Meaning
+  | .a => truth .aAndB
+  | u => truth u
+
+theorem truth_nonempty (u : Message) : (truth u).Nonempty := by
+  cases u <;> simp [truth]
+
 
 /-- The two grammatical interpretations, literal and exhaustified. -/
 inductive Interpretation where
@@ -140,8 +113,8 @@ instance : DiscreteMeasurableSpace Interpretation := ⟨fun _ ↦ trivial⟩
 
 /-- The meaning of a grammatical interpretation. -/
 def Interpretation.meaning : Interpretation → Meaning
-  | .lit => literal
-  | .exh => exhaustified
+  | .lit => truth
+  | .exh => CremersWilcoxSpector2023.exh
 
 /-- The three interpretations of the free lexical-uncertainty model. -/
 inductive FreeInterpretation where
@@ -154,9 +127,9 @@ instance : MeasurableSpace FreeInterpretation := ⊤
 
 /-- The meaning of a free interpretation. -/
 def FreeInterpretation.meaning : FreeInterpretation → Meaning
-  | .lit => literal
-  | .exh => exhaustified
-  | .antiExh => antiExhaustive
+  | .lit => truth
+  | .exh => CremersWilcoxSpector2023.exh
+  | .antiExh => CremersWilcoxSpector2023.antiExh
 
 /-- The backgrounds of the wonky-world models, in which the speaker assumes a uniform prior or the
 measured one. -/
@@ -235,9 +208,6 @@ def cost : Message → ℝ
 noncomputable abbrev costFactor (u : Message) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (-(s.lam * s.cost u)))
 
-theorem costFactor_ne_zero (u : Message) : s.costFactor u ≠ 0 :=
-  (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
-
 theorem costFactor_ne_top (u : Message) : s.costFactor u ≠ ∞ := ENNReal.ofReal_ne_top
 
 theorem costFactor_toReal (u : Message) :
@@ -256,39 +226,35 @@ theorem logistic_lt {x y : ℝ} (h : x < y) : s.logistic x < s.logistic y :=
   s.logistic_lt_iff.mpr h
 
 /-- The weight of a world under the measured prior. -/
-noncomputable def priorWeight : World → ℝ≥0∞
-  | .wa => ENNReal.ofReal (1 - s.p)
-  | .wab => ENNReal.ofReal s.p
+def priorWeight : World → ℝ
+  | .wa => 1 - s.p
+  | .wab => s.p
+
+theorem priorWeight_pos (w : World) : 0 < s.priorWeight w := by
+  cases w
+  · exact sub_pos.2 s.p_lt_one
+  · exact s.p_pos
 
 /-- The measured prior over the two worlds. -/
-noncomputable def prior : Measure World := ∑ w, s.priorWeight w • Measure.dirac w
-
-theorem prior_apply_singleton (w : World) : s.prior {w} = s.priorWeight w :=
-  Measure.finsetSum_smul_dirac_singleton
-
-theorem prior_wa : s.prior {.wa} = ENNReal.ofReal (1 - s.p) := prior_apply_singleton s .wa
-
-theorem prior_wab : s.prior {.wab} = ENNReal.ofReal s.p := prior_apply_singleton s .wab
+noncomputable def prior : Measure World :=
+  ∑ w, ENNReal.ofReal (s.priorWeight w) • Measure.dirac w
 
 instance : IsProbabilityMeasure s.prior :=
-  ⟨by
-    rw [← Finset.coe_univ, ← sum_measure_singleton, sum_world, prior_wa, prior_wab,
-      ← ENNReal.ofReal_add (by linarith [s.p_lt_one]) s.p_pos.le, sub_add_cancel,
-      ENNReal.ofReal_one]⟩
+  Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac (fun w ↦ (s.priorWeight_pos w).le)
+    ((sum_world _).trans (sub_add_cancel 1 s.p))
 
 theorem prior_ne_zero (w : World) : s.prior {w} ≠ 0 := by
-  cases w
-  · exact prior_wa s ▸ (ENNReal.ofReal_pos.mpr (by linarith [s.p_lt_one])).ne'
-  · exact prior_wab s ▸ (ENNReal.ofReal_pos.mpr s.p_pos).ne'
+  rw [prior, Measure.finsetSum_smul_dirac_singleton]
+  exact (ENNReal.ofReal_pos.2 (s.priorWeight_pos w)).ne'
 
 theorem prior_support (w : World) (_ : s.prior {w} ≠ 0) : w = .wab ∨ w = .wa := by
   cases w <;> simp
 
-theorem prior_real_wa : s.prior.real {.wa} = 1 - s.p := by
-  rw [measureReal_def, prior_wa, ENNReal.toReal_ofReal (by linarith [s.p_lt_one])]
+theorem prior_real_wa : s.prior.real {.wa} = 1 - s.p :=
+  Measure.finsetSum_ofReal_smul_dirac_real_singleton (fun w ↦ (s.priorWeight_pos w).le) .wa
 
-theorem prior_real_wab : s.prior.real {.wab} = s.p := by
-  rw [measureReal_def, prior_wab, ENNReal.toReal_ofReal s.p_pos.le]
+theorem prior_real_wab : s.prior.real {.wab} = s.p :=
+  Measure.finsetSum_ofReal_smul_dirac_real_singleton (fun w ↦ (s.priorWeight_pos w).le) .wab
 
 /-- A posterior over the worlds is anti-exhaustive when it puts more on the world of both than the
 prior does (6b). -/
@@ -324,90 +290,71 @@ section Speaker
 variable (P : Measure World) (hP : ∀ w, P {w} ≠ 0) (m : Meaning)
 
 /-- The literal listener conditions the prior on the message's extension (eq. 1). -/
-noncomputable def L0 : Kernel Message World :=
-  RSA.literalListener P m.extension
-
-instance : IsFiniteKernel (L0 P m) :=
-  inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
-
-theorem L0_ne_top (u : Message) (w : World) : L0 P m u {w} ≠ ∞ := measure_ne_top _ _
-
-theorem L0_eq_zero {u : Message} {w : World} (h : m.sat u w = false) : L0 P m u {w} = 0 :=
-  RSA.literalListener_apply_singleton_of_notMem P m.extension
-    (by rw [Meaning.mem_extension, h]; exact Bool.false_ne_true)
-
-theorem L0_literal_a [IsProbabilityMeasure P] (w : World) : L0 P literal .a {w} = P {w} :=
-  RSA.literalListener_apply_singleton_of_eq_univ P literal.extension
-    (literal.extension_eq_univ fun w ↦ by cases w <;> rfl) w
+noncomputable abbrev L0 : Kernel Message World := RSA.literalListener P m
 
 variable (s : Setting)
 
 /-- The speaker under an interpretation (eqs. 2 and 3). -/
-noncomputable def speaker : Kernel World Message := RSA.speaker s.lam s.cost (L0 P m) Measure.dirac
-
-instance : IsFiniteKernel (speaker P m s) := inferInstanceAs (IsFiniteKernel (RSA.speaker _ _ _ _))
+noncomputable abbrev speaker : Kernel World Message :=
+  RSA.speaker s.lam s.cost (L0 P m) Measure.dirac
 
 theorem weight_ne_top (u : Message) (w : World) :
     L0 P m u {w} ^ s.lam * s.costFactor u ≠ ∞ :=
-  ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg s.lam_pos.le (L0_ne_top P m u w))
+  ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg s.lam_pos.le (measure_ne_top _ _))
     (s.costFactor_ne_top u)
 
-theorem weight_eq_zero {u : Message} {w : World} (h : m.sat u w = false) :
+theorem weight_eq_zero {u : Message} {w : World} (h : w ∉ m u) :
     L0 P m u {w} ^ s.lam * s.costFactor u = 0 := by
-  rw [L0_eq_zero P m h, ENNReal.zero_rpow_of_pos s.lam_pos, zero_mul]
+  rw [RSA.literalListener_apply_singleton_of_notMem P m h, ENNReal.zero_rpow_of_pos s.lam_pos,
+    zero_mul]
 
-theorem speaker_eq_zero {u : Message} {w : World} (h : m.sat u w = false) :
-    speaker P m s w {u} = 0 :=
-  RSA.speaker_dirac_apply_singleton_eq_zero s.lam_pos (L0_eq_zero P m h)
+theorem speaker_eq_zero {u : Message} {w : World} (h : w ∉ m u) : speaker P m s w {u} = 0 :=
+  RSA.speaker_dirac_apply_singleton_eq_zero s.lam_pos
+    (RSA.literalListener_apply_singleton_of_notMem P m h)
 
 variable [IsFiniteMeasure P]
 
 include hP
 
-theorem L0_ne_zero {u : Message} {w : World} (h : m.sat u w = true) : L0 P m u {w} ≠ 0 := by
-  rw [L0, RSA.literalListener_apply_singleton P m.extension h]
+theorem L0_ne_zero {u : Message} {w : World} (h : w ∈ m u) : L0 P m u {w} ≠ 0 := by
+  rw [L0, RSA.literalListener_apply_singleton P m h]
   exact mul_ne_zero (ENNReal.inv_ne_zero.mpr (measure_ne_top _ _)) (hP w)
 
-theorem L0_eq_one {u : Message} {w : World} (h : ∀ w', m.sat u w' = true ↔ w' = w) :
-    L0 P m u {w} = 1 :=
-  RSA.literalListener_apply_singleton_of_eq_singleton P m.extension
-    (m.extension_eq_singleton h) (hP w)
+theorem L0_eq_one {u : Message} {w : World} (h : m u = {w}) : L0 P m u {w} = 1 :=
+  RSA.literalListener_apply_singleton_of_eq_singleton P m h (hP w)
 
-theorem L0_apply_univ (u : Message) : L0 P m u Set.univ = 1 :=
-  let ⟨w, hw⟩ := m.exists_world u
-  RSA.literalListener_apply_univ P m.extension fun h ↦
-    hP w (measure_mono_null (Set.singleton_subset_iff.mpr hw) h)
-
-theorem weight_toReal {u : Message} {w : World} (h : m.sat u w = true) :
+theorem weight_toReal {u : Message} {w : World} (h : w ∈ m u) :
     (L0 P m u {w} ^ s.lam * s.costFactor u).toReal =
       Real.exp (s.lam * (Real.log (L0 P m u {w}).toReal - s.cost u)) := by
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow,
-    Real.rpow_def_of_pos (ENNReal.toReal_pos (L0_ne_zero P hP m h) (L0_ne_top P m u w)),
+    Real.rpow_def_of_pos (ENNReal.toReal_pos (L0_ne_zero P hP m h) (measure_ne_top _ _)),
     Setting.costFactor_toReal, ← Real.exp_add]
   congr 1; ring
 
-theorem speaker_ne_zero {u : Message} {w : World} (h : m.sat u w = true) :
-    speaker P m s w {u} ≠ 0 :=
+theorem speaker_ne_zero {u : Message} {w : World} (h : w ∈ m u) : speaker P m s w {u} ≠ 0 :=
   RSA.speaker_dirac_apply_singleton_ne_zero s.lam_pos.le (L0_ne_zero P hP m h)
 
-theorem speaker_real_singleton_lt_iff {u v : Message} {w : World} (hu : m.sat u w = true)
-    (hv : m.sat v w = true) :
+theorem speaker_real_singleton_lt_iff {u v : Message} {w : World} (hu : w ∈ m u)
+    (hv : w ∈ m v) :
     (speaker P m s w).real {u} < (speaker P m s w).real {v} ↔
       Real.log (L0 P m u {w}).toReal - s.cost u < Real.log (L0 P m v {w}).toReal - s.cost v :=
   RSA.speaker_dirac_real_singleton_lt_iff_log s.lam_pos (L0_ne_zero P hP m hu)
     (L0_ne_zero P hP m hv)
 
 theorem speaker_real_singleton_of_pair {u v : Message} {w : World} (huv : u ≠ v)
-    (hu : m.sat u w = true) (hv : m.sat v w = true)
-    (hsupp : ∀ x, m.sat x w = true → x = u ∨ x = v) :
+    (hu : w ∈ m u) (hv : w ∈ m v) (hsupp : ∀ x, w ∈ m x → x = u ∨ x = v) :
     (speaker P m s w).real {u} =
       s.logistic ((Real.log (L0 P m u {w}).toReal - s.cost u) -
         (Real.log (L0 P m v {w}).toReal - s.cost v)) :=
   RSA.speaker_dirac_real_singleton_of_pair s.lam_pos huv (L0_ne_zero P hP m hu)
     (L0_ne_zero P hP m hv) fun x hx ↦
-      hsupp x (of_not_not fun h ↦ hx (L0_eq_zero P m (Bool.eq_false_iff.mpr h)))
+      hsupp x (of_not_not fun h ↦ hx (RSA.literalListener_apply_singleton_of_notMem P m h))
 
 end Speaker
+
+theorem L0_truth_a (P : Measure World) [IsProbabilityMeasure P] (w : World) :
+    L0 P truth .a {w} = P {w} :=
+  RSA.literalListener_apply_singleton_of_eq_univ P truth rfl w
 
 /-- The literal listener with the measured prior. -/
 noncomputable abbrev Setting.L0 (s : Setting) (m : Meaning) : Kernel Message World :=
@@ -425,19 +372,15 @@ variable (P : Measure World) [IsProbabilityMeasure P] (hP : ∀ w, P {w} ≠ 0) 
 include hP
 
 theorem speaker_literal_wab_a :
-    (speaker P literal s .wab).real {.a} = s.logistic (s.cAndB + Real.log (P.real {.wab})) := by
-  rw [speaker, L0, RSA.speaker_literalListener_dirac_real_singleton_of_eq_univ s.lam_pos s.cost P
-    literal.extension (hP .wab) (u := .aAndB) (by decide)
-    (literal.extension_eq_singleton (by decide)) (literal.extension_eq_univ (by decide))
-    fun v hv ↦ by rw [Meaning.mem_extension] at hv; revert hv; cases v <;> decide]
+    (speaker P truth s .wab).real {.a} = s.logistic (s.cAndB + Real.log (P.real {.wab})) := by
+  rw [RSA.speaker_literalListener_dirac_real_singleton_of_eq_univ s.lam_pos s.cost P truth
+    (hP .wab) (u := .aAndB) (by decide) rfl rfl fun v hv ↦ by cases v <;> simp_all [truth]]
   simp only [Setting.logistic, Setting.cost, sub_zero]
 
 theorem speaker_literal_wa_a :
-    (speaker P literal s .wa).real {.a} = s.logistic (s.cAndNotB + Real.log (P.real {.wa})) := by
-  rw [speaker, L0, RSA.speaker_literalListener_dirac_real_singleton_of_eq_univ s.lam_pos s.cost P
-    literal.extension (hP .wa) (u := .aAndNotB) (by decide)
-    (literal.extension_eq_singleton (by decide)) (literal.extension_eq_univ (by decide))
-    fun v hv ↦ by rw [Meaning.mem_extension] at hv; revert hv; cases v <;> decide]
+    (speaker P truth s .wa).real {.a} = s.logistic (s.cAndNotB + Real.log (P.real {.wa})) := by
+  rw [RSA.speaker_literalListener_dirac_real_singleton_of_eq_univ s.lam_pos s.cost P truth
+    (hP .wa) (u := .aAndNotB) (by decide) rfl rfl fun v hv ↦ by cases v <;> simp_all [truth]]
   simp only [Setting.logistic, Setting.cost, sub_zero]
 
 end ClosedForms
@@ -446,27 +389,31 @@ section SettingClosedForms
 
 variable (s : Setting)
 
-theorem speaker_exhaustified_wa_a :
-    (s.speaker exhaustified .wa).real {.a} = s.logistic s.cAndNotB := by
-  rw [Setting.speaker, speaker_real_singleton_of_pair s.prior s.prior_ne_zero exhaustified s
-    (v := .aAndNotB) (by decide) (by decide) (by decide) (by decide)]
-  simp (disch := decide) only [L0_eq_one s.prior s.prior_ne_zero exhaustified,
-    ENNReal.toReal_one, Real.log_one, Setting.cost]
+theorem speaker_exhaustified_wa_a : (s.speaker exh .wa).real {.a} = s.logistic s.cAndNotB := by
+  rw [speaker_real_singleton_of_pair s.prior s.prior_ne_zero exh s (v := .aAndNotB) (by decide)
+    (by simp) (by simp) fun x hx ↦ by cases x <;> simp_all,
+    RSA.literalListener_apply_singleton_of_eq_singleton _ _ exh_a (s.prior_ne_zero _),
+    RSA.literalListener_apply_singleton_of_eq_singleton _ _ exh_aAndNotB (s.prior_ne_zero _)]
+  simp only [ENNReal.toReal_one, Real.log_one, Setting.cost]
   congr 1; ring
 
-theorem speaker_exhaustified_wab_a : (s.speaker exhaustified .wab).real {.a} = 0 :=
-  (measureReal_eq_zero_iff (measure_ne_top _ _)).mpr (speaker_eq_zero _ _ _ (by decide))
+theorem speaker_exhaustified_wab_a : (s.speaker exh .wab).real {.a} = 0 :=
+  (measureReal_eq_zero_iff (measure_ne_top _ _)).mpr (speaker_eq_zero _ _ _ (by simp))
 
 theorem speaker_antiExhaustive_wab_a :
-    (s.speaker antiExhaustive .wab).real {.a} = s.logistic s.cAndB := by
-  rw [Setting.speaker, speaker_real_singleton_of_pair s.prior s.prior_ne_zero antiExhaustive s
-    (v := .aAndB) (by decide) rfl rfl (by decide)]
-  simp (disch := decide) only [L0_eq_one s.prior s.prior_ne_zero antiExhaustive,
-    ENNReal.toReal_one, Real.log_one, Setting.cost]
+    (s.speaker antiExh .wab).real {.a} = s.logistic s.cAndB := by
+  rw [speaker_real_singleton_of_pair s.prior s.prior_ne_zero antiExh s (v := .aAndB) (by decide)
+    rfl rfl fun x hx ↦ by cases x <;> simp_all [antiExh, truth],
+    RSA.literalListener_apply_singleton_of_eq_singleton _ antiExh (u := .a) rfl
+      (s.prior_ne_zero _),
+    RSA.literalListener_apply_singleton_of_eq_singleton _ antiExh (u := .aAndB) rfl
+      (s.prior_ne_zero _)]
+  simp only [ENNReal.toReal_one, Real.log_one, Setting.cost]
   congr 1; ring
 
-theorem speaker_antiExhaustive_wa_a : (s.speaker antiExhaustive .wa).real {.a} = 0 :=
-  (measureReal_eq_zero_iff (measure_ne_top _ _)).mpr (speaker_eq_zero _ _ _ rfl)
+theorem speaker_antiExhaustive_wa_a : (s.speaker antiExh .wa).real {.a} = 0 :=
+  (measureReal_eq_zero_iff (measure_ne_top _ _)).mpr
+    (speaker_eq_zero _ _ _ (by simp [antiExh, truth]))
 
 end SettingClosedForms
 
@@ -477,28 +424,30 @@ section Baseline
 variable (s : Setting)
 
 theorem baseline_aAndB_lt_a_iff :
-    (s.speaker literal .wab).real {.aAndB} < (s.speaker literal .wab).real {.a} ↔
+    (s.speaker truth .wab).real {.aAndB} < (s.speaker truth .wab).real {.a} ↔
       -s.cAndB < Real.log s.p := by
-  rw [Setting.speaker, speaker_real_singleton_lt_iff s.prior s.prior_ne_zero literal s rfl rfl]
-  simp (disch := decide) only [L0_literal_a, L0_eq_one s.prior s.prior_ne_zero literal,
-    ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def, Setting.prior_real_wab,
-    zero_sub, sub_zero]
+  rw [speaker_real_singleton_lt_iff s.prior s.prior_ne_zero truth s rfl (Set.mem_univ _),
+    L0_eq_one s.prior s.prior_ne_zero truth (u := .aAndB) rfl,
+    L0_truth_a s.prior]
+  simp only [ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def,
+    Setting.prior_real_wab, zero_sub, sub_zero]
 
 theorem baseline_a_lt_aAndNotB_iff :
-    (s.speaker literal .wa).real {.a} < (s.speaker literal .wa).real {.aAndNotB} ↔
+    (s.speaker truth .wa).real {.a} < (s.speaker truth .wa).real {.aAndNotB} ↔
       Real.log (1 - s.p) < -s.cAndNotB := by
-  rw [Setting.speaker, speaker_real_singleton_lt_iff s.prior s.prior_ne_zero literal s rfl rfl]
-  simp (disch := decide) only [L0_literal_a, L0_eq_one s.prior s.prior_ne_zero literal,
-    ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def, Setting.prior_real_wa,
-    zero_sub, sub_zero]
+  rw [speaker_real_singleton_lt_iff s.prior s.prior_ne_zero truth s (Set.mem_univ _) rfl,
+    L0_eq_one s.prior s.prior_ne_zero truth (u := .aAndNotB) rfl,
+    L0_truth_a s.prior]
+  simp only [ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def,
+    Setting.prior_real_wa, zero_sub, sub_zero]
 
 /-- The pragmatic listener (eq. 4). -/
 noncomputable def listener : Kernel Message World :=
-  RSA.listener s.prior (s.speaker literal)
+  RSA.listener s.prior (s.speaker truth)
 
 theorem antiExhaustive_listener_iff_speaker_lt :
     s.AntiExhaustive (listener s .a) ↔
-      (s.speaker literal .wa).real {.a} < (s.speaker literal .wab).real {.a} := by
+      (s.speaker truth .wa).real {.a} < (s.speaker truth .wab).real {.a} := by
   rw [Setting.AntiExhaustive, listener]
   exact Kernel.real_lt_ofDensity_real_singleton_iff_of_pair s.prior (fun _ ↦ measure_ne_top _ _)
     (by decide) s.prior_support (s.prior_ne_zero _) (s.prior_ne_zero _)
@@ -547,7 +496,7 @@ theorem worldPrior_ne_zero (b : Background) (w : World) : worldPrior s b {w} ≠
 
 /-- The speaker who assumes a background's prior (items 1 to 3 of the §4.1 model). -/
 noncomputable def bgSpeaker (b : Background) : Kernel World Message :=
-  speaker (worldPrior s b) literal s
+  speaker (worldPrior s b) truth s
 
 instance (b : Background) : IsFiniteKernel (bgSpeaker s b) :=
   inferInstanceAs (IsFiniteKernel (speaker _ _ _))
@@ -603,29 +552,34 @@ noncomputable def bayesWonkyJointListener : Kernel Message (World × Background)
   RSA.listener (s.prior.prod β) (wonkySpeaker s)
 
 /-- The speaker averaged over the backgrounds (item 5). -/
-noncomputable def bayesWonkySpeaker : Kernel World Message := ∑ b, β {b} • bgSpeaker s b
+noncomputable def bayesWonkySpeaker : Kernel World Message :=
+  wonkySpeaker s ∘ₖ (Kernel.id ×ₖ Kernel.const World β)
 
 /-- The Bayesian listener as the inverse of the averaged speaker (item 5). -/
 noncomputable def bayesWonkyListener : Kernel Message World :=
   RSA.listener s.prior (bayesWonkySpeaker s β)
 
-theorem bayesWonkySpeaker_dirac_measured :
-    bayesWonkySpeaker s (Measure.dirac .measured) = s.speaker literal := by
-  ext1 w
-  simp [bayesWonkySpeaker, sum_background, bgSpeaker, worldPrior]
+theorem bayesWonkySpeaker_apply [SFinite β] (w : World) :
+    bayesWonkySpeaker s β w = ∑ b, β {b} • bgSpeaker s b w :=
+  Kernel.comp_id_prod_apply _ _ w
 
-theorem bayesWonkyJointListener_fst :
+theorem bayesWonkySpeaker_dirac_measured :
+    bayesWonkySpeaker s (Measure.dirac .measured) = s.speaker truth := by
+  ext1 w
+  simp [bayesWonkySpeaker_apply, sum_background, bgSpeaker, worldPrior]
+
+theorem bayesWonkyJointListener_fst [SFinite β] :
     (bayesWonkyJointListener s β).fst = bayesWonkyListener s β := by
   rw [bayesWonkyJointListener, RSA.listener_prod_fst, bayesWonkyListener]
-  congr 1
+  exact congrArg _ (funext fun w ↦ (bayesWonkySpeaker_apply s β w).symm)
 
 variable [IsFiniteMeasure β]
 
 instance : IsFiniteMeasure (wonkyJoint s β) := by
   unfold wonkyJoint; infer_instance
 
-instance : IsFiniteKernel (bayesWonkySpeaker s β) :=
-  IsFiniteKernel.finsetSum _ fun _ _ ↦ IsFiniteKernel.smul_of_ne_top _ (measure_ne_top _ _)
+instance : IsFiniteKernel (bayesWonkySpeaker s β) := by
+  unfold bayesWonkySpeaker; infer_instance
 
 omit [IsFiniteMeasure β] in
 theorem wonkyJoint_real_singleton (w : World) (b : Background) :
@@ -640,8 +594,7 @@ theorem bayesWonkySpeaker_real_singleton (w : World) (u : Message) :
     (bayesWonkySpeaker s β w).real {u} =
       β.real {.wonky} * (bgSpeaker s .wonky w).real {u} +
         β.real {.measured} * (bgSpeaker s .measured w).real {u} := by
-  simp only [bayesWonkySpeaker, measureReal_def, sum_apply, smul_apply, sum_apply,
-    smul_apply, smul_eq_mul]
+  simp only [bayesWonkySpeaker_apply, measureReal_def, sum_apply, smul_apply, smul_eq_mul]
   rw [sum_background,
     ENNReal.toReal_add (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))
       (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)),
@@ -706,6 +659,59 @@ theorem antiExhaustive_bayesWonkyListener_iff [IsProbabilityMeasure β] :
     lt_div_iff₀ (by nlinarith [s.p_pos])]
   constructor <;> intro h <;> nlinarith [mul_pos s.p_pos hp']
 
+open Filter Topology in
+/-- Some prior on the worlds makes the Bayesian wonky listener anti-exhaustive iff the prior of
+the wonky background is below a threshold fixed by the costs. -/
+theorem exists_antiExhaustive_bayesWonkyListener_iff [IsProbabilityMeasure β] :
+    (∃ (p : ℝ) (hp : 0 < p) (hp1 : p < 1),
+        Setting.AntiExhaustive { s with p, p_pos := hp, p_lt_one := hp1 }
+          (bayesWonkyListener { s with p, p_pos := hp, p_lt_one := hp1 } β .a)) ↔
+      β.real {.wonky} < s.logistic s.cAndB /
+        (s.logistic s.cAndB - s.logistic (s.cAndB - Real.log 2) +
+          s.logistic (s.cAndNotB - Real.log 2)) := by
+  have hβ : β.real {.wonky} + β.real {.measured} = 1 := by
+    rw [← sum_background (fun b ↦ β.real {b}), sum_measureReal_singleton, Finset.coe_univ,
+      probReal_univ]
+  have hm' : β.real {.measured} = 1 - β.real {.wonky} := eq_sub_of_add_eq' hβ
+  have hm := measureReal_nonneg (μ := β) (s := {.measured})
+  have h2 := s.logistic_lt (sub_lt_self s.cAndB (Real.log_pos one_lt_two))
+  rw [lt_div_iff₀ (by linarith [s.logistic_nonneg (s.cAndNotB - Real.log 2)])]
+  constructor
+  · rintro ⟨p, hp, hp1, h⟩
+    rw [antiExhaustive_bayesWonkyListener_iff] at h
+    simp only [Setting.logistic] at h h2 ⊢
+    have h1 : Real.sigmoid (s.lam * (s.cAndB + Real.log p)) < Real.sigmoid (s.lam * s.cAndB) :=
+      Real.sigmoid_lt_iff.2 (by nlinarith [s.lam_pos, Real.log_neg hp hp1])
+    rw [hm'] at h hm
+    linarith [mul_nonneg hm (add_nonneg (sub_nonneg.2 h1.le)
+      (Real.sigmoid_pos (s.lam * (s.cAndNotB + Real.log (1 - p)))).le)]
+  · intro h
+    have h0 : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝[<] 1) (𝓝[≠] 0) := by
+      have h1 : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝 1) (𝓝 (1 - 1)) :=
+        (continuous_const.sub continuous_id).tendsto 1
+      rw [sub_self] at h1
+      exact tendsto_nhdsWithin_iff.2 ⟨h1.mono_left nhdsWithin_le_nhds,
+        eventually_mem_nhdsWithin.mono fun p hp ↦ (sub_pos.2 hp).ne'⟩
+    have hlog : Tendsto (fun p : ℝ ↦ Real.log (1 - p)) (𝓝[<] 1) atBot :=
+      Real.tendsto_log_nhdsNE_zero.comp h0
+    have hlim : Tendsto (fun p : ℝ ↦ β.real {.measured} *
+          (Real.sigmoid (s.lam * (s.cAndB + Real.log p)) -
+            Real.sigmoid (s.lam * (s.cAndNotB + Real.log (1 - p)))) +
+          β.real {.wonky} * (s.logistic (s.cAndB - Real.log 2) -
+            s.logistic (s.cAndNotB - Real.log 2))) (𝓝[<] 1)
+        (𝓝 (β.real {.measured} * (Real.sigmoid (s.lam * (s.cAndB + Real.log 1)) - 0) +
+          β.real {.wonky} * (s.logistic (s.cAndB - Real.log 2) -
+            s.logistic (s.cAndNotB - Real.log 2)))) :=
+      (((Tendsto.mono_left (ContinuousAt.tendsto (by fun_prop (disch := norm_num)))
+        nhdsWithin_le_nhds).sub (Real.tendsto_sigmoid_atBot.comp
+          ((tendsto_atBot_add_const_left _ _ hlog).const_mul_atBot s.lam_pos))).const_mul
+            _).add_const _
+    obtain ⟨p, hp, hp0, hp1⟩ := ((hlim.eventually_const_lt (u := 0) (by
+      rw [Real.log_one, add_zero, sub_zero, hm']
+      simp only [Setting.logistic] at h ⊢
+      linarith)).and (Ioo_mem_nhdsLT one_pos)).exists
+    exact ⟨p, hp0, hp1, (antiExhaustive_bayesWonkyListener_iff _ β).2 hp⟩
+
 end Wonky
 
 /-! ### The supervaluationist model (§4.2)
@@ -731,9 +737,9 @@ noncomputable def svJoint : Measure (World × QUD) := s.prior.prod ρ
 instance [IsFiniteMeasure ρ] : IsFiniteMeasure (svJoint s ρ) := by
   unfold svJoint; infer_instance
 
-/-- The literal listener of an interpretation, over worlds and questions (item 3). -/
+/-- The truth listener of an interpretation, over worlds and questions (item 3). -/
 noncomputable def svL0 (i : Interpretation) : Kernel Message (World × QUD) :=
-  RSA.literalListener (svJoint s ρ) (fun u ↦ Prod.fst ⁻¹' i.meaning.extension u)
+  RSA.literalListener (svJoint s ρ) (fun u ↦ Prod.fst ⁻¹' i.meaning u)
 
 instance (i : Interpretation) : IsFiniteKernel (svL0 s ρ i) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
@@ -762,50 +768,47 @@ theorem svJoint_real_singleton (w : World) (q : QUD) :
     (svJoint s ρ).real {(w, q)} = s.prior.real {w} * ρ.real {q} := by
   rw [svJoint, Measure.prod_real_singleton]
 
-theorem exists_truth_and_exh (u : Message) : ∃ w, truth u w = true ∧ exh u w = true := by
-  cases u
-  · exact ⟨.wa, rfl, by decide⟩
-  · exact ⟨.wab, rfl, by decide⟩
-  · exact ⟨.wa, rfl, by decide⟩
+theorem exh_nonempty (u : Message) : (exh u).Nonempty := by
+  cases u <;> simp
 
 variable {s ρ ν} [IsFiniteMeasure ρ] (hρ : ∀ q, ρ {q} ≠ 0)
 include hρ
 
 theorem svL0_map_answer_eq_zero_iff (i : Interpretation) (u : Message) (w : World) (q : QUD) :
     (svL0 s ρ i).map answer u {answer (w, q)} = 0 ↔
-      ∀ v, q.answer v = q.answer w → i.meaning.sat u v = false := by
+      ∀ v, q.answer v = q.answer w → v ∉ i.meaning u := by
   rw [svL0, RSA.literalListener_map_apply_singleton, ENNReal.div_eq_zero_iff,
     or_iff_left (measure_ne_top _ _), measure_null_iff_singleton (Set.to_countable _)]
   have hprod (p : World × QUD) : svJoint s ρ {p} ≠ 0 := by
     rw [← Prod.mk.eta (p := p), svJoint_apply_singleton]
     exact mul_ne_zero (s.prior_ne_zero p.1) (hρ p.2)
   simp only [hprod, imp_false]
-  refine ⟨fun h v hv ↦ Bool.eq_false_iff.2 fun hvu ↦ h (v, q) ⟨hvu, by simp [answer, hv]⟩, ?_⟩
+  refine ⟨fun h v hv hvu ↦ h (v, q) ⟨hvu, by simp [answer, hv]⟩, ?_⟩
   rintro h ⟨v, q'⟩ ⟨hvu, hx⟩
   simp only [answer, Set.mem_preimage, Set.mem_singleton_iff, Prod.mk.injEq] at hx
   obtain ⟨hv, rfl⟩ := hx
-  exact Bool.false_ne_true ((h v hv).symm.trans hvu)
+  exact h v hv hvu
 
 variable [IsFiniteMeasure ν]
 
 theorem svSpeaker_apply_singleton_eq_zero_iff (w : World) (q : QUD) (u : Message) :
     svSpeaker s ρ ν (w, q) {u} = 0 ↔
-      ∃ i, ν {i} ≠ 0 ∧ ∀ v, q.answer v = q.answer w → i.meaning.sat u v = false := by
+      ∃ i, ν {i} ≠ 0 ∧ ∀ v, q.answer v = q.answer w → v ∉ i.meaning u := by
   rw [svSpeaker, RSA.speaker_parseListener_apply_singleton_eq_zero_iff _ s.lam_pos]
   exact exists_congr fun i ↦ and_congr_right fun _ ↦ svL0_map_answer_eq_zero_iff hρ i u w q
 
 theorem svSpeaker_wab_fine_a (hν : ν {.exh} ≠ 0) : svSpeaker s ρ ν (.wab, .fine) {.a} = 0 :=
   (svSpeaker_apply_singleton_eq_zero_iff hρ _ _ _).2 ⟨.exh, hν, fun v hv ↦ by
     obtain rfl : v = .wab := Option.some.inj hv
-    decide⟩
+    simp [Interpretation.meaning]⟩
 
-theorem svSpeaker_fine_ne_zero {w : World} {u : Message} (hl : truth u w = true)
-    (he : exh u w = true) : svSpeaker s ρ ν (w, .fine) {u} ≠ 0 := by
+theorem svSpeaker_fine_ne_zero {w : World} {u : Message} (hl : w ∈ truth u) (he : w ∈ exh u) :
+    svSpeaker s ρ ν (w, .fine) {u} ≠ 0 := by
   rw [ne_eq, svSpeaker_apply_singleton_eq_zero_iff hρ]
   rintro ⟨i, -, h⟩
   cases i
-  · exact Bool.false_ne_true ((h w rfl).symm.trans hl)
-  · exact Bool.false_ne_true ((h w rfl).symm.trans he)
+  · exact h w rfl hl
+  · exact h w rfl he
 
 theorem svSpeaker_wab_le_wa (hν : ν {.exh} ≠ 0) (q : QUD) :
     svSpeaker s ρ ν (.wab, q) {.a} ≤ svSpeaker s ρ ν (.wa, q) {.a} := by
@@ -815,10 +818,10 @@ theorem svSpeaker_wab_le_wa (hν : ν {.exh} ≠ 0) (q : QUD) :
 
 theorem comp_svSpeaker_ne_zero (u : Message) :
     (svSpeaker s ρ ν ∘ₘ svJoint s ρ) {u} ≠ 0 :=
-  let ⟨w, hw⟩ := exists_truth_and_exh u
+  let ⟨w, hw⟩ := exh_nonempty u
   Measure.comp_apply_singleton_ne_zero _ _
     (by rw [svJoint_apply_singleton]; exact mul_ne_zero (s.prior_ne_zero w) (hρ .fine))
-    (svSpeaker_fine_ne_zero hρ hw.1 hw.2)
+    (svSpeaker_fine_ne_zero hρ (Exhaustification.exhIE_subset _ _ hw) hw)
 
 /-- The supervaluationist listener is exhaustive. -/
 theorem exhaustive_svListener [IsProbabilityMeasure ρ] (hν : ν {.exh} ≠ 0) :
@@ -827,7 +830,7 @@ theorem exhaustive_svListener [IsProbabilityMeasure ρ] (hν : ν {.exh} ≠ 0) 
     rw [← Measure.comp_real_singleton]
     exact ENNReal.toReal_pos (comp_svSpeaker_ne_zero hρ _) (measure_ne_top _ _)
   have hy : 0 < (svSpeaker s ρ ν (.wa, .fine)).real {.a} :=
-    ENNReal.toReal_pos (svSpeaker_fine_ne_zero hρ rfl (by decide)) (measure_ne_top _ _)
+    ENNReal.toReal_pos (svSpeaker_fine_ne_zero hρ (Set.mem_univ _) (by simp)) (measure_ne_top _ _)
   have hqf : 0 < ρ.real {.fine} := ENNReal.toReal_pos (hρ .fine) (measure_ne_top _ _)
   have hz := measureReal_nonneg (μ := svSpeaker s ρ ν (.wa, .coarse)) (s := {.a})
   have hqc := measureReal_nonneg (μ := ρ) (s := {.coarse})
@@ -844,37 +847,49 @@ end Supervaluationist
 /-! ### Lexical uncertainty (§4.3)
 
 The listener infers the world and an interpretation from the message. The grammatical version has
-the literal and exhaustified interpretations, the free version also the anti-exhaustive one. -/
+the truth and exh interpretations, the free version also the anti-exhaustive one. -/
 
 section LexicalUncertainty
 
 variable (s : Setting) {I : Type*} [Fintype I] [MeasurableSpace I] [MeasurableSingletonClass I]
   (meaning : I → Meaning)
 
+/-- The speaker at a world and an interpretation function. -/
+noncomputable def luJointSpeaker : Kernel (World × I) Message :=
+  Kernel.ofFunOfCountable fun p ↦ s.speaker (meaning p.2) p.1
+
+instance : IsFiniteKernel (luJointSpeaker s meaning) :=
+  ⟨⟨1, ENNReal.one_lt_top, fun p ↦ by
+    rw [luJointSpeaker, Kernel.ofFunOfCountable_apply, Setting.speaker, speaker, RSA.speaker]
+    exact prob_le_one⟩⟩
+
 /-- The speaker marginalised over equiprobable interpretation functions (item 4 of the §4.3
 model). -/
 noncomputable def luSpeaker : Kernel World Message :=
-  ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i)
+  luJointSpeaker s meaning ∘ₖ (Kernel.id ×ₖ Kernel.const World (uniformOn Set.univ))
 
-instance : IsFiniteKernel (luSpeaker s meaning) :=
-  IsFiniteKernel.finsetSum _ fun _ _ ↦ IsFiniteKernel.smul_of_ne_top _ (measure_ne_top _ _)
+instance : IsFiniteKernel (luSpeaker s meaning) := by
+  unfold luSpeaker; infer_instance
+
+theorem luSpeaker_apply (w : World) :
+    luSpeaker s meaning w = ∑ i, uniformOn Set.univ {i} • s.speaker (meaning i) w :=
+  Kernel.comp_id_prod_apply _ _ w
 
 theorem luSpeaker_real_singleton (w : World) (u : Message) :
     (luSpeaker s meaning w).real {u} =
       (Fintype.card I : ℝ)⁻¹ * ∑ i, (s.speaker (meaning i) w).real {u} := by
-  simp only [luSpeaker, measureReal_def, sum_apply, smul_apply, sum_apply,
-    smul_apply, smul_eq_mul, uniformOn_univ_apply_singleton, ← Finset.mul_sum]
+  simp only [luSpeaker_apply, measureReal_def, sum_apply, smul_apply, smul_eq_mul,
+    uniformOn_univ_apply_singleton, ← Finset.mul_sum]
   rw [ENNReal.toReal_mul, ENNReal.toReal_sum fun _ _ ↦ measure_ne_top _ _, ENNReal.toReal_inv,
     ENNReal.toReal_natCast]
 
 theorem luSpeaker_apply_singleton_ne_zero_iff {w : World} {u : Message} :
     luSpeaker s meaning w {u} ≠ 0 ↔ ∃ i, s.speaker (meaning i) w {u} ≠ 0 := by
-  simp [luSpeaker, sum_apply, uniformOn_univ_singleton_ne_zero]
+  simp [luSpeaker_apply, sum_apply, uniformOn_univ_singleton_ne_zero]
 
-variable [Nonempty I] in
-theorem comp_luSpeaker_ne_zero (u : Message) : (luSpeaker s meaning ∘ₘ s.prior) {u} ≠ 0 :=
-  let i := Classical.arbitrary I
-  let ⟨w, hw⟩ := (meaning i).exists_world u
+theorem comp_luSpeaker_ne_zero {i : I} {u : Message} (hu : (meaning i u).Nonempty) :
+    (luSpeaker s meaning ∘ₘ s.prior) {u} ≠ 0 :=
+  let ⟨w, hw⟩ := hu
   Measure.comp_apply_singleton_ne_zero _ _ (s.prior_ne_zero w)
     ((luSpeaker_apply_singleton_ne_zero_iff s meaning).mpr
       ⟨i, speaker_ne_zero _ s.prior_ne_zero _ s hw⟩)
@@ -885,13 +900,11 @@ noncomputable def luListener : Kernel Message World := RSA.listener s.prior (luS
 /-- The joint posterior over worlds and interpretation functions, under independent priors over
 the two. -/
 noncomputable def luJointListener : Kernel Message (World × I) :=
-  RSA.listener (s.prior.prod (uniformOn Set.univ)) fun p ↦ s.speaker (meaning p.2) p.1
+  RSA.listener (s.prior.prod (uniformOn Set.univ)) (luJointSpeaker s meaning)
 
 theorem luJointListener_fst : (luJointListener s meaning).fst = luListener s meaning := by
   rw [luJointListener, RSA.listener_prod_fst, luListener]
-  congr 1
-  ext w : 1
-  simp [luSpeaker]
+  exact congrArg _ (funext fun w ↦ (luSpeaker_apply s meaning w).symm)
 
 /-- The grammatical lexical-uncertainty listener is exhaustive when *A and B* costs no more than
 *A and not B* (§4.3). -/
@@ -901,7 +914,7 @@ theorem exhaustive_luListener (hc : s.cAndB ≤ s.cAndNotB) :
   refine (Kernel.ofDensity_real_singleton_lt_iff_of_pair s.prior (fun _ ↦ measure_ne_top _ _)
     (by decide) s.prior_support
     (by rw [← Measure.bind_apply (.singleton _) (Kernel.aemeasurable _)]
-        exact comp_luSpeaker_ne_zero s _ _)
+        exact comp_luSpeaker_ne_zero s Interpretation.meaning (i := .lit) (truth_nonempty .a))
     (s.prior_ne_zero _) (s.prior_ne_zero _)).2 ?_
   simp only [← measureReal_def]
   rw [luSpeaker_real_singleton, luSpeaker_real_singleton]
@@ -946,10 +959,10 @@ section LexicalIntentions
 
 variable (s : Setting)
 
-/-- The literal listener of a message under a chosen interpretation (item 1 of the §4.4
+/-- The truth listener of a message under a chosen interpretation (item 1 of the §4.4
 model). -/
 noncomputable def liL0 : Kernel (Message × Interpretation) World :=
-  RSA.literalListener s.prior (fun x ↦ x.2.meaning.extension x.1)
+  RSA.literalListener s.prior (fun x ↦ x.2.meaning x.1)
 
 instance : IsFiniteKernel (liL0 s) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
@@ -995,9 +1008,11 @@ theorem liMessageSpeaker_real_wab_a :
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wab),
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wab), Fintype.sum_prod_type,
     sum_message]
-  simp (disch := decide) only [sum_interpretation, liL0_apply, Interpretation.meaning, Setting.L0,
+  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning,
+    Setting.L0,
     weight_toReal s.prior s.prior_ne_zero, weight_eq_zero s.prior, ENNReal.toReal_zero]
-  simp (disch := decide) only [L0_literal_a, L0_eq_one s.prior s.prior_ne_zero, ← measureReal_def,
+  simp (disch := simp [truth]) only [L0_truth_a s.prior, L0_eq_one s.prior s.prior_ne_zero,
+    ← measureReal_def,
     Setting.prior_real_wab, ENNReal.toReal_one, Real.log_one, Setting.cost, sub_zero, zero_sub,
     mul_neg, add_zero]
   ring
@@ -1010,22 +1025,24 @@ theorem liMessageSpeaker_real_wa_a :
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wa),
     Kernel.ofWeights_real_singleton _ _ (liWeight_ne_top s .wa), Fintype.sum_prod_type,
     sum_message]
-  simp (disch := decide) only [sum_interpretation, liL0_apply, Interpretation.meaning, Setting.L0,
+  simp (disch := simp [truth]) only [sum_interpretation, liL0_apply, Interpretation.meaning,
+    Setting.L0,
     weight_toReal s.prior s.prior_ne_zero, weight_eq_zero s.prior, ENNReal.toReal_zero]
-  simp (disch := decide) only [L0_literal_a, L0_eq_one s.prior s.prior_ne_zero, ← measureReal_def,
+  simp (disch := simp [truth]) only [L0_truth_a s.prior, L0_eq_one s.prior s.prior_ne_zero,
+    ← measureReal_def,
     Setting.prior_real_wa, ENNReal.toReal_one, Real.log_one, Setting.cost, sub_zero, zero_sub,
     mul_neg, mul_zero, Real.exp_zero, add_zero]
   ring
 
-theorem liSpeaker_ne_zero {w : World} {u : Message} (hw : literal.sat u w = true) :
+theorem liSpeaker_ne_zero {w : World} {u : Message} (hw : w ∈ truth u) :
     liSpeaker s w {(u, .lit)} ≠ 0 :=
   RSA.speaker_dirac_apply_singleton_ne_zero s.lam_pos.le (by
     rw [liL0_apply]
-    exact L0_ne_zero s.prior s.prior_ne_zero literal hw)
+    exact L0_ne_zero s.prior s.prior_ne_zero truth hw)
 
 theorem comp_liMessageSpeaker_ne_zero (u : Message) :
     (liMessageSpeaker s ∘ₘ s.prior) {u} ≠ 0 :=
-  let ⟨w, hw⟩ := literal.exists_world u
+  let ⟨w, hw⟩ := truth_nonempty u
   Measure.comp_apply_singleton_ne_zero _ _ (s.prior_ne_zero w) (by
     rw [liMessageSpeaker_apply_singleton]
     exact ne_of_gt (lt_of_lt_of_le (pos_iff_ne_zero.mpr (liSpeaker_ne_zero s hw)) le_self_add))
