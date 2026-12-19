@@ -29,7 +29,6 @@ import Linglib.Core.Data.RoseTree.Basic
 import Linglib.Core.Data.RoseTree.Get
 import Linglib.Core.Data.Setoid.Basic
 import Linglib.Core.GroupTheory.Congruence.Hom
-import Linglib.Core.InformationTheory.KullbackLeibler.Cond
 import Linglib.Logic.Aristotelian.Morphism
 import Linglib.Logic.Aristotelian.Square
 import Linglib.Logic.Assignment

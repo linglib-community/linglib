@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.InformationTheory.Entropy.Surprisal
-public import Linglib.Core.InformationTheory.BinaryEntropy
+public import Linglib.Core.InformationTheory.Entropy.BinaryEntropy
 public import Linglib.Data.Examples.BergenGoodman2015
 public import Linglib.Pragmatics.RSA.Literal
 public import Linglib.Pragmatics.RSA.Noise

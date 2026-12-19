@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.InformationTheory.KullbackLeibler.Cond
+public import Linglib.Core.InformationTheory.KullbackLeibler.ConditionalProbability
 public import Linglib.Core.InformationTheory.Surprisal
 public import Linglib.Processing.Surprisal.PrefixProbability
 

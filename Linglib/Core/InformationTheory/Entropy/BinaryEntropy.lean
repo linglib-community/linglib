@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.Entropy.Basic
+public import Linglib.Core.InformationTheory.Entropy.UncertaintyCoeff
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Probability.Distributions.Bernoulli
 

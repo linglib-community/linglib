@@ -12,8 +12,6 @@ public import Linglib.Core.Probability.Kernel.Composition.Lemmas
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
-public import Mathlib.MeasureTheory.Measure.Tilted
-import Linglib.Core.InformationTheory.KullbackLeibler.Tilted
 
 /-!
 # Entropy of a measure
@@ -22,12 +20,6 @@ The Shannon entropy of a measure, following the PFR project's `ForMathlib` entro
 `Hm[μ] = ∑' s, negMulLog (((μ univ)⁻¹ • μ).real {s})`, normalized so that a finite measure has the
 entropy of its probability normalization. On a finite type it falls short of `log (card S)` by the
 divergence from the uniform measure, so only that measure attains the bound.
-
-More generally, for a probability measure `q` and a real function `f` on a finite type, the sum
-`∫ f ∂q + Hm[q]` falls short of `log ∑ s, exp (f s)` by the divergence of `q` from the counting
-measure tilted by `f`. This is the Gibbs variational principle. It follows that the tilted measure
-has the greatest entropy among the probability measures that give `f` at least the expected value
-the tilted measure does.
 
 The mutual information of a measure on a product is `Im[μ] = Hm[μ.fst] + Hm[μ.snd] - Hm[μ]`. On a
 finite type it is the divergence of the joint from its marginals' product, which a kernel on the
@@ -43,21 +35,12 @@ second coordinate cannot increase.
 
 * `InformationTheory.measureEntropy_eq_log_card_iff`: only the uniform measure has entropy
   `log (card S)`.
-* `InformationTheory.integral_add_measureEntropy_le_log_sum_exp`,
-  `InformationTheory.integral_add_measureEntropy_eq_log_sum_exp_iff`: the Gibbs variational
-  principle.
-* `InformationTheory.isGreatest_measureEntropy_count_tilted`: the maximum entropy principle.
 * `InformationTheory.measureMutualInfo_eq_toReal_klDiv`: mutual information as a divergence.
 * `InformationTheory.measureMutualInfo_parallelComp_id_comp_le`: the data processing inequality.
 
 ## Implementation notes
 
 `[UPSTREAM]` candidate: mathlib has no Shannon entropy of a measure and no mutual information.
-
-The maximum entropy principle is usually stated for the measures that give `f` the same expected
-value as the tilted measure. We assume only that the value is at least as great. A softmax over
-`α • u` with `0 < α` then has the greatest entropy among the measures whose expected utility is at
-least its own.
 
 ## References
 
@@ -248,83 +231,6 @@ theorem measureEntropy_eq_log_card_iff [Fintype S] [Nonempty S] (μ : Measure S)
   rwa [h', ENNReal.toReal_zero, zero_add] at h
 
 end measureEntropy
-
-/-! ### The maximum entropy principle -/
-
-section Tilted
-
-variable [MeasurableSingletonClass S] [Fintype S] (q : Measure S) [IsProbabilityMeasure q]
-  (f : S → ℝ)
-
-/-- The divergence from a tilt of the counting measure and the entropy add up to
-`log ∑ exp f - ∫ f ∂q`. -/
-theorem toReal_klDiv_count_tilted_add_measureEntropy :
-    (klDiv q (Measure.count.tilted f)).toReal + Hm[q] =
-      log (∑ s, exp (f s)) - ∫ s, f s ∂q := by
-  rw [toReal_klDiv_tilted_right_eq_integral_llr (.mk fun s _ hs ↦ by simp_all) .of_finite
-      .of_finite .of_finite, integral_llr_count_eq_neg_measureEntropy, integral_count]
-  ring
-
-omit [IsProbabilityMeasure q] in
-/-- The entropy of a tilt of the counting measure is `log ∑ exp f` less the expected value of
-`f`. -/
-theorem measureEntropy_count_tilted [Nonempty S] :
-    Hm[Measure.count.tilted f] = log (∑ s, exp (f s)) - ∫ s, f s ∂(Measure.count.tilted f) := by
-  have : IsProbabilityMeasure (Measure.count.tilted f) := isProbabilityMeasure_tilted .of_finite
-  simpa using toReal_klDiv_count_tilted_add_measureEntropy (Measure.count.tilted f) f
-
-/-- **Gibbs variational principle** on a finite type: the expected value of `f` plus the entropy
-is at most `log ∑ exp f`. -/
-theorem integral_add_measureEntropy_le_log_sum_exp :
-    ∫ s, f s ∂q + Hm[q] ≤ log (∑ s, exp (f s)) := by
-  linarith [toReal_klDiv_count_tilted_add_measureEntropy q f,
-    ENNReal.toReal_nonneg (a := klDiv q (Measure.count.tilted f))]
-
-/-- The expected value of `f` plus the entropy is `log ∑ exp f` exactly at the counting measure
-tilted by `f`. -/
-theorem integral_add_measureEntropy_eq_log_sum_exp_iff :
-    ∫ s, f s ∂q + Hm[q] = log (∑ s, exp (f s)) ↔ q = Measure.count.tilted f := by
-  rw [← integral_sub_integral_llr_eq_log_integral_exp_iff (μ := Measure.count)
-      (.mk fun s _ hs ↦ by simp_all) .of_finite .of_finite .of_finite,
-    integral_llr_count_eq_neg_measureEntropy, integral_count, sub_neg_eq_add]
-
-/-- The expected value of `f` plus the entropy falls short of its value at the tilted measure by
-the divergence from the tilted measure. -/
-theorem integral_add_measureEntropy_add_toReal_klDiv_count_tilted :
-    ∫ s, f s ∂q + Hm[q] + (klDiv q (Measure.count.tilted f)).toReal =
-      ∫ s, f s ∂Measure.count.tilted f + Hm[Measure.count.tilted f] := by
-  have := nonempty_of_isProbabilityMeasure q
-  linarith [toReal_klDiv_count_tilted_add_measureEntropy q f, measureEntropy_count_tilted f]
-
-variable {q f}
-
-/-- If `∫ f ∂(count.tilted f) ≤ ∫ f ∂q`, then `H(q) ≤ H(count.tilted f)`. -/
-theorem measureEntropy_le_measureEntropy_count_tilted
-    (h : ∫ s, f s ∂Measure.count.tilted f ≤ ∫ s, f s ∂q) :
-    Hm[q] ≤ Hm[Measure.count.tilted f] := by
-  linarith [integral_add_measureEntropy_add_toReal_klDiv_count_tilted q f,
-    ENNReal.toReal_nonneg (a := klDiv q (Measure.count.tilted f))]
-
-/-- If `∫ f ∂(count.tilted f) ≤ ∫ f ∂q`, then `q` has the entropy of the tilted measure only if
-it is the tilted measure. -/
-theorem measureEntropy_eq_measureEntropy_count_tilted_iff
-    (h : ∫ s, f s ∂Measure.count.tilted f ≤ ∫ s, f s ∂q) :
-    Hm[q] = Hm[Measure.count.tilted f] ↔ q = Measure.count.tilted f := by
-  have := nonempty_of_isProbabilityMeasure q
-  refine ⟨fun h' ↦ (integral_add_measureEntropy_eq_log_sum_exp_iff q f).1 ?_, congrArg _⟩
-  linarith [integral_add_measureEntropy_le_log_sum_exp q f, measureEntropy_count_tilted f]
-
-variable (f) in
-/-- **Maximum entropy principle**: among the probability measures `q` with
-`∫ f ∂(count.tilted f) ≤ ∫ f ∂q`, the tilted measure has the greatest entropy. -/
-theorem isGreatest_measureEntropy_count_tilted [Nonempty S] :
-    IsGreatest (measureEntropy '' {q : Measure S | IsProbabilityMeasure q ∧
-      ∫ s, f s ∂Measure.count.tilted f ≤ ∫ s, f s ∂q}) (Hm[Measure.count.tilted f]) :=
-  ⟨⟨_, ⟨isProbabilityMeasure_tilted .of_finite, le_rfl⟩, rfl⟩, by
-    rintro _ ⟨q, ⟨hq, h⟩, rfl⟩
-    exact measureEntropy_le_measureEntropy_count_tilted h⟩
-
-end Tilted
 
 section measureMutualInfo
 

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.InformationTheory.BinaryEntropy
+public import Linglib.Core.InformationTheory.Entropy.BinaryEntropy
 public import Linglib.Core.MeasureTheory.Measure.Basic
 public import Linglib.Core.Order.Monotone.Extension
 public import Linglib.Core.Probability.UniformOn
