@@ -57,9 +57,7 @@ as an element of the point algebra allows.
 
 The named elements are irreducible, so that elaboration, which never needs their values, does not
 compute them. Each is the set of relations satisfying a predicate on the comparisons of their
-endpoints, and holds of points as well: `IntervalAlgebra.overlaps` is the relation of two intervals
-that share a point, which contains Allen's relation `NonemptyInterval.Relation.overlaps` among
-others, and `IntervalAlgebra.meets` holds of a point at the start of an interval.
+endpoints.
 
 ## References
 
@@ -94,12 +92,6 @@ instance : DecidableLT IntervalAlgebra := fun (C D : Finset Relation) ↦
   inferInstanceAs (Decidable (C ⊂ D))
 
 @[ext] theorem ext (h : ∀ r, r ∈ C ↔ r ∈ D) : C = D := Finset.ext h
-
-@[simp] theorem mem_singleton {a : Relation} : r ∈ ({a} : IntervalAlgebra) ↔ r = a :=
-  Finset.mem_singleton
-
-@[simp] theorem mem_insert {a : Relation} : r ∈ (insert a C : IntervalAlgebra) ↔ r = a ∨ r ∈ C :=
-  Finset.mem_insert
 
 @[simp] theorem mem_sup : r ∈ C ⊔ D ↔ r ∈ C ∨ r ∈ D := Finset.mem_union
 

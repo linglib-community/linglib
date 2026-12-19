@@ -30,10 +30,6 @@ second interval stands to the first, is its inverse.
 * `NonemptyInterval.Comparisons`: the comparisons among the endpoints of two intervals.
 * `NonemptyInterval.Relation`: the comparisons that two intervals realize.
 * `NonemptyInterval.relation`: the relation of one interval to another.
-* `NonemptyInterval.Relation.before`, `NonemptyInterval.Relation.meets`,
-  `NonemptyInterval.Relation.overlaps`, `NonemptyInterval.Relation.starts`,
-  `NonemptyInterval.Relation.during`, `NonemptyInterval.Relation.finishes`,
-  `NonemptyInterval.Relation.equal`: Allen's relations between intervals that are not points.
 
 ## Main results
 
@@ -195,89 +191,6 @@ theorem exists_relation_eq (r : Relation) :
     ∃ i j : NonemptyInterval (Fin 4), i.relation j = r := by
   obtain ⟨p, -, h⟩ := Finset.mem_image.1 r.mem_realizable
   exact ⟨p.1, p.2, Relation.ext h⟩
-
-/-! ### Allen's relations
-
-The thirteen relations between two intervals that are not points are seven and the inverses of
-six of them. -/
-
-namespace Relation
-
-/-- The first interval ends before the second starts. -/
-def before : Relation := ⟨⟨.lt, .lt, .lt, .lt, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The first interval ends where the second starts. -/
-def meets : Relation := ⟨⟨.lt, .lt, .eq, .lt, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The first interval starts before the second and ends inside it. -/
-def overlaps : Relation := ⟨⟨.lt, .lt, .gt, .lt, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The two intervals start together and the first ends before the second. -/
-def starts : Relation := ⟨⟨.eq, .lt, .gt, .lt, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The first interval starts after the second and ends before it. -/
-def during : Relation := ⟨⟨.gt, .lt, .gt, .lt, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The first interval starts after the second and the two end together. -/
-def finishes : Relation := ⟨⟨.gt, .lt, .gt, .eq, .lt, .lt⟩, by decide +kernel⟩
-
-/-- The two intervals have the same endpoints. -/
-def equal : Relation := ⟨⟨.eq, .lt, .gt, .eq, .lt, .lt⟩, by decide +kernel⟩
-
-end Relation
-
-section LinearOrder
-
-variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
-
-theorem relation_eq_iff {r : Relation} :
-    i.relation j = r ↔ compare i.fst j.fst = r.fstFst ∧ compare i.fst j.snd = r.fstSnd ∧
-      compare i.snd j.fst = r.sndFst ∧ compare i.snd j.snd = r.sndSnd ∧
-      compare i.fst i.snd = r.firstShape ∧ compare j.fst j.snd = r.secondShape := by
-  rw [Relation.ext_iff, toComparisons_relation]
-  rcases r with ⟨⟨⟩, _⟩
-  simp [ofEndpoints]
-
-theorem relation_eq_before :
-    i.relation j = .before ↔ i.fst < i.snd ∧ i.snd < j.fst ∧ j.fst < j.snd := by
-  simp only [relation_eq_iff, Relation.before, compare_lt_iff_lt]
-  grind
-
-theorem relation_eq_meets :
-    i.relation j = .meets ↔ i.fst < i.snd ∧ i.snd = j.fst ∧ j.fst < j.snd := by
-  simp only [relation_eq_iff, Relation.meets, compare_lt_iff_lt, compare_eq_iff_eq]
-  grind
-
-theorem relation_eq_overlaps :
-    i.relation j = .overlaps ↔ i.fst < j.fst ∧ j.fst < i.snd ∧ i.snd < j.snd := by
-  simp only [relation_eq_iff, Relation.overlaps, compare_lt_iff_lt, compare_gt_iff_gt]
-  grind
-
-theorem relation_eq_starts :
-    i.relation j = .starts ↔ i.fst = j.fst ∧ i.fst < i.snd ∧ i.snd < j.snd := by
-  have := j.fst_le_snd
-  simp only [relation_eq_iff, Relation.starts, compare_lt_iff_lt, compare_gt_iff_gt,
-    compare_eq_iff_eq]
-  grind
-
-theorem relation_eq_during :
-    i.relation j = .during ↔ j.fst < i.fst ∧ i.fst < i.snd ∧ i.snd < j.snd := by
-  simp only [relation_eq_iff, Relation.during, compare_lt_iff_lt, compare_gt_iff_gt]
-  grind
-
-theorem relation_eq_finishes :
-    i.relation j = .finishes ↔ j.fst < i.fst ∧ i.fst < i.snd ∧ i.snd = j.snd := by
-  simp only [relation_eq_iff, Relation.finishes, compare_lt_iff_lt, compare_gt_iff_gt,
-    compare_eq_iff_eq]
-  grind
-
-theorem relation_eq_equal :
-    i.relation j = .equal ↔ i.fst = j.fst ∧ i.fst < i.snd ∧ i.snd = j.snd := by
-  simp only [relation_eq_iff, Relation.equal, compare_lt_iff_lt, compare_gt_iff_gt,
-    compare_eq_iff_eq]
-  grind
-
-end LinearOrder
 
 /-! ### Partial isomorphisms
 
