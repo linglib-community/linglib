@@ -10,7 +10,6 @@ module
 public import Linglib.Core.Algebra.Group.Aperiodic
 public import Linglib.Core.Algebra.Group.LocallyTrivial
 public import Linglib.Core.Algebra.Group.Subquotient
-public import Linglib.Core.GroupTheory.Congruence.Basic
 public import Linglib.Core.GroupTheory.Congruence.Hom
 public import Mathlib.Algebra.Group.Pi.Lemmas
 public import Mathlib.Algebra.Group.Prod
@@ -153,10 +152,9 @@ theorem mem_quotient_ker {M N : Type u} [Monoid M] [Monoid N] (f : M →* N) (h 
 
 /-- The quotient by the meet of two congruences is a member when both quotients are. -/
 theorem mem_quotient_inf {M : Type u} [Monoid M] {c d : Con M} (hc : V.mem c.Quotient)
-    (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient := by
-  have h : Con.ker (c.mk'.prod d.mk') ≤ c ⊓ d := by
-    rw [Con.ker_prod, Con.mk'_ker, Con.mk'_ker]
-  exact V.mem_quotient_of_le h (V.mem_quotient_ker _ (V.prod hc hd))
+    (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient :=
+  V.mem_quotient_of_le (fun _ _ h ↦ (Prod.ext_iff.1 h).imp c.eq.1 d.eq.1)
+    (V.mem_quotient_ker (c.mk'.prod d.mk') (V.prod hc hd))
 
 /-- The congruences of `M` whose quotient lies in `V` form a filter of the lattice of
 congruences. -/
@@ -340,10 +338,9 @@ theorem mem_quotient_ker {S T : Type u} [Semigroup S] [Semigroup T] (f : S →�
 
 /-- The quotient by the meet of two congruences is a member when both quotients are. -/
 theorem mem_quotient_inf {S : Type u} [Semigroup S] {c d : Con S} (hc : V.mem c.Quotient)
-    (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient := by
-  have h : Con.ker (c.mkMulHom.prod d.mkMulHom) ≤ c ⊓ d := by
-    rw [Con.ker_prodMulHom, Con.ker_mkMulHom_eq, Con.ker_mkMulHom_eq]
-  exact V.mem_quotient_of_le h (V.mem_quotient_ker _ (V.prod hc hd))
+    (hd : V.mem d.Quotient) : V.mem (c ⊓ d).Quotient :=
+  V.mem_quotient_of_le (fun _ _ h ↦ (Prod.ext_iff.1 h).imp c.eq.1 d.eq.1)
+    (V.mem_quotient_ker (c.mkMulHom.prod d.mkMulHom) (V.prod hc hd))
 
 /-- The congruences of `S` whose quotient lies in `V` form a filter of the lattice of
 congruences. -/
