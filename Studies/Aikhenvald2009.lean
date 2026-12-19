@@ -1,11 +1,10 @@
 module
 
 public import Mathlib.Data.Finset.Lattice.Basic
-public import Linglib.Data.Examples.Aikhenvald2008
 public import Linglib.Data.Examples.Aikhenvald2009
 public import Linglib.Data.Examples.Gloss
-public import Linglib.Languages.Manambu.Clause
 public import Linglib.Semantics.ClauseLinking
+public import Studies.Aikhenvald2008
 
 /-!
 # Aikhenvald (2009): The Semantics of Clause Linking in Manambu
@@ -26,8 +25,9 @@ unordered addition (`unorderedAddition_not_marked`).
 *-ta:y-kǝb*, which the chapter's summary table omits, is given the linking of *-kǝb*, whose
 same-subject form it is. The conditional reading of a completive clause arises when the focal
 clause is in the future, which is not modelled: a completive clause is predicted to allow all
-three readings, and only the readings an example is given are compared. The examples of the 2008
-grammar are those of its chapter on medial clauses.
+three readings, and only the readings an example is given are compared. The marker of each
+medial clause is read off the row, which marks the clause's predicate and names its marker. The
+examples of the 2008 grammar are those of its chapter on medial clauses.
 
 ## References
 
@@ -97,17 +97,28 @@ def linking₂₀₀₈ : Aikhenvald2008.Examples.Reading → Linking
   | .after => .relativeTime
   | .because => .cause
 
+/-- The language file entry of a marker that a row names. -/
+def Examples.Lexeme.entry : Examples.Lexeme → MedialMarker
+  | .ku => MedialMarker.ku
+  | .k => MedialMarker.k
+
+/-- The markers of a row's medial clauses, in order. -/
+def markers (x : Examples.Example) : List MedialMarker := (x.lexemes .medial).map (·.entry)
+
+-- the last word of each marked predicate ends in the morphs of its marker
+theorem morphs_suffix : ∀ x : Examples.Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
+    ∃ w ∈ (s.words x.datum).getLast?, l.entry.morphs.map (·.form.toList) <:+ w.morphs := by
+  decide
+
 /-- A completive clause has the readings 'after', 'because' and 'if' the chapter gives it, and
 with *napa-* only 'after': (10), (11), (12). -/
-theorem readings {m : MedialMarker} (hm : m = ku ∨ m = k) :
-    ∀ e ∈ Examples.all, ∀ r, ∀ j ∈ Examples.reading e r,
-      (j = .acceptable ↔ linking r ∈ predicted e m) := by
-  rcases hm with rfl | rfl <;> decide
+theorem readings : ∀ x : Examples.Example, ∀ m ∈ markers x, ∀ r, ∀ j ∈ x.reading r,
+    (j = .acceptable ↔ linking r ∈ predicted x.datum m) := by
+  decide
 
 /-- So do the grammar's completive clauses, (18.17) and (18.53). -/
-theorem readings₂₀₀₈ {m : MedialMarker} (hm : m = ku ∨ m = k) :
-    ∀ e ∈ Aikhenvald2008.Examples.all, ∀ r, ∀ j ∈ Aikhenvald2008.Examples.reading e r,
-      (j = .acceptable ↔ linking₂₀₀₈ r ∈ predicted e m) := by
-  rcases hm with rfl | rfl <;> decide
+theorem readings₂₀₀₈ : ∀ x : Aikhenvald2008.Examples.Example, ∀ m ∈ Aikhenvald2008.markers x,
+    ∀ r, ∀ j ∈ x.reading r, (j = .acceptable ↔ linking₂₀₀₈ r ∈ predicted x.datum m) := by
+  decide
 
 end Aikhenvald2009

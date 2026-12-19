@@ -207,13 +207,14 @@ def denote (τ : E → NonemptyInterval T) (C : PointAlgebra) (a : AspectHead) (
     (P : W → E → Prop) (g : ℕ → T) (w : W) : Prop :=
   (tense C n g w).Dom ∧ a.denote τ (P w) (.pure (g n))
 
-theorem denote_iff_holdsAlong (C : PointAlgebra) (a : AspectHead) (n : ℕ)
+-- the reference time stands to the utterance time as the tense says, and the event to it as
+-- the aspect says
+theorem denote_iff_relation (C : PointAlgebra) (a : AspectHead) (n : ℕ)
     (P : W → E → Prop) (g : ℕ → T) (w : W) :
     denote τ C a n P g w ↔ ∃ e : E, P w e ∧
-      IntervalAlgebra.HoldsAlong [IntervalAlgebra.pure C, a.cell] (.pure (g 0)) [.pure (g n),
-        τ e] := by
-  simp only [IntervalAlgebra.HoldsAlong, and_true, IntervalAlgebra.mem_toSetRel,
-    IntervalAlgebra.relation_mem_pure]
+      (NonemptyInterval.pure (g n)).relation (.pure (g 0)) ∈ IntervalAlgebra.pure C ∧
+        (τ e).relation (.pure (g n)) ∈ a.cell := by
+  simp only [IntervalAlgebra.relation_mem_pure]
   simp [denote, AspectHead.denote_iff, NonemptyInterval.IsPoint]
   exact ⟨fun ⟨hC, e, he, hP⟩ ↦ ⟨e, hP, hC, he⟩, fun ⟨e, hP, hC, he⟩ ↦ ⟨hC, e, he, hP⟩⟩
 

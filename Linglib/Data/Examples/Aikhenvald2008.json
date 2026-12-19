@@ -1,4 +1,10 @@
 {
+"index": {"type": "Example", "doc": "The examples of completive medial clauses of the grammar."},
+"spans": {"labels": {"type": "SpanLabel", "doc": "The labels of the spans the rows mark.",
+                     "levels": [{"name": "medial", "label": "medial", "doc": "the predicate of a medial clause, which bears the clause's marker"}]},
+          "lexemes": {"type": "Lexeme", "doc": "The markers of the rows' medial clauses.",
+                      "levels": [{"name": "ku", "label": "ku", "doc": "the same-subject completive *-ku*"},
+                                 {"name": "k", "label": "k", "doc": "the different-subject completive *-k*"}]}},
 "readings": {"lean": "reading", "type": "Reading",
              "doc": "The readings the grammar gives a completive medial clause.",
              "levels": [{"name": "after", "label": "after", "doc": "the event of the medial clause is over before the next"},
@@ -24,6 +30,7 @@
       {"name": "after", "judgment": "acceptable"},
       {"name": "because", "judgment": "acceptable"}
     ],
+    "spans": [{"start": 3, "length": 1, "label": "medial", "lexeme": "ku"}, {"start": 4, "length": 1, "label": "medial", "lexeme": "k"}],
     "paperFeatures": [],
     "comment": "Both medial clauses, kǝ-ku with the same-subject completive and kiya-dǝ-k with the different-subject completive, read 'after' or 'because'. The translation's coindexing subscripts (his_i son_j, he_j, he_i) are omitted; the source writes schwa, here U+01DD as in the Fragment.",
     "verified": "page-image"
@@ -49,6 +56,7 @@
       {"name": "after", "judgment": "acceptable"},
       {"name": "because", "judgment": "unacceptable"}
     ],
+    "spans": [{"start": 2, "length": 2, "label": "medial", "lexeme": "k"}, {"start": 4, "length": 2, "label": "medial", "lexeme": "ku"}],
     "paperFeatures": [],
     "comment": "Both medial clauses carry the completive auxiliary napa- after a verb in -n, the first with the different-subject and the second with the same-subject completive, and read 'after' but not 'because'; the source sets off the first complex predicate with slashes. The translation's coindexing subscripts (his_i son_j, he_i) are omitted; the source writes schwa, here U+01DD as in the Fragment.",
     "verified": "page-image"
