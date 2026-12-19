@@ -49,6 +49,20 @@ namespace ProbabilityTheory
 
 open Convexity
 
+/-! ### The beta distribution as the two-colour case -/
+
+theorem beta_add_nat_div_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (k l : ℕ) :
+    beta (a + k) (b + l) / beta a b = polyaUrnProb ![a, b] ![k, l] := by
+  have hΓ {x : ℝ} (hx : 0 < x) : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx).ne'
+  have h₁ := hΓ ha
+  have h₂ := hΓ hb
+  have h₃ := hΓ (add_pos ha hb)
+  have h₄ : Real.Gamma (a + b + ((k + l : ℕ) : ℝ)) ≠ 0 := hΓ (by positivity)
+  rw [polyaUrnProb_eq_prod_Gamma_div (by simp [Fin.forall_fin_two, ha, hb]), beta, beta]
+  simp only [Fin.prod_univ_two, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [show a + k + (b + l) = a + b + ((k + l : ℕ) : ℝ) by push_cast; ring]
+  field_simp
+
 /-! ### Stick-breaking on `Fin n` -/
 
 theorem measurable_fin_cons_one_sub_smul {n : ℕ} :
@@ -115,9 +129,9 @@ theorem lintegral_prod_pow_dirichletFin : ∀ {n : ℕ} {θ : Fin n → ℝ}, (�
             (g := fun q : Fin (n + 1) → ℝ ↦ ∏ i, ENNReal.ofReal (q i) ^ Fin.tail x i) (by fun_prop)
             (Measurable.aemeasurable (by fun_prop))
       _ = ENNReal.ofReal (polyaUrnProb θ x) := by
-          rw [hB, lintegral_prod_pow_dirichletFin (θ := Fin.tail θ) (fun i ↦ hθ i.succ),
-            ← ENNReal.ofReal_mul (div_pos (mul_pos (ascPochhammer_pos _ _ (hθ 0))
-              (ascPochhammer_pos _ _ hR)) (ascPochhammer_pos _ _ (add_pos (hθ 0) hR))).le,
+          rw [hB, beta_add_nat_div_beta (hθ 0) hR,
+            lintegral_prod_pow_dirichletFin (θ := Fin.tail θ) (fun i ↦ hθ i.succ),
+            ← ENNReal.ofReal_mul (polyaUrnProb_pos (by simp [Fin.forall_fin_two, hθ 0, hR]) _).le,
             polyaUrnProb_eq_mul_tail hθ]
 
 theorem ae_exists_weights_eq_dirichletFin : ∀ {n : ℕ} (θ : Fin n → ℝ), n ≠ 0 →

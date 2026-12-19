@@ -5,9 +5,10 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
 public import Linglib.Core.Data.Nat.Choose.Multinomial
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
@@ -111,16 +112,15 @@ theorem polyaUrnProb_pos (hθ : ∀ i, 0 < θ i) (x : α → ℕ) : 0 < polyaUrn
 colours are drawn from their own urn. -/
 theorem polyaUrnProb_eq_mul_tail {n : ℕ} {θ : Fin (n + 2) → ℝ} (hθ : ∀ i, 0 < θ i)
     (x : Fin (n + 2) → ℕ) :
-    polyaUrnProb θ x = (ascPochhammer ℝ (x 0)).eval (θ 0) *
-        (ascPochhammer ℝ (∑ i : Fin (n + 1), x i.succ)).eval (∑ i : Fin (n + 1), θ i.succ) /
-        (ascPochhammer ℝ (x 0 + ∑ i : Fin (n + 1), x i.succ)).eval
-          (θ 0 + ∑ i : Fin (n + 1), θ i.succ) *
-      polyaUrnProb (Fin.tail θ) (Fin.tail x) := by
+    polyaUrnProb θ x = polyaUrnProb ![θ 0, ∑ i : Fin (n + 1), θ i.succ]
+        ![x 0, ∑ i : Fin (n + 1), x i.succ] * polyaUrnProb (Fin.tail θ) (Fin.tail x) := by
   have hR : 0 < ∑ i : Fin (n + 1), θ i.succ := sum_pos (fun i _ ↦ hθ _) univ_nonempty
   have h₁ := (ascPochhammer_pos (∑ i : Fin (n + 1), x i.succ) _ hR).ne'
   have h₂ := (ascPochhammer_pos (x 0 + ∑ i : Fin (n + 1), x i.succ) _ (add_pos (hθ 0) hR)).ne'
-  rw [polyaUrnProb, polyaUrnProb, Fin.prod_univ_succ, Fin.sum_univ_succ x, Fin.sum_univ_succ θ]
-  simp only [Fin.tail]
+  rw [polyaUrnProb, polyaUrnProb, polyaUrnProb, Fin.prod_univ_succ, Fin.sum_univ_succ x,
+    Fin.sum_univ_succ θ]
+  simp only [Fin.tail, Fin.prod_univ_two, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
   field_simp
 
 /-- The probability of a sequence with counts `x` in Gamma functions: each rising factorial
@@ -128,11 +128,15 @@ theorem polyaUrnProb_eq_mul_tail {n : ℕ} {θ : Fin (n + 2) → ℝ} (hθ : ∀
 theorem polyaUrnProb_eq_prod_Gamma_div [Nonempty α] (hθ : ∀ c, 0 < θ c) (x : α → ℕ) :
     polyaUrnProb θ x = (∏ c, Real.Gamma (θ c + x c) / Real.Gamma (θ c)) /
       (Real.Gamma (∑ c, θ c + (∑ c, x c : ℕ)) / Real.Gamma (∑ c, θ c)) := by
-  have hne {a : ℝ} (ha : 0 < a) (k : ℕ) : a ≠ -k := ((neg_nonpos.2 k.cast_nonneg).trans_lt ha).ne'
-  rw [polyaUrnProb, Real.Gamma_add_nat_div_Gamma_eq _
-    (hne (sum_pos (fun c _ ↦ hθ c) univ_nonempty))]
-  exact congrArg (· / _) (prod_congr rfl fun c _ ↦
-    (Real.Gamma_add_nat_div_Gamma_eq _ (hne (hθ c))).symm)
+  have h {a : ℝ} (ha : 0 < a) (m : ℕ) :
+      (ascPochhammer ℝ m).eval a = Real.Gamma (a + m) / Real.Gamma a := by
+    induction m with
+    | zero => simp [(Real.Gamma_pos_of_pos ha).ne']
+    | succ m ih =>
+      rw [Nat.cast_succ, ← add_assoc, Real.Gamma_add_one (by positivity), ascPochhammer_succ_eval,
+        ih]
+      ring
+  simp only [polyaUrnProb, h (hθ _), h (sum_pos (fun c _ ↦ hθ c) univ_nonempty)]
 
 end Prob
 

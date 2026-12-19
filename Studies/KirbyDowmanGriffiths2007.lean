@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
 public import Linglib.Core.Probability.Combinatorics.PolyaUrn
 public import Linglib.Core.Probability.Combinatorics.PolyaUrnProcess
 public import Linglib.Core.Probability.Distributions.Dirichlet
