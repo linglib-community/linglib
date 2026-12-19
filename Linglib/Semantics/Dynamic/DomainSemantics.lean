@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.DomainSemantics
 public import Linglib.Semantics.Dynamic.Update.ContextChange
+public import Linglib.Semantics.Dynamic.Update.Consequence
 
 /-!
 # Updates of domain semantics

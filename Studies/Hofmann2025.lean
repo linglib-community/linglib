@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Examples.Hofmann2025
 public import Linglib.Semantics.Dynamic.Update.ContextChange
 public import Linglib.Semantics.Dynamic.ICDRT
+public import Linglib.Semantics.Dynamic.Update.Antidomain
 public import Linglib.Semantics.Dynamic.RegisterStructure.Basic
 
 /-!
@@ -14,7 +15,9 @@ Over an arbitrary model this derives that a negated antecedent leaves a veridica
 consistent commitments, that double negation and the bathroom disjunction have the weak reading,
 that interlocutors who disagree stay consistent, and that a hypothetical anaphor can have a
 counterfactual antecedent. A doubly negated antecedent is asserted by the update of the antecedent
-itself. The paper's figures and tables are instances on its models.
+itself. The negation of an existential changes the assignment, so it is not a test, whereas the
+negation of dynamic predicate logic is one. The paper's figures and tables are instances on its
+models.
 
 ## Implementation notes
 
@@ -53,6 +56,7 @@ itself. The paper's figures and tables are instances on its models.
 * [muskens-1996]
 * [stone-1999]
 * [brasoveanu-2007]
+* [groenendijk-stokhof-1991]
 * [brasoveanu-2010]
 * [krahmer-muskens-1995]
 * [roberts-1989]
@@ -194,6 +198,30 @@ theorem acceptable_iff_nonempty {D : Set W → Prop} (hD : ∀ dc, D dc ↔ dc �
 theorem isGreatest_of_forall_iff {D : Set W → Prop} (hD : ∀ dc, D dc ↔ dc ⊆ A) :
     IsGreatest {dc | D dc} A :=
   (Set.ext hD : {dc | D dc} = Set.Iic A) ▸ isGreatest_Iic
+
+/-! ### Negation and tests -/
+
+section Antidomain
+
+open AntidomainMonoid
+open scoped DynamicSemantics.Update
+
+-- where its restrictor is witnessed, the negation of an existential changes the assignment
+theorem not_isTest_not_dec (hR : (witnessed R).Nonempty) (hdc : dc ⊆ (witnessed R)ᶜ) :
+    ¬ Update.IsTest ((existential R v).not.dec dc) := fun h ↦ by
+  obtain ⟨e, he, -⟩ := exists_isWitness_sat_eq R ⊤
+  have hg : nullAssignment = nullAssignment[v ↦ e] :=
+    h.eq (introduces_existential.not.mem_dec.mpr ⟨hdc, e, he, rfl⟩)
+  have hd : (∅ : Set W) = e.Dom := by
+    simpa [nullAssignment, PFun.Dom] using congrArg (fun k ↦ (k v).Dom) hg
+  exact hR.ne_empty (he.eq_dom.trans hd.symm)
+
+-- the negation of dynamic predicate logic is a test, so it is the negation of no update here
+theorem not_dec_ne_antidomain (hR : (witnessed R).Nonempty) (hdc : dc ⊆ (witnessed R)ᶜ)
+    (D : Update (ℕ → (W →. E))) : (existential R v).not.dec dc ≠ ∼D :=
+  fun h ↦ not_isTest_not_dec hR hdc (h ▸ Update.isTest_antidomain D)
+
+end Antidomain
 
 /-! ### The discourses -/
 
