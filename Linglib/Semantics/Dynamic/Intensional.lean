@@ -27,17 +27,19 @@ under any number of negations that update is Muskens's box `[v | C]`, with `C` t
 
 ## Main results
 
-* `DynamicSemantics.Intensional.Clause.not_not`: a doubly negated clause is its prejacent maximized.
-* `DynamicSemantics.Intensional.Clause.dec_not_empty`: negation keeps the update of its prejacent.
-* `DynamicSemantics.Intensional.Clause.HasTruthSet.dec_eq`: an assertion tests that the commitments
-  entail the truth set, then updates the assignment.
-* `DynamicSemantics.Intensional.Clause.HasTruthSet.connective_iff`: a connective over clauses with
-  truth sets has one iff the contexts it computes from the outputs of its first operand have a
-  greatest element.
-* `DynamicSemantics.Intensional.Clause.Introduces.dec_eq`: asserted under commitments that entail
-  its truth set, *there is an `R`* under any number of negations is a box.
-* `DynamicSemantics.Intensional.Clause.Introduces.mem_comp`: an antecedent followed by any update
-  runs that update from a witness for its dref.
+* `DynamicSemantics.Intensional.DynamicProposition.not_not`: a doubly negated clause is its
+  prejacent maximized.
+* `DynamicSemantics.Intensional.DynamicProposition.dec_not_empty`: negation keeps the update of its
+  prejacent.
+* `DynamicSemantics.Intensional.DynamicProposition.HasTruthSet.dec_eq`: an assertion tests that the
+  commitments entail the truth set, then updates the assignment.
+* `DynamicSemantics.Intensional.DynamicProposition.HasTruthSet.connective_iff`: a connective over
+  clauses with truth sets has one iff the contexts it computes from the outputs of its first operand
+  have a greatest element.
+* `DynamicSemantics.Intensional.DynamicProposition.Introduces.dec_eq`: asserted under commitments
+  that entail its truth set, *there is an `R`* under any number of negations is a box.
+* `DynamicSemantics.Intensional.DynamicProposition.Introduces.mem_comp`: an antecedent followed by
+  any update runs that update from a witness for its dref.
 
 ## Implementation notes
 
@@ -160,74 +162,79 @@ variable {W E : Type u} {g h : ℕ → (W →. E)} {s dc dc' A : Set W} {R S : E
 
 /-- A clause, of type `wt`, computes its local context: from an input assignment, the pairs of a
 context in which it holds and an output assignment. -/
-abbrev Clause (W E : Type u) := StateT ((ℕ → (W →. E))) Set (Set W)
+abbrev DynamicProposition (W E : Type u) := StateT ((ℕ → (W →. E))) Set (Set W)
 
-namespace Clause
+namespace DynamicProposition
 
 /-- Any context that entails `c`, with no change of assignment. -/
-def within (c : Set W) : Clause W E := StateT.lift (Set.Iic c)
+def within (c : Set W) : DynamicProposition W E := StateT.lift (Set.Iic c)
 
 /-- A predicate holds of a dref in a context where the dref's referent satisfies it. This is the
 entry of a common noun or intransitive verb ([hofmann-2025] App. C (15)), and of *it is `S`* at
 the pronoun's index (App. C (17)). -/
-def predicate (R : E → W → Prop) (v : ℕ) : Clause W E :=
+def predicate (R : E → W → Prop) (v : ℕ) : DynamicProposition W E :=
   (do within (sat R ((← get) v)) : StateT _ Set _)
 
 /-- The indefinite introduces its dref with a referent at exactly the worlds of the context, in
 which its restrictor and its scope hold ([hofmann-2025] App. C (16)). -/
-def indefinite (v : ℕ) (P P' : ℕ → Clause W E) : Clause W E :=
+def indefinite (v : ℕ) (P P' : ℕ → DynamicProposition W E) : DynamicProposition W E :=
   .mk fun g ↦ {(s, h) | ∃ e k, s = e.Dom ∧ (s, k) ∈ (P v).run g[v ↦ e] ∧ (s, h) ∈ (P' v).run k}
 
 /-- A proper name introduces a dref equal to its constant ([hofmann-2025] App. C (14)). -/
-def properName (a : E) (v : ℕ) (P : ℕ → Clause W E) : Clause W E :=
+def properName (a : E) (v : ℕ) (P : ℕ → DynamicProposition W E) : DynamicProposition W E :=
   (do modify fun g ↦ g[v ↦ PFun.lift fun _ ↦ a]; P v : StateT _ Set _)
 
 /-- *There is an `R`* ([hofmann-2025] (24)) is the indefinite with a vacuous scope (fn. 8). -/
-def existential (R : E → W → Prop) (v : ℕ) : Clause W E :=
+def existential (R : E → W → Prop) (v : ℕ) : DynamicProposition W E :=
   indefinite v (predicate R) fun _ ↦ within Set.univ
 
 /-- Maximization keeps the runs whose context is maximal among the contexts of the clause. -/
-def maximal (P : Clause W E) : Clause W E :=
+def maximal (P : DynamicProposition W E) : DynamicProposition W E :=
   .mk fun g ↦ {(s, h) | (s, h) ∈ P.run g ∧ Maximal (· ∈ SetRel.dom (P.run g)) s}
 
 /-- Negation returns the complement of the prejacent's context ([hofmann-2025] App. C (18a)). -/
-def not (P : Clause W E) : Clause W E := (compl <$> P.maximal : StateT _ Set _)
+protected def not (P : DynamicProposition W E) : DynamicProposition W E :=
+  (compl <$> P.maximal : StateT _ Set _)
 
 /-- A binary connective relates its context to those of its operands by the static function `f`
 ([hofmann-2025] App. C (18b), (18c)). -/
-def connective (f : Set W → Set W → Set W) (P Q : Clause W E) : Clause W E :=
+def connective (f : Set W → Set W → Set W) (P Q : DynamicProposition W E) :
+    DynamicProposition W E :=
   (f <$> P.maximal <*> Q.maximal : StateT _ Set _)
 
 /-- Disjunction's context is the union of the contexts of its disjuncts (App. C (18b)). -/
-abbrev or (P Q : Clause W E) : Clause W E := connective (· ∪ ·) P Q
+protected abbrev or (P Q : DynamicProposition W E) : DynamicProposition W E :=
+  connective (· ∪ ·) P Q
 
 /-- The conditional's context is the union of the antecedent's complement and the consequent's
 context (App. C (18c)). -/
-abbrev ifThen (P Q : Clause W E) : Clause W E := connective (fun s t ↦ sᶜ ∪ t) P Q
+abbrev ifThen (P Q : DynamicProposition W E) : DynamicProposition W E :=
+  connective (fun s t ↦ sᶜ ∪ t) P Q
 
 /-- An attitude verb holds where the subject's doxastic state entails its complement's context
 ([hofmann-2025] App. C (18e), fn. 14). -/
-def believed (dox : E → W → Set W) (P : Clause W E) (v : ℕ) : Clause W E :=
+def believed (dox : E → W → Set W) (P : DynamicProposition W E) (v : ℕ) : DynamicProposition W E :=
   (do let g ← get; let t ← P.maximal; within (sat (fun a w ↦ dox a w ⊆ t) (g v)) : StateT _ Set _)
 
 /-- A veridical attitude's context, moreover, entails its complement's ([hofmann-2025] §2.4). -/
-def knows (dox : E → W → Set W) (P : Clause W E) (v : ℕ) : Clause W E :=
+def knows (dox : E → W → Set W) (P : DynamicProposition W E) (v : ℕ) : DynamicProposition W E :=
   (do let g ← get; let t ← P.maximal; within (t ∩ sat (fun a w ↦ dox a w ⊆ t) (g v)) :
     StateT _ Set _)
 
 /-- The declarative takes the maximal context of the clause, which the speaker's commitments `dc`
 entail ([hofmann-2025] (20a), App. C (19)). -/
-def dec (P : Clause W E) (dc : Set W) : Update ((ℕ → (W →. E))) :=
+def dec (P : DynamicProposition W E) (dc : Set W) : Update ((ℕ → (W →. E))) :=
   {(g, h) | ∃ s, (s, h) ∈ P.maximal.run g ∧ dc ⊆ s}
 
 /-- A clause has truth set `T` if `T` is its greatest context. -/
-def HasTruthSet (P : Clause W E) (T : (ℕ → (W →. E)) → Set W) : Prop :=
+def HasTruthSet (P : DynamicProposition W E) (T : (ℕ → (W →. E)) → Set W) : Prop :=
   ∀ g, IsGreatest (SetRel.dom (P.run g)) (T g)
 
 /-- A clause introduces `v` as an `R` with truth set `A` if `A` is its greatest context whatever
 the input and it updates the assignment as the box `[v | C]` does, where `C` is the condition that
 `v` is a witness of `R`. -/
-structure Introduces (P : Clause W E) (R : E → W → Prop) (v : ℕ) (A : Set W) : Prop where
+structure Introduces (P : DynamicProposition W E) (R : E → W → Prop) (v : ℕ) (A : Set W) :
+    Prop where
   /-- The clause's greatest context is `A`. -/
   hasTruthSet : P.HasTruthSet fun _ ↦ A
   /-- Asserted under no commitments, the clause gives `v` a witness of `R`. -/
@@ -235,20 +242,20 @@ structure Introduces (P : Clause W E) (R : E → W → Prop) (v : ℕ) (A : Set 
 
 /-! ### Runs of the operators -/
 
-variable {P Q : Clause W E} {T : (ℕ → (W →. E)) → Set W} {f : Set W → Set W → Set W}
+variable {P Q : DynamicProposition W E} {T : (ℕ → (W →. E)) → Set W} {f : Set W → Set W → Set W}
 
 @[simp] theorem mem_within {c : Set W} :
-    (s, h) ∈ (within c : Clause W E).run g ↔ s ⊆ c ∧ h = g := by
+    (s, h) ∈ (within c : DynamicProposition W E).run g ↔ s ⊆ c ∧ h = g := by
   simp [within, StateT.run_lift, eq_comm]
 
 theorem mem_predicate : (s, h) ∈ (predicate R v).run g ↔ s ⊆ sat R (g v) ∧ h = g := by
   simp [predicate]
 
-theorem mem_indefinite {P P' : ℕ → Clause W E} :
+theorem mem_indefinite {P P' : ℕ → DynamicProposition W E} :
     (s, h) ∈ (indefinite v P P').run g ↔
       ∃ e k, s = e.Dom ∧ (s, k) ∈ (P v).run g[v ↦ e] ∧ (s, h) ∈ (P' v).run k := Iff.rfl
 
-@[simp] theorem run_properName (a : E) (v : ℕ) (P : ℕ → Clause W E) (g : ℕ → (W →. E)) :
+@[simp] theorem run_properName (a : E) (v : ℕ) (P : ℕ → DynamicProposition W E) (g : ℕ → (W →. E)) :
     (properName a v P).run g = (P v).run g[v ↦ PFun.lift fun _ ↦ a] := by
   simp [properName]
 
@@ -258,7 +265,7 @@ theorem mem_existential :
   grind
 
 theorem mem_not : (s, h) ∈ P.not.run g ↔ (sᶜ, h) ∈ P.maximal.run g := by
-  simp only [Clause.not, StateT.run_map, Set.fmap_eq_image, Set.mem_image, Prod.exists,
+  simp only [DynamicProposition.not, StateT.run_map, Set.fmap_eq_image, Set.mem_image, Prod.exists,
     Prod.mk.injEq]
   exact ⟨by rintro ⟨t, k, hk, rfl, rfl⟩; simpa using hk, fun hk ↦ ⟨_, _, hk, compl_compl s, rfl⟩⟩
 
@@ -279,29 +286,31 @@ theorem mem_knows : (s, h) ∈ (P.knows dox v).run g ↔
 
 theorem mem_dec : g ~[P.dec dc] h ↔ ∃ s, (s, h) ∈ P.maximal.run g ∧ dc ⊆ s := Iff.rfl
 
-theorem dec_anti (P : Clause W E) : Antitone P.dec :=
+theorem dec_anti (P : DynamicProposition W E) : Antitone P.dec :=
   fun _ _ hdc _ ⟨s, hs, h⟩ ↦ ⟨s, hs, hdc.trans h⟩
 
 /-! ### Maximization and negation -/
 
-@[simp] theorem maximal_maximal (P : Clause W E) : P.maximal.maximal = P.maximal :=
+@[simp] theorem maximal_maximal (P : DynamicProposition W E) : P.maximal.maximal = P.maximal :=
   StateT.ext fun _ ↦ Set.ext fun _ ↦ ⟨And.left, fun hs ↦ ⟨hs, ⟨_, hs⟩, fun _ ⟨_, hk⟩ hst ↦
     hs.2.2 ⟨_, hk.1⟩ hst⟩⟩
 
-@[simp] theorem maximal_not (P : Clause W E) : P.not.maximal = P.not :=
+@[simp] theorem maximal_not (P : DynamicProposition W E) : P.not.maximal = P.not :=
   StateT.ext fun _ ↦ Set.ext fun _ ↦ ⟨And.left, fun hs ↦ ⟨hs, ⟨_, hs⟩, fun _ ⟨_, hk⟩ hst ↦
     compl_le_compl_iff_le.1 <|
       (mem_not.1 hk).2.2 ⟨_, (mem_not.1 hs).1⟩ (compl_le_compl hst)⟩⟩
 
 /-- A doubly negated clause is its prejacent maximized. -/
-theorem not_not (P : Clause W E) : P.not.not = P.maximal :=
+protected theorem not_not (P : DynamicProposition W E) : P.not.not = P.maximal :=
   StateT.ext fun _ ↦ Set.ext fun ⟨_, _⟩ ↦ by simp only [mem_not, maximal_not, compl_compl]
 
-@[simp] theorem dec_maximal (P : Clause W E) (dc : Set W) : P.maximal.dec dc = P.dec dc := by
+@[simp] theorem dec_maximal (P : DynamicProposition W E) (dc : Set W) :
+    P.maximal.dec dc = P.dec dc := by
   rw [dec, maximal_maximal, dec]
 
-@[simp] theorem dec_not_not (P : Clause W E) (dc : Set W) : P.not.not.dec dc = P.dec dc := by
-  rw [not_not, dec_maximal]
+@[simp] theorem dec_not_not (P : DynamicProposition W E) (dc : Set W) :
+    P.not.not.dec dc = P.dec dc := by
+  rw [DynamicProposition.not_not, dec_maximal]
 
 /-! ### Truth sets -/
 
@@ -309,12 +318,12 @@ namespace HasTruthSet
 
 theorem mem_maximal (hP : P.HasTruthSet T) :
     (s, h) ∈ P.maximal.run g ↔ s = T g ∧ (T g, h) ∈ P.run g := by
-  simp only [Clause.maximal, StateT.run_mk, Set.mem_ofPred_eq, (hP g).maximal_iff]
+  simp only [DynamicProposition.maximal, StateT.run_mk, Set.mem_ofPred_eq, (hP g).maximal_iff]
   grind
 
 theorem mem_dec (hP : P.HasTruthSet T) :
     g ~[P.dec dc] h ↔ dc ⊆ T g ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.mem_dec, hP.mem_maximal, and_comm]
+  simp [DynamicProposition.mem_dec, hP.mem_maximal, and_comm]
 
 theorem mem_dom_dec (hP : P.HasTruthSet T) :
     g ∈ (P.dec dc).dom ↔ dc ⊆ T g := by
@@ -328,7 +337,7 @@ theorem dec_eq (hP : P.HasTruthSet T) : P.dec dc = test {g | dc ⊆ T g} ○ P.d
 
 theorem mem_not (hP : P.HasTruthSet T) :
     (s, h) ∈ P.not.run g ↔ s = (T g)ᶜ ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.not, hP.mem_maximal, and_comm, eq_comm]
+  simp [DynamicProposition.not, hP.mem_maximal, and_comm, eq_comm]
 
 protected theorem not (hP : P.HasTruthSet T) : P.not.HasTruthSet fun g ↦ (T g)ᶜ := fun g ↦
   let ⟨k, hk⟩ := (hP g).1
@@ -337,7 +346,7 @@ protected theorem not (hP : P.HasTruthSet T) : P.not.HasTruthSet fun g ↦ (T g)
 theorem mem_believed (hP : P.HasTruthSet T) :
     (s, h) ∈ (P.believed dox v).run g ↔
       s ⊆ sat (fun a w ↦ dox a w ⊆ T g) (g v) ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.mem_believed, hP.mem_maximal, and_comm]
+  simp [DynamicProposition.mem_believed, hP.mem_maximal, and_comm]
 
 protected theorem believed (hP : P.HasTruthSet T) :
     (P.believed dox v).HasTruthSet fun g ↦ sat (fun a w ↦ dox a w ⊆ T g) (g v) := fun g ↦
@@ -347,7 +356,7 @@ protected theorem believed (hP : P.HasTruthSet T) :
 theorem mem_knows (hP : P.HasTruthSet T) :
     (s, h) ∈ (P.knows dox v).run g ↔
       s ⊆ T g ∩ sat (fun a w ↦ dox a w ⊆ T g) (g v) ∧ (T g, h) ∈ P.run g := by
-  simp [Clause.mem_knows, hP.mem_maximal, and_comm]
+  simp [DynamicProposition.mem_knows, hP.mem_maximal, and_comm]
 
 protected theorem knows (hP : P.HasTruthSet T) :
     (P.knows dox v).HasTruthSet fun g ↦ T g ∩ sat (fun a w ↦ dox a w ⊆ T g) (g v) := fun g ↦
@@ -358,7 +367,7 @@ theorem mem_connective {T' : (ℕ → (W →. E)) → Set W} (hP : P.HasTruthSet
     (hQ : Q.HasTruthSet T') :
     (s, h) ∈ (connective f P Q).run g ↔
       ∃ k, (T g, k) ∈ P.run g ∧ (T' k, h) ∈ Q.run k ∧ s = f (T g) (T' k) := by
-  simp only [Clause.mem_connective, hP.mem_maximal, hQ.mem_maximal]
+  simp only [DynamicProposition.mem_connective, hP.mem_maximal, hQ.mem_maximal]
   grind
 
 /-- A connective over clauses with truth sets has a truth set iff the contexts it computes from
@@ -379,7 +388,7 @@ theorem connective_iff {T' U : (ℕ → (W →. E)) → Set W} (hP : P.HasTruthS
       exact ⟨h, (hP.mem_connective hQ).2 ⟨k, hk, hh, rfl⟩⟩
   rw [this]
 
-protected theorem properName {P : ℕ → Clause W E} (hP : (P v).HasTruthSet T) :
+protected theorem properName {P : ℕ → DynamicProposition W E} (hP : (P v).HasTruthSet T) :
     (properName a v P).HasTruthSet fun g ↦ T g[v ↦ PFun.lift fun _ ↦ a] :=
   fun g ↦ (run_properName a v P g).symm ▸ hP _
 
@@ -399,7 +408,7 @@ theorem hasTruthSet_existential : (existential R v).HasTruthSet fun _ ↦ witnes
 /-! ### Flat update -/
 
 /-- Flat update: negation keeps the update of its prejacent. -/
-theorem dec_not_empty (P : Clause W E) : P.not.dec ∅ = P.dec ∅ := by
+theorem dec_not_empty (P : DynamicProposition W E) : P.not.dec ∅ = P.dec ∅ := by
   ext ⟨g, h⟩
   simp only [mem_dec, Set.empty_subset, and_true, maximal_not, mem_not]
   exact ⟨fun ⟨s, hs⟩ ↦ ⟨_, hs⟩, fun ⟨s, hs⟩ ↦ ⟨sᶜ, by simpa using hs⟩⟩
@@ -415,7 +424,7 @@ theorem HasTruthSet.dec_believed_empty (hP : P.HasTruthSet T) :
   ext ⟨g, h⟩
   simp [hP.believed.mem_dec, hP.mem_dec, hP.mem_believed]
 
-theorem dec_connective_empty_subset (f : Set W → Set W → Set W) (P Q : Clause W E) :
+theorem dec_connective_empty_subset (f : Set W → Set W → Set W) (P Q : DynamicProposition W E) :
     (connective f P Q).dec ∅ ⊆ P.dec ∅ ○ Q.dec ∅ := by
   rintro ⟨g, h⟩ ⟨s, hs, -⟩
   obtain ⟨t, k, hP, u, hQ, -⟩ := mem_connective.1 hs.1
@@ -475,7 +484,7 @@ theorem mem_dom_comp_predicate (hP : P.Introduces R v A) :
 /-! ### Connectives over an antecedent -/
 
 theorem mem_connective (hP : P.Introduces R v A) (hQ : Q.HasTruthSet T) :
-    (s, h) ∈ (Clause.connective f P Q).run g ↔ ∃ e, IsWitness R (witnessed R) e ∧
+    (s, h) ∈ (DynamicProposition.connective f P Q).run g ↔ ∃ e, IsWitness R (witnessed R) e ∧
       (T g[v ↦ e], h) ∈ Q.run g[v ↦ e] ∧ s = f A (T g[v ↦ e]) := by
   simp only [hP.hasTruthSet.mem_connective hQ, hP.mem_run]
   grind
@@ -486,7 +495,7 @@ for the antecedent's dref. -/
 theorem hasTruthSet_connective {U : (ℕ → (W →. E)) → Set W} (hP : P.Introduces R v A)
     (hQ : Q.HasTruthSet T) (hf : Monotone (f A))
     (hU : ∀ g, IsGreatest {s | ∃ e, IsWitness R (witnessed R) e ∧ s = T g[v ↦ e]} (U g)) :
-    (Clause.connective f P Q).HasTruthSet fun g ↦ f A (U g) := by
+    (DynamicProposition.connective f P Q).HasTruthSet fun g ↦ f A (U g) := by
   refine (hP.hasTruthSet.connective_iff hQ).2 fun g ↦ ?_
   convert hf.map_isGreatest (hU g) using 1
   ext s
@@ -494,12 +503,12 @@ theorem hasTruthSet_connective {U : (ℕ → (W →. E)) → Set W} (hP : P.Intr
   grind
 
 theorem mem_connective_predicate (hP : P.Introduces R v A) :
-    (s, h) ∈ (Clause.connective f P (predicate S v)).run g ↔
+    (s, h) ∈ (DynamicProposition.connective f P (predicate S v)).run g ↔
       ∃ e, IsWitness R (witnessed R) e ∧ s = f A (sat S e) ∧ h = g[v ↦ e] := by
   simp [hP.mem_connective hasTruthSet_predicate, mem_predicate, and_comm]
 
 theorem hasTruthSet_connective_predicate (hP : P.Introduces R v A) (hf : Monotone (f A)) :
-    (Clause.connective f P (predicate S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) :=
+    (connective f P (predicate S v)).HasTruthSet fun _ ↦ f A (witnessed (R ⊓ S)) :=
   hP.hasTruthSet_connective hasTruthSet_predicate hf fun _ ↦ by
     simpa using isGreatest_sat_isWitness R S
 
@@ -509,6 +518,6 @@ theorem hasTruthSet_or_predicate (hP : P.Introduces R v A) :
 
 end Introduces
 
-end Clause
+end DynamicProposition
 
 end DynamicSemantics.Intensional
