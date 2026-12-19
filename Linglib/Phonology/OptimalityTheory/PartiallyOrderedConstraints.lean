@@ -64,7 +64,7 @@ any probability measure on rankings, a partially ordered grammar's or stochastic
 candidates' probabilities sum to one. -/
 theorem sum_measure_setOf_language_eq_singleton (μ : Measure (Ranking.Enumeration ι n))
     [IsProbabilityMeasure μ]
-    (h_ne : (S.gen i).Nonempty) (h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i)) :
+    (h_ne : (S.gen i).Nonempty) (h_inj : Set.InjOn (S.marks i) (S.gen i)) :
     ∑ o ∈ S.gen i, μ {σ | S.language σ i = {o}} = 1 := by
   rw [← measure_biUnion_finset (f := fun o ↦ {σ | S.language σ i = {o}})
       (fun _ _ _ _ hne ↦ Set.disjoint_left.mpr fun _ h h' ↦
@@ -78,7 +78,7 @@ theorem sum_measure_setOf_language_eq_singleton (μ : Measure (Ranking.Enumerati
 /-- The linear extensions of a grammar are partitioned by the candidate they pick. -/
 theorem sum_card_filter_language_eq_singleton [DecidableEq Output] [DecidableRel r]
     (h_ne : (S.gen i).Nonempty)
-    (h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i)) :
+    (h_inj : Set.InjOn (S.marks i) (S.gen i)) :
     ∑ o ∈ S.gen i, #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o}} =
       #(Ranking.Enumeration.linearExtensions (n := n) r) := by
   classical
@@ -98,7 +98,7 @@ theorem card_filter_language_eq_singleton_binary_add [DecidableEq Output] [Decid
     #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o₁}} +
         #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o₂}} =
       #(Ranking.Enumeration.linearExtensions (n := n) r) := by
-  have h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i) := by
+  have h_inj : Set.InjOn (S.marks i) (S.gen i) := by
     intro o ho o' ho' hvv
     rw [h_two] at ho ho'
     simp only [coe_insert, Set.mem_insert_iff, coe_singleton, Set.mem_singleton_iff] at ho ho'
