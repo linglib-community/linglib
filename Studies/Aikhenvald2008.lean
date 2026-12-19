@@ -1,11 +1,10 @@
 module
 
-public import Mathlib.Algebra.Group.Idempotent
 public import Linglib.Data.Examples.Aikhenvald2008
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Manambu.Clause
-public import Linglib.Core.Order.Interval.Algebra.Composition
+public import Linglib.Core.Order.Interval.Algebra.Basic
 
 /-!
 # Aikhenvald (2008): The Manambu Language of East Sepik, Papua New Guinea
@@ -25,9 +24,9 @@ the same subject because *-ta:y* is the same-subject marker, and its element is 
 parts' and lies strictly below each: its time begins before the next clause's begins and ends
 within it.
 
-A chain of completive clauses presents its events one after another: the product of the chain's
-elements is precedence, so the first event precedes the final one. The markers of the grammar's
-two chains of completive clauses are read off the rows, and both chains read 'after'.
+A chain of completive clauses presents its events one after another: each event precedes every
+later one, since precedence is transitive. The markers of the grammar's two chains of completive
+clauses are read off the rows, and both chains read 'after'.
 
 ## Implementation notes
 
@@ -124,7 +123,10 @@ theorem timing_le_timing_n {m : MedialMarker} (h : timing m ≠ ⊤) : timing m 
   cases m
   case ku | k => exact IntervalAlgebra.precedes_le_endsNoLater.trans h₁
   case tay => exact h₂
-  case taka => exact IntervalAlgebra.meets_le_endsNoLater.trans h₁
+  case taka =>
+    exact (IntervalAlgebra.forall_toSetRel_subset_iff.1 fun _ _ ⟨j, _⟩ h ↦
+      IntervalAlgebra.relation_mem_endsNoLater.2
+        ((IntervalAlgebra.relation_mem_meets.1 h).trans_le j.fst_le_snd)).trans h₁
   case keb => exact asSoonAs_le_endsNoLater.trans h₁
   case taykeb => exact inf_le_left.trans h₂
   case n => exact le_rfl
@@ -156,23 +158,15 @@ theorem timing_taykeb_lt :
         timing keb := relation_mem_asSoonAs.2 (by decide)
     exact absurd (complex_marker_timing.1 (h ▸ h')).2.1 (by decide)
 
-theorem prod_timing_completive {ms : List MedialMarker} (hne : ms ≠ [])
-    (h : ∀ m ∈ ms, m = ku ∨ m = k) : (ms.map timing).prod = IntervalAlgebra.precedes := by
-  rw [List.prod_eq_pow_length _ IntervalAlgebra.precedes fun c hc ↦ by
-    obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hc
-    rcases h m hm with rfl | rfl <;> rfl]
-  exact IsIdempotentElem.pow_eq IntervalAlgebra.precedes_mul_precedes (by simpa using hne)
-
-/-- In a chain of completive clauses, each ending before the next begins, the first event precedes
-the final one: `ts` are the times of the medial clauses from the last back to the first, and `t`
-the time of the final clause. -/
-theorem completive_chain {T : Type*} [LinearOrder T] {ms : List MedialMarker} (hne : ms ≠ [])
-    (h : ∀ m ∈ ms, m = ku ∨ m = k) {t : NonemptyInterval T} {ts : List (NonemptyInterval T)}
-    (hts : IntervalAlgebra.HoldsAlong (ms.reverse.map timing) t ts) :
-    ((t :: ts).getLast (List.cons_ne_nil _ _)).Precedes t :=
-  IntervalAlgebra.mem_toSetRel_precedes.1 <|
-    prod_timing_completive (ms := ms.reverse) (by simpa using hne) (by simpa using h) ▸
-      hts.mem_toSetRel_prod
+/-- In a chain of completive clauses, each ending before the next begins, every event precedes
+every later one. -/
+theorem completive_chain {T : Type*} [LinearOrder T] {ts : List (NonemptyInterval T)}
+    (h : ts.IsChain fun i j ↦ ∃ m, (m = ku ∨ m = k) ∧ i.relation j ∈ timing m) :
+    ts.Pairwise NonemptyInterval.Precedes :=
+  have : Trans (NonemptyInterval.Precedes (α := T)) NonemptyInterval.Precedes
+      NonemptyInterval.Precedes := ⟨NonemptyInterval.precedes_trans⟩
+  (h.imp fun _ _ ⟨_, hm, hij⟩ ↦ by
+    rcases hm with rfl | rfl <;> exact IntervalAlgebra.relation_mem_precedes.1 hij).pairwise
 
 /-! ### The grammar's chains -/
 
@@ -189,11 +183,9 @@ theorem morphs_suffix : ∀ x : Examples.Example, ∀ s ∈ x.datum.spans, ∀ l
     ∃ w ∈ (s.words x.datum).getLast?, l.entry.morphs.map (·.form.toList) <:+ w.morphs := by
   decide
 
-/-- The grammar's chains of completive clauses read 'after', and the product of each chain is
-precedence: (18.17), (18.53). -/
+-- (18.17), (18.53): the chains read 'after', and each of their markers is a completive
 theorem after_iff (x : Examples.Example) :
-    x.reading .after = some .acceptable ↔
-      ((markers x).map timing).prod = IntervalAlgebra.precedes :=
-  iff_of_true (by decide +revert) (prod_timing_completive (by decide +revert) (by decide +revert))
+    x.reading .after = some .acceptable ↔ ∀ m ∈ markers x, m = ku ∨ m = k := by
+  decide +revert
 
 end Aikhenvald2008
