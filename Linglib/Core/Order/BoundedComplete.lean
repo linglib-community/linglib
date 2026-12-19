@@ -16,10 +16,10 @@ states joins their compatible points.
 
 ## Implementation notes
 
-Compatibility is `Compat`, mathlib's `BddAbove` at a pair, so it is pointwise on functions, and it is decidable there wherever it is on
-the values; `Compat` is an
-`abbrev`, so the `BddAbove` API applies. The unification of `a` and `b` is stated as `IsLUB {a, b}
-u`. In an `IsBoundedComplete` order joins of pairs reassociate (`IsLUB.pair_assoc`).
+Compatibility is `Compat`, mathlib's `BddAbove` at a pair, so it is pointwise on functions, and it
+is decidable there wherever it is on the values; `Compat` is an `abbrev`, so the `BddAbove` API
+applies. The unification of `a` and `b` is stated as `IsLUB {a, b} u`. In an `IsBoundedComplete`
+order joins of pairs reassociate (`IsLUB.pair_assoc`). Every join-semilattice is bounded complete.
 
 ## References
 
@@ -80,6 +80,10 @@ upper bound. -/
 class IsBoundedComplete (α : Type*) [Preorder α] : Prop where
   /-- A pair that is bounded above has a least upper bound. -/
   exists_isLUB_of_bddAbove : ∀ a b : α, BddAbove ({a, b} : Set α) → ∃ c, IsLUB {a, b} c
+
+instance (priority := 100) SemilatticeSup.toIsBoundedComplete {α : Type*} [SemilatticeSup α] :
+    IsBoundedComplete α :=
+  ⟨fun a b _ ↦ ⟨a ⊔ b, isLUB_pair⟩⟩
 
 /-- In a bounded-complete order, joins of pairs reassociate. If *r* is the join of *w* with the join
 of *p* and *q*, then *q* and *w* have a join, and *r* is the join of *p* with it. -/
