@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Probability.Distributions.Beta
 
 /-!
@@ -13,8 +12,8 @@ public import Mathlib.Probability.Distributions.Beta
 
 This file computes the mixed moments `∫ x ^ k (1 - x) ^ l` of the beta distribution with shape
 parameters `a` and `b`. Tilting the beta density by `x ^ k (1 - x) ^ l` gives the beta density
-with parameters `a + k` and `b + l` up to a constant, so the moment is a ratio of beta functions,
-and in rising factorials `(a)_k (b)_l / (a + b)_{k + l}`.
+with parameters `a + k` and `b + l` up to a constant, so the moment is the ratio of beta functions
+`Β(a + k, b + l) / Β(a, b)`.
 
 ## Main statements
 
@@ -46,32 +45,13 @@ theorem ae_mem_Ioo_betaMeasure (a b : ℝ) : ∀ᵐ x ∂betaMeasure a b, x ∈ 
   · exact betaPDF_eq_zero_of_nonpos h
   · exact betaPDF_eq_zero_of_one_le h
 
-/-- The ratio of beta functions in rising factorials. -/
-theorem beta_add_nat_div_beta (ha : 0 < a) (hb : 0 < b) (k l : ℕ) :
-    beta (a + k) (b + l) / beta a b =
-      (ascPochhammer ℝ k).eval a * (ascPochhammer ℝ l).eval b /
-        (ascPochhammer ℝ (k + l)).eval (a + b) := by
-  have hne {x : ℝ} (hx : 0 < x) (j : ℕ) : x ≠ -j := ((neg_nonpos.2 j.cast_nonneg).trans_lt hx).ne'
-  have hΓ {x : ℝ} (hx : 0 < x) : Real.Gamma x ≠ 0 := (Real.Gamma_pos_of_pos hx).ne'
-  rw [← Real.Gamma_add_nat_div_Gamma_eq _ (hne ha), ← Real.Gamma_add_nat_div_Gamma_eq _ (hne hb),
-    ← Real.Gamma_add_nat_div_Gamma_eq _ (hne (add_pos ha hb)), beta, beta]
-  have h₁ := hΓ ha
-  have h₂ := hΓ hb
-  have h₃ := hΓ (add_pos ha hb)
-  have h₄ := hΓ (add_pos (add_pos ha hb) (by positivity : (0 : ℝ) < k + l + 1))
-  have h₅ : a + k + (b + l) = a + b + ((k + l : ℕ) : ℝ) := by push_cast; ring
-  rw [h₅]
-  field_simp
-
 /-- The mixed moments of the beta distribution. -/
 theorem lintegral_pow_mul_one_sub_pow_betaMeasure (ha : 0 < a) (hb : 0 < b) (k l : ℕ) :
     ∫⁻ x, ENNReal.ofReal x ^ k * ENNReal.ofReal (1 - x) ^ l ∂betaMeasure a b =
-      ENNReal.ofReal ((ascPochhammer ℝ k).eval a * (ascPochhammer ℝ l).eval b /
-        (ascPochhammer ℝ (k + l)).eval (a + b)) := by
+      ENNReal.ofReal (beta (a + k) (b + l) / beta a b) := by
   have hak : 0 < a + k := by positivity
   have hbl : 0 < b + l := by positivity
-  rw [← beta_add_nat_div_beta ha hb, betaMeasure,
-    lintegral_withDensity_eq_lintegral_mul _ (measurable_betaPDF a b) (by fun_prop)]
+  rw [betaMeasure, lintegral_withDensity_eq_lintegral_mul _ (measurable_betaPDF a b) (by fun_prop)]
   calc ∫⁻ x, (betaPDF a b * fun x ↦ ENNReal.ofReal x ^ k * ENNReal.ofReal (1 - x) ^ l) x
       = ∫⁻ x, ENNReal.ofReal (beta (a + k) (b + l) / beta a b) * betaPDF (a + k) (b + l) x :=
         lintegral_congr fun x ↦ ?_
