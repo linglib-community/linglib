@@ -177,7 +177,8 @@ theorem precedes_of_den_cons (hd : den τ (h :: hs) P w t e) : (τ e).Precedes t
 -- (32), (34): with dense time, a complement under any heads closes to Kratzer's perfect, its event
 -- over by the reference time
 theorem closure_den_cons [DenselyOrdered T] (h : Head) (hs : List Head) (P : W → E → Prop)
-    (w : W) : (den τ (h :: hs) P).closure w = Aspect.viewpoint Kratzer1998.AspectHead.perfect.cell τ (P w) := by
+    (w : W) : (den τ (h :: hs) P).closure w =
+      Aspect.viewpoint Kratzer1998.AspectHead.perfect.cell τ (P w) := by
   ext t
   rw [Aspect.viewpoint_iff]
   refine ⟨fun ⟨e, hd⟩ ↦ ⟨e, Kratzer1998.AspectHead.relation_mem_cell_perfect.2

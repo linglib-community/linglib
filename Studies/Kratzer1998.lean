@@ -197,7 +197,8 @@ theorem denote_iff_relation (C : PointAlgebra) (a : AspectHead) (n : ℕ)
 
 theorem denote_outOfTheBlue_iff (C : PointAlgebra) (a : AspectHead) (n : ℕ)
     (P : W → E → Prop) (t₀ : T) (w : W) :
-    denote τ C a n P (outOfTheBlue t₀) w ↔ .eq ∈ C ∧ Aspect.viewpoint a.cell τ (P w) (.pure t₀) := by
+    denote τ C a n P (outOfTheBlue t₀) w ↔
+      .eq ∈ C ∧ Aspect.viewpoint a.cell τ (P w) (.pure t₀) := by
   rw [denote, tense_outOfTheBlue_iff]; rfl
 
 theorem denote_present_perfect_outOfTheBlue_iff (n : ℕ) (P : W → E → Prop) (t₀ : T)
