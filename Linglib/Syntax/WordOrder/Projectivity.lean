@@ -189,8 +189,8 @@ theorem isPlanar_iff_crossings_eq_zero [Fintype V] [DecidableRel G.Adj] :
   rw [crossings, SimpleGraph.crossings, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   constructor
   · rintro h ⟨e, f⟩ hp
-    induction e with | h a b
-    induction f with | h c d
+    induction e with | mk a b
+    induction f with | mk c d
     simp only [Finset.mem_product, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at hp
     rw [Sym2.inf_mk, Sym2.sup_mk, Sym2.inf_mk, Sym2.sup_mk, alternate_inf_sup_iff]
     rintro (h' | h' | h' | h')

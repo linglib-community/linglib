@@ -91,7 +91,7 @@ theorem argmax_eq_find? (f : α → β) (l : List α) :
       · have hac : f a < f c := hab.trans_le (le_of_mem_argmax hb hc)
         simp only [hac, ite_true]
         rw [← hc, ih]
-        exact find?_congr fun x _ ↦ by simpa using fun h ↦ hac.le.trans (h c (argmax_mem hc))
+        exact find?_congr rfl fun x _ ↦ by simpa using fun h ↦ hac.le.trans (h c (argmax_mem hc))
 
 /-- The maximizer of a list is the element with strictly smaller scores before it and scores at
 most as large after it. -/

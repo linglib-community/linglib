@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Class
+public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
 # Order-connected subgroups and archimedean classes

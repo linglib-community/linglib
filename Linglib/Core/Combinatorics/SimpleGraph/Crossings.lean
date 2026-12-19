@@ -77,7 +77,7 @@ private theorem cross_trichotomy {α : Type*} [LinearOrder α] {a b c d : α} (h
     (if Cross a b c d then 1 else 0) + (if Cross a c b d then 1 else 0) +
       (if Cross a d c b then 1 else 0) = 1 := by
   simp only [Cross, alternate_inf_sup_iff, Alternate]
-  grind (splits := 40)
+  grind (splits := 40) (branches := 8192)
 
 /-- The ends of the images of two pairs under a map alternate, the first pair first. -/
 private abbrev AlternateMap {α : Type*} [LinearOrder α] (σ : α → α) (e f : Sym2 α) : Prop :=
@@ -108,8 +108,8 @@ variable {G}
 omit [Fintype α] in
 private theorem notMem_of_alternate {e f : Sym2 α} (h : Alternate e.inf e.sup f.inf f.sup) :
     ∀ v ∈ e, v ∉ f := by
-  induction e with | h a b
-  induction f with | h c d
+  induction e with | mk a b
+  induction f with | mk c d
   simp only [Sym2.inf_mk, Sym2.sup_mk, alternate_inf_sup_iff, Alternate] at h
   simp only [Sym2.mem_iff]
   grind
@@ -146,8 +146,8 @@ private theorem crossings_comap_symm (σ : Perm α) :
     (Prod.map (Sym2.map σ) (Sym2.map σ)) ?_ ?_ ?_ ?_
   all_goals
     rintro ⟨e, f⟩
-    induction e with | h a b
-    induction f with | h c d
+    induction e with | mk a b
+    induction f with | mk c d
     simp [AlternateMap]
 
 private theorem card_filter_or {β : Type*} [Fintype β] [DecidableEq β] {p q : β → Prop}
@@ -179,8 +179,8 @@ private theorem three_mul_card_alternateMap {e f : Sym2 α} (he : ¬ e.IsDiag) (
   rw [← card_filter_or fun (σ : Perm α) (h : AlternateMap σ e f) (h' : AlternateMap σ f e) ↦
     lt_asymm h.1 h'.1]
   split_ifs with h
-  · induction e with | h a b
-    induction f with | h c d
+  · induction e with | mk a b
+    induction f with | mk c d
     simp only [Sym2.mk_isDiag_iff] at he hf
     rw [Sym2.ball] at h
     simp only [Sym2.mem_iff, not_or] at h
