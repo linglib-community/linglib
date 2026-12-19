@@ -42,10 +42,10 @@ and Strawson anti-additive over nested sets of degrees.
 * `superlative_restrict`: a noun restricting the sets of degrees restricts the class and is
   asserted of `x`.
 * `superlative_union`: over nested sets of degrees the superlative is anti-additive in the class.
-* `isStrawsonDE_trivalentSuperlative`, `isStrawsonAntiAdditive_trivalentSuperlative`: the
+* `strawsonAntitone_trivalentSuperlative`, `strawsonAntiAdditive_trivalentSuperlative`: the
   presuppositional superlative is Strawson downward entailing, and Strawson anti-additive over
   nested sets of degrees.
-* `isStrawsonUE_trivalentSuperlative_iff`: it is Strawson upward entailing only if `x` is
+* `strawsonMonotone_trivalentSuperlative_iff`: it is Strawson upward entailing only if `x` is
   superlative among all individuals or has the property to no degree.
 
 ## Implementation notes
@@ -207,13 +207,13 @@ variable {P : W → α → Set D} {C : W → Set α} {x : α} {w : W}
 variable (P x)
 
 /-- The superlative is Strawson downward entailing in its comparison class. -/
-theorem isStrawsonDE_trivalentSuperlative : IsStrawsonDE (trivalentSuperlative P · x) :=
+theorem strawsonAntitone_trivalentSuperlative : StrawsonAntitone (trivalentSuperlative P · x) :=
   .of_antitone (fun _ _ h w ↦ superlative_anti (P w) x (h w)) fun _ _ ↦ condEvent_kLE
 
 /-- Over nested sets of degrees the superlative is Strawson anti-additive in its comparison
 class. -/
-theorem isStrawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ ·) (range (P w))) :
-    IsStrawsonAntiAdditive (trivalentSuperlative P · x) :=
+theorem strawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ ·) (range (P w))) :
+    StrawsonAntiAdditive (trivalentSuperlative P · x) :=
   .of_map_sup (fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w)))
     fun _ _ ↦ condEvent_kLE
 
@@ -227,8 +227,8 @@ theorem not_antitone_posExt_trivalentSuperlative (hx : (P w x).Nonempty) :
 
 /-- The superlative is Strawson upward entailing in its comparison class exactly when, wherever `x`
 has the property to some degree, it is superlative among all individuals. -/
-theorem isStrawsonUE_trivalentSuperlative_iff :
-    IsStrawsonUE (trivalentSuperlative P · x) ↔
+theorem strawsonMonotone_trivalentSuperlative_iff :
+    StrawsonMonotone (trivalentSuperlative P · x) ↔
       ∀ w, (P w x).Nonempty → Superlative (P w) univ x := by
   refine ⟨fun h w hx ↦ ?_, fun h C C' hC w hw hw' ↦ ?_⟩
   · have := h (p := fun _ ↦ {x}) (q := ⊤) le_top w (by simpa using hx) (by simp)

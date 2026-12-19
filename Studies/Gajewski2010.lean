@@ -106,9 +106,9 @@ theorem superlative_attributive :
 
 -- Whatever else it presupposes, *-est* is Strawson downward entailing in the noun if it presupposes
 -- that the noun is true of the thing compared.
-theorem isStrawsonDE_of_presupposes {f : (W → Set α) → W → Trivalent}
+theorem strawsonAntitone_of_presupposes {f : (W → Set α) → W → Trivalent}
     (hf : ∀ N w, f N w ≤ₖ ofProp (Superlative (attributive P N w) C x))
-    (hx : ∀ N w, f N w ≠ .undefined → x ∈ N w) : IsStrawsonDE f :=
+    (hx : ∀ N w, f N w ≠ .undefined → x ∈ N w) : StrawsonAntitone f :=
   .of_antitone (a := fun N w ↦ Superlative P (C ∩ N w) x)
     (fun _ _ h w ↦ superlative_anti P x (inter_subset_inter_right C (h w))) fun N w ↦
       kLE_ofProp_iff.2 fun hd ↦ (kLE_ofProp_iff.1 (hf N w) hd).trans <|
@@ -116,16 +116,16 @@ theorem isStrawsonDE_of_presupposes {f : (W → Set α) → W → Trivalent}
 
 variable (C P x) in
 /-- (38): *-est* is Strawson downward entailing in the noun. -/
-theorem isStrawsonDE_est : IsStrawsonDE fun N : W → Set α ↦ est C (attributive P N) x :=
-  isStrawsonDE_of_presupposes (fun _ _ ↦ condEvent_kLE) fun _ _ h ↦
+theorem strawsonAntitone_est : StrawsonAntitone fun N : W → Set α ↦ est C (attributive P N) x :=
+  strawsonAntitone_of_presupposes (fun _ _ ↦ condEvent_kLE) fun _ _ h ↦
     (attributive_nonempty.1 (est_ne_undefined_iff.1 h).2.1).2
 
 variable (C P x) in
 /-- (31), (32): on Heim's entry *-est* is Strawson upward as well as Strawson downward entailing in
 the noun, which has to be true of the whole comparison class. -/
-theorem isStrawsonUE_and_isStrawsonDE_heimEst :
-    IsStrawsonUE (fun N : W → Set α ↦ heimEst C (attributive P N) x) ∧
-      IsStrawsonDE fun N : W → Set α ↦ heimEst C (attributive P N) x := by
+theorem strawsonMonotone_and_strawsonAntitone_heimEst :
+    StrawsonMonotone (fun N : W → Set α ↦ heimEst C (attributive P N) x) ∧
+      StrawsonAntitone fun N : W → Set α ↦ heimEst C (attributive P N) x := by
   have key (N : W → Set α) (w : W) (h : heimEst C (attributive P N) x w ≠ .undefined) :
       heimEst C (attributive P N) x w = .true ↔ Superlative P C x := by
     obtain ⟨hx, -, hC⟩ := heimEst_ne_undefined_iff.1 h
@@ -138,11 +138,11 @@ theorem isStrawsonUE_and_isStrawsonDE_heimEst :
 /-- The condition on licensers of *any* and *ever* due to von Fintel and to Guerzoni and Sharvit: a
 licenser is Strawson downward entailing and not Strawson upward entailing. -/
 def CanLicense {A : Type*} [Preorder A] (f : A → W → Trivalent) : Prop :=
-  IsStrawsonDE f ∧ ¬ IsStrawsonUE f
+  StrawsonAntitone f ∧ ¬ StrawsonMonotone f
 
 theorem not_canLicense_heimEst :
     ¬ CanLicense fun N : W → Set α ↦ heimEst C (attributive P N) x :=
-  fun h ↦ h.2 (isStrawsonUE_and_isStrawsonDE_heimEst C P x).1
+  fun h ↦ h.2 (strawsonMonotone_and_strawsonAntitone_heimEst C P x).1
 
 -- The singular definite, (33) and (34), is Strawson upward and downward entailing in its noun, and
 -- does not license *ever* there, (35).
@@ -150,7 +150,7 @@ theorem not_canLicense_definite (scope : α → W → Prop) :
     (¬ CanLicense fun N : Unit → W → Set α ↦
         (Definite.unique N).toTrivalent scope ()) ∧ Examples.ex35.judgment = .ungrammatical ∧
       Examples.inf33.label = .entailment ∧ Examples.inf34.label = .entailment :=
-  ⟨fun h ↦ h.2 (Definite.isStrawsonUE_and_isStrawsonDE_unique_toTrivalent scope ()).1,
+  ⟨fun h ↦ h.2 (Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent scope ()).1,
     rfl, rfl, rfl⟩
 
 /-! ### The students of (39) -/
@@ -198,17 +198,17 @@ presupposition *-est* can license *any* in its noun, (11b). -/
 theorem canLicense_est :
     (CanLicense fun N : Unit → Set Student ↦ est univ (attributive (Iic ∘ height) N) bill) ∧
       Examples.ex11b.judgment = .acceptable ∧ Examples.inf39.label = .nonEntailment :=
-  ⟨⟨isStrawsonDE_est .., not_isStrawsonUE (p := fun _ ↦ semantics) (q := fun _ ↦ univ)
+  ⟨⟨strawsonAntitone_est .., not_strawsonMonotone (p := fun _ ↦ semantics) (q := fun _ ↦ univ)
     (fun _ ↦ subset_univ _) est_semantics est_univ⟩, rfl, rfl⟩
 
 -- (13), (14): that Erin is the quickest athlete entails that Erin is the quickest volleyball
 -- player only with the presupposition of the conclusion granted.
 theorem erin (hP : (P x).Nonempty) (hy : (P y).Nonempty) (hne : y ≠ x) (hxy : ¬ P x ⊆ P y) :
     (¬ Antitone fun N : Unit → Set α ↦ posExt (est {x, y} (attributive P N) x)) ∧
-      (IsStrawsonDE fun N : Unit → Set α ↦ est {x, y} (attributive P N) x) ∧
+      (StrawsonAntitone fun N : Unit → Set α ↦ est {x, y} (attributive P N) x) ∧
       Examples.inf13.label = .nonEntailment ∧ Examples.inf14.label = .entailment := by
   refine ⟨not_antitone_posExt (p := ⊥) (q := fun _ ↦ univ) (w := ()) bot_le ?_ ?_,
-    isStrawsonDE_est .., rfl, rfl⟩
+    strawsonAntitone_est .., rfl, rfl⟩
   · refine est_eq_true_iff.2 ⟨est_ne_undefined_iff.2 ⟨.inl rfl,
       attributive_nonempty.2 ⟨hP, trivial⟩, y, .inr rfl, hne,
       attributive_nonempty.2 ⟨hy, trivial⟩⟩, ?_⟩
@@ -254,8 +254,8 @@ noncomputable def most : W → Trivalent :=
   condEvent (fun w ↦ ∃ X, estMany A X w ≠ .undefined) fun w ↦ ∃ X ⊆ B w, estMany A X w = .true
 
 -- (24): inside *most*, the superlative of *many* is Strawson downward entailing in the noun.
-theorem isStrawsonDE_estMany :
-    IsStrawsonDE fun A : W → Set α ↦ estMany A X :=
+theorem strawsonAntitone_estMany :
+    StrawsonAntitone fun A : W → Set α ↦ estMany A X :=
   .of_antitone (a := fun A w ↦ Superlative (Iic ∘ ncard) (rivals (A w) X) X)
     (fun _ _ h w ↦ superlative_anti _ X fun _ hY ↦ ⟨⟨hY.1.1.trans (h w), hY.1.2⟩, hY.2⟩)
     fun _ _ ↦ condEvent_kLE
@@ -284,8 +284,8 @@ theorem most_ne_undefined_iff : most A B w ≠ .undefined ↔ (A w).Nontrivial :
 
 end Most
 
-theorem not_isStrawsonDE_most :
-    ¬ IsStrawsonDE fun A : Unit → Set (Fin 7) ↦ most A fun _ ↦ {0, 1, 2, 3} := fun h ↦ by
+theorem not_strawsonAntitone_most :
+    ¬ StrawsonAntitone fun A : Unit → Set (Fin 7) ↦ most A fun _ ↦ {0, 1, 2, 3} := fun h ↦ by
   have := h (p := fun _ ↦ {4, 5}) (q := fun _ ↦ univ) (fun _ ↦ subset_univ _) ()
     ((most_eq_true_iff (toFinite _)).2 ?_)
     (most_ne_undefined_iff.2 ⟨4, .inl rfl, 5, .inr rfl, by decide⟩)
@@ -294,13 +294,13 @@ theorem not_isStrawsonDE_most :
     omega
   · rw [Det.most_apply]; simp only [ncard_eq_toFinset_card']; decide
 
-theorem not_isStrawsonUE_estMany :
-    ¬ IsStrawsonUE fun A : Unit → Set (Fin 7) ↦ estMany A {0, 1} := by
+theorem not_strawsonMonotone_estMany :
+    ¬ StrawsonMonotone fun A : Unit → Set (Fin 7) ↦ estMany A {0, 1} := by
   have hX {A : Set (Fin 7)} (hA : {0, 1, 2} ⊆ A) :
       {0, 1} ∈ pluralities A ∧ (rivals A {0, 1}).Nonempty :=
     ⟨⟨subset_trans (by simp [insert_subset_iff]) hA, 0, .inl rfl⟩, {2},
       ⟨singleton_subset_iff.2 (hA (by simp)), singleton_nonempty _⟩, by simp⟩
-  refine not_isStrawsonUE (p := fun _ ↦ {0, 1, 2}) (q := fun _ ↦ univ) (w := ())
+  refine not_strawsonMonotone (p := fun _ ↦ {0, 1, 2}) (q := fun _ ↦ univ) (w := ())
     (fun _ ↦ subset_univ _) (condEvent_eq_true_iff.2 ⟨hX subset_rfl, ?_⟩)
     (condEvent_eq_false_iff.2 ⟨hX (subset_univ _), ?_⟩)
   · rw [superlative_rivals_iff (toFinite _) (hX subset_rfl).1]
@@ -314,8 +314,8 @@ theorem not_canLicense_most_and_canLicense_estMany :
     (¬ CanLicense fun A : Unit → Set (Fin 7) ↦ most A fun _ ↦ {0, 1, 2, 3}) ∧
       (CanLicense fun A : Unit → Set (Fin 7) ↦ estMany A {0, 1}) ∧
       Examples.inf2.label = .nonEntailment ∧ Examples.ex1.judgment = .acceptable :=
-  ⟨fun h ↦ not_isStrawsonDE_most h.1, ⟨isStrawsonDE_estMany _, not_isStrawsonUE_estMany⟩,
-    rfl, rfl⟩
+  ⟨fun h ↦ not_strawsonAntitone_most h.1,
+    ⟨strawsonAntitone_estMany _, not_strawsonMonotone_estMany⟩, rfl, rfl⟩
 
 /-! ### The relative reading -/
 
@@ -348,8 +348,8 @@ def books : Bool → Set (Fin 3)
 
 -- Moved to the owners, *-est* is not Strawson downward entailing in the noun: Sue owns the most
 -- books, and not the most of the two books that the other owns as well.
-theorem not_isStrawsonDE_moved_noun :
-    ¬ IsStrawsonDE fun N : Unit → Set (Fin 3) ↦ moved (fun w y ↦ books y ∩ N w) univ true := by
+theorem not_strawsonAntitone_moved_noun :
+    ¬ StrawsonAntitone fun N : Unit → Set (Fin 3) ↦ moved (fun w y ↦ books y ∩ N w) univ true := by
   intro h
   have := h (p := fun _ ↦ {1, 2}) (q := fun _ ↦ univ) (fun _ ↦ subset_univ _) ()
     ((moved_eq_true_iff fun _ ↦ toFinite _).2 ⟨moved_ne_undefined_iff.2 ⟨trivial,
@@ -366,18 +366,18 @@ theorem not_isStrawsonDE_moved_noun :
 
 -- Moved, *-est* is not Strawson downward entailing in the relation of owning either, where *ever*
 -- is in (27a).
-theorem not_isStrawsonDE_moved_verb :
-    ¬ IsStrawsonDE fun R : Unit → Bool → Set (Fin 3) ↦ moved R univ true := fun h ↦ by
+theorem not_strawsonAntitone_moved_verb :
+    ¬ StrawsonAntitone fun R : Unit → Bool → Set (Fin 3) ↦ moved R univ true := fun h ↦ by
   have hg : Monotone fun (N : Unit → Set (Fin 3)) w y ↦ books y ∩ N w :=
     fun _ _ hN w _ ↦ inter_subset_inter_right _ (hN w)
-  exact not_isStrawsonDE_moved_noun (h.comp_monotone hg)
+  exact not_strawsonAntitone_moved_noun (h.comp_monotone hg)
 
 /-- (27): with *-est* moved, the place of *ever* in *Sue ever owns* is not Strawson downward
 entailing. In the noun phrase, where *-est* starts, the noun is. -/
 theorem relative :
-    (¬ IsStrawsonDE fun R : Unit → Bool → Set (Fin 3) ↦ moved R univ true) ∧
-      (∀ X, IsStrawsonDE fun N : Unit → Set (Fin 3) ↦ estMany N X) ∧
+    (¬ StrawsonAntitone fun R : Unit → Bool → Set (Fin 3) ↦ moved R univ true) ∧
+      (∀ X, StrawsonAntitone fun N : Unit → Set (Fin 3) ↦ estMany N X) ∧
       Examples.ex27a.judgment = .ungrammatical ∧ Examples.ex27b.judgment = .acceptable :=
-  ⟨not_isStrawsonDE_moved_verb, isStrawsonDE_estMany, rfl, rfl⟩
+  ⟨not_strawsonAntitone_moved_verb, strawsonAntitone_estMany, rfl, rfl⟩
 
 end Gajewski2010

@@ -243,8 +243,8 @@ noncomputable abbrev enriched (o : Operator) (F : Frame) : (F.ι → Set F.W) �
 and a strong item if it is also downward entailing with its implicature and its presupposition
 counted, (59), (66), (93) and (94). -/
 def Licenses (o : Operator) : Examples.Strength → Prop
-  | .weak => ∀ F, IsStrawsonDE (o.denote F)
-  | .strong => (∀ F, IsStrawsonDE (o.denote F)) ∧ ∀ F, Antitone fun P ↦ posExt (o.enriched F P)
+  | .weak => ∀ F, StrawsonAntitone (o.denote F)
+  | .strong => (∀ F, StrawsonAntitone (o.denote F)) ∧ ∀ F, Antitone fun P ↦ posExt (o.enriched F P)
 
 /-! #### Weak items -/
 
@@ -252,7 +252,7 @@ open Classical in
 theorem licenses_weak_quant {q : Quant} {a : Bool} {n : Nouns.numberSystem}
     (h : ∀ {ι : Type} [Fintype ι] (A : Set ι), Antitone (q.det A)) :
     (quant q a n).Licenses .weak :=
-  fun F ↦ isStrawsonDE_ofProp_iff.2 fun _ _ hPQ _ ↦ h (F.noun a) fun x hx ↦ hPQ x hx
+  fun F ↦ strawsonAntitone_ofProp_iff.2 fun _ _ hPQ _ ↦ h (F.noun a) fun x hx ↦ hPQ x hx
 
 /-- The frame in which five individuals are all students and doctors, with one world. -/
 def five : Frame where
@@ -273,22 +273,22 @@ theorem not_licenses_weak_quant {q : Quant} {a : Bool} {n : Nouns.numberSystem}
     (h : q.det (Set.univ : Set (Fin 5)) Set.univ) (h' : ¬ q.det (Set.univ : Set (Fin 5)) ∅) :
     ¬ (quant q a n).Licenses .weak := fun hw ↦
   h' <| by
-    have := isStrawsonDE_ofProp_iff.1 (hw five) (bot_le (a := fun _ ↦ Set.univ)) ()
+    have := strawsonAntitone_ofProp_iff.1 (hw five) (bot_le (a := fun _ ↦ Set.univ)) ()
     simpa [five] using this (by simpa [five] using h)
 
 theorem licenses_weak_negation : negation.Licenses .weak := fun F ↦
-  isStrawsonDE_iff.2 fun _ _ hPQ _ _ h ↦ by
-    simp only [denote, eval, ofProp_eq_true_iff] at h ⊢
+  strawsonAntitone_iff.2 fun _ _ hPQ _ h ↦ by
+    simp only [denote, eval, ofProp_eq_true_iff, ne_eq, ofProp_eq_false_iff, not_not] at h ⊢
     exact fun hw ↦ h (hPQ F.bill hw)
 
 theorem licenses_weak_only : only.Licenses .weak :=
-  fun F ↦ Context.isStrawsonDE_onlyFocus ⟨F.ι, F.W, F.john⟩
+  fun F ↦ Context.strawsonAntitone_onlyFocus ⟨F.ι, F.W, F.john⟩
 
 theorem licenses_weak_conditional : conditional.Licenses .weak := fun F _ _ h ↦
-  Context.isStrawsonDE_conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩ (h F.bill)
+  Context.strawsonAntitone_conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩ (h F.bill)
 
 theorem licenses_weak_adversative : adversative.Licenses .weak := fun F _ _ h ↦
-  Context.isStrawsonDE_adversative ⟨F.W, F.dox, F.base, F.g⟩ (h F.mary)
+  Context.strawsonAntitone_adversative ⟨F.W, F.dox, F.base, F.g⟩ (h F.mary)
 
 theorem licenses_weak_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} :
     (quant q a n).Licenses .weak ↔ q ∈ [Quant.no, .few, .atMostFive] := by

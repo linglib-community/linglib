@@ -29,8 +29,8 @@ denotes, so that a plural definite denotes the sum of its restrictor.
 
 Predicating a scope of the uniqueness or the anaphoric definite gives [the same value at
 comparable restrictors wherever both values are
-defined](##Definite.isStrawsonUE_and_isStrawsonDE_unique_toTrivalent), so the restrictor of either
-is a Strawson upward and Strawson downward entailing position.
+defined](##Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent), so the restrictor
+of either is a Strawson upward and Strawson downward entailing position.
 
 ## Implementation notes
 
@@ -213,11 +213,11 @@ variable {α : Type*} [Preorder α] {nd : α → Definite Ctx W E} {scope : E �
 
 /-- Predication of a family of definites whose referents agree at comparable parameters is
 Strawson upward and Strawson downward entailing in the parameter. -/
-theorem isStrawsonUE_and_isStrawsonDE_toTrivalent
+theorem strawsonMonotone_and_strawsonAntitone_toTrivalent
     (h : ∀ ⦃a b⦄, a ≤ b → ∀ ⦃w x y⦄, x ∈ nd a c w → y ∈ nd b c w → x = y) :
-    IsStrawsonUE (fun a ↦ (nd a).toTrivalent scope c) ∧
-      IsStrawsonDE fun a ↦ (nd a).toTrivalent scope c := by
-  refine isStrawsonUE_and_isStrawsonDE_iff.2 fun a b hab w ha hb ↦ ?_
+    StrawsonMonotone (fun a ↦ (nd a).toTrivalent scope c) ∧
+      StrawsonAntitone fun a ↦ (nd a).toTrivalent scope c := by
+  refine strawsonMonotone_and_strawsonAntitone_iff.2 fun a b hab w ha hb ↦ ?_
   obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 (not_not.1 (mt toTrivalent_eq_undefined_iff.2 ha))
   obtain ⟨y, hy⟩ := Part.dom_iff_mem.1 (not_not.1 (mt toTrivalent_eq_undefined_iff.2 hb))
   rw [toTrivalent, presupOfReferent_of_mem hx, toTrivalent, presupOfReferent_of_mem hy,
@@ -225,19 +225,19 @@ theorem isStrawsonUE_and_isStrawsonDE_toTrivalent
 
 /-- Predication of the uniqueness definite is Strawson upward and Strawson downward entailing in
 the restrictor: where a restrictor and a larger one each have one member, it is the same one. -/
-theorem isStrawsonUE_and_isStrawsonDE_unique_toTrivalent (scope : E → W → Prop) (c : Ctx) :
-    IsStrawsonUE (fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c) ∧
-      IsStrawsonDE fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c :=
-  isStrawsonUE_and_isStrawsonDE_toTrivalent fun _ _ hab _ _ _ hx hy ↦
+theorem strawsonMonotone_and_strawsonAntitone_unique_toTrivalent (scope : E → W → Prop) (c : Ctx) :
+    StrawsonMonotone (fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c) ∧
+      StrawsonAntitone fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c :=
+  strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ hab _ _ _ hx hy ↦
     (mem_unique.1 hy).2 _ (hab _ _ (mem_unique.1 hx).1)
 
 /-- Predication of the anaphoric definite is Strawson upward and Strawson downward entailing in
 the restrictor, its referent being the antecedent whatever the restrictor. -/
-theorem isStrawsonUE_and_isStrawsonDE_anaphoric_toTrivalent (scope : E → W → Prop) (d : ι)
+theorem strawsonMonotone_and_strawsonAntitone_anaphoric_toTrivalent (scope : E → W → Prop) (d : ι)
     (g : ι → E) :
-    IsStrawsonUE (fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g) ∧
-      IsStrawsonDE fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g :=
-  isStrawsonUE_and_isStrawsonDE_toTrivalent fun _ _ _ _ _ _ hx hy ↦
+    StrawsonMonotone (fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g) ∧
+      StrawsonAntitone fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g :=
+  strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ _ _ _ _ hx hy ↦
     (mem_anaphoric.1 hx).2.trans (mem_anaphoric.1 hy).2.symm
 
 end Strawson

@@ -29,8 +29,8 @@ strongest true alternative](##Focus.only_ge_eq_true_iff), and on the entailment 
 [what exhaustification says](##Focus.only_subset_eq_true_iff_isLeast), so *only* over an
 antecedent that resolves the focus of its prejacent [asserts the exhaustification against that
 antecedent](##Focus.SquiggleSet.posExt_only). On a scale refining entailment *only* is
-[Strawson downward entailing](##Focus.isStrawsonDE_only) in its prejacent, and over individuals
-[in its predicate](##Focus.isStrawsonDE_only_eq).
+[Strawson downward entailing](##Focus.strawsonAntitone_only) in its prejacent, and over individuals
+[in its predicate](##Focus.strawsonAntitone_only_eq).
 
 ## Implementation notes
 
@@ -472,14 +472,14 @@ variable {S : Set W → Set W → Prop} (C : Set (Set W))
 open Classical in
 /-- On a scale refining entailment, *only* is Strawson downward entailing in its prejacent with
 the alternatives held fixed ([von-fintel-1999], §3.4; [coppock-beaver-2014], fn. 22). -/
-theorem isStrawsonDE_only (hS : ∀ ⦃p q r⦄, p ⊆ q → S q r → S p r) :
-    IsStrawsonDE (only S C id) :=
+theorem strawsonAntitone_only (hS : ∀ ⦃p q r⦄, p ⊆ q → S q r → S p r) :
+    StrawsonAntitone (only S C id) :=
   .of_antitone (a := fun p w ↦ w ∈ atMost S C id p) (fun _ _ hpq ↦ antitone_atMost hS hpq)
     fun _ _ ↦ only_kLE
 
 open Classical in
 /-- On the entailment scale *only* is Strawson anti-additive in its prejacent. -/
-theorem isStrawsonAntiAdditive_only_subset : IsStrawsonAntiAdditive (only (· ⊆ ·) C id) :=
+theorem strawsonAntiAdditive_only_subset : StrawsonAntiAdditive (only (· ⊆ ·) C id) :=
   .of_map_sup (a := fun p w ↦ w ∈ atMost (· ⊆ ·) C id p)
     (fun p q ↦ funext fun w ↦ propext <| by
       show w ∈ Exhaustification.excludes C (p ∪ q) ↔
@@ -488,14 +488,14 @@ theorem isStrawsonAntiAdditive_only_subset : IsStrawsonAntiAdditive (only (· �
       exact Iff.rfl)
     fun _ _ ↦ only_kLE
 
-theorem isStrawsonDE_only_subset : IsStrawsonDE (only (· ⊆ ·) C id) :=
-  (isStrawsonAntiAdditive_only_subset C).isStrawsonDE
+theorem strawsonAntitone_only_subset : StrawsonAntitone (only (· ⊆ ·) C id) :=
+  (strawsonAntiAdditive_only_subset C).strawsonAntitone
 
 open Classical in
 /-- *Only* applied to the predication of an individual is Strawson downward entailing in the
 predicate, so it licenses NPIs in the verb phrase ([coppock-beaver-2014]'s (93)). -/
-theorem isStrawsonDE_only_apply (hS : ∀ ⦃p q r⦄, p ⊆ q → S q r → S p r) (x : ι) :
-    IsStrawsonDE fun P : ι → Set W ↦ only S C id (P x) :=
+theorem strawsonAntitone_only_apply (hS : ∀ ⦃p q r⦄, p ⊆ q → S q r → S p r) (x : ι) :
+    StrawsonAntitone fun P : ι → Set W ↦ only S C id (P x) :=
   .of_antitone (a := fun P w ↦ w ∈ atMost S C id (P x))
     (fun _ _ hPQ ↦ antitone_atMost hS (hPQ x)) fun _ _ ↦ only_kLE
 
@@ -511,8 +511,8 @@ theorem not_antitone_posExt_only_subset :
 
 /-- On a scale ranked by reverse entailment, *only* is not Strawson downward entailing in its
 prejacent, as the footnote claims ([coppock-beaver-2014], fn. 22). -/
-theorem not_isStrawsonDE_only_superset :
-    ¬ IsStrawsonDE (only (· ⊇ ·) ({{Bool.true}, .univ} : Set (Set Bool)) id) := fun h ↦ by
+theorem not_strawsonAntitone_only_superset :
+    ¬ StrawsonAntitone (only (· ⊇ ·) ({{Bool.true}, .univ} : Set (Set Bool)) id) := fun h ↦ by
   have := h (p := {Bool.true}) (q := .univ) (Set.subset_univ _) Bool.true
     (only_eq_true_iff.2 ⟨⟨.univ, by simp, trivial, subset_rfl⟩, fun _ _ _ ↦ Set.subset_univ _⟩)
     (by rw [Ne, only_eq_undefined_iff, not_not]; exact ⟨{Bool.true}, by simp, rfl, subset_rfl⟩)
@@ -529,8 +529,8 @@ variable (x : ι)
 
 open Classical in
 /-- Over individuals on the identity scale, *only x* is Strawson anti-additive in its predicate. -/
-theorem isStrawsonAntiAdditive_only_eq :
-    IsStrawsonAntiAdditive fun P : ι → Set W ↦ only (· = ·) univ P x :=
+theorem strawsonAntiAdditive_only_eq :
+    StrawsonAntiAdditive fun P : ι → Set W ↦ only (· = ·) univ P x :=
   .of_map_sup (a := fun P w ↦ ∀ y, y ≠ x → w ∉ P y)
     (fun _ _ ↦ funext fun _ ↦ propext <| by
       simp only [Pi.sup_apply, Pi.inf_apply, inf_Prop_eq, Set.mem_union,
@@ -541,8 +541,8 @@ theorem isStrawsonAntiAdditive_only_eq :
       rw [only_eq_eq_true_iff (mem_univ x)]
       simp [hx]
 
-theorem isStrawsonDE_only_eq : IsStrawsonDE fun P : ι → Set W ↦ only (· = ·) univ P x :=
-  (isStrawsonAntiAdditive_only_eq x).isStrawsonDE
+theorem strawsonAntitone_only_eq : StrawsonAntitone fun P : ι → Set W ↦ only (· = ·) univ P x :=
+  (strawsonAntiAdditive_only_eq x).strawsonAntitone
 
 /-- *Only John ate vegetables* does not classically entail *only John ate kale*, whose
 presupposition may fail ([von-fintel-1999]'s (11)). -/
@@ -553,9 +553,9 @@ theorem not_antitone_posExt_only_eq :
 
 /-- *Only John smokes* does not Strawson-entail *only John smokes or drinks*, which is defined and
 false when someone else drinks, so *only* is not upward entailing in its predicate. -/
-theorem not_isStrawsonUE_only_eq :
-    ¬ IsStrawsonUE fun P : Bool → Set Unit ↦ only (· = ·) univ P Bool.true :=
-  not_isStrawsonUE (p := fun y ↦ {_u | y = Bool.true}) (q := ⊤) (w := ()) le_top
+theorem not_strawsonMonotone_only_eq :
+    ¬ StrawsonMonotone fun P : Bool → Set Unit ↦ only (· = ·) univ P Bool.true :=
+  not_strawsonMonotone (p := fun y ↦ {_u | y = Bool.true}) (q := ⊤) (w := ()) le_top
     (by rw [only_eq_eq_true_iff (mem_univ _)]; simp) (by simp)
 
 end Individuals
