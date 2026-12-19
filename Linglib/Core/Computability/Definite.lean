@@ -13,6 +13,7 @@ public import Linglib.Core.Data.List.Infix
 public import Linglib.Core.Data.Set.Finite.List
 public import Linglib.Core.Data.List.TakeDrop
 public import Linglib.Core.Data.Setoid.Basic
+public import Linglib.Core.GroupTheory.Congruence.Basic
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Computability.Language
 public import Mathlib.Data.Set.Finite.Lemmas
