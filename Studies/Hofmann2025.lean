@@ -102,7 +102,8 @@ theorem mem_dom_comp_it_of_introduces (hP : P.Introduces R v (witnessed R)) :
 /-- A veridical anaphor to a doubly negated antecedent has the weak reading of §4.5: it is true
 where some `R` is an `S`, whatever other `R`s there are. -/
 theorem mem_dom_not_not_comp_predicate :
-    g ∈ ((existential R v).not.not.dec dc ○ (predicate S v).dec dc).dom ↔ dc ⊆ witnessed (R ⊓ S) := by
+    g ∈ ((existential R v).not.not.dec dc ○ (predicate S v).dec dc).dom ↔
+      dc ⊆ witnessed (R ⊓ S) := by
   rw [Clause.dec_not_not]
   exact mem_dom_comp_it_of_introduces introduces_existential
 
@@ -137,15 +138,16 @@ theorem mem_dom_or_existential_predicate :
     Set.union_eq_left.mpr (witnessed_mono inf_le_left)]
 
 -- (45): the second disjunct's context lies in the first's
-theorem subset_of_mem_or_existential_predicate (hj : g ~[((existential R v).or (predicate S v)).dec dc] h) :
-    sat S (h v) ⊆ witnessed R := by
+theorem subset_of_mem_or_existential_predicate
+    (hj : g ~[((existential R v).or (predicate S v)).dec dc] h) : sat S (h v) ⊆ witnessed R := by
   obtain ⟨-, hk⟩ := introduces_existential.hasTruthSet_or_predicate.mem_dec.mp hj
   obtain ⟨e, he, -, rfl⟩ := introduces_existential.mem_connective_predicate.mp hk
   simpa using he.sat_subset.trans Set.inter_subset_left
 
 /-! ### Attitudes -/
 
-theorem mem_maximal_predicate : (s, h) ∈ (predicate S v).maximal.run g ↔ s = sat S (g v) ∧ h = g := by
+theorem mem_maximal_predicate :
+    (s, h) ∈ (predicate S v).maximal.run g ↔ s = sat S (g v) ∧ h = g := by
   simp [hasTruthSet_predicate.mem_maximal, mem_predicate]
 
 /-- *`a` believes it is `S`* ([hofmann-2025] (52)): a proper name, and the attitude over a pronoun.
@@ -276,7 +278,8 @@ abbrev thereIsntOr (R S : E → W → Prop) (dc : Set W) : Update ((ℕ → (W �
 
 -- whatever embeds it, the antecedent's dref refers at exactly the worlds where its restrictor is
 -- witnessed, and the anaphor's speaker commits to the pronoun's local context
-theorem status_of_introduces (hP : P.Introduces R v A) (hj : g ~[P.dec dc ○ (predicate S v).dec dc'] h) :
+theorem status_of_introduces (hP : P.Introduces R v A)
+    (hj : g ~[P.dec dc ○ (predicate S v).dec dc'] h) :
     dc ⊆ A ∧ (h v).Dom = witnessed R ∧ dc' ⊆ sat S (h v) := by
   obtain ⟨hA, e, he, hk⟩ := hP.mem_comp.mp hj
   obtain ⟨hs, rfl⟩ := mem_dec_predicate.mp hk
@@ -398,15 +401,16 @@ theorem mem_comp_atom {D : Update ((ℕ → (W →. E)))} (hP : P.Introduces (at
     g ~[P.dec dc ○ D] h ↔ dc ⊆ A ∧ g[v ↦ refer b s] ~[D] h := by
   simp [hP.mem_comp, isWitness_atom_iff]
 
-theorem mem_comp_it_atom (hP : P.Introduces (atom b s) v A) :
-    g ~[P.dec dc ○ (predicate (atom b t) v).dec dc'] h ↔ dc ⊆ A ∧ dc' ⊆ s ∩ t ∧ h = g[v ↦ refer b s] := by
+theorem mem_comp_predicate_atom (hP : P.Introduces (atom b s) v A) :
+    g ~[P.dec dc ○ (predicate (atom b t) v).dec dc'] h ↔
+      dc ⊆ A ∧ dc' ⊆ s ∩ t ∧ h = g[v ↦ refer b s] := by
   simp [mem_comp_atom hP, mem_dec_predicate, sat_refer_atom]
 
 -- the outputs of a connective over an antecedent and a pronoun: Figure 9
 theorem mem_dec_or_it_atom (hP : P.Introduces (atom b s) v A) :
     g ~[(P.or (predicate (atom b t) v)).dec dc] h ↔ dc ⊆ A ∪ s ∩ t ∧ h = g[v ↦ refer b s] := by
-  simp [hP.hasTruthSet_or_predicate.mem_dec, hP.mem_connective_predicate, isWitness_atom_iff, sat_refer_atom,
-    witnessed_atom_inf_atom]
+  simp [hP.hasTruthSet_or_predicate.mem_dec, hP.mem_connective_predicate, isWitness_atom_iff,
+    sat_refer_atom, witnessed_atom_inf_atom]
 
 end Models
 
@@ -460,7 +464,7 @@ theorem figure5 : IsGreatest {dc | g ∈ (thereIs bathroom dc).dom} {.wbu, .wb} 
 -- Table 2: the pronoun eliminates further commitment sets
 theorem mem_thereIs_comp_itIs_bathroom :
     g ~[thereIs bathroom dc ○ itIs upstairs dc] h ↔ dc ⊆ {.wbu} ∧ h = g[υ ↦ bathroomRef] := by
-  rw [mem_comp_it_atom introduces_bathroom, bathroom_worlds_inter]
+  rw [mem_comp_predicate_atom introduces_bathroom, bathroom_worlds_inter]
   exact ⟨fun ⟨_, h₂, h₃⟩ ↦ ⟨h₂, h₃⟩, fun ⟨h₂, h₃⟩ ↦ ⟨h₂.trans (by simp), h₂, h₃⟩⟩
 
 -- Figure 6: pragmatic maximization is defeasible, since it applies to the whole discourse
@@ -493,7 +497,7 @@ theorem mem_thereIsntOr_bathroom :
 theorem mem_disagree_bathroom :
     g ~[thereIsnt bathroom dc ○ itIs upstairs dc'] h ↔
       dc ⊆ {.wu, .w0} ∧ dc' ⊆ {.wbu} ∧ h = g[υ ↦ bathroomRef] := by
-  rw [mem_comp_it_atom introduces_not_bathroom, bathroom_worlds_inter]
+  rw [mem_comp_predicate_atom introduces_not_bathroom, bathroom_worlds_inter]
 
 -- an indefinite outscoping negation has no output on the model
 theorem not_mem_indefinite_not_predicate :
