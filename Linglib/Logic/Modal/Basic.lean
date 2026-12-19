@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Relation.SetRel
 public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.Hom.Set
 public import Mathlib.Logic.Function.DependsOn
 
@@ -19,6 +20,8 @@ preserves meets and possibility joins, and both compose as relations do.
 
 * `ModalLogic.Box`, `ModalLogic.Diamond`: necessity and possibility along a relation, with
   notation `□[R]` and `◇[R]`.
+* `ModalLogic.boxsInfHom`, `ModalLogic.diamondsSupHom`: necessity along a relation as a map
+  preserving arbitrary meets, and possibility as a map preserving arbitrary joins.
 * `ModalLogic.diamondOrderEmbedding`, `ModalLogic.boxOrderEmbedding`: the operators as order
   embeddings of relations.
 
@@ -30,6 +33,12 @@ preserves meets and possibility joins, and both compose as relations do.
 * `ModalLogic.diamond_le_diamond_iff`, `ModalLogic.box_le_box_iff`: possibility is monotone and
   necessity antitone in the relation, and both reflect inclusion.
 * `ModalLogic.dependsOn_box_iff`: necessity at a world depends on exactly the worlds it accesses.
+* `ModalLogic.box_comp_box_le_iff`: the back condition of a simulation is a law between
+  necessities.
+* `ModalLogic.box_comp_eq_box_comp_iff`: functions form a bounded morphism exactly when pulling
+  propositions back along them commutes with necessity.
+* `ModalLogic.box_iff_of_comp_subset`, `ModalLogic.diamond_iff_of_comp_subset`: points related by
+  a bisimulation agree on the necessity and the possibility of propositions it respects.
 * `ModalLogic.box_transGen_iff`: necessity along the transitive closure is iterated necessity.
 
 ## Implementation notes
@@ -189,6 +198,20 @@ theorem box_mono : Monotone □[R] := by
 theorem diamond_mono : Monotone ◇[R] :=
   (diamond_box_gc R).monotone_l
 
+/-- Necessity along `R`, as a map preserving arbitrary meets of propositions. -/
+def boxsInfHom : sInfHom (W → Prop) (W' → Prop) where
+  toFun := □[R]
+  map_sInf' s := by rw [sInf_image]; exact (diamond_box_gc R.inv).u_sInf
+
+@[simp] theorem coe_boxsInfHom : ⇑(boxsInfHom R) = □[R] := rfl
+
+/-- Possibility along `R`, as a map preserving arbitrary joins of propositions. -/
+def diamondsSupHom : sSupHom (W → Prop) (W' → Prop) where
+  toFun := ◇[R]
+  map_sSup' s := by rw [sSup_image]; exact (diamond_box_gc R).l_sSup
+
+@[simp] theorem coe_diamondsSupHom : ⇑(diamondsSupHom R) = ◇[R] := rfl
+
 variable {R} in
 @[gcongr]
 theorem box_le_box (h : p ≤ q) : □[R] p ≤ □[R] q := box_mono R h
@@ -269,6 +292,60 @@ theorem diamond_inf_diamond_diamond_le {T : SetRel α β} {U : SetRel α α} {V 
   fun _ ⟨⟨b, hb, hq⟩, a', ha, b', hb', hp⟩ ↦ ⟨b, hb, hq, b', h ⟨a', ⟨_, hb, ha⟩, hb'⟩, hp⟩
 
 end Comp
+
+/-! ### Transfer along a simulation
+
+Relations `Z` and `Z'` carry necessity along `R` to necessity along `R'` when every step along
+`R'` from a `Z`-related point is matched by a step along `R`, and carry possibility when every step
+along `R` is matched by a step along `R'`. The two conditions are the back and forth conditions of
+a bisimulation, and the forth condition is the back condition of the converse relations. Between
+functions the two together say that the graphs commute with the relations, which is the definition
+of a bounded morphism. -/
+
+section Simulation
+
+variable {α β α' β' : Type*} {R : SetRel α β} {R' : SetRel α' β'} {Z : SetRel α α'}
+  {Z' : SetRel β β'} {p : β → Prop} {p' : β' → Prop} {w : α} {w' : α'}
+
+/-- The back condition as a law between operators: necessity along `R` of what is necessary along
+`Z'` entails what is necessary along `R'` being necessary along `Z`. -/
+theorem box_comp_box_le_iff : Box R ∘ Box Z' ≤ Box Z ∘ Box R' ↔ Z ○ R' ⊆ R ○ Z' := by
+  rw [← box_le_box_iff]
+  exact forall_congr' fun p ↦ by rw [box_comp, box_comp]; rfl
+
+/-- Functions `f` and `g` form a bounded morphism from `R` to `R'`, their graphs commuting with
+the relations, exactly when pulling a proposition back along them commutes with necessity. -/
+theorem box_comp_eq_box_comp_iff {f : α → α'} {g : β → β'} :
+    (∀ p : β' → Prop, □[R] (p ∘ g) = □[R'] p ∘ f) ↔
+      R ○ Function.graph g = Function.graph f ○ R' := by
+  simp_rw [← box_graph, ← box_comp]
+  exact ⟨fun h ↦ have h : Box (R ○ Function.graph g) = Box (Function.graph f ○ R') := funext h
+    subset_antisymm (box_le_box_iff.1 h.ge) (box_le_box_iff.1 h.le), fun h p ↦ by rw [h]⟩
+
+theorem box_of_comp_subset (back : Z ○ R' ⊆ R ○ Z') (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → p v → p' v')
+    (hw : w ~[Z] w') (h : □[R] p w) : □[R'] p' w' := fun v' hv' ↦
+  let ⟨v, hv, hvv'⟩ := back (a := (w, v')) ⟨w', hw, hv'⟩
+  hp hvv' (h v hv)
+
+theorem diamond_of_inv_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv)
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → p v → p' v') (hw : w ~[Z] w') (h : ◇[R] p w) : ◇[R'] p' w' :=
+  let ⟨v, hv, hpv⟩ := h
+  let ⟨v', hv', hvv'⟩ := forth (a := (w', v)) ⟨w, hw, hv⟩
+  ⟨v', hv', hp hvv' hpv⟩
+
+/-- Points related by a bisimulation agree on the necessity of propositions it respects. -/
+theorem box_iff_of_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv) (back : Z ○ R' ⊆ R ○ Z')
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → (p v ↔ p' v')) (hw : w ~[Z] w') : □[R] p w ↔ □[R'] p' w' :=
+  ⟨box_of_comp_subset back (fun _ _ h ↦ (hp h).1) hw,
+    box_of_comp_subset (Z := Z.inv) (Z' := Z'.inv) forth (fun _ _ h ↦ (hp h).2) hw⟩
+
+/-- Points related by a bisimulation agree on the possibility of propositions it respects. -/
+theorem diamond_iff_of_comp_subset (forth : Z.inv ○ R ⊆ R' ○ Z'.inv) (back : Z ○ R' ⊆ R ○ Z')
+    (hp : ∀ ⦃v v'⦄, v ~[Z'] v' → (p v ↔ p' v')) (hw : w ~[Z] w') : ◇[R] p w ↔ ◇[R'] p' w' :=
+  ⟨diamond_of_inv_comp_subset forth (fun _ _ h ↦ (hp h).1) hw,
+    diamond_of_inv_comp_subset (Z := Z.inv) (Z' := Z'.inv) back (fun _ _ h ↦ (hp h).2) hw⟩
+
+end Simulation
 
 variable {W : Type*} (R : SetRel W W)
 

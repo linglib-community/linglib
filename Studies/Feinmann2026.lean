@@ -486,24 +486,24 @@ variable {α : Type*} (v : α → Set W)
 
 /-- The interpretation of the connectives in subject matters (D-IV): negation keeps the subject
 matter, and conjunction and disjunction both take the common refinement. -/
-def subjectMatterInterpretation : Interpretation Junction (Setoid W) :=
-  ⟨id, fun _ ↦ (· ⊓ ·)⟩
+def subjectMatterInterpretation : Interpretation Empty Junction (Setoid W) :=
+  ⟨id, nofun, fun _ ↦ (· ⊓ ·)⟩
 
 /-- The subject matter of a sentence (D-IV), built from the polar questions of its atoms. -/
-def subjectMatter (φ : Formula Junction α) : Setoid W :=
+def subjectMatter (φ : Formula Empty Junction α) : Setoid W :=
   φ.eval subjectMatterInterpretation fun a ↦ polar (v a)
 
 -- The cells of the subject matter of a conjunction are the nonempty intersections of a cell
 -- of each conjunct's subject matter, clause (ii) of (D-IV).
-theorem classes_subjectMatter_conj (φ ψ : Formula Junction α) :
+theorem classes_subjectMatter_conj (φ ψ : Formula Empty Junction α) :
     (subjectMatter v (.bin .conj φ ψ)).classes = {c | ∃ i ∈ (subjectMatter v φ).classes,
       ∃ j ∈ (subjectMatter v ψ).classes, c = i ∩ j ∧ c.Nonempty} :=
   Setoid.classes_inf _ _
 
 -- A sentence is entirely about its subject matter: its truth conditions are a union of cells.
-theorem subjectMatter_determines (φ : Formula Junction α) :
+theorem subjectMatter_determines (φ : Formula Empty Junction α) :
     (subjectMatter v φ).Determines (φ.eval (.lattice _) v) :=
-  Formula.eval_rel (R := Setoid.Determines) (fun _ _ h ↦ h.compl)
+  Formula.eval_rel (R := Setoid.Determines) (fun _ _ h ↦ h.compl) nofun
     (fun b _ _ h _ _ h' ↦ by
       cases b
       exacts [(h.mono inf_le_left).inter (h'.mono inf_le_right),
@@ -511,15 +511,15 @@ theorem subjectMatter_determines (φ : Formula Junction α) :
     (fun _ ↦ polar_determines) φ
 
 /-- Topical congruence (D-V): the subject matter of the sentence is the QUD. -/
-def TopicallyCongruent (φ : Formula Junction α) (Q : Setoid W) : Prop :=
+def TopicallyCongruent (φ : Formula Empty Junction α) (Q : Setoid W) : Prop :=
   subjectMatter v φ = Q
 
 /-- The weaker topical congruence of (D-VI): the subject matter of some constituent clause of the
 sentence is the QUD. -/
-def WeaklyTopicallyCongruent (φ : Formula Junction α) (Q : Setoid W) : Prop :=
+def WeaklyTopicallyCongruent (φ : Formula Empty Junction α) (Q : Setoid W) : Prop :=
   ∃ k, k.Subformula φ ∧ TopicallyCongruent v k Q
 
-variable {v} {φ : Formula Junction α} {Q : Setoid W} {c : Set W}
+variable {v} {φ : Formula Empty Junction α} {Q : Setoid W} {c : Set W}
 
 theorem TopicallyCongruent.weakly (h : TopicallyCongruent v φ Q) :
     WeaklyTopicallyCongruent v φ Q :=

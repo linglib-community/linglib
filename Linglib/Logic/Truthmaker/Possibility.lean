@@ -185,14 +185,14 @@ variable {L : Type*} {V : L → Set S ⊙ Set S}
 
 theorem exclusive_denote {r : S → S → Prop} [Std.Symm r] (hr : Monotone r)
     (hV : ∀ a, Exclusive r (V a)) (φ : Formula L) : Exclusive r (φ.denote V) := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom a => exact hV a
   | neg φ ih => exact ih.compl
   | bin b φ ψ ihφ ihψ => cases b <;> [exact ihφ.conj hr ihψ; exact ihφ.disj hr ihψ]
 
 theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula L) :
     Exhaustive P (φ.denote V) := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom a => exact hV a
   | neg φ ih => exact ih.compl
   | bin b φ ψ ihφ ihψ => cases b <;> [exact ihφ.conj ihψ; exact ihφ.disj ihψ]

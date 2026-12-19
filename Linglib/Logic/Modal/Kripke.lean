@@ -128,8 +128,8 @@ theorem exists_reflTransGen (h : M.IsBisimulation M' r) (hr : r w w') {u : W}
 theorem box_iff (h : M.IsBisimulation M' r) {w : W} {w' : W'} (hr : r w w') {p : W → Prop}
     {p' : W' → Prop} (hp : ∀ ⦃v v'⦄, r v v' → (p v ↔ p' v')) :
     □[M.accessible] p w ↔ □[M'.accessible] p' w' :=
-  ⟨fun hb v' hv' ↦ let ⟨v, hv, hvv'⟩ := h.back hr v' hv'; (hp hvv').1 (hb v hv),
-    fun hb v hv ↦ let ⟨v', hv', hvv'⟩ := h.forth hr v hv; (hp hvv').2 (hb v' hv')⟩
+  box_iff_of_comp_subset (Z := {(v, v') | r v v'}) (Z' := {(v, v') | r v v'})
+    (fun ⟨_, _⟩ ⟨_, hw, hv⟩ ↦ h.forth hw _ hv) (fun ⟨_, _⟩ ⟨_, hw, hv⟩ ↦ h.back hw _ hv) hp hr
 
 end KripkeModel.IsBisimulation
 

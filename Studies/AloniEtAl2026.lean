@@ -798,7 +798,7 @@ theorem denote_tr {S : Type*} [SemilatticeSup S] (V : Atom × Bool → Set S)
     (φ : Truthmaker.Formula Atom) :
     MIL.den V (trPos φ) = (φ.denote (bilateral V)).pro ∧
       MIL.den V (trNeg φ) = (φ.denote (bilateral V)).con := by
-  induction φ with
+  induction φ using Propositional.Formula.induction_of_isEmpty with
   | atom p => exact ⟨rfl, rfl⟩
   | neg φ ih => exact ⟨ih.2, ih.1⟩
   | bin b φ ψ ih₁ ih₂ =>

@@ -57,45 +57,33 @@ open scoped SetRel
 
 variable {Atom : Type*}
 
-/-- A formula contains no occurrences of `F` when it has no `G`, the primitive of which `F` is the
-dual in `Formula`. -/
-def ContainsNoF : Formula Unit Atom → Prop
-  | .atom _ => True
-  | .neg a => ContainsNoF a
-  | .and a b => ContainsNoF a ∧ ContainsNoF b
-  | .G _ => False
-  | .H a => ContainsNoF a
-  | .nec _ a => ContainsNoF a
-
 /-! ### Points with a tense relation and a necessity relation -/
 
 section Points
 
 variable {I : Type*} {F N : SetRel I I} {V : Atom → I → Prop} {a : Formula Unit Atom} {i : I}
 
+-- A relation along which necessity is taken relates a model to itself as a bisimulation for
+-- `H` and for that necessity.
 theorem sat_iff_of_rel [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
-    (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) :
-    ∀ {a : Formula Unit Atom}, ContainsNoF a → ∀ {i j : I}, i ~[N] j →
-      (a.Sat F (fun _ ↦ N) V i ↔ a.Sat F (fun _ ↦ N) V j)
-  | .atom p, _, _, _, h => hV p h
-  | .neg a, ha, _, _, h => not_congr (sat_iff_of_rel hFN hV (a := a) ha h)
-  | .and a b, ha, _, _, h =>
-    and_congr (sat_iff_of_rel hFN hV (a := a) ha.1 h) (sat_iff_of_rel hFN hV (a := b) ha.2 h)
-  | .H a, ha, _, _, h => by
-    have key : ∀ {i j : I}, i ~[N] j → □[F.inv] (a.Sat F (fun _ ↦ N) V) i →
-        □[F.inv] (a.Sat F (fun _ ↦ N) V) j := fun {i j} h hi j' hj' ↦
-      let ⟨i', hji', hi'i⟩ := hFN (a := (j', i)) ⟨j, hj', SetRel.symm N h⟩
-      (sat_iff_of_rel hFN hV (a := a) ha hji').2 (hi i' hi'i)
-    exact ⟨key h, key (SetRel.symm N h)⟩
-  | .nec _ _, _, _, _, h =>
-    ⟨fun hi k hk ↦ hi k (SetRel.trans N h hk),
-      fun hj k hk ↦ hj k (SetRel.trans N (SetRel.symm N h) hk)⟩
+    (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) (ha : .G ∉ a.operators) {i j : I}
+    (h : i ~[N] j) : a.Sat F (fun _ ↦ N) V i ↔ a.Sat F (fun _ ↦ N) V j := by
+  have key : ∀ o ∈ a.operators, N ○ o.rel F (fun _ ↦ N) ⊆ o.rel F (fun _ ↦ N) ○ N := by
+    rintro (_ | _ | _) ho
+    · exact absurd ho ha
+    · rintro ⟨i, k⟩ ⟨j, hij, hkj⟩
+      obtain ⟨l, hkl, hli⟩ := hFN (a := (k, i)) ⟨j, hkj, SetRel.symm N hij⟩
+      exact ⟨l, hli, SetRel.symm N hkl⟩
+    · exact subset_rfl
+  exact a.sat_iff_of_comp_subset (fun p _ ↦ hV p) (fun o ho ⟨i, k⟩ ⟨j, hji, hjk⟩ ↦
+    let ⟨l, hil, hlk⟩ := key o ho (a := (i, k)) ⟨j, SetRel.symm N hji, hjk⟩
+    ⟨l, hil, SetRel.symm N hlk⟩) key h
 
 /-- (6): where necessity is along an equivalence relation, a future step followed by a step to an
 alternative is a step to an alternative followed by a future step, and atoms are true at the same
 alternatives, a formula without the future tense is necessary exactly when it is true (p. 209). -/
 theorem sat_nec_iff [N.IsRefl] [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
-    (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) (ha : ContainsNoF a) :
+    (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) (ha : .G ∉ a.operators) :
     (a.nec ()).Sat F (fun _ ↦ N) V i ↔ a.Sat F (fun _ ↦ N) V i :=
   ⟨fun h ↦ h i (SetRel.rfl N), fun h _ hij ↦ (sat_iff_of_rel hFN hV ha hij).1 h⟩
 
@@ -167,7 +155,7 @@ theorem isAssignment_iff_isSettled :
     fun h p t₁ _ _ _ hle hs ↦ TWFrame.isSettled_univ_iff.1 (h p t₁) (F.antitone_sim hle hs)⟩
 
 -- (6) in the terms of `TWFrame.IsSettled`: past and present issues are settled.
-theorem isSettled_sat (hV : IsAssignment F V) (ha : ContainsNoF a) (cg : Set World) :
+theorem isSettled_sat (hV : IsAssignment F V) (ha : .G ∉ a.operators) (cg : Set World) :
     F.IsSettled cg t (fun w ↦ satTW F V a ⟨w, t⟩) :=
   fun _ _ _ hv ↦ sat_iff_of_rel F.future_comp_historical_subset hV.iff_of_historical ha ⟨rfl, hv⟩
 
@@ -260,7 +248,8 @@ abbrev satTree (v : Atom → M → Prop) (a : Formula Unit Atom) : Point M → P
 -- With (6), `p → □p` is valid on treelike frames whose moments form a forest (p. 214).
 theorem sat_nec_atom_iff [IsForestOrder M] (p : Atom) (i : Point M) :
     satTree v (.nec () (.atom p)) i ↔ satTree v (.atom p) i :=
-  sat_nec_iff future_comp_historical_subset (fun p _ _ (h : _ = _) ↦ by rw [h]) trivial
+  sat_nec_iff future_comp_historical_subset (fun p _ _ (h : _ = _) ↦ by rw [h])
+    (by simp)
 
 /-- (19) is valid on treelike frames (p. 222): if on every branch it will always be possible that
 `p` will hold, then on some branch `p` will always be going to hold. -/
