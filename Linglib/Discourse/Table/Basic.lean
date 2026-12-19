@@ -132,12 +132,7 @@ theorem exists_mem_of_mem_project (h : f ∈ project ps H) : ∃ q ∈ H, q ∈ 
 
 /-- Removing `⊥` from the common grounds does not change their projection. -/
 @[simp] theorem project_sdiff_bot : project (ps \ {⊥}) H = project ps H := by
-  ext f
-  simp only [mem_project, Set.mem_sdiff, Set.mem_singleton_iff]
-  refine and_congr_left fun hf ↦ ⟨fun ⟨g, hg, h⟩ ↦ ⟨g, hg.1, h⟩, fun ⟨g, hg, q, hq, e⟩ ↦
-    ⟨g, ⟨hg, ?_⟩, q, hq, e⟩⟩
-  rintro rfl
-  exact hf (by simpa using e.symm)
+  ext; simp only [project]; aesop
 
 /-- Projecting two sets of answers in either order gives the same common grounds. -/
 theorem project_right_comm : project (project ps H) H' = project (project ps H') H := by
