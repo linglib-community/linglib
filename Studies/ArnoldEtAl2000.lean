@@ -96,16 +96,16 @@ def starThemeLast : Constraint Candidate := Constraint.binary (·.2 = .themeLast
 
 /-- End weight and given before new read the constituents in the order spoken, the
 construction's cost the order itself. -/
-def con : ConstraintSet Candidate (Fin 3) :=
-  ![heavyFirst ∘ Prod.map Phrase.words Phrase.words ∘ linearize,
-    newFirst ∘ Prod.map Phrase.given Phrase.given ∘ linearize, starThemeLast]
+def tableau : Tableau Candidate (Fin 3) := fun c ↦
+  ![heavyFirst (Prod.map Phrase.words Phrase.words (linearize c)),
+    newFirst (Prod.map Phrase.given Phrase.given (linearize c)), starThemeLast c]
 
 /-- The weights: `wH` for heaviness, `wN` for newness, `wB` for the construction's baseline. -/
 def weights (wH wN wB : ℝ) : Fin 3 → ℝ := ![wH, wN, wB]
 
 /-- The probability of the theme-last order of a pair. -/
 noncomputable def themeLastProb (wH wN wB : ℝ) (p : Pair) : ℝ :=
-  (maxEnt (con.comap (p, ·)).violations (weights wH wN wB)).real {.themeLast}
+  (maxEnt (tableau.violations ∘ (p, ·)) (weights wH wN wB)).real {.themeLast}
 
 /-- The heaviness predictor: the theme's length minus the goal's. -/
 def heavyDiff (p : Pair) : ℝ := (p.1.words : ℝ) - p.2.words
@@ -119,16 +119,16 @@ def newDiff (p : Pair) : ℝ :=
 variable {wH wN wB : ℝ}
 
 theorem harmony_themeLast_sub (p : Pair) :
-    harmony con.violations (weights wH wN wB) (p, .themeLast) -
-      harmony con.violations (weights wH wN wB) (p, .goalLast) =
+    harmony tableau.violations (weights wH wN wB) (p, .themeLast) -
+      harmony tableau.violations (weights wH wN wB) (p, .goalLast) =
         wH * heavyDiff p + wN * newDiff p - wB := by
   obtain ⟨th, gl⟩ := p
   have h : ((th.words - gl.words : ℕ) : ℝ) - ((gl.words - th.words : ℕ) : ℝ) =
       th.words - gl.words := by
     exact_mod_cast (by omega : ((th.words - gl.words : ℕ) : ℤ) - (gl.words - th.words : ℕ) =
       th.words - gl.words)
-  simp only [harmony, dotProduct, Fin.sum_univ_three, ConstraintSet.violations_apply, con,
-    weights, Matrix.cons_val, Function.comp_apply, linearize, Prod.map, heavyFirst, starThemeLast,
+  simp only [harmony, dotProduct, Fin.sum_univ_three, Tableau.violations_apply, tableau,
+    weights, Matrix.cons_val, linearize, Prod.map, heavyFirst, starThemeLast,
     Constraint.binary_apply, heavyDiff, newDiff, reduceCtorEq, ite_true, ite_false]
   push_cast
   linear_combination wH * h
@@ -137,13 +137,13 @@ theorem harmony_themeLast_sub (p : Pair) :
 theorem themeLastProb_eq (p : Pair) :
     themeLastProb wH wN wB p = sigmoid (wH * heavyDiff p + wN * newDiff p - wB) := by
   rw [themeLastProb, maxEnt_real_singleton_of_pair _ _ (a := Order.themeLast) (b := .goalLast)
-    (by decide) (by decide), ConstraintSet.violations_comap, harmony_comp, harmony_comp,
+    (by decide) (by decide), harmony_comp, harmony_comp,
     harmony_themeLast_sub]
 
 theorem logit_themeLastProb (p : Pair) :
     logit (themeLastProb wH wN wB p) =
-      harmony con.violations (weights wH wN wB) (p, .themeLast) -
-        harmony con.violations (weights wH wN wB) (p, .goalLast) := by
+      harmony tableau.violations (weights wH wN wB) (p, .themeLast) -
+        harmony tableau.violations (weights wH wN wB) (p, .goalLast) := by
   rw [themeLastProb_eq, logit_sigmoid, harmony_themeLast_sub]
 
 -- the newer and heavier the theme, the likelier it comes last
@@ -182,7 +182,7 @@ def cross (l l' : ℕ × ℕ) (s s' : Bool × Bool) : Square Pair :=
   ⟨pair l s, pair l' s, pair l s', pair l' s'⟩
 
 theorem independent_cross (l l' : ℕ × ℕ) (s s' : Bool × Bool) :
-    (cross l l' s s').Independent con .themeLast .goalLast := by
+    (cross l l' s s').Independent tableau .themeLast .goalLast := by
   intro k
   fin_cases k
   exacts [.inl ⟨rfl, rfl⟩, .inr ⟨rfl, rfl⟩, .inl ⟨rfl, rfl⟩]

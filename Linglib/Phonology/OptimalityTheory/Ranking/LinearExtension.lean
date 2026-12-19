@@ -9,15 +9,32 @@ public import Mathlib.Order.RelIso.Basic
 /-!
 # Linear extensions of a ranking relation
 
-This file defines the [linear extensions](##Ranking.Enumeration.IsLinearExtension) of a relation
-`r` on the constraints, the total rankings compatible with a partial ranking, and the
-[stratified relations](##stratified), in which the constraints fall into strata ranked one above
-the other. [Every partial order on finitely many constraints has a linear
-extension](##Ranking.Enumeration.exists_isLinearExtension), by Szpilrajn's theorem, an automorphism
-of `r` [carries linear extensions to linear
-extensions](##Ranking.Enumeration.IsLinearExtension.trans_of_preimage_eq), and
-[a transposition within a freely ranked stratum preserves a stratified
-relation](##swap_preimage_stratified).
+A ranking is a linear extension of a relation `r` on the constraints if it ranks `a` at least as
+high as `b` whenever `r a b`. The linear extensions of a partial ranking are the total rankings
+compatible with it. Every partial order on finitely many constraints has a linear extension, by
+Szpilrajn's theorem, and a permutation of the constraints that preserves `r` carries linear
+extensions to linear extensions.
+
+In a stratified relation the constraints fall into strata ranked one above the other, with an
+inner order within each stratum. A transposition of two constraints of a stratum on which the
+inner order is discrete preserves the stratified relation.
+
+## Main definitions
+
+* `Ranking.Enumeration.IsLinearExtension σ r`: the ranking `σ` ranks `a` at least as high as `b`
+  whenever `r a b`.
+* `Ranking.Enumeration.linearExtensions r`: the finite set of the linear extensions of `r`.
+* `stratified stratumOf inner`: the relation that orders constraints of different strata by their
+  strata and constraints of one stratum by `inner`.
+
+## Main results
+
+* `Ranking.Enumeration.exists_isLinearExtension`: every transitive antisymmetric relation on
+  finitely many constraints has a linear extension.
+* `Ranking.Enumeration.IsLinearExtension.trans_of_preimage_eq`: a permutation of the constraints
+  that preserves a relation carries its linear extensions to linear extensions.
+* `swap_preimage_stratified`: a transposition within a stratum on which the inner order is
+  discrete preserves a stratified relation.
 
 ## Implementation notes
 
@@ -29,10 +46,9 @@ stratum, is not formalized.
 
 ## References
 
-* [A. Anttila, *Deriving Variation from Grammar* (1997)][anttila-1997]
-* [B. Tesar and P. Smolensky, *The Learnability of Optimality Theory* (1995)][tesar-smolensky-1995]
-* [N. Merchant and J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
-  (2016)][merchant-riggle-2016]
+* [anttila-1997]
+* [tesar-smolensky-1995]
+* [merchant-riggle-2016]
 -/
 
 @[expose] public section
@@ -56,8 +72,8 @@ namespace Ranking.Enumeration
 
 variable {r : ι → ι → Prop} {σ : Ranking.Enumeration ι n} {g : Equiv.Perm ι}
 
-/-- The ranking `σ` is a *linear extension* of the relation `r` when it ranks `a` at least as high
-as `b` whenever `r a b`. -/
+/-- The ranking `σ` is a *linear extension* of the relation `r` if it ranks `a` at least as high as
+`b` whenever `r a b`. -/
 def IsLinearExtension (σ : Ranking.Enumeration ι n) (r : ι → ι → Prop) : Prop :=
   r ≤ σ.toRel
 
@@ -128,8 +144,8 @@ theorem exists_isLinearExtension (r : ι → ι → Prop) [IsTrans ι r] [Std.An
 
 variable [DecidableEq ι]
 
-/-- The linear extensions of a grammar, which are the total rankings among which the grammar chooses
-at each evaluation (Anttila's tableaux). -/
+/-- The linear extensions of a grammar, the total rankings among which the grammar chooses at
+each evaluation ([anttila-1997]). -/
 def linearExtensions (r : ι → ι → Prop) [DecidableRel r] : Finset (Ranking.Enumeration ι n) :=
   {σ | σ.IsLinearExtension r}
 
@@ -164,8 +180,8 @@ end Ranking.Enumeration
 
 In a stratified grammar every constraint of an earlier stratum dominates every constraint of a
 later one, and an inner order applies within each stratum. With the discrete inner order the
-linear extensions rank each stratum's constraints freely, as [anttila-1997] ranks a partial
-order's. -/
+linear extensions rank the constraints of each stratum freely, as Anttila ranks the constraints
+that a partial order leaves unordered. -/
 
 section Stratified
 

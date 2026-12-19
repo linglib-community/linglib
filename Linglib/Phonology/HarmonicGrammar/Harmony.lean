@@ -26,12 +26,12 @@ real weights these are the candidates of greatest harmony. The weights may lie i
 additive monoid, and a ranking is a weighting in the lexicographically ordered monoid of violation
 profiles, so that the language of a ranking is the language of a weighting. For a system with
 finitely many inputs, the language of the joint system, whose single tableau sums the violations
-of a candidate for each input, is the product of the languages: one tableau suffices.
+of a candidate for each input, is the product of the languages of the system.
 
-The weightings agree on the order the rankings agree on. A candidate has a lower penalty than
-another under every positive weighting iff it harmonically bounds it, violating no constraint more
-often and some constraint less often, and under some positive weighting iff some constraint
-prefers it.
+The positive weightings agree on the order on which the rankings agree, the product order. A
+candidate has a lower penalty than another under every positive weighting iff it harmonically
+bounds the other, violating no constraint more often and some constraint less often. It has a
+lower penalty under some positive weighting iff some constraint prefers it.
 
 ## Main definitions
 
@@ -95,8 +95,8 @@ def harmonyLinearMap (T : C → ι → R) : (ι → R) →ₗ[R] C → R where
     harmony (T ∘ f) w c = harmony T w (f c) :=
   rfl
 
-/-- The harmony of a tuple whose violation vector sums those of its coordinates is the sum of
-their harmonies. -/
+/-- If the violation vector of a tuple is the sum of the violation vectors of its coordinates, the
+harmony of the tuple is the sum of the harmonies of its coordinates. -/
 theorem harmony_sum {κ D : Type*} [Fintype κ] (T : κ → D → ι → R) (w : ι → R) (f : κ → D) :
     harmony (fun f ↦ ∑ k, T k (f k)) w f = ∑ k, harmony (T k) w (f k) := by
   simp [harmony, dotProduct_sum]
@@ -110,7 +110,8 @@ section System
 variable {I O M : Type*}
 
 /-- The **weighted language** of a weighting `w` gives each input its candidates of least penalty,
-the sum `∑ k, S.marks i o k • w k` of their violations weighted by `w`. -/
+where the penalty of a candidate `o` is the sum `∑ k, S.marks i o k • w k` of its violations
+weighted by `w`. -/
 def _root_.OptimalityTheory.ConstraintSystem.weightedLanguage [AddCommMonoid M] [Preorder M]
     [DecidableLE M] (S : ConstraintSystem I O ι) (w : ι → M) (i : I) : Finset O :=
   (S.gen i).argmin fun o ↦ Fintype.linearCombination ℕ w (S.marks i o)
@@ -119,27 +120,23 @@ def _root_.OptimalityTheory.ConstraintSystem.weightedLanguage [AddCommMonoid M] 
 so that one HG tableau suffices as one OT tableau does ([prince-2015], [magri-2015],
 [magri-storme-2021]). -/
 theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_joint [Fintype I] [DecidableEq I]
-    [AddCommMonoid M] [PartialOrder M] [IsOrderedCancelAddMonoid M] [DecidableLE M]
+    [AddCommMonoid M] [Preorder M] [IsOrderedCancelAddMonoid M] [DecidableLE M]
     (S : ConstraintSystem I O ι) (w : ι → M) :
     S.joint.weightedLanguage w () = Fintype.piFinset (S.weightedLanguage w) := by
-  have h (g : I → O) : Fintype.linearCombination ℕ w (S.joint.marks () g) =
-      ∑ i, Fintype.linearCombination ℕ w (S.marks i (g i)) := by
-    rw [← map_sum]
-    congr 1
-    ext k
-    simp [ConstraintSystem.joint]
-  ext f
-  simp only [Fintype.mem_piFinset, ConstraintSystem.weightedLanguage, h]
-  exact Finset.mem_argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
+  have h : (fun g ↦ Fintype.linearCombination ℕ w (S.joint.marks () g)) =
+      fun g ↦ ∑ i, Fintype.linearCombination ℕ w (S.marks i (g i)) :=
+    funext fun g ↦ map_sum (Fintype.linearCombination ℕ w) _ _
+  rw [ConstraintSystem.weightedLanguage, h]
+  exact Finset.argmin_piFinset_sum S.gen fun i o ↦ Fintype.linearCombination ℕ w (S.marks i o)
 
 /-- Under real weights, the weighted language at an input is the set of its candidates of greatest
 harmony. -/
 theorem _root_.OptimalityTheory.ConstraintSystem.weightedLanguage_eq_argmax_harmony [CommRing R]
     [LinearOrder R] [IsStrictOrderedRing R] (S : ConstraintSystem I O ι) (w : ι → R) (i : I) :
-    S.weightedLanguage w i = (S.gen i).argmax (harmony (S.conAt i).violations w) := by
+    S.weightedLanguage w i = (S.gen i).argmax (harmony (S.marks i).violations w) := by
   ext o
   simp [ConstraintSystem.weightedLanguage, harmony, Fintype.linearCombination_apply, dotProduct,
-    ConstraintSystem.con, mul_comm]
+    mul_comm]
 
 end System
 
@@ -186,8 +183,8 @@ theorem exists_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
     omega
 
 /-- A candidate has a lower penalty than another under every positive weighting iff it
-harmonically bounds it: its violations are below the other's in the product order, the order on
-which every ranking agrees. -/
+harmonically bounds the other: its marks are below the marks of the other in the product order,
+the order on which every ranking agrees. -/
 theorem forall_linearCombination_lt_iff (hM : ∃ ε : M, 0 < ε) :
     (∀ w : ι → M, (∀ i, 0 < w i) →
       Fintype.linearCombination ℕ w u < Fintype.linearCombination ℕ w v) ↔ u < v := by

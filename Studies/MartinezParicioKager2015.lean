@@ -431,7 +431,8 @@ theorem eq_or_stratalMarks_lt {foot : Size → MetricalTree} (hmem : ∀ c, foot
       · rw [List.map_map]
       · exact h.le
 
-private theorem picksAt_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 14} {b t : MetricalTree}
+private theorem language_eq_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 14}
+    {b t : MetricalTree}
     {p : List Size} (hσ : σ.IsLinearExtension (stratified stratumOf Eq))
     (hfoot : ∀ c, fill b t c ∈ shapes c ∧ ∀ d ∈ shapes c, d ≠ fill b t c →
       Tableau.dominatesFrom form stratumOf Con.all (fill b t c) d 0 s = true)
@@ -439,7 +440,7 @@ private theorem picksAt_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 14} 
     (h : ((patterns n).all fun q ↦ q == p || q.all (· == .syl) ||
       (system.marks n).dominatesFrom stratumOf Con.all (word (p.map (fill b t)))
         (word (q.map (fill b t))) 0 s) = true) :
-    system.PicksAt σ n (word (p.map (fill b t))) := by
+    system.language σ n = {word (p.map (fill b t))} := by
   have hall : ∀ x, x ∈ Con.all := by decide
   have hp : p ∈ patterns n ∧ ∃ c ∈ p, c ≠ .syl := by simpa using hp
   have hft : ∀ c, ∀ d ∈ shapes c, IsFt d ↔ c ≠ .syl := by decide
@@ -456,7 +457,7 @@ private theorem picksAt_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 14} 
     | cons hd _ ih => simp only [List.exists_mem_cons_iff, ih, hft _ _ hd]
   have hp' : List.Forall₂ (fun t c ↦ t ∈ shapes c) (p.map (fill b t)) p :=
     List.forall₂_map_left_iff.2 (List.forall₂_same.2 fun c _ ↦ hmem c)
-  refine picksAt_stratified_of_dominates hσ (List.mem_toFinset.2 (List.mem_map.2
+  refine language_eq_singleton_stratified_of_dominates hσ (List.mem_toFinset.2 (List.mem_map.2
     ⟨_, List.mem_filter.2 ⟨mem_gen.2 ⟨p, hp.1, hp'⟩, decide_eq_true ((hfeet hp').2 hp.2)⟩, rfl⟩))
     fun d hd hne ↦ stratalMarks_lt_stratalMarks_iff.1 ?_
   obtain ⟨v, hv, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 hd)
@@ -532,37 +533,37 @@ variable {σ : Ranking.Enumeration Con 14}
 parsed into ternary feet from the left, with one or two syllables left unfooted at the right
 edge. -/
 theorem cayuvava_optimum (hσ : σ.IsLinearExtension (stratified cayuvava Eq)) :
-    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (cayuvavaParse n)) := by
+    ∀ n ∈ Finset.Icc 2 8, system.language σ n = {word (cayuvavaParse n)} := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
   interval_cases n <;>
-    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+    exact language_eq_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 theorem cayuvavaRight_optimum (hσ : σ.IsLinearExtension (stratified cayuvavaRight Eq)) :
-    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (cayuvavaRightParse n)) := by
+    ∀ n ∈ Finset.Icc 2 8, system.language σ n = {word (cayuvavaRightParse n)} := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
   interval_cases n <;>
-    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+    exact language_eq_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 /-- Under every ranking refining the strata for Chugach and Estonian, a word of two to eight
 syllables is parsed exhaustively into ternary feet from the left, closed by one or two binary
 feet. -/
 theorem chugach_optimum (hσ : σ.IsLinearExtension (stratified chugach Eq)) :
-    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (chugachParse n)) := by
+    ∀ n ∈ Finset.Icc 2 8, system.language σ n = {word (chugachParse n)} := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
   interval_cases n <;>
-    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+    exact language_eq_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 /-- Under every ranking refining the strata for Garawa, a word of two to eight syllables is
 parsed into binary feet, with a single ternary foot at the left edge in odd parity. -/
 theorem garawa_optimum (hσ : σ.IsLinearExtension (stratified garawa Eq)) :
-    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (garawaParse n)) := by
+    ∀ n ∈ Finset.Icc 2 8, system.language σ n = {word (garawaParse n)} := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
   interval_cases n <;>
-    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+    exact language_eq_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 /-! ### Attested stress -/
 
@@ -592,7 +593,7 @@ def Examples.Position.toNat : Examples.Position → ℕ
 picks a word with those stresses. -/
 def Selects {s : ℕ} (stratumOf : Con → Fin s) (n : ℕ) (l : List ℕ) : Prop :=
   ∀ σ : Ranking.Enumeration Con 14, σ.IsLinearExtension (stratified stratumOf Eq) →
-    ∃ w, system.PicksAt σ n w ∧ stresses w = l
+    ∃ w, system.language σ n = {w} ∧ stresses w = l
 
 /-- (1): each Cayuvava word has the stresses that the strata of (32) with the edges exchanged
 select for its length, and each Chugach word those that the strata of (30a) select. -/

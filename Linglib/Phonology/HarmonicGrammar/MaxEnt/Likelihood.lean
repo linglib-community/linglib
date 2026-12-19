@@ -15,25 +15,39 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Likelihood and entropy of MaxEnt grammars
 
-The name of MaxEnt grammar comes from a duality. Among the distributions with its expected
-violations, the MaxEnt distribution [has the greatest
-entropy](##HarmonicGrammar.isGreatest_measureEntropy_maxEnt), and it [is the only
-one](##HarmonicGrammar.eq_maxEnt_of_measureEntropy_eq) with that entropy. The log-likelihood of a
-sample [is concave](##HarmonicGrammar.concaveOn_logLikelihood) in the weights, with
-[gradient](##HarmonicGrammar.hasFDerivAt_logLikelihood) the expected minus the observed violation
-vector. So weights maximize it [if and only if](##HarmonicGrammar.isMaxOn_logLikelihood_iff)
-their distribution has the observed expected violations. The conditional grammar [satisfies the
-same duality](##HarmonicGrammar.isGreatest_condEntropy_of_isMaxOn) with conditional entropy.
+A MaxEnt grammar is named for a duality between entropy and likelihood. Among the distributions
+with the expected violations of the MaxEnt distribution, the MaxEnt distribution has the greatest
+entropy, and it is the only distribution with that entropy. The log-likelihood of a sample is
+concave in the weights, and its gradient is the expected violation vector less the observed
+violation vector. Weights therefore maximize the log-likelihood iff their MaxEnt distribution has
+the observed expected violations. The conditional grammar satisfies the same duality with
+conditional entropy.
+
+## Main definitions
+
+* `logLikelihood T p w`: the expected log-probability, under `maxEnt T w`, of a candidate drawn
+  from the empirical distribution `p`.
+* `condLogLikelihood T p w`: the expected log-probability of each output given its input, for an
+  empirical distribution `p` of input–output pairs.
+
+## Main results
+
+* `isGreatest_measureEntropy_maxEnt`: the MaxEnt distribution has the greatest entropy among the
+  distributions with its expected violations.
+* `eq_maxEnt_of_measureEntropy_eq`: the MaxEnt distribution is the only distribution with its
+  expected violations and its entropy.
+* `concaveOn_logLikelihood`: the log-likelihood is concave in the weights.
+* `hasFDerivAt_logLikelihood`: the gradient of the log-likelihood is the expected violation vector
+  less the observed violation vector.
+* `isMaxOn_logLikelihood_iff`: weights maximize the log-likelihood iff their MaxEnt distribution
+  has the observed expected violations.
+* `isGreatest_condEntropy_of_isMaxOn`: the most likely conditional grammar has the greatest
+  conditional entropy among the conditional models with the observed expected violations.
 
 ## Implementation notes
 
-* The candidates of one input form a finite type. A conditional grammar takes, at an input `i`,
-  the violations `(con.comap (i, ·)).violations` of the candidates paired with `i`, and
-  `condMaxEnt` assembles these into a kernel over finitely many inputs.
-* Goldwater and Johnson write the exponent as `∑ i, wᵢ fᵢ` without a sign; harmony negates the
-  weighted violations here, as in Hayes and Wilson, so that positive weights penalize.
-* The log-likelihood takes the empirical distribution of a sample; the log-probability of `n`
-  draws is `n` times it.
+The log-likelihood takes the empirical distribution of a sample; the log-probability of `n` draws
+is `n` times the log-likelihood.
 
 ## References
 
@@ -55,7 +69,9 @@ variable {C ι : Type*} [Fintype ι]
 
 /-! ### The log-partition function and the linear term -/
 
-theorem convexOn_logPartition [Fintype C] (T : C → ι → ℝ) [Nonempty C] : ConvexOn ℝ Set.univ (logPartition T) := by
+/-- The log-partition function is convex in the weights. -/
+theorem convexOn_logPartition [Fintype C] (T : C → ι → ℝ) [Nonempty C] :
+    ConvexOn ℝ Set.univ (logPartition T) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
   have := convexOn_log_sum_exp.2 (Set.mem_univ (harmony T x)) (Set.mem_univ (harmony T y))
     ha hb hab
@@ -102,6 +118,8 @@ theorem integral_log_maxEnt_real_singleton (q : Measure C) [IsProbabilityMeasure
   rw [integral_sub .of_finite .of_finite, integral_harmony, integral_const, probReal_univ,
     one_smul]
 
+/-- The log-likelihood is the harmony of the observed expected violations less the log-partition
+function. -/
 theorem logLikelihood_eq (p : Measure C) [IsProbabilityMeasure p] :
     logLikelihood T p w = -(w ⬝ᵥ ∫ c, T c ∂p) - logPartition T w :=
   integral_log_maxEnt_real_singleton T w p
@@ -162,13 +180,14 @@ theorem hasFDerivAt_logPartition :
     LinearMap.coe_toContinuousLinearMap', dotProductBilin, LinearMap.coe_mk, AddHom.coe_mk,
     integral_eq_sum, maxEnt_real_singleton, sum_dotProduct, smul_dotProduct, smul_eq_mul]
 
-/-- The log-likelihood is concave in the weights: it is linear in them less the log-partition
-function. -/
+/-- The log-likelihood is concave in the weights, since it is a linear function of the weights
+less the log-partition function. -/
 theorem concaveOn_logLikelihood : ConcaveOn ℝ Set.univ (logLikelihood T p) := by
   have hlin := concaveOn_neg_dotProduct (∫ c, T c ∂p)
   exact (hlin.sub (convexOn_logPartition T)).congr fun w _ ↦ (logLikelihood_eq T w p).symm
 
-/-- The gradient of the log-likelihood is the expected less the observed violation vector. -/
+/-- The gradient of the log-likelihood is the expected violation vector less the observed
+violation vector. -/
 theorem hasFDerivAt_logLikelihood :
     HasFDerivAt (logLikelihood T p)
       (LinearMap.toContinuousLinearMap
@@ -193,8 +212,8 @@ theorem hasDerivAt_logLikelihood_update [DecidableEq ι] (j : ι) :
 
 /-! ### Maximum likelihood -/
 
-/-- Weights maximize the log-likelihood exactly when their MaxEnt distribution has the observed
-expected violations. -/
+/-- Weights maximize the log-likelihood iff their MaxEnt distribution has the observed expected
+violations. -/
 theorem isMaxOn_logLikelihood_iff :
     IsMaxOn (logLikelihood T p) Set.univ w ↔ ∫ c, T c ∂maxEnt T w = ∫ c, T c ∂p := by
   classical
@@ -231,6 +250,8 @@ noncomputable def condLogLikelihood (p : Measure (X × Y)) (w : ι → ℝ) : �
 
 /-! ### The conditional log-likelihood of a sample -/
 
+/-- The conditional log-likelihood is the harmony of the observed expected violations less the
+expected log-partition function of the inputs. -/
 theorem condLogLikelihood_eq (p : Measure (X × Y)) [IsProbabilityMeasure p] :
     condLogLikelihood T p w =
       -(w ⬝ᵥ ∫ z, T z ∂p) - ∑ x, p.fst.real {x} * logPartition (fun y ↦ T (x, y)) w := by
@@ -292,6 +313,7 @@ theorem isGreatest_condEntropy_condMaxEnt :
 
 variable (p : Measure (X × Y)) [IsProbabilityMeasure p]
 
+/-- The conditional log-likelihood is concave in the weights. -/
 theorem concaveOn_condLogLikelihood : ConcaveOn ℝ Set.univ (condLogLikelihood T p) := by
   have hlin := concaveOn_neg_dotProduct (∫ z, T z ∂p)
   have hZ : ConvexOn ℝ Set.univ fun w : ι → ℝ ↦
@@ -307,6 +329,8 @@ theorem concaveOn_condLogLikelihood : ConcaveOn ℝ Set.univ (condLogLikelihood 
       _ = _ := by ring
   exact (hlin.sub hZ).congr fun w _ ↦ (condLogLikelihood_eq T w p).symm
 
+/-- The gradient of the conditional log-likelihood is the expected violation vector of the grammar
+over the observed inputs less the observed violation vector. -/
 theorem hasFDerivAt_condLogLikelihood :
     HasFDerivAt (condLogLikelihood T p)
       (LinearMap.toContinuousLinearMap (dotProductBilin ℝ ℝ
@@ -328,8 +352,8 @@ theorem hasFDerivAt_condLogLikelihood :
 
 /-! ### Maximum conditional likelihood -/
 
-/-- Weights maximize the conditional log-likelihood exactly when the expected violations of their
-grammar, over the observed inputs, are the observed ones. -/
+/-- Weights maximize the conditional log-likelihood iff the expected violations of their grammar,
+over the observed inputs, are the observed violations. -/
 theorem isMaxOn_condLogLikelihood_iff :
     IsMaxOn (condLogLikelihood T p) Set.univ w ↔
       ∫ z, T z ∂(p.fst ⊗ₘ condMaxEnt T w) = ∫ z, T z ∂p := by

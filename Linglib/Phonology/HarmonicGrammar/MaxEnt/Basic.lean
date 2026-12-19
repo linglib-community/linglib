@@ -14,27 +14,38 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # MaxEnt grammars
 
-A MaxEnt grammar gives each candidate `c` a probability [proportional
-to](##HarmonicGrammar.maxEnt_real_singleton) the exponential of its harmony `-(w ⬝ᵥ T c)`:
-`HarmonicGrammar.maxEnt T w` is the counting measure tilted by the harmony. So the
-[log-odds](##HarmonicGrammar.log_maxEnt_real_singleton_div) of two candidates are the difference
-of their harmonies. Scaling the weights up
-[concentrates](##HarmonicGrammar.tendsto_maxEnt_smul_atTop) the distribution on the candidate of
-greatest harmony; at an input of a constraint system, that is [the sole member of its weighted
-language](##OptimalityTheory.ConstraintSystem.tendsto_maxEnt_smul_atTop). When the violations
-of a tuple of outputs add up, the outputs [are independent](##HarmonicGrammar.maxEnt_sum). The
-conditional grammar `HarmonicGrammar.condMaxEnt T w` is the softmax kernel of the harmony, taking
-each input to the MaxEnt distribution of its candidates.
+A MaxEnt grammar gives each candidate `c` a probability proportional to the exponential of its
+harmony `-(w ⬝ᵥ T c)`: the MaxEnt distribution `maxEnt T w` is the counting measure tilted by the
+harmony. The log-odds of two candidates are therefore the difference of their harmonies. Scaling
+the weights up concentrates the distribution on the candidate of greatest harmony, which at an
+input of a constraint system is the sole member of the weighted language. If the violations of a
+tuple of outputs are the sums of the violations of its coordinates, then the coordinates are
+independent. The conditional grammar `condMaxEnt T w` is the softmax kernel of the harmony, which
+takes each input to the MaxEnt distribution of its candidates.
+
+## Main definitions
+
+* `maxEnt T w`: the counting measure on the candidates tilted by the harmony.
+* `logPartition T w`: the logarithm of the normalizing constant of `maxEnt T w`.
+* `condMaxEnt T w`: the kernel taking each input to the MaxEnt distribution of its candidates.
+
+## Main results
+
+* `maxEnt_real_singleton`: the probability of a candidate is the softmax of the harmony.
+* `log_maxEnt_real_singleton_div`: the log-odds of two candidates are the difference of their
+  harmonies.
+* `tendsto_maxEnt_smul_atTop`: scaling the weights up concentrates the distribution on the sole
+  candidate of greatest harmony.
+* `maxEnt_sum`: if the violations of a tuple are the sums of the violations of its coordinates,
+  the MaxEnt distribution of the tuples is the product of the distributions of the coordinates.
 
 ## Implementation notes
 
 * The candidates of one input form a finite type. A conditional grammar takes, at an input `i`,
-  the violations `(con.comap (i, ·)).violations` of the candidates paired with `i`, and
-  `condMaxEnt` assembles these into a kernel over finitely many inputs.
+  the violations `T.violations ∘ (i, ·)` of the candidates paired with `i`, and `condMaxEnt`
+  assembles these into a kernel over finitely many inputs.
 * Goldwater and Johnson write the exponent as `∑ i, wᵢ fᵢ` without a sign; harmony negates the
   weighted violations here, as in Hayes and Wilson, so that positive weights penalize.
-* The log-likelihood takes the empirical distribution of a sample; the log-probability of `n`
-  draws is `n` times it.
 
 ## References
 
@@ -84,6 +95,7 @@ theorem integral_eq_sum (q : Measure C) [IsFiniteMeasure q] :
 
 /-! ### Probabilities -/
 
+/-- The probability of a candidate is the softmax of the harmony at that candidate. -/
 theorem maxEnt_real_singleton (c : C) : (maxEnt T w).real {c} = softmax (harmony T w) c := by
   simp [maxEnt, tilted_real_singleton, softmax_apply]
 
@@ -105,8 +117,8 @@ theorem log_maxEnt_real_singleton (c : C) :
   have : Nonempty C := ⟨c⟩
   rw [maxEnt_real_singleton, log_softmax, logPartition]
 
-/-- The log-odds of two candidates are their harmony difference, `-(w ⬝ᵥ (T a - T b))`, linear
-in the weights. -/
+/-- The log-odds of two candidates are the difference of their harmonies,
+`-(w ⬝ᵥ (T a - T b))`, which is linear in the weights. -/
 theorem log_maxEnt_real_singleton_div (a b : C) :
     log ((maxEnt T w).real {a} / (maxEnt T w).real {b}) = harmony T w a - harmony T w b := by
   have : Nonempty C := ⟨a⟩
@@ -122,7 +134,8 @@ theorem maxEnt_real_singleton_le_iff {a b : C} :
   have : Nonempty C := ⟨a⟩
   rw [maxEnt_real_singleton, maxEnt_real_singleton, softmax_le_softmax_iff]
 
-/-- Of exactly two candidates, one has the sigmoid of its harmony advantage over the other. -/
+/-- If there are exactly two candidates, the probability of one is the sigmoid of its harmony less
+the harmony of the other. -/
 theorem maxEnt_real_singleton_of_pair [DecidableEq C] {a b : C} (hab : a ≠ b)
     (h : (univ : Finset C) = {a, b}) :
     (maxEnt T w).real {a} = sigmoid (harmony T w a - harmony T w b) := by
@@ -140,7 +153,7 @@ sole member of its weighted language. -/
 theorem _root_.OptimalityTheory.ConstraintSystem.tendsto_maxEnt_smul_atTop {I O : Type*}
     [MeasurableSpace O] [MeasurableSingletonClass O] (S : OptimalityTheory.ConstraintSystem I O ι)
     {w : ι → ℝ} {i : I} {o : S.gen i} (h : S.weightedLanguage w i = {o.1}) :
-    Tendsto (fun α : ℝ ↦ (maxEnt (fun c : S.gen i ↦ (S.conAt i).violations c) (α • w)).real {o})
+    Tendsto (fun α : ℝ ↦ (maxEnt (fun c : S.gen i ↦ (S.marks i).violations c) (α • w)).real {o})
       atTop (𝓝 1) := by
   rw [S.weightedLanguage_eq_argmax_harmony, Finset.argmax_eq_singleton_iff] at h
   refine HarmonicGrammar.tendsto_maxEnt_smul_atTop _ w
@@ -154,9 +167,9 @@ section Joint
 variable {κ O : Type*} [Fintype κ] [DecidableEq κ] [Fintype O] [MeasurableSpace O]
   [MeasurableSingletonClass O] [Nonempty O] (T : κ → O → ι → ℝ)
 
-/-- When the violations of an output tuple add up its coordinates' violations, the MaxEnt
-distribution of the tuples is the product of the coordinates' MaxEnt distributions, so the
-coordinates are independent. -/
+/-- If the violations of a tuple of outputs are the sums of the violations of its coordinates,
+then the MaxEnt distribution of the tuples is the product of the MaxEnt distributions of the
+coordinates, so that the coordinates are independent. -/
 theorem maxEnt_sum :
     maxEnt (fun f : κ → O ↦ ∑ k, T k (f k)) w = Measure.pi fun k ↦ maxEnt (T k) w := by
   refine Measure.ext_iff_singleton.2 fun f ↦ ?_

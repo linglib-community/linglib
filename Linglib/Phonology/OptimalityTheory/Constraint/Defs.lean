@@ -11,29 +11,35 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # Constraints
 
-This file defines the violable constraints of Optimality Theory ([prince-smolensky-1993]), which
-Harmonic Grammar, MaxEnt and optimality-theoretic work in syntax and semantics adopt. A constraint
-is a function `C → ℕ` that counts the violations of each candidate. It stores no name and no
-faithfulness or markedness tag, since a constraint is its evaluation function. The
-faithfulness–markedness distinction is a structural property of correspondence candidates
-(`OptimalityTheory.Correspondence`), where markedness factors through the output and faithfulness
-vanishes on the identity candidate, and a constraint over an opaque candidate type has no family.
+A violable constraint of Optimality Theory is a function `C → ℕ` that counts the violations of
+each candidate. Harmonic Grammar, MaxEnt and optimality-theoretic work in syntax and semantics use
+the same constraints. A tableau gives each candidate its marks, the number of its violations of
+each constraint, and a constraint system gives each input its candidates and their tableau.
 
 ## Main definitions
 
-* `OptimalityTheory.Constraint C`: a violation-counting function `C → ℕ`.
-* `Constraint.binary`: the indicator constraint of a decidable predicate.
-* `Constraint.comap`, `ConstraintSet.comap`: the pullback of a constraint or constraint set along
-  a candidate map.
-* `ConstraintSet C ι`: a grammar's constraint set, CON, a family of constraints indexed by `ι`.
-* `Tableau C ι`: a constraint tableau, giving each candidate its marks on the constraints `ι`;
-  `ConstraintSet.marks` is the tableau of a constraint set.
-* `ConstraintSet.violations`: the violation vector of a candidate, with entries in a ring.
-* `ConstraintSystem I O ι`: a constraint system, each input's candidates (GEN) and their marks
-  on the constraints (CON); `ConstraintSystem.joint` its single-input Minkowski sum, which sums
-  each constraint's violations over the inputs.
+* `Constraint C`: a function `C → ℕ` counting the violations of each candidate.
+* `Constraint.binary P`: the constraint with one violation for each candidate satisfying `P`.
+* `Constraint.comap f F`: the constraint `F ∘ f` on the domain of a candidate map `f`.
+* `Tableau C ι`: the marks `T c k` of each candidate `c` on each constraint `k`.
+* `Tableau.violations T c`: the marks of the candidate `c` as a vector over a ring.
+* `ConstraintSystem I O ι`: the candidates `S.gen i` of each input `i` and their tableau
+  `S.marks i`.
+* `ConstraintSystem.joint S`: the system with a single input whose candidates choose a candidate
+  `g i` for every input `i` of `S`, with marks `∑ i, S.marks i (g i)`.
 
-The Harmonic Grammar scores of a constraint set are in `HarmonicGrammar/Harmony.lean`.
+## Implementation notes
+
+A constraint is its evaluation function, and it stores neither a name nor a tag for faithfulness
+or markedness. The distinction between faithfulness and markedness is a property of the
+constraints on correspondence candidates (`OptimalityTheory.Correspondence`), where a markedness
+constraint factors through the output and a faithfulness constraint vanishes on the identity
+candidate.
+
+A tableau has a row for each candidate, and the constraint `k` is its column `(T · k)`. A family
+of constraints `cs : ι → Constraint C` is the tableau `fun c k ↦ cs k c`; the family has no type
+of its own, so that marks are compared, summed and weighted in one orientation. The pullback of a
+tableau along a candidate map `f` is `T ∘ f`.
 
 ## References
 
@@ -45,16 +51,14 @@ The Harmonic Grammar scores of a constraint set are in `HarmonicGrammar/Harmony.
 
 namespace OptimalityTheory
 
-/-- An OT or Harmonic-Grammar **constraint** is a function counting the violations of each
-candidate. Whether it is a faithfulness or a markedness constraint is a structural property (see
-`OptimalityTheory.Correspondence`), not a stored tag. -/
+/-- A **constraint** of Optimality Theory or Harmonic Grammar is a function counting the
+violations of each candidate ([prince-smolensky-1993]). -/
 abbrev Constraint (C : Type*) := C → ℕ
 
 variable {C D : Type*}
 
-/-- The **binary** constraint of a decidable predicate `P` assigns one violation when `P c`
-holds and none otherwise. Every binary markedness or faithfulness constraint has this shape, and
-which of the two it is follows from its structure, not from the constructor. -/
+/-- The **binary** constraint of a decidable predicate `P` assigns one violation to each
+candidate satisfying `P` and none to the other candidates. -/
 def Constraint.binary (P : C → Prop) [DecidablePred P] : Constraint C :=
   fun c => if P c then 1 else 0
 
@@ -73,79 +77,43 @@ theorem Constraint.binary_eq_one_iff (P : C → Prop) [DecidablePred P] (c : C) 
     Constraint.binary P c = 1 ↔ P c := by
   simp [Constraint.binary]
 
-/-- The pullback of a `D`-constraint along `f : C → D` evaluates it on the image of each
-candidate, so a specific candidate type can reuse a constraint defined on a more general one. -/
+/-- The pullback of a constraint on `D` along a candidate map `f : C → D` counts the violations
+of `f c`, so that a constraint defined on a general candidate type applies to a specific one. -/
 def Constraint.comap (f : C → D) (con : Constraint D) : Constraint C := con ∘ f
 
 @[simp] theorem Constraint.comap_apply (f : C → D) (con : Constraint D) (c : C) :
     Constraint.comap f con c = con (f c) := rfl
 
-/-- A grammar's **constraint set**, CON in [prince-smolensky-1993], is a family of constraints over
-candidates `C` indexed by the constraint names `ι`. An OT grammar ranks it (a
-`Ranking.Enumeration ι n`), a Harmonic Grammar weights its violations by a vector `ι → ℝ`, and
-MaxEnt takes the softmax of the resulting harmonies. A constraint set written as a vector
-`![C₀, …]` is indexed by `Fin n`. -/
-abbrev ConstraintSet (C : Type*) (ι : Type*) := ι → Constraint C
-
 /-- A **constraint tableau** ([prince-smolensky-1993]) has a row for each candidate and a column
 for each constraint: `T c` is the *marks* of the candidate `c`, and `T c k` the number of its
 violations of the constraint `k`. Evaluation compares the marks of candidates in `ι → ℕ`, in the
-product order for harmonic bounding and lexicographically along a ranking. -/
+product order for harmonic bounding and lexicographically along a ranking. An OT grammar ranks the
+constraints `ι`, a Harmonic Grammar weights them by a vector `ι → ℝ`, and MaxEnt takes the softmax
+of the resulting harmonies. -/
 abbrev Tableau (C : Type*) (ι : Type*) := C → ι → ℕ
 
-namespace ConstraintSet
+namespace Tableau
 
-variable {ι : Type*}
+variable {ι R : Type*} [Ring R]
 
-/-- The pullback of a constraint set along a candidate map pulls back each constraint. -/
-def comap (f : C → D) (con : ConstraintSet D ι) : ConstraintSet C ι := fun i ↦ (con i).comap f
+/-- The marks of a candidate as a vector over the weight ring. -/
+def violations (T : Tableau C ι) (c : C) : ι → R := fun k ↦ (T c k : R)
 
-@[simp] theorem comap_apply (f : C → D) (con : ConstraintSet D ι) (i : ι) (c : C) :
-    con.comap f i c = con i (f c) := rfl
+@[simp] theorem violations_apply (T : Tableau C ι) (c : C) (k : ι) :
+    T.violations c k = (T c k : R) := rfl
 
-/-- The tableau of a constraint set: the marks of a candidate are its violations of each
-constraint. -/
-def marks (con : ConstraintSet C ι) : Tableau C ι := fun c k ↦ con k c
-
-@[simp] theorem marks_apply (con : ConstraintSet C ι) (c : C) (k : ι) : con.marks c k = con k c :=
-  rfl
-
-variable {R : Type*} [Ring R]
-
-/-- The marks of a candidate as a vector over the weight ring, a row of a tableau. -/
-def violations (con : ConstraintSet C ι) (c : C) : ι → R :=
-  fun j ↦ (con.marks c j : R)
-
-@[simp] theorem violations_apply (con : ConstraintSet C ι) (c : C) (j : ι) :
-    con.violations c j = (con j c : R) := rfl
-
-@[simp] theorem violations_comap (f : C → D) (con : ConstraintSet D ι) :
-    (con.comap f).violations = (con.violations ∘ f : C → ι → R) := rfl
-
-end ConstraintSet
+end Tableau
 
 /-! ### Constraint systems -/
 
 /-- A **constraint system** gives each input its candidate outputs, GEN, and each candidate its
 marks on the constraints, CON ([prince-smolensky-1993]). Optimality Theory ranks the constraints
-and Harmonic Grammar weights them, and either way a grammar evaluates each input's candidates. -/
+and Harmonic Grammar weights them. -/
 structure ConstraintSystem (I O ι : Type*) where
   /-- The candidate outputs of each input. -/
   gen : I → Finset O
   /-- The tableau of each input: the marks of its outputs. -/
   marks : I → Tableau O ι
-
-/-- The constraints of a system, evaluated on input–output mappings. -/
-def ConstraintSystem.con {I O ι : Type*} (S : ConstraintSystem I O ι) : ConstraintSet (I × O) ι :=
-  fun k p ↦ S.marks p.1 p.2 k
-
-/-- The constraints of a system at an input, evaluated on its outputs. -/
-def ConstraintSystem.conAt {I O ι : Type*} (S : ConstraintSystem I O ι) (i : I) :
-    ConstraintSet O ι :=
-  S.con.comap (i, ·)
-
-@[simp] theorem ConstraintSystem.conAt_apply {I O ι : Type*} (S : ConstraintSystem I O ι) (i : I)
-    (j : ι) (o : O) : S.conAt i j o = S.con j (i, o) := rfl
 
 /-- The **joint** system of a system with finitely many inputs has a single input, whose
 candidates are the tuples choosing a candidate for every input; each constraint sums its
@@ -154,6 +122,6 @@ violations over the inputs. Its tableau is the Minkowski sum of the system's tab
 def ConstraintSystem.joint {I O ι : Type*} [Fintype I] [DecidableEq I]
     (S : ConstraintSystem I O ι) : ConstraintSystem Unit (I → O) ι where
   gen _ := Fintype.piFinset S.gen
-  marks _ g k := ∑ i, S.marks i (g i) k
+  marks _ g := ∑ i, S.marks i (g i)
 
 end OptimalityTheory

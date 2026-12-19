@@ -13,11 +13,24 @@ public import Mathlib.Algebra.Order.Group.PiLex
 /-!
 # Violation profiles
 
-The marks of a candidate under constraints in rank order form its *violation profile*
-([riggle-2009b]), and profiles are compared lexicographically: strict domination is mathlib's
-lexicographic order on `Fin n → ℕ`, position `0` the most dominant constraint. A profile along a list of constraints is
-`ViolationProfile.ofList`, and the harmony order it induces on candidates is the order
-bidirectional optimality theory evaluates over, well-founded on any candidate set.
+The *violation profile* of a candidate is the vector of its violations of the constraints in rank
+order, position `0` the most dominant constraint. Profiles are compared lexicographically, so that
+strict domination is the lexicographic order on `Fin n → ℕ`. The profiles along a list of
+constraints order the candidates by harmony, the order over which bidirectional Optimality Theory
+evaluates.
+
+## Main definitions
+
+* `ViolationProfile n`: the vectors `Fin n → ℕ` under their lexicographic order.
+* `ViolationProfile.of cs c`: the profile of the candidate `c` under the constraints `cs` in rank
+  order.
+* `ViolationProfile.ofList l c`: the profile of the candidate `c` under a list `l` of constraints
+  in rank order.
+
+## Main results
+
+* `ViolationProfile.minimalFor_of_iff`: a candidate is minimal under ranked constraints iff it is
+  minimal under the lower constraints among the candidates minimal on the top constraint.
 
 ## References
 
@@ -40,19 +53,19 @@ variable {C : Type*} {n : ℕ}
 
 /-- The violation profile of a candidate under constraints in rank order, position `0` most
 dominant. -/
-abbrev of (cs : ConstraintSet C (Fin n)) (c : C) : ViolationProfile n := toLex (cs.marks c)
+abbrev of (cs : Fin n → Constraint C) (c : C) : ViolationProfile n := toLex fun k ↦ cs k c
 
 /-- The violation profile of a candidate under a list of constraints in rank order. -/
 def ofList (ranking : List (Constraint C)) : C → ViolationProfile ranking.length := of ranking.get
 
-theorem of_lt_iff {cs : ConstraintSet C (Fin (n + 1))} {d e : C} :
+theorem of_lt_iff {cs : Fin (n + 1) → Constraint C} {d e : C} :
     of cs d < of cs e ↔
       cs 0 d < cs 0 e ∨ cs 0 d = cs 0 e ∧ of (Fin.tail cs) d < of (Fin.tail cs) e :=
   Pi.toLex_lt_toLex_iff_succ _ _
 
 /-- A candidate is minimal under ranked constraints iff it is minimal under the lower constraints
-among the candidates doing best on the top constraint. -/
-theorem minimalFor_of_iff {P : C → Prop} {cs : ConstraintSet C (Fin (n + 1))} {c : C} :
+among the candidates minimal on the top constraint. -/
+theorem minimalFor_of_iff {P : C → Prop} {cs : Fin (n + 1) → Constraint C} {c : C} :
     MinimalFor P (of cs) c ↔ MinimalFor (MinimalFor P (cs 0)) (of (Fin.tail cs)) c := by
   simp only [minimalFor_iff_forall_lt, of_lt_iff]
   refine ⟨fun ⟨hc, hmin⟩ ↦ ⟨⟨hc, fun d hd ↦ hmin (.inl hd)⟩, fun d hd ⟨hdR, hdF⟩ ↦ ?_⟩,
@@ -78,8 +91,8 @@ theorem minimalFor_ofList_cons {P : C → Prop} {F : Constraint C} {Fs : List (C
     {c : C} : MinimalFor P (ofList (F :: Fs)) c ↔ MinimalFor (MinimalFor P F) (ofList Fs) c :=
   minimalFor_of_iff
 
-/-- The profile is strictly monotone in a candidate order when every constraint is monotone and
-some constraint separates each strict pair. -/
+/-- The profile is strictly monotone in an order on the candidates if every constraint is monotone
+and, for all candidates `p < q`, some constraint assigns `p` fewer violations than `q`. -/
 theorem strictMono_ofList [Preorder C] {ranking : List (Constraint C)}
     (hmono : ∀ c ∈ ranking, Monotone c) (hsep : ∀ ⦃p q⦄, p < q → ∃ c ∈ ranking, c p < c q) :
     StrictMono (ofList ranking) := fun p q hpq ↦ by

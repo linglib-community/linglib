@@ -15,25 +15,40 @@ public import Linglib.Core.Order.RelClasses
 /-!
 # Constraint rankings
 
-This file defines a [ranking](##Ranking.Enumeration) of the constraints `ι` as an enumeration
-`r : Fin n ≃ ι` of them in rank order, position `0` the most dominant, which presents Prince's
-total domination order. It defines the [strict dominance](##Ranking.Enumeration.Dominates) of a
-ranking and its [reflexive closure](##Ranking.Enumeration.toRel), which
-[determines the ranking](##Ranking.Enumeration.toRel_injective). A ranking reads a violation
-vector `v` in rank order as `toLex (v ∘ r)`, so comparing two vectors under one ranking is
-the lexicographic order `Pi.Lex r.Dominates (· < ·)` of the constraints under dominance
-(`Pi.toLex_comp_lt_toLex_comp_iff`), and comparing them under every ranking is the product order
-(`OptimalityTheory.Ranking.Enumeration.forall_profile_lt_iff`), which is harmonic bounding.
+A ranking of the constraints `ι` is an enumeration `r : Fin n ≃ ι` of the constraints in rank
+order, position `0` the most dominant, which presents Prince's total domination order. The
+constraint `i` dominates the constraint `j` under `r` if `i` has the lower rank position. The
+reflexive closure of dominance is a total order on the constraints, and it determines the ranking.
+
+A ranking reads a violation vector `v` in rank order as `toLex (v ∘ r)`. Comparing two vectors
+under one ranking is therefore the lexicographic order `Pi.Lex r.Dominates (· < ·)` of the
+constraints under dominance, and comparing them under every ranking is the product order, which is
+harmonic bounding.
+
+## Main definitions
+
+* `Ranking.Enumeration ι n`: the rankings `Fin n ≃ ι` of the constraints `ι`.
+* `Ranking.Enumeration.Dominates r i j`: the rank position of `i` is below that of `j`,
+  `r.symm i < r.symm j`.
+* `Ranking.Enumeration.toRel r`: the relation `r.symm i ≤ r.symm j` on the constraints.
+* `Ranking.Enumeration.take r k`: the top `k` constraints of the ranking `r`.
+
+## Main results
+
+* `Ranking.Enumeration.toRel_injective`: the order of a ranking determines the ranking.
+* `Ranking.Enumeration.exists_toRel_eq`: every linear order on the constraints is the order of
+  some ranking.
 
 ## Implementation notes
 
-A ranking is stored as an enumeration rather than as an order relation, so that rankings can be
-enumerated and compared decidably. The length `n` is a parameter rather than `Fintype.card ι`, so
-that a ranking of `Fin n` is literally a permutation, and `card_eq` recovers the cardinality.
+A ranking is stored as an enumeration and not as an order relation, so that rankings can be
+enumerated and compared decidably. The length `n` is a parameter and not `Fintype.card ι`, so that
+a ranking of `Fin n` is literally a permutation; that `n` is the number of constraints is a
+theorem.
 
 ## References
 
-* [A. Prince, *Entailed Ranking Arguments* (2002)][prince-2002]
+* [prince-2002]
 -/
 
 @[expose] public section
@@ -52,7 +67,7 @@ by `Fin (Fintype.card ι)`, so that what is proved of an arbitrary `Ranking.Enum
 it. -/
 abbrev Ranking (ι : Type*) [Fintype ι] := Ranking.Enumeration ι (Fintype.card ι)
 
-/-- The ranking a list of all the constraints enumerates, most dominant first. -/
+/-- The ranking of all the constraints that a list of them enumerates, most dominant first. -/
 def Ranking.ofList [Fintype ι] [DecidableEq ι] (l : List ι) (hl : l.Nodup := by decide)
     (hc : ∀ i, i ∈ l := by decide) : Ranking ι :=
   (finCongr ((Fintype.card_congr (hl.getEquivOfForallMemList l hc)).symm.trans
@@ -63,7 +78,8 @@ namespace Ranking.Enumeration
 theorem card_eq [Fintype ι] (r : Ranking.Enumeration ι n) : Fintype.card ι = n := by
   simpa using Fintype.card_congr r.symm
 
-/-- The ranking a list of all the constraints enumerates, most dominant first. -/
+/-- The ranking that a list of all the constraints enumerates, most dominant first, with as many
+rank positions as the list has entries. -/
 def ofList [DecidableEq ι] (l : List ι) (hl : l.Nodup := by decide)
     (hc : ∀ i, i ∈ l := by decide) : Ranking.Enumeration ι l.length :=
   hl.getEquivOfForallMemList l hc
@@ -88,9 +104,9 @@ instance : WellFounded r.Dominates := InvImage.wf r.symm wellFounded_lt
 @[simp] theorem dominates_apply_iff {p q : Fin n} : r.Dominates (r p) (r q) ↔ p < q := by
   simp [Dominates]
 
-/-- A ranking acts on a lex-ordered vector by reordering it by rank, so that coordinate `p` of `r •
-v` is the value of `v` at the constraint ranked `p`-th. With this convention the action of `Sₙ` is a
-right action, `(r * s) • v = s • r • v`. -/
+/-- A ranking acts on a lexicographically ordered vector by reordering it by rank, so that
+coordinate `p` of `r • v` is the value of `v` at the constraint ranked `p`-th. With this convention
+the action of `Sₙ` is a right action, `(r * s) • v = s • r • v`. -/
 instance {α : Type*} : SMul (Ranking.Enumeration (Fin n) n) (Lex (Fin n → α)) :=
   ⟨fun r v => toLex fun p => ofLex v (r p)⟩
 
@@ -101,14 +117,6 @@ instance {α : Type*} : SMul (Ranking.Enumeration (Fin n) n) (Lex (Fin n → α)
 @[simp] theorem one_smul {α : Type*} (v : Lex (Fin n → α)) : (1 : Ranking.Enumeration
     (Fin n) n) • v = v :=
   rfl
-
-/-! ### Adjacent transpositions -/
-
-section AdjacentTranspositions
-
-variable {r} {k : ℕ} {hk : k + 1 < n}
-
-end AdjacentTranspositions
 
 /-! ### The top constraints of a ranking -/
 
@@ -163,8 +171,8 @@ theorem exists_take_eq (D : Finset ι) (hD : ∀ i ∈ D, ∀ j ∉ D, r.Dominat
 
 /-! ### The ranking as a total order -/
 
-/-- The relation "`i` is ranked at least as high as `j`". It is the reflexive closure of
-`Dominates` (`toRel_iff`) and a total order on the constraints. -/
+/-- The relation "`i` is ranked at least as high as `j`", the reflexive closure of dominance. It
+is a total order on the constraints. -/
 def toRel : ι → ι → Prop := fun i j => r.symm i ≤ r.symm j
 
 instance (i j : ι) : Decidable (r.toRel i j) :=
@@ -188,6 +196,7 @@ theorem toRel_iff_dominates {i j : ι} (hij : i ≠ j) :
 
 variable {r} {σ τ : Ranking.Enumeration ι n}
 
+/-- Two rankings with the same order are equal. -/
 theorem toRel_injective : Function.Injective (toRel (ι := ι) (n := n)) := by
   intro σ τ h
   have hmono : Monotone (⇑τ.symm ∘ ⇑σ) := by
@@ -203,8 +212,7 @@ theorem toRel_injective : Function.Injective (toRel (ι := ι) (n := n)) := by
 theorem toRel_le_toRel_iff : σ.toRel ≤ τ.toRel ↔ σ = τ :=
   ⟨fun h => toRel_injective (total_eq_of_le h), fun h => h ▸ le_refl _⟩
 
-/-- Every linear order on the constraints is the order `toRel` of some ranking (compare
-`toRel_injective`). -/
+/-- Every linear order on the constraints is the order of some ranking. -/
 theorem exists_toRel_eq [Fintype ι] (s : ι → ι → Prop) [IsLinearOrder ι s]
     (h : Fintype.card ι = n := by simp) : ∃ σ : Ranking.Enumeration ι n, σ.toRel = s := by
   classical

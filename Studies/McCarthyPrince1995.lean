@@ -23,9 +23,9 @@ reduplicated form.
 Javanese deletes intervocalic *h*, as in *ara–e* from /arah–e/. A ranking that does so loses *h*
 from both copies of the suffixed reduplication of *bəḍah*, though only one is intervocalic,
 exactly when MAX-BR dominates MAX-IO (`Javanese.overapplication_iff`), and never keeps both
-(`Javanese.not_picksAt_underapplication`). Balangao keeps the codas of *tagtag*. A ranking that
+(`Javanese.underapplication_notMem_language`). Balangao keeps the codas of *tagtag*. A ranking that
 does so copies its first two syllables without the final coda exactly when NO-CODA dominates
-MAX-BR and CONTIG-BR dominates NO-CODA (`Balangao.picksAt_codalessReduplicant_iff`); the second
+MAX-BR and CONTIG-BR dominates NO-CODA (`Balangao.language_eq_codalessReduplicant_iff`); the second
 condition excludes a reduplicant that skips the medial coda too.
 
 Akan palatalizes a velar before a front vowel, as in *tɕɛ*, but not when a coronal begins the
@@ -276,51 +276,53 @@ open Ranking.Enumeration
 variable {r : Ranking Con}
 
 -- (36)
-theorem picksAt_deleted_iff : system.PicksAt r .word deleted ↔ r.Dominates .noVhV .maxIO :=
+theorem language_word_eq_deleted_iff :
+    system.language r .word = {deleted} ↔ r.Dominates .noVhV .maxIO :=
   (optimal_eq_singleton_iff_pair (c := deleted) (d := retained) rfl (by decide)).trans
     (profile_lt_iff_dominates (by decide) (by decide))
 
 /-- A ranking that deletes intervocalic *h* loses it from both copies of *bəḍah* exactly when
 MAX-BR dominates MAX-IO. -/
-theorem overapplication_iff (h : system.PicksAt r .word deleted) :
-    system.PicksAt r .reduplicated (candidate .over) ↔ r.Dominates .maxBR .maxIO := by
+theorem overapplication_iff (h : system.language r .word = {deleted}) :
+    system.language r .reduplicated = {candidate .over} ↔ r.Dominates .maxBR .maxIO := by
   have hu := profile_lt_iff_dominates (σ := r) (T := system.marks .reduplicated)
     (c := candidate .over) (d := candidate .under) (i := .noVhV) (j := .maxIO)
     (by decide) (by decide)
   have hn := profile_lt_iff_dominates (σ := r) (T := system.marks .reduplicated)
     (c := candidate .over) (d := candidate .normal) (i := .maxBR) (j := .maxIO)
     (by decide) (by decide)
-  rw [ConstraintSystem.picksAt_iff]
+  rw [Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt]
   refine ⟨fun hw ↦ hn.1 (hw.2 _ (by decide) (by decide)), fun h02 ↦ ⟨by decide, fun d hd hne ↦ ?_⟩⟩
   obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hd
   cases a
-  exacts [absurd rfl hne, hu.2 (picksAt_deleted_iff.1 h), hn.2 h02]
+  exacts [absurd rfl hne, hu.2 (language_word_eq_deleted_iff.1 h), hn.2 h02]
 
 -- the paragraph after (39)
-theorem normalApplication_iff (h : system.PicksAt r .word deleted) :
-    system.PicksAt r .reduplicated (candidate .normal) ↔ r.Dominates .maxIO .maxBR := by
+theorem normalApplication_iff (h : system.language r .word = {deleted}) :
+    system.language r .reduplicated = {candidate .normal} ↔ r.Dominates .maxIO .maxBR := by
   have ho := profile_lt_iff_dominates (σ := r) (T := system.marks .reduplicated)
     (c := candidate .normal) (d := candidate .over) (i := .maxIO) (j := .maxBR)
     (by decide) (by decide)
   have hu := profile_lt_iff_dominates (σ := r) (T := system.marks .reduplicated)
     (c := candidate .normal) (d := candidate .under) (i := .noVhV) (j := .maxBR)
     (by decide) (by decide)
-  rw [ConstraintSystem.picksAt_iff]
+  rw [Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt]
   refine ⟨fun hw ↦ ho.1 (hw.2 _ (by decide) (by decide)), fun h20 ↦ ⟨by decide, fun d hd hne ↦ ?_⟩⟩
   obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hd
   cases a
-  exacts [ho.2 h20, hu.2 (lt_trans (picksAt_deleted_iff.1 h) h20), absurd rfl hne]
+  exacts [ho.2 h20, hu.2 (lt_trans (language_word_eq_deleted_iff.1 h) h20), absurd rfl hne]
 
 /-- Underapplication is out of reach: no ranking that deletes intervocalic *h* keeps both *h*s
 of the reduplicated form. -/
-theorem not_picksAt_underapplication (h : system.PicksAt r .word deleted) :
+theorem underapplication_notMem_language (h : system.language r .word = {deleted}) :
     candidate .under ∉ system.language r .reduplicated :=
   notMem_optimal_of_forall_dominates (d := candidate .over) (i := .noVhV) (by decide) (by decide)
     fun k hk ↦ (by decide : ∀ k, system.marks .reduplicated (candidate .under) k <
-      system.marks .reduplicated (candidate .over) k → k = .maxIO) k hk ▸ picksAt_deleted_iff.1 h
+      system.marks .reduplicated (candidate .over) k → k = .maxIO) k hk ▸
+        language_word_eq_deleted_iff.1 h
 
 -- (6)
-theorem judgments (h : system.PicksAt r .word deleted) (h02 : r.Dominates .maxBR .maxIO) :
+theorem judgments (h : system.language r .word = {deleted}) (h02 : r.Dominates .maxBR .maxIO) :
     ∀ e ∈ Examples.all, e.language = .javanese → ∀ a ∈ Examples.application e,
       (candidate a ∈ system.language r .reduplicated ↔ e.judgment = .acceptable) := by
   rw [show system.language r .reduplicated = {candidate .over} from (overapplication_iff h).2 h02]
@@ -422,16 +424,17 @@ open Ranking.Enumeration
 variable {r : Ranking Con}
 
 -- (16)
-theorem picksAt_faithful_iff : system.PicksAt r .word faithful ↔ r.Dominates .maxIO .noCoda :=
+theorem language_word_eq_faithful_iff :
+    system.language r .word = {faithful} ↔ r.Dominates .maxIO .noCoda :=
   (optimal_eq_singleton_iff_pair (c := faithful) (d := codaless) rfl (by decide)).trans
     (profile_lt_iff_dominates (by decide) (by decide))
 
 /-- The coda-sparing reduplicant wins exactly when a ranking keeps codas in unreduplicated words,
 has NO-CODA dominate MAX-BR, the ranking for emergence of the unmarked, and has CONTIG-BR
 dominate NO-CODA. -/
-theorem picksAt_codalessReduplicant_iff :
-    system.PicksAt r .reduplicated codalessReduplicant ↔
-      system.PicksAt r .word faithful ∧ r.Dominates .noCoda .maxBR ∧
+theorem language_eq_codalessReduplicant_iff :
+    system.language r .reduplicated = {codalessReduplicant} ↔
+      system.language r .word = {faithful} ∧ r.Dominates .noCoda .maxBR ∧
         r.Dominates .contigBR .noCoda := by
   have ha := profile_lt_iff_forall_dominates (σ := r) (T := system.marks .reduplicated)
     (c := codalessReduplicant) (d := unfaithfulBase) (i := .maxIO) (by decide)
@@ -441,7 +444,7 @@ theorem picksAt_codalessReduplicant_iff :
   have hs (h : r.Dominates .noCoda .maxBR) := profile_lt_iff_of_dominates (σ := r)
     (T := system.marks .reduplicated) (c := codalessReduplicant) (d := skippingReduplicant)
     (i := .contigBR) (i' := .maxBR) (j := .noCoda) h (by decide) (by decide)
-  rw [picksAt_faithful_iff, ConstraintSystem.picksAt_iff]
+  rw [language_word_eq_faithful_iff, Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt]
   refine ⟨fun hw ↦ ?_, fun ⟨h01, h12, h31⟩ ↦ ⟨by decide, fun d hd hne ↦ ?_⟩⟩
   · have h12 := hb.1 (hw.2 _ (by decide) (by decide))
     exact ⟨ha.1 (hw.2 _ (by decide) (by decide)) .noCoda (by decide), h12,
@@ -575,48 +578,50 @@ open Ranking.Enumeration
 
 variable {r : Ranking Con}
 
-private theorem picksAt_word_iff {i : Examples.Input} {v v' : Examples.Velar} (hi : i ≠ .bite)
+private theorem language_eq_word_iff {i : Examples.Input} {v v' : Examples.Velar} (hi : i ≠ .bite)
     (hv : v ≠ v') :
-    system.PicksAt r i (word i v) ↔ r.profile (system.marks i) (word i v) <
+    system.language r i = {word i v} ↔ r.profile (system.marks i) (word i v) <
       r.profile (system.marks i) (word i v') := by
   refine (optimal_eq_singleton_iff_pair (c := word i v) (d := word i v') ?_ ?_)
   · cases i <;> cases v <;> cases v' <;> first | exact absurd rfl hi | exact absurd rfl hv | decide
   · cases i <;> cases v <;> cases v' <;> first | exact absurd rfl hi | exact absurd rfl hv | decide
 
 -- (126)
-theorem picksAt_divide_iff :
-    system.PicksAt r .divide (attested .divide) ↔ r.Dominates .pal .identIO :=
-  (picksAt_word_iff (i := .divide) (v := .palatalized) (v' := .plain) (by decide) (by decide)).trans
+theorem language_divide_iff :
+    system.language r .divide = {attested .divide} ↔ r.Dominates .pal .identIO :=
+  (language_eq_word_iff (i := .divide) (v := .palatalized) (v' := .plain) (by decide)
+    (by decide)).trans
     (profile_lt_iff_dominates (i := Con.pal) (j := Con.identIO) (by decide) (by decide))
 
 -- (128)
-theorem picksAt_big_iff (h : system.PicksAt r .divide (attested .divide)) :
-    system.PicksAt r .big (attested .big) ↔ r.Dominates .ocp .pal :=
-  (picksAt_word_iff (i := .big) (v := .plain) (v' := .palatalized) (by decide) (by decide)).trans
-    (profile_lt_iff_of_dominates (i := Con.ocp) (i' := Con.identIO) (j := Con.pal)
-      (picksAt_divide_iff.1 h) (by decide) (by decide))
-
--- (127a)
-theorem picksAt_polish_iff (h : system.PicksAt r .divide (attested .divide)) :
-    system.PicksAt r .polish (attested .polish) ↔ r.Dominates .ocp .pal :=
-  (picksAt_word_iff (i := .polish) (v := .plain) (v' := .palatalized) (by decide)
+theorem language_big_iff (h : system.language r .divide = {attested .divide}) :
+    system.language r .big = {attested .big} ↔ r.Dominates .ocp .pal :=
+  (language_eq_word_iff (i := .big) (v := .plain) (v' := .palatalized) (by decide)
     (by decide)).trans
     (profile_lt_iff_of_dominates (i := Con.ocp) (i' := Con.identIO) (j := Con.pal)
-      (picksAt_divide_iff.1 h) (by decide) (by decide))
+      (language_divide_iff.1 h) (by decide) (by decide))
+
+-- (127a)
+theorem language_polish_iff (h : system.language r .divide = {attested .divide}) :
+    system.language r .polish = {attested .polish} ↔ r.Dominates .ocp .pal :=
+  (language_eq_word_iff (i := .polish) (v := .plain) (v' := .palatalized) (by decide)
+    (by decide)).trans
+    (profile_lt_iff_of_dominates (i := Con.ocp) (i' := Con.identIO) (j := Con.pal)
+      (language_divide_iff.1 h) (by decide) (by decide))
 
 /-- A ranking that palatalizes leaves the reduplicant of *kɪ–ka* unpalatalized exactly when it
 blocks palatalization before a coronal in unreduplicated words and has IDENT-BR(−cor) dominate
 PAL. -/
-theorem underapplication_iff (h : system.PicksAt r .divide (attested .divide)) :
-    system.PicksAt r .bite (attested .bite) ↔
-      system.PicksAt r .big (attested .big) ∧ r.Dominates .identBR .pal := by
+theorem underapplication_iff (h : system.language r .divide = {attested .divide}) :
+    system.language r .bite = {attested .bite} ↔
+      system.language r .big = {attested .big} ∧ r.Dominates .identBR .pal := by
   have ho := profile_lt_iff_of_dominates (σ := r) (T := system.marks .bite)
     (c := candidate .under) (d := candidate .over) (i := .ocp) (i' := .identIO) (j := .pal)
-    (picksAt_divide_iff.1 h) (by decide) (by decide)
+    (language_divide_iff.1 h) (by decide) (by decide)
   have hn := profile_lt_iff_dominates (σ := r) (T := system.marks .bite)
     (c := candidate .under) (d := candidate .normal) (i := .identBR) (j := .pal)
     (by decide) (by decide)
-  rw [picksAt_big_iff h, ConstraintSystem.picksAt_iff]
+  rw [language_big_iff h, Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt]
   refine ⟨fun hw ↦ ⟨ho.1 (hw.2 _ (by decide) (by decide)), hn.1 (hw.2 _ (by decide) (by decide))⟩,
     fun ⟨h02, h12⟩ ↦ ⟨by decide, fun d hd hne ↦ ?_⟩⟩
   obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hd
@@ -625,14 +630,14 @@ theorem underapplication_iff (h : system.PicksAt r .divide (attested .divide)) :
 
 /-- Under a ranking that palatalizes, blocks palatalization before a coronal and has
 IDENT-BR(−cor) dominate PAL, a form the paper judges is an output iff it is judged acceptable. -/
-theorem judgments (h : system.PicksAt r .divide (attested .divide))
-    (hb : system.PicksAt r .big (attested .big)) (h12 : r.Dominates .identBR .pal) :
+theorem judgments (h : system.language r .divide = {attested .divide})
+    (hb : system.language r .big = {attested .big}) (h12 : r.Dominates .identBR .pal) :
     ∀ e ∈ Examples.all, ∀ i ∈ Examples.input e, ∀ f ∈ form e,
       (f ∈ system.language r i ↔ e.judgment = .acceptable) := by
   have hl : ∀ i, system.language r i = {attested i}
     | .divide => h
     | .big => hb
-    | .polish => (picksAt_polish_iff h).2 ((picksAt_big_iff h).1 hb)
+    | .polish => (language_polish_iff h).2 ((language_big_iff h).1 hb)
     | .bite => (underapplication_iff h).2 ⟨hb, h12⟩
   intro e he i hi f hf
   rw [hl i]

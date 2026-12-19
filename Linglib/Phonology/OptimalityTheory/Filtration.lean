@@ -9,24 +9,41 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Filtration
 
-Optimality-theoretic evaluation is filtration: the candidates are passed through the constraints
-one at a time, most dominant first, and each constraint keeps the candidates that violate it
-least. The [filtration](##OptimalityTheory.filtration) of a candidate set along a list of
-constraints is defined for any list, so it evaluates the prefix of a ranking, a ranking of some of
-the constraints, or a whole ranking alike. Its survivors are
-[the candidates whose violations along the list are lexicographically
-least](##OptimalityTheory.mem_filtration), and along a whole ranking they are
-[the optimal candidates](##OptimalityTheory.Ranking.Enumeration.optimal_eq_filtration).
-Filtration never empties a non-empty candidate set, a longer list keeps a subset of what its
-prefix keeps, and the survivors agree on every constraint of the list. A candidate that some
-ranking selects and that survives a prefix
-[is selected by a completion of the prefix](##OptimalityTheory.mem_filtration_append_filter).
+Evaluation in Optimality Theory is filtration: the candidates pass through the constraints one at
+a time, most dominant first, and each constraint keeps the candidates that violate it least. The
+filtration of a candidate set is defined along any list of constraints, so that it evaluates a
+prefix of a ranking, a ranking of some of the constraints and a whole ranking alike. The survivors
+are the candidates whose violations along the list are lexicographically least, and along a whole
+ranking they are the optimal candidates of the ranking. Filtration never empties a nonempty
+candidate set, a longer list keeps a subset of the candidates that its prefix keeps, and the
+survivors agree on every constraint of the list. A candidate that survives along a list and along
+a second list survives along the second list followed by the remaining constraints of the first.
 
 A hierarchy whose constraints are read at several loci, as at each word of a paradigm, is
-evaluated either by its recursions, a copy of the hierarchy for each locus with the copies ranked
-in the order of the loci, or by its summation, each constraint `H` replaced by the sum
-`∑ i ∈ t, H i` of its readings at the loci. Under recursions the first locus chooses first; under summation a candidate that satisfies
-the top constraints at every locus forces every winner to.
+evaluated by its recursions or by its summation. The recursions are a copy of the hierarchy for
+each locus, the copies ranked in the order of the loci, so that the first locus chooses first. The
+summation replaces each constraint `H` by the sum `∑ i ∈ t, H i` of its readings at the loci.
+Under summation, if some candidate satisfies the top constraints at every locus, then so does
+every winner.
+
+## Main definitions
+
+* `filtration T s l`: the candidates of `s` that survive the constraints of the list `l` in turn.
+* `Constraint.eval s Fs`: the candidates of `s` that are optimal under the list `Fs` of
+  constraints.
+* `Constraint.recursions loci Hs`: a copy of the hierarchy `Hs` for each locus, in the order of
+  the loci.
+* `Constraint.summation t Hs`: the hierarchy `Hs` with each constraint summed over the loci `t`.
+
+## Main results
+
+* `mem_filtration`: the survivors are the candidates whose violations along the list are
+  lexicographically least.
+* `filtration_nonempty`: filtration never empties a nonempty candidate set.
+* `mem_filtration_append_filter`: a candidate that survives along a list `l` and along a list `l₁`
+  survives along `l₁` followed by the constraints of `l` that are not in `l₁`.
+* `Constraint.eval_recursions_cons`: the winners under the recursions of a hierarchy are the
+  winners at the later loci among the winners at the first locus.
 
 ## References
 
@@ -77,12 +94,12 @@ theorem mem_filtration :
 
 theorem filtration_subset : filtration T s l ⊆ s := fun _ h ↦ (mem_filtration.1 h).1
 
-/-- Telescoping: a longer list keeps a subset of what its prefix keeps. -/
+/-- Telescoping: a longer list keeps a subset of the candidates that its prefix keeps. -/
 theorem filtration_append_subset : filtration T s (l₁ ++ l₂) ⊆ filtration T s l₁ := by
   rw [filtration_append]
   exact filtration_subset
 
-/-- Forced choice: filtration never empties a non-empty candidate set. -/
+/-- Forced choice: filtration never empties a nonempty candidate set. -/
 theorem filtration_nonempty (h : s.Nonempty) : (filtration T s l).Nonempty := by
   induction l generalizing s with
   | nil => exact h
@@ -121,8 +138,8 @@ theorem filtration_cons_eq_singleton (hc : c ∈ s) (h : ∀ d ∈ s, d ≠ c �
     filtration T s (k :: l) = {c} := by
   rw [filtration_cons, Finset.argmin_eq_singleton_iff.2 ⟨hc, h⟩, filtration_singleton]
 
-/-- If some candidate has no violation of the constraints ranked above the others, neither has
-any survivor. -/
+/-- If some candidate has no violation of the constraints ranked above the others, then no
+survivor has a violation of those constraints. -/
 theorem eq_zero_of_mem_filtration_append (hc : c ∈ filtration T s (l₁ ++ l₂)) (hd : d ∈ s)
     (h0 : ∀ k ∈ l₁, T d k = 0) : ∀ k ∈ l₁, T c k = 0 := by
   induction l₁ generalizing s with
@@ -135,8 +152,8 @@ theorem eq_zero_of_mem_filtration_append (hc : c ∈ filtration T s (l₁ ++ l�
         fun k' hk' ↦ h0 k' (List.mem_cons_of_mem _ hk')⟩
     exact Finset.mem_argmin.2 ⟨hd, fun _ _ ↦ hk ▸ Nat.zero_le _⟩
 
-/-- Dropping the constraints on which two candidates agree does not change which of them does
-better along a list. -/
+/-- Dropping the constraints on which two candidates agree does not change the comparison of
+their violations along a list. -/
 theorem map_filter_le_map_filter_iff {p : ι → Prop} [DecidablePred p]
     (h : ∀ k ∈ l, ¬ p k → T c k = T d k) :
     (l.filter p).map (T c) ≤ (l.filter p).map (T d) ↔ l.map (T c) ≤ l.map (T d) := by
@@ -226,13 +243,13 @@ theorem Constraint.eval_cons_eq_singleton (hc : c ∈ s) (h : ∀ d ∈ s, d ≠
   filtration_cons_eq_singleton hc h
 
 /-- A candidate is optimal under the constraints iff its violations along the list are
-lexicographically at most every candidate's. -/
+lexicographically at most the violations of every candidate. -/
 theorem Constraint.mem_eval :
     c ∈ Constraint.eval s Fs ↔ c ∈ s ∧ ∀ d ∈ s, Fs.map (· c) ≤ Fs.map (· d) :=
   mem_filtration
 
 /-- A candidate is the sole winner iff its violations along the list are lexicographically
-strictly below every other candidate's. -/
+strictly below the violations of every other candidate. -/
 theorem Constraint.eval_eq_singleton_iff :
     Constraint.eval s Fs = {c} ↔ c ∈ s ∧ ∀ d ∈ s, d ≠ c → Fs.map (· c) < Fs.map (· d) :=
   filtration_eq_singleton_iff
@@ -241,7 +258,7 @@ theorem Constraint.eval_cons_of_forall_eq (h : ∀ c ∈ s, ∀ d ∈ s, F c = F
     Constraint.eval s (F :: Fs) = Constraint.eval s Fs :=
   filtration_cons_of_forall_eq h
 
-/-- Constraints that rate every candidate alike, ranked above the others, do not change the
+/-- Constraints on which the candidates all agree, ranked above the others, do not change the
 winners. -/
 theorem Constraint.eval_append_of_forall_eq (h : ∀ F ∈ Fs, ∀ c ∈ s, ∀ d ∈ s, F c = F d) :
     Constraint.eval s (Fs ++ Gs) = Constraint.eval s Gs :=
@@ -253,8 +270,8 @@ theorem Constraint.eval_append_cons_of_forall_eq (h : ∀ c ∈ s, ∀ d ∈ s, 
   rw [eval_append, eval_append,
     eval_cons_of_forall_eq fun c hc d hd ↦ h c (eval_subset hc) d (eval_subset hd)]
 
-/-- If some candidate satisfies every constraint ranked above the others, so does every
-winner. -/
+/-- If some candidate satisfies every constraint ranked above the others, then every winner
+satisfies every such constraint. -/
 theorem Constraint.eq_zero_of_mem_eval_append (hc : c ∈ Constraint.eval s (Fs ++ Gs))
     (hd : d ∈ s) (h0 : ∀ F ∈ Fs, F d = 0) : ∀ F ∈ Fs, F c = 0 :=
   eq_zero_of_mem_filtration_append hc hd h0
@@ -335,7 +352,7 @@ theorem Constraint.evalOn_recursions_cons_subset :
   rfl
 
 /-- Under summation, if some candidate satisfies every constraint ranked above the others at
-every locus, so does every winner. -/
+every locus, then every winner satisfies every such constraint at every locus. -/
 theorem Constraint.eq_zero_of_mem_eval_summation_append
     (hc : c ∈ eval s (summation t (Hs ++ Ks))) (hd : d ∈ s)
     (h0 : ∀ H ∈ Hs, ∀ i ∈ t, H i d = 0) : ∀ H ∈ Hs, ∀ i ∈ t, H i c = 0 := by

@@ -32,8 +32,8 @@ player or the optimal candidates of a tableau.
   preorder it induces on `s`.
 * `Finset.mem_argmax_iff_maximalFor`: in a linear order, the maximizers are the `MaximalFor`
   elements.
-* `Finset.mem_argmin_piFinset_sum`: the minimizers of a sum of scores of independent coordinates
-  are the tuples of minimizers.
+* `Finset.argmin_piFinset_sum`: in an ordered cancellative monoid, the minimizers of a sum of
+  scores of independent coordinates are the tuples of minimizers.
 * `Finset.argmin_argmin`: minimizing `g` over the minimizers of `f` minimizes `(f, g)`
   lexicographically.
 
@@ -160,12 +160,15 @@ end Lex
 section OrderedCancelAddCommMonoid
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι → Type*} {K : Type*} [AddCommMonoid K]
-  [PartialOrder K] [IsOrderedCancelAddMonoid K] [DecidableLE K] (s : ∀ i, Finset (κ i))
-  (φ : ∀ i, κ i → K) {g : ∀ i, κ i}
+  [Preorder K] [IsOrderedCancelAddMonoid K] [DecidableLE K] (s : ∀ i, Finset (κ i))
+  (φ : ∀ i, κ i → K)
 
-theorem mem_argmin_piFinset_sum :
-    g ∈ (Fintype.piFinset s).argmin (fun g' ↦ ∑ i, φ i (g' i)) ↔
-      ∀ i, g i ∈ (s i).argmin (φ i) := by
+/-- Minimizing a sum of scores of independent coordinates minimizes each summand. The order need
+not be antisymmetric, so the scores may be compared through a total preorder. -/
+theorem argmin_piFinset_sum :
+    ((Fintype.piFinset s).argmin fun g ↦ ∑ i, φ i (g i)) =
+      Fintype.piFinset fun i ↦ (s i).argmin (φ i) := by
+  ext g
   simp only [mem_argmin, Fintype.mem_piFinset]
   refine ⟨fun ⟨hg, h⟩ i ↦ ⟨hg i, fun b hb ↦ ?_⟩, fun h ↦ ⟨fun i ↦ (h i).1,
     fun g' hg' ↦ sum_le_sum fun i _ ↦ (h i).2 _ (hg' i)⟩⟩
