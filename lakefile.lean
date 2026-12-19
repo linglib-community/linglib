@@ -2,7 +2,7 @@ import Lake
 open Lake DSL
 
 package linglib where
-  version := v!"4.36.0"
+  version := v!"4.37.1"
   description := "A Lean 4 library for formal linguistics: semantics, syntax, pragmatics, morphology, phonology, and processing — formalized across competing frameworks for high interconnection density."
   homepage := "https://linglib.io/"
   keywords := #["linguistics", "formal-semantics", "formal-syntax", "phonology", "pragmatics", "morphology", "lean4", "mathlib"]
@@ -14,7 +14,7 @@ package linglib where
   -- do not depend on the operating system. Revisit if linglib adds native code.
   buildArchive := "linglib.tar.gz"
   leanOptions := #[⟨`autoImplicit, false⟩,
-    -- TODO: remove once mathlib's strict-defeq transition completes; mathlib v4.36.0 still
+    -- TODO: remove once mathlib's strict-defeq transition completes; mathlib v4.37.1 still
     -- turns it off declaration by declaration (`DeriveFintype` enum path and simp
     -- defeq-matching break without it).
     ⟨`backward.isDefEq.respectTransparency, false⟩]
@@ -22,7 +22,7 @@ package linglib where
 -- Documentation generator; pin must match lean-toolchain version
 -- Find the right commit at: https://github.com/leanprover/doc-gen4/commits/main
 require «doc-gen4» from git
-  "https://github.com/leanprover/doc-gen4" @ "b3ed25bf7905565f793c47f2a13737d742d96f14"
+  "https://github.com/leanprover/doc-gen4" @ "86f2462bb9e6c2033861adecd18314e8e7ecd485"
 
 -- memo's models as Lean programs, for the studies that state them in linglib's vocabulary
 require minimemo from git
@@ -30,7 +30,7 @@ require minimemo from git
 
 -- Mathlib last so its dependency versions take precedence
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  "https://github.com/leanprover-community/mathlib4" @ "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 @[default_target]
 lean_lib Linglib where
