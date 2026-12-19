@@ -65,13 +65,7 @@ instance : CommMonoid (Possibility W) where
 
 theorem image2_inter_diff_singleton_empty :
     image2 (· ∩ ·) (S \ {∅}) (T \ {∅}) \ {∅} = image2 (· ∩ ·) S T \ {∅} := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, ha, b, hb, rfl⟩, hx⟩
-    exact ⟨⟨a, ha.1, b, hb.1, rfl⟩, hx⟩
-  · rintro ⟨⟨a, ha, b, hb, rfl⟩, hx⟩
-    have hx' : (a ∩ b).Nonempty := nonempty_iff_ne_empty.2 hx
-    exact ⟨⟨a, ⟨ha, hx'.left.ne_empty⟩, b, ⟨hb, hx'.right.ne_empty⟩, rfl⟩, hx⟩
+  ext; aesop
 
 /-- A proposition is determined by its nonempty possibilities. -/
 theorem IsProposition.eq_of_diff_singleton_empty_eq (hS : IsProposition S) (hT : IsProposition T)
