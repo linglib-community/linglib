@@ -49,8 +49,8 @@ variable {ι : Type*} {n : ℕ}
 
 /-! ### The ERCs of violation profiles and tableaux -/
 
-/-- The ERC of a winner and a loser given by their violation vectors: the coordinatewise sign of
-the loser's violations less the winner's, as in Riggle's Definition 3. -/
+/-- The ERC of a winner and a loser with the marks `w` and `l` is the coordinatewise sign of
+`l - w`, as in Riggle's Definition 3. -/
 def ercOfProfiles (winner loser : ι → ℕ) : ERC ι :=
   fun k => SignType.sign ((loser k : ℤ) - (winner k : ℤ))
 
@@ -78,8 +78,8 @@ theorem ercOfProfiles_eq_e_iff (w l : ι → ℕ) (k : ι) :
     k ∈ (ercOfProfiles w l).support ↔ w k ≠ l k :=
   ERC.mem_support.trans (ercOfProfiles_eq_e_iff w l k).not
 
-/-- Swapping winner and loser negates the ERC, which is Prince's *negative* of an ERC, his
-(20). -/
+/-- Exchanging the winner and the loser negates the ERC. The result is Prince's *negative* of an
+ERC, his (20). -/
 theorem ercOfProfiles_swap (w l : ι → ℕ) :
     ercOfProfiles l w = -ercOfProfiles w l := by
   funext k
@@ -94,14 +94,15 @@ theorem lex_nonneg_ercOfProfiles_iff (w l : ViolationProfile n) :
         (ERCVal.zero_lt_iff _).trans (ercOfProfiles_eq_W_iff w l q))).trans
     (Pi.toLex_le_toLex_iff_forall (x := ofLex w) (y := ofLex l)).symm
 
-/-- A ranking satisfies the ERC of a winner and a loser iff the winner's violations, read in the
-order of the ranking, are lexicographically at most the loser's. -/
+/-- A ranking satisfies the ERC of a winner and a loser iff the marks of the winner, read in the
+order of the ranking, are lexicographically at most the marks of the loser. -/
 theorem satisfiedBy_ercOfProfiles_iff_le (r : Ranking.Enumeration ι n) (w l : ι → ℕ) :
     (ercOfProfiles w l).SatisfiedBy r ↔ toLex (w ∘ r) ≤ toLex (l ∘ r) :=
   lex_nonneg_ercOfProfiles_iff (toLex (w ∘ r)) (toLex (l ∘ r))
 
 /-- The sign vector of the ERC of a winner and a loser is lexicographically positive in the order
-of a ranking iff the winner's violations, read in that order, are strictly below the loser's. -/
+of a ranking iff the marks of the winner, read in that order, are strictly below the marks of the
+loser. -/
 theorem lex_pos_ercOfProfiles_iff_lt (r : Ranking.Enumeration ι n) (w l : ι → ℕ) :
     toLex 0 < toLex (ercOfProfiles w l ∘ r) ↔ toLex (w ∘ r) < toLex (l ∘ r) := by
   rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
@@ -117,7 +118,7 @@ theorem Ranking.Enumeration.mem_optimal_iff_satisfiedBy {C : Type*} (σ : Rankin
   Ranking.Enumeration.mem_optimal_iff.trans <| and_congr_right fun _ ↦ forall₂_congr fun l _ ↦
     (satisfiedBy_ercOfProfiles_iff_le σ (T w) (T l)).symm
 
-/-- A ranking argument: when `c` is optimal under a ranking, every constraint preferring a
+/-- A ranking argument: if `c` is optimal under a ranking, then every constraint preferring a
 competitor `d` is dominated by some constraint preferring `c`. -/
 theorem Ranking.Enumeration.exists_dominates_of_mem_optimal {C : Type*} {T : Tableau C ι}
     {σ : Ranking.Enumeration ι n} {s : Finset C} {c d : C} {j : ι}
@@ -128,7 +129,7 @@ theorem Ranking.Enumeration.exists_dominates_of_mem_optimal {C : Type*} {T : Tab
     ((ercOfProfiles_eq_L_iff _ _ j).2 hj)).imp fun _ hw ↦
       ⟨(ercOfProfiles_eq_W_iff _ _ _).1 hw.1, hw.2⟩
 
-/-- When `i` is the only constraint preferring an optimal candidate `c` to a competitor `d`, `i`
+/-- If `i` is the only constraint preferring an optimal candidate `c` to a competitor `d`, then `i`
 dominates every constraint preferring `d`. -/
 theorem Ranking.Enumeration.dominates_of_mem_optimal {C : Type*} {T : Tableau C ι}
     {σ : Ranking.Enumeration ι n} {s : Finset C} {c d : C} {i j : ι}
@@ -195,14 +196,14 @@ def Grammar.Enumeration.ofWinner (T : Tableau C ι) (candidates : Finset C)
     (w : C) : Grammar.Enumeration ι n :=
   .ofERCs (T.ercs candidates w)
 
-/-- The rankings of the grammar of a winner are those under which it is optimal. -/
+/-- A ranking is a ranking of the grammar of a winner iff the winner is optimal under it. -/
 theorem Grammar.Enumeration.mem_extent_ofWinner (hw : w ∈ candidates) :
     σ ∈ (Grammar.Enumeration.ofWinner T candidates w).extent ↔ w ∈ σ.optimal T candidates := by
   rw [σ.mem_optimal_iff_satisfiedBy, and_iff_right hw]
   exact ⟨fun h l hl ↦ h ⟨l, Finset.mem_coe.2 hl, rfl⟩, by rintro h _ ⟨l, hl, rfl⟩; exact h l hl⟩
 
-/-- Two winners are optimal together under no ranking when an ERC of the one and an ERC of the
-other fuse to an ERC with an `L` and no `W`. -/
+/-- No ranking makes two winners optimal together if an ERC of one winner and an ERC of the other
+fuse to an ERC with an `L` and no `W`. -/
 theorem Grammar.Enumeration.ofWinner_inf_ofWinner_eq_bot [Nonempty ι] {C' : Type*}
     {T' : Tableau C' ι} {candidates' : Finset C'} {w' : C'} {d : C} {d' : C'}
     (hd : d ∈ candidates) (hd' : d' ∈ candidates')
@@ -247,8 +248,9 @@ section Rel
 
 variable [DecidableEq ι] {r : ι → ι → Prop}
 
-/-- The grammar of a diagram lies below the grammar of a winner iff each of the winner's ERCs
-holds of the diagram: the winner is optimal under every ranking that extends the diagram. -/
+/-- The grammar of a diagram lies below the grammar of a winner iff each ERC of the winner
+holds of the diagram, so that the winner is optimal under every ranking that extends the
+diagram. -/
 theorem Grammar.Enumeration.ofRel_le_ofWinner_iff [Fintype ι] [IsTrans ι r] [Std.Antisymm r]
     {C : Type*} {T : Tableau C ι} {candidates : Finset C} {w : C}
     (hn : Fintype.card ι = n := by simp) :

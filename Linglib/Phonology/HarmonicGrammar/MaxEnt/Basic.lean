@@ -95,6 +95,7 @@ theorem integral_eq_sum (q : Measure C) [IsFiniteMeasure q] :
 
 /-! ### Probabilities -/
 
+/-- The probability of a candidate is the softmax of the harmony at that candidate. -/
 theorem maxEnt_real_singleton (c : C) : (maxEnt T w).real {c} = softmax (harmony T w) c := by
   simp [maxEnt, tilted_real_singleton, softmax_apply]
 

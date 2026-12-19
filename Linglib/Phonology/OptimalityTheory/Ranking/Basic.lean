@@ -67,7 +67,7 @@ by `Fin (Fintype.card ι)`, so that what is proved of an arbitrary `Ranking.Enum
 it. -/
 abbrev Ranking (ι : Type*) [Fintype ι] := Ranking.Enumeration ι (Fintype.card ι)
 
-/-- The ranking a list of all the constraints enumerates, most dominant first. -/
+/-- The ranking of all the constraints that a list of them enumerates, most dominant first. -/
 def Ranking.ofList [Fintype ι] [DecidableEq ι] (l : List ι) (hl : l.Nodup := by decide)
     (hc : ∀ i, i ∈ l := by decide) : Ranking ι :=
   (finCongr ((Fintype.card_congr (hl.getEquivOfForallMemList l hc)).symm.trans
@@ -78,7 +78,8 @@ namespace Ranking.Enumeration
 theorem card_eq [Fintype ι] (r : Ranking.Enumeration ι n) : Fintype.card ι = n := by
   simpa using Fintype.card_congr r.symm
 
-/-- The ranking a list of all the constraints enumerates, most dominant first. -/
+/-- The ranking that a list of all the constraints enumerates, most dominant first, with as many
+rank positions as the list has entries. -/
 def ofList [DecidableEq ι] (l : List ι) (hl : l.Nodup := by decide)
     (hc : ∀ i, i ∈ l := by decide) : Ranking.Enumeration ι l.length :=
   hl.getEquivOfForallMemList l hc
@@ -116,14 +117,6 @@ instance {α : Type*} : SMul (Ranking.Enumeration (Fin n) n) (Lex (Fin n → α)
 @[simp] theorem one_smul {α : Type*} (v : Lex (Fin n → α)) : (1 : Ranking.Enumeration
     (Fin n) n) • v = v :=
   rfl
-
-/-! ### Adjacent transpositions -/
-
-section AdjacentTranspositions
-
-variable {r} {k : ℕ} {hk : k + 1 < n}
-
-end AdjacentTranspositions
 
 /-! ### The top constraints of a ranking -/
 
@@ -203,6 +196,7 @@ theorem toRel_iff_dominates {i j : ι} (hij : i ≠ j) :
 
 variable {r} {σ τ : Ranking.Enumeration ι n}
 
+/-- Two rankings with the same order are equal. -/
 theorem toRel_injective : Function.Injective (toRel (ι := ι) (n := n)) := by
   intro σ τ h
   have hmono : Monotone (⇑τ.symm ∘ ⇑σ) := by

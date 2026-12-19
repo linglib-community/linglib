@@ -52,7 +52,10 @@ namespace OptimalityTheory.Ranking.Enumeration
 variable {C ι : Type*} {n : ℕ} (σ : Ranking.Enumeration ι n) (T : Tableau C ι) (s : Finset C)
   {c d : C}
 
-/-- The profile of a candidate: its marks in rank order, compared lexicographically. -/
+/-! ### Profiles and optimal candidates -/
+
+/-- The **profile** of a candidate under a ranking is its marks in rank order, compared
+lexicographically. -/
 def profile (c : C) : ViolationProfile n := toLex fun p ↦ T c (σ p)
 
 @[simp] theorem profile_apply (c : C) (p : Fin n) : σ.profile T c p = T c (σ p) := rfl
@@ -69,7 +72,8 @@ theorem profile_eq_profileAddEquiv (c : C) : σ.profile T c = σ.profileAddEquiv
 theorem profileAddEquiv_monotone : Monotone σ.profileAddEquiv := fun _ _ h ↦
   Pi.toLex_monotone fun p ↦ h (σ p)
 
-/-- The optimal candidates under a ranking: those of least profile. -/
+/-- The **optimal** candidates under a ranking, its winners, are the candidates of least
+profile. -/
 def optimal : Finset C := s.argmin (σ.profile T)
 
 variable {σ T s}
@@ -90,7 +94,8 @@ theorem optimal_subset : σ.optimal T s ⊆ s := Finset.argmin_subset ..
 theorem optimal_nonempty (h : s.Nonempty) : (σ.optimal T s).Nonempty :=
   Finset.argmin_nonempty h
 
-/-- A candidate is the sole winner iff it is a candidate whose profile is below every other. -/
+/-- A candidate is the sole winner iff it belongs to the candidate set and its profile is below the
+profile of every other candidate. -/
 theorem optimal_eq_singleton_iff_profile_lt :
     σ.optimal T s = {c} ↔ c ∈ s ∧ ∀ d ∈ s, d ≠ c → σ.profile T c < σ.profile T d :=
   Finset.argmin_eq_singleton_iff
@@ -111,6 +116,8 @@ theorem optimal_eq_filtration : σ.optimal T s = filtration T s (List.ofFn σ) :
   rw [List.map_ofFn, List.map_ofFn, List.ofFn_le_ofFn_iff]
   rfl
 
+/-! ### Comparison of two candidates -/
+
 /-- Profiles under a ranking are compared as the violation vectors are in the lexicographic order
 of the constraints under dominance. -/
 theorem profile_lt_iff_lex :
@@ -124,22 +131,22 @@ theorem profile_lt_iff_exists_dominates :
       ∃ i, T c i < T d i ∧ ∀ j, T d j < T c j → σ.Dominates i j :=
   profile_lt_iff_lex.trans Pi.lex_iff_exists_forall
 
-/-- When `i` is the only constraint preferring `c` to `d`, `c` beats `d` iff `i` dominates every
+/-- If `i` is the only constraint preferring `c` to `d`, then `c` beats `d` iff `i` dominates every
 constraint preferring `d`. -/
 theorem profile_lt_iff_forall_dominates {i : ι} (hi : ∀ k, T c k < T d k ↔ k = i) :
     σ.profile T c < σ.profile T d ↔ ∀ j, T d j < T c j → σ.Dominates i j :=
   profile_lt_iff_exists_dominates.trans
     ⟨fun ⟨_, hk, h⟩ ↦ (hi _).1 hk ▸ h, fun h ↦ ⟨i, (hi i).2 rfl, h⟩⟩
 
-/-- When `i` is the only constraint preferring `c` to `d` and `j` the only one preferring `d`,
-`c` beats `d` iff `i` dominates `j`. -/
+/-- If `i` is the only constraint preferring `c` to `d` and `j` the only constraint preferring `d`
+to `c`, then `c` beats `d` iff `i` dominates `j`. -/
 theorem profile_lt_iff_dominates {i j : ι} (hi : ∀ k, T c k < T d k ↔ k = i)
     (hj : ∀ k, T d k < T c k ↔ k = j) : σ.profile T c < σ.profile T d ↔ σ.Dominates i j :=
   (profile_lt_iff_forall_dominates hi).trans
     ⟨fun h ↦ h j ((hj j).2 rfl), fun h _ hk ↦ (hj _).1 hk ▸ h⟩
 
-/-- A candidate loses to a competitor that some constraint prefers, when that constraint
-dominates every constraint preferring the candidate. -/
+/-- A candidate is not optimal if some constraint that prefers a competitor dominates every
+constraint preferring the candidate. -/
 theorem notMem_optimal_of_forall_dominates {i : ι} (hd : d ∈ s) (hi : T d i < T c i)
     (h : ∀ k, T c k < T d k → σ.Dominates i k) : c ∉ σ.optimal T s := fun hc ↦
   ((mem_optimal_iff.1 hc).2 d hd).not_gt (profile_lt_iff_exists_dominates.2 ⟨i, hi, h⟩)
@@ -169,13 +176,15 @@ theorem exists_optimal_comp {κ : Type*} [Fintype κ] (σ : Ranking.Enumeration 
       h1.ne (h d hd c hc i (not_exists.1 hi))
     exact ⟨a, h1, fun b hb ↦ (hτ a b).2 (h2 (f b) hb)⟩
 
-/-- A candidate that violates every constraint at most as often as another, and some constraint
-less often, beats it under every ranking. -/
+/-- A candidate that violates every constraint at most as often as another candidate, and some
+constraint less often, beats the other candidate under every ranking. -/
 theorem profile_lt_of_lt (h : T c < T d) : σ.profile T c < σ.profile T d :=
   profile_lt_iff_lex.2 (Pi.lex_lt_of_lt (InvImage.wf _ wellFounded_lt) h)
 
-/-- A candidate is the sole winner iff it is a candidate and, against each competitor, some
-constraint preferring it dominates every constraint preferring the competitor. -/
+/-! ### Winners and sole winners -/
+
+/-- A candidate is the sole winner iff it belongs to the candidate set and, against each
+competitor, some constraint preferring it dominates every constraint preferring the competitor. -/
 theorem optimal_eq_singleton_iff :
     σ.optimal T s = {c} ↔ c ∈ s ∧ ∀ d ∈ s, d ≠ c →
       ∃ i, T c i < T d i ∧ ∀ j, T d j < T c j → σ.Dominates i j :=
@@ -248,8 +257,8 @@ theorem eq_zero_of_mem_optimal (hc : c ∈ σ.optimal T s) (hd : d ∈ s) (h0 : 
   profile_eq_zero.1 <| le_antisymm
     (((mem_optimal_iff.1 hc).2 d hd).trans_eq (profile_eq_zero.2 h0)) bot_le
 
-/-- If the constraints `U` dominate all the others, a candidate satisfying all of `U` beats a
-candidate violating any of them. -/
+/-- If the constraints of `U` dominate all other constraints, a candidate that satisfies every
+constraint of `U` beats a candidate that violates some constraint of `U`. -/
 theorem profile_lt_of_forall_dominates {U : Set ι} (hU : ∀ i ∈ U, ∀ j ∉ U, σ.Dominates i j)
     (hc : ∀ i ∈ U, T c i = 0) {i : ι} (hi : i ∈ U) (hd : T d i ≠ 0) :
     σ.profile T c < σ.profile T d := by
@@ -269,12 +278,16 @@ theorem mem_optimal_of_forall_le {C' : Type*} {T' : Tableau C' ι} {s' : Finset 
   exact (σ.profileAddEquiv_monotone hdc).trans <|
     ((mem_optimal_iff.1 hc).2 c' hc').trans (σ.profileAddEquiv_monotone hle)
 
-/-- Against its only competitor a candidate is the sole winner iff its profile is less. -/
+/-! ### Two candidates -/
+
+/-- Against its only competitor a candidate is the sole winner iff its profile is below the profile
+of the competitor. -/
 theorem optimal_eq_singleton_iff_pair [DecidableEq C] (hs : s = {c, d}) (hne : c ≠ d) :
     σ.optimal T s = {c} ↔ σ.profile T c < σ.profile T d := by
   simp [optimal_eq_singleton_iff_profile_lt, hs, hne.symm]
 
-/-- Against its only competitor a candidate wins iff its profile is not greater. -/
+/-- Against its only competitor a candidate wins iff its profile is at most the profile of the
+competitor. -/
 theorem mem_optimal_iff_pair [DecidableEq C] (hs : s = {c, d}) :
     c ∈ σ.optimal T s ↔ ¬ σ.profile T d < σ.profile T c := by
   simp [mem_optimal_iff, hs]
@@ -327,6 +340,8 @@ theorem optimal_eq_argmin_filter [Fintype ι] [DecidableEq ι] {σ : Ranking.Enu
     · push Not at hd0
       obtain ⟨k, hk, hpos⟩ := hd0
       exact asymm (hdom k (by rw [hc0 k hk]; omega)) (hr k hk)
+
+/-! ### Winning under some ranking and under every ranking -/
 
 section Bounding
 

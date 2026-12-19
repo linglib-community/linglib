@@ -92,7 +92,7 @@ theorem language_joint : S.joint.language r () = Fintype.piFinset (S.language r)
 
 variable {S}
 
-/-- One tableau suffices: when every input has a candidate, the joint system has the typology of
+/-- One tableau suffices: if every input has a candidate, the joint system has the typology of
 the system ([prince-2015]). -/
 theorem typology_joint (h : ∀ i, (S.gen i).Nonempty) :
     (S.joint.typology : Setoid (Ranking.Enumeration ι n)) = S.typology := by

@@ -243,13 +243,13 @@ theorem Constraint.eval_cons_eq_singleton (hc : c ∈ s) (h : ∀ d ∈ s, d ≠
   filtration_cons_eq_singleton hc h
 
 /-- A candidate is optimal under the constraints iff its violations along the list are
-lexicographically at most every candidate's. -/
+lexicographically at most the violations of every candidate. -/
 theorem Constraint.mem_eval :
     c ∈ Constraint.eval s Fs ↔ c ∈ s ∧ ∀ d ∈ s, Fs.map (· c) ≤ Fs.map (· d) :=
   mem_filtration
 
 /-- A candidate is the sole winner iff its violations along the list are lexicographically
-strictly below every other candidate's. -/
+strictly below the violations of every other candidate. -/
 theorem Constraint.eval_eq_singleton_iff :
     Constraint.eval s Fs = {c} ↔ c ∈ s ∧ ∀ d ∈ s, d ≠ c → Fs.map (· c) < Fs.map (· d) :=
   filtration_eq_singleton_iff
@@ -270,8 +270,8 @@ theorem Constraint.eval_append_cons_of_forall_eq (h : ∀ c ∈ s, ∀ d ∈ s, 
   rw [eval_append, eval_append,
     eval_cons_of_forall_eq fun c hc d hd ↦ h c (eval_subset hc) d (eval_subset hd)]
 
-/-- If some candidate satisfies every constraint ranked above the others, then so does every
-winner. -/
+/-- If some candidate satisfies every constraint ranked above the others, then every winner
+satisfies every such constraint. -/
 theorem Constraint.eq_zero_of_mem_eval_append (hc : c ∈ Constraint.eval s (Fs ++ Gs))
     (hd : d ∈ s) (h0 : ∀ F ∈ Fs, F d = 0) : ∀ F ∈ Fs, F c = 0 :=
   eq_zero_of_mem_filtration_append hc hd h0
@@ -352,7 +352,7 @@ theorem Constraint.evalOn_recursions_cons_subset :
   rfl
 
 /-- Under summation, if some candidate satisfies every constraint ranked above the others at
-every locus, then so does every winner. -/
+every locus, then every winner satisfies every such constraint at every locus. -/
 theorem Constraint.eq_zero_of_mem_eval_summation_append
     (hc : c ∈ eval s (summation t (Hs ++ Ks))) (hd : d ∈ s)
     (h0 : ∀ H ∈ Hs, ∀ i ∈ t, H i d = 0) : ∀ H ∈ Hs, ∀ i ∈ t, H i c = 0 := by

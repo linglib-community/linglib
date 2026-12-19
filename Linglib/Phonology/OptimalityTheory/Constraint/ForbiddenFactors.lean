@@ -254,7 +254,7 @@ theorem ocp_add_length_destutter (w : List α) :
       · simp only [h, ne_eq, not_false_eq_true, ite_true, ite_false, List.length_cons] at ih ⊢
         omega
 
-/-- An injective relabelling of the elements preserves the OCP's violations, as
+/-- An injective relabelling of the elements preserves the violations of the OCP, as
 `List.map_destutter_ne` preserves the fusion of identical neighbours. -/
 theorem ocp_map_of_injective [DecidableEq β] {f : β → α} (hf : Function.Injective f)
     (w : List β) : ocp (w.map f) = ocp w := by

@@ -69,6 +69,7 @@ variable {C ι : Type*} [Fintype ι]
 
 /-! ### The log-partition function and the linear term -/
 
+/-- The log-partition function is convex in the weights. -/
 theorem convexOn_logPartition [Fintype C] (T : C → ι → ℝ) [Nonempty C] :
     ConvexOn ℝ Set.univ (logPartition T) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
@@ -117,6 +118,8 @@ theorem integral_log_maxEnt_real_singleton (q : Measure C) [IsProbabilityMeasure
   rw [integral_sub .of_finite .of_finite, integral_harmony, integral_const, probReal_univ,
     one_smul]
 
+/-- The log-likelihood is the harmony of the observed expected violations less the log-partition
+function. -/
 theorem logLikelihood_eq (p : Measure C) [IsProbabilityMeasure p] :
     logLikelihood T p w = -(w ⬝ᵥ ∫ c, T c ∂p) - logPartition T w :=
   integral_log_maxEnt_real_singleton T w p
@@ -247,6 +250,8 @@ noncomputable def condLogLikelihood (p : Measure (X × Y)) (w : ι → ℝ) : �
 
 /-! ### The conditional log-likelihood of a sample -/
 
+/-- The conditional log-likelihood is the harmony of the observed expected violations less the
+expected log-partition function of the inputs. -/
 theorem condLogLikelihood_eq (p : Measure (X × Y)) [IsProbabilityMeasure p] :
     condLogLikelihood T p w =
       -(w ⬝ᵥ ∫ z, T z ∂p) - ∑ x, p.fst.real {x} * logPartition (fun y ↦ T (x, y)) w := by
@@ -308,6 +313,7 @@ theorem isGreatest_condEntropy_condMaxEnt :
 
 variable (p : Measure (X × Y)) [IsProbabilityMeasure p]
 
+/-- The conditional log-likelihood is concave in the weights. -/
 theorem concaveOn_condLogLikelihood : ConcaveOn ℝ Set.univ (condLogLikelihood T p) := by
   have hlin := concaveOn_neg_dotProduct (∫ z, T z ∂p)
   have hZ : ConvexOn ℝ Set.univ fun w : ι → ℝ ↦
@@ -323,6 +329,8 @@ theorem concaveOn_condLogLikelihood : ConcaveOn ℝ Set.univ (condLogLikelihood 
       _ = _ := by ring
   exact (hlin.sub hZ).congr fun w _ ↦ (condLogLikelihood_eq T w p).symm
 
+/-- The gradient of the conditional log-likelihood is the expected violation vector of the grammar
+over the observed inputs less the observed violation vector. -/
 theorem hasFDerivAt_condLogLikelihood :
     HasFDerivAt (condLogLikelihood T p)
       (LinearMap.toContinuousLinearMap (dotProductBilin ℝ ℝ
