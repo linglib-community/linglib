@@ -237,13 +237,15 @@ theorem exists_reflexive :
 
 /-! ### Reciprocal pronouns -/
 
-/-- The reciprocal *each other*, a two-part noun phrase. -/
+/-- The reciprocal *each other*, a two-part noun phrase, plural as its antecedent is. -/
 def eachOther : ReciprocalPronoun :=
-  { morphs := [.free "each", .free "other"], strategy := .bipartiteNP }
+  { morphs := [.free "each", .free "other"], cells := {.of (number := some .plural)},
+    strategy := .bipartiteNP }
 
-/-- The reciprocal *one another*, a two-part noun phrase. -/
+/-- The reciprocal *one another*, a two-part noun phrase, plural as its antecedent is. -/
 def oneAnother : ReciprocalPronoun :=
-  { morphs := [.free "one", .free "another"], strategy := .bipartiteNP }
+  { morphs := [.free "one", .free "another"], cells := {.of (number := some .plural)},
+    strategy := .bipartiteNP }
 
 /-- The reciprocal pronoun inventory. -/
 def reciprocals : Finset ReciprocalPronoun := {eachOther, oneAnother}
