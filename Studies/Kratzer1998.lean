@@ -27,10 +27,9 @@ English simple past and the German *Perfekt* do, not the *Präteritum*](##rows_o
 An out-of-the-blue context is the temporal assignment sending every variable to the utterance time,
 so a tense is defined there iff its cell admits coincidence, by the presupposition of
 `Tense.pronoun`. The aspect operators take a reference interval; a tense supplies a point, embedded
-as `NonemptyInterval.pure`. The aspects are possibility along their cells over the run times, as
-`Aspect.viewpoint` is. The imperfective and the perfective are the library's
-`Aspect.unbounded` and `Aspect.perfective`, and the perfect is the perfect viewpoint of
-`Aspect.ViewpointType` (`perfect_viewpointType`). The zero-pronoun
+as `NonemptyInterval.pure`. An aspect denotes the viewpoint operator along its cell, so
+the imperfective and the perfective are the library's non-strict imperfective and perfective, and
+the perfect is the perfect viewpoint. The zero-pronoun
 typology of §2–§3 and the locality argument from switch reference are prose. The French table is not
 entered, since the library has no French tense forms.
 
@@ -155,28 +154,6 @@ theorem cell_viewpointType :
       AspectHead.perfective.cell = ⟦ViewpointType.perfective⟧ := by
   decide +kernel
 
-/-- An aspect maps a property of events to the property of times to which the time of some such
-event stands in the aspect's cell. -/
-def AspectHead.denote (a : AspectHead) (τ : E → NonemptyInterval T) (P : E → Prop) :
-    NonemptyInterval T → Prop :=
-  ◇[IntervalAlgebra.toSetRel a.cell] (Event.runTimes τ P)
-
-theorem AspectHead.denote_iff {a : AspectHead} {P : E → Prop} {r : NonemptyInterval T} :
-    a.denote τ P r ↔ ∃ e, (τ e).relation r ∈ a.cell ∧ P e := by
-  simp [denote, Event.diamond_runTimes_iff]
-
-theorem denote_imperfective (P : E → Prop) :
-    AspectHead.imperfective.denote (T := T) τ P = unbounded τ P := by
-  exact Aspect.unbounded_eq_viewpoint.symm
-
-theorem denote_perfective (P : E → Prop) :
-    AspectHead.perfective.denote (T := T) τ P = Aspect.perfective τ P := by
-  rw [AspectHead.denote, AspectHead.cell, IntervalAlgebra.toSetRel_le]
-  rfl
-
-theorem perfect_viewpointType (P : E → Prop) :
-    AspectHead.perfect.denote (T := T) τ P = Aspect.viewpoint ⟦ViewpointType.perfect⟧ τ P := rfl
-
 variable (T) in
 /-- An anterior aspect places the event time before the reference time. -/
 def AspectHead.IsAnterior (a : AspectHead) : Prop :=
@@ -196,16 +173,16 @@ theorem AspectHead.isAnterior_iff [Nonempty T] (a : AspectHead) :
   · rfl
 
 theorem AspectHead.IsAnterior.precedes {a : AspectHead} (ha : a.IsAnterior T)
-    {P : W → E → Prop} {w : W} {r : NonemptyInterval T} (h : a.denote τ (P w) r) :
+    {P : W → E → Prop} {w : W} {r : NonemptyInterval T} (h : Aspect.viewpoint a.cell τ (P w) r) :
     ∃ e : E, (τ e).Precedes r ∧ P w e :=
-  let ⟨e, he, hP⟩ := AspectHead.denote_iff.1 h
+  let ⟨e, he, hP⟩ := Aspect.viewpoint_iff.1 h
   ⟨e, ha _ _ he, hP⟩
 
 /-- Tense `C` on the variable `n` with aspect `a` is true of an event property when the tense is
 defined and the aspect holds of the property at the tense's reference. -/
 def denote (τ : E → NonemptyInterval T) (C : PointAlgebra) (a : AspectHead) (n : ℕ)
     (P : W → E → Prop) (g : ℕ → T) (w : W) : Prop :=
-  (tense C n g w).Dom ∧ a.denote τ (P w) (.pure (g n))
+  (tense C n g w).Dom ∧ Aspect.viewpoint a.cell τ (P w) (.pure (g n))
 
 -- the reference time stands to the utterance time as the tense says, and the event to it as
 -- the aspect says
@@ -215,18 +192,18 @@ theorem denote_iff_relation (C : PointAlgebra) (a : AspectHead) (n : ℕ)
       (NonemptyInterval.pure (g n)).relation (.pure (g 0)) ∈ IntervalAlgebra.pure C ∧
         (τ e).relation (.pure (g n)) ∈ a.cell := by
   simp only [IntervalAlgebra.relation_mem_pure]
-  simp [denote, AspectHead.denote_iff, NonemptyInterval.IsPoint]
+  simp [denote, Aspect.viewpoint_iff, NonemptyInterval.IsPoint]
   exact ⟨fun ⟨hC, e, he, hP⟩ ↦ ⟨e, hP, hC, he⟩, fun ⟨e, hP, hC, he⟩ ↦ ⟨hC, e, he, hP⟩⟩
 
 theorem denote_outOfTheBlue_iff (C : PointAlgebra) (a : AspectHead) (n : ℕ)
     (P : W → E → Prop) (t₀ : T) (w : W) :
-    denote τ C a n P (outOfTheBlue t₀) w ↔ .eq ∈ C ∧ a.denote τ (P w) (.pure t₀) := by
+    denote τ C a n P (outOfTheBlue t₀) w ↔ .eq ∈ C ∧ Aspect.viewpoint a.cell τ (P w) (.pure t₀) := by
   rw [denote, tense_outOfTheBlue_iff]; rfl
 
 theorem denote_present_perfect_outOfTheBlue_iff (n : ℕ) (P : W → E → Prop) (t₀ : T)
     (w : W) :
     denote τ ⟦present⟧ .perfect n P (outOfTheBlue t₀) w ↔ ∃ e : E, (τ e).snd < t₀ ∧ P w e := by
-  simp [denote_outOfTheBlue_iff, AspectHead.denote_iff, NonemptyInterval.Precedes,
+  simp [denote_outOfTheBlue_iff, Aspect.viewpoint_iff, NonemptyInterval.Precedes,
     denote_present]
 
 end Aspects
