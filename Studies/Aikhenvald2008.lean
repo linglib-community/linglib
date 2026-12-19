@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Aikhenvald2008
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Manambu.Clause
-public import Linglib.Logic.Qualitative.IntervalAlgebra.Basic
+public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
 
 /-!
 # Aikhenvald (2008): The Manambu Language of East Sepik, Papua New Guinea

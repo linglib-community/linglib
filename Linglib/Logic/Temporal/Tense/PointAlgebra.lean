@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.ForestOrder
 public import Linglib.Logic.Modal.Basic
-public import Linglib.Logic.Qualitative.PointAlgebra
+public import Linglib.Logic.Temporal.PointAlgebra
 public import Linglib.Logic.Temporal.Tense.Basic
 
 /-!
