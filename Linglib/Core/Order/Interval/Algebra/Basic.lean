@@ -431,6 +431,10 @@ theorem precedes_le_endsNoLater : precedes ≤ endsNoLater :=
   forall_toSetRel_subset_iff.1 fun _ _ ⟨j, _⟩ h ↦
     relation_mem_endsNoLater.2 ((relation_mem_precedes.1 h).le.trans j.fst_le_snd)
 
+theorem meets_le_endsNoLater : meets ≤ endsNoLater :=
+  forall_toSetRel_subset_iff.1 fun _ _ ⟨j, _⟩ h ↦
+    relation_mem_endsNoLater.2 ((relation_mem_meets.1 h).trans_le j.fst_le_snd)
+
 /-- An interval that ends no later than another precedes or overlaps it. -/
 theorem endsNoLater_le_ofPosition : endsNoLater ≤ ofPosition {.lt, .eq} :=
   forall_toSetRel_subset_iff.1 fun _ _ ⟨j, i⟩ h ↦ relation_mem_ofPosition.2 <| by
