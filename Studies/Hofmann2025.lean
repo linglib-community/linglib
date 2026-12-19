@@ -33,9 +33,8 @@ models.
   of its discourse (`status_veridical` and the theorems after it).
 * `DynamicProposition.knows` is the veridical attitude of §2.4, which Appendix C does not list, and
   `Cole said` in (6c) and (13a) is `believes` at a doxastic state of its own. `dox₃` is one
-  doxastic state with
-  the column of Table 4, which fixes no more. Appendix C's conjunction (18d) enters no derivation
-  and is not encoded.
+  doxastic state with the column of Table 4, which fixes no more. Appendix C's conjunction (18d)
+  enters no derivation and is not encoded.
 * The second clause of (15) is run without its modal `have to`, so the theorem equally covers
   *There isn't a bathroom. It isn't upstairs*, on which the paper gives no judgment.
 * In (44) the outer maximization forces `υ` to an upstairs bathroom wherever one exists; in (43)
