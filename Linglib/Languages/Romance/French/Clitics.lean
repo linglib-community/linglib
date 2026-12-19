@@ -25,6 +25,6 @@ namespace French.Clitics
 
 /-- *se*, third person reflexive, number-neutral. -/
 def se : ReflexivePronoun :=
-  { form := "se", cells := {.of (person := some .third)}, strength := some .clitic }
+  { morphs := [.free "se"], cells := {.of (person := some .third)}, strength := some .clitic }
 
 end French.Clitics

@@ -24,39 +24,44 @@ their usual spelling where he hyphenates (*some-body*).
 namespace English.Indefinites
 
 /-- *someone*, of the *some-* series. -/
-def someone : IndefinitePronoun := { form := "someone", ontology := {.person} }
+def someone : IndefinitePronoun := { morphs := [.free "someone"], ontology := {.person} }
 
 /-- *anyone*, of the *any-* series. -/
-def anyone : IndefinitePronoun := { form := "anyone", ontology := {.person} }
+def anyone : IndefinitePronoun := { morphs := [.free "anyone"], ontology := {.person} }
 
 /-- *anything*, of the *any-* series. -/
-def anything : IndefinitePronoun := { form := "anything", ontology := {.thing} }
+def anything : IndefinitePronoun := { morphs := [.free "anything"], ontology := {.thing} }
 
 /-- *no one*, of the *no-* series. -/
-def noOne : IndefinitePronoun := { form := "no one", ontology := {.person} }
+def noOne : IndefinitePronoun := { morphs := [.free "no", .free "one"], ontology := {.person} }
 
 /-! ### The series -/
 
 /-- The *some-* series. -/
 def someSeries : IndefinitePronoun.Series :=
-  ⟨"some-", {{ form := "somebody", ontology := {.person} }, someone,
-    { form := "something", ontology := {.thing} },
-    { form := "somewhere", ontology := {.place} }, { form := "sometime", ontology := {.time} },
-    { form := "somehow", ontology := {.manner} }, { form := "some", ontology := {.determiner} }}⟩
+  ⟨"some-", {{ morphs := [.free "somebody"], ontology := {.person} }, someone,
+    { morphs := [.free "something"], ontology := {.thing} },
+    { morphs := [.free "somewhere"], ontology := {.place} },
+    { morphs := [.free "sometime"], ontology := {.time} },
+    { morphs := [.free "somehow"], ontology := {.manner} },
+    { morphs := [.free "some"], ontology := {.determiner} }}⟩
 
 /-- The *any-* series. -/
 def anySeries : IndefinitePronoun.Series :=
-  ⟨"any-", {{ form := "anybody", ontology := {.person} }, anyone,
+  ⟨"any-", {{ morphs := [.free "anybody"], ontology := {.person} }, anyone,
     anything,
-    { form := "anywhere", ontology := {.place} }, { form := "anytime", ontology := {.time} },
-    { form := "anyhow", ontology := {.manner} }, { form := "any", ontology := {.determiner} }}⟩
+    { morphs := [.free "anywhere"], ontology := {.place} },
+    { morphs := [.free "anytime"], ontology := {.time} },
+    { morphs := [.free "anyhow"], ontology := {.manner} },
+    { morphs := [.free "any"], ontology := {.determiner} }}⟩
 
 /-- The *no-* series, whose time and manner members are *never* and *no way*. -/
 def noSeries : IndefinitePronoun.Series :=
-  ⟨"no-", {{ form := "nobody", ontology := {.person} }, noOne,
-    { form := "nothing", ontology := {.thing} },
-    { form := "nowhere", ontology := {.place} }, { form := "never", ontology := {.time} },
-    { form := "no way", ontology := {.manner} },
-    { form := "no", ontology := {.determiner} }}⟩
+  ⟨"no-", {{ morphs := [.free "nobody"], ontology := {.person} }, noOne,
+    { morphs := [.free "nothing"], ontology := {.thing} },
+    { morphs := [.free "nowhere"], ontology := {.place} },
+    { morphs := [.free "never"], ontology := {.time} },
+    { morphs := [.free "no", .free "way"], ontology := {.manner} },
+    { morphs := [.free "no"], ontology := {.determiner} }}⟩
 
 end English.Indefinites

@@ -20,16 +20,17 @@ them, and the *bhii*-series derived from it with the focus particle *bhii* 'also
 namespace HindiUrdu.Indefinites
 
 /-- *koii* 'someone'. -/
-def koii : IndefinitePronoun := { form := "koii", ontology := {.person} }
+def koii : IndefinitePronoun := { morphs := [.free "koii"], ontology := {.person} }
 
 /-- *kuch* 'something'. -/
-def kuch : IndefinitePronoun := { form := "kuch", ontology := {.thing} }
+def kuch : IndefinitePronoun := { morphs := [.free "kuch"], ontology := {.thing} }
 
 /-- *kabhii*, of the time category. -/
-def kabhii : IndefinitePronoun := { form := "kabhii", ontology := {.time} }
+def kabhii : IndefinitePronoun := { morphs := [.free "kabhii"], ontology := {.time} }
 
 /-- The *bhii*-series follows a member of the *koii*-series with *bhii*. -/
-def bhii (p : IndefinitePronoun) : IndefinitePronoun := { p with form := p.form ++ " bhii" }
+def bhii (p : IndefinitePronoun) : IndefinitePronoun :=
+  { p with morphs := p.morphs ++ [.free "bhii"] }
 
 /-- *koii bhii* 'anyone'. -/
 def koiiBhii : IndefinitePronoun := bhii koii
@@ -38,7 +39,7 @@ def koiiBhii : IndefinitePronoun := bhii koii
 
 /-- The *koii*-series. -/
 def koiiSeries : IndefinitePronoun.Series :=
-  ⟨"koii", {koii, kuch, { form := "kahĩ", ontology := {.place} }, kabhii}⟩
+  ⟨"koii", {koii, kuch, { morphs := [.free "kahĩ"], ontology := {.place} }, kabhii}⟩
 
 /-- The *bhii*-series. -/
 def bhiiSeries : IndefinitePronoun.Series := .ofMarker "bhii" bhii koiiSeries.members

@@ -43,26 +43,26 @@ open ProForm (OntologicalCategory)
 /-! ### The bir-series -/
 
 /-- A member of the *bir*-series, a generic noun with *bir* 'one'. -/
-def bir (form : String) (ontology : OntologicalCategory) : IndefinitePronoun :=
-  { form, ontology := {ontology} }
+def bir (morphs : List Morphology.Morph) (ontology : OntologicalCategory) : IndefinitePronoun :=
+  { morphs, ontology := {ontology} }
 
 /-- *biri(si)* 'someone'. -/
-def biri : IndefinitePronoun := bir "biri" .person
+def biri : IndefinitePronoun := bir [.free "biri"] .person
 
 /-- *bir şey* 'something'. -/
-def birŞey : IndefinitePronoun := bir "bir şey" .thing
+def birŞey : IndefinitePronoun := bir [.free "bir", .free "şey"] .thing
 
 /-- *bir yerde* 'somewhere'. -/
-def birYerde : IndefinitePronoun := bir "bir yerde" .place
+def birYerde : IndefinitePronoun := bir [.free "bir", .free "yerde"] .place
 
 /-- *bir zaman* 'sometime'. -/
-def birZaman : IndefinitePronoun := bir "bir zaman" .time
+def birZaman : IndefinitePronoun := bir [.free "bir", .free "zaman"] .time
 
 /-- *bir şekilde* 'somehow'. -/
-def birŞekilde : IndefinitePronoun := bir "bir şekilde" .manner
+def birŞekilde : IndefinitePronoun := bir [.free "bir", .free "şekilde"] .manner
 
 /-- The determiner *bir* 'some'. -/
-def birDeterminer : IndefinitePronoun := bir "bir" .determiner
+def birDeterminer : IndefinitePronoun := bir [.free "bir"] .determiner
 
 /-- The *bir*-series. -/
 def birSeries : IndefinitePronoun.Series :=
@@ -71,15 +71,16 @@ def birSeries : IndefinitePronoun.Series :=
 /-! ### The isolated indefinite -/
 
 /-- *kimse* 'someone, anyone', used only non-specifically. -/
-def kimse : IndefinitePronoun := { form := "kimse", ontology := {.person} }
+def kimse : IndefinitePronoun := { morphs := [.free "kimse"], ontology := {.person} }
 
 /-! ### The hiç-series -/
 
 /-- The *hiç*-series prefixes *hiç* to a member of the *bir*-series. -/
-def hiç (p : IndefinitePronoun) : IndefinitePronoun := { p with form := "hiç " ++ p.form }
+def hiç (p : IndefinitePronoun) : IndefinitePronoun :=
+  { p with morphs := [.free "hiç"] ++ p.morphs }
 
 /-- *hiçbiri* 'nobody', written as one word. -/
-def hiçbiri : IndefinitePronoun := { biri with form := "hiçbiri" }
+def hiçbiri : IndefinitePronoun := { biri with morphs := [.free "hiçbiri"] }
 
 /-- *hiç kimse* 'nobody', the negative of the isolated indefinite. -/
 def hiçKimse : IndefinitePronoun := hiç kimse
@@ -92,7 +93,7 @@ def hiçSeries : IndefinitePronoun.Series :=
 
 /-- The *herhangi*-series prefixes *herhangi* to a member of the *bir*-series. -/
 def herhangi (p : IndefinitePronoun) : IndefinitePronoun :=
-  { p with form := "herhangi " ++ p.form }
+  { p with morphs := [.free "herhangi"] ++ p.morphs }
 
 /-- *herhangi biri* 'anyone'. -/
 def herhangiBiri : IndefinitePronoun := herhangi biri

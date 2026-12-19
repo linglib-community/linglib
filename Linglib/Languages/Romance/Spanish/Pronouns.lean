@@ -43,63 +43,63 @@ instance : LinearOrder Grade := LinearOrder.lift' Grade.ctorIdx (by decide)
 namespace Pronouns
 
 /-- *yo* 'I'. -/
-def yo : PersonalPronoun := { form := "yo", cells := {.personNumber .first .singular} }
+def yo : PersonalPronoun := { morphs := [.free "yo"], cells := {.personNumber .first .singular} }
 
 /-- *tú* 'you', familiar. -/
-def tu : PersonalPronoun := { form := "tú", cells := {.personNumber .second .singular} }
+def tu : PersonalPronoun := { morphs := [.free "tú"], cells := {.personNumber .second .singular} }
 
 /-- *vos* 'you', familiar, in some Latin-American countries. -/
-def vos : PersonalPronoun := { form := "vos", cells := {.personNumber .second .singular} }
+def vos : PersonalPronoun := { morphs := [.free "vos"], cells := {.personNumber .second .singular} }
 
 /-- *usted* 'you', polite, with third-person agreement. -/
 def usted : PersonalPronoun :=
-  { form := "usted", cells := {.personNumber .second .singular},
+  { morphs := [.free "usted"], cells := {.personNumber .second .singular},
     agreement := .personNumber .third .singular }
 
 /-- *él* 'he, it'. -/
 def el : PersonalPronoun :=
-  { form := "él",
+  { morphs := [.free "él"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- *ella* 'she, it'. -/
 def ella : PersonalPronoun :=
-  { form := "ella",
+  { morphs := [.free "ella"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- *nosotros* 'we', masculine or mixed. -/
 def nosotros : PersonalPronoun :=
-  { form := "nosotros",
+  { morphs := [.free "nosotros"],
     cells := {.of (person := some .first) (number := some .plural) (gender := some .Masc)} }
 
 /-- *nosotras* 'we', feminine. -/
 def nosotras : PersonalPronoun :=
-  { form := "nosotras",
+  { morphs := [.free "nosotras"],
     cells := {.of (person := some .first) (number := some .plural) (gender := some .Fem)} }
 
 /-- *vosotros* 'you', familiar plural, masculine or mixed, used in Spain. -/
 def vosotros : PersonalPronoun :=
-  { form := "vosotros",
+  { morphs := [.free "vosotros"],
     cells := {.of (person := some .second) (number := some .plural) (gender := some .Masc)} }
 
 /-- *vosotras* 'you', familiar plural, feminine, used in Spain. -/
 def vosotras : PersonalPronoun :=
-  { form := "vosotras",
+  { morphs := [.free "vosotras"],
     cells := {.of (person := some .second) (number := some .plural) (gender := some .Fem)} }
 
 /-- *ustedes* 'you', plural with third-person agreement: polite in Spain, the only plural of
 address in Latin America. -/
 def ustedes : PersonalPronoun :=
-  { form := "ustedes", cells := {.personNumber .second .plural},
+  { morphs := [.free "ustedes"], cells := {.personNumber .second .plural},
     agreement := .personNumber .third .plural }
 
 /-- *ellos* 'they', masculine or mixed. -/
 def ellos : PersonalPronoun :=
-  { form := "ellos",
+  { morphs := [.free "ellos"],
     cells := {.of (person := some .third) (number := some .plural) (gender := some .Masc)} }
 
 /-- *ellas* 'they', feminine. -/
 def ellas : PersonalPronoun :=
-  { form := "ellas",
+  { morphs := [.free "ellas"],
     cells := {.of (person := some .third) (number := some .plural) (gender := some .Fem)} }
 
 /-- The pronouns for a single addressee at each grade, *vos* beside *tú* where it is used. -/
@@ -122,21 +122,21 @@ def personal : Finset PersonalPronoun :=
 /-- *este* 'this', near to or associated with the speaker, before a noun and alone, where it is
 traditionally spelt *éste* ([butt-benjamin-2019] §7.4.1). -/
 def este : DemonstrativePronoun :=
-  { form := "este",
+  { morphs := [.free "este"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *ese* 'that', at any distance from the speaker, so that it can replace *aquel*; before a noun
 and alone, where it is traditionally spelt *ése* ([butt-benjamin-2019] §7.4.1). -/
 def ese : DemonstrativePronoun :=
-  { form := "ese",
+  { morphs := [.free "ese"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- *aquel* 'that over there', not used for things close to the hearer or the speaker; before a
 noun and alone, where it is traditionally spelt *aquél* ([butt-benjamin-2019] §7.4.1). -/
 def aquel : DemonstrativePronoun :=
-  { form := "aquel",
+  { morphs := [.free "aquel"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.participant, .minus⟩ }
 

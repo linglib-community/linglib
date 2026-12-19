@@ -68,58 +68,58 @@ namespace Pronouns
 
 /-- *io* — 1sg. -/
 def io : PersonalPronoun :=
-  { form := "io", cells := {.personNumber .first .singular}, strength := some .strong }
+  { morphs := [.free "io"], cells := {.personNumber .first .singular}, strength := some .strong }
 
 /-- *tu* — 2sg familiar (T form). -/
 def tu : PersonalPronoun :=
-  { form := "tu", cells := {.personNumber .second .singular}, strength := some .strong }
+  { morphs := [.free "tu"], cells := {.personNumber .second .singular}, strength := some .strong }
 
 /-- *me* — 1sg, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
 def me_tonic : PersonalPronoun :=
-  { form := "me", cells := {.personNumber .first .singular}, strength := some .strong }
+  { morphs := [.free "me"], cells := {.personNumber .first .singular}, strength := some .strong }
 
 /-- *te* — 2sg familiar, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
 def te_tonic : PersonalPronoun :=
-  { form := "te", cells := {.personNumber .second .singular}, strength := some .strong }
+  { morphs := [.free "te"], cells := {.personNumber .second .singular}, strength := some .strong }
 
 /-- The polite second person singular *Lei*, the V form. It agrees as a third person feminine
 singular, patterns with the feminine singular clitics and binds the third-person reflexive *si*,
 but it denotes the addressee, so it triggers PCC and Fancy Constraint effects and second person
 plural resolved agreement in coordination ([adamson-zompi-2025]). -/
 def lei_formal : PersonalPronoun :=
-  { form := "Lei", cells := {.personNumber .second .singular}, strength := some .strong,
+  { morphs := [.free "Lei"], cells := {.personNumber .second .singular}, strength := some .strong,
     agreement := (Agreement.Features.personNumber .third .singular).set .gender .Fem }
 
 /-- *lui* — 3sg masculine. -/
 def lui : PersonalPronoun :=
-  { form := "lui",
+  { morphs := [.free "lui"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     strength := some .strong }
 
 /-- *lei* — 3sg feminine. -/
 def lei : PersonalPronoun :=
-  { form := "lei",
+  { morphs := [.free "lei"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)},
     strength := some .strong }
 
 /-- *noi* — 1pl. -/
 def noi : PersonalPronoun :=
-  { form := "noi", cells := {.personNumber .first .plural}, strength := some .strong }
+  { morphs := [.free "noi"], cells := {.personNumber .first .plural}, strength := some .strong }
 
 /-- *voi* — 2pl (familiar; also used as general 2pl in modern Italian). -/
 def voi : PersonalPronoun :=
-  { form := "voi", cells := {.personNumber .second .plural}, strength := some .strong }
+  { morphs := [.free "voi"], cells := {.personNumber .second .plural}, strength := some .strong }
 
 /-- The polite second person plural *Loro*, archaic and largely replaced by *voi*. Like *Lei* it
 is identical in form to the third person pronoun and takes third person plural verb forms
 ([maiden-robustelli-2007]), and it denotes the addressees. -/
 def loro_formal : PersonalPronoun :=
-  { form := "Loro", cells := {.personNumber .second .plural}, strength := some .strong,
+  { morphs := [.free "Loro"], cells := {.personNumber .second .plural}, strength := some .strong,
     agreement := .personNumber .third .plural }
 
 /-- *loro* — 3pl. -/
 def loro : PersonalPronoun :=
-  { form := "loro", cells := {.personNumber .third .plural}, strength := some .strong }
+  { morphs := [.free "loro"], cells := {.personNumber .third .plural}, strength := some .strong }
 
 /-- Polite *Lei* has no gender of its own and agrees as a feminine, as third person *lei*, which
 is feminine, does. -/

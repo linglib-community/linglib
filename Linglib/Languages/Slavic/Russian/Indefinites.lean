@@ -29,31 +29,31 @@ open Pronouns
 
 /-- The *koe-* marker attaches the prefix *koe-* to the interrogative. -/
 def koe : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("koe-" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "koe"] ++ ·)
 
 /-- The *-to* marker attaches the suffix *-to* to the interrogative. -/
 def to_ : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-to")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "to"])
 
 /-- The *-nibud'* marker attaches the suffix *-nibud'* to the interrogative. -/
 def nibud : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-nibud'")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "nibud'"])
 
 /-- The *-libo* marker attaches the suffix *-libo* to the interrogative. -/
 def libo : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-libo")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "libo"])
 
 /-- The *by to ni bylo* marker follows the interrogative with *by to ni bylo*. -/
 def byToNiBylo : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ " by to ni bylo")
+  IndefinitePronoun.ofInterrogative (· ++ [.free "by", .free "to", .free "ni", .free "bylo"])
 
 /-- The negative marker attaches the prefix *ni-* to the interrogative. -/
 def ni : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("ni" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "ni"] ++ ·)
 
 /-- The *ugodno* marker follows the interrogative with *ugodno* 'pleasing'. -/
 def ugodno : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ " ugodno")
+  IndefinitePronoun.ofInterrogative (· ++ [.free "ugodno"])
 
 /-! ### The person row -/
 
@@ -79,7 +79,7 @@ def nikto : IndefinitePronoun := ni kto
 def ktoUgodno : IndefinitePronoun := ugodno kto
 
 /-- *ljuboj* 'any', a free-choice determiner. -/
-def ljuboj : IndefinitePronoun := { form := "ljuboj", ontology := {.determiner} }
+def ljuboj : IndefinitePronoun := { morphs := [.free "ljuboj"], ontology := {.determiner} }
 
 /-! ### The series -/
 

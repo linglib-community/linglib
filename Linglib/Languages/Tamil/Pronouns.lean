@@ -50,43 +50,46 @@ namespace Pronouns
 /-! ### Personal pronouns -/
 
 /-- The first person singular *naan*. -/
-def naan : PersonalPronoun := { form := "naan", cells := {.personNumber .first .singular} }
+def naan : PersonalPronoun :=
+  { morphs := [.free "naan"], cells := {.personNumber .first .singular} }
 
 /-- The first person plural inclusive *naam*. -/
 def naam : PersonalPronoun :=
-  { form := "naam",
+  { morphs := [.free "naam"],
     cells := {.of (person := some .first) (clusivity := some .inclusive) (number := some .plural)} }
 
 /-- The first person plural exclusive *naan-ŋgæ*, the plural of *naan*. -/
 def naanŋgæ : PersonalPronoun :=
-  { form := "naan-ŋgæ",
+  { morphs := [.free "naan", .suff "ŋgæ"],
     cells := {.of (person := some .first) (clusivity := some .exclusive) (number := some .plural)} }
 
 /-- The familiar second person singular *nii*. -/
-def nii : PersonalPronoun := { form := "nii", cells := {.personNumber .second .singular} }
+def nii : PersonalPronoun := { morphs := [.free "nii"], cells := {.personNumber .second .singular} }
 
 /-- The second person plural *nii-ŋgæ*, which is also the polite singular, with plural
 agreement. -/
 def niiŋgæ : PersonalPronoun :=
-  { form := "nii-ŋgæ", cells := {.personNumber .second .singular, .personNumber .second .plural},
+  { morphs := [.free "nii", .suff "ŋgæ"],
+    cells := {.personNumber .second .singular, .personNumber .second .plural},
     agreement := .personNumber .second .plural }
 
 /-- The third person singular masculine *avan*. -/
 def avan : PersonalPronoun :=
-  { form := "avan",
+  { morphs := [.free "avan"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)} }
 
 /-- The third person singular feminine *avaɭ*. -/
 def avaL : PersonalPronoun :=
-  { form := "avaɭ",
+  { morphs := [.free "avaɭ"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)} }
 
 /-- The polite third person singular *avar*. -/
-def avar : PersonalPronoun := { form := "avar", cells := {.personNumber .third .singular} }
+def avar : PersonalPronoun :=
+  { morphs := [.free "avar"], cells := {.personNumber .third .singular} }
 
 /-- The third person plural *avan-ŋgæ*, the plural of *avan*. -/
 def avanŋgæ : PersonalPronoun :=
-  { form := "avan-ŋgæ",
+  { morphs := [.free "avan", .suff "ŋgæ"],
     cells := {.of (person := some .third) (number := some .plural) (gender := some .Masc)} }
 
 /-- The second person singular at each grade. -/

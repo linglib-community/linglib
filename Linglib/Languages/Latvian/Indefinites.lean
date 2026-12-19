@@ -40,15 +40,15 @@ namespace Latvian.Indefinites
 
 /-- The *kaut* marker puts the particle *kaut* before the interrogative. -/
 def kaut : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("kaut " ++ ·)
+  IndefinitePronoun.ofInterrogative ([.free "kaut"] ++ ·)
 
 /-- The *ne-* marker attaches the negative prefix *ne-* to the interrogative. -/
 def ne : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("ne" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "ne"] ++ ·)
 
 /-- The *jeb-* marker attaches the prefix *jeb-* to the interrogative. -/
 def jeb : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("jeb" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "jeb"] ++ ·)
 
 /-! ### The person row -/
 
@@ -62,7 +62,7 @@ def kāds : IndefinitePronoun :=
 /-- *neviens* 'nobody' is *ne-* on the numeral *viens* 'one', in a series otherwise built on
 the interrogatives ([haspelmath-1997], §7.5.2). -/
 def neviens : IndefinitePronoun :=
-  { form := "neviens", ontology := {.person} }
+  { morphs := [.free "neviens"], ontology := {.person} }
 
 /-- *jebkāds* 'anybody' is the *jeb*-member of the determiner *kāds*, the person member of
 [haspelmath-1997]'s table. [kalnaca-lokmane-2021] gloss *jebkāds* 'any, any kind' and

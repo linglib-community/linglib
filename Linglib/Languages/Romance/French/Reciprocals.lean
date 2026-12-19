@@ -33,7 +33,7 @@ open Reciprocal
 
 /-- se — reflexive/reciprocal clitic ([nordlinger-2023] ex. 28, 47). -/
 def se : Marker :=
-  { morphs := [.free "se"], strategy := .recipClitic }
+  { morphs := French.Clitics.se.morphs, strategy := .recipClitic }
 
 /-- *l'un l'autre*, the bipartite reciprocal; with a direct object it accompanies *se* rather than
     replacing it ([maslova-2008] (32)). -/
@@ -44,7 +44,7 @@ def lunLautre : Marker :=
 def markers : Finset Marker := {se, lunLautre}
 
 /-- The form of the reflexive clitic *se*. -/
-def reflexiveForms : Finset (List Morphology.Morph) := {[.free French.Clitics.se.form]}
+def reflexiveForms : Finset (List Morphology.Morph) := {French.Clitics.se.morphs}
 
 /-- The value of the inventory on the map of [maslova-nedjalkov-2013] is the one the map gives
 the language. -/

@@ -22,27 +22,29 @@ without the determiner of the *CL-o CL-ote* series, which it gives only as the s
 namespace Swahili.Indefinites
 
 /-- The generic noun *mtu* 'person' used as an indefinite. -/
-def mtu : IndefinitePronoun := { form := Swahili.mtu.form, ontology := {.person} }
+def mtu : IndefinitePronoun := { morphs := [.free Swahili.mtu.form], ontology := {.person} }
 
 /-- *mtu ye yote*, *mtu* with *ye* and *yote*, its gender's forms of *-o* and *-ote*. -/
-def mtuYeYote : IndefinitePronoun := { mtu with form := mtu.form ++ " ye yote" }
+def mtuYeYote : IndefinitePronoun := { mtu with morphs := mtu.morphs ++ [.free "ye", .free "yote"] }
 
 /-! ### The series -/
 
 /-- The generic nouns used as indefinites. -/
 def genericNounSeries : IndefinitePronoun.Series :=
-  ⟨"generic noun", {mtu, { form := "neno", ontology := {.thing} },
-    { form := "kitu", ontology := {.thing} },
-    { form := "mahali", ontology := {.place} }, { form := "wakati", ontology := {.time} },
-    { form := "-moja", ontology := {.determiner} }}⟩
+  ⟨"generic noun", {mtu, { morphs := [.free "neno"], ontology := {.thing} },
+    { morphs := [.free "kitu"], ontology := {.thing} },
+    { morphs := [.free "mahali"], ontology := {.place} },
+    { morphs := [.free "wakati"], ontology := {.time} },
+    { morphs := [.suff "moja"], ontology := {.determiner} }}⟩
 
 /-- The *CL-o CL-ote* series. -/
 def oOteSeries : IndefinitePronoun.Series :=
-  ⟨"CL-o CL-ote", {mtuYeYote, { form := "kitu cho chote", ontology := {.thing} },
-    { form := "neno lo lote", ontology := {.thing} },
-    { form := "mahali po pote", ontology := {.place} },
-    { form := "wakati wo wote", ontology := {.time} },
-    { form := "kwa njia yo yote", ontology := {.manner} },
-    { form := "vyo vyote", ontology := {.manner} }}⟩
+  ⟨"CL-o CL-ote", {mtuYeYote,
+    { morphs := [.free "kitu", .free "cho", .free "chote"], ontology := {.thing} },
+    { morphs := [.free "neno", .free "lo", .free "lote"], ontology := {.thing} },
+    { morphs := [.free "mahali", .free "po", .free "pote"], ontology := {.place} },
+    { morphs := [.free "wakati", .free "wo", .free "wote"], ontology := {.time} },
+    { morphs := [.free "kwa", .free "njia", .free "yo", .free "yote"], ontology := {.manner} },
+    { morphs := [.free "vyo", .free "vyote"], ontology := {.manner} }}⟩
 
 end Swahili.Indefinites
