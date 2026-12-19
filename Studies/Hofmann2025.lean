@@ -26,8 +26,7 @@ models.
   modal anaphora (§4.4.3), so there a clause returns its context, the state holds only the
   individual drefs, and the commitment set is an argument of `DynamicProposition.dec`. The
   registers appear here only for the formulas as printed, and the fragment's output for (41) is
-  among theirs, with
-  Figure 7's contexts.
+  among theirs, with Figure 7's contexts.
 * The commitment sets a discourse allows, Table 1's column, are the `dc` at which it succeeds, and
   pragmatic maximization (35) selects the greatest of them.
 * The rows carry no analysis. The status (16) of each antecedent and anaphor is derived from the run
