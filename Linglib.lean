@@ -9,7 +9,6 @@ import Linglib.Core.Algebra.Group.Subquotient
 import Linglib.Core.Algebra.Group.IdempotentPower
 import Linglib.Core.Analysis.SpecialFunctions.Softmax
 import Linglib.Core.Combinatorics.Antimatroid
-import Linglib.Core.Combinatorics.Enumerative.PermutationPattern
 import Linglib.Core.Computability.Definite
 import Linglib.Core.Computability.Mealy
 import Linglib.Core.Computability.MyhillNerode

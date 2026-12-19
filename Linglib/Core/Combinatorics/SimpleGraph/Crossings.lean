@@ -5,11 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Enumerative.PermutationPattern
 public import Linglib.Core.Combinatorics.SimpleGraph.LineGraph
-public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Order.Sym2
-public import Mathlib.Tactic.Order
 
 /-!
 # Crossings of a graph on a linear order
@@ -20,8 +18,9 @@ no vertex. The number of pairs of edges sharing no vertex therefore bounds the c
 every order of the vertices.
 
 Averaged over all orders of the vertices, the crossings are a third of the pairs of edges sharing
-no vertex: four distinct vertices fall in each of their relative orders equally often, and a third
-of the orders alternate the two edges. In a tree the average is fixed by the number of vertices
+no vertex. Of the three ways to pair four distinct vertices exactly one crosses, and exchanging two
+of the vertices carries one pairing to another, so each pairing crosses under a third of the
+orders. In a tree the average is fixed by the number of vertices
 and the sum of the squared degrees, and it is greatest on a path.
 
 ## Main definitions
@@ -66,6 +65,23 @@ theorem alternate_inf_sup_iff {α : Type*} [LinearOrder α] {a b c d : α} :
     simp only [Alternate, inf_of_le_left, inf_of_le_right, sup_of_le_left, sup_of_le_right, h,
       h'] <;>
     grind
+
+/-- The pairs `{a, b}` and `{c, d}` cross when their least and greatest elements alternate, either
+pair first. -/
+private abbrev Cross {α : Type*} [LinearOrder α] (a b c d : α) : Prop :=
+  Alternate (a ⊓ b) (a ⊔ b) (c ⊓ d) (c ⊔ d) ∨ Alternate (c ⊓ d) (c ⊔ d) (a ⊓ b) (a ⊔ b)
+
+/-- Of the three ways to pair four distinct elements of a linear order, one crosses. -/
+private theorem cross_trichotomy {α : Type*} [LinearOrder α] {a b c d : α} (hab : a ≠ b)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
+    (if Cross a b c d then 1 else 0) + (if Cross a c b d then 1 else 0) +
+      (if Cross a d c b then 1 else 0) = 1 := by
+  simp only [Cross, alternate_inf_sup_iff, Alternate]
+  grind (splits := 40)
+
+/-- The ends of the images of two pairs under a map alternate, the first pair first. -/
+private abbrev AlternateMap {α : Type*} [LinearOrder α] (σ : α → α) (e f : Sym2 α) : Prop :=
+  Alternate (e.map σ).inf (e.map σ).sup (f.map σ).inf (f.map σ).sup
 
 namespace SimpleGraph
 
@@ -124,58 +140,55 @@ theorem crossings_comap_le_disjointEdgePairs (σ : Perm α) :
 /-! ### The average number of crossings -/
 
 private theorem crossings_comap_symm (σ : Perm α) :
-    (G.comap σ.symm).crossings = #{p ∈ G.edgeFinset ×ˢ G.edgeFinset |
-      Alternate (p.1.map σ).inf (p.1.map σ).sup (p.2.map σ).inf (p.2.map σ).sup} := by
+    (G.comap σ.symm).crossings =
+      #{p ∈ G.edgeFinset ×ˢ G.edgeFinset | AlternateMap σ p.1 p.2} := by
   refine card_nbij' (Prod.map (Sym2.map σ.symm) (Sym2.map σ.symm))
     (Prod.map (Sym2.map σ) (Sym2.map σ)) ?_ ?_ ?_ ?_
   all_goals
     rintro ⟨e, f⟩
     induction e with | h a b
     induction f with | h c d
-    simp
-
-omit [Fintype α] in
-private theorem alternate_comp_iff {a b c d : α} (σ : Perm α)
-    (hq : Function.Injective ![a, c, b, d]) :
-    Alternate (σ a) (σ b) (σ c) (σ d) ↔ Monotone (σ ∘ ![a, c, b, d]) :=
-  .trans (by simp [Fin.strictMono_iff_lt_succ, Fin.forall_fin_succ])
-    ⟨StrictMono.monotone, (·.strictMono_of_injective (σ.injective.comp hq))⟩
-
-private theorem card_alternate {a b c d : α} (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    24 * #{σ : Perm α | Alternate (σ a) (σ b) (σ c) (σ d)} = (Fintype.card α)! := by
-  have hq : Function.Injective ![a, c, b, d] := List.nodup_ofFn.mp (by simp [*, hbc.symm])
-  simpa only [Function.Embedding.coeFn_mk, ← alternate_comp_iff _ hq,
-    show (4 : ℕ)! = 24 from rfl] using
-    Perm.factorial_mul_card_monotone_comp (⟨_, hq⟩ : Fin 4 ↪ α)
+    simp [AlternateMap]
 
 private theorem card_filter_or {β : Type*} [Fintype β] [DecidableEq β] {p q : β → Prop}
     [DecidablePred p] [DecidablePred q] (h : ∀ x, p x → ¬ q x) :
     #{x | p x ∨ q x} = #{x | p x} + #{x | q x} := by
   rw [filter_or, card_union_of_disjoint (disjoint_filter.2 fun x _ ↦ h x)]
 
-private theorem six_mul_card_alternate_map {e f : Sym2 α} (he : ¬ e.IsDiag) (hf : ¬ f.IsDiag) :
-    6 * #{σ : Perm α | Alternate (e.map σ).inf (e.map σ).sup (f.map σ).inf (f.map σ).sup} =
+private theorem three_mul_card_cross {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
+    3 * #{σ : Perm α | Cross (σ a) (σ b) (σ c) (σ d)} = (Fintype.card α)! := by
+  have h2 : #{σ : Perm α | Cross (σ a) (σ c) (σ b) (σ d)} =
+      #{σ : Perm α | Cross (σ a) (σ b) (σ c) (σ d)} :=
+    card_equiv (Equiv.mulRight (swap b c)) fun σ ↦ by
+      simp [swap_apply_of_ne_of_ne hab hac, swap_apply_of_ne_of_ne hbd.symm hcd.symm]
+  have h3 : #{σ : Perm α | Cross (σ a) (σ d) (σ c) (σ b)} =
+      #{σ : Perm α | Cross (σ a) (σ b) (σ c) (σ d)} :=
+    card_equiv (Equiv.mulRight (swap b d)) fun σ ↦ by
+      simp [swap_apply_of_ne_of_ne hab had, swap_apply_of_ne_of_ne hbc.symm hcd]
+  have h := sum_congr (s₁ := (univ : Finset (Perm α))) rfl fun σ _ ↦ cross_trichotomy
+    (σ.injective.ne hab) (σ.injective.ne hac) (σ.injective.ne had) (σ.injective.ne hbc)
+    (σ.injective.ne hbd) (σ.injective.ne hcd)
+  rw [sum_add_distrib, sum_add_distrib, ← card_filter, ← card_filter, ← card_filter, h2, h3,
+    sum_const, Finset.card_univ, Fintype.card_perm, smul_eq_mul, mul_one] at h
+  omega
+
+private theorem three_mul_card_alternateMap {e f : Sym2 α} (he : ¬ e.IsDiag) (hf : ¬ f.IsDiag) :
+    3 * (#{σ : Perm α | AlternateMap σ e f} + #{σ : Perm α | AlternateMap σ f e}) =
       if ∀ v ∈ e, v ∉ f then (Fintype.card α)! else 0 := by
+  rw [← card_filter_or fun (σ : Perm α) (h : AlternateMap σ e f) (h' : AlternateMap σ f e) ↦
+    lt_asymm h.1 h'.1]
   split_ifs with h
   · induction e with | h a b
     induction f with | h c d
     simp only [Sym2.mk_isDiag_iff] at he hf
     rw [Sym2.ball] at h
     simp only [Sym2.mem_iff, not_or] at h
-    obtain ⟨⟨hac, had⟩, hbc, hbd⟩ := h
-    simp only [Sym2.map_mk, Sym2.inf_mk, Sym2.sup_mk, alternate_inf_sup_iff]
-    rw [card_filter_or (by rintro σ ⟨h1, h2, h3⟩ (⟨h4, h5, h6⟩ | ⟨h4, h5, h6⟩ | ⟨h4, h5, h6⟩) <;>
-        order),
-      card_filter_or (by rintro σ ⟨h1, h2, h3⟩ (⟨h4, h5, h6⟩ | ⟨h4, h5, h6⟩) <;> order),
-      card_filter_or (by rintro σ ⟨h1, h2, h3⟩ ⟨h4, h5, h6⟩; order)]
-    have h1 := card_alternate he hac had hbc hbd hf
-    have h2 := card_alternate (Ne.symm he) hbc hbd hac had hf
-    have h3 := card_alternate he had hac hbd hbc (Ne.symm hf)
-    have h4 := card_alternate (Ne.symm he) hbd hbc had hac (Ne.symm hf)
-    omega
-  · rw [card_eq_zero.2 (filter_eq_empty_iff.2 fun σ _ ha ↦ h fun v hv hv' ↦
-      notMem_of_alternate ha (σ v) (Sym2.mem_map.2 ⟨v, hv, rfl⟩) (Sym2.mem_map.2 ⟨v, hv', rfl⟩))]
+    exact three_mul_card_cross he h.1.1 h.1.2 h.2.1 h.2.2 hf
+  · rw [card_eq_zero.2 (filter_eq_empty_iff.2 fun σ _ ha ↦ h fun v hv hv' ↦ ?_)]
+    have hv : σ v ∈ e.map σ := Sym2.mem_map.2 ⟨v, hv, rfl⟩
+    have hv' : σ v ∈ f.map σ := Sym2.mem_map.2 ⟨v, hv', rfl⟩
+    exact ha.elim (notMem_of_alternate · (σ v) hv hv') (notMem_of_alternate · (σ v) hv' hv)
 
 /-- Summed over all relabellings of the vertices, three times the number of crossings is the
 number of relabellings times the number of pairs of edges sharing no vertex: a uniformly random
@@ -185,11 +198,18 @@ theorem three_mul_sum_crossings_comap :
   have key : 6 * ∑ σ : Perm α, (G.comap σ.symm).crossings =
       (Fintype.card α)! * (2 * G.disjointEdgePairs) := by
     simp_rw [crossings_comap_symm, card_filter _ (G.edgeFinset ×ˢ G.edgeFinset)]
-    rw [sum_comm, mul_sum, two_mul_disjointEdgePairs, card_filter, mul_sum]
-    refine sum_congr rfl fun p hp ↦ ?_
-    rw [mem_product] at hp
-    rw [← card_filter, six_mul_card_alternate_map (G.not_isDiag_of_mem_edgeFinset hp.1)
-      (G.not_isDiag_of_mem_edgeFinset hp.2), mul_ite, mul_one, mul_zero]
+    rw [sum_comm]
+    simp_rw [← card_filter]
+    have hsw : ∑ p ∈ G.edgeFinset ×ˢ G.edgeFinset, #{σ : Perm α | AlternateMap σ p.2 p.1} =
+        ∑ p ∈ G.edgeFinset ×ˢ G.edgeFinset, #{σ : Perm α | AlternateMap σ p.1 p.2} :=
+      sum_equiv (Equiv.prodComm _ _) (by simp [and_comm]) (by simp)
+    have h := sum_congr rfl fun p (hp : p ∈ G.edgeFinset ×ˢ G.edgeFinset) ↦
+      three_mul_card_alternateMap (G.not_isDiag_of_mem_edgeFinset (mem_product.1 hp).1)
+        (G.not_isDiag_of_mem_edgeFinset (mem_product.1 hp).2)
+    rw [← mul_sum, sum_add_distrib, hsw, sum_ite, sum_const_zero, add_zero, sum_const,
+      smul_eq_mul, ← two_mul_disjointEdgePairs] at h
+    rw [mul_comm (Fintype.card α)!]
+    omega
   rw [Fintype.sum_equiv (Equiv.inv (Perm α)) (fun σ ↦ (G.comap σ.symm).crossings)
     (fun σ ↦ (G.comap σ).crossings) fun _ ↦ rfl, mul_left_comm] at key
   omega

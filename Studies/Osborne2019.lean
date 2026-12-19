@@ -3,6 +3,7 @@ module
 public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Osborne (2019): A Dependency Grammar of English
