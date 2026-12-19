@@ -12,26 +12,40 @@ public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
 /-!
 # Forbidden-factor constraints
 
-This file defines the [forbidden-factor constraint](##ofForbiddenFactors) of a set `F` of strings,
-which assigns a word one violation for each width-`k` window of its boundary-padded form lying in
-`F`. A word satisfies it [exactly when it belongs to the strictly `k`-local language forbidding
-`F`](##ofForbiddenFactors_eq_zero_iff), and likewise
-[on a tier](##comap_filter_ofForbiddenFactors_eq_zero_iff).
+The forbidden-factor constraint of a set `F` of strings assigns a word one violation for each
+width-`k` window of its boundary-padded form that lies in `F`. A word satisfies the constraint iff
+it belongs to the strictly `k`-local language forbidding `F`, and it satisfies the constraint on a
+tier iff it belongs to the tier-based strictly `k`-local language forbidding `F` on that tier.
 
-We also define the [forbidden-pair constraint](##ofForbiddenPairs) of a relation `R`, the case of
-width two forbidding the adjacent pairs `(a, b)` with `R a b`, which a string satisfies
-[exactly when it is a chain of `¬ R`](##ofForbiddenPairs_eq_zero_iff), and the
-[Obligatory Contour Principle](##ocp), its instance for equality. The principle is Leben's, named
-by Goldsmith and stated for any melody by McCarthy. Since it bans $XX$ for a variable $X$, as
-Berent argues identity restrictions do,
-[no injective relabelling changes its violations](##ocp_map_of_injective).
+The forbidden-pair constraint of a relation `R` is the case of width two that forbids the adjacent
+pairs `(a, b)` with `R a b`. A string satisfies it iff no two of its adjacent elements are related
+by `R`. The Obligatory Contour Principle is the forbidden-pair constraint of equality. The
+principle is Leben's, named by Goldsmith and stated for any melody by McCarthy. It bans $XX$ for a
+variable $X$, the form that Berent gives to identity restrictions, and so no injective relabelling
+of the elements changes its violations.
+
+## Main definitions
+
+* `Constraint.ofForbiddenFactors k F`: one violation for each width-`k` window of the padded word
+  that lies in `F`.
+* `Constraint.ofForbiddenPairs R`: one violation for each adjacent pair `(a, b)` with `R a b`.
+* `Constraint.ocp`: the Obligatory Contour Principle, `ofForbiddenPairs (· = ·)`.
+
+## Main results
+
+* `Constraint.ofForbiddenFactors_eq_zero_iff`: a word satisfies the forbidden-factor constraint
+  iff it belongs to the strictly `k`-local language forbidding `F`.
+* `Constraint.ofForbiddenPairs_eq_zero_iff`: a string satisfies the forbidden-pair constraint iff
+  no two adjacent elements are related by `R`.
+* `Constraint.ocp_map_of_injective`: an injective relabelling of the elements preserves the
+  violations of the Obligatory Contour Principle.
 
 ## Implementation notes
 
-The recursion of `ofForbiddenPairs` on adjacent pairs is proved from
-[that of `ofForbiddenFactors`](##ofForbiddenFactors_cons), which holds when no forbidden factor
-begins at the left edge. OCP-Feature constraints are `ocp` pulled back along a feature projection,
-which [`ofForbiddenPairs_map`](##ofForbiddenPairs_map) rewrites.
+The recursion of the forbidden-pair constraint on adjacent pairs is proved from the recursion of
+the forbidden-factor constraint, which holds when no forbidden factor begins at the left edge. A
+constraint against adjacent elements that share a feature is `ocp` pulled back along the feature
+projection, since mapping the elements of a string pulls the forbidden relation back.
 
 ## TODO
 
@@ -40,11 +54,11 @@ forbidden-factor constraints when a study needs loci of several lengths.
 
 ## References
 
-* [W. R. Leben, *Suprasegmental Phonology* (1973)][leben-1973]
-* [J. A. Goldsmith, *Autosegmental Phonology* (1976)][goldsmith-1976]
-* [J. J. McCarthy, *OCP Effects: Gemination and Antigemination* (1986)][mccarthy-1986]
-* [A. Lamont, *Directional Harmonic Serialism* (2022)][lamont-2022b]
-* [I. Berent, *Three arguments for abstraction in phonology* (2026)][berent-2026]
+* [leben-1973]
+* [goldsmith-1976]
+* [mccarthy-1986]
+* [lamont-2022b]
+* [berent-2026]
 -/
 
 @[expose] public section
@@ -100,8 +114,8 @@ theorem ofForbiddenFactors_nil (hk : 1 ≤ k) (hF : ∀ t, none :: t ∉ F) :
   rw [ofForbiddenFactors_eq_countP hk hF]
   rfl
 
-/-- When no forbidden factor begins at the left edge, a word has the violations of its tail and
-one more if the window at its first symbol is forbidden. -/
+/-- If no forbidden factor begins at the left edge, a word has the violations of its tail, and one
+more if the window at its first symbol is forbidden. -/
 theorem ofForbiddenFactors_cons (hk : 1 ≤ k) (hF : ∀ t, none :: t ∉ F) (a : α) (w : List α) :
     ofForbiddenFactors k F (a :: w) =
       (if window k (a :: w) 0 ∈ F then 1 else 0) + ofForbiddenFactors k F w := by
@@ -172,7 +186,7 @@ theorem ofForbiddenPairs_append_cons_cons (l₁ : List α) (b c : α) (l₂ : Li
       ofForbiddenPairs R (l₁ ++ [b]) + (if R b c then 1 else 0) + ofForbiddenPairs R (c :: l₂) := by
   rw [ofForbiddenPairs_split, ofForbiddenPairs_cons_cons, Nat.add_assoc]
 
-/-- A last element adds a violation when it is related to the one before it. -/
+/-- A last element adds a violation if the element before it is related to it. -/
 theorem ofForbiddenPairs_concat (w : List α) (a : α) :
     ofForbiddenPairs R (w ++ [a]) =
       ofForbiddenPairs R w + if ∃ x ∈ w.getLast?, R x a then 1 else 0 := by
@@ -190,12 +204,13 @@ theorem ofForbiddenPairs_map (f : β → α) (w : List β) :
   | nil | singleton => simp
   | cons_cons a b w _ ih => simp only [List.map_cons, ofForbiddenPairs_cons_cons] at ih ⊢; rw [ih]
 
-/-- Two first elements related alike give a string the same violations. -/
+/-- Two first elements related to the same elements give a string the same violations. -/
 theorem ofForbiddenPairs_congr_head {a b : α} (h : ∀ x, R a x ↔ R b x) (w : List α) :
     ofForbiddenPairs R (a :: w) = ofForbiddenPairs R (b :: w) := by
   cases w <;> simp [h]
 
-/-- Two last elements related alike give a string the same violations. -/
+/-- Two last elements to which the same elements are related give a string the same
+violations. -/
 theorem ofForbiddenPairs_congr_last {a b : α} (h : ∀ x, R x a ↔ R x b) (w : List α) :
     ofForbiddenPairs R (w ++ [a]) = ofForbiddenPairs R (w ++ [b]) := by
   induction w with

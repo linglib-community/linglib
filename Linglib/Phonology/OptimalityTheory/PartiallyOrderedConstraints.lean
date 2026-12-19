@@ -10,33 +10,34 @@ public import Mathlib.Order.Preorder.Finite
 /-!
 # Partially ordered constraints
 
-This file defines the partially ordered constraints model of variation of Kiparsky and Anttila. A
-grammar is a partial order `r` on the constraints, and each evaluation uses one of its linear
-extensions, a total ranking, whose sole winner is the output. Anttila reads the grammar
-quantitatively: a candidate that wins under $n$ of the $t$ linear extensions has probability
-$n/t$, so the grammar is the uniform measure on its linear extensions and the probabilities of
-the candidates sum to one. The same measure is defined on any `Grammar.Enumeration`, where a
-candidate's probability is the share of the grammar's rankings that satisfy the candidate's ERCs.
+In the model of variation of Kiparsky and Anttila, a grammar is a partial order `r` on the
+constraints, and each evaluation uses one of its linear extensions, a total ranking, whose sole
+winner is the output. The grammar has a quantitative reading: a candidate that wins under $n$ of
+the $t$ linear extensions has probability $n/t$, so that the grammar is the uniform measure on its
+linear extensions and the probabilities of the candidates sum to one. The same measure is defined
+on the rankings of any `Grammar.Enumeration`, where the probability of a candidate is the fraction
+of the rankings of the grammar that satisfy the ERCs of the candidate.
 
-A competition between two candidates is strict satisfaction of their ERC, so the rate of an ERC
-under a grammar is the rate at which a candidate wins. Free ranking of all the constraints and
-Tesar and Smolensky's stratified hierarchies are the two cases used in practice.
+Of two candidates with no other competitor, one is the sole winner iff the ranking strictly
+satisfies its ERC against the other, so that the rate of an ERC under a grammar is the rate at
+which a candidate wins. The rates are computed for free ranking of all the constraints and for the
+stratified hierarchies of Tesar and Smolensky.
 
 ## Implementation notes
 
-Sole winners need strict satisfaction of an ERC, `toLex 0 < toLex (α ∘ σ)`, where
-`ERC.SatisfiedBy` is the weak inequality. The rate theorems are stated for the strict form, which
-needs no side condition that some constraint be non-neutral.
+A candidate is the sole winner iff the ranking satisfies its ERC strictly,
+`toLex 0 < toLex (α ∘ σ)`, whereas `ERC.SatisfiedBy` is the weak inequality. The theorems on rates
+are stated for the strict inequality, which needs no side condition that some constraint be
+non-neutral.
 
 ## References
 
-* [P. Kiparsky, *An OT Perspective on Phonological Variation* (1993)][kiparsky-1993b]
-* [A. Anttila, *Deriving Variation from Grammar* (1997)][anttila-1997]
-* [B. Tesar and P. Smolensky, *The Learnability of Optimality Theory* (1995)][tesar-smolensky-1995]
-* [A. Prince, *Entailed Ranking Arguments* (2002)][prince-2002]
-* [N. Merchant and J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
-  (2016)][merchant-riggle-2016]
-* [J. Riggle, *Sampling Rankings* (2010)][riggle-2010]
+* [kiparsky-1993b]
+* [anttila-1997]
+* [tesar-smolensky-1995]
+* [prince-2002]
+* [merchant-riggle-2016]
+* [riggle-2010]
 -/
 
 @[expose] public section
@@ -49,19 +50,19 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
 /-! ### The quantitative interpretation
 
-A grammar draws one of its linear extensions uniformly at each evaluation ([anttila-1997]), so it
-is the probability measure `uniformOn ↑(Ranking.Enumeration.linearExtensions r)` on rankings, and
-the probability that it selects `o` for the input `i` is that measure at
-`{σ | S.language σ i = {o}}`: the fraction of the linear extensions with `o` as sole winner. -/
+A grammar draws one of its linear extensions uniformly at each evaluation, so that it is the
+probability measure `uniformOn ↑(Ranking.Enumeration.linearExtensions r)` on rankings. The
+probability that it selects `o` for the input `i` is the measure of `{σ | S.language σ i = {o}}`,
+the fraction of the linear extensions with `o` as sole winner. -/
 
 variable {Input Output : Type*}
 variable {S : ConstraintSystem Input Output ι} {T : Tableau Output ι}
   {r : ι → ι → Prop} {σ : Ranking.Enumeration ι n} {i : Input} {o o' chosen other : Output}
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- With pairwise distinct violation profiles every ranking picks exactly one candidate, so under
-any probability measure on rankings, a partially ordered grammar's or stochastic OT's, the
-candidates' probabilities sum to one. -/
+/-- If the candidates have pairwise distinct marks, every ranking has a sole winner, so that the
+probabilities of the candidates sum to one under any probability measure on rankings, that of a
+partially ordered grammar or of stochastic OT. -/
 theorem sum_measure_setOf_language_eq_singleton (μ : Measure (Ranking.Enumeration ι n))
     [IsProbabilityMeasure μ]
     (h_ne : (S.gen i).Nonempty) (h_inj : Set.InjOn (S.marks i) (S.gen i)) :
@@ -75,7 +76,8 @@ theorem sum_measure_setOf_language_eq_singleton (μ : Measure (Ranking.Enumerati
   obtain ⟨o, ho, h⟩ := Ranking.Enumeration.exists_optimal_eq_singleton h_ne h_inj σ
   exact Set.mem_biUnion ho h
 
-/-- The linear extensions of a grammar are partitioned by the candidate they pick. -/
+/-- If the candidates have pairwise distinct marks, the sole winners partition the linear
+extensions of a grammar. -/
 theorem sum_card_filter_language_eq_singleton [DecidableEq Output] [DecidableRel r]
     (h_ne : (S.gen i).Nonempty)
     (h_inj : Set.InjOn (S.marks i) (S.gen i)) :
@@ -110,18 +112,19 @@ theorem card_filter_language_eq_singleton_binary_add [DecidableEq Output] [Decid
 
 /-! ### The measure of a grammar
 
-The uniform measure is defined on the rankings of any grammar. With pairwise distinct violation
-profiles a candidate is picked exactly by the rankings that satisfy its ERC against each rival, so
-its probability is the number of rankings of the grammar that satisfy those ERCs over the number
-of all its rankings, the two counts that [riggle-2010] calls r-volumes. -/
+The uniform measure is defined on the rankings of any grammar. If the candidates have pairwise
+distinct marks, a candidate is the sole winner under a ranking iff the ranking satisfies its ERC
+against each competitor. Its probability is therefore the number of rankings of the grammar that
+satisfy those ERCs over the number of all rankings of the grammar, two counts that Riggle calls
+r-volumes. -/
 
 section Grammar.Enumeration
 
 open scoped ENNReal
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- The probability of a candidate under a grammar is the share of the grammar's rankings that
-satisfy the candidate's ERCs: Anttila's $n/t$ as a ratio of r-volumes. -/
+/-- The probability of a candidate under a grammar is the fraction of the rankings of the grammar
+that satisfy the ERCs of the candidate, Anttila's $n/t$ as a ratio of r-volumes. -/
 theorem Grammar.Enumeration.uniformOn_extent_language_eq_singleton (G : Grammar.Enumeration ι n)
     (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
@@ -145,9 +148,9 @@ end Grammar.Enumeration
 /-! ### Categorical outcomes -/
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- A candidate is picked by every linear extension of a grammar if, against each rival, some
-constraint that favors it is ranked by the grammar above every constraint that favors the
-rival. -/
+/-- A candidate is the sole winner under every linear extension of a grammar if, against each
+competitor, the grammar ranks some constraint that favors the candidate above every constraint
+that favors the competitor. -/
 theorem Ranking.Enumeration.IsLinearExtension.language_eq_singleton (hσ : σ.IsLinearExtension r)
     (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ w, S.marks i o w < S.marks i o' w ∧
@@ -159,11 +162,11 @@ theorem Ranking.Enumeration.IsLinearExtension.language_eq_singleton (hσ : σ.Is
 
 /-! ### Binary competitions
 
-For a candidate set `{chosen, other}`, picking `chosen` is strict satisfaction of the winner–loser
-ERC of `chosen` against `other`. So `chosen` wins exactly when the earliest of the constraints
-active on the pair favors it, and the rates of an ERC are the rates at which `chosen` wins. This is
-Anttila's observation that the tableaux need not be drawn: the count of the freely ranked
-constraints on each side gives the result. -/
+For a candidate set `{chosen, other}`, the candidate `chosen` is the sole winner under a ranking
+iff the ranking strictly satisfies the winner–loser ERC of `chosen` against `other`, that is, iff
+the earliest of the constraints active on the pair favors `chosen`. The rates of the ERC are
+therefore the rates at which `chosen` wins. Anttila observes accordingly that the tableaux need not
+be drawn: the number of freely ranked constraints on each side determines the rate. -/
 
 /-- The constraints *active* on the candidates `o` and `o'` of a tableau are those assigning
 them different violations, the non-neutral constraints of the winner–loser ERC of `o` against
@@ -191,8 +194,8 @@ theorem favoring_subset_active : favoring T o o' ⊆ active T o o' :=
 variable [DecidableEq Output]
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- A ranking picks `chosen` from the candidates `{chosen, other}` exactly when it strictly
-satisfies the winner–loser ERC of `chosen` against `other`. -/
+/-- The candidate `chosen` is the sole winner among the candidates `{chosen, other}` under a
+ranking iff the ranking strictly satisfies the winner–loser ERC of `chosen` against `other`. -/
 theorem language_eq_singleton_binary_iff_lex_pos (h_two : S.gen i = {chosen, other})
     (h_ne : chosen ≠ other)
     (σ : Ranking.Enumeration ι n) :
@@ -202,17 +205,17 @@ theorem language_eq_singleton_binary_iff_lex_pos (h_two : S.gen i = {chosen, oth
     (lex_pos_ercOfProfiles_iff_lt σ (S.marks i chosen) (S.marks i other)).symm
 
 omit [DecidableEq ι] in
-/-- A ranking picks `chosen` from the candidates `{chosen, other}` exactly when the earliest
-constraint active on the pair favors `chosen`. -/
+/-- The candidate `chosen` is the sole winner among the candidates `{chosen, other}` under a
+ranking iff the earliest constraint active on the pair favors `chosen`. -/
 theorem language_eq_singleton_binary_iff_exists_favoring_isMinOn
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other) (σ : Ranking.Enumeration ι n) :
     S.language σ i = {chosen} ↔
       ∃ x ∈ favoring (S.marks i) chosen other, IsMinOn σ.symm (active (S.marks i) chosen other) x :=
   (language_eq_singleton_binary_iff_lex_pos h_two h_ne σ).trans ERC.lex_pos_iff_exists_isMinOn
 
-/-- The linear extensions that pick `chosen`, counted against all of them, when the grammar ranks
-a set `D` of active constraints above the other active ones and its automorphisms preserving `D`
-act transitively on `D`: their number times `|D|` is the number of linear extensions times
+/-- If a grammar ranks a set `D` of active constraints above the other active constraints, and
+its automorphisms preserving `D` act transitively on `D`, then the number of linear extensions
+under which `chosen` is the sole winner, times `|D|`, is the number of all linear extensions times
 `|favoring ∩ D|`. -/
 theorem card_filter_language_eq_singleton_mul_card [DecidableRel r] {D : Finset ι}
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
@@ -226,8 +229,8 @@ theorem card_filter_language_eq_singleton_mul_card [DecidableRel r] {D : Finset 
   rw [filter_congr fun σ _ ↦ language_eq_singleton_binary_iff_lex_pos h_two h_ne σ]
   exact ERC.card_filter_lex_pos_mul_card hD h_lead h_aut
 
-/-- Under the same hypotheses, the uniform measure on the linear extensions picks `chosen` at the
-rate `|favoring ∩ D| / |D|`. -/
+/-- Under the same hypotheses, `chosen` is the sole winner with probability `|favoring ∩ D| / |D|`
+under the uniform measure on the linear extensions. -/
 theorem uniformOn_real_language_eq_singleton_binary [IsPartialOrder ι r] [DecidableRel r]
     {D : Finset ι} (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hD : D ⊆ active (S.marks i) chosen other)
@@ -246,9 +249,9 @@ theorem uniformOn_real_language_eq_singleton_binary [IsPartialOrder ι r] [Decid
   rw [h]
   exact ERC.uniformOn_real_lex_pos hD h_lead h_aut hn
 
-/-- Under the discrete grammar, with every ranking a linear extension, the uniform measure on
-rankings picks `chosen` at the rate `|favoring| / |active|`, the r-volume of a candidate of a
-pair in [riggle-2010]. -/
+/-- Under the discrete grammar, of which every ranking is a linear extension, `chosen` is the
+sole winner with probability `|favoring| / |active|` under the uniform measure on rankings, the
+r-volume of a candidate of a pair in [riggle-2010]. -/
 theorem uniformOn_real_language_eq_singleton_discrete_binary
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hn : Fintype.card ι = n := by simp) :
@@ -267,10 +270,11 @@ section Stratified
 
 variable {s : ℕ} {stratumOf : ι → Fin s} {inner : ι → ι → Prop} {k : Fin s}
 
-/-- A binary competition whose candidates tie on every stratum before `k` is decided within
-stratum `k`: the linear extensions of a stratified grammar that pick `chosen`, counted `|Dₖ|`
-times for `Dₖ` the active constraints of stratum `k`, number `|favoring ∩ Dₖ|` times all of them.
-Later strata, and any inner ranking among them, are irrelevant. -/
+/-- A competition between two candidates that tie on every stratum before `k` is decided within
+stratum `k`. For `Dₖ` the active constraints of stratum `k`, the number of linear extensions of a
+stratified grammar under which `chosen` is the sole winner, times `|Dₖ|`, is the number of all
+linear extensions times `|favoring ∩ Dₖ|`. The later strata, and any inner order on them, do not
+enter the count. -/
 theorem card_filter_language_eq_singleton_stratified_binary [IsPartialOrder ι inner]
     [DecidableRel inner]
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
@@ -294,8 +298,9 @@ theorem card_filter_language_eq_singleton_stratified_binary [IsPartialOrder ι i
   exact lt_of_le_of_ne (not_lt.1 fun hlt ↦ mem_active.1 ha (h_tie a hlt))
     fun hk ↦ haD (mem_filter.2 ⟨ha, hk.symm⟩)
 
-/-- Under a stratified grammar, the uniform measure on its linear extensions picks `chosen` at
-the rate `|favoring ∩ Dₖ| / |Dₖ|` of the deciding stratum `k`. -/
+/-- Under a stratified grammar, `chosen` is the sole winner with probability
+`|favoring ∩ Dₖ| / |Dₖ|` under the uniform measure on the linear extensions, for `Dₖ` the active
+constraints of the deciding stratum `k`. -/
 theorem uniformOn_real_language_eq_singleton_stratified_binary [IsPartialOrder ι inner]
     [DecidableRel inner] (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → inner a b → a = b)
@@ -316,9 +321,9 @@ theorem uniformOn_real_language_eq_singleton_stratified_binary [IsPartialOrder �
     (Nat.mul_comm _ _)
 
 omit [Fintype ι] [DecidableEq Output] [DecidableEq ι] in
-/-- Under a stratified grammar a candidate is picked if, against each rival, the two tie on every
-stratum before one on which the candidate has no more violations of any constraint and fewer of
-some. -/
+/-- Under a stratified grammar a candidate is the sole winner if, against each competitor, the
+two tie on every stratum before a stratum on which the candidate has no more violations of any
+constraint and fewer violations of some constraint. -/
 theorem language_eq_singleton_stratified_of_dominates
     (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
@@ -344,8 +349,9 @@ def stratalMarks (stratumOf : ι → Fin s) : (ι → ℕ) →+ Lex (Fin s → �
     by_cases h : stratumOf c = k <;> simp [h])
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Marks are stratally smaller when the two tie on every stratum before one on which the first
-has no more violations of any constraint and fewer of some. -/
+/-- The stratal marks of `m` are below the stratal marks of `m'` iff `m` and `m'` tie on every
+stratum before a stratum on which `m` has no more violations of any constraint and fewer
+violations of some constraint. -/
 theorem stratalMarks_lt_stratalMarks_iff {m m' : ι → ℕ} :
     stratalMarks stratumOf m < stratalMarks stratumOf m' ↔ ∃ k : Fin s,
       (∀ c, stratumOf c < k → m c = m' c) ∧ (∀ c, stratumOf c = k → m c ≤ m' c) ∧
@@ -404,8 +410,9 @@ theorem Tableau.exists_of_dominatesFrom {C : Type*} {T : Tableau C ι} {cons : L
         x, Fin.ext hx.1, lt_of_le_of_ne (hle x hx.1) hx.2⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- The computation of stratal domination is sound: where it succeeds on a list of all the
-constraints, the marks of the first candidate are stratally smaller. -/
+/-- The computation of stratal domination is sound: if it succeeds on a list of all the
+constraints, the stratal marks of the first candidate are below the stratal marks of the
+second. -/
 theorem Tableau.stratalMarks_lt_of_dominatesFrom {C : Type*} {T : Tableau C ι} {cons : List ι}
     {c d : C} (hcons : ∀ x, x ∈ cons) (h : T.dominatesFrom stratumOf cons c d 0 s = true) :
     stratalMarks stratumOf (T c) < stratalMarks stratumOf (T d) :=
@@ -413,7 +420,8 @@ theorem Tableau.stratalMarks_lt_of_dominatesFrom {C : Type*} {T : Tableau C ι} 
     (fun _ hx ↦ absurd hx (Nat.not_lt_zero _)) h
 
 omit [DecidableEq Output] in
-/-- A candidate that dominates every rival at the deciding stratum wins with probability one. -/
+/-- Under a stratified grammar, a candidate whose stratal marks are below the stratal marks of
+every competitor is the sole winner with probability one. -/
 theorem uniformOn_language_eq_singleton_stratified_eq_one [IsPartialOrder ι inner]
     [DecidableRel inner]
     (ho : o ∈ S.gen i)

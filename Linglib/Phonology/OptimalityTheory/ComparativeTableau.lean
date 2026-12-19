@@ -7,40 +7,38 @@ public import Linglib.Phonology.OptimalityTheory.Typology
 # Comparative tableaux
 
 The comparison of a desired winner with a competitor on each constraint is an elementary ranking
-condition: the constraint prefers the winner, prefers the loser, or assigns both the same
-violations. A candidate is optimal under a ranking exactly when the ranking satisfies its ERC
-against every competitor, so the rankings under which a candidate wins are the rankings of a
-grammar, and so is each class of a typology.
+condition (ERC): the constraint prefers the winner, prefers the loser, or assigns both the same
+violations. A candidate is optimal under a ranking iff the ranking satisfies its ERC against every
+competitor. The rankings under which a candidate wins are therefore the rankings of a grammar, and
+so are the rankings in each class of a typology.
 
 ## Main definitions
 
-* `OptimalityTheory.ercOfProfiles`: the ERC of a winner and a loser given by their violations.
-* `OptimalityTheory.Tableau.ercs`: the ERCs of a candidate of a tableau against the candidates.
-* `OptimalityTheory.Grammar.Enumeration.ofWinner`: the grammar that they present, under which
-  the candidate is optimal.
-* `OptimalityTheory.ConstraintSystem.ercGrammar`: the ERCs of every winner of a language.
+* `ercOfProfiles w l`: the ERC of a winner and a loser with the marks `w` and `l`.
+* `Tableau.ercs T s w`: the ERCs of the candidate `w` against each candidate of `s`.
+* `Grammar.Enumeration.ofWinner T s w`: the grammar presented by the ERCs of the candidate `w`.
+* `ConstraintSystem.ercGrammar S r`: the ERCs of every winner of the language of the ranking `r`.
 
 ## Main results
 
-* `OptimalityTheory.satisfiedBy_ercOfProfiles_iff_le`: a ranking satisfies the ERC of a winner
-  and a loser iff the winner's violations, read in the order of the ranking, are
-  lexicographically at most the loser's.
-* `OptimalityTheory.Ranking.Enumeration.mem_optimal_iff_satisfiedBy`: a candidate is optimal
-  under a ranking iff the ranking satisfies its ERC against every competitor.
-* `OptimalityTheory.Grammar.Enumeration.mem_extent_ofWinner`: the rankings of the grammar of a
-  winner are those under which it is optimal.
-* `OptimalityTheory.ConstraintSystem.forall_ercGrammar_satisfiedBy_iff`: the rankings satisfying
-  the ERCs of a language are those with that language.
-* `OptimalityTheory.ConstraintSystem.isExtent_setOf_typology`: each class of a typology is the
-  set of rankings of a grammar.
-* `OptimalityTheory.Grammar.Enumeration.ofRel_le_ofWinner_iff`: the grammar of a transitive
-  antisymmetric relation lies below the grammar of a winner iff each of the winner's ERCs holds
-  of the relation.
+* `satisfiedBy_ercOfProfiles_iff_le`: a ranking satisfies the ERC of a winner and a loser iff the
+  marks of the winner, read in the order of the ranking, are lexicographically at most the marks
+  of the loser.
+* `Ranking.Enumeration.mem_optimal_iff_satisfiedBy`: a candidate is optimal under a ranking iff
+  the ranking satisfies its ERC against every competitor.
+* `Grammar.Enumeration.mem_extent_ofWinner`: a ranking is a ranking of the grammar of a winner iff
+  the winner is optimal under it.
+* `ConstraintSystem.forall_ercGrammar_satisfiedBy_iff`: a ranking satisfies the ERC grammar of a
+  language iff it has that language.
+* `ConstraintSystem.isExtent_setOf_typology`: each class of a typology is the set of rankings of
+  a grammar.
+* `Grammar.Enumeration.ofRel_le_ofWinner_iff`: the grammar of a transitive antisymmetric relation
+  lies below the grammar of a winner iff each ERC of the winner holds of the relation.
 
 ## References
 
-* [A. Prince, *Entailed Ranking Arguments* (2002)][prince-2002]
-* [N. Merchant and A. Prince, *The Mother of All Tableaux* (2022)][merchant-prince-2022]
+* [prince-2002]
+* [merchant-prince-2022]
 -/
 
 @[expose] public section
@@ -161,8 +159,8 @@ theorem ConstraintSystem.mem_ercGrammar {I O : Type*} {S : ConstraintSystem I O 
       ercOfProfiles (S.marks i w) (S.marks i o) = α := by
   simp only [ConstraintSystem.ercGrammar, Set.mem_iUnion, Tableau.mem_ercs, exists_prop]
 
-/-- The rankings that satisfy the ERC grammar of a language are exactly those with that
-language, so the ERC grammar characterizes the ranking grammar ([merchant-prince-2022]). -/
+/-- A ranking satisfies the ERC grammar of a language iff it has that language, so that the ERC
+grammar characterizes the ranking grammar ([merchant-prince-2022]). -/
 theorem ConstraintSystem.forall_ercGrammar_satisfiedBy_iff {I O : Type*}
     {S : ConstraintSystem I O ι} {r r' : Ranking.Enumeration ι n} :
     (∀ α ∈ S.ercGrammar r, α.SatisfiedBy r') ↔ S.language r' = S.language r := by
@@ -218,8 +216,8 @@ theorem Grammar.Enumeration.ofWinner_inf_ofWinner_eq_bot [Nonempty ι] {C' : Typ
 
 end Winner
 
-/-- A ranking picks a candidate whose violations differ from every rival's iff it is a ranking of
-the candidate's grammar ([prince-2002]). -/
+/-- A candidate whose marks differ from the marks of every competitor is the sole winner under a
+ranking iff the ranking is a ranking of the candidate's grammar ([prince-2002]). -/
 theorem ConstraintSystem.language_eq_singleton_iff_mem_extent_ofWinner {I O : Type*}
     {S : ConstraintSystem I O ι} {σ : Ranking.Enumeration ι n} {i : I} {o : O} (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :

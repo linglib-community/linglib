@@ -6,15 +6,29 @@ public import Mathlib.LinearAlgebra.Pi
 /-!
 # Intersecting constraint families
 
-A `HarmonicGrammar.Square` is four underlying forms crossing two binary factors, each with two
-surface variants. Two constraint families *intersect* on it when each constraint is insensitive
-to one of the factors: its violations are constant across the rows or across the columns
-(`Square.Independent`). The *interaction contrast* `Square.interaction` of a function of the
-forms is `f tl - f tr - f bl + f br`. It vanishes [exactly
-when](##HarmonicGrammar.Square.interaction_eq_zero_iff) the differences along the two rows agree.
-Under independence [a sum of per-constraint terms has zero
-interaction](##HarmonicGrammar.Square.Independent.interaction_sum_eq_zero), and so do [the MaxEnt
-log-odds](##HarmonicGrammar.Square.Independent.interaction_logOdds_maxEnt) of the two variants.
+A square is four underlying forms that cross two binary factors, each form with two surface
+variants. Two constraint families intersect on a square if each constraint is insensitive to one
+of the factors, so that its violations are constant across the rows or across the columns. The
+interaction contrast of a function `f` of the forms is `f tl - f tr - f bl + f br`, which vanishes
+iff the differences of `f` along the two rows are equal. If the rows and the columns are
+independent, then a sum of terms that each read the violations of one constraint has zero
+interaction, and so do the MaxEnt log-odds of the two variants.
+
+## Main definitions
+
+* `Square X`: four forms `tl`, `tr`, `bl` and `br`, rows by columns.
+* `Square.Independent sq T a b`: each constraint of the tableau `T` is insensitive to the rows or
+  to the columns of `sq`, on the variants `a` and `b`.
+* `Square.interaction sq`: the linear map `f ↦ f tl - f tr - f bl + f br`.
+
+## Main results
+
+* `Square.interaction_eq_zero_iff`: the interaction vanishes iff the differences along the two
+  rows are equal.
+* `Square.Independent.interaction_sum_eq_zero`: under independence, a sum of terms that each read
+  the violations of one constraint has zero interaction.
+* `Square.Independent.interaction_logOdds_maxEnt`: under independence, the MaxEnt log-odds of the
+  two variants have zero interaction.
 
 ## References
 
@@ -49,17 +63,17 @@ def transpose : Square X := ⟨sq.tl, sq.bl, sq.tr, sq.br⟩
 
 /-! ### Independence -/
 
-/-- `f` is insensitive to the rows when it agrees on the two forms of each column (Figure 4a of
-[magri-2025]). -/
+/-- A function `f` of the forms is insensitive to the rows if it agrees on the two forms of each
+column (Figure 4a of [magri-2025]). -/
 def InsensitiveToRow (f : X → α) : Prop := f sq.tl = f sq.bl ∧ f sq.tr = f sq.br
 
-/-- `f` is insensitive to the columns when it agrees on the two forms of each row (Figure 4b of
-[magri-2025]). -/
+/-- A function `f` of the forms is insensitive to the columns if it agrees on the two forms of
+each row (Figure 4b of [magri-2025]). -/
 def InsensitiveToCol (f : X → α) : Prop := f sq.tl = f sq.tr ∧ f sq.bl = f sq.br
 
-/-- The rows and columns are independent dimensions relative to the tableau `T` on the surface variants
-`a` and `b` (§2.4 of [magri-2025]): each constraint is insensitive to the rows or to the columns,
-reading its violations of the two variants of a form. -/
+/-- The rows and the columns are independent dimensions relative to the tableau `T` on the
+surface variants `a` and `b` (§2.4 of [magri-2025]) if each constraint, read as its violations of
+the two variants of a form, is insensitive to the rows or to the columns. -/
 def Independent (T : Tableau (X × Y) (Fin n)) (a b : Y) : Prop :=
   ∀ k, sq.InsensitiveToRow (fun x ↦ (T (x, a) k, T (x, b) k)) ∨
     sq.InsensitiveToCol (fun x ↦ (T (x, a) k, T (x, b) k))
@@ -114,14 +128,14 @@ theorem abs_interaction_le_sum {f : X → R} (hf : ∀ x, 0 ≤ f x) :
 
 end Order
 
-/-- The interaction vanishes iff the differences along the two rows agree ((13) of
+/-- The interaction vanishes iff the differences along the two rows are equal ((13) of
 [magri-2025]). -/
 theorem interaction_eq_zero_iff {f : X → R} :
     sq.interaction f = 0 ↔ f sq.tl - f sq.tr = f sq.bl - f sq.br := by
   rw [interaction_apply]
   constructor <;> intro h <;> linear_combination h
 
-/-- The interaction vanishes iff the differences along the two columns agree ((10) of
+/-- The interaction vanishes iff the differences along the two columns are equal ((10) of
 [magri-2025]). -/
 theorem interaction_eq_zero_iff' {f : X → R} :
     sq.interaction f = 0 ↔ f sq.tl - f sq.bl = f sq.tr - f sq.br := by
@@ -143,8 +157,8 @@ theorem InsensitiveToCol.interaction_eq_zero {f : X → R} (h : sq.InsensitiveTo
   rw [interaction_apply, h.1, h.2]
   ring
 
-/-- Under independence, a sum of per-constraint terms, each reading only its constraint's
-violations of the two variants of a form, has zero interaction. -/
+/-- Under independence, a sum of terms, one for each constraint and each depending only on the
+violations of that constraint by the two variants of a form, has zero interaction. -/
 theorem Independent.interaction_sum_eq_zero {T : Tableau (X × Y) (Fin n)} {a b : Y}
     (h : sq.Independent T a b) (φ : Fin n → ℕ × ℕ → R) :
     sq.interaction (fun x ↦ ∑ k, φ k (T (x, a) k, T (x, b) k)) = 0 := by

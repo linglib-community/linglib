@@ -10,11 +10,11 @@ public import Linglib.Phonology.OptimalityTheory.Evaluation
 /-!
 # Languages and typologies
 
-An OT system gives each input its candidates and each candidate its marks on the constraints.
-Under a ranking `r`, the *language* of the system assigns each input `i` its optimal candidates,
-`S.language r i`. The rankings with the same language form a ranking grammar, and the grammars
-partition the rankings: this partition is the *typology* of the system, the kernel of the map
-`S.language` from rankings to languages.
+A constraint system gives each input its candidates and each candidate its marks on the
+constraints. Under a ranking `r`, the *language* of the system assigns each input `i` its optimal
+candidates, `S.language r i`. The rankings with the same language form a ranking grammar, and the
+ranking grammars partition the rankings. The partition is the *typology* of the system, the kernel
+of the map `S.language` from rankings to languages.
 
 For a system with finitely many inputs, the joint system has a single input whose candidates
 choose a candidate for every input, with marks `∑ i, S.marks i (g i)`. Its language is the product
@@ -23,17 +23,16 @@ of any system are those of a single tableau.
 
 ## Main definitions
 
-* `OptimalityTheory.ConstraintSystem.language`: the optimal candidates of each input under a
-  ranking.
-* `OptimalityTheory.ConstraintSystem.typology`: the equivalence of rankings with the same
-  language.
+* `ConstraintSystem.language S r i`: the optimal candidates of the input `i` under the ranking
+  `r`.
+* `ConstraintSystem.typology S`: the equivalence of rankings with the same language.
 
 ## Main results
 
-* `OptimalityTheory.ConstraintSystem.language_joint`: the language of the joint system is the
-  product of the languages of the system.
-* `OptimalityTheory.ConstraintSystem.typology_joint`: when every input has a candidate, the joint
-  system has the typology of the system.
+* `ConstraintSystem.language_joint`: the language of the joint system is the product of the
+  languages of the system.
+* `ConstraintSystem.typology_joint`: if every input has a candidate, the joint system has the
+  typology of the system.
 
 ## Implementation notes
 
@@ -42,19 +41,19 @@ that what is proved of optimal candidates applies to it as stated. A ranking has
 only winner at an input when `S.language r i = {o}`.
 
 The typology is a `Setoid` on the rankings, as mathlib states partitions, and its classes are the
-ranking grammars of [merchant-prince-2022].
+ranking grammars of Merchant and Prince.
 
 The product formula for the joint system is proved from the additivity of the lexicographic order,
-the condition of [magri-2015]: reading a sum of violation vectors in rank order gives the sum of
-their profiles, and minimizing a sum over a product of candidate sets in an ordered cancellative
-monoid minimizes each summand. The proof of [prince-2015] instead compares the elementary ranking
-conditions of the summed tableau with those of its summands.
+which is Magri's condition: the profile of a sum of violation vectors is the sum of their profiles,
+and a tuple minimizes a sum over a product of candidate sets in an ordered cancellative monoid iff
+each of its coordinates minimizes its summand. Prince's proof instead compares the elementary
+ranking conditions of the summed tableau with the conditions of its summands.
 
 ## References
 
-* [N. Merchant and A. Prince, *The Mother of All Tableaux* (2022)][merchant-prince-2022]
-* [A. Prince, *One Tableau Suffices* (2015)][prince-2015]
-* [G. Magri, *When is it the case that one tableau suffices?* (2015)][magri-2015]
+* [merchant-prince-2022]
+* [prince-2015]
+* [magri-2015]
 -/
 
 @[expose] public section
@@ -83,8 +82,8 @@ section Joint
 
 variable [Fintype I] [DecidableEq I] (S r)
 
-/-- The language of the joint system is the product of the system's languages, so a tuple wins
-iff each of its candidates wins at its input ([prince-2015]). -/
+/-- The language of the joint system is the product of the languages of the system, so that a
+tuple wins iff each of its candidates wins at its input ([prince-2015]). -/
 theorem language_joint : S.joint.language r () = Fintype.piFinset (S.language r) := by
   have h : r.profile (S.joint.marks ()) = fun g ↦ ∑ i, r.profile (S.marks i) (g i) :=
     funext fun _ ↦ map_sum r.profileAddEquiv _ _
