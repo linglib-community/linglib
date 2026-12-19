@@ -162,6 +162,8 @@ variable {W E : Type u} {g h : ℕ → (W →. E)} {s dc dc' A : Set W} {R S : E
 context in which it holds and an output assignment. -/
 abbrev Clause (W E : Type u) := StateT ((ℕ → (W →. E))) Set (Set W)
 
+namespace Clause
+
 /-- Any context that entails `c`, with no change of assignment. -/
 def within (c : Set W) : Clause W E := StateT.lift (Set.Iic c)
 
@@ -183,8 +185,6 @@ def properName (a : E) (v : ℕ) (P : ℕ → Clause W E) : Clause W E :=
 /-- *There is an `R`* ([hofmann-2025] (24)) is the indefinite with a vacuous scope (fn. 8). -/
 def existential (R : E → W → Prop) (v : ℕ) : Clause W E :=
   indefinite v (predicate R) fun _ ↦ within Set.univ
-
-namespace Clause
 
 /-- Maximization keeps the runs whose context is maximal among the contexts of the clause. -/
 def maximal (P : Clause W E) : Clause W E :=
@@ -233,8 +233,6 @@ structure Introduces (P : Clause W E) (R : E → W → Prop) (v : ℕ) (A : Set 
   /-- Asserted under no commitments, the clause gives `v` a witness of `R`. -/
   dec_empty : P.dec ∅ = box {v} {k | IsWitness R (witnessed R) (k v)}
 
-end Clause
-
 /-! ### Runs of the operators -/
 
 variable {P Q : Clause W E} {T : (ℕ → (W →. E)) → Set W} {f : Set W → Set W → Set W}
@@ -258,8 +256,6 @@ theorem mem_existential :
     (s, h) ∈ (existential R v).run g ↔ ∃ e, IsWitness R s e ∧ h = g[v ↦ e] := by
   simp [existential, mem_indefinite, mem_predicate, isWitness_iff]
   grind
-
-namespace Clause
 
 theorem mem_not : (s, h) ∈ P.not.run g ↔ (sᶜ, h) ∈ P.maximal.run g := by
   simp only [Clause.not, StateT.run_map, Set.fmap_eq_image, Set.mem_image, Prod.exists,
@@ -307,11 +303,9 @@ theorem not_not (P : Clause W E) : P.not.not = P.maximal :=
 @[simp] theorem dec_not_not (P : Clause W E) (dc : Set W) : P.not.not.dec dc = P.dec dc := by
   rw [not_not, dec_maximal]
 
-end Clause
-
 /-! ### Truth sets -/
 
-namespace Clause.HasTruthSet
+namespace HasTruthSet
 
 theorem mem_maximal (hP : P.HasTruthSet T) :
     (s, h) ∈ P.maximal.run g ↔ s = T g ∧ (T g, h) ∈ P.run g := by
@@ -389,7 +383,7 @@ protected theorem properName {P : ℕ → Clause W E} (hP : (P v).HasTruthSet T)
     (properName a v P).HasTruthSet fun g ↦ T g[v ↦ PFun.lift fun _ ↦ a] :=
   fun g ↦ (run_properName a v P g).symm ▸ hP _
 
-end Clause.HasTruthSet
+end HasTruthSet
 
 theorem hasTruthSet_predicate : (predicate S v).HasTruthSet fun g ↦ sat S (g v) := fun g ↦
   ⟨⟨g, mem_predicate.2 ⟨subset_rfl, rfl⟩⟩, fun _ ⟨_, h⟩ ↦ (mem_predicate.1 h).1⟩
@@ -403,8 +397,6 @@ theorem hasTruthSet_existential : (existential R v).HasTruthSet fun _ ↦ witnes
     let ⟨_, he, _⟩ := mem_existential.1 hh; he.subset_witnessed⟩
 
 /-! ### Flat update -/
-
-namespace Clause
 
 /-- Flat update: negation keeps the update of its prejacent. -/
 theorem dec_not_empty (P : Clause W E) : P.not.dec ∅ = P.dec ∅ := by
@@ -429,8 +421,6 @@ theorem dec_connective_empty_subset (f : Set W → Set W → Set W) (P Q : Claus
   obtain ⟨t, k, hP, u, hQ, -⟩ := mem_connective.1 hs.1
   exact ⟨k, ⟨t, hP, Set.empty_subset _⟩, u, hQ, Set.empty_subset _⟩
 
-end Clause
-
 private theorem mem_box_isWitness :
     g ~[box {v} {k | IsWitness R s (k v)}] h ↔ ∃ e, IsWitness R s e ∧ h = g[v ↦ e] :=
   mem_box_singleton_val (p := IsWitness R s)
@@ -440,7 +430,7 @@ theorem introduces_existential : (existential R v).Introduces R v (witnessed R) 
   dec_empty := Set.ext fun ⟨g, h⟩ ↦ by
     simp [mem_box_isWitness, hasTruthSet_existential.mem_dec, mem_existential]
 
-namespace Clause.Introduces
+namespace Introduces
 
 theorem mem_run (hP : P.Introduces R v A) :
     (A, h) ∈ P.run g ↔ ∃ e, IsWitness R (witnessed R) e ∧ h = g[v ↦ e] := by
@@ -517,6 +507,8 @@ theorem hasTruthSet_or_predicate (hP : P.Introduces R v A) :
     (P.or (predicate S v)).HasTruthSet fun _ ↦ A ∪ witnessed (R ⊓ S) :=
   hP.hasTruthSet_connective_predicate fun _ _ h ↦ Set.union_subset_union_right _ h
 
-end Clause.Introduces
+end Introduces
+
+end Clause
 
 end DynamicSemantics.Intensional
