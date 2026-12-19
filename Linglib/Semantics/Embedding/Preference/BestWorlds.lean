@@ -199,7 +199,7 @@ theorem not_strawsonAntitone_glad :
     ext
     simp
   intro h
-  have := h (p := {0}) (q := {0, 1}) (by simp) 0
+  have := strawsonAntitone_iff_strawsonEntails.1 h (p := {0}) (q := {0, 1}) (by simp) 0
   simp [glad, Want, IsContingent, hb] at this
   exact this ⟨2, by simp⟩ ⟨1, by simp⟩
 

@@ -132,8 +132,10 @@ theorem strawsonMonotone_and_strawsonAntitone_heimEst :
     have hN : C ⊆ N w := fun z hz ↦ (attributive_nonempty.1 (hC z hz)).2
     refine (kLE_ofProp_iff.1 condEvent_kLE h).trans ?_
     rw [superlative_attributive, inter_eq_left.2 hN, and_iff_right (hN hx)]
-  exact ⟨fun N N' _ w h h' ↦ (key N' w h').2 ((key N w (by simp [h])).1 h),
-    fun N N' _ w h h' ↦ (key N w h').2 ((key N' w (by simp [h])).1 h)⟩
+  exact ⟨strawsonMonotone_iff_strawsonEntails.2 fun N N' _ w h h' ↦
+      (key N' w h').2 ((key N w (by simp [h])).1 h),
+    strawsonAntitone_iff_strawsonEntails.2 fun N N' _ w h h' ↦
+      (key N w h').2 ((key N' w (by simp [h])).1 h)⟩
 
 /-- The condition on licensers of *any* and *ever* due to von Fintel and to Guerzoni and Sharvit: a
 licenser is Strawson downward entailing and not Strawson upward entailing. -/
@@ -198,7 +200,7 @@ presupposition *-est* can license *any* in its noun, (11b). -/
 theorem canLicense_est :
     (CanLicense fun N : Unit → Set Student ↦ est univ (attributive (Iic ∘ height) N) bill) ∧
       Examples.ex11b.judgment = .acceptable ∧ Examples.inf39.label = .nonEntailment :=
-  ⟨⟨strawsonAntitone_est .., not_strawsonMonotone (p := fun _ ↦ semantics) (q := fun _ ↦ univ)
+  ⟨⟨strawsonAntitone_est _ _ _, not_strawsonMonotone (p := fun _ ↦ semantics) (q := fun _ ↦ univ)
     (fun _ ↦ subset_univ _) est_semantics est_univ⟩, rfl, rfl⟩
 
 -- (13), (14): that Erin is the quickest athlete entails that Erin is the quickest volleyball
@@ -208,7 +210,7 @@ theorem erin (hP : (P x).Nonempty) (hy : (P y).Nonempty) (hne : y ≠ x) (hxy : 
       (StrawsonAntitone fun N : Unit → Set α ↦ est {x, y} (attributive P N) x) ∧
       Examples.inf13.label = .nonEntailment ∧ Examples.inf14.label = .entailment := by
   refine ⟨not_antitone_posExt (p := ⊥) (q := fun _ ↦ univ) (w := ()) bot_le ?_ ?_,
-    strawsonAntitone_est .., rfl, rfl⟩
+    strawsonAntitone_est _ _ _, rfl, rfl⟩
   · refine est_eq_true_iff.2 ⟨est_ne_undefined_iff.2 ⟨.inl rfl,
       attributive_nonempty.2 ⟨hP, trivial⟩, y, .inr rfl, hne,
       attributive_nonempty.2 ⟨hy, trivial⟩⟩, ?_⟩
@@ -286,7 +288,8 @@ end Most
 
 theorem not_strawsonAntitone_most :
     ¬ StrawsonAntitone fun A : Unit → Set (Fin 7) ↦ most A fun _ ↦ {0, 1, 2, 3} := fun h ↦ by
-  have := h (p := fun _ ↦ {4, 5}) (q := fun _ ↦ univ) (fun _ ↦ subset_univ _) ()
+  have := strawsonAntitone_iff_strawsonEntails.1 h (p := fun _ ↦ {4, 5}) (q := fun _ ↦ univ)
+    (fun _ ↦ subset_univ _) ()
     ((most_eq_true_iff (toFinite _)).2 ?_)
     (most_ne_undefined_iff.2 ⟨4, .inl rfl, 5, .inr rfl, by decide⟩)
   · have h3 := ((most_eq_true_iff (toFinite _)).1 this).2
@@ -351,7 +354,8 @@ def books : Bool → Set (Fin 3)
 theorem not_strawsonAntitone_moved_noun :
     ¬ StrawsonAntitone fun N : Unit → Set (Fin 3) ↦ moved (fun w y ↦ books y ∩ N w) univ true := by
   intro h
-  have := h (p := fun _ ↦ {1, 2}) (q := fun _ ↦ univ) (fun _ ↦ subset_univ _) ()
+  have := strawsonAntitone_iff_strawsonEntails.1 h (p := fun _ ↦ {1, 2}) (q := fun _ ↦ univ)
+    (fun _ ↦ subset_univ _) ()
     ((moved_eq_true_iff fun _ ↦ toFinite _).2 ⟨moved_ne_undefined_iff.2 ⟨trivial,
       ⟨0, trivial, trivial⟩, false, trivial, by decide, 1, .inl rfl, trivial⟩, ?_⟩)
     (moved_ne_undefined_iff.2 ⟨trivial, ⟨1, trivial, .inl rfl⟩, false, trivial, by decide, 1,

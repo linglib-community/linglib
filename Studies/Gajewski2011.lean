@@ -284,11 +284,14 @@ theorem licenses_weak_negation : negation.Licenses .weak := fun F ↦
 theorem licenses_weak_only : only.Licenses .weak :=
   fun F ↦ Context.strawsonAntitone_onlyFocus ⟨F.ι, F.W, F.john⟩
 
-theorem licenses_weak_conditional : conditional.Licenses .weak := fun F _ _ h ↦
-  Context.strawsonAntitone_conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩ (h F.bill)
+theorem licenses_weak_conditional : conditional.Licenses .weak := fun F ↦
+  StrawsonAntitone.comp_monotone (g := fun P : F.ι → Set F.W ↦ P F.bill)
+    (Context.strawsonAntitone_conditionalAntecedent ⟨F.W, F.W, F.horizon, F.secret⟩)
+    fun _ _ h ↦ h F.bill
 
-theorem licenses_weak_adversative : adversative.Licenses .weak := fun F _ _ h ↦
-  Context.strawsonAntitone_adversative ⟨F.W, F.dox, F.base, F.g⟩ (h F.mary)
+theorem licenses_weak_adversative : adversative.Licenses .weak := fun F ↦
+  StrawsonAntitone.comp_monotone (g := fun P : F.ι → Set F.W ↦ P F.mary)
+    (Context.strawsonAntitone_adversative ⟨F.W, F.dox, F.base, F.g⟩) fun _ _ h ↦ h F.mary
 
 theorem licenses_weak_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} :
     (quant q a n).Licenses .weak ↔ q ∈ [Quant.no, .few, .atMostFive] := by

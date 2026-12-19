@@ -270,7 +270,7 @@ theorem strawsonMultiplicative_consequent {I : Type*} (horizon : I → Set W) (p
 -- was long* and *there was exactly one book* entail *the book was long* (19).
 theorem strawsonMonotone_definite_restrictor (B : Set ι) :
     StrawsonMonotone fun F ↦ definite (W := W) F B := by
-  intro F G hFG w hF hG
+  refine strawsonMonotone_iff_strawsonEntails.2 fun F G hFG w hF hG ↦ ?_
   obtain ⟨e, he, heB⟩ := presupOfReferent_eq_true_iff.1 hF
   obtain ⟨e', he'⟩ := Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hG))
   obtain rfl := (mem_iota.1 he').2 e (hFG (mem_iota.1 he).1)
@@ -282,7 +282,8 @@ theorem not_strawsonMultiplicative_definite_restrictor [Nonempty W] {B : Set ι}
     (ha : a ∈ B) (hb : b ∈ B) (hc : c ∉ B) (hab : a ≠ b) :
     ¬ StrawsonMultiplicative fun F ↦ definite (W := W) F B := fun h ↦ by
   classical
-  have := h {{a}, {b}} (by simp) {c} (by simp [Finset.inf'_insert, hab]) (Classical.arbitrary W)
+  have := strawsonMultiplicative_iff.1 h {{a}, {b}} (by simp) {c}
+    (by simp [Finset.inf'_insert, hab]) (Classical.arbitrary W)
   simp [definite, ha, hb, hc] at this
 
 -- *\*The student sold any books*: the scope of the singular definite is SUM.
@@ -298,14 +299,14 @@ theorem strawsonMultiplicative_definite_scope (A : Set ι) :
 -- and says that it is `x`, is SUM, being the singular definite with scope `{x}` (20a).
 theorem strawsonMultiplicative_cleft (x : ι) :
     StrawsonMultiplicative fun F ↦ definite (W := W) F {x} := by
-  intro s hs y hy w hall hdef
+  refine strawsonMultiplicative_iff.2 fun s hs y hy w hall hn ↦ ?_
+  replace hn : definite (W := W) y {x} w = .false := hn
   have hx : ∀ F ∈ s, x ∈ F := fun F hF ↦ by
     obtain ⟨e, he, rfl⟩ := presupOfReferent_eq_true_iff.1 (hall F hF)
     exact (mem_iota.1 he).1
-  obtain ⟨e, he⟩ :=
-    Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hdef))
-  exact presupOfReferent_eq_true_iff.2 ⟨e, he, ((mem_iota.1 he).2 x
-    (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm⟩
+  obtain ⟨e, he, hne⟩ := presupOfReferent_eq_false_iff.1 hn
+  exact hne ((mem_iota.1 he).2 x
+    (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm
 
 end Environments
 

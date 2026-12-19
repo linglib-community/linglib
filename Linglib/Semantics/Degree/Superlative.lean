@@ -230,8 +230,10 @@ has the property to some degree, it is superlative among all individuals. -/
 theorem strawsonMonotone_trivalentSuperlative_iff :
     StrawsonMonotone (trivalentSuperlative P · x) ↔
       ∀ w, (P w x).Nonempty → Superlative (P w) univ x := by
-  refine ⟨fun h w hx ↦ ?_, fun h C C' hC w hw hw' ↦ ?_⟩
-  · have := h (p := fun _ ↦ {x}) (q := ⊤) le_top w (by simpa using hx) (by simp)
+  refine ⟨fun h w hx ↦ ?_, fun h ↦
+    strawsonMonotone_iff_strawsonEntails.2 fun C C' hC w hw hw' ↦ ?_⟩
+  · have := strawsonMonotone_iff_strawsonEntails.1 h (p := fun _ ↦ {x}) (q := ⊤) le_top w
+      (by simpa using hx) (by simp)
     simpa using this
   · obtain ⟨hxC, d, hd, -⟩ := trivalentSuperlative_eq_true_iff.1 hw
     exact trivalentSuperlative_eq_true_iff.2

@@ -90,7 +90,8 @@ theorem not_strawsonMonotone_since (h : ago t < t) : ¬ StrawsonMonotone (since 
 always empty. *It's been five years since I saw an eagle* does not Strawson-entail *it's been five
 years since I saw a bird*, defined and false when a sparrow was seen since. -/
 theorem strawsonMonotone_since_iff : StrawsonMonotone (since ago) ↔ ∀ t, t ≤ ago t :=
-  ⟨fun h _ ↦ not_lt.1 fun hlt ↦ not_strawsonMonotone_since hlt h, fun h _ _ hpq t hp _ ↦ by
+  ⟨fun h _ ↦ not_lt.1 fun hlt ↦ not_strawsonMonotone_since hlt h, fun h ↦
+    strawsonMonotone_iff_strawsonEntails.2 fun _ _ hpq t hp _ ↦ by
     rw [since_eq_true_iff] at hp ⊢
     exact ⟨hpq hp.1, by simp [Set.Ioc_eq_empty (h t).not_gt]⟩⟩
 

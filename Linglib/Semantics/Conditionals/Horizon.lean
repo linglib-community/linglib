@@ -134,7 +134,7 @@ theorem strawsonMonotone_horizonCounterfactual_iff :
       ∀ i, horizon i ⊆ q ∨ Disjoint (horizon i) q := by
   refine ⟨fun h i ↦ or_iff_not_imp_left.2 fun hs ↦ Set.disjoint_iff_inter_eq_empty.2 <|
     Set.not_nonempty_iff_eq_empty.1 fun hn ↦ not_strawsonMonotone_horizonCounterfactual hn hs h,
-    fun h p p' hpp' i hi _ ↦ ?_⟩
+    fun h ↦ strawsonMonotone_iff_strawsonEntails.2 fun p p' hpp' i hi _ ↦ ?_⟩
   obtain ⟨⟨w, hw⟩, hs⟩ := horizonCounterfactual_eq_true_iff.1 hi
   have hsub := (h i).resolve_right fun hd ↦ hd.notMem_of_mem_left hw.1 (hs hw)
   exact horizonCounterfactual_eq_true_iff.2

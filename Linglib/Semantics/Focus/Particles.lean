@@ -513,7 +513,8 @@ theorem not_antitone_posExt_only_subset :
 prejacent, as the footnote claims ([coppock-beaver-2014], fn. 22). -/
 theorem not_strawsonAntitone_only_superset :
     ¬ StrawsonAntitone (only (· ⊇ ·) ({{Bool.true}, .univ} : Set (Set Bool)) id) := fun h ↦ by
-  have := h (p := {Bool.true}) (q := .univ) (Set.subset_univ _) Bool.true
+  have := strawsonAntitone_iff_strawsonEntails.1 h (p := {Bool.true}) (q := .univ)
+    (Set.subset_univ _) Bool.true
     (only_eq_true_iff.2 ⟨⟨.univ, by simp, trivial, subset_rfl⟩, fun _ _ _ ↦ Set.subset_univ _⟩)
     (by rw [Ne, only_eq_undefined_iff, not_not]; exact ⟨{Bool.true}, by simp, rfl, subset_rfl⟩)
   exact absurd ((only_eq_true_iff.1 this).2 .univ (by simp) trivial (Set.mem_univ Bool.false))
