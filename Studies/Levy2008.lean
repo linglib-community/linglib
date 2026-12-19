@@ -80,7 +80,7 @@ theorem klDiv_posterior_eq_surprisal (h : P (consistent str (ws ++ [w])) ≠ 0) 
   have hne : posterior P str ws (consistent str (ws ++ [w])) ≠ 0 := by
     rw [posterior, cond_apply_of_subset .of_discrete hsub]
     exact ENNReal.div_ne_zero.mpr ⟨h, measure_ne_top _ _⟩
-  rw [← posterior_incremental, klDiv_cond_self _ .of_discrete hne, measureReal_def,
+  rw [← posterior_incremental, klDiv_cond_self hne, measureReal_def,
     posterior_consistent_append, surprisal_of_ne_zero (by rwa [← posterior_consistent_append])
       (measure_ne_top _ _), measureReal_def]
 

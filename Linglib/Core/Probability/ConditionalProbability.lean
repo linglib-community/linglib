@@ -169,6 +169,13 @@ theorem cond_absolutelyContinuous_cond_iff (hs : MeasurableSet s) (ht : Measurab
   ⟨fun h ↦ (ae_cond_mem_iff hs).1 (h.ae_le (ae_cond_mem ht)), fun h ↦
     cond_cond_of_ae_le hs ht h ▸ cond_absolutelyContinuous⟩
 
+/-- A measure absolutely continuous with respect to `μ` and concentrated on `s` is absolutely
+continuous with respect to `μ` conditioned on `s`. -/
+theorem absolutelyContinuous_cond {ν : Measure Ω} (hνμ : ν ≪ μ) (hν : ν sᶜ = 0) : ν ≪ μ[|s] := by
+  rw [← Measure.restrict_eq_self_of_ae_mem (μ := ν) (s := s) (mem_ae_iff.2 hν)]
+  exact (hνμ.restrict s).trans
+    (Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.2 (measure_ne_top _ _)))
+
 /-! ### Thresholds
 
 A conditional probability clears a threshold when the joint mass clears that share of the
