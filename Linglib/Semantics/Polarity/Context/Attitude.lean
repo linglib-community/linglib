@@ -125,23 +125,23 @@ theorem not_monotone_denyVerb : ¬ ∀ p, Monotone (denyVerb p) :=
     h (bot_le (a := ⊤)) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ (true, true))
       (Set.mem_univ true)⟩
 
-theorem not_isStrawsonUE_superordinateNegation :
-    ¬ ∀ p, IsStrawsonUE (superordinateNegation p) :=
-  not_forall.2 ⟨⟨Unit, .univ, .univ⟩, Presupposition.not_isStrawsonUE (w := ())
+theorem not_strawsonMonotone_superordinateNegation :
+    ¬ ∀ p, StrawsonMonotone (superordinateNegation p) :=
+  not_forall.2 ⟨⟨Unit, .univ, .univ⟩, Presupposition.not_strawsonMonotone (w := ())
     (Set.empty_subset Set.univ)
     (by simp [NegRaising.negation, NegRaising.box_eq_false_iff, ModalLogic.Box])
     (by simp [NegRaising.negation, NegRaising.box, ModalLogic.Box])⟩
 
-theorem not_isStrawsonUE_adversative : ¬ ∀ p, IsStrawsonUE (adversative p) :=
+theorem not_strawsonMonotone_adversative : ¬ ∀ p, StrawsonMonotone (adversative p) :=
   not_forall.2 ⟨⟨Fin 3, fun _ ↦ {0}, fun _ ↦ .univ, fun _ ↦ {{1}}⟩,
-    Desire.BestWorlds.not_isStrawsonUE_regret⟩
+    Desire.BestWorlds.not_strawsonMonotone_regret⟩
 
 /-- An adversative predicate is anti-additive with its presupposition granted. -/
-theorem isStrawsonAntiAdditive_adversative : ∀ p, IsStrawsonAntiAdditive (adversative p) :=
-  fun p ↦ Desire.BestWorlds.isStrawsonAntiAdditive_regret p.dox p.base p.g
+theorem strawsonAntiAdditive_adversative : ∀ p, StrawsonAntiAdditive (adversative p) :=
+  fun p ↦ Desire.BestWorlds.strawsonAntiAdditive_regret p.dox p.base p.g
 
-theorem isStrawsonDE_adversative : ∀ p, IsStrawsonDE (adversative p) :=
-  fun p ↦ (isStrawsonAntiAdditive_adversative p).isStrawsonDE
+theorem strawsonAntitone_adversative : ∀ p, StrawsonAntitone (adversative p) :=
+  fun p ↦ (strawsonAntiAdditive_adversative p).strawsonAntitone
 
 /-- With its presupposition counted, an adversative predicate is not monotone decreasing. -/
 theorem not_hasStrength_adversative :

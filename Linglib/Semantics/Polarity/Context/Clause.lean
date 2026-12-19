@@ -87,20 +87,21 @@ theorem not_monotone_beforeClause : ¬ ∀ p, Monotone (beforeClause p) :=
       ⟨0, ⟨_, rfl, by simp⟩, fun _ ⟨_, hi, _⟩ ↦ hi.elim⟩
     lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)⟩
 
-theorem not_isStrawsonUE_conditionalAntecedent : ¬ ∀ p, IsStrawsonUE (conditionalAntecedent p) :=
+theorem not_strawsonMonotone_conditionalAntecedent :
+    ¬ ∀ p, StrawsonMonotone (conditionalAntecedent p) :=
   not_forall.2 ⟨⟨Unit, Bool, fun _ ↦ .univ, {true}⟩,
-    Conditional.not_isStrawsonUE_horizonCounterfactual (i := ()) ⟨true, by simp⟩ (by simp)⟩
+    Conditional.not_strawsonMonotone_horizonCounterfactual (i := ()) ⟨true, by simp⟩ (by simp)⟩
 
-theorem not_isStrawsonUE_sinceTemporal : ¬ ∀ p, IsStrawsonUE (sinceTemporal p) :=
-  not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since (t := 0) (by simp)⟩
+theorem not_strawsonMonotone_sinceTemporal : ¬ ∀ p, StrawsonMonotone (sinceTemporal p) :=
+  not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_strawsonMonotone_since (t := 0) (by simp)⟩
 
 /-- The antecedent of a conditional is anti-additive with its presupposition granted. -/
-theorem isStrawsonAntiAdditive_conditionalAntecedent :
-    ∀ p, IsStrawsonAntiAdditive (conditionalAntecedent p) :=
-  fun p ↦ Conditional.isStrawsonAntiAdditive_horizonCounterfactual p.horizon p.q
+theorem strawsonAntiAdditive_conditionalAntecedent :
+    ∀ p, StrawsonAntiAdditive (conditionalAntecedent p) :=
+  fun p ↦ Conditional.strawsonAntiAdditive_horizonCounterfactual p.horizon p.q
 
-theorem isStrawsonDE_conditionalAntecedent : ∀ p, IsStrawsonDE (conditionalAntecedent p) :=
-  fun p ↦ (isStrawsonAntiAdditive_conditionalAntecedent p).isStrawsonDE
+theorem strawsonAntitone_conditionalAntecedent : ∀ p, StrawsonAntitone (conditionalAntecedent p) :=
+  fun p ↦ (strawsonAntiAdditive_conditionalAntecedent p).strawsonAntitone
 
 /-- With its presupposition counted, the antecedent of a conditional is not monotone decreasing. -/
 theorem not_hasStrength_conditionalAntecedent :
@@ -110,11 +111,11 @@ theorem not_hasStrength_conditionalAntecedent :
     (h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩)
 
 /-- Temporal *since* is anti-additive with its presupposition granted. -/
-theorem isStrawsonAntiAdditive_sinceTemporal : ∀ p, IsStrawsonAntiAdditive (sinceTemporal p) :=
-  fun p ↦ isStrawsonAntiAdditive_since p.ago
+theorem strawsonAntiAdditive_sinceTemporal : ∀ p, StrawsonAntiAdditive (sinceTemporal p) :=
+  fun p ↦ strawsonAntiAdditive_since p.ago
 
-theorem isStrawsonDE_sinceTemporal : ∀ p, IsStrawsonDE (sinceTemporal p) :=
-  fun p ↦ (isStrawsonAntiAdditive_sinceTemporal p).isStrawsonDE
+theorem strawsonAntitone_sinceTemporal : ∀ p, StrawsonAntitone (sinceTemporal p) :=
+  fun p ↦ (strawsonAntiAdditive_sinceTemporal p).strawsonAntitone
 
 /-- With its presupposition counted, temporal *since* is not monotone decreasing. -/
 theorem not_hasStrength_sinceTemporal :

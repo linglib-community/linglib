@@ -77,16 +77,16 @@ theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
   not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
     lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) (Set.mem_univ 1))⟩
 
-theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) := fun h ↦ by
-  simpa using isStrawsonUE_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()
+theorem not_strawsonMonotone_superlative : ¬ ∀ p, StrawsonMonotone (superlative p) := fun h ↦ by
+  simpa using strawsonMonotone_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()
 
 /-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
-theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
-  fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
+theorem strawsonAntiAdditive_superlative : ∀ p, StrawsonAntiAdditive (superlative p) :=
+  fun p ↦ strawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
     .mono (Set.range_comp_subset_range p.μ Set.Iic) monotone_Iic.isChain_range
 
-theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
-  fun p ↦ isStrawsonDE_trivalentSuperlative _ p.x
+theorem strawsonAntitone_superlative : ∀ p, StrawsonAntitone (superlative p) :=
+  fun p ↦ strawsonAntitone_trivalentSuperlative _ p.x
 
 /-- With its presupposition counted, a superlative is not monotone decreasing. -/
 theorem not_hasStrength_superlative :

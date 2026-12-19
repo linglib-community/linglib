@@ -10,10 +10,10 @@ This file defines the *since*-construction, *it has been five years since p*, wi
 von Fintel gives it: it presupposes that `p` held at the time five years before the evaluation
 time and asserts that it has not held since. [It is true exactly
 when](##Tense.since_eq_true_iff_isGreatest) that time is the last one at which `p` held. It is
-[Strawson anti-additive](##Tense.isStrawsonAntiAdditive_since) in `p`, but [not classically
+[Strawson anti-additive](##Tense.strawsonAntiAdditive_since) in `p`, but [not classically
 downward entailing](##Tense.not_antitone_posExt_since) on any time line, since its presupposition
 fails at the empty clause, and [Strawson upward entailing only
-when](##Tense.isStrawsonUE_since_iff) the shift back never moves to an earlier time.
+when](##Tense.strawsonMonotone_since_iff) the shift back never moves to an earlier time.
 
 ## Implementation notes
 
@@ -71,7 +71,7 @@ variable (ago)
 
 open Classical in
 /-- The *since*-construction is Strawson anti-additive in its clause. -/
-theorem isStrawsonAntiAdditive_since : IsStrawsonAntiAdditive (since ago) :=
+theorem strawsonAntiAdditive_since : StrawsonAntiAdditive (since ago) :=
   .of_map_sup (a := fun p t ↦ Disjoint (Set.Ioc (ago t) t) p)
     (fun _ _ ↦ funext fun _ ↦ propext Set.disjoint_union_right) fun _ _ ↦ condEvent_kLE
 
@@ -82,15 +82,16 @@ theorem not_antitone_posExt_since [Nonempty T] :
 
 variable {ago}
 
-theorem not_isStrawsonUE_since (h : ago t < t) : ¬ IsStrawsonUE (since ago) :=
-  not_isStrawsonUE (p := {ago t}) (q := .univ) (w := t) (Set.subset_univ _) (by simp)
+theorem not_strawsonMonotone_since (h : ago t < t) : ¬ StrawsonMonotone (since ago) :=
+  not_strawsonMonotone (p := {ago t}) (q := .univ) (w := t) (Set.subset_univ _) (by simp)
     (by simp [Set.Ioc_eq_empty_iff, h])
 
 /-- The *since*-construction is Strawson upward entailing only when the span it speaks of is
 always empty. *It's been five years since I saw an eagle* does not Strawson-entail *it's been five
 years since I saw a bird*, defined and false when a sparrow was seen since. -/
-theorem isStrawsonUE_since_iff : IsStrawsonUE (since ago) ↔ ∀ t, t ≤ ago t :=
-  ⟨fun h _ ↦ not_lt.1 fun hlt ↦ not_isStrawsonUE_since hlt h, fun h _ _ hpq t hp _ ↦ by
+theorem strawsonMonotone_since_iff : StrawsonMonotone (since ago) ↔ ∀ t, t ≤ ago t :=
+  ⟨fun h _ ↦ not_lt.1 fun hlt ↦ not_strawsonMonotone_since hlt h, fun h ↦
+    strawsonMonotone_iff_strawsonEntails.2 fun _ _ hpq t hp _ ↦ by
     rw [since_eq_true_iff] at hp ⊢
     exact ⟨hpq hp.1, by simp [Set.Ioc_eq_empty (h t).not_gt]⟩⟩
 

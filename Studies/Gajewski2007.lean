@@ -487,32 +487,32 @@ entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
     ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧
-        (∀ q, Presupposition.IsStrawsonDE (Context.superlative q)) ∧
+        (∀ q, Presupposition.StrawsonAntitone (Context.superlative q)) ∧
         ¬ p.2.environment.AntiAdditive := by
   have h : ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧ ¬ p.2.environment.AntiAdditive := by
     decide +kernel
-  exact fun p hp he ↦ ⟨(h p hp he).1, Context.isStrawsonDE_superlative, (h p hp he).2⟩
+  exact fun p hp he ↦ ⟨(h p hp he).1, Context.strawsonAntitone_superlative, (h p hp he).2⟩
 
 /-- *Only DP*, adversatives, conditional antecedents and superlatives are anti-additive modulo
 presupposition and not downward entailing outright. Strict NPIs are out under the first three,
 (123), (126) and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
-    ((∀ q, Presupposition.IsStrawsonAntiAdditive (Context.onlyFocus q)) ∧
-      (∀ q, Presupposition.IsStrawsonAntiAdditive (Context.adversative q)) ∧
-      (∀ q, Presupposition.IsStrawsonAntiAdditive (Context.conditionalAntecedent q)) ∧
-      ∀ q, Presupposition.IsStrawsonAntiAdditive (Context.superlative q)) ∧
+    ((∀ q, Presupposition.StrawsonAntiAdditive (Context.onlyFocus q)) ∧
+      (∀ q, Presupposition.StrawsonAntiAdditive (Context.adversative q)) ∧
+      (∀ q, Presupposition.StrawsonAntiAdditive (Context.conditionalAntecedent q)) ∧
+      ∀ q, Presupposition.StrawsonAntiAdditive (Context.superlative q)) ∧
     ((¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.onlyFocus q x)) ∧
       (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.adversative q x)) ∧
       (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.conditionalAntecedent q x)) ∧
       ¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.superlative q x)) ∧
     ∀ p ∈ links, ∀ e ∈ [Environment.onlyDP, .adversative, .conditional, .superlative],
       p.2.environment = e → (p.1.judgment = .acceptable ↔ e = .superlative) :=
-  ⟨⟨Context.isStrawsonAntiAdditive_onlyFocus,
-      Context.isStrawsonAntiAdditive_adversative,
-      Context.isStrawsonAntiAdditive_conditionalAntecedent,
-      Context.isStrawsonAntiAdditive_superlative⟩,
+  ⟨⟨Context.strawsonAntiAdditive_onlyFocus,
+      Context.strawsonAntiAdditive_adversative,
+      Context.strawsonAntiAdditive_conditionalAntecedent,
+      Context.strawsonAntiAdditive_superlative⟩,
     ⟨Context.not_hasStrength_onlyFocus, Context.not_hasStrength_adversative,
       Context.not_hasStrength_conditionalAntecedent, Context.not_hasStrength_superlative⟩,
     by decide +kernel⟩
