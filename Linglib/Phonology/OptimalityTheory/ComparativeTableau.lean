@@ -170,15 +170,16 @@ theorem ConstraintSystem.forall_ercGrammar_satisfiedBy_iff {I O : Type*}
   · rcases (S.gen i).eq_empty_or_nonempty with he | hne
     · have h0 (ρ : Ranking.Enumeration ι n) : S.language ρ i = ∅ :=
         Finset.eq_empty_of_forall_notMem fun o ho ↦
-          Finset.notMem_empty o (he ▸ ConstraintSystem.language_subset ho)
+          Finset.notMem_empty o (he ▸ Ranking.Enumeration.optimal_subset ho)
       rw [h0, h0]
-    · obtain ⟨w, hw⟩ := ConstraintSystem.language_nonempty (r := r) hne
+    · obtain ⟨w, hw⟩ := Ranking.Enumeration.optimal_nonempty (σ := r) hne
       have hw' : w ∈ S.language r' i :=
         (r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).2
-          ⟨ConstraintSystem.language_subset hw, fun o ho ↦
+          ⟨Ranking.Enumeration.optimal_subset hw, fun o ho ↦
             h _ (ConstraintSystem.mem_ercGrammar.2 ⟨i, w, hw, o, ho, rfl⟩)⟩
       ext o
-      rw [ConstraintSystem.mem_language_iff_of_mem hw', ConstraintSystem.mem_language_iff_of_mem hw]
+      rw [Ranking.Enumeration.mem_optimal_iff_of_mem hw',
+        Ranking.Enumeration.mem_optimal_iff_of_mem hw]
   · obtain ⟨i, w, hw, o, ho, rfl⟩ := ConstraintSystem.mem_ercGrammar.1 hα
     exact ((r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).1
       (by rw [h]; exact hw : w ∈ S.language r' i)).2 o ho
@@ -219,16 +220,18 @@ end Winner
 
 /-- A ranking picks a candidate whose violations differ from every rival's iff it is a ranking of
 the candidate's grammar ([prince-2002]). -/
-theorem ConstraintSystem.picksAt_iff_mem_extent_ofWinner {I O : Type*}
+theorem ConstraintSystem.language_eq_singleton_iff_mem_extent_ofWinner {I O : Type*}
     {S : ConstraintSystem I O ι} {σ : Ranking.Enumeration ι n} {i : I} {o : O} (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
-    S.PicksAt σ i o ↔ σ ∈ (Grammar.Enumeration.ofWinner (S.marks i) (S.gen i) o).extent := by
-  refine ⟨fun h α hα ↦ ?_, fun h ↦ ConstraintSystem.picksAt_iff.2 ⟨ho, fun o' ho' hne ↦ ?_⟩⟩
+    S.language σ i = {o} ↔ σ ∈ (Grammar.Enumeration.ofWinner (S.marks i) (S.gen i) o).extent := by
+  refine ⟨fun h α hα ↦ ?_, fun h ↦
+    Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.2 ⟨ho, fun o' ho' hne ↦ ?_⟩⟩
   · obtain ⟨o', ho', rfl⟩ := hα
     refine (satisfiedBy_ercOfProfiles_iff_le σ _ _).2 ?_
     rcases eq_or_ne o' o with rfl | hne
     · exact le_rfl
-    · exact ((ConstraintSystem.picksAt_iff.1 h).2 o' (Finset.mem_coe.1 ho') hne).le
+    · exact ((Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.1 h).2 o'
+        (Finset.mem_coe.1 ho') hne).le
   · refine lt_of_le_of_ne ((satisfiedBy_ercOfProfiles_iff_le σ _ _).1
       (h ⟨o', Finset.mem_coe.2 ho', rfl⟩)) fun heq ↦ hvp o' ho' hne ?_
     exact Ranking.Enumeration.profile_inj.1 heq

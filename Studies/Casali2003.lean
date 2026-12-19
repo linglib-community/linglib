@@ -24,7 +24,7 @@ MAX([ATR]) and MAX([ATR])root preserve the specified value, *[ATR] penalizes it,
 demands agreement. The rankings of these four constraints under which
 [affixes take the root's value](##rootControl_iff) and under which
 [the specified value wins from either position](##dominant_iff) are characterized, and under no
-ranking does [the unspecified value override a specified root](##neutralizes_of_picksAt) unless
+ranking does [the unspecified value override a specified root](##neutralizes_of_language_eq) unless
 the contrast is lost, so that [a 4Ht(M) language with [+ATR] dominance](##yorubaPlus) is not
 generated. A ban on [+ATR] low vowels above MAX([ATR]) gives
 [indirect [−ATR] dominance](##reversal_eq) before a low-vowel suffix.
@@ -194,27 +194,28 @@ def system : ConstraintSystem Word Word Con where
 
 variable {s} {r : Ranking Con}
 
-private theorem picksAt_iff {w o : Word} : (system s).PicksAt r w o ↔ ∀ o', o' ≠ o →
+private theorem language_eq_singleton_iff {w o : Word} :
+    (system s).language r w = {o} ↔ ∀ o', o' ≠ o →
     ∃ c, (system s).marks w o c < (system s).marks w o' c ∧
       ∀ c', (system s).marks w o' c' < (system s).marks w o c' → r.Dominates c c' := by
-  simp [ConstraintSystem.picksAt_iff_exists_dominates, system]
+  simp [Ranking.Enumeration.optimal_eq_singleton_iff, system]
 
 /-- Affixes take the root's value, whatever the inputs, exactly under the rankings with HARMONY
 and MAX([ATR])root above *[ATR] above MAX([ATR]): the ranking of tableaux (21) and (22). -/
 theorem rootControl_iff :
-    (∀ w, (system s).PicksAt r w ⟨w.root, w.root⟩) ↔
+    (∀ w, (system s).language r w = {⟨w.root, w.root⟩}) ↔
       r.Dominates .harmony .starAtr ∧ r.Dominates .maxRoot .starAtr ∧
         r.Dominates .starAtr .maxAtr := by
   constructor
   · intro h
     have h₁ : r.Dominates .harmony .starAtr := by
-      obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨s, !s⟩) ⟨s, !s⟩ (by cases s <;> decide)
+      obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨s, !s⟩) ⟨s, !s⟩ (by cases s <;> decide)
       cases s <;> cases c <;> first | exact absurd hc (by decide) | exact hd .starAtr (by decide)
     have h₃ : r.Dominates .starAtr .maxAtr := by
-      obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨!s, s⟩) ⟨s, s⟩ (by cases s <;> decide)
+      obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨!s, s⟩) ⟨s, s⟩ (by cases s <;> decide)
       cases s <;> cases c <;> first | exact absurd hc (by decide) | exact hd .maxAtr (by decide)
     refine ⟨h₁, ?_, h₃⟩
-    obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨s, !s⟩) ⟨!s, !s⟩ (by cases s <;> decide)
+    obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨s, !s⟩) ⟨!s, !s⟩ (by cases s <;> decide)
     cases s <;> cases c <;>
       first
         | exact absurd hc (by decide)
@@ -223,7 +224,7 @@ theorem rootControl_iff :
   · rintro ⟨h₁, h₂, h₃⟩ ⟨wr, wa⟩
     have h₄ : r.Dominates .harmony .maxAtr := _root_.trans h₁ h₃
     have h₅ : r.Dominates .maxRoot .maxAtr := _root_.trans h₂ h₃
-    refine picksAt_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
+    refine language_eq_singleton_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
     cases s <;> cases wr <;> cases wa <;> cases or <;> cases oa <;>
       first
         | exact absurd rfl ho'
@@ -238,10 +239,10 @@ theorem rootControl_iff :
 def rootControl : Ranking Con := .ofList [.harmony, .maxRoot, .starAtr, .maxAtr]
 
 -- (21): /du-tI/ surfaces as [duti].
-example : (system true).PicksAt rootControl ⟨true, false⟩ ⟨true, true⟩ := by decide
+example : (system true).language rootControl ⟨true, false⟩ = {⟨true, true⟩} := by decide
 
 -- (22): /dU-ti/ surfaces as [dʊtɪ].
-example : (system true).PicksAt rootControl ⟨false, true⟩ ⟨false, false⟩ := by decide
+example : (system true).language rootControl ⟨false, true⟩ = {⟨false, false⟩} := by decide
 
 /-- A dominant system assigns the specified value when either input carries it. -/
 def Word.dominantValue (s : Bool) (w : Word) : Bool := if w.root = s ∨ w.affix = s then s else !s
@@ -249,17 +250,17 @@ def Word.dominantValue (s : Bool) (w : Word) : Bool := if w.root = s ∨ w.affix
 /-- The specified value wins from either position, the classic dominant pattern, exactly under
 the rankings with HARMONY and MAX([ATR]) above *[ATR]. -/
 theorem dominant_iff :
-    (∀ w, (system s).PicksAt r w ⟨w.dominantValue s, w.dominantValue s⟩) ↔
+    (∀ w, (system s).language r w = {⟨w.dominantValue s, w.dominantValue s⟩}) ↔
       r.Dominates .harmony .starAtr ∧ r.Dominates .maxAtr .starAtr := by
   constructor
   · intro h
     constructor
-    · obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨s, !s⟩) ⟨s, !s⟩ (by cases s <;> decide)
+    · obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨s, !s⟩) ⟨s, !s⟩ (by cases s <;> decide)
       cases s <;> cases c <;> first | exact absurd hc (by decide) | exact hd .starAtr (by decide)
-    · obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨!s, s⟩) ⟨!s, !s⟩ (by cases s <;> decide)
+    · obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨!s, s⟩) ⟨!s, !s⟩ (by cases s <;> decide)
       cases s <;> cases c <;> first | exact absurd hc (by decide) | exact hd .starAtr (by decide)
   · rintro ⟨h₁, h₂⟩ ⟨wr, wa⟩
-    refine picksAt_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
+    refine language_eq_singleton_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
     cases s <;> cases wr <;> cases wa <;> cases or <;> cases oa <;>
       first
         | exact absurd rfl ho'
@@ -273,15 +274,15 @@ theorem dominant_iff :
 -- With *[ATR] above both MAX constraints every specification is lost and the language has no
 -- [ATR] contrast.
 theorem neutralizes_iff :
-    (∀ w, (system s).PicksAt r w ⟨!s, !s⟩) ↔
+    (∀ w, (system s).language r w = {⟨!s, !s⟩}) ↔
       r.Dominates .starAtr .maxRoot ∧ r.Dominates .starAtr .maxAtr := by
   constructor
   · intro h
-    obtain ⟨c, hc, hd⟩ := picksAt_iff.1 (h ⟨s, !s⟩) ⟨s, s⟩ (by cases s <;> decide)
+    obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 (h ⟨s, !s⟩) ⟨s, s⟩ (by cases s <;> decide)
     cases s <;> cases c <;>
       first | exact absurd hc (by decide) | exact ⟨hd .maxRoot (by decide), hd .maxAtr (by decide)⟩
   · rintro ⟨h₁, h₂⟩ ⟨wr, wa⟩
-    refine picksAt_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
+    refine language_eq_singleton_iff.2 fun ⟨or, oa⟩ ho' ↦ ?_
     cases s <;> cases wr <;> cases wa <;> cases or <;> cases oa <;>
       first
         | exact absurd rfl ho'
@@ -290,21 +291,21 @@ theorem neutralizes_iff :
 
 /-- No ranking makes the unspecified value systematically dominant: if an unspecified affix
 overrides a specified root, every word surfaces unspecified and the contrast is lost. -/
-theorem neutralizes_of_picksAt (h : (system s).PicksAt r ⟨s, !s⟩ ⟨!s, !s⟩) (w : Word) :
-    (system s).PicksAt r w ⟨!s, !s⟩ := by
+theorem neutralizes_of_language_eq (h : (system s).language r ⟨s, !s⟩ = {⟨!s, !s⟩}) (w : Word) :
+    (system s).language r w = {⟨!s, !s⟩} := by
   refine neutralizes_iff.2 ?_ w
-  obtain ⟨c, hc, hd⟩ := picksAt_iff.1 h ⟨s, s⟩ (by cases s <;> decide)
+  obtain ⟨c, hc, hd⟩ := language_eq_singleton_iff.1 h ⟨s, s⟩ (by cases s <;> decide)
   cases s <;> cases c <;>
     first | exact absurd hc (by decide) | exact ⟨hd .maxRoot (by decide), hd .maxAtr (by decide)⟩
 
 /-- Yoruba⁺ is not generated: under the specification of Yoruba's inventory type, a ranking that
 lets a [+ATR] affix advance a [−ATR] root makes every word [+ATR]. -/
 theorem yorubaPlus : ∀ T ∈ inventoryType? Yoruba.vowels,
-    (system T.specifiedValue).PicksAt r ⟨false, true⟩ ⟨true, true⟩ →
-      ∀ w, (system T.specifiedValue).PicksAt r w ⟨true, true⟩ := by
+    (system T.specifiedValue).language r ⟨false, true⟩ = {⟨true, true⟩} →
+      ∀ w, (system T.specifiedValue).language r w = {⟨true, true⟩} := by
   rw [inventoryType?_yoruba]
   rintro _ ⟨⟩
-  exact neutralizes_of_picksAt
+  exact neutralizes_of_language_eq
 
 /-! ### Weak assimilatory dominance -/
 
@@ -321,8 +322,8 @@ def affixSystem : ConstraintSystem Bool Bool Con where
 -- With *[ATR] above MAX([ATR]) the affix loses its specification and surfaces with the value
 -- opposite to the specified one.
 theorem affix_unspecified_iff :
-    (∀ a, (affixSystem s).PicksAt r a !s) ↔ r.Dominates .starAtr .maxAtr := by
-  simp only [ConstraintSystem.picksAt_iff_exists_dominates, affixSystem, Finset.mem_univ,
+    (∀ a, (affixSystem s).language r a = {!s}) ↔ r.Dominates .starAtr .maxAtr := by
+  simp only [Ranking.Enumeration.optimal_eq_singleton_iff, affixSystem, Finset.mem_univ,
     true_and, forall_const]
   constructor
   · intro h
@@ -337,8 +338,8 @@ theorem affix_unspecified_iff :
 
 -- With MAX([ATR]) above *[ATR] the affix keeps its value.
 theorem affix_faithful_iff :
-    (∀ a, (affixSystem s).PicksAt r a a) ↔ r.Dominates .maxAtr .starAtr := by
-  simp only [ConstraintSystem.picksAt_iff_exists_dominates, affixSystem, Finset.mem_univ,
+    (∀ a, (affixSystem s).language r a = {a}) ↔ r.Dominates .maxAtr .starAtr := by
+  simp only [Ranking.Enumeration.optimal_eq_singleton_iff, affixSystem, Finset.mem_univ,
     true_and, forall_const]
   constructor
   · intro h
@@ -356,14 +357,14 @@ theorem affix_faithful_iff :
 -- Weak assimilatory dominance: in a root-control language a harmonizing affix surfaces, outside
 -- harmonic contexts, with the value opposite to the dominant one.
 theorem affix_unspecified_of_rootControl
-    (h : ∀ w, (system s).PicksAt r w ⟨w.root, w.root⟩) (a : Bool) :
-    (affixSystem s).PicksAt r a !s :=
+    (h : ∀ w, (system s).language r w = {⟨w.root, w.root⟩}) (a : Bool) :
+    (affixSystem s).language r a = {!s} :=
   affix_unspecified_iff.2 (rootControl_iff.1 h).2.2 a
 
 -- Under the dominant ranking the affix stays faithful.
 theorem affix_faithful_of_dominant
-    (h : ∀ w, (system s).PicksAt r w ⟨w.dominantValue s, w.dominantValue s⟩) (a : Bool) :
-    (affixSystem s).PicksAt r a a :=
+    (h : ∀ w, (system s).language r w = {⟨w.dominantValue s, w.dominantValue s⟩}) (a : Bool) :
+    (affixSystem s).language r a = {a} :=
   affix_faithful_iff.2 (dominant_iff.1 h).2 a
 
 /-! ### Dominance reversal (23) -/

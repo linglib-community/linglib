@@ -14,17 +14,13 @@ This file defines the partially ordered constraints model of variation of Kipars
 grammar is a partial order `r` on the constraints, and each evaluation uses one of its linear
 extensions, a total ranking, whose sole winner is the output. Anttila reads the grammar
 quantitatively: a candidate that wins under $n$ of the $t$ linear extensions has probability
-$n/t$, so the grammar is the uniform measure on its linear extensions and the
-[probabilities of the candidates sum to one](##sum_measure_setOf_picksAt). The same measure is
-defined on any `Grammar.Enumeration`, where a candidate's probability is the
-[share of the grammar's rankings](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_picksAt)
-that satisfy the candidate's ERCs.
+$n/t$, so the grammar is the uniform measure on its linear extensions and the probabilities of
+the candidates sum to one. The same measure is defined on any `Grammar.Enumeration`, where a
+candidate's probability is the share of the grammar's rankings that satisfy the candidate's ERCs.
 
-A competition between two candidates is
-[strict satisfaction of their ERC](##picksAt_binary_iff_lex_pos), so the
-[rate of an ERC](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_real_lex_pos) under a
-grammar is the rate at which a candidate wins. Free ranking of all the constraints and Tesar and
-Smolensky's stratified hierarchies are the two cases used in practice.
+A competition between two candidates is strict satisfaction of their ERC, so the rate of an ERC
+under a grammar is the rate at which a candidate wins. Free ranking of all the constraints and
+Tesar and Smolensky's stratified hierarchies are the two cases used in practice.
 
 ## Implementation notes
 
@@ -55,9 +51,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
 A grammar draws one of its linear extensions uniformly at each evaluation ([anttila-1997]), so it
 is the probability measure `uniformOn ↑(Ranking.Enumeration.linearExtensions r)` on rankings, and
-the
-probability that it selects `o` for the input `i` is that measure at `{σ | S.PicksAt σ i o}`: the
-fraction of the linear extensions that pick `o`. -/
+the probability that it selects `o` for the input `i` is that measure at
+`{σ | S.language σ i = {o}}`: the fraction of the linear extensions with `o` as sole winner. -/
 
 variable {Input Output : Type*}
 variable {S : ConstraintSystem Input Output ι} {con : ConstraintSet (Input × Output) ι}
@@ -67,37 +62,41 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- With pairwise distinct violation profiles every ranking picks exactly one candidate, so under
 any probability measure on rankings, a partially ordered grammar's or stochastic OT's, the
 candidates' probabilities sum to one. -/
-theorem sum_measure_setOf_picksAt (μ : Measure (Ranking.Enumeration ι n)) [IsProbabilityMeasure μ]
+theorem sum_measure_setOf_language_eq_singleton (μ : Measure (Ranking.Enumeration ι n))
+    [IsProbabilityMeasure μ]
     (h_ne : (S.gen i).Nonempty) (h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i)) :
-    ∑ o ∈ S.gen i, μ {σ | S.PicksAt σ i o} = 1 := by
-  rw [← measure_biUnion_finset (f := fun o ↦ {σ | S.PicksAt σ i o})
-      (fun _ _ _ _ hne ↦ Set.disjoint_left.mpr fun _ h h' ↦ hne (h.unique h'))
+    ∑ o ∈ S.gen i, μ {σ | S.language σ i = {o}} = 1 := by
+  rw [← measure_biUnion_finset (f := fun o ↦ {σ | S.language σ i = {o}})
+      (fun _ _ _ _ hne ↦ Set.disjoint_left.mpr fun _ h h' ↦
+        hne (Finset.singleton_injective (h.symm.trans h')))
       fun _ _ ↦ .of_discrete, ← measure_univ (μ := μ)]
   congr 1
   refine Set.eq_univ_of_forall fun σ ↦ ?_
-  obtain ⟨o, ho, h⟩ := ConstraintSystem.exists_picksAt h_ne h_inj σ
+  obtain ⟨o, ho, h⟩ := Ranking.Enumeration.exists_optimal_eq_singleton h_ne h_inj σ
   exact Set.mem_biUnion ho h
 
 /-- The linear extensions of a grammar are partitioned by the candidate they pick. -/
-theorem sum_card_filter_picksAt [DecidableEq Output] [DecidableRel r] (h_ne : (S.gen i).Nonempty)
+theorem sum_card_filter_language_eq_singleton [DecidableEq Output] [DecidableRel r]
+    (h_ne : (S.gen i).Nonempty)
     (h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i)) :
-    ∑ o ∈ S.gen i, #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.PicksAt σ i o} =
+    ∑ o ∈ S.gen i, #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o}} =
       #(Ranking.Enumeration.linearExtensions (n := n) r) := by
   classical
   rw [← card_biUnion fun o _ o' _ hne ↦ disjoint_left.2 fun σ h h' ↦
-    hne ((mem_filter.1 h).2.unique (mem_filter.1 h').2)]
+    hne (singleton_injective ((mem_filter.1 h).2.symm.trans (mem_filter.1 h').2))]
   congr 1
   ext σ
   simp only [mem_biUnion, mem_filter]
   refine ⟨fun ⟨_, _, hσ, _⟩ ↦ hσ, fun hσ ↦ ?_⟩
-  obtain ⟨o, ho, h⟩ := ConstraintSystem.exists_picksAt h_ne h_inj σ
+  obtain ⟨o, ho, h⟩ := Ranking.Enumeration.exists_optimal_eq_singleton h_ne h_inj σ
   exact ⟨o, ho, hσ, h⟩
 
-theorem card_filter_picksAt_binary_add [DecidableEq Output] [DecidableRel r] {o₁ o₂ : Output}
+theorem card_filter_language_eq_singleton_binary_add [DecidableEq Output] [DecidableRel r]
+    {o₁ o₂ : Output}
     (h_two : S.gen i = {o₁, o₂}) (h_ne : o₁ ≠ o₂)
     (h_vp : (S.marks i o₁) ≠ (S.marks i o₂)) :
-    #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.PicksAt σ i o₁} +
-        #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.PicksAt σ i o₂} =
+    #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o₁}} +
+        #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {o₂}} =
       #(Ranking.Enumeration.linearExtensions (n := n) r) := by
   have h_inj : Set.InjOn (fun o ↦ (S.marks i o)) (S.gen i) := by
     intro o ho o' ho' hvv
@@ -105,7 +104,8 @@ theorem card_filter_picksAt_binary_add [DecidableEq Output] [DecidableRel r] {o�
     simp only [coe_insert, Set.mem_insert_iff, coe_singleton, Set.mem_singleton_iff] at ho ho'
     rcases ho with rfl | rfl <;> rcases ho' with rfl | rfl <;>
       first | rfl | exact absurd hvv h_vp | exact absurd hvv.symm h_vp
-  have h := sum_card_filter_picksAt (n := n) (r := r) (h_two ▸ insert_nonempty _ _) h_inj
+  have h := sum_card_filter_language_eq_singleton (n := n) (r := r)
+    (h_two ▸ insert_nonempty _ _) h_inj
   rwa [h_two, sum_pair h_ne] at h
 
 /-! ### The measure of a grammar
@@ -122,21 +122,22 @@ open scoped ENNReal
 omit [Fintype ι] [DecidableEq ι] in
 /-- The probability of a candidate under a grammar is the share of the grammar's rankings that
 satisfy the candidate's ERCs: Anttila's $n/t$ as a ratio of r-volumes. -/
-theorem Grammar.Enumeration.uniformOn_extent_picksAt (G : Grammar.Enumeration ι n)
+theorem Grammar.Enumeration.uniformOn_extent_language_eq_singleton (G : Grammar.Enumeration ι n)
     (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
-    uniformOn G.extent {σ | S.PicksAt σ i o} =
+    uniformOn G.extent {σ | S.language σ i = {o}} =
       ((G ⊓ .ofWinner (S.marks i) (S.gen i) o).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
   rw [← Grammar.Enumeration.uniformOn_extent]
   congr 1
   ext σ
-  exact ConstraintSystem.picksAt_iff_mem_extent_ofWinner ho hvp
+  exact ConstraintSystem.language_eq_singleton_iff_mem_extent_ofWinner ho hvp
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- A grammar predicts a candidate, giving it nonzero probability, iff the candidate wins under
 one of its rankings ([anttila-1997]). -/
-theorem Grammar.Enumeration.uniformOn_extent_picksAt_ne_zero_iff (G : Grammar.Enumeration ι n) :
-    uniformOn G.extent {σ | S.PicksAt σ i o} ≠ 0 ↔ ∃ σ ∈ G.extent, S.PicksAt σ i o :=
+theorem Grammar.Enumeration.uniformOn_extent_language_eq_singleton_ne_zero_iff
+    (G : Grammar.Enumeration ι n) :
+    uniformOn G.extent {σ | S.language σ i = {o}} ≠ 0 ↔ ∃ σ ∈ G.extent, S.language σ i = {o} :=
   uniformOn_ne_zero_iff G.extent.toFinite
 
 end Grammar.Enumeration
@@ -147,11 +148,11 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- A candidate is picked by every linear extension of a grammar if, against each rival, some
 constraint that favors it is ranked by the grammar above every constraint that favors the
 rival. -/
-theorem Ranking.Enumeration.IsLinearExtension.picksAt (hσ : σ.IsLinearExtension r)
+theorem Ranking.Enumeration.IsLinearExtension.language_eq_singleton (hσ : σ.IsLinearExtension r)
     (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ w, S.marks i o w < S.marks i o' w ∧
       ∀ l, S.marks i o' l < S.marks i o l → r w l) :
-    S.PicksAt σ i o :=
+    S.language σ i = {o} :=
   Ranking.Enumeration.optimal_eq_singleton_iff.2 ⟨ho, fun o' ho' hne ↦
     (h o' ho' hne).imp fun w ⟨hw, hl⟩ ↦ ⟨hw, fun l hlt ↦ lt_of_le_of_ne (hσ w l (hl l hlt))
       fun heq ↦ lt_asymm hw (σ.symm.injective heq ▸ hlt)⟩⟩
@@ -197,9 +198,10 @@ variable [DecidableEq Output]
 omit [Fintype ι] [DecidableEq ι] in
 /-- A ranking picks `chosen` from the candidates `{chosen, other}` exactly when it strictly
 satisfies the winner–loser ERC of `chosen` against `other`. -/
-theorem picksAt_binary_iff_lex_pos (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
+theorem language_eq_singleton_binary_iff_lex_pos (h_two : S.gen i = {chosen, other})
+    (h_ne : chosen ≠ other)
     (σ : Ranking.Enumeration ι n) :
-    S.PicksAt σ i chosen ↔
+    S.language σ i = {chosen} ↔
       toLex 0 < toLex (ercOfProfiles (S.marks i chosen) (S.marks i other) ∘ σ) :=
   (Ranking.Enumeration.optimal_eq_singleton_iff_pair h_two h_ne).trans
     (lex_pos_ercOfProfiles_iff_lt σ (S.marks i chosen) (S.marks i other)).symm
@@ -207,31 +209,31 @@ theorem picksAt_binary_iff_lex_pos (h_two : S.gen i = {chosen, other}) (h_ne : c
 omit [DecidableEq ι] in
 /-- A ranking picks `chosen` from the candidates `{chosen, other}` exactly when the earliest
 constraint active on the pair favors `chosen`. -/
-theorem picksAt_binary_iff_exists_favoring_isMinOn
+theorem language_eq_singleton_binary_iff_exists_favoring_isMinOn
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other) (σ : Ranking.Enumeration ι n) :
-    S.PicksAt σ i chosen ↔
+    S.language σ i = {chosen} ↔
       ∃ x ∈ favoring S.con i chosen other, IsMinOn σ.symm (active S.con i chosen other) x :=
-  (picksAt_binary_iff_lex_pos h_two h_ne σ).trans ERC.lex_pos_iff_exists_isMinOn
+  (language_eq_singleton_binary_iff_lex_pos h_two h_ne σ).trans ERC.lex_pos_iff_exists_isMinOn
 
 /-- The linear extensions that pick `chosen`, counted against all of them, when the grammar ranks
 a set `D` of active constraints above the other active ones and its automorphisms preserving `D`
 act transitively on `D`: their number times `|D|` is the number of linear extensions times
 `|favoring ∩ D|`. -/
-theorem card_filter_picksAt_mul_card [DecidableRel r] {D : Finset ι}
+theorem card_filter_language_eq_singleton_mul_card [DecidableRel r] {D : Finset ι}
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hD : D ⊆ active S.con i chosen other)
     (h_lead : ∀ a ∈ active S.con i chosen other, a ∉ D → ∃ d ∈ D, r d a)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
       g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧ g ⁻¹'o r = r) :
-    #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.PicksAt σ i chosen} * #D =
+    #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) r | S.language σ i = {chosen}} * #D =
       #(Ranking.Enumeration.linearExtensions
           (n := n) r) * #(favoring S.con i chosen other ∩ D) := by
-  rw [filter_congr fun σ _ ↦ picksAt_binary_iff_lex_pos h_two h_ne σ]
+  rw [filter_congr fun σ _ ↦ language_eq_singleton_binary_iff_lex_pos h_two h_ne σ]
   exact ERC.card_filter_lex_pos_mul_card hD h_lead h_aut
 
 /-- Under the same hypotheses, the uniform measure on the linear extensions picks `chosen` at the
 rate `|favoring ∩ D| / |D|`. -/
-theorem uniformOn_real_picksAt_binary [IsPartialOrder ι r] [DecidableRel r]
+theorem uniformOn_real_language_eq_singleton_binary [IsPartialOrder ι r] [DecidableRel r]
     {D : Finset ι} (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hD : D ⊆ active S.con i chosen other)
     (h_lead : ∀ a ∈ active S.con i chosen other, a ∉ D → ∃ d ∈ D, r d a)
@@ -240,24 +242,25 @@ theorem uniformOn_real_picksAt_binary [IsPartialOrder ι r] [DecidableRel r]
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn ((Ranking.Enumeration.linearExtensions r : Finset (Ranking.Enumeration ι n)) : Set
         (Ranking.Enumeration ι n))).real
-        {σ | S.PicksAt σ i chosen} =
+        {σ | S.language σ i = {chosen}} =
       (#(favoring S.con i chosen other ∩ D) : ℝ) / #D := by
-  have h : {σ | S.PicksAt σ i chosen} =
+  have h : {σ | S.language σ i = {chosen}} =
       {σ : Ranking.Enumeration ι n |
         toLex 0 < toLex (ercOfProfiles (S.marks i chosen) (S.marks i other) ∘ σ)} :=
-    Set.ext fun σ ↦ picksAt_binary_iff_lex_pos h_two h_ne σ
+    Set.ext fun σ ↦ language_eq_singleton_binary_iff_lex_pos h_two h_ne σ
   rw [h]
   exact ERC.uniformOn_real_lex_pos hD h_lead h_aut hn
 
 /-- Under the discrete grammar, with every ranking a linear extension, the uniform measure on
 rankings picks `chosen` at the rate `|favoring| / |active|`, the r-volume of a candidate of a
 pair in [riggle-2010]. -/
-theorem uniformOn_real_picksAt_discrete_binary
+theorem uniformOn_real_language_eq_singleton_discrete_binary
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (hn : Fintype.card ι = n := by simp) :
-    (uniformOn (Set.univ : Set (Ranking.Enumeration ι n))).real {σ | S.PicksAt σ i chosen} =
+    (uniformOn (Set.univ : Set (Ranking.Enumeration ι n))).real {σ | S.language σ i = {chosen}} =
       (#(favoring S.con i chosen other) : ℝ) / #(active S.con i chosen other) := by
-  have h := uniformOn_real_picksAt_binary (r := (· = ·)) (hn := hn) h_two h_ne Subset.rfl
+  have h := uniformOn_real_language_eq_singleton_binary (r := (· = ·)) (hn := hn) h_two h_ne
+    Subset.rfl
     (fun a ha h ↦ absurd ha h) fun d hd d' hd' ↦
       ⟨Equiv.swap d d', Equiv.swap_apply_left d d', Equiv.Perm.swap_apply_mem_iff hd hd', by
         ext a b
@@ -273,19 +276,21 @@ variable {s : ℕ} {stratumOf : ι → Fin s} {inner : ι → ι → Prop} {k : 
 stratum `k`: the linear extensions of a stratified grammar that pick `chosen`, counted `|Dₖ|`
 times for `Dₖ` the active constraints of stratum `k`, number `|favoring ∩ Dₖ|` times all of them.
 Later strata, and any inner ranking among them, are irrelevant. -/
-theorem card_filter_picksAt_stratified_binary [IsPartialOrder ι inner] [DecidableRel inner]
+theorem card_filter_language_eq_singleton_stratified_binary [IsPartialOrder ι inner]
+    [DecidableRel inner]
     (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → inner a b → a = b)
     (h_tie : ∀ c, stratumOf c < k → S.marks i chosen c = S.marks i other c)
     (h_dec : ((active S.con i chosen other).filter (stratumOf · = k)).Nonempty) :
     #{σ ∈ Ranking.Enumeration.linearExtensions (n := n) (stratified stratumOf inner) |
-        S.PicksAt σ i chosen} *
+        S.language σ i = {chosen}} *
         #((active S.con i chosen other).filter (stratumOf · = k)) =
       #(Ranking.Enumeration.linearExtensions (n := n) (stratified stratumOf inner)) *
         #(favoring S.con i chosen other ∩
           (active S.con i chosen other).filter (stratumOf · = k)) := by
   obtain ⟨d, hd⟩ := h_dec
-  refine card_filter_picksAt_mul_card h_two h_ne (filter_subset _ _) (fun a ha haD ↦ ?_)
+  refine card_filter_language_eq_singleton_mul_card h_two h_ne (filter_subset _ _)
+    (fun a ha haD ↦ ?_)
     fun d hd d' hd' ↦ ⟨Equiv.swap d d', Equiv.swap_apply_left d d',
       Equiv.Perm.swap_apply_mem_iff hd hd',
       swap_preimage_stratified h_triv (mem_filter.1 hd).2 (mem_filter.1 hd').2⟩
@@ -296,7 +301,7 @@ theorem card_filter_picksAt_stratified_binary [IsPartialOrder ι inner] [Decidab
 
 /-- Under a stratified grammar, the uniform measure on its linear extensions picks `chosen` at
 the rate `|favoring ∩ Dₖ| / |Dₖ|` of the deciding stratum `k`. -/
-theorem uniformOn_real_picksAt_stratified_binary [IsPartialOrder ι inner]
+theorem uniformOn_real_language_eq_singleton_stratified_binary [IsPartialOrder ι inner]
     [DecidableRel inner] (h_two : S.gen i = {chosen, other}) (h_ne : chosen ≠ other)
     (h_triv : ∀ a b, stratumOf a = k → stratumOf b = k → inner a b → a = b)
     (h_tie : ∀ c, stratumOf c < k → S.marks i chosen c = S.marks i other c)
@@ -304,28 +309,29 @@ theorem uniformOn_real_picksAt_stratified_binary [IsPartialOrder ι inner]
     (hn : Fintype.card ι = n := by simp) :
     (uniformOn ((Ranking.Enumeration.linearExtensions (stratified stratumOf inner) :
       Finset (Ranking.Enumeration ι n)) : Set (Ranking.Enumeration ι n))).real
-        {σ | S.PicksAt σ i chosen} =
+        {σ | S.language σ i = {chosen}} =
       (#(favoring S.con i chosen other ∩
           (active S.con i chosen other).filter (stratumOf · = k)) : ℝ) /
         #((active S.con i chosen other).filter (stratumOf · = k)) := by
   rw [uniformOn_finset_real_setOf, div_eq_div_iff
     (by exact_mod_cast (Ranking.Enumeration.linearExtensions_nonempty _ hn).card_pos.ne')
     (by exact_mod_cast h_dec.card_pos.ne')]
-  exact_mod_cast (card_filter_picksAt_stratified_binary h_two h_ne h_triv h_tie h_dec).trans
+  exact_mod_cast
+    (card_filter_language_eq_singleton_stratified_binary h_two h_ne h_triv h_tie h_dec).trans
     (Nat.mul_comm _ _)
 
 omit [Fintype ι] [DecidableEq Output] [DecidableEq ι] in
 /-- Under a stratified grammar a candidate is picked if, against each rival, the two tie on every
 stratum before one on which the candidate has no more violations of any constraint and fewer of
 some. -/
-theorem picksAt_stratified_of_dominates
+theorem language_eq_singleton_stratified_of_dominates
     (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
       (∀ c, stratumOf c < k → S.marks i o c = S.marks i o' c) ∧
       (∀ c, stratumOf c = k → S.marks i o c ≤ S.marks i o' c) ∧
       ∃ c, stratumOf c = k ∧ S.marks i o c < S.marks i o' c) :
-    S.PicksAt σ i o :=
-  hσ.picksAt ho fun o' ho' hne ↦ by
+    S.language σ i = {o} :=
+  hσ.language_eq_singleton ho fun o' ho' hne ↦ by
     obtain ⟨k, h_tie, h_le, x, hxk, hx⟩ := h o' ho' hne
     refine ⟨x, hx, fun l hl ↦ stratified_iff.2 (.inl ?_)⟩
     rw [hxk]
@@ -413,7 +419,8 @@ theorem Tableau.stratalMarks_lt_of_dominatesFrom {C : Type*} {T : Tableau C ι} 
 
 omit [DecidableEq Output] in
 /-- A candidate that dominates every rival at the deciding stratum wins with probability one. -/
-theorem uniformOn_picksAt_stratified_eq_one [IsPartialOrder ι inner] [DecidableRel inner]
+theorem uniformOn_language_eq_singleton_stratified_eq_one [IsPartialOrder ι inner]
+    [DecidableRel inner]
     (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
       (∀ c, stratumOf c < k → S.marks i o c = S.marks i o' c) ∧
@@ -422,10 +429,11 @@ theorem uniformOn_picksAt_stratified_eq_one [IsPartialOrder ι inner] [Decidable
     (hn : Fintype.card ι = n := by simp) :
     uniformOn ((Ranking.Enumeration.linearExtensions (stratified stratumOf inner) : Finset
         (Ranking.Enumeration ι n)) :
-      Set (Ranking.Enumeration ι n)) {σ | S.PicksAt σ i o} = 1 :=
+      Set (Ranking.Enumeration ι n)) {σ | S.language σ i = {o}} = 1 :=
   uniformOn_eq_one_of (Set.toFinite _)
       (Ranking.Enumeration.linearExtensions_nonempty _ hn) fun _ hσ ↦
-    picksAt_stratified_of_dominates (Ranking.Enumeration.mem_linearExtensions.1 (mem_coe.1 hσ)) ho h
+    language_eq_singleton_stratified_of_dominates
+      (Ranking.Enumeration.mem_linearExtensions.1 (mem_coe.1 hσ)) ho h
 
 end Stratified
 

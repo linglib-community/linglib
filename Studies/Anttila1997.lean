@@ -282,29 +282,29 @@ def grammar : Grammar (Fin 20) := Grammar.Enumeration.ofRel finnishGrammar
 /-- A tableau candidate that every ranking of the grammar picks. -/
 def Shape.Categorical (s : Shape) (cand : List Syllable) : Prop :=
   ∀ σ ∈ grammar.extent,
-    ConstraintSystem.PicksAt ⟨Shape.cands, fun i o k ↦ tableauCon k (i, o)⟩ σ s cand
+    ConstraintSystem.language ⟨Shape.cands, fun i o k ↦ tableauCon k (i, o)⟩ σ s = {cand}
 
 -- (32), (33)
 theorem maa_strong : Shape.Categorical .maa [H', H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
+  language_eq_singleton_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (34), (35)
 theorem kala_weak : Shape.Categorical .kala [X', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
+  language_eq_singleton_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (38), (40)
 theorem margariini_weak : Shape.Categorical .margariini [X', X, H', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
+  language_eq_singleton_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
 -- (41), (44)
 theorem italiaano_weak : Shape.Categorical .italiaano [X', X, L, H', L, H] := fun _ hσ =>
-  picksAt_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
+  language_eq_singleton_stratified_of_dominates (Grammar.Enumeration.mem_extent_ofRel.1 hσ)
       (Finset.mem_insert_self _ _)
     (by decide +kernel)
 
@@ -352,7 +352,7 @@ def con : ConstraintSet (Motif × Variant) (Fin 20) :=
 
 /-- The rankings under which variant `v` wins motif `m`. -/
 def wins (m : Motif) (v : Variant) : Set (Ranking (Fin 20)) :=
-  {σ | ConstraintSystem.PicksAt ⟨fun _ ↦ Finset.univ, fun i o k ↦ con k (i, o)⟩ σ m v}
+  {σ | ConstraintSystem.language ⟨fun _ ↦ Finset.univ, fun i o k ↦ con k (i, o)⟩ σ m = {v}}
 
 /-- The result column of (52) gives the strong variant's share of the rankings as the paper's
 fraction. -/
@@ -378,7 +378,8 @@ theorem uniformOn_wins_of_counts (m : Motif) (v : Variant) (k : Fin 5) (a t : �
     (ht : ((active con m v v.other).filter (stratumOf · = k)).card = t) :
     (uniformOn grammar.extent).real (wins m v) = (a : ℝ) / t := by
   rw [show grammar.extent = _ from Grammar.Enumeration.extent_ofRel finnishGrammar, ← ha, ← ht]
-  exact uniformOn_real_picksAt_stratified_binary (Variant.univ_eq_pair v) v.ne_other h_triv h_tie
+  exact uniformOn_real_language_eq_singleton_stratified_binary (Variant.univ_eq_pair v) v.ne_other
+    h_triv h_tie
     h_dec
 
 /-- (52): the uniform measure on the rankings of the Finnish grammar gives each variant of each

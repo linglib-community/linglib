@@ -255,7 +255,7 @@ theorem language_eq (hr : ∀ i ∈ wellFormedness, ∀ j ∉ wellFormedness, r.
         r.profile (system.marks ⟨s, .a⟩) (.fill b !H) :=
       profile_lt (con_fill_high _ b H).1 (con_fill_high _ b H).2
         (dominates_not_decide (by decide) rfl rfl)
-    refine ConstraintSystem.language_eq_singleton_iff.2 ⟨hm, fun k hk hne ↦ ?_⟩
+    refine Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.2 ⟨hm, fun k hk hne ↦ ?_⟩
     by_cases hk0 : ∀ i ∈ wellFormedness, system.marks (⟨s, .a⟩) k i = 0
     · obtain ⟨b, h, rfl⟩ := (wellFormed_a_iff s k hk).1 hk0
       have hback (hb : Candidate.fill (!B) h ∈ candidates ⟨s, .a⟩) (h' : Bool) :
@@ -273,7 +273,7 @@ theorem language_eq (hr : ∀ i ∈ wellFormedness, ∀ j ∉ wellFormedness, r.
       · exact (hback ((mem_candidates_fill ..).2 ((mem_candidates_fill ..).1 hk)) H).trans (hhigh _)
     · exact hlt ((wellFormed_a_iff s _ hm).2 ⟨B, H, rfl⟩) hk0
   · have hm : Candidate.u ∈ candidates ⟨s, .je⟩ := by cases s <;> decide
-    exact ConstraintSystem.language_eq_singleton_iff.2 ⟨hm, fun k hk hne ↦ hlt
+    exact Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.2 ⟨hm, fun k hk hne ↦ hlt
       ((wellFormed_je_iff s _ hm).2 rfl) (mt (wellFormed_je_iff s k hk).1 hne)⟩
 
 -- The two comparisons of `language_eq` are all that a ranking's language depends on.
@@ -351,7 +351,7 @@ backness violates each of them at most as often and DEP[−high] less often. So 
 follow from them. -/
 theorem fill_false_notMem_language (r : Ranking.Enumeration PaperCon n) (c : Context) (b : Bool) :
     Candidate.fill b false ∉ paperSystem.language r c := fun h ↦ by
-  have hm := ConstraintSystem.language_subset h
+  have hm := Ranking.Enumeration.optimal_subset h
   have hc : Candidate.fill b true ∈ candidates c := by
     obtain ⟨s, t⟩ := c
     exact (mem_candidates_fill ..).2 ((mem_candidates_fill ..).1 hm)
@@ -380,8 +380,8 @@ theorem not_alternation {ι : Type*} {e : ι → Con} (he : ∀ i, e i ≠ .noCl
     (s : Wordlist.Root) (b h : Bool) :
     ¬((restrict e).language r ⟨s, .a⟩ = {.fill b h} ∧ (restrict e).language r ⟨s, .je⟩ = {.u}) := by
   rintro ⟨ha, hj⟩
-  obtain ⟨hm, ha⟩ := ConstraintSystem.language_eq_singleton_iff.1 ha
-  obtain ⟨-, hj⟩ := ConstraintSystem.language_eq_singleton_iff.1 hj
+  obtain ⟨hm, ha⟩ := Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.1 ha
+  obtain ⟨-, hj⟩ := Ranking.Enumeration.optimal_eq_singleton_iff_profile_lt.1 hj
   have hv : Candidate.v ∈ candidates ⟨s, .a⟩ := by cases s <;> decide
   have hlt := ha .v hv nofun
   have hlt' := hj (.fill b h) ((mem_candidates_fill ..).2 ((mem_candidates_fill ..).1 hm)) nofun

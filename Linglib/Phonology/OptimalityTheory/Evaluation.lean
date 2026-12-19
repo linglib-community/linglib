@@ -198,6 +198,13 @@ theorem optimal_eq_singleton_iff_of_mem (hc : c ∈ σ.optimal T s) :
   · exact Finset.mem_singleton.1 (h ▸ (mem_optimal_iff_of_mem hc).2 ⟨hd, he⟩)
   · exact h d (optimal_subset hd) ((mem_optimal_iff_of_mem hc).1 hd).2
 
+/-- Among candidates with distinct marks, every ranking has a sole winner. -/
+theorem exists_optimal_eq_singleton (h : s.Nonempty) (hinj : Set.InjOn T s)
+    (σ : Ranking.Enumeration ι n) : ∃ c ∈ s, σ.optimal T s = {c} := by
+  obtain ⟨c, hc⟩ := optimal_nonempty (σ := σ) (T := T) h
+  exact ⟨c, optimal_subset hc, (optimal_eq_singleton_iff_of_mem hc).2 fun d hd he ↦
+    hinj hd (optimal_subset hc) he⟩
+
 /-- When each candidate violates a constraint of its own once, beyond marks that all incur alike,
 a candidate is the sole winner iff its constraint is ranked below those of the others. -/
 theorem optimal_eq_singleton_iff_of_single [DecidableEq ι] {f : C → ι} {g : ι → ℕ}
