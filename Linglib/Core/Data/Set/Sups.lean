@@ -16,30 +16,44 @@ public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Core.Order.DistribSemilattice
 
 /-!
-# Suprema of pointwise sups
+# Pointwise sups and joins of compatible pairs
 
-Two information states merge by joining their points pair by pair, and this page is about that
-operation on sets in general. Where any two elements have a join, the **pointwise sups** of two sets
-*s* and *t*, written *s* ⊻ *t*, are the joins of an element of *s* with an element of *t*. Where
-only some pairs have a join, as with partial assignments that may disagree, the operation keeps the
-joins of the pairs that have one and drops the rest.
+In a join-semilattice the pointwise sups `s ⊻ t` of two sets are the joins `a ⊔ b` with `a ∈ s` and
+`b ∈ t`. We prove further properties of this operation and define two relatives of it. In a complete
+lattice, the pointwise supremum of a family of sets is the set of suprema `⨆ i, f i` of the choices
+`f i ∈ s i`. In a preorder, where a pair of elements need not have a join, the joins of compatible
+pairs of two sets are the least upper bounds of the pairs `a ∈ s`, `b ∈ t` that have one.
 
-The pointwise sups of a set with everything are its upper closure. In a distributive semilattice the
-pointwise sups of downward-closed sets are downward closed, and this characterizes distributivity.
+## Main definitions
+
+* `Set.iSups`: the pointwise supremum of a family of sets in a complete lattice.
+* `Set.lubs`: the joins of compatible pairs of two sets in a preorder.
+
+## Main results
+
+* `Set.upperBounds_sups`, `IsLUB.sups`: two nonempty sets and their pointwise sups have the same
+  upper bounds as their union, so the least upper bound of `s ⊻ t` is the join of those of `s` and
+  `t`.
+* `Set.sups_eq_upperClosure_inter`: the pointwise sups of a set with an upper set are the members
+  of the upper set that lie above a member of the first set.
+* `SupClosed.sups`, `IsLowerSet.sups`, `Set.OrdConnected.sups`: pointwise sups preserve closure
+  under joins, and in a distributive semilattice downward closure and, for sets closed under joins,
+  order-convexity.
+* `isDistribSemilatticeSup_iff_isLowerSet_sups`: a semilattice is distributive exactly when the
+  pointwise sups of two lower sets are a lower set.
+* `Set.lubs_assoc`, `Set.upperClosure_lubs`: in a bounded-complete order, joining compatible pairs
+  is associative and the upper closure carries it to the join of upper sets.
+* `Set.lubs_eq_sups`: in a semilattice the joins of compatible pairs are the pointwise sups.
 
 ## Implementation notes
 
-The first part mirrors `Mathlib/Data/Set/Sups.lean` and is a candidate for mathlib, as is
-`Set.iSups`, the indexed form of `s ⊻ t`: the set of suprema of choices of an element from each
-member of a family. Pointwise sups preserve sup-closure and the bottom element in any semilattice
-and, given sup-closure, order-convexity in a distributive semilattice; they respect any relation
-along which splits transport both ways; in a complete lattice the supremum of `s ⊻ t` is the join of
-the suprema of two nonempty sets; and membership in `s ⊻ t` is decidable over a finite carrier.
+`Set.lubs` is stated with `IsLUB {a, b} c`, a relation between a pair and its join, since a preorder
+has no join operation to take the image of. The alternative is to adjoin a top element standing for
+inconsistency, take `⊻` there and remove the top; the relational form needs no ambient semilattice
+and applies directly to partial assignments.
 
-`Set.lubs s t` is the set of joins of the compatible pairs with one element from each set. It is `s
-⊻ t` in a semilattice (`Set.lubs_eq_sups`), it is associative in a bounded-complete order, and its
-upper closure is the join of the upper closures (`Set.upperClosure_lubs`). This part is library
-substrate and not an upstream candidate.
+The results on `⊻` and `Set.iSups` are candidates for mathlib; those on `Set.lubs` depend on
+`IsBoundedComplete` and are not.
 -/
 
 @[expose] public section
@@ -64,21 +78,36 @@ instance Set.decidableMemSups [Fintype α] [DecidableEq α] (s t : Set α) [Deci
     [DecidablePred (· ∈ t)] (a : α) : Decidable (a ∈ s ⊻ t) :=
   inferInstanceAs (Decidable (∃ b ∈ s, ∃ c ∈ t, b ⊔ c = a))
 
-theorem Set.bot_mem_sups [OrderBot α] (hs : ⊥ ∈ s) (ht : ⊥ ∈ t) : ⊥ ∈ s ⊻ t :=
-  Set.mem_sups.mpr ⟨⊥, hs, ⊥, ht, bot_sup_eq ⊥⟩
+/-- The pointwise sups of a set with an upper set are the members of the upper set that lie above
+some member of the first set. -/
+theorem Set.sups_eq_upperClosure_inter (ht : IsUpperSet t) : s ⊻ t = ↑(upperClosure s) ∩ t :=
+  Set.ext fun x ↦ ⟨fun hx ↦ let ⟨a, ha, _, hb, h⟩ := Set.mem_sups.1 hx
+    ⟨mem_upperClosure.2 ⟨a, ha, h ▸ le_sup_left⟩, ht (h ▸ le_sup_right) hb⟩,
+    fun ⟨hx, hxt⟩ ↦ let ⟨a, ha, hax⟩ := mem_upperClosure.1 hx
+      Set.mem_sups.2 ⟨a, ha, x, hxt, sup_eq_right.2 hax⟩⟩
 
-/-- The pointwise sups of a set with the set of all elements are its upper closure, the elements
-that lie above some member of it. -/
-theorem Set.sups_univ (s : Set α) : s ⊻ Set.univ = upperClosure s :=
-  Set.ext fun x ↦ ⟨fun hx ↦ let ⟨a, ha, _, _, h⟩ := Set.mem_sups.1 hx
-    mem_upperClosure.2 ⟨a, ha, h ▸ le_sup_left⟩,
-    fun hx ↦ let ⟨a, ha, hax⟩ := mem_upperClosure.1 hx
-      Set.mem_sups.2 ⟨a, ha, x, trivial, sup_eq_right.2 hax⟩⟩
+theorem Set.sups_univ (s : Set α) : s ⊻ Set.univ = upperClosure s := by
+  rw [Set.sups_eq_upperClosure_inter isUpperSet_univ, Set.inter_univ]
 
 /-- The pointwise sups of two sets lie in the upper closure of each. -/
 theorem Set.sups_subset_inter_upperClosure (s t : Set α) :
     s ⊻ t ⊆ ↑(upperClosure s) ∩ ↑(upperClosure t) := fun _ h ↦
   (congrArg SetLike.coe (upperClosure_sups s t)).subset (subset_upperClosure h)
+
+theorem Set.upperBounds_sups (hs : s.Nonempty) (ht : t.Nonempty) :
+    upperBounds (s ⊻ t) = upperBounds s ∩ upperBounds t := by
+  obtain ⟨a, ha⟩ := hs
+  obtain ⟨b, hb⟩ := ht
+  refine Set.Subset.antisymm (fun u hu ↦ ⟨fun c hc ↦ ?_, fun d hd ↦ ?_⟩) fun u hu ↦
+    Set.forall_sups_iff.2 fun c hc d hd ↦ sup_le (hu.1 hc) (hu.2 hd)
+  · exact le_sup_left.trans (hu (Set.sup_mem_sups hc hb))
+  · exact le_sup_right.trans (hu (Set.sup_mem_sups ha hd))
+
+/-- The least upper bound of the pointwise sups of two nonempty sets is the join of their least
+upper bounds. -/
+theorem IsLUB.sups {a b : α} (hs : IsLUB s a) (ht : IsLUB t b) (hs' : s.Nonempty)
+    (ht' : t.Nonempty) : IsLUB (s ⊻ t) (a ⊔ b) :=
+  (isLUB_congr ((Set.upperBounds_sups hs' ht').trans upperBounds_union.symm)).2 (hs.union ht)
 
 /-- Pointwise sups respect a relation between two semilattices that carries splits both ways.
 Suppose that whenever a join is related to an element, that element is a join of elements related to
@@ -140,13 +169,8 @@ namespace Set
 
 variable {α : Type*} [CompleteLattice α] {s t : Set α}
 
-theorem sSup_sups (hs : s.Nonempty) (ht : t.Nonempty) : sSup (s ⊻ t) = sSup s ⊔ sSup t := by
-  obtain ⟨a, ha⟩ := hs
-  obtain ⟨b, hb⟩ := ht
-  refine le_antisymm (sSup_le <| forall_sups_iff.2 fun c hc d hd ↦
-    sup_le_sup (le_sSup hc) (le_sSup hd)) (sup_le (sSup_le fun c hc ↦ ?_) (sSup_le fun d hd ↦ ?_))
-  · exact le_sup_left.trans (le_sSup (sup_mem_sups hc hb))
-  · exact le_sup_right.trans (le_sSup (sup_mem_sups ha hd))
+theorem sSup_sups (hs : s.Nonempty) (ht : t.Nonempty) : sSup (s ⊻ t) = sSup s ⊔ sSup t :=
+  ((isLUB_sSup s).sups (isLUB_sSup t) hs ht).sSup_eq
 
 section iSups
 
