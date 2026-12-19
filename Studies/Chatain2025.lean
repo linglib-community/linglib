@@ -636,52 +636,55 @@ section FileChange
 
 open DynamicSemantics
 
-variable {W V M : Type*} {x : V} {φ ψ χ : FCP W V M}
+variable {W V M : Type*} {x : V} {φ ψ χ : FileChange W V M}
 
 /-- *Either there isn't a phone-book or it is in the cabinet* is defined at every point, while in
 file change semantics, wherever the first disjunct is felicitous, the second is felicitous neither
 on the input file, nor after the first disjunct, nor after its negation. -/
 theorem bathroom_fileChange :
     (∀ (G : S → Set E) f VP s, joinMiddle (antecedent G s)ᶜ (clause G f VP s) ≠ .undefined) ∧
-      ∀ F : File W V M, (PartialUpdate.neg (FCP.indefinite x φ)).Admits F →
-        ¬ ((FCP.definite x ψ).seq χ).Admits F ∧
-        (∀ F' ∈ PartialUpdate.neg (FCP.indefinite x φ) F, ¬ ((FCP.definite x ψ).seq χ).Admits F') ∧
-        ∀ F' ∈ PartialUpdate.neg (PartialUpdate.neg (FCP.indefinite x φ)) F,
-          ¬ ((FCP.definite x ψ).seq χ).Admits F' := by
+      ∀ F : File W V M, (PartialUpdate.neg (FileChange.indefinite x φ)).Admits F →
+        ¬ ((FileChange.definite x ψ).seq χ).Admits F ∧
+        (∀ F' ∈ PartialUpdate.neg (FileChange.indefinite x φ) F,
+          ¬ ((FileChange.definite x ψ).seq χ).Admits F') ∧
+        ∀ F' ∈ PartialUpdate.neg (PartialUpdate.neg (FileChange.indefinite x φ)) F,
+          ¬ ((FileChange.definite x ψ).seq χ).Admits F' := by
   refine ⟨fun _ _ _ _ ↦ joinMiddle_compl_antecedent_clause_ne_undefined, fun F h ↦ ?_⟩
-  have hx : x ∉ F.dom := (FCP.admits_indefinite.1 h).1
-  exact ⟨fun ⟨hd, _⟩ ↦ hx (FCP.admits_definite.1 hd).1,
-    fun _ h' ⟨hd, _⟩ ↦ FCP.not_admits_definite_of_mem_neg hx h' hd,
-    fun _ h' ⟨hd, _⟩ ↦ FCP.not_admits_definite_of_mem_neg hx h' hd⟩
+  have hx : x ∉ F.dom := (FileChange.admits_indefinite.1 h).1
+  exact ⟨fun ⟨hd, _⟩ ↦ hx (FileChange.admits_definite.1 hd).1,
+    fun _ h' ⟨hd, _⟩ ↦ FileChange.not_admits_definite_of_mem_neg hx h' hd,
+    fun _ h' ⟨hd, _⟩ ↦ FileChange.not_admits_definite_of_mem_neg hx h' hd⟩
 
 /-- *It's not available at the library now but there is a phone-book* is defined at every point,
 while in file change semantics, whose one conjunction is both *and* and *but*, it is felicitous on
 no file. -/
 theorem but_fileChange :
     (∀ (G : S → Set E) f VP s, clause G f VP s ⊓ antecedent G s ≠ .undefined) ∧
-      ∀ F : File W V M, ¬ ((PartialUpdate.neg ((FCP.definite x ψ).seq χ)).seq
-        (FCP.indefinite x φ)).Admits F :=
+      ∀ F : File W V M, ¬ ((PartialUpdate.neg ((FileChange.definite x ψ).seq χ)).seq
+        (FileChange.indefinite x φ)).Admits F :=
   ⟨fun _ _ _ _ ↦ clause_inf_antecedent_ne_undefined, fun F ⟨hd, hi⟩ ↦
-    (FCP.isEliminative_neg _).not_admits_indefinite
-      (FCP.admits_definite.1 ((PartialUpdate.admits_seq (FCP.definite x ψ) χ F).1 hd).1).1
+    (FileChange.isEliminative_neg _).not_admits_indefinite
+      (FileChange.admits_definite.1
+        ((PartialUpdate.admits_seq (FileChange.definite x ψ) χ F).1 hd).1).1
       (Part.get_mem hd) hi⟩
 
 theorem cataphora_fileChange (hψ : ψ.IsEliminative) (hχ : χ.IsEliminative) (F : File W V M) :
-    ¬ (((FCP.definite x ψ).seq χ).seq (FCP.indefinite x φ)).Admits F := fun ⟨hd, hi⟩ ↦
+    ¬ (((FileChange.definite x ψ).seq χ).seq (FileChange.indefinite x φ)).Admits F := fun ⟨hd, hi⟩ ↦
   ((hψ.definite x).seq hχ).not_admits_indefinite
-    (FCP.admits_definite.1 ((PartialUpdate.admits_seq (FCP.definite x ψ) χ F).1 hd).1).1
+    (FileChange.admits_definite.1
+      ((PartialUpdate.admits_seq (FileChange.definite x ψ) χ F).1 hd).1).1
     (Part.get_mem hd) hi
 
 theorem conjunction_fileChange {F : File W V M} {N : W → M → Prop} {B : File W V M}
     (hx : x ∉ F.dom) :
-    ((FCP.indefinite x (FCP.ofFile (File.atomAt x N))).seq
-      ((FCP.definite x (FCP.ofFile ⊤)).seq (FCP.ofFile B))).Admits F := by
-  have h₁ : (FCP.indefinite x (FCP.ofFile (File.atomAt x N))).Admits F :=
-    FCP.admits_indefinite.2 ⟨hx, FCP.admits_ofFile _ _⟩
-  obtain ⟨-, hF'⟩ := FCP.mem_indefinite.1 (Part.get_mem h₁)
-  refine ⟨h₁, FCP.admits_definite.2 ⟨?_, File.entails_ofFile.2 fun _ _ ↦ trivial⟩,
-    FCP.admits_ofFile _ _⟩
-  rw [FCP.mem_ofFile.1 hF']
+    ((FileChange.indefinite x (FileChange.ofFile (File.atomAt x N))).seq
+      ((FileChange.definite x (FileChange.ofFile ⊤)).seq (FileChange.ofFile B))).Admits F := by
+  have h₁ : (FileChange.indefinite x (FileChange.ofFile (File.atomAt x N))).Admits F :=
+    FileChange.admits_indefinite.2 ⟨hx, FileChange.admits_ofFile _ _⟩
+  obtain ⟨-, hF'⟩ := FileChange.mem_indefinite.1 (Part.get_mem h₁)
+  refine ⟨h₁, FileChange.admits_definite.2 ⟨?_, File.entails_ofFile.2 fun _ _ ↦ trivial⟩,
+    FileChange.admits_ofFile _ _⟩
+  rw [FileChange.mem_ofFile.1 hF']
   simp
 
 end FileChange

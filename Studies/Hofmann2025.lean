@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Hofmann2025
 public import Linglib.Semantics.Dynamic.Update.ContextChange
-public import Linglib.Semantics.Dynamic.ICDRT
+public import Linglib.Semantics.Dynamic.Intensional
 public import Linglib.Semantics.Dynamic.Update.Antidomain
 public import Linglib.Semantics.Dynamic.RegisterStructure.Basic
 
@@ -21,7 +21,7 @@ models.
 
 ## Implementation notes
 
-* The fragment is `Semantics/Dynamic/ICDRT.lean`. The paper stores each local context in a
+* The fragment is `Semantics/Dynamic/Intensional.lean`. The paper stores each local context in a
   propositional dref, read only in the scope of the operator introducing it, and it relies on no
   modal anaphora (§4.4.3), so there a clause returns its context, the state holds only the
   individual drefs, and the commitment set is an argument of `Clause.dec`. The registers appear here
@@ -47,7 +47,7 @@ models.
 * Commitment sets that narrow, for Figures 3 and 4 and (21).
 * A specific indefinite that outscopes negation.
 * The projective inferences of (5), which §4.1.2 sets aside.
-* Plural anaphora (57b) in `Semantics/Dynamic/PCDRT.lean`, and the comparison of §5 with
+* Plural anaphora (57b) in `Semantics/Dynamic/Plural.lean`, and the comparison of §5 with
   `Semantics/Dynamic/Bilateral.lean`.
 
 ## References
@@ -72,7 +72,7 @@ namespace Hofmann2025
 open DynamicSemantics
 open DynamicSemantics.Update
   (test box maxAt Fixes mem_box_singleton mem_box_singleton_comp randomAssign)
-open ICDRT SetRel
+open DynamicSemantics.Intensional SetRel
 
 variable {W E : Type u} {g h : ℕ → (W →. E)} {s t dc dc' A : Set W} {R S : E → W → Prop}
   {v v' : ℕ} {a : E} {dox : E → W → Set W} {P : Clause W E}
@@ -203,7 +203,7 @@ theorem hasTruthSet_stoneExistential : (stoneExistential R v).HasTruthSet fun _ 
 
 -- (14), (15): a local context under Heim's negation lies in the global context, so none is
 -- available to a pronoun whose referent exists only in the negated worlds
-theorem eq_empty_of_subset_sdiff {X : Type*} {f g : CCP X} {c : Set X} (hg : g ≤ id)
+theorem eq_empty_of_subset_sdiff {X : Type*} {f g : ContextChange X} {c : Set X} (hg : g ≤ id)
     (h : g (c \ f c) ⊆ f c) : g (c \ f c) = ∅ :=
   Set.eq_empty_of_subset_empty fun _ hw ↦ (hg _ hw).2 (h hw)
 

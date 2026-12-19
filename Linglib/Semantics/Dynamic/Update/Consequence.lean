@@ -36,7 +36,8 @@ validity₃ by the rules of a classical consequence relation.
 
 ## Implementation notes
 
-States are ordered by inclusion, as for `DynamicSemantics.CCP`: a more informed state lies lower,
+States are ordered by inclusion, as for `DynamicSemantics.ContextChange`: a more informed state
+lies lower,
 the minimal state is `⊤`, and Strengthening says that an update never adds possibilities. Veltman
 orients the order the other way, with the minimal state `0` at the bottom and the sum of two states
 their join; on `Set` that orientation would make `⊥` the minimal state rather than the absurd state

@@ -221,17 +221,20 @@ theorem positive_exists_toState (hx : x ∉ F.dom) :
   exact File.ext (Set.union_self _) (Set.univ_inter _)
 
 theorem toState_neg_neg {K : File W V E} (hx : x ∉ F.dom)
-    (hK : K ∈ PartialUpdate.neg (PartialUpdate.neg (FCP.ofFile (File.atomAt x (flip B)))) F) :
+    (hK : K ∈
+        PartialUpdate.neg (PartialUpdate.neg (FileChange.ofFile (File.atomAt x (flip B)))) F) :
     K.toState = State.restrict F.dom ((~~(exists_ x (pred1 B x))).positive F.toState) := by
-  rw [FCP.neg_neg_apply (FCP.isEliminative_ofFile _), FCP.ofFile_apply, Part.map_some,
+  rw [FileChange.neg_neg_apply (FileChange.isEliminative_ofFile _), FileChange.ofFile_apply,
+    Part.map_some,
     Part.mem_some_iff] at hK
   rw [hK, File.toState_restrict, positive_neg, negative_neg, positive_exists_toState B hx]
 
 omit [DecidableEq V] in
 theorem not_admits_definite_neg_neg {K : File W V E} (hx : x ∉ F.dom)
-    (hK : K ∈ PartialUpdate.neg (PartialUpdate.neg (FCP.ofFile (File.atomAt x (flip B)))) F) :
-    ¬ (FCP.definite x (FCP.ofFile (File.atomAt x (flip U)))).Admits K :=
-  FCP.not_admits_definite_of_mem_neg hx hK
+    (hK : K ∈
+        PartialUpdate.neg (PartialUpdate.neg (FileChange.ofFile (File.atomAt x (flip B)))) F) :
+    ¬ (FileChange.definite x (FileChange.ofFile (File.atomAt x (flip U)))).Admits K :=
+  FileChange.not_admits_definite_of_mem_neg hx hK
 
 /-- At the state of a file without the card, the positive update of the donkey disjunction is the
 union of the states of two files: Heim's negation of the bathroom sentence, and the file with a

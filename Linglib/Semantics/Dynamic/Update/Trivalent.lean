@@ -18,26 +18,28 @@ are Peters'.
 
 ## Main definitions
 
-* `CCP.Partial.ofTrivalent`: the update of a trivalent proposition.
-* `CCP.Partial.disj`: the disjunction that updates its second disjunct with the negation of the
-  first.
-* `CCP.Partial.diff`, `CCP.Partial.union`, `CCP.Partial.inter`: the difference, union and
-  intersection of updates, defined where both updates are.
-* `CCP.Partial.IsTrivalentisable`: an update given by a trivalent proposition.
-* `CCP.Partial.ofTrivalentEquiv`: trivalent propositions are the trivalentisable updates.
+* `ContextChange.Partial.ofTrivalent`: the update of a trivalent proposition.
+* `ContextChange.Partial.disj`: the disjunction that updates its second disjunct with the negation
+  of the first.
+* `ContextChange.Partial.diff`, `ContextChange.Partial.union`, `ContextChange.Partial.inter`: the
+  difference, union and intersection of updates, defined where both updates are.
+* `ContextChange.Partial.IsTrivalentisable`: an update given by a trivalent proposition.
+* `ContextChange.Partial.ofTrivalentEquiv`: trivalent propositions are the trivalentisable updates.
 
 ## Main results
 
 * `PartialUpdate.Presupposes.seq_right`: a presupposition of the second conjunct projects
   conditionalised on the first.
-* `CCP.Partial.admits_seq_ofTrivalent`, `CCP.Partial.admits_cond_ofTrivalent`,
-  `CCP.Partial.admits_disj_ofTrivalent`: the filtering connectives, derived.
-* `CCP.Partial.ofTrivalent_injective`, `CCP.Partial.ofTrivalent_true`,
-  `CCP.Partial.ofTrivalent_meetMiddle`, `CCP.Partial.ofTrivalent_diff`,
-  `CCP.Partial.ofTrivalent_joinWeak`, `CCP.Partial.ofTrivalent_meetWeak`: the update map is an
+* `ContextChange.Partial.admits_seq_ofTrivalent`, `ContextChange.Partial.admits_cond_ofTrivalent`,
+  `ContextChange.Partial.admits_disj_ofTrivalent`: the filtering connectives, derived.
+* `ContextChange.Partial.ofTrivalent_injective`, `ContextChange.Partial.ofTrivalent_true`,
+  `ContextChange.Partial.ofTrivalent_meetMiddle`, `ContextChange.Partial.ofTrivalent_diff`,
+  `ContextChange.Partial.ofTrivalent_joinWeak`, `ContextChange.Partial.ofTrivalent_meetWeak`: the
+  update map is an
   isomorphism of the trivalent operations onto the operations on updates.
-* `CCP.Partial.ofTrivalent_neg`, `CCP.Partial.ofTrivalent_cond`,
-  `CCP.Partial.ofTrivalent_joinMiddle`, `CCP.Partial.ofTrivalent_joinMiddle_eq_neg_seq_neg`:
+* `ContextChange.Partial.ofTrivalent_neg`, `ContextChange.Partial.ofTrivalent_cond`,
+  `ContextChange.Partial.ofTrivalent_joinMiddle`,
+  `ContextChange.Partial.ofTrivalent_joinMiddle_eq_neg_seq_neg`:
   Heim's connectives, and both Beaver's disjunction and its De Morgan form, are Peters'.
 
 ## Implementation notes
@@ -75,14 +77,14 @@ open Presupposition
 /-! ### Heim's partial context change potentials -/
 
 /-- A partial context change potential is a partial update of sets of possibilities, the
-partial variant of the `CCP` API. -/
-abbrev CCP.Partial (S : Type*) := PartialUpdate (Set S)
+partial variant of the `ContextChange` API. -/
+abbrev ContextChange.Partial (S : Type*) := PartialUpdate (Set S)
 
-namespace CCP.Partial
+namespace ContextChange.Partial
 
 open PartialUpdate
 
-variable {P W : Type*} {φ ψ χ : CCP.Partial P} {s : Set P}
+variable {P W : Type*} {φ ψ χ : ContextChange.Partial P} {s : Set P}
 
 /-- The Heimian update of a trivalent proposition is defined iff the proposition is defined
 throughout the context, and keeps the worlds where it is true. This is the `update` relation of
@@ -90,9 +92,9 @@ throughout the context, and keeps the worlds where it is true. This is the `upda
 of [coppock-beaver-2015].
 
 The whole-state domain condition is what separates admittance from per-world filtering (the
-static update `CCP.up`). A context containing a single presupposition-failing world admits
+static update `ContextChange.up`). A context containing a single presupposition-failing world admits
 nothing, rather than silently discarding the world. -/
-def ofTrivalent (p : W → Trivalent) : CCP.Partial W :=
+def ofTrivalent (p : W → Trivalent) : ContextChange.Partial W :=
   fun s ↦ ⟨s ⊆ (Trivalent.gapExt p)ᶜ, fun _ ↦ {w ∈ s | p w = .true}⟩
 
 theorem admits_ofTrivalent (p : W → Trivalent) (s : Set W) :
@@ -125,38 +127,38 @@ theorem ofTrivalent_congr {p q : W → Trivalent} {s : Set W} (h : ∀ w ∈ s, 
 
 /-- Disjunction, after [beaver-2001], is `s[φ ∨ ψ] = s[φ] ∪ (s \ s[φ])[ψ]`, evaluating its
 second disjunct in the ¬φ local context. -/
-def disj (φ ψ : CCP.Partial P) : CCP.Partial P :=
+def disj (φ ψ : ContextChange.Partial P) : ContextChange.Partial P :=
   fun s ↦ (φ s).bind fun sφ ↦ (ψ (s \ sφ)).map fun sψ ↦ sφ ∪ sψ
 
 /-- The difference of updates is `s[φ \ ψ] = s[φ] \ s[ψ]`, defined iff both updates are
 ([george-2014], Definition 7). -/
-def diff (φ ψ : CCP.Partial P) : CCP.Partial P := fun s ↦ φ s \ ψ s
+def diff (φ ψ : ContextChange.Partial P) : ContextChange.Partial P := fun s ↦ φ s \ ψ s
 
 /-- The union of updates is `s[φ ∪ ψ] = s[φ] ∪ s[ψ]`, defined iff both updates are
 ([george-2014], Definition 7). -/
-def union (φ ψ : CCP.Partial P) : CCP.Partial P :=
+def union (φ ψ : ContextChange.Partial P) : ContextChange.Partial P :=
   fun s ↦ (φ s).bind fun sφ ↦ (ψ s).map fun sψ ↦ sφ ∪ sψ
 
 /-- The intersection of updates is `s[φ ∩ ψ] = s[φ] ∩ s[ψ]`, defined iff both updates are
 ([george-2014], Definition 7). -/
-def inter (φ ψ : CCP.Partial P) : CCP.Partial P :=
+def inter (φ ψ : ContextChange.Partial P) : ContextChange.Partial P :=
   fun s ↦ (φ s).bind fun sφ ↦ (ψ s).map fun sψ ↦ sφ ∩ sψ
 
-theorem admits_diff (φ ψ : CCP.Partial P) (s : Set P) :
+theorem admits_diff (φ ψ : ContextChange.Partial P) (s : Set P) :
     (diff φ ψ).Admits s ↔ φ.Admits s ∧ ψ.Admits s := exists_prop
 
-theorem admits_union (φ ψ : CCP.Partial P) (s : Set P) :
+theorem admits_union (φ ψ : ContextChange.Partial P) (s : Set P) :
     (union φ ψ).Admits s ↔ φ.Admits s ∧ ψ.Admits s := exists_prop
 
-theorem admits_inter (φ ψ : CCP.Partial P) (s : Set P) :
+theorem admits_inter (φ ψ : ContextChange.Partial P) (s : Set P) :
     (inter φ ψ).Admits s ↔ φ.Admits s ∧ ψ.Admits s := exists_prop
 
 /-- Heim negation is the difference from the null update ([george-2014], Definition 8). -/
-theorem neg_eq_diff (φ : CCP.Partial P) : φ.neg = diff (PFun.id _) φ :=
+theorem neg_eq_diff (φ : ContextChange.Partial P) : φ.neg = diff (PFun.id _) φ :=
   funext fun s ↦ (Part.bind_some s _).symm
 
 /-- The Heim conditional is `ε \ (φ \ (φ; ψ))` ([george-2014], Definition 8). -/
-theorem cond_eq_diff (φ ψ : CCP.Partial P) :
+theorem cond_eq_diff (φ ψ : ContextChange.Partial P) :
     φ.cond ψ = diff (PFun.id _) (diff φ (PartialUpdate.seq φ ψ)) := by
   funext s
   refine Part.ext' ?_ fun _ _ ↦ rfl
@@ -167,16 +169,17 @@ theorem cond_eq_diff (φ ψ : CCP.Partial P) :
 theorem isEliminative_ofTrivalent (p : W → Trivalent) :
     (ofTrivalent p).IsEliminative := fun _ _ h ↦ (Part.mem_mk_iff.mp h).2 ▸ Set.sep_subset _ _
 
-theorem isEliminative_neg (φ : CCP.Partial P) : φ.neg.IsEliminative := fun _ _ h ↦ by
+theorem isEliminative_neg (φ : ContextChange.Partial P) : φ.neg.IsEliminative := fun _ _ h ↦ by
   obtain ⟨t, -, rfl⟩ := (Part.mem_map_iff _).mp h
   exact Set.sdiff_subset
 
-theorem isEliminative_cond (φ ψ : CCP.Partial P) : (φ.cond ψ).IsEliminative := fun _ _ h ↦ by
+theorem isEliminative_cond (φ ψ : ContextChange.Partial P) :
+    (φ.cond ψ).IsEliminative := fun _ _ h ↦ by
   obtain ⟨_, -, h⟩ := Part.mem_bind_iff.mp h
   obtain ⟨_, -, rfl⟩ := (Part.mem_map_iff _).mp h
   exact Set.sdiff_subset
 
-theorem admits_disj (φ ψ : CCP.Partial P) (s : Set P) :
+theorem admits_disj (φ ψ : ContextChange.Partial P) (s : Set P) :
     (disj φ ψ).Admits s ↔
       ∃ h : φ.Admits s, ψ.Admits (s \ (φ s).get h) :=
   Iff.rfl
@@ -189,17 +192,17 @@ context updated with its negation. -/
 
 open Propositional (Connective)
 
-theorem admits_seq_ofTrivalent_iff (p : W → Trivalent) (ψ : CCP.Partial W) (s : Set W) :
+theorem admits_seq_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     (PartialUpdate.seq (ofTrivalent p) ψ).Admits s ↔
       s ⊆ (Trivalent.gapExt p)ᶜ ∧ ψ.Admits (Connective.conj.localContext s (Trivalent.posExt p)) :=
   ⟨fun ⟨h, hψ⟩ ↦ ⟨h, hψ⟩, fun ⟨h, hψ⟩ ↦ ⟨h, hψ⟩⟩
 
-theorem admits_cond_ofTrivalent_iff (p : W → Trivalent) (ψ : CCP.Partial W) (s : Set W) :
+theorem admits_cond_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     ((ofTrivalent p).cond ψ).Admits s ↔
       s ⊆ (Trivalent.gapExt p)ᶜ ∧ ψ.Admits (Connective.cond.localContext s (Trivalent.posExt p)) :=
   admits_seq_ofTrivalent_iff p ψ s
 
-theorem admits_disj_ofTrivalent_iff (p : W → Trivalent) (ψ : CCP.Partial W) (s : Set W) :
+theorem admits_disj_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     (disj (ofTrivalent p) ψ).Admits s ↔
       s ⊆ (Trivalent.gapExt p)ᶜ ∧
         ψ.Admits (Connective.disj.localContext s (Trivalent.posExt p)) := by
@@ -248,7 +251,7 @@ Heim's connectives off their isomorphic images shows that they are Peters' (foot
 
 /-- An update is trivalentisable when it is the update of a trivalent proposition
 ([george-2014], Definition 11). -/
-def IsTrivalentisable (φ : CCP.Partial W) : Prop := φ ∈ Set.range ofTrivalent
+def IsTrivalentisable (φ : ContextChange.Partial W) : Prop := φ ∈ Set.range ofTrivalent
 
 theorem isTrivalentisable_ofTrivalent (p : W → Trivalent) : IsTrivalentisable (ofTrivalent p) :=
   ⟨p, rfl⟩
@@ -256,7 +259,7 @@ theorem isTrivalentisable_ofTrivalent (p : W → Trivalent) : IsTrivalentisable 
 /-- Distinct trivalent propositions give distinct updates, as the update of a singleton context
 recovers the value at its world ([george-2014], Remark 1). -/
 theorem ofTrivalent_injective :
-    Function.Injective (ofTrivalent : (W → Trivalent) → CCP.Partial W) := by
+    Function.Injective (ofTrivalent : (W → Trivalent) → ContextChange.Partial W) := by
   intro p q h
   funext w
   have h₀ : ∀ r : W → Trivalent, (ofTrivalent r {w}).Dom ↔ ¬ r w = .undefined := fun r ↦ by
@@ -395,7 +398,7 @@ section Closure
 /-! The trivalentisable updates contain the null update and are closed under the operations of
 the toolbox ([george-2014], Corollary 1) and Heim's connectives (Proposition 2). -/
 
-variable {φ ψ : CCP.Partial W}
+variable {φ ψ : ContextChange.Partial W}
 
 theorem isTrivalentisable_id :
     IsTrivalentisable (PFun.id (Set W)) := ⟨(fun _ ↦ .true), ofTrivalent_true⟩
@@ -438,7 +441,7 @@ end Closure
 
 /-! ### Presupposition -/
 
-theorem presupposes_ofProp_iff (φ : CCP.Partial W) (p : W → Prop) [DecidablePred p] :
+theorem presupposes_ofProp_iff (φ : ContextChange.Partial W) (p : W → Prop) [DecidablePred p] :
     PartialUpdate.Presupposes φ (ofTrivalent fun w ↦ Trivalent.ofProp (p w)) ↔
       ∀ c, φ.Admits c → ∀ w ∈ c, p w := by
   simp only [PartialUpdate.Presupposes, supports, mem_ofTrivalent_self,
@@ -449,7 +452,7 @@ theorem presupposes_ofTrivalent (p : W → Trivalent) :
       (ofTrivalent fun w ↦ Trivalent.ofProp (p w ≠ .undefined)) :=
   (presupposes_ofProp_iff _ _).2 fun _ h _ hw ↦ (admits_ofTrivalent _ _).1 h hw
 
-end CCP.Partial
+end ContextChange.Partial
 
 /-! ### Projection
 
@@ -458,7 +461,7 @@ on unchanged; the second argument passes it on conditionalised on the first. -/
 
 namespace PartialUpdate.Presupposes
 
-variable {P : Type*} {φ ψ χ : CCP.Partial P}
+variable {P : Type*} {φ ψ χ : ContextChange.Partial P}
 
 theorem neg (h : Presupposes φ ψ) : Presupposes φ.neg ψ := h
 

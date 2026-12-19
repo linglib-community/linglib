@@ -15,17 +15,19 @@ worlds at which the formula is classically true.
 
 ## Main definitions
 
-* `Propositional.Interpretation.ccp`: the interpretation of the connectives in partial updates.
-* `Formula.ccp I F`: the context change potential of `F`, where `I` interprets the atoms.
+* `Propositional.Interpretation.contextChange`: the interpretation of the connectives in partial
+  updates.
+* `Formula.contextChange I F`: the context change potential of `F`, where `I` interprets the atoms.
 
 ## Main results
 
 * `isHom_ofTrivalent`: the update of a trivalent proposition is a homomorphism from the pointwise
   Middle Kleene interpretation to the dynamic one.
-* `Formula.ccp_eq_ofTrivalent`: the context change potential of a formula is the update of its
-  filtering evaluation.
-* `Formula.admits_ccp_iff`: `(F.ccp I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ`.
-* `Formula.ccp_get`: where it is admitted, `F.ccp I C` is `C ∩ F.truth I`.
+* `Formula.contextChange_eq_ofTrivalent`: the context change potential of a formula is the update
+  of its filtering evaluation.
+* `Formula.admits_contextChange_iff`: `(F.contextChange I).Admits C ↔ C ⊆ (Trivalent.gapExt
+  (F.middleKleene I))ᶜ`.
+* `Formula.contextChange_get`: where it is admitted, `F.contextChange I C` is `C ∩ F.truth I`.
 
 ## References
 
@@ -45,25 +47,27 @@ variable {Atom W : Type*}
 
 /-- The dynamic connectives are [heim-1983]'s conjunction and conditional and [beaver-2001]'s
 disjunction. -/
-noncomputable def _root_.Propositional.Connective.ccp :
-    Connective → CCP.Partial W → CCP.Partial W → CCP.Partial W
+noncomputable def _root_.Propositional.Connective.contextChange :
+    Connective → ContextChange.Partial W → ContextChange.Partial W → ContextChange.Partial W
   | .conj => PartialUpdate.seq
   | .cond => PartialUpdate.cond
-  | .disj => CCP.Partial.disj
+  | .disj => ContextChange.Partial.disj
 
 /-- The interpretation of the connectives in partial updates by Heim's negation and the dynamic
 connectives. -/
-noncomputable def _root_.Propositional.Interpretation.ccp :
-    Propositional.Interpretation Empty Connective (CCP.Partial W) :=
-  ⟨PartialUpdate.neg, nofun, Connective.ccp⟩
+noncomputable def _root_.Propositional.Interpretation.contextChange :
+    Propositional.Interpretation Empty Connective (ContextChange.Partial W) :=
+  ⟨PartialUpdate.neg, nofun, Connective.contextChange⟩
 
 /-- The update of a trivalent proposition is a homomorphism from the pointwise Middle Kleene
 interpretation to the dynamic one: Heim's connectives are Peters'. -/
 theorem isHom_ofTrivalent :
-    (Propositional.Interpretation.middleKleene.pi W).IsHom .ccp CCP.Partial.ofTrivalent :=
-  ⟨CCP.Partial.ofTrivalent_neg, nofun, fun c p q ↦ by
-    cases c <;> [exact CCP.Partial.ofTrivalent_meetMiddle p q;
-      exact CCP.Partial.ofTrivalent_joinMiddle p q; exact CCP.Partial.ofTrivalent_cond p q]⟩
+    (Propositional.Interpretation.middleKleene.pi W).IsHom .contextChange
+      ContextChange.Partial.ofTrivalent :=
+  ⟨ContextChange.Partial.ofTrivalent_neg, nofun, fun c p q ↦ by
+    cases c <;> [exact ContextChange.Partial.ofTrivalent_meetMiddle p q;
+      exact ContextChange.Partial.ofTrivalent_joinMiddle p q;
+      exact ContextChange.Partial.ofTrivalent_cond p q]⟩
 
 namespace Formula
 
@@ -74,29 +78,31 @@ variable (I : Atom → Set W)
 /-- The context change potential of a formula is its value in partial updates, an atom or a
 trigger updating by its trivalent meaning, so that a trigger is defined in a context that entails
 its presupposition. -/
-noncomputable def ccp (F : Formula Atom) : CCP.Partial W :=
-  Propositional.Formula.eval .ccp (fun a ↦ CCP.Partial.ofTrivalent fun w ↦ model I w a) F
+noncomputable def contextChange (F : Formula Atom) : ContextChange.Partial W :=
+  Propositional.Formula.eval .contextChange
+    (fun a ↦ ContextChange.Partial.ofTrivalent fun w ↦ model I w a) F
 
 /-- The context change potential of a formula is the update of its filtering evaluation. -/
-theorem ccp_eq_ofTrivalent (F : Formula Atom) :
-    F.ccp I = CCP.Partial.ofTrivalent (F.middleKleene I) := by
-  rw [ccp, ← isHom_ofTrivalent.map_eval (fun a w ↦ model I w a) F]
+theorem contextChange_eq_ofTrivalent (F : Formula Atom) :
+    F.contextChange I = ContextChange.Partial.ofTrivalent (F.middleKleene I) := by
+  rw [contextChange, ← isHom_ofTrivalent.map_eval (fun a w ↦ model I w a) F]
   exact congrArg _ (funext fun w ↦ Propositional.Interpretation.eval_pi_apply _ _ F w)
 
 /-- The context change potential of a formula admits a context iff the filtering evaluation is
 defined throughout the context. -/
-theorem admits_ccp_iff {F : Formula Atom} {C : Set W} :
-    (F.ccp I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
-  rw [ccp_eq_ofTrivalent]
+theorem admits_contextChange_iff {F : Formula Atom} {C : Set W} :
+    (F.contextChange I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [contextChange_eq_ofTrivalent]
   rfl
 
-theorem ccp_get {F : Formula Atom} {C : Set W} (h : (F.ccp I).Admits C) :
-    (F.ccp I C).get h = C ∩ F.truth I := by
+theorem contextChange_get {F : Formula Atom} {C : Set W} (h : (F.contextChange I).Admits C) :
+    (F.contextChange I C).get h = C ∩ F.truth I := by
   refine Part.get_eq_of_mem ?_ h
-  rw [ccp_eq_ofTrivalent]
-  exact (CCP.Partial.mem_ofTrivalent _ _ _).2 ⟨(admits_ccp_iff I).1 h,
+  rw [contextChange_eq_ofTrivalent]
+  exact (ContextChange.Partial.mem_ofTrivalent _ _ _).2 ⟨(admits_contextChange_iff I).1 h,
     Set.ext fun w ↦ and_congr_right fun hw ↦ by
-      rw [middleKleene_eq_ofProp I ((admits_ccp_iff I).1 h hw), Trivalent.ofProp_eq_true_iff]⟩
+      rw [middleKleene_eq_ofProp I ((admits_contextChange_iff I).1 h hw),
+        Trivalent.ofProp_eq_true_iff]⟩
 
 end Formula
 

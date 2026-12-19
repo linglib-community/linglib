@@ -24,16 +24,18 @@ input, so it keeps the truth of the update and loses its referents.
 
 ## Main definitions
 
-* `FCP`: file change potentials.
-* `FCP.ofFile`: the update by a file.
+* `FileChange`: file change potentials.
+* `FileChange.ofFile`: the update by a file.
 * `File.Entails`: a file entails an update that removes none of its points.
-* `FCP.indefinite`, `FCP.definite`: the updates of an indefinite and a definite at a card.
+* `FileChange.indefinite`, `FileChange.definite`: the updates of an indefinite and a definite at a
+  card.
 
 ## Main results
 
-* `FCP.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below its content's.
-* `FCP.dom_eq_of_mem_neg`: negation adds no card.
-* `FCP.neg_neg_apply`: double negation is existential closure off the cards of the input.
+* `FileChange.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below its
+  content's.
+* `FileChange.dom_eq_of_mem_neg`: negation adds no card.
+* `FileChange.neg_neg_apply`: double negation is existential closure off the cards of the input.
 
 ## References
 
@@ -51,17 +53,17 @@ variable {W V M : Type*}
 
 /-- A file change potential: a partial update of files, defined where the sentence is
 felicitous. -/
-abbrev FCP (W V M : Type*) := PartialUpdate (File W V M)
+abbrev FileChange (W V M : Type*) := PartialUpdate (File W V M)
 
 /-- A file entails an update that is defined on it and removes none of its points. -/
-def File.Entails (F : File W V M) (φ : FCP W V M) : Prop := ∃ F' ∈ φ F, F.sat ⊆ F'.sat
+def File.Entails (F : File W V M) (φ : FileChange W V M) : Prop := ∃ F' ∈ φ F, F.sat ⊆ F'.sat
 
-namespace FCP
+namespace FileChange
 
-variable {A B F F' : File W V M} {φ ψ : FCP W V M} {x : V}
+variable {A B F F' : File W V M} {φ ψ : FileChange W V M} {x : V}
 
 /-- The assertive update by a file takes the meet with it. -/
-def ofFile (A : File W V M) : FCP W V M := PFun.lift (· ⊓ A)
+def ofFile (A : File W V M) : FileChange W V M := PFun.lift (· ⊓ A)
 
 @[simp] theorem ofFile_apply : ofFile A F = Part.some (F ⊓ A) := rfl
 
@@ -105,12 +107,12 @@ theorem _root_.DynamicSemantics.File.entails_iff_of_isEliminative (h : φ.IsElim
 /-! ### Felicity conditions -/
 
 /-- An indefinite at the card `x`, felicitous on the files that lack the card. -/
-def indefinite (x : V) (φ : FCP W V M) : FCP W V M :=
+def indefinite (x : V) (φ : FileChange W V M) : FileChange W V M :=
   fun F ↦ Part.assert (x ∉ F.dom) fun _ ↦ φ F
 
 /-- A definite at the card `x`, felicitous on the files that have the card and entail its
 content. -/
-def definite (x : V) (φ : FCP W V M) : FCP W V M :=
+def definite (x : V) (φ : FileChange W V M) : FileChange W V M :=
   fun F ↦ Part.assert (x ∈ F.dom ∧ F.Entails φ) fun _ ↦ φ F
 
 theorem mem_indefinite : F' ∈ indefinite x φ F ↔ x ∉ F.dom ∧ F' ∈ φ F :=
@@ -172,11 +174,12 @@ theorem not_admits_definite_of_mem_neg (hx : x ∉ F.dom) (h : F' ∈ PartialUpd
     ¬ (definite x ψ).Admits F' :=
   fun hd ↦ hx (dom_eq_of_mem_neg h ▸ (admits_definite.1 hd).1)
 
-theorem isEliminative_neg (φ : FCP W V M) : (PartialUpdate.neg φ).IsEliminative := fun F _ h ↦ by
+theorem isEliminative_neg (φ : FileChange W V M) :
+    (PartialUpdate.neg φ).IsEliminative := fun F _ h ↦ by
   obtain ⟨G, -, rfl⟩ := PartialUpdate.mem_neg.mp h
   exact File.sdiff_le F G
 
-theorem isEliminative_cond (φ ψ : FCP W V M) : (PartialUpdate.cond φ ψ).IsEliminative :=
+theorem isEliminative_cond (φ ψ : FileChange W V M) : (PartialUpdate.cond φ ψ).IsEliminative :=
   fun F _ h ↦ by
     obtain ⟨_, -, _, -, rfl⟩ := PartialUpdate.mem_cond.mp h
     exact File.sdiff_le F _
@@ -191,6 +194,6 @@ theorem neg_neg_apply (hφ : φ.IsEliminative) (F : File W V M) :
   exact exists_congr fun G ↦ and_congr_right fun hG ↦ by
     rw [← File.sdiff_sdiff_of_le (hφ F G hG)]; rfl
 
-end FCP
+end FileChange
 
 end DynamicSemantics

@@ -27,16 +27,17 @@ under any number of negations that update is Muskens's box `[v | C]`, with `C` t
 
 ## Main results
 
-* `ICDRT.Clause.not_not`: a doubly negated clause is its prejacent maximized.
-* `ICDRT.Clause.dec_not_empty`: negation keeps the update of its prejacent.
-* `ICDRT.Clause.HasTruthSet.dec_eq`: an assertion tests that the commitments entail the truth set,
-  then updates the assignment.
-* `ICDRT.Clause.HasTruthSet.connective_iff`: a connective over clauses with truth sets has one iff
-  the contexts it computes from the outputs of its first operand have a greatest element.
-* `ICDRT.Clause.Introduces.dec_eq`: asserted under commitments that entail its truth set, *there is
-  an `R`* under any number of negations is a box.
-* `ICDRT.Clause.Introduces.mem_comp`: an antecedent followed by any update runs that update from a
-  witness for its dref.
+* `DynamicSemantics.Intensional.Clause.not_not`: a doubly negated clause is its prejacent maximized.
+* `DynamicSemantics.Intensional.Clause.dec_not_empty`: negation keeps the update of its prejacent.
+* `DynamicSemantics.Intensional.Clause.HasTruthSet.dec_eq`: an assertion tests that the commitments
+  entail the truth set, then updates the assignment.
+* `DynamicSemantics.Intensional.Clause.HasTruthSet.connective_iff`: a connective over clauses with
+  truth sets has one iff the contexts it computes from the outputs of its first operand have a
+  greatest element.
+* `DynamicSemantics.Intensional.Clause.Introduces.dec_eq`: asserted under commitments that entail
+  its truth set, *there is an `R`* under any number of negations is a box.
+* `DynamicSemantics.Intensional.Clause.Introduces.mem_comp`: an antecedent followed by any update
+  runs that update from a witness for its dref.
 
 ## Implementation notes
 
@@ -66,7 +67,7 @@ attribute [local instance] Set.monad
 
 universe u
 
-namespace ICDRT
+namespace DynamicSemantics.Intensional
 
 open DynamicSemantics SetRel
 open DynamicSemantics.Update (test box mem_box_singleton_val)
@@ -518,4 +519,4 @@ theorem hasTruthSet_or_predicate (hP : P.Introduces R v A) :
 
 end Clause.Introduces
 
-end ICDRT
+end DynamicSemantics.Intensional

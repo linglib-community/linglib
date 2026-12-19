@@ -56,7 +56,7 @@ known](##eq_up_diag), so that Stalnaker's reinterpretation is the update by the 
   the context set need coincide only within the context set.
 * The paper proposes the essential effect, not an update rule. That the diagonal is the only
   eliminative and distributive update agreeing with it where the actual world is known is this
-  file's reconstruction, through `DynamicSemantics.CCP.isClassical_iff_up_down_eq`.
+  file's reconstruction, through `DynamicSemantics.ContextChange.isClassical_iff_up_down_eq`.
 * Locators are to the 1978 printing.
 
 ## TODO
@@ -169,14 +169,14 @@ worlds incompatible with what is said, does not depend on which world of the con
 actual (p. 327). -/
 theorem thirdPrinciple_iff {χ : Character W W Prop} :
     ThirdPrinciple cs χ ↔
-      ∀ v ∈ cs, ∀ v' ∈ cs, CCP.up {w | χ v w} cs = CCP.up {w | χ v' w} cs := by
-  simp [ThirdPrinciple, Set.EqOn, CCP.up, Set.ext_iff, and_congr_right_iff]
+      ∀ v ∈ cs, ∀ v' ∈ cs, ContextChange.up {w | χ v w} cs = ContextChange.up {w | χ v' w} cs := by
+  simp [ThirdPrinciple, Set.EqOn, ContextChange.up, Set.ext_iff, and_congr_right_iff]
 
 -- pp. 327–328: under the third principle, what is said reduces the context set as the diagonal does
 theorem up_eq_up_diag {χ : Character W W Prop} (h : ThirdPrinciple cs χ) {v : W} (hv : v ∈ cs) :
-    CCP.up {w | χ v w} cs = CCP.up {w | χ.diag id w} cs := by
+    ContextChange.up {w | χ v w} cs = ContextChange.up {w | χ.diag id w} cs := by
   ext w
-  simp only [CCP.up, Set.mem_inter_iff, Set.mem_ofPred_eq, Character.diag_apply, id_eq]
+  simp only [ContextChange.up, Set.mem_inter_iff, Set.mem_ofPred_eq, Character.diag_apply, id_eq]
   exact and_congr_right fun hw ↦ Iff.of_eq (h v hv w hw hw)
 
 -- p. 328: the dagger brings every utterance into conformity with the third principle
@@ -186,12 +186,13 @@ theorem thirdPrinciple_dagger (cs : Set W) (χ : Character W W α) : ThirdPrinci
 /-- Diagonalization is forced: an eliminative and distributive update of context sets that has
 the essential effect of what is said wherever the actual world is known is intersection with the
 diagonal proposition. -/
-theorem eq_up_diag {u : CCP W} {χ : Character W W Prop} (hu : u.IsClassical)
-    (h : ∀ w, u {w} = CCP.up {w' | χ w w'} {w}) : u = CCP.up {w | χ.diag id w} := by
-  rw [← CCP.isClassical_iff_up_down_eq.1 hu]
+theorem eq_up_diag {u : ContextChange W} {χ : Character W W Prop} (hu : u.IsClassical)
+    (h : ∀ w, u {w} = ContextChange.up {w' | χ w w'} {w}) :
+    u = ContextChange.up {w | χ.diag id w} := by
+  rw [← ContextChange.isClassical_iff_up_down_eq.1 hu]
   congr 1
   ext w
-  simp [CCP.down, h, CCP.up, Set.singleton_inter_nonempty]
+  simp [ContextChange.down, h, ContextChange.up, Set.singleton_inter_nonempty]
 
 end Principles
 
@@ -382,9 +383,10 @@ instance : DecidableRel conceptNote13 := fun _ _ ↦ by unfold conceptNote13; in
 -- p. 327: with `D`, the essential effect depends on which world is actual: in `i` nothing is
 -- eliminated, in `j` the worlds `i` and `j`, in `k` the world `i`
 theorem up_conceptD :
-    CCP.up {w | conceptD .i w} .univ = .univ ∧ CCP.up {w | conceptD .j w} .univ = {.k} ∧
-      CCP.up {w | conceptD .k w} .univ = {.j, .k} := by
-  refine ⟨?_, ?_, ?_⟩ <;> ext w <;> cases w <;> simp [CCP.up, conceptD]
+    ContextChange.up {w | conceptD .i w} .univ = .univ ∧
+    ContextChange.up {w | conceptD .j w} .univ = {.k} ∧
+      ContextChange.up {w | conceptD .k w} .univ = {.j, .k} := by
+  refine ⟨?_, ?_, ?_⟩ <;> ext w <;> cases w <;> simp [ContextChange.up, conceptD]
 
 -- note 13: the third principle holds in the context set `{i, j}`, though `i` and `j` express
 -- different propositions
