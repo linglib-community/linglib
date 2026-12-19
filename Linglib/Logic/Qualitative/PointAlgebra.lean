@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Relation.PartitionScheme
+public import Linglib.Logic.Qualitative.PartitionScheme
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.Kleene

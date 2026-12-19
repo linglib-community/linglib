@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Modal.Index.Basic
-public import Linglib.Core.Order.Interval.Algebra.Composition
+public import Linglib.Logic.Qualitative.IntervalAlgebra.Composition
 public import Linglib.Logic.Temporal.IntervalProperty
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 public import Linglib.Semantics.Denotation

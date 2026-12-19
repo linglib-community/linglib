@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.PointAlgebra
+public import Linglib.Logic.Qualitative.PointAlgebra
 public import Linglib.Semantics.Denotation
 public import Linglib.Syntax.Category.Verb.Tense
 
