@@ -21,7 +21,7 @@ namespace Quechua.Indefinites
 
 /-- The *-pis* marker attaches *-pis* to the interrogative. -/
 def pis : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ "-pis")
+  IndefinitePronoun.ofInterrogative (· ++ [.suff "pis"])
 
 /-- Bare *pi* 'who' used as an indefinite. -/
 def pi : IndefinitePronoun := ⟨Pronouns.pi.toProForm⟩

@@ -31,18 +31,19 @@ open Pronouns
 
 /-- The *ere* marker follows the interrogative with the particle *ere*. -/
 def ere : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ " ere")
+  IndefinitePronoun.ofInterrogative (· ++ [.free "ere"])
 
 /-- The *eme* marker follows the interrogative with the particle *eme*. -/
 def eme : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ " eme")
+  IndefinitePronoun.ofInterrogative (· ++ [.free "eme"])
 
 /-- The *da* marker follows the interrogative with the particle *da*. -/
-def da : InterrogativePronoun → IndefinitePronoun := IndefinitePronoun.ofInterrogative (· ++ " da")
+def da : InterrogativePronoun → IndefinitePronoun :=
+  IndefinitePronoun.ofInterrogative (· ++ [.free "da"])
 
 /-- The *bayarar* marker follows the interrogative with *bayarar*. -/
 def bayarar : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (· ++ " bayarar")
+  IndefinitePronoun.ofInterrogative (· ++ [.free "bayarar"])
 
 /-! ### The person row -/
 

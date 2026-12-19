@@ -50,16 +50,16 @@ namespace Korean.Indefinites
 /-- A particle on a base, directly after a vowel and with *i* after a consonant, as *nwukwu-na*
 beside *mues-ina*. In the Yale romanization a base ends in a vowel when its last letter is a
 vowel letter or the *y* of *ay*, *ey* and the like. -/
-def link (particle base : String) : String :=
-  base ++ (if base.toList.getLast?.any (· ∈ ['a', 'e', 'i', 'o', 'u', 'y']) then "-" else "-i") ++
-    particle
+def link (particle : String) (base : List Morphology.Morph) : List Morphology.Morph :=
+  base ++ [.suff ((if (Morphology.Morph.surface base).toList.getLast?.any
+    (· ∈ ['a', 'e', 'i', 'o', 'u', 'y']) then "" else "i") ++ particle)]
 
 /-- A particle with an adnominal interrogative stands on the noun, cited as *…*. -/
 def onNoun (particle : String) : ProForm → IndefinitePronoun :=
-  IndefinitePronoun.ofProForm (· ++ " …-" ++ particle)
+  IndefinitePronoun.ofProForm (· ++ [.free "…", .suff particle])
 
 /-- The particle *-nka* on an interrogative. -/
-def nka : ProForm → IndefinitePronoun := IndefinitePronoun.ofProForm (· ++ "-nka")
+def nka : ProForm → IndefinitePronoun := IndefinitePronoun.ofProForm (· ++ [.suff "nka"])
 
 /-- The particle *-na* on an interrogative. -/
 def na : ProForm → IndefinitePronoun := IndefinitePronoun.ofProForm (link "na")
@@ -69,7 +69,7 @@ def tunci : ProForm → IndefinitePronoun := IndefinitePronoun.ofProForm (link "
 
 /-- The determiner *amu* with a generic noun of an ontological category and *-to*. -/
 def amuTo (noun : String) (c : ProForm.OntologicalCategory) : IndefinitePronoun :=
-  { form := "amu " ++ noun ++ "-to", ontology := {c} }
+  { morphs := [.free "amu", .free noun, .suff "to"], ontology := {c} }
 
 /-! ### The person row -/
 
@@ -81,7 +81,7 @@ def nwukwuNka : IndefinitePronoun := nka Pronouns.nwukwu
 
 /-- *nwukwu-to* 'nobody', the interrogative with *-to* 'also'. -/
 def nwukwuTo : IndefinitePronoun :=
-  { IndefinitePronoun.ofProForm (· ++ "-to") Pronouns.nwukwu with script := some "누구도" }
+  { IndefinitePronoun.ofProForm (· ++ [.suff "to"]) Pronouns.nwukwu with script := some "누구도" }
 
 /-- *amu salam-to* 'nobody', the determiner *amu* with the generic noun *salam*, which may be
 omitted, and *-to*. -/
@@ -101,8 +101,8 @@ def interrogativeSeries : IndefinitePronoun.Series :=
 
 /-- The *-nka*-series. -/
 def nkaSeries : IndefinitePronoun.Series :=
-  ⟨"-nka", {nwukwuNka, { nka Pronouns.mues with form := "mue-nka" },
-    { nka Pronouns.eti with form := "eti-sunka" }, nka Pronouns.encey}⟩
+  ⟨"-nka", {nwukwuNka, { nka Pronouns.mues with morphs := [.free "mue", .suff "nka"] },
+    { nka Pronouns.eti with morphs := [.free "eti", .suff "sunka"] }, nka Pronouns.encey}⟩
 
 /-- The *-to*-series, on the interrogatives and on *amu*. -/
 def toSeries : IndefinitePronoun.Series :=

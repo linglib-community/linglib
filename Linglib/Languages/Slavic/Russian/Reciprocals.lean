@@ -37,14 +37,14 @@ def sja : Marker :=
 
 /-- себя *sebja* — the reflexive pronoun (for contrast), one form for every person and
     number. -/
-def sebja : ReflexivePronoun := { form := "sebja", script := some "себя" }
+def sebja : ReflexivePronoun := { morphs := [.free "sebja"], script := some "себя" }
 
 /-- Marker inventory. -/
 def markers : Finset Marker := {drugDruga, sja}
 
 /-- The forms of the reflexive voice, the postfix *-sja*, and of the reflexive pronoun *sebja*. -/
 def reflexiveForms : Finset (List Morphology.Morph) :=
-  {Russian.reflexive.marker, [.free sebja.form]}
+  {Russian.reflexive.marker, sebja.morphs}
 
 /-- The value of the inventory on the map of [maslova-nedjalkov-2013] is the one the map gives
 the language. -/

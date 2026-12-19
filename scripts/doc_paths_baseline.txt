@@ -3,7 +3,6 @@ Linglib/Languages/English/Determiners.lean	Studies/BarwiseCooper1981.lean
 Linglib/Languages/English/PolarityItems.lean	Studies/Chierchia2013.lean
 Linglib/Languages/English/PolarityItems.lean	Studies/Israel2001.lean
 Linglib/Languages/English/PolarityItems.lean	Studies/Szabolcsi2004.lean
-Linglib/Languages/Hungarian/Reciprocals.lean	Studies/Rakosi2020.lean
 Linglib/Languages/Japanese/Adpositions.lean	Studies/SadakaneKoizumi1995.lean
 Linglib/Languages/Japanese/Case.lean	Studies/SadakaneKoizumi1995.lean
 Linglib/Languages/Japanese/Morph.lean	Studies/HahnDegenFutrell2021.lean

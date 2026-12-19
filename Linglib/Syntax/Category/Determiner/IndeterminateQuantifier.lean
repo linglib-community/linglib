@@ -23,9 +23,10 @@ additive focus particle of the language, as *ka* 'or', *mo* 'and, also' and *-qu
 
 * `IndeterminateQuantifier`: an indeterminate and a particle, with the classifier between them
   where there is one, and the readings of the whole.
-* `IndeterminateQuantifier.form`, `IndeterminateQuantifier.toQuantifier`,
-  `IndeterminateQuantifier.toIndefinite`: its citation form, its determiner record and the
-  indefinite pronoun it is.
+* `IndeterminateQuantifier.morphs`, `IndeterminateQuantifier.form`: its exponent and its
+  citation form.
+* `IndeterminateQuantifier.toQuantifier`, `IndeterminateQuantifier.toIndefinite`: its determiner
+  record and the indefinite pronoun it is.
 
 ## Implementation notes
 
@@ -65,17 +66,19 @@ namespace IndeterminateQuantifier
 
 variable (q : IndeterminateQuantifier)
 
-/-- The citation form joins the indeterminate, its classifier and the particle by hyphens, and
-puts the particle of a determiner, such as Japanese *dono* 'which', after the noun the
-determiner takes. -/
-def form : String :=
-  let p := q.particle.form
-  if .DET ∈ q.indeterminate.cats then q.indeterminate.form ++ " … " ++ p
-  else q.indeterminate.form ++ (q.classifier.elim "" ("-" ++ ·.form)) ++ "-" ++ p
+/-- The exponent is the indeterminate, its classifier as a suffix and the particle, and puts the
+particle of a determiner, such as Japanese *dono* 'which', after the noun the determiner takes,
+cited as *…*. -/
+def morphs : List Morphology.Morph :=
+  if .DET ∈ q.indeterminate.cats then q.indeterminate.morphs ++ [.free "…", q.particle]
+  else q.indeterminate.morphs ++ (q.classifier.elim [] ([.suff ·.form])) ++ [q.particle]
+
+/-- The citation form is the surface form of the exponent in boundary notation. -/
+def form : String := Morphology.Morph.surface q.morphs
 
 /-- The indefinite pronoun an indeterminate quantifier is: its indeterminate's features, category
 and word classes under its citation form. -/
-def toIndefinite : IndefinitePronoun := .ofProForm (fun _ ↦ q.form) q.indeterminate
+def toIndefinite : IndefinitePronoun := .ofProForm (fun _ ↦ q.morphs) q.indeterminate
 
 /-- An indeterminate quantifier's determiner record carries its form and its readings. -/
 def toQuantifier : QuantificationalDeterminer := { form := q.form, readings := q.readings }

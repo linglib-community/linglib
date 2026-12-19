@@ -9,6 +9,7 @@ public import Mathlib.Order.Nat
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -17,7 +18,7 @@ public import Linglib.Syntax.Feature.Person.Defs
 /-!
 # Pronouns
 
-This file defines the pronoun as a lexical object: a surface form with the cells of the pronoun
+This file defines the pronoun as a lexical object: an exponent with the cells of the pronoun
 paradigm it fills. A cell is a bundle of a person, a clusivity, a number, a gender and a case, as a
 grammar's table labels it. Most forms fill one cell, and a syncretic form several: German *Sie*
 fills the polite second person in both numbers, and Italian *le* the third person singular feminine
@@ -33,8 +34,9 @@ categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its t
 
 * `Pronoun.Strength`: the clitic, weak and strong classes of Cardinaletti and Starke, a
   bounded linear order by structural deficiency.
-* `Pronoun`: a form and the cells it fills, with its script form and the strength class of its
-  series.
+* `Pronoun`: an exponent and the cells it fills, with its script form and the strength class of
+  its series.
+* `Pronoun.form`: the surface form of the exponent.
 * `Pronoun.cell`: the features that the cells of a pronoun share, with `Pronoun.person`,
   `Pronoun.clusivity`, `Pronoun.number`, `Pronoun.gender` and `Pronoun.case` its values.
 * `Pronoun.cases`: the cases of the cells of a pronoun.
@@ -44,6 +46,15 @@ categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its t
 ## Main results
 
 * `Pronoun.cell_ofTable`: a pronoun of a table has the features that the labels of its cells share.
+
+## Implementation notes
+
+A pronoun is its morphs in surface order, as an adposition and a complementizer are, and its form
+is derived from them. A pronoun of one word is one free morph, a noun phrase of two parts such as
+*each other* two, and a pronoun built by a marker on a base, as Russian *kto-nibud'* is, the base
+with the marker as an affix. A morph bound to a host has a fixed side, so a clitic pronoun that
+stands before a finite verb and after an infinitive is written as a free morph, and its class is
+recorded as its strength.
 
 ## References
 
@@ -94,12 +105,12 @@ end Pronoun.Strength
 
 /-! ### The pronoun -/
 
-/-- A pronoun is a surface form with the cells of the paradigm it fills, the core every pronoun
+/-- A pronoun is an exponent with the cells of the paradigm it fills, the core every pronoun
 kind shares. -/
 @[ext]
 structure Pronoun where
-  /-- The surface form, romanized or orthographic. -/
-  form : String
+  /-- The exponent, in surface order, romanized or orthographic. -/
+  morphs : List Morphology.Morph
   /-- The cells of the pronoun paradigm the form fills, each with the features the paradigm
   labels it by: one for most forms, several for a syncretic one such as English *you*, none where
   they are unrecorded. Tagalog *tayo* fills an inclusive cell and *kami* an exclusive one, and
@@ -116,6 +127,9 @@ instance : DecidableEq Pronoun := fun _ _ ↦ decidable_of_iff _ Pronoun.ext_iff
 namespace Pronoun
 
 variable (p : Pronoun)
+
+/-- The surface form of the exponent in boundary notation. -/
+def form : String := Morphology.Morph.surface p.morphs
 
 /-- The features that the cells of a pronoun share. -/
 def cell : Agreement.Features := .shared p.cells id
@@ -147,10 +161,13 @@ section Table
 variable {C : Type*} [Fintype C] (label : C → Agreement.Features) (table : C → Finset String)
   (f : String)
 
-/-- The pronoun `f` of a table whose cell `c` is labelled `label c`, filling every cell the table
-gives it. -/
+/-- The pronoun of the free word `f` of a table whose cell `c` is labelled `label c`, filling
+every cell the table gives it. -/
 def ofTable : Pronoun :=
-  { form := f, cells := (Morphology.formCellsOf table f).image label }
+  { morphs := [.free f], cells := (Morphology.formCellsOf table f).image label }
+
+@[simp] theorem form_ofTable : (ofTable label table f).form = f :=
+  Morphology.Morph.surface_singleton _
 
 @[simp] theorem cell_ofTable :
     (ofTable label table f).cell = .shared (Morphology.formCellsOf table f) label :=

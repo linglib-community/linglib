@@ -36,7 +36,7 @@ def markers : Finset Marker := {eachOther, oneAnother}
 
 /-- The forms of the reflexive pronouns. -/
 def reflexiveForms : Finset (List Morphology.Morph) :=
-  English.Pronouns.reflexives.image fun r ↦ [.free r.form]
+  English.Pronouns.reflexives.image (·.morphs)
 
 /-- The value of the inventory on the map of [maslova-nedjalkov-2013] is the one the map gives
 the language. -/

@@ -38,7 +38,7 @@ parts inflect for case and gender independently. -/
 def hvorAnnad : Marker := { morphs := [.free "hvort", .free "annað"], strategy := .bipartiteNP }
 
 /-- The reflexive pronoun *sig*, which is also bound from outside its clause. -/
-def sig : ReflexivePronoun := { form := "sig", cells := {.of (person := some .third)} }
+def sig : ReflexivePronoun := { morphs := [.free "sig"], cells := {.of (person := some .third)} }
 
 /-- The reciprocal markers. -/
 def markers : Finset Marker := {hvorAnnad}

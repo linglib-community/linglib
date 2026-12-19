@@ -48,60 +48,61 @@ namespace Pronouns
 
 /-- The first person singular *ik*. -/
 def ik : PersonalPronoun :=
-  { form := "ik",
+  { morphs := [.free "ik"],
     cells := {.of (person := some .first) (number := some .singular) (case := some .nom)},
     strength := some .strong }
 
 /-- The familiar second person singular *jij*. -/
 def jij : PersonalPronoun :=
-  { form := "jij",
+  { morphs := [.free "jij"],
     cells := {.of (person := some .second) (number := some .singular) (case := some .nom)},
     strength := some .strong }
 
 /-- The polite second person *u*, for one or several addressees, with singular agreement. -/
 def u : PersonalPronoun :=
-  { form := "u", cells := {.personNumber .second .singular, .personNumber .second .plural},
+  { morphs := [.free "u"], cells := {.personNumber .second .singular,
+    .personNumber .second .plural},
     strength := some .strong, agreement := .personNumber .second .singular }
 
 /-- The third person singular masculine *hij*. -/
 def hij : PersonalPronoun :=
-  { form := "hij",
+  { morphs := [.free "hij"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Masc)
         (case := some .nom)}, strength := some .strong }
 
 /-- The third person singular feminine *zij*. -/
 def zij_sg : PersonalPronoun :=
-  { form := "zij",
+  { morphs := [.free "zij"],
     cells := {
       .of (person := some .third) (number := some .singular) (gender := some .Fem)
         (case := some .nom)}, strength := some .strong }
 
 /-- The third person singular neuter *het*. -/
 def het : PersonalPronoun :=
-  { form := "het",
+  { morphs := [.free "het"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Neut)},
     strength := some .strong }
 
 /-- The first person plural *wij*. -/
 def wij : PersonalPronoun :=
-  { form := "wij",
+  { morphs := [.free "wij"],
     cells := {.of (person := some .first) (number := some .plural) (case := some .nom)},
     strength := some .strong }
 
 /-- The familiar second person plural *jullie*. -/
 def jullie : PersonalPronoun :=
-  { form := "jullie", cells := {.personNumber .second .plural}, strength := some .strong }
+  { morphs := [.free "jullie"], cells := {.personNumber .second .plural}, strength := some .strong }
 
 /-- The third person plural *zij*. -/
 def zij_pl : PersonalPronoun :=
-  { form := "zij",
+  { morphs := [.free "zij"],
     cells := {.of (person := some .third) (number := some .plural) (case := some .nom)},
     strength := some .strong }
 
 /-- The impersonal *men* 'one', a subject form with third person singular agreement. -/
 def men : Pronoun :=
-  { form := "men",
+  { morphs := [.free "men"],
     cells := {.of (person := some .third) (number := some .singular) (case := some .nom)} }
 
 /-- The pronoun for a single addressee at each grade. -/

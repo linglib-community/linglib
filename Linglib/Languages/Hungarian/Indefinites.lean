@@ -48,24 +48,24 @@ open Pronouns
 
 /-- The *vala*-series attaches the prefix *vala-* to the interrogative. -/
 def vala : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("vala" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "vala"] ++ ·)
 
 /-- The negative series attaches its prefix to the interrogative in the form `pre`, one of
 *sem-*, *se-* and *sen-*. -/
 def sem (pre : String) : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative (pre ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref pre] ++ ·)
 
 /-- The *akár*-series attaches the prefix *akár-* to the interrogative. -/
 def akár : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("akár" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "akár"] ++ ·)
 
 /-- The *bár*-series attaches the prefix *bár-* to the interrogative. -/
 def bár : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("bár" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "bár"] ++ ·)
 
 /-- The marginal *né*-series attaches the prefix *né-* to the interrogative. -/
 def né : InterrogativePronoun → IndefinitePronoun :=
-  IndefinitePronoun.ofInterrogative ("né" ++ ·)
+  IndefinitePronoun.ofInterrogative ([.pref "né"] ++ ·)
 
 /-! ### The person row -/
 

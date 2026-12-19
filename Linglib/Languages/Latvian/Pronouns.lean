@@ -34,22 +34,22 @@ open Morphology (Morph)
 /-! ### Interrogative pronouns -/
 
 /-- *kas* 'who' and 'what', one form asking about a person or a thing. -/
-def kas : InterrogativePronoun := { form := "kas", ontology := {.person, .thing} }
+def kas : InterrogativePronoun := { morphs := [.free "kas"], ontology := {.person, .thing} }
 
 /-- *kur* 'where'. -/
-def kur : InterrogativePronoun := { form := "kur", ontology := {.place} }
+def kur : InterrogativePronoun := { morphs := [.free "kur"], ontology := {.place} }
 
 /-- *kad* 'when'. -/
-def kad : InterrogativePronoun := { form := "kad", ontology := {.time} }
+def kad : InterrogativePronoun := { morphs := [.free "kad"], ontology := {.time} }
 
 /-- *kā* 'how'. -/
-def kā : InterrogativePronoun := { form := "kā", ontology := {.manner} }
+def kā : InterrogativePronoun := { morphs := [.free "kā"], ontology := {.manner} }
 
 /-- *kāds* 'what, what kind', a determiner. -/
-def kāds : InterrogativePronoun := { form := "kāds", ontology := {.determiner} }
+def kāds : InterrogativePronoun := { morphs := [.free "kāds"], ontology := {.determiner} }
 
 /-- *kurš* 'which, who', a determiner, asking about a member of a known set. -/
-def kurš : InterrogativePronoun := { form := "kurš", ontology := {.determiner} }
+def kurš : InterrogativePronoun := { morphs := [.free "kurš"], ontology := {.determiner} }
 
 /-! ### The emphatic pronoun -/
 
