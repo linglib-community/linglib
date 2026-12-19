@@ -100,10 +100,10 @@ theorem sinceConstruction_unique_eq_true_of_subset (hsub : R c t ⊆ R' c t)
 variable (ago c) in
 /-- The construction with the clause a uniqueness definite is Strawson downward entailing in the
 clause and Strawson upward entailing as well. -/
-theorem isStrawsonUE_and_isStrawsonDE_sinceConstruction_unique :
-    IsStrawsonUE (fun R : Ctx → T → Set T ↦ sinceConstruction ago (unique R) c) ∧
-      IsStrawsonDE fun R : Ctx → T → Set T ↦ sinceConstruction ago (unique R) c :=
-  isStrawsonUE_and_isStrawsonDE_unique_toTrivalent _ c
+theorem strawsonMonotone_and_strawsonAntitone_sinceConstruction_unique :
+    StrawsonMonotone (fun R : Ctx → T → Set T ↦ sinceConstruction ago (unique R) c) ∧
+      StrawsonAntitone fun R : Ctx → T → Set T ↦ sinceConstruction ago (unique R) c :=
+  strawsonMonotone_and_strawsonAntitone_unique_toTrivalent _ c
 
 end Construction
 
@@ -123,14 +123,15 @@ theorem not_antitone_posExt_sinceUnique :
 /-- On every time line the uniqueness reading is Strawson downward entailing and Strawson upward
 entailing in the clause, where von Fintel's meaning is Strawson downward entailing and on some
 time line not Strawson upward entailing. -/
-theorem isStrawsonDE_and_isStrawsonUE_sinceUnique :
-    ((∀ m, IsStrawsonDE (sinceUnique m)) ∧ ∀ m, IsStrawsonUE (sinceUnique m)) ∧
-      (∀ m, IsStrawsonDE (Context.sinceTemporal m)) ∧
-        ¬ ∀ m, IsStrawsonUE (Context.sinceTemporal m) :=
-  have h (m : Context.Ago) := isStrawsonUE_and_isStrawsonDE_sinceConstruction_unique m.ago ()
+theorem strawsonAntitone_and_strawsonMonotone_sinceUnique :
+    ((∀ m, StrawsonAntitone (sinceUnique m)) ∧ ∀ m, StrawsonMonotone (sinceUnique m)) ∧
+      (∀ m, StrawsonAntitone (Context.sinceTemporal m)) ∧
+        ¬ ∀ m, StrawsonMonotone (Context.sinceTemporal m) :=
+  have h (m : Context.Ago) :=
+    strawsonMonotone_and_strawsonAntitone_sinceConstruction_unique m.ago ()
   have hm (T : Type) : Monotone fun (p : Set T) (_ : Unit) (_ : T) ↦ p := fun _ _ h _ _ ↦ h
   ⟨⟨fun m ↦ (h m).2.comp_monotone (hm _), fun m ↦ (h m).1.comp_monotone (hm _)⟩,
-    Context.isStrawsonDE_sinceTemporal, Context.not_isStrawsonUE_sinceTemporal⟩
+    Context.strawsonAntitone_sinceTemporal, Context.not_strawsonMonotone_sinceTemporal⟩
 
 /-! ### The examples -/
 

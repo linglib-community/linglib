@@ -171,7 +171,7 @@ end Desire.BestWorlds
 /-! ### Strawson monotonicity
 
 Von Fintel calls *glad* upward entailing; its presupposition that the domain contains non-`p`
-worlds can fail at a larger argument, so `isStrawsonUE_glad` is the Strawson form he states for
+worlds can fail at a larger argument, so `strawsonMonotone_glad` is the Strawson form he states for
 *want*. With suitable ordering sources *sorry* also covers *regret*, *amazed* and *surprised*. -/
 
 namespace Desire.BestWorlds
@@ -182,31 +182,31 @@ variable {W : Type*} (dox base : W → Set W) (g : W → Set (Set W))
 
 open Classical in
 /-- *Want* is Strawson upward entailing in its complement ([von-fintel-1999], §3.2). -/
-theorem isStrawsonUE_want : IsStrawsonUE (want base g) :=
+theorem strawsonMonotone_want : StrawsonMonotone (want base g) :=
   .of_monotone (a := fun p w ↦ Want (g w) (base w) p) (fun _ _ h _ hw ↦ hw.trans h)
     fun _ _ ↦ condEvent_kLE
 
 open Classical in
-theorem isStrawsonUE_glad : IsStrawsonUE (glad dox base g) :=
+theorem strawsonMonotone_glad : StrawsonMonotone (glad dox base g) :=
   .of_monotone (a := fun p w ↦ Want (g w) (base w) p) (fun _ _ h _ hw ↦ hw.trans h)
     fun _ _ ↦ Bilattice.kLE_trans (transplication_kLE _ _) condEvent_kLE
 
 /-- *Glad* is not Strawson downward entailing ([von-fintel-1999], §3.3). -/
-theorem not_isStrawsonDE_glad :
-    ¬ IsStrawsonDE (glad (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
+theorem not_strawsonAntitone_glad :
+    ¬ StrawsonAntitone (glad (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
   have hb : (≤[{{(1 : Fin 3)}}]).minimals (Set.univ : Set (Fin 3)) = {1} := by
     rw [Preorder.minimals_ofLowerSets_eq ⟨1, Set.mem_univ _, by simp⟩]
     ext
     simp
   intro h
-  have := h (p := {0}) (q := {0, 1}) (by simp) 0
+  have := strawsonAntitone_iff_strawsonEntails.1 h (p := {0}) (q := {0, 1}) (by simp) 0
   simp [glad, Want, IsContingent, hb] at this
   exact this ⟨2, by simp⟩ ⟨1, by simp⟩
 
 open Classical in
 /-- *Sorry* is Strawson anti-additive in its complement, since wanting a disjunction false is
 wanting each disjunct false. -/
-theorem isStrawsonAntiAdditive_regret : IsStrawsonAntiAdditive (regret dox base g) :=
+theorem strawsonAntiAdditive_regret : StrawsonAntiAdditive (regret dox base g) :=
   .of_map_sup (a := fun p w ↦ Want (g w) (base w) pᶜ)
     (fun p q ↦ funext fun w ↦ propext <| by
       show Want (g w) (base w) (p ∪ q)ᶜ ↔ Want (g w) (base w) pᶜ ∧ Want (g w) (base w) qᶜ
@@ -231,13 +231,13 @@ theorem not_antitone_posExt_regret :
 /-- *Sorry that Robin bought a Civic* does not Strawson-entail *sorry that Robin bought a Civic or
 a Golf*, defined and false when the subject prefers the Golf. The subject believes world `0` and
 prefers world `1`. -/
-theorem not_isStrawsonUE_regret :
-    ¬ IsStrawsonUE (regret (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
+theorem not_strawsonMonotone_regret :
+    ¬ StrawsonMonotone (regret (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
   have hb : (≤[{{(1 : Fin 3)}}]).minimals (Set.univ : Set (Fin 3)) = {1} := by
     rw [Preorder.minimals_ofLowerSets_eq ⟨1, Set.mem_univ _, by simp⟩]
     ext
     simp
-  exact not_isStrawsonUE (p := {0}) (q := {0, 1}) (w := 0) (by simp)
+  exact not_strawsonMonotone (p := {0}) (q := {0, 1}) (w := 0) (by simp)
     (by simp [regret, Want, IsContingent, hb])
     (by simp [regret, Want, IsContingent, hb]; exact ⟨2, by simp⟩)
 

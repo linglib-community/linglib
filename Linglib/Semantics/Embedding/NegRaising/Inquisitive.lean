@@ -32,7 +32,7 @@ wherever it is defined.
 * `NegRaising.ofModalBase_ofSet_eq_box`: on a declarative it is the presuppositional box.
 * `NegRaising.ofModalBase_ofSet_eq_false_iff`: it is false of a declarative exactly where the base
   lies within the declarative's negation and not within the declarative.
-* `NegRaising.isStrawsonUE_ofModalBase`: it is Strawson upward entailing in its complement.
+* `NegRaising.strawsonMonotone_ofModalBase`: it is Strawson upward entailing in its complement.
 * `NegRaising.ofModalBase_eq_true_of_info_eq_univ`: of a complement that is not informative it is
   true wherever it is defined.
 
@@ -103,8 +103,8 @@ theorem ofModalBase_query_eq_true (hd : ofModalBase M P.query w ≠ .undefined) 
 open Classical in
 /-- The predicate is Strawson upward entailing in its complement: where it is defined of both, a
 stronger complement it is true of makes it true of a weaker one. -/
-theorem isStrawsonUE_ofModalBase (M : W → Set W) :
-    Presupposition.IsStrawsonUE (ofModalBase M) :=
+theorem strawsonMonotone_ofModalBase (M : W → Set W) :
+    Presupposition.StrawsonMonotone (ofModalBase M) :=
   .of_monotone (a := fun P w ↦ w ∈ P.resolvedBy M) (fun _ _ h _ hw ↦ resolvedBy_mono M h hw)
     fun _ _ ↦ Trivalent.condEvent_kLE
 

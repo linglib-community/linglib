@@ -9,7 +9,6 @@ public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Reference.Iota
-public import Mathlib.Order.SupClosed
 
 /-!
 # Sbardolini (2026): Negative polarity, presuppositions, and the Harmony hypothesis
@@ -45,7 +44,8 @@ accessible worlds, and its row is not.
 * An environment is a family of functions of the slot `F` of the table, one for each model, as
   the contexts of `PolarityItem.Context` are. An environment without presupposition is the
   trivalent proposition of its truth condition, over a single world.
-* `IsSUM` takes at least one premise. With none, the cleft and a contradiction would fail it.
+* Strawson upward monotonicity is `Presupposition.StrawsonMultiplicative`. It takes at least one
+  premise. With none, the cleft and a contradiction would fail it.
 * The tautology and the contradiction are the determiners of the example sentences, *zero or
   more* and *at most one and at least three*.
 
@@ -159,68 +159,21 @@ section Licensing
 
 variable {α W : Type*} [SemilatticeInf α] {f : α → W → Trivalent}
 
-/-- An environment is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y` makes
-`f X₁ ∧ … ∧ f Xₙ`, together with the presupposition of `f Y`, entail `f Y` ([sbardolini-2026],
-§5). *Any* is grammatical only in an environment that is not SUM. -/
-def IsSUM (f : α → W → Trivalent) : Prop :=
-  ∀ (s : Finset α) (hs : s.Nonempty) (y : α), s.inf' hs id ≤ y →
-    ∀ w, (∀ x ∈ s, f x w = .true) → f y w ≠ .undefined → f y w = .true
-
-theorem IsSUM.isStrawsonUE (h : IsSUM f) : IsStrawsonUE f := fun p q hpq w hp hq ↦
-  h {p} (Finset.singleton_nonempty p) q (by simpa using hpq) w (by simpa using hp) hq
-
-open Classical in
-/-- An environment is SUM exactly when its values have at most the information of some assertion
-that sends meets to meets: where it is undefined, it can be given values that make it upward
-monotone for any number of premises. -/
-theorem isSUM_iff_exists_map_inf :
-    IsSUM f ↔ ∃ a : α → W → Prop, (∀ x y, a (x ⊓ y) = a x ⊓ a y) ∧
-      ∀ x w, f x w ≤ₖ ofProp (a x w) := by
-  refine ⟨fun h ↦ ⟨fun y w ↦ ∃ x ∈ infClosure {x | f x w = .true}, x ≤ y, fun x y ↦ ?_,
-    fun y w ↦ kLE_ofProp_iff.2 fun hd ↦ ⟨fun ht ↦ ⟨y, subset_infClosure ht, le_rfl⟩, ?_⟩⟩, ?_⟩
-  · exact funext fun w ↦ propext
-      ⟨fun ⟨z, hz, hle⟩ ↦ ⟨⟨z, hz, hle.trans inf_le_left⟩, z, hz, hle.trans inf_le_right⟩,
-        fun ⟨⟨z, hz, hzx⟩, z', hz', hzy⟩ ↦
-          ⟨z ⊓ z', infClosed_infClosure hz hz', inf_le_inf hzx hzy⟩⟩
-  · rintro ⟨_, ⟨s, hs, hsub, rfl⟩, hle⟩
-    exact h s hs y hle w (fun x hx ↦ hsub hx) hd
-  · rintro ⟨a, ha, hf⟩ s hs y hy w hall hd
-    have hm : a (s.inf' hs id) w := Finset.inf'_induction hs id (p := (a · w))
-      (fun x hx z hz ↦ by rw [ha]; exact ⟨hx, hz⟩)
-      fun x hx ↦ (kLE_ofProp_iff.1 (hf x w) (by simp [hall x hx])).1 (hall x hx)
-    rw [← inf_eq_left.2 hy, ha] at hm
-    exact (kLE_ofProp_iff.1 (hf y w) hd).2 hm.2
-
-open Classical in
--- An environment whose truth sets send meets to meets is SUM, whatever its presupposition.
-theorem IsSUM.of_posExt (h : ∀ x y, posExt (f (x ⊓ y)) = posExt (f x) ∩ posExt (f y)) :
-    IsSUM f :=
-  isSUM_iff_exists_map_inf.2 ⟨fun x w ↦ w ∈ posExt (f x), fun x y ↦ funext fun w ↦
-    congrArg (w ∈ ·) (h x y), fun _ _ ↦ (@kLE_ofProp_iff _ _ (propDecidable _)).2 fun _ ↦ .rfl⟩
-
-open Classical in
--- Without presuppositions, an environment is SUM exactly when it sends meets to meets, which is
--- upward monotonicity for any number of premises, §3.
-theorem isSUM_ofProp_iff {g : α → W → Prop} :
-    IsSUM (fun x w ↦ Trivalent.ofProp (g x w)) ↔ ∀ x y, g (x ⊓ y) = g x ⊓ g y := by
-  refine ⟨fun h x y ↦ ?_, fun h ↦ .of_posExt fun x y ↦ by ext w; simp [h x y]⟩
-  have hm := isStrawsonUE_ofProp_iff.1 h.isStrawsonUE
-  refine le_antisymm (le_inf (hm inf_le_left) (hm inf_le_right)) fun w hw ↦ ?_
-  simpa using h {x, y} (by simp) (x ⊓ y) (by simp [Finset.inf'_insert]) w
-    (by simp [hw.1, hw.2]) (by simp)
-
 open Classical in
 /-- An environment without presupposition is SUM exactly when its inner negation, the environment
 of the complement, is anti-additive ([zwarts-1998]). -/
-theorem isSUM_ofProp_iff_hasStrength {α : Type*} [BooleanAlgebra α] {g : α → W → Prop} :
-    IsSUM (fun x w ↦ Trivalent.ofProp (g x w)) ↔ HasStrength (g ∘ compl) .antiAdditive :=
-  isSUM_ofProp_iff.trans hasStrength_comp_compl_antiAdditive.symm
+theorem strawsonMultiplicative_ofProp_iff_hasStrength {α : Type*} [BooleanAlgebra α]
+    {g : α → W → Prop} :
+    StrawsonMultiplicative (fun x w ↦ Trivalent.ofProp (g x w)) ↔
+      HasStrength (g ∘ compl) .antiAdditive :=
+  strawsonMultiplicative_ofProp_iff.trans hasStrength_comp_compl_antiAdditive.symm
 
 /-- An environment that is SUM and Strawson downward entailing takes the same value at comparable
 arguments wherever both values are defined ([sbardolini-2026]'s footnote 7). -/
-theorem IsSUM.eq_of_isStrawsonDE (h : IsSUM f) (hd : IsStrawsonDE f) ⦃x y : α⦄ (hxy : x ≤ y)
-    (w : W) (hx : f x w ≠ .undefined) (hy : f y w ≠ .undefined) : f x w = f y w :=
-  isStrawsonUE_and_isStrawsonDE_iff.1 ⟨h.isStrawsonUE, hd⟩ hxy w hx hy
+theorem StrawsonMultiplicative.eq_of_strawsonAntitone (h : StrawsonMultiplicative f)
+    (hd : StrawsonAntitone f) ⦃x y : α⦄ (hxy : x ≤ y) (w : W) (hx : f x w ≠ .undefined)
+    (hy : f y w ≠ .undefined) : f x w = f y w :=
+  strawsonMonotone_and_strawsonAntitone_iff.1 ⟨h.strawsonMonotone, hd⟩ hxy w hx hy
 
 end Licensing
 
@@ -255,53 +208,58 @@ accessible from the world of evaluation: of *every* for necessity and of *some* 
 noncomputable abbrev modal (d : Det W) (R : SetRel W W) (w : W) : Set W → Unit → Trivalent :=
   scope d {v | (w, v) ∈ R}
 
-theorem isSUM_scope_iff {d : Det ι} {A : Set ι} :
-    IsSUM (scope d A) ↔ ∀ B C, d A (B ∩ C) ↔ d A B ∧ d A C :=
-  isSUM_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
+theorem strawsonMultiplicative_scope_iff {d : Det ι} {A : Set ι} :
+    StrawsonMultiplicative (scope d A) ↔ ∀ B C, d A (B ∩ C) ↔ d A B ∧ d A C :=
+  strawsonMultiplicative_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
     ⟨fun h ↦ iff_of_eq (congrFun h ()), fun h ↦ funext fun _ ↦ propext h⟩
 
 -- The scope of a determiner is SUM exactly when its inner negation is anti-additive in its
 -- scope, as *no* is, the inner negation of *every*.
-theorem isSUM_scope_iff_hasStrength {d : Det ι} {A : Set ι} :
-    IsSUM (scope d A) ↔ HasStrength (d.innerNeg A) .antiAdditive :=
-  isSUM_scope_iff.trans <| (forall₂_congr fun _ _ ↦ eq_iff_iff.symm).trans
+theorem strawsonMultiplicative_scope_iff_hasStrength {d : Det ι} {A : Set ι} :
+    StrawsonMultiplicative (scope d A) ↔ HasStrength (d.innerNeg A) .antiAdditive :=
+  strawsonMultiplicative_scope_iff.trans <| (forall₂_congr fun _ _ ↦ eq_iff_iff.symm).trans
     (hasStrength_comp_compl_antiAdditive (g := d A)).symm
 
-theorem isSUM_restrictor_iff {d : Det ι} {B : Set ι} :
-    IsSUM (restrictor d B) ↔ ∀ A C, d (A ∩ C) B ↔ d A B ∧ d C B :=
-  isSUM_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
+theorem strawsonMultiplicative_restrictor_iff {d : Det ι} {B : Set ι} :
+    StrawsonMultiplicative (restrictor d B) ↔ ∀ A C, d (A ∩ C) B ↔ d A B ∧ d C B :=
+  strawsonMultiplicative_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
     ⟨fun h ↦ iff_of_eq (congrFun h ()), fun h ↦ funext fun _ ↦ propext h⟩
 
-theorem isStrawsonUE_scope_iff {d : Det ι} {A : Set ι} :
-    IsStrawsonUE (scope d A) ↔ Monotone (d A) :=
-  isStrawsonUE_ofProp_iff.trans ⟨fun h _ _ hBC ↦ h hBC (), fun h _ _ hBC _ ↦ h hBC⟩
+theorem strawsonMonotone_scope_iff {d : Det ι} {A : Set ι} :
+    StrawsonMonotone (scope d A) ↔ Monotone (d A) :=
+  strawsonMonotone_ofProp_iff.trans ⟨fun h _ _ hBC ↦ h hBC (), fun h _ _ hBC _ ↦ h hBC⟩
 
-theorem isStrawsonUE_restrictor_iff {d : Det ι} {B : Set ι} :
-    IsStrawsonUE (restrictor d B) ↔ Monotone (d · B) :=
-  isStrawsonUE_ofProp_iff.trans ⟨fun h _ _ hAC ↦ h hAC (), fun h _ _ hAC _ ↦ h hAC⟩
+theorem strawsonMonotone_restrictor_iff {d : Det ι} {B : Set ι} :
+    StrawsonMonotone (restrictor d B) ↔ Monotone (d · B) :=
+  strawsonMonotone_ofProp_iff.trans ⟨fun h _ _ hAC ↦ h hAC (), fun h _ _ hAC _ ↦ h hAC⟩
 
 -- With two premises, the scope of *some* over a restrictor with two members is not SUM, and
 -- neither is a possibility modal over two accessible worlds, as (11a) shows.
-theorem not_isSUM_scope_some {A : Set ι} {a b : ι} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) :
-    ¬ IsSUM (scope Det.some A) := fun h ↦ by
-  obtain ⟨x, -, rfl, hx⟩ := (isSUM_scope_iff.1 h {a} {b}).2 ⟨⟨a, ha, rfl⟩, b, hb, rfl⟩
+theorem not_strawsonMultiplicative_scope_some {A : Set ι} {a b : ι} (ha : a ∈ A) (hb : b ∈ A)
+    (hab : a ≠ b) :
+    ¬ StrawsonMultiplicative (scope Det.some A) := fun h ↦ by
+  obtain ⟨x, -, rfl, hx⟩ :=
+    (strawsonMultiplicative_scope_iff.1 h {a} {b}).2 ⟨⟨a, ha, rfl⟩, b, hb, rfl⟩
   exact hab hx
 
 -- With two premises, the restrictor of *some* over a scope with two members is not SUM.
-theorem not_isSUM_restrictor_some {B : Set ι} {a b : ι} (ha : a ∈ B) (hb : b ∈ B) (hab : a ≠ b) :
-    ¬ IsSUM (restrictor Det.some B) := fun h ↦ by
-  obtain ⟨x, ⟨rfl, hx⟩, -⟩ := (isSUM_restrictor_iff.1 h {a} {b}).2 ⟨⟨a, rfl, ha⟩, b, rfl, hb⟩
+theorem not_strawsonMultiplicative_restrictor_some {B : Set ι} {a b : ι} (ha : a ∈ B)
+    (hb : b ∈ B) (hab : a ≠ b) :
+    ¬ StrawsonMultiplicative (restrictor Det.some B) := fun h ↦ by
+  obtain ⟨x, ⟨rfl, hx⟩, -⟩ :=
+    (strawsonMultiplicative_restrictor_iff.1 h {a} {b}).2 ⟨⟨a, rfl, ha⟩, b, rfl, hb⟩
   exact hab hx
 
 -- With two premises, the scope of *most* over three professors is not SUM: *most* of them are
 -- in `{0, 1}` and *most* in `{1, 2}`, but only one is in both.
-theorem not_isSUM_scope_most : ¬ IsSUM (scope Det.most (Set.univ : Set (Fin 3))) := fun h ↦ by
-  have := (isSUM_scope_iff.1 h {x | x ≠ 2} {x | x ≠ 0}).2
+theorem not_strawsonMultiplicative_scope_most :
+    ¬ StrawsonMultiplicative (scope Det.most (Set.univ : Set (Fin 3))) := fun h ↦ by
+  have := (strawsonMultiplicative_scope_iff.1 h {x | x ≠ 2} {x | x ≠ 0}).2
   revert this; decide
 
 -- *\*If Mary got sick, she drank anything*: the consequent of a conditional is SUM.
-theorem isSUM_consequent {I : Type*} (horizon : I → Set W) (p : Set W) :
-    IsSUM (Conditional.horizonCounterfactual horizon p) :=
+theorem strawsonMultiplicative_consequent {I : Type*} (horizon : I → Set W) (p : Set W) :
+    StrawsonMultiplicative (Conditional.horizonCounterfactual horizon p) :=
   .of_posExt fun x y ↦ by
     ext i
     simp only [mem_posExt, Conditional.horizonCounterfactual_eq_true_iff, Set.mem_inter_iff,
@@ -310,9 +268,9 @@ theorem isSUM_consequent {I : Type*} (horizon : I → Set W) (p : Set W) :
 
 -- *\*The student with any books sold them* has an environment SUM for one premise: *the novel
 -- was long* and *there was exactly one book* entail *the book was long* (19).
-theorem isStrawsonUE_definite_restrictor (B : Set ι) :
-    IsStrawsonUE fun F ↦ definite (W := W) F B := by
-  intro F G hFG w hF hG
+theorem strawsonMonotone_definite_restrictor (B : Set ι) :
+    StrawsonMonotone fun F ↦ definite (W := W) F B := by
+  refine strawsonMonotone_iff_strawsonEntails.2 fun F G hFG w hF hG ↦ ?_
   obtain ⟨e, he, heB⟩ := presupOfReferent_eq_true_iff.1 hF
   obtain ⟨e', he'⟩ := Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hG))
   obtain rfl := (mem_iota.1 he').2 e (hFG (mem_iota.1 he).1)
@@ -320,14 +278,17 @@ theorem isStrawsonUE_definite_restrictor (B : Set ι) :
 
 -- With two premises, the restrictor of the singular definite is not SUM: *the novel* and *the
 -- cookbook* can be long while *the poem* is not, though nothing is both a novel and a cookbook.
-theorem not_isSUM_definite_restrictor [Nonempty W] {B : Set ι} {a b c : ι} (ha : a ∈ B)
-    (hb : b ∈ B) (hc : c ∉ B) (hab : a ≠ b) : ¬ IsSUM fun F ↦ definite (W := W) F B := fun h ↦ by
+theorem not_strawsonMultiplicative_definite_restrictor [Nonempty W] {B : Set ι} {a b c : ι}
+    (ha : a ∈ B) (hb : b ∈ B) (hc : c ∉ B) (hab : a ≠ b) :
+    ¬ StrawsonMultiplicative fun F ↦ definite (W := W) F B := fun h ↦ by
   classical
-  have := h {{a}, {b}} (by simp) {c} (by simp [Finset.inf'_insert, hab]) (Classical.arbitrary W)
+  have := strawsonMultiplicative_iff.1 h {{a}, {b}} (by simp) {c}
+    (by simp [Finset.inf'_insert, hab]) (Classical.arbitrary W)
   simp [definite, ha, hb, hc] at this
 
 -- *\*The student sold any books*: the scope of the singular definite is SUM.
-theorem isSUM_definite_scope (A : Set ι) : IsSUM (definite (W := W) A) :=
+theorem strawsonMultiplicative_definite_scope (A : Set ι) :
+    StrawsonMultiplicative (definite (W := W) A) :=
   .of_posExt fun B C ↦ by
     ext w
     simp only [mem_posExt, definite, presupOfReferent_eq_true_iff, Set.mem_inter_iff]
@@ -336,15 +297,16 @@ theorem isSUM_definite_scope (A : Set ι) : IsSUM (definite (W := W) A) :=
 
 -- *\*It is Mary who sold any books*: the cleft, which presupposes that exactly one thing is `F`
 -- and says that it is `x`, is SUM, being the singular definite with scope `{x}` (20a).
-theorem isSUM_cleft (x : ι) : IsSUM fun F ↦ definite (W := W) F {x} := by
-  intro s hs y hy w hall hdef
+theorem strawsonMultiplicative_cleft (x : ι) :
+    StrawsonMultiplicative fun F ↦ definite (W := W) F {x} := by
+  refine strawsonMultiplicative_iff.2 fun s hs y hy w hall hn ↦ ?_
+  replace hn : definite (W := W) y {x} w = .false := hn
   have hx : ∀ F ∈ s, x ∈ F := fun F hF ↦ by
     obtain ⟨e, he, rfl⟩ := presupOfReferent_eq_true_iff.1 (hall F hF)
     exact (mem_iota.1 he).1
-  obtain ⟨e, he⟩ :=
-    Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hdef))
-  exact presupOfReferent_eq_true_iff.2 ⟨e, he, ((mem_iota.1 he).2 x
-    (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm⟩
+  obtain ⟨e, he, hne⟩ := presupOfReferent_eq_false_iff.1 hn
+  exact hne ((mem_iota.1 he).2 x
+    (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm
 
 end Environments
 
@@ -365,143 +327,151 @@ theorem innerNeg_some_accessible (p : Accessibility) :
       exact h fun v hv ↦ by_contra fun hvP ↦ hne ⟨v, hv, hvP⟩⟩
 
 -- *\*Mary ate any pizza*
-theorem judgment_episodic : (∀ ι : Type, IsSUM (predication (positiveAssertion ι))) ↔
+theorem judgment_episodic :
+    (∀ ι : Type, StrawsonMultiplicative (predication (positiveAssertion ι))) ↔
     Examples.table1_episodic.judgment = .ungrammatical :=
-  iff_of_true (fun ι ↦ isSUM_ofProp_iff_hasStrength.2 (hasStrength_negation .antiAdditive ι)) rfl
+  iff_of_true (fun ι ↦ strawsonMultiplicative_ofProp_iff_hasStrength.2
+    (hasStrength_negation .antiAdditive ι)) rfl
 
 -- *Mary didn't eat any pizza*
-theorem judgment_negation : (∀ ι : Type, IsSUM (predication (negation ι))) ↔
+theorem judgment_negation : (∀ ι : Type, StrawsonMultiplicative (predication (negation ι))) ↔
     Examples.table1_negation.judgment = .ungrammatical :=
   iff_of_false (fun h ↦ not_monotone_negation fun ι ↦
-    isStrawsonUE_ofProp_iff.1 (h ι).isStrawsonUE) (by decide)
+    strawsonMonotone_ofProp_iff.1 (h ι).strawsonMonotone) (by decide)
 
 -- *\*Everyone who left ate any pizza*
-theorem judgment_everyScope : (∀ (ι : Type) (A : Set ι), IsSUM (scope Det.every A)) ↔
+theorem judgment_everyScope :
+    (∀ (ι : Type) (A : Set ι), StrawsonMultiplicative (scope Det.every A)) ↔
     Examples.table1_everyScope.judgment = .ungrammatical :=
-  iff_of_true (fun ι A ↦ isSUM_scope_iff_hasStrength.2
+  iff_of_true (fun ι A ↦ strawsonMultiplicative_scope_iff_hasStrength.2
     ((hasStrength_nobody_iff (s := .antiAdditive)).2 le_rfl ⟨ι, A⟩)) rfl
 
 -- *Everyone who ate any pizza left*
-theorem judgment_everyRestrictor : (∀ (ι : Type) (B : Set ι), IsSUM (restrictor Det.every B)) ↔
+theorem judgment_everyRestrictor :
+    (∀ (ι : Type) (B : Set ι), StrawsonMultiplicative (restrictor Det.every B)) ↔
     Examples.table1_everyRestrictor.judgment = .ungrammatical :=
   iff_of_false (fun h ↦ not_monotone_universalRestrictor fun p ↦
-    isStrawsonUE_restrictor_iff.1 (h p.ι p.A).isStrawsonUE) (by decide)
+    strawsonMonotone_restrictor_iff.1 (h p.ι p.A).strawsonMonotone) (by decide)
 
 -- *\*Someone who left ate any pizza*: the scope of *some* is SUM for one premise and not for two.
 theorem judgment_someScope :
-    ((∀ (ι : Type) (A : Set ι), IsStrawsonUE (scope Det.some A)) ↔
+    ((∀ (ι : Type) (A : Set ι), StrawsonMonotone (scope Det.some A)) ↔
       Examples.table1_someScope.judgment = .ungrammatical) ∧
-    ¬ ∀ (ι : Type) (A : Set ι), IsSUM (scope Det.some A) :=
-  ⟨iff_of_true (fun _ A ↦ isStrawsonUE_scope_iff.2 (Det.monotone_some A)) rfl,
-    fun h ↦ not_isSUM_scope_some (a := Bool.true) (b := Bool.false) trivial trivial (by decide)
-      (h Bool Set.univ)⟩
+    ¬ ∀ (ι : Type) (A : Set ι), StrawsonMultiplicative (scope Det.some A) :=
+  ⟨iff_of_true (fun _ A ↦ strawsonMonotone_scope_iff.2 (Det.monotone_some A)) rfl,
+    fun h ↦ not_strawsonMultiplicative_scope_some (a := Bool.true) (b := Bool.false) trivial
+      trivial (by decide) (h Bool Set.univ)⟩
 
 -- *\*Someone who ate any pizza left*: so is its restrictor.
 theorem judgment_someRestrictor :
-    ((∀ (ι : Type) (B : Set ι), IsStrawsonUE (restrictor Det.some B)) ↔
+    ((∀ (ι : Type) (B : Set ι), StrawsonMonotone (restrictor Det.some B)) ↔
       Examples.table1_someRestrictor.judgment = .ungrammatical) ∧
-    ¬ ∀ (ι : Type) (B : Set ι), IsSUM (restrictor Det.some B) :=
-  ⟨iff_of_true (fun _ B ↦ isStrawsonUE_restrictor_iff.2 (Det.restrictorMonotone_some B)) rfl,
-    fun h ↦ not_isSUM_restrictor_some (a := Bool.true) (b := Bool.false) trivial trivial
-      (by decide) (h Bool Set.univ)⟩
+    ¬ ∀ (ι : Type) (B : Set ι), StrawsonMultiplicative (restrictor Det.some B) :=
+  ⟨iff_of_true (fun _ B ↦ strawsonMonotone_restrictor_iff.2 (Det.restrictorMonotone_some B)) rfl,
+    fun h ↦ not_strawsonMultiplicative_restrictor_some (a := Bool.true) (b := Bool.false) trivial
+      trivial (by decide) (h Bool Set.univ)⟩
 
 -- *\*Most professors ate any pizza*: so is the scope of *most*.
 theorem judgment_mostScope :
-    ((∀ (ι : Type) [Finite ι] (A : Set ι), IsStrawsonUE (scope Det.most A)) ↔
+    ((∀ (ι : Type) [Finite ι] (A : Set ι), StrawsonMonotone (scope Det.most A)) ↔
       Examples.table1_mostScope.judgment = .ungrammatical) ∧
-    ¬ ∀ (ι : Type) [Finite ι] (A : Set ι), IsSUM (scope Det.most A) :=
-  ⟨iff_of_true (fun _ _ A ↦ isStrawsonUE_scope_iff.2 (Det.scopeMonotone_most A)) rfl,
-    fun h ↦ not_isSUM_scope_most (h (Fin 3) Set.univ)⟩
+    ¬ ∀ (ι : Type) [Finite ι] (A : Set ι), StrawsonMultiplicative (scope Det.most A) :=
+  ⟨iff_of_true (fun _ _ A ↦ strawsonMonotone_scope_iff.2 (Det.scopeMonotone_most A)) rfl,
+    fun h ↦ not_strawsonMultiplicative_scope_most (h (Fin 3) Set.univ)⟩
 
 -- *Most professors who ate any pizza left*
 theorem judgment_mostRestrictor :
-    (∀ (ι : Type) [Finite ι] (B : Set ι), IsSUM (restrictor Det.most B)) ↔
+    (∀ (ι : Type) [Finite ι] (B : Set ι), StrawsonMultiplicative (restrictor Det.most B)) ↔
       Examples.table1_mostRestrictor.judgment = .ungrammatical :=
   iff_of_false (fun h ↦ Det.not_restrictorMonotone_most fun B ↦
-    isStrawsonUE_restrictor_iff.1 (h (Fin 3) B).isStrawsonUE) (by decide)
+    strawsonMonotone_restrictor_iff.1 (h (Fin 3) B).strawsonMonotone) (by decide)
 
 -- *If Mary drank anything, she got sick*
-theorem judgment_antecedent : (∀ p, IsSUM (conditionalAntecedent p)) ↔
+theorem judgment_antecedent : (∀ p, StrawsonMultiplicative (conditionalAntecedent p)) ↔
     Examples.table1_antecedent.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_isStrawsonUE_conditionalAntecedent fun p ↦ (h p).isStrawsonUE)
+  iff_of_false (fun h ↦ not_strawsonMonotone_conditionalAntecedent fun p ↦ (h p).strawsonMonotone)
     (by decide)
 
 -- *\*If Mary got sick, she drank anything*
 theorem judgment_consequent :
     (∀ (I W : Type) (horizon : I → Set W) (p : Set W),
-      IsSUM (Conditional.horizonCounterfactual horizon p)) ↔
+      StrawsonMultiplicative (Conditional.horizonCounterfactual horizon p)) ↔
       Examples.table1_consequent.judgment = .ungrammatical :=
-  iff_of_true (fun _ _ ↦ isSUM_consequent) rfl
+  iff_of_true (fun _ _ ↦ strawsonMultiplicative_consequent) rfl
 
 /-- *Mary might drink anything*: a possibility modal is the scope of *some* over the accessible
 worlds, in which *any* is ungrammatical. It is not SUM, and it is SUM for one premise. -/
 theorem judgment_possibility :
-    ((∀ (W : Type) (R : SetRel W W) (w : W), IsSUM (modal Det.some R w)) ↔
+    ((∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.some R w)) ↔
       Examples.table1_possibility.judgment = .ungrammatical) ∧
-    ∀ (W : Type) (R : SetRel W W) (w : W), IsStrawsonUE (modal Det.some R w) :=
+    ∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMonotone (modal Det.some R w) :=
   ⟨iff_of_false (fun h ↦ absurd ((hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun p ↦
-      innerNeg_some_accessible p ▸ isSUM_scope_iff_hasStrength.1 (h p.W p.R p.w)) (by decide))
+      innerNeg_some_accessible p ▸
+        strawsonMultiplicative_scope_iff_hasStrength.1 (h p.W p.R p.w)) (by decide))
       (by decide),
-    fun _ _ _ ↦ isStrawsonUE_scope_iff.2 (Det.monotone_some _)⟩
+    fun _ _ _ ↦ strawsonMonotone_scope_iff.2 (Det.monotone_some _)⟩
 
 -- *\*Mary must drink anything*
 theorem judgment_necessity :
-    (∀ (W : Type) (R : SetRel W W) (w : W), IsSUM (modal Det.every R w)) ↔
+    (∀ (W : Type) (R : SetRel W W) (w : W), StrawsonMultiplicative (modal Det.every R w)) ↔
       Examples.table1_necessity.judgment = .ungrammatical :=
-  iff_of_true (fun W R w ↦ isSUM_scope_iff_hasStrength.2
+  iff_of_true (fun W R w ↦ strawsonMultiplicative_scope_iff_hasStrength.2
     ((hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl ⟨W, R, w⟩)) rfl
 
 -- *\*Zero or more students read anything*: a tautology is SUM, and downward entailing as well.
 theorem judgment_tautology :
-    ((∀ (ι : Type) (A : Set ι), IsSUM (scope (Det.atLeast 0) A)) ↔
+    ((∀ (ι : Type) (A : Set ι), StrawsonMultiplicative (scope (Det.atLeast 0) A)) ↔
       Examples.table1_tautology.judgment = .ungrammatical) ∧
     ∀ (ι : Type) (A : Set ι), Antitone (Det.atLeast 0 A) :=
-  ⟨iff_of_true (fun _ _ ↦ isSUM_scope_iff.2 fun _ _ ↦ by simp [Det.atLeast_apply]) rfl,
+  ⟨iff_of_true
+      (fun _ _ ↦ strawsonMultiplicative_scope_iff.2 fun _ _ ↦ by simp [Det.atLeast_apply]) rfl,
     fun _ _ _ _ _ _ ↦ Nat.zero_le _⟩
 
 -- *\*At most 1 and at least 3 students read anything*
 theorem judgment_contradiction :
-    (∀ (ι : Type) (A : Set ι), IsSUM (scope (Det.atMost 1 ⊓ Det.atLeast 3) A)) ↔
+    (∀ (ι : Type) (A : Set ι), StrawsonMultiplicative (scope (Det.atMost 1 ⊓ Det.atLeast 3) A)) ↔
       Examples.table1_contradiction.judgment = .ungrammatical :=
-  iff_of_true (fun _ _ ↦ isSUM_scope_iff.2 fun _ _ ↦ by
+  iff_of_true (fun _ _ ↦ strawsonMultiplicative_scope_iff.2 fun _ _ ↦ by
     simp only [Det.inf_apply, Det.atLeast_apply, Det.atMost_apply]; omega) rfl
 
 -- *\*The student with any books sold them*: the restrictor of the singular definite is SUM for
 -- one premise and not for two.
 theorem judgment_theRestrictor :
-    ((∀ (ι W : Type) (B : Set ι), IsStrawsonUE fun F ↦ definite (W := W) F B) ↔
+    ((∀ (ι W : Type) (B : Set ι), StrawsonMonotone fun F ↦ definite (W := W) F B) ↔
       Examples.table1_theRestrictor.judgment = .ungrammatical) ∧
-    ¬ ∀ (ι W : Type) (B : Set ι), IsSUM fun F ↦ definite (W := W) F B :=
-  ⟨iff_of_true (fun _ _ ↦ isStrawsonUE_definite_restrictor) rfl,
-    fun h ↦ not_isSUM_definite_restrictor (B := {0, 1}) (a := 0) (b := 1) (c := 2) (by simp)
-      (by simp) (by simp) (by decide) (h (Fin 3) Unit _)⟩
+    ¬ ∀ (ι W : Type) (B : Set ι), StrawsonMultiplicative fun F ↦ definite (W := W) F B :=
+  ⟨iff_of_true (fun _ _ ↦ strawsonMonotone_definite_restrictor) rfl,
+    fun h ↦ not_strawsonMultiplicative_definite_restrictor (B := {0, 1}) (a := 0) (b := 1)
+      (c := 2) (by simp) (by simp) (by simp) (by decide) (h (Fin 3) Unit _)⟩
 
 -- *\*The student sold any books*
-theorem judgment_theScope : (∀ (ι W : Type) (A : Set ι), IsSUM (definite (W := W) A)) ↔
+theorem judgment_theScope :
+    (∀ (ι W : Type) (A : Set ι), StrawsonMultiplicative (definite (W := W) A)) ↔
     Examples.table1_theScope.judgment = .ungrammatical :=
-  iff_of_true (fun _ _ ↦ isSUM_definite_scope) rfl
+  iff_of_true (fun _ _ ↦ strawsonMultiplicative_definite_scope) rfl
 
 -- *Only Mary sold any books*
-theorem judgment_only : (∀ p, IsSUM (onlyFocus p)) ↔
+theorem judgment_only : (∀ p, StrawsonMultiplicative (onlyFocus p)) ↔
     Examples.table1_only.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_isStrawsonUE_onlyFocus fun p ↦ (h p).isStrawsonUE) (by decide)
+  iff_of_false (fun h ↦ not_strawsonMonotone_onlyFocus fun p ↦ (h p).strawsonMonotone) (by decide)
 
 -- *\*It is Mary who sold any books*
-theorem judgment_cleft : (∀ (ι W : Type) (x : ι), IsSUM fun F ↦ definite (W := W) F {x}) ↔
+theorem judgment_cleft :
+    (∀ (ι W : Type) (x : ι), StrawsonMultiplicative fun F ↦ definite (W := W) F {x}) ↔
     Examples.table1_cleft.judgment = .ungrammatical :=
-  iff_of_true (fun _ _ ↦ isSUM_cleft) rfl
+  iff_of_true (fun _ _ ↦ strawsonMultiplicative_cleft) rfl
 
 -- *John is sorry that Mary sold any books*
-theorem judgment_sorry : (∀ p, IsSUM (adversative p)) ↔
+theorem judgment_sorry : (∀ p, StrawsonMultiplicative (adversative p)) ↔
     Examples.table1_sorry.judgment = .ungrammatical :=
-  iff_of_false (fun h ↦ not_isStrawsonUE_adversative fun p ↦ (h p).isStrawsonUE) (by decide)
+  iff_of_false (fun h ↦ not_strawsonMonotone_adversative fun p ↦ (h p).strawsonMonotone) (by decide)
 
 -- *Most professors who understand anything are very appreciative* (7c): the restrictor of *most*
 -- is not Strawson downward entailing either.
-theorem not_isStrawsonDE_restrictor_most :
-    ¬ ∀ p : FinitePredicate, IsStrawsonDE (restrictor Det.most p.A) :=
+theorem not_strawsonAntitone_restrictor_most :
+    ¬ ∀ p : FinitePredicate, StrawsonAntitone (restrictor Det.most p.A) :=
   fun h ↦ Det.not_restrictorAntitone_most fun B _ _ hFG hG ↦
-    isStrawsonDE_ofProp_iff.1 (h ⟨⟨Fin 3, B⟩⟩) hFG () hG
+    strawsonAntitone_ofProp_iff.1 (h ⟨⟨Fin 3, B⟩⟩) hFG () hG
 
 end Table
 
