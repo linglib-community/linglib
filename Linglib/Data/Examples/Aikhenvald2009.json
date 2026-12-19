@@ -1,4 +1,10 @@
 {
+  "index": {"type": "Example", "doc": "The examples of completive medial clauses of the chapter."},
+  "spans": {"labels": {"type": "SpanLabel", "doc": "The labels of the spans the rows mark.",
+                       "levels": [{"name": "medial", "label": "medial", "doc": "the predicate of a medial clause, which bears the clause's marker"}]},
+            "lexemes": {"type": "Lexeme", "doc": "The markers of the rows' medial clauses.",
+                        "levels": [{"name": "ku", "label": "ku", "doc": "the same-subject completive *-ku*"},
+                                   {"name": "k", "label": "k", "doc": "the different-subject completive *-k*"}]}},
   "readings": {
     "lean": "reading",
     "type": "Reading",
@@ -60,6 +66,7 @@
           "judgment": "acceptable"
         }
       ],
+      "spans": [{"start": 1, "length": 1, "label": "medial", "lexeme": "ku"}],
       "paperFeatures": [],
       "comment": "The source brackets the first two words as the supporting clause and the last as the focal clause; it writes schwa, here U+01DD as in the Fragment.",
       "verified": "page-image"
@@ -110,6 +117,7 @@
           "judgment": "acceptable"
         }
       ],
+      "spans": [{"start": 2, "length": 1, "label": "medial", "lexeme": "k"}],
       "paperFeatures": [],
       "comment": "The focal clause is in the future, which gives the supporting clause its overtone of real condition; in the story the conditional reading was preferred. The second word is printed with a gap after its first letter.",
       "verified": "page-image"
@@ -156,6 +164,7 @@
           "judgment": "unacceptable"
         }
       ],
+      "spans": [{"start": 1, "length": 2, "label": "medial", "lexeme": "ku"}],
       "paperFeatures": [],
       "comment": "The source sets off the complex predicate of the verb in -n and the completive verb napa- with braces.",
       "verified": "page-image"

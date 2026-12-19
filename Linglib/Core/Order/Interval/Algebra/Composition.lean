@@ -22,15 +22,12 @@ intervals that stand as its outer ones do. Reading elements as relations on the 
 faithful and exact, so each law of composition is a law of relations: the product is associative
 and distributes over joins, the converse reverses it, containment is transitive, and precedence
 and the relation of a nonfinal subinterval are closed under shrinking an interval. The embedding
-of the point algebra preserves products. The product of a list of elements holds between two
-intervals when a path of intervals realizes the list, each standing to the one before it as the
-next element says, and on dense time without endpoints only then.
+of the point algebra preserves products.
 
 ## Main definitions
 
 * `IntervalAlgebra.mul`: the product, read off the intervals of six points.
 * `IntervalAlgebra.pureHom`: the embedding of the point algebra, preserving sums and products.
-* `IntervalAlgebra.HoldsAlong`: a path of intervals realizing a list of elements.
 
 ## Main results
 
@@ -43,8 +40,6 @@ next element says, and on dense time without endpoints only then.
 * `IntervalAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the
   relations exactly on dense time without endpoints.
 * `IntervalAlgebra.pure_mul`: the embedding of the point algebra preserves products.
-* `IntervalAlgebra.mem_toSetRel_prod_iff`: on dense time without endpoints the product of a list
-  holds of two intervals exactly when a path realizes it.
 
 ## Implementation notes
 
@@ -383,63 +378,5 @@ theorem nonfinalSubinterval_mul_le : nonfinalSubinterval * le = nonfinalSubinter
   obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 (mem_toSetRel_le.1 hji)
   obtain ⟨h₃, h₄⟩ := relation_mem_nonfinalSubinterval.1 (mem_toSetRel.1 hkj)
   exact mem_toSetRel.2 (relation_mem_nonfinalSubinterval.2 ⟨h₃.trans h₁, h₂.trans_lt h₄⟩)
-
-
-/-! ### Paths
-
-A path realizes a list of elements from an interval: its first interval stands to the given one
-as the first element says, and each later one to the one before it as the next element says. -/
-
-section LinearOrder
-
-variable {T : Type*} [LinearOrder T]
-
-/-- The intervals `tos` stand along the elements `cs` from `b`: the first stands to `b` as the
-first element says, and each later one to the one before it as the next element says. -/
-def HoldsAlong : List (IntervalAlgebra) → NonemptyInterval T → List (NonemptyInterval T) → Prop
-  | [], _, [] => True
-  | C :: cs, y, x :: xs => (y, x) ∈ toSetRel C ∧ HoldsAlong cs x xs
-  | _, _, _ => False
-
-instance instDecidableHoldsAlong :
-    ∀ (cs : List (IntervalAlgebra)) (b : NonemptyInterval T) tos,
-      Decidable (HoldsAlong cs b tos)
-  | [], _, [] => isTrue trivial
-  | [], _, _ :: _ => isFalse id
-  | _ :: _, _, [] => isFalse id
-  | C :: cs, y, x :: xs =>
-    have := instDecidableHoldsAlong cs x xs
-    inferInstanceAs (Decidable ((y, x) ∈ toSetRel C ∧ HoldsAlong cs x xs))
-
-
-theorem HoldsAlong.mem_toSetRel_prod :
-    ∀ {cs : List (IntervalAlgebra)} {b : NonemptyInterval T} {tos : List (NonemptyInterval T)},
-      HoldsAlong cs b tos →
-        (b, (b :: tos).getLast (List.cons_ne_nil _ _)) ∈ toSetRel cs.prod
-  | [], b, [], _ => by simp
-  | C :: cs, b, x :: xs, ⟨hx, h⟩ => by
-    rw [List.prod_cons, List.getLast_cons (List.cons_ne_nil _ _)]
-    exact toSetRel_comp_subset _ _ (SetRel.mem_comp.2 ⟨x, hx, h.mem_toSetRel_prod⟩)
-
-/-- On dense time without endpoints, two times stand in a chain's composite exactly when the chain
-can be realized from the first to the second. -/
-theorem mem_toSetRel_prod_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
-    ∀ {cs : List (IntervalAlgebra)} {b x : NonemptyInterval T},
-      (b, x) ∈ toSetRel cs.prod ↔
-        ∃ tos, HoldsAlong cs b tos ∧ (b :: tos).getLast (List.cons_ne_nil _ _) = x
-  | [], b, x => by
-    rw [List.prod_nil, mem_toSetRel, relation_mem_one]
-    refine ⟨fun h ↦ ⟨[], trivial, h.symm⟩, ?_⟩
-    rintro ⟨_ | _, h, rfl⟩
-    · rfl
-    · exact absurd h id
-  | C :: cs, b, x => by
-    refine ⟨fun h ↦ ?_, fun ⟨tos, h, hx⟩ ↦ hx ▸ h.mem_toSetRel_prod⟩
-    rw [List.prod_cons, toSetRel_mul] at h
-    obtain ⟨j, hbj, hjx⟩ := h
-    obtain ⟨tos, htos, rfl⟩ := mem_toSetRel_prod_iff.1 hjx
-    exact ⟨j :: tos, ⟨hbj, htos⟩, by simp⟩
-
-end LinearOrder
 
 end IntervalAlgebra
