@@ -365,7 +365,7 @@ example :
     fun _ _ _ _ _ ↦ le_rfl, Set.mem_singleton _⟩
   rintro k rfl h
   obtain ⟨d, hd, -⟩ := h false
-  simp [Kind.down, sigma_empty] at hd
+  simp [Kind.down, greatest_empty] at hd
 
 /-- Read with AT_P the singular property itself, (17c) fails at a situation with exactly one
 instance: in Link's model over two atoms, the plural of a property true of one atom alone has no

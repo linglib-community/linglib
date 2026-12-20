@@ -116,15 +116,15 @@ variable {α : Type*} [DecidableEq α] {Cov : Finset α → Prop} {x y d A : Fin
 the cover that are parts of the range `y` and do not overlap the contrast `x`, where there is one.
 -/
 noncomputable def eachOther (Cov : Finset α → Prop) (x y : Finset α) : Part (Finset α) :=
-  sigma (supClosure {z | Disjoint z x ∧ z ≤ y ∧ Cov z})
+  greatest (supClosure {z | Disjoint z x ∧ z ≤ y ∧ Cov z})
 
 theorem eachOther_dom_iff :
     (eachOther Cov x y).Dom ↔ ∃ z, Disjoint z x ∧ z ≤ y ∧ Cov z := by
   refine ⟨fun h ↦ ?_, fun ⟨z, hz⟩ ↦ ?_⟩
-  · obtain ⟨d, hd, -⟩ := sigma_dom.1 h
+  · obtain ⟨d, hd, -⟩ := greatest_dom.1 h
     obtain ⟨z, hz, -⟩ := exists_le_of_mem_supClosure hd
     exact ⟨z, hz⟩
-  · refine DirectedOn.sigma_dom supClosed_supClosure.directedOn ?_
+  · refine DirectedOn.greatest_dom supClosed_supClosure.directedOn ?_
       ⟨z, subset_supClosure hz⟩
     exact ((Finset.finite_toSet y.powerset).subset fun _ h ↦ by simpa using h.2.1).supClosure
 
@@ -136,7 +136,7 @@ private theorem mem_supClosure_otherAtoms_iff :
   simp [Finset.isAtom_singleton, Finset.subset_iff, and_comm]
 
 theorem eachOther_atom_eq_some_iff : d ∈ eachOther IsAtom x y ↔ d.Nonempty ∧ d = y \ x := by
-  rw [eachOther, mem_sigma]
+  rw [eachOther, mem_greatest]
   simp only [IsGreatest, upperBounds, Set.mem_ofPred_eq, mem_supClosure_otherAtoms_iff]
   refine ⟨fun ⟨⟨hd, hsub⟩, hub⟩ ↦ ⟨hd, hsub.antisymm (hub ⟨hd.mono hsub, subset_rfl⟩)⟩, ?_⟩
   rintro ⟨hd, rfl⟩

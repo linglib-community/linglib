@@ -437,7 +437,7 @@ variable (c : W → E) (full : W → Set E)
 /-- (27b), (28f), (40): a parse says of the largest member of its restrictor that its atoms are
 all full, and is undefined where the restrictor has no largest member. -/
 noncomputable def Parse.meaning (p : Parse) : W → Trivalent :=
-  presupOfReferent (fun w ↦ sigma (p.region (c w)))
+  presupOfReferent (fun w ↦ greatest (p.region (c w)))
     fun x w ↦ atomsBelow x ⊆ full w
 
 /-- The presupposition of a parse holds at the worlds where it is defined. -/
@@ -449,7 +449,7 @@ theorem Parse.mem_presup_iff : w ∈ p.presup c full ↔ atomCount E (c w) ∈ p
   have h : w ∈ p.presup c full ↔ ∃ x, IsGreatest (p.region (c w)) x := by
     simp only [Parse.presup, Set.mem_compl_iff, Trivalent.gapExt, Set.mem_ofPred_eq,
       Parse.meaning, presupOfReferent_eq_undefined_iff, not_not]
-    exact sigma_dom
+    exact greatest_dom
   rw [h]
   simp only [Parse.isGreatest_region_iff, exists_eq_left]
 
@@ -465,11 +465,11 @@ theorem Parse.presup_congr (h : p.meaning c full = q.meaning c full) :
 -- (19b)
 theorem Parse.meaning_apply_of_mem_presup (hp : w ∈ p.presup c full) (hq : w ∈ q.presup c full) :
     p.meaning c full w = q.meaning c full w :=
-  (presupOfReferent_of_mem (referent := fun w ↦ sigma (p.region (c w)))
-    (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_sigma.2
+  (presupOfReferent_of_mem (referent := fun w ↦ greatest (p.region (c w)))
+    (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
       (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hp⟩))).trans
-    (presupOfReferent_of_mem (referent := fun w ↦ sigma (q.region (c w)))
-      (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_sigma.2
+    (presupOfReferent_of_mem (referent := fun w ↦ greatest (q.region (c w)))
+      (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
         (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hq⟩))).symm
 
 -- (40), (41)

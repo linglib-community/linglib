@@ -12,7 +12,7 @@ Chierchia models a kind as an individual concept: at each situation it picks out
 instances, and it has no value where it has none. Both of his operators act on the value at one
 situation. For a set `s` of individuals ordered by part-of, `Kind.down s` is the largest member
 of `s`, a partial individual, and for a partial individual `k`, `Kind.up k` is the set of parts
-of `k`, empty where `k` has no value. So `Kind.down s = sigma s`, and
+of `k`, empty where `k` has no value. So `Kind.down s = greatest s`, and
 `Kind.up` is `Set.Iic` on the individuals that exist. The operator 'down', ∩, of a property
 `P : S → Set E` is `Kind.down ∘ P`, which is the property's kind where that concept is a kind,
 and the operator 'up', ∪, of a kind `k : S → Part E` is `Kind.up ∘ k`.
@@ -96,20 +96,20 @@ end Preorder
 /-- ∩: the largest member of the extension of a property at a situation, the value there of the
 property's kind where it has one. -/
 noncomputable def down [LE E] (s : Set E) : Part E :=
-  sigma s
+  greatest s
 
 section PartialOrder
 
 variable [PartialOrder E]
 
 @[simp] theorem mem_down : d ∈ down s ↔ IsGreatest s d :=
-  mem_sigma
+  mem_greatest
 
 theorem down_dom : (down s).Dom ↔ ∃ d, IsGreatest s d :=
-  sigma_dom
+  greatest_dom
 
 theorem down_eq_none_iff : down s = Part.none ↔ ¬ ∃ d, IsGreatest s d :=
-  sigma_eq_none_iff
+  greatest_eq_none_iff
 
 /-- ∩∪d = d, Chierchia's (17a). -/
 @[simp] theorem down_up (k : Part E) : down (up k) = k :=
@@ -194,7 +194,7 @@ end PartialOrder
 
 theorem down_dom_of_supClosed [SemilatticeSup E] (hcum : SupClosed s) (hfin : s.Finite)
     (hne : s.Nonempty) : (down s).Dom :=
-  hcum.directedOn.sigma_dom hfin hne
+  hcum.directedOn.greatest_dom hfin hne
 
 section CompleteSemilatticeSup
 

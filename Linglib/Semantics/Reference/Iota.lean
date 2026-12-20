@@ -17,12 +17,12 @@ and a set of others, the only member of `s` is that individual exactly when [it 
 none of the others is](##mem_iota_inter_insert), the two conditions of Dale and Reiter's
 distinguishing description of a referent against its contrast set.
 
-On individuals ordered by part-of, the definite picks out the largest member of a set, `sigma X =
+On individuals ordered by part-of, the definite picks out the largest member of a set, `greatest X =
 iota {d | IsGreatest X d}`. On an antichain, such as a set of atoms, [the largest member is the
-only member](##IsAntichain.sigma_eq_iota). On a lower set, such as the extension of a mass noun,
-taking the largest member is [the partial inverse of `Set.Iic`](##IsLowerSet.mem_sigma), which
+only member](##IsAntichain.greatest_eq_iota). On a lower set, such as the extension of a mass noun,
+taking the largest member is [the partial inverse of `Set.Iic`](##IsLowerSet.mem_greatest), which
 sends an individual to its parts, and a finite nonempty directed set [has a largest
-member](##DirectedOn.sigma_dom).
+member](##DirectedOn.greatest_dom).
 
 ## Implementation notes
 
@@ -49,6 +49,7 @@ put the two on different heads.
 * [chierchia-1998]
 * [link-1983]
 * [krifka-2026]
+* [rullmann-1995]
 * [winter-2001b]
 * [bale-khanjian-2014]
 -/
@@ -143,49 +144,49 @@ end Image
 section Order
 
 /-- The largest member of a set of individuals ordered by part-of, where it has one: the σ of
-[krifka-2026]. -/
-noncomputable def sigma [LE E] (X : Set E) : Part E :=
+[krifka-2026] and, on degrees, the maximality operator of [rullmann-1995]. -/
+noncomputable def greatest [LE E] (X : Set E) : Part E :=
   iota {x | IsGreatest X x}
 
 variable [PartialOrder E] {X : Set E} {d : E}
 
-@[simp] theorem mem_sigma : d ∈ sigma X ↔ IsGreatest X d :=
+@[simp] theorem mem_greatest : d ∈ greatest X ↔ IsGreatest X d :=
   Set.Subsingleton.mem_iota fun _ ha _ hb ↦ ha.unique hb
 
-theorem sigma_dom : (sigma X).Dom ↔ ∃ d, IsGreatest X d :=
+theorem greatest_dom : (greatest X).Dom ↔ ∃ d, IsGreatest X d :=
   Set.Subsingleton.iota_dom fun _ ha _ hb ↦ ha.unique hb
 
-theorem sigma_eq_none_iff :
-    sigma X = Part.none ↔ ¬ ∃ d, IsGreatest X d := by
-  rw [Part.eq_none_iff', sigma_dom]
+theorem greatest_eq_none_iff :
+    greatest X = Part.none ↔ ¬ ∃ d, IsGreatest X d := by
+  rw [Part.eq_none_iff', greatest_dom]
 
-theorem sigma_Iic : sigma (Set.Iic d) = Part.some d :=
-  Part.eq_some_iff.2 (mem_sigma.2 isGreatest_Iic)
+theorem greatest_Iic : greatest (Set.Iic d) = Part.some d :=
+  Part.eq_some_iff.2 (mem_greatest.2 isGreatest_Iic)
 
-theorem sigma_empty : sigma (∅ : Set E) = Part.none :=
-  sigma_eq_none_iff.2 fun ⟨_, h, _⟩ ↦ h
+theorem greatest_empty : greatest (∅ : Set E) = Part.none :=
+  greatest_eq_none_iff.2 fun ⟨_, h, _⟩ ↦ h
 
 /-- On a lower set, the largest member is the partial inverse of `Set.Iic`. -/
-theorem IsLowerSet.mem_sigma (hX : IsLowerSet X) :
-    d ∈ sigma X ↔ Set.Iic d = X :=
-  _root_.mem_sigma.trans
+theorem IsLowerSet.mem_greatest (hX : IsLowerSet X) :
+    d ∈ greatest X ↔ Set.Iic d = X :=
+  _root_.mem_greatest.trans
     ⟨fun h ↦ (hX.Iic_subset h.1).antisymm h.2, (· ▸ isGreatest_Iic)⟩
 
-theorem IsAntichain.sigma_eq_iota (hs : IsAntichain (· ≤ ·) X) :
-    sigma X = iota X :=
-  Part.ext fun _ ↦ (_root_.mem_sigma.trans <|
+theorem IsAntichain.greatest_eq_iota (hs : IsAntichain (· ≤ ·) X) :
+    greatest X = iota X :=
+  Part.ext fun _ ↦ (_root_.mem_greatest.trans <|
     hs.greatest_iff.trans Set.eq_singleton_iff_unique_mem).trans _root_.mem_iota.symm
 
-theorem IsAntichain.sigma_eq_none (hs : IsAntichain (· ≤ ·) X) {a b : E}
-    (ha : a ∈ X) (hb : b ∈ X) (hab : a ≠ b) : sigma X = Part.none :=
-  sigma_eq_none_iff.2 fun ⟨_, hd⟩ ↦ by
+theorem IsAntichain.greatest_eq_none (hs : IsAntichain (· ≤ ·) X) {a b : E}
+    (ha : a ∈ X) (hb : b ∈ X) (hab : a ≠ b) : greatest X = Part.none :=
+  greatest_eq_none_iff.2 fun ⟨_, hd⟩ ↦ by
     rw [hs.greatest_iff.1 hd] at ha hb
     exact hab (ha.trans hb.symm)
 
-theorem DirectedOn.sigma_dom (hs : DirectedOn (· ≤ ·) X) (hfin : X.Finite)
-    (hne : X.Nonempty) : (sigma X).Dom :=
+theorem DirectedOn.greatest_dom (hs : DirectedOn (· ≤ ·) X) (hfin : X.Finite)
+    (hne : X.Nonempty) : (greatest X).Dom :=
   let ⟨m, hm⟩ := hfin.exists_maximal hne
-  _root_.sigma_dom.2
+  _root_.greatest_dom.2
     ⟨m, hm.prop, hs.is_top_of_is_max hm.prop fun _ ha ↦ hm.le_of_ge ha⟩
 
 end Order
