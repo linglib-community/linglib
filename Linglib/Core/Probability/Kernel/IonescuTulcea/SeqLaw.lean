@@ -55,7 +55,9 @@ is the only measure on sequences with these laws of the first terms.
 Mathlib indexes a trajectory up to time `n` by `Finset.Iic n`, starts it from a law on the state
 at time `0`, and allows the state space to vary with time. Here every draw lies in one space and
 a finite sequence is a function on `Fin n`, the form in which sequences are counted, permuted and
-extended by `Fin.snoc`; the rule at the empty sequence is the law of the first draw. `seqLaw` is
+extended by `Fin.snoc`; the rule at the empty sequence is the law of the first draw. The rule
+is carried to mathlib's indexing only to define `seqTrajectory`, and every result is stated on
+sequences. `seqLaw` is
 defined by its own recursion, not as a marginal of the trajectory measure, so that it and its
 chain rules need only s-finite kernels.
 
@@ -166,7 +168,7 @@ section Traj
 
 variable (κ) in
 /-- The prediction rule read on trajectories: after the draws at times `0, …, n`, the law of the
-draw at time `n + 1`. -/
+draw at time `n + 1`. This is an auxiliary construction for `seqTrajectory`. -/
 noncomputable def trajRule (n : ℕ) : Kernel (Π _ : Iic n, α) α :=
   (κ (n + 1)).comap (trajEquivFin n) (trajEquivFin n).measurable
 
