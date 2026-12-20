@@ -139,6 +139,10 @@ theorem viewpoint_iff {C : IntervalAlgebra} :
     viewpoint C τ P t ↔ ∃ e, relation (τ e) t ∈ C ∧ P e := by
   simp [viewpoint, diamond_runTimes_iff]
 
+theorem viewpoint_mono {C D : IntervalAlgebra} (h : C ≤ D) :
+    viewpoint C τ P ≤ viewpoint D τ P :=
+  fun _ ht ↦ let ⟨e, hr, hP⟩ := viewpoint_iff.1 ht; viewpoint_iff.2 ⟨e, h hr, hP⟩
+
 /-- On dense time without endpoints, possibility along one element of the interval algebra over
 the viewpoint operator along another is the viewpoint operator along their product. -/
 theorem diamond_toSetRel_viewpoint [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
