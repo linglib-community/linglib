@@ -23,25 +23,29 @@ and the second is a possessive with the antecedent as possessor. The identity to
 uniqueness idle in the first meaning, which is a variable restricted to the noun's property, and
 not in the second, which has no value where the antecedent has two authors.
 
+A pronoun has a value where its index is in the domain of the assignment, so the index of the
+strong article is read from a partial assignment, and the article has no value where the index
+has none: the familiarity of the definite. On a total assignment this is the anaphoric definite.
+
 The examples are checked on models built from what each row records. A noun with one satisfier or
-two gives the weak article a value exactly where the row is acceptable, and the strong article
-with an antecedent a value either way. A relational noun whose referent is in the situation
-exactly when it is a part of the relatum gives the shifted weak article a value exactly where
-the row is acceptable, and the relational strong article a value where the antecedent is the
-relatum of a producer noun.
+two gives the weak article a value exactly where the row is acceptable, and the strong article a
+value exactly where the discourse supplies an antecedent, with one satisfier or two. A relational
+noun whose referent is in the situation exactly when it is a part of the relatum gives the
+shifted weak article a value exactly where the row is acceptable, and the relational strong
+article a value exactly where the antecedent is the relatum.
 
 ## Implementation notes
 
 Individuals and situations are two types, and `In x s` says that the individual `x` is part of
 the situation `s`. The meaning of the relational strong article is formalized as the only
-individual standing in the noun's relation to the value of the index at the situation.
-Assignments are total, so an example without an antecedent has no model here.
+individual standing in the noun's relation to the value of the index at the situation. The
+strong article is saturated by its index through `Part.bind`, so the library's anaphoric
+definite, stated on total assignments, is its value on an assignment defined everywhere.
 
 ## TODO
 
-* The strong article has a value in part-whole bridging on these definitions, and the examples
-  mark it unacceptable there; the rows of that cell, and those of the strong article without an
-  antecedent, are not paired with a prediction.
+* The strong article has a value in part-whole bridging on these definitions, and the example
+  marks it unacceptable there; that row is not paired with a prediction.
 * Topic situations, the covarying readings and the larger situation uses.
 
 ## References
@@ -136,6 +140,36 @@ theorem anaphoric_eq_var (P : (ℕ → E) → S → Set E) (d : ℕ) (g : ℕ �
 
 end Strong
 
+/-! ### Indices without a value -/
+
+section Index
+
+variable {D : E → S → Part E} {d : ℕ} {g : ℕ → Part E} {s : S} {x b : E}
+
+/-- A description that takes an individual, saturated by the index `d` of a partial assignment:
+it has a value only where the index has one, the familiarity of the definite. -/
+def atIndex (D : E → S → Part E) (d : ℕ) : Definite (ℕ → Part E) S E :=
+  fun g s ↦ (g d).bind (D · s)
+
+@[simp] theorem mem_atIndex : x ∈ atIndex D d g s ↔ ∃ a ∈ g d, x ∈ D a s :=
+  Part.mem_bind_iff
+
+theorem atIndex_of_eq_some (h : g d = Part.some b) : atIndex D d g s = D b s := by
+  change (g d).bind (D · s) = _
+  rw [h, Part.bind_some]
+
+theorem atIndex_of_eq_none (h : g d = Part.none) : atIndex D d g s = Part.none := by
+  change (g d).bind (D · s) = _
+  rw [h, Part.bind_none]
+
+/-- On a total assignment the strong article saturated by its index is the anaphoric definite. -/
+theorem atIndex_some_eq_anaphoric (P : S → Set E) (d : ℕ) (g : ℕ → E) (s : S) :
+    atIndex (fun y s ↦ iota (P s ∩ {y})) d (fun i ↦ Part.some (g i)) s =
+      anaphoric (fun _ ↦ P) d g s :=
+  atIndex_of_eq_some rfl
+
+end Index
+
 /-! ### The examples -/
 
 section Data
@@ -154,9 +188,24 @@ theorem unique_satisfiers_dom (u : Unique) (g : ℕ → Bool) :
   · exact iff_of_false (fun h ↦ let ⟨_, _, hu⟩ := unique_dom.1 h
       Bool.noConfusion ((hu true trivial).trans (hu false trivial).symm)) (by decide)
 
-theorem anaphoric_satisfiers_dom (u : Unique) :
-    (anaphoric (fun _ _ ↦ satisfiers u) 0 (fun _ ↦ true) ()).Dom :=
-  anaphoric_dom.2 (by cases u <;> simp [satisfiers])
+theorem true_mem_satisfiers (u : Unique) : true ∈ satisfiers u := by
+  cases u
+  exacts [rfl, trivial]
+
+/-- The index of a noun has the satisfier `true` as its value where the discourse supplies an
+antecedent for the referent, and no value otherwise. -/
+def referentIndex : Antecedent → Part Bool
+  | .yes => Part.some true
+  | _ => Part.none
+
+theorem atIndex_satisfiers_dom (a : Antecedent) (u : Unique) :
+    (atIndex (fun y _ ↦ iota (satisfiers u ∩ {y})) 0 (fun _ ↦ referentIndex a) ()).Dom ↔
+      a = .yes := by
+  cases a
+  · exact iff_of_true (by
+      rw [atIndex_of_eq_some (b := true) rfl]
+      exact iota_inter_singleton_dom.2 (true_mem_satisfiers u)) rfl
+  all_goals exact iff_of_false (by rw [atIndex_of_eq_none rfl]; exact Part.not_none_dom) (by decide)
 
 /-- The weak article has a value on a noun exactly where the example is acceptable: where the
 noun has one satisfier. -/
@@ -168,14 +217,14 @@ theorem weak_dom_iff_acceptable (g : ℕ → Bool) (x : Example) (hx : x.article
   revert x
   decide
 
-/-- The strong article with an antecedent has a value, and the example is acceptable, whether
-the noun has one satisfier or two. -/
-theorem strong_dom_and_acceptable (x : Example) (hx : x.article = some .strong)
-    (ha : x.antecedent = some .yes) :
-    ∀ u, x.unique = some u →
-      (anaphoric (fun _ _ ↦ satisfiers u) 0 (fun _ ↦ true) ()).Dom ∧
-        x.datum.judgment = .acceptable := by
-  simp only [anaphoric_satisfiers_dom, true_and]
+/-- The strong article has a value on a noun exactly where the example is acceptable: where its
+index has a value, whether the noun has one satisfier or two. -/
+theorem strong_dom_iff_acceptable (x : Example) (hx : x.article = some .strong)
+    (hr : x.relation = none) :
+    ∀ a u, x.antecedent = some a → x.unique = some u →
+      ((atIndex (fun y _ ↦ iota (satisfiers u ∩ {y})) 0 (fun _ ↦ referentIndex a) ()).Dom ↔
+        x.datum.judgment = .acceptable) := by
+  simp only [atIndex_satisfiers_dom]
   revert x
   decide
 
@@ -199,8 +248,27 @@ theorem unique_Pi_dom (r : Relation) (g : ℕ → Bool) :
       fun _ x hx (hIn : x = false) ↦ Bool.noConfusion (hx.2.symm.trans hIn)] at h
     exact h
 
-theorem relational_referentOf_dom : (relational referentOf 0 (fun _ ↦ false) ()).Dom :=
-  relational_dom.2 ⟨true, ⟨rfl, rfl⟩, fun _ h ↦ h.2⟩
+/-- The index of a relational noun has the relatum `false` as its value where the discourse
+supplies it, the individual `true`, to which nothing is related, where it supplies another
+antecedent, and no value otherwise. -/
+def relatumIndex : Antecedent → Part Bool
+  | .relatum => Part.some false
+  | .other => Part.some true
+  | _ => Part.none
+
+theorem atIndex_referentOf_dom (a : Antecedent) :
+    (atIndex (fun y s ↦ iota (referentOf y s)) 0 (fun _ ↦ relatumIndex a) ()).Dom ↔
+      a = .relatum := by
+  cases a
+  · exact iff_of_false (by rw [atIndex_of_eq_none rfl]; exact Part.not_none_dom) (by decide)
+  · exact iff_of_false (by rw [atIndex_of_eq_none rfl]; exact Part.not_none_dom) (by decide)
+  · exact iff_of_true (by
+      rw [atIndex_of_eq_some (b := false) rfl]
+      exact iota_dom.2 ⟨true, ⟨rfl, rfl⟩, fun _ h ↦ h.2⟩) rfl
+  · refine iff_of_false (fun h ↦ ?_) (by decide)
+    rw [atIndex_of_eq_some (b := true) rfl] at h
+    obtain ⟨_, hx, -⟩ := iota_dom.1 h
+    exact Bool.noConfusion hx.1
 
 /-- The weak article has a value on a shifted relational noun exactly where the example is
 acceptable: where the referent is a part of its relatum. -/
@@ -212,12 +280,15 @@ theorem weak_Pi_dom_iff_acceptable (g : ℕ → Bool) (x : Example) (hx : x.arti
   revert x
   decide
 
-/-- The relational strong article has a value, and the example is acceptable, where the
-antecedent is the relatum of a producer noun. -/
-theorem relational_dom_and_acceptable (x : Example) (hx : x.article = some .strong)
-    (ha : x.antecedent = some .relatum) (hr : x.relation = some .nonPart) :
-    (relational referentOf 0 (fun _ ↦ false) ()).Dom ∧ x.datum.judgment = .acceptable := by
-  refine ⟨relational_referentOf_dom, ?_⟩
+/-- The relational strong article has a value exactly where the example is acceptable: where its
+index has the relatum as its value. The part-whole example with the strong article is set
+aside. -/
+theorem relational_dom_iff_acceptable (x : Example) (hx : x.article = some .strong)
+    (h58 : x ≠ .ex58_strong) :
+    ∀ a r, x.antecedent = some a → x.relation = some r →
+      ((atIndex (fun y s ↦ iota (referentOf y s)) 0 (fun _ ↦ relatumIndex a) ()).Dom ↔
+        x.datum.judgment = .acceptable) := by
+  simp only [atIndex_referentOf_dom]
   revert x
   decide
 
