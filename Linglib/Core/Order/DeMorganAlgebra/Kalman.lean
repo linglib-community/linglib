@@ -121,8 +121,6 @@ instance : InvolutiveCompl (Kalman L) where
   compl_compl _ := rfl
   compl_le_compl h := ⟨h.2, h.1⟩
 
-@[simp] protected theorem compl_compl (x : Kalman L) : xᶜᶜ = x := rfl
-
 @[simp] theorem pro_compl (x : Kalman L) : xᶜ.pro = x.con := rfl
 @[simp] theorem con_compl (x : Kalman L) : xᶜ.con = x.pro := rfl
 @[simp] theorem mk_compl (a b : L) (h : Disjoint a b) : (mk a b h)ᶜ = mk b a h.symm := rfl

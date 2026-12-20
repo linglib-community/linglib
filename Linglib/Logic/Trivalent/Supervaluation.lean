@@ -216,8 +216,8 @@ theorem supervaluation_product_and (hs : s.Nonempty) (ht : t.Nonempty) :
 coordinates, disjoined, is the Strong Kleene disjunction of their supervaluations. -/
 theorem supervaluation_product_or (hs : s.Nonempty) (ht : t.Nonempty) :
     supervaluation (s ×ˢ t) (fun x ↦ P x.1 ∨ Q x.2) = supervaluation s P ⊔ supervaluation t Q := by
-  rw [← compl_compl (supervaluation s P ⊔ _), Trivalent.compl_sup, ← supervaluation_not _ hs,
-    ← supervaluation_not _ ht, ← supervaluation_product_and _ _ hs ht,
+  rw [← InvolutiveCompl.compl_compl (supervaluation s P ⊔ _), InvolutiveCompl.compl_sup,
+    ← supervaluation_not _ hs, ← supervaluation_not _ ht, ← supervaluation_product_and _ _ hs ht,
     ← supervaluation_not _ (hs.product ht)]
   exact supervaluation_congr fun _ _ ↦ by tauto
 

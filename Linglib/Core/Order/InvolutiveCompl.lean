@@ -31,7 +31,10 @@ non-contradiction, `a ⊓ aᶜ = ⊥`, the ortholattices. A Boolean algebra is b
 ## Main results
 
 * `InvolutiveCompl.compl_sup`, `InvolutiveCompl.compl_inf`: the De Morgan laws.
-* `InvolutiveCompl.le_compl_comm`: `a ≤ bᶜ ↔ b ≤ aᶜ`.
+* `InvolutiveCompl.compl_le_compl_iff_le`: `bᶜ ≤ aᶜ ↔ a ≤ b`.
+* `InvolutiveCompl.le_compl_comm`, `InvolutiveCompl.compl_le_iff_compl_le`: `a ≤ bᶜ ↔ b ≤ aᶜ` and
+  `aᶜ ≤ b ↔ bᶜ ≤ a`.
+* `InvolutiveCompl.compl_bot`, `InvolutiveCompl.compl_top`: the complement exchanges the bounds.
 * `BooleanAlgebra.toInvolutiveCompl`: a Boolean algebra's complement is involutive.
 
 ## Implementation notes
@@ -39,8 +42,10 @@ non-contradiction, `a ⊓ aᶜ = ⊥`, the ortholattices. A Boolean algebra is b
 The De Morgan and Kleene algebras are in `Core/Order/DeMorganAlgebra/`.
 
 The lemmas are protected in the `InvolutiveCompl` namespace because the root names (`compl_compl`,
-`compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Upstream, the Boolean ones would be
-generalized to `InvolutiveCompl`, and `complOrderIso` would generalize mathlib's `OrderIso.compl`.
+`compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Each has the name, statement and
+`simp` attribute of the lemma mathlib states for Boolean algebras, so that upstream the Boolean ones
+would be generalized to `InvolutiveCompl` by changing their hypothesis, and `complOrderIso` would
+generalize mathlib's `OrderIso.compl`.
 There is no `OrderDual` instance: its complement would have to agree with the one mathlib's
 `OrderDual.instBiheytingAlgebra` gives the dual of a Boolean algebra, the one place a genuine
 `Compl` diamond can arise.
@@ -68,49 +73,86 @@ class InvolutiveCompl (α : Type*) [LE α] extends Compl α where
 
 namespace InvolutiveCompl
 
+attribute [simp] InvolutiveCompl.compl_compl
+
 section LE
 
 variable [LE α] [InvolutiveCompl α] {a b : α}
 
+protected theorem compl_comp_compl : compl ∘ compl = @id α :=
+  funext InvolutiveCompl.compl_compl
+
 protected theorem compl_involutive : Function.Involutive (compl : α → α) :=
   InvolutiveCompl.compl_compl
 
-protected theorem compl_injective : Function.Injective (compl : α → α) :=
-  InvolutiveCompl.compl_involutive.injective
+protected theorem compl_bijective : Function.Bijective (compl : α → α) :=
+  InvolutiveCompl.compl_involutive.bijective
 
 protected theorem compl_surjective : Function.Surjective (compl : α → α) :=
   InvolutiveCompl.compl_involutive.surjective
 
+protected theorem compl_injective : Function.Injective (compl : α → α) :=
+  InvolutiveCompl.compl_involutive.injective
+
 @[simp] protected theorem compl_inj_iff : aᶜ = bᶜ ↔ a = b :=
   InvolutiveCompl.compl_injective.eq_iff
 
-protected theorem compl_eq_iff_eq_compl : aᶜ = b ↔ a = bᶜ :=
-  InvolutiveCompl.compl_involutive.eq_iff
+protected theorem compl_eq_comm : aᶜ = b ↔ bᶜ = a :=
+  ⟨fun h ↦ h ▸ InvolutiveCompl.compl_compl a, fun h ↦ h ▸ InvolutiveCompl.compl_compl b⟩
 
-@[simp] protected theorem compl_le_compl_iff_le : aᶜ ≤ bᶜ ↔ b ≤ a :=
-  ⟨fun h ↦ InvolutiveCompl.compl_compl b ▸ InvolutiveCompl.compl_compl a ▸
-    InvolutiveCompl.compl_le_compl h, InvolutiveCompl.compl_le_compl⟩
+protected theorem eq_compl_comm : a = bᶜ ↔ b = aᶜ :=
+  ⟨fun h ↦ h ▸ (InvolutiveCompl.compl_compl b).symm,
+    fun h ↦ h ▸ (InvolutiveCompl.compl_compl a).symm⟩
+
+@[simp] protected theorem compl_le_compl_iff_le : bᶜ ≤ aᶜ ↔ a ≤ b :=
+  ⟨fun h ↦ by simpa using InvolutiveCompl.compl_le_compl h, InvolutiveCompl.compl_le_compl⟩
+
+protected theorem compl_le_of_compl_le (h : bᶜ ≤ a) : aᶜ ≤ b := by
+  simpa using InvolutiveCompl.compl_le_compl h
+
+protected theorem compl_le_iff_compl_le : aᶜ ≤ b ↔ bᶜ ≤ a :=
+  ⟨InvolutiveCompl.compl_le_of_compl_le, InvolutiveCompl.compl_le_of_compl_le⟩
+
+protected theorem le_compl_of_le_compl (h : a ≤ bᶜ) : b ≤ aᶜ := by
+  simpa using InvolutiveCompl.compl_le_compl h
 
 /-- An element lies below the complement of another exactly when the other lies below its
 complement. -/
 protected theorem le_compl_comm : a ≤ bᶜ ↔ b ≤ aᶜ :=
-  ⟨fun h ↦ InvolutiveCompl.compl_compl b ▸ InvolutiveCompl.compl_le_compl h,
-    fun h ↦ InvolutiveCompl.compl_compl a ▸ InvolutiveCompl.compl_le_compl h⟩
+  ⟨InvolutiveCompl.le_compl_of_le_compl, InvolutiveCompl.le_compl_of_le_compl⟩
 
 variable (α) in
-/-- The complement is an order isomorphism from the order onto its reverse, the same elements with
-the order turned upside down. -/
+/-- Taking complements as an order isomorphism to the order dual. -/
 def complOrderIso : α ≃o αᵒᵈ where
-  toFun a := toDual aᶜ
-  invFun a := (ofDual a)ᶜ
+  toFun := toDual ∘ compl
+  invFun := compl ∘ ofDual
   left_inv := InvolutiveCompl.compl_compl
   right_inv a := congrArg toDual (InvolutiveCompl.compl_compl (ofDual a))
   map_rel_iff' := InvolutiveCompl.compl_le_compl_iff_le
 
+@[simp] theorem complOrderIso_apply (a : α) : complOrderIso α a = toDual aᶜ := rfl
+
+@[simp] theorem complOrderIso_symm_apply (a : αᵒᵈ) : (complOrderIso α).symm a = (ofDual a)ᶜ := rfl
+
 end LE
 
-protected theorem compl_anti [Preorder α] [InvolutiveCompl α] : Antitone (compl : α → α) :=
-  fun _ _ h ↦ InvolutiveCompl.compl_le_compl h
+section Preorder
+
+variable [Preorder α] [InvolutiveCompl α] {a b : α}
+
+@[simp] protected theorem compl_lt_compl_iff_lt : bᶜ < aᶜ ↔ a < b :=
+  lt_iff_lt_of_le_iff_le' InvolutiveCompl.compl_le_compl_iff_le
+    InvolutiveCompl.compl_le_compl_iff_le
+
+variable (α)
+
+protected theorem compl_strictAnti : StrictAnti (compl : α → α) :=
+  (complOrderIso α).strictMono
+
+protected theorem compl_antitone : Antitone (compl : α → α) :=
+  (complOrderIso α).monotone
+
+end Preorder
 
 /-!
 An order isomorphism onto the dual order carries joins to meets and the top to the bottom: these are
@@ -131,11 +173,17 @@ end Lattice
 
 section BoundedOrder
 
-variable [PartialOrder α] [BoundedOrder α] [InvolutiveCompl α]
+variable [PartialOrder α] [BoundedOrder α] [InvolutiveCompl α] {a : α}
 
 @[simp] protected theorem compl_bot : (⊥ : α)ᶜ = ⊤ := (complOrderIso α).map_bot
 
 @[simp] protected theorem compl_top : (⊤ : α)ᶜ = ⊥ := (complOrderIso α).map_top
+
+@[simp] protected theorem compl_eq_top : aᶜ = ⊤ ↔ a = ⊥ := by
+  rw [InvolutiveCompl.compl_eq_comm, InvolutiveCompl.compl_top, eq_comm]
+
+@[simp] protected theorem compl_eq_bot : aᶜ = ⊥ ↔ a = ⊤ := by
+  rw [InvolutiveCompl.compl_eq_comm, InvolutiveCompl.compl_bot, eq_comm]
 
 end BoundedOrder
 

@@ -221,7 +221,6 @@ instance : Compl (L ⊙ L) := ⟨fun x ↦ mk x.con x.pro⟩
 @[simp] theorem pro_compl (x : L ⊙ L) : xᶜ.pro = x.con := rfl
 @[simp] theorem con_compl (x : L ⊙ L) : xᶜ.con = x.pro := rfl
 @[simp] theorem mk_compl (a b : L) : (mk a b)ᶜ = mk b a := rfl
-@[simp] protected theorem compl_compl (x : L ⊙ L) : xᶜᶜ = x := rfl
 
 theorem compl_map {L' : Type*} (f g : L → L') (x : L ⊙ L) : (map f g x)ᶜ = map g f xᶜ := rfl
 
@@ -231,7 +230,7 @@ protected theorem compl_kLE_compl [Preorder L] {x y : L ⊙ L} (h : x ≤ₖ y) 
   ⟨h.2, h.1⟩
 
 instance [Preorder L] : InvolutiveCompl (L ⊙ L) where
-  compl_compl := Product.compl_compl
+  compl_compl _ := rfl
   compl_le_compl := Product.compl_le_compl
 
 /-- Ginsberg's swap preserves the knowledge order, which makes it a negation of the product
