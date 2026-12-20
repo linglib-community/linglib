@@ -1,8 +1,9 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Basic
-public import Linglib.Semantics.Quantifier.Counting
+public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Conservative
 public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Minimal
 
 /-!
 # Exceptive quantifiers
@@ -17,12 +18,10 @@ exceptive and of the *but*-phrase.
 
 * `Quantifier.Exceptive.isExceptionSet_every_iff`: the exception set of *every* `A` at the scope `B`
   is `A \ B`.
+* `Quantifier.Exceptive.guaranteesException_iff`: a determiner guarantees an exception set if and
+  only if the restrictors of which it holds at a scope are closed under arbitrary unions.
 * `Quantifier.Exceptive.restrictive_singleton_iff_minimal`: subtracting a singleton is restrictive
   if and only if the singleton is a minimal set whose subtraction makes the quantification true.
-* `Quantifier.Exceptive.mem_exh_range_subtraction_iff`: the exhaustification of the subtraction of
-  `C` against all subtractions holds where `C` is the exception set.
-* `Quantifier.Exceptive.mem_exh_image_Iio_subtraction_iff`: its exhaustification against the
-  subtractions of the proper subsets of `C` holds where `C` is minimal.
 
 ## Implementation notes
 
@@ -32,9 +31,8 @@ disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is defin
 condition is equivalent to the definition only for an exception set within the restrictor, which
 the definition entails and the formulation does not.
 
-`Exhaustification.exh` denies the alternatives its prejacent does not entail, so under a
-left-upward-monotone determiner, where every smaller subtraction is entailed, exhaustification
-against the smaller subtractions changes nothing while `Restrictive` is contradictory.
+Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one,
+and `Restrictive` is contradictory.
 
 ## References
 
@@ -73,9 +71,18 @@ namespace Restrictive
 theorem not_of_restrictorMonotone (hQ : RestrictorMonotone Q) : ¬ Restrictive Q A C B :=
   fun h ↦ h.not_apply (hQ B sdiff_le h.apply_sdiff)
 
+/-- Under a left-downward-monotone determiner a restrictive subtraction stays restrictive when
+more is subtracted, the inference from *but John* to *but John and Jill* of [von-fintel-1993],
+(14), which the exception set does not license. -/
 theorem mono (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α}
     (hC : C ≤ C') : Restrictive Q A C' B :=
   ⟨hQ B (sdiff_le_sdiff_left hC) h.apply_sdiff, h.not_apply⟩
+
+/-- Under a left-downward-monotone determiner, a subtraction that verifies the quantification
+where another subtraction falsifies it is restrictive. -/
+theorem of_not_apply_sdiff (hQ : RestrictorAntitone Q) {S : Set α} (h : Q (A \ C) B)
+    (hS : ¬ Q (A \ S) B) : Restrictive Q A C B :=
+  ⟨h, fun hA ↦ hS (hQ B sdiff_le hA)⟩
 
 theorem inter_nonempty (hQ : Q.Intersective) (h : Restrictive Q A C B) : (A ∩ B ∩ C).Nonempty :=
   Set.not_disjoint_iff_nonempty_inter.1 fun hd ↦
@@ -97,11 +104,6 @@ theorem unique (h : IsExceptionSet Q A C B) {C' : Set α} (h' : IsExceptionSet Q
 theorem le_restrictor (h : IsExceptionSet Q A C B) : C ≤ A :=
   (le_inf_iff.1 (h.2 (show Q (A \ (C ⊓ A)) B by rw [sdiff_inf_self_right]; exact h.1))).2
 
-/-- Under a left-upward-monotone determiner the only exception set is the empty set. -/
-theorem eq_bot_of_restrictorMonotone (hQ : RestrictorMonotone Q) (h : IsExceptionSet Q A C B) :
-    C = ⊥ :=
-  le_bot_iff.1 (h.2 (show Q (A \ ⊥) B by rw [sdiff_bot]; exact hQ B sdiff_le h.1))
-
 theorem restrictive (h : IsExceptionSet Q A C B) (hC : C ≠ ⊥) : Restrictive Q A C B :=
   ⟨h.1, fun hQA ↦ hC (le_bot_iff.1 (h.2 (show Q (A \ ⊥) B by rwa [sdiff_bot])))⟩
 
@@ -115,7 +117,8 @@ end IsExceptionSet
 /-! ### The three formulations of the uniqueness condition -/
 
 /-- For `C ≤ A`, `C` is the exception set if and only if subtracting it makes the quantification
-true and it is disjoint from every subset of the restrictor at which the quantification is true. -/
+true and it is disjoint from every subset of the restrictor at which the quantification is true,
+the second formulation of [von-fintel-1993], (21). -/
 theorem isExceptionSet_iff_disjoint (hCA : C ≤ A) :
     IsExceptionSet Q A C B ↔ Q (A \ C) B ∧ ∀ D ≤ A, Q D B → Disjoint C D := by
   unfold IsExceptionSet IsLeast
@@ -125,7 +128,8 @@ theorem isExceptionSet_iff_disjoint (hCA : C ≤ A) :
       (sdiff_sdiff_right_self.le.trans inf_le_right)
 
 /-- `C` is the exception set if and only if subtracting it makes the quantification true and it is
-the intersection of the sets whose subtraction does. -/
+the intersection of the sets whose subtraction does, the third formulation of [von-fintel-1993],
+(21). -/
 theorem isExceptionSet_iff_sInf_eq :
     IsExceptionSet Q A C B ↔ Q (A \ C) B ∧ sInf {S | Q (A \ S) B} = C :=
   ⟨fun h ↦ ⟨h.1, h.isGLB.sInf_eq⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2 ▸ fun _ hS ↦ sInf_le hS⟩⟩
@@ -152,6 +156,53 @@ theorem restrictive_every_iff : Restrictive every A C B ↔ A \ B ≤ C ∧ ¬ A
 theorem restrictive_no_iff : Restrictive no A C B ↔ A ⊓ B ≤ C ∧ ¬ Disjoint A B := by
   rw [restrictive_iff, no_iff_le_compl, sdiff_le_comm, sdiff_compl, no_iff_disjoint]
 
+/-! ### Determiners that guarantee an exception set -/
+
+/-- A determiner guarantees an exception set when every false quantification has one
+([von-fintel-1993], §1.6). -/
+def GuaranteesException (Q : Det α) : Prop :=
+  ∀ A B : Set α, ¬ Q A B → ∃ C, IsExceptionSet Q A C B
+
+/-- A determiner guarantees an exception set if and only if, at each scope, the restrictors of
+which it holds are closed under arbitrary unions. The exception set is then what the restrictor
+has outside the largest part of it of which the quantification holds. -/
+theorem guaranteesException_iff :
+    GuaranteesException Q ↔
+      ∀ (B : Set α) (𝒟 : Set (Set α)), (∀ D ∈ 𝒟, Q D B) → Q (⋃₀ 𝒟) B := by
+  refine ⟨fun h B 𝒟 h𝒟 ↦ by_contra fun hQ ↦ ?_, fun h A B _ ↦ ?_⟩
+  · obtain ⟨C, hC⟩ := h _ B hQ
+    have hd : Disjoint C (⋃₀ 𝒟) := Set.disjoint_sUnion_right.2 fun D hD ↦
+      (le_sdiff.1 (hC.2 (show Q (⋃₀ 𝒟 \ (⋃₀ 𝒟 \ D)) B by
+        rw [sdiff_sdiff_eq_self (Set.subset_sUnion_of_mem hD)]; exact h𝒟 D hD))).2
+    have h1 : Q (⋃₀ 𝒟 \ C) B := hC.1
+    rw [hd.eq_bot_of_le hC.le_restrictor, sdiff_bot] at h1
+    exact hQ h1
+  · have hG : ⋃₀ {D | D ≤ A ∧ Q D B} ≤ A := Set.sUnion_subset fun _ hD ↦ hD.1
+    refine ⟨A \ ⋃₀ {D | D ≤ A ∧ Q D B}, ?_, fun S hS ↦ ?_⟩
+    · rw [Set.mem_ofPred_eq, sdiff_sdiff_eq_self hG]
+      exact h B _ fun _ hD ↦ hD.2
+    · exact sdiff_le_comm.1 (Set.subset_sUnion_of_mem ⟨sdiff_le, hS⟩)
+
+theorem guaranteesException_every : GuaranteesException (every : Det α) :=
+  guaranteesException_iff.2 fun _ _ h ↦ Set.sUnion_subset h
+
+theorem guaranteesException_no : GuaranteesException (no : Det α) :=
+  guaranteesException_iff.2 fun _ _ h ↦ Set.sUnion_subset h
+
+theorem not_guaranteesException_some [Nonempty α] : ¬ GuaranteesException (Det.some : Det α) :=
+  fun h ↦
+    let ⟨_, ⟨_, _, hx⟩, _⟩ := h Set.univ ∅ fun ⟨_, _, hx⟩ ↦ hx
+    hx
+
+/-- Under a determiner that guarantees an exception set, an atom whose subtraction is
+restrictive is the exception set. -/
+theorem Restrictive.isExceptionSet_singleton (hG : GuaranteesException Q) {a : α}
+    (h : Restrictive Q A {a} B) : IsExceptionSet Q A {a} B := by
+  obtain ⟨C, hC⟩ := hG A B h.not_apply
+  obtain rfl | rfl := Set.subset_singleton_iff_eq.1 (hC.2 h.apply_sdiff)
+  · exact (h.not_apply (by simpa using (show Q (A \ ∅) B from hC.1))).elim
+  · exact hC
+
 /-! ### Minimal and least verifying subtractions -/
 
 /-- Subtracting an atom is restrictive exactly when the atom is a minimal set whose subtraction
@@ -170,11 +221,9 @@ theorem minimal_every_iff :
 theorem minimal_no_iff : Minimal (fun S ↦ no (A \ S) B) C ↔ IsExceptionSet no A C B :=
   (isExceptionSet_no A B).minimal_iff.trans (eq_comm.trans isExceptionSet_no_iff.symm)
 
-/-! ### Subtraction as a proposition and its exhaustification -/
+/-! ### Subtraction as a proposition -/
 
 section Subtraction
-
-open Exhaustification
 
 variable {W : Type*} {A B : W → Set α} {w : W}
 
@@ -192,23 +241,6 @@ theorem subtraction_mono (hQ : RestrictorAntitone Q) : Monotone (subtraction Q A
 
 theorem subtraction_anti (hQ : RestrictorMonotone Q) : Antitone (subtraction Q A B) :=
   fun _ _ h w ↦ hQ (B w) (sdiff_le_sdiff_left h)
-
-/-- Against the subtractions of its proper parts, none of which it entails, the subtraction of
-`C` is exhaustified exactly where `C` is a minimal set whose subtraction verifies the
-quantification. -/
-theorem mem_exh_image_Iio_subtraction_iff
-    (h : ∀ S < C, ¬ subtraction Q A B C ⊆ subtraction Q A B S) :
-    w ∈ exh (subtraction Q A B '' Set.Iio C) (subtraction Q A B C) ↔
-      Minimal (fun S ↦ Q (A w \ S) (B w)) C :=
-  mem_exh_image_Iio_iff_minimal h
-
-/-- Where the subtractions that the subtraction of `C` entails are those of the sets containing
-`C`, it is exhaustified against every subtraction exactly where `C` is the exception set. -/
-theorem mem_exh_range_subtraction_iff
-    (h : ∀ S, subtraction Q A B C ⊆ subtraction Q A B S ↔ C ≤ S) :
-    w ∈ exh (Set.range (subtraction Q A B)) (subtraction Q A B C) ↔
-      IsExceptionSet Q (A w) C (B w) :=
-  mem_exh_range_iff_isLeast_of_forall h
 
 end Subtraction
 

@@ -61,7 +61,12 @@ variable {α : Type*} {Q : Det α} {A C B S T : Set α}
 
 /-! ### Consequences of uniqueness (§1.5, §1.7) -/
 
--- (24)
+-- (14): restrictiveness alone lets more be subtracted
+example (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α} (hC : C ≤ C') :
+    Restrictive Q A C' B :=
+  h.mono hQ hC
+
+-- (24): the exception set does not
 theorem not_isExceptionSet_of_ssubset (h : IsExceptionSet Q A C B) {C' : Set α} (hlt : C ⊂ C') :
     ¬ IsExceptionSet Q A C' B :=
   fun h' ↦ hlt.ne (h.unique h')
@@ -78,21 +83,6 @@ theorem not_isExceptionSet_of_disjoint (h : ¬ Q A B) (hS : Q (A \ S) B) (hT : Q
   h <| by simpa [(hd.mono (hC.2 hS) (hC.2 hT)).eq_bot_of_self] using hC.1
 
 /-! ### The co-occurrence restrictions (§1.6) -/
-
-/-- A determiner guarantees an exception set when every false quantification has one. -/
-def GuaranteesException (Q : Det α) : Prop :=
-  ∀ A B : Set α, ¬ Q A B → ∃ C, IsExceptionSet Q A C B
-
-theorem guaranteesException_every : GuaranteesException (every : Det α) :=
-  fun A B _ ↦ ⟨A \ B, isExceptionSet_every A B⟩
-
-theorem guaranteesException_no : GuaranteesException (no : Det α) :=
-  fun A B _ ↦ ⟨A ∩ B, isExceptionSet_no A B⟩
-
-theorem not_guaranteesException_some [Nonempty α] : ¬ GuaranteesException (Det.some : Det α) :=
-  fun h ↦
-    let ⟨_, ⟨_, _, hx⟩, _⟩ := h Set.univ ∅ fun ⟨_, _, hx⟩ ↦ hx
-    hx
 
 /-- The five students of (25) are Tom, John, Harry, Bill and Mary in order; only the last two
 attended (`Examples.ex_25a`). -/
