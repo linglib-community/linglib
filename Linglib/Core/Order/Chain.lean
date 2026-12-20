@@ -21,8 +21,6 @@ Upstream home: `Mathlib/Order/Preorder/Chain.lean`.
 
 * `isChain_range_iff`: the values of a function form a chain exactly when any two of them are
   related.
-* `IsChain.not_subset_iff_ssubset`: in a chain of sets, one is not included in another exactly when
-  it strictly includes it.
 * `isChain_image_iff_isChain_range`: the sets `f b` for `b ∈ s` form a chain exactly when the sets
   `{b ∈ s | a ∈ f b}` do.
 -/
@@ -38,10 +36,6 @@ theorem isChain_range_iff {r : α → α → Prop} [Std.Refl r] {f : β → α} 
   ⟨fun h x y ↦ h.total (mem_range_self x) (mem_range_self y), by
     rintro h _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ -
     exact h x y⟩
-
-theorem IsChain.not_subset_iff_ssubset {c : Set (Set α)} {s t : Set α} (h : IsChain (· ⊆ ·) c)
-    (hs : s ∈ c) (ht : t ∈ c) : ¬ s ⊆ t ↔ t ⊂ s :=
-  ⟨fun hst ↦ ⟨(h.total hs ht).resolve_left hst, hst⟩, And.right⟩
 
 /-- The sets of a family with indices in `s` form a chain exactly when the sets of indices at which
 the family contains a point do. -/

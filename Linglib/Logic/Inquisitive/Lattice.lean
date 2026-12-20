@@ -82,8 +82,8 @@ instance : CompleteLattice (Proposition α) where
 theorem le_def : P ≤ Q ↔ (P : Set α) ⊆ Q :=
   Iff.rfl
 
-instance : IsConcreteLE (Proposition α) α where
-  le_iff := Iff.rfl
+instance : IsMemLE (Proposition α) α where
+  le_iff_mem_imp_mem := Iff.rfl
 
 /-- Meets distribute over joins and joins over meets, since intersection and union of the
 underlying families of states do. -/

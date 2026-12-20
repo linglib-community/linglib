@@ -10,9 +10,8 @@ public import Mathlib.Data.List.Chain
 /-!
 # Lemmas about `List.IsChain`
 
-The `List.IsChain` counterparts of three `List.Pairwise` facts in core that mathlib lacks: a
-relation holding everywhere makes every list a chain, `List.pairwise_of_forall`, and a chain for a
-conjunction of relations is exactly a chain for each conjunct, `List.pairwise_and_iff` and
+The `List.IsChain` counterparts of two `List.Pairwise` facts in core that mathlib lacks: a chain
+for a conjunction of relations is exactly a chain for each conjunct, `List.pairwise_and_iff` and
 `List.Pairwise.and`. An element that nothing is related to occurs in a chain only as its head.
 [UPSTREAM] candidates for `Mathlib/Data/List/Chain.lean`.
 -/
@@ -22,8 +21,6 @@ public section
 namespace List
 
 variable {α : Type*} {R S T : α → α → Prop} {l : List α}
-
-theorem isChain_of_forall (H : ∀ x y, R x y) : IsChain R l := (pairwise_of_forall H).isChain
 
 theorem isChain_and_iff :
     l.IsChain (fun a b ↦ S a b ∧ T a b) ↔ l.IsChain S ∧ l.IsChain T := by

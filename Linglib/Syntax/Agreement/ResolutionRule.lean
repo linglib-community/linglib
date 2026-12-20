@@ -153,7 +153,7 @@ theorem resolve_append_otherwise_isSome : (resolve (rs ++ [otherwise g]) cs).isS
 
 theorem resolve_congr_of_applies_iff (h : ∀ r ∈ rs, r.Applies cs ↔ r.Applies ds) :
     resolve rs cs = resolve rs ds :=
-  congrArg (Option.map out) <| List.find?_congr fun r hr ↦ decide_eq_decide.2 (h r hr)
+  congrArg (Option.map out) <| List.find?_congr rfl fun r hr ↦ decide_eq_decide.2 (h r hr)
 
 /-- Resolution depends only on which descriptors occur among the conjuncts, so rules cannot
 count them. -/

@@ -387,8 +387,8 @@ private theorem filterMap_verticesList (a : α) (cs : List (RoseTree α)) :
     rw [verticesList_cons, List.filterMap_append, List.filterMap_map, List.filterMap_map,
       spansList_cons, ← ih, List.map_filterMap]
     congr 1
-    · exact List.filterMap_congr fun p _ ↦ by simp [spanAt, leafIndex_of_mul]
-    refine List.filterMap_congr fun p hp ↦ ?_
+    · exact List.filterMap_congr rfl fun p _ ↦ by simp [spanAt, leafIndex_of_mul]
+    refine List.filterMap_congr rfl fun p hp ↦ ?_
     obtain ⟨j, q, rfl⟩ := exists_of_mul_of_mem_verticesList hp
     simp only [Function.comp_apply, GornAddress.succHead_of_mul, getElem?_of_mul, children_node,
       List.getElem?_cons_succ, spanAt, leafIndex_of_mul, List.take_succ_cons, List.map_cons,

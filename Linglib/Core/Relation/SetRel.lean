@@ -129,10 +129,6 @@ theorem union_comp {γ : Type*} (R R' : SetRel α β) (S : SetRel β γ) :
     (R ∪ R') ○ S = (R ○ S) ∪ (R' ○ S) := by
   grind
 
-/-! ### Reflexive relations -/
-
-instance isRefl_id : (SetRel.id : SetRel α α).IsRefl := ⟨fun _ ↦ rfl⟩
-
 /-! ### Irreflexive relations -/
 
 /-- A relation is irreflexive exactly when no point lies in the image of its own singleton. -/

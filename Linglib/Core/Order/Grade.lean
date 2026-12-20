@@ -32,16 +32,16 @@ public section
 /-- In an order graded by `ℕ` an element below `a` lies below one that `a` covers. -/
 instance GradeOrder.isStronglyCoatomic {α : Type*} [Preorder α] [GradeOrder ℕ α] :
     IsStronglyCoatomic α where
-  exists_le_covBy_of_lt b a h := by
+  exists_covBy_le_of_gt a b h := by
     induction hn : grade ℕ a - grade ℕ b using Nat.strong_induction_on generalizing b with
     | _ n ih =>
       by_cases hc : b ⋖ a
-      · exact ⟨b, le_rfl, hc⟩
+      · exact ⟨b, hc, le_rfl⟩
       · obtain ⟨z, hbz, hza⟩ := (not_covBy_iff h).1 hc
         have h₁ : grade ℕ b < grade ℕ z := grade_strictMono hbz
         have h₂ : grade ℕ z < grade ℕ a := grade_strictMono hza
-        obtain ⟨c, hzc, hca⟩ := ih (grade ℕ a - grade ℕ z) (by omega) z hza rfl
-        exact ⟨c, hbz.le.trans hzc, hca⟩
+        obtain ⟨c, hca, hzc⟩ := ih (grade ℕ a - grade ℕ z) (by omega) z hza rfl
+        exact ⟨c, hca, hbz.le.trans hzc⟩
 
 /-- A product of orders graded by `ℕ` is graded by the sum of the grades, each covering step lying
 in one factor. -/

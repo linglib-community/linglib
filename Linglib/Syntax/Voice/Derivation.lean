@@ -112,7 +112,7 @@ def apply (v : Voice) (fresh : Option α := none) : Stage α where
 theorem apply_apply (v w : Voice) : (s.apply v).apply w = s.apply (v.comp w) := by
   simp only [apply, Option.bind_none, Option.toList_none, List.nil_append,
     List.filterMap_filterMap, Stage.mk.injEq]
-  refine ⟨rfl, List.filterMap_congr fun p _ ↦ ?_⟩
+  refine ⟨rfl, List.filterMap_congr rfl fun p _ ↦ ?_⟩
   rw [image_comp]
   cases v.image p.2 <;> rfl
 

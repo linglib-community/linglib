@@ -7,6 +7,7 @@ module
 
 public import Linglib.Syntax.Command.Closeness
 public import Linglib.Syntax.Minimalist.Probe.Agree
+public import Batteries.Data.List.Pairwise
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.Prod.Lex.Basic
 

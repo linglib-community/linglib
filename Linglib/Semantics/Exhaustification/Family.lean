@@ -163,10 +163,10 @@ theorem biUnion_mem_supClosure_minterm (hI : I.Nonempty) :
     (⋃ i ∈ I, p i) ∈ supClosure (minterm I p '' {T | T ⊆ I ∧ T.Nonempty}) := by
   classical
   refine Set.mem_supClosure_image.2 ⟨I.powerset.erase ∅, ⟨I, by simp [hI.ne_empty]⟩,
-    fun T hT ↦ by simpa [Finset.nonempty_iff_ne_empty, and_comm] using hT,
+    fun T hT ↦ by simpa [and_comm] using hT,
     Set.Subset.antisymm (Set.iUnion₂_subset fun T hT ↦ ?_) fun w hw ↦ ?_⟩
   · obtain ⟨hne, hTI⟩ := Finset.mem_erase.1 hT
-    exact minterm_subset_biUnion (Finset.mem_powerset.1 hTI) (Finset.nonempty_iff_ne_empty.2 hne)
+    exact minterm_subset_biUnion (Finset.mem_powerset.1 hTI) (Finset.ne_empty_iff_nonempty.1 hne)
   · obtain ⟨i, hi, hwi⟩ := Set.mem_iUnion₂.1 hw
     exact Set.mem_biUnion (x := I.filter (w ∈ p ·)) (Finset.mem_erase.2
       ⟨Finset.ne_empty_of_mem (Finset.mem_filter.2 ⟨hi, hwi⟩),

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.InformationTheory.BinaryEntropy
+public import Linglib.Core.InformationTheory.Entropy.BinaryEntropy
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Questions.Partition.OfProps
 

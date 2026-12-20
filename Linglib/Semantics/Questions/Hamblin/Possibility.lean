@@ -65,7 +65,12 @@ instance : CommMonoid (Possibility W) where
 
 theorem image2_inter_diff_singleton_empty :
     image2 (· ∩ ·) (S \ {∅}) (T \ {∅}) \ {∅} = image2 (· ∩ ·) S T \ {∅} := by
-  ext; aesop
+  ext q
+  simp only [mem_diff, mem_image2, mem_singleton_iff]
+  refine ⟨fun ⟨⟨a, ⟨ha, _⟩, b, ⟨hb, _⟩, h⟩, hq⟩ ↦ ⟨⟨a, ha, b, hb, h⟩, hq⟩,
+    fun ⟨⟨a, ha, b, hb, h⟩, hq⟩ ↦ ⟨⟨a, ⟨ha, ?_⟩, b, ⟨hb, ?_⟩, h⟩, hq⟩⟩ <;>
+  · rintro rfl
+    exact hq (by simpa using h.symm)
 
 /-- A proposition is determined by its nonempty possibilities. -/
 theorem IsProposition.eq_of_diff_singleton_empty_eq (hS : IsProposition S) (hT : IsProposition T)

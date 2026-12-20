@@ -167,7 +167,7 @@ theorem mem_vertices {t : RoseTree α} {p : GornAddress} :
 theorem filterMap_getElem?_vertices (t : RoseTree α) :
     t.vertices.filterMap (t[·]?) = t.subtrees := by
   rw [vertices, List.filterMap_map, ← map_snd_positionedSubtrees, ← List.filterMap_eq_map]
-  exact List.filterMap_congr fun ⟨p, s⟩ h ↦ mem_positionedSubtrees.1 h
+  exact List.filterMap_congr rfl fun ⟨p, s⟩ h ↦ mem_positionedSubtrees.1 h
 
 theorem length_vertices (t : RoseTree α) : t.vertices.length = t.numNodes := by
   rw [vertices, List.length_map, ← length_subtrees, ← map_snd_positionedSubtrees,

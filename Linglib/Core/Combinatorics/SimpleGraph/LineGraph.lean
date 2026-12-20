@@ -89,8 +89,8 @@ theorem disjointEdgePairs_eq_zero_of_forall_adj {h : V}
   have hbot : G.lineGraphᶜ = ⊥ := by
     ext ⟨e, he⟩ ⟨f, hf⟩
     simp only [lineGraph_compl_adj, bot_adj, iff_false]
-    induction e with | h a b
-    induction f with | h c d
+    induction e with | mk a b
+    induction f with | mk c d
     intro H
     rcases hh he with rfl | rfl <;> rcases hh hf with rfl | rfl <;> simp at H
   rw [disjointEdgePairs, hbot, edgeSet_bot, Set.ncard_empty]
@@ -116,8 +116,8 @@ private theorem card_inter_add {p : Sym2 V × Sym2 V} (hp : p ∈ G.edgeFinset �
     #{v | v ∈ p.1 ∧ v ∈ p.2} + (if ∀ v ∈ p.1, v ∉ p.2 then 1 else 0) =
       1 + if p.1 = p.2 then 1 else 0 := by
   obtain ⟨e, f⟩ := p
-  induction e with | h a b
-  induction f with | h c d
+  induction e with | mk a b
+  induction f with | mk c d
   simp only [mem_product, mem_edgeFinset, mem_edgeSet] at hp
   have hab := hp.1.ne
   have hcd := hp.2.ne

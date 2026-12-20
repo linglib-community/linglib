@@ -10,6 +10,7 @@ public import Linglib.Core.MeasureTheory.Measure.GeomMean
 public import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Measure.Real
 public import Linglib.Core.InformationTheory.Entropy.Measure
+public import Linglib.Core.InformationTheory.Entropy.Tilted
 public import Linglib.Core.Probability.Kernel.Posterior
 public import Linglib.Core.Probability.Kernel.Softmax
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure

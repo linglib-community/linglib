@@ -111,7 +111,7 @@ theorem who_comp_of_surjective {E' : Type*} {f : E' → E} (hf : Function.Surjec
 
 /-- *Who walks* entails *which girl walks* read de re (chapter II, (XI)). -/
 theorem who_le_whichDeRe (G P : E → Set W) (w : W) : who P ≤ whichDeRe G P w :=
-  Setoid.ker_le_ker_comp (extension P) (extension G w ∩ ·)
+  Setoid.ker_le_comap (extension P) (.ker (extension G w ∩ ·))
 
 /-- *Which man walks* and *which man doesn't walk*, both read de re, are one question (chapter
 II, (XII)). -/
