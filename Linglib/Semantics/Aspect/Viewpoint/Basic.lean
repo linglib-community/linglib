@@ -255,15 +255,15 @@ theorem durative_perfective_iff :
 
 /-- Some subinterval of the reference interval lies within a run time exactly when a run time
 overlaps the reference interval. -/
-theorem inclusive_unbounded_iff : inclusive (unbounded τ P) t ↔ ∃ e, (τ e).Overlaps t ∧ P e := by
+theorem inclusive_unbounded_iff :
+    inclusive (unbounded τ P) t ↔ ∃ e, IncompRel NonemptyInterval.Precedes (τ e) t ∧ P e := by
   rw [inclusive_iff]
   constructor
   · rintro ⟨j, hj, hu⟩
     obtain ⟨e, he, hP⟩ := unbounded_iff.1 hu
-    obtain ⟨hj₁, hj₂⟩ := NonemptyInterval.le_def.1 hj
-    obtain ⟨he₁, he₂⟩ := NonemptyInterval.le_def.1 he
-    exact ⟨e, ⟨(he₁.trans j.fst_le_snd).trans hj₂, (hj₁.trans j.fst_le_snd).trans he₂⟩, hP⟩
-  · rintro ⟨e, ⟨h₁, h₂⟩, hP⟩
+    exact ⟨e, NonemptyInterval.incompRel_precedes_mono he hj .rfl, hP⟩
+  · rintro ⟨e, h, hP⟩
+    obtain ⟨h₁, h₂⟩ := NonemptyInterval.incompRel_precedes_iff.1 h
     refine ⟨⟨(max (τ e).fst t.fst, min (τ e).snd t.snd), ?_⟩, ?_, unbounded_iff.2 ⟨e, ?_, hP⟩⟩
     · exact max_le (le_min (τ e).fst_le_snd h₁) (le_min h₂ t.fst_le_snd)
     · exact NonemptyInterval.le_def.2 ⟨le_max_right _ _, min_le_right _ _⟩

@@ -80,7 +80,7 @@ theorem mem_TENSE {t : NonemptyInterval T} :
 -- (13) in the paper's words
 theorem TENSE_dom_iff :
     (TENSE (W := W) i g w).Dom ↔ ∀ k ≤ g i, ¬ (g 0).Precedes k := by
-  simp [NonemptyInterval.forall_le_not_precedes_iff']
+  simp [NonemptyInterval.forall_le_not_precedes_right_iff]
 
 -- (15)
 theorem exists_mem_TENSE_perfective : (∃ t ∈ TENSE i g w, perfective τ (P w) t) ↔
@@ -174,10 +174,10 @@ theorem exists_restricted_endsNoLater_iff [Nontrivial T] {D : PointAlgebra} :
     · obtain ⟨a, b, hab⟩ := exists_pair_lt T
       exact ⟨.pure b, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 hab.le), le_rfl,
         mem_toSetRel_ofPosition.2
-          (by rwa [NonemptyInterval.position_pure, compare_lt_iff_lt.2 hab])⟩
+          (by rwa [NonemptyInterval.cmpUsing_precedes_pure, compare_lt_iff_lt.2 hab])⟩
     · obtain ⟨a⟩ := (inferInstance : Nonempty T)
       exact ⟨.pure a, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 le_rfl), le_rfl,
-        mem_toSetRel_ofPosition.2 (by rwa [NonemptyInterval.position_self])⟩
+        mem_toSetRel_ofPosition.2 (by rwa [cmpUsing_self])⟩
 
 /-- A temporal adverbial can restrict the tense exactly when its time may precede or overlap the
 utterance time: some assignment makes the tense denote a reference time within a time that stands

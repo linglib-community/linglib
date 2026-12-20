@@ -43,7 +43,7 @@ variable {E W T : Type*} [PartialOrder E] [LinearOrder T] {τ : E → NonemptyIn
 /-- `e'` includes `e` as a nonfinal part: `e` is part of `e'`, and the run time of `e` is a
 nonfinal subinterval of that of `e'`. -/
 def NonfinalPart (τ : E → NonemptyInterval T) (e e' : E) : Prop :=
-  e ≤ e' ∧ (τ e).NonfinalSubinterval (τ e')
+  e ≤ e' ∧ (τ e').fst ≤ (τ e).fst ∧ (τ e).snd < (τ e').snd
 
 /-- `e` is in progress toward the event type `P` at `w` when in every best world of the
 circumstantial base `circ e P` under the ordering source `ni e`, the propositions that `e` is not
@@ -73,7 +73,8 @@ theorem inProgress_iff :
 theorem progressive_iff :
     progressive τ circ ni P w t ↔ ∃ e, τ e = t ∧ InProgress τ circ ni e P w := .rfl
 
-theorem NonfinalPart.lt (h : NonfinalPart τ e e') : τ e < τ e' := h.2.lt
+theorem NonfinalPart.lt (h : NonfinalPart τ e e') : τ e < τ e' :=
+  NonemptyInterval.lt_of_fst_le_of_snd_lt h.2.1 h.2.2
 
 /-- Over a totally realistic modal base, an event in progress toward `P` is part of an actual
 event of type `P`. -/

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.List.OfFn
-public import Linglib.Core.Order.Interval.Basic
+public import Linglib.Core.Order.Interval.Precedes
 public import Linglib.Syntax.CCG.Semantics
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.CCG.Invariant
@@ -88,12 +88,12 @@ open Dependency (fillerGap gapVerb fillerVerb)
 
 /-- A pattern of associations is disjoint, $aabb$, $aabbcc$, …, when no two associations
 overlap. -/
-def IsDisjoint (L : List (NonemptyInterval ℕ)) : Prop := L.Pairwise fun a b ↦ ¬ a.Overlaps b
+def IsDisjoint (L : List (NonemptyInterval ℕ)) : Prop := L.Pairwise fun a b ↦ ¬ IncompRel NonemptyInterval.Precedes a b
 
 /-- A pattern of associations is nested, $abba$, $abccba$, …, when of any two associations one
 lies strictly inside the other. -/
 def IsNested (L : List (NonemptyInterval ℕ)) : Prop :=
-  L.Pairwise fun a b ↦ a.During b ∨ b.During a
+  L.Pairwise fun a b ↦ b.fst < a.fst ∧ a.snd < b.snd ∨ a.fst < b.fst ∧ b.snd < a.snd
 
 instance (L : List (NonemptyInterval ℕ)) : Decidable (IsDisjoint L) :=
   inferInstanceAs (Decidable (L.Pairwise _))
@@ -120,8 +120,8 @@ instance (null : List ℕ) (A B : NonemptyInterval ℕ) : Decidable (NestedIn nu
 
 -- Where no element is null, a phrase is nested in another when it lies strictly inside it: the
 -- paper's simplification of Chomsky's definition by removing the word *nonnull*.
-theorem nestedIn_nil_iff {A B : NonemptyInterval ℕ} : NestedIn [] A B ↔ A.During B := by
-  simp only [nestedIn_iff, NonemptyInterval.le_def, NonemptyInterval.During, List.not_mem_nil,
+theorem nestedIn_nil_iff {A B : NonemptyInterval ℕ} : NestedIn [] A B ↔ B.fst < A.fst ∧ A.snd < B.snd := by
+  simp only [nestedIn_iff, NonemptyInterval.le_def, List.not_mem_nil,
     not_false_eq_true, and_true]
   constructor
   · rintro ⟨-, ⟨k, hk, hBk⟩, k', hk', hAk'⟩
@@ -396,7 +396,7 @@ theorem peripheralGaps_isNested (a n : ℕ) :
       IsNested ((peripheralGaps a n).map gapVerb) := by
   simp only [IsNested, peripheralGaps, List.map_ofFn, List.pairwise_ofFn]
   constructor <;> intro i j h <;>
-    simp only [Function.comp_apply, fillerGap, gapVerb, NonemptyInterval.During,
+    simp only [Function.comp_apply, fillerGap, gapVerb, 
       NonemptyInterval.fst_sup, NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.val_rev,
       Fin.lt_def] at * <;>
     omega
@@ -406,7 +406,7 @@ theorem peripheralGaps_isDisjoint (a n : ℕ) :
     IsDisjoint ((peripheralGaps a n).map fillerVerb) := by
   simp only [IsDisjoint, peripheralGaps, List.map_ofFn, List.pairwise_ofFn]
   intro i j h
-  simp only [Function.comp_apply, fillerVerb, NonemptyInterval.Overlaps,
+  simp only [Function.comp_apply, fillerVerb, NonemptyInterval.incompRel_precedes_iff,
     NonemptyInterval.fst_sup, NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.lt_def] at *
   omega
 
@@ -415,7 +415,7 @@ theorem localGaps_isDisjoint (n : ℕ) :
       IsDisjoint ((localGaps n).map fillerVerb) := by
   simp only [IsDisjoint, localGaps, List.map_ofFn, List.pairwise_ofFn]
   refine ⟨?_, ?_, ?_⟩ <;> intro i j h <;>
-    simp only [Function.comp_apply, fillerGap, gapVerb, fillerVerb, NonemptyInterval.Overlaps,
+    simp only [Function.comp_apply, fillerGap, gapVerb, fillerVerb, NonemptyInterval.incompRel_precedes_iff,
       NonemptyInterval.fst_sup, NonemptyInterval.snd_sup, NonemptyInterval.pure,
       Fin.lt_def] at * <;>
     omega
@@ -425,7 +425,7 @@ theorem centreEmbedded_isNested (n : ℕ) :
       IsNested ((centreEmbedded n).map fillerVerb) := by
   simp only [IsNested, centreEmbedded, List.map_ofFn, List.pairwise_ofFn]
   constructor <;> intro i j h <;>
-    simp only [Function.comp_apply, fillerGap, fillerVerb, NonemptyInterval.During,
+    simp only [Function.comp_apply, fillerGap, fillerVerb, 
       NonemptyInterval.fst_sup, NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.val_rev,
       Fin.lt_def] at * <;>
     omega
@@ -433,7 +433,7 @@ theorem centreEmbedded_isNested (n : ℕ) :
 theorem centreEmbedded_isDisjoint (n : ℕ) : IsDisjoint ((centreEmbedded n).map gapVerb) := by
   simp only [IsDisjoint, centreEmbedded, List.map_ofFn, List.pairwise_ofFn]
   intro i j h
-  simp only [Function.comp_apply, gapVerb, NonemptyInterval.Overlaps, NonemptyInterval.fst_sup,
+  simp only [Function.comp_apply, gapVerb, NonemptyInterval.incompRel_precedes_iff, NonemptyInterval.fst_sup,
     NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.val_rev, Fin.lt_def] at *
   omega
 
@@ -441,7 +441,7 @@ theorem verbFinal_isNested (n : ℕ) :
     IsNested ((verbFinal n).map gapVerb) ∧ IsNested ((verbFinal n).map fillerVerb) := by
   simp only [IsNested, verbFinal, List.map_ofFn, List.pairwise_ofFn]
   constructor <;> intro i j h <;>
-    simp only [Function.comp_apply, gapVerb, fillerVerb, NonemptyInterval.During,
+    simp only [Function.comp_apply, gapVerb, fillerVerb, 
       NonemptyInterval.fst_sup, NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.val_rev,
       Fin.lt_def] at * <;>
     omega
@@ -449,7 +449,7 @@ theorem verbFinal_isNested (n : ℕ) :
 theorem verbFinal_isDisjoint (n : ℕ) : IsDisjoint ((verbFinal n).map fillerGap) := by
   simp only [IsDisjoint, verbFinal, List.map_ofFn, List.pairwise_ofFn]
   intro i j h
-  simp only [Function.comp_apply, fillerGap, NonemptyInterval.Overlaps, NonemptyInterval.fst_sup,
+  simp only [Function.comp_apply, fillerGap, NonemptyInterval.incompRel_precedes_iff, NonemptyInterval.fst_sup,
     NonemptyInterval.snd_sup, NonemptyInterval.pure, Fin.lt_def] at *
   omega
 

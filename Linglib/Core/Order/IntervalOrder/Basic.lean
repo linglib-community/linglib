@@ -5,15 +5,15 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Interval.Basic
+public import Mathlib.Logic.Function.Defs
+public import Mathlib.Order.Defs.Unbundled
 
 /-!
 # Interval orders
 
 An interval order is an irreflexive relation `r` in which `r a b` and `r c d` imply `r a d` or
 `r c b`: no two `r`-related pairs are incomparable crosswise, so the order contains no copy of
-`2 + 2`. Transitivity follows. Interval orders are the orders of precedence among intervals of a
-linear order, and the precedence of nonempty intervals is the motivating instance.
+`2 + 2`. Transitivity follows.
 
 `[UPSTREAM]` candidate for mathlib's order theory.
 
@@ -26,7 +26,6 @@ linear order, and the precedence of nonempty intervals is the motivating instanc
 * `IsIntervalOrder.toIsStrictOrder`: an interval order is a strict order.
 * `IsIntervalOrder.invImage`: interval orders pull back along maps.
 * `IsIntervalOrder.swap`: the converse of an interval order is an interval order.
-* `NonemptyInterval.isIntervalOrder_precedes`: precedence of intervals in a linear order.
 
 ## References
 
@@ -60,16 +59,3 @@ instance swap [IsIntervalOrder α r] : IsIntervalOrder α (Function.swap r) wher
   two_plus_two _ _ _ _ hba hdc := two_plus_two (r := r) hdc hba
 
 end IsIntervalOrder
-
-namespace NonemptyInterval
-
-variable {α : Type*} [LinearOrder α]
-
-/-- Precedence of intervals in a linear order is an interval order. -/
-instance isIntervalOrder_precedes : IsIntervalOrder (NonemptyInterval α) Precedes where
-  irrefl := precedes_irrefl
-  two_plus_two a b c d hab hcd := by
-    rcases lt_or_ge a.snd d.fst with h | h
-    exacts [.inl h, .inr ((hcd.trans_le h).trans hab)]
-
-end NonemptyInterval

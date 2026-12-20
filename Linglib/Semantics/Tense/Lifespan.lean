@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Interval.Precedes
 public import Linglib.Semantics.Tense.Before
 
 /-!

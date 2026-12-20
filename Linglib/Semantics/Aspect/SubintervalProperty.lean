@@ -102,9 +102,9 @@ theorem not_atomDist_iff_of_forall_pure (hV : ∀ x, ¬ V {e | τ e = .pure x}) 
 
 /-- A description with an event, none of whose events is at a point, is not atomically
 distributive. -/
-theorem not_atomDist_some (hne : A.Nonempty) (hA : ∀ e ∈ A, ¬ (τ e).IsPoint) :
+theorem not_atomDist_some (hne : A.Nonempty) (hA : ∀ e ∈ A, ¬ IsMin (τ e)) :
     ¬ AtomDist τ (Det.some A) :=
-  (not_atomDist_iff_of_forall_pure fun _ ⟨e, he, hτ⟩ ↦ hA e he (hτ ▸ rfl)).2
+  (not_atomDist_iff_of_forall_pure fun _ ⟨e, he, hτ⟩ ↦ hA e he (hτ ▸ NonemptyInterval.isMin_pure _)).2
     (let ⟨e, he⟩ := hne; ⟨τ e, e, he, rfl⟩)
 
 /-- Where the traces of all events form a lower set, a description by a lower set of traces is
@@ -158,14 +158,14 @@ theorem not_antitone_runTimes_snd_eq {e : E} (he : (τ e).fst < (τ e).snd) :
 run times have the subinterval property at the moments: each moment of the run time of an event
 of the predicate is the run time of one. -/
 theorem unbounded_le_perfective_iff :
-    unbounded τ P ≤ perfective τ P ↔ HasSubintervalProperty {s | s.IsPoint} (runTimes τ P) :=
+    unbounded τ P ≤ perfective τ P ↔ HasSubintervalProperty {s | IsMin s} (runTimes τ P) :=
   unbounded_le_iff.trans le_durative_inclusive_iff
 
 /-- Where the run times have the subinterval property at the moments, the imperfective over a
 modal domain containing the world of evaluation entails the perfective at the same reference
 time. -/
 theorem imperfective_le_perfective {P : W → E → Prop} {w : W}
-    (h : HasSubintervalProperty {s | s.IsPoint} (runTimes τ (P w)))
+    (h : HasSubintervalProperty {s | IsMin s} (runTimes τ (P w)))
     {acc : NonemptyInterval T → SetRel W W} (hw : ∀ t, w ~[acc t] w) :
     imperfective τ acc P w ≤ perfective τ (P w) :=
   fun t ht ↦ unbounded_le_perfective_iff.2 h t (unbounded_of_imperfective (hw t) ht)
@@ -173,7 +173,7 @@ theorem imperfective_le_perfective {P : W → E → Prop} {w : W}
 /-- Where the run times have the subinterval property at the moments, a predicate in progress
 throughout a span holds perfectively at every subinterval of it. -/
 theorem unbounded_le_durative_perfective
-    (h : HasSubintervalProperty {s | s.IsPoint} (runTimes τ P)) :
+    (h : HasSubintervalProperty {s | IsMin s} (runTimes τ P)) :
     unbounded τ P ≤ durative (perfective τ P) :=
   (durative_diamond_le _).ge.trans (durative_mono (unbounded_le_perfective_iff.2 h))
 
@@ -184,9 +184,9 @@ one of its run times without being one. -/
 theorem exists_unbounded_le_perfective_not_antitone_runTimes :
     ∃ P : NonemptyInterval ℤ → Prop,
       unbounded id P ≤ perfective id P ∧ ¬ Antitone (runTimes id P) := by
-  refine ⟨fun e ↦ e.IsPoint ∨ e = ⟨⟨0, 2⟩, by decide⟩,
-    unbounded_le_perfective_iff.2 (hasSubintervalProperty_isPoint_iff.2
-      fun _ _ a _ ↦ ⟨.pure a, rfl, .inl rfl⟩), fun h ↦ ?_⟩
+  refine ⟨fun e ↦ IsMin e ∨ e = ⟨⟨0, 2⟩, by decide⟩,
+    unbounded_le_perfective_iff.2 (hasSubintervalProperty_isMin_iff.2
+      fun _ _ a _ ↦ ⟨.pure a, rfl, .inl (NonemptyInterval.isMin_pure a)⟩), fun h ↦ ?_⟩
   obtain ⟨e', hτ, hP⟩ := antitone_runTimes_iff.1 h
     ⟨⟨0, 2⟩, by decide⟩ (.inr rfl) ⟨⟨0, 1⟩, by decide⟩
     (NonemptyInterval.le_def.2 ⟨le_rfl, by decide⟩)

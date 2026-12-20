@@ -117,18 +117,18 @@ variable {X : AR τ}
 
 /-- A reading in intervals, with precedence and overlap, gives an interval order. -/
 theorem IsReading.hasIntervalOrder {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
-    (h : X.IsReading Precedes Overlaps I) : X.HasIntervalOrder :=
+    (h : X.IsReading Precedes (IncompRel Precedes) I) : X.HasIntervalOrder :=
   ⟨InvImage Precedes I, isIntervalOrder_precedes.invImage I, h.prec_of_lt,
-    fun _ _ hvw hp ↦ Precedes.not_overlaps hp (h.ov_of_adj hvw.symm)⟩
+    fun _ _ hvw ↦ (h.ov_of_adj hvw).2⟩
 
 /-- A representation has an interval order exactly when it has a reading in the intervals of some
 line of time, with precedence and overlap. -/
 theorem hasIntervalOrder_iff_exists_isReading.{u} {ι : Type u} {τ : ι → Type*} {X : AR τ} :
     X.HasIntervalOrder ↔ ∃ (T : Type u) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
-      X.IsReading Precedes Overlaps I :=
+      X.IsReading Precedes (IncompRel Precedes) I :=
   ⟨fun ⟨r, _, hlt, hadj⟩ ↦ ⟨_, inferInstance, IsIntervalOrder.toInterval r,
       fun _ _ hvw ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt hvw),
-      fun _ _ hvw ↦ IsIntervalOrder.overlaps_toInterval_iff.2 ⟨hadj hvw.symm, hadj hvw⟩⟩,
+      fun _ _ hvw ↦ IsIntervalOrder.incompRel_precedes_toInterval_iff.2 ⟨hadj hvw.symm, hadj hvw⟩⟩,
     fun ⟨_, _, _, h⟩ ↦ h.hasIntervalOrder⟩
 
 /-- A representation has an interval order exactly when the precedences and overlaps it states
@@ -145,7 +145,7 @@ instance [Fintype ι] [DecidableEq ι] : Decidable X.HasIntervalOrder :=
 crossing lines would make the order of their tiers a `2 + 2`. -/
 theorem HasIntervalOrder.noCrossing (h : X.HasIntervalOrder) : X.NoCrossing := by
   obtain ⟨r, hr, hlt, hadj⟩ := h
-  exact (IsReading.mk (I := id) (ov := fun a b ↦ ¬ r a b ∧ ¬ r b a) hlt
+  exact (IsReading.mk (I := id) (ov := IncompRel r) hlt
     fun _ _ hvw ↦ ⟨hadj hvw.symm, hadj hvw⟩).noCrossing
       fun _ _ _ _ hwx hyz hwz hxy ↦ (hr.two_plus_two hwx hyz).elim hwz.1 hxy.2
 
@@ -153,44 +153,46 @@ theorem HasIntervalOrder.noCrossing (h : X.HasIntervalOrder) : X.NoCrossing := b
 
 section Convex
 
-variable {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
+variable {E : Type*} {prec : E → E → Prop} [IsTrans E prec] {I : X.Pos → E}
 
-/-- In a reading in intervals, a position that is associated with two positions of a tier overlaps
-every position between them. -/
-theorem IsReading.overlaps_of_adj_of_adj (h : X.IsReading Precedes Overlaps I)
+/-- In a reading under a transitive precedence, with incomparability for the lines, a position
+associated with two positions of a tier is incomparable to every position between them. -/
+theorem IsReading.incompRel_of_adj_of_adj (h : X.IsReading prec (IncompRel prec) I)
     {v w₁ w w₂ : X.Pos} (h₁ : X.assoc.Adj v w₁) (h₂ : X.assoc.Adj v w₂) (hle₁ : w₁ ≤ w)
-    (hle₂ : w ≤ w₂) : (I v).Overlaps (I w) := by
+    (hle₂ : w ≤ w₂) : IncompRel prec (I v) (I w) := by
   obtain rfl | hlt₁ := hle₁.eq_or_lt
   · exact h.ov_of_adj h₁
   obtain rfl | hlt₂ := hle₂.eq_or_lt
   · exact h.ov_of_adj h₂
-  exact (h.ov_of_adj h₁).of_precedes_of_precedes (h.ov_of_adj h₂) (h.prec_of_lt hlt₁)
+  exact (h.ov_of_adj h₁).of_rel_of_rel (h.ov_of_adj h₂) (h.prec_of_lt hlt₁)
     (h.prec_of_lt hlt₂)
 
-/-- A reading in intervals of a representation is a reading of its hull. A position associated
+/-- A reading of a representation under a transitive precedence, with incomparability for the
+lines, is a reading of its hull. A position associated
 with two slots and not with one between them has a reading ([sagey-1988]), and in it the
 position overlaps the slot between ([bird-klein-1990]'s convexity). -/
-theorem IsReading.hull [DecidableEq ι] (h : X.IsReading Precedes Overlaps I) (m : ι) :
-    (X.hull m).IsReading Precedes Overlaps I where
+theorem IsReading.hull [DecidableEq ι] (h : X.IsReading prec (IncompRel prec) I) (m : ι) :
+    (X.hull m).IsReading prec (IncompRel prec) I where
   prec_of_lt := h.prec_of_lt
   ov_of_adj := by
     have key {i : ι} {p : Fin (X.word m).length} {q : Fin (X.word i).length}
-        (hl : (X.hull m).Link m i p q) : (I ⟨m, p⟩).Overlaps (I ⟨i, q⟩) := by
+        (hl : (X.hull m).Link m i p q) : IncompRel prec (I ⟨m, p⟩) (I ⟨i, q⟩) := by
       obtain ⟨q₁, q₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl
-      exact h.overlaps_of_adj_of_adj h₁.adj h₂.adj (Sigma.mk_le_mk_iff.2 hle₁)
+      exact h.incompRel_of_adj_of_adj h₁.adj h₂.adj (Sigma.mk_le_mk_iff.2 hle₁)
         (Sigma.mk_le_mk_iff.2 hle₂)
     rintro ⟨i, p⟩ ⟨j, q⟩ (hl : (X.hull m).Link i j p q)
     obtain rfl | hi := eq_or_ne i m
     · exact key hl
     obtain rfl | hj := eq_or_ne j m
-    · exact overlaps_symm (key hl.symm)
+    · exact (key hl.symm).symm
     · exact h.ov_of_adj ((link_hull_of_ne hi hj).1 hl)
 
 /-- If lines join only tiers adjacent in `G`, a representation whose lines are the overlaps
 between adjacent tiers in a reading in intervals is its own hull at every tier. -/
-theorem IsReading.hull_eq [DecidableEq ι] (h : X.IsReading Precedes Overlaps I)
+theorem IsReading.hull_eq [DecidableEq ι] (h : X.IsReading prec (IncompRel prec) I)
     {G : SimpleGraph ι} (hX : X.assoc ≤ G.comap Sigma.fst)
-    (hov : ∀ ⦃v w : X.Pos⦄, G.Adj v.1 w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w) (m : ι) :
+    (hov : ∀ ⦃v w : X.Pos⦄, G.Adj v.1 w.1 → IncompRel prec (I v) (I w) → X.assoc.Adj v w)
+    (m : ι) :
     X.hull m = X := by
   refine ((hullClosure m).le_closure X).antisymm' <| le_iff_link.2 ⟨rfl, fun i j p q hl ↦
     hov (v := ⟨i, p, hl.lt_left⟩) (w := ⟨j, q, hl.lt_right⟩) ?_ ((h.hull m).ov_of_adj hl.adj)⟩
@@ -346,18 +348,18 @@ theorem noCrossing_and_hull_eq_iff_exists_isReading.{u} {ι : Type u} {τ : ι �
     [DecidableEq ι] {G : SimpleGraph ι} (hG : G.IsAcyclic) (hX : X.assoc ≤ G.comap Sigma.fst) :
     (X.NoCrossing ∧ ∀ m, X.hull m = X) ↔
       ∃ (T : Type u) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
-        X.IsReading Precedes Overlaps I ∧
-          ∀ ⦃v w⦄, G.Adj v.1 w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w := by
+        X.IsReading Precedes (IncompRel Precedes) I ∧
+          ∀ ⦃v w⦄, G.Adj v.1 w.1 → IncompRel Precedes (I v) (I w) → X.assoc.Adj v w := by
   refine ⟨fun ⟨h, hhull⟩ ↦ ?_, fun ⟨T, _, I, h, hov⟩ ↦
     ⟨h.hasIntervalOrder.noCrossing, h.hull_eq hX hov⟩⟩
   obtain ⟨r, hr, hlt, hadj⟩ := h.exists_isIntervalOrder hG
   refine ⟨_, inferInstance, IsIntervalOrder.toInterval r,
     ⟨fun _ _ hvw ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt hvw), fun _ _ hvw ↦
-      IsIntervalOrder.overlaps_toInterval_iff.2
+      IsIntervalOrder.incompRel_precedes_toInterval_iff.2
         ((hadj (hX hvw)).2 ⟨reaches_of_adj hvw, reaches_of_adj hvw.symm⟩)⟩, fun v w hvw ho ↦ ?_⟩
   -- the lines `a b` and `d c` run on either side of `v` and `w`
   obtain ⟨⟨a, b, hva, hab, hbw⟩, c, d, hwc, hcd, hdv⟩ :=
-    (hadj hvw).1 (IsIntervalOrder.overlaps_toInterval_iff.1 ho)
+    (hadj hvw).1 (IsIntervalOrder.incompRel_precedes_toInterval_iff.1 ho)
   have conv {x y y₁ y₂ : X.Pos} (h₁ : X.assoc.Adj x y₁) (h₂ : X.assoc.Adj x y₂) (hy₁ : y₁ ≤ y)
       (hy₂ : y ≤ y₂) : X.assoc.Adj x y := by
     obtain ⟨j, q₁, q, hq₁⟩ := hy₁

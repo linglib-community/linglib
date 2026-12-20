@@ -90,7 +90,7 @@ theorem cotemporaneous_le_overlaps : cotemporaneous ≤ IntervalAlgebra.overlaps
   IntervalAlgebra.forall_toSetRel_subset_iff.1 fun _ _ ⟨j, i⟩ h ↦
     IntervalAlgebra.relation_mem_overlaps.2 <| by
       obtain ⟨h₁, h₂⟩ := relation_mem_cotemporaneous.1 h
-      exact ⟨(h₁.trans_le j.fst_le_snd).le, h₂.le⟩
+      exact NonemptyInterval.incompRel_precedes_of_le_of_le (h₁.trans_le j.fst_le_snd).le h₂.le
 
 theorem asSoonAs_le_endsNoLater : asSoonAs ≤ IntervalAlgebra.endsNoLater :=
   IntervalAlgebra.forall_toSetRel_subset_iff.1 fun _ _ _ h ↦
@@ -163,8 +163,6 @@ every later one. -/
 theorem completive_chain {T : Type*} [LinearOrder T] {ts : List (NonemptyInterval T)}
     (h : ts.IsChain fun i j ↦ ∃ m, (m = ku ∨ m = k) ∧ i.relation j ∈ timing m) :
     ts.Pairwise NonemptyInterval.Precedes :=
-  have : Trans (NonemptyInterval.Precedes (α := T)) NonemptyInterval.Precedes
-      NonemptyInterval.Precedes := ⟨NonemptyInterval.precedes_trans⟩
   (h.imp fun _ _ ⟨_, hm, hij⟩ ↦ by
     rcases hm with rfl | rfl <;> exact IntervalAlgebra.relation_mem_precedes.1 hij).pairwise
 

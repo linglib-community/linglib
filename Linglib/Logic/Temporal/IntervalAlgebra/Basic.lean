@@ -384,28 +384,30 @@ instance [Decidable (relation i j ∈ C)] [Decidable (relation i j ∈ D)] :
     Decidable (relation i j ∈ C ⊓ D) :=
   decidable_of_iff _ mem_inf.symm
 
-@[simp] theorem relation_mem_overlaps : relation i j ∈ overlaps ↔ i.Overlaps j := by
-  rw [overlaps, mem_ofPred]
-  simp [relation, ofEndpoints, NonemptyInterval.Overlaps, compare_le_iff_le, compare_ge_iff_ge]
+@[simp] theorem relation_mem_overlaps :
+    relation i j ∈ overlaps ↔ IncompRel NonemptyInterval.Precedes i j := by
+  rw [overlaps, mem_ofPred, NonemptyInterval.incompRel_precedes_iff]
+  simp [relation, ofEndpoints, compare_le_iff_le, compare_ge_iff_ge]
 
 @[simp] theorem relation_mem_finalSubinterval :
-    relation i j ∈ finalSubinterval ↔ i.FinalSubinterval j := by
+    relation i j ∈ finalSubinterval ↔ j.fst ≤ i.fst ∧ i.snd = j.snd := by
   rw [finalSubinterval, mem_ofPred]
-  simp [relation, ofEndpoints, NonemptyInterval.FinalSubinterval, compare_lt_iff_lt]
+  simp [relation, ofEndpoints, compare_lt_iff_lt]
 
 @[simp] theorem relation_mem_nonfinalSubinterval :
-    relation i j ∈ nonfinalSubinterval ↔ i.NonfinalSubinterval j := by
+    relation i j ∈ nonfinalSubinterval ↔ j.fst ≤ i.fst ∧ i.snd < j.snd := by
   rw [nonfinalSubinterval, mem_ofPred]
-  simp [relation, ofEndpoints, NonemptyInterval.NonfinalSubinterval, compare_lt_iff_lt]
+  simp [relation, ofEndpoints, compare_lt_iff_lt]
 
 @[simp] theorem relation_mem_ofPosition {C : PointAlgebra} :
-    relation i j ∈ ofPosition C ↔ i.position j ∈ C := by
+    relation i j ∈ ofPosition C ↔ cmpUsing NonemptyInterval.Precedes i j ∈ C := by
   rw [ofPosition, mem_ofPred, position_relation]
 
 theorem mem_toSetRel_precedes : (j, i) ∈ toSetRel precedes ↔ i.Precedes j :=
   relation_mem_precedes
 
-theorem mem_toSetRel_overlaps : (j, i) ∈ toSetRel overlaps ↔ i.Overlaps j :=
+theorem mem_toSetRel_overlaps :
+    (j, i) ∈ toSetRel overlaps ↔ IncompRel NonemptyInterval.Precedes i j :=
   relation_mem_overlaps
 
 theorem mem_toSetRel_le : (j, i) ∈ toSetRel le ↔ i ≤ j := relation_mem_le
@@ -422,7 +424,7 @@ theorem toSetRel_inv_le :
   rfl
 
 theorem mem_toSetRel_ofPosition {C : PointAlgebra} :
-    (j, i) ∈ toSetRel (ofPosition C) ↔ i.position j ∈ C :=
+    (j, i) ∈ toSetRel (ofPosition C) ↔ cmpUsing NonemptyInterval.Precedes i j ∈ C :=
   relation_mem_ofPosition
 
 end LinearOrder
@@ -434,10 +436,9 @@ theorem precedes_le_endsNoLater : precedes ≤ endsNoLater :=
 /-- An interval that ends no later than another precedes or overlaps it. -/
 theorem endsNoLater_le_ofPosition : endsNoLater ≤ ofPosition {.lt, .eq} :=
   forall_toSetRel_subset_iff.1 fun _ _ ⟨j, i⟩ h ↦ relation_mem_ofPosition.2 <| by
-    have hgt : i.position j ≠ .gt := fun hgt ↦
-      (i.fst_le_snd.trans (relation_mem_endsNoLater.1 h)).not_gt
-        (NonemptyInterval.position_eq_gt.1 hgt)
-    cases hp : i.position j <;> simp_all
+    have hgt : cmpUsing NonemptyInterval.Precedes i j ≠ .gt := fun hgt ↦
+      (i.fst_le_snd.trans (relation_mem_endsNoLater.1 h)).not_gt ((cmpUsing_eq_gt i j).1 hgt)
+    cases hp : cmpUsing NonemptyInterval.Precedes i j <;> simp_all
 
 section LinearOrder
 
@@ -445,7 +446,7 @@ variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 
 instance : (toSetRel precedes : SetRel (NonemptyInterval T) _).IsTrans :=
   ⟨fun _ _ _ h₁ h₂ ↦ relation_mem_precedes.2
-    (NonemptyInterval.precedes_trans (relation_mem_precedes.1 h₂) (relation_mem_precedes.1 h₁))⟩
+    (_root_.trans (relation_mem_precedes.1 h₂) (relation_mem_precedes.1 h₁))⟩
 
 /-- Precedence relates two intervals through a third exactly when time is dense. -/
 theorem toSetRel_precedes_subset_comp_self_iff :
@@ -483,8 +484,8 @@ section LinearOrder
 variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 
 @[simp] theorem relation_mem_pure {C : PointAlgebra} :
-    relation i j ∈ pure C ↔ i.IsPoint ∧ j.IsPoint ∧ compare i.fst j.fst ∈ C := by
-  simp [mem_pure, relation, ofEndpoints, NonemptyInterval.IsPoint]
+    relation i j ∈ pure C ↔ i.fst = i.snd ∧ j.fst = j.snd ∧ compare i.fst j.fst ∈ C := by
+  simp [mem_pure, relation, ofEndpoints]
 
 end LinearOrder
 

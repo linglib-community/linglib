@@ -62,7 +62,7 @@ def perfect (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
 def prospective (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
   ◇[toSetRel IntervalAlgebra.precedes⁻¹] p
 
-theorem perfect_iff : perfect p t ↔ ∃ pts, t.FinalSubinterval pts ∧ p pts := by
+theorem perfect_iff : perfect p t ↔ ∃ pts, (pts.fst ≤ t.fst ∧ t.snd = pts.snd) ∧ p pts := by
   simp [perfect, diamond_iff]
 
 theorem prospective_iff : prospective p t ↔ ∃ s, t.Precedes s ∧ p s := by
@@ -111,8 +111,9 @@ theorem perfect_eq_of_monotone (hp : Monotone p) :
 /-- For an interval property closed under subintervals, the perfect is the property itself. -/
 theorem perfect_eq_of_antitone (hp : Antitone p) : perfect p = p := by
   ext t
-  exact ⟨fun h ↦ let ⟨_, hf, hpts⟩ := perfect_iff.1 h; hp hf.le hpts,
-    fun h ↦ perfect_iff.2 ⟨t, NonemptyInterval.finalSubinterval_refl t, h⟩⟩
+  exact ⟨fun h ↦ let ⟨_, hf, hpts⟩ := perfect_iff.1 h
+      hp (NonemptyInterval.le_def.2 ⟨hf.1, hf.2.le⟩) hpts,
+    fun h ↦ perfect_iff.2 ⟨t, ⟨le_rfl, rfl⟩, h⟩⟩
 
 /-- A reference interval within one that precedes an interval precedes it too. -/
 theorem antitone_prospective (p : NonemptyInterval T → Prop) : Antitone (prospective p) :=

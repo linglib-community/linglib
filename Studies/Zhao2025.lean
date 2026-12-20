@@ -34,8 +34,7 @@ utterance time or a height and a run time for a matrix event. *Le* is commonly c
 marker; the dissertation strips its temporal content down to an event being over by the evaluation
 interval, which the perfect of `Aspect` [entails](##Zhao2025.le_get_some_of_perfect), [not the
 perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it.
-A surpassing event is one whose trace has the measurement of its theme `NonemptyInterval.During`
-it.
+A surpassing event is one whose trace has the measurement of its theme strictly inside it.
 
 The presupposition is formalized as printed, so a quantifier that applies at no trace is
 atomically distributive and neither particle is defined of it. The library takes states and
@@ -120,10 +119,10 @@ variable [AddCommGroup α] [PartialOrder α] {τ : E → NonemptyInterval α}
   {V : Quantifier E} {A : Set E} {P : α → Prop}
 
 /-- The norm of an interval is its length, and is not defined of a point. -/
-def norm (i : NonemptyInterval α) : Part α := ⟨¬ i.IsPoint, fun _ ↦ i.length⟩
+def norm (i : NonemptyInterval α) : Part α := ⟨¬ IsMin i, fun _ ↦ i.length⟩
 
 theorem exists_mem_norm {i : NonemptyInterval α} :
-    (∃ ℓ ∈ norm i, P ℓ) ↔ ¬ i.IsPoint ∧ P i.length :=
+    (∃ ℓ ∈ norm i, P ℓ) ↔ ¬ IsMin i ∧ P i.length :=
   ⟨fun ⟨_, ⟨h, rfl⟩, hP⟩ ↦ ⟨h, hP⟩, fun ⟨h, hP⟩ ↦ ⟨_, ⟨h, rfl⟩, hP⟩⟩
 
 /-- (4.10): the head [dur], and its degree counterpart [diff], specify the events as having a
@@ -136,7 +135,7 @@ theorem dur_some : dur τ P (Det.some A) = Det.some (A ∩ {e | ∃ ℓ ∈ norm
 
 theorem dur_pure_iff (x : α) : dur τ P V {e | τ e = .pure x} ↔ V ∅ := by
   have h : {e | ∃ ℓ ∈ norm (τ e), P ℓ} ∩ {e | τ e = .pure x} = ∅ :=
-    eq_empty_of_forall_notMem fun e ⟨he, hτ⟩ ↦ (exists_mem_norm.1 he).1 (hτ ▸ rfl)
+    eq_empty_of_forall_notMem fun e ⟨he, hτ⟩ ↦ (exists_mem_norm.1 he).1 (hτ ▸ NonemptyInterval.isMin_pure x)
   rw [dur, specify_apply, h]
 
 -- (5.44), (5.57)
@@ -221,17 +220,17 @@ theorem le_get_some_of_perfect (h : (le τ (Det.some {e | P w e}) a).Dom)
 
 -- the language file's perfective holds at no point of evaluation of a predicate without point
 -- events
-theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ (τ e).IsPoint) (t : T) :
+theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ IsMin (τ e)) (t : T) :
     ¬ viewpoint ⟦Mandarin.Aspect.le.viewpoint⟧ τ (P w) (.pure t) := fun h ↦
   let ⟨e, hle, he⟩ := viewpoint_iff.1 h
   have hle := NonemptyInterval.le_def.1 (ViewpointType.relation_mem_perfective.1 hle)
-  hP e he <| le_antisymm (τ e).fst_le_snd (hle.2.trans hle.1)
+  hP e he <| NonemptyInterval.isMin_iff.2 <| le_antisymm (τ e).fst_le_snd (hle.2.trans hle.1)
 
 -- an event stratified along its run time at the times below it is not at a point
-theorem not_isPoint_of_mem_stratified [SemilatticeSup E] {A : Set E} {e : E}
-    (h : e ∈ Mereology.stratified τ (Set.Iio (τ e)) A) : ¬ (τ e).IsPoint := fun hp ↦
+theorem not_isMin_of_mem_stratified [SemilatticeSup E] {A : Set E} {e : E}
+    (h : e ∈ Mereology.stratified τ (Set.Iio (τ e)) A) : ¬ IsMin (τ e) := fun hp ↦
   let ⟨_, _, hlt, _⟩ := Mereology.exists_le_of_mem_stratified h
-  hp.isMin.not_lt hlt
+  hp.not_lt hlt
 
 /-- A predicate with the stratified subinterval reference of [champollion-2017] at each of its
 events has no event at a point, a point having no proper subinterval, so *le* is defined of its
@@ -239,7 +238,7 @@ existential quantifier. -/
 theorem le_dom_of_forall_mem_stratified [SemilatticeSup E] {Q : E → Prop} (hne : ∃ e, Q e)
     (h : ∀ e, Q e → e ∈ Mereology.stratified τ (Set.Iio (τ e)) {e | Q e}) :
     (le τ (Det.some {e | Q e}) a).Dom :=
-  not_atomDist_some hne fun e he ↦ not_isPoint_of_mem_stratified (h e he)
+  not_atomDist_some hne fun e he ↦ not_isMin_of_mem_stratified (h e he)
 
 -- over dense time the intervals longer than a point stratify each of their members, each being
 -- the sum of its two halves about a point strictly inside it
@@ -307,15 +306,17 @@ variable [Preorder α] {τ : E → NonemptyInterval α} {θ : E → NonemptyInte
   {a : NonemptyInterval α}
 
 -- (6.73), (6.74): *guò* licenses *méi-yǒu*, whatever the description of the surpassing events
-theorem meiyou_dom_of_surpasses (hne : S.Nonempty) (hS : ∀ e ∈ S, (θ e).During (τ e)) :
+theorem meiyou_dom_of_surpasses (hne : S.Nonempty)
+    (hS : ∀ e ∈ S, (τ e).fst < (θ e).fst ∧ (θ e).snd < (τ e).snd) :
     (meiyou τ (Det.some S) a).Dom :=
-  not_atomDist_some hne fun e he ↦ (hS e he).not_isPoint
+  not_atomDist_some hne fun e he hm ↦
+    hm.not_lt (NonemptyInterval.lt_of_fst_le_of_snd_lt (hS e he).1.le (hS e he).2)
 
 /-- (6.68), (6.70): a *guò* sentence quantifies over surpassing events, (6.45), whose trace starts
 strictly before the measurement of their theme and ends strictly after it. Specified by [th] for a
 theme among `A` and by [eval] as ending at `n`, it places some theme strictly before `n`. -/
 theorem exists_snd_lt_of_surpasses {th : E → X} {μ : X → NonemptyInterval α} {A : Set X} {n : α}
-    (hS : ∀ e ∈ S, (μ (th e)).During (τ e))
+    (hS : ∀ e ∈ S, (τ e).fst < (μ (th e)).fst ∧ (μ (th e)).snd < (τ e).snd)
     (h : specify {e | (τ e).snd = n} (theme th (Det.some A) (Det.some S)) univ) :
     ∃ x ∈ A, (μ x).snd < n := by
   rw [theme_some_some, specify_some] at h

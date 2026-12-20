@@ -167,9 +167,9 @@ theorem AspectHead.isAnterior_iff [Nonempty T] (a : AspectHead) :
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ fun _ _ h ↦ relation_mem_cell_perfect.1 h⟩
   cases a
   · exact absurd (h (.pure t) (.pure t) (relation_mem_cell_imperfective.2 le_rfl))
-      (NonemptyInterval.precedes_irrefl _)
+      (irrefl _)
   · exact absurd (h (.pure t) (.pure t) (relation_mem_cell_perfective.2 le_rfl))
-      (NonemptyInterval.precedes_irrefl _)
+      (irrefl _)
   · rfl
 
 theorem AspectHead.IsAnterior.precedes {a : AspectHead} (ha : a.IsAnterior T)
@@ -192,7 +192,7 @@ theorem denote_iff_relation (C : PointAlgebra) (a : AspectHead) (n : ℕ)
       (NonemptyInterval.pure (g n)).relation (.pure (g 0)) ∈ IntervalAlgebra.pure C ∧
         (τ e).relation (.pure (g n)) ∈ a.cell := by
   simp only [IntervalAlgebra.relation_mem_pure]
-  simp [denote, Aspect.viewpoint_iff, NonemptyInterval.IsPoint]
+  simp [denote, Aspect.viewpoint_iff]
   exact ⟨fun ⟨hC, e, he, hP⟩ ↦ ⟨e, hP, hC, he⟩, fun ⟨e, hP, hC, he⟩ ↦ ⟨hC, e, he, hP⟩⟩
 
 theorem denote_outOfTheBlue_iff (C : PointAlgebra) (a : AspectHead) (n : ℕ)
