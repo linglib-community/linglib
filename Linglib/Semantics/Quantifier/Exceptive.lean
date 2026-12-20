@@ -21,10 +21,6 @@ exceptive and of the *but*-phrase.
   if and only if the singleton is a minimal set whose subtraction makes the quantification true.
 * `Quantifier.Exceptive.exh_singleton_subtraction_empty`: the exhaustification of the subtraction
   of `C` against the unsubtracted quantification holds where the subtraction is restrictive.
-* `Quantifier.Exceptive.mem_exh_range_subtraction_iff`: the exhaustification of the subtraction of
-  `C` against all subtractions holds where `C` is the exception set.
-* `Quantifier.Exceptive.mem_exh_image_Iio_subtraction_iff`: its exhaustification against the
-  subtractions of the proper subsets of `C` holds where `C` is minimal.
 
 ## Implementation notes
 
@@ -207,23 +203,6 @@ theorem exh_singleton_subtraction_empty (h : ¬ subtraction Q A B C ⊆ subtract
     exh {subtraction Q A B ∅} (subtraction Q A B C) = {w | Restrictive Q (A w) C (B w)} := by
   rw [exh_singleton_of_not_subset h, subtraction_empty]
   exact Set.ext fun w ↦ (restrictive_iff ..).symm
-
-/-- Against the subtractions of its proper parts, none of which it entails, the subtraction of
-`C` is exhaustified exactly where `C` is a minimal set whose subtraction verifies the
-quantification. -/
-theorem mem_exh_image_Iio_subtraction_iff
-    (h : ∀ S < C, ¬ subtraction Q A B C ⊆ subtraction Q A B S) :
-    w ∈ exh (subtraction Q A B '' Set.Iio C) (subtraction Q A B C) ↔
-      Minimal (fun S ↦ Q (A w \ S) (B w)) C :=
-  mem_exh_image_Iio_iff_minimal h
-
-/-- Where the subtractions that the subtraction of `C` entails are those of the sets containing
-`C`, it is exhaustified against every subtraction exactly where `C` is the exception set. -/
-theorem mem_exh_range_subtraction_iff
-    (h : ∀ S, subtraction Q A B C ⊆ subtraction Q A B S ↔ C ≤ S) :
-    w ∈ exh (Set.range (subtraction Q A B)) (subtraction Q A B C) ↔
-      IsExceptionSet Q (A w) C (B w) :=
-  mem_exh_range_iff_isLeast_of_forall h
 
 end Subtraction
 
