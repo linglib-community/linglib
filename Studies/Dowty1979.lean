@@ -34,7 +34,7 @@ them.
 ## Implementation notes
 
 * Dowty's relation of an interval to a longer one, "`I ⊂ I'` and `I` is not a final subinterval for
-  `I'`", is `NonemptyInterval.NonfinalSubinterval` (`NonemptyInterval.nonfinalSubinterval_iff`).
+  `I'`", is written by endpoints: `I` starts no earlier than `I'` and ends strictly before it.
 * Sentences are sets of intervals at each world, the interval properties the aspect operators of
   the event semantics produce. Time is a linear order; the scenarios use the natural numbers, where
   Dowty takes the reals.
@@ -73,17 +73,18 @@ abbrev Sentence (W T : Type*) [LE T] := W → Set (NonemptyInterval T)
 /-- Bennett and Partee's progressive (p. 145): some longer interval of the sentence's truth extends
 the interval into the future. -/
 def bennettPartee (φ : Sentence W T) : Sentence W T :=
-  fun w ↦ {I | ∃ I', I.NonfinalSubinterval I' ∧ I' ∈ φ w}
+  fun w ↦ {I | ∃ I', (I'.fst ≤ I.fst ∧ I.snd < I'.snd) ∧ I' ∈ φ w}
 
 /-- The progressive (24): the sentence is true at a longer interval of some world exactly like the
 actual one up to the interval. -/
 def possibleProg (F : Temporal.TWFrame W T) (φ : Sentence W T) : Sentence W T :=
-  fun w ↦ {I | ∃ I', I.NonfinalSubinterval I' ∧ ∃ w' ∈ F.alternatives ⟨w, I.snd⟩, I' ∈ φ w'}
+  fun w ↦ {I | ∃ I', (I'.fst ≤ I.fst ∧ I.snd < I'.snd) ∧
+    ∃ w' ∈ F.alternatives ⟨w, I.snd⟩, I' ∈ φ w'}
 
 /-- The progressive (25): some longer interval is one of the sentence's truth in every inertia
 world for the world and the interval. -/
 def prog (inertia : W → NonemptyInterval T → Set W) (φ : Sentence W T) : Sentence W T :=
-  fun w ↦ {I | ∃ I', I.NonfinalSubinterval I' ∧ ∀ w' ∈ inertia w I, I' ∈ φ w'}
+  fun w ↦ {I | ∃ I', (I'.fst ≤ I.fst ∧ I.snd < I'.snd) ∧ ∀ w' ∈ inertia w I, I' ∈ φ w'}
 
 /-- The branching-time progressive (p. 152), histories read as worlds: in each inertia world some
 interval of which the interval is a proper subinterval is one of the sentence's truth. -/
@@ -91,7 +92,13 @@ def branchingProg (inertia : W → NonemptyInterval T → Set W) (φ : Sentence 
     Sentence W T :=
   fun w ↦ {I | ∀ w' ∈ inertia w I, ∃ I', I < I' ∧ I' ∈ φ w'}
 
-variable {φ : Sentence W T} {w : W} {I : NonemptyInterval T}
+variable {φ : Sentence W T} {w : W} {I I' : NonemptyInterval T}
+
+-- Dowty's wording of the relation: a proper subinterval that does not end with the longer one
+theorem fst_le_and_snd_lt_iff :
+    I'.fst ≤ I.fst ∧ I.snd < I'.snd ↔ I < I' ∧ I.snd ≠ I'.snd :=
+  ⟨fun h ↦ ⟨NonemptyInterval.lt_of_fst_le_of_snd_lt h.1 h.2, h.2.ne⟩, fun ⟨hlt, hne⟩ ↦
+    ⟨(NonemptyInterval.le_def.1 hlt.le).1, (NonemptyInterval.le_def.1 hlt.le).2.lt_of_ne hne⟩⟩
 
 /-- Bennett and Partee's progressive is (25) with the actual world as its only inertia world. -/
 theorem prog_singleton (φ : Sentence W T) : prog (fun w _ ↦ {w}) φ = bennettPartee φ := by
@@ -105,7 +112,7 @@ theorem exists_mem_of_mem_bennettPartee (h : I ∈ bennettPartee φ w) : ∃ I',
 
 theorem prog_subset_branchingProg (inertia : W → NonemptyInterval T → Set W) :
     prog inertia φ w ⊆ branchingProg inertia φ w :=
-  fun _ ⟨I', hI', h⟩ w' hw' ↦ ⟨I', hI'.lt, h w' hw'⟩
+  fun _ ⟨I', hI', h⟩ w' hw' ↦ ⟨I', (fst_le_and_snd_lt_iff.1 hI').1, h w' hw'⟩
 
 /-- An activity true at an interval is true at its subintervals larger than a moment (Taylor's
 (57), p. 166). When the inertia worlds are exactly like the actual one up to an interval larger
@@ -115,11 +122,11 @@ theorem mem_of_mem_prog {F : Temporal.TWFrame W T}
     {inertia : W → NonemptyInterval T → Set W}
     (hInr : ∀ w I, inertia w I ⊆ F.alternatives ⟨w, I.snd⟩)
     (hagree : ∀ v ∈ F.alternatives ⟨w, I.snd⟩, I ∈ φ v ↔ I ∈ φ w)
-    (hsub : ∀ v, Temporal.HasSubintervalProperty {J | ¬ J.IsPoint} (· ∈ φ v))
-    (hne : (inertia w I).Nonempty) (hI : ¬ I.IsPoint) (h : I ∈ prog inertia φ w) : I ∈ φ w :=
+    (hsub : ∀ v, Temporal.HasSubintervalProperty {J | ¬ IsMin J} (· ∈ φ v))
+    (hne : (inertia w I).Nonempty) (hI : ¬ IsMin I) (h : I ∈ prog inertia φ w) : I ∈ φ w :=
   let ⟨v, hv⟩ := hne
   let ⟨_, hI', hall⟩ := h
-  (hagree v (hInr w I hv)).1 (hsub v hI'.le hI (hall v hv))
+  (hagree v (hInr w I hv)).1 (hsub v (fst_le_and_snd_lt_iff.1 hI').1.le hI (hall v hv))
 
 end Defs
 
@@ -135,7 +142,7 @@ def iv (a b : ℕ) (h : a ≤ b := by decide) : NonemptyInterval ℕ := ⟨(a, b
 @[simp] theorem iv_snd (a b : ℕ) (h : a ≤ b) : (iv a b h).snd = b := rfl
 
 theorem nonfinalSubinterval_iv {a b c d : ℕ} (h₁ : a ≤ b) (h₂ : c ≤ d) (hca : c ≤ a)
-    (hbd : b < d) : (iv a b h₁).NonfinalSubinterval (iv c d h₂) :=
+    (hbd : b < d) : (iv c d h₂).fst ≤ (iv a b h₁).fst ∧ (iv a b h₁).snd < (iv c d h₂).snd :=
   ⟨hca, hbd⟩
 
 /-- The frame whose worlds are alike up to time `n` and different afterwards. -/
@@ -204,8 +211,8 @@ theorem not_branchingProg_subset_prog :
   intro h
   have hb : iv 0 0 ∈ branchingProg (fun _ _ ↦ Set.univ) drawCircle true := by
     rintro (_ | _) -
-    · exact ⟨iv 0 2, (nonfinalSubinterval_iv _ _ le_rfl (by decide)).lt, rfl⟩
-    · exact ⟨iv 0 1, (nonfinalSubinterval_iv _ _ le_rfl (by decide)).lt, rfl⟩
+    · exact ⟨iv 0 2, (fst_le_and_snd_lt_iff.1 (nonfinalSubinterval_iv _ _ le_rfl (by decide))).1, rfl⟩
+    · exact ⟨iv 0 1, (fst_le_and_snd_lt_iff.1 (nonfinalSubinterval_iv _ _ le_rfl (by decide))).1, rfl⟩
   obtain ⟨I', -, hall⟩ := h hb
   have h1 : I' = iv 0 1 := hall true trivial
   have h2 : I' = iv 0 2 := hall false trivial

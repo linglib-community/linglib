@@ -126,7 +126,7 @@ theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
   have hr {I J : NonemptyInterval T} (h₁ h₂ h₃ h₄) :
       relation (g I h₁ h₂) (g J h₃ h₄) = relation I J :=
     Relation.ext <| (ofEndpoints_map e.strictMono ..).trans
-      (ofEndpoints_map (Subtype.strictMono_coe _) ..)
+      (ofEndpoints_map (Subtype.val_strictMono _) ..)
   refine mem_toSetRel.2 <| mem_mul.2 ⟨g i (by simp [s]) (by simp [s]),
     g j (by simp [s]) (by simp [s]), g k (by simp [s]) (by simp [s]), ?_, ?_, hr ..⟩
   · rw [hr]; exact mem_toSetRel.1 hji
@@ -337,8 +337,8 @@ theorem le_inv_le_overlaps : le⁻¹ ≤ overlaps :=
   le_of_toSetRel_rat <| by
     rw [toSetRel_inv]
     rintro ⟨_, _⟩ h
-    exact mem_toSetRel_overlaps.2 (NonemptyInterval.overlaps_symm
-      (NonemptyInterval.overlaps_of_le (mem_toSetRel_le.1 h)))
+    exact mem_toSetRel_overlaps.2
+      (NonemptyInterval.incompRel_precedes_of_le (mem_toSetRel_le.1 h)).symm
 
 /-- Any two intervals lie within a third. -/
 theorem le_inv_mul_le : le⁻¹ * le = ⊤ :=
@@ -359,8 +359,7 @@ theorem precedes_mul_le : precedes * le = precedes := by
   refine le_antisymm (le_of_toSetRel_rat ?_) (le_mul_of_one_le_right' one_le_le)
   rw [toSetRel_mul]
   rintro ⟨_, _⟩ ⟨_, hkj, hji⟩
-  exact mem_toSetRel_precedes.2 <| NonemptyInterval.precedes_of_le_of_precedes
-    (mem_toSetRel_le.1 hji) (mem_toSetRel_precedes.1 hkj)
+  exact mem_toSetRel_precedes.2 <| (mem_toSetRel_precedes.1 hkj).mono_left (mem_toSetRel_le.1 hji)
 
 /-- An interval that precedes a second precedes what lies within the second. -/
 theorem le_inv_mul_precedes : le⁻¹ * precedes = precedes := by

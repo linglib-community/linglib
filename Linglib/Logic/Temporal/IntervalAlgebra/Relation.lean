@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Interval.Basic
+public import Linglib.Core.Order.IntervalOrder.Basic
 public import Linglib.Core.Order.Interval.Fintype
 public import Mathlib.Order.CountableDenseLinearOrder
 public import Mathlib.Data.Fin.VecNotation
@@ -112,7 +112,7 @@ theorem ofEndpoints_mem_realizable {α : Type*} [LinearOrder α] {a b c d : α} 
   let d' : s := ⟨d, by simp [s]⟩
   exact Finset.mem_image.2 ⟨(⟨(e a', e b'), e.monotone hab⟩, ⟨(e c', e d'), e.monotone hcd⟩),
     Finset.mem_univ _,
-    (ofEndpoints_map e.strictMono ..).trans (ofEndpoints_map (Subtype.strictMono_coe _) ..)⟩
+    (ofEndpoints_map e.strictMono ..).trans (ofEndpoints_map (Subtype.val_strictMono _) ..)⟩
 
 theorem inv_mem_realizable {c : Comparisons} (h : c ∈ realizable) : c⁻¹ ∈ realizable := by
   obtain ⟨p, -, rfl⟩ := Finset.mem_image.1 h
@@ -180,9 +180,10 @@ theorem relation_map {β : Type*} [LinearOrder β] (f : T ↪o β) (i j : Nonemp
 @[simp] theorem inv_relation (i j : NonemptyInterval T) : (i.relation j)⁻¹ = j.relation i :=
   Relation.ext (inv_ofEndpoints _ _ _ _)
 
-theorem position_relation (i j : NonemptyInterval T) : i.position j = (i.relation j).position := by
-  simp only [NonemptyInterval.position, Relation.position, relation, ofEndpoints,
-    NonemptyInterval.Precedes, compare_lt_iff_lt, compare_gt_iff_gt]
+theorem position_relation (i j : NonemptyInterval T) :
+    (i.relation j).position = cmpUsing Precedes i j := by
+  simp only [cmpUsing, Relation.position, relation, ofEndpoints, Precedes, compare_lt_iff_lt,
+    compare_gt_iff_gt]
 
 end LinearOrder
 

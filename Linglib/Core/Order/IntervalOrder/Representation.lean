@@ -147,12 +147,12 @@ def toInterval (a : α) : NonemptyInterval (Line r) :=
 theorem precedes_toInterval_iff : (toInterval r a).Precedes (toInterval r b) ↔ r a b :=
   Line.snd_lt_fst
 
-/-- The intervals of two elements of an interval order overlap exactly when neither element
-precedes the other. -/
+/-- The intervals of two elements of an interval order are incomparable in precedence exactly
+when the elements are incomparable. -/
 @[simp]
-theorem overlaps_toInterval_iff :
-    (toInterval r a).Overlaps (toInterval r b) ↔ ¬ r a b ∧ ¬ r b a := by
-  simp only [NonemptyInterval.overlaps_iff_not_precedes, precedes_toInterval_iff]
+theorem incompRel_precedes_toInterval_iff :
+    IncompRel NonemptyInterval.Precedes (toInterval r a) (toInterval r b) ↔ IncompRel r a b := by
+  simp only [IncompRel, precedes_toInterval_iff]
 
 end IsIntervalOrder
 

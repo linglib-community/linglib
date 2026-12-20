@@ -59,7 +59,7 @@ when both hold. -/
 def Scope.Holds : Scope → NonemptyInterval β → NonemptyInterval β → Prop
   | .embeds, i, j => j.Precedes i
   | .embedded, i, j => i.Precedes j
-  | .both, i, j => i.Overlaps j
+  | .both, i, j => IncompRel Precedes i j
   | .none, _, _ => True
 
 instance (s : Scope) (i j : NonemptyInterval β) : Decidable (s.Holds i j) := by
@@ -76,19 +76,16 @@ theorem Represents.mono {S S' : Set Marker} {C C' : Set Category}
     (h : Represents S C f g) (hS : S' ⊆ S) (hC : C' ⊆ C) : Represents S' C' f g :=
   fun m hm c hc ↦ h m (hS hm) c (hC hc)
 
-private theorem not_overlaps_of_precedes {i j : NonemptyInterval β} (h : i.Precedes j) :
-    ¬ i.Overlaps j := fun ho ↦ not_lt_of_ge ho.2 h
-
 /-- No assignment of points to the markers and the categories represents the data on markers
 that include *hazu* and *ka mo sirenai*. -/
 theorem not_represents_pure {S : Set Marker} {C : Set Category} (hh : .hazu ∈ S)
     (hk : .kaMoSirenai ∈ S) (hn : .internalNegation ∈ C) (ht : .tense ∈ C) (ℓ : Marker → β)
     (ℓ' : Category → β) : ¬ Represents S C (fun m ↦ pure (ℓ m)) fun c ↦ pure (ℓ' c) := by
   intro h
-  have h₁ : (pure (ℓ .hazu)).Overlaps (pure (ℓ' .internalNegation)) := h _ hh _ hn
-  have h₂ : (pure (ℓ .hazu)).Overlaps (pure (ℓ' .tense)) := h _ hh _ ht
+  have h₁ := incompRel_precedes_iff.1 (h _ hh _ hn)
+  have h₂ := incompRel_precedes_iff.1 (h _ hh _ ht)
   have h₃ : (pure (ℓ' .internalNegation)).Precedes (pure (ℓ .kaMoSirenai)) := h _ hk _ hn
-  have h₄ : (pure (ℓ .kaMoSirenai)).Overlaps (pure (ℓ' .tense)) := h _ hk _ ht
+  have h₄ := incompRel_precedes_iff.1 (h _ hk _ ht)
   exact not_lt_of_ge (h₄.1.trans (h₂.2.trans h₁.1)) h₃
 
 /-- No assignment of intervals represents the data with respect to external negation and tense
@@ -99,10 +96,10 @@ theorem not_represents {S : Set Marker} {C : Set Category} (hs : .soo1 ∈ S) (h
   intro h
   have h₁ : (f .tai).Precedes (g .externalNegation) := h _ ht _ hn
   have h₂ : (f .soo1).Precedes (g .tense) := h _ hs _ hT
-  have h₃ : (f .tai).Overlaps (g .tense) := h _ ht _ hT
-  have h₄ : (f .soo1).Overlaps (g .externalNegation) := h _ hs _ hn
+  have h₃ : IncompRel Precedes (f .tai) (g .tense) := h _ ht _ hT
+  have h₄ : IncompRel Precedes (f .soo1) (g .externalNegation) := h _ hs _ hn
   rcases IsIntervalOrder.two_plus_two h₁ h₂ with h' | h'
-  exacts [not_overlaps_of_precedes h' h₃, not_overlaps_of_precedes h' h₄]
+  exacts [h₃.1 h', h₄.1 h']
 
 /-- The interval from `a` to `a + n`. -/
 private def range (a n : ℕ) : NonemptyInterval ℕ := ⟨(a, a + n), Nat.le_add_right a n⟩

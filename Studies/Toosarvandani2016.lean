@@ -100,7 +100,7 @@ variable {T : Type*} [LinearOrder T] {t₁ t s : NonemptyInterval T}
 
 @[simp] theorem relation_mem_cell_imperfective :
     relation s t ∈ cell .imperfective ↔ s.fst ≤ t.fst ∧ t.snd < s.snd := by
-  simp [cell, NonemptyInterval.NonfinalSubinterval]
+  simp [cell]
 
 @[simp] theorem relation_mem_cell_perfective :
     relation s t ∈ cell .perfective ↔ t.fst ≤ s.fst ∧ s.snd ≤ t.snd := by
@@ -277,7 +277,7 @@ subinterval (57). -/
 theorem simultaneous_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
     (∃ ref t, Holds τ [⟨.sim, .imperfective, P⟩] ref .imperfective Q w t) ↔
       ∃ e e', P w e ∧ Q w e' ∧ ∃ t : NonemptyInterval T,
-        t.NonfinalSubinterval (τ e) ∧ t.NonfinalSubinterval (τ e') := by
+        ((τ e).fst ≤ t.fst ∧ t.snd < (τ e).snd) ∧ (τ e').fst ≤ t.fst ∧ t.snd < (τ e').snd := by
   rw [exists_holds_singleton_iff, chain_sim_imperfective_imperfective]
   simp only [relation_mem_mul_iff, IntervalAlgebra.mem_inv, NonemptyInterval.inv_relation,
     IntervalAlgebra.relation_mem_nonfinalSubinterval]

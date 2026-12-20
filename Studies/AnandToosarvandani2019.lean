@@ -70,20 +70,21 @@ def Demonstrative.cell : Demonstrative → IntervalAlgebra
   | .now => IntervalAlgebra.le
   | .then => IntervalAlgebra.ofPosition English.TemporalDeictic.then_.cell
 
-theorem presup_then : a ~[IntervalAlgebra.toSetRel Demonstrative.then.cell] J ↔ ¬ J.Overlaps a := by
-  simp [Demonstrative.cell, English.TemporalDeictic.then_, denote_present]
+theorem presup_then : a ~[IntervalAlgebra.toSetRel Demonstrative.then.cell] J ↔
+    ¬ IncompRel NonemptyInterval.Precedes J a := by
+  simp [Demonstrative.cell, English.TemporalDeictic.then_, denote_present, IncompRel]
 
 /-- Only R-PAST is compatible with *now* (p. 24): a reference within the *now*-interval lies
 within the assessment time and cannot precede it. -/
 theorem not_restricted_now_past : ¬ Restricted Past.past.cell Demonstrative.now.cell a r J :=
-  fun ⟨hr, hle,
-    hJ⟩ ↦ NonemptyInterval.Precedes.not_overlaps (IntervalAlgebra.mem_toSetRel_precedes.1 hr)
-    (NonemptyInterval.overlaps_of_le (hle.trans (IntervalAlgebra.mem_toSetRel_le.1 hJ)))
+  fun ⟨hr, hle, hJ⟩ ↦
+    (NonemptyInterval.incompRel_precedes_of_le (hle.trans (IntervalAlgebra.mem_toSetRel_le.1 hJ))).1
+      (IntervalAlgebra.mem_toSetRel_precedes.1 hr)
 
 -- p. 31
 theorem not_restricted_then_remote : ¬ Restricted Past.remote.cell Demonstrative.then.cell a r J :=
-  fun ⟨hr, hle, hJ⟩ ↦ not_ofPosition_of_overlaps English.TemporalDeictic.isDistal_then
-    (NonemptyInterval.overlaps_of_le (IntervalAlgebra.mem_toSetRel_le.1 hr)) hle hJ
+  fun ⟨hr, hle, hJ⟩ ↦ not_ofPosition_of_incompRel English.TemporalDeictic.isDistal_then
+    (NonemptyInterval.incompRel_precedes_of_le (IntervalAlgebra.mem_toSetRel_le.1 hr)) hle hJ
 
 /-! ### The assessment time (section 4.2) -/
 
@@ -103,9 +104,8 @@ utterance time cannot precede the time of the most recent eventuality. -/
 theorem not_precedes_of_cats (h : Cats a u τ₀) (hr : r ≤ a) (hau : a.Precedes u) :
     ¬ r.Precedes τ₀ := by
   rcases h with rfl | h
-  · exact absurd hau (NonemptyInterval.precedes_irrefl _)
-  · exact fun hrτ ↦ NonemptyInterval.Precedes.not_overlaps ((h r).2 hrτ)
-      (NonemptyInterval.overlaps_of_le hr)
+  · exact absurd hau (irrefl _)
+  · exact fun hrτ ↦ (NonemptyInterval.incompRel_precedes_of_le hr).1 ((h r).2 hrτ)
 
 /-- Final *then*, (41): when the *then*-interval is the time of the most recent eventuality, CATS
 leaves the utterance time as the only assessment time, which the paper offers as one
@@ -114,7 +114,8 @@ theorem eq_of_cats_of_presup_then (h : Cats a u τ₀)
     (hJ : a ~[IntervalAlgebra.toSetRel Demonstrative.then.cell] τ₀) : a = u := by
   refine h.resolve_right fun h' ↦ presup_then.1 hJ ?_
   have hfst := forall_precedes_iff_iff_fst_eq.1 h'
-  exact ⟨by rw [← hfst]; exact a.fst_le_snd, by rw [hfst]; exact τ₀.fst_le_snd⟩
+  exact NonemptyInterval.incompRel_precedes_of_le_of_le (hfst.symm.trans_le a.fst_le_snd)
+    (hfst.trans_le τ₀.fst_le_snd)
 
 /-! ### Position (sections 4 and 6) -/
 
@@ -128,7 +129,7 @@ def initialPositions (sister anterior : Bool) : PointAlgebra :=
 /-- The demonstrative's interval `J`: the time `τ₀` of the preceding sentence in final position,
 and a time in one of `initialPositions` relative to it in initial position. -/
 def Licensed (sister anterior : Bool) : Position → (J τ₀ : NonemptyInterval T) → Prop
-  | .initial, J, τ₀ => J.position τ₀ ∈ initialPositions sister anterior
+  | .initial, J, τ₀ => cmpUsing NonemptyInterval.Precedes J τ₀ ∈ initialPositions sister anterior
   | .final, J, τ₀ => J = τ₀
 
 /-- A sentence with demonstrative `d` in position `p` can stand to the preceding sentence as `o`:
@@ -137,7 +138,7 @@ some times satisfy the presuppositions of a past tense and of the demonstrative 
 def Admits (d : Demonstrative) (p : Position) (sister anterior : Bool) (o : Ordering) : Prop :=
   ∃ (τ₀ r J a u : NonemptyInterval ℤ) (t : Past), Licensed sister anterior p J τ₀ ∧
     Restricted t.cell d.cell a r J ∧ (t = .remote → a.Precedes u) ∧ Cats a u τ₀ ∧
-      r.position τ₀ = o
+      cmpUsing NonemptyInterval.Precedes r τ₀ = o
 
 /-- The positional generalization (45): a sentence with a final demonstrative overlaps the
 preceding sentence; with an initial one it may follow it, overlap it only if the preceding
@@ -164,9 +165,9 @@ theorem eq_mem_initialPositions {sister anterior : Bool} :
     .eq ∈ initialPositions sister anterior ↔ sister = false := by
   cases sister <;> cases anterior <;> decide
 
-private theorem position_eq_of_le (hle : r ≤ J) (h : J.position τ₀ ≠ .eq) :
-    r.position τ₀ = J.position τ₀ :=
-  ((NonemptyInterval.position_eq_or_eq_eq_of_le hle).resolve_right h).symm
+private theorem position_eq_of_le (hle : r ≤ J) (h : cmpUsing NonemptyInterval.Precedes J τ₀ ≠ .eq) :
+    cmpUsing NonemptyInterval.Precedes r τ₀ = cmpUsing NonemptyInterval.Precedes J τ₀ :=
+  ((NonemptyInterval.cmpUsing_precedes_eq_or_eq_eq_of_le hle).resolve_right h).symm
 
 private theorem predicted_of_admits {d : Demonstrative} {p : Position} {sister anterior : Bool}
     {o : Ordering} : Admits d p sister anterior o → Predicted d sister anterior p o := by
@@ -179,20 +180,20 @@ private theorem predicted_of_admits {d : Demonstrative} {p : Position} {sister a
   cases p with
   | final =>
     cases hJ
-    exact NonemptyInterval.position_eq_eq.2 (NonemptyInterval.overlaps_of_le hres.2.1)
+    exact (cmpUsing_eq_eq _ _).2 (NonemptyInterval.incompRel_precedes_of_le hres.2.1)
   | initial =>
-    change J.position τ₀ ∈ initialPositions sister anterior at hJ
-    rcases hpos : J.position τ₀ with _ | _ | _ <;> rw [hpos] at hJ
+    change cmpUsing NonemptyInterval.Precedes J τ₀ ∈ initialPositions sister anterior at hJ
+    rcases hpos : cmpUsing NonemptyInterval.Precedes J τ₀ with _ | _ | _ <;> rw [hpos] at hJ
     · have h := position_eq_of_le (τ₀ := τ₀) hres.2.1 (by rw [hpos]; decide)
       rw [hpos] at h
       rw [h]
       cases d
-      · exact absurd (NonemptyInterval.position_eq_lt.1 h) (hnow rfl)
+      · exact absurd ((cmpUsing_eq_lt _ _).mp h) (hnow rfl)
       · exact ⟨rfl, .inl (lt_mem_initialPositions.1 hJ)⟩
     · have hs := eq_mem_initialPositions.1 hJ
-      rcases hr : r.position τ₀ with _ | _ | _
+      rcases hr : cmpUsing NonemptyInterval.Precedes r τ₀ with _ | _ | _
       · cases d
-        · exact absurd (NonemptyInterval.position_eq_lt.1 hr) (hnow rfl)
+        · exact absurd ((cmpUsing_eq_lt _ _).mp hr) (hnow rfl)
         · exact ⟨rfl, .inr hs⟩
       · exact hs
       · trivial
@@ -208,19 +209,19 @@ private theorem admits_final_now (sister anterior : Bool) :
     ⟨IntervalAlgebra.mem_toSetRel_le.2 le_rfl, le_rfl, IntervalAlgebra.mem_toSetRel_le.2 le_rfl⟩,
       fun _ ↦ by decide,
     .inr fun _ ↦ .rfl,
-    NonemptyInterval.position_self _⟩
+    cmpUsing_self _⟩
 
 private theorem admits_final_then (sister anterior : Bool) :
     Admits .then .final sister anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 2 2, I 2 2, .past, rfl,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
-    NonemptyInterval.position_self _⟩
+    cmpUsing_self _⟩
 
 private theorem admits_initial_now_gt (sister anterior : Bool) :
     Admits .now .initial sister anterior .gt :=
   ⟨I 0 1, I 2 3, I 2 3, I 0 3, I 4 4, .remote,
-    show (I 2 3).position (I 0 1) ∈ _ by rw [show (I 2 3).position (I 0 1) = .gt by decide]; simp,
+    show cmpUsing NonemptyInterval.Precedes (I 2 3) (I 0 1) ∈ _ by rw [show cmpUsing NonemptyInterval.Precedes (I 2 3) (I 0 1) = .gt by decide]; simp,
     ⟨IntervalAlgebra.mem_toSetRel_le.2 (NonemptyInterval.le_def.2 ⟨by decide, by decide⟩), le_rfl,
       IntervalAlgebra.mem_toSetRel_le.2 (NonemptyInterval.le_def.2 ⟨by decide, by decide⟩)⟩,
     fun _ ↦ by decide, .inr (forall_precedes_iff_iff_fst_eq.2 rfl), by decide⟩
@@ -228,17 +229,17 @@ private theorem admits_initial_now_gt (sister anterior : Bool) :
 private theorem admits_initial_now_eq (anterior : Bool) :
     Admits .now .initial false anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 0 1, I 2 2, .remote,
-    show (I 0 1).position (I 0 1) ∈ _ by
-      rw [NonemptyInterval.position_self]; exact eq_mem_initialPositions.2 rfl,
+    show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 0 1) ∈ _ by
+      rw [cmpUsing_self]; exact eq_mem_initialPositions.2 rfl,
     ⟨IntervalAlgebra.mem_toSetRel_le.2 le_rfl, le_rfl, IntervalAlgebra.mem_toSetRel_le.2 le_rfl⟩,
       fun _ ↦ by decide,
     .inr fun _ ↦ .rfl,
-    NonemptyInterval.position_self _⟩
+    cmpUsing_self _⟩
 
 private theorem admits_initial_then_gt (sister anterior : Bool) :
     Admits .then .initial sister anterior .gt :=
   ⟨I 0 1, I 2 3, I 2 3, I 4 4, I 4 4, .past,
-    show (I 2 3).position (I 0 1) ∈ _ by rw [show (I 2 3).position (I 0 1) = .gt by decide]; simp,
+    show cmpUsing NonemptyInterval.Precedes (I 2 3) (I 0 1) ∈ _ by rw [show cmpUsing NonemptyInterval.Precedes (I 2 3) (I 0 1) = .gt by decide]; simp,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
     by decide⟩
@@ -246,17 +247,17 @@ private theorem admits_initial_then_gt (sister anterior : Bool) :
 private theorem admits_initial_then_eq (anterior : Bool) :
     Admits .then .initial false anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 2 2, I 2 2, .past,
-    show (I 0 1).position (I 0 1) ∈ _ by
-      rw [NonemptyInterval.position_self]; exact eq_mem_initialPositions.2 rfl,
+    show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 0 1) ∈ _ by
+      rw [cmpUsing_self]; exact eq_mem_initialPositions.2 rfl,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
-    NonemptyInterval.position_self _⟩
+    cmpUsing_self _⟩
 
 private theorem admits_initial_then_lt_of_anterior (sister : Bool) :
     Admits .then .initial sister true .lt :=
   ⟨I 2 3, I 0 1, I 0 1, I 4 4, I 4 4, .past,
-    show (I 0 1).position (I 2 3) ∈ _ by
-      rw [show (I 0 1).position (I 2 3) = .lt by decide]; exact lt_mem_initialPositions.2 rfl,
+    show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 2 3) ∈ _ by
+      rw [show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 2 3) = .lt by decide]; exact lt_mem_initialPositions.2 rfl,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
     by decide⟩
@@ -264,8 +265,8 @@ private theorem admits_initial_then_lt_of_anterior (sister : Bool) :
 private theorem admits_initial_then_lt_of_not_sister (anterior : Bool) :
     Admits .then .initial false anterior .lt :=
   ⟨I 2 3, I 0 1, I 0 3, I 4 4, I 4 4, .past,
-    show (I 0 3).position (I 2 3) ∈ _ by
-      rw [show (I 0 3).position (I 2 3) = .eq by decide]; exact eq_mem_initialPositions.2 rfl,
+    show cmpUsing NonemptyInterval.Precedes (I 0 3) (I 2 3) ∈ _ by
+      rw [show cmpUsing NonemptyInterval.Precedes (I 0 3) (I 2 3) = .eq by decide]; exact eq_mem_initialPositions.2 rfl,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), NonemptyInterval.le_def.2 ⟨by decide,
       by decide⟩,
       presup_then.2 (by decide)⟩, nofun, .inl rfl, by decide⟩

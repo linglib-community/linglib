@@ -385,7 +385,7 @@ theorem lt_iff_lt_of_isReading_eq [IsStrictOrder E prec] (h : X.IsReading prec E
 theorem hasIntervalOrder_of_isReading_eq {T : Type*} [LinearOrder T]
     {I : X.Pos → NonemptyInterval T} (h : X.IsReading NonemptyInterval.Precedes Eq I) :
     X.HasIntervalOrder :=
-  (h.mono fun a _ hab ↦ by rw [← hab]; exact NonemptyInterval.overlaps_refl a).hasIntervalOrder
+  (h.mono fun _ _ hab ↦ hab ▸ IncompRel.rfl).hasIntervalOrder
 
 end Association
 

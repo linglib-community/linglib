@@ -81,7 +81,7 @@ theorem durative_unbounded : durative (unbounded τ P) = unbounded τ P :=
 
 -- (44b)
 theorem inclusive_unbounded_iff :
-    inclusive (unbounded τ P) i ↔ ∃ e, (τ e).Overlaps i ∧ P e :=
+    inclusive (unbounded τ P) i ↔ ∃ e, IncompRel NonemptyInterval.Precedes (τ e) i ∧ P e :=
   Aspect.inclusive_unbounded_iff
 
 -- (44c)

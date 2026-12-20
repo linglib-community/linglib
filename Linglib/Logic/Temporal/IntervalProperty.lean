@@ -163,9 +163,9 @@ theorem hasSubintervalProperty_union {g g' : Set (NonemptyInterval T)} :
 
 /-- A property is closed under subintervals exactly when it has the subinterval property at the
 moments and at the intervals larger than a moment. -/
-theorem antitone_iff_hasSubintervalProperty_isPoint :
-    Antitone p ↔ HasSubintervalProperty {s | s.IsPoint} p ∧
-      HasSubintervalProperty {s | ¬ s.IsPoint} p := by
+theorem antitone_iff_hasSubintervalProperty_isMin :
+    Antitone p ↔ HasSubintervalProperty {s | IsMin s} p ∧
+      HasSubintervalProperty {s | ¬ IsMin s} p := by
   rw [← hasSubintervalProperty_union, ← hasSubintervalProperty_univ]
   exact iff_of_eq (congrArg (HasSubintervalProperty · p) (Set.union_compl_self _).symm)
 
@@ -282,27 +282,27 @@ variable {T : Type*} [PartialOrder T] {p : NonemptyInterval T → Prop} {a : T}
 subinterval. -/
 @[simp] theorem inclusive_pure_iff : inclusive p (.pure a) ↔ p (.pure a) :=
   ⟨fun h ↦ let ⟨_, hs, hp⟩ := inclusive_iff.1 h
-    (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ hp, le_inclusive p _⟩
+    (NonemptyInterval.isMin_pure a).eq_of_le hs ▸ hp, le_inclusive p _⟩
 
 @[simp] theorem durative_pure_iff : durative p (.pure a) ↔ p (.pure a) :=
   ⟨fun h ↦ durative_le p _ h, fun h ↦ durative_iff.2 fun _ hs ↦
-    (NonemptyInterval.IsPoint.isMin (i₁ := .pure a) rfl).eq_of_le hs ▸ h⟩
+    (NonemptyInterval.isMin_pure a).eq_of_le hs ▸ h⟩
 
 /-- A property has the subinterval property at the moments when it holds at every moment of
 each of its intervals. -/
-theorem hasSubintervalProperty_isPoint_iff :
-    HasSubintervalProperty {s | s.IsPoint} p ↔ ∀ i, p i → ∀ a ∈ i, p (.pure a) :=
-  ⟨fun h _ hi _ ha ↦ h (NonemptyInterval.pure_le_iff.2 ha) rfl hi, fun h s t hst hs ht ↦ by
-    have hle : NonemptyInterval.pure s.fst ≤ s :=
-      NonemptyInterval.pure_le_iff.2 ⟨le_rfl, s.fst_le_snd⟩
-    rw [le_antisymm (hs.isMin hle) hle]
+theorem hasSubintervalProperty_isMin_iff :
+    HasSubintervalProperty {s | IsMin s} p ↔ ∀ i, p i → ∀ a ∈ i, p (.pure a) :=
+  ⟨fun h _ hi a ha ↦ h (NonemptyInterval.pure_le_iff.2 ha) (NonemptyInterval.isMin_pure a) hi,
+    fun h s t hst hs ht ↦ by
+    have hle : NonemptyInterval.pure s.fst ≤ s := NonemptyInterval.pure_le_iff.2 s.fst_mem
+    rw [le_antisymm (hs hle) hle]
     exact h t ht _ (NonemptyInterval.pure_le_iff.1 (hle.trans hst))⟩
 
 /-- A property holds, on its inclusive reading, throughout each of its intervals exactly when it
 has the subinterval property at the moments. -/
 theorem le_durative_inclusive_iff :
-    p ≤ durative (inclusive p) ↔ HasSubintervalProperty {s | s.IsPoint} p := by
-  simp only [hasSubintervalProperty_isPoint_iff, Pi.le_def, le_Prop_eq,
+    p ≤ durative (inclusive p) ↔ HasSubintervalProperty {s | IsMin s} p := by
+  simp only [hasSubintervalProperty_isMin_iff, Pi.le_def, le_Prop_eq,
     durative_iff_of_monotone (monotone_inclusive p), inclusive_pure_iff]
 
 end PartialOrder

@@ -111,10 +111,10 @@ theorem exists_restricted_iff [DenselyOrdered T] [Nontrivial T] :
 
 /-- A time containing a reference that overlaps the perspective cannot stand to it in positions
 that exclude overlap, the ⌜then⌝-present clash. -/
-theorem not_ofPosition_of_overlaps (hC : .eq ∉ C) (hr : r.Overlaps π) (hle : r ≤ th) :
-    ¬ π ~[IntervalAlgebra.toSetRel (.ofPosition C)] th := by
+theorem not_ofPosition_of_incompRel (hC : .eq ∉ C) (hr : IncompRel NonemptyInterval.Precedes r π)
+    (hle : r ≤ th) : ¬ π ~[IntervalAlgebra.toSetRel (.ofPosition C)] th := by
   rwa [IntervalAlgebra.mem_toSetRel_ofPosition,
-    NonemptyInterval.position_eq_eq.2 (hr.mono_left hle)]
+    (cmpUsing_eq_eq th π).2 (NonemptyInterval.incompRel_precedes_mono_left hle hr)]
 
 /-- An adverb with positions `D` can restrict a reference with positions `C` for some
 perspective exactly when `D` admits a position of `C`, or overlap. -/
@@ -124,20 +124,20 @@ theorem exists_restricted_ofPosition_iff [Nontrivial T] {D : PointAlgebra} :
         ∃ o ∈ C, o ∈ D ∨ .eq ∈ D := by
   simp only [Restricted, IntervalAlgebra.mem_toSetRel_ofPosition]
   refine ⟨fun ⟨π, r, th, hr, hle, hth⟩ ↦ ⟨_, hr, ?_⟩, fun ⟨o, ho, h⟩ ↦ ?_⟩
-  · rcases NonemptyInterval.position_eq_or_eq_eq_of_le (i₂ := π) hle with h | h <;> rw [h] at hth
+  · rcases NonemptyInterval.cmpUsing_precedes_eq_or_eq_eq_of_le (j := π) hle with h | h <;>
+      rw [h] at hth
     exacts [.inl hth, .inr hth]
   obtain ⟨a, b, hab⟩ := exists_pair_lt T
   obtain ⟨x, y, hxy⟩ : ∃ x y : T, compare x y = o := by
     cases o
     exacts [⟨a, b, compare_lt_iff_lt.2 hab⟩, ⟨a, a, compare_eq_iff_eq.2 rfl⟩,
       ⟨b, a, compare_gt_iff_gt.2 hab⟩]
-  have hr : (NonemptyInterval.pure x).position (.pure y) ∈ C := by
-    rwa [NonemptyInterval.position_pure, hxy]
+  have hr : cmpUsing NonemptyInterval.Precedes (.pure x) (.pure y) ∈ C := by
+    rwa [NonemptyInterval.cmpUsing_precedes_pure, hxy]
   rcases h with h | h
-  · exact ⟨_, _, _, hr, le_rfl, by rwa [NonemptyInterval.position_pure, hxy]⟩
+  · exact ⟨_, _, _, hr, le_rfl, by rwa [NonemptyInterval.cmpUsing_precedes_pure, hxy]⟩
   refine ⟨.pure y, .pure x, .pure x ⊔ .pure y, hr, le_sup_left, ?_⟩
-  rwa [NonemptyInterval.position_eq_eq.2
-    (NonemptyInterval.overlaps_symm (NonemptyInterval.overlaps_of_le le_sup_right))]
+  rwa [(cmpUsing_eq_eq _ _).2 (NonemptyInterval.incompRel_precedes_of_le le_sup_right).symm]
 
 end Perspective
 

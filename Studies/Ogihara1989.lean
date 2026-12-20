@@ -117,8 +117,8 @@ theorem no_subinterval_iff_not_restricted :
         ¬ ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ t ≤ g n ∧ P t) (g 0) := by
   rw [exists_mem_pronoun_iff (P := fun s ↦ ¬ ∃ t' ≤ s, P t')]
   exact ⟨fun h ↦ ⟨h.1, fun ⟨t, _, hle, hP⟩ ↦ h.2 ⟨t, hle, hP⟩⟩, fun h ↦ ⟨h.1, fun ⟨t, hle, hP⟩ ↦
-    h.2 ⟨t, IntervalAlgebra.mem_toSetRel_precedes.2 (NonemptyInterval.precedes_of_le_of_precedes hle
-      (IntervalAlgebra.mem_toSetRel_precedes.1 h.1)), hle, hP⟩⟩⟩
+    h.2 ⟨t, IntervalAlgebra.mem_toSetRel_precedes.2 ((IntervalAlgebra.mem_toSetRel_precedes.1 h.1).mono_left
+      hle), hle, hP⟩⟩⟩
 
 -- p. 49: a speaker who turned off the stove at no subinterval did not at the interval
 theorem no_subinterval_entails_deictic (h : ∃ s ∈ Past n g w, ¬ ∃ t' ≤ s, P t') :
@@ -697,7 +697,7 @@ theorem sawWide_of_sawNarrow (hman : ∀ x t, M.pred .man x ⟨i.world, t⟩ →
   · exact ⟨x, ⟨hman x t hn, past_iff.2 ⟨t, ht, htR.trans hR₁, hl⟩⟩, past_iff.2 ⟨t, ht, htR, hs⟩⟩
   · obtain ⟨t', ht', htR', hl⟩ := past_iff.1 hl
     exact ⟨x, ⟨hman x t hn,
-      past_iff.2 ⟨t', NonemptyInterval.precedes_trans ht' ht, htR'.trans hR₂, hl⟩⟩,
+      past_iff.2 ⟨t', _root_.trans ht' ht, htR'.trans hR₂, hl⟩⟩,
       past_iff.2 ⟨t, ht, htR, hs⟩⟩
 
 -- p. 97: a laughing after the seeing comes from the wide scope reading alone
@@ -706,7 +706,7 @@ theorem not_holds_sawNarrow_of_precedes {a b : NonemptyInterval T} (hab : a.Prec
     (hlaugh : ∀ i x, M.pred .laughing x i → i.time = b) :
     ¬ M.Holds g (sawNarrow .null) i ∧ ¬ M.Holds g (sawNarrow (.past 2)) i := by
   simp only [holds_sawNarrow_null, holds_sawNarrow_past, past_iff]
-  grind [NonemptyInterval.precedes_irrefl, NonemptyInterval.precedes_asymm]
+  grind [irrefl_of (NonemptyInterval.Precedes (α := T)), asymm_of (NonemptyInterval.Precedes (α := T))]
 
 -- (44) line 4
 theorem holds_metWide : M.Holds g metWide i ↔
@@ -773,7 +773,7 @@ end Model
 -- `Word.cell` is what the translation says: a time in the cell at which the argument holds
 theorem position_mem_cell {M : Model E W T} {w : Word} {τ : (Index W T → Prop) → Index W T → Prop}
     {p : Index W T → Prop} {i : Index W T} (h : M.lex w = ⟨prop ⇒ prop, τ⟩) (hτ : τ p i) :
-    ∃ t, t.position i.time ∈ w.cell ∧ p ⟨i.world, t⟩ := by
+    ∃ t, cmpUsing NonemptyInterval.Precedes t i.time ∈ w.cell ∧ p ⟨i.world, t⟩ := by
   cases w <;> simp only [Model.lex, Sigma.mk.injEq, heq_eq_eq, true_and, reduceCtorEq, and_false,
     false_and, Ty.fn.injEq, Ty.base.injEq, and_true] at h <;> subst h
   case perf =>
@@ -787,7 +787,7 @@ theorem position_mem_cell {M : Model E W T} {w : Word} {τ : (Index W T → Prop
 theorem position_mem_cell_of_tense {M : Model E W T} {w : Word}
     {τ : (Index W T → Prop) → NonemptyInterval T → Index W T → Prop} {p : Index W T → Prop}
     {t : NonemptyInterval T} {i : Index W T} (h : M.lex w = ⟨prop ⇒ tensed, τ⟩) (hw : w ≠ .pres)
-    (hτ : τ p t i) : t.position i.time ∈ w.cell ∧ p ⟨i.world, t⟩ := by
+    (hτ : τ p t i) : cmpUsing NonemptyInterval.Precedes t i.time ∈ w.cell ∧ p ⟨i.world, t⟩ := by
   cases w <;> simp only [Model.lex, Sigma.mk.injEq, heq_eq_eq, true_and, reduceCtorEq, and_false,
     false_and, Ty.fn.injEq, Ty.base.injEq, and_true] at h <;> subst h
   case pres => exact absurd rfl hw
@@ -942,7 +942,7 @@ against the quasi-speech time `j` and the cell of its future feature against the
 `i`. The operator [-past][+fut], which also updates `j`, is not needed for (126). -/
 def tns (C D : PointAlgebra) (φ : W → NonemptyInterval T → NonemptyInterval T → Prop)
     (w : W) (i j : NonemptyInterval T) : Prop :=
-  ∃ t, t.position j ∈ C ∧ t.position i ∈ D ∧ φ w t j
+  ∃ t, cmpUsing NonemptyInterval.Precedes t j ∈ C ∧ cmpUsing NonemptyInterval.Precedes t i ∈ D ∧ φ w t j
 
 /-- Without the rule, a past always means the past of the quasi-speech time, so *John said that Mary
 would come to Austin* wrongly places the coming before the speech time, (126). -/
@@ -1087,7 +1087,7 @@ theorem factive_extended_now (hsay : ∀ e x p w, say e x p w → p ⟨w, τ e�
   obtain ⟨s, hs, e, he, -, hsaid⟩ := h
   obtain ⟨hes, hP⟩ := hsay _ _ _ _ hsaid
   exact ⟨s, e, he, hsaid, hP, τ e ⊔ σ, lt_of_le_of_ne le_sup_right fun heq ↦
-    he.not_overlaps (NonemptyInterval.overlaps_of_le (heq ▸ le_sup_left)), le_sup_left,
+    (NonemptyInterval.incompRel_precedes_of_le (heq ▸ le_sup_left)).1 he, le_sup_left,
     _root_.sup_le hes hs⟩
 
 /-- The worlds consistent with the attitude a saying reports are not empty (p. 284). -/
