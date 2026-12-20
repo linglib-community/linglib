@@ -91,14 +91,15 @@ variable (d k : ℝ)
 
 -- eq. (1.8), p. 11: `z(H) = z(F) + d'`
 theorem probit_hit_sub_probit_falseAlarm :
-    probit ((gaussianReal d 1).real (Ioi k)) - probit ((gaussianReal 0 1).real (Ioi k)) = d := by
+    quantile (gaussianReal 0 1) ((gaussianReal d 1).real (Ioi k)) -
+      quantile (gaussianReal 0 1) ((gaussianReal 0 1).real (Ioi k)) = d := by
   have h := quantile_hit_sub_quantile_falseAlarm (gaussianReal 0 1) d k
   rwa [gaussianReal_map_add_const, zero_add] at h
 
 -- eq. (2.1), p. 29: `c = -(z(H) + z(F)) / 2`
 theorem probit_hit_add_probit_falseAlarm :
-    -(probit ((gaussianReal d 1).real (Ioi k)) + probit ((gaussianReal 0 1).real (Ioi k))) / 2 =
-      k - d / 2 := by
+    -(quantile (gaussianReal 0 1) ((gaussianReal d 1).real (Ioi k)) +
+      quantile (gaussianReal 0 1) ((gaussianReal 0 1).real (Ioi k))) / 2 = k - d / 2 := by
   have h := quantile_hit_add_quantile_falseAlarm (gaussianReal 0 1) d k
   rwa [gaussianReal_map_add_const, zero_add] at h
 
@@ -148,8 +149,8 @@ since the difference of the two observations is normal with mean `d` and varianc
 (eq. (7.6), p. 172). -/
 theorem forcedChoice_gaussianReal :
     choiceProb (Measure.pi fun j : Fin 2 ↦ gaussianReal (![d, 0] j) 1) 0 =
-      ENNReal.ofReal (normalCDF (d / √2)) := by
-  rw [choiceProb_pi_gaussianReal _ one_ne_zero]
-  simp
+      ENNReal.ofReal (cdf (gaussianReal 0 1) (d / √2)) := by
+  rw [choiceProb_pi_gaussianReal ![d, 0] (fun _ ↦ 1) (by simp)]
+  simp [one_add_one_eq_two]
 
 end MacmillanCreelman2005

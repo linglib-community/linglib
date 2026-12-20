@@ -35,7 +35,7 @@ of size at least three, since Yellott shows that binary logistic choice does not
 noise. With two alternatives [the difference of the Gumbel utilities is
 logistic](##ProbabilityTheory.map_sub_pi_gumbelMeasure). [Gaussian noise gives the probit
 rule](##ProbabilityTheory.choiceProb_pi_gaussianReal), whose binary case is computed here from the
-convolution of two Gaussians.
+law of the difference of two independent Gaussians.
 
 ## References
 
@@ -140,47 +140,28 @@ end ChoiceProb
 
 /-! ### Gaussian noise: the probit rule -/
 
-/-- Two alternatives with independent Gaussian utilities of means `u 0`, `u 1` and common variance
-`v` follow the binary probit rule, since the difference of the utilities is Gaussian with variance
-`2 * v`. -/
-theorem choiceProb_pi_gaussianReal (u : Fin 2 → ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
-    choiceProb (Measure.pi fun j ↦ gaussianReal (u j) v) 0 =
-      ENNReal.ofReal (normalCDF ((u 0 - u 1) / √(2 * v))) := by
+/-- Two alternatives with independent Gaussian utilities of means `u 0`, `u 1` and variances `v 0`,
+`v 1` follow the binary probit rule, since the difference of the utilities is Gaussian with variance
+`v 0 + v 1`. -/
+theorem choiceProb_pi_gaussianReal (u : Fin 2 → ℝ) (v : Fin 2 → ℝ≥0) (hv : v 0 + v 1 ≠ 0) :
+    choiceProb (Measure.pi fun j ↦ gaussianReal (u j) (v j)) 0 =
+      ENNReal.ofReal (cdf (gaussianReal 0 1) ((u 0 - u 1) / √(v 0 + v 1))) := by
+  have hlaw (j : Fin 2) : HasLaw (fun η : Fin 2 → ℝ ↦ η j) (gaussianReal (u j) (v j))
+      (Measure.pi fun j ↦ gaussianReal (u j) (v j)) :=
+    (measurePreserving_eval (fun j ↦ gaussianReal (u j) (v j)) j).hasLaw
+  have hind : IndepFun (fun η : Fin 2 → ℝ ↦ η 0) (fun η ↦ η 1)
+      (Measure.pi fun j ↦ gaussianReal (u j) (v j)) :=
+    (iIndepFun_pi (X := fun _ ↦ id) fun _ ↦ aemeasurable_id).indepFun zero_ne_one
   have hS : {x : Fin 2 → ℝ | ∀ j, j ≠ 0 → x j < x 0} =
-      MeasurableEquiv.piFinTwo (fun _ ↦ ℝ) ⁻¹' ((fun p : ℝ × ℝ ↦ p.1 + -p.2) ⁻¹' Ioi 0) := by
+      ((fun η : Fin 2 → ℝ ↦ η 0) - fun η ↦ η 1) ⁻¹' Ioi 0 := by
     ext x; simp [Fin.forall_fin_two]
-  have hmap : ((gaussianReal (u 0) v).prod (gaussianReal (u 1) v)).map (fun p ↦ p.1 + -p.2) =
-      gaussianReal (u 0 - u 1) (v + v) := by
-    have h : (gaussianReal (u 0) v).prod ((gaussianReal (u 1) v).map fun x ↦ -x) =
-        ((gaussianReal (u 0) v).prod (gaussianReal (u 1) v)).map (Prod.map id fun x ↦ -x) := by
-      simpa using Measure.map_prod_map (gaussianReal (u 0) v) (gaussianReal (u 1) v)
-        measurable_id measurable_neg
-    rw [sub_eq_add_neg, ← gaussianReal_conv_gaussianReal, ← gaussianReal_map_neg, Measure.conv, h,
-      Measure.map_map (by fun_prop) (by fun_prop)]
-    rfl
-  have hv2 : v + v ≠ 0 := by simpa using hv
-  rw [choiceProb, hS,
-    (measurePreserving_piFinTwo fun j ↦ gaussianReal (u j) v).measure_preimage_equiv,
-    ← Measure.map_apply (by fun_prop) measurableSet_Ioi, hmap, ← ofReal_measureReal,
-    gaussianReal_real_Ioi _ hv2, sub_zero, NNReal.coe_add, two_mul]
-
-variable {σ : ℝ}
-
-open Real
-
-theorem gaussianReal_real_Ioi_zero (Δ : ℝ) (hσ : 0 < σ) :
-    (gaussianReal Δ (.mk (σ ^ 2) (sq_nonneg σ))).real (Set.Ioi 0) = normalCDF (Δ / σ) := by
-  have hv : NNReal.mk (σ ^ 2) (sq_nonneg σ) ≠ 0 := by simp [← NNReal.coe_eq_zero, hσ.ne']
-  simp only [gaussianReal_real_Ioi Δ hv, NNReal.coe_mk, sqrt_sq hσ.le, sub_zero]
-
-theorem choiceProb_pi_gaussianReal_sq (u : Fin 2 → ℝ) (hσ : 0 < σ) :
-    choiceProb (Measure.pi fun j ↦ gaussianReal (u j) (.mk (σ ^ 2) (sq_nonneg σ))) 0 =
-      ENNReal.ofReal (normalCDF ((u 0 - u 1) / (σ * √2))) := by
-  have hv : NNReal.mk (σ ^ 2) (sq_nonneg σ) ≠ 0 := by simp [← NNReal.coe_eq_zero, hσ.ne']
-  rw [choiceProb_pi_gaussianReal u hv, NNReal.coe_mk, mul_comm (2 : ℝ),
-    sqrt_mul (sq_nonneg σ), sqrt_sq hσ.le]
+  rw [choiceProb, hS, ← Measure.map_apply (by fun_prop) measurableSet_Ioi,
+    gaussianReal_sub_gaussianReal_of_indepFun hind (hlaw 0) (hlaw 1), ← ofReal_measureReal,
+    gaussianReal_real_Ioi _ hv, sub_zero, NNReal.coe_add]
 
 /-! ### Gumbel noise: the softmax rule -/
+
+open Real
 
 section GumbelRUM
 
@@ -234,8 +215,7 @@ theorem map_sub_pi_gumbelMeasure (u : Fin 2 → ℝ) (hβ : β ≠ 0) :
   refine Measure.eq_of_cdf _ _ (StieltjesFunction.ext fun x ↦ ?_)
   have hR : cdf (logisticMeasure.map (fun y ↦ y * β + (u 0 - u 1))) x =
       sigmoid ((x - (u 0 - u 1)) / β) := by
-    rw [← cdf_logisticMeasure_eq]
-    exact cdf_map_orderIso _ ((OrderIso.mulRight₀ _ hβ').trans (OrderIso.addRight (u 0 - u 1))) x
+    rw [← cdf_logisticMeasure_eq, cdf_map_mul_add _ hβ']
   -- Lowering the first location by `x` turns the event `η 0 - η 1 > x` into a choice event.
   let c : Fin 2 → ℝ := ![-x, 0]
   have hshift : P.map (fun η j ↦ η j + c j) = Measure.pi fun j ↦ gumbelMeasure (u j + c j) β := by
