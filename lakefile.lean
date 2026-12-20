@@ -26,7 +26,7 @@ require «doc-gen4» from git
 
 -- memo's models as Lean programs, for the studies that state them in linglib's vocabulary
 require minimemo from git
-  "https://github.com/linglib-community/minimemo" @ "5c695ead8d09351747bddbc834ad49e8d78af8a9"
+  "https://github.com/linglib-community/minimemo" @ "30eea5a151020efdabf5b1fbf08599b9ea06bf60"
 
 -- Mathlib last so its dependency versions take precedence
 require mathlib from git

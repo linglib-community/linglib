@@ -3,7 +3,7 @@ module
 public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.Agent.Basic
 public import Linglib.Core.Probability.UniformOn
-public import Minimemo.Examples.RSA
+public import Examples.ReferenceGame.RSA
 
 /-!
 # Chandra, Chen, Tenenbaum and Ragan-Kelley (2025): A language for reasoning about reasoning
@@ -23,7 +23,7 @@ referent on hearing it.
 Here the speaker is an agent who knows the referent and values a true utterance at that
 probability, and the listener holds a uniform prior and applies Bayes' rule to the speaker's
 policy. [The memo program realizes this listener](##realizes_listenerAt), at every depth and
-every positive `β`: the kernel of its array is her kernel. A program realizes at most one kernel,
+every positive `β`: its array holds her probabilities. A program realizes at most one kernel,
 so the programs that realize her are equivalent to one another, and what is proved of the
 program's array is proved of her: [her probability of the green square on hearing *green* falls
 with the depth to a limit](##tendsto_listenerAt). At depth zero [she is the literal
@@ -243,28 +243,29 @@ def Utterance.pos : Utterance → ℕ
 def Referent.pos : Referent → ℕ
   | .greenSquare => 0 | .greenCircle => 1 | .pinkCircle => 2
 
-/-- A memo program **realizes** a kernel when the kernel of its array, from the positions of what
-is given to the positions of what is reported, is that kernel at the values with those positions.
-Programs that realize one kernel are equivalent, and so are agents whose policies are realized by
-one program. -/
-def Realizes {O A : Type*} [MeasurableSpace O] [MeasurableSpace A] (k : Kernel ℕ ℕ)
+/-- A memo program **realizes** a kernel when its array, read in row-major order with rows of
+length `n`, holds at the positions of what is given and of what is reported the probability that
+the kernel gives the one on the other. Programs that realize one kernel are equivalent, and so are
+agents whose policies are realized by one program. -/
+def Realizes {O A : Type*} [MeasurableSpace O] [MeasurableSpace A] (l : List ℝ) (n : ℕ)
     (heard : O → ℕ) (chosen : A → ℕ) (κ : Kernel O A) : Prop :=
-  ∀ o a, k (heard o) {chosen a} = κ o {a}
+  ∀ o a, l.getD (heard o * n + chosen a) 0 = (κ o).real {a}
 
 -- a memo program realizes at most one kernel
 theorem Realizes.unique {O A : Type*} [MeasurableSpace O] [MeasurableSpace A] [Countable A]
-    [MeasurableSingletonClass A] {k : Kernel ℕ ℕ} {heard : O → ℕ} {chosen : A → ℕ}
-    {κ₁ κ₂ : Kernel O A} (h₁ : Realizes k heard chosen κ₁) (h₂ : Realizes k heard chosen κ₂) :
-    κ₁ = κ₂ :=
-  Kernel.ext fun o ↦ Measure.ext_of_singleton fun a ↦ (h₁ o a).symm.trans (h₂ o a)
+    [MeasurableSingletonClass A] {l : List ℝ} {n : ℕ} {heard : O → ℕ} {chosen : A → ℕ}
+    {κ₁ κ₂ : Kernel O A} [IsFiniteKernel κ₁] [IsFiniteKernel κ₂]
+    (h₁ : Realizes l n heard chosen κ₁) (h₂ : Realizes l n heard chosen κ₂) : κ₁ = κ₂ :=
+  Kernel.ext fun o ↦ Measure.ext_of_singleton fun a ↦
+    (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1
+      ((h₁ o a).symm.trans (h₂ o a))
 
 /-- **The memo program realizes the listener.** The program of Figure 1 at depth `t` realizes the
 listener at depth `t`: its array has, at an utterance and a referent, the probability that she
 gives the referent on hearing the utterance. -/
 theorem realizes_listenerAt {β : ℝ} (hβ : 0 < β) (t : ℕ) :
-    Realizes (Memo.RSA.family.kernel (Memo.NaiveListener.domOf ℝ) (Memo.RSA.callOf β) (t + 1) t)
-      Utterance.pos Referent.pos (listenerAt β t) := fun u r ↦ by
-  rw [Memo.RSA.kernel_family, ← ofReal_measureReal (measure_ne_top _ _), listenerAt_real hβ]
+    Realizes (Memo.RSA.level β t) 3 Utterance.pos Referent.pos (listenerAt β t) := fun u r ↦ by
+  rw [Memo.RSA.level_eq, listenerAt_real hβ]
   cases u <;> cases r <;> rfl
 
 /-- What memo's model does in the limit, the listener does: as the depth grows, the probability
