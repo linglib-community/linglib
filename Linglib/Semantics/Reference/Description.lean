@@ -15,7 +15,8 @@ a context and a situation. For a restrictor `R : Ctx → W → Set E` we define 
 each `iota` of a set built from `R c s`:
 
 * the uniqueness definite, `iota (R c s)`;
-* the maximal definite on individuals ordered by part-of, `iota {x | IsGreatest (R c s) x}`;
+* the maximal definite on individuals ordered by part-of, `sigma (R c s)`, that is
+  `iota {x | IsGreatest (R c s) x}`;
 * the possessive, `iota` of the members of `R c s` that the possessor stands in a relation to.
 
 The anaphoric definite at an index `d` of an assignment `g`, the variable `d` restricted to
@@ -108,19 +109,19 @@ variable [PartialOrder E]
 /-- The maximal definite over a restrictor denotes the largest member of the restrictor at the
 context and the situation, the article of [sharvy-1980]: *the dogs* is the sum of the dogs. -/
 noncomputable def maximal (R : Ctx → W → Set E) : Definite Ctx W E :=
-  fun c s ↦ iota {x | IsGreatest (R c s) x}
+  fun c s ↦ sigma (R c s)
 
 @[simp] theorem mem_maximal : x ∈ maximal R c s ↔ IsGreatest (R c s) x :=
-  mem_iota_isGreatest
+  mem_sigma
 
 theorem maximal_dom : (maximal R c s).Dom ↔ ∃ d, IsGreatest (R c s) d :=
-  iota_isGreatest_dom
+  sigma_dom
 
 /-- Where no member of the restrictor is part of another, the maximal definite is the
 uniqueness definite. -/
 theorem maximal_eq_unique_of_isAntichain (h : IsAntichain (· ≤ ·) (R c s)) :
     maximal R c s = unique R c s :=
-  h.iota_isGreatest
+  h.sigma_eq_iota
 
 /-- On a restrictor of atoms the maximal definite is the uniqueness definite: *the dog* is the
 only dog. -/
