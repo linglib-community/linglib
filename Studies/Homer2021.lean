@@ -283,7 +283,7 @@ theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit.Acce
   simp [notImpossible] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl <;>
     exact Environment.not_antitone_of_sign_eq_one _ (by simp [notImpossible]; decide)
-      (by simp [notImpossible]; exact Set.empty_ne_univ) ha
+      (by simp [notImpossible]) ha
 
 theorem licenses_impossibleNot : impossibleNot.Licenses quoiQueCeSoit.Acceptable :=
   ⟨[], by simp,
@@ -306,22 +306,22 @@ theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem.Acceptabl
 theorem licenses_notClaim : notClaim.Licenses someItem.Acceptable :=
   ⟨[], by simp,
     Environment.not_antitone_of_sign_eq_one _ (by simp [notClaim]; decide)
-        (by simp [notClaim]; exact Set.empty_ne_univ)⟩
+        (by simp [notClaim])⟩
 
 theorem licenses_impossibleBare : impossibleBare.Licenses someItem.Acceptable :=
   ⟨[], by simp,
     Environment.not_antitone_of_sign_eq_one _ (by simp [impossibleBare]; decide)
-        (by simp [impossibleBare]; exact Set.empty_ne_univ)⟩
+        (by simp [impossibleBare])⟩
 
 theorem licenses_notSureNot : notSureNot.Licenses someItem.Acceptable :=
   ⟨[Environment.compl * necessity, 1, 1], by simp [notSureNot],
     Environment.not_antitone_of_sign_eq_one _ (by simp [notSureNot]; decide)
-        (by simp [notSureNot]; exact Set.empty_ne_univ)⟩
+        (by simp [notSureNot])⟩
 
 theorem licenses_impossibleNot_some : impossibleNot.Licenses someItem.Acceptable :=
   ⟨[impossible, 1, 1], by simp [impossibleNot],
     Environment.not_antitone_of_sign_eq_one _ (by simp [impossibleNot]; decide)
-        (by simp [impossibleNot]; exact Set.empty_ne_univ)⟩
+        (by simp [impossibleNot])⟩
 
 theorem not_licenses_notImpossibleNot_some :
     ¬notImpossibleNot.Licenses someItem.Acceptable := by
@@ -338,7 +338,7 @@ theorem licenses_ifNot : ifNot.Licenses someItem.Acceptable :=
 theorem licenses_notThatImpossibleNot : notThatImpossibleNot.Licenses someItem.Acceptable :=
   ⟨[impossible, 1, 1], by simp [notThatImpossibleNot],
     Environment.not_antitone_of_sign_eq_one _ (by simp [notThatImpossibleNot]; decide)
-        (by simp [notThatImpossibleNot]; exact Set.empty_ne_univ)⟩
+        (by simp [notThatImpossibleNot])⟩
 
 theorem antitone_notThatImpossibleNot :
     Antitone (notThatImpossibleNot.environment notThatImpossibleNot.layers) :=

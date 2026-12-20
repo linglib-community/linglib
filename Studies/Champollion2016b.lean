@@ -549,7 +549,7 @@ theorem holds_lf81 (hN : N.Nonempty) (hN' : N'.Nonempty) :
       Minimal (Det.every M ⊓ Det.every W) P).trans <|
       (ChoiceFunction.exists₂_apply_iff (hp N hN) (hp N' hN') _).symm.trans
         (exists₂_minimal_every_inf_every_iff (hp N hN) (hp N' hN'))
-  simp [lf81, dcrAnd, plural]
+  simp [lf81, dcrAnd, plural, -ne_empty_iff_nonempty]
   constructor
   · rintro ⟨P, ⟨h10, hP⟩, hS⟩
     exact ⟨_, hS, h10, mem_sups_powerset_iff.1 ((hmix _).1 hP)⟩
@@ -568,7 +568,7 @@ theorem holds_lf83 (hN : ∃ A ⊆ N, A.ncard = 2) (hN' : ∃ B ⊆ N', B.ncard 
     obtain ⟨A, hA, hAn⟩ := hN
     refine ⟨A, hAn, hA, fun h ↦ hn ?_⟩
     rw [← hAn, show A = ∅ from h, ncard_empty]
-  simp [lf83, dcrAnd, plural]
+  simp [lf83, dcrAnd, plural, -ne_empty_iff_nonempty]
   refine (exists₂_congr fun (f₁ f₂ : ChoiceFunction (E → Prop)) ↦
     (toCont_some_toCont _ _).trans (h _ _)).trans <|
     (exists₂_apply_ofPred_iff (hX hN two_ne_zero) (hX hN' three_ne_zero)
@@ -586,7 +586,7 @@ theorem holds_lf83 (hN : ∃ A ⊆ N, A.ncard = 2) (hN' : ∃ B ⊆ N', B.ncard 
 -- (95)
 theorem holds_lf95 (h : Disjoint N N') (hN : N.Nonempty) (hN' : N'.Nonempty) :
     ⟦lf95⟧ ↔ Det.every (N ∪ N') V := by
-  simp [lf95, fitted, raised, plural]
+  simp [lf95, fitted, raised, plural, -ne_empty_iff_nonempty]
   exact (determinerFitting_congr (fun _ ↦ minimal_some_inf_some_iff_of_disjoint h) _).trans
     (determinerFitting_every_pairs_iff hN hN' V)
 
@@ -603,7 +603,7 @@ theorem holds_lf95_iff_holds_lf96 (h : Disjoint N N') (hN : N.Nonempty) (hN' : N
 
 -- (97)
 theorem holds_lf97 (h : Disjoint N N') : ⟦lf97⟧ ↔ Det.some N V ∧ Det.some N' V := by
-  simp [lf97, fitted, raised, plural]
+  simp [lf97, fitted, raised, plural, -ne_empty_iff_nonempty]
   exact (determinerFitting_congr (fun _ ↦ minimal_some_inf_some_iff_of_disjoint h) _).trans
     (determinerFitting_some_pairs_iff N N' V)
 
@@ -620,14 +620,14 @@ example (h : Disjoint N N') {x : E} (hx : x ∈ N) (hxV : x ∈ V) (hN'V : Disjo
 
 -- (99)
 theorem holds_lf99 : ⟦lf99⟧ ↔ Det.every (N ∪ N') V := by
-  simp [lf99, fitted, raised, plural]
+  simp [lf99, fitted, raised, plural, -ne_empty_iff_nonempty]
   exact (determinerFitting_congr (fun _ ↦ minimal_some_sup_some_iff (N := N) (N' := N')) _).trans
     (determinerFitting_every_singletons_iff (N ∪ N') V)
 
 -- (99a)
 theorem holds_lf99Printed_iff : ⟦lf99Printed⟧ ↔ ⟦lf99⟧ := by
   rw [holds_lf99]
-  simp [lf99Printed, fitted, plural]
+  simp [lf99Printed, fitted, plural, -ne_empty_iff_nonempty]
   refine (determinerFitting_congr (fun P ↦ ?_) _).trans
     (determinerFitting_every_singletons_iff (N ∪ N') V)
   show Minimal (Det.some N) P ∨ Minimal (Det.some N') P ↔ _

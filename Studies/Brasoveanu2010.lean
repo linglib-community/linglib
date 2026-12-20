@@ -177,7 +177,7 @@ theorem pron_not_true_at_iStar (d : Dref) (P : Pred E) : {iStar} ∉ (pron d P).
   have : value d ({iStar} : Set (Row E)) = ∅ := by
     ext y
     simp [value, iStar]
-  simp [this] at hx
+  exact Set.singleton_ne_empty x (this ▸ hx).symm
 
 /-! ### Structured inclusion (63)–(66)
 

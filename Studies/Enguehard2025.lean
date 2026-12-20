@@ -606,7 +606,7 @@ private theorem setOf_every_univ : {B : Set ι | Det.every univ B} = {univ} := b
 private theorem setOf_no_univ : {B : Set ι | Det.no univ B} = {∅} := by ext; simp
 
 private theorem setOf_some_univ : {B : Set ι | Det.some univ B} = {∅}ᶜ := by
-  ext; simp [nonempty_iff_ne_empty]
+  ext; simp [← ne_empty_iff_nonempty]
 
 section Corners
 
