@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Huumo2020
 public import Linglib.Languages.Finnish.Case
-public import Linglib.Semantics.Aspect.AspectualClass
+public import Linglib.Semantics.Aspect.Situation.AspectualClass
 public import Linglib.Semantics.Mereology.Unbounded
 
 /-!

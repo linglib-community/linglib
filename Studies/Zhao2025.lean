@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Mandarin.Aspect
-public import Linglib.Semantics.Aspect.SubintervalProperty
+public import Linglib.Semantics.Aspect.Viewpoint.SubintervalProperty
 public import Linglib.Semantics.Degree.Comparison
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Data.Part

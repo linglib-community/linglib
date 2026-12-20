@@ -1,8 +1,8 @@
 module
 
 public import Linglib.Core.Order.Interval.Fintype
-public import Linglib.Semantics.Aspect.Telicity
-public import Linglib.Semantics.Aspect.Incremental
+public import Linglib.Semantics.Aspect.Situation.Telicity
+public import Linglib.Semantics.Aspect.Situation.Incremental
 public import Studies.Krifka1989
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.FinCases
