@@ -142,7 +142,8 @@ end Image
 
 section Order
 
-/-- Link's σ: the largest member of a set of individuals ordered by part-of, where it has one. -/
+/-- The largest member of a set of individuals ordered by part-of, where it has one: the σ of
+[krifka-2026]. -/
 noncomputable def sigma [LE E] (X : Set E) : Part E :=
   iota {x | IsGreatest X x}
 
