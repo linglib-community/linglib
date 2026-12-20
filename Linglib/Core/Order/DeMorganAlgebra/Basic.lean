@@ -5,45 +5,49 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.InvolutiveCompl
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Order.Hom.Basic
 
 /-!
-# De Morgan and Kleene algebras
+# De Morgan algebras
 
-In classical logic the conjunction of a sentence with its negation has the least value, and their
-disjunction the greatest. Kleene's three-valued negation gives up both laws and keeps two others: it
-reverses the order of truth, and it cancels when doubled. A **De Morgan algebra** is a bounded
-distributive lattice with such a negation, an involutive complement. A **Kleene algebra** adds
-Kleene's law, that a contradiction *a* ⊓ *a*ᶜ lies below every excluded middle *b* ⊔ *b*ᶜ. Kalman's
-"normal" lattices with involution are the distributive lattices satisfying it, with or without
-bounds. Every Boolean algebra is a Kleene algebra, since there a contradiction is the least element,
-and so is every chain with an involutive complement, of which Kleene's three truth values are the
-standard example that is not Boolean.
-
-Kleene's law says that an element below its own complement lies below every element above its own
-complement. An element equal to its complement is both, so a lattice satisfying the law has at most
-one such element, its center.
+This file defines involutive complements. An **involutive complement** on an ordered set is an
+operation `ᶜ` that undoes itself, `aᶜᶜ = a`, and reverses the order. A **De Morgan algebra** is a
+bounded distributive lattice with one. The complement of a Boolean algebra is involutive. So is
+negation on Kleene's three truth values, which leaves the middle value where it is, and that case
+shows what is not assumed: `a ⊓ aᶜ` need not be the bottom element. The De Morgan laws hold all the
+same, since they follow from the two properties alone. Birkhoff calls the operation an involution,
+and Kalman calls a lattice that has one a lattice with involution.
 
 ## Main definitions
 
-* `IsKleeneLattice`: the Kleene law, a Prop mixin over `[Lattice α] [InvolutiveCompl α]`.
+* `InvolutiveCompl`: the data class of an involutive, order-reversing complement, extending the
+  notation class `Compl` and parameterized by the order, as mathlib's `InvolutiveNeg` extends
+  `Neg` and `OrderTop` takes `[LE α]`.
+* `InvolutiveCompl.complOrderIso`: the involution as an order isomorphism `α ≃o αᵒᵈ`.
 
 ## Main results
 
-* `isKleeneLattice_iff_forall_le_of_le_compl_of_compl_le`: Kleene's law holds exactly when every
-  element below its complement lies below every element above its complement.
-* `IsKleeneLattice.eq_of_compl_eq_self`: a lattice satisfying Kleene's law has at most one element
-  equal to its complement.
-* `BooleanAlgebra.toIsKleeneLattice`: every Boolean algebra is a Kleene algebra.
-* `LinearOrder.toIsKleeneLattice`: every chain with an involutive complement satisfies Kleene's law.
-* `Prod` and `Pi` instances of `IsKleeneLattice`.
+* `InvolutiveCompl.compl_sup`, `InvolutiveCompl.compl_inf`: the De Morgan laws.
+* `InvolutiveCompl.compl_le_compl_iff_le`: `bᶜ ≤ aᶜ ↔ a ≤ b`.
+* `InvolutiveCompl.le_compl_comm`, `InvolutiveCompl.compl_le_iff_compl_le`: `a ≤ bᶜ ↔ b ≤ aᶜ` and
+  `aᶜ ≤ b ↔ bᶜ ≤ a`.
+* `InvolutiveCompl.compl_bot`, `InvolutiveCompl.compl_top`: the complement exchanges the bounds.
+* `BooleanAlgebra.toInvolutiveCompl`: a Boolean algebra's complement is involutive.
 
 ## Implementation notes
 
 A De Morgan algebra is written `[DistribLattice α] [BoundedOrder α] [InvolutiveCompl α]` and needs
-no class of its own. "Kleene algebra" here is the lattice notion, not the regular-expression
-star-semiring of mathlib's root `KleeneAlgebra`. Kalman's construction of Kleene algebras from
-distributive lattices is in `Core/Order/DeMorganAlgebra/Kalman.lean`.
+no class of its own. Kleene's law is in `Core/Order/DeMorganAlgebra/Kleene.lean`.
+
+The lemmas are protected in the `InvolutiveCompl` namespace because the root names (`compl_compl`,
+`compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Each has the name, statement and
+`simp` attribute of the lemma mathlib states for Boolean algebras, so that upstream the Boolean ones
+would be generalized to `InvolutiveCompl` by changing their hypothesis, and `complOrderIso` would
+generalize mathlib's `OrderIso.compl`.
+There is no `OrderDual` instance: its complement would have to agree with the one mathlib's
+`OrderDual.instBiheytingAlgebra` gives the dual of a Boolean algebra, the one place a genuine
+`Compl` diamond can arise.
 
 ## References
 
@@ -52,56 +56,156 @@ distributive lattices is in `Core/Order/DeMorganAlgebra/Kalman.lean`.
 
 @[expose] public section
 
+open OrderDual
+
 variable {α β : Type*}
 
-/-- A lattice with an involutive complement satisfies **Kleene's law** when the meet of any element
-with its complement lies below the join of any element with its complement, so that contradictions
-lie below excluded middles. Kalman's "normal" i-lattices are the distributive lattices with an
-involution satisfying it, and with bounds they are the Kleene algebras. -/
-class IsKleeneLattice (α : Type*) [Lattice α] [InvolutiveCompl α] : Prop where
-  /-- The Kleene law. -/
-  inf_compl_le_sup_compl (a b : α) : a ⊓ aᶜ ≤ b ⊔ bᶜ
+/-- An **involutive complement** on an ordered set is an operation that undoes itself, so that the
+complement of the complement of an element is that element, and that reverses the order. It need not
+satisfy non-contradiction: the meet of an element with its complement may lie above the least
+element. -/
+class InvolutiveCompl (α : Type*) [LE α] extends Compl α where
+  /-- The complement is involutive, `aᶜᶜ = a`. -/
+  protected compl_compl (a : α) : aᶜᶜ = a
+  /-- The complement reverses the order. -/
+  protected compl_le_compl {a b : α} : a ≤ b → bᶜ ≤ aᶜ
+
+namespace InvolutiveCompl
+
+attribute [simp] InvolutiveCompl.compl_compl
+
+section LE
+
+variable [LE α] [InvolutiveCompl α] {a b : α}
+
+protected theorem compl_comp_compl : compl ∘ compl = @id α :=
+  funext InvolutiveCompl.compl_compl
+
+protected theorem compl_involutive : Function.Involutive (compl : α → α) :=
+  InvolutiveCompl.compl_compl
+
+protected theorem compl_bijective : Function.Bijective (compl : α → α) :=
+  InvolutiveCompl.compl_involutive.bijective
+
+protected theorem compl_surjective : Function.Surjective (compl : α → α) :=
+  InvolutiveCompl.compl_involutive.surjective
+
+protected theorem compl_injective : Function.Injective (compl : α → α) :=
+  InvolutiveCompl.compl_involutive.injective
+
+@[simp] protected theorem compl_inj_iff : aᶜ = bᶜ ↔ a = b :=
+  InvolutiveCompl.compl_injective.eq_iff
+
+protected theorem compl_eq_comm : aᶜ = b ↔ bᶜ = a :=
+  ⟨fun h ↦ h ▸ InvolutiveCompl.compl_compl a, fun h ↦ h ▸ InvolutiveCompl.compl_compl b⟩
+
+protected theorem eq_compl_comm : a = bᶜ ↔ b = aᶜ :=
+  ⟨fun h ↦ h ▸ (InvolutiveCompl.compl_compl b).symm,
+    fun h ↦ h ▸ (InvolutiveCompl.compl_compl a).symm⟩
+
+@[simp] protected theorem compl_le_compl_iff_le : bᶜ ≤ aᶜ ↔ a ≤ b :=
+  ⟨fun h ↦ by simpa using InvolutiveCompl.compl_le_compl h, InvolutiveCompl.compl_le_compl⟩
+
+protected theorem compl_le_of_compl_le (h : bᶜ ≤ a) : aᶜ ≤ b := by
+  simpa using InvolutiveCompl.compl_le_compl h
+
+protected theorem compl_le_iff_compl_le : aᶜ ≤ b ↔ bᶜ ≤ a :=
+  ⟨InvolutiveCompl.compl_le_of_compl_le, InvolutiveCompl.compl_le_of_compl_le⟩
+
+protected theorem le_compl_of_le_compl (h : a ≤ bᶜ) : b ≤ aᶜ := by
+  simpa using InvolutiveCompl.compl_le_compl h
+
+/-- An element lies below the complement of another exactly when the other lies below its
+complement. -/
+protected theorem le_compl_comm : a ≤ bᶜ ↔ b ≤ aᶜ :=
+  ⟨InvolutiveCompl.le_compl_of_le_compl, InvolutiveCompl.le_compl_of_le_compl⟩
+
+variable (α) in
+/-- Taking complements as an order isomorphism to the order dual. -/
+def complOrderIso : α ≃o αᵒᵈ where
+  toFun := toDual ∘ compl
+  invFun := compl ∘ ofDual
+  left_inv := InvolutiveCompl.compl_compl
+  right_inv a := congrArg toDual (InvolutiveCompl.compl_compl (ofDual a))
+  map_rel_iff' := InvolutiveCompl.compl_le_compl_iff_le
+
+@[simp] theorem complOrderIso_apply (a : α) : complOrderIso α a = toDual aᶜ := rfl
+
+@[simp] theorem complOrderIso_symm_apply (a : αᵒᵈ) : (complOrderIso α).symm a = (ofDual a)ᶜ := rfl
+
+end LE
+
+section Preorder
+
+variable [Preorder α] [InvolutiveCompl α] {a b : α}
+
+@[simp] protected theorem compl_lt_compl_iff_lt : bᶜ < aᶜ ↔ a < b :=
+  lt_iff_lt_of_le_iff_le' InvolutiveCompl.compl_le_compl_iff_le
+    InvolutiveCompl.compl_le_compl_iff_le
+
+variable (α)
+
+protected theorem compl_strictAnti : StrictAnti (compl : α → α) :=
+  (complOrderIso α).strictMono
+
+protected theorem compl_antitone : Antitone (compl : α → α) :=
+  (complOrderIso α).monotone
+
+end Preorder
+
+/-!
+An order isomorphism onto the dual order carries joins to meets and the top to the bottom: these are
+the De Morgan laws and the exchange of the bounds.
+-/
 
 section Lattice
 
 variable [Lattice α] [InvolutiveCompl α]
 
-theorem isKleeneLattice_iff_forall_le_of_le_compl_of_compl_le :
-    IsKleeneLattice α ↔ ∀ a b : α, a ≤ aᶜ → bᶜ ≤ b → a ≤ b where
-  mp _ a b ha hb := by
-    simpa [inf_of_le_left ha, sup_of_le_left hb] using IsKleeneLattice.inf_compl_le_sup_compl a b
-  mpr h := ⟨fun a b ↦ h _ _ (by simp [InvolutiveCompl.compl_compl])
-    (by simp [InvolutiveCompl.compl_compl, inf_comm])⟩
+@[simp] protected theorem compl_sup (a b : α) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ :=
+  (complOrderIso α).map_sup a b
 
-variable [IsKleeneLattice α] {a b : α}
-
-theorem IsKleeneLattice.le_of_le_compl_of_compl_le (ha : a ≤ aᶜ) (hb : bᶜ ≤ b) : a ≤ b :=
-  isKleeneLattice_iff_forall_le_of_le_compl_of_compl_le.1 ‹_› a b ha hb
-
-/-- A lattice satisfying Kleene's law has at most one element equal to its complement. -/
-theorem IsKleeneLattice.eq_of_compl_eq_self (ha : aᶜ = a) (hb : bᶜ = b) : a = b :=
-  (le_of_le_compl_of_compl_le ha.ge hb.le).antisymm (le_of_le_compl_of_compl_le hb.ge ha.le)
+@[simp] protected theorem compl_inf (a b : α) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ :=
+  (complOrderIso α).map_inf a b
 
 end Lattice
 
-/-- Every Boolean algebra satisfies Kleene's law, since there the meet of an element with its
-complement is the least element. -/
-instance (priority := 100) BooleanAlgebra.toIsKleeneLattice [BooleanAlgebra α] :
-    IsKleeneLattice α :=
-  ⟨fun a _ ↦ (BooleanAlgebra.inf_compl_le_bot a).trans _root_.bot_le⟩
+section BoundedOrder
 
-/-- Every chain with an involutive complement satisfies Kleene's law. -/
-instance (priority := 100) LinearOrder.toIsKleeneLattice [LinearOrder α] [InvolutiveCompl α] :
-    IsKleeneLattice α :=
-  ⟨fun a b ↦ not_lt.1 fun h ↦ by
-    simp only [lt_inf_iff, sup_lt_iff] at h
-    exact h.1.1.not_ge (InvolutiveCompl.compl_le_compl_iff_le.1 h.2.2.le)⟩
+variable [PartialOrder α] [BoundedOrder α] [InvolutiveCompl α] {a : α}
 
-instance [Lattice α] [Lattice β] [InvolutiveCompl α] [InvolutiveCompl β] [IsKleeneLattice α]
-    [IsKleeneLattice β] : IsKleeneLattice (α × β) :=
-  ⟨fun a b ↦ ⟨IsKleeneLattice.inf_compl_le_sup_compl a.1 b.1,
-    IsKleeneLattice.inf_compl_le_sup_compl a.2 b.2⟩⟩
+@[simp] protected theorem compl_bot : (⊥ : α)ᶜ = ⊤ := (complOrderIso α).map_bot
 
-instance {ι : Type*} {π : ι → Type*} [∀ i, Lattice (π i)] [∀ i, InvolutiveCompl (π i)]
-    [∀ i, IsKleeneLattice (π i)] : IsKleeneLattice (∀ i, π i) :=
-  ⟨fun f g i ↦ IsKleeneLattice.inf_compl_le_sup_compl (f i) (g i)⟩
+@[simp] protected theorem compl_top : (⊤ : α)ᶜ = ⊥ := (complOrderIso α).map_top
+
+@[simp] protected theorem compl_eq_top : aᶜ = ⊤ ↔ a = ⊥ := by
+  rw [InvolutiveCompl.compl_eq_comm, InvolutiveCompl.compl_top, eq_comm]
+
+@[simp] protected theorem compl_eq_bot : aᶜ = ⊥ ↔ a = ⊤ := by
+  rw [InvolutiveCompl.compl_eq_comm, InvolutiveCompl.compl_bot, eq_comm]
+
+end BoundedOrder
+
+end InvolutiveCompl
+
+/-- The complement of a Boolean algebra is involutive and reverses the order. -/
+instance (priority := 100) BooleanAlgebra.toInvolutiveCompl [BooleanAlgebra α] :
+    InvolutiveCompl α where
+  compl_compl := compl_compl
+  compl_le_compl h := compl_le_compl h
+
+/-!
+### Products and functions
+
+A pair is complemented in each coordinate and a function at each argument, so products and function
+spaces have an involutive complement when their factors do.
+-/
+
+instance [LE α] [LE β] [InvolutiveCompl α] [InvolutiveCompl β] : InvolutiveCompl (α × β) where
+  compl_compl p := Prod.ext (InvolutiveCompl.compl_compl p.1) (InvolutiveCompl.compl_compl p.2)
+  compl_le_compl h := ⟨InvolutiveCompl.compl_le_compl h.1, InvolutiveCompl.compl_le_compl h.2⟩
+
+instance {ι : Type*} {π : ι → Type*} [∀ i, LE (π i)] [∀ i, InvolutiveCompl (π i)] :
+    InvolutiveCompl (∀ i, π i) where
+  compl_compl f := funext fun i ↦ InvolutiveCompl.compl_compl (f i)
+  compl_le_compl h i := InvolutiveCompl.compl_le_compl (h i)

@@ -7,7 +7,7 @@ module
 
 public import Linglib.Logic.Bilattice.Involution
 public import Linglib.Core.Order.DeMorganAlgebra.Kalman
-public import Linglib.Core.Order.InvolutiveCompl
+public import Linglib.Core.Order.DeMorganAlgebra.Basic
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.CompleteLattice.Basic
 

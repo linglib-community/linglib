@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.BoundedOrder.Lattice
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Order.DeMorganAlgebra.Basic
+public import Linglib.Core.Order.DeMorganAlgebra.Kleene
 
 /-!
 # Three-valued truth
