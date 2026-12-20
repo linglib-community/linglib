@@ -8,14 +8,19 @@ public import Linglib.Semantics.Coordinator
 
 A type is conjoinable when it ends in `t`, and its domain is then a complete Boolean algebra,
 pointwise. A coordinator has a denotation at each such type, $\lambda q\,\lambda p.\ c\{p, q\}$,
-which Functional Application composes with its coordinands, and predicate modification [is the
-conjunctive one at a type of predicates](##Coordinator.predicateModification_eval_eq_reading).
+which Functional Application composes with its coordinands, and predicate modification is the
+conjunctive one at a type of predicates.
 
 ## Main definitions
 
 * `Interpreter.Ty.Conjoinable`: the types that end in `t`.
 * `Coordinator.reading`: a coordinator's denotation at a conjoinable type.
 * `Coordinator.readings`: its denotations at every conjoinable type.
+
+## Main results
+
+* `Coordinator.predicateModification_eval_eq_reading`: predicate modification is the conjunctive
+  reading at a type of predicates.
 
 ## References
 
@@ -78,7 +83,8 @@ theorem reading_of_conjunctive {c : Coordinator} (hc : c.role = .conjunctive) {�
   congr 2
   funext q p
   let := Ty.Dom.completeBooleanAlgebra D τ h
-  exact (denote_of_conjunctive hc _).trans sInf_pair
+  rw [denote, hc]
+  exact sInf_pair
 
 /-- A disjunctive coordinator's reading is the join of its coordinands. -/
 theorem reading_of_disjunctive {c : Coordinator} (hc : c.role = .disjunctive) {τ : Ty B}
@@ -88,13 +94,14 @@ theorem reading_of_disjunctive {c : Coordinator} (hc : c.role = .disjunctive) {�
   congr 2
   funext q p
   let := Ty.Dom.completeBooleanAlgebra D τ h
-  exact (denote_of_disjunctive hc _).trans sSup_pair
+  rw [denote, hc]
+  exact sSup_pair
 
 /-- Predicate modification is the conjunctive reading at a type of predicates. -/
 theorem predicateModification_eval_eq_reading {c : Coordinator} (hc : c.role = .conjunctive)
     {a : Ty B} (x y : (a ⇒ .t).Dom D) :
     PredicateModification.eval D .pm x y = (c.reading (D := D) (a ⇒ .t) trivial).2 y x := by
   let := Ty.Dom.completeBooleanAlgebra D (a ⇒ .t) trivial
-  exact ((denote_of_conjunctive hc {x, y}).trans sInf_pair).symm
+  exact ((congrFun (congrArg Role.denote hc) {x, y}).trans sInf_pair).symm
 
 end Coordinator

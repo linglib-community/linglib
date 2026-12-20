@@ -3,13 +3,22 @@ module
 public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
-# Complete lattice homomorphisms between powersets
+# Complete lattice homomorphisms
+
+This file supplements `Mathlib.Order.Hom.CompleteLattice` with evaluation at a point of a product
+of complete lattices, as a complete lattice homomorphism, and with the classification of the
+complete lattice homomorphisms between powersets.
 
 Mathlib packages the preimage map of a function `f : α → β` as a complete lattice homomorphism
 `CompleteLatticeHom.setPreimage f : CompleteLatticeHom (Set β) (Set α)`. This file proves that
 every complete lattice homomorphism `Set β → Set α` arises this way from exactly one function.
 Such a homomorphism sends each point `a : α` into the image of exactly one singleton `{b}`, and
 the function is `a ↦ b`.
+
+## Main definitions
+
+* `Pi.evalCompleteLatticeHom`: evaluation of a function at a point as a complete lattice
+  homomorphism.
 
 ## Main results
 
@@ -22,6 +31,25 @@ the function is `a ↦ b`.
 -/
 
 public section
+
+namespace Pi
+
+variable {ι : Type*} {α : ι → Type*} [∀ i, CompleteLattice (α i)]
+
+/-- Evaluation as a complete lattice homomorphism. -/
+@[expose] def evalCompleteLatticeHom (i : ι) : CompleteLatticeHom (∀ i, α i) (α i) where
+  toFun := Function.eval i
+  map_sInf' _ := sInf_apply_eq_sInf_image
+  map_sSup' _ := sSup_apply_eq_sSup_image
+
+@[simp, norm_cast]
+lemma coe_evalCompleteLatticeHom (i : ι) :
+    ⇑(evalCompleteLatticeHom (α := α) i) = Function.eval i := rfl
+
+lemma evalCompleteLatticeHom_apply (i : ι) (f : ∀ i, α i) : evalCompleteLatticeHom i f = f i :=
+  rfl
+
+end Pi
 
 namespace CompleteLatticeHom
 

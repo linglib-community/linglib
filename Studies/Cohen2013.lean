@@ -311,13 +311,11 @@ theorem readings_neededAndBought :
     rcases hb with rfl | rfl <;> cases m₁ <;> cases m₂
     cases m₃
     cases m₄
-    simp [Coordinator.reading, Coordinator.denote_of_conjunctive (c := English.Coordination.and_)
-      rfl]
+    simp [Coordinator.reading, Coordinator.denote, English.Coordination.and_]
   · rintro rfl
     refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl,
       _, .fa, rfl⟩, _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
-    simp [Coordinator.reading, Coordinator.denote_of_conjunctive (c := English.Coordination.and_)
-      rfl]
+    simp [Coordinator.reading, Coordinator.denote, English.Coordination.and_]
 
 /-- *John needed but didn't buy a new coat* has only the reading with negation over the lifted
 verb. -/
@@ -334,14 +332,12 @@ theorem readings_neededButDidntBuy :
     rcases hb with rfl | rfl <;> cases m₁ <;> cases m₂ <;> cases m₃
     cases m₄
     cases m₅
-    simp [Coordinator.reading, Coordinator.denote_of_adversative (c := English.Coordination.but_)
-      rfl]
+    simp [Coordinator.reading, Coordinator.denote, English.Coordination.but_]
   · rintro rfl
     refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _,
       ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl, _, .fa, rfl⟩, _, .fa, rfl⟩,
       _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
-    simp [Coordinator.reading, Coordinator.denote_of_adversative (c := English.Coordination.but_)
-      rfl]
+    simp [Coordinator.reading, Coordinator.denote, English.Coordination.but_]
 
 
 -- (25)
