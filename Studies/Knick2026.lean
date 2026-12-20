@@ -92,7 +92,7 @@ def nonPast : IntervalAlgebra := ofPred (·.fstFst ≠ .lt)
 
 -- (20a) in the paper's words: no part of the reference time precedes the utterance time
 theorem relation_mem_nonPast_iff : relation t u ∈ nonPast ↔ ∀ j ≤ t, ¬ j.Precedes u := by
-  rw [relation_mem_nonPast, NonemptyInterval.forall_le_not_precedes_iff]
+  rw [relation_mem_nonPast, NonemptyInterval.forall_le_not_precedes_left_iff]
 
 -- the non-past is the nonfuture tense of [matthewson-2006] on reversed time
 theorem relation_mem_nonPast_iff_dual :

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.List.OfFn
-public import Linglib.Core.Order.IntervalOrder.Basic
+public import Linglib.Core.Order.Interval.Precedes
 public import Linglib.Syntax.CCG.Semantics
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.CCG.Invariant

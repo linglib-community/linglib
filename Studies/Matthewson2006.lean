@@ -80,7 +80,7 @@ theorem mem_TENSE {t : NonemptyInterval T} :
 -- (13) in the paper's words
 theorem TENSE_dom_iff :
     (TENSE (W := W) i g w).Dom ↔ ∀ k ≤ g i, ¬ (g 0).Precedes k := by
-  simp [NonemptyInterval.forall_le_not_precedes_iff']
+  simp [NonemptyInterval.forall_le_not_precedes_right_iff]
 
 -- (15)
 theorem exists_mem_TENSE_perfective : (∃ t ∈ TENSE i g w, perfective τ (P w) t) ↔

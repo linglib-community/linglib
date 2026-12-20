@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.IntervalOrder.Basic
+public import Linglib.Core.Order.Interval.Precedes
 public import Linglib.Core.Order.Interval.Fintype
 public import Mathlib.Order.CountableDenseLinearOrder
 public import Mathlib.Data.Fin.VecNotation
