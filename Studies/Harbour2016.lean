@@ -385,8 +385,7 @@ example : ∅ ∈ English.Pronouns.this_.denote (fun _ _ ↦ Set.univ) 0 (ctx.ne
   · rw [SpeechAct.Context.image_near]
     exact ⟨{0}, by simp [participantSets_this,
       Person.participants_mem_participantSets_first, ctx], trivial⟩
-  · exact (mem_iota (s := {x : Finset (Fin 2) | True ∧ x = g₀ 0})).2
-      ⟨⟨trivial, rfl⟩, fun _ hx ↦ hx.2⟩
+  · exact Definite.mem_anaphoric.2 ⟨trivial, rfl⟩
 
 /-- With no vicinities, even a demonstrative without a deictic contrast denotes nothing. -/
 example (dem : DemonstrativePronoun) :

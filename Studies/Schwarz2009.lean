@@ -125,7 +125,7 @@ theorem relational_dom : (relational R d g s).Dom ↔ ∃! x, x ∈ R (g d) s :=
 noun's property. -/
 theorem anaphoric_eq_relational (P : S → Set E) (d : ℕ) :
     anaphoric (fun _ ↦ P) d = relational (fun y s ↦ P s ∩ {y}) d :=
-  rfl
+  anaphoric_eq_unique_inter _ d
 
 /-- The relational strong article is the possessive with the antecedent as possessor. -/
 theorem relational_eq_possessive (R : E → S → Set E) (d : ℕ) :
@@ -136,7 +136,7 @@ theorem relational_eq_possessive (R : E → S → Set E) (d : ℕ) :
 /-- The anaphoric strong article is a variable restricted to the noun's property. -/
 theorem anaphoric_eq_var (P : (ℕ → E) → S → Set E) (d : ℕ) (g : ℕ → E) (s : S) :
     anaphoric P d g s = var d (P g s) g s :=
-  Part.ext fun _ ↦ mem_anaphoric.trans <| (and_congr_right fun _ ↦ eq_comm).trans mem_var.symm
+  rfl
 
 end Strong
 
@@ -166,7 +166,8 @@ theorem atIndex_of_eq_none (h : g d = Part.none) : atIndex D d g s = Part.none :
 theorem atIndex_some_eq_anaphoric (P : S → Set E) (d : ℕ) (g : ℕ → E) (s : S) :
     atIndex (fun y s ↦ iota (P s ∩ {y})) d (fun i ↦ Part.some (g i)) s =
       anaphoric (fun _ ↦ P) d g s :=
-  atIndex_of_eq_some rfl
+  (atIndex_of_eq_some (b := g d) rfl).trans
+    (congrFun₂ (anaphoric_eq_unique_inter (fun _ ↦ P) d) g s).symm
 
 end Index
 

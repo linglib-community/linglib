@@ -90,7 +90,7 @@ noncomputable def restricted (R : Ctx → W → Set E) (Q : Ctx → Set E) : Def
 -- (26d), (36b)
 theorem restricted_index (R : (ι → E) → W → Set E) (d : ι) :
     restricted R (fun g ↦ {g d}) = Definite.anaphoric R d :=
-  rfl
+  (Definite.anaphoric_eq_unique_inter R d).symm
 
 -- (36), (38d)
 theorem mem_restricted_singleton {q : Ctx → E} :

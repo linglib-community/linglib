@@ -13,7 +13,8 @@ identity function that narrows where it denotes, and the kinds of definite diffe
 individual is chosen, as Büring argues. Predicating a scope of a definite gives
 [a trivalent proposition](##Definite.toTrivalent), undefined where the definite denotes nothing.
 A [variable restricted to a domain](##Definite.var) denotes the assignment's value at its index
-where that value lies in the domain. A character is the definite that denotes everywhere, and it
+where that value lies in the domain, and the [anaphoric definite](##Definite.anaphoric) is the
+variable whose domain is a restrictor at the context and the world. A character is the definite that denotes everywhere, and it
 is directly referential exactly when [that definite is rigid at every
 context](##Character.isDirectlyReferential_iff).
 
@@ -94,6 +95,29 @@ theorem var_toTrivalent_eq_undefined_iff :
 theorem var_toTrivalent_eq_true_iff :
     (var i D).toTrivalent scope g w = .true ↔ g i ∈ D ∧ scope (g i) w := by
   simp
+
+variable {R : (ι → E) → W → Set E} {d : ι}
+
+/-- The anaphoric definite at the index `d` denotes the value `g d` of the index where the
+restrictor holds of it at the assignment and the world: the variable `d` restricted to
+`R g w`. -/
+def anaphoric (R : (ι → E) → W → Set E) (d : ι) : Definite (ι → E) W E :=
+  fun g w ↦ var d (R g w) g w
+
+theorem anaphoric_apply : anaphoric R d g w = var d (R g w) g w := rfl
+
+/-- The anaphoric definite denotes `e` iff `e` is its antecedent and the restrictor holds of the
+antecedent at the world, so the index selects and the world only decides definedness. -/
+@[simp] theorem mem_anaphoric : e ∈ anaphoric R d g w ↔ g d ∈ R g w ∧ e = g d :=
+  mem_var.trans <| and_congr_right fun _ ↦ eq_comm
+
+theorem anaphoric_dom : (anaphoric R d g w).Dom ↔ g d ∈ R g w := Iff.rfl
+
+/-- Wherever the anaphoric definite is defined its referent is the antecedent, so the referent
+does not covary with the world. -/
+theorem anaphoric_rigid {w' : W} {e' : E} (h : e ∈ anaphoric R d g w)
+    (h' : e' ∈ anaphoric R d g w') : e = e' :=
+  (mem_anaphoric.1 h).2.trans (mem_anaphoric.1 h').2.symm
 
 end Var
 

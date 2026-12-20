@@ -11,13 +11,15 @@ public import Linglib.Semantics.Presupposition.Strawson
 # Definite descriptions
 
 A definite description denotes the only member of a set of individuals fixed by its restrictor,
-a context and a situation. For a restrictor `R : Ctx → W → Set E` we define four descriptions,
+a context and a situation. For a restrictor `R : Ctx → W → Set E` we define three descriptions,
 each `iota` of a set built from `R c s`:
 
 * the uniqueness definite, `iota (R c s)`;
 * the maximal definite on individuals ordered by part-of, `iota {x | IsGreatest (R c s) x}`;
-* the anaphoric definite at an index `d` of an assignment `g`, `iota (R g s ∩ {g d})`;
 * the possessive, `iota` of the members of `R c s` that the possessor stands in a relation to.
+
+The anaphoric definite at an index `d` of an assignment `g`, the variable `d` restricted to
+`R g s`, is the fourth: it is `iota (R g s ∩ {g d})`.
 
 The uniqueness definite is the weak article of Schwarz and the covert iota of a bare noun, and the
 anaphoric definite is his strong article. The index of the anaphoric definite selects its referent
@@ -36,15 +38,14 @@ Strawson upward entailing.
 
 ## Main definitions
 
-* `Definite.unique`, `Definite.maximal`, `Definite.anaphoric`, `Definite.possessive`: the four
-  descriptions.
+* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the three descriptions.
 * `Definite.ofStrength`: the description an article of a given strength denotes.
 * `Definite.quantifier`: the quantifier of a definite.
 
 ## Main results
 
-* `Definite.mem_anaphoric`: the anaphoric definite denotes its antecedent, where the restrictor
-  holds of it.
+* `Definite.anaphoric_eq_unique_inter`: the anaphoric definite is the uniqueness definite over
+  the restrictor narrowed to its antecedent.
 * `Definite.maximal_eq_unique_of_isAntichain`: the maximal definite is the uniqueness definite
   where no member of the restrictor is part of another.
 * `Definite.anaphoric_eq_possessive`: the anaphoric definite is the possessive over identity to
@@ -137,30 +138,15 @@ variable {R : (ι → E) → W → Set E} {d : ι} {g : ι → E}
 
 /-- The anaphoric definite is the uniqueness definite over the restrictor narrowed to the value of
 the index `d`, the strong article of [schwarz-2009]. -/
-noncomputable def anaphoric (R : (ι → E) → W → Set E) (d : ι) : Definite (ι → E) W E :=
-  unique fun g s ↦ R g s ∩ {g d}
-
-/-- The anaphoric definite denotes `x` iff `x` is its antecedent and the restrictor holds of the
-antecedent at the situation, so the index selects and the situation only decides definedness. -/
-@[simp] theorem mem_anaphoric : x ∈ anaphoric R d g s ↔ g d ∈ R g s ∧ x = g d :=
-  mem_iota_inter_singleton
-
-/-- The anaphoric definite is defined iff the restrictor holds of its antecedent at the
-situation. -/
-theorem anaphoric_dom : (anaphoric R d g s).Dom ↔ g d ∈ R g s :=
-  iota_inter_singleton_dom
-
-/-- Wherever the anaphoric definite is defined its referent is the antecedent, so the referent
-does not covary with the situation. -/
-theorem anaphoric_rigid {s' : W} {x' : E} (h : x ∈ anaphoric R d g s)
-    (h' : x' ∈ anaphoric R d g s') : x = x' :=
-  (mem_anaphoric.1 h).2.trans (mem_anaphoric.1 h').2.symm
+theorem anaphoric_eq_unique_inter (R : (ι → E) → W → Set E) (d : ι) :
+    anaphoric R d = unique fun g s ↦ R g s ∩ {g d} :=
+  funext₂ fun _ _ ↦ Part.ext fun _ ↦ mem_anaphoric.trans mem_iota_inter_singleton.symm
 
 /-- Where the antecedent is the only satisfier of the restrictor, the anaphoric definite denotes
 as the uniqueness definite. -/
 theorem anaphoric_eq_unique_of_forall_eq (h : ∀ y ∈ R g s, y = g d) :
     anaphoric R d g s = unique R g s :=
-  congrArg iota <| Set.inter_eq_left.2 h
+  (congrFun₂ (anaphoric_eq_unique_inter R d) g s).trans <| congrArg iota <| Set.inter_eq_left.2 h
 
 /-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
 a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
@@ -208,7 +194,8 @@ theorem possessive_dom :
 /-- The anaphoric definite is the possessive whose possessor is the antecedent and whose relation
 is identity, so anaphora is relational anaphora to the referent itself. -/
 theorem anaphoric_eq_possessive (R : (ι → E) → W → Set E) (d : ι) :
-    anaphoric R d = possessive R (fun g _ ↦ g d) fun _ _ y x ↦ x = y := rfl
+    anaphoric R d = possessive R (fun g _ ↦ g d) fun _ _ y x ↦ x = y :=
+  anaphoric_eq_unique_inter R d
 
 end Possessive
 

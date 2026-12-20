@@ -3,7 +3,7 @@ module
 public import Mathlib.Basic.Rel
 public import Linglib.Semantics.Denotation
 public import Linglib.Semantics.Reference.Context.Participants
-public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
 public import Linglib.Syntax.Feature.Person.Deixis
 
