@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Basic.Rel
 public import Linglib.Semantics.Reference.Description
+public import Linglib.Semantics.Possession.Quantifier
 public import Linglib.Semantics.Denotation
 public import Linglib.Semantics.Reference.Strength
 public import Linglib.Semantics.Reference.Definite
@@ -44,6 +45,17 @@ individual one, has no `Definite`.
 open SpeechAct Definite
 open scoped Denotes
 open scoped SetRel
+
+/-- The possessive noun phrase of an individual possessor with the definite article is the
+quantifier of the possessive. -/
+theorem Definite.possNP_individual_the_eq_quantifier_possessive {Ctx W E : Type*}
+    (R : Ctx → W → Set E) (possessor : Ctx → W → E) (rel : Ctx → W → E → E → Prop) (c : Ctx)
+    (s : W) :
+    Possession.PossNP (Quantifier.individual (possessor c s)) Quantifier.Det.the (rel c s)
+        (R c s) = (possessive R possessor rel).quantifier c s :=
+  funext fun _ ↦ propext <| by
+    rw [Possession.possNP_individual_the, Quantifier.Det.the_iff_exists_mem_iota]
+    rfl
 
 variable {E W : Type} (R : (ℕ → E) → W → Set E) (d : ℕ) (possessor : (ℕ → E) → W → E)
   (rel : (ℕ → E) → W → E → E → Prop)

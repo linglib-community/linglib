@@ -3,7 +3,8 @@ module
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Iota
 public import Linglib.Semantics.Reference.Definite
-public import Linglib.Semantics.Possession.Quantifier
+public import Linglib.Semantics.Possession.Relationalizer
+public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Presupposition.Strawson
 
 /-!
@@ -291,16 +292,6 @@ theorem quantifier_injective :
 @[simp] theorem quantifier_unique (R : Ctx → W → Set E) (c : Ctx) (s : W) :
     (unique R).quantifier c s = Det.the (R c s) :=
   (Det.the_eq_ofPart_iota _).symm
-
-/-- The possessive noun phrase of an individual possessor with the definite article is the
-quantifier of the possessive. -/
-theorem possNP_individual_the_eq_quantifier_possessive (R : Ctx → W → Set E)
-    (possessor : Ctx → W → E) (rel : Ctx → W → E → E → Prop) (c : Ctx) (s : W) :
-    Possession.PossNP (individual (possessor c s)) Det.the (rel c s) (R c s) =
-      (possessive R possessor rel).quantifier c s :=
-  funext fun _ ↦ propext <| by
-    rw [Possession.possNP_individual_the, Det.the_iff_exists_mem_iota]
-    rfl
 
 end Quantifier
 
