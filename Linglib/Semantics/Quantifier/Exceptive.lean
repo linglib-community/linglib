@@ -19,6 +19,8 @@ exceptive and of the *but*-phrase.
   is `A \ B`.
 * `Quantifier.Exceptive.restrictive_singleton_iff_minimal`: subtracting a singleton is restrictive
   if and only if the singleton is a minimal set whose subtraction makes the quantification true.
+* `Quantifier.Exceptive.exh_singleton_subtraction_empty`: the exhaustification of the subtraction
+  of `C` against the unsubtracted quantification holds where the subtraction is restrictive.
 * `Quantifier.Exceptive.mem_exh_range_subtraction_iff`: the exhaustification of the subtraction of
   `C` against all subtractions holds where `C` is the exception set.
 * `Quantifier.Exceptive.mem_exh_image_Iio_subtraction_iff`: its exhaustification against the
@@ -76,6 +78,12 @@ theorem not_of_restrictorMonotone (hQ : RestrictorMonotone Q) : ¬ Restrictive Q
 theorem mono (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α}
     (hC : C ≤ C') : Restrictive Q A C' B :=
   ⟨hQ B (sdiff_le_sdiff_left hC) h.apply_sdiff, h.not_apply⟩
+
+/-- Under a left-downward-monotone determiner, a subtraction that verifies the quantification
+where another subtraction falsifies it is restrictive. -/
+theorem of_not_apply_sdiff (hQ : RestrictorAntitone Q) {S : Set α} (h : Q (A \ C) B)
+    (hS : ¬ Q (A \ S) B) : Restrictive Q A C B :=
+  ⟨h, fun hA ↦ hS (hQ B sdiff_le hA)⟩
 
 theorem inter_nonempty (hQ : Q.Intersective) (h : Restrictive Q A C B) : (A ∩ B ∩ C).Nonempty :=
   Set.not_disjoint_iff_nonempty_inter.1 fun hd ↦
@@ -192,6 +200,13 @@ theorem subtraction_mono (hQ : RestrictorAntitone Q) : Monotone (subtraction Q A
 
 theorem subtraction_anti (hQ : RestrictorMonotone Q) : Antitone (subtraction Q A B) :=
   fun _ _ h w ↦ hQ (B w) (sdiff_le_sdiff_left h)
+
+/-- Against the unsubtracted quantification, which it does not entail, the subtraction of `C` is
+exhaustified where it is restrictive. -/
+theorem exh_singleton_subtraction_empty (h : ¬ subtraction Q A B C ⊆ subtraction Q A B ∅) :
+    exh {subtraction Q A B ∅} (subtraction Q A B C) = {w | Restrictive Q (A w) C (B w)} := by
+  rw [exh_singleton_of_not_subset h, subtraction_empty]
+  exact Set.ext fun w ↦ (restrictive_iff ..).symm
 
 /-- Against the subtractions of its proper parts, none of which it entails, the subtraction of
 `C` is exhaustified exactly where `C` is a minimal set whose subtraction verifies the
