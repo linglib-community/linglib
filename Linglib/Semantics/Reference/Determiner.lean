@@ -70,7 +70,7 @@ noncomputable instance : Denotes Article
 /-- A possessive determiner denotes the possessive description, under which *my cat* is the unique
 cat to which the possessor stands in `rel`. Its only presupposition is the definite's. For
 quantified possessors see `Possession.PossNP`, which agrees with this description at an individual
-possessor (`Definite.possNP_iff_exists_mem_possessive`). -/
+possessor (`Definite.possNP_individual_the_eq_quantifier_possessive`). -/
 noncomputable def _root_.PossessiveDeterminer.denote (_p : PossessiveDeterminer) :
     Definite (ℕ → E) W E :=
   possessive R possessor rel

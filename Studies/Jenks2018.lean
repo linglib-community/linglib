@@ -95,8 +95,7 @@ theorem restricted_index (R : (ι → E) → W → Set E) (d : ι) :
 -- (36), (38d)
 theorem mem_restricted_singleton {q : Ctx → E} :
     x ∈ restricted R (fun c ↦ {q c}) c s ↔ q c ∈ R c s ∧ x = q c :=
-  (Set.Subsingleton.mem_iota (s := R c s ∩ {q c}) fun _ ha _ hb ↦ ha.2.trans hb.2.symm).trans
-    ⟨fun ⟨h, hx⟩ ↦ ⟨hx ▸ h, hx⟩, fun ⟨h, hx⟩ ↦ ⟨hx ▸ h, hx⟩⟩
+  mem_iota_inter_singleton
 
 -- (29)
 theorem unique_role (f : W → E) : Definite.unique (fun _ s ↦ {f s}) c s = Part.some (f s) :=

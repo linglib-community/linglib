@@ -82,6 +82,11 @@ theorem mem_iota_inter_insert {t : Set E} (he : e ∉ t) :
 @[simp] theorem iota_singleton (j : E) : iota {j} = Part.some j :=
   Part.eq_some_iff.2 (mem_iota_iff_eq_singleton.2 rfl)
 
+/-- Where a set and a larger one each have one member, it is the same one. -/
+theorem eq_of_mem_iota_of_subset {t : Set E} {e' : E} (h : s ⊆ t) (he : e ∈ iota s)
+    (he' : e' ∈ iota t) : e = e' :=
+  (mem_iota.1 he').2 e (h (mem_iota.1 he).1)
+
 theorem iota_eq_none_iff : iota s = Part.none ↔ ¬ ∃! x, x ∈ s := Part.eq_none_iff'
 
 theorem iota_eq_none_of_ne {e' : E} (he : e ∈ s) (he' : e' ∈ s) (hne : e ≠ e') :
@@ -98,6 +103,14 @@ theorem Set.Subsingleton.mem_iota (h : s.Subsingleton) : e ∈ iota s ↔ e ∈ 
 theorem Set.Subsingleton.iota_dom (h : s.Subsingleton) : (iota s).Dom ↔ s.Nonempty :=
   _root_.iota_dom.trans
     ⟨fun ⟨x, hx, _⟩ ↦ ⟨x, hx⟩, fun ⟨x, hx⟩ ↦ ⟨x, hx, fun _ hy ↦ h hy hx⟩⟩
+
+/-- The only member of `s` that is `a` is `a`, where `a` is in `s`. -/
+@[simp] theorem mem_iota_inter_singleton {a : E} : e ∈ iota (s ∩ {a}) ↔ a ∈ s ∧ e = a :=
+  (Set.Subsingleton.mem_iota (s := s ∩ {a}) fun _ ha _ hb ↦ ha.2.trans hb.2.symm).trans
+    ⟨fun ⟨h, he⟩ ↦ ⟨he ▸ h, he⟩, fun ⟨h, he⟩ ↦ ⟨he ▸ h, he⟩⟩
+
+theorem iota_inter_singleton_dom {a : E} : (iota (s ∩ {a})).Dom ↔ a ∈ s :=
+  Part.dom_iff_mem.trans <| by simp only [mem_iota_inter_singleton, exists_eq_right]
 
 theorem iota_dom_iff_nonempty_and_subsingleton : (iota s).Dom ↔ s.Nonempty ∧ s.Subsingleton :=
   ⟨fun ⟨x, hx, hu⟩ ↦ ⟨⟨x, hx⟩, fun a ha b hb ↦ (hu a ha).trans (hu b hb).symm⟩,
