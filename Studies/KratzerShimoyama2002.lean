@@ -76,16 +76,13 @@ theorem seq_singleton (f : E → W → Prop) (A : Set E) : Set.seq {f} A = f '' 
   ext p; simp [Set.mem_seq_iff]
 
 /-- `opExists A` is existential closure, the single proposition true where some alternative is. -/
-def opExists (A : Set (W → Prop)) : Set (W → Prop) := {fun w ↦ ∃ p ∈ A, p w}
+def opExists (A : Set (W → Prop)) : Set (W → Prop) := {sSup A}
 
 /-- `opForall A` is universal closure, the single proposition true where every alternative is. -/
-def opForall (A : Set (W → Prop)) : Set (W → Prop) := {fun w ↦ ∀ p ∈ A, p w}
+def opForall (A : Set (W → Prop)) : Set (W → Prop) := {sInf A}
 
 /-- `opNeg A` is negative closure, the single proposition true where no alternative is. -/
-def opNeg (A : Set (W → Prop)) : Set (W → Prop) := {fun w ↦ ∀ p ∈ A, ¬ p w}
-
-theorem opNeg_eq (A : Set (W → Prop)) : opNeg A = {fun w ↦ ¬ ∃ p ∈ A, p w} := by
-  simp [opNeg, not_exists]
+def opNeg (A : Set (W → Prop)) : Set (W → Prop) := {(sSup A)ᶜ}
 
 theorem opExists_singleton (p : W → Prop) : opExists {p} = {p} := by simp [opExists]
 
@@ -101,11 +98,11 @@ theorem opExists_opForall (A : Set (W → Prop)) : opExists (opForall A) = opFor
 -- §2
 theorem opExists_image (P : E → W → Prop) (A : Set E) :
     opExists (P '' A) = {fun w ↦ ∃ x ∈ A, P x w} := by
-  simp [opExists]
+  rw [opExists, sSup_image]; congr 1; funext w; simp
 
 theorem opForall_image (P : E → W → Prop) (A : Set E) :
     opForall (P '' A) = {fun w ↦ ∀ x ∈ A, P x w} := by
-  simp [opForall]
+  rw [opForall, sInf_image]; congr 1; funext w; simp
 
 end Composition
 

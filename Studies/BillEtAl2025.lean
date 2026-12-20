@@ -322,8 +322,8 @@ sentence types have the same truth conditions whichever structure an account giv
 theorem denote_eq_every {j : Coordinator} (hj : j.role = .conjunctive) (a b : α)
     (t : Structure) : t.denote j a b = Det.every {a, b} := by
   cases t <;>
-    simp only [denote, individual_eq_every, Coordinator.denote_of_conjunctive hj, sInf_pair,
-      ← Det.every_union, Set.singleton_union]
+    simp only [denote, individual_eq_every, Coordinator.denote, hj,
+      Coordinator.Role.denote_conjunctive, sInf_pair, ← Det.every_union, Set.singleton_union]
 
 end Structure
 

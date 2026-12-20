@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Global
-public import Linglib.Semantics.Coordinator
+public import Linglib.Semantics.Coordination.Basic
 public import Linglib.Data.Examples.MitrovicSauerland2016
 public import Linglib.Languages.English.Coordination
 public import Linglib.Languages.English.FocusParticles
@@ -69,13 +69,19 @@ theorem conjunction_eq {j : Coordinator} (hj : j.role = .conjunctive) (a b : α)
     j.denote {Det.every {a}, Det.every {b}} =
       Quantifier.individual a ⊓ Quantifier.individual b := by
   rw [← Quantifier.individual_eq_every, ← Quantifier.individual_eq_every,
-    Coordinator.denote_of_conjunctive hj, sInf_pair]
+    Coordinator.denote, hj, Coordinator.Role.denote_conjunctive, sInf_pair]
 
 /-- The conjunction holds of a predicate that holds of each conjunct, so it has no collective
 reading, (14). -/
 theorem conjunction_apply {j : Coordinator} (hj : j.role = .conjunctive) (a b : α)
     (P : Set α) : j.denote {Det.every {a}, Det.every {b}} P ↔ a ∈ P ∧ b ∈ P := by
   rw [conjunction_eq hj]; rfl
+
+-- J′ on the characteristic properties of two individuals, without μ, is empty unless they are one
+theorem conjunction_singleton_eq_empty_iff {j : Coordinator} (hj : j.role = .conjunctive)
+    {a b : α} : j.denote ({{a}, {b}} : Set (Set α)) = ∅ ↔ a ≠ b := by
+  rw [Coordinator.denote, hj, Coordinator.Role.denote_conjunctive, sInf_pair,
+    Set.singleton_inter_eq_empty, Set.mem_singleton_iff]
 
 end Semantics
 
