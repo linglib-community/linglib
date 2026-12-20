@@ -29,7 +29,7 @@ carrying the involution to the swap.
 ## Main definitions
 
 * `Kalman L`: the pairs of `L × Lᵒᵈ` with disjoint coordinates, with its `DistribLattice`,
-  `BoundedOrder`, `InvolutiveCompl` and `IsKleene` instances.
+  `BoundedOrder`, `InvolutiveCompl` and `IsKleeneLattice` instances.
 * `Kalman.map`: the construction on bounded lattice homomorphisms.
 * `Kalman.ofCenter`: the lattice homomorphism `x ↦ (x ⊔ c, xᶜ ⊔ c)` from a Kleene lattice with
   center `c` to Kalman's construction over `Set.Ici c`.
@@ -173,7 +173,7 @@ instance : DistribLattice (Kalman L) :=
 
 /-- The disjoint pairs satisfy the Kleene law, so they form a normal i-lattice in the sense of
 [kalman-1958] §3. -/
-instance : IsKleene (Kalman L) :=
+instance : IsKleeneLattice (Kalman L) :=
   ⟨fun x y ↦ ⟨x.2.le_bot.trans bot_le, y.2.symm.le_bot.trans bot_le⟩⟩
 
 end DistribLattice
@@ -214,14 +214,14 @@ end Map
 
 section Center
 
-variable {K : Type*} [DistribLattice K] [InvolutiveCompl K] [IsKleene K] {c : K}
+variable {K : Type*} [DistribLattice K] [InvolutiveCompl K] [IsKleeneLattice K] {c : K}
 
 /-- A Kleene lattice with center `c` maps to Kalman's construction over the elements above `c` by
 `x ↦ (x ⊔ c, xᶜ ⊔ c)`, the positive and negative parts of `x` in [kalman-1958] §3. -/
 def ofCenter (hc : cᶜ = c) : LatticeHom K (Kalman (Set.Ici c)) where
   toFun x := mk ⟨x ⊔ c, le_sup_right⟩ ⟨xᶜ ⊔ c, le_sup_right⟩ <| disjoint_iff.2 <| Subtype.ext <| by
     rw [Set.Ici.coe_inf, Set.Ici.coe_bot, ← sup_inf_right, sup_eq_right]
-    simpa [hc] using IsKleene.inf_compl_le_sup_compl x c
+    simpa [hc] using IsKleeneLattice.inf_compl_le_sup_compl x c
   map_sup' x y := ext (Subtype.ext (sup_sup_distrib_right x y c)) <| Subtype.ext <| by
     simp [InvolutiveCompl.compl_sup, sup_inf_right]
   map_inf' x y := ext (Subtype.ext (sup_inf_right x y c)) <| Subtype.ext <| by
