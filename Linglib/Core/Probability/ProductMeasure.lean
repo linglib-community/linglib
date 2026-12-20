@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Constructions.Projective
 public import Mathlib.MeasureTheory.Group.Action
 public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.ProductMeasure
 
 /-!
@@ -21,8 +22,6 @@ along an injective map, so under permuting the coordinates, and it depends measu
 
 ## Main results
 
-* `MeasureTheory.Measure.infinitePi_map_comp`: reindexing a product measure along an injective
-  map of the indices gives the product of the reindexed factors.
 * `MeasureTheory.Measure.infinitePi.smulInvariantMeasure_domMulAct`: invariance under a group
   acting on the index type.
 * `MeasureTheory.Measure.pi.smulInvariantMeasure_domMulAct`: the same for a finite product.
@@ -43,18 +42,6 @@ public section
 
 namespace MeasureTheory
 
-/-- Reindexing an infinite product measure along an injective map of the indices gives the product
-of the reindexed factors. -/
-theorem Measure.infinitePi_map_comp {ι ι' : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
-    (μ : ∀ i, Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)] {f : ι' → ι} (hf : f.Injective) :
-    (Measure.infinitePi μ).map (fun x i' ↦ x (f i')) = Measure.infinitePi fun i' ↦ μ (f i') := by
-  let e := Equiv.ofInjective f hf
-  let g := MeasurableEquiv.piCongrLeft (fun i : Set.range f ↦ X i) e
-  have h : (fun (x : ∀ i, X i) i' ↦ x (f i')) = g.symm ∘ (Set.range f).domRestrict := rfl
-  rw [h, ← Measure.map_map g.symm.measurable (by fun_prop), Measure.infinitePi_map_restrict']
-  exact (g.map_apply_eq_iff_map_symm_apply_eq.1
-    (Measure.infinitePi_map_piCongrLeft (fun i : Set.range f ↦ μ i) e)).symm
-
 /-- An infinite product of copies of one probability measure is invariant under a group acting on
 the indices, so under permuting the coordinates. -/
 @[to_additive /-- An infinite product of copies of one probability measure is invariant under an
@@ -64,7 +51,7 @@ instance Measure.infinitePi.smulInvariantMeasure_domMulAct {G ι E : Type*} [Gro
     SMulInvariantMeasure Gᵈᵐᵃ (ι → E) (Measure.infinitePi fun _ : ι ↦ ν) where
   measure_preimage_smul c s hs := by
     rw [← Measure.map_apply (measurable_const_smul c) hs]
-    exact congrArg (· s) (Measure.infinitePi_map_comp (fun _ : ι ↦ ν)
+    exact congrArg (· s) (Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ι ↦ ν)
       (MulAction.injective (DomMulAct.mk.symm c)))
 
 /-- A finite product of copies of one probability measure is invariant under a group acting on

@@ -519,7 +519,7 @@ extension exactly when the degree of `a` is strictly above the degree of `b`. -/
 theorem exists_mem_notMem_iff_degree_ssubset (hc : IsChain (· ⊆ ·) (Set.range (d.degree S))) :
     (∃ X ∈ S, a ∈ d X ∧ b ∉ d X) ↔ d.degree S b ⊂ d.degree S a :=
   not_degree_subset_degree_iff.symm.trans
-    (hc.not_subset_iff_ssubset (Set.mem_range_self a) (Set.mem_range_self b))
+    (hc.not_le (Set.mem_range_self a) (Set.mem_range_self b))
 
 /-- On a gapless delineation under the consistency constraint, the ordering within a class is
 proper inclusion of the degrees on its subclasses, the comparative of degree semantics. -/
