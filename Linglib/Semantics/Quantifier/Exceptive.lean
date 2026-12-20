@@ -1,8 +1,9 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Basic
-public import Linglib.Semantics.Quantifier.Counting
+public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Conservative
 public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Minimal
 
 /-!
 # Exceptive quantifiers
@@ -21,8 +22,6 @@ exceptive and of the *but*-phrase.
   only if the restrictors of which it holds at a scope are closed under arbitrary unions.
 * `Quantifier.Exceptive.restrictive_singleton_iff_minimal`: subtracting a singleton is restrictive
   if and only if the singleton is a minimal set whose subtraction makes the quantification true.
-* `Quantifier.Exceptive.exh_singleton_subtraction_empty`: the exhaustification of the subtraction
-  of `C` against the unsubtracted quantification holds where the subtraction is restrictive.
 
 ## Implementation notes
 
@@ -32,9 +31,8 @@ disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is defin
 condition is equivalent to the definition only for an exception set within the restrictor, which
 the definition entails and the formulation does not.
 
-`Exhaustification.exh` denies the alternatives its prejacent does not entail, so under a
-left-upward-monotone determiner, where every smaller subtraction is entailed, exhaustification
-against the smaller subtractions changes nothing while `Restrictive` is contradictory.
+Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one,
+and `Restrictive` is contradictory.
 
 ## References
 
@@ -223,11 +221,9 @@ theorem minimal_every_iff :
 theorem minimal_no_iff : Minimal (fun S ↦ no (A \ S) B) C ↔ IsExceptionSet no A C B :=
   (isExceptionSet_no A B).minimal_iff.trans (eq_comm.trans isExceptionSet_no_iff.symm)
 
-/-! ### Subtraction as a proposition and its exhaustification -/
+/-! ### Subtraction as a proposition -/
 
 section Subtraction
-
-open Exhaustification
 
 variable {W : Type*} {A B : W → Set α} {w : W}
 
@@ -245,13 +241,6 @@ theorem subtraction_mono (hQ : RestrictorAntitone Q) : Monotone (subtraction Q A
 
 theorem subtraction_anti (hQ : RestrictorMonotone Q) : Antitone (subtraction Q A B) :=
   fun _ _ h w ↦ hQ (B w) (sdiff_le_sdiff_left h)
-
-/-- Against the unsubtracted quantification, which it does not entail, the subtraction of `C` is
-exhaustified where it is restrictive. -/
-theorem exh_singleton_subtraction_empty (h : ¬ subtraction Q A B C ⊆ subtraction Q A B ∅) :
-    exh {subtraction Q A B ∅} (subtraction Q A B C) = {w | Restrictive Q (A w) C (B w)} := by
-  rw [exh_singleton_of_not_subset h, subtraction_empty]
-  exact Set.ext fun w ↦ (restrictive_iff ..).symm
 
 end Subtraction
 

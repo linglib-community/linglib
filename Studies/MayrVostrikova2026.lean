@@ -1,5 +1,7 @@
 module
 
+public import Linglib.Semantics.Exhaustification.Basic
+public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Exceptive
 public import Linglib.Data.Examples.MayrVostrikova2026
 
@@ -112,7 +114,8 @@ does not entail that, it says that the subtraction is restrictive, the free exce
 theorem besides_singleton (h : ¬ subtraction Q A B {a} ⊆ subtraction Q A B ∅) :
     besides Q A B {a} = {w | Restrictive Q (A w) {a} (B w)} := by
   have hIio : Iio ({a} : Set α) = {∅} := Set.ext fun _ ↦ ssubset_singleton_iff
-  rw [besides, but, hIio, image_singleton, exh_singleton_subtraction_empty h]
+  rw [besides, but, hIio, image_singleton, exh_singleton_of_not_subset h, subtraction_empty]
+  exact Set.ext fun w ↦ (restrictive_iff ..).symm
 
 /-! ### Exception and addition -/
 
