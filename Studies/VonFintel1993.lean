@@ -61,7 +61,12 @@ variable {α : Type*} {Q : Det α} {A C B S T : Set α}
 
 /-! ### Consequences of uniqueness (§1.5, §1.7) -/
 
--- (24)
+-- (14): restrictiveness alone lets more be subtracted
+example (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α} (hC : C ≤ C') :
+    Restrictive Q A C' B :=
+  h.mono hQ hC
+
+-- (24): the exception set does not
 theorem not_isExceptionSet_of_ssubset (h : IsExceptionSet Q A C B) {C' : Set α} (hlt : C ⊂ C') :
     ¬ IsExceptionSet Q A C' B :=
   fun h' ↦ hlt.ne (h.unique h')

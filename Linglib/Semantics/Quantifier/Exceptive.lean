@@ -71,6 +71,9 @@ namespace Restrictive
 theorem not_of_restrictorMonotone (hQ : RestrictorMonotone Q) : ¬ Restrictive Q A C B :=
   fun h ↦ h.not_apply (hQ B sdiff_le h.apply_sdiff)
 
+/-- Under a left-downward-monotone determiner a restrictive subtraction stays restrictive when
+more is subtracted, the inference from *but John* to *but John and Jill* of [von-fintel-1993],
+(14), which the exception set does not license. -/
 theorem mono (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α}
     (hC : C ≤ C') : Restrictive Q A C' B :=
   ⟨hQ B (sdiff_le_sdiff_left hC) h.apply_sdiff, h.not_apply⟩
@@ -101,11 +104,6 @@ theorem unique (h : IsExceptionSet Q A C B) {C' : Set α} (h' : IsExceptionSet Q
 theorem le_restrictor (h : IsExceptionSet Q A C B) : C ≤ A :=
   (le_inf_iff.1 (h.2 (show Q (A \ (C ⊓ A)) B by rw [sdiff_inf_self_right]; exact h.1))).2
 
-/-- Under a left-upward-monotone determiner the only exception set is the empty set. -/
-theorem eq_bot_of_restrictorMonotone (hQ : RestrictorMonotone Q) (h : IsExceptionSet Q A C B) :
-    C = ⊥ :=
-  le_bot_iff.1 (h.2 (show Q (A \ ⊥) B by rw [sdiff_bot]; exact hQ B sdiff_le h.1))
-
 theorem restrictive (h : IsExceptionSet Q A C B) (hC : C ≠ ⊥) : Restrictive Q A C B :=
   ⟨h.1, fun hQA ↦ hC (le_bot_iff.1 (h.2 (show Q (A \ ⊥) B by rwa [sdiff_bot])))⟩
 
@@ -119,7 +117,8 @@ end IsExceptionSet
 /-! ### The three formulations of the uniqueness condition -/
 
 /-- For `C ≤ A`, `C` is the exception set if and only if subtracting it makes the quantification
-true and it is disjoint from every subset of the restrictor at which the quantification is true. -/
+true and it is disjoint from every subset of the restrictor at which the quantification is true,
+the second formulation of [von-fintel-1993], (21). -/
 theorem isExceptionSet_iff_disjoint (hCA : C ≤ A) :
     IsExceptionSet Q A C B ↔ Q (A \ C) B ∧ ∀ D ≤ A, Q D B → Disjoint C D := by
   unfold IsExceptionSet IsLeast
@@ -129,7 +128,8 @@ theorem isExceptionSet_iff_disjoint (hCA : C ≤ A) :
       (sdiff_sdiff_right_self.le.trans inf_le_right)
 
 /-- `C` is the exception set if and only if subtracting it makes the quantification true and it is
-the intersection of the sets whose subtraction does. -/
+the intersection of the sets whose subtraction does, the third formulation of [von-fintel-1993],
+(21). -/
 theorem isExceptionSet_iff_sInf_eq :
     IsExceptionSet Q A C B ↔ Q (A \ C) B ∧ sInf {S | Q (A \ S) B} = C :=
   ⟨fun h ↦ ⟨h.1, h.isGLB.sInf_eq⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2 ▸ fun _ hS ↦ sInf_le hS⟩⟩
