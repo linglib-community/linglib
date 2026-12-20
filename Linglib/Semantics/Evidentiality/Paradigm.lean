@@ -63,7 +63,7 @@ def finpartition (es : List Evidential) (h : WellFormed es) : Finpartition (expr
 
 @[simp] theorem mem_parts_finpartition {h : WellFormed es} {c : Finset Parameter} :
     c ∈ (finpartition es h).parts ↔ c.Nonempty ∧ ∃ e ∈ es, e.covers = c := by
-  simp [finpartition, Finset.nonempty_iff_ne_empty]
+  simp [finpartition]
 
 /-! ### Preferred evidentials -/
 

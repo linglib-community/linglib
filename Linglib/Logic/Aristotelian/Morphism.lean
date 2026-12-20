@@ -468,7 +468,7 @@ types, such as the map sending each model of a logic to its type. -/
 noncomputable def ofSurjective {X T : Type*} [Fintype T] [DecidableEq T] {φ : ι → Finset T}
     (t : X → T) (ht : Function.Surjective t) : BooleanIso φ fun i ↦ t ⁻¹' ↑(φ i) :=
   ofInjective (φ := φ) ((CompleteLatticeHom.setPreimage t).toBoundedLatticeHom.comp
-    (Fintype.finsetOrderIsoSet (α := T) : BoundedLatticeHom (Finset T) (Set T)))
+    (Fintype.finsetOrderIsoSet (α := T)).toBoundedLatticeHom)
     ((Set.preimage_injective.2 ht).comp Finset.coe_injective)
 
 /-- A corner bijection is a Boolean isomorphism when the minterms of the two diagrams, matched
@@ -511,8 +511,7 @@ noncomputable def toSetOfMinterms :
     BooleanIso φ fun i ↦ BooleanSubalgebra.toSetOfMinterms φ (corner φ i) :=
   (ofInjective (φ := corner φ) (closure (Set.range φ)).subtype
     (closure (Set.range φ)).subtype_injective).symm.trans <|
-    ofInjective (φ := corner φ) (BooleanSubalgebra.toSetOfMinterms φ :
-      BoundedLatticeHom (closure (Set.range φ)) (Set (Finpartition.minterms φ).parts))
+    ofInjective (φ := corner φ) (BooleanSubalgebra.toSetOfMinterms φ).toBoundedLatticeHom
       (BooleanSubalgebra.toSetOfMinterms φ).injective
 
 end BooleanIso
