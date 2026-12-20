@@ -10,7 +10,7 @@ public import Linglib.Semantics.Quantifier.Witness
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Composition.Coordination
+public import Linglib.Semantics.Coordination.Conjoinable
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Languages.English.Coordination

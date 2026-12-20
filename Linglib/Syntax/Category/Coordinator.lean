@@ -17,7 +17,7 @@ as *and*, *or*, *but* and *nor*. This file defines its lexical record, the morph
 whether the coordinator is a free word or a bound clitic or affix, and the semantic type, and
 the relation of its form to a comitative marker of the language. What a coordinator denotes, an
 operation on the set of coordinands that its semantic type fixes, is `Coordinator.denote` in
-`Semantics/Coordinator.lean`.
+`Semantics/Coordination/Basic.lean`.
 
 ## Main definitions
 

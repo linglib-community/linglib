@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Composition.Rules
-public import Linglib.Semantics.Coordinator
+public import Linglib.Semantics.Coordination.Basic
 
 /-!
 # Coordinators at the conjoinable types

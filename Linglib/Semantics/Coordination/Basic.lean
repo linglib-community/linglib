@@ -17,7 +17,8 @@ A complete lattice homomorphism sends the coordination of a set to the coordinat
 image. Evaluating a function at an argument is such a homomorphism, so functions are coordinated
 argument by argument, and one operation conjoins truth values, predicates and generalized
 quantifiers. The denotations at the conjoinable types are in
-`Semantics/Composition/Coordination.lean`.
+`Semantics/Coordination/Conjoinable.lean`, and the quantifiers that coordinating individuals
+gives in `Semantics/Coordination/Individual.lean`.
 
 ## Main definitions
 
