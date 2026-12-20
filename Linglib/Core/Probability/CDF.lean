@@ -59,6 +59,10 @@ theorem cdf_map_add_const (c x : ℝ) : cdf (μ.map (· + c)) x = cdf μ (x - c)
   rw [sub_eq_add_neg]
   exact cdf_map_orderIso μ (OrderIso.addRight c) x
 
+theorem cdf_map_mul_add {c : ℝ} (hc : 0 < c) (a x : ℝ) :
+    cdf (μ.map fun y ↦ y * c + a) x = cdf μ ((x - a) / c) :=
+  cdf_map_orderIso μ ((OrderIso.mulRight₀ c hc).trans (OrderIso.addRight a)) x
+
 /-! ### Densities -/
 
 section Density
