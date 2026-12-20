@@ -12,13 +12,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "every student who is not Ann passed, Ann did not pass, and Ann is a student", "judgment": "acceptable"}
+      {"name": "Every student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann didn't pass", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "every"],
-      ["inference", "exception"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -35,13 +33,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "every student who is not Ann passed, Ann did not pass, and Ann is a student", "judgment": "acceptable"}
+      {"name": "Every student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann didn't pass", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "every"],
-      ["inference", "exception"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -58,13 +54,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "every student who is not Ann passed, Ann did not pass, and Ann is a student", "judgment": "acceptable"}
+      {"name": "Every student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann didn't pass", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "every"],
-      ["inference", "exception"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -81,13 +75,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "no student who is not Ann passed, Ann passed, and Ann is a student", "judgment": "acceptable"}
+      {"name": "No student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "no"],
-      ["inference", "addition"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -104,13 +96,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "no student who is not Ann passed, Ann passed, and Ann is a student", "judgment": "acceptable"}
+      {"name": "No student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "no"],
-      ["inference", "addition"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -127,13 +117,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "no student who is not Ann passed, Ann passed, and Ann is a student", "judgment": "acceptable"}
+      {"name": "No student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "no"],
-      ["inference", "addition"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -150,10 +138,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "some"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -170,10 +155,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "at least"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -190,10 +172,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "exactly"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -210,10 +189,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "at most"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -230,10 +206,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "more than"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -250,10 +223,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "some"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -270,10 +240,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "at least"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -290,10 +257,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "exactly"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -310,10 +274,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "at most"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -330,10 +291,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "more than"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -350,13 +308,11 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [
-      {"name": "some student who is not Ann passed, Ann passed, and Ann is a student", "judgment": "acceptable"}
+      {"name": "Some student(s) who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "some"],
-      ["inference", "addition"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -372,12 +328,12 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "at least"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "At least one student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -393,12 +349,12 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "more than"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "More than one student who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -414,12 +370,11 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "exactly"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -435,12 +390,12 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "at most"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "At most two students who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -456,12 +411,12 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "fewer than"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "Fewer than two students who is not Ann passed", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -478,10 +433,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "but"],
-      ["determiner", "which"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -498,10 +450,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [
-      ["exceptive", "except"],
-      ["determiner", "which"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -517,12 +466,12 @@
     "context": "",
     "judgment": "acceptable",
     "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "which"],
-      ["inference", "addition"]
+    "readings": [
+      {"name": "Which student(s) who is not Ann passed?", "judgment": "acceptable"},
+      {"name": "Ann passed", "judgment": "acceptable"},
+      {"name": "Ann is a student", "judgment": "acceptable"}
     ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   },
@@ -541,11 +490,7 @@
     "readings": [
       {"name": "Ann and Bill both did not pass", "judgment": "acceptable"}
     ],
-    "paperFeatures": [
-      ["exceptive", "besides"],
-      ["determiner", "every"],
-      ["inference", "exception"]
-    ],
+    "paperFeatures": [],
     "comment": "",
     "verified": "page-image"
   }
