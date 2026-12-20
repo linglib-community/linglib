@@ -79,21 +79,6 @@ theorem not_isExceptionSet_of_disjoint (h : ¬ Q A B) (hS : Q (A \ S) B) (hT : Q
 
 /-! ### The co-occurrence restrictions (§1.6) -/
 
-/-- A determiner guarantees an exception set when every false quantification has one. -/
-def GuaranteesException (Q : Det α) : Prop :=
-  ∀ A B : Set α, ¬ Q A B → ∃ C, IsExceptionSet Q A C B
-
-theorem guaranteesException_every : GuaranteesException (every : Det α) :=
-  fun A B _ ↦ ⟨A \ B, isExceptionSet_every A B⟩
-
-theorem guaranteesException_no : GuaranteesException (no : Det α) :=
-  fun A B _ ↦ ⟨A ∩ B, isExceptionSet_no A B⟩
-
-theorem not_guaranteesException_some [Nonempty α] : ¬ GuaranteesException (Det.some : Det α) :=
-  fun h ↦
-    let ⟨_, ⟨_, _, hx⟩, _⟩ := h Set.univ ∅ fun ⟨_, _, hx⟩ ↦ hx
-    hx
-
 /-- The five students of (25) are Tom, John, Harry, Bill and Mary in order; only the last two
 attended (`Examples.ex_25a`). -/
 abbrev attended : Set (Fin 5) := {x | 3 ≤ x}

@@ -30,8 +30,8 @@ satisfies the result.
   addition under an intersective determiner, exception under a co-intersective one.
 * `MayrVostrikova2026.but_subset_besides`: under a left-downward-monotone determiner *but* an atom
   entails *besides* the atom.
-* `MayrVostrikova2026.mem_but_every_iff`, `MayrVostrikova2026.but_every_eq_besides`: with *every*,
-  *but* an atom names the least exception set, as *besides* does.
+* `MayrVostrikova2026.but_eq_besides`, `MayrVostrikova2026.mem_but_iff`: under a determiner that
+  also guarantees an exception set the two are equal, and name the least exception set.
 * `MayrVostrikova2026.mem_besidesNumeral_iff`: below a modified numeral, the others number as the
   numeral admits and the scope holds of the atom.
 * `MayrVostrikova2026.but_some_eq_empty`: *some student but Ann* is contradictory.
@@ -165,36 +165,25 @@ theorem but_subset_besides (hQ : RestrictorAntitone Q) (hS : S ∈ F)
   rw [besides_singleton fun h' ↦ h (h'.trans (subtraction_mono hQ (empty_subset S)))]
   exact restrictive_of_mem_but hQ hS h hw
 
-/-- With an alternative it does not entail, *every … but* an atom names the least exception set
-((10), (14), (16)). -/
-theorem mem_but_every_iff (hS : S ∈ F)
-    (h : ¬ subtraction every A B {a} ⊆ subtraction every A B S) :
-    w ∈ but F every A B {a} ↔ IsExceptionSet every (A w) {a} (B w) := by
-  rw [isExceptionSet_every_iff]
-  refine ⟨fun hw ↦ ?_, fun hw ↦ ⟨sdiff_le_comm.1 hw.le, ?_⟩⟩
-  · obtain ⟨hsub, hne⟩ :=
-      restrictive_every_iff.1 (restrictive_of_mem_but restrictorAntitone_every hS h hw)
-    exact (subset_singleton_iff_eq.1 hsub).resolve_left fun e ↦ hne (sdiff_eq_bot_iff.1 e)
-  · rintro _ ⟨T, -, rfl⟩ hT
-    have hT' : A w \ B w ⊆ T := sdiff_le_comm.1 (show A w \ T ≤ B w from hT)
-    exact subtraction_mono restrictorAntitone_every (singleton_subset_iff.2 (hT' (hw.ge rfl)))
+/-- Under a left-downward-monotone determiner that guarantees an exception set, *every*, *no*,
+the two exceptives say the same of an atom ((8)). -/
+theorem but_eq_besides (hQ : RestrictorAntitone Q) (hG : GuaranteesException Q) (hS : S ∈ F)
+    (h : ¬ subtraction Q A B {a} ⊆ subtraction Q A B S) :
+    but F Q A B {a} = besides Q A B {a} := by
+  refine (but_subset_besides hQ hS h).antisymm fun w hw ↦ ?_
+  rw [besides_singleton fun h' ↦ h (h'.trans (subtraction_mono hQ (empty_subset S)))] at hw
+  refine ⟨hw.apply_sdiff, ?_⟩
+  rintro _ ⟨T, -, rfl⟩ hT
+  exact subtraction_mono hQ ((Restrictive.isExceptionSet_singleton hG hw).2 hT)
 
--- (17), (18): *no* is *every* with the scope negated
-theorem mem_but_no_iff (hS : S ∈ F) (h : ¬ subtraction no A B {a} ⊆ subtraction no A B S) :
-    w ∈ but F no A B {a} ↔ IsExceptionSet no (A w) {a} (B w) :=
-  mem_but_every_iff (B := fun w ↦ (B w)ᶜ) hS h
-
--- with *every* the two exceptives say the same of an atom
-theorem but_every_eq_besides (hS : S ∈ F)
-    (h : ¬ subtraction every A B {a} ⊆ subtraction every A B S) :
-    but F every A B {a} = besides every A B {a} :=
-  Set.ext fun _ ↦ (mem_but_every_iff hS h).trans <| .symm <| mem_besides_every_iff fun _ hT h' ↦
-    h (h'.trans (subtraction_mono restrictorAntitone_every
-      (ssubset_singleton_iff.1 hT ▸ empty_subset S)))
-
-theorem but_no_eq_besides (hS : S ∈ F) (h : ¬ subtraction no A B {a} ⊆ subtraction no A B S) :
-    but F no A B {a} = besides no A B {a} :=
-  but_every_eq_besides (B := fun w ↦ (B w)ᶜ) hS h
+/-- Under such a determiner, *but* an atom with an alternative it does not entail names the least
+exception set ((10), (14), (16)–(18)). -/
+theorem mem_but_iff (hQ : RestrictorAntitone Q) (hG : GuaranteesException Q) (hS : S ∈ F)
+    (h : ¬ subtraction Q A B {a} ⊆ subtraction Q A B S) :
+    w ∈ but F Q A B {a} ↔ IsExceptionSet Q (A w) {a} (B w) := by
+  rw [but_eq_besides hQ hG hS h,
+    besides_singleton fun h' ↦ h (h'.trans (subtraction_mono hQ (empty_subset S)))]
+  exact ⟨Restrictive.isExceptionSet_singleton hG, fun h ↦ h.restrictive (singleton_ne_empty a)⟩
 
 /-- Under a left-upward-monotone determiner, *some*, *at least n*, every alternative of *besides*
 is entailed and its exhaustification is idle ((56)–(58)). -/
@@ -305,11 +294,12 @@ theorem not_subtraction_no_subset (haS : a ∉ S) :
 -- (16), (18) in the model
 example [Fintype α] [DecidableEq α] {w : Finset α} (hS : S ∈ F) (haS : a ∉ S) :
     w ∈ but F every students passed {a} ↔ IsExceptionSet every univ {a} ↑w :=
-  mem_but_every_iff hS (not_subtraction_every_subset haS)
+  mem_but_iff restrictorAntitone_every guaranteesException_every hS
+    (not_subtraction_every_subset haS)
 
 example {w : Finset α} (hS : S ∈ F) (haS : a ∉ S) :
     w ∈ but F no students passed {a} ↔ IsExceptionSet no univ {a} ↑w :=
-  mem_but_no_iff hS (not_subtraction_no_subset haS)
+  mem_but_iff restrictorAntitone_no guaranteesException_no hS (not_subtraction_no_subset haS)
 
 -- with Ann the only student there is no alternative and no exception: both hold where she passed
 example : (Finset.univ : Finset Unit) ∈ but (range singleton) every students passed {()} ∧
