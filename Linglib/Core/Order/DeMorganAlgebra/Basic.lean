@@ -17,7 +17,12 @@ distributive lattice with such a negation, an involutive complement. A **Kleene 
 Kleene's law, that a contradiction *a* ⊓ *a*ᶜ lies below every excluded middle *b* ⊔ *b*ᶜ. Kalman's
 "normal" lattices with involution are the distributive lattices satisfying it, with or without
 bounds. Every Boolean algebra is a Kleene algebra, since there a contradiction is the least element,
-and Kleene's three truth values are the standard example that is not Boolean.
+and so is every chain with an involutive complement, of which Kleene's three truth values are the
+standard example that is not Boolean.
+
+Kleene's law says that an element below its own complement lies below every element above its own
+complement. An element equal to its complement is both, so a lattice satisfying the law has at most
+one such element, its center.
 
 ## Main definitions
 
@@ -25,7 +30,12 @@ and Kleene's three truth values are the standard example that is not Boolean.
 
 ## Main results
 
+* `isKleene_iff_forall_le_of_le_compl_of_compl_le`: Kleene's law holds exactly when every element
+  below its complement lies below every element above its complement.
+* `IsKleene.eq_of_compl_eq_self`: a lattice satisfying Kleene's law has at most one element equal to
+  its complement.
 * `BooleanAlgebra.toIsKleene`: every Boolean algebra is a Kleene algebra.
+* `LinearOrder.toIsKleene`: every chain with an involutive complement satisfies Kleene's law.
 * `Prod` and `Pi` instances of `IsKleene`.
 
 ## Implementation notes
@@ -52,10 +62,39 @@ class IsKleene (α : Type*) [Lattice α] [InvolutiveCompl α] : Prop where
   /-- The Kleene law. -/
   inf_compl_le_sup_compl (a b : α) : a ⊓ aᶜ ≤ b ⊔ bᶜ
 
+section Lattice
+
+variable [Lattice α] [InvolutiveCompl α]
+
+theorem isKleene_iff_forall_le_of_le_compl_of_compl_le :
+    IsKleene α ↔ ∀ a b : α, a ≤ aᶜ → bᶜ ≤ b → a ≤ b where
+  mp _ a b ha hb := by
+    simpa [inf_of_le_left ha, sup_of_le_left hb] using IsKleene.inf_compl_le_sup_compl a b
+  mpr h := ⟨fun a b ↦ h _ _ (by simp [InvolutiveCompl.compl_compl])
+    (by simp [InvolutiveCompl.compl_compl, inf_comm])⟩
+
+variable [IsKleene α] {a b : α}
+
+theorem IsKleene.le_of_le_compl_of_compl_le (ha : a ≤ aᶜ) (hb : bᶜ ≤ b) : a ≤ b :=
+  isKleene_iff_forall_le_of_le_compl_of_compl_le.1 ‹_› a b ha hb
+
+/-- A lattice satisfying Kleene's law has at most one element equal to its complement. -/
+theorem IsKleene.eq_of_compl_eq_self (ha : aᶜ = a) (hb : bᶜ = b) : a = b :=
+  (le_of_le_compl_of_compl_le ha.ge hb.le).antisymm (le_of_le_compl_of_compl_le hb.ge ha.le)
+
+end Lattice
+
 /-- Every Boolean algebra satisfies Kleene's law, since there the meet of an element with its
 complement is the least element. -/
 instance (priority := 100) BooleanAlgebra.toIsKleene [BooleanAlgebra α] : IsKleene α :=
   ⟨fun a _ ↦ (BooleanAlgebra.inf_compl_le_bot a).trans _root_.bot_le⟩
+
+/-- Every chain with an involutive complement satisfies Kleene's law. -/
+instance (priority := 100) LinearOrder.toIsKleene [LinearOrder α] [InvolutiveCompl α] :
+    IsKleene α :=
+  ⟨fun a b ↦ not_lt.1 fun h ↦ by
+    simp only [lt_inf_iff, sup_lt_iff] at h
+    exact h.1.1.not_ge (InvolutiveCompl.compl_le_compl_iff_le.1 h.2.2.le)⟩
 
 instance [Lattice α] [Lattice β] [InvolutiveCompl α] [InvolutiveCompl β] [IsKleene α]
     [IsKleene β] : IsKleene (α × β) :=

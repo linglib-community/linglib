@@ -196,10 +196,6 @@ theorem compl_inf (a b : Trivalent) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ := compl_anti
 /-- The negation of a disjunction is the conjunction of the negations. -/
 theorem compl_sup (a b : Trivalent) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ := compl_antitone.map_max
 
-/-- The conjunction of a value with its negation is never above the disjunction of another value
-with its negation: a contradiction is never truer than an instance of excluded middle. -/
-instance : IsKleene Trivalent := ⟨by decide⟩
-
 /-- The conjunction of undefined with its negation is undefined, not false, so Kleene's negation is
 not a Boolean complement. -/
 theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefinedᶜ ≠ ⊥ := by decide

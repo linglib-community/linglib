@@ -8,6 +8,7 @@ module
 public import Linglib.Core.Order.DeMorganAlgebra.Basic
 public import Mathlib.Order.Disjoint
 public import Mathlib.Order.Hom.BoundedLattice
+public import Mathlib.Order.LatticeIntervals
 
 /-!
 # Kalman's construction
@@ -20,11 +21,23 @@ first coordinate and against the second, so the meet and join are those of `L ×
 lattice homomorphism acts on both coordinates (`Kalman.map`), which is the action on morphisms of
 Cignoli's functor from bounded distributive lattices to Kleene algebras.
 
+Conversely, let `K` be a distributive lattice with an involution satisfying Kleene's law, and let
+`c` be its center, the element with `cᶜ = c`. The elements above `c` form a distributive lattice
+with least element `c`, and `x ↦ (x ⊔ c, xᶜ ⊔ c)` embeds `K` in Kalman's construction over it,
+carrying the involution to the swap.
+
 ## Main definitions
 
 * `Kalman L`: the pairs of `L × Lᵒᵈ` with disjoint coordinates, with its `DistribLattice`,
   `BoundedOrder`, `InvolutiveCompl` and `IsKleene` instances.
 * `Kalman.map`: the construction on bounded lattice homomorphisms.
+* `Kalman.ofCenter`: the lattice homomorphism `x ↦ (x ⊔ c, xᶜ ⊔ c)` from a Kleene lattice with
+  center `c` to Kalman's construction over `Set.Ici c`.
+
+## Main results
+
+* `Kalman.ofCenter_injective`: a Kleene lattice with a center embeds in Kalman's construction over
+  the elements above the center.
 
 ## Implementation notes
 
@@ -39,7 +52,10 @@ its truth order, and the swap is Ginsberg's negation.
 * Kalman's general `P(a)`: for any element `a` of a distributive lattice, the pairs with
   `x ⊓ y ≤ a ≤ x ⊔ y` form a normal i-lattice with center `(a, a)`; this file is the case `a = ⊥`.
 * Kalman's Theorem 6: the normal extensions of `L` are the i-sublattices of `Kalman L` containing
-  the pairs `(⊥, y)` and `(x, ⊥)`.
+  the pairs `(⊥, y)` and `(x, ⊥)`. `Kalman.ofCenter` is the embedding of a normal extension; that
+  its range contains those pairs, and the converse, are not proved.
+* Cignoli's characterization: `Kalman.ofCenter` is surjective exactly when the Kleene algebra
+  satisfies his interpolation property.
 
 ## References
 
@@ -195,5 +211,44 @@ variable (f : BoundedLatticeHom L M) (g : BoundedLatticeHom M N) (x : Kalman L)
 @[simp] theorem map_comp : map (g.comp f) = (map g).comp (map f) := rfl
 
 end Map
+
+/-! ### Kleene lattices with a center -/
+
+section Center
+
+variable {K : Type*} [DistribLattice K] [InvolutiveCompl K] [IsKleene K] {c : K}
+
+/-- A Kleene lattice with center `c` maps to Kalman's construction over the elements above `c` by
+`x ↦ (x ⊔ c, xᶜ ⊔ c)`, the positive and negative parts of `x` in [kalman-1958] §3. -/
+def ofCenter (hc : cᶜ = c) : LatticeHom K (Kalman (Set.Ici c)) where
+  toFun x := mk ⟨x ⊔ c, le_sup_right⟩ ⟨xᶜ ⊔ c, le_sup_right⟩ <| disjoint_iff.2 <| Subtype.ext <| by
+    rw [Set.Ici.coe_inf, Set.Ici.coe_bot, ← sup_inf_right, sup_eq_right]
+    simpa [hc] using IsKleene.inf_compl_le_sup_compl x c
+  map_sup' x y := ext (Subtype.ext (sup_sup_distrib_right x y c)) <| Subtype.ext <| by
+    simp [InvolutiveCompl.compl_sup, sup_inf_right]
+  map_inf' x y := ext (Subtype.ext (sup_inf_right x y c)) <| Subtype.ext <| by
+    simp [InvolutiveCompl.compl_inf, sup_sup_distrib_right]
+
+variable (hc : cᶜ = c) (x : K)
+
+@[simp] theorem coe_pro_ofCenter : ((ofCenter hc x).pro : K) = x ⊔ c := rfl
+@[simp] theorem coe_con_ofCenter : ((ofCenter hc x).con : K) = xᶜ ⊔ c := rfl
+
+@[simp] theorem ofCenter_compl : ofCenter hc xᶜ = (ofCenter hc x)ᶜ :=
+  ext rfl (Subtype.ext (by simp [InvolutiveCompl.compl_compl]))
+
+/-- The center goes to the pair with no evidence either way. -/
+@[simp] theorem ofCenter_center : ofCenter hc c = mk ⊥ ⊥ disjoint_bot_left :=
+  ext (Subtype.ext (sup_idem c)) (Subtype.ext ((congrArg (· ⊔ c) hc).trans (sup_idem c)))
+
+/-- A Kleene lattice with a center embeds in Kalman's construction over the elements above the
+center. -/
+theorem ofCenter_injective : Function.Injective (ofCenter hc) := fun x y h ↦ by
+  have h₁ : x ⊔ c = y ⊔ c := congrArg (fun z ↦ (z.pro : K)) h
+  have h₂ : (xᶜ ⊔ c)ᶜ = (yᶜ ⊔ c)ᶜ := congrArg (fun z ↦ (z.con : K)ᶜ) h
+  simp only [InvolutiveCompl.compl_sup, InvolutiveCompl.compl_compl, hc] at h₂
+  exact eq_of_inf_eq_sup_eq (by rwa [inf_comm, inf_comm c]) (by rwa [sup_comm, sup_comm c])
+
+end Center
 
 end Kalman
