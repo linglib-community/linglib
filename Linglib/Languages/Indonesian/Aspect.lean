@@ -10,19 +10,19 @@ public import Linglib.Semantics.Aspect.Marker
 /-!
 # Indonesian aspect markers
 
-The Indonesian verb does not change to indicate tense or aspect. Time is left to context, to a
-time adjunct, or to one of the temporal markers of Sneddon's grammar, words within the predicate
-indicating that the action has occurred, is occurring or is yet to occur in relation to a point
-of reference, the moment of utterance or another event: *Ketika saya sampai di rumahnya Tom sudah
-bangun* 'When I arrived at his house Tom had already got up'. The markers of an action in progress are
-entered as imperfective. The others are entered with no viewpoint: *sudah* is described as a
-perfect and, for its use as 'already' with states, as an iamitive [dahl-walchli-2016], and
-*akan*, a future that from a past point of reference is 'was going to', is usually grouped with
-the modals in studies of Indonesian grammar, apart from the aspect markers.
+The Indonesian verb does not change to indicate tense or aspect. Time is left to context, to a time
+adjunct, or to one of the temporal markers of Sneddon's grammar, words within the predicate
+indicating that the action has occurred, is occurring or is yet to occur in relation to a point of
+reference, the moment of utterance or another event: *Ketika saya sampai di rumahnya Tom sudah
+bangun* 'When I arrived at his house Tom had already got up'. The markers of an action in progress
+are entered as imperfective. The others are entered with no viewpoint: *sudah* is described as a
+perfect and, for its use as 'already' with states, as an iamitive [dahl-walchli-2016]. *Akan*, a
+future that from a past point of reference is 'was going to', is usually grouped with the modals in
+studies of Indonesian grammar, apart from the aspect markers.
 
 Sneddon classes *sempat* 'have the opportunity' with the modals and *belum* 'not yet', which
-combines the negator with *sudah*, with the negatives, so neither is entered; the preverbal *lagi* 'in the process of' is a different word
-from *lagi* 'again', which follows the predicate.
+combines the negator with *sudah*, with the negatives, so neither is entered; the preverbal *lagi*
+'in the process of' is a different word from *lagi* 'again', which follows the predicate.
 
 ## References
 
