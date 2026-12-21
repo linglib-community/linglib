@@ -23,13 +23,17 @@ degree of downward monotonicity takes the supremum over the points above instead
 $f^{\uparrow}$ holds on the upper closure of the set where the predicate holds, and the degrees of
 a quantifier are those of its truth value as a predicate of the scope.
 
+The degree of a predicate of probability `p` whose upper closure has probability `q` is
+`1 - q * binEntropy (p / q) / binEntropy p`. Among predicates of one probability it strictly
+decreases as `q` grows, from `1` where the closure adds a null set to `0` where the closure has
+probability `1`.
+
 Under a probability that gives every point positive mass, a function into a finite totally
 ordered complete lattice that is not constant has degree `1` exactly when it is monotone. A
 predicate on an order with a bottom that holds somewhere and fails somewhere has degree `0`
-exactly when it holds at the bottom. Among predicates of one probability the degree depends only
-on the probability of the upper closure, and strictly decreases as it grows. Complementing the
-scope reverses inclusion, so under a probability that complementation preserves, the degree of
-the inner negation of a quantifier is its downward degree.
+exactly when it holds at the bottom. Complementing the scope reverses inclusion, so under a
+probability that complementation preserves, the degree of the inner negation of a quantifier is
+its downward degree.
 
 ## Main results
 
@@ -37,6 +41,9 @@ the inner negation of a quantifier is its downward degree.
   not constant has degree `1` exactly when it is monotone.
 * `Quantifier.mon_Prop_eq`: the degree of a predicate is its uncertainty coefficient given
   membership in its upper closure.
+* `Quantifier.mon_Prop_eq_one_iff`, `Quantifier.mon_Prop_eq_zero_iff`: a predicate with entropy
+  has degree `1` exactly when its upper closure adds a null set, and degree `0` exactly when its
+  upper closure has probability `1`.
 * `Quantifier.mon_eq_zero_iff_upperClosure`: a predicate that holds somewhere and fails somewhere
   has degree `0` exactly when its upper closure is everything.
 * `Quantifier.mon_eq_zero_iff`: a predicate on an order with a bottom that holds somewhere and
@@ -147,11 +154,27 @@ theorem mon_eq (hX : H[X ; μ] ≠ 0) :
     mon X μ = 1 - μ.real ↑(upperClosure {i | X i}) *
       binEntropy (μ.real {i | X i} / μ.real ↑(upperClosure {i | X i})) /
         binEntropy (μ.real {i | X i}) := by
-  rw [mon_Prop_eq, uncertaintyCoeff_eq_one_sub μ .of_discrete .of_discrete hX]
-  congr 2
-  · exact condEntropy_mem_mem_of_subset (s := {i | X i}) .of_discrete .of_discrete
-      subset_upperClosure
-  · exact entropy_mem (s := {i | X i}) .of_discrete
+  rw [mon_Prop_eq]
+  exact uncertaintyCoeff_mem_mem_of_subset (s := {i | X i}) .of_discrete .of_discrete
+    subset_upperClosure hX
+
+/-- A predicate with entropy has degree of monotonicity `1` exactly when its upper closure adds a
+null set. -/
+@[to_dual monDown_Prop_eq_one_iff]
+theorem mon_Prop_eq_one_iff (hX : H[X ; μ] ≠ 0) :
+    mon X μ = 1 ↔ μ (↑(upperClosure {i | X i}) \ {i | X i}) = 0 := by
+  rw [mon_Prop_eq]
+  exact uncertaintyCoeff_mem_mem_eq_one_iff_of_subset (s := {i | X i}) .of_discrete .of_discrete
+    subset_upperClosure hX
+
+/-- A predicate with entropy has degree of monotonicity `0` exactly when its upper closure has
+probability `1`. -/
+@[to_dual monDown_Prop_eq_zero_iff]
+theorem mon_Prop_eq_zero_iff (hX : H[X ; μ] ≠ 0) :
+    mon X μ = 0 ↔ μ ↑(upperClosure {i | X i}) = 1 := by
+  rw [mon_Prop_eq]
+  exact uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {i | X i}) .of_discrete .of_discrete
+    subset_upperClosure hX
 
 /-- Of two predicates with the same probability, the one whose upper closure is less probable has
 the higher degree of monotonicity. -/
@@ -174,9 +197,10 @@ theorem mon_lt_mon_of_ssubset (hμ : ∀ i, μ {i} ≠ 0) (hX : H[X ; μ] ≠ 0)
 @[to_dual monDown_eq_zero_iff_lowerClosure]
 theorem mon_eq_zero_iff_upperClosure (hμ : ∀ i, μ {i} ≠ 0) (h₁ : ∃ i, X i) (h₀ : ∃ i, ¬ X i) :
     mon X μ = 0 ↔ (↑(upperClosure {i | X i}) : Set ι) = Set.univ := by
-  rw [mon_Prop_eq]
-  exact uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {i | X i}) hμ .of_discrete
-    .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)
+  have hX : H[X ; μ] ≠ 0 := entropy_mem_ne_zero (s := {i | X i}) hμ .of_discrete h₁
+    (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)
+  rw [mon_Prop_eq_zero_iff hX, ← prob_compl_eq_zero_iff .of_discrete,
+    measure_eq_zero_iff_eq_empty hμ, Set.compl_empty_iff]
 
 end preorder
 

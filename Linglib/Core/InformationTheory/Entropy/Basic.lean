@@ -450,16 +450,6 @@ theorem entropy_mem_ne_zero {s : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0) (hs : Mea
   let ⟨_, ha⟩ := hne; let ⟨_, hb⟩ := (Set.ne_univ_iff_exists_notMem s).1 hne'
   entropy_ne_zero_of_ne hμ (measurable_mem.2 hs) fun h ↦ hb (h ▸ ha)
 
-/-- Under a measure of full support, an event determines a smaller one exactly when the smaller
-one is empty or the two coincide. -/
-theorem condEntropy_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
-    (hs : MeasurableSet s) (ht : MeasurableSet t) (hst : s ⊆ t) :
-    H[(· ∈ s) | (· ∈ t) ; μ] = 0 ↔ s = ∅ ∨ s = t := by
-  rw [condEntropy_eq_zero_iff_factorsThrough hμ (measurable_mem.2 hs) (measurable_mem.2 ht)]
-  refine ⟨fun h ↦ s.eq_empty_or_nonempty.imp_right fun ⟨a, ha⟩ ↦ hst.antisymm fun ω hω ↦
-    (@h a ω (by simp [hst ha, hω])).mp ha, ?_⟩
-  rintro (rfl | rfl) <;> simp [Function.FactorsThrough]
-
 /-- Under a measure of full support, a random variable is determined by its composite with an
 idempotent map exactly when the map leaves it unchanged. -/
 theorem condEntropy_self_comp_eq_zero_iff (hμ : ∀ ω, μ {ω} ≠ 0) (hX : Measurable X) {r : Ω → Ω}
