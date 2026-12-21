@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Conservative
 public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 
 /-!
@@ -25,9 +26,11 @@ A determiner that is true at some model and false at another has upward degree `
 is scope monotone, and upward degree `0` exactly when it holds of every restrictor with the empty
 scope. It has degree of right conservativity `1` exactly when it is conservative,
 `d A B ↔ d A (A ∩ B)`. Its degree of monotonicity is `1` exactly when it is monotone or antitone
-in each argument, and its degree of conservativity is `1` exactly when it is conservative or left
-conservative, `d A B ↔ d (A ∩ B) B`. The relation of *only* is left conservative and not
-conservative, so it falls short of right degree `1` and has degree of conservativity `1`.
+in each argument. Left conservativity is the intersection condition `d A B ↔ d (A ∩ B) B`, which
+holds of a determiner exactly when its converse is conservative, and the degree of conservativity
+is `1` exactly when the determiner is weakly conservative in the sense of [zuber-keenan-2019]: it
+satisfies the intersection condition or is conservative. *Only* is the converse of *every*, so it
+falls short of right degree `1` and has degree of conservativity `1`.
 
 ## Implementation notes
 
@@ -49,6 +52,7 @@ conservative, so it falls short of right degree `1` and has degree of conservati
 * [steinert-threlkeld-2021]
 * [carcassi-steinert-threlkeld-szymanik-2021]
 * [theil-1970]
+* [zuber-keenan-2019]
 -/
 
 @[expose] public section
@@ -221,10 +225,10 @@ theorem leftMon_eq_one_iff : leftMon d μ = 1 ↔ d.RestrictorMonotone ∨ d.Res
   rightMon_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ)
     (Model.swap.surjective.exists.2 h₁) (Model.swap.surjective.exists.2 h₀)
 
-theorem leftCons_eq_one_iff : leftCons d μ = 1 ↔ ∀ A B, d A B ↔ d (A ∩ B) B :=
+theorem leftCons_eq_one_iff : leftCons d μ = 1 ↔ d.IntersectionCondition :=
   (cons_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ)
     (Model.swap.surjective.exists.2 h₁) (Model.swap.surjective.exists.2 h₀)).trans
-    ⟨fun h A B ↦ Set.inter_comm A B ▸ h B A, fun h B A ↦ Set.inter_comm A B ▸ h A B⟩
+    Det.conservative_swap_iff
 
 /-- A determiner has degree of monotonicity `1` exactly when it is monotone or antitone in its
 restrictor and monotone or antitone in its scope. -/
@@ -234,10 +238,10 @@ theorem monotonicity_eq_one_iff :
   rw [← leftMon_eq_one_iff hμ h₁ h₀, ← rightMon_eq_one_iff hμ h₁ h₀, monotonicity]
   grind [rightMon_le_one d (μ := μ), rightMon_le_one (swap d) (μ := μ.map Model.swap), leftMon]
 
-/-- A determiner has degree of conservativity `1` exactly when it is left conservative,
-`d A B ↔ d (A ∩ B) B`, or conservative. -/
+/-- A determiner has degree of conservativity `1` exactly when it is weakly conservative in the
+sense of [zuber-keenan-2019]: it satisfies the intersection condition or is conservative. -/
 theorem conservativity_eq_one_iff :
-    conservativity d μ = 1 ↔ (∀ A B, d A B ↔ d (A ∩ B) B) ∨ d.Conservative := by
+    conservativity d μ = 1 ↔ d.IntersectionCondition ∨ d.Conservative := by
   rw [← leftCons_eq_one_iff hμ h₁ h₀, ← cons_eq_one_iff hμ h₁ h₀, conservativity]
   grind [cons_le_one d (μ := μ), cons_le_one (swap d) (μ := μ.map Model.swap), leftCons]
 
@@ -263,17 +267,17 @@ example (hμ : ∀ M, μ {M} ≠ 0) :
     (monDown_eq_zero_iff hμ h₁ h₀).2 Set.subset_univ,
     (cons_eq_one_iff hμ h₁ h₀).2 Det.conservative_every⟩
 
-/-- The relation of *only*, that the scope lies inside the restrictor, falls short of degree of
-right conservativity `1` and has degree of conservativity `1`. -/
+/-- *Only*, the converse of *every*, falls short of degree of right conservativity `1` and has
+degree of conservativity `1`. -/
 example (hμ : ∀ M, μ {M} ≠ 0) :
-    cons (fun A B : Set α ↦ B ⊆ A) μ ≠ 1 ∧ conservativity (fun A B : Set α ↦ B ⊆ A) μ = 1 :=
-  have h₁ : ∃ M, verifies (fun A B : Set α ↦ B ⊆ A) M := ⟨⟨∅, ∅⟩, subset_rfl⟩
-  have h₀ : ∃ M, ¬ verifies (fun A B : Set α ↦ B ⊆ A) M :=
+    cons (swap Det.every : Det α) μ ≠ 1 ∧ conservativity (swap Det.every : Det α) μ = 1 :=
+  have h₁ : ∃ M, verifies (swap Det.every : Det α) M := ⟨⟨∅, ∅⟩, subset_rfl⟩
+  have h₀ : ∃ M, ¬ verifies (swap Det.every : Det α) M :=
     ⟨⟨∅, Set.univ⟩, not_univ_subset_empty⟩
   ⟨fun h ↦ not_univ_subset_empty
       (((cons_eq_one_iff hμ h₁ h₀).1 h ∅ Set.univ).2 Set.inter_subset_left),
-    (conservativity_eq_one_iff hμ h₁ h₀).2 <| .inl fun _ _ ↦
-      ⟨fun h ↦ Set.subset_inter h subset_rfl, fun h ↦ h.trans Set.inter_subset_left⟩⟩
+    (conservativity_eq_one_iff hμ h₁ h₀).2 <|
+      .inl (Det.conservative_swap_iff.1 Det.conservative_every)⟩
 
 /-- The relation that everything outside the restrictor is in the scope falls short of degree of
 conservativity `1`. -/

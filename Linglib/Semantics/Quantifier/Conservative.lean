@@ -35,6 +35,7 @@ characterizations of *some* and *no* use quantity invariance and are in
 * [keenan-stavi-1986]
 * [peters-westerstahl-2006]
 * [van-benthem-1984]
+* [zuber-keenan-2019]
 -/
 
 public section
@@ -166,6 +167,11 @@ theorem Conservative.intersectionCondition_iff (h : d.Conservative) :
   have key (A B : Set α) : d A B ↔ d (A ∩ B) (A ∩ B) := by
     rw [h A B, h' A (A ∩ B), ← Set.inter_assoc, Set.inter_self]
   rw [key A B, key A' B', e]
+
+/-- The converse of a determiner denotation is conservative exactly when the denotation satisfies
+the intersection condition ([zuber-keenan-2019]). -/
+theorem conservative_swap_iff : Conservative (Function.swap d) ↔ d.IntersectionCondition :=
+  ⟨fun h A B ↦ Set.inter_comm A B ▸ h B A, fun h B A ↦ Set.inter_comm A B ▸ h A B⟩
 
 theorem Intersective.adjRestrict (h : d.Intersective) (C : Set α) :
     (d.adjRestrict C).Intersective :=
