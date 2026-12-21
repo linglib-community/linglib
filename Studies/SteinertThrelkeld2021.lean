@@ -116,69 +116,6 @@ model. -/
 noncomputable def cons (d : Det α) (μ : Measure (Model α)) : ℝ :=
   uncertaintyCoeff (verifies d) (verifies d ∘ Model.restrict) μ
 
-theorem condEntropy_restrict_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) :
-    H[verifies d | verifies d ∘ Model.restrict ; μ] = 0 ↔ d.Conservative := by
-  refine (condEntropy_self_comp_eq_zero_iff hμ .of_discrete .of_discrete
-    Model.restrict_restrict).trans ⟨fun h A B ↦ ?_, fun h ↦ ?_⟩
-  · exact (congrFun h ⟨A, B⟩).symm.to_iff
-  · exact funext fun M ↦ propext (h M.restrictor M.scope).symm
-
-private theorem exists_verifies_ne (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    ∃ M N, verifies d M ≠ verifies d N :=
-  let ⟨A, B, h⟩ := h₁; let ⟨A', B', h'⟩ := h₀; ⟨⟨A, B⟩, ⟨A', B'⟩, fun e ↦ h' (e.mp h)⟩
-
-/-- A determiner true at some model and false at another has upward degree of monotonicity `1`
-exactly when it is upward monotone in its scope. -/
-theorem mon_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    mon (verifies d) μ = 1 ↔ d.ScopeMonotone :=
-  (Quantifier.mon_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans monotone_verifies_iff
-
-theorem monDown_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    monDown (verifies d) μ = 1 ↔ d.ScopeAntitone :=
-  (Quantifier.monDown_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans antitone_verifies_iff
-
-/-- A determiner true at some model and false at another has degree of right conservativity `1`
-exactly when it is conservative. -/
-theorem cons_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    cons d μ = 1 ↔ d.Conservative := by
-  obtain ⟨M, N, hMN⟩ := exists_verifies_ne h₁ h₀
-  rw [cons, uncertaintyCoeff_eq_one_iff μ .of_discrete .of_discrete
-    (entropy_ne_zero_of_ne hμ .of_discrete hMN), condEntropy_restrict_eq_zero_iff hμ]
-
-private theorem exists_verifies (h₁ : ∃ A B, d A B) : ∃ M, verifies d M :=
-  let ⟨A, B, h⟩ := h₁; ⟨⟨A, B⟩, h⟩
-
-private theorem exists_not_verifies (h₀ : ∃ A B, ¬ d A B) : ∃ M, ¬ verifies d M :=
-  let ⟨A, B, h⟩ := h₀; ⟨⟨A, B⟩, h⟩
-
-/-- A determiner true at some model and false at another has upward degree of monotonicity `0`
-exactly when it holds of every restrictor with the empty scope. -/
-theorem mon_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    mon (verifies d) μ = 0 ↔ ∀ A, d A ∅ := by
-  refine (mon_eq_zero_iff_upperClosure hμ (exists_verifies h₁) (exists_not_verifies h₀)).trans
-    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
-      ⟨⟨M.restrictor, ∅⟩, h _, rfl, Set.empty_subset _⟩⟩
-  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, ∅⟩ : Model α))
-  rwa [show B = ∅ from Set.subset_empty_iff.1 hB] at hd
-
-theorem monDown_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    monDown (verifies d) μ = 0 ↔ ∀ A, d A Set.univ := by
-  refine (monDown_eq_zero_iff_lowerClosure hμ (exists_verifies h₁)
-    (exists_not_verifies h₀)).trans
-    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
-      ⟨⟨M.restrictor, Set.univ⟩, h _, rfl, Set.subset_univ _⟩⟩
-  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, Set.univ⟩ : Model α))
-  rwa [show B = Set.univ from Set.univ_subset_iff.1 hB] at hd
-
-/-! ### The degrees of a determiner -/
-
-omit [IsProbabilityMeasure μ] in
-private theorem map_swap_singleton_ne_zero (hμ : ∀ M, μ {M} ≠ 0) (M : Model α) :
-    μ.map Model.swap {M} ≠ 0 := by
-  rw [Measure.map_apply .of_discrete .of_discrete, ← Equiv.image_symm_eq_preimage,
-    Set.image_singleton]
-  exact hμ _
-
 /-- The degree of right monotonicity of a determiner: the larger of its upward and downward
 degrees in the scope. -/
 noncomputable def rightMon (d : Det α) (μ : Measure (Model α)) : ℝ :=
@@ -218,38 +155,93 @@ theorem rightMon_le_one (d : Det α) : rightMon d μ ≤ 1 :=
 theorem cons_le_one (d : Det α) : cons d μ ≤ 1 :=
   uncertaintyCoeff_le_one μ .of_discrete .of_discrete
 
-theorem rightMon_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    rightMon d μ = 1 ↔ d.ScopeMonotone ∨ d.ScopeAntitone := by
+theorem condEntropy_restrict_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) :
+    H[verifies d | verifies d ∘ Model.restrict ; μ] = 0 ↔ d.Conservative := by
+  refine (condEntropy_self_comp_eq_zero_iff hμ .of_discrete .of_discrete
+    Model.restrict_restrict).trans ⟨fun h A B ↦ ?_, fun h ↦ ?_⟩
+  · exact (congrFun h ⟨A, B⟩).symm.to_iff
+  · exact funext fun M ↦ propext (h M.restrictor M.scope).symm
+
+omit [IsProbabilityMeasure μ] in
+private theorem map_swap_singleton_ne_zero (hμ : ∀ M, μ {M} ≠ 0) (M : Model α) :
+    μ.map Model.swap {M} ≠ 0 := by
+  rw [Measure.map_apply .of_discrete .of_discrete, ← Equiv.image_symm_eq_preimage,
+    Set.image_singleton]
+  exact hμ _
+
+private theorem exists_verifies_ne (h₁ : ∃ M, verifies d M) (h₀ : ∃ M, ¬ verifies d M) :
+    ∃ M N, verifies d M ≠ verifies d N :=
+  let ⟨M, h⟩ := h₁; let ⟨N, h'⟩ := h₀; ⟨M, N, fun e ↦ h' (e.mp h)⟩
+
+/-! ### Degrees `1` and `0`
+
+The characterizations are of a determiner that is true at some model and false at another, under
+a probability that gives every model positive mass. -/
+
+section characterizations
+
+variable (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ M, verifies d M) (h₀ : ∃ M, ¬ verifies d M)
+include hμ h₁ h₀
+
+/-- A determiner has upward degree of monotonicity `1` exactly when it is upward monotone in its
+scope. -/
+theorem mon_eq_one_iff : mon (verifies d) μ = 1 ↔ d.ScopeMonotone :=
+  (Quantifier.mon_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans monotone_verifies_iff
+
+theorem monDown_eq_one_iff : monDown (verifies d) μ = 1 ↔ d.ScopeAntitone :=
+  (Quantifier.monDown_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans antitone_verifies_iff
+
+/-- A determiner has upward degree of monotonicity `0` exactly when it holds of every restrictor
+with the empty scope. -/
+theorem mon_eq_zero_iff : mon (verifies d) μ = 0 ↔ ∀ A, d A ∅ := by
+  refine (mon_eq_zero_iff_upperClosure hμ h₁ h₀).trans
+    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
+      ⟨⟨M.restrictor, ∅⟩, h _, rfl, Set.empty_subset _⟩⟩
+  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, ∅⟩ : Model α))
+  rwa [show B = ∅ from Set.subset_empty_iff.1 hB] at hd
+
+theorem monDown_eq_zero_iff : monDown (verifies d) μ = 0 ↔ ∀ A, d A Set.univ := by
+  refine (monDown_eq_zero_iff_lowerClosure hμ h₁ h₀).trans
+    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
+      ⟨⟨M.restrictor, Set.univ⟩, h _, rfl, Set.subset_univ _⟩⟩
+  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, Set.univ⟩ : Model α))
+  rwa [show B = Set.univ from Set.univ_subset_iff.1 hB] at hd
+
+/-- A determiner has degree of right conservativity `1` exactly when it is conservative. -/
+theorem cons_eq_one_iff : cons d μ = 1 ↔ d.Conservative := by
+  obtain ⟨M, N, hMN⟩ := exists_verifies_ne h₁ h₀
+  rw [cons, uncertaintyCoeff_eq_one_iff μ .of_discrete .of_discrete
+    (entropy_ne_zero_of_ne hμ .of_discrete hMN), condEntropy_restrict_eq_zero_iff hμ]
+
+theorem rightMon_eq_one_iff : rightMon d μ = 1 ↔ d.ScopeMonotone ∨ d.ScopeAntitone := by
   rw [rightMon, mon_sup_monDown_eq_one_iff hμ (exists_verifies_ne h₁ h₀), monotone_verifies_iff,
     antitone_verifies_iff]
 
-theorem leftMon_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    leftMon d μ = 1 ↔ d.RestrictorMonotone ∨ d.RestrictorAntitone :=
-  rightMon_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ) (exists_comm.1 h₁)
-    (exists_comm.1 h₀)
+theorem leftMon_eq_one_iff : leftMon d μ = 1 ↔ d.RestrictorMonotone ∨ d.RestrictorAntitone :=
+  rightMon_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ)
+    (Model.swap.surjective.exists.2 h₁) (Model.swap.surjective.exists.2 h₀)
 
-theorem leftCons_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
-    leftCons d μ = 1 ↔ ∀ A B, d A B ↔ d (A ∩ B) B :=
-  (cons_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ) (exists_comm.1 h₁)
-    (exists_comm.1 h₀)).trans
+theorem leftCons_eq_one_iff : leftCons d μ = 1 ↔ ∀ A B, d A B ↔ d (A ∩ B) B :=
+  (cons_eq_one_iff (d := swap d) (map_swap_singleton_ne_zero hμ)
+    (Model.swap.surjective.exists.2 h₁) (Model.swap.surjective.exists.2 h₀)).trans
     ⟨fun h A B ↦ Set.inter_comm A B ▸ h B A, fun h B A ↦ Set.inter_comm A B ▸ h A B⟩
 
-/-- A determiner true at some model and false at another has degree of monotonicity `1` exactly
-when it is monotone or antitone in its restrictor and monotone or antitone in its scope. -/
-theorem monotonicity_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B)
-    (h₀ : ∃ A B, ¬ d A B) :
+/-- A determiner has degree of monotonicity `1` exactly when it is monotone or antitone in its
+restrictor and monotone or antitone in its scope. -/
+theorem monotonicity_eq_one_iff :
     monotonicity d μ = 1 ↔ (d.RestrictorMonotone ∨ d.RestrictorAntitone) ∧
       (d.ScopeMonotone ∨ d.ScopeAntitone) := by
   rw [← leftMon_eq_one_iff hμ h₁ h₀, ← rightMon_eq_one_iff hμ h₁ h₀, monotonicity]
   grind [rightMon_le_one d (μ := μ), rightMon_le_one (swap d) (μ := μ.map Model.swap), leftMon]
 
-/-- A determiner true at some model and false at another has degree of conservativity `1` exactly
-when it is left conservative, `d A B ↔ d (A ∩ B) B`, or conservative. -/
-theorem conservativity_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B)
-    (h₀ : ∃ A B, ¬ d A B) :
+/-- A determiner has degree of conservativity `1` exactly when it is left conservative,
+`d A B ↔ d (A ∩ B) B`, or conservative. -/
+theorem conservativity_eq_one_iff :
     conservativity d μ = 1 ↔ (∀ A B, d A B ↔ d (A ∩ B) B) ∨ d.Conservative := by
   rw [← leftCons_eq_one_iff hμ h₁ h₀, ← cons_eq_one_iff hμ h₁ h₀, conservativity]
   grind [cons_le_one d (μ := μ), cons_le_one (swap d) (μ := μ.map Model.swap), leftCons]
+
+end characterizations
 
 /-! ### Three determiners -/
 
@@ -265,8 +257,8 @@ conservativity `1`. -/
 example (hμ : ∀ M, μ {M} ≠ 0) :
     mon (verifies (Det.every : Det α)) μ = 1 ∧ monDown (verifies (Det.every : Det α)) μ = 0 ∧
       cons (Det.every : Det α) μ = 1 :=
-  have h₁ : ∃ A B : Set α, Det.every A B := ⟨∅, ∅, subset_rfl⟩
-  have h₀ : ∃ A B : Set α, ¬ Det.every A B := ⟨Set.univ, ∅, not_univ_subset_empty⟩
+  have h₁ : ∃ M, verifies (Det.every : Det α) M := ⟨⟨∅, ∅⟩, subset_rfl⟩
+  have h₀ : ∃ M, ¬ verifies (Det.every : Det α) M := ⟨⟨Set.univ, ∅⟩, not_univ_subset_empty⟩
   ⟨(mon_eq_one_iff hμ h₁ h₀).2 Det.scopeMonotone_every,
     (monDown_eq_zero_iff hμ h₁ h₀).2 Set.subset_univ,
     (cons_eq_one_iff hμ h₁ h₀).2 Det.conservative_every⟩
@@ -275,8 +267,9 @@ example (hμ : ∀ M, μ {M} ≠ 0) :
 right conservativity `1` and has degree of conservativity `1`. -/
 example (hμ : ∀ M, μ {M} ≠ 0) :
     cons (fun A B : Set α ↦ B ⊆ A) μ ≠ 1 ∧ conservativity (fun A B : Set α ↦ B ⊆ A) μ = 1 :=
-  have h₁ : ∃ A B : Set α, B ⊆ A := ⟨∅, ∅, subset_rfl⟩
-  have h₀ : ∃ A B : Set α, ¬ B ⊆ A := ⟨∅, Set.univ, not_univ_subset_empty⟩
+  have h₁ : ∃ M, verifies (fun A B : Set α ↦ B ⊆ A) M := ⟨⟨∅, ∅⟩, subset_rfl⟩
+  have h₀ : ∃ M, ¬ verifies (fun A B : Set α ↦ B ⊆ A) M :=
+    ⟨⟨∅, Set.univ⟩, not_univ_subset_empty⟩
   ⟨fun h ↦ not_univ_subset_empty
       (((cons_eq_one_iff hμ h₁ h₀).1 h ∅ Set.univ).2 Set.inter_subset_left),
     (conservativity_eq_one_iff hμ h₁ h₀).2 <| .inl fun _ _ ↦
@@ -285,8 +278,8 @@ example (hμ : ∀ M, μ {M} ≠ 0) :
 /-- The relation that everything outside the restrictor is in the scope falls short of degree of
 conservativity `1`. -/
 example (hμ : ∀ M, μ {M} ≠ 0) : conservativity (fun A B : Set α ↦ Aᶜ ⊆ B) μ ≠ 1 := fun h ↦
-  have h₁ : ∃ A B : Set α, Aᶜ ⊆ B := ⟨Set.univ, ∅, by simp⟩
-  have h₀ : ∃ A B : Set α, ¬ Aᶜ ⊆ B := ⟨∅, ∅, by simp⟩
+  have h₁ : ∃ M, verifies (fun A B : Set α ↦ Aᶜ ⊆ B) M := ⟨⟨Set.univ, ∅⟩, by simp [verifies]⟩
+  have h₀ : ∃ M, ¬ verifies (fun A B : Set α ↦ Aᶜ ⊆ B) M := ⟨⟨∅, ∅⟩, by simp [verifies]⟩
   ((conservativity_eq_one_iff hμ h₁ h₀).1 h).elim
     (fun h ↦ by simpa using (h Set.univ ∅).1 (by simp))
     (fun h ↦ by simpa using (h ∅ Set.univ).1 (by simp))
