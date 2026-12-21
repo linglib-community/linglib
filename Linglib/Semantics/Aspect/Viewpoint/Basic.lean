@@ -215,6 +215,11 @@ theorem viewpoint_imperfective_le_unbounded :
 /-- The perfective is closed under superintervals. -/
 theorem monotone_perfective (P : E → Prop) : Monotone (perfective τ P) := monotone_inclusive _
 
+/-- The perfective entails an interval property closed under superintervals exactly when the run
+times do. -/
+theorem perfective_le_iff (hq : Monotone q) : perfective τ P ≤ q ↔ runTimes τ P ≤ q :=
+  inclusive_le_iff hq
+
 /-- An interval containing no event of the predicate has no subinterval containing one. -/
 theorem antitone_not_perfective (P : E → Prop) : Antitone fun t ↦ ¬ perfective τ P t :=
   fun _ _ hle h hp ↦ h (monotone_perfective P hle hp)

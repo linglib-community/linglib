@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.Interval.Basic
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Definability
 public import Mathlib.Order.Hom.BoundedLattice
 
 /-!
@@ -35,6 +35,7 @@ which are the moments `a` at which `p` is possible along containment,
 ## Main definitions
 
 * `Temporal.inclusive`, `Temporal.durative`: possibility and necessity over subintervals.
+* `Temporal.inclusiveClosure`: the inclusive reading as a closure operator.
 * `Temporal.HasSubintervalProperty`: the subinterval property at a granularity.
 * `Temporal.timeTrace`: the moments an interval property covers.
 * `Temporal.timeTraceSupBotHom`: the time trace as a map preserving joins and the bottom.
@@ -123,6 +124,28 @@ theorem le_durative_iff : p ≤ durative p ↔ Antitone p :=
 @[simp] theorem durative_durative (p : NonemptyInterval T → Prop) :
     durative (durative p) = durative p :=
   durative_eq_of_antitone (antitone_durative p)
+
+instance : SetRel.IsRefl {x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst} :=
+  ⟨fun i ↦ (le_refl i : i ≤ i)⟩
+
+instance : SetRel.IsTrans {x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst} :=
+  ⟨fun i j k (h : j ≤ i) (h' : k ≤ j) ↦ (h'.trans h : k ≤ i)⟩
+
+/-- The inclusive reading, as a closure operator on interval properties. -/
+def inclusiveClosure : ClosureOperator (NonemptyInterval T → Prop) :=
+  diamondClosure {x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}
+
+@[simp] theorem coe_inclusiveClosure : ⇑(inclusiveClosure (T := T)) = inclusive := rfl
+
+/-- The closed interval properties are those closed under superintervals. -/
+theorem isClosed_inclusiveClosure_iff : inclusiveClosure.IsClosed p ↔ Monotone p :=
+  isClosed_diamondClosure_iff.trans
+    ⟨fun h _ _ hst hs ↦ h hst hs, fun h _ _ hst hs ↦ h hst hs⟩
+
+/-- The inclusive reading of a property is the least property closed under superintervals that
+it entails. -/
+theorem inclusive_le_iff (hq : Monotone q) : inclusive p ≤ q ↔ p ≤ q :=
+  (isClosed_inclusiveClosure_iff.2 hq).closure_le_iff
 
 /-- A property closed under superintervals holds throughout an interval exactly when it holds at
 every moment of the interval. -/
