@@ -221,8 +221,8 @@ theorem le_get_some_of_perfect (h : (le τ (Det.some {e | P w e}) a).Dom)
 -- the language file's perfective holds at no point of evaluation of a predicate without point
 -- events
 theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ IsMin (τ e)) (t : T) :
-    ¬ viewpoint ⟦Mandarin.Aspect.le.viewpoint⟧ τ (P w) (.pure t) := fun h ↦
-  let ⟨e, hle, he⟩ := viewpoint_iff.1 h
+    ∀ v ∈ Mandarin.Aspect.le.viewpoint, ¬ viewpoint ⟦v⟧ τ (P w) (.pure t) := fun v hv h ↦
+  let ⟨e, hle, he⟩ := viewpoint_iff.1 (Option.some.inj hv ▸ h)
   have hle := NonemptyInterval.le_def.1 (ViewpointType.relation_mem_perfective.1 hle)
   hP e he <| NonemptyInterval.isMin_iff.2 <| le_antisymm (τ e).fst_le_snd (hle.2.trans hle.1)
 
