@@ -22,7 +22,8 @@ determiner is the average of its left and right degrees, each the larger of the 
 downward degree, and its degree of conservativity is the larger of the left and the right degree.
 
 A determiner that is true at some model and false at another has upward degree `1` exactly when it
-is scope monotone, and degree of right conservativity `1` exactly when it is conservative,
+is scope monotone, and upward degree `0` exactly when it holds of every restrictor with the empty
+scope. It has degree of right conservativity `1` exactly when it is conservative,
 `d A B ↔ d A (A ∩ B)`. Its degree of monotonicity is `1` exactly when it is monotone or antitone
 in each argument, and its degree of conservativity is `1` exactly when it is conservative or left
 conservative, `d A B ↔ d (A ∩ B) B`. The relation of *only* is left conservative and not
@@ -144,6 +145,31 @@ theorem cons_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h�
   rw [cons, uncertaintyCoeff_eq_one_iff μ .of_discrete .of_discrete
     (entropy_ne_zero_of_ne hμ .of_discrete hMN), condEntropy_restrict_eq_zero_iff hμ]
 
+private theorem exists_verifies (h₁ : ∃ A B, d A B) : ∃ M, verifies d M :=
+  let ⟨A, B, h⟩ := h₁; ⟨⟨A, B⟩, h⟩
+
+private theorem exists_not_verifies (h₀ : ∃ A B, ¬ d A B) : ∃ M, ¬ verifies d M :=
+  let ⟨A, B, h⟩ := h₀; ⟨⟨A, B⟩, h⟩
+
+/-- A determiner true at some model and false at another has upward degree of monotonicity `0`
+exactly when it holds of every restrictor with the empty scope. -/
+theorem mon_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
+    mon (verifies d) μ = 0 ↔ ∀ A, d A ∅ := by
+  refine (mon_eq_zero_iff_upperClosure hμ (exists_verifies h₁) (exists_not_verifies h₀)).trans
+    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
+      ⟨⟨M.restrictor, ∅⟩, h _, rfl, Set.empty_subset _⟩⟩
+  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, ∅⟩ : Model α))
+  rwa [show B = ∅ from Set.subset_empty_iff.1 hB] at hd
+
+theorem monDown_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
+    monDown (verifies d) μ = 0 ↔ ∀ A, d A Set.univ := by
+  refine (monDown_eq_zero_iff_lowerClosure hμ (exists_verifies h₁)
+    (exists_not_verifies h₀)).trans
+    ⟨fun h A ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun M ↦
+      ⟨⟨M.restrictor, Set.univ⟩, h _, rfl, Set.subset_univ _⟩⟩
+  obtain ⟨⟨_, B⟩, hd, rfl, hB⟩ := h.ge (Set.mem_univ (⟨A, Set.univ⟩ : Model α))
+  rwa [show B = Set.univ from Set.univ_subset_iff.1 hB] at hd
+
 /-! ### The degrees of a determiner -/
 
 omit [IsProbabilityMeasure μ] in
@@ -234,12 +260,15 @@ variable [Nonempty α]
 private theorem not_univ_subset_empty : ¬ (Set.univ : Set α) ⊆ ∅ := fun h ↦
   h (Set.mem_univ (Classical.arbitrary α))
 
-/-- *Every* has upward degree of monotonicity `1` and degree of right conservativity `1`. -/
+/-- *Every* has upward degree of monotonicity `1`, downward degree `0` and degree of right
+conservativity `1`. -/
 example (hμ : ∀ M, μ {M} ≠ 0) :
-    mon (verifies (Det.every : Det α)) μ = 1 ∧ cons (Det.every : Det α) μ = 1 :=
+    mon (verifies (Det.every : Det α)) μ = 1 ∧ monDown (verifies (Det.every : Det α)) μ = 0 ∧
+      cons (Det.every : Det α) μ = 1 :=
   have h₁ : ∃ A B : Set α, Det.every A B := ⟨∅, ∅, subset_rfl⟩
   have h₀ : ∃ A B : Set α, ¬ Det.every A B := ⟨Set.univ, ∅, not_univ_subset_empty⟩
   ⟨(mon_eq_one_iff hμ h₁ h₀).2 Det.scopeMonotone_every,
+    (monDown_eq_zero_iff hμ h₁ h₀).2 Set.subset_univ,
     (cons_eq_one_iff hμ h₁ h₀).2 Det.conservative_every⟩
 
 /-- The relation of *only*, that the scope lies inside the restrictor, falls short of degree of

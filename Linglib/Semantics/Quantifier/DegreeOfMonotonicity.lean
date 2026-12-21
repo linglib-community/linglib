@@ -37,6 +37,8 @@ the inner negation of a quantifier is its downward degree.
   not constant has degree `1` exactly when it is monotone.
 * `Quantifier.mon_Prop_eq`: the degree of a predicate is its uncertainty coefficient given
   membership in its upper closure.
+* `Quantifier.mon_eq_zero_iff_upperClosure`: a predicate that holds somewhere and fails somewhere
+  has degree `0` exactly when its upper closure is everything.
 * `Quantifier.mon_eq_zero_iff`: a predicate on an order with a bottom that holds somewhere and
   fails somewhere has degree `0` exactly when it holds at the bottom.
 * `Quantifier.mon_innerNeg`: under a probability that complementation preserves, the degree of the
@@ -169,6 +171,13 @@ theorem mon_lt_mon_of_ssubset (hμ : ∀ i, μ {i} ≠ 0) (hX : H[X ; μ] ≠ 0)
   mon_lt_mon hX h (ENNReal.toReal_strict_mono (measure_ne_top μ _)
     (measure_lt_measure_of_ssubset hμ (measure_ne_top μ _) hss))
 
+@[to_dual monDown_eq_zero_iff_lowerClosure]
+theorem mon_eq_zero_iff_upperClosure (hμ : ∀ i, μ {i} ≠ 0) (h₁ : ∃ i, X i) (h₀ : ∃ i, ¬ X i) :
+    mon X μ = 0 ↔ (↑(upperClosure {i | X i}) : Set ι) = Set.univ := by
+  rw [mon_Prop_eq]
+  exact uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {i | X i}) hμ .of_discrete
+    .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)
+
 end preorder
 
 section partialOrder
@@ -180,18 +189,14 @@ variable {ι : Type*} [PartialOrder ι] [MeasurableSpace ι] [DiscreteMeasurable
 monotonicity `0` exactly when it holds at the bottom. -/
 theorem mon_eq_zero_iff [OrderBot ι] (hμ : ∀ i, μ {i} ≠ 0) (h₁ : ∃ i, X i) (h₀ : ∃ i, ¬ X i) :
     mon X μ = 0 ↔ X ⊥ := by
-  rw [mon_Prop_eq]
-  refine (uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {i | X i}) hμ .of_discrete
-    .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
+  refine (mon_eq_zero_iff_upperClosure hμ h₁ h₀).trans
     ⟨fun h ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun i ↦ ⟨⊥, h, bot_le⟩⟩
   obtain ⟨i, hi, hle⟩ := h.ge (Set.mem_univ ⊥)
   exact le_bot_iff.1 hle ▸ hi
 
 theorem monDown_eq_zero_iff [OrderTop ι] (hμ : ∀ i, μ {i} ≠ 0) (h₁ : ∃ i, X i)
     (h₀ : ∃ i, ¬ X i) : monDown X μ = 0 ↔ X ⊤ := by
-  rw [monDown_Prop_eq]
-  refine (uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {i | X i}) hμ .of_discrete
-    .of_discrete subset_lowerClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
+  refine (monDown_eq_zero_iff_lowerClosure hμ h₁ h₀).trans
     ⟨fun h ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun i ↦ ⟨⊤, h, le_top⟩⟩
   obtain ⟨i, hi, hle⟩ := h.ge (Set.mem_univ ⊤)
   exact top_le_iff.1 hle ▸ hi
