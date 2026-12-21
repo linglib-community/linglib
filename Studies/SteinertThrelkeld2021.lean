@@ -30,7 +30,9 @@ in each argument. Left conservativity is the intersection condition `d A B ↔ d
 holds of a determiner exactly when its converse is conservative, and the degree of conservativity
 is `1` exactly when the determiner is weakly conservative in the sense of [zuber-keenan-2019]: it
 satisfies the intersection condition or is conservative. *Only* is the converse of *every*, so it
-falls short of right degree `1` and has degree of conservativity `1`.
+falls short of right degree `1` and has degree of conservativity `1`. A symmetric determiner is its
+own converse, so under a probability that the exchange preserves its left degrees are its right
+degrees.
 
 ## Implementation notes
 
@@ -158,6 +160,29 @@ theorem rightMon_le_one (d : Det α) : rightMon d μ ≤ 1 :=
 
 theorem cons_le_one (d : Det α) : cons d μ ≤ 1 :=
   uncertaintyCoeff_le_one μ .of_discrete .of_discrete
+
+section symmetric
+
+omit [IsProbabilityMeasure μ]
+
+variable [Std.Symm d] (hμ : μ.map Model.swap = μ)
+include hμ
+
+-- A symmetric determiner is its own converse, so its left degrees are its right degrees under a
+-- probability that the exchange of restrictor and scope preserves.
+theorem leftMon_eq_rightMon : leftMon d μ = rightMon d μ := by
+  rw [leftMon, Det.swap_eq_self, hμ]
+
+theorem leftCons_eq_cons : leftCons d μ = cons d μ := by
+  rw [leftCons, Det.swap_eq_self, hμ]
+
+theorem monotonicity_eq_rightMon : monotonicity d μ = rightMon d μ := by
+  rw [monotonicity, leftMon_eq_rightMon hμ, add_self_div_two]
+
+theorem conservativity_eq_cons : conservativity d μ = cons d μ := by
+  rw [conservativity, leftCons_eq_cons hμ, sup_idem]
+
+end symmetric
 
 theorem condEntropy_restrict_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) :
     H[verifies d | verifies d ∘ Model.restrict ; μ] = 0 ↔ d.Conservative := by
