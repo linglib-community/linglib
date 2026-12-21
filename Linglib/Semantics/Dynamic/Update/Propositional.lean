@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.ParsingPoint
+public import Linglib.Semantics.Presupposition.Projection
 public import Linglib.Semantics.Dynamic.Update.Trivalent
 
 /-!
@@ -117,14 +117,17 @@ theorem contextChange_get {F : Formula Atom} {C : Set W} (h : (F.contextChange I
 trigger is satisfied in its local context there, the local context being the least restriction of
 the trigger's gap that is transparent for every good final. -/
 theorem admits_contextChange_iff_forall_satisfied {F : Formula Atom} {C : Set W} :
-    (F.contextChange I).Admits C ↔ ∀ o ∈ F.occurrences I, o.Satisfied 0 C :=
-  (admits_contextChange_iff I).trans (forall_occurrences_satisfied_iff I F C).symm
+    (F.contextChange I).Admits C ↔
+      ∀ o ∈ F.triggers, Satisfied C (o.1.goodFinals I) (I o.2.1) :=
+  (admits_contextChange_iff I).trans (subset_compl_gapExt_middleKleene_iff I F C)
 
 /-- The context change potential of a formula admits a context iff the presupposition of each
 trigger is a transparent restriction of its gap for every good final. -/
 theorem admits_contextChange_iff_forall_transparent {F : Formula Atom} {C : Set W} :
-    (F.contextChange I).Admits C ↔ ∀ o ∈ F.occurrences I, o.Transparent 0 C :=
-  (admits_contextChange_iff I).trans (forall_occurrences_transparent_iff I F C).symm
+    (F.contextChange I).Admits C ↔
+      ∀ o ∈ F.triggers, Transparent C (o.1.goodFinals I) (I o.2.1) :=
+  (admits_contextChange_iff_forall_satisfied I).trans <| forall₂_congr fun o _ ↦
+    (SyntacticEnvironment.isLocalContext_localContext I o.1 C).satisfied_iff_transparent _
 
 end Formula
 

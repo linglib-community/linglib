@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.SyntacticEnvironment
+public import Linglib.Semantics.Presupposition.Projection
 public import Linglib.Semantics.Presupposition.Occurrence
 
 /-!
@@ -49,18 +49,6 @@ namespace Presupposition
 open Propositional (Connective)
 
 variable {Atom W : Type*}
-
-/-- The material after the gap of an environment contains no trigger. -/
-def SyntacticEnvironment.TriggerFreeFinal (K : SyntacticEnvironment Atom) : Prop :=
-  ∀ c G, (.left c G : Step Atom) ∈ K → Formula.triggers G = []
-
-theorem SyntacticEnvironment.triggerFreeFinal_append {K K' : SyntacticEnvironment Atom} :
-    (K ++ K').TriggerFreeFinal ↔ K.TriggerFreeFinal ∧ K'.TriggerFreeFinal := by
-  simp only [TriggerFreeFinal, List.mem_append, or_imp, forall_and]
-
-theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
-    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → Formula.triggers G = [] := by
-  simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
 
 /-! ### Parsing points -/
 
@@ -199,22 +187,6 @@ theorem agreeUpTo_iff_eq {n : ℕ} {K K' : SyntacticEnvironment Atom} (hn : righ
     simp only [AgreeUpTo, Step.agreeUpTo_iff_eq (show Step.rightItems s ≤ n by omega),
       ih (show rightItems K ≤ n - Step.rightItems s by omega)]
     exact ⟨fun ⟨_, _, he, rfl, rfl⟩ ↦ he, fun h ↦ ⟨s, K, h, rfl, rfl⟩⟩
-
-theorem agreeUpTo_append_singleton {n : ℕ} {K L : SyntacticEnvironment Atom} {s : Step Atom} :
-    AgreeUpTo n (K ++ [s]) L ↔
-      ∃ K' s', L = K' ++ [s'] ∧ AgreeUpTo n K K' ∧ s.AgreeUpTo (n - rightItems K) s' := by
-  induction K generalizing n L with
-  | nil =>
-    simp only [List.nil_append, AgreeUpTo, rightItems_nil, Nat.sub_zero]
-    exact ⟨fun ⟨s', K'', he, hs, hK⟩ ↦ ⟨[], s', by rw [he, hK]; rfl, rfl, hs⟩,
-      fun ⟨K', s', he, hK, hs⟩ ↦ ⟨s', [], by rw [he, hK]; rfl, hs, rfl⟩⟩
-  | cons t K ih =>
-    simp only [List.cons_append, AgreeUpTo, rightItems_cons, ih]
-    constructor
-    · rintro ⟨t', _, rfl, ht, K', s', rfl, hK, hs⟩
-      exact ⟨t' :: K', s', rfl, ⟨t', K', rfl, ht, hK⟩, by rwa [Nat.sub_add_eq]⟩
-    · rintro ⟨_, s', rfl, ⟨t', K', rfl, ht, hK⟩, hs⟩
-      exact ⟨t', K' ++ [s'], rfl, ht, K', s', rfl, hK, by rwa [← Nat.sub_add_eq]⟩
 
 /-! ### The continuations at a parsing point -/
 

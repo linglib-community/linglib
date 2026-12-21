@@ -8,22 +8,33 @@ public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
 
 A quantified clause `(Q R. S)` is a quantifier on the tree of numbers with a restrictor and a
 nuclear scope, formulas of the propositional fragment whose atoms denote sets of world–individual
-pairs (`Presupposition.QuantifiedClause`). Its truth set is that of the nuclear scope's quantified
-sentence, with the restrictor and the scope read off the formulas' denotations
-(`QuantifiedClause.truth`).
+pairs. Its truth set is that of the nuclear scope's quantified sentence, with the restrictor and
+the scope read off the formulas' denotations.
 
 A trigger of the clause sits in one argument of the quantifier, with the other argument given: in
-the restrictor before the scope, or in the scope after the restrictor (`QuantifiedClause.Arg`). Its
-environment is that argument together with the trigger's environment inside the argument's formula
-(`QuantifiedClause.Env`), and its meaning is the function from the gap's denotation to the clause's
-truth set. A good final of the clause may replace the scope after a restrictor and keeps the
-restrictor before a scope (`QuantifiedClause.Env.SameInitialString`). At a parsing point after the
-gap, the continuations are those of the argument's formula composed with what the good finals of the
-clause give the argument there: every scope at the first parsing point after a restrictor, the
-clause's own scope afterwards (`QuantifiedClause.Env.continuations`). The triggers of a clause are
-listed with their environments by `QuantifiedClause.triggers`, filling the gap of each gives back
-the clause (`QuantifiedClause.fill_of_mem_triggers`), and `QuantifiedClause.occurrences` lists them
-as occurrences with their parsing points.
+the restrictor before the scope, or in the scope after the restrictor. Its environment is that
+argument together with the trigger's environment inside the argument's formula, and its meaning is
+the function from the gap's denotation to the clause's truth set. A good final of the clause may
+replace the scope after a restrictor and keeps the restrictor before a scope. At a parsing point
+after the gap, the continuations are those of the argument's formula composed with what the good
+finals of the clause give the argument there: every scope at the first parsing point after a
+restrictor, the clause's own scope afterwards.
+
+## Main definitions
+
+* `QuantifiedClause`: a quantifier with a restrictor and a nuclear scope.
+* `QuantifiedClause.truth I c`: the truth set of a clause.
+* `QuantifiedClause.Env`: a quantified clause with a gap.
+* `QuantifiedClause.Env.continuations I k n`: the continuations at parsing point `n`.
+* `QuantifiedClause.triggers c`: the triggers of a clause with their environments.
+* `QuantifiedClause.occurrences I c`: the triggers of a clause as occurrences.
+
+## Main results
+
+* `QuantifiedClause.Env.truth_fill`: the truth set of a filled environment is the meaning of the
+  environment at the meaning of what fills the gap.
+* `QuantifiedClause.fill_of_mem_triggers`: filling the gap of a trigger's environment with the
+  trigger gives the clause.
 
 ## Implementation notes
 
@@ -129,12 +140,6 @@ theorem continuations_top (q : NumberTree) (a : Arg Atom) :
     a.continuations I q ⊤ = {a.truth I q} := by
   cases a <;> simp [continuations, truth]
 
-/-- Two arguments have the same initial string when a good final may turn one into the other: it
-may replace the scope after a restrictor, and keeps the restrictor before a scope. -/
-inductive SameInitialString : Arg Atom → Arg Atom → Prop
-  | restrictor (S S' : Formula Atom) : SameInitialString (.restrictor S) (.restrictor S')
-  | scope (R : Formula Atom) : SameInitialString (.scope R) (.scope R)
-
 end Arg
 
 namespace Env
@@ -182,18 +187,6 @@ def occurrence (k : Env Atom) (p p' : Atom) : Occurrence W (Set (W × E)) where
   truth := k.truth I
   antitone_continuations := k.antitone_continuations I
   continuations_top := k.continuations_top I
-
-/-- `SameInitialString k k'` holds when `k'` keeps the material of `k` before the gap and replaces
-what follows it: the quantifier, a restrictor before the scope, and the material before the gap
-inside the argument stay. -/
-def SameInitialString (k k' : Env Atom) : Prop :=
-  k.quantifier = k'.quantifier ∧ k.arg.SameInitialString k'.arg ∧
-    k'.inner.initialString = k.inner.initialString
-
-/-- The material after the gap of a clause's environment contains no trigger: none after the gap
-inside the argument, and none in a scope after a restrictor. -/
-def TriggerFreeFinal (k : Env Atom) : Prop :=
-  k.inner.TriggerFreeFinal ∧ ∀ S, k.arg = .restrictor S → S.triggers = []
 
 end Env
 
