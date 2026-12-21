@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Propositional.Context
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Presupposition.Formula
 public import Linglib.Semantics.Presupposition.LocalContext.Dependence
@@ -37,8 +38,7 @@ evaluation is defined at a world iff every trigger's presupposition holds there.
 
 ## Main definitions
 
-* `SyntacticEnvironment`: a formula with a gap.
-* `SyntacticEnvironment.fill K X`: the formula that fills the gap of `K` with `X`.
+* `SyntacticEnvironment`: a formula with a gap, a one-hole context of a formula.
 * `SyntacticEnvironment.truth I K`: the meaning of `K`, as a function of the gap's truth set.
 * `SyntacticEnvironment.initialString K`: what precedes the gap of `K`.
 * `SyntacticEnvironment.localContext I K C`: Karttunen's local context of the gap in `C`.
@@ -66,6 +66,10 @@ The source defines good finals on strings. Its bracketed syntax determines the s
 the root from the string before the gap, so the initial string is given here step by step, and the
 good finals are the environments it is the initial string of.
 
+An environment is a one-hole context of the propositional formulas, `Propositional.Formula.Context`,
+and a step is a frame of one; the definitions here are those of the presupposition fragment, whose
+letters are atoms and triggers.
+
 ## References
 
 * [schlenker-2009]
@@ -87,92 +91,72 @@ variable {Atom W : Type*}
 
 /-! ### Environments -/
 
+/-- A syntactic environment `a _ b` is a formula with a gap: a one-hole context of a formula, the
+steps from the gap to the root, innermost first. -/
+abbrev SyntacticEnvironment (Atom : Type*) :=
+  Propositional.Formula.Context Empty Connective (Atom ⊕ Atom × Atom)
+
 /-- One step from a gap to the root is the argument of a negation, or the first (`left`) or second
 (`right`) argument of a binary connective whose other argument is given. -/
-inductive SyntacticEnvironment.Step (Atom : Type*) where
-  | not
-  | left (c : Connective) (G : Formula Atom)
-  | right (c : Connective) (F : Formula Atom)
-  deriving DecidableEq
-
-/-- A syntactic environment `a _ b` is a formula with a gap, given as the steps from the gap to
-the root, innermost first. -/
-abbrev SyntacticEnvironment (Atom : Type*) := List (SyntacticEnvironment.Step Atom)
+abbrev SyntacticEnvironment.Step (Atom : Type*) :=
+  Propositional.Formula.Frame Empty Connective (Atom ⊕ Atom × Atom)
 
 namespace SyntacticEnvironment
 
 namespace Step
 
-/-- The formula that fills the gap of a step with a formula. -/
-def fill : Step Atom → Formula Atom → Formula Atom
-  | not, X => .not X
-  | left c G, X => .bin c X G
-  | right c F, X => .bin c F X
-
 /-- The meaning of a step as a function of the gap's truth set. -/
-def truth (I : Atom → Set W) : Step Atom → Set W → Set W
-  | not, d => dᶜ
-  | left c G, d => {w | c.eval (w ∈ d) (w ∈ G.truth I)}
-  | right c F, d => {w | c.eval (w ∈ F.truth I) (w ∈ d)}
+def truth (I : Atom → Set W) (s : Step Atom) : Set W → Set W :=
+  s.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2)
 
-theorem truth_fill (I : Atom → Set W) (s : Step Atom) (X : Formula Atom) :
-    (s.fill X).truth I = s.truth I (X.truth I) := by
-  cases s <;> first | rfl | exact Formula.truth_bin ..
+@[simp] theorem truth_neg (I : Atom → Set W) (d : Set W) : truth I (.neg : Step Atom) d = dᶜ := rfl
+
+@[simp] theorem truth_left (I : Atom → Set W) (c : Connective) (G : Formula Atom) (d : Set W) :
+    truth I (.left c G) d = {w | c.eval (w ∈ d) (w ∈ G.truth I)} := by
+  cases c <;> rfl
+
+@[simp] theorem truth_right (I : Atom → Set W) (c : Connective) (F : Formula Atom) (d : Set W) :
+    truth I (.right c F) d = {w | c.eval (w ∈ F.truth I) (w ∈ d)} := by
+  cases c <;> rfl
 
 theorem isTruthFunctional_truth (I : Atom → Set W) (s : Step Atom) :
     IsTruthFunctional (s.truth I) := fun w d d' h ↦ by
-  cases s <;> simp [truth, h]
+  rcases s with _ | o | _ | _
+  exacts [by simp [h], o.elim, by simp [h], by simp [h]]
 
 end Step
 
-/-- The formula that fills the gap of an environment with a formula. -/
-def fill : SyntacticEnvironment Atom → Formula Atom → Formula Atom
-  | [], X => X
-  | s :: K, X => fill K (s.fill X)
-
 /-- The meaning of an environment as a function of the gap's truth set. -/
-def truth (I : Atom → Set W) : SyntacticEnvironment Atom → Set W → Set W
-  | [], d => d
-  | s :: K, d => truth I K (s.truth I d)
+def truth (I : Atom → Set W) (K : SyntacticEnvironment Atom) : Set W → Set W :=
+  K.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2)
 
-@[simp] theorem fill_nil (X : Formula Atom) : fill [] X = X := rfl
+@[simp] theorem truth_nil (I : Atom → Set W) (d : Set W) :
+    truth I ([] : SyntacticEnvironment Atom) d = d := rfl
 
-@[simp] theorem fill_cons (s : Step Atom) (K : SyntacticEnvironment Atom) (X : Formula Atom) :
-    fill (s :: K) X = fill K (s.fill X) := rfl
+@[simp] theorem truth_cons (I : Atom → Set W) (s : Step Atom) (K : SyntacticEnvironment Atom)
+    (d : Set W) : truth I (s :: K) d = truth I K (s.truth I d) := rfl
 
-theorem fill_append (K K' : SyntacticEnvironment Atom) (X : Formula Atom) :
-    fill (K ++ K') X = fill K' (fill K X) := by
-  induction K generalizing X with
-  | nil => rfl
-  | cons s K ih => exact ih _
-
-theorem truth_append (I : Atom → Set W) (K K' : SyntacticEnvironment Atom) (d : Set W) :
-    truth I (K ++ K') d = truth I K' (truth I K d) := by
-  induction K generalizing d with
-  | nil => rfl
-  | cons s K ih => exact ih _
-
-theorem truth_fill (I : Atom → Set W) (K : SyntacticEnvironment Atom) (X : Formula Atom) :
-    (K.fill X).truth I = K.truth I (X.truth I) := by
-  induction K generalizing X with
-  | nil => rfl
-  | cons s K ih => rw [fill_cons, ih, Step.truth_fill]; rfl
+/-- The meaning of a filled environment is the meaning of the environment at the meaning of what
+fills the gap. -/
+theorem truth_plug (I : Atom → Set W) (K : SyntacticEnvironment Atom) (X : Formula Atom) :
+    Formula.truth I (K.plug X) = K.truth I (X.truth I) :=
+  Propositional.Formula.Context.eval_plug ..
 
 theorem isTruthFunctional_truth (I : Atom → Set W) (K : SyntacticEnvironment Atom) :
     IsTruthFunctional (K.truth I) := by
   induction K with
   | nil => exact fun _ _ _ h ↦ h
-  | cons s K ih => exact ih.comp (s.isTruthFunctional_truth I)
+  | cons s K ih => exact ih.comp (Step.isTruthFunctional_truth I s)
 
 /-- The truth value depends on the gap of an environment where it depends on the gap of each
 step. -/
 theorem dependsAt_truth_iff (I : Atom → Set W) {K : SyntacticEnvironment Atom} {w : W} :
-    DependsAt (K.truth I) w ↔ ∀ s ∈ K, DependsAt (s.truth I) w := by
+    DependsAt (K.truth I) w ↔ ∀ s ∈ K, DependsAt (Step.truth I s) w := by
   induction K with
-  | nil => simp [DependsAt, truth]
+  | nil => simp [DependsAt]
   | cons s K ih =>
     rw [List.forall_mem_cons, ← ih]
-    exact (isTruthFunctional_truth I K).dependsAt_comp (f := s.truth I)
+    exact (isTruthFunctional_truth I K).dependsAt_comp (f := Step.truth I s)
 
 /-! ### Initial strings -/
 
@@ -190,23 +174,24 @@ namespace Step
 
 /-- The part of a step that precedes its gap. -/
 def initial : Step Atom → Initial Atom
-  | not => .not
-  | left .cond _ => .antecedent
-  | left _ _ => .first
-  | right c F => .second c F
+  | .neg => .not
+  | .left .cond _ => .antecedent
+  | .left _ _ => .first
+  | .right c F => .second c F
 
-@[simp] theorem initial_not : (not : Step Atom).initial = .not := rfl
+@[simp] theorem initial_neg : initial (.neg : Step Atom) = .not := rfl
 
 @[simp] theorem initial_right (c : Connective) (F : Formula Atom) :
-    (right c F).initial = .second c F := rfl
+    initial (.right c F : Step Atom) = .second c F := rfl
 
 theorem initial_left (c : Connective) (G G' : Formula Atom) :
-    (left c G).initial = (left c G').initial := by cases c <;> rfl
+    initial (.left c G : Step Atom) = initial (.left c G') := by cases c <;> rfl
 
 theorem initial_eq_second_iff {s : Step Atom} {c : Connective} {F : Formula Atom} :
-    s.initial = .second c F ↔ s = right c F := by
-  rcases s with _ | ⟨c', _⟩ | _
+    s.initial = .second c F ↔ s = .right c F := by
+  rcases s with _ | o | ⟨c', _⟩ | _
   · simp
+  · exact o.elim
   · cases c' <;> simp [initial]
   · simp
 
@@ -225,7 +210,8 @@ def Initial.localContext (I : Atom → Set W) : Initial Atom → Set W → Set W
     (Initial.second c F).localContext I C = c.localContext C (F.truth I) := rfl
 
 @[simp] theorem Initial.localContext_initial_left (I : Atom → Set W) (c : Connective)
-    (G : Formula Atom) (C : Set W) : (left c G).initial.localContext I C = C := by
+    (G : Formula Atom) (C : Set W) :
+    (initial (.left c G : Step Atom)).localContext I C = C := by
   cases c <;> rfl
 
 theorem Initial.localContext_eq_inter (I : Atom → Set W) (a : Initial Atom) (C : Set W) :
@@ -237,7 +223,8 @@ theorem Initial.localContext_eq_inter (I : Atom → Set W) (a : Initial Atom) (C
 end Step
 
 /-- The initial string of an environment is what precedes its gap, step by step. -/
-def initialString (K : SyntacticEnvironment Atom) : List (Step.Initial Atom) := K.map Step.initial
+def initialString (K : SyntacticEnvironment Atom) : List (Step.Initial Atom) :=
+  List.map Step.initial K
 
 @[simp] theorem initialString_nil : initialString ([] : SyntacticEnvironment Atom) = [] := rfl
 
@@ -269,16 +256,17 @@ theorem localContext_eq_inter (I : Atom → Set W) (K : SyntacticEnvironment Ato
   | nil => simp
   | cons s K ih =>
     rw [localContext_cons, localContext_cons, Step.Initial.localContext_eq_inter, ih,
-      Step.Initial.localContext_eq_inter I s.initial (localContext I K Set.univ), Set.inter_assoc]
+      Step.Initial.localContext_eq_inter I (Step.initial s) (localContext I K Set.univ),
+      Set.inter_assoc]
 
 example (I : Atom → Set W) (F : Formula Atom) (C : Set W) :
-    localContext I [.right .disj F] C = C ∩ (F.truth I)ᶜ := rfl
+    localContext I ([.right .disj F] : SyntacticEnvironment Atom) C = C ∩ (F.truth I)ᶜ := rfl
 
 example (I : Atom → Set W) (G : Formula Atom) (C : Set W) :
-    localContext I [.left .cond G] C = C := rfl
+    localContext I ([.left .cond G] : SyntacticEnvironment Atom) C = C := rfl
 
 theorem mem_localContext_univ_iff (I : Atom → Set W) {K : SyntacticEnvironment Atom} {w : W} :
-    w ∈ K.localContext I Set.univ ↔ ∀ s ∈ K, w ∈ s.initial.localContext I Set.univ := by
+    w ∈ K.localContext I Set.univ ↔ ∀ s ∈ K, w ∈ (Step.initial s).localContext I Set.univ := by
   induction K with
   | nil => simp
   | cons s K ih =>
@@ -298,11 +286,11 @@ namespace Formula
 open SyntacticEnvironment
 
 /-- The triggers of a formula, each with its environment and its presupposition and assertion, so
-that `K.fill (trigger p p') = F` for every `(K, p, p')` listed. -/
+that `K.plug (trigger p p') = F` for every `(K, p, p')` listed. -/
 def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | atom _ => []
   | trigger p p' => [([], p, p')]
-  | not F => (triggers F).map fun o ↦ (o.1 ++ [.not], o.2)
+  | not F => (triggers F).map fun o ↦ (o.1 ++ [.neg], o.2)
   | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
 
@@ -313,18 +301,18 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | not F ih => simp [triggers, ih]
   | bin c F G ihF ihG => simp [triggers, ihF, ihG]
 
-theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
-    (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
+theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
+    (h : o ∈ F.triggers) : o.1.plug (trigger o.2.1 o.2.2) = F := by
   induction F using Formula.induction generalizing o with
   | atom => simp [triggers] at h
   | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
   | not F ih =>
     obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
-    rw [fill_append, ih ho']; rfl
+    rw [Propositional.Formula.Context.plug_append, ih ho']; rfl
   | bin c F G ihF ihG =>
     rcases List.mem_append.1 h with h | h <;> obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
-    · rw [fill_append, ihF ho']; rfl
-    · rw [fill_append, ihG ho']; rfl
+    · rw [Propositional.Formula.Context.plug_append, ihF ho']; rfl
+    · rw [Propositional.Formula.Context.plug_append, ihG ho']; rfl
 
 /-- A trigger is a sentence letter of a formula exactly when it is one of its triggers. -/
 theorem inr_mem_atoms_iff {F : Formula Atom} {p p' : Atom} :
@@ -344,15 +332,15 @@ namespace SyntacticEnvironment
 variable (I : Atom → Set W)
 
 theorem Step.dependsAt_right_iff (c : Connective) (F : Formula Atom) (w : W) :
-    DependsAt ((Step.right c F).truth I) w ↔ w ∈ c.localContext Set.univ (F.truth I) := by
-  cases c <;> simp [DependsAt, Step.truth, Connective.eval, Connective.localContext]
+    DependsAt (Step.truth I (.right c F)) w ↔ w ∈ c.localContext Set.univ (F.truth I) := by
+  cases c <;> simp [DependsAt, Connective.eval, Connective.localContext]
 
 theorem Step.exists_dependsAt_left (c : Connective) (G : Formula Atom) (w : W) :
-    ∃ G', DependsAt ((Step.left c G').truth I) w := by
+    ∃ G', DependsAt (Step.truth I (.left c G')) w := by
   cases c
-  · exact ⟨.bin .cond G G, by simp [DependsAt, Step.truth, Connective.eval]⟩
-  · exact ⟨.not (.bin .cond G G), by simp [DependsAt, Step.truth, Connective.eval]⟩
-  · exact ⟨.not (.bin .cond G G), by simp [DependsAt, Step.truth, Connective.eval]⟩
+  · exact ⟨.bin .cond G G, by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
 
 /-- Karttunen's table for one step: a world is in the local context of the gap iff the truth value
 there depends on the gap for some step with the same initial part. -/
@@ -360,7 +348,8 @@ theorem Step.exists_dependsAt_iff (s : Step Atom) (w : W) :
     (∃ s' : Step Atom, s'.initial = s.initial ∧ DependsAt (s'.truth I) w) ↔
       w ∈ s.initial.localContext I Set.univ := by
   cases s with
-  | not => exact iff_of_true ⟨.not, rfl, by simp [DependsAt, Step.truth]⟩ trivial
+  | neg => exact iff_of_true ⟨.neg, rfl, by simp [DependsAt]⟩ trivial
+  | op o => exact o.elim
   | left c G =>
     obtain ⟨G', hG'⟩ := exists_dependsAt_left I c G w
     simpa using ⟨.left c G', initial_left c G' G, hG'⟩
@@ -418,7 +407,7 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
     simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
         triggers,
         List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
-        Step.initial_not, Step.Initial.localContext_not]
+        Step.initial_neg, Step.Initial.localContext_not]
     exact ih
   | bin c F G ihF ihG =>
     simp only [triggers, List.forall_mem_append, List.forall_mem_map, localContext_append,

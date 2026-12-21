@@ -141,7 +141,7 @@ namespace Env
 
 /-- Fill the gap of a clause's environment. -/
 def fill (k : Env Atom) (X : Formula Atom) : QuantifiedClause Atom :=
-  k.arg.fill k.quantifier (k.inner.fill X)
+  k.arg.fill k.quantifier (k.inner.plug X)
 
 /-- The meaning of a clause's environment as a function of the gap's denotation. -/
 def truth (k : Env Atom) (d : Set (W × E)) : Set W :=
@@ -151,7 +151,7 @@ theorem truth_fill (k : Env Atom) (X : Formula Atom) :
     (k.fill X).truth I = k.truth I (X.truth I) := by
   obtain ⟨q, a, K⟩ := k
   cases a <;> simp [fill, truth, Arg.fill, Arg.truth, QuantifiedClause.truth,
-    SyntacticEnvironment.truth_fill, scopeTruth, restrictorTruth]
+    SyntacticEnvironment.truth_plug, scopeTruth, restrictorTruth]
 
 /-- The continuations at parsing point `n` after the gap of a clause: the parsing point of the
 argument's formula inside the argument's good finals there, the argument coming after the items
@@ -206,8 +206,8 @@ theorem fill_of_mem_triggers {c : QuantifiedClause Atom} {o : Env Atom × Atom �
     (h : o ∈ c.triggers) : o.1.fill (.trigger o.2.1 o.2.2) = c := by
   obtain ⟨q, R, S⟩ := c
   rcases List.mem_append.1 h with h | h <;> obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
-  · simp [Env.fill, Arg.fill, Formula.fill_of_mem_triggers ho']
-  · simp [Env.fill, Arg.fill, Formula.fill_of_mem_triggers ho']
+  · simp [Env.fill, Arg.fill, Formula.plug_of_mem_triggers ho']
+  · simp [Env.fill, Arg.fill, Formula.plug_of_mem_triggers ho']
 
 end QuantifiedClause
 

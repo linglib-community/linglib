@@ -52,14 +52,14 @@ variable {Atom W : Type*}
 
 /-- The material after the gap of an environment contains no trigger. -/
 def SyntacticEnvironment.TriggerFreeFinal (K : SyntacticEnvironment Atom) : Prop :=
-  ∀ c G, SyntacticEnvironment.Step.left c G ∈ K → G.triggers = []
+  ∀ c G, (.left c G : Step Atom) ∈ K → Formula.triggers G = []
 
 theorem SyntacticEnvironment.triggerFreeFinal_append {K K' : SyntacticEnvironment Atom} :
     (K ++ K').TriggerFreeFinal ↔ K.TriggerFreeFinal ∧ K'.TriggerFreeFinal := by
   simp only [TriggerFreeFinal, List.mem_append, or_imp, forall_and]
 
 theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
-    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → G.triggers = [] := by
+    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → Formula.triggers G = [] := by
   simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
 
 /-! ### Parsing points -/
@@ -80,12 +80,12 @@ def Step.rightItems : Step Atom → ℕ
   | _ => 0
 
 /-- The number of items of the string after the gap. -/
-def rightItems (K : SyntacticEnvironment Atom) : ℕ := (K.map Step.rightItems).sum
+def rightItems (K : SyntacticEnvironment Atom) : ℕ := (List.map Step.rightItems K).sum
 
 @[simp] theorem rightItems_nil : rightItems ([] : SyntacticEnvironment Atom) = 0 := rfl
 
 @[simp] theorem rightItems_cons (s : Step Atom) (K : SyntacticEnvironment Atom) :
-    rightItems (s :: K) = s.rightItems + rightItems K := by
+    rightItems (s :: K) = Step.rightItems s + rightItems K := by
   simp [rightItems]
 
 theorem rightItems_append (K K' : SyntacticEnvironment Atom) :
@@ -94,7 +94,8 @@ theorem rightItems_append (K K' : SyntacticEnvironment Atom) :
 
 /-- `s'` keeps the material of `s` before the gap and its first `n` items after it. -/
 def Step.AgreeUpTo (n : ℕ) : Step Atom → Step Atom → Prop
-  | .not, s' => s' = .not
+  | .neg, s' => s' = .neg
+  | .op o, _ => o.elim
   | .right c F, s' => s' = .right c F
   | .left c G, s' =>
     if n = 0 then ∃ c' G', s' = .left c' G' ∧ (c = .cond ↔ c' = .cond)
@@ -106,11 +107,12 @@ points of [kalomoiros-2023]. -/
 def AgreeUpTo : ℕ → SyntacticEnvironment Atom → SyntacticEnvironment Atom → Prop
   | _, [], K' => K' = []
   | n, s :: K, K' =>
-    ∃ s' K'', K' = s' :: K'' ∧ s.AgreeUpTo n s' ∧ AgreeUpTo (n - s.rightItems) K K''
+    ∃ s' K'', K' = s' :: K'' ∧ Step.AgreeUpTo n s s' ∧ AgreeUpTo (n - Step.rightItems s) K K''
 
 theorem Step.agreeUpTo_zero_iff {s s' : Step Atom} : s.AgreeUpTo 0 s' ↔ s'.initial = s.initial := by
-  rcases s with _ | ⟨c, G⟩ | ⟨c, F⟩ <;> rcases s' with _ | ⟨c', G'⟩ | ⟨c', F'⟩ <;>
-    (try cases c) <;> (try cases c') <;> simp [AgreeUpTo, initial]
+  rcases s with _ | o | ⟨c, G⟩ | ⟨c, F⟩ <;> rcases s' with _ | o' | ⟨c', G'⟩ | ⟨c', F'⟩ <;>
+    (try exact o.elim) <;> (try exact o'.elim) <;> (try cases c) <;> (try cases c') <;>
+    simp [AgreeUpTo, initial]
 
 theorem agreeUpTo_zero_iff {K K' : SyntacticEnvironment Atom} :
     AgreeUpTo 0 K K' ↔ K'.initialString = K.initialString := by
@@ -126,7 +128,8 @@ theorem agreeUpTo_zero_iff {K K' : SyntacticEnvironment Atom} :
 
 theorem Step.AgreeUpTo.refl (n : ℕ) (s : Step Atom) : s.AgreeUpTo n s := by
   cases s with
-  | not => rfl
+  | neg => rfl
+  | op o => exact o.elim
   | right c F => rfl
   | left c G =>
     simp only [AgreeUpTo]
@@ -142,7 +145,8 @@ theorem AgreeUpTo.refl (n : ℕ) (K : SyntacticEnvironment Atom) : AgreeUpTo n K
 theorem Step.AgreeUpTo.mono {m n : ℕ} {s s' : Step Atom} (h : s.AgreeUpTo m s') (hnm : n ≤ m) :
     s.AgreeUpTo n s' := by
   cases s with
-  | not => exact h
+  | neg => exact h
+  | op o => exact o.elim
   | right c F => exact h
   | left c G =>
     simp only [AgreeUpTo] at h ⊢
@@ -177,7 +181,8 @@ theorem AgreeUpTo.mono {m n : ℕ} {K K' : SyntacticEnvironment Atom} (h : Agree
 theorem Step.agreeUpTo_iff_eq {n : ℕ} {s s' : Step Atom} (hn : s.rightItems ≤ n) :
     s.AgreeUpTo n s' ↔ s' = s := by
   cases s with
-  | not => exact Iff.rfl
+  | neg => exact Iff.rfl
+  | op o => exact o.elim
   | right c F => exact Iff.rfl
   | left c G =>
     have h1 : 1 ≤ c.rightItems := by cases c <;> decide
@@ -191,8 +196,8 @@ theorem agreeUpTo_iff_eq {n : ℕ} {K K' : SyntacticEnvironment Atom} (hn : righ
   | nil => exact Iff.rfl
   | cons s K ih =>
     rw [rightItems_cons] at hn
-    simp only [AgreeUpTo, Step.agreeUpTo_iff_eq (show s.rightItems ≤ n by omega),
-      ih (show rightItems K ≤ n - s.rightItems by omega)]
+    simp only [AgreeUpTo, Step.agreeUpTo_iff_eq (show Step.rightItems s ≤ n by omega),
+      ih (show rightItems K ≤ n - Step.rightItems s by omega)]
     exact ⟨fun ⟨_, _, he, rfl, rfl⟩ ↦ he, fun h ↦ ⟨s, K, h, rfl, rfl⟩⟩
 
 theorem agreeUpTo_append_singleton {n : ℕ} {K L : SyntacticEnvironment Atom} {s : Step Atom} :
