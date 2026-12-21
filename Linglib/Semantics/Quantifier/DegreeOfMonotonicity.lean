@@ -130,6 +130,12 @@ theorem monDown_eq_one_iff [Std.Total (α := β) (· ≤ ·)] (hμ : ∀ i, μ {
   rw [monDown, uncertaintyCoeff_eq_one_iff_factorsThrough hμ .of_discrete .of_discrete
     (entropy_ne_zero_of_ne hμ .of_discrete hab), factorsThrough_biSup_ge_iff]
 
+theorem mon_sup_monDown_eq_one_iff [Std.Total (α := β) (· ≤ ·)] (hμ : ∀ i, μ {i} ≠ 0)
+    {f : ι → β} (h : ∃ a b, f a ≠ f b) :
+    mon f μ ⊔ monDown f μ = 1 ↔ Monotone f ∨ Antitone f := by
+  rw [← mon_eq_one_iff hμ h, ← monDown_eq_one_iff hμ h]
+  grind [mon_le_one f (μ := μ), monDown_le_one f (μ := μ)]
+
 /-! ### The degrees of a predicate -/
 
 variable {X X' : ι → Prop}
