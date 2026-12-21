@@ -35,6 +35,9 @@ restrictor, the clause's own scope afterwards.
   environment at the meaning of what fills the gap.
 * `QuantifiedClause.fill_of_mem_triggers`: filling the gap of a trigger's environment with the
   trigger gives the clause.
+* `QuantifiedClause.Env.transparent_continuations_scope`: for a gap in the nuclear scope, the
+  local context inside the scope, computed in the quantifier's local context for its scope, is
+  transparent at every parsing point.
 
 ## Implementation notes
 
@@ -177,6 +180,18 @@ theorem antitone_continuations (k : Env Atom) : Antitone (k.continuations I) := 
   simp only [continuations, ENat.top_sub_natCast, Arg.continuations_top,
     SyntacticEnvironment.continuations_top, Set.image2_singleton]
   rfl
+
+/-- For a gap in the nuclear scope, Karttunen's local context inside the scope, computed in the
+local context that the quantifier gives its scope, is a transparent restriction at every parsing
+point. -/
+theorem transparent_continuations_scope [Finite E] (q : NumberTree) (R : Formula Atom)
+    (K : SyntacticEnvironment Atom) (C : Set W) (n : ℕ∞) :
+    Transparent C ((⟨q, .scope R, K⟩ : Env Atom).continuations I n)
+      (K.localContext I
+        {p | p.1 ∈ C ∧ p ∈ R.truth I ∧ ¬ q.ConstantOnRow (Prod.mk p.1 ⁻¹' R.truth I).ncard}) :=
+  (isLocalContext_scopeTruth q _ C).1.comp <|
+    (K.continuations_zero I ▸ (K.isLocalContext_localContext I _).1).anti
+      (K.antitone_continuations I (zero_le (a := n)))
 
 /-- The occurrence of the trigger `trigger p p'` at the gap of a clause, with the continuations of
 its parsing points. -/
