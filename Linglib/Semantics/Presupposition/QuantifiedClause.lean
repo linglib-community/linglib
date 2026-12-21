@@ -188,7 +188,7 @@ what follows it: the quantifier, a restrictor before the scope, and the material
 inside the argument stay. -/
 def SameInitialString (k k' : Env Atom) : Prop :=
   k.quantifier = k'.quantifier ∧ k.arg.SameInitialString k'.arg ∧
-    k.inner.SameInitialString k'.inner
+    k'.inner.initialString = k.inner.initialString
 
 /-- The material after the gap of a clause's environment contains no trigger: none after the gap
 inside the argument, and none in a scope after a restrictor. -/

@@ -14,7 +14,10 @@ environments, and at `⊤` the meaning of the environment itself.
 
 At parsing point `0` the continuations are the good finals. A later parsing point has fewer
 continuations, and from the number of items after the gap on only the environment itself remains.
-With its continuations at each parsing point, a trigger of a formula is an occurrence.
+With its continuations at each parsing point, a trigger of a formula is an occurrence. The
+presuppositions of the triggers of a formula are all satisfied in their local contexts at the first
+parsing point, or equivalently all transparent there, iff the filtering evaluation of the formula
+is defined throughout the context.
 
 ## Main definitions
 
@@ -27,6 +30,11 @@ With its continuations at each parsing point, a trigger of a formula is an occur
 
 * `SyntacticEnvironment.continuations_zero`: `K.continuations I 0 = K.goodFinals I`.
 * `SyntacticEnvironment.antitone_continuations`: a later parsing point has fewer continuations.
+* `Formula.forall_occurrences_satisfied_iff`: the presupposition of every trigger is satisfied in
+  its local context at the first parsing point iff the filtering evaluation is defined throughout
+  the context.
+* `Formula.forall_occurrences_transparent_iff`: the same for transparency at the first parsing
+  point.
 
 ## References
 
@@ -100,24 +108,21 @@ def AgreeUpTo : ℕ → SyntacticEnvironment Atom → SyntacticEnvironment Atom 
   | n, s :: K, K' =>
     ∃ s' K'', K' = s' :: K'' ∧ s.AgreeUpTo n s' ∧ AgreeUpTo (n - s.rightItems) K K''
 
-theorem Step.agreeUpTo_zero_iff {s s' : Step Atom} : s.AgreeUpTo 0 s' ↔ s.SameInitialString s' := by
-  cases s with
-  | not => exact ⟨fun h ↦ h ▸ .not, fun h ↦ by cases h; rfl⟩
-  | right c F => exact ⟨fun h ↦ h ▸ .right c F, fun h ↦ by cases h; rfl⟩
-  | left c G =>
-    simp only [AgreeUpTo, ite_true]
-    exact ⟨fun ⟨c', G', he, hc⟩ ↦ he ▸ .left hc G G', fun h ↦ by cases h with
-      | left hc _ G' => exact ⟨_, G', rfl, hc⟩⟩
+theorem Step.agreeUpTo_zero_iff {s s' : Step Atom} : s.AgreeUpTo 0 s' ↔ s'.initial = s.initial := by
+  rcases s with _ | ⟨c, G⟩ | ⟨c, F⟩ <;> rcases s' with _ | ⟨c', G'⟩ | ⟨c', F'⟩ <;>
+    (try cases c) <;> (try cases c') <;> simp [AgreeUpTo, initial]
 
 theorem agreeUpTo_zero_iff {K K' : SyntacticEnvironment Atom} :
-    AgreeUpTo 0 K K' ↔ SameInitialString K K' := by
+    AgreeUpTo 0 K K' ↔ K'.initialString = K.initialString := by
   induction K generalizing K' with
-  | nil => exact ⟨fun h ↦ h ▸ .nil, fun h ↦ by cases h; rfl⟩
+  | nil => simp [AgreeUpTo, initialString]
   | cons s K ih =>
-    simp only [AgreeUpTo, Nat.zero_sub, SameInitialString, List.forall₂_cons_left_iff, ih,
-      Step.agreeUpTo_zero_iff]
-    exact ⟨fun ⟨s', K'', he, hs, hK⟩ ↦ ⟨s', K'', hs, hK, he⟩,
-      fun ⟨s', K'', hs, hK, he⟩ ↦ ⟨s', K'', he, hs, hK⟩⟩
+    simp only [AgreeUpTo, Nat.zero_sub, ih, Step.agreeUpTo_zero_iff, initialString_cons]
+    refine ⟨?_, fun h ↦ ?_⟩
+    · rintro ⟨s', K'', rfl, hs, hK⟩
+      rw [initialString_cons, hs, hK]
+    · obtain ⟨s', K'', rfl, hs, hK⟩ := List.map_eq_cons_iff.1 h
+      exact ⟨s', K'', rfl, hs, hK⟩
 
 theorem Step.AgreeUpTo.refl (n : ℕ) (s : Step Atom) : s.AgreeUpTo n s := by
   cases s with
@@ -282,5 +287,27 @@ theorem Formula.forall_mem_occurrences {I : Atom → Set W} {F : Formula Atom}
     {P : Occurrence W (Set W) → Prop} :
     (∀ o ∈ Formula.occurrences I F, P o) ↔ ∀ t ∈ F.triggers, P (t.1.occurrence I t.2.1 t.2.2) :=
   List.forall_mem_map
+
+/-- The presupposition of each trigger of a formula is satisfied in its local context at the
+first parsing point iff the filtering evaluation of the formula is defined throughout the
+context. -/
+theorem Formula.forall_occurrences_satisfied_iff (I : Atom → Set W) (F : Formula Atom)
+    (C : Set W) :
+    (∀ o ∈ F.occurrences I, o.Satisfied 0 C) ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [Formula.forall_mem_occurrences, Formula.subset_compl_gapExt_middleKleene_iff]
+  simp only [Occurrence.Satisfied, SyntacticEnvironment.occurrence,
+    SyntacticEnvironment.continuations_zero]
+
+/-- The presupposition of each trigger of a formula is transparent at the first parsing point iff
+the filtering evaluation of the formula is defined throughout the context. -/
+theorem Formula.forall_occurrences_transparent_iff (I : Atom → Set W) (F : Formula Atom)
+    (C : Set W) :
+    (∀ o ∈ F.occurrences I, o.Transparent 0 C) ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [← Formula.forall_occurrences_satisfied_iff, Formula.forall_mem_occurrences,
+    Formula.forall_mem_occurrences]
+  refine forall₂_congr fun t _ ↦ ?_
+  have h := SyntacticEnvironment.isLocalContext_localContext I t.1 C
+  rw [← SyntacticEnvironment.continuations_zero] at h
+  exact (h.satisfied_iff_transparent _).symm
 
 end Presupposition
