@@ -25,8 +25,8 @@ probabilities](##InformationTheory.condEntropy_mem_mem).
 An event of probability `p` inside an event of probability `q` has uncertainty coefficient
 `1 - q * binEntropy (p / q) / binEntropy p` given the larger event. For `0 < p`, the function
 `u ↦ u * binEntropy (p / u)` is strictly increasing on `[p, ∞)`, so among events of one probability
-the coefficient strictly decreases as the larger event grows, from `1` where the larger event adds
-a null set to `0` where it has probability `1`.
+the coefficient strictly decreases as the larger event grows, and is `0` exactly where the larger
+event has probability `1`.
 
 ## References
 
@@ -133,21 +133,6 @@ theorem uncertaintyCoeff_mem_mem_of_subset (hs : MeasurableSet s) (ht : Measurab
       1 - μ.real t * binEntropy (μ.real s / μ.real t) / binEntropy (μ.real s) := by
   rw [uncertaintyCoeff_eq_one_sub μ (measurable_mem.2 hs) (measurable_mem.2 ht) hH,
     condEntropy_mem_mem_of_subset hs ht hst, entropy_mem hs]
-
-/-- An event with entropy has uncertainty coefficient `1` given a larger event exactly when the
-larger event adds a null set. -/
-theorem uncertaintyCoeff_mem_mem_eq_one_iff_of_subset (hs : MeasurableSet s)
-    (ht : MeasurableSet t) (hst : s ⊆ t) (hH : H[(· ∈ s) ; μ] ≠ 0) :
-    uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 1 ↔ μ (t \ s) = 0 := by
-  have hp := measureReal_pos_of_entropy_mem_ne_zero hs hH
-  have hq : μ.real t ≠ 0 := (hp.trans_le (measureReal_mono hst)).ne'
-  rw [uncertaintyCoeff_eq_one_iff μ (measurable_mem.2 hs) (measurable_mem.2 ht) hH,
-    condEntropy_mem_mem_of_subset hs ht hst, mul_eq_zero, or_iff_right hq, binEntropy_eq_zero,
-    div_eq_zero_iff, or_iff_left hq, or_iff_right hp.ne', div_eq_one_iff_eq hq,
-    measure_sdiff hst hs.nullMeasurableSet (measure_ne_top μ s), tsub_eq_zero_iff_le,
-    measureReal_def, measureReal_def, ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ s)
-      (measure_ne_top μ t)]
-  exact ⟨fun h ↦ h.ge, fun h ↦ (measure_mono hst).antisymm h⟩
 
 /-- An event with entropy has uncertainty coefficient `0` given a larger event exactly when the
 larger event has probability `1`. -/

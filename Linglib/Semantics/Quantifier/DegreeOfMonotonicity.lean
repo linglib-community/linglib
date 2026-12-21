@@ -25,8 +25,7 @@ a quantifier are those of its truth value as a predicate of the scope.
 
 The degree of a predicate of probability `p` whose upper closure has probability `q` is
 `1 - q * binEntropy (p / q) / binEntropy p`. Among predicates of one probability it strictly
-decreases as `q` grows, from `1` where the closure adds a null set to `0` where the closure has
-probability `1`.
+decreases as `q` grows, and is `0` exactly where the closure has probability `1`.
 
 Under a probability that gives every point positive mass, a function into a finite totally
 ordered complete lattice that is not constant has degree `1` exactly when it is monotone. A
@@ -41,8 +40,7 @@ its downward degree.
   not constant has degree `1` exactly when it is monotone.
 * `Quantifier.mon_Prop_eq`: the degree of a predicate is its uncertainty coefficient given
   membership in its upper closure.
-* `Quantifier.mon_Prop_eq_one_iff`, `Quantifier.mon_Prop_eq_zero_iff`: a predicate with entropy
-  has degree `1` exactly when its upper closure adds a null set, and degree `0` exactly when its
+* `Quantifier.mon_Prop_eq_zero_iff`: a predicate with entropy has degree `0` exactly when its
   upper closure has probability `1`.
 * `Quantifier.mon_eq_zero_iff_upperClosure`: a predicate that holds somewhere and fails somewhere
   has degree `0` exactly when its upper closure is everything.
@@ -156,15 +154,6 @@ theorem mon_eq (hX : H[X ; μ] ≠ 0) :
         binEntropy (μ.real {i | X i}) := by
   rw [mon_Prop_eq]
   exact uncertaintyCoeff_mem_mem_of_subset (s := {i | X i}) .of_discrete .of_discrete
-    subset_upperClosure hX
-
-/-- A predicate with entropy has degree of monotonicity `1` exactly when its upper closure adds a
-null set. -/
-@[to_dual monDown_Prop_eq_one_iff]
-theorem mon_Prop_eq_one_iff (hX : H[X ; μ] ≠ 0) :
-    mon X μ = 1 ↔ μ (↑(upperClosure {i | X i}) \ {i | X i}) = 0 := by
-  rw [mon_Prop_eq]
-  exact uncertaintyCoeff_mem_mem_eq_one_iff_of_subset (s := {i | X i}) .of_discrete .of_discrete
     subset_upperClosure hX
 
 /-- A predicate with entropy has degree of monotonicity `0` exactly when its upper closure has
