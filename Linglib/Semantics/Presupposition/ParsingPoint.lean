@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.SyntacticEnvironment
+public import Linglib.Semantics.Presupposition.Projection
 public import Linglib.Semantics.Presupposition.Occurrence
 
 /-!
@@ -14,7 +14,10 @@ environments, and at `⊤` the meaning of the environment itself.
 
 At parsing point `0` the continuations are the good finals. A later parsing point has fewer
 continuations, and from the number of items after the gap on only the environment itself remains.
-With its continuations at each parsing point, a trigger of a formula is an occurrence.
+With its continuations at each parsing point, a trigger of a formula is an occurrence. The
+presuppositions of the triggers of a formula are all satisfied in their local contexts at the first
+parsing point, or equivalently all transparent there, iff the filtering evaluation of the formula
+is defined throughout the context.
 
 ## Main definitions
 
@@ -27,6 +30,11 @@ With its continuations at each parsing point, a trigger of a formula is an occur
 
 * `SyntacticEnvironment.continuations_zero`: `K.continuations I 0 = K.goodFinals I`.
 * `SyntacticEnvironment.antitone_continuations`: a later parsing point has fewer continuations.
+* `Formula.forall_occurrences_satisfied_iff`: the presupposition of every trigger is satisfied in
+  its local context at the first parsing point iff the filtering evaluation is defined throughout
+  the context.
+* `Formula.forall_occurrences_transparent_iff`: the same for transparency at the first parsing
+  point.
 
 ## References
 
@@ -41,18 +49,6 @@ namespace Presupposition
 open Propositional (Connective)
 
 variable {Atom W : Type*}
-
-/-- The material after the gap of an environment contains no trigger. -/
-def SyntacticEnvironment.TriggerFreeFinal (K : SyntacticEnvironment Atom) : Prop :=
-  ∀ c G, SyntacticEnvironment.Step.left c G ∈ K → G.triggers = []
-
-theorem SyntacticEnvironment.triggerFreeFinal_append {K K' : SyntacticEnvironment Atom} :
-    (K ++ K').TriggerFreeFinal ↔ K.TriggerFreeFinal ∧ K'.TriggerFreeFinal := by
-  simp only [TriggerFreeFinal, List.mem_append, or_imp, forall_and]
-
-theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
-    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → G.triggers = [] := by
-  simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
 
 /-! ### Parsing points -/
 
@@ -72,12 +68,12 @@ def Step.rightItems : Step Atom → ℕ
   | _ => 0
 
 /-- The number of items of the string after the gap. -/
-def rightItems (K : SyntacticEnvironment Atom) : ℕ := (K.map Step.rightItems).sum
+def rightItems (K : SyntacticEnvironment Atom) : ℕ := (List.map Step.rightItems K).sum
 
 @[simp] theorem rightItems_nil : rightItems ([] : SyntacticEnvironment Atom) = 0 := rfl
 
 @[simp] theorem rightItems_cons (s : Step Atom) (K : SyntacticEnvironment Atom) :
-    rightItems (s :: K) = s.rightItems + rightItems K := by
+    rightItems (s :: K) = Step.rightItems s + rightItems K := by
   simp [rightItems]
 
 theorem rightItems_append (K K' : SyntacticEnvironment Atom) :
@@ -86,7 +82,8 @@ theorem rightItems_append (K K' : SyntacticEnvironment Atom) :
 
 /-- `s'` keeps the material of `s` before the gap and its first `n` items after it. -/
 def Step.AgreeUpTo (n : ℕ) : Step Atom → Step Atom → Prop
-  | .not, s' => s' = .not
+  | .neg, s' => s' = .neg
+  | .op o, _ => o.elim
   | .right c F, s' => s' = .right c F
   | .left c G, s' =>
     if n = 0 then ∃ c' G', s' = .left c' G' ∧ (c = .cond ↔ c' = .cond)
@@ -98,30 +95,29 @@ points of [kalomoiros-2023]. -/
 def AgreeUpTo : ℕ → SyntacticEnvironment Atom → SyntacticEnvironment Atom → Prop
   | _, [], K' => K' = []
   | n, s :: K, K' =>
-    ∃ s' K'', K' = s' :: K'' ∧ s.AgreeUpTo n s' ∧ AgreeUpTo (n - s.rightItems) K K''
+    ∃ s' K'', K' = s' :: K'' ∧ Step.AgreeUpTo n s s' ∧ AgreeUpTo (n - Step.rightItems s) K K''
 
-theorem Step.agreeUpTo_zero_iff {s s' : Step Atom} : s.AgreeUpTo 0 s' ↔ s.SameInitialString s' := by
-  cases s with
-  | not => exact ⟨fun h ↦ h ▸ .not, fun h ↦ by cases h; rfl⟩
-  | right c F => exact ⟨fun h ↦ h ▸ .right c F, fun h ↦ by cases h; rfl⟩
-  | left c G =>
-    simp only [AgreeUpTo, ite_true]
-    exact ⟨fun ⟨c', G', he, hc⟩ ↦ he ▸ .left hc G G', fun h ↦ by cases h with
-      | left hc _ G' => exact ⟨_, G', rfl, hc⟩⟩
+theorem Step.agreeUpTo_zero_iff {s s' : Step Atom} : s.AgreeUpTo 0 s' ↔ s'.initial = s.initial := by
+  rcases s with _ | o | ⟨c, G⟩ | ⟨c, F⟩ <;> rcases s' with _ | o' | ⟨c', G'⟩ | ⟨c', F'⟩ <;>
+    (try exact o.elim) <;> (try exact o'.elim) <;> (try cases c) <;> (try cases c') <;>
+    simp [AgreeUpTo, initial]
 
 theorem agreeUpTo_zero_iff {K K' : SyntacticEnvironment Atom} :
-    AgreeUpTo 0 K K' ↔ SameInitialString K K' := by
+    AgreeUpTo 0 K K' ↔ K'.initialString = K.initialString := by
   induction K generalizing K' with
-  | nil => exact ⟨fun h ↦ h ▸ .nil, fun h ↦ by cases h; rfl⟩
+  | nil => simp [AgreeUpTo, initialString]
   | cons s K ih =>
-    simp only [AgreeUpTo, Nat.zero_sub, SameInitialString, List.forall₂_cons_left_iff, ih,
-      Step.agreeUpTo_zero_iff]
-    exact ⟨fun ⟨s', K'', he, hs, hK⟩ ↦ ⟨s', K'', hs, hK, he⟩,
-      fun ⟨s', K'', hs, hK, he⟩ ↦ ⟨s', K'', he, hs, hK⟩⟩
+    simp only [AgreeUpTo, Nat.zero_sub, ih, Step.agreeUpTo_zero_iff, initialString_cons]
+    refine ⟨?_, fun h ↦ ?_⟩
+    · rintro ⟨s', K'', rfl, hs, hK⟩
+      rw [initialString_cons, hs, hK]
+    · obtain ⟨s', K'', rfl, hs, hK⟩ := List.map_eq_cons_iff.1 h
+      exact ⟨s', K'', rfl, hs, hK⟩
 
 theorem Step.AgreeUpTo.refl (n : ℕ) (s : Step Atom) : s.AgreeUpTo n s := by
   cases s with
-  | not => rfl
+  | neg => rfl
+  | op o => exact o.elim
   | right c F => rfl
   | left c G =>
     simp only [AgreeUpTo]
@@ -137,7 +133,8 @@ theorem AgreeUpTo.refl (n : ℕ) (K : SyntacticEnvironment Atom) : AgreeUpTo n K
 theorem Step.AgreeUpTo.mono {m n : ℕ} {s s' : Step Atom} (h : s.AgreeUpTo m s') (hnm : n ≤ m) :
     s.AgreeUpTo n s' := by
   cases s with
-  | not => exact h
+  | neg => exact h
+  | op o => exact o.elim
   | right c F => exact h
   | left c G =>
     simp only [AgreeUpTo] at h ⊢
@@ -172,7 +169,8 @@ theorem AgreeUpTo.mono {m n : ℕ} {K K' : SyntacticEnvironment Atom} (h : Agree
 theorem Step.agreeUpTo_iff_eq {n : ℕ} {s s' : Step Atom} (hn : s.rightItems ≤ n) :
     s.AgreeUpTo n s' ↔ s' = s := by
   cases s with
-  | not => exact Iff.rfl
+  | neg => exact Iff.rfl
+  | op o => exact o.elim
   | right c F => exact Iff.rfl
   | left c G =>
     have h1 : 1 ≤ c.rightItems := by cases c <;> decide
@@ -186,25 +184,9 @@ theorem agreeUpTo_iff_eq {n : ℕ} {K K' : SyntacticEnvironment Atom} (hn : righ
   | nil => exact Iff.rfl
   | cons s K ih =>
     rw [rightItems_cons] at hn
-    simp only [AgreeUpTo, Step.agreeUpTo_iff_eq (show s.rightItems ≤ n by omega),
-      ih (show rightItems K ≤ n - s.rightItems by omega)]
+    simp only [AgreeUpTo, Step.agreeUpTo_iff_eq (show Step.rightItems s ≤ n by omega),
+      ih (show rightItems K ≤ n - Step.rightItems s by omega)]
     exact ⟨fun ⟨_, _, he, rfl, rfl⟩ ↦ he, fun h ↦ ⟨s, K, h, rfl, rfl⟩⟩
-
-theorem agreeUpTo_append_singleton {n : ℕ} {K L : SyntacticEnvironment Atom} {s : Step Atom} :
-    AgreeUpTo n (K ++ [s]) L ↔
-      ∃ K' s', L = K' ++ [s'] ∧ AgreeUpTo n K K' ∧ s.AgreeUpTo (n - rightItems K) s' := by
-  induction K generalizing n L with
-  | nil =>
-    simp only [List.nil_append, AgreeUpTo, rightItems_nil, Nat.sub_zero]
-    exact ⟨fun ⟨s', K'', he, hs, hK⟩ ↦ ⟨[], s', by rw [he, hK]; rfl, rfl, hs⟩,
-      fun ⟨K', s', he, hK, hs⟩ ↦ ⟨s', [], by rw [he, hK]; rfl, hs, rfl⟩⟩
-  | cons t K ih =>
-    simp only [List.cons_append, AgreeUpTo, rightItems_cons, ih]
-    constructor
-    · rintro ⟨t', _, rfl, ht, K', s', rfl, hK, hs⟩
-      exact ⟨t' :: K', s', rfl, ⟨t', K', rfl, ht, hK⟩, by rwa [Nat.sub_add_eq]⟩
-    · rintro ⟨_, s', rfl, ⟨t', K', rfl, ht, hK⟩, hs⟩
-      exact ⟨t', K' ++ [s'], rfl, ht, K', s', rfl, hK, by rwa [← Nat.sub_add_eq]⟩
 
 /-! ### The continuations at a parsing point -/
 
@@ -282,5 +264,27 @@ theorem Formula.forall_mem_occurrences {I : Atom → Set W} {F : Formula Atom}
     {P : Occurrence W (Set W) → Prop} :
     (∀ o ∈ Formula.occurrences I F, P o) ↔ ∀ t ∈ F.triggers, P (t.1.occurrence I t.2.1 t.2.2) :=
   List.forall_mem_map
+
+/-- The presupposition of each trigger of a formula is satisfied in its local context at the
+first parsing point iff the filtering evaluation of the formula is defined throughout the
+context. -/
+theorem Formula.forall_occurrences_satisfied_iff (I : Atom → Set W) (F : Formula Atom)
+    (C : Set W) :
+    (∀ o ∈ F.occurrences I, o.Satisfied 0 C) ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [Formula.forall_mem_occurrences, Formula.subset_compl_gapExt_middleKleene_iff]
+  simp only [Occurrence.Satisfied, SyntacticEnvironment.occurrence,
+    SyntacticEnvironment.continuations_zero]
+
+/-- The presupposition of each trigger of a formula is transparent at the first parsing point iff
+the filtering evaluation of the formula is defined throughout the context. -/
+theorem Formula.forall_occurrences_transparent_iff (I : Atom → Set W) (F : Formula Atom)
+    (C : Set W) :
+    (∀ o ∈ F.occurrences I, o.Transparent 0 C) ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [← Formula.forall_occurrences_satisfied_iff, Formula.forall_mem_occurrences,
+    Formula.forall_mem_occurrences]
+  refine forall₂_congr fun t _ ↦ ?_
+  have h := SyntacticEnvironment.isLocalContext_localContext I t.1 C
+  rw [← SyntacticEnvironment.continuations_zero] at h
+  exact (h.satisfied_iff_transparent _).symm
 
 end Presupposition

@@ -85,22 +85,16 @@ instance (hθ : ∀ i, 0 < θ i) : IsProbabilityMeasure (polyaUrnProcess hθ) :=
 theorem polyaUrnProcess_map_restrict (hθ : ∀ i, 0 < θ i) (n : ℕ) :
     (polyaUrnProcess hθ).map (fun x (i : Fin n) ↦ x i) = polyaUrn θ n := by
   have := isMarkovKernel_polyaUrnRule hθ
-  cases n with
-  | zero =>
-    rw [polyaUrn, seqLaw_zero,
-      Subsingleton.elim (fun (x : ℕ → α) (i : Fin 0) ↦ x i) fun _ ↦ default, Measure.map_const,
-      measure_univ, one_smul]
-  | succ n => exact seqTrajectory_map_frestrictLe n
+  exact seqTrajectory_map_fin n
 
 /-- The whole sequence of draws of the Pólya urn is a Dirichlet mixture of independent and
 identically distributed sequences. -/
 theorem polyaUrnProcess_eq_iid_comp (hθ : ∀ i, 0 < θ i) :
     polyaUrnProcess hθ =
       Kernel.iid ℕ α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
-  have := isProbabilityMeasure_dirichlet hθ
-  refine ext_of_map_fin fun n ↦ ?_
-  rw [polyaUrnProcess_map_restrict, polyaUrn_eq_iid_comp hθ, Measure.map_comp _ _ (by fun_prop),
-    Kernel.iid_map_fin]
+  have := isMarkovKernel_polyaUrnRule hθ
+  refine (eq_seqTrajectory fun n ↦ ?_).symm
+  rw [Measure.map_comp _ _ (by fun_prop), Kernel.iid_map_fin, ← polyaUrn_eq_iid_comp hθ, polyaUrn]
 
 /-- The draws of the Pólya urn are exchangeable. -/
 theorem exchangeable_polyaUrnProcess (hθ : ∀ i, 0 < θ i) :

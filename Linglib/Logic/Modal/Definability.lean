@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Basic
+public import Mathlib.Order.Closure
 
 /-!
 # Modal axioms and the frame conditions they define
@@ -99,6 +100,20 @@ theorem box_four [R.IsTrans] (h : □[R] p w) : □[R] (□[R] p) w :=
 
 theorem diamond_four [R.IsTrans] (h : ◇[R] (◇[R] p) w) : ◇[R] p w :=
   let ⟨_, hwv, u, hvu, hu⟩ := h; ⟨u, R.trans hwv hvu, hu⟩
+
+variable (R) in
+/-- Possibility along a reflexive and transitive relation is a closure operator on
+propositions. -/
+def diamondClosure [R.IsRefl] [R.IsTrans] : ClosureOperator (W → Prop) :=
+  .mk' ◇[R] (diamond_mono R) (fun _ w h ↦ ⟨w, R.rfl, h⟩) fun _ _ ↦ diamond_four
+
+@[simp] theorem coe_diamondClosure [R.IsRefl] [R.IsTrans] : ⇑(diamondClosure R) = ◇[R] := rfl
+
+/-- A proposition is closed when it holds wherever it is possible. -/
+theorem isClosed_diamondClosure_iff [R.IsRefl] [R.IsTrans] :
+    (diamondClosure R).IsClosed p ↔ ∀ ⦃w v⦄, w ~[R] v → p v → p w := by
+  rw [ClosureOperator.isClosed_iff_closure_le]
+  exact ⟨fun h w v hwv hv ↦ h w ⟨v, hwv, hv⟩, fun h w ⟨_, hwv, hv⟩ ↦ h hwv hv⟩
 
 theorem box_five [IsEuclidean R] (h : ◇[R] p w) : □[R] (◇[R] p) w :=
   let ⟨u, hwu, hpu⟩ := h

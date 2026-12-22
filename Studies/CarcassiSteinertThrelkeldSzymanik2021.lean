@@ -70,9 +70,7 @@ theorem maxMon_eq_one_iff (hμ : ∀ B, μ {B} ≠ 0) (h₁ : ∃ B, Q B) (h₀ 
     maxMon Q μ = 1 ↔ Monotone Q ∨ Antitone Q := by
   obtain ⟨B, hB⟩ := h₁
   obtain ⟨C, hC⟩ := h₀
-  have key {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) : a ⊔ b = 1 ↔ a = 1 ∨ b = 1 :=
-    ⟨fun h ↦ (max_choice a b).imp (fun h' ↦ h'.symm.trans h) fun h' ↦ h'.symm.trans h,
-      fun h ↦ le_antisymm (sup_le ha hb) (h.elim (· ▸ le_sup_left) (· ▸ le_sup_right))⟩
+  have key {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) : a ⊔ b = 1 ↔ a = 1 ∨ b = 1 := by grind
   have ne (P : Quantifier α) (B C : Set α) (hB : P B) (hC : ¬ P C) : ∃ B C, P B ≠ P C :=
     ⟨B, C, fun h ↦ hC (h ▸ hB)⟩
   rw [maxMon, key (sup_le (mon_le_one _) (mon_le_one _)) (sup_le (mon_le_one _) (mon_le_one _)),

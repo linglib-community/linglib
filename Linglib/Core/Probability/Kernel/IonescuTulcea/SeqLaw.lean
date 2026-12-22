@@ -5,8 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Probability.Kernel.Composition.Lemmas
 public import Linglib.Core.Probability.Kernel.IonescuTulcea.Maps
-public import Linglib.Core.Probability.Kernel.IonescuTulcea.PartialTraj
+public import Linglib.Core.Probability.ProductMeasure
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Take
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -20,19 +21,19 @@ public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 A *prediction rule* gives, after every finite sequence of draws, the distribution of the next
 draw: a family of kernels `κ n : Kernel (Fin n → α) α` ([pitman-2006] p. 45 and p. 58).
 `seqLaw κ n` is the law of the first `n` draws, built one draw at a time: the empty sequence,
-then the joint law of the sequence so far and the next draw, appended with `Fin.snoc`.
+then the joint law `seqLaw κ n ⊗ₘ κ n` of the sequence so far and the next draw, appended with
+`Fin.snoc`. On a space with measurable singletons the mass of a sequence is the product, along
+the sequence, of the probability of each draw given the ones before it.
 
-On a countable space the mass of a sequence is the product, along the sequence, of the
-probability of each draw given the ones before it (`seqLaw_singleton`). This is the `Fin`-indexed
-form of the Ionescu–Tulcea partial trajectory: after the first draw, the law of the next `n` is
-`ProbabilityTheory.Kernel.partialTraj` of the prediction rule read on trajectories
-(`seqLaw_succ_eq_map_partialTraj`).
+For Markov kernels the law of the whole sequence is mathlib's Ionescu-Tulcea trajectory measure
+`ProbabilityTheory.Kernel.trajMeasure`, started at the law of the first draw. Its first `n`
+terms have the law `seqLaw κ n`, the next term has the conditional law `κ n` given them, and it
+is the only measure on sequences with these laws of the first terms.
 
 ## Main definitions
 
 * `ProbabilityTheory.seqLaw κ n`: the law of the first `n` draws of the prediction rule `κ`.
-* `ProbabilityTheory.seqTrajectory κ`: the law of the whole sequence of draws, the Ionescu–Tulcea
-  trajectory measure started at the first draw.
+* `ProbabilityTheory.seqTrajectory κ`: the law of the whole sequence of draws.
 
 ## Main results
 
@@ -40,12 +41,25 @@ form of the Ionescu–Tulcea partial trajectory: after the first draw, the law o
   laws.
 * `ProbabilityTheory.seqLaw_succ_map_init`: forgetting the last draw leaves the law of the draws
   before it.
-* `ProbabilityTheory.seqLaw_succ_singleton_snoc`,`ProbabilityTheory.seqLaw_singleton`: the chain
-  rule on a countable space.
+* `ProbabilityTheory.seqLaw_succ_singleton_snoc`, `ProbabilityTheory.seqLaw_singleton`: the chain
+  rule for the mass of a sequence.
 * `ProbabilityTheory.integral_seqLaw_succ`: the chain rule for expectations.
-* `ProbabilityTheory.seqLaw_succ_eq_map_partialTraj`: the law as a partial trajectory.
-* `ProbabilityTheory.seqTrajectory_map_frestrictLe`: the first draws of the whole sequence have
-  the law of the first draws.
+* `ProbabilityTheory.seqTrajectory_map_fin`: the first draws of the whole sequence have the law
+  of the first draws.
+* `ProbabilityTheory.seqTrajectory_map_prodMk`: the joint law of the first draws and the next.
+* `ProbabilityTheory.eq_seqTrajectory`: the law of the whole sequence is determined by the laws
+  of its first draws.
+
+## Implementation notes
+
+Mathlib indexes a trajectory up to time `n` by `Finset.Iic n`, starts it from a law on the state
+at time `0`, and allows the state space to vary with time. Here every draw lies in one space and
+a finite sequence is a function on `Fin n`, the form in which sequences are counted, permuted and
+extended by `Fin.snoc`; the rule at the empty sequence is the law of the first draw. The rule
+is carried to mathlib's indexing only to define `seqTrajectory`, and every result is stated on
+sequences. `seqLaw` is
+defined by its own recursion, not as a marginal of the trajectory measure, so that it and its
+chain rules need only s-finite kernels.
 
 ## References
 
@@ -54,7 +68,7 @@ form of the Ionescu–Tulcea partial trajectory: after the first draw, the law o
 
 @[expose] public section
 
-open MeasureTheory Finset Preorder
+open MeasureTheory Finset Preorder ProbabilityTheory
 open scoped ENNReal
 
 namespace ProbabilityTheory
@@ -148,59 +162,20 @@ theorem seqLaw_singleton : ∀ {n : ℕ} (x : Fin n → α),
 
 end Singleton
 
-/-! ### The law as a partial trajectory -/
+/-! ### The whole sequence -/
 
 section Traj
 
 variable (κ) in
 /-- The prediction rule read on trajectories: after the draws at times `0, …, n`, the law of the
-draw at time `n + 1`. -/
+draw at time `n + 1`. This is an auxiliary construction for `seqTrajectory`. -/
 noncomputable def trajRule (n : ℕ) : Kernel (Π _ : Iic n, α) α :=
   (κ (n + 1)).comap (trajEquivFin n) (trajEquivFin n).measurable
 
-variable [Countable α] [MeasurableSingletonClass α] [∀ n, IsMarkovKernel (κ n)]
+variable [∀ n, IsMarkovKernel (κ n)]
 
 instance (n : ℕ) : IsMarkovKernel (trajRule κ n) := by
   unfold trajRule; infer_instance
-
-omit [∀ n, IsMarkovKernel (κ n)] in
-private theorem comp_apply_singleton {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ]
-    [Countable β] [MeasurableSingletonClass β] [MeasurableSingletonClass γ] (η : Kernel β γ)
-    (μ : Measure β) (z : γ) : (η ∘ₘ μ) {z} = ∑' x, μ {x} * η x {z} := by
-  rw [Measure.comp_eq_sum_of_countable, Measure.sum_apply _ (measurableSet_singleton z)]
-  rfl
-
-private theorem partialTraj_comp_singleton (n : ℕ) (z : Π _ : Iic n, α) :
-    (Kernel.partialTraj (X := fun _ ↦ α) (trajRule κ) 0 n ∘ₘ
-      (κ 0 default).map (fun a (_ : Iic 0) ↦ a)) {z} = seqLaw κ (n + 1) {trajEquivFin n z} := by
-  induction n with
-  | zero =>
-    have hpre : (fun a (_ : Iic 0) ↦ a) ⁻¹' {z} = {z ⟨0, mem_Iic.2 le_rfl⟩} :=
-      Set.ext fun a ↦ ⟨fun h ↦ h ▸ rfl, fun h ↦ funext fun ⟨i, hi⟩ ↦ by
-        obtain rfl := Nat.le_zero.1 (mem_Iic.1 hi)
-        exact h⟩
-    have he : trajEquivFin 0 z = Fin.snoc (default : Fin 0 → α) (z ⟨0, mem_Iic.2 le_rfl⟩) :=
-      funext fun j ↦ by obtain rfl : j = Fin.last 0 := Fin.ext (by omega); simp; rfl
-    rw [Kernel.partialTraj_self, Measure.id_comp, Measure.map_apply (by fun_prop)
-      (measurableSet_singleton z), hpre, he, seqLaw_succ_singleton_snoc, seqLaw_zero,
-      Measure.dirac_apply_of_mem (Set.mem_singleton _), one_mul]
-  | succ n ih =>
-    rw [comp_apply_singleton]
-    simp_rw [Kernel.partialTraj_succ_apply_singleton (Nat.zero_le n), ← mul_assoc]
-    rw [ENNReal.tsum_mul_right, ← comp_apply_singleton, ih]
-    conv_rhs => rw [← Fin.snoc_init_self (trajEquivFin (n + 1) z)]
-    rw [seqLaw_succ_singleton_snoc]
-    rfl
-
-/-- After the first draw, the next `n` draws of a prediction rule are the partial trajectory of
-the rule read on trajectories. -/
-theorem seqLaw_succ_eq_map_partialTraj (n : ℕ) :
-    seqLaw κ (n + 1) = (Kernel.partialTraj (X := fun _ ↦ α) (trajRule κ) 0 n ∘ₘ
-      (κ 0 default).map (fun a (_ : Iic 0) ↦ a)).map (trajEquivFin n) :=
-  Measure.ext_of_singleton fun y ↦ by
-    obtain ⟨z, rfl⟩ := (trajEquivFin n).surjective y
-    rw [MeasurableEquiv.map_apply, show trajEquivFin n ⁻¹' {trajEquivFin n z} = {z} from
-      Set.ext fun _ ↦ (trajEquivFin n).injective.eq_iff, partialTraj_comp_singleton]
 
 variable (κ) in
 /-- The law of the whole sequence of draws of the prediction rule `κ`: the Ionescu–Tulcea
@@ -211,13 +186,59 @@ noncomputable def seqTrajectory : Measure (ℕ → α) :=
 instance : IsProbabilityMeasure (seqTrajectory κ) := by
   unfold seqTrajectory; infer_instance
 
-/-- The first `n + 1` draws of the whole sequence have the law of the first `n + 1` draws. -/
-theorem seqTrajectory_map_frestrictLe (n : ℕ) :
-    (seqTrajectory κ).map (trajEquivFin n ∘ frestrictLe n) = seqLaw κ (n + 1) := by
-  rw [seqLaw_succ_eq_map_partialTraj, seqTrajectory, Kernel.trajMeasure,
-    ← Measure.map_map (trajEquivFin n).measurable (measurable_frestrictLe n),
-    Measure.map_comp _ _ (measurable_frestrictLe n), Kernel.traj_map_frestrictLe]
-  rfl
+private theorem fin_eq_trajEquivFin_comp_frestrictLe (n : ℕ) :
+    (fun (x : ℕ → α) (i : Fin (n + 1)) ↦ x i) = trajEquivFin n ∘ frestrictLe n :=
+  funext fun x ↦ funext fun i ↦ by simp [frestrictLe]
+
+private theorem seqTrajectory_map_prodMk_of_map_fin {n : ℕ}
+    (h : (seqTrajectory κ).map (fun x (i : Fin n) ↦ x i) = seqLaw κ n) :
+    (seqTrajectory κ).map (fun x ↦ (fun i : Fin n ↦ x i, x n)) = seqLaw κ n ⊗ₘ κ n := by
+  cases n with
+  | zero =>
+    have hg : Measurable fun y : Π _ : Iic 0, α ↦
+        ((default : Fin 0 → α), y ⟨0, mem_Iic.2 le_rfl⟩) :=
+      measurable_prodMk_left.comp (measurable_pi_apply _)
+    rw [seqLaw_zero, Measure.dirac_compProd,
+      show (fun x : ℕ → α ↦ ((fun i : Fin 0 ↦ x i), x 0)) =
+          (fun y : Π _ : Iic 0, α ↦ ((default : Fin 0 → α), y ⟨0, mem_Iic.2 le_rfl⟩)) ∘
+            frestrictLe 0 from funext fun x ↦ Prod.ext (Subsingleton.elim _ _) rfl,
+      ← Measure.map_map hg (measurable_frestrictLe 0), seqTrajectory,
+      Kernel.trajMeasure, Measure.map_comp _ _ (measurable_frestrictLe 0),
+      Kernel.traj_map_frestrictLe, Kernel.partialTraj_self, Measure.id_comp,
+      Measure.map_map hg (by fun_prop)]
+    rfl
+  | succ m =>
+    rw [← h, fin_eq_trajEquivFin_comp_frestrictLe,
+      ← Measure.map_map (trajEquivFin m).measurable (measurable_frestrictLe m),
+      Measure.map_compProd_comap _ _ (trajEquivFin m).measurable,
+      show (κ (m + 1)).comap _ (trajEquivFin m).measurable = trajRule κ m from rfl,
+      seqTrajectory, Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure,
+      Measure.map_map (by fun_prop) (by fun_prop)]
+    rfl
+
+/-- The first `n` draws of the whole sequence have the law of the first `n` draws. -/
+theorem seqTrajectory_map_fin : ∀ n, (seqTrajectory κ).map (fun x (i : Fin n) ↦ x i) = seqLaw κ n
+  | 0 => by
+    rw [seqLaw_zero, Subsingleton.elim (fun (x : ℕ → α) (i : Fin 0) ↦ x i) fun _ ↦ default,
+      Measure.map_const, measure_univ, one_smul]
+  | n + 1 => by
+    rw [seqLaw_succ, ← seqTrajectory_map_prodMk_of_map_fin (seqTrajectory_map_fin n),
+      Measure.map_map measurable_snoc_prod (by fun_prop)]
+    congr 1
+    ext x i
+    cases i using Fin.lastCases <;> simp
+
+/-- Under the law of the whole sequence, the first `n` draws and the next one have the joint law of
+the first `n` draws and the prediction rule after them. -/
+theorem seqTrajectory_map_prodMk (n : ℕ) :
+    (seqTrajectory κ).map (fun x ↦ (fun i : Fin n ↦ x i, x n)) = seqLaw κ n ⊗ₘ κ n :=
+  seqTrajectory_map_prodMk_of_map_fin (seqTrajectory_map_fin n)
+
+/-- The law of the whole sequence is the only measure on sequences whose first `n` terms have
+the law of the first `n` draws, for every `n`. -/
+theorem eq_seqTrajectory {μ : Measure (ℕ → α)}
+    (h : ∀ n, μ.map (fun x (i : Fin n) ↦ x i) = seqLaw κ n) : μ = seqTrajectory κ :=
+  ext_of_map_fin fun n ↦ by rw [h, seqTrajectory_map_fin]
 
 end Traj
 

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aspect.AspectualClass
+public import Linglib.Semantics.Aspect.Situation.AspectualClass
 public import Linglib.Semantics.Degree.Boundedness.Order
 public import Linglib.Semantics.Degree.PositiveStandard.Defs
 public import Linglib.Semantics.Degree.ScalarDimension.Defs

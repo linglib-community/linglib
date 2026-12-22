@@ -171,6 +171,19 @@ theorem IsTruthFunctional.mem_iff_of_notMem {f : Set W → Set W} (hf : IsTruthF
     {w : W} {d : Set W} (h : w ∉ d) : w ∈ f d ↔ w ∈ f ∅ :=
   hf w _ _ (by simp [h])
 
+theorem IsTruthFunctional.comp {f g : Set W → Set W} (hg : IsTruthFunctional g)
+    (hf : IsTruthFunctional f) : IsTruthFunctional (g ∘ f) :=
+  fun w d d' h ↦ hg w _ _ (hf w d d' h)
+
+/-- The truth value depends on the gap of a composite continuation where it depends on the gap of
+each part. -/
+theorem IsTruthFunctional.dependsAt_comp {f g : Set W → Set W} (hg : IsTruthFunctional g)
+    {w : W} : DependsAt (g ∘ f) w ↔ DependsAt f w ∧ DependsAt g w := by
+  unfold DependsAt
+  by_cases ha : w ∈ f Set.univ <;> by_cases hb : w ∈ f ∅ <;>
+    simp only [Function.comp_apply, hg.mem_iff_of_mem, hg.mem_iff_of_notMem, ha, hb,
+      not_false_eq_true] <;> tauto
+
 /-- A restriction is transparent for truth-functional continuations iff it contains every world of
 the context at which the truth value depends on the gap for some continuation. -/
 theorem transparent_iff_subset (henv : ∀ f ∈ env, IsTruthFunctional f) :

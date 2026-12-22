@@ -28,8 +28,10 @@ any time](##readings_iff_admits), and it enters an equational structure, which [
 ## Implementation notes
 
 * An annotation such as `E-R<S` is read as the temporal group of each primitive. The auxiliaries
-  of a sentence are those of the aspect language file whose gloss is in its gloss line, and its
-  temporal adjunct is found by its gloss.
+  of a sentence are those whose exponent is among its words, and its temporal adjunct is found by
+  its gloss.
+* The relation each auxiliary adds is the paper's and is entered here; the language file gives
+  *sudah*, *telah* and *akan* no viewpoint.
 * The paper's fifth auxiliary, the volitive *mau* 'want', is not an aspect marker and is left
   out. In (15) the particle tested is the modal *bisa* 'able'.
 * Which clause of a sentence is at issue, what selects it, and which sentences have a
@@ -79,14 +81,22 @@ def Annotation.parse? (str : String) : Option Annotation :=
 /-- The frame an annotation describes, with the perspective at speech time. -/
 def Annotation.frame (a : Annotation) : ReichenbachFrame ℤ := .root a.s a.r a.e
 
-/-- The TAM auxiliaries among the language file's aspect markers, *sudah* and *telah* 'PERF',
-*sedang*
-'PROG' and *akan* 'FUT', which occupy I (16). -/
-def auxiliaries : List Aspect.Marker := [sudah, telah, sedang, akan]
+/-- The relation an auxiliary adds between the event and the reference time, named by the
+paper's glosses PERF, PROG and FUT. -/
+inductive Relation where
+  | perfect
+  | progressive
+  | future
+  deriving DecidableEq, Repr
 
-/-- The auxiliaries of a sentence, those whose gloss is in its gloss line. -/
-def auxiliariesOf (e : Datum) : List Aspect.Marker :=
-  auxiliaries.filter (·.gloss ∈ e.glossLine)
+/-- The TAM auxiliaries, which occupy I (16), each with the relation the paper gives it: *sudah*
+and *telah* 'PERF', *sedang* 'PROG' and *akan* 'FUT'. -/
+def auxiliaries : List (Aspect.Marker × Relation) :=
+  [(sudah, .perfect), (telah, .perfect), (sedang, .progressive), (akan, .future)]
+
+/-- The auxiliaries of a sentence, those whose exponent is among its words. -/
+def auxiliariesOf (e : Datum) : List (Aspect.Marker × Relation) :=
+  auxiliaries.filter fun x ↦ x.1.morphs.all fun m ↦ m.form ∈ e.surfaceTokens
 
 /-- Where a temporal adjunct puts the reference time relative to the moment of speech, by its
 gloss: *kemarin* 'yesterday', *sekarang* 'now', *besok* 'tomorrow' and *nanti* 'later'. -/
@@ -96,24 +106,22 @@ def adjunctReference (gloss : String) : Option Ordering :=
 /-- The reference position that the temporal adjunct of a sentence names. -/
 def referenceOf (e : Datum) : Option Ordering := e.glossLine.findSome? adjunctReference
 
-/-- `frame v f` is the frame relation the paper reads off the viewpoint `v`, which is E < R with
-R free for the perfect (5), E = R for the progressive (18), and S < E-R for the prospective *akan*,
-read as a future tense (10). No auxiliary marks another viewpoint. -/
-def frame {T : Type*} [LinearOrder T] : Aspect.ViewpointType → ReichenbachFrame T → Prop
+/-- `frame r f` is the relation `r` as a condition on a frame: E < R with R free for the perfect
+(5), E = R for the progressive (18), and S < E-R for the future (10). -/
+def frame {T : Type*} [LinearOrder T] : Relation → ReichenbachFrame T → Prop
   | .perfect, f => f.eventPosition = .lt
-  | .imperfective, f => f.eventPosition = .eq
-  | .prospective, f => f.referencePosition = .gt ∧ f.eventPosition = .eq
-  | _, _ => False
+  | .progressive, f => f.eventPosition = .eq
+  | .future, f => f.referencePosition = .gt ∧ f.eventPosition = .eq
 
-instance {T : Type*} [LinearOrder T] (v : Aspect.ViewpointType) (f : ReichenbachFrame T) :
-    Decidable (frame v f) := by
-  cases v <;> dsimp only [frame] <;> infer_instance
+instance {T : Type*} [LinearOrder T] (r : Relation) (f : ReichenbachFrame T) :
+    Decidable (frame r f) := by
+  cases r <;> dsimp only [frame] <;> infer_instance
 
 -- (4), (5), (10): each printed annotation has the relation of the sentence's auxiliary and
 -- the reference position of its adjunct
 theorem rows_annotations :
     ∀ e ∈ all, ∀ ann ∈ e.feature? "frame" >>= Annotation.parse?,
-      (∀ m ∈ auxiliariesOf e, frame m.viewpoint ann.frame) ∧
+      (∀ x ∈ auxiliariesOf e, frame x.2 ann.frame) ∧
         ∀ o ∈ referenceOf e, ann.frame.referencePosition = o := by
   decide +kernel
 
@@ -124,7 +132,7 @@ theorem readCount_annotations :
 /-- The annotations of the sentences with a perfect auxiliary, the *sudah* sentences of (5). -/
 def sudahAnnotations : List Annotation :=
   all.filterMap fun e ↦
-    if ∃ m ∈ auxiliariesOf e, m.viewpoint = .perfect then
+    if ∃ x ∈ auxiliariesOf e, x.2 = .perfect then
       e.feature? "frame" >>= Annotation.parse?
     else none
 
@@ -147,12 +155,12 @@ instance {T : Type*} [LinearOrder T] (f : ReichenbachFrame T) :
 adjunct clashes with it, and *sudah* admits a frame with a past reference time, as in (5b). -/
 theorem klein_puzzle_dissolved :
     (∀ f : ReichenbachFrame ℤ, englishPresentPerfect f → f.referencePosition ≠ .lt) ∧
-      ∃ f : ReichenbachFrame ℤ, frame sudah.viewpoint f ∧ f.referencePosition = .lt :=
+      ∃ f : ReichenbachFrame ℤ, frame .perfect f ∧ f.referencePosition = .lt :=
   ⟨fun _ h ↦ h.2 ▸ by decide, ⟨.root 2 1 0, by decide⟩⟩
 
 theorem english_pp_strictly_stronger {T : Type*} [LinearOrder T] :
-    (∀ f : ReichenbachFrame T, englishPresentPerfect f → frame sudah.viewpoint f) ∧
-      ∃ f : ReichenbachFrame ℤ, frame sudah.viewpoint f ∧ ¬ englishPresentPerfect f :=
+    (∀ f : ReichenbachFrame T, englishPresentPerfect f → frame .perfect f) ∧
+      ∃ f : ReichenbachFrame ℤ, frame .perfect f ∧ ¬ englishPresentPerfect f :=
   ⟨fun _ h ↦ h.1, ⟨.root 2 1 0, by decide⟩⟩
 
 /-! ### Finiteness -/
