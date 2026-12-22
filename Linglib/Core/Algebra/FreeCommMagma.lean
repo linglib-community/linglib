@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Algebra.Free
+public import Mathlib.Algebra.Group.Even
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.GroupTheory.Congruence.Hom
 
@@ -228,6 +229,12 @@ theorem sym2Mul_injective : Function.Injective (Sym2.mul : Sym2 (FreeCommMagma �
 theorem mul_eq_mul_iff {x y x' y' : FreeCommMagma α} :
     x * y = x' * y' ↔ x = x' ∧ y = y' ∨ x = y' ∧ y = x' := by
   rw [← Sym2.mul_mk, ← Sym2.mul_mk, sym2Mul_injective.eq_iff, Sym2.eq_iff]
+
+theorem not_isSquare_of (a : α) : ¬ IsSquare (of a) := fun ⟨_, h⟩ ↦ of_ne_mul _ _ _ h
+
+@[simp] theorem isSquare_mul_iff {x y : FreeCommMagma α} : IsSquare (x * y) ↔ x = y :=
+  ⟨fun ⟨_, h⟩ ↦ (mul_eq_mul_iff.1 h).elim (fun h ↦ h.1.trans h.2.symm) fun h ↦ h.1.trans h.2.symm,
+    fun h ↦ ⟨x, h ▸ rfl⟩⟩
 
 /-- In a commutative magma where a product determines the unordered pair of its factors, the
 homomorphism induced by `f` is injective exactly when `f` is injective and no value of `f` is a
