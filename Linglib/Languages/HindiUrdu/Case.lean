@@ -3,7 +3,10 @@ module
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
+public import Linglib.Syntax.Category.Noun.Basic
+public import Linglib.Morphology.Realization.Basic
 public import Linglib.Languages.HindiUrdu.Adpositions
+public import Linglib.Languages.HindiUrdu.Gender
 
 /-!
 # Hindi-Urdu case
@@ -19,8 +22,9 @@ Which of these are the cases is disputed. Masica treats the postpositions as for
 the traditional labels, and finds no accusative among them (pp. 238–239); Mohanan takes them to
 mark universal case features, *ko* both the accusative of objects and the dative of goals
 (p. 67); Spencer takes the three inflected forms to be the only cases, the postpositions being
-words that select the oblique. This file records the inflected forms, on which the three agree,
-as `HindiUrdu.Case`.
+words that select the oblique. The inflected forms, on which the three agree, are `HindiUrdu.Case`,
+and a nominal with a postposition is realized by its oblique form and the postposition unless it
+lists other forms for the two.
 
 The alignment is split by aspect, as Blake describes it: in the perfective the transitive subject
 takes *ne* and the object the direct form, while elsewhere the subject is direct and the object
@@ -36,7 +40,8 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   case in each number.
 * `HindiUrdu.Nominal`: a nominal in one number, by its direct and oblique forms and the forms
   listed for it with a postposition.
-* `HindiUrdu.Nominal.marked`: the forms of a nominal with a postposition.
+* `HindiUrdu.Nominal.marking`: the realization of a nominal with a postposition.
+* `HindiUrdu.Nominal.words`: the words of a nominal by comparative case value.
 * `HindiUrdu.alignment`: the alignment of case marking by aspect.
 * `HindiUrdu.coreMarker`: the postposition on each argument, by aspect and by whether the object
   is one that takes *ko*.
@@ -107,10 +112,9 @@ def forms (direct oblique vocative : String) : Case → String
 
 end Case
 
-/-- A noun by the form of each case in each number. -/
-structure Noun where
-  /-- The gloss. -/
-  gloss : String
+/-- A noun with its gender, by the form of each case in each number. -/
+structure Noun extends GenderedNoun Gender.Value where
+  form := singular .direct
   /-- The singular form in each case. -/
   singular : Case → String
   /-- The plural form in each case. -/
@@ -119,12 +123,14 @@ structure Noun where
 /-- *laRkaa* 'boy', masculine ([spencer-2005] (1)). -/
 def larkaa : Noun where
   gloss := "boy"
+  gender := .masculine
   singular := Case.forms "laRkaa" "laRke" "laRke"
   plural := Case.forms "laRke" "laRkõ" "laRko"
 
 /-- *laRkii* 'girl', feminine ([spencer-2005] (1)). -/
 def larkii : Noun where
   gloss := "girl"
+  gender := .feminine
   singular := Case.forms "laRkii" "laRkii" "laRkii"
   plural := Case.forms "laRkiyãã" "laRkiyõ" "laRkiyo"
 
@@ -146,50 +152,44 @@ theorem singular_larkii_eq (c : Case) : larkii.singular c = "laRkii" := by
 /-! ### Nominals with a postposition -/
 
 /-- A nominal in one number. A postposition follows its oblique form, except where forms are listed
-for the two together, which block the rule. A noun lists none, and `HindiUrdu.Pronouns` has the
-nominals that list some. -/
+for the two together, which block the rule. -/
 structure Nominal where
   /-- The direct form. -/
   direct : String
   /-- The oblique form. -/
   oblique : String
-  /-- The forms listed for the nominal with a postposition. -/
+  /-- The forms listed for the nominal with a postposition, none for a noun. -/
   listed : List (Adposition × Finset (List Morphology.Morph)) := []
+  deriving DecidableEq
 
 namespace Nominal
 
-/-- The nominal of a noun in one number, which lists no forms. -/
-def ofForms (forms : Case → String) : Nominal :=
-  { direct := forms .direct, oblique := forms .oblique }
-
-variable (n : Nominal) (p : Adposition)
-
 /-- The regular form of a nominal with a postposition, the oblique and then the postposition. -/
-def phrase : List Morphology.Morph := .free n.oblique :: p.morphs
+def phrase (n : Nominal) (p : Adposition) : List Morphology.Morph := .free n.oblique :: p.morphs
 
-/-- The forms of a nominal with a postposition: those listed for the two, and the regular form
-where none is. -/
-def marked : Finset (List Morphology.Morph) := (n.listed.lookup p).getD {n.phrase p}
+/-- A nominal with a postposition is realized by the forms listed for the two, and by the regular
+form where none is. -/
+def marking : Morphology.Realization Nominal Adposition (List Morphology.Morph) :=
+  ⟨fun n p ↦ (n.listed.lookup p).getD {n.phrase p}⟩
 
-/-- A noun is regular with every postposition. -/
-theorem marked_ofForms (forms : Case → String) :
-    (ofForms forms).marked p = {(ofForms forms).phrase p} :=
-  rfl
-
-/-- The words that realize each comparative case value on their own: the direct form the
-nominative, the oblique form the oblique, and a word that stands for the nominal together with a
-postposition the values the postposition covers. -/
-def words : _root_.Case → Finset String
-  | .nom => {n.direct}
-  | .obl => {n.oblique}
-  | c => (Adpositions.inventory.filter (c ∈ ·.cases)).toFinset.biUnion fun p ↦
-      ((n.marked p).filter (·.length = 1)).image Morphology.Morph.surface
+/-- The words that realize each comparative case value on their own. The direct and the oblique
+form realize the values they are named for, and a word that stands for the nominal together with a
+postposition realizes each value whose functions the postposition marks. -/
+def words (n : Nominal) (c : _root_.Case) : Finset String :=
+  if c = Case.direct.label then {n.direct}
+  else if c = Case.oblique.label then {n.oblique}
+  else {p ∈ Adpositions.inventory.toFinset |
+      c.functions.Nonempty ∧ c.functions ⊆ p.functions}.biUnion fun p ↦
+    ((marking.realize n p).filter (·.length = 1)).image Morphology.Morph.surface
 
 /-- A nominal has one word for the accusative and the dative, since *ko* marks both. -/
-theorem words_acc : n.words .acc = n.words .dat := by
-  have h : Adpositions.inventory.filter (.acc ∈ ·.cases) =
-      Adpositions.inventory.filter (.dat ∈ ·.cases) := by decide +kernel
-  simp only [words, h]
+theorem words_acc (n : Nominal) : n.words .acc = n.words .dat := by
+  have h : {p ∈ Adpositions.inventory.toFinset | _root_.Case.acc.functions.Nonempty ∧
+        _root_.Case.acc.functions ⊆ p.functions} =
+      {p ∈ Adpositions.inventory.toFinset | _root_.Case.dat.functions.Nonempty ∧
+        _root_.Case.dat.functions ⊆ p.functions} := by
+    decide +kernel
+  simp only [words, Case.label, reduceCtorEq, ite_false, h]
 
 end Nominal
 

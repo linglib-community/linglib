@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Languages.HindiUrdu.Agreement
+public import Linglib.Syntax.Category.Pronoun.Interrogative
 public import Linglib.Syntax.Category.Pronoun.Personal
 
 /-!
@@ -16,8 +17,8 @@ pronoun is therefore a `HindiUrdu.Nominal` that lists these forms. The polite *a
 being "subject to no inflectional changes" (Greaves §177).
 
 There is no third person pronoun apart from the demonstratives, proximate *yah* and remote *vah*
-(Greaves §173). They, the relative *jo* and the interrogative *kaun* 'who' differ in their initial
-and otherwise inflect alike (Greaves §§182–183).
+(Greaves §173). Apart from their direct forms, these, the relative *jo* and the interrogative *kaun*
+'who' differ only in their initial (Greaves §§182–183).
 
 Address distinguishes the intimate *tuu*, the familiar *tum* and the polite *aap*. *Tum* and *aap*
 are plural in agreement for one addressee as for several, *tum* with the second person and *aap*
@@ -26,24 +27,30 @@ Greaves §§174, 177).
 
 ## Main definitions
 
-* `HindiUrdu.Pronouns.participant`, `HindiUrdu.Pronouns.singular`, `HindiUrdu.Pronouns.plural`:
-  the nominals of the first and second persons, and those of the other pronouns by their initial.
-* `HindiUrdu.Pronouns.nominals`: the nominals of the pronouns.
-* `HindiUrdu.Pronouns.personal`: the personal pronouns, one for each word.
+* `HindiUrdu.Pronouns.Inflection`: the nominals of the pronouns, listed as
+  `HindiUrdu.Pronouns.nominals`.
+* `HindiUrdu.Pronouns.Row`, `HindiUrdu.Pronouns.table`: the rows of the personal pronouns, and the
+  words of each by case.
+* `HindiUrdu.Pronouns.personal`: the personal pronouns, one for each word of the table.
+* `HindiUrdu.Pronouns.addresseeSg`, `HindiUrdu.Pronouns.addresseePl`: the second person at each
+  grade.
 
 ## Main results
 
-* `HindiUrdu.Pronouns.exists_marked_ne_iff`: some pronoun is irregular with a postposition exactly
+* `HindiUrdu.Pronouns.exists_marking_ne_iff`: some pronoun is irregular with a postposition exactly
   when the postposition marks a grammatical function, an argument or the possessor.
-* `HindiUrdu.Pronouns.exists_not_subsingleton_marked_iff`: only *ko* has two forms with a pronoun.
-* `HindiUrdu.Pronouns.marked_participant_kaa`: a possessive is a declined modifier, with the
+* `HindiUrdu.Pronouns.exists_marking_nontrivial_iff`: only *ko* has two forms with a pronoun.
+* `HindiUrdu.Pronouns.marking_participant_kaa`: a possessive is a declined modifier, with the
   endings of *kaa* and of the adjective.
+* `HindiUrdu.Pronouns.Row.agreement_factorsThrough`: rows with one pronoun have one agreement.
+* `HindiUrdu.Pronouns.Row.person_agreement_ne_iff`: *aap* alone agrees as another person than the
+  one it is used for.
 
 ## Implementation notes
 
 * A word that stands for a pronoun and a postposition together is Spencer's portmanteau of the two
   (§6), so it is listed with the postposition and is not a further case form of the pronoun. Its
-  comparative case values are those the postposition covers, `HindiUrdu.Nominal.words`.
+  comparative case values are read off the postposition, by `HindiUrdu.Nominal.words`.
 * Spencer's tables leave out the possessives and *aap*, which are Greaves's.
 * Left out are the words for a pronoun and the particle *hii*, as *mujhii* (Spencer (21)), and the
   use of the forms in *-hõ* with other postpositions, as *unhõ-se* (Greaves §173). Left out too is
@@ -59,13 +66,29 @@ Greaves §§174, 177).
 
 @[expose] public section
 
-namespace HindiUrdu.Pronouns
+namespace HindiUrdu
+
+/-- The honorific grades of Hindi-Urdu pronouns, lowest first. -/
+inductive Grade where
+  /-- The intimate grade, *tuu*. -/
+  | intimate
+  /-- The familiar grade, *tum*. -/
+  | familiar
+  /-- The polite grade, *aap*. -/
+  | polite
+  deriving DecidableEq, Fintype, Repr
+
+instance : LinearOrder Grade := LinearOrder.lift' Grade.ctorIdx (by decide)
+
+namespace Pronouns
 
 open Adpositions
 open HindiUrdu.Agreement (Cell declined ending)
 open _root_.Agreement (Features)
 
-/-! ### The inflected forms -/
+/-! ### Inflection -/
+
+namespace Inflection
 
 /-- A first or second person pronoun by its direct and oblique forms, its word with *ko* and the
 stem of its possessive. *Ne* follows the direct form. -/
@@ -79,14 +102,14 @@ def participant (direct oblique object possessive : String) : Nominal where
 
 /-- The singular of a demonstrative, relative or interrogative pronoun by its direct form and the
 initial of the others. -/
-def singular (direct initial : String) : Nominal where
+def singularOf (direct initial : String) : Nominal where
   direct := direct
   oblique := initial ++ "s"
   listed := [(ko, {.free (initial ++ "s") :: ko.morphs, [.free (initial ++ "se")]})]
 
 /-- The plural of a demonstrative, relative or interrogative pronoun by its direct form and the
 initial of the others. *Ne* follows a form in *-hõ*. -/
-def plural (direct initial : String) : Nominal where
+def pluralOf (direct initial : String) : Nominal where
   direct := direct
   oblique := initial ++ "n"
   listed := [
@@ -94,68 +117,73 @@ def plural (direct initial : String) : Nominal where
     (ko, {.free (initial ++ "n") :: ko.morphs, [.free (initial ++ "nhẽ")]})]
 
 /-- *mãĩ* 'I' ([spencer-2005] (20), [greaves-1921] §165). -/
-def maii : Nominal := participant "mãĩ" "mujh" "mujhe" "mer"
+def maii : Nominal :=
+  participant (direct := "mãĩ") (oblique := "mujh") (object := "mujhe") (possessive := "mer")
 
 /-- *tuu*, the intimate 'you' ([spencer-2005] (20), [greaves-1921] §165). -/
-def tuu : Nominal := participant "tuu" "tujh" "tujhe" "ter"
+def tuu : Nominal :=
+  participant (direct := "tuu") (oblique := "tujh") (object := "tujhe") (possessive := "ter")
 
 /-- *ham* 'we' ([spencer-2005] (20), [greaves-1921] §165). -/
-def ham : Nominal := participant "ham" "ham" "hamẽ" "hamaar"
+def ham : Nominal :=
+  participant (direct := "ham") (oblique := "ham") (object := "hamẽ") (possessive := "hamaar")
 
 /-- *tum*, the familiar 'you' ([spencer-2005] (20), [greaves-1921] §165). -/
-def tum : Nominal := participant "tum" "tum" "tumhẽ" "tumhaar"
+def tum : Nominal :=
+  participant (direct := "tum") (oblique := "tum") (object := "tumhẽ") (possessive := "tumhaar")
 
 /-- *aap*, the polite 'you', which has one form throughout ([greaves-1921] §177). -/
 def aap : Nominal := { direct := "aap", oblique := "aap" }
 
 /-- *yah* 'this' ([spencer-2005] (20), [greaves-1921] §173). -/
-def yah : Nominal := singular "yah" "i"
+def yah : Nominal := singularOf "yah" "i"
 
 /-- *ye* 'these' ([spencer-2005] (20), [greaves-1921] §173). -/
-def ye : Nominal := plural "ye" "i"
+def ye : Nominal := pluralOf "ye" "i"
 
 /-- *vah* 'that' ([spencer-2005] (20), [greaves-1921] §173). -/
-def vah : Nominal := singular "vah" "u"
+def vah : Nominal := singularOf "vah" "u"
 
 /-- *ve* 'those' ([spencer-2005] (20), [greaves-1921] §173). -/
-def ve : Nominal := plural "ve" "u"
+def ve : Nominal := pluralOf "ve" "u"
 
 /-- The relative *jo*, singular ([spencer-2005] (20), [greaves-1921] §183). -/
-def jo : Nominal := singular "jo" "ji"
+def jo : Nominal := singularOf "jo" "ji"
 
 /-- The relative *jo*, plural ([spencer-2005] (20), [greaves-1921] §183). -/
-def joPl : Nominal := plural "jo" "ji"
+def joPl : Nominal := pluralOf "jo" "ji"
 
 /-- The interrogative *kaun* 'who', singular ([spencer-2005] (20), [greaves-1921] §183). -/
-def kaun : Nominal := singular "kaun" "ki"
+def kaun : Nominal := singularOf "kaun" "ki"
 
 /-- The interrogative *kaun* 'who', plural ([spencer-2005] (20), [greaves-1921] §183). -/
-def kaunPl : Nominal := plural "kaun" "ki"
+def kaunPl : Nominal := pluralOf "kaun" "ki"
+
+end Inflection
 
 /-- The nominals of the pronouns. -/
 def nominals : List Nominal :=
-  [maii, tuu, ham, tum, aap, yah, ye, vah, ve, jo, joPl, kaun, kaunPl]
-
-/-! ### Irregular forms -/
+  open Inflection in [maii, tuu, ham, tum, aap, yah, ye, vah, ve, jo, joPl, kaun, kaunPl]
 
 /-- Some pronoun is irregular with a simple postposition exactly when the postposition marks a
 grammatical function: with *ne*, *ko* and *kaa*, which mark the arguments and the possessor, and
 not with *se*, *mẽ*, *par* or *tak*. -/
-theorem exists_marked_ne_iff : ∀ p ∈ inventory,
-    (∃ n ∈ nominals, n.marked p ≠ {n.phrase p}) ↔ ∃ f ∈ p.functions, f.kind = .grammatical := by
+theorem exists_marking_ne_iff : ∀ p ∈ inventory,
+    (∃ n ∈ nominals, Nominal.marking.realize n p ≠ {n.phrase p}) ↔
+      ∃ f ∈ p.functions, f.kind = .grammatical := by
   decide +kernel
 
 /-- *Ko* is the one simple postposition with which a pronoun has two forms. -/
-theorem exists_not_subsingleton_marked_iff : ∀ p ∈ inventory,
-    (∃ n ∈ nominals, 1 < (n.marked p).card) ↔ p = ko := by
+theorem exists_marking_nontrivial_iff : ∀ p ∈ inventory,
+    (∃ n ∈ nominals, (Nominal.marking.realize n p).Nontrivial) ↔ p = ko := by
   decide +kernel
 
 /-- The possessive of a first or second person pronoun is the declined modifier on its stem, in the
 masculine singular direct, the form in which *kaa* is recorded. -/
-theorem marked_participant_kaa (direct oblique object possessive : String) (x : Cell)
+theorem marking_participant_kaa (direct oblique object possessive : String) (x : Cell)
     (hg : x .gender = .masculine) (hn : (x .number : Number) = .singular)
     (hc : x .case = .direct) :
-    (participant direct oblique object possessive).marked kaa =
+    Nominal.marking.realize (Inflection.participant direct oblique object possessive) kaa =
       {[.free ((declined possessive).form x)]} := by
   have h : ∀ n : Agreement.numberSystem, (n : Number) = .singular →
       ending .masculine n .direct = "aa" := by decide
@@ -165,18 +193,6 @@ theorem marked_participant_kaa (direct oblique object possessive : String) (x : 
   rfl
 
 /-! ### The personal pronouns -/
-
-/-- The grades of address, lowest first. -/
-inductive Grade where
-  /-- The intimate grade, *tuu*. -/
-  | intimate
-  /-- The familiar grade, *tum*. -/
-  | familiar
-  /-- The polite grade, *aap*. -/
-  | polite
-  deriving DecidableEq, Fintype, Repr
-
-instance : LinearOrder Grade := LinearOrder.lift' Grade.ctorIdx (by decide)
 
 /-- The two series of demonstratives. -/
 inductive Series where
@@ -204,6 +220,7 @@ inductive Row where
 
 namespace Row
 
+open Inflection in
 /-- The nominal of a row. *Tum* is the plural of *tuu*, and in the third person only the polite
 grade is distinguished, by the plural. -/
 def nominal : Row → Nominal
@@ -233,6 +250,19 @@ def agreement : Row → Features
   | addressee .polite | addressees .polite | other _ .polite => .personNumber .third .plural
   | r => r.features
 
+/-- Rows with one pronoun have one agreement, so that *tum*, *aap*, *ye* and *ve* agree alike for
+one referent and for several. -/
+theorem agreement_factorsThrough : agreement.FactorsThrough nominal := by
+  intro x y
+  revert x y
+  decide +kernel
+
+/-- A pronoun agrees as another person than the one it is used for exactly when it is *aap*. -/
+theorem person_agreement_ne_iff (x : Row) :
+    x.agreement.person ≠ x.features.person ↔ x.nominal = Inflection.aap := by
+  revert x
+  decide +kernel
+
 end Row
 
 /-- The words of each row by comparative case value. -/
@@ -246,20 +276,37 @@ def entry (f : String) : PersonalPronoun where
 /-- The personal pronouns, one for each word of the table. -/
 def personal : Finset PersonalPronoun := (Finset.univ.biUnion table).image entry
 
-/-- *Mujhe* is one word with an accusative and a dative cell, and *meraa* fills the genitive. -/
-theorem cases_entry :
-    (entry "mujhe").cases = {.acc, .dat} ∧ (entry "meraa").cases = {.gen} := by
-  decide +kernel
+/-- *mãĩ* 'I'. -/
+def maii : PersonalPronoun := entry "mãĩ"
 
-/-- Each pronoun agrees as one person and number, *tum*, *aap*, *ye* and *ve* among them, which
-serve for one referent or several. -/
-theorem isSome_agreement : ∀ p ∈ personal,
-    p.agreement.person.isSome ∧ (p.agreement .number).isSome := by
-  decide +kernel
+/-- *tuu* 'you', intimate. -/
+def tuu : PersonalPronoun := entry "tuu"
 
-/-- *Aap* is the one pronoun that agrees as another person than its own. -/
-theorem person_agreement_ne_iff : ∀ p ∈ personal,
-    p.agreement.person ≠ p.person ↔ p = entry "aap" := by
-  decide +kernel
+/-- *ham* 'we', direct and oblique. -/
+def ham : PersonalPronoun := entry "ham"
 
-end HindiUrdu.Pronouns
+/-- *tum* 'you', familiar, direct and oblique. -/
+def tum : PersonalPronoun := entry "tum"
+
+/-- *aap* 'you', polite, direct and oblique. -/
+def aap : PersonalPronoun := entry "aap"
+
+/-- The second person singular at each grade. -/
+def addresseeSg : Grade → PersonalPronoun
+  | .intimate => tuu
+  | .familiar => tum
+  | .polite => aap
+
+/-- The second person plural at each grade. *Tum* is the plural of *tuu*. -/
+def addresseePl : Grade → PersonalPronoun
+  | .intimate | .familiar => tum
+  | .polite => aap
+
+/-! ### The interrogative pronoun -/
+
+/-- *kaun* 'who'. -/
+def kaun : InterrogativePronoun := { morphs := [.free "kaun"], ontology := {.person} }
+
+end Pronouns
+
+end HindiUrdu
