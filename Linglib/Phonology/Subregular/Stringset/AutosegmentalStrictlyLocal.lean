@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Concept
+public import Mathlib.Order.Concept
 public import Linglib.Phonology.Autosegmental.Graph
 public import Linglib.Phonology.Autosegmental.Locality
 public import Linglib.Phonology.Autosegmental.Merge

@@ -44,6 +44,9 @@ namespace Language
 
 @[simp] theorem mem_singleton_iff {x y : List α} : x ∈ ({y} : Language α) ↔ x = y := Iff.rfl
 
+theorem mem_iInf {ι : Sort*} {l : ι → Language α} {x : List α} : x ∈ ⨅ i, l i ↔ ∀ i, x ∈ l i :=
+  Set.mem_iInter
+
 /-- A language over `α` is a subset of the free monoid on `α`, with union as addition and
 concatenation as multiplication. -/
 def equivSetSemiring : Language α ≃+* SetSemiring (FreeMonoid α) where

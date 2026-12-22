@@ -165,8 +165,8 @@ theorem IsReading.incompRel_of_adj_of_adj (h : X.IsReading prec (IncompRel prec)
   · exact h.ov_of_adj h₁
   obtain rfl | hlt₂ := hle₂.eq_or_lt
   · exact h.ov_of_adj h₂
-  exact (h.ov_of_adj h₁).of_rel_of_rel (h.ov_of_adj h₂) (h.prec_of_lt hlt₁)
-    (h.prec_of_lt hlt₂)
+  exact ⟨fun hp ↦ (h.ov_of_adj h₂).1 (_root_.trans hp (h.prec_of_lt hlt₂)),
+    fun hp ↦ (h.ov_of_adj h₁).2 (_root_.trans (h.prec_of_lt hlt₁) hp)⟩
 
 /-- A reading of a representation under a transitive precedence, with incomparability for the
 lines, is a reading of its hull. A position associated

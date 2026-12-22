@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Algebra.Group.TypeTags.Hom
 public import Mathlib.Algebra.Order.Group.Multiset
 public import Mathlib.Order.Cover
 public import Linglib.Syntax.Minimalist.SyntacticObject.Basic
@@ -25,6 +26,8 @@ as a daughter that has moved out of its sister is.
 
 * `Minimalist.SyntacticObject.terms`: the terms of an object, with multiplicity.
 * `Minimalist.SyntacticObject.leaves`: the leaves of an object, with multiplicity.
+* `Minimalist.SyntacticObject.leavesHom`: the leaves as a homomorphism of magmas.
+* `Minimalist.SyntacticObject.mapOrderEmbedding`: relabelling of leaves as an order embedding.
 * `Minimalist.SyntacticObject.IsRemnant`: what is left of an object when a term is removed.
 
 ## Main results
@@ -83,6 +86,13 @@ def leaves : SyntacticObject α → Multiset α :=
 @[simp] theorem leaves_mul (l r : SyntacticObject α) : (l * r).leaves = l.leaves + r.leaves :=
   FreeCommMagma.elim_mul _ _ _ l r
 
+/-- The leaves as a homomorphism of magmas, from Merge to the sum of multisets. -/
+def leavesHom : SyntacticObject α →ₙ* Multiplicative (Multiset α) where
+  toFun x := .ofAdd x.leaves
+  map_mul' := leaves_mul
+
+@[simp] theorem leavesHom_apply (x : SyntacticObject α) : leavesHom x = .ofAdd x.leaves := rfl
+
 theorem card_leaves_pos (x : SyntacticObject α) : 0 < x.leaves.card := by
   induction x using FreeCommMagma.inductionOn with
   | of a => simp
@@ -116,21 +126,18 @@ theorem terms_le_terms (h : x ∈ y.terms) : x.terms ≤ y.terms := by
 
 private theorem eq_or_card_leaves_lt (h : x ∈ y.terms) :
     x = y ∨ x.leaves.card < y.leaves.card := by
-  have hxy := Multiset.card_le_card (terms_le_terms h)
   have hx := card_terms_add_one x
-  have hy := card_terms_add_one y
-  refine or_iff_not_imp_right.2 fun hlt ↦ ?_
-  have : x.terms = y.terms := Multiset.eq_of_le_of_card_le (terms_le_terms h) (by omega)
   induction y using FreeCommMagma.inductionOn with
-  | of a => simpa using h
+  | of a => exact .inl (by simpa using h)
   | mul l r _ _ =>
     rw [terms_mul, Multiset.mem_cons, Multiset.mem_add] at h
-    rcases h with h | h | h
-    · exact h
-    all_goals
-      have := Multiset.card_le_card (terms_le_terms h)
-      simp only [terms_mul, Multiset.card_cons, Multiset.card_add] at *
-      omega
+    refine h.imp_right fun h ↦ ?_
+    have := card_leaves_pos l
+    have := card_leaves_pos r
+    have := card_terms_add_one l
+    have := card_terms_add_one r
+    rw [leaves_mul, Multiset.card_add]
+    rcases h with h | h <;> have := Multiset.card_le_card (terms_le_terms h) <;> omega
 
 /-- `x ≤ y` when `x` is a term of `y`. -/
 instance : PartialOrder (SyntacticObject α) where
@@ -277,6 +284,13 @@ theorem map_le_map_iff {f : α → β} (hf : Function.Injective f) :
     (FreeCommMagma.map f x : SyntacticObject β) ≤ FreeCommMagma.map f y ↔ x ≤ y := by
   rw [← mem_terms, terms_map, Multiset.mem_map_of_injective (FreeCommMagma.map_injective hf),
     mem_terms]
+
+/-- Relabelling the leaves along an embedding is an embedding of the order of terms. -/
+def mapOrderEmbedding (f : α ↪ β) : SyntacticObject α ↪o SyntacticObject β :=
+  .ofMapLEIff (FreeCommMagma.map f) fun _ _ ↦ map_le_map_iff f.injective
+
+@[simp] theorem coe_mapOrderEmbedding (f : α ↪ β) :
+    ⇑(mapOrderEmbedding f) = FreeCommMagma.map f := rfl
 
 end SyntacticObject
 

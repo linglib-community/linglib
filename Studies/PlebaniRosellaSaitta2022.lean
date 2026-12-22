@@ -12,14 +12,15 @@ incompatibility between states in place of Fine's primitive set of possible stat
 inexactly incompatible when a part of one is exactly incompatible with a part of the other, and
 compatible otherwise. A state is possible when it is compatible with itself.
 
-A state is maximal with respect to compatibility when every state compatible with it is part of
-it, and maximal with respect to parthood when no possible state properly contains it. The first
-implies the second, and the subsets of a two-element set under an incompatibility that relates one
-singleton to itself show that the converse fails. The converse holds when any two compatible
-states have a possible fusion, a condition under which the null state is incompatible with every
-impossible state. When only possible compatible states are required to have a possible fusion, a
-possible state is maximal with respect to parthood exactly when every possible state compatible
-with it is part of it.
+A state is maximal with respect to compatibility when every state compatible with it is part of it,
+and maximal with respect to parthood when no possible state properly contains it. The first implies
+the second, and the subsets of a two-element set under an incompatibility that relates one singleton
+to itself show that the converse fails. The converse holds when any two compatible states have a
+possible fusion. That condition holds exactly when two states are inexactly incompatible just in
+case their fusion is impossible, which is Fine's definition of incompatibility, and under it the
+null state is incompatible with every impossible state. When only possible compatible states are
+required to have a possible fusion, a possible state is maximal with respect to parthood exactly
+when every possible state compatible with it is part of it.
 
 The falsifiers of a sentence letter are the states incompatible with all its verifiers, and the
 connectives follow Fine's bilateral clauses. Under exact incompatibility every verifier of a
@@ -80,6 +81,13 @@ section SemilatticeSup
 
 variable [SemilatticeSup S] {excl : S → S → Prop} {s t : S}
 
+/-- Any two compatible states have a possible fusion exactly when two states are inexactly
+incompatible just in case their fusion is impossible, as Fine defines incompatibility. -/
+theorem conflict_eq_incompatible_iff : Conflict excl = Incompatible (possible excl) ↔
+    ∀ ⦃s t : S⦄, ¬ Conflict excl s t → s ⊔ t ∈ possible excl :=
+  ⟨fun h s t hc ↦ not_not.1 fun hi ↦ hc (h.symm.le s t hi),
+    fun h ↦ conflict_le_incompatible.antisymm fun _ _ hi ↦ by_contra fun hc ↦ hi (h hc)⟩
+
 -- Claim 4: under Fine's condition, maximality with respect to parthood implies maximality with
 -- respect to compatibility
 theorem maximalCompat_of_maximal
@@ -91,6 +99,14 @@ theorem conflict_bot_of_not_mem_possible [OrderBot S]
     (hF : ∀ ⦃s t : S⦄, ¬ Conflict excl s t → s ⊔ t ∈ possible excl) (ht : t ∉ possible excl) :
     Conflict excl ⊥ t :=
   by_contra fun hc ↦ ht (by simpa using hF hc)
+
+/-- The null state is incompatible with every impossible state exactly when only the states that
+make every concept of incompatibility true make one both true and false. -/
+theorem forall_conflict_bot_iff [OrderBot S] [Std.Symm excl] :
+    (∀ t ∉ possible excl, Conflict excl ⊥ t) ↔ ∀ c : Concept S S (Conflict excl),
+      c.extent ∩ c.intent ⊆ (⊥ : Concept S S (Conflict excl)).extent :=
+  ⟨fun h ↦ forall_extent_inter_intent_subset_iff.2 fun s hs _ ↦ (h s hs).symm.mono le_rfl bot_le,
+    fun h t ht ↦ (forall_extent_inter_intent_subset_iff.1 h t ht ⊥).symm⟩
 
 /-- Under Possible Fusion, a possible state is maximal with respect to parthood exactly when
 every possible state compatible with it is part of it. -/

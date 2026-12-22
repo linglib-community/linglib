@@ -42,7 +42,13 @@ its short subsequences (`StrictlyPiecewiseGrammar.language_eq_core`), so a langu
 * `Language.IsStrictlyPiecewise.mono`: `SP_k ⊆ SP_k'` for `k ≤ k'`.
 * `Language.IsStrictlyPiecewise.toIsPiecewiseTestable`: `SP_k ⊆ PT_k`.
 * `Language.IsStrictlyPiecewise.isStarFree`: `SP_k ⊆ SF` over a finite alphabet.
+* `Language.isPiecewiseTestable_iff_mem_closure`: over a finite alphabet the piecewise
+  `k`-testable languages are the Boolean combinations of the strictly `k`-piecewise ones.
+* `Language.IsSublistClosed.isStrictlyPiecewise_iff`: a sublist-closed language is strictly
+  `k`-piecewise iff a word is in it as soon as its short subsequences are.
 * `Language.isStrictlyPiecewise_compl_shuffleIdeal`: shuffle-ideal complements are SP.
+* `Language.isStrictlyPiecewise_iff_exists_iInf`: the strictly `k`-piecewise languages are the
+  intersections of complements of shuffle ideals of words of length at most `k`.
 * `Language.exists_isStrictlyPiecewise_iff_isSublistClosed`: SP at some width is exactly
   sublist-closure.
 
@@ -184,12 +190,40 @@ theorem IsStrictlyPiecewise.nil_mem (h : L.IsStrictlyPiecewise k) {w : List α}
     (hw : w ∈ L) : [] ∈ L :=
   h.isSublistClosed (nil_sublist w) hw
 
+/-- A sublist-closed language is strictly `k`-piecewise iff it contains every word whose
+subsequences of length at most `k` it contains. -/
+theorem IsSublistClosed.isStrictlyPiecewise_iff (hL : L.IsSublistClosed) :
+    L.IsStrictlyPiecewise k ↔ ∀ w, (∀ s, s.length ≤ k → s <+ w → s ∈ L) → w ∈ L :=
+  isStrictlyPiecewise_iff_language_self.trans
+    ⟨fun h _ hw ↦ h.le hw, fun h ↦ le_antisymm (h ·) fun _ hw _ _ hs ↦ hL hs hw⟩
+
 /-- The complement of a shuffle ideal is strictly `k`-piecewise as soon as the forbidden pattern
 fits in the window. -/
 theorem isStrictlyPiecewise_compl_shuffleIdeal {p : List α} (hp : p.length ≤ k) :
     (shuffleIdeal p)ᶜ.IsStrictlyPiecewise k :=
-  ⟨(shuffleIdeal p)ᶜ, le_antisymm (fun _ hw hpw ↦ hw p hp hpw (Sublist.refl p))
-    fun _ hw _ _ hs hps ↦ hw (hps.trans hs)⟩
+  (isSublistClosed_compl_shuffleIdeal p).isStrictlyPiecewise_iff.2
+    fun _ h hpw ↦ h p hp hpw (.refl p)
+
+/-- Strictly `k`-piecewise languages are closed under intersection. -/
+theorem IsStrictlyPiecewise.iInf {ι : Sort*} {f : ι → Language α}
+    (h : ∀ i, (f i).IsStrictlyPiecewise k) : (⨅ i, f i).IsStrictlyPiecewise k :=
+  (IsSublistClosed.iInf fun i ↦ (h i).isSublistClosed).isStrictlyPiecewise_iff.2 fun w hw ↦
+    mem_iInf.2 fun i ↦ (h i).isSublistClosed.isStrictlyPiecewise_iff.1 (h i) w
+      fun s hs hsw ↦ mem_iInf.1 (hw s hs hsw) i
+
+/-- The strictly `k`-piecewise languages are the intersections of complements of shuffle ideals of
+words of length at most `k`: each is the avoidance of a set of short subsequences. -/
+theorem isStrictlyPiecewise_iff_exists_iInf :
+    L.IsStrictlyPiecewise k ↔
+      ∃ s : Set (List α), (∀ w ∈ s, w.length ≤ k) ∧ L = ⨅ w ∈ s, (shuffleIdeal w)ᶜ := by
+  refine ⟨fun h ↦ ⟨{w | w.length ≤ k ∧ w ∉ L}, fun _ hw ↦ hw.1, Set.ext fun v ↦ ?_⟩, ?_⟩
+  · change v ∈ L ↔ v ∈ ⨅ w ∈ {w : List α | w.length ≤ k ∧ w ∉ L}, (shuffleIdeal w)ᶜ
+    simp only [mem_iInf]
+    exact ⟨fun hv w hw hwv ↦ hw.2 (h.isSublistClosed hwv hv), fun hv ↦
+      h.isSublistClosed.isStrictlyPiecewise_iff.1 h v fun s hs hsv ↦
+        by_contra fun hsL ↦ hv s ⟨hs, hsL⟩ hsv⟩
+  · rintro ⟨s, hs, rfl⟩
+    exact .iInf fun w ↦ .iInf fun hw ↦ isStrictlyPiecewise_compl_shuffleIdeal (hs w hw)
 
 /-- Widening the window loses nothing, `SP_k ⊆ SP_k'` for `k ≤ k'`. -/
 theorem IsStrictlyPiecewise.mono {k' : ℕ} (h : L.IsStrictlyPiecewise k) (hk : k ≤ k') :
@@ -210,18 +244,27 @@ theorem IsStrictlyPiecewise.toIsPiecewiseTestable (h : L.IsStrictlyPiecewise k) 
 theorem IsStrictlyPiecewise.isStarFree [Finite α] (h : L.IsStrictlyPiecewise k) : L.IsStarFree :=
   h.toIsPiecewiseTestable.isStarFree
 
+/-- Over a finite alphabet the piecewise `k`-testable languages are the Boolean combinations of
+the strictly `k`-piecewise ones. -/
+theorem isPiecewiseTestable_iff_mem_closure [Finite α] :
+    L.IsPiecewiseTestable k ↔
+      L ∈ BooleanSubalgebra.closure {M : Language α | M.IsStrictlyPiecewise k} := by
+  refine ⟨fun h ↦ BooleanSubalgebra.closure_le.2 ?_
+    (isPiecewiseTestable_iff_mem_closure_shuffleIdeal.1 h),
+    fun h ↦ .of_mem_languages (BooleanSubalgebra.closure_le.2 ?_ h)⟩
+  · rintro _ ⟨w, hw, rfl⟩
+    exact BooleanSubalgebra.compl_mem_iff.1 <|
+      BooleanSubalgebra.subset_closure (isStrictlyPiecewise_compl_shuffleIdeal hw)
+  · rintro M (hM : M.IsStrictlyPiecewise k)
+    exact hM.toIsPiecewiseTestable.mem_languages
+
 /-- A language is strictly piecewise at some width iff it is sublist-closed
-[rogers-heinz-et-al-2010]. Backwards, `L` is its own grammar at the width bounding the
-finite forbidden basis, so that any word outside `L` is already refuted by a basis word it
-contains. -/
+[rogers-heinz-et-al-2010]. The width is the length of the longest forbidden subsequence. -/
 theorem exists_isStrictlyPiecewise_iff_isSublistClosed [Finite α] :
     (∃ k, L.IsStrictlyPiecewise k) ↔ L.IsSublistClosed := by
   refine ⟨fun ⟨_, hk⟩ ↦ hk.isSublistClosed, fun hL ↦ ?_⟩
-  obtain ⟨F, hF⟩ := hL.exists_finset_compl_eq_biSup_shuffleIdeal
-  have hFmem (w : List α) : w ∈ Lᶜ ↔ ∃ m ∈ F, m <+ w := by rw [hF]; simp [mem_iSup]
-  refine ⟨F.sup length, L,
-    le_antisymm (fun w h ↦ by_contra fun hwL ↦ ?_) fun _ hw _ _ hs ↦ hL hs hw⟩
-  obtain ⟨m, hm, hmw⟩ := (hFmem w).mp hwL
-  exact (hFmem m).mpr ⟨m, hm, .refl m⟩ (h m (F.le_sup hm) hmw)
+  obtain ⟨F, rfl⟩ := isSublistClosed_iff_exists_finset.1 hL
+  exact ⟨F.sup length, .iInf fun w ↦ .iInf fun hw ↦
+    isStrictlyPiecewise_compl_shuffleIdeal (F.le_sup (f := length) hw)⟩
 
 end Language

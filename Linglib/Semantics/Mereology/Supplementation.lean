@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Mereology.Overlap
 public import Mathlib.Order.BooleanAlgebra.Basic
+import Mathlib.Tactic.WLOG
 
 /-!
 # Supplementation and remainders

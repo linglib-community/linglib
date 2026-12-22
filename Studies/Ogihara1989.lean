@@ -791,7 +791,9 @@ theorem position_mem_cell_of_tense {M : Model E W T} {w : Word}
   cases w <;> simp only [Model.lex, Sigma.mk.injEq, heq_eq_eq, true_and, reduceCtorEq, and_false,
     false_and, Ty.fn.injEq, Ty.base.injEq, and_true] at h <;> subst h
   case pres => exact absurd rfl hw
-  case null | ru => exact ⟨by simp [hτ.1, Word.cell, Denotes.denote, Tense.denote], hτ.2⟩
+  case null | ru =>
+    exact ⟨by simp [hτ.1, Word.cell, Denotes.denote, Tense.denote,
+      irrefl_of (NonemptyInterval.Precedes (α := T))], hτ.2⟩
   case past | inf =>
     exact ⟨by simpa [Word.cell, Denotes.denote, Tense.denote] using hτ.1, hτ.2.2⟩
 

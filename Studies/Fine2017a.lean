@@ -2,6 +2,7 @@ module
 
 public import Linglib.Logic.Truthmaker.Canonical
 public import Linglib.Logic.Truthmaker.Formula
+public import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Fine (2017): A theory of truthmaker content I, the unilateral negations
@@ -154,9 +155,9 @@ theorem mem_upperClosure_exclusiveNeg {x : S} :
   · obtain ⟨_, ⟨Q, ⟨-, hPQ⟩, rfl⟩, hle⟩ := mem_upperClosure.1 h
     obtain ⟨q, hq, hqp⟩ := hPQ hp
     exact ⟨q, (le_sSup hq).trans hle, hqp⟩
-  · obtain ⟨_, ⟨f, hf, rfl⟩, hle⟩ :=
-      mem_upperClosure.1 (mem_upperClosure_setOf_sSup_image.2 h)
-    exact mem_upperClosure.2 ⟨_, sSup_image_mem_exclusiveNeg hf, hle⟩
+  · choose! f hfx hf using h
+    exact mem_upperClosure.2
+      ⟨_, sSup_image_mem_exclusiveNeg hf, sSup_le (Set.forall_mem_image.2 hfx)⟩
 
 theorem coe_upperClosure_exclusiveNeg (hU : UpwardExclusion excl) (P : Set S) :
     (upperClosure (exclusiveNeg excl P) : Set S) = lowerPolar (Conflict excl) P := by
@@ -454,7 +455,7 @@ theorem nullExclusion_mirrorExcl : NullExclusion (mirrorExcl (α := α)) :=
   ⟨fun _ ↦ ⟨fun ⟨⟨_, hx⟩, _⟩ ↦ Set.notMem_empty _ hx,
       fun ⟨⟨x, hx⟩, h⟩ ↦ Set.notMem_empty _ (h x hx)⟩,
     fun s hs ↦
-      have hne : s.Nonempty := Set.nonempty_iff_ne_empty.2 hs
+      have hne : s.Nonempty := Set.ne_empty_iff_nonempty.1 hs
       ⟨⟨mirror '' s, hne, fun x hx ↦ Set.mem_image_of_mem _ hx⟩, ⟨mirror '' s, hne.image _,
         fun _ ⟨x, hx, hxy⟩ ↦ by rwa [← hxy, mirror_mirror]⟩⟩⟩
 
@@ -500,7 +501,7 @@ theorem exclusionaryNeg_exclusionaryNeg_ne (b : α) :
   intro h
   have hb : ({(b, true)} : Set (α × Bool)) ∈ ({⊥} : Set (Set (α × Bool))) :=
     h ▸ Set.mem_insert_of_mem _ rfl
-  exact Set.singleton_ne_empty _ hb
+  exact (Set.singleton_nonempty _).ne_empty hb
 
 theorem exclusionaryNeg_iSups_ne {a b : α} (hab : a ≠ b) :
     let P : Bool → Set (Set (α × Bool)) := fun i ↦ if i then {∅, {(b, true)}} else {{(a, true)}}

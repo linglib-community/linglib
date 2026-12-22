@@ -46,9 +46,9 @@ theorem pair_mem_pairwise : [a, b] ∈ pairwise R ↔ R a b := by simp
 theorem isSublistClosed_pairwise : (pairwise R).IsSublistClosed :=
   fun _ _ hvw hw ↦ hw.sublist hvw
 
-theorem isStrictlyPiecewise_pairwise : (pairwise R).IsStrictlyPiecewise 2 := by
-  refine ⟨pairwise R, Set.ext fun w ↦ ⟨fun h ↦ ?_, fun h s _ hs ↦ isSublistClosed_pairwise hs h⟩⟩
-  exact pairwise_iff_forall_sublist.2 fun hab ↦ pair_mem_pairwise.1 (h _ (by simp) hab)
+theorem isStrictlyPiecewise_pairwise : (pairwise R).IsStrictlyPiecewise 2 :=
+  isSublistClosed_pairwise.isStrictlyPiecewise_iff.2 fun _ h ↦
+    pairwise_iff_forall_sublist.2 fun hab ↦ pair_mem_pairwise.1 (h _ (by simp) hab)
 
 theorem pairwise_le_pairwise_iff : pairwise R ≤ pairwise S ↔ R ≤ S :=
   ⟨fun h _ _ hab ↦ pair_mem_pairwise.1 (h (pair_mem_pairwise.2 hab)),

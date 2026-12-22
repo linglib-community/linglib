@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Concept
+public import Mathlib.Order.Concept
 public import Linglib.Phonology.Segmental.Basic
 
 /-!
@@ -113,7 +113,8 @@ theorem IsNaturalClass.subset (h : IsNaturalClass I S) : S ⊆ I := h.1
 feature values common to its members. -/
 theorem isNaturalClass_iff : IsNaturalClass I S ↔
     S ⊆ I ∧ ∀ z ∈ I, (∀ p, (∀ x ∈ S, x.Bears p) → z.Bears p) → z ∈ S := by
-  refine and_congr_right fun hS ↦ isExtent_iff_lowerPolar_upperPolar_subset.trans ?_
+  refine and_congr_right fun hS ↦ (isExtent_iff.trans
+    ⟨Eq.subset, fun h ↦ h.antisymm (subset_lowerPolar_upperPolar _ _)⟩).trans ?_
   refine Subtype.forall.trans <| forall₂_congr fun z hz ↦ imp_congr_left ?_
   exact forall_congr' fun p ↦ imp_congr_left
     ⟨fun h x hx ↦ h (a := ⟨x, hS hx⟩) hx, fun h x hx ↦ h x hx⟩

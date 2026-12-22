@@ -1,12 +1,12 @@
 module
 
-public import Linglib.Core.Order.Concept
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Set.Finite.Range
 public import Mathlib.ModelTheory.Substructures
+public import Mathlib.Order.Concept
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.SetTheory.Cardinal.NatCard
 
@@ -251,21 +251,24 @@ variable (L) in
 /-- The members avoiding every factor of a set are those whose factors are disjoint from it. -/
 theorem lowerPolar_avoids (F : Set (L.Factor k)) :
     lowerPolar (L.Avoids M k) F = {i | Disjoint (L.factors k (M i)) F} :=
-  lowerPolar_not _ F
+  Set.ext fun i ↦ (disjoint_right (s := L.factors k (M i)) (t := F)).symm
 
 variable {M k}
 
 /-- The least extent of avoidance containing a set consists of the members all of whose factors
 occur in its members. -/
 theorem mem_extentClosure_avoids :
-    i ∈ extentClosure (L.Avoids M k) S ↔ L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) :=
-  mem_extentClosure_not _
+    i ∈ extentClosure (L.Avoids M k) S ↔ L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) := by
+  have h : upperPolar (L.Avoids M k) S = (⋃ j ∈ S, L.factors k (M j))ᶜ :=
+    Set.ext fun f ↦ by simp [mem_upperPolar_iff, Avoids, factors]
+  rw [extentClosure_apply, h, lowerPolar_avoids, mem_ofPred_eq, disjoint_compl_right_iff_subset]
 
 /-- A set is an extent of avoidance exactly when it contains every member whose factors all occur
 in its members. -/
 theorem isExtent_avoids_iff :
     IsExtent (L.Avoids M k) S ↔ ∀ i, L.factors k (M i) ⊆ ⋃ j ∈ S, L.factors k (M j) → i ∈ S :=
-  isExtent_not_iff _
+  (isExtent_iff.trans ⟨Eq.subset, fun h ↦ h.antisymm (subset_lowerPolar_upperPolar _ _)⟩).trans
+    (forall_congr' fun _ ↦ imp_congr_left mem_extentClosure_avoids)
 
 end Avoids
 
