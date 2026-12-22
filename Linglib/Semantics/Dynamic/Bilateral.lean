@@ -313,14 +313,14 @@ that of the second, so a disjunction is falsified only by falsifying both. -/
 negative update alike. -/
 theorem neg_disj (φ ψ : BilateralUpdate W V E) : ~(φ ⊕ ψ) = (~φ) ⊙ (~ψ) := by
   rw [disj, neg_lift]
-  simp only [Trivalent.compl_sup, Trivalent.compl_compl]
+  simp only [InvolutiveCompl.compl_sup, InvolutiveCompl.compl_compl]
   rfl
 
 /-- The negation of a conjunction is the disjunction of the negations, in the positive and the
 negative update alike. -/
 theorem neg_conj (φ ψ : BilateralUpdate W V E) : ~(φ ⊙ ψ) = (~φ) ⊕ (~ψ) := by
   rw [conj, neg_lift]
-  simp only [Trivalent.compl_inf, Trivalent.compl_compl]
+  simp only [InvolutiveCompl.compl_inf, InvolutiveCompl.compl_compl]
   rfl
 
 /-!

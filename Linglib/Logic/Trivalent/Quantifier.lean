@@ -420,7 +420,7 @@ theorem supervaluation_piFinset_exists (hS : ∀ i, (S i).Nonempty) :
     supervaluation (Fintype.piFinset S) (fun c ↦ ∃ i, R i (c i)) =
       Trivalent.existsStrong fun i ↦ supervaluation (S i) (R i) := by
   have h : (fun i ↦ supervaluation (S i) (R i)) = fun i ↦ (supervaluation (S i) (¬R i ·))ᶜ :=
-    funext fun i ↦ by rw [supervaluation_not _ (hS i), compl_compl]
+    funext fun i ↦ by rw [supervaluation_not _ (hS i), InvolutiveCompl.compl_compl]
   rw [h, ← Trivalent.compl_forallStrong, ← supervaluation_piFinset_forall _ hS,
     ← supervaluation_not _ (Fintype.piFinset_nonempty.2 hS)]
   exact supervaluation_congr fun _ _ ↦ by simp [not_forall_not]
