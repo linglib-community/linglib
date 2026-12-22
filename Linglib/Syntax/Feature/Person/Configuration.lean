@@ -5,8 +5,10 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Minimal
+public import Linglib.Core.Order.Grade
 public import Linglib.Syntax.Feature.Person.Category
+public import Mathlib.Data.Finset.Grade
+public import Mathlib.Order.Minimal
 
 /-!
 # Configurations of a referent
@@ -14,9 +16,9 @@ public import Linglib.Syntax.Feature.Person.Category
 The *configuration* of a referent is the set of speech-act participants it contains together
 with the number of its other members: the speaker with one other has the speaker and one. One
 configuration lies below another when it has a subset of the participants and no more others,
-as the configuration of a part lies below that of the whole. Cysouw's referential categories
-are the configurations with several others counted alike: every configuration but the empty one
-has exactly one category.
+as the configuration of a part lies below that of the whole, and the order is graded by the number
+of members. Cysouw's referential categories are the configurations with several others counted
+alike: every configuration but the empty one has exactly one category.
 
 A referent with a participant has no others at the least, and one with none has one. This is
 the logical minimum of Corbett's account of Rembarrnga, two members for the speaker with the
@@ -27,11 +29,9 @@ of one member, the minimal the smallest of the region and the augmented the rest
 clusivity and a number together thus cover some of the referential categories.
 
 A finite set of individuals has a configuration once each role has a holder: the roles whose
-holders it contains, with the number of its members that hold no role. A part of a set has a
-configuration below that of the set, and where the two roles have different holders a set is
-minimal among those whose configuration lies in a region exactly when its configuration is
-minimal in the region. Statements about minimal configurations, such as the minimal and the unit
-augmented number, then hold of the referents themselves.
+holders it contains, with the number of its members that hold no role. A proper part of a set has
+a configuration strictly below that of the set, and where the two roles have different holders
+every configuration below that of a set is the configuration of a part of it.
 
 ## Main definitions
 
@@ -47,8 +47,8 @@ augmented number, then hold of the referents themselves.
 * `Configuration.category_eq_some_iff`: every configuration but the empty one has exactly one
   category.
 * `Category.ofPersonNumber_inclusive_singular`: the inclusive has no singular.
-* `Configuration.minimal_ofFinset_iff`: a set is minimal among those whose configuration lies in
-  a region exactly when its configuration is minimal in the region.
+* `Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
+  configuration of a part of it.
 
 ## Implementation notes
 
@@ -103,11 +103,13 @@ instance : DecidableLE Configuration := fun _ _ ↦ decidable_of_iff' _ le_def
 instance : PartialOrder Configuration := { PartialOrder.lift toProd toProd_injective with
   le := (· ≤ ·) }
 
-/-- `toProd` as an order embedding. -/
+/-- `toProd` as an order isomorphism. -/
 @[simps]
-def toProdHom : Configuration ↪o Finset Role × ℕ where
+def toProdIso : Configuration ≃o Finset Role × ℕ where
   toFun := toProd
-  inj' := toProd_injective
+  invFun p := ⟨p.1, p.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
   map_rel_iff' := Iff.rfl
 
 /-- The empty configuration, of no referent, lies below every other. -/
@@ -125,8 +127,15 @@ def card (x : Configuration) : ℕ := x.participants.card + x.others
 theorem eq_bot_iff_card_eq_zero : x = ⊥ ↔ x.card = 0 := by
   simp [Configuration.ext_iff, card]
 
-theorem card_le_card (h : x ≤ y) : x.card ≤ y.card :=
-  Nat.add_le_add (Finset.card_le_card h.1) h.2
+/-- Configurations are graded by the number of members. -/
+instance : GradeMinOrder ℕ Configuration :=
+  letI : GradeOrder ℕ Configuration := .liftRight toProd toProdIso.strictMono fun _ _ ↦
+    (apply_covBy_apply_iff toProdIso).2
+  { this with isMin_grade := fun a ha ↦ by rw [isMin_iff_eq_bot.1 ha]; exact isMin_bot }
+
+theorem grade_eq_card (x : Configuration) : grade ℕ x = x.card := rfl
+
+theorem card_le_card (h : x ≤ y) : x.card ≤ y.card := grade_mono (𝕆 := ℕ) h
 
 /-- The fewest others a referent with the participants `s` has: one where it has no participant,
 none otherwise. -/
@@ -398,12 +407,6 @@ theorem exists_le_ofFinset_eq {y : Configuration} (hle : y ≤ ofFinset h u) :
     simp only [Finset.mem_sdiff, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
     exact ⟨fun ⟨hz, hzr⟩ ↦ hz.resolve_left fun ⟨r, _, e⟩ ↦ hzr ⟨r, e⟩,
       fun hz ↦ ⟨Or.inr hz, by simpa using (ho' z hz).2⟩⟩
-
-/-- A set of individuals is minimal among those whose configuration lies in a region exactly
-when its configuration is minimal in the region. -/
-theorem minimal_ofFinset_iff {P : Configuration → Prop} :
-    Minimal (fun v ↦ P (ofFinset h v)) u ↔ Minimal P (ofFinset h u) :=
-  minimal_comp_iff_of_strictMono (ofFinset_strictMono h) fun _ _ ↦ exists_le_ofFinset_eq hh
 
 end Injective
 
