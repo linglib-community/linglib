@@ -24,8 +24,8 @@ inexactly false.
 A concept of conflict, in the sense of formal concept analysis, is a pair of sets of states in which
 each is the set of states that conflict with every member of the other. Its extent holds the states
 that make a proposition true and its intent those that make it false, and exchanging the two is
-negation. These are the propositions of the perp semantics for orthologic, in which no state conflicts
-with itself and so none makes a proposition both true and false.
+negation. These are the propositions of the perp semantics for orthologic, in which no state
+conflicts with itself and so none makes a proposition both true and false.
 
 ## Main definitions
 

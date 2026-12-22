@@ -5,7 +5,7 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Tactic.IntervalCases
 public import Linglib.Semantics.Plurality.NumberFeatures
 public import Linglib.Syntax.Feature.Number.System
-public import Linglib.Core.Order.Concept
+public import Mathlib.Order.Concept
 public import Linglib.Semantics.Presupposition.PhiFeatures
 public import Studies.Corbett2000
 public import Linglib.Data.Examples.Readers
@@ -834,8 +834,10 @@ abbrev Requires (b a : Number) : Prop :=
 
 theorem requires_iff {b a : Number} : Requires b a ↔ ∀ σ : Setting, ∀ c : Convention,
     c.Fits σ.additive → σ.Legitimate → b ∈ (σ.toSystem c) → a ∈ (σ.toSystem c) := by
-  rw [Requires, Concept.ofAttribute_le_ofAttribute_iff]
-  exact ⟨fun h σ c hc hσ ↦ h (x := ⟨(σ, c), hc, hσ⟩), fun h ⦃p⦄ ↦ h p.1.1 p.1.2 p.2.1 p.2.2⟩
+  rw [Requires, Concept.le_ofAttributes_iff, Set.singleton_subset_iff,
+    Concept.intent_ofAttributes, mem_upperPolar_iff]
+  simp only [mem_lowerPolar_singleton]
+  exact ⟨fun h σ c hc hσ ↦ h (a := ⟨(σ, c), hc, hσ⟩), fun h ⦃p⦄ ↦ h p.1.1 p.1.2 p.2.1 p.2.2⟩
 
 /-- Implications with one consequent that the settings derive, Table 1's but the unit
 augmented's, which requires the minimal instead, with the greater plural's strengthened to the

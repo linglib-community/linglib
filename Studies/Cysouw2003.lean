@@ -8,7 +8,7 @@ public import Linglib.Syntax.Feature.Person.Decomposition
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Languages.Tagalog.Pronouns
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
-public import Linglib.Core.Order.Concept
+public import Mathlib.Order.Concept
 public import Linglib.Data.Examples.Readers
 public import Linglib.Syntax.Category.Pronoun.Reference
 
@@ -211,12 +211,15 @@ before another exactly when every type that answers the second positively answer
 theorem ofAttribute_profile_le_iff {q q' : Question} :
     Concept.ofAttribute (fun (t : Clusivity) q ↦ q ∈ t.profile) q' ≤
       Concept.ofAttribute (fun (t : Clusivity) q ↦ q ∈ t.profile) q ↔ q ≤ q' := by
-  rw [Concept.ofAttribute_le_ofAttribute_iff]
+  rw [Concept.le_ofAttributes_iff, Set.singleton_subset_iff, Concept.intent_ofAttributes,
+    mem_upperPolar_iff]
+  simp only [mem_lowerPolar_singleton]
   revert q q'
   decide +kernel
 
 theorem profile_isLowerSet (t : Clusivity) : IsLowerSet (↑t.profile : Set Question) :=
-  Concept.antitone_ofAttribute_iff.1 (fun _ _ h ↦ ofAttribute_profile_le_iff.2 h) t
+  fun _ _ h hq ↦ Concept.extent_subset_extent_iff.2 (ofAttribute_profile_le_iff.2 h)
+    ((mem_lowerPolar_singleton _).2 hq) rfl
 
 /-- The rung of a type is its profile, a lower set of the questions. -/
 def rung (t : Clusivity) : {S : Finset Question // IsLowerSet (↑S : Set Question)} :=
@@ -729,8 +732,10 @@ theorem ofAttribute_givenUp_le_iff {o o' : Opposition} :
   have h : ∀ o o' : Opposition, (∀ r ∈ rows.filter (·.ubiquity ≠ .rare),
       r.syncretism.GivesUp o' → r.syncretism.GivesUp o) ↔ o ≤ o' := by
     decide +kernel
-  rw [Concept.ofAttribute_le_ofAttribute_iff, ← h o o']
-  exact ⟨fun H r hr ↦ H (x := ⟨r, hr⟩), fun H ⦃x⦄ ↦ H x.1 x.2⟩
+  rw [Concept.le_ofAttributes_iff, Set.singleton_subset_iff, Concept.intent_ofAttributes,
+    mem_upperPolar_iff, ← h o o']
+  simp only [mem_lowerPolar_singleton]
+  exact ⟨fun H r hr ↦ H (a := ⟨r, hr⟩), fun H ⦃x⦄ ↦ H x.1 x.2⟩
 
 theorem rows_rare_of_singularHomophony_without_vertical :
     ∀ r ∈ rows, r.syncretism.SingularHomophony → ¬ r.syncretism.VerticalHomophony →

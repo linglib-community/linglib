@@ -5,7 +5,8 @@ public import Mathlib.Data.Finset.Lattice.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sets
-public import Linglib.Core.Order.Concept
+public import Mathlib.Order.Concept
+public import Mathlib.Order.Hom.CompleteLattice
 public import Linglib.Phonology.Segmental.Basic
 public import Linglib.Phonology.Segmental.NaturalClass
 
@@ -118,8 +119,16 @@ noncomputable def classesOrderIso (I : Finset Segment) : classes I ≃o Represen
 node of `q`: the dominance relation of the lattice is the redundancy of its feature values. -/
 theorem ofAttribute_le_ofAttribute_iff_forall_mem :
     ofAttribute bears[I] p ≤ ofAttribute bears[I] q ↔
-      ∀ x ∈ I, Bears x p → Bears x q :=
-  ofAttribute_le_ofAttribute_iff.trans Subtype.forall
+      ∀ x ∈ I, Bears x p → Bears x q := by
+  rw [le_ofAttributes_iff, Set.singleton_subset_iff, intent_ofAttributes, mem_upperPolar_iff,
+    Subtype.forall]
+  simp only [mem_lowerPolar_singleton]
+
+theorem ofAttributes_pair_eq_left_iff :
+    ofAttributes bears[I] {p, q} = ofAttribute bears[I] p ↔
+      ofAttribute bears[I] p ≤ ofAttribute bears[I] q := by
+  rw [← inf_eq_left, ← Set.singleton_union]
+  exact Eq.congr_left (Concept.ext (lowerPolar_union bears[I] {p} {q}))
 
 -- descriptions that no segment satisfies together meet in the least node
 theorem disjoint_ofAttribute_iff :
@@ -134,24 +143,30 @@ more similar segments join lower in the lattice. -/
 theorem extent_ofObject_sup_ofObject {y : Segment} (hx : x ∈ I) (hy : y ∈ I) :
     (ofObject bears[I] ⟨x, hx⟩ ⊔ ofObject bears[I] ⟨y, hy⟩).extent =
       {z : I | (z : Segment) ∈ naturalClass (x ⊓ y) I} := by
-  rw [ofObjects_sup_ofObjects, extent_ofObjects, ← lowerPolar_bears]
+  rw [extent_sup, ← lowerPolar_bears]
   congr 1
   ext p
-  simp only [upperPolar_union, Set.mem_inter_iff, mem_upperPolar_singleton, Set.mem_ofPred_eq,
+  simp only [intent_ofObjects, Set.mem_inter_iff, mem_upperPolar_singleton, Set.mem_ofPred_eq,
     bears_iff_setFeature_bot_le, le_inf_iff]
 
 /-- Removing segments from an inventory collapses its lattice of representations: a node goes to
 the node with the same feature values, whose class is what is left of its class. -/
-def collapse (h : I' ⊆ I) : sInfHom (Representations I) (Representations I') :=
-  comap (r := bears[I]) fun x : I' ↦ (⟨x, h x.2⟩ : I)
+def collapse (h : I' ⊆ I) : sInfHom (Representations I) (Representations I') where
+  toFun c := ofAttributes _ c.intent
+  map_sInf' C := Concept.ext <| Set.ext fun x ↦ by
+    have hC (c : Representations I) : x ∈ lowerPolar bears[I'] c.intent ↔
+        (⟨x, h x.2⟩ : I) ∈ c.extent := by rw [← c.lowerPolar_intent]; rfl
+    simp only [extent_ofAttributes, extent_sInf, Set.biInter_image, Set.mem_iInter₂, hC]
 
 @[simp] theorem collapse_ofAttributes (h : I' ⊆ I) (t : Set (Feature × Bool)) :
-    collapse h (ofAttributes _ t) = ofAttributes _ t :=
-  comap_ofAttributes (r := bears[I]) t
+    collapse h (ofAttributes bears[I] t) = ofAttributes bears[I'] t :=
+  Concept.ext <| Set.ext fun x ↦
+    ⟨fun hx _ hp ↦ hx (subset_upperPolar_lowerPolar bears[I] t hp),
+      fun hx _ hp ↦ hp (a := ⟨x, h x.2⟩) fun _ hq ↦ hx hq⟩
 
 -- every node of the lattice of a smaller inventory is the collapse of a node of the larger
 theorem collapse_surjective (h : I' ⊆ I) : Function.Surjective (collapse h) :=
-  comap_surjective bears[I] _
+  fun c ↦ ⟨ofAttributes _ c.intent, (collapse_ofAttributes h _).trans ofAttributes_intent⟩
 
 end Representations
 

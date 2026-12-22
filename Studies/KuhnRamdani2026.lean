@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
-public import Linglib.Core.Order.Concept
 public import Linglib.Data.ForceFlavor.Akan
 public import Linglib.Data.ForceFlavor.Basque
 public import Linglib.Data.ForceFlavor.Cantonese
@@ -32,6 +31,7 @@ public import Linglib.Semantics.Modality.Dataset
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Part
+public import Mathlib.Order.Concept
 
 /-!
 # Kuhn and Ramdani (2026): the natural classes of modal flavors
@@ -102,6 +102,11 @@ single flavors are.
 namespace KuhnRamdani2026
 
 open Order SimpleGraph Data.ForceFlavor
+
+instance {α β : Type*} [Fintype α] [Fintype β] (r : α → β → Prop) [∀ a b, Decidable (r a b)]
+    (s : Set α) [DecidablePred (· ∈ s)] : Decidable (IsExtent r s) :=
+  decidable_of_iff (∀ a, (∀ b, (∀ a' ∈ s, r a' b) → r a b) → a ∈ s) <|
+    (isExtent_iff.trans ⟨Eq.subset, fun h ↦ h.antisymm (subset_lowerPolar_upperPolar r s)⟩).symm
 
 /-! ### Flavor profiles -/
 
