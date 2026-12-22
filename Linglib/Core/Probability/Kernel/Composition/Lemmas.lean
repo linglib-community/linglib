@@ -12,6 +12,9 @@ public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 /-!
 # Marginals of a joint pushed through a parallel composition
 
+A composition-product whose first factor is a pushforward along `f` is the pushforward of the
+composition-product with the kernel pulled back along `f`.
+
 Pushing a product measure through `η ∥ₖ η'` pushes each factor through its kernel. Pushing a joint
 measure on `α × β` through `Kernel.id ∥ₖ η` keeps the first marginal and composes the second with
 `η`. The joint is disintegrated as `ρ.fst ⊗ₘ ρ.condKernel`. Conditioning a joint `μ ⊗ₘ κ` on an
@@ -46,6 +49,15 @@ theorem parallelComp_comp_prod (η : Kernel α γ) [IsSFiniteKernel η] (η' : K
     _ = (η ∘ₘ μ).prod (η' ∘ₘ ν) := by
         rw [Kernel.parallelComp_comp_prod, Kernel.prod_apply, Kernel.comp_apply,
           Kernel.comp_apply, Kernel.const_apply, Kernel.const_apply]
+
+theorem map_compProd_comap (μ : Measure α) [SFinite μ] (η : Kernel β γ) [IsSFiniteKernel η]
+    {f : α → β} (hf : Measurable f) :
+    μ.map f ⊗ₘ η = (μ ⊗ₘ η.comap f hf).map (Prod.map f id) := by
+  ext s hs
+  rw [Measure.compProd_apply hs, lintegral_map (Kernel.measurable_kernel_prodMk_left hs) hf,
+    Measure.map_apply (hf.prodMap measurable_id) hs,
+    Measure.compProd_apply (hf.prodMap measurable_id hs)]
+  rfl
 
 section Marginals
 
