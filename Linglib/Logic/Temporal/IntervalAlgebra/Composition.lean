@@ -253,10 +253,12 @@ instance : IdemSemiring IntervalAlgebra where
     rw [toSetRel_mul, toSetRel_one, SetRel.comp_id]
   left_distrib _ _ _ := by
     apply eq_of_toSetRel_rat
-    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, comp_union]
+    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup]
+    grind
   right_distrib _ _ _ := by
     apply eq_of_toSetRel_rat
-    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, union_comp]
+    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup]
+    grind
   zero_mul _ := by
     apply eq_of_toSetRel_rat
     rw [zero_eq_bot, toSetRel_mul, toSetRel_bot, SetRel.empty_comp]

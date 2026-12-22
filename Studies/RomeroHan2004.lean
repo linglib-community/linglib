@@ -136,10 +136,10 @@ theorem denotation_pi_eq_denotation_really :
   rw [denotation_eq, denotation_eq]; rfl
 
 -- the doubt cell holds every other degree of certainty, certainty of the negation among them
-theorem pronounced_ni_subset_pronounced_pi [SetRel.IsSerial (epi ○ conv)]
+theorem pronounced_ni_subset_pronounced_pi (hR : Relator.LeftTotal (· ~[epi ○ conv] ·))
     (h : ∀ w, (cg w).NeBot) : ni.pronounced epi conv cg p ⊆ pi.pronounced epi conv cg p :=
   fun w hn hp ↦
-    have ⟨v, hv⟩ := SetRel.IsSerial.serial (R := epi ○ conv) w
+    have ⟨v, hv⟩ := hR w
     have := h v
     Filter.compl_notMem (hp v hv) (hn v hv)
 

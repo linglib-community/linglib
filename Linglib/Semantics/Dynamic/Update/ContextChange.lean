@@ -266,7 +266,7 @@ theorem ContextChange.up_eq_image_test (C : Condition S) : ContextChange.up C = 
 
 /-- The image of an update is eliminative exactly when the update is a test. -/
 theorem Update.image_le_id_iff_isTest : R.image ≤ id ↔ IsTest R :=
-  image_le_id_iff
+  ⟨fun h ⟨i, _⟩ hij ↦ (h {i} ⟨i, rfl, hij⟩).symm, fun h _ _ ⟨_, hi, hij⟩ ↦ h hij ▸ hi⟩
 
 theorem Update.image_test_le_id (C : Condition S) : (test C).image ≤ id :=
   image_le_id_iff_isTest.2 (isTest_test C)

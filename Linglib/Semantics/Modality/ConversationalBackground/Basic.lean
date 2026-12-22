@@ -3,7 +3,7 @@ module
 public import Linglib.Core.Order.Minimals
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Linglib.Core.Order.OfLowerSets.Minimals
-public import Linglib.Core.Relation.SetRel
+public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.CompleteLattice.Basic
 public import Mathlib.Order.Preorder.Finite
@@ -90,7 +90,8 @@ theorem accessibleWorlds_sup (f g : ConversationalBackground α W) (a : α) :
   Set.sInter_union (f a) (g a)
 
 /-- The relation from `a` to the worlds that verify every premise of `f a`. -/
-def accessible (f : ConversationalBackground α W) : SetRel α W := .cgraph f.accessibleWorlds
+def accessible (f : ConversationalBackground α W) : SetRel α W :=
+  {p | p.2 ∈ f.accessibleWorlds p.1}
 
 @[simp] theorem mem_accessible : a ~[f.accessible] v ↔ v ∈ f.accessibleWorlds a := .rfl
 
@@ -133,9 +134,6 @@ theorem isRealistic_iff_graph_subset : f.IsRealistic c ↔ c.graph ⊆ f.accessi
 theorem isRealistic_id_iff {f : ConversationalBackground W W} :
     f.IsRealistic id ↔ f.accessible.IsRefl :=
   ⟨fun h ↦ ⟨h⟩, fun h ↦ h.refl⟩
-
-theorem isConsistent_iff_isSerial : f.IsConsistent ↔ f.accessible.IsSerial :=
-  ⟨fun h ↦ ⟨h⟩, fun h ↦ h.serial⟩
 
 /-- The background `f` restricted by `p`, the premise a conditional antecedent adds, so that
 *if p, must β* is `must_{f + p} β`. -/

@@ -410,6 +410,8 @@ inductive Color
   | red
   | green
 
+instance : (.id : SetRel Color Color).IsRefl := ⟨fun _ ↦ rfl⟩
+
 /-- The flip had the light turn green if the anchor includes the state of the circuit, and not if it
 is the flip alone, which had the light turn red or green, either being possible. -/
 theorem flip_had_light_turn :

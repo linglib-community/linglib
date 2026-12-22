@@ -173,7 +173,7 @@ def Scenario.worlds (s : Scenario ι) : Binder → Finset (Finset ι)
 /-- The domain-fixing function `f` of (59), as the relation from each anchor to the worlds it
 projects. -/
 def Scenario.projection (s : Scenario ι) : SetRel Binder (Finset ι) :=
-  .cgraph fun e ↦ ↑(s.worlds e)
+  {p | p.2 ∈ s.worlds p.1}
 
 /-- `Claim D s e w` is the claim of a *yalnhej* DP whose noun has extension `D`, anchored to
 `e`. -/

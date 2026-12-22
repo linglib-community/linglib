@@ -4,7 +4,8 @@ public import Studies.GeurtsPouscoulous2009
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Data.Examples.Geurts2010
-public import Linglib.Core.Relation.SetRel
+public import Mathlib.Basic.Rel
+public import Mathlib.Logic.Relator
 public import Mathlib.Order.Atoms
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.UpperLower.Basic
@@ -62,6 +63,7 @@ namespace Geurts2010
 open Examples (Item)
 
 open Set OptimalAssertion Inquisitive Inquisitive.Proposition
+open scoped SetRel
 
 variable {W : Type*} {s φ ψ : Set W}
 
@@ -380,7 +382,8 @@ variable {some all : Set W}
 -- (47), (57), pp. 150, 156–157, with O of (39) as `exh`: the Power Principle prefers the
 -- narrow-scope parse (57b) of (56b), which yields the inference the text says does not go through.
 -- That it is the stronger needs a serial relation, which the text leaves tacit
-theorem isLeast_readings_core (R : SetRel W W) [SetRel.IsSerial R] (ha : all ⊂ some) :
+theorem isLeast_readings_core {R : SetRel W W} (hR : Relator.LeftTotal (· ~[R] ·))
+    (ha : all ⊂ some) :
     IsLeast {R.core some, exh {R.core some, R.core all} (R.core some),
         R.core (exh {some, all} some)} (R.core (exh {some, all} some)) := by
   have hcore : R.core (some \ all) ⊆ R.core some := fun _ hw _ hv ↦ (hw hv).1
@@ -391,7 +394,7 @@ theorem isLeast_readings_core (R : SetRel W W) [SetRel.IsSerial R] (ha : all ⊂
   · refine fun w hw ↦ ⟨hcore hw, ?_⟩
     rintro q (rfl | rfl) hwq
     · exact subset_rfl
-    · obtain ⟨v, hv⟩ := SetRel.IsSerial.serial (R := R) w
+    · obtain ⟨v, hv⟩ := hR w
       exact absurd (hwq hv) (hw hv).2
   · exact subset_rfl
 
@@ -447,15 +450,13 @@ theorem subset_core_exh {R : SetRel W W} {some all : Set W} (hall : all ⊂ some
 
 section Indefinites
 
-variable {D : Type*} {sailor some all : W → Set D} {t : SetRel W D}
+variable {D : Type*} {sailor some all t : SetRel W D}
 
 -- (32)–(35), pp. 179–180: the state of (32) is a relation between worlds and values of the
 -- discourse referent, which the hearer's question is about, and the Standard Recipe runs as usual:
 -- (34) with Competence about the referent gives the model (35)
-theorem subset_inter_compl_cgraph
-    (h32 : t ⊆ SetRel.cgraph sailor ∩ SetRel.cgraph some)
-    (h34 : ¬ t ⊆ SetRel.cgraph all) (hc : t ∈ polar (SetRel.cgraph all)) :
-    t ⊆ SetRel.cgraph sailor ∩ SetRel.cgraph some ∩ (SetRel.cgraph all)ᶜ :=
+theorem subset_inter_compl (h32 : t ⊆ sailor ∩ some) (h34 : ¬ t ⊆ all) (hc : t ∈ polar all) :
+    t ⊆ sailor ∩ some ∩ allᶜ :=
   subset_inter h32 ((Proposition.mem_polar.1 hc).resolve_left h34)
 
 end Indefinites
@@ -514,12 +515,10 @@ def Examples.Item.Derived : Item → Prop
       IsSecondaryImplicature {M, F, A, M ∪ A} (M ∪ F) A
   | .mango => ∀ {W : Type} (M F A : Set W), A ⊆ F → (M \ F).Nonempty → (F \ (M ∪ A)).Nonempty →
       IsSecondaryImplicature {M, F, A, M ∪ A} (M ∪ F) M
-  | .referent => ∀ {W D : Type} (sailor some all : W → Set D) (t : SetRel W D),
-      t ⊆ SetRel.cgraph sailor ∩ SetRel.cgraph some → ¬ t ⊆ SetRel.cgraph all →
-        t ∈ polar (SetRel.cgraph all) → t ⊆ (SetRel.cgraph all)ᶜ
-  | .everySailor => ∀ {W D : Type} (sailor all : W → Set D) (t : SetRel W D),
-      t ⊆ SetRel.cgraph sailor → t ⊆ (SetRel.cgraph all)ᶜ →
-        t ⊆ Prod.fst ⁻¹' (SetRel.cgraph (sailor ⊓ all)).dom ᶜ
+  | .referent => ∀ {W D : Type} (sailor some all t : SetRel W D),
+      t ⊆ sailor ∩ some → ¬ t ⊆ all → t ∈ polar all → t ⊆ allᶜ
+  | .everySailor => ∀ {W D : Type} (sailor all t : SetRel W D),
+      t ⊆ sailor → t ⊆ allᶜ → t ⊆ Prod.fst ⁻¹' (sailor ∩ all).domᶜ
 
 theorem Examples.Item.derived_iff : ∀ i : Item, i.Derived ↔ i ∉ [Item.longer, .mango, .everySailor]
   | .sameLength => iff_of_true (fun _ _ h ↦ (mem_survivors_scalar_iff.1 h).2.2 le_rfl) (by decide)
@@ -537,11 +536,10 @@ theorem Examples.Item.derived_iff : ∀ i : Item, i.Derived ↔ i ∉ [Item.long
         (@h (Fin 3) {0} {1, 2} {2} hA hM hF)
       exact absurd (mem_singleton_iff.1 (this ▸ mem_singleton (0 : Fin 3))) (by decide)) (by decide)
   | .referent => iff_of_true (fun _ _ _ _ h32 h34 hc ↦
-      (subset_inter_compl_cgraph h32 h34 hc).trans inter_subset_right) (by decide)
+      (subset_inter_compl h32 h34 hc).trans inter_subset_right) (by decide)
   -- pp. 139, 180: (35) does not entail that (14) is false: the story need not be about every sailor
   | .everySailor => iff_of_false (fun h ↦ by
-      have := @h Unit Bool (fun _ ↦ univ) (fun _ ↦ {true}) {((), false)}
-        (fun _ _ ↦ mem_univ _) (by rintro _ rfl hb; simp [SetRel.cgraph] at hb)
+      have := @h Unit Bool univ {((), true)} {((), false)} (subset_univ _) (by simp)
       exact this rfl ⟨true, mem_univ _, rfl⟩) (by decide)
 
 /-- Reads the item of a row and whether the text says the inference is conveyed. -/
@@ -583,13 +581,14 @@ example : Datum.ReadCount attitudeRow? Examples.all 3 := by decide
 
 -- (56), pp. 156–157: the Power Principle prefers the parse (57b) that yields each inference, and
 -- the text calls that prediction plain false
-theorem rows_56 (R : SetRel W W) [SetRel.IsSerial R] {some all : Set W} (ha : all ⊂ some) :
+theorem rows_56 {R : SetRel W W} (hR : Relator.LeftTotal (· ~[R] ·)) {some all : Set W}
+    (ha : all ⊂ some) :
     ∀ r ∈ Examples.all.filterMap attitudeRow?,
       IsLeast {R.core some, Exhaustification.exh {R.core some, R.core all} (R.core some),
         R.core (Exhaustification.exh {some, all} some)}
           (R.core (Exhaustification.exh {some, all} some)) ∧ r = false := by
   have key : ∀ r ∈ Examples.all.filterMap attitudeRow?, r = false := by decide
-  exact fun r hr ↦ ⟨isLeast_readings_core R ha, key r hr⟩
+  exact fun r hr ↦ ⟨isLeast_readings_core hR ha, key r hr⟩
 
 end Rows
 

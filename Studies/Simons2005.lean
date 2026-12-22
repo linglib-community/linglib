@@ -37,7 +37,7 @@ the accessible worlds minimally.
 ## Implementation notes
 
 * Propositions are sets of worlds and the accessible worlds are `R w`, read as a relation through
-  `SetRel.cgraph R` for the modals of [kratzer-shimoyama-2002], whose alternatives are predicates:
+  `{x | x.2 ∈ R x.1}` for the modals of [kratzer-shimoyama-2002], whose alternatives are predicates:
   the comparison takes a set `A` of predicates and the disjuncts `Set.ofPred '' A`. In Kratzer's
   ordering semantics the g-closest worlds take the place of the accessible worlds, which is a
   choice of `R`.
@@ -141,17 +141,16 @@ theorem must_subset_may : must R C ⊆ may R C :=
 
 -- p. 278
 theorem mem_may_image_setOf_iff :
-    w ∈ may R (Set.ofPred '' A) ↔ A.Nonempty ∧ distribution (.cgraph R) A w := by
-  simp only [mem_may_iff, Set.image_nonempty, Set.forall_mem_image, distribution, Diamond,
-    SetRel.mem_cgraph]
+    w ∈ may R (Set.ofPred '' A) ↔ A.Nonempty ∧ distribution {x | x.2 ∈ R x.1} A w := by
+  simp only [mem_may_iff, Set.image_nonempty, Set.forall_mem_image, distribution, Diamond]
   exact and_congr_right fun _ ↦ forall₂_congr fun p _ ↦ exists_congr fun v ↦ and_comm
 
 -- p. 278
 theorem mem_must_image_setOf_iff :
     w ∈ must R (Set.ofPred '' A) ↔
-      A.Nonempty ∧ necessarily (.cgraph R) A w ∧ distribution (.cgraph R) A w := by
+      A.Nonempty ∧ necessarily {x | x.2 ∈ R x.1} A w ∧ distribution {x | x.2 ∈ R x.1} A w := by
   simp only [must, IsSuperCover, Set.mem_ofPred_eq, necessarily, distribution, Box, Diamond,
-    SetRel.mem_cgraph, Set.image_nonempty, Set.forall_mem_image, Set.subset_def, Set.mem_sUnion,
+    Set.image_nonempty, Set.forall_mem_image, Set.subset_def, Set.mem_sUnion,
     Set.exists_mem_image, Set.inter_nonempty]
   exact and_congr_right fun _ ↦ and_comm.trans
     (and_congr_right fun _ ↦ forall₂_congr fun p _ ↦ exists_congr fun v ↦ and_comm)
@@ -160,7 +159,7 @@ theorem mem_must_image_setOf_iff :
 together with its implicature. -/
 theorem mem_may_iff_possibly_and_implicature :
     w ∈ may R (Set.ofPred '' A) ↔
-      possibly (.cgraph R) A w ∧ implicature (possibly (.cgraph R)) A w := by
+      possibly {x | x.2 ∈ R x.1} A w ∧ implicature (possibly {x | x.2 ∈ R x.1}) A w := by
   refine mem_may_image_setOf_iff.trans ⟨fun ⟨⟨p, hp⟩, h⟩ ↦ ⟨?_, fun S hS ↦ ?_⟩,
     fun ⟨hT, hI⟩ ↦ ⟨?_, distribution_of_possibly _ hT hI⟩⟩
   · exact (h p hp).imp fun v hv ↦ ⟨hv.1, p, hp, hv.2⟩
@@ -171,8 +170,8 @@ theorem mem_may_iff_possibly_and_implicature :
     exact ⟨p, hp⟩
 
 -- p. 278: their necessity modal with its implicature, where some world is accessible
-theorem mem_must_of_necessarily (hT : necessarily (.cgraph R) A w)
-    (hI : implicature (necessarily (.cgraph R)) A w) (hR : (R w).Nonempty) :
+theorem mem_must_of_necessarily (hT : necessarily {x | x.2 ∈ R x.1} A w)
+    (hI : implicature (necessarily {x | x.2 ∈ R x.1}) A w) (hR : (R w).Nonempty) :
     w ∈ must R (Set.ofPred '' A) := by
   obtain ⟨v, hv⟩ := hR
   obtain ⟨p, hp, -⟩ := hT v hv
@@ -181,7 +180,7 @@ theorem mem_must_of_necessarily (hT : necessarily (.cgraph R) A w)
 -- p. 278
 theorem exists_mem_must_not_implicature :
     ∃ (R : Bool → Set Bool) (A : Set (Bool → Prop)) (w : Bool),
-      w ∈ must R (Set.ofPred '' A) ∧ ¬ implicature (necessarily (.cgraph R)) A w := by
+      w ∈ must R (Set.ofPred '' A) ∧ ¬ implicature (necessarily {x | x.2 ∈ R x.1}) A w := by
   refine ⟨fun _ ↦ Set.univ, {fun _ ↦ True, fun v ↦ v = true}, true,
     mem_must_image_setOf_iff.2 ⟨⟨_, .inl rfl⟩, fun _ _ ↦ ⟨_, .inl rfl, trivial⟩, ?_⟩, fun h ↦ ?_⟩
   · rintro p (rfl | rfl) <;> exact ⟨true, trivial, by trivial⟩

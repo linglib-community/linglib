@@ -220,7 +220,7 @@ end SelectionFunction
 variable {s}
 
 theorem selectionImp_selection_eq_modal {p : Set W} (hp : p.Nonempty) (q : Set W) :
-    selectionImp s.selection p q = s.modal (SetRel.cgraph fun _ ↦ p) q :=
+    selectionImp s.selection p q = s.modal {x | x.2 ∈ p} q :=
   Set.ext fun _ ↦ mem_selectionImp_selection_of_nonempty s hp
 
 end Along

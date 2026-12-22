@@ -87,6 +87,7 @@ anti-additivity would be licensed. *Any* is acceptable in a constituent exactly 
 namespace Homer2021
 
 open Set NaturalLogic PolarityItem Chierchia2004 Chierchia2004.Meaning
+open scoped SetRel
 
 /-- A world: a fact independent of the polarity item, and which of two things the subject did. -/
 abbrev World := Bool × Finset (Fin 2)
@@ -121,17 +122,19 @@ theorem modalBase_ne_empty : modalBase ≠ ∅ :=
 /-- The accessibility relation of the modals: every world accesses the worlds of the modal base. -/
 def accessible : SetRel World World := {p | p.2 ∈ modalBase}
 
-instance : accessible.IsSerial := 
-  ⟨fun _ ↦ nonempty_iff_ne_empty.2 modalBase_ne_empty⟩
+theorem leftTotal_accessible : Relator.LeftTotal (· ~[accessible] ·) :=
+  fun _ ↦ nonempty_iff_ne_empty.2 modalBase_ne_empty
 
 /-- *It is possible that `p`*: some world of the modal base is a `p`-world. -/
-def possibility : Layer := ⟨accessible.preimage, .additive, ModalLogic.holdsFor_additive_preimage _⟩
+def possibility : Layer :=
+  ⟨accessible.preimage, .additive, ModalLogic.holdsFor_additive_preimage leftTotal_accessible⟩
 
 /-- *It is impossible that `p`*: no world of the modal base is a `p`-world. -/
 def impossible : Layer := Environment.compl * possibility
 
 /-- *I am sure that `p`*, *I claim that `p`*: every world of the modal base is a `p`-world. -/
-def necessity : Layer := ⟨accessible.core, .mult, ModalLogic.holdsFor_mult_core _⟩
+def necessity : Layer :=
+  ⟨accessible.core, .mult, ModalLogic.holdsFor_mult_core leftTotal_accessible⟩
 
 @[simp]
 theorem signature_possibility : possibility.signature = .additive :=

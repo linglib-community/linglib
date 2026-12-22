@@ -273,7 +273,7 @@ def ModelSystem.ofModel : ModelSystem V A where
     exact ⟨_, ⟨v, rfl⟩, ⟨(w, v), hv, rfl⟩, hp⟩
   b_star := by
     rintro a p _ ⟨w, rfl⟩ h
-    obtain ⟨v, hv⟩ := (M.dox_serial a).serial w
+    obtain ⟨v, hv⟩ := M.dox_serial a w
     exact ⟨_, ⟨v, rfl⟩, ⟨(w, v), hv, rfl⟩, h v hv⟩
   B_star := by rintro a p _ _ ⟨⟨w, v⟩, hwv, ⟨⟩⟩ h; exact h v hwv
   dox_le_epi a := Set.image_mono (M.dox_le_epi a)
@@ -326,11 +326,11 @@ def toModel : Model V A S.sets where
     μ = ν ∧ ∀ ξ : S.sets, ¬ ↑μ ~[S.dox a] ↑ξ}
   val v μ := atom v ∈ (μ : Set (Formula V A))
   epi_refl _ := ⟨fun _ ↦ .refl⟩
-  dox_serial a := ⟨fun μ ↦ by
+  dox_serial a μ := by
     by_cases h : ∃ ν : S.sets, ↑μ ~[S.dox a] ↑ν
     · obtain ⟨ν, h⟩ := h
       exact ⟨ν, .inl (.single h)⟩
-    · exact ⟨μ, .inr ⟨rfl, not_exists.mp h⟩⟩⟩
+    · exact ⟨μ, .inr ⟨rfl, not_exists.mp h⟩⟩
   dox_le_epi a := by
     rintro ⟨μ, ν⟩ (h | ⟨rfl, -⟩)
     · exact ReflTransGen.mono (r := fun μ ν : S.sets ↦ ↑μ ~[S.dox a] ↑ν)
@@ -458,7 +458,7 @@ abbrev mK : Model Unit (Option Role) (Fin 3) where
   dox _ := {p | (p.1 = 0 ∧ p.2 = 1) ∨ (p.1 ≠ 0 ∧ p.1 = p.2)}
   val _ w := w ≠ 2
   epi_refl _ := ⟨by decide +revert⟩
-  dox_serial _ := ⟨fun _ ↦ by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 instance (a : Option Role) : (mK.epi a).IsTrans := ⟨by decide +revert⟩
@@ -470,7 +470,7 @@ abbrev mB : Model Unit (Option Role) (Fin 3) where
   dox a := {p | (a = 𝐈 ∧ ((p.1 = 0 ∧ p.2 ≠ 0) ∨ (p.1 ≠ 0 ∧ p.2 = 1))) ∨ (a ≠ 𝐈 ∧ p.2 = 0)}
   val _ w := w ≠ 2
   epi_refl _ := ⟨fun _ ↦ trivial⟩
-  dox_serial _ := ⟨fun _ ↦ by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi _ _ _ := trivial
 
 instance (a : Option Role) : (mB.epi a).IsTrans := ⟨fun _ _ _ _ _ ↦ trivial⟩
@@ -482,7 +482,7 @@ abbrev model45 : Model Unit (Option Role) (Fin 3) where
   dox a := {p | (a = 𝐈 ∧ p.1 ≠ 2 ∧ p.2 = 1) ∨ ((a ≠ 𝐈 ∨ p.1 = 2) ∧ p.1 = p.2)}
   val _ w := w = 1
   epi_refl _ := ⟨fun _ ↦ .inl rfl⟩
-  dox_serial _ := ⟨by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 instance (a : Option Role) : (model45.epi a).IsTrans := ⟨by revert a; decide⟩
@@ -494,7 +494,7 @@ abbrev model73 : Model Unit (Option Role) (Fin 3) where
   dox a := {p | (a = 𝐈 ∧ (p.1 = 0 ∧ p.2 ≠ 0 ∨ p.1 ≠ 0 ∧ p.2 = 2)) ∨ (a ≠ 𝐈 ∧ p.1 = p.2)}
   val _ w := w = 2
   epi_refl _ := ⟨by decide +revert⟩
-  dox_serial _ := ⟨by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 instance (a : Option Role) : (model73.epi a).IsTrans := ⟨by decide +revert⟩
@@ -506,7 +506,7 @@ abbrev mThird : Model Unit (Option Role) (Fin 2) where
   dox a := {p | a = 𝐡 ∧ p.2 = 1 ∨ a ≠ 𝐡 ∧ p.1 = p.2}
   val _ w := w = 0
   epi_refl _ := ⟨fun _ ↦ .inl rfl⟩
-  dox_serial _ := ⟨by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 instance (a : Option Role) : (mThird.epi a).IsTrans := ⟨by decide +revert⟩
@@ -518,7 +518,7 @@ abbrev mUndecided : Model Unit (Option Role) (Fin 2) where
   dox a := {p | a = 𝐈 ∧ p.2 = 1 ∨ a ≠ 𝐈 ∧ p.1 = p.2}
   val _ w := w = 1
   epi_refl _ := ⟨fun _ ↦ .inl rfl⟩
-  dox_serial _ := ⟨by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 instance (a : Option Role) : (mUndecided.epi a).IsTrans := ⟨by decide +revert⟩
@@ -531,7 +531,7 @@ abbrev nonTransitive : Model Unit (Option Role) (Fin 3) where
   dox _ := {p | p.2 = p.1 + 1}
   val _ w := w ≠ 2
   epi_refl _ := ⟨fun _ ↦ .inl rfl⟩
-  dox_serial _ := ⟨by decide +revert⟩
+  dox_serial _ _ := by decide +revert
   dox_le_epi a := by rintro ⟨w, v⟩ h; revert a w v h; decide
 
 /-! ### Chapter 3: consequences and rejected conditions
@@ -593,10 +593,10 @@ def mooreModel : Model V A Bool where
   dox c := {p | (c = a ∧ p.2 = false) ∨ (c ≠ a ∧ p.2 = true)}
   val _ w := w = true
   epi_refl _ := ⟨fun _ ↦ trivial⟩
-  dox_serial c := ⟨fun _ ↦ by
+  dox_serial c _ := by
     by_cases h : c = a
     · exact ⟨false, .inl ⟨h, rfl⟩⟩
-    · exact ⟨true, .inr ⟨h, rfl⟩⟩⟩
+    · exact ⟨true, .inr ⟨h, rfl⟩⟩
   dox_le_epi _ _ _ := trivial
 
 instance (c : A) : ((mooreModel (V := V) a).epi c).IsTrans := ⟨fun _ _ _ _ _ ↦ trivial⟩

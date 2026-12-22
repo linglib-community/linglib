@@ -60,13 +60,13 @@ theorem diamond_future_box_past_gc :
     GaloisConnection (◇[toSetRel ⟦future⟧] : (T → Prop) → T → Prop) □[toSetRel ⟦past⟧] :=
   PointAlgebra.diamond_gt_box_lt_gc
 
-theorem isSerial_toSetRel_past_iff :
-    SetRel.IsSerial (toSetRel ⟦past⟧ : SetRel T T) ↔ NoMinOrder T :=
-  PointAlgebra.isSerial_toSetRel_lt_iff
+theorem leftTotal_toSetRel_past_iff :
+    Relator.LeftTotal (· ~[(toSetRel ⟦past⟧ : SetRel T T)] ·) ↔ NoMinOrder T :=
+  PointAlgebra.leftTotal_toSetRel_lt_iff
 
-theorem isSerial_toSetRel_future_iff :
-    SetRel.IsSerial (toSetRel ⟦future⟧ : SetRel T T) ↔ NoMaxOrder T :=
-  PointAlgebra.isSerial_toSetRel_gt_iff
+theorem leftTotal_toSetRel_future_iff :
+    Relator.LeftTotal (· ~[(toSetRel ⟦future⟧ : SetRel T T)] ·) ↔ NoMaxOrder T :=
+  PointAlgebra.leftTotal_toSetRel_gt_iff
 
 theorem diamond_past_den_iff :
     (◇[toSetRel ⟦past⟧] : (T → Prop) → T → Prop) ≤ ◇[toSetRel ⟦past⟧] ∘ ◇[toSetRel ⟦past⟧] ↔

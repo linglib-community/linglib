@@ -291,7 +291,7 @@ abbrev info (adm : Finset (Bool × Bool)) : Model (Fin 2) Unit (World adm) where
   dox _ := {x | x.1.1.2 = x.2.1.2}
   val i w := (if i = 0 then w.1.1.1 else w.1.1.2) = true
   epi_refl _ := ⟨fun _ ↦ rfl⟩
-  dox_serial _ := ⟨fun w ↦ ⟨w, rfl⟩⟩
+  dox_serial _ w := ⟨w, rfl⟩
   dox_le_epi _ _ h := h
 
 instance (adm : Finset (Bool × Bool)) (φ : Formula (Fin 2) Unit) :

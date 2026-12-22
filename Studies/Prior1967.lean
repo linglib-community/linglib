@@ -61,9 +61,9 @@ theorem mirror_image_fails :
     (Box (toSetRel ⟦Tense.future⟧) : (ℕ → Prop) → ℕ → Prop) ≤ Diamond (toSetRel ⟦Tense.future⟧) ∧
       ¬ ((Box (toSetRel ⟦Tense.past⟧) : (ℕ → Prop) → ℕ → Prop) ≤
         Diamond (toSetRel ⟦Tense.past⟧)) := by
-  refine ⟨box_D_iff.2 (isSerial_toSetRel_future_iff.2 ⟨fun n ↦ ⟨n + 1, n.lt_succ_self⟩⟩),
+  refine ⟨box_D_iff.2 (leftTotal_toSetRel_future_iff.2 ⟨fun n ↦ ⟨n + 1, n.lt_succ_self⟩⟩),
     fun h ↦ ?_⟩
-  obtain ⟨n, hn⟩ := (isSerial_toSetRel_past_iff.1 (box_D_iff.1 h)).exists_lt 0
+  obtain ⟨n, hn⟩ := (leftTotal_toSetRel_past_iff.1 (box_D_iff.1 h)).exists_lt 0
   omega
 
 variable {T : Type*} [PartialOrder T]
@@ -74,7 +74,7 @@ theorem cmnmpnmp_iff :
     (∀ (p : T → Prop) (t : T),
       ◇[toSetRel ⊤] (fun u ↦ ¬ ◇[toSetRel ⊤] p u) t → ¬ ◇[toSetRel ⊤] p t) ↔
         IsForestOrder T ∧ IsForestOrder Tᵒᵈ := by
-  rw [← isEuclidean_toSetRel_top_iff, ← box_five_iff]
+  rw [← inv_comp_toSetRel_top_subset_iff, ← box_five_iff]
   refine ⟨fun h p t hp ↦ ?_, fun h p t hn hp ↦ ?_⟩
   · by_contra hb
     exact h p t (not_box.1 hb) hp

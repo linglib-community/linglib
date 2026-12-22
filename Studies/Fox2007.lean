@@ -4,8 +4,8 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Studies.Gazdar1979
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Questions.Hamblin.Closure
-public import Linglib.Core.Relation.SetRel
 public import Linglib.Data.Examples.Fox2007
+public import Mathlib.Basic.Rel
 public import Mathlib.Order.OrderIsoNat
 
 /-!
@@ -574,7 +574,9 @@ theorem free_choice_not_required
         (R.preimage (p ∩ q))ᶜ, (R.preimage p)ᶜ, (R.preimage q)ᶜ, (R.preimage (p ∪ q))ᶜ} 2
         (R.core (p ∩ q))ᶜ
       = ((R.core p)ᶜ ∩ (R.core q)ᶜ) \ ((R.core (p ∪ q))ᶜ ∪ (R.preimage (p ∩ q))ᶜ) := by
-  simp only [← SetRel.preimage_compl, ← SetRel.core_compl, compl_inter, compl_union] at *
+  have hc (t : Set W) : (R.core t)ᶜ = R.preimage tᶜ := by grind
+  have hd (t : Set W) : (R.preimage t)ᶜ = R.core tᶜ := by grind
+  simp only [hc, hd, compl_inter, compl_union] at *
   exact free_choice_permission_with_necessity hp hq h
 
 /-- When `□(p ∨ q)` is consistent with denying `□p` and `□q`, exhaustification denies both,
@@ -964,6 +966,9 @@ def q : Set (Fin 7) := {v | v.val ∈ [2, 3]}
 
 instance : DecidablePred (· ∈ p) := fun v ↦ inferInstanceAs (Decidable (v.val ∈ [1, 3]))
 instance : DecidablePred (· ∈ q) := fun v ↦ inferInstanceAs (Decidable (v.val ∈ [2, 3]))
+
+instance (t : Set (Fin 7)) [DecidablePred (· ∈ t)] : DecidablePred (· ∈ R.preimage t) :=
+  fun w ↦ inferInstanceAs (Decidable (∃ v ∈ t, (w, v) ∈ R))
 
 /-- From world `6`, where each option is permitted but not both, the doubly exhaustified
 permission holds. -/

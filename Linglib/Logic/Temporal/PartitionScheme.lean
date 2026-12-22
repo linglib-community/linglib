@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Relation.SetRel
+public import Mathlib.Basic.Rel
 public import Mathlib.Order.Hom.CompleteLattice
 
 /-!

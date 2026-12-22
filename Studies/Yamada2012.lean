@@ -215,7 +215,7 @@ variable {M : Model W P I} {i j : I} {a k : Kind} {χ φ ψ : Formula P I}
 -- (Mix)
 theorem realize_cmt_subset_of_le {k' : Kind} (h : k ≤ k') :
     (cmt k i φ).realize M ⊆ (cmt k' i φ).realize M :=
-  SetRel.core_subset_core_left (M.acc_anti i h)
+  fun _ hw _ hv ↦ hw (M.acc_anti i h hv)
 
 -- Proposition 1
 theorem realize_cmt_subset (h : φ.realize M ⊆ ψ.realize M) :
