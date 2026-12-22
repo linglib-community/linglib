@@ -27,7 +27,9 @@ in braces.
 * The type is an abbreviation, so the API of `FreeCommMagma` applies to it directly: a map out of
   it is determined by its values on the leaves, and relabelling leaves is `FreeCommMagma.map`.
 * Lean reads `{a, b}` as `insert a {b}`, so with `{b} = b` the braces `{a, {b, c}}` are
-  `a * (b * c)`.
+  `a * (b * c)`. The braces `{b}` of a single object are therefore `b` itself, and the Merge of `b`
+  with itself is `{b, b}`, for which Marcolli, Chomsky and Berwick also write `{b}`. The reading of
+  the braces as sets is `SyntacticObject/SetFormation.lean`.
 * No leaf is a trace. A term that has moved occurs at each place it has been, and its
   occurrences are the copies of `SyntacticObject/Copy.lean`.
 
