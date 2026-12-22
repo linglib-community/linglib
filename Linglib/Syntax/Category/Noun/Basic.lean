@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Gender.Assignment
+public import Linglib.Syntax.Gender.Assignment
 public import Linglib.Semantics.Reference.Gender
 public import Mathlib.Data.Finset.Option
 

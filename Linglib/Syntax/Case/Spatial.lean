@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Case.Basic
+public import Linglib.Syntax.Case.Basic
 public import Linglib.Semantics.Space.Defs
 public import Mathlib.Data.Fintype.Prod
 

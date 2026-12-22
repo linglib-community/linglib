@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
-public import Linglib.Syntax.Feature.Gender.Basic
+public import Linglib.Syntax.Gender.Basic
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Languages.Bantu.Params
 

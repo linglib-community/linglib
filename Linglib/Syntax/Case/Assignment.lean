@@ -6,11 +6,10 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.List.Pairwise
-public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Alignment.Role
-public import Linglib.Syntax.Feature.Slot
+public import Linglib.Syntax.FeatureSlot
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic.DeriveFintype
 import Mathlib.Data.List.FinRange
 
 /-!
@@ -66,6 +65,9 @@ counts over the list before it and after it.
 
 ## Implementation notes
 
+The rules assume that case is a feature a nominal bears and is given a value of, since what they
+fill is a `FeatureSlot`. Accounts on which it is something else are named with the values (`Case`).
+
 The nominals are a type `ι`, whatever identifies them in a study: positions `Fin n`, labels, or the
 tokens of a tree. What stands above what is a relation the study supplies: c-command in a tree, the
 hierarchy of functions in a lexical account. It is not an `LT` instance because a grammar may vary
@@ -106,14 +108,14 @@ inductive Mechanism
 dependent rule before the elsewhere case. -/
 instance : LinearOrder Mechanism := LinearOrder.lift' (·.ctorIdx) (by decide)
 
-variable {ι : Type*}
+variable {ι κ : Type*}
 
 /-- The slots of nominals entering a domain, `case` giving each the slot of its case: valued by a
 lexical head, absent for a nominal that bears no case, and unvalued otherwise. -/
-def lexical (case : ι → FeatureSlot Case) (x : ι) : FeatureSlot (Case × Mechanism) :=
+def lexical (case : ι → FeatureSlot κ) (x : ι) : FeatureSlot (κ × Mechanism) :=
   (case x).map (·, .lexical)
 
-@[simp] theorem value?_lexical (case : ι → FeatureSlot Case) (x : ι) :
+@[simp] theorem value?_lexical (case : ι → FeatureSlot κ) (x : ι) :
     (lexical case x).value? = (case x).value?.map (·, .lexical) :=
   FeatureSlot.value?_map _ _
 
@@ -179,14 +181,6 @@ def upward (o : Option κ) : CaseRule κ := fun _ b ↦ if 0 < b then o else non
 
 @[simp] theorem upward_apply (o : Option κ) (a b : ℕ) :
     upward o a b = if 0 < b then o else none := rfl
-
-/-- The marking a rule gives the core roles, three of its cells: S alone in its domain, and A above
-P in theirs. -/
-def marking (r : CaseRule κ) : ArgumentRole → Option κ
-  | .S => r 0 0
-  | .A => r 0 1
-  | .P => r 1 0
-  | .R | .T => none
 
 /-- The case frame a rule gives a chain of `n` unvalued nominals, highest first: each takes what
 the rule says of those before it and those after it. -/
@@ -285,6 +279,17 @@ theorem pass_const_pass (r : CaseRule κ) (o : Option κ) (D : Finset ι) (s : �
     by_cases hD : x ∈ D
     · rw [pass_of_ne_unvalued (by rw [hx]; exact fun e ↦ h ⟨hD, e⟩), hx]
     · rw [pass_of_notMem hD, hx]
+
+/-- A pass reads the relation only on the nominals of its domain. -/
+theorem pass_congr {lt' : ι → ι → Prop} [DecidableRel lt']
+    (h : ∀ x ∈ D, ∀ y ∈ D, (lt x y ↔ lt' x y)) : r.pass lt D s = r.pass lt' D s := by
+  funext x
+  by_cases hx : x ∈ D ∧ s x = .unvalued
+  · rw [pass_of_mem hx.1 hx.2, pass_of_mem hx.1 hx.2,
+      filter_congr fun y hy ↦ h y (mem_caseless.1 hy).1 x hx.1,
+      filter_congr fun y hy ↦ h x hx.1 y (mem_caseless.1 hy).1]
+  · rw [show r.pass lt D s x = s x from ite_eq_right hx,
+      show r.pass lt' D s x = s x from ite_eq_right hx]
 
 /-- A pass commutes with renaming the values. -/
 theorem map_pass {κ' : Type*} (g : κ → κ') (r : CaseRule κ) (D : Finset ι)

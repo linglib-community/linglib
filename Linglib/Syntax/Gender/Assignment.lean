@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Gender.Basic
+public import Linglib.Syntax.Gender.Basic
 
 /-!
 # Gender assignment systems

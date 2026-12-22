@@ -8,8 +8,8 @@ module
 public import Linglib.Core.Data.Finset.Lattice.Fold
 public import Linglib.Core.Data.Setoid.Basic
 public import Mathlib.Order.Partition.Finpartition
-public import Linglib.Syntax.Feature.Person.Geometry
-public import Linglib.Syntax.Feature.Person.Participants
+public import Linglib.Syntax.Person.Geometry
+public import Linglib.Syntax.Person.Participants
 
 /-!
 # Person partitions

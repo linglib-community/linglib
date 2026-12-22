@@ -15,13 +15,13 @@ public import Mathlib.Tactic.DeriveFintype
 Corbett's typology. A label has no reference of its own: which referents it covers is a matter
 of the number system it belongs to, as the plural is whatever the system's other values leave
 over, and is stated in `Semantics/Plurality/Cardinality.lean` for the values fixed by a
-cardinality and in `Syntax/Feature/Person/Configuration.lean` for the values of a person. The
+cardinality and in `Syntax/Person/Configuration.lean` for the values of a person. The
 quadral is excluded, Corbett reanalysing apparent quadrals (Sursurunga, Tangga) as paucals.
 
 The numbers a language distinguishes are what its forms are given at. Most languages with number
 have a singular and a plural and no other, and give their forms at `Number.SgPl`; a language with
 others has a type of its own, as Bayso does. A claim about which numbers go together is about a
-`Finset Number` (`Syntax/Feature/Number/System.lean`).
+`Finset Number` (`Syntax/Number/System.lean`).
 
 ## Main definitions
 

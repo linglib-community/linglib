@@ -11,7 +11,7 @@ public import Mathlib.Order.Comparable
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Linglib.Core.Data.Setoid.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Polarity
-public import Linglib.Syntax.Feature.Gender.Basic
+public import Linglib.Syntax.Gender.Basic
 
 /-!
 # Agreement classes and target genders

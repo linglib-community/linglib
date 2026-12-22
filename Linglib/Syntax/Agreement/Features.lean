@@ -12,9 +12,9 @@ public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Data.UD.Features
-public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # Agreement features
@@ -58,7 +58,7 @@ bundles are compatible.
 A bundle holds labels and nothing about what a label refers to. It may pair any person with any
 clusivity, the second person with the exclusive among them: which pairs some referent satisfies
 is a fact about participant sets, stated where a person and a clusivity are read as the
-participant sets they cover (`Syntax/Feature/Person/Specification.lean`), and no rule of
+participant sets they cover (`Syntax/Person/Specification.lean`), and no rule of
 agreement consults it.
 
 Clusivity is a feature of the person dimension and not a sixth dimension, as the inclusive and
@@ -70,13 +70,12 @@ order, least bundle and meet are those of the partial values the options name, p
 `Features.toPart`.
 
 Bundles are borne by pronouns and nominals as well as by agreement targets, and are spelled out
-by morphology, so the file stands with the feature inventories, below the agreement and the
-morphology directories. Its declarations keep the namespace `Agreement`.
+by morphology, so the file imports the values of each feature and no other theory of agreement.
 
 The features hold cross-linguistic values, so that bundles of different languages compare: the
 person, number and case values of the comparative inventories, and for gender and definiteness
 the Universal Dependencies tags. A language-particular system, such as a set of noun classes, is
-not among them; `Syntax/Feature/Gender/AgreementClasses.lean` treats those over an arbitrary
+not among them; `Syntax/Gender/AgreementClasses.lean` treats those over an arbitrary
 feature type. The bundle of a token's features is the matter of `Morphology/Word/Features.lean`.
 
 ## References

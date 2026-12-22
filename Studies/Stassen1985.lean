@@ -12,7 +12,7 @@ public import Linglib.Languages.Swahili.Comparison
 public import Linglib.Languages.Turkish.Clause
 public import Linglib.Languages.Turkish.Comparison
 public import Linglib.Languages.Yoruba.Comparison
-public import Linglib.Syntax.Feature.Case.Spatial
+public import Linglib.Syntax.Case.Spatial
 public import Mathlib.Basic.Rel
 
 /-!

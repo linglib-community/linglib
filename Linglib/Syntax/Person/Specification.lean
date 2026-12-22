@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Core.Data.Part
-public import Linglib.Syntax.Feature.Person.Participants
+public import Linglib.Syntax.Person.Participants
 public import Mathlib.Data.Fintype.Powerset
 
 /-!

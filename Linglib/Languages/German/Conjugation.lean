@@ -2,8 +2,8 @@ module
 
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # German conjugation

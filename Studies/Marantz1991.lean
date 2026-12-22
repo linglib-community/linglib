@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Case.Alignment
 public import Linglib.Languages.Georgian.Agreement
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Data.Examples.Marantz1991
@@ -38,8 +38,8 @@ marked it and the object otherwise.
 * `Clause`: a clause as the case rules see it, by what its subject and object positions hold;
   `Clause.chains` lists its chains.
 * `Clause.subject`, `Clause.object`: the case of the two chains under given rules.
-* `Setting`: the rules of an inflection, the visibility of unfilled positions and the names the
-  language gives the cases; `georgian`, `hindi`, `basque`, `inuktitut`.
+* `Setting`: the rules of an inflection, with the cases under the names the language gives them,
+  and the visibility of unfilled positions; `georgian`, `hindi`, `basque`, `inuktitut`.
 * `Clause.agr`: the position the agreement of the paper's (31) takes its features from.
 
 ## Implementation notes
@@ -109,7 +109,7 @@ def psych (c : Case) : Clause := ⟨false, some c, .chain none⟩
 object's, as in *Elmer struck her as being too stubborn*. -/
 def raising : Clause := ⟨false, none, .chain none⟩
 
-variable (c : Clause) (r : Rules) (v : Bool)
+variable (c : Clause) (r : Rules Case) (v : Bool)
 
 /-- The case a lexical head has valued on the chain in a position, if any. -/
 def lexicalCase : Position → Option Case
@@ -211,11 +211,12 @@ def Visibility.settings : Visibility → Finset Bool
   | .never => {false}
 
 /-- A setting is what decides the case of the chains of a clause, namely the rules of its
-inflection, the visibility of unfilled positions, and the names the language gives the cases. -/
+inflection and the visibility of unfilled positions. -/
 structure Setting where
-  rules : Rules
+  /-- The case rules of the inflection, under the names the language gives the cases. -/
+  rules : Rules Case
+  /-- Whether an unfilled position counts as one to assign dependent case against. -/
   unfilled : Visibility
-  spellOut : Case → Case := id
 
 namespace Setting
 
@@ -223,11 +224,11 @@ variable (g : Setting) (c : Clause)
 
 /-- The cases the subject may have. -/
 def subjectCases : Finset (Option Case) :=
-  g.unfilled.settings.image fun v ↦ (c.subject g.rules v).map (g.spellOut ·.1)
+  g.unfilled.settings.image fun v ↦ (c.subject g.rules v).map (·.1)
 
 /-- The cases the object may have. -/
 def objectCases : Finset (Option Case) :=
-  g.unfilled.settings.image fun v ↦ (c.object? g.rules v).map (g.spellOut ·.1)
+  g.unfilled.settings.image fun v ↦ (c.object? g.rules v).map (·.1)
 
 end Setting
 
@@ -241,27 +242,25 @@ def alignment : Georgian.Series → Alignment.AlignmentType
 /-- Georgian always sees an unfilled position. Its dative is what the accusative has fallen
 together with, and its nominative is the unmarked case under either direction. -/
 def georgian (s : Georgian.Series) : Setting where
-  rules := .ofAlignment (alignment s)
-  unfilled := .always
-  spellOut
+  rules := (Rules.ofAlignment (alignment s)).map fun
     | .acc => .dat
     | .abs => .nom
     | c => c
+  unfilled := .always
 
 /-- Hindi in the perfect, the only inflection the paper treats, sees an unfilled position
 optionally, and its unmarked case is the nominative. -/
 def hindi : Setting where
-  rules := .ofAlignment (HindiUrdu.alignment .perfective)
-  unfilled := .optionally
-  spellOut
+  rules := (Rules.ofAlignment (HindiUrdu.alignment .perfective)).map fun
     | .abs => .nom
     | c => c
+  unfilled := .optionally
 
 /-- Basque assigns the ergative in every tense and always sees an unfilled position. -/
-def basque : Setting := ⟨.ofAlignment .ergative, .always, id⟩
+def basque : Setting := ⟨.ofAlignment .ergative, .always⟩
 
 /-- Inuktitut assigns the ergative and never sees an unfilled position. -/
-def inuktitut : Setting := ⟨.ofAlignment .ergative, .never, id⟩
+def inuktitut : Setting := ⟨.ofAlignment .ergative, .never⟩
 
 theorem unergative_subjectCases :
     basque.subjectCases .unergative = {some .erg} ∧

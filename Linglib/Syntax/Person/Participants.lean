@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Discourse.SpeechAct.Role
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Finset.Sups
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Hom.BoundedLattice
@@ -19,7 +19,7 @@ set of these two roles it includes: the speaker, the addressee, both or neither.
 someone whose participant set is the speaker alone, and an inclusive *we* to a group whose
 participant set has both. This file says what the person values and the clusivities refer to,
 in terms of participant sets. What the person features refer to is in
-`Syntax/Feature/Person/Geometry.lean`.
+`Syntax/Person/Geometry.lean`.
 
 Each person covers some participant sets: the third person the set with neither role, the
 second the addressee alone, and the first the speaker with or without the addressee. A

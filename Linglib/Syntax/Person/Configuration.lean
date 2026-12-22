@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.Grade
-public import Linglib.Syntax.Feature.Person.Category
+public import Linglib.Syntax.Person.Category
 public import Mathlib.Data.Finset.Grade
 public import Mathlib.Order.Minimal
 

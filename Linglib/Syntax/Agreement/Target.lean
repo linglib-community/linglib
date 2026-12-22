@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Logic.Function.DependsOn
-public import Linglib.Syntax.Feature.Agreement
+public import Linglib.Syntax.Agreement.Features
 public import Linglib.Syntax.Agreement.Hierarchy
 
 /-!

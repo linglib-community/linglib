@@ -7,7 +7,7 @@ public import Linglib.Semantics.Denotation
 public import Linglib.Semantics.Reference.Strength
 public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Reference.Demonstrative
-public import Linglib.Syntax.Feature.Person.Deixis
+public import Linglib.Syntax.Person.Deixis
 
 /-!
 # The denotation of a determiner

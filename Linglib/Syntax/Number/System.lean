@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Number.Basic
+public import Linglib.Syntax.Number.Basic
 
 /-!
 # Number systems

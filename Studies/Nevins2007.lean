@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Person.Decomposition
-public import Linglib.Syntax.Feature.Person.Deixis
+public import Linglib.Syntax.Person.Decomposition
+public import Linglib.Syntax.Person.Deixis
 public import Linglib.Morphology.Exponence.SubsetRule
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Languages.English.Verbs.Basic

@@ -5,9 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Person.Geometry
-public import Linglib.Syntax.Feature.Person.Participants
-public import Linglib.Syntax.Feature.Person.Valued
+public import Linglib.Syntax.Person.Geometry
+public import Linglib.Syntax.Person.Participants
+public import Linglib.Syntax.Person.Valued
 
 /-!
 # The participant sets of a valued person feature

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Feature.Case.Basic
+public import Linglib.Syntax.Case.Basic
 
 /-!
 # Telugu case

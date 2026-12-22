@@ -36,7 +36,7 @@ This file defines the three sets of labels and nothing more.
 The traditional description is not part of these definitions. What a label refers to, the order
 of the persons under coordination, in which a first person conjunct makes the whole first
 person, and the dependency of [speaker] and [addressee] on [participant] are stated in
-`Syntax/Feature/Person/Participants.lean`, so that a file which uses the labels alone takes on
+`Syntax/Person/Participants.lean`, so that a file which uses the labels alone takes on
 no claim about referents.
 
 A clusivity is recorded beside a person, as Universal Dependencies records it, and is left

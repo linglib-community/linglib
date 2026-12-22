@@ -4,6 +4,7 @@ public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Languages.Georgian.Case
+public import Linglib.Syntax.Alignment.Basic
 
 /-!
 # Georgian case marking and verbal agreement

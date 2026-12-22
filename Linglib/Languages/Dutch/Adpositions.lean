@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Category.Adposition.Basic
-public import Linglib.Syntax.Feature.Case.Spatial
+public import Linglib.Syntax.Case.Spatial
 
 /-!
 # Dutch adpositions

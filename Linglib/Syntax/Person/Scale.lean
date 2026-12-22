@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.Atoms
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Feature.Person.Decomposition
+public import Linglib.Syntax.Person.Decomposition
 
 /-!
 # Person scales

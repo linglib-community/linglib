@@ -4,10 +4,10 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Case.Alignment
 public import Linglib.Syntax.Obligatoriness
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Data.Finset.Erase
 public import Mathlib.Data.Finset.Image
@@ -805,73 +805,61 @@ theorem card_image_exponent :
 
 /-! ### Dependent case -/
 
-/-- An argument's lexical Case as a comparative value, the input of the rules of dependent case. -/
-def lexicalValue (o : Option LexicalCase) : Option Case :=
-  o.map fun l ↦ (AbstractCase.lexical l).label
+/-- The accusative rules of dependent case, stated with the Cases of this account: accusative on the
+lower argument and nominative elsewhere. They have no objective. -/
+def accusativeRules : Rules AbstractCase where
+  low := some .acc
+  unmarked := some .nom
 
-/-- The value the accusative rules of dependent case give an argument bearing a Case, where they
-give it one: the elsewhere case for nominative, the dependent accusative for accusative, and a
-lexical Case itself. They have no objective. -/
-def AbstractCase.dependentValue : AbstractCase → Option (Case × Case.Mechanism)
-  | .nom => some (.nom, .unmarked)
-  | .obj => none
-  | .acc => some (.acc, .dependent)
-  | .lexical l => some ((AbstractCase.lexical l).label, .lexical)
+/-- The Cases that rules of dependent case give the arguments, highest first, each entering the
+clause with the lexical Case the verb assigns it. -/
+def ruleCases (r : Rules AbstractCase) (args : List (Option LexicalCase)) :
+    List (Option AbstractCase) :=
+  List.ofFn fun i ↦ ((r.toCaseRule.pass (· < ·) .univ (Case.lexical (entering args)) i).value?).map
+    (·.1)
 
-/-- The values rules of dependent case give the arguments, with these lexical Cases as input. -/
-def ruleValues (r : Rules) (args : List (Option LexicalCase)) :
-    List (Option (Case × Case.Mechanism)) :=
-  List.ofFn fun i : Fin args.length ↦
-    (r.toCaseRule.pass (· < ·) .univ
-      (Case.lexical fun j : Fin args.length ↦ .offer (lexicalValue args[j])) i).value?
-
-theorem ruleValues_accusative (args : List (Option LexicalCase)) :
-    ruleValues (.ofAlignment .accusative) args =
-      (assign [.nom] args).map AbstractCase.dependentValue := by
+theorem ruleCases_accusativeRules (args : List (Option LexicalCase)) :
+    ruleCases accusativeRules args = (assign [.nom] args).map some := by
   refine List.ext_getElem? fun i ↦ ?_
-  rw [ruleValues, List.getElem?_ofFn, List.getElem?_map, getElem?_assign]
+  rw [ruleCases, List.getElem?_ofFn, List.getElem?_map, getElem?_assign]
   split_ifs with hi
   · rw [List.getElem?_eq_getElem hi, Option.map_some, Option.map_some]
     rcases ho : args[i] with _ | l
     · have hc (l : List (Option LexicalCase)) : l.countP (fun o ↦
-          ((FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)).value? = none) =
-            l.count none := by
+          ((FeatureSlot.offer (o.map AbstractCase.lexical)).map
+            (·, Case.Mechanism.lexical)).value? = none) = l.count none := by
         rw [List.count]
         congr 1
         funext o
-        cases o <;> simp [lexicalValue]
-      rw [CaseRule.pass_fin _ _ ⟨i, hi⟩ (by simp [Case.lexical, lexicalValue, ho]), show
-        List.ofFn (Case.lexical fun j : Fin args.length ↦ .offer (lexicalValue args[j])) =
-          args.map fun o ↦ (FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)
+        cases o <;> simp
+      rw [CaseRule.pass_fin _ _ ⟨i, hi⟩ (by simp [Case.lexical, entering, ho]), show
+        List.ofFn (Case.lexical (entering args)) = args.map fun o ↦
+          (FeatureSlot.offer (o.map AbstractCase.lexical)).map (·, Case.Mechanism.lexical)
         from List.ofFn_getElem_eq_map args fun o ↦
-          (FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)]
+          (FeatureSlot.offer (o.map AbstractCase.lexical)).map (·, Case.Mechanism.lexical)]
       simp only [← List.map_take, ← List.map_drop, List.countP_map, Function.comp_def, hc]
       rcases (args.take i).count none with _ | k <;>
-        simp [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, Rules.ofAlignment,
-          AbstractCase.dependentValue]
-    · rw [CaseRule.pass_of_valued (v := ((AbstractCase.lexical l).label, .lexical))
-        (by simp [Case.lexical, lexicalValue, ho])]
+        simp [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, accusativeRules]
+    · rw [CaseRule.pass_of_valued (v := (.lexical l, .lexical))
+        (by simp [Case.lexical, entering, ho])]
       rfl
   · simp [List.getElem?_eq_none_iff.2 (by omega : args.length ≤ i)]
 
 -- (10), (12), (13)
-theorem ruleValues_of_mem_derivations (hd : d ∈ derivations .obligatory .nom args) :
-    ruleValues (.ofAlignment .accusative) args = d.map AbstractCase.dependentValue := by
+theorem ruleCases_of_mem_derivations (hd : d ∈ derivations .obligatory .nom args) :
+    ruleCases accusativeRules args = d.map some := by
   rw [derivations_obligatory, Finset.mem_singleton] at hd
   have : highestCase .nom args = .nom := by rcases args with _ | ⟨_ | _, _⟩ <;> rfl
-  rw [hd, pattern, this, ruleValues_accusative]
+  rw [hd, pattern, this, ruleCases_accusativeRules]
 
 -- p. 208 calls the formula descriptive
-theorem countP_dependent_ruleValues (args : List (Option LexicalCase)) :
-    (ruleValues (.ofAlignment .accusative) args).countP
-        (fun v ↦ v.map Prod.snd = some .dependent) = (maxAcc args).toNat := by
-  rw [ruleValues_accusative, List.countP_map, ← count_acc_assign_singleton (c := .nom) (.inl rfl),
-    List.count]
-  refine List.countP_congr fun d _ ↦ ?_
-  rcases d with _ | _ | _ | _ <;> simp [AbstractCase.dependentValue]
+theorem count_acc_ruleCases (args : List (Option LexicalCase)) :
+    (ruleCases accusativeRules args).count (some .acc) = (maxAcc args).toNat := by
+  rw [ruleCases_accusativeRules, List.count_map_of_injective _ _ (Option.some_injective _),
+    count_acc_assign_singleton (c := .nom) (.inl rfl)]
 
 -- the count alone does not single out the accusative rule: the ergative rule marks as many
--- arguments, though not the same ones, so the theorem that says which is the stronger
+-- arguments of one domain, though not the same ones, so the theorem that says which is the stronger
 example :
     (Rules.ofAlignment .ergative).toCaseRule.caseFrame 3 =
         [some (.erg, .dependent), some (.erg, .dependent), some (.abs, .unmarked)] ∧
@@ -881,8 +869,7 @@ example :
 -- (5), (58): the rules give the object of an ergative subject the elsewhere case of a subject, but
 -- objective is overt and agrees as an object
 theorem objective_not_elsewhere :
-    ruleValues (.ofAlignment .accusative) [some .erg, none] =
-        [some (.erg, .lexical), some (.nom, .unmarked)] ∧
+    ruleCases accusativeRules [some .erg, none] = [some .erg, some .nom] ∧
       exponent .nezPerce .obj ≠ exponent .nezPerce .nom ∧
       AbstractCase.obj.position ≠ AbstractCase.nom.position := by
   decide

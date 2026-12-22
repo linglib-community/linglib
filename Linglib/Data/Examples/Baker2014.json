@@ -1,0 +1,952 @@
+{
+  "features": [
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Construction",
+      "doc": "The constructions whose case the paper derives.",
+      "levels": [
+        {
+          "name": "unergative",
+          "label": "unergative",
+          "doc": "an intransitive verb with an agent"
+        },
+        {
+          "name": "unaccusative",
+          "label": "unaccusative",
+          "doc": "an intransitive verb with a theme"
+        },
+        {
+          "name": "transitive",
+          "label": "transitive",
+          "doc": "a verb with an agent and an object, the object inside VP"
+        },
+        {
+          "name": "shiftedTransitive",
+          "label": "transitive, object shifted",
+          "doc": "a verb with an agent and an object, the object outside VP"
+        },
+        {
+          "name": "ditransitive",
+          "label": "ditransitive",
+          "doc": "a verb with an agent and two objects"
+        },
+        {
+          "name": "unergativeApplicative",
+          "label": "applicative of unergative",
+          "doc": "an unergative verb with an applied argument"
+        },
+        {
+          "name": "unaccusativeApplicative",
+          "label": "applicative of unaccusative",
+          "doc": "an unaccusative verb with an applied argument"
+        },
+        {
+          "name": "transitiveApplicative",
+          "label": "applicative of transitive",
+          "doc": "a transitive verb with an applied argument"
+        },
+        {
+          "name": "transitiveCausative",
+          "label": "causative of transitive",
+          "doc": "the causative of a transitive verb"
+        },
+        {
+          "name": "ditransitiveReciprocal",
+          "label": "reciprocal of ditransitive",
+          "doc": "a ditransitive verb with the reciprocal suffix"
+        },
+        {
+          "name": "dyadicUnaccusative",
+          "label": "dyadic unaccusative",
+          "doc": "a verb with two internal arguments and no agent, such as 'want'"
+        },
+        {
+          "name": "dyadicUnaccusativeApplicative",
+          "label": "applicative of dyadic unaccusative",
+          "doc": "a dyadic unaccusative with an applied argument"
+        },
+        {
+          "name": "lightVerbActive",
+          "label": "light verb, active",
+          "doc": "the Korean light verb 'do' with a noun and its two objects"
+        },
+        {
+          "name": "lightVerbPassive",
+          "label": "light verb, passive",
+          "doc": "the passive of the same"
+        }
+      ]
+    }
+  ],
+  "spans": {
+    "labels": {
+      "type": "SpanLabel",
+      "doc": "The noun phrases of a clause, each marked on the words that show its case.",
+      "levels": [
+        {
+          "name": "agent",
+          "label": "agent",
+          "doc": "the external argument"
+        },
+        {
+          "name": "experiencer",
+          "label": "experiencer",
+          "doc": "the higher argument of a dyadic unaccusative, an experiencer or a source"
+        },
+        {
+          "name": "goal",
+          "label": "goal",
+          "doc": "the higher of two objects: a goal, a source, an applied argument or a causee"
+        },
+        {
+          "name": "theme",
+          "label": "theme",
+          "doc": "the lowest argument of the verb"
+        },
+        {
+          "name": "noun",
+          "label": "noun",
+          "doc": "the noun a light verb combines with"
+        }
+      ]
+    }
+  },
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the file."
+  },
+  "examples": [
+    {
+      "id": "baker2014_2a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(2a)"},
+      "language": "ship1254",
+      "primaryText": "Maria-nin-ra ochiti noko-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria-nin-ra", "Maria-ERG-PRT"], ["ochiti", "dog"], ["noko-ke", "find-PRF"]
+      ],
+      "translation": "Maria found the dog.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_8a_work",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(8a)"},
+      "language": "ship1254",
+      "primaryText": "Joni-bo-ra teet-ai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Joni-bo-ra", "person-PL-PRT"], ["teet-ai", "work-IPFV"]
+      ],
+      "translation": "The people are working.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"}
+      ],
+      "paperFeatures": [
+        ["construction", "unergative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_8a_sing",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(8a)"},
+      "language": "ship1254",
+      "primaryText": "Rosa-ra bewa-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Rosa-ra", "Rosa-PRT"], ["bewa-ke", "sing-PRF"]
+      ],
+      "translation": "Rosa sang.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"}
+      ],
+      "paperFeatures": [
+        ["construction", "unergative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_8b_ripen",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(8b)"},
+      "language": "ship1254",
+      "primaryText": "Kokoti-ra joshin-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Kokoti-ra", "fruit-PRT"], ["joshin-ke", "ripen-PRF"]
+      ],
+      "translation": "The fruit ripened.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_8b_die",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(8b)"},
+      "language": "ship1254",
+      "primaryText": "Maria-ra mawa-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria-ra", "Maria-PRT"], ["mawa-ke", "die-PRF"]
+      ],
+      "translation": "Maria died.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_9a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(9a)"},
+      "language": "ship1254",
+      "primaryText": "Joni-baon-ra Rosa tee-xon-ai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Joni-baon-ra", "they-PL.ERG-PRT"], ["Rosa", "Rosa"], ["tee-xon-ai", "work-APPL-IPFV"]
+      ],
+      "translation": "They work for Rosa.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unergative"]
+      ],
+      "comment": "The noun glossed 'they' is the one (8a) glosses 'person'.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_9b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(9b)"},
+      "language": "ship1254",
+      "primaryText": "Bimi-n-ra Rosa joshin-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Bimi-n-ra", "fruit-ERG-PRT"], ["Rosa", "Rosa"], ["joshin-xon-ke", "ripen-APPL-PRF"]
+      ],
+      "translation": "The fruit ripened for Rosa.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "theme"},
+        {"start": 1, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_9b_abs",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(9b)"},
+      "language": "ship1254",
+      "primaryText": "Bimi-ra Rosa joshin-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Bimi-ra", "fruit-PRT"], ["Rosa", "Rosa"], ["joshin-xon-ke", "ripen-APPL-PRF"]
+      ],
+      "translation": "The fruit ripened for Rosa.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "theme"},
+        {"start": 1, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "The variant the paper stars beside (9b).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_10",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(10)"},
+      "language": "ship1254",
+      "primaryText": "Ja-bo-ra piti meni-anan-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Ja-bo-ra", "they-PL-PRT"], ["piti", "fish"], ["meni-anan-ke", "give-RECP-PRF"]
+      ],
+      "translation": "They gave fish to each other.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "goal"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "reciprocal of ditransitive"]
+      ],
+      "comment": "The paper adds the literal translation 'They were reciprocally given fish'.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_11",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(11)"},
+      "language": "ship1254",
+      "primaryText": "José-ra yapa keen-ai.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["José-ra", "Jose-PRT"], ["yapa", "fish"], ["keen-ai", "want-IPFV"]
+      ],
+      "translation": "José wants some fish.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "experiencer"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "dyadic unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_20a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(20a)"},
+      "language": "ship1254",
+      "primaryText": "Maria-nin-ra Jose piti meni-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria-nin-ra", "Maria-ERG-PRT"], ["Jose", "Jose"], ["piti", "fish"],
+        ["meni-ke", "give-PRF"]
+      ],
+      "translation": "Maria gave Jose fish.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "ditransitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_20a_erg",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(20a)"},
+      "language": "ship1254",
+      "primaryText": "Maria-nin-ra Jose-kan piti meni-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria-nin-ra", "Maria-ERG-PRT"], ["Jose-kan", "Jose-ERG"], ["piti", "fish"],
+        ["meni-ke", "give-PRF"]
+      ],
+      "translation": "Maria gave Jose fish.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "ditransitive"]
+      ],
+      "comment": "Printed as one line with (20a), Jose-(*kan).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_20b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(20b)"},
+      "language": "ship1254",
+      "primaryText": "Rosa-n-ra koriki e-a bichin-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Rosa-n-ra", "Rosa-ERG-PRT"], ["koriki", "money"], ["e-a", "me-ABS"],
+        ["bichin-ke", "take-PRF"]
+      ],
+      "translation": "Rosa took money from me.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "ditransitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_20b_erg",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(20b)"},
+      "language": "ship1254",
+      "primaryText": "Rosa-n-ra koriki e-n bichin-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Rosa-n-ra", "Rosa-ERG-PRT"], ["koriki", "money"], ["e-n", "me-ERG"],
+        ["bichin-ke", "take-PRF"]
+      ],
+      "translation": "Rosa took money from me.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "ditransitive"]
+      ],
+      "comment": "Printed as one line with (20b), e-a/*e-n.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_20c",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(20c)"},
+      "method": "description",
+      "language": "ship1254",
+      "primaryText": "Yobe-kan-ra mayan niwe xontako a-ma-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Yobe-kan-ra", "sorcerer-ERG-PRT"], ["mayan niwe", "whirlwind"],
+        ["xontako", "unmarried.girl"], ["a-ma-ke", "do-CAUS-PRF"]
+      ],
+      "translation": "The sorcerer caused the whirlwind to harm (lit. do) the unmarried girl.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "causative of transitive"]
+      ],
+      "comment": "From Valenzuela 2003: 615.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_34a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(34a)"},
+      "language": "ship1254",
+      "primaryText": "Nokon awin-ra westiora benbo bake-n-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nokon", "my.GEN"], ["awin-ra", "wife-PRT"], ["westiora", "one"], ["benbo", "male"],
+        ["bake-n-ke", "baby-VBLZ-PRF"]
+      ],
+      "translation": "My wife gave birth to a baby boy.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "experiencer"},
+        {"start": 2, "length": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "dyadic unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_34a_erg",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(34a)"},
+      "language": "ship1254",
+      "primaryText": "Nokon awin-in-ra westiora benbo bake-n-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nokon", "my.GEN"], ["awin-in-ra", "wife-ERG-PRT"], ["westiora", "one"], ["benbo", "male"],
+        ["bake-n-ke", "baby-VBLZ-PRF"]
+      ],
+      "translation": "My wife gave birth to a baby boy.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "experiencer"},
+        {"start": 2, "length": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "dyadic unaccusative"]
+      ],
+      "comment": "The variant the paper stars beside (34a).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_34b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(34b)"},
+      "language": "ship1254",
+      "primaryText": "Jose-ra nokon bake shinan-beno-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Jose-ra", "Jose-PRT"], ["nokon", "my.GEN"], ["bake", "child"],
+        ["shinan-beno-ke", "think-forget-PRF"]
+      ],
+      "translation": "José forgot my child.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "experiencer"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "dyadic unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_44a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(44a)"},
+      "language": "ship1254",
+      "primaryText": "Jose-kan-ra Rosa atapa rete-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Jose-kan-ra", "Jose-ERG-PRT"], ["Rosa", "Rosa"], ["atapa", "hen"],
+        ["rete-xon-ke", "kill-APPL-PRF"]
+      ],
+      "translation": "Jose killed a hen for Rosa.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of transitive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_45a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(45a)"},
+      "language": "ship1254",
+      "primaryText": "Nokon shino-n-ra e-a mawa-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nokon", "my.GEN"], ["shino-n-ra", "monkey-ERG-PRT"], ["e-a", "me-ABS"],
+        ["mawa-xon-ke", "die-APPL-PRF"]
+      ],
+      "translation": "My monkey died on me.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_45a_abs",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(45a)"},
+      "language": "ship1254",
+      "primaryText": "Nokon shino-ra e-a mawa-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nokon", "my.GEN"], ["shino-ra", "monkey.ABS-PRT"], ["e-a", "me-ABS"],
+        ["mawa-xon-ke", "die-APPL-PRF"]
+      ],
+      "translation": "My monkey died on me.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "The variant the paper stars beside (45a).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_45b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(45b)"},
+      "language": "ship1254",
+      "primaryText": "Nato yapa-n-ra Maria payo-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nato", "this"], ["yapa-n-ra", "fish-ERG-PRT"], ["Maria", "Maria"],
+        ["payo-xon-ke", "spoil-APPL-PRF"]
+      ],
+      "translation": "This fish spoiled on Maria.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_45b_abs",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(45b)"},
+      "language": "ship1254",
+      "primaryText": "Nato yapa-ra Maria payo-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nato", "this"], ["yapa-ra", "fish.ABS-PRT"], ["Maria", "Maria"],
+        ["payo-xon-ke", "spoil-APPL-PRF"]
+      ],
+      "translation": "This fish spoiled on Maria.",
+      "context": "",
+      "judgment": "nearlyUngrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "goal"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "The variant the paper marks ?* beside (45b).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_46",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(46)"},
+      "language": "ship1254",
+      "primaryText": "Maria-nin-ra nato yapa payo-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Maria-nin-ra", "Maria-ERG-PRT"], ["nato", "this"], ["yapa", "fish"],
+        ["payo-xon-ke", "spoil-APPL-PRF"]
+      ],
+      "translation": "This fish spoiled on Maria.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "goal"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_51",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(51)"},
+      "language": "ship1254",
+      "primaryText": "Nokon awin-in-ra e-a westiora benbo bake-n-xon-ke.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Nokon", "my.GEN"], ["awin-in-ra", "wife-ERG-PRT"], ["e-a", "me-ABS"], ["westiora", "one"],
+        ["benbo", "male"], ["bake-n-xon-ke", "child-VBLZ-APPL-PRF"]
+      ],
+      "translation": "My wife bore a son for me.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "experiencer"},
+        {"start": 2, "label": "goal"},
+        {"start": 3, "length": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "applicative of dyadic unaccusative"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_22",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(22)"},
+      "method": "description",
+      "language": "dier1241",
+      "primaryText": "n̪ulu pulan̪a n̪in̪a putu yiŋki-ṇa wara-yi.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["n̪ulu", "3SG.NF.ERG"], ["pulan̪a", "3DU.ACC"], ["n̪in̪a", "3SG.NF.ACC"], ["putu", "thing"],
+        ["yiŋki-ṇa", "give-PTCP"], ["wara-yi", "AUX-PRS"]
+      ],
+      "translation": "He gave them that thing.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "length": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "ditransitive"]
+      ],
+      "comment": "From Austin 1981: 115. The paper glosses the pronouns 3sgnF.ERG, 3Dl.ACC and 3sgnF.ACC.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_30a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(30a)"},
+      "method": "unclassified",
+      "language": "kore1280",
+      "primaryText": "Cheli-ka Mary-lul panci-lul senmwul-ul hay-ss-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Cheli-ka", "Cheli-NOM"], ["Mary-lul", "Mary-ACC"], ["panci-lul", "ring-ACC"],
+        ["senmwul-ul", "gift-ACC"], ["hay-ss-ta", "do-PST-DECL"]
+      ],
+      "translation": "Cheli presented Mary a ring.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "goal"},
+        {"start": 2, "label": "theme"},
+        {"start": 3, "label": "noun"}
+      ],
+      "paperFeatures": [
+        ["construction", "light verb, active"]
+      ],
+      "comment": "From Wechsler and Lee 1996: 635. Also (21).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_30b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(30b)"},
+      "method": "unclassified",
+      "language": "kore1280",
+      "primaryText": "Mary-ka panci-ka senmwul-i toy-ess-ta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary-ka", "Mary-NOM"], ["panci-ka", "ring-NOM"], ["senmwul-i", "gift-NOM"],
+        ["toy-ess-ta", "do-PST-DECL"]
+      ],
+      "translation": "Mary was presented with a ring.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "goal"},
+        {"start": 1, "label": "theme"},
+        {"start": 2, "label": "noun"}
+      ],
+      "paperFeatures": [
+        ["construction", "light verb, passive"]
+      ],
+      "comment": "From Wechsler and Lee 1996: 635.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_24a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(24a)"},
+      "method": "unclassified",
+      "language": "yaku1245",
+      "primaryText": "Masha türgennik salamaat sie-te.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Masha", "Masha"], ["türgennik", "quickly"], ["salamaat", "porridge"],
+        ["sie-te", "eat-PST.3SG.SBJ"]
+      ],
+      "translation": "Masha ate porridge quickly.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive"]
+      ],
+      "comment": "From Baker and Vinokurova 2010: 602.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_24b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(24b)"},
+      "method": "unclassified",
+      "language": "yaku1245",
+      "primaryText": "Masha salamaat-y türgennik sie-te.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Masha", "Masha"], ["salamaat-y", "porridge-ACC"], ["türgennik", "quickly"],
+        ["sie-te", "eat-PST.3SG.SBJ"]
+      ],
+      "translation": "Masha ate the porridge quickly.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive, object shifted"]
+      ],
+      "comment": "From Baker and Vinokurova 2010: 602.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_24b_bare",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(24b)"},
+      "method": "unclassified",
+      "language": "yaku1245",
+      "primaryText": "Masha salamaat türgennik sie-te.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Masha", "Masha"], ["salamaat", "porridge"], ["türgennik", "quickly"],
+        ["sie-te", "eat-PST.3SG.SBJ"]
+      ],
+      "translation": "Masha ate the porridge quickly.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive, object shifted"]
+      ],
+      "comment": "The paper notes beside (24b) that the object is * without ACC.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_25a",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(25a)"},
+      "method": "unclassified",
+      "language": "east2774",
+      "primaryText": "mä t’əkäjəɣlämnä ula mənɣäləm.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["mä", "1DU.NOM"], ["t’əkäjəɣlämnä", "younger.sister-COM"], ["ula", "berry"],
+        ["mənɣäləm", "pick-PST-1PL.SBJ"]
+      ],
+      "translation": "I went to pick berries with my younger sister.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 2, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive"]
+      ],
+      "comment": "From Gulya 1966. The paper glosses the subject we.dual(NOM).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker2014_25b",
+      "source": {"bibkey": "baker-2014", "paperLabel": "(25b)"},
+      "method": "unclassified",
+      "language": "east2774",
+      "primaryText": "mə-ŋən ləɣə əllə juɣ kanŋa aməɣaloɣ.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["mə-ŋən", "we-ERG"], ["ləɣə", "them"], ["əllə", "large"], ["juɣ", "tree"],
+        ["kanŋa", "beside"], ["aməɣaloɣ", "put-PST-3PL.OBJ.1PL.SBJ"]
+      ],
+      "translation": "We put them (pots of berries) beside a big tree.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "agent"},
+        {"start": 1, "label": "theme"}
+      ],
+      "paperFeatures": [
+        ["construction", "transitive, object shifted"]
+      ],
+      "comment": "From Gulya 1966. The paper glosses the agreement of the verb 3pO/1pS.",
+      "verified": "page-image"
+    }
+  ]
+}

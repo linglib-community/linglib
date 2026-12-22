@@ -4,7 +4,7 @@ public import Linglib.Logic.RSRL.Signature
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Basic.FunLike.Embedding
-public import Linglib.Syntax.Feature.Structure
+public import Linglib.Syntax.FeatureStructure
 
 /-!
 # RSRL interpretations

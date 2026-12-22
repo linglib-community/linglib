@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Person.Valued
+public import Linglib.Syntax.Person.Valued
 public import Linglib.Syntax.Category.Pronoun.ProForm
 
 /-!

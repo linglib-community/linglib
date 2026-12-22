@@ -7,7 +7,7 @@ module
 
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Syntax.Feature.Person.Configuration
+public import Linglib.Syntax.Person.Configuration
 
 /-!
 # Number features on the configurations of a person

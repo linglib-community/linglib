@@ -18,7 +18,7 @@ Linglib/Semantics/Tense/Embedding.lean	Studies/Abusch1997.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Klecha2016.lean
 Linglib/Semantics/Tense/Reichenbach.lean	Studies/Kiparsky2002.lean
 Linglib/Syntax/Anaphora/Basic.lean	Studies/Landau2026.lean
-Linglib/Syntax/Feature/Number/Basic.lean	Studies/Grimm2018.lean
+Linglib/Syntax/Number/Basic.lean	Studies/Grimm2018.lean
 Studies/Chemla2011.lean	Studies/Lewis1981.lean
 Studies/Clements1985.lean	Studies/HalleVauxWolfe2000.lean
 Studies/HoleFraser2026.lean	Studies/Coppock2018.lean

@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Fintype.Sigma
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # Valued person features

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Feature.Case.Function
+public import Linglib.Syntax.Case.Function
 
 /-!
 # Ancient Greek case

@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Data.Examples.Bobaljik2008
 public import Linglib.Syntax.Alignment.Arguments
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Case.Alignment
 public import Linglib.Syntax.Minimalist.Probe.Basic
 public import Linglib.Languages.HindiUrdu.Case
 public import Studies.Marantz1991
@@ -134,7 +134,7 @@ theorem controller_isSome_mono {t' : Mechanism} (h : t' ≤ t)
 
 /-- The controller of agreement in a clause on the arguments `xs`, listed from the highest down
 and assigned case by the rules `r`, `lex` giving their lexical cases. -/
-def clauseController (r : Rules) (t : Mechanism) (lex : ArgumentRole → Option Case)
+def clauseController (r : Rules Case) (t : Mechanism) (lex : ArgumentRole → Option Case)
     (xs : List ArgumentRole) : Option ArgumentRole :=
   controller t (r.assign lex xs) xs
 
@@ -197,7 +197,7 @@ theorem icelandic_example : ∀ x ∈ [Examples.Example.ex_4d, .ex_15], ∀ r �
 /-- The agreement of [marantz-1991], to the subject unless a lexical head has marked it and then
 to the object, is the controller among the chains of a clause where dependent case is accessible
 as well as unmarked case. -/
-theorem _root_.Marantz1991.Clause.agr_eq_controller (c : Marantz1991.Clause) (r : Rules)
+theorem _root_.Marantz1991.Clause.agr_eq_controller (c : Marantz1991.Clause) (r : Rules Case)
     (v : Bool) (hr : r.unmarked.isSome) :
     c.agr = controller .dependent (r.assign c.lexicalCase (c.chains v)) (c.chains false) := by
   obtain ⟨th, sc, ob⟩ := c
@@ -227,17 +227,13 @@ example :
 /-- The dependent case rules of a Hindi-Urdu clause, read off its markers: the ergative on the
 higher noun phrase where the subject takes *ne*, and the accusative on the lower one where the
 object takes *ko*. -/
-def hindiRules (a : Aspect.Perfectivity) (markedObject : Bool) : Rules where
+def hindiRules (a : Aspect.Perfectivity) (markedObject : Bool) : Rules Case where
   high := (HindiUrdu.coreMarker a markedObject .A).map fun _ ↦ .erg
   low := (HindiUrdu.coreMarker a markedObject .P).map fun _ ↦ .acc
   unmarked := some .nom
 
--- over an unmarked object in the perfective, the rules are those of [marantz-1991]'s Hindi under
--- the names it gives the cases
-theorem hindiRules_perfective :
-    hindiRules .perfective false =
-      { Marantz1991.hindi.rules with
-        unmarked := Marantz1991.hindi.rules.unmarked.map Marantz1991.hindi.spellOut } := by
+-- over an unmarked object in the perfective, the rules are those of [marantz-1991]'s Hindi
+theorem hindiRules_perfective : hindiRules .perfective false = Marantz1991.hindi.rules := by
   decide
 
 /-- The controller of agreement in a Hindi-Urdu clause with a subject and an object, where only
@@ -280,7 +276,7 @@ theorem hindi_example (x : Examples.Example) :
 
 /-- The case rules of each Nepali clause of the examples: the ergative on the higher noun phrase
 in the past, and no dependent case in the nonpast. -/
-def Examples.Clause.rules : Examples.Clause → Rules
+def Examples.Clause.rules : Examples.Clause → Rules Case
   | .ergativeSubject => .ofAlignment .ergative
   | _ => .ofAlignment .neutral
 

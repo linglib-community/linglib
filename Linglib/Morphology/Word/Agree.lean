@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Word.Basic
-public import Linglib.Syntax.Feature.Agreement
+public import Linglib.Syntax.Agreement.Features
 
 /-!
 # φ-agreement between word tokens
