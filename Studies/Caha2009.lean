@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Exponence.SubsetRule
 public import Linglib.Morphology.Exponence.SupersetRule
 public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Linglib.Languages.Slavic.Czech.Nouns
@@ -7,7 +8,10 @@ public import Studies.Blake1994
 public import Linglib.Data.Wordlist.Caha2009
 public import Linglib.Data.Languages
 public import Linglib.Morphology.Word.UD
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Grade
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Caha (2009): The Nanosyntax of Case
@@ -15,59 +19,77 @@ public import Mathlib.Data.Fin.VecNotation
 Universal Contiguity says that non-accidental case syncretism targets contiguous regions of a
 sequence of cases that is the same in every language: nominative, accusative, genitive, dative,
 instrumental, comitative. A paradigm is a function from the places of the sequence to forms, and
-it is contiguous when each of its fibres, the places that share a form, is an interval.
+it is contiguous when each of its fibres, the sets of places that share a form, is an interval.
+Of the $2^n - (n + 1)$ possible syncretisms of $n$ cases, $1 + 2 + \dots + (n - 1)$ are
+contiguous.
 
 Contiguity is what the Superset Principle generates. A lexical entry stores an initial span of
 the sequence and spells out every case the span contains, the entry storing least winning; a
 paradigm is spelled out in full by such a lexicon with no two entries alike in form exactly when
-it is contiguous.
+it is contiguous. Features that cross-classify the cases generate no such restriction: the
+classes of two of them are not contiguous along any one order, and under the Elsewhere Condition
+every set of cases is the syncretism of some paradigm.
 
 The evidence formalized here is the Slavic declensions of chapter 8, each a column of one of the
-tables, read along the Slavic sequence, which has the prepositional between the genitive and the
-dative. Of the 103 columns, 88 are contiguous, and so generated. Fifteen are not. Thirteen of
-them have a syncretism that the dissertation accounts for as a phonological conflation of
-distinct underlying endings or as an accidental homophony of distinct entries. One is a variant
-of a Ukrainian paradigm whose status it leaves open, and one is the Slovene 'lady', whose
-accusative and instrumental coincide.
+tables. The order of the cases is a consequence of the syncretisms. We say that a syncretism is
+replicated in a language when two different endings show it. The orders of the six cases along
+which every replicated syncretism of Czech is contiguous, that of the accusative and the
+instrumental aside, are the Slavic sequence, which has the prepositional between the genitive and
+the dative, and its reverse. The Serbian tables, which have no exception, allow one more order
+and its reverse, with the prepositional and the dative exchanged.
 
-A conflation is a map on endings that is not injective. The Czech adjectival endings are the
-pronominal endings with the initial vowel lengthened, and lengthening merges the prepositional
-and the instrumental of the masculine and neuter singular, and the accusative and the
-instrumental of the feminine. The adjectival paradigms with those syncretisms are the images
-under lengthening of pronominal paradigms that are contiguous, and the possessive, which takes
-the same endings without lengthening, keeps the two cases apart. Likewise an underlying *-y* is
-*-i* after a soft consonant, which makes the instrumental plural of a soft-stem masculine the
-same as its nominative plural; after a hard stem the two differ, and in the tables an
-instrumental plural in *-i* is found only after a soft stem.
+Of the 103 columns, 88 are contiguous along the Slavic sequence, and so generated. Fifteen are
+not. Thirteen of them have a syncretism that the dissertation accounts for as a phonological
+conflation of distinct underlying endings or as an accidental homophony of distinct entries. One
+is a variant of a Ukrainian paradigm whose status it leaves open, and one is the Slovene 'lady',
+whose accusative and instrumental coincide.
 
-The summary of the Czech syncretisms calls non-accidental exactly the syncretisms of adjacent
-cases. The literary Czech noun paradigms of the tables are forms that the declension of the
-Czech language file gives its nouns.
+A conflation is a map on endings that is not injective, so that the image of a contiguous
+paradigm need not be contiguous. The Czech adjectival endings are the pronominal endings with the
+initial vowel lengthened, and lengthening merges *-em* with *-ím* and *-u* with *-ou*. An
+underlying *-y* is *-i* after a Czech soft consonant, and an underlying *-ı* after a Ukrainian
+one. A tone on the Slovene ending merges *-em* with *-im*. The accidental homophony of the Czech
+'street' is between endings of two declensions, the pronominal one in the nominative and the
+accusative and the nominal one in the other cases.
+
+An entry spells out the smaller cases that have none of their own. A lexicon that loses its
+entries for the prepositional therefore gives it the form of the dative, as in the innovative
+Ukrainian adjectives, and one that loses its entries for the instrumental has no form for it.
+
+The summary of the Czech syncretisms lists the pairs of a case and the next case with its form in
+some paradigm, and it calls non-accidental exactly the pairs that are adjacent. The literary
+Czech noun paradigms of the tables are forms that the declension of the Czech language file gives
+its nouns.
 
 ## Main definitions
 
 * `sequence`, `slavicCase`: the Case sequence and the Slavic sequence
-* `form`: a paradigm's forms along the Slavic sequence, read from `Data/Wordlist/Caha2009`
-* `accounts`, `analyses`: the account of each paradigm with an offending syncretism, and the
-  underlying endings of those the dissertation analyses
-* `lengthen`: the lengthening of an ending's initial vowel
+* `form`, `syncretism`: a paradigm's forms along the Slavic sequence, read from
+  `Data/Wordlist/Caha2009`, and the places that share the form of a given one
+* `IsReplicated`: a syncretism shown by two endings of a language
+* `accounts`: the account of each paradigm with an offending syncretism
+* `lengthen`, `soften`, `tone`: the phonological rules that conflate endings
 * `Declines`: a noun of the Czech language file declining a paradigm of the tables at a place
 
 ## Implementation notes
 
-* Two cells are syncretic when their forms are identical, whatever the tables shade.
-* The dissertation gives the Slavic sequence language by language, and for Serbian it leaves the
-  order of the prepositional and the dative open, the two being always syncretic there. One
-  order is used for every language.
+* Two cells are syncretic when their forms are identical, whatever the tables shade. The Serbian
+  prepositional and dative have the same ending throughout, and the one noun of the tables whose
+  stress differs between them counts as distinguishing them.
+* An order of the cases is an injective map from the places of the Slavic sequence to a linear
+  order, and a syncretism is contiguous along it when no other case has a value between two of
+  its values.
+* The criterion of two markers is applied to Czech, whose tables segment the endings; many of the
+  Slovene forms are printed whole.
 * The data records the segmentation each table prints, and a cell has the number and gender that
   the column's heading states. Where the tables decline a word in two ways, the second
   paradigm's identifier ends in `_2`.
 
 ## TODO
 
-* Two conflations are recorded by their underlying endings and not derived: the Slovene
-  instrumental under tone and the Ukrainian vowel after a soft consonant. Each wants the rule
-  stated as the Czech ones are.
+* The conflation of the nominative and the instrumental plural of the Slovene 'traveller' is
+  recorded and not derived. The evidence for it is a difference in tone and in the stem consonant
+  of other nouns, whose paradigms the tables do not print.
 * The accusative–instrumental syncretism of feminine singulars is accounted for as an accidental
   homophony on the paradigm of 'this'; whether the account is meant to cover 'lady' as well is
   not settled by the text, and the paradigm is listed without an account.
@@ -85,7 +107,7 @@ Czech language file gives its nouns.
 namespace Caha2009
 
 open CLDF.Wordlist (Paradigm)
-open Wordlist
+open Wordlist Morphology
 
 /-! ### The Case sequence -/
 
@@ -140,6 +162,22 @@ def number (p : Paradigm Wordlist.Cell) : Option Number :=
 
 /-! ### Contiguity -/
 
+/-- `syncretism p i` is the set of places at which the paradigm `p` has the form it has at `i`. -/
+def syncretism (p : Paradigm Wordlist.Cell) (i : Fin 6) : Finset (Fin 6) :=
+  {j | form p j = form p i}
+
+theorem isContiguous_form_iff (p : Paradigm Wordlist.Cell) :
+    IsContiguous (form p) ↔ ∀ i, (syncretism p i : Set (Fin 6)).OrdConnected := by
+  have h (i : Fin 6) : (syncretism p i : Set (Fin 6)) = form p ⁻¹' {form p i} := by
+    ext j; simp [syncretism]
+  simp only [isContiguous_iff_ordConnected_preimage, h]
+  refine ⟨fun hp i ↦ hp _, fun hp y ↦ ?_⟩
+  by_cases hy : ∃ i, form p i = y
+  · obtain ⟨i, rfl⟩ := hy
+    exact hp i
+  · rw [Set.preimage_singleton_eq_empty.2 (by simpa using hy)]
+    exact Set.ordConnected_empty
+
 /-- An offending syncretism is accounted for as a phonological conflation of distinct forms or as
 an accidental homophony of distinct lexical entries. -/
 inductive Account
@@ -163,36 +201,291 @@ both *gospó*. -/
 def offenders : List (Paradigm Wordlist.Cell) :=
   accounts.map Prod.fst ++ [ukr_kraj_sg_2.paradigm, slv_gospa_sg.paradigm]
 
-/-- A paradigm of the tables is not contiguous exactly when it is an offender. -/
 theorem not_isContiguous_iff :
     ∀ p ∈ Wordlist.paradigms, ¬ IsContiguous (form p) ↔ p ∈ offenders := by
   decide +kernel
 
-/-- Every paradigm of the tables but the offenders is spelled out in full by a lexicon of entries
-that each store an initial span of the sequence, no two with the same form: the Superset
-Principle generates the contiguous paradigms, and only those. -/
-theorem generable_form {p : Paradigm Wordlist.Cell} (hp : p ∈ Wordlist.paradigms)
-    (h : p ∉ offenders) : Morphology.SupersetRule.Generable (form p) :=
-  (Morphology.SupersetRule.isContiguous_iff_generable _).1 <|
-    not_not.1 fun hc ↦ h ((not_isContiguous_iff p hp).1 hc)
+/-- The paradigms of the tables that some lexicon of entries with distinct forms, each storing an
+initial span of the sequence, spells out in full are all of them but the offenders. -/
+theorem generable_form_iff {p : Paradigm Wordlist.Cell} (hp : p ∈ Wordlist.paradigms) :
+    SupersetRule.Generable (form p) ↔ p ∉ offenders :=
+  (SupersetRule.isContiguous_iff_generable _).symm.trans
+    (not_iff_comm.1 (not_isContiguous_iff p hp)).symm
 
-theorem not_generable_form {p : Paradigm Wordlist.Cell} (hp : p ∈ Wordlist.paradigms)
-    (h : p ∈ offenders) : ¬ Morphology.SupersetRule.Generable (form p) :=
-  fun hg ↦ (not_isContiguous_iff p hp).2 h
-    ((Morphology.SupersetRule.isContiguous_iff_generable _).2 hg)
+/-! ### The number of contiguous syncretisms
 
-/-- `analyses` pairs a paradigm with the underlying ending or lexical index given for each cell,
-or `""`: the indexed endings of 'street' (40), the underlying ending of (19), and
-those of the Ukrainian soft adjective, set against the hard one of (72). The adjectival
-paradigms are derived below and not listed. -/
-def analyses : List (Paradigm Wordlist.Cell × Morphology.Paradigm 6 String) :=
-  [(ces_ulice_sg.paradigm, !["e1", "i1", "e2", "i2", "i2", "í"]),
-    (slv_ta_n.paradigm, !["", "", "", "", "", "îm"]),
-    (ukr_bezkrajij_msg_2.paradigm, !["", "", "", "im", "", "ım"])]
+A syncretism is a set of at least two cases. Of the $2^n - (n + 1)$ syncretisms of $n$ cases,
+$1 + 2 + \dots + (n - 1)$ are contiguous, (7): of the 57 of six cases, 15 (21). -/
 
-theorem isContiguous_analysis :
-    ∀ a ∈ analyses, a.1 ∈ offenders ∧ IsContiguous fun i ↦ (form a.1 i, a.2 i) := by
+section Counting
+
+open Finset
+
+theorem card_syncretisms (n : ℕ) : #{s : Finset (Fin n) | 1 < #s} + (n + 1) = 2 ^ n := by
+  have h : ({s : Finset (Fin n) | ¬ 1 < #s} : Finset _) =
+      powersetCard 0 univ ∪ powersetCard 1 univ := by
+    ext s
+    simp only [mem_filter, mem_univ, true_and, mem_union, mem_powersetCard, subset_univ]
+    omega
+  have hc : #({s : Finset (Fin n) | ¬ 1 < #s} : Finset _) = n + 1 := by
+    rw [h, card_union_of_disjoint (disjoint_left.2 fun s h₀ h₁ ↦ by
+      simp only [mem_powersetCard] at h₀ h₁; omega)]
+    simp [add_comm]
+  rw [← hc, card_filter_add_card_filter_not]
+  simp
+
+theorem card_ordConnected (n : ℕ) :
+    #{s : Finset (Fin n) | 1 < #s ∧ (s : Set (Fin n)).OrdConnected} = ∑ i ∈ range n, i := by
+  have h : ({s : Finset (Fin n) | 1 < #s ∧ (s : Set (Fin n)).OrdConnected} : Finset _) =
+      (univ.sigma fun b : Fin n ↦ Iio b).image fun x ↦ Icc x.2 x.1 := by
+    ext s
+    simp only [mem_filter, mem_univ, true_and, mem_image, mem_sigma, mem_Iio, Sigma.exists]
+    refine ⟨fun ⟨hs, hc⟩ ↦ ?_, ?_⟩
+    · have hne : s.Nonempty := card_pos.1 (by omega)
+      refine ⟨s.max' hne, s.min' hne, min'_lt_max'_of_card s hs, ?_⟩
+      ext x
+      exact ⟨fun hx ↦ hc.out (min'_mem _ _) (max'_mem _ _) (by simpa using hx),
+        fun hx ↦ mem_Icc.2 ⟨min'_le _ _ hx, le_max' _ _ hx⟩⟩
+    · rintro ⟨b, a, hab, rfl⟩
+      exact ⟨one_lt_card.2 ⟨a, by simp [hab.le], b, by simp [hab.le], hab.ne⟩,
+        by simpa using Set.ordConnected_Icc⟩
+  rw [h, card_image_of_injOn, card_sigma]
+  · simp [Fin.sum_univ_eq_sum_range (fun i ↦ i) n]
+  · rintro ⟨b, a⟩ hx ⟨d, c⟩ hy hxy
+    simp only [coe_sigma, Set.mem_sigma_iff, mem_coe, mem_univ, mem_Iio, true_and] at hx hy hxy
+    have h := Finset.ext_iff.1 hxy
+    have h₁ := (h a).1 (by simp [hx.le])
+    have h₂ := (h b).1 (by simp [hx.le])
+    have h₃ := (h c).2 (by simp [hy.le])
+    have h₄ := (h d).2 (by simp [hy.le])
+    rw [mem_Icc] at h₁ h₂ h₃ h₄
+    obtain rfl := h₁.1.antisymm h₃.1
+    obtain rfl := h₂.2.antisymm h₄.2
+    rfl
+
+end Counting
+
+/-! ### The order of the cases
+
+Contiguity is relative to an order of the cases, and the syncretisms determine the order. A
+syncretism counts as non-accidental in a language when at least two of its markers show it, (2),
+a condition that mentions no order. The orders are the injective maps `f` from the places of the
+Slavic sequence to a linear order. -/
+
+section Order
+
+variable {β : Type*} [LinearOrder β] {f : Fin 6 → β}
+
+theorem strictMono_or_strictAnti_of_pairs (hf : f.Injective)
+    (h : ∀ i : Fin 5, (({i.castSucc, i.succ} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f) :
+    StrictMono f ∨ StrictAnti f := by
+  refine (Set.strictMono_or_strictAnti_iff_ordConnectedAlong hf).2 fun i j hij ↦ ?_
+  have : ∀ i j : Fin 6, i < j → (∀ k, i < k → ¬ k < j) →
+      ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by decide
+  obtain ⟨k, rfl, rfl⟩ := this i j hij.lt fun _ h ↦ hij.2 h
+  simpa using h k
+
+/-- `IsReplicated l s` says that at least two different endings of the language `l` have `s` as
+the set of places where they occur in a paradigm. -/
+def IsReplicated (l : Glottocode) (s : Finset (Fin 6)) : Prop :=
+  ∃ p ∈ Wordlist.paradigms, p.lexeme.languageId = l ∧ ∃ i, syncretism p i = s ∧
+    ∃ q ∈ Wordlist.paradigms, q.lexeme.languageId = l ∧ ∃ j, syncretism q j = s ∧
+      ending p i ≠ ending q j
+
+instance (l : Glottocode) (s : Finset (Fin 6)) : Decidable (IsReplicated l s) :=
+  inferInstanceAs (Decidable (∃ _ ∈ _, _))
+
+-- p. 267: the one exception among the Czech syncretisms is that of accusative and instrumental
+theorem IsReplicated.ordConnected {s : Finset (Fin 6)} (h : IsReplicated .czech s)
+    (hs : s ≠ {1, 5}) : (s : Set (Fin 6)).OrdConnected := by
+  have key : ∀ p ∈ Wordlist.paradigms, p.lexeme.languageId = .czech → ∀ i,
+      (syncretism p i : Set (Fin 6)).OrdConnected ∨ syncretism p i = {1, 5} ∨
+        ∀ q ∈ Wordlist.paradigms, q.lexeme.languageId = .czech → ∀ j,
+          syncretism q j = syncretism p i → ending p i = ending q j := by
+    decide +kernel
+  obtain ⟨p, hp, hpl, i, rfl, q, hq, hql, j, hj, hne⟩ := h
+  exact ((key p hp hpl i).resolve_right fun h ↦ h.elim hs fun h ↦ hne (h q hq hql j hj))
+
+theorem isReplicated_czech : IsReplicated .czech {1, 5} ∧
+    ∀ s ∈ ({{0, 1}, {1, 2}, {2, 3}, {3, 4}, {2, 3, 4, 5}} : Finset (Finset (Fin 6))),
+      IsReplicated .czech s := by
   decide +kernel
+
+/-- The orders of the cases along which every replicated syncretism of Czech is contiguous, that
+of the accusative and the instrumental aside, are the Slavic sequence and its reverse. -/
+theorem ordConnectedAlong_isReplicated_iff (hf : f.Injective) :
+    (∀ s, IsReplicated .czech s → s ≠ {1, 5} → (s : Set (Fin 6)).OrdConnectedAlong f) ↔
+      StrictMono f ∨ StrictAnti f := by
+  refine ⟨fun h ↦ strictMono_or_strictAnti_of_pairs hf ?_, fun hf s hs hne ↦ hf.elim
+    (fun hf ↦ (Set.ordConnectedAlong_iff_of_strictMono hf).2 (hs.ordConnected hne))
+    fun hf ↦ (Set.ordConnectedAlong_iff_of_strictAnti hf).2 (hs.ordConnected hne)⟩
+  have hr := isReplicated_czech.2
+  have h₀₁ := h {0, 1} (hr _ (by decide)) (by decide)
+  have h₁₂ := h {1, 2} (hr _ (by decide)) (by decide)
+  have h₂₃ := h {2, 3} (hr _ (by decide)) (by decide)
+  have h₃₄ := h {3, 4} (hr _ (by decide)) (by decide)
+  have h₂₅ := h {2, 3, 4, 5} (hr _ (by decide)) (by decide)
+  have h₄₅ : (({4, 5} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f := by
+    have h (i j : Fin 6) (hij : i ≠ j) := hf.ne hij
+    simp [Set.ordConnectedAlong_iff, Fin.forall_fin_succ] at h h₀₁ h₁₂ h₂₃ h₃₄ h₂₅ ⊢
+    grind
+  intro i
+  fin_cases i
+  exacts [h₀₁, h₁₂, h₂₃, h₃₄, h₄₅]
+
+theorem exists_syncretism_eq_pair : ∀ i : Fin 5, ∃ p ∈ Wordlist.paradigms, p ∉ offenders ∧
+    syncretism p i.castSucc = {i.castSucc, i.succ} := by
+  decide +kernel
+
+/-- The orders of the cases along which every paradigm of the Slavic tables but the offenders is
+contiguous are the Slavic sequence and its reverse. -/
+theorem ordConnectedAlong_syncretism_iff (hf : f.Injective) :
+    (∀ p ∈ Wordlist.paradigms, p ∉ offenders → ∀ i,
+      (syncretism p i : Set (Fin 6)).OrdConnectedAlong f) ↔ StrictMono f ∨ StrictAnti f := by
+  refine ⟨fun h ↦ strictMono_or_strictAnti_of_pairs hf fun i ↦ ?_, fun hf p hp hpo i ↦ ?_⟩
+  · obtain ⟨p, hp, hpo, hs⟩ := exists_syncretism_eq_pair i
+    exact hs ▸ h p hp hpo i.castSucc
+  · have := (isContiguous_form_iff p).1 (not_not.1 (mt (not_isContiguous_iff p hp).1 hpo)) i
+    exact hf.elim (fun hf ↦ (Set.ordConnectedAlong_iff_of_strictMono hf).2 this)
+      fun hf ↦ (Set.ordConnectedAlong_iff_of_strictAnti hf).2 this
+
+-- (7), p. 237: the Serbian tables have five syncretisms of two or more cases, contiguous both
+-- along the Slavic sequence and with the prepositional and the dative exchanged
+theorem syncretism_serbian :
+    (∀ s ∈ ({{0, 1}, {1, 2}, {3, 4}, {2, 3, 4}, {3, 4, 5}} : Finset (Finset (Fin 6))),
+      ∃ p ∈ Wordlist.paradigms, p.lexeme.languageId = .serbianCroatianBosnian ∧
+        ∃ i, syncretism p i = s) ∧
+    ∀ p ∈ Wordlist.paradigms, p.lexeme.languageId = .serbianCroatianBosnian → ∀ i,
+      (syncretism p i : Set (Fin 6)).OrdConnected ∧
+        ((syncretism p i).map (Equiv.swap 3 4).toEmbedding : Set (Fin 6)).OrdConnected := by
+  decide +kernel
+
+-- (7), p. 237: Serbian leaves the order of the prepositional and the dative open, and no other
+theorem ordConnectedAlong_serbian_iff (hf : f.Injective) :
+    (∀ p ∈ Wordlist.paradigms, p.lexeme.languageId = .serbianCroatianBosnian → ∀ i,
+      (syncretism p i : Set (Fin 6)).OrdConnectedAlong f) ↔
+      (StrictMono f ∨ StrictAnti f) ∨
+        StrictMono (f ∘ Equiv.swap 3 4) ∨ StrictAnti (f ∘ Equiv.swap 3 4) := by
+  constructor
+  · intro h
+    have hs := fun s hs ↦
+      let ⟨p, hp, hpl, i, hi⟩ := syncretism_serbian.1 s hs
+      hi ▸ h p hp hpl i
+    have h₀₁ := hs {0, 1} (by decide)
+    have h₁₂ := hs {1, 2} (by decide)
+    have h₃₄ := hs {3, 4} (by decide)
+    have h₂₄ := hs {2, 3, 4} (by decide)
+    have h₃₅ := hs {3, 4, 5} (by decide)
+    have key : (({2, 3} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f ∧
+          (({4, 5} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f ∨
+        (({2, 4} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f ∧
+          (({3, 5} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f := by
+      have h (i j : Fin 6) (hij : i ≠ j) := hf.ne hij
+      simp [Set.ordConnectedAlong_iff, Fin.forall_fin_succ] at h h₀₁ h₁₂ h₂₄ h₃₄ h₃₅ ⊢
+      grind
+    refine key.imp (fun ⟨h₂₃, h₄₅⟩ ↦ strictMono_or_strictAnti_of_pairs hf fun i ↦ ?_)
+      fun ⟨h₂₄, h₃₅⟩ ↦ strictMono_or_strictAnti_of_pairs (hf.comp (Equiv.injective _)) fun i ↦
+        (Set.ordConnectedAlong_comp_equiv _).2 ?_
+    · fin_cases i
+      exacts [h₀₁, h₁₂, h₂₃, h₃₄, h₄₅]
+    · rw [← Equiv.coe_toEmbedding, ← Finset.coe_map]
+      fin_cases i
+      exacts [h₀₁, h₁₂, h₂₄, Finset.pair_comm (3 : Fin 6) 4 ▸ h₃₄, h₃₅]
+  · intro h p hp hpl i
+    obtain ⟨h₁, h₂⟩ := syncretism_serbian.2 p hp hpl i
+    rcases h with (h | h) | h
+    · exact (Set.ordConnectedAlong_iff_of_strictMono h).2 h₁
+    · exact (Set.ordConnectedAlong_iff_of_strictAnti h).2 h₁
+    · have h₃ : ((Equiv.swap 3 4 : Equiv.Perm (Fin 6)) ''
+          (syncretism p i : Set (Fin 6))).OrdConnectedAlong (f ∘ Equiv.swap 3 4) := by
+        rw [Finset.coe_map] at h₂
+        exact h.elim (fun h ↦ (Set.ordConnectedAlong_iff_of_strictMono h).2 h₂)
+          fun h ↦ (Set.ordConnectedAlong_iff_of_strictAnti h).2 h₂
+      have := (Set.ordConnectedAlong_comp_equiv (Equiv.swap 3 4 : Equiv.Perm (Fin 6))).2 h₃
+      simpa [Function.comp_assoc, Function.comp_def] using this
+
+end Order
+
+/-! ### Cross-classification
+
+Were cases bundles of features that cross-classify, with a syncretism the class of cases sharing a
+feature's value, no order would make all syncretisms contiguous, (27), (28). With the Elsewhere
+Condition such a system has no contiguity at all, (29), (30): an elsewhere entry realizes any set
+of cases, and an entry for each of the others realizes the rest. -/
+
+section CrossClassification
+
+variable {K : Type*} [DecidableEq K]
+
+theorem not_ordConnectedAlong_feature {β : Type*} [LinearOrder β] {k l : K} (h : k ≠ l)
+    (f : (K → Bool) → β) :
+    ¬ ((∀ v, {c : K → Bool | c k = v}.OrdConnectedAlong f) ∧
+      ∀ v, {c : K → Bool | c l = v}.OrdConnectedAlong f) :=
+  Set.not_ordConnectedAlong_of_surjective f fun ⟨x, y⟩ ↦
+    ⟨fun m ↦ if m = k then x else y, by simp [h.symm]⟩
+
+variable [Fintype K]
+
+/-- `bundle c` is the set of valued features of the case `c`. -/
+def bundle (c : K → Bool) : Finset (K × Bool) := Finset.univ.image fun k ↦ (k, c k)
+
+/-- Any set of cases that are bundles of cross-classifying features is the syncretism of some
+paradigm, realized by a rule set with distinct exponents under the Elsewhere Condition. -/
+theorem exists_realize_bundle_eq [Nonempty K] (S : Finset (K → Bool)) :
+    ∃ v : RuleSet (SubsetRule (Finset (K × Bool)) (Option (K → Bool))), v.Antihomophonous ∧
+      ∀ c, v.realize SubsetRule.card (bundle c) = some (if c ∈ S then none else some c) := by
+  refine SubsetRule.exists_realize_eq_of_le_imp_eq (b := none) (grade_strictMono (𝕆 := ℕ))
+    (fun c d h ↦ funext fun k ↦ ?_) (fun c h ↦ ?_) fun c d ↦ by split_ifs <;> simp_all
+  · obtain ⟨_, -, hk⟩ := Finset.mem_image.1
+      (h (Finset.mem_image_of_mem (fun k ↦ (k, c k)) (Finset.mem_univ k)))
+    obtain ⟨rfl, hk⟩ := Prod.ext_iff.1 hk
+    exact hk.symm
+  · simp [bundle] at h
+
+end CrossClassification
+
+/-! ### The loss of an entry
+
+An entry for a case spells out the smaller cases that have no entry of their own. Serbian has no
+entry for the prepositional, which takes the form of the dative, (8). In Ukrainian the adjectival
+prepositional in *-im* gives way to the *-omu* of the dative: that is the paradigm left by the
+loss of the entry for the prepositional, where the loss of the entry for the instrumental would
+leave the instrumental without a form. -/
+
+section Loss
+
+variable {E : Type*} {v : RuleSet (SupersetRule (Fin 6) E)}
+
+theorem spellout_prep_eq_dat (h : ∀ e ∈ v, e.stored ≠ 3) :
+    SupersetRule.spellout v 3 = SupersetRule.spellout v 4 :=
+  SupersetRule.spellout_eq_of_covBy ⟨by decide, by decide⟩ h
+
+-- the prepositional and the dative of the singular of (9) differ in stress
+theorem prep_eq_dat_serbian : ∀ p ∈ Wordlist.paradigms,
+    p.lexeme.languageId = .serbianCroatianBosnian →
+      (form p 3 = form p 4 ↔ p ≠ srp_grad_sg.paradigm) := by
+  decide +kernel
+
+/-- A lexicon that spells out the Ukrainian hard adjective with the prepositional *-im* spells
+out the variant with the prepositional *-omu* once it has lost the entries for the
+prepositional. -/
+theorem spellout_velykyj {v : RuleSet (SupersetRule (Fin 6) (List String))}
+    (h : ∀ i, SupersetRule.spellout v i = some (ending ukr_velykyj_msg_2.paradigm i)) (i : Fin 6) :
+    SupersetRule.spellout (v.filter (·.stored ≠ 3)) i =
+      some (ending ukr_velykyj_msg.paradigm i) := by
+  have hi : i = 3 ∨ ending ukr_velykyj_msg_2.paradigm i ≠ ending ukr_velykyj_msg_2.paradigm 3 ∧
+      ending ukr_velykyj_msg.paradigm i = ending ukr_velykyj_msg_2.paradigm i := by
+    revert i; decide +kernel
+  obtain rfl | ⟨hi, he⟩ := hi
+  · rw [SupersetRule.spellout_filter_stored_ne_self (c' := 4) ⟨by decide, by decide⟩, h]
+    decide +kernel
+  · rw [SupersetRule.spellout_filter_stored_ne (.inr (by simpa [h] using hi)), h, he]
+
+theorem spellout_ins_eq_none :
+    SupersetRule.spellout (v.filter (·.stored ≠ 5)) 5 = none :=
+  SupersetRule.spellout_filter_stored_ne_of_isMax isMax_top
+
+end Loss
 
 /-! ### Adjectival lengthening
 
@@ -218,10 +511,10 @@ def lengthenEnding : List String → List String
   | [] => []
   | e :: r => lengthen e :: r
 
-/-- The endings of the neuter comparative are the lengthened endings of 'it' (58), those of the
-feminine 'good' the lengthened endings of 'that' (note 26), and those of the neuter plural
-comparative the lengthened endings of 'they' (63), (64), outside the nominative, where the
-pronouns are suppletive. -/
+-- the endings of the neuter comparative are the lengthened endings of 'it', (58), those of the
+-- feminine 'good' the lengthened endings of 'that', note 26, and those of the neuter plural
+-- comparative the lengthened endings of 'they', (63), (64), outside the nominative, where the
+-- pronouns are suppletive
 theorem ending_eq_lengthen :
     (∀ i, i ≠ 0 → ending ces_vetsi_nsg.paradigm i = lengthenEnding (ending ces_ono.paradigm i)) ∧
       (∀ i, ending ces_dobry_fsg.paradigm i = lengthenEnding (ending ces_ta.paradigm i)) ∧
@@ -246,14 +539,18 @@ theorem ending_nase :
       ending ces_nase_nsg.paradigm 3 ≠ ending ces_nase_nsg.paradigm 5 := by
   decide +kernel
 
-/-! ### The Czech *y* after a soft consonant
+/-! ### Vowels after a soft consonant
 
 An underlying *-y* is *-i* after a soft consonant. The process is seen where one declension has
 stems of both kinds, (31), and it makes the instrumental plural *-y* of the masculines the same
 as the nominative plural *-i* after a soft stem, (32). The two endings stay apart after a hard
-stem, (35), and the instrumental plural in *-i* is found only after a soft one, (33). -/
+stem, (35), and the instrumental plural in *-i* is found only after a soft one, (33). Likewise a
+Ukrainian *ı* is *i* after a soft consonant, which makes the instrumental *-ım* of the adjectives
+the same as the variant prepositional *-im* after a soft stem, (71), and not after a hard one,
+(72). -/
 
-/-- The soft consonants, after which *y* is *i*. -/
+/-- The soft consonants of Czech, after which *y* is *i*. The Ukrainian soft stem of the tables
+ends in *j*, which is soft in both languages. -/
 def softConsonants : List Char := ['ž', 'š', 'č', 'ř', 'c', 'j', 'ď', 'ť', 'ň']
 
 /-- A stem is soft when it ends in a soft consonant. -/
@@ -265,18 +562,19 @@ def IsSoft (stem : String) : Prop :=
 instance : DecidablePred IsSoft := fun stem ↦ by
   unfold IsSoft; split <;> infer_instance
 
-/-- `soften stem e` is the ending `e` after `stem`: an initial *y* is *i* after a soft stem. -/
+/-- `soften stem e` is the ending `e` after `stem`: an initial *y*, or Ukrainian *ı*, is *i* after
+a soft stem. -/
 def soften (stem : String) : List String → List String
   | [] => []
   | e :: r =>
     (if IsSoft stem then
       match e.toList with
-      | 'y' :: t => String.ofList ('i' :: t)
+      | 'y' :: t | 'ı' :: t => String.ofList ('i' :: t)
       | _ => e
     else e) :: r
 
-/-- The endings of *Míša* are those of *vila* after its soft stem, (31), and the instrumental
-plural of *muž* and of *stroj* is that of *vůl* after theirs, (32), (36). -/
+-- the endings of *Míša* are those of *vila* after its soft stem, (31), and the instrumental plural
+-- of *muž* and of *stroj* is that of *vůl* after theirs, (32), (36)
 theorem ending_eq_soften :
     (∀ i, ending ces_misa_sg.paradigm i =
         soften (stem ces_misa_sg.paradigm i) (ending ces_vila_sg.paradigm i)) ∧
@@ -307,6 +605,57 @@ theorem nom_i_not_isSoft :
     ending ces_vul_pl.paradigm 0 = ["i"] ∧ ¬ IsSoft (stem ces_vul_pl.paradigm 0) := by
   decide +kernel
 
+-- (71), (72): the endings of the soft adjective are those of the hard one after its stem, in both
+-- variants, and the hard paradigms are contiguous
+theorem ending_bezkrajij :
+    (∀ i, ending ukr_bezkrajij_msg.paradigm i =
+        soften (stem ukr_bezkrajij_msg.paradigm i) (ending ukr_velykyj_msg.paradigm i)) ∧
+      (∀ i, ending ukr_bezkrajij_msg_2.paradigm i =
+        soften (stem ukr_bezkrajij_msg_2.paradigm i) (ending ukr_velykyj_msg_2.paradigm i)) ∧
+      IsContiguous (form ukr_velykyj_msg.paradigm) ∧
+      IsContiguous (form ukr_velykyj_msg_2.paradigm) := by
+  decide +kernel
+
+/-! ### The Slovene tone
+
+The demonstrative 'this' has a tone on its endings, and 'that', which prefixes *tîs-* to it, has
+none. Under the tone *e* and *i* are both *ê*, so that the prepositional *-em* and the
+instrumental *-im* of 'that' are one ending in 'this', (19). -/
+
+/-- `tone e` is the ending `e` with a tone on its initial vowel. -/
+def tone (e : String) : String :=
+  match e.toList with
+  | 'o' :: r => String.ofList ('ô' :: r)
+  | 'e' :: r | 'i' :: r => String.ofList ('ê' :: r)
+  | _ => e
+
+-- the forms of 'that' are segmented into the prefix, the stem and the ending
+theorem ending_ta :
+    (∀ i, ending slv_ta_n.paradigm i = (ending slv_tisti_n.paradigm i).tail.map tone) ∧
+      tone "em" = tone "im" ∧ IsContiguous (form slv_tisti_n.paradigm) := by
+  decide +kernel
+
+/-! ### The two declensions of 'street'
+
+The nominative and the accusative of 'street' have the pronominal endings of 'our', and its
+other cases the nominal endings of 'stress', (41). The same holds of the Slovak cognate, (42),
+where the endings from the two declensions have no form in common. The Czech *-e* and *-i* are
+thus each two entries, one of either declension, (40). -/
+
+theorem ending_ulice :
+    (∀ i, ending ces_ulice_sg.paradigm i =
+        if i < 2 then ending ces_nase_fsg.paradigm i else ending ces_zatez_sg.paradigm i) ∧
+      ∀ i, ending slk_ulica_sg.paradigm i =
+        if i < 2 then ending slk_nase_fsg.paradigm i else ending slk_tlac_sg.paradigm i := by
+  decide +kernel
+
+-- (40): the endings of 'street' are contiguous once told apart by declension, and those of the
+-- Slovak cognate are contiguous as they stand
+theorem isContiguous_ulice :
+    IsContiguous (fun i ↦ (decide (i < 2), ending ces_ulice_sg.paradigm i)) ∧
+      IsContiguous (form slk_ulica_sg.paradigm) := by
+  decide +kernel
+
 /-! ### The silent marker of the instrumental plural
 
 The Czech plural marks the prepositional, the dative and the instrumental analytically, with a
@@ -317,9 +666,9 @@ cells sound alike while their endings differ. -/
 /-- The pronunciation of an ending leaves out its silent morphs. -/
 def pronounce (e : List String) : List String := e.filter (· ≠ "ø")
 
-/-- In the analysed paradigm of *hoch* the instrumental ending is the accusative ending and the
-silent marker, the two are pronounced alike, the paradigm of endings is contiguous, and its
-forms are those of the paradigm as (35) prints it. -/
+-- in the analysed paradigm of *hoch* the instrumental ending is the accusative ending and the
+-- silent marker, the two are pronounced alike, the paradigm of endings is contiguous, and its
+-- forms are those of the paradigm as (35) prints it
 theorem ending_hoch :
     ending ces_hoch_pl_2.paradigm 5 = ending ces_hoch_pl_2.paradigm 1 ++ ["ø"] ∧
       pronounce (ending ces_hoch_pl_2.paradigm 5) = pronounce (ending ces_hoch_pl_2.paradigm 1) ∧
@@ -356,6 +705,25 @@ def table67 : List (_root_.Czech.Case × _root_.Czech.Case × Option Account) :=
 -- (67)
 theorem isNone_iff_adjacent : ∀ r ∈ table67, r.2.2 = none ↔ Adjacent r.1 r.2.1 := by
   decide
+
+/-- `Recurs p i j` says that the form of `p` at `i` occurs next at `j`. -/
+def Recurs (p : Paradigm Wordlist.Cell) (i j : Fin 6) : Prop :=
+  i < j ∧ form p j = form p i ∧ ∀ k, i < k → k < j → form p k ≠ form p i
+
+instance (p : Paradigm Wordlist.Cell) (i j : Fin 6) : Decidable (Recurs p i j) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+-- the pairs of (67) are those of a case and the next with its form in some Czech paradigm
+theorem mem_table67_iff : ∀ i j : Fin 6,
+    (czechCase i, czechCase j) ∈ table67.map (fun r ↦ (r.1, r.2.1)) ↔
+      ∃ p ∈ Wordlist.paradigms, p.lexeme.languageId = .czech ∧ Recurs p i j := by
+  decide +kernel
+
+-- the account of a syncretism of cases that are not adjacent is that of the paradigms showing it
+theorem mem_table67_of_mem_accounts : ∀ x ∈ accounts, x.1.lexeme.languageId = .czech →
+    ∀ i j, Recurs x.1 i j → ¬ Adjacent (czechCase i) (czechCase j) →
+      (czechCase i, czechCase j, some x.2) ∈ table67 := by
+  decide +kernel
 
 /-! ### Caha's Czech nouns and Short's declensions
 

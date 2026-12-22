@@ -32,6 +32,8 @@ contiguous ones.
 * `SupersetRule.exists_realize_eq`: a paradigm of finitely many forms with the fibres of a closure
   operator on structures is realized by the entries that store, for each form, the greatest
   structure showing it.
+* `SupersetRule.spellout_filter_stored_ne_self`: over a chain, a structure whose entries are lost
+  takes the form of the next larger one.
 * `SupersetRule.isContiguous_iff_generable`: over a finite chain the generable paradigms are the
   contiguous ones.
 
@@ -176,6 +178,40 @@ theorem spellout_eq_of_le_stored (h : v.selectBy (OrderDual.toDual ∘ stored) c
     (hc : c ≤ c') (he : c' ≤ e.stored) : spellout v c' = spellout v c :=
   congrArg (Option.map _) <|
     (RuleSet.selectBy_eq_some_of_applies (fun _ _ hs ↦ le_trans hc hs) h he).trans h.symm
+
+/-- Where no entry stores a structure, spellout gives it the form of the next larger one. -/
+theorem spellout_eq_of_covBy (hc : c ⋖ c') (h : ∀ e ∈ v, e.stored ≠ c) :
+    spellout v c = spellout v c' :=
+  RuleSet.realizeMinimal_congr <| List.filter_congr fun e he ↦ decide_eq_decide.2
+    ⟨fun hce ↦ hc.ge_of_gt (lt_of_le_of_ne hce (h e he).symm), hc.le.trans⟩
+
+/-- The loss of the entries storing `c` changes no form above `c` and no form below it that differs
+from the form of `c`. -/
+theorem spellout_filter_stored_ne {d : P} (hd : c < d ∨ spellout v d ≠ spellout v c) :
+    spellout (v.filter (·.stored ≠ c)) d = spellout v d := by
+  rcases h : v.selectBy (OrderDual.toDual ∘ stored) d with - | e
+  · refine (Option.map_eq_none_iff.2 (RuleSet.selectMinimal_eq_none_iff.2 ?_)).trans
+      (Option.map_eq_none_iff.2 h).symm
+    have := RuleSet.selectMinimal_eq_none_iff.1 h
+    simp_all [RuleSet.applicable, List.filter_eq_nil_iff]
+  · refine congrArg (Option.map _) ((RuleSet.selectBy_filter h ?_).trans h.symm)
+    have hde : d ≤ e.stored := RuleSet.selectMinimal_applies h
+    rintro rfl
+    exact hd.elim hde.not_gt fun hd ↦ hd (spellout_eq_of_le_stored h hde le_rfl).symm
+
+/-- After the loss of the entries storing `c`, spellout gives `c` the form of the next larger
+structure ([caha-2009]). -/
+theorem spellout_filter_stored_ne_self (hc : c ⋖ c') :
+    spellout (v.filter (·.stored ≠ c)) c = spellout v c' :=
+  (spellout_eq_of_covBy hc fun _ he ↦ by simpa using List.of_mem_filter he).trans
+    (spellout_filter_stored_ne (.inl hc.lt))
+
+/-- After the loss of the entries storing the largest structure, nothing spells it out. -/
+theorem spellout_filter_stored_ne_of_isMax (hc : IsMax c) :
+    spellout (v.filter (·.stored ≠ c)) c = none :=
+  RuleSet.realizeMinimal_eq_none_iff.2 <| List.filter_eq_nil_iff.2 fun e he h ↦ by
+    have hce : c ≤ e.stored := of_decide_eq_true h
+    simpa [hc.eq_of_ge hce] using List.of_mem_filter he
 
 /-- The loss of entries extends a form downward only. If a lexicon of entries with distinct
 exponents spells out a form at a structure and, after losing entries, still spells it out at a
