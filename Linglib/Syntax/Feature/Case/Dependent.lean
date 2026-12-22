@@ -5,9 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Case.Assignment
-public import Linglib.Syntax.Alignment.Basic
-public import Linglib.Syntax.Feature.Case.Basic
+public import Linglib.Syntax.Feature.Case.Assignment
 
 /-!
 # Dependent case
@@ -18,31 +16,22 @@ caseless one below it takes the high case of the domain, one with a caseless one
 low case, and whatever remains takes the elsewhere case. The two dependent rules read the same
 configuration, so a domain that has both marks the two noun phrases of a transitive clause at once.
 
-Which of the dependent rules a domain has decides its alignment, the partition of S, A and P by
-the marking of the rules. S is marked like A unless the high case is distinct from the elsewhere
-case, S is marked like P unless the low case is, and A is marked like P only if the two dependent
-cases are alike or are both the elsewhere case.
+Which of the dependent rules a domain has decides its alignment, which is the subject of
+`Syntax/Feature/Case/Alignment.lean`.
 
 ## Main definitions
 
 * `DependentCase.Rules`: the rules of a domain, its high, low and elsewhere case.
-* `DependentCase.Rules.ofAlignment`: the clausal rules of an alignment.
 * `DependentCase.Rules.dependent`, `DependentCase.Rules.elsewhere`,
   `DependentCase.Rules.toCaseRule`: the dependent rules, the elsewhere rule, and the two as one
   case rule.
 * `DependentCase.Rules.assign`: the case the rules give a list of noun phrases, highest first.
-* `DependentCase.Rules.marking`: the marking the rules give the core roles.
 
 ## Main results
 
 * `DependentCase.Rules.toCaseRule_pass_of_mem`: what the rules give a noun phrase, under any
   relation of height.
 * `DependentCase.Rules.map_assign`: the assignment commutes with a renaming of the cases.
-* `DependentCase.Rules.marking_S_eq_marking_A_iff`,
-  `DependentCase.Rules.marking_S_eq_marking_P_iff`,
-  `DependentCase.Rules.marking_A_eq_marking_P_iff`: the alignment of any rules.
-* `DependentCase.Rules.isHorizontal_marking_iff`: rules mark A like P and unlike S exactly when one
-  case, distinct from the elsewhere case, is both the high and the low case.
 
 ## Implementation notes
 
@@ -85,15 +74,6 @@ structure Rules (κ : Type*) where
   deriving DecidableEq, Repr
 
 namespace Rules
-
-/-- The clausal rules of an alignment: accusative on the lower noun phrase, ergative on the higher,
-both, or neither, with the elsewhere case absolutive where the higher one is marked and nominative
-otherwise. A split-S system is not a dependent-case setting and gets the neutral rules. -/
-def ofAlignment : Alignment.AlignmentType → Rules Case
-  | .accusative => { low := some .acc, unmarked := some .nom }
-  | .ergative => { high := some .erg, unmarked := some .abs }
-  | .tripartite => { high := some .erg, low := some .acc, unmarked := some .abs }
-  | .neutral | .active => { unmarked := some .nom }
 
 /-- The rules under other names for the cases. -/
 def map (g : κ → κ') (r : Rules κ) : Rules κ' :=
@@ -218,69 +198,6 @@ theorem assign_pair (lex : ι → Option κ) {x y : ι} (hxy : x ≠ y) :
       cases hx : lex x <;> simpa [toCaseRule, dependent, elsewhere, alone, hx] using h
 
 end Assign
-
-/-! ### Alignment -/
-
-/-- The marking the rules give the core roles. -/
-def marking (x : ArgumentRole) : Option κ := (r.toCaseRule.marking x).map (·.1)
-
-/-- The marking is what the algorithm assigns the core roles: S alone in its domain, and A above P
-in theirs. -/
-theorem marking_eq_assign (x : ArgumentRole) : r.marking x =
-    (r.assign (fun _ ↦ none) (if x = .S then [ArgumentRole.S] else [.A, .P]) x).value?.map
-      (·.1) := by
-  obtain ⟨hi, lo, un⟩ := r
-  cases x <;> cases hi <;> cases lo <;> cases un <;> rfl
-
-/-- An intransitive subject takes the elsewhere case. -/
-theorem marking_S : r.marking .S = r.unmarked := by
-  obtain ⟨hi, lo, un⟩ := r
-  cases hi <;> cases lo <;> cases un <;> rfl
-
-/-- A transitive subject takes the high case, if the rules have one, and else the elsewhere
-case. -/
-theorem marking_A : r.marking .A = r.high.or r.unmarked := by
-  obtain ⟨hi, lo, un⟩ := r
-  cases hi <;> cases lo <;> cases un <;> rfl
-
-/-- A transitive object takes the low case, if the rules have one, and else the elsewhere case. -/
-theorem marking_P : r.marking .P = r.low.or r.unmarked := by
-  obtain ⟨hi, lo, un⟩ := r
-  cases hi <;> cases lo <;> cases un <;> rfl
-
-/-- The rules mark the two subjects alike unless they have a high case distinct from the elsewhere
-case. -/
-theorem marking_S_eq_marking_A_iff :
-    r.marking .S = r.marking .A ↔ r.high = none ∨ r.high = r.unmarked := by
-  rw [marking_S, marking_A]
-  cases r.high <;> simp [eq_comm]
-
-/-- The rules mark an intransitive subject like a transitive object unless they have a low case
-distinct from the elsewhere case. -/
-theorem marking_S_eq_marking_P_iff :
-    r.marking .S = r.marking .P ↔ r.low = none ∨ r.low = r.unmarked := by
-  rw [marking_S, marking_P]
-  cases r.low <;> simp [eq_comm]
-
-/-- The rules mark the two arguments of a transitive clause alike exactly when the dependent cases
-are the same or neither is distinct from the elsewhere case. -/
-theorem marking_A_eq_marking_P_iff : r.marking .A = r.marking .P ↔
-    r.high = r.low ∨
-      (r.high = none ∨ r.high = r.unmarked) ∧ (r.low = none ∨ r.low = r.unmarked) := by
-  rw [marking_A, marking_P]
-  obtain ⟨_ | hi, _ | lo, un⟩ := r <;> simp <;> grind
-
-/-- The rules have horizontal alignment, with A marked like P and unlike S, exactly when one case
-distinct from the elsewhere case is both the high and the low case. -/
-theorem isHorizontal_marking_iff : Alignment.IsHorizontal r.marking ↔
-    r.high = r.low ∧ r.high ≠ none ∧ r.high ≠ r.unmarked := by
-  rw [Alignment.IsHorizontal, Ne, marking_S_eq_marking_A_iff, marking_A_eq_marking_P_iff]
-  tauto
-
-/-- The rules of an alignment mark the core roles with that alignment. -/
-theorem classifies_marking_ofAlignment {a : Alignment.AlignmentType} (ha : a ≠ .active) :
-    a.Classifies (ofAlignment a).marking := by
-  cases a <;> first | exact absurd rfl ha | decide
 
 end Rules
 

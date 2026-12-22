@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Data.Examples.Bobaljik2008
 public import Linglib.Syntax.Alignment.Arguments
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Feature.Case.Alignment
 public import Linglib.Syntax.Minimalist.Probe.Basic
 public import Linglib.Languages.HindiUrdu.Case
 public import Studies.Marantz1991
@@ -50,7 +50,7 @@ nominative or ergative, and the object under a dative subject; the forms of the 
 
 The domain of the verb is the list of noun phrases given; the conditions on domains that
 long-distance agreement shows are not formalized. Case is assigned by the rules of
-`Syntax/Case/Dependent.lean`.
+`Syntax/Feature/Case/Dependent.lean`.
 
 The rules of a Hindi-Urdu clause are read off the markers of `HindiUrdu.coreMarker`: the high
 dependent case where the subject takes *ne*, and the low one where the object takes *ko*. With

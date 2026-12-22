@@ -6,10 +6,10 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.List.Pairwise
-public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Feature.Slot
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic.DeriveFintype
 import Mathlib.Data.List.FinRange
 
 /-!
@@ -178,14 +178,6 @@ def upward (o : Option κ) : CaseRule κ := fun _ b ↦ if 0 < b then o else non
 
 @[simp] theorem upward_apply (o : Option κ) (a b : ℕ) :
     upward o a b = if 0 < b then o else none := rfl
-
-/-- The marking a rule gives the core roles, three of its cells: S alone in its domain, and A above
-P in theirs. -/
-def marking (r : CaseRule κ) : ArgumentRole → Option κ
-  | .S => r 0 0
-  | .A => r 0 1
-  | .P => r 1 0
-  | .R | .T => none
 
 /-- The case frame a rule gives a chain of `n` unvalued nominals, highest first: each takes what
 the rule says of those before it and those after it. -/

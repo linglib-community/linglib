@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Feature.Case.Alignment
 public import Linglib.Languages.Georgian.Agreement
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Data.Examples.Marantz1991
@@ -46,7 +46,7 @@ marked it and the object otherwise.
 
 The argument that **It arrived the man* fails for want of a subject and not for want of Case,
 and the residue of Case theory that governs PRO, are not formalized. Default case is not
-modelled apart from unmarked case. The rules of `Syntax/Case/Dependent.lean` count a noun
+modelled apart from unmarked case. The rules of `Syntax/Feature/Case/Dependent.lean` count a noun
 phrase as a competitor while it is caseless, where the paper asks only that no lexical head
 has marked it; the two agree when the domains of a sentence are run from the lowest up, as
 they are in `ecm`. The third series of Georgian is outside the paper.

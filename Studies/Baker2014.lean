@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Baker2014
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 public import Linglib.Morphology.Word.Leipzig
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Feature.Case.Alignment
 
 /-!
 # Baker (2014): On Dependent Ergative Case (in Shipibo) and Its Derivation by Phase

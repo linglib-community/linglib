@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Feature.Case.Spatial
-public import Linglib.Syntax.Alignment.Basic
+public import Linglib.Syntax.Alignment.Role
 public import Mathlib.Data.Finset.Option
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Sigma
@@ -31,11 +31,6 @@ and the predicative possessor and the passive agent belong to particular constru
 * `Case.functions`: the functions a case value is named for.
 * `Locative.ofFunction`: the locative of a spatial function.
 
-## Main results
-
-* `Case.isMarker_roles_functions`: the four core case values are named for roles that satisfy
-  the definitions of their markers.
-
 ## Implementation notes
 
 The recipient is the role `R`: the recipient of a transfer verb, together with whatever is coded
@@ -50,11 +45,11 @@ A function with no name of its own has the name of its case value, as `essive` d
 of the peripheral cases are close enough to semantic roles for this.
 
 `Case.functions` gives only the positive half of a name. A case called nominative must also leave
-P unmarked, which is a fact about the other cases of its language. See
-`Alignment.IsNominativeMarker`. The allative and the ablative are named for the goal and the
-source with no configuration, and also for the goal and the source of the exterior, as in the
-Uralic series. A language file states which of these its case has. The oblique is named for no
-function.
+P unmarked, which is a fact about the other cases of its language, and
+`Case.isMarker_roles_functions` compares the two. The allative and the ablative are named for the
+goal and the source with no configuration, and also for the goal and the source of the exterior, as
+in the Uralic series. A language file states which of these its case has. The oblique is named for
+no function.
 
 ## References
 
@@ -64,7 +59,6 @@ function.
 * [creissels-2009]
 * [haspelmath-2010]
 * [haspelmath-2011]
-* [haspelmath-2022]
 -/
 
 @[expose] public section
@@ -214,15 +208,5 @@ theorem mode?_eq_of_mem_functions (c : Case) : ∀ f ∈ c.functions, f.mode? = 
 /-- A value is named for functions of its type. -/
 theorem kind_eq_of_mem_functions (c : Case) : ∀ f ∈ c.functions, f.kind = c.kind := by
   cases c <;> simp [functions, Function.kind, kind, dirOf, configurationOf]
-
-open Alignment in
-/-- The four core values are named for roles that meet [haspelmath-2022]'s definitions of the
-nominative, accusative, ergative and absolutive markers. -/
-theorem isMarker_roles_functions :
-    IsNominativeMarker (Function.roles nom.functions) ∧
-      IsAccusativeMarker (Function.roles acc.functions) ∧
-      IsErgativeMarker (Function.roles erg.functions) ∧
-      IsAbsolutiveMarker (Function.roles abs.functions) := by
-  simp [IsNominativeMarker, IsAccusativeMarker, IsErgativeMarker, IsAbsolutiveMarker, functions]
 
 end Case

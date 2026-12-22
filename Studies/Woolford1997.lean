@@ -4,7 +4,7 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Feature.Case.Alignment
 public import Linglib.Syntax.Obligatoriness
 public import Linglib.Syntax.Feature.Number.Basic
 public import Linglib.Syntax.Feature.Person.Defs
