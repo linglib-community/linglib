@@ -107,7 +107,9 @@ questions in order. The first yes decides.
    A claim nothing refers to yet is written out where it is used, in
    mathlib's own terms, and needs no file.
 2. **Is it a type that descriptions are written in**, such as a
-   category, a feature or an order? `Syntax/<Object>/`.
+   category, a feature or an order? `Syntax/<Object>/`, or
+   `Syntax/Feature/<Name>/` for person, number, gender and case.
+   `Linglib/Syntax/Feature/README.md` says what counts as a feature.
 3. **Is it a structure any framework could build on**, such as a tree,
    a spine or a graph? `Syntax/<Structure>/`.
 4. **Is it theory stated only on those shared types?** It lives with
