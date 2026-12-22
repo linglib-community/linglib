@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Minimal
 public import Linglib.Syntax.Feature.Person.Category
+public import Mathlib.Order.Minimal
 
 /-!
 # Configurations of a referent
@@ -402,8 +402,11 @@ theorem exists_le_ofFinset_eq {y : Configuration} (hle : y ≤ ofFinset h u) :
 /-- A set of individuals is minimal among those whose configuration lies in a region exactly
 when its configuration is minimal in the region. -/
 theorem minimal_ofFinset_iff {P : Configuration → Prop} :
-    Minimal (fun v ↦ P (ofFinset h v)) u ↔ Minimal P (ofFinset h u) :=
-  minimal_comp_iff_of_strictMono (ofFinset_strictMono h) fun _ _ ↦ exists_le_ofFinset_eq hh
+    Minimal (fun v ↦ P (ofFinset h v)) u ↔ Minimal P (ofFinset h u) := by
+  refine ⟨fun hu ↦ ⟨hu.1, fun y hy hyu ↦ ?_⟩, fun hu ↦ MinimalFor.minimal_of_strictMonoOn
+    ((ofFinset_strictMono h).strictMonoOn _) ⟨hu.1, fun _ hv ↦ hu.2 hv⟩⟩
+  obtain ⟨v, hvu, rfl⟩ := exists_le_ofFinset_eq hh hyu
+  exact ofFinset_mono h (hu.2 hy hvu)
 
 end Injective
 

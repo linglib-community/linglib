@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Order.Grade
-public import Linglib.Core.Order.Minimal
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Syntax.Feature.Number.Bivalent
 
@@ -155,8 +154,11 @@ variable [GradeMinOrder ℕ D]
 
 omit [OrderBot D] in
 theorem atomize_grade_preimage (S : Set ℕ) :
-    atomize (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' atomize S :=
-  Set.ext fun _ ↦ minimal_comp_iff_of_strictMono grade_strictMono fun _ _ ↦ exists_le_grade_eq
+    atomize (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' atomize S := by
+  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1, fun k hk hkx ↦ ?_⟩, fun h ↦
+    MinimalFor.minimal_of_strictMonoOn (grade_strictMono.strictMonoOn _) ⟨h.1, fun _ hy ↦ h.2 hy⟩⟩
+  obtain ⟨y, hyx, rfl⟩ := exists_le_grade_eq hkx
+  exact grade_mono (h.2 hk hyx)
 
 /-- The region a valued feature selects from the individuals of the grades `S` is that of the
 grades it selects from `S`. -/

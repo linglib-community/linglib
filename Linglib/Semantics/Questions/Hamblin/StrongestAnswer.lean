@@ -31,7 +31,7 @@ worlds with a family of its lower sets containing the principal ones. See
   it the weaker condition that every true answer is entailed by a minimal true one, and relate the
   pair to a least and to minimal closest worlds in ordering semantics:
   `Consequence.entails_singleton_iff_ofLowerSets_theories_le` exchanges answers and worlds, and
-  `IsLeast.minimalFor` gives the implication on either side.
+  `IsLeast.minimal` gives the implication on either side.
 
 ## References
 
