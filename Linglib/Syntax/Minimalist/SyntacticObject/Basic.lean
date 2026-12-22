@@ -53,9 +53,6 @@ namespace SyntacticObject
 /-- A leaf, the object of one item. -/
 abbrev leaf (a : α) : SyntacticObject α := FreeCommMagma.of a
 
-theorem leaf_injective : Function.Injective (leaf : α → SyntacticObject α) :=
-  FreeCommMagma.of_injective
-
 instance : Coe α (SyntacticObject α) := ⟨leaf⟩
 
 instance : Singleton (SyntacticObject α) (SyntacticObject α) := ⟨id⟩

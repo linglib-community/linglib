@@ -126,21 +126,18 @@ theorem terms_le_terms (h : x ∈ y.terms) : x.terms ≤ y.terms := by
 
 private theorem eq_or_card_leaves_lt (h : x ∈ y.terms) :
     x = y ∨ x.leaves.card < y.leaves.card := by
-  have hxy := Multiset.card_le_card (terms_le_terms h)
   have hx := card_terms_add_one x
-  have hy := card_terms_add_one y
-  refine or_iff_not_imp_right.2 fun hlt ↦ ?_
-  have : x.terms = y.terms := Multiset.eq_of_le_of_card_le (terms_le_terms h) (by omega)
   induction y using FreeCommMagma.inductionOn with
-  | of a => simpa using h
+  | of a => exact .inl (by simpa using h)
   | mul l r _ _ =>
     rw [terms_mul, Multiset.mem_cons, Multiset.mem_add] at h
-    rcases h with h | h | h
-    · exact h
-    all_goals
-      have := Multiset.card_le_card (terms_le_terms h)
-      simp only [terms_mul, Multiset.card_cons, Multiset.card_add] at *
-      omega
+    refine h.imp_right fun h ↦ ?_
+    have := card_leaves_pos l
+    have := card_leaves_pos r
+    have := card_terms_add_one l
+    have := card_terms_add_one r
+    rw [leaves_mul, Multiset.card_add]
+    rcases h with h | h <;> have := Multiset.card_le_card (terms_le_terms h) <;> omega
 
 /-- `x ≤ y` when `x` is a term of `y`. -/
 instance : PartialOrder (SyntacticObject α) where

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.FreeMonoid.FreeSemigroup
 public import Linglib.Core.Data.RoseTree.Get
 public import Linglib.Syntax.Minimalist.SyntacticObject.Term
 public import Linglib.Syntax.Tree.Basic
@@ -17,8 +17,8 @@ A planar syntactic object is a syntactic object with an order on the daughters o
 Marcolli, Chomsky and Berwick define the planar syntactic objects as the free nonassociative
 magma on the same leaves, and here `PlanarSyntacticObject α` is the free magma on `α`. Three maps
 go out of it. Forgetting the order is a homomorphism onto the syntactic objects, the yield is a
-homomorphism to strings that takes Merge to concatenation, and the constituency tree has the
-items as its terminals and an unlabelled binary node for each Merge.
+homomorphism to nonempty strings that takes Merge to concatenation, and the constituency tree has
+the items as its terminals and an unlabelled binary node for each Merge.
 
 Where there is an item, no homomorphism goes back from syntactic objects to planar ones. A
 linearization, which chooses a planar form of each syntactic object, can make the string of a Merge
@@ -79,9 +79,6 @@ instance : Singleton (PlanarSyntacticObject α) (PlanarSyntacticObject α) := �
 
 instance : Insert (PlanarSyntacticObject α) (PlanarSyntacticObject α) := ⟨(· * ·)⟩
 
-@[simp] theorem singleton_def (p : PlanarSyntacticObject α) : ({p} : PlanarSyntacticObject α) = p :=
-  rfl
-
 @[simp] theorem insert_def (l r : PlanarSyntacticObject α) :
     (insert l r : PlanarSyntacticObject α) = l * r := rfl
 
@@ -119,24 +116,25 @@ theorem isEmpty_mulHom [Nonempty α] : IsEmpty (SyntacticObject α →ₙ* Plana
 
 /-! ### The yield -/
 
-/-- The items of a planar object, left to right: the homomorphism that takes an item to itself and
-Merge to concatenation. -/
-def yield : PlanarSyntacticObject α →ₙ* FreeMonoid α := FreeMagma.lift FreeMonoid.of
-
-@[simp] theorem yield_of (a : α) : yield (FreeMagma.of a) = FreeMonoid.of a := rfl
+/-- The items of a planar object, left to right: the homomorphism to nonempty strings that takes an
+item to itself and Merge to concatenation. -/
+abbrev yield : PlanarSyntacticObject α →ₙ* FreeSemigroup α := FreeMagma.toFreeSemigroup
 
 /-- The items of the yield, without their order, are the leaves of the syntactic object. -/
 theorem coe_toList_yield (p : PlanarSyntacticObject α) :
-    ((yield p).toList : Multiset α) = p.toSyntacticObject.leaves := by
+    ((yield p).toFreeMonoid.toList : Multiset α) = p.toSyntacticObject.leaves := by
   induction p using FreeMagma.recOnMul with
   | ih1 a => rfl
   | ih2 l r hl hr =>
-    rw [map_mul, FreeMonoid.toList_mul, ← Multiset.coe_add, hl, hr, toSyntacticObject_mul,
+    rw [map_mul, map_mul, FreeMonoid.toList_mul, ← Multiset.coe_add, hl, hr, toSyntacticObject_mul,
       SyntacticObject.leaves_mul]
 
-theorem length_toList_yield (p : PlanarSyntacticObject α) :
-    (yield p).toList.length = p.toSyntacticObject.leaves.card := by
-  rw [← coe_toList_yield, Multiset.coe_card]
+theorem length_eq_card_leaves (p : PlanarSyntacticObject α) :
+    p.length = p.toSyntacticObject.leaves.card := by
+  induction p using FreeMagma.recOnMul with
+  | ih1 a => rfl
+  | ih2 l r hl hr =>
+    rw [toSyntacticObject_mul, SyntacticObject.leaves_mul, Multiset.card_add, ← hl, ← hr]; rfl
 
 /-- Some linearization has strings that concatenate under Merge exactly when there is at most one
 item. -/
@@ -147,17 +145,19 @@ theorem exists_yield_mul_iff :
   constructor
   · rintro ⟨σ, hσ, h⟩
     refine ⟨fun a b ↦ ?_⟩
-    have hleaf (c : α) : yield (σ (FreeCommMagma.of c)) = FreeMonoid.of c := by
+    have hleaf (c : α) : yield (σ (FreeCommMagma.of c)) = FreeSemigroup.of c := by
       have := coe_toList_yield (σ (FreeCommMagma.of c))
       rw [hσ, SyntacticObject.leaves_of, Multiset.coe_eq_singleton] at this
-      exact FreeMonoid.ext this
+      exact FreeSemigroup.toFreeMonoid_injective (FreeMonoid.ext this)
     have hab := h (.of a) (.of b)
     rw [mul_comm, h, hleaf, hleaf] at hab
-    exact (List.cons.inj (congrArg FreeMonoid.toList hab)).1.symm
+    exact (congrArg FreeSemigroup.head hab).symm
   · intro _
     refine ⟨Function.surjInv toSyntacticObject_surjective, Function.surjInv_eq _, fun x y ↦ ?_⟩
-    refine FreeMonoid.ext (List.ext_getElem ?_ fun _ _ _ ↦ Subsingleton.elim _ _)
-    simp [length_toList_yield, Function.surjInv_eq]
+    refine FreeSemigroup.ext (Subsingleton.elim _ _)
+      (List.ext_getElem ?_ fun _ _ _ ↦ Subsingleton.elim _ _)
+    refine Nat.succ_injective (show FreeSemigroup.length _ = FreeSemigroup.length _ from ?_)
+    simp [FreeSemigroup.length_mul, length_eq_card_leaves, Function.surjInv_eq]
 
 /-! ### The constituency tree -/
 
@@ -190,7 +190,7 @@ theorem toTree_injective : Function.Injective (toTree : PlanarSyntacticObject α
 
 /-- The words of the tree, in order, are the yield. -/
 @[simp] theorem yield_toTree (p : PlanarSyntacticObject α) :
-    p.toTree.yield = (yield p).toList := by
+    p.toTree.yield = (yield p).toFreeMonoid.toList := by
   induction p using FreeMagma.recOnMul with
   | ih1 a => rfl
   | ih2 l r hl hr => simp [hl, hr]
