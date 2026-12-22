@@ -87,13 +87,10 @@ theorem cells_image_cases_ma : _root_.Case.cells (ma.cases.image Case.label) =
 /-- The A infinitive ends in -dA after a long vowel or a diphthong, -tA after `s`, the stem's
 final consonant with -A after `l`, `n` or `r`, and -A otherwise. -/
 def aEnding (w : List Segment) : List Segment :=
-  match w.reverse with
-  | x :: y :: _ =>
-    if x.IsVowel ∧ y.IsVowel then [d, A]
-    else if x = s then [t, A]
-    else if x = l ∨ x = n ∨ x = r then [x, A]
-    else [A]
-  | _ => [A]
+  if EndsInLongVowel w ∨ EndsInDiphthong w then [d, A]
+  else match w.getLast? with
+    | some x => if x = s then [t, A] else if x = l ∨ x = n ∨ x = r then [x, A] else [A]
+    | none => [A]
 
 /-- The stem of the E infinitive is the infinitive stem with its final -e changed to -i, as in
 *luki-e-* 'read' from *luke-a* (§22.3.1). -/
