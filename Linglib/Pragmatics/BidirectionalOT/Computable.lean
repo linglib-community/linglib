@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Pragmatics.BidirectionalOT.Basic
-public import Linglib.Core.Dynamics.FixedPoints
 
 /-!
 # Strong and weak bidirection on finite generators
@@ -88,22 +87,38 @@ def superoptimalAux (S : Finset (F × M)) : ℕ → Finset (F × M)
     if undominatedFinset pairs P (undominatedFinset pairs P S) = S then S
     else superoptimalAux (undominatedFinset pairs P (undominatedFinset pairs P S)) n
 
-private theorem superoptimalAux_spec (S : Finset (F × M)) (n : ℕ) :
-    ∃ k ≤ n, superoptimalAux pairs P S n =
-        (undominatedFinset pairs P ∘ undominatedFinset pairs P)^[k] S ∧
-      (IsFixedPt (undominatedFinset pairs P ∘ undominatedFinset pairs P)
-          (superoptimalAux pairs P S n) ∨
-        k = n) := by
+variable {pairs P} in
+/-- The iteration ends at a fixed set when started, with as many steps as elements, from a set the
+step shrinks. -/
+private theorem superoptimalAux_fixed {n : ℕ}
+    (hS : undominatedFinset pairs P (undominatedFinset pairs P S) ⊆ S) (hn : S.card ≤ n) :
+    undominatedFinset pairs P (undominatedFinset pairs P (superoptimalAux pairs P S n)) =
+      superoptimalAux pairs P S n := by
   induction n generalizing S with
-  | zero => exact ⟨0, le_rfl, rfl, .inr rfl⟩
+  | zero =>
+    obtain rfl := Finset.card_eq_zero.1 (Nat.le_zero.1 hn)
+    exact Finset.subset_empty.1 hS
   | succ n ih =>
-    by_cases h : undominatedFinset pairs P (undominatedFinset pairs P S) = S
-    · exact ⟨0, Nat.zero_le _, by simp [superoptimalAux, h],
-        .inl (by simp [superoptimalAux, h, IsFixedPt])⟩
-    · obtain ⟨k, hk, hT, hfix⟩ := ih (undominatedFinset pairs P (undominatedFinset pairs P S))
-      refine ⟨k + 1, by omega, ?_, ?_⟩
-      · rw [iterate_succ_apply, comp_apply, ← hT]; simp [superoptimalAux, h]
-      · simpa [superoptimalAux, h] using hfix.imp_right fun hk ↦ by omega
+    rw [superoptimalAux]
+    split_ifs with h
+    · exact h
+    · refine ih (undominatedFinset_antitone pairs P (undominatedFinset_antitone pairs P hS)) ?_
+      have := Finset.card_lt_card (hS.ssubset_of_ne h)
+      omega
+
+variable {pairs P} in
+/-- The iteration stays above the super-optimal pairs. -/
+private theorem superoptimalSet_subset_superoptimalAux (h : superoptimalSet ↑pairs P ⊆ ↑S)
+    (n : ℕ) : superoptimalSet ↑pairs P ⊆ ↑(superoptimalAux pairs P S n) := by
+  induction n generalizing S with
+  | zero => exact h
+  | succ n ih =>
+    rw [superoptimalAux]
+    split_ifs
+    · exact h
+    · refine ih ?_
+      simpa [superoptimalSet] using (undominatedSq P.any ↑pairs).map_gfp.symm.le.trans
+        ((undominatedSq P.any ↑pairs).monotone h)
 
 /-- The super-optimal pairs, computably: the squared blocking step iterated from `pairs` until
 fixed, which happens within `pairs.card` steps. Equality with a literal `Finset` is closed by
@@ -111,36 +126,10 @@ fixed, which happens within `pairs.card` steps. Equality with a literal `Finset`
 def superoptimal : Finset (F × M) := superoptimalAux pairs P pairs pairs.card
 
 theorem coe_superoptimal : (↑(superoptimal pairs P) : Set (F × M)) = superoptimalSet ↑pairs P := by
-  have hcoe : ∀ n,
-      (↑((undominatedFinset pairs P ∘ undominatedFinset pairs P)^[n] pairs) : Set (F × M)) =
-        (undominatedSq P.any ↑pairs)^[n] ↑pairs := fun n ↦ by
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [iterate_succ_apply', iterate_succ_apply', ← ih]; simp
-  have hle : ∀ n,
-      (undominatedSq P.any ↑pairs).gfp ≤ (undominatedSq P.any ↑pairs)^[n] ↑pairs := fun n ↦ by
-    induction n with
-    | zero => exact superoptimalSet_subset _ _
-    | succ n ih =>
-      rw [iterate_succ_apply']
-      exact (undominatedSq P.any ↑pairs).map_gfp.symm.le.trans
-        ((undominatedSq P.any ↑pairs).monotone ih)
-  obtain ⟨k, -, hT, hfix⟩ := superoptimalAux_spec pairs P pairs pairs.card
-  have hfix : IsFixedPt (undominatedFinset pairs P ∘ undominatedFinset pairs P)
-      (superoptimal pairs P) :=
-    hfix.elim id fun hk ↦ by
-      rw [superoptimal, hT, hk]
-      exact isFixedPt_iterate_of_forall_lt (φ := Finset.card)
-        (s := {T | (undominatedFinset pairs P ∘ undominatedFinset pairs P) T ⊆ T})
-        (fun _ hT ↦ (undominatedFinset_antitone pairs P).comp
-          (undominatedFinset_antitone pairs P) hT)
-        (fun _ hT hfix ↦ Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨hT, hfix⟩))
-        (undominatedFinset_subset pairs P (S := undominatedFinset pairs P pairs)) le_rfl
-  have hΦ : undominatedSq P.any ↑pairs ↑(superoptimal pairs P) = ↑(superoptimal pairs P) := by
-    simpa using congrArg (fun s : Finset (F × M) ↦ (↑s : Set (F × M))) hfix.eq
-  refine le_antisymm (le_gfp _ hΦ.ge) ?_
-  rw [superoptimal, hT, hcoe]
-  exact hle k
+  have hfix := superoptimalAux_fixed (undominatedFinset_subset pairs P) (le_refl pairs.card)
+  refine le_antisymm (le_gfp _ (le_of_eq ?_))
+    (superoptimalSet_subset_superoptimalAux (superoptimalSet_subset _ _) _)
+  simpa [superoptimal] using congrArg (fun s : Finset (F × M) ↦ (↑s : Set (F × M))) hfix.symm
 
 theorem superoptimal_subset : superoptimal pairs P ⊆ pairs := by
   rw [← Finset.coe_subset, coe_superoptimal]

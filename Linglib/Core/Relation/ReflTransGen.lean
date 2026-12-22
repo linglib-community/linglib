@@ -1,24 +1,22 @@
 module
 
-public import Linglib.Core.Dynamics.FixedPoints
-public import Mathlib.Logic.Relation
-public import Mathlib.Logic.Relator
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Logic.Relation
 public import Mathlib.Order.Cover
-public import Mathlib.Order.Preorder.Finite
+public import Mathlib.Order.Monotone.Basic
 
 /-!
-# Reachability along a relation
+# Decidable reachability along a relation
 
-This file supplements `Mathlib/Logic/Relation.lean` with facts about the reflexive transitive
-closure `Relation.ReflTransGen r` and the transitive closure `Relation.TransGen r` of a relation
-`r`, read as reachability along `r`.
+On a finite type with `r` decidable, the reflexive transitive closure `Relation.ReflTransGen r` and
+the transitive closure `Relation.TransGen r` are decidable. The set of points reached from `a` is
+computed by closing `{a}` under the successors of its members until it stops growing. Mathlib has
+the analogue for finite simple graphs, `SimpleGraph.Reachable`, not for an arbitrary relation.
 
-On a finite type with `r` decidable, both closures are decidable: the set of points reached from
-`a` is computed by closing `{a}` under the successors of its members until it stops growing.
-Mathlib has the analogue for finite simple graphs, `SimpleGraph.Reachable`, not for an arbitrary
-relation.
+A relation is *acyclic* when its transitive closure is irreflexive. On a finite type an acyclic
+relation is well founded, so its well-foundedness can be decided.
 
 ## Main definitions
 
@@ -29,14 +27,10 @@ relation.
 ## Main results
 
 * `Relation.ReflTransGen.mem_reach_iff`: `reach` is the set of points reached.
-* `Relation.ReflTransGen.exists_boundary`: a path from inside a set to outside it has a step
-  that leaves the set.
-* `Relation.TransGen.exists_seq`: a path in one or more steps as a finite sequence.
-* `Finite.wellFounded_of_irrefl_transGen`: on a finite type, an acyclic relation is well
-  founded.
-* `Relation.not_transGen_self_of_forall_lt`: a relation that lowers a rank is acyclic.
 * `Relation.reflTransGen_iff_reachIn`: along a relation that lowers a natural-number rank,
   reachability is reachability within the rank of the source.
+* `Finite.wellFounded_of_irrefl_transGen`: on a finite type, an acyclic relation is well
+  founded.
 
 ## Implementation notes
 
@@ -59,33 +53,13 @@ theorem Finite.wellFounded_of_irrefl_transGen [Finite α] (h : ∀ a, ¬ Relatio
 
 namespace Relation
 
-theorem ReflTransGen.rank_le {β : Type*} [Preorder β] {rank : α → β}
-    (hrank : ∀ a b, r a b → rank b < rank a) (hab : ReflTransGen r a b) : rank b ≤ rank a := by
-  induction hab with
-  | refl => exact le_rfl
-  | tail _ hr ih => exact (hrank _ _ hr).le.trans ih
-
-/-- A relation along which a rank strictly decreases has irreflexive transitive closure. -/
-theorem not_transGen_self_of_forall_lt {β : Type*} [Preorder β] {rank : α → β}
-    (hrank : ∀ a b, r a b → rank b < rank a) (a : α) : ¬ TransGen r a a := fun ha ↦
-  lt_irrefl _ (transGen_minimal (r' := (· > ·) on rank) hrank a a ha)
-
-theorem not_transGen_lt [Preorder α] (a : α) : ¬ TransGen (· < ·) a a :=
-  not_transGen_self_of_forall_lt (β := αᵒᵈ) (rank := OrderDual.toDual) (fun _ _ h ↦ h) a
+theorem not_transGen_lt [Preorder α] (a : α) : ¬ TransGen (· < ·) a a := by
+  simp [transGen_eq_self]
 
 theorem not_transGen_covBy [Preorder α] (a : α) : ¬ TransGen (· ⋖ ·) a a :=
-  not_transGen_self_of_forall_lt (β := αᵒᵈ) (rank := OrderDual.toDual) (fun _ _ h ↦ h.lt) a
+  fun h ↦ lt_irrefl a (transGen_minimal (r' := (· < ·)) (fun _ _ ↦ CovBy.lt) a a h)
 
-/-- A path in one or more steps is a finite sequence of points, each related to the next. -/
-theorem TransGen.exists_seq (h : TransGen r a b) :
-    ∃ (n : ℕ) (u : ℕ → α), 0 < n ∧ u 0 = a ∧ u n = b ∧ ∀ k < n, r (u k) (u (k + 1)) := by
-  induction h using TransGen.head_induction_on with
-  | @single a h => exact ⟨1, fun k ↦ k.casesOn a fun _ ↦ b, by simp, rfl, rfl, by simpa using h⟩
-  | @head a c h _ ih =>
-    obtain ⟨n, u, -, rfl, hb, hu⟩ := ih
-    refine ⟨n + 1, fun k ↦ k.casesOn a u, by simp, rfl, hb, ?_⟩
-    rintro (_ | k) hk
-    exacts [h, hu k (by omega)]
+/-! ### Decidability -/
 
 instance [DecidableEq α] [DecidableRel r] : DecidableRel (ReflGen r) := fun _ _ ↦
   decidable_of_iff' _ (reflGen_iff ..)
@@ -95,50 +69,6 @@ instance {β γ : Type*} [Fintype β] {s : α → β → Prop} {t : β → γ �
   inferInstanceAs (Decidable (∃ _, _ ∧ _))
 
 namespace ReflTransGen
-
-/-! ### Closure facts -/
-
-/-- Over a left-unique relation, positions reaching a common target are comparable, dually to
-`Relation.ReflTransGen.total_of_right_unique`. -/
-theorem total_of_left_unique (U : Relator.LeftUnique r) (ac : ReflTransGen r a c)
-    (bc : ReflTransGen r b c) : ReflTransGen r a b ∨ ReflTransGen r b a :=
-  (total_of_right_unique (show Relator.RightUnique (Function.swap r) from fun _ _ _ h h' ↦ U h h')
-    (reflTransGen_swap.2 ac) (reflTransGen_swap.2 bc)).symm.imp
-    reflTransGen_swap.1 reflTransGen_swap.1
-
-/-- On a finite carrier, if the relation is acyclic and every element other than `a` has a
-predecessor, then `a` reaches everything. -/
-theorem of_forall_exists [Finite α] (hirr : ∀ v, ¬ TransGen r v v) (h : ∀ v, v ≠ a → ∃ u, r u v)
-    (v : α) : ReflTransGen r a v :=
-  (Finite.wellFounded_of_irrefl_transGen hirr).induction v fun v ih ↦ by
-    by_cases hv : v = a
-    · exact hv ▸ .refl
-    · obtain ⟨u, hu⟩ := h v hv
-      exact (ih u hu).tail hu
-
-/-- The closure of an acyclic relation is antisymmetric: two converse paths would close a cycle. -/
-theorem antisymm (hirr : ∀ v, ¬ TransGen r v v) (hab : ReflTransGen r a b)
-    (hba : ReflTransGen r b a) : a = b := by
-  rcases reflTransGen_iff_eq_or_transGen.1 hab with rfl | hab'
-  · rfl
-  rcases reflTransGen_iff_eq_or_transGen.1 hba with rfl | hba'
-  · rfl
-  exact absurd (hab'.trans hba') (hirr a)
-
-/-- A reflexive-transitive path from inside `S` to outside it crosses the boundary at a single
-step, the source reaching the exit and the entry reaching the target. This is the
-`Relation.ReflTransGen` analogue of `SimpleGraph.Walk.exists_boundary_dart`. -/
-theorem exists_boundary {S : Set α} (h : ReflTransGen r a b) (ha : a ∈ S) (hb : b ∉ S) :
-    ∃ c d, r c d ∧ c ∈ S ∧ d ∉ S ∧ ReflTransGen r a c ∧ ReflTransGen r d b := by
-  induction h with
-  | refl => exact absurd ha hb
-  | @tail c d hac hcd ih =>
-    by_cases hc : c ∈ S
-    · exact ⟨c, d, hcd, hc, hb, hac, .refl⟩
-    · obtain ⟨p, q, hpq, hpS, hqS, hap, hqc⟩ := ih hc
-      exact ⟨p, q, hpq, hpS, hqS, hap, hqc.tail hcd⟩
-
-/-! ### Decidability -/
 
 section Reach
 
@@ -168,22 +98,31 @@ theorem of_mem_iterate_closeStep :
 theorem mem_reach_iff (hs : ∀ x, step x ⊆ s) :
     b ∈ reach step s a ↔ ReflTransGen (fun x y ↦ y ∈ step x) a b := by
   refine ⟨of_mem_iterate_closeStep _, fun h ↦ ?_⟩
-  have hmaps : Set.MapsTo (closeStep step) {T | T ⊆ insert a s} {T | T ⊆ insert a s} :=
-    fun T hT ↦ Finset.union_subset hT <| Finset.biUnion_subset.2 fun x _ ↦
-      (hs x).trans (Finset.subset_insert _ _)
-  have hfix : IsFixedPt (closeStep step) (reach step s a) :=
-    isFixedPt_iterate_of_forall_lt (φ := fun T ↦ (insert a s).card - T.card) hmaps
-      (fun T hT hfix ↦ by
-        have h₁ : T.card < (closeStep step T).card :=
-          Finset.card_lt_card (Finset.subset_union_left.ssubset_of_ne (Ne.symm hfix))
-        have h₂ := Finset.card_le_card (hmaps hT)
-        change _ - (closeStep step T).card < _ - T.card
-        omega)
-      (Finset.singleton_subset_iff.2 (Finset.mem_insert_self _ _)) (Nat.sub_le _ _)
+  have hsub (n : ℕ) : (closeStep step)^[n] {a} ⊆ (closeStep step)^[n + 1] {a} := by
+    rw [iterate_succ_apply']; exact Finset.subset_union_left
+  have hle (n : ℕ) : (closeStep step)^[n] {a} ⊆ insert a s := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [iterate_succ_apply']
+      exact Finset.union_subset ih <| Finset.biUnion_subset.2 fun x _ ↦
+        (hs x).trans (Finset.subset_insert _ _)
+  have heq (n : ℕ) (h : ((closeStep step)^[n] {a}).card = ((closeStep step)^[n + 1] {a}).card) :
+      (closeStep step)^[n] {a} = (closeStep step)^[n + 1] {a} :=
+    Finset.eq_of_subset_of_card_le (hsub n) h.ge
+  have hfix : closeStep step (reach step s a) = reach step s a := by
+    rw [reach, ← iterate_succ_apply' (closeStep step)]
+    exact (heq _ (Nat.stabilises_of_monotone
+      (monotone_nat_of_le_succ fun n ↦ Finset.card_le_card (hsub n))
+      (fun n ↦ Finset.card_le_card (hle n))
+      (fun n h ↦ congrArg Finset.card <| by
+        rw [iterate_succ_apply' _ (n + 1), ← heq n h, ← iterate_succ_apply' (closeStep step)]
+        exact heq n h)
+      (Nat.le_succ _)).symm).symm
   induction h with
   | refl => exact mem_iterate_closeStep_self _
   | tail _ hcb ih =>
-    rw [← hfix.eq]
+    rw [← hfix]
     exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨_, ih, hcb⟩)
 
 end Reach

@@ -170,9 +170,13 @@ private theorem divergence_solve_intervene (hb : b ≠ M.solve u c) :
     divergence M u (M[c ← b].solve u) = WellFounded.rank M.graph.Adj c := by
   refine le_antisymm (divergence_le (by rwa [solve_intervene_singleton_self]))
     (le_iInf₂ fun v hv ↦ ?_)
-  refine WithTop.coe_le_coe.2 (ReflTransGen.rank_le (rank := WellFounded.rank M.graph.Adj)
-    (fun _ _ ↦ WellFounded.rank_lt_of_rel) (by_contra fun h ↦ hv ?_ : ReflTransGen _ c v).swap)
-  exact solve_intervene_singleton_of_not_reflTransGen h b
+  have h : ReflTransGen M.graph.Adj c v :=
+    by_contra fun h ↦ hv (solve_intervene_singleton_of_not_reflTransGen h b)
+  refine WithTop.coe_le_coe.2 ?_
+  clear hv
+  induction h with
+  | refl => exact le_rfl
+  | tail _ h ih => exact ih.trans (WellFounded.rank_lt_of_rel h).le
 
 private theorem violations_solve_intervene (hb : b ≠ M.solve u c) :
     violations M u (M[c ← b].solve u) = {c} := by
