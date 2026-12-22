@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Alignment.Basic
-public import Linglib.Syntax.Feature.Case.Dependent
-public import Linglib.Syntax.Feature.Case.Function
+public import Linglib.Syntax.Case.Dependent
+public import Linglib.Syntax.Case.Function
 
 /-!
 # Case and alignment

@@ -179,7 +179,7 @@ import Linglib.Syntax.Anaphora.Basic
 import Linglib.Syntax.Binding.Basic
 import Linglib.Syntax.CCG.Cat
 import Linglib.Syntax.CCG.Derivation
-import Linglib.Syntax.Feature.Case.Alignment
+import Linglib.Syntax.Case.Alignment
 import Linglib.Syntax.Category.Adjective.Basic
 import Linglib.Syntax.Category.Adposition.Basic
 import Linglib.Syntax.Category.Auxiliary.Basic

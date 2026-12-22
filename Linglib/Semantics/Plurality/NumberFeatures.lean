@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Number.Bivalent
+public import Linglib.Syntax.Number.Bivalent
 public import Linglib.Semantics.Plurality.Number
 
 /-!

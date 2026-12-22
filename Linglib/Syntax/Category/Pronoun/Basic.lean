@@ -10,10 +10,10 @@ public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Feature.Agreement
-public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Agreement.Features
+public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # Pronouns

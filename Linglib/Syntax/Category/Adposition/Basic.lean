@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Case.Function
+public import Linglib.Syntax.Case.Function
 public import Linglib.Morphology.Morph.Basic
 public import Mathlib.Data.Finset.Image
 

@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.Finset.Image
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
-public import Linglib.Syntax.Feature.Number.Basic
+public import Linglib.Syntax.Number.Basic
 public import Linglib.Semantics.Quantifier.Symbol
 
 /-!

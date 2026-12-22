@@ -4,7 +4,7 @@ public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Tactic.IntervalCases
 public import Linglib.Semantics.Plurality.NumberFeatures
-public import Linglib.Syntax.Feature.Number.System
+public import Linglib.Syntax.Number.System
 public import Mathlib.Order.Concept
 public import Linglib.Semantics.Presupposition.PhiFeatures
 public import Studies.Corbett2000

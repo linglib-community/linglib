@@ -7,7 +7,7 @@ module
 
 public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Linglib.Syntax.Category.Pronoun.Personal
-public import Linglib.Syntax.Feature.Person.Configuration
+public import Linglib.Syntax.Person.Configuration
 
 /-!
 # The referential categories of a pronoun

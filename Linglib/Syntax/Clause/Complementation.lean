@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Clause.Basic
-public import Linglib.Syntax.Feature.Case.Basic
+public import Linglib.Syntax.Case.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Option

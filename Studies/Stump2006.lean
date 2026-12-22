@@ -7,7 +7,7 @@ public import Linglib.Morphology.Word.UD
 public import Linglib.Languages.Slavic.Czech.Nouns
 public import Linglib.Languages.Slavic.Russian.Case
 public import Linglib.Languages.Slavic.Russian.Gender
-public import Linglib.Syntax.Feature.Number.Basic
+public import Linglib.Syntax.Number.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Algebra.Order.Field.Rat

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Case.Assignment
+public import Linglib.Syntax.Case.Assignment
 
 /-!
 # Dependent case
@@ -17,7 +17,7 @@ low case, and whatever remains takes the elsewhere case. The two dependent rules
 configuration, so a domain that has both marks the two noun phrases of a transitive clause at once.
 
 Which of the dependent rules a domain has decides its alignment, which is the subject of
-`Syntax/Feature/Case/Alignment.lean`.
+`Syntax/Case/Alignment.lean`.
 
 ## Main definitions
 

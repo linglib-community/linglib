@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Feature.Case.Basic
+public import Linglib.Syntax.Case.Basic
 public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 public import Linglib.Syntax.Category.Noun.Basic

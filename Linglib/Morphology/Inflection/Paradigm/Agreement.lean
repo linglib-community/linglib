@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Word.Agree
-public import Linglib.Syntax.Feature.Agreement
+public import Linglib.Syntax.Agreement.Features
 public import Linglib.Morphology.Exponence.Select
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Mathlib.Order.Comparable

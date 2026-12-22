@@ -5,7 +5,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Linglib.Languages.German.Verbs
 public import Linglib.Languages.Icelandic.Verbs
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
-public import Linglib.Syntax.Feature.Case.Assignment
+public import Linglib.Syntax.Case.Assignment
 public import Linglib.Data.Examples.ZaenenMalingThrainsson1985
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages

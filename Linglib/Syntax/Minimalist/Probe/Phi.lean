@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Agreement
+public import Linglib.Syntax.Agreement.Features
 public import Linglib.Syntax.Minimalist.Probe.Valuation
 
 /-!

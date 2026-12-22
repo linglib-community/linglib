@@ -7,7 +7,7 @@ public import Linglib.Languages.Romance.Italian.Pronouns
 public import Linglib.Languages.Romance.Spanish.Pronouns
 public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Leipzig
-public import Linglib.Syntax.Feature.Person.Participants
+public import Linglib.Syntax.Person.Participants
 public import Studies.BejarRezac2003
 
 /-!

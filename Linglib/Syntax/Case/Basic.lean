@@ -32,13 +32,11 @@ with the form of another case ([corbett-2008]), so a language file with paradigm
 separate its cases. The hierarchies the literature places on the values are each stated where they
 are used, as Blake's in `Studies/Blake1994.lean`.
 
-Case is a feature in the descriptive sense, a category of inflection with a set of values. The type
-does not claim that grammars have a primitive case feature, on which accounts differ. Structural
-case has been taken to be an unvalued tense feature of the noun phrase ([pesetsky-torrego-2007]),
-the cases of Russian to be the categories N, D, V and P ([pesetsky-2013]), and different cases to
-be different amounts of syntactic structure ([caha-2009]). Such an account can still use the values
-as labels. `CaseRule` serves the accounts on which a noun phrase bears the feature and a rule gives
-it a value.
+The values take no side on what a case is in a grammar, on which accounts differ. Structural case
+has been taken to be an unvalued tense feature of the noun phrase ([pesetsky-torrego-2007]), the
+cases of Russian to be the categories N, D, V and P ([pesetsky-2013]), and different cases to be
+different amounts of syntactic structure ([caha-2009]). Such an account can still use the values as
+labels. `CaseRule` serves the accounts on which case is a feature that a rule gives a value.
 
 Blake names the nominative, accusative, ergative, genitive and dative as grammatical cases;
 `Case.kind` adds the absolutive, the oblique, the partitive and the vocative to them.

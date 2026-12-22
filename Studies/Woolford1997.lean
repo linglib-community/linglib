@@ -4,10 +4,10 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Feature.Case.Alignment
+public import Linglib.Syntax.Case.Alignment
 public import Linglib.Syntax.Obligatoriness
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Data.Finset.Erase
 public import Mathlib.Data.Finset.Image

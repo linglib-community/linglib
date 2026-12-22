@@ -5,8 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Person.Participants
-public import Linglib.Syntax.Feature.Number.Basic
+public import Linglib.Syntax.Person.Participants
+public import Linglib.Syntax.Number.Basic
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod

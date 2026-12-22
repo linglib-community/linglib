@@ -8,9 +8,9 @@ module
 public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Category.Verb.Form
 public import Linglib.Syntax.Category.Verb.Tense
-public import Linglib.Syntax.Feature.Case.Basic
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # Token features

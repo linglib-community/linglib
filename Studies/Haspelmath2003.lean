@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Core.Order.OrdConnected
-public import Linglib.Syntax.Feature.Case.Function
+public import Linglib.Syntax.Case.Function
 public import Studies.Blake1994
 public import Linglib.Languages.Japanese.Case
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite

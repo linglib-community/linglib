@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Slot
+public import Linglib.Syntax.FeatureSlot
 
 /-!
 # Valuation

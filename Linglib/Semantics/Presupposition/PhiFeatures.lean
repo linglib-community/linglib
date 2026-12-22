@@ -4,9 +4,9 @@ public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Context.Participants
 public import Linglib.Semantics.Reference.Gender
 public import Linglib.Semantics.Plurality.NumberFeatures
-public import Linglib.Syntax.Feature.Person.Decomposition
-public import Linglib.Syntax.Feature.Person.Deixis
-public import Linglib.Syntax.Feature.Gender.Bivalent
+public import Linglib.Syntax.Person.Decomposition
+public import Linglib.Syntax.Person.Deixis
+public import Linglib.Syntax.Gender.Bivalent
 
 /-!
 # The domains of φ-features

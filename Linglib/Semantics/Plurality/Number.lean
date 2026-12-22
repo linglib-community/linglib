@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.Grade
 public import Linglib.Semantics.Mereology.Basic
-public import Linglib.Syntax.Feature.Number.Bivalent
+public import Linglib.Syntax.Number.Bivalent
 
 /-!
 # Number features as region operators

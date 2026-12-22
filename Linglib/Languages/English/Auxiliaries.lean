@@ -9,8 +9,8 @@ public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Features
 public import Linglib.Syntax.Agreement.Target
 public import Linglib.Syntax.Category.Auxiliary.Modal
-public import Linglib.Syntax.Feature.Number.Basic
-public import Linglib.Syntax.Feature.Person.Defs
+public import Linglib.Syntax.Number.Basic
+public import Linglib.Syntax.Person.Defs
 
 /-!
 # English auxiliaries
