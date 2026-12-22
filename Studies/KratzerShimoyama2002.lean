@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Linglib.Logic.Modal.FreeChoice
+public import Linglib.Logic.Modal.Basic
 public import Linglib.Languages.Japanese.Determiners
 public import Linglib.Data.Examples.KratzerShimoyama2002
 
@@ -23,8 +23,8 @@ that every member of `A` be true at some accessible world, follows from neither.
 implicature. A speaker who chose `A` over a narrower `S ⊂ A` had a reason: the claim over `A` is
 stronger, the claim over `S` is false, or the exhaustivity inference of the claim over `S`, which
 denies the claim over `A \ S`, is false. Under either modal what is said and these reasons give
-the distribution requirement. Under a negated possibility modal what is said gives every reason,
-so the reasons add nothing.
+the distribution requirement. Under a possibility modal over a nonempty `A` the converse holds.
+Under a negated possibility modal what is said gives every reason, so the reasons add nothing.
 
 A selective indeterminate carries an uninterpretable feature, which is checked against the
 nearest operator over it: *irgendein* carries `[∃]` and an in situ wh-phrase `[Q]`.
@@ -203,6 +203,11 @@ def distribution (R : SetRel W W) (A : Set (W → Prop)) (w : W) : Prop := ∀ p
 
 variable (R : SetRel W W)
 
+variable {R} in
+theorem possibly_iff {A : Set (W → Prop)} {w : W} : possibly R A w ↔ ∃ p ∈ A, ◇[R] p w := by
+  simp only [possibly, Diamond]
+  grind
+
 @[simp] theorem possibly_singleton (p : W → Prop) : possibly R {p} = ◇[R] p := by
   simp [possibly]
 
@@ -261,21 +266,20 @@ theorem reason_iff (hc : Monotone c) (hS : S ⊆ A) :
   simp only [Reason, hc hS, not_true_eq_false, and_false, false_or]
   exact imp_iff_not_or.symm
 
+/-- The implicature of a monotone claim is settled by the narrower sets that leave out one
+alternative. -/
+theorem implicature_iff (hc : Monotone c) :
+    implicature c A w ↔ ∀ p ∈ A, c (A \ {p}) w → c {p} w := by
+  refine ⟨fun h p hp ↦ ?_, fun h S hS ↦ (reason_iff hc hS.subset).2 fun hcS ↦ ?_⟩
+  · simpa [sdiff_sdiff_eq_self (Set.singleton_subset_iff.2 hp)] using
+      (reason_iff hc Set.sdiff_subset).1 (h _ (Set.sdiff_singleton_ssubset.2 hp))
+  · obtain ⟨p, hp, hpS⟩ := Set.exists_of_ssubset hS
+    have hpA : {p} ⊆ A \ S := Set.singleton_subset_iff.2 ⟨hp, hpS⟩
+    exact hc hpA w (h p hp (hc (Set.subset_sdiff_singleton hS.subset hpS) w hcS))
+
 theorem implicature_pair (hc : Monotone c) {p q : W → Prop} (h : p ≠ q) :
     implicature c {p, q} w ↔ (c {p} w ↔ c {q} w) := by
-  have hq : ({q} : Set (W → Prop)) ⊂ {p, q} := Set.ssubset_insert (by simpa using h)
-  have hp : ({p} : Set (W → Prop)) ⊂ {p, q} := by
-    rw [Set.pair_comm]
-    exact Set.ssubset_insert (by simpa using h.symm)
-  refine ⟨fun hI ↦ ⟨?_, ?_⟩, fun hI S hS ↦ ?_⟩
-  · simpa [Set.pair_sdiff_left h] using (reason_iff hc hp.subset).1 (hI _ hp)
-  · simpa [Set.pair_sdiff_right h] using (reason_iff hc hq.subset).1 (hI _ hq)
-  · rw [reason_iff hc hS.subset]
-    rcases Set.subset_pair_iff_eq.1 hS.subset with rfl | rfl | rfl | rfl
-    · exact fun h0 ↦ hc (Set.empty_subset _) _ h0
-    · simpa [Set.pair_sdiff_left h] using hI.1
-    · simpa [Set.pair_sdiff_right h] using hI.2
-    · exact absurd rfl hS.ne
+  simp [implicature_iff hc, Set.pair_sdiff_left h, Set.pair_sdiff_right h, iff_def, and_comm]
 
 variable (p q : W → Prop)
 
@@ -297,19 +301,33 @@ theorem implicature_necessarily_pair (h : p ≠ q) :
     implicature (necessarily R) {p, q} w ↔ (□[R] p w ↔ □[R] q w) := by
   rw [implicature_pair (necessarily_mono R) h, necessarily_singleton, necessarily_singleton]
 
-/-- What a possibility modal says of a set of alternatives and its implicature give the
-distribution requirement. -/
-theorem distribution_of_possibly (hT : possibly R A w) (hI : implicature (possibly R) A w) :
-    distribution R A w :=
-  forall_diamond_of_diamond_exists (R := R) (w := w) (D := A) (Q := fun v p ↦ p v) hT
-    fun S hS ↦ (reason_iff (possibly_mono R) hS.subset).1 (hI S hS)
+/-- What a possibility modal says of a set of alternatives, with its implicature, is that there are
+alternatives and they meet the distribution requirement. -/
+theorem possibly_and_implicature_iff :
+    possibly R A w ∧ implicature (possibly R) A w ↔ A.Nonempty ∧ distribution R A w := by
+  simp only [implicature_iff (possibly_mono R), possibly_singleton]
+  refine ⟨fun ⟨hT, hI⟩ ↦ ?_, fun ⟨hA, h⟩ ↦
+    ⟨possibly_iff.2 (hA.imp fun p hp ↦ ⟨hp, h p hp⟩), fun p hp _ ↦ h p hp⟩⟩
+  obtain ⟨q, hq, hqw⟩ := possibly_iff.1 hT
+  refine ⟨⟨q, hq⟩, fun p hp ↦ ?_⟩
+  obtain rfl | e := eq_or_ne q p
+  · exact hqw
+  · exact hI p hp (possibly_iff.2 ⟨q, ⟨hq, e⟩, hqw⟩)
 
 /-- What a necessity modal says of a set of alternatives and its implicature give the
 distribution requirement, where some world is accessible. -/
 theorem distribution_of_necessarily (hT : necessarily R A w)
-    (hI : implicature (necessarily R) A w) (hser : ∃ v, w ~[R] v) : distribution R A w :=
-  forall_diamond_of_box_exists (R := R) (w := w) (D := A) (Q := fun v p ↦ p v) hT
-    (fun S hS ↦ (reason_iff (necessarily_mono R) hS.subset).1 (hI S hS)) hser
+    (hI : implicature (necessarily R) A w) (hw : ∃ v, w ~[R] v) : distribution R A w := by
+  intro p hp
+  by_cases h : necessarily R (A \ {p}) w
+  · have hb := (implicature_iff (necessarily_mono R)).1 hI p hp h
+    rw [necessarily_singleton] at hb
+    exact hw.imp fun v hv ↦ ⟨hv, hb v hv⟩
+  · simp only [necessarily, Box, not_forall] at h
+    obtain ⟨v, hv, hn⟩ := h
+    obtain ⟨q, hq, hqv⟩ := hT v hv
+    obtain rfl : q = p := by_contra fun e ↦ hn ⟨q, ⟨hq, e⟩, hqv⟩
+    exact ⟨v, hv, hqv⟩
 
 /-- What a negated possibility modal says of a set of alternatives gives its implicature, (18). -/
 theorem implicature_not_possibly (hT : ¬ possibly R A w) :

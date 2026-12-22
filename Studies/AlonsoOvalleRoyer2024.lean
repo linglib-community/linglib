@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Data.Fintype.Powerset
-public import Linglib.Logic.Modal.FreeChoice
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Discourse.SpeechAct.Basic
@@ -193,20 +192,12 @@ theorem claim_atoms_iff : Claim atoms s e w ↔ w.Nonempty ∧ ∀ x, ∃ v ∈ 
   simp [claim_iff, Finset.Nonempty]
 
 omit [DecidableEq ι] in
-theorem forall_diamond_sums_iff [Nonempty ι] :
-    (∀ y ∈ (sums : Finset (Finset ι)), ◇[s.projection] (Took · y) e) ↔ univ ∈ s.worlds e := by
-  refine (forall_diamond_iff_of_isGreatest (R := s.projection) (w := e)
-    (D := ↑(sums : Finset (Finset ι))) (Q := Took) ⟨by simp, fun y _ ↦ subset_univ y⟩
-    fun _ _ _ hba ha ↦ Subset.trans hba ha).trans ?_
-  simp [Diamond, Scenario.projection, Took]
-
-omit [DecidableEq ι] in
 /-- Over the sums, the claim says that something was taken and that the anchor projects the world
 in which everything was: *maybe all did*. -/
 theorem claim_sums_iff [Nonempty ι] : Claim sums s e w ↔ w.Nonempty ∧ univ ∈ s.worlds e := by
-  rw [Claim, ModalExists, forall_diamond_sums_iff]
-  simp only [mem_filter, mem_univ, true_and, Took]
-  exact and_congr_left' ⟨fun ⟨y, hy, hyw⟩ ↦ hy.mono hyw, fun h ↦ ⟨w, h, subset_rfl⟩⟩
+  simp only [claim_iff, mem_filter, mem_univ, true_and]
+  exact and_congr ⟨fun ⟨_, hy, hyw⟩ ↦ hy.mono hyw, fun h ↦ ⟨w, h, subset_rfl⟩⟩
+    ⟨fun h ↦ by simpa using h univ univ_nonempty, fun h y _ ↦ ⟨univ, h, subset_univ y⟩⟩
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- An anchor all of whose worlds lack some item rules the component out, over the atoms or the
