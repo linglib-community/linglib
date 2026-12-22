@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.SimpleGraph.Induce
+public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
 public import Mathlib.Data.Finset.Grade
@@ -40,7 +40,8 @@ made over it: the adjacency requirement that every indefinite series cover a con
 the nine-function map, the two further principles of §4.5 restricting which connected regions
 occur, and the series of nineteen languages of the 40-language sample as Appendix A draws them.
 
-`attestedCombinations` is Table 4.1, the combinations of functions attested in the sample;
+`attestedCombinations` is Table 4.1, the combinations of functions attested in the sample, whose
+regions are all connected on the map;
 `Principle1` and `Principle2` are the restrictions of §4.5, which `excluded_connected` shows to be
 independent of adjacency. A connected region with a second function contains a neighbour of each of
 its functions, so a series covering a leaf of the map (specific known, direct negation, free choice)
@@ -312,10 +313,17 @@ def excludedByPrinciple2 : List (Finset HaspelmathFunction) :=
   [region [1, 2, 3, 4, 5, 6, 8], region [1, 2, 3, 4, 6, 7, 8], region [1, 2, 3, 4, 6, 8, 9],
     region [1, 2, 3, 4, 6, 7, 8, 9], region [1, 2, 3, 5, 8], region [1, 2, 3, 4, 5, 8, 9]]
 
-theorem attested_connected :
-    ∀ c ∈ attestedCombinations, (implicationalMap.induce ↑c.2).Connected := by
+/-- The regions of the attested combinations. -/
+def attestedRegions : Set (Set HaspelmathFunction) :=
+  {s | ∃ c ∈ attestedCombinations, (c.2 : Set HaspelmathFunction) = s}
+
+theorem isSupport_attestedRegions_iff {G : SimpleGraph HaspelmathFunction} :
+    G.IsSupport attestedRegions ↔ ∀ c ∈ attestedCombinations, (G.induce ↑c.2).Connected :=
+  ⟨fun h c hc ↦ h _ ⟨c, hc, rfl⟩, by rintro h _ ⟨c, hc, rfl⟩; exact h c hc⟩
+
+theorem isSupport_implicationalMap : implicationalMap.IsSupport attestedRegions := by
   -- Reachability from one function of a region is much cheaper to decide than between all pairs.
-  simp only [SimpleGraph.connected_iff_exists_forall_reachable]
+  simp only [isSupport_attestedRegions_iff, SimpleGraph.connected_iff_exists_forall_reachable]
   decide +kernel
 
 theorem attested_principles :

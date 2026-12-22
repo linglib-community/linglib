@@ -265,6 +265,14 @@ theorem selectBy_eq_some_of_applies (h : ∀ s ∈ v, Applies s c → Applies s 
     (hr : v.selectBy f c' = some r) (hrc : Applies r c) : v.selectBy f c = some r :=
   selectMinimal_eq_some_of_applies h (isPaninian_of_linearOrder _ _ _) hr hrc
 
+/-- Selection keeps its choice when the rule set loses rules other than the one selected. -/
+theorem selectBy_filter {q : R → Prop} [DecidablePred q] (h : v.selectBy f c = some r)
+    (hr : q r) : selectBy (v.filter q) f c = some r := by
+  have happ : applicable (v.filter q) c = (v.applicable c).filter q := by
+    simp only [applicable, List.filter_filter, Bool.and_comm]
+  rw [selectBy_eq_argmax] at h ⊢
+  exact happ ▸ List.argmax_filter_of_mem h (by simpa using hr)
+
 /-- An antihomophonous rule set realizing one exponent at `c₁` and `c₃` realizes it at `c₂`, if `c₂`
 takes in the rules `c₁` and `c₃` share and its rules all reach `c₃`. The rules of `c₁` need not all
 reach `c₂`. -/

@@ -2726,48 +2726,48 @@
       "Lexeme_ID": "slv_ta",
       "Cell": "nom_sg_n",
       "Form": "tô",
-      "Morphs": ["tô"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "ô"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_ta_n_acc",
       "Lexeme_ID": "slv_ta",
       "Cell": "acc_sg_n",
       "Form": "tô",
-      "Morphs": ["tô"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "ô"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_ta_n_gen",
       "Lexeme_ID": "slv_ta",
       "Cell": "gen_sg_n",
       "Form": "têga",
-      "Morphs": ["têga"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "êga"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_ta_n_prep",
       "Lexeme_ID": "slv_ta",
       "Cell": "prep_sg_n",
       "Form": "têm",
-      "Morphs": ["têm"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "êm"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_ta_n_dat",
       "Lexeme_ID": "slv_ta",
       "Cell": "dat_sg_n",
       "Form": "têmu",
-      "Morphs": ["têmu"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "êmu"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_ta_n_ins",
       "Lexeme_ID": "slv_ta",
       "Cell": "ins_sg_n",
       "Form": "têm",
-      "Morphs": ["têm"],
-      "Source": ["caha-2009[(18)]"]
+      "Morphs": ["t", "êm"],
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_potnik_pl_nom",
@@ -6162,7 +6162,7 @@
       "ID": "slv_ta_n",
       "Lexeme_ID": "slv_ta",
       "Form_IDs": ["slv_ta_n_nom", "slv_ta_n_acc", "slv_ta_n_gen", "slv_ta_n_prep", "slv_ta_n_dat", "slv_ta_n_ins"],
-      "Source": ["caha-2009[(18)]"]
+      "Source": ["caha-2009[(18)]", "caha-2009[(19)]"]
     },
     {
       "ID": "slv_potnik_pl",

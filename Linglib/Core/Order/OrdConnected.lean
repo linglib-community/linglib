@@ -41,6 +41,8 @@ lower intervals, a map is contiguous iff some monotone map to `ℕ` has the same
   set.
 * `isLowerSet_iff_ordConnected_and_bot_mem`: the nonempty lower sets are the order-connected
   sets containing `⊥`.
+* `Set.strictMono_or_strictAnti_iff_ordConnectedAlong`: the maps along which every covering pair is
+  order-connected are the strictly monotone and the strictly antitone ones.
 * `Set.not_ordConnectedAlong_of_surjective`: two Boolean maps whose values combine freely do
   not both have fibres order-connected along a map to a linear order.
 -/
@@ -156,6 +158,11 @@ theorem isContiguous_iff_ordConnected_preimage (p : ι → F) :
   · simp only [Set.mem_preimage, Set.mem_singleton_iff] at hi hk ⊢
     exact (hp hj.1 hj.2 (hi.trans hk.symm)).symm.trans hi
   · exact ((h (p i)).out (Set.mem_singleton _) hik.symm ⟨hij, hjk⟩).symm
+
+theorem isContiguous_iff_ordConnected_preimage_apply (p : ι → F) :
+    IsContiguous p ↔ ∀ i, (p ⁻¹' {p i}).OrdConnected :=
+  ⟨fun hp _ ↦ (isContiguous_iff_ordConnected_preimage p).1 hp _,
+    fun h i _ _ hij hjk hik ↦ ((h i).out rfl hik.symm ⟨hij, hjk⟩).symm⟩
 
 /-- A monotone map into a partial order is contiguous. -/
 theorem Monotone.isContiguous [PartialOrder F] {f : ι → F} (hf : Monotone f) :
@@ -319,6 +326,68 @@ theorem ordConnectedAlong_congr (h : ∀ a b, f a ≤ f b ↔ g a ≤ g b) :
   simp only [ordConnectedAlong_iff, h]
 
 end Preorder
+
+theorem ordConnectedAlong_comp_equiv {γ : Type*} [Preorder β] (e : γ ≃ α) {f : α → β}
+    {S : Set γ} : S.OrdConnectedAlong (f ∘ e) ↔ (e '' S).OrdConnectedAlong f := by
+  simp [ordConnectedAlong_iff, e.forall_congr_left, e.image_eq_preimage_symm]
+
+section LinearOrder
+
+variable [LinearOrder α] [LinearOrder β] {f : α → β}
+
+theorem ordConnectedAlong_iff_of_strictMono (hf : StrictMono f) :
+    S.OrdConnectedAlong f ↔ S.OrdConnected :=
+  (ordConnectedAlong_congr (g := id) fun _ _ ↦ hf.le_iff_le).trans ordConnectedAlong_id
+
+theorem ordConnectedAlong_iff_of_strictAnti (hf : StrictAnti f) :
+    S.OrdConnectedAlong f ↔ S.OrdConnected := by
+  simp only [ordConnectedAlong_iff, hf.le_iff_ge]
+  exact ⟨fun h ↦ ⟨fun a ha b hb c hc ↦ h b hb a ha c hc.2 hc.1⟩,
+    fun h a ha b hb c hac hcb ↦ h.out hb ha ⟨hcb, hac⟩⟩
+
+/-- An injective map between linear orders is strictly monotone or strictly antitone exactly when
+every covering pair is order-connected along it, so the covering pairs of a locally finite linear
+order determine it up to reversal. -/
+theorem strictMono_or_strictAnti_iff_ordConnectedAlong [LocallyFiniteOrder α]
+    (hf : Function.Injective f) :
+    StrictMono f ∨ StrictAnti f ↔ ∀ a b, a ⋖ b → ({a, b} : Set α).OrdConnectedAlong f := by
+  refine ⟨fun h a b hab ↦ ?_, fun h ↦ ?_⟩
+  · have : ({a, b} : Set α).OrdConnected := hab.Icc_eq ▸ ordConnected_Icc
+    exact h.elim (fun h ↦ (ordConnectedAlong_iff_of_strictMono h).2 this)
+      fun h ↦ (ordConnectedAlong_iff_of_strictAnti h).2 this
+  -- no value lies between those of a covering pair, so a point compares alike with all points
+  -- above it, and with all points below it
+  have step {a b c : α} (hab : a ⋖ b) (ha : c ≠ a) (hb : c ≠ b) : f c < f a ↔ f c < f b := by
+    have h₁ := ordConnectedAlong_iff.1 (h a b hab) a (.inl rfl) b (.inr rfl) c
+    have h₂ := ordConnectedAlong_iff.1 (h a b hab) b (.inr rfl) a (.inl rfl) c
+    simp only [mem_insert_iff, mem_singleton_iff, ha, hb, or_self, imp_false, not_le] at h₁ h₂
+    exact ⟨fun h ↦ lt_of_not_ge fun h' ↦ (h₂ h').not_gt h,
+      fun h ↦ lt_of_not_ge fun h' ↦ (h₁ h').not_gt h⟩
+  have up {a b c : α} (hc : c < a) (hab : a ≤ b) : f c < f a ↔ f c < f b := by
+    induction le_iff_reflTransGen_covBy.1 hab with
+    | refl => rfl
+    | tail hx hxy ih =>
+      have hcx := hc.trans_le (le_iff_reflTransGen_covBy.2 hx)
+      exact (ih (le_iff_reflTransGen_covBy.2 hx)).trans (step hxy hcx.ne (hcx.trans hxy.lt).ne)
+  have down {a b c : α} (hc : b < c) (hab : a ≤ b) : f c < f a ↔ f c < f b := by
+    induction le_iff_reflTransGen_covBy.1 hab with
+    | refl => rfl
+    | tail hx hxy ih =>
+      exact (ih (hxy.lt.trans hc) (le_iff_reflTransGen_covBy.2 hx)).trans
+        (step hxy (hxy.lt.trans hc).ne' hc.ne')
+  have sign {a b c d : α} (hab : a < b) (hcd : c < d) (h : f a < f b) : f c < f d := by
+    have ha := hab.trans_le (le_max_left b d)
+    have hc := hcd.trans_le (le_max_right b d)
+    refine (up hcd (le_max_right b d)).2 (lt_of_le_of_ne (not_lt.1 fun h' ↦ ?_) (hf.ne hc.ne))
+    refine ((up hab (le_max_left b d)).1 h).not_gt ?_
+    exact (le_total a c).elim (fun hac ↦ (down hc hac).2 h') fun hca ↦ (down ha hca).1 h'
+  by_cases hm : ∃ a b, a < b ∧ f a < f b
+  · obtain ⟨a, b, hab, h⟩ := hm
+    exact .inl fun c d hcd ↦ sign hab hcd h
+  · push Not at hm
+    exact .inr fun a b hab ↦ lt_of_le_of_ne (hm a b hab) (hf.ne hab.ne')
+
+end LinearOrder
 
 /-- Two Boolean maps whose values combine freely do not both have fibres order-connected along a
 map to a linear order. -/

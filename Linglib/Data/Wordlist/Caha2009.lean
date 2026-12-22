@@ -2779,9 +2779,10 @@ def slv_ta_n_nom : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .nom_sg_n
     form := "tô"
-    morphs := ["tô"]
+    morphs := ["t", "ô"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_ta_n_acc : Form Cell :=
@@ -2789,9 +2790,10 @@ def slv_ta_n_acc : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .acc_sg_n
     form := "tô"
-    morphs := ["tô"]
+    morphs := ["t", "ô"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_ta_n_gen : Form Cell :=
@@ -2799,9 +2801,10 @@ def slv_ta_n_gen : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .gen_sg_n
     form := "têga"
-    morphs := ["têga"]
+    morphs := ["t", "êga"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_ta_n_prep : Form Cell :=
@@ -2809,9 +2812,10 @@ def slv_ta_n_prep : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .prep_sg_n
     form := "têm"
-    morphs := ["têm"]
+    morphs := ["t", "êm"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_ta_n_dat : Form Cell :=
@@ -2819,9 +2823,10 @@ def slv_ta_n_dat : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .dat_sg_n
     form := "têmu"
-    morphs := ["têmu"]
+    morphs := ["t", "êmu"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_ta_n_ins : Form Cell :=
@@ -2829,9 +2834,10 @@ def slv_ta_n_ins : Form Cell :=
     lexeme := Lexemes.slv_ta
     cell := .ins_sg_n
     form := "têm"
-    morphs := ["têm"]
+    morphs := ["t", "êm"]
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_potnik_pl_nom : Form Cell :=
@@ -7797,7 +7803,8 @@ def slv_ta_n.paradigm : Paradigm Cell :=
   { id := "slv_ta_n", lexeme := Lexemes.slv_ta,
     forms := [slv_ta_n_nom, slv_ta_n_acc, slv_ta_n_gen, slv_ta_n_prep, slv_ta_n_dat, slv_ta_n_ins],
     source := [
-      ⟨"caha-2009", "(18)"⟩
+      ⟨"caha-2009", "(18)"⟩,
+      ⟨"caha-2009", "(19)"⟩
     ] }
 
 def slv_potnik_pl.paradigm : Paradigm Cell :=

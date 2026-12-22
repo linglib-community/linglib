@@ -32,6 +32,8 @@ specifications, and its selection is then not a kernel operator.
 * `SubsetRule.isContiguous_realize`: an antihomophonous rule set realizes a contiguous paradigm.
 * `SubsetRule.exists_realizes_iff`: a paradigm of finitely many forms is that of a Pāṇinian rule
   set under inclusion of contexts exactly when it has the fibres of a kernel operator on contexts.
+* `SubsetRule.exists_realize_eq_of_le_imp_eq`: among contexts none of which extends another, a rule
+  set with an elsewhere rule realizes any paradigm in which only one form recurs.
 * `SubsetRule.forall_realize_eq_iff`: over a meet-semilattice with a least element, a triple
   $x, y, z$ escapes ABA under every antihomophonous rule set without gaps exactly when
   $x \sqcap z \le y$ and $y$ lies below $x$ or $z$, so that $y$ sits on the path from $x$ down to
@@ -273,6 +275,43 @@ theorem exists_realizes_iff (hp : (Set.range p).Finite) :
   obtain ⟨v, hv, hco, hP, h⟩ := exists_realize_eq hlin hp κ hκle hκκ hκ
   exact ⟨v, hv, hco, hP, fun c ↦ RuleSet.realize_realizes
     (fun _ _ _ _ hlt ↦ hlin (applySet_ssubset_iff.1 hlt)) (h c)⟩
+
+/-- Among contexts none of which extends another, a rule for each context and an elsewhere rule
+realize any paradigm in which only one form recurs. -/
+theorem exists_realize_eq_of_le_imp_eq [OrderBot P] {ι : Type*} [Finite ι] (hg : StrictMono g)
+    {c : ι → P} (hc : ∀ i j, c i ≤ c j → i = j) (hbot : ∀ i, c i ≠ ⊥) {p : ι → E} {b : E}
+    (hp : ∀ i j, p i = p j → i = j ∨ p i = b) :
+    ∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧
+      ∀ i, v.realize (g ∘ features) (c i) = some (p i) := by
+  classical
+  cases nonempty_fintype ι
+  let v : RuleSet (SubsetRule P E) :=
+    ⟨⊥, b⟩ :: ({i | p i ≠ b} : Finset ι).toList.map fun i ↦ ⟨c i, p i⟩
+  have hv (r : SubsetRule P E) : r ∈ v ↔ r = ⟨⊥, b⟩ ∨ ∃ i, p i ≠ b ∧ ⟨c i, p i⟩ = r := by
+    simp [v]
+  refine ⟨v, fun r hr s hs h ↦ ?_, fun i ↦ ?_⟩
+  · rcases (hv r).1 hr with rfl | ⟨i, hi, rfl⟩ <;> rcases (hv s).1 hs with rfl | ⟨j, hj, rfl⟩
+    · rfl
+    · exact absurd h.symm hj
+    · exact absurd h hi
+    · obtain rfl := (hp i j h).resolve_right hi
+      rfl
+  · by_cases hi : p i = b
+    · have key (s) (hs : s ∈ v) (hsc : Applies s (c i)) : s = ⟨⊥, b⟩ := by
+        refine ((hv s).1 hs).resolve_right ?_
+        rintro ⟨j, hj, rfl⟩
+        exact hj (hc j i hsc ▸ hi)
+      rw [hi]
+      exact RuleSet.realize_eq_of_forall_le (r := (⟨⊥, b⟩ : SubsetRule P E)) ((hv _).2 (.inl rfl))
+        bot_le (fun s hs hsc ↦ key s hs hsc ▸ le_rfl) fun s hs hsc _ ↦ key s hs hsc ▸ rfl
+    · refine RuleSet.realize_eq_of_forall_le (r := (⟨c i, p i⟩ : SubsetRule P E))
+        ((hv _).2 (.inr ⟨i, hi, rfl⟩)) le_rfl (fun s hs hsc ↦ hg.monotone hsc)
+        fun s hs hsc hsg ↦ ?_
+      have : s.features = c i :=
+        (show s.features ≤ c i from hsc).eq_of_not_lt fun hlt ↦ (hg hlt).ne hsg
+      rcases (hv s).1 hs with rfl | ⟨j, hj, rfl⟩
+      · exact absurd this.symm (hbot i)
+      · exact congrArg p (hc j i this.le)
 
 end Generable
 
