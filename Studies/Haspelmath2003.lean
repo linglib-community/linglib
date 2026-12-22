@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Combinatorics.SimpleGraph.Induce
+public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Core.Order.OrdConnected
 public import Linglib.Syntax.Feature.Case.Function
 public import Studies.Blake1994
@@ -19,7 +19,8 @@ show that each gram covers a contiguous area.
 A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area
 with purpose and another function has direction. Of the three orders of purpose, direction and
 recipient, French *à* is a contiguous area on two and German *zu* on two, and the map has the
-one order on which both are; with all three lines any two of the functions are a contiguous
+one order on which both are. Its two lines are in every map on which both are, since each is the
+pair of functions one of them has. With all three lines any two of the functions are a contiguous
 area. The passive agent is linked to the instrumental, the cause and the source only, so a
 contiguous area with the passive agent and another function has one of them.
 
@@ -270,18 +271,32 @@ theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd 
 abbrev chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=
   .fromEdgeSet ↑({s(a, b), s(b, c)} : Finset (Sym2 DativeFunction))
 
-/-- Of the three orders of purpose, direction and recipient, *à*, with direction and recipient
-but not purpose, is not a contiguous area on the one with purpose in the middle, nor *zu*, with
-purpose and direction but not recipient, on the one with recipient in the middle; both are on
-the third, which the map has ((4), p. 217). -/
+theorem isLeast_chain {a b c : DativeFunction} (hab : a ≠ b) (hbc : b ≠ c) :
+    IsLeast {G : SimpleGraph DativeFunction | G.IsSupport {{a, b}, {b, c}}} (chain a b c) := by
+  refine isLeast_isSupport_iff.2 ⟨?_, fun x y hxy ↦ ?_⟩
+  · simp [IsSupport, induce_pair_connected_iff, hab, hbc]
+  · have h := (fromEdgeSet_adj _).1 hxy
+    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
+      Sym2.eq_iff] at h
+    rcases h.1 with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [Set.pair_comm]
+
+/-- Among purpose, direction and recipient, *zu* has purpose and direction and *à* has direction and
+recipient. The chain with direction in the middle is the least map on which both are contiguous
+areas: every such map has its two lines. -/
+theorem isLeast_chain_purpose_direction_recipient :
+    IsLeast {G : SimpleGraph DativeFunction | G.IsSupport
+      {↑germanZu, ↑(frenchÀ ∩ {purpose, direction, recipient})}}
+      (chain purpose direction recipient) := by
+  have hà : frenchÀ ∩ {purpose, direction, recipient} = {direction, recipient} := by decide
+  simpa [hà, germanZu] using isLeast_chain (a := purpose) (b := direction) (c := recipient)
+    (by decide) (by decide)
+
+-- (4), p. 217: the other two orders of the three functions, and the map
 theorem arrangement :
-    ¬ ((chain direction purpose recipient).induce
-        ↑(frenchÀ ∩ {purpose, direction, recipient})).Connected ∧
-      ¬ ((chain direction recipient purpose).induce ↑germanZu).Connected ∧
-      ((chain purpose direction recipient).induce
-        ↑(frenchÀ ∩ {purpose, direction, recipient})).Connected ∧
-      ((chain purpose direction recipient).induce ↑germanZu).Connected ∧
-      dativeMap.Adj purpose direction ∧ dativeMap.Adj direction recipient := by
+    ¬ chain purpose direction recipient ≤ chain direction purpose recipient ∧
+      ¬ chain purpose direction recipient ≤ chain direction recipient purpose ∧
+      chain purpose direction recipient ≤ dativeMap := by
+  simp only [SimpleGraph.le_iff_adj]
   decide
 
 -- With a line added from recipient to purpose, any two of purpose, direction and recipient are

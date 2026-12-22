@@ -6,6 +6,7 @@ public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Linglib.Languages.Slavic.Czech.Nouns
 public import Studies.Blake1994
 public import Linglib.Data.Wordlist.Caha2009
+public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Data.Languages
 public import Linglib.Morphology.Word.UD
 public import Mathlib.Algebra.BigOperators.Fin
@@ -36,7 +37,9 @@ replicated in a language when two different endings show it. The orders of the s
 which every replicated syncretism of Czech is contiguous, that of the accusative and the
 instrumental aside, are the Slavic sequence, which has the prepositional between the genitive and
 the dative, and its reverse. The Serbian tables, which have no exception, allow one more order
-and its reverse, with the prepositional and the dative exchanged.
+and its reverse, with the prepositional and the dative exchanged. That the cases lie on a line at
+all is a consequence too: every graph on the six cases in which the contiguous columns' syncretisms
+are connected has the lines of the Slavic sequence.
 
 Of the 103 columns, 88 are contiguous along the Slavic sequence, and so generated. Fifteen are
 not. Thirteen of them have a syncretism that the dissertation accounts for as a phonological
@@ -166,17 +169,13 @@ def number (p : Paradigm Wordlist.Cell) : Option Number :=
 def syncretism (p : Paradigm Wordlist.Cell) (i : Fin 6) : Finset (Fin 6) :=
   {j | form p j = form p i}
 
+theorem coe_syncretism (p : Paradigm Wordlist.Cell) (i : Fin 6) :
+    (syncretism p i : Set (Fin 6)) = form p ⁻¹' {form p i} := by
+  ext j; simp [syncretism]
+
 theorem isContiguous_form_iff (p : Paradigm Wordlist.Cell) :
     IsContiguous (form p) ↔ ∀ i, (syncretism p i : Set (Fin 6)).OrdConnected := by
-  have h (i : Fin 6) : (syncretism p i : Set (Fin 6)) = form p ⁻¹' {form p i} := by
-    ext j; simp [syncretism]
-  simp only [isContiguous_iff_ordConnected_preimage, h]
-  refine ⟨fun hp i ↦ hp _, fun hp y ↦ ?_⟩
-  by_cases hy : ∃ i, form p i = y
-  · obtain ⟨i, rfl⟩ := hy
-    exact hp i
-  · rw [Set.preimage_singleton_eq_empty.2 (by simpa using hy)]
-    exact Set.ordConnected_empty
+  simp only [isContiguous_iff_ordConnected_preimage_apply, coe_syncretism]
 
 /-- An offending syncretism is accounted for as a phonological conflation of distinct forms or as
 an accidental homophony of distinct lexical entries. -/
@@ -276,13 +275,17 @@ section Order
 
 variable {β : Type*} [LinearOrder β] {f : Fin 6 → β}
 
+theorem exists_castSucc_succ_of_covBy (i j : Fin 6) (hij : i ⋖ j) :
+    ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by
+  have : ∀ i j : Fin 6, i < j → (∀ k, i < k → ¬ k < j) →
+      ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by decide
+  exact this i j hij.lt fun _ h ↦ hij.2 h
+
 theorem strictMono_or_strictAnti_of_pairs (hf : f.Injective)
     (h : ∀ i : Fin 5, (({i.castSucc, i.succ} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f) :
     StrictMono f ∨ StrictAnti f := by
   refine (Set.strictMono_or_strictAnti_iff_ordConnectedAlong hf).2 fun i j hij ↦ ?_
-  have : ∀ i j : Fin 6, i < j → (∀ k, i < k → ¬ k < j) →
-      ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by decide
-  obtain ⟨k, rfl, rfl⟩ := this i j hij.lt fun _ h ↦ hij.2 h
+  obtain ⟨k, rfl, rfl⟩ := exists_castSucc_succ_of_covBy i j hij
   simpa using h k
 
 /-- `IsReplicated l s` says that at least two different endings of the language `l` have `s` as
@@ -337,8 +340,7 @@ theorem exists_syncretism_eq_pair : ∀ i : Fin 5, ∃ p ∈ Wordlist.paradigms,
     syncretism p i.castSucc = {i.castSucc, i.succ} := by
   decide +kernel
 
-/-- The orders of the cases along which every paradigm of the Slavic tables but the offenders is
-contiguous are the Slavic sequence and its reverse. -/
+-- the orders along which every paradigm of the Slavic tables but the offenders is contiguous
 theorem ordConnectedAlong_syncretism_iff (hf : f.Injective) :
     (∀ p ∈ Wordlist.paradigms, p ∉ offenders → ∀ i,
       (syncretism p i : Set (Fin 6)).OrdConnectedAlong f) ↔ StrictMono f ∨ StrictAnti f := by
@@ -348,6 +350,21 @@ theorem ordConnectedAlong_syncretism_iff (hf : f.Injective) :
   · have := (isContiguous_form_iff p).1 (not_not.1 (mt (not_isContiguous_iff p hp).1 hpo)) i
     exact hf.elim (fun hf ↦ (Set.ordConnectedAlong_iff_of_strictMono hf).2 this)
       fun hf ↦ (Set.ordConnectedAlong_iff_of_strictAnti hf).2 this
+
+/-- The Slavic sequence, as the graph that joins each case to the next, is the least graph on the
+cases in which the cases of every syncretism of the paradigms but the offenders are connected. That
+the cases lie on a line is not assumed: every such graph has the lines of the sequence. -/
+theorem isLeast_hasse_syncretism :
+    IsLeast {G : SimpleGraph (Fin 6) | G.IsSupport
+      {s | ∃ p ∈ Wordlist.paradigms, p ∉ offenders ∧ ∃ i, (syncretism p i : Set (Fin 6)) = s}}
+      (SimpleGraph.hasse (Fin 6)) := by
+  refine SimpleGraph.isLeast_isSupport_hasse_iff.2 ⟨?_, fun i j hij ↦ ?_⟩
+  · rintro _ ⟨p, hp, hpo, i, rfl⟩
+    exact ⟨⟨i, by simp [syncretism]⟩,
+      (isContiguous_form_iff p).1 (not_not.1 (mt (not_isContiguous_iff p hp).1 hpo)) i⟩
+  · obtain ⟨k, rfl, rfl⟩ := exists_castSucc_succ_of_covBy i j hij
+    obtain ⟨p, hp, hpo, hs⟩ := exists_syncretism_eq_pair k
+    exact ⟨p, hp, hpo, k.castSucc, by simp [hs]⟩
 
 -- (7), p. 237: the Serbian tables have five syncretisms of two or more cases, contiguous both
 -- along the Slavic sequence and with the prepositional and the dative exchanged

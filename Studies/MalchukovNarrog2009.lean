@@ -128,13 +128,22 @@ open Haspelmath2003 Haspelmath2003.DativeFunction
 def russianDative : Finset DativeFunction :=
   {externalPossessor, experiencer, beneficiary, recipient}
 
-/-- Goal, recipient and beneficiary form a chain with recipient in the middle, a part of the map
-of dative functions: English *to* has goal and recipient without beneficiary, and the Russian
-dative recipient and beneficiary without goal (p. 520). -/
-theorem goal_recipient_beneficiary :
-    (dativeMap.Adj direction recipient ∧ dativeMap.Adj recipient beneficiary) ∧
-      (direction ∈ englishTo ∧ recipient ∈ englishTo ∧ beneficiary ∉ englishTo) ∧
-      recipient ∈ russianDative ∧ beneficiary ∈ russianDative ∧ direction ∉ russianDative := by
+/-- Among goal, recipient and beneficiary, English *to* has goal and recipient and the Russian
+dative has recipient and beneficiary (p. 520). The chain with recipient in the middle is the least map on
+which both are contiguous areas. -/
+theorem isLeast_chain_goal_recipient_beneficiary :
+    IsLeast {G : SimpleGraph DativeFunction | G.IsSupport
+      {↑(englishTo ∩ {direction, recipient, beneficiary}),
+        ↑(russianDative ∩ {direction, recipient, beneficiary})}}
+      (chain direction recipient beneficiary) := by
+  have hto : englishTo ∩ {direction, recipient, beneficiary} = {direction, recipient} := by decide
+  have hdat : russianDative ∩ {direction, recipient, beneficiary} = {recipient, beneficiary} := by
+    decide
+  simpa [hto, hdat] using isLeast_chain (a := direction) (b := recipient) (c := beneficiary)
+    (by decide) (by decide)
+
+theorem chain_le_dativeMap : chain direction recipient beneficiary ≤ dativeMap := by
+  simp only [SimpleGraph.le_iff_adj]
   decide
 
 /-- The map of dative functions with the line from beneficiary to purpose that the chapter

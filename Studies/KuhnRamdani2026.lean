@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Combinatorics.SimpleGraph.Induce
+public import Linglib.Core.Combinatorics.SimpleGraph.Support
 public import Linglib.Core.Order.Concept
 public import Linglib.Data.ForceFlavor.Akan
 public import Linglib.Data.ForceFlavor.Basque
@@ -290,15 +290,13 @@ theorem exists_connected_pair {α : Type*} {G : SimpleGraph α} {s : Set α}
 
 /-- Each pair of the four flavors is the profile of some item, so a semantic map on which the
 profile of every item is connected links every two flavors. -/
-theorem adj_of_forall_connected {G : SimpleGraph ModalFlavor}
-    (h : ∀ m ∈ items, (m.flavors ∩ four).Nonempty → (G.induce ↑(m.flavors ∩ four)).Connected)
+theorem adj_of_isSupport {G : SimpleGraph ModalFlavor}
+    (h : G.IsSupport {s | s.Nonempty ∧ ∃ m ∈ items, ↑(m.flavors ∩ four) = s})
     {a b : ModalFlavor} (ha : a ∈ four) (hb : b ∈ four) (hab : a ≠ b) : G.Adj a b := by
   have key : ∀ a ∈ four, ∀ b ∈ four, a ≠ b → ∃ m ∈ items, m.flavors ∩ four = {a, b} := by
     decide +kernel
   obtain ⟨m, hm, hp⟩ := key a ha b hb hab
-  have := h m hm (hp ▸ Finset.insert_nonempty _ _)
-  rw [hp, Finset.coe_pair] at this
-  exact (induce_pair_connected_iff hab).1 this
+  exact h.adj hab ⟨Set.insert_nonempty .., m, hm, by simp [hp]⟩
 
 open Classical in
 /-- The natural classes of a semantic map: the profiles that are connected on it. -/
@@ -318,7 +316,7 @@ theorem trivialClasses_subset_mapClasses {G : SimpleGraph ModalFlavor} {A : Fins
     Finset.mem_erase, Finset.mem_powerset, Finset.subset_iff (s₁ := A.image _), Finset.mem_image]
   refine ⟨⟨⟨hne, subset_rfl⟩, hA⟩, ?_⟩
   rintro _ ⟨f, hf, rfl⟩
-  refine ⟨⟨Finset.singleton_ne_empty f, by simpa using hf⟩, ?_⟩
+  refine ⟨⟨(Finset.singleton_nonempty f).ne_empty, by simpa using hf⟩, ?_⟩
   rw [Finset.coe_singleton]
   exact { preconnected := .of_subsingleton, nonempty := ⟨⟨f, rfl⟩⟩ }
 
