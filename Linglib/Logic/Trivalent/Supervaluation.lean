@@ -317,7 +317,7 @@ theorem supervaluationOn_eq_undefined_iff_not_forall_iff_exists (hs : s.Nonempty
       push Not at hall
       exact hall
 
-theorem supervaluationOn_singleton (a : α) [Decidable (P a)] :
+@[simp] theorem supervaluationOn_singleton (a : α) [Decidable (P a)] :
     supervaluationOn {a} P = ofProp (P a) := by
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;>
     simp [supervaluationOn_eq_true_iff, supervaluationOn_eq_false_iff]
