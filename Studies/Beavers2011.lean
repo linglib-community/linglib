@@ -3,8 +3,8 @@ module
 public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
-public import Linglib.Semantics.Aspect.Telicity
-public import Linglib.Semantics.Aspect.Unbounded
+public import Linglib.Semantics.Aspect.Situation.Telicity
+public import Linglib.Semantics.Aspect.Situation.Unbounded
 public import Linglib.Semantics.Events.Trajectory
 
 /-!

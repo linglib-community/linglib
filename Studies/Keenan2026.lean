@@ -237,18 +237,16 @@ example : {d : Det (Fin 2) | d.Intersective ∨ d.CoIntersective}.ncard = 30 := 
   rw [Fintype.card_fin] at this
   omega
 
+private theorem ncard_conservative :
+    {d : Det α | d.Conservative}.ncard = 2 ^ 3 ^ Fintype.card α :=
+  (ncard_eq_card fun _ ↦ mem_conservativeSubalgebra.symm).trans KeenanStavi1986.card_consDet
+
 private theorem ncard_intersectionCondition :
     {d : Det α | d.IntersectionCondition}.ncard = 2 ^ 3 ^ Fintype.card α := by
-  have h (d : Det α) : d.IntersectionCondition ↔
-      d ∈ invariants fun p : Set α × Set α ↦
-        (⟨(p.2, p.1 ∩ p.2), Set.inter_subset_right⟩ : Nested α) := by
-    refine ⟨fun h A B A' B' e ↦ ?_, fun h A B ↦ h _ _ _ _ (Subtype.ext (by simp))⟩
-    have hv := congrArg Subtype.val e
-    simp only [Prod.mk.injEq] at hv
-    obtain ⟨rfl, hB⟩ := hv
-    rw [h A B, h A' B, hB]
-  rw [ncard_eq_card h, card_invariants fun p ↦ ⟨(p.1.2, p.1.1),
-    Subtype.ext (Prod.ext rfl (Set.inter_eq_left.2 p.2))⟩, KeenanStavi1986.card_nested]
+  rw [← ncard_conservative, ← Set.ncard_preimage_of_injective_subset_range
+    (s := {d : Det α | d.Conservative}) Det.converseOrderIso.injective
+    (by simp [Det.converseOrderIso.surjective.range_eq])]
+  exact congrArg Set.ncard (Set.ext fun _ ↦ Det.conservative_swap_iff.symm)
 
 -- The Theorem and Proposition of [zuber-keenan-2019] Section IV
 theorem ncard_conservative_or_intersectionCondition :
@@ -259,9 +257,7 @@ theorem ncard_conservative_or_intersectionCondition :
     Set.ext fun _ ↦ ⟨fun ⟨h, h'⟩ ↦ h.intersectionCondition_iff.1 h',
       fun h ↦ ⟨h.conservative, h.conservative.intersectionCondition_iff.2 h⟩⟩
   have := Set.ncard_union_add_ncard_inter {d : Det α | d.Conservative} {d | d.IntersectionCondition}
-  have hc : {d : Det α | d.Conservative}.ncard = 2 ^ 3 ^ Fintype.card α :=
-    (ncard_eq_card fun _ ↦ mem_conservativeSubalgebra.symm).trans KeenanStavi1986.card_consDet
-  rw [hinter, ncard_intersective, hc, ncard_intersectionCondition] at this
+  rw [hinter, ncard_intersective, ncard_conservative, ncard_intersectionCondition] at this
   rw [two_mul, ← this]
   rfl
 

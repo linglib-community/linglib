@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aspect.Telicity
+public import Linglib.Semantics.Aspect.Situation.Telicity
 public import Linglib.Data.VerbClasses.Levin1993.Properties
 public import Linglib.Syntax.Cartography.Clause
 public import Studies.TonhauserEtAl2013

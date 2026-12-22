@@ -23,6 +23,11 @@ is `C ∩ A`.
 The denotations of the gap form a meet-semilattice, so the gap may denote a proposition, a
 property, or a relation between worlds.
 
+Where a gap lies inside a constituent that fills a gap of its own, the continuations are composites
+of the constituent's continuations with the inner ones. A restriction of the inner gap is then
+transparent if it is transparent for the inner continuations in a context that is a transparent
+restriction of the constituent.
+
 ## Main definitions
 
 * `Transparent C env x`: for every `f ∈ env`, every `d` and every `w ∈ C`,
@@ -38,6 +43,8 @@ property, or a relation between worlds.
 * `Transparent.inf`: transparent restrictions are closed under conjunction.
 * `IsLocalContext.satisfied_iff_transparent`: where the local context exists, a presupposition is
   satisfied iff it is transparent.
+* `Transparent.comp`: a restriction transparent for the inner continuations, in a transparent
+  restriction of the outer gap, is transparent for the composite continuations.
 * `transparent_iff_forall_transparentAt`: a restriction is transparent iff it is transparent at
   every assertion.
 * `transparent_image_compl_iff`: transparency is invariant under negating the gap.
@@ -126,6 +133,24 @@ theorem Satisfied.transparent (h : Satisfied C env x) : Transparent C env x :=
   hy.1.mono hyx
 
 end Lattice
+
+/-! ### Composite continuations -/
+
+section Comp
+
+variable {κ : Type*} {C : Set W} {G : Set (Set κ → Set W)} {F : Set (α → Set κ)} {y : Set κ}
+  {x : α}
+
+/-- A restriction that is transparent for the inner continuations, in a transparent restriction of
+the outer gap, is transparent for their composites with the outer continuations. -/
+theorem Transparent.comp (hy : Transparent C G y) (hx : Transparent y F x) :
+    Transparent C (Set.image2 (· ∘ ·) G F) x := by
+  rintro _ ⟨g, hg, f, hf, rfl⟩ d w hw
+  have e : y ⊓ f (x ⊓ d) = y ⊓ f d := Set.ext fun k ↦ and_congr_right fun hk ↦ hx f hf d k hk
+  change w ∈ g (f (x ⊓ d)) ↔ w ∈ g (f d)
+  rw [← hy g hg (f (x ⊓ d)) w hw, e, hy g hg (f d) w hw]
+
+end Comp
 
 /-! ### Transparency at an assertion -/
 

@@ -22,9 +22,11 @@ its entropy is [the binary entropy of its probability](##InformationTheory.entro
 given a second event its entropy [averages the binary entropies of its two conditional
 probabilities](##InformationTheory.condEntropy_mem_mem).
 
-For `0 < p`, the function `u ↦ u * binEntropy (p / u)` is strictly increasing on `[p, ∞)`. So
-among events of one probability, each inside a larger event, the uncertainty coefficient given
-the larger event strictly decreases as the larger event grows.
+An event of probability `p` inside an event of probability `q` has uncertainty coefficient
+`1 - q * binEntropy (p / q) / binEntropy p` given the larger event. For `0 < p`, the function
+`u ↦ u * binEntropy (p / u)` is strictly increasing on `[p, ∞)`, so among events of one probability
+the coefficient strictly decreases as the larger event grows, and is `0` exactly where the larger
+event has probability `1`.
 
 ## References
 
@@ -115,26 +117,55 @@ theorem condEntropy_mem_mem_of_subset [IsFiniteMeasure μ] (hs : MeasurableSet s
     (Set.disjoint_compl_left_iff_subset.2 hst).inter_eq]
   simp
 
+section probability
+
+variable [IsProbabilityMeasure μ]
+
+private theorem measureReal_pos_of_entropy_mem_ne_zero (hs : MeasurableSet s)
+    (hH : H[(· ∈ s) ; μ] ≠ 0) : 0 < μ.real s :=
+  lt_of_le_of_ne measureReal_nonneg fun h0 ↦ hH (by rw [entropy_mem hs, ← h0]; simp)
+
+/-- An event of probability `p` inside an event of probability `q` has uncertainty coefficient
+`1 - q * binEntropy (p / q) / binEntropy p` given the larger event. -/
+theorem uncertaintyCoeff_mem_mem_of_subset (hs : MeasurableSet s) (ht : MeasurableSet t)
+    (hst : s ⊆ t) (hH : H[(· ∈ s) ; μ] ≠ 0) :
+    uncertaintyCoeff (· ∈ s) (· ∈ t) μ =
+      1 - μ.real t * binEntropy (μ.real s / μ.real t) / binEntropy (μ.real s) := by
+  rw [uncertaintyCoeff_eq_one_sub μ (measurable_mem.2 hs) (measurable_mem.2 ht) hH,
+    condEntropy_mem_mem_of_subset hs ht hst, entropy_mem hs]
+
+/-- An event with entropy has uncertainty coefficient `0` given a larger event exactly when the
+larger event has probability `1`. -/
+theorem uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (hs : MeasurableSet s)
+    (ht : MeasurableSet t) (hst : s ⊆ t) (hH : H[(· ∈ s) ; μ] ≠ 0) :
+    uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 0 ↔ μ t = 1 := by
+  have hp := measureReal_pos_of_entropy_mem_ne_zero hs hH
+  have hb : binEntropy (μ.real s) ≠ 0 := entropy_mem (μ := μ) hs ▸ hH
+  rw [uncertaintyCoeff_mem_mem_of_subset hs ht hst hH, sub_eq_zero, eq_comm,
+    div_eq_one_iff_eq hb, ← ENNReal.toReal_eq_one_iff, ← measureReal_def]
+  refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
+  exact (strictMonoOn_mul_binEntropy_div hp).injOn (measureReal_mono hst)
+    (show (1 : ℝ) ∈ Set.Ici (μ.real s) from measureReal_le_one) (by simpa using h)
+
 /-- Of two events with the same probability, each inside a larger event, the one whose larger
 event is less probable has the higher uncertainty coefficient given it. -/
-theorem uncertaintyCoeff_mem_mem_lt_of_subset [IsProbabilityMeasure μ] {s' t' : Set Ω}
+theorem uncertaintyCoeff_mem_mem_lt_of_subset {s' t' : Set Ω}
     (hs : MeasurableSet s) (ht : MeasurableSet t) (hs' : MeasurableSet s')
     (ht' : MeasurableSet t') (hst : s ⊆ t) (hst' : s' ⊆ t') (hH : H[(· ∈ s) ; μ] ≠ 0)
     (hss : μ s = μ s') (h : μ.real t < μ.real t') :
     uncertaintyCoeff (· ∈ s') (· ∈ t') μ < uncertaintyCoeff (· ∈ s) (· ∈ t) μ := by
   have hr : μ.real s' = μ.real s := by rw [measureReal_def, measureReal_def, hss]
+  have hp := measureReal_pos_of_entropy_mem_ne_zero hs hH
+  have hH' : H[(· ∈ s') ; μ] ≠ 0 := by rwa [entropy_mem hs', hr, ← entropy_mem hs]
   rw [entropy_mem hs] at hH
   have hb : 0 < binEntropy (μ.real s) :=
     lt_of_le_of_ne (entropy_mem (μ := μ) hs ▸ entropy_nonneg _ μ) hH.symm
-  have hp : 0 < μ.real s := lt_of_le_of_ne measureReal_nonneg fun h0 ↦ hH (by rw [← h0]; simp)
-  rw [uncertaintyCoeff_eq_one_sub μ (measurable_mem.2 hs) (measurable_mem.2 ht)
-      (by rwa [entropy_mem hs]),
-    uncertaintyCoeff_eq_one_sub μ (measurable_mem.2 hs') (measurable_mem.2 ht')
-      (by rwa [entropy_mem hs', hr]),
-    condEntropy_mem_mem_of_subset hs ht hst, condEntropy_mem_mem_of_subset hs' ht' hst',
-    entropy_mem hs, entropy_mem hs', hr]
+  rw [uncertaintyCoeff_mem_mem_of_subset hs ht hst (by rwa [entropy_mem hs]),
+    uncertaintyCoeff_mem_mem_of_subset hs' ht' hst' hH', hr]
   exact sub_lt_sub_left (div_lt_div_of_pos_right (strictMonoOn_mul_binEntropy_div hp
     (measureReal_mono hst) (hr ▸ measureReal_mono hst') h) hb) 1
+
+end probability
 
 end event
 

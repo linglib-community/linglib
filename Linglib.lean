@@ -140,7 +140,6 @@ import Linglib.Phonology.Tone.Plateauing
 import Linglib.Processing.DiscriminativeLexicon.Training
 import Linglib.Semantics.Alternatives.Structural
 import Linglib.Semantics.ArgumentStructure.Affectedness
-import Linglib.Semantics.Aspect.SubintervalProperty
 import Linglib.Semantics.Conditionals.Basic
 import Linglib.Semantics.Conditionals.Counterfactual.Alternatives
 import Linglib.Semantics.Conditionals.Restrictor

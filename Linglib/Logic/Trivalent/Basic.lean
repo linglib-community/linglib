@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.BoundedOrder.Lattice
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Order.DeMorganAlgebra.Basic
+public import Linglib.Core.Order.DeMorganAlgebra.Kleene
 
 /-!
 # Three-valued truth
@@ -184,21 +184,6 @@ instance : InvolutiveCompl Trivalent where
 
 @[simp] theorem compl_eq_undefined_iff {a : Trivalent} : aᶜ = .undefined ↔ a = .undefined := by
   cases a <;> decide
-
-@[simp] theorem compl_compl (a : Trivalent) : aᶜᶜ = a := InvolutiveCompl.compl_compl a
-
-theorem compl_antitone : Antitone (compl : Trivalent → Trivalent) :=
-  fun _ _ ↦ InvolutiveCompl.compl_le_compl
-
-/-- The negation of a conjunction is the disjunction of the negations. -/
-theorem compl_inf (a b : Trivalent) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ := compl_antitone.map_min
-
-/-- The negation of a disjunction is the conjunction of the negations. -/
-theorem compl_sup (a b : Trivalent) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ := compl_antitone.map_max
-
-/-- The conjunction of a value with its negation is never above the disjunction of another value
-with its negation: a contradiction is never truer than an instance of excluded middle. -/
-instance : IsKleene Trivalent := ⟨by decide⟩
 
 /-- The conjunction of undefined with its negation is undefined, not false, so Kleene's negation is
 not a Boolean complement. -/

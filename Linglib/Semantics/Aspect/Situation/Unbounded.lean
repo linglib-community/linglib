@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aspect.Incremental
+public import Linglib.Semantics.Aspect.Situation.Incremental
 public import Linglib.Semantics.Mereology.Unbounded
 
 /-!

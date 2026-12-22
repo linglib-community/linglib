@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Aspect.AspectualClass
+public import Linglib.Semantics.Aspect.Situation.AspectualClass
 public import Linglib.Semantics.Mereology.Relation
 
 /-!

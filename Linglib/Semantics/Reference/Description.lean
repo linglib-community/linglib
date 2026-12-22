@@ -1,36 +1,60 @@
 module
 
-public import Linglib.Logic.Assignment
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Iota
 public import Linglib.Semantics.Reference.Definite
-public import Linglib.Semantics.Possession.Quantifier
+public import Linglib.Semantics.Possession.Relationalizer
+public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Presupposition.Strawson
 
 /-!
 # Definite descriptions
 
-A definite description denotes `iota` of a restrictor at a context and a situation: the only
-member of the restrictor there, and nothing when there is none or several. The
-[uniqueness definite](##Definite.unique) is the weak article of Schwarz and the covert iota of a
-bare noun over a restrictor of atoms. The [anaphoric definite](##Definite.anaphoric), his strong
-article, narrows the
-restrictor to the value of an index, so that [the index selects the referent and the situation
-only decides definedness](##Definite.mem_anaphoric), whereas the uniqueness definite's referent
-covaries with the situation. The [possessive](##Definite.possessive) is the iota over the
-restrictor relationalized by the possession relation, Barker's `Possession.π`, at the possessor,
-and [anaphora is the possessive over identity to the
-antecedent](##Definite.anaphoric_eq_possessive). An article strength [realizes one of the
-two](##Definite.ofStrength). On individuals ordered by part-of, the maximal definite
-`Definite.maximal` denotes the largest member of the restrictor, the uniqueness definite of the
-set of largest members. It is the uniqueness definite on a restrictor of atoms
-(`Definite.maximal_eq_unique_of_forall_isMin`), and it is what an article of uniqueness strength
-denotes, so that a plural definite denotes the sum of its restrictor.
+A definite description denotes the only member of a set of individuals fixed by its restrictor,
+a context and a situation. For a restrictor `R : Ctx → W → Set E` we define three descriptions,
+each `iota` of a set built from `R c s`:
 
-Predicating a scope of the uniqueness or the anaphoric definite gives [the same value at
-comparable restrictors wherever both values are
-defined](##Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent), so the restrictor
-of either is a Strawson upward and Strawson downward entailing position.
+* the uniqueness definite, `iota (R c s)`;
+* the maximal definite on individuals ordered by part-of, `greatest (R c s)`, that is
+  `iota {x | IsGreatest (R c s) x}`;
+* the possessive, `iota` of the members of `R c s` that the possessor stands in a relation to.
+
+The anaphoric definite at an index `d` of an assignment `g`, the variable `d` restricted to
+`R g s`, is the fourth: it is `iota (R g s ∩ {g d})`.
+
+The uniqueness definite is the weak article of Schwarz and the covert iota of a bare noun, and the
+anaphoric definite is his strong article. The index of the anaphoric definite selects its referent
+and the situation only decides whether it has one, whereas the referent of the uniqueness definite
+covaries with the situation. The maximal definite is the uniqueness definite on a restrictor of
+atoms, and on a plural restrictor it denotes the sum of the restrictor.
+
+The quantifier of a definite is the quantifier of its partial individual at each context and
+situation; that of the uniqueness definite is Russell's `Quantifier.Det.the`.
+
+Predicating a scope of the uniqueness or the anaphoric definite gives the same value at
+comparable restrictors wherever both values are defined, so the restrictor of either is a Strawson
+upward and a Strawson downward entailing position. The restrictor of the maximal definite is
+Strawson downward entailing for a scope that holds of the parts of what it holds of, and is not
+Strawson upward entailing.
+
+## Main definitions
+
+* `Definite.unique`, `Definite.maximal`, `Definite.possessive`: the three descriptions.
+* `Definite.ofStrength`: the description an article of a given strength denotes.
+* `Definite.quantifier`: the quantifier of a definite.
+
+## Main results
+
+* `Definite.anaphoric_eq_unique_inter`: the anaphoric definite is the uniqueness definite over
+  the restrictor narrowed to its antecedent.
+* `Definite.maximal_eq_unique_of_isAntichain`: the maximal definite is the uniqueness definite
+  where no member of the restrictor is part of another.
+* `Definite.anaphoric_eq_possessive`: the anaphoric definite is the possessive over identity to
+  the antecedent.
+* `Definite.quantifier_unique`: the quantifier of the uniqueness definite is `Quantifier.Det.the`.
+* `Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent`,
+  `Definite.strawsonAntitone_maximal_toTrivalent`,
+  `Definite.not_strawsonMonotone_maximal_toTrivalent`: Strawson monotonicity in the restrictor.
 
 ## Implementation notes
 
@@ -76,11 +100,6 @@ situation. -/
 theorem unique_dom : (unique R c s).Dom ↔ ∃! x, x ∈ R c s :=
   iota_dom
 
-/-- The uniqueness definite is undefined where the restrictor has two satisfiers. -/
-theorem unique_eq_none_of_ne {y : E} (hx : x ∈ R c s) (hy : y ∈ R c s) (hne : x ≠ y) :
-    unique R c s = Part.none :=
-  iota_eq_none_of_ne hx hy hne
-
 /-! ### The maximal definite -/
 
 section Maximal
@@ -90,19 +109,19 @@ variable [PartialOrder E]
 /-- The maximal definite over a restrictor denotes the largest member of the restrictor at the
 context and the situation, the article of [sharvy-1980]: *the dogs* is the sum of the dogs. -/
 noncomputable def maximal (R : Ctx → W → Set E) : Definite Ctx W E :=
-  fun c s ↦ iota {x | IsGreatest (R c s) x}
+  fun c s ↦ greatest (R c s)
 
 @[simp] theorem mem_maximal : x ∈ maximal R c s ↔ IsGreatest (R c s) x :=
-  mem_iota_isGreatest
+  mem_greatest
 
 theorem maximal_dom : (maximal R c s).Dom ↔ ∃ d, IsGreatest (R c s) d :=
-  iota_isGreatest_dom
+  greatest_dom
 
 /-- Where no member of the restrictor is part of another, the maximal definite is the
 uniqueness definite. -/
 theorem maximal_eq_unique_of_isAntichain (h : IsAntichain (· ≤ ·) (R c s)) :
     maximal R c s = unique R c s :=
-  h.iota_isGreatest
+  h.greatest_eq_iota
 
 /-- On a restrictor of atoms the maximal definite is the uniqueness definite: *the dog* is the
 only dog. -/
@@ -120,32 +139,15 @@ variable {R : (ι → E) → W → Set E} {d : ι} {g : ι → E}
 
 /-- The anaphoric definite is the uniqueness definite over the restrictor narrowed to the value of
 the index `d`, the strong article of [schwarz-2009]. -/
-noncomputable def anaphoric (R : (ι → E) → W → Set E) (d : ι) : Definite (ι → E) W E :=
-  unique fun g s ↦ R g s ∩ {g d}
-
-/-- The anaphoric definite denotes `x` iff `x` is its antecedent and the restrictor holds of the
-antecedent at the situation, so the index selects and the situation only decides definedness. -/
-@[simp] theorem mem_anaphoric : x ∈ anaphoric R d g s ↔ g d ∈ R g s ∧ x = g d :=
-  (Set.Subsingleton.mem_iota (s := R g s ∩ {g d}) fun _ ha _ hb ↦ ha.2.trans hb.2.symm).trans
-    ⟨fun ⟨h, hx⟩ ↦ ⟨hx ▸ h, hx⟩, fun ⟨h, hx⟩ ↦ ⟨hx ▸ h, hx⟩⟩
-
-/-- The anaphoric definite is defined iff the restrictor holds of its antecedent at the
-situation. -/
-theorem anaphoric_dom : (anaphoric R d g s).Dom ↔ g d ∈ R g s := by
-  rw [Part.dom_iff_mem]
-  simp only [mem_anaphoric, exists_eq_right]
-
-/-- Wherever the anaphoric definite is defined its referent is the antecedent, so the referent
-does not covary with the situation. -/
-theorem anaphoric_rigid {s' : W} {x' : E} (h : x ∈ anaphoric R d g s)
-    (h' : x' ∈ anaphoric R d g s') : x = x' :=
-  (mem_anaphoric.1 h).2.trans (mem_anaphoric.1 h').2.symm
+theorem anaphoric_eq_unique_inter (R : (ι → E) → W → Set E) (d : ι) :
+    anaphoric R d = unique fun g s ↦ R g s ∩ {g d} :=
+  funext₂ fun _ _ ↦ Part.ext fun _ ↦ mem_anaphoric.trans mem_iota_inter_singleton.symm
 
 /-- Where the antecedent is the only satisfier of the restrictor, the anaphoric definite denotes
 as the uniqueness definite. -/
 theorem anaphoric_eq_unique_of_forall_eq (h : ∀ y ∈ R g s, y = g d) :
     anaphoric R d g s = unique R g s :=
-  congrArg iota <| Set.inter_eq_left.2 h
+  (congrFun₂ (anaphoric_eq_unique_inter R d) g s).trans <| congrArg iota <| Set.inter_eq_left.2 h
 
 /-- An article strength realizes the maximal definite over a restrictor for uniqueness, which on
 a restrictor of atoms is the uniqueness definite, and the anaphoric definite for familiarity,
@@ -190,16 +192,11 @@ theorem possessive_dom :
     (possessive R possessor rel c s).Dom ↔ ∃! x, x ∈ R c s ∧ rel c s (possessor c s) x :=
   iota_dom
 
-theorem possNP_iff_exists_mem_possessive (B : Set E) :
-    Possession.PossNP (Quantifier.individual (possessor c s)) Quantifier.Det.the (rel c s)
-        (R c s) B ↔ ∃ x ∈ possessive R possessor rel c s, x ∈ B := by
-  rw [Possession.possNP_individual_the, Quantifier.Det.the_iff_exists_mem_iota]
-  rfl
-
 /-- The anaphoric definite is the possessive whose possessor is the antecedent and whose relation
 is identity, so anaphora is relational anaphora to the referent itself. -/
 theorem anaphoric_eq_possessive (R : (ι → E) → W → Set E) (d : ι) :
-    anaphoric R d = possessive R (fun g _ ↦ g d) fun _ _ y x ↦ x = y := rfl
+    anaphoric R d = possessive R (fun g _ ↦ g d) fun _ _ y x ↦ x = y :=
+  anaphoric_eq_unique_inter R d
 
 end Possessive
 
@@ -228,8 +225,8 @@ the restrictor: where a restrictor and a larger one each have one member, it is 
 theorem strawsonMonotone_and_strawsonAntitone_unique_toTrivalent (scope : E → W → Prop) (c : Ctx) :
     StrawsonMonotone (fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c) ∧
       StrawsonAntitone fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c :=
-  strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ hab _ _ _ hx hy ↦
-    (mem_unique.1 hy).2 _ (hab _ _ (mem_unique.1 hx).1)
+  strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ hab _ _ _ ↦
+    eq_of_mem_iota_of_subset (hab _ _)
 
 /-- Predication of the anaphoric definite is Strawson upward and Strawson downward entailing in
 the restrictor, its referent being the antecedent whatever the restrictor. -/
@@ -240,19 +237,50 @@ theorem strawsonMonotone_and_strawsonAntitone_anaphoric_toTrivalent (scope : E �
   strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ _ _ _ _ hx hy ↦
     (mem_anaphoric.1 hx).2.trans (mem_anaphoric.1 hy).2.symm
 
+/-- Predication of the maximal definite is Strawson downward entailing in the restrictor for a
+scope that holds of the parts of what it holds of: the largest member of a restrictor is part of
+the largest member of a larger one. -/
+theorem strawsonAntitone_maximal_toTrivalent [PartialOrder E] {scope : E → W → Prop}
+    (hs : ∀ w, Antitone (scope · w)) (c : Ctx) :
+    StrawsonAntitone fun R : Ctx → W → Set E ↦ (maximal R).toTrivalent scope c :=
+  strawsonAntitone_iff.2 fun _ _ h w hq hp ↦
+    let ⟨_, hb, hsb⟩ := toTrivalent_eq_true_iff.1 hq
+    let ⟨_, ha, hsa⟩ := toTrivalent_eq_false_iff.1 hp
+    hsa (hs w ((mem_maximal.1 hb).2 (h c w (mem_maximal.1 ha).1)) hsb)
+
+/-- Predication of the maximal definite is not Strawson upward entailing in the restrictor: of two
+individuals, one part of the other, a scope can hold of the smaller and not of the larger. -/
+theorem not_strawsonMonotone_maximal_toTrivalent :
+    ¬ StrawsonMonotone fun R : Unit → Unit → Set Bool ↦
+      (maximal R).toTrivalent (fun x _ ↦ x = false) () := fun h ↦
+  strawsonMonotone_iff.1 h (p := fun _ _ ↦ {false}) (q := fun _ _ ↦ Set.univ)
+    (fun _ _ ↦ Set.subset_univ _) ()
+    (toTrivalent_eq_true_iff.2 ⟨false, mem_maximal.2 isGreatest_singleton, rfl⟩)
+    (toTrivalent_eq_false_iff.2
+      ⟨true, mem_maximal.2 ⟨trivial, fun b _ ↦ Bool.le_true b⟩, Bool.noConfusion⟩)
+
 end Strawson
 
 /-! ### The quantifier of a definite -/
 
+section Quantifier
+
+open Quantifier
+
 /-- The quantifier of a definite holds of the sets its referent belongs to, and of none where it
-has no referent: the individual of the referent. -/
+has no referent: the quantifier of its partial individual at each context and situation. -/
 def quantifier (nd : Definite Ctx W E) (c : Ctx) (s : W) : Quantifier E :=
-  fun V ↦ ∃ x ∈ nd c s, x ∈ V
+  ofPart (nd c s)
 
 theorem quantifier_injective :
     Function.Injective (quantifier : Definite Ctx W E → Ctx → W → Quantifier E) :=
-  fun nd nd' h ↦ funext fun c ↦ funext fun s ↦ Part.ext fun x ↦ by
-    have := congrFun (congrFun (congrFun h c) s) {x}
-    simpa [quantifier] using this
+  fun _ _ h ↦ funext₂ fun c s ↦ ofPart_injective (congrFun₂ h c s)
+
+/-- The quantifier of the uniqueness definite is Russell's definite article. -/
+@[simp] theorem quantifier_unique (R : Ctx → W → Set E) (c : Ctx) (s : W) :
+    (unique R).quantifier c s = Det.the (R c s) :=
+  (Det.the_eq_ofPart_iota _).symm
+
+end Quantifier
 
 end Definite
