@@ -10,7 +10,6 @@ public import Mathlib.Order.RelClasses
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Fin
 public import Linglib.Core.Order.PiLex
-public import Linglib.Core.Order.RelClasses
 
 /-!
 # Constraint rankings
@@ -197,20 +196,15 @@ theorem toRel_iff_dominates {i j : ι} (hij : i ≠ j) :
 variable {r} {σ τ : Ranking.Enumeration ι n}
 
 /-- Two rankings with the same order are equal. -/
-theorem toRel_injective : Function.Injective (toRel (ι := ι) (n := n)) := by
-  intro σ τ h
-  have hmono : Monotone (⇑τ.symm ∘ ⇑σ) := by
-    intro a b hab
-    have hrel : σ.toRel (σ a) (σ b) := by
-      show σ.symm (σ a) ≤ σ.symm (σ b)
-      simpa using hab
-    rw [h] at hrel
-    exact hrel
+theorem toRel_le_toRel_iff : σ.toRel ≤ τ.toRel ↔ σ = τ := by
+  refine ⟨fun h => ?_, fun h => h ▸ le_refl _⟩
+  have hmono : Monotone (⇑τ.symm ∘ ⇑σ) := fun a b hab =>
+    h (σ a) (σ b) (show σ.symm (σ a) ≤ σ.symm (σ b) by simpa using hab)
   have hcomp := (hmono.strictMono_of_injective (τ.symm.injective.comp σ.injective)).eq_id
   exact Equiv.ext fun k => (Equiv.symm_apply_eq τ).mp (congr_fun hcomp k)
 
-theorem toRel_le_toRel_iff : σ.toRel ≤ τ.toRel ↔ σ = τ :=
-  ⟨fun h => toRel_injective (total_eq_of_le h), fun h => h ▸ le_refl _⟩
+theorem toRel_injective : Function.Injective (toRel (ι := ι) (n := n)) :=
+  fun _ _ h => toRel_le_toRel_iff.1 h.le
 
 /-- Every linear order on the constraints is the order of some ranking. -/
 theorem exists_toRel_eq [Fintype ι] (s : ι → ι → Prop) [IsLinearOrder ι s]
@@ -220,11 +214,14 @@ theorem exists_toRel_eq [Fintype ι] (s : ι → ι → Prop) [IsLinearOrder ι 
   let e : Fin (Finset.univ.sort s).length ≃ ι :=
     List.Nodup.getEquivOfForallMemList _ (Finset.sort_nodup _ _)
       fun x => by simp
-  refine ⟨(finCongr hlen).symm.trans e, total_eq_of_le fun a b hab => ?_⟩
-  have h := (Finset.pairwise_sort _ _).rel_get_of_le
-    (show e.symm a ≤ e.symm b from hab)
-  rwa [show (Finset.univ.sort s).get (e.symm a) = a from e.apply_symm_apply a,
-    show (Finset.univ.sort s).get (e.symm b) = b from e.apply_symm_apply b] at h
+  have hle (a b : ι) (hab : e.symm a ≤ e.symm b) : s a b := by
+    have h := (Finset.pairwise_sort _ _).rel_get_of_le hab
+    rwa [show (Finset.univ.sort s).get (e.symm a) = a from e.apply_symm_apply a,
+      show (Finset.univ.sort s).get (e.symm b) = b from e.apply_symm_apply b] at h
+  refine ⟨(finCongr hlen).symm.trans e, funext₂ fun a b => propext ⟨hle a b, fun hs => ?_⟩⟩
+  obtain hab | hba := le_total (e.symm a) (e.symm b)
+  · exact hab
+  · exact (antisymm hs (hle b a hba)) ▸ le_refl _
 
 /-- If `f` maps the constraints injectively into a linear order, some ranking orders them by their
 values under `f`. -/

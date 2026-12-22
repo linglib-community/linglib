@@ -8,7 +8,7 @@ module
 public import Mathlib.Computability.MyhillNerode
 public import Mathlib.Data.List.Infix
 public import Linglib.Core.Computability.PiecewiseTestable
-public import Linglib.Core.Order.WellQuasiOrder
+public import Mathlib.Order.WellFoundedSet
 
 /-!
 # Shuffle ideals and sublist-closed languages
@@ -114,12 +114,28 @@ theorem IsSublistClosed.mem_compl_of_sublist (hL : L.IsSublistClosed) {v w : Lis
 theorem isSublistClosed_compl_shuffleIdeal (w : List α) : (shuffleIdeal w)ᶜ.IsSublistClosed :=
   fun _ _ hvw hw hm ↦ hw (hm.trans hvw)
 
+/-- **Higman's lemma**: over a finite alphabet every sequence of words has an earlier word that is a
+subsequence of a later one. -/
+theorem wellQuasiOrdered_sublist [Finite α] :
+    WellQuasiOrdered (List.Sublist : List α → List α → Prop) := fun f ↦ by
+  obtain ⟨m, n, hmn, h⟩ := Set.PartiallyWellOrderedOn.exists_lt
+    (Set.PartiallyWellOrderedOn.partiallyWellOrderedOn_sublistForall₂ (Eq : α → α → Prop)
+      Set.finite_univ.partiallyWellOrderedOn) (f := f) fun _ _ _ ↦ Set.mem_univ _
+  exact ⟨m, n, hmn, by simpa [sublistForall₂_iff, forall₂_eq_eq_eq] using h⟩
+
 /-- **Finite forbidden basis**: over a finite alphabet a sublist-closed language is avoidance of
-finitely many forbidden subsequences, the finite-basis property of well-quasi-orders
-(`WellQuasiOrdered.exists_finset_eq_biUnion`) at Higman's lemma. -/
+finitely many forbidden subsequences, the shortest words outside it, which are pairwise
+incomparable and so finite in number by Higman's lemma. -/
 theorem IsSublistClosed.exists_finset_compl_eq_biSup_shuffleIdeal [Finite α]
-    (hL : L.IsSublistClosed) : ∃ F : Finset (List α), Lᶜ = ⨆ m ∈ F, shuffleIdeal m :=
-  List.wellQuasiOrdered_sublist.exists_finset_eq_biUnion fun _ _ ↦ hL.mem_compl_of_sublist
+    (hL : L.IsSublistClosed) : ∃ F : Finset (List α), Lᶜ = ⨆ m ∈ F, shuffleIdeal m := by
+  have hwqo := wellQuasiOrdered_sublist (α := α)
+  have hfin : {m | m ∈ Lᶜ ∧ ∀ v ∈ Lᶜ, v <+ m → v = m}.Finite :=
+    IsAntichain.finite_of_wellQuasiOrdered (fun _ hv _ hw hne h ↦ hne (hw.2 _ hv.1 h)) hwqo
+  refine ⟨hfin.toFinset, Set.Subset.antisymm (fun w hw ↦ ?_)
+    (iSup₂_le fun m hm _ h ↦ hL.mem_compl_of_sublist h (hfin.mem_toFinset.1 hm).1)⟩
+  obtain ⟨m, ⟨hm, hmw⟩, hmin⟩ := hwqo.wellFounded.has_min {m | m ∈ Lᶜ ∧ m <+ w} ⟨w, hw, .refl w⟩
+  refine le_iSup₂ (f := fun m _ ↦ shuffleIdeal m) m (hfin.mem_toFinset.2 ⟨hm, fun v hv h ↦ ?_⟩) hmw
+  exact h.antisymm (not_not.1 fun h' ↦ hmin v ⟨hv, h.trans hmw⟩ ⟨h, h'⟩)
 
 /-- Over a finite alphabet a sublist-closed language is piecewise testable, at the length of its
 longest forbidden basis word. -/

@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.WithBot
 public import Linglib.Semantics.Mereology.Fusion
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Set.Finite.Basic

@@ -5,7 +5,6 @@ public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
 public import Linglib.Semantics.Aspect.Telicity
 public import Linglib.Semantics.Aspect.Unbounded
-public import Linglib.Core.Order.Antichain
 public import Linglib.Semantics.Events.Trajectory
 
 /-!
@@ -275,9 +274,23 @@ open Mereology Aspect
 variable {H : Type*} [PartialOrder α] [PartialOrder H] [PartialOrder E] {θ : SetRel (α × H) E}
   {X : Set α} {P : Set H}
 
+theorem qua_prod (hX : QUA X) (hP : QUA P) : QUA (X ×ˢ P) := by
+  rintro ⟨a, c⟩ ⟨ha, hc⟩ ⟨b, d⟩ ⟨hb, hd⟩ hne ⟨hab, hcd⟩
+  exact hne (Prod.ext (hX.eq ha hb hab) (hP.eq hc hd hcd))
+
+theorem qua_prod_iff (hX : X.Nonempty) (hP : P.Nonempty) : QUA (X ×ˢ P) ↔ QUA X ∧ QUA P := by
+  refine ⟨fun h ↦ ⟨fun a ha b hb hne hab ↦ ?_, fun c hc d hd hne hcd ↦ ?_⟩,
+    fun h ↦ qua_prod h.1 h.2⟩
+  · obtain ⟨c, hc⟩ := hP
+    exact h (x := (a, c)) ⟨ha, hc⟩ (y := (b, c)) ⟨hb, hc⟩ (hne <| congrArg Prod.fst ·)
+      ⟨hab, le_rfl⟩
+  · obtain ⟨a, ha⟩ := hX
+    exact h (x := (a, c)) ⟨ha, hc⟩ (y := (a, d)) ⟨ha, hd⟩ (hne <| congrArg Prod.snd ·)
+      ⟨le_rfl, hcd⟩
+
 -- (54), (56a), (57a)
 theorem qua_vp_prod (hU : UP θ) (hO : MSO θ) (hX : QUA X) (hP : QUA P) : QUA (VP θ (X ×ˢ P)) :=
-  vp_qua hU hO (hX.prod hP)
+  vp_qua hU hO (qua_prod hX hP)
 
 /-- A predicate is quantized exactly when its description of the theme and its description of
 the scale both are, so that all of the theme crosses all of the scale: *the ball rolled to the
@@ -285,7 +298,7 @@ bottom* is telic, and *balls rolled to the bottom* and *the ball rolled further*
 ((54)–(57)). -/
 theorem qua_vp_prod_iff (hU : UP θ) (hE : MSE θ) (hO : MSO θ) (hdom : X ×ˢ P ⊆ θ.dom)
     (hX : X.Nonempty) (hP : P.Nonempty) : QUA (VP θ (X ×ˢ P)) ↔ QUA X ∧ QUA P :=
-  (qua_vp_iff hU hE hO hdom).trans (isAntichain_prod_iff hX hP)
+  (qua_vp_iff hU hE hO hdom).trans (qua_prod_iff hX hP)
 
 /-- A quantized predicate of theme and scale is telic. -/
 theorem isTelic_vp_prod {precedes : E → E → Prop} [IsStrictOrder E precedes]

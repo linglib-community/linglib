@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Comparable
+public import Mathlib.Data.Ordering.Lemmas
+public import Mathlib.Order.Comparable
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Core.Order.IntervalOrder.Basic
 

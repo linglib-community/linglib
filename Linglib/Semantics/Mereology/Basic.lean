@@ -20,7 +20,7 @@ member (`Mereology.qua_and_cum_iff_subsingleton`).
 Atoms and counting are stated here on a carrier with a least element `⊥`, as the sets of atoms
 of a model are: an atom is `IsAtom`, two individuals overlap when they are not `Disjoint`
 (`Mereology.not_disjoint_iff_exists`), and `⊥` is no individual. On a part structure without a
-null element an atom is `IsMin` and overlap is `Mereology.Overlap`; `WithBot.isAtom_coe` and
+null element an atom is `IsMin` and overlap is `Mereology.Overlap`; `WithBot.bot_covBy_coe` and
 `Mereology.overlap_iff_not_disjoint_coe` translate between the two.
 
 ## Implementation notes
