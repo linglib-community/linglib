@@ -34,11 +34,27 @@ the domain have constant sizes across the context and that the quantifier is not
 relevant points of the tree there, become the condition at each world under which the
 presupposition is required.
 
+George's Peters-Kleene deployment evaluates the same sentences with three-valued predicates, the
+restrictor before the scope. A deployed quantifier gives the sentence a truth value throughout a
+context exactly when the trigger in the restrictor is transparent at its own assertion, with every
+scope as a continuation, and the trigger in the scope is transparent at its own assertion, with the
+gaps of the restrictor read as false. Transparency asks this of every assertion a trigger could
+make, and not only of the one it makes, so it requires at least as much. For *no* it requires more:
+one individual of the restrictor of whom the trigger is true makes the sentence false, whatever
+holds of the others. Schlenker compares transparency with an incremental Kleene account in this way,
+and by the same example, in the long version of Local Contexts.
+
 ## Main results
 
 * `isLocalContext_scopeTruth`, `transparent_scopeTruth_iff`: universal projection from the
   nuclear scope.
-* `transparentAt_scopeTruth_iff`: definedness by supervaluation of a trigger in the nuclear scope.
+* `transparentAt_scopeTruth_iff`, `transparentAt_restrictorTruth_iff`: a trigger is transparent at
+  its assertion iff every way of resolving it gives the quantified sentence one truth value, and
+  for a trigger in the restrictor one quantifier.
+* `forall_deployDeterminer_ne_undefined_iff`: Peters-Kleene deployment is defined throughout a
+  context iff the triggers of the restrictor and of the scope are transparent at their assertions.
+* `forall_deployDeterminer_ne_undefined_of_transparent`, `transparentAt_no_and_not_transparent`:
+  deployment requires no more than transparency, and for *no* it requires less.
 * `isLocalContext_restrictorTruth`, `transparent_restrictorTruth_iff`: universal projection from
   the restrictor, with every scope as a continuation.
 
@@ -54,7 +70,9 @@ truth value depends on (`Set.DependsOn`).
 * [van-benthem-1984]
 * [heim-1983]
 * [schlenker-2007]
+* [schlenker-2008b]
 * [schlenker-2009]
+* [george-2014]
 -/
 
 @[expose] public section
@@ -93,31 +111,66 @@ theorem dependsOn_slice [Finite E] {β : Type*} (w : W) (g : Set E → β) :
     ∃ s : Set (W × E), s.Finite ∧ Set.DependsOn (fun d ↦ g (Prod.mk w ⁻¹' d)) s :=
   ⟨_, Set.finite_univ.image _, (Set.dependsOn_univ g).comp_preimage _⟩
 
+/-! ### Transparency at an assertion -/
+
+section TransparentAt
+
+variable {q : NumberTree} {A : W → Set E} {C : Set W} {P a : Set (W × E)} {w : W}
+
+private theorem exists_inf_eq_inf {D : Set E} (hD : ∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) :
+    ∃ d : Set (W × E), P ⊓ d = P ⊓ a ∧ Prod.mk w ⁻¹' d = D := by
+  classical
+  refine ⟨{x | if x.1 = w then x.2 ∈ D else x ∈ a},
+    Set.ext fun ⟨v, e⟩ ↦ and_congr_right fun hp ↦ ?_, by ext e; simp⟩
+  by_cases hv : v = w
+  · subst hv
+    simpa using hD e hp
+  · simp [hv]
+
+private theorem mem_iff_of_inf_eq_inf {d : Set (W × E)} (hd : P ⊓ d = P ⊓ a) (e : E)
+    (hp : (w, e) ∈ P) : e ∈ Prod.mk w ⁻¹' d ↔ (w, e) ∈ a := by
+  simpa [hp] using congrArg ((w, e) ∈ ·) hd
+
 /-- A trigger in the nuclear scope that presupposes `P` and asserts `a` is transparent at `a` iff at
 each world of the context the quantifier gives one value to every scope that agrees with `a` on
 the individuals that satisfy `P` there. -/
-theorem transparentAt_scopeTruth_iff {q : NumberTree} {A : W → Set E} {C : Set W}
-    {P a : Set (W × E)} :
+theorem transparentAt_scopeTruth_iff :
     TransparentAt C {scopeTruth q A} P a ↔ ∀ w ∈ C, ∀ D D' : Set E,
       (∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) → (∀ e, (w, e) ∈ P → (e ∈ D' ↔ (w, e) ∈ a)) →
         (q.toDet (A w) D ↔ q.toDet (A w) D') := by
-  classical
   simp only [transparentAt_iff, Set.mem_singleton_iff, forall_eq]
-  refine ⟨fun h w hw D D' hD hD' ↦ ?_, fun h d d' hd hd' w hw ↦ ?_⟩
-  · let ext (D : Set E) : Set (W × E) := {p | if p.1 = w then p.2 ∈ D else p ∈ a}
-    have hpre (D : Set E) : Prod.mk w ⁻¹' ext D = D := by ext e; simp [ext]
-    have hext {D : Set E} (hD : ∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) :
-        P ⊓ ext D = P ⊓ a := Set.ext fun ⟨u, e⟩ ↦ and_congr_right fun hp ↦ by
-      by_cases hu : u = w
-      · subst hu; simpa [ext] using hD e hp
-      · simp [ext, hu]
-    simpa [scopeTruth, hpre] using h _ _ (hext hD) (hext hD') w hw
-  · have agree {d : Set (W × E)} (hd : P ⊓ d = P ⊓ a) (e : E) (hp : (w, e) ∈ P) :
-        (w, e) ∈ d ↔ (w, e) ∈ a := by
-      simpa [hp] using congrArg ((w, e) ∈ ·) hd
-    exact h w hw (Prod.mk w ⁻¹' d) (Prod.mk w ⁻¹' d') (agree hd) (agree hd')
+  refine ⟨fun h w hw D D' hD hD' ↦ ?_, fun h d d' hd hd' w hw ↦
+    h w hw _ _ (mem_iff_of_inf_eq_inf hd) (mem_iff_of_inf_eq_inf hd')⟩
+  obtain ⟨d, hd, rfl⟩ := exists_inf_eq_inf hD
+  obtain ⟨d', hd', rfl⟩ := exists_inf_eq_inf hD'
+  exact h d d' hd hd' w hw
+
+/-- With every scope as a continuation, a trigger in the restrictor that presupposes `P` and asserts
+`a` is transparent at `a` iff at each world of the context the determiner makes one quantifier of
+every restrictor that agrees with `a` on the individuals that satisfy `P` there. -/
+theorem transparentAt_restrictorTruth_iff :
+    TransparentAt C (Set.range (restrictorTruth q)) P a ↔ ∀ w ∈ C, ∀ D D' : Set E,
+      (∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) → (∀ e, (w, e) ∈ P → (e ∈ D' ↔ (w, e) ∈ a)) →
+        q.toDet D = q.toDet D' := by
+  simp only [transparentAt_iff, Set.forall_mem_range]
+  refine ⟨fun h w hw D D' hD hD' ↦ funext fun B ↦ propext ?_, fun h B d d' hd hd' w hw ↦
+    Iff.of_eq <| congrFun
+      (h w hw _ _ (mem_iff_of_inf_eq_inf hd) (mem_iff_of_inf_eq_inf hd')) (B w)⟩
+  obtain ⟨d, hd, rfl⟩ := exists_inf_eq_inf hD
+  obtain ⟨d', hd', rfl⟩ := exists_inf_eq_inf hD'
+  exact h (fun _ ↦ B) d d' hd hd' w hw
+
+end TransparentAt
 
 /-! ### Deployment -/
+
+open Trivalent in
+/-- The ways of resolving a trigger at a world, given what it presupposes and asserts, are the
+repairs of its trivalent meaning there. -/
+theorem forall_mem_iff_posExt_iff_mem_interval {p : W × E → Trivalent} {w : W} {D : Set E} :
+    (∀ e, (w, e) ∈ (gapExt p)ᶜ → (e ∈ D ↔ (w, e) ∈ posExt p)) ↔
+      D ∈ Trivalent.interval fun e ↦ p (w, e) :=
+  mem_interval_iff_forall_ne_undefined.symm
 
 open Trivalent in
 /-- A trigger in the nuclear scope is transparent at its assertion iff the quantifier deployed on
@@ -126,20 +179,35 @@ theorem transparentAt_scopeTruth_iff_deployQuantifier {q : NumberTree} {A : W �
     {C : Set W} (p : W × E → Trivalent) :
     TransparentAt C {scopeTruth q A} (gapExt p)ᶜ (posExt p) ↔
       ∀ w ∈ C, deployQuantifier (q.toDet (A w)) (fun e ↦ p (w, e)) ≠ .undefined := by
-  rw [transparentAt_scopeTruth_iff]
-  refine forall₂_congr fun w _ ↦ ?_
-  rw [deployQuantifier_ne_undefined_iff]
-  have key (D : Set E) : (∀ e, (w, e) ∈ (gapExt p)ᶜ → (e ∈ D ↔ (w, e) ∈ posExt p)) ↔
-      D ∈ Trivalent.interval fun e ↦ p (w, e) := by
-    change (∀ e, p (w, e) ≠ .undefined → (e ∈ D ↔ p (w, e) = .true)) ↔
-      (∀ e, p (w, e) = .true → e ∈ D) ∧ ∀ e, e ∈ D → ¬ p (w, e) = .false
-    refine ⟨fun h ↦ ⟨fun e he ↦ (h e (he ▸ by decide)).2 he, fun e hD hn ↦ ?_⟩,
-      fun h e hdef ↦ ⟨fun hD ↦ ?_, h.1 e⟩⟩
-    · exact absurd (hn.symm.trans ((h e (hn ▸ by decide)).1 hD)) (by decide)
-    · rcases (p (w, e)).trichotomy with hf | hd | ht
-      exacts [absurd hf (h.2 e hD), absurd hd hdef, ht]
-  exact ⟨fun h X hX Y hY ↦ h X Y ((key X).2 hX) ((key Y).2 hY),
-    fun h D D' hD hD' ↦ h D ((key D).1 hD) D' ((key D').1 hD')⟩
+  simp only [transparentAt_scopeTruth_iff, forall_mem_iff_posExt_iff_mem_interval,
+    deployQuantifier_ne_undefined_iff]
+  exact forall₂_congr fun _ _ ↦
+    ⟨fun h D hD D' hD' ↦ h D D' hD hD', fun h D D' hD hD' ↦ h D hD D' hD'⟩
+
+open Trivalent in
+/-- Peters-Kleene deployment gives a quantified sentence a truth value throughout a context iff its
+triggers are transparent at their assertions: the trigger of the restrictor, with every scope as a
+continuation, and the trigger of the scope, after the restrictor. -/
+theorem forall_deployDeterminer_ne_undefined_iff {q : NumberTree} {C : Set W}
+    (r p : W × E → Trivalent) :
+    (∀ w ∈ C, deployDeterminer q.toDet (fun e ↦ r (w, e)) (fun e ↦ p (w, e)) ≠ .undefined) ↔
+      TransparentAt C (Set.range (restrictorTruth q)) (gapExt r)ᶜ (posExt r) ∧
+        TransparentAt C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (gapExt p)ᶜ (posExt p) := by
+  simp only [transparentAt_scopeTruth_iff_deployQuantifier, transparentAt_restrictorTruth_iff,
+    forall_mem_iff_posExt_iff_mem_interval, deployDeterminer_ne_undefined_iff, forall_and]
+  refine and_congr_left fun _ ↦ forall₂_congr fun w _ ↦
+    ⟨fun h D D' hD hD' ↦ (h D hD).trans (h D' hD').symm, fun h D hD ↦
+      h D _ hD (posExt_mem_interval _)⟩
+
+open Trivalent in
+/-- If the triggers of the restrictor and of the scope are transparent, then Peters-Kleene
+deployment gives the sentence a truth value throughout the context. -/
+theorem forall_deployDeterminer_ne_undefined_of_transparent {q : NumberTree} {C : Set W}
+    {r p : W × E → Trivalent}
+    (hr : Transparent C (Set.range (restrictorTruth q)) (gapExt r)ᶜ)
+    (hp : Transparent C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (gapExt p)ᶜ) :
+    ∀ w ∈ C, deployDeterminer q.toDet (fun e ↦ r (w, e)) (fun e ↦ p (w, e)) ≠ .undefined :=
+  (forall_deployDeterminer_ne_undefined_iff r p).2 ⟨hr.transparentAt _, hp.transparentAt _⟩
 
 open Trivalent in
 /-- A presupposition of the nuclear scope is transparent iff the deployed quantifier is defined
@@ -191,6 +259,26 @@ theorem transparent_scopeTruth_iff {A : W → Set E} {P : Set (W × E)} :
   rw [← (isLocalContext_scopeTruth q A C).satisfied_iff_transparent,
     IsLocalContext.satisfied_iff (isLocalContext_scopeTruth q A C)]
   exact ⟨fun h w hw hc e he ↦ h ⟨hw, he, hc⟩, fun h ⟨w, e⟩ ⟨hw, he, hc⟩ ↦ h w hw hc e he⟩
+
+/-- If one individual of the restrictor fails the presupposition `P` of the scope and another
+satisfies `P` and the assertion `a`, then *no* is false however the trigger is resolved, so the
+trigger is transparent at `a`, but it is not transparent (the example in the proof of Theorem 38 of
+[schlenker-2008b]). -/
+theorem transparentAt_no_and_not_transparent {A : W → Set E} {P a : Set (W × E)} {w : W}
+    {d₁ d₂ : E} (h₁ : d₁ ∈ A w) (hP₁ : (w, d₁) ∉ P) (h₂ : d₂ ∈ A w) (hP₂ : (w, d₂) ∈ P)
+    (ha₂ : (w, d₂) ∈ a) :
+    TransparentAt {w} {scopeTruth .no A} P a ∧ ¬ Transparent {w} {scopeTruth .no A} P := by
+  have hno (D : Set E) : NumberTree.no.toDet (A w) D ↔ ∀ e ∈ A w, e ∉ D := by
+    change (A w ∩ D).ncard = 0 ↔ _
+    rw [Set.ncard_eq_zero, Set.eq_empty_iff_forall_notMem]
+    simp
+  refine ⟨transparentAt_scopeTruth_iff.2 ?_, fun h ↦ ?_⟩
+  · simp only [Set.mem_singleton_iff, forall_eq, hno]
+    exact fun D D' hD hD' ↦ iff_of_false (fun h ↦ h d₂ h₂ ((hD d₂ hP₂).2 ha₂))
+      fun h ↦ h d₂ h₂ ((hD' d₂ hP₂).2 ha₂)
+  · refine (hno _).1 ((h _ rfl {(w, d₁)} w rfl).1 ((hno _).2 ?_)) d₁ h₁ rfl
+    rintro e - ⟨hP, he⟩
+    exact hP₁ (Set.mem_singleton_iff.1 he ▸ hP)
 
 /-! ### The restrictor -/
 
