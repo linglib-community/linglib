@@ -109,12 +109,14 @@ questions in order. The first yes decides.
 2. **Is it a type that descriptions are written in**, such as a
    category, a feature or an order? `Syntax/<Object>/`, or
    `Syntax/Feature/<Name>/` for person, number, gender and case.
-   `Linglib/Syntax/Feature/README.md` says what counts as a feature.
+   "Feature" is descriptive there: a category of inflection with a
+   set of values, not a claim that grammars have such a primitive.
 3. **Is it a structure any framework could build on**, such as a tree,
    a spine or a graph? `Syntax/<Structure>/`.
 4. **Is it theory stated only on those shared types?** It lives with
-   the shared object it is about. One account's analysis is named for
-   the account.
+   the shared object it is about, as the rules of case assignment live
+   with the values of case. One account's analysis is named for the
+   account.
 5. **Does it need a framework's own objects?** That framework's
    directory. A file that relates the framework's objects to a shared
    type `T` is named for `T`: `<Framework>/<T>.lean`.

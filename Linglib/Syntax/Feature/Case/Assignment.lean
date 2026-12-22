@@ -65,6 +65,11 @@ counts over the list before it and after it.
 
 ## Implementation notes
 
+Case comes from the place of a nominal in its clause and not from the noun, but a rule that assigns
+it is still theory about one feature, so it is kept with the values of case. The rules assume that
+case is a feature a nominal bears and is given a value of, since what they fill is a `FeatureSlot`.
+Accounts on which it is something else are named with the values (`Case`).
+
 The nominals are a type `ι`, whatever identifies them in a study: positions `Fin n`, labels, or the
 tokens of a tree. What stands above what is a relation the study supplies: c-command in a tree, the
 hierarchy of functions in a lexical account. It is not an `LT` instance because a grammar may vary
