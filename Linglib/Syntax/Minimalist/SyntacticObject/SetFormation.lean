@@ -94,11 +94,10 @@ objects. -/
 theorem toZFSet_injective_iff :
     Injective (toZFSet f) ↔ Injective f ∧ ∀ a x y, f a ≠ {toZFSet f x, toZFSet f y} := by
   let _ := setFormation.{u}
-  refine FreeCommMagma.lift_injective_iff fun p q h ↦ ?_
-  induction p, q using Sym2.inductionOn₂ with | _ a b c d
-  have h : ({a, b} : ZFSet) = {c, d} := h
-  have h' : ({a, b} : Set ZFSet) = {c, d} := by simpa using congrArg SetLike.coe h
-  exact Sym2.eq_iff.2 (Set.pair_eq_pair_iff.1 h')
+  have mem (z : ZFSet) (p : Sym2 ZFSet) : z ∈ Sym2.mul p ↔ z ∈ p := by
+    induction p with | _ s t
+    exact ZFSet.mem_pair.trans Sym2.mem_iff.symm
+  exact FreeCommMagma.lift_injective_iff fun p q h ↦ Sym2.ext fun z ↦ by rw [← mem, h, mem]
 
 /-! ### Containment -/
 
@@ -147,9 +146,7 @@ theorem exists_toZFSet (α : Type u) :
       rw [toZFSet_mul]
       exact hl.trans (ZFSet.rank_lt_of_mem (by simp)).le
   have hlt {s t : ZFSet.{u}} (h : TransGen (· ∈ ·) s t) : s.rank < t.rank := by
-    induction h with
-    | single h => exact ZFSet.rank_lt_of_mem h
-    | tail _ h ih => exact ih.trans (ZFSet.rank_lt_of_mem h)
+    simpa [transGen_eq_self] using h.lift ZFSet.rank fun _ _ ↦ ZFSet.rank_lt_of_mem
   refine ⟨f, fun a b h ↦ Ordinal.typein_injective WellOrderingRel ?_,
     fun a x h ↦ ((hlt h).trans_eq (hrank a)).not_ge (hle x)⟩
   have h : (g a).toZFSet ∈ f b := h ▸ by simp [f]
