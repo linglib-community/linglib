@@ -48,6 +48,7 @@ the present.
 namespace English.Tense
 
 open English.Verbs English.Auxiliaries
+open _root_.Agreement (Cell)
 open scoped List
 
 /-- A verb in a tense form is a lexical verb or one of the tense auxiliaries, perfect *have* and
@@ -109,21 +110,21 @@ end TenseVerb
     progressive.form? .pastParticiple = some "been" := by decide
 
 /-- The agreement features of a subject in the cell `c`. -/
-def features (c : Cell) : Agreement.Features := .personNumber (c .person) (c .number)
+def features (c : Cell Value) : Agreement.Features := .personNumber (c .person) (c .number)
 
-@[simp] theorem finite?_perfect_pres (c : Cell) :
+@[simp] theorem finite?_perfect_pres (c : Cell Value) :
     perfect.finite? (.finite .present) (features c) = some (havePresent.form c) :=
   realize_paradigm _ _ _
 
-@[simp] theorem finite?_perfect_past (c : Cell) :
+@[simp] theorem finite?_perfect_past (c : Cell Value) :
     perfect.finite? (.finite .past) (features c) = some had.form :=
   realize_paradigm _ _ _
 
-@[simp] theorem finite?_progressive_pres (c : Cell) :
+@[simp] theorem finite?_progressive_pres (c : Cell Value) :
     progressive.finite? (.finite .present) (features c) = some (bePresent.form c) :=
   realize_paradigm _ _ _
 
-@[simp] theorem finite?_progressive_past (c : Cell) :
+@[simp] theorem finite?_progressive_past (c : Cell Value) :
     progressive.finite? (.finite .past) (features c) = some (bePreterite.form c) :=
   realize_paradigm _ _ _
 
@@ -134,7 +135,7 @@ all its nonfinite forms; progressive *be* has the plain form *be* and the past p
 a nonfinite form is the tense auxiliary that determines that form and comes before the verb, so
 that *have* governs *be* and a lexical verb and *be* a lexical verb only, and no tense auxiliary
 governs the plain form, which a modal determines. -/
-def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
+def periphrasis (c : Cell Value) : Tense.Periphrasis TenseVerb where
   finite
     | .lexical v, .present =>
       some (presentForm (v.realize .thirdSg) (v.realize .plainPresent) (c .person) (c .number))
@@ -153,7 +154,7 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
   auxiliary u n :=
     [TenseVerb.have, .be].find? fun a ↦ a.complementForm = some n ∧ a.position < u.position
 
-theorem isSome_finite (c : Cell) (u : TenseVerb) {t : _root_.Tense} (ht : t ≠ .future) :
+theorem isSome_finite (c : Cell Value) (u : TenseVerb) {t : _root_.Tense} (ht : t ≠ .future) :
     ((periphrasis c).finite u t).isSome := by
   cases u <;> cases t <;> first | exact absurd rfl ht | simp [periphrasis]
 
@@ -178,7 +179,7 @@ example : tenseForms.Perm
       .pastPerfect, Tense.Form.presentProgressive.perfect, Tense.Form.pastProgressive.perfect] := by
   decide
 
-theorem chain_eq_some {c : Cell} {v : Verbs.Verb} :
+theorem chain_eq_some {c : Cell Value} {v : Verbs.Verb} :
     ∀ {ns : List Tense.Form.Nonfinite} {ws : List String} {u : TenseVerb},
       (periphrasis c).chain (.lexical v) ns = some (ws, u) →
         ns = [] ∧ u = .lexical v ∨ ns = [.pastParticiple] ∧ u = .have ∨
@@ -204,12 +205,12 @@ open English.Tense English.Auxiliaries
 
 /-- `v.tenseForm c f` gives the words of the tense form `f` of `v` for a subject in the cell `c`,
 the finite verb first and then the nonfinite verbs, the lexical verb last. -/
-def Verb.tenseForm (v : Verbs.Verb) (c : Auxiliaries.Cell) (f : Tense.Form) :
+def Verb.tenseForm (v : Verbs.Verb) (c : _root_.Agreement.Cell Value) (f : Tense.Form) :
     Option (List String) :=
   ((periphrasis c).realize (.lexical v) f).map fun x ↦ x.1 :: x.2.reverse
 
 /-- The tense forms are exactly the forms that English realizes. -/
-theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : Auxiliaries.Cell) (f : Tense.Form) :
+theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : _root_.Agreement.Cell Value) (f : Tense.Form) :
     (v.tenseForm c f).isSome ↔ f ∈ tenseForms := by
   constructor
   · obtain ⟨t, ns⟩ := f

@@ -5,7 +5,6 @@ public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Order.UpperLower.Finset
 public import Linglib.Languages.Arabic.ModernStandard.Case
-public import Linglib.Languages.Armenian.Classical.Case
 public import Linglib.Languages.Dargwa.Tanti.Case
 public import Linglib.Languages.Finnish.Case
 public import Linglib.Languages.Georgian.Case
@@ -16,24 +15,11 @@ public import Linglib.Languages.Greek.StandardModern.Case
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Languages.Hungarian.Case
 public import Linglib.Languages.Icelandic.Case
-public import Linglib.Languages.Irula.Case
 public import Linglib.Languages.Latin.Case
 public import Linglib.Languages.Mongolian.Case
-public import Linglib.Languages.Nanai.Case
-public import Linglib.Languages.Slavic.Belarusian.Case
-public import Linglib.Languages.Slavic.Cassubian.Case
 public import Linglib.Languages.Slavic.Czech.Case
-public import Linglib.Languages.Slavic.Polish.Case
 public import Linglib.Languages.Slavic.Russian.Case
-public import Linglib.Languages.Slavic.Serbian.Case
-public import Linglib.Languages.Slavic.Slovak.Case
-public import Linglib.Languages.Slavic.Slovenian.Case
-public import Linglib.Languages.Slavic.Sorbian.Case
-public import Linglib.Languages.Slavic.Ukrainian.Case
-public import Linglib.Languages.Tamil.Case
-public import Linglib.Languages.Tarascan.Case
 public import Linglib.Languages.Telugu.Case
-public import Linglib.Languages.Toda.Case
 public import Linglib.Languages.Turkish.Case
 public import Linglib.Languages.Warndarang.Case
 public import Linglib.Languages.Yakut.Case
@@ -71,15 +57,24 @@ and the cases of source with the ablative. The text was checked in the second ed
 ## TODO
 
 Blake observes that no language has both a case for A and a case for P unless it has a fourth
-case. This is not stated: the one language file with both an ergative and an accusative,
-`NezPerce.Case`, records the three cases of the relative pronoun only.
+case. This is not stated, since no language file gives a full system with both an ergative and an
+accusative.
 
 ## References
 
 * [blake-1994]
 * [blake-2001]
+* [browne-1993]
+* [mayo-1993]
+* [priestly-1993]
+* [rothstein-1993]
+* [shevelov-1993]
+* [short-1993-slovak]
 * [stachowski-menz-1998]
+* [stone-1993-cassubian]
+* [stone-1993-sorbian]
 * [suter-1992]
+* [universal-dependencies-2024]
 -/
 
 @[expose] public section
@@ -281,6 +276,22 @@ theorem labelledForHighest_functions : LabelledForHighest id Case.functions := b
 
 /-! ### The systems Blake cites -/
 
+/-- The six cases the Slavonic languages share. Belarusian ([mayo-1993] p. 900), Slovak
+([short-1993-slovak] p. 540), Slovene ([priestly-1993] p. 399) and Lower Sorbian
+([stone-1993-sorbian] p. 614) have these six. Polish ([rothstein-1993] p. 696), Serbo-Croat
+([browne-1993] p. 318), Ukrainian ([shevelov-1993] p. 956), Cassubian ([stone-1993-cassubian]
+p. 768) and Upper Sorbian ([stone-1993-sorbian] p. 614) have a vocative beside them. -/
+def slavonic : Finset Case := {.nom, .acc, .gen, .dat, .inst, .loc}
+
+-- The Russian and the Czech of the language files.
+theorem image_label_slavonic :
+    Finset.univ.image Russian.Case.label = slavonic ∧
+      Finset.univ.image Czech.Case.label = insert .voc slavonic := by
+  decide
+
+/-- The eight cases of Tamil. Toda and Irula have a purposive and a vocative beside them. -/
+def tamil : Finset Case := {.nom, .acc, .gen, .dat, .loc, .abl, .inst, .com}
+
 /-- The systems Blake cites for the successive stages of the hierarchy, with the three cases of
 Modern Greek, the four of Ancient Greek, German and Icelandic, the six of the Slavonic languages
 and of Turkish, the seven of Classical Armenian, the eight of Tamil and the nine of Toda and
@@ -288,11 +299,12 @@ Irula, each beside its vocative where it has one. -/
 def systems : List (Finset Case) :=
   [Finset.univ.image Greek.StandardModern.Case.label,
     Finset.univ.image Greek.Ancient.Case.label, Finset.univ.image German.Case.label,
-    Finset.univ.image Icelandic.Case.label, Finset.univ.image Polish.Case.label,
-    Finset.univ.image Czech.Case.label, Finset.univ.image Slovak.Case.label,
-    Finset.univ.image Serbian.Case.label, Finset.univ.image Turkish.Case.label,
-    Finset.univ.image Armenian.Classical.Case.label, Finset.univ.image Tamil.Case.label,
-    Finset.univ.image Toda.Case.label, Finset.univ.image Irula.Case.label]
+    Finset.univ.image Icelandic.Case.label, slavonic, insert .voc slavonic,
+    Finset.univ.image Turkish.Case.label,
+    -- Classical Armenian, whose vocative is expressed by the nominative
+    -- ([universal-dependencies-2024])
+    {.nom, .acc, .gen, .dat, .loc, .abl, .inst},
+    tamil, {.purp, .voc} ∪ tamil]
 
 /-- The systems Blake cites at each stage of the hierarchy conform to it. -/
 theorem systems_conform : ∀ inv ∈ systems, Conforms inv := by
@@ -301,10 +313,10 @@ theorem systems_conform : ∀ inv ∈ systems, Conforms inv := by
   decide
 
 -- Nanai (76), where a bound pronoun cross-references the possessor.
-theorem gaps_nanai : gaps (Finset.univ.image Nanai.Case.label) = {.gen} := by decide
+theorem gaps_nanai : gaps {.nom, .acc, .dat, .loc, .abl, .inst, .all} = {.gen} := by decide
 
 -- Tarascan (78), where recipients and beneficiaries take the accusative.
-theorem gaps_tarascan : gaps (Finset.univ.image Tarascan.Case.label) = {.dat} := by decide
+theorem gaps_tarascan : gaps {.nom, .acc, .gen, .loc, .inst, .com} = {.dat} := by decide
 
 /-- Warndarang is missing the genitive, the dative and a second core case, ergative or
 accusative. -/
@@ -353,11 +365,7 @@ separate series of local cases. -/
 -- language, and Hindi-Urdu has the direct and oblique of a two-case system.
 theorem fragments_conform :
     ∀ inv ∈ [Finset.univ.image Arabic.ModernStandard.Case.label,
-      Finset.univ.image HindiUrdu.Case.label, Finset.univ.image Telugu.Case.label,
-      Finset.univ.image Belarusian.Case.label, Finset.univ.image Cassubian.Case.label,
-      Finset.univ.image Russian.Case.label, Finset.univ.image Slovenian.Case.label,
-      Finset.univ.image Sorbian.Upper.Case.label, Finset.univ.image Sorbian.Lower.Case.label,
-      Finset.univ.image Ukrainian.Case.label],
+      Finset.univ.image HindiUrdu.Case.label, Finset.univ.image Telugu.Case.label],
       Conforms inv := by
   simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
   decide

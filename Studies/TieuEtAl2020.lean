@@ -78,24 +78,27 @@ open Exhaustification Trivalent
 /-- The weak reading is the inclusive one: one or more. -/
 def weak : Set ℕ := Number.inclusive
 
+/-- The numbers the English plural competes with, the singular and itself. -/
+abbrev numbers : Finset Number := {.singular, .plural}
+
 /-- The strong reading is the exclusive reading of the English plural, the multiplicity
 inference. -/
-def strong : Set ℕ := Number.exclusive English.Nouns.numberSystem .plural
+def strong : Set ℕ := Number.exclusive numbers .plural
 
 /-- The singular alternative is the exclusive reading of the English singular. -/
-def singular : Set ℕ := Number.exclusive English.Nouns.numberSystem .singular
+def singular : Set ℕ := Number.exclusive numbers .singular
 
 variable {n : ℕ}
 
-@[simp] theorem exclusive_plural : Number.exclusive English.Nouns.numberSystem .plural = strong :=
+@[simp] theorem exclusive_plural : Number.exclusive numbers .plural = strong :=
   rfl
 
 @[simp] theorem exclusive_singular :
-    Number.exclusive English.Nouns.numberSystem .singular = singular :=
+    Number.exclusive numbers .singular = singular :=
   rfl
 
 theorem exclusive_subset_weak (v : Number) :
-    Number.exclusive English.Nouns.numberSystem v ⊆ weak :=
+    Number.exclusive numbers v ⊆ weak :=
   Number.exclusive_subset_inclusive _ v
 
 @[simp] theorem mem_weak : n ∈ weak ↔ 1 ≤ n := Number.mem_inclusive
@@ -103,10 +106,10 @@ theorem exclusive_subset_weak (v : Number) :
 @[simp] theorem singular_eq : singular = {1} := by
   ext k
   simp [singular, Number.exclusive, Number.ofCard_eq_iff (v := .singular) (by decide),
-    Number.exactCard, English.Nouns.numberSystem, eq_comm]
+    Number.exactCard, numbers, eq_comm]
 
 @[simp] theorem mem_strong : n ∈ strong ↔ 2 ≤ n := by
-  simp only [strong, Number.mem_exclusive_plural_iff, English.Nouns.numberSystem,
+  simp only [strong, Number.mem_exclusive_plural_iff, numbers,
     Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, Number.exactCard,
     Option.mem_def, Option.some.injEq, forall_eq', reduceCtorEq, false_imp_iff, implies_true,
     and_true, PNat.one_coe]
@@ -135,10 +138,10 @@ theorem exhIE_weak_singleton_one : exhᴵᴱ {weak, {1}} weak = strong :=
 
 -- (13)–(15)
 theorem exhIE_weak : exhᴵᴱ {weak, singular} weak = strong := by
-  have h := Number.exhIE_inclusive English.Nouns.numberSystem
-  have hs : {v | v ∈ English.Nouns.numberSystem ∧ v.IsDeterminate} = {Number.singular} := by
+  have h := Number.exhIE_inclusive numbers
+  have hs : {v | v ∈ numbers ∧ v.IsDeterminate} = {Number.singular} := by
     ext v
-    cases v <;> simp [English.Nouns.numberSystem, Number.IsDeterminate, Number.exactCard]
+    cases v <;> simp [numbers, Number.IsDeterminate, Number.exactCard]
   rwa [Number.exclusiveAlternatives, hs, Set.image_singleton] at h
 
 -- (3), (4), (16), (17): in a downward-entailing environment the alternative is entailed

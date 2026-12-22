@@ -372,13 +372,13 @@ instrumental. -/
 the paradigm's form there is one of the forms by which the Czech declension realizes the noun in
 that case and the paradigm's number. -/
 def Declines (n : _root_.Czech.Noun) (p : Paradigm Wordlist.Cell) (i : Fin 6) : Prop :=
-  ∃ m ∈ number p, ∃ h : m ∈ _root_.Czech.Declension.numbers,
+  ∃ m : Number.SgPl, ↑m ∈ number p ∧
     _root_.Czech.Declension.segments (form p i) ∈
-      _root_.Czech.declension.realize n (czechCase i, ⟨_, h⟩)
+      _root_.Czech.declension.realize n (czechCase i, m)
 
 instance (n : _root_.Czech.Noun) (p : Paradigm Wordlist.Cell) (i : Fin 6) :
-    Decidable (Declines n p i) :=
-  inferInstanceAs (Decidable (∃ m ∈ number p, _))
+    Decidable (Declines n p i) := by
+  unfold Declines; infer_instance
 
 /-- The literary paradigms of the tables that decline nouns of the language file, with the nouns. -/
 def czechNouns : List (Paradigm Wordlist.Cell × _root_.Czech.Noun) :=
@@ -393,10 +393,10 @@ theorem declines_czechNouns : ∀ x ∈ czechNouns, ∀ i, Declines x.2 x.1 i :=
 
 theorem kluk_pl_not_mem_table :
     _root_.Czech.Declension.segments (form ces_kluk_pl.paradigm 0) ∉
-        (_root_.Czech.Declension.Class.chlap.endings (.of .nom .plural)).map
+        (_root_.Czech.Declension.Class.chlap.endings (.nom, .plural)).map
           (_root_.Czech.kluk.stem ++ ·) ∧
       _root_.Czech.Declension.segments (form ces_kluk_pl.paradigm 3) ∉
-        (_root_.Czech.Declension.Class.chlap.endings (.of .loc .plural)).map
+        (_root_.Czech.Declension.Class.chlap.endings (.loc, .plural)).map
           (_root_.Czech.kluk.stem ++ ·) := by
   decide +kernel
 

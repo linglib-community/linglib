@@ -633,18 +633,15 @@ end Rembarrnga
 
 namespace Hopi
 
-/-- The pronoun and the verb each mark the singular against the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The pronoun sets the singular against dual and plural, (40) to (42). -/
-def pronounNumber : Number → numberSystem
-  | .singular => ⟨.singular, by decide⟩
-  | _ => ⟨.plural, by decide⟩
+def pronounNumber : Number → Number.SgPl
+  | .singular => .singular
+  | _ => .plural
 
 /-- The verb sets singular and dual against the plural. -/
-def verbNumber : Number → numberSystem
-  | .plural => ⟨.plural, by decide⟩
-  | _ => ⟨.singular, by decide⟩
+def verbNumber : Number → Number.SgPl
+  | .plural => .plural
+  | _ => .singular
 
 theorem constructed :
     ¬ (sgDuPl.map pronounNumber).Nodup ∧ ¬ (sgDuPl.map verbNumber).Nodup ∧
@@ -919,9 +916,8 @@ theorem default_rows : ∀ row ∈ Examples.all, ∀ d ∈ row.parse? "default" 
 -- (1), (4), (11)
 theorem bayso_rows : ∀ row ∈ Examples.all, row.language = .baiso →
     ∀ n ∈ row.parse? "noun" (Bayso.allNouns.map fun n ↦ (n.form, n)),
-    ∀ v ∈ row.parse? "number" [("general", (⟨.general, by decide⟩ : Bayso.nounNumbers)),
-      ("singular", ⟨.singular, by decide⟩), ("paucal", ⟨.paucal, by decide⟩),
-      ("plural", ⟨.plural, by decide⟩)],
+    ∀ v ∈ row.parse? "number" [("general", Bayso.Number.general), ("singular", .singular),
+      ("paucal", .paucal), ("plural", .plural)],
       (∀ f ∈ row.feature? "form", f = n.formAt v) ∧
         ∀ c ∈ row.parse? "concord" [("masc", Bayso.Concord.masc), ("fem", .fem),
           ("plural", .plural)], c = n.gender.concord v := by
@@ -978,9 +974,9 @@ theorem committee_rows : ∀ row ∈ Examples.all, row.language = .english →
 -- (40), (42)
 theorem hopi_rows : ∀ row ∈ Examples.all, row.language = .hopi →
     ∀ p ∈ row.parse? "pronoun"
-      [("sg", ⟨.singular, by decide⟩), ("pl", ⟨.plural, by decide⟩)],
+      [("sg", .singular), ("pl", .plural)],
     ∀ v ∈ row.parse? "verb"
-      [("sg", ⟨.singular, by decide⟩), ("pl", ⟨.plural, by decide⟩)],
+      [("sg", .singular), ("pl", .plural)],
     ∀ n ∈ row.parse? "number" numberNames,
       Hopi.pronounNumber n = p ∧ Hopi.verbNumber n = v := by
   decide +kernel

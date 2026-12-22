@@ -44,6 +44,39 @@ open Function
 
 namespace Agreement
 
+/-- The values a language distinguishes in each dimension: the three persons, and the types of its
+numbers, genders, cases and definiteness values, `Unit` where it distinguishes none. -/
+abbrev Values (number : Type) (gender case definiteness : Type := Unit) : Dimension → Type
+  | .person => Person
+  | .number => number
+  | .gender => gender
+  | .case => case
+  | .definiteness => definiteness
+
+section Values
+
+variable {N G C D : Type}
+
+instance [Fintype N] [Fintype G] [Fintype C] [Fintype D] : ∀ d, Fintype (Values N G C D d)
+  | .person => inferInstanceAs (Fintype Person)
+  | .number => inferInstanceAs (Fintype N)
+  | .gender => inferInstanceAs (Fintype G)
+  | .case => inferInstanceAs (Fintype C)
+  | .definiteness => inferInstanceAs (Fintype D)
+
+instance [DecidableEq N] [DecidableEq G] [DecidableEq C] [DecidableEq D] :
+    ∀ d, DecidableEq (Values N G C D d)
+  | .person => inferInstanceAs (DecidableEq Person)
+  | .number => inferInstanceAs (DecidableEq N)
+  | .gender => inferInstanceAs (DecidableEq G)
+  | .case => inferInstanceAs (DecidableEq C)
+  | .definiteness => inferInstanceAs (DecidableEq D)
+
+end Values
+
+/-- A cell of a paradigm over the values `V d` of each dimension `d`, a value in each. -/
+abbrev Cell (V : Dimension → Type*) := ∀ d, V d
+
 /-- An agreement target over the values `V d` of each dimension `d` records the positions of the
 Agreement Hierarchy at which it occurs, its form in each cell, and the dimensions it inflects
 for. -/
@@ -51,7 +84,7 @@ structure Target (V : Dimension → Type*) (F : Type*) where
   /-- The positions of the Agreement Hierarchy at which the target occurs. -/
   positions : Finset Position
   /-- The form of the target in each cell. -/
-  form : (Π d, V d) → F
+  form : Cell V → F
   /-- The dimensions the target inflects for. -/
   inflection : Finset Dimension
   /-- The target inflects for a dimension exactly when two cells differing there alone take
@@ -64,7 +97,7 @@ variable {V : Dimension → Type*} {F : Type*}
 
 /-- The target with the given positions and form that inflects for `s`, given that the form
 depends on `s` and that each dimension of `s` changes it somewhere. -/
-def ofDependsOn (positions : Finset Position) (form : (Π d, V d) → F) (s : Finset Dimension)
+def ofDependsOn (positions : Finset Position) (form : Cell V → F) (s : Finset Dimension)
     (h : DependsOn form s) (hs : ∀ d ∈ s, ∃ x a, form (update x d a) ≠ form x) :
     Target V F where
   positions := positions
@@ -86,7 +119,7 @@ theorem ext {t u : Target V F} (hp : t.positions = u.positions) (hf : t.form = u
 
 /-- The agreement map of a target in the dimension `d`: its form in each cell as a function of
 the value of `d`, the other values being those of the cell. -/
-def along (t : Target V F) (d : Dimension) : V d → (Π e, V e) → F :=
+def along (t : Target V F) (d : Dimension) : V d → Cell V → F :=
   fun a x ↦ t.form (update x d a)
 
 end Target

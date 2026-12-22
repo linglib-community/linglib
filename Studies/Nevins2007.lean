@@ -105,7 +105,7 @@ variable {B : Type*}
 
 /-- The context of a present-tense verb whose subject has person `p` and number `n`, under a
 decomposition `b` of the persons into bundles. -/
-def context (b : Person → B) (p : Person) (n : Nouns.numberSystem) : B × Finset Number :=
+def context (b : Person → B) (p : Person) (n : Number.SgPl) : B × Finset Number :=
   (b p, {(n : Number)})
 
 /-- Where the third person's bundle lies below the first person's, as with privative features,
@@ -116,8 +116,8 @@ theorem not_realize_presentForm [SemilatticeInf B] [DecidableLE B] {b : Person �
     ¬ ∀ p n, v.realize f (context b p n) =
       some (Auxiliaries.presentForm .thirdSg .plainPresent p n) := fun h ↦ by
   have := SubsetRule.realize_eq_of_inf_le_of_le hv
-    (x := context b .third ⟨.plural, by decide⟩) (y := context b .third ⟨.singular, by decide⟩)
-    (z := context b .first ⟨.singular, by decide⟩) ⟨inf_le_left, inf_le_right⟩ ⟨hb, le_rfl⟩
+    (x := context b .third .plural) (y := context b .third .singular)
+    (z := context b .first .singular) ⟨inf_le_left, inf_le_right⟩ ⟨hb, le_rfl⟩
     (by rw [h, h]; rfl)
   rw [h, h] at this
   exact absurd this (by decide)
@@ -139,7 +139,7 @@ def vocabulary : RuleSet (SubsetRule (Finset ValuedFeature × Finset Number) Ver
 
 /-- With binary features, the vocabulary of *-s* and an elsewhere zero realizes the English
 present, the rule realizing more features winning. -/
-theorem realize_vocabulary (p : Person) (n : Nouns.numberSystem) :
+theorem realize_vocabulary (p : Person) (n : Number.SgPl) :
     vocabulary.realize ((fun c ↦ c.1.card + c.2.card) ∘ SubsetRule.features)
         (context bundle p n) = some (Auxiliaries.presentForm .thirdSg .plainPresent p n) := by
   refine (SubsetRule.realize_pair_bot strictMono_card (bot_lt_iff_ne_bot.2 fun h ↦

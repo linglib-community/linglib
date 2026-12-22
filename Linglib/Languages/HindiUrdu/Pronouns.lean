@@ -83,8 +83,8 @@ instance : LinearOrder Grade := LinearOrder.lift' Grade.ctorIdx (by decide)
 namespace Pronouns
 
 open Adpositions
-open HindiUrdu.Agreement (Cell declined ending)
-open _root_.Agreement (Features)
+open HindiUrdu.Agreement (Value declined ending)
+open _root_.Agreement (Cell Features)
 
 /-! ### Inflection -/
 
@@ -180,16 +180,14 @@ theorem exists_marking_nontrivial_iff : ∀ p ∈ inventory,
 
 /-- The possessive of a first or second person pronoun is the declined modifier on its stem, in the
 masculine singular direct, the form in which *kaa* is recorded. -/
-theorem marking_participant_kaa (direct oblique object possessive : String) (x : Cell)
-    (hg : x .gender = .masculine) (hn : (x .number : Number) = .singular)
+theorem marking_participant_kaa (direct oblique object possessive : String) (x : Cell Value)
+    (hg : x .gender = .masculine) (hn : x .number = .singular)
     (hc : x .case = .direct) :
     Nominal.marking.realize (Inflection.participant direct oblique object possessive) kaa =
       {[.free ((declined possessive).form x)]} := by
-  have h : ∀ n : Agreement.numberSystem, (n : Number) = .singular →
-      ending .masculine n .direct = "aa" := by decide
-  have h' : (declined possessive).form x = possessive ++ "aa" := by
-    simp only [declined, hg, hc, h _ hn]
-  rw [h']
+  have h : (declined possessive).form x = possessive ++ "aa" := by
+    simp only [declined, ending, hg, hn, hc]
+  rw [h]
   rfl
 
 /-! ### The personal pronouns -/

@@ -115,23 +115,14 @@ def segmentsAux : List Char → List String
 (p. 459). -/
 def segments (w : String) : List String := segmentsAux w.toList
 
-/-- The numbers are the singular and the plural (p. 465). -/
-abbrev numbers : Finset Number := {.singular, .plural}
-
-/-- A cell pairs one of the seven cases with a number. -/
-abbrev Cell : Type := Case × numbers
-
-/-- `Cell.of c n` is the cell of the case `c` and the number `n`. -/
-def Cell.of (c : Case) (n : Number) (hn : n ∈ numbers := by decide) : Cell :=
-  (c, ⟨n, hn⟩)
-
-instance : Nonempty Cell := ⟨.of .nom .singular⟩
+/-- A cell pairs one of the seven cases with the singular or the plural (p. 465). -/
+abbrev Cell : Type := Case × Number.SgPl
 
 /-- The case of a cell. -/
 def Cell.case (σ : Cell) : Case := σ.1
 
 /-- The number of a cell. -/
-def Cell.number (σ : Cell) : Number := σ.2.1
+def Cell.number (σ : Cell) : Number.SgPl := σ.2
 
 /-! ### The declensions of Short's tables -/
 
@@ -233,7 +224,7 @@ def Class.endings (k : Class) (σ : Cell) : List (List String) :=
   if σ.number = .singular then k.singularEndings σ.1 else k.pluralEndings σ.1
 
 /-- The nominative singular ending of a class, the one its table prints. -/
-def Class.nomSg (k : Class) : List String := (k.endings (.of .nom .singular)).headD []
+def Class.nomSg (k : Class) : List String := (k.endings (.nom, .singular)).headD []
 
 /-! ### Stem conditions -/
 
@@ -327,7 +318,7 @@ def Class.formsOn (k : Class) (s : List String) (σ : Cell) : List (List String)
 
 /-- In every class the vocative plural equals the nominative plural (p. 465). -/
 theorem voc_eq_nom_plural (k : Class) :
-    k.endings (.of .voc .plural) = k.endings (.of .nom .plural) := by
+    k.endings (.voc, .plural) = k.endings (.nom, .plural) := by
   cases k <;> decide
 
 /-- The hard and soft masculine animates share their plural endings with the inanimates except in
@@ -366,22 +357,22 @@ theorem dat_singular_u_ovi (k : Class) :
 /-- A velar hard masculine stem takes vocative singular *-u*, as *kluku* (p. 465), and any other
 stem *-e*, as *chlape* (Table 9.2). -/
 theorem endingsOn_voc_velar :
-    (Class.chlap.endingsOn (segments "kluk") (.of .voc .singular)).map (segments "kluk" ++ ·) =
+    (Class.chlap.endingsOn (segments "kluk") (.voc, .singular)).map (segments "kluk" ++ ·) =
         [segments "kluku"] ∧
-      (Class.chlap.endingsOn (segments "vrah") (.of .voc .singular)).map (segments "vrah" ++ ·) =
+      (Class.chlap.endingsOn (segments "vrah") (.voc, .singular)).map (segments "vrah" ++ ·) =
         [segments "vrahu"] ∧
-      (Class.chlap.endingsOn (segments "chlap") (.of .voc .singular)).map
+      (Class.chlap.endingsOn (segments "chlap") (.voc, .singular)).map
         (segments "chlap" ++ ·) = [segments "chlape"] := by
   decide +kernel
 
 /-- Velar hard masculine and masculine a-stems take locative plural *-ích* on the palatalized stem,
 others *-ech* (*Mluvnice češtiny*, p. 295, pp. 292, 300, p. 305; Short, p. 467; Table 9.2). -/
 theorem formsOn_locPl_velar :
-    Class.chlap.formsOn (segments "filolog") (.of .loc .plural) = [segments "filolozích"] ∧
-      Class.hrdina.formsOn (segments "sluh") (.of .loc .plural) = [segments "sluzích"] ∧
-      Class.hrad.formsOn (segments "dialog") (.of .loc .plural) = [segments "dialozích"] ∧
-      Class.chlap.formsOn (segments "chlap") (.of .loc .plural) = [segments "chlapech"] ∧
-      Class.hrdina.formsOn (segments "předsed") (.of .loc .plural) =
+    Class.chlap.formsOn (segments "filolog") (.loc, .plural) = [segments "filolozích"] ∧
+      Class.hrdina.formsOn (segments "sluh") (.loc, .plural) = [segments "sluzích"] ∧
+      Class.hrad.formsOn (segments "dialog") (.loc, .plural) = [segments "dialozích"] ∧
+      Class.chlap.formsOn (segments "chlap") (.loc, .plural) = [segments "chlapech"] ∧
+      Class.hrdina.formsOn (segments "předsed") (.loc, .plural) =
         [segments "předsedech"] := by
   decide +kernel
 

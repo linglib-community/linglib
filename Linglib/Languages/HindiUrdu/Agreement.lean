@@ -42,39 +42,22 @@ noun phrase in the direct case, which leaves it no case to show.
 namespace HindiUrdu.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
-
-/-- Hindi-Urdu distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
 
 /-- The values Hindi-Urdu distinguishes in each dimension are the three persons, the singular and
 the plural, the two genders and the three inflected cases, and it distinguishes no
 definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => numberSystem
-  | .gender => Gender.Value
-  | .case => HindiUrdu.Case
-  | .definiteness => Unit
-
-/-- A cell of a Hindi-Urdu paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl Gender.Value HindiUrdu.Case
 
 /-! ### The declined modifiers -/
 
 /-- The ending of a declined modifier by gender, number and case ([spencer-2005] (2)). -/
-def ending (g : Gender.Value) (n : numberSystem) (c : HindiUrdu.Case) : String :=
-  match g with
-  | .feminine => "ii"
-  | .masculine =>
-    Number.elim numberSystem (n := n) (match c with | .direct => "aa" | _ => "e") "e"
+def ending : Gender.Value → SgPl → HindiUrdu.Case → String
+  | .masculine, .singular, .direct => "aa"
+  | .masculine, _, _ => "e"
+  | .feminine, _, _ => "ii"
 
 /-- The declined modifier on `stem`, which inflects for gender, number and case. -/
 def declined (stem : String) : Target Value String where
@@ -92,8 +75,8 @@ def adjective : Target Value String := declined "acch"
 def genitive : Target Value String := declined "k"
 
 /-- The entry `HindiUrdu.Adpositions.kaa` is the genitive in the masculine singular direct. -/
-theorem genitive_form_direct : ∀ x : Cell, x .gender = .masculine →
-    (x .number : Number) = .singular → x .case = .direct →
+theorem genitive_form_direct : ∀ x : Cell Value, x .gender = .masculine →
+    x .number = .singular → x .case = .direct →
       Adpositions.kaa.morphs = [.encl (genitive.form x)] := by
   decide
 

@@ -210,7 +210,7 @@ inductive Operator where
   /-- *Bill didn't …* -/
   | negation
   /-- A determiner with *student* or *doctor* in a number. -/
-  | quant (q : Quant) (doctor : Bool) (n : Nouns.numberSystem)
+  | quant (q : Quant) (doctor : Bool) (n : Number.SgPl)
   /-- *Only John …* -/
   | only
   /-- *If Bill …, he is keeping it a secret* -/
@@ -249,7 +249,7 @@ def Licenses (o : Operator) : Examples.Strength → Prop
 /-! #### Weak items -/
 
 open Classical in
-theorem licenses_weak_quant {q : Quant} {a : Bool} {n : Nouns.numberSystem}
+theorem licenses_weak_quant {q : Quant} {a : Bool} {n : Number.SgPl}
     (h : ∀ {ι : Type} [Fintype ι] (A : Set ι), Antitone (q.det A)) :
     (quant q a n).Licenses .weak :=
   fun F ↦ strawsonAntitone_ofProp_iff.2 fun _ _ hPQ _ ↦ h (F.noun a) fun x hx ↦ hPQ x hx
@@ -269,7 +269,7 @@ def five : Frame where
   g _ := ∅
 
 open Classical in
-theorem not_licenses_weak_quant {q : Quant} {a : Bool} {n : Nouns.numberSystem}
+theorem not_licenses_weak_quant {q : Quant} {a : Bool} {n : Number.SgPl}
     (h : q.det (Set.univ : Set (Fin 5)) Set.univ) (h' : ¬ q.det (Set.univ : Set (Fin 5)) ∅) :
     ¬ (quant q a n).Licenses .weak := fun hw ↦
   h' <| by
@@ -293,7 +293,7 @@ theorem licenses_weak_adversative : adversative.Licenses .weak := fun F ↦
   StrawsonAntitone.comp_monotone (g := fun P : F.ι → Set F.W ↦ P F.mary)
     (Context.strawsonAntitone_adversative ⟨F.W, F.dox, F.base, F.g⟩) fun _ _ h ↦ h F.mary
 
-theorem licenses_weak_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} :
+theorem licenses_weak_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} :
     (quant q a n).Licenses .weak ↔ q ∈ [Quant.no, .few, .atMostFive] := by
   cases q
   case no => exact iff_of_true (licenses_weak_quant fun A ↦ Det.antitone_no A) (by decide)
@@ -352,7 +352,7 @@ theorem not_licenses_strong {o : Operator} (F : Frame) {P : F.ι → Set F.W} {w
     (hw : o.enriched F P w = .true) (h : o.enriched F ⊥ w ≠ .true) : ¬ o.Licenses .strong :=
   fun hs ↦ h (hs.enriched_bot hw)
 
-theorem enriched_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} {F : Frame}
+theorem enriched_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} {F : Frame}
     {P : F.ι → Set F.W} {w : F.W} : (quant q a n).enriched F P w = .true ↔
       q.enriched (F.noun a) {x | w ∈ P x} := by
   simp [enriched, eval]
@@ -362,7 +362,7 @@ theorem licenses_strong_negation : negation.Licenses .strong :=
     simp only [mem_posExt, enriched, eval, ofProp_eq_true_iff] at h ⊢
     exact fun hw ↦ h (hPQ F.bill hw)⟩
 
-theorem licenses_strong_no {a : Bool} {n : Nouns.numberSystem} :
+theorem licenses_strong_no {a : Bool} {n : Number.SgPl} :
     (quant .no a n).Licenses .strong :=
   ⟨licenses_weak_quant fun A ↦ Det.antitone_no A, fun F P Q hPQ w h ↦ by
     rw [mem_posExt, enriched_quant_iff, enriched_no] at h ⊢
@@ -371,26 +371,26 @@ theorem licenses_strong_no {a : Bool} {n : Nouns.numberSystem} :
 /-- The property that the individual `0` has in `five`. -/
 def first : five.ι → Set five.W := fun x ↦ {_ω | x = (0 : Fin 5)}
 
-theorem enriched_first_few {a : Bool} {n : Nouns.numberSystem} :
+theorem enriched_first_few {a : Bool} {n : Number.SgPl} :
     (quant .few a n).enriched five first () = .true :=
   enriched_quant_iff.2 <| enriched_few_iff.2
     ⟨show Det.few (Set.univ : Set (Fin 5)) {x | x = 0} by decide,
       fun h ↦ (h (a := (0 : Fin 5)) trivial rfl).elim⟩
 
-theorem enriched_bot_few {a : Bool} {n : Nouns.numberSystem} :
+theorem enriched_bot_few {a : Bool} {n : Number.SgPl} :
     (quant .few a n).enriched five ⊥ () ≠ .true := fun h ↦
   have hle := (enriched_few_iff.1 (enriched_quant_iff.1 h)).2 fun _ _ hx ↦ hx
   have h0 := hle {x : Fin 5 | x = 0}
     (show Det.few (Set.univ : Set (Fin 5)) {x | x = 0} by decide)
   h0 (a := (0 : Fin 5)) trivial rfl
 
-theorem enriched_first_atMostFive {a : Bool} {n : Nouns.numberSystem} :
+theorem enriched_first_atMostFive {a : Bool} {n : Number.SgPl} :
     (quant .atMostFive a n).enriched five first () = .true := by
   rw [enriched_quant_iff, enriched_atMostFive]
   exact ⟨show Det.atMost 5 (Set.univ : Set (Fin 5)) {x | x = 0} by decide,
     (0 : Fin 5), trivial, rfl⟩
 
-theorem enriched_bot_atMostFive {a : Bool} {n : Nouns.numberSystem} {F : Frame} {w : F.W} :
+theorem enriched_bot_atMostFive {a : Bool} {n : Number.SgPl} {F : Frame} {w : F.W} :
     (quant .atMostFive a n).enriched F ⊥ w ≠ .true := by
   rw [Ne, enriched_quant_iff, enriched_atMostFive]
   exact fun ⟨_, _, _, h⟩ ↦ h
@@ -415,7 +415,7 @@ theorem not_licenses_strong_adversative : ¬ adversative.Licenses .strong := fun
     have := h.2 ⟨Unit, p.W, fun _ ↦ ∅, (), (), (), fun _ ↦ ∅, ∅, p.dox, p.base, p.g⟩
     @this (fun _ ↦ x) (fun _ ↦ y) fun _ ↦ hxy
 
-theorem licenses_strong_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} :
+theorem licenses_strong_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} :
     (quant q a n).Licenses .strong ↔ q = .no := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ licenses_strong_no⟩
   have hw := licenses_weak_quant_iff.1 h.1
@@ -524,7 +524,7 @@ inductive Derivation where
   | clause (o : Operator) (v : VP)
   /-- Two clauses with the same quantificational subject, as in *No student smokes and no student
   drinks*. -/
-  | and (q : Quant) (doctor : Bool) (n : Nouns.numberSystem) (h h' : Habit)
+  | and (q : Quant) (doctor : Bool) (n : Number.SgPl) (h h' : Habit)
   deriving DecidableEq, Fintype
 
 /-- The English entry of a habit. -/
@@ -545,7 +545,7 @@ def items : VP → List Item
 
 /-- The words of a verb phrase whose subject has the number `n`, in the past or the present as
 the examples have it, or in the base form. -/
-def words (n : Number) (base : Bool) (v : VP) : List String :=
+def words (n : Number.SgPl) (base : Bool) (v : VP) : List String :=
   let past (v : Verbs.Verb) := v.realize (if base then .base else .past)
   let present (v : Verbs.Verb) :=
     v.realize (if base then .base else if n = .singular then .thirdSg else .plainPresent)
@@ -593,13 +593,13 @@ def numberRestriction : Quant → Option Number
   | most => Determiners.most.numberRestriction
 
 /-- A determiner agrees with a noun in the number `n`. -/
-def Agrees (q : Quant) (n : Number) : Prop := ∀ m ∈ q.numberRestriction, m = n
+def Agrees (q : Quant) (n : Number.SgPl) : Prop := ∀ m ∈ q.numberRestriction, m = n
 
 instance (q : Quant) : DecidablePred q.Agrees :=
   fun n ↦ inferInstanceAs (Decidable (∀ m ∈ q.numberRestriction, m = n))
 
 /-- The words of a determiner phrase. -/
-def phrase (q : Quant) (doctor : Bool) (n : Number) : List String :=
+def phrase (q : Quant) (doctor : Bool) (n : Number.SgPl) : List String :=
   q.words ++ ((if doctor then Nouns.doctor else Nouns.student).realize n).toList
 
 end Quant
@@ -718,29 +718,23 @@ theorem few_attested : ∀ x ∈ [Example.ex16, .ex17, .ex18],
 
 /-! ### The entailments -/
 
-/-- The singular. -/
-abbrev sg : Nouns.numberSystem := ⟨.singular, by decide⟩
-
-/-- The plural. -/
-abbrev pl : Nouns.numberSystem := ⟨.plural, by decide⟩
-
 theorem parses_inferences : ∀ i : Inference,
     (i.row.premises.map fragment.parses, fragment.parses i.row.hypothesis) = match i with
-    | .inf5 => ([{.clause (.quant .no false sg) (.habit .smoke)}],
-        {.clause (.quant .no false sg) .smokeCamels})
-    | .inf6 => ([{.clause (.quant .betweenFiveAndTen false pl) (.habit .smoke)}],
-        {.clause (.quant .betweenFiveAndTen false pl) .smokeCamels})
-    | .inf12a => ([{.clause (.quant .no false sg) (.or .smoke .drink)}],
-        {.and .no false sg .smoke .drink})
-    | .inf12b => ([{.and .no false sg .smoke .drink}],
-        {.clause (.quant .no false sg) (.or .smoke .drink)})
-    | .inf13 => ([{.and .few false pl .smoke .drink}],
-        {.clause (.quant .few false pl) (.or .smoke .drink)}) := by
+    | .inf5 => ([{.clause (.quant .no false .singular) (.habit .smoke)}],
+        {.clause (.quant .no false .singular) .smokeCamels})
+    | .inf6 => ([{.clause (.quant .betweenFiveAndTen false .plural) (.habit .smoke)}],
+        {.clause (.quant .betweenFiveAndTen false .plural) .smokeCamels})
+    | .inf12a => ([{.clause (.quant .no false .singular) (.or .smoke .drink)}],
+        {.and .no false .singular .smoke .drink})
+    | .inf12b => ([{.and .no false .singular .smoke .drink}],
+        {.clause (.quant .no false .singular) (.or .smoke .drink)})
+    | .inf13 => ([{.and .few false .plural .smoke .drink}],
+        {.clause (.quant .few false .plural) (.or .smoke .drink)}) := by
   decide +kernel
 
 namespace Derivation
 
-theorem denote_quant_iff {q : Quant} {a : Bool} {n : Nouns.numberSystem} {F : Frame}
+theorem denote_quant_iff {q : Quant} {a : Bool} {n : Number.SgPl} {F : Frame}
     {P : F.ι → Set F.W} {w : F.W} :
     (Operator.quant q a n).denote F P w = .true ↔ q.det (F.noun a) {x | w ∈ P x} := by
   simp [Operator.denote, Operator.eval]

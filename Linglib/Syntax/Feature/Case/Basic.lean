@@ -24,10 +24,13 @@ A language file's type `L.Case` is matched to the values by `L.Case.label`, the 
 traditional name corresponds to, and, where the grammar lists more than the name,
 `L.Case.functions`, the values it expresses ([haspelmath-2010], [blake-2001] ch. 2). Where the
 grammar gives its forms, `L.Case.exponents` lists the morphs that mark it, allomorphs and register
-variants among them. A language has a case when some word distinguishes it by form, and the other
-words may realize it with the form of another case ([corbett-2008]), so a language file with
-paradigms proves that they separate its cases. The hierarchies the literature places on the values
-are each stated where they are used, as Blake's in `Studies/Blake1994.lean`.
+variants among them. The type is for a language whose forms or functions are given; a claim about
+which values a language has states the set of values, as those of `Studies/Blake1994.lean` do.
+
+A language has a case when some word distinguishes it by form, and the other words may realize it
+with the form of another case ([corbett-2008]), so a language file with paradigms proves that they
+separate its cases. The hierarchies the literature places on the values are each stated where they
+are used, as Blake's in `Studies/Blake1994.lean`.
 
 Blake names the nominative, accusative, ergative, genitive and dative as grammatical cases;
 `Case.kind` adds the absolutive, the oblique, the partitive and the vocative to them.

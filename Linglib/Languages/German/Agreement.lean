@@ -30,33 +30,19 @@ further dimension.
 namespace German.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
-/-- German distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The values German distinguishes in each dimension are the three persons, the singular and the
 plural, the three genders and the four cases, and it distinguishes no definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => numberSystem
-  | .gender => Gender.Value
-  | .case => Case
-  | .definiteness => Unit
-
-/-- A cell of a German paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl Gender.Value Case
 
 /-- The gender and number of a cell, gender being distinguished in the singular alone. -/
-def genderNumber (x : Cell) : GenderNumber :=
-  Number.elim numberSystem (n := x .number) (.sg (x .gender)) .pl
+def genderNumber (x : Cell Value) : GenderNumber :=
+  match x .number with
+  | .singular => .sg (x .gender)
+  | .plural => .pl
 
 /-! ### The adjective -/
 

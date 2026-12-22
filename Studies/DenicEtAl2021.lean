@@ -195,7 +195,7 @@ inductive Frame where
   /-- *The purple alien didn't see …* -/
   | negative
   /-- A determiner with *alien* in a number. -/
-  | quant (q : Quant) (n : Nouns.numberSystem)
+  | quant (q : Quant) (n : Number.SgPl)
   /-- *Exactly 12 aliens saw …* -/
   | exactly12
   /-- *Only 12 aliens saw …* -/
@@ -258,7 +258,7 @@ def objectWords (o : Object) (n : Noun) : List String :=
   ((match n with | .sub => Nouns.dove | .sup => Nouns.bird).realize .plural).toList
 
 /-- *Alien* in a number. -/
-def aliens (n : Number) : List String := (Nouns.alien.realize n).toList
+def aliens (n : Number.SgPl) : List String := (Nouns.alien.realize n).toList
 
 /-- The words of a derivation, spelled by the entries. -/
 def words : Derivation → List String

@@ -83,7 +83,7 @@ structure Noun extends GenderedNoun Gender.Value where
   deriving DecidableEq, Repr
 
 /-- The class a noun follows in a number. -/
-def Noun.clsAt (n : Noun) (m : Number) : Class := if m = .plural then n.clsPlural else n.cls
+def Noun.clsAt (n : Noun) (m : Number.SgPl) : Class := if m = .plural then n.clsPlural else n.cls
 
 /-- The stem of a noun is its citation form less the nominative singular ending of its class. -/
 def Noun.stem (n : Noun) : List String :=
@@ -270,13 +270,13 @@ theorem isSome_ofChars_forms :
 *sluzích* (pp. 292, 300), *filologu* (p. 292) and *pramene*, *prameny* (p. 310) as *Mluvnice
 češtiny* states. -/
 theorem forms_examples :
-    muz.forms (.of .nom .plural) = [segments "muži", segments "mužové"] ∧
-      filolog.forms (.of .nom .plural) = [segments "filologové"] ∧
-      filolog.forms (.of .voc .singular) = [segments "filologu"] ∧
-      filolog.forms (.of .loc .plural) = [segments "filolozích"] ∧
-      sluha.forms (.of .loc .plural) = [segments "sluzích"] ∧
-      pramen.forms (.of .gen .singular) = [segments "pramene"] ∧
-      pramen.forms (.of .nom .plural) = [segments "prameny"] := by
+    muz.forms (.nom, .plural) = [segments "muži", segments "mužové"] ∧
+      filolog.forms (.nom, .plural) = [segments "filologové"] ∧
+      filolog.forms (.voc, .singular) = [segments "filologu"] ∧
+      filolog.forms (.loc, .plural) = [segments "filolozích"] ∧
+      sluha.forms (.loc, .plural) = [segments "sluzích"] ∧
+      pramen.forms (.gen, .singular) = [segments "pramene"] ∧
+      pramen.forms (.nom, .plural) = [segments "prameny"] := by
   decide +kernel
 
 end Czech

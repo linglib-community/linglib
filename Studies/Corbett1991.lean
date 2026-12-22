@@ -384,23 +384,21 @@ open _root_.Romanian.Gender
 
 -- Figure 6.1
 theorem crossed :
-    Gender.Crossed (Value.adjForm · ⟨.singular, by decide⟩)
-      (Value.adjForm · ⟨.plural, by decide⟩) := by
+    Gender.Crossed (Value.adjForm · .singular) (Value.adjForm · .plural) := by
   decide
 
 theorem card_range_adjForm :
     Fintype.card (Set.range Value.adjForm) = 3 ∧
-      Fintype.card (Gender.targetGenders Value.adjForm ⟨.singular, by decide⟩) = 2 ∧
-        Fintype.card (Gender.targetGenders Value.adjForm ⟨.plural, by decide⟩) = 2 := by
+      Fintype.card (Gender.targetGenders Value.adjForm .singular) = 2 ∧
+        Fintype.card (Gender.targetGenders Value.adjForm .plural) = 2 := by
   decide
 
 /-- A row's noun, the number its copula shows, *e* 'is' or *sînt* 'are', and the ending of its
 adjective *bun* 'good'. -/
 def adjectiveRow? (row : Datum) :
-    Option (_root_.Romanian.Gender.Noun × numberSystem × AdjForm) := do
+    Option (_root_.Romanian.Gender.Noun × Number.SgPl × AdjForm) := do
   let n ← row.parse? "noun" (allNouns.map fun n ↦ (n.form, n))
-  let v ← row.surfaceTokens.findSome? (List.lookup · [("e", ⟨.singular, by decide⟩),
-    ("sînt", ⟨.plural, by decide⟩)])
+  let v ← row.surfaceTokens.findSome? (List.lookup · [("e", .singular), ("sînt", .plural)])
   let f ← row.surfaceTokens.findSome? (List.lookup · [("bun", AdjForm.zero), ("bună", .ă),
     ("buni", .i), ("bune", .e)])
   pure (n, v, f)
@@ -426,21 +424,21 @@ theorem card_agreementClasses_longAdjective :
   rfl
 
 -- p. 165: the subgenders differ only in the accusative, and of the plural unless masculine
-theorem along_longAdjective_ne_iff (g : _root_.Russian.Gender.Value) (x : Cell) :
+theorem along_longAdjective_ne_iff (g : _root_.Russian.Gender.Value) (x : Agreement.Cell Value) :
     longAdjective.along .gender (g, .animate) x ≠
         longAdjective.along .gender (g, .inanimate) x ↔
-      x .case = .acc ∧ (g = .masc ∨ x .number = ⟨.plural, by decide⟩) :=
+      x .case = .acc ∧ (g = .masc ∨ x .number = .plural) :=
   (by decide : ∀ g n (c : Value .case), longEnding g .animate n c ≠ longEnding g .inanimate n c ↔
-    c = .acc ∧ (g = .masc ∨ n = ⟨.plural, by decide⟩)) g (x .number) (x .case)
+    c = .acc ∧ (g = .masc ∨ n = .plural)) g (x .number) (x .case)
 
 -- p. 165: predicate agreement reflects the three genders and not the subgenders
 theorem agreementClasses_shortAdjective :
     Gender.agreementClasses (shortAdjective.along .gender) = Setoid.ker Prod.fst := by
   ext g h
   simp only [Setoid.ker_def]
-  refine ⟨fun e ↦ (by decide : Function.Injective (shortEnding · ⟨.singular, by decide⟩))
+  refine ⟨fun e ↦ (by decide : Function.Injective (shortEnding · .singular))
     (congrFun e fun
-      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .person => .third | .number => .singular | .gender => g
       | .case => .nom | .definiteness => ()),
     fun e ↦ funext fun x ↦ congrArg (shortEnding · (x .number)) e⟩
 
@@ -450,7 +448,7 @@ theorem agreementClasses_pastVerb :
   simp only [Setoid.ker_def]
   refine ⟨fun e ↦ injective_pastEnding
     (congrFun e fun
-      | .person => .third | .number => ⟨.singular, by decide⟩ | .gender => g
+      | .person => .third | .number => .singular | .gender => g
       | .case => .nom | .definiteness => ()),
     fun e ↦ funext fun x ↦ congrArg (pastEnding · (x .number)) e⟩
 

@@ -18,7 +18,6 @@ count noun is not, which Chierchia derives from the Nominal Mapping Parameter
 
 ## Main definitions
 
-* `numberSystem`: the singular and the plural.
 * `Noun`: the entry, with `Noun.realize` giving its form at a number.
 * `nouns`: the common nouns entered here.
 
@@ -55,19 +54,11 @@ def Noun.common (form : String) : Noun :=
 /-- A mass noun, which no numeral counts and which has no plural. -/
 def Noun.mass (form : String) : Noun := { form, gloss := form, counters := ∅ }
 
-/-- English nouns distinguish two numbers, the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The form at a number is the citation form in the singular and the plural where the noun has
 one. -/
-def Noun.realize (n : Noun) : Number → Option String
+def Noun.realize (n : Noun) : Number.SgPl → Option String
   | .singular => some n.form
   | .plural => n.plural
-  | _ => none
-
-theorem Noun.realize_eq_none (n : Noun) {m : Number} (hm : m ∉ numberSystem) :
-    n.realize m = none := by
-  cases m <;> simp_all [numberSystem, Noun.realize]
 
 /-! ### Count nouns -/
 
