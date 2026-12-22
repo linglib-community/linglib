@@ -1,26 +1,47 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
-public import Linglib.Logic.Bilattice.Defs
 public import Linglib.Core.Order.InvolutiveCompl
+public import Linglib.Logic.Bilattice.Interlaced
 public import Mathlib.Order.Hom.Basic
 
 /-!
 # Negation and conflation
 
-A bilattice has two orders, and so two ways to turn a value over. A **negation** reverses the truth
-order and leaves the knowledge order alone: it exchanges true and false and keeps what is known. A
-**conflation**, written `−`, does the opposite: it reverses the knowledge order and leaves the truth
-order alone. Each undoes itself. Conflation sorts the values. A value is **consistent** when it is
-at or below its conflation in the knowledge order, **anticonsistent** when it is at or above it, and
-**exact** when the two coincide. These are, in the abstract, the values of Kleene's logic, of
-Priest's, and of classical logic. Each class is closed under the truth operations, and [every
-consistent value lies below an exact one](##IsConsistent.kLE_sup_conf).
+This file defines the two kinds of involution on a type with a truth order and a knowledge order. A
+*negation* reverses the truth order and preserves the knowledge order, and a *conflation* reverses
+the knowledge order and preserves the truth order. A conflation of `B` is a negation of `Know B`.
+
+Conflation divides the values into classes. We say that `a` is *consistent* if `a ≤ₖ conf a`,
+*anticonsistent* if `conf a ≤ₖ a`, and *exact* if `conf a = a`. Among Belnap's four values the
+consistent ones are Kleene's three, and the exact ones are true and false. We show that each class
+is closed under the operations of the truth order, and that in an interlaced order every consistent
+value is below an exact one in the knowledge order.
+
+## Main definitions
+
+* `Bilattice.Negation B`: the complement of `B` preserves the knowledge order.
+* `Bilattice.conf`: the complement of the knowledge order as an operation on `B`.
+* `Bilattice.Conflation B`: conflation preserves the truth order.
+* `Bilattice.IsConsistent`, `Bilattice.IsAnticonsistent`, `Bilattice.IsExact`: the classes above.
+
+## Main results
+
+* `Bilattice.compl_kInf`, `Bilattice.compl_kSup`: negation commutes with `⊓ₖ` and `⊔ₖ`.
+* `Bilattice.conf_kInf`, `Bilattice.conf_kSup`: conflation exchanges `⊓ₖ` and `⊔ₖ`.
+* `Bilattice.IsConsistent.inf`, `Bilattice.IsConsistent.sup`: consistent values are closed under `⊓`
+  and `⊔`.
+* `Bilattice.IsConsistent.kLE_sup_conf`: a consistent value `a` is below the exact value
+  `a ⊔ conf a`.
 
 ## Implementation notes
 
-Both are mixins over `InvolutiveCompl`, which supplies each order's De Morgan laws; a conflation is
-an involutive complement on the synonym `Know B`. In symbols, `a` is consistent when `a ≤ₖ −a`,
-anticonsistent when `−a ≤ₖ a` and exact when `−a = a`.
+`Negation` and `Conflation` are mixins over `InvolutiveCompl`, which supplies the De Morgan laws of
+each order.
 
 ## References
 
@@ -31,9 +52,7 @@ anticonsistent when `−a ≤ₖ a` and exact when `−a = a`.
 
 @[expose] public section
 
-universe u
-
-variable {B : Type u}
+variable {B : Type*}
 
 namespace Bilattice
 
@@ -49,11 +68,15 @@ section Negation
 
 /-- A **negation** on a bilattice is an operation that undoes itself, reverses the truth order and
 preserves the knowledge order ([avron-1996] Def 2.3). -/
-class Negation (B : Type u) [Compl B] [LE (Know B)] : Prop where
+class Negation (B : Type*) [Compl B] [LE (Know B)] : Prop where
   /-- Negation preserves the knowledge order ([avron-1996] Def 2.3(iii)). -/
   compl_kLE_compl : ∀ {a b : B}, a ≤ₖ b → aᶜ ≤ₖ bᶜ
 
 export Negation (compl_kLE_compl)
+
+instance {ι : Type*} {π : ι → Type*} [∀ i, Compl (π i)] [∀ i, LE (Know (π i))]
+    [∀ i, Negation (π i)] : Negation (∀ i, π i) :=
+  ⟨fun h i ↦ compl_kLE_compl (h i)⟩
 
 variable [LE B] [InvolutiveCompl B]
 
@@ -93,16 +116,14 @@ end Lattice
 
 section Bounds
 
-variable [PartialOrder (Know B)] [BoundedOrder (Know B)] [Negation B]
+variable [PartialOrder (Know B)] [Negation B]
 
-/-- Negation leaves fixed the top of the knowledge order, the value with all the information (note
-following [avron-1996] Def 2.3). -/
-@[simp] theorem compl_ofKnow_top : (ofKnow (⊤ : Know B))ᶜ = ofKnow ⊤ :=
+/-- Negation fixes the greatest element of the knowledge order. -/
+@[simp] theorem compl_ofKnow_top [OrderTop (Know B)] : (ofKnow (⊤ : Know B))ᶜ = ofKnow ⊤ :=
   congrArg ofKnow Negation.knowIso.map_top
 
-/-- Negation leaves fixed the bottom of the knowledge order, the value with no information (note
-following [avron-1996] Def 2.3). -/
-@[simp] theorem compl_ofKnow_bot : (ofKnow (⊥ : Know B))ᶜ = ofKnow ⊥ :=
+/-- Negation fixes the least element of the knowledge order. -/
+@[simp] theorem compl_ofKnow_bot [OrderBot (Know B)] : (ofKnow (⊥ : Know B))ᶜ = ofKnow ⊥ :=
   congrArg ofKnow Negation.knowIso.map_bot
 
 end Bounds
@@ -129,11 +150,11 @@ def conf [Compl (Know B)] (a : B) : B := ofKnow (toKnow a)ᶜ
 /-- A **conflation** on a bilattice is a complement of the knowledge order that also preserves the
 truth order (Con-2). It is a negation of the bilattice with the two orders exchanged ([fitting-2021]
 §8.4). -/
-class Conflation (B : Type u) [LE B] [Compl (Know B)] : Prop extends Negation (Know B)
+class Conflation (B : Type*) [LE B] [Compl (Know B)] : Prop extends Negation (Know B)
 
 /-- Negation and conflation **commute** when negating the conflation of a value gives the conflation
 of its negation (Con-4). -/
-class NegConfComm (B : Type u) [Compl B] [Compl (Know B)] : Prop where
+class NegConfComm (B : Type*) [Compl B] [Compl (Know B)] : Prop where
   compl_conf : ∀ a : B, (conf a)ᶜ = conf aᶜ
 
 export NegConfComm (compl_conf)
@@ -291,7 +312,7 @@ theorem IsConsistent.anti [Preorder (Know B)] [InvolutiveCompl (Know B)] {a b : 
 
 /-- The knowledge meet of a consistent value with any value is consistent ([fitting-1994] Theorem
 9.3). -/
-theorem IsConsistent.kInf [Lattice (Know B)] [InvolutiveCompl (Know B)] {a : B}
+theorem IsConsistent.kInf [SemilatticeInf (Know B)] [InvolutiveCompl (Know B)] {a : B}
     (ha : IsConsistent a) (b : B) : IsConsistent (a ⊓ₖ b) :=
   ha.anti (inf_le_left (α := Know B))
 
@@ -342,7 +363,7 @@ end Exact
 
 section Interlaced
 
-variable [Lattice B] [Lattice (Know B)] [IsInterlaced B] [InvolutiveCompl (Know B)]
+variable [Lattice B] [Preorder (Know B)] [IsInterlaced B] [InvolutiveCompl (Know B)]
   [Conflation B]
 
 /-- In an interlaced bilattice the truth meet of two consistent values is consistent ([fitting-2021]
@@ -371,13 +392,13 @@ end Interlaced
 
 /-- In an interlaced bilattice a consistent value lies at or below, in the knowledge order, the
 truth join of itself with its conflation, which is exact ([fitting-2021] Prop 8.5.3). -/
-theorem IsConsistent.kLE_sup_conf [Lattice B] [Lattice (Know B)] [IsInterlaced B]
+theorem IsConsistent.kLE_sup_conf [Lattice B] [Preorder (Know B)] [IsInterlaced B]
     [Compl (Know B)] {a : B} (ha : IsConsistent a) : a ≤ₖ a ⊔ conf a := by
   simpa only [sup_idem] using sup_kLE_sup (kLE_refl a) ha
 
 /-- In an interlaced bilattice an anticonsistent value lies at or above, in the knowledge order, the
 truth meet of itself with its conflation, which is exact ([fitting-2021] Prop 8.5.3). -/
-theorem IsAnticonsistent.inf_conf_kLE [Lattice B] [Lattice (Know B)] [IsInterlaced B]
+theorem IsAnticonsistent.inf_conf_kLE [Lattice B] [Preorder (Know B)] [IsInterlaced B]
     [Compl (Know B)] {a : B} (ha : IsAnticonsistent a) : a ⊓ conf a ≤ₖ a := by
   simpa only [inf_idem] using inf_kLE_inf (kLE_refl a) ha
 

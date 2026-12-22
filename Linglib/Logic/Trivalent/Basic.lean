@@ -261,6 +261,9 @@ theorem ofProp_ne_undefined_inf_self (a : Trivalent) :
 @[simp] theorem ofProp_not : ofProp (¬ P) = (ofProp P)ᶜ := by
   by_cases h : P <;> simp [ofProp, h]
 
+theorem ofProp_le_ofProp : ofProp P ≤ ofProp Q ↔ (P → Q) := by
+  by_cases hP : P <;> by_cases hQ : Q <;> simp only [ofProp, hP, hQ] <;> decide
+
 end OfProp
 
 /-!

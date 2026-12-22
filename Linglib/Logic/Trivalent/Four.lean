@@ -282,6 +282,17 @@ theorem extensions_le_extensions : extensions p ≤ extensions q ↔ p ≤ q := 
   simp only [extensions_apply, mk_le_mk, Set.subset_def, mem_posExt, mem_negExt, Pi.le_def, key]
   exact ⟨fun h w ↦ ⟨h.1 w, h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
 
+/-- One proposition is below another in the knowledge order exactly when its extensions are below
+the other's: it is true at fewer worlds and false at fewer. -/
+theorem extensions_kLE_extensions : extensions p ≤ₖ extensions q ↔ p ≤ₖ q := by
+  simp only [Pi.kLE_def, kLE_iff_eq_true_imp_eq_false_imp]
+  exact ⟨fun h w ↦ ⟨@h.1 w, @h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
+
+/-- Taking extensions as an embedding of the knowledge orders. -/
+def extensionsKnowEmbedding : Know (W → Trivalent) ↪o Know (Set W ⊙ Set W) :=
+  OrderEmbedding.ofMapLEIff (fun p ↦ toKnow (extensions (ofKnow p)))
+    fun _ _ ↦ extensions_kLE_extensions
+
 /-- A proposition is determined by its extensions. -/
 theorem extensions_injective : Function.Injective (extensions (W := W)) := fun _ _ h ↦
   le_antisymm (extensions_le_extensions.1 h.le) (extensions_le_extensions.1 h.ge)

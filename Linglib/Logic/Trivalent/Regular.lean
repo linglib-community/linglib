@@ -295,15 +295,15 @@ def IsExtensionOf (Q : Set U → Prop) (T : (U → Trivalent) → Trivalent) : P
 /-- A trivalent quantifier is regular when more information about its argument gives more
 information about its value ([kleene-1952]). -/
 def IsRegular (T : (U → Trivalent) → Trivalent) : Prop :=
-  ∀ ⦃A A' : U → Trivalent⦄, (∀ u, A u ≤ₖ A' u) → T A ≤ₖ T A'
+  ∀ ⦃A A' : U → Trivalent⦄, A ≤ₖ A' → T A ≤ₖ T A'
 
 variable {T : (U → Trivalent) → Trivalent}
 
 /-- The interval of one predicate is contained in that of another exactly when the first is at
-least as informative as the second at every individual. -/
+least as informative as the second. -/
 theorem interval_le_interval {A A' : U → Trivalent} :
-    Trivalent.interval A' ≤ Trivalent.interval A ↔ ∀ u, A u ≤ₖ A' u := by
-  simp only [NonemptyInterval.le_def, fst_interval, snd_interval,
+    Trivalent.interval A' ≤ Trivalent.interval A ↔ A ≤ₖ A' := by
+  simp only [Pi.kLE_def, NonemptyInterval.le_def, fst_interval, snd_interval,
     kLE_iff_eq_true_imp_eq_false_imp]
   exact ⟨fun h u ↦ ⟨fun ht ↦ h.1 ht, fun hf ↦ by_contra fun hn ↦ h.2 hn hf⟩,
     fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu hn ↦ hu ((h u).2 hn)⟩⟩
@@ -350,7 +350,7 @@ theorem not_isRegular_forallHaug [Nontrivial U] : ¬ IsRegular (forallHaug (W :=
   obtain ⟨a, b, hab⟩ := exists_pair_ne U
   intro h
   have := h (A := fun u ↦ if u = a then .undefined else .true)
-    (A' := fun u ↦ if u = a then .false else .true) fun u ↦ by
+    (A' := fun u ↦ if u = a then .false else .true) <| Pi.kLE_def.2 fun u ↦ by
       split_ifs
       exacts [undefined_kLE _, kLE_iff.2 (.inr rfl)]
   have h₁ : forallHaug (fun u ↦ if u = a then Trivalent.undefined else .true) = .true := by
