@@ -29,6 +29,13 @@ the negation of `φ` exactly when it contains no verifier of `φ` (`mem_upperClo
 at a world follows the classical truth tables (`mem_upperClosure_denote_iff`), and a formula is
 classically valid exactly when it is true at every world of every E-frame (`forall_realize_iff`).
 
+Fine takes the possible states as given and calls exclusion classical over them under three
+conditions. Over the events possible under exclusion, given Upward Exclusion and Cosmopolitanism,
+the three together amount to Harmony and Rashōmon (`classicalExclusion_possible_iff`). Every state
+Fine takes as possible is possible under a classical exclusion relation
+(`le_possible_of_classicalExclusion`), but the relation need not determine his possible states
+(`exists_classicalExclusion_ne_possible`).
+
 An emergent excluder of a set `P` excludes the fusion of `P` without lying in the regular closure
 of the excluders of its members (`IsEmergentExcluder`). Fine's Downward Exclusion says there are
 none (`downwardExclusion_iff`). An event that excludes `p ⊔ q` and conflicts with neither verifies
@@ -139,10 +146,21 @@ variable (excl) in
 /-- (29): An event verifies the negation of `φ` when it is the fusion of the values of a function
 sending each verifier of `φ` to an event that excludes some part of it. -/
 def neg (φ : Set E) : Set E :=
-  {e | ∃ h : E → E, (∀ f ∈ φ, ∃ g ≤ f, excl (h f) g) ∧ sSup (h '' φ) = e}
+  Set.iSups fun f : φ ↦ {e | ∃ g ≤ (f : E), excl e g}
+
+theorem mem_neg {φ : Set E} {e : E} :
+    e ∈ neg excl φ ↔ ∃ h : E → E, (∀ f ∈ φ, ∃ g ≤ f, excl (h f) g) ∧ sSup (h '' φ) = e := by
+  classical
+  refine Set.mem_iSups.trans ⟨fun ⟨h, hh, he⟩ ↦
+    ⟨fun f ↦ if hf : f ∈ φ then h ⟨f, hf⟩ else ⊥, fun f hf ↦ ?_, ?_⟩,
+    fun ⟨h, hh, he⟩ ↦ ⟨fun f ↦ h f, fun f ↦ hh f f.2, by rw [← he, sSup_image']⟩⟩
+  · simpa [hf] using hh ⟨f, hf⟩
+  · rw [← he, sSup_image']
+    simp
 
 theorem neg_singleton (f : E) : neg excl {f} = {e | ∃ g ≤ f, excl e g} := by
   ext e
+  rw [mem_neg]
   constructor
   · rintro ⟨h, hh, rfl⟩
     rw [Set.image_singleton, sSup_singleton]
@@ -151,8 +169,10 @@ theorem neg_singleton (f : E) : neg excl {f} = {e | ∃ g ≤ f, excl e g} := by
     exact ⟨fun _ ↦ e, fun f' hf' ↦ Set.mem_singleton_iff.1 hf' ▸ hg, by simp⟩
 
 theorem mem_upperClosure_neg {φ : Set E} {x : E} :
-    x ∈ upperClosure (neg excl φ) ↔ ∀ f ∈ φ, Conflict excl x f :=
-  mem_upperClosure_setOf_sSup_image (r := fun e f ↦ ∃ g ≤ f, excl e g)
+    x ∈ upperClosure (neg excl φ) ↔ ∀ f ∈ φ, Conflict excl x f := by
+  simp only [neg, Set.upperClosure_iSups, UpperSet.mem_iSup_iff, Subtype.forall]
+  exact forall₂_congr fun _ _ ↦
+    ⟨fun ⟨e, ⟨g, hg, hx⟩, he⟩ ↦ ⟨e, he, g, hg, hx⟩, fun ⟨e, he, g, hg, hx⟩ ↦ ⟨e, ⟨g, hg, hx⟩, he⟩⟩
 
 /-- The events containing a verifier of the negation of `φ` are those that conflict with every
 verifier of `φ`. -/
@@ -194,8 +214,10 @@ theorem exhaustive_mk_neg (hC : Cosmopolitan excl) (hH : Harmony excl) (hR : Pos
   (exhaustive_iff hC).2 fun _ hw ↦ mem_upperClosure_or_neg hH hR hw φ
 
 theorem neg_union_subset (φ ψ : Set E) : neg excl (φ ∪ ψ) ⊆ neg excl φ ⊻ neg excl ψ := by
-  rintro _ ⟨h, hh, rfl⟩
-  exact ⟨_, ⟨h, fun f hf ↦ hh f (.inl hf), rfl⟩, _, ⟨h, fun f hf ↦ hh f (.inr hf), rfl⟩,
+  intro _ he
+  obtain ⟨h, hh, rfl⟩ := mem_neg.1 he
+  exact ⟨_, mem_neg.2 ⟨h, fun f hf ↦ hh f (.inl hf), rfl⟩,
+    _, mem_neg.2 ⟨h, fun f hf ↦ hh f (.inr hf), rfl⟩,
     by rw [Set.image_union, sSup_union]⟩
 
 theorem neg_union
@@ -203,8 +225,11 @@ theorem neg_union
     neg excl (φ ∪ ψ) = neg excl φ ⊻ neg excl ψ := by
   classical
   refine (neg_union_subset φ ψ).antisymm ?_
-  rintro _ ⟨_, ⟨h₁, hh₁, rfl⟩, _, ⟨h₂, hh₂, rfl⟩, rfl⟩
-  refine ⟨fun f ↦ if f ∈ φ then if f ∈ ψ then h₁ f ⊔ h₂ f else h₁ f else h₂ f, fun f hf ↦ ?_,
+  rintro _ ⟨_, he₁, _, he₂, rfl⟩
+  obtain ⟨h₁, hh₁, rfl⟩ := mem_neg.1 he₁
+  obtain ⟨h₂, hh₂, rfl⟩ := mem_neg.1 he₂
+  refine mem_neg.2 ⟨fun f ↦ if f ∈ φ then if f ∈ ψ then h₁ f ⊔ h₂ f else h₁ f else h₂ f,
+    fun f hf ↦ ?_,
     le_antisymm (sSup_le ?_) (sup_le (sSup_le ?_) (sSup_le ?_))⟩
   · by_cases h1 : f ∈ φ <;> by_cases h2 : f ∈ ψ
     · obtain ⟨g₁, hg₁, hx₁⟩ := hh₁ f h1
@@ -297,7 +322,8 @@ theorem neg_sups_neg_subset
 
 theorem neg_subset_exclusiveNeg (hU : UpwardExclusion excl) (φ : Set E) :
     neg excl φ ⊆ exclusiveNeg excl φ := by
-  rintro _ ⟨h, hh, rfl⟩
+  intro _ he
+  obtain ⟨h, hh, rfl⟩ := mem_neg.1 he
   exact sSup_image_mem_exclusiveNeg fun f hf ↦
     let ⟨_, hgf, hx⟩ := hh f hf
     hU hx hgf
@@ -333,14 +359,49 @@ theorem possibleFusion_iff_exists_le_excl (hU : UpwardExclusion excl) :
     obtain ⟨s', hs', hx⟩ := h hs ht hst
     exact hc ⟨s', hs', t, le_rfl, hx⟩
 
-theorem classicalExclusion_possible (hU : UpwardExclusion excl) (hC : Cosmopolitan excl)
-    (hH : Harmony excl) (hR : PossibleFusion excl) : ClassicalExclusion excl (possible excl) where
-  sup_not_mem _ _ := sup_not_mem_possible
-  exists_le_excl := (possibleFusion_iff_exists_le_excl hU).1 hR
-  exists_excl t ht s hs := by
-    obtain ⟨w, hsw, hw⟩ := hC s hs
+/-- Under Upward Exclusion and Cosmopolitanism, exclusion is classical over the events that are
+possible under it exactly when Harmony and Rashōmon hold. -/
+theorem classicalExclusion_possible_iff (hU : UpwardExclusion excl) (hC : Cosmopolitan excl) :
+    ClassicalExclusion excl (possible excl) ↔ Harmony excl ∧ PossibleFusion excl := by
+  refine ⟨fun h ↦ ⟨fun w e hw hc ↦ by_contra fun he ↦ ?_,
+    (possibleFusion_iff_exists_le_excl hU).2 h.exists_le_excl⟩, fun ⟨hH, hR⟩ ↦
+    ⟨le_incompatible_iff.2 le_rfl, (possibleFusion_iff_exists_le_excl hU).1 hR, fun t ht s hs ↦ ?_⟩⟩
+  · obtain ⟨t, hx, ht⟩ := h.exists_excl he w hw.prop
+    exact hc (hU.conflict_iff.2 ⟨t, le_sup_right.trans (hw.le_of_ge ht le_sup_left), hx⟩)
+  · obtain ⟨w, hsw, hw⟩ := hC s hs
     obtain ⟨w', hw', hx⟩ := hU.conflict_iff.1 (by_contra fun hc ↦ ht (hH hw hc))
     exact ⟨w', hx, (possible excl).lower (sup_le hsw hw') hw.prop⟩
+
+theorem le_possible_of_classicalExclusion {P : LowerSet E} (h : ClassicalExclusion excl P) :
+    P ≤ possible excl :=
+  le_incompatible_iff.1 h.sup_not_mem
+
+/-- An exclusion relation can satisfy all of Fine's conditions over a lower set of possible events
+and leave possible an event outside that set. -/
+theorem exists_classicalExclusion_ne_possible :
+    ∃ (excl : Set (Fin 2) → Set (Fin 2) → Prop) (P : LowerSet (Set (Fin 2))), Std.Symm excl ∧
+      UpwardExclusion excl ∧ DownwardExclusion excl ∧ NullExclusion excl ∧
+      ClassicalExclusion excl P ∧ possible excl ≠ P := by
+  refine ⟨fun s t ↦ 0 ∈ s ∧ 1 ∈ t ∨ 1 ∈ s ∧ 0 ∈ t, ⟨{s | 0 ∉ s}, fun _ _ h hs h0 ↦ hs (h h0)⟩,
+    ⟨fun _ _ h ↦ by tauto⟩, fun _ _ _ hx h ↦ hx.imp (.imp_right (h ·)) (.imp_right (h ·)),
+    fun Q q hq ↦ regularClosure.le_closure _ ?_, ⟨fun s ↦ by simp, fun s hs ↦ ?_⟩,
+    ⟨?_, ?_, ?_⟩, fun h ↦ ?_⟩
+  · rcases hq with ⟨hq, p, hp, h⟩ | ⟨hq, p, hp, h⟩
+    exacts [⟨p, hp, .inl ⟨hq, h⟩⟩, ⟨p, hp, .inr ⟨hq, h⟩⟩]
+  · obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.1 hs
+    fin_cases i
+    exacts [⟨⟨{1}, .inl ⟨hi, rfl⟩⟩, {1}, .inr ⟨rfl, hi⟩⟩,
+      ⟨⟨{0}, .inr ⟨hi, rfl⟩⟩, {0}, .inl ⟨rfl, hi⟩⟩]
+  · rintro s t (⟨h, -⟩ | ⟨-, h⟩) hP
+    exacts [hP (.inl h), hP (.inr h)]
+  · exact fun s t hs ht hst ↦ (hst fun h ↦ h.elim hs ht).elim
+  · exact fun t ht s hs ↦ ⟨{1}, .inr ⟨rfl, not_not.1 ht⟩, fun h ↦ h.elim hs (by simp)⟩
+  · have h0 : ({0} : Set (Fin 2)) ∈ possible fun s t : Set (Fin 2) ↦
+        0 ∈ s ∧ 1 ∈ t ∨ 1 ∈ s ∧ 0 ∈ t := by
+      rintro ⟨a, ha, b, hb, ⟨-, h⟩ | ⟨h, -⟩⟩
+      exacts [absurd (hb h) (by simp), absurd (ha h) (by simp)]
+    rw [h] at h0
+    exact h0 rfl
 
 /-! ### The basket with room for two eggs -/
 

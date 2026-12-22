@@ -1,8 +1,7 @@
 module
 
 public import Linglib.Logic.Truthmaker.Possibility
-public import Mathlib.Data.Set.Lattice.Order
-public import Mathlib.Order.Concept
+public import Mathlib.Order.GaloisConnection.Defs
 
 /-!
 # Exclusion
@@ -11,6 +10,11 @@ An exclusion relation `excl` on a state space relates a state to the states it r
 wholly relevant to the other. Two states conflict when a part of one excludes a part of the
 other, `Conflict excl s t ↔ ∃ s' ≤ s, ∃ t' ≤ t, excl s' t'`, so that conflict is isotone in both
 positions. A state is possible when it does not conflict with itself.
+
+Conversely, a lower set `P` of possible states gives an exclusion relation, the incompatibility of
+two states whose fusion is not in `P`, and the states possible under it are again those of `P`. An
+exclusion relation relates only states incompatible over `P` exactly when every state of `P` is
+possible under it, so the two passages form a Galois insertion.
 
 The states that every member of a set `P` conflicts with are `upperPolar (Conflict excl) P`, and
 those that conflict with every member of `P` are `lowerPolar (Conflict excl) P`; the two agree
@@ -30,10 +34,10 @@ inexactly false.
   compatibility exactly when it is the greatest state that does not conflict with it.
 * `Truthmaker.mem_upperClosure_upperPolar_conflict_iff`: such a state contains a state that every
   member of `P` conflicts with exactly when it contains no member of `P`.
-* `Truthmaker.conflict_le_incompatible`: two states that conflict have an impossible fusion.
-* `Truthmaker.mem_upperClosure_setOf_sSup_image`: in a complete lattice, a state contains a fusion
-  of one `r`-related state for each member of `P` exactly when it contains an `r`-related state
-  for each member of `P`.
+* `Truthmaker.giPossible`: the possible states of an exclusion relation and the incompatibility
+  over a lower set of states form a Galois insertion.
+* `Truthmaker.possibleFusion_iff`: Possible Fusion says that two possible states conflict exactly
+  when their fusion is impossible.
 
 ## Implementation notes
 
@@ -134,14 +138,35 @@ section SemilatticeSup
 
 variable [SemilatticeSup S] {excl : S → S → Prop} {s t : S}
 
-theorem sup_not_mem_possible (h : excl s t) : s ⊔ t ∉ possible excl :=
-  fun hp ↦ hp ((Conflict.of_excl h).mono le_sup_left le_sup_right)
-
-theorem not_conflict_of_sup_mem_possible (h : s ⊔ t ∈ possible excl) : ¬ Conflict excl s t :=
-  fun hc ↦ h (hc.mono le_sup_left le_sup_right)
-
+/-- Two states that conflict have an impossible fusion. -/
 theorem conflict_le_incompatible : Conflict excl ≤ Incompatible (possible excl) :=
-  fun _ _ hc h ↦ not_conflict_of_sup_mem_possible h hc
+  fun _ _ hc h ↦ h (hc.mono le_sup_left le_sup_right)
+
+/-- Conflict under the incompatibility over `P` is that incompatibility. -/
+@[simp] theorem conflict_incompatible (P : LowerSet S) :
+    Conflict (Incompatible P) = Incompatible P := by
+  ext s t
+  exact ⟨fun ⟨_, ha, _, hb, h⟩ hP ↦ h (P.lower (sup_le_sup ha hb) hP), .of_excl⟩
+
+/-- The states possible under the incompatibility over `P` are the states of `P`. -/
+@[simp] theorem possible_incompatible (P : LowerSet S) : possible (Incompatible P) = P :=
+  SetLike.ext fun _ ↦ by simp [mem_possible]
+
+theorem possible_antitone : Antitone (possible : (S → S → Prop) → LowerSet S) :=
+  fun _ _ h _ hs ⟨a, ha, b, hb, hx⟩ ↦ hs ⟨a, ha, b, hb, h _ _ hx⟩
+
+/-- An exclusion relation relates only states incompatible over `P` exactly when every state of `P`
+is possible under it. -/
+theorem le_incompatible_iff {P : LowerSet S} : excl ≤ Incompatible P ↔ P ≤ possible excl :=
+  ⟨fun h ↦ possible_incompatible P ▸ possible_antitone h,
+    fun h _ _ hx hP ↦ conflict_le_incompatible _ _ (.of_excl hx) (h hP)⟩
+
+/-- The possible states of an exclusion relation and the incompatibility over a lower set of states
+form a Galois insertion. -/
+def giPossible : GaloisInsertion (OrderDual.toDual ∘ possible : (S → S → Prop) → (LowerSet S)ᵒᵈ)
+    (Incompatible ∘ OrderDual.ofDual) :=
+  GaloisConnection.toGaloisInsertion (fun _ _ ↦ le_incompatible_iff.symm)
+    fun P ↦ (possible_incompatible (OrderDual.ofDual P)).le
 
 variable (excl) in
 /-- Possible Fusion holds when two possible states that do not conflict have a possible
@@ -150,30 +175,13 @@ def PossibleFusion : Prop :=
   ∀ ⦃s : S⦄, s ∈ possible excl → ∀ ⦃t : S⦄, t ∈ possible excl → ¬ Conflict excl s t →
     s ⊔ t ∈ possible excl
 
-theorem possibleFusion_iff : PossibleFusion excl ↔
-    ∀ s ∈ possible excl, ∀ t ∈ possible excl, (s ⊔ t ∈ possible excl ↔ ¬ Conflict excl s t) :=
-  ⟨fun h _ hs _ ht ↦ ⟨not_conflict_of_sup_mem_possible, fun hc ↦ h hs ht hc⟩,
-    fun h _ hs _ ht ↦ (h _ hs _ ht).2⟩
+/-- Possible Fusion says that two possible states conflict exactly when their fusion is
+impossible. -/
+theorem possibleFusion_iff : PossibleFusion excl ↔ ∀ s ∈ possible excl, ∀ t ∈ possible excl,
+    (Conflict excl s t ↔ Incompatible (possible excl) s t) :=
+  ⟨fun h _ hs _ ht ↦ ⟨conflict_le_incompatible _ _, fun hi ↦ by_contra fun hc ↦ hi (h hs ht hc)⟩,
+    fun h _ hs _ ht hc ↦ not_not.1 (mt (h _ hs _ ht).2 hc)⟩
 
 end SemilatticeSup
-
-/-! ### Fusions of related states -/
-
-section CompleteLattice
-
-variable [CompleteLattice S] {r : S → S → Prop} {P : Set S} {x : S}
-
-/-- A state contains a fusion of one `r`-related state for each member of `P` exactly when it
-contains an `r`-related state for each member of `P`. -/
-theorem mem_upperClosure_setOf_sSup_image :
-    x ∈ upperClosure {e | ∃ h : S → S, (∀ p ∈ P, r (h p) p) ∧ sSup (h '' P) = e} ↔
-      ∀ p ∈ P, ∃ q ≤ x, r q p := by
-  refine ⟨fun hx p hp ↦ ?_, fun h ↦ ?_⟩
-  · obtain ⟨_, ⟨h, hh, rfl⟩, hle⟩ := mem_upperClosure.1 hx
-    exact ⟨h p, (le_sSup (Set.mem_image_of_mem h hp)).trans hle, hh p hp⟩
-  · choose! h hhx hh using h
-    exact mem_upperClosure.2 ⟨_, ⟨h, hh, rfl⟩, sSup_le (Set.forall_mem_image.2 hhx)⟩
-
-end CompleteLattice
 
 end Truthmaker
