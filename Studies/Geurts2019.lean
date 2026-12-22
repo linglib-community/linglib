@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
-public import Mathlib.Logic.Relation
+public import Linglib.Logic.Modal.Basic
 public import Mathlib.Logic.Relator
 
 /-!
@@ -39,7 +39,7 @@ private commitment being a belief or an intention.
 
 namespace Geurts2019
 
-open Commitment
+open Commitment ModalLogic
 open scoped SetRel
 
 variable {A W : Type*} (O : A × A → SetRel W W) (a b c : A) (p : Set W)
@@ -58,21 +58,12 @@ def commonGround : Set W :=
 
 -- the cascade of p. 17
 theorem commonGround_eq_iInter : commonGround O a b p = ⋂ n, (shared O a b)^[n + 1] p := by
-  refine Set.Subset.antisymm (fun w h ↦ Set.mem_iInter.2 fun n ↦ ?_) fun w h v hv ↦ ?_
-  · induction n generalizing w with
-    | zero => exact fun v hv ↦ h (.single hv)
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      exact fun v hv ↦ ih v fun u hu ↦ h (.head hv hu)
-  · replace hv : Relation.TransGen _ w v := hv
-    rw [Set.mem_iInter] at h
-    induction hv using Relation.TransGen.head_induction_on with
-    | single hv => exact h 0 hv
-    | head hu _ ih =>
-      exact ih fun n ↦ by
-        have := h (n + 1)
-        rw [Function.iterate_succ_apply'] at this
-        exact this hu
+  have h : Function.Semiconj (fun q : W → Prop ↦ {w | q w}) (□[O (a, b) ∪ O (b, a)])
+      (shared O a b) := fun _ ↦ rfl
+  ext w
+  rw [Set.mem_iInter]
+  exact (box_transGen_iff _).trans <| forall_congr' fun n ↦
+    Set.ext_iff.1 ((h.iterate_right (n + 1)).eq (· ∈ p)) w
 
 theorem commonGround_subset_shared : commonGround O a b p ⊆ shared O a b p :=
   fun _ h _ hv ↦ h (.single hv)
