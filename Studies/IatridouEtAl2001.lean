@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Aspect.Perfect
-public import Linglib.Semantics.Aspect.SubintervalProperty
+public import Linglib.Semantics.Aspect.Viewpoint.SubintervalProperty
 
 /-!
 # Iatridou et al. (2001): Observations about the form and meaning of the perfect

@@ -396,20 +396,20 @@ def ValidOn (access : W → Set W) (ord : W → Preorder W) (A : Formula α) : P
   ∀ V : α → Set W, A.eval (variablyStrictImp access ord) V = Set.univ
 
 -- §6.1: (6) is valid under weak centering
-theorem validOn_weakCenteringSchema [(SetRel.cgraph access).IsRefl] [IsWeaklyCentered ord]
+theorem validOn_weakCenteringSchema [IsWeaklyCentered ord] (hr : ∀ w, w ∈ access w)
     (hA : A ∈ weakCenteringSchema) : ValidOn access ord A := by
   obtain ⟨φ, ψ, rfl⟩ := hA
   exact fun V ↦ Set.eq_univ_of_forall fun w ↦ by
     rw [mem_eval_imp, mem_eval_corner, mem_eval_imp]
-    exact fun h hφ ↦ variablyStrictImp_subset_materialImp h hφ
+    exact fun h hφ ↦ variablyStrictImp_subset_materialImp hr h hφ
 
 -- §6.1: (7) is valid under centering
-theorem validOn_centeringSchema [(SetRel.cgraph access).IsRefl] [IsCentered ord]
+theorem validOn_centeringSchema [IsCentered ord] (hr : ∀ w, w ∈ access w)
     (hA : A ∈ centeringSchema) : ValidOn access ord A := by
   obtain ⟨φ, ψ, rfl⟩ := hA
   exact fun V ↦ Set.eq_univ_of_forall fun w ↦ by
     rw [mem_eval_imp, eval_and, mem_eval_corner]
-    exact fun h ↦ inter_subset_variablyStrictImp h
+    exact fun h ↦ inter_subset_variablyStrictImp hr h
 
 -- §6.1: (8) is valid under Stalnaker's Assumption
 theorem validOn_cemSchema (hS : ∀ w, StalnakerAssumption access ord w) (hA : A ∈ cemSchema) :
@@ -483,36 +483,38 @@ variable [∀ w, Std.Total (ord w).le]
 theorem Provable.sound_empty (h : Provable ∅ A) : ValidOn access ord A :=
   h.sound fun _ hB ↦ absurd hB (Set.notMem_empty _)
 
-variable [(SetRel.cgraph access).IsRefl]
-
 -- §6.1: VW is sound under weak centering
-theorem Provable.sound_VW [IsWeaklyCentered ord] (h : Provable VW A) : ValidOn access ord A :=
-  h.sound fun _ ↦ validOn_weakCenteringSchema
+theorem Provable.sound_VW [IsWeaklyCentered ord] (hr : ∀ w, w ∈ access w)
+    (h : Provable VW A) : ValidOn access ord A :=
+  h.sound fun _ ↦ validOn_weakCenteringSchema hr
 
 -- §6.1: VC is sound under centering
-theorem Provable.sound_VC [IsCentered ord] (h : Provable VC A) : ValidOn access ord A :=
-  h.sound fun _ hB ↦ ((Set.mem_union ..).1 hB).elim validOn_weakCenteringSchema
-    validOn_centeringSchema
+theorem Provable.sound_VC [IsCentered ord] (hr : ∀ w, w ∈ access w)
+    (h : Provable VC A) : ValidOn access ord A :=
+  h.sound fun _ hB ↦ ((Set.mem_union ..).1 hB).elim (validOn_weakCenteringSchema hr)
+    (validOn_centeringSchema hr)
 
 -- §6.1: VCS is sound under centering and Stalnaker's Assumption
-theorem Provable.sound_VCS [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
+theorem Provable.sound_VCS [IsCentered ord] (hr : ∀ w, w ∈ access w)
+    (hS : ∀ w, StalnakerAssumption access ord w)
     (h : Provable VCS A) : ValidOn access ord A :=
   h.sound fun _ hB ↦ ((Set.mem_union ..).1 hB).elim
-    (fun hB ↦ ((Set.mem_union ..).1 hB).elim validOn_weakCenteringSchema validOn_centeringSchema)
+    (fun hB ↦ ((Set.mem_union ..).1 hB).elim (validOn_weakCenteringSchema hr)
+      (validOn_centeringSchema hr))
     (validOn_cemSchema hS)
 
 end Sound
 
 -- Every theorem of Stalnaker's C2 is valid under centering and Stalnaker's Assumption, since the
 -- Assumption makes the closest world a selection function in Stalnaker's sense (p. 78).
-theorem validOn_of_c2 [∀ w, Std.Total (ord w).le] [hR : (SetRel.cgraph access).IsRefl]
-    [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
+theorem validOn_of_c2 [∀ w, Std.Total (ord w).le] [IsCentered ord]
+    (hr : ∀ w, w ∈ access w) (hS : ∀ w, StalnakerAssumption access ord w)
     (h : Stalnaker1968.Provable A) : ValidOn access ord A := fun V ↦ by
   have e : variablyStrictImp access ord = selectionImp fun w ↦
       (Nonmonotonic.Selection.minimals (ord w)).comp (.restrict (access w)) :=
     funext₂ fun _ _ ↦ (orderingImp_eq_variablyStrictImp fun w ↦ (hS w).wellFoundedOn).symm
   rw [e]
-  exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun _ ↦ hR.refl _) hS) V
+  exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun w ↦ hr w) hS) V
 
 /-- Comparative similarity from `w` under which every other world is equally far. -/
 abbrev tieSim (w : Fin 3) : Preorder (Fin 3) := Preorder.lift fun v ↦ if v = w then (0 : ℕ) else 1
@@ -526,8 +528,8 @@ instance : IsCentered tieSim where
 theorem not_provable_vc_cem :
     ¬ Provable VC (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
       ((Formula.atom 0).corner (Formula.atom 1).neg)) := fun h ↦ by
-  have : (SetRel.cgraph fun _ : Fin 3 ↦ (Set.univ : Set (Fin 3))).IsRefl := ⟨fun _ ↦ trivial⟩
-  have h0 := h.sound_VC (access := fun _ ↦ Set.univ) (ord := tieSim) ![{1, 2}, {1}]
+  have h0 := h.sound_VC (access := fun _ ↦ Set.univ) (ord := tieSim) (fun _ ↦ trivial)
+    ![{1, 2}, {1}]
   have hmem : ∀ v : Fin 3, v ∈ (tieSim 0).minimals (Set.univ ∩ {1, 2}) ↔ v = 1 ∨ v = 2 := by
     simp only [Preorder.mem_minimals_lift, Set.univ_inter, Set.mem_insert_iff,
       Set.mem_singleton_iff]

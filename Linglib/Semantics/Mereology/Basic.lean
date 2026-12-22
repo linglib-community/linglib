@@ -75,6 +75,16 @@ theorem atomize_subset (s : Set α) : atomize s ⊆ s := fun _ h ↦ h.prop
 @[simp] theorem atomize_Ici (a : α) : atomize (Set.Ici a) = {a} :=
   Set.ext fun _ ↦ minimal_ge_iff
 
+/-- Under a strictly monotone map along which parts lift, the minimal elements of the preimage of a
+region are the elements sent to a minimal element of the region. -/
+theorem atomize_preimage [PartialOrder β] {d : α → β} (hd : StrictMono d)
+    (hf : Relation.Fibration (· ≤ ·) (· ≤ ·) d) (t : Set β) :
+    atomize (d ⁻¹' t) = d ⁻¹' atomize t := by
+  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1, fun k hk hkx ↦ ?_⟩, fun h ↦
+    MinimalFor.minimal_of_strictMonoOn (hd.strictMonoOn _) ⟨h.1, fun _ hy ↦ h.2 hy⟩⟩
+  obtain ⟨y, hyx, rfl⟩ := hf hkx
+  exact hd.monotone (h.2 hk hyx)
+
 end PartialOrder
 
 section SemilatticeSup

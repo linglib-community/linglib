@@ -223,11 +223,10 @@ variable {ord : W → Preorder W} {access : W → Set W}
 
 /-- Modus ponens holds for the variably strict conditional when every world is accessible from
 itself and the family is weakly centered, [lewis-1973b]'s condition (W). -/
-theorem variablyStrictImp_subset_materialImp [(SetRel.cgraph access).IsRefl]
-    [IsWeaklyCentered ord] : variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
-  have hw : w ∈ access w := (SetRel.cgraph access).rfl
-  let ⟨v, _, _, hvq⟩ := h w ⟨hw, hp⟩
-  hvq w ⟨hw, hp⟩ (IsWeaklyCentered.le ord w v)
+theorem variablyStrictImp_subset_materialImp [IsWeaklyCentered ord] (hr : ∀ w, w ∈ access w) :
+    variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
+  let ⟨v, _, _, hvq⟩ := h w ⟨hr w, hp⟩
+  hvq w ⟨hr w, hp⟩ (IsWeaklyCentered.le ord w v)
 
 /-- Modus ponens for the variably strict conditional defines the pairs in which every world is
 accessible from itself and no accessible world is strictly closer to it than itself. -/
@@ -251,9 +250,9 @@ theorem variablyStrictImp_subset_materialImp_iff :
 
 /-- Conjunctive sufficiency: on a centered family a conditional with true antecedent and true
 consequent holds, [lewis-1973b]'s condition (C). -/
-theorem inter_subset_variablyStrictImp [(SetRel.cgraph access).IsRefl] [IsCentered ord] :
+theorem inter_subset_variablyStrictImp [IsCentered ord] (hr : ∀ w, w ∈ access w) :
     p ∩ q ⊆ variablyStrictImp access ord p q := fun w ⟨hp, hq⟩ ↦
-  have hw : w ∈ access w ∩ p := ⟨(SetRel.cgraph access).rfl, hp⟩
+  have hw : w ∈ access w ∩ p := ⟨hr w, hp⟩
   (Filter.mem_atBotOn_iff_of_least hw fun v _ ↦ IsWeaklyCentered.le ord w v).2 fun x _ hxw ↦
     by_contra fun hxq ↦ IsCentered.not_le ord (w := w) (v := x) (fun e ↦ hxq (e ▸ hq)) hxw
 

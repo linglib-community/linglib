@@ -97,10 +97,10 @@ def selectionImp (D : I → Selection W) (p q : Set W) : Set I := {i | (D i).sel
 @[simp]
 theorem mem_selectionImp : i ∈ selectionImp D p q ↔ (D i).select p ⊆ q := Iff.rfl
 
-/-- The conditional of a selection is necessity along the relation sending `i` to the worlds
-selected for the antecedent, `SetRel.core` of `SetRel.cgraph`. -/
+/-- The conditional of a selection is necessity along the relation of `i` to the worlds selected
+for the antecedent. -/
 theorem selectionImp_eq_core :
-    selectionImp D p q = (SetRel.cgraph fun i ↦ (D i).select p).core q := rfl
+    selectionImp D p q = SetRel.core {x | x.2 ∈ (D x.1).select p} q := rfl
 
 theorem selectionImp_mono_right (hq : q ⊆ q') : selectionImp D p q ⊆ selectionImp D p q' :=
   fun _ h ↦ h.trans hq
@@ -144,7 +144,7 @@ theorem not_mem_selectionImp_and_compl {v v' : W} (hv : v ∈ (D i).select p)
 theorem forall_mem_selectionImp_or_compl_iff :
     (∀ r : Set W, i ∈ selectionImp D p r ∨ i ∈ selectionImp D p rᶜ) ↔
       ((D i).select p).Subsingleton :=
-  have key := ModalLogic.box_or_box_not_at_iff (R := SetRel.cgraph fun i ↦ (D i).select p) (w := i)
+  have key := ModalLogic.box_or_box_not_at_iff (R := {x | x.2 ∈ (D x.1).select p}) (w := i)
   ⟨fun h ↦ key.1 fun q ↦ h {v | q v}, fun h r ↦ key.2 h (· ∈ r)⟩
 
 theorem selectionImp_subset_materialImp {D : W → Selection W} (hD : ∀ w ∈ p, w ∈ (D w).select p) :

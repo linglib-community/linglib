@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.InvolutiveCompl
+public import Linglib.Core.Order.DeMorganAlgebra.Basic
 public import Linglib.Logic.Bilattice.Interlaced
 public import Mathlib.Order.Hom.Basic
 

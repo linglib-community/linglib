@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Relation.ReflTransGen
+public import Linglib.Core.Order.OfAcyclic
 public import Linglib.Syntax.Command.Basic
 
 /-!

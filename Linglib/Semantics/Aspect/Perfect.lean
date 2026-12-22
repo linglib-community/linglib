@@ -26,8 +26,10 @@ of the perfective is the prospective viewpoint.
 
 * `Aspect.perfect_eq_of_antitone`, `Aspect.perfect_eq_of_monotone`: the perfect of a property
   closed under subintervals or under superintervals.
-* `Aspect.perfect_perfective_iff`, `Aspect.prospective_perfective`: the perfect and the
-  prospective of the perfective.
+* `Aspect.perfect_perfective`, `Aspect.prospective_perfective`: the perfect and the prospective
+  of the perfective are the viewpoint operators along ending no later and along following.
+* `Aspect.viewpoint_perfect_le_perfect_perfective`: the perfect viewpoint entails the perfect of
+  the perfective.
 
 ## Implementation notes
 
@@ -145,5 +147,27 @@ theorem prospective_perfective_iff :
 theorem prospective_perfective :
     prospective (perfective τ P) = viewpoint ⟦ViewpointType.prospective⟧ τ P := by
   ext t; rw [prospective_perfective_iff, viewpoint_prospective_iff]
+
+/-- The perfect of the perfective is the viewpoint operator along ending no later than the
+reference time. -/
+theorem perfect_perfective :
+    perfect (perfective τ P) = viewpoint IntervalAlgebra.endsNoLater τ P := by
+  ext t; simp [perfect_perfective_iff, viewpoint_iff]
+
+/-- The perfect viewpoint, the situation time before the topic time, entails the perfect of the
+perfective. -/
+theorem viewpoint_perfect_le_perfect_perfective :
+    viewpoint ⟦ViewpointType.perfect⟧ τ P ≤ perfect (perfective τ P) := by
+  rw [perfect_perfective]; exact viewpoint_mono precedes_le_endsNoLater
+
+theorem perfect_perfective_runTime {e : E} (h : P e) : perfect (perfective τ P) (τ e) :=
+  perfect_perfective_iff.2 ⟨e, le_rfl, h⟩
+
+/-- The perfect of the perfective holds at the run time of an event, where the perfect viewpoint
+of that event alone does not. -/
+theorem not_viewpoint_perfect_runTime (e : E) :
+    ¬ viewpoint ⟦ViewpointType.perfect⟧ τ (· = e) (τ e) := fun h ↦
+  let ⟨_, hlt, he⟩ := viewpoint_iff.1 h
+  (he ▸ ViewpointType.relation_mem_perfect.1 hlt).not_ge (τ e).fst_le_snd
 
 end Aspect

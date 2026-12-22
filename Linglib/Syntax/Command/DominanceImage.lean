@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Command.Basic
-public import Linglib.Core.Relation.SetRel
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -14,11 +13,10 @@ public import Mathlib.Order.UpperLower.Closure
 
 A relation between the nodes of a dominance order induces one between the nodes they dominate,
 its dominance image, relating `a` to `b` when a node dominating `a` is related to a node
-dominating `b`: the upper closure of the relation in the product order, transported by order
-isomorphisms. Kayne's linear
+dominating `b`: the upper closure of the relation in the product order. Kayne's linear
 correspondence reads the dominance image of asymmetric c-command as precedence among terminals,
 and on a tree two sisters that relate both ways
-[stay unordered](##PhraseStructure.not_mem_dominanceImage_asymmetrize_of_covBy).
+[stay unordered](##PhraseStructure.not_mem_dominanceImage_sdiff_inv_of_covBy).
 
 ## References
 
@@ -45,13 +43,6 @@ theorem mem_dominanceImage : a ~[dominanceImage A] b ↔ ∃ x ≤ a, ∃ y ≤ 
   simp only [SetLike.mem_coe, mem_upperClosure, Prod.exists, Prod.mk_le_mk]
   exact ⟨fun ⟨x, y, h, hx, hy⟩ ↦ ⟨x, hx, y, hy, h⟩, fun ⟨x, hx, y, hy, h⟩ ↦ ⟨x, y, h, hx, hy⟩⟩
 
-/-- An order isomorphism carries the dominance image of a relation to that of its image, by
-`upperClosure_image`. -/
-theorem mem_dominanceImage_image {β : Type*} [Preorder β] (e : α ≃o β) :
-    e a ~[dominanceImage (Prod.map e e '' A)] e b ↔ a ~[dominanceImage A] b := by
-  rw [dominanceImage, show Prod.map e e = e.prodCongr e from rfl, upperClosure_image]
-  exact (UpperSet.mem_map (f := e.prodCongr e) (b := (e a, e b))).trans (by simp)
-
 end DominanceImage
 
 section DominanceImageTree
@@ -60,9 +51,9 @@ variable [PartialOrder α] [IsForestOrder α] {R : SetRel α α} {a b m : α}
 
 /-- Two daughters of one node are not related by the dominance image of the asymmetric part of a
 relation between disconnected nodes that relates them both ways. -/
-theorem not_mem_dominanceImage_asymmetrize_of_covBy
+theorem not_mem_dominanceImage_sdiff_inv_of_covBy
     (hR : ∀ ⦃x y⦄, x ~[R] y → IncompRel (· ≤ ·) x y) (hab : a ~[R] b → b ~[R] a)
-    (ha : m ⋖ a) (hb : m ⋖ b) : ¬ a ~[dominanceImage R.asymmetrize] b := by
+    (ha : m ⋖ a) (hb : m ⋖ b) : ¬ a ~[dominanceImage (R \ R.inv)] b := by
   rw [mem_dominanceImage]
   rintro ⟨x, hxa, y, hyb, hxy, hyx⟩
   obtain ⟨hn₁, hn₂⟩ := hR hxy

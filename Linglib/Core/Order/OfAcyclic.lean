@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.ForestOrder
-public import Linglib.Core.Relation.ReflTransGen
+public import Mathlib.Logic.Relation
 public import Mathlib.Order.Cover
 
 /-!
@@ -40,13 +40,23 @@ that instance.
 
 variable {α : Type*} {r : α → α → Prop} {a b : α}
 
+/-- When each point is related to by at most one other, two points that reach a common point are
+comparable, dually to `Relation.ReflTransGen.total_of_right_unique`. -/
+theorem Relation.ReflTransGen.total_of_left_unique {c : α} (U : Relator.LeftUnique r)
+    (ac : ReflTransGen r a c) (bc : ReflTransGen r b c) :
+    ReflTransGen r a b ∨ ReflTransGen r b a :=
+  (total_of_right_unique (show Relator.RightUnique (Function.swap r) from fun _ _ _ h h' ↦ U h h')
+    (reflTransGen_swap.2 ac) (reflTransGen_swap.2 bc)).symm.imp
+    reflTransGen_swap.1 reflTransGen_swap.1
+
 /-- The partial order whose `≤` is the reflexive transitive closure of an acyclic relation. -/
 @[reducible] def partialOrderOfAcyclic (r : α → α → Prop)
     (h : ∀ a, ¬ Relation.TransGen r a a) : PartialOrder α where
   le := Relation.ReflTransGen r
   le_refl _ := Relation.ReflTransGen.refl
   le_trans _ _ _ := Relation.ReflTransGen.trans
-  le_antisymm _ _ := Relation.ReflTransGen.antisymm h
+  le_antisymm a _ hab hba := (Relation.reflTransGen_iff_eq_or_transGen.1 hab).elim Eq.symm
+    fun hab ↦ absurd (hab.trans_left hba) (h a)
 
 section Acyclic
 

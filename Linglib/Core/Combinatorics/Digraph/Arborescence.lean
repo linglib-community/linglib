@@ -235,11 +235,15 @@ end IsArborescence
 theorem isArborescence_iff_forall_not_adj_iff [Finite V] :
     G.IsArborescence r ↔ G.IsBranching ∧ ∀ w, (∀ v, ¬ G.Adj v w) ↔ w = r := by
   refine ⟨fun hA ↦ ⟨hA.toIsBranching, fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ hw ▸ hA.not_adj_root⟩⟩,
-    fun ⟨hB, h⟩ ↦ ⟨hB, ReflTransGen.of_forall_exists hB.not_transGen_self fun w hw ↦ ?_⟩⟩
+    fun ⟨hB, h⟩ ↦ ⟨hB, fun w ↦ ?_⟩⟩
   · by_contra hne
     exact (hA.exists_adj_of_ne_root hne).elim hw
-  · by_contra hno
-    exact hw ((h w).1 fun v hv ↦ hno ⟨v, hv⟩)
+  · induction w using (Finite.wellFounded_of_irrefl_transGen hB.not_transGen_self).induction with
+    | _ w ih
+    by_cases hw : w = r
+    · exact hw ▸ .refl
+    · obtain ⟨v, hv⟩ := not_forall_not.1 (mt (h w).1 hw)
+      exact (ih v hv).tail hv
 
 /-- A digraph is an arborescence when no vertex has two in-neighbours, the root has none, and every
 vertex is reachable from the root. -/

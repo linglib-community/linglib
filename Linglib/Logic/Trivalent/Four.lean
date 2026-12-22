@@ -41,6 +41,8 @@ the guard of such pairs.
 
 * `Bilattice.FOUR.isConsistent_iff`, `Bilattice.FOUR.isExact_iff`: the consistent values are those
   other than `I`, and the exact values are `F` and `T`.
+* `Bilattice.FOUR.not_isKleeneLattice`: `FOUR` is a De Morgan algebra that does not satisfy
+  Kleene's law.
 * `Trivalent.range_toFour`: Kleene's values are the consistent part of `FOUR`.
 * `Trivalent.range_conf_toFour`: under conflation they are the anticonsistent part.
 * `Trivalent.top_kLE_toFour`, `Trivalent.top_kLE_conf_toFour`: designation at K3 and at LP is
@@ -102,6 +104,10 @@ def I : FOUR := mk true true
 @[simp] theorem isExact_iff (x : FOUR) : IsExact x ↔ x = F ∨ x = T := by
   obtain ⟨a, b⟩ := x
   cases a <;> cases b <;> decide
+
+/-- Negation fixes both the gap `U` and the glut `I`, so `FOUR` does not satisfy Kleene's law. -/
+theorem not_isKleeneLattice : ¬ IsKleeneLattice FOUR := fun _ ↦
+  absurd (IsKleeneLattice.eq_of_compl_eq_self (a := U) (b := I) (by decide) (by decide)) (by decide)
 
 end FOUR
 

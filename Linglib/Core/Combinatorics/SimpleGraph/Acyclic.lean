@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Relation.ReflTransGen
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
@@ -38,6 +37,17 @@ open Relation
 
 variable {V α : Type*} {G : SimpleGraph V}
 
+/-- A path in one or more steps is a finite sequence of points, each related to the next. -/
+private theorem exists_seq_of_transGen {r : α → α → Prop} {a b : α} (h : TransGen r a b) :
+    ∃ (n : ℕ) (u : ℕ → α), 0 < n ∧ u 0 = a ∧ u n = b ∧ ∀ k < n, r (u k) (u (k + 1)) := by
+  induction h using TransGen.head_induction_on with
+  | @single a h => exact ⟨1, fun k ↦ k.casesOn a fun _ ↦ b, by simp, rfl, rfl, by simpa using h⟩
+  | @head a c h _ ih =>
+    obtain ⟨n, u, -, rfl, hb, hu⟩ := ih
+    refine ⟨n + 1, fun k ↦ k.casesOn a u, by simp, rfl, hb, ?_⟩
+    rintro (_ | k) hk
+    exacts [h, hu k (by omega)]
+
 /-- Over a forest, a transitive property `s` of pairs of points in one fibre holds of the ends of
 every path along `r` from a fibre to itself, if it holds of each step of `r` within a fibre and
 of the ends of each excursion `a, b, …, c, d` to an adjacent fibre whose middle part satisfies
@@ -48,7 +58,7 @@ theorem IsAcyclic.rel_of_transGen
     (trans : ∀ ⦃a b c⦄, f a = f b → f b = f c → s a b → s b c → s a c)
     (back : ∀ ⦃a b c d⦄, G.Adj (f a) (f b) → f b = f c → f a = f d → r a b → ReflGen s b c →
       r c d → s a d) {a b : α} (h : TransGen r a b) (hab : f a = f b) : s a b := by
-  obtain ⟨n, u, hn, rfl, rfl, hu⟩ := h.exists_seq
+  obtain ⟨n, u, hn, rfl, rfl, hu⟩ := exists_seq_of_transGen h
   suffices H : ∀ d k, k + d ≤ n → f (u k) = f (u (k + d)) → 0 < d → s (u k) (u (k + d)) by
     simpa using H n 0 (by omega) (by simpa using hab) hn
   intro d

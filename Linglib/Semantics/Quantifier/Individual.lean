@@ -22,7 +22,7 @@ partial inverse of the lift.
   with complement and with arbitrary intersections.
 * `Quantifier.some_Iic_eq_individual_iff`: `Det.some (Set.Iic d) = individual d` if and only if `d`
   is minimal.
-* `Quantifier.lower_the`: `lower (the A) = iota A`.
+* `Quantifier.lower_ofPart`: `lower (ofPart p) = p`, so `lower (the A) = iota A`.
 
 ## References
 
@@ -169,11 +169,15 @@ theorem lower_some (A : Set E) : lower (Det.some A) = iota A :=
 theorem lower_every (A : Set E) : lower (every A) = iota A :=
   lower_eq_iota_of (fun {_ _} ↦ by rw [individual_eq_every, every_injective.eq_iff]) A
 
+/-- `lower` is a left inverse of `ofPart`: a partial individual is recovered from its
+quantifier. -/
+@[simp] theorem lower_ofPart (p : Part E) : lower (ofPart p) = p := by
+  induction p using Part.induction_on with
+  | hnone => rw [ofPart_none, lower_bot]
+  | hsome a => rw [ofPart_some, lower_individual]
+
 @[simp] theorem lower_the (A : Set E) : lower (the A) = iota A := by
-  by_cases h : (iota A).Dom
-  · obtain ⟨a, ha⟩ := Part.dom_iff_mem.1 h
-    rw [the_eq_individual ha, lower_individual, Part.eq_some_iff.2 ha]
-  · rw [the_eq_bot h, lower_bot, Part.eq_none_iff'.2 h]
+  rw [the_eq_ofPart_iota, lower_ofPart]
 
 /-! ### Individuals as complete homomorphisms
 

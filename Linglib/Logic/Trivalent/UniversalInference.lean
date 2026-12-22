@@ -128,7 +128,7 @@ theorem universalEntailment_deployQuantifier_iff :
     UniversalEntailment R (deployQuantifier Q) ↔
       ∀ B, ∀ a ∈ R, a ∉ B → ¬ (Q B ∧ Q (insert a B)) := by
   rw [← forall_mem_interval_imp_iff]
-  simp [UniversalEntailment, deployQuantifier_eq_supervaluationOn, supervaluationOn_eq_true_iff]
+  simp [UniversalEntailment, deployQuantifier, supervaluationOn_eq_true_iff]
 
 /-- A deployed quantifier has a universal anti-entailment exactly when its complement has a
 universal entailment. -/

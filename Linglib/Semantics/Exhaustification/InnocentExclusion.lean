@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Core.Order.Coloops
-public import Linglib.Core.Order.Minimal
 public import Linglib.Semantics.Exhaustification.MinimalWorlds
 public import Linglib.Semantics.Exhaustification.Basic
 public import Mathlib.Data.Set.Finite.Powerset

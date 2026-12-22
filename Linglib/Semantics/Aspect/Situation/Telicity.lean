@@ -17,7 +17,7 @@ predicate that fixes the run time, *from three to four*,
 of an injective trajectory](##Aspect.isTelic_of_injective), and
 [cumulative](##Aspect.not_isTelic_of_cum) or [divisive](##Aspect.not_isTelic_of_div) predicates
 that apply to events with successive parts are not. The thematic relations from which telicity
-originates are in `Semantics/Aspect/Incremental.lean`.
+originates are in `Semantics/Aspect/Situation/Incremental.lean`.
 
 ## Implementation notes
 

@@ -159,7 +159,7 @@ structure Model (V A W : Type*) where
   /-- Whatever is known is true. -/
   epi_refl : ∀ a, (epi a).IsRefl
   /-- Some state of affairs is compatible with what each agent believes. -/
-  dox_serial : ∀ a, IsSerial (dox a)
+  dox_serial : ∀ a, Relator.LeftTotal (· ~[dox a] ·)
   /-- Doxastic alternatives are epistemic alternatives: what is known is believed. -/
   dox_le_epi : ∀ a, dox a ⊆ epi a
 
@@ -168,8 +168,6 @@ namespace Model
 variable {W W' : Type*} (M : Model V A W)
 
 instance (a : A) : (M.epi a).IsRefl := M.epi_refl a
-
-instance (a : A) : IsSerial (M.dox a) := M.dox_serial a
 
 /-- The operation on propositions that an operator is interpreted by: necessity or possibility
 along the agent's epistemic or doxastic alternativeness. -/
@@ -285,9 +283,9 @@ def withPredecessor (w₀ : W) : Model V A (Option W) where
   epi_refl a := ⟨fun
     | none => trivial
     | some w => (M.epi_refl a).refl w⟩
-  dox_serial a := ⟨fun
+  dox_serial a
     | none => ⟨some w₀, Or.inl rfl⟩
-    | some w => let ⟨v, hv⟩ := (M.dox_serial a).serial w; ⟨some v, hv⟩⟩
+    | some w => let ⟨v, hv⟩ := M.dox_serial a w; ⟨some v, hv⟩
   dox_le_epi a := by
     rintro ⟨_ | w, _ | v⟩ h
     · exact False.elim h

@@ -23,6 +23,9 @@ characterizations of *some* and *no* use quantity invariance and are in
   symmetric if and only if it is intersective.
 * `Quantifier.Det.Smooth.scopeMonotone`: a smooth conservative determiner denotation is scope
   monotone.
+* `Quantifier.Det.converseOrderIso`, `Quantifier.Det.conservative_swap_iff`: the converse is an
+  order isomorphism of the determiner denotations, and the converse of a denotation is
+  conservative exactly when the denotation satisfies the intersection condition.
 * `Quantifier.Det.Conservative.iff_subset`: inclusion is the only reflexive antisymmetric
   conservative determiner denotation.
 * `Quantifier.Det.satisfiesUniversals_iff`: Barwise and Cooper's determiner universal and
@@ -35,6 +38,7 @@ characterizations of *some* and *no* use quantity invariance and are in
 * [keenan-stavi-1986]
 * [peters-westerstahl-2006]
 * [van-benthem-1984]
+* [zuber-keenan-2019]
 -/
 
 public section
@@ -166,6 +170,29 @@ theorem Conservative.intersectionCondition_iff (h : d.Conservative) :
   have key (A B : Set α) : d A B ↔ d (A ∩ B) (A ∩ B) := by
     rw [h A B, h' A (A ∩ B), ← Set.inter_assoc, Set.inter_self]
   rw [key A B, key A' B', e]
+
+/-! ### The converse -/
+
+/-- The converse of a determiner denotation exchanges its restrictor and its scope. It is an order
+isomorphism of the determiner denotations ([zuber-keenan-2019]). -/
+@[expose] def converseOrderIso : Det α ≃o Det α where
+  toFun := Function.swap
+  invFun := Function.swap
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := ⟨fun h A B ↦ h B A, fun h A B ↦ h B A⟩
+
+@[simp] theorem converseOrderIso_apply (d : Det α) : converseOrderIso d = Function.swap d := rfl
+
+@[simp] theorem converseOrderIso_symm : (converseOrderIso (α := α)).symm = converseOrderIso := rfl
+
+theorem swap_eq_self (d : Det α) [Std.Symm d] : Function.swap d = d :=
+  funext₂ fun _ _ ↦ propext ⟨Std.Symm.symm _ _, Std.Symm.symm _ _⟩
+
+/-- The converse of a determiner denotation is conservative exactly when the denotation satisfies
+the intersection condition ([zuber-keenan-2019]). -/
+theorem conservative_swap_iff : Conservative (Function.swap d) ↔ d.IntersectionCondition :=
+  ⟨fun h A B ↦ Set.inter_comm A B ▸ h B A, fun h B A ↦ Set.inter_comm A B ▸ h A B⟩
 
 theorem Intersective.adjRestrict (h : d.Intersective) (C : Set α) :
     (d.adjRestrict C).Intersective :=

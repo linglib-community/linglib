@@ -247,15 +247,15 @@ theorem ConversationalBackground.pure_le_necessity_iff (hlim : f.LimitAssumption
 /-- Under a modal base and an ordering source, `v` is best-accessible from `a` when it is among
 the best worlds accessible from `a`. -/
 def ConversationalBackground.bestAccessible (f g : ConversationalBackground α W) : SetRel α W :=
-  .cgraph (f.bestWorlds g)
+  {p | p.2 ∈ f.bestWorlds g p.1}
 
 @[simp] theorem ConversationalBackground.mem_bestAccessible {f g : ConversationalBackground α W}
     {a : α} {v : W} :
     a ~[f.bestAccessible g] v ↔ v ∈ f.bestWorlds g a := .rfl
 
 @[simp] theorem ConversationalBackground.bestAccessible_bot (f : ConversationalBackground α W) :
-    f.bestAccessible ⊥ = f.accessible :=
-  congrArg cgraph (funext (ConversationalBackground.bestWorlds_bot f))
+    f.bestAccessible ⊥ = f.accessible := by
+  simp [ConversationalBackground.bestAccessible, ConversationalBackground.accessible]
 
 /-- Under the Limit Assumption, necessity is `□` along the best-accessible relation. -/
 theorem ConversationalBackground.box_bestAccessible_iff (hlim : f.LimitAssumption g a)
