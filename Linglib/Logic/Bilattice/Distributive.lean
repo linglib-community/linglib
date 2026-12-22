@@ -25,7 +25,8 @@ the knowledge order into operations of the truth order.
 
 ## Main results
 
-* `Bilattice.inf_kInf_distrib_left` and the seven lemmas after it: the laws that mix the two orders.
+* `Bilattice.inf_kInf_distrib_left` and the seven lemmas like it: the laws that mix the two orders.
+  The four about `⊓ₖ` need only meets in the knowledge order.
 * `Bilattice.isInterlaced_iff_kLE_iff_mem_uIcc`: a distributive truth lattice is interlaced with the
   knowledge order if and only if the knowledge order is betweenness from its least element.
 * `Bilattice.isInterlaced_iff_inf_kInf_distrib`: conversely, a distributive truth lattice is
@@ -46,11 +47,24 @@ say the same thing.
 
 namespace Bilattice
 
-variable {B : Type*} [DistribLattice B]
+variable {B : Type*}
 
-section Lattice
+/-- Two orders are interlaced if `⊓` and `⊔` distribute over `⊓ₖ`. -/
+theorem IsInterlaced.of_inf_kInf_distrib [Lattice B] [SemilatticeInf (Know B)]
+    (h₁ : ∀ a b c : B, a ⊓ (b ⊓ₖ c) = (a ⊓ b) ⊓ₖ (a ⊓ c))
+    (h₂ : ∀ a b c : B, a ⊔ (b ⊓ₖ c) = (a ⊔ b) ⊓ₖ (a ⊔ c)) : IsInterlaced B where
+  inf_kLE_inf_right c a b h := by
+    rw [inf_comm a, inf_comm b, ← kInf_eq_left.2 h, h₁]
+    exact kInf_kLE_right
+  sup_kLE_sup_right c a b h := by
+    rw [sup_comm a, sup_comm b, ← kInf_eq_left.2 h, h₂]
+    exact kInf_kLE_right
 
-variable [Lattice (Know B)] [OrderBot (Know B)] [IsInterlaced B] (a b c : B)
+variable [DistribLattice B]
+
+section SemilatticeInf
+
+variable [SemilatticeInf (Know B)] [OrderBot (Know B)] [IsInterlaced B] (a b c : B)
 
 theorem inf_kInf_distrib_left : a ⊓ (b ⊓ₖ c) = (a ⊓ b) ⊓ₖ (a ⊓ c) := by
   apply eq_of_inf_eq_sup_eq (a := ofKnow ⊥)
@@ -62,16 +76,6 @@ theorem inf_kInf_distrib_left : a ⊓ (b ⊓ₖ c) = (a ⊓ b) ⊓ₖ (a ⊓ c) 
 theorem sup_kInf_distrib_left : a ⊔ (b ⊓ₖ c) = (a ⊔ b) ⊓ₖ (a ⊔ c) :=
   inf_kInf_distrib_left (B := Bᵒᵈ) a b c
 
-theorem inf_kSup_distrib_left : a ⊓ (b ⊔ₖ c) = (a ⊓ b) ⊔ₖ (a ⊓ c) := by
-  apply eq_of_inf_eq_sup_eq (a := ofKnow ⊥)
-  · rw [inf_assoc, kSup_inf_ofKnow_bot, kSup_inf_ofKnow_bot, inf_inf_distrib_left, inf_assoc a b,
-      inf_assoc a c]
-  · rw [sup_inf_right, kSup_sup_ofKnow_bot, kSup_sup_ofKnow_bot, sup_inf_right a b,
-      sup_inf_right a c, inf_sup_left]
-
-theorem sup_kSup_distrib_left : a ⊔ (b ⊔ₖ c) = (a ⊔ b) ⊔ₖ (a ⊔ c) :=
-  inf_kSup_distrib_left (B := Bᵒᵈ) a b c
-
 theorem kInf_inf_distrib_left : a ⊓ₖ (b ⊓ c) = (a ⊓ₖ b) ⊓ (a ⊓ₖ c) := by
   apply eq_of_inf_eq_sup_eq (a := ofKnow ⊥)
   · rw [inf_inf_distrib_right (a ⊓ₖ b), kInf_inf_ofKnow_bot, kInf_inf_ofKnow_bot,
@@ -81,6 +85,22 @@ theorem kInf_inf_distrib_left : a ⊓ₖ (b ⊓ c) = (a ⊓ₖ b) ⊓ (a ⊓ₖ 
 
 theorem kInf_sup_distrib_left : a ⊓ₖ (b ⊔ c) = (a ⊓ₖ b) ⊔ (a ⊓ₖ c) :=
   kInf_inf_distrib_left (B := Bᵒᵈ) a b c
+
+end SemilatticeInf
+
+section Lattice
+
+variable [Lattice (Know B)] [OrderBot (Know B)] [IsInterlaced B] (a b c : B)
+
+theorem inf_kSup_distrib_left : a ⊓ (b ⊔ₖ c) = (a ⊓ b) ⊔ₖ (a ⊓ c) := by
+  apply eq_of_inf_eq_sup_eq (a := ofKnow ⊥)
+  · rw [inf_assoc, kSup_inf_ofKnow_bot, kSup_inf_ofKnow_bot, inf_inf_distrib_left, inf_assoc a b,
+      inf_assoc a c]
+  · rw [sup_inf_right, kSup_sup_ofKnow_bot, kSup_sup_ofKnow_bot, sup_inf_right a b,
+      sup_inf_right a c, inf_sup_left]
+
+theorem sup_kSup_distrib_left : a ⊔ (b ⊔ₖ c) = (a ⊔ b) ⊔ₖ (a ⊔ c) :=
+  inf_kSup_distrib_left (B := Bᵒᵈ) a b c
 
 theorem kSup_inf_distrib_left : a ⊔ₖ (b ⊓ c) = (a ⊔ₖ b) ⊓ (a ⊔ₖ c) := by
   apply eq_of_inf_eq_sup_eq (a := ofKnow ⊥)
@@ -99,7 +119,7 @@ theorem kInf_kSup_distrib_left : a ⊓ₖ (b ⊔ₖ c) = (a ⊓ₖ b) ⊔ₖ (a 
 
 variable (B) in
 /-- The knowledge order of an interlaced order is a distributive lattice if the truth order is
-([avron-1996] Prop 4.6). -/
+([avron-1996] Prop 4.6). See note [reducible non-instances]. -/
 abbrev distribLatticeKnow : DistribLattice (Know B) :=
   .ofInfSupLe fun a b c ↦
     (congrArg toKnow (kInf_kSup_distrib_left (ofKnow a) (ofKnow b) (ofKnow c))).le
@@ -116,15 +136,10 @@ theorem isInterlaced_iff_kLE_iff_mem_uIcc [PartialOrder (Know B)] [OrderBot (Kno
 
 /-- A distributive truth lattice is interlaced with the knowledge order if and only if `⊓` and `⊔`
 distribute over `⊓ₖ`. -/
-theorem isInterlaced_iff_inf_kInf_distrib [Lattice (Know B)] [OrderBot (Know B)] :
+theorem isInterlaced_iff_inf_kInf_distrib [SemilatticeInf (Know B)] [OrderBot (Know B)] :
     IsInterlaced B ↔ (∀ a b c : B, a ⊓ (b ⊓ₖ c) = (a ⊓ b) ⊓ₖ (a ⊓ c)) ∧
-      ∀ a b c : B, a ⊔ (b ⊓ₖ c) = (a ⊔ b) ⊓ₖ (a ⊔ c) := by
-  refine ⟨fun _ ↦ ⟨inf_kInf_distrib_left, sup_kInf_distrib_left⟩, fun ⟨h₁, h₂⟩ ↦
-    ⟨fun {a b} h c ↦ ?_, fun {a b} h c ↦ ?_⟩⟩ <;>
-    have hab : a ⊓ₖ b = a := congrArg ofKnow (inf_eq_left.2 h)
-  · rw [inf_comm a, inf_comm b, ← hab, h₁]
-    exact inf_le_right (α := Know B)
-  · rw [sup_comm a, sup_comm b, ← hab, h₂]
-    exact inf_le_right (α := Know B)
+      ∀ a b c : B, a ⊔ (b ⊓ₖ c) = (a ⊔ b) ⊓ₖ (a ⊔ c) :=
+  ⟨fun _ ↦ ⟨inf_kInf_distrib_left, sup_kInf_distrib_left⟩,
+    fun ⟨h₁, h₂⟩ ↦ .of_inf_kInf_distrib h₁ h₂⟩
 
 end Bilattice

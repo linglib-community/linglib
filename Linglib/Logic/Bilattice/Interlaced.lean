@@ -22,10 +22,11 @@ If `B` is interlaced and `a ≤ₖ b`, then the interval between `a` and `b` in 
 the interval `Set.uIcc a b` of the truth order. In particular, if the knowledge order has a least
 element `⊥ₖ`, then `x ≤ₖ y` if and only if `x` lies between `⊥ₖ` and `y` in the truth order.
 
-An interlaced order with a least element `⊥ₖ` is the same thing as a lattice with a chosen *neutral*
-element, an element for which `x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is an embedding into a product of lattices. If
-the knowledge order also has a greatest element, then it is a complement of `⊥ₖ`, and a neutral
-element with a complement is called *central*.
+In that case `⊥ₖ` is a *neutral* element of the truth lattice, which means that
+`x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is an embedding into a product of lattices. Conversely, betweenness from a
+neutral element is interlaced with the truth order. If the knowledge order also has a greatest
+element `⊤ₖ`, then `⊥ₖ ⊓ ⊤ₖ` and `⊥ₖ ⊔ ⊤ₖ` are the least and greatest elements of the truth order,
+so `⊥ₖ` has a complement. A neutral element with a complement is called *central*.
 
 It also follows from interlacing that infima and suprema in the knowledge order are monotone in the
 truth order.
@@ -40,13 +41,14 @@ truth order.
 * `Bilattice.mem_uIcc_iff_of_kLE`: intervals of the knowledge order are intervals of the truth
   order.
 * `Bilattice.kLE_iff_mem_uIcc`: the knowledge order is betweenness from its least element.
-* `Bilattice.isInterlaced_iff_neutral`: a knowledge order with a least element is interlaced if and
-  only if it is betweenness from a neutral element.
+* `Bilattice.IsInterlaced.of_neutral`, `Bilattice.isInterlaced_iff_neutral`: a knowledge order with
+  a least element is interlaced if and only if it is betweenness from a neutral element.
 * `Bilattice.le_of_isGLB_range`, `Bilattice.le_of_isLUB_range`: infima and suprema in the knowledge
   order are monotone in the truth order.
 * `Bilattice.kInf_sup_ofKnow_bot`, `Bilattice.kSup_sup_ofKnow_bot`: the join with the least element
   of the knowledge order turns `⊓ₖ` and `⊔ₖ` into `⊓` and `⊔`.
-* `Bilattice.isCompl_ofKnow_top_ofKnow_bot`: the bounds of the knowledge order are complements in
+* `Bilattice.isBot_ofKnow_bot_inf_ofKnow_top`, `Bilattice.isTop_ofKnow_bot_sup_ofKnow_top`,
+  `Bilattice.isCompl_ofKnow_top_ofKnow_bot`: the bounds of the knowledge order are complements in
   the truth order.
 
 ## Implementation notes
@@ -57,8 +59,8 @@ only a meet-semilattice, reported by Kondo from Font and Moussavi. Both conditio
 two assumed here, so the class can be stated for any relation on `Know B`.
 
 An element is neutral if it is distributive, dually distributive and separating. The
-characterization of interlaced orders lists the first two conditions. The third, that `x ⊔ ⊥ₖ` and `x ⊓ ⊥ₖ` together
-determine `x`, follows from the antisymmetry of the knowledge order.
+characterization of interlaced orders lists the first two conditions. The third, that `x ⊔ ⊥ₖ` and
+`x ⊓ ⊥ₖ` together determine `x`, follows from the antisymmetry of the knowledge order.
 
 ## References
 
@@ -78,17 +80,20 @@ variable {B : Type*}
 /-- The truth order and the knowledge order of `B` are interlaced if `⊓` and `⊔` are monotone in the
 knowledge order. -/
 class IsInterlaced (B : Type*) [Lattice B] [LE (Know B)] : Prop where
-  inf_kmono : ∀ {a b : B}, a ≤ₖ b → ∀ c, a ⊓ c ≤ₖ b ⊓ c
-  sup_kmono : ∀ {a b : B}, a ≤ₖ b → ∀ c, a ⊔ c ≤ₖ b ⊔ c
+  /-- The meet of the truth order is monotone in the knowledge order. -/
+  protected inf_kLE_inf_right : ∀ (c : B) {a b : B}, a ≤ₖ b → a ⊓ c ≤ₖ b ⊓ c
+  /-- The join of the truth order is monotone in the knowledge order. -/
+  protected sup_kLE_sup_right : ∀ (c : B) {a b : B}, a ≤ₖ b → a ⊔ c ≤ₖ b ⊔ c
 
-instance [Lattice B] [LE (Know B)] [IsInterlaced B] : IsInterlaced Bᵒᵈ where
-  inf_kmono h c := IsInterlaced.sup_kmono (B := B) h (OrderDual.ofDual c)
-  sup_kmono h c := IsInterlaced.inf_kmono (B := B) h (OrderDual.ofDual c)
+open OrderDual in
+instance [Lattice B] [LE (Know B)] [inst : IsInterlaced B] : IsInterlaced Bᵒᵈ where
+  inf_kLE_inf_right c _ _ h := kLE_dual_iff.2 (inst.sup_kLE_sup_right (ofDual c) (kLE_dual_iff.1 h))
+  sup_kLE_sup_right c _ _ h := kLE_dual_iff.2 (inst.inf_kLE_inf_right (ofDual c) (kLE_dual_iff.1 h))
 
 instance {ι : Type*} {π : ι → Type*} [∀ i, Lattice (π i)] [∀ i, LE (Know (π i))]
     [∀ i, IsInterlaced (π i)] : IsInterlaced (∀ i, π i) where
-  inf_kmono h c i := IsInterlaced.inf_kmono (h i) (c i)
-  sup_kmono h c i := IsInterlaced.sup_kmono (h i) (c i)
+  inf_kLE_inf_right c _ _ h i := IsInterlaced.inf_kLE_inf_right (c i) (h i)
+  sup_kLE_sup_right c _ _ h i := IsInterlaced.sup_kLE_sup_right (c i) (h i)
 
 section Preorder
 
@@ -96,9 +101,9 @@ variable [Lattice B] [Preorder (Know B)] [IsInterlaced B] {a b c d : B}
 
 @[gcongr]
 theorem inf_kLE_inf (h₁ : a ≤ₖ b) (h₂ : c ≤ₖ d) : a ⊓ c ≤ₖ b ⊓ d :=
-  calc a ⊓ c ≤ₖ b ⊓ c := IsInterlaced.inf_kmono h₁ c
+  calc a ⊓ c ≤ₖ b ⊓ c := IsInterlaced.inf_kLE_inf_right c h₁
     _ = c ⊓ b := inf_comm ..
-    _ ≤ₖ d ⊓ b := IsInterlaced.inf_kmono h₂ b
+    _ ≤ₖ d ⊓ b := IsInterlaced.inf_kLE_inf_right b h₂
     _ = b ⊓ d := inf_comm ..
 
 @[gcongr]
@@ -167,7 +172,8 @@ theorem le_of_isGLB_range (ha : IsGLB (Set.range (toKnow ∘ f)) (toKnow a))
 theorem le_of_isLUB_range (ha : IsLUB (Set.range (toKnow ∘ f)) (toKnow a))
     (hb : IsLUB (Set.range (toKnow ∘ g)) (toKnow b)) (h : f ≤ g) : a ≤ b :=
   have : IsInterlaced (Know (Know B)ᵒᵈ) :=
-    ⟨IsInterlaced.inf_kmono (B := B), IsInterlaced.sup_kmono (B := B)⟩
+    ⟨fun c _ _ h ↦ IsInterlaced.inf_kLE_inf_right (B := B) c h,
+      fun c _ _ h ↦ IsInterlaced.sup_kLE_sup_right (B := B) c h⟩
   le_of_isGLB_range (B := Know (Know B)ᵒᵈ) ha.dual hb.dual h
 
 end Bounds
@@ -191,17 +197,18 @@ theorem kSup_le_kSup [SemilatticeSup (Know B)] [IsInterlaced B] (h₁ : a ≤ b)
     (Bool.forall_bool.2 ⟨h₁, h₂⟩)
 
 instance [Lattice (Know B)] [IsInterlaced B] : IsInterlaced (Know B) where
-  inf_kmono h _ := kInf_le_kInf (B := B) h le_rfl
-  sup_kmono h _ := kSup_le_kSup (B := B) h le_rfl
+  inf_kLE_inf_right _ _ _ h := kInf_le_kInf (B := B) h le_rfl
+  sup_kLE_sup_right _ _ _ h := kSup_le_kSup (B := B) h le_rfl
 
 /-- Two lattice orders are interlaced if and only if all four operations are monotone in both
 orders. -/
 theorem isInterlaced_iff [Lattice (Know B)] : IsInterlaced B ↔
     (∀ a b c : B, a ≤ₖ b → a ⊓ c ≤ₖ b ⊓ c) ∧ (∀ a b c : B, a ≤ₖ b → a ⊔ c ≤ₖ b ⊔ c) ∧
     (∀ a b c : B, a ≤ b → a ⊓ₖ c ≤ b ⊓ₖ c) ∧ ∀ a b c : B, a ≤ b → a ⊔ₖ c ≤ b ⊔ₖ c :=
-  ⟨fun _ ↦ ⟨fun _ _ c h ↦ IsInterlaced.inf_kmono h c, fun _ _ c h ↦ IsInterlaced.sup_kmono h c,
+  ⟨fun _ ↦ ⟨fun _ _ c h ↦ IsInterlaced.inf_kLE_inf_right c h,
+    fun _ _ c h ↦ IsInterlaced.sup_kLE_sup_right c h,
     fun _ _ _ h ↦ kInf_le_kInf h le_rfl, fun _ _ _ h ↦ kSup_le_kSup h le_rfl⟩,
-    fun h ↦ ⟨fun hab c ↦ h.1 _ _ c hab, fun hab c ↦ h.2.1 _ _ c hab⟩⟩
+    fun h ↦ ⟨fun c _ _ hab ↦ h.1 _ _ c hab, fun c _ _ hab ↦ h.2.1 _ _ c hab⟩⟩
 
 end Lattice
 
@@ -247,31 +254,35 @@ theorem sup_inf_ofKnow_bot (x y : B) :
 
 end PartialOrder
 
+/-- Betweenness from a neutral element is interlaced with the truth order. -/
+theorem IsInterlaced.of_neutral [LE (Know B)] {n : B}
+    (h₁ : ∀ x y : B, x ⊓ y ⊔ n = (x ⊔ n) ⊓ (y ⊔ n)) (h₂ : ∀ x y : B, (x ⊔ y) ⊓ n = x ⊓ n ⊔ y ⊓ n)
+    (h : ∀ x y : B, x ≤ₖ y ↔ x ∈ Set.uIcc n y) : IsInterlaced B := by
+  have key (x y : B) : x ≤ₖ y ↔ x ⊔ n ≤ y ⊔ n ∧ y ⊓ n ≤ x ⊓ n := by
+    rw [h, Set.uIcc, Set.mem_Icc, and_comm, sup_comm n, inf_comm n]
+    simp
+  refine ⟨fun c _ _ hab ↦ ?_, fun c _ _ hab ↦ ?_⟩ <;> rw [key] at hab ⊢
+  · rw [h₁, h₁, inf_right_comm, inf_right_comm _ c]
+    exact ⟨inf_le_inf_right _ hab.1, inf_le_inf_right _ hab.2⟩
+  · rw [h₂, h₂, sup_right_comm, sup_right_comm _ c]
+    exact ⟨sup_le_sup_right hab.1 _, sup_le_sup_right hab.2 _⟩
+
 /-- A knowledge order with a least element `⊥ₖ` is interlaced with the truth order if and only if it
-is betweenness from `⊥ₖ` and `⊥ₖ` is a neutral element of the truth lattice. With a greatest element
-as well, this is [avron-1996] Thm 6.3. -/
+is betweenness from `⊥ₖ` and `⊥ₖ` is a neutral element of the truth lattice. -/
 theorem isInterlaced_iff_neutral [PartialOrder (Know B)] [OrderBot (Know B)] : IsInterlaced B ↔
     (∀ x y : B, x ⊓ y ⊔ ofKnow ⊥ = (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥)) ∧
     (∀ x y : B, (x ⊔ y) ⊓ ofKnow ⊥ = x ⊓ ofKnow ⊥ ⊔ y ⊓ ofKnow ⊥) ∧
-    ∀ x y : B, x ≤ₖ y ↔ x ∈ Set.uIcc (ofKnow ⊥) y := by
-  refine ⟨fun _ ↦ ⟨inf_sup_ofKnow_bot, sup_inf_ofKnow_bot, fun _ _ ↦ kLE_iff_mem_uIcc⟩,
-    fun ⟨h₁, h₂, H⟩ ↦ ?_⟩
-  have K (x y : B) : x ≤ₖ y ↔ x ⊔ ofKnow ⊥ ≤ y ⊔ ofKnow ⊥ ∧ y ⊓ ofKnow ⊥ ≤ x ⊓ ofKnow ⊥ := by
-    rw [H, Set.uIcc, Set.mem_Icc, and_comm, sup_comm (ofKnow ⊥), inf_comm (ofKnow ⊥)]
-    simp
-  refine ⟨fun h c ↦ ?_, fun h c ↦ ?_⟩ <;> rw [K] at h ⊢
-  · rw [h₁, h₁, inf_right_comm, inf_right_comm _ c]
-    exact ⟨inf_le_inf_right _ h.1, inf_le_inf_right _ h.2⟩
-  · rw [h₂, h₂, sup_right_comm, sup_right_comm _ c]
-    exact ⟨sup_le_sup_right h.1 _, sup_le_sup_right h.2 _⟩
+    ∀ x y : B, x ≤ₖ y ↔ x ∈ Set.uIcc (ofKnow ⊥) y :=
+  ⟨fun _ ↦ ⟨inf_sup_ofKnow_bot, sup_inf_ofKnow_bot, fun _ _ ↦ kLE_iff_mem_uIcc⟩,
+    fun ⟨h₁, h₂, h⟩ ↦ .of_neutral h₁ h₂ h⟩
 
 theorem kInf_sup_ofKnow_bot [SemilatticeInf (Know B)] [OrderBot (Know B)] [IsInterlaced B]
     (x y : B) : (x ⊓ₖ y) ⊔ ofKnow ⊥ = (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥) := by
   have hd : ofKnow ⊥ ≤ (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥) := le_inf le_sup_right le_sup_right
   refine le_antisymm (le_inf ?_ ?_) ?_
-  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 (inf_le_left (α := Know B))).1
-  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 (inf_le_right (α := Know B))).1
-  · have h : (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥) ≤ₖ x ⊓ₖ y := le_inf (α := Know B)
+  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 kInf_kLE_left).1
+  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 kInf_kLE_right).1
+  · have h : (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥) ≤ₖ x ⊓ₖ y := kLE_kInf
       (kLE_trans ((kLE_iff_le_of_ofKnow_bot_le hd le_sup_right).2 inf_le_left)
         (sup_ofKnow_bot_kLE x))
       (kLE_trans ((kLE_iff_le_of_ofKnow_bot_le hd le_sup_right).2 inf_le_right)
@@ -289,9 +300,9 @@ theorem kSup_sup_ofKnow_bot (x y : B) :
   refine le_antisymm (sup_le ?_ (le_sup_right.trans le_sup_left)) (sup_le ?_ ?_)
   · calc x ⊔ₖ y ≤ (x ⊔ ofKnow ⊥ ⊔ (y ⊔ ofKnow ⊥)) ⊔ₖ (x ⊔ ofKnow ⊥ ⊔ (y ⊔ ofKnow ⊥)) :=
           kSup_le_kSup (le_sup_left.trans le_sup_left) (le_sup_left.trans le_sup_right)
-      _ = _ := congrArg ofKnow (sup_idem _)
-  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 (le_sup_left (α := Know B))).1
-  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 (le_sup_right (α := Know B))).1
+      _ = x ⊔ ofKnow ⊥ ⊔ (y ⊔ ofKnow ⊥) := kSup_self _
+  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 kLE_kSup_left).1
+  · exact (kLE_iff_sup_le_sup_and_inf_le_inf.1 kLE_kSup_right).1
 
 theorem kSup_inf_ofKnow_bot (x y : B) :
     (x ⊔ₖ y) ⊓ ofKnow ⊥ = (x ⊓ ofKnow ⊥) ⊓ (y ⊓ ofKnow ⊥) :=
@@ -303,16 +314,26 @@ end Coordinates
 
 section BoundedOrder
 
-variable [Lattice B] [BoundedOrder B]
+variable [Lattice B]
+
+section PartialOrder
+
+variable [PartialOrder (Know B)] [BoundedOrder (Know B)] [IsInterlaced B]
+
+theorem isBot_ofKnow_bot_inf_ofKnow_top : IsBot (ofKnow ⊥ ⊓ ofKnow ⊤ : B) :=
+  fun x ↦ (kLE_iff_mem_uIcc.1 (le_top (a := toKnow x))).1
+
+theorem isTop_ofKnow_bot_sup_ofKnow_top : IsTop (ofKnow ⊥ ⊔ ofKnow ⊤ : B) :=
+  fun x ↦ (kLE_iff_mem_uIcc.1 (le_top (a := toKnow x))).2
 
 /-- The greatest and least elements of the knowledge order are complements in the truth order. -/
-theorem isCompl_ofKnow_top_ofKnow_bot [PartialOrder (Know B)] [BoundedOrder (Know B)]
-    [IsInterlaced B] : IsCompl (ofKnow ⊤ : B) (ofKnow ⊥) :=
-  have h (x : B) : x ∈ Set.uIcc (ofKnow ⊥) (ofKnow ⊤) :=
-    kLE_iff_mem_uIcc.1 (le_top (a := toKnow x))
-  .symm ⟨disjoint_iff_inf_le.2 (h ⊥).1, codisjoint_iff_le_sup.2 (h ⊤).2⟩
+theorem isCompl_ofKnow_top_ofKnow_bot [BoundedOrder B] : IsCompl (ofKnow ⊤ : B) (ofKnow ⊥) :=
+  .symm ⟨disjoint_iff_inf_le.2 (isBot_ofKnow_bot_inf_ofKnow_top ⊥),
+    codisjoint_iff_le_sup.2 (isTop_ofKnow_bot_sup_ofKnow_top ⊤)⟩
 
-variable [Lattice (Know B)] [BoundedOrder (Know B)] [IsInterlaced B]
+end PartialOrder
+
+variable [BoundedOrder B] [Lattice (Know B)] [BoundedOrder (Know B)] [IsInterlaced B]
 
 theorem top_kInf_bot : (⊤ : B) ⊓ₖ ⊥ = ofKnow ⊥ :=
   (isCompl_ofKnow_top_ofKnow_bot (B := Know B)).inf_eq_bot

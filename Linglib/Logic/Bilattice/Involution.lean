@@ -152,6 +152,21 @@ truth order (Con-2). It is a negation of the bilattice with the two orders excha
 §8.4). -/
 class Conflation (B : Type*) [LE B] [Compl (Know B)] : Prop extends Negation (Know B)
 
+section Pi
+
+variable {ι : Type*} {π : ι → Type*}
+
+instance [∀ i, Compl (Know (π i))] : Compl (Know (∀ i, π i)) :=
+  inferInstanceAs (Compl (∀ i, Know (π i)))
+instance [∀ i, LE (Know (π i))] [∀ i, InvolutiveCompl (Know (π i))] :
+    InvolutiveCompl (Know (∀ i, π i)) :=
+  inferInstanceAs (InvolutiveCompl (∀ i, Know (π i)))
+instance [∀ i, LE (π i)] [∀ i, Compl (Know (π i))] [∀ i, Conflation (π i)] :
+    Conflation (∀ i, π i) where
+  compl_kLE_compl h i := compl_kLE_compl (B := Know (π i)) (h i)
+
+end Pi
+
 /-- Negation and conflation **commute** when negating the conflation of a value gives the conflation
 of its negation (Con-4). -/
 class NegConfComm (B : Type*) [Compl B] [Compl (Know B)] : Prop where
@@ -314,7 +329,7 @@ theorem IsConsistent.anti [Preorder (Know B)] [InvolutiveCompl (Know B)] {a b : 
 9.3). -/
 theorem IsConsistent.kInf [SemilatticeInf (Know B)] [InvolutiveCompl (Know B)] {a : B}
     (ha : IsConsistent a) (b : B) : IsConsistent (a ⊓ₖ b) :=
-  ha.anti (inf_le_left (α := Know B))
+  ha.anti kInf_kLE_left
 
 /-- Two exact values that are comparable in the knowledge order are equal ([fitting-2021] Prop
 8.5.4). -/

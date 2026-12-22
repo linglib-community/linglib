@@ -303,7 +303,7 @@ variable {T : (U → Trivalent) → Trivalent}
 least as informative as the second. -/
 theorem interval_le_interval {A A' : U → Trivalent} :
     Trivalent.interval A' ≤ Trivalent.interval A ↔ A ≤ₖ A' := by
-  simp only [Pi.kLE_def, NonemptyInterval.le_def, fst_interval, snd_interval,
+  simp only [pi_kLE_iff, NonemptyInterval.le_def, fst_interval, snd_interval,
     kLE_iff_eq_true_imp_eq_false_imp]
   exact ⟨fun h u ↦ ⟨fun ht ↦ h.1 ht, fun hf ↦ by_contra fun hn ↦ h.2 hn hf⟩,
     fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu hn ↦ hu ((h u).2 hn)⟩⟩
@@ -350,7 +350,7 @@ theorem not_isRegular_forallHaug [Nontrivial U] : ¬ IsRegular (forallHaug (W :=
   obtain ⟨a, b, hab⟩ := exists_pair_ne U
   intro h
   have := h (A := fun u ↦ if u = a then .undefined else .true)
-    (A' := fun u ↦ if u = a then .false else .true) <| Pi.kLE_def.2 fun u ↦ by
+    (A' := fun u ↦ if u = a then .false else .true) <| pi_kLE_iff.2 fun u ↦ by
       split_ifs
       exacts [undefined_kLE _, kLE_iff.2 (.inr rfl)]
   have h₁ : forallHaug (fun u ↦ if u = a then Trivalent.undefined else .true) = .true := by

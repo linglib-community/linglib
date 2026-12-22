@@ -14,15 +14,16 @@ public import Mathlib.Order.LatticeIntervals
 This file proves Avron's representation theorem. Let `B` be a type with two lattice orders that are
 interlaced, and let `⊥ₖ` be the least element of the knowledge order. Then `x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is
 an isomorphism of `B` with the product `Set.Ici ⊥ₖ ⊙ (Set.Iic ⊥ₖ)ᵒᵈ`, for the truth order and for
-the knowledge order, and its inverse is `(a, b) ↦ a ⊔ₖ b`. If `B` has a negation, then the two
-factors are isomorphic, and `x ↦ (x ⊔ ⊥ₖ, xᶜ ⊔ ⊥ₖ)` is an isomorphism of `B` with
-`Set.Ici ⊥ₖ ⊙ Set.Ici ⊥ₖ` that preserves negation.
+the knowledge order, and its inverse is `(a, b) ↦ a ⊔ₖ b`. If `B` has a negation, then
+`x ↦ (x ⊔ ⊥ₖ, xᶜ ⊔ ⊥ₖ)` is an isomorphism of `B` with `Set.Ici ⊥ₖ ⊙ Set.Ici ⊥ₖ` that preserves
+negation.
 
 ## Main definitions
 
 * `Bilattice.productIso`: `B ≃o Set.Ici ⊥ₖ ⊙ (Set.Iic ⊥ₖ)ᵒᵈ`.
 * `Bilattice.negProductIso`: `B ≃o Set.Ici ⊥ₖ ⊙ Set.Ici ⊥ₖ`, for `B` with a negation.
-* `Bilattice.Product.iciIso`: the first factor of `L ⊙ R` is `L`.
+* `Bilattice.Product.iciIso`, `Bilattice.Product.iicIso`: the factors of `L ⊙ R` are determined by
+  the product.
 
 ## Main results
 
@@ -89,14 +90,14 @@ def negProductIso : B ≃o Set.Ici (ofKnow ⊥ : B) ⊙ Set.Ici (ofKnow ⊥ : B)
     { toFun x := Product.mk ⟨x ⊔ ofKnow ⊥, le_sup_right⟩ ⟨xᶜ ⊔ ofKnow ⊥, le_sup_right⟩
       invFun p := p.pro.1 ⊔ₖ p.con.1ᶜ
       left_inv x := by
-        show (x ⊔ ofKnow ⊥) ⊔ₖ (xᶜ ⊔ ofKnow ⊥)ᶜ = x
+        change (x ⊔ ofKnow ⊥) ⊔ₖ (xᶜ ⊔ ofKnow ⊥)ᶜ = x
         rw [InvolutiveCompl.compl_sup, InvolutiveCompl.compl_compl, compl_ofKnow_bot]
         exact sup_ofKnow_bot_kSup_inf_ofKnow_bot x
       right_inv p := Product.ext
         (Subtype.ext (kSup_sup_ofKnow_bot_of_le p.pro.2
           ((InvolutiveCompl.compl_le_compl p.con.2).trans_eq compl_ofKnow_bot)))
         (Subtype.ext <| by
-          show (p.pro.1 ⊔ₖ p.con.1ᶜ)ᶜ ⊔ ofKnow ⊥ = p.con.1
+          change (p.pro.1 ⊔ₖ p.con.1ᶜ)ᶜ ⊔ ofKnow ⊥ = p.con.1
           rw [compl_kSup, InvolutiveCompl.compl_compl]
           exact (congrArg (fun z ↦ ofKnow z ⊔ (ofKnow ⊥ : B)) (sup_comm _ _)).trans
             (kSup_sup_ofKnow_bot_of_le p.con.2
@@ -114,44 +115,34 @@ theorem negProductIso_kLE_iff : negProductIso x ≤ₖ negProductIso y ↔ x ≤
   have h (z : B) : zᶜ ⊔ ofKnow ⊥ = (z ⊓ ofKnow ⊥)ᶜ := by
     rw [InvolutiveCompl.compl_inf, compl_ofKnow_bot]
   refine Iff.trans (and_congr_right' ?_) (productIso_kLE_iff (x := x) (y := y))
-  show xᶜ ⊔ ofKnow ⊥ ≤ yᶜ ⊔ ofKnow ⊥ ↔ y ⊓ ofKnow ⊥ ≤ x ⊓ ofKnow ⊥
+  change xᶜ ⊔ ofKnow ⊥ ≤ yᶜ ⊔ ofKnow ⊥ ↔ y ⊓ ofKnow ⊥ ≤ x ⊓ ofKnow ⊥
   rw [h, h, InvolutiveCompl.compl_le_compl_iff_le]
 
 end Lattice
 
-/-! ### Isomorphisms of the knowledge order -/
-
-section KnowledgeMaps
-
-variable {C : Type*} [LE B] [LE C] [Lattice (Know B)] [Lattice (Know C)] (e : B ≃o C)
-  (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b)
-
-/-- An isomorphism of the truth orders that preserves and reflects `≤ₖ`, as an isomorphism of the
-knowledge orders. -/
-def knowIso : Know B ≃o Know C := ⟨ofKnow.trans (e.toEquiv.trans toKnow), he⟩
-
-include he in
-theorem map_kInf_of_kLE_iff (a b : B) : e (a ⊓ₖ b) = e a ⊓ₖ e b :=
-  congrArg ofKnow ((knowIso e he).map_inf (toKnow a) (toKnow b))
-
-include he in
-theorem map_kSup_of_kLE_iff (a b : B) : e (a ⊔ₖ b) = e a ⊔ₖ e b :=
-  congrArg ofKnow ((knowIso e he).map_sup (toKnow a) (toKnow b))
-
-end KnowledgeMaps
+/-! ### Uniqueness of the factors -/
 
 namespace Product
 
-variable {L R : Type*} [Lattice L] [Lattice R] [BoundedOrder L] [BoundedOrder R]
+variable {L R : Type*} [PartialOrder L] [PartialOrder R] [BoundedOrder L] [BoundedOrder R]
 
-/-- The pairs `(a, ⊥)` of `L ⊙ R` are isomorphic to `L`, so the factors of a product are determined
-by the product up to isomorphism ([avron-1996] Thm 4.3). -/
+/-- The first factor of `L ⊙ R` is determined by the product up to isomorphism, as the elements
+`(a, ⊥)` ([avron-1996] Thm 4.3). -/
 def iciIso : Set.Ici (ofKnow ⊥ : L ⊙ R) ≃o L where
   toFun x := x.1.pro
   invFun a := ⟨mk a ⊥, bot_le, le_rfl⟩
   left_inv x := Subtype.ext (ext rfl (le_bot_iff.1 x.2.2).symm)
   right_inv _ := rfl
   map_rel_iff' {_ y} := ⟨fun h ↦ ⟨h, (le_bot_iff.1 y.2.2).trans_le bot_le⟩, And.left⟩
+
+/-- The second factor of `L ⊙ R` is determined by the product up to isomorphism, as the elements
+`(⊥, b)` ([avron-1996] Thm 4.3). -/
+def iicIso : (Set.Iic (ofKnow ⊥ : L ⊙ R))ᵒᵈ ≃o R where
+  toFun x := (ofDual x).1.con
+  invFun b := toDual ⟨mk ⊥ b, le_rfl, bot_le⟩
+  left_inv x := congrArg toDual (Subtype.ext (ext (le_bot_iff.1 (ofDual x).2.1).symm rfl))
+  right_inv _ := rfl
+  map_rel_iff' {_ y} := ⟨fun h ↦ ⟨(le_bot_iff.1 (ofDual y).2.1).trans_le bot_le, h⟩, And.right⟩
 
 end Product
 

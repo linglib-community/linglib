@@ -187,8 +187,6 @@ instance [CompleteLattice L] [CompleteLattice R] : CompleteLattice (Know (L ⊙ 
 instance [Preorder L] [Preorder R] [DecidableLE L] [DecidableLE R] :
     DecidableLE (Know (L ⊙ R)) :=
   inferInstanceAs (DecidableLE (L × R))
-instance [Fintype L] [Fintype R] : Fintype (Know (L ⊙ R)) :=
-  inferInstanceAs (Fintype (L × R))
 
 @[simp] theorem mk_kLE_mk [Preorder L] [Preorder R] {a₁ a₂ : L} {b₁ b₂ : R} :
     mk a₁ b₁ ≤ₖ mk a₂ b₂ ↔ a₁ ≤ a₂ ∧ b₁ ≤ b₂ := Iff.rfl
@@ -212,8 +210,8 @@ end KProj
 
 /-- The product of two lattices is interlaced ([avron-1996] Thm 2.5). -/
 instance [Lattice L] [Lattice R] : IsInterlaced (L ⊙ R) where
-  inf_kmono h _ := ⟨inf_le_inf_right _ h.1, sup_le_sup_right h.2 _⟩
-  sup_kmono h _ := ⟨sup_le_sup_right h.1 _, inf_le_inf_right _ h.2⟩
+  inf_kLE_inf_right _ _ _ h := ⟨inf_le_inf_right _ h.1, sup_le_sup_right h.2 _⟩
+  sup_kLE_sup_right _ _ _ h := ⟨sup_le_sup_right h.1 _, inf_le_inf_right _ h.2⟩
 
 /-!
 ### Negation

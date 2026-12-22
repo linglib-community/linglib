@@ -223,7 +223,7 @@ theorem kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivale
   · have : p w ≤ₖ ofProp (R w) ⊓ p w := h w
     rw [mem_posExt.1 hw] at this
     simp [show ¬ R w from hR, kLE_iff] at this
-  · show p w ≤ₖ ofProp (R w) ⊓ p w
+  · change p w ≤ₖ ofProp (R w) ⊓ p w
     by_cases ht : p w = .true
     · rw [ht, show ofProp (R w) = .true by simpa using h (mem_posExt.2 ht)]
       exact kLE_iff.2 (.inr rfl)

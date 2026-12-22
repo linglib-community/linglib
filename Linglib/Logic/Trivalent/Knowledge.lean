@@ -66,8 +66,6 @@ protected inductive KLE : Trivalent → Trivalent → Prop
 instance : DecidableRel Trivalent.KLE := fun a b => by
   cases a <;> cases b <;> first | exact isTrue (by constructor!) | exact isFalse (by rintro ⟨_⟩)
 
-instance : Fintype (Know Trivalent) := inferInstanceAs (Fintype Trivalent)
-
 /-- The truth values carry the knowledge order, written `≤ₖ`: undefined is below true and below
 false, which are not comparable. -/
 instance : LE (Know Trivalent) := ⟨fun a b ↦ Trivalent.KLE (ofKnow a) (ofKnow b)⟩
