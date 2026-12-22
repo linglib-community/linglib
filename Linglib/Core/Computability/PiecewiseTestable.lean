@@ -166,9 +166,21 @@ theorem IsPiecewiseTestable.rightQuotient (h : L.IsPiecewiseTestable k) (u : Lis
   isPiecewiseTestable_iff_mem_languages.2 <|
     Con.rightQuotient_mem_languages (isPiecewiseTestable_iff_mem_languages.1 h) u
 
+protected theorem IsPiecewiseTestable.compl (h : L.IsPiecewiseTestable k) :
+    Lᶜ.IsPiecewiseTestable k :=
+  fun _ _ e ↦ not_congr (h e)
+
+theorem IsPiecewiseTestable.sup (hL : L.IsPiecewiseTestable k) (hM : M.IsPiecewiseTestable k) :
+    (L ⊔ M).IsPiecewiseTestable k :=
+  fun _ _ e ↦ or_congr (hL e) (hM e)
+
 theorem IsPiecewiseTestable.iSup {ι : Sort*} {f : ι → Language α}
     (h : ∀ i, (f i).IsPiecewiseTestable k) : (⨆ i, f i).IsPiecewiseTestable k :=
   fun _ _ e ↦ by simp only [mem_iSup]; exact exists_congr fun i ↦ h i e
+
+theorem IsPiecewiseTestable.iInf {ι : Sort*} {f : ι → Language α}
+    (h : ∀ i, (f i).IsPiecewiseTestable k) : (⨅ i, f i).IsPiecewiseTestable k :=
+  fun _ _ e ↦ by simp only [mem_iInf]; exact forall_congr' fun i ↦ h i e
 
 /-- Over a finite alphabet piecewise testable languages are star-free. -/
 theorem IsPiecewiseTestable.isStarFree [Finite α] (h : L.IsPiecewiseTestable k) : L.IsStarFree :=

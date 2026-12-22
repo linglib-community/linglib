@@ -6,7 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Command.Basic
-public import Linglib.Core.Order.Minimal
+public import Mathlib.Order.Antichain
+public import Mathlib.Order.Comparable
 public import Mathlib.Order.Minimal
 
 /-!
@@ -88,9 +89,12 @@ theorem ancestors_ssubset_ancestors_iff_commands (h : IncompRel (· ≤ ·) a b)
 commands without being commanded, the Minimal Link Condition. -/
 theorem minimalFor_ancestors_iff {S : Set α} (hS : IsAntichain (· ≤ ·) S) :
     MinimalFor (· ∈ S) (ancestors P) a ↔
-      a ∈ S ∧ ∀ ⦃b⦄, b ∈ S → ¬ (Commands P b a ∧ ¬ Commands P a b) :=
-  minimalFor_iff_of_isAntichain hS (fun _ h ↦ h.2 h.1) fun _ _ ↦
-    ancestors_ssubset_ancestors_iff_commands
+      a ∈ S ∧ ∀ ⦃b⦄, b ∈ S → ¬ (Commands P b a ∧ ¬ Commands P a b) := by
+  refine minimalFor_iff_forall_lt.trans <| and_congr_right fun ha ↦ forall_congr' fun b ↦
+    imp_not_comm.trans <| forall_congr' fun hb ↦ not_congr ?_
+  obtain rfl | hne := eq_or_ne b a
+  · simp
+  · exact ancestors_ssubset_ancestors_iff_commands ⟨hS hb ha hne, hS ha hb hne.symm⟩
 
 end Closeness
 

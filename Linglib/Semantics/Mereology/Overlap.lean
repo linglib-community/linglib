@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Core.Order.WithBot
+public import Mathlib.Order.Disjoint
+public import Mathlib.Order.WithBot
 
 /-!
 # Overlap
@@ -43,7 +44,11 @@ theorem Overlap.of_le (h : x ≤ y) : Overlap x y := ⟨x, le_rfl, h⟩
 
 /-- Overlap is non-disjointness once a null element is adjoined. -/
 theorem overlap_iff_not_disjoint_coe : Overlap x y ↔ ¬ Disjoint (x : WithBot X) y := by
-  simp [WithBot.disjoint_coe, Overlap]
+  refine ⟨fun ⟨z, hx, hy⟩ h ↦ WithBot.not_coe_le_bot z
+    (h (WithBot.coe_le_coe.2 hx) (WithBot.coe_le_coe.2 hy)), fun h ↦ by_contra fun hno ↦ h ?_⟩
+  rintro (_ | z) hx hy
+  · exact le_rfl
+  · exact absurd ⟨z, WithBot.coe_le_coe.1 hx, WithBot.coe_le_coe.1 hy⟩ hno
 
 end PartialOrder
 

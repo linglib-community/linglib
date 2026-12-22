@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
-public import Linglib.Core.Relation.SetRel
+public import Linglib.Logic.Modal.Basic
+public import Mathlib.Logic.Relator
 
 /-!
 # Geurts (2019): Communication as commitment sharing
@@ -38,8 +39,7 @@ private commitment being a belief or an intention.
 
 namespace Geurts2019
 
-open Commitment
-open SetRel (IsSerial)
+open Commitment ModalLogic
 open scoped SetRel
 
 variable {A W : Type*} (O : A × A → SetRel W W) (a b c : A) (p : Set W)
@@ -53,14 +53,20 @@ theorem shared_eq : shared O a b p = ((a, b) ⊢[O] p) ∩ ((b, a) ⊢[O] p) :=
 
 /-- `p` is common ground between `a` and `b`, who are mutually committed to act on it, when it
 holds wherever a chain of their commitments to each other leads (p. 17). -/
-def commonGround : Set W := (O (a, b) ∪ O (b, a)).transGen.core p
+def commonGround : Set W :=
+  SetRel.core {x | Relation.TransGen (· ~[O (a, b) ∪ O (b, a)] ·) x.1 x.2} p
 
 -- the cascade of p. 17
-theorem commonGround_eq_iInter : commonGround O a b p = ⋂ n, (shared O a b)^[n + 1] p :=
-  SetRel.core_transGen
+theorem commonGround_eq_iInter : commonGround O a b p = ⋂ n, (shared O a b)^[n + 1] p := by
+  have h : Function.Semiconj (fun q : W → Prop ↦ {w | q w}) (□[O (a, b) ∪ O (b, a)])
+      (shared O a b) := fun _ ↦ rfl
+  ext w
+  rw [Set.mem_iInter]
+  exact (box_transGen_iff _).trans <| forall_congr' fun n ↦
+    Set.ext_iff.1 ((h.iterate_right (n + 1)).eq (· ∈ p)) w
 
 theorem commonGround_subset_shared : commonGround O a b p ⊆ shared O a b p :=
-  SetRel.core_transGen_subset_core
+  fun _ h _ hv ↦ h (.single hv)
 
 /-- Acceptance: a commitment of `a` to `b` is one that both are committed to (p. 19). -/
 def Acceptance : Prop :=
@@ -134,23 +140,24 @@ def Integrity : Prop :=
   ∀ p, ((a, b) ⊢[O] p) ⊆ ((a, c) ⊢[O] pᶜ)ᶜ
 
 /-- Integrity says that `a`'s commitments to `b` and to `c` leave a common world open. -/
-theorem integrity_iff : Integrity O a b c ↔ IsSerial (O (a, b) ∩ O (a, c)) := by
-  refine ⟨fun h ↦ ⟨fun w ↦ ?_⟩, fun hs p w hw hc ↦ ?_⟩
+theorem integrity_iff :
+    Integrity O a b c ↔ Relator.LeftTotal (· ~[O (a, b) ∩ O (a, c)] ·) := by
+  refine ⟨fun h w ↦ ?_, fun hs p w hw hc ↦ ?_⟩
   · by_contra hne
     exact h {v | w ~[O (a, b)] v} (fun _ hv ↦ hv) fun v hv hR ↦ hne ⟨v, hR, hv⟩
-  · obtain ⟨v, hR, hT⟩ := hs.serial w
+  · obtain ⟨v, hR, hT⟩ := hs w
     exact hc hT (hw hR)
 
 -- Consistency
-theorem integrity_self_iff : Integrity O a b b ↔ IsSerial (O (a, b)) := by
+theorem integrity_self_iff : Integrity O a b b ↔ Relator.LeftTotal (· ~[O (a, b)] ·) := by
   rw [integrity_iff, Set.inter_self]
 
 -- p. 25: consistent commitments to two people may conflict
 theorem exists_integrity_self_not_integrity :
     ∃ O : Bool × Bool → SetRel Bool Bool, (∀ a b, Integrity O a b b) ∧
       ¬ Integrity O true false true :=
-  ⟨fun k ↦ {p | p.2 = k.2}, fun a b ↦ (integrity_self_iff _ a b).2 ⟨fun _ ↦ ⟨b, rfl⟩⟩, fun h ↦
-    let ⟨_, h₁, h₂⟩ := ((integrity_iff _ _ _ _).1 h).serial false
+  ⟨fun k ↦ {p | p.2 = k.2}, fun a b ↦ (integrity_self_iff _ a b).2 fun _ ↦ ⟨b, rfl⟩, fun h ↦
+    let ⟨_, h₁, h₂⟩ := (integrity_iff _ _ _ _).1 h false
     Bool.false_ne_true (h₁.symm.trans h₂)⟩
 
 variable {O a b}

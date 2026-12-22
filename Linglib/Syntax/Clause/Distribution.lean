@@ -5,9 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Relation.SetRel
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Syntax.Obligatoriness
+public import Mathlib.Basic.Rel
 
 /-!
 # Distributions over sentence types and embedding contexts
@@ -93,17 +93,17 @@ instance : DecidablePred (· ∈ d.possible) :=
   inferInstanceAs (DecidablePred (· ∈ Obligatoriness.possible _))
 
 /-- The sentence types in which the element may occur in some embedding context. -/
-def types (d : Distribution) : Finset SentenceType := {t | t ∈ d.possible.dom}
+def types (d : Distribution) : Finset SentenceType := {t | ∃ e, (t, e) ∈ d.possible}
 
 /-- The embedding contexts in which the element may occur with some sentence type. -/
-def contexts (d : Distribution) : Finset EmbeddingContext := {e | e ∈ d.possible.cod}
+def contexts (d : Distribution) : Finset EmbeddingContext := {e | ∃ t, (t, e) ∈ d.possible}
 
 @[simp] theorem mem_types {t : SentenceType} : t ∈ d.types ↔ ∃ e, (t, e) ∈ d.possible := by
-  simp [types, SetRel.mem_dom]
+  simp [types]
 
 @[simp] theorem mem_contexts {e : EmbeddingContext} :
     e ∈ d.contexts ↔ ∃ t, (t, e) ∈ d.possible := by
-  simp [contexts, SetRel.mem_cod]
+  simp [contexts]
 
 @[simp, norm_cast] theorem coe_types : (d.types : Set SentenceType) = d.possible.dom := by
   ext; simp [types]

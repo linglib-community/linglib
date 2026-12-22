@@ -4,7 +4,6 @@ public import Linglib.Core.InformationTheory.Entropy.CompProd
 public import Linglib.Core.Probability.Kernel.Posterior
 public import Linglib.Core.Probability.Kernel.Softmax
 import Linglib.Core.InformationTheory.RateDistortion
-public import Linglib.Core.Order.Pareto
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 
 /-!
@@ -241,7 +240,9 @@ theorem not_costPair_lt {β : ℝ} (hβ : 0 < β)
   have := hmin q
   rw [objective_eq_complexity_add_mul_distortion, objective_eq_complexity_add_mul_distortion,
     sub_le_sub_iff_right] at this
-  exact (strictMono_fst_add_mul_snd hβ h).not_ge this
+  obtain ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ := Prod.lt_iff.1 h
+  · exact this.not_gt (add_lt_add_of_lt_of_le h₁ (mul_le_mul_of_nonneg_left h₂ hβ.le))
+  · exact this.not_gt (add_lt_add_of_le_of_lt h₁ (mul_lt_mul_of_pos_left h₂ hβ))
 
 /-- For `β ≤ 1` a lexicon ignoring the meaning minimizes the objective, so IB optima are informative
 only above `β = 1` (eq. 6). -/

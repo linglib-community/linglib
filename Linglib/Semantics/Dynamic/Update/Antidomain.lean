@@ -88,7 +88,9 @@ theorem isTest_antidomain (D : Update S) : IsTest (∼D) := isTest_test _
 /-- Dynamic implication is a test. It lets a state through when every output of the first update
 from that state is a state at which the second update has an output. -/
 theorem dimp_eq (D₁ D₂ : Update S) : dimp D₁ D₂ = test (D₁.core D₂.dom) := by
-  rw [dimp, antidomain_def, antidomain_def, mul_def, dom_comp_test, ← core_compl, compl_compl]
+  rw [dimp, antidomain_def, antidomain_def, mul_def, dom_comp_test]
+  congr 1
+  grind
 
 /-- Dynamic disjunction is a test. It lets a state through when one of the two updates has an output
 there. -/

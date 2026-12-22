@@ -31,8 +31,8 @@ when one of the two daughters of every Merge in it projects.
 * `Minimalist.toSyntacticObject_of_mem_linearize`: the linearization is a planar form of the object.
 * `Minimalist.isSome_linearize_iff`: an object has a linearization exactly when a daughter of every
   Merge in it projects.
-* `Minimalist.head?_yield_of_mem_linearize`, `Minimalist.getLast?_yield_mirror_of_mem_linearize`:
-  the head is the first word in the head-initial order and the last in the head-final order.
+* `Minimalist.headLeaf_eq_head_yield`, `Minimalist.headLeaf_eq_getLast?_yield_mirror`: the
+  head is the first word in the head-initial order and the last in the head-final order.
 
 ## Implementation notes
 
@@ -88,14 +88,12 @@ def mirrorEquiv : PlanarSyntacticObject α ≃* (PlanarSyntacticObject α)ᵐᵒ
   | ih1 a => rfl
   | ih2 l r hl hr => simp [hl, hr, mul_comm]
 
-@[simp] theorem yield_mirror (p : PlanarSyntacticObject α) :
-    yield p.mirror = star (yield p) := by
+/-- The string of the mirror image is the reversed string. -/
+theorem toFreeMonoid_yield_mirror (p : PlanarSyntacticObject α) :
+    (yield p.mirror).toFreeMonoid = star (yield p).toFreeMonoid := by
   induction p using FreeMagma.recOnMul with
   | ih1 a => rfl
-  | ih2 l r hl hr => rw [mirror_mul, map_mul, map_mul, star_mul, hl, hr]
-
-theorem toList_yield_ne_nil (p : PlanarSyntacticObject α) : (yield p).toList ≠ [] :=
-  List.ne_nil_of_length_pos (length_toList_yield p ▸ card_leaves_pos _)
+  | ih2 l r hl hr => simp only [mirror_mul, map_mul, star_mul, hl, hr]
 
 end PlanarSyntacticObject
 
@@ -166,22 +164,23 @@ theorem isSome_linearize_iff :
     · exact h₂ a b e
 
 /-- The head of an object is the first word of its harmonic head-initial order. -/
-theorem head?_yield_of_mem_linearize (hp : p ∈ linearize P x) :
-    (yield p).toList.head? = headLeaf P x := by
+theorem headLeaf_eq_head_yield (hp : p ∈ linearize P x) :
+    headLeaf P x = some (yield p).head := by
   induction x using FreeCommMagma.inductionOn generalizing p with
   | of a => obtain rfl := Option.some.inj hp; rfl
   | mul l r hl hr =>
     rw [headLeaf_mul]
     rcases mem_linearize_mul.1 hp with ⟨h, a, ha, b, -, rfl⟩ | ⟨h, b, hb, a, -, rfl⟩
-    · rw [ite_eq_left h, ← hl ha, map_mul, FreeMonoid.toList_mul,
-        List.head?_append_of_ne_nil _ (toList_yield_ne_nil a)]
-    · rw [ite_eq_right (Std.Asymm.asymm _ _ h), ite_eq_left h, ← hr hb, map_mul,
-        FreeMonoid.toList_mul, List.head?_append_of_ne_nil _ (toList_yield_ne_nil b)]
+    · rw [ite_eq_left h, hl ha, map_mul, FreeSemigroup.head_mul]
+    · rw [ite_eq_right (Std.Asymm.asymm _ _ h), ite_eq_left h, hr hb, map_mul,
+        FreeSemigroup.head_mul]
 
 /-- The head of an object is the last word of its harmonic head-final order. -/
-theorem getLast?_yield_mirror_of_mem_linearize (hp : p ∈ linearize P x) :
-    (yield p.mirror).toList.getLast? = headLeaf P x := by
-  rw [yield_mirror, ← head?_yield_of_mem_linearize hp]
-  exact List.getLast?_reverse
+theorem headLeaf_eq_getLast?_yield_mirror (hp : p ∈ linearize P x) :
+    headLeaf P x = (yield p.mirror).toFreeMonoid.toList.getLast? := by
+  rw [toFreeMonoid_yield_mirror, headLeaf_eq_head_yield hp]
+  obtain ⟨a, as⟩ := yield p
+  rw [FreeSemigroup.toFreeMonoid_mk_eq_cons]
+  exact (List.getLast?_reverse (l := a :: as)).symm
 
 end Minimalist

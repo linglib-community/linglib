@@ -268,7 +268,7 @@ theorem exists_not_isExact_kSup [Lattice B] [BoundedOrder B] [Lattice (Know B)]
 bound alone suffices: consistency passes down the knowledge order. -/
 theorem isConsistent_kSup [Lattice (Know B)] [InvolutiveCompl (Know B)] {x y z : B}
     (hz : IsConsistent z) (hxz : x ≤ₖ z) (hyz : y ≤ₖ z) : IsConsistent (x ⊔ₖ y) :=
-  hz.anti (sup_le (α := Know B) hxz hyz)
+  hz.anti (kSup_kLE hxz hyz)
 
 section Lisp
 
@@ -287,11 +287,11 @@ theorem lorL_kLE_lorL (hx : x ≤ₖ x') (hy : y ≤ₖ y') : lorL x y ≤ₖ lo
 
 variable [Negation B] in
 theorem landW_kLE_landW (hx : x ≤ₖ x') (hy : y ≤ₖ y') : landW x y ≤ₖ landW x' y' :=
-  inf_le_inf (α := Know B) (landL_kLE_landL hx hy) (landL_kLE_landL hy hx)
+  kInf_kLE_kInf (landL_kLE_landL hx hy) (landL_kLE_landL hy hx)
 
 variable [Negation B] in
 theorem lorW_kLE_lorW (hx : x ≤ₖ x') (hy : y ≤ₖ y') : lorW x y ≤ₖ lorW x' y' :=
-  inf_le_inf (α := Know B) (lorL_kLE_lorL hx hy) (lorL_kLE_lorL hy hx)
+  kInf_kLE_kInf (lorL_kLE_lorL hx hy) (lorL_kLE_lorL hy hx)
 
 variable [InvolutiveCompl (Know B)] [Conflation B]
 

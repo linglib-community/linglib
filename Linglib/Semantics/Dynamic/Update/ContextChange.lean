@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Dynamic.Update.Additive
 public import Linglib.Semantics.Dynamic.Update.Basic
 import Linglib.Core.Data.Set.Lattice.Order
-import Linglib.Core.Order.BooleanAlgebra
+import Linglib.Semantics.Modification.Basic
 
 /-!
 # Context change potentials
@@ -266,7 +266,7 @@ theorem ContextChange.up_eq_image_test (C : Condition S) : ContextChange.up C = 
 
 /-- The image of an update is eliminative exactly when the update is a test. -/
 theorem Update.image_le_id_iff_isTest : R.image ≤ id ↔ IsTest R :=
-  image_le_id_iff
+  ⟨fun h ⟨i, _⟩ hij ↦ (h {i} ⟨i, rfl, hij⟩).symm, fun h _ _ ⟨_, hi, hij⟩ ↦ h hij ▸ hi⟩
 
 theorem Update.image_test_le_id (C : Condition S) : (test C).image ≤ id :=
   image_le_id_iff_isTest.2 (isTest_test C)
@@ -297,7 +297,8 @@ theorem ContextChange.isClassical_iff_le_id_and_map_union {φ : ContextChange S}
   · rw [← isClassical_iff_up_down_eq.1 h]
     exact Set.union_inter_distrib_right s t _
   · have key : φ = ContextChange.up (φ Set.univ) :=
-      funext fun s ↦ (forall_eq_map_top_inf_iff.2 h s).trans (Set.inter_comm _ _)
+      funext fun s ↦ (Modifier.isIntersective_iff_forall_eq_map_top_inf.1
+        (Modifier.isIntersective_iff_isSubsective_and_map_sup.2 h) s).trans (Set.inter_comm _ _)
     exact key ▸ ContextChange.isClassical_up _
 
 end RelationalBridge

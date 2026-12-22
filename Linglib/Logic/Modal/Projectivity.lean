@@ -1,7 +1,8 @@
 module
 
-public import Linglib.Core.Relation.SetRel
 public import Linglib.Logic.Natural.ProjectivitySignature
+public import Mathlib.Basic.Rel
+public import Mathlib.Logic.Relator
 
 /-!
 # Projectivity of possibility and necessity
@@ -32,20 +33,20 @@ open NaturalLogic ProjectivitySignature SetRel
 
 namespace ModalLogic
 
-variable {W W' : Type*} (R : SetRel W' W)
+variable {W W' : Type*} {R : SetRel W' W}
 
 /-- Possibility along a serial relation is additive. -/
-theorem holdsFor_additive_preimage [IsSerial R] : additive.HoldsFor R.preimage :=
+theorem holdsFor_additive_preimage (hR : Relator.LeftTotal (· ~[R] ·)) :
+    additive.HoldsFor R.preimage :=
   holdsFor_additive_iff.2 ⟨fun _ _ ↦ R.preimage_union _ _,
-    (preimage_univ_right).trans (isSerial_iff_dom_eq_univ.1 ‹_›)⟩
+    preimage_univ_right.trans (Set.eq_univ_of_forall hR)⟩
 
 /-- Necessity along a serial relation is multiplicative. -/
-theorem holdsFor_mult_core [IsSerial R] : mult.HoldsFor R.core :=
+theorem holdsFor_mult_core (hR : Relator.LeftTotal (· ~[R] ·)) : mult.HoldsFor R.core :=
   holdsFor_mult_iff.2 ⟨fun _ _ ↦ R.core_inter _ _, Set.eq_empty_of_forall_notMem fun w hw ↦
-    let ⟨_, hv⟩ := IsSerial.serial (R := R) w
+    let ⟨_, hv⟩ := hR w
     hw hv⟩
 
-variable {R} in
 /-- Possibility is not multiplicative at a world that accesses two points. -/
 theorem not_holdsFor_mult_preimage {w : W'} {u v : W} (hu : w ~[R] u) (hv : w ~[R] v)
     (huv : u ≠ v) : ¬ mult.HoldsFor R.preimage := fun h ↦ by
@@ -53,7 +54,6 @@ theorem not_holdsFor_mult_preimage {w : W'} {u v : W} (hu : w ~[R] u) (hv : w ~[
   obtain ⟨x, ⟨hxu, hxv⟩, -⟩ := (eq_iff_iff.1 this).2 ⟨⟨u, rfl, hu⟩, ⟨v, rfl, hv⟩⟩
   exact huv (hxu.symm.trans hxv)
 
-variable {R} in
 /-- Necessity is not additive at a world that accesses two points. -/
 theorem not_holdsFor_additive_core {w : W'} {u v : W} (hu : w ~[R] u) (hv : w ~[R] v)
     (huv : u ≠ v) : ¬ additive.HoldsFor R.core := fun h ↦ by

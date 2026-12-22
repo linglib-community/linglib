@@ -27,8 +27,8 @@ false; Belnap's four values add one, and Kleene's three are their consistent par
 
 * `Trivalent.kLE_iff`: the knowledge order, characterized.
 * `Trivalent.truthOrder_ne_knowledgeOrder`: the two orders differ.
-* the `Negation Trivalent` instance, `Trivalent.inf_kLE_inf_left`, `Trivalent.sup_kLE_sup_left`: the
-  Strong Kleene connectives are knowledge-monotone.
+* the `Negation Trivalent` and `IsInterlaced Trivalent` instances: the Strong Kleene connectives are
+  monotone in the knowledge order.
 * `Trivalent.kLE_ofProp_eq_true`: Bochvar's assertion operator only adds information.
 
 ## Implementation notes
@@ -65,8 +65,6 @@ protected inductive KLE : Trivalent → Trivalent → Prop
 
 instance : DecidableRel Trivalent.KLE := fun a b => by
   cases a <;> cases b <;> first | exact isTrue (by constructor!) | exact isFalse (by rintro ⟨_⟩)
-
-instance : Fintype (Know Trivalent) := inferInstanceAs (Fintype Trivalent)
 
 /-- The truth values carry the knowledge order, written `≤ₖ`: undefined is below true and below
 false, which are not comparable. -/
@@ -116,13 +114,8 @@ theorem truthOrder_ne_knowledgeOrder :
 the only extension of classical negation that does. -/
 instance : Negation Trivalent := ⟨by decide⟩
 
-/-- Strong Kleene conjunction respects the knowledge order in each conjunct, so it is regular. -/
-theorem inf_kLE_inf_left {a a' : Trivalent} (b : Trivalent) (h : a ≤ₖ a') : a ⊓ b ≤ₖ a' ⊓ b := by
-  revert h; cases a <;> cases a' <;> cases b <;> decide
-
-/-- Strong Kleene disjunction respects the knowledge order in each disjunct, so it is regular. -/
-theorem sup_kLE_sup_left {a a' : Trivalent} (b : Trivalent) (h : a ≤ₖ a') : a ⊔ b ≤ₖ a' ⊔ b := by
-  revert h; cases a <;> cases a' <;> cases b <;> decide
+/-- The Strong Kleene conjunction and disjunction are regular. -/
+instance : IsInterlaced Trivalent := ⟨by decide, by decide⟩
 
 /-- Bochvar's assertion of a value carries at least the information of the value, so asserting only
 adds information. -/

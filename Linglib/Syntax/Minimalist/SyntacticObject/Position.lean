@@ -127,41 +127,13 @@ theorem parent_mem_branching (ha : a ≠ ⊥) : a.val.parent ∈ t.toTree.branch
 
 /-! ### Daughters -/
 
-variable {c d e q q' : t.toTree.Positions}
-
-theorem eq_or_eq_of_covBy (hc : a ⋖ c) (hd : a ⋖ d) (hcd : c ≠ d) (he : a ⋖ e) : e = c ∨ e = d := by
-  have hlen := length_children_subtree (not_isMax_of_lt hc.lt)
-  have hlt : ∀ (r : t.toTree.Positions) (m : ℕ), r.val = a.val * .of m → m < 2 := by
-    intro r m hm
-    have hr := r.2
-    rw [hm] at hr
-    obtain ⟨s, hs, hms⟩ := mul_of_mem_validPaths.1 hr
-    rw [a.getElem?_eq, Option.some.injEq] at hs
-    exact hlen ▸ hs ▸ hms
-  obtain ⟨i, hi⟩ := GornAddress.covBy_iff.1 (Positions.covBy_iff.1 hc)
-  obtain ⟨j, hj⟩ := GornAddress.covBy_iff.1 (Positions.covBy_iff.1 hd)
-  obtain ⟨k, hk⟩ := GornAddress.covBy_iff.1 (Positions.covBy_iff.1 he)
-  have := hlt c i hi
-  have := hlt d j hj
-  have := hlt e k hk
-  have hij : i ≠ j := fun h ↦ hcd (Subtype.ext (by rw [hi, hj, h]))
-  rcases (by omega : k = i ∨ k = j) with rfl | rfl
-  · exact .inl (Subtype.ext (hk.trans hi.symm))
-  · exact .inr (Subtype.ext (hk.trans hj.symm))
+variable {c q : t.toTree.Positions}
 
 theorem cCommands_of_covBy (hc : a ⋖ c) (hq : a < q) (hcq : ¬ c ≤ q) : t.toTree.CCommands c q :=
     by
   have hpar : c.val.parent = a.val := by rw [← Positions.pred_val, Order.pred_eq_of_covBy hc]
   exact (commands_iff_lt_of_covBy (Positions.covBy_iff.1 hc)
     (hpar ▸ parent_mem_branching (ne_bot_of_gt hc.lt))).2 ⟨hq, hcq⟩
-
-theorem not_cCommands_of_covBy (hc : a ⋖ c) (hd : a ⋖ d) (hcd : c ≠ d) (hcq : c < q)
-    (hdq' : d ≤ q') : ¬ t.toTree.CCommands q q' :=
-  not_commands_of_covBy_of_lt (Positions.covBy_iff.1 hd)
-    ((isBranching_iff_mem_branching c).1 (isBranching_of_not_isMax (not_isMax_of_lt hcq)))
-    (Subtype.coe_lt_coe.2 hc.lt)
-    (fun h ↦ hcd (IsForestOrder.eq_of_covBy_of_le hc hd le_rfl (Subtype.coe_le_coe.1 h)))
-    (Subtype.coe_lt_coe.2 hcq) (Subtype.coe_le_coe.2 hdq')
 
 end PlanarSyntacticObject
 

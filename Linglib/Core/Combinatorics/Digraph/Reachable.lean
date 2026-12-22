@@ -36,9 +36,6 @@ open Relation
 
 variable {V W : Type*} {G : Digraph V} {u v w x y : V}
 
-instance {α : Type*} {r : α → α → Prop} [DecidableRel r] : DecidableRel (SymmGen r) :=
-  fun a b ↦ inferInstanceAs (Decidable (r a b ∨ r b a))
-
 /-- `w` is *reachable* from `v` if a possibly empty chain of arcs leads from `v` to `w`. -/
 abbrev Reachable (G : Digraph V) : V → V → Prop := ReflTransGen G.Adj
 
@@ -54,6 +51,18 @@ instance [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj] (v : V
 theorem exists_adj_mem_reachSet (hx : x ∈ G.reachSet v) (hne : x ≠ v) :
     ∃ u, G.Adj v u ∧ x ∈ G.reachSet u :=
   (ReflTransGen.cases_head hx).resolve_left hne.symm
+
+/-- A path from inside `S` to outside it crosses the boundary at a single arc, the source reaching
+its tail and its head reaching the target, as in `SimpleGraph.Walk.exists_boundary_dart`. -/
+theorem Reachable.exists_boundary {S : Set V} (h : G.Reachable v w) (hv : v ∈ S) (hw : w ∉ S) :
+    ∃ x y, G.Adj x y ∧ x ∈ S ∧ y ∉ S ∧ G.Reachable v x ∧ G.Reachable y w := by
+  induction h with
+  | refl => exact absurd hv hw
+  | @tail x y hvx hxy ih =>
+    by_cases hx : x ∈ S
+    · exact ⟨x, y, hxy, hx, hw, hvx, .refl⟩
+    · obtain ⟨p, q, hpq, hpS, hqS, hvp, hqx⟩ := ih hx
+      exact ⟨p, q, hpq, hpS, hqS, hvp, hqx.tail hxy⟩
 
 theorem exists_symmGen_adj_of_mem_of_notMem {S : Set V} (hx : G.Reachable v x)
     (hy : G.Reachable v y) (hxS : x ∈ S) (hyS : y ∉ S) :

@@ -20,7 +20,7 @@ member (`Mereology.qua_and_cum_iff_subsingleton`).
 Atoms and counting are stated here on a carrier with a least element `⊥`, as the sets of atoms
 of a model are: an atom is `IsAtom`, two individuals overlap when they are not `Disjoint`
 (`Mereology.not_disjoint_iff_exists`), and `⊥` is no individual. On a part structure without a
-null element an atom is `IsMin` and overlap is `Mereology.Overlap`; `WithBot.isAtom_coe` and
+null element an atom is `IsMin` and overlap is `Mereology.Overlap`; `WithBot.bot_covBy_coe` and
 `Mereology.overlap_iff_not_disjoint_coe` translate between the two.
 
 ## Implementation notes
@@ -74,6 +74,16 @@ theorem atomize_subset (s : Set α) : atomize s ⊆ s := fun _ h ↦ h.prop
 
 @[simp] theorem atomize_Ici (a : α) : atomize (Set.Ici a) = {a} :=
   Set.ext fun _ ↦ minimal_ge_iff
+
+/-- Under a strictly monotone map along which parts lift, the minimal elements of the preimage of a
+region are the elements sent to a minimal element of the region. -/
+theorem atomize_preimage [PartialOrder β] {d : α → β} (hd : StrictMono d)
+    (hf : Relation.Fibration (· ≤ ·) (· ≤ ·) d) (t : Set β) :
+    atomize (d ⁻¹' t) = d ⁻¹' atomize t := by
+  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1, fun k hk hkx ↦ ?_⟩, fun h ↦
+    MinimalFor.minimal_of_strictMonoOn (hd.strictMonoOn _) ⟨h.1, fun _ hy ↦ h.2 hy⟩⟩
+  obtain ⟨y, hyx, rfl⟩ := hf hkx
+  exact hd.monotone (h.2 hk hyx)
 
 end PartialOrder
 

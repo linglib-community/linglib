@@ -66,8 +66,7 @@ cooperative continuations, and of the thesis's three levels of discourse expecta
 namespace VanDerLeer2026
 
 open Commitment
-open SetRel (IsSerial IsEuclidean)
-open ModalLogic (box_D box_four box_five box_le_box_left not_box box_iUnion)
+open ModalLogic (IsK45Frame box_D box_four box_five box_le_box_left not_box box_iUnion)
 open scoped ModalLogic
 open SetRel
 
@@ -85,10 +84,10 @@ theorem committed_committed (h : c.Committed a b π w) :
 
 theorem committed_not_committed (h : ¬ c.Committed a b π w) :
     c.Committed a b {v | ¬ c.Committed a b π v} w :=
-  fun v hv ↦ not_box.2 (box_five (not_box.1 h) v hv)
+  fun v hv ↦ not_box.2 (box_five IsK45Frame.eucl (not_box.1 h) v hv)
 
 theorem not_believes_empty : ¬ c.Believes a ∅ w :=
-  fun h ↦ let ⟨_, _, hv⟩ := box_D h; hv
+  fun h ↦ let ⟨_, _, hv⟩ := box_D (c.belief_kd45 a).serial h; hv
 
 /-- `π` is mutually believed at `w` when it holds at every world some agent's belief reaches (§2.2).
 -/
@@ -119,14 +118,14 @@ def sincereRestrict
         · subst hx
           obtain ⟨v, hb, hc, hv⟩ := h w
           exact ⟨v, hb, fun _ ↦ ⟨hc, fun _ ↦ hv⟩⟩
-        · obtain ⟨v, hv⟩ := IsSerial.serial (R := c.belief x) w
+        · obtain ⟨v, hv⟩ := (c.belief_kd45 x).serial w
           exact ⟨v, hv, fun h' ↦ absurd h' hx⟩
       trans := fun _ _ _ h₁ h₂ ↦
         ⟨(c.belief x).trans h₁.1 h₂.1,
           fun hx ↦ ((c.restrictCommitment a b π).commitment (a, b)).trans (h₁.2 hx) (h₂.2 hx)⟩
-      eucl := fun _ _ _ h₁ h₂ ↦
-        ⟨IsEuclidean.eucl _ _ _ h₁.1 h₂.1,
-          fun hx ↦ IsEuclidean.eucl _ _ _ (h₁.2 hx) (h₂.2 hx)⟩ }
+      eucl := fun _ ⟨w, h₁, h₂⟩ ↦
+        ⟨IsK45Frame.eucl ⟨w, h₁.1, h₂.1⟩,
+          fun hx ↦ IsK45Frame.eucl ⟨w, h₁.2 hx, h₂.2 hx⟩⟩ }
   commitment_k45 := (c.restrictCommitment a b π).commitment_k45
 
 variable {c a b π}
@@ -168,8 +167,8 @@ def buffet : Frame Bool Bool where
   commitment _ := .univ
   belief_kd45 _ := { serial := fun _ ↦ ⟨true, rfl⟩
                      trans := fun _ _ _ _ h ↦ h
-                     eucl := fun _ _ _ _ h ↦ h }
-  commitment_k45 _ := {}
+                     eucl := fun _ ⟨_, _, h⟩ ↦ h }
+  commitment_k45 _ := { eucl := Set.subset_univ _ }
 
 -- Theorem 27(2)
 theorem exists_committed_believes_not_committed :

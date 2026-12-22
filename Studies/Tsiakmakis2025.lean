@@ -63,6 +63,7 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
 namespace Tsiakmakis2025
 
 open ModalLogic PolarityItem
+open scoped SetRel
 
 /-- The two sentential negators, which Greek tells apart morphologically: NEG₁ is standard
 negation, and NEG₂ is the modal negation that a nonveridical operator licenses. -/
@@ -113,9 +114,9 @@ variable {R} in
 /-- Expletive *min* conveys positive bias: the proposition is possible and its negation is not.
 A question with expletive *min* is therefore not the question of an ignorant speaker, for whom
 both are possible, (55). -/
-theorem bias_of_expletive_neg2 [SetRel.IsSerial R] (h : neg2.expletive R p w) :
+theorem bias_of_expletive_neg2 (hR : Relator.LeftTotal (· ~[R] ·)) (h : neg2.expletive R p w) :
     ◇[R] p w ∧ ¬ ◇[R] pᶜ w :=
-  ⟨box_D h, fun ⟨v, hv, hn⟩ ↦ hn (h v hv)⟩
+  ⟨box_D hR h, fun ⟨v, hv, hn⟩ ↦ hn (h v hv)⟩
 
 end Denotation
 

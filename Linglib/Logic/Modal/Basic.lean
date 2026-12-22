@@ -1,10 +1,13 @@
 module
 
-public import Linglib.Core.Relation.SetRel
+public import Mathlib.Basic.Rel
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Function.DependsOn
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Logic.Relation
 public import Mathlib.Order.GaloisConnection.Basic
 public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.Hom.Set
-public import Mathlib.Logic.Function.DependsOn
 
 /-!
 # Necessity and possibility along a relation
@@ -47,10 +50,8 @@ Necessity and possibility are operators on propositions `W → Prop` along a rel
 `R : SetRel W' W`, which may relate two types. They are mathlib's `SetRel.core` and
 `SetRel.preimage` conjugated by `Set.memOrderIso`, the isomorphism between sets and predicates.
 The adjunction is `SetRel.image_core_gc` carried across it, and the composition and
-identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and `SetRel.core_id`, and the
-negation duals, antitonicity in the relation and the order embedding
-are `SetRel.preimage_compl`, `SetRel.core_subset_core_left` and `SetRel.preimage_le_preimage_iff`;
-propositions stated as sets use mathlib's lemmas directly. The axioms of
+identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and `SetRel.core_id`; propositions
+stated as sets use mathlib's lemmas directly. The axioms of
 modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`.
 
 ## References
@@ -102,8 +103,8 @@ variable (R) in
 theorem diamond_eq_preimage : ◇[R] = Set.memOrderIso ∘ R.preimage ∘ Set.memOrderIso.symm :=
   funext fun _ ↦ funext fun _ ↦ propext diamond_iff_mem_preimage
 
-@[simp] theorem not_box : ¬ □[R] p w ↔ ◇[R] (fun v ↦ ¬ p v) w :=
-  (diamond_iff_mem_preimage.trans (Set.ext_iff.1 (preimage_compl R {v | p v}) w)).symm
+@[simp] theorem not_box : ¬ □[R] p w ↔ ◇[R] (fun v ↦ ¬ p v) w := by
+  simp [Box, Diamond]
 
 @[simp] theorem not_diamond : ¬ ◇[R] p w ↔ □[R] (fun v ↦ ¬ p v) w := by
   simp [Box, Diamond, not_and]
@@ -166,7 +167,7 @@ gives a stronger necessity. For a modal this is strengthening by a more restrict
 background ([kratzer-1981]). -/
 @[gcongr]
 theorem box_le_box_left {S : SetRel W' W} (h : R ⊆ S) (p : W → Prop) : □[S] p ≤ □[R] p :=
-  fun _ hb ↦ core_subset_core_left h hb
+  fun _ hb v hv ↦ hb v (h hv)
 
 /-! ### Decidability over finite worlds -/
 
@@ -239,10 +240,9 @@ theorem box_top : □[R] ⊤ = ⊤ := by
 variable {R} in
 /-- Possibility along `R` entails possibility along `S` exactly when `S` contains `R`, so a law
 between possibilities defines an inclusion of relations. -/
-theorem diamond_le_diamond_iff {S : SetRel W' W} : Diamond R ≤ Diamond S ↔ R ⊆ S := by
-  rw [← preimage_le_preimage_iff, diamond_eq_preimage, diamond_eq_preimage]
-  exact ⟨fun h s ↦ by simpa using Set.memOrderIso.symm.monotone (h (Set.memOrderIso s)),
-    fun h p ↦ Set.memOrderIso.monotone (h _)⟩
+theorem diamond_le_diamond_iff {S : SetRel W' W} : Diamond R ≤ Diamond S ↔ R ⊆ S :=
+  ⟨fun h ⟨w, v⟩ hR ↦ let ⟨_, hS, e⟩ := h (· = v) w ⟨v, hR, rfl⟩; e ▸ hS,
+    fun h _ _ ⟨v, hv, hp⟩ ↦ ⟨v, h hv, hp⟩⟩
 
 /-- Necessity along `R` entails necessity along `S` exactly when `R` contains `S`, so a law
 between necessities defines an inclusion of relations. -/
@@ -349,19 +349,22 @@ end Simulation
 
 variable {W : Type*} (R : SetRel W W)
 
-/-- Iterated necessity is the iterated core. -/
-theorem setOf_box_iterate (n : ℕ) (p : W → Prop) :
-    {w | (□[R])^[n] p w} = R.core^[n] {v | p v} := by
-  induction n generalizing p with
-  | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ← ih]; rfl
-
 /-- Necessity along the transitive closure of `R` is the infinite conjunction of iterated
 necessity along `R`, $\Box p \land \Box \Box p \land \cdots$, the shape of common knowledge. -/
 theorem box_transGen_iff {p : W → Prop} {w : W} :
-    □[transGen R] p w ↔ ∀ n, (□[R])^[n + 1] p w := by
-  have h := Set.ext_iff.1 (core_transGen (R := R) (s := {v | p v})) w
-  rw [Set.mem_iInter] at h
-  exact h.trans (forall_congr' fun n ↦ by rw [← setOf_box_iterate]; rfl)
+    □[{x | Relation.TransGen (· ~[R] ·) x.1 x.2}] p w ↔ ∀ n, (□[R])^[n + 1] p w := by
+  refine ⟨fun h n ↦ ?_, fun h v (hv : Relation.TransGen _ w v) ↦ ?_⟩
+  · induction n generalizing w with
+    | zero => exact fun v hv ↦ h v (.single hv)
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact fun v hv ↦ ih fun u hu ↦ h u (.head hv hu)
+  · induction hv using Relation.TransGen.head_induction_on with
+    | single hv => exact h 0 v hv
+    | head hu _ ih =>
+      exact ih fun n ↦ by
+        have := h (n + 1)
+        rw [Function.iterate_succ_apply'] at this
+        exact this _ hu
 
 end ModalLogic

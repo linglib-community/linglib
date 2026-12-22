@@ -22,12 +22,19 @@ member](##Person.Configuration.isAtom_iff_card_eq_one), so [the speaker with the
 singular](##Person.Configuration.not_atom_of_participants_eq_univ), and [the dual of a region is
 its referents of two members](##Person.Configuration.dual_ofParticipants_iff).
 
-These statements hold of the sets of individuals themselves, minimality passing between a set
-and its configuration (`Syntax/Feature/Person/Configuration.lean`).
+A set of individuals has a configuration once each role has a holder. Where the two roles have
+different holders, a feature selects from the sets whose configuration lies in a region those
+whose configuration it selects from the region, so the statements above hold of the sets
+themselves.
 
 ## Main definitions
 
 * `Person.Configuration.OfParticipants`: the region of the referents with given participants.
+
+## Main results
+
+* `Person.Configuration.restrict_ofFinset_preimage`: a feature acts on sets of individuals as it
+  acts on their configurations.
 
 ## References
 
@@ -94,28 +101,8 @@ theorem ne_bot_iff_one_le_card : x ≠ ⊥ ↔ 1 ≤ x.card := by
 /-- The atoms are the configurations of one member: the speaker, the addressee, and a single
 other. -/
 theorem isAtom_iff_card_eq_one : IsAtom x ↔ x.card = 1 := by
-  rw [isAtom_iff_le_of_ge]
-  constructor
-  · rintro ⟨hx, hmin⟩
-    obtain ⟨s, n⟩ := x
-    rcases s.eq_empty_or_nonempty with rfl | ⟨r, hr⟩
-    · have h1 : 1 ≤ n := by simpa [card] using ne_bot_iff_one_le_card.1 hx
-      have := (le_def.1
-        (hmin ⟨∅, 1⟩ (ne_bot_iff_one_le_card.2 (by simp [card])) ⟨le_rfl, h1⟩)).2
-      simp only [card, Finset.card_empty] at this ⊢
-      omega
-    · have := le_def.1 (hmin ⟨{r}, 0⟩ (ne_bot_iff_one_le_card.2 (by simp [card]))
-        ⟨Finset.singleton_subset_iff.2 hr, Nat.zero_le _⟩)
-      have hs : s = {r} := le_antisymm this.1 (Finset.singleton_subset_iff.2 hr)
-      have hn : n = 0 := Nat.le_zero.1 this.2
-      simp [card, hs, hn]
-  · intro h
-    refine ⟨ne_bot_iff_one_le_card.2 h.ge, fun y hy hyx ↦ ?_⟩
-    have h1 := ne_bot_iff_one_le_card.1 hy
-    obtain ⟨hp, hn⟩ := le_def.1 hyx
-    have hc := Finset.card_le_card hp
-    simp only [card] at h h1
-    exact le_def.2 ⟨(Finset.eq_of_subset_of_card_le hp (by omega)).ge, by omega⟩
+  simpa [Nat.isAtom_iff_eq_one, grade_eq_card] using
+    Set.ext_iff.1 (Feature.restrict_grade_preimage (D := Configuration) .atomic true .univ) x
 
 /-- The speaker with the addressee is no atom, whatever its others: the inclusive has no
 singular. -/
@@ -167,6 +154,13 @@ theorem dual_ofParticipants_iff :
     have := hy.2
     simp only
     omega
+
+/-- A number feature selects from the sets of individuals whose configuration lies in a region
+those whose configuration it selects from the region. -/
+theorem restrict_ofFinset_preimage {ι : Type*} [DecidableEq ι] {h : Role → ι}
+    (hh : Function.Injective h) (f : Number.Feature) (v : Bool) (R : Set Configuration) :
+    f.restrict v (ofFinset h ⁻¹' R) = ofFinset h ⁻¹' f.restrict v R :=
+  f.restrict_preimage (ofFinset_strictMono h) (fun _ _ ↦ exists_le_ofFinset_eq hh) v R
 
 end Person.Configuration
 

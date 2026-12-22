@@ -84,11 +84,11 @@ variable {α : Type*} [PartialOrder α] {R : SetRel α α} {T : Set α} {a b : �
 
 /-- `a` precedes `b` for `R` when a node dominating `a` asymmetrically `R`-commands a node
 dominating `b`. -/
-def Precedes (R : SetRel α α) (a b : α) : Prop := a ~[dominanceImage R.asymmetrize] b
+def Precedes (R : SetRel α α) (a b : α) : Prop := a ~[dominanceImage (R \ R.inv)] b
 
 theorem precedes_iff : Precedes R a b ↔ ∃ x ≤ a, ∃ y ≤ b, x ~[R] y ∧ ¬ y ~[R] x := by
   rw [Precedes, mem_dominanceImage]
-  simp only [SetRel.mem_asymmetrize]
+  grind
 
 /-- The LCA for `R` holds of the terminals `T` when precedence orders them strictly and
 totally. -/
@@ -122,9 +122,10 @@ instance [Fintype α] [DecidableEq α] [DecidableLE α] [DecidablePred (· ∈ R
 
 theorem linearizes_image_iff {β : Type*} [PartialOrder β] (e : α ≃o β) :
     Linearizes (Prod.map e e '' R) (e '' T) ↔ Linearizes R T := by
+  have hR : ∀ x y, (e x, e y) ∈ Prod.map e e '' R ↔ (x, y) ∈ R := fun x y ↦
+    (e.injective.prodMap e.injective).mem_set_image (a := (x, y))
   have he : ∀ a b, Precedes (Prod.map e e '' R) (e a) (e b) ↔ Precedes R a b := fun a b ↦ by
-    rw [Precedes, SetRel.asymmetrize_image_prodMap e.injective, mem_dominanceImage_image]
-    rfl
+    simp only [precedes_iff, e.surjective.exists, e.le_iff_le, hR]
   simp only [linearizes_iff, forall_mem_image, he, e.injective.eq_iff]
 
 end LCA
@@ -182,7 +183,7 @@ theorem mem_bareCCommand_of_covBy (ha : m ⋖ a) (hb : m ⋖ b) (hab : a ≠ b)
 terminals `m` and `p` of (154). -/
 theorem not_precedes_of_covBy (ha : m ⋖ a) (hb : m ⋖ b) (hvb : IsVisible H b) :
     ¬ Precedes (bareCCommand H) a b := by
-  refine not_mem_dominanceImage_asymmetrize_of_covBy (fun _ _ h ↦ h.2.incompRel)
+  refine not_mem_dominanceImage_sdiff_inv_of_covBy (fun _ _ h ↦ h.2.incompRel)
     (fun h ↦ ?_) ha hb
   rcases eq_or_ne a b with rfl | hab
   · exact h

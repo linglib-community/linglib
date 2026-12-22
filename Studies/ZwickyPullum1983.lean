@@ -229,12 +229,7 @@ theorem scope_idiosyncrasy : cantScope.scope ≠ mustntScope.scope := by decide
 /-- A four-world frame on which the actual world sees two worlds and every other world only
 itself. -/
 private def kripkeR : SetRel (Fin 4) (Fin 4) :=
-  .cgraph fun w ↦
-    match w with
-    | 0 => {1, 2}
-    | 1 => {1}
-    | 2 => {2}
-    | 3 => {3}
+  {(0, 1), (0, 2), (1, 1), (2, 2), (3, 3)}
 
 /-- A proposition true at the first two worlds and false at the others. -/
 private def witnessP : Fin 4 → Prop := fun w ↦

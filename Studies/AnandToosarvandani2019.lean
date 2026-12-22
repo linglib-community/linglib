@@ -209,14 +209,14 @@ private theorem admits_final_now (sister anterior : Bool) :
     ⟨IntervalAlgebra.mem_toSetRel_le.2 le_rfl, le_rfl, IntervalAlgebra.mem_toSetRel_le.2 le_rfl⟩,
       fun _ ↦ by decide,
     .inr fun _ ↦ .rfl,
-    cmpUsing_self _⟩
+    by decide⟩
 
 private theorem admits_final_then (sister anterior : Bool) :
     Admits .then .final sister anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 2 2, I 2 2, .past, rfl,
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
-    cmpUsing_self _⟩
+    by decide⟩
 
 private theorem admits_initial_now_gt (sister anterior : Bool) :
     Admits .now .initial sister anterior .gt :=
@@ -230,11 +230,11 @@ private theorem admits_initial_now_eq (anterior : Bool) :
     Admits .now .initial false anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 0 1, I 2 2, .remote,
     show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 0 1) ∈ _ by
-      rw [cmpUsing_self]; exact eq_mem_initialPositions.2 rfl,
+      exact eq_mem_initialPositions.2 (by decide),
     ⟨IntervalAlgebra.mem_toSetRel_le.2 le_rfl, le_rfl, IntervalAlgebra.mem_toSetRel_le.2 le_rfl⟩,
       fun _ ↦ by decide,
     .inr fun _ ↦ .rfl,
-    cmpUsing_self _⟩
+    by decide⟩
 
 private theorem admits_initial_then_gt (sister anterior : Bool) :
     Admits .then .initial sister anterior .gt :=
@@ -248,10 +248,10 @@ private theorem admits_initial_then_eq (anterior : Bool) :
     Admits .then .initial false anterior .eq :=
   ⟨I 0 1, I 0 1, I 0 1, I 2 2, I 2 2, .past,
     show cmpUsing NonemptyInterval.Precedes (I 0 1) (I 0 1) ∈ _ by
-      rw [cmpUsing_self]; exact eq_mem_initialPositions.2 rfl,
+      exact eq_mem_initialPositions.2 (by decide),
     ⟨IntervalAlgebra.mem_toSetRel_precedes.2 (by decide), le_rfl, presup_then.2 (by decide)⟩,
       nofun, .inl rfl,
-    cmpUsing_self _⟩
+    by decide⟩
 
 private theorem admits_initial_then_lt_of_anterior (sister : Bool) :
     Admits .then .initial sister true .lt :=

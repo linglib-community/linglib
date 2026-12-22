@@ -91,14 +91,14 @@ instance (k : A × A) : IsK45Frame (c.commitment k) := c.commitment_k45 k
 instance {κ : Type*} {O : κ → SetRel W W} {k k' : κ} {φ : Set W} [IsK45Frame (O k')] :
     IsK45Frame (Commitment.perform O k φ k') where
   trans _ _ _ h₁ h₂ := ⟨(O k').trans h₁.1 h₂.1, h₂.2⟩
-  eucl _ _ _ h₁ h₂ := ⟨SetRel.IsEuclidean.eucl _ _ _ h₁.1 h₂.1, h₂.2⟩
+  eucl := fun _ ⟨w, h₁, h₂⟩ ↦ ⟨IsK45Frame.eucl ⟨w, h₁.1, h₂.1⟩, h₂.2⟩
 
 /-- Every world is accessible from every world. -/
 instance : Inhabited (Frame W A) :=
   ⟨{ belief _ := .univ
      commitment _ := .univ
-     belief_kd45 _ := {}
-     commitment_k45 _ := {} }⟩
+     belief_kd45 _ := { eucl := Set.subset_univ _, serial := fun w ↦ ⟨w, trivial⟩ }
+     commitment_k45 _ := { eucl := Set.subset_univ _ } }⟩
 
 /-- The update `c⌈π⌉_{a,b}` is the performative update of `O_{a,b}` by `π`, which keeps the pairs
 `(w, v)` with `v ∈ π` and leaves the other relations unchanged ([van-der-leer-2026] Definition 4).

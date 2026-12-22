@@ -27,6 +27,7 @@ generate are read off the tree, and the Head Feature Principle holds along every
   `PhraseStructure.Tree.ProjectsAt`, `PhraseStructure.Tree.AdjoinsAt`: the head relation and its
   split into projection and adjunction.
 * `PhraseStructure.Tree.maximalProjectionsAt`: the generators of MAX-command.
+* `PhraseStructure.Tree.topSegmentsWhere`: the phrases with a property, each at its top segment.
 * `PhraseStructure.Tree.IsHead`, `PhraseStructure.Tree.IsHeadAt`: head-level nodes, a terminal or an
   adjunction of heads.
 
@@ -124,6 +125,111 @@ theorem cat_eq_of_isProjectionOf {t : Tree C W} {h p : GornAddress}
     rw [hc, RoseTree.getElem?_mul, hu, Option.bind_some, RoseTree.getElem?_of, hd,
       Option.some.injEq] at hs'
     rw [← hs', hcat, ih hu]
+
+/-! ### Segments of subtrees and of replacements -/
+
+variable {t s : Tree C W}
+
+theorem headIndex?_eq_of_map_cat {t t' : Tree C W} (h : t.cat = t'.cat)
+    (hc : t.children.map Tree.cat = t'.children.map Tree.cat) : t.headIndex? = t'.headIndex? := by
+  have key (t : Tree C W) : t.headIndex? =
+      match ((t.children.map Tree.cat).zipIdx.filter fun x : C × ℕ ↦ x.1 = t.cat).map Prod.snd with
+      | [i] => some i
+      | _ => none := by
+    have h : ((t.children.map Tree.cat).zipIdx.filter fun x : C × ℕ ↦ x.1 = t.cat).map Prod.snd =
+        (t.children.zipIdx.filter fun x ↦ Tree.cat x.1 = t.cat).map Prod.snd := by
+      rw [List.zipIdx_map, List.filter_map, List.map_map]; rfl
+    rw [h, headIndex?]
+    generalize List.filter _ t.children.zipIdx = l
+    rcases l with _ | ⟨x, _ | ⟨y, l⟩⟩ <;> rfl
+  rw [key, key, h, hc]
+
+theorem adjoinsAt_iff {m d : GornAddress} :
+    AdjoinsAt t m d ↔ ∃ s ∈ t[m]?, s.value.IsSegment ∧ ∃ i ∈ Tree.headIndex? s, d = m * .of i := by
+  simp only [AdjoinsAt, headDaughterRel, adjunctionIndex, headIndexAt, IsSegmentAt,
+    RoseTree.mem_positionsWhere]
+  cases h : t[m]? with
+  | none => simp
+  | some s => by_cases hs : s.value.IsSegment <;> simp [hs]
+
+theorem adjoinsAt_mul_iff {q m d : GornAddress} (h : t[q]? = some s) :
+    AdjoinsAt t (q * m) (q * d) ↔ AdjoinsAt s m d := by
+  simp [adjoinsAt_iff, RoseTree.getElem?_mul, h, mul_assoc]
+
+theorem adjoinsAt_replaceAt_iff {new : Tree C W} {q m d : GornAddress} (h : t[q]? = some s)
+    (hc : Tree.cat new = Tree.cat s) (hm : ¬ q ≤ m) :
+    AdjoinsAt (t.replaceAt q new) m d ↔ AdjoinsAt t m d := by
+  simp only [adjoinsAt_iff]
+  by_cases hmq : m ≤ q
+  · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hmq
+    rw [RoseTree.getElem?_mul, Option.bind_eq_some_iff] at h
+    obtain ⟨u, hu, hs⟩ := h
+    obtain rfl | ⟨i, r, rfl⟩ := r.eq_one_or_exists_of_mul
+    · exact absurd (by simp) hm
+    rw [RoseTree.getElem?_replaceAt_mul_left, hu]
+    obtain ⟨c, hcu, hs⟩ := RoseTree.getElem?_of_mul_eq_some_iff.1 hs
+    have hcc : Tree.cat (c.replaceAt r new) = Tree.cat c := cat_replaceAt hs hc
+    have := headIndex?_eq_of_map_cat (t := u.replaceAt (.of i * r) new) (t' := u)
+      (by simp [Tree.cat]) (by
+        rw [RoseTree.children_replaceAt_of_mul]
+        apply List.ext_getElem?
+        intro j
+        rw [List.getElem?_map, List.getElem?_modify, List.getElem?_map]
+        by_cases hij : i = j
+        · subst hij; simp [hcu, hcc]
+        · simp [hij])
+    simp [this]
+  · rw [RoseTree.getElem?_replaceAt_of_incomp hm hmq]
+
+/-! ### The phrases of a tree
+
+A phrase that has something adjoined to it is several nodes, the segments of one category. Raising
+to its edge adds a segment and does not leave the phrase, so what a phrase confines is read at its
+top segment. -/
+
+/-- The phrases of `t` that satisfy `P`, each at its top segment. -/
+def topSegmentsWhere (P : Tree C W → Prop) (t : Tree C W) : Set GornAddress :=
+  {p ∈ RoseTree.positionsWhere P t | IsMaximalProjection (AdjoinsAt t) p}
+
+variable {P P' : Tree C W → Prop}
+
+instance [DecidablePred P] (t : Tree C W) : DecidablePred (· ∈ topSegmentsWhere P t) := fun p ↦
+  inferInstanceAs (Decidable (p ∈ RoseTree.positionsWhere P t ∧ IsMaximalProjection _ p))
+
+theorem topSegmentsWhere_mono (h : ∀ s, P s → P' s) (t : Tree C W) :
+    topSegmentsWhere P t ⊆ topSegmentsWhere P' t :=
+  fun _ hp ↦ ⟨RoseTree.positionsWhere_mono h t hp.1, hp.2⟩
+
+theorem mem_topSegmentsWhere {p : GornAddress} :
+    p ∈ topSegmentsWhere P t ↔ (∃ s ∈ t[p]?, P s) ∧ ¬ AdjoinsAt t p.parent p :=
+  and_congr Iff.rfl (isMaximalProjection_headDaughterRel_iff _)
+
+theorem mul_mem_topSegmentsWhere_iff {q r : GornAddress} (h : t[q]? = some s) (hr : r ≠ 1) :
+    q * r ∈ topSegmentsWhere P t ↔ r ∈ topSegmentsWhere P s := by
+  rw [mem_topSegmentsWhere, mem_topSegmentsWhere, GornAddress.parent_mul q hr,
+    adjoinsAt_mul_iff h, RoseTree.getElem?_mul, h, Option.bind_some]
+
+theorem mem_topSegmentsWhere_replaceAt {new : Tree C W} {q p : GornAddress} (h : t[q]? = some s)
+    (hc : Tree.cat new = Tree.cat s) (hp : ¬ q < p)
+    (hP : ∀ u r, u[r]? = some s → P u → P (u.replaceAt r new)) (hpt : p ∈ topSegmentsWhere P t) :
+    p ∈ topSegmentsWhere P (t.replaceAt q new) := by
+  rw [mem_topSegmentsWhere] at hpt ⊢
+  obtain ⟨⟨u, hu, hPu⟩, htop⟩ := hpt
+  constructor
+  · by_cases hpq : p ≤ q
+    · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hpq
+      refine ⟨u.replaceAt r new, by rw [RoseTree.getElem?_replaceAt_mul_left, hu]; rfl,
+        hP u r ?_ hPu⟩
+      rwa [RoseTree.getElem?_mul, hu] at h
+    · exact ⟨u, by rwa [RoseTree.getElem?_replaceAt_of_incomp (fun h ↦ hp (h.lt_of_ne
+        fun e ↦ hpq e.ge)) hpq], hPu⟩
+  · obtain rfl | hp1 := eq_or_ne p 1
+    · rintro ⟨i, -, hi⟩
+      simpa using congrArg GornAddress.depth hi
+    · rwa [adjoinsAt_replaceAt_iff h hc]
+      obtain ⟨i, hi⟩ := GornAddress.exists_eq_parent_mul_of hp1
+      exact fun hq ↦ hp (hq.trans_lt (by conv_rhs => rw [hi]
+                                         exact GornAddress.lt_mul_of _ _))
 
 end PhraseStructure.Tree
 

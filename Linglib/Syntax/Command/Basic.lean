@@ -12,7 +12,6 @@ public import Mathlib.Order.Atoms
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Cover
 public import Mathlib.Order.Hom.Basic
-public import Linglib.Core.Relation.SetRel
 
 /-!
 # Command relations

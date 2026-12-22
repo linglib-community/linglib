@@ -177,7 +177,8 @@ theorem exists_restricted_endsNoLater_iff [Nontrivial T] {D : PointAlgebra} :
           (by rwa [NonemptyInterval.cmpUsing_precedes_pure, compare_lt_iff_lt.2 hab])⟩
     · obtain ⟨a⟩ := (inferInstance : Nonempty T)
       exact ⟨.pure a, .pure a, .pure a, mem_toSetRel.2 (relation_mem_endsNoLater.2 le_rfl), le_rfl,
-        mem_toSetRel_ofPosition.2 (by rwa [cmpUsing_self])⟩
+        mem_toSetRel_ofPosition.2
+          (by rwa [NonemptyInterval.cmpUsing_precedes_pure, compare_eq_iff_eq.2 rfl])⟩
 
 /-- A temporal adverbial can restrict the tense exactly when its time may precede or overlap the
 utterance time: some assignment makes the tense denote a reference time within a time that stands

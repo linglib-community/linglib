@@ -83,8 +83,7 @@ theorem isRegular_language [Finite Slot] : t.language.IsRegular :=
 /-- A template is a condition on pairs: a string is admitted when each of its fillers and each
 ordered pair of them is. -/
 theorem isStrictlyPiecewise_language : t.language.IsStrictlyPiecewise 2 := by
-  refine ⟨t.language, Set.ext fun v ↦ ⟨fun h ↦ ?_, fun h s _ hs ↦ isSublistClosed_language hs h⟩⟩
-  replace h : ∀ s, s.length ≤ 2 → s <+ v → s ∈ t.language := h
+  refine isSublistClosed_language.isStrictlyPiecewise_iff.2 fun v h ↦ ?_
   refine ⟨?_, fun a ha ↦ ⟨(h [a] (by simp) (singleton_sublist.2 ha)).2 a (by simp) |>.1, ?_⟩⟩
   · rw [sortedLE_iff_pairwise, pairwise_map, pairwise_iff_forall_sublist]
     intro a b hab

@@ -295,6 +295,14 @@ theorem kLE_supervaluationOn_iff [DecidablePred P] (hs : s.Nonempty) {x : Trival
     fun h ↦ ⟨fun ht a ha ↦ (h a ha).1 ht, fun hf ↦ ⟨hs, fun a ha ↦ (h a ha).2 hf⟩⟩⟩
 
 open Bilattice in
+/-- Over a nonempty set, supervaluation is the infimum in the knowledge order of the values at the
+members. -/
+theorem isGLB_supervaluationOn [DecidablePred P] (hs : s.Nonempty) :
+    IsGLB (Set.range (toKnow ∘ fun a : s ↦ ofProp (P a))) (toKnow (supervaluationOn s P)) :=
+  isGLB_iff_le_iff.2 fun x ↦ (kLE_supervaluationOn_iff (x := ofKnow x) hs).trans <| by
+    simp [mem_lowerBounds, kLE_def]
+
+open Bilattice in
 /-- Supervaluation over a smaller nonempty set has at least as much information. -/
 theorem supervaluationOn_kLE_supervaluationOn {t : Set α} (h : t ⊆ s) (ht : t.Nonempty) :
     supervaluationOn s P ≤ₖ supervaluationOn t P := by
@@ -380,17 +388,11 @@ theorem supervaluationOn_not (hs : s.Nonempty) :
 /-- Supervaluation is monotone in the predicate. -/
 theorem supervaluationOn_mono (h : ∀ a ∈ s, P a → Q a) :
     supervaluationOn s P ≤ supervaluationOn s Q := by
-  rcases trichotomy (supervaluationOn s P) with hP | hP | hP
-  · rw [hP]
-    exact bot_le
-  · rcases trichotomy (supervaluationOn s Q) with hQ | hQ | hQ
-    · obtain ⟨⟨a, ha, hPa⟩, -⟩ := supervaluationOn_eq_undefined_iff.1 hP
-      exact absurd (h a ha hPa) ((supervaluationOn_eq_false_iff.1 hQ).2 a ha)
-    · rw [hP, hQ]
-    · rw [hQ]
-      exact le_top
-  · rw [supervaluationOn_eq_true_iff.2 fun a ha ↦ h a ha (supervaluationOn_eq_true_iff.1 hP a ha)]
-    exact le_top
+  classical
+  obtain rfl | hs := s.eq_empty_or_nonempty
+  · rw [supervaluationOn_eq_true_iff.2 (by simp), supervaluationOn_eq_true_iff.2 (by simp)]
+  · exact Bilattice.le_of_isGLB_range (isGLB_supervaluationOn hs) (isGLB_supervaluationOn hs)
+      fun a ↦ ofProp_le_ofProp.2 (h a a.2)
 
 end SupervaluationOn
 
