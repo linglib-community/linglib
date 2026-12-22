@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Bilattice.Distributive
 public import Linglib.Logic.Bilattice.Product
 
 /-!
@@ -25,7 +26,8 @@ monotone in the knowledge order in both arguments.
 * `Bilattice.Product.pro_guard`, `Bilattice.Product.con_guard`: the guard of a product in
   coordinates.
 * The identities of [fitting-1994] Figure 4: `Bilattice.guard_compl`, `Bilattice.guard_kInf` and
-  their kin for any bilattice, `Bilattice.Product.guard_kInf_left` and its kin for products.
+  their kin for any bilattice, `Bilattice.guard_inf` and `Bilattice.guard_sup` for distributive
+  ones, and `Bilattice.Product.guard_kInf_left` and its kin for products.
 
 ## Implementation notes
 
@@ -89,6 +91,17 @@ join of the two guards by *x* ([fitting-1994] Figure 4). -/
 theorem guard_kSup [Top B] [Compl B] [DistribLattice (Know B)] (x y z : B) :
     guard x (y ⊔ₖ z) = guard x y ⊔ₖ guard x z :=
   congrArg ofKnow (inf_sup_left (α := Know B) _ _ _)
+
+section Distrib
+
+variable [DistribLattice B] [Top B] [Compl B] [Lattice (Know B)] [OrderBot (Know B)]
+  [IsInterlaced B] (x y z : B)
+
+theorem guard_inf : guard x (y ⊓ z) = guard x y ⊓ guard x z := kInf_inf_distrib_left _ _ _
+
+theorem guard_sup : guard x (y ⊔ z) = guard x y ⊔ guard x z := kInf_sup_distrib_left _ _ _
+
+end Distrib
 
 /-- The guard by *x* of a negation is the negation of the guard by *x* ([fitting-1994] Figure 4). -/
 theorem guard_compl [LE B] [Top B] [InvolutiveCompl B] [Lattice (Know B)] [Negation B]
@@ -183,12 +196,6 @@ variable [DistribLattice L] [BoundedOrder L] (x y z : L ⊙ L)
 
 theorem guard_kSup_left : guard (x ⊔ₖ y) z = guard x z ⊔ₖ guard y z := by
   ext <;> simp [inf_sup_right]
-
-theorem guard_inf : guard x (y ⊓ z) = guard x y ⊓ guard x z := by
-  ext <;> simp [inf_inf_distrib_left, inf_sup_left]
-
-theorem guard_sup : guard x (y ⊔ z) = guard x y ⊔ guard x z := by
-  ext <;> simp [inf_inf_distrib_left, inf_sup_left]
 
 end DistribLattice
 

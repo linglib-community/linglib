@@ -122,6 +122,8 @@ instance [LE (Know B)] : LE (Know Bᵒᵈ) := inferInstanceAs (LE (Know B))
 instance [Preorder (Know B)] : Preorder (Know Bᵒᵈ) := inferInstanceAs (Preorder (Know B))
 instance [PartialOrder (Know B)] : PartialOrder (Know Bᵒᵈ) :=
   inferInstanceAs (PartialOrder (Know B))
+instance [SemilatticeInf (Know B)] : SemilatticeInf (Know Bᵒᵈ) :=
+  inferInstanceAs (SemilatticeInf (Know B))
 instance [Lattice (Know B)] : Lattice (Know Bᵒᵈ) := inferInstanceAs (Lattice (Know B))
 instance [LE (Know B)] [OrderBot (Know B)] : OrderBot (Know Bᵒᵈ) :=
   inferInstanceAs (OrderBot (Know B))

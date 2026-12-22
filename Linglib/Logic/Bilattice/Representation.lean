@@ -42,30 +42,6 @@ open OrderDual
 
 variable {B : Type*}
 
-/-! ### The two factors -/
-
-section PartialOrder
-
-variable [Lattice B] [PartialOrder (Know B)] [OrderBot (Know B)] [IsInterlaced B] {u v x y : B}
-
-/-- The knowledge order and the truth order agree above the least element of the knowledge order. -/
-theorem kLE_iff_le_of_ofKnow_bot_le (hu : ofKnow ⊥ ≤ u) (hv : ofKnow ⊥ ≤ v) :
-    u ≤ₖ v ↔ u ≤ v := by
-  rw [kLE_iff_mem_uIcc, Set.uIcc_of_le hv, Set.mem_Icc, and_iff_right hu]
-
-theorem kLE_iff_sup_le_sup_and_inf_le_inf :
-    x ≤ₖ y ↔ x ⊔ ofKnow ⊥ ≤ y ⊔ ofKnow ⊥ ∧ y ⊓ ofKnow ⊥ ≤ x ⊓ ofKnow ⊥ := by
-  rw [kLE_iff_mem_uIcc, Set.uIcc, Set.mem_Icc, and_comm, sup_comm (ofKnow ⊥), inf_comm (ofKnow ⊥)]
-  simp
-
-theorem sup_ofKnow_bot_kLE (x : B) : x ⊔ ofKnow ⊥ ≤ₖ x :=
-  kLE_iff_sup_le_sup_and_inf_le_inf.2 (by simp)
-
-theorem inf_ofKnow_bot_kLE (x : B) : x ⊓ ofKnow ⊥ ≤ₖ x :=
-  kLE_iff_sup_le_sup_and_inf_le_inf.2 (by simp)
-
-end PartialOrder
-
 /-! ### The representation -/
 
 section Lattice
@@ -79,18 +55,13 @@ theorem sup_ofKnow_bot_kSup_inf_ofKnow_bot (x : B) :
   exact ((mem_uIcc_iff_of_kLE (B := Know B) (a := toKnow (x ⊓ ofKnow ⊥)) (x := toKnow x)
     (b := toKnow (x ⊔ ofKnow ⊥)) (inf_le_left.trans le_sup_left)).2 ⟨inf_le_left, le_sup_left⟩).2
 
-theorem kSup_sup_ofKnow_bot (ha : ofKnow ⊥ ≤ a) (hb : b ≤ ofKnow ⊥) :
+theorem kSup_sup_ofKnow_bot_of_le (ha : ofKnow ⊥ ≤ a) (hb : b ≤ ofKnow ⊥) :
     (a ⊔ₖ b) ⊔ ofKnow ⊥ = a := by
-  refine le_antisymm (sup_le ?_ ha) ?_
-  · exact (kSup_le_kSup le_rfl (hb.trans ha)).trans_eq (congrArg ofKnow (sup_idem _))
-  · rw [← kLE_iff_le_of_ofKnow_bot_le ha le_sup_right]
-    calc a = a ⊔ ofKnow ⊥ := (sup_eq_left.2 ha).symm
-      _ ≤ₖ (a ⊔ₖ b) ⊔ ofKnow ⊥ := sup_kLE_sup (le_sup_left (α := Know B)) (kLE_refl _)
+  rw [kSup_sup_ofKnow_bot, sup_eq_left.2 ha, sup_eq_right.2 hb, sup_eq_left.2 ha]
 
-theorem kSup_inf_ofKnow_bot (ha : ofKnow ⊥ ≤ a) (hb : b ≤ ofKnow ⊥) :
+theorem kSup_inf_ofKnow_bot_of_le (ha : ofKnow ⊥ ≤ a) (hb : b ≤ ofKnow ⊥) :
     (a ⊔ₖ b) ⊓ ofKnow ⊥ = b := by
-  rw [kSup, sup_comm]
-  exact kSup_sup_ofKnow_bot (B := Bᵒᵈ) (a := toDual b) (b := toDual a) hb ha
+  rw [kSup_inf_ofKnow_bot, inf_eq_right.2 ha, inf_eq_left.2 hb, inf_eq_right.2 hb]
 
 /-- `x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` as an isomorphism of an interlaced bilattice with a product
 ([avron-1996] Thm 4.3). -/
@@ -99,8 +70,8 @@ def productIso : B ≃o Set.Ici (ofKnow ⊥ : B) ⊙ (Set.Iic (ofKnow ⊥ : B))�
     { toFun x := Product.mk ⟨x ⊔ ofKnow ⊥, le_sup_right⟩ (toDual ⟨x ⊓ ofKnow ⊥, inf_le_right⟩)
       invFun p := p.pro.1 ⊔ₖ (ofDual p.con).1
       left_inv := sup_ofKnow_bot_kSup_inf_ofKnow_bot
-      right_inv p := Product.ext (Subtype.ext (kSup_sup_ofKnow_bot p.pro.2 (ofDual p.con).2))
-        (congrArg toDual (Subtype.ext (kSup_inf_ofKnow_bot p.pro.2 (ofDual p.con).2))) }
+      right_inv p := Product.ext (Subtype.ext (kSup_sup_ofKnow_bot_of_le p.pro.2 (ofDual p.con).2))
+        (congrArg toDual (Subtype.ext (kSup_inf_ofKnow_bot_of_le p.pro.2 (ofDual p.con).2))) }
     (fun _ _ h ↦ ⟨sup_le_sup_right h _, inf_le_inf_right _ h⟩)
     fun _ _ h ↦ kSup_le_kSup h.1 h.2
 
@@ -122,13 +93,13 @@ def negProductIso : B ≃o Set.Ici (ofKnow ⊥ : B) ⊙ Set.Ici (ofKnow ⊥ : B)
         rw [InvolutiveCompl.compl_sup, InvolutiveCompl.compl_compl, compl_ofKnow_bot]
         exact sup_ofKnow_bot_kSup_inf_ofKnow_bot x
       right_inv p := Product.ext
-        (Subtype.ext (kSup_sup_ofKnow_bot p.pro.2
+        (Subtype.ext (kSup_sup_ofKnow_bot_of_le p.pro.2
           ((InvolutiveCompl.compl_le_compl p.con.2).trans_eq compl_ofKnow_bot)))
         (Subtype.ext <| by
           show (p.pro.1 ⊔ₖ p.con.1ᶜ)ᶜ ⊔ ofKnow ⊥ = p.con.1
           rw [compl_kSup, InvolutiveCompl.compl_compl]
           exact (congrArg (fun z ↦ ofKnow z ⊔ (ofKnow ⊥ : B)) (sup_comm _ _)).trans
-            (kSup_sup_ofKnow_bot p.con.2
+            (kSup_sup_ofKnow_bot_of_le p.con.2
               ((InvolutiveCompl.compl_le_compl p.pro.2).trans_eq compl_ofKnow_bot))) }
     (fun _ _ h ↦ ⟨sup_le_sup_right h _, sup_le_sup_right (InvolutiveCompl.compl_le_compl h) _⟩)
     fun _ _ h ↦ kSup_le_kSup h.1 (InvolutiveCompl.compl_le_compl h.2)
