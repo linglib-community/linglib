@@ -35,8 +35,8 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
 * `HindiUrdu.Noun`, `HindiUrdu.nouns`: Spencer's two nouns with a vocative, by the form of each
   case in each number.
 * `HindiUrdu.alignment`: the alignment of case marking by aspect.
-* `HindiUrdu.coreMarker`: the postposition on each core argument, by aspect and by whether the
-  object is one that takes *ko*.
+* `HindiUrdu.coreMarker`: the postposition on each argument, by aspect and by whether the object
+  is one that takes *ko*.
 
 ## Main results
 
@@ -44,6 +44,8 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   the vocative *laRko* against the oblique *laRkõ*.
 * `HindiUrdu.singular_oblique_eq_vocative`: the singular has one form for the oblique and the
   vocative.
+* `HindiUrdu.argument_mem_functions_iff`: the arguments a postposition marks are those it is found
+  on.
 
 ## Implementation notes
 
@@ -54,6 +56,11 @@ and the language file records it for both.
 The forms are [spencer-2005]'s transcription, `R` a retroflex rhotic, doubled vowels long and a
 tilde marking nasalization. His table gives the inanimates *makaan* 'house' and *mez* 'table' no
 vocative, and they are left out.
+
+`HindiUrdu.coreMarker` follows the usual statement of the split, by transitivity. Mohanan shows
+verbs that depart from it, intransitives such as *nahaa* 'bathe' whose subject takes *ne* and
+transitives such as *laa* 'bring' whose subject does not, and ties *ne* to a conscious choice of
+the action instead (§4.3.1, pp. 72–78).
 
 ## References
 
@@ -140,16 +147,19 @@ def alignment : Aspect.Perfectivity → Alignment.AlignmentType
   | .perfective => .ergative
   | .imperfective => .accusative
 
-/-- The postposition on a core argument, by the aspect of the clause and by whether its object is
-one that takes *ko*: the transitive subject takes *ne* in the perfective and a marked object *ko*
-in either aspect, and the other arguments are in the direct form ([mohanan-1994] §4.3). -/
+/-- The postposition on an argument, by the aspect of the clause and by whether its object is one
+that takes *ko*. The transitive subject takes *ne* in the perfective, and a marked object takes
+*ko* in either aspect ([mohanan-1994] §4.3). A recipient always takes *ko* (p. 67), as in
+*niinaa-ne bacce-ko kitaab dii* 'Nina gave the child a book' (p. 60). The other arguments are in
+the direct form. -/
 def coreMarker (a : Aspect.Perfectivity) (markedObject : Bool) : ArgumentRole → Option Adposition
   | .A =>
     match a with
     | .perfective => some Adpositions.ne
     | .imperfective => none
   | .P => if markedObject then some Adpositions.ko else none
-  | _ => none
+  | .R => some Adpositions.ko
+  | .S | .T => none
 
 /-- The markers are ergative in the perfective and neutral in the imperfective over an unmarked
 object, and tripartite in the perfective and accusative in the imperfective over a marked one.
@@ -160,5 +170,13 @@ theorem classifies_coreMarker :
       Alignment.AlignmentType.neutral.Classifies (coreMarker .imperfective false) ∧
       (alignment .imperfective).Classifies (coreMarker .imperfective true) := by
   decide
+
+/-- The arguments a simple postposition marks are those it is found on in some clause. -/
+theorem argument_mem_functions_iff : ∀ p ∈ Adpositions.inventory, ∀ r,
+    .argument r ∈ p.functions ↔ ∃ a m, coreMarker a m r = some p := by
+  refine fun p hp r ↦ ⟨fun h ↦ ⟨.perfective, ?_⟩, ?_⟩
+  · revert p r
+    decide
+  · rintro ⟨_ | _, h⟩ <;> revert p r <;> decide
 
 end HindiUrdu

@@ -35,35 +35,22 @@ and *made* 'until, as far as' an endpoint (p. 137).
 namespace Japanese.Adpositions
 
 /-- *de* で 'at', marking the place of an action and its instrument. -/
-def de : Adposition :=
-  { morphs := [.encl "de"], linearization := {.post},
-    functions := {.spatial none .place, .instrumental},
-    complements := {some .np} }
+def de : Adposition := .enclitic "de" {.spatial none .place, .instrumental}
 
 /-- *e* へ 'to', marking a goal. -/
-def e : Adposition :=
-  { morphs := [.encl "e"], linearization := {.post}, functions := {.spatial none .goal},
-    complements := {some .np} }
+def e : Adposition := .enclitic "e" {.spatial none .goal}
 
 /-- *to* と 'with', marking a companion. -/
-def «to» : Adposition :=
-  { morphs := [.encl "to"], linearization := {.post}, functions := {.comitative},
-    complements := {some .np} }
+def «to» : Adposition := .enclitic "to" {.comitative}
 
 /-- *kara* から 'from', marking a source. -/
-def kara : Adposition :=
-  { morphs := [.encl "kara"], linearization := {.post}, functions := {.spatial none .source},
-    complements := {some .np} }
+def kara : Adposition := .enclitic "kara" {.spatial none .source}
 
 /-- *made* まで 'until, as far as', marking an endpoint. -/
-def made : Adposition :=
-  { morphs := [.encl "made"], linearization := {.post}, functions := {.terminative},
-    complements := {some .np} }
+def made : Adposition := .enclitic "made" {.terminative}
 
 /-- *yori* より 'than', marking the standard of a comparison as an ablative. -/
-def yori : Adposition :=
-  { morphs := [.encl "yori"], linearization := {.post}, functions := {.spatial none .source},
-    complements := {some .np} }
+def yori : Adposition := .enclitic "yori" {.spatial none .source}
 
 /-- The postpositions. -/
 def inventory : List Adposition := [de, e, «to», kara, made, yori]

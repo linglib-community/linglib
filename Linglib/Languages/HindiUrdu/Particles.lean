@@ -34,8 +34,8 @@ provides *kya:* and *ya: nahĩ:* as `Clause.Marker` values and *ki* as a
 
 namespace HindiUrdu.Particles
 
-/-- *ki* is the general subordinator, distinct from the homophonous
-disjunction `HindiUrdu.Coordination.ki` of alternative questions. -/
+/-- *ki* is the general subordinator, distinct from the homophonous disjunction *ki* 'or' that
+alternates with *ya:* in alternative questions ([bhatt-dayal-2020] (48)). -/
 def ki : Complementizer where
   morphs := [.free "ki"]
   anchor := .clause {.initial}
@@ -48,7 +48,8 @@ def ki : Complementizer where
       | .quotation | .insubordinated => none
     | _ => none
 
-/-- *kya:* is a polar question particle. -/
+/-- *kya:* is a polar question particle. It is out in a subordinated question with *ya: nahĩ:* as
+in one without ([bhatt-dayal-2020] (8), (18b)). -/
 def kya : Clause.Marker where
   morphs := [.free "kya:"]
   anchor := .clause .univ
@@ -57,6 +58,7 @@ def kya : Clause.Marker where
     | (.polar, .subordinated) => some .excluded
     | (.polar, .quasiSubordinated) => some .optional
     | (.alternative, .matrix) => some .optional
+    | (.alternative, .subordinated) => some .excluded
     | (.constituent, _) => some .excluded
     | _ => none
 

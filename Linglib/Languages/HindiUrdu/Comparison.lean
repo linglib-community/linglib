@@ -8,10 +8,14 @@ public import Linglib.Languages.HindiUrdu.Adpositions
 
 Hindi-Urdu compares with *X Y se (zyaadaa) Adj hai*. The postposition *se* 'from' marks the
 standard, a locational comparative in the atlas, and the free degree word *zyaadaa* 'more' is
-optional. The superlative is the comparative with a universal standard, *sab se* 'than all'.
+optional: Kachru's comparatives are without it (p. 66), and Haspelmath has *kisii bhii laRke se
+zyaadaa tez* 'faster than any boy' (p. 285). The superlative is the comparative with a universal
+standard, *sab se* 'than all' (Kachru p. 66).
 
 ## References
 
+* [haspelmath-1997]
+* [kachru-2006]
 * [stassen-2013]
 -/
 
