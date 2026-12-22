@@ -27,11 +27,9 @@ of one member, the minimal the smallest of the region and the augmented the rest
 clusivity and a number together thus cover some of the referential categories.
 
 A finite set of individuals has a configuration once each role has a holder: the roles whose
-holders it contains, with the number of its members that hold no role. A part of a set has a
-configuration below that of the set, and where the two roles have different holders a set is
-minimal among those whose configuration lies in a region exactly when its configuration is
-minimal in the region. Statements about minimal configurations, such as the minimal and the unit
-augmented number, then hold of the referents themselves.
+holders it contains, with the number of its members that hold no role. A proper part of a set has
+a configuration strictly below that of the set, and where the two roles have different holders
+every configuration below that of a set is the configuration of a part of it.
 
 ## Main definitions
 
@@ -47,8 +45,8 @@ augmented number, then hold of the referents themselves.
 * `Configuration.category_eq_some_iff`: every configuration but the empty one has exactly one
   category.
 * `Category.ofPersonNumber_inclusive_singular`: the inclusive has no singular.
-* `Configuration.minimal_ofFinset_iff`: a set is minimal among those whose configuration lies in
-  a region exactly when its configuration is minimal in the region.
+* `Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
+  configuration of a part of it.
 
 ## Implementation notes
 
@@ -398,15 +396,6 @@ theorem exists_le_ofFinset_eq {y : Configuration} (hle : y ≤ ofFinset h u) :
     simp only [Finset.mem_sdiff, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
     exact ⟨fun ⟨hz, hzr⟩ ↦ hz.resolve_left fun ⟨r, _, e⟩ ↦ hzr ⟨r, e⟩,
       fun hz ↦ ⟨Or.inr hz, by simpa using (ho' z hz).2⟩⟩
-
-/-- A set of individuals is minimal among those whose configuration lies in a region exactly
-when its configuration is minimal in the region. -/
-theorem minimal_ofFinset_iff {P : Configuration → Prop} :
-    Minimal (fun v ↦ P (ofFinset h v)) u ↔ Minimal P (ofFinset h u) := by
-  refine ⟨fun hu ↦ ⟨hu.1, fun y hy hyu ↦ ?_⟩, fun hu ↦ MinimalFor.minimal_of_strictMonoOn
-    ((ofFinset_strictMono h).strictMonoOn _) ⟨hu.1, fun _ hv ↦ hu.2 hv⟩⟩
-  obtain ⟨v, hvu, rfl⟩ := exists_le_ofFinset_eq hh hyu
-  exact ofFinset_mono h (hu.2 hy hvu)
 
 end Injective
 

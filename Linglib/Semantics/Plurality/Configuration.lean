@@ -22,12 +22,19 @@ member](##Person.Configuration.isAtom_iff_card_eq_one), so [the speaker with the
 singular](##Person.Configuration.not_atom_of_participants_eq_univ), and [the dual of a region is
 its referents of two members](##Person.Configuration.dual_ofParticipants_iff).
 
-These statements hold of the sets of individuals themselves, minimality passing between a set
-and its configuration (`Syntax/Feature/Person/Configuration.lean`).
+A set of individuals has a configuration once each role has a holder. Where the two roles have
+different holders, a feature selects from the sets whose configuration lies in a region those
+whose configuration it selects from the region, so the statements above hold of the sets
+themselves.
 
 ## Main definitions
 
 * `Person.Configuration.OfParticipants`: the region of the referents with given participants.
+
+## Main results
+
+* `Person.Configuration.restrict_ofFinset_preimage`: a feature acts on sets of individuals as it
+  acts on their configurations.
 
 ## References
 
@@ -167,6 +174,13 @@ theorem dual_ofParticipants_iff :
     have := hy.2
     simp only
     omega
+
+/-- A number feature selects from the sets of individuals whose configuration lies in a region
+those whose configuration it selects from the region. -/
+theorem restrict_ofFinset_preimage {ι : Type*} [DecidableEq ι] {h : Role → ι}
+    (hh : Function.Injective h) (f : Number.Feature) (v : Bool) (R : Set Configuration) :
+    f.restrict v (ofFinset h ⁻¹' R) = ofFinset h ⁻¹' f.restrict v R :=
+  f.restrict_preimage (ofFinset_strictMono h) (fun _ _ ↦ exists_le_ofFinset_eq hh) v R
 
 end Person.Configuration
 

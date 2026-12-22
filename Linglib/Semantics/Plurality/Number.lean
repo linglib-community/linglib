@@ -28,6 +28,8 @@ cells of their bundles, are computed in `Studies/Harbour2014.lean`.
   so `[+atomic]` entails `[+minimal]`.
 * `Number.atomize_eq_of_atoms`: `[+minimal]` applied to a region of atoms changes nothing.
 * `Number.not_restrict_minimal_false_atomize`: `[−minimal]` applied after `[+minimal]` is empty.
+* `Number.Feature.restrict_preimage`: a feature commutes with the preimage along a strictly
+  monotone map along which parts lift.
 * `Number.Feature.restrict_grade_preimage`: in a part structure graded by `ℕ`, a feature acts on
   the individuals of given grades as it acts on the grades.
 * `Number.Feature.restrict_inter_of_isLowerSet`: a feature's selection restricts to a lower set.
@@ -60,7 +62,7 @@ a bundle, and competition recovers these regions from it for the singular and pl
 
 namespace Number
 
-open Mereology (CUM atomize atomize_subset)
+open Mereology (CUM atomize atomize_ne_bot atomize_preimage atomize_subset)
 
 variable {D : Type*}
 
@@ -143,37 +145,41 @@ theorem atomize_eq_of_atoms (hAll : ∀ x ∈ P, IsAtom x) : atomize P = P :=
   (atomize_subset P).antisymm fun x hPx ↦
     singular_subset_minimal (fun y hy ↦ (hAll y hy).1) ⟨hPx, hAll x hPx⟩
 
-/-! ### Regions of numerosities
+/-! ### Regions along a map
 
-In a part structure graded by `ℕ` the features act on the regions cut out by sets of grades as
-they act on the sets of grades. -/
+A strictly monotone map along which parts lift preserves and reflects minimality, and so the atoms,
+the minimal elements other than the null individual. The features then act on the preimage of a
+region as they act on the region. In a part structure graded by `ℕ` the grade is such a map. -/
 
-section Grade
+section Preimage
 
-variable [GradeMinOrder ℕ D]
+variable {E : Type*} [PartialOrder E] [OrderBot E] {g : D → E}
 
-omit [OrderBot D] in
-theorem atomize_grade_preimage (S : Set ℕ) :
-    atomize (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' atomize S := by
-  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1, fun k hk hkx ↦ ?_⟩, fun h ↦
-    MinimalFor.minimal_of_strictMonoOn (grade_strictMono.strictMonoOn _) ⟨h.1, fun _ hy ↦ h.2 hy⟩⟩
-  obtain ⟨y, hyx, rfl⟩ := exists_le_grade_eq hkx
-  exact grade_mono (h.2 hk hyx)
+/-- Under a strictly monotone map along which parts lift, a valued feature selects from the preimage
+of a region the preimage of what it selects from the region. -/
+theorem Feature.restrict_preimage (hg : StrictMono g)
+    (hf : Relation.Fibration (· ≤ ·) (· ≤ ·) g) (f : Feature) (v : Bool) (S : Set E) :
+    f.restrict v (g ⁻¹' S) = g ⁻¹' f.restrict v S := by
+  have hbot : g ⊥ = ⊥ := by
+    obtain ⟨c, hc, h⟩ := hf (a := ⊥) (bot_le (a := g ⊥))
+    rwa [le_bot_iff.1 hc] at h
+  have hatom : g ⁻¹' {y | IsAtom y} = {x | IsAtom x} := by
+    rw [← atomize_ne_bot, ← atomize_preimage hg hf, ← atomize_ne_bot]
+    exact congrArg atomize <| Set.ext fun x ↦ not_congr <| hbot ▸ hg.apply_eq_bot_iff
+  match f, v with
+  | .atomic, true => exact congrArg (g ⁻¹' S ∩ ·) hatom.symm
+  | .atomic, false => exact congrArg (g ⁻¹' S \ ·) hatom.symm
+  | .minimal, true => exact atomize_preimage hg hf S
+  | .minimal, false => exact congrArg (g ⁻¹' S \ ·) (atomize_preimage hg hf S)
+  | .additive, _ => rfl
 
 /-- The region a valued feature selects from the individuals of the grades `S` is that of the
 grades it selects from `S`. -/
-theorem Feature.restrict_grade_preimage (f : Feature) (v : Bool) (S : Set ℕ) :
-    f.restrict v (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' f.restrict v S := by
-  match f, v with
-  | .atomic, true => ext x; simp [isAtom_grade_iff]
-  | .atomic, false => ext x; simp [isAtom_grade_iff]
-  | .minimal, true => exact atomize_grade_preimage S
-  | .minimal, false =>
-    ext x
-    simp only [Feature.mem_restrict_minimal_false, atomize_grade_preimage, Set.mem_preimage]
-  | .additive, _ => rfl
+theorem Feature.restrict_grade_preimage [GradeMinOrder ℕ D] (f : Feature) (v : Bool) (S : Set ℕ) :
+    f.restrict v (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' f.restrict v S :=
+  f.restrict_preimage grade_strictMono (fun _ _ ↦ exists_le_grade_eq) v S
 
-end Grade
+end Preimage
 
 /-- A valued feature selects from the part of a region inside a lower set the part of its
 selection inside that set. -/

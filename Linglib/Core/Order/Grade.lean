@@ -14,16 +14,14 @@ public import Mathlib.Order.SuccPred.Nat
 # Orders graded by the natural numbers
 
 In an order graded by `ℕ` every element below `a` lies below an element that `a` covers, so the
-grades of the elements below `a` are all the numbers up to the grade of `a`. With a least element,
-the atoms are the elements of grade one. A product of orders graded by `ℕ` is graded by the sum of
-the grades.
+grades of the elements below `a` are all the numbers up to the grade of `a`. A product of orders
+graded by `ℕ` is graded by the sum of the grades.
 
 ## Main results
 
 * `GradeOrder.isStronglyCoatomic`: an element below `a` lies below one that `a` covers.
 * `Prod.gradeOrderNat`: the grade of a pair is the sum of the grades of its components.
 * `exists_le_grade_eq`: below an element there is an element of each smaller grade.
-* `isAtom_grade_iff`: an element is an atom exactly when its grade is.
 * `Nat.isAtom_iff_eq_one`: the atom of `ℕ` is one.
 -/
 
@@ -81,14 +79,6 @@ theorem exists_le_grade_eq (h : k ≤ grade ℕ a) : ∃ c ≤ a, grade ℕ c = 
     have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
     obtain ⟨d, hd, hk⟩ := ih (a := c) (by omega) (by omega)
     exact ⟨d, hd.trans hc.le, hk⟩
-
-/-- In an order graded by `ℕ` with a least element, the atoms are the elements whose grade is an
-atom. -/
-theorem isAtom_grade_iff [OrderBot α] : IsAtom (grade ℕ a) ↔ IsAtom a := by
-  rw [← bot_covBy_iff, ← bot_covBy_iff (a := a)]
-  exact ⟨fun h ↦ (covBy_iff_lt_covBy_grade (𝕆 := ℕ)).2
-    ⟨bot_lt_iff_ne_bot.2 fun ha ↦ h.ne (by rw [ha, grade_bot]), by rwa [grade_bot]⟩,
-    fun h ↦ by simpa only [grade_bot] using h.grade ℕ⟩
 
 theorem Nat.isAtom_iff_eq_one : IsAtom k ↔ k = 1 := by
   rw [← bot_covBy_iff, Nat.bot_eq_zero, Order.covBy_iff_add_one_eq, zero_add, eq_comm]
