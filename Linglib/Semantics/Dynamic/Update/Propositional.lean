@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Formula
+public import Linglib.Semantics.Presupposition.Projection
 public import Linglib.Semantics.Dynamic.Update.Trivalent
 
 /-!
@@ -12,6 +12,10 @@ its presupposition, and the connectives are Heim's conjunction and conditional a
 disjunction. The context change potential of a formula admits a context iff the filtering
 evaluation of the formula is defined throughout the context, and it then updates the context to its
 worlds at which the formula is classically true.
+
+A context is admitted iff the presupposition of each trigger of the formula is satisfied in its
+local context, the least restriction of the trigger's gap that is transparent for every good final
+of the string up to it, and iff each of these presuppositions is itself transparent.
 
 ## Main definitions
 
@@ -28,12 +32,17 @@ worlds at which the formula is classically true.
 * `Formula.admits_contextChange_iff`: `(F.contextChange I).Admits C ↔ C ⊆ (Trivalent.gapExt
   (F.middleKleene I))ᶜ`.
 * `Formula.contextChange_get`: where it is admitted, `F.contextChange I C` is `C ∩ F.truth I`.
+* `Formula.admits_contextChange_iff_forall_satisfied`: a context is admitted iff the presupposition
+  of every trigger is satisfied in its local context.
+* `Formula.admits_contextChange_iff_forall_transparent`: a context is admitted iff the
+  presupposition of every trigger is transparent.
 
 ## References
 
 * [heim-1983]
 * [beaver-2001]
 * [peters-1979]
+* [schlenker-2009]
 -/
 
 @[expose] public section
@@ -103,6 +112,22 @@ theorem contextChange_get {F : Formula Atom} {C : Set W} (h : (F.contextChange I
     Set.ext fun w ↦ and_congr_right fun hw ↦ by
       rw [middleKleene_eq_ofProp I ((admits_contextChange_iff I).1 h hw),
         Trivalent.ofProp_eq_true_iff]⟩
+
+/-- The context change potential of a formula admits a context iff the presupposition of each
+trigger is satisfied in its local context there, the local context being the least restriction of
+the trigger's gap that is transparent for every good final. -/
+theorem admits_contextChange_iff_forall_satisfied {F : Formula Atom} {C : Set W} :
+    (F.contextChange I).Admits C ↔
+      ∀ o ∈ F.triggers, Satisfied C (o.1.goodFinals I) (I o.2.1) :=
+  (admits_contextChange_iff I).trans (subset_compl_gapExt_middleKleene_iff I F C)
+
+/-- The context change potential of a formula admits a context iff the presupposition of each
+trigger is a transparent restriction of its gap for every good final. -/
+theorem admits_contextChange_iff_forall_transparent {F : Formula Atom} {C : Set W} :
+    (F.contextChange I).Admits C ↔
+      ∀ o ∈ F.triggers, Transparent C (o.1.goodFinals I) (I o.2.1) :=
+  (admits_contextChange_iff_forall_satisfied I).trans <| forall₂_congr fun o _ ↦
+    (SyntacticEnvironment.isLocalContext_localContext I o.1 C).satisfied_iff_transparent _
 
 end Formula
 
