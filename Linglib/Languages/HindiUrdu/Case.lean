@@ -34,6 +34,9 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   comparative value each is named for.
 * `HindiUrdu.Noun`, `HindiUrdu.nouns`: Spencer's two nouns with a vocative, by the form of each
   case in each number.
+* `HindiUrdu.Nominal`: a nominal in one number, by its direct and oblique forms and the forms
+  listed for it with a postposition.
+* `HindiUrdu.Nominal.marked`: the forms of a nominal with a postposition.
 * `HindiUrdu.alignment`: the alignment of case marking by aspect.
 * `HindiUrdu.coreMarker`: the postposition on each argument, by aspect and by whether the object
   is one that takes *ko*.
@@ -44,6 +47,8 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   the vocative *laRko* against the oblique *laRkõ*.
 * `HindiUrdu.singular_oblique_eq_vocative`: the singular has one form for the oblique and the
   vocative.
+* `HindiUrdu.Nominal.words_acc`: a nominal has one word for the accusative and the dative, since
+  *ko* marks both.
 * `HindiUrdu.argument_mem_functions_iff`: the arguments a postposition marks are those it is found
   on.
 
@@ -137,6 +142,56 @@ theorem singular_oblique_eq_vocative : ∀ n ∈ nouns, n.singular .oblique = n.
 
 theorem singular_larkii_eq (c : Case) : larkii.singular c = "laRkii" := by
   cases c <;> rfl
+
+/-! ### Nominals with a postposition -/
+
+/-- A nominal in one number. A postposition follows its oblique form, except where forms are listed
+for the two together, which block the rule. A noun lists none, and `HindiUrdu.Pronouns` has the
+nominals that list some. -/
+structure Nominal where
+  /-- The direct form. -/
+  direct : String
+  /-- The oblique form. -/
+  oblique : String
+  /-- The forms listed for the nominal with a postposition. -/
+  listed : List (Adposition × Finset (List Morphology.Morph)) := []
+
+namespace Nominal
+
+/-- The nominal of a noun in one number, which lists no forms. -/
+def ofForms (forms : Case → String) : Nominal :=
+  { direct := forms .direct, oblique := forms .oblique }
+
+variable (n : Nominal) (p : Adposition)
+
+/-- The regular form of a nominal with a postposition, the oblique and then the postposition. -/
+def phrase : List Morphology.Morph := .free n.oblique :: p.morphs
+
+/-- The forms of a nominal with a postposition: those listed for the two, and the regular form
+where none is. -/
+def marked : Finset (List Morphology.Morph) := (n.listed.lookup p).getD {n.phrase p}
+
+/-- A noun is regular with every postposition. -/
+theorem marked_ofForms (forms : Case → String) :
+    (ofForms forms).marked p = {(ofForms forms).phrase p} :=
+  rfl
+
+/-- The words that realize each comparative case value on their own: the direct form the
+nominative, the oblique form the oblique, and a word that stands for the nominal together with a
+postposition the values the postposition covers. -/
+def words : _root_.Case → Finset String
+  | .nom => {n.direct}
+  | .obl => {n.oblique}
+  | c => (Adpositions.inventory.filter (c ∈ ·.cases)).toFinset.biUnion fun p ↦
+      ((n.marked p).filter (·.length = 1)).image Morphology.Morph.surface
+
+/-- A nominal has one word for the accusative and the dative, since *ko* marks both. -/
+theorem words_acc : n.words .acc = n.words .dat := by
+  have h : Adpositions.inventory.filter (.acc ∈ ·.cases) =
+      Adpositions.inventory.filter (.dat ∈ ·.cases) := by decide +kernel
+  simp only [words, h]
+
+end Nominal
 
 /-! ### Alignment -/
 

@@ -33,6 +33,7 @@ p. 54).
 * `Adposition.Takes`, `IsIntransitive`, `IsTransitive`, `IsParticle`: valence.
 * `Adposition.IsSimple`, `form`: the exponent.
 * `Adposition.IsSpatial`: an adposition marking a spatial value.
+* `Adposition.cases`: the case values whose functions an adposition marks.
 
 ## Main results
 
@@ -188,5 +189,14 @@ theorem isParticle_iff : a.IsParticle ↔ ¬ a.IsTransitive := by
 def IsSpatial : Prop := ∃ f ∈ a.functions, f.kind = .spatial
 
 instance : Decidable a.IsSpatial := inferInstanceAs (Decidable (∃ f ∈ a.functions, _))
+
+/-- The case values an adposition covers, those named for functions that it marks: the accusative
+and the dative for one that marks objects and recipients. -/
+def cases : Finset Case :=
+  Finset.univ.filter fun c ↦ c.functions.Nonempty ∧ c.functions ⊆ a.functions
+
+@[simp] theorem mem_cases {c : Case} :
+    c ∈ a.cases ↔ c.functions.Nonempty ∧ c.functions ⊆ a.functions := by
+  simp [cases]
 
 end Adposition

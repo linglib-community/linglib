@@ -18,6 +18,7 @@ the masculine singular direct, *-e* elsewhere in the masculine and *-ii* in the 
 
 ## Main definitions
 
+* `HindiUrdu.Agreement.declined`: the declined modifier on a stem.
 * `HindiUrdu.Agreement.adjective`, `HindiUrdu.Agreement.genitive`: the two targets.
 
 ## Main results
@@ -75,18 +76,20 @@ def ending (g : Gender.Value) (n : numberSystem) (c : HindiUrdu.Case) : String :
   | .masculine =>
     Number.elim numberSystem (n := n) (match c with | .direct => "aa" | _ => "e") "e"
 
-/-- The declined adjective *acchaa* 'good' inflects for gender, number and case. -/
-def adjective : Target Value String where
+/-- The declined modifier on `stem`, which inflects for gender, number and case. -/
+def declined (stem : String) : Target Value String where
   positions := {.attributive}
-  form x := "acch" ++ ending (x .gender) (x .number) (x .case)
+  form x := stem ++ ending (x .gender) (x .number) (x .case)
   inflection := {.gender, .number, .case}
+  mem_inflection := by
+    simp only [ne_eq, String.append_right_inj]
+    decide
 
-/-- The genitive postposition *kaa*, *ke*, *kii* inflects for gender, number and case
-([mohanan-1994] p. 63). -/
-def genitive : Target Value String where
-  positions := {.attributive}
-  form x := "k" ++ ending (x .gender) (x .number) (x .case)
-  inflection := {.gender, .number, .case}
+/-- The declined adjective *acchaa* 'good'. -/
+def adjective : Target Value String := declined "acch"
+
+/-- The genitive postposition *kaa*, *ke*, *kii* ([mohanan-1994] p. 63). -/
+def genitive : Target Value String := declined "k"
 
 /-- The entry `HindiUrdu.Adpositions.kaa` is the genitive in the masculine singular direct. -/
 theorem genitive_form_direct : ∀ x : Cell, x .gender = .masculine →
