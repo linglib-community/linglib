@@ -210,7 +210,8 @@ def Verb.tenseForm (v : Verbs.Verb) (c : _root_.Agreement.Cell Value) (f : Tense
   ((periphrasis c).realize (.lexical v) f).map fun x ↦ x.1 :: x.2.reverse
 
 /-- The tense forms are exactly the forms that English realizes. -/
-theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : _root_.Agreement.Cell Value) (f : Tense.Form) :
+theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : _root_.Agreement.Cell Value)
+    (f : Tense.Form) :
     (v.tenseForm c f).isSome ↔ f ∈ tenseForms := by
   constructor
   · obtain ⟨t, ns⟩ := f
