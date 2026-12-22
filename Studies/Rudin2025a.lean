@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 public import Linglib.Semantics.Dynamic.OrderedInformationState
 public import Linglib.Semantics.Dynamic.DomainSemantics
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic

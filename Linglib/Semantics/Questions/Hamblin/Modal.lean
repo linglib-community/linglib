@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Questions.Hamblin.StrongestAnswer
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 
 /-!
 # Knowing the answer and questions under necessity

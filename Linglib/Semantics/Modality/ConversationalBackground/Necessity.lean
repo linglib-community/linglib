@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Core.Order.Filter.AtBotOn
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 
 /-!
 # Necessity and possibility relative to conversational backgrounds

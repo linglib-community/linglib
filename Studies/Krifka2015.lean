@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 public import Linglib.Discourse.Commitment.Space.Basic
 public import Linglib.Discourse.Table.Basic
 

@@ -5,7 +5,7 @@ public import Linglib.Semantics.Reference.Rigidity
 public import Mathlib.Order.PropInstances
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Tactic.Common
-public import Linglib.Logic.Modal.Extensional
+public import Linglib.Logic.Extensional
 
 /-!
 # Modifiers of intensional properties

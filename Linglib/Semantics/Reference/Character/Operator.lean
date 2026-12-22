@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Modal.Extensional
+public import Linglib.Logic.Extensional
 public import Linglib.Semantics.Reference.Character
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Opposite
@@ -70,7 +70,7 @@ it commutes with this shift.
 ## Implementation notes
 
 An intensional operator on characters is an extensional operator on functions of the context, in
-the sense of `Logic/Modal/Extensional.lean`, and the definition is stated with that predicate.
+the sense of `Logic/Extensional.lean`, and the definition is stated with that predicate.
 
 A one-dimensional operator is defined by a condition on pairs of contexts and not by the
 existence of a function from contents to contents. The two agree when there is a context. With

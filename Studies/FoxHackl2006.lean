@@ -8,7 +8,7 @@ public import Linglib.Semantics.Questions.Hamblin.StrongestAnswer
 public import Linglib.Semantics.Questions.Inquisitive.Answerhood
 public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 public import Linglib.Semantics.Degree.Comparison
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 
 /-!
 # Fox and Hackl (2006): The Universal Density of Measurement

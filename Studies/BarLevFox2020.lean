@@ -4,7 +4,7 @@ public import Linglib.Semantics.Exhaustification.Cover
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Focus.Particles
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 public import Linglib.Data.Examples.BarLevFox2020
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma

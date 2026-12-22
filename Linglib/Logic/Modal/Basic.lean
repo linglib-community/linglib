@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Basic.Rel
-public import Mathlib.Data.Fintype.Basic
+public import Linglib.Logic.Modal.Defs
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Logic.Relation
@@ -10,19 +9,14 @@ public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.Hom.Set
 
 /-!
-# Necessity and possibility along a relation
+# The algebra of necessity and possibility
 
-In Kripke semantics a proposition is *necessary* at a world when it is true at every world
-accessible from it, and *possible* when it is true at some; the accessibility relation fixes the
-kind of modality. This file defines the two operators along a relation `R`, on propositions
-`W → Prop`: `□[R] p w` says that `p` holds at every `v` with `w ~[R] v`, and `◇[R] p w` that it
-holds at some. Possibility is left adjoint to necessity along the converse relation, so necessity
-preserves meets and possibility joins, and both compose as relations do.
+Necessity and possibility along a relation are mathlib's core and preimage of the relation, read
+on propositions. Possibility is left adjoint to necessity along the converse relation, so
+necessity preserves meets and possibility joins, and both compose as relations do.
 
 ## Main definitions
 
-* `ModalLogic.Box`, `ModalLogic.Diamond`: necessity and possibility along a relation, with
-  notation `□[R]` and `◇[R]`.
 * `ModalLogic.boxsInfHom`, `ModalLogic.diamondsSupHom`: necessity along a relation as a map
   preserving arbitrary meets, and possibility as a map preserving arbitrary joins.
 * `ModalLogic.diamondOrderEmbedding`, `ModalLogic.boxOrderEmbedding`: the operators as order
@@ -46,17 +40,14 @@ preserves meets and possibility joins, and both compose as relations do.
 
 ## Implementation notes
 
-Necessity and possibility are operators on propositions `W → Prop` along a relation
-`R : SetRel W' W`, which may relate two types. They are mathlib's `SetRel.core` and
-`SetRel.preimage` conjugated by `Set.memOrderIso`, the isomorphism between sets and predicates.
-The adjunction is `SetRel.image_core_gc` carried across it, and the composition and
-identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and `SetRel.core_id`; propositions
-stated as sets use mathlib's lemmas directly. The axioms of
-modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`.
+The operators are `SetRel.core` and `SetRel.preimage` conjugated by `Set.memOrderIso`, the
+isomorphism between sets and predicates. The adjunction is `SetRel.image_core_gc` carried across
+it, and the composition and identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and
+`SetRel.core_id`; propositions stated as sets use mathlib's lemmas directly. The axioms of modal
+logic and the frame conditions they define are in `Logic/Modal/Definability.lean`.
 
 ## References
 
-* [kripke-1963]
 * [kratzer-1981]
 * [hintikka-1962]
 * [prior-1967]
@@ -68,31 +59,11 @@ namespace ModalLogic
 
 open SetRel
 
-/-! ### Box and diamond -/
+/-! ### Elementary laws -/
 
 section Operators
 
-variable {W W' : Type*} (R : SetRel W' W) (p : W → Prop) (w : W')
-
-/-- `p` is necessary at `w` along `R` when it holds at every world `w` accesses. -/
-def Box : Prop := ∀ v, w ~[R] v → p v
-
-/-- `p` is possible at `w` along `R` when it holds at some world `w` accesses. -/
-def Diamond : Prop := ∃ v, w ~[R] v ∧ p v
-
-@[inherit_doc] scoped notation:max "□[" R "]" => Box R
-@[inherit_doc] scoped notation:max "◇[" R "]" => Diamond R
-
-variable {R p w}
-
-theorem box_iff : □[R] p w ↔ ∀ v, w ~[R] v → p v := .rfl
-
-theorem diamond_iff : ◇[R] p w ↔ ∃ v, w ~[R] v ∧ p v := .rfl
-
-theorem box_iff_mem_core : □[R] p w ↔ w ∈ R.core {v | p v} := .rfl
-
-theorem diamond_iff_mem_preimage : ◇[R] p w ↔ w ∈ R.preimage {v | p v} :=
-  exists_congr fun _ ↦ and_comm
+variable {W W' : Type*} {R : SetRel W' W} {p : W → Prop} {w : W'}
 
 variable (R) in
 /-- Necessity along `R` is the core of `R`, read on predicates. -/
@@ -103,19 +74,12 @@ variable (R) in
 theorem diamond_eq_preimage : ◇[R] = Set.memOrderIso ∘ R.preimage ∘ Set.memOrderIso.symm :=
   funext fun _ ↦ funext fun _ ↦ propext diamond_iff_mem_preimage
 
-@[simp] theorem not_box : ¬ □[R] p w ↔ ◇[R] (fun v ↦ ¬ p v) w := by
-  simp [Box, Diamond]
-
-@[simp] theorem not_diamond : ¬ ◇[R] p w ↔ □[R] (fun v ↦ ¬ p v) w := by
-  simp [Box, Diamond, not_and]
-
 variable (R p) in
 /-- Possibility is the dual of necessity. -/
 theorem compl_box_compl : (□[R] pᶜ)ᶜ = ◇[R] p := by
   funext w
   simp [not_box]
 
-variable (R) in
 theorem box_iUnion {ι : Sort*} (R : ι → SetRel W' W) : □[⋃ i, R i] p w ↔ ∀ i, □[R i] p w := by
   simp only [Box, Set.mem_iUnion, forall_exists_index]
   exact forall_comm
@@ -168,16 +132,6 @@ background ([kratzer-1981]). -/
 @[gcongr]
 theorem box_le_box_left {S : SetRel W' W} (h : R ⊆ S) (p : W → Prop) : □[S] p ≤ □[R] p :=
   fun _ hb v hv ↦ hb v (h hv)
-
-/-! ### Decidability over finite worlds -/
-
-instance {W W' : Type*} [Fintype W] (R : SetRel W' W) (p : W → Prop) (w : W')
-    [∀ v, Decidable (w ~[R] v)] [DecidablePred p] : Decidable (□[R] p w) :=
-  inferInstanceAs (Decidable (∀ v, w ~[R] v → p v))
-
-instance {W W' : Type*} [Fintype W] (R : SetRel W' W) (p : W → Prop) (w : W')
-    [∀ v, Decidable (w ~[R] v)] [DecidablePred p] : Decidable (◇[R] p w) :=
-  inferInstanceAs (Decidable (∃ v, w ~[R] v ∧ p v))
 
 end Operators
 
