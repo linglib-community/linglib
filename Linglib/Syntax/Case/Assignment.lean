@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.List.Pairwise
-public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Alignment.Role
 public import Linglib.Syntax.Feature.Slot
 public import Mathlib.Data.Fintype.Basic
@@ -106,14 +105,14 @@ inductive Mechanism
 dependent rule before the elsewhere case. -/
 instance : LinearOrder Mechanism := LinearOrder.lift' (·.ctorIdx) (by decide)
 
-variable {ι : Type*}
+variable {ι κ : Type*}
 
 /-- The slots of nominals entering a domain, `case` giving each the slot of its case: valued by a
 lexical head, absent for a nominal that bears no case, and unvalued otherwise. -/
-def lexical (case : ι → FeatureSlot Case) (x : ι) : FeatureSlot (Case × Mechanism) :=
+def lexical (case : ι → FeatureSlot κ) (x : ι) : FeatureSlot (κ × Mechanism) :=
   (case x).map (·, .lexical)
 
-@[simp] theorem value?_lexical (case : ι → FeatureSlot Case) (x : ι) :
+@[simp] theorem value?_lexical (case : ι → FeatureSlot κ) (x : ι) :
     (lexical case x).value? = (case x).value?.map (·, .lexical) :=
   FeatureSlot.value?_map _ _
 
@@ -285,6 +284,17 @@ theorem pass_const_pass (r : CaseRule κ) (o : Option κ) (D : Finset ι) (s : �
     by_cases hD : x ∈ D
     · rw [pass_of_ne_unvalued (by rw [hx]; exact fun e ↦ h ⟨hD, e⟩), hx]
     · rw [pass_of_notMem hD, hx]
+
+/-- A pass reads the relation only on the nominals of its domain. -/
+theorem pass_congr {lt' : ι → ι → Prop} [DecidableRel lt']
+    (h : ∀ x ∈ D, ∀ y ∈ D, (lt x y ↔ lt' x y)) : r.pass lt D s = r.pass lt' D s := by
+  funext x
+  by_cases hx : x ∈ D ∧ s x = .unvalued
+  · rw [pass_of_mem hx.1 hx.2, pass_of_mem hx.1 hx.2,
+      filter_congr fun y hy ↦ h y (mem_caseless.1 hy).1 x hx.1,
+      filter_congr fun y hy ↦ h x hx.1 y (mem_caseless.1 hy).1]
+  · rw [show r.pass lt D s x = s x from ite_eq_right hx,
+      show r.pass lt' D s x = s x from ite_eq_right hx]
 
 /-- A pass commutes with renaming the values. -/
 theorem map_pass {κ' : Type*} (g : κ → κ') (r : CaseRule κ) (D : Finset ι)

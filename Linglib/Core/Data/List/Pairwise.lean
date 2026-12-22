@@ -22,6 +22,7 @@ number of members of `l` satisfying `p` that stand before `l[i]` in the relation
   related to an entry are the earlier entries, and those it is related to are the later ones.
 * `List.Pairwise.card_filter_rel_getElem`, `List.Pairwise.card_filter_getElem_rel`: the two counts.
 * `List.Nodup.pairwise_idxOf_lt`: a list without duplicates is ordered by position in it.
+* `List.Nodup.pair_sublist_iff`: two members occur in an order exactly when their positions do.
 -/
 
 public section
@@ -86,5 +87,15 @@ omit [Std.Asymm R] [DecidableRel R] in
 theorem Nodup.pairwise_idxOf_lt (h : l.Nodup) : l.Pairwise (l.idxOf ⁻¹'o (· < ·)) :=
   pairwise_iff_getElem.2 fun i j hi hj hij ↦ by
     simpa only [Order.Preimage, h.idxOf_getElem] using hij
+
+/-- In a list without duplicates, `x` and `y` occur in this order exactly when `y` is in the list
+and the position of `x` is smaller. -/
+theorem Nodup.pair_sublist_iff {α : Type*} [DecidableEq α] {l : List α} (h : l.Nodup) {x y : α} :
+    [x, y].Sublist l ↔ y ∈ l ∧ l.idxOf x < l.idxOf y := by
+  refine ⟨fun hs ↦ ⟨hs.subset (by simp),
+    pairwise_iff_forall_sublist.1 h.pairwise_idxOf_lt hs⟩, fun ⟨hy, hlt⟩ ↦ ?_⟩
+  have hy' := idxOf_lt_length_iff.2 hy
+  have hp : l.Pairwise fun a b ↦ [a, b].Sublist l := pairwise_iff_forall_sublist.2 id
+  simpa using pairwise_iff_getElem.1 hp _ _ (hlt.trans hy') hy' hlt
 
 end List
