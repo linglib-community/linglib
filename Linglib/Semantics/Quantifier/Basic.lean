@@ -15,6 +15,9 @@ restrictor `A` and a scope `B`, both sets of individuals:
 * `no A B` means that `A ⊆ Bᶜ`, that is, that `A` and `B` are disjoint;
 * `the A B` means that `A` has exactly one member and that member is in `B`.
 
+`Quantifier.ofPart p` is the quantifier of a partial individual `p`, the individual of its value
+and `⊥` where it has none, and `the A = ofPart (iota A)`.
+
 We prove how the four are related by negation, how each depends on the restrictor and on the
 scope, and that each is conservative.
 
@@ -46,6 +49,32 @@ of opposition of `every`, `no`, `some` and *not every* is in `Quantifier/Square.
 namespace Quantifier
 
 variable {α : Type*}
+
+/-- The quantifier of a partial individual holds of the sets its value belongs to, and of no set
+where it has no value. -/
+def ofPart (p : Part α) : Quantifier α := fun B ↦ ∃ x ∈ p, x ∈ B
+
+@[simp] theorem ofPart_some (a : α) : ofPart (Part.some a) = individual a :=
+  funext fun _ ↦ propext ⟨fun ⟨_, hx, hB⟩ ↦ Part.mem_some_iff.1 hx ▸ hB,
+    fun hB ↦ ⟨a, Part.mem_some a, hB⟩⟩
+
+@[simp] theorem ofPart_none : ofPart (Part.none : Part α) = ⊥ :=
+  funext fun _ ↦ propext ⟨fun ⟨x, hx, _⟩ ↦ Part.notMem_none x hx, False.elim⟩
+
+theorem ofPart_le_ofPart {p q : Part α} : ofPart p ≤ ofPart q ↔ p ≤ q :=
+  ⟨fun h x hx ↦ let ⟨_, hy, hxy⟩ := h {x} ⟨x, hx, rfl⟩; hxy ▸ hy,
+    fun h _ ⟨x, hx, hB⟩ ↦ ⟨x, h x hx, hB⟩⟩
+
+theorem ofPart_injective : Function.Injective (ofPart (α := α)) :=
+  fun _ _ h ↦ le_antisymm (ofPart_le_ofPart.1 h.le) (ofPart_le_ofPart.1 h.ge)
+
+/-- `Quantifier.ofPart` as an order embedding: partial individuals, ordered by definedness, embed
+in the quantifiers. -/
+def ofPartOrderEmbedding : Part α ↪o Quantifier α :=
+  ⟨⟨ofPart, ofPart_injective⟩, ofPart_le_ofPart⟩
+
+@[simp] theorem coe_ofPartOrderEmbedding :
+    (ofPartOrderEmbedding : Part α → Quantifier α) = ofPart := rfl
 
 namespace Det
 
@@ -124,16 +153,16 @@ theorem the_iff_exists_mem_iota : the A B ↔ ∃ x ∈ iota A, x ∈ B :=
   exists_congr fun _ ↦ and_congr_left' <|
     Set.ext_iff.symm.trans mem_iota_iff_eq_singleton.symm
 
-/-- If `iota A` is defined and equal to `a`, then `the A` is the quantifier of the individual
-`a` ([partee-1987]). -/
-theorem the_eq_individual {a : α} (h : a ∈ iota A) : the A = individual a :=
-  funext fun _ ↦ propext <| the_iff_exists_mem_iota.trans
-    ⟨fun ⟨_, hx, hB⟩ ↦ Part.mem_unique h hx ▸ hB, fun hB ↦ ⟨a, h, hB⟩⟩
+/-- The definite article is the quantifier of the only member of its restrictor
+([partee-1987]). -/
+theorem the_eq_ofPart_iota (A : Set α) : the A = ofPart (iota A) :=
+  funext fun _ ↦ propext the_iff_exists_mem_iota
 
-/-- If `iota A` is undefined, then `the A` holds of no scope ([partee-1987]). -/
-theorem the_eq_bot (h : ¬ (iota A).Dom) : the A = ⊥ :=
-  funext fun _ ↦ propext <| the_iff_exists_mem_iota.trans
-    ⟨fun ⟨_, hx, _⟩ ↦ h (Part.dom_iff_mem.2 ⟨_, hx⟩), False.elim⟩
+theorem the_eq_individual {a : α} (h : a ∈ iota A) : the A = individual a := by
+  rw [the_eq_ofPart_iota, Part.eq_some_iff.2 h, ofPart_some]
+
+theorem the_eq_bot (h : ¬ (iota A).Dom) : the A = ⊥ := by
+  rw [the_eq_ofPart_iota, Part.eq_none_iff'.2 h, ofPart_none]
 
 theorem the_le_every : the A ≤ every A := fun _ h ↦ (the_iff.1 h).2
 
