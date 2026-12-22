@@ -6,53 +6,81 @@ Authors: Patrick Elliott, Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Part
-public import Linglib.Logic.Trivalent.Powerset
 public import Linglib.Logic.Trivalent.Quantifier
 public import Linglib.Logic.Trivalent.Supervaluation
-public import Mathlib.Order.Interval.Basic
 public import Linglib.Semantics.Quantifier.Defs
+public import Linglib.Semantics.Reference.Iota
+public import Mathlib.Order.Interval.Basic
 
 /-!
 # Peters-Kleene deployment
 
-George's Peters-Kleene deployment applies a classical function to three-valued arguments one at a
-time, from left to right. An argument is replaced by each member of its repair set, and the
-application goes through only if every repair leaves the same function of the remaining arguments.
-Its one primitive is [reduction by a set](##Trivalent.pkReduce), which may have no value, and on a
-last argument reduction [is supervaluation](##Trivalent.ofPart_pkReduce).
-Deploying the classical connectives gives [the Middle Kleene tables of
-Peters](##Trivalent.Connectives.middleKleene_eq_deploy), also called the Kleene-Peters tables. The
-repairs of a trivalent predicate are [an interval of sets](##Trivalent.interval), got by
-[reading each instance at a standard of its own](##Trivalent.coe_interval_eq_range), and
-deploying `∀` gives [the Strong Kleene universal](##Trivalent.deployQuantifier_eq_forallStrong).
-A deployed quantifier that lives on a set
-[takes its classical value](##Trivalent.deployQuantifier_of_dependsOn) at a predicate defined
-throughout the set.
+A classical function can be applied to an argument whose classical value is only partly known. The
+repairs of the argument are the classical values it might have: a false truth value has one, the
+false proposition, an undefined one has two, and the repairs of a three-valued predicate are the
+sets between its positive extension and the complement of its negative extension. The reduction of
+a function `f` by a set `X` of repairs, which George writes `f///X`, is the only value `f` takes on
+`X`, the definite description `iota (f '' X)`, and it is missing when `f` takes two.
+
+George's Peters-Kleene deployment reduces a function by the repairs of its arguments one at a time,
+from left to right. Reducing a property gives its supervaluation, so on one argument deployment is
+supervaluation over the repairs. A function of two arguments is first reduced by the repairs of the
+first. This compares functions of the second argument, so it fails if the first matters for any
+second argument at all, whatever the second argument in fact is. Deployment therefore has at most
+the information of the supervaluation over pairs of repairs, which takes the arguments together, and
+has its value where the first argument does not matter.
+
+The deployed connectives have the Middle Kleene tables of Peters, also called the Kleene-Peters
+tables, and the deployed universal and existential quantifiers are the Strong Kleene ones. A
+deployed quantifier that lives on a set reads its argument on that set alone, so a restrictor
+filters the gaps of the scope.
+
+## Main definitions
+
+* `Trivalent.repairSet`: the repairs of a truth value.
+* `Trivalent.interval`: the repairs of a trivalent predicate, an interval of sets.
+* `Trivalent.deploy`: the deployment of a function of two arguments at the repairs of each.
+* `Trivalent.deployQuantifier`, `Trivalent.deployDeterminer`: the deployment of a quantifier and of
+  a determiner at trivalent predicates.
+
+## Main results
+
+* `Trivalent.ofPart_iota_image`: the reduction of a property is its supervaluation.
+* `Trivalent.deploy_kLE_supervaluationOn_prod`, `Trivalent.deploy_eq_supervaluationOn_prod`:
+  taking the arguments one at a time gives at most the information of taking them together, and
+  the same where the first does not matter.
+* `Trivalent.Connectives.middleKleene_eq_deploy`: the Middle Kleene connectives are the deployed
+  classical ones.
+* `Trivalent.deployQuantifier_of_monotone`: a monotone quantifier is deployed on the two ends of
+  its argument's interval.
+* `Trivalent.dependsOn_deployQuantifier`: a quantifier that lives on a set is deployed on what its
+  argument does there.
 
 ## Implementation notes
 
 The repair set of a value is the set of its readings at the two standards of
-`Trivalent.Designation`, so a repair is a `Prop`, and a classical function is one on `Prop`:
-`deploy₂ And` is the deployment of conjunction. `Set U → Prop` is `Quantifier U` by definition, so
-quantifiers and determiners deploy as they are. A failed reduction is `Part.none`, where George has
-a constant function to the failure value, and `Trivalent.ofPart` sends it to `undefined`.
+`Trivalent.Designation`, so a repair is a `Prop`, and a classical function is one on `Prop`.
+`Set U → Prop` is `Quantifier U` by definition, so quantifiers and determiners deploy as they are.
+A failed reduction is `Part.none`, where George has a constant function to the failure value.
 
-Deployment is noncomputable, so its tables are proved by cases and not by `decide`, and it is stated
-for one and two arguments. George's definitions are `n`-ary, but his results about truth functions
-and determiners are unary and binary.
+`Trivalent.deploy` takes the repairs of its arguments and not the arguments, so that truth functions
+and determiners are deployed by one definition: George defines deployment for any kind of argument
+that has repairs. His definitions are `n`-ary, but his results are about functions of one and two
+arguments. Deployment is noncomputable, so its tables are proved by cases and not by `decide`.
 
 ## References
 
 * [george-2014]
 * [peters-1979]
 * [kleene-1952]
-* [schlenker-2008a]
 * [van-eijck-1996]
 -/
 
 @[expose] public section
 
 namespace Trivalent
+
+open Bilattice
 
 /-! ### Repair sets of truth values
 
@@ -79,6 +107,12 @@ theorem mem_repairSet_iff {a : Trivalent} {P : Prop} :
       have : a ≠ .true := fun e ↦ hP (h₁ e)
       cases a <;> first | decide | exact absurd rfl this
 
+/-- The repairs of a truth value are the classical values with at least its information. -/
+theorem mem_repairSet_iff_kLE {a : Trivalent} {P : Prop} [Decidable P] :
+    P ∈ a.repairSet ↔ a ≤ₖ ofProp P := by
+  rw [mem_repairSet_iff, kLE_iff_eq_true_imp_eq_false_imp, ofProp_eq_true_iff, ofProp_eq_false_iff]
+  exact and_congr_right fun _ ↦ ⟨fun h hf hP ↦ h hP hf, fun h hP hf ↦ h hf hP⟩
+
 theorem repairSet_nonempty (a : Trivalent) : a.repairSet.Nonempty :=
   Set.range_nonempty _
 
@@ -94,200 +128,162 @@ theorem repairSet_nonempty (a : Trivalent) : a.repairSet.Nonempty :=
 @[simp] theorem repairSet_undefined : repairSet .undefined = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ mem_repairSet_iff.2 ⟨by simp, by simp⟩
 
-/-- A classical value is a repair of a truth value exactly when it is one of the classical values
-the truth value leaves open. -/
-theorem coe_mem_repairSet_iff {a : Trivalent} {b : Bool} :
-    (b : Prop) ∈ a.repairSet ↔ b ∈ toFinset a := by
-  rw [mem_repairSet_iff]
-  cases a <;> cases b <;> simp
+/-- A truth value is the supervaluation of its repairs. -/
+@[simp] theorem supervaluationOn_repairSet_id (a : Trivalent) :
+    supervaluationOn a.repairSet id = a := by
+  cases a
+  · simp [supervaluationOn_eq_false_iff]
+  · exact supervaluationOn_eq_undefined_iff.2 ⟨⟨True, by simp⟩, False, by simp⟩
+  · simp [supervaluationOn_eq_true_iff]
 
+/-- Negation is deployed as the Kleene negation. -/
+@[simp] theorem supervaluationOn_repairSet_not (a : Trivalent) :
+    supervaluationOn a.repairSet Not = aᶜ :=
+  (supervaluationOn_not a.repairSet_nonempty (P := id)).trans <| by
+    rw [supervaluationOn_repairSet_id]
 
-/-! ### Reduction by a set
+/-! ### Deployment
 
-Reducing a function by a set of arguments asks whether the argument matters: the reduction is the
-value the function takes at every member of the set, and it has no value if the function takes
-two. -/
+The reduction of a function `f` by a set `X` is `iota (f '' X)`, the only value of `f` on `X`. -/
 
-section Reduce
+section Deploy
 
-variable {α γ : Type*} {f : α → γ} {X : Set α} {g : γ}
-
-/-- The **reduction** of a function by a set is the value the function takes throughout the set, if
-the set is nonempty and there is one such value, and has no value otherwise (Definition 13 of
-[george-2014]). For a curried function this reduces the first argument. -/
-noncomputable def pkReduce (f : α → γ) (X : Set α) : Part γ where
-  Dom := ∃ g, X.Nonempty ∧ ∀ a ∈ X, f a = g
-  get h := h.choose
-
-theorem mem_pkReduce : g ∈ pkReduce f X ↔ X.Nonempty ∧ ∀ a ∈ X, f a = g := by
-  constructor
-  · rintro ⟨h, rfl⟩
-    exact h.choose_spec
-  · intro h
-    obtain ⟨a, ha⟩ := h.1
-    have hex : ∃ g, X.Nonempty ∧ ∀ a ∈ X, f a = g := ⟨g, h⟩
-    exact ⟨hex, (hex.choose_spec.2 a ha).symm.trans (h.2 a ha)⟩
-
-theorem pkReduce_of_forall (hX : X.Nonempty) (h : ∀ a ∈ X, f a = g) :
-    pkReduce f X = Part.some g :=
-  Part.eq_some_iff.2 (mem_pkReduce.2 ⟨hX, h⟩)
-
-@[simp] theorem pkReduce_singleton (a : α) : pkReduce f {a} = Part.some (f a) :=
-  pkReduce_of_forall ⟨a, rfl⟩ (by simp)
-
-theorem pkReduce_eq_none {a b : α} (ha : a ∈ X) (hb : b ∈ X) (h : f a ≠ f b) :
-    pkReduce f X = Part.none :=
-  Part.eq_none_iff.2 fun _ hg ↦
-    h (((mem_pkReduce.1 hg).2 a ha).trans ((mem_pkReduce.1 hg).2 b hb).symm)
+variable {α β : Type*} {g : α → β → Prop} {X X' : Set α} {Y Y' : Set β} {a b : α}
 
 /-- The reduction of a property by a nonempty set, read as a truth value, is the supervaluation of
 the property over the set. -/
-theorem ofPart_pkReduce (P : α → Prop) (hX : X.Nonempty) :
-    ofPart (pkReduce P X) = supervaluationOn X P := by
+theorem ofPart_iota_image (P : α → Prop) (hX : X.Nonempty) :
+    ofPart (iota (P '' X)) = supervaluationOn X P := by
+  classical
+  have h (x : Trivalent) : x ≤ₖ ofPart (iota (P '' X)) ↔ x ≤ₖ supervaluationOn X P := by
+    rw [← toPart_le_toPart, toPart_ofPart, le_iota_iff (hX.image P), Set.forall_mem_image,
+      kLE_supervaluationOn_iff hX]
+    refine forall₂_congr fun a _ ↦ ?_
+    rw [← toPart_le_toPart, ← ofPart_some, toPart_ofPart]
+  exact kLE_antisymm ((h _).1 (kLE_refl _)) ((h _).2 (kLE_refl _))
+
+/-- The **deployment** of a function of two arguments reduces it by the repairs of the first
+argument, and supervaluates the property of the second argument that is left over the repairs of the
+second. It is undefined if the repairs of the first argument leave different properties
+(Definition 15 of [george-2014], for two arguments). -/
+noncomputable def deploy (g : α → β → Prop) (X : Set α) (Y : Set β) : Trivalent :=
+  bindPart (iota (g '' X)) (supervaluationOn Y)
+
+theorem deploy_eq_supervaluationOn (ha : a ∈ X) (h : ∀ x ∈ X, g x = g a) :
+    deploy g X Y = supervaluationOn Y (g a) :=
+  bindPart_of_mem ((apply_mem_iota_image ha).2 h) _
+
+theorem deploy_eq_undefined_of_ne (ha : a ∈ X) (hb : b ∈ X) (h : g a ≠ g b) :
+    deploy g X Y = .undefined :=
+  bindPart_of_not_dom (fun hd ↦ h ((iota_image_dom.1 hd).2 a ha b hb)) _
+
+@[simp] theorem deploy_singleton_left (g : α → β → Prop) (a : α) (Y : Set β) :
+    deploy g {a} Y = supervaluationOn Y (g a) :=
+  deploy_eq_supervaluationOn rfl (by simp)
+
+theorem deploy_ne_undefined_iff (ha : a ∈ X) : deploy g X Y ≠ .undefined ↔
+    (∀ x ∈ X, g x = g a) ∧ supervaluationOn Y (g a) ≠ .undefined := by
+  by_cases h : ∀ x ∈ X, g x = g a
+  · rw [deploy_eq_supervaluationOn ha h, and_iff_right h]
+  · obtain ⟨x, hx, hne⟩ : ∃ x ∈ X, g x ≠ g a := by push Not at h; exact h
+    simp [deploy_eq_undefined_of_ne hx ha hne, h]
+
+/-- Where the first argument does not matter, taking the arguments one at a time is taking them
+together. -/
+theorem deploy_eq_supervaluationOn_prod (ha : a ∈ X) (h : ∀ x ∈ X, g x = g a) :
+    deploy g X Y = supervaluationOn (X ×ˢ Y) fun p ↦ g p.1 p.2 := by
+  rw [deploy_eq_supervaluationOn ha h]
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp only [ofPart_eq_true_iff, mem_pkReduce, supervaluationOn_eq_true_iff]
-    exact ⟨fun ⟨r, ⟨_, h⟩, hr⟩ a ha ↦ (h a ha).symm ▸ hr,
-      fun h ↦ ⟨True, ⟨hX, fun a ha ↦ eq_true (h a ha)⟩, trivial⟩⟩
-  · simp only [ofPart_eq_false_iff, mem_pkReduce, supervaluationOn_eq_false_iff]
-    exact ⟨fun ⟨r, ⟨_, h⟩, hr⟩ ↦ ⟨hX, fun a ha hP ↦ hr ((h a ha) ▸ hP)⟩,
-      fun ⟨_, h⟩ ↦ ⟨False, ⟨hX, fun a ha ↦ eq_false (h a ha)⟩, id⟩⟩
+  · simp only [supervaluationOn_eq_true_iff, Set.forall_prod_set]
+    exact ⟨fun hY x hx y hy ↦ h x hx ▸ hY y hy, fun hY ↦ hY a ha⟩
+  · simp only [supervaluationOn_eq_false_iff, Set.forall_prod_set, Set.prod_nonempty_iff]
+    exact ⟨fun ⟨hn, hY⟩ ↦ ⟨⟨⟨a, ha⟩, hn⟩, fun x hx y hy ↦ h x hx ▸ hY y hy⟩,
+      fun ⟨hn, hY⟩ ↦ ⟨hn.2, hY a ha⟩⟩
 
-end Reduce
+/-- Taking the arguments one at a time gives at most the information of taking them together. -/
+theorem deploy_kLE_supervaluationOn_prod (g : α → β → Prop) (hX : X.Nonempty) (Y : Set β) :
+    deploy g X Y ≤ₖ supervaluationOn (X ×ˢ Y) fun p ↦ g p.1 p.2 := by
+  obtain ⟨a, ha⟩ := hX
+  by_cases h : ∀ x ∈ X, g x = g a
+  · rw [deploy_eq_supervaluationOn_prod ha h]
+  · obtain ⟨x, hx, hne⟩ : ∃ x ∈ X, g x ≠ g a := by push Not at h; exact h
+    rw [deploy_eq_undefined_of_ne hx ha hne]
+    exact undefined_kLE _
 
-/-! ### Deploying truth functions
+/-- With more information about the first argument, either deployment is the same function of the
+second argument or it was undefined at every second argument. -/
+theorem deploy_eq_undefined_or_eq_of_subset (h : X' ⊆ X) (hX : X'.Nonempty) :
+    (∀ Y, deploy g X Y = .undefined) ∨ deploy g X' = deploy g X := by
+  obtain ⟨a, ha⟩ := hX
+  by_cases hd : ∀ x ∈ X, g x = g a
+  · exact .inr <| funext fun Y ↦ by
+      rw [deploy_eq_supervaluationOn ha fun x hx ↦ hd x (h hx),
+        deploy_eq_supervaluationOn (h ha) hd]
+  · obtain ⟨x, hx, hne⟩ : ∃ x ∈ X, g x ≠ g a := by push Not at hd; exact hd
+    exact .inl fun Y ↦ deploy_eq_undefined_of_ne hx (h ha) hne
 
-The deployment of a truth function reduces each argument in turn by its repair set. An undefined
-argument makes the result undefined only if the function, with the earlier arguments fixed, still
-depends on it. -/
+theorem deploy_kLE_deploy_right (g : α → β → Prop) (X : Set α) (h : Y' ⊆ Y) (hY : Y'.Nonempty) :
+    deploy g X Y ≤ₖ deploy g X Y' := by
+  by_cases hd : (iota (g '' X)).Dom
+  · obtain ⟨q, hq⟩ := Part.dom_iff_mem.1 hd
+    rw [deploy, deploy, bindPart_of_mem hq, bindPart_of_mem hq]
+    exact supervaluationOn_kLE_supervaluationOn h hY
+  · rw [deploy, bindPart_of_not_dom hd]
+    exact undefined_kLE _
+
+end Deploy
+
+/-! ### Deployed connectives -/
 
 section Connectives
 
-variable {f : Prop → Prop} {g : Prop → Prop → Prop} (x y : Trivalent)
-
-/-- The **deployment** of a unary truth function at a truth value is its reduction by the repair
-set of the value: the function's value if every repair gives the same one, and undefined otherwise
-(Definition 15 of [george-2014]). -/
-noncomputable def deploy₁ (f : Prop → Prop) (x : Trivalent) : Trivalent :=
-  ofPart (pkReduce f x.repairSet)
-
-/-- The **deployment** of a binary truth function reduces the first argument and then the second,
-so it is defined only if every repair of the first argument leaves the same function of the second
-(Definition 15 of [george-2014], for two arguments). -/
-noncomputable def deploy₂ (g : Prop → Prop → Prop) (x y : Trivalent) : Trivalent :=
-  ofPart ((pkReduce g x.repairSet).bind (pkReduce · y.repairSet))
-
-/-- Unary deployment is the supervaluation over the repair set of its argument. -/
-theorem deploy₁_eq_supervaluationOn (f : Prop → Prop) (x : Trivalent) :
-    deploy₁ f x = supervaluationOn x.repairSet f :=
-  ofPart_pkReduce f x.repairSet_nonempty
-
--- Remark 8
-/-- On a two-valued argument, the deployment of a unary truth function is the truth function. -/
-theorem deploy₁_ofProp (f : Prop → Prop) (P : Prop) [Decidable P] [Decidable (f P)] :
-    deploy₁ f (ofProp P) = ofProp (f P) := by
-  simp [deploy₁]
-
-/-- With a two-valued first argument, the deployment of a binary truth function is the deployment
-of the unary function got by fixing that argument. -/
-theorem deploy₂_ofProp_left (g : Prop → Prop → Prop) (P : Prop) [Decidable P] :
-    deploy₂ g (ofProp P) y = deploy₁ (g P) y := by
-  simp [deploy₂, deploy₁, Part.bind_some]
-
--- Remark 8
-/-- On two-valued arguments, the deployment of a binary truth function is the truth function. -/
-theorem deploy₂_ofProp (g : Prop → Prop → Prop) (P Q : Prop) [Decidable P] [Decidable Q]
-    [Decidable (g P Q)] : deploy₂ g (ofProp P) (ofProp Q) = ofProp (g P Q) := by
-  rw [deploy₂_ofProp_left, deploy₁_ofProp]
-
-theorem deploy₂_true (g : Prop → Prop → Prop) : deploy₂ g .true y = deploy₁ (g True) y :=
-  deploy₂_ofProp_left y g True
-
-theorem deploy₂_false (g : Prop → Prop → Prop) : deploy₂ g .false y = deploy₁ (g False) y :=
-  deploy₂_ofProp_left y g False
-
-/-- The deployment of a unary truth function that takes different values at true and at false is
-undefined at undefined. -/
-theorem deploy₁_undefined_of_ne (h : f True ≠ f False) : deploy₁ f .undefined = .undefined := by
-  simp [deploy₁, pkReduce_eq_none (Set.mem_univ True) (Set.mem_univ False) h]
-
-theorem deploy₂_undefined_of_ne (h : g True ≠ g False) : deploy₂ g .undefined y = .undefined := by
-  simp [deploy₂, pkReduce_eq_none (Set.mem_univ True) (Set.mem_univ False) h, Part.bind_none]
-
-/-- An undefined first argument is skipped if its position does not matter. -/
-theorem deploy₂_undefined_of_eq (h : g True = g False) :
-    deploy₂ g .undefined y = deploy₁ (g True) y := by
-  have : pkReduce g Set.univ = Part.some (g True) := pkReduce_of_forall ⟨True, trivial⟩ fun P _ ↦ by
-    rcases Classical.propComplete P with rfl | rfl
-    · rfl
-    · exact h.symm
-  simp [deploy₂, deploy₁, this, Part.bind_some]
-
-/-- A binary truth function that ignores its first argument is deployed on its second alone. -/
-theorem deploy₂_of_eq (h : g True = g False) : deploy₂ g x y = deploy₁ (g True) y := by
-  cases x
-  · rw [deploy₂_false, h]
-  · exact deploy₂_undefined_of_eq y h
-  · exact deploy₂_true y g
-
-/-- The deployment of a constant truth function is its constant value, whatever the argument. A
-false first conjunct therefore makes a deployed conjunction false even when the second is
-undefined. -/
-theorem deploy₁_const (P : Prop) [Decidable P] : deploy₁ (fun _ ↦ P) y = ofProp P := by
-  rw [deploy₁, pkReduce_of_forall y.repairSet_nonempty fun _ _ ↦ rfl, ofPart_some]
-
-/-- Deploying the identity is the identity. -/
-theorem deploy₁_id : deploy₁ id y = y := by
-  cases y
-  · simp [deploy₁]
-  · exact deploy₁_undefined_of_ne (by simp)
-  · simp [deploy₁]
+variable (x y : Trivalent)
 
 -- Proposition 3
-@[simp] theorem deploy₁_not : deploy₁ Not = compl := by
-  funext y
-  cases y
-  · simp [deploy₁]
-  · exact deploy₁_undefined_of_ne (by simp)
-  · simp [deploy₁]
-
--- Proposition 3
-@[simp] theorem deploy₂_and : deploy₂ And = meetMiddle := by
-  funext x y
+@[simp] theorem deploy_and : deploy And x.repairSet y.repairSet = meetMiddle x y := by
   cases x
-  · rw [deploy₂_false, show And False = fun _ ↦ False by simp [funext_iff], deploy₁_const]
+  · rw [repairSet_false, deploy_singleton_left,
+      supervaluationOn_eq_false_iff.2 ⟨y.repairSet_nonempty, by simp⟩]
     cases y <;> rfl
-  · rw [deploy₂_undefined_of_ne _ fun h ↦ by simpa using congrFun h True]
+  · rw [deploy_eq_undefined_of_ne (a := True) (b := False) (by simp) (by simp)
+      fun h ↦ by simpa using congrFun h True]
     cases y <;> rfl
-  · rw [deploy₂_true, show And True = id by simp [funext_iff], deploy₁_id]
+  · rw [repairSet_true, deploy_singleton_left, show And True = id by simp [funext_iff],
+      supervaluationOn_repairSet_id]
     cases y <;> rfl
 
 -- Proposition 3
-@[simp] theorem deploy₂_or : deploy₂ Or = joinMiddle := by
-  funext x y
+@[simp] theorem deploy_or : deploy Or x.repairSet y.repairSet = joinMiddle x y := by
   cases x
-  · rw [deploy₂_false, show Or False = id by simp [funext_iff], deploy₁_id]
+  · rw [repairSet_false, deploy_singleton_left, show Or False = id by simp [funext_iff],
+      supervaluationOn_repairSet_id]
     cases y <;> rfl
-  · rw [deploy₂_undefined_of_ne _ fun h ↦ by simpa using congrFun h False]
+  · rw [deploy_eq_undefined_of_ne (a := True) (b := False) (by simp) (by simp)
+      fun h ↦ by simpa using congrFun h False]
     cases y <;> rfl
-  · rw [deploy₂_true, show Or True = fun _ ↦ True by simp [funext_iff], deploy₁_const]
+  · rw [repairSet_true, deploy_singleton_left, supervaluationOn_eq_true_iff.2 (by simp)]
     cases y <;> rfl
 
 -- Proposition 3
-@[simp] theorem deploy₂_imp : deploy₂ (· → ·) = fun x y ↦ joinMiddle xᶜ y := by
-  funext x y
+@[simp] theorem deploy_imp :
+    deploy (· → ·) x.repairSet y.repairSet = joinMiddle xᶜ y := by
   cases x
-  · rw [deploy₂_false, show (False → ·) = fun _ ↦ True by simp, deploy₁_const]
+  · rw [repairSet_false, deploy_singleton_left, supervaluationOn_eq_true_iff.2 (by simp)]
     cases y <;> rfl
-  · rw [deploy₂_undefined_of_ne _ fun h ↦ by simpa using congrFun h False]
+  · rw [deploy_eq_undefined_of_ne (a := True) (b := False) (by simp) (by simp)
+      fun h ↦ by simpa using congrFun h False]
     cases y <;> rfl
-  · rw [deploy₂_true, show (True → ·) = id by simp [funext_iff], deploy₁_id]
+  · rw [repairSet_true, deploy_singleton_left, show (True → ·) = id by simp [funext_iff],
+      supervaluationOn_repairSet_id]
     cases y <;> rfl
 
 /-- The Middle Kleene connectives are the Peters-Kleene deployments of the classical ones
 (Proposition 3 of [george-2014]). -/
 theorem Connectives.middleKleene_eq_deploy :
-    Connectives.middleKleene = ⟨deploy₂ And, deploy₂ Or, deploy₂ (· → ·)⟩ := by
-  rw [deploy₂_and, deploy₂_or, deploy₂_imp]; rfl
+    Connectives.middleKleene =
+      ⟨fun x y ↦ deploy And x.repairSet y.repairSet, fun x y ↦ deploy Or x.repairSet y.repairSet,
+        fun x y ↦ deploy (· → ·) x.repairSet y.repairSet⟩ := by
+  simp only [deploy_and, deploy_or, deploy_imp]; rfl
 
 end Connectives
 
@@ -316,6 +312,9 @@ protected def interval (A : U → Trivalent) : NonemptyInterval (Set U) :=
     (Trivalent.interval A : Set (Set U)) = Set.Icc (posExt A) (negExt A)ᶜ :=
   rfl
 
+theorem posExt_mem_interval (A : U → Trivalent) : posExt A ∈ Trivalent.interval A :=
+  ⟨le_rfl, posExt_subset A⟩
+
 /-- A set is in the interval of a predicate exactly when, at each individual, membership in the set
 is a repair of the predicate's value. -/
 theorem mem_interval_iff_forall_mem_repairSet {A : U → Trivalent} {X : Set U} :
@@ -323,6 +322,12 @@ theorem mem_interval_iff_forall_mem_repairSet {A : U → Trivalent} {X : Set U} 
   simp only [mem_interval, mem_repairSet_iff]
   exact ⟨fun h u ↦ ⟨fun e ↦ h.1 e, fun hu ↦ h.2 hu⟩,
     fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu ↦ (h u).2 hu⟩⟩
+
+open Classical in
+/-- The repairs of a predicate are the two-valued predicates with at least its information. -/
+theorem mem_interval_iff_kLE {A : U → Trivalent} {X : Set U} :
+    X ∈ Trivalent.interval A ↔ A ≤ₖ fun u ↦ ofProp (u ∈ X) :=
+  mem_interval_iff_forall_mem_repairSet.trans <| forall_congr' fun _ ↦ mem_repairSet_iff_kLE
 
 /-- The interval of a predicate is got by reading each instance at a standard of its own. -/
 theorem coe_interval_eq_range (A : U → Trivalent) :
@@ -377,23 +382,17 @@ theorem interval_ofIcc {B C : Set U} (h : B ⊆ C) :
 
 variable {Q : Set U → Prop}
 
-/-- The **deployment** of a quantifier at a trivalent predicate is its reduction by the interval of
-the predicate. -/
+/-- The **deployment** of a quantifier at a trivalent predicate is its supervaluation over the
+interval of the predicate. -/
 noncomputable def deployQuantifier (Q : Set U → Prop) (A : U → Trivalent) : Trivalent :=
-  ofPart (pkReduce Q (Trivalent.interval A))
-
-/-- A deployed quantifier is the supervaluation over the interval of its argument. -/
-theorem deployQuantifier_eq_supervaluationOn (Q : Set U → Prop) (A : U → Trivalent) :
-    deployQuantifier Q A = supervaluationOn (Trivalent.interval A) Q :=
-  ofPart_pkReduce Q (Trivalent.interval A).coe_nonempty
+  supervaluationOn (Trivalent.interval A) Q
 
 /-- A deployed quantifier is the supervaluation over the readings of its instances, each at a
 standard of its own. -/
 theorem deployQuantifier_eq_supervaluationOn_standards (Q : Set U → Prop) (A : U → Trivalent) :
     deployQuantifier Q A =
       supervaluationOn Set.univ fun c : U → Designation ↦ Q {u | (c u).threshold ≤ A u} := by
-  rw [deployQuantifier_eq_supervaluationOn, coe_interval_eq_range, ← Set.image_univ,
-    supervaluationOn_image]
+  rw [deployQuantifier, coe_interval_eq_range, ← Set.image_univ, supervaluationOn_image]
   rfl
 
 /-- The deployment of a monotone quantifier at a predicate is the supervaluation of the quantifier
@@ -416,19 +415,18 @@ theorem deployQuantifier_of_antitone (hQ : Antitone Q) (A : U → Trivalent) :
 /-- At a two-valued predicate, the deployment of a quantifier is the quantifier's value. -/
 @[simp] theorem deployQuantifier_ofProp (Q : Set U → Prop) (R : Set U) [DecidablePred (· ∈ R)]
     [Decidable (Q R)] : deployQuantifier Q (fun u ↦ ofProp (u ∈ R)) = ofProp (Q R) := by
-  simp [deployQuantifier]
+  simp [deployQuantifier, supervaluationOn_singleton]
 
 /-- The deployment of the complement of a quantifier is the negation of its deployment. -/
 @[simp] theorem deployQuantifier_compl (Q : Set U → Prop) (A : U → Trivalent) :
-    deployQuantifier Qᶜ A = (deployQuantifier Q A)ᶜ := by
-  rw [deployQuantifier_eq_supervaluationOn, deployQuantifier_eq_supervaluationOn]
-  exact supervaluationOn_not (Trivalent.interval A).coe_nonempty
+    deployQuantifier Qᶜ A = (deployQuantifier Q A)ᶜ :=
+  supervaluationOn_not (Trivalent.interval A).coe_nonempty
 
 /-- The deployment of the universal quantifier, which holds of the whole domain alone, is the
 Strong Kleene universal (Definition 16 of [george-2014]). -/
 theorem deployQuantifier_eq_forallStrong (A : U → Trivalent) :
     deployQuantifier (· = Set.univ) A = forallStrong A := by
-  rw [deployQuantifier_eq_supervaluationOn, coe_interval]
+  rw [deployQuantifier, coe_interval]
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
   · rw [supervaluationOn_eq_true_iff, forallStrong_eq_true_iff]
     refine ⟨fun h u ↦ ?_, fun h X hX ↦ Set.eq_univ_of_forall fun u ↦ hX.1 (mem_posExt.2 (h u))⟩
@@ -443,7 +441,7 @@ theorem deployQuantifier_eq_forallStrong (A : U → Trivalent) :
 Kleene existential (Definition 17 of [george-2014]). -/
 theorem deployQuantifier_eq_existsStrong (A : U → Trivalent) :
     deployQuantifier Set.Nonempty A = existsStrong A := by
-  rw [deployQuantifier_eq_supervaluationOn, coe_interval]
+  rw [deployQuantifier, coe_interval]
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
   · rw [supervaluationOn_eq_true_iff, existsStrong_eq_true_iff]
     refine ⟨fun h ↦ ?_, fun ⟨u, hu⟩ X hX ↦ ⟨u, hX.1 (mem_posExt.2 hu)⟩⟩
@@ -461,15 +459,14 @@ section DependsOn
 
 open Quantifier
 
-variable {R : Set U} {A A' : U → Trivalent}
+variable {R : Set U} {A : U → Trivalent}
 
 /-- A deployed quantifier is defined exactly when the quantifier has the same value at every set in
 the interval of its argument. -/
 theorem deployQuantifier_ne_undefined_iff :
     deployQuantifier Q A ≠ .undefined ↔
-      ∀ X ∈ Trivalent.interval A, ∀ Y ∈ Trivalent.interval A, (Q X ↔ Q Y) := by
-  rw [deployQuantifier_eq_supervaluationOn, supervaluationOn_ne_undefined_iff]
-  rfl
+      ∀ X ∈ Trivalent.interval A, ∀ Y ∈ Trivalent.interval A, (Q X ↔ Q Y) :=
+  supervaluationOn_ne_undefined_iff
 
 /-- Intersecting the sets in the interval of a predicate with `R` gives the interval between the
 intersections of its ends. -/
@@ -487,69 +484,66 @@ theorem image_inter_interval (R : Set U) (A : U → Trivalent) :
 theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Set.DependsOn Q R)
     (A : U → Trivalent) : deployQuantifier Q A =
       supervaluationOn (Set.Icc (R ∩ posExt A) (R ∩ (negExt A)ᶜ)) Q := by
-  rw [deployQuantifier_eq_supervaluationOn,
+  rw [deployQuantifier,
     supervaluationOn_congr fun X _ ↦ (Iff.of_eq (hQ.apply_inter X)).symm,
     ← image_inter_interval, supervaluationOn_image]
   rfl
 
-/-- A quantifier that lives on `R` is deployed on what its argument does on `R`. -/
-theorem deployQuantifier_congr_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R)
-    (h : Set.EqOn A A' R) : deployQuantifier Q A = deployQuantifier Q A' := by
+/-- If a quantifier lives on `R`, then so does its deployment: it reads its argument on `R`
+alone. -/
+theorem dependsOn_deployQuantifier {Q : Quantifier U} (hQ : Set.DependsOn Q R) :
+    DependsOn (deployQuantifier Q) R := fun A A' h ↦ by
   rw [deployQuantifier_eq_supervaluationOn_inter hQ, deployQuantifier_eq_supervaluationOn_inter hQ]
+  have h' : Set.EqOn A A' R := fun u hu ↦ h u hu
   exact congrArg₂ (fun B C ↦ supervaluationOn (Set.Icc B C) Q)
-    (h.inter_preimage_eq {Trivalent.true}) (h.inter_preimage_eq {Trivalent.false}ᶜ)
+    (h'.inter_preimage_eq {Trivalent.true}) (h'.inter_preimage_eq {Trivalent.false}ᶜ)
 
 open Classical in
 /-- A quantifier that lives on `R`, deployed on a predicate defined throughout `R`, has its
 classical value: the gaps of the argument outside `R` are filtered. -/
 theorem deployQuantifier_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R)
     (h : ∀ u ∈ R, A u ≠ .undefined) : deployQuantifier Q A = ofProp (Q (posExt A)) := by
-  have e : R ∩ (negExt A)ᶜ = R ∩ posExt A := Set.ext fun u ↦ and_congr_right fun hu ↦ by
-    have := h u hu
-    cases hA : A u <;> simp_all
-  rw [deployQuantifier_eq_supervaluationOn_inter hQ, e, Set.Icc_self, supervaluationOn_singleton]
-  exact ofProp_congr (Iff.of_eq (hQ.apply_inter _))
+  rw [← deployQuantifier_ofProp]
+  refine dependsOn_deployQuantifier hQ fun u hu ↦ ?_
+  have := h u hu
+  cases hA : A u <;> simp_all
 
 end DependsOn
 
 /-! ### Deployed determiners -/
 
+section Determiner
+
+variable {D : Set U → Set U → Prop} {B A : U → Trivalent}
+
 /-- The **deployment** of a determiner at a trivalent restrictor and nuclear scope reduces the
 restrictor first and then the nuclear scope. -/
 noncomputable def deployDeterminer (D : Set U → Set U → Prop) (B A : U → Trivalent) : Trivalent :=
-  ofPart ((pkReduce D (Trivalent.interval B)).bind (pkReduce · (Trivalent.interval A)))
+  deploy D (Trivalent.interval B) (Trivalent.interval A)
 
-/-- If every repair of the restrictor makes the same quantifier of the determiner, the deployed
-determiner is that quantifier deployed on the nuclear scope. -/
-theorem deployDeterminer_of_forall {D : Set U → Set U → Prop} {B A : U → Trivalent}
-    (h : ∀ R ∈ Trivalent.interval B, D R = Q) : deployDeterminer D B A = deployQuantifier Q A := by
-  rw [deployDeterminer,
-    pkReduce_of_forall (X := (Trivalent.interval B : Set (Set U)))
-      (Trivalent.interval B).coe_nonempty h,
-    Part.bind_some, deployQuantifier]
-
-/-- Two repairs of the restrictor that the determiner tells apart make it undefined. -/
-theorem deployDeterminer_eq_undefined_of_ne {D : Set U → Set U → Prop} {B A : U → Trivalent}
-    {R S : Set U} (hR : R ∈ Trivalent.interval B) (hS : S ∈ Trivalent.interval B) (h : D R ≠ D S) :
-    deployDeterminer D B A = .undefined := by
-  rw [deployDeterminer, pkReduce_eq_none (X := (Trivalent.interval B : Set (Set U))) hR hS h,
-    Part.bind_none, ofPart_none]
+/-- A deployed determiner is defined exactly when every repair of the restrictor makes the same
+quantifier of the determiner, and that quantifier deployed on the nuclear scope is defined. -/
+theorem deployDeterminer_ne_undefined_iff : deployDeterminer D B A ≠ .undefined ↔
+    (∀ R ∈ Trivalent.interval B, D R = D (posExt B)) ∧
+      deployQuantifier (D (posExt B)) A ≠ .undefined :=
+  deploy_ne_undefined_iff (posExt_mem_interval B)
 
 /-- With a classical restrictor, a deployed determiner is the deployed quantifier it makes of the
 restrictor. -/
 @[simp] theorem deployDeterminer_ofProp_left (D : Set U → Set U → Prop) (R : Set U)
     [DecidablePred (· ∈ R)] (A : U → Trivalent) :
-    deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = deployQuantifier (D R) A :=
-  deployDeterminer_of_forall fun S hS ↦ by
-    rw [interval_ofProp, NonemptyInterval.mem_pure] at hS; rw [hS]
+    deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = deployQuantifier (D R) A := by
+  simp [deployDeterminer, deployQuantifier]
 
 open Classical in
 /-- A conservative determiner with a classical restrictor, deployed on a scope defined throughout
 the restrictor, has its classical value: the restrictor filters the gaps of the scope. -/
 theorem deployDeterminer_of_conservative {D : Quantifier.Det U} (hD : D.Conservative) {R : Set U}
-    {A : U → Trivalent} (h : ∀ u ∈ R, A u ≠ .undefined) :
+    (h : ∀ u ∈ R, A u ≠ .undefined) :
     deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = ofProp (D R (posExt A)) := by
   rw [deployDeterminer_ofProp_left]
   exact deployQuantifier_of_dependsOn (hD.dependsOn R) h
+
+end Determiner
 
 end Trivalent

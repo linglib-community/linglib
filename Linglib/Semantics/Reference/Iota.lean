@@ -105,6 +105,26 @@ theorem iota_dom_iff_nonempty_and_subsingleton : (iota s).Dom ↔ s.Nonempty ∧
 
 end Subsingleton
 
+/-! ### The order of information
+
+Partial individuals are ordered by definedness. The only member of a nonempty set is the most
+informative partial individual that every member extends. -/
+
+section Information
+
+theorem le_iota_iff (hs : s.Nonempty) {p : Part E} : p ≤ iota s ↔ ∀ e ∈ s, p ≤ Part.some e := by
+  obtain ⟨a, ha⟩ := hs
+  refine ⟨fun h e he x hx ↦ Part.mem_some_iff.2 ((mem_iota.1 (h x hx)).2 e he).symm,
+    fun h x hx ↦ ?_⟩
+  have hu : ∀ e ∈ s, e = x := fun e he ↦ (Part.mem_some_iff.1 (h e he x hx)).symm
+  exact mem_iota.2 ⟨hu a ha ▸ ha, hu⟩
+
+/-- `iota s` is the infimum of the members of `s`, as partial individuals. -/
+theorem isGLB_iota (hs : s.Nonempty) : IsGLB (Part.some '' s) (iota s) :=
+  isGLB_iff_le_iff.2 fun _ ↦ (le_iota_iff hs).trans (by simp [mem_lowerBounds])
+
+end Information
+
 /-! ### The only value of a function on a set -/
 
 section Image

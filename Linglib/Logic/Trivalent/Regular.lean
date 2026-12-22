@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Deployment
+public import Linglib.Logic.Trivalent.Powerset
 public import Mathlib.Data.Finset.NAry
 
 /-!
@@ -18,18 +19,24 @@ operation over the classical values its arguments leave open. For a binary Boole
 its strong extension, and for a quantifier it is its deployment. Kleene's strong tables are the
 strong extensions of the classical ones, and his weak tables are regular extensions that say less.
 
-A binary operation is incremental when an undefined first argument is either never tolerated or
-always ignored, whatever the second argument is. The left-to-right deployment of a truth function is
-its greatest incremental regular extension. For the classical connectives these are the tables of
-Peters, which Krahmer calls Middle Kleene. Haug's universal is not regular.
+An operation of two arguments is incremental when a gap in the first argument is either fatal,
+whatever the second argument is, or ignored, whatever the second argument is. This is Fox's
+condition that an undefined value may be ignored only if it can be for every continuation of the
+sentence. Regularity in the first argument compares the values at each second argument separately,
+and incrementality compares the functions of the second argument that the first leaves. The
+deployment of a function of two arguments, which takes them one at a time, is its greatest
+incremental extension that is regular in the second argument. For the classical connectives these
+are the tables of Peters, which Krahmer calls Middle Kleene, and they lie between the weak tables
+and the strong ones. For a determiner, whose first argument is its restrictor, it is George's
+deployment. Haug's universal is not regular.
 
 ## Main definitions
 
 * `Trivalent.strongExtension₂`: the strong extension of a binary Boolean operation.
-* `Trivalent.IsIncremental`: a binary trivalent operation treats an undefined first argument the
-  same way whatever its second argument is.
-* `Trivalent.IsExtensionOf`, `Trivalent.IsRegular`: a three-valued quantifier extends a classical
-  one, and is regular.
+* `Trivalent.IsRegular`: an operation into the truth values is monotone for the knowledge order.
+* `Trivalent.IsIncremental`: an operation treats a gap in its first argument the same way whatever
+  its second argument is.
+* `Trivalent.IsExtensionOf`: a three-valued quantifier extends a classical one.
 
 ## Main results
 
@@ -37,13 +44,13 @@ Peters, which Krahmer calls Middle Kleene. Haug's universal is not regular.
 * `Trivalent.strongExtension₂_and`, `Trivalent.strongExtension₂_or`,
   `Trivalent.strongExtension₂_imp`, `Trivalent.strongExtension₂_beq`: the Strong Kleene
   connectives are the strong extensions of `&&`, `||`, the material conditional and `==`.
-* `Trivalent.meetWeak_kLE_inf`, `Trivalent.joinWeak_kLE_sup`: the Weak Kleene connectives say at
-  most what the strong ones do.
-* `Trivalent.IsIncremental.kLE_deploy₂`: the deployment of a binary truth function is its greatest
-  incremental regular extension.
+* `Trivalent.IsIncremental.kLE_deploy`: an incremental extension of a function of two arguments
+  that is regular in the second says at most what the deployment does.
 * `Trivalent.IsIncremental.kLE_meetMiddle`, `Trivalent.IsIncremental.kLE_joinMiddle`,
   `Trivalent.IsIncremental.kLE_joinMiddle_compl`: the Middle Kleene connectives are the greatest
   incremental regular extensions of the classical ones.
+* `Trivalent.IsIncremental.kLE_deployDeterminer`: the deployment of a determiner is its greatest
+  incremental regular extension.
 * `Trivalent.IsRegular.kLE_deployQuantifier`: the deployment of a quantifier is its greatest
   regular extension.
 * `Trivalent.not_isRegular_forallHaug`: Haug's universal is not regular.
@@ -140,6 +147,16 @@ disjunction does. -/
 theorem joinWeak_kLE_sup (a b : Trivalent) : joinWeak a b ≤ₖ a ⊔ b :=
   strongExtension₂_or a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
 
+/-- Middle Kleene conjunction is a regular extension of `&&`, so it says at most what the strong
+conjunction does. -/
+theorem meetMiddle_kLE_inf (a b : Trivalent) : meetMiddle a b ≤ₖ a ⊓ b :=
+  strongExtension₂_and a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
+
+/-- Middle Kleene disjunction is a regular extension of `||`, so it says at most what the strong
+disjunction does. -/
+theorem joinMiddle_kLE_sup (a b : Trivalent) : joinMiddle a b ≤ₖ a ⊔ b :=
+  strongExtension₂_or a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
+
 /-- Weak Kleene conjunction is the strong extension of no Boolean operation, since an undefined
 operand makes it undefined even where every way of settling the operand gives the same value. -/
 theorem meetWeak_ne_strongExtension₂ (f : Bool → Bool → Bool) :
@@ -153,132 +170,122 @@ theorem joinWeak_ne_strongExtension₂ (f : Bool → Bool → Bool) :
 
 end StrongExtension
 
-/-! ### Incremental extensions of truth functions -/
+/-! ### Regular and incremental operations -/
 
 section Incremental
 
-variable {f : Prop → Prop} {g : Prop → Prop → Prop} {S : Trivalent → Trivalent}
-  {T : Trivalent → Trivalent → Trivalent} {a a' b b' : Trivalent}
+variable {P Q : Type*} [LE (Know P)]
 
-theorem repairSet_anti (h : a ≤ₖ b) : b.repairSet ⊆ a.repairSet := by
-  rcases kLE_iff.1 h with rfl | rfl
-  · simp
-  · rfl
+/-- An operation into the truth values is **regular** when more information about its argument gives
+more information about its value ([kleene-1952]). -/
+def IsRegular (T : P → Trivalent) : Prop :=
+  ∀ ⦃A A' : P⦄, A ≤ₖ A' → T A ≤ₖ T A'
 
-theorem kLE_ofProp_of_mem_repairSet {P : Prop} [Decidable P] (h : P ∈ a.repairSet) :
-    a ≤ₖ ofProp P := by
-  have := mem_repairSet_iff.1 h
-  rw [kLE_ofProp_iff]
-  cases a <;> simp_all
+/-- An operation of two arguments is **incremental** when, for each first argument, either the
+operation is undefined whatever its second argument is, or more information about the first
+argument changes nothing, whatever the second argument is. This is the condition of [fox-2008] that
+an undefined value may be ignored only if it can be for every continuation. -/
+def IsIncremental (T : P → Q → Trivalent) : Prop :=
+  ∀ ⦃p p' : P⦄, p ≤ₖ p' → (∀ q, T p q = .undefined) ∨ T p' = T p
 
-/-- The deployment of a unary truth function is regular. -/
-theorem deploy₁_kLE_deploy₁ (f : Prop → Prop) (h : a ≤ₖ a') : deploy₁ f a ≤ₖ deploy₁ f a' := by
-  rw [deploy₁_eq_supervaluationOn, deploy₁_eq_supervaluationOn]
-  exact supervaluationOn_kLE_supervaluationOn (repairSet_anti h) a'.repairSet_nonempty
+/-- An incremental operation is regular in its first argument. -/
+theorem IsIncremental.isRegular_left {T : P → Q → Trivalent} (h : IsIncremental T) (q : Q) :
+    IsRegular (T · q) := fun p p' hp ↦ by
+  rcases h hp with hu | he
+  · simp only [hu]
+    exact undefined_kLE _
+  · simp only [he]
+    exact kLE_refl _
 
-/-- The deployment of a unary truth function is its greatest regular extension. -/
-theorem kLE_deploy₁ (hS : ∀ ⦃a a'⦄, a ≤ₖ a' → S a ≤ₖ S a')
-    (hf : ∀ (P : Prop) [Decidable P] [Decidable (f P)], S (ofProp P) = ofProp (f P))
-    (a : Trivalent) : S a ≤ₖ deploy₁ f a := by
-  classical
-  rw [deploy₁_eq_supervaluationOn]
-  refine (kLE_supervaluationOn_iff a.repairSet_nonempty).2 fun P hP ↦ ?_
-  rw [← hf P]
-  exact hS (kLE_ofProp_of_mem_repairSet hP)
+/-- The deployment of a function of two arguments is its greatest incremental extension that is
+regular in the second argument. The maps `c` and `d` read a classical argument as a three-valued
+one, and `X` and `Y` are the repairs of `p` and `q`. -/
+theorem IsIncremental.kLE_deploy [LE (Know Q)] {α β : Type*} {g : α → β → Prop}
+    [∀ a b, Decidable (g a b)] {T : P → Q → Trivalent} {c : α → P} {d : β → Q}
+    (hi : IsIncremental T) (hT : ∀ p, IsRegular (T p))
+    (hg : ∀ a b, T (c a) (d b) = ofProp (g a b)) {p : P} {q : Q}
+    {X : Set α} {Y : Set β} (hX : X.Nonempty) (hp : ∀ a ∈ X, p ≤ₖ c a) (hY : Y.Nonempty)
+    (hq : ∀ b ∈ Y, q ≤ₖ d b) : T p q ≤ₖ deploy g X Y := by
+  by_cases hu : ∀ q, T p q = .undefined
+  · rw [hu]
+    exact undefined_kLE _
+  have h {a : α} (ha : a ∈ X) : T (c a) = T p := (hi (hp a ha)).resolve_left hu
+  obtain ⟨a, ha⟩ := hX
+  rw [deploy_eq_supervaluationOn ha fun x hx ↦ funext fun b ↦ propext <| by
+    rw [← ofProp_eq_true_iff (P := g x b), ← ofProp_eq_true_iff (P := g a b), ← hg, ← hg, h hx,
+      h ha]]
+  refine (kLE_supervaluationOn_iff hY).2 fun b hb ↦ ?_
+  rw [← hg, h ha]
+  exact hT p (hq b hb)
 
-/-- A binary trivalent operation is **incremental** when an undefined first argument either makes it
-undefined whatever its second argument is, or is ignored whatever its second argument is. This is
-the condition of [fox-2008] that an undefined value may be ignored only if it can be for every
-continuation. -/
-def IsIncremental (T : Trivalent → Trivalent → Trivalent) : Prop :=
-  (∀ b, T .undefined b = .undefined) ∨ ∀ a b, T .undefined b = T a b
+end Incremental
 
-/-- The deployment of a binary truth function is incremental. -/
-theorem isIncremental_deploy₂ (g : Prop → Prop → Prop) : IsIncremental (deploy₂ g) := by
-  by_cases h : g True = g False
-  · exact .inr fun a b ↦ by rw [deploy₂_of_eq _ _ h, deploy₂_of_eq _ _ h]
-  · exact .inl fun b ↦ deploy₂_undefined_of_ne b h
+/-! ### Incremental extensions of truth functions -/
 
-/-- The deployment of a binary truth function is regular. -/
-theorem deploy₂_kLE_deploy₂ (g : Prop → Prop → Prop) (ha : a ≤ₖ a') (hb : b ≤ₖ b') :
-    deploy₂ g a b ≤ₖ deploy₂ g a' b' := by
-  by_cases h : g True = g False
-  · rw [deploy₂_of_eq a b h, deploy₂_of_eq a' b' h]
-    exact deploy₁_kLE_deploy₁ _ hb
-  · rcases kLE_iff.1 ha with rfl | rfl
-    · rw [deploy₂_undefined_of_ne b h]
-      exact undefined_kLE _
-    · cases a
-      · rw [deploy₂_false, deploy₂_false]
-        exact deploy₁_kLE_deploy₁ _ hb
-      · rw [deploy₂_undefined_of_ne b h]
-        exact undefined_kLE _
-      · rw [deploy₂_true, deploy₂_true]
-        exact deploy₁_kLE_deploy₁ _ hb
+section TruthFunction
+
+variable {g : Prop → Prop → Prop} {T : Trivalent → Trivalent → Trivalent} {a b : Trivalent}
+
+theorem repairSet_anti (h : a ≤ₖ b) : b.repairSet ⊆ a.repairSet := fun _ hP ↦ by
+  classical exact mem_repairSet_iff_kLE.2 (kLE_trans h (mem_repairSet_iff_kLE.1 hP))
+
+theorem isIncremental_deploy_repairSet (g : Prop → Prop → Prop) :
+    IsIncremental fun a b : Trivalent ↦ deploy g a.repairSet b.repairSet := fun _ a' h ↦
+  (deploy_eq_undefined_or_eq_of_subset (repairSet_anti h) a'.repairSet_nonempty).imp
+    (fun hu _ ↦ hu _) fun he ↦ funext fun _ ↦ congrFun he _
+
+theorem isRegular_deploy_repairSet (g : Prop → Prop → Prop) (a : Trivalent) :
+    IsRegular fun b : Trivalent ↦ deploy g a.repairSet b.repairSet := fun _ b' h ↦
+  deploy_kLE_deploy_right g _ (repairSet_anti h) b'.repairSet_nonempty
 
 /-- The deployment of a binary truth function is its greatest incremental regular extension: an
 incremental regular operation that agrees with the truth function on classical values has the
 deployed value wherever it is defined. -/
-theorem IsIncremental.kLE_deploy₂ (hi : IsIncremental T)
-    (hT : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → T a b ≤ₖ T a' b')
+theorem IsIncremental.kLE_deploy_repairSet (hi : IsIncremental T) (hT : ∀ a, IsRegular (T a))
     (hg : ∀ (P Q : Prop) [Decidable P] [Decidable Q] [Decidable (g P Q)],
       T (ofProp P) (ofProp Q) = ofProp (g P Q)) (a b : Trivalent) :
-    T a b ≤ₖ deploy₂ g a b := by
+    T a b ≤ₖ deploy g a.repairSet b.repairSet := by
   classical
-  have keyT (b : Trivalent) : T .true b ≤ₖ deploy₁ (g True) b :=
-    kLE_deploy₁ (fun _ _ h ↦ hT (kLE_refl _) h) (fun Q _ _ ↦ by simpa using hg True Q) b
-  have keyF (b : Trivalent) : T .false b ≤ₖ deploy₁ (g False) b :=
-    kLE_deploy₁ (fun _ _ h ↦ hT (kLE_refl _) h) (fun Q _ _ ↦ by simpa using hg False Q) b
-  cases a
-  · rw [deploy₂_false]
-    exact keyF b
-  · rcases hi with hu | hig
-    · rw [hu]
-      exact undefined_kLE _
-    · have h : g True = g False := funext fun Q ↦ by
-        have e := (hig .true (ofProp Q)).symm.trans (hig .false (ofProp Q))
-        have e₁ := hg True Q
-        have e₂ := hg False Q
-        rw [ofProp_true] at e₁
-        rw [ofProp_false] at e₂
-        rw [e₁, e₂] at e
-        exact propext ⟨fun hq ↦ ofProp_eq_true_iff.1 (e ▸ ofProp_eq_true_iff.2 hq),
-          fun hq ↦ ofProp_eq_true_iff.1 (e ▸ ofProp_eq_true_iff.2 hq)⟩
-      rw [deploy₂_undefined_of_eq b h, hig .true b]
-      exact keyT b
-  · rw [deploy₂_true]
-    exact keyT b
+  exact hi.kLE_deploy hT (fun P Q ↦ hg P Q) a.repairSet_nonempty
+    (fun _ ↦ mem_repairSet_iff_kLE.1) b.repairSet_nonempty fun _ ↦ mem_repairSet_iff_kLE.1
 
 /-- Middle Kleene conjunction is the greatest incremental regular extension of conjunction. -/
-theorem IsIncremental.kLE_meetMiddle (hi : IsIncremental T)
-    (hT : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → T a b ≤ₖ T a' b')
+theorem IsIncremental.kLE_meetMiddle (hi : IsIncremental T) (hT : ∀ a, IsRegular (T a))
     (hg : ∀ (P Q : Prop) [Decidable P] [Decidable Q], T (ofProp P) (ofProp Q) = ofProp (P ∧ Q))
     (a b : Trivalent) : T a b ≤ₖ meetMiddle a b := by
-  simpa using hi.kLE_deploy₂ (g := And) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
+  simpa using hi.kLE_deploy_repairSet (g := And) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
 
 /-- Middle Kleene disjunction is the greatest incremental regular extension of disjunction. -/
-theorem IsIncremental.kLE_joinMiddle (hi : IsIncremental T)
-    (hT : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → T a b ≤ₖ T a' b')
+theorem IsIncremental.kLE_joinMiddle (hi : IsIncremental T) (hT : ∀ a, IsRegular (T a))
     (hg : ∀ (P Q : Prop) [Decidable P] [Decidable Q], T (ofProp P) (ofProp Q) = ofProp (P ∨ Q))
     (a b : Trivalent) : T a b ≤ₖ joinMiddle a b := by
-  simpa using hi.kLE_deploy₂ (g := Or) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
+  simpa using hi.kLE_deploy_repairSet (g := Or) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
 
 /-- The Middle Kleene conditional is the greatest incremental regular extension of the material
 conditional. -/
-theorem IsIncremental.kLE_joinMiddle_compl (hi : IsIncremental T)
-    (hT : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → T a b ≤ₖ T a' b')
+theorem IsIncremental.kLE_joinMiddle_compl (hi : IsIncremental T) (hT : ∀ a, IsRegular (T a))
     (hg : ∀ (P Q : Prop) [Decidable P] [Decidable Q], T (ofProp P) (ofProp Q) = ofProp (P → Q))
     (a b : Trivalent) : T a b ≤ₖ joinMiddle aᶜ b := by
-  simpa using hi.kLE_deploy₂ (g := (· → ·)) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
+  simpa using hi.kLE_deploy_repairSet (g := (· → ·)) hT (fun P Q _ _ _ ↦ by convert hg P Q) a b
+
+/-- Weak Kleene conjunction is incremental, since a gap in its first argument is always fatal, so
+it says at most what the middle conjunction does. -/
+theorem meetWeak_kLE_meetMiddle (a b : Trivalent) : meetWeak a b ≤ₖ meetMiddle a b :=
+  IsIncremental.kLE_meetMiddle (by unfold IsIncremental; decide) (by unfold IsRegular; decide)
+    (fun P Q _ _ ↦ by by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, meetWeak]) a b
+
+/-- Weak Kleene disjunction says at most what the middle disjunction does. -/
+theorem joinWeak_kLE_joinMiddle (a b : Trivalent) : joinWeak a b ≤ₖ joinMiddle a b :=
+  IsIncremental.kLE_joinMiddle (by unfold IsIncremental; decide) (by unfold IsRegular; decide)
+    (fun P Q _ _ ↦ by by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, joinWeak]) a b
 
 /-- Strong Kleene conjunction is not incremental: a false second conjunct rescues an undefined
 first conjunct, and a true one does not. -/
 theorem not_isIncremental_inf : ¬ IsIncremental (· ⊓ · : Trivalent → Trivalent → Trivalent) := by
-  rintro (h | h)
-  · exact absurd (h .false) (by decide)
-  · exact absurd (h .true .true) (by decide)
+  unfold IsIncremental
+  decide
 
-end Incremental
+end TruthFunction
 
 /-! ### Regular extensions of a quantifier -/
 
@@ -292,18 +299,13 @@ predicate. -/
 def IsExtensionOf (Q : Set U → Prop) (T : (U → Trivalent) → Trivalent) : Prop :=
   ∀ R : Set U, T (fun u ↦ ofProp (u ∈ R)) = ofProp (Q R)
 
-/-- A trivalent quantifier is regular when more information about its argument gives more
-information about its value ([kleene-1952]). -/
-def IsRegular (T : (U → Trivalent) → Trivalent) : Prop :=
-  ∀ ⦃A A' : U → Trivalent⦄, (∀ u, A u ≤ₖ A' u) → T A ≤ₖ T A'
-
 variable {T : (U → Trivalent) → Trivalent}
 
 /-- The interval of one predicate is contained in that of another exactly when the first is at
-least as informative as the second at every individual. -/
+least as informative as the second. -/
 theorem interval_le_interval {A A' : U → Trivalent} :
-    Trivalent.interval A' ≤ Trivalent.interval A ↔ ∀ u, A u ≤ₖ A' u := by
-  simp only [NonemptyInterval.le_def, fst_interval, snd_interval,
+    Trivalent.interval A' ≤ Trivalent.interval A ↔ A ≤ₖ A' := by
+  simp only [pi_kLE_iff, NonemptyInterval.le_def, fst_interval, snd_interval,
     kLE_iff_eq_true_imp_eq_false_imp]
   exact ⟨fun h u ↦ ⟨fun ht ↦ h.1 ht, fun hf ↦ by_contra fun hn ↦ h.2 hn hf⟩,
     fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu hn ↦ hu ((h u).2 hn)⟩⟩
@@ -314,22 +316,17 @@ theorem isExtensionOf_deployQuantifier (Q : Set U → Prop) : IsExtensionOf Q (d
 
 /-- The deployment of a quantifier is regular. -/
 theorem isRegular_deployQuantifier (Q : Set U → Prop) : IsRegular (deployQuantifier Q) :=
-  fun A A' h ↦ by
-    rw [deployQuantifier_eq_supervaluationOn, deployQuantifier_eq_supervaluationOn]
-    exact supervaluationOn_kLE_supervaluationOn
-      (NonemptyInterval.coe_subset_coe.2 (interval_le_interval.2 h))
-      (Trivalent.interval A').coe_nonempty
+  fun _ A' h ↦ supervaluationOn_kLE_supervaluationOn
+    (NonemptyInterval.coe_subset_coe.2 (interval_le_interval.2 h))
+    (Trivalent.interval A').coe_nonempty
 
 /-- The deployment of a quantifier is its greatest regular extension in the knowledge order: a
 regular extension has the deployed value wherever it is defined. -/
 theorem IsRegular.kLE_deployQuantifier (hT : IsRegular T) (hQ : IsExtensionOf Q T)
     (A : U → Trivalent) : T A ≤ₖ deployQuantifier Q A := by
   classical
-  rw [deployQuantifier_eq_supervaluationOn]
-  refine (kLE_supervaluationOn_iff (Trivalent.interval A).coe_nonempty).2 fun X hX ↦ ?_
-  have h := hT (A := A) (A' := fun u ↦ ofProp (u ∈ X))
-    (interval_le_interval.1 (by rw [interval_ofProp]; exact hX))
-  rwa [hQ X] at h
+  exact (kLE_supervaluationOn_iff (Trivalent.interval A).coe_nonempty).2 fun X hX ↦
+    hQ X ▸ hT (mem_interval_iff_kLE.1 hX)
 
 /-- The Weak Kleene universal quantifier is regular. -/
 theorem isRegular_forallWeak : IsRegular (forallWeak (ι := U)) := fun A A' h ↦ by
@@ -350,7 +347,7 @@ theorem not_isRegular_forallHaug [Nontrivial U] : ¬ IsRegular (forallHaug (W :=
   obtain ⟨a, b, hab⟩ := exists_pair_ne U
   intro h
   have := h (A := fun u ↦ if u = a then .undefined else .true)
-    (A' := fun u ↦ if u = a then .false else .true) fun u ↦ by
+    (A' := fun u ↦ if u = a then .false else .true) <| pi_kLE_iff.2 fun u ↦ by
       split_ifs
       exacts [undefined_kLE _, kLE_iff.2 (.inr rfl)]
   have h₁ : forallHaug (fun u ↦ if u = a then Trivalent.undefined else .true) = .true := by
@@ -363,5 +360,39 @@ theorem not_isRegular_forallHaug [Nontrivial U] : ¬ IsRegular (forallHaug (W :=
   exact absurd this (by decide)
 
 end Regular
+
+/-! ### Incremental extensions of a determiner -/
+
+section Determiner
+
+variable {U : Type*} {D : Set U → Set U → Prop}
+
+/-- The deployment of a determiner is incremental in its restrictor. -/
+theorem isIncremental_deployDeterminer (D : Set U → Set U → Prop) :
+    IsIncremental (deployDeterminer D) := fun _ B' h ↦ by
+  have hsub := NonemptyInterval.coe_subset_coe.2 (interval_le_interval.2 h)
+  rcases deploy_eq_undefined_or_eq_of_subset (g := D) hsub (Trivalent.interval B').coe_nonempty
+    with hu | he
+  exacts [.inl fun _ ↦ hu _, .inr (funext fun _ ↦ congrFun he _)]
+
+/-- The deployment of a determiner is regular in its nuclear scope. -/
+theorem isRegular_deployDeterminer (D : Set U → Set U → Prop) (B : U → Trivalent) :
+    IsRegular (deployDeterminer D B) := fun _ A' h ↦
+  deploy_kLE_deploy_right D _ (NonemptyInterval.coe_subset_coe.2 (interval_le_interval.2 h))
+    (Trivalent.interval A').coe_nonempty
+
+open Classical in
+/-- The deployment of a determiner is its greatest incremental regular extension: an operation on
+trivalent restrictors and scopes that is incremental, regular in its scope, and agrees with the
+determiner on two-valued predicates has the deployed value wherever it is defined. -/
+theorem IsIncremental.kLE_deployDeterminer {T : (U → Trivalent) → (U → Trivalent) → Trivalent}
+    (hi : IsIncremental T) (hT : ∀ B, IsRegular (T B))
+    (hD : ∀ R, IsExtensionOf (D R) (T fun u ↦ ofProp (u ∈ R))) (B A : U → Trivalent) :
+    T B A ≤ₖ deployDeterminer D B A :=
+  hi.kLE_deploy hT (fun R S ↦ hD R S) (Trivalent.interval B).coe_nonempty
+    (fun _ ↦ mem_interval_iff_kLE.1) (Trivalent.interval A).coe_nonempty
+    fun _ ↦ mem_interval_iff_kLE.1
+
+end Determiner
 
 end Trivalent

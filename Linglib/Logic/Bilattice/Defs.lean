@@ -229,4 +229,18 @@ theorem ofKnow_top_sup_ofKnow_bot : ofKnow ⊤ ⊔ ofKnow ⊥ = (⊤ : B) := top
 
 end Interlaced
 
+/-! ### Function types
+
+The knowledge order of a function type is pointwise. -/
+
+section Pi
+
+variable {ι : Type*} {π : ι → Type*}
+
+instance [∀ i, LE (Know (π i))] : LE (Know (∀ i, π i)) := inferInstanceAs (LE (∀ i, Know (π i)))
+
+theorem pi_kLE_iff [∀ i, LE (Know (π i))] {f g : ∀ i, π i} : f ≤ₖ g ↔ ∀ i, f i ≤ₖ g i := Iff.rfl
+
+end Pi
+
 end Bilattice

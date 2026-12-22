@@ -68,6 +68,7 @@ all*.
 * [doron-wehbe-2022]
 * [wehbe-doron-2025]
 * [degen-etal-2015]
+* [george-2014]
 -/
 
 @[expose] public section
@@ -145,13 +146,14 @@ end Readings
 
 Spector says that Truth on all parses extends to quantifiers. A parse resolves each occurrence of
 a word before interpretation, so a raised quantifier's parses read its scalar predicate at one
-standard for every entity it ranges over. Strong Kleene reads each entity at a standard of its
-own. The two agree under a monotone or antitone quantifier and come apart under *exactly two*. -/
+standard for every entity it ranges over. The Strong Kleene value of the sentence, the deployment
+of the quantifier at the predicate, reads each entity at a standard of its own. The two agree under
+a monotone or antitone quantifier and come apart under *exactly two*. -/
 
 section Quantifiers
 
 open Interpreter PhraseStructure
-open Trivalent (Designation)
+open Trivalent (Designation deployQuantifier)
 
 /-- The words of a sentence whose quantifier is raised over a scalar predicate. -/
 inductive QWord
@@ -179,9 +181,6 @@ def parses (g : ℕ → E) (t : Tree Unit QWord) : Set Prop :=
     t.interpretations application (domains E).Dom (fun _ ↦ Ty.e) (fun x _ ↦ x) (lexicon Q p) ∧
       f g = b}
 
-/-- The values of the raised sentence with each entity read at a standard of its own. -/
-def entitywise : Set Prop := Set.range fun c : E → Designation ↦ Q fun x ↦ (c x).threshold ≤ p x
-
 theorem parses_raised (g : ℕ → E) :
     parses Q p g raised = Set.range fun d : Designation ↦ Q fun x ↦ d.threshold ≤ p x := by
   ext b
@@ -198,30 +197,22 @@ theorem parses_raised (g : ℕ → E) :
   · rintro ⟨d, rfl⟩
     exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨d, _, .ba, rfl⟩, rfl⟩, _, .fa, rfl⟩, rfl⟩
 
-/-- Under the universal, reading each entity at a standard of its own is the Strong Kleene
-universal. -/
-example [Fintype E] [DecidableEq E] :
-    Trivalent.supervaluationOn (entitywise (fun P ↦ ∀ x, P x) p) id = Trivalent.forallStrong p := by
-  rw [entitywise, ← Set.image_univ, Trivalent.supervaluationOn_image, Function.id_comp,
-    ← Finset.coe_univ, Trivalent.supervaluationOn_coe_finset,
-    Trivalent.forallStrong_eq_supervaluation]
-
 variable {Q}
 
 /-- Under a raised monotone quantifier, truth on all parses is the Strong Kleene value. -/
 theorem supervaluationOn_parses_eq_of_monotone (hQ : Monotone Q) (g : ℕ → E) :
     Trivalent.supervaluationOn (parses Q p g raised) id =
-      Trivalent.supervaluationOn (entitywise Q p) id := by
-  rw [parses_raised, entitywise, ← Set.image_univ, ← Set.image_univ,
-    Trivalent.supervaluationOn_image, Trivalent.supervaluationOn_image]
-  exact (Trivalent.supervaluationOn_pi_eq_const_of_monotone p hQ).symm
+      deployQuantifier (fun X ↦ Q (· ∈ X)) p := by
+  rw [parses_raised, ← Set.image_univ, Trivalent.supervaluationOn_image,
+    Trivalent.deployQuantifier_of_monotone fun _ _ h ↦ hQ h]
+  rfl
 
 theorem supervaluationOn_parses_eq_of_antitone (hQ : Antitone Q) (g : ℕ → E) :
     Trivalent.supervaluationOn (parses Q p g raised) id =
-      Trivalent.supervaluationOn (entitywise Q p) id := by
-  rw [parses_raised, entitywise, ← Set.image_univ, ← Set.image_univ,
-    Trivalent.supervaluationOn_image, Trivalent.supervaluationOn_image]
-  exact (Trivalent.supervaluationOn_pi_eq_const_of_antitone p hQ).symm
+      deployQuantifier (fun X ↦ Q (· ∈ X)) p := by
+  rw [parses_raised, ← Set.image_univ, Trivalent.supervaluationOn_image,
+    Trivalent.deployQuantifier_of_antitone fun _ _ h ↦ hQ h]
+  rfl
 
 end Quantifiers
 
@@ -468,14 +459,14 @@ def solved : Fin 3 → Triangle := ![.all, .all, .someNotAll]
 
 /-- *Exactly two students solved some of the problems*, *some* read by `pex`, is false on both
 parses (one student solved some but not all, three solved some), so false by Truth on all parses,
-and undefined entity-wise: reading *some* with the operator for one of the two who solved every
+and undefined by Strong Kleene: reading *some* with the operator for one of the two who solved every
 problem leaves exactly two. -/
-theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
+theorem exactlyTwo_parses_false_deployQuantifier_undefined (g : ℕ → Fin 3) :
     Trivalent.supervaluationOn (parses (fun P ↦ {x | P x}.ncard = 2)
       (fun x ↦ meaning .some (solved x)) g raised) id = .false ∧
-      Trivalent.supervaluationOn (entitywise (fun P ↦ {x | P x}.ncard = 2)
-        fun x ↦ meaning .some (solved x)) id = .undefined := by
-  rw [parses_raised, entitywise]
+      Trivalent.deployQuantifier (fun X ↦ X.ncard = 2)
+        (fun x ↦ meaning .some (solved x)) = .undefined := by
+  rw [parses_raised, Trivalent.deployQuantifier_eq_supervaluationOn_standards]
   have hk3 (x : Fin 3) : .true ≤ meaning .some (solved x) ↔ x = 2 := by
     rw [show ∀ a : Trivalent, .true ≤ a ↔ a = .true by decide, meaning_some_eq_true_iff]
     fin_cases x <;> simp [solved]
@@ -483,8 +474,8 @@ theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
     rw [Trivalent.undefined_le_iff_ne_false, Ne, meaning, pex_eq_false_iff]
     fin_cases x <;> simp [solved, literal, Triangle.corners]
   refine ⟨Trivalent.supervaluationOn_eq_false_iff.2 ⟨Set.range_nonempty _, ?_⟩,
-    Trivalent.supervaluationOn_eq_undefined_iff.2 ⟨⟨_, ⟨![.lp, .k3, .k3], rfl⟩, ?_⟩,
-      ⟨_, ⟨fun _ ↦ .k3, rfl⟩, ?_⟩⟩⟩
+    Trivalent.supervaluationOn_eq_undefined_iff.2
+      ⟨⟨![.lp, .k3, .k3], trivial, ?_⟩, fun _ ↦ .k3, trivial, ?_⟩⟩
   · rintro _ ⟨d, rfl⟩
     cases d <;> simp [hk3, hlp]
   · show Set.ncard _ = 2
