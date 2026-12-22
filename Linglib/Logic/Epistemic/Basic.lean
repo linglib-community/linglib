@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Bisimulation
-public import Linglib.Logic.Modal.Definability
 public import Linglib.Logic.Propositional.Basic
+public import Mathlib.Logic.Relator
 
 /-!
 # The language of knowledge and belief

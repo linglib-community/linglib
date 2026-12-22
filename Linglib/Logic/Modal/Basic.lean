@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Extensional
 public import Linglib.Logic.Modal.Defs
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Logic.Function.Iterate
@@ -29,7 +30,8 @@ necessity preserves meets and possibility joins, and both compose as relations d
 * `ModalLogic.diamond_box_gc`: possibility is left adjoint to necessity along the converse.
 * `ModalLogic.diamond_le_diamond_iff`, `ModalLogic.box_le_box_iff`: possibility is monotone and
   necessity antitone in the relation, and both reflect inclusion.
-* `ModalLogic.dependsOn_box_iff`: necessity at a world depends on exactly the worlds it accesses.
+* `ModalLogic.dependsOn_box_iff`, `ModalLogic.isExtensionalAt_box_iff`: necessity at a world depends
+  on exactly the worlds it accesses, so it is extensional only where a world accesses at most itself.
 * `ModalLogic.box_transGen_iff`: necessity along the transitive closure is iterated necessity.
 
 ## Implementation notes
@@ -120,6 +122,12 @@ theorem dependsOn_box_iff {s : Set W} : DependsOn (□[R] · w) s ↔ {v | w ~[R
     propext <| forall₂_congr fun v hv ↦ iff_of_eq (hpq v (h hv))⟩
   have := @h (· ≠ v) (fun _ ↦ True) fun u hu ↦ eq_true (ne_of_mem_of_not_mem hu hvs)
   exact this.mpr (fun _ _ ↦ trivial) v hv rfl
+
+/-- Necessity is extensional only at a world that accesses no world but itself. -/
+theorem isExtensionalAt_box_iff {R : SetRel W W} {w : W} :
+    IsExtensionalAt □[R] w ↔ ∀ v, w ~[R] v → v = w := by
+  rw [isExtensionalAt_iff_dependsOn, dependsOn_box_iff, Set.subset_singleton_iff]
+  rfl
 
 /-- Necessity is antitone in the accessibility relation: a relation that rules out more worlds
 gives a stronger necessity. For a modal this is strengthening by a more restrictive conversational

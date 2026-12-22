@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Logic.Function.DependsOn
-public import Linglib.Logic.Modal.Basic
 
 /-!
 # Extensional operators
@@ -12,8 +11,6 @@ argument's extension there: negation is extensional, necessity is not, and among
 [a function on extensions applied index by index](##isExtensional_iff_exists_eq_piMap), and at an
 index where it is extensional it
 [cannot tell a variable it binds from one fixed there](##isExtensionalAt_iff_forall_diag).
-Necessity is [extensional only at a world that accesses no world but
-itself](##isExtensionalAt_box_iff).
 
 ## Main definitions
 
@@ -84,14 +81,6 @@ it binds, `fun v ↦ g v v`, from the same argument with the index fixed at `w`,
 theorem isExtensionalAt_iff_forall_diag :
     IsExtensionalAt O w ↔ ∀ g : W → W → α, O (fun v ↦ g v v) w = O (g w) w :=
   ⟨fun h _ ↦ h rfl, fun h ↦ isExtensionalAt_iff_forall_const.2 fun p ↦ h fun u _ ↦ p u⟩
-
-/-! ### Necessity -/
-
-open ModalLogic SetRel in
-theorem isExtensionalAt_box_iff {R : SetRel W W} :
-    IsExtensionalAt □[R] w ↔ ∀ v, w ~[R] v → v = w := by
-  rw [isExtensionalAt_iff_dependsOn, dependsOn_box_iff, Set.subset_singleton_iff]
-  rfl
 
 /-! ### Closure -/
 

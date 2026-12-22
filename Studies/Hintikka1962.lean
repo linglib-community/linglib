@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Epistemic.Basic
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Data.Examples.Hintikka1962
 public import Linglib.Discourse.SpeechAct.Role
 public import Mathlib.Data.Fintype.Option
