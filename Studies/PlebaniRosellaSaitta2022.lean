@@ -100,6 +100,14 @@ theorem conflict_bot_of_not_mem_possible [OrderBot S]
     Conflict excl ⊥ t :=
   by_contra fun hc ↦ ht (by simpa using hF hc)
 
+/-- The null state is incompatible with every impossible state exactly when only the states that
+make every concept of incompatibility true make one both true and false. -/
+theorem forall_conflict_bot_iff [OrderBot S] [Std.Symm excl] :
+    (∀ t ∉ possible excl, Conflict excl ⊥ t) ↔ ∀ c : Concept S S (Conflict excl),
+      c.extent ∩ c.intent ⊆ (⊥ : Concept S S (Conflict excl)).extent :=
+  ⟨fun h ↦ forall_extent_inter_intent_subset_iff.2 fun s hs _ ↦ (h s hs).symm.mono le_rfl bot_le,
+    fun h t ht ↦ (forall_extent_inter_intent_subset_iff.1 h t ht ⊥).symm⟩
+
 /-- Under Possible Fusion, a possible state is maximal with respect to parthood exactly when
 every possible state compatible with it is part of it. -/
 theorem maximal_iff_forall_le (hR : PossibleFusion excl) (hs : s ∈ possible excl) :

@@ -180,6 +180,32 @@ theorem coe_upperClosure_neg (φ : Set E) :
     (upperClosure (neg excl φ) : Set E) = lowerPolar (Conflict excl) φ :=
   Set.ext fun _ ↦ mem_upperClosure_neg
 
+/-- The events containing a verifier of the double negation of `φ` are those that conflict with
+every event that every verifier of `φ` conflicts with. -/
+theorem coe_upperClosure_neg_neg [Std.Symm excl] (φ : Set E) :
+    (upperClosure (neg excl (neg excl φ)) : Set E) = extentClosure (Conflict excl) φ := by
+  rw [coe_upperClosure_neg]
+  ext x
+  refine ⟨fun h e he ↦ ?_, fun h e he ↦ h fun f hf ↦ ?_⟩
+  · obtain ⟨g, hg, hge⟩ := mem_upperClosure.1
+      (mem_upperClosure_neg.2 fun f hf ↦ (he hf).symm : e ∈ upperClosure (neg excl φ))
+    exact (h hg).mono le_rfl hge
+  · exact (mem_upperClosure_neg.1 (subset_upperClosure he) f hf).symm
+
+/-- A triple negation is true at the same events as a single one. -/
+theorem upperClosure_neg_neg_neg [Std.Symm excl] (φ : Set E) :
+    upperClosure (neg excl (neg excl (neg excl φ))) = upperClosure (neg excl φ) := by
+  ext x
+  refine ⟨fun h ↦ mem_upperClosure_neg.2 fun f hf ↦ ?_,
+    fun h ↦ mem_upperClosure_neg.2 fun e he ↦ ?_⟩
+  · have hf' : f ∈ (upperClosure (neg excl (neg excl φ)) : Set E) :=
+      (coe_upperClosure_neg_neg (excl := excl) φ).ge
+        ((extentClosure (Conflict excl)).le_closure φ hf)
+    obtain ⟨e, he, hef⟩ := mem_upperClosure.1 hf'
+    exact (mem_upperClosure_neg.1 h e he).mono le_rfl hef
+  · obtain ⟨g, hg, hgx⟩ := mem_upperClosure.1 h
+    exact ((mem_upperClosure_neg.1 (subset_upperClosure he) g hg).mono le_rfl hgx).symm
+
 theorem upperClosure_neg_eq (hU : UpwardExclusion excl) (φ : Set E) :
     upperClosure (neg excl φ) = upperClosure (exclusiveNeg excl φ) :=
   SetLike.coe_injective ((coe_upperClosure_neg φ).trans (coe_upperClosure_exclusiveNeg hU φ).symm)

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Truthmaker.Possibility
-public import Mathlib.Order.GaloisConnection.Defs
+public import Mathlib.Order.Concept
 
 /-!
 # Exclusion
@@ -21,6 +21,12 @@ those that conflict with every member of `P` are `lowerPolar (Conflict excl) P`;
 when exclusion is symmetric. These are the states at which a proposition with verifiers `P` is
 inexactly false.
 
+A concept of conflict, in the sense of formal concept analysis, is a pair of sets of states in which
+each is the set of states that conflict with every member of the other. Its extent holds the states
+that make a proposition true and its intent those that make it false, and exchanging the two is
+negation. These are the propositions of the perp semantics for orthologic, in which no state conflicts
+with itself and so none makes a proposition both true and false.
+
 ## Main definitions
 
 * `Truthmaker.Conflict`: two states conflict when a part of one excludes a part of the other.
@@ -34,6 +40,8 @@ inexactly false.
   compatibility exactly when it is the greatest state that does not conflict with it.
 * `Truthmaker.mem_upperClosure_upperPolar_conflict_iff`: such a state contains a state that every
   member of `P` conflicts with exactly when it contains no member of `P`.
+* `Truthmaker.forall_extent_inter_intent_subset_iff`: contradictions are true only at the states
+  that make everything true exactly when impossible states conflict with every state.
 * `Truthmaker.giPossible`: the possible states of an exclusion relation and the incompatibility
   over a lower set of states form a Galois insertion.
 * `Truthmaker.possibleFusion_iff`: Possible Fusion says that two possible states conflict exactly
@@ -131,6 +139,24 @@ theorem mem_upperClosure_upperPolar_conflict_iff (hs : s ∈ possible excl)
     s ∈ upperClosure (upperPolar (Conflict excl) P) ↔ s ∉ upperClosure P :=
   ⟨fun ⟨_, hu, hus⟩ ⟨_, ht, hts⟩ ↦ hs ((hu ht).mono hts hus),
     fun hP ↦ subset_upperClosure fun t ht ↦ by_contra fun hc ↦ hP ⟨t, ht, h hc⟩⟩
+
+/-! ### Concepts of conflict -/
+
+/-- No possible state makes a concept of conflict both true and false. -/
+theorem notMem_intent_of_mem_extent (hs : s ∈ possible excl) {c : Concept S S (Conflict excl)}
+    (h : s ∈ c.extent) : s ∉ c.intent :=
+  fun h' ↦ hs (Concept.rel_extent_intent h h')
+
+/-- Only the states that make every concept of conflict true make one both true and false exactly
+when impossible states conflict with every state. -/
+theorem forall_extent_inter_intent_subset_iff :
+    (∀ c : Concept S S (Conflict excl),
+        c.extent ∩ c.intent ⊆ (⊥ : Concept S S (Conflict excl)).extent) ↔
+      ∀ s ∉ possible excl, ∀ t, Conflict excl s t := by
+  refine ⟨fun h s hs t ↦ ?_, fun h c s hs t _ ↦
+    h s (not_not.2 (Concept.rel_extent_intent hs.1 hs.2)) t⟩
+  exact h (.ofObject _ s) ⟨subset_lowerPolar_upperPolar _ _ rfl,
+    (mem_upperPolar_singleton _).2 (not_not.1 hs)⟩ (Set.mem_univ t)
 
 end Preorder
 
