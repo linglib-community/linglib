@@ -5,46 +5,41 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Modal.Bisimulation
+public import Linglib.Logic.Modal.Semantics
 public import Linglib.Logic.Propositional.Basic
 public import Mathlib.Logic.Relator
 
 /-!
 # The language of knowledge and belief
 
-This file defines the propositional language of knowledge and belief, with operators for what each
-agent knows and believes and their duals, and its possible-worlds semantics. A model has, for each
-agent, an epistemic and a doxastic alternativeness relation, the doxastic alternatives among the
-epistemic ones, and knowing and believing are necessity along them, the box `ModalLogic.Box`.
+The propositional language of knowledge and belief has operators for what each agent knows and
+believes and for their duals. A model has, for each agent, an epistemic and a doxastic
+alternativeness relation, the doxastic alternatives among the epistemic ones. It is a Kripke model
+with two modalities for each agent, knowledge and belief, whose necessities are knowing and
+believing, and a formula is true at a world when it is true there in that Kripke model.
 
 The *theory* of a world is the set of formulas true at it, and the *truth set* of a formula is the
-set of worlds at which it is true. A relation between the worlds of two models is a *bisimulation*
-when related worlds satisfy the same atomic sentences and each alternative of one is related to an
-alternative of the other. Worlds related by a bisimulation satisfy the same formulas. A model is
-related in this way to the model that places a new world before one of its worlds, so the old
-worlds satisfy there what they satisfied.
+set of worlds at which it is true. A model is bisimilar to the model that places a new world before
+one of its worlds, so the old worlds satisfy there what they satisfied.
 
 ## Main definitions
 
 * `EpistemicLogic.Operator`, `EpistemicLogic.Formula`: the four operators for each agent in `A`,
   and the formulas in atoms `V` built with them, negation, conjunction and disjunction.
-* `EpistemicLogic.Model.interpretation`: the interpretation of the language in the propositions
-  about the worlds of a model.
+* `EpistemicLogic.Attitude`, `EpistemicLogic.Operator.toModal`: the modalities, what each agent
+  knows and what each agent believes, and the necessity or possibility each operator stands for.
 * `EpistemicLogic.Model`: a model with reflexive epistemic and serial doxastic alternativeness.
-* `EpistemicLogic.Model.Sat`: satisfaction of a formula at a world, its value under that
-  interpretation.
+* `EpistemicLogic.Model.toKripkeModel`: the Kripke model with those relations.
+* `EpistemicLogic.Model.Sat`: satisfaction of a formula at a world.
 * `EpistemicLogic.Model.theory`, `EpistemicLogic.Model.truthSet`: the formulas true at a world and
   the worlds at which a formula is true.
-* `EpistemicLogic.Model.toKripkeModel`: the Kripke model with a modality for each agent's
-  epistemic and one for its doxastic alternativeness.
 * `EpistemicLogic.Model.withPredecessor`: a model with a new world placed before a given one.
 
 ## Main results
 
-* `EpistemicLogic.Model.sat_iff_of_isBisimulation`: worlds related by a bisimulation satisfy the
-  same formulas.
 * `EpistemicLogic.Model.isBisimulation_withPredecessor`: a model is bisimilar to its extension by
   a predecessor, along the inclusion of its worlds.
+* `EpistemicLogic.Model.sat_withPredecessor`: the old worlds satisfy the same formulas there.
 
 ## Implementation notes
 
@@ -77,6 +72,19 @@ inductive Operator (A : Type*)
   | B (a : A)
   | C (a : A)
   deriving DecidableEq
+
+/-- The modalities of the language are what each agent knows and what each agent believes. -/
+inductive Attitude (A : Type*)
+  | knowledge (a : A)
+  | belief (a : A)
+
+/-- What each operator stands for: `K a` and `P a` for the necessity and the possibility of what
+`a` knows, `B a` and `C a` for those of what `a` believes. -/
+def Operator.toModal {A : Type*} : Operator A → ModalLogic.Operator (Attitude A)
+  | .K a => .box (.knowledge a)
+  | .P a => .diamond (.knowledge a)
+  | .B a => .box (.belief a)
+  | .C a => .diamond (.belief a)
 
 /-- The formulas of the language of knowledge and belief: atomic sentences, negation,
 conjunction, disjunction and the epistemic operators. -/
@@ -169,25 +177,19 @@ variable {W W' : Type*} (M : Model V A W)
 
 instance (a : A) : (M.epi a).IsRefl := M.epi_refl a
 
-/-- The operation on propositions that an operator is interpreted by: necessity or possibility
-along the agent's epistemic or doxastic alternativeness. -/
-def op : Operator A → (W → Prop) → W → Prop
-  | .K a => □[M.epi a]
-  | .P a => ◇[M.epi a]
-  | .B a => □[M.dox a]
-  | .C a => ◇[M.dox a]
+/-- The Kripke model whose modalities are the epistemic and the doxastic alternativeness of each
+agent. -/
+def toKripkeModel : KripkeModel (Attitude A) W V where
+  rel
+    | .knowledge a => M.epi a
+    | .belief a => M.dox a
+  val := M.val
 
-/-- The interpretation of the language in the propositions about the worlds of a model. -/
-def interpretation :
-    Propositional.Interpretation (Operator A) Propositional.Junction (W → Prop) where
-  neg p w := ¬ p w
-  op := M.op
-  bin
-    | .conj => fun p q w ↦ p w ∧ q w
-    | .disj => fun p q w ↦ p w ∨ q w
+instance (a : A) : (M.toKripkeModel.rel (.knowledge a)).IsRefl := M.epi_refl a
 
-/-- Satisfaction of a formula at a world: its value under the interpretation of the model. -/
-def Sat (p : Formula V A) : W → Prop := p.eval M.interpretation M.val
+/-- Satisfaction of a formula at a world: its truth there in the Kripke model. -/
+def Sat (p : Formula V A) : W → Prop :=
+  M.toKripkeModel.Sat Operator.toModal Propositional.Junction.eval p
 
 /-- The theory of a world, the formulas true at it. -/
 def theory (w : W) : Set (Formula V A) := {p | M.Sat p w}
@@ -209,43 +211,18 @@ variable [Fintype W] [∀ a w v, Decidable (w ~[M.epi a] v)] [∀ a w v, Decidab
   [∀ v, DecidablePred (M.val v)]
 
 /-- Satisfaction is decidable over finitely many worlds. -/
-def decSat : ∀ (p : Formula V A) (w : W), Decidable (M.Sat p w)
-  | .atom v, w => inferInstanceAs (Decidable (M.val v w))
-  | .neg p, w => @instDecidableNot _ (decSat p w)
-  | .and p q, w => @instDecidableAnd _ _ (decSat p w) (decSat q w)
-  | .or p q, w => @instDecidableOr _ _ (decSat p w) (decSat q w)
-  | .K a p, w => haveI := decSat p; inferInstanceAs (Decidable (□[M.epi a] (M.Sat p) w))
-  | .P a p, w => haveI := decSat p; inferInstanceAs (Decidable (◇[M.epi a] (M.Sat p) w))
-  | .B a p, w => haveI := decSat p; inferInstanceAs (Decidable (□[M.dox a] (M.Sat p) w))
-  | .C a p, w => haveI := decSat p; inferInstanceAs (Decidable (◇[M.dox a] (M.Sat p) w))
+instance (p : Formula V A) : DecidablePred (M.Sat p) :=
+  have : ∀ i w v, Decidable (w ~[M.toKripkeModel.rel i] v)
+    | .knowledge a, w, v => inferInstanceAs (Decidable (w ~[M.epi a] v))
+    | .belief a, w, v => inferInstanceAs (Decidable (w ~[M.dox a] v))
+  have : ∀ v, DecidablePred (M.toKripkeModel.val v) := fun v ↦
+    inferInstanceAs (DecidablePred (M.val v))
+  M.toKripkeModel.decidableSat _ _ p
 
-instance (p : Formula V A) (w : W) : Decidable (M.Sat p w) := M.decSat p w
-
-instance (p : Formula V A) (w : W) : Decidable (p ∈ M.theory w) := M.decSat p w
+instance (p : Formula V A) (w : W) : Decidable (p ∈ M.theory w) :=
+  inferInstanceAs (Decidable (M.Sat p w))
 
 end Decidable
-
-/-! ### Bisimulation -/
-
-/-- The Kripke model whose modalities are the epistemic and the doxastic alternativeness of each
-agent. -/
-def toKripkeModel : KripkeModel (A ⊕ A) W V where
-  rel := Sum.elim M.epi M.dox
-  val := M.val
-
-variable {M} in
-/-- Worlds related by a bisimulation satisfy the same formulas. -/
-theorem sat_iff_of_isBisimulation {M' : Model V A W'} {Z : SetRel W W'}
-    (h : M.toKripkeModel.IsBisimulation M'.toKripkeModel Z) (p : Formula V A) {w : W} {w' : W'}
-    (hw : w ~[Z] w') : M.Sat p w ↔ M'.Sat p w' := by
-  refine Propositional.Formula.eval_rel
-    (R := fun (q : W → Prop) (q' : W' → Prop) ↦ ∀ ⦃w w'⦄, w ~[Z] w' → (q w ↔ q' w'))
-    (fun _ _ hq _ _ hw ↦ not_congr (hq hw)) ?_ ?_ (fun v _ _ hw ↦ h.val_iff hw v) p hw
-  · rintro (a | a | a | a) _ _ hq _ _ hw
-    exacts [h.box_iff (i := .inl a) hq hw, h.diamond_iff (i := .inl a) hq hw,
-      h.box_iff (i := .inr a) hq hw, h.diamond_iff (i := .inr a) hq hw]
-  · rintro (_ | _) _ _ hp _ _ hq _ _ hw
-    exacts [and_congr (hp hw) (hq hw), or_congr (hp hw) (hq hw)]
 
 /-! ### A world before a world
 
@@ -303,7 +280,7 @@ theorem isBisimulation_withPredecessor : M.toKripkeModel.IsBisimulation
 
 theorem sat_withPredecessor (p : Formula V A) (w : W) :
     (M.withPredecessor w₀).Sat p (some w) ↔ M.Sat p w :=
-  (sat_iff_of_isBisimulation (M.isBisimulation_withPredecessor w₀) p rfl).symm
+  ((M.isBisimulation_withPredecessor w₀).sat_iff p rfl).symm
 
 theorem sat_withPredecessor_none_neg_B {a : A} {p : Formula V A} (h : ¬ M.Sat p w₀) :
     (M.withPredecessor w₀).Sat (∼B a p) none :=

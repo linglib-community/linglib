@@ -1,6 +1,7 @@
 module
 
 public import Studies.GeurtsPouscoulous2009
+public import Linglib.Logic.Modal.Semantics
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Data.Examples.Geurts2010
@@ -62,7 +63,7 @@ namespace Geurts2010
 
 open Examples (Item)
 
-open Set OptimalAssertion Inquisitive Inquisitive.Proposition
+open Set OptimalAssertion Inquisitive Inquisitive.Proposition ModalLogic
 open scoped SetRel
 
 variable {W : Type*} {s φ ψ : Set W}
@@ -173,33 +174,46 @@ end LongDisjunction
 Alternatives are sentences (pp. 29, 112), so complexity can be read off them. A speaker's state is
 the set of worlds compatible with what the speaker believes, and `may` quantifies over it. -/
 
-/-- The sentences of the examples of Chapter 6, over atomic clauses `P`. -/
-inductive Sentence (P : Type*) where
-  | atom : P → Sentence P
-  | neg : Sentence P → Sentence P
-  | or : Sentence P → Sentence P → Sentence P
-  | and : Sentence P → Sentence P → Sentence P
-  | may : Sentence P → Sentence P
+/-- The sentences of the examples of Chapter 6, over atomic clauses `P`, have negation, *or*, *and*
+and the one operator *may*. -/
+abbrev Sentence (P : Type*) : Type _ := Propositional.Formula Unit Propositional.Junction P
 
 namespace Sentence
 
 variable {P : Type*} {V : P → Set W} {x y a b c u : Sentence P} {p q : P}
 
+/-- An atomic clause. -/
+@[match_pattern] abbrev atom (p : P) : Sentence P := Propositional.Formula.atom p
+
+/-- The negation of a sentence. -/
+@[match_pattern] abbrev neg (x : Sentence P) : Sentence P := Propositional.Formula.neg x
+
+/-- A disjunction. -/
+@[match_pattern] abbrev or (x y : Sentence P) : Sentence P := .bin .disj x y
+
+/-- A conjunction. -/
+@[match_pattern] abbrev and (x y : Sentence P) : Sentence P := .bin .conj x y
+
+/-- A sentence under *may*. -/
+@[match_pattern] abbrev may (x : Sentence P) : Sentence P := .op () x
+
 /-- The number of nodes of a sentence, a first approximation to its complexity. -/
 def size : Sentence P → ℕ
-  | atom _ => 1
-  | neg x => x.size + 1
-  | or x y | and x y => x.size + y.size + 1
-  | may x => x.size + 1
+  | .atom _ => 1
+  | .neg x => size x + 1
+  | .or x y | .and x y => size x + size y + 1
+  | .may x => size x + 1
 
 /-- The worlds at which a sentence is true, given the valuation of its atomic clauses and the
-state `s` that `may` quantifies over. -/
-def eval (V : P → Set W) (s : Set W) : Sentence P → Set W
-  | atom p => V p
-  | neg x => (eval V s x)ᶜ
-  | or x y => eval V s x ∪ eval V s y
-  | and x y => eval V s x ∩ eval V s y
-  | may x => {_w | (s ∩ eval V s x).Nonempty}
+state `s` that `may` quantifies over: its truth in the Kripke model in which every world accesses
+the worlds of `s`, where `may` is possibility. -/
+def eval (V : P → Set W) (s : Set W) (x : Sentence P) : Set W :=
+  {w | KripkeModel.Sat ⟨fun _ : Unit ↦ {q | q.2 ∈ s}, fun p w ↦ w ∈ V p⟩ Operator.diamond
+    Propositional.Junction.eval x w}
+
+theorem eval_neg : (neg x).eval V s = (x.eval V s)ᶜ := rfl
+
+theorem eval_or : (or x y).eval V s = x.eval V s ∪ y.eval V s := rfl
 
 /-- $\mathrm{Bel}_S$: a speaker in state `s` believes the sentence. -/
 def Believes (V : P → Set W) (s : Set W) (x : Sentence P) : Prop := s ⊆ x.eval V s
@@ -215,12 +229,12 @@ theorem believes_may (hs : s.Nonempty) : (may x).Believes V s ↔ x.Poss V s :=
   ⟨fun h ↦ let ⟨_, hw⟩ := hs; h hw, fun h _ _ ↦ h⟩
 
 theorem poss_neg : (neg x).Poss V s ↔ ¬ x.Believes V s := by
-  simp [Poss, Believes, eval, inter_compl_nonempty_iff]
+  simp [Poss, Believes, eval_neg, inter_compl_nonempty_iff]
 
 theorem not_poss_neg : ¬ (neg x).Poss V s ↔ x.Believes V s := by rw [poss_neg, not_not]
 
 theorem poss_or : (or x y).Poss V s ↔ x.Poss V s ∨ y.Poss V s := by
-  simp only [Poss, eval, inter_union_distrib_left, union_nonempty]
+  simp only [Poss, eval_or, inter_union_distrib_left, union_nonempty]
 
 /-- The Standard Recipe's weak implicatures with Quality: the consistent states that believe the
 sentence uttered and none of the alternatives `alts`. -/

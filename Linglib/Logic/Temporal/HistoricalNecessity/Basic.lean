@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Modal.Bisimulation
 public import Linglib.Logic.Temporal.HistoricalNecessity.Defs
 public import Mathlib.Logic.Function.DependsOn
 
@@ -25,8 +24,6 @@ into the future.
 * `Temporal.Formula.sat_Fut`, `Temporal.Formula.sat_Pst`, `Temporal.Formula.sat_poss`: the dual
   operators are possibility.
 * `Temporal.Formula.dependsOn_sat`: truth depends only on the valuation of the atoms that occur.
-* `Temporal.Formula.sat_iff_of_comp_subset`: truth is invariant under a relation that is a
-  bisimulation for the operators that occur.
 * `Temporal.TWFrame.future_comp_historical_subset`: on a T × W frame a future step followed by a
   step to an alternative is a step to an alternative followed by a future step.
 
@@ -77,20 +74,7 @@ variable {M Atom I : Type*} {F : SetRel I I} {R : M → SetRel I I} {V : Atom �
 /-- The truth of a formula at a point depends only on the valuation of the atoms that occur in
 it. -/
 theorem dependsOn_sat (a : Formula M Atom) : DependsOn (fun V ↦ a.Sat F R V) a.atoms :=
-  a.dependsOn_eval (interpretation F R)
-
-/-- Points related by a relation that is a bisimulation for the operators occurring in a formula,
-and that respects the atoms occurring in it, agree on the formula. -/
-theorem sat_iff_of_comp_subset {I' : Type*} {F' : SetRel I' I'} {R' : M → SetRel I' I'}
-    {V' : Atom → I' → Prop} {Z : SetRel I I'} (a : Formula M Atom)
-    (hV : ∀ p ∈ a.atoms, ∀ ⦃i j⦄, i ~[Z] j → (V p i ↔ V' p j))
-    (forth : ∀ o ∈ a.operators, Z.inv ○ o.rel F R ⊆ o.rel F' R' ○ Z.inv)
-    (back : ∀ o ∈ a.operators, Z ○ o.rel F' R' ⊆ o.rel F R ○ Z) ⦃i : I⦄ ⦃j : I'⦄ (h : i ~[Z] j) :
-    a.Sat F R V i ↔ a.Sat F' R' V' j :=
-  Propositional.Formula.eval_rel_of_mem
-    (R := fun (p : I → Prop) (p' : I' → Prop) ↦ ∀ ⦃i j⦄, i ~[Z] j → (p i ↔ p' j))
-    (fun _ _ hp _ _ h ↦ not_congr (hp h)) (fun _ _ _ hp _ _ hq _ _ h ↦ and_congr (hp h) (hq h)) a
-    (fun o ho _ _ hp _ _ h ↦ box_iff_of_comp_subset (forth o ho) (back o ho) hp h) hV h
+  a.dependsOn_eval (interpretation (Operator.rel F R) .box fun _ ↦ And)
 
 end Formula
 

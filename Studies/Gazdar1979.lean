@@ -296,7 +296,7 @@ abbrev info (adm : Finset (Bool × Bool)) : Model (Fin 2) Unit (World adm) where
 
 instance (adm : Finset (Bool × Bool)) (φ : Formula (Fin 2) Unit) :
     DecidablePred (· ∈ (info adm).truthSet φ) :=
-  fun w ↦ (info adm).decSat φ w
+  inferInstanceAs (DecidablePred ((info adm).Sat φ))
 
 instance (adm : Finset (Bool × Bool)) (φ ψ : Formula (Fin 2) Unit) :
     Decidable ((info adm).truthSet φ ⊆ (info adm).truthSet ψ) :=

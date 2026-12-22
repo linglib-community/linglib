@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Monotone.Defs
-public import Linglib.Logic.Modal.Defs
 public import Linglib.Logic.Modal.Index.Basic
+public import Linglib.Logic.Modal.Semantics
 public import Linglib.Logic.Propositional.Basic
 
 /-!
@@ -32,8 +32,6 @@ equivalence at the time of the index.
 * `Temporal.Operator`: the tenses `G` and `H` and a necessity `nec m` for each `m`, with
   `Temporal.Operator.rel` the relation each is necessity along.
 * `Temporal.Formula`: formulas in atoms, negation, conjunction and the operators.
-* `Temporal.Formula.interpretation`: the interpretation of the language in the propositions about
-  the points of a frame.
 * `Temporal.Formula.Sat`: truth of a formula at a point, given a relation for the tenses and a
   relation for each necessity.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
@@ -66,7 +64,8 @@ equivalence at the time of the index.
 
 @[expose] public section
 
-open scoped SetRel ModalLogic
+open ModalLogic
+open scoped SetRel
 
 namespace Temporal
 
@@ -130,21 +129,12 @@ protected def imp (a b : Formula M Atom) : Formula M Atom := .neg (.and a (.neg 
 /-- Disjunction, `¬(¬a ∧ ¬b)`. -/
 protected def or (a b : Formula M Atom) : Formula M Atom := .neg (.and (.neg a) (.neg b))
 
-/-- The interpretation of the language in the propositions about the points of a frame: `G` and
-`H` are necessity along the relation `F` and its converse, and `nec m` is necessity along
-`R m`. -/
-def interpretation (F : SetRel I I) (R : M → SetRel I I) :
-    Propositional.Interpretation (Operator M) Unit (I → Prop) where
-  neg p i := ¬ p i
-  op o := □[o.rel F R]
-  bin _ p q i := p i ∧ q i
-
 /-- `a.Sat F R V i` is the truth of the formula `a` at the point `i` under the valuation `V`,
 where `G` and `H` are necessity along the relation `F` and its converse and `nec m` is necessity
 along `R m`. -/
 def Sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) (a : Formula M Atom) :
     I → Prop :=
-  a.eval (interpretation F R) V
+  KripkeModel.Sat ⟨Operator.rel F R, V⟩ .box (fun _ ↦ And) a
 
 end Formula
 
