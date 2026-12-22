@@ -5,7 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Order.Grade
 public import Linglib.Syntax.Feature.Person.Category
+public import Mathlib.Data.Finset.Grade
 public import Mathlib.Order.Minimal
 
 /-!
@@ -14,9 +16,9 @@ public import Mathlib.Order.Minimal
 The *configuration* of a referent is the set of speech-act participants it contains together
 with the number of its other members: the speaker with one other has the speaker and one. One
 configuration lies below another when it has a subset of the participants and no more others,
-as the configuration of a part lies below that of the whole. Cysouw's referential categories
-are the configurations with several others counted alike: every configuration but the empty one
-has exactly one category.
+as the configuration of a part lies below that of the whole, and the order is graded by the number
+of members. Cysouw's referential categories are the configurations with several others counted
+alike: every configuration but the empty one has exactly one category.
 
 A referent with a participant has no others at the least, and one with none has one. This is
 the logical minimum of Corbett's account of Rembarrnga, two members for the speaker with the
@@ -101,11 +103,13 @@ instance : DecidableLE Configuration := fun _ _ ↦ decidable_of_iff' _ le_def
 instance : PartialOrder Configuration := { PartialOrder.lift toProd toProd_injective with
   le := (· ≤ ·) }
 
-/-- `toProd` as an order embedding. -/
+/-- `toProd` as an order isomorphism. -/
 @[simps]
-def toProdHom : Configuration ↪o Finset Role × ℕ where
+def toProdIso : Configuration ≃o Finset Role × ℕ where
   toFun := toProd
-  inj' := toProd_injective
+  invFun p := ⟨p.1, p.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
   map_rel_iff' := Iff.rfl
 
 /-- The empty configuration, of no referent, lies below every other. -/
@@ -123,8 +127,15 @@ def card (x : Configuration) : ℕ := x.participants.card + x.others
 theorem eq_bot_iff_card_eq_zero : x = ⊥ ↔ x.card = 0 := by
   simp [Configuration.ext_iff, card]
 
-theorem card_le_card (h : x ≤ y) : x.card ≤ y.card :=
-  Nat.add_le_add (Finset.card_le_card h.1) h.2
+/-- Configurations are graded by the number of members. -/
+instance : GradeMinOrder ℕ Configuration :=
+  letI : GradeOrder ℕ Configuration := .liftRight toProd toProdIso.strictMono fun _ _ ↦
+    (apply_covBy_apply_iff toProdIso).2
+  { this with isMin_grade := fun a ha ↦ by rw [isMin_iff_eq_bot.1 ha]; exact isMin_bot }
+
+theorem grade_eq_card (x : Configuration) : grade ℕ x = x.card := rfl
+
+theorem card_le_card (h : x ≤ y) : x.card ≤ y.card := grade_mono (𝕆 := ℕ) h
 
 /-- The fewest others a referent with the participants `s` has: one where it has no participant,
 none otherwise. -/

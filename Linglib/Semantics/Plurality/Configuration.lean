@@ -101,28 +101,8 @@ theorem ne_bot_iff_one_le_card : x ≠ ⊥ ↔ 1 ≤ x.card := by
 /-- The atoms are the configurations of one member: the speaker, the addressee, and a single
 other. -/
 theorem isAtom_iff_card_eq_one : IsAtom x ↔ x.card = 1 := by
-  rw [isAtom_iff_le_of_ge]
-  constructor
-  · rintro ⟨hx, hmin⟩
-    obtain ⟨s, n⟩ := x
-    rcases s.eq_empty_or_nonempty with rfl | ⟨r, hr⟩
-    · have h1 : 1 ≤ n := by simpa [card] using ne_bot_iff_one_le_card.1 hx
-      have := (le_def.1
-        (hmin ⟨∅, 1⟩ (ne_bot_iff_one_le_card.2 (by simp [card])) ⟨le_rfl, h1⟩)).2
-      simp only [card, Finset.card_empty] at this ⊢
-      omega
-    · have := le_def.1 (hmin ⟨{r}, 0⟩ (ne_bot_iff_one_le_card.2 (by simp [card]))
-        ⟨Finset.singleton_subset_iff.2 hr, Nat.zero_le _⟩)
-      have hs : s = {r} := le_antisymm this.1 (Finset.singleton_subset_iff.2 hr)
-      have hn : n = 0 := Nat.le_zero.1 this.2
-      simp [card, hs, hn]
-  · intro h
-    refine ⟨ne_bot_iff_one_le_card.2 h.ge, fun y hy hyx ↦ ?_⟩
-    have h1 := ne_bot_iff_one_le_card.1 hy
-    obtain ⟨hp, hn⟩ := le_def.1 hyx
-    have hc := Finset.card_le_card hp
-    simp only [card] at h h1
-    exact le_def.2 ⟨(Finset.eq_of_subset_of_card_le hp (by omega)).ge, by omega⟩
+  simpa [Nat.isAtom_iff_eq_one, grade_eq_card] using
+    Set.ext_iff.1 (Feature.restrict_grade_preimage (D := Configuration) .atomic true .univ) x
 
 /-- The speaker with the addressee is no atom, whatever its others: the inclusive has no
 singular. -/
