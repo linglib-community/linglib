@@ -1,107 +1,78 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Order.BoundedOrder.Lattice
+public import Mathlib.Order.Hom.Basic
 
 /-!
-# Bilattices
+# The knowledge order
 
-One truth value can be compared with another in two ways: it may be truer, or it may say more. A
-**bilattice** is a set of values with both orders, a **truth order** and a **knowledge order**, each
-with meets and joins. A semantics of presupposition wants both. Among three truth values, undefined
-lies between false and true in truth, and below both in knowledge, since it says nothing. A
-bilattice is **interlaced**, in Fitting's sense, when the meet and join of each order respect the
-other order. Exchanging the two orders gives a bilattice again, and so does reversing the truth
-order, so every fact about bilattices has a dual, as [the bounds](##ofKnow_top_inf_ofKnow_bot)
-illustrate.
+A set of truth values can carry two orders. In the *truth order* `a ≤ b` means that `b` is at least
+as true as `a`, and in the *knowledge order* `a ≤ₖ b` means that `b` says at least as much as `a`.
+Belnap's four values record whether a sentence has been told true and whether it has been told
+false; told neither lies below told true in both orders, and lies above told false in truth and
+below it in knowledge. A type with two bounded lattice orders is Fitting's pre-bilattice, and
+Ginsberg's bilattices also have a negation.
+
+This file defines the type synonym `Know B`, which carries the knowledge order of `B`, and the
+corresponding relation and operations on `B`. It also gives the knowledge orders of `Know B`, of
+`Bᵒᵈ` and of function types.
+
+## Main definitions
+
+* `Bilattice.Know B`: a type synonym of `B` carrying the knowledge order.
+* `a ≤ₖ b`: the knowledge order as a relation on `B`.
+* `a ⊓ₖ b`, `a ⊔ₖ b`: the meet and join of the knowledge order as operations on `B`.
+* `Bilattice.knowIso`: an isomorphism of truth orders that preserves and reflects `≤ₖ`, as an
+  isomorphism of knowledge orders.
 
 ## Implementation notes
 
-The truth lattice is the carrier's own `[Lattice B]`, and the knowledge lattice lives on the type
-synonym `Know B` (cf. `OrderDual`), where the knowledge meet and join, Fitting's consensus `⊗` and
-gullibility `⊕`, are `⊓ₖ` and `⊔ₖ`. `Know B` is itself the bilattice with the two orders exchanged,
-and `Bᵒᵈ` the one with the truth order reversed.
+As with `OrderDual`, one should not use the definitional equality of `B` and `Know B`, but insert
+the coercions `toKnow : B ≃ Know B` and `ofKnow : Know B ≃ B`.
+
+No relation between the two orders is assumed here, and the knowledge order need not be a lattice:
+that of Kleene's three values has meets and no joins.
 
 ## References
 
-* [avron-1996]
-* [fitting-1990]
+* [belnap-1977]
+* [fitting-1994]
+* [ginsberg-1988]
 -/
 
 @[expose] public section
 
-universe u
-
-variable {B : Type u}
+variable {B : Type*}
 
 namespace Bilattice
 
-/-- The **knowledge copy** of a set of values is the same set, kept apart so that it can carry the
-knowledge order while the original carries the truth order. -/
-def Know (B : Type u) : Type u := B
+/-- `Know B` is a type synonym of `B` carrying the knowledge order. -/
+def Know (B : Type*) : Type _ := B
 
-/-- Every value has a counterpart in the knowledge copy, the same value read for its information. -/
+/-- `toKnow` is the identity function to the `Know` of a type. -/
 def toKnow : B ≃ Know B := Equiv.refl B
-/-- Every member of the knowledge copy is a value of the original set. -/
+
+/-- `ofKnow` is the identity function from the `Know` of a type. -/
 def ofKnow : Know B ≃ B := Equiv.refl B
 
 @[simp] theorem toKnow_ofKnow (x : Know B) : toKnow (ofKnow x) = x := rfl
 @[simp] theorem ofKnow_toKnow (x : B) : ofKnow (toKnow x) = x := rfl
 
 instance [DecidableEq B] : DecidableEq (Know B) := inferInstanceAs (DecidableEq B)
+instance [Fintype B] : Fintype (Know B) := inferInstanceAs (Fintype B)
 
-/-!
-### The dual bilattice
+/-! ### The relation and operations on `B` -/
 
-Exchanging the two orders of a bilattice gives a bilattice: what was the knowledge order is now the
-truth order, and the reverse. A fact proved for every bilattice therefore holds with the roles of
-truth and knowledge exchanged.
--/
+section LE
 
-instance [LE B] : LE (Know (Know B)) := inferInstanceAs (LE B)
-instance [Preorder B] : Preorder (Know (Know B)) := inferInstanceAs (Preorder B)
-instance [PartialOrder B] : PartialOrder (Know (Know B)) := inferInstanceAs (PartialOrder B)
-instance [Lattice B] : Lattice (Know (Know B)) := inferInstanceAs (Lattice B)
-instance [LE B] [BoundedOrder B] : BoundedOrder (Know (Know B)) := inferInstanceAs (BoundedOrder B)
-
-/-!
-### The truth-dual bilattice
-
-Reversing the truth order and keeping the knowledge order also gives a bilattice, in which true and
-false have changed places.
--/
-
-instance [LE (Know B)] : LE (Know Bᵒᵈ) := inferInstanceAs (LE (Know B))
-instance [Preorder (Know B)] : Preorder (Know Bᵒᵈ) := inferInstanceAs (Preorder (Know B))
-instance [PartialOrder (Know B)] : PartialOrder (Know Bᵒᵈ) :=
-  inferInstanceAs (PartialOrder (Know B))
-instance [Lattice (Know B)] : Lattice (Know Bᵒᵈ) := inferInstanceAs (Lattice (Know B))
-instance [LE (Know B)] [BoundedOrder (Know B)] : BoundedOrder (Know Bᵒᵈ) :=
-  inferInstanceAs (BoundedOrder (Know B))
-
-section Defs
-
-variable [Lattice (Know B)]
-
-/-- The **knowledge meet** of two values, written `⊓ₖ`, is their meet in the knowledge order, the
-most information that both contain. Fitting calls it their consensus. -/
-def kInf (x y : B) : B := ofKnow (toKnow x ⊓ toKnow y)
-/-- The **knowledge join** of two values, written `⊔ₖ`, is their join in the knowledge order, the
-least information that contains both. Fitting calls it gullibility. -/
-def kSup (x y : B) : B := ofKnow (toKnow x ⊔ toKnow y)
-
-@[inherit_doc] scoped infixl:70 " ⊓ₖ " => kInf
-@[inherit_doc] scoped infixl:65 " ⊔ₖ " => kSup
-
-@[simp] theorem toKnow_kInf (x y : B) : toKnow (x ⊓ₖ y) = toKnow x ⊓ toKnow y := rfl
-@[simp] theorem toKnow_kSup (x y : B) : toKnow (x ⊔ₖ y) = toKnow x ⊔ toKnow y := rfl
-
-end Defs
-
-section KLE
-
-/-- One value is below another in the **knowledge order**, written `≤ₖ`, when the second carries at
-least the information of the first. -/
+/-- `a ≤ₖ b` means that `b` is at least as informative as `a`. -/
 def kLE [LE (Know B)] (x y : B) : Prop := toKnow x ≤ toKnow y
 
 @[inherit_doc] scoped infix:50 " ≤ₖ " => kLE
@@ -109,125 +80,133 @@ def kLE [LE (Know B)] (x y : B) : Prop := toKnow x ≤ toKnow y
 theorem kLE_def [LE (Know B)] {x y : B} : x ≤ₖ y ↔ toKnow x ≤ toKnow y := Iff.rfl
 
 instance [LE (Know B)] [DecidableLE (Know B)] : DecidableRel (kLE (B := B)) :=
-  fun x y => inferInstanceAs (Decidable (toKnow x ≤ toKnow y))
+  fun x y ↦ inferInstanceAs (Decidable (toKnow x ≤ toKnow y))
 
-variable [Preorder (Know B)]
+@[refl] theorem kLE_refl [Preorder (Know B)] (x : B) : x ≤ₖ x := le_rfl
 
-@[refl] theorem kLE_refl (x : B) : x ≤ₖ x := le_rfl
-theorem kLE_trans {x y z : B} (h₁ : x ≤ₖ y) (h₂ : y ≤ₖ z) : x ≤ₖ z := le_trans h₁ h₂
+theorem kLE_trans [Preorder (Know B)] {x y z : B} (h₁ : x ≤ₖ y) (h₂ : y ≤ₖ z) : x ≤ₖ z :=
+  le_trans h₁ h₂
 
-instance : Trans (kLE (B := B)) (kLE (B := B)) (kLE (B := B)) := ⟨kLE_trans⟩
+instance [Preorder (Know B)] : Trans (kLE (B := B)) (kLE (B := B)) (kLE (B := B)) := ⟨kLE_trans⟩
 
-end KLE
-
-section KLEAntisymm
-
-variable [PartialOrder (Know B)]
-
-theorem kLE_antisymm {x y : B} (h₁ : x ≤ₖ y) (h₂ : y ≤ₖ x) : x = y :=
+theorem kLE_antisymm [PartialOrder (Know B)] {x y : B} (h₁ : x ≤ₖ y) (h₂ : y ≤ₖ x) : x = y :=
   toKnow.injective (le_antisymm h₁ h₂)
 
-end KLEAntisymm
+end LE
 
-/-!
-### Interlacing
+/-- `a ⊓ₖ b` is the meet of `a` and `b` in the knowledge order, their *consensus*. -/
+def kInf [Min (Know B)] (x y : B) : B := ofKnow (toKnow x ⊓ toKnow y)
 
-The meet and join of an order respect that order as a matter of course. In an interlaced bilattice
-they respect the other order too, so that learning more about the parts of a conjunction never loses
-information about the whole.
--/
+/-- `a ⊔ₖ b` is the join of `a` and `b` in the knowledge order, their *gullibility*. -/
+def kSup [Max (Know B)] (x y : B) : B := ofKnow (toKnow x ⊔ toKnow y)
 
-open scoped Bilattice in
-/-- A bilattice is **interlaced** when the truth meet and join are monotone in the knowledge order
-and the knowledge meet and join are monotone in the truth order ([avron-1996] Def 2.1(3)). -/
-class IsInterlaced (B : Type u) [Lattice B] [Lattice (Know B)] : Prop where
-  /-- truth meet `∧ = ⊓` is `≤_k`-monotone -/
-  inf_kmono : ∀ {x y : B}, x ≤ₖ y → ∀ z, (x ⊓ z) ≤ₖ (y ⊓ z)
-  /-- truth join `∨ = ⊔` is `≤_k`-monotone -/
-  sup_kmono : ∀ {x y : B}, x ≤ₖ y → ∀ z, (x ⊔ z) ≤ₖ (y ⊔ z)
-  /-- knowledge meet `⊓ₖ` is `≤_t`-monotone -/
-  kInf_tmono : ∀ {x y : B}, x ≤ y → ∀ z, (x ⊓ₖ z) ≤ y ⊓ₖ z
-  /-- knowledge join `⊔ₖ` is `≤_t`-monotone -/
-  kSup_tmono : ∀ {x y : B}, x ≤ y → ∀ z, (x ⊔ₖ z) ≤ y ⊔ₖ z
+@[inherit_doc] scoped infixl:70 " ⊓ₖ " => kInf
+@[inherit_doc] scoped infixl:65 " ⊔ₖ " => kSup
 
-/-- If a bilattice is interlaced, so is the bilattice with its two orders exchanged. -/
-instance [Lattice B] [Lattice (Know B)] [IsInterlaced B] : IsInterlaced (Know B) where
-  inf_kmono h z := IsInterlaced.kInf_tmono (B := B) h (ofKnow z)
-  sup_kmono h z := IsInterlaced.kSup_tmono (B := B) h (ofKnow z)
-  kInf_tmono h z := IsInterlaced.inf_kmono (B := B) h (ofKnow z)
-  kSup_tmono h z := IsInterlaced.sup_kmono (B := B) h (ofKnow z)
+@[simp] theorem toKnow_kInf [Min (Know B)] (x y : B) :
+    toKnow (x ⊓ₖ y) = toKnow x ⊓ toKnow y := rfl
 
-/-- If a bilattice is interlaced, so is the bilattice with its truth order reversed. -/
-instance [Lattice B] [Lattice (Know B)] [IsInterlaced B] : IsInterlaced Bᵒᵈ where
-  inf_kmono h z := IsInterlaced.sup_kmono (B := B) h (OrderDual.ofDual z)
-  sup_kmono h z := IsInterlaced.inf_kmono (B := B) h (OrderDual.ofDual z)
-  kInf_tmono h z := IsInterlaced.kInf_tmono (B := B) h (OrderDual.ofDual z)
-  kSup_tmono h z := IsInterlaced.kSup_tmono (B := B) h (OrderDual.ofDual z)
+@[simp] theorem toKnow_kSup [Max (Know B)] (x y : B) :
+    toKnow (x ⊔ₖ y) = toKnow x ⊔ toKnow y := rfl
 
-section Interlaced
+section SemilatticeInf
 
-variable [Lattice B] [Lattice (Know B)] [IsInterlaced B]
+variable [SemilatticeInf (Know B)] {a b c d : B}
 
-/-- In an interlaced bilattice, a truth meet whose two operands gain information gains
-information. -/
-theorem inf_kLE_inf {a b c d : B} (h₁ : a ≤ₖ b) (h₂ : c ≤ₖ d) : a ⊓ c ≤ₖ b ⊓ d :=
-  calc a ⊓ c ≤ₖ b ⊓ c := IsInterlaced.inf_kmono h₁ c
-    _ = c ⊓ b := inf_comm ..
-    _ ≤ₖ d ⊓ b := IsInterlaced.inf_kmono h₂ b
-    _ = b ⊓ d := inf_comm ..
+theorem kInf_kLE_left : a ⊓ₖ b ≤ₖ a := inf_le_left (α := Know B)
 
-/-- In an interlaced bilattice, a truth join whose two operands gain information gains
-information. -/
-theorem sup_kLE_sup {a b c d : B} (h₁ : a ≤ₖ b) (h₂ : c ≤ₖ d) : a ⊔ c ≤ₖ b ⊔ d :=
-  calc a ⊔ c ≤ₖ b ⊔ c := IsInterlaced.sup_kmono h₁ c
-    _ = c ⊔ b := sup_comm ..
-    _ ≤ₖ d ⊔ b := IsInterlaced.sup_kmono h₂ b
-    _ = b ⊔ d := sup_comm ..
+theorem kInf_kLE_right : a ⊓ₖ b ≤ₖ b := inf_le_right (α := Know B)
 
-/-- In an interlaced bilattice, a knowledge meet whose two operands become truer becomes truer. -/
-theorem kInf_le_kInf {a b c d : B} (h₁ : a ≤ b) (h₂ : c ≤ d) : a ⊓ₖ c ≤ b ⊓ₖ d :=
-  inf_kLE_inf (B := Know B) (a := toKnow a) (b := toKnow b) (c := toKnow c) (d := toKnow d) h₁ h₂
+theorem kLE_kInf (h₁ : a ≤ₖ b) (h₂ : a ≤ₖ c) : a ≤ₖ b ⊓ₖ c := le_inf (α := Know B) h₁ h₂
 
-/-- In an interlaced bilattice, a knowledge join whose two operands become truer becomes truer. -/
-theorem kSup_le_kSup {a b c d : B} (h₁ : a ≤ b) (h₂ : c ≤ d) : a ⊔ₖ c ≤ b ⊔ₖ d :=
-  sup_kLE_sup (B := Know B) (a := toKnow a) (b := toKnow b) (c := toKnow c) (d := toKnow d) h₁ h₂
+@[gcongr]
+theorem kInf_kLE_kInf (h₁ : a ≤ₖ b) (h₂ : c ≤ₖ d) : a ⊓ₖ c ≤ₖ b ⊓ₖ d :=
+  inf_le_inf (α := Know B) h₁ h₂
 
-/-!
-#### The four bounds
+theorem kInf_eq_left : a ⊓ₖ b = a ↔ a ≤ₖ b := inf_eq_left (α := Know B)
 
-A bounded bilattice has four extreme values: true and false at the ends of the truth order, and at
-the ends of the knowledge order a value with all the information and a value with none. In an
-interlaced bilattice each bound is a combination of two others: the consensus and the gullibility of
-`t` and `f` are the knowledge bounds, and the truth meet and join of the knowledge bounds are `f`
-and `t` ([fitting-1994] §6).
--/
+theorem kInf_eq_right : a ⊓ₖ b = b ↔ b ≤ₖ a := inf_eq_right (α := Know B)
 
-variable [BoundedOrder B] [BoundedOrder (Know B)]
+end SemilatticeInf
 
-theorem top_kInf_bot : (⊤ : B) ⊓ₖ ⊥ = ofKnow ⊥ :=
-  le_antisymm
-    (calc (⊤ : B) ⊓ₖ ⊥ = ⊥ ⊓ₖ ⊤ := congrArg ofKnow (inf_comm _ _)
-      _ ≤ ofKnow ⊥ ⊓ₖ ⊤ := IsInterlaced.kInf_tmono bot_le ⊤
-      _ = ofKnow ⊥ := congrArg ofKnow (bot_inf_eq _))
-    (calc ofKnow ⊥ = ofKnow ⊥ ⊓ₖ ⊥ := congrArg ofKnow (bot_inf_eq _).symm
-      _ ≤ ⊤ ⊓ₖ ⊥ := IsInterlaced.kInf_tmono le_top ⊥)
+section SemilatticeSup
 
-theorem top_kSup_bot : (⊤ : B) ⊔ₖ ⊥ = ofKnow ⊤ :=
-  le_antisymm
-    (calc (⊤ : B) ⊔ₖ ⊥ = ⊥ ⊔ₖ ⊤ := congrArg ofKnow (sup_comm _ _)
-      _ ≤ ofKnow ⊤ ⊔ₖ ⊤ := IsInterlaced.kSup_tmono bot_le ⊤
-      _ = ofKnow ⊤ := congrArg ofKnow (top_sup_eq _))
-    (calc ofKnow ⊤ = ofKnow ⊤ ⊔ₖ ⊥ := congrArg ofKnow (top_sup_eq _).symm
-      _ ≤ ⊤ ⊔ₖ ⊥ := IsInterlaced.kSup_tmono le_top ⊥)
+variable [SemilatticeSup (Know B)] {a b c d : B}
 
-/-- In a bounded interlaced bilattice, the truth meet of the two knowledge bounds, the value with
-all the information and the value with none, is false. -/
-theorem ofKnow_top_inf_ofKnow_bot : ofKnow ⊤ ⊓ ofKnow ⊥ = (⊥ : B) := top_kInf_bot (B := Know B)
+theorem kLE_kSup_left : a ≤ₖ a ⊔ₖ b := le_sup_left (α := Know B)
 
-/-- In a bounded interlaced bilattice, the truth join of the two knowledge bounds is true. -/
-theorem ofKnow_top_sup_ofKnow_bot : ofKnow ⊤ ⊔ ofKnow ⊥ = (⊤ : B) := top_kSup_bot (B := Know B)
+theorem kLE_kSup_right : b ≤ₖ a ⊔ₖ b := le_sup_right (α := Know B)
 
-end Interlaced
+theorem kSup_kLE (h₁ : a ≤ₖ c) (h₂ : b ≤ₖ c) : a ⊔ₖ b ≤ₖ c := sup_le (α := Know B) h₁ h₂
+
+@[gcongr]
+theorem kSup_kLE_kSup (h₁ : a ≤ₖ b) (h₂ : c ≤ₖ d) : a ⊔ₖ c ≤ₖ b ⊔ₖ d :=
+  sup_le_sup (α := Know B) h₁ h₂
+
+theorem kSup_eq_left : a ⊔ₖ b = a ↔ b ≤ₖ a := sup_eq_left (α := Know B)
+
+theorem kSup_self (a : B) : a ⊔ₖ a = a := sup_idem (α := Know B) a
+
+end SemilatticeSup
+
+section OrderIso
+
+variable {C : Type*} [LE B] [LE C]
+
+/-- An isomorphism of the truth orders that preserves and reflects `≤ₖ`, as an isomorphism of the
+knowledge orders. -/
+def knowIso [LE (Know B)] [LE (Know C)] (e : B ≃o C) (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) :
+    Know B ≃o Know C := ⟨ofKnow.trans (e.toEquiv.trans toKnow), he⟩
+
+theorem map_kInf_of_kLE_iff [SemilatticeInf (Know B)] [SemilatticeInf (Know C)] (e : B ≃o C)
+    (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) (a b : B) : e (a ⊓ₖ b) = e a ⊓ₖ e b :=
+  congrArg ofKnow ((knowIso e he).map_inf (toKnow a) (toKnow b))
+
+theorem map_kSup_of_kLE_iff [SemilatticeSup (Know B)] [SemilatticeSup (Know C)] (e : B ≃o C)
+    (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) (a b : B) : e (a ⊔ₖ b) = e a ⊔ₖ e b :=
+  congrArg ofKnow ((knowIso e he).map_sup (toKnow a) (toKnow b))
+
+end OrderIso
+
+/-! ### Exchanging the two orders
+
+The knowledge order of `Know B` is the truth order of `B`. -/
+
+instance [LE B] : LE (Know (Know B)) := inferInstanceAs (LE B)
+instance [Preorder B] : Preorder (Know (Know B)) := inferInstanceAs (Preorder B)
+instance [PartialOrder B] : PartialOrder (Know (Know B)) := inferInstanceAs (PartialOrder B)
+instance [SemilatticeInf B] : SemilatticeInf (Know (Know B)) := inferInstanceAs (SemilatticeInf B)
+instance [SemilatticeSup B] : SemilatticeSup (Know (Know B)) := inferInstanceAs (SemilatticeSup B)
+instance [Lattice B] : Lattice (Know (Know B)) := inferInstanceAs (Lattice B)
+instance [DistribLattice B] : DistribLattice (Know (Know B)) := inferInstanceAs (DistribLattice B)
+instance [LE B] [OrderBot B] : OrderBot (Know (Know B)) := inferInstanceAs (OrderBot B)
+instance [LE B] [OrderTop B] : OrderTop (Know (Know B)) := inferInstanceAs (OrderTop B)
+instance [LE B] [BoundedOrder B] : BoundedOrder (Know (Know B)) := inferInstanceAs (BoundedOrder B)
+
+/-! ### Reversing the truth order
+
+The knowledge order of `Bᵒᵈ` is the knowledge order of `B`. -/
+
+instance [LE (Know B)] : LE (Know Bᵒᵈ) := inferInstanceAs (LE (Know B))
+instance [Preorder (Know B)] : Preorder (Know Bᵒᵈ) := inferInstanceAs (Preorder (Know B))
+instance [PartialOrder (Know B)] : PartialOrder (Know Bᵒᵈ) :=
+  inferInstanceAs (PartialOrder (Know B))
+instance [SemilatticeInf (Know B)] : SemilatticeInf (Know Bᵒᵈ) :=
+  inferInstanceAs (SemilatticeInf (Know B))
+instance [SemilatticeSup (Know B)] : SemilatticeSup (Know Bᵒᵈ) :=
+  inferInstanceAs (SemilatticeSup (Know B))
+instance [Lattice (Know B)] : Lattice (Know Bᵒᵈ) := inferInstanceAs (Lattice (Know B))
+instance [DistribLattice (Know B)] : DistribLattice (Know Bᵒᵈ) :=
+  inferInstanceAs (DistribLattice (Know B))
+instance [LE (Know B)] [OrderBot (Know B)] : OrderBot (Know Bᵒᵈ) :=
+  inferInstanceAs (OrderBot (Know B))
+instance [LE (Know B)] [OrderTop (Know B)] : OrderTop (Know Bᵒᵈ) :=
+  inferInstanceAs (OrderTop (Know B))
+instance [LE (Know B)] [BoundedOrder (Know B)] : BoundedOrder (Know Bᵒᵈ) :=
+  inferInstanceAs (BoundedOrder (Know B))
+
+theorem kLE_dual_iff [LE (Know B)] {a b : Bᵒᵈ} :
+    a ≤ₖ b ↔ OrderDual.ofDual a ≤ₖ OrderDual.ofDual b := Iff.rfl
 
 /-! ### Function types
 
@@ -238,6 +217,25 @@ section Pi
 variable {ι : Type*} {π : ι → Type*}
 
 instance [∀ i, LE (Know (π i))] : LE (Know (∀ i, π i)) := inferInstanceAs (LE (∀ i, Know (π i)))
+instance [∀ i, Preorder (Know (π i))] : Preorder (Know (∀ i, π i)) :=
+  inferInstanceAs (Preorder (∀ i, Know (π i)))
+instance [∀ i, PartialOrder (Know (π i))] : PartialOrder (Know (∀ i, π i)) :=
+  inferInstanceAs (PartialOrder (∀ i, Know (π i)))
+instance [∀ i, SemilatticeInf (Know (π i))] : SemilatticeInf (Know (∀ i, π i)) :=
+  inferInstanceAs (SemilatticeInf (∀ i, Know (π i)))
+instance [∀ i, SemilatticeSup (Know (π i))] : SemilatticeSup (Know (∀ i, π i)) :=
+  inferInstanceAs (SemilatticeSup (∀ i, Know (π i)))
+instance [∀ i, Lattice (Know (π i))] : Lattice (Know (∀ i, π i)) :=
+  inferInstanceAs (Lattice (∀ i, Know (π i)))
+instance [∀ i, DistribLattice (Know (π i))] : DistribLattice (Know (∀ i, π i)) :=
+  inferInstanceAs (DistribLattice (∀ i, Know (π i)))
+instance [∀ i, LE (Know (π i))] [∀ i, OrderBot (Know (π i))] : OrderBot (Know (∀ i, π i)) :=
+  inferInstanceAs (OrderBot (∀ i, Know (π i)))
+instance [∀ i, LE (Know (π i))] [∀ i, OrderTop (Know (π i))] : OrderTop (Know (∀ i, π i)) :=
+  inferInstanceAs (OrderTop (∀ i, Know (π i)))
+instance [∀ i, LE (Know (π i))] [∀ i, BoundedOrder (Know (π i))] :
+    BoundedOrder (Know (∀ i, π i)) :=
+  inferInstanceAs (BoundedOrder (∀ i, Know (π i)))
 
 theorem pi_kLE_iff [∀ i, LE (Know (π i))] {f g : ∀ i, π i} : f ≤ₖ g ↔ ∀ i, f i ≤ₖ g i := Iff.rfl
 

@@ -12,24 +12,39 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.CompleteLattice.Basic
 
 /-!
-# The Ginsberg–Fitting product bilattice
+# The product of two lattices as a bilattice
 
-The standard way to build a bilattice is from evidence. A value of the **product** of two lattices
-is a pair: the evidence for a proposition and the evidence against it. One pair is truer than
-another when it has more for and less against, and it says more when it has more of both. With sets
-of worlds as evidence, a pair gives the worlds where a proposition is true and the worlds where it
-is false, and nothing keeps the two sets from overlapping or from leaving worlds out. When both
-coordinates come from one lattice, swapping them is Ginsberg's negation, and swapping them while
-complementing each is Fitting's conflation, which [leaves fixed the pairs whose evidence against is
-the complement of their evidence for](##Product.isExact_iff). Avron credits the construction to
-Ginsberg, generalized by Fitting.
+This file defines the Ginsberg–Fitting product `L ⊙ R` of two lattices. Its elements are the pairs
+`(a, b)` of evidence `a : L` for a proposition and evidence `b : R` against it, with
+
+* `(a₁, b₁) ≤ (a₂, b₂)` if and only if `a₁ ≤ a₂` and `b₂ ≤ b₁`,
+* `(a₁, b₁) ≤ₖ (a₂, b₂)` if and only if `a₁ ≤ a₂` and `b₁ ≤ b₂`.
+
+If the evidence is a set of worlds, a pair consists of the worlds where a proposition is true and
+the worlds where it is false, and the two sets may overlap or leave worlds out.
+
+If `L = R`, then `(a, b) ↦ (b, a)` is a negation, and if `L` also has an involutive complement, then
+`(a, b) ↦ (bᶜ, aᶜ)` is a conflation. The exact values of this conflation are the pairs `(a, aᶜ)`.
+
+## Main definitions
+
+* `Bilattice.Product L R`, with notation `L ⊙ R`: the product bilattice.
+* `Bilattice.Product.pro`, `Bilattice.Product.con`: the two coordinates of a pair.
+* `Bilattice.Product.mkExactLatticeHom`: over a Boolean algebra, `a ↦ (a, aᶜ)` as a lattice
+  homomorphism into the truth order.
+* `Bilattice.Product.ofKalman`: the inclusion of the pairs with disjoint coordinates.
+
+## Main results
+
+* `Bilattice.Product.isExact_iff`, `Bilattice.Product.isConsistent_iff`,
+  `Bilattice.Product.isAnticonsistent_iff`: the classes of conflation in coordinates.
 
 ## Implementation notes
 
 `[UPSTREAM]` candidate: mathlib has no bilattices.
 
-The product `L ⊙ R` has as carrier `L × Rᵒᵈ`, whose order is the truth order, and its knowledge
-order, that of `L × R`, is on the synonym `Know (L ⊙ R)`.
+`L ⊙ R` is defined as `L × Rᵒᵈ`, which carries the truth order, and `Know (L ⊙ R)` has the order of
+`L × R`.
 
 ## References
 
@@ -172,8 +187,6 @@ instance [CompleteLattice L] [CompleteLattice R] : CompleteLattice (Know (L ⊙ 
 instance [Preorder L] [Preorder R] [DecidableLE L] [DecidableLE R] :
     DecidableLE (Know (L ⊙ R)) :=
   inferInstanceAs (DecidableLE (L × R))
-instance [Fintype L] [Fintype R] : Fintype (Know (L ⊙ R)) :=
-  inferInstanceAs (Fintype (L × R))
 
 @[simp] theorem mk_kLE_mk [Preorder L] [Preorder R] {a₁ a₂ : L} {b₁ b₂ : R} :
     mk a₁ b₁ ≤ₖ mk a₂ b₂ ↔ a₁ ≤ a₂ ∧ b₁ ≤ b₂ := Iff.rfl
@@ -195,13 +208,10 @@ variable [Lattice L] [Lattice R] (x y : L ⊙ R)
 
 end KProj
 
-/-- The product of two lattices is an interlaced bilattice, so the meet and join of each order are
-monotone in the other order ([avron-1996] Thm 2.5). -/
+/-- The product of two lattices is interlaced ([avron-1996] Thm 2.5). -/
 instance [Lattice L] [Lattice R] : IsInterlaced (L ⊙ R) where
-  inf_kmono h _ := ⟨inf_le_inf h.1 le_rfl, sup_le_sup h.2 le_rfl⟩
-  sup_kmono h _ := ⟨sup_le_sup h.1 le_rfl, inf_le_inf h.2 le_rfl⟩
-  kInf_tmono h _ := ⟨inf_le_inf h.1 le_rfl, inf_le_inf h.2 le_rfl⟩
-  kSup_tmono h _ := ⟨sup_le_sup h.1 le_rfl, sup_le_sup h.2 le_rfl⟩
+  inf_kLE_inf_right _ _ _ h := ⟨inf_le_inf_right _ h.1, sup_le_sup_right h.2 _⟩
+  sup_kLE_sup_right _ _ _ h := ⟨sup_le_sup_right h.1 _, inf_le_inf_right _ h.2⟩
 
 /-!
 ### Negation

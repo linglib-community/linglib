@@ -217,13 +217,14 @@ theorem range_gapExt_ofProp_inf (p : W → Trivalent) :
 /-- Conjoining a two-valued condition gives a proposition above the original in the knowledge
 order exactly when the condition holds wherever the original is true: the conjunction then fills
 part of the gap with falsity and changes no value. -/
-theorem forall_kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
-    (∀ w, p w ≤ₖ ofProp (R w) ⊓ p w) ↔ posExt p ⊆ {w | R w} := by
+theorem kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
+    p ≤ₖ (fun w ↦ ofProp (R w)) ⊓ p ↔ posExt p ⊆ {w | R w} := by
   refine ⟨fun h w hw ↦ by_contra fun hR ↦ ?_, fun h w ↦ ?_⟩
-  · have := h w
+  · have : p w ≤ₖ ofProp (R w) ⊓ p w := h w
     rw [mem_posExt.1 hw] at this
     simp [show ¬ R w from hR, kLE_iff] at this
-  · by_cases ht : p w = .true
+  · change p w ≤ₖ ofProp (R w) ⊓ p w
+    by_cases ht : p w = .true
     · rw [ht, show ofProp (R w) = .true by simpa using h (mem_posExt.2 ht)]
       exact kLE_iff.2 (.inr rfl)
     · by_cases hR : R w
@@ -369,11 +370,10 @@ theorem isBivalent_condEvent_iff : IsBivalent (condEvent A B) ↔ ∀ w, A w := 
 *B*, so it never carries more information than *B*. -/
 theorem condEvent_kLE : condEvent A B w ≤ₖ ofProp (B w) := transplication_kLE _ _
 
-/-- A proposition is at every world either undefined or of the same value as a two-valued
-proposition *B* exactly when it is the conditional event of *B* on the condition that it is
-defined. -/
-theorem forall_kLE_ofProp_iff {p : W → Trivalent} :
-    (∀ w, p w ≤ₖ ofProp (B w)) ↔ p = condEvent (p · ≠ .undefined) B := by
+/-- A proposition is at most as informative as a two-valued proposition *B* exactly when it is the
+conditional event of *B* on the condition that it is defined. -/
+theorem kLE_ofProp_iff_eq_condEvent {p : W → Trivalent} :
+    p ≤ₖ (fun w ↦ ofProp (B w)) ↔ p = condEvent (p · ≠ .undefined) B := by
   refine ⟨fun h ↦ funext fun w ↦ ?_, fun h w ↦ ?_⟩
   · have := kLE_ofProp_iff.1 (h w)
     cases hp : p w <;> simp_all [condEvent]

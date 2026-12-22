@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
+public import Linglib.Logic.Bilattice.Distributive
 public import Linglib.Logic.Bilattice.Product
 
 /-!
@@ -25,7 +31,8 @@ monotone in the knowledge order in both arguments.
 * `Bilattice.Product.pro_guard`, `Bilattice.Product.con_guard`: the guard of a product in
   coordinates.
 * The identities of [fitting-1994] Figure 4: `Bilattice.guard_compl`, `Bilattice.guard_kInf` and
-  their kin for any bilattice, `Bilattice.Product.guard_kInf_left` and its kin for products.
+  their kin for any bilattice, `Bilattice.guard_inf` and `Bilattice.guard_sup` for distributive
+  ones, and `Bilattice.Product.guard_kInf_left` and its kin for products.
 
 ## Implementation notes
 
@@ -59,16 +66,16 @@ def guard (x y : B) : B := (x ⊓ₖ ⊤ ⊔ₖ (x ⊓ₖ ⊤)ᶜ) ⊓ₖ y
 variable (x y z : B)
 
 /-- The guard *x : y* never carries more information than *y*. -/
-theorem guard_kLE_right : guard x y ≤ₖ y := inf_le_right (α := Know B)
+theorem guard_kLE_right : guard x y ≤ₖ y := kInf_kLE_right
 
 /-- The knowledge join of *y* with the guard *x : y* is *y* ([fitting-1994] Figure 4). -/
 theorem kSup_guard_self : y ⊔ₖ guard x y = y :=
-  congrArg ofKnow (sup_eq_left.2 (guard_kLE_right x y))
+  kSup_eq_left.2 (guard_kLE_right x y)
 
 /-- The knowledge meet of *y* with the guard *x : y* is the guard *x : y* ([fitting-1994] Figure
 4). -/
 theorem kInf_guard_self : y ⊓ₖ guard x y = guard x y :=
-  congrArg ofKnow (inf_eq_right.2 (guard_kLE_right x y))
+  kInf_eq_right.2 (guard_kLE_right x y)
 
 /-- The guard by *x* of a knowledge meet is the knowledge meet of the two guards by *x*
 ([fitting-1994] Figure 4). -/
@@ -79,8 +86,8 @@ variable {x y} [Negation B]
 
 /-- The guard is monotone in the knowledge order in both arguments ([fitting-1994] §5). -/
 theorem guard_kLE_guard {x' y' : B} (hx : x ≤ₖ x') (hy : y ≤ₖ y') : guard x y ≤ₖ guard x' y' :=
-  have h : x ⊓ₖ ⊤ ≤ₖ x' ⊓ₖ ⊤ := inf_le_inf_right (α := Know B) _ hx
-  inf_le_inf (α := Know B) (sup_le_sup (α := Know B) h (compl_kLE_compl h)) hy
+  have h : x ⊓ₖ ⊤ ≤ₖ x' ⊓ₖ ⊤ := kInf_kLE_kInf hx (kLE_refl _)
+  kInf_kLE_kInf (kSup_kLE_kSup h (compl_kLE_compl h)) hy
 
 end Defs
 
@@ -89,6 +96,17 @@ join of the two guards by *x* ([fitting-1994] Figure 4). -/
 theorem guard_kSup [Top B] [Compl B] [DistribLattice (Know B)] (x y z : B) :
     guard x (y ⊔ₖ z) = guard x y ⊔ₖ guard x z :=
   congrArg ofKnow (inf_sup_left (α := Know B) _ _ _)
+
+section Distrib
+
+variable [DistribLattice B] [Top B] [Compl B] [Lattice (Know B)] [OrderBot (Know B)]
+  [IsInterlaced B] (x y z : B)
+
+theorem guard_inf : guard x (y ⊓ z) = guard x y ⊓ guard x z := kInf_inf_distrib_left _ _ _
+
+theorem guard_sup : guard x (y ⊔ z) = guard x y ⊔ guard x z := kInf_sup_distrib_left _ _ _
+
+end Distrib
 
 /-- The guard by *x* of a negation is the negation of the guard by *x* ([fitting-1994] Figure 4). -/
 theorem guard_compl [LE B] [Top B] [InvolutiveCompl B] [Lattice (Know B)] [Negation B]
@@ -112,7 +130,7 @@ theorem guard_le_guard_right [Top B] [Compl B] {x y z : B} (h : y ≤ z) :
 ([fitting-1994] §5). -/
 theorem guard_of_top_kLE [BoundedOrder B] [BoundedOrder (Know B)] [InvolutiveCompl B] {x : B}
     (h : (⊤ : B) ≤ₖ x) (y : B) : guard x y = y := by
-  have hx : x ⊓ₖ ⊤ = ⊤ := congrArg ofKnow (inf_eq_right.2 h)
+  have hx : x ⊓ₖ ⊤ = ⊤ := kInf_eq_right.2 h
   rw [guard, hx, InvolutiveCompl.compl_top, top_kSup_bot]
   exact congrArg ofKnow (top_inf_eq _)
 
@@ -173,7 +191,7 @@ first carries at most the information of the guard by the second ([fitting-1994]
 theorem guard_kLE_guard_of_le (h : x ≤ y) : guard x z ≤ₖ guard y z :=
   calc guard x z = guard x z ⊓ₖ guard y z := by
         rw [← guard_kInf_left, guard_kInf_eq_guard_inf, inf_eq_left.2 h]
-    _ ≤ₖ guard y z := inf_le_right (α := Know (L ⊙ L))
+    _ ≤ₖ guard y z := kInf_kLE_right
 
 end Lattice
 
@@ -183,12 +201,6 @@ variable [DistribLattice L] [BoundedOrder L] (x y z : L ⊙ L)
 
 theorem guard_kSup_left : guard (x ⊔ₖ y) z = guard x z ⊔ₖ guard y z := by
   ext <;> simp [inf_sup_right]
-
-theorem guard_inf : guard x (y ⊓ z) = guard x y ⊓ guard x z := by
-  ext <;> simp [inf_inf_distrib_left, inf_sup_left]
-
-theorem guard_sup : guard x (y ⊔ z) = guard x y ⊔ guard x z := by
-  ext <;> simp [inf_inf_distrib_left, inf_sup_left]
 
 end DistribLattice
 
