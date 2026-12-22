@@ -23,7 +23,7 @@ state supports `◇(a ∨ b)` and neither `◇b` nor the enriched `[◇(a ∨ b)
 
 namespace Aloni2022
 
-open Bilateral Team ModalLogic
+open Bilateral Team
 
 /-- The four worlds of Figure 4, named for the letters true at them. -/
 inductive World where
@@ -40,10 +40,10 @@ def val : Letter → World → Prop
   | .b, w => w = .ab ∨ w = .b
 
 /-- Figure 4(a): `w_ab` sees only `w_a`. -/
-def oneSuccessor : KripkeModel World Letter := ⟨fun w ↦ if w = .ab then {.a} else ∅, val⟩
+def oneSuccessor : Team.Model World Letter := ⟨fun w ↦ if w = .ab then {.a} else ∅, val⟩
 
 /-- Figure 4(b): `w_ab` sees `w_a` and `w_b`. -/
-def twoSuccessors : KripkeModel World Letter := ⟨fun w ↦ if w = .ab then {.a, .b} else ∅, val⟩
+def twoSuccessors : Team.Model World Letter := ⟨fun w ↦ if w = .ab then {.a, .b} else ∅, val⟩
 
 /-- The formula `◇(a ∨ b)`. -/
 abbrev possAOrB : Formula Letter := .poss (.disj (.atom .a) (.atom .b))

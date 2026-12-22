@@ -7,7 +7,7 @@ public import Linglib.Semantics.Polarity.Context.Degree
 public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Presupposition.TwoDimensional
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 public import Linglib.Data.Examples.Gajewski2007
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss

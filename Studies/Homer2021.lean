@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Modal.Projectivity
+public import Linglib.Logic.Natural.Modal
 public import Linglib.Semantics.Polarity.Environment
 public import Linglib.Data.Examples.Homer2021
 public import Studies.Chierchia2004
@@ -127,14 +127,15 @@ theorem leftTotal_accessible : Relator.LeftTotal (· ~[accessible] ·) :=
 
 /-- *It is possible that `p`*: some world of the modal base is a `p`-world. -/
 def possibility : Layer :=
-  ⟨accessible.preimage, .additive, ModalLogic.holdsFor_additive_preimage leftTotal_accessible⟩
+  ⟨accessible.preimage, .additive,
+    ProjectivitySignature.holdsFor_additive_preimage leftTotal_accessible⟩
 
 /-- *It is impossible that `p`*: no world of the modal base is a `p`-world. -/
 def impossible : Layer := Environment.compl * possibility
 
 /-- *I am sure that `p`*, *I claim that `p`*: every world of the modal base is a `p`-world. -/
 def necessity : Layer :=
-  ⟨accessible.core, .mult, ModalLogic.holdsFor_mult_core leftTotal_accessible⟩
+  ⟨accessible.core, .mult, ProjectivitySignature.holdsFor_mult_core leftTotal_accessible⟩
 
 @[simp]
 theorem signature_possibility : possibility.signature = .additive :=

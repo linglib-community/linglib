@@ -159,15 +159,8 @@ theorem mem_must_image_setOf_iff :
 together with its implicature. -/
 theorem mem_may_iff_possibly_and_implicature :
     w ∈ may R (Set.ofPred '' A) ↔
-      possibly {x | x.2 ∈ R x.1} A w ∧ implicature (possibly {x | x.2 ∈ R x.1}) A w := by
-  refine mem_may_image_setOf_iff.trans ⟨fun ⟨⟨p, hp⟩, h⟩ ↦ ⟨?_, fun S hS ↦ ?_⟩,
-    fun ⟨hT, hI⟩ ↦ ⟨?_, distribution_of_possibly _ hT hI⟩⟩
-  · exact (h p hp).imp fun v hv ↦ ⟨hv.1, p, hp, hv.2⟩
-  · obtain ⟨q, hqA, hqS⟩ := Set.exists_of_ssubset hS
-    exact (reason_iff (possibly_mono _) hS.subset).2 fun _ ↦
-      (h q hqA).imp fun v hv ↦ ⟨hv.1, q, ⟨hqA, hqS⟩, hv.2⟩
-  · obtain ⟨-, -, p, hp, -⟩ := hT
-    exact ⟨p, hp⟩
+      possibly {x | x.2 ∈ R x.1} A w ∧ implicature (possibly {x | x.2 ∈ R x.1}) A w :=
+  mem_may_image_setOf_iff.trans (possibly_and_implicature_iff _).symm
 
 -- p. 278: their necessity modal with its implicature, where some world is accessible
 theorem mem_must_of_necessarily (hT : necessarily {x | x.2 ∈ R x.1} A w)
@@ -182,15 +175,10 @@ theorem exists_mem_must_not_implicature :
     ∃ (R : Bool → Set Bool) (A : Set (Bool → Prop)) (w : Bool),
       w ∈ must R (Set.ofPred '' A) ∧ ¬ implicature (necessarily {x | x.2 ∈ R x.1}) A w := by
   refine ⟨fun _ ↦ Set.univ, {fun _ ↦ True, fun v ↦ v = true}, true,
-    mem_must_image_setOf_iff.2 ⟨⟨_, .inl rfl⟩, fun _ _ ↦ ⟨_, .inl rfl, trivial⟩, ?_⟩, fun h ↦ ?_⟩
+    mem_must_image_setOf_iff.2 ⟨⟨_, .inl rfl⟩, fun _ _ ↦ ⟨_, .inl rfl, trivial⟩, ?_⟩, ?_⟩
   · rintro p (rfl | rfl) <;> exact ⟨true, trivial, by trivial⟩
-  · have hne : (fun v : Bool ↦ v = true) ≠ fun _ ↦ True := fun h ↦ by simpa using congrFun h false
-    have hS : ({fun _ ↦ True} : Set (Bool → Prop)) ⊂ {fun _ ↦ True, fun v ↦ v = true} :=
-      ⟨Set.singleton_subset_iff.2 (.inl rfl), fun h ↦ hne (h (.inr rfl))⟩
-    obtain ⟨p, ⟨hp, hpS⟩, hpv⟩ := (reason_iff (necessarily_mono _) hS.subset).1 (h _ hS)
-      (fun _ _ ↦ ⟨_, rfl, trivial⟩) false trivial
-    rcases hp with rfl | rfl
-    exacts [hpS rfl, Bool.noConfusion hpv]
+  · rw [implicature_necessarily_pair _ fun h ↦ by simpa using congrFun h false]
+    simp [Box]
 
 /-! ### Jane's permissions and obligations (§2)
 

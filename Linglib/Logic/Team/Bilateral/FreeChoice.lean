@@ -32,9 +32,9 @@ open scoped Bilattice
 
 namespace Bilateral
 
-open Team ModalLogic
+open Team
 
-variable {W Atom : Type*} [DecidableEq W] {M : KripkeModel W Atom} {α β : Formula Atom}
+variable {W Atom : Type*} [DecidableEq W] {M : Model W Atom} {α β : Formula Atom}
   {s : Finset W}
 
 /-- Narrow-scope free choice, `[◇(α ∨ β)]⁺ ⊨ ◇α ∧ ◇β` ([aloni-2022] Fact 4). -/

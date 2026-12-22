@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 
 /-!
 # Models of the event-structure primitives

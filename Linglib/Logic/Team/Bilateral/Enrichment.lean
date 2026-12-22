@@ -40,7 +40,7 @@ open scoped SetFamily Bilattice
 
 namespace Bilateral
 
-open Team ModalLogic
+open Team
 
 variable {W Atom : Type*}
 
@@ -55,7 +55,7 @@ def Formula.enrich : Formula Atom → Formula Atom
   | .disj φ ψ => .conj (.disj φ.enrich ψ.enrich) .ne
   | .poss φ => .conj (.poss φ.enrich) .ne
 
-variable [DecidableEq W] {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W}
+variable [DecidableEq W] {M : Model W Atom} {φ ψ : Formula Atom} {s : Finset W}
 
 theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := by
   cases φ with

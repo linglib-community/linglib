@@ -6,8 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Logic.Function.Const
+public import Mathlib.Data.Set.Function
 public import Mathlib.Data.Set.Image
-public import Linglib.Logic.Modal.Extensional
+public import Linglib.Logic.Extensional
 
 /-!
 # Rigid designation

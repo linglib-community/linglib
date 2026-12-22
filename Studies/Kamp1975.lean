@@ -5,7 +5,7 @@ public import Linglib.Logic.Trivalent.Connectives
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Linglib.Logic.Modal.Extensional
+public import Linglib.Logic.Extensional
 
 /-!
 # Kamp (1975): Two theories about adjectives

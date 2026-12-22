@@ -75,7 +75,7 @@ theorem sat_iff_of_rel [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
       obtain ⟨l, hkl, hli⟩ := hFN (a := (k, i)) ⟨j, hkj, SetRel.symm N hij⟩
       exact ⟨l, hli, SetRel.symm N hkl⟩
     · exact subset_rfl
-  exact a.sat_iff_of_comp_subset (fun p _ ↦ hV p) (fun o ho ⟨i, k⟩ ⟨j, hji, hjk⟩ ↦
+  exact KripkeModel.sat_iff_of_comp_subset a (fun p _ ↦ hV p) (fun o ho ⟨i, k⟩ ⟨j, hji, hjk⟩ ↦
     let ⟨l, hil, hlk⟩ := key o ho (a := (i, k)) ⟨j, SetRel.symm N hji, hjk⟩
     ⟨l, hil, SetRel.symm N hlk⟩) key h
 

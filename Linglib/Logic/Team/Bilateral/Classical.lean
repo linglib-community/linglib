@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Defs
 public import Linglib.Logic.Team.Bilateral.Semantics
 
 /-!
@@ -42,7 +43,7 @@ open Team ModalLogic
 variable {W Atom : Type*}
 
 /-- Truth of a formula at a world of a Kripke model. -/
-def Formula.Realize (M : KripkeModel W Atom) : Formula Atom → W → Prop
+def Formula.Realize (M : Model W Atom) : Formula Atom → W → Prop
   | .atom p, w => M.val p w
   | .bot, _ => False
   | .ne, _ => True
@@ -51,7 +52,7 @@ def Formula.Realize (M : KripkeModel W Atom) : Formula Atom → W → Prop
   | .disj φ ψ, w => φ.Realize M w ∨ ψ.Realize M w
   | .poss φ, w => ∃ v ∈ M.access w, φ.Realize M v
 
-variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {w : W} {p : Atom}
+variable {M : Model W Atom} {φ ψ : Formula Atom} {s : Finset W} {w : W} {p : Atom}
 
 @[simp] theorem realize_atom : (Formula.atom p).Realize M w ↔ M.val p w := .rfl
 
@@ -70,7 +71,7 @@ variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {w : W} 
 
 /-- Possibility is the possibility modality of the accessibility relation. -/
 theorem realize_poss_iff_diamond :
-    (Formula.poss φ).Realize M w ↔ ◇[M.accessible] (φ.Realize M) w := .rfl
+    (Formula.poss φ).Realize M w ↔ ◇[M.toKripkeModel.rel ()] (φ.Realize M) w := .rfl
 
 @[simp] theorem realize_nec : φ.nec.Realize M w ↔ ∀ v ∈ M.access w, φ.Realize M v := by
   simp [Formula.nec]

@@ -381,6 +381,15 @@ inductive Junction
   | disj
   deriving DecidableEq
 
+/-- The classical truth function of conjunction and of disjunction. -/
+def Junction.eval : Junction → Prop → Prop → Prop
+  | .conj, a, b => a ∧ b
+  | .disj, a, b => a ∨ b
+
+instance {a b : Prop} [Decidable a] [Decidable b] : ∀ j : Junction, Decidable (j.eval a b)
+  | .conj => inferInstanceAs (Decidable (a ∧ b))
+  | .disj => inferInstanceAs (Decidable (a ∨ b))
+
 namespace Interpretation
 
 variable {D D' : Type*}

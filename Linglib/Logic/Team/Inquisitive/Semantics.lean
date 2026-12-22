@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Logic.Modal.Kripke
 public import Linglib.Logic.Team.Modality
+public import Linglib.Logic.Team.Model
 public import Linglib.Logic.Team.Inquisitive.Syntax
 public import Mathlib.Order.UpperLower.Principal
 
@@ -73,14 +73,14 @@ theorem subset_access {w : W} {t : Finset W} (ht : t ∈ M.inq w) : t ⊆ M.acce
 
 end Model
 
-/-- A Kripke model as the inquisitive modal model relating each world to the single state `R[w]`
-of its successors. -/
-def _root_.ModalLogic.KripkeModel.toInquisitive (M : ModalLogic.KripkeModel W Atom) :
+/-- A model of a team logic as the inquisitive modal model relating each world to the single state
+`R[w]` of its successors. -/
+def _root_.Team.Model.toInquisitive (M : Team.Model W Atom) :
     Model W Atom :=
   ⟨fun w ↦ {M.access w}, M.val⟩
 
-@[simp] theorem _root_.ModalLogic.KripkeModel.access_toInquisitive [DecidableEq W]
-    (M : ModalLogic.KripkeModel W Atom) (w : W) : M.toInquisitive.access w = M.access w :=
+@[simp] theorem _root_.Team.Model.access_toInquisitive [DecidableEq W]
+    (M : Team.Model W Atom) (w : W) : M.toInquisitive.access w = M.access w :=
   Finset.sup_singleton
 
 /-! ### Support (Definitions 3.1.3 and 3.2.3; §8.2, §8.3) -/

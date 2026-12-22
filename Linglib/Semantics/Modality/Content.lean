@@ -1,7 +1,8 @@
 module
 
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Logic.Modal.Defs
 public import Mathlib.Data.PFun
+public import Mathlib.Order.Interval.Set.Defs
 
 /-!
 # Content modality

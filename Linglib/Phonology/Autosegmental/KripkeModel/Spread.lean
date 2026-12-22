@@ -24,7 +24,7 @@ by one that has the source's tokens on that tier and below it and the target's o
 
 @[expose] public section
 
-open ModalLogic
+open ModalLogic SetRel
 
 namespace Autosegmental.AR
 
@@ -144,7 +144,7 @@ theorem exists_isBisimulation_spreadTier {w : List S} {j : ι} {m n : ℕ} {s' :
     (hrest : ∀ t, ¬ j ≤ t → (g₀ s').word t = (g₀ w[n]).word t) :
     ∃ r, (((w.set n s').map g₀).prod.toKripkeModel).IsBisimulation
         ((spreadTier g₀ w (Order.pred j) j m n).toKripkeModel) r ∧
-      ∀ k < w.length, r (⊥, k) (⊥, k) := by
+      ∀ k < w.length, (⊥, k) ~[r] (⊥, k) := by
   have hcovj := Order.pred_covBy_of_ne_bot hj
   have hnle := hcovj.lt.not_ge
   have tok_below : ∀ {t : ι}, j ≤ t →

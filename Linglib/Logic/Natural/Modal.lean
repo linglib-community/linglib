@@ -17,10 +17,13 @@ not additive at a world that accesses two points.
 
 ## Main results
 
-* `ModalLogic.holdsFor_additive_preimage`: possibility along a serial relation is additive.
-* `ModalLogic.holdsFor_mult_core`: necessity along a serial relation is multiplicative.
-* `ModalLogic.not_holdsFor_mult_preimage`, `ModalLogic.not_holdsFor_additive_core`: at a world
-  that accesses two points, possibility is not multiplicative and necessity is not additive.
+* `NaturalLogic.ProjectivitySignature.holdsFor_additive_preimage`: possibility along a serial
+  relation is additive.
+* `NaturalLogic.ProjectivitySignature.holdsFor_mult_core`: necessity along a serial relation is
+  multiplicative.
+* `NaturalLogic.ProjectivitySignature.not_holdsFor_mult_preimage`,
+  `NaturalLogic.ProjectivitySignature.not_holdsFor_additive_core`: at a world that accesses two
+  points, possibility is not multiplicative and necessity is not additive.
 
 ## References
 
@@ -29,9 +32,9 @@ not additive at a world that accesses two points.
 
 @[expose] public section
 
-open NaturalLogic ProjectivitySignature SetRel
+open SetRel
 
-namespace ModalLogic
+namespace NaturalLogic.ProjectivitySignature
 
 variable {W W' : Type*} {R : SetRel W' W}
 
@@ -62,4 +65,4 @@ theorem not_holdsFor_additive_core {w : W'} {u v : W} (hu : w ~[R] u) (hv : w ~[
     (fun hx ↦ .inr fun hxv ↦ huv (hx.symm.trans hxv)) .inl with h' | h'
   exacts [h' hu rfl, h' hv rfl]
 
-end ModalLogic
+end NaturalLogic.ProjectivitySignature
