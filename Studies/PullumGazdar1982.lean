@@ -123,14 +123,14 @@ English noun, the third person singular or the plain present of an English verb,
 the infinitive or the third person singular present of a Dutch verb, or a Mohawk word that
 contains the stem, accents apart. -/
 def Entry.Printed : Entry → List Char → Prop
-  | .noun n, w => ∃ m ∈ [Number.singular, .plural], (n.realize m).map String.toList = some w
+  | .noun n, w => ∃ m, (n.realize m).map String.toList = some w
   | .verb v, w => w = (v.realize .thirdSg).toList ∨ w = (v.realize .plainPresent).toList
   | .name n, w => w = n.form.toList
   | .dutchVerb v, w => w = v.infinitive.toList ∨ some w = v.present.map String.toList
   | .stem n, w => n.form.toList <:+: w.map unaccent
 
 instance : ∀ (e : Entry) (w : List Char), Decidable (e.Printed w)
-  | .noun _, _ => inferInstanceAs (Decidable (∃ m ∈ _, _))
+  | .noun n, w => inferInstanceAs (Decidable (∃ m, (n.realize m).map String.toList = some w))
   | .verb _, _ => inferInstanceAs (Decidable (_ ∨ _))
   | .name _, _ => inferInstanceAs (Decidable (_ = _))
   | .dutchVerb _, _ => inferInstanceAs (Decidable (_ ∨ _))
@@ -609,18 +609,18 @@ theorem isXY_isContextFree : Language.IsContextFree ({w | IsXY w} : Language Sym
 
 /-- The forms of the English nouns of the rows, each with the number at which the noun has
 it. -/
-def nounForms : List (String × Number) :=
+def nounForms : List (String × Number.SgPl) :=
   [English.Nouns.woman, English.Nouns.man].flatMap fun n ↦
-    [Number.singular, .plural].filterMap fun m ↦ (n.realize m).map (·, m)
+    [Number.SgPl.singular, .plural].filterMap fun m ↦ (n.realize m).map (·, m)
 
 /-- The present forms of the English verbs of the rows, each with the number of the subject it
 agrees with: singular for the third person singular and plural for the plain present. -/
-def verbForms : List (String × Number) :=
+def verbForms : List (String × Number.SgPl) :=
   [English.Verbs.smoke, English.Verbs.drink].flatMap fun v ↦
     [(v.realize .thirdSg, .singular), (v.realize .plainPresent, .plural)]
 
 /-- The numbers of the forms of a lexicon that a row prints, in order. -/
-def numbers (lex : List (String × Number)) (r : Datum) : List Number :=
+def numbers (lex : List (String × Number.SgPl)) (r : Datum) : List Number.SgPl :=
   Gloss.occurrences lex (Gloss.tokens r.primaryText)
 
 /-- (17): a *respectively* sentence satisfies Langendoen's characterization if each verb agrees in

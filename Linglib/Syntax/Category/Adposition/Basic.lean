@@ -26,6 +26,7 @@ p. 54).
 ## Main definitions
 
 * `Adposition`: the entry.
+* `Adposition.enclitic`: a postposition that is an enclitic on a noun phrase.
 * `Adposition.Linearization`, `Adposition.Complement`: positions and complement kinds.
 * `Adposition.IsPreposition`, `IsPostposition`, `IsCircumposition`, `IsAmbiposition`: the
   position classes.
@@ -119,6 +120,11 @@ structure Adposition where
   deriving DecidableEq
 
 namespace Adposition
+
+/-- `enclitic form functions` is the postposition *form*, an enclitic on a noun phrase, marking
+`functions`. -/
+def enclitic (form : String) (functions : Finset Case.Function) : Adposition :=
+  { morphs := [.encl form], linearization := {.post}, functions, complements := {some .np} }
 
 variable (a : Adposition)
 

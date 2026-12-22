@@ -77,11 +77,11 @@ preposition.
 
 open Word (Features)
 open Word.Features (finite)
-open _root_.Agreement (Dimension Target)
+open Number (SgPl)
+open _root_.Agreement (Cell Target Values)
 open Function
 
 namespace English.Auxiliaries
-
 
 /-! ### Agreement
 
@@ -90,32 +90,20 @@ A finite verb agrees with its subject in person and number ([huddleston-pullum-2
 
 /-- The values of a cell of an English finite verb: a person and one
 of the two numbers, and a single value in the dimensions no English verb agrees in. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => Nouns.numberSystem
-  | .gender => Unit
-  | .case => Unit
-  | .definiteness => Unit
-
-/-- A cell of an English finite verb. -/
-abbrev Cell := (d : Dimension) → Value d
+abbrev Value := Values SgPl
 
 /-- The cell of a subject of a person and a number. -/
-def cell (p : Person) (n : Number) (hn : n ∈ Nouns.numberSystem := by decide) : Cell
+def cell (p : Person) (n : SgPl) : Cell Value
   | .person => p
-  | .number => ⟨n, hn⟩
+  | .number => n
   | .gender => ()
   | .case => ()
   | .definiteness => ()
 
 /-- The predicate target whose form is `f` of the subject's person and number, given a person
 and the plural that each change the form of the third person singular. -/
-def ofForm (f : Person → Nouns.numberSystem → String)
-    (p : Person)
-    (hp : f p ⟨.singular, by decide⟩ ≠
-      f .third ⟨.singular, by decide⟩)
-    (hn : f .third ⟨.plural, by decide⟩ ≠
-      f .third ⟨.singular, by decide⟩) :
+def ofForm (f : Person → SgPl → String) (p : Person)
+    (hp : f p .singular ≠ f .third .singular) (hn : f .third .plural ≠ f .third .singular) :
     Target Value String :=
   .ofDependsOn {.predicate} (fun x ↦ f (x .person) (x .number)) {.person, .number}
     (fun x y h ↦ by simp only [h .person (by simp), h .number (by simp)])
@@ -125,21 +113,22 @@ def ofForm (f : Person → Nouns.numberSystem → String)
 
 /-- The present of *be*: *am* in the first person singular, *is* in the third, and *are*
 elsewhere ([huddleston-pullum-2002] ch. 3 §1.1). -/
-def bePresentForm (p : Person) :
-    Nouns.numberSystem → String :=
-  Number.elim Nouns.numberSystem
-    (match p with | .first => "am" | .third => "is" | _ => "are") "are"
+def bePresentForm : Person → SgPl → String
+  | .first, .singular => "am"
+  | .third, .singular => "is"
+  | _, _ => "are"
 
 /-- The preterite of *be*: *was* in the first and the third person singular, and *were*
 elsewhere ([huddleston-pullum-2002] ch. 3 §1.1). -/
-def bePreteriteForm (p : Person) :
-    Nouns.numberSystem → String :=
-  Number.elim Nouns.numberSystem (match p with | .second => "were" | _ => "was") "were"
+def bePreteriteForm : Person → SgPl → String
+  | .second, .singular | _, .plural => "were"
+  | _, .singular => "was"
 
 /-- The present of a verb with a third person singular form `third` and a plain present form
 `plain`, which serves every other subject ([huddleston-pullum-2002] ch. 3 §1.1). -/
-def presentForm {α : Type*} (third plain : α) (p : Person) : Nouns.numberSystem → α :=
-  Number.elim Nouns.numberSystem (match p with | .third => third | _ => plain) plain
+def presentForm {α : Type*} (third plain : α) : Person → SgPl → α
+  | .third, .singular => third
+  | _, _ => plain
 
 /-- The present of *be* inflects for person and number. -/
 def bePresent : Target Value String :=
@@ -157,11 +146,10 @@ def havePresent : Target Value String :=
 def doPresent : Target Value String :=
   ofForm (presentForm "does" "do") .first (by decide) (by decide)
 
-private theorem factorsThrough_ofForm {f g : Person →
-      Nouns.numberSystem → String}
+private theorem factorsThrough_ofForm {f g : Person → SgPl → String}
     (h : ∀ p n q m, f p n = f q m → g p n = g q m) :
-    FactorsThrough (fun x : Cell ↦ g (x .person) (x .number))
-      (fun x : Cell ↦ f (x .person) (x .number)) :=
+    FactorsThrough (fun x : Cell Value ↦ g (x .person) (x .number))
+      (fun x : Cell Value ↦ f (x .person) (x .number)) :=
   fun _ _ ↦ h _ _ _ _
 
 /-- The present of *have* distinguishes only cells that the present of *be* distinguishes
@@ -183,8 +171,8 @@ theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form b
 
 /-- The entry of the form of a cell in a tense, with the person and the number that every cell
 with that form shares. -/
-def ofCell (f : Person → Nouns.numberSystem → String) (tense : Tense) (p : Person)
-    (n : Nouns.numberSystem) : Auxiliary.Form where
+def ofCell (f : Person → SgPl → String) (tense : Tense) (p : Person)
+    (n : SgPl) : Auxiliary.Form where
   form := f p n
   features := (finite tense).withAgreement
     (Morphology.fibreInf (uncurry f) (fun c ↦ .personNumber c.1 c.2) (p, n))
@@ -288,19 +276,19 @@ def ought : ModalAuxiliary where
 /-! ### *Be*, *have* and *do* -/
 
 /-- *am*, the present of *be* in the first person singular. -/
-def am : Auxiliary.Form := ofCell bePresentForm .present .first ⟨.singular, by decide⟩
+def am : Auxiliary.Form := ofCell bePresentForm .present .first .singular
 
 /-- *is*, the present of *be* in the third person singular. -/
-def is_ : Auxiliary.Form := ofCell bePresentForm .present .third ⟨.singular, by decide⟩
+def is_ : Auxiliary.Form := ofCell bePresentForm .present .third .singular
 
 /-- *are*, the present of *be* in the second person and the plurals. -/
-def are : Auxiliary.Form := ofCell bePresentForm .present .second ⟨.singular, by decide⟩
+def are : Auxiliary.Form := ofCell bePresentForm .present .second .singular
 
 /-- *was*, the preterite of *be* in the first and the third person singular. -/
-def was : Auxiliary.Form := ofCell bePreteriteForm .past .third ⟨.singular, by decide⟩
+def was : Auxiliary.Form := ofCell bePreteriteForm .past .third .singular
 
 /-- *were*, the preterite of *be* in the second person and the plurals. -/
-def were : Auxiliary.Form := ofCell bePreteriteForm .past .second ⟨.singular, by decide⟩
+def were : Auxiliary.Form := ofCell bePreteriteForm .past .second .singular
 
 /-- *were*, the irrealis of *be*, a form only in the first and the third person singular, *If I
 were you*, where it contrasts with the preterite *was* ([huddleston-pullum-2002] ch. 3 §1.7). -/
@@ -310,10 +298,10 @@ def wereIrrealis : Auxiliary.Form where
 
 /-- *have*, the plain present of *have*. -/
 def have_ : Auxiliary.Form :=
-  ofCell (presentForm "has" "have") .present .first ⟨.singular, by decide⟩
+  ofCell (presentForm "has" "have") .present .first .singular
 
 /-- *has*, the present of *have* in the third person singular. -/
-def has : Auxiliary.Form := ofCell (presentForm "has" "have") .present .third ⟨.singular, by decide⟩
+def has : Auxiliary.Form := ofCell (presentForm "has" "have") .present .third .singular
 
 /-- *had*, the preterite of *have*, for every subject. -/
 def had : Auxiliary.Form where
@@ -321,10 +309,10 @@ def had : Auxiliary.Form where
   features := finite .past
 
 /-- *do*, the plain present of *do*. -/
-def do_ : Auxiliary.Form := ofCell (presentForm "does" "do") .present .first ⟨.singular, by decide⟩
+def do_ : Auxiliary.Form := ofCell (presentForm "does" "do") .present .first .singular
 
 /-- *does*, the present of *do* in the third person singular. -/
-def does : Auxiliary.Form := ofCell (presentForm "does" "do") .present .third ⟨.singular, by decide⟩
+def does : Auxiliary.Form := ofCell (presentForm "does" "do") .present .third .singular
 
 /-- *did*, the preterite of *do*, for every subject. -/
 def did : Auxiliary.Form where
@@ -480,17 +468,16 @@ def negativesOf (l : List Auxiliary.Form) : List Auxiliary.Form :=
   (contractions.filter (·.1 ∈ l)).map (·.2)
 
 /-- The person and number cells of a finite verb. -/
-def cells : List (Person × Nouns.numberSystem) :=
-  [⟨Number.singular, by decide⟩, ⟨.plural, by decide⟩].flatMap fun n ↦
-    [Person.first, .second, .third].map (·, n)
+def cells : List (Person × SgPl) :=
+  [SgPl.singular, .plural].flatMap fun n ↦ [Person.first, .second, .third].map (·, n)
 
 /-- The paradigm of a form of the subject's person and number: the form at the bundle of each
 person and number. -/
-def paradigm (f : Person → Nouns.numberSystem → String) : Agreement.Paradigm String :=
+def paradigm (f : Person → SgPl → String) : Agreement.Paradigm String :=
   .tabulate (fun c ↦ .personNumber c.1 c.2) (uncurry f) cells
 
-theorem realize_paradigm (f : Person → Nouns.numberSystem → String) (p : Person)
-    (n : Nouns.numberSystem) : (paradigm f).realize (.personNumber p n) = some (f p n) :=
+theorem realize_paradigm (f : Person → SgPl → String) (p : Person) (n : SgPl) :
+    (paradigm f).realize (.personNumber p n) = some (f p n) :=
   Agreement.Paradigm.realize_tabulate (k := (p, n)) (by decide) (by revert p n; decide)
 
 /-- A modal determines the plain form. It has one form for every subject and no paradigm. -/

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Finset.Insert
+public import Mathlib.Basic.Nontrivial.Defs
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -18,12 +18,20 @@ over, and is stated in `Semantics/Plurality/Cardinality.lean` for the values fix
 cardinality and in `Syntax/Feature/Person/Configuration.lean` for the values of a person. The
 quadral is excluded, Corbett reanalysing apparent quadrals (Sursurunga, Tangga) as paucals.
 
-A number system is the set of values a language has, a `Finset Number`.
+The numbers a language distinguishes are what its forms are given at. Most languages with number
+have a singular and a plural and no other, and give their forms at `Number.SgPl`; a language with
+others has a type of its own, as Bayso does. A claim about which numbers go together is about a
+`Finset Number` (`Syntax/Feature/Number/System.lean`).
 
 ## Main definitions
 
 * `Number`: the number values.
-* `Number.elim`: a function on a system of the singular and the plural, by its values at the two.
+* `Number.SgPl`: the singular and the plural.
+
+## Implementation notes
+
+`Number.SgPl` is a type with a coercion to `Number` and not a subset of it, as mathlib's `SignType`
+is a type and not a set of integers, so that a paradigm is defined by matching on the two.
 
 ## References
 
@@ -70,18 +78,21 @@ inductive Number where
 
 namespace Number
 
-/-- A function on the values of a system of the singular and the plural, by its value at
-each. -/
-def elim {β : Sort*} (s : Finset Number) (sg pl : β)
-    (_h : s = {.singular, .plural} := by decide) (n : s) : β :=
-  if n.1 = .plural then pl else sg
+/-- The singular and the plural, the numbers of a language that distinguishes these two. -/
+inductive SgPl where
+  /-- The singular. -/
+  | singular
+  /-- The plural. -/
+  | plural
+  deriving DecidableEq, Repr, Fintype
 
-variable {β : Sort*} {s : Finset Number} {sg pl : β} {h : s = {.singular, .plural}}
+/-- The comparative value of a singular or a plural. -/
+@[coe] def SgPl.toNumber : SgPl → Number
+  | singular => .singular
+  | plural => .plural
 
-@[simp] theorem elim_singular (hs : .singular ∈ s) : elim s sg pl h ⟨.singular, hs⟩ = sg :=
-  rfl
+instance : Coe SgPl Number := ⟨SgPl.toNumber⟩
 
-@[simp] theorem elim_plural (hp : .plural ∈ s) : elim s sg pl h ⟨.plural, hp⟩ = pl :=
-  rfl
+instance : Nontrivial SgPl := ⟨.singular, .plural, by decide⟩
 
 end Number

@@ -32,29 +32,13 @@ adjective. After *mga* most speakers require the plural form, which the cells do
 namespace Tagalog.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
-/-- Tagalog distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The values Tagalog distinguishes in each dimension are the three persons, the singular and
 the plural and the three cases, and it distinguishes no gender and no definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => numberSystem
-  | .gender => Unit
-  | .case => Case
-  | .definiteness => Unit
-
-/-- A cell of a Tagalog paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl (case := Case)
 
 /-! ### The *ma-* adjective -/
 
@@ -69,8 +53,9 @@ inductive MaForm where
 
 /-- The forms a pluralizable *ma-* adjective may take with a number: the plain form with the
 singular, and either form with the plural. -/
-def maForms : numberSystem → Finset MaForm :=
-  Number.elim numberSystem {.plain} {.plain, .duplicated}
+def maForms : SgPl → Finset MaForm
+  | .singular => {.plain}
+  | .plural => {.plain, .duplicated}
 
 /-- The pluralizable *ma-* adjective, used as a modifier and as a predicate, inflects for
 number. -/

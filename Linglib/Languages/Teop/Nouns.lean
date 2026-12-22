@@ -59,22 +59,21 @@ inductive Article where
   | o
   deriving DecidableEq, Repr, Fintype
 
-/-- Teop distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
-instance : Nontrivial numberSystem :=
-  ⟨⟨⟨.singular, by decide⟩, ⟨.plural, by decide⟩, by decide⟩⟩
-
 /-- The basic article of a noun, by class and number. -/
-def headArticle (c : NounClass) : numberSystem → Article :=
-  Number.elim numberSystem (match c with | .e => .e | .a => .a | .o => .o)
-    (match c with | .e | .a => .o | .o => .a)
+def headArticle : NounClass → Number.SgPl → Article
+  | .e, .singular => .e
+  | .a, .singular => .a
+  | .o, .singular => .o
+  | .e, .plural | .a, .plural => .o
+  | .o, .plural => .a
 
 /-- The article of an adjective or numeral agreeing with a noun, by the noun's class and
 number. -/
-def targetArticle (c : NounClass) : numberSystem → Article :=
-  Number.elim numberSystem (match c with | .e | .a => .a | .o => .o)
-    (match c with | .e | .a => .o | .o => .a)
+def targetArticle : NounClass → Number.SgPl → Article
+  | .e, .singular | .a, .singular => .a
+  | .o, .singular => .o
+  | .e, .plural | .a, .plural => .o
+  | .o, .plural => .a
 
 /-- A Teop noun with its class. -/
 abbrev Noun := GenderedNoun NounClass

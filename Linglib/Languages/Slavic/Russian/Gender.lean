@@ -155,7 +155,4 @@ inductive Animacy where
   | inanimate
   deriving DecidableEq, Repr, Fintype
 
-/-- Russian distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 end Russian.Gender

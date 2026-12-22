@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Feature.Case.Basic
 
 /-!
@@ -20,6 +21,7 @@ dative and a second core case, are covered by bound pronouns.
 
 * `Warndarang.Case`, `Warndarang.Case.label`: the six cases, and the comparative value each is
   named for.
+* `Warndarang.Case.exponents`: the suffixes of each case.
 
 ## References
 
@@ -56,5 +58,17 @@ def Case.label : Case → _root_.Case
   | inst => .inst
   | all => .all
   | purp => .purp
+
+/-- The suffixes of a case, none for the nominative ([heath-1980]). -/
+def Case.exponents : Case → List Morphology.Morph
+  | nom => []
+  | loc => [.suff "yaŋa"]
+  | abl => [.suff "wala"]
+  | inst => [.suff "miri"]
+  | all => [.suff "ñiyi"]
+  | purp => [.suff "ni"]
+
+/-- The suffixes separate the six cases. -/
+theorem Case.exponents_injective : Function.Injective Case.exponents := by decide
 
 end Warndarang

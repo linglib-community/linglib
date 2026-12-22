@@ -62,13 +62,12 @@ inductive AdjForm where
   | e
   deriving DecidableEq, Repr, Fintype
 
-/-- Romanian distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The ending an agreeing adjective takes with each gender, in each number. -/
-def Value.adjForm (g : Value) : numberSystem → AdjForm :=
-  Number.elim numberSystem (match g with | .masc => .zero | .fem => .ă | .neut => .zero)
-    (match g with | .masc => .i | .fem => .e | .neut => .e)
+def Value.adjForm : Value → Number.SgPl → AdjForm
+  | .masc, .singular | .neut, .singular => .zero
+  | .fem, .singular => .ă
+  | .masc, .plural => .i
+  | .fem, .plural | .neut, .plural => .e
 
 theorem faithful_adjForm : Gender.Faithful Value.adjForm := by decide
 

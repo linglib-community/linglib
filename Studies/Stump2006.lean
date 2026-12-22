@@ -162,7 +162,7 @@ def attested (l : CzNoun) (σ : CzCell) : Finset (List String) :=
 
 theorem attested_nonempty : ∀ l σ, (attested l σ).Nonempty := by decide +kernel
 
-theorem filosof_cellMates : 2 ≤ (attested .filosof (.of .dat .singular)).card := by decide +kernel
+theorem filosof_cellMates : 2 ≤ (attested .filosof (.dat, .singular)).card := by decide +kernel
 
 /-! ### Stems and lexical entries -/
 
@@ -378,7 +378,7 @@ theorem stemFor_eq_of_realizes {l : CzNoun} {σ : CzCell} {z : Stem}
 
 -- where rules (14) and (17) both apply, in the locative plural, the narrower (17) gives the stem
 theorem stemFor_locPl_of_mem : ∀ l, ∀ r₁₄ ∈ rule14 l, ∀ r₁₇ ∈ rule17 l,
-    stemFor l (.of .loc .plural) = r₁₇.exponent := by
+    stemFor l (.loc, .plural) = r₁₇.exponent := by
   decide +kernel
 
 theorem exists_mem_rule14_mem_rule17 : ∃ l, ∃ r₁₄ ∈ rule14 l, ∃ r₁₇ ∈ rule17 l,
@@ -457,8 +457,8 @@ theorem czRealize_stemFor_eq_declension_iff : ∀ l σ,
 
 -- Tables 6 and 8, Table 9.2
 theorem filosof_nomPl :
-    attested .filosof (.of .nom .plural) = {Czech.Declension.segments "filosofové"} ∧
-      Czech.filosof.forms (.of .nom .plural) = [Czech.Declension.segments "filosofi"] := by
+    attested .filosof (.nom, .plural) = {Czech.Declension.segments "filosofové"} ∧
+      Czech.filosof.forms (.nom, .plural) = [Czech.Declension.segments "filosofi"] := by
   decide +kernel
 
 -- n. 14, Table 9.5, p. 467, p. 292
@@ -474,27 +474,27 @@ theorem predseda_eq_hrdina : ∀ σ, czRealize (stemFor .predseda σ) σ =
 -- (17), (18)
 theorem sluha_eq_hrdina_iff : ∀ σ, czRealize (stemFor .sluha σ) σ =
     ((Czech.sluha.cls.endings σ).map (Czech.sluha.stem ++ ·)).toFinset ↔
-      σ ≠ .of .loc .plural := by
+      σ ≠ (.loc, .plural) := by
   decide +kernel
 
 -- (17), (18), p. 467, pp. 292
-theorem sluha_locPl : czRealize (stemFor .sluha (.of .loc .plural)) (.of .loc .plural) =
+theorem sluha_locPl : czRealize (stemFor .sluha (.loc, .plural)) (.loc, .plural) =
       {Czech.Declension.segments "sluzích"} ∧
-    czRealize ⟨.sluha, .hardMasc⟩ (.of .loc .plural) = {Czech.Declension.segments "sluzích"} := by
+    czRealize ⟨.sluha, .hardMasc⟩ (.loc, .plural) = {Czech.Declension.segments "sluzích"} := by
   decide +kernel
 
 -- (17), (18), p. 462, p. 295
-theorem filolog_locPl : czRealize (stemFor .filolog (.of .loc .plural)) (.of .loc .plural) =
+theorem filolog_locPl : czRealize (stemFor .filolog (.loc, .plural)) (.loc, .plural) =
       {Czech.Declension.segments "filolozích"} ∧
-    czRealize ⟨.filolog, .hardMasc⟩ (.of .loc .plural) =
+    czRealize ⟨.filolog, .hardMasc⟩ (.loc, .plural) =
       {Czech.Declension.segments "filolozích"} := by
   decide +kernel
 
 -- p. 465, p. 292
 theorem filologu_voc :
-    czRealize (stemFor .filolog (.of .voc .singular)) (.of .voc .singular) =
+    czRealize (stemFor .filolog (.voc, .singular)) (.voc, .singular) =
         {Czech.Declension.segments "filologu"} ∧
-      Czech.Declension.Class.chlap.endings (.of .voc .singular) = [["e"]] := by
+      Czech.Declension.Class.chlap.endings (.voc, .singular) = [["e"]] := by
   decide +kernel
 
 /-! ### Heteroclisis -/
@@ -878,12 +878,6 @@ inductive HPerson
   | third
   deriving DecidableEq, Fintype, Repr
 
-/-- The numbers of Table 26 are the singular and the plural. -/
-inductive HNumber
-  | singular
-  | plural
-  deriving DecidableEq, Fintype, Repr
-
 /-- A cell of Table 26 has a tense, a person and a number. -/
 structure HCell where
   /-- `tense` is the cell's tense. -/
@@ -891,19 +885,19 @@ structure HCell where
   /-- `person` is the cell's person. -/
   person : HPerson
   /-- `number` is the cell's number. -/
-  number : HNumber
+  number : Number.SgPl
   deriving DecidableEq, Fintype, Repr
 
 /-- The values of a category of the hypothetical verbs. -/
 @[reducible] def VCategory.Value : VCategory → Type
   | .tense => HTense
   | .person => HPerson
-  | .number => HNumber
+  | .number => Number.SgPl
 
 instance : ∀ c : VCategory, DecidableEq c.Value
   | .tense => inferInstanceAs (DecidableEq HTense)
   | .person => inferInstanceAs (DecidableEq HPerson)
-  | .number => inferInstanceAs (DecidableEq HNumber)
+  | .number => inferInstanceAs (DecidableEq Number.SgPl)
 
 /-- `hProps σ c` is the value of the category `c` at the cell `σ`. -/
 def hProps (σ : HCell) : ∀ c : VCategory, c.Value
@@ -1403,12 +1397,9 @@ theorem pcr_skt : SatisfiesPCR caseNumber sktClasses sktNominalRules := by
 
 /-! ### Russian MAT' (Table 5) -/
 
-/-- The Russian numbers are the singular and the plural. -/
-abbrev RuNumber : Finset Number := {.singular, .plural}
-
 /-- A Russian content cell pairs one of the six cases with a number; the prepositional is the
 locative. -/
-abbrev RuCell : Type := Russian.Case × RuNumber
+abbrev RuCell : Type := Russian.Case × Number.SgPl
 
 /-- MAT' is the one Russian lexeme considered. -/
 inductive RuNoun
@@ -1430,7 +1421,7 @@ def RuStem.decl : RuStem → Russian.Gender.DeclClass
 /-- `matRule` gives the cells other than the nominative and accusative singular form
 correspondents built on the coradical *mater'*. -/
 def matRule : DomainRule RuCell RuStem :=
-  ⟨{σ | ¬ (σ.2.1 = .singular ∧ (σ.1 = .nom ∨ σ.1 = .acc))}, .mater⟩
+  ⟨{σ | ¬ (σ.2 = .singular ∧ (σ.1 = .nom ∨ σ.1 = .acc))}, .mater⟩
 
 /-- `matLinkage` builds MAT' on its root *mat'* in the nominative and accusative singular and on
 *mater'* elsewhere. -/

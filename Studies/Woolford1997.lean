@@ -3,7 +3,6 @@ module
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
-public import Linglib.Languages.NezPerce.Case
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Case.Dependent
 public import Linglib.Syntax.Obligatoriness
@@ -48,6 +47,8 @@ rule of dependent case derives the same patterns where objects can be nominative
 
 ## References
 
+* [deal-2016a]
+* [deal-2026]
 * [woolford-1997]
 * [burzio-1986]
 * [marantz-1991]
@@ -640,10 +641,11 @@ theorem card_coreCases :
     nezPerce.coreCases.card = 4 ∧ thangu.coreCases.card = 3 ∧ kalkatungu.coreCases.card = 4 := by
   decide
 
--- objective and accusative are one comparative accusative, as in the language file's paradigm, and
--- Thangu's only object Case is Schebeck's accusative (note 35)
+-- objective and accusative are one comparative accusative, so that Nez Perce has the three cases of
+-- its relative pronoun ([deal-2016a], reproduced in [deal-2026] (22)), and Thangu's only object
+-- Case is Schebeck's accusative (note 35)
 theorem image_label_coreCases :
-    nezPerce.coreCases.image AbstractCase.label = Finset.univ.image NezPerce.Case.label ∧
+    nezPerce.coreCases.image AbstractCase.label = {.nom, .erg, .acc} ∧
       thangu.coreCases.image AbstractCase.label = {.nom, .erg, .acc} := by
   decide
 

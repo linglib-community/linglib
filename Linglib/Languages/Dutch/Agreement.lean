@@ -24,27 +24,14 @@ predicative adjective has no ending and inflects for nothing.
 namespace Dutch.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
-/-- The values Dutch distinguishes in each dimension are the three persons, the numbers, the
-common gender and the neuter, and the definiteness of the noun phrase, and it distinguishes no
-case. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => Number
-  | .gender => Gender.Value
-  | .case => Unit
-  | .definiteness => Definiteness
-
-/-- A cell of a Dutch paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+/-- The values Dutch distinguishes in each dimension are the three persons, the singular and the
+plural, the common gender and the neuter, and the definiteness of the noun phrase, and it
+distinguishes no case. -/
+abbrev Value := Values SgPl Gender.Value Unit Definiteness
 
 /-! ### The adjective -/
 

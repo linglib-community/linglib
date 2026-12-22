@@ -32,51 +32,32 @@ the feminine singular *-η* and the masculine plural *-οι* are both *-i*.
 namespace Greek.StandardModern.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
-/-- Modern Greek distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The values Modern Greek distinguishes in each dimension are the three persons, the singular
 and the plural, the three genders and the four cases, and it distinguishes no definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => numberSystem
-  | .gender => Gender.Value
-  | .case => Case
-  | .definiteness => Unit
-
-/-- A cell of a Modern Greek paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl Gender.Value Case
 
 /-! ### The adjective -/
 
 /-- The ending of an adjective in *-os*, *-i*, *-o* such as *ómorfos* 'beautiful', by gender,
 number and case. -/
-def adjectiveEnding (g : Gender.Value) (n : numberSystem) (c : Case) : String :=
-  Number.elim numberSystem (n := n)
-    (match g, c with
-      | .masculine, .nom => "-os"
-      | .masculine, .acc => "-o"
-      | .masculine, .gen => "-u"
-      | .masculine, .voc => "-e"
-      | .feminine, .gen => "-is"
-      | .feminine, _ => "-i"
-      | .neuter, .gen => "-u"
-      | .neuter, _ => "-o")
-    (match g, c with
-      | _, .gen => "-on"
-      | .masculine, .acc => "-us"
-      | .masculine, _ => "-i"
-      | .feminine, _ => "-es"
-      | .neuter, _ => "-a")
+def adjectiveEnding : Gender.Value → SgPl → Case → String
+  | .masculine, .singular, .nom => "-os"
+  | .masculine, .singular, .acc => "-o"
+  | .masculine, .singular, .gen => "-u"
+  | .masculine, .singular, .voc => "-e"
+  | .feminine, .singular, .gen => "-is"
+  | .feminine, .singular, _ => "-i"
+  | .neuter, .singular, .gen => "-u"
+  | .neuter, .singular, _ => "-o"
+  | _, .plural, .gen => "-on"
+  | .masculine, .plural, .acc => "-us"
+  | .masculine, .plural, _ => "-i"
+  | .feminine, .plural, _ => "-es"
+  | .neuter, .plural, _ => "-a"
 
 /-- The adjective, used attributively and predicatively, inflects for gender, number and
 case. -/

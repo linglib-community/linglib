@@ -38,27 +38,14 @@ mainly in poetry (Wade §145) and which the table leaves out.
 namespace Russian.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
 /-- The values Russian distinguishes in each dimension are the three persons,
 the singular and the plural, the genders with their subgenders, and the six cases,
 and it distinguishes no definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => Gender.numberSystem
-  | .gender => Gender.Value × Gender.Animacy
-  | .case => Case
-  | .definiteness => Unit
-
-/-- A cell of a Russian paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl (Gender.Value × Gender.Animacy) Case
 
 /-! ### The long adjective -/
 
@@ -107,28 +94,24 @@ def LongEnding.form : LongEnding → String
 
 /-- The ending of the hard-stem long adjective *nóvyj* 'new' by the gender and subgender of its
 controller, its number and its case, the table of [wade-2020] §145. -/
-def longEnding (g : Gender.Value) (a : Gender.Animacy) (n : Gender.numberSystem)
-    (c : Case) : LongEnding :=
-  Number.elim Gender.numberSystem (n := n)
-    (match g, a, c with
-      | .masc, _, .nom => .yj
-      | .masc, .animate, .acc => .ogo
-      | .masc, .inanimate, .acc => .yj
-      | .fem, _, .nom => .aja
-      | .fem, _, .acc => .uju
-      | .fem, _, _ => .oj
-      | .neut, _, .nom | .neut, _, .acc => .oe
-      | _, _, .gen => .ogo
-      | _, _, .dat => .omu
-      | _, _, .inst => .ym
-      | _, _, .loc => .om)
-    (match a, c with
-      | _, .nom => .ye
-      | .animate, .acc => .yx
-      | .inanimate, .acc => .ye
-      | _, .gen | _, .loc => .yx
-      | _, .dat => .ym
-      | _, .inst => .ymi)
+def longEnding : Gender.Value → Gender.Animacy → SgPl → Case → LongEnding
+  | .masc, _, .singular, .nom => .yj
+  | .masc, .animate, .singular, .acc => .ogo
+  | .masc, .inanimate, .singular, .acc => .yj
+  | .fem, _, .singular, .nom => .aja
+  | .fem, _, .singular, .acc => .uju
+  | .fem, _, .singular, _ => .oj
+  | .neut, _, .singular, .nom | .neut, _, .singular, .acc => .oe
+  | _, _, .singular, .gen => .ogo
+  | _, _, .singular, .dat => .omu
+  | _, _, .singular, .inst => .ym
+  | _, _, .singular, .loc => .om
+  | _, _, .plural, .nom => .ye
+  | _, .animate, .plural, .acc => .yx
+  | _, .inanimate, .plural, .acc => .ye
+  | _, _, .plural, .gen | _, _, .plural, .loc => .yx
+  | _, _, .plural, .dat => .ym
+  | _, _, .plural, .inst => .ymi
 
 /-- The long adjective, used attributively and predicatively ([wade-2020] §155, §156), inflects
 for gender, number and case. -/
@@ -140,19 +123,19 @@ def longAdjective : Target Value LongEnding where
 
 /-- The animate accusative of the long adjective is its genitive exactly in the masculine
 singular and the plural ([wade-2020] §47). -/
-theorem longEnding_animate_acc_eq_gen_iff (g : Gender.Value) (n : Gender.numberSystem) :
-    longEnding g .animate n .acc = longEnding g .animate n .gen ↔ g = .masc ∨ n.1 = .plural := by
+theorem longEnding_animate_acc_eq_gen_iff (g : Gender.Value) (n : SgPl) :
+    longEnding g .animate n .acc = longEnding g .animate n .gen ↔ g = .masc ∨ n = .plural := by
   revert g n
   decide
 
-theorem longEnding_inanimate_acc_eq_nom_iff (g : Gender.Value) (n : Gender.numberSystem) :
+theorem longEnding_inanimate_acc_eq_nom_iff (g : Gender.Value) (n : SgPl) :
     longEnding g .inanimate n .acc = longEnding g .inanimate n .nom ↔
-      g ≠ .fem ∨ n.1 = .plural := by
+      g ≠ .fem ∨ n = .plural := by
   revert g n
   decide
 
 theorem injective_longEnding_nom (a : Gender.Animacy) :
-    Injective (longEnding · a ⟨.singular, by decide⟩ .nom) := by
+    Injective (longEnding · a .singular .nom) := by
   cases a <;> decide
 
 /-! ### The short adjective -/
@@ -170,8 +153,11 @@ inductive ShortEnding where
   deriving DecidableEq, Repr, Fintype
 
 /-- The ending of the short adjective *suróv* 'severe' by gender and number ([wade-2020] §159). -/
-def shortEnding (g : Gender.Value) : Gender.numberSystem → ShortEnding :=
-  Number.elim Gender.numberSystem (match g with | .masc => .zero | .fem => .a | .neut => .o) .y
+def shortEnding : Gender.Value → SgPl → ShortEnding
+  | .masc, .singular => .zero
+  | .fem, .singular => .a
+  | .neut, .singular => .o
+  | _, .plural => .y
 
 /-- The short adjective, used predicatively ([wade-2020] §144), inflects for gender and
 number. -/
@@ -216,21 +202,18 @@ inductive NonpastEnding where
   deriving DecidableEq, Repr, Fintype
 
 /-- The nonpast ending by conjugation, person and number ([wade-2020] §213). -/
-def nonpastEnding (k : Conjugation) (p : Person) : Gender.numberSystem → NonpastEnding :=
-  Number.elim Gender.numberSystem
-    (match k, p with
-      | .first, .second => .eš'
-      | .first, .third => .et
-      | .second, .second => .iš'
-      | .second, .third => .it
-      | _, _ => .u)
-    (match k, p with
-      | .first, .second => .ete
-      | .first, .third => .ut
-      | .first, _ => .em
-      | .second, .second => .ite
-      | .second, .third => .at
-      | .second, _ => .im)
+def nonpastEnding : Conjugation → Person → SgPl → NonpastEnding
+  | .first, .second, .singular => .eš'
+  | .first, .third, .singular => .et
+  | .second, .second, .singular => .iš'
+  | .second, .third, .singular => .it
+  | _, _, .singular => .u
+  | .first, .second, .plural => .ete
+  | .first, .third, .plural => .ut
+  | .first, _, .plural => .em
+  | .second, .second, .plural => .ite
+  | .second, .third, .plural => .at
+  | .second, _, .plural => .im
 
 /-- The nonpast finite verb of each conjugation is predicative and inflects for person and
 number. -/
@@ -253,8 +236,11 @@ inductive PastEnding where
   deriving DecidableEq, Repr, Fintype
 
 /-- The past ending by gender and number ([wade-2020] §230). -/
-def pastEnding (g : Gender.Value) : Gender.numberSystem → PastEnding :=
-  Number.elim Gender.numberSystem (match g with | .masc => .zero | .fem => .a | .neut => .o) .i
+def pastEnding : Gender.Value → SgPl → PastEnding
+  | .masc, .singular => .zero
+  | .fem, .singular => .a
+  | .neut, .singular => .o
+  | _, .plural => .i
 
 /-- The past finite verb is predicative and inflects for gender and number, *ja pisal* or *ja
 pisala* 'I was writing' by the speaker's gender ([wade-2020] §230). -/
@@ -264,7 +250,7 @@ def pastVerb : Target Value PastEnding where
   inflection := {.gender, .number}
   mem_inflection := by decide +kernel
 
-theorem injective_pastEnding : Injective (pastEnding · ⟨.singular, by decide⟩) := by
+theorem injective_pastEnding : Injective (pastEnding · .singular) := by
   decide
 
 end Russian.Agreement

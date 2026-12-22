@@ -63,20 +63,18 @@ abbrev threeCosAvg : Noun → Fin d → ℝ := cosClassAvg sg pl fun _ ↦ ()
 
 /-! ### Proportional analogy -/
 
-/-- The cells of the table are the singular and the plural. -/
-abbrev cells : Finset Number := {.singular, .plural}
-
 /-- The table of each noun's singular and predicted plural. -/
-def table (sg pred : Noun → Fin d → ℝ) : ParadigmSystem Noun cells (Fin d → ℝ) :=
-  fun l c ↦ if c.1 = .singular then sg l else pred l
+def table (sg pred : Noun → Fin d → ℝ) : ParadigmSystem Noun Number.SgPl (Fin d → ℝ)
+  | l, .singular => sg l
+  | l, .plural => pred l
 
 /-- CosClassAvg is proportional analogy within each semantic class: on a class, its table of
 singulars and predicted plurals shifts every noun by the same vector (§4.3). -/
 theorem isAnalogicallyRegular_domRestrict_cosClassAvg (k : K) :
     IsAnalogicallyRegular ((κ ⁻¹' {k}).domRestrict (table sg (cosClassAvg sg pl κ))) :=
   (forall_isAnalogicallyRegular_domRestrict_iff κ).2
-    ⟨sg, fun k c ↦ if c.1 = .singular then 0 else classShift sg pl κ k, fun l c ↦ by
-      by_cases h : c.1 = .singular <;> simp [table, cosClassAvg, h]⟩ k
+    ⟨sg, fun | _, .singular => 0 | k, .plural => classShift sg pl κ k, fun l c ↦ by
+      cases c <;> simp [table, cosClassAvg]⟩ k
 
 /-- CosClassAvg is one proportional analogy for all nouns, a single semantic function as 3CosAvg
 is, exactly when its class shifts coincide; plural semantics that varies with the class departs
@@ -85,10 +83,9 @@ theorem isAnalogicallyRegular_cosClassAvg_iff :
     IsAnalogicallyRegular (table sg (cosClassAvg sg pl κ)) ↔
       ∀ l l', classShift sg pl κ (κ l) = classShift sg pl κ (κ l') := by
   rw [isAnalogicallyRegular_iff]
-  refine ⟨fun h l l' ↦ ?_, fun h l l' ⟨c, hc⟩ ⟨c', hc'⟩ ↦ ?_⟩
-  · simpa [table, cosClassAvg] using h l l' ⟨.plural, by decide⟩ ⟨.singular, by decide⟩
-  · simp only [cells, Finset.mem_insert, Finset.mem_singleton] at hc hc'
-    rcases hc with rfl | rfl <;> rcases hc' with rfl | rfl <;> simp [table, cosClassAvg, h l l']
+  refine ⟨fun h l l' ↦ ?_, fun h l l' c c' ↦ ?_⟩
+  · simpa [table, cosClassAvg] using h l l' .plural .singular
+  · cases c <;> cases c' <;> simp [table, cosClassAvg, h l l']
 
 theorem isAnalogicallyRegular_threeCosAvg : IsAnalogicallyRegular (table sg (threeCosAvg sg pl)) :=
   (isAnalogicallyRegular_cosClassAvg_iff ..).2 fun _ _ ↦ rfl

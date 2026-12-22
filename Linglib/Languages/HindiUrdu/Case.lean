@@ -3,7 +3,10 @@ module
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
+public import Linglib.Syntax.Category.Noun.Basic
+public import Linglib.Morphology.Realization.Basic
 public import Linglib.Languages.HindiUrdu.Adpositions
+public import Linglib.Languages.HindiUrdu.Gender
 
 /-!
 # Hindi-Urdu case
@@ -19,8 +22,9 @@ Which of these are the cases is disputed. Masica treats the postpositions as for
 the traditional labels, and finds no accusative among them (pp. 238–239); Mohanan takes them to
 mark universal case features, *ko* both the accusative of objects and the dative of goals
 (p. 67); Spencer takes the three inflected forms to be the only cases, the postpositions being
-words that select the oblique. This file records the inflected forms, on which the three agree,
-as `HindiUrdu.Case`.
+words that select the oblique. The inflected forms, on which the three agree, are `HindiUrdu.Case`,
+and a nominal with a postposition is realized by its oblique form and the postposition unless it
+lists other forms for the two.
 
 The alignment is split by aspect, as Blake describes it: in the perfective the transitive subject
 takes *ne* and the object the direct form, while elsewhere the subject is direct and the object
@@ -34,9 +38,13 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   comparative value each is named for.
 * `HindiUrdu.Noun`, `HindiUrdu.nouns`: Spencer's two nouns with a vocative, by the form of each
   case in each number.
+* `HindiUrdu.Nominal`: a nominal in one number, by its direct and oblique forms and the forms
+  listed for it with a postposition.
+* `HindiUrdu.Nominal.marking`: the realization of a nominal with a postposition.
+* `HindiUrdu.Nominal.words`: the words of a nominal by comparative case value.
 * `HindiUrdu.alignment`: the alignment of case marking by aspect.
-* `HindiUrdu.coreMarker`: the postposition on each core argument, by aspect and by whether the
-  object is one that takes *ko*.
+* `HindiUrdu.coreMarker`: the postposition on each argument, by aspect and by whether the object
+  is one that takes *ko*.
 
 ## Main results
 
@@ -44,6 +52,10 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   the vocative *laRko* against the oblique *laRkõ*.
 * `HindiUrdu.singular_oblique_eq_vocative`: the singular has one form for the oblique and the
   vocative.
+* `HindiUrdu.Nominal.words_acc`: a nominal has one word for the accusative and the dative, since
+  *ko* marks both.
+* `HindiUrdu.argument_mem_functions_iff`: the arguments a postposition marks are those it is found
+  on.
 
 ## Implementation notes
 
@@ -54,6 +66,11 @@ and the language file records it for both.
 The forms are [spencer-2005]'s transcription, `R` a retroflex rhotic, doubled vowels long and a
 tilde marking nasalization. His table gives the inanimates *makaan* 'house' and *mez* 'table' no
 vocative, and they are left out.
+
+`HindiUrdu.coreMarker` follows the usual statement of the split, by transitivity. Mohanan shows
+verbs that depart from it, intransitives such as *nahaa* 'bathe' whose subject takes *ne* and
+transitives such as *laa* 'bring' whose subject does not, and ties *ne* to a conscious choice of
+the action instead (§4.3.1, pp. 72–78).
 
 ## References
 
@@ -95,10 +112,9 @@ def forms (direct oblique vocative : String) : Case → String
 
 end Case
 
-/-- A noun by the form of each case in each number. -/
-structure Noun where
-  /-- The gloss. -/
-  gloss : String
+/-- A noun with its gender, by the form of each case in each number. -/
+structure Noun extends GenderedNoun Gender.Value where
+  form := singular .direct
   /-- The singular form in each case. -/
   singular : Case → String
   /-- The plural form in each case. -/
@@ -107,12 +123,14 @@ structure Noun where
 /-- *laRkaa* 'boy', masculine ([spencer-2005] (1)). -/
 def larkaa : Noun where
   gloss := "boy"
+  gender := .masculine
   singular := Case.forms "laRkaa" "laRke" "laRke"
   plural := Case.forms "laRke" "laRkõ" "laRko"
 
 /-- *laRkii* 'girl', feminine ([spencer-2005] (1)). -/
 def larkii : Noun where
   gloss := "girl"
+  gender := .feminine
   singular := Case.forms "laRkii" "laRkii" "laRkii"
   plural := Case.forms "laRkiyãã" "laRkiyõ" "laRkiyo"
 
@@ -131,6 +149,50 @@ theorem singular_oblique_eq_vocative : ∀ n ∈ nouns, n.singular .oblique = n.
 theorem singular_larkii_eq (c : Case) : larkii.singular c = "laRkii" := by
   cases c <;> rfl
 
+/-! ### Nominals with a postposition -/
+
+/-- A nominal in one number. A postposition follows its oblique form, except where forms are listed
+for the two together, which block the rule. -/
+structure Nominal where
+  /-- The direct form. -/
+  direct : String
+  /-- The oblique form. -/
+  oblique : String
+  /-- The forms listed for the nominal with a postposition, none for a noun. -/
+  listed : List (Adposition × Finset (List Morphology.Morph)) := []
+  deriving DecidableEq
+
+namespace Nominal
+
+/-- The regular form of a nominal with a postposition, the oblique and then the postposition. -/
+def phrase (n : Nominal) (p : Adposition) : List Morphology.Morph := .free n.oblique :: p.morphs
+
+/-- A nominal with a postposition is realized by the forms listed for the two, and by the regular
+form where none is. -/
+def marking : Morphology.Realization Nominal Adposition (List Morphology.Morph) :=
+  ⟨fun n p ↦ (n.listed.lookup p).getD {n.phrase p}⟩
+
+/-- The words that realize each comparative case value on their own. The direct and the oblique
+form realize the values they are named for, and a word that stands for the nominal together with a
+postposition realizes each value whose functions the postposition marks. -/
+def words (n : Nominal) (c : _root_.Case) : Finset String :=
+  if c = Case.direct.label then {n.direct}
+  else if c = Case.oblique.label then {n.oblique}
+  else {p ∈ Adpositions.inventory.toFinset |
+      c.functions.Nonempty ∧ c.functions ⊆ p.functions}.biUnion fun p ↦
+    ((marking.realize n p).filter (·.length = 1)).image Morphology.Morph.surface
+
+/-- A nominal has one word for the accusative and the dative, since *ko* marks both. -/
+theorem words_acc (n : Nominal) : n.words .acc = n.words .dat := by
+  have h : {p ∈ Adpositions.inventory.toFinset | _root_.Case.acc.functions.Nonempty ∧
+        _root_.Case.acc.functions ⊆ p.functions} =
+      {p ∈ Adpositions.inventory.toFinset | _root_.Case.dat.functions.Nonempty ∧
+        _root_.Case.dat.functions ⊆ p.functions} := by
+    decide +kernel
+  simp only [words, Case.label, reduceCtorEq, ite_false, h]
+
+end Nominal
+
 /-! ### Alignment -/
 
 /-- The split by aspect as it is usually stated: ergative in the perfective, where the transitive
@@ -140,16 +202,19 @@ def alignment : Aspect.Perfectivity → Alignment.AlignmentType
   | .perfective => .ergative
   | .imperfective => .accusative
 
-/-- The postposition on a core argument, by the aspect of the clause and by whether its object is
-one that takes *ko*: the transitive subject takes *ne* in the perfective and a marked object *ko*
-in either aspect, and the other arguments are in the direct form ([mohanan-1994] §4.3). -/
+/-- The postposition on an argument, by the aspect of the clause and by whether its object is one
+that takes *ko*. The transitive subject takes *ne* in the perfective, and a marked object takes
+*ko* in either aspect ([mohanan-1994] §4.3). A recipient always takes *ko* (p. 67), as in
+*niinaa-ne bacce-ko kitaab dii* 'Nina gave the child a book' (p. 60). The other arguments are in
+the direct form. -/
 def coreMarker (a : Aspect.Perfectivity) (markedObject : Bool) : ArgumentRole → Option Adposition
   | .A =>
     match a with
     | .perfective => some Adpositions.ne
     | .imperfective => none
   | .P => if markedObject then some Adpositions.ko else none
-  | _ => none
+  | .R => some Adpositions.ko
+  | .S | .T => none
 
 /-- The markers are ergative in the perfective and neutral in the imperfective over an unmarked
 object, and tripartite in the perfective and accusative in the imperfective over a marked one.
@@ -160,5 +225,13 @@ theorem classifies_coreMarker :
       Alignment.AlignmentType.neutral.Classifies (coreMarker .imperfective false) ∧
       (alignment .imperfective).Classifies (coreMarker .imperfective true) := by
   decide
+
+/-- The arguments a simple postposition marks are those it is found on in some clause. -/
+theorem argument_mem_functions_iff : ∀ p ∈ Adpositions.inventory, ∀ r,
+    .argument r ∈ p.functions ↔ ∃ a m, coreMarker a m r = some p := by
+  refine fun p hp r ↦ ⟨fun h ↦ ⟨.perfective, ?_⟩, ?_⟩
+  · revert p r
+    decide
+  · rintro ⟨_ | _, h⟩ <;> revert p r <;> decide
 
 end HindiUrdu

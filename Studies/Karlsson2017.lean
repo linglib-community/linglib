@@ -75,7 +75,7 @@ structure Object where
   resultativity : Resultativity
   quantity : Quantity
   nominal : Nominal
-  number : Finnish.Nominal.numberSystem
+  number : Number.SgPl
   clause : Clause
   deriving DecidableEq
 
@@ -90,19 +90,17 @@ instance : DecidablePred IsPartitive := fun _ ↦ inferInstanceAs (Decidable (_ 
 
 /-- The total-object case of section 13.3.2. -/
 def totalCase (o : Object) : Finnish.Case :=
-  match o.nominal with
-  | .personalPronoun => .acc
-  | .numeral => .nom
-  | .other =>
-    Number.elim Finnish.Nominal.numberSystem (if o.clause = .finite then .gen else .nom) .nom
-      (n := o.number)
+  match o.nominal, o.number with
+  | .personalPronoun, _ => .acc
+  | .numeral, _ | .other, .plural => .nom
+  | .other, .singular => if o.clause = .finite then .gen else .nom
 
 /-- The case of the object: the partitive under any partitive condition, and otherwise the
 total-object case (section 13.3.1). -/
 def case (o : Object) : Finnish.Case := if o.IsPartitive then .part else o.totalCase
 
 theorem totalCase_ne_part (o : Object) : o.totalCase ≠ .part := by
-  unfold totalCase Number.elim
+  unfold totalCase
   split <;> (try split_ifs) <;> decide
 
 /-- The partitive is the stronger object case: the object is partitive exactly under a partitive
@@ -171,8 +169,7 @@ def Row.ofDatum (e : Datum) : Option Row := do
     | .personalPronoun => Nominal.personalPronoun
     | .numeral => .numeral
     | .other => .other
-  let num ← e.parse? "number" [("singular", ⟨.singular, by decide⟩),
-    ("plural", ⟨.plural, by decide⟩)]
+  let num ← e.parse? "number" [("singular", .singular), ("plural", .plural)]
   let cl ← (Examples.clauseType e).map fun
     | .finite => Clause.finite
     | .imperative => .imperative
@@ -239,9 +236,8 @@ def cliticOf : Wordlist.Clitic → Clitic
   | .kAAn => .kAAn
 
 /-- The number of a cell, the singular unless the cell is plural. -/
-def numberOf (c : Wordlist.Cell) : Nominal.numberSystem :=
-  if (c.features.number : Option UD.Number) = some .Plur then ⟨.plural, by decide⟩
-  else ⟨.singular, by decide⟩
+def numberOf (c : Wordlist.Cell) : Number.SgPl :=
+  if (c.features.number : Option UD.Number) = some .Plur then .plural else .singular
 
 /-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
 the function ending of its infinitive, the endings of its number and of `c`, its possessive

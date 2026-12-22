@@ -25,37 +25,22 @@ at both positions.
 namespace Italian.Agreement
 
 open _root_.Agreement Function
+open Number (SgPl)
 
 /-! ### Cells -/
 
-/-- Italian distinguishes the singular and the plural. -/
-def numberSystem : Finset Number := {.singular, .plural}
-
 /-- The values Italian distinguishes in each dimension are the three persons, the singular and
 the plural and the two genders, and it distinguishes no case and no definiteness. -/
-abbrev Value : Dimension → Type
-  | .person => Person
-  | .number => numberSystem
-  | .gender => Gender.Value
-  | .case => Unit
-  | .definiteness => Unit
-
-/-- A cell of an Italian paradigm, a value in each dimension. -/
-abbrev Cell := (d : Dimension) → Value d
-
-instance : ∀ d, Fintype (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
-
-instance : ∀ d, DecidableEq (Value d) := by
-  intro d; cases d <;> dsimp only [Value] <;> infer_instance
+abbrev Value := Values SgPl Gender.Value
 
 /-! ### The adjective -/
 
 /-- The ending of an adjective whose masculine singular ends in *-o*, by gender and number. -/
-def adjectiveEnding (g : Gender.Value) : numberSystem → String :=
-  Number.elim numberSystem
-    (match g with | .masculine => "-o" | .feminine => "-a")
-    (match g with | .masculine => "-i" | .feminine => "-e")
+def adjectiveEnding : Gender.Value → SgPl → String
+  | .masculine, .singular => "-o"
+  | .feminine, .singular => "-a"
+  | .masculine, .plural => "-i"
+  | .feminine, .plural => "-e"
 
 /-- The adjective, used attributively and predicatively, inflects for gender and number. -/
 def adjective : Target Value String where
