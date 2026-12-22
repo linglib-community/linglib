@@ -159,6 +159,11 @@ theorem isContiguous_iff_ordConnected_preimage (p : ι → F) :
     exact (hp hj.1 hj.2 (hi.trans hk.symm)).symm.trans hi
   · exact ((h (p i)).out (Set.mem_singleton _) hik.symm ⟨hij, hjk⟩).symm
 
+theorem isContiguous_iff_ordConnected_preimage_apply (p : ι → F) :
+    IsContiguous p ↔ ∀ i, (p ⁻¹' {p i}).OrdConnected :=
+  ⟨fun hp _ ↦ (isContiguous_iff_ordConnected_preimage p).1 hp _,
+    fun h i _ _ hij hjk hik ↦ ((h i).out rfl hik.symm ⟨hij, hjk⟩).symm⟩
+
 /-- A monotone map into a partial order is contiguous. -/
 theorem Monotone.isContiguous [PartialOrder F] {f : ι → F} (hf : Monotone f) :
     IsContiguous f :=
