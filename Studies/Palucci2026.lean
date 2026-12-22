@@ -14,11 +14,11 @@ public import Linglib.Data.Examples.Palucci2026
 with the volunteer, which [barker-2022b] derives by scoping the universal out of the relative
 clause. Following [sharvit-1999], Palucci derives it with the universal in place: the description
 denotes the function from volunteers to supervisors, and a covert universal binds its argument.
-The article over functions presupposes that [each volunteer has exactly one
-supervisor](##Palucci2026.functional_dom), and the closed function [has the meaning of the
-scoped-out universal](##Palucci2026.closure_eq_raised). With the universal inside the complement
-of *claim*, one step of raising [fits the judgments neither with that complement an island nor
-without islands](##Palucci2026.not_fits_finiteComplement).
+The article over functions presupposes that each volunteer has exactly one supervisor, and the
+closed function has the meaning of the scoped-out universal. With the universal inside the
+complement of *claim* the two accounts part. That complement confines a universal in a plain
+sentence and not, on the scoping account, in a relative clause, so no theory on which the category
+of a phrase settles whether it is an island for *each* fits the judgments.
 
 ## Implementation notes
 
@@ -33,10 +33,10 @@ without islands](##Palucci2026.not_fits_finiteComplement).
 * A sentence meaning is a partial truth value, undefined where the presupposition fails.
 * *Varied* holds of a function with two values. An entry for a plurality, which the paper
   considers, is not formalized.
-* A tree's words are strings. The finite complement of *claim* has the category `S` and is an
-  island for a constituent containing *each*; the relative clause is a projection of *that*, so
-  that it is not one. The universal can take wide scope by raising when one step takes it to the
-  edge of the sentence.
+* A tree's words are strings. The finite complement of *claim* has the category `S`; the relative
+  clause is a projection of *that*, so that it can be told apart from it. The universal can take
+  wide scope when it does in some logical form of the sentence: over the article of the
+  description, or over the subject of the baseline (5a).
 
 ## TODO
 
@@ -45,10 +45,8 @@ without islands](##Palucci2026.not_fits_finiteComplement).
 * The trees have no gap, so the paper's condition that the universal bind into the trace of
   relativization, which excludes the varying reading where the gap is outside the complement of
   *claim*, is not stated.
-* That the island confines the universal under every sequence of raising steps, and not only
-  the one step to the edge of the sentence, is not proved, and the theories of islands compared
-  are two; the paper's argument is over any theory that does not lift the island inside a
-  relative clause.
+* The theories of islands compared see a phrase through its category. One that lifts the island
+  inside a relative clause, which the paper sets aside as a stipulation, is not stated.
 * The rows are the three examples of the argument from the complement of *claim*. The readings
   with a contextually given domain and under a negative quantifier are not formalized.
 
@@ -234,31 +232,28 @@ section Islands
 
 open PhraseStructure PhraseStructure.Tree
 
-/-- A row with its tree, the embedded universal, and the reading the universal has by taking
-scope over the rest of the sentence. -/
+/-- A row with its tree, the embedded universal, what it would scope over, and the reading it has
+by doing so. -/
 structure Case where
   /-- The paper's example. -/
   row : Datum
   /-- The sentence as it is pronounced. -/
   tree : Tree Cat String
   /-- The embedded universal. -/
-  mover : Tree Cat String
-  /-- The reading with the universal over the rest of the sentence. -/
+  universal : Tree Cat String
+  /-- The article or the indefinite that varies with the universal. -/
+  outscoped : Tree Cat String
+  /-- The reading with the universal over `outscoped`. -/
   reading : String
 
-/-- The embedded universal can raise to the edge of the sentence in one step. -/
-def Case.CanRaise (I : Tree Cat String → Tree Cat String → Prop) (c : Case) : Prop :=
-  ∃ p ∈ c.tree.addressOf? c.mover, c.tree.PassesNoIsland I p
+/-- The embedded universal takes scope over the article or the indefinite in some logical form of
+the sentence. -/
+def Case.WideScope (I : Tree Cat String → Tree Cat String → Prop) (c : Case) : Prop :=
+  CanScopeOver I c.tree c.universal c.outscoped
 
-instance (I : Tree Cat String → Tree Cat String → Prop) [∀ a b, Decidable (I a b)] (c : Case) :
-    Decidable (c.CanRaise I) :=
-  inferInstanceAs (Decidable (∃ p ∈ c.tree.addressOf? c.mover, c.tree.PassesNoIsland I p))
-
-/-- A finite complement clause is an island for a constituent containing *each*. -/
-def finiteComplement (a b : Tree Cat String) : Prop := "each" ∈ a.yield ∧ b.cat = .S
-
-instance (a b : Tree Cat String) : Decidable (finiteComplement a b) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+/-- The theories on which the category of a phrase settles whether it is an island for *each*. -/
+def islandForEach (Q : Set Cat) : Tree Cat String → Tree Cat String → Prop :=
+  IslandFor {"each"} Q
 
 /-- *Each volunteer*. -/
 def eachVolunteer : Tree Cat String := ltree% [N [Det "each"] [N "volunteer"]]
@@ -271,7 +266,8 @@ def ex2 : Case where
   row := Examples.ex_2
   tree := ltree% [S [N "John"] [V [V "included"] [N [Det "the"] [N [N "supervisor"]
     [C [C "that"] (eachVolunteer) [V [V "reported"] [P "to"]]]]]]]
-  mover := eachVolunteer
+  universal := eachVolunteer
+  outscoped := ltree% [Det "the"]
   reading := "varying definite"
 
 /-- (5a) *A student claimed [each invited speaker was wrong]*. -/
@@ -279,7 +275,8 @@ def ex5a : Case where
   row := Examples.ex_5a
   tree := ltree% [S [N [Det "a"] [N "student"]]
     [V [V "claimed"] [S (eachSpeaker) [V [V "was"] [Adj "wrong"]]]]]
-  mover := eachSpeaker
+  universal := eachSpeaker
+  outscoped := ltree% [N [Det "a"] [N "student"]]
   reading := "∀ > ∃"
 
 /-- (6a) *I included the supervisor [that you claimed [each volunteer reported to]]*. -/
@@ -288,29 +285,60 @@ def ex6a : Case where
   tree := ltree% [S [Pron "I"] [V [V "included"] [N [Det "the"] [N [N "supervisor"]
     [C [C "that"] [Pron "you"]
       [V [V "claimed"] [S (eachVolunteer) [V [V "reported"] [P "to"]]]]]]]]]
-  mover := eachVolunteer
+  universal := eachVolunteer
+  outscoped := ltree% [Det "the"]
   reading := "varying definite"
 
 /-- The examples with trees. -/
 def cases : List Case := [ex2, ex5a, ex6a]
 
+open scoped SetRel
+
+theorem wideScope_islandForEach_iff {Q : Set Cat} (hQ : ∀ x ∈ [Cat.N, .Det, .Adj], x ∉ Q) :
+    ∀ c ∈ cases, c.WideScope (islandForEach Q) ↔
+      ∃ p ∈ c.tree.addressOf? c.universal, ∃ q ∈ c.tree.addressOf? c.outscoped,
+        p ~[C[topSegmentsWhere (IslandFor {"each"} Q c.universal) c.tree]] q := by
+  intro c hc
+  obtain ⟨p, hp, q, hq, hpq, haw, hbw, hcat⟩ : ∃ p ∈ c.tree.addressOf? c.universal,
+      ∃ q ∈ c.tree.addressOf? c.outscoped, IncompRel (· ≤ ·) p q ∧
+        (∀ w ∈ c.universal.yield, c.tree.yield.count w = 1) ∧
+        (∃ w ∈ c.outscoped.yield, c.tree.yield.count w = 1) ∧
+        c.universal.cats ⊆ [.N, .Det, .Adj] := by
+    revert c; decide
+  rw [Option.mem_def] at hp hq
+  simp only [hp, hq, Option.mem_def, Option.some.injEq, exists_eq_left']
+  exact canScopeOver_islandFor_iff (RoseTree.getElem?_of_addressOf? hp)
+    (RoseTree.getElem?_of_addressOf? hq) hpq (fun x hx ↦ hQ x (hcat hx)) haw hbw
+
 -- (8)
-theorem canRaise_finiteComplement : ex2.CanRaise finiteComplement ∧
-    ¬ ex5a.CanRaise finiteComplement ∧ ¬ ex6a.CanRaise finiteComplement := by
+theorem wideScope_finiteComplement : ex2.WideScope (islandForEach {.S}) ∧
+    ¬ ex5a.WideScope (islandForEach {.S}) ∧ ¬ ex6a.WideScope (islandForEach {.S}) := by
+  have h := wideScope_islandForEach_iff (Q := {.S}) (by decide)
+  rw [h ex2 (by simp [cases]), h ex5a (by simp [cases]), h ex6a (by simp [cases])]
   decide
 
-/-- With the finite complement of *claim* an island, one step of raising does not give each
-example its judgment: the universal of (6a) is inside that complement, and its varying reading
-is acceptable. -/
-theorem not_fits_finiteComplement : ¬ ∀ c ∈ cases,
-    (c.row.readings.lookup c.reading = some .acceptable ↔ c.CanRaise finiteComplement) := by
+/-- No theory on which the category of a phrase settles whether it is an island for *each* gives
+each example its judgment. To keep the universal of (5a) in the complement of *claim* it must make
+an island of a category that is around the universal of (6a) and below the article, where the
+varying reading is acceptable. -/
+theorem not_fits_islandForEach (Q : Set Cat) : ¬ ∀ c ∈ cases,
+    (c.row.readings.lookup c.reading = some .acceptable ↔ c.WideScope (islandForEach Q)) := by
+  intro h
+  have h5 := (h ex5a (by simp [cases])).not.1 (by decide)
+  have h6 := (h ex6a (by simp [cases])).1 (by decide)
+  have stay {x : Cat} (hx : x ∈ Q) : ex6a.WideScope (islandForEach {x}) :=
+    h6.mono (islandFor_mono subset_rfl (by rintro _ rfl; exact hx))
+  by_cases hV : .V ∈ Q
+  · exact absurd ((wideScope_islandForEach_iff (by decide) _ (by simp [cases])).1 (stay hV))
+      (by decide)
+  by_cases hS : .S ∈ Q
+  · exact absurd ((wideScope_islandForEach_iff (by decide) _ (by simp [cases])).1 (stay hS))
+      (by decide)
+  refine h5 (CanScopeOver.mono (I' := islandForEach {.V, .S}ᶜ) (islandFor_mono subset_rfl
+    (by rintro x hx (rfl | rfl); exacts [hV hx, hS hx])) (canScopeOver_of_commands
+      (p := .of 1 * (.of 1 * .of 0)) (q := .of 0) rfl rfl (by decide) ?_))
+  unfold islandForEach
   decide
-
-/-- With no islands, raising does not give each example its judgment either: the universal of
-(5a) raises, and its wide reading is unacceptable. -/
-theorem not_fits_bot : ¬ ∀ c ∈ cases,
-    (c.row.readings.lookup c.reading = some .acceptable ↔ c.CanRaise ⊥) := fun h ↦
-  absurd ((h ex5a (by simp [cases])).2 ⟨_, rfl, passesNoIsland_bot _ _⟩) (by decide)
 
 end Islands
 

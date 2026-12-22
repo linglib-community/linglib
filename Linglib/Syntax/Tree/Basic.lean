@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Finset.Basic
 public import Linglib.Core.Data.RoseTree.Licensed
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.ReplaceAt
 
 /-!
 # Constituency trees
@@ -17,10 +18,10 @@ terminal carries a category and a word, a phrase a category and its kind, and th
 of [heim-kratzer-1998]'s trace theory of movement an index and a category. A phrase is a
 projection or an adjunction structure, which on the segment theory of [may-1985] and
 [chomsky-1995] is a further segment of its host's category; only the head relation of
-`Syntax/Projection/Tree.lean` tells the two apart. Positions, subtrees and the frontier are the
-rose tree's, and the terminals with their positions, in the order of the yield, ascend in
-[precedence](##pairwise_precedes_positionedTerminals). A tree without categories can be written in
-labelled brackets, as `tree% [x [y z]]`.
+`Syntax/Projection/Tree.lean` tells the two apart. A binder adjoins its index to its body, so it is
+a further segment of the body's category too. Positions, subtrees and the frontier are the rose
+tree's, and the terminals with their positions, in the order of the yield, ascend in precedence. A
+tree without categories can be written in labelled brackets, as `tree% [x [y z]]`.
 
 ## Implementation notes
 
@@ -118,9 +119,10 @@ def IsPhrase : Label C W → Prop
 instance : DecidablePred (IsPhrase (C := C) (W := W)) := fun l ↦ by
   cases l <;> unfold IsPhrase <;> infer_instance
 
-/-- A label is a segment label when it marks the mother of an adjunction. -/
+/-- A label is a segment label when it marks the mother of an adjunction, of a phrase to its host
+or of an index to the body it binds a trace in. -/
 def IsSegment : Label C W → Prop
-  | .phrase _ .adjunction => True
+  | .phrase _ .adjunction | .bind _ _ => True
   | _ => False
 
 instance : DecidablePred (IsSegment (C := C) (W := W)) := fun l ↦ by
@@ -511,6 +513,48 @@ theorem mem_positionedTerminals_of_getElem? {t : Tree C W} {p : GornAddress} {c 
     (h : t[p]? = some (terminal c w)) :
     (⟨p⟩, (c, w)) ∈ t.positionedTerminals :=
   List.mem_filterMap.mpr ⟨_, RoseTree.mem_positionedLeaves.mpr h, rfl⟩
+
+theorem mem_yield_iff_exists_getElem? {t : Tree C W} {w : W} :
+    w ∈ t.yield ↔ ∃ (p : GornAddress) (c : C), t[p]? = some (terminal c w) := by
+  rw [yield, ← map_snd_positionedTerminals, List.map_map, List.mem_map]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x.1, x.2.1, getElem?_of_mem_positionedTerminals hx⟩
+  · rintro ⟨p, c, h⟩
+    exact ⟨_, mem_positionedTerminals_of_getElem? h, rfl⟩
+
+theorem yield_subset_of_getElem? {t s : Tree C W} {p : GornAddress} (h : t[p]? = some s) :
+    s.yield ⊆ t.yield := fun w hw ↦ by
+  obtain ⟨q, c, hq⟩ := mem_yield_iff_exists_getElem?.1 hw
+  exact mem_yield_iff_exists_getElem?.2 ⟨p * q, c, by rw [RoseTree.getElem?_mul, h]; exact hq⟩
+
+theorem cat_replaceAt {t s new : Tree C W} {p : GornAddress} (h : t[p]? = some s)
+    (hc : new.cat = s.cat) : Tree.cat (t.replaceAt p new) = t.cat :=
+  RoseTree.apply_value_replaceAt Label.cat h hc
+
+theorem mem_yield_replaceAt {t s new : Tree C W} {p : GornAddress} {w : W} (h : t[p]? = some s)
+    (hw : w ∈ Tree.yield (t.replaceAt p new)) : w ∈ t.yield ∨ w ∈ new.yield := by
+  obtain ⟨q, c, hq⟩ := mem_yield_iff_exists_getElem?.1 hw
+  obtain ⟨-, hq⟩ | ⟨r, -, hr⟩ := (RoseTree.getElem?_replaceAt_eq_leaf_iff (by simp [h])).1 hq
+  exacts [.inl (mem_yield_iff_exists_getElem?.2 ⟨q, c, hq⟩),
+    .inr (mem_yield_iff_exists_getElem?.2 ⟨r, c, hr⟩)]
+
+/-- A word that occurs once in the yield is at one address. -/
+theorem eq_of_count_yield_eq_one [BEq W] [LawfulBEq W] {t : Tree C W} {w : W}
+    (h : t.yield.count w = 1) {p q : GornAddress} {c d : C} (hp : t[p]? = some (terminal c w))
+    (hq : t[q]? = some (terminal d w)) : p = q := by
+  rw [yield, ← map_snd_positionedTerminals, List.map_map, List.count, List.countP_map,
+    List.countP_eq_length_filter] at h
+  obtain ⟨x, hx⟩ := List.length_eq_one_iff.1 h
+  have key {r : GornAddress} {e : C} (hr : t[r]? = some (terminal e w)) : (r, (e, w)) = x := by
+    rw [← List.mem_singleton, ← hx]
+    exact List.mem_filter.2 ⟨mem_positionedTerminals_of_getElem? hr, by simp⟩
+  exact congrArg Prod.fst ((key hp).trans (key hq).symm)
+
+theorem cat_mem_cats_of_getElem? {t s : Tree C W} {p : GornAddress} (h : t[p]? = some s) :
+    s.cat ∈ t.cats := by
+  rw [cats, ← RoseTree.map_value_subtrees, List.map_map]
+  exact List.mem_map.2 ⟨s, RoseTree.mem_subtrees.2 (.of_getElem? h), rfl⟩
 
 /-- The terminal positions, in the order of the yield, ascend in precedence. -/
 theorem pairwise_precedes_positionedTerminals (t : Tree C W) :
