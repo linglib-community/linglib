@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Logic.Modal.Bisimulation
 public import Linglib.Logic.Modal.Definability
 public import Linglib.Logic.Propositional.Basic
 
@@ -34,13 +35,14 @@ worlds satisfy there what they satisfied.
   interpretation.
 * `EpistemicLogic.Model.theory`, `EpistemicLogic.Model.truthSet`: the formulas true at a world and
   the worlds at which a formula is true.
-* `EpistemicLogic.Model.IsBisimulation`: a bisimulation between two models.
+* `EpistemicLogic.Model.toKripkeModel`: the Kripke model with a modality for each agent's
+  epistemic and one for its doxastic alternativeness.
 * `EpistemicLogic.Model.withPredecessor`: a model with a new world placed before a given one.
 
 ## Main results
 
-* `EpistemicLogic.Model.IsBisimulation.sat_iff`: worlds related by a bisimulation satisfy the same
-  formulas.
+* `EpistemicLogic.Model.sat_iff_of_isBisimulation`: worlds related by a bisimulation satisfy the
+  same formulas.
 * `EpistemicLogic.Model.isBisimulation_withPredecessor`: a model is bisimilar to its extension by
   a predecessor, along the inclusion of its worlds.
 
@@ -50,10 +52,8 @@ The frame conditions every model shares are fields. Transitivity, the condition 
 for his (C.KK*) and (C.BB*), is left to `SetRel.IsTrans` instances, so that a result which does
 not need it is stated without it.
 
-The forth and back conditions of a bisimulation `Z` are the inclusions `Z.inv ○ R ⊆ R' ○ Z.inv`
-and `Z ○ R' ⊆ R ○ Z` between composites of relations, as the frame conditions that modal axioms
-define are stated. A bounded morphism is the case in which `Z` is the graph of a function, and a
-generated submodel the case of an inclusion.
+A bisimulation between two models is a bisimulation of their Kripke models. A bounded morphism is
+the case of the graph of a function, and a generated submodel the case of an inclusion.
 
 ## References
 
@@ -227,37 +227,23 @@ end Decidable
 
 /-! ### Bisimulation -/
 
-/-- A relation between the worlds of two models is a *bisimulation* when related worlds satisfy
-the same atomic sentences and each epistemic or doxastic alternative of one is related to an
-alternative of the other. -/
-structure IsBisimulation (M : Model V A W) (M' : Model V A W') (Z : SetRel W W') : Prop where
-  /-- Related worlds satisfy the same atomic sentences. -/
-  val_iff : ∀ ⦃w w'⦄, w ~[Z] w' → ∀ v, M.val v w ↔ M'.val v w'
-  /-- Each epistemic alternative of the first of two related worlds is related to one of the
-  second. -/
-  epi_forth : ∀ a, Z.inv ○ M.epi a ⊆ M'.epi a ○ Z.inv
-  /-- Each epistemic alternative of the second of two related worlds has one of the first related
-  to it. -/
-  epi_back : ∀ a, Z ○ M'.epi a ⊆ M.epi a ○ Z
-  /-- Each doxastic alternative of the first of two related worlds is related to one of the
-  second. -/
-  dox_forth : ∀ a, Z.inv ○ M.dox a ⊆ M'.dox a ○ Z.inv
-  /-- Each doxastic alternative of the second of two related worlds has one of the first related
-  to it. -/
-  dox_back : ∀ a, Z ○ M'.dox a ⊆ M.dox a ○ Z
+/-- The Kripke model whose modalities are the epistemic and the doxastic alternativeness of each
+agent. -/
+def toKripkeModel : KripkeModel (A ⊕ A) W V where
+  rel := Sum.elim M.epi M.dox
+  val := M.val
 
 variable {M} in
 /-- Worlds related by a bisimulation satisfy the same formulas. -/
-theorem IsBisimulation.sat_iff {M' : Model V A W'} {Z : SetRel W W'} (h : M.IsBisimulation M' Z)
-    (p : Formula V A) {w : W} {w' : W'} (hw : w ~[Z] w') : M.Sat p w ↔ M'.Sat p w' := by
+theorem sat_iff_of_isBisimulation {M' : Model V A W'} {Z : SetRel W W'}
+    (h : M.toKripkeModel.IsBisimulation M'.toKripkeModel Z) (p : Formula V A) {w : W} {w' : W'}
+    (hw : w ~[Z] w') : M.Sat p w ↔ M'.Sat p w' := by
   refine Propositional.Formula.eval_rel
     (R := fun (q : W → Prop) (q' : W' → Prop) ↦ ∀ ⦃w w'⦄, w ~[Z] w' → (q w ↔ q' w'))
     (fun _ _ hq _ _ hw ↦ not_congr (hq hw)) ?_ ?_ (fun v _ _ hw ↦ h.val_iff hw v) p hw
   · rintro (a | a | a | a) _ _ hq _ _ hw
-    exacts [box_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) hq hw,
-      diamond_iff_of_comp_subset (h.epi_forth a) (h.epi_back a) hq hw,
-      box_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) hq hw,
-      diamond_iff_of_comp_subset (h.dox_forth a) (h.dox_back a) hq hw]
+    exacts [h.box_iff (i := .inl a) hq hw, h.diamond_iff (i := .inl a) hq hw,
+      h.box_iff (i := .inr a) hq hw, h.diamond_iff (i := .inr a) hq hw]
   · rintro (_ | _) _ _ hp _ _ hq _ _ hw
     exacts [and_congr (hp hw) (hq hw), or_congr (hp hw) (hq hw)]
 
@@ -307,27 +293,17 @@ instance [∀ a, (M.dox a).IsTrans] (a : A) : ((M.withPredecessor w₀).dox a).I
     False.elim hxy, False.elim hyz, (M.dox a).trans hxy hyz]⟩
 
 /-- A model is bisimilar to its extension by a predecessor, along the inclusion of its worlds. -/
-theorem isBisimulation_withPredecessor :
-    M.IsBisimulation (M.withPredecessor w₀) (Function.graph some) where
+theorem isBisimulation_withPredecessor : M.toKripkeModel.IsBisimulation
+    (M.withPredecessor w₀).toKripkeModel (Function.graph some) where
   val_iff := by rintro w _ rfl v; exact .rfl
-  epi_forth a := by
-    rintro ⟨x, v⟩ ⟨w, hw, hwv⟩
-    obtain rfl : some w = x := hw
-    exact ⟨some v, hwv, rfl⟩
-  epi_back a := by
-    rintro ⟨w, _ | v⟩ ⟨_, rfl, h⟩
-    exacts [h.elim, ⟨v, h, rfl⟩]
-  dox_forth a := by
-    rintro ⟨x, v⟩ ⟨w, hw, hwv⟩
-    obtain rfl : some w = x := hw
-    exact ⟨some v, hwv, rfl⟩
-  dox_back a := by
-    rintro ⟨w, _ | v⟩ ⟨_, rfl, h⟩
-    exacts [h.elim, ⟨v, h, rfl⟩]
+  forth := by rintro (a | a) w _ v rfl h <;> exact ⟨some v, h, rfl⟩
+  back := by
+    rintro (a | a) w _ (_ | v) rfl h
+    exacts [h.elim, ⟨v, h, rfl⟩, h.elim, ⟨v, h, rfl⟩]
 
 theorem sat_withPredecessor (p : Formula V A) (w : W) :
     (M.withPredecessor w₀).Sat p (some w) ↔ M.Sat p w :=
-  ((M.isBisimulation_withPredecessor w₀).sat_iff p rfl).symm
+  (sat_iff_of_isBisimulation (M.isBisimulation_withPredecessor w₀) p rfl).symm
 
 theorem sat_withPredecessor_none_neg_B {a : A} {p : Formula V A} (h : ¬ M.Sat p w₀) :
     (M.withPredecessor w₀).Sat (∼B a p) none :=

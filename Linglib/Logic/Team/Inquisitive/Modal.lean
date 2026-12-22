@@ -85,10 +85,10 @@ theorem support_ent_eq_nec_of_access_mem (h : ∀ w, M.access w ∈ M.inq w) :
   le_antisymm (fun _ hs w hw ↦ hs w hw _ (h w)) (support_nec_le_ent M φ)
 
 /-- On a Kripke model `⊞` is `□`, the only related state being `R[w]`. -/
-theorem support_ent_toInquisitive (M : ModalLogic.KripkeModel W Atom) :
+theorem support_ent_toInquisitive (M : Team.Model W Atom) :
     support M.toInquisitive (.ent φ) = support M.toInquisitive (.nec φ) :=
   support_ent_eq_nec_of_access_mem _ φ fun w ↦ by
-    simp [ModalLogic.KripkeModel.toInquisitive, Model.access]
+    simp [Team.Model.toInquisitive, Model.access]
 
 /-- The support of a classical formula depends only on the valuation and the induced
 accessibility, so the classical fragment is standard modal logic with `⊞` collapsing onto `□`

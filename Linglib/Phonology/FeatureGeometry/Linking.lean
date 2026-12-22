@@ -53,7 +53,7 @@ segment `k` on a tier is the number of earlier segments with a token there,
 
 @[expose] public section
 
-open Autosegmental
+open Autosegmental SetRel
 
 namespace Phonology.FeatureGeometry
 
@@ -407,7 +407,7 @@ the values the segment gives the placed features. -/
 theorem exists_isBisimulation_ofWord_iff {X : AR (Tiers node β)}
     (hX : X.IsFunctional) {k' : ℕ} (hk' : k' < w.length) :
     (∃ r, (X.toKripkeModel).IsBisimulation
-        ((ofWord node w).toKripkeModel) r ∧ r (.slot, k) (.slot, k')) ↔
+        ((ofWord node w).toKripkeModel) r ∧ (.slot, k) ~[r] (.slot, k')) ↔
       PUnit.unit ∈ X.melody k .slot ∧
       (∀ a, PUnit.unit ∈ X.melody k (.node a) ↔ a = ⊥ ∨ Bears node w[k'] a) ∧
       ∀ f b, b ∈ X.melody k (.feature f) ↔ (node f).isSome ∧ w[k'] f = some b :=

@@ -1,8 +1,8 @@
 module
 
-public import Linglib.Logic.Modal.Kripke
 public import Linglib.Logic.Team.Bilateral.Basic
 public import Linglib.Logic.Team.Bilateral.Syntax
+public import Linglib.Logic.Team.Model
 
 /-!
 # Support and anti-support in bilateral state-based modal logic
@@ -35,13 +35,13 @@ open scoped SetFamily Bilattice
 
 namespace Bilateral
 
-open Team ModalLogic
+open Team
 
 variable {W Atom : Type*} [DecidableEq W]
 
 /-- The meaning of a formula in a Kripke model is the pair of the states that support it and the
 states that anti-support it ([aloni-anttila-yang-2024] Definition 2.3). -/
-def Formula.den (M : KripkeModel W Atom) : Formula Atom → TeamProperty W ⊙ TeamProperty W
+def Formula.den (M : Model W Atom) : Formula Atom → TeamProperty W ⊙ TeamProperty W
   | .atom p => flatPair (M.val p)
   | .bot => .mk {∅} Set.univ
   | .ne => .mk {∅}ᶜ {∅}
@@ -51,14 +51,14 @@ def Formula.den (M : KripkeModel W Atom) : Formula Atom → TeamProperty W ⊙ T
   | .poss φ => (φ.den M).map (Team.poss M.access) (Team.nec M.access)
 
 /-- A state supports `φ` when it is in the support coordinate of the meaning of `φ`. -/
-def support (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
+def support (M : Model W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
   s ∈ (φ.den M).pro
 
 /-- A state anti-supports `φ` when it is in the anti-support coordinate of the meaning of `φ`. -/
-def antiSupport (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
+def antiSupport (M : Model W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
   s ∈ (φ.den M).con
 
-variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {p : Atom}
+variable {M : Model W Atom} {φ ψ : Formula Atom} {s : Finset W} {p : Atom}
 
 theorem support_iff_mem : support M φ s ↔ s ∈ (φ.den M).pro := .rfl
 
@@ -114,7 +114,7 @@ theorem antiSupport_conj_ne : antiSupport M (.conj φ .ne) s ↔ antiSupport M �
     exact (by simpa using hu : t = s) ▸ h
   mpr h := ⟨s, h, ∅, rfl, sup_bot_eq s⟩
 
-private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+private theorem supClosed_den (M : Model W Atom) (φ : Formula Atom) :
     SupClosed (φ.den M).pro ∧ SupClosed (φ.den M).con := by
   induction φ with
   | atom _ => exact ⟨supClosed_flat _, supClosed_flat _⟩
@@ -126,12 +126,12 @@ private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :
   | poss _ _ => exact ⟨supClosed_poss _ _, supClosed_nec _ _⟩
 
 /-- Support is union closed ([aloni-anttila-yang-2024] Fact 2.7). -/
-theorem supClosed_pro_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+theorem supClosed_pro_den (M : Model W Atom) (φ : Formula Atom) :
     SupClosed (φ.den M).pro :=
   (supClosed_den M φ).1
 
 /-- Anti-support is union closed. -/
-theorem supClosed_con_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+theorem supClosed_con_den (M : Model W Atom) (φ : Formula Atom) :
     SupClosed (φ.den M).con :=
   (supClosed_den M φ).2
 

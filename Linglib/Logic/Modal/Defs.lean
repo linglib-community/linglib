@@ -8,9 +8,8 @@ public import Mathlib.Data.Fintype.Defs
 
 In Kripke semantics a proposition is *necessary* at a world when it is true at every world
 accessible from it, and *possible* when it is true at some; the accessibility relation fixes the
-kind of modality. This file defines the two operators along a relation `R`, on propositions
-`W → Prop`: `□[R] p w` says that `p` holds at every `v` with `w ~[R] v`, and `◇[R] p w` that it
-holds at some.
+kind of modality. The two are operators along a relation `R` on propositions `W → Prop`:
+`□[R] p w` says that `p` holds at every `v` with `w ~[R] v`, and `◇[R] p w` that it holds at some.
 
 ## Main definitions
 

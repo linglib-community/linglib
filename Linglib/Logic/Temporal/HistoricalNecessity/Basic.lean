@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Logic.Modal.Bisimulation
 public import Linglib.Logic.Temporal.HistoricalNecessity.Defs
 public import Mathlib.Logic.Function.DependsOn
 
