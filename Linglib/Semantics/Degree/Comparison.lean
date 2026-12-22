@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Relation.SetRel
 public import Linglib.Semantics.Modification.Basic
 public import Linglib.Semantics.Polarity.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
@@ -120,34 +119,30 @@ upward closure, *at most* the downward closure and *exactly* the identity. The t
 [kennedy-2015] (4) are then properties of the modifier, extensive when the comparison is inclusive
 and disjoint from each singleton when it is strict. -/
 
-/-- The modifier of degree sets that a comparison is, the image of the relation of each threshold
-to its interval. -/
-def modifier (c : Comparison) : Modifier (Set α) := (SetRel.cgraph c.interval).image
+/-- The modifier of degree sets that a comparison is, sending a set to the union of the intervals
+the comparison selects at its members. -/
+def modifier (c : Comparison) : Modifier (Set α) := fun s ↦ ⋃ n ∈ s, c.interval n
 
 @[simp] theorem modifier_singleton (c : Comparison) (n : α) : c.modifier {n} = c.interval n :=
-  SetRel.image_cgraph_singleton _ n
+  Set.biUnion_singleton n c.interval
 
 theorem modifier_ge (s : Set α) : Comparison.ge.modifier s = upperClosure s :=
-  (SetRel.image_cgraph _ s).trans (coe_upperClosure s).symm
+  (coe_upperClosure s).symm
 
 theorem modifier_le (s : Set α) : Comparison.le.modifier s = lowerClosure s :=
-  (SetRel.image_cgraph _ s).trans (coe_lowerClosure s).symm
+  (coe_lowerClosure s).symm
 
 theorem modifier_eq : (Comparison.eq.modifier : Modifier (Set α)) = id :=
-  funext fun s ↦ (SetRel.image_cgraph _ s).trans (Set.biUnion_of_singleton s)
+  funext Set.biUnion_of_singleton
 
 theorem isExtensive_modifier_iff [Nonempty α] (c : Comparison) :
-    Modifier.IsExtensive (c.modifier : Modifier (Set α)) ↔ ¬ c.IsStrict := by
-  rw [modifier, Modifier.isExtensive_iff_id_le, SetRel.id_le_image_iff]
-  exact ⟨fun h ↦ (c.self_mem_interval_iff (Classical.arbitrary α)).1 (h.refl _),
-    fun h ↦ ⟨fun n ↦ (c.self_mem_interval_iff n).2 h⟩⟩
+    Modifier.IsExtensive (c.modifier : Modifier (Set α)) ↔ ¬ c.IsStrict :=
+  ⟨fun h ↦ (c.self_mem_interval_iff (Classical.arbitrary α)).1 (by simpa using h {_}),
+    fun h _ n hn ↦ Set.mem_biUnion hn ((c.self_mem_interval_iff n).2 h)⟩
 
 theorem disjoint_modifier_singleton_iff [Nonempty α] (c : Comparison) :
     (∀ n : α, Disjoint (c.modifier {n}) {n}) ↔ c.IsStrict := by
-  rw [modifier, SetRel.forall_disjoint_image_singleton_iff]
-  exact ⟨fun h ↦ by_contra fun hs ↦
-      h.irrefl (Classical.arbitrary α) ((c.self_mem_interval_iff _).2 hs),
-    fun h ↦ ⟨fun n hn ↦ (c.self_mem_interval_iff n).1 hn h⟩⟩
+  simp [-mem_interval]
 
 end Preorder
 

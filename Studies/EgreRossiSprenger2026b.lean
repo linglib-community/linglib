@@ -132,12 +132,12 @@ noncomputable def update : Set W := if Accepts (φ.restrict s) φ then φ.restri
 /-- Definition 3: *must φ* is false if `φ` is false at a world of the context, void if `φ` is
 void throughout the context, and true otherwise. -/
 noncomputable def box : Sentence W :=
-  fun s w ↦ boxHaug (SetRel.cgraph (ctx s)) (φ (ctx s w)) w
+  fun s w ↦ boxHaug {x | x.2 ∈ ctx s x.1} (φ (ctx s w)) w
 
 /-- Definition 3: *might φ* is true if `φ` is true at a world of the context, void if `φ` is void
 throughout the context, and false otherwise. -/
 noncomputable def dia : Sentence W :=
-  fun s w ↦ diamondHaug (SetRel.cgraph (ctx s)) (φ (ctx s w)) w
+  fun s w ↦ diamondHaug {x | x.2 ∈ ctx s x.1} (φ (ctx s w)) w
 
 open Classical in
 /-- Definition 3: *if φ, ψ* has the value of `ψ` at the context updated with `φ` if the world

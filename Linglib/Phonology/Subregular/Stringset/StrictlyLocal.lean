@@ -5,11 +5,11 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Basic.Rel
 public import Mathlib.Computability.Language
 public import Linglib.Phonology.Subregular.Stringset.Boundary
 public import Linglib.Core.Computability.LocallyTestable
 public import Linglib.Core.Order.BooleanSubalgebra
-public import Linglib.Core.Relation.SetRel
 
 /-!
 # Strictly local languages (SL_k)
@@ -123,8 +123,7 @@ theorem mem_language_iff_window {k : ℕ} {G : StrictlyLocalGrammar α} {w : Lis
 
 /-- The language at width `k` is the core of the relation taking a word to its `k`-factors. -/
 theorem language_eq_core (k : ℕ) (G : StrictlyLocalGrammar α) :
-    G.language k =
-      (SetRel.cgraph fun w : List α ↦ {f | f <:+: boundary k w ∧ f.length = k}).core G :=
+    G.language k = SetRel.core {p | p.2 <:+: boundary k p.1 ∧ p.2.length = k} G :=
   Set.ext fun _ ↦ ⟨fun h _ hf ↦ h _ hf.2 hf.1, fun h _ hl hf ↦ h ⟨hf, hl⟩⟩
 
 theorem finite_setOf_infix_boundary (k : ℕ) (w : List α) :

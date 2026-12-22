@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Basic
+public import Mathlib.Logic.Relator
 public import Mathlib.Order.Closure
 
 /-!
@@ -33,9 +34,9 @@ which together say that past and future run along converse relations.
 
 A normal modal system is named for the axioms it adds to K, and its frames are the relations with
 the properties those axioms define. The frames of S4 are the preorders and the frames of S5 the
-equivalence relations. The frames of the two systems of belief are named here: K45 frames are
-transitive and Euclidean, and KD45 frames are serial K45 frames. Every equivalence relation is a
-KD45 frame, so what holds of belief holds of knowledge.
+equivalence relations, which are the reflexive Euclidean relations. The frames of the two systems of
+belief are named here: K45 frames are transitive and Euclidean, and KD45 frames are serial K45
+frames. Every equivalence relation is a KD45 frame, so what holds of belief holds of knowledge.
 
 ## Main definitions
 
@@ -48,6 +49,7 @@ KD45 frame, so what holds of belief holds of knowledge.
 * `ModalLogic.box_le_comp_iff`: what is necessary at `a` is true at `f a` iff `f.graph ⊆ R`.
 * `ModalLogic.box_T_iff`, `ModalLogic.box_D_iff`, `ModalLogic.box_B_iff`,
   `ModalLogic.box_four_iff`, `ModalLogic.box_five_iff`: the five classical correspondences.
+* `ModalLogic.isEquiv_iff`: the frames of S5 are those of T and 5.
 * `ModalLogic.box_compl_eq_iff`: Negation Swap defines the graphs of functions.
 * `ModalLogic.diamond_box_gc_iff`: `◇[S]` is left adjoint to `□[R]` iff `R.inv = S`.
 
@@ -55,12 +57,13 @@ KD45 frame, so what holds of belief holds of knowledge.
 
 The frame conditions are stated as inclusions between composites of relations, as mathlib states
 reflexivity and transitivity (`SetRel.id_subset_iff`, `SetRel.isTrans_iff_comp_subset_self`), and
-the correspondences are read off them. The conditions are properties of relations and are kept with
-the relations. [chellas-1980] states the schema for powers of one relation.
+the correspondences are read off them. A relation `R` is *serial* when every world accesses some
+world, which is mathlib's `Relator.LeftTotal`, and *Euclidean* when any two worlds accessed from one
+world access each other, `R.inv ○ R ⊆ R`. [chellas-1980] states the schema for powers of one
+relation.
 
 A system gets a class when instances of it are declared, as for the belief and commitment relations
-of a discourse. S4 and S5 have mathlib's `SetRel.IsPreorder` and `SetRel.IsEquiv`, and
-`SetRel.isEquiv_iff` gives the presentation of S5 by T and 5.
+of a discourse. S4 and S5 have mathlib's `IsPreorder` and `IsEquiv`.
 
 ## References
 
@@ -90,8 +93,8 @@ theorem box_K (hpq : □[R] (fun v ↦ p v → q v) w) (hp : □[R] p w) : □[R
 
 theorem box_T [R.IsRefl] (h : □[R] p w) : p w := h w R.rfl
 
-theorem box_D [IsSerial R] (h : □[R] p w) : ◇[R] p w :=
-  let ⟨v, hwv⟩ := IsSerial.serial (R := R) w; ⟨v, hwv, h v hwv⟩
+theorem box_D (hR : Relator.LeftTotal (· ~[R] ·)) (h : □[R] p w) : ◇[R] p w :=
+  let ⟨v, hwv⟩ := hR w; ⟨v, hwv, h v hwv⟩
 
 theorem box_B [R.IsSymm] (h : p w) : □[R] (◇[R] p) w := fun _ hwv ↦ ⟨w, R.symm hwv, h⟩
 
@@ -115,16 +118,17 @@ theorem isClosed_diamondClosure_iff [R.IsRefl] [R.IsTrans] :
   rw [ClosureOperator.isClosed_iff_closure_le]
   exact ⟨fun h w v hwv hv ↦ h w ⟨v, hwv, hv⟩, fun h w ⟨_, hwv, hv⟩ ↦ h hwv hv⟩
 
-theorem box_five [IsEuclidean R] (h : ◇[R] p w) : □[R] (◇[R] p) w :=
+theorem box_five (hR : R.inv ○ R ⊆ R) (h : ◇[R] p w) : □[R] (◇[R] p) w :=
   let ⟨u, hwu, hpu⟩ := h
-  fun v hwv ↦ ⟨u, IsEuclidean.eucl w v u hwv hwu, hpu⟩
+  fun _ hwv ↦ ⟨u, hR ⟨w, hwv, hwu⟩, hpu⟩
 
-theorem box_of_diamond_box [IsEuclidean R] (h : ◇[R] (□[R] p) w) : □[R] p w :=
-  let ⟨u, hwu, hpu⟩ := h
-  fun v hwv ↦ hpu v (IsEuclidean.eucl w u v hwu hwv)
+theorem box_of_diamond_box (hR : R.inv ○ R ⊆ R) (h : ◇[R] (□[R] p) w) : □[R] p w :=
+  let ⟨_, hwu, hpu⟩ := h
+  fun v hwv ↦ hpu v (hR ⟨w, hwu, hwv⟩)
 
-theorem diamond_box_of_box [IsSerial R] [R.IsTrans] (h : □[R] p w) : ◇[R] (□[R] p) w :=
-  box_D (box_four h)
+theorem diamond_box_of_box (hR : Relator.LeftTotal (· ~[R] ·)) [R.IsTrans] (h : □[R] p w) :
+    ◇[R] (□[R] p) w :=
+  box_D hR (box_four h)
 
 end Frame
 
@@ -202,8 +206,9 @@ theorem diamond_T_iff : id ≤ Diamond R ↔ R.IsRefl := by
   rw [← diamond_id_eq_id, diamond_le_diamond_iff, id_subset_iff]
 
 /-- D defines seriality. -/
-theorem box_D_iff {R : SetRel W' W} : Box R ≤ Diamond R ↔ IsSerial R :=
-  box_le_diamond_iff.trans isSerial_iff_id_subset.symm
+theorem box_D_iff {R : SetRel W' W} : Box R ≤ Diamond R ↔ Relator.LeftTotal (· ~[R] ·) where
+  mp h w := let ⟨v, hv, _⟩ := h (fun _ ↦ True) w fun _ _ ↦ trivial; ⟨v, hv⟩
+  mpr hR _ w h := let ⟨v, hv⟩ := hR w; ⟨v, hv, h v hv⟩
 
 /-- B defines symmetry. -/
 theorem box_B_iff : id ≤ Box R ∘ Diamond R ↔ R.IsSymm :=
@@ -215,8 +220,8 @@ theorem box_four_iff : Box R ≤ Box R ∘ Box R ↔ R.IsTrans := by
     isTrans_iff_comp_subset_self]
 
 /-- 5 defines the Euclidean property. -/
-theorem box_five_iff : Diamond R ≤ Box R ∘ Diamond R ↔ IsEuclidean R :=
-  diamond_le_box_comp_diamond_iff.trans isEuclidean_iff_inv_comp_subset_self.symm
+theorem box_five_iff : Diamond R ≤ Box R ∘ Diamond R ↔ R.inv ○ R ⊆ R :=
+  diamond_le_box_comp_diamond_iff
 
 /-- Den, `◇p → ◇◇p`, the converse of 4 for possibility, defines density: whatever `R` relates, it
 relates through an intermediate world. A reflexive relation validates it trivially, through the
@@ -228,9 +233,10 @@ theorem diamond_den_iff : Diamond R ≤ Diamond R ∘ Diamond R ↔ R ⊆ R ○ 
 /-- `p → ◇_R ◇_{R⁻¹} p` defines seriality: a world can return to itself through a successor
 exactly when it has one. For the future this is the observation of [prior-1967] that if time has
 an end, *it will have been that p* is not implied by *p* (p. 40). -/
-theorem le_diamond_diamond_inv_iff : id ≤ Diamond R ∘ Diamond R.inv ↔ IsSerial R where
-  mp h := ⟨fun w ↦ let ⟨v, hv, _⟩ := h (fun _ ↦ True) w trivial; ⟨v, hv⟩⟩
-  mpr _ _ w hp := let ⟨v, hv⟩ := IsSerial.serial (R := R) w; ⟨v, hv, w, hv, hp⟩
+theorem le_diamond_diamond_inv_iff :
+    id ≤ Diamond R ∘ Diamond R.inv ↔ Relator.LeftTotal (· ~[R] ·) where
+  mp h w := let ⟨v, hv, _⟩ := h (fun _ ↦ True) w trivial; ⟨v, hv⟩
+  mpr hR _ w hp := let ⟨v, hv⟩ := hR w; ⟨v, hv, w, hv, hp⟩
 
 end Axioms
 
@@ -320,17 +326,31 @@ section Systems
 variable {W : Type*} (R : SetRel W W)
 
 /-- `R` is a *K45 frame* when it is transitive and Euclidean. -/
-class IsK45Frame : Prop extends R.IsTrans, IsEuclidean R
+class IsK45Frame : Prop extends R.IsTrans where
+  /-- Two worlds accessed from one world access each other. -/
+  eucl : R.inv ○ R ⊆ R
 
 /-- `R` is a *KD45 frame* when it is serial, transitive and Euclidean. -/
-class IsKD45Frame : Prop extends IsK45Frame R, IsSerial R
+class IsKD45Frame : Prop extends IsK45Frame R where
+  /-- Every world accesses some world. -/
+  serial : Relator.LeftTotal (· ~[R] ·)
 
 /-- An equivalence relation is a KD45 frame. -/
-instance (priority := 100) IsKD45Frame.of_isEquiv [R.IsEquiv] : IsKD45Frame R where
+instance (priority := 100) IsKD45Frame.of_isEquiv [IsEquiv W (· ~[R] ·)] : IsKD45Frame R where
+  eucl := fun _ ⟨_, hb, hc⟩ ↦ R.trans (R.symm hb) hc
+  serial := .refl R.refl
+
+variable {R}
+
+/-- The equivalence relations are the reflexive Euclidean relations. -/
+theorem isEquiv_iff : IsEquiv W (· ~[R] ·) ↔ R.IsRefl ∧ R.inv ○ R ⊆ R := by
+  refine ⟨fun _ ↦ ⟨inferInstance, IsK45Frame.eucl⟩, fun ⟨_, hR⟩ ↦ ?_⟩
+  have symm {a b : W} (h : a ~[R] b) : b ~[R] a := hR ⟨a, h, R.rfl⟩
+  exact { symm := fun _ _ ↦ symm, trans := fun _ b _ hab hbc ↦ hR ⟨b, symm hab, hbc⟩ }
 
 theorem diamond_box_iff [IsKD45Frame R] {p : W → Prop} {w : W} :
     ◇[R] (□[R] p) w ↔ □[R] p w :=
-  ⟨box_of_diamond_box, diamond_box_of_box⟩
+  ⟨box_of_diamond_box IsK45Frame.eucl, diamond_box_of_box IsKD45Frame.serial⟩
 
 end Systems
 

@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Order.IntervalOrder.Extension
 public import Linglib.Core.Order.IntervalOrder.Representation
+public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Phonology.Autosegmental.Hull
 
 /-!

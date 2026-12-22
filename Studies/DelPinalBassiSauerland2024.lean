@@ -196,12 +196,13 @@ variable {R : SetRel W W} {w : W}
 -- (18b)
 theorem fcAlts_compl (R : SetRel W W) (T B : Set W) :
     fcAlts R Tᶜ Bᶜ = {(R.core (T ∩ B))ᶜ, (R.core T)ᶜ, (R.core B)ᶜ, (R.core (T ∪ B))ᶜ} := by
-  simp only [fcAlts, preimage_compl, ← Set.compl_inter, ← Set.compl_union]
+  have h (t : Set W) : R.preimage tᶜ = (R.core t)ᶜ := by grind
+  simp only [fcAlts, h, ← Set.compl_inter, ← Set.compl_union]
 
 /-- `pex^{IE+II}[¬□(T ∧ B)]` is true exactly where negative free choice holds, (18) and (19a). -/
 theorem negative_free_choice {T B : Set W} (hF : FreeChoiceWitnesses R Tᶜ Bᶜ) :
-    pexPossOr R Tᶜ Bᶜ w = .true ↔ w ∉ R.core T ∧ w ∉ R.core B := by
-  simpa only [preimage_compl, Set.mem_compl_iff] using free_choice hF
+    pexPossOr R Tᶜ Bᶜ w = .true ↔ w ∉ R.core T ∧ w ∉ R.core B :=
+  (free_choice hF).trans (by grind)
 
 end NegatedFreeChoice
 
@@ -366,8 +367,8 @@ theorem exh_unaware_too_weak (hF : FreeChoiceWitnesses R a b) :
     ∃ R' : SetRel W W, □[R'] (· ∈ R.preimage a) w ∧
       ¬ □[R'] (· ∈ exhᴵᴱ⁺ᴵᴵ (fcAlts R a b) (R.preimage (a ∪ b))) w := by
   obtain ⟨w₁, hw₁a, hw₁b⟩ := hF.only_left
-  refine ⟨.cgraph fun _ ↦ {w₁}, fun v (hv : v = w₁) ↦ hv ▸ hw₁a, fun hbox ↦ ?_⟩
-  have := hbox w₁ (Set.mem_singleton w₁)
+  refine ⟨{p | p.2 = w₁}, fun v (hv : v = w₁) ↦ hv ▸ hw₁a, fun hbox ↦ ?_⟩
+  have := hbox w₁ rfl
   rw [freeChoice hF] at this
   exact hw₁b this.1.2
 

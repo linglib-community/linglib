@@ -120,15 +120,17 @@ theorem diamond_gt_box_lt_gc :
 
 /-- Every time has a past exactly when time has no first moment, so that $Hp \to Pp$ holds, the
 mirror image of the axiom A2 of [prior-1967] (p. 40). -/
-theorem isSerial_toSetRel_lt_iff : SetRel.IsSerial (toSetRel {.lt} : SetRel T T) ↔ NoMinOrder T :=
-  ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.serial t; ⟨s, mem_toSetRel_lt.1 hs⟩⟩,
-    fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.exists_lt t; ⟨s, mem_toSetRel_lt.2 hs⟩⟩⟩
+theorem leftTotal_toSetRel_lt_iff :
+    Relator.LeftTotal (· ~[(toSetRel {.lt} : SetRel T T)] ·) ↔ NoMinOrder T :=
+  ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h t; ⟨s, mem_toSetRel_lt.1 hs⟩⟩,
+    fun h t ↦ let ⟨s, hs⟩ := h.exists_lt t; ⟨s, mem_toSetRel_lt.2 hs⟩⟩
 
 /-- Every time has a future exactly when time has no last moment, so that $Gp \to Fp$ holds, the
 axiom A2 of [prior-1967] (p. 38). -/
-theorem isSerial_toSetRel_gt_iff : SetRel.IsSerial (toSetRel {.gt} : SetRel T T) ↔ NoMaxOrder T :=
-  ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.serial t; ⟨s, mem_toSetRel_gt.1 hs⟩⟩,
-    fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h.exists_gt t; ⟨s, mem_toSetRel_gt.2 hs⟩⟩⟩
+theorem leftTotal_toSetRel_gt_iff :
+    Relator.LeftTotal (· ~[(toSetRel {.gt} : SetRel T T)] ·) ↔ NoMaxOrder T :=
+  ⟨fun h ↦ ⟨fun t ↦ let ⟨s, hs⟩ := h t; ⟨s, mem_toSetRel_gt.1 hs⟩⟩,
+    fun h t ↦ let ⟨s, hs⟩ := h.exists_gt t; ⟨s, mem_toSetRel_gt.2 hs⟩⟩
 
 /-- Den for the past: a past is a past of a past, $Pp \to PPp$, exactly when time is dense. This is
 the mirror image of the axiom A4 of [prior-1967]. -/
@@ -180,16 +182,18 @@ theorem diamond_lt_diamond_gt_le_iff :
 
 /-- Axiom 5 along the top element, the law `CMNMpNMp` of [prior-1967] read through
 `ModalLogic.box_five_iff`, holds exactly when time branches neither way. -/
-theorem isEuclidean_toSetRel_top_iff :
-    SetRel.IsEuclidean (toSetRel ⊤ : SetRel T T) ↔ IsForestOrder T ∧ IsForestOrder Tᵒᵈ := by
+theorem inv_comp_toSetRel_top_subset_iff :
+    (toSetRel ⊤ : SetRel T T).inv ○ toSetRel ⊤ ⊆ toSetRel ⊤ ↔
+      IsForestOrder T ∧ IsForestOrder Tᵒᵈ := by
   rw [isForestOrder_orderDual_iff]
   refine ⟨fun h ↦ ⟨⟨fun a b c ha hb ↦ ?_⟩, fun a b c ha hb ↦ ?_⟩,
-    fun ⟨hl, hr⟩ ↦ ⟨fun w v u hv hu ↦ ?_⟩⟩
-  · exact mem_toSetRel_top_iff_le.1 (h.eucl c a b (mem_toSetRel_top_iff_le.2 (.inr ha))
-      (mem_toSetRel_top_iff_le.2 (.inr hb)))
-  · exact mem_toSetRel_top_iff_le.1 (h.eucl c a b (mem_toSetRel_top_iff_le.2 (.inl ha))
-      (mem_toSetRel_top_iff_le.2 (.inl hb)))
-  · rw [mem_toSetRel_top_iff_le] at hv hu ⊢
+    fun ⟨hl, hr⟩ ⟨v, u⟩ ⟨w, hv, hu⟩ ↦ ?_⟩
+  · exact mem_toSetRel_top_iff_le.1 (h (a := (a, b)) ⟨c, mem_toSetRel_top_iff_le.2 (.inr ha),
+      mem_toSetRel_top_iff_le.2 (.inr hb)⟩)
+  · exact mem_toSetRel_top_iff_le.1 (h (a := (a, b)) ⟨c, mem_toSetRel_top_iff_le.2 (.inl ha),
+      mem_toSetRel_top_iff_le.2 (.inl hb)⟩)
+  · rw [SetRel.mem_inv, mem_toSetRel_top_iff_le] at hv
+    rw [mem_toSetRel_top_iff_le] at hu ⊢
     rcases hv with hv | hv <;> rcases hu with hu | hu
     exacts [hr hv hu, .inr (hu.trans hv), .inl (hv.trans hu), hl.le_total_of_le_of_le hv hu]
 

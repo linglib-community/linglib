@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Semantics.Causation.CausalModel.Basic
 
@@ -203,7 +202,8 @@ theorem solve_eq_of_solve_intervene_of_solve_intervene [DecidableEq V] {y w : V}
     M.solve u y = a := by
   by_cases hwy : ReflTransGen M.graph.Adj w y
   · have hyw' : ¬ ReflTransGen M.graph.Adj y w := fun h ↦
-      hyw (h.antisymm (fun _ h ↦ _root_.asymm h h) hwy)
+      (reflTransGen_iff_eq_or_transGen.1 h).elim (hyw ·.symm) fun h ↦
+        _root_.asymm (h.trans_left hwy) (h.trans_left hwy)
     rw [solve_intervene_singleton_of_not_reflTransGen hyw'] at hw
     rwa [solve_intervene_singleton_eq_iff.2 hw] at hy
   · rwa [solve_intervene_singleton_of_not_reflTransGen hwy] at hy

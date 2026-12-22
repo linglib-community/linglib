@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.OfAcyclic
+public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Logic.RSRL.Semantics
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.DeriveFintype
@@ -132,7 +133,8 @@ theorem Srt.rank_lt_of_mem_parents : ∀ σ : Srt, ∀ τ ∈ σ.parents, τ.ran
 
 instance : PartialOrder Srt :=
   partialOrderOfAcyclic (fun σ τ : Srt ↦ τ ∈ σ.parents)
-    (Relation.not_transGen_self_of_forall_lt Srt.rank_lt_of_mem_parents)
+    fun σ h ↦ lt_irrefl σ.rank (Relation.transGen_minimal (r' := Function.onFun (· > ·) Srt.rank)
+      Srt.rank_lt_of_mem_parents σ σ h)
 
 instance : DecidableLE Srt :=
   Relation.ReflTransGen.decidableOfRank (r := fun σ τ : Srt ↦ τ ∈ σ.parents) Srt.parents Srt.rank
