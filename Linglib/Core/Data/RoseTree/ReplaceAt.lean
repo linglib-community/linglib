@@ -62,11 +62,18 @@ theorem replaceAt_of (a : α) (cs : List (RoseTree α)) (i : ℕ) (new : RoseTre
     (new : RoseTree α) : (t.replaceAt (.of i * p) new).value = t.value := by
   cases t; rfl
 
-theorem value_replaceAt {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s)
-    {new : RoseTree α} (hv : new.value = s.value) : (t.replaceAt p new).value = t.value := by
-  induction p with
+/-- Replacing a subtree by one whose root has the same value under `f` keeps the value of the root
+under `f`. -/
+theorem apply_value_replaceAt {β : Type*} (f : α → β) {t s new : RoseTree α} {p : GornAddress}
+    (h : t[p]? = some s) (hv : f new.value = f s.value) :
+    f (t.replaceAt p new).value = f t.value := by
+  cases p using GornAddress.induction_on with
   | one => rw [replaceAt_one, hv, Option.some.inj h]
-  | of_mul i p => exact value_replaceAt_of_mul t i p new
+  | of_mul i p => rw [value_replaceAt_of_mul]
+
+theorem value_replaceAt {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s)
+    {new : RoseTree α} (hv : new.value = s.value) : (t.replaceAt p new).value = t.value :=
+  apply_value_replaceAt id h hv
 
 theorem replaceAt_of_mul_of_getElem? {t c : RoseTree α} {i : ℕ} (hc : t.children[i]? = some c)
     (p : GornAddress) (new : RoseTree α) :
@@ -110,6 +117,34 @@ theorem getElem?_replaceAt_mul {t new : RoseTree α} {p : GornAddress} (hp : t[p
   rw [mul_one] at h
   obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp hp
   simp [getElem?_mul, h, hs]
+
+/-- The leaves of a replacement are those of the tree outside the replaced address and those of
+the new subtree. -/
+theorem getElem?_replaceAt_eq_leaf_iff {t new : RoseTree α} {p x : GornAddress} {a : α}
+    (hp : t[p]?.isSome) : (t.replaceAt p new)[x]? = some (leaf a) ↔
+      ¬ p ≤ x ∧ t[x]? = some (leaf a) ∨ ∃ y, p * y = x ∧ new[y]? = some (leaf a) := by
+  by_cases hpx : p ≤ x
+  · obtain ⟨y, rfl⟩ := GornAddress.le_iff_exists_mul.1 hpx
+    simp [getElem?_replaceAt_mul hp]
+  · have hne : ¬ ∃ y, p * y = x ∧ new[y]? = some (leaf a) := fun ⟨y, hy, _⟩ ↦
+      hpx (hy ▸ GornAddress.le_mul_right p y)
+    simp only [hpx, hne, not_false_eq_true, true_and, or_false]
+    by_cases hxp : x ≤ p
+    · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hxp
+      obtain rfl | ⟨i, r, rfl⟩ := r.eq_one_or_exists_of_mul
+      · simp at hpx
+      obtain ⟨s, hs⟩ := Option.isSome_iff_exists.1 hp
+      rw [getElem?_mul, Option.bind_eq_some_iff] at hs
+      obtain ⟨u, hu, hs⟩ := hs
+      obtain ⟨c, hc, -⟩ := getElem?_of_mul_eq_some_iff.1 hs
+      have hl : u ≠ leaf a := by rintro rfl; simp [leaf] at hc
+      have hl' : u.replaceAt (.of i * r) new ≠ leaf a := fun h ↦ by
+        have := congrArg children h
+        rw [children_replaceAt_of_mul] at this
+        simp only [leaf, children_node, List.modify_eq_nil_iff] at this
+        simp [this] at hc
+      simp [getElem?_replaceAt_mul_left, hu, hl, hl']
+    · rw [getElem?_replaceAt_of_incomp hpx hxp]
 
 /-- Replacing the subtree `s` at an address by `new` trades the nodes of `s` for those of `new`. -/
 theorem numNodes_replaceAt {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s)

@@ -14,26 +14,22 @@ public import Linglib.Data.Examples.Barker2027
 # Barker (2027): Scope
 
 Barker's survey takes Quantifier Raising as the general theory of scope and asks what restricts
-it. The orders in which the quantifiers of *someone saw everyone* raise [give its two
-readings](##Barker2027.meanings_linear_inverse), the one formal constraint is that a logical form
-have a type analysis, which [raising the subject alone does
-not](##Barker2027.isLogicalForm_not_coherent), and with Lift raising [derives the shifted verb of
-Flexible Montague Grammar](##Barker2027.meanings_argumentRaising). Among the empirical
-constraints, a tensed clause is an island for *every* and not for *each*, so [no theory that sees
-a scope-taker through its readings fits both](##Barker2027.not_fits_ofReadings), while [one that
-names the determiner does](##Barker2027.rows_everyIsland).
+it. The orders in which the quantifiers of *someone saw everyone* raise give its two readings. The
+one formal constraint is that a logical form have a type analysis, which raising the subject alone
+does not give it, and with Lift raising derives the shifted verb of Flexible Montague Grammar.
+Among the empirical constraints, a tensed clause is an island for *every* and not for *each*. No
+theory that sees a scope-taker through its readings fits both, while one that names the determiner
+does.
 
 ## Implementation notes
 
 * A tree's words are determiner entries of the English language file and other words as strings, and
   *everyone* is the determiner *every* with the noun *one*.
 * A tensed clause has the category `S`; an infinitival clause is a projection of *to*, a
-  particle. An adjunction to a clause is a segment of the clause, so a constituent raised to the
-  edge of an island is still inside it.
-* The inverse reading of a row is available when the embedded quantifier can raise to the edge of
-  the sentence. The article's examples of relative and adjunct clauses, (19) and (20a), are in the
-  rows and are not given trees.
-
+  particle.
+* The inverse reading of a row is available when the embedded quantifier takes scope over the
+  subject in some logical form of the sentence, whatever steps derive it. The article's examples of
+  relative and adjunct clauses, (19) and (20a), are in the rows and are not given trees.
 * The trees of the section on theories of scope are unlabelled, as the article's are, and their
   words are a separate type from the words of the island examples: those are strings, which have
   no denotations. A logical form is interpreted by Heim and Kratzer's rules, Functional
@@ -43,15 +39,12 @@ names the determiner does](##Barker2027.rows_everyIsland).
 
 ## TODO
 
-* The island examples are judged by whether a constituent can raise, and their readings are
-  labels of the rows. They are not the meanings of logical forms.
+* The island examples are judged by the scope a constituent takes in the logical forms, and their
+  readings are labels of the rows. They are not the meanings of logical forms.
 * That Value Raising and Argument Raising are derivable in general, of which (16) is an instance,
   is not stated: it is a simulation of one system of rules by another.
 * Cooper storage, Combinatory Categorial Grammar and continuations are not formalized here, so
   that they assign the readings Quantifier Raising does is not stated.
-
-* That an island confines a scope-taker under every sequence of steps, and not only the one step
-  to the edge of the sentence, is not proved.
 
 ## References
 
@@ -68,10 +61,6 @@ open PhraseStructure PhraseStructure.Tree English.Determiners
 
 /-- A word is a determiner entry of the language file or another word. -/
 abbrev Word := QuantificationalDeterminer ⊕ String
-
-/-- The determiners in a constituent. -/
-def determiners (a : Tree Cat Word) : List QuantificationalDeterminer :=
-  a.yield.filterMap Sum.getLeft?
 
 /-! ### Scope by Quantifier Raising
 
@@ -241,53 +230,37 @@ end Composition
 
 /-! ### Theories of islands -/
 
-/-- The island theories that see a scope-taker through the readings of its determiners and a
-subtree through its category: a subtree whose category satisfies `Q` is an island for a
-constituent with a determiner whose readings satisfy `P`. -/
-def ofReadings (P : Finset Quantifier.Det.Symbol → Prop) (Q : Cat → Prop)
-    (a b : Tree Cat Word) : Prop :=
-  (∃ d ∈ determiners a, P d.readings) ∧ Q b.cat
-
-instance (P : Finset Quantifier.Det.Symbol → Prop) (Q : Cat → Prop) [DecidablePred P]
-    [DecidablePred Q] (a b : Tree Cat Word) : Decidable (ofReadings P Q a b) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+/-- The island theories that see a scope-taker through the readings of its determiners and a phrase
+through its category: a phrase whose category satisfies `Q` is an island for a constituent with a
+determiner whose readings satisfy `P`. -/
+def ofReadings (P : Finset Quantifier.Det.Symbol → Prop) (Q : Cat → Prop) :
+    Tree Cat Word → Tree Cat Word → Prop :=
+  IslandFor {w | ∃ d ∈ w.getLeft?, P d.readings} {c | Q c}
 
 /-- The classic theory: a tensed clause is an island for a universal. -/
 def tensedClause : Tree Cat Word → Tree Cat Word → Prop :=
   ofReadings (.every ∈ ·) (· = .S)
 
-instance (a b : Tree Cat Word) : Decidable (tensedClause a b) :=
-  inferInstanceAs (Decidable (ofReadings _ _ a b))
-
 /-- A tensed clause is an island for *every*, and not for *each*. -/
-def everyIsland (a b : Tree Cat Word) : Prop :=
-  every ∈ determiners a ∧ b.cat = .S
-
-instance (a b : Tree Cat Word) : Decidable (everyIsland a b) :=
-  inferInstanceAs (Decidable (_ ∧ _))
+def everyIsland : Tree Cat Word → Tree Cat Word → Prop :=
+  IslandFor {.inl every} {.S}
 
 /-! ### The examples -/
 
-/-- A row with its tree and the embedded quantifier. -/
+/-- A row with its tree and its two quantifiers. -/
 structure Case where
   /-- The article's example. -/
   row : Datum
   /-- The sentence as it is pronounced. -/
   tree : Tree Cat Word
   /-- The embedded quantifier. -/
-  mover : Tree Cat Word
+  embedded : Tree Cat Word
+  /-- The subject of the sentence. -/
+  subject : Tree Cat Word
 
-/-- The address of the embedded quantifier in the sentence. -/
-def Case.address (c : Case) : GornAddress := (c.tree.addressOf? c.mover).getD 1
-
-/-- The embedded quantifier can raise to the edge of the sentence, where it outscopes the
-subject. -/
+/-- The embedded quantifier takes scope over the subject in some logical form of the sentence. -/
 def Case.InverseScope (I : Tree Cat Word → Tree Cat Word → Prop) (c : Case) : Prop :=
-  c.tree.PassesNoIsland I c.address
-
-instance (I : Tree Cat Word → Tree Cat Word → Prop) [∀ a b, Decidable (I a b)] (c : Case) :
-    Decidable (c.InverseScope I) :=
-  inferInstanceAs (Decidable (c.tree.PassesNoIsland I c.address))
+  CanScopeOver I c.tree c.embedded c.subject
 
 /-- A word that is not a determiner entry is its string. -/
 local instance : Coe String Word := ⟨.inr⟩
@@ -302,13 +275,15 @@ def eachSpeaker : Tree Cat Word := ltree% [N [Det ⟨.inl each⟩] [N "speaker"]
 def ex18a : Case where
   row := Examples.ex_18a
   tree := ltree% [S [Pron "someone"] [V [V "asked"] [Neg (everyone) [Neg [Neg "to"] [V "leave"]]]]]
-  mover := everyone
+  embedded := everyone
+  subject := ltree% [Pron "someone"]
 
 /-- (18b) *Someone thought [everyone left]*. -/
 def ex18b : Case where
   row := Examples.ex_18b
   tree := ltree% [S [Pron "someone"] [V [V "thought"] [S (everyone) [V "left"]]]]
-  mover := everyone
+  embedded := everyone
+  subject := ltree% [Pron "someone"]
 
 /-- (20b) *A student made sure that [each speaker had a ride]*. -/
 def ex20b : Case where
@@ -316,20 +291,40 @@ def ex20b : Case where
   tree := ltree% [S [N [Det "a"] [N "student"]]
     [V [V "made"] [Adj "sure"]
       [C [C "that"] [S (eachSpeaker) [V [V "had"] [N [Det "a"] [N "ride"]]]]]]]
-  mover := eachSpeaker
+  embedded := eachSpeaker
+  subject := ltree% [N [Det "a"] [N "student"]]
 
 /-- The examples with trees. -/
 def cases : List Case := [ex18a, ex18b, ex20b]
 
 /-! ### What the theories predict -/
 
+open scoped SetRel
+
+theorem inverseScope_islandFor_iff {K : Set Word} {Q : Set Cat} (hQ : ∀ x ∈ [Cat.N, .Det], x ∉ Q) :
+    ∀ c ∈ cases, c.InverseScope (IslandFor K Q) ↔
+      ∃ p ∈ c.tree.addressOf? c.embedded, ∃ q ∈ c.tree.addressOf? c.subject,
+        p ~[C[topSegmentsWhere (IslandFor K Q c.embedded) c.tree]] q := by
+  intro c hc
+  obtain ⟨p, hp, q, hq, hpq, haw, hbw, hcat⟩ : ∃ p ∈ c.tree.addressOf? c.embedded,
+      ∃ q ∈ c.tree.addressOf? c.subject, IncompRel (· ≤ ·) p q ∧
+        (∀ w ∈ c.embedded.yield, c.tree.yield.count w = 1) ∧
+        (∃ w ∈ c.subject.yield, c.tree.yield.count w = 1) ∧
+        c.embedded.cats ⊆ [.N, .Det] := by
+    revert c; decide
+  rw [Option.mem_def] at hp hq
+  simp only [hp, hq, Option.mem_def, Option.some.injEq, exists_eq_left']
+  exact canScopeOver_islandFor_iff (RoseTree.getElem?_of_addressOf? hp)
+    (RoseTree.getElem?_of_addressOf? hq) hpq (fun x hx ↦ hQ x (hcat hx)) haw hbw
+
 theorem tensedClause_ex18 :
-    ex18a.InverseScope tensedClause ∧ ¬ ex18b.InverseScope tensedClause := by
-  decide
+    ex18a.InverseScope tensedClause ∧ ¬ ex18b.InverseScope tensedClause :=
+  ⟨(inverseScope_islandFor_iff (by decide) _ (by simp [cases])).2 (by decide),
+    (inverseScope_islandFor_iff (by decide) _ (by simp [cases])).not.2 (by decide)⟩
 
 -- (18b)
 theorem inverseScope_bot_ex18b : ex18b.InverseScope ⊥ :=
-  passesNoIsland_bot _ _
+  canScopeOver_bot (p := .of 1 * (.of 1 * .of 0)) (q := .of 0) rfl rfl (by decide)
 
 /-- No island theory that sees a scope-taker through the readings of its determiners keeps
 *everyone* in the tensed clause of (18b) and lets *each speaker* out of the tensed clause of
@@ -337,29 +332,32 @@ theorem inverseScope_bot_ex18b : ex18b.InverseScope ⊥ :=
 theorem not_fits_ofReadings (P : Finset Quantifier.Det.Symbol → Prop) (Q : Cat → Prop) :
     ¬ (¬ ex18b.InverseScope (ofReadings P Q) ∧ ex20b.InverseScope (ofReadings P Q)) := by
   rintro ⟨h18, h20⟩
-  refine h18 fun a ha k hk hk0 b hb hI ↦ ?_
-  obtain rfl : everyone = a := Option.some.inj ha
-  obtain ⟨⟨d, hd, hP⟩, hQ⟩ := hI
-  obtain rfl : d = every := by simpa [determiners, everyone] using hd
-  have hP' : ∃ d ∈ determiners eachSpeaker, P d.readings :=
-    ⟨each, by simp [determiners, eachSpeaker], hP⟩
-  have hk3 : k < 3 := hk
-  obtain rfl | rfl : k = 1 ∨ k = 2 := by omega
-  · obtain rfl := Option.some.inj hb
-    exact h20 _ rfl 1 (by decide) (by decide) _ rfl ⟨hP', hQ⟩
-  · obtain rfl := Option.some.inj hb
-    exact h20 _ rfl 3 (by decide) (by decide) _ rfl ⟨hP', hQ⟩
+  have out {K : Set Word} {R : Set Cat} (hK : ∀ d, P d.readings → .inl d ∈ K)
+      (hR : ∀ x, Q x → x ∈ R) (h : (.of 1 * (.of 1 * .of 0) : GornAddress)
+        ~[C[topSegmentsWhere (IslandFor K R everyone) ex18b.tree]] .of 0) : False :=
+    h18 (CanScopeOver.mono (islandFor_mono (by rintro (d | _) ⟨_, ⟨⟩, h⟩; exact hK d h) hR)
+      (canScopeOver_of_commands rfl rfl (by decide) h))
+  by_cases hP : P every.readings
+  · have stay {x : Cat} (hx : Q x) : ex20b.InverseScope (IslandFor {.inl each} {x}) :=
+      h20.mono (islandFor_mono (by rintro _ rfl; exact ⟨each, rfl, hP⟩) (by rintro _ rfl; exact hx))
+    by_cases hV : Q .V
+    · exact absurd ((inverseScope_islandFor_iff (by decide) _ (by simp [cases])).1 (stay hV))
+        (by decide)
+    by_cases hS : Q .S
+    · exact absurd ((inverseScope_islandFor_iff (by decide) _ (by simp [cases])).1 (stay hS))
+        (by decide)
+    exact out (K := Set.univ) (R := {.V, .S}ᶜ) (fun _ _ ↦ trivial)
+      (by rintro x hx (rfl | rfl); exacts [hV hx, hS hx]) (by decide)
+  · exact out (K := {.inl every}ᶜ ∩ {w | w.isLeft}) (R := Set.univ)
+      (fun d hd ↦ ⟨by rintro ⟨⟩; exact hP hd, rfl⟩) (fun _ _ ↦ trivial) (by decide)
 
 /-- The theory on which a tensed clause is an island for *every* and not for *each* gives each
-example its judgment: the inverse reading is acceptable exactly when the embedded quantifier
-passes no island. -/
+example its judgment. -/
 theorem rows_everyIsland : ∀ c ∈ cases,
     (c.row.readings.lookup "∀ > ∃" = some .acceptable ↔ c.InverseScope everyIsland) := by
+  intro c hc
+  rw [everyIsland, inverseScope_islandFor_iff (by decide) c hc]
+  revert c
   decide
-
--- (20b)
-theorem isLogicalForm_ex20b :
-    IsLogicalForm everyIsland ex20b.tree (ex20b.tree.raiseOf 1 eachSpeaker) :=
-  (IsLogicalForm.refl _).raiseOf (p := ex20b.address) rfl (by decide) 1
 
 end Barker2027

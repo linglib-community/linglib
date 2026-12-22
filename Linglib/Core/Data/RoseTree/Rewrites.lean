@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.RoseTree.Basic
+public import Linglib.Core.Data.RoseTree.ReplaceAt
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Logic.Relation
 
@@ -44,6 +44,28 @@ theorem Rewrites.set (a : α) {cs : List (RoseTree α)} (i : Fin cs.length) {c' 
   rw [Fin.getElem_fin, List.getElem_cons_drop, List.take_append_drop] at key
   rw [List.set_eq_take_append_cons_drop]
   simpa only [Fin.is_lt, ↓reduceIte] using key
+
+/-- A rewrite replaces the subtree at an address. -/
+theorem rewrites_iff_exists_replaceAt {t t' : RoseTree α} :
+    Rewrites r t t' ↔ ∃ p x y, t[p]? = some x ∧ r x y ∧ t.replaceAt p y = t' := by
+  constructor
+  · intro h
+    induction h with
+    | @here x y h => exact ⟨1, x, y, rfl, h, replaceAt_one x y⟩
+    | @child a l₁ c c' l₂ _ ih =>
+      obtain ⟨p, x, y, hx, hr, rfl⟩ := ih
+      refine ⟨.of l₁.length * p, x, y, by simp [hx], hr, ?_⟩
+      rw [replaceAt_of_mul, List.modify_eq_take_cons_drop (by simp)]
+      simp
+  · rintro ⟨p, x, y, hx, hr, rfl⟩
+    induction p generalizing t with
+    | one => rw [replaceAt_one, Option.some.inj hx]; exact .here hr
+    | of_mul i p ih =>
+      obtain ⟨c, hc, hx⟩ := getElem?_of_mul_eq_some_iff.1 hx
+      obtain ⟨a, cs⟩ := t
+      obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.1 hc
+      rw [replaceAt_of_mul_of_getElem? hc]
+      exact .set a ⟨i, hi⟩ (ih hx)
 
 /-- Chains of rewrites in the children of a node give a chain of rewrites at the node. -/
 theorem reflTransGen_rewrites_node (a : α) (pre : List (RoseTree α)) {cs cs' : List (RoseTree α)}
