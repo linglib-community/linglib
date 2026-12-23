@@ -19,12 +19,10 @@ illative is -Vn after a short vowel, as in *auto-on* 'into a car'. It is -hVn af
 syllable or a diphthong, as in *maa-han* 'into the country', and -seen after another long vowel,
 as in *Porvoo-seen* 'to Porvoo'.
 
-In the plural the endings follow the -i, and the stem before it selects them. The partitive is -A
-after a consonant or one vowel, as in *laps-i-a* 'children' and *talo-j-a* 'houses', and -tA after
-several vowels or a stem of one syllable, as in *ma-i-ta* 'countries'. The genitive goes with it,
--en where the partitive is -A and -den or -tten where it is -tA. The illative is -Vn after a
-consonant, as in *pöyt-i-in* 'onto tables', and otherwise -hVn, as in *talo-i-hin* 'into houses',
-beside -siin where the singular has -seen.
+In the plural the endings follow the -i, and the stem before it selects them. After a consonant
+the partitive is -A, the genitive -en and the illative -Vn, as in *ves-i-ä*, *ves-i-en* and
+*ves-i-in* from *vesi* 'water'. After a stem of one syllable or two vowels they are -tA, -den or
+-tten, and -hVn, as in *ma-i-ta*, *ma-i-den* and *ma-i-hin* from *maa*.
 
 The same endings follow the infinitives (`Finnish.Infinitive`).
 
@@ -39,34 +37,26 @@ The same endings follow the infinitives (`Finnish.Infinitive`).
 * `Finnish.Declension.takesA_or_takesTA`: every stem takes one of the two.
 * `Finnish.Declension.mem_endings_part_A`, `Finnish.Declension.mem_endings_part_tA`: in the plural
   the partitive and the genitive choose together.
-* `Finnish.Declension.mem_endings_ill_siin`: the plural illative -siin goes with the singular
-  -seen.
 * `Finnish.Declension.injective_endings`: the endings of the two numbers separate the cases, though
   those of the singular do not.
 
 ## Implementation notes
 
-A stem is given in the grade and with the final vowel that its ending selects, as *käte-* in
-*käte-en* 'into the hand' and *kirjo-* in *kirjo-j-a* 'books', but with the length it has in the
-singular, as *renkaa-* in *renka-i-ta* 'rings' (`Finnish.Nominal.beforeEnding`).
+A stem is given as it stands before its ending, as *käte-* in *käte-en* 'into the hand' and
+*kirjo-* in *kirjo-j-a* 'books'. Where that does not settle the choice, every ending is listed:
 
-Where the stem does not settle the choice, every ending it may take is listed:
+* two vowels in hiatus take the partitive -A in *asia-a* 'thing' and -tA in *neliö-tä* 'square';
+* a final -e takes -A in *tamme-a* 'oak' and -ttA in *perhe-ttä* 'family';
+* in the plural a longer stem in one vowel takes -A, -en and -hVn in *talo-j-a*, *talo-j-en* and
+  *talo-i-hin* 'houses', and -tA, -den and -siin in *vene-i-tä*, *vene-i-den* and *vene-i-siin*
+  'boats', whose stem in the singular is *venee-*.
 
-* two vowels in hiatus take either partitive, as *tärkeä-ä* and *tärkeä-tä* 'important', though
-  most words have one, as *lapio-ta* 'shovel' does;
-* a final -e takes -A in *toime-a* 'function' and -ttA in *perhe-ttä* 'family';
-* before the plural -i a final -e takes the endings of a short vowel in *lase-j-a* 'glasses', from
-  *lasi*, and those of a long one in *tärke-i-tä*, from *tärkeä*;
-* in the plural a stem of three or more syllables in one vowel often has both, as *numero-j-a* and
-  *numero-i-ta* 'numbers'.
-
-The loanwords that take -hVn after a long vowel, as *menyy-hyn* 'into the menu', are not
-represented. The conditions are those of the *Iso suomen kielioppi* (§§87, 89, 90 and 93).
+Some loanwords take -hVn after a long vowel, which is not represented.
 
 ## References
 
 * [karlsson-2017]
-* [hakulinen-etal-2004]
+* [makinen-2008]
 -/
 
 @[expose] public section
@@ -84,13 +74,11 @@ def TakesA : SgPl → List Segment → Prop
     1 < syllables w ∧ 1 ≤ finalVowels w ∧ ¬ EndsInLongVowel w ∧ ¬ EndsInDiphthong w
   | .plural, w => finalVowels w = 0 ∨ 1 < syllables w ∧ finalVowels w = 1
 
-/-- The stem `w` takes the partitive -tA. In the singular it has one syllable, as in *tä-tä* 'this',
-or ends in a consonant or in several vowels. In the plural it ends in several vowels, or in one if
-it has one syllable or more than two or the vowel is -e. -/
+/-- The stem `w` takes the partitive -tA. In the singular it has one syllable, or ends in a
+consonant or in several vowels. In the plural it ends in a vowel. -/
 def TakesTA : SgPl → List Segment → Prop
   | .singular, w => syllables w ≤ 1 ∨ finalVowels w ≠ 1
-  | .plural, w => 2 ≤ finalVowels w ∨
-      finalVowels w = 1 ∧ (syllables w ≤ 1 ∨ 3 ≤ syllables w ∨ w.getLast? = some e)
+  | .plural, w => finalVowels w ≠ 0
 
 instance : ∀ num, DecidablePred (TakesA num)
   | .singular => fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
@@ -98,7 +86,7 @@ instance : ∀ num, DecidablePred (TakesA num)
 
 instance : ∀ num, DecidablePred (TakesTA num)
   | .singular => fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
-  | .plural => fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
+  | .plural => fun _ ↦ inferInstanceAs (Decidable (_ ≠ _))
 
 /-- The endings of the stem `w` in a number and a case. The nominative plural -t and the plural -i
 are number endings, and the endings of the other plural cases follow the -i. -/
@@ -123,9 +111,7 @@ def endings (w : List Segment) : SgPl → Case → List (List Segment)
     else [[V, n]]
   | .plural, .ill =>
     if finalVowels w = 0 then [[V, n]]
-    else if 1 < syllables w ∧
-        (EndsInLongVowel w ∨ finalVowels w = 1 ∧ w.getLast? = some e) then
-      [[h, V, n], [s, i, i, n]]
+    else if TakesA .plural w then [[h, V, n], [s, i, i, n]]
     else [[h, V, n]]
   | _, .ade => [[l, l, A]]
   | _, .abl => [[l, t, A]]
@@ -165,23 +151,6 @@ theorem mem_endings_part_tA :
   have h₂ : [d, e, n] ≠ [e, n] := by decide
   simp only [endings, List.mem_append]
   split_ifs <;> simp_all
-
-/-- Unless the stem ends in -e, its plural illative may be -siin exactly when the singular is
--seen. -/
-theorem mem_endings_ill_siin (hw : w.getLast? ≠ some e) :
-    [s, i, i, n] ∈ endings w .plural .ill ↔ [s, e, e, n] ∈ endings w .singular .ill := by
-  have h₁ : [s, i, i, n] ≠ [V, n] := by decide
-  have h₂ : [s, i, i, n] ≠ [h, V, n] := by decide
-  have h₃ : [s, e, e, n] ≠ [h, V, n] := by decide
-  have h₄ : [s, e, e, n] ≠ [V, n] := by decide
-  by_cases hl : EndsInLongVowel w
-  · have := hl.two_le_finalVowels
-    have := hl.not_endsInDiphthong
-    simp only [endings]
-    split_ifs <;> simp_all
-    omega
-  · simp only [endings]
-    split_ifs <;> simp_all
 
 /-- In the singular the genitive and the instructive have the same ending after every stem. -/
 theorem not_injective_endings_singular :

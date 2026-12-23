@@ -139,14 +139,6 @@ segmentation (`-`, `=`, `>`, `+`), a capital as its small letter. -/
 def spell (w : List Char) : Option (List Segment) :=
   ((w.filter (· ∉ ['-', '=', '>', '+'])).map Char.toLower).mapM Finnish.ofChar
 
-/-- The stems a printed stem in the number `num` may stand for. The grammar prints a plural stem as
-it stands before the -i, where a long vowel has shortened, so *renka-* in *renka-i-ta-an* 'his
-rings' is *renkaa-*. -/
-def stems (num : Number.SgPl) (w : List Segment) : List (List Segment) :=
-  match num with
-  | .singular => [w]
-  | .plural => [w, w ++ w.getLast?.toList]
-
 /-- An example's object, its stem, the part of the printed object before the first inflectional
 boundary, and its form. -/
 structure Row where
@@ -156,12 +148,11 @@ structure Row where
 
 /-- The printed object fills the cell of its stem at the case `c`, in the object's number. -/
 def Row.Realizes (r : Row) (c : Finnish.Case) : Prop :=
-  ∃ w ∈ stems r.object.number r.stem,
-    (r.object.number, c) ∈ Finnish.Nominal.realization.cells w r.form
+  (r.object.number, c) ∈ Finnish.Nominal.realization.cells r.stem r.form
 
 instance (r : Row) (c : Finnish.Case) : Decidable (r.Realizes c) :=
-  inferInstanceAs (Decidable (∃ w ∈ stems r.object.number r.stem,
-    r.form ∈ Finnish.Nominal.realization.realize w (r.object.number, c)))
+  inferInstanceAs
+    (Decidable (r.form ∈ Finnish.Nominal.realization.realize r.stem (r.object.number, c)))
 
 /-- The object of a row, the word the row marks as the grammar prints it in italics. -/
 def object? (e : Datum) : Option GlossedWord :=
@@ -250,28 +241,27 @@ def cliticOf : Wordlist.Clitic → Clitic
 def numberOf (c : Wordlist.Cell) : Number.SgPl :=
   if (c.features.number : Option UD.Number) = some .Plur then .plural else .singular
 
-/-- The words a form of the tables may be in the case `c`: a stem the one the grammar segments off
-may stand for, then the function ending of its infinitive, the endings of its number and of `c`,
-its possessive ending and its clitic. -/
-def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : List Word := do
-  let stem ← (f.morphs.head?.bind (spell ·.toList)).toList.flatMap (stems (numberOf f.cell))
+/-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
+the function ending of its infinitive, the endings of its number and of `c`, its possessive
+ending and its clitic. -/
+def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
+  let stem ← f.morphs.head?.bind (spell ·.toList)
   let inf := (f.cell.features.infinitive : Option Wordlist.Infinitive).map infinitiveOf
   let p := (f.cell.features.possessor : Option Wordlist.Possessor).map possessorOf
   let k := (f.cell.features.clitic : Option Wordlist.Clitic).map cliticOf
-  [⟨stem, (inf.map (⟨_, .infinitive ·⟩)).toList ++ Nominal.endings (numberOf f.cell) c ++
-    (p.map (⟨_, .possessive ·⟩)).toList ++ (k.map (⟨_, .clitic ·⟩)).toList⟩]
+  some ⟨stem, (inf.map (⟨_, .infinitive ·⟩)).toList ++ Nominal.endings (numberOf f.cell) c ++
+    (p.map (⟨_, .possessive ·⟩)).toList ++ (k.map (⟨_, .clitic ·⟩)).toList⟩
 
-/-- The form `f`, read as the word `w` in the case `c`, has an ending with a variant. The possessive
-ending of the third person is -Vn or -nsA, and the genitive plural is -den or -tten. The partitive
-of a stem in -e is -A or -ttA. -/
+/-- The form `f`, read as the word `w` in the case `c`, has an ending with a variant. Its possessive
+ending is of the third person, which is -Vn or -nsA, or the case has several endings after its
+stem. -/
 def HasVariant (f : Form Wordlist.Cell) (c : Finnish.Case) (w : Word) : Prop :=
   (∃ p ∈ (f.cell.features.possessor : Option Wordlist.Possessor),
     (possessorOf p).person = ↑Person.third) ∨
-  numberOf f.cell = .plural ∧ c = .gen ∧ Declension.TakesTA .plural w.stem ∨
-  c = .part ∧ w.stem.getLast? = some Finnish.e
+  1 < (Declension.endings w.stem (numberOf f.cell) c).length
 
 instance (f : Form Wordlist.Cell) (c : Finnish.Case) (w : Word) : Decidable (HasVariant f c w) :=
-  inferInstanceAs (Decidable (_ ∨ _ ∨ _))
+  inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The language file derives each form of the tables. In the Finnish case labelled by the cell's
 case, the endings of its cell make a word, and the stem with those endings has the form as its

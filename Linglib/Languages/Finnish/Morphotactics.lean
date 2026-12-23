@@ -59,7 +59,7 @@ each (`Finnish.Declension`).
 ## References
 
 * [karlsson-2017]
-* [hakulinen-etal-2004]
+* [makinen-2008]
 -/
 
 @[expose] public section
@@ -211,14 +211,11 @@ def possessiveForms (p : Features) (x w : List Segment) : List (List Segment) :=
   else (Possession.endings.realize p).toList
 
 /-- The stem `w` in the number `num` before the case ending `x`. In the plural an -i follows it,
-which is -j between two vowels (§5.4), and before the -i a long vowel shortens and another -i is
-lost, so that *maa-* 'country' and *hai-* 'shark' give *ma-i-* and *ha-i-*. -/
+which is -j between two vowels (§5.4). -/
 def beforeEnding (w : List Segment) (num : SgPl) (x : List Segment) : List Segment :=
   match num with
   | .singular => w
-  | .plural =>
-    let u := if EndsInLongVowel w ∨ w.getLast? = some i then w.dropLast else w
-    u ++ [if (∃ y ∈ u.getLast?, y.IsVowel) ∧ ∃ y ∈ x.head?, y.IsVowel then j else i]
+  | .plural => w ++ [if (∃ y ∈ w.getLast?, y.IsVowel) ∧ ∃ y ∈ x.head?, y.IsVowel then j else i]
 
 /-- The next ending is a possessive ending. -/
 def BeforePossessive (es : List (Σ σ, Exponent σ)) : Prop := ∃ e ∈ es.head?, e.1 = .possession
@@ -260,14 +257,11 @@ contexts are the numbers with the cases. -/
 def realization : Morphology.Realization (List Segment) (SgPl × Case) (List Segment) :=
   ⟨fun w (num, c) ↦ (realize w (endings num c)).toFinset⟩
 
-/-- The plural illatives of *pöytä* 'table', *talo* 'house', *maa* 'country' and *vapaa* 'free'. The
-long vowel of the last two shortens, and selects -siin in the longer one. -/
+/-- The plural illatives of *vesi* 'water', *maa* 'country' and *vapaa* 'free'. -/
 theorem realize_plural_ill :
-    realize [p, ö, y, t] (endings .plural .ill) = [[p, ö, y, t, i, i, n]] ∧
-      realize [t, Finnish.a, l, o] (endings .plural .ill) =
-        [[t, Finnish.a, l, o, i, h, i, n]] ∧
-      realize [m, Finnish.a, Finnish.a] (endings .plural .ill) = [[m, Finnish.a, i, h, i, n]] ∧
-      realize [v, Finnish.a, p, Finnish.a, Finnish.a] (endings .plural .ill) =
+    realize [v, Finnish.e, s] (endings .plural .ill) = [[v, Finnish.e, s, i, i, n]] ∧
+      realize [m, Finnish.a] (endings .plural .ill) = [[m, Finnish.a, i, h, i, n]] ∧
+      realize [v, Finnish.a, p, Finnish.a] (endings .plural .ill) =
         [[v, Finnish.a, p, Finnish.a, i, h, i, n],
           [v, Finnish.a, p, Finnish.a, i, s, i, i, n]] := by
   decide +kernel

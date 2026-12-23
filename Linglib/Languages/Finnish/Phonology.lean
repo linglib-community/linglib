@@ -97,8 +97,7 @@ qualitative rules are stated after a vowel, and that of /t/ also after /h/. A lo
 segments, and so is a long vowel, which the rules do not yet tell from a short one.
 
 Two vowels are in one syllable when they are alike or a diphthong, and otherwise, as in *asi.a*
-'thing', in two. Speakers differ on some words, such as *oikeus* 'right', which this does not
-record.
+'thing', in two.
 
 ## TODO
 
@@ -369,12 +368,6 @@ theorem EndsInLongVowel.two_le_finalVowels (h : EndsInLongVowel w) : 2 ≤ final
 theorem EndsInDiphthong.two_le_finalVowels (h : EndsInDiphthong w) : 2 ≤ finalVowels w :=
   let ⟨_, hx, _, hz, hv⟩ := h
   Finnish.two_le_finalVowels hx hz hv.1 hv.2.1
-
-/-- A long vowel is not a diphthong. -/
-theorem EndsInLongVowel.not_endsInDiphthong (h : EndsInLongVowel w) : ¬ EndsInDiphthong w := by
-  rintro ⟨x, hx, z, hz, h'⟩
-  obtain ⟨y, hy, -, hy'⟩ := h
-  simp_all [IsDiphthong]
 
 /-! ### Spelling -/
 
