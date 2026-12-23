@@ -16,7 +16,14 @@ hierarchy.
 ## Main definitions
 
 * `German.Case`, `German.Case.label`: the four cases, and the comparative value each is named for.
-* `German.Case.forms`: the forms of the four in the order of the school paradigms.
+* `German.Case.forms`: the forms of the four in Durrell's order.
+
+## Implementation notes
+
+Durrell's order has the accusative beside the nominative. German schools number the genitive
+second and the accusative fourth. In Durrell's order the cases that share a form in a declension
+are next to each other, and of the other orders this is true only of the reverse
+(`Studies/Caha2009.lean`).
 
 ## References
 
@@ -28,7 +35,7 @@ hierarchy.
 
 namespace German
 
-/-- The four cases, in the order of the school paradigms. -/
+/-- The four cases, in Durrell's order. -/
 inductive Case where
   /-- The nominative. -/
   | nom

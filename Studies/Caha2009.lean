@@ -3,6 +3,7 @@ module
 public import Linglib.Morphology.Exponence.SubsetRule
 public import Linglib.Morphology.Exponence.SupersetRule
 public import Linglib.Morphology.Inflection.Paradigm.Basic
+public import Linglib.Languages.German.Adjectives
 public import Linglib.Languages.Slavic.Czech.Nouns
 public import Studies.Blake1994
 public import Linglib.Data.Wordlist.Caha2009
@@ -59,6 +60,10 @@ An entry spells out the smaller cases that have none of their own. A lexicon tha
 entries for the prepositional therefore gives it the form of the dative, as in the innovative
 Ukrainian adjectives, and one that loses its entries for the instrumental has no form for it.
 
+The German language file gives a further test. The declensions of its determiners and adjectives are
+contiguous along the first four places of the sequence, and the only other order of the four cases
+along which they are is the reverse.
+
 The summary of the Czech syncretisms lists the pairs of a case and the next case with its form in
 some paradigm, and it calls non-accidental exactly the pairs that are adjacent. The literary
 Czech noun paradigms of the tables are forms that the declension of the Czech language file gives
@@ -73,6 +78,7 @@ its nouns.
 * `accounts`: the account of each paradigm with an offending syncretism
 * `lengthen`, `soften`, `tone`: the phonological rules that conflate endings
 * `Declines`: a noun of the Czech language file declining a paradigm of the tables at a place
+* `germanCase`: the four German cases at their places of the sequence
 
 ## Implementation notes
 
@@ -275,14 +281,14 @@ section Order
 
 variable {β : Type*} [LinearOrder β] {f : Fin 6 → β}
 
-theorem exists_castSucc_succ_of_covBy (i j : Fin 6) (hij : i ⋖ j) :
-    ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by
-  have : ∀ i j : Fin 6, i < j → (∀ k, i < k → ¬ k < j) →
-      ∃ k : Fin 5, k.castSucc = i ∧ k.succ = j := by decide
-  exact this i j hij.lt fun _ h ↦ hij.2 h
+theorem exists_castSucc_succ_of_covBy {n : ℕ} (i j : Fin (n + 1)) (hij : i ⋖ j) :
+    ∃ k : Fin n, k.castSucc = i ∧ k.succ = j := by
+  have h := Nat.covBy_iff_add_one_eq.1 (Fin.covBy_iff.1 hij)
+  exact ⟨⟨i, by omega⟩, rfl, Fin.ext h⟩
 
-theorem strictMono_or_strictAnti_of_pairs (hf : f.Injective)
-    (h : ∀ i : Fin 5, (({i.castSucc, i.succ} : Finset (Fin 6)) : Set (Fin 6)).OrdConnectedAlong f) :
+theorem strictMono_or_strictAnti_of_pairs {n : ℕ} {f : Fin (n + 1) → β} (hf : f.Injective)
+    (h : ∀ i : Fin n,
+      (({i.castSucc, i.succ} : Finset (Fin (n + 1))) : Set (Fin (n + 1))).OrdConnectedAlong f) :
     StrictMono f ∨ StrictAnti f := by
   refine (Set.strictMono_or_strictAnti_iff_ordConnectedAlong hf).2 fun i j hij ↦ ?_
   obtain ⟨k, rfl, rfl⟩ := exists_castSucc_succ_of_covBy i j hij
@@ -422,6 +428,45 @@ theorem ordConnectedAlong_serbian_iff (hf : f.Injective) :
       simpa [Function.comp_assoc, Function.comp_def] using this
 
 end Order
+
+/-! ### German
+
+The declensions here are the German language file's, and the tables of chapter 8 are Slavic, so
+this is a test of the sequence and not evidence the chapter gives for it. -/
+
+section German
+
+/-- `germanCase i` is the German case at the place `i` of the Case sequence. -/
+def germanCase : Fin 4 → German.Case := ![.nom, .acc, .gen, .dat]
+
+theorem label_germanCase (i : Fin 4) : (germanCase i).label = sequence (i.castLE (by decide)) := by
+  revert i; decide
+
+/-- The German declensions are contiguous along the Case sequence. -/
+theorem isContiguous_german :
+    ∀ d ∈ German.declensions, ∀ x, IsContiguous (d x ∘ germanCase) := by
+  decide +kernel
+
+theorem exists_german_eq_pair : ∀ i : Fin 3, ∃ d ∈ German.declensions, ∃ x, ∀ j,
+    d x (germanCase j) = d x (germanCase i.castSucc) ↔
+      j ∈ ({i.castSucc, i.succ} : Finset (Fin 4)) := by
+  decide +kernel
+
+/-- The orders of the four cases along which every syncretism of the German declensions is
+contiguous are the Case sequence and its reverse. -/
+theorem ordConnectedAlong_german_iff {β : Type*} [LinearOrder β] {f : Fin 4 → β}
+    (hf : f.Injective) :
+    (∀ d ∈ German.declensions, ∀ x i,
+      {j | d x (germanCase j) = d x (germanCase i)}.OrdConnectedAlong f) ↔
+      StrictMono f ∨ StrictAnti f := by
+  refine ⟨fun h ↦ strictMono_or_strictAnti_of_pairs hf fun i ↦ ?_, fun hf d hd x i ↦ ?_⟩
+  · obtain ⟨d, hd, x, hx⟩ := exists_german_eq_pair i
+    exact (Set.ext hx : {j | _} = _) ▸ h d hd x i.castSucc
+  · have := (isContiguous_iff_ordConnected_preimage_apply _).1 (isContiguous_german d hd x) i
+    exact hf.elim (fun hf ↦ (Set.ordConnectedAlong_iff_of_strictMono hf).2 this)
+      fun hf ↦ (Set.ordConnectedAlong_iff_of_strictAnti hf).2 this
+
+end German
 
 /-! ### Cross-classification
 
