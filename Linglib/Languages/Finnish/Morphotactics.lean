@@ -43,8 +43,7 @@ vowel the third person is usually -Vn, as in *talo-ssa-an* 'in his house', besid
 * `Finnish.Nominal.not_wellFormed_nominativePlural_case`,
   `Finnish.Nominal.not_wellFormed_comitative`: the nominative plural takes no case ending and a
   comitative needs a possessive ending.
-* `Finnish.Nominal.injective_caseEndings`: the endings of the two numbers separate the cases,
-  though those of the singular do not.
+* `Finnish.Nominal.realize_plural_ill`: the plural illatives in -in, -hin and -siin.
 * `Finnish.Nominal.continuations_third`: the third-person possessive ending after the inessive
   and after the illative.
 * `Finnish.Nominal.realize_gen_possessive`: with a possessive ending the genitive is the
@@ -54,12 +53,13 @@ vowel the third person is usually -Vn, as in *talo-ssa-an* 'in his house', besid
 
 The genitive plural -ten, which follows the consonant stem of the singular without the plural
 -i, as in *nais-ten* 'of the women', is not represented, nor the rarer clitics -kA and -s, nor
-the passive of the E infinitive. Which alternant of an ending a stem takes is not represented
-either, so a stem has every form its endings allow.
+the passive of the E infinitive. A stem that does not settle which ending it takes has a form with
+each (`Finnish.Declension`).
 
 ## References
 
 * [karlsson-2017]
+* [makinen-2008]
 -/
 
 @[expose] public section
@@ -196,44 +196,26 @@ theorem not_isSublistClosed_wellFormed : ¬ Language.IsSublistClosed {es | WellF
 
 /-! ### Realization -/
 
-/-- The endings of the case `c` in the number `num`, where in the plural the genitive is -en, or
--den or -tten (§13.1.2), the accusative -dät (§13.3.1), the partitive -A or -tA and the illative
--hVn or -siin. -/
-def caseEndings : SgPl → Case → List (List Segment)
-  | .plural, .gen => [[e, n], [d, e, n], [t, t, e, n]]
-  | .plural, .acc => [[d, ä, t]]
-  | .plural, .part => [[A], [t, A]]
-  | .plural, .ill => [[h, V, n], [s, i, i, n]]
-  | _, c => Declension.endings c
-
-theorem not_injective_caseEndings_singular :
-    ¬ Function.Injective (caseEndings .singular) := by decide
-
-/-- The endings of the two numbers separate the cases, the plural parting the genitive and the
-instructive, which are both -n in the singular. -/
-theorem injective_caseEndings : Function.Injective fun c ↦
-    (caseEndings .singular c, caseEndings .plural c) := by
-  decide
-
 /-- Before a possessive ending the translative -ksi is -kse, and a final consonant is dropped. -/
 def beforePossessive (x : List Segment) : List Segment :=
   if x = [k, s, i] then [k, s, e]
   else if ∀ y ∈ x.getLast?, y.IsVowel then x else x.dropLast
 
-/-- Every ending of the case ends in a vowel, as those of the local cases, the partitive, the
-essive, the translative, the abessive and the comitative do. -/
-def EndsInVowel (c : Case) : Prop := ∀ x ∈ Declension.endings c, ∃ y ∈ x.getLast?, y.IsVowel
-
-instance (c : Case) : Decidable (EndsInVowel c) := inferInstanceAs (Decidable (∀ _ ∈ _, _))
-
-/-- The forms of the possessive ending of the cell `p` after the word `w`, whose last case
-ending is of the case `c`: after a case ending in a short vowel the third person is -Vn or
--nsA, except after a partitive -A that follows a stem-final A. -/
-def possessiveForms (p : Features) (c : Option Case) (w : List Segment) : List (List Segment) :=
-  if p.person = ↑Person.third ∧ (∃ c' ∈ c, EndsInVowel c') ∧
-      ¬ (c = some .part ∧ (w.rtake 2 = [a, A] ∨ w.rtake 2 = [ä, A])) then
+/-- The forms of the possessive ending of the cell `p` after the word `w`, whose last case ending is
+`x`: after a case ending in a vowel the third person is -Vn or -nsA, except after a partitive -A
+that follows a stem-final A. -/
+def possessiveForms (p : Features) (x w : List Segment) : List (List Segment) :=
+  if p.person = ↑Person.third ∧ (∃ y ∈ x.getLast?, y.IsVowel) ∧
+      ¬ (x = [A] ∧ (w.rtake 2 = [a, A] ∨ w.rtake 2 = [ä, A])) then
     [[V, n], [n, s, A]]
   else (Possession.endings.realize p).toList
+
+/-- The stem `w` in the number `num` before the case ending `x`. In the plural an -i follows it,
+which is -j between two vowels (§5.4). -/
+def beforeEnding (w : List Segment) (num : SgPl) (x : List Segment) : List Segment :=
+  match num with
+  | .singular => w
+  | .plural => w ++ [if (∃ y ∈ w.getLast?, y.IsVowel) ∧ ∃ y ∈ x.head?, y.IsVowel then j else i]
 
 /-- The next ending is a possessive ending. -/
 def BeforePossessive (es : List (Σ σ, Exponent σ)) : Prop := ∃ e ∈ es.head?, e.1 = .possession
@@ -242,28 +224,26 @@ instance (es : List (Σ σ, Exponent σ)) : Decidable (BeforePossessive es) :=
   inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
 /-- The underlying forms of the word `w` followed by the endings `es`, where `num` is the number
-the preceding endings mark and `c` the case of the last case ending. The plural -i is -j between two
-vowels (§5.4). -/
-def continuations (w : List Segment) (num : SgPl) (c : Option Case) :
+the preceding endings mark and `x` the last case ending. The plural -i is added with the case
+ending, which is selected by the stem before it. -/
+def continuations (w : List Segment) (num : SgPl) (x : List Segment) :
     List (Σ σ, Exponent σ) → List (List Segment)
   | [] => [w]
-  | ⟨_, .infinitive i⟩ :: es => continuations (i.base w) num c es
+  | ⟨_, .infinitive i⟩ :: es => continuations (i.base w) num x es
   | ⟨_, .nominativePlural⟩ :: es =>
-    continuations (w ++ if BeforePossessive es then [] else [t]) .plural c es
-  | ⟨_, .plural⟩ :: es =>
-    (continuations (w ++ [i]) .plural c es).map fun x ↦
-      if (∃ y ∈ w.getLast?, y.IsVowel) ∧ ∃ y ∈ x[w.length + 1]?, y.IsVowel then x.set w.length j
-      else x
-  | ⟨_, .case c'⟩ :: es =>
-    (caseEndings num c').flatMap fun x ↦
-      continuations (w ++ if BeforePossessive es then beforePossessive x else x) num (some c') es
+    continuations (w ++ if BeforePossessive es then [] else [t]) .plural x es
+  | ⟨_, .plural⟩ :: es => continuations w .plural x es
+  | ⟨_, .case c⟩ :: es =>
+    (Declension.endings w num c).flatMap fun x ↦
+      continuations (beforeEnding w num x ++ if BeforePossessive es then beforePossessive x else x)
+        num x es
   | ⟨_, .possessive p⟩ :: es =>
-    (possessiveForms p c w).flatMap fun x ↦ continuations (w ++ x) num c es
-  | ⟨_, .clitic k⟩ :: es => continuations (w ++ k.form) num c es
+    (possessiveForms p x w).flatMap fun y ↦ continuations (w ++ y) num x es
+  | ⟨_, .clitic k⟩ :: es => continuations (w ++ k.form) num x es
 
 /-- The surface forms of the stem `w` with the endings `es`. -/
 def realize (w : List Segment) (es : List (Σ σ, Exponent σ)) : List (List Segment) :=
-  (continuations w .singular none es).map surface
+  (continuations w .singular [] es).map surface
 
 /-- The endings of the number `num` and the case `c`: the case ending, after the plural -i in the
 plural, and in the nominative plural the -t that realizes both. -/
@@ -277,16 +257,25 @@ contexts are the numbers with the cases. -/
 def realization : Morphology.Realization (List Segment) (SgPl × Case) (List Segment) :=
   ⟨fun w (num, c) ↦ (realize w (endings num c)).toFinset⟩
 
+/-- The plural illatives of *vesi* 'water', *maa* 'country' and *vapaa* 'free'. -/
+theorem realize_plural_ill :
+    realize [v, Finnish.e, s] (endings .plural .ill) = [[v, Finnish.e, s, i, i, n]] ∧
+      realize [m, Finnish.a] (endings .plural .ill) = [[m, Finnish.a, i, h, i, n]] ∧
+      realize [v, Finnish.a, p, Finnish.a] (endings .plural .ill) =
+        [[v, Finnish.a, p, Finnish.a, i, h, i, n],
+          [v, Finnish.a, p, Finnish.a, i, s, i, i, n]] := by
+  decide +kernel
+
 /-- The third person is -Vn or -nsA after the inessive, as in *talo-ssa-an* 'in his house', and
 -nsA alone after the illative, whose endings end in a consonant, as in *talo-o-nsa* 'into his
 house'. -/
 theorem continuations_third :
-    continuations [] .singular none [⟨_, .case .ine⟩,
+    continuations [t, Finnish.a, l, o] .singular [] [⟨_, .case .ine⟩,
         ⟨_, .possessive (.personNumber .third .singular)⟩] =
-        [[s, s, A, V, n], [s, s, A, n, s, A]] ∧
-      continuations [] .singular none [⟨_, .case .ill⟩,
+        [[t, Finnish.a, l, o, s, s, A, V, n], [t, Finnish.a, l, o, s, s, A, n, s, A]] ∧
+      continuations [t, Finnish.a, l, o] .singular [] [⟨_, .case .ill⟩,
         ⟨_, .possessive (.personNumber .third .singular)⟩] =
-        [[V, n, s, A], [h, V, n, s, A], [s, e, e, n, s, A]] := by
+        [[t, Finnish.a, l, o, V, n, s, A]] := by
   decide
 
 /-- With a possessive ending the genitive is the nominative, as in *ove-mme* 'our door, of our
@@ -295,10 +284,8 @@ theorem realize_gen_possessive (w : List Segment) (p : Features) :
     realize w [⟨_, .case .gen⟩, ⟨_, .possessive p⟩] =
       realize w [⟨_, .case .nom⟩, ⟨_, .possessive p⟩] := by
   have hn : ¬ n.IsVowel := by decide
-  have hg : ¬ EndsInVowel .gen := by decide
-  have h0 : ¬ EndsInVowel .nom := by decide
-  simp [realize, continuations, caseEndings, Declension.endings, beforePossessive,
-    BeforePossessive, possessiveForms, hn, hg, h0]
+  simp [realize, continuations, Declension.endings, beforeEnding, beforePossessive,
+    BeforePossessive, possessiveForms, hn]
 
 end Nominal
 

@@ -17,7 +17,8 @@ nominative for a numeral or a plural, and for a singular the genitive, or the no
 imperative, a passive, an obligation or an infinitival subject. [The partitive is thus the
 stronger case](##Object.case_eq_part_iff). The Finnish language file's morphotactics derives [the
 printed object of each of the grammar's examples in the case the rules assign](##rows_derived), and
-[the forms of its tables](##forms_derived), from their stems.
+[the forms of its tables](##forms_derived), from their stems. The printed form is the only one it
+derives, unless [an ending has a variant](##HasVariant).
 
 ## Implementation notes
 
@@ -120,7 +121,8 @@ theorem case_ne_part_iff (o : Object) :
 
 /-- In an affirmative sentence about a definite quantity the object is partitive exactly when the
 action is irresultative: the case marks the aspect (section 12.2.2, rule 2a). -/
-theorem part_iff_irresultative {o : Object} (hp : o.polarity = .positive) (hq : o.quantity = .definite) :
+theorem part_iff_irresultative {o : Object} (hp : o.polarity = .positive)
+    (hq : o.quantity = .definite) :
     o.case = .part ↔ o.resultativity = .irresultative := by
   simp [case_eq_part_iff, IsPartitive, hp, hq]
 
@@ -250,13 +252,25 @@ def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
   some ⟨stem, (inf.map (⟨_, .infinitive ·⟩)).toList ++ Nominal.endings (numberOf f.cell) c ++
     (p.map (⟨_, .possessive ·⟩)).toList ++ (k.map (⟨_, .clitic ·⟩)).toList⟩
 
-/-- The language file derives each form of the tables: in the Finnish case labelled by the cell's
-case, the endings of its cell make a word, and the stem with those endings has the form among
-its surface forms. -/
+/-- The form `f`, read as the word `w` in the case `c`, has an ending with a variant. Its possessive
+ending is of the third person, which is -Vn or -nsA, or the case has several endings after its
+stem. -/
+def HasVariant (f : Form Wordlist.Cell) (c : Finnish.Case) (w : Word) : Prop :=
+  (∃ p ∈ (f.cell.features.possessor : Option Wordlist.Possessor),
+    (possessorOf p).person = ↑Person.third) ∨
+  1 < (Declension.endings w.stem (numberOf f.cell) c).length
+
+instance (f : Form Wordlist.Cell) (c : Finnish.Case) (w : Word) : Decidable (HasVariant f c w) :=
+  inferInstanceAs (Decidable (_ ∨ _))
+
+/-- The language file derives each form of the tables. In the Finnish case labelled by the cell's
+case, the endings of its cell make a word, and the stem with those endings has the form as its
+surface form. It has no other unless one of the endings has a variant. -/
 theorem forms_derived : ∀ f ∈ Wordlist.all, ∃ c : Finnish.Case,
     (f.cell.features.case : Option UD.Case) = some c.label.toUD ∧ ∃ w ∈ Word.ofForm f c,
-      Nominal.WellFormed w.endings ∧
-        ∃ x ∈ spell f.form.toList, x ∈ Nominal.realize w.stem w.endings := by
+      Nominal.WellFormed w.endings ∧ ∃ x ∈ spell f.form.toList,
+        x ∈ Nominal.realize w.stem w.endings ∧
+          (HasVariant f c w ∨ ∀ y ∈ Nominal.realize w.stem w.endings, y = x) := by
   decide +kernel
 
 end Tables

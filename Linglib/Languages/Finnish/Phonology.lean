@@ -49,6 +49,10 @@ with two, and only a short vowel stands between the stop and the ending, so that
   consonant.
 * `Finnish.palatalHarmony`, `Finnish.vowelCopy`: palatal harmony and the copying of `V`.
 * `Finnish.surface`: the surface form of a word, vowel copy followed by harmony.
+* `Finnish.IsDiphthong`, `Finnish.syllables`: the diphthongs, and the number of syllables of a
+  word.
+* `Finnish.finalVowels`, `Finnish.EndsInLongVowel`, `Finnish.EndsInDiphthong`: the number of
+  vowels a word ends in, and the words that end in a long vowel and in a diphthong.
 * `Finnish.ofChar`, `Finnish.ofString?`: the phonemes that a letter and a word write.
 * `Finnish.consonantGradation`: the qualitative rules followed by the quantitative ones.
 
@@ -66,6 +70,8 @@ with two, and only a short vowel stands between the stop and the ending, so that
   vowel without [round], and every consonant is [−syllabic], as vowel copy requires.
 * `Finnish.surface_suffix`: the suffix vowel after back, front and neutral stems, and `V`
   after a vowel and after the suffix vowel.
+* `Finnish.card_diphthongs`: the diphthongs that vowel harmony allows are the traditional
+  eighteen.
 * `Finnish.katto`: Karlsson's paradigm of *katto*, gradation in *katon*, *katolla* and
   *katolta* and none in *kattona*.
 * `Finnish.quantitative_gradation`, `Finnish.qualitative_gradation`: his examples of the two
@@ -90,6 +96,9 @@ first, since the short stop that quantitative gradation leaves does not weaken a
 qualitative rules are stated after a vowel, and that of /t/ also after /h/. A long stop is two
 segments, and so is a long vowel, which the rules do not yet tell from a short one.
 
+Two vowels are in one syllable when they are alike or a diphthong, and otherwise, as in *asi.a*
+'thing', in two.
+
 ## TODO
 
 * The alternations of /p/ and /k/ after /l r/ and the assimilations after a nasal or liquid,
@@ -99,6 +108,7 @@ segments, and so is a long vowel, which the rules do not yet tell from a short o
 ## References
 
 * [karlsson-2017]
+* [suomi-toivanen-ylitalo-2008]
 * [rose-walker-2011]
 * [goldsmith-1976]
 * [moran-mccloy-2019]
@@ -291,6 +301,73 @@ theorem surface_suffix :
       surface [t, i, e, h, V, n] = [t, i, e, h, e, n] ∧
       surface [t, a, l, o, n, A, V, n] = [t, a, l, o, n, a, a, n] := by
   decide
+
+/-! ### Syllables -/
+
+/-- Two vowels are a diphthong when the second is another vowel and high, as in *hai* 'shark', or
+when they are one of the three that end in a mid vowel, as in *tie* 'road', *suo* 'marsh' and
+*yö* 'night'. -/
+def IsDiphthong (x z : Segment) : Prop :=
+  x.IsVowel ∧ z.IsVowel ∧ x ≠ z ∧
+    (z .high = true ∨ x = i ∧ z = e ∨ x = u ∧ z = o ∨ x = y ∧ z = ö)
+
+instance : DecidableRel IsDiphthong := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+/-- The diphthongs in which a back vowel does not meet a front one other than /e i/ are the
+eighteen of the traditional classification. -/
+theorem card_diphthongs : ((vowels ×ˢ vowels).filter fun p ↦ IsDiphthong p.1 p.2 ∧
+    (IsNeutral p.1 ∨ IsNeutral p.2 ∨ p.1 .back = p.2 .back)).card = 18 := by
+  decide +kernel
+
+/-- The number of syllables of a word, one for each long vowel, diphthong and other vowel, read
+from the left. -/
+def syllables : List Segment → ℕ
+  | [] => 0
+  | [x] => if x.IsVowel then 1 else 0
+  | x :: z :: w =>
+    if x.IsVowel ∧ x = z ∨ IsDiphthong x z then syllables w + 1
+    else syllables (z :: w) + if x.IsVowel then 1 else 0
+
+/-- *Maa* 'country', *tie* 'road' and *hai* 'shark' are one syllable, *Porvoo* two, and *asia*
+'thing' three. -/
+theorem syllables_eq :
+    syllables [m, a, a] = 1 ∧ syllables [t, i, e] = 1 ∧ syllables [h, a, i] = 1 ∧
+      syllables [p, o, r, v, o, o] = 2 ∧ syllables [a, s, i, a] = 3 := by
+  decide
+
+/-- The number of vowels the word `w` ends in. -/
+def finalVowels (w : List Segment) : ℕ := (w.rtakeWhile (·.IsVowel)).length
+
+/-- The word `w` ends in a long vowel. -/
+def EndsInLongVowel (w : List Segment) : Prop :=
+  ∃ x ∈ w.getLast?, x.IsVowel ∧ w.dropLast.getLast? = some x
+
+/-- The word `w` ends in a diphthong. -/
+def EndsInDiphthong (w : List Segment) : Prop :=
+  ∃ x ∈ w.dropLast.getLast?, ∃ z ∈ w.getLast?, IsDiphthong x z
+
+instance : DecidablePred EndsInLongVowel := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
+instance : DecidablePred EndsInDiphthong := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
+
+variable {w : List Segment}
+
+/-- A word whose last two segments are vowels ends in at least two. -/
+theorem two_le_finalVowels {x z : Segment} (hx : w.dropLast.getLast? = some x)
+    (hz : w.getLast? = some z) (hxv : x.IsVowel) (hzv : z.IsVowel) : 2 ≤ finalVowels w := by
+  obtain ⟨u, rfl⟩ := List.getLast?_eq_some_iff.1 hz
+  rw [List.dropLast_concat] at hx
+  obtain ⟨u, rfl⟩ := List.getLast?_eq_some_iff.1 hx
+  rw [finalVowels, List.rtakeWhile_concat_pos _ _ _ (by simpa using hzv),
+    List.rtakeWhile_concat_pos _ _ _ (by simpa using hxv)]
+  simp
+
+theorem EndsInLongVowel.two_le_finalVowels (h : EndsInLongVowel w) : 2 ≤ finalVowels w :=
+  let ⟨_, hz, hv, hx⟩ := h
+  Finnish.two_le_finalVowels hx hz hv hv
+
+theorem EndsInDiphthong.two_le_finalVowels (h : EndsInDiphthong w) : 2 ≤ finalVowels w :=
+  let ⟨_, hx, _, hz, hv⟩ := h
+  Finnish.two_le_finalVowels hx hz hv.1 hv.2.1
 
 /-! ### Spelling -/
 
