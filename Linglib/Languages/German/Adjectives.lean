@@ -25,12 +25,15 @@ referent: *ein junges Mädchen* 'a young girl'.
 * `German.Adjectives.strong`, `German.Adjectives.weak`: the two sets of endings.
 * `German.Adjectives.Preceding`: what precedes an adjective in its noun phrase, for the choice.
 * `German.Adjectives.ending`: the ending an adjective takes.
+* `German.declensions`: the declensions of the determiners and the adjectives.
 
 ## Main results
 
 * `German.Adjectives.ending_einWord_ne_weak_iff`: after an *ein*-word an adjective departs from
   the weak endings exactly in the cells where the determiner has no ending.
 * `German.Adjectives.ein_junges_maedchen`: *ein junges Mädchen*, from the gender the suffix fixes.
+* `German.nom_eq_acc_iff`: in every declension the masculine singular alone tells the nominative
+  from the accusative.
 
 ## References
 
@@ -101,3 +104,20 @@ theorem ein_junges_maedchen :
   decide
 
 end German.Adjectives
+
+namespace German
+
+open Determiners Adjectives
+
+/-- The declensions of the definite article, of *dieser* and of the *ein*-word *kein*, and the
+endings of an adjective with no determiner, after one with an ending and after an *ein*-word. -/
+def declensions : List (GenderNumber → Case → String) :=
+  [definite, dieser, kein, ending .none, ending .inflected, ending .einWord]
+
+/-- In every declension the nominative and the accusative fall together everywhere but in the
+masculine singular. -/
+theorem nom_eq_acc_iff :
+    ∀ d ∈ declensions, ∀ x, d x .nom = d x .acc ↔ x ≠ .sg .masc := by
+  decide +kernel
+
+end German

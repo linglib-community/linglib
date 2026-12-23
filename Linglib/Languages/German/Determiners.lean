@@ -18,9 +18,10 @@ definite article *der* has forms of its own. The paradigms are Durrell's.
 
 No paradigm distinguishes all sixteen cells. The definite article keeps the four cases apart in
 the masculine singular only: the nominative and the accusative fall together in the other genders
-and in the plural, and the genitive and the dative in the feminine singular. In the singular it
-keeps the three genders apart in the nominative and the accusative but not in the genitive and the
-dative, and that is the agreement evidence for the three-gender carrier of `German.Gender`.
+and in the plural, as they do in every declension (`German.nom_eq_acc_iff`), and the genitive and
+the dative in the feminine singular. In the singular it keeps the three genders apart in the
+nominative and the accusative but not in the genitive and the dative, and that is the agreement
+evidence for the three-gender carrier of `German.Gender`.
 
 The definite article contracts with some prepositions, *im* for *in dem* and *zur* for *zu der*.
 Durrell notes that the full form is used where the article is stressed, refers back to something
@@ -35,8 +36,9 @@ familiarity, and Moroney classes a language by how its articles mark the two.
 * `German.Determiners.dieser`, `German.Determiners.einWord`, `German.Determiners.kein`,
   `German.Determiners.ein`, `German.Determiners.definite`: the declensions.
 * `German.Determiners.Endingless`: the three cells where *ein* and *kein* have no ending.
-* `German.Determiners.injective_definite_sg_masc`, `German.Determiners.definite_nom_eq_acc_iff`,
-  `German.Determiners.definite_gen_eq_dat_iff`: the case syncretisms of the definite article.
+* `German.Determiners.injective_definite_sg_masc`, `German.Determiners.definite_gen_eq_dat_iff`: the
+  definite article keeps the four cases apart in the masculine singular, and its genitive and dative
+  fall together in the feminine singular only.
 * `German.Determiners.faithful`: the three-gender carrier is faithful to the definite article.
 * `German.Determiners.contracted`, `German.Determiners.nonContracted`: the definite article
   contracted with a preposition and its full form.
@@ -102,12 +104,6 @@ def definite : GenderNumber → Case → String
 
 /-- The masculine singular of the definite article keeps the four cases apart. -/
 theorem injective_definite_sg_masc : Function.Injective (definite (.sg .masc)) := by decide
-
-/-- The nominative and the accusative of the definite article fall together everywhere but in the
-masculine singular. -/
-theorem definite_nom_eq_acc_iff (x : GenderNumber) :
-    definite x .nom = definite x .acc ↔ x ≠ .sg .masc := by
-  revert x; decide
 
 /-- The genitive and the dative of the definite article fall together in the feminine singular
 only. -/
