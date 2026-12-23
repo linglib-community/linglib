@@ -13,9 +13,9 @@ present of *avoir* 'have' and the conditional those of the imperfect, so that *i
 'he will arrive' and *il arriverait* 'he would arrive' differ only in the last ending.
 
 The stem before the *-r-* is the infinitive without its final *-r* or *-re*, as in *aime-r-ait*,
-*fini-r-ait* and *mett-r-ait*. Some verbs have another, as *avoir* has *au-* in *aurait*. The stem of
-the imperfect is that of the first person plural of the present, as in *nous partons* and
-*il partait*, and only *être* has another, *ét-*.
+*fini-r-ait* and *mett-r-ait*. Some verbs have another, as *avoir* has *au-* in *aurait*. The
+stem of the imperfect is that of the first person plural of the present, as in *nous partons*
+and *il partait*, and only *être* has another, *ét-*.
 
 ## Main definitions
 
