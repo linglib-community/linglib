@@ -8,6 +8,7 @@ public import Mathlib.Data.Finset.Image
 public import Mathlib.Order.Disjoint
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
+public import Linglib.Languages.Romance.French.Conjugation
 
 /-!
 # Iatridou (2000): The grammatical ingredients of counterfactuality
@@ -35,7 +36,10 @@ Exclusion is disjointness of sets of times or worlds, the speaker's coordinate b
 epistemically accessible alternatives; the *before* of temporal past is `TemporalPast`. The
 `…_rows` theorems read the example rows: each conditional row's layer count, reading by
 Aktionsart, evaluation time and aspect requirement follows from the definitions above, the
-future neutral vivid rows falling outside the counterfactual table.
+future neutral vivid rows falling outside the counterfactual table. That a French row has the
+imperfective is also read off its two finite verbs, formed by `French.Conjugation`. The
+antecedent's is an imperfect and the consequent's a conditional, whose last ending is an
+imperfect's.
 
 ## References
 
@@ -264,6 +268,37 @@ def aspect? (e : Datum) : Option (AspectLanguage × Bool) := do
 theorem aspect_rows : Datum.Checks aspect?
     (fun p ↦ .ofProp (p.1.cfAspect = .imperfective ↔ p.2 = true)) Examples.all 11 := by
   decide
+
+open French.Conjugation Agreement in
+/-- The finite verbs of the antecedent and the consequent in the French counterfactuals (100), (101)
+and (102). -/
+def frenchVerbs : List (Datum × Option String × Option String) :=
+  [(fr_flv, imperfect "part" (.personNumber .third .singular),
+      conditional "arriver" (.personNumber .third .singular)),
+    (fr_presCF, imperfect "sav" (.personNumber .first .singular),
+      conditional "manger" (.personNumber .first .singular)),
+    (fr_pastCF, imperfect "ét" (.personNumber .third .singular),
+      conditional "avoir" (.personNumber .first .singular))]
+
+/-- The form `f` is a word of the row `e`, or ends one, as *aurais* does *l'aurais*. -/
+def HasForm (e : Datum) (f : Option String) : Prop :=
+  ∃ s ∈ f, ∃ w ∈ e.glossedWords, s.toList <:+ w.word
+
+instance (e : Datum) (f : Option String) : Decidable (HasForm e f) :=
+  inferInstanceAs (Decidable (∃ _ ∈ _, _))
+
+/-- The French counterfactuals have the imperfect in the antecedent and the conditional in the
+consequent. -/
+theorem hasForm_frenchVerbs : ∀ v ∈ frenchVerbs, HasForm v.1 v.2.1 ∧ HasForm v.1 v.2.2 := by
+  decide +kernel
+
+/-- The French counterfactuals are the French rows with a counterfactual type, and each is marked
+for the imperfective, whose endings both of its verbs have. -/
+theorem aspect?_frenchVerbs :
+    (frenchVerbs.map Prod.fst) = Examples.all.filter
+        (fun e ↦ (aspect? e).any (·.1 = AspectLanguage.french)) ∧
+      ∀ v ∈ frenchVerbs, aspect? v.1 = some (.french, true) := by
+  decide +kernel
 
 -- (99)
 theorem french_row :
