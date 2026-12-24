@@ -5,14 +5,11 @@ Authors: Patrick Elliott, Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.UniversalInference
 public import Linglib.Semantics.Dynamic.Update.Trivalent
+public import Linglib.Semantics.Presupposition.UniversalInference
 public import Linglib.Semantics.Quantifier.Counting
 public import Mathlib.ModelTheory.Substructures
 public import Studies.George2008
-
-import Linglib.Semantics.Quantifier.Restriction
-import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
 # George (2014): Some remarks on certain trivalent accounts of presupposition projection
@@ -233,7 +230,7 @@ theorem exists_forall_realize_eq_undefined (t : toolbox.Term ι) {v : ι → Tri
 
 /-- The connectives of the toolbox that agree with classical conjunction on the two classical values
 are Peters' conjunction, its mirror image, and the conjunction of Weak Kleene. -/
-theorem exists_realize_eq_and_iff (f : Trivalent → Trivalent → Trivalent) :
+theorem toolbox_conjunction_iff (f : Trivalent → Trivalent → Trivalent) :
     ((∃ t : toolbox.Term (Fin 2), ∀ a b, t.realize ![a, b] = f a b) ∧
       ∀ a b, a ≠ .undefined → b ≠ .undefined → f a b = a ⊓ b) ↔
       f = meetMiddle ∨ f = flip meetMiddle ∨ f = meetWeak := by
@@ -280,7 +277,7 @@ theorem exists_realize_eq_and_iff (f : Trivalent → Trivalent → Trivalent) :
 
 theorem not_exists_realize_eq_inf :
     ¬ ∃ t : toolbox.Term (Fin 2), ∀ a b : Trivalent, t.realize ![a, b] = a ⊓ b := fun h ↦ by
-  have := (exists_realize_eq_and_iff (· ⊓ ·)).1 ⟨h, fun _ _ _ _ ↦ rfl⟩
+  have := (toolbox_conjunction_iff (· ⊓ ·)).1 ⟨h, fun _ _ _ _ ↦ rfl⟩
   simp only [funext_iff] at this
   revert this
   decide
@@ -350,36 +347,41 @@ theorem universalAntiEntailment_iff_ofDet [Finite α] (hC : d.Conservative)
 
 /-! ### Monotone quantifiers: Remarks 13–20 -/
 
+@[to_dual]
+private theorem le_iff_eq_bot_or_eq_of_isLeast {β : Type*} [PartialOrder β] [OrderBot β]
+    {p : β → Prop} {a b : β} (h : IsLeast {x | p x ∧ x ≠ ⊥} a) (hb : p b) :
+    b ≤ a ↔ b = ⊥ ∨ b = a :=
+  ⟨fun hab ↦ or_iff_not_imp_left.2 fun hne ↦ hab.antisymm (h.2 ⟨hb, hne⟩),
+    by rintro (rfl | rfl); exacts [bot_le, le_rfl]⟩
+
 /-- A monotone quantifier that lives on `R` has a universal entailment over `R` exactly when it is
 trivially false or *every `R`* (Remarks 13 and 14). -/
 theorem universalEntailment_iff_of_monotone (hQ : Set.DependsOn Q R) (hm : Monotone Q) :
-    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = every R := by
-  rw [universalEntailment_deployQuantifier_iff_le_every hm]
-  exact ⟨fun h ↦ or_iff_not_imp_left.2 fun hne ↦ h.antisymm ((isLeast_every R).2 ⟨hm, hQ, hne⟩),
-    by rintro (rfl | rfl); exacts [bot_le, le_rfl]⟩
+    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = every R :=
+  (universalEntailment_deployQuantifier_iff_le_every hm).trans <|
+    le_iff_eq_bot_or_eq_of_isLeast (p := fun Q ↦ Monotone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isLeast_every R) ⟨hm, hQ⟩
 
 -- Remarks 15 and 16
 theorem universalEntailment_iff_of_antitone (hQ : Set.DependsOn Q R) (hm : Antitone Q) :
-    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = no R := by
-  rw [universalEntailment_deployQuantifier_iff_le_no hm]
-  exact ⟨fun h ↦ or_iff_not_imp_left.2 fun hne ↦ h.antisymm ((isLeast_no R).2 ⟨hm, hQ, hne⟩),
-    by rintro (rfl | rfl); exacts [bot_le, le_rfl]⟩
+    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = no R :=
+  (universalEntailment_deployQuantifier_iff_le_no hm).trans <|
+    le_iff_eq_bot_or_eq_of_isLeast (p := fun Q ↦ Antitone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isLeast_no R) ⟨hm, hQ⟩
 
 -- Remarks 17 and 18
 theorem universalAntiEntailment_iff_of_monotone (hQ : Set.DependsOn Q R) (hm : Monotone Q) :
-    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = Det.some R := by
-  rw [universalAntiEntailment_deployQuantifier_iff_some_le hm]
-  exact ⟨fun h ↦ or_iff_not_imp_left.2 fun hne ↦
-    ((isGreatest_some R).2 ⟨hm, hQ, hne⟩).antisymm h,
-    by rintro (rfl | rfl); exacts [le_top, le_rfl]⟩
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = Det.some R :=
+  (universalAntiEntailment_deployQuantifier_iff_some_le hm).trans <|
+    le_iff_eq_top_or_eq_of_isGreatest (p := fun Q ↦ Monotone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isGreatest_some R) ⟨hm, hQ⟩
 
 -- Remarks 19 and 20
 theorem universalAntiEntailment_iff_of_antitone (hQ : Set.DependsOn Q R) (hm : Antitone Q) :
-    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = (every R)ᶜ := by
-  rw [universalAntiEntailment_deployQuantifier_iff_compl_every_le hm]
-  exact ⟨fun h ↦ or_iff_not_imp_left.2 fun hne ↦
-    ((isGreatest_compl_every R).2 ⟨hm, hQ, hne⟩).antisymm h,
-    by rintro (rfl | rfl); exacts [le_top, le_rfl]⟩
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = (every R)ᶜ :=
+  (universalAntiEntailment_deployQuantifier_iff_compl_every_le hm).trans <|
+    le_iff_eq_top_or_eq_of_isGreatest (p := fun Q ↦ Antitone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isGreatest_compl_every R) ⟨hm, hQ⟩
 
 /-! ### Parity: Remarks 21 and 22 -/
 
@@ -397,38 +399,6 @@ theorem universalPresupposition_iff_even_or_odd (hR : R.Finite) (hQ : Set.Depend
     · refine .inr (funext fun B ↦ propext ((h B).trans ?_))
       rw [iff_false_left h₀, Nat.not_even_iff_odd]; rfl
   · rintro (rfl | rfl) B <;> simp [NumberTree.toDet_apply]
-
--- The restrictor of a permutation-invariant determiner with a universal presupposition is finite
-theorem finite_of_universalPresupposition (hd : d.QuantityInvariant)
-    (h : UniversalPresupposition R (deployQuantifier (d R))) : R.Finite := by
-  by_contra hR
-  have := Set.infinite_coe_iff.2 hR
-  let ι : ℤ ↪ α :=
-    (Equiv.intEquivNat.toEmbedding.trans (Infinite.natEmbedding R)).trans (.subtype _)
-  have hι (n : ℤ) : ι n ∈ R := Subtype.property _
-  let σ : Equiv.Perm α := (Equiv.addRight (1 : ℤ)).viaEmbedding ι
-  have hσ (n : ℤ) : σ (ι n) = ι (n + 1) := Equiv.Perm.viaEmbedding_apply _ ι n
-  have hσ' {x : α} (hx : x ∉ Set.range ι) : σ x = x :=
-    Equiv.Perm.viaEmbedding_apply_of_notMem _ ι x hx
-  have hσR : σ ⁻¹' R = R := Set.ext fun x ↦ by
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨n, rfl⟩ := hx
-      simp only [Set.mem_preimage, hσ, hι]
-    · rw [Set.mem_preimage, hσ' hx]
-  have hσB : σ ⁻¹' (ι '' Set.Ici 1) = insert (ι 0) (ι '' Set.Ici 1) := Set.ext fun x ↦ by
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨n, rfl⟩ := hx
-      simp only [Set.mem_preimage, hσ, Set.mem_insert_iff, ι.injective.mem_set_image,
-        ι.injective.eq_iff, Set.mem_Ici]
-      omega
-    · rw [Set.mem_preimage, hσ' hx, Set.mem_insert_iff, or_iff_right]
-      rintro rfl
-      exact hx ⟨0, rfl⟩
-  have hstep := universalPresupposition_deployQuantifier_iff.1 h (ι '' Set.Ici 1) (ι 0) (hι 0)
-    (by simp)
-  have hinv := hd σ R (ι '' Set.Ici 1)
-  rw [hσR, hσB] at hinv
-  tauto
 
 /-! ### *Every*, *some*, *no* and *exactly n* -/
 

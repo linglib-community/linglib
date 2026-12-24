@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Statistics.MartyEtAl2026
 public import Linglib.Semantics.Presupposition.QuantifiedClause
-public import Linglib.Logic.Trivalent.UniversalInference
+public import Linglib.Semantics.Presupposition.UniversalInference
 public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
 
