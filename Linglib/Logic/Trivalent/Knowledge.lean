@@ -135,6 +135,11 @@ more information about its value ([kleene-1952]). -/
 def IsRegular {P : Type*} [LE (Know P)] (T : P → Trivalent) : Prop :=
   ∀ ⦃A A' : P⦄, A ≤ₖ A' → T A ≤ₖ T A'
 
+/-- An operation is regular if and only if it is monotone as a map of the knowledge orders. -/
+theorem isRegular_iff_monotone {P : Type*} [Preorder (Know P)] {T : P → Trivalent} :
+    IsRegular T ↔ Monotone (toKnow ∘ T ∘ ofKnow) :=
+  Iff.rfl
+
 /-- An operation on truth values is regular if and only if it is constant whenever its value at
 undefined is defined. This is Kleene's condition on a column of a truth table. -/
 theorem isRegular_iff {f : Trivalent → Trivalent} :

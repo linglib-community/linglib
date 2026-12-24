@@ -116,10 +116,6 @@ theorem posExt_subset_compl_gapExt (p : W → Trivalent) : posExt p ⊆ (gapExt 
 theorem negExt_subset_compl_gapExt (p : W → Trivalent) : negExt p ⊆ (gapExt p)ᶜ :=
   (posExt_union_negExt p) ▸ Set.subset_union_right
 
-theorem compl_gapExt_inter_compl_posExt (p : W → Trivalent) :
-    (gapExt p)ᶜ ∩ (posExt p)ᶜ = negExt p := by
-  ext w; cases h : p w <;> simp [h]
-
 @[simp] theorem gapExt_ofProp (A : W → Prop) [DecidablePred A] :
     gapExt (fun w ↦ ofProp (A w)) = ∅ := by
   ext w; simp

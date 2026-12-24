@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Modal.Defs
+public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Logic.Trivalent.Quantifier
 
 /-!

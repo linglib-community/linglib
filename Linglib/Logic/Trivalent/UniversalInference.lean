@@ -5,7 +5,7 @@ Authors: Patrick Elliott, Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.Regular
+public import Linglib.Logic.Trivalent.Deployment
 
 import Mathlib.Order.Cover
 

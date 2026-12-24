@@ -122,17 +122,22 @@ theorem eq_of_eq_true_iff_of_eq_false_iff {a b : Trivalent} (h₁ : a = .true �
 @[simp] theorem undefined_le_iff_ne_false {a : Trivalent} : .undefined ≤ a ↔ a ≠ .false := by
   cases a <;> decide
 
+@[simp] theorem undefined_lt_iff {a : Trivalent} : .undefined < a ↔ a = .true := by
+  cases a <;> decide
+
+@[simp] theorem lt_undefined_iff {a : Trivalent} : a < .undefined ↔ a = .false := by
+  cases a <;> decide
+
 theorem eq_undefined_iff {a : Trivalent} : a = .undefined ↔ a ≠ .true ∧ a ≠ .false := by
   rw [le_antisymm_iff, le_undefined_iff_ne_true, undefined_le_iff_ne_false]
 
-theorem sup_true (a : Trivalent) : a ⊔ .true = .true := by cases a <;> rfl
-theorem true_sup (a : Trivalent) : .true ⊔ a = .true := by cases a <;> rfl
-theorem inf_false (a : Trivalent) : a ⊓ .false = .false := by cases a <;> rfl
-theorem false_inf (a : Trivalent) : .false ⊓ a = .false := by cases a <;> rfl
+theorem eq_true_iff {a : Trivalent} : a = .true ↔ a ≠ .undefined ∧ a ≠ .false := by
+  cases a <;> decide
+
+theorem eq_false_iff {a : Trivalent} : a = .false ↔ a ≠ .undefined ∧ a ≠ .true := by
+  cases a <;> decide
+
 theorem inf_true (a : Trivalent) : a ⊓ .true = a := by cases a <;> rfl
-theorem true_inf (a : Trivalent) : .true ⊓ a = a := by cases a <;> rfl
-theorem sup_false (a : Trivalent) : a ⊔ .false = a := by cases a <;> rfl
-theorem false_sup (a : Trivalent) : .false ⊔ a = a := by cases a <;> rfl
 
 @[simp] theorem inf_eq_true_iff {a b : Trivalent} : a ⊓ b = .true ↔ a = .true ∧ b = .true := by
   cases a <;> cases b <;> decide
