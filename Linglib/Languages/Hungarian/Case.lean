@@ -25,8 +25,8 @@ genitive as a superficial exception to the case hierarchy.
 
 ## Main results
 
-* `Hungarian.Case.cells_image_label`: the local cases fill the matrix of three regions by three
-  directions.
+* `Hungarian.Case.existsUnique_spatial_mem_functions_iff`: the local cases fill the matrix of three
+  regions by three directions.
 
 ## Implementation notes
 
@@ -107,21 +107,22 @@ def Case.label : Case → _root_.Case
   | ter => .ter
   | tem => .tem
 
-/-- The nine local cases are the matrix of three regions by three directions. -/
-theorem Case.cells_image_label : _root_.Case.cells (Finset.univ.image Case.label) =
-    (.univ : Finset Locative.Configuration) ×ˢ
-      ({.place, .source, .goal} : Finset Locative.Direction) := by
-  decide
-
-/-- The functions a case marks: the dative also marks the possessor. -/
+/-- The functions a case marks: the dative also marks the possessor, and the allative and the
+ablative are the goal and the source of the exterior alone. -/
 def Case.functions : Case → Finset _root_.Case.Function
   | dat => {.argument .R, .possessor}
   | all => {.spatial (some .exterior) .goal}
   | abl => {.spatial (some .exterior) .source}
   | c => c.label.functions
 
-theorem Case.label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
+
+/-- The nine local cases are the matrix of three regions by three directions. -/
+theorem Case.existsUnique_spatial_mem_functions_iff :
+    ∀ (l : Locative.Configuration) (d : Locative.Direction),
+      (∃! c : Case, .spatial (some l) d ∈ c.functions) ↔ d ≠ .route := by
+  unfold ExistsUnique
+  decide
 
 end Hungarian

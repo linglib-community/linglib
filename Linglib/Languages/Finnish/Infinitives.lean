@@ -35,8 +35,8 @@ in *sano-a* 'say' and *huomat-a* 'notice'. The E infinitive changes the -A to -e
 
 ## Main results
 
-* `Finnish.Infinitive.cells_image_cases_ma`: of the local cases the MA infinitive takes the
-  internal cases and, of the external cases, the adessive alone.
+* `Finnish.Infinitive.exists_mem_cases_ma_spatial_iff`: of the local cases the MA infinitive takes
+  the internal cases and, of the external cases, the adessive alone.
 * `Finnish.Infinitive.surface_base_e`: the E infinitive of Karlsson's stems in -e.
 
 ## Implementation notes
@@ -79,9 +79,10 @@ def cases : Infinitive → Finset Case
 
 /-- Of the local cases the MA infinitive takes the internal cases and, of the external cases,
 the adessive alone. -/
-theorem cells_image_cases_ma : _root_.Case.cells (ma.cases.image Case.label) =
-    ({.interior} : Finset Locative.Configuration) ×ˢ
-      ({.place, .source, .goal} : Finset Locative.Direction) ∪ {(.exterior, .place)} := by
+theorem exists_mem_cases_ma_spatial_iff :
+    ∀ (l : Locative.Configuration) (d : Locative.Direction),
+      (∃ c ∈ ma.cases, .spatial (some l) d ∈ c.functions) ↔
+        d ≠ .route ∧ (l = .interior ∨ d = .place) := by
   decide
 
 /-- The A infinitive ends in -dA after a long vowel or a diphthong, -tA after `s`, the stem's

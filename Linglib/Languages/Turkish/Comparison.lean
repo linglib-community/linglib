@@ -38,7 +38,7 @@ open Comparative
 /-- The ablative comparative, whose standard takes *-DAn* and whose adjective is preceded by
 the optional *daha* and carries no comparative morphology. -/
 def dan : Comparative :=
-  { standardMarker := [.suff "DAn"], standard := .adverbial (some .abl)
+  { standardMarker := [.suff "DAn"], standard := .adverbial (some (.spatial none .source))
     degreeMarkers := [.free "daha"] }
 
 /-- The construction is locational. -/

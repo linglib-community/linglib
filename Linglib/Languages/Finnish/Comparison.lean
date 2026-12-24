@@ -31,7 +31,7 @@ def kuin : Comparative :=
 
 /-- The secondary construction, with the standard in the partitive. -/
 def partitive : Comparative :=
-  { standard := .adverbial (some .part)
+  { standard := .adverbial (some .partitive)
     degreeMarkers := [mpi] }
 
 end Finnish.Comparison

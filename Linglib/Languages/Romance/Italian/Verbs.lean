@@ -502,9 +502,9 @@ theorem perfectAuxiliary_mem : ∀ v ∈ allVerbs, v.perfectAuxiliaries.Nonempty
 /-- *Correre* takes *essere* with a phrase that brings it to an endpoint and *avere* with *verso*
 'towards', while *nuotare* keeps *avere* (§14.20). -/
 example :
-    perfectAuxiliary correre .intransitive (some (.ofCase .ill)) = .be ∧
+    perfectAuxiliary correre .intransitive (some { mode := .directional .cofinal }) = .be ∧
     perfectAuxiliary correre .intransitive (some { mode := .directional .approximative }) = .have ∧
-    perfectAuxiliary nuotare .intransitive (some (.ofCase .ill)) = .have := by
+    perfectAuxiliary nuotare .intransitive (some { mode := .directional .cofinal }) = .have := by
   decide
 
 example : venire.participleWords.map (·.form) = ["venuto", "venuta", "venuti", "venute"] := by

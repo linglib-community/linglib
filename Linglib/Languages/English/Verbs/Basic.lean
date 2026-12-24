@@ -166,10 +166,11 @@ def go : Verb where
 /-- In *run into the room* the spatial function *into* marks, the goal in the interior, makes a
 verb of manner of motion directed, while *run in the house* leaves it as it is, and
 so does any path phrase *sleep*, which selects none. -/
-example : (∀ f ∈ Adpositions.into.functions, f.kind = .spatial →
-      (run.withPath (.ofFunction f)).direction = some .goal) ∧
-    run.withPath (.ofCase .ine) = run.toVerb ∧ sleep.withPath (.ofCase .ill) = sleep.toVerb :=
-  ⟨by decide, rfl, rfl⟩
+example :
+    (∀ f ∈ Adpositions.into.functions, ∀ p ∈ f.locative?,
+      (run.withPath p).direction = some .goal ∧ sleep.withPath p = sleep.toVerb) ∧
+    run.withPath { configuration := some .interior } = run.toVerb := by
+  decide
 
 /-- *Dance* says nothing of a path, *run* displaces its subject without a direction, and *arrive*
 lexicalizes a goal ([levin-hovav-1995] p. 147). -/

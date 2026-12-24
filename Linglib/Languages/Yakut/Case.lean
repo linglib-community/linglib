@@ -66,11 +66,9 @@ def Case.label : Case → _root_.Case
 locative ([stachowski-menz-1998] p. 421). -/
 def Case.functions : Case → Finset _root_.Case.Function
   | dat => {.argument .R, .spatial none .place}
-  | abl => {.spatial none .source}
   | c => c.label.functions
 
-theorem Case.label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 /-- The suffixes of a case. -/

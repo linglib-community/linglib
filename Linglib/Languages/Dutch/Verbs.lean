@@ -336,8 +336,8 @@ theorem perfect_withPath_intransitive {v : Verb} {p : Locative}
 /-- *Wandelen* takes *hebben*, with *zijn* under a directional phrase and *hebben* under a
 locational one (§2.2, (273)–(275)). -/
 example : perfectAuxiliary wandelen .intransitive = .have ∧
-    perfectAuxiliary (wandelen.withPath (.ofCase .ill)) .intransitive = .be ∧
-    perfectAuxiliary (wandelen.withPath (.ofCase .ine)) .intransitive = .have := by
+    perfectAuxiliary (wandelen.withPath { mode := .directional .cofinal }) .intransitive = .be ∧
+    perfectAuxiliary (wandelen.withPath { mode := .static }) .intransitive = .have := by
   decide
 
 /-- The present of the auxiliaries *zijn* and *hebben*, *ben* and *heb* in the first person
