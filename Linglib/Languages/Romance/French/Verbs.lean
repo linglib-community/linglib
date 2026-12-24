@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Languages.Romance.French.Conjugation
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Category.Verb.Basic
@@ -40,7 +41,7 @@ A verb of manner of motion selects no directional phrase, so *Marie a couru jusq
 The basic diathesis of an anticausative is intransitive, its patient the subject, carrying the
 entry's profile; the second diathesis is the transitive one, with the patient as object and a
 causer as subject. The entries record no
-inflectional forms.
+inflectional forms; the future, the conditional and the imperfect are in `French.Conjugation`.
 
 ## References
 
@@ -49,6 +50,7 @@ inflectional forms.
 * [staps-rooryck-2024]
 * [authier-revuz-1972]
 * [grevisse-goosse-2008]
+* [oqlf-2026]
 * [sorace-2000]
 * [portner-rubinstein-2020]
 -/
@@ -438,6 +440,14 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
     ["suis", "es", "est", "sommes", "êtes", "sont"]
   | .have => Agreement.Features.personNumberCells.zip
     ["ai", "as", "a", "avons", "avez", "ont"]
+
+/-- The endings of the future are those of the present of *avoir*: in each person and number the
+last ending of the future ends the form of *avoir* ([oqlf-2026]). -/
+theorem getLast?_futureEndings_suffix_have :
+    ∀ c ∈ Agreement.Features.personNumberCells,
+      ∃ m ∈ (Conjugation.futureEndings.realize c).bind List.getLast?,
+        ∃ f ∈ (auxiliaryPresent .have).realize c, m.form.toList <:+ f.toList := by
+  decide +kernel
 
 /-- The perfect with *être* or *avoir*: the auxiliary in the present indicative determines the past
 participle. -/

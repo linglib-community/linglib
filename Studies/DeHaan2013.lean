@@ -30,7 +30,9 @@ the Turkish *-dI* and the Bulgarian aorist as evidentiality-neutral. The chapter
 a direct evidential and lists Georgian among the languages contrasting witnessed with unwitnessed
 pasts; the map codes Bulgarian after Friedman, whose confirmative past Aikhenvald takes for the
 firsthand of an A1 system. The strategies the language files record are grammatical forms, which de
-Haan counts; a complementation strategy, biclausal, he would not. Kashaya is placed on the map by
+Haan counts; a complementation strategy, biclausal, he would not. The chapter sets French apart from
+the other Romance languages without naming the form it counts, so that it is the conditional is this
+file's reading. Kashaya is placed on the map by
 the paradigm of a spontaneous remark.
 
 ## TODO
