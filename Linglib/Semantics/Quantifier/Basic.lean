@@ -398,12 +398,8 @@ theorem conservative_no : (no : Det α).Conservative := fun A B ↦
 /-! ### Bounds for the monotone quantifiers that live on a restrictor
 
 A monotone quantifier that lives on `A` and holds of some set holds of `A`, and one that fails of
-some set fails of `∅`. The nontrivial ones therefore lie between `every A` and `Det.some A`, and
-the antitone ones between `no A` and `(every A)ᶜ`. -/
-
-theorem some_le_every_iff : Det.some A ≤ every A ↔ A.Subsingleton :=
-  ⟨fun h x hx _ hy ↦ (h {x} ⟨x, hx, rfl⟩ hy).symm,
-    fun h _ ⟨_, hx, hB⟩ _ hy ↦ h hx hy ▸ hB⟩
+some set fails of `∅`. The nontrivial ones therefore lie between `every A` and `Det.some A`, and,
+taking complements, the antitone ones between `no A` and `(every A)ᶜ`. -/
 
 private theorem exists_of_ne_bot {Q : Quantifier α} (h : Q ≠ ⊥) : ∃ B, Q B := by
   by_contra hQ
@@ -430,23 +426,21 @@ theorem isGreatest_some (A : Set α) :
 /-- `no A` is the least nontrivial antitone quantifier that lives on `A`. -/
 theorem isLeast_no (A : Set α) :
     IsLeast {Q : Quantifier α | Antitone Q ∧ Set.DependsOn Q A ∧ Q ≠ ⊥} (no A) := by
-  refine ⟨⟨antitone_no A, conservative_no.dependsOn A, fun h ↦ ?_⟩,
-    fun Q ⟨hm, hQ, hne⟩ B hB ↦ ?_⟩
-  · simpa [no] using congrFun h ∅
-  · obtain ⟨C, hC⟩ := exists_of_ne_bot hne
-    rw [← Set.dependsOn_iff.1 hQ B, (no_iff_disjoint.1 hB).inter_eq]
-    exact hm (Set.empty_subset C) hC
+  obtain ⟨⟨-, -, hne⟩, h⟩ := isGreatest_some A
+  rw [← compl_some]
+  exact ⟨⟨antitone_compl_iff.2 (monotone_some A), dependsOn_compl_iff.2
+    (conservative_some.dependsOn A), mt compl_eq_bot.1 hne⟩, fun Q ⟨hm, hQ, hne⟩ ↦
+    compl_le_iff_compl_le.1 <|
+      h ⟨monotone_compl_iff.2 hm, dependsOn_compl_iff.2 hQ, mt compl_eq_top.1 hne⟩⟩
 
 /-- *Not every `A`* is the greatest nontrivial antitone quantifier that lives on `A`. -/
 theorem isGreatest_compl_every (A : Set α) :
     IsGreatest {Q : Quantifier α | Antitone Q ∧ Set.DependsOn Q A ∧ Q ≠ ⊤} (every A)ᶜ := by
-  refine ⟨⟨fun _ _ h h' h'' ↦ h' (h''.trans h), Set.dependsOn_iff.2 fun B ↦
-    congrArg Not (Set.dependsOn_iff.1 (conservative_every.dependsOn A) B),
-    fun h ↦ (congrFun h A).mpr trivial subset_rfl⟩, fun Q ⟨hm, hQ, hne⟩ B hB hAB ↦ ?_⟩
-  rw [← Set.dependsOn_iff.1 hQ B, Set.inter_eq_left.2 hAB] at hB
-  refine hne (funext fun C ↦ eq_true ?_)
-  rw [← Set.dependsOn_iff.1 hQ C]
-  exact hm Set.inter_subset_left hB
+  obtain ⟨⟨-, -, hne⟩, h⟩ := isLeast_every A
+  exact ⟨⟨antitone_compl_iff.2 (monotone_every A), dependsOn_compl_iff.2
+    (conservative_every.dependsOn A), mt compl_eq_top.1 hne⟩, fun Q ⟨hm, hQ, hne⟩ ↦
+    le_compl_comm.1 <|
+      h ⟨monotone_compl_iff.2 hm, dependsOn_compl_iff.2 hQ, mt compl_eq_bot.1 hne⟩⟩
 
 /-! ### Relational properties
 
@@ -496,6 +490,10 @@ theorem disjoint_every_no_iff : Disjoint (every A) (no A) ↔ A.Nonempty := by
 
 theorem every_le_some (hA : A.Nonempty) : every A ≤ Det.some A :=
   fun _ h ↦ let ⟨x, hx⟩ := hA; ⟨x, hx, h hx⟩
+
+theorem some_le_every_iff : Det.some A ≤ every A ↔ A.Subsingleton :=
+  ⟨fun h x hx _ hy ↦ (h {x} ⟨x, hx, rfl⟩ hy).symm,
+    fun h _ ⟨_, hx, hB⟩ _ hy ↦ h hx hy ▸ hB⟩
 
 end Det
 

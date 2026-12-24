@@ -141,10 +141,6 @@ A quantifier and its complement live on the same sets, and so do a quantifier an
 negation. Each negation exchanges the positive and the negative restriction, so the dual has the
 same two restrictions as the quantifier. -/
 
-theorem dependsOn_compl_iff : Set.DependsOn Qᶜ A ↔ Set.DependsOn Q A :=
-  Set.dependsOn_iff.trans <| (forall_congr' fun _ ↦ by
-    rw [eq_iff_iff, eq_iff_iff]; exact not_iff_not).trans Set.dependsOn_iff.symm
-
 @[simp] theorem restriction_compl : Qᶜ.restriction = Q.restriction := by
   simp only [restriction, dependsOn_compl_iff]
 

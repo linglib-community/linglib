@@ -280,6 +280,14 @@ theorem monotone_innerNeg_iff {Q : Quantifier α} : Monotone Q.innerNeg ↔ Anti
 theorem monotone_compl_iff {Q : Quantifier α} : Monotone Qᶜ ↔ Antitone Q :=
   ⟨fun h _ _ hBC hC ↦ by_contra fun hB ↦ h hBC hB hC, fun h _ _ hBC hB hC ↦ hB (h hBC hC)⟩
 
+theorem antitone_compl_iff {Q : Quantifier α} : Antitone Qᶜ ↔ Monotone Q := by
+  rw [← monotone_compl_iff, compl_compl]
+
+theorem dependsOn_compl_iff {Q : Quantifier α} {A : Set α} :
+    Set.DependsOn Qᶜ A ↔ Set.DependsOn Q A :=
+  Set.dependsOn_iff.trans <| (forall_congr' fun _ ↦ by
+    rw [eq_iff_iff, eq_iff_iff]; exact not_iff_not).trans Set.dependsOn_iff.symm
+
 theorem _root_.Set.DependsOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
     Set.DependsOn Q.innerNeg A := Set.dependsOn_iff.2 fun B ↦ by
   rw [innerNeg_apply, innerNeg_apply]
