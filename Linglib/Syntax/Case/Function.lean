@@ -22,9 +22,9 @@ compared. For example, the datives of two languages are compared by listing the 
 each one covers.
 
 This file defines the functions, the type of case each belongs to, and the functions a comparative
-case value is named for, which determine the value. Not every function is a semantic role. The core arguments
-are the coding roles S, A and P, and the predicative possessor and the passive agent belong to
-particular constructions.
+case value is named for, which determine the value. Not every function is a semantic role. The core
+arguments are the coding roles S, A and P, and the predicative possessor and the passive agent
+belong to particular constructions.
 
 A spatial function is a direction with or without a configuration, and the function with none is
 the general one. In this sense the illative and the sublative are allatives, which mark motion into
@@ -38,6 +38,7 @@ leaves its configuration open.
 * `Case.Kind`, `Case.Function.kind`: the types of case, and the type a function belongs to.
 * `Case.functions`: the functions a case value is named for.
 * `Case.Matches`: a set of functions matches a value.
+* `Case.IsMarker`: a marker of the argument roles is a marker of a value.
 
 ## Main results
 
@@ -55,21 +56,22 @@ of the peripheral cases are close enough to semantic roles for this.
 A case is grammatical when its primary function is a purely syntactic relation, so the type is
 defined on functions, and a language's case of several functions may mark functions of several
 types. The passive agent is a syntactic relation, since it may have any role that the subject of the
-active has, as in *The boss was hated by everyone*. The vocative and the second of two coordinated noun phrases are not dependents of a
-head, and their functions have no type. Blake's table of the types leaves out the partitive, which
-is put with the grammatical cases as the case of an object.
+active has, as in *The boss was hated by everyone*. The vocative and the second of two coordinated
+noun phrases are not dependents of a head, and their functions have no type. Blake's table of the
+types leaves out the partitive, which is put with the grammatical cases as the case of an object.
 
 The allative and the ablative are named for the general goal and source. Descriptions of the Uralic
 languages use the two labels in a narrower sense, for the goal and the source of the exterior, and
 a language file states that narrower function.
 
-`Case.Matches` is the positive half of a definition such as that of the dative, a marker that has
-the recipient among its functions when it is coded differently from the theme. The other half is
-about a construction and not about a case, since a case may contrast with another in one
-construction and not in the next. For the core cases it is stated of a marking, as
-`Alignment.IsNominativeMarker` and the like, which `Case.isMarker_roles_functions` compares with
-the names. The oblique is opposed to the nominative and is named for no function, so that every
-case matches it.
+The nominative, the accusative, the ergative, the absolutive and the dative are defined by what
+they do not mark as well as by what they mark. A dative marks the recipient where it is coded
+differently from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states
+both halves, of one marking of the roles. `Case.Matches` states the first half alone, of a list of
+functions, since the functions of a case are collected from many constructions and a case may
+contrast with another in one of them and not in the next. No other value is named for an argument
+role, and none has markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative
+and is named for no function, so that every case matches it.
 
 ## References
 
@@ -79,6 +81,7 @@ case matches it.
 * [haspelmath-2009]
 * [haspelmath-2010]
 * [haspelmath-2011]
+* [haspelmath-2022]
 * [huddleston-pullum-2002]
 * [malchukov-narrog-2009]
 -/
@@ -210,12 +213,6 @@ def kind : Function → Option Kind
 theorem kind_eq_spatial_iff {f : Function} : f.kind = some .spatial ↔ f.locative?.isSome := by
   cases f <;> simp [kind, locative?]
 
-/-- The argument roles among a set of functions. -/
-def roles (fs : Finset Function) : Set ArgumentRole := {r | argument r ∈ fs}
-
-@[simp] theorem mem_roles {fs : Finset Function} {r : ArgumentRole} :
-    r ∈ roles fs ↔ argument r ∈ fs := Iff.rfl
-
 end Function
 
 /-! ### Case values -/
@@ -265,5 +262,19 @@ def Matches (c : Case) (fs : Finset Function) : Prop := ∀ f ∈ c.functions, �
 
 instance (c : Case) (fs : Finset Function) : Decidable (c.Matches fs) :=
   inferInstanceAs (Decidable (∀ f ∈ c.functions, ∃ g ∈ fs, g ≤ f))
+
+/-- Under a marking `m` of the argument roles, `k` is a *marker* of a comparative value when it
+marks a role the value is named for and, of the roles compared with that one, exactly those the
+value is named for. S, A and P are compared with one another, and R with T. So a nominative marker
+marks S and A but not P ([haspelmath-2022] (1)), and a dative marker R but not T ([haspelmath-2010]
+(2)). -/
+def IsMarker {κ : Type*} (c : Case) (m : ArgumentRole → κ) (k : κ) : Prop :=
+  ∃ r, m r = k ∧ .argument r ∈ c.functions ∧
+    ∀ r', (r' ∈ ArgumentRole.core ↔ r ∈ ArgumentRole.core) →
+      (m r' = k ↔ .argument r' ∈ c.functions)
+
+instance {κ : Type*} [DecidableEq κ] (c : Case) (m : ArgumentRole → κ) (k : κ) :
+    Decidable (c.IsMarker m k) :=
+  inferInstanceAs (Decidable (∃ _, _ ∧ _))
 
 end Case

@@ -38,17 +38,17 @@ as *c'on* 'like', have the third in every series.
 
 ## Main results
 
-* `Georgian.hasObjectPrefix_iff_person_ne_third`: the direct objects with a Set B prefix are the first and
-  second persons.
+* `Georgian.hasObjectPrefix_iff_person_ne_third`: the direct objects with a Set B prefix are
+  the first and second persons.
 * `Georgian.subject_affixes_present_eq_aorist`: the subject keeps its set of affixes from the
   first series to the second, whatever becomes of its case.
 * `Georgian.subject_case_ne_iff`: the subject changes case from the first series to the second
   exactly in the transitive and medial classes.
 * `Georgian.subject_affixes_eq_A_iff`, `Georgian.directObject_affixes_eq_A_iff`: Set A marks the
   subject unless it is dative, and the direct object exactly when the subject is dative.
-* `Georgian.nom_marker`, `Georgian.dat_marker`: by [haspelmath-2022]'s definitions the nominative
-  is a nominative marker in the first series and an absolutive marker in the others, and the
-  dative an accusative marker in the first series and an ergative marker in the third.
+* `Georgian.isMarker_nom_iff`, `Georgian.isMarker_dat_iff`: by the comparative definitions the
+  nominative is a nominative marker in the first series and an absolutive marker in the others, and
+  the dative an accusative, a dative and an ergative marker in the three series in turn.
 
 ## Implementation notes
 
@@ -237,20 +237,16 @@ theorem isErgative_marking_perfect : Alignment.IsErgative (marking .perfect) := 
 
 /-- The case called nominative is a nominative marker in the first series and an absolutive
 marker in the second and third. -/
-theorem nom_marker :
-    Alignment.IsNominativeMarker (marking .present ⁻¹' {.nom}) ∧
-      Alignment.IsAbsolutiveMarker (marking .aorist ⁻¹' {.nom}) ∧
-      Alignment.IsAbsolutiveMarker (marking .perfect ⁻¹' {.nom}) :=
-  ⟨Alignment.isAccusative_iff_isNominativeMarker.1 isAccusative_marking_present,
-    Alignment.isErgative_iff_isAbsolutiveMarker.1 isErgative_marking_aorist,
-    Alignment.isErgative_iff_isAbsolutiveMarker.1 isErgative_marking_perfect⟩
+theorem isMarker_nom_iff (s : Series) (c : _root_.Case) :
+    c.IsMarker (marking s) .nom ↔ c = if s = .present then .nom else .abs := by
+  revert s c; decide
 
-/-- The dative is an accusative marker in the first series and an ergative marker in the
-third. -/
-theorem dat_marker :
-    Alignment.IsAccusativeMarker (marking .present ⁻¹' {.dat}) ∧
-      Alignment.IsErgativeMarker (marking .perfect ⁻¹' {.dat}) :=
-  ⟨isAccusative_marking_present.isAccusativeMarker, isErgative_marking_perfect.isErgativeMarker⟩
+/-- The case called dative is an accusative marker in the first series, a dative marker in the
+second and an ergative marker in the third. -/
+theorem isMarker_dat_iff (s : Series) (c : _root_.Case) :
+    c.IsMarker (marking s) .dat ↔
+      c = match s with | .present => .acc | .aorist => .dat | .perfect => .erg := by
+  revert s c; decide
 
 /-- The sole argument of a medial verb is ergative in the second series, with A and unlike
 S. -/

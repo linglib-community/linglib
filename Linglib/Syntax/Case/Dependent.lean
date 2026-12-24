@@ -31,6 +31,7 @@ Which of the dependent rules a domain has decides its alignment, which is the su
 
 * `DependentCase.Rules.toCaseRule_pass_of_mem`: what the rules give a noun phrase, under any
   relation of height.
+* `DependentCase.Rules.dependent_eq_or_comm_iff`: when the order of the two dependent rules matters.
 * `DependentCase.Rules.map_assign`: the assignment commutes with a renaming of the cases.
 
 ## Implementation notes
@@ -41,10 +42,11 @@ language has an accusative, and an account may take its cases from a syntactic t
 Height is the study's relation (`CaseRule.pass`), c-command in the accounts that state these rules.
 The rules are generic in what a noun phrase is, so a cyclic grammar can run them domain by domain.
 
-A noun phrase with a caseless one on each side could take either dependent case. `Rules.dependent`
-gives it the high case, a choice no source makes, since they state the rules for two noun phrases.
-It matters only for rules with two dependent cases (`Rules.dependent_eq_or_comm`), and not where
-the domains of a derivation leave no noun phrase between two others.
+A noun phrase with a caseless one on each side meets the description of both dependent rules, and
+`Rules.dependent` gives it the high case. No source orders the two. Baker raises the question for
+Diyari, where the goal of a ditransitive clause stands between the agent and the theme and is
+accusative, and answers it by the domains, which leave no noun phrase newly between two others.
+The order matters only for rules with two different dependent cases.
 
 ## References
 
@@ -93,11 +95,13 @@ def elsewhere : CaseRule (κ × Mechanism) := fun _ _ ↦ r.unmarked.map (·, .u
 elsewhere case. -/
 def toCaseRule : CaseRule (κ × Mechanism) := fun a b ↦ (r.dependent a b).or (r.elsewhere a b)
 
-/-- Which dependent rule comes first is no matter for a noun phrase with caseless ones on one side
-only. -/
-theorem dependent_eq_or_comm {a b : ℕ} (h : a = 0 ∨ b = 0) : r.dependent a b =
-    ((downward r.low a b).or (upward r.high a b)).map (·, .dependent) := by
-  rcases h with rfl | rfl <;> simp [dependent]
+/-- Which dependent rule comes first matters exactly for a noun phrase with a caseless one on each
+side, under rules with two different dependent cases. -/
+theorem dependent_eq_or_comm_iff {a b : ℕ} : r.dependent a b =
+    ((downward r.low a b).or (upward r.high a b)).map (·, .dependent) ↔
+      a = 0 ∨ b = 0 ∨ r.high = none ∨ r.low = none ∨ r.high = r.low := by
+  obtain ⟨_ | hi, _ | lo, un⟩ := r <;> rcases a with _ | a <;> rcases b with _ | b <;>
+    simp [dependent, upward, downward]
 
 /-! ### The passes -/
 

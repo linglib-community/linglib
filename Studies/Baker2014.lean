@@ -33,6 +33,7 @@ VP to be accusative, as in Sakha, or to make the subject ergative, as in Eastern
 * `Clause.New`: one noun phrase stands above another in TP and did not in VP.
 * `Grammar`: the dependent cases of the two spell-out domains, and the visibility of VP.
 * `Grammar.assign`: the case of the noun phrases of a clause.
+* `Grammar.marking`: the case of each argument role.
 
 ## Main results
 
@@ -48,6 +49,7 @@ VP to be accusative, as in Sakha, or to make the subject ergative, as in Eastern
 * `case_example`: the case of every noun phrase of the examples.
 * `oneDomainCase_eq_iff`, `not_factorsThrough_role`: what one domain gets wrong for Shipibo, and why
   its ergative is not the case of a thematic role.
+* `sakha_marking_ne`: no rules applying in one domain mark the roles as Sakha does.
 
 ## Implementation notes
 
@@ -363,6 +365,24 @@ theorem sakha_goal :
       (sakha.assign ⟨[.goal, .theme], o⟩ Examples.SpanLabel.goal).value? =
         some (.dat, .dependent) := by
   decide +kernel
+
+/-- The case a grammar gives each argument role: S in an unaccusative clause, A and P in a
+transitive one, and R and T in a ditransitive one, with every object inside VP. -/
+def Grammar.marking (g : Grammar) : ArgumentRole → Option Case
+  | .S => case g .unaccusative .theme
+  | .A => case g .transitive .agent
+  | .P => case g .transitive .theme
+  | .R => case g .ditransitive .goal
+  | .T => case g .ditransitive .theme
+
+/-- No rules applying once to the whole clause mark the roles as Sakha does. If they had a dative it
+would be the case of the agent too, and the agent of Sakha is nominative. -/
+theorem sakha_marking_ne (r : Rules Case) : sakha.marking ≠ r.marking := by
+  intro h
+  have hA : r.marking .A = some .dat :=
+    Rules.marking_A_of_isMarker_dat (by rw [← h]; decide +kernel)
+  rw [← h] at hA
+  exact absurd hA (by decide +kernel)
 
 /-- The theme of a Sakha ditransitive is accusative exactly when it has left VP. -/
 theorem sakha_theme :
