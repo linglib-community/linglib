@@ -8,20 +8,21 @@ module
 public import Mathlib.Data.Nat.Notation
 
 /-!
-# Bare structures
+# Constituent structures
 
-A bare structure is what a syntactic object hands to interpretation: its terminals in their
-constituency and order, with a label at each node. A syntactic theory says what the bare
-structure of its objects is, and an interpreter reads meanings off it, so that neither needs
-the other's definitions.
+The constituent structure of an expression is its words and how they are grouped: a leaf, or a node
+over one constituent or two. It has no syntactic categories, and the label of a node says only what
+interpretation reads there, that it is an island or the index of a moved phrase. A syntactic theory
+says which constituent structures its objects have, and an interpreter reads meanings off them, so
+that neither needs the other's definitions.
 
 ## Main definitions
 
-* `Interpreter.Skeleton`: a bare structure over node labels and leaves.
+* `ConstituentStructure`: a constituent structure over node labels and leaves.
 * `Interpreter.Node`: the labels a constituency tree gives its nodes, a plain node, an island,
   or the index of a moved phrase.
-* `Interpreter.Skeleton.word`, `Interpreter.Skeleton.tr`, `Interpreter.Skeleton.bin`,
-  `Interpreter.Skeleton.binder`: the bare structures over words and trace indices.
+* `ConstituentStructure.word`, `ConstituentStructure.tr`, `ConstituentStructure.bin`,
+  `ConstituentStructure.binder`: the constituent structures over words and trace indices.
 
 ## References
 
@@ -33,21 +34,19 @@ the other's definitions.
 
 universe v w
 
-namespace Interpreter
-
-/-- A bare structure over node labels `N` and leaves `L`: what a type-driven interpreter asks of
-the syntax. -/
-inductive Skeleton (N : Type v) (L : Type w) : Type (max v w)
+/-- A constituent structure over node labels `N` and leaves `L`: a leaf, or a labelled node over one
+constituent or two. -/
+inductive ConstituentStructure (N : Type v) (L : Type w) : Type (max v w)
   /-- A leaf. -/
-  | leaf (x : L) : Skeleton N L
+  | leaf (x : L) : ConstituentStructure N L
   /-- A unary node. -/
-  | unary (n : N) (s : Skeleton N L) : Skeleton N L
+  | unary (n : N) (s : ConstituentStructure N L) : ConstituentStructure N L
   /-- A binary node. -/
-  | binary (n : N) (s₁ s₂ : Skeleton N L) : Skeleton N L
+  | binary (n : N) (s₁ s₂ : ConstituentStructure N L) : ConstituentStructure N L
 
 /-- What the semantics reads off a node of the syntax: a plain branching node, an island, or the
 index a moved phrase leaves. -/
-inductive Node where
+inductive Interpreter.Node where
   /-- A plain node. -/
   | branch
   /-- An island for continuations. -/
@@ -56,36 +55,39 @@ inductive Node where
   | index (n : ℕ)
   deriving DecidableEq, Repr
 
-namespace Skeleton
+namespace ConstituentStructure
+
+open Interpreter
 
 /-! ### Structures over words and traces -/
 
 variable {L : Type w}
 
 /-- `word w` is the word `w`. -/
-@[match_pattern] abbrev word (w : L) : Skeleton Node (L ⊕ ℕ) := .leaf (.inl w)
+@[match_pattern] abbrev word (w : L) : ConstituentStructure Node (L ⊕ ℕ) := .leaf (.inl w)
 
 /-- `tr n` is the trace of index `n`. -/
-@[match_pattern] abbrev tr (n : ℕ) : Skeleton Node (L ⊕ ℕ) := .leaf (.inr n)
+@[match_pattern] abbrev tr (n : ℕ) : ConstituentStructure Node (L ⊕ ℕ) := .leaf (.inr n)
 
 /-- `bin s₁ s₂` is the plain binary node over `s₁` and `s₂`. -/
-@[match_pattern] abbrev bin (s₁ s₂ : Skeleton Node (L ⊕ ℕ)) : Skeleton Node (L ⊕ ℕ) :=
+@[match_pattern] abbrev bin (s₁ s₂ : ConstituentStructure Node (L ⊕ ℕ)) :
+    ConstituentStructure Node (L ⊕ ℕ) :=
   .binary .branch s₁ s₂
 
 /-- `binder n s` is the binder of index `n` over `s`. -/
-@[match_pattern] abbrev binder (n : ℕ) (s : Skeleton Node (L ⊕ ℕ)) : Skeleton Node (L ⊕ ℕ) :=
+@[match_pattern] abbrev binder (n : ℕ) (s : ConstituentStructure Node (L ⊕ ℕ)) :
+    ConstituentStructure Node (L ⊕ ℕ) :=
   .unary (.index n) s
 
-end Skeleton
-
-end Interpreter
+end ConstituentStructure
 
 /-! ### Bracket notation
 
 `tree%` writes a structure in brackets: `[x y]` is the binary node over `x` and `y`, `[λ n x]` the
 binder of index `n` over `x`, a bare identifier `w` the word `.w`, `⟨e⟩` the word `e`, and `(t)` the
 structure `t`, such as a trace `(.tr n)`. It expands to `.word`, `.bin` and `.binder`, so the
-expected type says whether it is a bare structure or a constituency tree without categories. -/
+expected type says whether it is a constituent structure or a constituency tree without
+categories. -/
 
 /-- The syntax of `tree%`. -/
 declare_syntax_cat phraseTree
