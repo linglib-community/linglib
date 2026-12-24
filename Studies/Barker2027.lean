@@ -301,26 +301,25 @@ def cases : List Case := [ex18a, ex18b, ex20b]
 
 open scoped SetRel
 
-theorem inverseScope_islandFor_iff {K : Set Word} {Q : Set Cat} (hQ : ∀ x ∈ [Cat.N, .Det], x ∉ Q) :
+theorem inverseScope_islandFor_iff {K : Set Word} {Q : Set Cat} :
     ∀ c ∈ cases, c.InverseScope (IslandFor K Q) ↔
       ∃ p ∈ c.tree.addressOf? c.embedded, ∃ q ∈ c.tree.addressOf? c.subject,
         p ~[C[topSegmentsWhere (IslandFor K Q c.embedded) c.tree]] q := by
   intro c hc
-  obtain ⟨p, hp, q, hq, hpq, haw, hbw, hcat⟩ : ∃ p ∈ c.tree.addressOf? c.embedded,
+  obtain ⟨p, hp, q, hq, hpq, htop, haw, hbw⟩ : ∃ p ∈ c.tree.addressOf? c.embedded,
       ∃ q ∈ c.tree.addressOf? c.subject, IncompRel (· ≤ ·) p q ∧
-        (∀ w ∈ c.embedded.yield, c.tree.yield.count w = 1) ∧
-        (∃ w ∈ c.subject.yield, c.tree.yield.count w = 1) ∧
-        c.embedded.cats ⊆ [.N, .Det] := by
+        ¬ AdjoinsAt c.tree p.parent p ∧ (∀ w ∈ c.embedded.yield, c.tree.yield.count w = 1) ∧
+        (∃ w ∈ c.subject.yield, c.tree.yield.count w = 1) := by
     revert c; decide
   rw [Option.mem_def] at hp hq
   simp only [hp, hq, Option.mem_def, Option.some.injEq, exists_eq_left']
   exact canScopeOver_islandFor_iff (RoseTree.getElem?_of_addressOf? hp)
-    (RoseTree.getElem?_of_addressOf? hq) hpq (fun x hx ↦ hQ x (hcat hx)) haw hbw
+    (RoseTree.getElem?_of_addressOf? hq) hpq htop haw hbw
 
 theorem tensedClause_ex18 :
     ex18a.InverseScope tensedClause ∧ ¬ ex18b.InverseScope tensedClause :=
-  ⟨(inverseScope_islandFor_iff (by decide) _ (by simp [cases])).2 (by decide),
-    (inverseScope_islandFor_iff (by decide) _ (by simp [cases])).not.2 (by decide)⟩
+  ⟨(inverseScope_islandFor_iff _ (by simp [cases])).2 (by decide),
+    (inverseScope_islandFor_iff _ (by simp [cases])).not.2 (by decide)⟩
 
 -- (18b)
 theorem inverseScope_bot_ex18b : ex18b.InverseScope ⊥ :=
@@ -341,10 +340,10 @@ theorem not_fits_ofReadings (P : Finset Quantifier.Det.Symbol → Prop) (Q : Cat
   · have stay {x : Cat} (hx : Q x) : ex20b.InverseScope (IslandFor {.inl each} {x}) :=
       h20.mono (islandFor_mono (by rintro _ rfl; exact ⟨each, rfl, hP⟩) (by rintro _ rfl; exact hx))
     by_cases hV : Q .V
-    · exact absurd ((inverseScope_islandFor_iff (by decide) _ (by simp [cases])).1 (stay hV))
+    · exact absurd ((inverseScope_islandFor_iff _ (by simp [cases])).1 (stay hV))
         (by decide)
     by_cases hS : Q .S
-    · exact absurd ((inverseScope_islandFor_iff (by decide) _ (by simp [cases])).1 (stay hS))
+    · exact absurd ((inverseScope_islandFor_iff _ (by simp [cases])).1 (stay hS))
         (by decide)
     exact out (K := Set.univ) (R := {.V, .S}ᶜ) (fun _ _ ↦ trivial)
       (by rintro x hx (rfl | rfl); exacts [hV hx, hS hx]) (by decide)
@@ -356,7 +355,7 @@ example its judgment. -/
 theorem rows_everyIsland : ∀ c ∈ cases,
     (c.row.readings.lookup "∀ > ∃" = some .acceptable ↔ c.InverseScope everyIsland) := by
   intro c hc
-  rw [everyIsland, inverseScope_islandFor_iff (by decide) c hc]
+  rw [everyIsland, inverseScope_islandFor_iff c hc]
   revert c
   decide
 

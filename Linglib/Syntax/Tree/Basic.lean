@@ -551,11 +551,6 @@ theorem eq_of_count_yield_eq_one [BEq W] [LawfulBEq W] {t : Tree C W} {w : W}
     exact List.mem_filter.2 ⟨mem_positionedTerminals_of_getElem? hr, by simp⟩
   exact congrArg Prod.fst ((key hp).trans (key hq).symm)
 
-theorem cat_mem_cats_of_getElem? {t s : Tree C W} {p : GornAddress} (h : t[p]? = some s) :
-    s.cat ∈ t.cats := by
-  rw [cats, ← RoseTree.map_value_subtrees, List.map_map]
-  exact List.mem_map.2 ⟨s, RoseTree.mem_subtrees.2 (.of_getElem? h), rfl⟩
-
 /-- The terminal positions, in the order of the yield, ascend in precedence. -/
 theorem pairwise_precedes_positionedTerminals (t : Tree C W) :
     t.positionedTerminals.Pairwise fun x y ↦ x.1.Precedes y.1 :=
