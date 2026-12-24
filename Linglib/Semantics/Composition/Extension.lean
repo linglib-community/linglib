@@ -112,39 +112,17 @@ theorem Extends.withAbstraction {B : Type} {L L' : Language.{0, 0} (Ty B)}
     obtain ⟨⟨u, m⟩, hm, rfl⟩ := List.mem_map.1 h₀
     exact List.mem_map.2 ⟨⟨u, φ.onFunction m⟩, h.binary (m := ⟨u, m⟩) hm, rfl⟩
 
-end Interpreter
-
-namespace PhraseStructure.Tree
-
-open Interpreter
-
-variable {C Lx : Type} {T : Type} {G G' : Language T} {W D : T → Type}
-  {I : Interpreter G Node} {J : Interpreter G' Node} {φ : G →ᴸ G'}
-  {lex lex' : Lx ⊕ ℕ → List (Σ a, W a)}
-
-/-- A value of a tree survives an extension of the rules and of the lexicon. -/
-theorem mem_values_of_le {M : G.Structure D} {M' : G'.Structure D} (h : J.Extends I φ)
-    (hM : φ.IsExpansionOn M M') (hl : ∀ x, lex x ⊆ lex' x) (ρ : ∀ {a : T}, W a → D a)
-    {t : Tree C Lx} {island : C → Bool} {d : Σ a, D a} (hd : d ∈ t.values I M ρ lex island) :
-    d ∈ t.values J M' ρ lex' island := by
-  unfold values derivs at hd ⊢
-  cases hs : t.skeleton island with
-  | none => simp [hs] at hd
-  | some s =>
-    rw [hs] at hd
-    exact Interpreter.mem_values_of_le h hM hl ρ hd
-
-/-- The meanings of a tree by Heim and Kratzer's procedure over a language of rules are among its
-meanings over the sum of the language with another: adding rules loses no reading. -/
-theorem mem_interpret_sum {B : Type} {D : B → Type} {W : Ty B → Type}
+/-- The meanings of a structure by Heim and Kratzer's procedure over a language of rules are among
+its meanings over the sum of the language with another: adding rules loses no reading. -/
+theorem Skeleton.mem_interpret_sum {B Lx : Type} {D : B → Type} {W : Ty B → Type}
     {L L' : Language.{0, 0} (Ty B)} [L.LocallyFinite] [L'.LocallyFinite]
     [M : L.Structure (Ty.Dom D)] [M' : L'.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
-    {t : Tree C Lx} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
-    (hd : d ∈ t.interpret L D Γ ρ lex) : d ∈ t.interpret (L.sum L') D Γ ρ lex :=
+    {s : Skeleton Node (Lx ⊕ ℕ)} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
+    (hd : d ∈ s.interpret L D Γ ρ lex) : d ∈ s.interpret (L.sum L') D Γ ρ lex :=
   mem_values_of_le (typeDriven_sum_extends.withAbstraction Γ)
     (LHom.sumMap_isExpansionOn (LHom.pi_isExpansionOn (LHom.sumInl_isExpansionOn M M') _)
       (LHom.id_isExpansionOn _))
     (fun _ ↦ List.Subset.refl _) (Leaf.val ρ) hd
 
-end PhraseStructure.Tree
+end Interpreter

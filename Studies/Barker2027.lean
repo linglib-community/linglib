@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Syntax.Tree.QuantifierRaising
+public import Linglib.Syntax.Tree.Skeleton
 public import Linglib.Semantics.Composition.Extension
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Quantifier.Basic
@@ -123,25 +124,27 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (domains E).Dom
 and Predicate Abstraction. -/
 def meanings (Γ : ℕ → Ty Base) (t : Tree Unit Lexeme) :
     List (Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom) :=
-  t.interpret application (domains E).Dom Γ (fun i _ ↦ i.val M) items
+  match t.skeleton with
+  | some s => s.interpret application (domains E).Dom Γ (fun i _ ↦ i.val M) items
+  | none => []
 
 /-- A logical form is coherent when it has a type analysis: each node is an instance of Function
 Application or Predicate Abstraction. -/
 def Coherent (Γ : ℕ → Ty Base) (t : Tree Unit Lexeme) : Prop :=
-  t.derive application Γ items ≠ []
+  ∃ s ∈ t.skeleton, s.derive application Γ items ≠ []
 
 /-- Traces of individuals. -/
 abbrev ind : ℕ → Ty Base := fun _ ↦ .e
 
 /-- *Amy saw everyone*, as it is pronounced. -/
-def amySawEveryone : Tree Unit Lexeme := .bin (.leaf .amy) (.bin (.leaf .saw) (.leaf .everyone))
+def amySawEveryone : Tree Unit Lexeme := .bin (.word .amy) (.bin (.word .saw) (.word .everyone))
 
 /-- The logical form of *Amy saw everyone*: the quantifier raised to the edge of the sentence. -/
-def amySawEveryoneLF : Tree Unit Lexeme := amySawEveryone.raiseOf 1 (.leaf .everyone)
+def amySawEveryoneLF : Tree Unit Lexeme := amySawEveryone.raiseOf 1 (.word .everyone)
 
 theorem derive_amySawEveryoneLF :
-    amySawEveryoneLF.derive application ind items =
-      [⟨.t, .binary (.inl .fa) (.leaf (.word .everyone))
+    amySawEveryoneLF.skeleton.map (·.derive application ind items) =
+      some [⟨.t, .binary (.inl .fa) (.leaf (.word .everyone))
         (.unary (.inr (.index 1 .t)) (.binary (.inl .ba) (.leaf (.word .amy))
           (.binary (.inl .fa) (.leaf (.word .saw)) (.leaf (.trace 1)))))⟩] := rfl
 
@@ -150,21 +153,20 @@ theorem meanings_amySawEveryone :
   rfl
 
 theorem uninterpretable_amySawEveryone :
-    amySawEveryone.Uninterpretable ((typeDriven application).withAbstraction ind)
-      (Leaf.lex items ind) :=
-  ⟨rfl, rfl⟩
+    amySawEveryone.skeleton.map (·.derive application ind items) = some [] :=
+  rfl
 
 /-- (5) *Someone saw everyone*. -/
 def someoneSawEveryone : Tree Unit Lexeme :=
-  .bin (.leaf .someone) (.bin (.leaf .saw) (.leaf .everyone))
+  .bin (.word .someone) (.bin (.word .saw) (.word .everyone))
 
 /-- The logical form of the linear scoping: the object raised, and the subject over it. -/
 def linear : Tree Unit Lexeme :=
-  (someoneSawEveryone.raiseOf 1 (.leaf .everyone)).raiseOf 2 (.leaf .someone)
+  (someoneSawEveryone.raiseOf 1 (.word .everyone)).raiseOf 2 (.word .someone)
 
 /-- The logical form of the inverse scoping: the subject raised, and the object over it. -/
 def inverse : Tree Unit Lexeme :=
-  (someoneSawEveryone.raiseOf 2 (.leaf .someone)).raiseOf 1 (.leaf .everyone)
+  (someoneSawEveryone.raiseOf 2 (.word .someone)).raiseOf 1 (.word .everyone)
 
 /-- The relative scope of the quantifiers of (5) depends on the order in which they raise: with
 *someone* raised last there is one person who saw everyone, and with *everyone* raised last
@@ -177,7 +179,7 @@ theorem meanings_linear_inverse :
   ⟨rfl, rfl⟩
 
 theorem meanings_objectRaised :
-    meanings M ind (someoneSawEveryone.raiseOf 1 (.leaf .everyone)) =
+    meanings M ind (someoneSawEveryone.raiseOf 1 (.word .everyone)) =
       [⟨.t, fun _ ↦ Det.every M.person {x | Det.some M.person {y | M.saw x y}}⟩] :=
   rfl
 
@@ -185,17 +187,21 @@ theorem meanings_objectRaised :
 Quantifier Raising, and its result has no type analysis, the object still where it cannot
 compose. -/
 theorem isLogicalForm_not_coherent :
-    IsLogicalForm ⊥ someoneSawEveryone (someoneSawEveryone.raiseOf 2 (.leaf .someone)) ∧
-      ¬ Coherent ind (someoneSawEveryone.raiseOf 2 (.leaf .someone)) :=
-  ⟨(IsLogicalForm.refl _).raiseOf rfl (passesNoIsland_bot _ _) 2, fun h ↦ h rfl⟩
+    IsLogicalForm ⊥ someoneSawEveryone (someoneSawEveryone.raiseOf 2 (.word .someone)) ∧
+      ¬ Coherent ind (someoneSawEveryone.raiseOf 2 (.word .someone)) :=
+  ⟨(IsLogicalForm.refl _).raiseOf rfl (passesNoIsland_bot _ _) 2,
+    fun ⟨_, hs, h⟩ ↦ h (by obtain rfl := Option.some.inj hs; rfl)⟩
 
 -- §3.1.3: other modes of combination can be added, and a logical form keeps its meanings
 theorem mem_interpret_withModification {Γ : ℕ → Ty Base} {t : Tree Unit Lexeme}
     {d : Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom}
     (hd : d ∈ meanings M Γ t) :
-    d ∈ t.interpret (application.sum predicateModification) (domains E).Dom Γ
-      (fun i _ ↦ i.val M) items :=
-  Tree.mem_interpret_sum Γ _ items hd
+    ∃ s ∈ t.skeleton, d ∈ s.interpret (application.sum predicateModification) (domains E).Dom Γ
+      (fun i _ ↦ i.val M) items := by
+  cases hs : t.skeleton with
+  | none => simp [meanings, hs] at hd
+  | some s =>
+    exact ⟨s, rfl, Skeleton.mem_interpret_sum Γ _ items (by simpa [meanings, hs] using hd)⟩
 
 /-! ### Lift and Flexible Montague Grammar
 
@@ -204,7 +210,7 @@ the trace of the type of a function of `A`. With it, raising derives the type sh
 Montague Grammar. -/
 
 /-- (9) applied to *Amy*: `[1 [t₁ Amy]]`. -/
-def liftedAmy : Tree Unit Lexeme := .binder 1 (.bin (.tr 1) (.leaf .amy))
+def liftedAmy : Tree Unit Lexeme := .binder 1 (.bin (.tr 1) (.word .amy))
 
 theorem meanings_liftedAmy :
     meanings M (fun _ ↦ .et) liftedAmy = [⟨.ett, fun _ P ↦ P M.amy⟩] := rfl
@@ -217,7 +223,7 @@ def argumentRaisingTypes (n : ℕ) : Ty Base := if n = 1 ∨ n = 2 then .ett els
 of raising. -/
 def argumentRaising : Tree Unit Lexeme :=
   .binder 1 (.binder 2 (.bin (.tr 1) (.binder 4 (.bin (.tr 2) (.binder 3
-    (.bin (.tr 3) (.bin (.leaf .saw) (.tr 4))))))))
+    (.bin (.tr 3) (.bin (.word .saw) (.tr 4))))))))
 
 /-- The standard interpretation of (16) is the verb of (14), *saw* with both arguments raised
 and the first to combine taking scope over the second: `λQ λP. Q(λx. P(λy. saw x y))`. Argument

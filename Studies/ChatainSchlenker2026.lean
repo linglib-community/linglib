@@ -7,7 +7,7 @@ public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Mode
-public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Basic
 public import Mathlib.Data.PFun
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Modification.Basic
@@ -416,7 +416,7 @@ The derivation of `Examples.ex_26`. -/
 
 section Composition
 
-open Interpreter PhraseStructure PhraseStructure.Tree
+open Interpreter
 
 /-- The domains of the derivation: the days `D` as the entities. -/
 abbrev domains (D : Type) : Domains := { entity := D }
@@ -445,10 +445,10 @@ def items {D : Type} : Word D ⊕ ℕ → List (Σ a, Item D a)
 variable {D W : Type}
 
 /-- The λ-abstract `[λ₁ [not [t₁ take-out]]]` that the antecedent and the elided clause share. -/
-def vp : Tree Unit (Word D) := .binder 1 (.bin (.leaf .not) (.bin (.tr 1) (.leaf .takeOut)))
+def vp : Skeleton Node (Word D ⊕ ℕ) := .binder 1 (.bin (.word .not) (.bin (.tr 1) (.word .takeOut)))
 
 /-- The clause `[d vp]`, the antecedent of (26) at Monday and its elided clause at Wednesday. -/
-def clause (d : D) : Tree Unit (Word D) := .bin (.leaf (.day d)) vp
+def clause (d : D) : Skeleton Node (Word D ⊕ ℕ) := .bin (.word (.day d)) vp
 
 variable (P : W → D →. Prop) (R : D → W → Prop) (w : W) (g : ℕ → D) (d : D)
 
@@ -463,11 +463,11 @@ noncomputable def Item.val : {a : Ty Base} → Item D a → (ℕ → D) → a.Do
 
 /-- The meanings of a tree at a world, relative to an assignment of days to indices: by
 functional application through effects, and abstraction over an index. -/
-noncomputable def meanings (t : Tree Unit (Word D)) :
+noncomputable def meanings (t : Skeleton Node (Word D ⊕ ℕ)) :
     List (Σ a : Ty Base, (ℕ → D) → a.Dom (domains D).Dom) :=
-  t.values ((effectDriven application).withAbstraction fun _ ↦ .e)
+  ((effectDriven application).withAbstraction fun _ ↦ .e).values
     (ManySorted.Language.withAbstraction.structure (Assignments.total (domains D).Dom fun _ ↦ .e))
-    (Item.val P R w) items
+    (Item.val P R w) items t
 
 open Classical in
 -- (67): the clause has one meaning, a partial truth value at each assignment.

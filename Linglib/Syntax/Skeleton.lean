@@ -20,6 +20,8 @@ the other's definitions.
 * `Interpreter.Skeleton`: a bare structure over node labels and leaves.
 * `Interpreter.Node`: the labels a constituency tree gives its nodes, a plain node, an island,
   or the index of a moved phrase.
+* `Interpreter.Skeleton.word`, `Interpreter.Skeleton.tr`, `Interpreter.Skeleton.bin`,
+  `Interpreter.Skeleton.binder`: the bare structures over words and trace indices.
 
 ## References
 
@@ -54,4 +56,52 @@ inductive Node where
   | index (n : ℕ)
   deriving DecidableEq, Repr
 
+namespace Skeleton
+
+/-! ### Structures over words and traces -/
+
+variable {L : Type w}
+
+/-- `word w` is the word `w`. -/
+@[match_pattern] abbrev word (w : L) : Skeleton Node (L ⊕ ℕ) := .leaf (.inl w)
+
+/-- `tr n` is the trace of index `n`. -/
+@[match_pattern] abbrev tr (n : ℕ) : Skeleton Node (L ⊕ ℕ) := .leaf (.inr n)
+
+/-- `bin s₁ s₂` is the plain binary node over `s₁` and `s₂`. -/
+@[match_pattern] abbrev bin (s₁ s₂ : Skeleton Node (L ⊕ ℕ)) : Skeleton Node (L ⊕ ℕ) :=
+  .binary .branch s₁ s₂
+
+/-- `binder n s` is the binder of index `n` over `s`. -/
+@[match_pattern] abbrev binder (n : ℕ) (s : Skeleton Node (L ⊕ ℕ)) : Skeleton Node (L ⊕ ℕ) :=
+  .unary (.index n) s
+
+end Skeleton
+
 end Interpreter
+
+/-! ### Bracket notation
+
+`tree%` writes a structure in brackets: `[x y]` is the binary node over `x` and `y`, `[λ n x]` the
+binder of index `n` over `x`, a bare identifier `w` the word `.w`, `⟨e⟩` the word `e`, and `(t)` the
+structure `t`, such as a trace `(.tr n)`. It expands to `.word`, `.bin` and `.binder`, so the
+expected type says whether it is a bare structure or a constituency tree without categories. -/
+
+/-- The syntax of `tree%`. -/
+declare_syntax_cat phraseTree
+
+syntax ident : phraseTree
+syntax "⟨" term "⟩" : phraseTree
+syntax "(" term ")" : phraseTree
+syntax "[" phraseTree phraseTree "]" : phraseTree
+syntax "[" "λ" num phraseTree "]" : phraseTree
+
+/-- A structure in bracket notation. -/
+syntax "tree%" phraseTree : term
+
+macro_rules
+  | `(tree% $w:ident) => `(.word (.$w:ident))
+  | `(tree% ⟨$e⟩) => `(.word $e)
+  | `(tree% ($t)) => `($t)
+  | `(tree% [$x $y]) => `(.bin (tree% $x) (tree% $y))
+  | `(tree% [λ $n $x]) => `(.binder $n (tree% $x))

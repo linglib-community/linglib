@@ -32,15 +32,28 @@ variable {C L : Type}
 
 /-- The bare structure of a tree, with the categories `island` holds of as islands: its leaves are
 words and trace indices, and it has none if a phrase has no daughter or more than two. -/
-def skeleton (island : C → Bool) : Tree C L → Option (Skeleton Node (L ⊕ ℕ))
-  | .terminal _ w => some (.leaf (.inl w))
-  | .trace n _ => some (.leaf (.inr n))
-  | .bind n _ body => (skeleton island body).map (.unary (.index n))
-  | .phrase _ _ (t :: []) => skeleton island t
+def skeleton (t : Tree C L) (island : C → Bool := fun _ ↦ false) :
+    Option (Skeleton Node (L ⊕ ℕ)) :=
+  match t with
+  | .terminal _ w => some (.word w)
+  | .trace n _ => some (.tr n)
+  | .bind n _ body => (body.skeleton island).map (.binder n)
+  | .phrase _ _ (t :: []) => t.skeleton island
   | .phrase c _ (t₁ :: t₂ :: []) => do
-    let s₁ ← skeleton island t₁
-    let s₂ ← skeleton island t₂
+    let s₁ ← t₁.skeleton island
+    let s₂ ← t₂.skeleton island
     pure (.binary (if island c then .island else .branch) s₁ s₂)
   | _ => none
+
+variable {island : C → Bool} {c : C} {k : PhraseKind} {t₁ t₂ : Tree C L}
+  {s : Skeleton Node (L ⊕ ℕ)}
+
+/-- The bare structure of a binary phrase is the binary node over those of its daughters. -/
+theorem skeleton_phrase_binary_eq_some_iff :
+    (phrase c k [t₁, t₂]).skeleton island = some s ↔
+      ∃ s₁ s₂, t₁.skeleton island = some s₁ ∧ t₂.skeleton island = some s₂ ∧
+        .binary (if island c then .island else .branch) s₁ s₂ = s := by
+  rw [skeleton]
+  cases t₁.skeleton island <;> cases t₂.skeleton island <;> simp
 
 end PhraseStructure.Tree

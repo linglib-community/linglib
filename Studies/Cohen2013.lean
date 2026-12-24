@@ -230,7 +230,7 @@ the lifted reading repairs, and a shift applies to a word, never to the phrase *
 
 section Engine
 
-open Interpreter PhraseStructure
+open Interpreter
 
 variable {E : Type} (j : E) (need : ((E → Prop) → Prop) → E → Prop) (buy : E → E → Prop)
   (newCoat : Set E)
@@ -269,28 +269,28 @@ def lexicon (B : Set (Denotation (domains E))) : Word → Set (Denotation (domai
   | .aNewCoat => {⟨Ty.ett, Quantifier.toCont (Det.some newCoat)⟩}
 
 /-- The readings of a tree by Functional Application, each word being any of its readings. -/
-def readings (B : Set (Denotation (domains E))) (t : Tree Unit Word) :
+def readings (B : Set (Denotation (domains E))) (t : Skeleton Node (Word ⊕ ℕ)) :
     Set (Denotation (domains E)) :=
-  t.readings (typeDriven application) inferInstance id fun
+  (typeDriven application).readings inferInstance id (fun
     | .inl w => lexicon j need newCoat B w
-    | .inr _ => ∅
+    | .inr _ => ∅) t
 
 /-- (23), `John [[needed [and buy]] [a new coat]]`. -/
-def neededAndBought : Tree Unit Word :=
-  .bin (.leaf .john) (.bin (.bin (.leaf .needed) (.bin (.leaf .and) (.leaf .buy)))
-    (.leaf .aNewCoat))
+def neededAndBought : Skeleton Node (Word ⊕ ℕ) :=
+  .bin (.word .john) (.bin (.bin (.word .needed) (.bin (.word .and) (.word .buy)))
+    (.word .aNewCoat))
 
 /-- (25a), `John [[needed [but [didn't buy]]] [a new coat]]`. -/
-def neededButDidntBuy : Tree Unit Word :=
-  .bin (.leaf .john) (.bin (.bin (.leaf .needed) (.bin (.leaf .but) (.bin (.leaf .didnt)
-    (.leaf .buy)))) (.leaf .aNewCoat))
+def neededButDidntBuy : Skeleton Node (Word ⊕ ℕ) :=
+  .bin (.word .john) (.bin (.bin (.word .needed) (.bin (.word .but) (.bin (.word .didnt)
+    (.word .buy)))) (.word .aNewCoat))
 
 -- (23)
 theorem readings_neededAndBought_unlifted :
     readings j need newCoat {⟨Ty.e ⇒ Ty.e ⇒ .t, fun y x ↦ buy x y⟩} neededAndBought = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun d ↦ ?_
-  simp only [readings, neededAndBought, Tree.mem_readings_typeDriven_phrase_binary,
-    Tree.readings_terminal, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
+  simp only [readings, neededAndBought, mem_readings_typeDriven_binary,
+    readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
     Coordinator.readings, Set.mem_range]
   rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ, h⟩, rfl⟩, _, rfl, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩,
     _, rfl, u₃, m₃, rfl⟩, u₄, m₄, rfl⟩
@@ -302,8 +302,8 @@ theorem readings_neededAndBought :
     readings j need newCoat (buyReadings buy) neededAndBought =
       {⟨.t, need (Quantifier.toCont (Det.some newCoat)) j ∧ shift buy (Det.some newCoat) j⟩} := by
   ext d
-  simp only [readings, neededAndBought, Tree.mem_readings_typeDriven_phrase_binary,
-    Tree.readings_terminal, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
+  simp only [readings, neededAndBought, mem_readings_typeDriven_binary,
+    readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
     Coordinator.readings, Set.mem_range, buyReadings, Set.mem_insert_iff]
   constructor
   · rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ, h⟩, rfl⟩, _, hb, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩,
@@ -323,8 +323,8 @@ theorem readings_neededButDidntBuy :
     readings j need newCoat (buyReadings buy) neededButDidntBuy =
       {⟨.t, need (Quantifier.toCont (Det.some newCoat)) j ∧ ¬ shift buy (Det.some newCoat) j⟩} := by
   ext d
-  simp only [readings, neededButDidntBuy, Tree.mem_readings_typeDriven_phrase_binary,
-    Tree.readings_terminal, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
+  simp only [readings, neededButDidntBuy, mem_readings_typeDriven_binary,
+    readings_leaf, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
     Coordinator.readings, Set.mem_range, buyReadings, Set.mem_insert_iff, negation]
   constructor
   · rintro ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨τ₂, h₂⟩, rfl⟩, _, ⟨_, ⟨⟨τ₁, h₁⟩, rfl⟩, _, hb,

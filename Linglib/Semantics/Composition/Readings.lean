@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Basic
 public import Mathlib.Data.Set.Image
 
 /-!
@@ -95,65 +95,13 @@ theorem mem_readings_binary {lex : L → Set (Σ a, W a)} {n : N} {s₁ s₂ : S
   · rintro ⟨_, ⟨e₁, h₁, rfl⟩, _, ⟨e₂, h₂, rfl⟩, m, hm, rfl⟩
     exact ⟨_, ⟨e₁, h₁, e₂, h₂, m, hm, rfl⟩, rfl⟩
 
-end Interpreter
-
-namespace PhraseStructure.Tree
-
-open ManySorted ManySorted.Language Interpreter
-
-variable {C L : Type} {T : Type} {G : Language T} {W D : T → Type}
-
-/-- The values of a tree when a word or a trace may be any of a set of items. -/
-def readings (I : Interpreter G Node) (M : G.Structure D) (ρ : ∀ {a : T}, W a → D a)
-    (lex : L ⊕ ℕ → Set (Σ a, W a)) (t : Tree C L) (island : C → Bool := fun _ ↦ false) :
-    Set (Σ a, D a) :=
-  match t.skeleton island with
-  | some s => I.readings M ρ lex s
-  | none => ∅
-
-variable (I : Interpreter G Node) (M : G.Structure D) (ρ : ∀ {a : T}, W a → D a)
-  (lex : L ⊕ ℕ → Set (Σ a, W a)) (island : C → Bool)
-
-/-- A word's readings are the values of the items it may be. -/
-@[simp] theorem readings_terminal (c : C) (w : L) :
-    (terminal c w).readings I M ρ lex island = (fun p ↦ ⟨p.1, ρ p.2⟩) '' lex (.inl w) :=
-  Interpreter.readings_leaf _ _
-
-/-- A trace's readings are the values of the items its index may be. -/
-@[simp] theorem readings_trace (n : ℕ) (c : C) :
-    (trace n c : Tree C L).readings I M ρ lex island =
-      (fun p ↦ ⟨p.1, ρ p.2⟩) '' lex (.inr n) :=
-  Interpreter.readings_leaf _ _
-
-variable {I M ρ lex island}
-
-/-- A reading of a binder is the value of a rule its index admits, at a reading of its body. -/
-theorem mem_readings_bind {n : ℕ} {c : C} {t : Tree C L} {d : Σ a, D a} :
-    d ∈ (bind n c t).readings I M ρ lex island ↔
-      ∃ d₁ ∈ t.readings I M ρ lex island, ∃ r ∈ I.unary (.index n) d₁.1,
-        d = ⟨r.1, M.funMap r.2 d₁.2⟩ := by
-  simp only [readings, skeleton]
-  cases skeleton island t <;> simp [Interpreter.mem_readings_unary]
-
-/-- A reading of a binary node is the value of a rule the node admits, at readings of its
-daughters. -/
-theorem mem_readings_phrase_binary {c : C} {k : PhraseKind} {t₁ t₂ : Tree C L} {d : Σ a, D a} :
-    d ∈ (phrase c k [t₁, t₂]).readings I M ρ lex island ↔
-      ∃ d₁ ∈ t₁.readings I M ρ lex island, ∃ d₂ ∈ t₂.readings I M ρ lex island,
-        ∃ m ∈ I.binary (if island c then .island else .branch) d₁.1 d₂.1,
-          d = ⟨m.1, M.funMap m.2 (d₁.2, d₂.2)⟩ := by
-  simp only [readings, skeleton]
-  cases skeleton island t₁ <;> cases skeleton island t₂ <;> simp [Interpreter.mem_readings_binary]
-
 /-- Under the type-driven interpreter, a reading of a binary node is the value of a rule of the
 grammar at readings of its daughters. -/
-theorem mem_readings_typeDriven_phrase_binary [G.LocallyFinite] {M : G.Structure D}
-    {ρ : ∀ {a : T}, W a → D a} {lex : L ⊕ ℕ → Set (Σ a, W a)} {island : C → Bool} {c : C}
-    {k : PhraseKind} {t₁ t₂ : Tree C L} {d : Σ a, D a} :
-    d ∈ (phrase c k [t₁, t₂]).readings (typeDriven G) M ρ lex island ↔
-      ∃ d₁ ∈ t₁.readings (typeDriven G) M ρ lex island,
-        ∃ d₂ ∈ t₂.readings (typeDriven G) M ρ lex island,
-          ∃ (u : T) (m : G.Binary d₁.1 d₂.1 u), d = ⟨u, M.funMap m (d₁.2, d₂.2)⟩ := by
-  simp [mem_readings_phrase_binary, Sigma.exists]
+theorem mem_readings_typeDriven_binary [G.LocallyFinite] {lex : L → Set (Σ a, W a)} {n : N}
+    {s₁ s₂ : Skeleton N L} :
+    d ∈ (typeDriven G).readings M ρ lex (.binary n s₁ s₂) ↔
+      ∃ d₁ ∈ (typeDriven G).readings M ρ lex s₁, ∃ d₂ ∈ (typeDriven G).readings M ρ lex s₂,
+        ∃ (u : T) (m : G.Binary d₁.1 d₂.1 u), d = ⟨u, M.funMap m (d₁.2, d₂.2)⟩ := by
+  simp [mem_readings_binary, Sigma.exists]
 
-end PhraseStructure.Tree
+end Interpreter

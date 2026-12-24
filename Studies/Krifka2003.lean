@@ -228,7 +228,7 @@ end Kind
 
 section Composition
 
-open Interpreter ManySorted PhraseStructure
+open Interpreter ManySorted
 
 /-- (51c): Existential closure combines two predicates of individuals, which application does
 not combine. -/
@@ -317,18 +317,18 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (domains E).Dom
   | _, .not => fun p ↦ ¬ p
 
 /-- The meanings of a tree whose traces have type `τ`. -/
-def meanings (τ : Ty Base) (t : Tree Unit Word) :
+def meanings (τ : Ty Base) (t : Skeleton Node (Word ⊕ ℕ)) :
     List (Σ a : Ty Base, (ℕ → τ.Dom (domains E).Dom) → a.Dom (domains E).Dom) :=
   t.interpret grammar (domains E).Dom (fun _ ↦ τ) (fun i _ ↦ i.val R V) items
 
 /-- (69) *Dogs are barking*. -/
-def dogsBark : Tree Unit Word := tree% [[dog s] barking]
+def dogsBark : Skeleton Node (Word ⊕ ℕ) := tree% [[dog s] barking]
 
 /-- *Dog is barking*. -/
-def dogBarks : Tree Unit Word := tree% [dog barking]
+def dogBarks : Skeleton Node (Word ⊕ ℕ) := tree% [dog barking]
 
 /-- A phrase moved over negation, `[X [λ₁ [not [t₁ barking]]]]`. -/
-def overNegation (X : Tree Unit Word) : Tree Unit Word :=
+def overNegation (X : Skeleton Node (Word ⊕ ℕ)) : Skeleton Node (Word ⊕ ℕ) :=
   tree% [(X) [λ 1 [not [(.tr 1) barking]]]]
 
 variable (τ : Ty Base)

@@ -198,19 +198,39 @@ def values (I : Interpreter L N) (M : L.Structure D) (ρ : ∀ {a : T}, W a → 
     (lex : Lx → List (Σ a, W a)) (s : Skeleton N Lx) : List (Σ a, D a) :=
   (I.derivs lex s).map fun ⟨a, d⟩ ↦ ⟨a, d.realize M ρ⟩
 
-/-- A value of a binary node is the value of a rule the node admits, at values of its
+section Compositional
+
+variable (I : Interpreter L N) (M : L.Structure D) (ρ : ∀ {a : T}, W a → D a)
+  (lex : Lx → List (Σ a, W a))
+
+/-- The values of a leaf are those of the items it may be. -/
+@[simp] theorem values_leaf (x : Lx) :
+    I.values M ρ lex (.leaf x) = (lex x).map fun ⟨a, w⟩ ↦ ⟨a, ρ w⟩ := by
+  simp [values, derivs, Function.comp_def]
+
+/-- The values of a unary node are those of the rules the node admits, at the values of its
+daughter. -/
+@[simp] theorem values_unary (n : N) (s : Skeleton N Lx) :
+    I.values M ρ lex (.unary n s) = (I.values M ρ lex s).flatMap fun ⟨a, x⟩ ↦
+      (I.unary n a).map fun ⟨b, r⟩ ↦ ⟨b, M.funMap r x⟩ := by
+  simp [values, derivs, List.map_flatMap, List.flatMap_map, Function.comp_def]
+
+/-- The values of a binary node are those of the rules the node admits, at the values of its
 daughters. -/
-theorem mem_values_binary {I : Interpreter L N} {M : L.Structure D}
-    {ρ : ∀ {a : T}, W a → D a} {lex : Lx → List (Σ a, W a)} {n : N} {s₁ s₂ : Skeleton N Lx}
-    {d : Σ a, D a} :
+@[simp] theorem values_binary (n : N) (s₁ s₂ : Skeleton N Lx) :
+    I.values M ρ lex (.binary n s₁ s₂) = (I.values M ρ lex s₁).flatMap fun ⟨a, x⟩ ↦
+      (I.values M ρ lex s₂).flatMap fun ⟨b, y⟩ ↦
+        (I.binary n a b).map fun ⟨u, m⟩ ↦ ⟨u, M.funMap m (x, y)⟩ := by
+  simp [values, derivs, List.map_flatMap, List.flatMap_map, Function.comp_def]
+
+variable {I M ρ lex}
+
+theorem mem_values_binary {n : N} {s₁ s₂ : Skeleton N Lx} {d : Σ a, D a} :
     d ∈ I.values M ρ lex (.binary n s₁ s₂) ↔
       ∃ d₁ ∈ I.values M ρ lex s₁, ∃ d₂ ∈ I.values M ρ lex s₂,
       ∃ m ∈ I.binary n d₁.1 d₂.1, d = ⟨m.1, M.funMap m.2 (d₁.2, d₂.2)⟩ := by
-  simp only [values, derivs, List.mem_map, List.mem_flatMap]
-  constructor
-  · rintro ⟨_, ⟨⟨a, e₁⟩, h₁, ⟨b, e₂⟩, h₂, ⟨u, m⟩, hm, rfl⟩, rfl⟩
-    exact ⟨_, ⟨⟨a, e₁⟩, h₁, rfl⟩, _, ⟨⟨b, e₂⟩, h₂, rfl⟩, ⟨u, m⟩, hm, rfl⟩
-  · rintro ⟨_, ⟨⟨a, e₁⟩, h₁, rfl⟩, _, ⟨⟨b, e₂⟩, h₂, rfl⟩, ⟨u, m⟩, hm, rfl⟩
-    exact ⟨_, ⟨⟨a, e₁⟩, h₁, ⟨b, e₂⟩, h₂, ⟨u, m⟩, hm, rfl⟩, rfl⟩
+  simp [eq_comm]
+
+end Compositional
 
 end Interpreter

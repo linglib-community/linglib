@@ -20,8 +20,7 @@ projection or an adjunction structure, which on the segment theory of [may-1985]
 [chomsky-1995] is a further segment of its host's category; only the head relation of
 `Syntax/Projection/Tree.lean` tells the two apart. A binder adjoins its index to its body, so it is
 a further segment of the body's category too. Positions, subtrees and the frontier are the rose
-tree's, and the terminals with their positions, in the order of the yield, ascend in precedence. A
-tree without categories can be written in labelled brackets, as `tree% [x [y z]]`.
+tree's, and the terminals with their positions, in the order of the yield, ascend in precedence.
 
 ## Implementation notes
 
@@ -147,8 +146,8 @@ variable {C W : Type*}
 @[match_pattern] abbrev bind (n : ℕ) (c : C) (t : Tree C W) : Tree C W :=
   RoseTree.node (.bind n c) [t]
 
-/-- `leaf w` is the word `w`, in a tree without categories. -/
-@[match_pattern] abbrev leaf (w : W) : Tree Unit W := terminal () w
+/-- `word w` is the word `w`, in a tree without categories. -/
+@[match_pattern] abbrev word (w : W) : Tree Unit W := terminal () w
 
 /-- `bin t₁ t₂` is the binary node over `t₁` and `t₂`, in a tree without categories. -/
 @[match_pattern] abbrev bin (t₁ t₂ : Tree Unit W) : Tree Unit W := node () [t₁, t₂]
@@ -158,31 +157,6 @@ variable {C W : Type*}
 
 /-- `binder n t` is the binder of index `n` over `t`, in a tree without categories. -/
 @[match_pattern] abbrev binder (n : ℕ) (t : Tree Unit W) : Tree Unit W := bind n () t
-
-/-! ### Bracket notation
-
-`tree%` writes a tree without categories in labelled-bracket style: `[x y]` is the binary node
-over `x` and `y`, `[λ n x]` the binder of index `n` over `x`, a bare identifier `w` the word `.w`,
-`⟨e⟩` the word `e`, and `(t)` the tree `t`, such as a trace `(.tr n)`. -/
-
-/-- The syntax of `tree%`. -/
-declare_syntax_cat phraseTree
-
-syntax ident : phraseTree
-syntax "⟨" term "⟩" : phraseTree
-syntax "(" term ")" : phraseTree
-syntax "[" phraseTree phraseTree "]" : phraseTree
-syntax "[" "λ" num phraseTree "]" : phraseTree
-
-/-- A tree without categories in labelled-bracket notation. -/
-syntax "tree%" phraseTree : term
-
-macro_rules
-  | `(tree% $w:ident) => `(PhraseStructure.Tree.leaf (.$w:ident))
-  | `(tree% ⟨$e⟩) => `(PhraseStructure.Tree.leaf $e)
-  | `(tree% ($t)) => `($t)
-  | `(tree% [$x $y]) => `(PhraseStructure.Tree.bin (tree% $x) (tree% $y))
-  | `(tree% [λ $n $x]) => `(PhraseStructure.Tree.binder $n (tree% $x))
 
 /-! ### Labelled-bracket notation
 

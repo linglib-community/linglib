@@ -125,7 +125,7 @@ example :
 
 section Composition
 
-open Interpreter PhraseStructure ManySorted
+open Interpreter ManySorted
 
 /-- The words of the trees, by semantic type at a world. -/
 inductive Item : Ty Base → Type
@@ -170,26 +170,26 @@ def Item.val : {b : Ty Base} → Item b → b.Dom (Dom E V W)
   | _, .closure => fun P ↦ ∃ x, P x
 
 /-- The leaf of a word. -/
-def leaf {b : Ty Base} (i : Item b) : Tree Unit (Σ b, Item b) := .leaf ⟨b, i⟩
+def leaf {b : Ty Base} (i : Item b) : Skeleton Node ((Σ b, Item b) ⊕ ℕ) := .word ⟨b, i⟩
 
 /-- The clause: the complementizer and its sister. -/
-def cp : Tree Unit (Σ b, Item b) := .bin (leaf .that) (leaf .clause)
+def cp : Skeleton Node ((Σ b, Item b) ⊕ ℕ) := .bin (leaf .that) (leaf .clause)
 
 /-- (21): a content noun with a clause. -/
-def nounThat : Tree Unit (Σ b, Item b) := .bin (leaf .noun) cp
+def nounThat : Skeleton Node ((Σ b, Item b) ⊕ ℕ) := .bin (leaf .noun) cp
 
 /-- The verb phrase with the clause as the sister of the verb. -/
-def inSitu : Tree Unit (Σ b, Item b) :=
+def inSitu : Skeleton Node ((Σ b, Item b) ⊕ ℕ) :=
   .bin (leaf .subject) (.bin (leaf .holder) (.bin (leaf .verb) cp))
 
 /-- (89): the clause above the abstract over its trace `1`, under existential closure, with the
 eventuality argument of the verb phrase saturated by the variable `2` and abstracted over. -/
-def moved : Tree Unit (Σ b, Item b) :=
+def moved : Skeleton Node ((Σ b, Item b) ⊕ ℕ) :=
   .binder 2 (.bin (leaf .closure) (.bin cp (.binder 1
     (.bin (.bin (leaf .subject) (.bin (leaf .holder) (.bin (leaf .verb) (.tr 1)))) (.tr 2)))))
 
 /-- The meanings of a tree at the world `w`, relative to an assignment. -/
-def meanings (t : Tree Unit (Σ b, Item b)) :
+def meanings (t : Skeleton Node ((Σ b, Item b) ⊕ ℕ)) :
     List (Σ b : Ty Base, (∀ n, (indexTy n).Dom (Dom E V W)) → b.Dom (Dom E V W)) :=
   t.interpret grammar (Dom E V W) indexTy (fun i _ ↦ Item.val cont holder verb noun a p w i)
     fun x ↦ [x]
