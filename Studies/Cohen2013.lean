@@ -269,19 +269,19 @@ def lexicon (B : Set (Denotation (domains E))) : Word → Set (Denotation (domai
   | .aNewCoat => {⟨Ty.ett, Quantifier.toCont (Det.some newCoat)⟩}
 
 /-- The readings of a tree by Functional Application, each word being any of its readings. -/
-def readings (B : Set (Denotation (domains E))) (t : Skeleton Node (Word ⊕ ℕ)) :
+def readings (B : Set (Denotation (domains E))) (t : ConstituentStructure Node (Word ⊕ ℕ)) :
     Set (Denotation (domains E)) :=
   (typeDriven application).readings inferInstance id (fun
     | .inl w => lexicon j need newCoat B w
     | .inr _ => ∅) t
 
 /-- (23), `John [[needed [and buy]] [a new coat]]`. -/
-def neededAndBought : Skeleton Node (Word ⊕ ℕ) :=
+def neededAndBought : ConstituentStructure Node (Word ⊕ ℕ) :=
   .bin (.word .john) (.bin (.bin (.word .needed) (.bin (.word .and) (.word .buy)))
     (.word .aNewCoat))
 
 /-- (25a), `John [[needed [but [didn't buy]]] [a new coat]]`. -/
-def neededButDidntBuy : Skeleton Node (Word ⊕ ℕ) :=
+def neededButDidntBuy : ConstituentStructure Node (Word ⊕ ℕ) :=
   .bin (.word .john) (.bin (.bin (.word .needed) (.bin (.word .but) (.bin (.word .didnt)
     (.word .buy)))) (.word .aNewCoat))
 

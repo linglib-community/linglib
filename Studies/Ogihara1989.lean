@@ -14,7 +14,7 @@ public import Linglib.Semantics.Tense.Embedding
 public import Linglib.Semantics.Tense.Reichenbach
 public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Syntax.Tree.Cat
-public import Linglib.Syntax.Tree.Skeleton
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Studies.Partee1973
 
 /-!
@@ -607,7 +607,7 @@ abbrev rules : Interpreter ((application.sum fragment).withAbstraction fun _ ↦
 /-- The translations of an LF, relative to an assignment: a word has its translation, and a trace
 is the quantifier of the individual of its index. -/
 def meanings (t : LF) : List (Σ a : Ty Base, (ℕ → E) → a.Dom (domains E W T).Dom) :=
-  match t.skeleton with
+  match t.toConstituentStructure? with
   | some s => rules.values
       (ManySorted.Language.withAbstraction.structure
         (Assignments.total (domains E W T).Dom fun _ ↦ Ty.e))
@@ -631,10 +631,10 @@ def Stable (c : Pred) : Prop := ∀ x i t, M.pred c x i ↔ M.pred c x ⟨i.worl
 
 variable {M}
 
-attribute [local simp] Holds meanings Tree.skeleton clause np untensed intrans complement aNoun
-  relClause tvTrace vpAdjoined raised report saidIll sawWide sawNarrow metWide metNarrow saidFish
-  claimNP claimClause lex Interpreter.withAbstraction typeDriven Assignments.total past_eq fut_eq now_eq
-  Application.rules Rule.rules
+attribute [local simp] Holds meanings Tree.toConstituentStructure? clause np untensed intrans
+  complement aNoun relClause tvTrace vpAdjoined raised report saidIll sawWide sawNarrow metWide
+  metNarrow saidFish claimNP claimClause lex Interpreter.withAbstraction typeDriven
+  Assignments.total past_eq fut_eq now_eq Application.rules Rule.rules
 
 /-! ### Complement clauses -/
 
@@ -982,8 +982,8 @@ theorem would_can_follow_speech {a b c : T} (hab : a < b) (hbc : b < c) :
         ⟨(), M.speech⟩ :=
       Model.past_iff.2 ⟨.pure a, hab, le_sup_left, rfl,
         Model.fut_iff.2 ⟨.pure c, hab.trans hbc, le_sup_right, rfl⟩⟩
-    simpa [Model.Holds, Model.meanings, Tree.skeleton, report, clause, np, untensed, intrans,
-      complement, Model.lex, Interpreter.withAbstraction, typeDriven, Assignments.total,
+    simpa [Model.Holds, Model.meanings, Tree.toConstituentStructure?, report, clause, np, untensed,
+      intrans, complement, Model.lex, Interpreter.withAbstraction, typeDriven, Assignments.total,
       Application.rules, Rule.rules, Model.past_eq, Model.fut_eq, Model.now_eq] using hs
   · rintro ⟨_, t⟩ _ h
     obtain rfl : t = .pure c := h

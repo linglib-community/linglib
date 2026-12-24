@@ -172,12 +172,12 @@ def lexicon : QWord → Set (Σ a : Ty Base, a.Dom (domains E).Dom)
   | .scalar => Set.range fun d : Designation ↦ ⟨Ty.e ⇒ .t, fun x ↦ d.threshold ≤ p x⟩
 
 /-- The quantifier raised over the scalar predicate, `[Q [λ₁ [t₁ scalar]]]`. -/
-def raised : Skeleton Node (QWord ⊕ ℕ) :=
+def raised : ConstituentStructure Node (QWord ⊕ ℕ) :=
   .bin (.word .quant) (.binder 1 (.bin (.tr 1) (.word .scalar)))
 
 /-- The parses of a sentence: its truth values, by Functional Application and abstraction, when
 each occurrence of a word is resolved to one of its readings. -/
-def parses (g : ℕ → E) (t : Skeleton Node (QWord ⊕ ℕ)) : Set Prop :=
+def parses (g : ℕ → E) (t : ConstituentStructure Node (QWord ⊕ ℕ)) : Set Prop :=
   {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
     t.interpretations application (domains E).Dom (fun _ ↦ Ty.e) (fun x _ ↦ x) (lexicon Q p) ∧
       f g = b}
@@ -185,8 +185,9 @@ def parses (g : ℕ → E) (t : Skeleton Node (QWord ⊕ ℕ)) : Set Prop :=
 theorem parses_raised (g : ℕ → E) :
     parses Q p g raised = Set.range fun d : Designation ↦ Q fun x ↦ d.threshold ≤ p x := by
   ext b
-  simp only [parses, raised, Skeleton.mem_interpretations_bin,
-    Skeleton.mem_interpretations_binder, Skeleton.interpretations_word, Skeleton.interpretations_tr,
+  simp only [parses, raised, ConstituentStructure.mem_interpretations_bin,
+    ConstituentStructure.mem_interpretations_binder, ConstituentStructure.interpretations_word,
+    ConstituentStructure.interpretations_tr,
     lexicon, Set.mem_ofPred_eq, Set.mem_range, Set.mem_image, Set.mem_singleton_iff,
     exists_exists_eq_and, exists_eq_left]
   constructor

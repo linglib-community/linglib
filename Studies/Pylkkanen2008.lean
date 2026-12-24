@@ -282,7 +282,7 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
 def meanings (t : PlanarSyntacticObject LexicalItem.Token) :
     List (Denotation { entity := Entity, eventuality := V }) :=
   rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
-    inferInstance (Word.val M) words t.skeleton
+    inferInstance (Word.val M) words t.toConstituentStructure
 
 /-- (3): the Chaga benefactive means the event of eating the food of which he is the agent and
 his wife the beneficiary, by Functional Application of *eat* to *food*, Event Identification of

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Tree.QuantifierRaising
-public import Linglib.Syntax.Tree.Skeleton
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Extension
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Quantifier.Basic
@@ -124,14 +124,14 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (domains E).Dom
 and Predicate Abstraction. -/
 def meanings (Γ : ℕ → Ty Base) (t : Tree Unit Lexeme) :
     List (Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom) :=
-  match t.skeleton with
+  match t.toConstituentStructure? with
   | some s => s.interpret application (domains E).Dom Γ (fun i _ ↦ i.val M) items
   | none => []
 
 /-- A logical form is coherent when it has a type analysis: each node is an instance of Function
 Application or Predicate Abstraction. -/
 def Coherent (Γ : ℕ → Ty Base) (t : Tree Unit Lexeme) : Prop :=
-  ∃ s ∈ t.skeleton, s.derive application Γ items ≠ []
+  ∃ s ∈ t.toConstituentStructure?, s.derive application Γ items ≠ []
 
 /-- Traces of individuals. -/
 abbrev ind : ℕ → Ty Base := fun _ ↦ .e
@@ -143,7 +143,7 @@ def amySawEveryone : Tree Unit Lexeme := .bin (.word .amy) (.bin (.word .saw) (.
 def amySawEveryoneLF : Tree Unit Lexeme := amySawEveryone.raiseOf 1 (.word .everyone)
 
 theorem derive_amySawEveryoneLF :
-    amySawEveryoneLF.skeleton.map (·.derive application ind items) =
+    amySawEveryoneLF.toConstituentStructure?.map (·.derive application ind items) =
       some [⟨.t, .binary (.inl .fa) (.leaf (.word .everyone))
         (.unary (.inr (.index 1 .t)) (.binary (.inl .ba) (.leaf (.word .amy))
           (.binary (.inl .fa) (.leaf (.word .saw)) (.leaf (.trace 1)))))⟩] := rfl
@@ -153,7 +153,7 @@ theorem meanings_amySawEveryone :
   rfl
 
 theorem uninterpretable_amySawEveryone :
-    amySawEveryone.skeleton.map (·.derive application ind items) = some [] :=
+    amySawEveryone.toConstituentStructure?.map (·.derive application ind items) = some [] :=
   rfl
 
 /-- (5) *Someone saw everyone*. -/
@@ -196,12 +196,14 @@ theorem isLogicalForm_not_coherent :
 theorem mem_interpret_withModification {Γ : ℕ → Ty Base} {t : Tree Unit Lexeme}
     {d : Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom}
     (hd : d ∈ meanings M Γ t) :
-    ∃ s ∈ t.skeleton, d ∈ s.interpret (application.sum predicateModification) (domains E).Dom Γ
-      (fun i _ ↦ i.val M) items := by
-  cases hs : t.skeleton with
+    ∃ s ∈ t.toConstituentStructure?,
+      d ∈ s.interpret (application.sum predicateModification) (domains E).Dom Γ
+        (fun i _ ↦ i.val M) items := by
+  cases hs : t.toConstituentStructure? with
   | none => simp [meanings, hs] at hd
   | some s =>
-    exact ⟨s, rfl, Skeleton.mem_interpret_sum Γ _ items (by simpa [meanings, hs] using hd)⟩
+    exact ⟨s, rfl, ConstituentStructure.mem_interpret_sum Γ _ items
+      (by simpa [meanings, hs] using hd)⟩
 
 /-! ### Lift and Flexible Montague Grammar
 

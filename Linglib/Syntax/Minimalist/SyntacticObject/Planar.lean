@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.FreeMonoid.FreeSemigroup
 public import Linglib.Core.Data.RoseTree.Get
 public import Linglib.Syntax.Minimalist.SyntacticObject.Term
-public import Linglib.Syntax.Skeleton
+public import Linglib.Syntax.ConstituentStructure
 public import Linglib.Syntax.Tree.Basic
 
 /-!
@@ -19,8 +19,8 @@ Marcolli, Chomsky and Berwick define the planar syntactic objects as the free no
 magma on the same leaves, and here `PlanarSyntacticObject α` is the free magma on `α`. Four maps
 go out of it. Forgetting the order is a homomorphism onto the syntactic objects, the yield is a
 homomorphism to nonempty strings that takes Merge to concatenation, the constituency tree has the
-items as its terminals and an unlabelled binary node for each Merge, and the bare structure, which
-interpretation reads, has the items as its words and a plain binary node for each Merge.
+items as its terminals and an unlabelled binary node for each Merge, and the constituent structure,
+which interpretation reads, has the items as its words and a plain binary node for each Merge.
 
 Where there is an item, no homomorphism goes back from syntactic objects to planar ones. A
 linearization, which chooses a planar form of each syntactic object, can make the string of a Merge
@@ -33,7 +33,8 @@ the concatenation of the strings of its daughters only where there is at most on
 * `Minimalist.PlanarSyntacticObject.yield`: the items of a planar object, in order.
 * `Minimalist.PlanarSyntacticObject.toTree`: the constituency tree of a planar object.
 * `Minimalist.PlanarSyntacticObject.subAt?`: the planar object at an address.
-* `Minimalist.PlanarSyntacticObject.skeleton`: the bare structure that interpretation reads.
+* `Minimalist.PlanarSyntacticObject.toConstituentStructure`: the constituent structure that
+  interpretation reads.
 
 ## Main results
 
@@ -229,12 +230,13 @@ theorem getElem?_toTree (p : PlanarSyntacticObject α) (q : GornAddress) :
     · exact (ihr q).trans rfl
     · rfl
 
-/-! ### The bare structure -/
+/-! ### The constituent structure -/
 
-/-- The bare structure of a planar object: an item is a word and a Merge a plain binary node. -/
-def skeleton : PlanarSyntacticObject α → Interpreter.Skeleton Interpreter.Node (α ⊕ ℕ)
+/-- The constituent structure of a planar object: an item is a word and a Merge a plain binary
+node. -/
+def toConstituentStructure : PlanarSyntacticObject α → ConstituentStructure Interpreter.Node (α ⊕ ℕ)
   | .of a => .word a
-  | .mul l r => .bin (skeleton l) (skeleton r)
+  | .mul l r => .bin (toConstituentStructure l) (toConstituentStructure r)
 
 end PlanarSyntacticObject
 

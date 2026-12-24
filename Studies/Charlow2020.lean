@@ -637,12 +637,12 @@ def lexicon : Word → Set (Σ a : Ty Base, a.Dom (domains E).Dom)
   | .aPhonologist => (fun y ↦ ⟨Ty.e, y⟩) '' phon
 
 /-- (77), `Nobody [λ₀ t₀ met a phonologist]`. -/
-def nobodyMet : Skeleton Node (Word ⊕ ℕ) :=
+def nobodyMet : ConstituentStructure Node (Word ⊕ ℕ) :=
   .bin (.word .nobody) (.binder 0 (.bin (.tr 0) (.bin (.word .met) (.word .aPhonologist))))
 
 /-- The alternatives of a tree under (80) and (81): its truth values, by Functional Application
 and abstraction, when each word is one of its alternatives at every assignment. -/
-def alternatives (g : ℕ → E) (t : Skeleton Node (Word ⊕ ℕ)) : Set Prop :=
+def alternatives (g : ℕ → E) (t : ConstituentStructure Node (Word ⊕ ℕ)) : Set Prop :=
   {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
     t.interpretations application (domains E).Dom (fun _ ↦ Ty.e) (fun x _ ↦ x)
       (lexicon human phon met) ∧ f g = b}
@@ -650,8 +650,9 @@ def alternatives (g : ℕ → E) (t : Skeleton Node (Word ⊕ ℕ)) : Set Prop :
 theorem alternatives_nobodyMet (g : ℕ → E) :
     alternatives human phon met g nobodyMet = (fun y ↦ ¬ ∃ x ∈ human, met y x) '' phon := by
   ext b
-  simp only [alternatives, nobodyMet, Skeleton.mem_interpretations_bin,
-    Skeleton.mem_interpretations_binder, Skeleton.interpretations_word, Skeleton.interpretations_tr,
+  simp only [alternatives, nobodyMet, ConstituentStructure.mem_interpretations_bin,
+    ConstituentStructure.mem_interpretations_binder, ConstituentStructure.interpretations_word,
+    ConstituentStructure.interpretations_tr,
     lexicon, Set.mem_ofPred_eq, Set.mem_image, Set.mem_singleton_iff, exists_exists_and_eq_and,
     exists_eq_left]
   constructor

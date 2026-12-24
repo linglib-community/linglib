@@ -445,10 +445,11 @@ def items {D : Type} : Word D ⊕ ℕ → List (Σ a, Item D a)
 variable {D W : Type}
 
 /-- The λ-abstract `[λ₁ [not [t₁ take-out]]]` that the antecedent and the elided clause share. -/
-def vp : Skeleton Node (Word D ⊕ ℕ) := .binder 1 (.bin (.word .not) (.bin (.tr 1) (.word .takeOut)))
+def vp : ConstituentStructure Node (Word D ⊕ ℕ) :=
+  .binder 1 (.bin (.word .not) (.bin (.tr 1) (.word .takeOut)))
 
 /-- The clause `[d vp]`, the antecedent of (26) at Monday and its elided clause at Wednesday. -/
-def clause (d : D) : Skeleton Node (Word D ⊕ ℕ) := .bin (.word (.day d)) vp
+def clause (d : D) : ConstituentStructure Node (Word D ⊕ ℕ) := .bin (.word (.day d)) vp
 
 variable (P : W → D →. Prop) (R : D → W → Prop) (w : W) (g : ℕ → D) (d : D)
 
@@ -463,7 +464,7 @@ noncomputable def Item.val : {a : Ty Base} → Item D a → (ℕ → D) → a.Do
 
 /-- The meanings of a tree at a world, relative to an assignment of days to indices: by
 functional application through effects, and abstraction over an index. -/
-noncomputable def meanings (t : Skeleton Node (Word D ⊕ ℕ)) :
+noncomputable def meanings (t : ConstituentStructure Node (Word D ⊕ ℕ)) :
     List (Σ a : Ty Base, (ℕ → D) → a.Dom (domains D).Dom) :=
   ((effectDriven application).withAbstraction fun _ ↦ .e).values
     (ManySorted.Language.withAbstraction.structure (Assignments.total (domains D).Dom fun _ ↦ .e))

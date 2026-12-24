@@ -9,7 +9,7 @@ public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.CallByValue
 public import Linglib.Semantics.Composition.Basic
-public import Linglib.Syntax.Tree.Skeleton
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.LiftRel
 public import Mathlib.Data.PFun
 public import Linglib.Semantics.Plurality.Number
@@ -303,7 +303,7 @@ noncomputable def Item.val (B : Finset α) : {a : Ty Base} → Item a → a.Dom 
 function applies to its sister where both are defined. -/
 noncomputable def meanings (B : Finset α) (t : Tree Cat Morpheme) :
     List (Σ a : Ty Base, a.Dom (domains α).Dom) :=
-  match t.skeleton with
+  match t.toConstituentStructure? with
   | some s => (partialValued application).values
       (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B) items s
   | none => []
@@ -536,7 +536,7 @@ private theorem liftRel_val (B : Finset α) : ∀ {a : Ty Base} (i : Item a),
 private theorem mem_defined_of_map {B : Finset α} {t : Tree Cat Morpheme}
     (h : B.map σ.toEmbedding ∈ defined t) : B ∈ defined t := by
   simp only [defined, meanings, Set.mem_ofPred_eq] at h ⊢
-  cases hs : t.skeleton with
+  cases hs : t.toConstituentStructure? with
   | none => simp [hs] at h
   | some s =>
     simp only [hs, Interpreter.values, List.mem_map] at h ⊢
@@ -691,10 +691,10 @@ theorem good_of_licensed (hB : 2 ≤ B.card) {t : Tree Cat Morpheme}
       have ih₁ := ih t₁ (by simp) (ht.of_mem (by simp))
       have ih₂ := ih t₂ (by simp) (ht.of_mem (by simp))
       simp only [meanings] at hd ih₁ ih₂
-      cases hs : Tree.skeleton (phrase c k [t₁, t₂]) with
+      cases hs : Tree.toConstituentStructure? (phrase c k [t₁, t₂]) with
       | none => simp [hs] at hd
       | some s =>
-        obtain ⟨s₁, s₂, h₁, h₂, rfl⟩ := skeleton_phrase_binary_eq_some_iff.1 hs
+        obtain ⟨s₁, s₂, h₁, h₂, rfl⟩ := toConstituentStructure?_phrase_binary_eq_some_iff.1 hs
         rw [hs] at hd
         rw [h₁] at ih₁
         rw [h₂] at ih₂
@@ -706,7 +706,7 @@ theorem good_of_licensed (hB : 2 ≤ B.card) {t : Tree Cat Morpheme}
   | bind n c t _ => exact absurd ht.rel_root id
   | junk l cs hl _ =>
     intro d hd
-    have hs : Tree.skeleton (RoseTree.node l cs) = none := by
+    have hs : Tree.toConstituentStructure? (RoseTree.node l cs) = none := by
       cases l with
       | terminal c w =>
         cases cs with
@@ -723,7 +723,7 @@ theorem defined_eq_empty_or_subset {ψ : Tree Cat Morpheme}
     defined (α := α) ψ = ∅ ∨ {B : Finset α | 2 ≤ B.card} ⊆ defined ψ := by
   have hlen (B B' : Finset α) : (meanings B ψ).length = (meanings B' ψ).length := by
     simp only [meanings]
-    cases ψ.skeleton <;> simp [Interpreter.values]
+    cases ψ.toConstituentStructure? <;> simp [Interpreter.values]
   by_cases hu : meanings (∅ : Finset α) ψ = []
   · refine .inl (Set.eq_empty_of_forall_notMem fun B ⟨d, hd, _⟩ ↦ ?_)
     have := hlen B ∅

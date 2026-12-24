@@ -5,28 +5,28 @@ public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Composition.Rules
 
 /-!
-# Type-driven interpretation of a bare structure
+# Type-driven interpretation of a constituent structure
 
 Heim and Kratzer's interpretation of a logical form, for any language of rules: at each node the
 rules that apply to the types of its daughters, abstraction over its index at a binder, and at a
 trace the value the assignment gives its index. A lexicon says what typed items each word may be,
 and the meanings of a structure are functions of an assignment. The meanings of a node come from
 those of its daughters, and a binder's are the functions of the value its index is given. A
-syntactic theory interprets its objects through their bare structures.
+syntactic theory interprets its objects through their constituent structures.
 
 ## Main definitions
 
-* `Interpreter.Skeleton.derive`: the derivations of a structure over a language of rules with
+* `ConstituentStructure.derive`: the derivations of a structure over a language of rules with
   abstraction, its traces variables.
-* `Interpreter.Skeleton.interpret`: their values, relative to an assignment.
-* `Interpreter.Skeleton.interpretations`: the meanings of a structure when a word may be any of a
+* `ConstituentStructure.interpret`: their values, relative to an assignment.
+* `ConstituentStructure.interpretations`: the meanings of a structure when a word may be any of a
   set of items.
 
 ## Main results
 
-* `Interpreter.Skeleton.interpret_binder`: a binder's meanings are the functions of the value its
+* `ConstituentStructure.interpret_binder`: a binder's meanings are the functions of the value its
   index is given.
-* `Interpreter.Skeleton.interpret_bin`: a binary node's meanings are those of the rules that apply
+* `ConstituentStructure.interpret_bin`: a binary node's meanings are those of the rules that apply
   to its daughters.
 
 ## References
@@ -72,15 +72,17 @@ def Leaf.lexSet {Lx : Type} (lex : Lx → Set (Σ a, W a)) (Γ : ℕ → Ty B) :
   | .inl w => (fun p ↦ ⟨p.1, .word p.2⟩) '' lex w
   | .inr n => {⟨Γ n, .trace n⟩}
 
-namespace Skeleton
+end Interpreter
 
-variable {Lx : Type}
+namespace ConstituentStructure
+
+variable {B Lx : Type} {W : Ty B → Type} {D : B → Type}
 
 /-- The derivations of a structure over a language of rules with abstraction over indices typed by
 `Γ`: at each node the rules that apply to the types of its daughters, and at a binder abstraction
 over its index. -/
 def derive (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] (Γ : ℕ → Ty B)
-    (lex : Lx → List (Σ a, W a)) (s : Skeleton Node (Lx ⊕ ℕ)) :
+    (lex : Lx → List (Σ a, W a)) (s : ConstituentStructure Node (Lx ⊕ ℕ)) :
     List (Σ a, (L.withAbstraction Γ).Deriv (Leaf W Γ) a) :=
   ((typeDriven L).withAbstraction Γ).derivs (Leaf.lex lex Γ) s
 
@@ -90,7 +92,7 @@ derivations, an item's value being what `ρ` gives it. -/
 def interpret (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
     [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
-    (s : Skeleton Node (Lx ⊕ ℕ)) : List (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
+    (s : ConstituentStructure Node (Lx ⊕ ℕ)) : List (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).values
     (Language.withAbstraction.structure (Assignments.total D Γ)) (Leaf.val ρ) (Leaf.lex lex Γ) s
 
@@ -99,7 +101,7 @@ derivations over a language of rules with abstraction, relative to an assignment
 def interpretations (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
     [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → Set (Σ a, W a))
-    (s : Skeleton Node (Lx ⊕ ℕ)) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
+    (s : ConstituentStructure Node (Lx ⊕ ℕ)) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
   ((typeDriven L).withAbstraction Γ).readings
     (Language.withAbstraction.structure (Assignments.total D Γ)) (Leaf.val ρ) (Leaf.lexSet lex Γ) s
 
@@ -121,7 +123,7 @@ variable (lex : Lx → List (Σ a, W a))
   simp [interpret, Leaf.lex, Leaf.val]
 
 /-- A binder's meanings are the functions of the value its index is given. -/
-@[simp] theorem interpret_binder (n : ℕ) (s : Skeleton Node (Lx ⊕ ℕ)) :
+@[simp] theorem interpret_binder (n : ℕ) (s : ConstituentStructure Node (Lx ⊕ ℕ)) :
     (binder n s).interpret L D Γ ρ lex = (s.interpret L D Γ ρ lex).map fun ⟨a, x⟩ ↦
       ⟨Γ n ⇒ a, fun g v ↦ x (Function.update g n v)⟩ := by
   simp [interpret, Interpreter.withAbstraction, typeDriven, Language.withAbstraction.structure,
@@ -129,7 +131,7 @@ variable (lex : Lx → List (Σ a, W a))
 
 /-- The meanings of a binary node are those of the rules that apply to the types of its
 daughters, at the meanings of its daughters. -/
-@[simp] theorem interpret_bin (s₁ s₂ : Skeleton Node (Lx ⊕ ℕ)) :
+@[simp] theorem interpret_bin (s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)) :
     (bin s₁ s₂).interpret L D Γ ρ lex = (s₁.interpret L D Γ ρ lex).flatMap fun ⟨a, x⟩ ↦
       (s₂.interpret L D Γ ρ lex).flatMap fun ⟨b, y⟩ ↦
         (Language.LocallyFinite.binaryRules (L := L) a b).map fun ⟨u, f⟩ ↦
@@ -158,7 +160,7 @@ variable (lex : Lx → Set (Σ a, W a))
 variable {L Γ ρ lex} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
 
 /-- A binder's meanings are the functions of the value its index is given. -/
-theorem mem_interpretations_binder {n : ℕ} {s : Skeleton Node (Lx ⊕ ℕ)} :
+theorem mem_interpretations_binder {n : ℕ} {s : ConstituentStructure Node (Lx ⊕ ℕ)} :
     d ∈ (binder n s).interpretations L D Γ ρ lex ↔ ∃ d₁ ∈ s.interpretations L D Γ ρ lex,
       d = ⟨Γ n ⇒ d₁.1, fun g v ↦ d₁.2 (Function.update g n v)⟩ := by
   simp [interpretations, mem_readings_unary, Interpreter.withAbstraction, typeDriven,
@@ -166,7 +168,7 @@ theorem mem_interpretations_binder {n : ℕ} {s : Skeleton Node (Lx ⊕ ℕ)} :
 
 /-- The meanings of a binary node are those of the rules of the language, at the meanings of its
 daughters. -/
-theorem mem_interpretations_bin {s₁ s₂ : Skeleton Node (Lx ⊕ ℕ)} :
+theorem mem_interpretations_bin {s₁ s₂ : ConstituentStructure Node (Lx ⊕ ℕ)} :
     d ∈ (bin s₁ s₂).interpretations L D Γ ρ lex ↔
       ∃ d₁ ∈ s₁.interpretations L D Γ ρ lex, ∃ d₂ ∈ s₂.interpretations L D Γ ρ lex,
         ∃ (u : Ty B) (f : L.Binary d₁.1 d₂.1 u),
@@ -181,6 +183,4 @@ theorem mem_interpretations_bin {s₁ s₂ : Skeleton Node (Lx ⊕ ℕ)} :
 
 end Sets
 
-end Skeleton
-
-end Interpreter
+end ConstituentStructure

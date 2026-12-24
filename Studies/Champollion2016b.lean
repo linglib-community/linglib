@@ -9,7 +9,7 @@ public import Linglib.Semantics.Quantifier.Individual
 public import Linglib.Semantics.Quantifier.Witness
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Linglib.Semantics.Composition.Basic
-public import Linglib.Syntax.Tree.Skeleton
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Coordination.Conjoinable
 public import Linglib.Semantics.Composition.PredicateAbstraction
@@ -328,13 +328,13 @@ abbrev rules : Interpreter ((application.sum predicateModification).withAbstract
 denotes a truth value that is true. -/
 def Holds (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (domains E).Dom)
     (t : Tree Unit Word) : Prop :=
-  ∃ s ∈ t.skeleton, ∃ p, rules.values
+  ∃ s ∈ t.toConstituentStructure?, ∃ p, rules.values
     (ManySorted.Language.withAbstraction.structure (Assignments.total (domains E).Dom indexTy))
     (W := fun a ↦ (∀ n, (indexTy n).Dom (domains E).Dom) → a.Dom (domains E).Dom) id (fun
       | .inl w => (lex N N' V R S w).toList.map fun d ↦ ⟨d.1, fun _ ↦ d.2⟩
       | .inr n => [⟨indexTy n, fun g ↦ g n⟩]) s = [⟨.t, p⟩] ∧ p g
 
-attribute [local simp] Holds Tree.skeleton lex indexTy Ty.Conjoinable
+attribute [local simp] Holds Tree.toConstituentStructure? lex indexTy Ty.Conjoinable
   Coordinator.reading_of_conjunctive Coordinator.reading_of_disjunctive and_ or_
   Interpreter.withAbstraction typeDriven ManySorted.Language.LocallyFinite.unaryRules
   ManySorted.Language.LocallyFinite.binaryRules Assignments.total
