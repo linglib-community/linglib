@@ -195,16 +195,8 @@ theorem deployWithConcern_quantifier_eq_true_iff (s : Sentence) (A : Fin childre
 
 theorem universalEntailment_quantifier (s : Sentence) :
     UniversalEntailment Set.univ (deployQuantifier s.quantifier) := by
-  rw [Trivalent.universalEntailment_deployQuantifier_iff]
-  rintro B a - ha ⟨h₁, h₂⟩
-  cases s <;> simp only [Sentence.quantifier, Sentence.tree, NumberTree.toDet_apply,
-    NumberTree.all, NumberTree.no, NumberTree.cardinal_apply, Set.mem_singleton_iff,
-    Set.univ_inter] at h₁ h₂
-  · rw [Set.ncard_eq_zero, Set.sdiff_eq_empty] at h₁
-    exact ha (h₁ trivial)
-  · rw [Set.ncard_eq_zero] at h₂
-    exact (Set.insert_nonempty a B).ne_empty h₂
-  all_goals rw [Set.ncard_insert_of_notMem ha] at h₂; omega
+  refine (Trivalent.universalEntailment_deployQuantifier_toDet_iff Set.finite_univ _).2 ?_
+  cases s <;> simp [Sentence.tree, NumberTree.all, NumberTree.no, NumberTree.cardinal]
 
 -- Note 2: Strong Kleene, George's deployment, groups with universal projection here.
 theorem deployQuantifier_eq_true_iff_universalProjection (s : Sentence)
