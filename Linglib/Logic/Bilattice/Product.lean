@@ -179,6 +179,8 @@ instance [Lattice L] [Lattice R] : Lattice (Know (L ⊙ R)) :=
   inferInstanceAs (Lattice (L × R))
 instance [DistribLattice L] [DistribLattice R] : DistribLattice (Know (L ⊙ R)) :=
   inferInstanceAs (DistribLattice (L × R))
+instance [Preorder L] [Preorder R] [OrderBot L] [OrderBot R] : OrderBot (Know (L ⊙ R)) :=
+  inferInstanceAs (OrderBot (L × R))
 instance [Preorder L] [Preorder R] [BoundedOrder L] [BoundedOrder R] :
     BoundedOrder (Know (L ⊙ R)) :=
   inferInstanceAs (BoundedOrder (L × R))

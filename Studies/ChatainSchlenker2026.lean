@@ -395,14 +395,9 @@ end Inferences
 
 /-- In a knowledge-monotone context `C`, the reading on which the presupposition projects entails
 the reading on which it is accommodated locally (§4.1). -/
-theorem projection_entails_accommodation {C : Trivalent → Trivalent}
-    (hC : ∀ a b, a ≤ₖ b → C a ≤ₖ C b) {a : Trivalent}
-    (h : C a = .true) : C (ofProp (a = .true)) = .true := by
-  have := hC _ _ (kLE_ofProp_eq_true a)
-  rw [h] at this
-  rcases kLE_iff.1 this with h' | h'
-  · exact absurd h' (by decide)
-  · exact h'.symm
+theorem projection_entails_accommodation {C : Trivalent → Trivalent} (hC : IsRegular C)
+    {a : Trivalent} (h : C a = .true) : C (ofProp (a = .true)) = .true :=
+  (eq_of_kLE (hC (kLE_ofProp_eq_true a)) (by simp [h])).symm.trans h
 
 /-- Ann's sentence in (26) entails its locally accommodated reading. -/
 example {a : Trivalent} (h : aᶜ = .true) : (ofProp (a = .true))ᶜ = .true :=

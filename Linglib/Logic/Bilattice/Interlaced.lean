@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Bilattice.Defs
+public import Mathlib.Order.Hom.Lattice
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 
 import Mathlib.Data.Bool.Set
@@ -28,12 +29,17 @@ neutral element is interlaced with the truth order. If the knowledge order also 
 element `⊤ₖ`, then `⊥ₖ ⊓ ⊤ₖ` and `⊥ₖ ⊔ ⊤ₖ` are the least and greatest elements of the truth order,
 so `⊥ₖ` has a complement. A neutral element with a complement is called *central*.
 
+A homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ` is therefore also a homomorphism of the
+knowledge orders, and it commutes with `⊓ₖ` and `⊔ₖ` where they exist.
+
 It also follows from interlacing that infima and suprema in the knowledge order are monotone in the
 truth order.
 
 ## Main definitions
 
 * `Bilattice.IsInterlaced B`: `⊓` and `⊔` are monotone in the knowledge order of `B`.
+* `Bilattice.knowEmbedding`: an injective homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ`, as
+  an embedding of the knowledge orders.
 
 ## Main results
 
@@ -47,6 +53,8 @@ truth order.
   order are monotone in the truth order.
 * `Bilattice.kInf_sup_ofKnow_bot`, `Bilattice.kSup_sup_ofKnow_bot`: the join with the least element
   of the knowledge order turns `⊓ₖ` and `⊔ₖ` into `⊓` and `⊔`.
+* `Bilattice.map_kLE_map`, `Bilattice.map_kInf`, `Bilattice.map_kSup`: a homomorphism of truth
+  lattices that takes `⊥ₖ` to `⊥ₖ` preserves the knowledge order and its operations.
 * `Bilattice.isBot_ofKnow_bot_inf_ofKnow_top`, `Bilattice.isTop_ofKnow_bot_sup_ofKnow_top`,
   `Bilattice.isCompl_ofKnow_top_ofKnow_bot`: the bounds of the knowledge order are complements in
   the truth order.
@@ -236,6 +244,13 @@ theorem kLE_iff_sup_le_sup_and_inf_le_inf :
   rw [kLE_iff_mem_uIcc, Set.uIcc, Set.mem_Icc, and_comm, sup_comm (ofKnow ⊥), inf_comm (ofKnow ⊥)]
   simp
 
+/-- An element is determined by its join and its meet with the least element of the knowledge
+order. -/
+theorem eq_of_sup_ofKnow_bot_eq_of_inf_ofKnow_bot_eq (h₁ : x ⊔ ofKnow ⊥ = y ⊔ ofKnow ⊥)
+    (h₂ : x ⊓ ofKnow ⊥ = y ⊓ ofKnow ⊥) : x = y :=
+  kLE_antisymm (kLE_iff_sup_le_sup_and_inf_le_inf.2 ⟨h₁.le, h₂.ge⟩)
+    (kLE_iff_sup_le_sup_and_inf_le_inf.2 ⟨h₁.ge, h₂.le⟩)
+
 theorem sup_ofKnow_bot_kLE (x : B) : x ⊔ ofKnow ⊥ ≤ₖ x :=
   kLE_iff_sup_le_sup_and_inf_le_inf.2 (by simp)
 
@@ -309,6 +324,58 @@ theorem kSup_inf_ofKnow_bot (x y : B) :
   kSup_sup_ofKnow_bot (B := Bᵒᵈ) x y
 
 end Coordinates
+
+/-! ### Homomorphisms
+
+A homomorphism of truth lattices that takes the least element of one knowledge order to that of the
+other preserves betweenness from it, which is the knowledge order. -/
+
+section Hom
+
+variable {C F : Type*} [Lattice B] [Lattice C] [FunLike F B C] [LatticeHomClass F B C] {f : F}
+
+section PartialOrder
+
+variable [PartialOrder (Know B)] [OrderBot (Know B)] [IsInterlaced B] [PartialOrder (Know C)]
+  [OrderBot (Know C)] [IsInterlaced C] {a b : B}
+
+/-- A homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ` is monotone in the knowledge order. -/
+theorem map_kLE_map (hf : f (ofKnow ⊥) = ofKnow ⊥) (h : a ≤ₖ b) : f a ≤ₖ f b := by
+  rw [kLE_iff_sup_le_sup_and_inf_le_inf] at h ⊢
+  simp only [← hf, ← map_sup, ← map_inf]
+  exact ⟨OrderHomClass.mono f h.1, OrderHomClass.mono f h.2⟩
+
+theorem map_kLE_map_iff (hf : f (ofKnow ⊥) = ofKnow ⊥) (hi : Function.Injective f) :
+    f a ≤ₖ f b ↔ a ≤ₖ b := by
+  have key (x y : B) : f x ≤ f y ↔ x ≤ y := (orderEmbeddingOfInjective f hi).le_iff_le
+  simp only [kLE_iff_sup_le_sup_and_inf_le_inf, ← hf, ← map_sup, ← map_inf, key]
+
+/-- An injective homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ`, as an embedding of the
+knowledge orders. -/
+def knowEmbedding (f : F) (hf : f (ofKnow ⊥) = ofKnow ⊥) (hi : Function.Injective f) :
+    Know B ↪o Know C :=
+  .ofMapLEIff (fun a ↦ toKnow (f (ofKnow a))) fun _ _ ↦ map_kLE_map_iff hf hi
+
+@[simp] theorem knowEmbedding_apply (hf : f (ofKnow ⊥) = ofKnow ⊥) (hi : Function.Injective f)
+    (a : Know B) : knowEmbedding f hf hi a = toKnow (f (ofKnow a)) := rfl
+
+end PartialOrder
+
+theorem map_kInf [SemilatticeInf (Know B)] [OrderBot (Know B)] [IsInterlaced B]
+    [SemilatticeInf (Know C)] [OrderBot (Know C)] [IsInterlaced C]
+    (hf : f (ofKnow ⊥) = ofKnow ⊥) (a b : B) : f (a ⊓ₖ b) = f a ⊓ₖ f b := by
+  apply eq_of_sup_ofKnow_bot_eq_of_inf_ofKnow_bot_eq
+  · rw [kInf_sup_ofKnow_bot, ← hf, ← map_sup, kInf_sup_ofKnow_bot, map_inf, map_sup, map_sup]
+  · rw [kInf_inf_ofKnow_bot, ← hf, ← map_inf, kInf_inf_ofKnow_bot, map_sup, map_inf, map_inf]
+
+theorem map_kSup [Lattice (Know B)] [OrderBot (Know B)] [IsInterlaced B] [Lattice (Know C)]
+    [OrderBot (Know C)] [IsInterlaced C] (hf : f (ofKnow ⊥) = ofKnow ⊥) (a b : B) :
+    f (a ⊔ₖ b) = f a ⊔ₖ f b := by
+  apply eq_of_sup_ofKnow_bot_eq_of_inf_ofKnow_bot_eq
+  · rw [kSup_sup_ofKnow_bot, ← hf, ← map_sup, kSup_sup_ofKnow_bot, map_sup, map_sup, map_sup]
+  · rw [kSup_inf_ofKnow_bot, ← hf, ← map_inf, kSup_inf_ofKnow_bot, map_inf, map_inf, map_inf]
+
+end Hom
 
 /-! ### Bounds -/
 

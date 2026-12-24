@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.DeMorganAlgebra.Basic
+public import Linglib.Core.Order.DeMorganAlgebra.Kleene
 public import Linglib.Logic.Bilattice.Interlaced
 public import Mathlib.Order.Hom.Basic
 
@@ -32,6 +32,10 @@ value is below an exact one in the knowledge order.
 ## Main results
 
 * `Bilattice.compl_kInf`, `Bilattice.compl_kSup`: negation commutes with `⊓ₖ` and `⊔ₖ`.
+* `Bilattice.negation_iff_compl_ofKnow_bot`: in an interlaced order, a complement is a negation if
+  and only if it fixes `⊥ₖ`.
+* `Bilattice.kLE_iff_mem_uIcc_of_compl_eq_self`: in a Kleene lattice the truth order and negation
+  determine the knowledge order.
 * `Bilattice.conf_kInf`, `Bilattice.conf_kSup`: conflation exchanges `⊓ₖ` and `⊔ₖ`.
 * `Bilattice.IsConsistent.inf`, `Bilattice.IsConsistent.sup`: consistent values are closed under `⊓`
   and `⊔`.
@@ -127,6 +131,25 @@ variable [PartialOrder (Know B)] [Negation B]
   congrArg ofKnow Negation.knowIso.map_bot
 
 end Bounds
+
+section Interlaced
+
+variable {B : Type*} [Lattice B] [InvolutiveCompl B] [PartialOrder (Know B)] [OrderBot (Know B)]
+  [IsInterlaced B]
+
+/-- In an interlaced order the complement preserves the knowledge order if and only if it fixes the
+least element `⊥ₖ`. -/
+theorem negation_iff_compl_ofKnow_bot : Negation B ↔ (ofKnow ⊥ : B)ᶜ = ofKnow ⊥ :=
+  ⟨fun _ ↦ compl_ofKnow_bot, fun h ↦ ⟨fun hab ↦ kLE_dual_iff.1 <|
+    map_kLE_map (f := InvolutiveCompl.complOrderIso B) (congrArg OrderDual.toDual h) hab⟩⟩
+
+/-- In a Kleene lattice with an element `c` that is its own complement, the knowledge order is
+betweenness from `c`, so the truth order and negation determine it. -/
+theorem kLE_iff_mem_uIcc_of_compl_eq_self [IsKleeneLattice B] [Negation B] {a b c : B}
+    (hc : cᶜ = c) : a ≤ₖ b ↔ a ∈ Set.uIcc c b := by
+  rw [kLE_iff_mem_uIcc, IsKleeneLattice.eq_of_compl_eq_self compl_ofKnow_bot hc]
+
+end Interlaced
 
 end Negation
 

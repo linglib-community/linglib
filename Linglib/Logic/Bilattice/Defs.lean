@@ -8,7 +8,6 @@ module
 public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Order.BoundedOrder.Lattice
-public import Mathlib.Order.Hom.Basic
 
 /-!
 # The knowledge order
@@ -29,8 +28,6 @@ corresponding relation and operations on `B`. It also gives the knowledge orders
 * `Bilattice.Know B`: a type synonym of `B` carrying the knowledge order.
 * `a ≤ₖ b`: the knowledge order as a relation on `B`.
 * `a ⊓ₖ b`, `a ⊔ₖ b`: the meet and join of the knowledge order as operations on `B`.
-* `Bilattice.knowIso`: an isomorphism of truth orders that preserves and reflects `≤ₖ`, as an
-  isomorphism of knowledge orders.
 
 ## Implementation notes
 
@@ -148,25 +145,6 @@ theorem kSup_eq_left : a ⊔ₖ b = a ↔ b ≤ₖ a := sup_eq_left (α := Know 
 theorem kSup_self (a : B) : a ⊔ₖ a = a := sup_idem (α := Know B) a
 
 end SemilatticeSup
-
-section OrderIso
-
-variable {C : Type*} [LE B] [LE C]
-
-/-- An isomorphism of the truth orders that preserves and reflects `≤ₖ`, as an isomorphism of the
-knowledge orders. -/
-def knowIso [LE (Know B)] [LE (Know C)] (e : B ≃o C) (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) :
-    Know B ≃o Know C := ⟨ofKnow.trans (e.toEquiv.trans toKnow), he⟩
-
-theorem map_kInf_of_kLE_iff [SemilatticeInf (Know B)] [SemilatticeInf (Know C)] (e : B ≃o C)
-    (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) (a b : B) : e (a ⊓ₖ b) = e a ⊓ₖ e b :=
-  congrArg ofKnow ((knowIso e he).map_inf (toKnow a) (toKnow b))
-
-theorem map_kSup_of_kLE_iff [SemilatticeSup (Know B)] [SemilatticeSup (Know C)] (e : B ≃o C)
-    (he : ∀ {a b : B}, e a ≤ₖ e b ↔ a ≤ₖ b) (a b : B) : e (a ⊔ₖ b) = e a ⊔ₖ e b :=
-  congrArg ofKnow ((knowIso e he).map_sup (toKnow a) (toKnow b))
-
-end OrderIso
 
 /-! ### Exchanging the two orders
 

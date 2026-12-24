@@ -34,7 +34,6 @@ deployment. Haug's universal is not regular.
 ## Main definitions
 
 * `Trivalent.strongExtension₂`: the strong extension of a binary Boolean operation.
-* `Trivalent.IsRegular`: an operation into the truth values is monotone for the knowledge order.
 * `Trivalent.IsIncremental`: an operation treats a gap in its first argument the same way whatever
   its second argument is.
 * `Trivalent.IsExtensionOf`: a three-valued quantifier extends a classical one.
@@ -171,16 +170,11 @@ theorem joinWeak_ne_strongExtension₂ (f : Bool → Bool → Bool) :
 
 end StrongExtension
 
-/-! ### Regular and incremental operations -/
+/-! ### Incremental operations -/
 
 section Incremental
 
 variable {P Q : Type*} [LE (Know P)]
-
-/-- An operation into the truth values is **regular** when more information about its argument gives
-more information about its value ([kleene-1952]). -/
-def IsRegular (T : P → Trivalent) : Prop :=
-  ∀ ⦃A A' : P⦄, A ≤ₖ A' → T A ≤ₖ T A'
 
 /-- An operation of two arguments is **incremental** when, for each first argument, either the
 operation is undefined whatever its second argument is, or more information about the first
@@ -356,7 +350,7 @@ theorem IsRegular.kLE_deployQuantifier (hT : IsRegular T) (hQ : IsExtensionOf Q 
 theorem isRegular_forallWeak : IsRegular (forallWeak (ι := U)) := fun A A' h ↦ by
   rw [kLE_iff]
   by_cases hd : ∀ u, A u ≠ .undefined
-  · exact .inr (congrArg _ (funext fun u ↦ (kLE_iff.1 (h u)).resolve_left (hd u)))
+  · exact .inr (congrArg _ (funext fun u ↦ eq_of_kLE (h u) (hd u)))
   · exact .inl (by simpa using hd)
 
 /-- The Weak Kleene universal quantifier agrees with the classical universal on two-valued
