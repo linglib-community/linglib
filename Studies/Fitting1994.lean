@@ -462,8 +462,8 @@ variable [BoundedOrder B] [InvolutiveCompl B] [Negation B]
 
 theorem eval_negProductIso (v : Atom → B) (φ : Formula Atom) :
     Formula.eval (negProductIso ∘ v) φ = negProductIso (Formula.eval v φ) :=
-  have hkInf := map_kInf_of_kLE_iff negProductIso negProductIso_kLE_iff
-  have hkSup := map_kSup_of_kLE_iff negProductIso negProductIso_kLE_iff
+  have hkInf := map_kInf (f := negProductIso (B := B)) negProductIso_ofKnow_bot
+  have hkSup := map_kSup (f := negProductIso (B := B)) negProductIso_ofKnow_bot
   Formula.eval_comp v φ _ negProductIso.map_inf negProductIso.map_sup negProductIso_compl hkInf
     hkSup fun x y ↦ by
       simp only [Bilattice.guard, hkInf, hkSup, negProductIso_compl, OrderIso.map_top]

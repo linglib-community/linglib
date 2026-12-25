@@ -111,12 +111,11 @@ theorem negProductIso_apply (x : B) : negProductIso x =
 @[simp] theorem negProductIso_compl (x : B) : negProductIso xᶜ = (negProductIso x)ᶜ := by
   simp only [negProductIso_apply, Product.mk_compl, InvolutiveCompl.compl_compl]
 
-theorem negProductIso_kLE_iff : negProductIso x ≤ₖ negProductIso y ↔ x ≤ₖ y := by
-  have h (z : B) : zᶜ ⊔ ofKnow ⊥ = (z ⊓ ofKnow ⊥)ᶜ := by
-    rw [InvolutiveCompl.compl_inf, compl_ofKnow_bot]
-  refine Iff.trans (and_congr_right' ?_) (productIso_kLE_iff (x := x) (y := y))
-  change xᶜ ⊔ ofKnow ⊥ ≤ yᶜ ⊔ ofKnow ⊥ ↔ y ⊓ ofKnow ⊥ ≤ x ⊓ ofKnow ⊥
-  rw [h, h, InvolutiveCompl.compl_le_compl_iff_le]
+@[simp] theorem negProductIso_ofKnow_bot : negProductIso (ofKnow ⊥ : B) = ofKnow ⊥ :=
+  Product.ext (Subtype.ext (sup_idem _)) (Subtype.ext (by simp [negProductIso_apply]; rfl))
+
+theorem negProductIso_kLE_iff : negProductIso x ≤ₖ negProductIso y ↔ x ≤ₖ y :=
+  map_kLE_map_iff negProductIso_ofKnow_bot negProductIso.injective
 
 end Lattice
 

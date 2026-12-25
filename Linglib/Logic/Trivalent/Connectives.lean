@@ -6,35 +6,53 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Knowledge
+public import Mathlib.Order.WithBot
 
 /-!
 # Three-valued connectives
 
 The three-valued logics of the literature differ in how *and* treats an operand that has no truth
 value, and the difference decides when a compound sentence inherits the presupposition failure of a
-part. Wherever they are defined the conjunctions agree: a conjunction is false if a
-conjunct is false and true if neither is. They differ in when they are defined. Strong Kleene
-conjunction is undefined only when nothing settles its value, and Weak Kleene conjunction whenever a
-conjunct is undefined. Middle Kleene conjunction reads from left to right, and Belnap's skips an
-undefined conjunct. Blamey's **transplication** is the binary presupposition operator, *φ*
-presupposing *π*. **Conditional assertion** asserts its consequent where its antecedent holds.
+part. All of them put false below true, and the best known differ only in where undefined stands.
+
+* With undefined between false and true, the minimum of two values is Strong Kleene conjunction and
+  the maximum is Strong Kleene disjunction. A compound is undefined only if nothing settles its
+  value.
+* With undefined below both, the minimum is Weak Kleene conjunction, which is undefined as soon as a
+  conjunct is, and the maximum is Belnap's disjunction, which skips an undefined disjunct.
+* With undefined above both, the minimum is Belnap's conjunction and the maximum is Weak Kleene
+  disjunction.
+
+Negation reverses the first order and exchanges the other two. All six connectives are commutative
+and associative, because a minimum and a maximum are. Middle Kleene conjunction, which reads its
+conjuncts from left to right, is not commutative, so it is the minimum of no order. It is undefined
+if its first conjunct is, and is Strong Kleene conjunction otherwise.
+
+Two further operations are conditional in character. Blamey's **transplication** is the binary
+presupposition operator, *φ* presupposing *π*. **Conditional assertion** asserts its consequent
+where its antecedent holds.
 
 ## Main definitions
 
-* `Trivalent.meetWith`, `Trivalent.joinWith`: the conjunction and the disjunction with a given
-  definedness condition.
+* `Trivalent.equivWithBot`, `Trivalent.equivWithTop`: the truth values with undefined below, and
+  with undefined above, both classical values.
 * `Trivalent.meetWeak`, `Trivalent.joinWeak`: the Weak Kleene connectives.
-* `Trivalent.meetMiddle`, `Trivalent.joinMiddle`: the Middle Kleene connectives.
 * `Trivalent.meetBelnap`, `Trivalent.joinBelnap`: Belnap's connectives.
+* `Trivalent.meetMiddle`, `Trivalent.joinMiddle`: the Middle Kleene connectives.
 * `Trivalent.transplication`: Blamey's binary presupposition operator.
 * `Trivalent.condAssert`: conditional assertion at a designation standard.
 * `Trivalent.Connectives`: an interpretation of the binary connectives by truth tables.
 
 ## Main results
 
-* `Trivalent.meetWeak_eq_meetWith`, `Trivalent.meetMiddle_eq_meetWith`,
-  `Trivalent.meetBelnap_eq_meetWith`, `Trivalent.inf_eq_meetWith`: each conjunction is the
-  conjunction with its own definedness condition.
+* `Trivalent.equivWithBot_meetWeak`, `Trivalent.equivWithBot_joinBelnap`: with undefined lowest,
+  Weak Kleene conjunction is the minimum and Belnap's disjunction the maximum.
+* `Trivalent.equivWithTop_meetBelnap`, `Trivalent.equivWithTop_joinWeak`: with undefined highest,
+  Belnap's conjunction is the minimum and Weak Kleene disjunction the maximum.
+* `Trivalent.equivWithTop_compl_le_equivWithTop_compl`: negation exchanges the two orders.
+* `Trivalent.meetWeak_kLE_meetMiddle`, `Trivalent.meetMiddle_kLE_inf`,
+  `Trivalent.inf_kLE_meetBelnap`: Weak Kleene, Middle Kleene, Strong Kleene and Belnap conjunction
+  are increasingly informative, and so are the disjunctions.
 * `Trivalent.transplication_self`, `Trivalent.transplication_eq`: Beaver's presupposition operator
   is a value presupposing itself, and transplication is definable from it.
 * `Trivalent.condAssert_k3`: at K3 conditional assertion is transplication.
@@ -46,7 +64,9 @@ presupposing *π*. **Conditional assertion** asserts its consequent where its an
 
 ## Implementation notes
 
-Every connective keeps a pattern-matched definition, so that it evaluates by computation.
+Every connective keeps a pattern-matched definition, so that it evaluates by computation, and the
+orders characterize it. The two orders with undefined at an end are read off mathlib's
+`WithBot Bool` and `WithTop Bool` along an equivalence, since `≤` on `Trivalent` is the truth order.
 
 ## References
 
@@ -67,67 +87,44 @@ Every connective keeps a pattern-matched definition, so that it evaluates by com
 namespace Trivalent
 
 /-!
-### Definedness conditions
+### Orders with undefined at an end
 
-Wherever they are defined the conjunctions agree: a conjunction is false if a conjunct is false and
-true if neither is. They differ only in when they are defined. Strong Kleene's is defined whenever
-its conjuncts settle its value, Weak Kleene's when both conjuncts are defined, Belnap's when one is,
-and Middle Kleene's when the first conjunct is defined and either settles the value or the second is
-defined too.
+The truth order puts undefined between false and true. Two further orders keep false below true and
+put undefined at an end. Negation carries either of them to the reverse of the other.
 -/
 
-/-- The **conjunction with definedness condition** *D* is undefined unless *D* holds, and otherwise
-false if a conjunct is false and true if neither is. -/
-def meetWith (D : Prop) [Decidable D] (a b : Trivalent) : Trivalent :=
-  if D then if a = .false ∨ b = .false then .false else .true else .undefined
+/-- The truth values with undefined below both classical values. -/
+def equivWithBot : Trivalent ≃ WithBot Bool where
+  toFun | .undefined => ⊥ | .false => (Bool.false : Bool) | .true => (Bool.true : Bool)
+  invFun | ⊥ => .undefined | (Bool.false : Bool) => .false | (Bool.true : Bool) => .true
+  left_inv := by rintro (_ | _ | _) <;> rfl
+  right_inv := by rintro (_ | _ | _) <;> rfl
 
-/-- The **disjunction with definedness condition** *D* is undefined unless *D* holds, and otherwise
-true if a disjunct is true and false if neither is. -/
-def joinWith (D : Prop) [Decidable D] (a b : Trivalent) : Trivalent :=
-  (meetWith D aᶜ bᶜ)ᶜ
+/-- The truth values with undefined above both classical values. -/
+def equivWithTop : Trivalent ≃ WithTop Bool where
+  toFun | .undefined => ⊤ | .false => (Bool.false : Bool) | .true => (Bool.true : Bool)
+  invFun | ⊤ => .undefined | (Bool.false : Bool) => .false | (Bool.true : Bool) => .true
+  left_inv := by rintro (_ | _ | _) <;> rfl
+  right_inv := by rintro (_ | _ | _) <;> rfl
 
-section DefinednessConditions
+@[simp] theorem equivWithBot_undefined : equivWithBot .undefined = ⊥ := rfl
+@[simp] theorem equivWithBot_false : equivWithBot .false = (Bool.false : Bool) := rfl
+@[simp] theorem equivWithBot_true : equivWithBot .true = (Bool.true : Bool) := rfl
+@[simp] theorem equivWithTop_undefined : equivWithTop .undefined = ⊤ := rfl
+@[simp] theorem equivWithTop_false : equivWithTop .false = (Bool.false : Bool) := rfl
+@[simp] theorem equivWithTop_true : equivWithTop .true = (Bool.true : Bool) := rfl
 
-variable {D : Prop} [Decidable D] {a b : Trivalent}
-
-theorem meetWith_eq_undefined_iff : meetWith D a b = .undefined ↔ ¬D := by
-  by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
-
-theorem meetWith_eq_false_iff : meetWith D a b = .false ↔ D ∧ (a = .false ∨ b = .false) := by
-  by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
-
-theorem meetWith_eq_true_iff : meetWith D a b = .true ↔ D ∧ a ≠ .false ∧ b ≠ .false := by
-  rw [show (a ≠ .false ∧ b ≠ .false) ↔ ¬(a = .false ∨ b = .false) from not_or.symm]
-  by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
-
-theorem joinWith_eq_undefined_iff : joinWith D a b = .undefined ↔ ¬D := by
-  simp [joinWith, meetWith_eq_undefined_iff]
-
-theorem joinWith_eq_true_iff : joinWith D a b = .true ↔ D ∧ (a = .true ∨ b = .true) := by
-  simp [joinWith, meetWith_eq_false_iff]
-
-theorem joinWith_eq_false_iff : joinWith D a b = .false ↔ D ∧ a ≠ .true ∧ b ≠ .true := by
-  simp [joinWith, meetWith_eq_true_iff]
-
-/-- Strong Kleene conjunction is the conjunction whose definedness condition is that the conjuncts
-settle its value: one is false, or both are true. -/
-theorem inf_eq_meetWith (a b : Trivalent) :
-    a ⊓ b = meetWith ((a = .false ∨ b = .false) ∨ (a = .true ∧ b = .true)) a b := by
+/-- Negation exchanges the two orders and reverses them. -/
+theorem equivWithTop_compl_le_equivWithTop_compl {a b : Trivalent} :
+    equivWithTop aᶜ ≤ equivWithTop bᶜ ↔ equivWithBot b ≤ equivWithBot a := by
   cases a <;> cases b <;> decide
-
-/-- Strong Kleene disjunction is the disjunction whose definedness condition is that the disjuncts
-settle its value: one is true, or both are false. -/
-theorem sup_eq_joinWith (a b : Trivalent) :
-    a ⊔ b = joinWith ((a = .true ∨ b = .true) ∨ (a = .false ∧ b = .false)) a b := by
-  cases a <;> cases b <;> decide
-
-end DefinednessConditions
 
 /-!
 ### Weak Kleene
 
 In the Weak Kleene connectives an undefined operand makes the whole undefined. This is Bochvar's
-internal logic, which reads the third value as nonsense, and the weak tables of Kleene.
+internal logic, which reads the third value as nonsense, and the weak tables of Kleene. Undefined is
+thus the least value for conjunction and the greatest for disjunction.
 -/
 
 /-- **Weak Kleene disjunction** is undefined when either disjunct is, and classical otherwise. -/
@@ -142,27 +139,29 @@ def meetWeak : Trivalent → Trivalent → Trivalent
   | .true, .false | .false, .true | .false, .false => .false
   | _, _ => .undefined
 
-/-- Weak Kleene conjunction is the conjunction whose definedness condition is that both conjuncts
-are defined. -/
-theorem meetWeak_eq_meetWith (a b : Trivalent) :
-    meetWeak a b = meetWith (a ≠ .undefined ∧ b ≠ .undefined) a b := by
+/-- With undefined lowest, Weak Kleene conjunction is the minimum. -/
+@[simp] theorem equivWithBot_meetWeak (a b : Trivalent) :
+    equivWithBot (meetWeak a b) = equivWithBot a ⊓ equivWithBot b := by
   cases a <;> cases b <;> decide
 
-/-- Weak Kleene disjunction is the disjunction whose definedness condition is that both disjuncts
-are defined. -/
-theorem joinWeak_eq_joinWith (a b : Trivalent) :
-    joinWeak a b = joinWith (a ≠ .undefined ∧ b ≠ .undefined) a b := by
+/-- With undefined highest, Weak Kleene disjunction is the maximum. -/
+@[simp] theorem equivWithTop_joinWeak (a b : Trivalent) :
+    equivWithTop (joinWeak a b) = equivWithTop a ⊔ equivWithTop b := by
   cases a <;> cases b <;> decide
 
-theorem meetWeak_comm (a b : Trivalent) : meetWeak a b = meetWeak b a := by
-  cases a <;> cases b <;> rfl
+theorem meetWeak_comm (a b : Trivalent) : meetWeak a b = meetWeak b a :=
+  equivWithBot.injective <| by simp only [equivWithBot_meetWeak, inf_comm]
 
-theorem joinWeak_comm (a b : Trivalent) : joinWeak a b = joinWeak b a := by
-  cases a <;> cases b <;> rfl
+theorem joinWeak_comm (a b : Trivalent) : joinWeak a b = joinWeak b a :=
+  equivWithTop.injective <| by simp only [equivWithTop_joinWeak, sup_comm]
 
 theorem meetWeak_assoc (a b c : Trivalent) :
-    meetWeak (meetWeak a b) c = meetWeak a (meetWeak b c) := by
-  cases a <;> cases b <;> cases c <;> rfl
+    meetWeak (meetWeak a b) c = meetWeak a (meetWeak b c) :=
+  equivWithBot.injective <| by simp only [equivWithBot_meetWeak, inf_assoc]
+
+theorem joinWeak_assoc (a b c : Trivalent) :
+    joinWeak (joinWeak a b) c = joinWeak a (joinWeak b c) :=
+  equivWithTop.injective <| by simp only [equivWithTop_joinWeak, sup_assoc]
 
 @[simp] theorem meetWeak_true_left (a : Trivalent) : meetWeak .true a = a := by cases a <;> rfl
 
@@ -196,69 +195,86 @@ theorem joinWeak_eq_true_iff (a b : Trivalent) :
     joinWeak a b = .true ↔ a ≠ .undefined ∧ b ≠ .undefined ∧ (a = .true ∨ b = .true) := by
   cases a <;> cases b <;> decide
 
-theorem compl_meetWeak_of_ne_false {a : Trivalent} (h : a ≠ .false) (b : Trivalent) :
-    (meetWeak a b)ᶜ = meetWeak a bᶜ := by
-  revert h; cases a <;> cases b <;> decide
-
 /-!
-### Assertion and presupposition
+### Belnap's connectives
 
-Bochvar's assertion operator turns undefined into false, so that its result is two-valued. Beaver's
-presupposition operator keeps truth and turns falsity into undefined. Blamey's transplication is
-the binary presupposition operator, with the value of *φ* where *π* is true and undefined
-elsewhere. Beaver and Krahmer build
-presupposition projection from these.
+The connectives of Belnap's conditional assertion skip an undefined operand. A compound asserts
+something as soon as one operand does, and what it asserts combines the operands that do. Undefined
+is thus the greatest value for conjunction and the least for disjunction, the reverse of the Weak
+Kleene connectives.
 -/
 
-theorem sup_undefined_eq_true_iff {a : Trivalent} : a ⊔ .undefined = .true ↔ a = .true := by
-  cases a <;> decide
+/-- **Belnap conjunction** skips an undefined conjunct and returns the other, and is the Strong
+Kleene conjunction when both are defined ([belnap-1970], (8)). -/
+def meetBelnap : Trivalent → Trivalent → Trivalent
+  | .undefined, b => b
+  | a, .undefined => a
+  | a, b => a ⊓ b
 
-theorem sup_undefined_eq_undefined_iff {a : Trivalent} :
-    a ⊔ .undefined = .undefined ↔ a ≠ .true := by
-  cases a <;> decide
+/-- **Belnap disjunction** skips an undefined disjunct and returns the other, and is the Strong
+Kleene disjunction when both are defined ([belnap-1970], (9)). -/
+def joinBelnap : Trivalent → Trivalent → Trivalent
+  | .undefined, b => b
+  | a, .undefined => a
+  | a, b => a ⊔ b
 
-theorem sup_undefined_ne_false (a : Trivalent) : a ⊔ .undefined ≠ .false := by cases a <;> decide
+/-- With undefined highest, Belnap conjunction is the minimum. -/
+@[simp] theorem equivWithTop_meetBelnap (a b : Trivalent) :
+    equivWithTop (meetBelnap a b) = equivWithTop a ⊓ equivWithTop b := by
+  cases a <;> cases b <;> decide
 
-/-- The **transplication** *π / φ* of [blamey-1986], read as *φ* presupposing *π*, has the value of
-*φ* if *π* is true and is undefined otherwise ([beaver-krahmer-2001] Definition 3). -/
-def transplication : Trivalent → Trivalent → Trivalent
-  | .true, b => b
-  | _, _ => .undefined
+/-- With undefined lowest, Belnap disjunction is the maximum. -/
+@[simp] theorem equivWithBot_joinBelnap (a b : Trivalent) :
+    equivWithBot (joinBelnap a b) = equivWithBot a ⊔ equivWithBot b := by
+  cases a <;> cases b <;> decide
 
-theorem transplication_eq_ite (a b : Trivalent) :
-    transplication a b = if a = .true then b else .undefined := by
+@[simp] theorem meetBelnap_undefined_left (a : Trivalent) : meetBelnap .undefined a = a := rfl
+
+@[simp] theorem meetBelnap_undefined_right (a : Trivalent) : meetBelnap a .undefined = a := by
   cases a <;> rfl
 
-@[simp] theorem transplication_true_left (b : Trivalent) : transplication .true b = b := rfl
+theorem meetBelnap_comm (a b : Trivalent) : meetBelnap a b = meetBelnap b a :=
+  equivWithTop.injective <| by simp only [equivWithTop_meetBelnap, inf_comm]
 
-@[simp] theorem transplication_false_left (b : Trivalent) :
-    transplication .false b = .undefined := rfl
+theorem meetBelnap_assoc (a b c : Trivalent) :
+    meetBelnap (meetBelnap a b) c = meetBelnap a (meetBelnap b c) :=
+  equivWithTop.injective <| by simp only [equivWithTop_meetBelnap, inf_assoc]
 
-@[simp] theorem transplication_undefined_left (b : Trivalent) :
-    transplication .undefined b = .undefined := rfl
+@[simp] theorem joinBelnap_undefined_left (a : Trivalent) : joinBelnap .undefined a = a := rfl
 
-@[simp] theorem transplication_eq_true_iff {a b : Trivalent} :
-    transplication a b = .true ↔ a = .true ∧ b = .true := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem transplication_eq_false_iff {a b : Trivalent} :
-    transplication a b = .false ↔ a = .true ∧ b = .false := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem transplication_eq_undefined_iff {a b : Trivalent} :
-    transplication a b = .undefined ↔ a ≠ .true ∨ b = .undefined := by
-  cases a <;> cases b <;> decide
-
-/-- A value presupposing itself is true if the value is true and undefined otherwise, which is
-Beaver's presupposition operator applied to it. -/
-theorem transplication_self (a : Trivalent) : transplication a a = a ⊔ .undefined := by
+@[simp] theorem joinBelnap_undefined_right (a : Trivalent) : joinBelnap a .undefined = a := by
   cases a <;> rfl
 
-/-- Transplication is definable from Beaver's presupposition operator ∂ and the Strong Kleene
-connectives, as (∂*π* ∧ *φ*) ∨ ¬∂*π* ([beaver-krahmer-2001] p. 151). -/
-theorem transplication_eq (a b : Trivalent) :
-    transplication a b = (a ⊔ .undefined) ⊓ b ⊔ (a ⊔ .undefined)ᶜ := by
-  cases a <;> cases b <;> rfl
+theorem joinBelnap_comm (a b : Trivalent) : joinBelnap a b = joinBelnap b a :=
+  equivWithBot.injective <| by simp only [equivWithBot_joinBelnap, sup_comm]
+
+theorem joinBelnap_assoc (a b c : Trivalent) :
+    joinBelnap (joinBelnap a b) c = joinBelnap a (joinBelnap b c) :=
+  equivWithBot.injective <| by simp only [equivWithBot_joinBelnap, sup_assoc]
+
+@[simp] theorem meetBelnap_eq_undefined_iff {a b : Trivalent} :
+    meetBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem meetBelnap_eq_true_iff {a b : Trivalent} :
+    meetBelnap a b = .true ↔ a ≠ .false ∧ b ≠ .false ∧ (a = .true ∨ b = .true) := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem meetBelnap_eq_false_iff {a b : Trivalent} :
+    meetBelnap a b = .false ↔ a = .false ∨ b = .false := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem joinBelnap_eq_undefined_iff {a b : Trivalent} :
+    joinBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem joinBelnap_eq_true_iff {a b : Trivalent} :
+    joinBelnap a b = .true ↔ a = .true ∨ b = .true := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem joinBelnap_eq_false_iff {a b : Trivalent} :
+    joinBelnap a b = .false ↔ a ≠ .true ∧ b ≠ .true ∧ (a = .false ∨ b = .false) := by
+  cases a <;> cases b <;> decide
 
 /-!
 ### Middle Kleene
@@ -282,18 +298,6 @@ undefined. -/
 def joinMiddle : Trivalent → Trivalent → Trivalent
   | .undefined, _ => .undefined
   | a, b => a ⊔ b
-
-/-- Middle Kleene conjunction is the conjunction whose definedness condition is that the first
-conjunct is defined and either is false or has a defined second conjunct. -/
-theorem meetMiddle_eq_meetWith (a b : Trivalent) :
-    meetMiddle a b = meetWith (a ≠ .undefined ∧ (a = .false ∨ b ≠ .undefined)) a b := by
-  cases a <;> cases b <;> decide
-
-/-- Middle Kleene disjunction is the disjunction whose definedness condition is that the first
-disjunct is defined and either is true or has a defined second disjunct. -/
-theorem joinMiddle_eq_joinWith (a b : Trivalent) :
-    joinMiddle a b = joinWith (a ≠ .undefined ∧ (a = .true ∨ b ≠ .undefined)) a b := by
-  cases a <;> cases b <;> decide
 
 /-- Middle Kleene conjunction is not commutative: a false conjunct settles the value only when it
 comes first. -/
@@ -373,91 +377,61 @@ theorem joinMiddle_congr_right {a b b' : Trivalent} (h : a = .false → b = b') 
   cases a <;> cases b <;> decide
 
 /-!
-### Belnap's connectives
+### Assertion and presupposition
 
-The connectives of Belnap's conditional assertion skip an undefined operand. A compound asserts
-something as soon as one operand does, and what it asserts combines the operands that do. The Strong
-Kleene connectives let an undefined operand through unless the other settles the value, and the Weak
-Kleene ones always do.
+Bochvar's assertion operator turns undefined into false, so that its result is two-valued. Beaver's
+presupposition operator keeps truth and turns falsity into undefined. Blamey's transplication is
+the binary presupposition operator, with the value of *φ* where *π* is true and undefined
+elsewhere. Beaver and Krahmer build presupposition projection from these.
 -/
 
-/-- **Belnap conjunction** skips an undefined conjunct and returns the other, and is the Strong
-Kleene conjunction when both are defined ([belnap-1970], (8)). -/
-def meetBelnap : Trivalent → Trivalent → Trivalent
-  | .undefined, b => b
-  | a, .undefined => a
-  | a, b => a ⊓ b
+theorem sup_undefined_eq_true_iff {a : Trivalent} : a ⊔ .undefined = .true ↔ a = .true := by
+  cases a <;> decide
 
-/-- **Belnap disjunction** skips an undefined disjunct and returns the other, and is the Strong
-Kleene disjunction when both are defined ([belnap-1970], (9)). -/
-def joinBelnap : Trivalent → Trivalent → Trivalent
-  | .undefined, b => b
-  | a, .undefined => a
-  | a, b => a ⊔ b
+theorem sup_undefined_eq_undefined_iff {a : Trivalent} :
+    a ⊔ .undefined = .undefined ↔ a ≠ .true := by
+  cases a <;> decide
 
-/-- Belnap conjunction is the conjunction whose definedness condition is that a conjunct is defined.
--/
-theorem meetBelnap_eq_meetWith (a b : Trivalent) :
-    meetBelnap a b = meetWith (a ≠ .undefined ∨ b ≠ .undefined) a b := by
-  cases a <;> cases b <;> decide
+/-- The **transplication** *π / φ* of [blamey-1986], read as *φ* presupposing *π*, has the value of
+*φ* if *π* is true and is undefined otherwise ([beaver-krahmer-2001] Definition 3). -/
+def transplication : Trivalent → Trivalent → Trivalent
+  | .true, b => b
+  | _, _ => .undefined
 
-/-- Belnap disjunction is the disjunction whose definedness condition is that a disjunct is defined.
--/
-theorem joinBelnap_eq_joinWith (a b : Trivalent) :
-    joinBelnap a b = joinWith (a ≠ .undefined ∨ b ≠ .undefined) a b := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem meetBelnap_undefined_left (a : Trivalent) : meetBelnap .undefined a = a := rfl
-
-@[simp] theorem meetBelnap_undefined_right (a : Trivalent) : meetBelnap a .undefined = a := by
+theorem transplication_eq_ite (a b : Trivalent) :
+    transplication a b = if a = .true then b else .undefined := by
   cases a <;> rfl
 
-theorem meetBelnap_comm (a b : Trivalent) : meetBelnap a b = meetBelnap b a := by
-  cases a <;> cases b <;> rfl
+@[simp] theorem transplication_true_left (b : Trivalent) : transplication .true b = b := rfl
 
-@[simp] theorem joinBelnap_undefined_left (a : Trivalent) : joinBelnap .undefined a = a := rfl
+@[simp] theorem transplication_false_left (b : Trivalent) :
+    transplication .false b = .undefined := rfl
 
-@[simp] theorem joinBelnap_undefined_right (a : Trivalent) : joinBelnap a .undefined = a := by
+@[simp] theorem transplication_undefined_left (b : Trivalent) :
+    transplication .undefined b = .undefined := rfl
+
+@[simp] theorem transplication_eq_true_iff {a b : Trivalent} :
+    transplication a b = .true ↔ a = .true ∧ b = .true := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem transplication_eq_false_iff {a b : Trivalent} :
+    transplication a b = .false ↔ a = .true ∧ b = .false := by
+  cases a <;> cases b <;> decide
+
+@[simp] theorem transplication_eq_undefined_iff {a b : Trivalent} :
+    transplication a b = .undefined ↔ a ≠ .true ∨ b = .undefined := by
+  cases a <;> cases b <;> decide
+
+/-- A value presupposing itself is true if the value is true and undefined otherwise, which is
+Beaver's presupposition operator applied to it. -/
+theorem transplication_self (a : Trivalent) : transplication a a = a ⊔ .undefined := by
   cases a <;> rfl
 
-theorem joinBelnap_comm (a b : Trivalent) : joinBelnap a b = joinBelnap b a := by
+/-- Transplication is definable from Beaver's presupposition operator ∂ and the Strong Kleene
+connectives, as (∂*π* ∧ *φ*) ∨ ¬∂*π* ([beaver-krahmer-2001] p. 151). -/
+theorem transplication_eq (a b : Trivalent) :
+    transplication a b = (a ⊔ .undefined) ⊓ b ⊔ (a ⊔ .undefined)ᶜ := by
   cases a <;> cases b <;> rfl
-
-theorem meetBelnap_eq_inf_of_ne_undefined {a b : Trivalent} (ha : a ≠ .undefined)
-    (hb : b ≠ .undefined) : meetBelnap a b = a ⊓ b := by
-  revert ha hb; cases a <;> cases b <;> decide
-
-@[simp] theorem meetBelnap_eq_undefined_iff {a b : Trivalent} :
-    meetBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem meetBelnap_eq_true_iff {a b : Trivalent} :
-    meetBelnap a b = .true ↔ a ≠ .false ∧ b ≠ .false ∧ (a = .true ∨ b = .true) := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem meetBelnap_eq_false_iff {a b : Trivalent} :
-    meetBelnap a b = .false ↔ a = .false ∨ b = .false := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem joinBelnap_eq_undefined_iff {a b : Trivalent} :
-    joinBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem joinBelnap_eq_true_iff {a b : Trivalent} :
-    joinBelnap a b = .true ↔ a = .true ∨ b = .true := by
-  cases a <;> cases b <;> decide
-
-@[simp] theorem joinBelnap_eq_false_iff {a b : Trivalent} :
-    joinBelnap a b = .false ↔ a ≠ .true ∧ b ≠ .true ∧ (a = .false ∨ b = .false) := by
-  cases a <;> cases b <;> decide
-
-theorem joinBelnap_eq_sup_of_ne_undefined {a b : Trivalent} (ha : a ≠ .undefined)
-    (hb : b ≠ .undefined) : joinBelnap a b = a ⊔ b := by
-  revert ha hb; cases a <;> cases b <;> decide
-
-theorem undefined_le_meetBelnap_iff {a b : Trivalent} :
-    .undefined ≤ meetBelnap a b ↔ .undefined ≤ a ∧ .undefined ≤ b := by
-  cases a <;> cases b <;> decide
 
 /-!
 ### Conditional assertion
@@ -547,16 +521,43 @@ theorem condAssert_joinBelnap :
 
 end CondAssert
 
-/-! ### The two orders -/
+/-!
+### The connectives in the knowledge order
+
+The four conjunctions have the same value wherever they are defined, and they differ in where that
+is. Weak Kleene conjunction is defined where both conjuncts are, Middle Kleene also where the first
+is false, Strong Kleene also where the second is, and Belnap's wherever a conjunct is. The four
+disjunctions are ordered in the same way.
+-/
 
 section Knowledge
 
 open Bilattice
 
+variable (a b : Trivalent)
+
+theorem meetWeak_kLE_meetMiddle : meetWeak a b ≤ₖ meetMiddle a b := by
+  cases a <;> cases b <;> decide
+
+theorem meetMiddle_kLE_inf : meetMiddle a b ≤ₖ a ⊓ b := by cases a <;> cases b <;> decide
+
+theorem inf_kLE_meetBelnap : a ⊓ b ≤ₖ meetBelnap a b := by cases a <;> cases b <;> decide
+
+theorem joinWeak_kLE_joinMiddle : joinWeak a b ≤ₖ joinMiddle a b := by
+  cases a <;> cases b <;> decide
+
+theorem joinMiddle_kLE_sup : joinMiddle a b ≤ₖ a ⊔ b := by cases a <;> cases b <;> decide
+
+theorem sup_kLE_joinBelnap : a ⊔ b ≤ₖ joinBelnap a b := by cases a <;> cases b <;> decide
+
 /-- *φ* presupposing *π* carries at most the information of *φ*, so adding a presupposition only
 removes information. -/
-theorem transplication_kLE (a b : Trivalent) : transplication a b ≤ₖ b := by
+theorem transplication_kLE : transplication a b ≤ₖ b := by
   cases a <;> first | exact kLE_refl b | exact undefined_kLE b
+
+end Knowledge
+
+/-! ### Weak Kleene in the truth order -/
 
 /-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
 weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
@@ -569,8 +570,6 @@ theorem meetWeak_not_truthMono :
 theorem joinWeak_not_truthMono :
     ¬ ∀ a a' b : Trivalent, a ≤ a' → joinWeak a b ≤ joinWeak a' b :=
   fun h ↦ absurd (h .false .undefined .true (by decide)) (by decide)
-
-end Knowledge
 
 /-!
 ### Truth-table interpretations

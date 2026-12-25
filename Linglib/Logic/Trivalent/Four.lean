@@ -59,8 +59,8 @@ the guard of such pairs.
 
 `Trivalent.toFour` is defined by cases, so that statements about all three values are decided by
 evaluation, and `Trivalent.ofKalman_kalmanIso` identifies it with the inclusion of Kalman's pairs
-in the product. `Trivalent.kalmanIso` is noncomputable because mathlib's least element of `Bool`
-comes from its complete Boolean algebra structure.
+in the product. `Trivalent.kalmanIso` and `Trivalent.toFourKnowEmbedding` are noncomputable because
+mathlib's order on `Bool` comes from its complete Boolean algebra structure.
 
 ## References
 
@@ -162,17 +162,6 @@ theorem range_toFour : Set.range toFour = {x : FOUR | IsConsistent x} := by
 theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined := by
   cases a <;> decide
 
-/-- Kleene's knowledge order is `FOUR`'s on his values. -/
-@[simp] theorem toFour_kLE_toFour {a b : Trivalent} : toFour a ≤ₖ toFour b ↔ a ≤ₖ b := by
-  cases a <;> cases b <;> decide
-
-/-- The embedding of Kleene's values into Belnap's as an embedding of the knowledge orders. -/
-def toFourKnowEmbedding : Know Trivalent ↪o Know FOUR :=
-  OrderEmbedding.ofMapLEIff (fun a ↦ toKnow (toFour (ofKnow a))) fun _ _ ↦ toFour_kLE_toFour
-
-@[simp] theorem toFourKnowEmbedding_apply (a : Know Trivalent) :
-    toFourKnowEmbedding a = toKnow (toFour (ofKnow a)) := rfl
-
 /-- Kleene's negation is `FOUR`'s negation on his values. -/
 @[simp] theorem toFour_compl (a : Trivalent) : toFour aᶜ = (toFour a)ᶜ := by
   cases a <;> rfl
@@ -198,6 +187,17 @@ def toFourBoundedLatticeHom : BoundedLatticeHom Trivalent FOUR where
   map_bot' := toFour_bot
 
 @[simp] theorem coe_toFourBoundedLatticeHom : ⇑toFourBoundedLatticeHom = toFour := rfl
+
+/-- Kleene's knowledge order is `FOUR`'s on his values. -/
+@[simp] theorem toFour_kLE_toFour {a b : Trivalent} : toFour a ≤ₖ toFour b ↔ a ≤ₖ b :=
+  map_kLE_map_iff (f := toFourBoundedLatticeHom) rfl toFour_injective
+
+/-- The embedding of Kleene's values into Belnap's as an embedding of the knowledge orders. -/
+noncomputable def toFourKnowEmbedding : Know Trivalent ↪o Know FOUR :=
+  knowEmbedding toFourBoundedLatticeHom rfl toFour_injective
+
+@[simp] theorem toFourKnowEmbedding_apply (a : Know Trivalent) :
+    toFourKnowEmbedding a = toKnow (toFour (ofKnow a)) := rfl
 
 /-- Blamey's transplication is Fitting's guard on Kleene's values: `π / φ` is `π : φ`
 ([blamey-1986], [fitting-1994]). -/
@@ -288,23 +288,25 @@ theorem extensions_le_extensions : extensions p ≤ extensions q ↔ p ≤ q := 
   simp only [extensions_apply, mk_le_mk, Set.subset_def, mem_posExt, mem_negExt, Pi.le_def, key]
   exact ⟨fun h w ↦ ⟨h.1 w, h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
 
-/-- One proposition is below another in the knowledge order exactly when its extensions are below
-the other's: it is true at fewer worlds and false at fewer. -/
-theorem extensions_kLE_extensions : extensions p ≤ₖ extensions q ↔ p ≤ₖ q := by
-  simp only [pi_kLE_iff, kLE_iff_eq_true_imp_eq_false_imp]
-  exact ⟨fun h w ↦ ⟨@h.1 w, @h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
-
-/-- Taking extensions as an embedding of the knowledge orders. -/
-def extensionsKnowEmbedding : Know (W → Trivalent) ↪o Know (Set W ⊙ Set W) :=
-  OrderEmbedding.ofMapLEIff (fun p ↦ toKnow (extensions (ofKnow p)))
-    fun _ _ ↦ extensions_kLE_extensions
-
-@[simp] theorem extensionsKnowEmbedding_apply (p : Know (W → Trivalent)) :
-    extensionsKnowEmbedding p = toKnow (extensions (ofKnow p)) := rfl
-
 /-- A proposition is determined by its extensions. -/
 theorem extensions_injective : Function.Injective (extensions (W := W)) := fun _ _ h ↦
   le_antisymm (extensions_le_extensions.1 h.le) (extensions_le_extensions.1 h.ge)
+
+theorem extensions_ofKnow_bot : extensions (ofKnow ⊥ : W → Trivalent) = ofKnow ⊥ :=
+  Product.ext (Set.eq_empty_of_forall_notMem fun _ ↦ nofun)
+    (Set.eq_empty_of_forall_notMem fun _ ↦ nofun)
+
+/-- One proposition is below another in the knowledge order exactly when its extensions are below
+the other's: it is true at fewer worlds and false at fewer. -/
+theorem extensions_kLE_extensions : extensions p ≤ₖ extensions q ↔ p ≤ₖ q :=
+  map_kLE_map_iff extensions_ofKnow_bot extensions_injective
+
+/-- Taking extensions as an embedding of the knowledge orders. -/
+def extensionsKnowEmbedding : Know (W → Trivalent) ↪o Know (Set W ⊙ Set W) :=
+  knowEmbedding extensions extensions_ofKnow_bot extensions_injective
+
+@[simp] theorem extensionsKnowEmbedding_apply (p : Know (W → Trivalent)) :
+    extensionsKnowEmbedding p = toKnow (extensions (ofKnow p)) := rfl
 
 /-- The positive and negative extensions of a proposition never overlap, and every pair of sets of
 worlds that do not overlap is the pair of extensions of some proposition. These are the pairs

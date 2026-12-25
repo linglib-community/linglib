@@ -5,19 +5,28 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Logic.Trivalent.Supervaluation
-public import Mathlib.Data.Fintype.Pi
+public import Linglib.Logic.Trivalent.Connectives
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
 /-!
 # Trivalent quantifiers
 
-The three-valued quantifiers come in families, as the binary connectives do. Wherever they are
-defined the families agree: a universal is false if an instance is false and true if none is. They
-differ in when the quantifier is defined. The Weak Kleene quantifiers are undefined as soon as an
-instance is. The Strong Kleene quantifiers are defined whenever the instances settle the value:
-they are the meet and the join of the instances. Haug's quantifiers are undefined only when every
-instance is. Restricted to a pair of instances, each family is its binary connective.
+A universal quantifier is a conjunction of its instances and an existential quantifier is a
+disjunction of them. For three truth values there are three conjunctions that are minima, one for
+each place where undefined can stand among the classical values, and so there are three universal
+quantifiers that are infima and three existential quantifiers that are suprema.
+
+* With undefined between false and true we get the Strong Kleene quantifiers, which are defined
+  whenever the instances settle the value.
+* With undefined lowest the infimum is the Weak Kleene universal, which is undefined as soon as an
+  instance is, and the supremum is Haug's existential, which is undefined only if every instance is.
+* With undefined highest the infimum is Haug's universal and the supremum is the Weak Kleene
+  existential.
+
+The value over the empty domain is a consequence. The infimum of no instances is the greatest value,
+which is true for the two Kleene universals and undefined for Haug's. Over a pair of instances each
+quantifier is its binary connective.
 
 Each family is the quantifier of a theory of how a presupposition projects from the scope of a
 quantifier. The Weak Kleene quantifiers project universally over the domain, the inference
@@ -27,34 +36,35 @@ defined exactly where some instance is true or every instance is false. Mayr and
 universal projection in the semantics and derive the weaker inference by accommodation into the
 restrictor.
 
-A three-valued quantifier extends a two-valued one when it agrees with it on two-valued predicates,
-and is regular when it is monotone for the knowledge order.
-
 ## Main definitions
 
-* `Trivalent.forallWith`, `Trivalent.existsWith`: the quantifiers with a given definedness
-  condition.
 * `Trivalent.forallWeak`, `Trivalent.existsWeak`: the Weak Kleene quantifiers.
 * `Trivalent.forallStrong`, `Trivalent.existsStrong`: the Strong Kleene quantifiers.
 * `Trivalent.forallHaug`, `Trivalent.existsHaug`: Haug's quantifiers.
 
 ## Main results
 
-* `Trivalent.forallWith_eq_forallWith_of_defined`: two universals agree wherever both are defined.
-* `Trivalent.compl_forallStrong`: the Strong Kleene quantifiers are dual under negation.
-* `Trivalent.forallWith_pair`: a quantifier over a pair of instances is the binary connective
-  with the same definedness condition.
+* `Trivalent.isGLB_forallStrong`, `Trivalent.isLUB_existsStrong`: the Strong Kleene quantifiers are
+  the infimum and the supremum of their instances in the truth order.
+* `Trivalent.compl_forallWeak`, `Trivalent.compl_forallStrong`, `Trivalent.compl_forallHaug`: in
+  each family the two quantifiers are dual under negation.
+* `Trivalent.forallWeak_kLE_forallStrong`, `Trivalent.forallStrong_kLE_forallHaug`: over a nonempty
+  domain, the Weak Kleene, Strong Kleene and Haug universals are increasingly informative.
+* `Trivalent.forallWeak_pair`, `Trivalent.forallStrong_pair`, `Trivalent.forallHaug_pair`: over a
+  pair of instances each universal is the conjunction of its family.
 * `Trivalent.existsHaug_meetWeak_presuppose`: under Haug's existential a presupposition projects
   as an existentially quantified presupposition.
-* `Trivalent.forallStrong_eq_supervaluation`, `Trivalent.existsStrong_eq_supervaluation`: the
-  Strong Kleene quantifiers are supervaluations over the readings of their instances, each at a
-  standard of its own.
 
 ## Implementation notes
 
-The Strong Kleene quantifiers are explicit definitions rather than `⨅` and `⨆`, because a
-`CompleteLinearOrder` instance on `Trivalent` would carry a second `LinearOrder` parent that
-instance search prefers, making every later `⊓` noncomputable.
+The complete lattice of the truth order is supplied locally, and the Strong Kleene quantifiers are
+characterized by `IsGLB` and `IsLUB`. A global `CompleteLinearOrder` instance would bring the
+complement of a Heyting algebra, under which undefined has complement false, where Kleene's negation
+leaves it undefined. The other two orders are those of `WithBot Bool` and `WithTop Bool`, which are
+complete.
+
+Middle Kleene reads its operands from left to right, so no quantifier restricts to it on a pair of
+instances.
 
 ## References
 
@@ -65,7 +75,6 @@ instance search prefers, making every later `⊓` noncomputable.
 * [mayr-sauerland-2015]
 * [spector-sudo-2017]
 * [fox-2013]
-* [george-2014]
 * [kleene-1952]
 -/
 
@@ -75,185 +84,153 @@ namespace Trivalent
 
 open Bilattice
 
-variable {W : Type*}
+variable {ι : Sort*} {p : ι → Trivalent}
 
-/-! ### Definedness conditions
+/-! ### The classical values in the orders with undefined at an end -/
 
-A family of quantifiers is fixed by its definedness condition. The Weak Kleene quantifiers are
-defined when every instance is, the Strong Kleene quantifiers when the instances settle the
-value, and Haug's when some instance is defined, so that a presupposition in the scope of Haug's
-quantifier projects existentially. Middle Kleene reads its operands from left to right, so no
-quantifier restricts to it on a pair of instances. George's deployment, which derives the Middle
-Kleene connectives from the classical ones, takes the instances of a quantifier as a single
-argument and so gives the Strong Kleene quantifiers. -/
+section Order
 
-open Classical in
-/-- The **universal quantifier with definedness condition** *D* is undefined unless *D* holds, and
-otherwise false if an instance is false and true if none is. -/
-noncomputable def forallWith {ι : Sort*} (D : Prop) (p : ι → Trivalent) : Trivalent :=
-  if D then if ∃ i, p i = .false then .false else .true else .undefined
+variable {a : Trivalent}
 
-/-- The **existential quantifier with definedness condition** *D* is undefined unless *D* holds,
-and otherwise true if an instance is true and false if none is. -/
-noncomputable def existsWith {ι : Sort*} (D : Prop) (p : ι → Trivalent) : Trivalent :=
-  (forallWith D fun i ↦ (p i)ᶜ)ᶜ
+private theorem equivWithBot_eq_bot_iff : equivWithBot a = ⊥ ↔ a = .undefined := by
+  cases a <;> decide
 
-section WithFamilies
+private theorem equivWithBot_lt_false_iff :
+    equivWithBot a < (Bool.false : Bool) ↔ a = .undefined := by
+  cases a <;> decide
 
-variable {ι : Sort*} {D D' : Prop} {p : ι → Trivalent}
+private theorem false_lt_equivWithBot_iff : (Bool.false : Bool) < equivWithBot a ↔ a = .true := by
+  cases a <;> decide
 
-theorem forallWith_eq_undefined_iff : forallWith D p = .undefined ↔ ¬D := by
-  unfold forallWith; split_ifs <;> simp_all
+private theorem true_le_equivWithBot_iff : (Bool.true : Bool) ≤ equivWithBot a ↔ a = .true := by
+  cases a <;> decide
 
-theorem forallWith_eq_false_iff : forallWith D p = .false ↔ D ∧ ∃ i, p i = .false := by
-  unfold forallWith; split_ifs <;> simp_all
+private theorem equivWithTop_eq_top_iff : equivWithTop a = ⊤ ↔ a = .undefined := by
+  cases a <;> decide
 
-theorem forallWith_eq_true_iff : forallWith D p = .true ↔ D ∧ ∀ i, p i ≠ .false := by
-  unfold forallWith; split_ifs <;> simp_all
+private theorem true_lt_equivWithTop_iff :
+    (Bool.true : Bool) < equivWithTop a ↔ a = .undefined := by
+  cases a <;> decide
 
-theorem existsWith_eq_undefined_iff : existsWith D p = .undefined ↔ ¬D := by
-  simp [existsWith, forallWith_eq_undefined_iff]
+private theorem equivWithTop_lt_true_iff : equivWithTop a < (Bool.true : Bool) ↔ a = .false := by
+  cases a <;> decide
 
-theorem existsWith_eq_true_iff : existsWith D p = .true ↔ D ∧ ∃ i, p i = .true := by
-  simp [existsWith, forallWith_eq_false_iff]
+private theorem equivWithTop_le_false_iff : equivWithTop a ≤ (Bool.false : Bool) ↔ a = .false := by
+  cases a <;> decide
 
-theorem existsWith_eq_false_iff : existsWith D p = .false ↔ D ∧ ∀ i, p i ≠ .true := by
-  simp [existsWith, forallWith_eq_true_iff]
-
-/-- Two universals over the same instances have the same value wherever both are defined, so the
-families differ only in definedness. -/
-theorem forallWith_eq_forallWith_of_defined (hD : D) (hD' : D') :
-    forallWith D p = forallWith D' p := by
-  unfold forallWith
-  rw [ite_eq_left hD, ite_eq_left hD']
-
-theorem forallWith_congr (h : D ↔ D') : forallWith D p = forallWith D' p :=
-  eq_of_eq_undefined_iff_of_eq_true_iff
-    (by rw [forallWith_eq_undefined_iff, forallWith_eq_undefined_iff, h])
-    (by rw [forallWith_eq_true_iff, forallWith_eq_true_iff, h])
-
-theorem existsWith_congr (h : D ↔ D') : existsWith D p = existsWith D' p :=
-  congrArg compl (forallWith_congr h)
-
-end WithFamilies
+end Order
 
 /-! ### Weak Kleene quantifiers -/
 
-/-- The **Weak Kleene universal quantifier** is undefined when an instance is, and classical
-otherwise. -/
-noncomputable def forallWeak {ι : Sort*} (p : ι → Trivalent) : Trivalent :=
-  forallWith (∀ i, p i ≠ .undefined) p
+/-- The **Weak Kleene universal quantifier** is the infimum of its instances in the order with
+undefined lowest. It is undefined if an instance is, and classical otherwise. -/
+noncomputable def forallWeak (p : ι → Trivalent) : Trivalent :=
+  equivWithBot.symm (⨅ i, equivWithBot (p i))
 
-/-- The **Weak Kleene existential quantifier** is undefined when an instance is, and classical
-otherwise. -/
-noncomputable def existsWeak {ι : Sort*} (p : ι → Trivalent) : Trivalent :=
-  existsWith (∀ i, p i ≠ .undefined) p
+/-- The **Weak Kleene existential quantifier** is the supremum of its instances in the order with
+undefined highest. It is undefined if an instance is, and classical otherwise. -/
+noncomputable def existsWeak (p : ι → Trivalent) : Trivalent :=
+  equivWithTop.symm (⨆ i, equivWithTop (p i))
 
 section WeakQuantifiers
 
-variable {ι : Sort*} {p : ι → Trivalent}
+theorem equivWithBot_forallWeak (p : ι → Trivalent) :
+    equivWithBot (forallWeak p) = ⨅ i, equivWithBot (p i) :=
+  equivWithBot.apply_symm_apply _
+
+theorem equivWithTop_existsWeak (p : ι → Trivalent) :
+    equivWithTop (existsWeak p) = ⨆ i, equivWithTop (p i) :=
+  equivWithTop.apply_symm_apply _
 
 @[simp] theorem forallWeak_eq_undefined_iff :
     forallWeak p = .undefined ↔ ∃ i, p i = .undefined := by
-  rw [forallWeak, forallWith_eq_undefined_iff, not_forall]
-  simp
+  simp_rw [← equivWithBot_lt_false_iff, equivWithBot_forallWeak, iInf_lt_iff]
 
 @[simp] theorem forallWeak_eq_true_iff : forallWeak p = .true ↔ ∀ i, p i = .true := by
-  rw [forallWeak, forallWith_eq_true_iff]
-  constructor
-  · rintro ⟨hd, hf⟩ i
-    cases h : p i
-    · exact absurd h (hf i)
-    · exact absurd h (hd i)
-    · rfl
-  · exact fun h => ⟨fun i ↦ by rw [h i]; decide, fun i ↦ by rw [h i]; decide⟩
+  simp_rw [← true_le_equivWithBot_iff, equivWithBot_forallWeak, le_iInf_iff]
 
 @[simp] theorem forallWeak_eq_false_iff :
     forallWeak p = .false ↔ (∀ i, p i ≠ .undefined) ∧ ∃ i, p i = .false := by
-  rw [forallWeak, forallWith_eq_false_iff]
+  rw [eq_false_iff, ne_eq, ne_eq, forallWeak_eq_undefined_iff,
+    forallWeak_eq_true_iff, not_exists, not_forall]
+  exact and_congr_right fun h ↦ exists_congr fun i ↦ by
+    rw [eq_false_iff, and_iff_right (h i)]
 
 @[simp] theorem existsWeak_eq_undefined_iff :
     existsWeak p = .undefined ↔ ∃ i, p i = .undefined := by
-  rw [existsWeak, existsWith_eq_undefined_iff, not_forall]
-  simp
+  simp_rw [← true_lt_equivWithTop_iff, equivWithTop_existsWeak, lt_iSup_iff]
+
+@[simp] theorem existsWeak_eq_false_iff : existsWeak p = .false ↔ ∀ i, p i = .false := by
+  simp_rw [← equivWithTop_le_false_iff, equivWithTop_existsWeak, iSup_le_iff]
 
 @[simp] theorem existsWeak_eq_true_iff :
     existsWeak p = .true ↔ (∀ i, p i ≠ .undefined) ∧ ∃ i, p i = .true := by
-  rw [existsWeak, existsWith_eq_true_iff]
+  rw [eq_true_iff, ne_eq, ne_eq, existsWeak_eq_undefined_iff,
+    existsWeak_eq_false_iff, not_exists, not_forall]
+  exact and_congr_right fun h ↦ exists_congr fun i ↦ by
+    rw [eq_true_iff, and_iff_right (h i)]
 
-@[simp] theorem existsWeak_eq_false_iff : existsWeak p = .false ↔ ∀ i, p i = .false := by
-  rw [existsWeak, existsWith_eq_false_iff]
-  constructor
-  · rintro ⟨hd, hf⟩ i
-    cases h : p i
-    · rfl
-    · exact absurd h (hd i)
-    · exact absurd h (hf i)
-  · exact fun h => ⟨fun i ↦ by rw [h i]; decide, fun i ↦ by rw [h i]; decide⟩
+/-- The Weak Kleene quantifiers are dual under negation. -/
+theorem compl_forallWeak : (forallWeak p)ᶜ = existsWeak fun i ↦ (p i)ᶜ :=
+  eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp)
 
 end WeakQuantifiers
 
 /-! ### Strong Kleene quantifiers -/
 
-/-- The **Strong Kleene universal quantifier** is the meet of its instances: false when an instance
-is false, true when all are true, and undefined otherwise. -/
-noncomputable def forallStrong {ι : Sort*} (p : ι → Trivalent) : Trivalent :=
-  forallWith ((∃ i, p i = .false) ∨ ∀ i, p i = .true) p
+/-- The **Strong Kleene universal quantifier** is the infimum of its instances in the truth order.
+It is false if an instance is false, true if all are true, and undefined otherwise. -/
+noncomputable def forallStrong (p : ι → Trivalent) : Trivalent :=
+  letI := Fintype.toCompleteLattice Trivalent
+  ⨅ i, p i
 
-/-- The **Strong Kleene existential quantifier** is the join of its instances: true when an
-instance is true, false when all are false, and undefined otherwise. -/
-noncomputable def existsStrong {ι : Sort*} (p : ι → Trivalent) : Trivalent :=
-  existsWith ((∃ i, p i = .true) ∨ ∀ i, p i = .false) p
+/-- The **Strong Kleene existential quantifier** is the supremum of its instances in the truth
+order. It is true if an instance is true, false if all are false, and undefined otherwise. -/
+noncomputable def existsStrong (p : ι → Trivalent) : Trivalent :=
+  letI := Fintype.toCompleteLattice Trivalent
+  ⨆ i, p i
 
 section StrongQuantifiers
 
-variable {ι : Sort*} {p : ι → Trivalent}
+/-- The Strong Kleene universal is the greatest lower bound of its instances. -/
+theorem isGLB_forallStrong (p : ι → Trivalent) : IsGLB (Set.range p) (forallStrong p) :=
+  let _ := Fintype.toCompleteLattice Trivalent
+  isGLB_iInf
+
+/-- The Strong Kleene existential is the least upper bound of its instances. -/
+theorem isLUB_existsStrong (p : ι → Trivalent) : IsLUB (Set.range p) (existsStrong p) :=
+  let _ := Fintype.toCompleteLattice Trivalent
+  isLUB_iSup
 
 @[simp] theorem forallStrong_eq_false_iff : forallStrong p = .false ↔ ∃ i, p i = .false := by
-  rw [forallStrong, forallWith_eq_false_iff, and_iff_right_iff_imp]
-  exact fun h => .inl h
+  simp_rw [← lt_undefined_iff, isGLB_lt_iff (isGLB_forallStrong p), Set.exists_range_iff]
 
 @[simp] theorem forallStrong_eq_true_iff : forallStrong p = .true ↔ ∀ i, p i = .true := by
-  rw [forallStrong, forallWith_eq_true_iff]
-  constructor
-  · rintro ⟨⟨i, hi⟩ | h, hf⟩
-    · exact absurd hi (hf i)
-    · exact h
-  · exact fun h => ⟨.inr h, fun i ↦ by rw [h i]; decide⟩
+  simp_rw [← true_le_iff, le_isGLB_iff (isGLB_forallStrong p), mem_lowerBounds,
+    Set.forall_mem_range]
 
 @[simp] theorem forallStrong_eq_undefined_iff :
     forallStrong p = .undefined ↔ (∀ i, p i ≠ .false) ∧ ∃ i, p i = .undefined := by
-  rw [forallStrong, forallWith_eq_undefined_iff, not_or, not_exists, not_forall]
-  refine and_congr_right fun hne => exists_congr fun i => ?_
-  cases h : p i <;> simp_all
-
-theorem forallStrong_ne_undefined_iff :
-    forallStrong p ≠ .undefined ↔ (∃ i, p i = .false) ∨ ∀ i, p i ≠ .undefined := by
-  rw [ne_eq, forallStrong_eq_undefined_iff, not_and_or, not_forall_not, not_exists]
+  rw [eq_undefined_iff, and_comm, ne_eq, ne_eq, forallStrong_eq_false_iff,
+    forallStrong_eq_true_iff, not_exists, not_forall]
+  exact and_congr_right fun h ↦ exists_congr fun i ↦ by
+    rw [eq_undefined_iff, and_iff_left (h i)]
 
 @[simp] theorem existsStrong_eq_true_iff : existsStrong p = .true ↔ ∃ i, p i = .true := by
-  rw [existsStrong, existsWith_eq_true_iff, and_iff_right_iff_imp]
-  exact fun h => .inl h
+  simp_rw [← undefined_lt_iff, lt_isLUB_iff (isLUB_existsStrong p), Set.exists_range_iff]
 
 @[simp] theorem existsStrong_eq_false_iff : existsStrong p = .false ↔ ∀ i, p i = .false := by
-  rw [existsStrong, existsWith_eq_false_iff]
-  constructor
-  · rintro ⟨⟨i, hi⟩ | h, hf⟩
-    · exact absurd hi (hf i)
-    · exact h
-  · exact fun h => ⟨.inr h, fun i ↦ by rw [h i]; decide⟩
+  simp_rw [← le_false_iff, isLUB_le_iff (isLUB_existsStrong p), mem_upperBounds,
+    Set.forall_mem_range]
 
 @[simp] theorem existsStrong_eq_undefined_iff :
     existsStrong p = .undefined ↔ (∀ i, p i ≠ .true) ∧ ∃ i, p i = .undefined := by
-  rw [existsStrong, existsWith_eq_undefined_iff, not_or, not_exists, not_forall]
-  refine and_congr_right fun hne => exists_congr fun i => ?_
-  cases h : p i <;> simp_all
+  rw [eq_undefined_iff, ne_eq, ne_eq, existsStrong_eq_true_iff, existsStrong_eq_false_iff,
+    not_exists, not_forall]
+  exact and_congr_right fun h ↦ exists_congr fun i ↦ by
+    rw [eq_undefined_iff, and_iff_right (h i)]
 
-theorem existsStrong_ne_undefined_iff :
-    existsStrong p ≠ .undefined ↔ (∃ i, p i = .true) ∨ ∀ i, p i ≠ .undefined := by
-  rw [ne_eq, existsStrong_eq_undefined_iff, not_and_or, not_forall_not, not_exists]
-
-/-- The Strong Kleene quantifiers are dual under Kleene's negation. -/
+/-- The Strong Kleene quantifiers are dual under negation. -/
 theorem compl_forallStrong : (forallStrong p)ᶜ = existsStrong fun i ↦ (p i)ᶜ :=
   eq_of_eq_true_iff_of_eq_false_iff (by simp) (by simp)
 
@@ -261,186 +238,140 @@ end StrongQuantifiers
 
 /-! ### Haug's quantifiers -/
 
-/-- **Haug's universal quantifier** skips undefined instances: it is undefined only when every
-instance is, false when an instance is false, and true otherwise. -/
-noncomputable def forallHaug (p : W → Trivalent) : Trivalent :=
-  forallWith (∃ w, p w ≠ .undefined) p
+/-- **Haug's universal quantifier** is the infimum of its instances in the order with undefined
+highest. It skips undefined instances: it is undefined only if every instance is, false if an
+instance is false, and true otherwise. -/
+noncomputable def forallHaug (p : ι → Trivalent) : Trivalent :=
+  equivWithTop.symm (⨅ i, equivWithTop (p i))
 
-/-- **Haug's existential quantifier** skips undefined instances: it is undefined only when every
-instance is, true when an instance is true, and false otherwise. -/
-noncomputable def existsHaug (p : W → Trivalent) : Trivalent :=
-  existsWith (∃ w, p w ≠ .undefined) p
+/-- **Haug's existential quantifier** is the supremum of its instances in the order with undefined
+lowest. It skips undefined instances: it is undefined only if every instance is, true if an instance
+is true, and false otherwise. -/
+noncomputable def existsHaug (p : ι → Trivalent) : Trivalent :=
+  equivWithBot.symm (⨆ i, equivWithBot (p i))
 
 section HaugQuantifiers
 
-variable {p : W → Trivalent}
+theorem equivWithTop_forallHaug (p : ι → Trivalent) :
+    equivWithTop (forallHaug p) = ⨅ i, equivWithTop (p i) :=
+  equivWithTop.apply_symm_apply _
+
+theorem equivWithBot_existsHaug (p : ι → Trivalent) :
+    equivWithBot (existsHaug p) = ⨆ i, equivWithBot (p i) :=
+  equivWithBot.apply_symm_apply _
 
 @[simp] theorem forallHaug_eq_undefined_iff :
-    forallHaug p = .undefined ↔ ∀ w, p w = .undefined := by
-  rw [forallHaug, forallWith_eq_undefined_iff, not_exists]
-  simp
+    forallHaug p = .undefined ↔ ∀ i, p i = .undefined := by
+  simp_rw [← equivWithTop_eq_top_iff, equivWithTop_forallHaug, iInf_eq_top]
 
-@[simp] theorem forallHaug_eq_false_iff : forallHaug p = .false ↔ ∃ w, p w = .false := by
-  rw [forallHaug, forallWith_eq_false_iff, and_iff_right_iff_imp]
-  rintro ⟨w, hw⟩
-  exact ⟨w, hw ▸ by decide⟩
+@[simp] theorem forallHaug_eq_false_iff : forallHaug p = .false ↔ ∃ i, p i = .false := by
+  simp_rw [← equivWithTop_lt_true_iff, equivWithTop_forallHaug, iInf_lt_iff]
 
 @[simp] theorem forallHaug_eq_true_iff :
-    forallHaug p = .true ↔ (∃ w, p w ≠ .undefined) ∧ ∀ w, p w ≠ .false := by
-  rw [forallHaug, forallWith_eq_true_iff]
+    forallHaug p = .true ↔ (∃ i, p i ≠ .undefined) ∧ ∀ i, p i ≠ .false := by
+  rw [eq_true_iff, ne_eq, ne_eq, forallHaug_eq_undefined_iff,
+    forallHaug_eq_false_iff, not_forall, not_exists]
 
 @[simp] theorem existsHaug_eq_undefined_iff :
-    existsHaug p = .undefined ↔ ∀ w, p w = .undefined := by
-  rw [existsHaug, existsWith_eq_undefined_iff, not_exists]
-  simp
+    existsHaug p = .undefined ↔ ∀ i, p i = .undefined := by
+  simp_rw [← equivWithBot_eq_bot_iff, equivWithBot_existsHaug, iSup_eq_bot]
 
-@[simp] theorem existsHaug_eq_true_iff : existsHaug p = .true ↔ ∃ w, p w = .true := by
-  rw [existsHaug, existsWith_eq_true_iff, and_iff_right_iff_imp]
-  rintro ⟨w, hw⟩
-  exact ⟨w, hw ▸ by decide⟩
+@[simp] theorem existsHaug_eq_true_iff : existsHaug p = .true ↔ ∃ i, p i = .true := by
+  simp_rw [← false_lt_equivWithBot_iff, equivWithBot_existsHaug, lt_iSup_iff]
 
 @[simp] theorem existsHaug_eq_false_iff :
-    existsHaug p = .false ↔ (∃ w, p w ≠ .undefined) ∧ ∀ w, p w ≠ .true := by
-  rw [existsHaug, existsWith_eq_false_iff]
+    existsHaug p = .false ↔ (∃ i, p i ≠ .undefined) ∧ ∀ i, p i ≠ .true := by
+  rw [eq_false_iff, ne_eq, ne_eq, existsHaug_eq_undefined_iff,
+    existsHaug_eq_true_iff, not_forall, not_exists]
+
+/-- Haug's quantifiers are dual under negation. -/
+theorem compl_forallHaug : (forallHaug p)ᶜ = existsHaug fun i ↦ (p i)ᶜ :=
+  eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp)
 
 end HaugQuantifiers
 
+/-! ### The families in the knowledge order
+
+Over a nonempty domain the three universals have the same value wherever they are defined, and each
+is defined wherever the one before it is. Over the empty domain Haug's is undefined and the others
+are true.
+-/
+
+section Knowledge
+
+/-- The Strong Kleene universal has the value of the Weak Kleene one wherever that is defined. -/
+theorem forallWeak_kLE_forallStrong (p : ι → Trivalent) : forallWeak p ≤ₖ forallStrong p := by
+  simp +contextual [kLE_iff_eq_true_imp_eq_false_imp]
+
+/-- The Strong Kleene existential has the value of the Weak Kleene one wherever that is defined. -/
+theorem existsWeak_kLE_existsStrong (p : ι → Trivalent) : existsWeak p ≤ₖ existsStrong p := by
+  simp +contextual [kLE_iff_eq_true_imp_eq_false_imp]
+
+/-- Over a nonempty domain, Haug's universal has the value of the Strong Kleene one wherever that is
+defined. -/
+theorem forallStrong_kLE_forallHaug [Nonempty ι] (p : ι → Trivalent) :
+    forallStrong p ≤ₖ forallHaug p := by
+  simp +contextual [kLE_iff_eq_true_imp_eq_false_imp]
+
+/-- Over a nonempty domain, Haug's existential has the value of the Strong Kleene one wherever that
+is defined. -/
+theorem existsStrong_kLE_existsHaug [Nonempty ι] (p : ι → Trivalent) :
+    existsStrong p ≤ₖ existsHaug p := by
+  simp +contextual [kLE_iff_eq_true_imp_eq_false_imp]
+
+end Knowledge
+
 /-! ### Pairs of instances
 
-A quantifier over a pair of instances is the binary connective with the same definedness
-condition. So the Weak Kleene quantifiers restrict to the Weak Kleene connectives, the Strong
-Kleene quantifiers to the meet and the join, and Haug's quantifiers to Belnap's connectives. -/
+The infimum of a pair is its minimum, so over a pair of instances each quantifier is the binary
+connective of its family.
+-/
 
 section Pairs
 
 variable (a b : Trivalent)
 
-/-- A universal over a pair of instances is the conjunction with the same definedness condition. -/
-theorem forallWith_pair {D : Prop} [Decidable D] :
-    forallWith D (fun i : Bool => bif i then a else b) = meetWith D a b := by
-  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
-  · rw [forallWith_eq_undefined_iff, meetWith_eq_undefined_iff]
-  · rw [forallWith_eq_true_iff, meetWith_eq_true_iff, Bool.forall_bool]
-    exact and_congr_right fun _ => and_comm
+theorem forallWeak_pair : forallWeak (fun i : Bool ↦ bif i then a else b) = meetWeak a b :=
+  equivWithBot.injective <| by
+    rw [equivWithBot_forallWeak, equivWithBot_meetWeak, iInf_bool_eq]; rfl
 
-/-- An existential over a pair of instances is the disjunction with the same definedness condition.
--/
-theorem existsWith_pair {D : Prop} [Decidable D] :
-    existsWith D (fun i : Bool => bif i then a else b) = joinWith D a b := by
-  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
-  · rw [existsWith_eq_undefined_iff, joinWith_eq_undefined_iff]
-  · rw [existsWith_eq_true_iff, joinWith_eq_true_iff, Bool.exists_bool]
-    exact and_congr_right fun _ => or_comm
+theorem existsWeak_pair : existsWeak (fun i : Bool ↦ bif i then a else b) = joinWeak a b :=
+  equivWithTop.injective <| by
+    rw [equivWithTop_existsWeak, equivWithTop_joinWeak, iSup_bool_eq]; rfl
 
-theorem forallWeak_pair : forallWeak (fun i : Bool => bif i then a else b) = meetWeak a b :=
-  (forallWith_congr (Bool.forall_bool.trans and_comm)).trans
-    ((forallWith_pair a b).trans (meetWeak_eq_meetWith a b).symm)
+theorem forallStrong_pair : forallStrong (fun i : Bool ↦ bif i then a else b) = a ⊓ b :=
+  (isGLB_forallStrong _).unique <| by simpa [Bool.range_eq, Set.pair_comm] using isGLB_pair
 
-theorem existsWeak_pair : existsWeak (fun i : Bool => bif i then a else b) = joinWeak a b :=
-  (existsWith_congr (Bool.forall_bool.trans and_comm)).trans
-    ((existsWith_pair a b).trans (joinWeak_eq_joinWith a b).symm)
-
-theorem forallStrong_pair :
-    forallStrong (fun i : Bool => bif i then a else b) = a ⊓ b :=
-  (forallWith_congr
-      (or_congr (Bool.exists_bool.trans or_comm) (Bool.forall_bool.trans and_comm))).trans
-    ((forallWith_pair a b).trans (inf_eq_meetWith a b).symm)
-
-theorem existsStrong_pair :
-    existsStrong (fun i : Bool => bif i then a else b) = a ⊔ b :=
-  (existsWith_congr
-      (or_congr (Bool.exists_bool.trans or_comm) (Bool.forall_bool.trans and_comm))).trans
-    ((existsWith_pair a b).trans (sup_eq_joinWith a b).symm)
+theorem existsStrong_pair : existsStrong (fun i : Bool ↦ bif i then a else b) = a ⊔ b :=
+  (isLUB_existsStrong _).unique <| by simpa [Bool.range_eq, Set.pair_comm] using isLUB_pair
 
 /-- Haug's universal over a pair of instances is their Belnap conjunction. -/
-theorem forallHaug_pair :
-    forallHaug (fun i : Bool => bif i then a else b) = meetBelnap a b :=
-  (forallWith_congr (Bool.exists_bool.trans or_comm)).trans
-    ((forallWith_pair a b).trans (meetBelnap_eq_meetWith a b).symm)
+theorem forallHaug_pair : forallHaug (fun i : Bool ↦ bif i then a else b) = meetBelnap a b :=
+  equivWithTop.injective <| by
+    rw [equivWithTop_forallHaug, equivWithTop_meetBelnap, iInf_bool_eq]; rfl
 
-theorem existsHaug_pair :
-    existsHaug (fun i : Bool => bif i then a else b) = joinBelnap a b :=
-  (existsWith_congr (Bool.exists_bool.trans or_comm)).trans
-    ((existsWith_pair a b).trans (joinBelnap_eq_joinWith a b).symm)
+/-- Haug's existential over a pair of instances is their Belnap disjunction. -/
+theorem existsHaug_pair : existsHaug (fun i : Bool ↦ bif i then a else b) = joinBelnap a b :=
+  equivWithBot.injective <| by
+    rw [equivWithBot_existsHaug, equivWithBot_joinBelnap, iSup_bool_eq]; rfl
 
 end Pairs
 
 /-! ### Projection from the scope of an existential -/
 
-theorem existsHaug_presuppose_ne_false (p : W → Trivalent) :
-    existsHaug (fun w => (p w ⊔ .undefined)) ≠ .false := by
-  simp
-
 /-- Quantifier Projection ([coppock-beaver-2015]'s appendix) lets a presupposition under the
-existential project as an existentially quantified presupposition, over bivalent `φ` and
-`ψ`. -/
-theorem existsHaug_meetWeak_presuppose {φ ψ : W → Trivalent} (hφ : IsBivalent φ)
-    (hψ : IsBivalent ψ) :
-    existsHaug (fun w => meetWeak (φ w ⊔ .undefined) (ψ w)) =
-      meetWeak (existsHaug fun w => (φ w ⊔ .undefined))
-        (existsHaug fun w => meetWeak (φ w) (ψ w)) := by
+existential project as an existentially quantified presupposition, over instances `φ` and `ψ` that
+are all defined. -/
+theorem existsHaug_meetWeak_presuppose {φ ψ : ι → Trivalent} (hφ : ∀ i, φ i ≠ .undefined)
+    (hψ : ∀ i, ψ i ≠ .undefined) :
+    existsHaug (fun i ↦ meetWeak (φ i ⊔ .undefined) (ψ i)) =
+      meetWeak (existsHaug fun i ↦ φ i ⊔ .undefined)
+        (existsHaug fun i ↦ meetWeak (φ i) (ψ i)) := by
   refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
   · simp only [existsHaug_eq_undefined_iff, meetWeak_eq_undefined_iff,
-      sup_undefined_eq_undefined_iff, hφ.ne_undefined,
-      hψ.ne_undefined, or_false]
-    exact ⟨Or.inl, fun h => h.elim id fun h w => (h w).elim⟩
+      sup_undefined_eq_undefined_iff, hφ, hψ, or_false]
+    exact ⟨Or.inl, fun h ↦ h.elim id fun h i ↦ (h i).elim⟩
   · simp only [existsHaug_eq_true_iff, meetWeak_eq_true_iff, sup_undefined_eq_true_iff]
-    exact ⟨fun ⟨w, h⟩ => ⟨⟨w, h.1⟩, w, h⟩, fun h => h.2⟩
-
-/-! ### Strong Kleene quantifiers as supervaluations -/
-
-section Supervaluation
-
-variable {α ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Finset α} (R : ι → α → Prop)
-  [∀ i, DecidablePred (R i)]
-
-/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
-on the choices, all holding, is the Strong Kleene universal over their supervaluations. -/
-theorem supervaluation_piFinset_forall (hS : ∀ i, (S i).Nonempty) :
-    supervaluation (Fintype.piFinset S) (fun c ↦ ∀ i, R i (c i)) =
-      Trivalent.forallStrong fun i ↦ supervaluation (S i) (R i) := by
-  choose c₀ hc₀ using hS
-  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp only [supervaluation_eq_true_iff, Trivalent.forallStrong_eq_true_iff,
-      Fintype.mem_piFinset]
-    refine ⟨fun h i a ha ↦ ?_, fun h c hc i ↦ h i (c i) (hc i)⟩
-    simpa using h (Function.update c₀ i a) (fun j ↦ by
-      rcases eq_or_ne j i with rfl | hj <;> simp [*]) i
-  · simp only [supervaluation_eq_false_iff, Trivalent.forallStrong_eq_false_iff,
-      Fintype.mem_piFinset, Fintype.piFinset_nonempty, not_forall]
-    refine ⟨fun ⟨_, h⟩ ↦ ?_, fun ⟨i, hi, h⟩ ↦ ⟨fun j ↦ ⟨c₀ j, hc₀ j⟩, fun c hc ↦ ⟨i, h _ (hc i)⟩⟩⟩
-    by_contra! hc
-    choose c hcS hcR using fun i ↦ hc i ⟨c₀ i, hc₀ i⟩
-    obtain ⟨i, hi⟩ := h c hcS
-    exact hi (hcR i)
-
-/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
-on the choices, one holding, is the Strong Kleene existential over their supervaluations. -/
-theorem supervaluation_piFinset_exists (hS : ∀ i, (S i).Nonempty) :
-    supervaluation (Fintype.piFinset S) (fun c ↦ ∃ i, R i (c i)) =
-      Trivalent.existsStrong fun i ↦ supervaluation (S i) (R i) := by
-  have h : (fun i ↦ supervaluation (S i) (R i)) = fun i ↦ (supervaluation (S i) (¬R i ·))ᶜ :=
-    funext fun i ↦ by rw [supervaluation_not _ (hS i), InvolutiveCompl.compl_compl]
-  rw [h, ← Trivalent.compl_forallStrong, ← supervaluation_piFinset_forall _ hS,
-    ← supervaluation_not _ (Fintype.piFinset_nonempty.2 hS)]
-  exact supervaluation_congr fun _ _ ↦ by simp [not_forall_not]
-
-/-- The Strong Kleene universal is the supervaluation over the readings of its instances, each
-at a standard of its own. -/
-theorem forallStrong_eq_supervaluation (p : ι → Trivalent) :
-    forallStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
-      ∀ i, (c i).threshold ≤ p i := by
-  simpa using (supervaluation_piFinset_forall (S := fun _ ↦ Finset.univ)
-    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
-
-/-- The Strong Kleene existential is the supervaluation over the readings of its instances, each
-at a standard of its own. -/
-theorem existsStrong_eq_supervaluation (p : ι → Trivalent) :
-    existsStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
-      ∃ i, (c i).threshold ≤ p i := by
-  simpa using (supervaluation_piFinset_exists (S := fun _ ↦ Finset.univ)
-    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
-
-end Supervaluation
+    exact ⟨fun ⟨i, h⟩ ↦ ⟨⟨i, h.1⟩, i, h⟩, fun h ↦ h.2⟩
 
 end Trivalent

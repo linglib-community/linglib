@@ -150,17 +150,6 @@ theorem bindPart_of_not_dom {α : Type*} {o : Part α} (h : ¬ o.Dom) (f : α �
     bindPart o f = .undefined := by
   rw [bindPart, Part.eq_none_iff'.2 h, Part.bind_none, ofPart_none]
 
-/-- If the function never returns undefined, its value at a partial argument is defined exactly when
-the argument has a value. -/
-theorem bindPart_ne_undefined_iff {α : Type*} {o : Part α} {f : α → Trivalent}
-    (hf : ∀ a, f a ≠ .undefined) : bindPart o f ≠ .undefined ↔ o.Dom := by
-  by_cases h : o.Dom
-  · obtain ⟨a, ha⟩ := Part.dom_iff_mem.1 h
-    rw [bindPart_of_mem ha]
-    exact iff_of_true (hf a) h
-  · rw [bindPart_of_not_dom h]
-    exact iff_of_false (fun h' ↦ h' rfl) h
-
 /-- Truth values and partial propositions correspond one to one. -/
 noncomputable def equivPart : Trivalent ≃ Part Prop where
   toFun := toPart

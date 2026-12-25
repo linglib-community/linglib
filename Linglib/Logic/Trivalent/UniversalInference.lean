@@ -5,7 +5,7 @@ Authors: Patrick Elliott, Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.Regular
+public import Linglib.Logic.Trivalent.Deployment
 
 import Mathlib.Order.Cover
 
@@ -204,7 +204,7 @@ theorem isRegular_deployQuantifierPresupposing (Q : Set α → Prop) (R : Set α
     IsRegular (deployQuantifierPresupposing Q R) := fun A A' hAA' ↦ by
   by_cases h : ∀ a ∈ R, A a ≠ .undefined
   · have h' : ∀ a ∈ R, A' a ≠ .undefined := fun a ha ↦
-      (kLE_iff.1 (hAA' a)).resolve_left (h a ha) ▸ h a ha
+      eq_of_kLE (hAA' a) (h a ha) ▸ h a ha
     rw [deployQuantifierPresupposing_of_forall_ne_undefined h,
       deployQuantifierPresupposing_of_forall_ne_undefined h']
     exact isRegular_deployQuantifier Q hAA'
