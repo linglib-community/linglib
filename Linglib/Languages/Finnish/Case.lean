@@ -21,11 +21,18 @@ also expresses the instrument. The instructive, a case of manner, means, instrum
 time found mostly in fixed plural expressions, is labelled the instrumental; its singular ending
 is the genitive's, as in *jala-n* 'on foot' beside *auto-n* 'of a car'.
 
+The nominative, the genitive and the partitive each mark both subjects and objects, and the
+accusative objects alone. The subject of a transitive verb is nominative, or genitive with verbs of
+necessity; that of an intransitive verb can also be partitive. Which case an object takes depends on
+polarity, on result and quantity, and on the kind of nominal (`Studies/Karlsson2017.lean`). An
+object in a case other than the nominative is set off from the subject, whichever case it is.
+
 ## Main definitions
 
 * `Finnish.Case`: the fifteen cases, in the order of Karlsson's table.
 * `Finnish.Case.label`, `Finnish.Case.functions`: the comparative value each case is named for,
   and the functions it marks.
+* `Finnish.marking`: the case of each argument role, by the case of the object.
 
 ## Main results
 
@@ -34,6 +41,8 @@ is the genitive's, as in *jala-n* 'on foot' beside *auto-n* 'of a car'.
 * `Finnish.Case.dat_matches_functions_iff`: the allative is the comparative dative of Finnish.
 * `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source
   and goal in each configuration.
+* `Finnish.isMarker_object_iff`: the genitive, the partitive and the accusative are each an
+  accusative marker where they mark the object, and a nominative object has no marker of its own.
 
 ## Implementation notes
 
@@ -105,10 +114,16 @@ def label : Case → _root_.Case
   | abess => .abess
   | instr => .inst
 
-/-- The functions a case marks: the external cases also express the surface
-relations ([karlsson-2017] pp. 243, 247, 250), the adessive the instrument (p. 243), the allative
-the recipient (p. 250) and the instructive location (p. 264). -/
+/-- The functions a case marks. The nominative, the genitive and the partitive mark subjects and
+objects ([karlsson-2017] p. 120), the genitive the subject of verbs of necessity (pp. 209–210) and
+the partitive a subject of indefinite quantity, as in *Tori-lle tul-i kansa-a* 'People came to the
+market place' (p. 189). The external cases also express the surface relations (pp. 243, 247, 250),
+the adessive the instrument (p. 243), the allative the recipient (p. 250) and the instructive
+location (p. 264). -/
 def functions : Case → Finset _root_.Case.Function
+  | nom => {.argument .S, .argument .A, .argument .P}
+  | gen => {.possessor, .argument .S, .argument .A, .argument .P}
+  | part => {.partitive, .argument .S, .argument .P}
   | ade => {.spatial (some .exterior) .place, .spatial (some .surface) .place, .instrumental}
   | abl => {.spatial (some .exterior) .source, .spatial (some .surface) .source}
   | all => {.spatial (some .exterior) .goal, .spatial (some .surface) .goal, .argument .R}
@@ -134,5 +149,27 @@ theorem existsUnique_spatial_mem_functions_iff :
   decide
 
 end Case
+
+/-- The case of each argument role in a clause whose object is in the case `object`. The subject is
+nominative ([karlsson-2017] pp. 141, 178), the theme has the case of an object, and the recipient is
+allative, as in *Anna-n lahja-n poika=ystävä-lle-ni* 'I give a present to my boyfriend'
+(p. 251). -/
+def marking (object : Case) : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => object
+  | .R => .all
+
+/-- Whichever case marks the object is an accusative marker, unless it is the nominative, which
+marks the subject as well and is then a marker of no comparative value. -/
+theorem isMarker_object_iff {o : Case} (ho : .argument .P ∈ o.functions) (c : _root_.Case) :
+    c.IsMarker (marking o) o ↔ c = .acc ∧ o ≠ .nom := by
+  revert ho c
+  cases o <;> decide
+
+/-- The allative is a dative marker, whichever case marks the object. -/
+theorem isMarker_all_iff {o : Case} (ho : .argument .P ∈ o.functions) (c : _root_.Case) :
+    c.IsMarker (marking o) .all ↔ c = .dat := by
+  revert ho c
+  cases o <;> decide
 
 end Finnish

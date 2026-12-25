@@ -7,7 +7,8 @@ public import Linglib.Syntax.Case.Function
 
 Standard Modern Greek has four cases: nominative, accusative, genitive and vocative. The dative
 of Ancient Greek (`Greek.Ancient.Case`) is gone, and the indirect object of a ditransitive is a
-genitive, beside a prepositional phrase in *se* with the accusative. Blake counts the system,
+genitive, beside a prepositional phrase in *se* with the accusative, which is the more usual with a
+full noun phrase. Blake counts the system,
 vocative aside, as a nominative–accusative–genitive system. The endings that distinguish the four
 cases are in `Greek.StandardModern.Declension`.
 
@@ -16,10 +17,16 @@ cases are in `Greek.StandardModern.Declension`.
 * `Greek.StandardModern.Case`: the four cases.
 * `Greek.StandardModern.Case.label`, `Greek.StandardModern.Case.functions`: the comparative value
   each case is named for, and the functions it marks.
+* `Greek.StandardModern.marking`: the case of each argument role.
+
+## Main results
+
+* `Greek.StandardModern.isMarker_gen_iff`: the genitive is a dative marker.
 
 ## References
 
 * [blake-2001]
+* [holton-mackridge-philippaki-warburton-spyropoulos-2012]
 * [michelioudakis-sitaridou-2010]
 * [ralli-2000]
 * [sims-2006]
@@ -60,5 +67,31 @@ theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 end Case
+
+/-- The case of each argument role. The nominative marks the subject
+([holton-mackridge-philippaki-warburton-spyropoulos-2012] p. 329) and the accusative the direct
+object (p. 248), and where both objects of a verb are noun phrases in different cases, the direct
+object is accusative and the indirect object genitive (p. 251). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .gen
+
+/-- The genitive, which marks the recipient and not the theme, is a dative marker. -/
+theorem isMarker_gen_iff (c : _root_.Case) : c.IsMarker marking .gen ↔ c = .dat := by
+  revert c
+  decide
+
+/-- The nominative and the accusative are markers of the values they are named for. -/
+theorem isMarker_label_marking {r : ArgumentRole} (hr : r ≠ .R) :
+    (marking r).label.IsMarker marking (marking r) := by
+  revert hr
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 end Greek.StandardModern

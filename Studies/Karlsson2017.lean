@@ -126,6 +126,26 @@ theorem part_iff_irresultative {o : Object} (hp : o.polarity = .positive)
     o.case = .part ↔ o.resultativity = .irresultative := by
   simp [case_eq_part_iff, IsPartitive, hp, hq]
 
+/-- The cases the rules assign to objects are the ones the grammar's table of cases gives the
+object function (p. 120): the nominative, the genitive, the accusative and the partitive. -/
+theorem argument_P_mem_functions_iff (c : Finnish.Case) :
+    .argument .P ∈ c.functions ↔ ∃ o : Object, o.case = c := by
+  constructor
+  · let o (n : Nominal) (cl : Clause) (r : Resultativity) : Object :=
+      ⟨.positive, r, .definite, n, .singular, cl⟩
+    cases c
+    case nom => exact fun _ ↦ ⟨o .numeral .finite .resultative, by decide⟩
+    case gen => exact fun _ ↦ ⟨o .other .finite .resultative, by decide⟩
+    case acc => exact fun _ ↦ ⟨o .personalPronoun .finite .resultative, by decide⟩
+    case part => exact fun _ ↦ ⟨o .other .finite .irresultative, by decide⟩
+    all_goals exact fun h ↦ absurd h (by decide)
+  · rintro ⟨o, rfl⟩
+    by_cases h : o.IsPartitive
+    · rw [case, if_pos h]
+      decide
+    · rw [case, if_neg h, totalCase]
+      split <;> (try split_ifs) <;> decide
+
 end Object
 
 /-! ### The printed objects -/

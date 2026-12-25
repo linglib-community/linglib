@@ -16,6 +16,7 @@ as a case (§91), and the possessor is a dative, with a possessive pronoun or af
 ## Main declarations
 
 * `German.Basel.Case`: the three cases.
+* `German.Basel.marking`: the case of each argument role.
 * `German.Basel.article`, `German.Basel.pronoun`: the forms of the definite article in each gender
   and number (§83), and of the stressed first person singular pronoun (§125).
 * `article_nom_eq_acc`, `article_dat_ne_nom`, `pronoun_injective`: the article marks the dative
@@ -60,6 +61,26 @@ def Case.functions : Case → Finset _root_.Case.Function
 
 theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
+
+/-- The case of each argument role. In *er git en miir* 'he gives him to me' the giver is
+nominative, the gift accusative and the recipient dative (§133). In *Schlofft er?* 'Is he asleep?'
+and *Er griesst mi* 'He greets me' the subject has the nominative of the pronoun and the object the
+accusative (pp. 75–76). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 /-- The forms of the definite article (§83): *der* in the masculine and *s* in the neuter
 nominative and accusative singular, *d* or *die* in the feminine singular and the plural, *em*
