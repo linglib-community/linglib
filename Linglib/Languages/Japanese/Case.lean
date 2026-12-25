@@ -77,8 +77,7 @@ def functions : Case → Finset _root_.Case.Function
   | dat => {.argument .R, .spatial none .place, .spatial none .goal, .temporal, .passiveAgent}
   | c => c.label.functions
 
-theorem label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 /-- The cases whose particles casual speech drops, the nominative and the accusative. -/

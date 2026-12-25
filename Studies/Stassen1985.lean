@@ -12,7 +12,7 @@ public import Linglib.Languages.Swahili.Comparison
 public import Linglib.Languages.Turkish.Clause
 public import Linglib.Languages.Turkish.Comparison
 public import Linglib.Languages.Yoruba.Comparison
-public import Linglib.Syntax.Case.Spatial
+public import Linglib.Syntax.Case.Function
 public import Mathlib.Basic.Rel
 
 /-!
@@ -49,8 +49,8 @@ A language is a set of chain types and a set of comparative types, since the boo
 language several of each. A universal that says a language is balancing is read as saying that
 it has a balanced chain, and likewise for deranking.
 
-An adverbial standard is classed by the direction of its case, `Case.dirOf`, and by the
-localist analysis for the instrumental, the dative, the benefactive and the comitative. The
+An adverbial standard is classed by the direction of the function of its marker, and by the
+localist analysis for the instrument, the recipient, the beneficiary and the companion. The
 Finnish partitive standard gets no type; the book lists it as a secondary separative
 comparative.
 
@@ -132,29 +132,25 @@ def swap : ComparativeType → ComparativeType
 
 end ComparativeType
 
-/-- The order of the standard and the comparee for an adverbial standard in the case `k`:
-that of the direction of a spatial case and, by the localist analysis, that of a source for an
-instrumental, of a goal for a dative or a benefactive and of a location for a comitative. -/
-def standardOrder? (k : Case) : Option Ordering :=
-  k.dirOf.bind groundOrder? <|> match k with
-    | .inst => some .lt
-    | .dat | .ben => some .gt
-    | .com => some .eq
+/-- The order of the standard and the comparee for an adverbial standard whose marker has the
+function `f`, that of the direction of a spatial function. By the localist analysis an instrument
+counts as a source, a recipient or a beneficiary as a goal, and a companion as a location. -/
+def standardOrder? (f : Case.Function) : Option Ordering :=
+  f.direction?.bind groundOrder? <|> match f with
+    | .instrumental => some .lt
+    | .argument .R | .beneficiary => some .gt
+    | .comitative => some .eq
     | _ => none
-
-theorem standardOrder?_of_dirOf {k : Case} {d : Locative.Direction} {o : Ordering}
-    (hd : k.dirOf = some d) (ho : groundOrder? d = some o) : standardOrder? k = some o := by
-  simp [standardOrder?, hd, ho]
 
 /-- The type of a construction, by the encoding of its standard. A derived-case standard gives
 a particle comparative when a marker flags it and a conjoined one otherwise, a direct object an
-exceed comparative, and an adverbial standard the adverbial comparative of the order its case
+exceed comparative, and an adverbial standard the adverbial comparative of the order its marker
 expresses, if it expresses one. -/
 def typeOf (c : Comparative) : Option ComparativeType :=
   match c.standard with
   | .derived => some (if c.standardMarker = [] then .conjoined else .particle)
   | .directObject => some .exceed
-  | .adverbial k => (k.bind standardOrder?).map .adverbial
+  | .adverbial f => (f.bind standardOrder?).map .adverbial
 
 variable {c : Comparative} {t : ComparativeType}
 
@@ -180,11 +176,11 @@ theorem isDerivedCase_iff_of_mem_typeOf (h : t ∈ typeOf c) :
 
 theorem typeOf_eq_some_adverbial_iff {o : Ordering} :
     typeOf c = some (.adverbial o) ↔
-      ∃ k, c.standard = .adverbial (some k) ∧ standardOrder? k = some o := by
+      ∃ f, c.standard = .adverbial (some f) ∧ standardOrder? f = some o := by
   cases hs : c.standard with
   | derived => simp only [typeOf, hs]; split <;> simp
   | directObject => simp [typeOf, hs]
-  | adverbial k => cases k <;> simp [typeOf, hs]
+  | adverbial f => cases f <;> simp [typeOf, hs]
 
 /-! ### Temporal chaining -/
 

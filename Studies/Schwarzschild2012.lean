@@ -208,18 +208,19 @@ end Group
 
 /-! ### The language file -/
 
-/-- The segment of a *se*-comparative has, relative to the standard, the shape of the case the
-language file gives the standard of the Hindi-Urdu construction, and the type of the construction in
-Stassen's typology is the adverbial type of the direction of that shape. -/
+/-- The segment of a *se*-comparative has, relative to the standard, the shape of the path that the
+language file has the marker of the standard express, and the type of the construction in Stassen's
+typology is the adverbial type of the direction of that shape. -/
 theorem se_shape {β : Type*} [LinearOrder D] [Preorder β] (near : E → β) :
-    ∀ k ∈ HindiUrdu.Comparison.se.standard.case?, ∀ s, k.mode? = some (.directional s) →
+    ∀ f ∈ HindiUrdu.Comparison.se.standard.function?, ∀ l ∈ f.locative?, ∀ s,
+      l.mode = .directional s →
       (∀ (σ : Segment E D) (x : E), σ.Rising → σ.start = x → ⇑σ.toPath ∈ s.paths {x} near) ∧
         Stassen1985.typeOf HindiUrdu.Comparison.se =
           (Stassen1985.groundOrder? s.direction).map .adverbial := by
-  intro k hk s hs
-  obtain rfl : k = .abl := by
-    simpa [HindiUrdu.Comparison.se, Comparative.Standard.case?] using hk.symm
-  obtain rfl : s = .coinitial := by simpa [Case.mode?, Case.dirOf, Direction.mode] using hs.symm
+  intro f hf l hl s hs
+  obtain rfl := Option.some.inj hf
+  obtain rfl := Option.some.inj hl
+  obtain rfl : s = .coinitial := by simpa [Direction.mode] using hs.symm
   exact ⟨fun σ x hr hx ↦
     Shape.mem_paths_coinitial.2 ((leaves_toPath_iff hr.start_ne_finish).mpr hx), by decide⟩
 

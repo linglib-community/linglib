@@ -29,10 +29,11 @@ is the genitive's, as in *jala-n* 'on foot' beside *auto-n* 'of a car'.
 
 ## Main results
 
-* `Finnish.Case.isSome_spatialDecomp_label_iff`: the local cases are those whose label decomposes
-  into a configuration and a direction.
-* `Finnish.Case.cells_image_label`, `Finnish.Case.cells_biUnion_functions`: the labels fill the
-  interior and exterior configurations of the table, and the functions every configuration.
+* `Finnish.Case.label_matches_functions`: each case marks the functions its comparative value is
+  named for.
+* `Finnish.Case.dat_matches_functions_iff`: the allative is the comparative dative of Finnish.
+* `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source
+  and goal in each configuration.
 
 ## Implementation notes
 
@@ -42,6 +43,7 @@ segments, are in `Finnish.Declension`.
 
 ## References
 
+* [haspelmath-2010]
 * [karlsson-2017]
 -/
 
@@ -113,30 +115,22 @@ def functions : Case → Finset _root_.Case.Function
   | instr => {.instrumental, .spatial none .place}
   | c => c.label.functions
 
-theorem label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
-/-- The local cases are those whose label decomposes into a configuration and a direction. -/
-theorem isSome_spatialDecomp_label_iff (c : Case) :
-    c.label.spatialDecomp.isSome ↔ c.label.kind = .spatial := by
+/-- Finnish has no case named for the recipient, and the allative is the one that matches the
+comparative dative ([haspelmath-2010] p. 666). -/
+theorem dat_matches_functions_iff (c : Case) :
+    _root_.Case.dat.Matches c.functions ↔ c = .all := by
   cases c <;> decide
 
-open _root_.Case (cells)
-open _root_.Locative (Configuration Direction)
-
-/-- The local cases are the internal and external cases, each static, away from or towards
-([karlsson-2017] p. 228). -/
-theorem cells_image_label : cells (Finset.univ.image label) =
-    ({.interior, .exterior} : Finset Configuration) ×ˢ
-      ({.place, .source, .goal} : Finset Direction) := by
-  decide
-
-/-- The external cases also express the surface relations, so that the functions of the Finnish
-cases fill every configuration. -/
-theorem cells_biUnion_functions :
-    _root_.Case.Function.cells (Finset.univ.biUnion functions) =
-    (.univ : Finset Configuration) ×ˢ ({.place, .source, .goal} : Finset Direction) := by
+/-- The local cases are the internal and the external cases, each static, away from or towards
+([karlsson-2017] p. 228), and the external cases also express the surface relations, so that one
+case marks each of location, source and goal in each configuration, and none marks a route. -/
+theorem existsUnique_spatial_mem_functions_iff :
+    ∀ (l : Locative.Configuration) (d : Locative.Direction),
+      (∃! c : Case, .spatial (some l) d ∈ c.functions) ↔ d ≠ .route := by
+  unfold ExistsUnique
   decide
 
 end Case

@@ -5,27 +5,25 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Union
-public import Mathlib.Order.Fin.Basic
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Case
 
-The comparative case values, the concepts under which the case systems of different languages are
-compared, with the grammatical, spatial and semantic types they fall into. The cases of a language
-are its own categories and are not these values: a language file defines them as an inductive
-type and matches them to the comparative values.
+The comparative case values are the labels under which the case systems of different languages are
+compared. The cases of a language are its own categories and are not these values: a language file
+defines them as an inductive type and matches them to the comparative values.
 
 ## Implementation notes
 
 A language file's type `L.Case` is matched to the values by `L.Case.label`, the value its
-traditional name corresponds to, and, where the grammar lists more than the name,
-`L.Case.functions`, the values it expresses ([haspelmath-2010], [blake-2001] ch. 2). Where the
-grammar gives its forms, `L.Case.exponents` lists the morphs that mark it, allomorphs and register
-variants among them. The type is for a language whose forms or functions are given; a claim about
-which values a language has states the set of values, as those of `Studies/Blake1994.lean` do.
+traditional name corresponds to, and, where the grammar lists more than the name, by
+`L.Case.functions`, the functions the case marks ([haspelmath-2010], [blake-2001]). Two cases with
+one label may differ in their functions, so a comparison of languages goes by the functions. The
+functions a value is itself named for are `Case.functions`. Where the grammar gives its forms,
+`L.Case.exponents` lists the morphs that mark a case, allomorphs and register variants among them.
+The type is for a language whose forms or functions are given; a claim about which values a
+language has states the set of values, as those of `Studies/Blake1994.lean` do.
 
 A language has a case when some word distinguishes it by form, and the other words may realize it
 with the form of another case ([corbett-2008]), so a language file with paradigms proves that they
@@ -37,9 +35,6 @@ has been taken to be an unvalued tense feature of the noun phrase ([pesetsky-tor
 cases of Russian to be the categories N, D, V and P ([pesetsky-2013]), and different cases to be
 different amounts of syntactic structure ([caha-2009]). Such an account can still use the values as
 labels. `CaseRule` serves the accounts on which case is a feature that a rule gives a value.
-
-Blake names the nominative, accusative, ergative, genitive and dative as grammatical cases;
-`Case.kind` adds the absolutive, the oblique, the partitive and the vocative to them.
 
 ## References
 
@@ -68,7 +63,7 @@ inductive Case where
   | inst
   /-- Locative: static location (general). -/
   | loc
-  /-- Vocative: address form. -/
+  /-- Vocative: the form of address, which marks no relation of its noun phrase to a head. -/
   | voc
   /-- Ablative: source, motion from (general). -/
   | abl
@@ -98,7 +93,7 @@ inductive Case where
   | ill
   /-- Elative: out of (interior source). -/
   | ela
-  /-- Allative: onto/towards (exterior goal). -/
+  /-- Allative: goal, motion to (general). -/
   | all
   /-- Sublative: onto (surface goal; Hungarian). -/
   | sub
@@ -123,26 +118,3 @@ inductive Case where
   /-- Comparative: the standard of comparison ("than X"). -/
   | cmpr
   deriving DecidableEq, Repr, Inhabited, Fintype
-
-namespace Case
-
-/-- A case is grammatical, encoding a syntactic relation, or semantic, and a semantic case is
-spatial when it encodes location, source, destination or path. -/
-inductive Kind where
-  /-- A grammatical case is a core case, the genitive or the dative. -/
-  | grammatical
-  /-- A spatial case encodes location, source, destination or path, alone or with another
-  notion. -/
-  | spatial
-  /-- A semantic case that is not spatial, such as the instrumental and the comitative. -/
-  | semantic
-  deriving DecidableEq, Repr, Fintype
-
-/-- The type of a case value. -/
-def kind : Case → Kind
-  | .nom | .acc | .gen | .dat | .erg | .abs | .obl | .part | .voc => .grammatical
-  | .loc | .ine | .ade | .sup | .ill | .all | .sub | .ela | .abl | .del | .perl | .ter =>
-    .spatial
-  | .inst | .com | .ben | .abess | .caus | .tem | .ess | .transl | .purp | .cmpr => .semantic
-
-end Case

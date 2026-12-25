@@ -130,10 +130,10 @@ namespace Position
 
 /-- The adpositional position selecting `p` in a use marking `c`, a function `p` marks, or no
 function, as for the grammatically selected *at* of *laugh at* ([huddleston-pullum-2002] p. 654);
-its type of case is that of `c`. -/
+its type of case is that of `c`, and every type where `c` has none. -/
 def adposition (p : Option Adposition := none) (c : Option Case.Function := none)
     (_h : ∀ a ∈ p, ∀ x ∈ c, x ∈ a.functions := by decide) : Position :=
-  .adpositional (c.elim Finset.univ fun x ↦ {x.kind}) p
+  .adpositional ((c.bind Case.Function.kind).elim Finset.univ ({·})) p
 
 /-- The selection of the position's clause, if clausal; the selection admitting everything
 otherwise. -/

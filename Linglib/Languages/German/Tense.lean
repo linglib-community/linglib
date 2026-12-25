@@ -249,8 +249,9 @@ directional phrase, which it selects, while *arbeiten*, which selects none, keep
 (§12.3.2). -/
 example :
     perfectAuxiliary frieren .impersonal = .have ∧
-    perfectAuxiliary (tanzen.withPath (.ofCase .ill)) .intransitive = .be ∧
-    perfectAuxiliary (arbeiten.withPath (.ofCase .ill)) .intransitive = .have := by
+    perfectAuxiliary (tanzen.withPath { mode := .directional .cofinal }) .intransitive = .be ∧
+    perfectAuxiliary (arbeiten.withPath { mode := .directional .cofinal }) .intransitive =
+      .have := by
   decide
 
 open Verbs in

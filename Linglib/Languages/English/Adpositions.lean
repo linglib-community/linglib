@@ -16,16 +16,16 @@ The central prepositions of English as `Adposition` entries, after the Cambridge
 
 ## Main results
 
-* `English.Adpositions.cells_biUnion_functions`: the location, goal and source prepositions fill
-  every configuration.
+* `English.Adpositions.exists_spatial_mem_functions_iff`: the location, goal and source prepositions
+  fill every configuration.
 * `English.Adpositions.exists_direction?_eq_source_iff`: the source prepositions are *from*, *away*,
   *off* and *out*.
 
 ## Implementation notes
 
-* An entry marks the values of the uses its docstring lists. Left out are the temporal uses,
-  which extend the spatial ones, the static uses of *off*, *out* and *away*, and the uses with no
-  comparative value, such as the passive agent of *by* and the *at* of *laugh at*.
+* An entry marks the functions of the uses its docstring lists. Left out are the temporal uses,
+  which extend the spatial ones, the static uses of *off*, *out* and *away*, and the uses that are
+  no function of the comparison, such as the *at* of *laugh at*.
 * *Out of* is *out* with an *of* phrase as its complement, since *out* alone occurs without one.
 * Which interval the measure phrase of *for*, *in* and *ago* measures (Dowty's tests) is left to
   the studies; *in years* is
@@ -128,12 +128,13 @@ def away : Adposition :=
 
 /-! ### Grammaticised prepositions -/
 
-/-- *by* marks proximity, *by the wall*, motion past, *Many people passed by*, and the instrument
-or means, *by hand*, *by unscrewing it*, and occurs without a complement, *They stood by*
-([huddleston-pullum-2002] p. 655). -/
+/-- *by* marks proximity, *by the wall*, motion past, *Many people passed by*, the instrument or
+means, *by hand*, *by unscrewing it*, and the agent of a passive, *The boss was hated by everyone*,
+and occurs without a complement, *They stood by* ([huddleston-pullum-2002] p. 655). -/
 def by_ : Adposition :=
   { morphs := [.free "by"], linearization := {.pre},
-    functions := {.spatial (some .exterior) .place, .spatial none .route, .instrumental},
+    functions := {.spatial (some .exterior) .place, .spatial none .route, .instrumental,
+      .passiveAgent},
     complements := {some .np, some .clause, none} }
 
 /-- *with* marks accompaniment, *Christopher Robin went down with Alice*, and the instrument,
@@ -166,12 +167,11 @@ def ago : Adposition :=
 def inventory : List Adposition :=
   [at_, to_, from_, on, onto, off, in_, into, out, away, by_, with_, for_, of_, ago]
 
-open Case.Function (cells) in
 /-- The location, goal and source prepositions fill every configuration
 ([huddleston-pullum-2002] p. 648). -/
-theorem cells_biUnion_functions :
-    cells (inventory.toFinset.biUnion Adposition.functions) =
-      .univ ×ˢ ({.place, .goal, .source} : Finset Locative.Direction) := by
+theorem exists_spatial_mem_functions_iff :
+    ∀ (l : Locative.Configuration) (d : Locative.Direction),
+      (∃ a ∈ inventory, .spatial (some l) d ∈ a.functions) ↔ d ≠ .route := by
   decide
 
 /-- There are no source prepositions beside *from*, *away*, *off* and *out*

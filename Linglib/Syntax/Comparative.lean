@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Data.WALS.Features.F121A
-public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Case.Function
 public import Linglib.Morphology.Morph.Basic
 
 /-!
@@ -31,7 +31,10 @@ Structures.
 
 The encoding of the standard is one inductive type and not a field for each of Stassen's
 parameters, since the parameters are nested: only a standard in a fixed case is a direct object
-or an adverbial, and only an adverbial standard has a case of its own.
+or an adverbial, and only an adverbial standard has a function of its own.
+
+An adverbial standard is recorded by the function its marker has elsewhere and not by the name of a
+case, since the marker is an adposition in some languages and a case in others.
 
 ## References
 
@@ -48,16 +51,15 @@ inductive Comparative.Standard where
   | derived
   /-- The standard is the direct object of a transitive verb of exceeding. -/
   | directObject
-  /-- The standard is part of an adverbial phrase, in the case given where the phrase has one,
-  the ablative of a separative and the partitive of the Finnish secondary construction. An
-  adposition with the meaning of the case counts, as Japanese *yori* and Arabic *min* do for the
-  ablative. -/
-  | adverbial (case : Option Case)
+  /-- The standard is part of an adverbial phrase, whose marker, a case or an adposition, has the
+  function given where it has one: the general source for a separative, as with Japanese *yori* and
+  Arabic *min*, and the partitive for the Finnish secondary construction. -/
+  | adverbial (function : Option Case.Function)
   deriving DecidableEq, Repr
 
-/-- The case of an adverbial standard. -/
-def Comparative.Standard.case? : Comparative.Standard → Option Case
-  | adverbial k => k
+/-- The function of the marker of an adverbial standard. -/
+def Comparative.Standard.function? : Comparative.Standard → Option Case.Function
+  | adverbial f => f
   | _ => none
 
 /-- A comparative construction, by the way it encodes the standard of comparison in *X is more

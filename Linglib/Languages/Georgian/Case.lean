@@ -76,8 +76,7 @@ def functions : Case → Finset _root_.Case.Function
   | adv => {.essive, .translative}
   | c => c.label.functions
 
-theorem label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 end Case

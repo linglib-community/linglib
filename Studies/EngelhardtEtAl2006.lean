@@ -6,7 +6,7 @@ public import Linglib.Data.Statistics.EngelhardtEtAl2006
 public import Linglib.Languages.English.Adpositions
 public import Linglib.Semantics.Reference.Description
 public import Linglib.Semantics.Reference.ReferentialSupport
-public import Linglib.Syntax.Case.Spatial
+public import Linglib.Syntax.Case.Function
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -82,8 +82,8 @@ inductive NounModifier
 /-- The property an intersective modifier meets its noun with: for a prepositional phrase, being
 located in a part of an object of the kind that the preposition marks as a place. -/
 def NounModifier.property (D : Display) : NounModifier → Fin 5 → Prop
-  | .pp p k, i => ∃ ℓ j, (ℓ, j) ∈ (D i).ground ∧ (ℓ, .place) ∈ Case.Function.cells p.functions ∧
-      (D j).kind = k
+  | .pp p k, i => ∃ ℓ j, (ℓ, j) ∈ (D i).ground ∧
+      Case.Function.spatial (some ℓ) .place ∈ p.functions ∧ (D j).kind = k
   | .other, i => (D 0).ground.map Prod.snd ≠ some i
 
 instance (D : Display) (m : NounModifier) : DecidablePred (m.property D) := fun i ↦ by

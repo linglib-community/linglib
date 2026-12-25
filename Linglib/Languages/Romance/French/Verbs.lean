@@ -431,7 +431,7 @@ express the state that results; and *avoir* for the others (§811). -/
 
 /-- In *Marie a couru jusqu'à la maison* ([sorace-2000] (42b)) the directional phrase is an
 adjunct to *courir*, which it leaves as it is. -/
-example : courir.withPath (.ofCase .ill) = courir := rfl
+example : courir.withPath { mode := .directional .terminative } = courir := rfl
 
 /-- The present indicative of the auxiliaries *être* and *avoir*, *suis* and *ai* in the first
 person singular ([grevisse-goosse-2008]). -/

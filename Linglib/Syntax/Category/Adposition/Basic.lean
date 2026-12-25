@@ -185,7 +185,7 @@ theorem isParticle_iff : a.IsParticle ↔ ¬ a.IsTransitive := by
 /-! ### The values marked -/
 
 /-- A spatial adposition marks a spatial function. -/
-def IsSpatial : Prop := ∃ f ∈ a.functions, f.kind = .spatial
+def IsSpatial : Prop := ∃ f ∈ a.functions, f.kind = some .spatial
 
 instance : Decidable a.IsSpatial := inferInstanceAs (Decidable (∃ f ∈ a.functions, _))
 

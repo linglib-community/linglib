@@ -11,7 +11,7 @@ public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
-public import Linglib.Syntax.Case.Spatial
+public import Linglib.Semantics.Space.Defs
 public import Linglib.Semantics.Aspect.Phasal.Defs
 public import Linglib.Semantics.Degree.Gradability.Defs
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList

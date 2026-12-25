@@ -54,6 +54,8 @@ may have *ne* on its subject and *ko* on its object (Mohanan §4.3).
   vocative.
 * `HindiUrdu.Nominal.words_acc`: a nominal has one word for the accusative and the dative, since
   *ko* marks both.
+* `HindiUrdu.isMarker_ne_iff`, `HindiUrdu.isMarker_ko_iff`: *ne* is an ergative marker, and *ko* a
+  dative marker and with marked objects an accusative marker as well.
 * `HindiUrdu.argument_mem_functions_iff`: the arguments a postposition marks are those it is found
   on.
 
@@ -225,6 +227,18 @@ theorem classifies_coreMarker :
       Alignment.AlignmentType.neutral.Classifies (coreMarker .imperfective false) ∧
       (alignment .imperfective).Classifies (coreMarker .imperfective true) := by
   decide
+
+/-- In the perfective *ne* is an ergative marker, whether or not the object is marked. -/
+theorem isMarker_ne_iff (markedObject : Bool) (c : _root_.Case) :
+    c.IsMarker (coreMarker .perfective markedObject) (some Adpositions.ne) ↔ c = .erg := by
+  revert markedObject c; decide
+
+/-- *ko* is a dative marker in every clause, and an accusative marker besides where the object takes
+it, the two cases [mohanan-1994] has it mark (p. 67). -/
+theorem isMarker_ko_iff (a : Aspect.Perfectivity) (markedObject : Bool) (c : _root_.Case) :
+    c.IsMarker (coreMarker a markedObject) (some Adpositions.ko) ↔
+      c = .dat ∨ c = .acc ∧ markedObject := by
+  cases a <;> revert markedObject c <;> decide
 
 /-- The arguments a simple postposition marks are those it is found on in some clause. -/
 theorem argument_mem_functions_iff : ∀ p ∈ Adpositions.inventory, ∀ r,

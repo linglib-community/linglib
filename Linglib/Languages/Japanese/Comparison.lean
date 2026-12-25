@@ -8,10 +8,10 @@ public import Linglib.Languages.Japanese.Adpositions
 
 Japanese marks the standard of comparison with the postposition *yori* 'than' and leaves the
 predicate without degree marking: *Taroo-wa Hanako-yori zutto haya-ku ki-ta* 'Taro came a lot
-earlier than Hanako'. The standard's case is fixed by the construction, the ablative the case
-language file records for *yori* (`Japanese.Adpositions.yori`), which `Studies/Stassen1985.lean`
-reads as Stassen's separative type. The superlative is formed with the adverb *itiban* 'most',
-*itiban haya-ku* 'the fastest'.
+earlier than Hanako'. The marker of the standard is fixed by the construction. It is the *yori*
+that marks a source elsewhere (`Japanese.Adpositions.yori`), and `Studies/Stassen1985.lean` reads
+the construction as Stassen's separative type. The superlative is formed with the adverb *itiban*
+'most', *itiban haya-ku* 'the fastest'.
 
 ## References
 
@@ -29,10 +29,10 @@ open Comparative
 no degree morphology. -/
 def yori : Comparative :=
   { standardMarker := Adpositions.yori.morphs
-  , standard := .adverbial (some .abl) }
+  , standard := .adverbial (some (.spatial none .source)) }
 
-theorem case?_standard_functions_inter_nonempty :
-    ∀ k ∈ yori.standard.case?, (k.functions ∩ Adpositions.yori.functions).Nonempty := by
+theorem function?_standard_mem_functions :
+    ∀ f ∈ yori.standard.function?, f ∈ Adpositions.yori.functions := by
   decide
 
 end Japanese.Comparison

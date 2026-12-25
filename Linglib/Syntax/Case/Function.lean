@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Case.Spatial
+public import Linglib.Semantics.Space.Defs
+public import Linglib.Syntax.Case.Basic
 public import Linglib.Syntax.Alignment.Role
 public import Mathlib.Data.Finset.Option
 public import Mathlib.Data.Fintype.Option
@@ -20,16 +21,28 @@ instrument or goal of motion. The cases of two languages rarely match, but their
 compared. For example, the datives of two languages are compared by listing the functions that
 each one covers.
 
-This file defines the functions and the set of functions that a comparative case value is named
-for. Not every function is a semantic role. The core arguments are the coding roles S, A and P,
-and the predicative possessor and the passive agent belong to particular constructions.
+This file defines the functions, the type of case each belongs to, and the functions a comparative
+case value is named for, which determine the value. Not every function is a semantic role. The core
+arguments are the coding roles S, A and P, and the predicative possessor and the passive agent
+belong to particular constructions.
+
+A spatial function is a direction with or without a configuration, and the function with none is
+the general one. In this sense the illative and the sublative are allatives, which mark motion into
+an interior and onto a surface. The functions are ordered by generality, `f ≤ g` when `g` is `f` or
+leaves its configuration open.
 
 ## Main definitions
 
 * `Case.Function`: the functions.
-* `Case.Function.kind`: the type of case a function belongs to.
+* `Case.Function.locative?`: the configuration and the mode of a spatial function.
+* `Case.Kind`, `Case.Function.kind`: the types of case, and the type a function belongs to.
 * `Case.functions`: the functions a case value is named for.
-* `Locative.ofFunction`: the locative of a spatial function.
+* `Case.Matches`: a set of functions matches a value.
+* `Case.IsMarker`: a marker of the argument roles is a marker of a value.
+
+## Main results
+
+* `Case.functionsEmbedding`: a case value is determined by the functions it is named for.
 
 ## Implementation notes
 
@@ -37,28 +50,40 @@ The recipient is the role `R`: the recipient of a transfer verb, together with w
 like it. The general map of case functions of [malchukov-narrog-2009] also places A, P, T and R
 beside the instrument, the beneficiary and the possessor.
 
-A spatial function is a direction with or without a configuration. These are the two dimensions
-of a system of spatial cases, and a system with a single series leaves the configuration
-unspecified.
-
 A function with no name of its own has the name of its case value, as `essive` does. The labels
 of the peripheral cases are close enough to semantic roles for this.
 
-`Case.functions` gives only the positive half of a name. A case called nominative must also leave
-P unmarked, which is a fact about the other cases of its language, and
-`Case.isMarker_roles_functions` compares the two. The allative and the ablative are named for the
-goal and the source with no configuration, and also for the goal and the source of the exterior, as
-in the Uralic series. A language file states which of these its case has. The oblique is named for
-no function.
+A case is grammatical when its primary function is a purely syntactic relation, so the type is
+defined on functions, and a language's case of several functions may mark functions of several
+types. The passive agent is a syntactic relation, since it may have any role that the subject of the
+active has, as in *The boss was hated by everyone*. The vocative and the second of two coordinated
+noun phrases are not dependents of a head, and their functions have no type. Blake's table of the
+types leaves out the partitive, which is put with the grammatical cases as the case of an object.
+
+The allative and the ablative are named for the general goal and source. Descriptions of the Uralic
+languages use the two labels in a narrower sense, for the goal and the source of the exterior, and
+a language file states that narrower function.
+
+The nominative, the accusative, the ergative, the absolutive and the dative are defined by what
+they do not mark as well as by what they mark. A dative marks the recipient where it is coded
+differently from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states
+both halves, of one marking of the roles. `Case.Matches` states the first half alone, of a list of
+functions, since the functions of a case are collected from many constructions and a case may
+contrast with another in one of them and not in the next. No other value is named for an argument
+role, and none has markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative
+and is named for no function, so that every case matches it.
 
 ## References
 
+* [blake-2001]
+* [creissels-2009]
 * [haspelmath-2003]
 * [haspelmath-2009]
-* [malchukov-narrog-2009]
-* [creissels-2009]
 * [haspelmath-2010]
 * [haspelmath-2011]
+* [haspelmath-2022]
+* [huddleston-pullum-2002]
+* [malchukov-narrog-2009]
 -/
 
 @[expose] public section
@@ -67,13 +92,15 @@ namespace Case
 
 open Locative
 
+/-! ### Functions -/
 
 /-- The functions a case or an adposition marks, the nodes of [haspelmath-2003]'s maps of dative
 and of instrumental functions among them. -/
 inductive Function where
   /-- A core argument or an object of a transfer verb, the recipient as `R`. -/
   | argument (r : ArgumentRole)
-  /-- Location at a place, or motion to, from or past it, in a configuration of it or in none. -/
+  /-- Location at a place, or motion to, from or past it, in a configuration of it, or in one left
+  open. -/
   | spatial (l : Option Configuration) (d : Direction)
   /-- The limit a motion or a time reaches (*as far as*, *until*). -/
   | terminative
@@ -122,53 +149,73 @@ inductive Function where
   | vocative
   deriving DecidableEq, Repr, Fintype
 
+/-- The types of case, by the relation that is a case's primary function. -/
+inductive Kind where
+  /-- A grammatical case marks a purely syntactic relation, as of a core argument or an adnominal
+  possessor. -/
+  | grammatical
+  /-- A spatial case marks location, source, destination or path, alone or with another notion. -/
+  | spatial
+  /-- A semantic case marks another semantic relation, as of an instrument or a companion. -/
+  | semantic
+  deriving DecidableEq, Repr, Fintype
+
 namespace Function
 
+/-- `f ≤ g` when `f` is an instance of `g`: the same function, or a spatial function of which `g`
+leaves the configuration open. -/
+instance : PartialOrder Function where
+  le f g := f = g ∨ ∃ l d, f = spatial l d ∧ g = spatial none d
+  le_refl _ := .inl rfl
+  le_trans := by
+    rintro f g h (rfl | ⟨l, d, rfl, rfl⟩) (rfl | ⟨l', d', h', rfl⟩)
+    · exact .inl rfl
+    · exact .inr ⟨l', d', h', rfl⟩
+    · exact .inr ⟨l, d, rfl, rfl⟩
+    · cases h'
+      exact .inr ⟨l, _, rfl, rfl⟩
+  le_antisymm := by
+    rintro f g (rfl | ⟨l, d, rfl, rfl⟩) (h | ⟨l', d', h', h⟩)
+    · rfl
+    · rfl
+    · exact h.symm
+    · cases h'
+      exact h
+
+theorem le_def {f g : Function} : f ≤ g ↔ f = g ∨ ∃ l d, f = spatial l d ∧ g = spatial none d :=
+  .rfl
+
+instance : DecidableLE Function := fun _ _ ↦ decidable_of_iff' _ le_def
+
+/-- The configuration and the mode of a spatial function, a terminative path for the terminative
+and the basic mode of its direction for every other. -/
+def locative? : Function → Option Locative
+  | spatial l d => some ⟨l, d.mode⟩
+  | terminative => some ⟨none, .directional .terminative⟩
+  | _ => none
+
 /-- The direction of a spatial function, the goal for the terminative. -/
-def direction? : Function → Option Direction
-  | spatial _ d => some d
-  | terminative => some .goal
-  | _ => none
+def direction? (f : Function) : Option Direction := f.locative?.map (·.mode.direction)
 
-/-- The configuration of a spatial function. -/
-def configuration? : Function → Option Configuration
-  | spatial l _ => l
-  | _ => none
+@[simp] theorem direction?_spatial (l : Option Configuration) (d : Direction) :
+    (spatial l d).direction? = some d := by
+  simp [direction?, locative?]
 
-/-- The mode of a spatial function: a terminative path for the terminative, and the basic mode
-of its direction otherwise. -/
-def mode? : Function → Option Mode
-  | spatial _ d => some d.mode
-  | terminative => some (.directional .terminative)
-  | _ => none
+/-- The type of case a function belongs to. -/
+def kind : Function → Option Kind
+  | argument _ | possessor | passiveAgent | partitive => some .grammatical
+  | spatial _ _ | terminative => some .spatial
+  | predicativePossessor | externalPossessor | experiencer | beneficiary | judicantis | purpose
+  | cause | instrumental | comitative | coAgent | temporal | comparative | essive | translative
+  | abessive => some .semantic
+  | conjunctive | vocative => none
 
-/-- The locative of a function, its configuration and the mode of its path, static where it has
-no path. -/
-def _root_.Locative.ofFunction (f : Function) : Locative :=
-  { configuration := f.configuration?, mode := f.mode?.getD .static }
-
-/-- The type of case a function belongs to: the arguments, the possessor, the partitive and the
-vocative to the grammatical cases, as `Case.kind` has their values. -/
-def kind : Function → Kind
-  | argument _ | possessor | partitive | vocative => .grammatical
-  | spatial _ _ | terminative => .spatial
-  | _ => .semantic
-
-/-- The pairs of a configuration and a direction among a set of functions. -/
-def cells (fs : Finset Function) : Finset (Configuration × Direction) :=
-  Finset.univ.filter fun p ↦ spatial (some p.1) p.2 ∈ fs
-
-@[simp] theorem mem_cells {fs : Finset Function} {p : Configuration × Direction} :
-    p ∈ cells fs ↔ spatial (some p.1) p.2 ∈ fs := by
-  simp [cells]
-
-/-- The argument roles among a set of functions. -/
-def roles (fs : Finset Function) : Set ArgumentRole := {r | argument r ∈ fs}
-
-@[simp] theorem mem_roles {fs : Finset Function} {r : ArgumentRole} :
-    r ∈ roles fs ↔ argument r ∈ fs := Iff.rfl
+theorem kind_eq_spatial_iff {f : Function} : f.kind = some .spatial ↔ f.locative?.isSome := by
+  cases f <;> simp [kind, locative?]
 
 end Function
+
+/-! ### Case values -/
 
 /-- The functions a comparative case value is named for. -/
 def functions : Case → Finset Function
@@ -192,21 +239,42 @@ def functions : Case → Finset Function
   | transl => {.translative}
   | abess => {.abessive}
   | ter => {.terminative}
-  | all => {.spatial none .goal, .spatial (some .exterior) .goal}
-  | abl => {.spatial none .source, .spatial (some .exterior) .source}
-  | c => (c.dirOf.map (.spatial c.configurationOf)).toFinset
+  | loc => {.spatial none .place}
+  | all => {.spatial none .goal}
+  | abl => {.spatial none .source}
+  | perl => {.spatial none .route}
+  | ine => {.spatial (some .interior) .place}
+  | ill => {.spatial (some .interior) .goal}
+  | ela => {.spatial (some .interior) .source}
+  | sup => {.spatial (some .surface) .place}
+  | sub => {.spatial (some .surface) .goal}
+  | del => {.spatial (some .surface) .source}
+  | ade => {.spatial (some .exterior) .place}
 
-/-- A value is named for functions of its direction. -/
-theorem direction?_eq_dirOf_of_mem_functions (c : Case) :
-    ∀ f ∈ c.functions, f.direction? = c.dirOf := by
-  cases c <;> simp [functions, Function.direction?, dirOf, configurationOf]
+/-- A comparative case value is determined by the functions it is named for. -/
+@[simps]
+def functionsEmbedding : Case ↪ Finset Function := ⟨functions, by decide⟩
 
-/-- A value is named for functions of the shape of its path. -/
-theorem mode?_eq_of_mem_functions (c : Case) : ∀ f ∈ c.functions, f.mode? = c.mode? := by
-  cases c <;> simp [functions, Function.mode?, mode?, dirOf, configurationOf]
+/-- A case or an adposition with the functions `fs` *matches* a comparative value when it marks each
+function the value is named for or an instance of it. The Finnish allative, which marks motion onto
+a surface and the recipient, matches both the allative and the dative. -/
+def Matches (c : Case) (fs : Finset Function) : Prop := ∀ f ∈ c.functions, ∃ g ∈ fs, g ≤ f
 
-/-- A value is named for functions of its type. -/
-theorem kind_eq_of_mem_functions (c : Case) : ∀ f ∈ c.functions, f.kind = c.kind := by
-  cases c <;> simp [functions, Function.kind, kind, dirOf, configurationOf]
+instance (c : Case) (fs : Finset Function) : Decidable (c.Matches fs) :=
+  inferInstanceAs (Decidable (∀ f ∈ c.functions, ∃ g ∈ fs, g ≤ f))
+
+/-- Under a marking `m` of the argument roles, `k` is a *marker* of a comparative value when it
+marks a role the value is named for and, of the roles compared with that one, exactly those the
+value is named for. S, A and P are compared with one another, and R with T. So a nominative marker
+marks S and A but not P ([haspelmath-2022] (1)), and a dative marker R but not T ([haspelmath-2010]
+(2)). -/
+def IsMarker {κ : Type*} (c : Case) (m : ArgumentRole → κ) (k : κ) : Prop :=
+  ∃ r, m r = k ∧ .argument r ∈ c.functions ∧
+    ∀ r', (r' ∈ ArgumentRole.core ↔ r ∈ ArgumentRole.core) →
+      (m r' = k ↔ .argument r' ∈ c.functions)
+
+instance {κ : Type*} [DecidableEq κ] (c : Case) (m : ArgumentRole → κ) (k : κ) :
+    Decidable (c.IsMarker m k) :=
+  inferInstanceAs (Decidable (∃ _, _ ∧ _))
 
 end Case

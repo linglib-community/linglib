@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Case.Function
 public import Linglib.Syntax.Alignment.Basic
 public import Linglib.Morphology.Morph.Basic
 
@@ -14,7 +14,8 @@ their suffix to the oblique stem, as do the locative forms of `Locatives.lean`, 
 absolutive and the adverbial are built on the direct stem. Tanti has the absolutive, ergative,
 genitive, dative and comitative of most Dargwa varieties and an adverbial case of nominal and
 secondary predicates besides, which goes under the comparative label of the essive. The
-alignment is ergative without a split, A ergative and S and P absolutive.
+alignment is ergative without a split, A ergative and S and P absolutive, and the recipient is
+dative.
 
 ## Main definitions
 
@@ -22,13 +23,15 @@ alignment is ergative without a split, A ergative and S and P absolutive.
   named for
 * `Dargwa.Tanti.obliqueStem`: the oblique stem suffix *-li*
 * `Dargwa.Tanti.Case.exponent`: the suffixes of a case after the direct stem
-* `Dargwa.Tanti.marking`: the ergative marking of the core arguments
+* `Dargwa.Tanti.marking`: the case of each argument role
 
 ## Main results
 
 * `Dargwa.Tanti.Case.builtOnOblique_iff`: the ergative, dative and comitative are the cases built
   on the oblique stem
 * `Dargwa.Tanti.isErgative_marking`: the marking is the ergative alignment
+* `Dargwa.Tanti.isMarker_label_marking`: the cases of the marking are markers of the values they
+  are named for
 
 ## Implementation notes
 
@@ -102,14 +105,21 @@ theorem builtOnOblique_iff (c : Case) :
 
 end Case
 
-/-- The marking of the core arguments is ergative, A ergative and S and P absolutive, with no
-split by tense or aspect. -/
+/-- The case of each argument role: A is ergative and S and P absolutive, with no split by tense or
+aspect ([sumbatova-2021] Table 4.3), and of the objects of 'give' the recipient is dative and the
+theme absolutive (example (38)). -/
 def marking : ArgumentRole → Case
   | .A => .erg
-  | .S | .P | .R | .T => .abs
+  | .S | .P | .T => .abs
+  | .R => .dat
 
 /-- The marking is the ergative alignment. -/
 theorem isErgative_marking : Alignment.IsErgative (Case.label ∘ marking) := by
   decide
+
+/-- The absolutive, the ergative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
 
 end Dargwa.Tanti

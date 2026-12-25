@@ -28,11 +28,11 @@ open Comparative
 /-- The *se*-comparative, whose standard takes the postposition *se* in its ablative use. -/
 def se : Comparative :=
   { standardMarker := Adpositions.se.morphs
-  , standard := .adverbial (some .abl)
+  , standard := .adverbial (some (.spatial none .source))
   , degreeMarkers := [.free "zyaadaa"] }
 
-theorem case?_standard_functions_inter_nonempty :
-    ∀ k ∈ se.standard.case?, (k.functions ∩ Adpositions.se.functions).Nonempty := by
+theorem function?_standard_mem_functions :
+    ∀ f ∈ se.standard.function?, f ∈ Adpositions.se.functions := by
   decide
 
 end HindiUrdu.Comparison

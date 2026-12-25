@@ -52,11 +52,9 @@ def Case.label : Case → _root_.Case
 which has a marker of its own ([creissels-2009]). -/
 def Case.functions : Case → Finset _root_.Case.Function
   | dat => {.argument .R, .spatial none .place}
-  | abl => {.spatial none .source}
   | c => c.label.functions
 
-theorem Case.label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 end Mongolian

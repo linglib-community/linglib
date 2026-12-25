@@ -24,6 +24,6 @@ open Comparative
 /-- The *min*-comparative, whose standard follows the separative preposition *min*. -/
 def min : Comparative :=
   { standardMarker := [.free "min"]
-  , standard := .adverbial (some .abl) }
+  , standard := .adverbial (some (.spatial none .source)) }
 
 end Arabic.ModernStandard.Comparison

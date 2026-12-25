@@ -58,8 +58,7 @@ def Case.functions : Case → Finset _root_.Case.Function
   | dat => {.argument .R, .possessor}
   | c => c.label.functions
 
-theorem Case.label_functions_inter_nonempty (c : Case) :
-    (c.label.functions ∩ c.functions).Nonempty := by
+theorem Case.label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 /-- The forms of the definite article (§83): *der* in the masculine and *s* in the neuter

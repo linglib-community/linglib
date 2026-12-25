@@ -126,13 +126,10 @@ def position : Case → Option Position
   | .acc | .erg | .obl => some .accErg
   | .gen => some .gen
   | .dat => some .dat
-  | .inst => some .ablInst
+  | .loc | .ine | .sup | .ade => some .loc
+  | .abl | .ela | .del | .inst => some .ablInst
   | .voc => none
-  | c =>
-    match c.dirOf with
-    | some .place => some .loc
-    | some .source => some .ablInst
-    | _ => some .other
+  | _ => some .other
 
 /-- The positions an inventory fills. -/
 def positions (inv : Finset Case) : Finset Position := inv.biUnion fun c ↦ (position c).toFinset

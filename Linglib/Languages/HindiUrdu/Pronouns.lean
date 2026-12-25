@@ -165,12 +165,11 @@ end Inflection
 def nominals : List Nominal :=
   open Inflection in [maii, tuu, ham, tum, aap, yah, ye, vah, ve, jo, joPl, kaun, kaunPl]
 
-/-- Some pronoun is irregular with a simple postposition exactly when the postposition marks a
-grammatical function: with *ne*, *ko* and *kaa*, which mark the arguments and the possessor, and
-not with *se*, *mẽ*, *par* or *tak*. -/
+/-- Some pronoun is irregular with a simple postposition exactly when the postposition marks an
+argument or the possessor: with *ne*, *ko* and *kaa*, and not with *se*, *mẽ*, *par* or *tak*. -/
 theorem exists_marking_ne_iff : ∀ p ∈ inventory,
     (∃ n ∈ nominals, Nominal.marking.realize n p ≠ {n.phrase p}) ↔
-      ∃ f ∈ p.functions, f.kind = .grammatical := by
+      (∃ r, .argument r ∈ p.functions) ∨ .possessor ∈ p.functions := by
   decide +kernel
 
 /-- *Ko* is the one simple postposition with which a pronoun has two forms. -/
