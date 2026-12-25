@@ -1,4 +1,36 @@
-[
+{
+  "features": [
+    {"key": "form", "lean": "form", "type": "Form", "doc": "The tense of the sentence, alone or under an evidential.", "levels": [
+      {"name": "willFuture", "label": "future (will)", "doc": "*will* of a future event"},
+      {"name": "simplePast", "label": "simple past", "doc": "the English simple past"},
+      {"name": "willHave", "label": "will have V-ed", "doc": "*will have* of a past event"},
+      {"name": "willNow", "label": "will now be V-ing", "doc": "*will be* of a present event"},
+      {"name": "presentProgressive", "label": "present progressive", "doc": "the English present progressive"},
+      {"name": "tePast", "label": "-te PAST", "doc": "Korean *-te* over the past *-ess*"},
+      {"name": "tePresent", "label": "-te PRES", "doc": "Korean *-te* over the null present"},
+      {"name": "teFuture", "label": "-te FUT", "doc": "Korean *-te* over the future *-kyess*"},
+      {"name": "neyPast", "label": "-ney PAST", "doc": "Korean *-ney* over the past *-ess*"},
+      {"name": "neyPresent", "label": "-ney PRES", "doc": "Korean *-ney* over the null present"},
+      {"name": "neyFuture", "label": "-ney FUT", "doc": "Korean *-ney* over the future *-kyess*"},
+      {"name": "lNonfuture", "label": "NFUT + -l", "doc": "Bulgarian *-l* with the null nonfuture"},
+      {"name": "lFuture", "label": "FUT + -l", "doc": "Bulgarian *-l* with the future *šte*"}
+    ]},
+    {"key": "timeline", "lean": "timeline", "type": "Timeline", "doc": "The order in the scenario of the event, the acquisition of the evidence and speech.", "levels": [
+      {"name": "evidenceSpeechEvent", "label": "evidence < speech < event", "doc": "the evidence is acquired before speech, and the event is after it"},
+      {"name": "evidenceEventSpeech", "label": "evidence < event < speech", "doc": "the evidence is acquired before the event, and the event is before speech"},
+      {"name": "eventEvidenceSpeech", "label": "event < evidence < speech", "doc": "the evidence is acquired after the event and before speech"},
+      {"name": "evidenceEventAtSpeech", "label": "evidence < event = speech", "doc": "the evidence is acquired before an event under way at speech"},
+      {"name": "evidenceAtEventSpeech", "label": "evidence = event < speech", "doc": "the evidence is acquired during the event, before speech"},
+      {"name": "allAtSpeech", "label": "evidence = event = speech", "doc": "the evidence is acquired at speech from an event under way"},
+      {"name": "eventEvidenceAtSpeech", "label": "event < evidence = speech", "doc": "the evidence is acquired at speech, after the event"},
+      {"name": "evidenceAtSpeechEvent", "label": "evidence = speech < event", "doc": "the evidence is acquired at speech, before the event"}
+    ]},
+    {"key": "scheduled", "lean": "scheduled", "type": "Scheduled", "doc": "Whether the event is planned or scheduled.", "levels": [
+      {"name": "yes", "label": "yes", "doc": "the event is planned or scheduled"}
+    ]}
+  ],
+  "index": {"type": "Example", "doc": "The examples of the paper."},
+  "examples": [
   {
     "id": "cumming2026_1",
     "source": {"bibkey": "cumming-2026", "paperLabel": "(1)"},
@@ -14,9 +46,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "future (will)"],
-      ["acquisitionTime", "0"],
-      ["speechTime", "1"],
-      ["eventTime", "2"]
+      ["timeline", "evidence < speech < event"]
     ],
     "comment": "Assertible on prior inferential grounds; Cumming's version of Ninan's case.",
     "verified": "page-image"
@@ -36,9 +66,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "simple past"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "2"],
-      ["speechTime", "3"],
+      ["timeline", "evidence < event < speech"],
       ["felicity", "infelicitous"]
     ],
     "comment": "Asserting it would suggest further, post-prandial grounds. (2) is printed without a judgment mark; the infelicity on prior inferential grounds is stated in prose ('Can I now assert the following...? It seems not.').",
@@ -59,9 +87,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "simple past"],
-      ["eventTime", "2"],
-      ["acquisitionTime", "3"],
-      ["speechTime", "4"]
+      ["timeline", "event < evidence < speech"]
     ],
     "comment": "Hearsay causally downstream of the event; direct witnessing and the empty plate are the paper's other downstream grounds.",
     "verified": "page-image"
@@ -81,9 +107,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "will have V-ed"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "2"],
-      ["speechTime", "3"]
+      ["timeline", "evidence < event < speech"]
     ],
     "comment": "Felicitous though the grounds have not changed since (1).",
     "verified": "page-image"
@@ -103,9 +127,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "will now be V-ing"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "2"],
-      ["speechTime", "2"]
+      ["timeline", "evidence < event = speech"]
     ],
     "comment": "The constraint is absent when the future form speaks about the present; the scenario, during the meal on the prior inferential grounds of (1), is reconstructed.",
     "verified": "page-image"
@@ -125,9 +147,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "present progressive"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "2"],
-      ["speechTime", "2"],
+      ["timeline", "evidence < event = speech"],
       ["felicity", "infelicitous"]
     ],
     "comment": "Ninan's observation that present-tense sentences too cannot be asserted on prior inferential grounds; the scenario, during the meal on the prior inferential grounds of (1), is reconstructed. (12b) is printed without a judgment mark in the list (12); the infelicity on prior inferential grounds is stated in prose, citing Ninan (2022, p. 406).",
@@ -148,9 +168,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "will have V-ed"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "1"],
-      ["speechTime", "2"]
+      ["timeline", "evidence < event < speech"]
     ],
     "comment": "Felicitous only with a non-abductive inferential justification; the scenario, after the meeting on economic indicators known beforehand, is reconstructed from (3a).",
     "verified": "page-image"
@@ -170,9 +188,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "will have V-ed"],
-      ["eventTime", "1"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "3"],
+      ["timeline", "event < evidence < speech"],
       ["felicity", "infelicitous"]
     ],
     "comment": "No good on evidence causally downstream of the meeting. (21a) is printed without a judgment mark; the prose says it 'is no good if you have just read in the evening paper that the rates were raised'.",
@@ -195,9 +211,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-te PRES"],
-      ["eventTime", "1"],
-      ["acquisitionTime", "1"],
-      ["speechTime", "2"]
+      ["timeline", "evidence = event < speech"]
     ],
     "comment": "Present tense under -te: the sensory evidence is contemporaneous with the event.",
     "verified": "page-image"
@@ -219,9 +233,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-te PAST"],
-      ["eventTime", "0"],
-      ["acquisitionTime", "1"],
-      ["speechTime", "2"]
+      ["timeline", "event < evidence < speech"]
     ],
     "comment": "Past tense under -te: the event precedes the sensory evidence.",
     "verified": "page-image"
@@ -243,9 +255,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-te FUT"],
-      ["acquisitionTime", "1"],
-      ["eventTime", "2"],
-      ["speechTime", "3"]
+      ["timeline", "evidence < event < speech"]
     ],
     "comment": "Future tense under -te: forward-looking inferential evidence for an event that has since come and gone.",
     "verified": "page-image"
@@ -267,9 +277,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-ney PRES"],
-      ["eventTime", "2"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"]
+      ["timeline", "evidence = event = speech"]
     ],
     "comment": "Under -ney the sensory evidence is present, so the present tense settles both perspectives.",
     "verified": "page-image"
@@ -292,9 +300,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-ney PAST"],
-      ["eventTime", "1"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"]
+      ["timeline", "event < evidence = speech"]
     ],
     "comment": "Past tense under -ney: the event precedes the present sensory evidence.",
     "verified": "page-image"
@@ -317,9 +323,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-ney FUT"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"],
-      ["eventTime", "3"]
+      ["timeline", "evidence = speech < event"]
     ],
     "comment": "Future tense under -ney: present evidence that is prospective is for a future event.",
     "verified": "page-image"
@@ -342,9 +346,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "NFUT + -l"],
-      ["eventTime", "1"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "3"]
+      ["timeline", "event < evidence < speech"]
     ],
     "comment": "Nonfuture under -l: the evidence is downstream of the event. Cumming prints Pariz; Koev (2017) prints Pariž, the standard transliteration.",
     "verified": "page-image"
@@ -367,9 +369,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "FUT + -l"],
-      ["eventTime", "1"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "3"]
+      ["timeline", "event < evidence < speech"]
     ],
     "comment": "Future under -l requires prospective evidence, which the scenario lacks. Cumming prints Pariz; Koev (2017) prints Pariž, the standard transliteration.",
     "verified": "page-image"
@@ -392,9 +392,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "FUT + -l"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "1"],
-      ["speechTime", "2"]
+      ["timeline", "evidence < event < speech"]
     ],
     "comment": "The future appears on a sentence describing an event in the past. Cumming prints Pariz; Koev (2017) prints Pariž, the standard transliteration.",
     "verified": "page-image"
@@ -417,9 +415,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "NFUT + -l"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "1"],
-      ["speechTime", "2"]
+      ["timeline", "evidence < event < speech"]
     ],
     "comment": "Nonfuture under -l requires downstream evidence, which a forecast is not. Cumming prints Pariz; Koev (2017) prints Pariž, the standard transliteration.",
     "verified": "page-image"
@@ -441,9 +437,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "NFUT + -l"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"],
-      ["eventTime", "3"]
+      ["timeline", "evidence = speech < event"]
     ],
     "comment": "Nonfuture evidential sentences are restricted to events in the present or past of speech time; the acquisition time is stipulated at speech.",
     "verified": "page-image"
@@ -466,10 +460,8 @@
     "readings": [],
     "paperFeatures": [
       ["form", "NFUT + -l"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"],
-      ["eventTime", "3"],
-      ["scheduled", "true"]
+      ["timeline", "evidence = speech < event"],
+      ["scheduled", "yes"]
     ],
     "comment": "A planned event is exempt from both the utterance and the evidential perspective of the nonfuture evidential.",
     "verified": "page-image"
@@ -492,10 +484,8 @@
     "readings": [],
     "paperFeatures": [
       ["form", "-te PRES"],
-      ["acquisitionTime", "1"],
-      ["speechTime", "2"],
-      ["eventTime", "5"],
-      ["scheduled", "true"]
+      ["timeline", "evidence < speech < event"],
+      ["scheduled", "yes"]
     ],
     "comment": "A scheduled event that the speaker has not witnessed takes the present tense under -te. Cumming prints nayewu-ey; Lee (2013) prints naycwu-ey (Yale romanization of 'next week'). Lee's translation reads 'Obama comes to Korea next week'.",
     "verified": "page-image"
@@ -515,10 +505,8 @@
     "readings": [],
     "paperFeatures": [
       ["form", "simple past"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "1"],
-      ["speechTime", "2"],
-      ["scheduled", "true"]
+      ["timeline", "evidence < event < speech"],
+      ["scheduled", "yes"]
     ],
     "comment": "A planned event exempt from the downstream requirement of the simple past.",
     "verified": "page-image"
@@ -538,10 +526,8 @@
     "readings": [],
     "paperFeatures": [
       ["form", "simple past"],
-      ["acquisitionTime", "0"],
-      ["eventTime", "1"],
-      ["speechTime", "2"],
-      ["scheduled", "true"]
+      ["timeline", "evidence < event < speech"],
+      ["scheduled", "yes"]
     ],
     "comment": "A scheduled event exempt from the downstream requirement of the simple past.",
     "verified": "page-image"
@@ -561,9 +547,7 @@
     "readings": [],
     "paperFeatures": [
       ["form", "present progressive"],
-      ["acquisitionTime", "2"],
-      ["speechTime", "2"],
-      ["eventTime", "3"]
+      ["timeline", "evidence = speech < event"]
     ],
     "comment": "The present tense normally requires the event to overlap the present; the acquisition time is stipulated at speech. Expands the starred variant of the printed (30) 'Alma is enjoying the meal (right now/*tonight).'",
     "verified": "page-image"
@@ -583,10 +567,8 @@
     "readings": [],
     "paperFeatures": [
       ["form", "present progressive"],
-      ["acquisitionTime", "0"],
-      ["speechTime", "1"],
-      ["eventTime", "2"],
-      ["scheduled", "true"]
+      ["timeline", "evidence < speech < event"],
+      ["scheduled", "yes"]
     ],
     "comment": "The futurate present: a planned future event described with the present tense.",
     "verified": "page-image"
@@ -606,12 +588,11 @@
     "readings": [],
     "paperFeatures": [
       ["form", "present progressive"],
-      ["acquisitionTime", "0"],
-      ["speechTime", "1"],
-      ["eventTime", "2"],
-      ["scheduled", "true"]
+      ["timeline", "evidence < speech < event"],
+      ["scheduled", "yes"]
     ],
     "comment": "The futurate present: a scheduled event described with the present tense.",
     "verified": "page-image"
   }
 ]
+}

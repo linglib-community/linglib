@@ -31,10 +31,9 @@ has an evidential proposition that entails its scope (`Evidential.evidence_subse
 is a property of the relation and not of the source: a language may have a veridical reportative
 beside a sensory evidential that is not.
 
-This file and those it imports use neither modality nor tense. Accounts on which evidence is
-what a body of privileged information or a modal base settles are developed from
-`Evidentiality/Modal/`, and accounts on which an evidential locates the acquisition of the
-evidence in time from `Evidentiality/Temporal/`.
+This file and those it imports use neither modality nor tense. Accounts on which an evidential
+locates the acquisition of the evidence in time are developed from `Evidentiality/Temporal/`,
+where an evidence relation takes the time of the acquisition as a further argument.
 
 ## Implementation notes
 
@@ -47,11 +46,9 @@ excludes indirect evidence for it.
 
 * The evidence of a report is the content of a speech event; the content function of
   attitude reports is not yet related to `ev` at the hearsay and quotative parameters.
-* The time at which evidence is acquired (`Evidential.Frame`, in `Evidentiality/Temporal/Frame.lean`)
-  is not an argument of `ev`, so the temporal accounts are not yet stated on an evidence relation.
-* The presupposition of indirect evidence in [izvorski-1997] and the information sources of the
-  St'át'imcets modals in [matthewson-2016] are stated in their studies on Kratzer backgrounds,
-  not on an evidence relation.
+* Accounts on which evidence is what a body of privileged information or a modal base settles, as
+  in [von-fintel-gillies-2010], [matthewson-2016] and the presupposition of indirect evidence in
+  [izvorski-1997], are not yet stated on an evidence relation.
 
 ## References
 
