@@ -23,12 +23,13 @@ a primary form and each later one in the form its predecessor determines, and th
 is in the form the last auxiliary determines.
 
 This file reads the verb group of each example from the spans the rows mark and proves that an
-example is acceptable exactly when its verbs are such a group. The grammar's table has sixteen
-rows because each auxiliary has the form that every earlier one determines, so that all four are
-optional, and its rows are the sixteen choices, each once. The starred examples fail for two
-reasons. In *had could win* and four others a modal is not first, and no auxiliary determines a
-form that a modal has. In *is having read* and *was been eating* each form is the one its
-predecessor determines, and only the order of the auxiliaries is violated.
+example is acceptable exactly when its verbs are such a group. The grammar counts sixteen
+combinations, as the four auxiliaries are optional and fixed in their order, and lists them in a
+table. The forms leave all four optional because each auxiliary has the form that every earlier
+one determines, and the rows of the table are the sixteen choices, each once. The starred examples
+fail for two reasons. In *had could win* and four others a modal is not first, which the grammar
+derives from the modals' lack of secondary forms. In *is having read* and *was been eating* each
+form is the one its predecessor determines, and only the order of the auxiliaries is violated.
 
 ## Main declarations
 
@@ -47,8 +48,10 @@ predecessor determines, and only the order of the auxiliaries is violated.
 * A span names the lexeme its word is a form of. The entry is found among the forms of that
   lexeme by the spelling of the word, so *have* after a modal is read as the plain form and
   *have* after a subject as the plain present.
-* Only examples whose verbs are modals, *have*, *be* and a lexical verb are recorded. The
-  examples with *do* and with aspectual *use* are not.
+* The table prints no mark on the rows with two secondary forms of *be*, as *will be being taken*,
+  and they are acceptable here. The grammar says that some speakers avoid them (p. 106).
+* Only examples whose verbs are modals, *have*, *be* and a lexical verb are recorded, and not all of
+  those. The examples with *do*, with aspectual *use* and with *be able* are not.
 
 ## References
 

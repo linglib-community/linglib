@@ -520,13 +520,14 @@ def sequence : List Construction := [modal, perfect, progressive, passive]
 theorem pairwise_canPrecede_sequence : sequence.Pairwise Construction.CanPrecede := by decide
 
 /-- The four auxiliaries are all optional: any of them, in their order, are realized by some forms
-with the first in a primary form ([huddleston-pullum-2002] ch. 3 §2.3). -/
+with the first in a primary form ([huddleston-pullum-2002] ch. 3 §2.3, p. 105). -/
 theorem exists_realizes_of_sublist {cs : List Construction} (h : cs <+ sequence) :
     ∃ l m, Construction.Realizes cs l none m :=
   Construction.forall_sublist_exists_realizes_iff.2 ⟨pairwise_canPrecede_sequence, by decide⟩ cs h
 
-/-- The forms of the auxiliaries and of the verb after them tell which of the four they realize,
-although the progressive and the passive share the forms of *be*. -/
+/-- The forms of the auxiliaries and of the verb after them tell which of the four they realize. The
+progressive and the passive share forms of *be*, and are told apart by the verb that follows, a
+gerund-participle or a past participle ([huddleston-pullum-2002] ch. 3 §2.3, p. 106). -/
 theorem eq_of_realizes {cs cs' : List Construction} (hcs : cs ⊆ sequence) (hcs' : cs' ⊆ sequence)
     {l : List Auxiliary.Form} {n m : Option Tense.Form.Nonfinite}
     (h : Construction.Realizes cs l n m) (h' : Construction.Realizes cs' l n m) : cs = cs' :=
