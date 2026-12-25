@@ -17,15 +17,13 @@ An autoregressive sequence model over an alphabet `α` gives, after every prefix
 over the next symbol or the end of the string, `none`. The probability that a string begins with a
 prefix is the product of the conditional probabilities along it, and the probability of the string
 itself multiplies in the probability of ending after it. Prefixes act on a model by starting it
-after the prefix, and the part of the string law carried by the strings extending a prefix is the
-string law of the model after it, scaled by the probability of the prefix.
+after the prefix.
 
 ## Main definitions
 
 * `AutoregressiveSequenceModel α`: a Markov kernel from prefixes to the next symbol or the end.
 * `condPrefixProb`, `prefixProb`, `stringProb`: the probability that the continuation of a context
   begins with a string, that a string begins with a prefix, and of a string itself.
-* `stringMeasure`: the law of the generated string.
 * `after`: the model after a context.
 
 ## Main results
@@ -34,14 +32,11 @@ string law of the model after it, scaled by the probability of the prefix.
   product of the conditional probabilities of the symbols.
 * `AutoregressiveSequenceModel.after_after`: the model after `c` and then after `c'` is the model
   after `c ++ c'`.
-* `AutoregressiveSequenceModel.comap_append_left_stringMeasure`: the pullback of the string law
-  along `x ++ ·` is the string law of the model after `x`, scaled by the prefix probability of `x`.
 
 ## Implementation notes
 
-The alphabet need only carry a measurable space; [du-etal-2023] take it finite. The surprisal of a
-string counts the end of the string, so that it is the negative logarithm of the probability of
-the string (`surprisal_stringMeasure`) rather than of its prefix probability.
+The alphabet is any measurable space; [du-etal-2023] take it finite. Prefixes carry the σ-algebra of
+lists, so that the distribution of the next symbol depends measurably on the symbols before it.
 
 ## References
 
@@ -136,31 +131,12 @@ theorem prefixProb_concat (x : List α) (a : α) :
 ending after it. -/
 noncomputable def stringProb (x : List α) : ℝ≥0∞ := M.prefixProb x * M.next x {none}
 
-/-- The law of the generated string, carried by the finite strings. -/
-noncomputable def stringMeasure : Measure (List α) :=
-  Measure.sum fun x ↦ M.stringProb x • Measure.dirac x
-
-@[simp] theorem stringMeasure_singleton (x : List α) : M.stringMeasure {x} = M.stringProb x :=
-  Measure.sum_smul_dirac_singleton
-
-theorem stringMeasure_real_singleton (x : List α) :
-    M.stringMeasure.real {x} = (M.prefixProb x).toReal * (M.next x).real {none} := by
-  rw [measureReal_def, stringMeasure_singleton, stringProb, ENNReal.toReal_mul, measureReal_def]
-
-theorem stringMeasure_univ : M.stringMeasure Set.univ = ∑' x, M.stringProb x := by
-  simp [stringMeasure, Measure.sum_apply _ MeasurableSet.univ]
-
-/-- An integral against the law of the string is a sum weighted by the string probabilities. -/
-theorem lintegral_stringMeasure (f : List α → ℝ≥0∞) :
-    ∫⁻ x, f x ∂M.stringMeasure = ∑' x, M.stringProb x * f x := by
-  simp [stringMeasure, lintegral_sum_measure, lintegral_smul_measure]
-
 /-! ### Continuations -/
 
 /-- The model after the context `c`: after each prefix `u` it continues as the model does after
 `c ++ u`. -/
 noncomputable def after (c : List α) : AutoregressiveSequenceModel α where
-  next := M.next.comap (c ++ ·) .of_discrete
+  next := M.next.comap (c ++ ·) (measurable_append_left c)
 
 @[simp] theorem next_after (c u : List α) : (M.after c).next u = M.next (c ++ u) := rfl
 
@@ -196,7 +172,7 @@ theorem stringProb_cons (a : α) (x : List α) :
 theorem condPrefixProb_le_one (c x : List α) : M.condPrefixProb c x ≤ 1 := by
   induction x generalizing c with
   | nil => simp
-  | cons a x ih => exact mul_le_one' prob_le_one (ih _)
+  | cons a x ih => exact mul_le_one prob_le_one (ih _)
 
 theorem prefixProb_ne_top (x : List α) : M.prefixProb x ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top (M.condPrefixProb_le_one [] x)
@@ -213,18 +189,6 @@ theorem toENNReal_neg_log_condPrefixProb (c x : List α) :
       (condPrefixProb_le_one _ _ _), ih]
     simp [Fin.sum_univ_succ, surprisal, List.append_assoc]
 
-/-- The surprisal of a string under the string law is the sum of the surprisals of its symbols and
-of the end of the string after it. -/
-theorem surprisal_stringMeasure (x : List α) :
-    surprisal M.stringMeasure x =
-      ∑ i : Fin x.length, surprisal (M.next (x.take i)) (some x[i]) +
-        surprisal (M.next x) none := by
-  rw [surprisal, stringMeasure_singleton, stringProb, prefixProb,
-    ENNReal.toENNReal_neg_log_mul (condPrefixProb_le_one _ _ _) (prob_le_one (μ := M.next x)),
-    toENNReal_neg_log_condPrefixProb]
-  simp only [List.nil_append]
-  rfl
-
 /-- A model whose every continuation has positive probability gives every prefix positive
 probability. -/
 theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : List α) :
@@ -232,28 +196,5 @@ theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : Lis
   induction x generalizing c with
   | nil => simp
   | cons a x ih => exact mul_ne_zero (h c a) (ih _)
-
-/-- The pullback of the string law along `x ++ ·` is the string law of the model after `x`, scaled
-by the prefix probability of `x`. -/
-theorem comap_append_left_stringMeasure (x : List α) :
-    M.stringMeasure.comap (x ++ ·) = M.prefixProb x • (M.after x).stringMeasure := by
-  classical
-  ext s
-  have hind (N : AutoregressiveSequenceModel α) (t : Set (List α)) :
-      N.stringMeasure t = ∑' y, t.indicator N.stringProb y := by
-    simp [stringMeasure, Measure.sum_apply _ .of_discrete, Set.indicator_apply]
-  have hinj := List.append_right_injective x
-  rw [(List.measurableEmbedding_append_left x).comap_apply, smul_apply, hind, hind, smul_eq_mul,
-    ← ENNReal.tsum_mul_left, ← hinj.tsum_eq fun y hy ↦
-      Set.image_subset_range _ _ (Set.mem_of_indicator_ne_zero hy)]
-  refine tsum_congr fun z ↦ ?_
-  simp [Set.indicator_apply, stringProb_append]
-
-/-- The strings extending `x` have total probability the prefix probability of `x` times the
-total probability of the model after `x`. -/
-theorem stringMeasure_cylinder (x : List α) :
-    M.stringMeasure x.cylinder = M.prefixProb x * ∑' z, (M.after x).stringProb z := by
-  rw [← Measure.comap_append_left_univ, comap_append_left_stringMeasure, smul_apply,
-    stringMeasure_univ, smul_eq_mul]
 
 end AutoregressiveSequenceModel

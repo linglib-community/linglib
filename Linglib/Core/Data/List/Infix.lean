@@ -32,7 +32,6 @@ in the prefix order.
 * `List.prefix_commonPrefix`: a common prefix of two lists is a prefix of their longest one.
 * `List.image_append_cylinder`: prefixing `x` to the lists beginning with `z` gives the lists
   beginning with `x ++ z`.
-* `List.encard_setOf_prefix`: a list has one prefix more than its length.
 
 ## Implementation notes
 
@@ -146,15 +145,5 @@ theorem image_append_cylinder (x z : List α) : (x ++ ·) '' cylinder z = cylind
 theorem take_preimage_singleton (x : List α) : take x.length ⁻¹' {x} = cylinder x := by
   ext y
   simp [prefix_iff_eq_take, eq_comm]
-
-/-- A list has one prefix more than its length. -/
-theorem encard_setOf_prefix (y : List α) : {x | x <+: y}.encard = y.length + 1 := by
-  induction y with
-  | nil => simp
-  | cons a y ih =>
-    have h : {x | x <+: a :: y} = insert [] (cons a '' {x | x <+: y}) := by
-      ext x; cases x <;> simp [cons_prefix_cons, eq_comm, and_comm]
-    rw [h, Set.encard_insert_of_notMem (by simp), cons_injective.encard_image, ih]
-    simp
 
 end List

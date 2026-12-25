@@ -94,7 +94,7 @@ theorem finite_range_residual_iff {μ : Measure (List α)} [IsProbabilityMeasure
     · exact .inl (Measure.residual_eq_zero_iff.2 (by rw [hM.stringMeasure_cylinder, hx]))
     · exact .inr ⟨_, ⟨x, rfl⟩, (hM.residual_stringMeasure hx).symm⟩
 
-omit [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α] in
+omit [Countable α] in
 /-- The support of a finite measure on strings with finitely many residuals is a regular
 language. -/
 theorem isRegular_setOf_ne_zero {μ : Measure (List α)} [IsFiniteMeasure μ]
@@ -121,8 +121,8 @@ theorem isTight_iff_of_finite_range_after (h : (Set.range M.after).Finite) :
       obtain ⟨z, hz⟩ := hM x hx
       refine eventually_atTop.2 ⟨z.length + 1, fun n hn ↦
         ((M.after x).survival_antitone hn).trans_lt ?_⟩
-      have hstop : (M.after x).stopProb z.length ≠ 0 := fun h0 ↦
-        hz (tsum_eq_zero_iff.1 h0 ⟨z, rfl⟩)
+      have hstop : (M.after x).stopProb z.length ≠ 0 :=
+        ((pos_iff_ne_zero.2 hz).trans_le (stringProb_le_stopProb _ z)).ne'
       exact (ENNReal.lt_add_right (survival_ne_top _ _) hstop).trans_le
         ((survival_succ_add_stopProb _ _).trans_le (survival_le_one _ _))
     obtain ⟨n, hn⟩ := ((eventually_all_finite hS).2 hlt).exists

@@ -61,7 +61,7 @@ theorem posterior_incremental [IsFiniteMeasure P] :
   rw [posterior, posterior, cond_cond_eq_cond_inter .of_discrete .of_discrete,
     Set.inter_eq_right.mpr (consistent_anti str (List.prefix_append ws [w]))]
 
-variable [MeasurableSpace W] [MeasurableSingletonClass W]
+variable [MeasurableSpace W] [MeasurableSingletonClass W] [Countable W]
 
 theorem posterior_consistent_append :
     posterior P str ws (consistent str (ws ++ [w])) = (ofMeasure (P.map str)).next ws {some w} :=
