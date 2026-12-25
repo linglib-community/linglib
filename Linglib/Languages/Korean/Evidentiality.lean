@@ -60,6 +60,19 @@ def teLako : Evidential.Timed :=
   { morphs := [.suff "te", .suff "la", .suff "ko"], covers := {.visual, .sensory, .inference},
     acquisitionToSpeech := ⟦past⟧ }
 
+/-- *-te* and *-ney* cover the same sources and divide the time up to speech between them: one or
+the other has its evidence exactly when the speaker acquired some by then. -/
+theorem evidence_te_union_evidence_ney {W T : Type*} [LinearOrder T]
+    (ev : Parameter → Set W → T → Set W) (s : T) (p : Set W) :
+    te.evidence ev s p ∪ ney.evidence ev s p = {w | ∃ π ∈ te.covers, ∃ t ≤ s, w ∈ ev π p t} := by
+  ext w
+  have h (t : T) : t ≤ s ↔ compare t s ∈ te.acquisitionToSpeech ∨
+      compare t s ∈ ney.acquisitionToSpeech := by
+    simp only [te, ney, compare_mem_past, compare_mem_present, le_iff_lt_or_eq]
+  simp only [Set.mem_union, Timed.mem_evidence, Set.mem_ofPred_eq, h]
+  change (_ ∨ ∃ π ∈ te.covers, _) ↔ _
+  grind
+
 /-- The perceptual evidentials. -/
 def perceptual : List Evidential := [te.toEvidential, ney.toEvidential, teLako.toEvidential]
 
