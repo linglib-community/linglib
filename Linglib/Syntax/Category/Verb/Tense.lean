@@ -61,7 +61,7 @@ inductive Form.Nonfinite where
   | presentParticiple
   /-- The past participle, as English *built* under *have* and German *gebaut* under *haben*. -/
   | pastParticiple
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited, Fintype
 
 /-- A tense form of a verb consists of the tense inflection of its finite verb and the nonfinite
 forms under the finite verb, outermost first, so that the lexical verb is the last of them, or

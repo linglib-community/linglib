@@ -23,16 +23,24 @@ a primary form and each later one in the form its predecessor determines, and th
 is in the form the last auxiliary determines.
 
 This file reads the verb group of each example from the spans the rows mark and proves that an
-example is acceptable exactly when its verbs are such a group. The sixteen groups of the
-grammar's table are among the examples. Two of the starred examples are excluded for different
-reasons: in *had could win* the modal has no past participle, and in *is having read* each form
-is the one its predecessor determines and only the order is violated.
+example is acceptable exactly when its verbs are such a group. The grammar's table has sixteen
+rows because each auxiliary has the form that every earlier one determines, so that all four are
+optional, and its rows are the sixteen choices, each once. The starred examples fail for two
+reasons. In *had could win* and four others a modal is not first, and no auxiliary determines a
+form that a modal has. In *is having read* and *was been eating* each form is the one its
+predecessor determines, and only the order of the auxiliaries is violated.
 
 ## Main declarations
 
+* `HuddlestonPullum2002.Examples.Example.Realizes`: the verbs of an example realize given
+  auxiliaries and a lexical verb in the form the last of them determines.
 * `HuddlestonPullum2002.Examples.Example.Parses`: the verbs of an example are a verb group.
 * `HuddlestonPullum2002.judgment_acceptable_iff_parses`: an example is acceptable exactly when
   its verbs are a verb group.
+* `HuddlestonPullum2002.table_realizes`: the rows of the table are the choices among the four
+  auxiliaries.
+* `HuddlestonPullum2002.exists_subset_realizes_iff`: with no order imposed on the auxiliaries, the
+  examples excluded are those with a modal that is not first.
 
 ## Implementation notes
 
@@ -51,8 +59,9 @@ is the one its predecessor determines and only the order is violated.
 
 namespace HuddlestonPullum2002
 
-open English English.Auxiliaries Auxiliary Auxiliary.Construction
+open English English.Auxiliaries Auxiliary
 open Tense.Form (Nonfinite)
+open scoped List
 
 /-- The forms of the auxiliary that a lexeme of the rows names. A lexical verb has none. -/
 def Examples.Lexeme.auxiliaryForms : Examples.Lexeme → List Auxiliary.Form
@@ -73,13 +82,6 @@ def Examples.Lexeme.verb? : Examples.Lexeme → Option Verbs.Verb
   | .eat => some Verbs.eat
   | _ => none
 
-/-- The spellings of a lexical verb in an inflectional form, the primary forms under `none`. -/
-def forms (v : Verbs.Verb) : Option Nonfinite → List String
-  | none => [v.realize .thirdSg, v.realize .plainPresent, v.realize .past]
-  | some .infinitive => [v.realize .base]
-  | some .presentParticiple => [v.realize .presentParticiple]
-  | some .pastParticiple => [v.realize .pastParticiple]
-
 namespace Examples.Example
 
 variable (x : Examples.Example)
@@ -91,22 +93,28 @@ def auxiliaries : List (List Auxiliary.Form) :=
     ((Examples.lexeme? sp).elim [] (·.auxiliaryForms)).filter fun a ↦
       Gloss.tokens a.form = (sp.words x.datum).map (·.wordform)
 
-/-- The lexical verb of the example is written as its form `m`. -/
+/-- The lexical verb of the example is written as its form `m`, a primary form for `none`. -/
 def VerbIn (m : Option Nonfinite) : Prop :=
   ∀ sp ∈ x.datum.spans, Examples.label? sp = some .verb →
-    ∃ v ∈ (Examples.lexeme? sp).bind (·.verb?), ∃ f ∈ forms v m,
-      Gloss.tokens f = (sp.words x.datum).map (·.wordform)
+    ∃ v ∈ (Examples.lexeme? sp).bind (·.verb?), ∃ c : Verbs.Verb.Cell, c.nonfinite = m ∧
+      Gloss.tokens (v.realize c) = (sp.words x.datum).map (·.wordform)
 
 instance (m : Option Nonfinite) : Decidable (x.VerbIn m) :=
   inferInstanceAs (Decidable (∀ sp ∈ _, _))
 
-/-- The verbs of the example are a verb group: its auxiliaries are a sequence of auxiliaries in
-the English order, and its lexical verb is in the form they determine. -/
-def Parses : Prop :=
-  ∃ l ∈ x.auxiliaries.sections, ∃ m ∈ [none, some Nonfinite.infinitive, some .presentParticiple,
-    some .pastParticiple], IsSequence sequence l m ∧ x.VerbIn m
+/-- The verbs of the example realize the auxiliaries `cs`, the first verb in a primary form, and
+the lexical verb is in the form they determine. -/
+def Realizes (cs : List Construction) : Prop :=
+  ∃ l ∈ x.auxiliaries.sections, ∃ m, Construction.Realizes cs l none m ∧ x.VerbIn m
 
-instance : Decidable x.Parses := inferInstanceAs (Decidable (∃ l ∈ _, _))
+instance (cs : List Construction) : Decidable (x.Realizes cs) :=
+  inferInstanceAs (Decidable (∃ l ∈ _, _))
+
+/-- The verbs of the example are a verb group: they realize some of the four auxiliaries in the
+English order. -/
+def Parses : Prop := ∃ cs ∈ sequence.sublists, x.Realizes cs
+
+instance : Decidable x.Parses := inferInstanceAs (Decidable (∃ cs ∈ _, _))
 
 end Examples.Example
 
@@ -118,8 +126,7 @@ theorem auxiliaryForms_subset : ∀ l : Examples.Lexeme, ∀ a ∈ l.auxiliaryFo
 
 -- every span is written as a form of the lexeme it names
 theorem spans_written : ∀ x : Examples.Example,
-    (∀ c ∈ x.auxiliaries, c ≠ []) ∧ ∃ m ∈ [none, some Nonfinite.infinitive,
-      some .presentParticiple, some .pastParticiple], x.VerbIn m := by
+    (∀ c ∈ x.auxiliaries, c ≠ []) ∧ ∃ m, x.VerbIn m := by
   decide +kernel
 
 -- no word written as a form of an auxiliary goes unmarked
@@ -136,14 +143,47 @@ theorem judgment_acceptable_iff_parses :
     ∀ x : Examples.Example, x.datum.judgment = .acceptable ↔ x.Parses := by
   decide +kernel
 
-/-- In *is having read* each form is the one its predecessor determines, and the forms are not
-a sequence of auxiliaries: the perfect does not follow the progressive. -/
-theorem isChain_governs_is_having :
-    [is_, having].IsChain (Governs sequence) ∧ ∀ m, ¬IsSequence sequence [is_, having] m :=
-  ⟨by decide, by rintro (_ | _ | _ | _) <;> decide⟩
+/-! ### The table
 
-/-- In *had could win* the modal is not in the form perfect *have* determines. -/
-theorem not_governs_had_could : ¬Governs sequence had could :=
-  not_governs_of_nonfinite_eq_none rfl
+The table [43] gives the lexical verb *take* with no auxiliary and with *is*, *has* or *will*
+first. -/
+
+/-- The rows of the table, in its order. -/
+def table : List Examples.Example :=
+  [.ex_43i, .ex_43ii, .ex_43iii, .ex_43iv, .ex_43v, .ex_43vi, .ex_43vii, .ex_43viii, .ex_43ix,
+    .ex_43x, .ex_43xi, .ex_43xii, .ex_43xiii, .ex_43xiv, .ex_43xv, .ex_43xvi]
+
+/-- The rows of the table are the choices among the four auxiliaries, each once and in the order
+of `List.sublists'`, the passive varying fastest and the modal slowest. That each choice is a
+combination of English is `English.Auxiliaries.exists_realizes_of_sublist`. -/
+theorem table_realizes :
+    List.Forall₂ (fun x cs ↦ ∀ cs' ∈ sequence.sublists', x.Realizes cs' ↔ cs' = cs)
+      table sequence.sublists' := by
+  decide +kernel
+
+/-! ### The starred examples -/
+
+/-- *is having read* realizes a perfect under a progressive, and *was been eating* a progressive
+under a passive: each form is the one its predecessor determines, and only the order is
+violated. -/
+theorem realizes_not_parses :
+    (Examples.Example.ex_41iib.Realizes [progressive, perfect] ∧
+        ¬Examples.Example.ex_41iib.Parses) ∧
+      Examples.Example.ex_44_wasBeenEating.Realizes [passive, progressive] ∧
+        ¬Examples.Example.ex_44_wasBeenEating.Parses := by
+  decide +kernel
+
+/-- With no order imposed on the auxiliaries, the examples excluded are those with a modal that is
+not first, as no auxiliary determines a form that a modal has. -/
+theorem exists_subset_realizes_iff (x : Examples.Example) :
+    (∃ cs ⊆ sequence, x.Realizes cs) ↔
+      ∃ l ∈ x.auxiliaries.sections, ∀ a ∈ l.tail, a ∉ modal.forms := by
+  refine ⟨fun ⟨_, hcs, l, hl, _, h, _⟩ ↦
+    ⟨l, hl, fun _ ha hm ↦ notMem_tail_of_mem_forms_modal (h.isChain_governs hcs) hm ha⟩, ?_⟩
+  have h : ∀ x : Examples.Example, (∃ l ∈ x.auxiliaries.sections, ∀ a ∈ l.tail, a ∉ modal.forms) →
+      ∃ cs ∈ [progressive, perfect] :: [passive, progressive] :: sequence.sublists,
+        cs ⊆ sequence ∧ x.Realizes cs := by
+    decide +kernel
+  exact fun hx ↦ let ⟨cs, _, hcs, hr⟩ := h x hx; ⟨cs, hcs, hr⟩
 
 end HuddlestonPullum2002

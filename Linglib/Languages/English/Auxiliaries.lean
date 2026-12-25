@@ -37,6 +37,8 @@ preposition.
   of a sequence, each with its forms and the form it determines, in their order.
 * `English.Auxiliaries.paradigm`, `realize_paradigm`: the paradigm of a form of the subject's
   person and number, which realizes each person and number by that form.
+* `English.Auxiliaries.exists_realizes_of_sublist`, `eq_of_realizes`: every choice among the four
+  auxiliaries is realized in their order, and the forms tell which choice it is.
 * `English.Auxiliaries.canPrecede_iff`: which auxiliary has the form which determines.
 * `English.Auxiliaries.notMem_tail_of_mem_forms_modal`: a modal is the first of a sequence.
 * `English.Auxiliaries.contractions`, `negative`: each auxiliary paired with its negative form.
@@ -80,6 +82,7 @@ open Word.Features (finite)
 open Number (SgPl)
 open _root_.Agreement (Cell Target Values)
 open Function
+open scoped List
 
 namespace English.Auxiliaries
 
@@ -515,6 +518,19 @@ def sequence : List Construction := [modal, perfect, progressive, passive]
 
 /-- Each auxiliary has the form that every earlier auxiliary of the sequence determines. -/
 theorem pairwise_canPrecede_sequence : sequence.Pairwise Construction.CanPrecede := by decide
+
+/-- The four auxiliaries are all optional: any of them, in their order, are realized by some forms
+with the first in a primary form ([huddleston-pullum-2002] ch. 3 §2.3). -/
+theorem exists_realizes_of_sublist {cs : List Construction} (h : cs <+ sequence) :
+    ∃ l m, Construction.Realizes cs l none m :=
+  Construction.forall_sublist_exists_realizes_iff.2 ⟨pairwise_canPrecede_sequence, by decide⟩ cs h
+
+/-- The forms of the auxiliaries and of the verb after them tell which of the four they realize,
+although the progressive and the passive share the forms of *be*. -/
+theorem eq_of_realizes {cs cs' : List Construction} (hcs : cs ⊆ sequence) (hcs' : cs' ⊆ sequence)
+    {l : List Auxiliary.Form} {n m : Option Tense.Form.Nonfinite}
+    (h : Construction.Realizes cs l n m) (h' : Construction.Realizes cs' l n m) : cs = cs' :=
+  h.unique (by decide) hcs hcs' h'
 
 /-- The forms do not fix the order: besides the pairs in the order of the sequence, the perfect
 has the form the progressive determines, *having*, and *be* the form the passive determines,

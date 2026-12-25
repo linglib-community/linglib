@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Category.Verb.Basic
+public import Linglib.Syntax.Category.Verb.Tense
 public import Linglib.Syntax.Voice.Basic
 public import Linglib.Data.VerbClasses.Levin1993.Index
 public import Linglib.Syntax.Clause.Complementation
@@ -78,6 +79,14 @@ inductive Verb.Cell where
   | pastParticiple
   | presentParticiple
   deriving DecidableEq, Repr, Fintype
+
+/-- The nonfinite form of a cell, and `none` for the present and past forms, which the grammar calls
+primary ([huddleston-pullum-2002] ch. 3 §1.1). -/
+def Verb.Cell.nonfinite : Verb.Cell → Option Tense.Form.Nonfinite
+  | .thirdSg | .plainPresent | .past => none
+  | .base => some .infinitive
+  | .pastParticiple => some .pastParticiple
+  | .presentParticiple => some .presentParticiple
 
 /-- `v.onRoot listed suffix` is the entry's morphs with the root replaced by the listed form,
 or with the suffix on the root where no form is listed. -/

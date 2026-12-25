@@ -40,10 +40,21 @@ files supply the entries.
   determines in the next verb, with `Construction.forms`, its forms, `Construction.words`, its
   finite tokens, and `Construction.finite?`, its finite form for a subject.
 * `Auxiliary.Construction.CanPrecede`: the second auxiliary has the form the first determines.
-* `Auxiliary.Construction.IsSequence`: forms that realize some of a list of auxiliaries in its
-  order, the first in a primary form and each later one in the form its predecessor determines.
+* `Auxiliary.Construction.Realizes`, `Auxiliary.Construction.IsSequence`: forms that realize given
+  auxiliaries one by one, each later one in the form its predecessor determines; and forms that
+  realize some of a list of auxiliaries in its order, the first in a primary form.
 * `Auxiliary.Governs`: a form of an auxiliary governs a form in the nonfinite form the auxiliary
   determines.
+
+## Main results
+
+* `Auxiliary.Construction.forall_sublist_exists_realizes_iff`: every choice among the auxiliaries
+  of an order is realized exactly when each has the form that every earlier one determines and
+  each has a primary form.
+* `Auxiliary.Construction.Realizes.unique`: forms realize one list of auxiliaries only, when no
+  form belongs to two auxiliaries that determine the same form.
+* `Auxiliary.exists_subset_realizes_iff`: with no order imposed, forms realize some auxiliaries
+  exactly when each governs the next.
 
 ## Implementation notes
 
@@ -65,6 +76,7 @@ the forms of *be*, each determining one form. The participles are told apart by 
 
 open Word (Features)
 open Tense.Form (Nonfinite)
+open scoped List
 
 /-- The features of a finite form in a tense, and in a mood where the language marks one. -/
 def Word.Features.finite (tense : Tense) (mood : Option UD.Mood := none) : Features :=
@@ -161,6 +173,75 @@ instance : ∀ (cs : List Construction) (l : List Form) (n m : Option Nonfinite)
     inferInstanceAs (Decidable (_ ∧ _ ∧ _))
   | [], _ :: _, _, _ | _ :: _, [], _, _ => inferInstanceAs (Decidable False)
 
+section Realizes
+
+variable {c : Construction} {C S cs cs' : List Construction} {l : List Form}
+  {n m : Option Nonfinite}
+
+theorem realizes_cons : Realizes (c :: cs) l n m ↔
+    ∃ a l', l = a :: l' ∧ a ∈ c.forms ∧ a.features.nonfinite = n ∧
+      Realizes cs l' (some c.determines) m := by
+  cases l with
+  | nil => exact ⟨False.elim, by simp⟩
+  | cons a l => simp [Realizes]
+
+/-- The form that a realization begins in is that of its first auxiliary, or that of the verb after
+the auxiliaries when there is none. -/
+theorem Realizes.eq_elim_head? (h : Realizes cs l n m) :
+    n = l.head?.elim m (·.features.nonfinite) := by
+  cases cs <;> cases l <;> first | exact h | exact h.elim | exact h.2.1.symm
+
+/-- Some forms realize the auxiliaries `cs` exactly when each auxiliary has the form its
+predecessor determines and the first has the form `n`. -/
+theorem exists_realizes_iff :
+    (∃ l m, Realizes cs l n m) ↔
+      cs.IsChain CanPrecede ∧ ∀ c ∈ cs.head?, ∃ a ∈ c.forms, a.features.nonfinite = n := by
+  induction cs generalizing n with
+  | nil => exact ⟨fun _ ↦ ⟨.nil, by simp⟩, fun _ ↦ ⟨[], n, rfl⟩⟩
+  | cons c cs ih =>
+    have h : (∃ l m, Realizes (c :: cs) l n m) ↔
+        (∃ a ∈ c.forms, a.features.nonfinite = n) ∧
+          ∃ l m, Realizes cs l (some c.determines) m := by
+      simp only [realizes_cons]
+      exact ⟨fun ⟨_, m, a, l, _, ha, hn, h⟩ ↦ ⟨⟨a, ha, hn⟩, l, m, h⟩,
+        fun ⟨⟨a, ha, hn⟩, l, m, h⟩ ↦ ⟨_, m, a, l, rfl, ha, hn, h⟩⟩
+    simp only [h, ih, List.isChain_cons, List.head?_cons, Option.mem_some_iff, forall_eq',
+      CanPrecede, and_comm]
+
+/-- Every choice among the auxiliaries of `S`, in its order, is realized with the first in a
+primary form exactly when each auxiliary has the form that every earlier one determines and each
+has a primary form. The auxiliaries are then all optional. -/
+theorem forall_sublist_exists_realizes_iff :
+    (∀ cs, cs <+ S → ∃ l m, Realizes cs l none m) ↔
+      S.Pairwise CanPrecede ∧ ∀ c ∈ S, ∃ a ∈ c.forms, a.features.nonfinite = none := by
+  simp only [exists_realizes_iff]
+  refine ⟨fun h ↦ ⟨List.pairwise_iff_forall_sublist.2 fun hs ↦ ?_, fun c hc ↦ ?_⟩,
+    fun ⟨hS, hp⟩ cs hcs ↦ ⟨(hS.sublist hcs).isChain, fun c hc ↦
+      hp c (hcs.subset (List.mem_of_mem_head? hc))⟩⟩
+  · exact (List.isChain_cons_cons.1 (h _ hs).1).1
+  · exact (h [c] (List.singleton_sublist.2 hc)).2 c rfl
+
+/-- Where no form belongs to two auxiliaries of `C` that determine the same form, the forms and
+the form of the verb after them realize one list of auxiliaries of `C` only. -/
+theorem Realizes.unique
+    (hC : ∀ c ∈ C, ∀ c' ∈ C, ∀ a ∈ c.forms, a ∈ c'.forms → c.determines = c'.determines → c = c')
+    (hcs : cs ⊆ C) (hcs' : cs' ⊆ C) (h : Realizes cs l n m) (h' : Realizes cs' l n m) :
+    cs = cs' := by
+  induction l generalizing cs cs' n with
+  | nil => cases cs <;> cases cs' <;> first | rfl | exact h.elim | exact h'.elim
+  | cons a l ih =>
+    cases cs with
+    | nil => exact h.elim
+    | cons c cs => cases cs' with
+      | nil => exact h'.elim
+      | cons c' cs' =>
+        have hd := h.2.2.eq_elim_head?.trans h'.2.2.eq_elim_head?.symm
+        rw [List.cons_subset] at hcs hcs'
+        obtain rfl := hC c hcs.1 c' hcs'.1 a h.1 h'.1 (Option.some_injective _ hd)
+        rw [ih hcs.2 hcs'.2 h.2.2 h'.2.2]
+
+end Realizes
+
 /-- The forms `l` are a sequence of auxiliaries with the order `S` before a verb in the form
 `m` when they realize some of the auxiliaries of `S` in its order, the first in a primary form.
 -/
@@ -203,27 +284,41 @@ instance (C : List Construction) (a b : Form) : Decidable (Governs C a b) :=
 theorem not_governs_of_nonfinite_eq_none (h : b.features.nonfinite = none) : ¬Governs C a b :=
   fun ⟨_, _, _, hn⟩ ↦ by simp [h] at hn
 
-theorem Construction.Realizes.isChain_governs {cs : List Construction} (hC : ∀ c ∈ cs, c ∈ C) :
-    ∀ {l : List Form} {n m : Option Nonfinite}, Realizes cs l n m → l.IsChain (Governs C) := by
-  induction cs with
-  | nil => rintro (_ | _) _ _ h <;> first | exact .nil | exact h.elim
-  | cons c cs ih =>
-    rintro (_ | ⟨_, l⟩) _ _ h
-    · exact .nil
-    · obtain ⟨ha, -, h⟩ := h
-      have hl := ih (fun c' hc' ↦ hC c' (List.mem_cons_of_mem _ hc')) h
-      cases l with
-      | nil => exact .singleton _
-      | cons b l =>
-        cases cs with
-        | nil => exact h.elim
-        | cons c' cs =>
-          exact List.isChain_cons_cons.2 ⟨⟨c, hC c List.mem_cons_self, ha, h.2.1⟩, hl⟩
+/-- With no order imposed, the forms `l` realize some auxiliaries of `C` exactly when each form
+governs the next, the first is in the form `n` and the last is a form of an auxiliary of `C`. -/
+theorem exists_subset_realizes_iff {l : List Form} {n : Option Nonfinite} :
+    (∃ cs ⊆ C, ∃ m, Construction.Realizes cs l n m) ↔ l.IsChain (Governs C) ∧
+      (∀ a ∈ l.head?, a.features.nonfinite = n) ∧ ∀ a ∈ l.getLast?, ∃ c ∈ C, a ∈ c.forms := by
+  induction l generalizing n with
+  | nil => exact ⟨fun _ ↦ ⟨.nil, by simp⟩, fun _ ↦ ⟨[], List.nil_subset _, n, rfl⟩⟩
+  | cons a l ih =>
+    have h : (∃ cs ⊆ C, ∃ m, Construction.Realizes cs (a :: l) n m) ↔
+        a.features.nonfinite = n ∧ ∃ c ∈ C, a ∈ c.forms ∧
+          ∃ cs ⊆ C, ∃ m, Construction.Realizes cs l (some c.determines) m := by
+      constructor
+      · rintro ⟨_ | ⟨c, cs⟩, hcs, m, h⟩
+        · exact h.elim
+        · rw [List.cons_subset] at hcs
+          exact ⟨h.2.1, c, hcs.1, h.1, cs, hcs.2, m, h.2.2⟩
+      · rintro ⟨hn, c, hc, ha, cs, hcs, m, h⟩
+        exact ⟨c :: cs, List.cons_subset.2 ⟨hc, hcs⟩, m, ha, hn, h⟩
+    simp only [h, ih]
+    cases l with
+    | nil => simp
+    | cons b l =>
+      simp only [List.head?_cons, Option.mem_some_iff, forall_eq', List.isChain_cons_cons,
+        List.getLast?_cons_cons, Governs]
+      exact ⟨fun ⟨hn, c, hc, ha, hl, hb, hlast⟩ ↦ ⟨⟨⟨c, hc, ha, hb⟩, hl⟩, hn, hlast⟩,
+        fun ⟨⟨⟨c, hc, ha, hb⟩, hl⟩, hn, hlast⟩ ↦ ⟨hn, c, hc, ha, hl, hb, hlast⟩⟩
+
+theorem Construction.Realizes.isChain_governs {cs : List Construction} {l : List Form}
+    {n m : Option Nonfinite} (hC : cs ⊆ C) (h : Realizes cs l n m) : l.IsChain (Governs C) :=
+  (exists_subset_realizes_iff.1 ⟨cs, hC, m, h⟩).1
 
 /-- In a sequence of auxiliaries each form governs the next. -/
 theorem Construction.IsSequence.isChain_governs {l : List Form} {m : Option Nonfinite}
     (h : Construction.IsSequence C l m) : l.IsChain (Governs C) :=
   let ⟨_, hcs, h⟩ := h
-  h.isChain_governs fun _ hc ↦ (List.mem_sublists.1 hcs).subset hc
+  h.isChain_governs (List.mem_sublists.1 hcs).subset
 
 end Auxiliary
