@@ -29,6 +29,7 @@ are entries like any other.
 * `subject_cases`, `object_cases`: each of the four cases of `Icelandic.Case` is the
   case of some subject and of some object.
 * `subject_eq_nom_of_ditransitive`: a verb with two objects has a nominative subject.
+* `frames_eq_marking`: *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the commonest frames.
 
 ## Implementation notes
 
@@ -254,6 +255,13 @@ theorem object_cases : (verbs.flatMap (·.objects)).toFinset = Finset.univ := by
 theorem subject_eq_nom_of_ditransitive :
     ∀ v ∈ verbs, v.objects.length = 2 → v.subject = .nom := by
   decide
+
+/-- The verbs *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the commonest case frames, the
+ones `Icelandic.marking` records. -/
+theorem frames_eq_marking :
+    dansa.toCaseFrame = ⟨marking .S, []⟩ ∧ opna.toCaseFrame = ⟨marking .A, [marking .P]⟩ ∧
+      gefa.toCaseFrame = ⟨marking .A, [marking .R, marking .T]⟩ :=
+  ⟨rfl, rfl, rfl⟩
 
 /-! ### Roles from case
 

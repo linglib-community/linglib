@@ -23,6 +23,12 @@ inflectional case system.
 * `Latin.Case`: the six cases, in the order of the school paradigms.
 * `Latin.Case.label`, `Latin.Case.functions`: the comparative value each case is named for, and
   the functions it marks.
+* `Latin.marking`: the case of each argument role.
+
+## Main results
+
+* `Latin.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for.
 
 ## References
 
@@ -86,5 +92,25 @@ theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
   cases c <;> decide
 
 end Case
+
+/-- The case of each argument role. The subject of a finite clause is nominative ([pinkster-2015]
+§9.1), the second argument of a verb is accusative four times out of five in Pinkster's sample of
+texts (p. 1181), and verbs of giving have an accusative object and a dative recipient
+(§§4.52, 9.18). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 end Latin

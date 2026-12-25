@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Case.Function
 
 /-!
 # German case
@@ -17,6 +17,12 @@ hierarchy.
 
 * `German.Case`, `German.Case.label`: the four cases, and the comparative value each is named for.
 * `German.Case.forms`: the forms of the four in Durrell's order.
+* `German.marking`: the case of each argument role.
+
+## Main results
+
+* `German.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for.
 
 ## Implementation notes
 
@@ -64,5 +70,18 @@ def forms {α : Type*} (nom acc gen dat : α) : Case → α
   | .dat => dat
 
 end Case
+
+/-- The case of each argument role. The nominative marks the subject ([durrell-2011] §2.1.2) and the
+accusative the direct object (§2.2.1), and *geben* 'give' has a nominative subject, an accusative
+direct object and a dative indirect object (§18.1.1). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
 
 end German

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Case.Basic
+public import Linglib.Syntax.Case.Function
 
 /-!
 # Icelandic case
@@ -16,6 +16,12 @@ four-case stage of his hierarchy, beside German's (`Studies/Blake1994.lean`).
 ## Main definitions
 
 * `Icelandic.Case`, `Icelandic.Case.label`: the four cases, and the comparative value each is
+  named for.
+* `Icelandic.marking`: the case of each argument role under the commonest case frames.
+
+## Main results
+
+* `Icelandic.isMarker_label_marking`: the cases of the marking are markers of the values they are
   named for.
 
 ## References
@@ -46,5 +52,19 @@ def Case.label : Case → _root_.Case
   | acc => .acc
   | dat => .dat
   | gen => .gen
+
+/-- The case of each argument role under the commonest case frames. The subject of an intransitive
+verb is nominative ([thrainsson-2007] p. 202), a verb with one object most often has a nominative
+subject and an accusative object (p. 171), and by far the most common frame of a verb with two
+objects has a nominative subject, a dative recipient and an accusative theme (p. 173). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
 
 end Icelandic

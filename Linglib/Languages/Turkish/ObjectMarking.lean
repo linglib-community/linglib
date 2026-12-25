@@ -1,6 +1,8 @@
 module
 
+public import Linglib.Languages.Turkish.Case
 public import Linglib.Semantics.Reference.Definiteness
+public import Linglib.Syntax.Case.Function
 
 /-!
 # Turkish object marking
@@ -20,11 +22,14 @@ definiteness cut at the specific indefinites, with no animacy dimension.
   specific indefinites up
 * `Turkish.ObjectMarking.MustBePreverbal`: the degrees of definiteness whose objects, being
   unmarked, stand immediately before the verb
+* `Turkish.ObjectMarking.marking`: the case of each argument role, by the definiteness of the object
 
 ## Main results
 
 * `Turkish.ObjectMarking.mustBePreverbal_iff`: only a non-specific indefinite is confined to
   the preverbal position
+* `Turkish.ObjectMarking.isMarker_label_marking_iff`: the nominative and the accusative are markers
+  of the values they are named for only where the object is marked, and the dative always is
 
 ## References
 
@@ -53,5 +58,21 @@ instance : DecidablePred MustBePreverbal := fun d ↦ inferInstanceAs (Decidable
 /-- Only a non-specific indefinite is confined to the preverbal position. -/
 theorem mustBePreverbal_iff (d : Definiteness) : MustBePreverbal d ↔ d = .nonSpecific := by
   cases d <;> decide
+
+/-- The case of each argument role, by the definiteness of the object. The subject of a main clause
+is in the form without a case suffix ([goksel-kerslake-2005] p. 116), as is an object the accusative
+does not mark (§13.1.2.1), and the recipient is dative, as in *Aysel'e anahtar verdim* 'I've given
+Aysel a key' (§14.3.3.3). -/
+def marking (d : Definiteness) : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => if d ∈ accusative then .acc else .nom
+  | .R => .dat
+
+/-- The nominative and the accusative are markers of the values they are named for where the object
+is marked. Over an unmarked object the nominative marks S, A and P alike, and is a marker of no
+comparative value; the dative is a dative marker in either clause. -/
+theorem isMarker_label_marking_iff (d : Definiteness) (r : ArgumentRole) :
+    (marking d r).label.IsMarker (marking d) (marking d r) ↔ d ∈ accusative ∨ r = .R := by
+  cases d <;> cases r <;> decide
 
 end Turkish.ObjectMarking

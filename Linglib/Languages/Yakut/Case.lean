@@ -12,7 +12,20 @@ locative suffix marks the partitive. The genitive is homophonous with the nomina
 third-person possessive suffix. How the structural cases are assigned is the subject of
 [baker-vinokurova-2010]. The suffixes are [stachowski-menz-1998]'s
 (p. 421), who count no genitive and add a comparative in *-TĀγAr*; the comitative is *-LĪn*, after
-kinship terms *-nĀn*.
+kinship terms *-nĀn*. The accusative marks definite and specific objects, and a nonspecific
+indefinite one has no case suffix.
+
+## Main definitions
+
+* `Yakut.Case`, `Yakut.Case.exponents`: the eight cases, and the suffixes of each.
+* `Yakut.Case.label`, `Yakut.Case.functions`: the comparative value each case is named for, and the
+  functions it marks.
+* `Yakut.marking`: the case of each argument role, the object definite or specific.
+
+## Main results
+
+* `Yakut.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for.
 
 ## Implementation notes
 
@@ -20,6 +33,8 @@ kinship terms *-nĀn*.
   assimilates to the stem.
 * The genitive is recorded with the nominative's empty exponent; its form after a possessive
   suffix is not recorded.
+* `Yakut.marking` gives no case to a nonspecific indefinite object, which Baker and Vinokurova take
+  to be unmarked for case and not nominative.
 
 ## References
 
@@ -80,5 +95,24 @@ def Case.exponents : Case → List Morphology.Morph
   | inst => [.suff "(I)nAn"]
   | com => [.suff "LĪn", .suff "nĀn"]
   | part => [.suff "TA"]
+
+/-- The case of each argument role in a clause whose object is definite or specific. The subject is
+nominative ([baker-vinokurova-2010] p. 599), the object accusative (p. 601), and of the objects of
+'give' the goal is always dative and the theme accusative (p. 602). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 end Yakut

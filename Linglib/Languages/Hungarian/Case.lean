@@ -22,11 +22,14 @@ genitive as a superficial exception to the case hierarchy.
 
 * `Hungarian.Case`, `Hungarian.Case.label`: the cases with a comparative label, and that label.
 * `Hungarian.Case.functions`: the functions a case marks.
+* `Hungarian.marking`: the case of each argument role.
 
 ## Main results
 
 * `Hungarian.Case.existsUnique_spatial_mem_functions_iff`: the local cases fill the matrix of three
   regions by three directions.
+* `Hungarian.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for.
 
 ## Implementation notes
 
@@ -124,5 +127,25 @@ theorem Case.existsUnique_spatial_mem_functions_iff :
       (∃! c : Case, .spatial (some l) d ∈ c.functions) ↔ d ≠ .route := by
   unfold ExistsUnique
   decide
+
+/-- The case of each argument role. The subjects of intransitive and of transitive verbs are
+nominative ([kenesei-vago-fenyvesi-1998] p. 195), the direct object is accusative and the indirect
+object dative (p. 197), as in *Anna Péter-nek adott egy könyv-et* 'Anna gave a book to Peter'
+(p. 70). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 end Hungarian

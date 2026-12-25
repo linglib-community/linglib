@@ -26,6 +26,12 @@ single *ni* entry, the matter of `Studies/SadakaneKoizumi1995.lean`.
 * `Japanese.Case.label`, `Japanese.Case.functions`: the comparative value each case is named for,
   and the functions it marks.
 * `Japanese.Case.droppable`: the cases whose particles casual speech drops.
+* `Japanese.marking`: the case of each argument role.
+
+## Main results
+
+* `Japanese.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for.
 
 ## References
 
@@ -84,5 +90,25 @@ theorem label_matches_functions (c : Case) : c.label.Matches c.functions := by
 def droppable : Finset Case := {nom, acc}
 
 end Case
+
+/-- The case of each argument role: *ga* marks the subject, *o* the direct object and *ni*, with
+verbs of giving, the recipient, as in *Taroo-ga hasit-ta* 'Taro ran', *Kodomo-ga hon-o yon-da* 'The
+child read the book' and *Ziroo-ga Yosio-ni ringo-o age-ta* 'Ziro gave an apple to Yoshio'
+([tsujimura-2014] p. 134). -/
+def marking : ArgumentRole → Case
+  | .S | .A => .nom
+  | .P | .T => .acc
+  | .R => .dat
+
+/-- The nominative, the accusative and the dative are markers of the values they are named for. -/
+theorem isMarker_label_marking (r : ArgumentRole) :
+    (marking r).label.IsMarker marking (marking r) := by
+  cases r <;> decide
+
+/-- The arguments a case marks, the theme aside, are those of the marking. -/
+theorem argument_mem_functions_iff (c : Case) {r : ArgumentRole} (hr : r ≠ .T) :
+    .argument r ∈ c.functions ↔ marking r = c := by
+  revert hr
+  cases c <;> cases r <;> decide
 
 end Japanese
