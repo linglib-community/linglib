@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Probability.ConditionalProbability
 public import Linglib.Core.Probability.Kernel.Basic
-public import Linglib.Processing.LanguageModel.Trajectory
+public import Linglib.Processing.LanguageModel.Autoregressive
 
 /-!
 # The autoregressive model of a language model

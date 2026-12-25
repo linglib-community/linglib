@@ -134,6 +134,10 @@ theorem Measurable.listFoldr [MeasurableSpace β] {f : α → β → β} (hf : M
 theorem measurable_append : Measurable fun p : List α × List α ↦ p.1 ++ p.2 := by
   simpa using Measurable.listFoldr (α := α) (f := List.cons) measurable_cons
 
+theorem measurable_concat : Measurable fun p : List α × α ↦ p.1 ++ [p.2] :=
+  measurable_append.comp <| measurable_fst.prodMk <|
+    measurable_cons.comp (measurable_snd.prodMk (measurable_const (a := [])))
+
 @[fun_prop]
 theorem measurable_append_left (c : List α) : Measurable (c ++ · : List α → List α) :=
   measurable_append.comp measurable_prodMk_left

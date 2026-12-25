@@ -111,23 +111,14 @@ theorem isRegular_setOf_ne_zero {μ : Measure (List α)} [IsFiniteMeasure μ]
 after every prefix of positive probability ([du-etal-2023], Theorem 5.3). -/
 theorem isTight_iff_of_finite_range_after (h : (Set.range M.after).Finite) :
     M.IsTight ↔ ∀ x, M.prefixProb x ≠ 0 → ∃ z, (M.after x).stringProb z ≠ 0 := by
-  refine ⟨fun hM x hx ↦ ?_, fun hM ↦ ?_⟩
-  · by_contra! h0
-    simpa [h0] using (isTight_iff_tsum_stringProb _).1 (hM.after hx)
-  · let S := M.after '' {x | M.prefixProb x ≠ 0}
-    have hS : S.Finite := h.subset (Set.image_subset_range _ _)
-    have hlt : ∀ N ∈ S, ∀ᶠ n in atTop, N.survival n < 1 := by
-      rintro _ ⟨x, hx, rfl⟩
-      obtain ⟨z, hz⟩ := hM x hx
-      refine eventually_atTop.2 ⟨z.length + 1, fun n hn ↦
-        ((M.after x).survival_antitone hn).trans_lt ?_⟩
-      have hstop : (M.after x).stopProb z.length ≠ 0 :=
-        ((pos_iff_ne_zero.2 hz).trans_le (stringProb_le_stopProb _ z)).ne'
-      exact (ENNReal.lt_add_right (survival_ne_top _ _) hstop).trans_le
-        ((survival_succ_add_stopProb _ _).trans_le (survival_le_one _ _))
-    obtain ⟨n, hn⟩ := ((eventually_all_finite hS).2 hlt).exists
-    refine M.isTight_of_survival_after_le (n := n) (r := hS.toFinset.sup (·.survival n))
-      ((Finset.sup_lt_iff (by simp)).2 fun N hN ↦ hn N (hS.mem_toFinset.1 hN)) fun x hx ↦ ?_
-    exact Finset.le_sup (f := (·.survival n)) (hS.mem_toFinset.2 ⟨x, hx, rfl⟩)
+  have hstop (x : List α) :
+      (∃ n, M.step.survival n x < 1) ↔ ∃ z, (M.after x).stringProb z ≠ 0 := by
+    simp_rw [← tsum_eq_zero_iff.not.trans not_forall, tsum_stringProb, stringMeasure,
+      Kernel.stoppedLaw_univ_ne_zero_iff, survival_step_after, List.append_nil]
+  rw [IsTight, Kernel.iInf_survival_eq_zero_iff_forall_accessible]
+  · simp [accessible_step_iff, hstop, prefixProb]
+  · refine (h.image fun N n ↦ N.step.survival n []).subset ?_
+    rintro _ ⟨x, -, rfl⟩
+    exact ⟨_, ⟨x, rfl⟩, funext fun n ↦ by simp [survival_step_after]⟩
 
 end AutoregressiveSequenceModel

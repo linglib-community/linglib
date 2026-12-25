@@ -47,8 +47,6 @@ is the only measure on sequences with these laws of the first terms.
 * `ProbabilityTheory.seqTrajectory_map_fin`: the first draws of the whole sequence have the law
   of the first draws.
 * `ProbabilityTheory.seqTrajectory_map_prodMk`: the joint law of the first draws and the next.
-* `ProbabilityTheory.seqTrajectory_inter`: the probability that the next draw falls in a set,
-  jointly with an event of the first draws.
 * `ProbabilityTheory.eq_seqTrajectory`: the law of the whole sequence is determined by the laws
   of its first draws.
 
@@ -235,16 +233,6 @@ the first `n` draws and the prediction rule after them. -/
 theorem seqTrajectory_map_prodMk (n : ℕ) :
     (seqTrajectory κ).map (fun x ↦ (fun i : Fin n ↦ x i, x n)) = seqLaw κ n ⊗ₘ κ n :=
   seqTrajectory_map_prodMk_of_map_fin (seqTrajectory_map_fin n)
-
-/-- The next draw falls in `T`, jointly with an event `S` of the first `n`, with the integral over
-that event of the probability the prediction rule gives `T`. -/
-theorem seqTrajectory_inter (n : ℕ) {S : Set (Fin n → α)} {T : Set α} (hS : MeasurableSet S)
-    (hT : MeasurableSet T) :
-    seqTrajectory κ ({x | (fun i : Fin n ↦ x i) ∈ S} ∩ {x | x n ∈ T}) =
-      ∫⁻ x in {x | (fun i : Fin n ↦ x i) ∈ S}, κ n (fun i ↦ x i) T ∂seqTrajectory κ := by
-  have h := DFunLike.congr_fun (seqTrajectory_map_prodMk (κ := κ) n) (S ×ˢ T)
-  rwa [Measure.map_apply (by fun_prop) (hS.prod hT), Measure.compProd_apply_prod hS hT,
-    ← seqTrajectory_map_fin, setLIntegral_map hS (Kernel.measurable_coe _ hT) (by fun_prop)] at h
 
 /-- The law of the whole sequence is the only measure on sequences whose first `n` terms have
 the law of the first `n` draws, for every `n`. -/
