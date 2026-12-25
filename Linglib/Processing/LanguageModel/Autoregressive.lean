@@ -8,7 +8,6 @@ module
 public import Linglib.Core.InformationTheory.Surprisal
 public import Linglib.Core.MeasureTheory.Constructions.List
 public import Linglib.Core.Probability.Kernel.SubMarkov
-public import Mathlib.Probability.Kernel.Composition.Prod
 
 /-!
 # Autoregressive sequence models
@@ -220,34 +219,23 @@ theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : Lis
 /-! ### The chain on prefixes -/
 
 /-- One step of generation: from a prefix, append the next symbol, or stop when the string ends. -/
-noncomputable def step : Kernel (List α) (List α) :=
-  ((Kernel.id ×ₖ M.next).comapRight (MeasurableEmbedding.id.prodMap .some)).map
-    fun p ↦ p.1 ++ [p.2]
+noncomputable def step : Kernel (List α) (List α) := M.next.stopOnNone fun p ↦ p.1 ++ [p.2]
 
 instance : IsSubMarkovKernel M.step := by unfold step; infer_instance
 
 theorem step_apply (c : List α) {s : Set (List α)} (hs : MeasurableSet s) :
-    M.step c s = M.next c (some '' {a | c ++ [a] ∈ s}) := by
-  have h : MeasurableSet {p : List α × α | p.1 ++ [p.2] ∈ s} := measurable_concat hs
-  rw [step, Kernel.map_apply' _ measurable_concat _ hs]
-  refine (Kernel.comapRight_apply' _ _ _ h).trans ?_
-  rw [Kernel.prod_apply, Kernel.id_apply, Measure.dirac_prod, Measure.map_apply
-    measurable_prodMk_left ((MeasurableEmbedding.id.prodMap .some).measurableSet_image' h)]
-  congr 1
-  ext o
-  simp [and_left_comm]
+    M.step c s = M.next c (some '' {a | c ++ [a] ∈ s}) :=
+  M.next.stopOnNone_apply' measurable_concat c hs
+
+theorem step_univ (c : List α) : M.step c Set.univ = 1 - M.next c {none} :=
+  M.next.stopOnNone_univ measurable_concat c
+
+theorem step_univ_lt_one_iff (c : List α) : M.step c Set.univ < 1 ↔ M.next c {none} ≠ 0 :=
+  M.next.stopOnNone_univ_lt_one_iff measurable_concat c
 
 /-- The chain stops at a prefix with the probability that the string ends after it. -/
-theorem one_sub_step_univ (c : List α) : 1 - M.step c Set.univ = M.next c {none} := by
-  have h : some '' {a | c ++ [a] ∈ Set.univ} = ({none} : Set (Option α))ᶜ := by
-    ext o
-    cases o <;> simp
-  rw [M.step_apply c .univ, h, prob_compl_eq_one_sub Option.measurableSet_singleton_none,
-    ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one]
-
-theorem step_univ (c : List α) : M.step c Set.univ = 1 - M.next c {none} := by
-  rw [← one_sub_step_univ,
-    ENNReal.sub_sub_cancel ENNReal.one_ne_top (IsSubMarkovKernel.measure_univ_le_one _ c)]
+theorem one_sub_step_univ (c : List α) : 1 - M.step c Set.univ = M.next c {none} :=
+  M.next.one_sub_stopOnNone_univ measurable_concat c
 
 /-- The model after `c` is the chain started at `c`. -/
 theorem step_append (c u : List α) : M.step (c ++ u) = ((M.after c).step u).map (c ++ ·) := by

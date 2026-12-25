@@ -6,7 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Log.Summable
+public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
 public import Linglib.Core.Probability.Kernel.Invariance
+public import Mathlib.Probability.Kernel.Composition.Prod
 public import Mathlib.Probability.Kernel.WithDensity
 
 /-!
@@ -29,7 +31,12 @@ stopping sum to one.
 
 A chain that almost surely stops does so from almost every state it visits. When the states it
 visits have finitely many survival functions among them, as on a finite state space, it almost
-surely stops exactly when it can stop from every state accessible from its start.
+surely stops exactly when from every state accessible from its start a state at which it can stop
+is accessible.
+
+A kernel into `Option β` and a map `α × β → α` make a chain on `α` that draws from the kernel, stops
+on `none`, and moves by the map on any other value. It stops at a state with the probability that
+the kernel gives to `none` there.
 
 ## Main definitions
 
@@ -39,6 +46,8 @@ surely stops exactly when it can stop from every state accessible from its start
 * `ProbabilityTheory.Kernel.hazard κ n a`: the conditional probability of stopping after `n` steps.
 * `ProbabilityTheory.Kernel.potential κ`: the sum of the powers of `κ`.
 * `ProbabilityTheory.Kernel.stoppedLaw κ`: the law of the state at which the chain stops.
+* `ProbabilityTheory.Kernel.stopOnNone η f`: the chain that draws from `η`, stops on `none` and
+  moves by `f` on any other value.
 
 ## Main results
 
@@ -50,8 +59,11 @@ surely stops exactly when it can stop from every state accessible from its start
   visited makes survival decay geometrically.
 * `ProbabilityTheory.Kernel.stoppedLaw_univ_add_iInf_survival`: the chain stops somewhere or never
   stops.
+* `ProbabilityTheory.Kernel.stoppedLaw_apply_eq_add`: first-step analysis of the law of the state at
+  which the chain stops.
 * `ProbabilityTheory.Kernel.iInf_survival_eq_zero_iff_forall_accessible`: a chain with finitely
-  many survival functions almost surely stops exactly when it can stop from every accessible state.
+  many survival functions almost surely stops exactly when a state at which it can stop is
+  accessible from every accessible state.
 
 ## Implementation notes
 
@@ -278,6 +290,21 @@ theorem stoppedLaw_apply' (a : α) {s : Set α} (hs : MeasurableSet s) :
   rw [stoppedLaw_apply, withDensity_apply _ hs, potential, Kernel.sum_apply,
     Measure.restrict_sum _ hs, lintegral_sum_measure]
 
+/-- First-step analysis: the chain stops in `s` when it stops at once in `s`, or stops in `s` after
+its first step. -/
+theorem stoppedLaw_apply_eq_add (a : α) {s : Set α} (hs : MeasurableSet s) : κ.stoppedLaw a s =
+    s.indicator (fun b ↦ 1 - κ b Set.univ) a + ∫⁻ b, κ.stoppedLaw b s ∂κ a := by
+  have hf : Measurable fun b ↦ 1 - κ b Set.univ := measurable_const.sub (κ.measurable_coe .univ)
+  rw [stoppedLaw_apply' _ _ hs, tsum_eq_zero_add' CompleteLattice.summable]
+  congr 1
+  · rw [pow_zero, one_def, id_apply, ← lintegral_indicator hs, lintegral_dirac' _ (hf.indicator hs)]
+  · simp_rw [stoppedLaw_apply' _ _ hs]
+    rw [lintegral_tsum fun n ↦ (hf.setLIntegral_kernel hs).aemeasurable]
+    refine tsum_congr fun n ↦ ?_
+    rw [pow_succ, mul_def, comp_apply, ← lintegral_indicator hs,
+      Measure.lintegral_bind (Kernel.aemeasurable _) (hf.indicator hs).aemeasurable]
+    simp_rw [lintegral_indicator hs]
+
 theorem lintegral_one_sub_apply_univ (n : ℕ) (a : α) :
     ∫⁻ b, (1 - κ b Set.univ) ∂(κ ^ n) a = κ.survival n a - κ.survival (n + 1) a := by
   rw [lintegral_sub (κ.measurable_coe .univ) (κ.survival_succ n a ▸ κ.survival_ne_top _ a)
@@ -331,11 +358,30 @@ theorem ae_iInf_survival_eq_zero (h : ⨅ n, κ.survival n a = 0) (m : ℕ) :
   rw [← survival_add]
   exact κ.survival_antitone a (Nat.le_add_left n m)
 
+/-- The chain started at `a` can stop exactly when a state at which it can stop is accessible
+from `a`. -/
+theorem exists_survival_lt_one_iff [Countable α] [MeasurableSingletonClass α] :
+    (∃ n, κ.survival n a < 1) ↔ ∃ b, κ.Accessible a b ∧ κ b Set.univ < 1 := by
+  constructor
+  · contrapose!
+    refine fun h n ↦ (survival_eq_prod (c := 1) (fun m ↦ ?_) n).ge.trans' (by simp)
+    exact ae_iff_of_countable.2 fun b hb ↦
+      (measure_univ_le_one κ b).antisymm (h b (accessible_iff_exists_pow.2 ⟨m, hb⟩))
+  · rintro ⟨b, hb, h1⟩
+    obtain ⟨n, hn⟩ := accessible_iff_exists_pow.1 hb
+    refine κ.stoppedLaw_univ_ne_zero_iff.1 fun h0 ↦ ?_
+    have h2 := measure_mono_null (Set.subset_univ {b}) h0
+    rw [stoppedLaw_apply' _ _ (measurableSet_singleton b), tsum_eq_zero_iff] at h2
+    simpa [lintegral_singleton, hn, tsub_eq_zero_iff_le, h1.not_ge] using h2 n
+
 /-- When the states accessible from `a` have finitely many survival functions among them, the chain
-started at `a` almost surely stops exactly when it can stop from each of them. -/
+started at `a` almost surely stops exactly when from each of them a state at which it can stop is
+accessible. -/
 theorem iInf_survival_eq_zero_iff_forall_accessible [Countable α] [MeasurableSingletonClass α]
     (hfin : ((fun b n ↦ κ.survival n b) '' {b | κ.Accessible a b}).Finite) :
-    ⨅ n, κ.survival n a = 0 ↔ ∀ b, κ.Accessible a b → ∃ n, κ.survival n b < 1 := by
+    ⨅ n, κ.survival n a = 0 ↔
+      ∀ b, κ.Accessible a b → ∃ c, κ.Accessible b c ∧ κ c Set.univ < 1 := by
+  simp_rw [← exists_survival_lt_one_iff]
   constructor
   · intro h b hb
     obtain ⟨m, hm⟩ := accessible_iff_exists_pow.1 hb
@@ -354,6 +400,57 @@ theorem iInf_survival_eq_zero_iff_forall_accessible [Countable α] [MeasurableSi
     rw [ae_iff_of_countable]
     exact fun b hb ↦ Finset.le_sup (f := (· n))
       (hfin.mem_toFinset.2 ⟨b, accessible_iff_exists_pow.2 ⟨m, hb⟩, rfl⟩)
+
+/-! ### Chains that stop on `none` -/
+
+section StopOnNone
+
+variable (η : Kernel α (Option β)) {f : α × β → α}
+
+/-- The chain that at `a` draws from `η a`, stops on `none`, and moves to `f (a, b)` on
+`some b`. -/
+noncomputable def stopOnNone (f : α × β → α) : Kernel α α :=
+  ((Kernel.id ×ₖ η).comapRight (MeasurableEmbedding.id.prodMap .some)).map f
+
+theorem stopOnNone_apply' (hf : Measurable f) (a : α) {s : Set α} (hs : MeasurableSet s)
+    [IsSFiniteKernel η] : η.stopOnNone f a s = η a (some '' {b | f (a, b) ∈ s}) := by
+  have h : MeasurableSet {p : α × β | f p ∈ s} := hf hs
+  rw [stopOnNone, map_apply' _ hf _ hs]
+  refine (comapRight_apply' _ _ _ h).trans ?_
+  rw [prod_apply, id_apply, Measure.dirac_prod, Measure.map_apply
+    measurable_prodMk_left ((MeasurableEmbedding.id.prodMap .some).measurableSet_image' h)]
+  congr 1
+  ext o
+  simp [and_left_comm]
+
+theorem stopOnNone_apply (hf : Measurable f) (a : α) [IsSFiniteKernel η] :
+    η.stopOnNone f a = ((η a).comap some).map fun b ↦ f (a, b) := by
+  refine Measure.ext fun s hs ↦ ?_
+  rw [stopOnNone_apply' _ hf _ hs, Measure.map_apply (by fun_prop) hs,
+    MeasurableEmbedding.some.comap_apply]
+  rfl
+
+variable [IsMarkovKernel η]
+
+instance : IsSubMarkovKernel (η.stopOnNone f) := by unfold stopOnNone; infer_instance
+
+theorem stopOnNone_univ (hf : Measurable f) (a : α) :
+    η.stopOnNone f a Set.univ = 1 - η a {none} := by
+  have h : some '' {b | f (a, b) ∈ Set.univ} = ({none} : Set (Option β))ᶜ := by
+    ext o
+    cases o <;> simp
+  rw [η.stopOnNone_apply' hf a .univ, h, prob_compl_eq_one_sub Option.measurableSet_singleton_none]
+
+theorem one_sub_stopOnNone_univ (hf : Measurable f) (a : α) :
+    1 - η.stopOnNone f a Set.univ = η a {none} := by
+  rw [stopOnNone_univ _ hf, ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one]
+
+theorem stopOnNone_univ_lt_one_iff (hf : Measurable f) (a : α) :
+    η.stopOnNone f a Set.univ < 1 ↔ η a {none} ≠ 0 := by
+  rw [stopOnNone_univ _ hf, ENNReal.sub_lt_self_iff ENNReal.one_ne_top]
+  simp [pos_iff_ne_zero]
+
+end StopOnNone
 
 end Kernel
 

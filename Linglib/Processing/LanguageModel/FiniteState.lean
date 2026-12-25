@@ -20,6 +20,23 @@ for measures of the Myhill–Nerode theorem, and the strings of positive probabi
 regular language. A model with finitely many states is tight exactly when a string can be completed
 from every state that is reached with positive probability.
 
+In a stochastic finite-state sequence model the state is not determined by the symbols generated so
+far: each state gives a probability to every pair of a symbol and a next state, so one symbol may
+lead to several states. The probability of a string is the sum, over the paths that spell it, of
+their probabilities. With finitely many states, the model generates a finite string with
+probability one exactly when every accessible state is co-accessible: from every state that is
+reached with positive probability, a state at which the string can end is reached with positive
+probability.
+
+## Main definitions
+
+* `StochasticFiniteStateSequenceModel`: an initial law on states and a kernel from states to pairs
+  of a symbol and a next state, or the end of the string.
+* `StochasticFiniteStateSequenceModel.transition`: the chain on states.
+* `StochasticFiniteStateSequenceModel.stringLaw`: the law of the string generated from a state.
+* `StochasticFiniteStateSequenceModel.stringMeasure`: the law of the string generated from the
+  initial law.
+
 ## Main results
 
 * `AutoregressiveSequenceModel.finite_range_after_iff`: a model has finitely many states exactly
@@ -30,14 +47,23 @@ from every state that is reached with positive probability.
   finitely many residuals is a regular language.
 * `AutoregressiveSequenceModel.isTight_iff_of_finite_range_after`: a model with finitely many states
   is tight exactly when every state reached with positive probability can end.
+* `StochasticFiniteStateSequenceModel.stringLaw_nil`,
+  `StochasticFiniteStateSequenceModel.stringLaw_cons`: the probability of a string, by recursion on
+  the string.
+* `StochasticFiniteStateSequenceModel.isProbabilityMeasure_stringMeasure_iff`: with finitely many
+  states, the string law is a probability measure exactly when every accessible state is
+  co-accessible.
 
 ## Implementation notes
 
-The automata here are deterministic. [du-etal-2023] define stochastic finite-state sequence models
-by transition matrices, which also allow a symbol to lead to several states; the criterion for
-tightness is stated here for the deterministic ones. An automaton is given by its transition
-function and initial state, since mathlib's `DFA` carries a set of accepting states that has no
-role here.
+The source of the stochastic finite-state sequence models gives a transition matrix for each symbol
+and a vector of termination probabilities. Here they are one kernel from states, whose value at `s`
+gives `some (a, t)` the entry at `s` and `t` of the matrix of `a`, and `none` the termination
+probability of `s`. The recursion for the probability of a string is then the product of matrices
+in the source.
+
+The deterministic automata are given by a transition function and an initial state, since mathlib's
+`DFA` carries a set of accepting states that has no role here.
 
 ## References
 
@@ -111,14 +137,158 @@ theorem isRegular_setOf_ne_zero {μ : Measure (List α)} [IsFiniteMeasure μ]
 after every prefix of positive probability ([du-etal-2023], Theorem 5.3). -/
 theorem isTight_iff_of_finite_range_after (h : (Set.range M.after).Finite) :
     M.IsTight ↔ ∀ x, M.prefixProb x ≠ 0 → ∃ z, (M.after x).stringProb z ≠ 0 := by
-  have hstop (x : List α) :
-      (∃ n, M.step.survival n x < 1) ↔ ∃ z, (M.after x).stringProb z ≠ 0 := by
-    simp_rw [← tsum_eq_zero_iff.not.trans not_forall, tsum_stringProb, stringMeasure,
-      Kernel.stoppedLaw_univ_ne_zero_iff, survival_step_after, List.append_nil]
   rw [IsTight, Kernel.iInf_survival_eq_zero_iff_forall_accessible]
-  · simp [accessible_step_iff, hstop, prefixProb]
+  · simp [accessible_step_iff, step_univ_lt_one_iff, prefixProb, stringProb]
   · refine (h.image fun N n ↦ N.step.survival n []).subset ?_
     rintro _ ⟨x, -, rfl⟩
     exact ⟨_, ⟨x, rfl⟩, funext fun n ↦ by simp [survival_step_after]⟩
 
 end AutoregressiveSequenceModel
+
+/-! ### Stochastic finite-state sequence models -/
+
+/-- A stochastic finite-state sequence model: a law of the initial state, and from each state a law
+of the next symbol together with the state it leads to, or of the end of the string
+([du-etal-2023], Definition 5.1). -/
+structure StochasticFiniteStateSequenceModel (α S : Type*) [MeasurableSpace α]
+    [MeasurableSpace S] where
+  /-- The law of the initial state. -/
+  start : Measure S
+  /-- The law of the next symbol and state, `none` marking the end of the string. -/
+  next : Kernel S (Option (α × S))
+  [isProbabilityMeasure_start : IsProbabilityMeasure start]
+  [isMarkovKernel_next : IsMarkovKernel next]
+
+namespace StochasticFiniteStateSequenceModel
+
+variable {α S : Type*} [MeasurableSpace α] [MeasurableSpace S]
+  (M : StochasticFiniteStateSequenceModel α S)
+
+attribute [instance] isProbabilityMeasure_start isMarkovKernel_next
+
+/-- The chain on states, which stops when the string ends. -/
+noncomputable def transition : Kernel S S := M.next.stopOnNone fun p ↦ p.2.2
+
+/-- The chain on the string generated so far and the current state. -/
+noncomputable def step : Kernel (List α × S) (List α × S) :=
+  (M.next.comap Prod.snd measurable_snd).stopOnNone fun p ↦ (p.1.1 ++ [p.2.1], p.2.2)
+
+instance : IsSubMarkovKernel M.transition := by unfold transition; infer_instance
+
+instance : IsSubMarkovKernel M.step := by unfold step; infer_instance
+
+private theorem measurable_move :
+    Measurable fun p : (List α × S) × (α × S) ↦ (p.1.1 ++ [p.2.1], p.2.2) :=
+  (measurable_concat.comp (measurable_fst.fst.prodMk measurable_snd.fst)).prodMk measurable_snd.snd
+
+private theorem measurable_move_right (p : List α × S) :
+    Measurable fun q : α × S ↦ (p.1 ++ [q.1], q.2) :=
+  measurable_move.comp (measurable_prodMk_left (x := p))
+
+theorem transition_apply (s : S) : M.transition s = ((M.next s).comap some).map Prod.snd :=
+  Kernel.stopOnNone_apply _ (by fun_prop) s
+
+theorem transition_univ_lt_one_iff (s : S) :
+    M.transition s Set.univ < 1 ↔ M.next s {none} ≠ 0 :=
+  Kernel.stopOnNone_univ_lt_one_iff _ (by fun_prop) s
+
+theorem step_apply (p : List α × S) :
+    M.step p = ((M.next p.2).comap some).map fun q ↦ (p.1 ++ [q.1], q.2) :=
+  Kernel.stopOnNone_apply _ measurable_move p
+
+/-- The law of the string generated from a state. -/
+noncomputable def stringLaw : Kernel S (List α) :=
+  (M.step.stoppedLaw.comap (Prod.mk []) measurable_prodMk_left).map Prod.fst
+
+/-- The law of the string generated from the initial law. -/
+noncomputable def stringMeasure : Measure (List α) := M.stringLaw ∘ₘ M.start
+
+theorem stringLaw_apply (s : S) {A : Set (List α)} (hA : MeasurableSet A) :
+    M.stringLaw s A = M.step.stoppedLaw ([], s) (Prod.fst ⁻¹' A) := by
+  rw [stringLaw, Kernel.map_apply' _ measurable_fst _ hA, Kernel.comap_apply]
+
+/-- The string generated from a state is finite with the probability that the chain on states
+stops. -/
+theorem stringLaw_univ (s : S) : M.stringLaw s Set.univ = M.transition.stoppedLaw s Set.univ := by
+  have h := M.step.stoppedLaw_map (η := M.transition) measurable_snd (fun p ↦ by
+    rw [transition_apply, step_apply, Measure.map_map measurable_snd (measurable_move_right p)]
+    rfl) ([], s)
+  rw [M.stringLaw_apply s .univ, h, Measure.map_apply measurable_snd .univ, Set.preimage_univ,
+    Set.preimage_univ]
+
+theorem stoppedLaw_step (c : List α) (s : S) :
+    M.step.stoppedLaw (c, s) = (M.step.stoppedLaw ([], s)).map (Prod.map (c ++ ·) id) := by
+  have hf : Measurable (Prod.map (c ++ ·) id : List α × S → List α × S) :=
+    (measurable_append_left c).prodMap measurable_id
+  simpa using M.step.stoppedLaw_map (η := M.step) hf (fun p ↦ by
+    rw [step_apply, step_apply, Measure.map_map hf (measurable_move_right p)]
+    simp [Function.comp_def]) ([], s)
+
+/-- The string generated from `s` is empty when it ends at once, and otherwise begins with a symbol
+and continues as a string generated from the state that the symbol leads to. -/
+theorem stringLaw_apply_eq_add (s : S) {A : Set (List α)} (hA : MeasurableSet A) :
+    M.stringLaw s A = A.indicator (fun _ ↦ M.next s {none}) [] +
+      ∫⁻ q, M.stringLaw q.2 {x | q.1 :: x ∈ A} ∂(M.next s).comap some := by
+  rw [M.stringLaw_apply s hA, M.step.stoppedLaw_apply_eq_add ([], s) (measurable_fst hA)]
+  congr 1
+  · simp only [Set.indicator, Set.mem_preimage]
+    rw [step, Kernel.one_sub_stopOnNone_univ _ measurable_move]
+    rfl
+  · rw [step_apply, lintegral_map (Kernel.measurable_coe _ (measurable_fst hA))
+      (measurable_move_right _)]
+    refine lintegral_congr fun q ↦ ?_
+    have hq : MeasurableSet {x | q.1 :: x ∈ A} := measurable_append_left [q.1] hA
+    rw [stoppedLaw_step, Measure.map_apply ((measurable_append_left _).prodMap measurable_id)
+      (measurable_fst hA), M.stringLaw_apply _ hq]
+    rfl
+
+theorem stringLaw_nil [MeasurableSingletonClass α] (s : S) :
+    M.stringLaw s {[]} = M.next s {none} := by
+  simp [M.stringLaw_apply_eq_add s (measurableSet_singleton _)]
+
+/-- The probability of `a :: x` from `s` is the sum over the states `t` of the probability that `s`
+generates `a` and leads to `t`, times the probability of `x` from `t` ([du-etal-2023], the
+probability of a string as a product of transition matrices). -/
+theorem stringLaw_cons [MeasurableSingletonClass α] [MeasurableSingletonClass S] [Countable S]
+    (s : S) (a : α) (x : List α) :
+    M.stringLaw s {a :: x} = ∑' t, M.next s {some (a, t)} * M.stringLaw t {x} := by
+  have hq (q : α × S) : M.stringLaw q.2 {y | q.1 :: y ∈ ({a :: x} : Set (List α))} =
+      (Set.range (Prod.mk a)).indicator (fun q ↦ M.stringLaw q.2 {x}) q := by
+    obtain ⟨b, t⟩ := q
+    by_cases h : b = a
+    · simp [h]
+    · simp [h, Ne.symm h]
+  have hc := Set.countable_range (Prod.mk a : S → α × S)
+  rw [M.stringLaw_apply_eq_add s (measurableSet_singleton _)]
+  simp_rw [hq]
+  rw [lintegral_indicator hc.measurableSet, lintegral_countable _ hc,
+    tsum_range (fun q ↦ M.stringLaw q.2 {x} * ((M.next s).comap some) {q})
+      (Prod.mk_right_injective a)]
+  simp [MeasurableEmbedding.some.comap_apply, mul_comm]
+
+/-- The string is finite, or the chain on states never stops. -/
+theorem stringMeasure_univ_add_lintegral_iInf_survival :
+    M.stringMeasure Set.univ + ∫⁻ s, ⨅ n, M.transition.survival n s ∂M.start = 1 := by
+  rw [stringMeasure, Measure.bind_apply .univ (Kernel.aemeasurable _),
+    ← lintegral_add_left (Kernel.measurable_coe _ .univ)]
+  simp_rw [stringLaw_univ, Kernel.stoppedLaw_univ_add_iInf_survival]
+  simp
+
+/-- With finitely many states the string law is a probability measure exactly when every accessible
+state is co-accessible ([du-etal-2023], Theorem 5.3). -/
+theorem isProbabilityMeasure_stringMeasure_iff [Finite S] [MeasurableSingletonClass S] :
+    IsProbabilityMeasure M.stringMeasure ↔ ∀ s, M.start {s} ≠ 0 → ∀ t, M.transition.Accessible s t →
+      ∃ r, M.transition.Accessible t r ∧ M.next r {none} ≠ 0 := by
+  have h1 := M.stringMeasure_univ_add_lintegral_iInf_survival
+  have h2 : IsProbabilityMeasure M.stringMeasure ↔
+      ∫⁻ s, ⨅ n, M.transition.survival n s ∂M.start = 0 := by
+    rw [isProbabilityMeasure_iff]
+    refine ⟨fun h ↦ ?_, fun h ↦ by rwa [h, add_zero] at h1⟩
+    exact (ENNReal.add_right_inj ENNReal.one_ne_top).1 ((h ▸ h1).trans (add_zero 1).symm)
+  rw [h2, lintegral_eq_zero_iff (.iInf fun n ↦ M.transition.measurable_survival n),
+    Filter.EventuallyEq, ae_iff_of_countable]
+  simp_rw [← transition_univ_lt_one_iff]
+  exact forall₂_congr fun s _ ↦
+    Kernel.iInf_survival_eq_zero_iff_forall_accessible ((Set.toFinite _).image _)
+
+end StochasticFiniteStateSequenceModel
