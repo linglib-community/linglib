@@ -73,7 +73,7 @@ theorem antiSupport_iff_mem : antiSupport M φ s ↔ s ∈ (φ.den M).con := .rf
 @[simp] theorem antiSupport_bot : antiSupport M (.bot : Formula Atom) s := trivial
 
 @[simp] theorem support_ne : support M (.ne : Formula Atom) s ↔ s.Nonempty :=
-  Finset.nonempty_iff_ne_empty.symm
+  Finset.ne_empty_iff_nonempty
 
 @[simp] theorem antiSupport_ne : antiSupport M (.ne : Formula Atom) s ↔ s = ∅ := .rfl
 

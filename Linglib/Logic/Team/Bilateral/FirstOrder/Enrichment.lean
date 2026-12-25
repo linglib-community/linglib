@@ -20,6 +20,8 @@ distribution and free-choice facts proved in `Logic/Team/Bilateral/FirstOrder/Fr
 
 * `Bilateral.FirstOrder.den_enrich_subset`: enrichment strengthens an `NE`-free formula in both
   polarities, the first-order form of Aloni's Fact 1.
+* `Bilateral.FirstOrder.support_enrich_disj` and its companions: the clause of each connective on
+  enriched formulas.
 * `Bilateral.FirstOrder.antiSupport_conj_ne`: anti-support of `φ ∧ NE` is anti-support of `φ`.
 * `Bilateral.FirstOrder.support_enrich_nec_iff`: support of the enriched derived `□φ` is enriched
   support of `φ` at every accessible lift, on a non-empty state.
@@ -61,12 +63,12 @@ def Formula.enrich : Formula Var Const Pred → Formula Var Const Pred
 
 variable {W Domain : Type*} [DecidableEq W] [DecidableEq Var] [Fintype Var]
   [DecidableEq Domain] [Fintype Domain] {M : Model W Domain Const Pred}
-  {φ : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
+  {φ ψ : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
 
 theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := by
   cases φ with
-  | ne => exact Finset.nonempty_iff_ne_empty.2 h
-  | _ => exact Finset.nonempty_iff_ne_empty.2 h.2
+  | ne => exact Finset.ne_empty_iff_nonempty.1 h
+  | _ => exact Finset.ne_empty_iff_nonempty.1 h.2
 
 /-- Only the empty state anti-supports `NE`, so anti-support of `φ ∧ NE` reduces to
 anti-support of `φ`. -/
@@ -115,6 +117,37 @@ theorem antiSupport_of_antiSupport_enrich (hNE : φ.NEFree) (h : antiSupport M �
     antiSupport M φ s :=
   (den_enrich_subset hNE).2 h
 
+/-! ### The clauses of enriched formulas
+
+The enrichment of a connective is read off the enrichments of its parts, for any formulas. -/
+
+theorem empty_notMem_den_enrich : ∅ ∉ (φ.enrich.den M).pro :=
+  fun h ↦ Finset.not_nonempty_empty (nonempty_of_support_enrich h)
+
+theorem support_enrich_neg :
+    support M (Formula.neg φ).enrich s ↔ antiSupport M φ.enrich s ∧ s.Nonempty :=
+  and_congr_right' Finset.ne_empty_iff_nonempty
+
+/-- A state supports an enriched disjunction exactly when it splits into parts supporting the
+enriched disjuncts, which are then not empty. -/
+theorem support_enrich_disj : support M (Formula.disj φ ψ).enrich s ↔
+    ∃ t, support M φ.enrich t ∧ ∃ u, support M ψ.enrich u ∧ t ∪ u = s :=
+  ⟨And.left, fun h ↦ ⟨h, by
+    obtain ⟨t, ht, u, -, rfl⟩ := h
+    exact ((nonempty_of_support_enrich ht).mono Finset.subset_union_left).ne_empty⟩⟩
+
+theorem antiSupport_enrich_disj : antiSupport M (Formula.disj φ ψ).enrich s ↔
+    antiSupport M φ.enrich s ∧ antiSupport M ψ.enrich s :=
+  antiSupport_conj_ne M _ s
+
+theorem support_enrich_poss : support M (Formula.poss φ).enrich s ↔
+    support M (.poss φ.enrich) s ∧ s.Nonempty :=
+  and_congr_right' Finset.ne_empty_iff_nonempty
+
+theorem support_enrich_univ {x : Var} : support M (Formula.univ x φ).enrich s ↔
+    support M φ.enrich (State.extendUniversal s x) ∧ s.Nonempty :=
+  and_congr_right' Finset.ne_empty_iff_nonempty
+
 /-! ### The enriched derived `□` -/
 
 /-- Support of the enriched derived `□φ` is enriched support of `φ` at every index's full
@@ -125,6 +158,6 @@ theorem support_enrich_nec_iff (M : Model W Domain Const Pred) (φ : Formula Var
       (∀ i ∈ s, support M φ.enrich (State.modalLift (M.access i.world) i.assign)) ∧
         s.Nonempty :=
   and_congr ((antiSupport_conj_ne M _ s).trans <|
-    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _) Finset.nonempty_iff_ne_empty.symm
+    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _) Finset.ne_empty_iff_nonempty
 
 end Bilateral.FirstOrder

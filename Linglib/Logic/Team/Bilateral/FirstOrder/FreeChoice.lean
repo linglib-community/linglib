@@ -9,13 +9,17 @@ public import Linglib.Logic.Team.Closure
 This file proves the free-choice, ignorance, distribution and negation facts of QBSML for
 arbitrary models. Each fact is a support consequence whose premise is a pragmatically enriched
 formula: an enriched split disjunction under a modal or a quantifier needs a non-empty witness
-for each disjunct, and the witness is transplanted into a `◇` or `∃` claim. Aloni and van
+for each disjunct, and the witness is transplanted into a `◇` or `∃` claim. Between enriched
+formulas the free-choice and negation facts are equivalences, for any disjuncts. Aloni and van
 Ormondt state the facts for the numerals `three ∨ more` of their modified-numeral puzzles;
 here they are stated for `NE`-free `α`, `β` where the proof allows, and for atoms where it
 does not.
 
 ## Main results
 
+* `Bilateral.FirstOrder.support_enrich_poss_disj`,
+  `Bilateral.FirstOrder.support_enrich_univ_poss_disj`,
+  `Bilateral.FirstOrder.support_enrich_neg_disj`: the equivalences behind Facts 8, 9 and 10.
 * `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a
   non-empty substate supporting each disjunct, the shared core.
 * `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`,
@@ -56,30 +60,54 @@ variable {W Var Domain Const Pred : Type*}
 variable [DecidableEq W]
 variable [DecidableEq Var] [Fintype Var] [DecidableEq Domain] [Fintype Domain]
 variable (M : Model W Domain Const Pred)
-variable {α β : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
+variable {φ ψ α β : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
+
+/-! ### Enriched formulas -/
+
+/-- Free choice: an enriched possibility of a disjunction is the enriched possibility of each
+disjunct. -/
+theorem support_enrich_poss_disj : support M (Formula.poss (.disj φ ψ)).enrich s ↔
+    support M (Formula.poss φ).enrich s ∧ support M (Formula.poss ψ).enrich s := by
+  have h : Team.poss (Index.successors M.access) ((Formula.disj φ ψ).enrich.den M).pro =
+      Team.poss (Index.successors M.access) (φ.enrich.den M).pro ∩
+        Team.poss (Index.successors M.access) (ψ.enrich.den M).pro := by
+    rw [← Team.poss_sups _ empty_notMem_den_enrich empty_notMem_den_enrich]
+    exact congrArg _ (Set.ext fun _ ↦ support_enrich_disj)
+  simp only [support_enrich_poss, ← and_and_right]
+  exact and_congr_left' (Set.ext_iff.1 h s)
+
+/-- Universal free choice: the enriched `∀x◇(φ ∨ ψ)` is the enriched `∀x◇φ` and `∀x◇ψ`. -/
+theorem support_enrich_univ_poss_disj {x : Var} :
+    support M (Formula.univ x (.poss (.disj φ ψ))).enrich s ↔
+      support M (Formula.univ x (.poss φ)).enrich s ∧
+        support M (Formula.univ x (.poss ψ)).enrich s := by
+  simp only [support_enrich_univ, support_enrich_poss_disj, ← and_and_right]
+
+/-- An enriched negated disjunction is the enriched negation of each disjunct. -/
+theorem support_enrich_neg_disj : support M (Formula.neg (.disj φ ψ)).enrich s ↔
+    support M (Formula.neg φ).enrich s ∧ support M (Formula.neg ψ).enrich s := by
+  simp only [support_enrich_neg, antiSupport_enrich_disj]
+  exact and_and_right
+
+/-- An enriched necessity gives the enriched possibility. -/
+theorem support_enrich_poss_of_nec (h : support M φ.nec.enrich s) :
+    support M (Formula.poss φ).enrich s := by
+  rw [support_enrich_nec_iff] at h
+  exact support_enrich_poss.2 ⟨Team.mem_poss.2 fun i hi ↦
+    ⟨_, subset_rfl, nonempty_of_support_enrich (h.1 i hi), h.1 i hi⟩, h.2⟩
 
 /-! ### The split witnesses -/
-
-open scoped SetFamily in
-private theorem pro_enrich_disj_subset (hα : α.NEFree) (hβ : β.NEFree) :
-    ((Formula.disj α β).enrich.den M).pro ⊆
-      ((α.den M).pro \ {∅}) ⊻ ((β.den M).pro \ {∅}) := fun _ h ↦
-  Set.sups_subset (s₂ := (α.den M).pro \ {∅}) (t₂ := (β.den M).pro \ {∅})
-    (fun _ h ↦ ⟨support_of_support_enrich hα h, (nonempty_of_support_enrich h).ne_empty⟩)
-    (fun _ h ↦ ⟨support_of_support_enrich hβ h, (nonempty_of_support_enrich h).ne_empty⟩) h.1
 
 /-- An enriched split disjunction yields a non-empty substate supporting each disjunct. This is the
 shared core of the free-choice facts. -/
 theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEFree)
     (hβ : β.NEFree) (h : support M (Formula.disj α β).enrich u) :
     (∃ t ⊆ u, t.Nonempty ∧ support M α t) ∧ ∃ t ⊆ u, t.Nonempty ∧ support M β t :=
-  have h' := Set.sups_subset_inter_upperClosure _ _ (pro_enrich_disj_subset M hα hβ h)
-  ⟨Team.mem_upperClosure_diff_empty.1 h'.1, Team.mem_upperClosure_diff_empty.1 h'.2⟩
-
-private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
-    (h : support M (.poss (Formula.disj α β).enrich) s) :
-    support M (.poss α) s ∧ support M (.poss β) s :=
-  (Team.poss_sups_diff_empty _ _ _).subset (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
+  have ⟨t, ht, v, hv, htv⟩ := support_enrich_disj.1 h
+  ⟨⟨t, Finset.subset_union_left.trans htv.subset, nonempty_of_support_enrich ht,
+      support_of_support_enrich hα ht⟩,
+    v, Finset.subset_union_right.trans htv.subset, nonempty_of_support_enrich hv,
+      support_of_support_enrich hβ hv⟩
 
 /-! ### Free choice (Facts 7, 8 and 9) -/
 
@@ -87,27 +115,27 @@ private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
 theorem narrowScopeFC (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (Formula.enrich (.poss (.disj α β))) s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  possFC_on M hα hβ h.1
+  ((support_enrich_poss_disj M).1 h).imp (support_of_support_enrich hα.poss)
+    (support_of_support_enrich hβ.poss)
 
 /-- Universal free choice `[∀x◇(α ∨ β)]⁺ ⊨ ∀x◇α ∧ ∀x◇β` holds for `NE`-free `α`, `β` (Fact 9, via
 Fact 8). -/
 theorem universalFC {x : Var} (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (Formula.enrich (.univ x (.poss (.disj α β)))) s) :
     support M (.univ x (.poss α)) s ∧ support M (.univ x (.poss β)) s :=
-  possFC_on M hα hβ h.1.1
+  ((support_enrich_univ_poss_disj M).1 h).imp (support_of_support_enrich (hα.poss.univ x))
+    (support_of_support_enrich (hβ.poss.univ x))
 
 /-- Box free choice `[□(α ∨ β)]⁺ ⊨ ◇α ∧ ◇β` holds for `NE`-free `α`, `β` (Fact 7). -/
 theorem boxFC (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (Formula.enrich (Formula.nec (.disj α β))) s) :
-    support M (.poss α) s ∧ support M (.poss β) s := by
-  rw [support_enrich_nec_iff] at h
-  exact ⟨Team.mem_poss.2 fun i hi ↦ (witnesses_of_enrich_disj M hα hβ (h.1 i hi)).1,
-    Team.mem_poss.2 fun i hi ↦ (witnesses_of_enrich_disj M hα hβ (h.1 i hi)).2⟩
+    support M (.poss α) s ∧ support M (.poss β) s :=
+  narrowScopeFC M hα hβ (support_enrich_poss_of_nec M h)
 
 /-! ### Quantified □-free choice
 
 `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ` is the composite of Fact 7 with an existential under the
-modal, the form Yan's Asher and Heim solutions invoke (see `Studies/Yan2023.lean`). -/
+modal, the form Yan's Asher and Heim solutions invoke. -/
 
 /-- A non-empty state supporting `γ` inside the universal extension `u[x]` yields a non-empty
 substate of `u` supporting `∃xγ`: the indices of `u` with an `x`-variant in it. -/
@@ -165,9 +193,9 @@ theorem ignorance {P Q : Pred} {c₁ c₂ : Const} (hSB : IsStateBased M.access 
     support M (.poss (.predc Q c₂)) s := by
   obtain ⟨t₁, h₁, t₂, h₂, hsplit⟩ := h.1
   exact ⟨poss_predc_of_stateBased M hSB (le_sup_left.trans_eq hsplit)
-      (Finset.nonempty_iff_ne_empty.2 h₁.2) h₁.1,
+      (Finset.ne_empty_iff_nonempty.1 h₁.2) h₁.1,
     poss_predc_of_stateBased M hSB (le_sup_right.trans_eq hsplit)
-      (Finset.nonempty_iff_ne_empty.2 h₂.2) h₂.1⟩
+      (Finset.ne_empty_iff_nonempty.1 h₂.2) h₂.1⟩
 
 private theorem poss_of_subset_of_assign_eq {γ : Formula Var Const Pred}
     {g : Var → Option Domain} {t : Finset (Index W Var Domain)}
@@ -194,10 +222,9 @@ theorem ignorance_of_assign_eq {g : Var → Option Domain} (hα : α.NEFree) (h�
 /-- Negation `[¬(α ∨ β)]⁺ ⊨ ¬α ∧ ¬β` holds for `NE`-free `α`, `β` in every model (Fact 10). -/
 theorem negationStrip (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (Formula.enrich (.neg (.disj α β))) s) :
-    support M (.neg α) s ∧ support M (.neg β) s := by
-  have hDisj : antiSupport M (.disj α.enrich β.enrich) s := (antiSupport_conj_ne M _ s).mp h.1
-  exact ⟨antiSupport_of_antiSupport_enrich hα hDisj.1,
-    antiSupport_of_antiSupport_enrich hβ hDisj.2⟩
+    support M (.neg α) s ∧ support M (.neg β) s :=
+  ((support_enrich_neg_disj M).1 h).imp (support_of_support_enrich hα.neg)
+    (support_of_support_enrich hβ.neg)
 
 /-! ### Distribution (Facts 5 and 6) -/
 

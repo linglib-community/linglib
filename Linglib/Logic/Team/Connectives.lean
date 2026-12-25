@@ -92,7 +92,7 @@ theorem isUpperSet_compl_empty : IsUpperSet ({∅}ᶜ : TeamProperty α) :=
 part in `P`. -/
 theorem mem_upperClosure_diff_empty :
     t ∈ upperClosure (P \ {∅}) ↔ ∃ s ⊆ t, s.Nonempty ∧ s ∈ P :=
-  ⟨fun ⟨s, hs, hst⟩ ↦ ⟨s, hst, Finset.nonempty_iff_ne_empty.2 hs.2, hs.1⟩,
+  ⟨fun ⟨s, hs, hst⟩ ↦ ⟨s, hst, Finset.ne_empty_iff_nonempty.1 hs.2, hs.1⟩,
     fun ⟨s, hst, hne, hs⟩ ↦ ⟨s, ⟨hs, hne.ne_empty⟩, hst⟩⟩
 
 theorem exists_nonempty_subset_forall_iff (u : Finset α) (p : α → Prop) :

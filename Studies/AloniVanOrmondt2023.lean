@@ -77,7 +77,7 @@ variable {R : W → Finset W} {κ : W → Const → Domain} {μ : W → Domain �
 theorem support_enrich_predc_amountModel :
     support (amountModel R κ μ) (Formula.predc A k).enrich s ↔
       (∀ i ∈ s, μ i.world (κ i.world k) ∈ A) ∧ s.Nonempty :=
-  and_congr Iff.rfl Finset.nonempty_iff_ne_empty.symm
+  and_congr Iff.rfl Finset.ne_empty_iff_nonempty
 
 theorem support_disj_predc_amountModel :
     support (amountModel R κ μ) (.disj (.predc A k) (.predc B k)) s ↔
