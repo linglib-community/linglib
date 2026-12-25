@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 
 /-!

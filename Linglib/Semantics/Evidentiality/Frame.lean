@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Evidentiality.Evidence
+public import Linglib.Semantics.Evidentiality.Basic
 public import Linglib.Semantics.Tense.Defs
 
 /-!
@@ -19,17 +19,12 @@ to speech, and the event to speech, his utterance perspective. The first two com
 constraint that leaves the utterance perspective open may still restrict it, and on dense time
 without endpoints the positions of the event relative to speech that a constraint allows are
 exactly those of its derived cell (`Evidential.Frame.Constraint.mem_derived_iff`). Downstream
-evidence is the constraint whose first cell is the nonfuture. An evidential that fixes when its
-evidence was acquired, as Korean *-te* fixes it before speech and *-ney* at speech, carries the
-cell of its acquisition relative to speech (`Evidential.Timed`), and a tense under it fixes the
-evidential perspective (`Evidential.Timed.constraint`).
+evidence is the constraint whose first cell is the nonfuture.
 
-A dated evidence relation `ev : Parameter → Set W → T → Set W` gives the worlds `ev π p t` in
-which the speaker acquires evidence from `π` for `p` at the time `t`; forgetting the time gives
-the evidence relation `Evidential.undated ev`. The evidential proposition of a timed evidential
-uttered at `s` requires evidence from a source it covers acquired at a time in its cell relative
-to `s` (`Evidential.Timed.evidence`). It entails the evidential proposition of the underlying
-evidential (`Evidential.Timed.evidence_subset`) and equals it when the cell is `⊤`.
+An evidential that fixes when its evidence was acquired, as Korean *-te* fixes it before speech
+and *-ney* at speech, carries the cell of its acquisition relative to speech
+(`Evidential.Timed`), and a tense under it fixes the evidential perspective
+(`Evidential.Timed.constraint`).
 
 ## Main definitions
 
@@ -50,6 +45,9 @@ evidential (`Evidential.Timed.evidence_subset`) and equals it when the cell is `
 * Every evidence-based assertion has its evidence in hand by the time of speech, so the
   nonfuture cell of acquisition relative to speech is not lexical content; only an evidential
   that fixes a finer cell is timed.
+* The acquisition stands between the event and speech as the point of reference does in a
+  `Tense.ReichenbachFrame`, and the two frames compose their relations alike. They are separate
+  types, as whether the acquisition is a point of reference is a claim of an analysis.
 
 ## TODO
 
@@ -140,9 +138,7 @@ theorem mem_derived_iff [Nonempty T] [DenselyOrdered T] [NoMinOrder T] [NoMaxOrd
     o ∈ c.derived ↔ ∃ f : Frame T, c.Holds f ∧ compare f.eventTime f.speechTime = o := by
   refine ⟨fun h ↦ ?_, fun ⟨_, h, ho⟩ ↦ ho ▸ compare_mem_derived h⟩
   obtain ⟨hm, hs⟩ := PointAlgebra.mem_inf.1 h
-  have : Nontrivial T := let ⟨x⟩ := ‹Nonempty T›; let ⟨y, hxy⟩ := exists_gt x; ⟨x, y, hxy.ne⟩
-  obtain ⟨⟨s, e⟩, rfl⟩ := PointAlgebra.surjective_compare (T := T) o
-  obtain ⟨a, h₁, h₂⟩ := PointAlgebra.compare_mem_mul_iff.1 hm
+  obtain ⟨e, a, s, h₁, h₂, rfl⟩ := (PointAlgebra.mem_mul_iff_exists T).1 hm
   exact ⟨⟨s, e, a⟩, ⟨h₁, h₂, hs⟩, rfl⟩
 
 theorem downstream_of_holds (hc : c.eventToAcquisition ≤ nonfuture) (h : c.Holds f) :
@@ -158,53 +154,17 @@ end Constraint
 
 end Frame
 
-end Evidential
+/-! ### Timed evidentials -/
 
 /-- A timed evidential is an evidential that fixes when its evidence was acquired, by the cell
 of the acquisition relative to speech. -/
-structure Evidential.Timed extends Evidential where
+structure Timed extends Evidential where
   /-- The cell of the acquisition of the evidence relative to speech. -/
   acquisitionToSpeech : PointAlgebra
-
-namespace Evidential
 
 /-- The constraint of a tense under a timed evidential: the evidential fixes the relation of the
 acquisition to speech, and the tense, with the cell `t`, that of the event to the acquisition. -/
 def Timed.constraint (e : Timed) (t : PointAlgebra) : Frame.Constraint :=
   { eventToAcquisition := t, acquisitionToSpeech := e.acquisitionToSpeech }
-
-variable {W T : Type*} {ev : Parameter → Set W → T → Set W} {p : Set W} {w : W}
-
-/-! ### Dated evidence -/
-
-/-- The evidence relation of a dated one, forgetting when the evidence is acquired. -/
-def undated (ev : Parameter → Set W → T → Set W) : Parameter → Set W → Set W :=
-  fun π p ↦ ⋃ t, ev π p t
-
-@[simp] theorem mem_undated {π : Parameter} : w ∈ undated ev π p ↔ ∃ t, w ∈ ev π p t :=
-  Set.mem_iUnion
-
-variable [LinearOrder T] {e : Timed} {s : T}
-
-/-- The evidential proposition of a timed evidential uttered at `s`: the speaker has evidence
-for `p` from a source it covers, acquired at a time in its cell relative to `s`. -/
-def Timed.evidence (e : Timed) (ev : Parameter → Set W → T → Set W) (s : T) (p : Set W) :
-    Set W :=
-  {w | ∃ π ∈ e.covers, ∃ t, w ∈ ev π p t ∧ compare t s ∈ e.acquisitionToSpeech}
-
-@[simp] theorem Timed.mem_evidence :
-    w ∈ e.evidence ev s p ↔
-      ∃ π ∈ e.covers, ∃ t, w ∈ ev π p t ∧ compare t s ∈ e.acquisitionToSpeech := Iff.rfl
-
-/-- A timed evidential requires at least the evidence its sources require. -/
-theorem Timed.evidence_subset : e.evidence ev s p ⊆ e.toEvidential.evidence (undated ev) p :=
-  fun _ ⟨π, hπ, t, ht, _⟩ ↦ ⟨π, hπ, mem_undated.2 ⟨t, ht⟩⟩
-
-/-- An evidential that leaves the time of acquisition open requires only the evidence its
-sources require. -/
-theorem Timed.evidence_eq_of_eq_top (h : e.acquisitionToSpeech = ⊤) :
-    e.evidence ev s p = e.toEvidential.evidence (undated ev) p := by
-  ext w
-  simp [h]
 
 end Evidential

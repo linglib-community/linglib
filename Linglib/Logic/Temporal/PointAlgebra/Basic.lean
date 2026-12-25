@@ -49,6 +49,7 @@ isomorphism.
 * `PointAlgebra.compare_mem_mul`: three points of a linear order compare as the product allows.
 * `PointAlgebra.compare_mem_mul_iff`: on a dense order without endpoints every ordering the
   product allows is realized by a middle point.
+* `PointAlgebra.mem_mul_iff_exists`: on such an order the product is read off its own points.
 * `PointAlgebra.toSetRel_subset_toSetRel_iff`: on a linear order with two points the relations of
   two elements are ordered as the elements are.
 * `PointAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the
@@ -286,6 +287,17 @@ theorem surjective_compare [Nontrivial T] : Function.Surjective fun p : T × T �
     | .lt => ⟨(b, a), compare_lt_iff_lt.2 hab⟩
     | .eq => ⟨(a, a), compare_eq_iff_eq.2 rfl⟩
     | .gt => ⟨(a, b), compare_gt_iff_gt.2 hab⟩
+
+variable (T) in
+/-- The product, which is defined by the points of `Fin 3`, can be read off the points of any nonempty
+dense linear order without endpoints. -/
+theorem mem_mul_iff_exists [Nonempty T] [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
+    o ∈ C * D ↔ ∃ a b c : T, compare a b ∈ D ∧ compare b c ∈ C ∧ compare a c = o := by
+  refine ⟨fun h ↦ ?_, fun ⟨_, _, _, h₁, h₂, ho⟩ ↦ ho ▸ compare_mem_mul h₁ h₂⟩
+  have : Nontrivial T := let ⟨x⟩ := ‹Nonempty T›; let ⟨y, hxy⟩ := exists_gt x; ⟨x, y, hxy.ne⟩
+  obtain ⟨⟨c, a⟩, rfl⟩ := surjective_compare (T := T) o
+  obtain ⟨b, h₁, h₂⟩ := compare_mem_mul_iff.1 h
+  exact ⟨a, b, c, h₁, h₂, rfl⟩
 
 /-- The relation of an element is its preimage under the comparison of a pair of points. -/
 theorem toSetRel_eq_preimage (C : PointAlgebra) :

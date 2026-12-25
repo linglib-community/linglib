@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Order.Partition.Finpartition
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 
 /-!
 # Evidential paradigms

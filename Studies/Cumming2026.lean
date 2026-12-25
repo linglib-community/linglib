@@ -9,7 +9,7 @@ public import Linglib.Data.Examples.Cumming2026
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Korean.Evidentiality
 public import Linglib.Languages.Slavic.Bulgarian.Evidentiality
-public import Linglib.Semantics.Evidentiality.Temporal.Frame
+public import Linglib.Semantics.Evidentiality.Frame
 
 /-!
 # Cumming (2026): Tense and Evidence

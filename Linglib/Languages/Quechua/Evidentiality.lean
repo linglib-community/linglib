@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 
 /-!
 # Quechua (Cuzco) evidentiality
