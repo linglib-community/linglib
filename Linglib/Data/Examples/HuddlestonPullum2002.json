@@ -398,7 +398,7 @@
         {"start": 3, "label": "verb", "lexeme": "take"}
       ],
       "paperFeatures": [],
-      "comment": "A row of the table, printed without a subject.",
+      "comment": "A row of the table, printed without a subject and without a mark. It has two secondary forms of *be*, and the text (p. 106) says that some speakers avoid such structures, though they are occasionally found.",
       "verified": "page-image"
     },
     {
@@ -490,7 +490,7 @@
         {"start": 3, "label": "verb", "lexeme": "take"}
       ],
       "paperFeatures": [],
-      "comment": "A row of the table, printed without a subject.",
+      "comment": "A row of the table, printed without a subject and without a mark. It has two secondary forms of *be*, and the text (p. 106) says that some speakers avoid such structures, though they are occasionally found.",
       "verified": "page-image"
     },
     {
@@ -586,7 +586,7 @@
         {"start": 4, "label": "verb", "lexeme": "take"}
       ],
       "paperFeatures": [],
-      "comment": "A row of the table, printed without a subject.",
+      "comment": "A row of the table, printed without a subject and without a mark. It has two secondary forms of *be*, and the text (p. 106) says that some speakers avoid such structures, though they are occasionally found.",
       "verified": "page-image"
     },
     {
