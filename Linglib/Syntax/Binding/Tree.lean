@@ -6,7 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Binding.Basic
-public import Linglib.Syntax.Command.Tree
+public import Linglib.Syntax.Command.RoseTree
+public import Linglib.Syntax.Tree.Basic
+public import Linglib.Syntax.Tree.Cat
 
 /-!
 # Binding configurations of phrase-structure trees

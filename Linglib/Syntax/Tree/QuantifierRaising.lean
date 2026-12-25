@@ -28,8 +28,9 @@ The same relation gives the scope that any number of steps can produce. On the t
 islands for the words in `K` are the phrases with a category in `Q`, a constituent can take scope
 over another exactly when it commands it under the islands for it, in the sentence as it is
 pronounced. One direction raises the constituent to the edge of the least subtree that contains
-both. For the other, a word confined to an island stays, in every logical form, in some phrase
-that has the category of an island and only words of the original one.
+both. For the other, no step takes a word out of an island: in every logical form a word in `K` has
+at least as many phrases with a category in `Q` around it as it had in the tree, counting those
+whose words are all among the words of the original island.
 
 ## Main definitions
 
@@ -47,10 +48,11 @@ that has the category of an island and only words of the original one.
 
 * `PhraseStructure.Tree.closed_raise_iff`: raising leaves no trace free exactly when the raised
   constituent has none and every trace left free in the rest is the binder's.
-* `PhraseStructure.Tree.PassesNoIsland.raise`: raising one constituent makes no island for another.
+* `PhraseStructure.Tree.PassesNoIsland.raise`: raising a constituent whose category is not that of
+  the tree makes no island for another.
 * `PhraseStructure.Tree.IsLogicalForm.yield_perm`: a logical form has the words of its tree.
-* `PhraseStructure.Tree.IsConfined.isLogicalForm`: a word confined to an island is confined in every
-  logical form.
+* `PhraseStructure.Tree.IsLogicalForm.exists_encard_le`: no sequence of steps takes a word out of an
+  island.
 * `PhraseStructure.Tree.canScopeOver_islandFor_iff`: scope is a command relation on the sentence as
   it is pronounced.
 
@@ -60,17 +62,19 @@ that has the category of an island and only words of the original one.
 binder. It is total, as `RoseTree.replaceAt` is: an address outside the tree leaves the tree
 unchanged.
 
-An adjunction to a phrase and the binder below it are segments of the phrase and not phrases of
-their own, so an island is counted once, at its top segment. Counting each segment as an island
-would confine a quantifier to its own clause as soon as another had raised there.
+An adjunction to a phrase and the binder below it are segments of the phrase, in the sense of
+[may-1985], and not phrases of their own, so an island is counted once, at its top segment. Counting
+each segment as an island would confine a quantifier to its own clause as soon as another had raised
+there.
 
 Any constituent may raise, a trace or a constituent that contains one included, and to the edge of
 any subtree. No condition on the index is imposed, so a step may leave a trace unbound or a binder
-vacuous, which a theory of logical form may go on to exclude.
+vacuous, both of which [heim-kratzer-1998] prohibit.
 
 `IslandFor` reads the constituent through the words it contains, so a word that occurs twice in a
 sentence is not told apart from its other occurrence, and the characterization of scope asks that
-the words of the constituent occur once.
+the words of the constituent occur once. It also asks that the constituent be no lower segment of
+an adjunction, which raising would make a phrase of its own.
 
 ## References
 
@@ -271,7 +275,7 @@ private theorem not_adjoinsAt_adjoin_bind (n : ℕ) (c : C) (a b : Tree C W) :
   obtain rfl : 0 = j := GornAddress.of_injective (by simpa using hij)
   by_cases h : Tree.cat a = c <;> simp [headIndex?, h, List.zipIdx] at hj
 
-/-! ### Confinement -/
+/-! ### Islands for words -/
 
 /-- The theory on which a phrase with a category in `Q` is an island for whatever contains a word
 in `K`. -/
@@ -289,8 +293,8 @@ instance (K : Set W) (Q : Set C) [DecidablePred (· ∈ K)] [DecidablePred (· �
 
 variable {K : Set W} {Q : Set C} {L : Set W}
 
-/-- Raising one constituent to the edge of a tree makes no island for another: the nodes it adds
-are segments of the tree. -/
+/-- Raising a constituent whose category is not that of the tree makes no island for another: the
+nodes it adds are segments of the tree. -/
 theorem PassesNoIsland.raise {p q : GornAddress} (hp : PassesNoIsland (IslandFor K Q) t p)
     (ha : t[q]? = some a) (hac : Tree.cat a ≠ t.cat) (hpq : IncompRel (· ≤ ·) p q) (n : ℕ) :
     PassesNoIsland (IslandFor K Q) (t.raise n q) (.of 1 * (.of 0 * p)) := by
@@ -336,25 +340,6 @@ theorem PassesNoIsland.raise {p q : GornAddress} (hp : PassesNoIsland (IslandFor
 def phrasesWithin (Q : Set C) (L : Set W) (t : Tree C W) : Set GornAddress :=
   topSegmentsWhere (fun b ↦ Tree.cat b ∈ Q ∧ ∀ w ∈ Tree.yield b, w ∈ L) t
 
-instance (Q : Set C) (L : Set W) [DecidablePred (· ∈ Q)] [DecidablePred (· ∈ L)] (t : Tree C W) :
-    DecidablePred (· ∈ phrasesWithin Q L t) :=
-  inferInstanceAs (DecidablePred (· ∈ topSegmentsWhere _ t))
-
-/-- The words in `K` are confined to `L` in `t` when each lies in a phrase with a category in `Q`
-whose words are all in `L`. -/
-def IsConfined (K : Set W) (Q : Set C) (L : Set W) (t : Tree C W) : Prop :=
-  ∀ x ∈ t.positionedTerminals, x.2.2 ∈ K → ∃ g ∈ x.1.inits, g ∈ phrasesWithin Q L t
-
-instance (K : Set W) (Q : Set C) (L : Set W) [DecidablePred (· ∈ K)] [DecidablePred (· ∈ Q)]
-    [DecidablePred (· ∈ L)] (t : Tree C W) : Decidable (IsConfined K Q L t) :=
-  inferInstanceAs (Decidable (∀ x ∈ _, _))
-
-theorem isConfined_iff : IsConfined K Q L t ↔
-    ∀ x c w, t[x]? = some (terminal c w) → w ∈ K → ∃ g ≤ x, g ∈ phrasesWithin Q L t := by
-  simp only [IsConfined, GornAddress.mem_inits]
-  exact ⟨fun h x c w hx hw ↦ h (x, c, w) (mem_positionedTerminals_of_getElem? hx) hw,
-    fun h x hx hw ↦ h _ _ _ (getElem?_of_mem_positionedTerminals hx) hw⟩
-
 private theorem mem_phrasesWithin_replaceAt {s new : Tree C W} {q g : GornAddress}
     (h : t[q]? = some s) (hc : Tree.cat new = Tree.cat s) (hy : Tree.yield new ⊆ Tree.yield s)
     (hg : ¬ q < g) (hgt : g ∈ phrasesWithin Q L t) : g ∈ phrasesWithin Q L (t.replaceAt q new) := by
@@ -362,15 +347,57 @@ private theorem mem_phrasesWithin_replaceAt {s new : Tree C W} {q g : GornAddres
   · rwa [cat_replaceAt hu hc]
   · exact hL w ((mem_yield_replaceAt hu hw).elim id fun h ↦ yield_subset_of_getElem? hu (hy h))
 
-/-- A word of `K` in a tree with a constituent raised to its edge was in the tree, and as many
-phrases confine it there. -/
-private theorem exists_mem_phrasesWithin_raise {s : Tree C W} {p y : GornAddress} {c : C} {w : W}
+/-- The phrases around an address in a subtree are those around the subtree and those within it. -/
+private theorem encard_phrasesWithin_mul {s : Tree C W} {q : GornAddress} (h : t[q]? = some s)
+    (x : GornAddress) : (phrasesWithin Q L t ∩ Set.Iic (q * x)).encard =
+      (phrasesWithin Q L t ∩ Set.Iic q).encard + (phrasesWithin Q L s ∩ Set.Ioc 1 x).encard := by
+  rw [← (GornAddress.mulLeft q).injective.encard_image (phrasesWithin Q L s ∩ _),
+    ← Set.encard_union_eq]
+  · congr 1
+    ext g
+    constructor
+    · rintro ⟨hg, hgx⟩
+      obtain hgq | ⟨r, hr, rfl⟩ := GornAddress.le_mul_iff.1 hgx
+      · exact .inl ⟨hg, hgq⟩
+      obtain rfl | hr1 := eq_or_ne r 1
+      · exact .inl ⟨hg, (mul_one q).le⟩
+      · exact .inr ⟨r, ⟨(mul_mem_topSegmentsWhere_iff h hr1).1 hg,
+          bot_lt_iff_ne_bot.2 hr1, hr⟩, rfl⟩
+    · rintro (⟨hg, hgq⟩ | ⟨r, ⟨hr, hr1, hrx⟩, rfl⟩)
+      · exact ⟨hg, hgq.trans (GornAddress.le_mul_right _ _)⟩
+      · exact ⟨(mul_mem_topSegmentsWhere_iff h (bot_lt_iff_ne_bot.1 hr1)).2 hr,
+          (GornAddress.mulLeft q).monotone hrx⟩
+  · rw [Set.disjoint_left]
+    rintro _ ⟨-, hg⟩ ⟨r, ⟨-, hr1, -⟩, rfl⟩
+    exact hr1.not_ge ((mul_le_iff_le_one_right' q).1 hg)
+
+/-- A word of `K` in a tree with a constituent raised to its edge was in the tree, with no more
+phrases of the tree around it. -/
+private theorem exists_encard_le_raise {s : Tree C W} {p y : GornAddress} {c : C} {w : W}
     (hI : IslandFor K Q ≤ I) (hp : (s[p]?).isSome) (hpI : PassesNoIsland I s p) (n : ℕ)
     (hy : (Tree.raise n p s)[y]? = some (terminal c w)) (hw : w ∈ K) :
-    ∃ y₀, s[y₀]? = some (terminal c w) ∧ ∀ r ≤ y₀, r ≠ 1 → r ∈ phrasesWithin Q L s →
-      ∃ r' ≤ y, r' ≠ 1 ∧ r' ∈ phrasesWithin Q L (Tree.raise n p s) := by
+    ∃ x, s[x]? = some (terminal c w) ∧ (phrasesWithin Q L s ∩ Set.Ioc 1 x).encard ≤
+      (phrasesWithin Q L (Tree.raise n p s) ∩ Set.Ioc 1 y).encard := by
+  -- it suffices to match the phrases around the word, address by address
+  have key {x r r' : GornAddress}
+      (h₁ : ∀ g ≤ x, g ≠ 1 → g ∈ phrasesWithin Q L s → ∃ u, r * u = g)
+      (h₂ : ∀ u, r * u ≤ x → r * u ≠ 1 → r * u ∈ phrasesWithin Q L s →
+        r' * u ≤ y ∧ r' * u ≠ 1 ∧ r' * u ∈ phrasesWithin Q L (Tree.raise n p s)) :
+      (phrasesWithin Q L s ∩ Set.Ioc 1 x).encard ≤
+        (phrasesWithin Q L (Tree.raise n p s) ∩ Set.Ioc 1 y).encard := by
+    set U := GornAddress.mulLeft r ⁻¹' (phrasesWithin Q L s ∩ Set.Ioc 1 x)
+    calc _ ≤ (GornAddress.mulLeft r '' U).encard := Set.encard_le_encard fun g hg ↦ by
+          obtain ⟨u, rfl⟩ := h₁ g hg.2.2 (bot_lt_iff_ne_bot.1 hg.2.1) hg.1
+          exact ⟨u, hg, rfl⟩
+      _ = (GornAddress.mulLeft r' '' U).encard := by
+          rw [(GornAddress.mulLeft r).injective.encard_image,
+            (GornAddress.mulLeft r').injective.encard_image]
+      _ ≤ _ := Set.encard_le_encard <| by
+          rintro _ ⟨u, hu, rfl⟩
+          obtain ⟨h, h1, hB⟩ := h₂ u hu.2.2 (bot_lt_iff_ne_bot.1 hu.2.1) hu.1
+          exact ⟨hB, bot_lt_iff_ne_bot.2 h1, h⟩
   obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 hp
-  rw [raise_of_getElem? ha] at hy ⊢
+  rw [raise_of_getElem? ha] at hy key ⊢
   obtain rfl | ⟨i, z, rfl⟩ := y.eq_one_or_exists_of_mul
   · simp at hy
   match i, hy with
@@ -378,21 +405,22 @@ private theorem exists_mem_phrasesWithin_raise {s : Tree C W} {p y : GornAddress
     have hz : a[z]? = some (terminal c w) := by simpa using hy
     have h0 : (adjoin (Tree.cat s) [a, bind n (Tree.cat s) (s.replaceAt p (trace n (Tree.cat a)))]
       : Tree C W)[GornAddress.of 0]? = some a := by simp
-    refine ⟨p * z, by rw [RoseTree.getElem?_mul, ha]; exact hz, fun r hr hr1 hrB ↦ ?_⟩
-    have hwa : w ∈ Tree.yield a := yield_subset_of_getElem? hz (by simp)
-    obtain hrp | ⟨u, hu, rfl⟩ : r < p ∨ ∃ u, u ≤ z ∧ p * u = r :=
-      (GornAddress.le_mul_iff.1 hr).elim
-        (fun h ↦ h.lt_or_eq.imp_right fun h ↦ ⟨1, bot_le, by rw [mul_one, h]⟩) .inr
-    · obtain ⟨⟨b, hb, hQ, -⟩, htop⟩ := hrB
-      exact absurd (hpI a ha ⟨⟨b, hb, hI a b ⟨⟨w, hwa, hw⟩, hQ⟩⟩, htop⟩ hrp)
-        fun h ↦ hr1 (le_bot_iff.1 h)
+    refine ⟨p * z, by rw [RoseTree.getElem?_mul, ha]; exact hz, key (r := p) (r' := .of 0)
+      (fun g hg hg1 hgB ↦ ?_) fun u hu hu1 huB ↦ ⟨?_, by simp, ?_⟩⟩
+    · obtain hgp | ⟨u, -, rfl⟩ := GornAddress.le_mul_iff.1 hg
+      · obtain hgp | rfl := hgp.lt_or_eq
+        · obtain ⟨⟨b, hb, hQ, -⟩, htop⟩ := hgB
+          have hwa : w ∈ Tree.yield a := yield_subset_of_getElem? hz (by simp)
+          exact absurd (le_bot_iff.1 (hpI a ha ⟨⟨b, hb, hI a b ⟨⟨w, hwa, hw⟩, hQ⟩⟩, htop⟩ hgp)) hg1
+        · exact ⟨1, mul_one _⟩
+      · exact ⟨u, rfl⟩
+    · exact (GornAddress.mulLeft _).monotone ((mul_le_mul_iff_left p).1 hu)
     · obtain rfl | hu1 := eq_or_ne u 1
-      · obtain ⟨⟨b, hb, hP⟩, -⟩ := hrB
+      · obtain ⟨⟨b, hb, hP⟩, -⟩ := huB
         obtain rfl := Option.some.inj (ha.symm.trans (by simpa using hb))
-        exact ⟨.of 0, GornAddress.le_mul_right _ _, by simpa using GornAddress.of_mul_ne_one 0 1,
-          mem_topSegmentsWhere.2 ⟨⟨a, h0, hP⟩, not_adjoinsAt_adjoin_bind n _ a _⟩⟩
-      · exact ⟨.of 0 * u, (GornAddress.mulLeft _).monotone hu, by simp,
-          (mul_mem_topSegmentsWhere_iff h0 hu1).2 ((mul_mem_topSegmentsWhere_iff ha hu1).1 hrB)⟩
+        rw [mul_one]
+        exact mem_topSegmentsWhere.2 ⟨⟨a, h0, hP⟩, not_adjoinsAt_adjoin_bind n _ a _⟩
+      · exact (mul_mem_topSegmentsWhere_iff h0 hu1).2 ((mul_mem_topSegmentsWhere_iff ha hu1).1 huB)
   | 1, hy =>
     obtain rfl | ⟨j, z, rfl⟩ := z.eq_one_or_exists_of_mul
     · simp at hy
@@ -403,43 +431,45 @@ private theorem exists_mem_phrasesWithin_raise {s : Tree C W} {p y : GornAddress
       simp
     have hz : (s.replaceAt p (trace n (Tree.cat a)))[z]? = some (terminal c w) := by simpa using hy
     obtain ⟨hpz, hz⟩ | ⟨x, -, hx⟩ := (RoseTree.getElem?_replaceAt_eq_leaf_iff hp).1 hz
-    · refine ⟨z, hz, fun r hr hr1 hrB ↦
-        ⟨.of 1 * .of 0 * r, ?_, by simp [mul_assoc], ?_⟩⟩
-      · rw [← mul_assoc]; exact (GornAddress.mulLeft _).monotone hr
-      · exact (mul_mem_topSegmentsWhere_iff h1 hr1).2 (mem_phrasesWithin_replaceAt ha rfl
-          (by simp) (fun h ↦ hpz (h.le.trans hr)) hrB)
+    · refine ⟨z, hz, key (r := 1) (r' := .of 1 * .of 0) (fun g _ _ _ ↦ ⟨g, one_mul g⟩)
+        fun u hu hu1 huB ↦ ?_⟩
+      rw [one_mul] at hu hu1 huB
+      refine ⟨by rw [← mul_assoc]; exact (GornAddress.mulLeft _).monotone hu,
+        by simp [mul_assoc], ?_⟩
+      exact (mul_mem_topSegmentsWhere_iff h1 hu1).2 (mem_phrasesWithin_replaceAt ha rfl
+        (by simp) (fun h ↦ hpz (h.le.trans hu)) huB)
     · obtain rfl | ⟨i, x, rfl⟩ := x.eq_one_or_exists_of_mul <;> simp at hx
   | i + 2, hy => simp at hy
 
-theorem IsConfined.raises (hI : IslandFor K Q ≤ I) (h : Raises I t t') (ht : IsConfined K Q L t) :
-    IsConfined K Q L t' := by
-  rw [isConfined_iff] at ht ⊢
-  intro x c w hx hw
+private theorem Raises.exists_encard_le (hI : IslandFor K Q ≤ I) (h : Raises I t t')
+    {y : GornAddress} {c : C} {w : W} (hy : t'[y]? = some (terminal c w)) (hw : w ∈ K) :
+    ∃ x, t[x]? = some (terminal c w) ∧ (phrasesWithin Q L t ∩ Set.Iic x).encard ≤
+      (phrasesWithin Q L t' ∩ Set.Iic y).encard := by
   obtain ⟨q, s, _, hq, ⟨n, p, hp, hpI, rfl⟩, rfl⟩ := RoseTree.rewrites_iff_exists_replaceAt.1 h
   have hB {g : GornAddress} (hg : ¬ q < g) (hgt : g ∈ phrasesWithin Q L t) :=
     mem_phrasesWithin_replaceAt hq (cat_raise n p s) (yield_raise_perm n p s).subset hg hgt
-  obtain ⟨hqx, hx⟩ | ⟨y, rfl, hy⟩ :=
-    (RoseTree.getElem?_replaceAt_eq_leaf_iff (by simp [hq])).1 hx
-  · obtain ⟨g, hg, hgt⟩ := ht x c w hx hw
-    exact ⟨g, hg, hB (fun h ↦ hqx (h.le.trans hg)) hgt⟩
-  · obtain ⟨y₀, hy₀, H⟩ := exists_mem_phrasesWithin_raise (L := L) hI hp hpI n hy hw
-    obtain ⟨g, hg, hgt⟩ := ht (q * y₀) c w (by rw [RoseTree.getElem?_mul, hq]; exact hy₀) hw
-    obtain hgq | ⟨r, hr, rfl⟩ := GornAddress.le_mul_iff.1 hg
-    · exact ⟨g, hgq.trans (GornAddress.le_mul_right _ _), hB hgq.not_gt hgt⟩
-    obtain rfl | hr1 := eq_or_ne r 1
-    · exact ⟨q * 1, (GornAddress.mulLeft q).monotone bot_le, hB (by simp) hgt⟩
-    obtain ⟨r', hr', hr1', hrB⟩ := H r hr hr1 ((mul_mem_topSegmentsWhere_iff hq hr1).1 hgt)
-    refine ⟨q * r', (GornAddress.mulLeft q).monotone hr', ?_⟩
-    refine (mul_mem_topSegmentsWhere_iff (s := Tree.raise n p s) ?_ hr1').2 hrB
+  obtain ⟨hqy, hy⟩ | ⟨y, rfl, hy'⟩ :=
+    (RoseTree.getElem?_replaceAt_eq_leaf_iff (by simp [hq])).1 hy
+  · exact ⟨y, hy, Set.encard_le_encard fun g hg ↦ ⟨hB (fun h ↦ hqy (h.le.trans hg.2)) hg.1, hg.2⟩⟩
+  obtain ⟨x, hx, H⟩ := exists_encard_le_raise (L := L) hI hp hpI n hy' hw
+  have hq' : (t.replaceAt q (Tree.raise n p s))[q]? = some (Tree.raise n p s) := by
     simpa using RoseTree.getElem?_replaceAt_mul (by simp [hq]) 1
+  refine ⟨q * x, by rw [RoseTree.getElem?_mul, hq]; exact hx, ?_⟩
+  rw [encard_phrasesWithin_mul hq, encard_phrasesWithin_mul hq']
+  exact add_le_add (Set.encard_le_encard fun g hg ↦ ⟨hB (not_lt_of_ge hg.2) hg.1, hg.2⟩) H
 
-/-- Confined words are confined to the same words in every logical form: an island is not left by
-any sequence of steps. -/
-theorem IsConfined.isLogicalForm (hI : IslandFor K Q ≤ I) (h : IsLogicalForm I t t')
-    (ht : IsConfined K Q L t) : IsConfined K Q L t' := by
-  induction h with
-  | refl => exact ht
-  | tail _ h ih => exact ih.raises hI h
+/-- No sequence of steps takes a word out of an island. A word of `K` in a logical form has around
+it at least as many phrases with a category in `Q` and words in `L` as it had in the tree. -/
+theorem IsLogicalForm.exists_encard_le (hI : IslandFor K Q ≤ I) (h : IsLogicalForm I t t')
+    {y : GornAddress} {c : C} {w : W} (hy : t'[y]? = some (terminal c w)) (hw : w ∈ K) :
+    ∃ x, t[x]? = some (terminal c w) ∧ (phrasesWithin Q L t ∩ Set.Iic x).encard ≤
+      (phrasesWithin Q L t' ∩ Set.Iic y).encard := by
+  induction h generalizing y with
+  | refl => exact ⟨y, hy, le_rfl⟩
+  | tail _ h ih =>
+    obtain ⟨z, hz, hzy⟩ := h.exists_encard_le hI hy hw
+    obtain ⟨x, hx, hxz⟩ := ih hz
+    exact ⟨x, hx, hxz.trans hzy⟩
 
 /-! ### Scope -/
 
@@ -456,33 +486,6 @@ def CanScopeOver (I : Tree C W → Tree C W → Prop) (t a b : Tree C W) : Prop 
 /-- With more islands, fewer constituents can take scope over one another. -/
 theorem CanScopeOver.mono (h : I ≤ I') (hab : CanScopeOver I' t a b) : CanScopeOver I t a b :=
   let ⟨t', ht, hs⟩ := hab; ⟨t', ht.mono h, hs⟩
-
-/-- A constituent with a confined word takes scope only over constituents whose words are among
-those it is confined to, unless it contains the island itself. -/
-theorem IsConfined.not_canScopeOver (ht : IsConfined K Q L t) (hI : IslandFor K Q ≤ I)
-    (haK : ∃ w ∈ a.yield, w ∈ K) (haQ : ∀ c ∈ a.cats, c ∉ Q) (hb : ∃ w ∈ b.yield, w ∉ L) :
-    ¬ CanScopeOver I t a b := by
-  rintro ⟨t', h, p, q, hp, hq, hpq⟩
-  obtain ⟨w, hwa, hw⟩ := haK
-  obtain ⟨v, hvb, hv⟩ := hb
-  obtain ⟨z, c, hz⟩ := mem_yield_iff_exists_getElem?.1 hwa
-  obtain ⟨g, hg, ⟨b', hb', hQ, hL⟩, -⟩ := isConfined_iff.1 (ht.isLogicalForm hI h) (p * z) c w
-    (by rw [RoseTree.getElem?_mul, hp]; exact hz) hw
-  have hp1 : p ≠ 1 := fun h ↦ hpq.not_le (h ▸ bot_le)
-  obtain hgp | ⟨u, -, rfl⟩ : g < p ∨ ∃ u, u ≤ z ∧ p * u = g :=
-    (GornAddress.le_mul_iff.1 hg).elim
-      (fun h ↦ h.lt_or_eq.imp_right fun h ↦ ⟨1, bot_le, by rw [mul_one, h]⟩) .inr
-  · have hcov : p.parent ⋖ p := by
-      obtain ⟨i, hi⟩ := GornAddress.exists_eq_parent_mul_of hp1
-      conv_rhs => rw [hi]
-      exact GornAddress.covBy_mul_of _ _
-    have hgq := (GornAddress.le_parent_of_lt hgp).trans
-      ((commands_iff_lt_of_covBy hcov (Set.mem_univ _)).1 hpq).1.le
-    obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hgq
-    rw [RoseTree.getElem?_mul, hb'] at hq
-    exact hv (hL v (yield_subset_of_getElem? hq hvb))
-  · rw [RoseTree.getElem?_mul, hp] at hb'
-    exact haQ _ (cat_mem_cats_of_getElem? hb') hQ
 
 /-- A constituent can take scope over what it commands under the islands for it, by raising to the
 edge of the least subtree that contains both. -/
@@ -523,37 +526,67 @@ theorem canScopeOver_bot {p q : GornAddress} (ha : t[p]? = some a) (hb : t[q]? =
     (hpq : IncompRel (· ≤ ·) p q) : CanScopeOver ⊥ t a b :=
   canScopeOver_of_commands ha hb hpq fun _ hg ↦ hg.1.elim fun _ h ↦ h.2.elim
 
-/-- Scope is a command relation on the sentence as it is pronounced. Where `Q` are the categories
-that are islands for words in `K`, a constituent can take scope over another, by any number of
-steps, exactly when it commands it under the islands for it: every island around the one is around
-the other. -/
+/-- Scope is a command relation on the sentence as it is pronounced. Where the phrases with a
+category in `Q` are islands for the words in `K`, a constituent can take scope over another, by any
+number of steps, exactly when it commands it under the islands for it: every island around the one
+is around the other. -/
 theorem canScopeOver_islandFor_iff [BEq W] [LawfulBEq W] {p q : GornAddress}
     (ha : t[p]? = some a) (hb : t[q]? = some b) (hpq : IncompRel (· ≤ ·) p q)
-    (haQ : ∀ c ∈ a.cats, c ∉ Q)
-    (haw : ∀ w ∈ a.yield, t.yield.count w = 1) (hbw : ∃ w ∈ b.yield, t.yield.count w = 1) :
+    (htop : ¬ AdjoinsAt t p.parent p) (haw : ∀ w ∈ a.yield, t.yield.count w = 1)
+    (hbw : ∃ w ∈ b.yield, t.yield.count w = 1) :
     CanScopeOver (IslandFor K Q) t a b ↔ p ~[C[topSegmentsWhere (IslandFor K Q a) t]] q := by
-  refine ⟨fun h g hg hgp ↦ by_contra fun hgq ↦ ?_, canScopeOver_of_commands ha hb hpq⟩
-  obtain ⟨⟨u, hu, ⟨w, hwa, hwK⟩, hQ⟩, htop⟩ := hg
+  refine ⟨fun ⟨t', h, p', q', hp', hq', hpq'⟩ g hg hgp ↦ by_contra fun hgq ↦ ?_,
+    canScopeOver_of_commands ha hb hpq⟩
+  obtain ⟨⟨u, hu, ⟨w, hwa, hw⟩, hQ⟩, hgt⟩ := hg
   obtain ⟨v, hvb, hv⟩ := hbw
-  have hsub : Tree.yield a ⊆ Tree.yield u := by
-    obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hgp.le
-    rw [RoseTree.getElem?_mul, hu] at ha
-    exact yield_subset_of_getElem? ha
-  have hc : IsConfined {w | w ∈ K ∧ w ∈ a.yield} Q {w | w ∈ Tree.yield u} t := by
-    refine isConfined_iff.2 fun x c v hx hv ↦ ⟨g, ?_, ⟨u, hu, hQ, fun _ ↦ id⟩, htop⟩
-    obtain ⟨z, d, hz⟩ := mem_yield_iff_exists_getElem?.1 hv.2
-    rw [eq_of_count_yield_eq_one (haw v hv.2) hx (q := p * z) (d := d)
-      (by rw [RoseTree.getElem?_mul, ha]; exact hz)]
-    exact hgp.le.trans (GornAddress.le_mul_right _ _)
-  refine hc.not_canScopeOver (islandFor_mono (fun _ h ↦ h.1) subset_rfl)
-    ⟨w, hwa, hwK, hwa⟩ haQ ⟨v, hvb, fun hvu ↦ ?_⟩ h
-  obtain ⟨x, c, hx⟩ := mem_yield_iff_exists_getElem?.1 hvu
-  obtain ⟨y, d, hy⟩ := mem_yield_iff_exists_getElem?.1 hvb
-  have := eq_of_count_yield_eq_one hv (p := g * x) (q := q * y) (c := c) (d := d)
-    (by rw [RoseTree.getElem?_mul, hu]; exact hx) (by rw [RoseTree.getElem?_mul, hb]; exact hy)
-  obtain h | h := List.prefix_or_prefix_of_prefix
-    (GornAddress.le_def.1 (this ▸ GornAddress.le_mul_right g x))
-    (GornAddress.le_def.1 (GornAddress.le_mul_right q y))
-  exacts [hgq (GornAddress.le_def.2 h), hpq.2 ((GornAddress.le_def.2 h).trans hgp.le)]
+  set L : Set W := {w | w ∈ Tree.yield u}
+  -- the island around `a` does not hold every word of `b`
+  have hvu : v ∉ L := fun hvu ↦ by
+    obtain ⟨x, c, hx⟩ := mem_yield_iff_exists_getElem?.1 hvu
+    obtain ⟨y, d, hy⟩ := mem_yield_iff_exists_getElem?.1 hvb
+    have := eq_of_count_yield_eq_one hv (p := g * x) (q := q * y) (c := c) (d := d)
+      (by rw [RoseTree.getElem?_mul, hu]; exact hx) (by rw [RoseTree.getElem?_mul, hb]; exact hy)
+    obtain h | h := List.prefix_or_prefix_of_prefix
+      (GornAddress.le_def.1 (this ▸ GornAddress.le_mul_right g x))
+      (GornAddress.le_def.1 (GornAddress.le_mul_right q y))
+    exacts [hgq (GornAddress.le_def.2 h), hpq.2 ((GornAddress.le_def.2 h).trans hgp.le)]
+  -- so in the logical form no such phrase is around `a`
+  have hp1 : p' ≠ 1 := fun h ↦ hpq'.not_le (h ▸ bot_le)
+  have hout : phrasesWithin Q L t' ∩ Set.Iic p' ⊆ {p'} := by
+    rintro g' ⟨⟨⟨b', hb', -, hL⟩, -⟩, hgp'⟩
+    by_contra hne
+    have hcov : p'.parent ⋖ p' := by
+      obtain ⟨i, hi⟩ := GornAddress.exists_eq_parent_mul_of hp1
+      conv_rhs => rw [hi]
+      exact GornAddress.covBy_mul_of _ _
+    obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1
+      ((GornAddress.le_parent_of_lt (hgp'.lt_of_ne hne)).trans
+        ((commands_iff_lt_of_covBy hcov (Set.mem_univ _)).1 hpq').1.le)
+    rw [RoseTree.getElem?_mul, hb'] at hq'
+    exact hvu (hL v (yield_subset_of_getElem? hq' hvb))
+  -- but `a` has at least as many around it as it had
+  obtain ⟨z, c, hz⟩ := mem_yield_iff_exists_getElem?.1 hwa
+  obtain ⟨x, hx, H⟩ := h.exists_encard_le (L := L) le_rfl (y := p' * z) (c := c)
+    (by rw [RoseTree.getElem?_mul, hp']; exact hz) hw
+  obtain rfl := eq_of_count_yield_eq_one (haw w hwa) hx (q := p * z) (d := c)
+    (by rw [RoseTree.getElem?_mul, ha]; exact hz)
+  have hfin : (phrasesWithin Q L a ∩ Set.Ioc 1 z).encard ≠ ⊤ :=
+    ((Set.finite_Iic z).subset
+      (Set.inter_subset_right.trans Set.Ioc_subset_Iic_self)).encard_lt_top.ne
+  rw [encard_phrasesWithin_mul ha, encard_phrasesWithin_mul hp',
+    ENat.add_le_add_iff_right hfin] at H
+  have hg : g ∈ phrasesWithin Q L t ∩ Set.Iic p := ⟨⟨⟨u, hu, hQ, fun _ ↦ id⟩, hgt⟩, hgp.le⟩
+  have hp't : p' ∈ phrasesWithin Q L t' := by
+    by_contra hp't
+    have : phrasesWithin Q L t' ∩ Set.Iic p' = ∅ := Set.eq_empty_of_forall_notMem fun g' hg' ↦
+      hp't (hout hg' ▸ hg'.1)
+    rw [this, Set.encard_empty, nonpos_iff_eq_zero, Set.encard_eq_zero] at H
+    exact H.subset hg
+  have hpt : p ∈ phrasesWithin Q L t ∩ Set.Iic p := by
+    obtain ⟨⟨a', ha', hP⟩, -⟩ := hp't
+    obtain rfl := Option.some.inj (hp'.symm.trans ha')
+    exact ⟨mem_topSegmentsWhere.2 ⟨⟨a, ha, hP⟩, htop⟩, Set.self_mem_Iic⟩
+  exact hgp.ne ((Set.encard_le_one_iff.1 (H.trans ((Set.encard_le_encard hout).trans
+    (Set.encard_singleton _).le))) g p hg hpt)
 
 end PhraseStructure.Tree

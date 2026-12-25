@@ -8,7 +8,8 @@ public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.CallByValue
-public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Basic
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.LiftRel
 public import Mathlib.Data.PFun
 public import Linglib.Semantics.Plurality.Number
@@ -302,7 +303,7 @@ noncomputable def Item.val (B : Finset α) : {a : Ty Base} → Item a → a.Dom 
 function applies to its sister where both are defined. -/
 noncomputable def meanings (B : Finset α) (t : Tree Cat Morpheme) :
     List (Σ a : Ty Base, a.Dom (domains α).Dom) :=
-  match t.skeleton (fun _ ↦ false) with
+  match t.toConstituentStructure? with
   | some s => (partialValued application).values
       (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B) items s
   | none => []
@@ -535,7 +536,7 @@ private theorem liftRel_val (B : Finset α) : ∀ {a : Ty Base} (i : Item a),
 private theorem mem_defined_of_map {B : Finset α} {t : Tree Cat Morpheme}
     (h : B.map σ.toEmbedding ∈ defined t) : B ∈ defined t := by
   simp only [defined, meanings, Set.mem_ofPred_eq] at h ⊢
-  cases hs : t.skeleton (fun _ ↦ false) with
+  cases hs : t.toConstituentStructure? with
   | none => simp [hs] at h
   | some s =>
     simp only [hs, Interpreter.values, List.mem_map] at h ⊢
@@ -690,31 +691,22 @@ theorem good_of_licensed (hB : 2 ≤ B.card) {t : Tree Cat Morpheme}
       have ih₁ := ih t₁ (by simp) (ht.of_mem (by simp))
       have ih₂ := ih t₂ (by simp) (ht.of_mem (by simp))
       simp only [meanings] at hd ih₁ ih₂
-      change d ∈ (match (Tree.skeleton (fun _ ↦ false) t₁).bind fun s₁ ↦
-          (Tree.skeleton (fun _ ↦ false) t₂).bind fun s₂ ↦
-            some (Skeleton.binary Node.branch s₁ s₂) with
-        | some s => _
-        | none => []) at hd
-      cases h₁ : Tree.skeleton (fun _ ↦ false) t₁ with
-      | none => simp [h₁] at hd
-      | some s₁ =>
-        cases h₂ : Tree.skeleton (fun _ ↦ false) t₂ with
-        | none => simp [h₁, h₂] at hd
-        | some s₂ =>
-          rw [h₁, h₂] at hd
-          rw [h₁] at ih₁
-          rw [h₂] at ih₂
-          replace hd : d ∈ rules.values (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B)
-              items (.binary .branch s₁ s₂) := hd
-          obtain ⟨d₁, hd₁, d₂, hd₂, m, hm, rfl⟩ := mem_values_binary.1 hd
-          exact (ih₁ d₁ hd₁).combine (ih₂ d₂ hd₂) hm
+      cases hs : Tree.toConstituentStructure? (phrase c k [t₁, t₂]) with
+      | none => simp [hs] at hd
+      | some s =>
+        obtain ⟨s₁, s₂, h₁, h₂, rfl⟩ := toConstituentStructure?_phrase_binary_eq_some_iff.1 hs
+        rw [hs] at hd
+        rw [h₁] at ih₁
+        rw [h₂] at ih₂
+        obtain ⟨d₁, hd₁, d₂, hd₂, m, hm, rfl⟩ := mem_values_binary.1 hd
+        exact (ih₁ d₁ hd₁).combine (ih₂ d₂ hd₂) hm
     | [], _, _ => exact fun _ hd ↦ absurd hd List.not_mem_nil
     | _ :: _ :: _ :: _, _, _ => exact fun _ hd ↦ absurd hd List.not_mem_nil
   | trace n c => exact absurd ht.rel_root id
   | bind n c t _ => exact absurd ht.rel_root id
   | junk l cs hl _ =>
     intro d hd
-    have hs : Tree.skeleton (fun _ ↦ false) (RoseTree.node l cs) = none := by
+    have hs : Tree.toConstituentStructure? (RoseTree.node l cs) = none := by
       cases l with
       | terminal c w =>
         cases cs with
@@ -731,7 +723,7 @@ theorem defined_eq_empty_or_subset {ψ : Tree Cat Morpheme}
     defined (α := α) ψ = ∅ ∨ {B : Finset α | 2 ≤ B.card} ⊆ defined ψ := by
   have hlen (B B' : Finset α) : (meanings B ψ).length = (meanings B' ψ).length := by
     simp only [meanings]
-    cases ψ.skeleton (fun _ ↦ false) <;> simp [Interpreter.values]
+    cases ψ.toConstituentStructure? <;> simp [Interpreter.values]
   by_cases hu : meanings (∅ : Finset α) ψ = []
   · refine .inl (Set.eq_empty_of_forall_notMem fun B ⟨d, hd, _⟩ ↦ ?_)
     have := hlen B ∅

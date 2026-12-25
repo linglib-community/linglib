@@ -294,26 +294,25 @@ def cases : List Case := [ex2, ex5a, ex6a]
 
 open scoped SetRel
 
-theorem wideScope_islandForEach_iff {Q : Set Cat} (hQ : ∀ x ∈ [Cat.N, .Det, .Adj], x ∉ Q) :
+theorem wideScope_islandForEach_iff {Q : Set Cat} :
     ∀ c ∈ cases, c.WideScope (islandForEach Q) ↔
       ∃ p ∈ c.tree.addressOf? c.universal, ∃ q ∈ c.tree.addressOf? c.outscoped,
         p ~[C[topSegmentsWhere (IslandFor {"each"} Q c.universal) c.tree]] q := by
   intro c hc
-  obtain ⟨p, hp, q, hq, hpq, haw, hbw, hcat⟩ : ∃ p ∈ c.tree.addressOf? c.universal,
+  obtain ⟨p, hp, q, hq, hpq, htop, haw, hbw⟩ : ∃ p ∈ c.tree.addressOf? c.universal,
       ∃ q ∈ c.tree.addressOf? c.outscoped, IncompRel (· ≤ ·) p q ∧
-        (∀ w ∈ c.universal.yield, c.tree.yield.count w = 1) ∧
-        (∃ w ∈ c.outscoped.yield, c.tree.yield.count w = 1) ∧
-        c.universal.cats ⊆ [.N, .Det, .Adj] := by
+        ¬ AdjoinsAt c.tree p.parent p ∧ (∀ w ∈ c.universal.yield, c.tree.yield.count w = 1) ∧
+        (∃ w ∈ c.outscoped.yield, c.tree.yield.count w = 1) := by
     revert c; decide
   rw [Option.mem_def] at hp hq
   simp only [hp, hq, Option.mem_def, Option.some.injEq, exists_eq_left']
   exact canScopeOver_islandFor_iff (RoseTree.getElem?_of_addressOf? hp)
-    (RoseTree.getElem?_of_addressOf? hq) hpq (fun x hx ↦ hQ x (hcat hx)) haw hbw
+    (RoseTree.getElem?_of_addressOf? hq) hpq htop haw hbw
 
 -- (8)
 theorem wideScope_finiteComplement : ex2.WideScope (islandForEach {.S}) ∧
     ¬ ex5a.WideScope (islandForEach {.S}) ∧ ¬ ex6a.WideScope (islandForEach {.S}) := by
-  have h := wideScope_islandForEach_iff (Q := {.S}) (by decide)
+  have h := wideScope_islandForEach_iff (Q := {.S})
   rw [h ex2 (by simp [cases]), h ex5a (by simp [cases]), h ex6a (by simp [cases])]
   decide
 
@@ -329,10 +328,10 @@ theorem not_fits_islandForEach (Q : Set Cat) : ¬ ∀ c ∈ cases,
   have stay {x : Cat} (hx : x ∈ Q) : ex6a.WideScope (islandForEach {x}) :=
     h6.mono (islandFor_mono subset_rfl (by rintro _ rfl; exact hx))
   by_cases hV : .V ∈ Q
-  · exact absurd ((wideScope_islandForEach_iff (by decide) _ (by simp [cases])).1 (stay hV))
+  · exact absurd ((wideScope_islandForEach_iff _ (by simp [cases])).1 (stay hV))
       (by decide)
   by_cases hS : .S ∈ Q
-  · exact absurd ((wideScope_islandForEach_iff (by decide) _ (by simp [cases])).1 (stay hS))
+  · exact absurd ((wideScope_islandForEach_iff _ (by simp [cases])).1 (stay hS))
       (by decide)
   refine h5 (CanScopeOver.mono (I' := islandForEach {.V, .S}ᶜ) (islandFor_mono subset_rfl
     (by rintro x hx (rfl | rfl); exacts [hV hx, hS hx])) (canScopeOver_of_commands

@@ -1,6 +1,8 @@
 module
 
-public import Linglib.Syntax.Command.Tree
+public import Linglib.Syntax.Command.RoseTree
+public import Linglib.Syntax.Tree.Basic
+public import Linglib.Syntax.Tree.Cat
 public import Linglib.Data.Examples.Reinhart1976
 public import Linglib.Data.Examples.Readers
 

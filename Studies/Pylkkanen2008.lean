@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
-public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem
 public import Linglib.Syntax.Minimalist.SyntacticObject.Position
@@ -281,10 +281,8 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
 /-- The meanings of a syntactic object in a model, by the book's rules. -/
 def meanings (t : PlanarSyntacticObject LexicalItem.Token) :
     List (Denotation { entity := Entity, eventuality := V }) :=
-  match t.toTree.skeleton (fun _ ↦ false) with
-  | some s => rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
-      inferInstance (Word.val M) words s
-  | none => []
+  rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
+    inferInstance (Word.val M) words t.toConstituentStructure
 
 /-- (3): the Chaga benefactive means the event of eating the food of which he is the agent and
 his wife the beneficiary, by Functional Application of *eat* to *food*, Event Identification of

@@ -46,7 +46,7 @@ structure Extends (J : Interpreter L' N) (I : Interpreter L N) (φ : L →ᴸ L'
 /-- A derivation survives an extension of the rules and of the lexicon: its image along the map
 is a derivation the extending interpreter finds. -/
 theorem mem_derivs_of_le (h : J.Extends I φ) (hl : ∀ x, lex x ⊆ lex' x) :
-    ∀ {s : Skeleton N Lx} {d : Σ a, Deriv L W a}, d ∈ I.derivs lex s →
+    ∀ {s : ConstituentStructure N Lx} {d : Σ a, Deriv L W a}, d ∈ I.derivs lex s →
       (⟨d.1, φ.onTerm d.2⟩ : Σ a, Deriv L' W a) ∈ J.derivs lex' s
   | .leaf x, d, hd => by
     obtain ⟨⟨a, w⟩, hw, rfl⟩ := List.mem_map.1 hd
@@ -66,7 +66,7 @@ theorem mem_derivs_of_le (h : J.Extends I φ) (hl : ∀ x, lex x ⊆ lex' x) :
 the one it was computed in. -/
 theorem mem_values_of_le {M : L.Structure D} {M' : L'.Structure D} (h : J.Extends I φ)
     (hM : φ.IsExpansionOn M M') (hl : ∀ x, lex x ⊆ lex' x) (ρ : ∀ {a : T}, W a → D a)
-    {s : Skeleton N Lx} {d : Σ a, D a} (hd : d ∈ I.values M ρ lex s) :
+    {s : ConstituentStructure N Lx} {d : Σ a, D a} (hd : d ∈ I.values M ρ lex s) :
     d ∈ J.values M' ρ lex' s := by
   obtain ⟨⟨a, e⟩, he, rfl⟩ := List.mem_map.1 hd
   exact List.mem_map.2 ⟨_, mem_derivs_of_le h hl he,
@@ -85,7 +85,7 @@ theorem typeDriven_sum_extends [L.LocallyFinite] [L'.LocallyFinite] :
 /-- The values the type-driven interpreter of a language finds are found by that of its sum with
 another language, whatever rules the other adds. -/
 theorem mem_values_typeDriven_sum [L.LocallyFinite] [L'.LocallyFinite] (M : L.Structure D)
-    (M' : L'.Structure D) (ρ : ∀ {a : T}, W a → D a) {s : Skeleton N Lx} {d : Σ a, D a}
+    (M' : L'.Structure D) (ρ : ∀ {a : T}, W a → D a) {s : ConstituentStructure N Lx} {d : Σ a, D a}
     (hd : d ∈ (typeDriven L).values M ρ lex s) :
     d ∈ (typeDriven (L.sum L')).values (M.sum M') ρ lex s :=
   mem_values_of_le typeDriven_sum_extends (LHom.sumInl_isExpansionOn M M')
@@ -114,37 +114,17 @@ theorem Extends.withAbstraction {B : Type} {L L' : Language.{0, 0} (Ty B)}
 
 end Interpreter
 
-namespace PhraseStructure.Tree
-
 open Interpreter
 
-variable {C Lx : Type} {T : Type} {G G' : Language T} {W D : T → Type}
-  {I : Interpreter G Node} {J : Interpreter G' Node} {φ : G →ᴸ G'}
-  {lex lex' : Lx ⊕ ℕ → List (Σ a, W a)}
-
-/-- A value of a tree survives an extension of the rules and of the lexicon. -/
-theorem mem_values_of_le {M : G.Structure D} {M' : G'.Structure D} (h : J.Extends I φ)
-    (hM : φ.IsExpansionOn M M') (hl : ∀ x, lex x ⊆ lex' x) (ρ : ∀ {a : T}, W a → D a)
-    {t : Tree C Lx} {island : C → Bool} {d : Σ a, D a} (hd : d ∈ t.values I M ρ lex island) :
-    d ∈ t.values J M' ρ lex' island := by
-  unfold values derivs at hd ⊢
-  cases hs : t.skeleton island with
-  | none => simp [hs] at hd
-  | some s =>
-    rw [hs] at hd
-    exact Interpreter.mem_values_of_le h hM hl ρ hd
-
-/-- The meanings of a tree by Heim and Kratzer's procedure over a language of rules are among its
-meanings over the sum of the language with another: adding rules loses no reading. -/
-theorem mem_interpret_sum {B : Type} {D : B → Type} {W : Ty B → Type}
+/-- The meanings of a structure by Heim and Kratzer's procedure over a language of rules are among
+its meanings over the sum of the language with another: adding rules loses no reading. -/
+theorem ConstituentStructure.mem_interpret_sum {B Lx : Type} {D : B → Type} {W : Ty B → Type}
     {L L' : Language.{0, 0} (Ty B)} [L.LocallyFinite] [L'.LocallyFinite]
     [M : L.Structure (Ty.Dom D)] [M' : L'.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
     (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → List (Σ a, W a))
-    {t : Tree C Lx} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
-    (hd : d ∈ t.interpret L D Γ ρ lex) : d ∈ t.interpret (L.sum L') D Γ ρ lex :=
+    {s : ConstituentStructure Node (Lx ⊕ ℕ)} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
+    (hd : d ∈ s.interpret L D Γ ρ lex) : d ∈ s.interpret (L.sum L') D Γ ρ lex :=
   mem_values_of_le (typeDriven_sum_extends.withAbstraction Γ)
     (LHom.sumMap_isExpansionOn (LHom.pi_isExpansionOn (LHom.sumInl_isExpansionOn M M') _)
       (LHom.id_isExpansionOn _))
     (fun _ ↦ List.Subset.refl _) (Leaf.val ρ) hd
-
-end PhraseStructure.Tree

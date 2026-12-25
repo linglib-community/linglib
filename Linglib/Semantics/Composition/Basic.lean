@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.ModelTheory.ManySorted.Semantics
 public import Mathlib.Data.List.Basic
-public import Linglib.Syntax.Skeleton
+public import Linglib.Syntax.ConstituentStructure
 public import Mathlib.Data.Nat.Notation
 
 /-!
@@ -15,9 +15,9 @@ gives each derivation a value.
 
 A derivation is all the semantics is given, and nothing is assumed of where it comes from: a
 syntactic theory says which derivations its objects have. One way is type-driven: an interpreter
-reads a bare structure, the words in their constituency and order with a label at each node, and
-says which rules a node admits by its label and the types of its daughters, so that the
-derivations over a bare structure are found from the types alone.
+reads a constituent structure, the words and how they are grouped with a label at each node, and
+says which rules a node admits by its label and the types of its daughters, so that the derivations
+over a constituent structure are found from the types alone.
 
 ## Main definitions
 
@@ -27,8 +27,8 @@ derivations over a bare structure are found from the types alone.
   daughters.
 * `Interpreter`: the rules a node admits by its label and its daughters' types, and
   `Interpreter.typeDriven`, the interpreter that admits every rule that applies.
-* `Interpreter.derivs`, `Interpreter.values`: the derivations over a bare structure, and their
-  values.
+* `Interpreter.derivs`, `Interpreter.values`: the derivations over a constituent structure, and
+  their values.
 
 ## Implementation notes
 
@@ -162,10 +162,10 @@ def typeDriven (L : Language.{u, v} T) [L.LocallyFinite] : Interpreter L N where
     (m : Σ u, L.Binary l r u) : m ∈ (typeDriven L : Interpreter L N).binary n l r :=
   LocallyFinite.mem_symbols m.2
 
-/-- The derivations over a bare structure that an interpreter admits, given the typed items each
-word may be. -/
+/-- The derivations over a constituent structure that an interpreter admits, given the typed items
+each word may be. -/
 def derivs (I : Interpreter L N) (lex : Lx → List (Σ a, W a)) :
-    Skeleton N Lx → List (Σ a, Deriv L W a)
+    ConstituentStructure N Lx → List (Σ a, Deriv L W a)
   | .leaf x => (lex x).map fun ⟨a, w⟩ ↦ ⟨a, .leaf w⟩
   | .unary n s => (I.derivs lex s).flatMap fun ⟨a, d⟩ ↦
       (I.unary n a).map fun ⟨b, r⟩ ↦ ⟨b, .unary r d⟩
@@ -174,10 +174,10 @@ def derivs (I : Interpreter L N) (lex : Lx → List (Σ a, W a)) :
         (I.binary n a b).map fun ⟨c, m⟩ ↦ ⟨c, .binary m d₁ d₂⟩
 
 /-- Where a node admits at most one rule for given daughters and a word is at most one item, a
-bare structure has at most one derivation. -/
+constituent structure has at most one derivation. -/
 theorem length_derivs_le_one {I : Interpreter L N} {lex : Lx → List (Σ a, W a)}
     (hu : ∀ n a, (I.unary n a).length ≤ 1) (hb : ∀ n l r, (I.binary n l r).length ≤ 1)
-    (hl : ∀ x, (lex x).length ≤ 1) : ∀ s : Skeleton N Lx, (I.derivs lex s).length ≤ 1
+    (hl : ∀ x, (lex x).length ≤ 1) : ∀ s : ConstituentStructure N Lx, (I.derivs lex s).length ≤ 1
   | .leaf x => by simpa [derivs] using hl x
   | .unary n s => by
     have ih := length_derivs_le_one hu hb hl s
@@ -192,25 +192,45 @@ theorem length_derivs_le_one {I : Interpreter L N} {lex : Lx → List (Σ a, W a
     | [_], [], _, _ => simp [derivs, h₁, h₂]
     | [⟨a, d₁⟩], [⟨b, d₂⟩], _, _ => simpa [derivs, h₁, h₂] using hb n a b
 
-/-- The values of the derivations over a bare structure, for a lexicon of typed items whose
+/-- The values of the derivations over a constituent structure, for a lexicon of typed items whose
 values `ρ` gives. The derivations are found from the types alone. -/
 def values (I : Interpreter L N) (M : L.Structure D) (ρ : ∀ {a : T}, W a → D a)
-    (lex : Lx → List (Σ a, W a)) (s : Skeleton N Lx) : List (Σ a, D a) :=
+    (lex : Lx → List (Σ a, W a)) (s : ConstituentStructure N Lx) : List (Σ a, D a) :=
   (I.derivs lex s).map fun ⟨a, d⟩ ↦ ⟨a, d.realize M ρ⟩
 
-/-- A value of a binary node is the value of a rule the node admits, at values of its
+section Compositional
+
+variable (I : Interpreter L N) (M : L.Structure D) (ρ : ∀ {a : T}, W a → D a)
+  (lex : Lx → List (Σ a, W a))
+
+/-- The values of a leaf are those of the items it may be. -/
+@[simp] theorem values_leaf (x : Lx) :
+    I.values M ρ lex (.leaf x) = (lex x).map fun ⟨a, w⟩ ↦ ⟨a, ρ w⟩ := by
+  simp [values, derivs, Function.comp_def]
+
+/-- The values of a unary node are those of the rules the node admits, at the values of its
+daughter. -/
+@[simp] theorem values_unary (n : N) (s : ConstituentStructure N Lx) :
+    I.values M ρ lex (.unary n s) = (I.values M ρ lex s).flatMap fun ⟨a, x⟩ ↦
+      (I.unary n a).map fun ⟨b, r⟩ ↦ ⟨b, M.funMap r x⟩ := by
+  simp [values, derivs, List.map_flatMap, List.flatMap_map, Function.comp_def]
+
+/-- The values of a binary node are those of the rules the node admits, at the values of its
 daughters. -/
-theorem mem_values_binary {I : Interpreter L N} {M : L.Structure D}
-    {ρ : ∀ {a : T}, W a → D a} {lex : Lx → List (Σ a, W a)} {n : N} {s₁ s₂ : Skeleton N Lx}
-    {d : Σ a, D a} :
+@[simp] theorem values_binary (n : N) (s₁ s₂ : ConstituentStructure N Lx) :
+    I.values M ρ lex (.binary n s₁ s₂) = (I.values M ρ lex s₁).flatMap fun ⟨a, x⟩ ↦
+      (I.values M ρ lex s₂).flatMap fun ⟨b, y⟩ ↦
+        (I.binary n a b).map fun ⟨u, m⟩ ↦ ⟨u, M.funMap m (x, y)⟩ := by
+  simp [values, derivs, List.map_flatMap, List.flatMap_map, Function.comp_def]
+
+variable {I M ρ lex}
+
+theorem mem_values_binary {n : N} {s₁ s₂ : ConstituentStructure N Lx} {d : Σ a, D a} :
     d ∈ I.values M ρ lex (.binary n s₁ s₂) ↔
       ∃ d₁ ∈ I.values M ρ lex s₁, ∃ d₂ ∈ I.values M ρ lex s₂,
       ∃ m ∈ I.binary n d₁.1 d₂.1, d = ⟨m.1, M.funMap m.2 (d₁.2, d₂.2)⟩ := by
-  simp only [values, derivs, List.mem_map, List.mem_flatMap]
-  constructor
-  · rintro ⟨_, ⟨⟨a, e₁⟩, h₁, ⟨b, e₂⟩, h₂, ⟨u, m⟩, hm, rfl⟩, rfl⟩
-    exact ⟨_, ⟨⟨a, e₁⟩, h₁, rfl⟩, _, ⟨⟨b, e₂⟩, h₂, rfl⟩, ⟨u, m⟩, hm, rfl⟩
-  · rintro ⟨_, ⟨⟨a, e₁⟩, h₁, rfl⟩, _, ⟨⟨b, e₂⟩, h₂, rfl⟩, ⟨u, m⟩, hm, rfl⟩
-    exact ⟨_, ⟨⟨a, e₁⟩, h₁, ⟨b, e₂⟩, h₂, ⟨u, m⟩, hm, rfl⟩, rfl⟩
+  simp [eq_comm]
+
+end Compositional
 
 end Interpreter

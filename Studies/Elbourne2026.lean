@@ -158,13 +158,13 @@ abbrev domains (E W : Type) : Domains := { entity := E, world := W }
 
 /-- The meanings of a structure by Functional Application (9) alone, its leaves being their own
 lexical entries. -/
-def byApplication (s : Skeleton Unit (Denotation (domains E W))) :
+def byApplication (s : ConstituentStructure Unit (Denotation (domains E W))) :
     List (Denotation (domains E W)) :=
   (typeDriven application).values (D := Ty.Dom (domains E W).Dom) inferInstance id (fun x ↦ [x]) s
 
 /-- The meanings of a structure in the grammar of the ⟨e,t⟩ theory, which adds Predicate
 Modification to Functional Application (§3.1). -/
-def withModification (s : Skeleton Unit (Denotation (domains E W))) :
+def withModification (s : ConstituentStructure Unit (Denotation (domains E W))) :
     List (Denotation (domains E W)) :=
   (typeDriven (application.sum predicateModification)).values
     (D := Ty.Dom (domains E W).Dom) inferInstance id (fun x ↦ [x]) s

@@ -191,8 +191,9 @@ instance : Decidable (Licit t v) :=
 -- domains of a position lie in its clause.
 theorem configuration_le_clause : configuration t ≤ t.clauseConfiguration.comap (·.1.1) := by
   have h : t.configuration (spellout t) (fun _ ↦ predicates t) ≤ t.clauseConfiguration :=
-    t.configuration_anti (fun _ _ hm ↦ Or.inl (t.labeled_mono (by simp) hm))
-      fun _ ↦ t.labeled_mono (by simp)
+    t.configuration_anti
+      (fun _ _ hm ↦ .inl (RoseTree.positionsWhere_mono (fun _ ↦ by simp +contextual) t hm))
+      fun _ ↦ RoseTree.positionsWhere_mono (fun _ ↦ by simp +contextual) t
   have h := Configuration.comap_mono (fun x : Nominal t ↦ x.1.1) h
   exact ⟨h.1, h.2.1, fun b _ ha ↦ h.2.2 b ha.1⟩
 

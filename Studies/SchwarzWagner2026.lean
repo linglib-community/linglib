@@ -4,7 +4,8 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.SchwarzWagner2026
 public import Linglib.Logic.Aristotelian.Square.Hom
 public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
-public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Basic
+public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Core.Data.RoseTree.Licensed
@@ -408,11 +409,13 @@ def denotes : Word → Option (Denotation E W)
 
 /-- The meanings of a tree, by Functional Application at each world. -/
 def meanings (t : Tree Cat Word) : List (Denotation E W) :=
-  t.values (typeDriven application)
-    ((inferInstance : application.Structure (Ty.Dom (domains E).Dom)).pi W)
-    (W := fun a ↦ W → a.Dom (domains E).Dom) id fun
-    | .inl w => (denotes A X w).toList
-    | .inr _ => []
+  match t.toConstituentStructure? with
+  | some s => (typeDriven application).values
+      ((inferInstance : application.Structure (Ty.Dom (domains E).Dom)).pi W)
+      (W := fun a ↦ W → a.Dom (domains E).Dom) id (fun
+        | .inl w => (denotes A X w).toList
+        | .inr _ => []) s
+  | none => []
 
 /-- The paper's simplex meanings: those of the sentences no more complex than the assertion, in its
 plain sense of deleting constituents and replacing them by lexical items. -/
@@ -522,21 +525,28 @@ theorem meanings_mem_of_licensed {R : Tree.Label Cat Word → List (Tree.Label C
   cases l with
   | terminal c w =>
     rcases cs with _ | ⟨c', r⟩
-    · simp only [meanings, Tree.values, Tree.derivs, Tree.skeleton, Interpreter.derivs,
-        List.map_map, List.mem_map, Option.mem_toList] at hd
+    · simp only [meanings, Tree.toConstituentStructure?, values_leaf, List.mem_map,
+        Option.mem_toList] at hd
       obtain ⟨⟨a, x⟩, hx, rfl⟩ := hd
       exact hT c w _ hr hx
-    · simp [meanings, Tree.values, Tree.derivs, Tree.skeleton] at hd
+    · simp [meanings, Tree.toConstituentStructure?] at hd
   | phrase c k =>
     rcases cs with _ | ⟨t₁, _ | ⟨t₂, _ | ⟨t₃, r⟩⟩⟩
-    · simp [meanings, Tree.values, Tree.derivs, Tree.skeleton] at hd
-    · exact h1 c k _ hr (ih t₁ (by simp) (hc t₁ (by simp)) d
-        (by simpa [meanings, Tree.values_phrase_unary] using hd))
-    · simp only [meanings, Tree.values_phrase_binary, List.mem_flatMap, List.mem_map] at hd
-      obtain ⟨x, hx, y, hy, ⟨u, m⟩, -, rfl⟩ := hd
-      exact h2 c k _ _ hr x (ih t₁ (by simp) (hc t₁ (by simp)) x hx) y
-        (ih t₂ (by simp) (hc t₂ (by simp)) y hy) u m
-    · simp [meanings, Tree.values, Tree.derivs, Tree.skeleton] at hd
+    · simp [meanings, Tree.toConstituentStructure?] at hd
+    · exact h1 c k _ hr (ih t₁ (by simp) (hc t₁ (by simp)) d hd)
+    · have ih₁ := ih t₁ (by simp) (hc t₁ (by simp))
+      have ih₂ := ih t₂ (by simp) (hc t₂ (by simp))
+      simp only [meanings] at hd ih₁ ih₂
+      cases hs : Tree.toConstituentStructure? (phrase c k [t₁, t₂]) with
+      | none => simp [hs] at hd
+      | some s =>
+        obtain ⟨s₁, s₂, h₁, h₂, rfl⟩ := toConstituentStructure?_phrase_binary_eq_some_iff.1 hs
+        rw [hs] at hd
+        rw [h₁] at ih₁
+        rw [h₂] at ih₂
+        obtain ⟨x, hx, y, hy, ⟨u, m⟩, -, rfl⟩ := mem_values_binary.1 hd
+        exact h2 c k _ _ hr x (ih₁ x hx) y (ih₂ y hy) u m
+    · simp [meanings, Tree.toConstituentStructure?] at hd
   | trace n c => exact absurd hr (hne n c _).1
   | bind n c => exact absurd hr (hne n c _).2
 

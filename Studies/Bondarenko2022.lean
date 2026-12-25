@@ -283,7 +283,7 @@ theorem occurrencePredicates_iff_extension_subset :
 
 section Composition
 
-open Interpreter PhraseStructure ManySorted
+open Interpreter ManySorted
 
 /-- The heads of §4.4 that introduce a participant. -/
 inductive ThetaHead where
@@ -330,30 +330,35 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (Domains.Dom { entity := E, wo
   | _, .the => the
 
 /-- The leaf of a word. -/
-def leaf {a : Ty Base} (i : Item a) : Tree Unit (Σ a, Item a) := .leaf ⟨a, i⟩
+def leaf {a : Ty Base} (i : Item a) : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) := .word ⟨a, i⟩
 
 /-- A Cont-CP, ch. 2 (152b): Comp above Cont above the proposition. -/
-def contCP : Tree Unit (Σ a, Item a) := .bin (leaf .comp) (.bin (leaf .cont) (leaf .tp))
+def contCP : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) :=
+  .bin (leaf .comp) (.bin (leaf .cont) (leaf .tp))
 
 /-- A Sit-CP, ch. 2 (155a): Comp above the proposition. -/
-def sitCP : Tree Unit (Σ a, Item a) := .bin (leaf .compProp) (leaf .tp)
+def sitCP : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) := .bin (leaf .compProp) (leaf .tp)
 
 /-- A noun with the proposition as its sister. -/
-def nounTP : Tree Unit (Σ a, Item a) := .bin (leaf .noun) (leaf .tp)
+def nounTP : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) := .bin (leaf .noun) (leaf .tp)
 
 /-- A clause as a modifier of a verb, ch. 4 (12). -/
-def modifier (cp : Tree Unit (Σ a, Item a)) : Tree Unit (Σ a, Item a) := .bin cp (leaf .verb)
+def modifier (cp : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ)) :
+    ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) :=
+  .bin cp (leaf .verb)
 
 /-- A nominalized clause as the argument of a head that introduces a participant, ch. 4 (11). -/
-def argument (θ : ThetaHead) (cp : Tree Unit (Σ a, Item a)) : Tree Unit (Σ a, Item a) :=
+def argument (θ : ThetaHead) (cp : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ)) :
+    ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) :=
   .bin (.bin (leaf .verb) (leaf (.theta θ))) (.bin (leaf .the) cp)
 
 /-- A clause that is not nominalized in the position of such an argument. -/
-def bareArgument (θ : ThetaHead) (cp : Tree Unit (Σ a, Item a)) : Tree Unit (Σ a, Item a) :=
+def bareArgument (θ : ThetaHead) (cp : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ)) :
+    ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ) :=
   .bin (.bin (leaf .verb) (leaf (.theta θ))) cp
 
 /-- The meanings of a tree at the evaluation situation `s₀`. -/
-def meanings (t : Tree Unit (Σ a, Item a)) :
+def meanings (t : ConstituentStructure Node ((Σ a, Item a) ⊕ ℕ)) :
     List (Σ a : Ty Base, (ℕ → E) → a.Dom (Domains.Dom { entity := E, world := E })) :=
   t.interpret grammar (Domains.Dom { entity := E, world := E }) (fun _ ↦ .e)
     (fun i _ ↦ Item.val cont s₀ p noun verb role the i) fun w ↦ [w]
