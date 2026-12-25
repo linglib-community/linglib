@@ -1,0 +1,186 @@
+/-
+Copyright (c) 2026 Patrick Elliott. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Patrick Elliott, Robert Hawkins
+-/
+module
+
+public import Linglib.Logic.Trivalent.UniversalInference
+public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.NumberTree.Det
+
+import Mathlib.GroupTheory.Perm.ViaEmbedding
+
+/-!
+# Universal inferences of deployed quantifiers
+
+The Peters-Kleene deployment of a quantifier `Q` has a universal entailment over a set `R` of
+individuals when `Q` never holds of both a set and the set with one more element of `R`, and a
+universal anti-entailment when it never fails of both. This file says what that comes to for the
+kinds of quantifier found in natural language.
+
+A deployed increasing quantifier has a universal entailment over `R` when it entails `every R`, and
+a universal anti-entailment when `some R` entails it. For a decreasing quantifier the bounds are
+`no R` and *not every `R`*. The quantifier of a tree of numbers has a universal entailment over a
+finite `R` when the tree does not hold at two neighbouring points `(m + 1, n)` and `(m, n + 1)` of
+the row of `R`. Over a finite `R` that the quantifier lives on, it has a universal presupposition
+when it depends on the parity of the number of members of `R` in its argument. For a determiner that
+is invariant under permutations, a universal presupposition over `R` already makes `R` finite.
+
+## Main results
+
+* `Trivalent.universalEntailment_deployQuantifier_iff_le_every`,
+  `Trivalent.universalAntiEntailment_deployQuantifier_iff_some_le`: the universal inferences of a
+  deployed monotone quantifier.
+* `Trivalent.universalEntailment_deployQuantifier_iff_le_no`,
+  `Trivalent.universalAntiEntailment_deployQuantifier_iff_compl_every_le`: the universal inferences
+  of a deployed antitone quantifier.
+* `Trivalent.universalEntailment_deployQuantifier_toDet_iff`: the universal entailments of a
+  deployed tree of numbers.
+* `Trivalent.universalPresupposition_deployQuantifier_iff_even`: the universal presuppositions of a
+  deployed quantifier over a finite domain that it lives on.
+* `Trivalent.UniversalPresupposition.finite`: a set over which a deployed permutation-invariant
+  determiner has a universal presupposition is finite.
+
+## References
+
+* [george-2014]
+-/
+
+public section
+
+namespace Trivalent
+
+open Quantifier Quantifier.Det
+
+variable {α : Type*} {R : Set α} {Q : Quantifier α}
+
+/-! ### Monotone quantifiers -/
+
+/-- A deployed monotone quantifier has a universal entailment over `R` when it entails
+`every R`. -/
+theorem universalEntailment_deployQuantifier_iff_le_every (hQ : Monotone Q) :
+    UniversalEntailment R (deployQuantifier Q) ↔ Q ≤ every R := by
+  rw [universalEntailment_deployQuantifier_iff]
+  refine ⟨fun h B hB a ha ↦ by_contra fun haB ↦
+    h B a ha haB ⟨hB, hQ (Set.subset_insert a B) hB⟩, fun h B a ha haB hB ↦ haB (h B hB.1 ha)⟩
+
+theorem universalEntailment_deployQuantifier_iff_le_no (hQ : Antitone Q) :
+    UniversalEntailment R (deployQuantifier Q) ↔ Q ≤ no R := by
+  rw [universalEntailment_deployQuantifier_iff]
+  refine ⟨fun h B hB a ha haB ↦ h (B \ {a}) a ha (by simp) ⟨hQ Set.sdiff_subset hB, ?_⟩,
+    fun h B a ha _ hB ↦ h _ hB.2 ha (Set.mem_insert a B)⟩
+  rwa [Set.insert_sdiff_singleton, Set.insert_eq_of_mem haB]
+
+/-- A deployed monotone quantifier has a universal anti-entailment over `R` when `some R` entails
+it. -/
+theorem universalAntiEntailment_deployQuantifier_iff_some_le (hQ : Monotone Q) :
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ Det.some R ≤ Q := by
+  rw [universalAntiEntailment_deployQuantifier_iff_compl,
+    universalEntailment_deployQuantifier_iff_le_no (antitone_compl_iff.2 hQ), ← compl_some,
+    Pi.compl_apply, compl_le_compl_iff_le]
+
+theorem universalAntiEntailment_deployQuantifier_iff_compl_every_le (hQ : Antitone Q) :
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ (every R)ᶜ ≤ Q := by
+  rw [universalAntiEntailment_deployQuantifier_iff_compl,
+    universalEntailment_deployQuantifier_iff_le_every (monotone_compl_iff.2 hQ),
+    compl_le_iff_compl_le]
+
+/-! ### Trees of numbers and parity -/
+
+/-- The deployment of a tree of numbers has a universal entailment over a finite `R` when the tree
+holds at no two neighbouring points of the row of `R`. -/
+theorem universalEntailment_deployQuantifier_toDet_iff (hR : R.Finite) (t : NumberTree) :
+    UniversalEntailment R (deployQuantifier (t.toDet R)) ↔
+      ∀ m n, m + n + 1 = R.ncard → ¬ (t (m + 1) n ∧ t m (n + 1)) := by
+  rw [universalEntailment_deployQuantifier_iff]
+  have key {B : Set α} {a : α} (ha : a ∈ R) (haB : a ∉ B) :
+      (R \ B).ncard = (R \ insert a B).ncard + 1 ∧ (R ∩ insert a B).ncard = (R ∩ B).ncard + 1 := by
+    rw [Set.inter_insert_of_mem ha,
+      Set.ncard_insert_of_notMem (fun h : a ∈ R ∩ B ↦ haB h.2) (hR.inter_of_left B), Set.insert_eq,
+      Set.union_comm, ← Set.sdiff_sdiff,
+      Set.ncard_sdiff_singleton_add_one (show a ∈ R \ B from ⟨ha, haB⟩) hR.sdiff]
+    exact ⟨rfl, rfl⟩
+  constructor
+  · rintro h m n hmn ⟨h₁, h₂⟩
+    obtain ⟨B, hBR, rfl⟩ := Set.exists_subset_card_eq (s := R) (n := n) (by omega)
+    have hB := Set.ncard_sdiff_add_ncard_of_subset hBR hR
+    obtain ⟨a, ha, haB⟩ := Set.nonempty_of_ncard_ne_zero (s := R \ B) (by omega)
+    obtain ⟨e₁, e₂⟩ := key ha haB
+    rw [Set.inter_eq_right.2 hBR] at e₂
+    refine h B a ha haB ⟨?_, ?_⟩
+    · rwa [NumberTree.toDet_apply, Set.inter_eq_right.2 hBR, show (R \ B).ncard = m + 1 by omega]
+    · rwa [NumberTree.toDet_apply, e₂, show (R \ insert a B).ncard = m by omega]
+  · rintro h B a ha haB ⟨h₁, h₂⟩
+    obtain ⟨e₁, e₂⟩ := key ha haB
+    have := Set.ncard_inter_add_ncard_sdiff_eq_ncard R B hR
+    rw [NumberTree.toDet_apply] at h₁ h₂
+    rw [e₁] at h₁
+    rw [e₂] at h₂
+    exact h _ _ (by omega) ⟨h₁, h₂⟩
+
+theorem universalAntiEntailment_deployQuantifier_toDet_iff (hR : R.Finite) (t : NumberTree) :
+    UniversalAntiEntailment R (deployQuantifier (t.toDet R)) ↔
+      ∀ m n, m + n + 1 = R.ncard → ¬ (¬ t (m + 1) n ∧ ¬ t m (n + 1)) :=
+  universalAntiEntailment_deployQuantifier_iff_compl.trans
+    (universalEntailment_deployQuantifier_toDet_iff hR tᶜ)
+
+/-- Over a finite domain that the quantifier lives on, a deployed quantifier has a universal
+presupposition when the quantifier depends on the parity of the part of its argument in the
+domain. -/
+theorem universalPresupposition_deployQuantifier_iff_even (hR : R.Finite)
+    (hQ : Set.DependsOn Q R) :
+    UniversalPresupposition R (deployQuantifier Q) ↔
+      ∀ B, Q B ↔ (Q ∅ ↔ Even (R ∩ B).ncard) := by
+  rw [universalPresupposition_deployQuantifier_iff]
+  constructor
+  · intro h B
+    have key : ∀ C ⊆ R, (Q C ↔ (Q ∅ ↔ Even C.ncard)) := fun C hC ↦ by
+      induction C, hR.subset hC using Set.Finite.induction_on with
+      | empty => simp
+      | @insert a C ha hCf ih =>
+        rw [h C a (hC (Set.mem_insert a C)) ha, ih ((Set.subset_insert a C).trans hC),
+          Set.ncard_insert_of_notMem ha hCf, Nat.even_add_one]
+        tauto
+    rw [← Set.dependsOn_iff.1 hQ B, key _ Set.inter_subset_left]
+  · intro h B a ha haB
+    rw [h (insert a B), h B, Set.inter_insert_of_mem ha,
+      Set.ncard_insert_of_notMem (fun h : a ∈ R ∩ B ↦ haB h.2) (hR.inter_of_left B),
+      Nat.even_add_one]
+    tauto
+
+/-- A set over which a deployed permutation-invariant determiner has a universal presupposition is
+finite. -/
+theorem UniversalPresupposition.finite {d : Det α}
+    (h : UniversalPresupposition R (deployQuantifier (d R))) (hd : d.QuantityInvariant) :
+    R.Finite := by
+  by_contra hR
+  have := Set.infinite_coe_iff.2 hR
+  let ι : ℤ ↪ α :=
+    (Equiv.intEquivNat.toEmbedding.trans (Infinite.natEmbedding R)).trans (.subtype _)
+  have hι (n : ℤ) : ι n ∈ R := Subtype.property _
+  let σ : Equiv.Perm α := (Equiv.addRight (1 : ℤ)).viaEmbedding ι
+  have hσ (n : ℤ) : σ (ι n) = ι (n + 1) := Equiv.Perm.viaEmbedding_apply _ ι n
+  have hσ' {x : α} (hx : x ∉ Set.range ι) : σ x = x :=
+    Equiv.Perm.viaEmbedding_apply_of_notMem _ ι x hx
+  have hσR : σ ⁻¹' R = R := Set.ext fun x ↦ by
+    by_cases hx : x ∈ Set.range ι
+    · obtain ⟨n, rfl⟩ := hx
+      simp only [Set.mem_preimage, hσ, hι]
+    · rw [Set.mem_preimage, hσ' hx]
+  have hσB : σ ⁻¹' (ι '' Set.Ici 1) = insert (ι 0) (ι '' Set.Ici 1) := Set.ext fun x ↦ by
+    by_cases hx : x ∈ Set.range ι
+    · obtain ⟨n, rfl⟩ := hx
+      simp only [Set.mem_preimage, hσ, Set.mem_insert_iff, ι.injective.mem_set_image,
+        ι.injective.eq_iff, Set.mem_Ici]
+      omega
+    · rw [Set.mem_preimage, hσ' hx, Set.mem_insert_iff, or_iff_right]
+      rintro rfl
+      exact hx ⟨0, rfl⟩
+  have hstep := universalPresupposition_deployQuantifier_iff.1 h (ι '' Set.Ici 1) (ι 0) (hι 0)
+    (by simp)
+  have hinv := hd σ R (ι '' Set.Ici 1)
+  rw [hσR, hσB] at hinv
+  tauto
+
+end Trivalent

@@ -10,11 +10,9 @@ Heim's context change potentials are the partial updates of sets of worlds, whos
 is the presupposition. A trivalent proposition gives the update defined on the contexts where it is
 defined throughout, and under this update the filtering connectives, Peters' Middle Kleene
 connectives, are the admittance conditions of the dynamic connectives. More strongly, the update map
-is an isomorphism from trivalent propositions to the updates it reaches, carrying the constant
-truth, Peters' conjunction and the Weak Kleene difference, disjunction and conjunction to the null
-update, sequencing, difference, union and intersection ([george-2014] §2). Every update built from
-these operations out of trivalentisable ones is therefore trivalentisable, and Heim's connectives
-are Peters'.
+is injective and carries the constant truth, Peters' conjunction and the Weak Kleene difference,
+disjunction and conjunction to the null update, sequencing, difference, union and intersection. It
+therefore carries Peters' connectives to Heim's.
 
 ## Main definitions
 
@@ -23,8 +21,6 @@ are Peters'.
   of the first.
 * `ContextChange.Partial.diff`, `ContextChange.Partial.union`, `ContextChange.Partial.inter`: the
   difference, union and intersection of updates, defined where both updates are.
-* `ContextChange.Partial.IsTrivalentisable`: an update given by a trivalent proposition.
-* `ContextChange.Partial.ofTrivalentEquiv`: trivalent propositions are the trivalentisable updates.
 
 ## Main results
 
@@ -35,8 +31,7 @@ are Peters'.
 * `ContextChange.Partial.ofTrivalent_injective`, `ContextChange.Partial.ofTrivalent_true`,
   `ContextChange.Partial.ofTrivalent_meetMiddle`, `ContextChange.Partial.ofTrivalent_diff`,
   `ContextChange.Partial.ofTrivalent_joinWeak`, `ContextChange.Partial.ofTrivalent_meetWeak`: the
-  update map is an
-  isomorphism of the trivalent operations onto the operations on updates.
+  update map is injective and carries the trivalent operations to the operations on updates.
 * `ContextChange.Partial.ofTrivalent_neg`, `ContextChange.Partial.ofTrivalent_cond`,
   `ContextChange.Partial.ofTrivalent_joinMiddle`,
   `ContextChange.Partial.ofTrivalent_joinMiddle_eq_neg_seq_neg`:
@@ -47,9 +42,9 @@ are Peters'.
 The partiality is of the update and not of the points. The partial assignments of
 `Dynamic/State/Basic.lean` encode referential growth rather than presupposition, the sense of
 partial dynamic semantics in Haug's work. Heim gives context change potentials for negation,
-conjunction and the conditional only, and the disjunction follows Beaver. [george-2014]'s error
-context `#` is the undefinedness of a `Part`, so every update sends `#` to `#`; updates that recover
-from `#`, such as his (6a), are not representable, but every trivalentisable update is of this kind.
+conjunction and the conditional only, and the disjunction follows Beaver. George's error context `#`
+is the undefinedness of a `Part`, so every update sends `#` to `#`, as the update of a trivalent
+proposition does.
 
 ## References
 
@@ -241,20 +236,12 @@ theorem admits_disj_ofTrivalent (p q : W → Trivalent) (s : Set W) :
       s ⊆ (Trivalent.gapExt fun w ↦ (p w).joinMiddle (q w))ᶜ :=
   (admits_disj_ofTrivalent_iff p _ s).trans Presupposition.subset_compl_gapExt_joinMiddle_iff.symm
 
-/-! ### The update isomorphism
+/-! ### The update map and the operations on updates
 
-[george-2014]'s Proposition 1: the update map is injective (Remark 1) and carries the constant
-truth, Peters' conjunction and the Weak Kleene difference `meetWeak p (-q)`, disjunction and
-conjunction to the null update, sequencing, difference, union and intersection. The
-trivalentisable updates are therefore closed under these operations (Corollary 1), and reading
-Heim's connectives off their isomorphic images shows that they are Peters' (footnote 15). -/
-
-/-- An update is trivalentisable when it is the update of a trivalent proposition
-([george-2014], Definition 11). -/
-def IsTrivalentisable (φ : ContextChange.Partial W) : Prop := φ ∈ Set.range ofTrivalent
-
-theorem isTrivalentisable_ofTrivalent (p : W → Trivalent) : IsTrivalentisable (ofTrivalent p) :=
-  ⟨p, rfl⟩
+The update map is injective and carries the constant truth, Peters' conjunction and the Weak Kleene
+difference `meetWeak p qᶜ`, disjunction and conjunction to the null update, sequencing, difference,
+union and intersection. Heim's connectives are built from these operations, so they are the images
+of Peters'. -/
 
 /-- Distinct trivalent propositions give distinct updates, as the update of a singleton context
 recovers the value at its world ([george-2014], Remark 1). -/
@@ -382,62 +369,12 @@ theorem ofTrivalent_joinMiddle_eq_neg_seq_neg (p q : W → Trivalent) :
   generalize p w = a; generalize q w = b
   cases a <;> cases b <;> rfl
 
-/-- On trivalentisable updates Beaver's disjunction is the De Morgan disjunction of
-[george-2014]'s Definition 9; on arbitrary updates the two differ. -/
+/-- On the updates of trivalent propositions Beaver's disjunction is the De Morgan disjunction of
+[george-2014]'s Definition 9. -/
 theorem disj_ofTrivalent (p q : W → Trivalent) :
     disj (ofTrivalent p) (ofTrivalent q) =
       ((ofTrivalent p).neg.seq (ofTrivalent q).neg).neg := by
   rw [← ofTrivalent_joinMiddle, ofTrivalent_joinMiddle_eq_neg_seq_neg]
-
-/-- Trivalent propositions are the trivalentisable updates. -/
-noncomputable def ofTrivalentEquiv : (W → Trivalent) ≃ Set.range (ofTrivalent (W := W)) :=
-  Equiv.ofInjective _ ofTrivalent_injective
-
-section Closure
-
-/-! The trivalentisable updates contain the null update and are closed under the operations of
-the toolbox ([george-2014], Corollary 1) and Heim's connectives (Proposition 2). -/
-
-variable {φ ψ : ContextChange.Partial W}
-
-theorem isTrivalentisable_id :
-    IsTrivalentisable (PFun.id (Set W)) := ⟨(fun _ ↦ .true), ofTrivalent_true⟩
-
-theorem IsTrivalentisable.seq (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (PartialUpdate.seq φ ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_meetMiddle p q⟩
-
-theorem IsTrivalentisable.diff (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (diff φ ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_diff p q⟩
-
-theorem IsTrivalentisable.union (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (union φ ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_joinWeak p q⟩
-
-theorem IsTrivalentisable.inter (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (inter φ ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_meetWeak p q⟩
-
-theorem IsTrivalentisable.neg (hφ : IsTrivalentisable φ) : IsTrivalentisable φ.neg := by
-  obtain ⟨p, rfl⟩ := hφ
-  exact ⟨_, ofTrivalent_neg p⟩
-
-theorem IsTrivalentisable.cond (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (φ.cond ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_cond p q⟩
-
-theorem IsTrivalentisable.disj (hφ : IsTrivalentisable φ) (hψ : IsTrivalentisable ψ) :
-    IsTrivalentisable (disj φ ψ) := by
-  obtain ⟨p, rfl⟩ := hφ; obtain ⟨q, rfl⟩ := hψ
-  exact ⟨_, ofTrivalent_joinMiddle p q⟩
-
-end Closure
 
 /-! ### Presupposition -/
 

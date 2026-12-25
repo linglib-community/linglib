@@ -5,59 +5,68 @@ Authors: Patrick Elliott, Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.UniversalInference
-public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.NumberTree.DependsOn
+public import Linglib.Semantics.Dynamic.Update.Trivalent
+public import Linglib.Semantics.Presupposition.UniversalInference
+public import Linglib.Semantics.Quantifier.Counting
+public import Mathlib.ModelTheory.Substructures
 public import Studies.George2008
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 /-!
 # George (2014): Some remarks on certain trivalent accounts of presupposition projection
 
-George relates trivalent accounts of presupposition projection to Heim's dynamic one, and derives
-Peters' Middle Kleene connectives, answering Schlenker's explanatory challenge, by deploying
-classical truth functions one argument at a time. Deployed on a quantifier, *every student has
-stopped smoking* [entails that every student has
-smoked](##George2014.Det.every_universalEntailment) without [presupposing
-it](##George2014.Det.not_every_universalAntiEntailment). A quantity-invariant quantifier has a
-universal entailment when it is [true of no two consecutive
-numbers](##George2014.universalEntailment_iff_trueOf), and a conservative determiner when [its tree
-holds at no two neighbouring points](##George2014.Det.universalEntailment_iff_ofDet). Few
-quantifiers pass: a monotone one with a universal entailment is `∀` or trivially false, and one
-with a universal presupposition is [*an even number of things* or *an odd number of
-things*](##George2014.UniversalPresupposition.eq_even_or_eq_odd).
+George compares two accounts of presupposition projection, Peters' trivalent connectives and Heim's
+updates of contexts, and extends the first to quantifiers.
 
-George points to his 2008 rules for computing repairs as a revision that strengthens these
-universal entailments into presuppositions. Deployment with concern for disappointment gives
-*every* a universal presupposition over its restrictor, and gives *exactly n* no universal
-entailment.
+Heim's connectives and Beaver's disjunction are built from five operations on updates: the null
+update, sequencing, difference, union and intersection. We take these as the function symbols of a
+first-order language, the toolbox, which is interpreted on updates and also on the three truth
+values, where sequencing is Peters' conjunction and the other operations are Weak Kleene. The map
+from a trivalent proposition to its update is an embedding of structures. A connective built with
+the toolbox, that is, a term of the language, is therefore computed on updates world by world, from
+the truth values of its arguments. The conjunction that is defined only when its conjuncts have the
+same presuppositions is not of this kind. Terms are moreover sequential: where a term is undefined,
+one of its undefined arguments has to be given a value before the term has one. It follows that
+the toolbox contains exactly three conjunctions, which are Peters', its mirror image and that of
+Weak Kleene.
+
+Peters' connectives are the deployments of the classical ones, and a quantifier is deployed in the
+same way. *Everybody has stopped smoking* then entails that everybody has smoked, but presupposes it
+only of a domain with at most one member. In general the deployment of `Q` has a universal
+entailment when `Q` is true of no two consecutive numbers, and a universal anti-entailment when it
+is false of no two. An increasing quantifier with a universal entailment is *every* or trivially
+false, and any quantifier with a universal presupposition is *an even number of* or *an odd number
+of*.
+
+George's 2008 repairs differ from deployment on both sides. With concern for disappointment, *every*
+has a universal presupposition and *exactly n* has no universal entailment.
 
 ## Implementation notes
 
-The update map from trivalent propositions to Heim's updates is in
-`Linglib.Semantics.Dynamic.Update.Trivalent`, deployment and the connectives it derives in
-`Linglib.Logic.Trivalent.Deployment`, and the single-step characterization of universal inferences
-in `Linglib.Logic.Trivalent.UniversalInference`. George states his results for quantity-invariant
-quantifiers and conservative ones on a finite non-empty universe. The monotone remarks here need
-neither quantity invariance nor finiteness, and the parity remarks need finiteness but not quantity
-invariance. The reading of universal entailments and presuppositions on the Hasse diagram of
-`Set α` is not George's, who argues by counting.
+George states the results on universal inferences twice, for quantifiers of one argument and for the
+nuclear scope of conservative determiners. Both are quantifiers `Q` that live on a set `R`, the
+universe in the first case and the restrictor in the second, and the monotonicity and parity results
+are stated once for such a `Q`. A determiner `d` deployed with a two-valued restrictor `R` is the
+deployment of the quantifier `d R`, and the results are stated for the latter.
+
+George assumes a finite universe and quantifiers invariant under permutations. The monotonicity
+results need neither. The parity result needs `R` to be finite, and for a permutation-invariant
+determiner this follows from the universal presupposition.
+
+Strong Kleene conjunction is extensional and is not among the three conjunctions of the toolbox, so
+sequentiality constrains the toolbox beyond the extensionality that George isolates.
 
 ## TODO
 
-* Integrate George's isomorphism between Heim's updates and trivalent propositions, already
-  formalized as `ContextChange.Partial.ofTrivalentEquiv` in
-  `Linglib.Semantics.Dynamic.Update.Trivalent`.
-* George's comparison with the experiments of Chemla, importing `Chemla2009a`: deployment derives
-  entailments for *exactly three* (note 26), where Chemla finds rates like those of the
-  existentials.
+* George's comparison with Chemla's experiment, where *exactly three* patterns with the existentials
+  although its deployment has a universal entailment.
 
 ## References
 
 * [george-2014]
 * [george-2008]
+* [heim-1983]
+* [beaver-2001]
+* [peters-1979]
 * [chemla-2009a]
 -/
 
@@ -65,388 +74,379 @@ invariance. The reading of universal entailments and presuppositions on the Hass
 
 namespace George2014
 
-open Quantifier Quantifier.Det SimpleGraph
-open Trivalent hiding UniversalEntailment UniversalAntiEntailment UniversalPresupposition
+open Trivalent
 
-variable {α : Type*} {Q : Quantifier α}
+/-! ### The toolbox: Definition 7 -/
 
-/-! ### Universal inferences of a quantifier: Definitions 20–22 -/
+section Toolbox
 
-/-- A quantifier has a universal entailment when its deployment on a trivalent predicate is true
-only if the predicate is defined everywhere (Definition 20). -/
-def UniversalEntailment (Q : Quantifier α) : Prop :=
-  Trivalent.UniversalEntailment Set.univ (deployQuantifier Q)
+open Bilattice DynamicSemantics ContextChange.Partial FirstOrder Language
 
-/-- A quantifier has a universal anti-entailment when its deployment on a trivalent predicate is
-false only if the predicate is defined everywhere (Definition 21). -/
-def UniversalAntiEntailment (Q : Quantifier α) : Prop :=
-  Trivalent.UniversalAntiEntailment Set.univ (deployQuantifier Q)
+variable {ι W : Type*}
 
-/-- A quantifier has a universal presupposition when it has a universal entailment and a universal
-anti-entailment (Definition 22). -/
-def UniversalPresupposition (Q : Quantifier α) : Prop :=
-  Trivalent.UniversalPresupposition Set.univ (deployQuantifier Q)
+/-- The function symbols of the toolbox. -/
+inductive ToolboxFunc : ℕ → Type
+  | null : ToolboxFunc 0
+  | seq : ToolboxFunc 2
+  | diff : ToolboxFunc 2
+  | union : ToolboxFunc 2
+  | inter : ToolboxFunc 2
 
-theorem universalEntailment_iff :
-    UniversalEntailment Q ↔ ∀ B a, a ∉ B → ¬ (Q B ∧ Q (insert a B)) :=
-  (Trivalent.universalEntailment_deployQuantifier_iff (R := Set.univ)).trans (by simp)
+/-- Definition 7: The language of the operations from which Heim's and Beaver's connectives are
+built, the null update, sequencing, difference, union and intersection. -/
+def toolbox : Language := ⟨ToolboxFunc, fun _ ↦ Empty⟩
+  deriving IsAlgebraic
 
-theorem universalAntiEntailment_iff :
-    UniversalAntiEntailment Q ↔ ∀ B a, a ∉ B → ¬ (¬ Q B ∧ ¬ Q (insert a B)) :=
-  (Trivalent.universalAntiEntailment_deployQuantifier_iff (R := Set.univ)).trans (by simp)
+/-- Definition 7: The toolbox on updates of contexts. -/
+instance : toolbox.Structure (ContextChange.Partial W) where
+  funMap
+    | .null, _ => PFun.id (Set W)
+    | .seq, u => (u 0).seq (u 1)
+    | .diff, u => (u 0).diff (u 1)
+    | .union, u => (u 0).union (u 1)
+    | .inter, u => (u 0).inter (u 1)
 
-theorem universalAntiEntailment_iff_compl : UniversalAntiEntailment Q ↔ UniversalEntailment Qᶜ :=
-  Trivalent.universalAntiEntailment_deployQuantifier_iff_compl
+/-- Table 2: The toolbox on truth values. -/
+instance : toolbox.Structure Trivalent where
+  funMap
+    | .null, _ => .true
+    | .seq, a => (a 0).meetMiddle (a 1)
+    | .diff, a => meetWeak (a 0) (a 1)ᶜ
+    | .union, a => joinWeak (a 0) (a 1)
+    | .inter, a => meetWeak (a 0) (a 1)
 
-theorem universalPresupposition_iff :
-    UniversalPresupposition Q ↔ ∀ B a, a ∉ B → (Q (insert a B) ↔ ¬ Q B) :=
-  (Trivalent.universalPresupposition_deployQuantifier_iff (R := Set.univ)).trans (by simp)
+/-- The toolbox on trivalent propositions, world by world. -/
+instance : toolbox.Structure (W → Trivalent) where
+  funMap f p w := Structure.funMap f fun i ↦ p i w
 
-/-! ### Counting: Propositions 4 and 6 -/
+/-- The truth value of a proposition at a world, as a homomorphism. -/
+def evalHom (w : W) : (W → Trivalent) →[toolbox] Trivalent where
+  toFun p := p w
+  map_rel' r := isEmptyElim r
 
-/-- A quantifier is true of `n` when it holds of some set of `n` elements, and false of `n` when its
-complement is true of `n`. Under quantity invariance on a finite universe this is Definition 23
-(`trueOf_ncard_iff`). -/
+@[simp] theorem evalHom_apply (w : W) (p : W → Trivalent) : evalHom w p = p w := rfl
+
+/-- The map from a trivalent proposition to its update is an embedding of the trivalent propositions
+in the updates, so an isomorphism onto its range, the substructure of the trivalentisable updates
+(Proposition 1). -/
+def updateFor : (W → Trivalent) ↪[toolbox] ContextChange.Partial W where
+  toFun := ofTrivalent
+  inj' := ofTrivalent_injective
+  map_fun' f p := by
+    cases f with
+    | null => exact ofTrivalent_true
+    | seq => exact ofTrivalent_meetMiddle (p 0) (p 1)
+    | diff => exact ofTrivalent_diff (p 0) (p 1)
+    | union => exact ofTrivalent_joinWeak (p 0) (p 1)
+    | inter => exact ofTrivalent_meetWeak (p 0) (p 1)
+  map_rel' r := isEmptyElim r
+
+@[simp] theorem coe_updateFor : ⇑(updateFor (W := W)) = ofTrivalent := rfl
+
+/-- A connective built with the toolbox takes the updates of trivalent propositions to the update of
+the proposition computed world by world from their truth values (Proposition 2). -/
+theorem realize_ofTrivalent (t : toolbox.Term ι) (p : ι → W → Trivalent) :
+    t.realize (fun i ↦ ofTrivalent (p i)) = ofTrivalent fun w ↦ t.realize fun i ↦ p i w :=
+  (HomClass.realize_term (updateFor (W := W)) (v := p)).trans <|
+    congrArg ofTrivalent <| funext fun w ↦ (HomClass.realize_term (evalHom w) (v := p)).symm
+
+/-- (7c): The conjunction that is Heim's when its conjuncts have the same presuppositions, and is
+undefined otherwise. -/
+def andDagger (u u' : ContextChange.Partial W) : ContextChange.Partial W := fun C ↦
+  ⟨(∀ D, u.Admits D ↔ u'.Admits D) ∧ (u.seq u').Admits C, fun h ↦ (u.seq u' C).get h.2⟩
+
+theorem not_exists_realize_eq_andDagger [Nontrivial W] :
+    ¬ ∃ t : toolbox.Term (Fin 2), ∀ u u' : ContextChange.Partial W,
+      t.realize ![u, u'] = andDagger u u' := by
+  classical
+  rintro ⟨t, ht⟩
+  obtain ⟨w, w', hw⟩ := exists_pair_ne W
+  let p : W → Trivalent := fun _ ↦ .true
+  let q : W → Trivalent := fun v ↦ if v = w then .true else .undefined
+  have key (r : W → Trivalent) : andDagger (ofTrivalent p) (ofTrivalent r) =
+      ofTrivalent fun v ↦ t.realize fun i ↦ ![p, r] i v := by
+    rw [← ht, ← realize_ofTrivalent]
+    exact congrArg (t.realize ·) (funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩))
+  have h : (andDagger (ofTrivalent p) (ofTrivalent p) {w}).Dom :=
+    ⟨fun _ ↦ Iff.rfl, (admits_seq_ofTrivalent p p {w}).2 (by simp [p])⟩
+  have hpq : ofTrivalent (fun v ↦ t.realize fun i ↦ ![p, p] i v) {w} =
+      ofTrivalent (fun v ↦ t.realize fun i ↦ ![p, q] i v) {w} :=
+    ofTrivalent_congr fun v hv ↦ congrArg (t.realize ·) <|
+      funext (Fin.forall_fin_two.2 ⟨rfl, by simp [p, q, Set.mem_singleton_iff.1 hv]⟩)
+  rw [key, hpq, ← key] at h
+  have h' : (ofTrivalent q).Admits {w'} := (h.1 {w'}).1 ((admits_ofTrivalent p _).2 (by simp [p]))
+  simp [admits_ofTrivalent, q, hw.symm] at h'
+
+/-! ### Sequentiality -/
+
+theorem isRegular_realize (t : toolbox.Term ι) :
+    IsRegular fun v : ι → Trivalent ↦ t.realize v := by
+  intro v v' h
+  induction t with
+  | var i => exact h i
+  | func f ts ih =>
+    have mono {g : Trivalent → Trivalent → Trivalent} (hg : ∀ a a' b b', a ≤ₖ a' → b ≤ₖ b' →
+        g a b ≤ₖ g a' b') (i j) :
+        g ((ts i).realize v) ((ts j).realize v) ≤ₖ g ((ts i).realize v') ((ts j).realize v') :=
+      hg _ _ _ _ (ih i) (ih j)
+    cases f with
+    | null => exact le_rfl
+    | seq => exact mono (g := meetMiddle) (by decide) 0 1
+    | diff => exact mono (g := fun a b ↦ meetWeak a bᶜ) (by decide) 0 1
+    | union => exact mono (g := joinWeak) (by decide) 0 1
+    | inter => exact mono (g := meetWeak) (by decide) 0 1
+
+-- Where a connective of the toolbox is undefined, it stays undefined until a particular one of its
+-- undefined arguments is given a value.
+theorem exists_forall_realize_eq_undefined (t : toolbox.Term ι) {v : ι → Trivalent}
+    (h : t.realize v = .undefined) : ∃ i, v i = .undefined ∧
+      ∀ v' : ι → Trivalent, v ≤ₖ v' → v' i = .undefined → t.realize v' = .undefined := by
+  induction t with
+  | var i => exact ⟨i, h, fun _ _ h' ↦ h'⟩
+  | func f ts ih =>
+    have weak {g : Trivalent → Trivalent → Trivalent}
+        (hg : ∀ a b, g a b = .undefined ↔ a = .undefined ∨ b = .undefined) (j k)
+        (h : g ((ts j).realize v) ((ts k).realize v) = .undefined) : ∃ i, v i = .undefined ∧
+          ∀ v' : ι → Trivalent, v ≤ₖ v' → v' i = .undefined →
+            g ((ts j).realize v') ((ts k).realize v') = .undefined := by
+      obtain h | h := (hg _ _).1 h
+      · obtain ⟨i, hi, H⟩ := ih j h
+        exact ⟨i, hi, fun v' hv hv' ↦ (hg _ _).2 (.inl (H v' hv hv'))⟩
+      · obtain ⟨i, hi, H⟩ := ih k h
+        exact ⟨i, hi, fun v' hv hv' ↦ (hg _ _).2 (.inr (H v' hv hv'))⟩
+    cases f with
+    | null => exact absurd h (by decide : Trivalent.true ≠ .undefined)
+    | seq =>
+      obtain h | ⟨h₀, h⟩ := meetMiddle_eq_undefined_iff.1 h
+      · obtain ⟨i, hi, H⟩ := ih 0 h
+        exact ⟨i, hi, fun v' hv hv' ↦ meetMiddle_eq_undefined_iff.2 (.inl (H v' hv hv'))⟩
+      · obtain ⟨i, hi, H⟩ := ih 1 h
+        refine ⟨i, hi, fun v' hv hv' ↦ meetMiddle_eq_undefined_iff.2 (.inr ⟨?_, H v' hv hv'⟩)⟩
+        have := (kLE_iff.1 (isRegular_realize (ts 0) hv)).resolve_left (by simp [h₀])
+        exact this ▸ h₀
+    | diff => exact weak (g := fun a b ↦ meetWeak a bᶜ) (by decide) 0 1 h
+    | union => exact weak (g := joinWeak) (by decide) 0 1 h
+    | inter => exact weak (g := meetWeak) (by decide) 0 1 h
+
+/-- The connectives of the toolbox that agree with classical conjunction on the two classical values
+are Peters' conjunction, its mirror image, and the conjunction of Weak Kleene. -/
+theorem toolbox_conjunction_iff (f : Trivalent → Trivalent → Trivalent) :
+    ((∃ t : toolbox.Term (Fin 2), ∀ a b, t.realize ![a, b] = f a b) ∧
+      ∀ a b, a ≠ .undefined → b ≠ .undefined → f a b = a ⊓ b) ↔
+      f = meetMiddle ∨ f = flip meetMiddle ∨ f = meetWeak := by
+  constructor
+  · rintro ⟨⟨t, ht⟩, hf⟩
+    have mono {a a' b b' : Trivalent} (ha : a ≤ₖ a') (hb : b ≤ₖ b') : f a b ≤ₖ f a' b' := by
+      rw [← ht, ← ht]
+      exact isRegular_realize t (pi_kLE_iff.2 (Fin.forall_fin_two.2 ⟨ha, hb⟩))
+    have h00 : f .false .false = .false := hf _ _ (by decide) (by decide)
+    have h01 : f .false .true = .false := hf _ _ (by decide) (by decide)
+    have h10 : f .true .false = .false := hf _ _ (by decide) (by decide)
+    have h11 : f .true .true = .true := hf _ _ (by decide) (by decide)
+    have between {a b a₀ b₀ a₁ b₁ : Trivalent} (h₀ : f a b ≤ₖ f a₀ b₀) (h₁ : f a b ≤ₖ f a₁ b₁)
+        (e₀ : f a₀ b₀ = .false) (e₁ : f a₁ b₁ = .true) : f a b = .undefined := by
+      rw [e₀] at h₀; rw [e₁] at h₁
+      revert h₀ h₁; cases f a b <;> decide
+    have refl (a : Trivalent) : a ≤ₖ a := le_rfl
+    have h1u : f .true .undefined = .undefined :=
+      between (mono (refl _) (undefined_kLE _)) (mono (refl _) (undefined_kLE _)) h10 h11
+    have hu1 : f .undefined .true = .undefined :=
+      between (mono (undefined_kLE _) (refl _)) (mono (undefined_kLE _) (refl _)) h01 h11
+    have huu : f .undefined .undefined = .undefined :=
+      between (mono (undefined_kLE _) (undefined_kLE _))
+        (mono (undefined_kLE _) (undefined_kLE _)) h00 h11
+    have h0u := kLE_iff.1 (mono (refl .false) (undefined_kLE .false))
+    have hu0 := kLE_iff.1 (mono (undefined_kLE .false) (refl .false))
+    rw [h00] at h0u hu0
+    have hle (a b : Trivalent) : ![Trivalent.undefined, .undefined] ≤ₖ ![a, b] :=
+      pi_kLE_iff.2 (Fin.forall_fin_two.2 ⟨undefined_kLE _, undefined_kLE _⟩)
+    have hseq : f .undefined .false = .undefined ∨ f .false .undefined = .undefined := by
+      obtain ⟨i, -, H⟩ := exists_forall_realize_eq_undefined t ((ht _ _).trans huu)
+      match i, H with
+      | 0, H => exact .inl ((ht _ _).symm.trans (H _ (hle _ _) rfl))
+      | 1, H => exact .inr ((ht _ _).symm.trans (H _ (hle _ _) rfl))
+    rcases h0u with h0u | h0u <;> rcases hu0 with hu0 | hu0
+    · exact .inr (.inr (funext₂ fun a b ↦ by cases a <;> cases b <;> simp_all <;> rfl))
+    · exact .inr (.inl (funext₂ fun a b ↦ by cases a <;> cases b <;> simp_all [flip]))
+    · exact .inl (funext₂ fun a b ↦ by cases a <;> cases b <;> simp_all)
+    · simp_all
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨⟨.func ToolboxFunc.seq ![.var 0, .var 1], fun _ _ ↦ rfl⟩, by decide⟩
+    · exact ⟨⟨.func ToolboxFunc.seq ![.var 1, .var 0], fun _ _ ↦ rfl⟩, by decide⟩
+    · exact ⟨⟨.func ToolboxFunc.inter ![.var 0, .var 1], fun _ _ ↦ rfl⟩, by decide⟩
+
+theorem not_exists_realize_eq_inf :
+    ¬ ∃ t : toolbox.Term (Fin 2), ∀ a b : Trivalent, t.realize ![a, b] = a ⊓ b := fun h ↦ by
+  have := (toolbox_conjunction_iff (· ⊓ ·)).1 ⟨h, fun _ _ _ _ ↦ rfl⟩
+  simp only [funext_iff] at this
+  revert this
+  decide
+
+end Toolbox
+
+/-! ### Counting: Propositions 4–7 -/
+
+open Quantifier Quantifier.Det
+
+variable {α : Type*} {Q : Quantifier α} {d : Det α} {R : Set α}
+
+/-- Definition 23: A quantifier is true of `n` when it holds of some set of `n` elements. A
+permutation-invariant quantifier on a finite universe then holds of every such set. -/
 def TrueOf (Q : Quantifier α) (n : ℕ) : Prop := ∃ B : Set α, B.ncard = n ∧ Q B
 
 theorem trueOf_ncard_iff [Finite α] (hQ : Q.QuantityInvariant) (B : Set α) :
     TrueOf Q B.ncard ↔ Q B :=
   ⟨fun ⟨_, hB, h⟩ ↦ (hQ.iff_of_ncard_eq hB).1 h, fun h ↦ ⟨B, rfl, h⟩⟩
 
-/-- A quantity-invariant quantifier on a finite universe has a universal entailment exactly when it
-is true of no two consecutive numbers (Proposition 4). -/
+theorem toDet_cardinal_trueOf [Finite α] (hQ : Q.QuantityInvariant) :
+    (NumberTree.cardinal {n | TrueOf Q n}).toDet Set.univ = Q :=
+  funext fun B ↦ propext <| by simpa [NumberTree.toDet_apply] using trueOf_ncard_iff hQ B
+
+/-- A permutation-invariant quantifier on a finite universe has a universal entailment exactly when
+it is true of no two consecutive numbers (Proposition 4). -/
 theorem universalEntailment_iff_trueOf [Finite α] (hQ : Q.QuantityInvariant) :
-    UniversalEntailment Q ↔ ∀ n, ¬ (TrueOf Q n ∧ TrueOf Q (n + 1)) := by
-  rw [universalEntailment_iff]
-  constructor
-  · rintro h n ⟨⟨B₁, hB₁, h₁⟩, B₂, hB₂, h₂⟩
-    obtain ⟨a, ha⟩ := Set.nonempty_of_ncard_ne_zero (s := B₂) (by omega)
-    refine h (B₂ \ {a}) a (by simp) ⟨(hQ.iff_of_ncard_eq ?_).1 h₁, ?_⟩
-    · rw [Set.ncard_sdiff_singleton_of_mem ha]; omega
-    · rwa [Set.insert_sdiff_singleton, Set.insert_eq_of_mem ha]
-  · rintro h B a ha ⟨h₁, h₂⟩
-    exact h B.ncard ⟨⟨B, rfl, h₁⟩, insert a B, Set.ncard_insert_of_notMem ha, h₂⟩
+    UniversalEntailment Set.univ (deployQuantifier Q) ↔
+      ∀ n < Nat.card α, ¬ (TrueOf Q n ∧ TrueOf Q (n + 1)) := by
+  conv_lhs => rw [← toDet_cardinal_trueOf hQ]
+  rw [universalEntailment_deployQuantifier_toDet_iff Set.finite_univ, Set.ncard_univ]
+  exact ⟨fun h n hn ↦ h (Nat.card α - n - 1) n (by omega), fun h _ n hn ↦ h n (by omega)⟩
 
 -- Proposition 6
 theorem universalAntiEntailment_iff_trueOf [Finite α] (hQ : Q.QuantityInvariant) :
-    UniversalAntiEntailment Q ↔ ∀ n, ¬ (TrueOf Qᶜ n ∧ TrueOf Qᶜ (n + 1)) := by
-  rw [universalAntiEntailment_iff_compl, universalEntailment_iff_trueOf hQ.compl]
+    UniversalAntiEntailment Set.univ (deployQuantifier Q) ↔
+      ∀ n < Nat.card α, ¬ (¬ TrueOf Q n ∧ ¬ TrueOf Q (n + 1)) := by
+  conv_lhs => rw [← toDet_cardinal_trueOf hQ]
+  rw [universalAntiEntailment_deployQuantifier_toDet_iff Set.finite_univ, Set.ncard_univ]
+  exact ⟨fun h n hn ↦ h (Nat.card α - n - 1) n (by omega), fun h _ n hn ↦ h n (by omega)⟩
 
-/-! ### Monotone quantifiers: Remarks 13, 15, 17 and 19 -/
+private theorem forall_ncard_iff [Finite α] {P : ℕ → ℕ → Prop} :
+    (∀ R : Set α, ∀ m n, m + n + 1 = R.ncard → P m n) ↔
+      ∀ m n, m + n + 1 ≤ Nat.card α → P m n := by
+  refine ⟨fun h m n hmn ↦ ?_, fun h R m n hmn ↦ h m n (hmn ▸ Set.ncard_le_card R)⟩
+  obtain ⟨R, -, hR⟩ := Set.exists_subset_card_eq (s := (Set.univ : Set α)) (n := m + n + 1)
+    (by rwa [Set.ncard_univ])
+  exact h R m n hR.symm
 
--- Remark 13
-theorem UniversalEntailment.eq_bot_or_eq_univ (h : UniversalEntailment Q) (hm : Monotone Q) :
-    Q = ⊥ ∨ Q = (· = Set.univ) := by
-  have hQ : ∀ B, Q B → B = Set.univ := fun B hB ↦ by
-    by_contra hne
-    obtain ⟨a, ha⟩ := (Set.ne_univ_iff_exists_notMem B).1 hne
-    exact universalEntailment_iff.1 h B a ha ⟨hB, hm (Set.subset_insert a B) hB⟩
-  by_cases hu : Q Set.univ
-  · exact .inr (funext fun B ↦ propext ⟨hQ B, fun e ↦ e ▸ hu⟩)
-  · exact .inl (funext fun B ↦ propext ⟨fun hB ↦ hu (hQ B hB ▸ hB), False.elim⟩)
-
--- Remark 15
-theorem UniversalEntailment.eq_bot_or_eq_empty (h : UniversalEntailment Q) (hm : Antitone Q) :
-    Q = ⊥ ∨ Q = (· = ∅) := by
-  have hQ : ∀ B, Q B → B = ∅ := fun B hB ↦ by
-    by_contra hne
-    obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.2 hne
-    have hB' : Q (B \ {a}) := hm Set.sdiff_subset hB
-    exact universalEntailment_iff.1 h (B \ {a}) a (by simp)
-      ⟨hB', by rwa [Set.insert_sdiff_singleton, Set.insert_eq_of_mem ha]⟩
-  by_cases he : Q ∅
-  · exact .inr (funext fun B ↦ propext ⟨hQ B, fun e ↦ e ▸ he⟩)
-  · exact .inl (funext fun B ↦ propext ⟨fun hB ↦ he (hQ B hB ▸ hB), False.elim⟩)
-
--- Remark 17
-theorem UniversalAntiEntailment.eq_top_or_nonempty (h : UniversalAntiEntailment Q)
-    (hm : Monotone Q) : Q = ⊤ ∨ Q = Set.Nonempty := by
-  rw [universalAntiEntailment_iff_compl] at h
-  rcases h.eq_bot_or_eq_empty fun _ _ hBC hB hC ↦ hB (hm hBC hC) with e | e
-  · exact .inl (compl_injective (by rw [e, compl_top]))
-  · refine .inr (funext fun B ↦ propext ?_)
-    have : (¬ Q B) = (B = ∅) := congrFun e B
-    rw [Set.nonempty_iff_ne_empty, ne_eq, ← this, not_not]
-
--- Remark 19
-theorem UniversalAntiEntailment.eq_top_or_ne_univ (h : UniversalAntiEntailment Q)
-    (hm : Antitone Q) : Q = ⊤ ∨ Q = (· ≠ Set.univ) := by
-  rw [universalAntiEntailment_iff_compl] at h
-  rcases h.eq_bot_or_eq_univ fun _ _ hBC hB hC ↦ hB (hm hBC hC) with e | e
-  · exact .inl (compl_injective (by rw [e, compl_top]))
-  · refine .inr (funext fun B ↦ propext ?_)
-    have : (¬ Q B) = (B = Set.univ) := congrFun e B
-    rw [ne_eq, ← this, not_not]
-
-/-! ### Parity: Remark 21 -/
-
-/-- A quantifier on a finite universe with a universal presupposition is *an even number of
-things* or *an odd number of things* (Remark 21). -/
-theorem UniversalPresupposition.eq_even_or_eq_odd [Finite α] (h : UniversalPresupposition Q) :
-    Q = (fun B ↦ Even B.ncard) ∨ Q = (fun B ↦ Odd B.ncard) := by
-  have hstep := universalPresupposition_iff.1 h
-  have key : ∀ B : Set α, Q B ↔ (Q ∅ ↔ Even B.ncard) := fun B ↦ by
-    induction B, B.toFinite using Set.Finite.induction_on with
-    | empty => simp
-    | @insert a B ha hB ih =>
-      rw [hstep B a ha, ih, Set.ncard_insert_of_notMem ha hB, Nat.even_add_one]
-      tauto
-  by_cases he : Q ∅
-  · exact .inl (funext fun B ↦ propext (by rw [key B]; tauto))
-  · exact .inr (funext fun B ↦ propext (by rw [key B, ← Nat.not_even_iff_odd]; tauto))
-
-/-! ### The Hasse diagram of `Set α` -/
-
--- Not George's: Definition 20 as independence in the Hasse diagram of `Set α`
-theorem universalEntailment_iff_isIndepSet :
-    UniversalEntailment Q ↔ (hasse (Set α)).IsIndepSet {A | Q A} := by
-  rw [universalEntailment_iff]
-  constructor
-  · intro h B hB C hC _ hadj
-    rcases hasse_adj.1 hadj with e | e
-    · obtain ⟨a, ha, rfl⟩ := Set.covBy_iff_exists_insert.1 e
-      exact h B a ha ⟨hB, hC⟩
-    · obtain ⟨a, ha, rfl⟩ := Set.covBy_iff_exists_insert.1 e
-      exact h C a ha ⟨hC, hB⟩
-  · rintro h B a ha ⟨hB, hC⟩
-    have e := Set.covBy_insert ha
-    exact h hB hC e.ne (hasse_adj.2 (.inl e))
-
--- Not George's: Definition 22 as a proper 2-colouring of the Hasse diagram of `Set α`
-theorem universalPresupposition_iff_exists_coloring :
-    UniversalPresupposition Q ↔ ∃ c : (hasse (Set α)).Coloring Prop, ⇑c = Q := by
-  rw [universalPresupposition_iff]
-  constructor
-  · intro h
-    refine ⟨Coloring.mk Q fun {B C} hadj e ↦ ?_, rfl⟩
-    rcases hasse_adj.1 hadj with e' | e'
-    · obtain ⟨a, ha, rfl⟩ := Set.covBy_iff_exists_insert.1 e'
-      have := h B a ha
-      simp_all
-    · obtain ⟨a, ha, rfl⟩ := Set.covBy_iff_exists_insert.1 e'
-      have := h C a ha
-      simp_all
-  · rintro ⟨c, rfl⟩ B a ha
-    have h := c.valid (hasse_adj.2 (.inl (Set.covBy_insert ha)))
-    by_cases hB : c B <;> by_cases hC : c (insert a B) <;> simp_all
-
-/-! ### Universal inferences of a determiner: Definitions 20–22 -/
-
-namespace Det
-
-variable {d : Det α}
-
-open Classical in
-/-- A determiner has a universal entailment when its deployment with a classical restrictor `R` is
-true only if the nuclear scope is defined throughout `R` (Definition 20). -/
-def UniversalEntailment (d : Det α) : Prop :=
-  ∀ R : Set α, Trivalent.UniversalEntailment R (deployDeterminer d fun a ↦ ofProp (a ∈ R))
-
-open Classical in
-/-- A determiner has a universal anti-entailment when its deployment with a classical restrictor `R`
-is false only if the nuclear scope is defined throughout `R` (Definition 21). -/
-def UniversalAntiEntailment (d : Det α) : Prop :=
-  ∀ R : Set α, Trivalent.UniversalAntiEntailment R (deployDeterminer d fun a ↦ ofProp (a ∈ R))
-
-/-- A determiner has a universal presupposition when it has a universal entailment and a universal
-anti-entailment (Definition 22). -/
-def UniversalPresupposition (d : Det α) : Prop :=
-  UniversalEntailment d ∧ UniversalAntiEntailment d
-
-open Classical in
-private theorem deployDeterminer_ofProp_eq (d : Det α) (R : Set α) :
-    (deployDeterminer d fun a ↦ ofProp (a ∈ R)) = deployQuantifier (d R) :=
-  funext (deployDeterminer_ofProp_left d R)
-
-theorem universalEntailment_iff :
-    UniversalEntailment d ↔ ∀ R B, ∀ a ∈ R, a ∉ B → ¬ (d R B ∧ d R (insert a B)) :=
-  forall_congr' fun R ↦ by
-    rw [deployDeterminer_ofProp_eq]
-    exact Trivalent.universalEntailment_deployQuantifier_iff
-
-theorem universalAntiEntailment_iff :
-    UniversalAntiEntailment d ↔ ∀ R B, ∀ a ∈ R, a ∉ B → ¬ (¬ d R B ∧ ¬ d R (insert a B)) :=
-  forall_congr' fun R ↦ by
-    rw [deployDeterminer_ofProp_eq]
-    exact Trivalent.universalAntiEntailment_deployQuantifier_iff
-
-theorem universalAntiEntailment_iff_compl : UniversalAntiEntailment d ↔ UniversalEntailment dᶜ := by
-  rw [universalAntiEntailment_iff, universalEntailment_iff]; rfl
-
-theorem universalPresupposition_iff :
-    UniversalPresupposition d ↔ ∀ R B, ∀ a ∈ R, a ∉ B → (d R (insert a B) ↔ ¬ d R B) := by
-  rw [UniversalPresupposition, universalEntailment_iff, universalAntiEntailment_iff]
-  refine ⟨fun h R B a haR ha ↦ ?_, fun h ↦ ⟨fun R B a haR ha ↦ ?_, fun R B a haR ha ↦ ?_⟩⟩
-  · have := h.1 R B a haR ha; have := h.2 R B a haR ha; tauto
-  · have := h R B a haR ha; tauto
-  · have := h R B a haR ha; tauto
-
-/-! ### Counting: Propositions 5 and 7 -/
-
+-- Proposition 5
 open NumberTree in
-/-- A conservative, quantity-invariant determiner on a finite universe has a universal entailment
-exactly when its tree holds at no two points `(m + 1, n)` and `(m, n + 1)` (Proposition 5). -/
 theorem universalEntailment_iff_ofDet [Finite α] (hC : d.Conservative)
     (hQ : d.QuantityInvariant) :
-    UniversalEntailment d ↔ ∀ m n, ¬ (ofDet d (m + 1) n ∧ ofDet d m (n + 1)) := by
-  rw [universalEntailment_iff]
-  constructor
-  · rintro h m n ⟨⟨R, B, hd, hi, h₁⟩, R₂, B₂, hd₂, hi₂, h₂⟩
-    obtain ⟨a, haR, haB⟩ := Set.nonempty_of_ncard_ne_zero (s := R \ B) (by omega)
-    have haRB : a ∈ R \ B := ⟨haR, haB⟩
-    refine h R B a haR haB ⟨h₁, (Det.iff_of_ncard_eq hC hQ ?_ ?_).1 h₂⟩
-    · rw [hd₂, Set.insert_eq, Set.union_comm, ← Set.sdiff_sdiff,
-        Set.ncard_sdiff_singleton_of_mem haRB, hd]; rfl
-    · rw [hi₂, Set.inter_insert_of_mem haR,
-        Set.ncard_insert_of_notMem (show a ∉ R ∩ B from fun h ↦ haB h.2), hi]
-  · rintro h R B a haR haB ⟨h₁, h₂⟩
-    have haRB : a ∈ R \ B := ⟨haR, haB⟩
-    refine h (R \ insert a B).ncard (R ∩ B).ncard ⟨⟨R, B, ?_, rfl, h₁⟩, R, insert a B, rfl, ?_, h₂⟩
-    · rw [Set.insert_eq, Set.union_comm, ← Set.sdiff_sdiff, Set.ncard_sdiff_singleton_of_mem haRB]
-      have : 0 < (R \ B).ncard := (Set.ncard_pos (Set.toFinite _)).2 ⟨a, haR, haB⟩
-      omega
-    · rw [Set.inter_insert_of_mem haR,
-        Set.ncard_insert_of_notMem (show a ∉ R ∩ B from fun h ↦ haB h.2)]
+    (∀ R, UniversalEntailment R (deployQuantifier (d R))) ↔
+      ∀ m n, m + n + 1 ≤ Nat.card α → ¬ (ofDet d (m + 1) n ∧ ofDet d m (n + 1)) := by
+  conv_lhs => rw [← toDet_ofDet hC hQ]
+  simp only [universalEntailment_deployQuantifier_toDet_iff (Set.toFinite _), forall_ncard_iff]
 
-open NumberTree in
 -- Proposition 7
+open NumberTree in
 theorem universalAntiEntailment_iff_ofDet [Finite α] (hC : d.Conservative)
     (hQ : d.QuantityInvariant) :
-    UniversalAntiEntailment d ↔ ∀ m n, ¬ (ofDet dᶜ (m + 1) n ∧ ofDet dᶜ m (n + 1)) := by
-  rw [universalAntiEntailment_iff_compl]
-  exact universalEntailment_iff_ofDet (fun A B ↦ not_congr (hC A B))
-    fun σ A B ↦ not_congr (hQ σ A B)
+    (∀ R, UniversalAntiEntailment R (deployQuantifier (d R))) ↔
+      ∀ m n, m + n + 1 ≤ Nat.card α → ¬ (¬ ofDet d (m + 1) n ∧ ¬ ofDet d m (n + 1)) := by
+  conv_lhs => rw [← toDet_ofDet hC hQ]
+  simp only [universalAntiEntailment_deployQuantifier_toDet_iff (Set.toFinite _), forall_ncard_iff]
 
-/-! ### Monotone determiners: Remarks 14, 16, 18 and 20 -/
+/-! ### Monotone quantifiers: Remarks 13–20 -/
 
--- Remark 14
-theorem UniversalEntailment.eq_bot_or_every (h : UniversalEntailment d) (hC : d.Conservative)
-    (hm : d.ScopeMonotone) (R : Set α) : d R = ⊥ ∨ d R = every R := by
-  have hR : ∀ B, d R B → R ⊆ B := fun B hB a haR ↦ by
-    by_contra haB
-    exact universalEntailment_iff.1 h R B a haR haB ⟨hB, hm R (Set.subset_insert a B) hB⟩
-  have key : ∀ B, d R B ↔ d R R ∧ R ⊆ B := fun B ↦
-    ⟨fun hB ↦ ⟨by simpa [Set.inter_eq_left.2 (hR B hB)] using (hC R B).1 hB, hR B hB⟩,
-      fun ⟨hRR, hRB⟩ ↦ (hC R B).2 (by rwa [Set.inter_eq_left.2 hRB])⟩
-  by_cases hRR : d R R
-  · exact .inr (funext fun B ↦ propext (by rw [key]; exact and_iff_right hRR))
-  · exact .inl (funext fun B ↦ propext (by rw [key]; simp [hRR]))
+@[to_dual]
+private theorem le_iff_eq_bot_or_eq_of_isLeast {β : Type*} [PartialOrder β] [OrderBot β]
+    {p : β → Prop} {a b : β} (h : IsLeast {x | p x ∧ x ≠ ⊥} a) (hb : p b) :
+    b ≤ a ↔ b = ⊥ ∨ b = a :=
+  ⟨fun hab ↦ or_iff_not_imp_left.2 fun hne ↦ hab.antisymm (h.2 ⟨hb, hne⟩),
+    by rintro (rfl | rfl); exacts [bot_le, le_rfl]⟩
 
--- Remark 16
-theorem UniversalEntailment.eq_bot_or_no (h : UniversalEntailment d) (hC : d.Conservative)
-    (hm : d.ScopeAntitone) (R : Set α) : d R = ⊥ ∨ d R = no R := by
-  have hR : ∀ B, d R B → R ∩ B = ∅ := fun B hB ↦ by
-    by_contra hne
-    obtain ⟨a, haR, haB⟩ := Set.nonempty_iff_ne_empty.2 hne
-    exact universalEntailment_iff.1 h R (B \ {a}) a haR (by simp)
-      ⟨hm R Set.sdiff_subset hB, by rwa [Set.insert_sdiff_singleton, Set.insert_eq_of_mem haB]⟩
-  have key : ∀ B, d R B ↔ d R ∅ ∧ R ∩ B = ∅ := fun B ↦
-    ⟨fun hB ↦ ⟨by simpa [hR B hB] using (hC R B).1 hB, hR B hB⟩,
-      fun ⟨h0, hRB⟩ ↦ (hC R B).2 (by rwa [hRB])⟩
-  have hno : ∀ B, no R B ↔ R ∩ B = ∅ := fun B ↦ by
-    simp [no, Set.subset_compl_iff_disjoint_right, Set.disjoint_iff_inter_eq_empty]
-  by_cases h0 : d R ∅
-  · exact .inr (funext fun B ↦ propext (by rw [key, hno]; exact and_iff_right h0))
-  · exact .inl (funext fun B ↦ propext (by rw [key]; simp [h0]))
+/-- A monotone quantifier that lives on `R` has a universal entailment over `R` exactly when it is
+trivially false or *every `R`* (Remarks 13 and 14). -/
+theorem universalEntailment_iff_of_monotone (hQ : Set.DependsOn Q R) (hm : Monotone Q) :
+    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = every R :=
+  (universalEntailment_deployQuantifier_iff_le_every hm).trans <|
+    le_iff_eq_bot_or_eq_of_isLeast (p := fun Q ↦ Monotone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isLeast_every R) ⟨hm, hQ⟩
 
--- Remark 18
-theorem UniversalAntiEntailment.eq_top_or_some (h : UniversalAntiEntailment d)
-    (hC : d.Conservative) (hm : d.ScopeMonotone) (R : Set α) :
-    d R = ⊤ ∨ d R = Det.some R := by
-  rw [universalAntiEntailment_iff_compl] at h
-  rcases h.eq_bot_or_no (fun A B ↦ not_congr (hC A B))
-    (fun A _ _ hBC hB hC' ↦ hB (hm A hBC hC')) R with e | e
-  · exact .inl (funext fun B ↦ propext (by simpa using congrFun e B))
-  · refine .inr (funext fun B ↦ propext ?_)
-    have : (¬ d R B) = no R B := congrFun e B
-    refine not_iff_not.1 ?_
-    rw [this, no, Det.some, Set.subset_compl_iff_disjoint_right, Set.not_nonempty_iff_eq_empty,
-      Set.disjoint_iff_inter_eq_empty]
+-- Remarks 15 and 16
+theorem universalEntailment_iff_of_antitone (hQ : Set.DependsOn Q R) (hm : Antitone Q) :
+    UniversalEntailment R (deployQuantifier Q) ↔ Q = ⊥ ∨ Q = no R :=
+  (universalEntailment_deployQuantifier_iff_le_no hm).trans <|
+    le_iff_eq_bot_or_eq_of_isLeast (p := fun Q ↦ Antitone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isLeast_no R) ⟨hm, hQ⟩
 
--- Remark 20
-theorem UniversalAntiEntailment.eq_top_or_notEvery (h : UniversalAntiEntailment d)
-    (hC : d.Conservative) (hm : d.ScopeAntitone) (R : Set α) :
-    d R = ⊤ ∨ d R = everyᶜ R := by
-  rw [universalAntiEntailment_iff_compl] at h
-  rcases h.eq_bot_or_every (fun A B ↦ not_congr (hC A B))
-    (fun A _ _ hBC hB hC' ↦ hB (hm A hBC hC')) R with e | e
-  · exact .inl (funext fun B ↦ propext (by simpa using congrFun e B))
-  · refine .inr (funext fun B ↦ propext ?_)
-    have : (¬ d R B) = every R B := congrFun e B
-    change d R B ↔ ¬ every R B
-    rw [← this, not_not]
+-- Remarks 17 and 18
+theorem universalAntiEntailment_iff_of_monotone (hQ : Set.DependsOn Q R) (hm : Monotone Q) :
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = Det.some R :=
+  (universalAntiEntailment_deployQuantifier_iff_some_le hm).trans <|
+    le_iff_eq_top_or_eq_of_isGreatest (p := fun Q ↦ Monotone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isGreatest_some R) ⟨hm, hQ⟩
 
-/-! ### Parity: Remark 22 -/
+-- Remarks 19 and 20
+theorem universalAntiEntailment_iff_of_antitone (hQ : Set.DependsOn Q R) (hm : Antitone Q) :
+    UniversalAntiEntailment R (deployQuantifier Q) ↔ Q = ⊤ ∨ Q = (every R)ᶜ :=
+  (universalAntiEntailment_deployQuantifier_iff_compl_every_le hm).trans <|
+    le_iff_eq_top_or_eq_of_isGreatest (p := fun Q ↦ Antitone Q ∧ Set.DependsOn Q R)
+      (by simpa only [and_assoc] using isGreatest_compl_every R) ⟨hm, hQ⟩
 
-theorem UniversalPresupposition.iff_even [Finite α] (h : UniversalPresupposition d)
-    (hC : d.Conservative) (R B : Set α) : d R B ↔ (d R ∅ ↔ Even (R ∩ B).ncard) := by
-  have hstep := universalPresupposition_iff.1 h
-  have key : ∀ C : Set α, C ⊆ R → (d R C ↔ (d R ∅ ↔ Even C.ncard)) := fun C ↦ by
-    induction C, C.toFinite using Set.Finite.induction_on with
-    | empty => simp
-    | @insert a C ha hC ih =>
-      intro hCR
-      rw [hstep R C a (hCR (Set.mem_insert a C)) ha, ih ((Set.subset_insert a C).trans hCR),
-        Set.ncard_insert_of_notMem ha hC, Nat.even_add_one]
-      tauto
-  rw [hC, key _ Set.inter_subset_left]
+/-! ### Parity: Remarks 21 and 22 -/
 
--- Remark 22
-theorem UniversalPresupposition.eq_even_or_eq_odd [Finite α] (h : UniversalPresupposition d)
-    (hC : d.Conservative) (R : Set α) :
-    d R = (fun B ↦ Even (R ∩ B).ncard) ∨ d R = (fun B ↦ Odd (R ∩ B).ncard) := by
-  by_cases he : d R ∅
-  · exact .inl (funext fun B ↦ propext (by rw [h.iff_even hC]; tauto))
-  · exact .inr (funext fun B ↦ propext (by rw [h.iff_even hC, ← Nat.not_even_iff_odd]; tauto))
+/-- A quantifier that lives on a finite set `R` has a universal presupposition over `R` exactly when
+it is *an even number of `R`* or *an odd number of `R`* (Remarks 21 and 22). -/
+theorem universalPresupposition_iff_even_or_odd (hR : R.Finite) (hQ : Set.DependsOn Q R) :
+    UniversalPresupposition R (deployQuantifier Q) ↔
+      Q = (NumberTree.cardinal {n | Even n}).toDet R ∨
+        Q = (NumberTree.cardinal {n | Odd n}).toDet R := by
+  rw [universalPresupposition_deployQuantifier_iff_even hR hQ]
+  constructor
+  · intro h
+    by_cases h₀ : Q ∅
+    · exact .inl (funext fun B ↦ propext ((h B).trans (iff_true_left h₀)))
+    · refine .inr (funext fun B ↦ propext ((h B).trans ?_))
+      rw [iff_false_left h₀, Nat.not_even_iff_odd]; rfl
+  · rintro (rfl | rfl) B <;> simp [NumberTree.toDet_apply]
 
-/-! ### *Every* -/
+/-! ### *Every*, *some*, *no* and *exactly n* -/
 
-/-- *Every* has a universal entailment: *every student has stopped smoking* entails that every
-student has smoked. -/
-theorem every_universalEntailment : UniversalEntailment (every : Det α) :=
-  universalEntailment_iff.2 fun _ _ _ haR haB h ↦ haB (h.1 haR)
+theorem universalEntailment_every (R : Set α) :
+    UniversalEntailment R (deployQuantifier (every R)) :=
+  (universalEntailment_iff_of_monotone (conservative_every.dependsOn R) (monotone_every R)).2
+    (.inr rfl)
 
-/-- On a universe of two or more, *every* has no universal anti-entailment, so no universal
-presupposition: *every student has stopped smoking* is false when one student smokes and another
-never smoked. -/
-theorem not_every_universalAntiEntailment [Nontrivial α] :
-    ¬ UniversalAntiEntailment (every : Det α) := by
-  obtain ⟨a, b, hab⟩ := exists_pair_ne α
-  refine fun h ↦ universalAntiEntailment_iff.1 h {a, b} ∅ a (by simp) (by simp) ⟨?_, ?_⟩
-  · exact fun hs ↦ hs (Set.mem_insert a {b})
-  · intro hs
-    have := hs (Set.mem_insert_of_mem a rfl)
-    simp only [insert_empty_eq, Set.mem_singleton_iff] at this
-    exact hab this.symm
+theorem universalEntailment_no (R : Set α) : UniversalEntailment R (deployQuantifier (no R)) :=
+  (universalEntailment_iff_of_antitone (conservative_no.dependsOn R) (antitone_no R)).2 (.inr rfl)
 
-end Det
+-- *Every student has stopped smoking* presupposes (15) only when there is at most one student
+theorem universalPresupposition_every_iff :
+    UniversalPresupposition R (deployQuantifier (every R)) ↔ R.Subsingleton := by
+  rw [← some_le_every_iff,
+    ← universalAntiEntailment_deployQuantifier_iff_some_le (monotone_every R)]
+  exact ⟨fun h ↦ h.antiEntailment, fun h ↦ ⟨universalEntailment_every R, h⟩⟩
+
+theorem universalEntailment_some_iff :
+    UniversalEntailment R (deployQuantifier (Det.some R)) ↔ R.Subsingleton := by
+  rw [universalEntailment_deployQuantifier_iff_le_every (monotone_some R), some_le_every_iff]
+
+-- Note 26 has *exactly three*
+theorem universalEntailment_exactly (hR : R.Finite) (n : ℕ) :
+    UniversalEntailment R (deployQuantifier (exactly n R)) :=
+  (universalEntailment_deployQuantifier_toDet_iff hR _).2 fun _ k _ ⟨h₁, h₂⟩ ↦
+    k.succ_ne_self (h₂.trans h₁.symm)
 
 /-! ### The repairs of George (2008) -/
 
 section George2008
 
-variable [Finite α] {R : Set α}
+variable [Finite α]
 
--- *every* with the 2008 repairs and concern for disappointment
 theorem universalPresupposition_deployWithConcern_all (R : Set α) :
-    Trivalent.UniversalPresupposition R
-      (George2008.deployWithConcern (NumberTree.all.toDet R)) := by
+    UniversalPresupposition R (George2008.deployWithConcern (NumberTree.all.toDet R)) := by
   refine ⟨fun A h a ha hu ↦ ?_, fun A h a ha hu ↦ ?_⟩ <;>
     simp [George2008.deployWithConcern_all_eq_undefined_iff.2 ⟨a, ha, hu⟩] at h
 
--- *exactly n* with the 2008 repairs is true of a scope undefined outside the `n` it is true of
-theorem not_universalEntailment_deployWithConcern_cardinal {n : ℕ} (hn : 1 ≤ n)
-    (hnR : n < R.ncard) : ¬ Trivalent.UniversalEntailment R
-      (George2008.deployWithConcern ((NumberTree.cardinal {n}).toDet R)) := by
+theorem not_universalEntailment_deployWithConcern_exactly {n : ℕ} (hn : 1 ≤ n)
+    (hnR : n < R.ncard) :
+    ¬ UniversalEntailment R (George2008.deployWithConcern (exactly n R)) := by
   classical
   obtain ⟨T, hT, hTn⟩ := Set.exists_subset_card_eq hnR.le
-  obtain ⟨a, haR, haT⟩ : ∃ a ∈ R, a ∉ T := by
-    by_contra h
-    push Not at h
-    have := Set.ncard_le_ncard (show R ⊆ T from h)
-    omega
+  obtain ⟨a, haR, haT⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard (hTn ▸ hnR)
   refine fun h ↦ h (fun x ↦ if x ∈ T then .true else .undefined) ?_ a haR (by simp [haT])
-  rw [George2008.deployWithConcern_cardinal_eq_true_iff hn, ← hTn]
+  refine (George2008.deployWithConcern_cardinal_eq_true_iff hn).2 ?_
+  rw [← hTn]
   congr 1
   ext x
   simp only [Set.mem_inter_iff, mem_posExt]
