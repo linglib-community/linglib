@@ -8,6 +8,7 @@ module
 public import Linglib.Core.InformationTheory.Surprisal
 public import Linglib.Core.MeasureTheory.Constructions.List
 public import Linglib.Core.Probability.Kernel.SubMarkov
+public import Mathlib.Probability.Kernel.Composition.Prod
 
 /-!
 # Autoregressive sequence models
@@ -219,23 +220,26 @@ theorem condPrefixProb_ne_zero (h : ∀ c a, M.next c {some a} ≠ 0) (c x : Lis
 /-! ### The chain on prefixes -/
 
 /-- One step of generation: from a prefix, append the next symbol, or stop when the string ends. -/
-noncomputable def step : Kernel (List α) (List α) := M.next.stopOnNone fun p ↦ p.1 ++ [p.2]
-
-instance : IsSubMarkovKernel M.step := by unfold step; infer_instance
+noncomputable def step : Kernel (List α) (List α) :=
+  (Kernel.id ×ₖ M.next.comapRight .some).map fun p ↦ p.1 ++ [p.2]
 
 theorem step_apply (c : List α) {s : Set (List α)} (hs : MeasurableSet s) :
-    M.step c s = M.next c (some '' {a | c ++ [a] ∈ s}) :=
-  M.next.stopOnNone_apply' measurable_concat c hs
+    M.step c s = M.next c (some '' {a | c ++ [a] ∈ s}) := by
+  have h := measurable_concat (α := α) hs
+  rw [step, Kernel.map_apply' _ measurable_concat _ hs, Kernel.id_prod_apply' _ _ h,
+    Kernel.comapRight_apply' _ _ _ (measurable_prodMk_left h)]
+  rfl
 
-theorem step_univ (c : List α) : M.step c Set.univ = 1 - M.next c {none} :=
-  M.next.stopOnNone_univ measurable_concat c
+theorem step_univ (c : List α) : M.step c Set.univ = 1 - M.next c {none} := by
+  rw [step_apply _ _ .univ, ← Kernel.comapRight_some_apply_univ,
+    Kernel.comapRight_apply' _ _ _ .univ]
+  rfl
 
-theorem step_univ_lt_one_iff (c : List α) : M.step c Set.univ < 1 ↔ M.next c {none} ≠ 0 :=
-  M.next.stopOnNone_univ_lt_one_iff measurable_concat c
+instance : IsSubMarkovKernel M.step := ⟨fun c ↦ (M.step_univ c).trans_le tsub_le_self⟩
 
 /-- The chain stops at a prefix with the probability that the string ends after it. -/
-theorem one_sub_step_univ (c : List α) : 1 - M.step c Set.univ = M.next c {none} :=
-  M.next.one_sub_stopOnNone_univ measurable_concat c
+theorem one_sub_step_univ (c : List α) : 1 - M.step c Set.univ = M.next c {none} := by
+  rw [step_univ, ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one]
 
 /-- The model after `c` is the chain started at `c`. -/
 theorem step_append (c u : List α) : M.step (c ++ u) = ((M.after c).step u).map (c ++ ·) := by
@@ -248,9 +252,9 @@ theorem pow_step (n : ℕ) (c : List α) :
     (M.step ^ n) c = (((M.after c).step ^ n) []).map (c ++ ·) := by
   simpa using Kernel.pow_apply_map (measurable_append_left c) (M.step_append c) n []
 
-theorem survival_step_after (n : ℕ) (c u : List α) :
-    (M.after c).step.survival n u = M.step.survival n (c ++ u) :=
-  (Kernel.survival_map _ (measurable_append_left c) (M.step_append c) n u).symm
+theorem pow_step_apply_univ (n : ℕ) (c : List α) :
+    (M.step ^ n) c Set.univ = ((M.after c).step ^ n) [] Set.univ := by
+  rw [pow_step, Measure.map_apply (measurable_append_left c) .univ, Set.preimage_univ]
 
 /-- After `n` steps the chain is at a prefix `n` symbols longer. -/
 theorem ae_length_eq (n : ℕ) (c : List α) :
@@ -274,12 +278,7 @@ noncomputable def stringMeasure : Measure (List α) := M.step.stoppedLaw []
 
 theorem stringMeasure_apply {s : Set (List α)} (hs : MeasurableSet s) :
     M.stringMeasure s = ∑' n, ∫⁻ x in s, M.next x {none} ∂(M.step ^ n) [] := by
-  simp_rw [stringMeasure, Kernel.stoppedLaw_apply' _ _ hs, one_sub_step_univ]
-
-theorem stoppedLaw_step (c : List α) :
-    M.step.stoppedLaw c = (M.after c).stringMeasure.map (c ++ ·) := by
-  simpa [stringMeasure] using
-    Kernel.stoppedLaw_map _ (measurable_append_left c) (M.step_append c) []
+  simp_rw [stringMeasure, Kernel.stoppedLaw_apply _ _ hs, one_sub_step_univ]
 
 variable [MeasurableSingletonClass α]
 
@@ -322,17 +321,16 @@ theorem accessible_step_iff [Countable α] {c y : List α} :
     exact ⟨x.length, by rwa [pow_step_apply_singleton]⟩
 
 /-- The expected number of visits of the chain to a prefix is its prefix probability. -/
-@[simp] theorem potential_step_singleton (x : List α) :
-    M.step.potential [] {x} = M.prefixProb x := by
-  rw [Kernel.potential, Kernel.sum_apply' _ _ (measurableSet_singleton x),
-    tsum_eq_single x.length fun n hn ↦ measure_mono_null (Set.singleton_subset_iff.2 ?_)
+theorem tsum_pow_step_singleton (x : List α) :
+    ∑' n, (M.step ^ n) [] {x} = M.prefixProb x := by
+  rw [tsum_eq_single x.length fun n hn ↦ measure_mono_null (Set.singleton_subset_iff.2 ?_)
       (M.ae_length_eq n []), prefixProb, ← pow_step_apply_singleton, List.nil_append]
   simpa using hn.symm
 
 /-- The string law gives a string its string probability. -/
 @[simp] theorem stringMeasure_singleton (x : List α) : M.stringMeasure {x} = M.stringProb x := by
-  rw [stringMeasure, Kernel.stoppedLaw_apply, withDensity_apply _ (measurableSet_singleton x),
-    lintegral_singleton, one_sub_step_univ, potential_step_singleton, stringProb, mul_comm]
+  simp_rw [stringMeasure_apply _ (measurableSet_singleton x), lintegral_singleton,
+    ENNReal.tsum_mul_left, tsum_pow_step_singleton, stringProb, mul_comm]
 
 theorem stringMeasure_real_singleton (x : List α) :
     M.stringMeasure.real {x} = (M.prefixProb x).toReal * (M.next x).real {none} := by

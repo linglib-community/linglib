@@ -16,6 +16,10 @@ For a family of real numbers with `0 ≤ f i ≤ 1`, the finite products of the 
 factor vanishes, the infinite product is nonzero. The product is therefore zero exactly when some
 factor vanishes or `f` is not summable, and the same holds in `ℝ≥0∞` with no hypothesis on `f`.
 
+An antitone sequence `f` in `ℝ≥0∞` with `f 0 = 1` is the product of one minus its relative decreases
+`(f n - f (n + 1)) / f n`, so it tends to zero exactly when one of them is one or they have infinite
+sum.
+
 ## Main results
 
 * `tprod_one_sub_ne_zero_of_summable`: in a complete normed commutative ring, `∏' i, (1 - f i)`
@@ -24,6 +28,8 @@ factor vanishes or `f` is not summable, and the same holds in `ℝ≥0∞` with 
   exactly when some `f i = 1` or `f` is not summable.
 * `ENNReal.tprod_one_sub_eq_zero_iff`: in `ℝ≥0∞`, `∏' i, (1 - f i) = 0` exactly when some
   `1 ≤ f i` or `∑' i, f i = ∞`.
+* `ENNReal.iInf_eq_zero_iff_of_antitone`: an antitone sequence from one tends to zero exactly when
+  a relative decrease is one or the relative decreases have infinite sum.
 
 `[UPSTREAM]` candidate for `Mathlib/Analysis/SpecialFunctions/Log/Summable.lean`.
 -/
@@ -101,5 +107,39 @@ theorem hasProd_one_sub_zero_iff :
 
 theorem tprod_one_sub_eq_zero_iff : ∏' i, (1 - f i) = 0 ↔ (∃ i, 1 ≤ f i) ∨ ∑' i, f i = ∞ := by
   rw [← hasProd_one_sub_zero_iff, (multipliable_of_le_one fun _ ↦ tsub_le_self).hasProd_iff]
+
+/-! ### Antitone sequences -/
+
+variable {f : ℕ → ℝ≥0∞}
+
+/-- An antitone sequence is the sum of its successive decreases and its limit. -/
+theorem tsum_sub_succ_add_iInf (hf : Antitone f) :
+    ∑' n, (f n - f (n + 1)) + ⨅ n, f n = f 0 := by
+  have h (n : ℕ) : ∑ i ∈ range n, (f i - f (i + 1)) + f n = f 0 := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [sum_range_succ, add_assoc, tsub_add_cancel_of_le (hf n.le_succ), ih]
+  refine tendsto_nhds_unique ((tendsto_nat_tsum _).add (tendsto_atTop_iInf hf)) ?_
+  simp_rw [h]
+  exact tendsto_const_nhds
+
+/-- An antitone sequence from one tends to zero exactly when a relative decrease is one or the
+relative decreases have infinite sum. -/
+theorem iInf_eq_zero_iff_of_antitone (hf : Antitone f) (h0 : f 0 = 1) :
+    ⨅ n, f n = 0 ↔ (∃ n, (f n - f (n + 1)) / f n = 1) ∨ ∑' n, (f n - f (n + 1)) / f n = ∞ := by
+  have htop (n : ℕ) : f n ≠ ∞ := ne_top_of_le_ne_top (h0 ▸ one_ne_top) (hf n.zero_le)
+  have h1 (n : ℕ) : (f n - f (n + 1)) / f n ≤ 1 :=
+    div_le_of_le_mul (by rw [one_mul]; exact tsub_le_self)
+  have hprod (n : ℕ) : f n = ∏ k ∈ range n, (1 - (f k - f (k + 1)) / f k) := by
+    induction n with
+    | zero => simp [h0]
+    | succ n ih =>
+      rw [prod_range_succ, ← ih, ENNReal.mul_sub fun _ _ ↦ htop n, mul_one,
+        ENNReal.mul_div_cancel' (fun h ↦ by simp [h]) fun h ↦ absurd h (htop n),
+        ENNReal.sub_sub_cancel (htop n) (hf n.le_succ)]
+  rw [tendsto_nhds_unique (tendsto_atTop_iInf hf) (((multipliable_of_le_one
+    fun n ↦ tsub_le_self (a := 1) (b := (f n - f (n + 1)) / f n)).hasProd.tendsto_prod_nat).congr
+    fun n ↦ (hprod n).symm), tprod_one_sub_eq_zero_iff]
+  simp_rw [(h1 _).ge_iff_eq]
 
 end ENNReal
