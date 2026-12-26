@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.WordOrder.DirectionPattern
-public import Linglib.Syntax.WordOrder.TreeletOrder
+public import Linglib.Syntax.WordOrder.LocalOrder
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.UniformOn
@@ -18,8 +18,8 @@ import Mathlib.Order.Prod.Lex.Basic
 A linearization of a digraph `G` of dependencies orders its words so that every phrase is
 unbroken. Each head then precedes or follows each of its dependents. Conversely, on a branching
 every choice of these directions is realized by some projective order: order each head with its
-dependents as the directions require, the dependents on one side in any order, and the orders of
-these treelets determine one of the sentence.
+dependents as the directions require, the dependents on one side in any order, and this local order
+determines one of the sentence.
 
 Random linearization takes a direction pattern to the uniform law on the projective orders that
 realize it. It is a Markov kernel, and a law of the directions composed with it is a law of the
@@ -69,13 +69,13 @@ theorem exists_isProjective_headDirection_eq [Fintype V] {n : ℕ} (hn : Fintype
     ∃ σ : Arrangement V n, (G.comap σ.symm).IsProjective ∧
       ∀ v w, G.Adj v w → σ.headDirection v w = d (v, w) := by
   classical
-  -- in the treelet of `v`: the dependents before `v`, then `v`, then the dependents after it
+  -- around `v`: the dependents before `v`, then `v`, then the dependents after it
   let side (v w : V) : ℕ := if w = v then 1 else if d (v, w) = .headFinal then 0 else 2
   let key (i : Option V) (w : V) : ℕ ×ₗ Fin (Fintype.card V) :=
     toLex (i.elim 0 (side · w), Fintype.equivFin V w)
-  have hkey : ∀ i, Function.Injective fun w : TreeletOrder.carrier G i ↦ key i w := fun i a b h ↦
+  have hkey : ∀ i, Function.Injective fun w : LocalOrder.carrier G i ↦ key i w := fun i a b h ↦
     Subtype.ext ((Fintype.equivFin V).injective (Prod.ext_iff.1 (toLex.injective h)).2)
-  let o : TreeletOrder G := fun i ↦ .ofInjective _ (hkey i) (Fintype.card_coe _)
+  let o : LocalOrder G := fun i ↦ .ofInjective _ (hkey i) (Fintype.card_coe _)
   refine ⟨o.arrangement hn hG, o.isProjective_arrangement hn hG, fun v w h ↦ ?_⟩
   have hwv : w ≠ v := (hG.ne_of_adj h).symm
   have hlt := o.arrangement_lt_iff hn hG (i := some v) (x := ⟨v, Finset.mem_insert_self _ _⟩)

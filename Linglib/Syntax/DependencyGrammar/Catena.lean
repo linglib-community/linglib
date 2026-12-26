@@ -118,10 +118,10 @@ theorem IsConstituent.isCatena (h : G.IsConstituent s) : G.IsCatena s := by
   obtain ⟨v, rfl⟩ := h
   exact G.isCatena_reachSet v
 
-theorem isCatena_treelet [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (v : V) :
-    G.IsCatena (G.treelet v) :=
+theorem isCatena_insert_outNeighborFinset [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (v : V) :
+    G.IsCatena (insert v (G.outNeighborFinset v) : Finset V) :=
   isCatena_of_forall_reflTransGen (v := v) (by simp) fun w hw ↦ by
-    obtain rfl | h := mem_treelet.1 hw
+    obtain rfl | h := by simpa using hw
     exacts [.refl, .single ⟨by simp, hw, h⟩]
 
 theorem IsArborescence.isConstituent_univ {r : V} (hA : G.IsArborescence r) :
@@ -200,12 +200,13 @@ section Fintype
 
 variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
 
-/-- In a forest the treelet of a word is a constituent exactly when the dependents of the word have
-no dependents. -/
-theorem isConstituent_treelet_iff :
-    G.IsConstituent (G.treelet v) ↔ ∀ ⦃w u⦄, G.Adj v w → ¬ G.Adj w u := by
-  rw [hB.isConstituent_iff, and_iff_right (isCatena_treelet v)]
-  simp only [mem_coe, mem_treelet]
+/-- In a forest a word with its dependents is a constituent exactly when the dependents have no
+dependents of their own. -/
+theorem isConstituent_insert_outNeighborFinset_iff :
+    G.IsConstituent (insert v (G.outNeighborFinset v) : Finset V) ↔
+      ∀ ⦃w u⦄, G.Adj v w → ¬ G.Adj w u := by
+  rw [hB.isConstituent_iff, and_iff_right (isCatena_insert_outNeighborFinset v)]
+  simp only [mem_coe, mem_insert, mem_outNeighborFinset]
   refine ⟨fun h w u hw hu ↦ ?_, fun h w u hw hu ↦ ?_⟩
   · obtain rfl | hvu := h (.inr hw) hu
     exacts [hB.not_reachable_of_adj hu (.single hw), hB.ne_of_adj hw (hB.leftUnique_adj hvu hu)]

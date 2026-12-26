@@ -23,7 +23,6 @@ of out-neighbours and of in-neighbours of a vertex and the finite set of arcs, a
 * `Digraph.rootFinset`: the vertices without an in-neighbour.
 * `Digraph.arcs`: the arcs, each a pair of a vertex and one of its out-neighbours.
 * `Digraph.ofArcs`: the digraph with the listed arcs.
-* `Digraph.treelet`: a vertex with its out-neighbours.
 * `Digraph.consecutiveArcs`: the pairs of arcs of which the second starts where the first ends.
 
 ## Main results
@@ -81,16 +80,6 @@ theorem card_arcs : G.arcs.card = ∑ v, (G.outNeighborFinset v).card := by
   simp only [arcs, outNeighborFinset, Finset.card_filter, Fintype.sum_prod_type]
 
 variable (G) [DecidableEq V]
-
-/-- The treelet of a vertex: the vertex with its out-neighbours. -/
-def treelet (v : V) : Finset V := insert v (G.outNeighborFinset v)
-
-variable {G} in
-@[simp] theorem mem_treelet : w ∈ G.treelet v ↔ w = v ∨ G.Adj v w := by simp [treelet]
-
-variable {G} in
-theorem card_treelet (h : ¬ G.Adj v v) : (G.treelet v).card = (G.outNeighborFinset v).card + 1 :=
-  Finset.card_insert_of_notMem (by simpa using h)
 
 /-- The pairs of arcs of which the second starts where the first ends. -/
 def consecutiveArcs : Finset ((V × V) × (V × V)) := {x ∈ G.arcs ×ˢ G.arcs | x.1.2 = x.2.1}
