@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Computability.PartialMoore
+public import Mathlib.Order.Bounds.Basic
 
 /-!
 # Feature structures
@@ -31,12 +32,25 @@ machine, so that a grammar whose models are single rooted structures and one who
 systems of entities state the same descriptions. By `FeatureStructure.subsumes_iff_forall_holds`,
 `A` subsumes `B` exactly when every atomic description true of `A` is true of `B`.
 
+A satisfiable set `D` of atomic descriptions has a *most general satisfier*, the feature structure
+that contains the information in `D` and no more. By `FeatureStructure.forall_holds_iff_subsumes`,
+a feature structure satisfies `D` exactly when `mostGeneralSatisfier D` subsumes it, and by
+`FeatureStructure.exists_forall_holds_iff`, `D` is satisfiable exactly when the types it gives to
+each node have an upper bound. Singular and plural have none, so a node described as both is a
+clash.
+
 ## Implementation notes
 
 In the order of types the more specific type is the greater, as in the orders of feature bundles
 and flat slots. Subsumption is weaker than a map that keeps every type and every missing
 feature: such a map preserves the truth of descriptions, including negative ones, and
 subsumption does not.
+
+The most general satisfier takes the operation that joins types as an argument, so that it applies
+to types in which only bounded sets have a least upper bound, as clashing types require. Mathlib's
+generated equivalences and congruences relate every element to itself, while descriptions force
+only some paths to have a value, so `PathAtom.Forced` is defined here. Descriptions of several
+objects at once are descriptions of one structure whose root has a feature for each object.
 
 ## References
 
@@ -94,7 +108,9 @@ end PartialMoore
 
 namespace FeatureStructure
 
-variable {Q Q' Q'' F T : Type*}
+universe u
+
+variable {Q Q' Q'' T : Type*} {F : Type u}
 
 section Preorder
 
@@ -197,6 +213,199 @@ theorem subsumes_iff_forall_holds [Preorder T] {A : FeatureStructure Q F T}
     {B : FeatureStructure Q' F T} : A.Subsumes B ↔
       ∀ d : PathAtom F T, d.Holds A.toPartialMoore A.root → d.Holds B.toPartialMoore B.root :=
   PartialMoore.simulatedBy_iff_forall_holds
+
+/-! ### The most general satisfier
+
+Descriptions force some paths to have a value and some pairs of paths to share one. The paths with
+a value, identified when they are forced to share it, are the nodes of a feature structure that
+satisfies the descriptions and subsumes every other that does. It exists unless the descriptions
+give a node two types that clash. -/
+
+namespace PathAtom
+
+section Forced
+
+variable (D : Set (PathAtom F T))
+
+/-- The pairs of paths that lead to one node in every feature structure of which the descriptions
+in `D` are true. A pair `(p, p)` says that `p` has a value. -/
+inductive Forced : List F → List F → Prop
+  | eq {p p' : List F} : eq p p' ∈ D → Forced p p'
+  | type {p : List F} {a : T} : type p a ∈ D → Forced p p
+  | nil : Forced [] []
+  | symm {p p' : List F} : Forced p p' → Forced p' p
+  | trans {p p' p'' : List F} : Forced p p' → Forced p' p'' → Forced p p''
+  | of_append {p : List F} {f : F} : Forced (p ++ [f]) (p ++ [f]) → Forced p p
+  | append {p p' : List F} {f : F} :
+      Forced p p' → Forced (p ++ [f]) (p ++ [f]) → Forced (p ++ [f]) (p' ++ [f])
+
+/-- The types that the descriptions in `D` give to the value of the path `p`. -/
+def forcedTypes (p : List F) : Set T := {a | ∃ p', Forced D p p' ∧ type p' a ∈ D}
+
+/-- The paths with a value, identified when `D` forces them to share it. -/
+def forcedSetoid : Setoid {p // Forced D p p} where
+  r p p' := Forced D p p'
+  iseqv := ⟨fun p ↦ p.2, .symm, .trans⟩
+
+variable {D} {p p' : List F}
+
+theorem Forced.forcedTypes_eq (h : Forced D p p') : forcedTypes D p = forcedTypes D p' :=
+  Set.ext fun _ ↦ ⟨fun ⟨r, hr, ha⟩ ↦ ⟨r, h.symm.trans hr, ha⟩, fun ⟨r, hr, ha⟩ ↦ ⟨r, h.trans hr, ha⟩⟩
+
+variable [Preorder T] {M : PartialMoore Q F T} {q r : Q}
+
+theorem Forced.nerode (hD : ∀ d ∈ D, d.Holds M q) (h : Forced D p p') : M.Nerode q p p' := by
+  induction h with
+  | eq h => exact hD _ h
+  | type h => obtain ⟨r, hr, -⟩ := hD _ h; exact ⟨r, hr, hr⟩
+  | nil => exact ⟨q, rfl, rfl⟩
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+  | of_append _ ih =>
+    obtain ⟨r, hr, -⟩ := ih
+    rw [PartialMoore.evalFrom_append] at hr
+    obtain ⟨s, hs, -⟩ := Option.bind_eq_some_iff.1 hr
+    exact ⟨s, hs, hs⟩
+  | append _ _ ih ih' =>
+    obtain ⟨r, hr, -⟩ := ih'
+    exact ⟨r, hr, (ih.evalFrom_append _).symm.trans hr⟩
+
+theorem out_mem_upperBounds_forcedTypes (hD : ∀ d ∈ D, d.Holds M q)
+    (hr : M.evalFrom q p = some r) : M.out r ∈ upperBounds (forcedTypes D p) := by
+  rintro a ⟨p', hp, ha⟩
+  obtain ⟨s, hs, hle⟩ := hD _ ha
+  rwa [Option.some.inj (hr.symm.trans ((hp.nerode hD).evalFrom_eq.trans hs))]
+
+end Forced
+
+end PathAtom
+
+open PathAtom
+
+section MostGeneralSatisfier
+
+variable (D : Set (PathAtom F T)) (sup : Set T → T)
+
+open Classical in
+/-- The feature structure whose nodes are the paths that `D` forces to have a value, identified
+when `D` forces them to share it. The type of a node is `sup` of the types that `D` gives it. -/
+noncomputable def mostGeneralSatisfier : FeatureStructure (Quotient (forcedSetoid D)) F T where
+  step q f := Quotient.lift (s := forcedSetoid D)
+    (fun p ↦ if h : Forced D (p.1 ++ [f]) (p.1 ++ [f]) then some (.mk _ ⟨_, h⟩) else none)
+    (fun p p' (h : Forced D p.1 p'.1) ↦ by
+      by_cases hp : Forced D (p.1 ++ [f]) (p.1 ++ [f])
+      · have hpp' := h.append hp
+        simp only [hp, hpp'.symm.trans hpp', ↓reduceDIte, Option.some.injEq]
+        exact Quotient.sound hpp'
+      · have hp' : ¬ Forced D (p'.1 ++ [f]) (p'.1 ++ [f]) := fun hp' ↦
+          hp ((h.symm.append hp').symm.trans (h.symm.append hp'))
+        simp only [hp, hp', ↓reduceDIte]) q
+  out := Quotient.lift (s := forcedSetoid D) (fun p ↦ sup (forcedTypes D p.1))
+    fun _ _ (h : Forced D _ _) ↦ congrArg sup h.forcedTypes_eq
+  root := .mk _ ⟨[], .nil⟩
+  rooted q := by
+    obtain ⟨⟨p, hp⟩, rfl⟩ := Quotient.exists_rep q
+    induction p using List.reverseRecOn with
+    | nil => exact .refl
+    | append_singleton p f ih => exact (ih hp.of_append).step (a := f) (dite_eq_left hp)
+
+variable {D sup} {p p' : List F}
+
+theorem evalFrom_mostGeneralSatisfier (hp : Forced D p p) :
+    (mostGeneralSatisfier D sup).evalFrom (mostGeneralSatisfier D sup).root p =
+      some (.mk _ ⟨p, hp⟩) := by
+  induction p using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton p f ih =>
+    rw [PartialMoore.evalFrom_append_singleton, ih hp.of_append]
+    exact dite_eq_left hp
+
+theorem forced_of_evalFrom_mostGeneralSatisfier {q : Quotient (forcedSetoid D)}
+    (h : (mostGeneralSatisfier D sup).evalFrom (mostGeneralSatisfier D sup).root p = some q) :
+    Forced D p p := by
+  induction p using List.reverseRecOn generalizing q with
+  | nil => exact .nil
+  | append_singleton p f ih =>
+    rw [PartialMoore.evalFrom_append_singleton] at h
+    obtain ⟨r, hr, hf⟩ := Option.bind_eq_some_iff.1 h
+    rw [← Option.some.inj ((evalFrom_mostGeneralSatisfier (ih hr)).symm.trans hr)] at hf
+    by_contra hp
+    exact absurd ((dite_eq_right hp).symm.trans hf) nofun
+
+/-- Two paths lead to one node of the most general satisfier exactly when the descriptions force
+them to. -/
+theorem nerode_mostGeneralSatisfier_iff :
+    (mostGeneralSatisfier D sup).Nerode (mostGeneralSatisfier D sup).root p p' ↔
+      Forced D p p' := by
+  constructor
+  · rintro ⟨q, hp, hp'⟩
+    have h := forced_of_evalFrom_mostGeneralSatisfier hp
+    have h' := forced_of_evalFrom_mostGeneralSatisfier hp'
+    rw [evalFrom_mostGeneralSatisfier h] at hp
+    rw [evalFrom_mostGeneralSatisfier h'] at hp'
+    exact Quotient.exact (Option.some.inj (hp.trans hp'.symm))
+  · intro h
+    refine ⟨_, evalFrom_mostGeneralSatisfier (h.trans h.symm), ?_⟩
+    rw [evalFrom_mostGeneralSatisfier (h.symm.trans h)]
+    exact congrArg some (Quotient.sound h.symm)
+
+variable [Preorder T]
+
+theorem holds_mostGeneralSatisfier
+    (hsup : ∀ p, Forced D p p → sup (forcedTypes D p) ∈ upperBounds (forcedTypes D p)) :
+    ∀ d ∈ D, d.Holds (mostGeneralSatisfier D sup).toPartialMoore (mostGeneralSatisfier D sup).root
+  | .type p _, h => ⟨_, evalFrom_mostGeneralSatisfier (.type h), hsup p (.type h) ⟨p, .type h, h⟩⟩
+  | .eq _ _, h => nerode_mostGeneralSatisfier_iff.2 (.eq h)
+
+/-- A feature structure satisfies a set of descriptions exactly when their most general satisfier
+subsumes it ([carpenter-1992], Theorem 4.5). -/
+theorem forall_holds_iff_subsumes {A : FeatureStructure Q F T}
+    (hsup : ∀ p, Forced D p p → IsLUB (forcedTypes D p) (sup (forcedTypes D p))) :
+    (∀ d ∈ D, d.Holds A.toPartialMoore A.root) ↔ (mostGeneralSatisfier D sup).Subsumes A := by
+  refine ⟨fun hA ↦ PartialMoore.simulatedBy_iff.2 ⟨fun p b hb ↦ ?_, fun p p' h ↦
+    (nerode_mostGeneralSatisfier_iff.1 h).nerode hA⟩, fun h d hd ↦
+      (holds_mostGeneralSatisfier (fun p hp ↦ (hsup p hp).1) d hd).of_simulatedBy h⟩
+  obtain ⟨q, hq, rfl⟩ := Option.map_eq_some_iff.1 hb
+  have hp := forced_of_evalFrom_mostGeneralSatisfier hq
+  rw [evalFrom_mostGeneralSatisfier hp] at hq
+  obtain rfl := Option.some.inj hq
+  obtain ⟨r, hr, -⟩ := hp.nerode hA
+  exact ⟨A.out r, congrArg (Option.map A.out) hr,
+    (hsup p hp).2 (out_mem_upperBounds_forcedTypes hA hr)⟩
+
+/-- A set of descriptions is satisfiable exactly when the types it gives to each node have an
+upper bound. Two types without one, such as singular and plural, clash. -/
+theorem exists_forall_holds_iff :
+    (∃ (Q : Type u) (A : FeatureStructure Q F T), ∀ d ∈ D, d.Holds A.toPartialMoore A.root) ↔
+      ∀ p, Forced D p p → BddAbove (forcedTypes D p) := by
+  constructor
+  · rintro ⟨Q, A, hA⟩ p hp
+    obtain ⟨r, hr, -⟩ := hp.nerode hA
+    exact ⟨A.out r, out_mem_upperBounds_forcedTypes hA hr⟩
+  · intro h
+    obtain ⟨a, -⟩ := h [] .nil
+    classical
+    let sup (s : Set T) : T := if hs : BddAbove s then hs.choose else a
+    have hsup p (hp : Forced D p p) : sup (forcedTypes D p) ∈ upperBounds (forcedTypes D p) := by
+      simpa only [sup, h p hp, ↓reduceDIte] using (h p hp).choose_spec
+    exact ⟨_, mostGeneralSatisfier D sup, holds_mostGeneralSatisfier hsup⟩
+
+/-- When every bounded set of types has a least upper bound, a satisfiable set of descriptions has
+a most general satisfier. -/
+theorem exists_forall_holds_iff_subsumes (hT : ∀ s : Set T, BddAbove s → ∃ a, IsLUB s a)
+    {A : FeatureStructure Q F T} (hA : ∀ d ∈ D, d.Holds A.toPartialMoore A.root) :
+    ∃ (Q₀ : Type u) (A₀ : FeatureStructure Q₀ F T), ∀ {Q' : Type*} (B : FeatureStructure Q' F T),
+      (∀ d ∈ D, d.Holds B.toPartialMoore B.root) ↔ A₀.Subsumes B := by
+  classical
+  have h p (hp : Forced D p p) : ∃ a, IsLUB (forcedTypes D p) a :=
+    let ⟨r, hr, _⟩ := hp.nerode hA
+    hT _ ⟨A.out r, out_mem_upperBounds_forcedTypes hA hr⟩
+  let sup (s : Set T) : T := if hs : ∃ a, IsLUB s a then hs.choose else A.out A.root
+  have hsup p (hp : Forced D p p) : IsLUB (forcedTypes D p) (sup (forcedTypes D p)) := by
+    simpa only [sup, h p hp, ↓reduceDIte] using (h p hp).choose_spec
+  exact ⟨_, mostGeneralSatisfier D sup, fun _ ↦ forall_holds_iff_subsumes hsup⟩
+
+end MostGeneralSatisfier
 
 /-! ### Abstract feature structures -/
 
