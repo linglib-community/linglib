@@ -95,18 +95,6 @@ namespace Formula
 
 variable {V A : Type*}
 
-/-- An atomic sentence. -/
-@[match_pattern] abbrev atom (v : V) : Formula V A := Propositional.Formula.atom v
-
-/-- The negation of a formula. -/
-@[match_pattern] abbrev neg (p : Formula V A) : Formula V A := Propositional.Formula.neg p
-
-/-- The conjunction of two formulas. -/
-@[match_pattern] abbrev and (p q : Formula V A) : Formula V A := .bin .conj p q
-
-/-- The disjunction of two formulas. -/
-@[match_pattern] abbrev or (p q : Formula V A) : Formula V A := .bin .disj p q
-
 /-- `a` knows that `p`. -/
 @[match_pattern] abbrev K (a : A) (p : Formula V A) : Formula V A := .op (.K a) p
 
@@ -121,9 +109,10 @@ variable {V A : Type*}
 
 /-- Induction on formulas by atoms, negation, conjunction, disjunction and the four operators. -/
 @[elab_as_elim]
-theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (atom v))
-    (neg : ∀ p, motive p → motive (neg p)) (and : ∀ p q, motive p → motive q → motive (and p q))
-    (or : ∀ p q, motive p → motive q → motive (or p q)) (K : ∀ a p, motive p → motive (K a p))
+theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (.atom v))
+    (neg : ∀ p, motive p → motive (.neg p))
+    (and : ∀ p q, motive p → motive q → motive (.bin .conj p q))
+    (or : ∀ p q, motive p → motive q → motive (.bin .disj p q)) (K : ∀ a p, motive p → motive (K a p))
     (P : ∀ a p, motive p → motive (P a p)) (B : ∀ a p, motive p → motive (B a p))
     (C : ∀ a p, motive p → motive (C a p)) (p : Formula V A) : motive p := by
   induction p with
@@ -133,11 +122,11 @@ theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (atom v)
   | bin b p q ihp ihq => cases b <;> [exact and p q ihp ihq; exact or p q ihp ihq]
 
 /-- Negation. -/
-scoped notation:max "∼" p:66 => Formula.neg p
+scoped notation:max "∼" p:66 => Propositional.Formula.neg p
 /-- Conjunction. -/
-scoped infixl:65 " ⋏ " => Formula.and
+scoped infixl:65 " ⋏ " => Propositional.Formula.bin Propositional.Junction.conj
 /-- Disjunction. -/
-scoped infixl:60 " ⋎ " => Formula.or
+scoped infixl:60 " ⋎ " => Propositional.Formula.bin Propositional.Junction.disj
 
 /-- Material implication, eliminated in terms of the other connectives. -/
 def imp (p q : Formula V A) : Formula V A := ∼(p ⋏ ∼q)

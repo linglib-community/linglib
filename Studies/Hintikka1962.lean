@@ -325,7 +325,7 @@ def toModel : Model V A S.sets where
   epi a := {(μ, ν) | ReflTransGen (fun μ ν : S.sets ↦ ↑μ ~[S.epi a] ↑ν) μ ν}
   dox a := {(μ, ν) | TransGen (fun μ ν : S.sets ↦ ↑μ ~[S.dox a] ↑ν) μ ν ∨
     μ = ν ∧ ∀ ξ : S.sets, ¬ ↑μ ~[S.dox a] ↑ξ}
-  val v μ := atom v ∈ (μ : Set (Formula V A))
+  val v μ := (.atom v : Formula V A) ∈ (μ : Set (Formula V A))
   epi_refl _ := ⟨fun _ ↦ .refl⟩
   dox_serial a μ := by
     by_cases h : ∃ ν : S.sets, ↑μ ~[S.dox a] ↑ν
@@ -444,7 +444,7 @@ addressee, and `𝐡`, a third person. -/
 open SpeechAct
 
 /-- The atomic sentence of the countermodels. -/
-local notation "𝐩" => (Formula.atom () : Formula Unit (Option Role))
+local notation "𝐩" => (.atom () : Formula Unit (Option Role))
 /-- The speaker. -/
 local notation "𝐈" => (some Role.speaker : Option Role)
 /-- The addressee. -/
@@ -604,13 +604,13 @@ instance (c : A) : ((mooreModel (V := V) a).epi c).IsTrans := ⟨fun _ _ _ _ _ �
 instance (c : A) : ((mooreModel (V := V) a).dox c).IsTrans := ⟨fun _ _ _ _ h ↦ h⟩
 
 -- (8)
-theorem defensible_moore (v : V) : Defensible {(atom v : Formula V A) ⋏ ∼B a (atom v)} :=
+theorem defensible_moore (v : V) : Defensible {(.atom v : Formula V A) ⋏ ∼B a (.atom v)} :=
   defensible_of_sat (mooreModel a) (w := true)
     ⟨rfl, fun h ↦ Bool.false_ne_true (h false (.inl ⟨rfl, rfl⟩))⟩
 
 -- (30)(a)*, Section 4.6
 theorem defensible_B_moore_of_ne (hab : b ≠ a) (v : V) :
-    Defensible {B b ((atom v : Formula V A) ⋏ ∼B a (atom v))} :=
+    Defensible {B b ((.atom v : Formula V A) ⋏ ∼B a (.atom v))} :=
   defensible_of_sat (mooreModel a) (w := true) fun x hx ↦ by
     rcases hx with ⟨rfl, _⟩ | ⟨_, rfl⟩
     · exact absurd rfl hab
