@@ -431,7 +431,7 @@ end Interpretation
 /-- An atom holds of an entity when its path has a value of its sort there, or its two paths
 lead from the entity to one entity. -/
 abbrev PathAtom.Holds (I : Interpretation Sig U) (u : U) (a : PathAtom Sig) : Prop :=
-  FeatureStructure.PathAtom.Holds I.toPartialMoore u a
+  PartialMoore.PathAtom.Holds I.toPartialMoore u a
 
 @[simp] theorem PathAtom.holds_sort {I : Interpretation Sig U} {u : U} {p : Path Sig} {σ : Srt} :
     (PathAtom.sort p σ).Holds I u ↔ I.SortAt u p σ := Iff.rfl
@@ -475,7 +475,7 @@ theorem models_ofConstraints_iff :
 /-- A homomorphism preserves the atoms of an attribute-value description. -/
 theorem Hom.holds {V : Type*} {J : Interpretation Sig V} (f : Hom I J) {a : PathAtom Sig}
     (ha : a.Holds I u) : a.Holds J (f u) :=
-  FeatureStructure.PathAtom.Holds.of_simulatedBy (f.simulatedBy u) ha
+  PartialMoore.PathAtom.Holds.of_simulatedBy (f.simulatedBy u) ha
 
 /-- Whether an interpretation on a finite universe is a model of a list of constraints is
 decided on the atoms, by following their paths, without interpreting the formulae that state

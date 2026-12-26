@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.Bresnan1982
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Syntax.Command.RoseTree
-public import Linglib.Syntax.FeatureStructure
+public import Linglib.Core.Computability.PartialMoore.PathEquations
 public import Linglib.Syntax.Tree.Basic
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Voice.Apply
@@ -59,7 +59,7 @@ namespace Bresnan1982
 
 open ArgumentFrame (Slot Position)
 open English.Verbs (verbs promise toInfinitive)
-open FeatureStructure (PathAtom)
+open PartialMoore (PathAtom)
 open PhraseStructure
 
 variable {n : ℕ} {d : Diathesis n} {t : Slot}

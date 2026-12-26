@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.RSRL.Signature
-public import Linglib.Syntax.FeatureStructure
+public import Linglib.Core.Computability.PartialMoore.PathEquations
 public import Mathlib.Data.Finset.Image
 
 /-!
@@ -223,7 +223,7 @@ def Grammar.ofList (ds : List (Description Sig)) : Grammar Sig := {d | d ∈ ds}
 /-- An atom of an attribute-value description is an atomic description of a feature structure
 over the attributes and the sorts, the more specific sort being the greater: the path `p` has a
 value of the sort `σ`, or the paths `p` and `q` have the same value. -/
-abbrev PathAtom (Sig : Signature Srt) := FeatureStructure.PathAtom Sig.Attr Srtᵒᵈ
+abbrev PathAtom (Sig : Signature Srt) := PartialMoore.PathAtom Sig.Attr Srtᵒᵈ
 
 namespace PathAtom
 
@@ -232,7 +232,7 @@ namespace PathAtom
   .type p (OrderDual.toDual σ)
 
 /-- The two paths have the same value. -/
-@[match_pattern] abbrev eq (p q : Path Sig) : PathAtom Sig := FeatureStructure.PathAtom.eq p q
+@[match_pattern] abbrev eq (p q : Path Sig) : PathAtom Sig := PartialMoore.PathAtom.eq p q
 
 /-- The formula that states an atom. -/
 def toFormula : PathAtom Sig → Formula Sig
