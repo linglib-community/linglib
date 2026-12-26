@@ -84,10 +84,10 @@ variable {α : Type*} [PartialOrder α] {R : SetRel α α} {T : Set α} {a b : �
 
 /-- `a` precedes `b` for `R` when a node dominating `a` asymmetrically `R`-commands a node
 dominating `b`. -/
-def Precedes (R : SetRel α α) (a b : α) : Prop := a ~[dominanceImage (R \ R.inv)] b
+def Precedes (R : SetRel α α) (a b : α) : Prop := (a, b) ∈ upperClosure (R \ R.inv)
 
 theorem precedes_iff : Precedes R a b ↔ ∃ x ≤ a, ∃ y ≤ b, x ~[R] y ∧ ¬ y ~[R] x := by
-  rw [Precedes, mem_dominanceImage]
+  rw [Precedes, mk_mem_upperClosure]
   grind
 
 /-- The LCA for `R` holds of the terminals `T` when precedence orders them strictly and
@@ -183,7 +183,7 @@ theorem mem_bareCCommand_of_covBy (ha : m ⋖ a) (hb : m ⋖ b) (hab : a ≠ b)
 terminals `m` and `p` of (154). -/
 theorem not_precedes_of_covBy (ha : m ⋖ a) (hb : m ⋖ b) (hvb : IsVisible H b) :
     ¬ Precedes (bareCCommand H) a b := by
-  refine not_mem_dominanceImage_sdiff_inv_of_covBy (fun _ _ h ↦ h.2.incompRel)
+  refine mk_notMem_upperClosure_sdiff_inv_of_covBy (fun _ _ h ↦ h.2.incompRel)
     (fun h ↦ ?_) ha hb
   rcases eq_or_ne a b with rfl | hab
   · exact h
