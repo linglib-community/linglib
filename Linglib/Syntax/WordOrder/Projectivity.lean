@@ -113,6 +113,15 @@ theorem IsProjective.reachable_of_mem_uIcc (hP : G.IsProjective) {p t x : V} (h 
     (hx : x ∈ Set.uIcc p t) : G.Reachable p x :=
   (hP p).uIcc_subset .refl (.single h) hx
 
+/-- If a projective digraph sits in `G` as an unbroken stretch of the vertices, its arcs span only
+vertices reachable from their tails in `G`. -/
+theorem IsProjective.reachable_of_comap (G : Digraph V) (f : W → V)
+    (hP : (G.comap f).IsProjective) (hf : StrictMono f) (hr : (Set.range f).OrdConnected) {p t : W}
+    {x : V} (h : G.Adj (f p) (f t)) (hx : x ∈ Set.uIcc (f p) (f t)) : G.Reachable (f p) x := by
+  obtain ⟨x, rfl⟩ := hr.uIcc_subset ⟨p, rfl⟩ ⟨t, rfl⟩ hx
+  exact ReflTransGen.lift f (fun _ _ h ↦ h) _ _ (hP.reachable_of_mem_uIcc (p := p) (t := t) h
+    (by simpa [Set.mem_uIcc, hf.le_iff_le] using hx))
+
 /-! ### Gap degree -/
 
 section GapDegree

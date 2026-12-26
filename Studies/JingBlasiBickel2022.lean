@@ -290,11 +290,12 @@ def fig1Stemma : Stemma UD.DepRel Word :=
       [(.nmod, node ⟨"article", .NOUN, .of⟩
         [(.case, leaf ⟨"of", .ADP, .of⟩), (.det, leaf ⟨"the", .DET, .of⟩)] [])])]
 
-/-- The dependency graph of Figure 1. -/
-abbrev fig1 : Digraph (Fin 9) := fig1Stemma.toGraph.unlabelled
+/-- The dependency graph of Figure 1, its words numbered from left to right. -/
+abbrev fig1 : Digraph (Fin 9) := (fig1Stemma.toGraph.comap fig1Stemma.orderIsoFin.symm).unlabelled
 
 /-- The dependencies of Figure 1 between lexical words. -/
-abbrev fig1Lexical : Digraph (Fin 9) := lexical fig1Stemma.word fig1
+abbrev fig1Lexical : Digraph (Fin 9) :=
+  lexical (fig1Stemma.word ∘ fig1Stemma.orderIsoFin.symm) fig1
 
 -- Table 2: in Figure 1 the two catenae.consecutiveArcs, one of them harmonic, have three pairs of
 -- summed length 7, one of them head-final, and the two parallel catenae, neither harmonic, have
@@ -306,7 +307,7 @@ theorem table2 :
       (#(parallel fig1Lexical), #(harmonic (Equiv.refl _) (parallel fig1Lexical)),
         #(pairs (parallel fig1Lexical)), length (Equiv.refl _) (parallel fig1Lexical),
         #(pairsIn (Equiv.refl _) (parallel fig1Lexical) .headFinal)) = (2, 0, 4, 8, 2) := by
-  decide
+  decide +kernel
 
 /-- Figure 2a: *We fit certainly into certain of the article parts*, a linearization of the tree
 of Figure 1 drawn by a baseline. -/
@@ -317,14 +318,14 @@ def fig2a : Arrangement (Fin 9) 9 :=
 theorem length_fig2a :
     (fig1.comap fig2a.symm).IsProjective ∧
       length fig2a fig1Lexical.consecutiveArcs = 12 := by
-  decide
+  decide +kernel
 
 /-! ### The four orders of a chain, (6) -/
 
 /-- The chain of (6): `A` heads `B`, which heads `C`. -/
 abbrev chain : Digraph (Fin 3) :=
-  DependencyGraph.unlabelled <| Stemma.toGraph (L := Unit) (W := Unit) <|
-    node () [] [((), node () [] [((), leaf ())])]
+  let s : Stemma Unit Unit := node () [] [((), node () [] [((), leaf ())])]
+  (s.toGraph.comap s.orderIsoFin.symm).unlabelled
 
 /-- (6c): the order `A C B`, initial over final; (6a) is the identity, (6b) its mirror image and
 (6d) the mirror image of (6c). -/

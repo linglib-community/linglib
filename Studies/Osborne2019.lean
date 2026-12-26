@@ -87,11 +87,12 @@ end Units
 
 /-! ### Counting units, section 4.4 -/
 
-/-- The unlabelled digraph of a stemma. -/
-abbrev tree (s : Stemma Unit String) : Digraph (Fin s.size) := s.toGraph.unlabelled
+/-- The unlabelled digraph of a stemma, its words numbered from left to right. -/
+abbrev tree (s : Stemma Unit String) : Digraph (Fin s.size) :=
+  (s.toGraph.comap s.orderIsoFin.symm).unlabelled
 
 theorem isBranching_tree (s : Stemma Unit String) : (tree s).IsBranching :=
-  s.isArborescence_toGraph.toIsBranching
+  (s.isArborescence_toGraph.comap s.orderIsoFin.symm.toEquiv).toIsBranching
 
 /-- (6): *Catenae are everywhere*. -/
 def everywhere : Stemma Unit String := node "are" [((), leaf "Catenae")] [((), leaf "everywhere")]
