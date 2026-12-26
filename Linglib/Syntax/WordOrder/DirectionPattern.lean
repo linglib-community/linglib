@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Finite
+public import Linglib.Syntax.WordOrder.Arcs
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.HeadDirection
 
@@ -18,7 +18,7 @@ dependents on one side of a head share it.
 
 For a set `C` of pairs of dependencies, the disharmonic pairs are those with two directions, and
 the final-over-initial ones are those whose first dependency is head-final and whose second is
-head-initial. Let `G` be a digraph of dependencies and `C` its consecutive arcs, in which a
+head-initial. Let `C` be the consecutive arcs of a dependency tree, in which the
 dependent of the first arc heads the second. Then twice the number of final-over-initial pairs is
 the number of disharmonic pairs plus, for each head-final dependency from `v` to `w`, the number
 of dependents of `w` less the number of heads of `v`. A penalty on final over initial is thus a
@@ -44,7 +44,7 @@ head is a dependent and whose dependent has none.
 
 ## Implementation notes
 
-The identities hold for every finite digraph. In a tree the number of heads of `v` is zero at the
+The identities hold for every finite order. In a tree the number of heads of `v` is zero at the
 root and one elsewhere.
 
 ## References
@@ -137,19 +137,19 @@ theorem card_finalOverInitial_add_card_filter :
   refine sum_congr rfl fun x _ ↦ ?_
   cases d x.1 <;> cases d x.2 <;> rfl
 
-variable [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj]
+variable [Preorder V] [Fintype V] [DecidableEq V] [DecidableRel (α := V) (· ⋖ ·)]
 
 theorem card_filter_consecutiveArcs_fst :
-    #{x ∈ G.consecutiveArcs | d x.1 = .headFinal} =
-      ∑ p ∈ G.arcs with d p = .headFinal, #(G.outNeighborFinset p.2) := by
-  rw [card_filter, G.sum_consecutiveArcs_fst fun p ↦ if d p = .headFinal then 1 else 0,
+    #{x ∈ consecutiveArcs V | d x.1 = .headFinal} =
+      ∑ p ∈ arcs V with d p = .headFinal, #{w | p.2 ⋖ w} := by
+  rw [card_filter, sum_consecutiveArcs_fst fun p ↦ if d p = .headFinal then 1 else 0,
     sum_filter]
   simp
 
 theorem card_filter_consecutiveArcs_snd :
-    #{x ∈ G.consecutiveArcs | d x.2 = .headFinal} =
-      ∑ p ∈ G.arcs with d p = .headFinal, #(G.inNeighborFinset p.1) := by
-  rw [card_filter, G.sum_consecutiveArcs_snd fun p ↦ if d p = .headFinal then 1 else 0,
+    #{x ∈ consecutiveArcs V | d x.2 = .headFinal} =
+      ∑ p ∈ arcs V with d p = .headFinal, #{u | u ⋖ p.1} := by
+  rw [card_filter, sum_consecutiveArcs_snd fun p ↦ if d p = .headFinal then 1 else 0,
     sum_filter]
   simp
 
@@ -157,22 +157,22 @@ theorem card_filter_consecutiveArcs_snd :
 head-final dependency the number of dependents of its dependent less the number of heads of its
 head. -/
 theorem two_mul_card_finalOverInitial_add_sum :
-    2 * #(d.finalOverInitial G.consecutiveArcs) +
-        ∑ p ∈ G.arcs with d p = .headFinal, #(G.inNeighborFinset p.1) =
-      #(d.disharmonic G.consecutiveArcs) +
-        ∑ p ∈ G.arcs with d p = .headFinal, #(G.outNeighborFinset p.2) := by
-  have h₁ := d.card_finalOverInitial_add_card_finalOverInitial_swap G.consecutiveArcs
-  have h₂ := d.card_finalOverInitial_add_card_filter G.consecutiveArcs
+    2 * #(d.finalOverInitial (consecutiveArcs V)) +
+        ∑ p ∈ arcs V with d p = .headFinal, #{u | u ⋖ p.1} =
+      #(d.disharmonic (consecutiveArcs V)) +
+        ∑ p ∈ arcs V with d p = .headFinal, #{w | p.2 ⋖ w} := by
+  have h₁ := d.card_finalOverInitial_add_card_finalOverInitial_swap (consecutiveArcs V)
+  have h₂ := d.card_finalOverInitial_add_card_filter (consecutiveArcs V)
   rw [card_filter_consecutiveArcs_fst, card_filter_consecutiveArcs_snd] at h₂
   omega
 
 /-- A pattern has fewer final-over-initial than initial-over-final pairs exactly when its
 head-final dependencies have fewer dependents below them than heads above them. -/
 theorem card_finalOverInitial_lt_iff :
-    #(d.finalOverInitial G.consecutiveArcs) < #(d.swap.finalOverInitial G.consecutiveArcs) ↔
-      ∑ p ∈ G.arcs with d p = .headFinal, #(G.outNeighborFinset p.2) <
-        ∑ p ∈ G.arcs with d p = .headFinal, #(G.inNeighborFinset p.1) := by
-  have h := d.card_finalOverInitial_add_card_filter G.consecutiveArcs
+    #(d.finalOverInitial (consecutiveArcs V)) < #(d.swap.finalOverInitial (consecutiveArcs V)) ↔
+      ∑ p ∈ arcs V with d p = .headFinal, #{w | p.2 ⋖ w} <
+        ∑ p ∈ arcs V with d p = .headFinal, #{u | u ⋖ p.1} := by
+  have h := d.card_finalOverInitial_add_card_filter (consecutiveArcs V)
   rw [card_filter_consecutiveArcs_fst, card_filter_consecutiveArcs_snd] at h
   omega
 

@@ -2,9 +2,11 @@ module
 
 public import Linglib.Data.Examples.BachBrownMarslenWilson1986
 public import Linglib.Data.Statistics.BachBrownMarslenWilson1986
+public import Linglib.Core.Order.ParentMap
 public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fin.Rev
+public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Tactic.NormNum
 
@@ -14,7 +16,7 @@ public import Mathlib.Tactic.NormNum
 In Dutch and German a clause can end in a cluster of verbs that follows all their noun phrases.
 Dutch orders the cluster from the matrix verb down and German from the most deeply embedded verb
 up, so the dependencies between noun phrases and verbs cross in Dutch and nest in German, and
-[the German order is the only one whose dependency tree is planar](##isPlanar_graph_iff), the only
+[the German order is the only one whose dependency tree is planar](##isPlanar_cluster_iff), the only
 one a push-down store can match ([evers-1975]; for Dutch, no context-free grammar assigns the
 clusters their trees). Yet
 [bach-brown-marslen-wilson-1986] found the Dutch sentences the easier to understand from two
@@ -41,10 +43,10 @@ cluster, the time clauses are held and the time they join the matrix
   question task asks about; the object of the last verb is left out. In the string of subjects and
   cluster, subject `i` is at `i` and verb `i` at `n + σ i`, so two dependencies cross when they
   `Alternate`.
-* The dependency tree `graph` adds to Figure 1's arcs between verbs and their subjects the arcs
+* The dependency tree `clauses` adds to Figure 1's arcs between verbs and their subjects the arcs
   from each verb to the verb it embeds, so that the matrix verb roots a tree; those arcs join
-  neighbours in either order and cross nothing. Its words are a parameter, since no theorem reads
-  them.
+  neighbours in either order and cross nothing. The tree is the same for every cluster order, and
+  `cluster σ` arranges its words.
 * A Level-`n` Test sentence has an `n`-verb cluster.
 * The model ranks cluster orders. Why both languages break down from Level 3 on, the paper's
   second open question (p. 261), is not modelled.
@@ -60,7 +62,7 @@ cluster, the time clauses are held and the time they join the matrix
 
 namespace BachBrownMarslenWilson1986
 
-open Finset Data.Statistics
+open Finset Data.Statistics WordOrder
 
 variable {n : ℕ} (σ : Equiv.Perm (Fin n))
 
@@ -177,82 +179,78 @@ theorem exists_one_lt_held_revPerm_iff :
 
 /-! ### The dependency tree of a cluster -/
 
-section Graph
+section Tree
+
+variable [NeZero n]
+
+omit [NeZero n] in
+private theorem iterate_inr (m i : ℕ) (hi : i < n) :
+    (Sum.elim .inr fun i : Fin n ↦ .inr ⟨i - 1, by omega⟩ : Fin n ⊕ Fin n → Fin n ⊕ Fin n)^[m]
+      (.inr ⟨i, hi⟩) = .inr ⟨i - m, by omega⟩ := by
+  induction m generalizing i with
+  | zero => rfl
+  | succ m ih =>
+    rw [Function.iterate_succ_apply, Sum.elim_inr, ih]
+    simp only [Sum.inr.injEq, Fin.mk.injEq]
+    omega
+
+variable (n) in
+/-- The dependency tree of the subjects, on the left, and the verbs, on the right: each verb heads
+its subject and the verb it embeds, the matrix verb being the root. Figure 1 draws only the arcs
+between verbs and their arguments. -/
+abbrev clauses : ParentMap (Fin n ⊕ Fin n) where
+  parent := Sum.elim .inr fun i ↦ .inr ⟨i - 1, by omega⟩
+  root := .inr 0
+  iterate_eq_root v := by
+    have hn := NeZero.pos n
+    rw [Fintype.card_sum, Fintype.card_fin]
+    obtain ⟨m, hm⟩ : ∃ m, n + n = m + 1 := ⟨n + n - 1, by omega⟩
+    rcases v with ⟨i, hi⟩ | ⟨i, hi⟩
+    · rw [hm, Function.iterate_succ_apply, Sum.elim_inl, iterate_inr]
+      exact congrArg _ (Fin.ext (by simp; omega))
+    · rw [iterate_inr]
+      exact congrArg _ (Fin.ext (by simp; omega))
 
 variable (σ) in
-/-- The dependency tree of a cluster, the subjects before the verbs: each verb
-heads its subject and the verb it embeds, the matrix verb being the root. The arcs are unlabelled,
-as in Figure 1, which draws the arcs between verbs and their arguments only. -/
-def graph : Digraph (Fin (n + n)) where
-  Adj a b := (∃ i, a = verb σ i ∧ b = subject i) ∨
-    ∃ i j : Fin n, (j : ℕ) = i + 1 ∧ a = verb σ i ∧ b = verb σ j
+/-- The arrangement of a clause-final cluster: the subjects in the order of their verbs, then the
+verbs in the order `σ`. -/
+def cluster : Arrangement (clauses n) (n + n) :=
+  (clauses n).equiv.trans (((Equiv.refl _).sumCongr σ).trans finSumFinEquiv)
 
-/-- The depth of a position in the tree: verb `i` at `2 i`, its subject one below it. -/
-private def depth (σ : Equiv.Perm (Fin n)) : Fin (n + n) → ℕ :=
-  Fin.addCases (fun i ↦ 2 * i + 1) (fun k ↦ 2 * σ.symm k)
+theorem cluster_inl (i : Fin n) : cluster σ (.inl i : Fin n ⊕ Fin n) = subject i := rfl
 
-private theorem depth_subject (i : Fin n) : depth σ (subject i) = 2 * i + 1 := by
-  simp only [depth, subject, Fin.addCases_left]
+theorem cluster_inr (i : Fin n) : cluster σ (.inr i : Fin n ⊕ Fin n) = verb σ i := rfl
 
-private theorem depth_verb (i : Fin n) : depth σ (verb σ i) = 2 * i := by
-  simp only [depth, verb, Fin.addCases_right, Equiv.symm_apply_apply]
+/-- The two kinds of arc, by the positions of their ends. -/
+private theorem exists_of_covBy {a b : clauses n} (h : a ⋖ b) :
+    (∃ i, cluster σ a = verb σ i ∧ cluster σ b = subject i) ∨
+      ∃ i j : Fin n, (j : ℕ) = i + 1 ∧ cluster σ a = verb σ i ∧ cluster σ b = verb σ j := by
+  obtain ⟨hb, rfl⟩ := (clauses n).covBy_iff.1 h
+  rcases b with j | j
+  · exact .inl ⟨j, rfl, rfl⟩
+  · have hj : (j : ℕ) ≠ 0 := fun e ↦ hb (congrArg Sum.inr (Fin.ext (by simpa using e)))
+    exact .inr ⟨⟨j - 1, by omega⟩, j, by simp; omega, rfl, rfl⟩
 
-@[simp] theorem graph_adj {a b : Fin (n + n)} :
-    (graph σ).Adj a b ↔ (∃ i, a = verb σ i ∧ b = subject i) ∨
-      ∃ i j : Fin n, (j : ℕ) = i + 1 ∧ a = verb σ i ∧ b = verb σ j :=
-  Iff.rfl
-
-private theorem depth_lt_of_adj {a b : Fin (n + n)} (h : (graph σ).Adj a b) :
-    depth σ a < depth σ b := by
-  rcases graph_adj.1 h with ⟨i, rfl, rfl⟩ | ⟨i, j, hij, rfl, rfl⟩ <;>
-    simp only [depth_subject, depth_verb] <;> omega
-
-private theorem depth_le_of_reachable {a b : Fin (n + n)} (h : (graph σ).Reachable a b) :
-    depth σ a ≤ depth σ b := by
-  induction h with
-  | refl => exact le_rfl
-  | tail _ hbc ih => exact ih.trans (depth_lt_of_adj hbc).le
-
--- The graph is a dependency tree, a check on the construction.
-theorem isArborescence_graph [NeZero n] : (graph σ).IsArborescence (verb σ 0) where
-  not_reachable_of_adj _ _ h hd := (depth_lt_of_adj h).not_ge (depth_le_of_reachable hd)
-  leftUnique_adj a b c ha hb := by
-    rcases graph_adj.1 ha with ⟨i, rfl, rfl⟩ | ⟨i, j, hij, rfl, rfl⟩ <;>
-      rcases graph_adj.1 hb with ⟨i', rfl, h⟩ | ⟨i', j', hij', rfl, h⟩
-    · exact congrArg (verb σ) (subject_inj.1 h)
-    · exact absurd h (subject_ne_verb _ _)
-    · exact absurd h (verb_ne_subject _ _)
-    · obtain rfl := verb_inj.1 h
-      exact verb_inj.2 (Fin.ext (by omega))
-  reachable p := by
-    have hv (k : ℕ) (hk : k < n) : (graph σ).Reachable (verb σ 0) (verb σ ⟨k, hk⟩) := by
-      induction k with
-      | zero => exact (show (⟨0, hk⟩ : Fin n) = 0 by simp) ▸ .refl
-      | succ k ih =>
-        exact (ih (by omega)).tail (graph_adj.2 (.inr ⟨⟨k, by omega⟩, ⟨k + 1, hk⟩, rfl, rfl, rfl⟩))
-    induction p using Fin.addCases with
-    | left i => exact (hv i i.isLt).tail (graph_adj.2 (.inl ⟨i, rfl, rfl⟩))
-    | right k =>
-      have h := hv (σ.symm k) (σ.symm k).isLt
-      simp only [Fin.eta, verb, Equiv.apply_symm_apply] at h
-      exact h
-
-/-- The nested, German order is the only cluster order whose dependency tree is planar, no two of
-its arcs crossing. -/
-theorem isPlanar_graph_iff : (graph σ).IsPlanar ↔ σ = Fin.revPerm := by
-  refine ⟨fun h ↦ forall_not_alternate_iff.1 fun i j ↦
-    h (.inr (graph_adj.2 (.inl ⟨i, rfl, rfl⟩))) (.inr (graph_adj.2 (.inl ⟨j, rfl, rfl⟩))), ?_⟩
+/-- The nested, German order is the only cluster order in which the dependency tree is planar, no
+two of its arcs crossing. -/
+theorem isPlanar_cluster_iff : (cluster σ).IsPlanar ↔ σ = Fin.revPerm := by
+  have hs (i : Fin n) : (SimpleGraph.hasse (clauses n)).Adj (.inl i : Fin n ⊕ Fin n)
+      (.inr i : Fin n ⊕ Fin n) :=
+    .inr ((clauses n).covBy_iff.2 ⟨Sum.inl_ne_inr, rfl⟩)
+  refine ⟨fun h ↦ forall_not_alternate_iff.1 fun i j ↦ h (hs i) (hs j), ?_⟩
   rintro rfl a b c d hab hcd
-  simp only [Relation.SymmGen, graph_adj] at hab hcd
-  rcases hab with (⟨⟨i, hi⟩, rfl, rfl⟩ | ⟨⟨i, hi⟩, ⟨i', hi'⟩, hii, rfl, rfl⟩) |
-      (⟨⟨i, hi⟩, rfl, rfl⟩ | ⟨⟨i, hi⟩, ⟨i', hi'⟩, hii, rfl, rfl⟩) <;>
-    rcases hcd with (⟨⟨j, hj⟩, rfl, rfl⟩ | ⟨⟨j, hj⟩, ⟨j', hj'⟩, hjj, rfl, rfl⟩) |
-      (⟨⟨j, hj⟩, rfl, rfl⟩ | ⟨⟨j, hj⟩, ⟨j', hj'⟩, hjj, rfl, rfl⟩) <;>
+  have hab := hab.imp (exists_of_covBy (σ := Fin.revPerm)) (exists_of_covBy (σ := Fin.revPerm))
+  have hcd := hcd.imp (exists_of_covBy (σ := Fin.revPerm)) (exists_of_covBy (σ := Fin.revPerm))
+  rcases hab with (⟨⟨i, hi⟩, h₁, h₂⟩ | ⟨⟨i, hi⟩, ⟨i', hi'⟩, hii, h₁, h₂⟩) |
+      (⟨⟨i, hi⟩, h₁, h₂⟩ | ⟨⟨i, hi⟩, ⟨i', hi'⟩, hii, h₁, h₂⟩) <;>
+    rcases hcd with (⟨⟨j, hj⟩, h₃, h₄⟩ | ⟨⟨j, hj⟩, ⟨j', hj'⟩, hjj, h₃, h₄⟩) |
+      (⟨⟨j, hj⟩, h₃, h₄⟩ | ⟨⟨j, hj⟩, ⟨j', hj'⟩, hjj, h₃, h₄⟩) <;>
+    rw [h₁, h₂, h₃, h₄] <;>
     simp only [Alternate, subject, verb, Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd,
       Fin.revPerm_apply, Fin.val_rev] at * <;>
     omega
 
-end Graph
+end Tree
 
 /-! ### The comprehension task -/
 
