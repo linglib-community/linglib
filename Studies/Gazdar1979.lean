@@ -304,13 +304,13 @@ instance (adm : Finset (Bool × Bool)) (φ ψ : Formula (Fin 2) Unit) :
 
 /-- The scale `⟨and, or⟩` (p. 59): the stronger alternative of a disjunction is the conjunction. -/
 def andOr : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)
-  | .or a b => [a ⋏ b]
+  | .bin .disj a b => [a ⋏ b]
   | _ => []
 
 /-- The scales `⟨and, or⟩` and `⟨xor, or⟩` of a language that also has an exclusive disjunction
 (p. 138). -/
 def andXorOr : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)
-  | .or a b => [a ⋏ b, (a ⋎ b) ⋏ ∼(a ⋏ b)]
+  | .bin .disj a b => [a ⋏ b, (a ⋎ b) ⋏ ∼(a ⋏ b)]
   | _ => []
 
 /-- The scale `⟨all, some⟩` (52) on the atoms *some of the students were there* (`0`) and *all of
@@ -320,9 +320,9 @@ def allSome : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)
   | _ => []
 
 /-- *John did it*, or *some of the students were there*. -/
-local notation "𝐚" => (Formula.atom 0 : Formula (Fin 2) Unit)
+local notation "𝐚" => (.atom 0 : Formula (Fin 2) Unit)
 /-- *Mary did it*, or *all of the students were there*. -/
-local notation "𝐛" => (Formula.atom 1 : Formula (Fin 2) Unit)
+local notation "𝐛" => (.atom 1 : Formula (Fin 2) Unit)
 
 /-- The valuations on which all of the students being there entails some being there. -/
 def allToSome : Finset (Bool × Bool) := Finset.univ.filter fun v ↦ v.2 = true → v.1 = true
