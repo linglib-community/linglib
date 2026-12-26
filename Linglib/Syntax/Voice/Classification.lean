@@ -12,7 +12,7 @@ public import Linglib.Syntax.Voice.Alternation
 # The classification of voices
 
 A voice relates two diatheses, and so an initial and a derived construction. It realizes a type
-of voice alternation when its two constructions do, and the voices named for a type realize it.
+of voice alternation when its two coding frames do, and the voices named for a type realize it.
 
 ## Main definitions
 
@@ -68,49 +68,20 @@ def pivotRole : Option TermRole := v.pivot.bind fun t ↦ (v.derived.status t).r
 
 /-! ### Classification -/
 
-/-- Some participant becomes a core term. -/
-abbrev Nucleativizes : Prop := v.initial.codingFrame.Nucleativizes v.derived.codingFrame
-
-/-- Some initial core term ceases to be one. -/
-abbrev Denucleativizes : Prop := v.initial.codingFrame.Denucleativizes v.derived.codingFrame
-
-/-- Two initial core terms are cumulated. -/
-abbrev Cumulates : Prop := v.initial.codingFrame.Cumulates v.derived.codingFrame
-
 /-- A voice is valency-increasing when it nucleativizes without denucleativizing. -/
 abbrev IsValencyIncreasing : Prop :=
   v.initial.codingFrame.IsValencyIncreasing v.derived.codingFrame
 
-/-- A voice is valency-decreasing when it denucleativizes without nucleativizing. -/
-abbrev IsValencyDecreasing : Prop :=
-  v.initial.codingFrame.IsValencyDecreasing v.derived.codingFrame
-
-/-- A voice is symmetrical when it neither nucleativizes nor denucleativizes and keeps the
-transitivity of the construction. -/
-abbrev IsSymmetrical : Prop := v.initial.codingFrame.IsSymmetrical v.derived.codingFrame
-
 /-- A voice is a passivization when its two constructions are. -/
 abbrev IsPassivization : Prop := v.initial.codingFrame.IsPassivization v.derived.codingFrame
-
-/-- A voice is an I-passivization when its two constructions are. -/
-abbrev IsImpersonalPassivization : Prop :=
-  v.initial.codingFrame.IsImpersonalPassivization v.derived.codingFrame
 
 /-- A voice is an antipassivization when its two constructions are. -/
 abbrev IsAntipassivization : Prop :=
   v.initial.codingFrame.IsAntipassivization v.derived.codingFrame
 
-/-- A voice is an S-denucleativization when its two constructions are. -/
-abbrev IsSDenucleativization : Prop :=
-  v.initial.codingFrame.IsSDenucleativization v.derived.codingFrame
-
 /-- A voice is a decausativization when its two constructions are. -/
 abbrev IsDecausativization : Prop :=
   v.initial.codingFrame.IsDecausativization v.derived.codingFrame
-
-/-- A voice is a reflexivization or reciprocalization when its two constructions cumulate two
-roles in one S. -/
-abbrev IsCumulation : Prop := v.initial.codingFrame.IsCumulation v.derived.codingFrame
 
 /-- A voice is an A/S-nucleativization when its two constructions are, of some participant. -/
 abbrev IsASNucleativization : Prop :=
@@ -133,8 +104,8 @@ instance : Decidable v.SelectsOblique := inferInstanceAs (Decidable (_ = _))
 
 variable {v}
 
-theorem isSymmetrical_refl (fr : ArgumentFrame) : (refl fr).IsSymmetrical := by
-  show CodingFrame.IsSymmetrical _ _
+theorem isSymmetrical_refl (fr : ArgumentFrame) :
+    (refl fr).initial.codingFrame.IsSymmetrical (refl fr).derived.codingFrame := by
   rw [derived_refl]
   exact CodingFrame.isSymmetrical_self _
 
@@ -142,9 +113,13 @@ theorem isSymmetrical_refl (fr : ArgumentFrame) : (refl fr).IsSymmetrical := by
 
 theorem causative_isValencyIncreasing : causative.IsValencyIncreasing := by decide
 
-theorem anticausative_isValencyDecreasing : anticausative.IsValencyDecreasing := by decide
+theorem anticausative_isValencyDecreasing :
+    anticausative.initial.codingFrame.IsValencyDecreasing anticausative.derived.codingFrame := by
+  decide
 
-theorem passive_isValencyDecreasing : passive.IsValencyDecreasing := by decide
+theorem passive_isValencyDecreasing :
+    passive.initial.codingFrame.IsValencyDecreasing passive.derived.codingFrame := by
+  decide
 
 /-- The passive maintains the initial A in participant structure; the anticausative
 suppresses it ([creissels-2024] §8.3.2.1). -/
@@ -152,25 +127,33 @@ theorem passive_anticausative_fate :
     passive.fateOfRole .A = .denucleativized ∧ anticausative.fateOfRole .A = .suppressed := by
   decide
 
-theorem antipassive_isValencyDecreasing : antipassive.IsValencyDecreasing := by decide
+theorem antipassive_isValencyDecreasing :
+    antipassive.initial.codingFrame.IsValencyDecreasing antipassive.derived.codingFrame := by
+  decide
 
 theorem passive_isPassivization : passive.IsPassivization := by decide
 
 theorem impersonalPassive_isImpersonalPassivization :
-    impersonalPassive.IsImpersonalPassivization := by
+    impersonalPassive.initial.codingFrame.IsImpersonalPassivization
+      impersonalPassive.derived.codingFrame := by
   decide
 
 theorem impersonalPassive_intransitive_isSDenucleativization :
-    (impersonalPassive .intransitive).IsSDenucleativization := by
+    (impersonalPassive .intransitive).initial.codingFrame.IsSDenucleativization
+      (impersonalPassive .intransitive).derived.codingFrame := by
   decide
 
 theorem anticausative_isDecausativization : anticausative.IsDecausativization := by decide
 
 theorem causative_isASNucleativization : causative.IsASNucleativization := by decide
 
-theorem reflexive_isCumulation : reflexive.IsCumulation := by decide
+theorem reflexive_isCumulation :
+    reflexive.initial.codingFrame.IsCumulation reflexive.derived.codingFrame := by
+  decide
 
-theorem reciprocal_isCumulation : reciprocal.IsCumulation := by decide
+theorem reciprocal_isCumulation :
+    reciprocal.initial.codingFrame.IsCumulation reciprocal.derived.codingFrame := by
+  decide
 
 theorem applicative_isPApplicativization : applicative.IsPApplicativization := by decide
 
@@ -189,21 +172,31 @@ theorem antipassive_isAntipassivization :
     antipassive.IsAntipassivization ∧ (antipassive .implicit).IsAntipassivization ∧
       (antipassive .incorporated).IsAntipassivization ∧
       ¬ (antipassive (.implicit {.reflexive})).IsAntipassivization ∧
-      (antipassive (.implicit {.reflexive})).IsCumulation := by
+      (antipassive (.implicit {.reflexive})).initial.codingFrame.IsCumulation
+        (antipassive (.implicit {.reflexive})).derived.codingFrame := by
   decide
 
-theorem reflexive_cumulates : reflexive.Cumulates := by decide
+theorem reflexive_cumulates :
+    reflexive.initial.codingFrame.Cumulates reflexive.derived.codingFrame := by
+  decide
 
-theorem reciprocal_cumulates : reciprocal.Cumulates := by decide
+theorem reciprocal_cumulates :
+    reciprocal.initial.codingFrame.Cumulates reciprocal.derived.codingFrame := by
+  decide
 
-theorem reflexive_not_isSymmetrical : ¬ reflexive.IsSymmetrical := by decide
+theorem reflexive_not_isSymmetrical :
+    ¬ reflexive.initial.codingFrame.IsSymmetrical reflexive.derived.codingFrame := by
+  decide
 
 theorem applicative_isValencyIncreasing : applicative.IsValencyIncreasing := by decide
 
-theorem patientVoice_isSymmetrical : patientVoice.IsSymmetrical := isSymmetrical_refl _
+theorem patientVoice_isSymmetrical :
+    patientVoice.initial.codingFrame.IsSymmetrical patientVoice.derived.codingFrame :=
+  isSymmetrical_refl .np
 
 theorem obliqueVoice_isSymmetrical (r : Case.Kind) :
-    (obliqueVoice r).IsSymmetrical := isSymmetrical_refl _
+    (obliqueVoice r).initial.codingFrame.IsSymmetrical (obliqueVoice r).derived.codingFrame :=
+  isSymmetrical_refl ⟨some .nominal, [.nominal, .adpositional {r}]⟩
 
 theorem obliqueVoice_selectsOblique (r : Case.Kind) :
     (obliqueVoice r).SelectsOblique := by cases r <;> decide

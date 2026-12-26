@@ -171,9 +171,6 @@ an oblique marking a case of type `r` unchanged and makes the oblique the pivot
 def obliqueVoice (r : Case.Kind) : Voice :=
   { refl ⟨some .nominal, [.nominal, .adpositional {r}]⟩ with pivot := some (complement 1) }
 
-/-- The locative voice is the oblique voice of a spatial oblique. -/
-abbrev locativeVoice : Voice := obliqueVoice .spatial
-
 /-! ### Alternating verbs -/
 
 section Extends

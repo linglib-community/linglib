@@ -13,10 +13,10 @@ public import Mathlib.Order.UpperLower.Closure
 
 A relation between the nodes of a dominance order induces one between the nodes they dominate,
 its dominance image, relating `a` to `b` when a node dominating `a` is related to a node
-dominating `b`: the upper closure of the relation in the product order. Kayne's linear
+dominating `b`: the `upperClosure` of the relation in the product order. Kayne's linear
 correspondence reads the dominance image of asymmetric c-command as precedence among terminals,
 and on a tree two sisters that relate both ways
-[stay unordered](##PhraseStructure.not_mem_dominanceImage_sdiff_inv_of_covBy).
+[stay unordered](##PhraseStructure.mk_notMem_upperClosure_sdiff_inv_of_covBy).
 
 ## References
 
@@ -36,11 +36,9 @@ section DominanceImage
 
 variable [Preorder α] {A : SetRel α α} {a b : α}
 
-/-- The dominance image of a relation, relating the nodes dominated by related nodes. -/
-abbrev dominanceImage (A : SetRel α α) : SetRel α α := upperClosure A
-
-theorem mem_dominanceImage : a ~[dominanceImage A] b ↔ ∃ x ≤ a, ∃ y ≤ b, x ~[A] y := by
-  simp only [SetLike.mem_coe, mem_upperClosure, Prod.exists, Prod.mk_le_mk]
+/-- The dominance image of a relation relates the nodes dominated by related nodes. -/
+theorem mk_mem_upperClosure : (a, b) ∈ upperClosure A ↔ ∃ x ≤ a, ∃ y ≤ b, x ~[A] y := by
+  simp only [mem_upperClosure, Prod.exists, Prod.mk_le_mk]
   exact ⟨fun ⟨x, y, h, hx, hy⟩ ↦ ⟨x, hx, y, hy, h⟩, fun ⟨x, hx, y, hy, h⟩ ↦ ⟨x, y, h, hx, hy⟩⟩
 
 end DominanceImage
@@ -51,10 +49,10 @@ variable [PartialOrder α] [IsForestOrder α] {R : SetRel α α} {a b m : α}
 
 /-- Two daughters of one node are not related by the dominance image of the asymmetric part of a
 relation between disconnected nodes that relates them both ways. -/
-theorem not_mem_dominanceImage_sdiff_inv_of_covBy
+theorem mk_notMem_upperClosure_sdiff_inv_of_covBy
     (hR : ∀ ⦃x y⦄, x ~[R] y → IncompRel (· ≤ ·) x y) (hab : a ~[R] b → b ~[R] a)
-    (ha : m ⋖ a) (hb : m ⋖ b) : ¬ a ~[dominanceImage (R \ R.inv)] b := by
-  rw [mem_dominanceImage]
+    (ha : m ⋖ a) (hb : m ⋖ b) : (a, b) ∉ upperClosure (R \ R.inv) := by
+  rw [mk_mem_upperClosure]
   rintro ⟨x, hxa, y, hyb, hxy, hyx⟩
   obtain ⟨hn₁, hn₂⟩ := hR hxy
   rcases hxa.eq_or_lt with rfl | hx <;> rcases hyb.eq_or_lt with rfl | hy
