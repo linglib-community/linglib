@@ -209,7 +209,7 @@ section Speaker
 
 open MeasureTheory ProbabilityTheory
 
-variable [MeasurableSpace U] [Countable U] [MeasurableSpace W]
+variable [MeasurableSpace U] [MeasurableSingletonClass U] [Countable U] [MeasurableSpace W]
   {S : List U → Kernel W (Option U)} {r : W} {c : List U}
 
 open Classical in
@@ -237,8 +237,7 @@ theorem next_incrementalSpeaker_of_ne_zero [IsZeroOrProbabilityMeasure (S c r)] 
   next_incrementalSpeaker
 
 /-- The incremental speaker chooses each word as the word-level speaker does. -/
-theorem next_incrementalSpeaker_apply_some [MeasurableSingletonClass U]
-    [IsZeroOrProbabilityMeasure (S c r)] (a : U) :
+theorem next_incrementalSpeaker_apply_some [IsZeroOrProbabilityMeasure (S c r)] (a : U) :
     (incrementalSpeaker S r).next c {some a} = S c r {some a} := by
   rcases eq_or_ne (S c r) 0 with h | h
   · classical

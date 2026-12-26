@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Probability.ConditionalProbability
+public import Linglib.Core.Probability.Kernel.Basic
 public import Linglib.Processing.LanguageModel.Autoregressive
 
 /-!
@@ -59,7 +60,7 @@ open scoped ENNReal
 
 namespace MeasureTheory.Measure
 
-variable {α : Type*} (μ : Measure (List α))
+variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α] (μ : Measure (List α))
 
 /-- The residual of a measure on strings by `c` is the law of what follows `c` among the strings
 beginning with `c`. It gives `w` the probability `μ {c ++ w} / μ c.cylinder`. -/
@@ -77,7 +78,7 @@ instance (c : List α) : IsZeroOrProbabilityMeasure (μ.residual c) := by
 theorem residual_apply (c : List α) (s : Set (List α)) :
     μ.residual c s = μ[(c ++ ·) '' s | c.cylinder] := by
   rw [residual_eq_smul, smul_apply, (List.measurableEmbedding_append_left c).comap_apply,
-    smul_eq_mul, cond_apply .of_discrete,
+    smul_eq_mul, cond_apply c.measurableSet_cylinder,
     Set.inter_eq_right.2 (List.range_append_left c ▸ Set.image_subset_range _ s)]
 
 theorem residual_singleton (c w : List α) : μ.residual c {w} = μ[{c ++ w} | c.cylinder] := by
@@ -116,16 +117,17 @@ namespace AutoregressiveSequenceModel
 
 section ofMeasure
 
-variable {α : Type*} [MeasurableSpace α] (μ : Measure (List α))
+variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α] [Countable α]
+  (μ : Measure (List α))
 
 open Classical in
 /-- The model of a measure on strings: after a prefix of positive finite measure, the law of the
 first symbol of its residual, and the end of the string after any other prefix. -/
 noncomputable def ofMeasure : AutoregressiveSequenceModel α where
-  next := ⟨fun x ↦ if μ.residual x = 0 then .dirac none
-    else (μ.residual x).map List.head?, .of_discrete⟩
+  next := .ofFunOfCountable fun x ↦ if μ.residual x = 0 then .dirac none
+    else (μ.residual x).map List.head?
   isMarkovKernel_next := ⟨fun x ↦ by
-    change IsProbabilityMeasure (if _ then _ else _)
+    rw [Kernel.ofFunOfCountable_apply]
     split_ifs with h
     · infer_instance
     · have := (eq_zero_or_isProbabilityMeasure (μ.residual x)).resolve_left h
@@ -150,8 +152,6 @@ theorem ofMeasure_residual [IsFiniteMeasure μ] (c : List α) :
     ofMeasure (μ.residual c) = (ofMeasure μ).after c :=
   AutoregressiveSequenceModel.ext <| Kernel.ext fun u ↦ by
     rw [next_after, next_ofMeasure, next_ofMeasure, ← Measure.residual_append]
-
-variable [MeasurableSingletonClass α]
 
 theorem next_ofMeasure_apply_some (x : List α) (a : α) :
     (ofMeasure μ).next x {some a} = μ[(x ++ [a]).cylinder | x.cylinder] := by
@@ -200,8 +200,6 @@ theorem condPrefixProb_ofMeasure {c : List α} (hc : μ c.cylinder ≠ 0) (x : L
   have := Measure.isProbabilityMeasure_residual hc
   rw [← prefixProb_after, ← ofMeasure_residual, prefixProb_ofMeasure,
     Measure.residual_cylinder]
-
-variable [Countable α]
 
 /-- A model whose conditionals are the next-symbol laws of a string measure at every
 positive-probability prefix has that measure as its string law ([du-etal-2023], footnote 4). -/

@@ -21,11 +21,11 @@ the mass of a set unchanged exactly when the flow out of the set balances the fl
 
 A state `b` is accessible from a state `a` when steps of positive probability lead from `a` to
 `b`: accessibility is the reflexive and transitive closure of the relation `κ a {b} ≠ 0`. On a
-finite state space with measurable singletons it holds exactly when the chain started at `a` is
+countable state space with measurable singletons it holds exactly when the chain started at `a` is
 at `b` with positive probability after some number of steps, and an invariant measure that
 charges a state charges every state accessible from it.
 
-On such a space every Markov kernel has an invariant probability measure. It has exactly one
+On a finite such space every Markov kernel has an invariant probability measure. It has exactly one
 when some state is accessible from every state, and conversely. That measure charges every state
 exactly when the kernel is irreducible with respect to the counting measure, which is to say that
 every state is accessible from every state.
@@ -42,7 +42,9 @@ can follow itself and is reached from every state.
   measure of `κ` maps along `f` to an invariant measure of `η`.
 * `ProbabilityTheory.Kernel.comp_apply_eq_iff_setLIntegral_compl`: `(κ ∘ₘ μ) s = μ s` exactly
   when `∫⁻ a in s, κ a sᶜ ∂μ = ∫⁻ a in sᶜ, κ a s ∂μ`.
-* `ProbabilityTheory.Kernel.accessible_iff_exists_pow`: on a finite type, `b` is accessible from
+* `ProbabilityTheory.Kernel.pow_apply_map`: if `η (f a) = (κ a).map f` for all `a`, the powers of
+  `η` and `κ` are related in the same way.
+* `ProbabilityTheory.Kernel.accessible_iff_exists_pow`: on a countable type, `b` is accessible from
   `a` exactly when `(κ ^ n) a {b} ≠ 0` for some `n`.
 * `ProbabilityTheory.Kernel.isIrreducible_count_iff`: irreducibility with respect to the counting
   measure is accessibility of every state from every state.
@@ -100,6 +102,18 @@ theorem Invariant.map {η : Kernel β β} {f : α → β} (hf : Measurable f)
   rw [Invariant, Measure.bind_map hf.aemeasurable η.measurable.aemeasurable]
   simp_rw [h]
   rw [← Measure.map_bind κ.measurable.aemeasurable hf.aemeasurable, hμ.def]
+
+/-- A map that intertwines two kernels intertwines their powers. -/
+theorem pow_apply_map {η : Kernel β β} {f : α → β} (hf : Measurable f)
+    (h : ∀ a, η (f a) = (κ a).map f) (n : ℕ) (a : α) : (η ^ n) (f a) = ((κ ^ n) a).map f := by
+  induction n with
+  | zero => simp [one_def, id_apply, Measure.map_dirac' hf]
+  | succ n ih =>
+    refine Measure.ext fun s hs ↦ ?_
+    rw [Measure.map_apply hf hs, pow_succ_apply_eq_lintegral _ _ _ hs,
+      pow_succ_apply_eq_lintegral _ _ _ (hf hs), ih,
+      MeasureTheory.lintegral_map (η.measurable_coe hs) hf]
+    simp_rw [h, Measure.map_apply hf hs]
 
 theorem Invariant.pow (hμ : κ.Invariant μ) : ∀ n, (κ ^ n).Invariant μ
   | 0 => by rw [pow_zero, one_def]; exact Measure.id_comp
@@ -159,21 +173,10 @@ theorem Invariant.measure_singleton_ne_zero_of_accessible [MeasurableSingletonCl
     rw [← hμ.def]
     exact Measure.comp_apply_singleton_ne_zero _ _ ih hstep
 
-section Finite
-
-variable [Fintype α] [MeasurableSingletonClass α]
-
-/-- On a finite type, invariance is the system of equations `∑ a, μ {a} κ a {b} = μ {b}`. -/
-theorem invariant_iff_forall_real_singleton [IsMarkovKernel κ] [IsFiniteMeasure μ] :
-    κ.Invariant μ ↔ ∀ b, ∑ a, μ.real {a} * (κ a).real {b} = μ.real {b} := by
-  refine ⟨fun h b ↦ ?_, fun h ↦ Measure.ext_of_singleton fun b ↦ ?_⟩
-  · rw [← Measure.comp_real_singleton, h.def]
-  · rw [← measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _),
-      Measure.comp_real_singleton, h b]
-
-/-- On a finite type, a state is accessible from another when some power of the kernel moves the
+/-- On a countable type, a state is accessible from another when some power of the kernel moves the
 second to the first with positive probability. -/
-theorem accessible_iff_exists_pow {a b : α} : κ.Accessible a b ↔ ∃ n, (κ ^ n) a {b} ≠ 0 := by
+theorem accessible_iff_exists_pow [Countable α] [MeasurableSingletonClass α] {a b : α} :
+    κ.Accessible a b ↔ ∃ n, (κ ^ n) a {b} ≠ 0 := by
   refine ⟨fun h ↦ ?_, ?_⟩
   · induction h with
     | refl => exact ⟨0, by simp [one_def, id_apply]⟩
@@ -186,9 +189,22 @@ theorem accessible_iff_exists_pow {a b : α} : κ.Accessible a b ↔ ∃ n, (κ 
       · exact .refl
       · exact absurd (by simp [hab]) hn
     | succ n ih =>
-      rw [pow_succ', mul_def, comp_apply, Measure.comp_apply_singleton] at hn
-      obtain ⟨c, -, hc⟩ := exists_ne_zero_of_sum_ne_zero hn
-      exact (ih (b := c) (left_ne_zero_of_mul hc)).tail (right_ne_zero_of_mul hc)
+      rw [pow_succ_apply_eq_lintegral _ _ _ (measurableSet_singleton b), lintegral_countable',
+        ne_eq, tsum_eq_zero_iff, not_forall] at hn
+      obtain ⟨c, hc⟩ := hn
+      exact (ih (b := c) (right_ne_zero_of_mul hc)).tail (left_ne_zero_of_mul hc)
+
+section Finite
+
+variable [Fintype α] [MeasurableSingletonClass α]
+
+/-- On a finite type, invariance is the system of equations `∑ a, μ {a} κ a {b} = μ {b}`. -/
+theorem invariant_iff_forall_real_singleton [IsMarkovKernel κ] [IsFiniteMeasure μ] :
+    κ.Invariant μ ↔ ∀ b, ∑ a, μ.real {a} * (κ a).real {b} = μ.real {b} := by
+  refine ⟨fun h b ↦ ?_, fun h ↦ Measure.ext_of_singleton fun b ↦ ?_⟩
+  · rw [← Measure.comp_real_singleton, h.def]
+  · rw [← measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _),
+      Measure.comp_real_singleton, h b]
 
 /-- On a finite type, `κ` is irreducible with respect to the counting measure when every state is
 accessible from every state. -/
@@ -196,7 +212,7 @@ theorem isIrreducible_count_iff : IsIrreducible Measure.count κ ↔ ∀ a b, κ
   refine ⟨fun h a b ↦ ?_, fun h ↦ ⟨fun A hA hφA a ↦ ?_⟩⟩
   · obtain ⟨n, hn⟩ := h.irreducible (measurableSet_singleton b) (by simp) a
     exact accessible_iff_exists_pow.2 ⟨n, hn.ne'⟩
-  · obtain ⟨b, hb⟩ : A.Nonempty := Set.nonempty_iff_ne_empty.2 fun h ↦ by simp [h] at hφA
+  · obtain ⟨b, hb⟩ : A.Nonempty := Set.ne_empty_iff_nonempty.1 fun h ↦ by simp [h] at hφA
     obtain ⟨n, hn⟩ := accessible_iff_exists_pow.1 (h a b)
     exact ⟨n, (pos_iff_ne_zero.2 hn).trans_le (measure_mono (Set.singleton_subset_iff.2 hb))⟩
 

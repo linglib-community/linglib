@@ -177,6 +177,7 @@ def viableNext [Fintype U] (c : List U) : Finset (Option U) :=
   Finset.univ.filter fun o ↦ g.viableExts c o ≠ 0
 
 variable [Fintype W] [MeasurableSpace W] [DiscreteMeasurableSpace W]
+variable [MeasurableSpace U] [DiscreteMeasurableSpace U]
 
 /-! ### The global model (§2.1) -/
 
@@ -185,9 +186,6 @@ abbrev Complete : Type _ := {u : List U // u ∈ g.utterances}
 
 instance : Fintype g.Complete :=
   Fintype.subtype g.utterances.toFinset fun _ ↦ List.mem_toFinset
-
-instance : DiscreteMeasurableSpace g.Complete :=
-  ⟨fun s ↦ ⟨Subtype.val '' s, trivial, Set.preimage_image_eq _ Subtype.val_injective⟩⟩
 
 /-- The global literal listener (eq. 1) is uniform on the referents the utterance is true of. -/
 noncomputable def globalL0 : Kernel g.Complete W :=
@@ -212,7 +210,7 @@ theorem isWeaklyInformative_of_mem {u : g.Complete} (h : r ∈ g.sem u.val) :
 /-- An utterance costs the sum of the costs of its words and of the end symbol (§3.1). -/
 def uttCost (cost : Option U → ℝ) (u : List U) : ℝ := ((stopped u).map cost).sum
 
-omit [DecidableEq U] in
+omit [DecidableEq U] [MeasurableSpace U] [DiscreteMeasurableSpace U] in
 @[simp] theorem uttCost_wordCost (c : ℝ) (u : List U) : uttCost (wordCost c) u = u.length * c := by
   induction u with
   | nil => simp [uttCost, stopped]
@@ -257,7 +255,7 @@ theorem map_globalS1_apply_singleton {cost : Option U → ℝ} {x : List U} (hx 
 
 /-! ### The word-level pipeline (eqs. 4–6) -/
 
-variable [Fintype U] [MeasurableSpace U] [DiscreteMeasurableSpace U]
+variable [Fintype U]
 
 /-- The incremental literal listener at the context `c` (eq. 4) reweights the uniform prior by
 `⟦c + o⟧`. -/
@@ -384,7 +382,7 @@ theorem exists_prefix_of_s1_ne_zero {a : U} (h : g.s1 cost c r {some a} ≠ 0) :
 theorem isTight_incS1 (cost : Option U → ℝ) (r : W) : (g.incS1 cost r).IsTight := by
   refine (g.incS1 cost r).isTight_of_survival_eq_zero
     (n := (g.utterances.map List.length).sum + 1)
-    (tsum_eq_zero_iff.2 fun ⟨x, hx⟩ ↦ not_not.1 fun h ↦ ?_)
+    ((survival_eq_tsum _ _).trans (tsum_eq_zero_iff.2 fun ⟨x, hx⟩ ↦ not_not.1 fun h ↦ ?_))
   obtain h' | ⟨u, hu, hp⟩ := (g.incS1 cost r).induction_of_condPrefixProb_ne_zero
     (P := fun c ↦ c = [] ∨ ∃ u ∈ g.utterances, c <+: u)
     (fun c a _ ha ↦ .inr (g.exists_prefix_of_s1_ne_zero (by rwa [next_incS1] at ha))) (.inl rfl) h

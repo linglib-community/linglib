@@ -53,13 +53,14 @@ theorem consistent_anti {ws ws' : List W} (h : ws <+: ws') :
     consistent str ws' ⊆ consistent str ws :=
   fun _ ht ↦ h.trans ht
 
-variable [MeasurableSpace T] [DiscreteMeasurableSpace T] (P : Measure T)
+variable [MeasurableSpace T] [DiscreteMeasurableSpace T] (P : Measure T) [MeasurableSpace W]
+  [MeasurableSingletonClass W]
 
 theorem map_apply_cylinder (ws : List W) :
     P.map str ws.cylinder = P (consistent str ws) :=
-  Measure.map_apply .of_discrete .of_discrete
+  Measure.map_apply .of_discrete ws.measurableSet_cylinder
 
-variable [MeasurableSpace W] [MeasurableSingletonClass W]
+variable [Countable W]
 
 /-- After a prefix of positive probability, the autoregressive model of a process continues with
 `xs` with the ratio of the masses of the structures consistent with the extended prefix and with

@@ -151,8 +151,9 @@ section cost
 
 open Levy2008 AutoregressiveSequenceModel
 
-variable {T : Type*} [MeasurableSpace T] [MeasurableSpace W] (P : Measure T) (str : T → List W)
-  (z : Option W → Option W → ℝ) (ws : List W) (w : W)
+variable {T : Type*} [MeasurableSpace T] [MeasurableSpace W] [MeasurableSingletonClass W]
+  [Countable W] (P : Measure T) (str : T → List W) (z : Option W → Option W → ℝ) (ws : List W)
+  (w : W)
 
 /-- The similarity-adjusted posterior (17d): the posterior after `ws`, weighted by the similarity
 of the target to the symbol each structure yields next, over the expected similarity (17a). -/
@@ -167,8 +168,7 @@ noncomputable def simAdjCost : ℝ :=
 
 variable [DiscreteMeasurableSpace T] [IsProbabilityMeasure P]
 
-theorem simAdjPosterior_indicatorScore [MeasurableSingletonClass W]
-    (h : P (consistent str (ws ++ [w])) ≠ 0) :
+theorem simAdjPosterior_indicatorScore (h : P (consistent str (ws ++ [w])) ≠ 0) :
     simAdjPosterior P str indicatorScore ws w = posterior P str (ws ++ [w]) := by
   have hws : P (consistent str ws) ≠ 0 :=
     fun h0 ↦ h (measure_mono_null (consistent_anti str (List.prefix_append ws [w])) h0)
@@ -231,8 +231,7 @@ theorem simAdjCost_eq_simAdjSurprisal (h : P (consistent str (ws ++ [w])) ≠ 0)
   rw [simAdjCost, integral_congr_ae hae, integral_const, probReal_univ, one_smul]
   rfl
 
-theorem simAdjCost_indicatorScore [MeasurableSingletonClass W]
-    (h : P (consistent str (ws ++ [w])) ≠ 0) :
+theorem simAdjCost_indicatorScore (h : P (consistent str (ws ++ [w])) ≠ 0) :
     simAdjCost P str indicatorScore ws w =
       (klDiv (posterior P str (ws ++ [w])) (posterior P str ws)).toReal := by
   rw [simAdjCost_eq_simAdjSurprisal P str _ ws w h (by simp [indicatorScore])
