@@ -2,8 +2,12 @@ module
 
 public import Linglib.Data.Examples.Bresnan1982
 public import Linglib.Languages.English.Verbs.Inventory
+public import Linglib.Syntax.Command.RoseTree
 public import Linglib.Syntax.FeatureStructure
+public import Linglib.Syntax.Tree.Basic
+public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Voice.Apply
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Bresnan (1982): Control and complementation
@@ -26,7 +30,8 @@ subject controls has no passive, which is Visser's generalization. Omitting the 
 object to nothing, so a verb whose object controls cannot drop it, which is Bach's generalization.
 
 A closed complement, a finite clause or the infinitive of *signal*, has a subject of its own and
-no control equation, so neither rule is restricted.
+no control equation, so neither rule is restricted. If it is understood, its antecedent must
+f-command it, a relation defined on the functional structure as c-command is on the tree.
 
 ## Implementation notes
 
@@ -39,6 +44,8 @@ no control equation, so neither rule is restricted.
   control of a closed complement's subject. The entries of the English language file do not say
   which they have, so the rule for the unmarked controller is checked on all of them. The entries
   of the source's examples have control equations only.
+* The condition on anaphoric control is not stated for all sentences. The structures of the two that
+  separate f-command from c-command are given, and the relations are computed on them.
 * The control of adjuncts, which phrase structure induces, is not formalized.
 
 ## References
@@ -53,6 +60,7 @@ namespace Bresnan1982
 open ArgumentFrame (Slot Position)
 open English.Verbs (verbs promise toInfinitive)
 open FeatureStructure (PathAtom)
+open PhraseStructure
 
 variable {n : ℕ} {d : Diathesis n} {t : Slot}
 
@@ -156,6 +164,114 @@ example : (∃ d ∈ English.Verbs.persuade.valency.diatheses, equations d ≠ [
       ∀ e ∈ equations d, e.Holds persuadeTomToLeave 0) ∧
     ¬ ∃ d ∈ promise.valency.diatheses, equations d ≠ [] ∧
       ∀ e ∈ equations d, e.Holds persuadeTomToLeave 0 := by
+  decide +kernel
+
+/-! ### Anaphoric control and f-command
+
+The understood subject of a closed complement or a gerund takes its antecedent under a universal
+condition, that the antecedent f-command it. In *Contradicting himself will discredit Mr. Jones*
+the object of *discredit* can be the antecedent of the subject of *contradicting*, and in
+*Contradicting himself will demonstrate that Mr. Jones is a liar* the subject of *is* cannot. The
+subject of *will* is also the subject of its complement, so the object of *discredit* is contained
+only in nodes that contain that subject. In neither tree does *Mr. Jones* c-command it. -/
+
+/-- `a` f-commands `b` when it does not contain `b` and every node that contains `a` contains
+`b`. -/
+def FCommands {α : Type*} [Preorder α] (a b : α) : Prop := ¬ a < b ∧ ∀ x < a, x < b
+
+instance {α : Type*} [Preorder α] [Fintype α] [DecidableLT α] (a b : α) :
+    Decidable (FCommands a b) := inferInstanceAs (Decidable (_ ∧ _))
+
+/-- F-command is command under all the nodes of the containment order, as c-command is command
+under the branching nodes of a tree. -/
+theorem fCommands_iff_commands {α : Type*} [Preorder α] {a b : α}
+    (h : ¬ AntisymmRel (· ≤ ·) a b) : FCommands a b ↔ Commands Set.univ a b := by
+  rw [commands_iff]
+  constructor
+  · rintro ⟨h₁, h₂⟩
+    have hab : ¬ a ≤ b := fun hab ↦ h₁ (hab.lt_of_not_ge fun hba ↦ h ⟨hab, hba⟩)
+    exact ⟨fun x _ hx ↦ (h₂ x hx).le, hab, fun hba ↦ (h₂ b (hba.lt_of_not_ge hab)).false⟩
+  · rintro ⟨h₁, h₂, h₃⟩
+    exact ⟨fun hl ↦ h₂ hl.le,
+      fun x hx ↦ (h₁ trivial hx).lt_of_not_ge fun hbx ↦ h₃ (hbx.trans hx.le)⟩
+
+/-- The functional structure of *Contradicting himself will discredit Mr. Jones*: the clause, its
+subject *contradicting himself*, that subject's own subject and object, the complement of *will*,
+and *Mr. Jones*. -/
+def willDiscredit : FStructure (Fin 6) where
+  step
+    | 0, .external => some 1
+    | 0, .complement 0 => some 4
+    | 1, .external => some 2
+    | 1, .complement 0 => some 3
+    | 4, .external => some 1
+    | 4, .complement 0 => some 5
+    | _, _ => none
+  out _ := ()
+
+/-- The functional structure of *Contradicting himself will demonstrate that Mr. Jones is a liar*:
+the first five nodes as before, then the complement of *demonstrate*, *Mr. Jones* and *a liar*. -/
+def willDemonstrate : FStructure (Fin 8) where
+  step
+    | 0, .external => some 1
+    | 0, .complement 0 => some 4
+    | 1, .external => some 2
+    | 1, .complement 0 => some 3
+    | 4, .external => some 1
+    | 4, .complement 0 => some 5
+    | 5, .external => some 6
+    | 5, .complement 0 => some 7
+    | 7, .external => some 6
+    | _, _ => none
+  out _ := ()
+
+/-- The successors in a structure whose nodes have at most a subject and one complement. -/
+abbrev decidableSucc {n : ℕ} (M : FStructure (Fin n))
+    (h : ∀ q i, M.step q (.complement (i + 1)) = none) : DecidableRel M.Succ := fun q q' ↦
+  decidable_of_iff (M.step q .external = some q' ∨ M.step q (.complement 0) = some q') <| by
+    refine ⟨fun h ↦ h.elim (⟨_, ·⟩) (⟨_, ·⟩), ?_⟩
+    rintro ⟨_ | _ | i, hs⟩
+    · exact .inl hs
+    · exact .inr hs
+    · simp [h] at hs
+
+instance : DecidableRel willDiscredit.Succ :=
+  decidableSucc _ fun q i ↦ by fin_cases q <;> rfl
+
+instance : DecidableRel willDemonstrate.Succ :=
+  decidableSucc _ fun q i ↦ by fin_cases q <;> rfl
+
+/-- The constituent structure of *Contradicting himself will discredit Mr. Jones*. -/
+def discreditTree : Tree Cat String :=
+  ltree% [S [N [V [V ⟨"contradicting"⟩] [N ⟨"himself"⟩]]]
+    [V [Aux ⟨"will"⟩] [V [V ⟨"discredit"⟩] [N ⟨"Mr. Jones"⟩]]]]
+
+/-- The constituent structure of *Contradicting himself will demonstrate that Mr. Jones is a
+liar*. -/
+def demonstrateTree : Tree Cat String :=
+  ltree% [S [N [V [V ⟨"contradicting"⟩] [N ⟨"himself"⟩]]]
+    [V [Aux ⟨"will"⟩] [V [V ⟨"demonstrate"⟩]
+      [S [C ⟨"that"⟩] [S [N ⟨"Mr. Jones"⟩] [V [V ⟨"is"⟩] [N ⟨"a liar"⟩]]]]]]]
+
+/-- *Mr. Jones* f-commands the subject of *contradicting* as the object of *discredit* and not as
+the subject of *is*. -/
+theorem fCommands_mrJones :
+    FCommands (α := willDiscredit.Node) (5 : Fin 6) (2 : Fin 6) ∧
+      ¬ FCommands (α := willDemonstrate.Node) (6 : Fin 8) (2 : Fin 8) := by
+  decide +kernel
+
+/-- *Mr. Jones* c-commands the phrase *contradicting himself* in neither tree, so c-command does
+not tell the two sentences apart. -/
+theorem not_cCommands_mrJones :
+    ¬ discreditTree.CCommands ⟨[1, 1, 1]⟩ ⟨[0]⟩ ∧
+      ¬ demonstrateTree.CCommands ⟨[1, 1, 1, 1, 0]⟩ ⟨[0]⟩ := by
+  decide +kernel
+
+-- the positions are those of *Mr. Jones* and of *contradicting himself*
+example : discreditTree[(⟨[1, 1, 1]⟩ : GornAddress)]? =
+      some (Tree.terminal .N "Mr. Jones") ∧
+    demonstrateTree[(⟨[1, 1, 1, 1, 0]⟩ : GornAddress)]? =
+      some (Tree.terminal .N "Mr. Jones") := by
   decide +kernel
 
 /-! ### Lexical rules -/
