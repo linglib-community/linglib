@@ -3,6 +3,7 @@ module
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
 public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
+public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.Minimalist.LexicalItem

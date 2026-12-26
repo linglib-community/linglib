@@ -5,6 +5,7 @@ public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Nordlinger2023
 public import Linglib.Data.WALS.Features.F106A
 public import Linglib.Syntax.Reciprocal
+public import Linglib.Syntax.Voice.Reciprocal
 public import Studies.Siloni2012
 public import Linglib.Semantics.Plurality.Reciprocal
 public import Linglib.Languages.English.Reciprocals
