@@ -222,6 +222,7 @@ private theorem mem_arcs_of_mem_pairs (hC : C ⊆ arcs α ×ˢ arcs α) {p : α 
   rcases hp with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩
   exacts [(mem_product.1 (hC hx)).1, (mem_product.1 (hC hx)).2]
 
+omit [DecidableEq α] in
 -- mirroring keeps the harmonic catenae
 theorem harmonic_mirror (hC : C ⊆ arcs α ×ˢ arcs α) :
     harmonic σ.mirror C = harmonic σ C :=
@@ -240,7 +241,7 @@ omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 @[simp] theorem length_mirror : length σ.mirror C = length σ C :=
   sum_congr rfl fun p _ ↦ by simp only [Arrangement.mirror_apply, Fin.dist_rev_rev]
 
-omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- mirroring keeps the DLM score against any baseline
 @[simp] theorem dlm_mirror (ν : Measure (Arrangement α n)) :
     dlm σ.mirror C ν = dlm σ C ν := by
@@ -252,7 +253,7 @@ theorem dlm_anti {τ : Arrangement α n} (h : length σ C ≤ length τ C)
     (ν : Measure (Arrangement α n)) : dlm τ C ν ≤ dlm σ C ν :=
   measure_mono fun _ hρ ↦ h.trans_lt hρ
 
-omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- §2.4: the score is the same against a mirrored baseline
 theorem dlm_map_mirror (ν : Measure (Arrangement α n)) :
     dlm σ C (ν.map Arrangement.mirror) = dlm σ C ν := by
@@ -404,6 +405,7 @@ theorem measure_dlm_card_pairsIn (hμ : MeasurePreserving Arrangement.mirror μ 
   simp only [Set.preimage_ofPred_eq, dlm_mirror, pairsIn_mirror hC,
     HeadDirection.swap_headFinal]
 
+omit [DecidableEq α] in
 -- p. 412: reversing the directions of two dependencies preserves their probability
 theorem measure_directions_swap (hμ : MeasurePreserving Arrangement.mirror μ μ)
     (hx : x ∈ arcs α ×ˢ (arcs α)) (top bottom : HeadDirection) :
@@ -525,7 +527,7 @@ theorem isFiniteMeasure_penalize [IsFiniteMeasure ν] (hε : ε ≠ ⊤) :
     exact lintegral_mono fun σ ↦ (pow_le_pow_left (le_max_right _ _) _).trans
       (pow_le_pow_right₀ (le_max_left _ _) (card_filter_le _ _))
 
-omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- the penalty is invisible once the number of final-over-initial catenae is fixed
 theorem cond_penalize {s : Set (Arrangement α n)} {k : ℕ}
     (h : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) = k) (h₀ : ε ^ k ≠ 0) (h₁ : ε ^ k ≠ ⊤) :
@@ -606,7 +608,7 @@ theorem penalize_dlm_pairsIn_eq_pairs (hν : MeasurePreserving Arrangement.mirro
 
 /-! ### Hierarchical catenae, Table 4 and Fig. 6 -/
 
-omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem penalize_singleton_apply (c : HeadDirection × HeadDirection) :
     penalize ν {x} ε {σ | directions σ x = c} =
       (if c = (.headFinal, .headInitial) then ε else 1) * ν {σ | directions σ x = c} := by
@@ -616,6 +618,7 @@ private theorem penalize_singleton_apply (c : HeadDirection × HeadDirection) :
     simp only [DirectionPattern.finalOverInitial, filter_singleton, directions, Prod.mk.injEq]
     split_ifs <;> rfl
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- Fig. 6: a head-final lower dependency is harmonic as often as without the penalty
 theorem cond_penalize_singleton_headFinal :
     (penalize ν {x} ε)[|{σ | (directions σ x).2 = .headFinal}] =
@@ -637,6 +640,7 @@ private theorem sdiff_isHarmonic (d : HeadDirection) :
   ext σ
   rcases h : directions σ x with ⟨_ | _, _ | _⟩ <;> cases d <;> simp [IsHarmonic, h]
 
+omit [DecidableEq α] in
 -- Fig. 6: under a mirror-invariant law with final over initial downweighted by `ε`, the lower of
 -- two dependencies is less often harmonic with the upper one when head-final than when head-
 -- initial exactly if the penalty is proper.
@@ -873,6 +877,7 @@ theorem exists_penalize_proportionalOrder_eq (q : α × α → Measure HeadDirec
         (∏ p, f p (d p)) * ∏ p, q p {d p}) := by rw [hc, one_mul]
       _ = _ := by ring
 
+omit [DecidableEq α] in
 -- the penalized law shows a final-over-final effect exactly when the penalty is proper
 theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
     (hν : MeasurePreserving Arrangement.mirror ν ν)
@@ -886,6 +891,7 @@ theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
     and_self, ↓reduceIte]
   exact ENNReal.mul_lt_mul_iff_left hFI (measure_ne_top _ _)
 
+omit [DecidableEq α] in
 -- the penalized law prefers harmony exactly when the unpenalized law does
 theorem prefersHarmony_penalize_iff (hν : MeasurePreserving Arrangement.mirror ν ν)
     (hx : x ∈ arcs α ×ˢ (arcs α)) (hε : ε ≤ 1) :
@@ -921,7 +927,7 @@ def violations : HeadDirection × HeadDirection × HeadDirection → ℕ
   | (.headInitial, _, _) => 0
   | (.headFinal, d, e) => (if d = .headInitial then 1 else 0) + if e = .headInitial then 1 else 0
 
-omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem penalize_triple_apply (hd : d₁ ≠ d₂)
     (c : HeadDirection × HeadDirection × HeadDirection) :
     penalize ν (overPair h m d₁ d₂) ε (triple h m d₁ d₂ ⁻¹' {c}) =
@@ -934,7 +940,7 @@ private theorem penalize_triple_apply (hd : d₁ ≠ d₂)
       if a = .headFinal ∧ c = .headInitial then 1 else 0) = violations (a, b, c) := by decide
   exact key _ _ _
 
-omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem measure_triple_swap (hν : MeasurePreserving Arrangement.mirror ν ν)
     (h₀ : h ≠ m) (h₁ : m ≠ d₁) (h₂ : m ≠ d₂) (a b c : HeadDirection) :
     ν (triple h m d₁ d₂ ⁻¹' {(a.swap, b.swap, c.swap)}) =
@@ -950,6 +956,7 @@ private theorem measure_triple (s : Finset (HeadDirection × HeadDirection × He
     μ (triple h m d₁ d₂ ⁻¹' s) = ∑ c ∈ s, μ (triple h m d₁ d₂ ⁻¹' {c}) :=
   (sum_measure_preimage_singleton s fun _ _ ↦ .of_discrete).symm
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- p. 411: two dependents pile up before their head more often than after it exactly if the
 -- penalty is proper, in a mirror-invariant law that can place their head before a higher head and
 -- both of them after it
@@ -978,6 +985,7 @@ theorem penalize_pileUp_lt_iff [IsFiniteMeasure ν]
   nth_rw 2 [← one_mul (ν _)]
   rw [ENNReal.mul_lt_mul_iff_left hFII (measure_ne_top _ _), pow_lt_one_iff two_ne_zero]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- p. 411: under a proper penalty two dependents of a head are more often on one side of it when
 -- the head is before a higher head than when it is after one, if all three dependencies have one
 -- direction at least as often as the upper one is against the other two
@@ -1099,7 +1107,7 @@ private theorem penalize_freeWordOrder_apply (s : Finset (Arrangement α n)) {m 
   rw [Nat.cast_sum, sum_mul]
   exact sum_congr rfl fun σ hσ ↦ by rw [(mem_filter.1 hσ).2]
 
-omit [DecidableLE α] [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
+omit [DecidableLE α] [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem cond_finset_lt_iff [IsFiniteMeasure μ] (s t : Finset (Arrangement α n))
     (p : Arrangement α n → Prop) [DecidablePred p] (hs : μ ↑s ≠ 0) :
     μ[{σ | p σ} | ↑s] < μ[{σ | p σ} | ↑t] ↔
