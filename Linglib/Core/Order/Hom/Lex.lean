@@ -16,8 +16,7 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 This file supplements `Mathlib.Order.Hom.Lex`. In the lexicographic sum `α ⊕ₗ β` the elements of
 `α` all come before those of `β`, and each summand is an unbroken stretch of the sum. A map out of
 the sum is strictly monotone exactly when it is so on each summand and sends the first below the
-second. When both summands are finite ordinals the sum is again one, `Fin m ⊕ₗ Fin n ≃o Fin (m +
-n)`.
+second. The sum of `Fin m` and `Fin n` is `Fin (m + n)`.
 
 ## Main definitions
 
