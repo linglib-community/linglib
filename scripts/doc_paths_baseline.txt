@@ -12,7 +12,6 @@ Linglib/Languages/Romance/Spanish/Verbs.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Slavic/Czech/Particles.lean	Studies/Stankova2026.lean
 Linglib/Languages/Swahili/Reciprocals.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Turkish/Clause.lean	Studies/SarvasyAikhenvald2025.lean
-Linglib/Logic/Team/Bilateral/FirstOrder/FreeChoice.lean	Studies/Yan2023.lean
 Linglib/Semantics/Focus/Particles.lean	Studies/Francescotti1995.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Abusch1997.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Klecha2016.lean

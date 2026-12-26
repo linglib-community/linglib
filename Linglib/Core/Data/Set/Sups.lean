@@ -89,11 +89,6 @@ theorem Set.sups_eq_upperClosure_inter (ht : IsUpperSet t) : s ⊻ t = ↑(upper
 theorem Set.sups_univ (s : Set α) : s ⊻ Set.univ = upperClosure s := by
   rw [Set.sups_eq_upperClosure_inter isUpperSet_univ, Set.inter_univ]
 
-/-- The pointwise sups of two sets lie in the upper closure of each. -/
-theorem Set.sups_subset_inter_upperClosure (s t : Set α) :
-    s ⊻ t ⊆ ↑(upperClosure s) ∩ ↑(upperClosure t) := fun _ h ↦
-  (congrArg SetLike.coe (upperClosure_sups s t)).subset (subset_upperClosure h)
-
 theorem Set.upperBounds_sups (hs : s.Nonempty) (ht : t.Nonempty) :
     upperBounds (s ⊻ t) = upperBounds s ∩ upperBounds t := by
   obtain ⟨a, ha⟩ := hs
