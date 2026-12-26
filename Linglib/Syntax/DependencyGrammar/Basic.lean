@@ -5,9 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Linglib.Core.Combinatorics.Digraph.Maps
-public import Linglib.Core.Combinatorics.Digraph.Reachable
 
 /-!
 # Dependency graphs
@@ -35,10 +33,8 @@ function between positions.
 
 * `DependencyGraph L V`: a relation on each arc; `DependencyGraph.ofArcs` builds one from
   (head, dependent, relation) triples.
-* `DependencyGraph.unlabelled`: the arcs, without their relations; `DependencyGraph.rel r` is the
-  digraph of the arcs bearing `r`.
-* `DependencyGraph.comap`: a dependency graph read in another order of
-  its positions.
+* `DependencyGraph.unlabelled`: the arcs, without their relations.
+* `DependencyGraph.comap`: the pullback of a dependency graph along a function of positions.
 
 ## Implementation notes
 
@@ -86,35 +82,20 @@ theorem adj_iff_exists_label {g : DependencyGraph L V} {v w : V} :
     g.unlabelled.Adj v w ↔ ∃ r, g.label v w = some r :=
   Option.isSome_iff_exists
 
-/-- The arcs of a graph that bear the relation `r`. -/
-def rel (r : L) : Digraph V where
-  Adj v w := g.label v w = some r
+/-- The dependency graph with the listed arcs, each a (head, dependent, relation) triple. Later
+triples for the same pair are ignored. -/
+def ofArcs [DecidableEq V] (arcs : List (V × V × L)) : DependencyGraph L V where
+  label v w := (arcs.find? fun a ↦ a.1 == v && a.2.1 == w).map (·.2.2)
 
-instance [DecidableEq L] (r : L) : DecidableRel (g.rel r).Adj :=
-  fun v w ↦ inferInstanceAs (Decidable (g.label v w = some r))
-
-theorem rel_le (r : L) : g.rel r ≤ g.unlabelled := fun _ _ h ↦ adj_iff_exists_label.2 ⟨r, h⟩
-
-/-- The partial labelling given by a list of (head, dependent, relation) triples, the first
-triple for a pair deciding its relation. -/
-def arcsLabel [DecidableEq V] (arcs : List (V × V × L)) (v w : V) : Option L :=
-  (arcs.find? fun a ↦ a.1 == v && a.2.1 == w).map (·.2.2)
-
-theorem arcsLabel_isSome_iff [DecidableEq V] {arcs : List (V × V × L)} {v w : V} :
-    (arcsLabel arcs v w).isSome ↔ ∃ r, (v, w, r) ∈ arcs := by
-  simp only [arcsLabel, Option.isSome_map, List.find?_isSome, Bool.and_eq_true, beq_iff_eq]
+@[simp] theorem unlabelled_ofArcs_adj [DecidableEq V] {arcs : List (V × V × L)} {v w : V} :
+    (ofArcs arcs).unlabelled.Adj v w ↔ ∃ r, (v, w, r) ∈ arcs := by
+  simp only [ofArcs, unlabelled_adj, Option.isSome_map, List.find?_isSome, Bool.and_eq_true,
+    beq_iff_eq]
   constructor
   · rintro ⟨⟨a, b, r⟩, hmem, rfl, rfl⟩
     exact ⟨r, hmem⟩
   · rintro ⟨r, hmem⟩
     exact ⟨(v, w, r), hmem, rfl, rfl⟩
-
-/-- The dependency graph with the listed arcs, each a (head, dependent, relation) triple. Later
-triples for the same pair are ignored. -/
-def ofArcs [DecidableEq V] (arcs : List (V × V × L)) : DependencyGraph L V := ⟨arcsLabel arcs⟩
-
-@[simp] theorem unlabelled_ofArcs_adj [DecidableEq V] {arcs : List (V × V × L)} {v w : V} :
-    (ofArcs arcs).unlabelled.Adj v w ↔ ∃ r, (v, w, r) ∈ arcs := arcsLabel_isSome_iff
 
 /-- The pullback of a dependency graph along a function of vertices, relations following
 arcs. -/
