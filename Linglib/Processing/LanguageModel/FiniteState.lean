@@ -137,11 +137,12 @@ theorem isRegular_setOf_ne_zero {μ : Measure (List α)} [IsFiniteMeasure μ]
 after every prefix of positive probability ([du-etal-2023], Theorem 5.3). -/
 theorem isTight_iff_of_finite_range_after (h : (Set.range M.after).Finite) :
     M.IsTight ↔ ∀ x, M.prefixProb x ≠ 0 → ∃ z, (M.after x).stringProb z ≠ 0 := by
-  rw [IsTight, Kernel.iInf_survival_eq_zero_iff_forall_accessible]
-  · simp [accessible_step_iff, step_univ_lt_one_iff, prefixProb, stringProb]
-  · refine (h.image fun N n ↦ N.step.survival n []).subset ?_
+  rw [IsTight, Kernel.iInf_pow_apply_univ_eq_zero_iff]
+  · simp [accessible_step_iff, step_univ, ENNReal.sub_lt_self_iff, pos_iff_ne_zero, prefixProb,
+      stringProb]
+  · refine (h.image fun N n ↦ (N.step ^ n) [] Set.univ).subset ?_
     rintro _ ⟨x, -, rfl⟩
-    exact ⟨_, ⟨x, rfl⟩, funext fun n ↦ by simp [survival_step_after]⟩
+    exact ⟨_, ⟨x, rfl⟩, funext fun n ↦ (M.pow_step_apply_univ n x).symm⟩
 
 end AutoregressiveSequenceModel
 
@@ -167,15 +168,12 @@ variable {α S : Type*} [MeasurableSpace α] [MeasurableSpace S]
 attribute [instance] isProbabilityMeasure_start isMarkovKernel_next
 
 /-- The chain on states, which stops when the string ends. -/
-noncomputable def transition : Kernel S S := M.next.stopOnNone fun p ↦ p.2.2
+noncomputable def transition : Kernel S S := (M.next.comapRight .some).map Prod.snd
 
 /-- The chain on the string generated so far and the current state. -/
 noncomputable def step : Kernel (List α × S) (List α × S) :=
-  (M.next.comap Prod.snd measurable_snd).stopOnNone fun p ↦ (p.1.1 ++ [p.2.1], p.2.2)
-
-instance : IsSubMarkovKernel M.transition := by unfold transition; infer_instance
-
-instance : IsSubMarkovKernel M.step := by unfold step; infer_instance
+  (Kernel.id ×ₖ (M.next.comapRight .some).comap Prod.snd measurable_snd).map
+    fun p ↦ (p.1.1 ++ [p.2.1], p.2.2)
 
 private theorem measurable_move :
     Measurable fun p : (List α × S) × (α × S) ↦ (p.1.1 ++ [p.2.1], p.2.2) :=
@@ -185,16 +183,28 @@ private theorem measurable_move_right (p : List α × S) :
     Measurable fun q : α × S ↦ (p.1 ++ [q.1], q.2) :=
   measurable_move.comp (measurable_prodMk_left (x := p))
 
-theorem transition_apply (s : S) : M.transition s = ((M.next s).comap some).map Prod.snd :=
-  Kernel.stopOnNone_apply _ (by fun_prop) s
+theorem transition_apply (s : S) : M.transition s = ((M.next s).comap some).map Prod.snd := by
+  rw [transition, Kernel.map_apply _ measurable_snd, Kernel.comapRight_apply]
 
-theorem transition_univ_lt_one_iff (s : S) :
-    M.transition s Set.univ < 1 ↔ M.next s {none} ≠ 0 :=
-  Kernel.stopOnNone_univ_lt_one_iff _ (by fun_prop) s
+theorem transition_univ (s : S) : M.transition s Set.univ = 1 - M.next s {none} := by
+  rw [transition, Kernel.map_apply' _ measurable_snd _ .univ, Set.preimage_univ,
+    Kernel.comapRight_some_apply_univ]
 
 theorem step_apply (p : List α × S) :
-    M.step p = ((M.next p.2).comap some).map fun q ↦ (p.1 ++ [q.1], q.2) :=
-  Kernel.stopOnNone_apply _ measurable_move p
+    M.step p = ((M.next p.2).comap some).map fun q ↦ (p.1 ++ [q.1], q.2) := by
+  rw [step, Kernel.map_apply _ measurable_move, Kernel.prod_apply, Kernel.id_apply,
+    Measure.dirac_prod, Measure.map_map measurable_move measurable_prodMk_left, Kernel.comap_apply,
+    Kernel.comapRight_apply]
+  rfl
+
+theorem step_univ (p : List α × S) : M.step p Set.univ = 1 - M.next p.2 {none} := by
+  rw [step_apply, Measure.map_apply (measurable_move_right p) .univ, Set.preimage_univ,
+    ← Kernel.comapRight_some_apply_univ, Kernel.comapRight_apply]
+
+instance : IsSubMarkovKernel M.transition :=
+  ⟨fun s ↦ (M.transition_univ s).trans_le tsub_le_self⟩
+
+instance : IsSubMarkovKernel M.step := ⟨fun p ↦ (M.step_univ p).trans_le tsub_le_self⟩
 
 /-- The law of the string generated from a state. -/
 noncomputable def stringLaw : Kernel S (List α) :=
@@ -232,7 +242,7 @@ theorem stringLaw_apply_eq_add (s : S) {A : Set (List α)} (hA : MeasurableSet A
   rw [M.stringLaw_apply s hA, M.step.stoppedLaw_apply_eq_add ([], s) (measurable_fst hA)]
   congr 1
   · simp only [Set.indicator, Set.mem_preimage]
-    rw [step, Kernel.one_sub_stopOnNone_univ _ measurable_move]
+    rw [step_univ, ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one]
     rfl
   · rw [step_apply, lintegral_map (Kernel.measurable_coe _ (measurable_fst hA))
       (measurable_move_right _)]
@@ -267,11 +277,11 @@ theorem stringLaw_cons [MeasurableSingletonClass α] [MeasurableSingletonClass S
   simp [MeasurableEmbedding.some.comap_apply, mul_comm]
 
 /-- The string is finite, or the chain on states never stops. -/
-theorem stringMeasure_univ_add_lintegral_iInf_survival :
-    M.stringMeasure Set.univ + ∫⁻ s, ⨅ n, M.transition.survival n s ∂M.start = 1 := by
+theorem stringMeasure_univ_add_lintegral_iInf :
+    M.stringMeasure Set.univ + ∫⁻ s, ⨅ n, (M.transition ^ n) s Set.univ ∂M.start = 1 := by
   rw [stringMeasure, Measure.bind_apply .univ (Kernel.aemeasurable _),
     ← lintegral_add_left (Kernel.measurable_coe _ .univ)]
-  simp_rw [stringLaw_univ, Kernel.stoppedLaw_univ_add_iInf_survival]
+  simp_rw [stringLaw_univ, Kernel.stoppedLaw_univ_add_iInf]
   simp
 
 /-- With finitely many states the string law is a probability measure exactly when every accessible
@@ -279,16 +289,18 @@ state is co-accessible ([du-etal-2023], Theorem 5.3). -/
 theorem isProbabilityMeasure_stringMeasure_iff [Finite S] [MeasurableSingletonClass S] :
     IsProbabilityMeasure M.stringMeasure ↔ ∀ s, M.start {s} ≠ 0 → ∀ t, M.transition.Accessible s t →
       ∃ r, M.transition.Accessible t r ∧ M.next r {none} ≠ 0 := by
-  have h1 := M.stringMeasure_univ_add_lintegral_iInf_survival
+  have h1 := M.stringMeasure_univ_add_lintegral_iInf
   have h2 : IsProbabilityMeasure M.stringMeasure ↔
-      ∫⁻ s, ⨅ n, M.transition.survival n s ∂M.start = 0 := by
+      ∫⁻ s, ⨅ n, (M.transition ^ n) s Set.univ ∂M.start = 0 := by
     rw [isProbabilityMeasure_iff]
     refine ⟨fun h ↦ ?_, fun h ↦ by rwa [h, add_zero] at h1⟩
     exact (ENNReal.add_right_inj ENNReal.one_ne_top).1 ((h ▸ h1).trans (add_zero 1).symm)
-  rw [h2, lintegral_eq_zero_iff (.iInf fun n ↦ M.transition.measurable_survival n),
+  rw [h2, lintegral_eq_zero_iff (.iInf fun n ↦ (M.transition ^ n).measurable_coe .univ),
     Filter.EventuallyEq, ae_iff_of_countable]
-  simp_rw [← transition_univ_lt_one_iff]
+  have hstop (r : S) : M.next r {none} ≠ 0 ↔ M.transition r Set.univ < 1 := by
+    simp [transition_univ, ENNReal.sub_lt_self_iff, pos_iff_ne_zero]
+  simp_rw [hstop]
   exact forall₂_congr fun s _ ↦
-    Kernel.iInf_survival_eq_zero_iff_forall_accessible ((Set.toFinite _).image _)
+    Kernel.iInf_pow_apply_univ_eq_zero_iff ((Set.toFinite _).image _)
 
 end StochasticFiniteStateSequenceModel

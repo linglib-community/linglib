@@ -17,10 +17,10 @@ symbols generated so far. The law of that sequence is a probability measure on `
 
 On the sequences with no end symbol in the first `n` steps, the law of the first `n` symbols is
 `n` steps of the chain on prefixes, and the next term is drawn from the model after them. So the
-probability of those sequences is the survival of the chain, the conditional probability of an end
-symbol at step `n` is its hazard, and a model is tight exactly when the sequence almost surely
-contains an end symbol. The string law is the law of what the sequence spells before its first end
-symbol.
+probability of those sequences is `(M.step ^ n) [] univ`, and a model is tight exactly when the
+sequence almost surely contains an end symbol. That happens exactly when the conditional probability
+of an end symbol at step `n`, given none before it, is one for some `n` or has a divergent sum. The
+string law is the law of what the sequence spells before its first end symbol.
 
 ## Main definitions
 
@@ -35,8 +35,8 @@ symbol.
   sequences with no end symbol before them, is `n` steps of the chain on prefixes.
 * `AutoregressiveSequenceModel.isTight_iff_trajMeasure`: a model is tight exactly when the generated
   sequence almost surely contains an end symbol.
-* `AutoregressiveSequenceModel.hazard_step`: the hazard of the chain is the conditional probability
-  of an end symbol.
+* `AutoregressiveSequenceModel.isTight_iff`: a model is tight exactly when the conditional end
+  probability is one at some step or has a divergent sum.
 * `AutoregressiveSequenceModel.stringMeasure_eq_sum`: the string law is the law of the symbols
   before the first end symbol.
 
@@ -48,6 +48,12 @@ skipping end symbols.
 
 The model is read as a prediction rule on finite sequences of symbols and end symbols, and the
 law of the generated sequence is the law of the whole sequence drawn from that rule.
+
+The source counts steps from one, so its conditional end probability at step `t` is the one here at
+`t - 1`. Where the probability of no end symbol in the first `n` steps is zero, the conditional end
+probability is zero, since conditioning on a null event gives the zero measure. The characterization
+of tightness is unaffected: at the last step where that probability is positive, the conditional end
+probability is one.
 
 ## References
 
@@ -173,10 +179,10 @@ theorem map_symbolsBefore (n : ℕ) :
     ext o
     simp [E, and_left_comm]
 
-/-- The probability of no end symbol in the first `n` steps is the survival of the chain. -/
+/-- The probability of no end symbol in the first `n` steps is that of `n` steps of the chain. -/
 theorem trajMeasure_noEndBefore (n : ℕ) :
-    M.trajMeasure (noEndBefore n) = M.step.survival n [] := by
-  rw [Kernel.survival, ← map_symbolsBefore, Measure.map_apply (measurable_symbolsBefore n) .univ,
+    M.trajMeasure (noEndBefore n) = (M.step ^ n) [] Set.univ := by
+  rw [← map_symbolsBefore, Measure.map_apply (measurable_symbolsBefore n) .univ,
     Set.preimage_univ, Measure.restrict_apply_univ]
 
 /-- A model is tight exactly when the sequence it generates almost surely contains an end symbol
@@ -186,7 +192,7 @@ theorem isTight_iff_trajMeasure : M.IsTight ↔ M.trajMeasure (⋂ n, noEndBefor
     (fun n ↦ (measurableSet_noEndBefore n).nullMeasurableSet) noEndBefore_antitone
     ⟨0, measure_ne_top _ _⟩
   simp_rw [Function.comp_def, trajMeasure_noEndBefore] at h
-  rw [IsTight, tendsto_nhds_unique h (M.step.tendsto_survival [])]
+  rw [IsTight, tendsto_nhds_unique h (tendsto_atTop_iInf (M.step.antitone_pow_apply_univ []))]
 
 /-- The first `n` terms spell a string in `s` and an end symbol follows. -/
 theorem trajMeasure_symbolsBefore_inter (n : ℕ) {s : Set (List α)} (hs : MeasurableSet s) :
@@ -202,15 +208,23 @@ theorem trajMeasure_symbolsBefore_inter (n : ℕ) {s : Set (List α)} (hs : Meas
   refine lintegral_congr fun ω ↦ ?_
   by_cases hω : symbolsBefore n ω ∈ s <;> simp [hω]
 
-/-- The hazard of the chain is the probability of an end symbol at step `n` given none before it
-([du-etal-2023], the conditional end probability at step `n + 1`). -/
-theorem hazard_step (n : ℕ) :
-    M.step.hazard n [] = M.trajMeasure[{ω | ω n = none} | noEndBefore n] := by
+/-- The conditional probability of an end symbol at step `n`, given none before it, is the relative
+decrease of the probability of no end symbol. -/
+theorem cond_apply_eq_none (n : ℕ) : M.trajMeasure[{ω | ω n = none} | noEndBefore n] =
+    ((M.step ^ n) [] Set.univ - (M.step ^ (n + 1)) [] Set.univ) / (M.step ^ n) [] Set.univ := by
   have h := M.trajMeasure_symbolsBefore_inter n .univ
   simp_rw [← one_sub_step_univ, Measure.restrict_univ, Kernel.lintegral_one_sub_apply_univ] at h
-  rw [cond_apply (measurableSet_noEndBefore n), trajMeasure_noEndBefore, Kernel.hazard, ← h,
-    div_eq_mul_inv, mul_comm]
+  rw [cond_apply (measurableSet_noEndBefore n), trajMeasure_noEndBefore, ← h, div_eq_mul_inv,
+    mul_comm]
   simp
+
+/-- A model is tight exactly when the conditional probability of an end symbol, given none before
+it, is one at some step or has a divergent sum ([du-etal-2023], Theorem 4.7). -/
+theorem isTight_iff : M.IsTight ↔ (∃ n, M.trajMeasure[{ω | ω n = none} | noEndBefore n] = 1) ∨
+    ∑' n, M.trajMeasure[{ω | ω n = none} | noEndBefore n] = ∞ := by
+  simp_rw [cond_apply_eq_none]
+  exact ENNReal.iInf_eq_zero_iff_of_antitone (M.step.antitone_pow_apply_univ [])
+    (by simp [Kernel.one_def])
 
 /-- The string law is the law of the symbols before the first end symbol. -/
 theorem stringMeasure_eq_sum : M.stringMeasure = .sum fun n ↦
