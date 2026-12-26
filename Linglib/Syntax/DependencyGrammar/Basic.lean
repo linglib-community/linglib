@@ -67,16 +67,13 @@ from a head to one of its dependents. -/
 
 namespace DependencyGraph
 
-variable {L U V W : Type*} {n : ℕ} (g : DependencyGraph L V)
+variable {L V W : Type*} {n : ℕ} (g : DependencyGraph L V)
 
 /-- The arcs of a dependency graph: the pairs of a head and a dependent that bear a relation. -/
 def unlabelled : Digraph V where
   Adj v w := (g.label v w).isSome
 
 @[simp] theorem unlabelled_adj {v w : V} : g.unlabelled.Adj v w ↔ (g.label v w).isSome := Iff.rfl
-
-theorem label_eq_none_iff {g : DependencyGraph L V} {v w : V} :
-    g.label v w = none ↔ ¬ g.unlabelled.Adj v w := by simp
 
 instance : DecidableRel g.unlabelled.Adj :=
   fun v w ↦ inferInstanceAs (Decidable ((g.label v w).isSome = true))
@@ -107,11 +104,6 @@ def comap (f : W → V) (g : DependencyGraph L V) : DependencyGraph L W where
 
 @[simp] theorem label_comap (f : W → V) (v w : W) :
     (g.comap f).label v w = g.label (f v) (f w) := rfl
-
-@[simp] theorem comap_id : g.comap id = g := rfl
-
-@[simp] theorem comap_comap (f : W → V) (f' : U → W) :
-    (g.comap f).comap f' = g.comap (f ∘ f') := rfl
 
 @[simp] theorem unlabelled_comap (f : W → V) : (g.comap f).unlabelled = g.unlabelled.comap f := rfl
 

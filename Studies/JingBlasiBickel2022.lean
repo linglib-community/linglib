@@ -1,9 +1,7 @@
 module
 
-public import Linglib.Data.UD.DepRel
 public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Syntax.WordOrder.ArcLength
-public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Linglib.Morphology.Word.Basic
 public import Linglib.Syntax.WordOrder.Harmony
 public import Linglib.Syntax.WordOrder.DirectionPattern
@@ -96,8 +94,7 @@ precede it than when both follow it.
 
 namespace JingBlasiBickel2022
 
-open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Relation
-open Stemma (node leaf)
+open WordOrder MeasureTheory ProbabilityTheory Finset Relation
 open scoped ENNReal Nat
 
 local instance {α : Type*} {k : ℕ} : MeasurableSpace (Arrangement α k) := ⊤
@@ -281,21 +278,18 @@ instance (words : Fin n → Word) (G : Digraph (Fin n)) [DecidableRel G.Adj] :
     DecidableRel (lexical words G).Adj :=
   fun v w ↦ inferInstanceAs (Decidable (IsLexical (words v) ∧ IsLexical (words w) ∧ G.Adj v w))
 
-/-- Figure 1: *We certainly fit into certain parts of the article*. -/
-def fig1Stemma : Stemma UD.DepRel Word :=
-  node ⟨"fit", .VERB, .of⟩
-    [(.nsubj, leaf ⟨"We", .PRON, .of⟩), (.advmod, leaf ⟨"certainly", .ADV, .of⟩)]
-    [(.obl, node ⟨"parts", .NOUN, .of⟩
-      [(.case, leaf ⟨"into", .ADP, .of⟩), (.amod, leaf ⟨"certain", .ADJ, .of⟩)]
-      [(.nmod, node ⟨"article", .NOUN, .of⟩
-        [(.case, leaf ⟨"of", .ADP, .of⟩), (.det, leaf ⟨"the", .DET, .of⟩)] [])])]
+/-- The words of Figure 1: *We certainly fit into certain parts of the article*. -/
+def fig1Words : Fin 9 → Word :=
+  ![⟨"We", .PRON, .of⟩, ⟨"certainly", .ADV, .of⟩, ⟨"fit", .VERB, .of⟩, ⟨"into", .ADP, .of⟩,
+    ⟨"certain", .ADJ, .of⟩, ⟨"parts", .NOUN, .of⟩, ⟨"of", .ADP, .of⟩, ⟨"the", .DET, .of⟩,
+    ⟨"article", .NOUN, .of⟩]
 
-/-- The dependency graph of Figure 1, its words numbered from left to right. -/
-abbrev fig1 : Digraph (Fin 9) := (fig1Stemma.toGraph.comap fig1Stemma.orderIsoFin.symm).unlabelled
+/-- The dependencies of Figure 1. -/
+abbrev fig1 : Digraph (Fin 9) :=
+  .ofArcs [(2, 0), (2, 1), (2, 5), (5, 3), (5, 4), (5, 8), (8, 6), (8, 7)]
 
 /-- The dependencies of Figure 1 between lexical words. -/
-abbrev fig1Lexical : Digraph (Fin 9) :=
-  lexical (fig1Stemma.word ∘ fig1Stemma.orderIsoFin.symm) fig1
+abbrev fig1Lexical : Digraph (Fin 9) := lexical fig1Words fig1
 
 -- Table 2: in Figure 1 the two catenae.consecutiveArcs, one of them harmonic, have three pairs of
 -- summed length 7, one of them head-final, and the two parallel catenae, neither harmonic, have
@@ -307,7 +301,7 @@ theorem table2 :
       (#(parallel fig1Lexical), #(harmonic (Equiv.refl _) (parallel fig1Lexical)),
         #(pairs (parallel fig1Lexical)), length (Equiv.refl _) (parallel fig1Lexical),
         #(pairsIn (Equiv.refl _) (parallel fig1Lexical) .headFinal)) = (2, 0, 4, 8, 2) := by
-  decide +kernel
+  decide
 
 /-- Figure 2a: *We fit certainly into certain of the article parts*, a linearization of the tree
 of Figure 1 drawn by a baseline. -/
@@ -318,14 +312,12 @@ def fig2a : Arrangement (Fin 9) 9 :=
 theorem length_fig2a :
     (fig1.comap fig2a.symm).IsProjective ∧
       length fig2a fig1Lexical.consecutiveArcs = 12 := by
-  decide +kernel
+  decide
 
 /-! ### The four orders of a chain, (6) -/
 
 /-- The chain of (6): `A` heads `B`, which heads `C`. -/
-abbrev chain : Digraph (Fin 3) :=
-  let s : Stemma Unit Unit := node () [] [((), node () [] [((), leaf ())])]
-  (s.toGraph.comap s.orderIsoFin.symm).unlabelled
+abbrev chain : Digraph (Fin 3) := .ofArcs [(0, 1), (1, 2)]
 
 /-- (6c): the order `A C B`, initial over final; (6a) is the identity, (6b) its mirror image and
 (6d) the mirror image of (6c). -/

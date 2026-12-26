@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Syntax.DependencyGrammar.Catena
-public import Linglib.Syntax.DependencyGrammar.Stemma
+public import Linglib.Syntax.DependencyGrammar.Basic
+public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Data.Fin.VecNotation
 
@@ -54,7 +55,6 @@ gives them, *the number* included.
 namespace Osborne2019
 
 open DependencyGrammar Finset Relation
-open Stemma (node leaf)
 
 /-! ### Units of structure -/
 
@@ -87,57 +87,52 @@ end Units
 
 /-! ### Counting units, section 4.4 -/
 
-/-- The unlabelled digraph of a stemma, its words numbered from left to right. -/
-abbrev tree (s : Stemma Unit String) : Digraph (Fin s.size) :=
-  (s.toGraph.comap s.orderIsoFin.symm).unlabelled
-
-theorem isBranching_tree (s : Stemma Unit String) : (tree s).IsBranching :=
-  (s.isArborescence_toGraph.comap s.orderIsoFin.symm.toEquiv).toIsBranching
-
 /-- (6): *Catenae are everywhere*. -/
-def everywhere : Stemma Unit String := node "are" [((), leaf "Catenae")] [((), leaf "everywhere")]
+abbrev everywhere : Digraph (Fin 3) := .ofArcs [(1, 0), (1, 2)]
 
 /-- (7): *Insurance for everyone is possible*. -/
-def insurance : Stemma Unit String :=
-  node "is" [((), node "Insurance" [] [((), node "for" [] [((), leaf "everyone")])])]
-    [((), leaf "possible")]
+abbrev insurance : Digraph (Fin 5) := .ofArcs [(3, 0), (0, 1), (1, 2), (3, 4)]
 
 /-- (8): *Counting the number of catenae can be tedious*. -/
-def counting : Stemma Unit String :=
-  node "can"
-    [((), node "Counting" [] [((), node "number" [((), leaf "the")]
-      [((), node "of" [] [((), leaf "catenae")])])])]
-    [((), node "be" [] [((), leaf "tedious")])]
+abbrev counting : Digraph (Fin 8) :=
+  .ofArcs [(5, 0), (0, 2), (2, 1), (2, 3), (3, 4), (5, 6), (6, 7)]
 
 theorem card_isCatena_everywhere :
-    #{s : Finset (Fin everywhere.size) | (tree everywhere).IsCatena s} = 6 :=
-  ((isBranching_tree _).card_isCatena (f := ![1, 4, 1]) (by decide)).trans (by decide)
+    #{s : Finset (Fin 3) | everywhere.IsCatena s} = 6 :=
+  ((by decide : everywhere.IsBranching).card_isCatena (f := ![1, 4, 1]) (by decide)).trans
+    (by decide)
 
 theorem card_isCatena_insurance :
-    #{s : Finset (Fin insurance.size) | (tree insurance).IsCatena s} = 15 :=
-  ((isBranching_tree _).card_isCatena (f := ![3, 2, 1, 8, 1]) (by decide)).trans (by decide)
+    #{s : Finset (Fin 5) | insurance.IsCatena s} = 15 :=
+  ((by decide : insurance.IsBranching).card_isCatena (f := ![3, 2, 1, 8, 1]) (by decide)).trans
+    (by decide)
 
 /-- The eight words of *Counting the number of catenae can be tedious* form 44 catenae. -/
 theorem card_isCatena_counting :
-    #{s : Finset (Fin counting.size) | (tree counting).IsCatena s} = 44 :=
-  ((isBranching_tree _).card_isCatena (f := ![7, 1, 6, 2, 1, 24, 2, 1]) (by decide)).trans
-    (by decide)
+    #{s : Finset (Fin 8) | counting.IsCatena s} = 44 :=
+  ((by decide : counting.IsBranching).card_isCatena (f := ![7, 1, 6, 2, 1, 24, 2, 1])
+    (by decide)).trans (by decide)
 
-theorem card_isConstituent_tree (s : Stemma Unit String) :
-    #{t : Finset (Fin s.size) | (tree s).IsConstituent t} = s.size :=
-  (isBranching_tree s).card_isConstituent.trans (Fintype.card_fin _)
+theorem card_isConstituent {n : ℕ} {G : Digraph (Fin n)} [DecidableRel G.Adj]
+    (hB : G.IsBranching) : #{t : Finset (Fin n) | G.IsConstituent t} = n :=
+  hB.card_isConstituent.trans (Fintype.card_fin _)
 
-instance (s : Stemma Unit String) (t : Finset (Fin s.size)) : Decidable (IsComponent (tree s) t) :=
-  decidable_of_iff (#{a ∈ (tree s).arcs | a.1 ∈ t ∧ a.2 ∈ t} + 1 = #t ∧ IsString (n := s.size) t)
-    (and_congr_left' (isBranching_tree s).isCatena_iff_card_arcs.symm)
+instance {n : ℕ} (G : Digraph (Fin n)) [DecidableRel G.Adj] (t : Finset (Fin n)) :
+    Decidable (IsComponent G t) :=
+  inferInstanceAs (Decidable (G.IsCatena t ∧ IsString (n := n) t))
+
+theorem card_isComponent {n : ℕ} {G : Digraph (Fin n)} [DecidableRel G.Adj]
+    (hB : G.IsBranching) : #{t : Finset (Fin n) | IsComponent G t} =
+      #{t : Finset (Fin n) | #{a ∈ G.arcs | a.1 ∈ t ∧ a.2 ∈ t} + 1 = #t ∧ IsString (n := n) t} :=
+  congrArg card (filter_congr fun _ _ ↦ and_congr_left' hB.isCatena_iff_card_arcs)
 
 theorem card_isComponent_insurance :
-    #{s : Finset (Fin insurance.size) | IsComponent (tree insurance) s} = 11 := by
-  decide
+    #{s : Finset (Fin 5) | IsComponent insurance s} = 11 :=
+  (card_isComponent (by decide)).trans (by decide)
 
 theorem card_isComponent_counting :
-    #{s : Finset (Fin counting.size) | IsComponent (tree counting) s} = 23 := by
-  decide
+    #{s : Finset (Fin 8) | IsComponent counting s} = 23 :=
+  (card_isComponent (by decide)).trans (by decide)
 
 /-! ### Ellipsis, section 12.3 -/
 
@@ -213,31 +208,28 @@ end Ellipsis
 /-! ### The book's ellipses -/
 
 /-- (8) of chapter 12: *Who is waiting for what?*, with *is waiting* elided. -/
-def sluice : Stemma Unit String :=
-  node "is" [((), leaf "Who")] [((), node "waiting" [] [((), node "for" [] [((), leaf "what")])])]
+abbrev sluice : Digraph (Fin 5) := .ofArcs [(1, 0), (1, 2), (2, 3), (3, 4)]
 
 /-- (9) of chapter 12: *someone you know is waiting for me, too*, with *waiting for me* elided. -/
-def vpEllipsis : Stemma Unit String :=
-  node "is" [((), node "someone" [] [((), node "know" [((), leaf "you")] [])])]
-    [((), node "waiting" [] [((), node "for" [] [((), leaf "me")])]), ((), leaf "too")]
+abbrev vpEllipsis : Digraph (Fin 8) :=
+  .ofArcs [(3, 0), (0, 2), (2, 1), (3, 4), (4, 5), (5, 6), (3, 7)]
 
 /-- (4) of chapter 13: *They should study it*. -/
-def fragment : Stemma Unit String :=
-  node "should" [((), leaf "They")] [((), node "study" [] [((), leaf "it")])]
+abbrev fragment : Digraph (Fin 4) := .ofArcs [(1, 0), (1, 2), (2, 3)]
 
 -- *is waiting* is a catena, and its remnants are *who* and *for what*
 theorem isCatena_sluice :
-    (tree sluice).IsCatena ({1, 2} : Finset (Fin sluice.size)) :=
-  (isBranching_tree _).isCatena_iff_card_arcs.2 (by decide)
+    sluice.IsCatena ({1, 2} : Finset (Fin 5)) :=
+  (by decide : sluice.IsBranching).isCatena_iff_card_arcs.2 (by decide)
 
-theorem isRemnant_sluice {t : Set (Fin sluice.size)} :
-    IsRemnant (tree sluice) ({1, 2} : Finset (Fin sluice.size)) t ↔
-      t = ({0} : Finset (Fin sluice.size)) ∨ t = ({3, 4} : Finset (Fin sluice.size)) := by
-  have h₀ : (tree sluice).reachSet 0 = ({0} : Finset (Fin sluice.size)) := Set.ext (by decide)
-  have h₃ : (tree sluice).reachSet 3 = ({3, 4} : Finset (Fin sluice.size)) := Set.ext (by decide)
-  have h : ∀ w, (∃ u ∈ ({1, 2} : Finset (Fin sluice.size)),
-      w ∉ ({1, 2} : Finset (Fin sluice.size)) ∧ (tree sluice).Adj u w) ↔ w = 0 ∨ w = 3 := by decide
-  rw [isRemnant_iff (isBranching_tree _) (by decide), ← h₀, ← h₃]
+theorem isRemnant_sluice {t : Set (Fin 5)} :
+    IsRemnant sluice ({1, 2} : Finset (Fin 5)) t ↔
+      t = ({0} : Finset (Fin 5)) ∨ t = ({3, 4} : Finset (Fin 5)) := by
+  have h₀ : sluice.reachSet 0 = ({0} : Finset (Fin 5)) := Set.ext (by decide)
+  have h₃ : sluice.reachSet 3 = ({3, 4} : Finset (Fin 5)) := Set.ext (by decide)
+  have h : ∀ w, (∃ u ∈ ({1, 2} : Finset (Fin 5)),
+      w ∉ ({1, 2} : Finset (Fin 5)) ∧ sluice.Adj u w) ↔ w = 0 ∨ w = 3 := by decide
+  rw [isRemnant_iff (by decide : sluice.IsBranching) (by decide), ← h₀, ← h₃]
   constructor
   · rintro ⟨u, hu, w, hw, huw, rfl⟩
     exact ((h w).1 ⟨u, hu, hw, huw⟩).imp (by rintro rfl; rfl) (by rintro rfl; rfl)
@@ -249,29 +241,29 @@ theorem isRemnant_sluice {t : Set (Fin sluice.size)} :
 
 -- the overt *someone you know is* and *too* are not dominated by *waiting for me*: no remnants
 theorem overtBelow_vpEllipsis :
-    overtBelow (tree vpEllipsis) ({4, 5, 6} : Finset (Fin vpEllipsis.size)) = ∅ :=
+    overtBelow vpEllipsis ({4, 5, 6} : Finset (Fin 8)) = ∅ :=
   Set.eq_empty_of_forall_notMem fun v ⟨hv, u, hu, huv⟩ ↦
-    (by decide : ∀ v, v ∉ ({4, 5, 6} : Finset (Fin vpEllipsis.size)) →
-      ∀ u ∈ ({4, 5, 6} : Finset (Fin vpEllipsis.size)), ¬ (tree vpEllipsis).Reachable u v)
+    (by decide : ∀ v, v ∉ ({4, 5, 6} : Finset (Fin 8)) →
+      ∀ u ∈ ({4, 5, 6} : Finset (Fin 8)), ¬ vpEllipsis.Reachable u v)
       v hv u hu huv
 
 -- the answer fragment *study*, with *they should … it* elided, violates both conditions
 theorem fragment_study :
-    ¬ (tree fragment).IsCatena ({0, 1, 3} : Finset (Fin fragment.size)) ∧
-      ¬ RemnantCondition (tree fragment) ({0, 1, 3} : Finset (Fin fragment.size)) :=
-  ⟨fun h ↦ absurd ((isBranching_tree _).isCatena_iff_card_arcs.1 h) (by decide),
-    fun h ↦ absurd ((remnantCondition_iff (isBranching_tree _)).1 h) (by decide)⟩
+    ¬ fragment.IsCatena ({0, 1, 3} : Finset (Fin 4)) ∧
+      ¬ RemnantCondition fragment ({0, 1, 3} : Finset (Fin 4)) :=
+  ⟨fun h ↦ absurd ((by decide : fragment.IsBranching).isCatena_iff_card_arcs.1 h) (by decide),
+    fun h ↦ absurd ((remnantCondition_iff (by decide : fragment.IsBranching)).1 h) (by decide)⟩
 
 theorem fragment_study_it :
-    (tree fragment).IsCatena ({0, 1} : Finset (Fin fragment.size)) :=
-  (isBranching_tree _).isCatena_iff_card_arcs.2 (by decide)
+    fragment.IsCatena ({0, 1} : Finset (Fin 4)) :=
+  (by decide : fragment.IsBranching).isCatena_iff_card_arcs.2 (by decide)
 
 /-- With *Insurance* and *possible* elided from *Insurance for everyone is possible*, every remnant
 is a constituent and the elided words are not a catena. -/
 theorem remnantCondition_insurance :
-    RemnantCondition (tree insurance) ({0, 4} : Finset (Fin insurance.size)) ∧
-      ¬ (tree insurance).IsCatena ({0, 4} : Finset (Fin insurance.size)) :=
-  ⟨(remnantCondition_iff (isBranching_tree _)).2 (by decide),
-    fun h ↦ absurd ((isBranching_tree _).isCatena_iff_card_arcs.1 h) (by decide)⟩
+    RemnantCondition insurance ({0, 4} : Finset (Fin 5)) ∧
+      ¬ insurance.IsCatena ({0, 4} : Finset (Fin 5)) :=
+  ⟨(remnantCondition_iff (by decide : insurance.IsBranching)).2 (by decide),
+    fun h ↦ absurd ((by decide : insurance.IsBranching).isCatena_iff_card_arcs.1 h) (by decide)⟩
 
 end Osborne2019
