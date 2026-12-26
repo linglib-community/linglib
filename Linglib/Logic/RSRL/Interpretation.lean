@@ -4,7 +4,7 @@ public import Linglib.Logic.RSRL.Signature
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Basic.FunLike.Embedding
-public import Linglib.Syntax.FeatureStructure
+public import Linglib.Core.Computability.PartialMoore.PathEquations
 
 /-!
 # RSRL interpretations
@@ -13,13 +13,12 @@ An *interpretation* of a signature over a universe `U` gives a sort to every ent
 function on entities for every attribute, and a set of tuples of entities for every relation
 symbol. It is in particular a partial Moore machine, with the attributes as letters and the
 sorts as outputs, and following a path is reading it in this machine. The *components* of an
-entity are the entities that some path reaches from it, so each entity is the root of a feature
-structure (`HPSG.RSRL.Interpretation.featureStructure`).
+entity are the entities that some path reaches from it, so an entity with its components is a
+feature structure.
 
 For a path `p`, `I.SortAt u p σ` says that `p` leads from `u` to an entity of the sort `σ`, and
-`I.PathEq u p q` that `p` and `q` lead from `u` to one entity. These are what the abstract
-feature structure of `u` records, so they pass along any simulation of the machine at `u`
-(`HPSG.RSRL.Interpretation.SortAt.of_simulatedBy`).
+`I.PathEq u p q` that `p` and `q` lead from `u` to one entity. Both pass along any simulation of
+the machine at `u` (`HPSG.RSRL.Interpretation.SortAt.of_simulatedBy`).
 
 A *homomorphism* of interpretations keeps sorts, commutes with the attributes and preserves the
 relations. It maps the components of an entity onto those of its image
@@ -75,11 +74,6 @@ which the more specific sort is the greater. -/
 def toPartialMoore : PartialMoore U Sig.Attr Srtᵒᵈ where
   step q α := I.A α q
   out q := OrderDual.toDual (I.S q)
-
-/-- The feature structure of an entity, whose nodes are its components. -/
-abbrev featureStructure (u : U) :
-    FeatureStructure {q // I.toPartialMoore.Reaches u q} Sig.Attr Srtᵒᵈ :=
-  I.toPartialMoore.featureStructure u
 
 variable {I} {u v : U}
 
@@ -498,12 +492,8 @@ section Simulation
 variable {v' : V} {p q : Path Sig} {σ : Srt}
 
 theorem SortAt.of_simulatedBy (h : I.toPartialMoore.SimulatedBy J.toPartialMoore u v')
-    (hσ : I.SortAt u p σ) : J.SortAt v' p σ := by
-  obtain ⟨w, hw, hle⟩ := hσ
-  obtain ⟨c, hc, hwc⟩ := (PartialMoore.simulatedBy_iff.1 h).1 p (OrderDual.toDual (I.S w))
-    (congrArg (Option.map I.toPartialMoore.out) (Option.mem_def.1 hw))
-  obtain ⟨w', hw', rfl⟩ := Option.map_eq_some_iff.1 hc
-  exact ⟨w', hw', (OrderDual.toDual_le_toDual.1 hwc).trans hle⟩
+    (hσ : I.SortAt u p σ) : J.SortAt v' p σ :=
+  PartialMoore.PathAtom.Holds.of_simulatedBy (d := .type p (OrderDual.toDual σ)) h hσ
 
 theorem PathEq.of_simulatedBy (h : I.toPartialMoore.SimulatedBy J.toPartialMoore u v')
     (hpq : I.PathEq u p q) : J.PathEq v' p q :=

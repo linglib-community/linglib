@@ -430,9 +430,8 @@ end Interpretation
 
 /-- An atom holds of an entity when its path has a value of its sort there, or its two paths
 lead from the entity to one entity. -/
-def PathAtom.Holds (I : Interpretation Sig U) (u : U) : PathAtom Sig → Prop
-  | .sort p σ => I.SortAt u p σ
-  | .eq p q => I.PathEq u p q
+abbrev PathAtom.Holds (I : Interpretation Sig U) (u : U) (a : PathAtom Sig) : Prop :=
+  PartialMoore.PathAtom.Holds I.toPartialMoore u a
 
 @[simp] theorem PathAtom.holds_sort {I : Interpretation Sig U} {u : U} {p : Path Sig} {σ : Srt} :
     (PathAtom.sort p σ).Holds I u ↔ I.SortAt u p σ := Iff.rfl
@@ -473,23 +472,10 @@ theorem models_ofConstraints_iff :
   simp only [models_iff, Grammar.mem_ofList, List.forall_mem_map,
     Constraint.toDescription_toFormula, satisfies_toFormula]
 
-/-- An atom that holds of an entity holds of every entity whose feature structure the entity's
-subsumes. -/
-theorem _root_.HPSG.RSRL.PathAtom.Holds.of_simulatedBy {V : Type*} {J : Interpretation Sig V}
-    {v : V} {a : PathAtom Sig} (h : I.toPartialMoore.SimulatedBy J.toPartialMoore u v)
-    (ha : a.Holds I u) : a.Holds J v := by
-  cases a
-  exacts [SortAt.of_simulatedBy h ha, PathEq.of_simulatedBy h ha]
-
 /-- A homomorphism preserves the atoms of an attribute-value description. -/
 theorem Hom.holds {V : Type*} {J : Interpretation Sig V} (f : Hom I J) {a : PathAtom Sig}
     (ha : a.Holds I u) : a.Holds J (f u) :=
-  ha.of_simulatedBy (f.simulatedBy u)
-
-instance _root_.HPSG.RSRL.PathAtom.decidableHolds [DecidableLE Srt] [DecidableEq U] (u : U) :
-    (a : PathAtom Sig) → Decidable (a.Holds I u)
-  | .sort p σ => inferInstanceAs (Decidable (I.SortAt u p σ))
-  | .eq p q => inferInstanceAs (Decidable (I.PathEq u p q))
+  PartialMoore.PathAtom.Holds.of_simulatedBy (f.simulatedBy u) ha
 
 /-- Whether an interpretation on a finite universe is a model of a list of constraints is
 decided on the atoms, by following their paths, without interpreting the formulae that state
