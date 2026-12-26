@@ -25,6 +25,10 @@ keeps only the type at the end of each path and which paths lead to the same nod
 result, `FeatureStructure.subsumes_iff_abs_le`, says that `A` subsumes `B` exactly when
 `A.abs ≤ B.abs`.
 
+A node *contains* the nodes that its features lead to, directly or through other nodes. Containment
+is a preorder on the nodes (`PartialMoore.Node`) with the root at the bottom, as dominance is on a
+tree, so the command relations of trees are defined on feature structures too.
+
 Grammars describe feature structures by *path equations*. An atomic description says that a path
 leads to a node of at least a given type, or that two paths lead to the same node, as the subject
 of *try* and the subject of its complement do. It is evaluated at a node of a partial Moore
@@ -103,6 +107,35 @@ def featureStructure : FeatureStructure {q // M.Reaches s q} α β where
     obtain ⟨q', hq', e⟩ := Option.map_eq_some_iff.1
       ((M.map_val_evalFrom_reachable s ⟨s, .refl⟩ x).trans hx)
     exact reaches_iff_exists_evalFrom.2 ⟨x, hq'.trans (congrArg some (Subtype.ext e))⟩
+
+/-! ### Containment -/
+
+/-- The nodes of a machine under containment, in which `q ≤ q'` when a path leads from `q` to `q'`.
+It is a preorder, since nodes on a cycle contain each other. -/
+def Node (_ : PartialMoore σ α β) := σ
+
+namespace Node
+
+variable {M}
+
+instance : Preorder M.Node where
+  le := M.Reaches
+  le_refl _ := .refl
+  le_trans _ _ _ := Relation.ReflTransGen.trans
+
+theorem le_iff {q q' : M.Node} : q ≤ q' ↔ M.Reaches q q' := .rfl
+
+instance [Fintype σ] : Fintype M.Node := inferInstanceAs (Fintype σ)
+
+instance [DecidableEq σ] : DecidableEq M.Node := inferInstanceAs (DecidableEq σ)
+
+instance [Fintype σ] [DecidableEq σ] [DecidableRel M.Succ] : DecidableLE M.Node := fun q q' ↦
+  inferInstanceAs (Decidable (Relation.ReflTransGen M.Succ q q'))
+
+instance [Fintype σ] [DecidableEq σ] [DecidableRel M.Succ] : DecidableLT M.Node :=
+  decidableLTOfDecidableLE
+
+end Node
 
 end PartialMoore
 
@@ -250,7 +283,8 @@ def forcedSetoid : Setoid {p // Forced D p p} where
 variable {D} {p p' : List F}
 
 theorem Forced.forcedTypes_eq (h : Forced D p p') : forcedTypes D p = forcedTypes D p' :=
-  Set.ext fun _ ↦ ⟨fun ⟨r, hr, ha⟩ ↦ ⟨r, h.symm.trans hr, ha⟩, fun ⟨r, hr, ha⟩ ↦ ⟨r, h.trans hr, ha⟩⟩
+  Set.ext fun _ ↦ ⟨fun ⟨r, hr, ha⟩ ↦ ⟨r, h.symm.trans hr, ha⟩,
+    fun ⟨r, hr, ha⟩ ↦ ⟨r, h.trans hr, ha⟩⟩
 
 variable [Preorder T] {M : PartialMoore Q F T} {q r : Q}
 
