@@ -10,36 +10,40 @@ public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.Projectivity
 
 /-!
-# Local orders
+# Neighbour arrangements
 
-A local order of a tree orders each head together with its dependents. It says where the head stands
-among its dependents and in what order the dependents come. It determines an order of the whole
-sentence: each dependent is replaced by its own phrase, ordered in the same way. Every phrase of the
-resulting sentence is unbroken, and every projective order of the tree arises from exactly one local
-order.
+A neighbour arrangement of a tree puts each head in order together with its dependents. It says
+where the head stands among its dependents and in what order the dependents come. It determines an
+order of the whole sentence: each dependent is replaced by its own phrase, ordered in the same way.
+Every phrase of the resulting sentence is unbroken, and every projective order of the tree arises
+from exactly one neighbour arrangement.
 
-The projective arrangements of a tree are therefore its local orders, and a tree in which `v` has
-`deg v` dependents has `∏ v, (deg v + 1)!` of them. The directions of the dependencies are what
-remains of a local order when the order of the dependents on one side of the head is forgotten.
+The projective arrangements of a tree are therefore its neighbour arrangements, and a tree in which
+`v` has `deg v` dependents has `∏ v, (deg v + 1)!` of them. The directions of the dependencies are
+what remains of a neighbour arrangement when the order of the dependents on one side of the head is
+forgotten.
 
 ## Main definitions
 
-* `WordOrder.LocalOrder`: an order of each vertex with its out-neighbours, and of the roots.
-* `WordOrder.LocalOrder.arrangement`: the order of the sentence that a local order determines.
-* `Digraph.IsBranching.projectiveEquivLocalOrder`: the projective arrangements of a branching are
-  its local orders.
+* `Digraph.NeighborArrangement`: an order of each vertex together with its out-neighbours, and of
+  the roots.
+* `Digraph.NeighborArrangement.arrangement`: the order of the sentence that a neighbour arrangement
+  determines.
+* `Digraph.IsBranching.projectiveEquivNeighborArrangement`: the projective arrangements of a
+  branching are its neighbour arrangements.
 
 ## Main results
 
-* `WordOrder.LocalOrder.isProjective_arrangement`: the arrangement of a local order is projective.
-* `WordOrder.LocalOrder.arrangement_lt_iff`: it orders each head and its dependents as given.
+* `Digraph.NeighborArrangement.isProjective_arrangement`: the arrangement of the sentence is
+  projective.
+* `Digraph.NeighborArrangement.arrangement_lt_iff`: it orders each head and its dependents as given.
 * `Digraph.IsBranching.card_isProjective`, `Digraph.IsArborescence.card_isProjective`: the number
   of projective arrangements of a branching, and of a tree.
 
 ## Implementation notes
 
-A branching may have several roots, whose order no head determines. A local order arranges them as
-well, at the index `none`, so that the correspondence holds without assuming a single root.
+A branching may have several roots, whose order no head determines. A neighbour arrangement orders
+them as well, at the index `none`, so that the correspondence holds without assuming a single root.
 
 Each word is placed by the list of ranks on the way to it from the root, followed by its rank among
 its own dependents, and the sentence is the lexicographic order of these lists. The words of a
@@ -53,30 +57,31 @@ phrase are the lists with a common initial part, which is why a phrase is unbrok
 
 @[expose] public section
 
-open Finset Relation
+open Finset Relation WordOrder
 
-namespace WordOrder
+namespace Digraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Digraph V} [DecidableRel G.Adj] {n : ℕ}
   {i : Option V} {a b v w x y : V}
 
-/-- The sets of words that a local order arranges: `v` with its dependents at `some v`, and the
-roots at `none`. -/
-def LocalOrder.carrier (G : Digraph V) [DecidableRel G.Adj] : Option V → Finset V
+/-- The sets of words that a neighbour arrangement orders: `v` with its dependents at `some v`, and
+the roots at `none`. -/
+def NeighborArrangement.carrier (G : Digraph V) [DecidableRel G.Adj] : Option V → Finset V
   | none => G.rootFinset
   | some v => insert v (G.outNeighborFinset v)
 
-@[simp] theorem LocalOrder.mem_carrier_none :
+@[simp] theorem NeighborArrangement.mem_carrier_none :
     w ∈ carrier G none ↔ ∀ v, ¬ G.Adj v w := Digraph.mem_rootFinset
 
-@[simp] theorem LocalOrder.mem_carrier_some :
+@[simp] theorem NeighborArrangement.mem_carrier_some :
     w ∈ carrier G (some v) ↔ w = v ∨ G.Adj v w := by simp [carrier]
 
-/-- A local order of `G`: an order of each vertex with its out-neighbours, and of the roots. -/
-abbrev LocalOrder (G : Digraph V) [DecidableRel G.Adj] :=
-  ∀ i : Option V, Arrangement (LocalOrder.carrier G i) #(LocalOrder.carrier G i)
+/-- A neighbour arrangement of `G`: an order of each vertex together with its out-neighbours, and of
+the roots. -/
+abbrev NeighborArrangement (G : Digraph V) [DecidableRel G.Adj] :=
+  ∀ i : Option V, Arrangement (NeighborArrangement.carrier G i) #(NeighborArrangement.carrier G i)
 
-open LocalOrder (carrier)
+open NeighborArrangement (carrier)
 
 /-! ### The words a member of a carrier stands for -/
 
@@ -93,12 +98,12 @@ private theorem not_mem_block_of_ne (hG : G.IsBranching) (ha : a ∈ carrier G i
   intro hy
   cases i with
   | none =>
-    rw [LocalOrder.mem_carrier_none] at ha hb
+    rw [NeighborArrangement.mem_carrier_none] at ha hb
     have key : ∀ {a b}, (∀ v, ¬ G.Adj v b) → a ≠ b → ¬ G.Reachable a b := fun hb hab h ↦
       (ReflTransGen.cases_tail h).elim (fun h ↦ hab h.symm) fun ⟨c, _, hc⟩ ↦ hb c hc
     exact Set.disjoint_left.1 (hG.disjoint_reachSet (key hb hab) (key ha hab.symm)) hx.2 hy.2
   | some v =>
-    rw [LocalOrder.mem_carrier_some] at ha hb
+    rw [NeighborArrangement.mem_carrier_some] at ha hb
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · exact hab rfl
     · exact hG.not_reachable_of_adj hb (hx.1 rfl ▸ hy.2)
@@ -108,8 +113,8 @@ private theorem not_mem_block_of_ne (hG : G.IsBranching) (ha : a ∈ carrier G i
 private theorem exists_mem_block_of_reachable (hG : G.IsBranching) (h : G.Reachable v x) :
     ∃ a ∈ carrier G (some v), x ∈ block G (some v) a := by
   obtain rfl | ⟨c, hc, hcx⟩ := ReflTransGen.cases_head h
-  · exact ⟨v, LocalOrder.mem_carrier_some.2 (.inl rfl), self_mem_block⟩
-  · exact ⟨c, LocalOrder.mem_carrier_some.2 (.inr hc),
+  · exact ⟨v, NeighborArrangement.mem_carrier_some.2 (.inl rfl), self_mem_block⟩
+  · exact ⟨c, NeighborArrangement.mem_carrier_some.2 (.inr hc),
       fun e ↦ absurd (Option.some.inj e) (hG.ne_of_adj hc), hcx⟩
 
 private theorem exists_mem_block_none (hG : G.IsBranching) (x : V) :
@@ -167,38 +172,40 @@ private theorem lt_of_mem_block (hG : G.IsBranching) {σ : Arrangement V n}
   · exact not_mem_block_of_ne hG ha hb hne self_mem_block (hc hy self_mem_block h'.le hab.le)
   · exact not_mem_block_of_ne hG ha hb hne (hc self_mem_block hx h' (not_lt.1 h)) hy
 
-/-! ### The arrangement with a given local order -/
+/-! ### The arrangement with a given neighbour arrangement -/
 
 /-- The rank of `a` in the carrier at `i`. -/
-private def rank (o : LocalOrder G) (i : Option V) (a : V) : ℕ :=
+private def rank (o : G.NeighborArrangement) (i : Option V) (a : V) : ℕ :=
   if h : a ∈ carrier G i then o i ⟨a, h⟩ else 0
 
-private theorem rank_lt_rank (o : LocalOrder G) (ha : a ∈ carrier G i) (hb : b ∈ carrier G i) :
+private theorem rank_lt_rank (o : G.NeighborArrangement) (ha : a ∈ carrier G i)
+    (hb : b ∈ carrier G i) :
     rank o i a < rank o i b ↔ o i ⟨a, ha⟩ < o i ⟨b, hb⟩ := by
   simp [rank, ha, hb]
 
 /-- The ranks on the way to `v` from the root above it. -/
-private noncomputable def path (hG : G.IsBranching) (o : LocalOrder G) : V → List ℕ :=
+private noncomputable def path (hG : G.IsBranching) (o : G.NeighborArrangement) : V → List ℕ :=
   hG.wellFounded_transGen.fix fun v ih ↦ open Classical in
     if h : ∃ u, G.Adj u v then ih h.choose (.single h.choose_spec) ++ [rank o (some h.choose) v]
     else [rank o none v]
 
-private theorem path_of_adj (hG : G.IsBranching) (o : LocalOrder G) (h : G.Adj v w) :
+private theorem path_of_adj (hG : G.IsBranching) (o : G.NeighborArrangement) (h : G.Adj v w) :
     path hG o w = path hG o v ++ [rank o (some v) w] := by
   have h' : ∃ u, G.Adj u w := ⟨v, h⟩
   have e : h'.choose = v := hG.leftUnique_adj h'.choose_spec h
   rw [path, WellFounded.fix_eq, dite_eq_left h']
   exact congrArg (fun u ↦ path hG o u ++ [rank o (some u) w]) e
 
-private theorem path_of_root (hG : G.IsBranching) (o : LocalOrder G) (h : ∀ v, ¬ G.Adj v w) :
+private theorem path_of_root (hG : G.IsBranching) (o : G.NeighborArrangement)
+    (h : ∀ v, ¬ G.Adj v w) :
     path hG o w = [rank o none w] := by
   rw [path, WellFounded.fix_eq, dite_eq_right (not_exists.2 h)]
 
 /-- The place of `v`: the ranks on the way to it, then its rank among its dependents. -/
-private noncomputable def place (hG : G.IsBranching) (o : LocalOrder G) (v : V) : List ℕ :=
+private noncomputable def place (hG : G.IsBranching) (o : G.NeighborArrangement) (v : V) : List ℕ :=
   path hG o v ++ [rank o (some v) v]
 
-private theorem prefix_place (hG : G.IsBranching) (o : LocalOrder G) (ha : a ∈ carrier G i)
+private theorem prefix_place (hG : G.IsBranching) (o : G.NeighborArrangement) (ha : a ∈ carrier G i)
     (hx : x ∈ block G i a) : i.elim [] (path hG o) ++ [rank o i a] <+: place hG o x := by
   have hpath : ∀ {a x}, G.Reachable a x → path hG o a <+: path hG o x := fun h ↦ by
     induction h with
@@ -215,20 +222,20 @@ private theorem prefix_place (hG : G.IsBranching) (o : LocalOrder G) (ha : a ∈
       have hav : a ≠ v := fun e ↦ h (congrArg some e.symm)
       exact path_of_adj hG o (by simpa [hav] using ha)
 
-private theorem place_lt_place (hG : G.IsBranching) (o : LocalOrder G) (ha : a ∈ carrier G i)
-    (hb : b ∈ carrier G i) (hab : rank o i a < rank o i b) (hx : x ∈ block G i a)
-    (hy : y ∈ block G i b) : place hG o x < place hG o y := by
+private theorem place_lt_place (hG : G.IsBranching) (o : G.NeighborArrangement)
+    (ha : a ∈ carrier G i) (hb : b ∈ carrier G i) (hab : rank o i a < rank o i b)
+    (hx : x ∈ block G i a) (hy : y ∈ block G i b) : place hG o x < place hG o y := by
   obtain ⟨s, hs⟩ := prefix_place hG o ha hx
   obtain ⟨t, ht⟩ := prefix_place hG o hb hy
   rw [← hs, ← ht, List.append_assoc, List.append_assoc, List.append_left_lt_iff]
   exact List.cons_lt_cons_of_lt hab
 
-private theorem rank_lt_or_gt (o : LocalOrder G) (ha : a ∈ carrier G i) (hb : b ∈ carrier G i)
-    (hab : a ≠ b) : rank o i a < rank o i b ∨ rank o i b < rank o i a := by
+private theorem rank_lt_or_gt (o : G.NeighborArrangement) (ha : a ∈ carrier G i)
+    (hb : b ∈ carrier G i) (hab : a ≠ b) : rank o i a < rank o i b ∨ rank o i b < rank o i a := by
   rw [rank_lt_rank o ha hb, rank_lt_rank o hb ha]
   exact lt_or_gt_of_ne fun h ↦ hab (congrArg Subtype.val ((o i).injective h))
 
-private theorem place_injective (hG : G.IsBranching) (o : LocalOrder G) :
+private theorem place_injective (hG : G.IsBranching) (o : G.NeighborArrangement) :
     Function.Injective (place hG o) := fun x y h ↦ by
   by_contra hxy
   obtain ⟨i, a, ha, b, hb, hab, hx, hy⟩ := exists_separating hG hxy
@@ -238,13 +245,13 @@ private theorem place_injective (hG : G.IsBranching) (o : LocalOrder G) :
 /-- The arrangement in which every head and its dependents have the order `o` gives them and every
 yield is unbroken. -/
 @[no_expose]
-noncomputable def LocalOrder.arrangement (hn : Fintype.card V = n) (hG : G.IsBranching)
-    (o : LocalOrder G) : Arrangement V n :=
+noncomputable def NeighborArrangement.arrangement (hn : Fintype.card V = n) (hG : G.IsBranching)
+    (o : G.NeighborArrangement) : Arrangement V n :=
   .ofInjective (place hG o) (place_injective hG o) hn
 
-namespace LocalOrder
+namespace NeighborArrangement
 
-variable (hn : Fintype.card V = n) (hG : G.IsBranching) (o : LocalOrder G)
+variable (hn : Fintype.card V = n) (hG : G.IsBranching) (o : G.NeighborArrangement)
 
 theorem isProjective_arrangement : (G.comap (o.arrangement hn hG).symm).IsProjective := by
   refine (Digraph.isProjective_iff _).2 fun v x hx y hy z hxz hzy ↦ ?_
@@ -278,20 +285,14 @@ theorem arrangement_lt_iff {x y : carrier G i} :
   rcases (not_lt.1 h').eq_or_lt with e | h'
   exacts [h.ne (congrArg _ (congrArg Subtype.val ((o i).injective e.symm))), h.not_gt (key h')]
 
-end LocalOrder
+end NeighborArrangement
 
-end WordOrder
+open NeighborArrangement
 
-namespace Digraph
-
-open WordOrder LocalOrder
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : Digraph V} [DecidableRel G.Adj] {n : ℕ}
-
-/-- The projective arrangements of a branching are its local orders. -/
-noncomputable def IsBranching.projectiveEquivLocalOrder (hG : G.IsBranching)
+/-- The projective arrangements of a branching are its neighbour arrangements. -/
+noncomputable def IsBranching.projectiveEquivNeighborArrangement (hG : G.IsBranching)
     (hn : Fintype.card V = n) :
-    {σ : Arrangement V n // (G.comap σ.symm).IsProjective} ≃ LocalOrder G where
+    {σ : Arrangement V n // (G.comap σ.symm).IsProjective} ≃ G.NeighborArrangement where
   toFun σ i := σ.1.restrict (carrier G i)
   invFun o := ⟨o.arrangement hn hG, o.isProjective_arrangement hn hG⟩
   left_inv σ := Subtype.ext <| Eq.symm <| Arrangement.ext_of_lt fun x y h ↦ by
@@ -299,28 +300,31 @@ noncomputable def IsBranching.projectiveEquivLocalOrder (hG : G.IsBranching)
     obtain ⟨i, a, ha, b, hb, hab, hx, hy⟩ := exists_separating hG hxy
     have h' : σ.1 a < σ.1 b := (lt_or_gt_of_ne (σ.1.injective.ne hab)).resolve_right
       fun h' ↦ h.not_gt (lt_of_mem_block hG σ.2 hb ha h' hy hx)
-    let o : LocalOrder G := fun i ↦ σ.1.restrict (carrier G i)
+    let o : G.NeighborArrangement := fun i ↦ σ.1.restrict (carrier G i)
     exact (Arrangement.ofInjective_lt_iff (place_injective hG o) hn).2 (place_lt_place hG o ha hb
       ((rank_lt_rank o ha hb).2 ((Arrangement.restrict_lt_iff _ _).2 h')) hx hy)
   right_inv o := funext fun i ↦ Arrangement.ext_of_lt fun x y h ↦
     (o.arrangement_lt_iff hn hG).1 ((Arrangement.restrict_lt_iff _ _).1 h)
 
-@[simp] theorem IsBranching.projectiveEquivLocalOrder_apply (hG : G.IsBranching)
+@[simp] theorem IsBranching.projectiveEquivNeighborArrangement_apply (hG : G.IsBranching)
     (hn : Fintype.card V = n) (σ : {σ : Arrangement V n // (G.comap σ.symm).IsProjective})
-    (i : Option V) : hG.projectiveEquivLocalOrder hn σ i = σ.1.restrict (carrier G i) := rfl
+    (i : Option V) :
+    hG.projectiveEquivNeighborArrangement hn σ i = σ.1.restrict (carrier G i) := rfl
 
-@[simp] theorem IsBranching.coe_projectiveEquivLocalOrder_symm_apply (hG : G.IsBranching)
-    (hn : Fintype.card V = n) (o : LocalOrder G) :
-    ((hG.projectiveEquivLocalOrder hn).symm o : Arrangement V n) = o.arrangement hn hG := rfl
+@[simp] theorem IsBranching.coe_projectiveEquivNeighborArrangement_symm_apply (hG : G.IsBranching)
+    (hn : Fintype.card V = n) (o : G.NeighborArrangement) :
+    ((hG.projectiveEquivNeighborArrangement hn).symm o : Arrangement V n) =
+      o.arrangement hn hG := rfl
 
-/-- A branching has as many projective arrangements as it has local orders. -/
+/-- A branching has as many projective arrangements as it has neighbour
+arrangements. -/
 theorem IsBranching.card_isProjective (hG : G.IsBranching) (hn : Fintype.card V = n) :
     Nat.card {σ : Arrangement V n // (G.comap σ.symm).IsProjective} =
       (#G.rootFinset).factorial * ∏ v, (#(G.outNeighborFinset v) + 1).factorial := by
   have hc : ∀ s : Finset V, Nat.card (Arrangement s #s) = (#s).factorial := fun s ↦ by
     rw [Nat.card_eq_fintype_card, Fintype.card_equiv (s.equivFin), Fintype.card_coe]
-  simp only [Nat.card_congr (hG.projectiveEquivLocalOrder hn), Nat.card_pi, Fintype.prod_option,
-    hc, carrier]
+  simp only [Nat.card_congr (hG.projectiveEquivNeighborArrangement hn), Nat.card_pi,
+    Fintype.prod_option, hc, carrier]
   exact congrArg _ (prod_congr rfl fun v _ ↦ by
     rw [card_insert_of_notMem (by simpa using hG.not_adj_self)])
 
