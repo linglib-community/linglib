@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.DependencyGrammar.Basic
+public import Linglib.Syntax.WordOrder.Arcs
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.Domain
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -50,7 +50,7 @@ every dependent stands next to its head.
 
 @[expose] public section
 
-open DependencyGrammar Finset
+open Finset
 
 variable {n : ℕ}
 

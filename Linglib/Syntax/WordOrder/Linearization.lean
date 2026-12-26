@@ -54,7 +54,7 @@ Directions are drawn for all pairs of words, and only those of the arcs matter.
 
 @[expose] public section
 
-open DependencyGrammar Function
+open Function
 
 namespace WordOrder
 

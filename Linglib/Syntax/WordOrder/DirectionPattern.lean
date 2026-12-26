@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.DependencyGrammar.Basic
+public import Linglib.Syntax.WordOrder.Arcs
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.HeadDirection
 
@@ -55,7 +55,7 @@ root and one elsewhere.
 
 @[expose] public section
 
-open DependencyGrammar Finset
+open Finset
 
 namespace WordOrder
 

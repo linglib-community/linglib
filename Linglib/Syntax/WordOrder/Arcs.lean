@@ -29,15 +29,14 @@ the second.
 
 ## Main definitions
 
-* `DependencyGrammar.arcs`: the pairs of a head and one of its dependents.
-* `DependencyGrammar.consecutiveArcs`: the pairs of arcs of which the second starts where the first
-  ends.
+* `WordOrder.arcs`: the pairs of a head and one of its dependents.
+* `WordOrder.consecutiveArcs`: the pairs of arcs of which the second starts where the first ends.
 
 ## Main results
 
-* `DependencyGrammar.prod_consecutiveArcs_fst`, `DependencyGrammar.prod_consecutiveArcs_snd`: a
-  product over consecutive arcs of a function of one of the two arcs is a product over arcs of its
-  powers by degree, and likewise for sums.
+* `WordOrder.prod_consecutiveArcs_fst`, `WordOrder.prod_consecutiveArcs_snd`: a product over
+  consecutive arcs of a function of one of the two arcs is a product over arcs of its powers by
+  degree, and likewise for sums.
 
 ## Implementation notes
 
@@ -58,7 +57,7 @@ the words.
 
 open Finset
 
-namespace DependencyGrammar
+namespace WordOrder
 
 variable (α : Type*) [Preorder α] [Fintype α] [DecidableRel (α := α) (· ⋖ ·)]
 
@@ -101,4 +100,4 @@ theorem prod_consecutiveArcs_snd :
   congr 1
   refine card_bij' (fun q _ ↦ q.1) (fun v _ ↦ (v, p.1)) ?_ ?_ ?_ ?_ <;> aesop
 
-end DependencyGrammar
+end WordOrder

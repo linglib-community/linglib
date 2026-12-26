@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.SuccPred.OrdConnected
-public import Linglib.Syntax.DependencyGrammar.Basic
+public import Linglib.Syntax.WordOrder.Arcs
 
 /-!
 # Catenae and constituents
@@ -50,7 +50,7 @@ adjacency are the unbroken stretches. The existence of a root is then automatic.
 
 @[expose] public section
 
-open Finset
+open Finset WordOrder
 
 namespace DependencyGrammar
 

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.DependencyGrammar.Basic
+public import Linglib.Syntax.WordOrder.Arcs
 public import Linglib.Syntax.WordOrder.DirectionPattern
 public import Linglib.Syntax.WordOrder.Harmony
 public import Mathlib.Algebra.Order.Ring.Defs
@@ -74,7 +74,7 @@ this turns the weights of the remaining dependencies into others of the same kin
 
 @[expose] public section
 
-open DependencyGrammar Finset Function
+open Finset Function
 
 namespace WordOrder
 
