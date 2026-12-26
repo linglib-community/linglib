@@ -6,7 +6,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Mereology.Atomic
-public import Linglib.Semantics.Plurality.NumberFeatures
+public import Linglib.Semantics.Plurality.Number
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Iota
@@ -201,7 +201,7 @@ def number (minimal : Bool) (P : Set D) : Set D := if minimal then dual.exact P 
 theorem number_subset (m : Bool) (P : Set D) : number m P ⊆ P := by
   cases m
   · exact subset_rfl
-  · exact fun _ ↦ Bundle.exact_le dual P
+  · exact Bundle.exact_subset dual P
 
 theorem number_inter_of_isLowerSet (m : Bool) (P : Set D) {L : Set D} (hL : IsLowerSet L) :
     number m (P ∩ L) = number m P ∩ L := by
@@ -221,7 +221,7 @@ theorem number_true_Ici_one : number true (Set.Ici 1 : Set ℕ) = {2} := by
     ext k
     simp only [Feature.mem_restrict_atomic_false, Nat.isAtom_iff_eq_one, Set.mem_Ici]
     omega
-  simp [number, dual, Bundle.exact, Bundle.step, h]
+  simp [number, dual, Bundle.exact, compositionOrder, h]
 
 end Region
 

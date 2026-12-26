@@ -2,7 +2,9 @@ module
 
 public import Linglib.Core.Order.Grade
 public import Linglib.Semantics.Mereology.Basic
+public import Linglib.Semantics.Modification.Basic
 public import Linglib.Syntax.Number.Bivalent
+public import Mathlib.Order.KrullDimension
 
 /-!
 # Number features as region operators
@@ -11,28 +13,36 @@ Harbour decomposes grammatical number into three features acting on a region of 
 join-semilattice of individuals. `[±atomic]` keeps the region's atoms or the rest, `[±minimal]`
 its minimal elements or the rest, and `[±additive]` the elements whose join with any element of a
 subregion stays in it. Features compose by application, so the dual is `[+minimal]` applied to
-`[−atomic]`, and the trial `[+minimal]` applied to `[−minimal]` applied to `[−atomic]`. Which
-bundle a value names depends on the number system: the plural of English is `[−atomic]`, that of
-a language with a dual `[−atomic, −minimal]`. The systems a parameter setting generates, and the
-cells of their bundles, are computed in `Studies/Harbour2014.lean`.
+`[−atomic]`, and the trial `[+minimal]` applied to `[−minimal]` applied to `[−atomic]`.
+
+`[±atomic]` is an intersective modifier of regions, the meet with a fixed set, and `[±minimal]` is
+not: which elements it keeps depends on the region. Applying `[−minimal]` repeatedly strips a region
+of its layers, so that `[+minimal]` after `n` applications of `[−minimal]` selects the elements of
+height `n` in the region.
+
+A number head carries a bundle of features, whose values compose in a fixed order. Features commute
+with the preimage along a strictly monotone map along which parts lift, such as cardinality, so the
+region a bundle selects from a lattice of individuals can be computed on their numbers.
 
 ## Main definitions
 
 * `Number.Feature.restrict`: the region a valued feature selects from a region.
+* `Number.Feature.compose`: the region a list of valued features selects from a region.
+* `Number.Bundle.exact`: the region the `[±atomic]` and `[±minimal]` values of a bundle select.
 * `Number.additiveIn`: the `[+additive]` elements of a subregion.
 
 ## Main results
 
-* `Number.additive_subregion_is_cum`: the `[+additive]` elements form a cumulative region.
+* `Number.Feature.isIntersective_restrict_atomic`: `[±atomic]` is intersective.
 * `Number.singular_subset_minimal`: in a region without the null individual an atom is minimal,
   so `[+atomic]` entails `[+minimal]`.
-* `Number.atomize_eq_of_atoms`: `[+minimal]` applied to a region of atoms changes nothing.
-* `Number.not_restrict_minimal_false_atomize`: `[−minimal]` applied after `[+minimal]` is empty.
-* `Number.Feature.restrict_preimage`: a feature commutes with the preimage along a strictly
-  monotone map along which parts lift.
-* `Number.Feature.restrict_grade_preimage`: in a part structure graded by `ℕ`, a feature acts on
-  the individuals of given grades as it acts on the grades.
-* `Number.Feature.restrict_inter_of_isLowerSet`: a feature's selection restricts to a lower set.
+* `Number.restrict_minimal_false_eq_empty_iff`: `[−minimal]` is empty exactly on quantized regions.
+* `Number.mem_atomize_iterate_restrict_minimal_false_iff`: `[+minimal]` after `n` applications of
+  `[−minimal]` selects the elements of height `n`.
+* `Number.Feature.compose_inter_preimage`: features commute with the preimage along a map that is
+  strictly monotone on a region and along which parts lift.
+* `Number.Bundle.exact_eq_empty`: a bundle with `[+atomic]` and `[−minimal]` denotes nothing.
+* `Number.additive_subregion_is_cum`: the `[+additive]` elements form a cumulative region.
 
 ## Implementation notes
 
@@ -40,20 +50,23 @@ Harbour presupposes that the element lies in the region (`[±minimal]`) and in t
 (`[±additive]`); here these are conjuncts. Minimality is mathlib's `Minimal`, exposed as
 `Mereology.atomize`. With a null individual in the region an atom has a proper part, so
 `[+atomic]` no longer entails `[+minimal]`; Martí's revision of `[±minimal]` for that case, which
-counts only parts of nonzero numerosity, is not modelled. `[−atomic]` gives the exclusive plural.
-Whether the inclusive reading in downward-entailing contexts is a second meaning or an implicature
-is open: Martí argues for the former within Harbour's typology, an inclusive-only plural lacking the
-`[−atomic]` that duals and paucals are built on, and the experiments of Tieu, Bill, Romoli and Crain
-favour the latter (`Studies/TieuEtAl2020.lean`). `Number.dom` states the inclusive-only reading of
-a bundle, and competition recovers these regions from it for the singular and plural alone
-(`Number.strengthen_plural`). The operators apply to events as well as individuals.
+counts only parts of nonzero numerosity, is not modelled.
+
+`[−atomic]` gives the exclusive plural. Whether the inclusive reading in downward-entailing contexts
+is a second meaning or an implicature is open. Martí argues for the former within Harbour's
+typology, an inclusive-only plural lacking the `[−atomic]` that duals and paucals are built on, and
+the experiments of Tieu, Bill, Romoli and Crain favour the latter. The region of a bundle is called
+exact because the numbers it gives are those without the cut of `[±additive]`, which Harbour opposes
+to the approximative numbers.
+
+The operators apply to events as well as individuals.
 
 ## References
 
-* [harbour-2014] (9) and (10), p. 195; (20) and (21), p. 202; (30), p. 210
+* [harbour-2014]
 * [marti-2020a]
-* [marti-2020b] pp. 3:30–3:31
-* [marti-2022] (8) and (9), pp. 217–218; (40), p. 224
+* [marti-2020b]
+* [marti-2022]
 * [tieu-etal-2020]
 * [link-1983]
 -/
@@ -62,7 +75,8 @@ a bundle, and competition recovers these regions from it for the singular and pl
 
 namespace Number
 
-open Mereology (CUM atomize atomize_ne_bot atomize_preimage atomize_subset)
+open Mereology (CUM QUA atomize atomize_inter_preimage atomize_ne_bot atomize_preimage
+  atomize_subset)
 
 variable {D : Type*}
 
@@ -127,11 +141,20 @@ theorem Feature.restrict_le (f : Feature) (v : Bool) (P : Set D) : f.restrict v 
   | .minimal, true => atomize_subset P
   | .additive, _ => subset_rfl
 
-/-- The minimal elements of a region of minimal elements are all of them, so
-`(−minimal(+minimal(P)))` is empty. -/
-theorem not_restrict_minimal_false_atomize (P : Set D) (x : D) :
-    x ∉ Feature.restrict .minimal false (atomize P) :=
-  fun h ↦ h.2 ⟨h.1, fun _ hy hyx ↦ h.1.2 hy.1 hyx⟩
+/-- `[±atomic]` is an intersective modifier of regions: it meets a region with the atoms or with
+the rest, whatever the region. -/
+theorem Feature.isIntersective_restrict_atomic (v : Bool) :
+    Modifier.IsIntersective (Feature.restrict .atomic v : Set D → Set D) := by
+  cases v
+  exacts [⟨{x | IsAtom x}ᶜ, fun P ↦ by ext x; simp [and_comm]⟩,
+    ⟨{x | IsAtom x}, fun P ↦ by ext x; simp [and_comm]⟩]
+
+/-- `[−minimal]` selects nothing exactly from the quantized regions, whose elements are all
+minimal. -/
+theorem restrict_minimal_false_eq_empty_iff :
+    Feature.restrict .minimal false P = ∅ ↔ QUA P := by
+  rw [Feature.restrict, Set.sdiff_eq_empty]
+  exact ⟨(setOfPred_minimal_antichain _).subset, fun h _ ↦ h.minimal_mem_iff.2⟩
 
 /-- An atom of a region excluding the null individual is minimal in it, so
 `[+atomic]` entails `[+minimal]`. -/
@@ -139,21 +162,118 @@ theorem singular_subset_minimal (hP : ∀ y ∈ P, y ≠ ⊥)
     (hx : x ∈ Feature.restrict .atomic true P) : x ∈ atomize P :=
   ⟨hx.1, fun _ hy hle ↦ ((hx.2.le_iff_eq (hP _ hy)).1 hle).ge⟩
 
-/-- Over a region of atoms `[+minimal]` selects everything, so `(+minimal(+atomic(P)))` is
-`(+atomic(P))`, the singular. -/
-theorem atomize_eq_of_atoms (hAll : ∀ x ∈ P, IsAtom x) : atomize P = P :=
-  (atomize_subset P).antisymm fun x hPx ↦
-    singular_subset_minimal (fun y hy ↦ (hAll y hy).1) ⟨hPx, hAll x hPx⟩
+/-! ### Recursion on `[±minimal]`
+
+Each application of `[−minimal]` removes the lowest layer of what the last one left, so `n` of them
+leave the elements above `n` layers. How many layers of a region lie below an element is its height
+in the region, the length of the longest chain of the region that ends in it. -/
+
+section Height
+
+theorem iterate_restrict_minimal_false_subset (n : ℕ) (P : Set D) :
+    (Feature.restrict .minimal false)^[n] P ⊆ P := by
+  induction n with
+  | zero => exact subset_rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    exact (Feature.restrict_le _ _ _).trans ih
+
+omit [OrderBot D] in
+private theorem mem_atomize_iff_height_eq {n : ℕ} {Q : Set D} (hQ : Q ⊆ P)
+    (h : ∀ x : P, (x : D) ∈ Q ↔ (n : ℕ∞) ≤ Order.height x) (x : P) :
+    (x : D) ∈ atomize Q ↔ Order.height x = n := by
+  rw [Order.height_eq_coe_iff_minimal_le_height]
+  exact ⟨fun hx ↦ ⟨(h x).1 hx.1, fun y hy hyx ↦ hx.2 ((h y).2 hy) hyx⟩,
+    fun hx ↦ ⟨(h x).2 hx.1, fun y hy hyx ↦ hx.2 (y := ⟨y, hQ hy⟩) ((h _).1 hy) hyx⟩⟩
+
+/-- `n` applications of `[−minimal]` leave the elements of height at least `n` in the region. -/
+theorem mem_iterate_restrict_minimal_false_iff (n : ℕ) (x : P) :
+    (x : D) ∈ (Feature.restrict .minimal false)^[n] P ↔ (n : ℕ∞) ≤ Order.height x := by
+  induction n generalizing x with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Feature.mem_restrict_minimal_false,
+      mem_atomize_iff_height_eq (iterate_restrict_minimal_false_subset n P) ih, ih,
+      Nat.cast_add_one, ENat.add_one_le_iff (ENat.natCast_ne_top n), lt_iff_le_and_ne, ne_comm]
+
+/-- `[+minimal]` after `n` applications of `[−minimal]` selects the elements of height `n` in the
+region. -/
+theorem mem_atomize_iterate_restrict_minimal_false_iff (n : ℕ) (x : P) :
+    (x : D) ∈ atomize ((Feature.restrict .minimal false)^[n] P) ↔ Order.height x = n :=
+  mem_atomize_iff_height_eq (iterate_restrict_minimal_false_subset n P)
+    (mem_iterate_restrict_minimal_false_iff n) x
+
+end Height
+
+/-! ### Composing features
+
+A sequence of valued features composes by application, the last in the list first. -/
+
+/-- The region a list of valued features selects from `P`, the features applying from the last to
+the first: `[(.minimal, true), (.atomic, false)]` gives `(+minimal(−atomic(P)))`. -/
+def Feature.compose (l : List (Feature × Bool)) (P : Set D) : Set D :=
+  l.foldr (fun v ↦ v.1.restrict v.2) P
+
+@[simp] theorem Feature.compose_nil (P : Set D) : Feature.compose [] P = P := rfl
+
+@[simp] theorem Feature.compose_cons (v : Feature × Bool) (l : List (Feature × Bool)) (P : Set D) :
+    Feature.compose (v :: l) P = v.1.restrict v.2 (Feature.compose l P) := rfl
+
+theorem Feature.compose_subset (l : List (Feature × Bool)) (P : Set D) :
+    Feature.compose l P ⊆ P :=
+  List.foldrRecOn (motive := (· ⊆ P)) l _ subset_rfl fun _ h v _ ↦
+    (v.1.restrict_le v.2 _).trans h
+
+/-- Wherever `[±atomic]` stands in a composition, what is selected has the value it carries. -/
+theorem Feature.compose_subset_restrict_atomic {l : List (Feature × Bool)} {v : Bool}
+    (hv : (.atomic, v) ∈ l) (P : Set D) :
+    Feature.compose l P ⊆ Feature.restrict .atomic v P := by
+  induction l with
+  | nil => cases hv
+  | cons w l ih =>
+    obtain rfl | h := List.mem_cons.1 hv
+    · exact fun x hx ↦ by
+        cases v <;> exact ⟨Feature.compose_subset l P hx.1, hx.2⟩
+    · exact (w.1.restrict_le w.2 _).trans (ih h)
 
 /-! ### Regions along a map
 
-A strictly monotone map along which parts lift preserves and reflects minimality, and so the atoms,
-the minimal elements other than the null individual. The features then act on the preimage of a
-region as they act on the region. In a part structure graded by `ℕ` the grade is such a map. -/
+A map that is strictly monotone on a region, and along which the parts of an element of the region
+lift to parts in the region, preserves and reflects minimality there. The features then act on the
+region as they act on its image. In a part structure graded by `ℕ` the grade is such a map, and so
+is the inclusion of a lower set. -/
 
 section Preimage
 
 variable {E : Type*} [PartialOrder E] [OrderBot E] {g : D → E}
+
+/-- Let `g` be strictly monotone on a region `R` and match its atoms with atoms, and let every part
+of `g x` in `S` be the image of a part of `x` in `R`. Then a valued feature selects from the
+elements of `R` sent into `S` those sent into what it selects from `S`. -/
+theorem Feature.restrict_inter_preimage {R : Set D} {S : Set E} (hg : StrictMonoOn g R)
+    (ha : ∀ x ∈ R, IsAtom x ↔ IsAtom (g x))
+    (hf : ∀ x ∈ R, ∀ j ∈ S, j ≤ g x → ∃ y ∈ R, y ≤ x ∧ g y = j) (f : Feature) (v : Bool) :
+    f.restrict v (R ∩ g ⁻¹' S) = R ∩ g ⁻¹' f.restrict v S := by
+  match f, v with
+  | .atomic, true | .atomic, false => ext x; have := ha x; simp; tauto
+  | .minimal, true => exact atomize_inter_preimage hg hf
+  | .minimal, false =>
+    ext x
+    simp only [mem_restrict_minimal_false, atomize_inter_preimage hg hf, Set.mem_inter_iff,
+      Set.mem_preimage]
+    tauto
+  | .additive, _ => rfl
+
+/-- Composed features act on the elements of a region sent into `S` as they act on `S`. -/
+theorem Feature.compose_inter_preimage {R : Set D} {S : Set E} (hg : StrictMonoOn g R)
+    (ha : ∀ x ∈ R, IsAtom x ↔ IsAtom (g x))
+    (hf : ∀ x ∈ R, ∀ j ∈ S, j ≤ g x → ∃ y ∈ R, y ≤ x ∧ g y = j) (l : List (Feature × Bool)) :
+    Feature.compose l (R ∩ g ⁻¹' S) = R ∩ g ⁻¹' Feature.compose l S := by
+  induction l with
+  | nil => rfl
+  | cons v l ih =>
+    rw [compose_cons, compose_cons, ih, restrict_inter_preimage hg ha
+      fun x hx j hj ↦ hf x hx j (compose_subset l S hj)]
 
 /-- Under a strictly monotone map along which parts lift, a valued feature selects from the preimage
 of a region the preimage of what it selects from the region. -/
@@ -166,12 +286,9 @@ theorem Feature.restrict_preimage (hg : StrictMono g)
   have hatom : g ⁻¹' {y | IsAtom y} = {x | IsAtom x} := by
     rw [← atomize_ne_bot, ← atomize_preimage hg hf, ← atomize_ne_bot]
     exact congrArg atomize <| Set.ext fun x ↦ not_congr <| hbot ▸ hg.apply_eq_bot_iff
-  match f, v with
-  | .atomic, true => exact congrArg (g ⁻¹' S ∩ ·) hatom.symm
-  | .atomic, false => exact congrArg (g ⁻¹' S \ ·) hatom.symm
-  | .minimal, true => exact atomize_preimage hg hf S
-  | .minimal, false => exact congrArg (g ⁻¹' S \ ·) (atomize_preimage hg hf S)
-  | .additive, _ => rfl
+  simpa using f.restrict_inter_preimage (R := .univ) (S := S) (hg.strictMonoOn _)
+    (fun x _ ↦ (Set.ext_iff.1 hatom x).symm)
+    (fun _ _ _ _ h ↦ let ⟨y, hy, e⟩ := hf h; ⟨y, trivial, hy, e⟩) v
 
 /-- The region a valued feature selects from the individuals of the grades `S` is that of the
 grades it selects from `S`. -/
@@ -179,23 +296,66 @@ theorem Feature.restrict_grade_preimage [GradeMinOrder ℕ D] (f : Feature) (v :
     f.restrict v (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' f.restrict v S :=
   f.restrict_preimage grade_strictMono (fun _ _ ↦ exists_le_grade_eq) v S
 
+/-- Composed features select from the individuals of the grades `S` those of the grades they select
+from `S`. -/
+theorem Feature.compose_grade_preimage [GradeMinOrder ℕ D] (l : List (Feature × Bool))
+    (S : Set ℕ) : Feature.compose l (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' Feature.compose l S :=
+  (List.foldr_hom (grade ℕ ⁻¹' ·) fun v S ↦ v.1.restrict_grade_preimage v.2 S)
+
 end Preimage
 
-/-- A valued feature selects from the part of a region inside a lower set the part of its
+/-- Composed features select from the part of a region inside a lower set the part of their
 selection inside that set. -/
-theorem Feature.restrict_inter_of_isLowerSet (f : Feature) (v : Bool) (P : Set D) {L : Set D}
-    (hL : IsLowerSet L) : f.restrict v (P ∩ L) = f.restrict v P ∩ L := by
-  have key : atomize (P ∩ L) = atomize P ∩ L := Set.ext fun x ↦
-    ⟨fun h ↦ ⟨⟨h.1.1, fun y hy hyx ↦ h.2 ⟨hy, hL hyx h.1.2⟩ hyx⟩, h.1.2⟩,
-      fun h ↦ ⟨⟨h.1.1, h.2⟩, fun y hy hyx ↦ h.1.2 hy.1 hyx⟩⟩
-  match f, v with
-  | .atomic, true => ext x; simp only [mem_restrict_atomic_true, Set.mem_inter_iff]; tauto
-  | .atomic, false => ext x; simp only [mem_restrict_atomic_false, Set.mem_inter_iff]; tauto
-  | .minimal, true => exact key
-  | .minimal, false =>
-    ext x
-    simp only [mem_restrict_minimal_false, key, Set.mem_inter_iff]
-    tauto
-  | .additive, _ => rfl
+theorem Feature.compose_inter_of_isLowerSet (l : List (Feature × Bool)) (P : Set D) {L : Set D}
+    (hL : IsLowerSet L) : Feature.compose l (P ∩ L) = Feature.compose l P ∩ L := by
+  rw [Set.inter_comm P, Set.inter_comm _ L]
+  exact Feature.compose_inter_preimage (g := id) strictMonoOn_id (fun _ _ ↦ Iff.rfl)
+    (fun _ hx j _ hj ↦ ⟨j, hL hj hx, hj, rfl⟩) l
+
+/-! ### Bundles -/
+
+/-- The order in which the values of a bundle compose, `[±atomic]` before `[±minimal]` and the
+negative value of each before the positive, listed from the last to apply. -/
+def compositionOrder : List (Feature × Bool) :=
+  [(.minimal, true), (.minimal, false), (.atomic, true), (.atomic, false)]
+
+namespace Bundle
+
+/-- The region a bundle's `[±atomic]` and `[±minimal]` values select from `P`. These are the
+features of the exact numbers; the cut that `[±additive]` makes for the approximative ones is not
+fixed by the region. -/
+def exact (b : Bundle) (P : Set D) : Set D :=
+  Feature.compose (compositionOrder.filter (· ∈ b)) P
+
+theorem exact_subset (b : Bundle) (P : Set D) : b.exact P ⊆ P := Feature.compose_subset _ P
+
+theorem exact_subset_restrict_atomic {b : Bundle} {v : Bool} (hb : (.atomic, v) ∈ b) (P : Set D) :
+    b.exact P ⊆ Feature.restrict .atomic v P :=
+  Feature.compose_subset_restrict_atomic
+    (List.mem_filter.2 ⟨by cases v <;> simp [compositionOrder], decide_eq_true hb⟩) P
+
+/-- A bundle with `[+atomic]` and `[−minimal]` denotes nothing, since the atoms of a region are all
+minimal among themselves. -/
+theorem exact_eq_empty {b : Bundle} (ha : (.atomic, true) ∈ b) (hm : (.minimal, false) ∈ b)
+    (P : Set D) : b.exact P = ∅ := by
+  have key : ∀ Q : Set D, Feature.restrict .minimal false (Feature.restrict .atomic true Q) = ∅ :=
+    fun Q ↦ restrict_minimal_false_eq_empty_iff.2 fun x hx y hy hne hle ↦
+      hne ((hy.2.le_iff_eq hx.2.1).1 hle)
+  by_cases h₁ : (.minimal, true) ∈ b <;> by_cases h₂ : (.atomic, false) ∈ b <;>
+    simp [exact, compositionOrder, ha, hm, h₁, h₂, key, -Feature.restrict_minimal_true] <;>
+    exact Set.subset_empty_iff.1 (Feature.restrict_le _ _ _)
+
+/-- The region of a bundle among the individuals of the grades `S` is that of the grades of its
+region in `S`. -/
+theorem exact_grade_preimage [GradeMinOrder ℕ D] (b : Bundle) (S : Set ℕ) :
+    b.exact (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' b.exact S :=
+  Feature.compose_grade_preimage _ S
+
+/-- The region of a bundle inside a lower set is the part of its region inside that set. -/
+theorem exact_inter_of_isLowerSet (b : Bundle) (P : Set D) {L : Set D} (hL : IsLowerSet L) :
+    b.exact (P ∩ L) = b.exact P ∩ L :=
+  Feature.compose_inter_of_isLowerSet _ P hL
+
+end Bundle
 
 end Number

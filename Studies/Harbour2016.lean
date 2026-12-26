@@ -8,7 +8,6 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Syntax.Person.Partition
 public import Linglib.Syntax.Person.Specification
-public import Linglib.Semantics.Plurality.NumberFeatures
 public import Studies.Harbour2014
 public import Studies.Cysouw2003
 public import Linglib.Semantics.Plurality.FeatureAction

@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Context.Participants
 public import Linglib.Semantics.Reference.Gender
-public import Linglib.Semantics.Plurality.NumberFeatures
+public import Linglib.Semantics.Plurality.Number
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Syntax.Person.Deixis
 public import Linglib.Syntax.Gender.Bivalent
@@ -341,7 +341,7 @@ theorem Bundle.exact_subset_dom (b : Bundle) {x : E} (h : x ∈ b.exact Set.univ
   obtain ⟨f, _ | _⟩ := v
   · cases hv2
   · cases f
-    · exact ⟨trivial, Bundle.atom_of_exact hvb h⟩
+    · exact Bundle.exact_subset_restrict_atomic hvb _ h
     · trivial
     · trivial
 

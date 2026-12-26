@@ -111,9 +111,7 @@ theorem restrict_minimal_false_exh_alternatives
     Feature.restrict .minimal false (exh (alternatives P) P) =
       Bundle.exact {(.atomic, false), (.minimal, false)} P := by
   rw [exh_alternatives h]
-  simp only [Bundle.exact, Bundle.step, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq,
-    reduceCtorEq, Bool.true_eq_false, and_self, and_false, or_self, or_false, or_true,
-    ↓reduceIte, and_true]
+  simp [Bundle.exact, Number.compositionOrder]
 
 theorem atomize_eq_restrict_atomic_true
     (hP : ∀ x ∈ P, ∃ a ∈ Feature.restrict .atomic true P, a ≤ x) :

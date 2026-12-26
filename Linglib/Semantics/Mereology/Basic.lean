@@ -75,15 +75,25 @@ theorem atomize_subset (s : Set α) : atomize s ⊆ s := fun _ h ↦ h.prop
 @[simp] theorem atomize_Ici (a : α) : atomize (Set.Ici a) = {a} :=
   Set.ext fun _ ↦ minimal_ge_iff
 
+/-- Let `d` be strictly monotone on a region `r`, and let every part of `d x` in `t` be the image
+of a part of `x` in `r`. Then the minimal elements among those of `r` sent into `t` are those sent
+to a minimal element of `t`. -/
+theorem atomize_inter_preimage [PartialOrder β] {d : α → β} {r : Set α} {t : Set β}
+    (hd : StrictMonoOn d r) (hf : ∀ x ∈ r, ∀ k ∈ t, k ≤ d x → ∃ y ∈ r, y ≤ x ∧ d y = k) :
+    atomize (r ∩ d ⁻¹' t) = r ∩ d ⁻¹' atomize t := by
+  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1.1, h.1.2, fun k hk hkx ↦ ?_⟩, fun h ↦
+    MinimalFor.minimal_of_strictMonoOn (hd.mono Set.inter_subset_left)
+      ⟨⟨h.1, h.2.1⟩, fun _ hy ↦ h.2.2 hy.2⟩⟩
+  obtain ⟨y, hyr, hyx, rfl⟩ := hf x h.1.1 k hk hkx
+  exact hd.monotoneOn h.1.1 hyr (h.2 ⟨hyr, hk⟩ hyx)
+
 /-- Under a strictly monotone map along which parts lift, the minimal elements of the preimage of a
 region are the elements sent to a minimal element of the region. -/
 theorem atomize_preimage [PartialOrder β] {d : α → β} (hd : StrictMono d)
     (hf : Relation.Fibration (· ≤ ·) (· ≤ ·) d) (t : Set β) :
     atomize (d ⁻¹' t) = d ⁻¹' atomize t := by
-  refine Set.ext fun x ↦ ⟨fun h ↦ ⟨h.1, fun k hk hkx ↦ ?_⟩, fun h ↦
-    MinimalFor.minimal_of_strictMonoOn (hd.strictMonoOn _) ⟨h.1, fun _ hy ↦ h.2 hy⟩⟩
-  obtain ⟨y, hyx, rfl⟩ := hf hkx
-  exact hd.monotone (h.2 hk hyx)
+  simpa using atomize_inter_preimage (r := .univ) (hd.strictMonoOn _) fun _ _ _ _ h ↦
+    let ⟨y, hy, e⟩ := hf h; ⟨y, trivial, hy, e⟩
 
 end PartialOrder
 
