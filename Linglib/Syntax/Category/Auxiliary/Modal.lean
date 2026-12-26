@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 public import Linglib.Semantics.Modality.ModalItem
 public import Linglib.Syntax.Category.Auxiliary.Basic
 

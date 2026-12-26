@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Georgian.Agreement
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 
 /-!
 # Georgian evidentiality

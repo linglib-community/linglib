@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Romance.French.Conjugation
-public import Linglib.Semantics.Evidentiality.Term
+public import Linglib.Semantics.Evidentiality.Basic
 
 /-!
 # French evidentiality
