@@ -498,12 +498,8 @@ section Simulation
 variable {v' : V} {p q : Path Sig} {σ : Srt}
 
 theorem SortAt.of_simulatedBy (h : I.toPartialMoore.SimulatedBy J.toPartialMoore u v')
-    (hσ : I.SortAt u p σ) : J.SortAt v' p σ := by
-  obtain ⟨w, hw, hle⟩ := hσ
-  obtain ⟨c, hc, hwc⟩ := (PartialMoore.simulatedBy_iff.1 h).1 p (OrderDual.toDual (I.S w))
-    (congrArg (Option.map I.toPartialMoore.out) (Option.mem_def.1 hw))
-  obtain ⟨w', hw', rfl⟩ := Option.map_eq_some_iff.1 hc
-  exact ⟨w', hw', (OrderDual.toDual_le_toDual.1 hwc).trans hle⟩
+    (hσ : I.SortAt u p σ) : J.SortAt v' p σ :=
+  FeatureStructure.PathAtom.Holds.of_simulatedBy (d := .type p (OrderDual.toDual σ)) h hσ
 
 theorem PathEq.of_simulatedBy (h : I.toPartialMoore.SimulatedBy J.toPartialMoore u v')
     (hpq : I.PathEq u p q) : J.PathEq v' p q :=

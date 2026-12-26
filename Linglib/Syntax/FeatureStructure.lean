@@ -24,6 +24,13 @@ keeps only the type at the end of each path and which paths lead to the same nod
 result, `FeatureStructure.subsumes_iff_abs_le`, says that `A` subsumes `B` exactly when
 `A.abs ≤ B.abs`.
 
+Grammars describe feature structures by *path equations*. An atomic description says that a path
+leads to a node of at least a given type, or that two paths lead to the same node, as the subject
+of *try* and the subject of its complement do. It is evaluated at a node of a partial Moore
+machine, so that a grammar whose models are single rooted structures and one whose models are
+systems of entities state the same descriptions. By `FeatureStructure.subsumes_iff_forall_holds`,
+`A` subsumes `B` exactly when every atomic description true of `A` is true of `B`.
+
 ## Implementation notes
 
 In the order of types the more specific type is the greater, as in the orders of feature bundles
@@ -114,6 +121,84 @@ theorem Subsumes.trans (h₁ : A.Subsumes B) (h₂ : B.Subsumes C) : A.Subsumes 
   PartialMoore.SimulatedBy.trans h₁ h₂
 
 end Preorder
+
+/-! ### Descriptions -/
+
+/-- An atomic description of a feature structure says that a path has a value of a type, or that
+two paths have the same value. -/
+inductive PathAtom (F T : Type*) where
+  /-- The path has a value whose type is at least as specific as `a`. -/
+  | type (p : List F) (a : T)
+  /-- The two paths have the same value. -/
+  | eq (p p' : List F)
+
+namespace PathAtom
+
+instance [DecidableEq F] [DecidableEq T] : DecidableEq (PathAtom F T)
+  | type p a, type q b => decidable_of_iff (p = q ∧ a = b) (by simp)
+  | eq p q, eq p' q' => decidable_of_iff (p = p' ∧ q = q') (by simp)
+  | type .., eq .. => isFalse nofun
+  | eq .., type .. => isFalse nofun
+
+/-- An atomic description holds at the node `q` when its path leads from `q` to a node of at least
+its type, or its two paths lead from `q` to one node. -/
+def Holds [LE T] (M : PartialMoore Q F T) (q : Q) : PathAtom F T → Prop
+  | type p a => ∃ r ∈ M.evalFrom q p, a ≤ M.out r
+  | eq p p' => M.Nerode q p p'
+
+section Holds
+
+variable [LE T] {M : PartialMoore Q F T} {q : Q} {p p' : List F} {a : T}
+
+@[simp] theorem holds_type : (type p a).Holds M q ↔ ∃ r ∈ M.evalFrom q p, a ≤ M.out r := .rfl
+
+@[simp] theorem holds_eq : (eq p p' : PathAtom F T).Holds M q ↔ M.Nerode q p p' := .rfl
+
+instance [DecidableLE T] [DecidableEq Q] : (d : PathAtom F T) → Decidable (d.Holds M q)
+  | type _ a => Option.decidableExistsMem (p := fun r ↦ a ≤ M.out r) _
+  | eq p p' => inferInstanceAs (Decidable (M.Nerode q p p'))
+
+/-- Paths with the same value have the same descriptions of every continuation. -/
+theorem Holds.type_append_iff (h : (eq p p' : PathAtom F T).Holds M q) (r : List F) :
+    (type (p ++ r) a).Holds M q ↔ (type (p' ++ r) a).Holds M q := by
+  rw [holds_type, holds_type, PartialMoore.Nerode.evalFrom_append h]
+
+end Holds
+
+variable [Preorder T] {M : PartialMoore Q F T} {N : PartialMoore Q' F T} {q : Q} {q' : Q'}
+
+/-- One machine simulates another exactly when every atomic description that holds of the second
+holds of the first. -/
+theorem _root_.PartialMoore.simulatedBy_iff_forall_holds :
+    M.SimulatedBy N q q' ↔ ∀ d : PathAtom F T, d.Holds M q → d.Holds N q' := by
+  rw [PartialMoore.simulatedBy_iff]
+  constructor
+  · rintro ⟨ht, he⟩ (⟨p, a⟩ | ⟨p, p'⟩)
+    · rintro ⟨r, hr, ha⟩
+      obtain ⟨_, hc, hle⟩ := ht _ _ (congrArg (Option.map M.out) (Option.mem_def.1 hr))
+      obtain ⟨r', hr', rfl⟩ := Option.map_eq_some_iff.1 hc
+      exact ⟨r', hr', ha.trans hle⟩
+    · exact he p p'
+  · refine fun h ↦ ⟨fun _ _ ha ↦ ?_, fun p p' ↦ h (.eq p p')⟩
+    obtain ⟨r, hr, rfl⟩ := Option.map_eq_some_iff.1 ha
+    obtain ⟨r', hr', hle⟩ := h (.type _ (M.out r)) ⟨r, hr, le_rfl⟩
+    exact ⟨N.out r', congrArg (Option.map N.out) (Option.mem_def.1 hr'), hle⟩
+
+/-- An atomic description that holds at a node holds wherever the node is simulated. -/
+theorem Holds.of_simulatedBy {d : PathAtom F T} (h : M.SimulatedBy N q q') (hd : d.Holds M q) :
+    d.Holds N q' :=
+  PartialMoore.simulatedBy_iff_forall_holds.1 h d hd
+
+end PathAtom
+
+/-- A feature structure subsumes another exactly when every atomic description true of it is true
+of the other. -/
+theorem subsumes_iff_forall_holds [Preorder T] {A : FeatureStructure Q F T}
+    {B : FeatureStructure Q' F T} : A.Subsumes B ↔
+      ∀ d : PathAtom F T, d.Holds A.toPartialMoore A.root → d.Holds B.toPartialMoore B.root :=
+  PartialMoore.simulatedBy_iff_forall_holds
+
+/-! ### Abstract feature structures -/
 
 /-- An abstract feature structure gives the type at the end of each defined path and the pairs of
 paths that lead to one node ([carpenter-1992], Definition 3.8). -/
