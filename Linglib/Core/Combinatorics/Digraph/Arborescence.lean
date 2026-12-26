@@ -245,6 +245,11 @@ theorem isArborescence_iff_forall_not_adj_iff [Finite V] :
     · obtain ⟨v, hv⟩ := not_forall_not.1 (mt (h w).1 hw)
       exact (ih v hv).tail hv
 
+theorem IsArborescence.rootFinset_eq [Fintype V] [DecidableRel G.Adj] (hA : G.IsArborescence r) :
+    G.rootFinset = {r} := by
+  ext w
+  simpa using (isArborescence_iff_forall_not_adj_iff.1 hA).2 w
+
 /-- A digraph is an arborescence when no vertex has two in-neighbours, the root has none, and every
 vertex is reachable from the root. -/
 theorem isArborescence_iff_leftUnique_adj :

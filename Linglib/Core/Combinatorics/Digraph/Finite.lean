@@ -20,6 +20,7 @@ of out-neighbours and of in-neighbours of a vertex and the finite set of arcs, a
 
 * `Digraph.outNeighborFinset`, `Digraph.inNeighborFinset`: the vertices a vertex has an arc to,
   and those that have an arc to it.
+* `Digraph.rootFinset`: the vertices without an in-neighbour.
 * `Digraph.arcs`: the arcs, each a pair of a vertex and one of its out-neighbours.
 * `Digraph.ofArcs`: the digraph with the listed arcs.
 * `Digraph.treelet`: a vertex with its out-neighbours.
@@ -58,6 +59,9 @@ def outNeighborFinset (v : V) : Finset V := {w | G.Adj v w}
 /-- The in-neighbours of `w`. -/
 def inNeighborFinset (w : V) : Finset V := {v | G.Adj v w}
 
+/-- The roots of a digraph, the vertices without an in-neighbour. -/
+def rootFinset : Finset V := {w | ∀ v, ¬ G.Adj v w}
+
 /-- The arcs of a digraph, each a pair of a vertex and one of its out-neighbours. -/
 def arcs : Finset (V × V) := {p | G.Adj p.1 p.2}
 
@@ -69,6 +73,8 @@ variable {G}
 @[simp] theorem mem_inNeighborFinset : v ∈ G.inNeighborFinset w ↔ G.Adj v w := by
   simp [inNeighborFinset]
 
+@[simp] theorem mem_rootFinset : w ∈ G.rootFinset ↔ ∀ v, ¬ G.Adj v w := by simp [rootFinset]
+
 @[simp] theorem mem_arcs {p : V × V} : p ∈ G.arcs ↔ G.Adj p.1 p.2 := by simp [arcs]
 
 theorem card_arcs : G.arcs.card = ∑ v, (G.outNeighborFinset v).card := by
@@ -76,17 +82,15 @@ theorem card_arcs : G.arcs.card = ∑ v, (G.outNeighborFinset v).card := by
 
 variable (G) [DecidableEq V]
 
-/-- The treelet of a vertex: the vertex with its out-neighbours. The vertices without an
-in-neighbour form a further treelet, that of `none`. -/
-def treelet : Option V → Finset V
-  | none => {w | ∀ v, ¬ G.Adj v w}
-  | some v => insert v (G.outNeighborFinset v)
+/-- The treelet of a vertex: the vertex with its out-neighbours. -/
+def treelet (v : V) : Finset V := insert v (G.outNeighborFinset v)
 
 variable {G} in
-@[simp] theorem mem_treelet_none : w ∈ G.treelet none ↔ ∀ v, ¬ G.Adj v w := by simp [treelet]
+@[simp] theorem mem_treelet : w ∈ G.treelet v ↔ w = v ∨ G.Adj v w := by simp [treelet]
 
 variable {G} in
-@[simp] theorem mem_treelet_some : w ∈ G.treelet (some v) ↔ w = v ∨ G.Adj v w := by simp [treelet]
+theorem card_treelet (h : ¬ G.Adj v v) : (G.treelet v).card = (G.outNeighborFinset v).card + 1 :=
+  Finset.card_insert_of_notMem (by simpa using h)
 
 /-- The pairs of arcs of which the second starts where the first ends. -/
 def consecutiveArcs : Finset ((V × V) × (V × V)) := {x ∈ G.arcs ×ˢ G.arcs | x.1.2 = x.2.1}

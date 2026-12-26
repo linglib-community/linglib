@@ -8,11 +8,6 @@ module
 public import Linglib.Core.Combinatorics.Digraph.Arborescence
 public import Linglib.Syntax.WordOrder.Arrangement
 public import Linglib.Syntax.WordOrder.Projectivity
-public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Data.List.Lex
-public import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Sort
 
 /-!
 # Treelet orders
@@ -30,23 +25,23 @@ the head is forgotten.
 
 ## Main definitions
 
-* `WordOrder.TreeletOrder`: an order of each treelet.
+* `WordOrder.TreeletOrder`: an order of each treelet, and of the roots.
 * `WordOrder.TreeletOrder.arrangement`: the order of the sentence that treelet orders determine.
-* `WordOrder.projectiveEquivTreeletOrder`: the projective arrangements of a branching are its
-  treelet orders.
+* `Digraph.IsBranching.projectiveEquivTreeletOrder`: the projective arrangements of a branching are
+  its treelet orders.
 
 ## Main results
 
 * `WordOrder.TreeletOrder.isProjective_arrangement`: the arrangement of a treelet order is
   projective.
 * `WordOrder.TreeletOrder.arrangement_lt_iff`: it orders each treelet as given.
-* `WordOrder.card_projective`, `WordOrder.card_projective_of_isArborescence`: the number of
-  projective arrangements of a branching, and of a tree.
+* `Digraph.IsBranching.card_isProjective`, `Digraph.IsArborescence.card_isProjective`: the number
+  of projective arrangements of a branching, and of a tree.
 
 ## Implementation notes
 
-A branching may have several roots, whose order no head determines. They form a further treelet,
-indexed by `none`, so that the correspondence holds without assuming a single root.
+A branching may have several roots, whose order no head determines. A treelet order arranges them
+as well, at the index `none`, so that the correspondence holds without assuming a single root.
 
 Each word is placed by the list of ranks on the way to it from the root, followed by its rank among
 its own dependents, and the sentence is the lexicographic order of these lists. The words of a
@@ -67,9 +62,23 @@ namespace WordOrder
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Digraph V} [DecidableRel G.Adj] {n : ℕ}
   {i : Option V} {a b v w x y : V}
 
-/-- An order of each treelet of `G`. -/
+/-- The sets of words that a treelet order arranges: the treelet of `v` at `some v`, and the roots
+at `none`. -/
+def TreeletOrder.carrier (G : Digraph V) [DecidableRel G.Adj] : Option V → Finset V
+  | none => G.rootFinset
+  | some v => G.treelet v
+
+@[simp] theorem TreeletOrder.mem_carrier_none :
+    w ∈ carrier G none ↔ ∀ v, ¬ G.Adj v w := Digraph.mem_rootFinset
+
+@[simp] theorem TreeletOrder.mem_carrier_some :
+    w ∈ carrier G (some v) ↔ w = v ∨ G.Adj v w := Digraph.mem_treelet
+
+/-- An order of each treelet of `G`, and of its roots. -/
 abbrev TreeletOrder (G : Digraph V) [DecidableRel G.Adj] :=
-  ∀ i : Option V, Arrangement (G.treelet i) #(G.treelet i)
+  ∀ i : Option V, Arrangement (TreeletOrder.carrier G i) #(TreeletOrder.carrier G i)
+
+open TreeletOrder (carrier)
 
 /-! ### The words a member of a treelet stands for -/
 
@@ -81,17 +90,17 @@ private def block (G : Digraph V) (i : Option V) (a : V) : Set V :=
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem self_mem_block : a ∈ block G i a := ⟨fun _ ↦ rfl, .refl⟩
 
-private theorem not_mem_block_of_ne (hG : G.IsBranching) (ha : a ∈ G.treelet i)
-    (hb : b ∈ G.treelet i) (hab : a ≠ b) (hx : x ∈ block G i a) : x ∉ block G i b := by
+private theorem not_mem_block_of_ne (hG : G.IsBranching) (ha : a ∈ carrier G i)
+    (hb : b ∈ carrier G i) (hab : a ≠ b) (hx : x ∈ block G i a) : x ∉ block G i b := by
   intro hy
   cases i with
   | none =>
-    simp only [Digraph.treelet, mem_filter, mem_univ, true_and] at ha hb
+    rw [TreeletOrder.mem_carrier_none] at ha hb
     have key : ∀ {a b}, (∀ v, ¬ G.Adj v b) → a ≠ b → ¬ G.Reachable a b := fun hb hab h ↦
       (ReflTransGen.cases_tail h).elim (fun h ↦ hab h.symm) fun ⟨c, _, hc⟩ ↦ hb c hc
     exact Set.disjoint_left.1 (hG.disjoint_reachSet (key hb hab) (key ha hab.symm)) hx.2 hy.2
   | some v =>
-    simp only [Digraph.treelet, mem_insert, Digraph.mem_outNeighborFinset] at ha hb
+    rw [TreeletOrder.mem_carrier_some] at ha hb
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · exact hab rfl
     · exact hG.not_reachable_of_adj hb (hx.1 rfl ▸ hy.2)
@@ -99,16 +108,16 @@ private theorem not_mem_block_of_ne (hG : G.IsBranching) (ha : a ∈ G.treelet i
     · exact Set.disjoint_left.1 (hG.disjoint_reachSet_of_adj ha hb hab) hx.2 hy.2
 
 private theorem exists_mem_block_of_reachable (hG : G.IsBranching) (h : G.Reachable v x) :
-    ∃ a ∈ G.treelet (some v), x ∈ block G (some v) a := by
+    ∃ a ∈ carrier G (some v), x ∈ block G (some v) a := by
   obtain rfl | ⟨c, hc, hcx⟩ := ReflTransGen.cases_head h
-  · exact ⟨v, mem_insert_self _ _, self_mem_block⟩
-  · exact ⟨c, mem_insert_of_mem (Digraph.mem_outNeighborFinset.2 hc),
+  · exact ⟨v, TreeletOrder.mem_carrier_some.2 (.inl rfl), self_mem_block⟩
+  · exact ⟨c, TreeletOrder.mem_carrier_some.2 (.inr hc),
       fun e ↦ absurd (Option.some.inj e) (hG.ne_of_adj hc), hcx⟩
 
 private theorem exists_mem_block_none (hG : G.IsBranching) (x : V) :
-    ∃ a ∈ G.treelet none, x ∈ block G none a := by
+    ∃ a ∈ carrier G none, x ∈ block G none a := by
   suffices ∃ a, (∀ v, ¬ G.Adj v a) ∧ G.Reachable a x from
-    this.imp fun a h ↦ ⟨by simpa [Digraph.treelet] using h.1, by simp, h.2⟩
+    this.imp fun a h ↦ ⟨by simpa using h.1, by simp, h.2⟩
   induction x using hG.wellFounded_transGen.induction with
   | _ x ih =>
   by_cases h : ∃ v, G.Adj v x
@@ -118,9 +127,9 @@ private theorem exists_mem_block_none (hG : G.IsBranching) (x : V) :
 
 /-- Any two words are told apart in one treelet. -/
 private theorem exists_separating (hG : G.IsBranching) (hxy : x ≠ y) :
-    ∃ i, ∃ a ∈ G.treelet i, ∃ b ∈ G.treelet i, a ≠ b ∧ x ∈ block G i a ∧ y ∈ block G i b := by
-  have below : ∀ v, G.Reachable v x → G.Reachable v y → ∃ i, ∃ a ∈ G.treelet i,
-      ∃ b ∈ G.treelet i, a ≠ b ∧ x ∈ block G i a ∧ y ∈ block G i b := fun v ↦ by
+    ∃ i, ∃ a ∈ carrier G i, ∃ b ∈ carrier G i, a ≠ b ∧ x ∈ block G i a ∧ y ∈ block G i b := by
+  have below : ∀ v, G.Reachable v x → G.Reachable v y → ∃ i, ∃ a ∈ carrier G i,
+      ∃ b ∈ carrier G i, a ≠ b ∧ x ∈ block G i a ∧ y ∈ block G i b := fun v ↦ by
     induction v using hG.wellFounded_flip_transGen.induction with
     | _ v ih =>
     intro hx hy
@@ -130,7 +139,7 @@ private theorem exists_separating (hG : G.IsBranching) (hxy : x ≠ y) :
     · subst hab
       have hav : v ≠ a := fun h ↦
         hxy ((hxa.1 (congrArg some h)).trans (hyb.1 (congrArg some h)).symm)
-      have : G.Adj v a := by simpa [Digraph.treelet, hav.symm] using ha
+      have : G.Adj v a := by simpa [hav.symm] using ha
       exact ih a (.single this) hxa.2 hyb.2
     · exact ⟨_, a, ha, b, hb, hab, hxa, hyb⟩
   obtain ⟨a, ha, hxa⟩ := exists_mem_block_none hG x
@@ -142,7 +151,7 @@ private theorem exists_separating (hG : G.IsBranching) (hxy : x ≠ y) :
 /-- In a projective arrangement the words that two members of a treelet stand for are ordered as
 the two members. -/
 private theorem lt_of_mem_block (hG : G.IsBranching) {σ : Arrangement V n}
-    (hσ : (G.comap σ.symm).IsProjective) (ha : a ∈ G.treelet i) (hb : b ∈ G.treelet i)
+    (hσ : (G.comap σ.symm).IsProjective) (ha : a ∈ carrier G i) (hb : b ∈ carrier G i)
     (hab : σ a < σ b) (hx : x ∈ block G i a) (hy : y ∈ block G i b) : σ x < σ y := by
   have hne : a ≠ b := fun h ↦ hab.ne (congrArg σ h)
   have hc : ∀ {c p q z}, p ∈ block G i c → q ∈ block G i c → σ p ≤ σ z → σ z ≤ σ q →
@@ -164,9 +173,9 @@ private theorem lt_of_mem_block (hG : G.IsBranching) {σ : Arrangement V n}
 
 /-- The rank of `a` in the treelet of `i`. -/
 private def rank (o : TreeletOrder G) (i : Option V) (a : V) : ℕ :=
-  if h : a ∈ G.treelet i then o i ⟨a, h⟩ else 0
+  if h : a ∈ carrier G i then o i ⟨a, h⟩ else 0
 
-private theorem rank_lt_rank (o : TreeletOrder G) (ha : a ∈ G.treelet i) (hb : b ∈ G.treelet i) :
+private theorem rank_lt_rank (o : TreeletOrder G) (ha : a ∈ carrier G i) (hb : b ∈ carrier G i) :
     rank o i a < rank o i b ↔ o i ⟨a, ha⟩ < o i ⟨b, hb⟩ := by
   simp [rank, ha, hb]
 
@@ -191,7 +200,7 @@ private theorem path_of_root (hG : G.IsBranching) (o : TreeletOrder G) (h : ∀ 
 private noncomputable def place (hG : G.IsBranching) (o : TreeletOrder G) (v : V) : List ℕ :=
   path hG o v ++ [rank o (some v) v]
 
-private theorem prefix_place (hG : G.IsBranching) (o : TreeletOrder G) (ha : a ∈ G.treelet i)
+private theorem prefix_place (hG : G.IsBranching) (o : TreeletOrder G) (ha : a ∈ carrier G i)
     (hx : x ∈ block G i a) : i.elim [] (path hG o) ++ [rank o i a] <+: place hG o x := by
   have hpath : ∀ {a x}, G.Reachable a x → path hG o a <+: path hG o x := fun h ↦ by
     induction h with
@@ -203,20 +212,20 @@ private theorem prefix_place (hG : G.IsBranching) (o : TreeletOrder G) (ha : a �
   · suffices path hG o a = i.elim [] (path hG o) ++ [rank o i a] from
       this ▸ (hpath hx.2).trans (List.prefix_append _ _)
     cases i with
-    | none => exact path_of_root hG o (by simpa [Digraph.treelet] using ha)
+    | none => exact path_of_root hG o (by simpa using ha)
     | some v =>
       have hav : a ≠ v := fun e ↦ h (congrArg some e.symm)
-      exact path_of_adj hG o (by simpa [Digraph.treelet, hav] using ha)
+      exact path_of_adj hG o (by simpa [hav] using ha)
 
-private theorem place_lt_place (hG : G.IsBranching) (o : TreeletOrder G) (ha : a ∈ G.treelet i)
-    (hb : b ∈ G.treelet i) (hab : rank o i a < rank o i b) (hx : x ∈ block G i a)
+private theorem place_lt_place (hG : G.IsBranching) (o : TreeletOrder G) (ha : a ∈ carrier G i)
+    (hb : b ∈ carrier G i) (hab : rank o i a < rank o i b) (hx : x ∈ block G i a)
     (hy : y ∈ block G i b) : place hG o x < place hG o y := by
   obtain ⟨s, hs⟩ := prefix_place hG o ha hx
   obtain ⟨t, ht⟩ := prefix_place hG o hb hy
   rw [← hs, ← ht, List.append_assoc, List.append_assoc, List.append_left_lt_iff]
   exact List.cons_lt_cons_of_lt hab
 
-private theorem rank_lt_or_gt (o : TreeletOrder G) (ha : a ∈ G.treelet i) (hb : b ∈ G.treelet i)
+private theorem rank_lt_or_gt (o : TreeletOrder G) (ha : a ∈ carrier G i) (hb : b ∈ carrier G i)
     (hab : a ≠ b) : rank o i a < rank o i b ∨ rank o i b < rank o i a := by
   rw [rank_lt_rank o ha hb, rank_lt_rank o hb ha]
   exact lt_or_gt_of_ne fun h ↦ hab (congrArg Subtype.val ((o i).injective h))
@@ -248,7 +257,7 @@ theorem isProjective_arrangement : (G.comap (o.arrangement hn hG).symm).IsProjec
   obtain ⟨i, a, ha, b, hb, hab, hva, hzb⟩ := exists_separating hG hvz
   have hi : i ≠ some a := fun h ↦ by
     subst h
-    have : G.Adj a b := by simpa [Digraph.treelet, hab.symm] using hb
+    have : G.Adj a b := by simpa [hab.symm] using hb
     exact hz (hva.1 rfl ▸ (ReflTransGen.single this).trans hzb.2)
   have hmem : ∀ {u}, G.Reachable (σ.symm v) u → u ∈ block G i a := fun h ↦
     ⟨fun h ↦ absurd h hi, hva.2.trans h⟩
@@ -260,9 +269,9 @@ theorem isProjective_arrangement : (G.comap (o.arrangement hn hG).symm).IsProjec
     simpa [σ, arrangement] using (Arrangement.ofInjective_lt_iff (place_injective hG o) hn).2
       (place_lt_place hG o hb ha h hzb (hmem hx))
 
-theorem arrangement_lt_iff {x y : G.treelet i} :
+theorem arrangement_lt_iff {x y : carrier G i} :
     o.arrangement hn hG x < o.arrangement hn hG y ↔ o i x < o i y := by
-  have key : ∀ {x y : G.treelet i}, o i x < o i y →
+  have key : ∀ {x y : carrier G i}, o i x < o i y →
       o.arrangement hn hG x < o.arrangement hn hG y := fun {x y} h ↦
     (Arrangement.ofInjective_lt_iff (place_injective hG o) hn).2 (place_lt_place hG o x.2 y.2
       ((rank_lt_rank o x.2 y.2).2 h) self_mem_block self_mem_block)
@@ -273,43 +282,55 @@ theorem arrangement_lt_iff {x y : G.treelet i} :
 
 end TreeletOrder
 
+end WordOrder
+
+namespace Digraph
+
+open WordOrder TreeletOrder
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : Digraph V} [DecidableRel G.Adj] {n : ℕ}
+
 /-- The projective arrangements of a branching are the orders of its treelets. -/
-noncomputable def projectiveEquivTreeletOrder (hn : Fintype.card V = n) (hG : G.IsBranching) :
+noncomputable def IsBranching.projectiveEquivTreeletOrder (hG : G.IsBranching)
+    (hn : Fintype.card V = n) :
     {σ : Arrangement V n // (G.comap σ.symm).IsProjective} ≃ TreeletOrder G where
-  toFun σ i := σ.1.restrict (G.treelet i)
+  toFun σ i := σ.1.restrict (carrier G i)
   invFun o := ⟨o.arrangement hn hG, o.isProjective_arrangement hn hG⟩
   left_inv σ := Subtype.ext <| Eq.symm <| Arrangement.ext_of_lt fun x y h ↦ by
     have hxy : x ≠ y := fun e ↦ h.ne (congrArg _ e)
     obtain ⟨i, a, ha, b, hb, hab, hx, hy⟩ := exists_separating hG hxy
     have h' : σ.1 a < σ.1 b := (lt_or_gt_of_ne (σ.1.injective.ne hab)).resolve_right
       fun h' ↦ h.not_gt (lt_of_mem_block hG σ.2 hb ha h' hy hx)
-    let o : TreeletOrder G := fun i ↦ σ.1.restrict (G.treelet i)
+    let o : TreeletOrder G := fun i ↦ σ.1.restrict (carrier G i)
     exact (Arrangement.ofInjective_lt_iff (place_injective hG o) hn).2 (place_lt_place hG o ha hb
       ((rank_lt_rank o ha hb).2 ((Arrangement.restrict_lt_iff _ _).2 h')) hx hy)
   right_inv o := funext fun i ↦ Arrangement.ext_of_lt fun x y h ↦
     (o.arrangement_lt_iff hn hG).1 ((Arrangement.restrict_lt_iff _ _).1 h)
 
-/-- A branching has as many projective arrangements as its treelets have orders. -/
-theorem card_projective (hn : Fintype.card V = n) (hG : G.IsBranching) :
+@[simp] theorem IsBranching.projectiveEquivTreeletOrder_apply (hG : G.IsBranching)
+    (hn : Fintype.card V = n) (σ : {σ : Arrangement V n // (G.comap σ.symm).IsProjective})
+    (i : Option V) : hG.projectiveEquivTreeletOrder hn σ i = σ.1.restrict (carrier G i) := rfl
+
+@[simp] theorem IsBranching.coe_projectiveEquivTreeletOrder_symm_apply (hG : G.IsBranching)
+    (hn : Fintype.card V = n) (o : TreeletOrder G) :
+    ((hG.projectiveEquivTreeletOrder hn).symm o : Arrangement V n) = o.arrangement hn hG := rfl
+
+/-- A branching has as many projective arrangements as its roots and its treelets have orders. -/
+theorem IsBranching.card_isProjective (hG : G.IsBranching) (hn : Fintype.card V = n) :
     Nat.card {σ : Arrangement V n // (G.comap σ.symm).IsProjective} =
-      (#(G.treelet none)).factorial * ∏ v, (#(G.outNeighborFinset v) + 1).factorial := by
-  rw [Nat.card_congr (projectiveEquivTreeletOrder hn hG), Nat.card_pi, Fintype.prod_option]
+      (#G.rootFinset).factorial * ∏ v, (#(G.outNeighborFinset v) + 1).factorial := by
   have hc : ∀ s : Finset V, Nat.card (Arrangement s #s) = (#s).factorial := fun s ↦ by
     rw [Nat.card_eq_fintype_card, Fintype.card_equiv (s.equivFin), Fintype.card_coe]
-  simp only [hc]
-  refine congrArg _ (prod_congr rfl fun v _ ↦ ?_)
-  rw [Digraph.treelet, card_insert_of_notMem (by simpa using hG.not_adj_self)]
+  simp only [Nat.card_congr (hG.projectiveEquivTreeletOrder hn), Nat.card_pi, Fintype.prod_option,
+    hc, carrier, card_treelet hG.not_adj_self]
 
 /-- A tree has `∏ v, (deg v + 1)!` projective arrangements, where `deg v` is the number of
 dependents of `v`. -/
-theorem card_projective_of_isArborescence {r : V} (hn : Fintype.card V = n)
-    (hG : G.IsArborescence r) :
+theorem IsArborescence.card_isProjective {r : V} (hG : G.IsArborescence r)
+    (hn : Fintype.card V = n) :
     Nat.card {σ : Arrangement V n // (G.comap σ.symm).IsProjective} =
       ∏ v, (#(G.outNeighborFinset v) + 1).factorial := by
-  have : G.treelet none = {r} := by
-    ext w
-    simpa [Digraph.treelet] using
-      (Digraph.isArborescence_iff_forall_not_adj_iff.1 hG).2 w
-  rw [card_projective hn hG.toIsBranching, this, card_singleton, Nat.factorial_one, one_mul]
+  rw [hG.toIsBranching.card_isProjective hn, hG.rootFinset_eq, card_singleton, Nat.factorial_one,
+    one_mul]
 
-end WordOrder
+end Digraph

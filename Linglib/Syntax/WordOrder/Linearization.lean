@@ -73,7 +73,7 @@ theorem exists_isProjective_headDirection_eq [Fintype V] {n : ℕ} (hn : Fintype
   let side (v w : V) : ℕ := if w = v then 1 else if d (v, w) = .headFinal then 0 else 2
   let key (i : Option V) (w : V) : ℕ ×ₗ Fin (Fintype.card V) :=
     toLex (i.elim 0 (side · w), Fintype.equivFin V w)
-  have hkey : ∀ i, Function.Injective fun w : G.treelet i ↦ key i w := fun i a b h ↦
+  have hkey : ∀ i, Function.Injective fun w : TreeletOrder.carrier G i ↦ key i w := fun i a b h ↦
     Subtype.ext ((Fintype.equivFin V).injective (Prod.ext_iff.1 (toLex.injective h)).2)
   let o : TreeletOrder G := fun i ↦ .ofInjective _ (hkey i) (Fintype.card_coe _)
   refine ⟨o.arrangement hn hG, o.isProjective_arrangement hn hG, fun v w h ↦ ?_⟩
