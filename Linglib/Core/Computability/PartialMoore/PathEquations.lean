@@ -29,6 +29,10 @@ when `leastSolution D` is simulated there, and by `PartialMoore.exists_forall_ho
 satisfiable exactly when the types it gives to each state have an upper bound. Singular and plural
 have none, so a value described as both is a clash.
 
+A feature has at most one value, but the conjuncts of a coordination and the adjuncts of a clause
+are any number of members of one value. Membership is a relation on states held beside the machine,
+and least solutions extend to it (`PartialMoore.forall_holds_and_related_iff_simulatedBy`).
+
 ## Implementation notes
 
 In the order of types the more specific type is the greater, as in the orders of feature bundles.
@@ -160,6 +164,16 @@ def forcedSetoid : Setoid {p // Forced D p p} where
   iseqv := ⟨fun p ↦ p.2, .symm, .trans⟩
 
 variable {D} {p p' : List F}
+
+/-- Without equations between different paths, no two paths are forced to share a value. -/
+theorem Forced.eq_of_forall (hD : ∀ p p', PathAtom.eq p p' ∈ D → p = p') (h : Forced D p p') :
+    p = p' := by
+  induction h with
+  | eq h => exact hD _ _ h
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+  | append _ _ ih => rw [ih]
+  | type | nil | of_append => rfl
 
 theorem Forced.forcedTypes_eq (h : Forced D p p') : forcedTypes D p = forcedTypes D p' :=
   Set.ext fun _ ↦ ⟨fun ⟨r, hr, ha⟩ ↦ ⟨r, h.symm.trans hr, ha⟩,
@@ -315,5 +329,65 @@ theorem exists_forall_holds_iff_simulatedBy (hT : ∀ s : Set T, BddAbove s → 
   exact ⟨_, leastSolution D sup, solutionRoot D, fun _ _ ↦ forall_holds_iff_simulatedBy hsup⟩
 
 end LeastSolution
+
+/-! ### Relations beside a machine
+
+Some values are related otherwise than by a feature. The conjuncts of *José and I* are members of
+the value of the whole phrase, any number of them and in no order, while the phrase has a person
+and number of its own. Such a relation is held beside the machine, as the relation symbols of an
+HPSG interpretation are, and a statement that two paths lead to related states adds the pair of
+their values to the least solution. -/
+
+section Related
+
+/-- The paths `p` and `p'` lead from `q` to states related by `R`. -/
+def Related (M : PartialMoore Q F T) (R : Q → Q → Prop) (q : Q) (p p' : List F) : Prop :=
+  ∃ r ∈ M.evalFrom q p, ∃ r' ∈ M.evalFrom q p', R r r'
+
+theorem related_eq_iff {M : PartialMoore Q F T} {q : Q} {p p' : List F} :
+    M.Related (· = ·) q p p' ↔ M.Nerode q p p' :=
+  ⟨fun ⟨r, hr, _, hr', h⟩ ↦ ⟨r, hr, h ▸ hr'⟩, fun ⟨r, hr, hr'⟩ ↦ ⟨r, hr, r, hr', rfl⟩⟩
+
+/-- The least relation on the least solution of `D` that relates the values of the paths that `E`
+relates. -/
+def leastRelation (D : Set (PathAtom F T)) (E : List F → List F → Prop)
+    (r r' : Quotient (forcedSetoid D)) : Prop :=
+  ∃ p p', E p p' ∧ (∃ h, r = .mk _ ⟨p, h⟩) ∧ ∃ h, r' = .mk _ ⟨p', h⟩
+
+variable {D : Set (PathAtom F T)} {sup : Set T → T} {E : List F → List F → Prop} {p p' : List F}
+
+theorem related_leastRelation_iff :
+    (leastSolution D sup).Related (leastRelation D E) (solutionRoot D) p p' ↔
+      ∃ x x', E x x' ∧ Forced D p x ∧ Forced D p' x' := by
+  constructor
+  · rintro ⟨r, hr, r', hr', x, x', hE, ⟨h, rfl⟩, ⟨h', rfl⟩⟩
+    exact ⟨x, x', hE, nerode_leastSolution_iff.1 ⟨_, hr, evalFrom_leastSolution h⟩,
+      nerode_leastSolution_iff.1 ⟨_, hr', evalFrom_leastSolution h'⟩⟩
+  · rintro ⟨x, x', hE, h, h'⟩
+    have hx := h.symm.trans h
+    have hx' := h'.symm.trans h'
+    exact ⟨_, (nerode_leastSolution_iff.2 h).evalFrom_eq.trans (evalFrom_leastSolution hx),
+      _, (nerode_leastSolution_iff.2 h').evalFrom_eq.trans (evalFrom_leastSolution hx'),
+      x, x', hE, ⟨hx, rfl⟩, hx', rfl⟩
+
+/-- A machine with a relation satisfies the descriptions in `D` and relates the values of the paths
+that `E` relates exactly when the least solution is simulated there and its related paths are
+related there. -/
+theorem forall_holds_and_related_iff_simulatedBy [Preorder T] {M : PartialMoore Q F T} {q : Q}
+    {R : Q → Q → Prop} (hE : ∀ p p', E p p' → Forced D p p ∧ Forced D p' p')
+    (hsup : ∀ p, Forced D p p → IsLUB (forcedTypes D p) (sup (forcedTypes D p))) :
+    ((∀ d ∈ D, d.Holds M q) ∧ ∀ p p', E p p' → M.Related R q p p') ↔
+      (leastSolution D sup).SimulatedBy M (solutionRoot D) q ∧
+        ∀ p p', (leastSolution D sup).Related (leastRelation D E) (solutionRoot D) p p' →
+          M.Related R q p p' := by
+  rw [forall_holds_iff_simulatedBy hsup]
+  refine and_congr_right fun h ↦ ⟨fun hR p p' hp ↦ ?_, fun hR p p' hp ↦
+    hR p p' (related_leastRelation_iff.2 ⟨p, p', hp, hE p p' hp⟩)⟩
+  obtain ⟨x, x', hx, hpx, hpx'⟩ := related_leastRelation_iff.1 hp
+  have hD := (forall_holds_iff_simulatedBy hsup).2 h
+  obtain ⟨r, hr, r', hr', hrr'⟩ := hR x x' hx
+  exact ⟨r, (hpx.nerode hD).evalFrom_eq.trans hr, r', (hpx'.nerode hD).evalFrom_eq.trans hr', hrr'⟩
+
+end Related
 
 end PartialMoore
