@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Context.Participants
 public import Linglib.Semantics.Reference.Gender
-public import Linglib.Semantics.Plurality.NumberFeatures
+public import Linglib.Semantics.Plurality.Number
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Syntax.Person.Deixis
 public import Linglib.Syntax.Gender.Bivalent
@@ -324,7 +324,7 @@ variable {E : Type*} [PartialOrder E] [OrderBot E] (x : E)
 /-- `[+atomic]` is defined of the atoms, the `[+atomic]` region of the whole domain, and
 `[+minimal]`, whose dual region needs `[−atomic]`, and `[+additive]`, of everything. -/
 def Feature.dom : Feature → Set E
-  | .atomic => Feature.restrict .atomic true Set.univ
+  | .atomic => restrictAtomic true Set.univ
   | .minimal | .additive => Set.univ
 
 /-- A bundle is defined where its positive values are. -/
@@ -332,16 +332,16 @@ def Bundle.dom (b : Bundle) : Set E := (b.filter (·.2)).inf (Feature.dom ·.1)
 
 @[simp] theorem Bundle.dom_empty : Bundle.dom (E := E) ∅ = Set.univ := rfl
 
-/-- A bundle's region lies in its domain: `dom` is the inclusive reading of what `Bundle.exact`
+/-- A bundle's region lies in its domain: `dom` is the inclusive reading of what `Bundle.region`
 reads exclusively. -/
-theorem Bundle.exact_subset_dom (b : Bundle) {x : E} (h : x ∈ b.exact Set.univ) :
-    x ∈ Bundle.dom b := by
+theorem Bundle.region_subset_dom {E : Type*} [SemilatticeSup E] [OrderBot E] {cut : ℕ → Set E}
+    (b : Bundle) {x : E} (h : x ∈ b.region cut Set.univ) : x ∈ Bundle.dom b := by
   refine Set.singleton_subset_iff.1 (Finset.le_inf fun v hv ↦ Set.singleton_subset_iff.2 ?_)
   obtain ⟨hvb, hv2⟩ := Finset.mem_filter.1 hv
   obtain ⟨f, _ | _⟩ := v
   · cases hv2
   · cases f
-    · exact ⟨trivial, Bundle.atom_of_exact hvb h⟩
+    · exact Bundle.region_subset_restrictAtomic hvb _ h
     · trivial
     · trivial
 
@@ -398,7 +398,7 @@ theorem dom_singular_ssubset_dom_plural (hy : ¬ IsAtom y) :
 
 /-- The singular's strengthening is the `[+atomic]` region. -/
 theorem strengthen_singular :
-    strengthen alts dom (some .singular) = Feature.restrict .atomic true (Set.univ : Set E) := by
+    strengthen alts dom (some .singular) = restrictAtomic true (Set.univ : Set E) := by
   rw [strengthen_eq_self]
   · ext x
     simp
@@ -410,7 +410,7 @@ theorem strengthen_singular :
 /-- Strengthened against the singular, the plural's unrestricted domain is the `[−atomic]` region:
 the inclusive reading of the bundle recovers the exclusive one. -/
 theorem strengthen_plural (hy : ¬ IsAtom y) :
-    strengthen alts dom (some .plural) = Feature.restrict .atomic false (Set.univ : Set E) := by
+    strengthen alts dom (some .plural) = restrictAtomic false (Set.univ : Set E) := by
   rw [strengthen_eq_sdiff (ψ := some .singular) (Set.mem_insert _ _)
     (dom_singular_ssubset_dom_plural hy)]
   · ext x

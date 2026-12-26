@@ -116,7 +116,7 @@ theorem strengthen_plural_eq_arc (hy : ¬ IsAtom y) :
     strengthen Number.alts Number.dom (some .plural) = (arc : Set E) := by
   rw [Number.strengthen_plural hy]
   ext
-  simp [Number.Feature.restrict]
+  simp [Number.restrictAtomic]
 
 /-! ### The pronoun and the partitive -/
 

@@ -6,7 +6,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Mereology.Atomic
-public import Linglib.Semantics.Plurality.NumberFeatures
+public import Linglib.Semantics.Plurality.Number
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Iota
@@ -189,39 +189,44 @@ section Region
 
 open Mereology Number
 
-/-- (93b), (102b): the dual is `[+minimal]` over `[−atomic]`. -/
-def dual : Number.Bundle := {(.atomic, false), (.minimal, true)}
-
 variable {D : Type*} [PartialOrder D] [OrderBot D]
 
 /-- The region of a noun under a value of `[±minimal]` over `[−atomic]`: `[+minimal]` gives the
-region of the dual (98b), and `[−minimal]`, like `[−atomic]`, selects all (94b), (95b). -/
-def number (minimal : Bool) (P : Set D) : Set D := if minimal then dual.exact P else P
+region of the dual (93b), (98b), (102b), and `[−minimal]`, like `[−atomic]`, selects all (94b),
+(95b). -/
+def number (minimal : Bool) (P : Set D) : Set D :=
+  if minimal then restrictMinimal true (restrictAtomic false P) else P
 
 theorem number_subset (m : Bool) (P : Set D) : number m P ⊆ P := by
   cases m
   · exact subset_rfl
-  · exact fun _ ↦ Bundle.exact_le dual P
+  · exact (restrictMinimal_subset true _).trans (restrictAtomic_subset false P)
 
 theorem number_inter_of_isLowerSet (m : Bool) (P : Set D) {L : Set D} (hL : IsLowerSet L) :
     number m (P ∩ L) = number m P ∩ L := by
   cases m
   · rfl
-  · exact Bundle.exact_inter_of_isLowerSet dual P hL
+  · simp only [number, Set.inter_comm _ L, ite_true]
+    exact (congrArg _ (restrictAtomic_inter_preimage (g := id) (fun _ _ ↦ Iff.rfl) false)).trans
+      (restrictMinimal_inter_preimage strictMonoOn_id
+        (fun _ hx j _ hj ↦ ⟨j, hL hj hx, hj, rfl⟩) true)
 
 theorem number_grade_preimage [GradeMinOrder ℕ D] (m : Bool) (S : Set ℕ) :
     number m (grade ℕ ⁻¹' S : Set D) = grade ℕ ⁻¹' number m S := by
   cases m
   · rfl
-  · exact Bundle.exact_grade_preimage dual S
+  · have hf : Relation.Fibration (· ≤ ·) (· ≤ ·) (grade ℕ : D → ℕ) :=
+      fun _ _ ↦ exists_le_grade_eq
+    simp only [number, ite_true, restrictAtomic_preimage grade_strictMono hf,
+      restrictMinimal_preimage grade_strictMono hf]
 
 -- (93b), (103)
 theorem number_true_Ici_one : number true (Set.Ici 1 : Set ℕ) = {2} := by
-  have h : Feature.restrict .atomic false (Set.Ici 1 : Set ℕ) = Set.Ici 2 := by
+  have h : restrictAtomic false (Set.Ici 1 : Set ℕ) = Set.Ici 2 := by
     ext k
-    simp only [Feature.mem_restrict_atomic_false, Nat.isAtom_iff_eq_one, Set.mem_Ici]
+    simp only [mem_restrictAtomic_false, Nat.isAtom_iff_eq_one, Set.mem_Ici]
     omega
-  simp [number, dual, Bundle.exact, Bundle.step, h]
+  simp [number, h]
 
 end Region
 

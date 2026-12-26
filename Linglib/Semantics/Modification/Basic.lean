@@ -185,6 +185,12 @@ end OrderTop
 
 end SemilatticeInf
 
+/-- An intersective modifier selects nothing from what it has removed. -/
+theorem IsIntersective.map_sdiff_map [GeneralizedBooleanAlgebra α] {m : Modifier α}
+    (h : IsIntersective m) (x : α) : m (x \ m x) = ⊥ := by
+  obtain ⟨q, hq⟩ := h
+  rw [hq (x \ m x), hq x, sdiff_inf_self_right, inf_sdiff_self_right]
+
 /-- Over a Boolean algebra a modifier is intersective exactly when it is subsective and
 distributes over joins, so that a gray cat or dog is a gray cat or a gray dog. -/
 theorem isIntersective_iff_isSubsective_and_map_sup [BooleanAlgebra α] {m : Modifier α} :

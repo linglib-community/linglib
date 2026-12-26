@@ -686,17 +686,17 @@ theorem referenceNumber_conflated (P : Finset Role) :
 -- feature the atoms, `AUG` the rest, and `AUG` with `MIN` the dual
 theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
     (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔
-        x ∈ Number.Feature.restrict .atomic true (OfParticipants P)) ∧
+        x ∈ Number.restrictAtomic true (OfParticipants P)) ∧
       (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔
-        x ∈ Number.Feature.restrict .atomic false (OfParticipants P)) ∧
+        x ∈ Number.restrictAtomic false (OfParticipants P)) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .separate⟩ x ↔
-        x ∈ Number.Feature.restrict .minimal true
-          (Number.Feature.restrict .atomic false (OfParticipants P))) := by
+        x ∈ Number.restrictMinimal true
+          (Number.restrictAtomic false (OfParticipants P))) := by
   have h1 := ne_bot_iff_one_le_card.1 hx
   have hm := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, NumberHead.referenceNumber,
-    Number.Feature.mem_restrict_atomic_true, Number.Feature.mem_restrict_atomic_false,
+    Number.mem_restrictAtomic_true, Number.mem_restrictAtomic_false,
     isAtom_iff_card_eq_one, ofParticipants_iff, dual_ofParticipants_iff]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;>
     first
@@ -708,15 +708,15 @@ theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
 theorem covers_conflated_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
     (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ atomize (OfParticipants P)) ∧
       (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩ x ↔
-        x ∈ Number.Feature.restrict .minimal false (OfParticipants P)) ∧
+        x ∈ Number.restrictMinimal false (OfParticipants P)) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .conflated⟩ x ↔
-        x ∈ atomize (Number.Feature.restrict .minimal false (OfParticipants P))) := by
+        x ∈ atomize (Number.restrictMinimal false (OfParticipants P))) := by
   obtain ⟨Q, k⟩ := x
   have hm : minimum Q ≤ k := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, referenceNumber_conflated, card,
-    atomize_ofParticipants_iff, restrict_minimal_false_ofParticipants_iff,
-    atomize_restrict_minimal_false_ofParticipants_iff, Person.Configuration.mk.injEq]
+    atomize_ofParticipants_iff, restrictMinimal_false_ofParticipants_iff,
+    atomize_restrictMinimal_false_ofParticipants_iff, Person.Configuration.mk.injEq]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, by omega⟩
 
 end Harbour

@@ -170,7 +170,7 @@ theorem strengthen_plural_eq_preimage_strong {E : Type*} [PartialOrder E] [Order
   rw [Number.strengthen_plural hy]
   ext x
   have := hpos x
-  simp only [Number.Feature.mem_restrict_atomic_false, Set.mem_univ, true_and, hc,
+  simp only [Number.mem_restrictAtomic_false, Set.mem_univ, true_and, hc,
     Set.mem_preimage, mem_strong]
   omega
 
