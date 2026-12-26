@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Fintype.Card
@@ -108,5 +109,6 @@ instance : DecidableLE T := fun a b ↦
 instance : DecidableRel (α := T) (· ⋖ ·) := fun a b ↦
   haveI : Decidable (T.up b = a) := inferInstanceAs (Decidable (_ = _))
   decidable_of_iff' _ T.covBy_iff
+instance : DecidableRel (SimpleGraph.hasse T).Adj := fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 end ParentMap
 

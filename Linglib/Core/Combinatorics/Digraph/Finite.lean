@@ -18,9 +18,9 @@ of out-neighbours and of in-neighbours of a vertex and the finite set of arcs, a
 
 ## Main definitions
 
+* `Digraph.hasse`: the Hasse diagram of an order, with an arc from each element to its covers.
 * `Digraph.outNeighborFinset`, `Digraph.inNeighborFinset`: the vertices a vertex has an arc to,
   and those that have an arc to it.
-* `Digraph.rootFinset`: the vertices without an in-neighbour.
 * `Digraph.arcs`: the arcs, each a pair of a vertex and one of its out-neighbours.
 * `Digraph.ofArcs`: the digraph with the listed arcs.
 * `Digraph.consecutiveArcs`: the pairs of arcs of which the second starts where the first ends.
@@ -40,7 +40,7 @@ variable {V : Type*} {G : Digraph V} {v w : V}
 
 /-- The Hasse diagram of an order as a digraph, with an arc from each element to those that cover
 it. -/
-@[simps] protected def hasse (α : Type*) [Preorder α] : Digraph α := ⟨(· ⋖ ·)⟩
+@[simps] def hasse (α : Type*) [Preorder α] : Digraph α := ⟨(· ⋖ ·)⟩
 
 instance (α : Type*) [Preorder α] [h : DecidableRel (α := α) (· ⋖ ·)] :
     DecidableRel (Digraph.hasse α).Adj := h
@@ -65,9 +65,6 @@ def outNeighborFinset (v : V) : Finset V := {w | G.Adj v w}
 /-- The in-neighbours of `w`. -/
 def inNeighborFinset (w : V) : Finset V := {v | G.Adj v w}
 
-/-- The roots of a digraph, the vertices without an in-neighbour. -/
-def rootFinset : Finset V := {w | ∀ v, ¬ G.Adj v w}
-
 /-- The arcs of a digraph, each a pair of a vertex and one of its out-neighbours. -/
 def arcs : Finset (V × V) := {p | G.Adj p.1 p.2}
 
@@ -78,8 +75,6 @@ variable {G}
 
 @[simp] theorem mem_inNeighborFinset : v ∈ G.inNeighborFinset w ↔ G.Adj v w := by
   simp [inNeighborFinset]
-
-@[simp] theorem mem_rootFinset : w ∈ G.rootFinset ↔ ∀ v, ¬ G.Adj v w := by simp [rootFinset]
 
 @[simp] theorem mem_arcs {p : V × V} : p ∈ G.arcs ↔ G.Adj p.1 p.2 := by simp [arcs]
 

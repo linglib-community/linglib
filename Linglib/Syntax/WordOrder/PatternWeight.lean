@@ -5,10 +5,11 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Finite
+public import Linglib.Syntax.DependencyGrammar.Basic
 public import Linglib.Syntax.WordOrder.DirectionPattern
 public import Linglib.Syntax.WordOrder.Harmony
 public import Mathlib.Algebra.Order.Ring.Defs
+public import Mathlib.Order.SuccPred.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.LinearCombination
@@ -22,12 +23,12 @@ import Mathlib.Tactic.Positivity
 
 A valuation `v` of the four orders of a head over a phrase weighs the direction patterns of a
 whole sentence: the weight of a pattern is the product of `v` over the consecutive arcs of the
-dependency digraph. A preference stated for two heads becomes a distribution over the orders of a
+dependency tree. A preference stated for two heads becomes a distribution over the orders of a
 tree, in which neighbouring dependencies influence one another.
 
 Suppose that `v` values the two harmonic orders alike, that it shows a final-over-final effect,
-and that the product of its two disharmonic values is less than the square of the harmonic one. On
-a branching, every pair of consecutive dependencies then shows the same asymmetry. Let `Z s t` be
+and that the product of its two disharmonic values is less than the square of the harmonic one. In
+a tree, every pair of consecutive dependencies then shows the same asymmetry. Let `Z s t` be
 the total weight of the patterns with directions `s` and `t` at the pair. The lower dependency is
 less often harmonic with the upper one when it is head-final than when it is head-initial, which
 multiplied out is `Z F F * Z F I < Z I I * Z I F`.
@@ -48,7 +49,7 @@ each dependency by itself, which depends on how many dependents and heads its tw
   of directions at two dependencies the weight of the reversed pair, so that it shows no such
   asymmetry.
 * `WordOrder.DirectionPattern.sum_weight_mul_sum_weight_lt`: the asymmetry at every pair of
-  consecutive arcs of a branching.
+  consecutive arcs of a tree.
 
 ## Implementation notes
 
@@ -56,7 +57,7 @@ A product over pairs of heads is one way to extend a valuation to a tree, the on
 for each occurrence of an order acts. A theory that averages the scores of the phrases of a
 sentence extends its valuation differently, and the results here are not about it.
 
-The final-over-final effect itself is not inherited by every pair of a branching, and so the
+The final-over-final effect itself is not inherited by every pair of a tree, and so the
 conclusion compares products of weights and not `Z F I` with `Z I F`. The condition on the product
 of the disharmonic values follows from a preference for harmony and is weaker. It is met by a
 penalty on final over initial alone, whose other three values are equal.
@@ -73,7 +74,7 @@ this turns the weights of the remaining dependencies into others of the same kin
 
 @[expose] public section
 
-open Finset Function
+open DependencyGrammar Finset Function
 
 namespace WordOrder
 
@@ -345,18 +346,19 @@ namespace DirectionPattern
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The weight of a pattern under a valuation of the four orders of a head over a phrase: the
-product of the valuation over the consecutive arcs of `G`. -/
-def weight [CommMonoid R] (v : HeadDirection → HeadDirection → R) (G : Digraph V)
-    [DecidableRel G.Adj] (d : DirectionPattern V) : R :=
-  ∏ x ∈ G.consecutiveArcs, v (d x.1) (d x.2)
+section Preorder
 
-variable {G : Digraph V} [DecidableRel G.Adj]
+variable [Preorder V] [DecidableRel (α := V) (· ⋖ ·)]
+
+/-- The weight of a pattern under a valuation of the four orders of a head over a phrase: the
+product of the valuation over the consecutive arcs of the tree. -/
+def weight [CommMonoid R] (v : HeadDirection → HeadDirection → R) (d : DirectionPattern V) : R :=
+  ∏ x ∈ consecutiveArcs V, v (d x.1) (d x.2)
 
 /-- The weight that counts a factor `ε` for final over initial alone. -/
 theorem weight_ite [CommMonoid R] (ε : R) (d : DirectionPattern V) :
-    d.weight (fun s t ↦ if s = .headFinal ∧ t = .headInitial then ε else 1) G =
-      ε ^ #(d.finalOverInitial G.consecutiveArcs) := by
+    d.weight (fun s t ↦ if s = .headFinal ∧ t = .headInitial then ε else 1) =
+      ε ^ #(d.finalOverInitial (consecutiveArcs V)) := by
   rw [weight, prod_ite, prod_const, prod_const_one, mul_one]
   rfl
 
@@ -367,26 +369,28 @@ of its head. -/
 theorem weight_eq_pow_mul_prod [CommMonoid R] {v : HeadDirection → HeadDirection → R} {κ : R}
     {a b : HeadDirection → R} (h : ∀ s t, v s t = a s * b t * if s = t then 1 else κ)
     (d : DirectionPattern V) :
-    d.weight v G = κ ^ #(d.disharmonic G.consecutiveArcs) *
-      ∏ p ∈ G.arcs,
-        (a (d p) ^ #(G.outNeighborFinset p.2) * b (d p) ^ #(G.inNeighborFinset p.1)) := by
-  have hκ : ∏ x ∈ G.consecutiveArcs, (if d x.1 = d x.2 then 1 else κ) =
-      κ ^ #(d.disharmonic G.consecutiveArcs) := by
+    d.weight v = κ ^ #(d.disharmonic (consecutiveArcs V)) *
+      ∏ p ∈ arcs V,
+        (a (d p) ^ #{w | p.2 ⋖ w} * b (d p) ^ #{u | u ⋖ p.1}) := by
+  have hκ : ∏ x ∈ consecutiveArcs V, (if d x.1 = d x.2 then 1 else κ) =
+      κ ^ #(d.disharmonic (consecutiveArcs V)) := by
     rw [prod_ite, prod_const_one, one_mul, prod_const]
     rfl
   simp only [weight, h]
-  rw [prod_mul_distrib, prod_mul_distrib, hκ, G.prod_consecutiveArcs_fst fun p ↦ a (d p),
-    G.prod_consecutiveArcs_snd fun p ↦ b (d p), prod_mul_distrib, mul_comm]
+  rw [prod_mul_distrib, prod_mul_distrib, hκ, prod_consecutiveArcs_fst fun p ↦ a (d p),
+    prod_consecutiveArcs_snd fun p ↦ b (d p), prod_mul_distrib, mul_comm]
 
 theorem sum_weight_swap [CommSemiring R] {v : HeadDirection → HeadDirection → R}
     (hv : ∀ top bottom, v top.swap bottom.swap = v top bottom) (p q : V × V)
     (s t : HeadDirection) :
-    ∑ d : DirectionPattern V with d p = s.swap ∧ d q = t.swap, d.weight v G =
-      ∑ d : DirectionPattern V with d p = s ∧ d q = t, d.weight v G := by
+    ∑ d : DirectionPattern V with d p = s.swap ∧ d q = t.swap, d.weight v =
+      ∑ d : DirectionPattern V with d p = s ∧ d q = t, d.weight v := by
   refine sum_nbij' swap swap ?_ ?_ (fun d _ ↦ d.swap_swap) (fun d _ ↦ d.swap_swap) fun d _ ↦ ?_
   · simp [HeadDirection.swap_eq_iff_eq_swap]
   · simp +contextual
   · exact (prod_congr rfl fun x _ ↦ hv (d x.1) (d x.2)).symm
+
+end Preorder
 
 variable [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
   {v : HeadDirection → HeadDirection → R}
@@ -400,28 +404,28 @@ theorem _root_.WordOrder.PrefersHarmony.mul_lt_sq (hv : PrefersHarmony v)
 
 /-- Let a valuation with equal harmonic values show a final-over-final effect, and let the product
 of its disharmonic values be less than the square of the harmonic one. Weigh the patterns on a
-branching by it and by factors `g` for the single dependencies, none of which favours head-final
+tree by it and by factors `g` for the single dependencies, none of which favours head-final
 order. Then at every pair of consecutive arcs the lower dependency is less often harmonic with the
 upper one when it is head-final than when it is head-initial. -/
-theorem sum_weight_mul_sum_weight_lt (hwf : WellFounded fun v w ↦ G.Adj w v)
-    (hG : Relator.LeftUnique G.Adj) (h₀ : 0 ≤ v .headFinal .headInitial)
+theorem sum_weight_mul_sum_weight_lt [PartialOrder V] [PredOrder V]
+    [DecidableRel (α := V) (· ⋖ ·)] (h₀ : 0 ≤ v .headFinal .headInitial)
     (hp : 0 < v .headInitial .headInitial)
     (hs : v .headFinal .headFinal = v .headInitial .headInitial) (he : FinalOverFinalEffect v)
     (hm : v .headInitial .headFinal * v .headFinal .headInitial < v .headInitial .headInitial ^ 2)
     {g : V × V → HeadDirection → R} (hg : ∀ p s, 0 < g p s)
     (hg' : ∀ p, g p .headFinal ≤ g p .headInitial)
-    {x : (V × V) × (V × V)} (hx : x ∈ G.consecutiveArcs) :
+    {x : (V × V) × (V × V)} (hx : x ∈ consecutiveArcs V) :
     (∑ d : DirectionPattern V with d x.1 = .headFinal ∧ d x.2 = .headFinal,
-          (∏ p, g p (d p)) * d.weight v G) *
+          (∏ p, g p (d p)) * d.weight v) *
         ∑ d : DirectionPattern V with d x.1 = .headFinal ∧ d x.2 = .headInitial,
-          (∏ p, g p (d p)) * d.weight v G <
+          (∏ p, g p (d p)) * d.weight v <
       (∑ d : DirectionPattern V with d x.1 = .headInitial ∧ d x.2 = .headInitial,
-          (∏ p, g p (d p)) * d.weight v G) *
+          (∏ p, g p (d p)) * d.weight v) *
         ∑ d : DirectionPattern V with d x.1 = .headInitial ∧ d x.2 = .headFinal,
-          (∏ p, g p (d p)) * d.weight v G := by
-  let r : V × V → V × V → Prop := fun p q ↦ p ∈ G.arcs ∧ q ∈ G.arcs ∧ p.2 = q.1
+          (∏ p, g p (d p)) * d.weight v := by
+  let r : V × V → V × V → Prop := fun p q ↦ p ∈ arcs V ∧ q ∈ arcs V ∧ p.2 = q.1
   have : DecidableRel r := fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-  have hw : ∀ d : DirectionPattern V, (∏ p, g p (d p)) * d.weight v G =
+  have hw : ∀ d : DirectionPattern V, (∏ p, g p (d p)) * d.weight v =
       fieldWeight r v g univ d := fun d ↦ by
     rw [fieldWeight, prod_mul_distrib, weight]
     simp only [prod_filter]
@@ -429,14 +433,14 @@ theorem sum_weight_mul_sum_weight_lt (hwf : WellFounded fun v w ↦ G.Adj w v)
       ← prod_filter]
     refine congrArg _ (prod_congr ?_ fun _ _ ↦ rfl)
     ext y
-    simp only [Digraph.consecutiveArcs, mem_filter, mem_product, mem_univ, true_and, and_assoc, r]
+    simp only [consecutiveArcs, mem_filter, mem_product, mem_univ, true_and, and_assoc, r]
   have hr : WellFounded fun x y ↦ r y x := by
-    refine Subrelation.wf (fun {p q} h ↦ ?_) (InvImage.wf Prod.snd hwf)
-    exact (h.2.2 ▸ Digraph.mem_arcs.1 h.2.1 : G.Adj q.2 p.2)
+    refine Subrelation.wf (fun {p q} h ↦ ?_) (InvImage.wf Prod.snd (wellFounded_gt (α := V)))
+    exact (h.2.2 ▸ (mem_arcs.1 h.2.1).lt : q.2 < p.2)
   have hu : ∀ p q e, r p e → r q e → p = q := fun p q e hp hq ↦ by
     have h : p.2 = q.2 := hp.2.2.trans hq.2.2.symm
-    exact Prod.ext (hG (Digraph.mem_arcs.1 hp.1)
-      (h ▸ Digraph.mem_arcs.1 hq.1)) h
+    exact Prod.ext ((mem_arcs.1 hp.1).pred_eq.symm.trans
+      ((congrArg _ h).trans (mem_arcs.1 hq.1).pred_eq)) h
   have he' : v .headFinal .headInitial < v .headInitial .headFinal := he
   have hlt : v .headFinal .headInitial < v .headInitial .headInitial := by
     refine lt_of_pow_lt_pow_left₀ 2 hp.le (hm.trans_le' ?_)
@@ -447,7 +451,7 @@ theorem sum_weight_mul_sum_weight_lt (hwf : WellFounded fun v w ↦ G.Adj w v)
   refine sum_mul_sum_lt (r := r) (v := v) (g := g) (S := univ) (a := x.1) (b := x.2)
     hr hu ?_ ?_ ?_ hs he' hm hg hg' (mem_univ _) (mem_univ _) ⟨hx₁, hx₁', hx₂⟩
     (fun s t ↦ ∑ d : DirectionPattern V with d x.1 = s ∧ d x.2 = t,
-      (∏ p, g p (d p)) * d.weight v G) fun s t ↦ ?_
+      (∏ p, g p (d p)) * d.weight v) fun s t ↦ ?_
   · rintro (_ | _) (_ | _)
     exacts [hp.le, h₀.trans he'.le, h₀, hs ▸ hp.le]
   · rintro (_ | _)

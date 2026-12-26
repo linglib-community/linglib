@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Order.ForestOrder
 public import Linglib.Syntax.WordOrder.Arrangement
+public import Linglib.Syntax.WordOrder.Projectivity
 public import Mathlib.Order.Atoms.Finite
 public import Mathlib.Data.List.Lex
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -14,7 +15,29 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Projective arrangements of a tree
 
-An arrangement of a rooted tree is projective when each element and those above it are unbroken.
+A projective arrangement of a tree is determined by the order it gives each word together with the
+dependents of that word, and these orders can be chosen freely. A tree in which the word `v` has
+`k v` dependents therefore has `∏ v, (k v + 1)!` projective arrangements.
+
+An arrangement is built from the orders by giving each word a list of numbers, its *place*: the
+ranks, in the local orders, of the words on the path from the root to it, and then its own rank
+among its dependents. Words are arranged as their places are ordered lexicographically.
+
+## Main definitions
+
+* `WordOrder.nbhd`: a word together with its dependents.
+* `WordOrder.LocalOrders`: a choice of an order for each word together with its dependents.
+* `WordOrder.arrange`: the arrangement with the given local orders.
+* `WordOrder.projectiveEquiv`: projective arrangements are choices of local orders.
+
+## Main results
+
+* `WordOrder.isProjective_arrange`: the arrangement built from local orders is projective.
+* `WordOrder.card_isProjective`: the number of projective arrangements of a tree.
+
+## References
+
+* [kuhlmann-nivre-2006]
 -/
 
 @[expose] public section
@@ -25,18 +48,17 @@ namespace WordOrder
 
 variable {α : Type*} [PartialOrder α] {n : ℕ}
 
-/-- An arrangement of a tree is projective when each element and those above it are unbroken. -/
-def Arrangement.IsProjective (σ : Arrangement α n) : Prop := ∀ a, (σ '' Set.Ici a).OrdConnected
-
 variable [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] {a b v x y : α}
 
-/-- An element together with its children. -/
+/-- A word together with its dependents. -/
 def nbhd (v : α) : Finset α := insert v ({w | v ⋖ w} : Finset α)
 
 @[simp] theorem mem_nbhd : x ∈ nbhd v ↔ x = v ∨ v ⋖ x := by simp [nbhd]
 
 theorem card_nbhd : #(nbhd v) = #{w | v ⋖ w} + 1 := card_insert_of_notMem (by simp)
 
+/-- The words that `a` stands for among the neighbours of `v`: all that `a` dominates, or `v` alone
+if `a` is `v`. -/
 private def block (v a : α) : Set α := {x | (v = a → x = a) ∧ a ≤ x}
 
 omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
@@ -50,7 +72,7 @@ private theorem exists_mem_block (h : v ≤ x) : ∃ a ∈ nbhd v, x ∈ block v
 
 variable [OrderBot α]
 
-/-- Two elements lie over different members of some neighbourhood. -/
+/-- Two words are dominated by different members of some neighbourhood. -/
 private theorem exists_separating (hxy : x ≠ y) :
     ∃ v, ∃ a ∈ nbhd v, ∃ b ∈ nbhd v, a ≠ b ∧ x ∈ block v a ∧ y ∈ block v b := by
   suffices ∀ v, v ≤ x → v ≤ y → ∃ v, ∃ a ∈ nbhd v, ∃ b ∈ nbhd v, a ≠ b ∧ x ∈ block v a ∧
@@ -97,7 +119,7 @@ private theorem lt_of_mem_block {σ : Arrangement α n} (hσ : σ.IsProjective)
   · exact not_mem_block_of_ne ha hb hne self_mem_block (hc hy self_mem_block h'.le hab.le)
   · exact not_mem_block_of_ne ha hb hne (hc self_mem_block hx h' (not_lt.1 h)) hy
 
-/-- An order of each element with its children. -/
+/-- An order of each word together with its dependents. -/
 abbrev LocalOrders (α : Type*) [PartialOrder α] [Fintype α] [DecidableEq α]
     [DecidableRel (α := α) (· ⋖ ·)] := ∀ v : α, Arrangement (nbhd v) #(nbhd v)
 
@@ -161,8 +183,10 @@ private theorem place_injective (o : LocalOrders α) : Function.Injective (place
 
 variable (hn : Fintype.card α = n) (o : LocalOrders α)
 
-/-- The arrangement that places what lies above each element where that element lies. -/
-@[no_expose] noncomputable def arrange : Arrangement α n := .ofInjective (place o) (place_injective o) hn
+/-- The arrangement with the given local orders, in which every phrase lies where its head does in
+the local order of the word above. -/
+@[no_expose] noncomputable def arrange : Arrangement α n :=
+  .ofInjective (place o) (place_injective o) hn
 
 theorem isProjective_arrange : (arrange hn o).IsProjective := by
   refine fun v ↦ ⟨?_⟩
@@ -183,14 +207,15 @@ theorem isProjective_arrange : (arrange hn o).IsProjective := by
 
 theorem arrange_lt_iff {x y : nbhd v} : arrange hn o x < arrange hn o y ↔ o v x < o v y := by
   have key : ∀ {x y : nbhd v}, o v x < o v y → arrange hn o x < arrange hn o y :=
-    fun {x y} h ↦ (Arrangement.ofInjective_lt_iff (place_injective o) hn).2 (place_lt_place o x.2 y.2
-      ((rank_lt_rank o x.2 y.2).2 h) self_mem_block self_mem_block)
+    fun {x y} h ↦ (Arrangement.ofInjective_lt_iff (place_injective o) hn).2 <|
+      place_lt_place o x.2 y.2 ((rank_lt_rank o x.2 y.2).2 h) self_mem_block self_mem_block
   refine ⟨fun h ↦ ?_, key⟩
   by_contra h'
   rcases (not_lt.1 h').eq_or_lt with e | h'
   exacts [h.ne (congrArg _ (congrArg Subtype.val ((o v).injective e.symm))), h.not_gt (key h')]
 
-/-- The projective arrangements of a tree are the choices of an order at each element. -/
+/-- The projective arrangements of a tree are the choices of an order for each word together with
+its dependents. -/
 noncomputable def projectiveEquiv :
     {σ : Arrangement α n // σ.IsProjective} ≃ LocalOrders α where
   toFun σ v := σ.1.restrict (nbhd v)
@@ -212,29 +237,5 @@ theorem card_isProjective : Nat.card {σ : Arrangement α n // σ.IsProjective} 
   rw [Nat.card_congr (projectiveEquiv hn), Nat.card_pi]
   refine prod_congr rfl fun v _ ↦ ?_
   rw [Nat.card_eq_fintype_card, Fintype.card_equiv (nbhd v).equivFin, Fintype.card_coe, card_nbhd]
-
-instance decidableIsProjective {α : Type*} [PartialOrder α] [Fintype α] [DecidableLE α] {n : ℕ}
-    (σ : Arrangement α n) : Decidable σ.IsProjective :=
-  decidable_of_iff (∀ a x, a ≤ x → ∀ y, a ≤ y → ∀ z, σ x ≤ σ z → σ z ≤ σ y → a ≤ z) <| by
-    refine forall_congr' fun a ↦ ?_
-    rw [Set.ordConnected_def]
-    constructor
-    · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ k ⟨h₁, h₂⟩
-      obtain ⟨z, rfl⟩ := σ.surjective k
-      exact ⟨z, h x hx y hy z h₁ h₂, rfl⟩
-    · intro h x hx y hy z h₁ h₂
-      simpa using h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ ⟨h₁, h₂⟩
-
-theorem isProjective_mirror {α : Type*} [PartialOrder α] {n : ℕ} {σ : Arrangement α n} :
-    σ.mirror.IsProjective ↔ σ.IsProjective := by
-  have key : ∀ τ : Arrangement α n, τ.IsProjective → τ.mirror.IsProjective := fun τ h a ↦ by
-    refine ⟨?_⟩
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ k ⟨h₁, h₂⟩
-    obtain ⟨z, rfl⟩ := τ.mirror.surjective k
-    have h₁ : τ z ≤ τ x := Fin.rev_le_rev.1 h₁
-    have h₂ : τ y ≤ τ z := Fin.rev_le_rev.1 h₂
-    have := (h a).out ⟨y, hy, rfl⟩ ⟨x, hx, rfl⟩ ⟨h₂, h₁⟩
-    exact ⟨z, by simpa using this, rfl⟩
-  exact ⟨fun h ↦ by simpa using key _ h, key σ⟩
 
 end WordOrder

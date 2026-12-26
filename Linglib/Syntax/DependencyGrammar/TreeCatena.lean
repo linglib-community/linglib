@@ -5,9 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.SuccPred.OrdConnected
+public import Linglib.Syntax.DependencyGrammar.Basic
 
 /-!
 # Catenae and constituents of a tree
@@ -90,13 +90,13 @@ theorem isCatena_iff_existsUnique : IsCatena s ↔ ∃! v, v ∈ s ∧ ∀ u ∈
 /-- A set of elements of a tree is a catena exactly when it holds one arc fewer than elements. -/
 theorem isCatena_iff_card_arcs [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)]
     {s : Finset α} : IsCatena (s : Set α) ↔
-      #{a ∈ (Digraph.hasse α).arcs | a.1 ∈ s ∧ a.2 ∈ s} + 1 = #s := by
-  have h : #{a ∈ (Digraph.hasse α).arcs | a.1 ∈ s ∧ a.2 ∈ s} =
+      #{a ∈ arcs α | a.1 ∈ s ∧ a.2 ∈ s} + 1 = #s := by
+  have h : #{a ∈ arcs α | a.1 ∈ s ∧ a.2 ∈ s} =
       #{v ∈ s | ¬ ∀ u ∈ s, ¬ u ⋖ v} := by
     refine card_bij (fun a _ ↦ a.2) (fun a ha ↦ ?_) (fun a ha b hb e ↦ ?_) fun v hv ↦ ?_
-    · simp only [mem_filter, Digraph.mem_arcs, Digraph.hasse_Adj] at ha ⊢
+    · simp only [mem_filter, mem_arcs] at ha ⊢
       exact ⟨ha.2.2, fun h ↦ h _ ha.2.1 ha.1⟩
-    · simp only [mem_filter, Digraph.mem_arcs, Digraph.hasse_Adj] at ha hb
+    · simp only [mem_filter, mem_arcs] at ha hb
       exact Prod.ext (ha.1.pred_eq.symm.trans ((congrArg _ e).trans hb.1.pred_eq)) e
     · simp only [mem_filter, not_forall, not_not] at hv
       obtain ⟨hv, u, hu, huv⟩ := hv

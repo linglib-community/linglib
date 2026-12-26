@@ -5,46 +5,47 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Maps
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Order.Cover
 
 /-!
-# Dependency graphs
+# Dependency trees
 
 In dependency grammar the structure of a sentence is a set of *dependencies* between its words.
 A dependency links a *head* to one of its *dependents*: in *dogs bark loudly*, the verb *bark* is
-the head of *dogs* and of *loudly*.
+the head of *dogs* and of *loudly*. Every word but one, the *root*, has exactly one head, and the
+dependencies form a tree.
 
-We represent such a structure as a digraph on the positions of the sentence, with an arc from
-each head to each of its dependents. The positions of a sentence of `n` words are `Fin n`, in
-the order of the words. A *dependency graph* `DependencyGraph L V` also gives each arc a relation
-of type `L`, such as the Universal Dependencies relations `UD.DepRel`; its digraph is
-`DependencyGraph.unlabelled`.
+We represent such a tree by the order of *dominance* on its words, in which `v ≤ w` when `w` is
+`v` or stands below it in the tree. The root is the least word `⊥`, the head of a word is its
+predecessor `Order.pred`, and `v ⋖ w` says that `v` is the head of `w`. The words that `v`
+dominates, its *yield*, are the set `Set.Ici v`. The order in which the words are spoken is a
+second structure on them, a `WordOrder.Arrangement`.
 
-The terms of dependency grammar are those of digraphs. A word `v` *dominates* a word `w` if `w`
-is reachable from `v` (`G.Reachable v w`), and the *yield* of `v` is the set `G.reachSet v` of
-the words it dominates. The dependents of `v` are its out-neighbours, and its heads are its
-in-neighbours. A *forest* is a branching (`G.IsBranching`), and a *tree* with root `r` is an
-arborescence (`G.IsArborescence r`).
-
-This file defines dependency graphs, builds them from lists of arcs, and pulls them back along a
-function between positions.
+This file defines the finite set of dependencies, or *arcs*, of a tree, each a pair of a head and
+a dependent, and the pairs of consecutive arcs, in which the dependent of the first is the head of
+the second.
 
 ## Main definitions
 
-* `DependencyGraph L V`: a relation on each arc; `DependencyGraph.ofArcs` builds one from
-  (head, dependent, relation) triples.
-* `DependencyGraph.unlabelled`: the arcs, without their relations.
-* `DependencyGraph.comap`: the pullback of a dependency graph along a function of positions.
+* `DependencyGrammar.arcs`: the pairs of a head and one of its dependents.
+* `DependencyGrammar.consecutiveArcs`: the pairs of arcs of which the second starts where the first
+  ends.
+
+## Main results
+
+* `DependencyGrammar.prod_consecutiveArcs_fst`, `DependencyGrammar.prod_consecutiveArcs_snd`: a
+  product over consecutive arcs of a function of one of the two arcs is a product over arcs of its
+  powers by degree, and likewise for sums.
 
 ## Implementation notes
 
-A structure carries no words: the words of a sentence are a function on its positions, held
-beside the graph by whatever reads them. It carries no root either. A tree is an arborescence
-`G.IsArborescence r`, whose root the digraph determines.
-
-A dependency graph is its labelling, and its arcs are the pairs that bear a relation. The
-notions defined on digraphs apply to `g.unlabelled`, and depend on the relations only through it.
-Positions are 0-indexed; CoNLL-U is 1-indexed with `0` as an artificial root.
+A tree is a type with the instances `PartialOrder`, `PredOrder` and `OrderBot`, as in
+`Mathlib/Order/SuccPred/Tree.lean`. The positions in a `RoseTree` carry these instances, and
+`ParentMap` builds such a type from the head of each word. The arcs are defined for any preorder.
+Since a word has at most one head, a labelling of the dependencies by relations is a function on
+the words.
 
 ## References
 
@@ -55,58 +56,49 @@ Positions are 0-indexed; CoNLL-U is 1-indexed with `0` as an artificial root.
 
 @[expose] public section
 
-/-! ### Dependency graphs -/
+open Finset
 
 namespace DependencyGrammar
 
-/-- A dependency graph on the vertices `V` with relations in `L` assigns a relation to each arc
-from a head to one of its dependents. -/
-@[ext] structure DependencyGraph (L V : Type*) where
-  /-- The relation of the arc from head `v` to dependent `w`, if there is an arc. -/
-  label : V → V → Option L
+variable (α : Type*) [Preorder α] [Fintype α] [DecidableRel (α := α) (· ⋖ ·)]
 
-namespace DependencyGraph
+/-- The arcs of a dependency tree: the pairs of a head and one of its dependents. -/
+def arcs : Finset (α × α) := {p | p.1 ⋖ p.2}
 
-variable {L V W : Type*} {n : ℕ} (g : DependencyGraph L V)
+variable {α}
 
-/-- The arcs of a dependency graph: the pairs of a head and a dependent that bear a relation. -/
-def unlabelled : Digraph V where
-  Adj v w := (g.label v w).isSome
+@[simp] theorem mem_arcs {p : α × α} : p ∈ arcs α ↔ p.1 ⋖ p.2 := by simp [arcs]
 
-@[simp] theorem unlabelled_adj {v w : V} : g.unlabelled.Adj v w ↔ (g.label v w).isSome := Iff.rfl
+variable [DecidableEq α]
 
-instance : DecidableRel g.unlabelled.Adj :=
-  fun v w ↦ inferInstanceAs (Decidable ((g.label v w).isSome = true))
+variable (α) in
+/-- The pairs of arcs of which the second starts where the first ends. -/
+def consecutiveArcs : Finset ((α × α) × (α × α)) := {x ∈ arcs α ×ˢ arcs α | x.1.2 = x.2.1}
 
-theorem adj_iff_exists_label {g : DependencyGraph L V} {v w : V} :
-    g.unlabelled.Adj v w ↔ ∃ r, g.label v w = some r :=
-  Option.isSome_iff_exists
+theorem consecutiveArcs_subset : consecutiveArcs α ⊆ arcs α ×ˢ arcs α := filter_subset _ _
 
-/-- The dependency graph with the listed arcs, each a (head, dependent, relation) triple. Later
-triples for the same pair are ignored. -/
-def ofArcs [DecidableEq V] (arcs : List (V × V × L)) : DependencyGraph L V where
-  label v w := (arcs.find? fun a ↦ a.1 == v && a.2.1 == w).map (·.2.2)
+variable {M : Type*} [CommMonoid M] (f : α × α → M)
 
-@[simp] theorem unlabelled_ofArcs_adj [DecidableEq V] {arcs : List (V × V × L)} {v w : V} :
-    (ofArcs arcs).unlabelled.Adj v w ↔ ∃ r, (v, w, r) ∈ arcs := by
-  simp only [ofArcs, unlabelled_adj, Option.isSome_map, List.find?_isSome, Bool.and_eq_true,
-    beq_iff_eq]
-  constructor
-  · rintro ⟨⟨a, b, r⟩, hmem, rfl, rfl⟩
-    exact ⟨r, hmem⟩
-  · rintro ⟨r, hmem⟩
-    exact ⟨(v, w, r), hmem, rfl, rfl⟩
+@[to_additive]
+theorem prod_consecutiveArcs_fst :
+    ∏ x ∈ consecutiveArcs α, f x.1 = ∏ p ∈ arcs α, f p ^ #{w | p.2 ⋖ w} := by
+  rw [consecutiveArcs, prod_filter, prod_product]
+  refine prod_congr rfl fun p _ ↦ ?_
+  rw [← prod_filter]
+  dsimp only
+  rw [prod_const]
+  congr 1
+  refine card_bij' (fun q _ ↦ q.2) (fun w _ ↦ (p.2, w)) ?_ ?_ ?_ ?_ <;> aesop
 
-/-- The pullback of a dependency graph along a function of vertices, relations following
-arcs. -/
-def comap (f : W → V) (g : DependencyGraph L V) : DependencyGraph L W where
-  label v w := g.label (f v) (f w)
-
-@[simp] theorem label_comap (f : W → V) (v w : W) :
-    (g.comap f).label v w = g.label (f v) (f w) := rfl
-
-@[simp] theorem unlabelled_comap (f : W → V) : (g.comap f).unlabelled = g.unlabelled.comap f := rfl
-
-end DependencyGraph
+@[to_additive]
+theorem prod_consecutiveArcs_snd :
+    ∏ x ∈ consecutiveArcs α, f x.2 = ∏ p ∈ arcs α, f p ^ #{v | v ⋖ p.1} := by
+  rw [consecutiveArcs, prod_filter, prod_product_right]
+  refine prod_congr rfl fun p _ ↦ ?_
+  rw [← prod_filter]
+  dsimp only
+  rw [prod_const]
+  congr 1
+  refine card_bij' (fun q _ ↦ q.1) (fun v _ ↦ (v, p.1)) ?_ ?_ ?_ ?_ <;> aesop
 
 end DependencyGrammar

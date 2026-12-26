@@ -7,7 +7,6 @@ module
 
 public import Linglib.Syntax.WordOrder.DirectionPattern
 public import Linglib.Syntax.WordOrder.ProjectiveArrangement
-public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Probability.UniformOn
@@ -16,11 +15,10 @@ import Mathlib.Order.Prod.Lex.Basic
 /-!
 # Linearizations of a dependency tree
 
-A linearization of a digraph `G` of dependencies orders its words so that every phrase is
-unbroken. Each head then precedes or follows each of its dependents. Conversely, on a branching
-every choice of these directions is realized by some projective order: order each head with its
-dependents as the directions require, the dependents on one side in any order, and this neighbour
-arrangement determines one of the sentence.
+A linearization of a dependency tree orders its words so that every phrase is unbroken. Each head
+then precedes or follows each of its dependents. Conversely, every choice of these directions is
+realized by some projective order: order each head with its dependents as the directions require,
+the dependents on one side in any order, and these local orders determine one of the sentence.
 
 Random linearization takes a direction pattern to the uniform law on the projective orders that
 realize it. It is a Markov kernel, and a law of the directions composed with it is a law of the
@@ -35,7 +33,7 @@ each dependency independently, or keep the observed directions, and then lineari
 
 ## Main results
 
-* `WordOrder.exists_isProjective_headDirection_eq`: every direction pattern on a branching is
+* `WordOrder.exists_isProjective_headDirection_eq`: every direction pattern on a tree is
   realized by a projective arrangement.
 * `WordOrder.linearize_comp_preimage_pattern`: the directions of the linearized sentence have the
   law they were drawn from.
@@ -45,8 +43,7 @@ each dependency independently, or keep the observed directions, and then lineari
 
 ## Implementation notes
 
-Directions are drawn for all pairs of
-words, and only those of the arcs matter.
+Directions are drawn for all pairs of words, and only those of the arcs matter.
 
 ## References
 
@@ -57,13 +54,13 @@ words, and only those of the arcs matter.
 
 @[expose] public section
 
-open Function Relation
+open DependencyGrammar Function
 
 namespace WordOrder
 
 variable {V : Type*} [PartialOrder V]
 
-/-- Every assignment of directions to the arcs of a branching is realized by a projective
+/-- Every assignment of directions to the arcs of a tree is realized by a projective
 arrangement. -/
 theorem exists_isProjective_headDirection_eq [Fintype V] [OrderBot V] [PredOrder V] {n : ℕ}
     (hn : Fintype.card V = n) (d : DirectionPattern V) :
@@ -95,7 +92,7 @@ instance : MeasurableSpace HeadDirection := ⊤
 
 instance : DiscreteMeasurableSpace HeadDirection := ⟨fun _ ↦ trivial⟩
 
-/-- The projective arrangements in which the arcs of `G` have the directions `d` gives them. -/
+/-- The projective arrangements in which the arcs of the tree have the directions `d` gives them. -/
 def linearizations {n : ℕ} (d : DirectionPattern V) : Set (Arrangement V n) :=
   {σ | (∀ p : V × V, p.1 ⋖ p.2 → σ.pattern p = d p) ∧ σ.IsProjective}
 
@@ -119,7 +116,7 @@ theorem preimage_mirror_linearizations (d : DirectionPattern V) :
   refine and_congr (forall₂_congr fun p hp ↦ ?_) ?_
   · rw [Arrangement.pattern_apply, Arrangement.headDirection_mirror hp.ne,
       DirectionPattern.swap_apply, HeadDirection.swap_injective.eq_iff, Arrangement.pattern_apply]
-  · exact isProjective_mirror
+  · exact Arrangement.isProjective_mirror
 
 section Kernel
 
@@ -128,7 +125,8 @@ variable [Fintype V] [MeasurableSpace (Arrangement V n)] [DiscreteMeasurableSpac
 /-- Random linearization: the uniform law on the projective arrangements with the given
 directions. -/
 noncomputable def linearize (V : Type*) [PartialOrder V] [Fintype V] (n : ℕ)
-    [MeasurableSpace (Arrangement V n)] [DiscreteMeasurableSpace (Arrangement V n)] : Kernel (DirectionPattern V) (Arrangement V n) :=
+    [MeasurableSpace (Arrangement V n)] [DiscreteMeasurableSpace (Arrangement V n)] :
+    Kernel (DirectionPattern V) (Arrangement V n) :=
   Kernel.ofFunOfCountable fun d ↦ uniformOn (linearizations d)
 
 theorem linearize_apply (d : DirectionPattern V) :
@@ -263,15 +261,15 @@ theorem measurePreserving_swap_fairDirections :
     ext; simp [HeadDirection.swap_eq_iff_eq_swap], uniformOn_univ, uniformOn_univ]
   simp
 
-theorem fairDirections_agree [DecidableEq V] [DecidableRel (α := V) (· ⋖ ·)] (d : DirectionPattern V) :
-    fairDirections V {d' | ∀ p : V × V, p.1 ⋖ p.2 → d' p = d p} = 2⁻¹ ^ (Digraph.hasse V).arcs.card := by
+theorem fairDirections_agree [DecidableRel (α := V) (· ⋖ ·)] (d : DirectionPattern V) :
+    fairDirections V {d' | ∀ p : V × V, p.1 ⋖ p.2 → d' p = d p} = 2⁻¹ ^ (arcs V).card := by
   have : {d' : DirectionPattern V | ∀ p : V × V, p.1 ⋖ p.2 → d' p = d p} =
       Set.pi .univ fun p ↦ if p.1 ⋖ p.2 then {d p} else .univ := by
     ext d'
     simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
     refine forall_congr' fun p ↦ ?_
     split_ifs with h <;> simp [h]
-  rw [this, fairDirections, Measure.pi_pi, Digraph.arcs, ← Finset.prod_const, Finset.prod_filter]
+  rw [this, fairDirections, Measure.pi_pi, arcs, ← Finset.prod_const, Finset.prod_filter]
   refine Finset.prod_congr rfl fun p _ ↦ ?_
   by_cases h : p.1 ⋖ p.2
   · simp [h, uniformOn_univ, show Fintype.card HeadDirection = 2 from rfl]

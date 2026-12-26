@@ -53,8 +53,8 @@ precede it than when both follow it.
 
 ## Implementation notes
 
-* A sentence is a linearization `σ` of a tree `G`, the graph `(Digraph.hasse α).comap σ.symm`: catenae and their
-  head–dependent pairs are read off `G`, directions and lengths off `σ`. Only dependencies
+* A sentence is a linearization `σ` of a tree, an order on its words: catenae and their
+  head–dependent pairs are read off the tree, directions and lengths off `σ`. Only dependencies
   between verbs, nouns, adjectives and adverbs are measured, at distances counting every word;
   on catenae covering every arc the length is the total dependency length.
 * `dlm` is the exact probability under any baseline law, of which 100 baseline samples give an
@@ -95,7 +95,7 @@ precede it than when both follow it.
 
 namespace JingBlasiBickel2022
 
-open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Relation
+open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal Nat
 
 local instance {α : Type*} {k : ℕ} : MeasurableSpace (Arrangement α k) := ⊤
@@ -105,29 +105,27 @@ local instance {α : Type*} {k : ℕ} : DiscreteMeasurableSpace (Arrangement α 
 variable {n : ℕ} {α : Type*} [PartialOrder α] [Fintype α] [DecidableEq α]
   [DecidableRel (α := α) (· ⋖ ·)]
 
-
-
 /-! ### Two-dependency catenae, §2.2 -/
 
-/-- The parallel two-dependency catenae of `G`: two arcs out of one head, each pair counted once,
+/-- The parallel two-dependency catenae of a tree: two arcs out of one head, each pair counted once,
 with the first dependent the earlier one in `τ`. -/
 def parallel (τ : Arrangement α n) :
     Finset ((α × α) × (α × α)) :=
-  {x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs | x.1.1 = x.2.1 ∧ τ x.1.2 < τ x.2.2}
+  {x ∈ arcs α ×ˢ (arcs α) | x.1.1 = x.2.1 ∧ τ x.1.2 < τ x.2.2}
 
 -- §2.2: the catenae of three words are the hierarchical and the parallel ones
 theorem isCatena_iff_of_card_eq_three [PredOrder α] (τ : Arrangement α n) {s : Finset α} (hs : #s = 3) :
-    IsCatena (s : Set α) ↔ ∃ x ∈ (Digraph.hasse α).consecutiveArcs ∪ parallel τ,
+    IsCatena (s : Set α) ↔ ∃ x ∈ consecutiveArcs α ∪ parallel τ,
       ({x.1.1, x.1.2, x.2.2} : Finset α) = s := by
-  simp only [Digraph.consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
-    Digraph.mem_arcs, Digraph.hasse_Adj]
+  simp only [consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
+    mem_arcs]
   constructor
   · rw [isCatena_iff_card_arcs, hs, show 3 = 2 + 1 from rfl, Nat.add_right_cancel_iff,
       card_eq_two]
     rintro ⟨⟨a, b⟩, ⟨c, d⟩, hne, h⟩
     have hp : (a, b) ∈ ({(a, b), (c, d)} : Finset (α × α)) := by simp
     have hq : (c, d) ∈ ({(a, b), (c, d)} : Finset (α × α)) := by simp
-    simp only [← h, mem_filter, Digraph.mem_arcs, Digraph.hasse_Adj] at hp hq
+    simp only [← h, mem_filter, mem_arcs] at hp hq
     obtain ⟨hab, ha, hb⟩ := hp
     obtain ⟨hcd, hc, hd⟩ := hq
     have hbd : b ≠ d := fun e ↦ hne (Prod.ext (hab.pred_eq.symm.trans ((congrArg _ e).trans hcd.pred_eq)) e)
@@ -205,30 +203,30 @@ noncomputable def dlm (ν : Measure (Arrangement α n)) : ℝ≥0∞ :=
 
 variable {σ C x}
 
-private theorem ne_of_mem_arcs {p : α × α} (hp : p ∈ (Digraph.hasse α).arcs) :
-    p.1 ≠ p.2 := (Digraph.mem_arcs.1 hp).ne
+private theorem ne_of_mem_arcs {p : α × α} (hp : p ∈ arcs α) :
+    p.1 ≠ p.2 := (mem_arcs.1 hp).ne
 
-theorem directions_mirror (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) :
+theorem directions_mirror (hx : x ∈ arcs α ×ˢ (arcs α)) :
     directions σ.mirror x = (directions σ x).map .swap .swap := by
   have hx := mem_product.1 hx
   simp [directions, Arrangement.headDirection_mirror (ne_of_mem_arcs hx.1),
     Arrangement.headDirection_mirror (ne_of_mem_arcs hx.2)]
 
-private theorem mem_arcs_of_mem_pairs (hC : C ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) {p : α × α}
-    (hp : p ∈ pairs C) : p ∈ (Digraph.hasse α).arcs := by
+private theorem mem_arcs_of_mem_pairs (hC : C ⊆ arcs α ×ˢ arcs α) {p : α × α}
+    (hp : p ∈ pairs C) : p ∈ arcs α := by
   simp only [pairs, mem_union, mem_image] at hp
   rcases hp with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩
   exacts [(mem_product.1 (hC hx)).1, (mem_product.1 (hC hx)).2]
 
 -- mirroring keeps the harmonic catenae
-theorem harmonic_mirror (hC : C ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) :
+theorem harmonic_mirror (hC : C ⊆ arcs α ×ˢ arcs α) :
     harmonic σ.mirror C = harmonic σ C :=
   filter_congr fun _ hy ↦ by
     rw [IsHarmonic, IsHarmonic, directions_mirror (hC hy)]
     exact HeadDirection.swap_injective.eq_iff
 
 -- mirroring exchanges the head-final and the head-initial pairs
-theorem pairsIn_mirror (hC : C ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (d : HeadDirection) :
+theorem pairsIn_mirror (hC : C ⊆ arcs α ×ˢ arcs α) (d : HeadDirection) :
     pairsIn σ.mirror C d = pairsIn σ C d.swap :=
   filter_congr fun p hp ↦ by
     rw [Arrangement.headDirection_mirror (ne_of_mem_arcs (mem_arcs_of_mem_pairs hC hp)),
@@ -256,10 +254,9 @@ theorem dlm_map_mirror (ν : Measure (Arrangement α n)) :
   simp only [Set.mem_preimage, Set.mem_ofPred_eq, length_mirror]
 
 -- on catenae covering every arc, the length is the total dependency length
-theorem length_eq_totalLength (hC : pairs C = (Digraph.hasse α).arcs) : length σ C =
-    ((Digraph.hasse α).comap σ.symm).totalLength := by
-  rw [Digraph.totalLength_comap_symm_eq_sum, length, hC]
-  simp only [Digraph.arcs, Digraph.outNeighborFinset, sum_filter, Fintype.sum_prod_type]
+theorem length_eq_totalLength (hC : pairs C = arcs α) : length σ C =
+    σ.totalLength := by
+  rw [length, hC, Arrangement.totalLength]
 
 end Measures
 
@@ -288,12 +285,12 @@ def fig1Words : Fin 9 → Word :=
 abbrev fig1 : ParentMap (Fin 9) := ⟨![2, 2, 2, 5, 5, 2, 8, 8, 5], 2, by decide⟩
 
 /-- The hierarchical catenae of lexical words in Figure 1. -/
-abbrev fig1Hierarchical := lexical (fig1Words ∘ fig1.equiv) (Digraph.hasse fig1).consecutiveArcs
+abbrev fig1Hierarchical := lexical (fig1Words ∘ fig1.equiv) (consecutiveArcs fig1)
 
 /-- The parallel catenae of lexical words in Figure 1. -/
 abbrev fig1Parallel := lexical (fig1Words ∘ fig1.equiv) (parallel fig1.equiv)
 
--- Table 2: in Figure 1 the two catenae.consecutiveArcs, one of them harmonic, have three pairs of
+-- Table 2: in Figure 1 the two hierarchical catenae, one of them harmonic, have three pairs of
 -- summed length 7, one of them head-final, and the two parallel catenae, neither harmonic, have
 -- four pairs of summed length 8, two of them head-final.
 theorem table2 :
@@ -331,10 +328,10 @@ def ex6c : Arrangement chain 3 := chain.equiv.trans (Equiv.swap 1 2)
 -- the mirror image of (6c), has its length, and is final over initial where (6c) is initial over
 -- final.
 theorem ex6 :
-    length ex6a (Digraph.hasse chain).consecutiveArcs = 2 ∧
-      length ex6a.mirror (Digraph.hasse chain).consecutiveArcs = 2 ∧
-      length ex6c (Digraph.hasse chain).consecutiveArcs = 3 ∧
-        length ex6c.mirror (Digraph.hasse chain).consecutiveArcs = 3 ∧
+    length ex6a (consecutiveArcs chain) = 2 ∧
+      length ex6a.mirror (consecutiveArcs chain) = 2 ∧
+      length ex6c (consecutiveArcs chain) = 3 ∧
+        length ex6c.mirror (consecutiveArcs chain) = 3 ∧
       directions ex6c.mirror ((0, 1), (1, 2)) = (.headFinal, .headInitial) ∧
       directions ex6c ((0, 1), (1, 2)) = (.headInitial, .headFinal) := by
   decide
@@ -372,14 +369,14 @@ variable {μ ν κ : Measure (Arrangement α n)} {f : ℕ → ℝ≥0∞}
   {C D : Finset ((α × α) × (α × α))} {x : (α × α) × (α × α)}
   {ε : ℝ≥0∞}
 
-theorem measurePreserving_mirror (hμ : ∀ σ, μ {σ} = f ((Digraph.hasse α).comap σ.symm).totalLength) :
+theorem measurePreserving_mirror (hμ : ∀ σ, μ {σ} = f σ.totalLength) :
     MeasurePreserving Arrangement.mirror μ μ := by
   refine ⟨.of_discrete, Measure.ext_iff_singleton.2 fun σ ↦ ?_⟩
   have : Arrangement.mirror ⁻¹' {σ} = {σ.mirror} := by
     ext τ
     exact Arrangement.mirror_involutive.eq_iff
   rw [Measure.map_apply .of_discrete .of_discrete, this, hμ, hμ,
-    Digraph.totalLength_comap_mirror_symm]
+    Arrangement.totalLength_mirror]
 
 private theorem measure_preimage_mirror (hμ : MeasurePreserving Arrangement.mirror μ μ)
     (s : Set (Arrangement α n)) : μ (Arrangement.mirror ⁻¹' s) = μ s :=
@@ -390,7 +387,7 @@ private theorem measure_preimage_mirror (hμ : MeasurePreserving Arrangement.mir
 -- head-finality. Every law weighting dependency length alone is one
 -- (`measurePreserving_mirror`).
 theorem measure_dlm_card_pairsIn (hμ : MeasurePreserving Arrangement.mirror μ μ)
-    (hC : C ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (S : Set ℝ≥0∞) (k : ℕ) :
+    (hC : C ⊆ arcs α ×ˢ arcs α) (S : Set ℝ≥0∞) (k : ℕ) :
     μ {σ | dlm σ C κ ∈ S ∧ #(pairsIn σ C .headFinal) = k} =
       μ {σ | dlm σ C κ ∈ S ∧ #(pairsIn σ C .headInitial) = k} := by
   rw [← measure_preimage_mirror hμ]
@@ -399,7 +396,7 @@ theorem measure_dlm_card_pairsIn (hμ : MeasurePreserving Arrangement.mirror μ 
 
 -- p. 412: reversing the directions of two dependencies preserves their probability
 theorem measure_directions_swap (hμ : MeasurePreserving Arrangement.mirror μ μ)
-    (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (top bottom : HeadDirection) :
+    (hx : x ∈ arcs α ×ˢ (arcs α)) (top bottom : HeadDirection) :
     μ {σ | directions σ x = (top.swap, bottom.swap)} = μ {σ | directions σ x = (top, bottom)} := by
   rw [← measure_preimage_mirror hμ]
   simp only [Set.preimage_ofPred_eq, directions_mirror hx]
@@ -476,12 +473,12 @@ theorem measurePreserving_mirror_freeWordOrder :
 
 -- every assignment of directions to the dependencies is equally likely
 theorem freeWordOrder_agree [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) (d : DirectionPattern α) :
-    freeWordOrder α n {σ | ∀ p ∈ (Digraph.hasse α).arcs, σ.pattern p = d p} = 2⁻¹ ^ #(Digraph.hasse α).arcs := by
-  simp only [Digraph.mem_arcs, Digraph.hasse_Adj]
+    freeWordOrder α n {σ | ∀ p ∈ arcs α, σ.pattern p = d p} = 2⁻¹ ^ #(arcs α) := by
+  simp only [mem_arcs]
   exact (linearize_comp_agree hn _ d).trans (fairDirections_agree d)
 
 theorem freeWordOrder_ne_zero [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) (d : DirectionPattern α)
-    {s : Set (Arrangement α n)} (hs : {σ | ∀ p ∈ (Digraph.hasse α).arcs, σ.pattern p = d p} ⊆ s) :
+    {s : Set (Arrangement α n)} (hs : {σ | ∀ p ∈ arcs α, σ.pattern p = d p} ⊆ s) :
     freeWordOrder α n s ≠ 0 := fun h ↦
   pow_ne_zero _ (by simp) ((freeWordOrder_agree hn d).symm.trans (measure_mono_null hs h))
 
@@ -535,21 +532,21 @@ private theorem finalOverInitial_eq_filter_headInitial (σ : Arrangement α n) :
 -- for each head-final dependency, raised by the dependents below it and lowered by the heads above
 -- it.
 theorem penalize_sq_withDensity :
-    (penalize ν (Digraph.hasse α).consecutiveArcs (ε ^ 2)).withDensity
-        (fun σ ↦ ε ^ ∑ p ∈ (Digraph.hasse α).arcs with σ.pattern p = .headFinal, #((Digraph.hasse α).inNeighborFinset p.1)) =
-      (ν.withDensity fun σ ↦ ε ^ #(σ.pattern.disharmonic (Digraph.hasse α).consecutiveArcs)).withDensity
-        fun σ ↦ ε ^ ∑ p ∈ (Digraph.hasse α).arcs with σ.pattern p = .headFinal, #((Digraph.hasse α).outNeighborFinset p.2) := by
+    (penalize ν (consecutiveArcs α) (ε ^ 2)).withDensity
+        (fun σ ↦ ε ^ ∑ p ∈ arcs α with σ.pattern p = .headFinal, #{u | u ⋖ p.1}) =
+      (ν.withDensity fun σ ↦ ε ^ #(σ.pattern.disharmonic (consecutiveArcs α))).withDensity
+        fun σ ↦ ε ^ ∑ p ∈ arcs α with σ.pattern p = .headFinal, #{w | p.2 ⋖ w} := by
   rw [penalize, ← withDensity_mul _ .of_discrete .of_discrete,
     ← withDensity_mul _ .of_discrete .of_discrete]
   congr 1
   ext σ
-  simp only [Pi.mul_apply, ← pow_mul, ← pow_add, σ.pattern.two_mul_card_finalOverInitial_add_sum (Digraph.hasse α)]
+  simp only [Pi.mul_apply, ← pow_mul, ← pow_add, σ.pattern.two_mul_card_finalOverInitial_add_sum]
 
 /-- Given which dependencies of a sentence are head-final, the DLM score has the same
 distribution as when the same ones are head-initial and the rest head-final. The penalty can
 relate the score to head-finality only by changing which patterns of directions are frequent. -/
 theorem cond_dlm_pairsIn (hν : MeasurePreserving Arrangement.mirror ν ν)
-    (hD : D ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (h₀ : ε ≠ 0) (h₁ : ε ≠ ⊤) (S : Set ℝ≥0∞)
+    (hD : D ⊆ arcs α ×ˢ arcs α) (h₀ : ε ≠ 0) (h₁ : ε ≠ ⊤) (S : Set ℝ≥0∞)
     (P : Finset (α × α)) :
     (penalize ν D ε)[{σ | dlm σ C κ ∈ S} | {σ | pairsIn σ D .headFinal = P}] =
       (penalize ν D ε)[{σ | dlm σ C κ ∈ S} | {σ | pairsIn σ D .headInitial = P}] := by
@@ -569,7 +566,7 @@ theorem cond_dlm_pairsIn (hν : MeasurePreserving Arrangement.mirror ν ν)
 -- Under the penalty a sentence is as likely to have all its dependencies head-final with a
 -- given DLM score as to have them all head-initial with that score.
 theorem penalize_dlm_pairsIn_eq_pairs (hν : MeasurePreserving Arrangement.mirror ν ν)
-    (hD : D ⊆ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (S : Set ℝ≥0∞) :
+    (hD : D ⊆ arcs α ×ˢ arcs α) (S : Set ℝ≥0∞) :
     penalize ν D ε {σ | dlm σ C κ ∈ S ∧ pairsIn σ D .headFinal = pairs D} =
       penalize ν D ε {σ | dlm σ C κ ∈ S ∧ pairsIn σ D .headInitial = pairs D} := by
   rw [penalize_apply (k := 0) ?_, penalize_apply (k := 0) ?_, ← measure_preimage_mirror hν]
@@ -617,7 +614,7 @@ private theorem sdiff_isHarmonic (d : HeadDirection) :
 -- initial exactly if the penalty is proper.
 theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
     (hν : MeasurePreserving Arrangement.mirror ν ν)
-    (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (hε : ε ≠ ⊤)
+    (hx : x ∈ arcs α ×ˢ (arcs α)) (hε : ε ≠ ⊤)
     (hII : ν {σ | directions σ x = (.headInitial, .headInitial)} ≠ 0)
     (hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} ≠ 0) :
     (penalize ν {x} ε)[{σ | IsHarmonic σ x} | {σ | (directions σ x).2 = .headFinal}] <
@@ -641,22 +638,22 @@ theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
 
 -- a penalty on directions can be put on the directions before they are linearized
 theorem penalize_linearize (π : Measure (DirectionPattern α)) (ε : ℝ≥0∞) :
-    penalize (linearize α n ∘ₘ π) (Digraph.hasse α).consecutiveArcs ε =
-      linearize α n ∘ₘ π.withDensity fun d ↦ ε ^ #(d.finalOverInitial (Digraph.hasse α).consecutiveArcs) := by
+    penalize (linearize α n ∘ₘ π) (consecutiveArcs α) ε =
+      linearize α n ∘ₘ π.withDensity fun d ↦ ε ^ #(d.finalOverInitial (consecutiveArcs α)) := by
   refine linearize_comp_withDensity π
-    (f := fun d ↦ ε ^ #(d.finalOverInitial (Digraph.hasse α).consecutiveArcs)) fun d d' h ↦
+    (f := fun d ↦ ε ^ #(d.finalOverInitial (consecutiveArcs α))) fun d d' h ↦
       congrArg (ε ^ #·) (filter_congr fun y hy ↦ ?_)
-  obtain ⟨h₁, h₂⟩ := mem_product.1 ((Digraph.hasse α).consecutiveArcs_subset hy)
-  rw [h _ (Digraph.mem_arcs.1 h₁), h _ (Digraph.mem_arcs.1 h₂)]
+  obtain ⟨h₁, h₂⟩ := mem_product.1 (consecutiveArcs_subset hy)
+  rw [h _ (mem_arcs.1 h₁), h _ (mem_arcs.1 h₂)]
 
 private theorem penalize_proportionalOrder_directions [OrderBot α] [PredOrder α]
     (hn : Fintype.card α = n)
     (q : α × α → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
-    (hx : x ∈ (Digraph.hasse α).consecutiveArcs) (s t : HeadDirection) :
-    penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε {σ | directions σ x = (s, t)} =
+    (hx : x ∈ consecutiveArcs α) (s t : HeadDirection) :
+    penalize (proportionalOrder n q) (consecutiveArcs α) ε {σ | directions σ x = (s, t)} =
       ∑ d : DirectionPattern α with d x.1 = s ∧ d x.2 = t,
-        (∏ p, q p {d p}) * ε ^ #(d.finalOverInitial (Digraph.hasse α).consecutiveArcs) := by
-  obtain ⟨hx₁, hx₂⟩ := mem_product.1 ((Digraph.hasse α).consecutiveArcs_subset hx)
+        (∏ p, q p {d p}) * ε ^ #(d.finalOverInitial (consecutiveArcs α)) := by
+  obtain ⟨hx₁, hx₂⟩ := mem_product.1 (consecutiveArcs_subset hx)
   have e : {σ : Arrangement α n | directions σ x = (s, t)} = Arrangement.pattern ⁻¹'
       ↑({d | d x.1 = s ∧ d x.2 = t} : Finset (DirectionPattern α)) := by
     ext σ; simp [directions, -Arrangement.pattern_apply]
@@ -665,7 +662,7 @@ private theorem penalize_proportionalOrder_directions [OrderBot α] [PredOrder �
   · refine sum_congr rfl fun d _ ↦ ?_
     rw [withDensity_apply _ .of_discrete, lintegral_singleton, Measure.pi_singleton, mul_comm]
   · intro d d' h
-    simp [h _ (Digraph.mem_arcs.1 hx₁), h _ (Digraph.mem_arcs.1 hx₂)]
+    simp [h _ (mem_arcs.1 hx₁), h _ (mem_arcs.1 hx₂)]
 
 /-- Fig. 6 for a whole sentence: when no dependency is head-final more often than head-initial
 and each final-over-initial pair is downweighted by `ε < 1`, at every hierarchical catena the lower
@@ -674,13 +671,13 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
     (hn : Fintype.card α = n)
     (q : α × α → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
     (hq₀ : ∀ p, q p {.headFinal} ≠ 0) (hq : ∀ p, q p {.headFinal} ≤ q p {.headInitial})
-    (hx : x ∈ (Digraph.hasse α).consecutiveArcs) (hε : ε < 1) :
-    (penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+    (hx : x ∈ consecutiveArcs α) (hε : ε < 1) :
+    (penalize (proportionalOrder n q) (consecutiveArcs α) ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headFinal}] <
-      (penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+      (penalize (proportionalOrder n q) (consecutiveArcs α) ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headInitial}] := by
   have := isProbabilityMeasure_proportionalOrder hn q
-  have := isFiniteMeasure_penalize (ν := proportionalOrder n q) (C := (Digraph.hasse α).consecutiveArcs) hε.ne_top
+  have := isFiniteMeasure_penalize (ν := proportionalOrder n q) (C := consecutiveArcs α) hε.ne_top
   have hq₁ : ∀ p s, q p {s} ≠ 0 := fun p s ↦ by
     cases s
     exacts [fun h ↦ hq₀ p (le_zero_iff.1 (h ▸ hq p)), hq₀ p]
@@ -694,8 +691,7 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
     simp only [hg] at hq hq₁ ⊢
     have h := DirectionPattern.sum_weight_mul_sum_weight_lt (R := ℝ) (x := x)
       (v := fun s t ↦ if s = .headFinal ∧ t = .headInitial then (ε : ℝ) else 1)
-      (g := fun p s ↦ (g p s : ℝ)) (G := Digraph.hasse α)
-      (wellFounded_gt.mono fun _ _ h ↦ h.lt) (fun _ _ _ h h' ↦ h.pred_eq.symm.trans h'.pred_eq)
+      (g := fun p s ↦ (g p s : ℝ))
       (by simp) (by simp) (by simp) (by simpa [FinalOverFinalEffect] using hε) (by simpa using hε)
       (fun p s ↦ NNReal.coe_pos.2 (pos_iff_ne_zero.2 (ENNReal.coe_ne_zero.1 (hq₁ p s))))
       (fun p ↦ NNReal.coe_le_coe.2 (ENNReal.coe_le_coe.1 (hq p))) hx
@@ -705,7 +701,7 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
     have h₀ := measure_mono_null (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
     rw [penalize_proportionalOrder_directions hn q hx, sum_eq_zero_iff] at h₀
     have h₁ := h₀ (fun _ ↦ .headFinal) (by simp)
-    have e : DirectionPattern.finalOverInitial (fun _ ↦ .headFinal) (Digraph.hasse α).consecutiveArcs = ∅ :=
+    have e : DirectionPattern.finalOverInitial (fun _ ↦ .headFinal) (consecutiveArcs α) = ∅ :=
       filter_eq_empty_iff.2 fun _ _ h ↦ by simp at h
     rw [e, card_empty, pow_zero, mul_one, prod_eq_zero_iff] at h₁
     obtain ⟨p, -, hp⟩ := h₁
@@ -716,18 +712,18 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
 theorem cond_isHarmonic_penalize_proportionalOrder_lt_iff [OrderBot α] [PredOrder α]
     (hn : Fintype.card α = n)
     (q : α × α → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)]
-    (hq : ∀ p s, q p {s} ≠ 0) (hx : (Digraph.hasse α).consecutiveArcs = {x}) (hε : ε ≠ ⊤) :
-    (penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+    (hq : ∀ p s, q p {s} ≠ 0) (hx : (consecutiveArcs α) = {x}) (hε : ε ≠ ⊤) :
+    (penalize (proportionalOrder n q) (consecutiveArcs α) ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headFinal}] <
-      (penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε)[{σ | IsHarmonic σ x} |
+      (penalize (proportionalOrder n q) (consecutiveArcs α) ε)[{σ | IsHarmonic σ x} |
         {σ | (directions σ x).2 = .headInitial}] ↔
       ε * q x.1 {.headFinal} ^ 2 < q x.1 {.headInitial} ^ 2 := by
   have := isProbabilityMeasure_proportionalOrder hn q
-  have := isFiniteMeasure_penalize (ν := proportionalOrder n q) (C := (Digraph.hasse α).consecutiveArcs) hε
-  have hx' : x ∈ (Digraph.hasse α).consecutiveArcs := hx ▸ mem_singleton_self x
+  have := isFiniteMeasure_penalize (ν := proportionalOrder n q) (C := consecutiveArcs α) hε
+  have hx' : x ∈ consecutiveArcs α := hx ▸ mem_singleton_self x
   have hne : x.1 ≠ x.2 := fun h ↦ by
     obtain ⟨h₁, h₂⟩ := mem_filter.1 hx'
-    exact (Digraph.mem_arcs.1 (mem_product.1 h₁).1).ne (h ▸ h₂.symm)
+    exact (mem_arcs.1 (mem_product.1 h₁).1).ne (h ▸ h₂.symm)
   have hsum : ∀ s t, ∑ d : DirectionPattern α with d x.1 = s ∧ d x.2 = t,
       ∏ p, q p {d p} = q x.1 {s} * q x.2 {t} := fun s t ↦ by
     have e : (↑({d | d x.1 = s ∧ d x.2 = t} : Finset (DirectionPattern α)) :
@@ -745,7 +741,7 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt_iff [OrderBot α] [PredOrd
     · intro p hp
       simp only [mem_erase] at hp
       simp [hp.1, hp.2.1]
-  have hval : ∀ s t, penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs ε
+  have hval : ∀ s t, penalize (proportionalOrder n q) (consecutiveArcs α) ε
       {σ | directions σ x = (s, t)} =
         q x.1 {s} * q x.2 {t} * if s = .headFinal ∧ t = .headInitial then ε else 1 := fun s t ↦ by
     rw [penalize_proportionalOrder_directions hn q hx', ← hsum, sum_mul]
@@ -773,14 +769,14 @@ each dependent of the dependent and raised by one for each head of the head. -/
 theorem exists_penalize_proportionalOrder_eq (q : α × α → Measure HeadDirection)
     [∀ p, IsProbabilityMeasure (q p)] {δ : ℝ≥0∞} (h₀ : δ ≠ 0) (hδ : δ ≠ ⊤) :
     ∃ q' : α × α → Measure HeadDirection, (∀ p, IsProbabilityMeasure (q' p)) ∧
-      (∀ p ∈ (Digraph.hasse α).arcs, q' p {.headFinal} * q p {.headInitial} * δ ^ #((Digraph.hasse α).inNeighborFinset p.1) =
-        q p {.headFinal} * q' p {.headInitial} * δ ^ #((Digraph.hasse α).outNeighborFinset p.2)) ∧
-      ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ⊤ ∧ penalize (proportionalOrder n q) (Digraph.hasse α).consecutiveArcs (δ ^ 2) =
+      (∀ p ∈ arcs α, q' p {.headFinal} * q p {.headInitial} * δ ^ #{u | u ⋖ p.1} =
+        q p {.headFinal} * q' p {.headInitial} * δ ^ #{w | p.2 ⋖ w}) ∧
+      ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ⊤ ∧ penalize (proportionalOrder n q) (consecutiveArcs α) (δ ^ 2) =
         c • (proportionalOrder n q').withDensity
-          fun σ ↦ δ ^ #(σ.pattern.disharmonic (Digraph.hasse α).consecutiveArcs) := by
+          fun σ ↦ δ ^ #(σ.pattern.disharmonic (consecutiveArcs α)) := by
   let f : α × α → HeadDirection → ℝ≥0∞ := fun p s ↦
-    if p ∈ (Digraph.hasse α).arcs ∧ s = .headFinal then
-      δ ^ #((Digraph.hasse α).outNeighborFinset p.2) * (δ ^ #((Digraph.hasse α).inNeighborFinset p.1))⁻¹ else 1
+    if p ∈ arcs α ∧ s = .headFinal then
+      δ ^ #{w | p.2 ⋖ w} * (δ ^ #{u | u ⋖ p.1})⁻¹ else 1
   have hf₀ : ∀ p s, f p s ≠ 0 := fun p s ↦ by
     dsimp only [f]
     split_ifs
@@ -806,30 +802,30 @@ theorem exists_penalize_proportionalOrder_eq (q : α × α → Measure HeadDirec
     ⟨ENNReal.inv_mul_cancel (hZ₀ p) (hZ p)⟩
   refine ⟨q', hP, fun p hp ↦ ?_, ∏ p, Z p, prod_ne_zero_iff.2 fun p _ ↦ hZ₀ p,
     ENNReal.prod_ne_top fun p _ ↦ hZ p, ?_⟩
-  · have : (δ ^ #((Digraph.hasse α).inNeighborFinset p.1))⁻¹ * δ ^ #((Digraph.hasse α).inNeighborFinset p.1) = 1 :=
+  · have : (δ ^ #{u | u ⋖ p.1})⁻¹ * δ ^ #{u | u ⋖ p.1} = 1 :=
       ENNReal.inv_mul_cancel (pow_ne_zero _ h₀) (ENNReal.pow_ne_top hδ)
     simp only [hq', f, hp, true_and, ite_true, reduceCtorEq, and_false, ite_false, one_mul]
-    calc _ = (Z p)⁻¹ * q p {.headFinal} * q p {.headInitial} * δ ^ #((Digraph.hasse α).outNeighborFinset p.2) *
-        ((δ ^ #((Digraph.hasse α).inNeighborFinset p.1))⁻¹ * δ ^ #((Digraph.hasse α).inNeighborFinset p.1)) := by ring
+    calc _ = (Z p)⁻¹ * q p {.headFinal} * q p {.headInitial} * δ ^ #{w | p.2 ⋖ w} *
+        ((δ ^ #{u | u ⋖ p.1})⁻¹ * δ ^ #{u | u ⋖ p.1}) := by ring
       _ = _ := by rw [this]; ring
   · have hdis : (proportionalOrder n q').withDensity
-        (fun σ ↦ δ ^ #(σ.pattern.disharmonic (Digraph.hasse α).consecutiveArcs)) = linearize α n ∘ₘ
+        (fun σ ↦ δ ^ #(σ.pattern.disharmonic (consecutiveArcs α))) = linearize α n ∘ₘ
           (Measure.pi q').withDensity fun d : DirectionPattern α ↦
-            δ ^ #(d.disharmonic (Digraph.hasse α).consecutiveArcs) := by
+            δ ^ #(d.disharmonic (consecutiveArcs α)) := by
       refine linearize_comp_withDensity _
-        (f := fun d ↦ δ ^ #(d.disharmonic (Digraph.hasse α).consecutiveArcs)) fun d d' h ↦
+        (f := fun d ↦ δ ^ #(d.disharmonic (consecutiveArcs α))) fun d d' h ↦
           congrArg (δ ^ #·) (filter_congr fun y hy ↦ ?_)
-      obtain ⟨h₁, h₂⟩ := mem_product.1 ((Digraph.hasse α).consecutiveArcs_subset hy)
-      rw [h _ (Digraph.mem_arcs.1 h₁), h _ (Digraph.mem_arcs.1 h₂)]
+      obtain ⟨h₁, h₂⟩ := mem_product.1 (consecutiveArcs_subset hy)
+      rw [h _ (mem_arcs.1 h₁), h _ (mem_arcs.1 h₂)]
     rw [hdis, proportionalOrder, penalize_linearize, ← Measure.comp_smul]
     refine congrArg (linearize α n ∘ₘ ·) (Measure.ext_of_singleton fun d ↦ ?_)
-    have hid : (δ ^ 2) ^ #(d.finalOverInitial (Digraph.hasse α).consecutiveArcs) =
-        δ ^ #(d.disharmonic (Digraph.hasse α).consecutiveArcs) * ∏ p, f p (d p) := by
-      have h := congrArg (δ ^ ·) (d.two_mul_card_finalOverInitial_add_sum (Digraph.hasse α))
+    have hid : (δ ^ 2) ^ #(d.finalOverInitial (consecutiveArcs α)) =
+        δ ^ #(d.disharmonic (consecutiveArcs α)) * ∏ p, f p (d p) := by
+      have h := congrArg (δ ^ ·) (d.two_mul_card_finalOverInitial_add_sum)
       simp only [pow_add, pow_mul, ← prod_pow_eq_pow_sum] at h
       have e : ∏ p, f p (d p) =
-          (∏ p ∈ (Digraph.hasse α).arcs with d p = .headFinal, δ ^ #((Digraph.hasse α).outNeighborFinset p.2)) *
-          (∏ p ∈ (Digraph.hasse α).arcs with d p = .headFinal, δ ^ #((Digraph.hasse α).inNeighborFinset p.1))⁻¹ := by
+          (∏ p ∈ arcs α with d p = .headFinal, δ ^ #{w | p.2 ⋖ w}) *
+          (∏ p ∈ arcs α with d p = .headFinal, δ ^ #{u | u ⋖ p.1})⁻¹ := by
         rw [ENNReal.prod_inv_distrib fun _ _ _ _ _ ↦ .inl (pow_ne_zero _ h₀), ← prod_mul_distrib,
           ← prod_filter]
         refine prod_congr ?_ fun _ _ ↦ rfl
@@ -842,14 +838,14 @@ theorem exists_penalize_proportionalOrder_eq (q : α × α → Measure HeadDirec
     have hc : (∏ p, Z p) * ∏ p, (Z p)⁻¹ = 1 := by
       rw [← prod_mul_distrib]
       exact prod_eq_one fun p _ ↦ ENNReal.mul_inv_cancel (hZ₀ p) (hZ p)
-    calc _ = ((∏ p, Z p) * ∏ p, (Z p)⁻¹) * (δ ^ #(d.disharmonic (Digraph.hasse α).consecutiveArcs) *
+    calc _ = ((∏ p, Z p) * ∏ p, (Z p)⁻¹) * (δ ^ #(d.disharmonic (consecutiveArcs α)) *
         (∏ p, f p (d p)) * ∏ p, q p {d p}) := by rw [hc, one_mul]
       _ = _ := by ring
 
 -- the penalized law shows a final-over-final effect exactly when the penalty is proper
 theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
     (hν : MeasurePreserving Arrangement.mirror ν ν)
-    (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs)
+    (hx : x ∈ arcs α ×ˢ (arcs α))
     (hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} ≠ 0) :
     FinalOverFinalEffect
         (fun top bottom ↦ penalize ν {x} ε {σ | directions σ x = (top, bottom)}) ↔ ε < 1 := by
@@ -861,7 +857,7 @@ theorem finalOverFinalEffect_penalize_iff [IsFiniteMeasure ν]
 
 -- the penalized law prefers harmony exactly when the unpenalized law does
 theorem prefersHarmony_penalize_iff (hν : MeasurePreserving Arrangement.mirror ν ν)
-    (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs) (hε : ε ≤ 1) :
+    (hx : x ∈ arcs α ×ˢ (arcs α)) (hε : ε ≤ 1) :
     PrefersHarmony (fun top bottom ↦ penalize ν {x} ε {σ | directions σ x = (top, bottom)}) ↔
       PrefersHarmony (fun top bottom ↦ ν {σ | directions σ x = (top, bottom)}) := by
   have hs := measure_directions_swap hν hx
@@ -1025,11 +1021,11 @@ variable [DecidableLE α]
 /-- The projective orders with the directions of `σ`. -/
 private def fellows (σ : Arrangement α n) :
     Finset (Arrangement α n) :=
-  {τ | (∀ p ∈ (Digraph.hasse α).arcs, τ.pattern p = σ.pattern p) ∧ τ.IsProjective}
+  {τ | (∀ p ∈ arcs α, τ.pattern p = σ.pattern p) ∧ τ.IsProjective}
 
 private theorem freeWordOrder_singleton (σ : Arrangement α n) :
     freeWordOrder α n {σ} =
-      if σ.IsProjective then 2⁻¹ ^ #(Digraph.hasse α).arcs * (#(fellows σ) : ℝ≥0∞)⁻¹ else 0 := by
+      if σ.IsProjective then 2⁻¹ ^ #(arcs α) * (#(fellows σ) : ℝ≥0∞)⁻¹ else 0 := by
   split_ifs with h
   · have e : (linearizations σ.pattern : Set (Arrangement α n)) = ↑(fellows σ) := by
       ext τ; simp [linearizations, fellows]
@@ -1045,9 +1041,9 @@ private theorem penalize_freeWordOrder_apply (s : Finset (Arrangement α n)) {m 
     (h₂ : ∀ σ ∈ s, σ.IsProjective → #(fellows σ) ∣ 2)
     (hc : ∀ k : Fin m, ∑ σ ∈ s with #(σ.pattern.finalOverInitial C) = k,
       (if σ.IsProjective then 2 / #(fellows σ) else 0) = c k) :
-    penalize (freeWordOrder α n) C ε ↑s = 2⁻¹ ^ #(Digraph.hasse α).arcs * 2⁻¹ * ∑ k, c k * ε ^ (k : ℕ) := by
+    penalize (freeWordOrder α n) C ε ↑s = 2⁻¹ ^ #(arcs α) * 2⁻¹ * ∑ k, c k * ε ^ (k : ℕ) := by
   rw [← sum_measure_singleton]
-  have hσ : ∀ σ ∈ s, penalize (freeWordOrder α n) C ε {σ} = 2⁻¹ ^ #(Digraph.hasse α).arcs * 2⁻¹ *
+  have hσ : ∀ σ ∈ s, penalize (freeWordOrder α n) C ε {σ} = 2⁻¹ ^ #(arcs α) * 2⁻¹ *
       (((if σ.IsProjective then 2 / #(fellows σ) else 0 : ℕ) : ℝ≥0∞) *
         ε ^ #(σ.pattern.finalOverInitial C)) := fun σ hσ ↦ by
     rw [penalize_apply (k := #(σ.pattern.finalOverInitial C)) (by simp), freeWordOrder_singleton]
@@ -1097,16 +1093,16 @@ example : Nat.card {σ : Arrangement adverbs 4 // σ.IsProjective} = 12 := by
 /-- Table 3, adverbs: in free word order an order with two head-final dependencies is the shorter
 one, of length 4 and not 6, less often than an order with one exactly if the penalty is proper. -/
 theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
-    (penalize (freeWordOrder adverbs 4) (Digraph.hasse adverbs).consecutiveArcs ε)[
-        {σ | length σ (Digraph.hasse adverbs).consecutiveArcs = 4} |
-          {σ | #(pairsIn σ (Digraph.hasse adverbs).consecutiveArcs .headFinal) = 2}] <
-      (penalize (freeWordOrder adverbs 4) (Digraph.hasse adverbs).consecutiveArcs ε)[
-        {σ | length σ (Digraph.hasse adverbs).consecutiveArcs = 4} |
-          {σ | #(pairsIn σ (Digraph.hasse adverbs).consecutiveArcs .headFinal) = 1}] ↔ ε < 1 := by
+    (penalize (freeWordOrder adverbs 4) (consecutiveArcs adverbs) ε)[
+        {σ | length σ (consecutiveArcs adverbs) = 4} |
+          {σ | #(pairsIn σ (consecutiveArcs adverbs) .headFinal) = 2}] <
+      (penalize (freeWordOrder adverbs 4) (consecutiveArcs adverbs) ε)[
+        {σ | length σ (consecutiveArcs adverbs) = 4} |
+          {σ | #(pairsIn σ (consecutiveArcs adverbs) .headFinal) = 1}] ↔ ε < 1 := by
   have := isProbabilityMeasure_freeWordOrder (α := adverbs) (Fintype.card_fin 4)
-  have := isFiniteMeasure_penalize (ν := freeWordOrder adverbs 4) (C := (Digraph.hasse adverbs).consecutiveArcs) hε
+  have := isFiniteMeasure_penalize (ν := freeWordOrder adverbs 4) (C := consecutiveArcs adverbs) hε
   simp only [← coe_filter_univ]
-  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (Digraph.hasse adverbs).consecutiveArcs = 4), cond_finset_lt_iff,
+  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (consecutiveArcs adverbs) = 4), cond_finset_lt_iff,
     penalize_freeWordOrder_apply _ ![0, 4, 0] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![0, 0, 2] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![4, 0, 0] (by decide) (by decide +kernel) (by decide +kernel),
@@ -1126,15 +1122,15 @@ theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
 dependencies have the least length 3 more often than when both follow it, exactly if the penalty is
 proper. -/
 theorem cond_length_adjectives_lt_iff (hε : ε ≠ ⊤) :
-    (penalize (freeWordOrder adjectives 4) (Digraph.hasse adjectives).consecutiveArcs ε)[
+    (penalize (freeWordOrder adjectives 4) (consecutiveArcs adjectives) ε)[
         {σ | length σ (parallel adjectives.equiv) = 3} |
           {σ | #(pairsIn σ (parallel adjectives.equiv) .headFinal) = 0}] <
-      (penalize (freeWordOrder adjectives 4) (Digraph.hasse adjectives).consecutiveArcs ε)[
+      (penalize (freeWordOrder adjectives 4) (consecutiveArcs adjectives) ε)[
         {σ | length σ (parallel adjectives.equiv) = 3} |
           {σ | #(pairsIn σ (parallel adjectives.equiv) .headFinal) = 2}] ↔ ε < 1 := by
   have := isProbabilityMeasure_freeWordOrder (α := adjectives) (Fintype.card_fin 4)
   have := isFiniteMeasure_penalize (ν := freeWordOrder adjectives 4)
-    (C := (Digraph.hasse adjectives).consecutiveArcs) hε
+    (C := consecutiveArcs adjectives) hε
   simp only [← coe_filter_univ]
   rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (parallel adjectives.equiv) = 3), cond_finset_lt_iff,
     penalize_freeWordOrder_apply _ ![1, 0] (by decide) (by decide +kernel) (by decide +kernel),
@@ -1160,7 +1156,7 @@ end Laws
 /-! ### The hypotheses at the free-word-order baseline -/
 
 -- any two dependencies take each pair of directions
-example [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) {x : (α × α) × (α × α)} (hx : x ∈ (Digraph.hasse α).arcs ×ˢ (Digraph.hasse α).arcs)
+example [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) {x : (α × α) × (α × α)} (hx : x ∈ arcs α ×ˢ (arcs α))
     (hne : x.1 ≠ x.2) (c : HeadDirection × HeadDirection) :
     freeWordOrder α n {σ | directions σ x = c} ≠ 0 := by
   refine freeWordOrder_ne_zero hn (fun p ↦ if p = x.1 then c.1 else c.2) fun σ hσ ↦ ?_
@@ -1180,9 +1176,9 @@ example [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) {h m d₁ d₂ :
 -- a law concentrated on one order is not mirror-invariant: the identity order of the chain has no
 -- head-final pair and two head-initial ones, against `measure_dlm_card_pairsIn`
 example : Measure.dirac ex6a
-      {σ | #(pairsIn σ (Digraph.hasse chain).consecutiveArcs .headFinal) = 0} = 1 ∧
+      {σ | #(pairsIn σ (consecutiveArcs chain) .headFinal) = 0} = 1 ∧
     Measure.dirac ex6a
-      {σ | #(pairsIn σ (Digraph.hasse chain).consecutiveArcs .headInitial) = 0} = 0 := by
+      {σ | #(pairsIn σ (consecutiveArcs chain) .headInitial) = 0} = 0 := by
   refine ⟨Measure.dirac_apply_of_mem (by decide), ?_⟩
   rw [Measure.dirac_apply, Set.indicator_of_notMem (by decide)]
 
