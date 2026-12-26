@@ -38,6 +38,13 @@ namespace Digraph
 
 variable {V : Type*} {G : Digraph V} {v w : V}
 
+/-- The Hasse diagram of an order as a digraph, with an arc from each element to those that cover
+it. -/
+@[simps] protected def hasse (α : Type*) [Preorder α] : Digraph α := ⟨(· ⋖ ·)⟩
+
+instance (α : Type*) [Preorder α] [h : DecidableRel (α := α) (· ⋖ ·)] :
+    DecidableRel (Digraph.hasse α).Adj := h
+
 /-- The digraph whose arcs are the listed pairs. -/
 def ofArcs [DecidableEq V] (arcs : List (V × V)) : Digraph V where
   Adj v w := (v, w) ∈ arcs

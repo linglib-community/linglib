@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Arborescence
+public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Linglib.Syntax.WordOrder.DirectionPattern
 public import Linglib.Syntax.WordOrder.Harmony
 public import Mathlib.Algebra.Order.Ring.Defs
@@ -403,7 +403,8 @@ of its disharmonic values be less than the square of the harmonic one. Weigh the
 branching by it and by factors `g` for the single dependencies, none of which favours head-final
 order. Then at every pair of consecutive arcs the lower dependency is less often harmonic with the
 upper one when it is head-final than when it is head-initial. -/
-theorem sum_weight_mul_sum_weight_lt (hG : G.IsBranching) (h₀ : 0 ≤ v .headFinal .headInitial)
+theorem sum_weight_mul_sum_weight_lt (hwf : WellFounded fun v w ↦ G.Adj w v)
+    (hG : Relator.LeftUnique G.Adj) (h₀ : 0 ≤ v .headFinal .headInitial)
     (hp : 0 < v .headInitial .headInitial)
     (hs : v .headFinal .headFinal = v .headInitial .headInitial) (he : FinalOverFinalEffect v)
     (hm : v .headInitial .headFinal * v .headFinal .headInitial < v .headInitial .headInitial ^ 2)
@@ -430,12 +431,11 @@ theorem sum_weight_mul_sum_weight_lt (hG : G.IsBranching) (h₀ : 0 ≤ v .headF
     ext y
     simp only [Digraph.consecutiveArcs, mem_filter, mem_product, mem_univ, true_and, and_assoc, r]
   have hr : WellFounded fun x y ↦ r y x := by
-    refine Subrelation.wf (fun {p q} h ↦ ?_)
-      (InvImage.wf Prod.snd hG.wellFounded_flip_transGen)
-    exact .single (h.2.2 ▸ Digraph.mem_arcs.1 h.2.1)
+    refine Subrelation.wf (fun {p q} h ↦ ?_) (InvImage.wf Prod.snd hwf)
+    exact (h.2.2 ▸ Digraph.mem_arcs.1 h.2.1 : G.Adj q.2 p.2)
   have hu : ∀ p q e, r p e → r q e → p = q := fun p q e hp hq ↦ by
     have h : p.2 = q.2 := hp.2.2.trans hq.2.2.symm
-    exact Prod.ext (hG.leftUnique_adj (Digraph.mem_arcs.1 hp.1)
+    exact Prod.ext (hG (Digraph.mem_arcs.1 hp.1)
       (h ▸ Digraph.mem_arcs.1 hq.1)) h
   have he' : v .headFinal .headInitial < v .headInitial .headFinal := he
   have hlt : v .headFinal .headInitial < v .headInitial .headInitial := by

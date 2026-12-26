@@ -69,22 +69,23 @@ def Digraph.totalLength : ℕ :=
 
 /-! ### Transport -/
 
-omit [DecidableRel G.Adj] in
-theorem Digraph.mirror_comap_symm (σ : Equiv.Perm (Fin n)) :
-    (G.comap σ.symm).mirror = G.comap (WordOrder.Arrangement.mirror σ).symm :=
-  rfl
-
-theorem Digraph.totalLength_comap_symm_eq_sum (σ : Equiv.Perm (Fin n)) :
+theorem Digraph.totalLength_comap_symm_eq_sum {V : Type*} [Fintype V] (G : Digraph V)
+    [DecidableRel G.Adj] (σ : WordOrder.Arrangement V n) :
     (G.comap σ.symm).totalLength = ∑ u, ∑ w ∈ G.outNeighborFinset u, Nat.dist (σ u) (σ w) := by
   unfold Digraph.totalLength
   simp only [Digraph.outNeighborFinset, Finset.sum_filter]
   refine Fintype.sum_equiv σ.symm _ _ fun u ↦ Fintype.sum_equiv σ.symm _ _ fun w ↦ ?_
   simp [Digraph.comap_adj]
 
+omit [DecidableRel G.Adj] in
+theorem Digraph.mirror_comap_symm (σ : Equiv.Perm (Fin n)) :
+    (G.comap σ.symm).mirror = G.comap (WordOrder.Arrangement.mirror σ).symm :=
+  rfl
+
 theorem Digraph.totalLength_comap_symm (σ : Equiv.Perm (Fin n))
     (hσ : ∀ v w : Fin n, Nat.dist (σ v) (σ w) = Nat.dist v w) :
     (G.comap σ.symm).totalLength = G.totalLength := by
-  rw [Digraph.totalLength_comap_symm_eq_sum]
+  rw [Digraph.totalLength_comap_symm_eq_sum (V := Fin n)]
   exact Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun w _ ↦ hσ u w
 
 theorem _root_.Fin.dist_rev_rev (v w : Fin n) :
@@ -97,7 +98,8 @@ theorem _root_.Fin.dist_rev_rev (v w : Fin n) :
 theorem Digraph.totalLength_mirror : G.mirror.totalLength = G.totalLength :=
   G.totalLength_comap_symm Fin.revPerm Fin.dist_rev_rev
 
-@[simp] theorem Digraph.totalLength_comap_mirror_symm (σ : Equiv.Perm (Fin n)) :
+@[simp] theorem Digraph.totalLength_comap_mirror_symm {V : Type*} [Fintype V]
+    (G : Digraph V) [DecidableRel G.Adj] (σ : WordOrder.Arrangement V n) :
     (G.comap (WordOrder.Arrangement.mirror σ).symm).totalLength =
       (G.comap σ.symm).totalLength := by
   rw [Digraph.totalLength_comap_symm_eq_sum, Digraph.totalLength_comap_symm_eq_sum]
