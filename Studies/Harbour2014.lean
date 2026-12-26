@@ -28,8 +28,8 @@ resolution out](##Harbour2014.Setting.factorsThrough_number_iff).
 
 In the lattice of a person with participants `[+additive]` selects the participants alone together
 with what lies above the cut, since a referent contained in all the others is additive. That region
-is not convex, which keeps `[±additive]` from being the only feature of a system, and the singular of
-a first or second person is `[+additive]` where a third person's is `[−additive]`.
+is not convex, which keeps `[±additive]` from being the only feature of a system. The singular of a
+first or second person is `[+additive]` where a third person's is `[−additive]`.
 
 The features of a bundle compose in a fixed order. In another order a setting yields the numbers of
 a setting no richer, as [harbour-2011] observes of the reverse order, unless `[−atomic]` applies
