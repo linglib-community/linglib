@@ -52,7 +52,8 @@ diagram of the tree, an undirected graph.
 
 * `WordOrder.Arrangement.isProjective_iff_forall_covBy`: projectivity stated arc by arc.
 * `WordOrder.Arrangement.isProjective_iff_gapDegree_eq_zero`,
-  `WordOrder.Arrangement.isPlanar_iff_crossings_eq_zero`: each constraint is the least value of a count.
+  `WordOrder.Arrangement.isPlanar_iff_crossings_eq_zero`: each constraint is the least value of a
+  count.
 * `WordOrder.Arrangement.IsProjective.isPlanar`, `WordOrder.Arrangement.IsPlanar.isWellNested`:
   projective arrangements are planar and planar arrangements are well-nested.
 * `WordOrder.Arrangement.IsPlanar.root_mem_Ioo`: in a planar arrangement, the root lies inside
@@ -147,6 +148,7 @@ def gapDegreeAt (σ : Arrangement α n) (v : α) : ℕ :=
 /-- The gap degree of an arrangement is the greatest gap degree of a word. -/
 def gapDegree (σ : Arrangement α n) : ℕ := Finset.univ.sup σ.gapDegreeAt
 
+omit [Fintype α] in
 theorem gapDegreeAt_eq_zero_iff : σ.gapDegreeAt v = 0 ↔ (σ '' Set.Ici v).OrdConnected := by
   rw [gapDegreeAt, Finset.card_eq_zero, Finset.filter_eq_empty_iff, Set.ordConnected_def]
   generalize σ '' Set.Ici v = S
@@ -177,8 +179,8 @@ end GapDegree
 
 /-! ### Planarity and well-nestedness -/
 
-/-- An arrangement of a tree is planar when no two of its arcs have ends at alternating positions, so
-that the arcs can be drawn above the sentence without crossing. -/
+/-- An arrangement of a tree is planar when no two of its arcs have ends at alternating positions,
+so that the arcs can be drawn above the sentence without crossing. -/
 def IsPlanar (σ : Arrangement α n) : Prop :=
   ∀ ⦃a b c d : α⦄, (hasse α).Adj a b → (hasse α).Adj c d → ¬ Alternate (σ a) (σ b) (σ c) (σ d)
 

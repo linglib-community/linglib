@@ -77,6 +77,7 @@ instance [Fintype α] [DecidableEq α] [DecidableLE α] [PredOrder α] (σ : Arr
     (s : Finset α) : Decidable (IsComponent σ (s : Set α)) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
+omit [PartialOrder α] in
 -- strings and catenae are the connected sets of the two orders
 theorem isString_iff_connected {s : Set α} :
     IsString σ s ↔ ((SimpleGraph.hasse (Fin n)).induce (σ '' s)).Connected := by

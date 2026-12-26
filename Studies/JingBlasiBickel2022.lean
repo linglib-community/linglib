@@ -114,7 +114,8 @@ def parallel (τ : Arrangement α n) :
   {x ∈ arcs α ×ˢ (arcs α) | x.1.1 = x.2.1 ∧ τ x.1.2 < τ x.2.2}
 
 -- §2.2: the catenae of three words are the hierarchical and the parallel ones
-theorem isCatena_iff_of_card_eq_three [PredOrder α] (τ : Arrangement α n) {s : Finset α} (hs : #s = 3) :
+theorem isCatena_iff_of_card_eq_three [PredOrder α] (τ : Arrangement α n) {s : Finset α}
+    (hs : #s = 3) :
     IsCatena (s : Set α) ↔ ∃ x ∈ consecutiveArcs α ∪ parallel τ,
       ({x.1.1, x.1.2, x.2.2} : Finset α) = s := by
   simp only [consecutiveArcs, parallel, mem_union, mem_filter, mem_product,
@@ -128,7 +129,8 @@ theorem isCatena_iff_of_card_eq_three [PredOrder α] (τ : Arrangement α n) {s 
     simp only [← h, mem_filter, mem_arcs] at hp hq
     obtain ⟨hab, ha, hb⟩ := hp
     obtain ⟨hcd, hc, hd⟩ := hq
-    have hbd : b ≠ d := fun e ↦ hne (Prod.ext (hab.pred_eq.symm.trans ((congrArg _ e).trans hcd.pred_eq)) e)
+    have hbd : b ≠ d := fun e ↦
+      hne (Prod.ext (hab.pred_eq.symm.trans ((congrArg _ e).trans hcd.pred_eq)) e)
     have hab' := hab.ne
     have hcd' := hcd.ne
     have key {x y z : α} (hx : x ∈ s) (hy : y ∈ s) (hz : z ∈ s) (hxy : x ≠ y) (hxz : x ≠ z)
@@ -203,9 +205,11 @@ noncomputable def dlm (ν : Measure (Arrangement α n)) : ℝ≥0∞ :=
 
 variable {σ C x}
 
+omit [DecidableEq α] in
 private theorem ne_of_mem_arcs {p : α × α} (hp : p ∈ arcs α) :
     p.1 ≠ p.2 := (mem_arcs.1 hp).ne
 
+omit [DecidableEq α] in
 theorem directions_mirror (hx : x ∈ arcs α ×ˢ (arcs α)) :
     directions σ.mirror x = (directions σ x).map .swap .swap := by
   have hx := mem_product.1 hx
@@ -232,19 +236,23 @@ theorem pairsIn_mirror (hC : C ⊆ arcs α ×ˢ arcs α) (d : HeadDirection) :
     rw [Arrangement.headDirection_mirror (ne_of_mem_arcs (mem_arcs_of_mem_pairs hC hp)),
       HeadDirection.swap_eq_iff_eq_swap]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 @[simp] theorem length_mirror : length σ.mirror C = length σ C :=
   sum_congr rfl fun p _ ↦ by simp only [Arrangement.mirror_apply, Fin.dist_rev_rev]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
 -- mirroring keeps the DLM score against any baseline
 @[simp] theorem dlm_mirror (ν : Measure (Arrangement α n)) :
     dlm σ.mirror C ν = dlm σ C ν := by
   simp only [dlm, length_mirror]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- a longer linearization has no higher score
 theorem dlm_anti {τ : Arrangement α n} (h : length σ C ≤ length τ C)
     (ν : Measure (Arrangement α n)) : dlm τ C ν ≤ dlm σ C ν :=
   measure_mono fun _ hρ ↦ h.trans_lt hρ
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
 -- §2.4: the score is the same against a mirrored baseline
 theorem dlm_map_mirror (ν : Measure (Arrangement α n)) :
     dlm σ C (ν.map Arrangement.mirror) = dlm σ C ν := by
@@ -369,6 +377,7 @@ variable {μ ν κ : Measure (Arrangement α n)} {f : ℕ → ℝ≥0∞}
   {C D : Finset ((α × α) × (α × α))} {x : (α × α) × (α × α)}
   {ε : ℝ≥0∞}
 
+omit [DecidableEq α] in
 theorem measurePreserving_mirror (hμ : ∀ σ, μ {σ} = f σ.totalLength) :
     MeasurePreserving Arrangement.mirror μ μ := by
   refine ⟨.of_discrete, Measure.ext_iff_singleton.2 fun σ ↦ ?_⟩
@@ -378,6 +387,7 @@ theorem measurePreserving_mirror (hμ : ∀ σ, μ {σ} = f σ.totalLength) :
   rw [Measure.map_apply .of_discrete .of_discrete, this, hμ, hμ,
     Arrangement.totalLength_mirror]
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem measure_preimage_mirror (hμ : MeasurePreserving Arrangement.mirror μ μ)
     (s : Set (Arrangement α n)) : μ (Arrangement.mirror ⁻¹' s) = μ s :=
   hμ.measure_preimage (MeasurableSet.of_discrete (s := s)).nullMeasurableSet
@@ -402,6 +412,7 @@ theorem measure_directions_swap (hμ : MeasurePreserving Arrangement.mirror μ �
   simp only [Set.preimage_ofPred_eq, directions_mirror hx]
   simp only [Prod.ext_iff, Prod.map_fst, Prod.map_snd, HeadDirection.swap_injective.eq_iff]
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 -- the final-over-final effect on a catena: its upper dependency is head-final less often than its
 -- lower one
 theorem finalOverFinalEffect_iff [IsFiniteMeasure μ] :
@@ -417,6 +428,7 @@ theorem finalOverFinalEffect_iff [IsFiniteMeasure μ] :
   · simpa using (show directions σ x = _ from h₁).symm.trans h₂
   · simpa using (show directions σ x = _ from h₁).symm.trans h₂
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem cond_lt_cond_iff {s t A : Set (Arrangement α n)} (hs₀ : μ s ≠ 0)
     (hs : μ s ≠ ⊤) (ht : μ t ≠ ⊤) :
     μ[A | s] < μ[A | t] ↔ μ (s ∩ A) * μ (t \ A) < μ (t ∩ A) * μ (s \ A) := by
@@ -454,9 +466,11 @@ noncomputable def proportionalOrder (n : ℕ)
 
 /-- §2.3: the free-word-order baseline, in which every dependency is head-initial or head-final
 with equal probability. -/
-noncomputable def freeWordOrder (α : Type*) [PartialOrder α] [Fintype α] (n : ℕ) : Measure (Arrangement α n) :=
+noncomputable def freeWordOrder (α : Type*) [PartialOrder α] [Fintype α] (n : ℕ) :
+    Measure (Arrangement α n) :=
   proportionalOrder n fun _ ↦ uniformOn .univ
 
+omit [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 theorem isProbabilityMeasure_proportionalOrder [OrderBot α] [PredOrder α]
     (hn : Fintype.card α = n)
     (q : α × α → Measure HeadDirection) [∀ p, IsProbabilityMeasure (q p)] :
@@ -464,20 +478,26 @@ theorem isProbabilityMeasure_proportionalOrder [OrderBot α] [PredOrder α]
   have := isMarkovKernel_linearize hn
   inferInstanceAs (IsProbabilityMeasure (linearize α n ∘ₘ Measure.pi q))
 
+omit [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 theorem isProbabilityMeasure_freeWordOrder [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) :
     IsProbabilityMeasure (freeWordOrder α n) := isProbabilityMeasure_proportionalOrder hn _
 
+omit [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 theorem measurePreserving_mirror_freeWordOrder :
     MeasurePreserving Arrangement.mirror (freeWordOrder α n) (freeWordOrder α n) :=
   measurePreserving_mirror_linearize measurePreserving_swap_fairDirections
 
+omit [DecidableEq α] in
 -- every assignment of directions to the dependencies is equally likely
-theorem freeWordOrder_agree [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) (d : DirectionPattern α) :
+theorem freeWordOrder_agree [OrderBot α] [PredOrder α] (hn : Fintype.card α = n)
+    (d : DirectionPattern α) :
     freeWordOrder α n {σ | ∀ p ∈ arcs α, σ.pattern p = d p} = 2⁻¹ ^ #(arcs α) := by
   simp only [mem_arcs]
   exact (linearize_comp_agree hn _ d).trans (fairDirections_agree d)
 
-theorem freeWordOrder_ne_zero [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) (d : DirectionPattern α)
+omit [DecidableEq α] in
+theorem freeWordOrder_ne_zero [OrderBot α] [PredOrder α] (hn : Fintype.card α = n)
+    (d : DirectionPattern α)
     {s : Set (Arrangement α n)} (hs : {σ | ∀ p ∈ arcs α, σ.pattern p = d p} ⊆ s) :
     freeWordOrder α n s ≠ 0 := fun h ↦
   pow_ne_zero _ (by simp) ((freeWordOrder_agree hn d).symm.trans (measure_mono_null hs h))
@@ -490,19 +510,22 @@ noncomputable def penalize (ν : Measure (Arrangement α n))
     Measure (Arrangement α n) :=
   ν.withDensity fun σ ↦ ε ^ #(σ.pattern.finalOverInitial C)
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 theorem penalize_apply {s : Set (Arrangement α n)} {k : ℕ}
     (h : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) = k) : penalize ν C ε s = ε ^ k * ν s := by
   rw [penalize, withDensity_apply _ .of_discrete, ← setLIntegral_const]
   exact setLIntegral_congr_fun .of_discrete fun σ hσ ↦ congrArg (ε ^ ·) (h σ hσ)
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 theorem isFiniteMeasure_penalize [IsFiniteMeasure ν] (hε : ε ≠ ⊤) :
     IsFiniteMeasure (penalize ν C ε) := by
   refine isFiniteMeasure_withDensity (ne_top_of_le_ne_top (b := max 1 ε ^ #C * ν .univ) ?_ ?_)
   · exact ENNReal.mul_ne_top (ENNReal.pow_ne_top (by simp [hε])) (measure_ne_top _ _)
   · rw [← lintegral_const]
-    exact lintegral_mono fun σ ↦ (pow_le_pow_left' (le_max_right _ _) _).trans
+    exact lintegral_mono fun σ ↦ (pow_le_pow_left (le_max_right _ _) _).trans
       (pow_le_pow_right₀ (le_max_left _ _) (card_filter_le _ _))
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 -- the penalty is invisible once the number of final-over-initial catenae is fixed
 theorem cond_penalize {s : Set (Arrangement α n)} {k : ℕ}
     (h : ∀ σ ∈ s, #(σ.pattern.finalOverInitial C) = k) (h₀ : ε ^ k ≠ 0) (h₁ : ε ^ k ≠ ⊤) :
@@ -512,6 +535,7 @@ theorem cond_penalize {s : Set (Arrangement α n)} {k : ℕ}
     penalize_apply (s := s ∩ t) fun σ hσ ↦ h σ hσ.1, ← ENNReal.div_eq_inv_mul,
     ← ENNReal.div_eq_inv_mul, ENNReal.mul_div_mul_left _ _ h₀ h₁]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem finalOverInitial_eq_filter_headFinal (σ : Arrangement α n) :
     σ.pattern.finalOverInitial C =
       {y ∈ C | y.1 ∈ pairsIn σ C .headFinal ∧ y.2 ∉ pairsIn σ C .headFinal} := by
@@ -520,6 +544,7 @@ private theorem finalOverInitial_eq_filter_headFinal (σ : Arrangement α n) :
   have h₂ : y.2 ∈ pairs C := mem_union_right _ (mem_image_of_mem _ hy)
   simp [pairsIn, h₁, h₂]
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem finalOverInitial_eq_filter_headInitial (σ : Arrangement α n) :
     σ.pattern.finalOverInitial C =
       {y ∈ C | y.1 ∉ pairsIn σ C .headInitial ∧ y.2 ∈ pairsIn σ C .headInitial} := by
@@ -581,6 +606,7 @@ theorem penalize_dlm_pairsIn_eq_pairs (hν : MeasurePreserving Arrangement.mirro
 
 /-! ### Hierarchical catenae, Table 4 and Fig. 6 -/
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 private theorem penalize_singleton_apply (c : HeadDirection × HeadDirection) :
     penalize ν {x} ε {σ | directions σ x = c} =
       (if c = (.headFinal, .headInitial) then ε else 1) * ν {σ | directions σ x = c} := by
@@ -598,11 +624,13 @@ theorem cond_penalize_singleton_headFinal :
   rw [DirectionPattern.finalOverInitial, filter_singleton, ite_eq_right, card_empty]
   exact fun h ↦ absurd (hσ.symm.trans h.2) (by decide)
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem inter_isHarmonic (d : HeadDirection) :
     {σ : Arrangement α n | (directions σ x).2 = d} ∩ {σ | IsHarmonic σ x} =
       {σ | directions σ x = (d, d)} := by
   ext σ; simp only [IsHarmonic, Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.ext_iff]; grind
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem sdiff_isHarmonic (d : HeadDirection) :
     {σ : Arrangement α n | (directions σ x).2 = d} \ {σ | IsHarmonic σ x} =
       {σ | directions σ x = (d.swap, d)} := by
@@ -633,7 +661,8 @@ theorem cond_isHarmonic_penalize_lt_iff [IsFiniteMeasure ν]
     nth_rw 2 [← one_mul (ν _)]
     exact ENNReal.mul_lt_mul_iff_left hFI (measure_ne_top _ _)
   · refine fun h ↦ hII (hFF ▸ ?_)
-    have h₀ := measure_mono_null (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
+    have h₀ := measure_mono_null
+      (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
     rwa [penalize_singleton_apply, ite_eq_right (by decide), one_mul] at h₀
 
 -- a penalty on directions can be put on the directions before they are linearized
@@ -680,7 +709,7 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
   have := isFiniteMeasure_penalize (ν := proportionalOrder n q) (C := consecutiveArcs α) hε.ne_top
   have hq₁ : ∀ p s, q p {s} ≠ 0 := fun p s ↦ by
     cases s
-    exacts [fun h ↦ hq₀ p (le_zero_iff.1 (h ▸ hq p)), hq₀ p]
+    exacts [fun h ↦ hq₀ p (nonpos_iff_eq_zero.1 (h ▸ hq p)), hq₀ p]
   rw [cond_lt_cond_iff ?_ (measure_ne_top _ _) (measure_ne_top _ _), inter_isHarmonic,
     inter_isHarmonic, sdiff_isHarmonic, sdiff_isHarmonic]
   · simp only [penalize_proportionalOrder_directions hn q hx, HeadDirection.swap_headInitial,
@@ -698,7 +727,8 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt [OrderBot α] [PredOrder �
     simp only [DirectionPattern.weight_ite] at h
     exact_mod_cast h
   · intro h
-    have h₀ := measure_mono_null (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
+    have h₀ := measure_mono_null
+      (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
     rw [penalize_proportionalOrder_directions hn q hx, sum_eq_zero_iff] at h₀
     have h₁ := h₀ (fun _ ↦ .headFinal) (by simp)
     have e : DirectionPattern.finalOverInitial (fun _ ↦ .headFinal) (consecutiveArcs α) = ∅ :=
@@ -757,7 +787,8 @@ theorem cond_isHarmonic_penalize_proportionalOrder_lt_iff [OrderBot α] [PredOrd
     refine Iff.trans (iff_of_eq (congrArg₂ _ ?_ ?_)) (ENNReal.mul_lt_mul_iff_right h₀
       (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))) <;> ring
   · intro h
-    have h₀ := measure_mono_null (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
+    have h₀ := measure_mono_null
+      (inter_isHarmonic (n := n) (x := x) .headFinal ▸ Set.inter_subset_left) h
     rw [hval] at h₀
     simp [hq] at h₀
 
@@ -890,6 +921,7 @@ def violations : HeadDirection × HeadDirection × HeadDirection → ℕ
   | (.headInitial, _, _) => 0
   | (.headFinal, d, e) => (if d = .headInitial then 1 else 0) + if e = .headInitial then 1 else 0
 
+omit [Fintype α] [DecidableRel (α := α) (· ⋖ ·)] in
 private theorem penalize_triple_apply (hd : d₁ ≠ d₂)
     (c : HeadDirection × HeadDirection × HeadDirection) :
     penalize ν (overPair h m d₁ d₂) ε (triple h m d₁ d₂ ⁻¹' {c}) =
@@ -902,6 +934,7 @@ private theorem penalize_triple_apply (hd : d₁ ≠ d₂)
       if a = .headFinal ∧ c = .headInitial then 1 else 0) = violations (a, b, c) := by decide
   exact key _ _ _
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 private theorem measure_triple_swap (hν : MeasurePreserving Arrangement.mirror ν ν)
     (h₀ : h ≠ m) (h₁ : m ≠ d₁) (h₂ : m ≠ d₂) (a b c : HeadDirection) :
     ν (triple h m d₁ d₂ ⁻¹' {(a.swap, b.swap, c.swap)}) =
@@ -912,6 +945,7 @@ private theorem measure_triple_swap (hν : MeasurePreserving Arrangement.mirror 
   simp [triple, Arrangement.headDirection_mirror, h₀, h₁, h₂,
     HeadDirection.swap_injective.eq_iff]
 
+omit [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [PartialOrder α] in
 private theorem measure_triple (s : Finset (HeadDirection × HeadDirection × HeadDirection)) :
     μ (triple h m d₁ d₂ ⁻¹' s) = ∑ c ∈ s, μ (triple h m d₁ d₂ ⁻¹' {c}) :=
   (sum_measure_preimage_singleton s fun _ _ ↦ .of_discrete).symm
@@ -1065,6 +1099,7 @@ private theorem penalize_freeWordOrder_apply (s : Finset (Arrangement α n)) {m 
   rw [Nat.cast_sum, sum_mul]
   exact sum_congr rfl fun σ hσ ↦ by rw [(mem_filter.1 hσ).2]
 
+omit [DecidableLE α] [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] in
 private theorem cond_finset_lt_iff [IsFiniteMeasure μ] (s t : Finset (Arrangement α n))
     (p : Arrangement α n → Prop) [DecidablePred p] (hs : μ ↑s ≠ 0) :
     μ[{σ | p σ} | ↑s] < μ[{σ | p σ} | ↑t] ↔
@@ -1102,7 +1137,8 @@ theorem cond_length_adverbs_lt_iff (hε : ε ≠ ⊤) :
   have := isProbabilityMeasure_freeWordOrder (α := adverbs) (Fintype.card_fin 4)
   have := isFiniteMeasure_penalize (ν := freeWordOrder adverbs 4) (C := consecutiveArcs adverbs) hε
   simp only [← coe_filter_univ]
-  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (consecutiveArcs adverbs) = 4), cond_finset_lt_iff,
+  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (consecutiveArcs adverbs) = 4),
+    cond_finset_lt_iff,
     penalize_freeWordOrder_apply _ ![0, 4, 0] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![0, 0, 2] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![4, 0, 0] (by decide) (by decide +kernel) (by decide +kernel),
@@ -1132,7 +1168,8 @@ theorem cond_length_adjectives_lt_iff (hε : ε ≠ ⊤) :
   have := isFiniteMeasure_penalize (ν := freeWordOrder adjectives 4)
     (C := consecutiveArcs adjectives) hε
   simp only [← coe_filter_univ]
-  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (parallel adjectives.equiv) = 3), cond_finset_lt_iff,
+  rw [coe_filter_univ (fun σ : Arrangement _ 4 ↦ length σ (parallel adjectives.equiv) = 3),
+    cond_finset_lt_iff,
     penalize_freeWordOrder_apply _ ![1, 0] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![1, 2] (by decide) (by decide +kernel) (by decide +kernel),
     penalize_freeWordOrder_apply _ ![1, 0] (by decide) (by decide +kernel) (by decide +kernel),
@@ -1156,7 +1193,8 @@ end Laws
 /-! ### The hypotheses at the free-word-order baseline -/
 
 -- any two dependencies take each pair of directions
-example [OrderBot α] [PredOrder α] (hn : Fintype.card α = n) {x : (α × α) × (α × α)} (hx : x ∈ arcs α ×ˢ (arcs α))
+example [OrderBot α] [PredOrder α] (hn : Fintype.card α = n)
+    {x : (α × α) × (α × α)} (hx : x ∈ arcs α ×ˢ arcs α)
     (hne : x.1 ≠ x.2) (c : HeadDirection × HeadDirection) :
     freeWordOrder α n {σ | directions σ x = c} ≠ 0 := by
   refine freeWordOrder_ne_zero hn (fun p ↦ if p = x.1 then c.1 else c.2) fun σ hσ ↦ ?_

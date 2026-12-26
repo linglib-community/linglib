@@ -183,6 +183,7 @@ section Tree
 
 variable [NeZero n]
 
+omit [NeZero n] in
 private theorem iterate_inr (m i : ℕ) (hi : i < n) :
     (Sum.elim .inr fun i : Fin n ↦ .inr ⟨i - 1, by omega⟩ : Fin n ⊕ Fin n → Fin n ⊕ Fin n)^[m]
       (.inr ⟨i, hi⟩) = .inr ⟨i - m, by omega⟩ := by

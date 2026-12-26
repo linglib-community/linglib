@@ -67,7 +67,8 @@ variable {n : ℕ} {α : Type*} [PartialOrder α] [Fintype α] [DecidableEq α]
 -- the linearizations are the relabellings of any one of them
 private theorem sum_crossings (σ₀ : Arrangement α n) : ∑ σ : Arrangement α n, σ.crossings =
     ∑ π : Perm (Fin n), (((hasse α).comap σ₀.symm).comap π).crossings := by
-  refine Fintype.sum_equiv ((Equiv.symmEquiv _ _).trans ((Equiv.refl _).equivCongr σ₀)) _ _ fun σ ↦ ?_
+  refine Fintype.sum_equiv ((Equiv.symmEquiv _ _).trans ((Equiv.refl _).equivCongr σ₀)) _ _
+    fun σ ↦ ?_
   rw [Arrangement.crossings]
   congr!
   ext a b
