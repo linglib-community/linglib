@@ -5,10 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Combinatorics.Digraph.Arborescence
 public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Core.Order.SuccPred.OrdConnected
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Linglib.Syntax.DependencyGrammar.Basic
 
 /-!
 # Catenae and constituents
@@ -18,40 +17,31 @@ everywhere*, where the verb heads the other two words, every set of words is a c
 pair of the two dependents. A *constituent* is the yield of a word: the word together with
 everything it dominates.
 
-In a forest both notions can be read off the order of dominance. A set of words is a catena exactly
-when it has a root, a word of the set that dominates all the others, and contains every word that
-lies between two of its words. Equivalently, exactly one of its words has no head in the set, or it
-holds one dependency fewer than words. The constituents are the catenae that contain the dependents
-of each of their words.
+Both notions can be read off the order of dominance. A set of words is a catena exactly when it has
+a root, a word of the set that dominates all the others, and contains every word that lies between
+two of its words. Equivalently, exactly one of its words has no head in the set, or it holds one
+dependency fewer than words. The constituents are the catenae that contain the dependents of each
+of their words.
 
 The same description applies to the order of the words in the sentence, where the sets connected by
 adjacency are the unbroken stretches. The existence of a root is then automatic.
 
 ## Main definitions
 
-* `Digraph.IsCatena`: the words of `s` induce a connected subgraph.
-* `Digraph.IsConstituent`: `s` is the yield of a word.
-* `Digraph.IsConvex`: `s` contains every word between two of its words.
+* `DependencyGrammar.IsCatena`: the words of `s` induce a connected graph.
+* `DependencyGrammar.IsConstituent`: `s` is the yield of a word.
 
-## Main statements
+## Main results
 
-* `Digraph.IsBranching.isCatena_iff`: in a forest, a catena is a convex set with a root.
-* `Digraph.IsBranching.isCatena_iff_existsUnique`: in a forest, a catena is a set exactly one word
-  of which has no head in the set.
-* `Digraph.IsBranching.isCatena_iff_card_arcs`: in a forest, a catena is a set with one arc fewer
-  than words.
-* `Digraph.IsBranching.isConstituent_iff`: in a forest, a constituent is a catena closed under
-  dependents.
-* `Digraph.IsBranching.isCatena_inter`: in a forest, two catenae that meet do so in a catena.
-* `Digraph.IsBranching.card_isConstituent`: a forest has as many constituents as words.
-* `Digraph.IsBranching.card_isCatena`: the catenae of a forest with a given root are counted by a
-  product over the dependents of the root.
-
-## Implementation notes
-
-Dominance is the reflexive order `G.Reachable`, so a word lies between itself and any word it
-dominates. In a forest the convex sets are the order-connected sets of the reachability order, and
-the results on roots, intersections and counting are those of that order.
+* `DependencyGrammar.isCatena_iff`: a catena is an order-connected set with a least element.
+* `DependencyGrammar.isCatena_iff_existsUnique`: a catena is a set exactly one word of which has no
+  head in the set.
+* `DependencyGrammar.isCatena_iff_card_arcs`: a catena is a set with one arc fewer than words.
+* `DependencyGrammar.isConstituent_iff`: a constituent is a catena closed under dependents.
+* `DependencyGrammar.IsCatena.inter`: two catenae that meet do so in a catena.
+* `DependencyGrammar.card_isConstituent`: a tree has as many constituents as words.
+* `DependencyGrammar.card_isCatena`: the catenae with a given root are counted by a product over the
+  dependents of the root.
 
 ## References
 
@@ -60,200 +50,130 @@ the results on roots, intersections and counting are those of that order.
 
 @[expose] public section
 
-open Finset Relation
+open Finset
 
-namespace Digraph
+namespace DependencyGrammar
 
-variable {V : Type*} {G : Digraph V} {s t : Set V} {v w : V}
+variable {α : Type*} [PartialOrder α]
 
-/-- A set of words is a *catena* if it induces a connected subgraph of the undirected view. -/
-def IsCatena (G : Digraph V) (s : Set V) : Prop := (G.toSimpleGraphInclusive.induce s).Connected
+/-- A set of words is a *catena* if it induces a connected subgraph of the Hasse diagram. -/
+def IsCatena (s : Set α) : Prop := ((SimpleGraph.hasse α).induce s).Connected
 
 /-- A set of words is a *constituent* if it is the yield of a word. -/
-def IsConstituent (G : Digraph V) (s : Set V) : Prop := ∃ v, G.reachSet v = s
+def IsConstituent (s : Set α) : Prop := ∃ a, Set.Ici a = s
 
-/-- A set of words is *convex* if it contains every word that lies between two of its words in the
-order of dominance. -/
-def IsConvex (G : Digraph V) (s : Set V) : Prop :=
-  ∀ ⦃u v w⦄, u ∈ s → w ∈ s → G.Reachable u v → G.Reachable v w → v ∈ s
+theorem isCatena_singleton (a : α) : IsCatena {a} := .of_subsingleton
 
-section Decidable
+theorem isCatena_pair_iff {a b : α} (h : a ≠ b) : IsCatena {a, b} ↔ a ⋖ b ∨ b ⋖ a :=
+  SimpleGraph.induce_pair_connected_iff h
 
-variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+theorem isConstituent_univ [OrderBot α] : IsConstituent (Set.univ : Set α) := ⟨⊥, Set.Ici_bot⟩
 
-instance (s : Finset V) : Decidable (G.IsCatena s) :=
-  inferInstanceAs (Decidable (SimpleGraph.Connected _))
+instance [Fintype α] [DecidableLE α] [DecidableEq α] (s : Finset α) :
+    Decidable (IsConstituent (s : Set α)) :=
+  decidable_of_iff (∃ a, ∀ b, a ≤ b ↔ b ∈ s) (by simp [IsConstituent, Set.ext_iff])
 
-instance (s : Finset V) : Decidable (G.IsConstituent s) :=
-  decidable_of_iff (∃ v, ∀ w, G.Reachable v w ↔ w ∈ s) (by simp [IsConstituent, Set.ext_iff])
+variable [Finite α] [PredOrder α] {s t : Set α}
 
-instance (s : Finset V) : Decidable (G.IsConvex s) :=
-  decidable_of_iff (∀ u ∈ s, ∀ w ∈ s, ∀ v, G.Reachable u v → G.Reachable v w → v ∈ s)
-    ⟨fun h _ _ _ hu hw ↦ h _ hu _ hw _, fun h _ hu _ hw _ ↦ h hu hw⟩
+/-- A set of words is a catena exactly when it contains every word between two of its words and one
+of its words, the root, dominates them all. -/
+theorem isCatena_iff : IsCatena s ↔ s.OrdConnected ∧ ∃ r, IsLeast s r :=
+  SimpleGraph.induce_hasse_connected_iff_exists_isLeast
 
-end Decidable
+theorem isCatena_Ici (a : α) : IsCatena (Set.Ici a) :=
+  isCatena_iff.2 ⟨Set.ordConnected_Ici, a, isLeast_Ici⟩
 
-/-- A set is a catena when one of its words reaches each of the others by arcs inside the set. -/
-theorem isCatena_of_forall_reflTransGen (hv : v ∈ s)
-    (h : ∀ w ∈ s, ReflTransGen (fun a b ↦ a ∈ s ∧ b ∈ s ∧ G.Adj a b) v w) : G.IsCatena s := by
-  refine (SimpleGraph.connected_iff_exists_forall_reachable _).2 ⟨⟨v, hv⟩, fun ⟨w, hw⟩ ↦ ?_⟩
-  induction h w hw with
-  | refl => exact .rfl
-  | @tail b c _ hbc ih =>
-    obtain rfl | hne := eq_or_ne b c
-    exacts [ih _, (ih hbc.1).trans (SimpleGraph.Adj.reachable ⟨hne, .inl hbc.2.2⟩)]
+theorem IsConstituent.isCatena (h : IsConstituent s) : IsCatena s := by
+  obtain ⟨a, rfl⟩ := h
+  exact isCatena_Ici a
 
-theorem isCatena_singleton (G : Digraph V) (v : V) : G.IsCatena {v} := .of_subsingleton
+/-- A set of words is a constituent exactly when it is a catena that contains the dependents of each
+of its words. -/
+theorem isConstituent_iff : IsConstituent s ↔ IsCatena s ∧ ∀ ⦃a b⦄, a ∈ s → a ⋖ b → b ∈ s := by
+  refine ⟨fun h ↦ ⟨h.isCatena, ?_⟩, fun ⟨hs, h⟩ ↦ ?_⟩
+  · obtain ⟨a, rfl⟩ := h
+    exact fun _ _ hb hbc ↦ hb.trans hbc.le
+  · obtain ⟨-, r, hr, hrs⟩ := isCatena_iff.1 hs
+    refine ⟨r, Set.Subset.antisymm (fun b hb ↦ ?_) hrs⟩
+    induction b using WellFoundedLT.induction with
+    | _ b ih =>
+      obtain rfl | hlt := (Set.mem_Ici.1 hb).eq_or_lt
+      · exact hr
+      · have hp := Order.pred_covBy_of_not_isMin hlt.not_isMin
+        exact h (ih _ hp.lt (Order.le_pred_of_lt hlt)) hp
 
-theorem isCatena_pair_iff (h : v ≠ w) : G.IsCatena {v, w} ↔ SymmGen G.Adj v w :=
-  (SimpleGraph.induce_pair_connected_iff h).trans (and_iff_right h)
-
-theorem isCatena_reachSet (G : Digraph V) (v : V) : G.IsCatena (G.reachSet v) :=
-  isCatena_of_forall_reflTransGen .refl fun _ h ↦ by
-    induction h with
-    | refl => exact .refl
-    | tail hb hbc ih => exact ih.tail ⟨hb, .tail hb hbc, hbc⟩
-
-theorem IsConstituent.isCatena (h : G.IsConstituent s) : G.IsCatena s := by
-  obtain ⟨v, rfl⟩ := h
-  exact G.isCatena_reachSet v
-
-theorem isCatena_insert_outNeighborFinset [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (v : V) :
-    G.IsCatena (insert v (G.outNeighborFinset v) : Finset V) :=
-  isCatena_of_forall_reflTransGen (v := v) (by simp) fun w hw ↦ by
-    obtain rfl | h := by simpa using hw
-    exacts [.refl, .single ⟨by simp, hw, h⟩]
-
-theorem IsArborescence.isConstituent_univ {r : V} (hA : G.IsArborescence r) :
-    G.IsConstituent Set.univ :=
-  ⟨r, Set.eq_univ_of_forall hA.reachable⟩
-
-/-! ### Catenae and constituents of a forest -/
-
-namespace IsBranching
-
-variable (hB : G.IsBranching)
-include hB
-
-section Finite
-
-variable [Finite V]
-
-omit [Finite V] in
-theorem isConvex_iff_ordConnected :
-    G.IsConvex s ↔ @Set.OrdConnected V hB.partialOrder.toPreorder s := by
-  let := hB.partialOrder
-  rw [Set.ordConnected_def]
-  exact ⟨fun h _ hu _ hw _ hv ↦ h hu hw hv.1 hv.2, fun h _ _ _ hu hw huv hvw ↦ h hu hw ⟨huv, hvw⟩⟩
-
-/-- In a forest a set of words is a catena exactly when it is convex and one of its words, the root,
-dominates them all. -/
-theorem isCatena_iff : G.IsCatena s ↔ G.IsConvex s ∧ ∃ r ∈ s, ∀ v ∈ s, G.Reachable r v := by
-  let := hB.partialOrder
-  let := hB.predOrder
-  have := hB.isPredArchimedean
-  rw [IsCatena, hB.toSimpleGraphInclusive_eq_hasse,
-    SimpleGraph.induce_hasse_connected_iff_exists_isLeast, hB.isConvex_iff_ordConnected]
-  exact Iff.rfl
-
-/-- In a forest a set of words is a catena exactly when one and only one of its words has no head
-in the set. -/
-theorem isCatena_iff_existsUnique : G.IsCatena s ↔ ∃! v, v ∈ s ∧ ∀ u ∈ s, ¬ G.Adj u v := by
-  refine ⟨fun h ↦ ?_, fun ⟨r, ⟨hr, _⟩, huniq⟩ ↦
-    isCatena_of_forall_reflTransGen hr fun x hx ↦ ?_⟩
-  · obtain ⟨hs, r, hr, hrs⟩ := hB.isCatena_iff.1 h
-    refine ⟨r, ⟨hr, fun u hu hur ↦ hB.not_reachable_of_adj hur (hrs u hu)⟩, fun v ⟨hv, h⟩ ↦ ?_⟩
-    obtain rfl | ⟨u, hru, huv⟩ := ReflTransGen.cases_tail (hrs v hv)
-    exacts [rfl, (h u (hs hr hv hru (.single huv)) huv).elim]
-  · induction x using hB.wellFounded_transGen.induction with
-    | _ x ih =>
-      by_cases hx' : ∀ u ∈ s, ¬ G.Adj u x
-      · exact huniq x ⟨hx, hx'⟩ ▸ .refl
-      · push Not at hx'
-        obtain ⟨u, hu, hux⟩ := hx'
-        exact (ih u (.single hux) hu).tail ⟨hu, hx, hux⟩
-
-/-- In a forest a set of words is a constituent exactly when it is a catena that contains the
-dependents of each of its words. -/
-theorem isConstituent_iff :
-    G.IsConstituent s ↔ G.IsCatena s ∧ ∀ ⦃v w⦄, v ∈ s → G.Adj v w → w ∈ s := by
-  refine ⟨?_, fun ⟨hs, h⟩ ↦ ?_⟩
-  · rintro ⟨v, rfl⟩
-    exact ⟨G.isCatena_reachSet v, fun _ _ ↦ .tail⟩
-  · obtain ⟨-, r, hr, hrs⟩ := hB.isCatena_iff.1 hs
-    refine ⟨r, Set.Subset.antisymm (fun w hw ↦ ?_) hrs⟩
-    induction hw with
-    | refl => exact hr
-    | tail _ hbc ih => exact h ih hbc
-
-theorem isCatena_inter (hs : G.IsCatena s) (ht : G.IsCatena t) (h : (s ∩ t).Nonempty) :
-    G.IsCatena (s ∩ t) := by
-  let := hB.partialOrder
-  let := hB.predOrder
-  have := hB.isPredArchimedean
-  rw [hB.isCatena_iff, hB.isConvex_iff_ordConnected] at hs ht ⊢
+theorem IsCatena.inter (hs : IsCatena s) (ht : IsCatena t) (h : (s ∩ t).Nonempty) :
+    IsCatena (s ∩ t) := by
+  rw [isCatena_iff] at *
   exact ⟨hs.1.inter ht.1, hs.1.exists_isLeast_inter ht.1 hs.2 ht.2 h⟩
 
-end Finite
+instance [DecidableLE α] [Fintype α] [DecidableEq α] (s : Finset α) :
+    Decidable (IsCatena (s : Set α)) :=
+  decidable_of_iff ((∀ a ∈ s, ∀ b ∈ s, ∀ c, a ≤ c → c ≤ b → c ∈ s) ∧ ∃ r ∈ s, ∀ v ∈ s, r ≤ v) <| by
+    simp [isCatena_iff, Set.ordConnected_def, Set.subset_def, IsLeast, mem_lowerBounds]
 
-section Fintype
+/-- A tree has `∑ v, f v` catenae, where `f v`, the number of those with root `v`, is the product of
+`f w + 1` over the dependents `w` of `v`: the catena leaves `w` out or goes on from it. -/
+theorem card_isCatena [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)] [DecidableLE α]
+    {f : α → ℕ} (hf : ∀ v, f v = ∏ w with v ⋖ w, (f w + 1)) :
+    #{s : Finset α | IsCatena (s : Set α)} = ∑ v, f v := by
+  classical
+  rw [← Order.card_ordConnected_exists_isLeast (f := f) hf]
+  exact congrArg card (filter_congr fun s _ ↦ by rw [isCatena_iff])
 
-variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
+omit [Finite α] [PredOrder α] in
+/-- A tree has as many constituents as words. -/
+theorem card_isConstituent [Fintype α] [DecidableEq α] [DecidableLE α]
+    [DecidablePred fun s : Finset α ↦ IsConstituent (s : Set α)] :
+    #{s : Finset α | IsConstituent (s : Set α)} = Fintype.card α := by
+  classical
+  refine (card_bij (fun v _ ↦ ({w | v ≤ w} : Finset α))
+    (fun v _ ↦ mem_filter.2 ⟨mem_univ _, v, by ext; simp⟩) (fun v _ w _ h ↦ ?_) fun s hs ↦ ?_).symm
+  · exact Set.Ici_injective (by ext x; simpa using Finset.ext_iff.1 h x)
+  · obtain ⟨v, hv⟩ := (mem_filter.1 hs).2
+    exact ⟨v, mem_univ v, by ext x; simpa using Set.ext_iff.1 hv x⟩
 
-/-- In a forest a word with its dependents is a constituent exactly when the dependents have no
-dependents of their own. -/
-theorem isConstituent_insert_outNeighborFinset_iff :
-    G.IsConstituent (insert v (G.outNeighborFinset v) : Finset V) ↔
-      ∀ ⦃w u⦄, G.Adj v w → ¬ G.Adj w u := by
-  rw [hB.isConstituent_iff, and_iff_right (isCatena_insert_outNeighborFinset v)]
-  simp only [mem_coe, mem_insert, mem_outNeighborFinset]
-  refine ⟨fun h w u hw hu ↦ ?_, fun h w u hw hu ↦ ?_⟩
-  · obtain rfl | hvu := h (.inr hw) hu
-    exacts [hB.not_reachable_of_adj hu (.single hw), hB.ne_of_adj hw (hB.leftUnique_adj hvu hu)]
-  · obtain rfl | hw := hw
-    exacts [.inr hu, (h hw hu).elim]
+/-- A set of words is a catena exactly when one and only one of its words has no head in the set. -/
+theorem isCatena_iff_existsUnique : IsCatena s ↔ ∃! v, v ∈ s ∧ ∀ u ∈ s, ¬ u ⋖ v := by
+  rw [isCatena_iff]
+  refine ⟨fun ⟨hs, r, hr, hrs⟩ ↦ ⟨r, ⟨hr, fun u hu h ↦ h.lt.not_ge (hrs hu)⟩, fun v ⟨hv, h⟩ ↦ ?_⟩,
+    fun ⟨r, ⟨hr, _⟩, huniq⟩ ↦ ?_⟩
+  · by_contra hne
+    have hlt := (hrs hv).lt_of_ne' hne
+    have hp := Order.pred_covBy_of_not_isMin hlt.not_isMin
+    exact h _ (hs.out hr hv ⟨Order.le_pred_of_lt hlt, hp.le⟩) hp
+  · have key : ∀ x ∈ s, r ≤ x ∧ ∀ y, r ≤ y → y ≤ x → y ∈ s := fun x ↦ by
+      induction x using WellFoundedLT.induction with
+      | _ x ih =>
+      intro hx
+      by_cases h : ∀ u ∈ s, ¬ u ⋖ x
+      · obtain rfl := huniq x ⟨hx, h⟩
+        exact ⟨le_rfl, fun y h₁ h₂ ↦ h₁.antisymm h₂ ▸ hx⟩
+      · push Not at h
+        obtain ⟨u, hu, hux⟩ := h
+        obtain ⟨h₁, h₂⟩ := ih u hux.lt hu
+        refine ⟨h₁.trans hux.le, fun y hy hyx ↦ ?_⟩
+        obtain rfl | hyx := hyx.eq_or_lt
+        exacts [hx, h₂ y hy (hux.pred_eq ▸ Order.le_pred_of_lt hyx)]
+    exact ⟨⟨fun a ha b hb c hc ↦ (key b hb).2 c ((key a ha).1.trans hc.1) hc.2⟩,
+      r, hr, fun x hx ↦ (key x hx).1⟩
 
-/-- In a forest a set of words is a catena exactly when it holds one arc fewer than words. -/
-theorem isCatena_iff_card_arcs {s : Finset V} :
-    G.IsCatena s ↔ #{a ∈ G.arcs | a.1 ∈ s ∧ a.2 ∈ s} + 1 = #s := by
-  have h : #{a ∈ G.arcs | a.1 ∈ s ∧ a.2 ∈ s} = #{v ∈ s | ¬ ∀ u ∈ s, ¬ G.Adj u v} := by
+/-- A set of words is a catena exactly when it holds one arc fewer than words. -/
+theorem isCatena_iff_card_arcs [Fintype α] [DecidableEq α] [DecidableRel (α := α) (· ⋖ ·)]
+    {s : Finset α} : IsCatena (s : Set α) ↔
+      #{a ∈ arcs α | a.1 ∈ s ∧ a.2 ∈ s} + 1 = #s := by
+  have h : #{a ∈ arcs α | a.1 ∈ s ∧ a.2 ∈ s} =
+      #{v ∈ s | ¬ ∀ u ∈ s, ¬ u ⋖ v} := by
     refine card_bij (fun a _ ↦ a.2) (fun a ha ↦ ?_) (fun a ha b hb e ↦ ?_) fun v hv ↦ ?_
     · simp only [mem_filter, mem_arcs] at ha ⊢
       exact ⟨ha.2.2, fun h ↦ h _ ha.2.1 ha.1⟩
     · simp only [mem_filter, mem_arcs] at ha hb
-      exact Prod.ext (hB.leftUnique_adj ha.1 (e ▸ hb.1)) e
+      exact Prod.ext (ha.1.pred_eq.symm.trans ((congrArg _ e).trans hb.1.pred_eq)) e
     · simp only [mem_filter, not_forall, not_not] at hv
       obtain ⟨hv, u, hu, huv⟩ := hv
       exact ⟨(u, v), by simp [hu, hv, huv], rfl⟩
-  rw [hB.isCatena_iff_existsUnique, h, ← card_filter_add_card_filter_not (s := s)
-    (fun v ↦ ∀ u ∈ s, ¬ G.Adj u v), add_comm, Nat.add_right_cancel_iff, eq_comm, card_eq_one]
+  rw [isCatena_iff_existsUnique, h, ← card_filter_add_card_filter_not (s := s)
+    (fun v ↦ ∀ u ∈ s, ¬ u ⋖ v), add_comm, Nat.add_right_cancel_iff, eq_comm, card_eq_one]
   simp [Finset.eq_singleton_iff_unique_mem, ExistsUnique]
 
-/-- A forest has as many constituents as words. -/
-theorem card_isConstituent : #{s : Finset V | G.IsConstituent s} = Fintype.card V := by
-  refine (card_bij (fun v _ ↦ (G.reachSet v).toFinset)
-    (fun v _ ↦ mem_filter.2 ⟨mem_univ _, v, by simp⟩)
-    (fun v _ w _ h ↦ hB.reachSet_injective (Set.toFinset_inj.1 h)) fun s hs ↦ ?_).symm
-  obtain ⟨v, hv⟩ := (mem_filter.1 hs).2
-  exact ⟨v, mem_univ v, by simp [hv]⟩
-
-/-- A forest has `∑ v, f v` catenae, where `f v`, the number of those with root `v`, is the product
-of `f w + 1` over the dependents `w` of `v`: the catena leaves `w` out or goes on from it. -/
-theorem card_isCatena {f : V → ℕ} (hf : ∀ v, f v = ∏ w ∈ G.outNeighborFinset v, (f w + 1)) :
-    #{s : Finset V | G.IsCatena s} = ∑ v, f v := by
-  classical
-  let := hB.partialOrder
-  let := hB.predOrder
-  have := hB.isPredArchimedean
-  rw [← Order.card_ordConnected_exists_isLeast (f := f) fun r ↦ (hf r).trans
-    (prod_congr (by ext; simp [hB.covBy_iff_adj]) fun _ _ ↦ rfl)]
-  congr 1
-  exact filter_congr fun s _ ↦ by
-    rw [hB.isCatena_iff, hB.isConvex_iff_ordConnected]
-    exact Iff.rfl
-
-end Fintype
-
-end IsBranching
-
-end Digraph
+end DependencyGrammar

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.DependencyGrammar.TreeCatena
+public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Core.Order.ParentMap
 public import Linglib.Syntax.WordOrder.ArcLength
 public import Linglib.Morphology.Word.Basic
