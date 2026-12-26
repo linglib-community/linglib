@@ -33,8 +33,8 @@ bear out (`reading_isLeast`). On the account with Mayr's predicate-level exhaust
 operator does the work of `[−atomic]`: applied to the noun phrase against the singular it yields
 the non-atoms (`exh_alternatives`), `[+minimal]` then yields the dual (`atomize_exh_alternatives`)
 and `[−minimal]` the plural of a language with a dual
-(`restrict_minimal_false_exh_alternatives`). Applied above `[+minimal]` it leaves the atoms, where
-`[−atomic]` leaves nothing (`exh_atomize`, `not_restrict_atomic_false_atomize`).
+(`restrictMinimal_false_exh_alternatives`). Applied above `[+minimal]` it leaves the atoms, where
+`[−atomic]` leaves nothing (`exh_atomize`, `not_restrictAtomic_false_atomize`).
 
 ## Implementation notes
 
@@ -85,37 +85,36 @@ variable {D : Type*} [PartialOrder D] [OrderBot D] {P : Set D}
 
 /-- The alternatives of a plural noun phrase are its own denotation and that of the singular, its
 atoms. -/
-def alternatives (P : Set D) : Set (Set D) := {P, Feature.restrict .atomic true P}
+def alternatives (P : Set D) : Set (Set D) := {P, restrictAtomic true P}
 
 /-- Exhaustified against the singular, a noun phrase is true of its non-atoms, as `[−atomic]`
 makes it. -/
-theorem exh_alternatives (h : (Feature.restrict .atomic false P).Nonempty) :
-    exh (alternatives P) P = Feature.restrict .atomic false P := by
+theorem exh_alternatives (h : (restrictAtomic false P).Nonempty) :
+    exh (alternatives P) P = restrictAtomic false P := by
   obtain ⟨y, hy⟩ := h
-  have hne : ¬ P ⊆ Feature.restrict .atomic true P := fun hs ↦ hy.2 (hs hy.1).2
+  have hne : ¬ P ⊆ restrictAtomic true P := fun hs ↦ hy.2 (hs hy.1).2
   rw [alternatives, exh_insert_of_subset subset_rfl, exh_singleton_of_not_subset hne]
   ext x
-  simp only [Set.mem_sdiff, Feature.mem_restrict_atomic_true, Feature.mem_restrict_atomic_false]
+  simp only [Set.mem_sdiff, mem_restrictAtomic_true, mem_restrictAtomic_false]
   tauto
 
 -- (77)
-theorem atomize_exh_alternatives (h : (Feature.restrict .atomic false P).Nonempty) :
+theorem atomize_exh_alternatives (h : (restrictAtomic false P).Nonempty) :
     atomize (exh (alternatives P) P) =
-      Feature.restrict .minimal true (Feature.restrict .atomic false P) := by
+      restrictMinimal true (restrictAtomic false P) := by
   rw [exh_alternatives h]
   rfl
 
 -- (76)
-theorem restrict_minimal_false_exh_alternatives
-    (h : (Feature.restrict .atomic false P).Nonempty) :
-    Feature.restrict .minimal false (exh (alternatives P) P) =
-      Bundle.exact {(.atomic, false), (.minimal, false)} P := by
+theorem restrictMinimal_false_exh_alternatives {D : Type*} [SemilatticeSup D] [OrderBot D]
+    {P : Set D} (h : (restrictAtomic false P).Nonempty) (cut : ℕ → Set D) :
+    restrictMinimal false (exh (alternatives P) P) =
+      Bundle.region cut {(.atomic, false), (.minimal, false)} P := by
   rw [exh_alternatives h]
-  simp [Bundle.exact, Number.compositionOrder]
+  simp [Bundle.region, Number.compositionOrder, Feature.compose_cons]
 
-theorem atomize_eq_restrict_atomic_true
-    (hP : ∀ x ∈ P, ∃ a ∈ Feature.restrict .atomic true P, a ≤ x) :
-    atomize P = Feature.restrict .atomic true P := by
+theorem atomize_eq_restrictAtomic_true (hP : ∀ x ∈ P, ∃ a ∈ restrictAtomic true P, a ≤ x) :
+    atomize P = restrictAtomic true P := by
   ext x
   refine ⟨fun h ↦ ?_, fun h ↦ ⟨h.1, fun y hy hyx ↦ ?_⟩⟩
   · obtain ⟨a, ha, hax⟩ := hP x h.1
@@ -124,18 +123,18 @@ theorem atomize_eq_restrict_atomic_true
     exact ((h.2.le_iff_eq ha.2.1).1 (hay.trans hyx)).ge.trans hay
 
 -- (80): above `[+minimal]` the operator leaves the atoms, the denotation of the singular
-theorem exh_atomize (hP : ∀ x ∈ P, ∃ a ∈ Feature.restrict .atomic true P, a ≤ x) :
-    exh (alternatives P) (atomize P) = Feature.restrict .atomic true P := by
-  rw [atomize_eq_restrict_atomic_true hP]
+theorem exh_atomize (hP : ∀ x ∈ P, ∃ a ∈ restrictAtomic true P, a ≤ x) :
+    exh (alternatives P) (atomize P) = restrictAtomic true P := by
+  rw [atomize_eq_restrictAtomic_true hP]
   refine exh_eq_self ?_
   rintro _ (rfl | rfl)
-  exacts [Feature.restrict_le _ _ _, subset_rfl]
+  exacts [restrictAtomic_subset _ _, subset_rfl]
 
 -- (80) with `[−atomic]` for the operator
-theorem not_restrict_atomic_false_atomize
-    (hP : ∀ x ∈ P, ∃ a ∈ Feature.restrict .atomic true P, a ≤ x) (x : D) :
-    x ∉ Feature.restrict .atomic false (atomize P) := by
-  rw [atomize_eq_restrict_atomic_true hP]
+theorem not_restrictAtomic_false_atomize
+    (hP : ∀ x ∈ P, ∃ a ∈ restrictAtomic true P, a ≤ x) (x : D) :
+    x ∉ restrictAtomic false (atomize P) := by
+  rw [atomize_eq_restrictAtomic_true hP]
   exact fun h ↦ h.2 h.1.2
 
 end Predicate
@@ -170,18 +169,18 @@ theorem isLeast_indef_of_antitone {f : Set W → Set W'} (hf : Antitone f)
 variable [PartialOrder D] [OrderBot D]
 
 -- (72): the propositional operator has no alternative to deny
-theorem exh_indef (hV : ∀ w, ∀ x ∈ P, V w x → ∃ a ∈ Feature.restrict .atomic true P, V w a) :
-    exh {indef V P, indef V (Feature.restrict .atomic true P)} (indef V P) = indef V P :=
+theorem exh_indef (hV : ∀ w, ∀ x ∈ P, V w x → ∃ a ∈ restrictAtomic true P, V w a) :
+    exh {indef V P, indef V (restrictAtomic true P)} (indef V P) = indef V P :=
   exh_eq_self <| by
     rintro _ (rfl | rfl)
     exacts [subset_rfl, fun w ⟨x, hx, hv⟩ ↦ hV w x hx hv]
 
 -- (71)
 theorem exh_compl_indef :
-    exh {(indef V P)ᶜ, (indef V (Feature.restrict .atomic true P))ᶜ} (indef V P)ᶜ = (indef V P)ᶜ :=
+    exh {(indef V P)ᶜ, (indef V (restrictAtomic true P))ᶜ} (indef V P)ᶜ = (indef V P)ᶜ :=
   exh_eq_self <| by
     rintro _ (rfl | rfl)
-    exacts [subset_rfl, Set.compl_subset_compl.2 (indef_mono V (Feature.restrict_le _ _ _))]
+    exacts [subset_rfl, Set.compl_subset_compl.2 (indef_mono V (restrictAtomic_subset _ _))]
 
 -- witnesses of a region of sums of `k` atoms, for `k` in `S`, exist among `H` exactly when `H`
 -- has at least as many atoms as some such `k`

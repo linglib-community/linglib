@@ -26,6 +26,11 @@ Without `[±additive]`, a setting with `[±atomic]` gives a referent of `k` indi
 resolve to the value of the sum of their cardinalities; [an approximative value rules such
 resolution out](##Harbour2014.Setting.factorsThrough_number_iff).
 
+In the lattice of a person with participants `[+additive]` selects the participants alone together
+with what lies above the cut, since a referent contained in all the others is additive. That region
+is not convex, which keeps `[±additive]` from being the only feature of a system, and the singular of
+a first or second person is `[+additive]` where a third person's is `[−additive]`.
+
 The features of a bundle compose in a fixed order. In another order a setting yields the numbers of
 a setting no richer, as [harbour-2011] observes of the reverse order, unless `[−atomic]` applies
 between the two values of `[±minimal]`.
@@ -38,23 +43,26 @@ feature its use elsewhere in the library.
 
 * `Setting`, `Convention`: parameter settings and the placement of the cuts.
 * `Setting.number`: the value a setting gives a third-person referent of `k` individuals.
-* `Setting.cell`: the region of a person lattice a bundle denotes in a setting.
+* `cuts`: the horizontal cuts of a person lattice at two heights.
+* `Setting.cell`: the region a bundle denotes in a setting, less those of more specific bundles.
+* `Bundle.grades`, `Setting.grades`: the strata of a bundle's region and of its cell.
 * `Setting.system`: the number system a setting generates.
 * `Setting.regions`: the inhabited regions of a setting under a given order of composition.
-* `PlusAdditive`: the `[+additive]` elements of a region cut horizontally.
 * `Generates`, `Requires`: the legitimate settings as a formal context, and the order of its
   attribute concepts that (34) reads off them, one number requiring another.
 
 ## Implementation notes
 
 * A `Number.Bundle` is a `Finset` of signed features, so the axiom of extension (27) is built in,
-  and it is interpreted in the order (28); its cell is its denotation less the more specific
-  bundles', as the plural of Figure 7 is `Q+ \ Q′`.
-* `card` carries the features from a person lattice to its strata, where `[±atomic]` and
-  `[±minimal]` leave one stratum or every stratum from one up (`Strata`) and `[±additive]` cuts
-  horizontally. The strata above four only matter through the cuts, so `collapse` reduces every
-  placement of the cuts to the cuts at five and six, where `Setting.system` is computed. The
-  labels (p. 201) follow Table 3 and its note b.
+  and it is interpreted in the order (28); its cell is its region less the more specific bundles',
+  as the plural of Figure 7 is `Q+ \ Q′`.
+* `card` carries `[±atomic]` and `[±minimal]` from a person lattice to its strata, where they leave
+  one stratum or every stratum from one up. It does not carry `[±additive]`, every element of `ℕ`
+  being additive in every region that holds it, so the strata the feature selects are derived from
+  its action on the lattice, given infinitely many atoms.
+* The strata above four only matter through the cuts, so `collapse` reduces every placement of the
+  cuts to the cuts at five and six, where `Setting.system` is computed. The labels (p. 201) follow
+  Table 3 and its note b.
 
 ## TODO
 
@@ -74,7 +82,8 @@ feature its use elsewhere in the library.
 namespace Harbour2014
 
 open Mereology
-open Number (Bundle Feature additiveIn SatisfiesUniversals)
+open Number (Bundle Feature SatisfiesUniversals restrictAtomic restrictMinimal restrictAdditive
+  additiveIn)
 
 /-! ### Person lattices and their strata (§2, (12)) -/
 
@@ -93,20 +102,31 @@ variable {B : Finset α} {S : Set ℕ}
 theorem atom_iff_card {s : Finset α} : IsAtom s ↔ IsAtom s.card := by
   rw [isAtom_finset_iff_card_eq_one, Nat.isAtom_iff_eq_one]
 
-/-- `card` carries the features from the region over `B` to its strata. -/
-theorem compose_region (l : List (Feature × Bool)) (hS : ∀ k ∈ S, B.card ≤ k) :
-    Feature.compose l (region B S) = region B (Feature.compose l S) :=
-  Feature.compose_inter_preimage (R := {s | B ⊆ s}) (g := Finset.card)
-    (Finset.card_strictMono.strictMonoOn _) (fun _ _ ↦ atom_iff_card)
-    (fun _ hs j hj hle ↦ Finset.exists_subsuperset_card_eq hs (hS j hj) hle) l
+theorem restrictAtomic_region (v : Bool) (B : Finset α) (S : Set ℕ) :
+    restrictAtomic v (region B S) = region B (restrictAtomic v S) :=
+  Number.restrictAtomic_inter_preimage (R := {s | B ⊆ s}) (fun _ _ ↦ atom_iff_card) v
 
-theorem restrict_region (f : Feature) (v : Bool) (hS : ∀ k ∈ S, B.card ≤ k) :
-    f.restrict v (region B S) = region B (f.restrict v S) :=
-  compose_region [(f, v)] hS
+private theorem exists_card_eq (hS : ∀ k ∈ S, B.card ≤ k) :
+    ∀ s ∈ {s | B ⊆ s}, ∀ j ∈ S, j ≤ s.card → ∃ t ∈ {s | B ⊆ s}, t ≤ s ∧ t.card = j :=
+  fun _ hs j hj hle ↦ Finset.exists_subsuperset_card_eq hs (hS j hj) hle
+
+theorem restrictMinimal_region (v : Bool) (hS : ∀ k ∈ S, B.card ≤ k) :
+    restrictMinimal v (region B S) = region B (restrictMinimal v S) :=
+  Number.restrictMinimal_inter_preimage (R := {s | B ⊆ s})
+    (Finset.card_strictMono.strictMonoOn _) (exists_card_eq hS) v
+
+/-- `card` carries composed values of `[±atomic]` and `[±minimal]` from the region over `B` to its
+strata. -/
+theorem compose_region [DecidableEq α] {l : List (Feature × Bool)}
+    (hl : ∀ v ∈ l, v.1 ≠ .additive) (hS : ∀ k ∈ S, B.card ≤ k) (cut : ℕ → Set (Finset α))
+    (cut' : ℕ → Set ℕ) :
+    Feature.compose cut l (region B S) = region B (Feature.compose cut' l S) :=
+  Feature.compose_inter_preimage (R := {s | B ⊆ s}) (Finset.card_strictMono.strictMonoOn _)
+    (fun _ _ ↦ atom_iff_card) (exists_card_eq hS) cut' hl
 
 theorem atomize_region (hS : ∀ k ∈ S, B.card ≤ k) :
     atomize (region B S) = region B (atomize S) :=
-  restrict_region .minimal true hS
+  restrictMinimal_region true hS
 
 end Region
 
@@ -116,23 +136,23 @@ section Successor
 
 variable {α : Type*} [DecidableEq α]
 
-private theorem restrict_minimal_false_iterate (n : ℕ) :
-    (Feature.restrict .minimal false)^[n] (Set.Ici 2) = Set.Ici (n + 2) := by
+private theorem restrictMinimal_false_iterate (n : ℕ) :
+    (restrictMinimal false)^[n] (Set.Ici 2) = Set.Ici (n + 2) := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih]
     ext j
-    simp only [Feature.mem_restrict_minimal_false, atomize_Ici, Set.mem_Ici,
+    simp only [Number.mem_restrictMinimal_false, atomize_Ici, Set.mem_Ici,
       Set.mem_singleton_iff]
     omega
 
 omit [DecidableEq α] in
-private theorem restrict_minimal_false_iterate_region (n : ℕ) (S : Set ℕ) :
-    (Feature.restrict .minimal false)^[n] (region (∅ : Finset α) S) =
-      region ∅ ((Feature.restrict .minimal false)^[n] S) :=
+private theorem restrictMinimal_false_iterate_region (n : ℕ) (S : Set ℕ) :
+    (restrictMinimal false)^[n] (region (∅ : Finset α) S) =
+      region ∅ ((restrictMinimal false)^[n] S) :=
   (Function.Semiconj.iterate_right (f := region (∅ : Finset α))
-    (fun _ ↦ (restrict_region .minimal false fun _ _ ↦ Nat.zero_le _).symm) n S).symm
+    (fun _ ↦ (restrictMinimal_region false fun _ _ ↦ Nat.zero_le _).symm) n S).symm
 
 omit [DecidableEq α] in
 private theorem nonempty_eq_region : {t : Finset α | t.Nonempty} = region ∅ (Set.Ici 1) := by
@@ -142,25 +162,25 @@ omit [DecidableEq α] in
 /-- `(+minimal(−minimalⁿ(−atomic(P))))` holds of exactly the sums of `n + 2` atoms (31), the dual of
 (30) at `n = 0` and the trial at `n = 1`. -/
 theorem atomize_restrict_iterate (n : ℕ) (s : Finset α) :
-    s ∈ atomize ((Feature.restrict .minimal false)^[n]
-      (Feature.restrict .atomic false {t | t.Nonempty})) ↔ s.card = n + 2 := by
-  have hna : Feature.restrict .atomic false (Set.Ici 1) = Set.Ici 2 := by
-    ext j; simp only [Feature.mem_restrict_atomic_false, Nat.isAtom_iff_eq_one, Set.mem_Ici]; omega
-  rw [nonempty_eq_region, restrict_region _ _ fun _ _ ↦ Nat.zero_le _, hna,
-    restrict_minimal_false_iterate_region, restrict_minimal_false_iterate,
+    s ∈ atomize ((restrictMinimal false)^[n]
+      (restrictAtomic false {t | t.Nonempty})) ↔ s.card = n + 2 := by
+  have hna : restrictAtomic false (Set.Ici 1) = Set.Ici 2 := by
+    ext j; simp only [Number.mem_restrictAtomic_false, Nat.isAtom_iff_eq_one, Set.mem_Ici]; omega
+  rw [nonempty_eq_region, restrictAtomic_region, hna,
+    restrictMinimal_false_iterate_region, restrictMinimal_false_iterate,
     atomize_region fun _ _ ↦ Nat.zero_le _, atomize_Ici]
   simp
 
 -- (30)
 omit [DecidableEq α] in
-theorem atomize_restrict_atomic_true (s : Finset α) :
-    s ∈ atomize (Feature.restrict .atomic true {t | t.Nonempty}) ↔ s.card = 1 := by
-  have ha : Feature.restrict .atomic true (Set.Ici 1) = ({1} : Set ℕ) := by
+theorem atomize_restrictAtomic_true (s : Finset α) :
+    s ∈ atomize (restrictAtomic true {t | t.Nonempty}) ↔ s.card = 1 := by
+  have ha : restrictAtomic true (Set.Ici 1) = ({1} : Set ℕ) := by
     ext j
-    simp only [Feature.mem_restrict_atomic_true, Nat.isAtom_iff_eq_one, Set.mem_Ici,
+    simp only [Number.mem_restrictAtomic_true, Nat.isAtom_iff_eq_one, Set.mem_Ici,
       Set.mem_singleton_iff]
     omega
-  rw [nonempty_eq_region, restrict_region _ _ fun _ _ ↦ Nat.zero_le _, ha,
+  rw [nonempty_eq_region, restrictAtomic_region, ha,
     atomize_region fun _ _ ↦ Nat.zero_le _]
   simp only [mem_region, Finset.empty_subset, true_and]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ hj _ ↦ Set.mem_singleton_iff.1 hj ▸ h.le⟩⟩
@@ -175,28 +195,28 @@ variable {D : Type*} [PartialOrder D] [OrderBot D]
 
 /-- Recursion on `[±atomic]` selects nothing (§4.1), as for any intersective modifier: the feature
 characterizes the atoms, whatever region it applies to. -/
-theorem restrict_atomic_restrict_atomic_not (v : Bool) (P : Set D) :
-    Feature.restrict .atomic v (Feature.restrict .atomic (!v) P) = ∅ := by
-  convert (Feature.isIntersective_restrict_atomic (D := D) v).map_sdiff_map P using 2
-  cases v <;> ext x <;> simp [Feature.restrict]
+theorem restrictAtomic_restrictAtomic_not (v : Bool) (P : Set D) :
+    restrictAtomic v (restrictAtomic (!v) P) = ∅ := by
+  convert (Number.isIntersective_restrictAtomic (D := D) v).map_sdiff_map P using 2
+  cases v <;> ext x <;> simp [restrictAtomic]
 
 -- §4.1: `[±minimal]` does operate on the region, or there would be no unit augmented
-theorem not_isIntersective_restrict_minimal :
-    ¬ Modifier.IsIntersective (Feature.restrict .minimal true : Set ℕ → Set ℕ) := fun h ↦ by
+theorem not_isIntersective_restrictMinimal :
+    ¬ Modifier.IsIntersective (restrictMinimal true : Set ℕ → Set ℕ) := fun h ↦ by
   have hs := h.map_sdiff_map (Set.Ici 1)
-  have h2 : Set.Ici 1 \ Feature.restrict .minimal true (Set.Ici 1) = Set.Ici 2 := by
+  have h2 : Set.Ici 1 \ restrictMinimal true (Set.Ici 1) = Set.Ici 2 := by
     ext k
-    simp only [Feature.restrict_minimal_true, atomize_Ici, Set.mem_sdiff, Set.mem_Ici,
+    simp only [Number.restrictMinimal_true, atomize_Ici, Set.mem_sdiff, Set.mem_Ici,
       Set.mem_singleton_iff]
     omega
-  rw [h2, Feature.restrict_minimal_true, atomize_Ici] at hs
+  rw [h2, Number.restrictMinimal_true, atomize_Ici] at hs
   exact (Set.singleton_nonempty 2).ne_empty hs
 
 -- §4.3
-theorem restrict_atomic_restrict_minimal_false {P : Set D} (hP : ∀ y ∈ P, y ≠ ⊥) (v : Bool) :
-    Feature.restrict .atomic v (Feature.restrict .minimal false P) =
-      if v then ∅ else Feature.restrict .minimal false P := by
-  have h (x) (hx : x ∈ Feature.restrict .minimal false P) : ¬ IsAtom x := fun ha ↦
+theorem restrictAtomic_restrictMinimal_false {P : Set D} (hP : ∀ y ∈ P, y ≠ ⊥) (v : Bool) :
+    restrictAtomic v (restrictMinimal false P) =
+      if v then ∅ else restrictMinimal false P := by
+  have h (x) (hx : x ∈ restrictMinimal false P) : ¬ IsAtom x := fun ha ↦
     hx.2 (Number.singular_subset_minimal hP ⟨hx.1, ha⟩)
   cases v
   · exact Set.ext fun x ↦ ⟨(·.1), fun hx ↦ ⟨hx, h x hx⟩⟩
@@ -204,56 +224,85 @@ theorem restrict_atomic_restrict_minimal_false {P : Set D} (hP : ∀ y ∈ P, y 
 
 end Orders
 
-/-! ### `[±additive]` and horizontal cuts (§3.1) -/
+/-! ### `[±additive]` and horizontal cuts (§§3.1, 3.3)
+
+The cuts of a person lattice are horizontal (12). Below one, joining two referents that differ may
+lead out of the region, so that only a referent contained in all the others is additive. -/
 
 section Additive
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [DecidableEq α] {B : Finset α} {S : Set ℕ}
 
-/-- A band consists of the sums of at least `lo` and fewer than `hi` atoms. -/
-def Band (lo hi : ℕ) : Set (Finset α) := {s | lo ≤ s.card ∧ s.card < hi}
+/-- The cuts at `lo` and at `hi`, above which lie the sums of at least `lo` and of at least `hi`
+atoms. -/
+def cuts (lo hi n : ℕ) : Set (Finset α) := {x | (if n = 0 then lo else hi) ≤ x.card}
 
-/-- Given infinitely many atoms, no element of a band above the null individual is additive in it
-(10), so `(+additive(−additive(P)))` is unsatisfiable (§3.3). -/
-theorem not_additiveIn_band [Infinite α] {lo hi : ℕ} (hlo : 1 ≤ lo) (s : Finset α) :
-    s ∉ additiveIn (Band lo hi) := by
-  rintro ⟨⟨hl, hh⟩, h⟩
-  obtain ⟨u, hsu, hu⟩ :=
-    Infinite.exists_superset_card_eq s (s.card + max lo (hi - s.card)) (by omega)
-  have hcard : (u \ s).card = max lo (hi - s.card) := by
-    rw [Finset.card_sdiff_of_subset hsu, hu]; omega
-  have := (h (u \ s) ⟨by omega, by omega⟩).2
-  rw [Finset.union_sdiff_of_subset hsu, hu] at this
-  omega
+theorem cum_region (hS : IsUpperSet S) : CUM (region B S) := fun _ hx _ _ ↦
+  ⟨hx.1.trans Finset.subset_union_left, hS (Finset.card_le_card Finset.subset_union_left) hx.2⟩
 
--- (10), (11)
-theorem additiveIn_le_card {c : ℕ} {s : Finset α} (hs : c ≤ s.card) :
-    s ∈ additiveIn {t | c ≤ t.card} :=
-  ⟨hs, fun _ _ ↦ hs.trans (Finset.card_le_card Finset.subset_union_left)⟩
+theorem additiveIn_region_of_bddAbove [Infinite α] (hS : ∀ k ∈ S, B.card ≤ k)
+    (hb : BddAbove S) : additiveIn (region B S) = region B (S ∩ {B.card}) := by
+  ext x
+  constructor
+  · rintro ⟨hx, h⟩
+    refine ⟨hx.1, hx.2, (hS _ hx.2).antisymm' ?_⟩
+    have hj := Nat.sSup_mem ⟨_, hx.2⟩ hb
+    have hBj := hS _ hj
+    obtain ⟨u, hxu, hu⟩ :=
+      Infinite.exists_superset_card_eq x (x.card + (sSup S - B.card)) (by omega)
+    have hy : B ∪ u \ x ∈ region B S := ⟨Finset.subset_union_left, by
+      rw [Finset.card_union_of_disjoint (Finset.disjoint_sdiff.mono_left hx.1),
+        Finset.card_sdiff_of_subset hxu, hu, Nat.add_sub_cancel_left, Nat.add_sub_cancel' hBj]
+      exact hj⟩
+    have hs : x ∪ (B ∪ u \ x) = u := by
+      rw [← Finset.union_assoc, Finset.union_eq_left.2 hx.1, Finset.union_sdiff_of_subset hxu]
+    have := le_csSup hb (hs ▸ (h _ hy).2)
+    omega
+  · rintro ⟨hB, hk, hc⟩
+    obtain rfl := Finset.eq_of_subset_of_card_le hB (Set.mem_singleton_iff.1 hc).le
+    exact ⟨⟨hB, hk⟩, fun y hy ↦ by rwa [sup_eq_right.2 hy.1]⟩
 
-theorem additiveIn_le_card' {i : α} {c : ℕ} {s : Finset α} (hi : i ∈ s) (hs : c ≤ s.card) :
-    s ∈ additiveIn {t | i ∈ t ∧ c ≤ t.card} :=
-  ⟨⟨hi, hs⟩, fun _ _ ↦ ⟨Finset.mem_union_left _ hi,
-    hs.trans (Finset.card_le_card Finset.subset_union_left)⟩⟩
+/-- With the cut of a person lattice at `c`, `[+additive]` selects the base and what lies above the
+cut, and `[−additive]` the rest. -/
+theorem restrictAdditive_region [Infinite α] (hS : ∀ k ∈ S, B.card ≤ k) {c : ℕ}
+    (hU : IsUpperSet (S ∩ Set.Ici c)) (v : Bool) :
+    restrictAdditive {x | c ≤ x.card} v (region B S) =
+      region B {k ∈ S | (k = B.card ∨ c ≤ k) ↔ v = true} := by
+  have h₁ : region B S \ {x | c ≤ x.card} = region B (S ∩ Set.Iio c) := by
+    ext x; simp [and_assoc]
+  have h₂ : region B S ∩ {x | c ≤ x.card} = region B (S ∩ Set.Ici c) := by
+    ext x; simp [and_assoc]
+  have hb : BddAbove (S ∩ Set.Iio c) := ⟨c, fun _ hk ↦ (Set.mem_Iio.1 hk.2).le⟩
+  have key : additiveIn (region B S \ {x | c ≤ x.card}) ∪
+      additiveIn (region B S ∩ {x | c ≤ x.card}) = region B {k ∈ S | k = B.card ∨ c ≤ k} := by
+    rw [h₁, h₂, Number.additiveIn_eq_self_iff.2 (cum_region hU),
+      additiveIn_region_of_bddAbove (S := S ∩ Set.Iio c) (fun k hk ↦ hS k hk.1) hb]
+    ext x
+    simp only [Set.mem_union, mem_region, Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ici,
+      Set.mem_singleton_iff, Set.mem_ofPred_eq]
+    grind
+  cases v
+  · rw [restrictAdditive, key]; ext x; simp; tauto
+  · rw [restrictAdditive, key]; ext x; simp
 
--- n. 23
-theorem additiveIn_atomize_superset (B : Finset α) : B ∈ additiveIn (atomize {t | B ⊆ t}) := by
-  have hB : B ∈ atomize {t | B ⊆ t} := ⟨Finset.Subset.refl B, fun _ hy _ ↦ hy⟩
-  refine ⟨hB, fun y hy ↦ ?_⟩
-  rw [le_antisymm (hy.2 (Finset.Subset.refl B) hy.1) hy.1, sup_idem]
-  exact hB
-
--- n. 23
-theorem not_additiveIn_atomize_nonempty [Nontrivial α] (s : Finset α) :
-    s ∉ additiveIn (atomize {t | t.Nonempty}) := by
-  have key : ∀ t : Finset α, t ∈ atomize {t | t.Nonempty} ↔ t.card = 1 := fun t ↦ by
-    rw [nonempty_eq_region, atomize_region fun _ _ ↦ Nat.zero_le _, atomize_Ici]; simp
-  rintro ⟨hs, h⟩
-  obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp ((key s).mp hs)
-  obtain ⟨b, hb⟩ := exists_ne a
-  have := (key _).mp (h {b} ((key _).mpr (Finset.card_singleton b)))
-  rw [Finset.singleton_union, Finset.card_pair hb.symm] at this
-  omega
+-- §3.3
+theorem restrictAdditive_true_restrictAdditive_false [Infinite α] (hS : ∀ k ∈ S, B.card ≤ k)
+    {c : ℕ} (hU : IsUpperSet (S ∩ Set.Ici c)) (c' : ℕ) :
+    restrictAdditive {x | c' ≤ x.card} true
+      (restrictAdditive {x | c ≤ x.card} false (region B S)) = ∅ := by
+  rw [restrictAdditive_region hS hU]
+  have h (I : Set ℕ) : additiveIn (region B ({k ∈ S | (k = B.card ∨ c ≤ k) ↔ false = true} ∩ I)) =
+      ∅ := by
+    have hT : ∀ k ∈ {k ∈ S | (k = B.card ∨ c ≤ k) ↔ false = true} ∩ I,
+        k ∈ S ∧ k ≠ B.card ∧ k < c := by
+      rintro k ⟨⟨hk, h⟩, -⟩
+      exact ⟨hk, by grind⟩
+    rw [additiveIn_region_of_bddAbove (fun k hk ↦ hS k (hT k hk).1)
+      ⟨c, fun k hk ↦ (hT k hk).2.2.le⟩]
+    exact Set.eq_empty_of_forall_notMem fun x hx ↦ (hT _ hx.2.1).2.1 hx.2.2
+  rw [restrictAdditive, Set.union_empty_iff]
+  exact ⟨(congrArg additiveIn (by ext x; simp [and_assoc])).trans (h (Set.Iio c')),
+    (congrArg additiveIn (by ext x; simp [and_assoc])).trans (h (Set.Ici c'))⟩
 
 end Additive
 
@@ -263,69 +312,61 @@ section Convexity
 
 variable {α : Type*} [DecidableEq α]
 
-/-- An element of a region `P` cut at `c` is `[+additive]` (10) when it is additive in the bounded
-region below the cut or in the unbounded region above it. -/
-def PlusAdditive (c : ℕ) (P : Set (Finset α)) : Set (Finset α) :=
-  additiveIn {t | t ∈ P ∧ t.card < c} ∪ additiveIn {t | t ∈ P ∧ c ≤ t.card}
+omit [DecidableEq α] in
+theorem superset_eq_region (B : Finset α) : {t | B ⊆ t} = region B (Set.Ici B.card) := by
+  ext t; simpa using Finset.card_le_card
 
-theorem plusAdditive_nonempty_iff [Infinite α] {c : ℕ} (hc : 1 ≤ c) (s : Finset α) :
-    s ∈ PlusAdditive c {t | t.Nonempty} ↔ c ≤ s.card := by
-  have hb : {t : Finset α | t ∈ {t : Finset α | t.Nonempty} ∧ t.card < c} = Band 1 c := by
-    ext t; simp [Band, Finset.one_le_card]
-  have ha : {t : Finset α | t ∈ {t : Finset α | t.Nonempty} ∧ c ≤ t.card} = {t | c ≤ t.card} := by
-    ext t
-    exact ⟨fun h ↦ h.2, fun (h : c ≤ t.card) ↦ ⟨Finset.card_pos.mp (by omega), h⟩⟩
-  rw [PlusAdditive, hb, ha]
-  exact ⟨fun h ↦ Or.elim h (fun h ↦ (not_additiveIn_band le_rfl s h).elim) (·.1),
-    fun h ↦ Or.inr (additiveIn_le_card h)⟩
+theorem restrictAdditive_superset [Infinite α] (B : Finset α) (c : ℕ) :
+    restrictAdditive {x | c ≤ x.card} true {t | B ⊆ t} = {t | B ⊆ t ∧ (t = B ∨ c ≤ t.card)} := by
+  rw [superset_eq_region, restrictAdditive_region (fun _ h ↦ h)
+    ((IsUpperSet.Ici _).inter (IsUpperSet.Ici c))]
+  ext t
+  simp only [mem_region, Set.mem_ofPred_eq, Set.mem_Ici, iff_true]
+  exact ⟨fun ⟨h, _, hk⟩ ↦ ⟨h, hk.imp_left fun e ↦ (Finset.eq_of_subset_of_card_le h e.le).symm⟩,
+    fun ⟨h, hk⟩ ↦ ⟨h, Finset.card_le_card h, hk.imp_left fun e ↦ by rw [e]⟩⟩
 
 -- (33)
-theorem ordConnected_plusAdditive_nonempty [Infinite α] {c : ℕ} (hc : 1 ≤ c) :
-    (PlusAdditive c {t : Finset α | t.Nonempty}).OrdConnected := by
-  rw [show PlusAdditive c {t : Finset α | t.Nonempty} = {s | c ≤ s.card} from
-    Set.ext (plusAdditive_nonempty_iff hc)]
+theorem ordConnected_restrictAdditive_nonempty [Infinite α] {c : ℕ} (hc : 1 ≤ c) :
+    (restrictAdditive {x | c ≤ x.card} true {t : Finset α | t.Nonempty}).OrdConnected := by
+  have h : restrictAdditive {x | c ≤ x.card} true {t : Finset α | t.Nonempty} =
+      {t | c ≤ t.card} := by
+    rw [nonempty_eq_region, restrictAdditive_region (fun _ _ ↦ Nat.zero_le _)
+      ((IsUpperSet.Ici _).inter (IsUpperSet.Ici c))]
+    ext t
+    simp only [mem_region, Finset.empty_subset, Finset.card_empty, Set.mem_ofPred_eq, Set.mem_Ici]
+    grind
+  rw [h]
   exact IsUpperSet.ordConnected fun _ _ hst h ↦ h.trans (Finset.card_le_card hst)
 
-/-- On the first-person exclusive lattice, only the speaker atom is additive below a cut (Figure 8).
--/
-theorem additiveIn_firstPerson_iff [Infinite α] {i : α} {c : ℕ} (hc : 2 ≤ c) (s : Finset α) :
-    s ∈ additiveIn {t | i ∈ t ∧ t.card < c} ↔ s = {i} := by
-  refine ⟨fun ⟨⟨hi, hlt⟩, h⟩ ↦ ?_, ?_⟩
-  · by_contra hne
-    have h2 : 2 ≤ s.card := by
-      by_contra h2
-      exact hne (Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun x hx ↦
-        Finset.card_le_one.mp (by omega) x hx i hi⟩)
-    obtain ⟨u, hsu, hu⟩ := Infinite.exists_superset_card_eq s c hlt.le
-    have hiu : i ∉ u \ s := fun h ↦ (Finset.mem_sdiff.mp h).2 hi
-    have := (h (insert i (u \ s)) ⟨Finset.mem_insert_self i _, by
-      rw [Finset.card_insert_of_notMem hiu, Finset.card_sdiff_of_subset hsu]; omega⟩).2
-    rw [Finset.union_insert, Finset.union_sdiff_of_subset hsu,
-      Finset.insert_eq_of_mem (hsu hi), hu] at this
-    omega
-  · rintro rfl
-    refine ⟨⟨Finset.mem_singleton_self i, by simp; omega⟩, fun t ht ↦ ?_⟩
-    rwa [Finset.singleton_union, Finset.insert_eq_of_mem ht.1]
-
-/-- `{±additive}` cuts the first-person lattice nonconvexly (p. 212), so by (32), after
-[gardenfors-2004], `[±additive]` is never a language's sole number feature. -/
-theorem not_ordConnected_plusAdditive_firstPerson [Infinite α] (i : α) {c : ℕ} (hc : 3 ≤ c) :
-    ¬ (PlusAdditive c {t | i ∈ t}).OrdConnected := by
+/-- `[±additive]` cuts the lattice over a base nonconvexly (p. 212), so by (32), after
+[gardenfors-2004], it is never a language's sole number feature. -/
+theorem not_ordConnected_restrictAdditive_superset [Infinite α] {B : Finset α} {c : ℕ}
+    (hc : B.card + 2 ≤ c) :
+    ¬ (restrictAdditive {x | c ≤ x.card} true {t | B ⊆ t}).OrdConnected := by
   intro h
-  obtain ⟨o, ho⟩ := exists_ne i
-  obtain ⟨u, hu, huc⟩ := Infinite.exists_superset_card_eq {i, o} c
-    (by rw [Finset.card_pair ho.symm]; omega)
-  have hmid := h.out (x := {i}) (y := u)
-    (Or.inl ((additiveIn_firstPerson_iff (by omega) _).mpr rfl))
-    (Or.inr (additiveIn_le_card' (hu (by simp)) huc.ge))
-    ⟨Finset.singleton_subset_iff.mpr (by simp), hu⟩
-  rcases hmid with hl | hr
-  · have := congrArg Finset.card ((additiveIn_firstPerson_iff (by omega) _).mp hl)
-    rw [Finset.card_pair ho.symm, Finset.card_singleton] at this
-    omega
-  · have := hr.1.2
-    rw [Finset.card_pair ho.symm] at this
-    omega
+  rw [restrictAdditive_superset] at h
+  obtain ⟨o, ho⟩ := Infinite.exists_notMem_finset B
+  have hco := Finset.card_insert_of_notMem ho
+  obtain ⟨u, hu, huc⟩ := Infinite.exists_superset_card_eq (insert o B) c (by omega)
+  have hmid := h.out (x := B) (y := u) ⟨subset_rfl, .inl rfl⟩
+    ⟨(Finset.subset_insert o B).trans hu, .inr huc.ge⟩ ⟨Finset.subset_insert o B, hu⟩
+  rcases hmid.2 with e | e
+  · exact ho (e ▸ Finset.mem_insert_self o B)
+  · omega
+
+/-- `[−atomic]` leaves a base of two atoms in its region, so on the lattice over the speaker and the
+addressee `[±additive]` cuts that region nonconvexly too. -/
+theorem not_ordConnected_restrictAdditive_restrictAtomic [Infinite α] {B : Finset α}
+    (hB : B.card = 2) {c : ℕ} (hc : 4 ≤ c) :
+    ¬ (restrictAdditive {x | c ≤ x.card} true
+      (restrictAtomic false {t | B ⊆ t})).OrdConnected := by
+  have h : restrictAtomic false {t | B ⊆ t} = {t | B ⊆ t} := by
+    ext t
+    simp only [Number.mem_restrictAtomic_false, isAtom_finset_iff_card_eq_one, Set.mem_ofPred_eq,
+      and_iff_left_iff_imp]
+    exact fun ht h1 ↦ by have := Finset.card_le_card ht; omega
+  rw [h]
+  exact not_ordConnected_restrictAdditive_superset (by omega)
 
 end Convexity
 
@@ -370,7 +411,7 @@ def bundles (σ : Setting) : List Bundle := do
   pure (a.image (.atomic, ·) ∪ m.image (.minimal, ·) ∪ d.image (.additive, ·))
 
 /-- A setting is legitimate unless `[±additive]` is its sole feature, which the convexity
-condition (32) rules out (§4.5, `not_ordConnected_plusAdditive_firstPerson`). -/
+condition (32) rules out (§4.5, `not_ordConnected_restrictAdditive_superset`). -/
 def Legitimate (σ : Setting) : Prop :=
   σ.additive ≠ .inactive → σ.atomic ≠ .inactive ∨ σ.minimal ≠ .inactive
 
@@ -454,8 +495,9 @@ instance : ∀ (s : Strata) (k : ℕ), Decidable (k ∈ s.toSet)
   | point n, k => inferInstanceAs (Decidable (k = n))
   | ray n, k => inferInstanceAs (Decidable (max n 1 ≤ k))
 
-/-- The strata a valued feature selects: `[+atomic]` keeps the stratum one and `[−atomic]` drops
-it, `[+minimal]` keeps the least stratum and `[−minimal]` drops it. -/
+/-- The strata a value of `[±atomic]` or `[±minimal]` selects: `[+atomic]` keeps the stratum one and
+`[−atomic]` drops it, `[+minimal]` keeps the least stratum and `[−minimal]` drops it. What
+`[±additive]` selects need not be a region of this kind (`Bundle.grades`). -/
 def restrict : Feature → Bool → Strata → Strata
   | .atomic, _, empty => empty
   | .atomic, true, point n => if n = 1 then point 1 else empty
@@ -482,8 +524,8 @@ theorem atomize_toSet (s : Strata) : atomize s.toSet = (s.restrict .minimal true
   | point n => exact Set.ext fun _ ↦ (Set.subsingleton_singleton.isAntichain _).minimal_mem_iff
   | ray n => exact atomize_Ici _
 
-theorem restrict_toSet (f : Feature) (v : Bool) (s : Strata) :
-    f.restrict v s.toSet = (s.restrict f v).toSet := by
+theorem restrict_toSet (U : Set ℕ) {f : Feature} (hf : f ≠ .additive) (v : Bool) (s : Strata) :
+    f.restrict U v s.toSet = (s.restrict f v).toSet := by
   match f, v with
   | .atomic, true =>
     ext k
@@ -506,10 +548,10 @@ theorem restrict_toSet (f : Feature) (v : Bool) (s : Strata) :
   | .minimal, true => exact atomize_toSet s
   | .minimal, false =>
     ext k
-    rw [Feature.mem_restrict_minimal_false, atomize_toSet]
+    rw [Feature.restrict_minimal, Number.mem_restrictMinimal_false, atomize_toSet]
     cases s <;> simp [toSet, restrict]
     omega
-  | .additive, _ => cases s <;> rfl
+  | .additive, _ => exact absurd rfl hf
 
 theorem mem_iff_of_bound_le {s : Strata} (hs : s.bound ≤ 4) {k : ℕ} (hk : 4 ≤ k) :
     k ∈ s.toSet ↔ 4 ∈ s.toSet := by
@@ -522,18 +564,44 @@ end Strata
 def Strata.compose (l : List (Feature × Bool)) (s : Strata) : Strata :=
   l.foldr (fun v ↦ Strata.restrict v.1 v.2) s
 
-theorem Strata.compose_toSet (l : List (Feature × Bool)) (s : Strata) :
-    Feature.compose l s.toSet = (Strata.compose l s).toSet :=
-  List.foldr_hom Strata.toSet fun v s ↦ s.restrict_toSet v.1 v.2
+theorem Strata.compose_toSet (cut : ℕ → Set ℕ) {l : List (Feature × Bool)}
+    (hl : ∀ v ∈ l, v.1 ≠ .additive) (s : Strata) :
+    Feature.compose cut l s.toSet = (Strata.compose l s).toSet := by
+  induction l with
+  | nil => rfl
+  | cons v l ih =>
+    rw [Feature.compose_cons, ih fun w hw ↦ hl w (List.mem_cons_of_mem _ hw),
+      Strata.restrict_toSet _ (hl v List.mem_cons_self)]
+    rfl
+
+/-- The order (28) of the features of the exact numbers, listed from the last to apply. -/
+def exactOrder : List (Feature × Bool) :=
+  [(.minimal, true), (.minimal, false), (.atomic, true), (.atomic, false)]
+
+theorem compositionOrder_eq :
+    Number.compositionOrder = [(.additive, false), (.additive, true)] ++ exactOrder := rfl
+
+theorem ne_additive_of_mem_filter {l : List (Feature × Bool)} (hl : l.Perm exactOrder)
+    (q : Feature × Bool → Bool) : ∀ v ∈ l.filter q, v.1 ≠ .additive := fun v hv ↦
+  (by decide : ∀ v ∈ exactOrder, v.1 ≠ .additive) v (hl.subset (List.mem_of_mem_filter hv))
 
 /-- The strata a bundle's `[±atomic]` and `[±minimal]` values select from `s`, in the order
 (28). -/
 def Bundle.strata (b : Bundle) (s : Strata) : Strata :=
-  Strata.compose (Number.compositionOrder.filter (· ∈ b)) s
+  Strata.compose (exactOrder.filter (· ∈ b)) s
 
-theorem Bundle.exact_toSet (b : Bundle) (s : Strata) :
-    b.exact s.toSet = (Bundle.strata b s).toSet :=
-  Strata.compose_toSet _ s
+theorem compose_exactOrder_region {α : Type*} [DecidableEq α] {B : Finset α} (b : Bundle)
+    {s : Strata} (hs : ∀ k ∈ s.toSet, B.card ≤ k) (cut : ℕ → Set (Finset α)) :
+    Feature.compose cut (exactOrder.filter (· ∈ b)) (region B s.toSet) =
+      region B (Bundle.strata b s).toSet := by
+  have hl := ne_additive_of_mem_filter (.refl exactOrder) (· ∈ b)
+  rw [compose_region hl hs cut fun _ ↦ ∅, Strata.compose_toSet _ hl]
+  rfl
+
+theorem strata_toSet_subset (b : Bundle) (s : Strata) : (Bundle.strata b s).toSet ⊆ s.toSet := by
+  rw [Bundle.strata, ← Strata.compose_toSet (fun _ ↦ ∅)
+    (ne_additive_of_mem_filter (.refl exactOrder) (· ∈ b))]
+  exact Feature.compose_subset _ _
 
 theorem bound_strata_le : ∀ b : Bundle, ∀ p ≤ 2, (Bundle.strata b (.ray p)).bound ≤ 4 := by decide
 
@@ -544,17 +612,9 @@ theorem le_three_of_strata_eq_point (b : Bundle) {p : ℕ} (hp : p ≤ 2) {n : �
   rw [h, Strata.bound] at this
   omega
 
-theorem Bundle.exact_region {α : Type*} {B : Finset α} (b : Bundle) {s : Strata}
-    (hs : ∀ k ∈ s.toSet, B.card ≤ k) :
-    b.exact (region B s.toSet) = region B (Bundle.strata b s).toSet := by
-  rw [← Bundle.exact_toSet]
-  exact compose_region _ hs
-
 /-! ### Other orders of composition (§4.3) -/
 
 section Reordering
-
-open Number (compositionOrder)
 
 /-- The inhabited strata that the bundles of a setting select from `s` when their values compose in
 the order `l`. -/
@@ -563,26 +623,32 @@ def Setting.strata (l : List (Feature × Bool)) (σ : Setting) (s : Strata) : Fi
 
 /-- The inhabited regions that the bundles of a setting select from `P` when their values compose
 in the order `l`. -/
-def Setting.regions {D : Type*} [PartialOrder D] [OrderBot D] (l : List (Feature × Bool))
-    (σ : Setting) (P : Set D) : Set (Set D) :=
-  {R | R.Nonempty ∧ ∃ b ∈ σ.bundles, Feature.compose (l.filter (· ∈ b)) P = R}
+def Setting.regions {D : Type*} [SemilatticeSup D] [OrderBot D] (cut : ℕ → Set D)
+    (l : List (Feature × Bool)) (σ : Setting) (P : Set D) : Set (Set D) :=
+  {R | R.Nonempty ∧ ∃ b ∈ σ.bundles, Feature.compose cut (l.filter (· ∈ b)) P = R}
 
 theorem Strata.toSet_nonempty_iff {s : Strata} : s.toSet.Nonempty ↔ s ≠ .empty := by
   cases s <;> simp [Strata.toSet, Set.nonempty_Ici]
 
-theorem Setting.regions_region {α : Type*} [Infinite α] {B : Finset α}
-    (l : List (Feature × Bool)) (σ : Setting) {s : Strata} (hs : ∀ k ∈ s.toSet, B.card ≤ k) :
-    σ.regions l (region B s.toSet) = (fun t : Strata ↦ region B t.toSet) '' σ.strata l s := by
-  have hne (l) : (region B (Strata.compose l s).toSet).Nonempty ↔ Strata.compose l s ≠ .empty := by
+theorem Setting.regions_region {α : Type*} [DecidableEq α] [Infinite α] {B : Finset α}
+    {l : List (Feature × Bool)} (hl : l.Perm exactOrder) (cut : ℕ → Set (Finset α)) (σ : Setting)
+    {s : Strata} (hs : ∀ k ∈ s.toSet, B.card ≤ k) :
+    σ.regions cut l (region B s.toSet) = (fun t : Strata ↦ region B t.toSet) '' σ.strata l s := by
+  have hl' (b : Bundle) := ne_additive_of_mem_filter hl (· ∈ b)
+  have hne (b : Bundle) : (region B (Strata.compose (l.filter (· ∈ b)) s).toSet).Nonempty ↔
+      Strata.compose (l.filter (· ∈ b)) s ≠ .empty := by
     rw [← Strata.toSet_nonempty_iff]
     refine ⟨fun ⟨x, hx⟩ ↦ ⟨_, hx.2⟩, fun ⟨k, hk⟩ ↦ ?_⟩
     obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k
-      (hs k (Feature.compose_subset l _ (Strata.compose_toSet l s ▸ hk)))
+      (hs k (Feature.compose_subset (cut := fun _ ↦ ∅) _ _
+        (Strata.compose_toSet _ (hl' b) s ▸ hk)))
     exact ⟨x, hBx, hk⟩
+  have hc (b : Bundle) : Feature.compose cut (l.filter (· ∈ b)) (region B s.toSet) =
+      region B (Strata.compose (l.filter (· ∈ b)) s).toSet := by
+    rw [compose_region (hl' b) hs cut fun _ ↦ ∅, Strata.compose_toSet _ (hl' b)]
   ext R
-  simp only [Setting.regions, compose_region _ hs, Strata.compose_toSet, Set.mem_ofPred_eq,
-    Setting.strata, Finset.coe_erase, List.coe_toFinset, Set.mem_image, Set.mem_sdiff,
-    List.mem_map, Set.mem_singleton_iff]
+  simp only [Setting.regions, hc, Set.mem_ofPred_eq, Setting.strata, Finset.coe_erase,
+    List.coe_toFinset, Set.mem_image, Set.mem_sdiff, List.mem_map, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hR, b, hb, rfl⟩
     exact ⟨_, ⟨⟨b, hb, rfl⟩, (hne _).1 hR⟩, rfl⟩
@@ -592,72 +658,72 @@ theorem Setting.regions_region {α : Type*} [Infinite α] {B : Finset α}
 /-- In a given order of composition, every setting of `[±atomic]` and `[±minimal]` yields the strata
 of a setting at most as rich in the order (28), for every person, exactly when `[−atomic]` does not
 stand between the two values of `[±minimal]`. The uniform orders of n. 17 are among these. -/
-theorem forall_exists_strata_eq_iff : ∀ l ∈ compositionOrder.permutations',
+theorem forall_exists_strata_eq_iff : ∀ l ∈ exactOrder.permutations',
     (∀ a m, ∃ a' ≤ a, ∃ m' ≤ m, ∀ p ≤ 2, Setting.strata l ⟨a, m, .inactive⟩ (.ray p) =
-        Setting.strata compositionOrder ⟨a', m', .inactive⟩ (.ray p)) ↔
+        Setting.strata exactOrder ⟨a', m', .inactive⟩ (.ray p)) ↔
       ∀ v, ¬ [(.minimal, v), (.atomic, false), (.minimal, !v)].Sublist l := by
   decide +kernel
 
 /-- No unattested system arises from another order of composition (§4.3): if `[−atomic]` does not
 stand between the two values of `[±minimal]`, a setting yields on every person lattice the regions
 that a setting at most as rich yields in the order (28). -/
-theorem exists_regions_eq {l : List (Feature × Bool)} (hl : l.Perm compositionOrder)
+theorem exists_regions_eq {l : List (Feature × Bool)} (hl : l.Perm exactOrder)
     (h : ∀ v, ¬ [(.minimal, v), (.atomic, false), (.minimal, !v)].Sublist l) (a m : Activation) :
-    ∃ a' ≤ a, ∃ m' ≤ m, ∀ {α : Type*} [Infinite α] {B : Finset α}, B.card ≤ 2 →
-      (Setting.mk a m .inactive).regions l (region B (Strata.ray B.card).toSet) =
-        (Setting.mk a' m' .inactive).regions compositionOrder
+    ∃ a' ≤ a, ∃ m' ≤ m, ∀ {α : Type*} [DecidableEq α] [Infinite α] {B : Finset α}
+      (cut : ℕ → Set (Finset α)), B.card ≤ 2 →
+      (Setting.mk a m .inactive).regions cut l (region B (Strata.ray B.card).toSet) =
+        (Setting.mk a' m' .inactive).regions cut exactOrder
           (region B (Strata.ray B.card).toSet) := by
   obtain ⟨a', ha, m', hm, he⟩ :=
     (forall_exists_strata_eq_iff l (List.mem_permutations'.2 hl)).2 h a m
-  refine ⟨a', ha, m', hm, fun {α} _ B hB ↦ ?_⟩
+  refine ⟨a', ha, m', hm, fun {α} _ _ B cut hB ↦ ?_⟩
   have hs : ∀ k ∈ (Strata.ray B.card).toSet, B.card ≤ k := fun k hk ↦ le_of_max_le_left hk
-  rw [Setting.regions_region _ _ hs, Setting.regions_region _ _ hs, he _ hB]
+  rw [Setting.regions_region hl _ _ hs, Setting.regions_region (.refl _) _ _ hs, he _ hB]
 
 end Reordering
 
 /-! ### Cells and number systems (§5.1) -/
 
-/-- `Bundle.Cut lo hi b k` holds when the stratum `k` survives the cuts the `[±additive]` values of
-`b` make at `lo` and `hi`, lying below the first for `[−additive]`, at or above it for
-`[+additive]`, and between the two for both (§3.3). -/
-def Bundle.Cut (lo hi : ℕ) (b : Bundle) (k : ℕ) : Prop :=
-  ((.additive, true) ∈ b → lo ≤ k) ∧
-    ((.additive, false) ∈ b → k < if (.additive, true) ∈ b then hi else lo)
+/-- The cell of a bundle in a setting is its region less those of the more specific bundles, as the
+plural of Figure 7 is `Q+ \ Q′`. -/
+def Setting.cell {D : Type*} [SemilatticeSup D] [OrderBot D] (σ : Setting) (cut : ℕ → Set D)
+    (P : Set D) (b : Bundle) : Set D :=
+  {x ∈ b.region cut P | ∀ b' ∈ σ.bundles, b ⊂ b' → x ∉ b'.region cut P}
 
-instance (lo hi : ℕ) (b : Bundle) : DecidablePred (Bundle.Cut lo hi b) := fun _ ↦ by
+/-- `Bundle.Cut p lo hi b k` holds when the stratum `k` of the lattice over a base of `p` atoms
+survives the `[±additive]` values of `b`. The value that applies first cuts at `lo` and a second at
+`hi`; `[+additive]` keeps the base and what lies above its cut, and `[−additive]` the rest. -/
+def Bundle.Cut (p lo hi : ℕ) (b : Bundle) (k : ℕ) : Prop :=
+  ((.additive, true) ∈ b → k = p ∨ lo ≤ k) ∧
+    ((.additive, false) ∈ b → k ≠ p ∧ k < if (.additive, true) ∈ b then hi else lo)
+
+instance (p lo hi : ℕ) (b : Bundle) : DecidablePred (Bundle.Cut p lo hi b) := fun _ ↦ by
   unfold Bundle.Cut; infer_instance
 
-/-- A bundle denotes the elements of its exact region that survive its cuts, graded by `g`. -/
-def Bundle.denote {D : Type*} [SemilatticeSup D] [OrderBot D] (g : D → ℕ) (lo hi : ℕ) (b : Bundle)
-    (P : Set D) (x : D) : Prop :=
-  x ∈ b.exact P ∧ Bundle.Cut lo hi b (g x)
+/-- The strata that make up the region of a bundle on the lattice over a base of `p` atoms
+(`region_region`). -/
+def Bundle.grades (p lo hi : ℕ) (b : Bundle) : Set ℕ :=
+  {k | k ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut p lo hi b k}
 
-/-- The cell of a bundle in a setting is its denotation less those of the more specific bundles,
-as the plural of Figure 7 is `Q+ \ Q′`. -/
-def Setting.cell {D : Type*} [SemilatticeSup D] [OrderBot D] (σ : Setting) (g : D → ℕ) (lo hi : ℕ)
-    (P : Set D) (b : Bundle) (x : D) : Prop :=
-  Bundle.denote g lo hi b P x ∧ ∀ b' ∈ σ.bundles, b ⊂ b' → ¬ Bundle.denote g lo hi b' P x
+/-- The strata that make up the cell of a bundle on the lattice over a base of `p` atoms
+(`cell_region`). -/
+def Setting.grades (σ : Setting) (p lo hi : ℕ) (b : Bundle) : Set ℕ :=
+  {k | k ∈ Bundle.grades p lo hi b ∧ ∀ b' ∈ σ.bundles, b ⊂ b' → k ∉ Bundle.grades p lo hi b'}
 
-theorem denote_strata_iff (lo hi : ℕ) (s : Strata) (b : Bundle) (k : ℕ) :
-    Bundle.denote id lo hi b s.toSet k ↔ k ∈ (Bundle.strata b s).toSet ∧ Bundle.Cut lo hi b k := by
-  simp only [Bundle.denote, Bundle.exact_toSet, id]
+instance (p lo hi : ℕ) (b : Bundle) : DecidablePred (· ∈ Bundle.grades p lo hi b) := fun k ↦
+  inferInstanceAs (Decidable (k ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut p lo hi b k))
 
-theorem Setting.cell_strata_iff (σ : Setting) (lo hi : ℕ) (s : Strata) (b : Bundle) (k : ℕ) :
-    σ.cell id lo hi s.toSet b k ↔ (k ∈ (Bundle.strata b s).toSet ∧ Bundle.Cut lo hi b k) ∧
-      ∀ b' ∈ σ.bundles, b ⊂ b' → ¬ (k ∈ (Bundle.strata b' s).toSet ∧ Bundle.Cut lo hi b' k) := by
-  simp only [Setting.cell, denote_strata_iff]
-
-instance (σ : Setting) (lo hi : ℕ) (s : Strata) (b : Bundle) :
-    DecidablePred (σ.cell id lo hi s.toSet b) := fun k ↦
-  decidable_of_iff _ (σ.cell_strata_iff lo hi s b k).symm
+instance (σ : Setting) (p lo hi : ℕ) (b : Bundle) : DecidablePred (· ∈ σ.grades p lo hi b) :=
+  fun k ↦ inferInstanceAs (Decidable (k ∈ Bundle.grades p lo hi b ∧
+    ∀ b' ∈ σ.bundles, b ⊂ b' → k ∉ Bundle.grades p lo hi b'))
 
 /-- `collapse lo hi` keeps the strata up to four and sends those below `lo`, those from `lo` below
 `hi`, and those from `hi` up to four, five and six. -/
 def collapse (lo hi k : ℕ) : ℕ :=
   if k ≤ 4 then k else if k < lo then 4 else if k < hi then 5 else 6
 
-theorem cut_collapse {lo hi : ℕ} (h : 4 < lo) (b : Bundle) (k : ℕ) :
-    Bundle.Cut lo hi b k ↔ Bundle.Cut 5 6 b (collapse lo hi k) := by
+theorem cut_collapse {p lo hi : ℕ} (h : 4 < lo) (hp : p ≤ 2) (b : Bundle) (k : ℕ) :
+    Bundle.Cut p lo hi b k ↔ Bundle.Cut p 5 6 b (collapse lo hi k) := by
   unfold Bundle.Cut collapse
   by_cases ha : (.additive, true) ∈ b <;> by_cases hb : (.additive, false) ∈ b <;>
     simp only [ha, hb, ite_true, ite_false, forall_const, false_implies, and_true, true_and] <;>
@@ -684,26 +750,20 @@ theorem exists_collapse_eq {lo hi : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) {j : �
     · exact ⟨lo, by unfold collapse; split_ifs <;> omega⟩
     · exact ⟨hi, by unfold collapse; split_ifs <;> omega⟩
 
-theorem denote_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (b : Bundle) (k : ℕ) :
-    Bundle.denote id lo hi b (Strata.ray p).toSet k ↔
-      Bundle.denote id 5 6 b (Strata.ray p).toSet (collapse lo hi k) := by
-  simp only [denote_strata_iff, mem_strata_collapse hp (lo := lo) (hi := hi) _ k,
-    cut_collapse h _ k]
+theorem grades_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (b : Bundle) (k : ℕ) :
+    k ∈ Bundle.grades p lo hi b ↔ collapse lo hi k ∈ Bundle.grades p 5 6 b :=
+  and_congr (mem_strata_collapse hp b k) (cut_collapse h hp b k)
 
-theorem cell_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) (b : Bundle)
-    (k : ℕ) :
-    σ.cell id lo hi (Strata.ray p).toSet b k ↔
-      σ.cell id 5 6 (Strata.ray p).toSet b (collapse lo hi k) := by
-  simp only [Setting.cell, denote_collapse h hp _ k]
+theorem Setting.grades_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) (b : Bundle)
+    (k : ℕ) : k ∈ σ.grades p lo hi b ↔ collapse lo hi k ∈ σ.grades p 5 6 b := by
+  simp only [Setting.grades, Set.mem_ofPred_eq, Harbour2014.grades_collapse h hp _ k]
 
-theorem exists_cell_iff {lo hi p : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) (hp : p ≤ 2) (σ : Setting)
-    (b : Bundle) :
-    (∃ k, σ.cell id lo hi (Strata.ray p).toSet b k) ↔
-      ∃ k, k ≤ 6 ∧ σ.cell id 5 6 (Strata.ray p).toSet b k := by
-  refine ⟨fun ⟨k, hk⟩ ↦ ⟨_, collapse_le lo hi k, (cell_collapse h₁ hp σ b k).mp hk⟩,
+theorem grades_nonempty_iff {lo hi p : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) (hp : p ≤ 2) (σ : Setting)
+    (b : Bundle) : (σ.grades p lo hi b).Nonempty ↔ ∃ k, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ⟨_, collapse_le lo hi k, (σ.grades_collapse h₁ hp b k).mp hk⟩,
     fun ⟨j, hj, hc⟩ ↦ ?_⟩
   obtain ⟨k, rfl⟩ := exists_collapse_eq h₁ h₂ hj
-  exact ⟨k, (cell_collapse h₁ hp σ b k).mpr hc⟩
+  exact ⟨k, (σ.grades_collapse h₁ hp b k).mpr hc⟩
 
 namespace Setting
 
@@ -711,10 +771,10 @@ namespace Setting
 bundles with nonempty cells, computed with the cuts at five and six (`filter_cell_eq_system`). -/
 def system (σ : Setting) (p : ℕ) : List Bundle :=
   σ.bundles.filter fun b ↦
-    decide (∃ k : ℕ, k ≤ 6 ∧ σ.cell (D := ℕ) id 5 6 (Strata.ray p).toSet b k)
+    decide (∃ k : ℕ, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b)
 
 theorem mem_system {σ : Setting} {p : ℕ} {b : Bundle} :
-    b ∈ σ.system p ↔ b ∈ σ.bundles ∧ ∃ k, k ≤ 6 ∧ σ.cell id 5 6 (Strata.ray p).toSet b k := by
+    b ∈ σ.system p ↔ b ∈ σ.bundles ∧ ∃ k, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b := by
   simp [system]
 
 /-- The values of a setting's system are its bundles' labels. -/
@@ -731,17 +791,60 @@ section Lattice
 
 variable {α : Type*} [DecidableEq α]
 
-theorem denote_region {B : Finset α} {lo hi : ℕ} (b : Bundle) (x : Finset α) :
-    Bundle.denote Finset.card lo hi b (region B (Strata.ray B.card).toSet) x ↔
-      B ⊆ x ∧ Bundle.denote id lo hi b (Strata.ray B.card).toSet x.card := by
-  have hs : ∀ k ∈ (Strata.ray B.card).toSet, B.card ≤ k := fun k hk ↦ le_of_max_le_left hk
-  simp only [Bundle.denote, Bundle.exact_region _ hs, Bundle.exact_toSet, mem_region, id, and_assoc]
+private theorem isUpperSet_strata {b : Bundle} {p c : ℕ} (hp : p ≤ 2) (hc : 4 ≤ c) :
+    IsUpperSet ((Bundle.strata b (.ray p)).toSet ∩ Set.Ici c) := fun j k hjk ⟨hj, hcj⟩ ↦ by
+  have h {i : ℕ} (hi : c ≤ i) := Strata.mem_iff_of_bound_le (bound_strata_le b p hp) (hc.trans hi)
+  exact ⟨(h (hcj.trans hjk)).2 ((h hcj).1 hj), hcj.trans hjk⟩
 
-theorem cell_region {B : Finset α} {lo hi : ℕ} (σ : Setting) (b : Bundle) (x : Finset α) :
-    σ.cell Finset.card lo hi (region B (Strata.ray B.card).toSet) b x ↔
-      B ⊆ x ∧ σ.cell id lo hi (Strata.ray B.card).toSet b x.card := by
-  simp only [Setting.cell, denote_region]
-  rw [and_assoc]
+/-- On the person lattice over a base of at most two atoms, given infinitely many atoms and with the
+cuts above four atoms, the region of a bundle consists of the strata `Bundle.grades` computes. -/
+theorem region_region [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ} (h₁ : 4 < lo)
+    (h₂ : lo < hi) (b : Bundle) :
+    b.region (cuts lo hi) (region B (Strata.ray B.card).toSet) =
+      region B (Bundle.grades B.card lo hi b) := by
+  have hs : ∀ k ∈ (Strata.ray B.card).toSet, B.card ≤ k := fun k hk ↦ le_of_max_le_left hk
+  have hS : ∀ k ∈ (Bundle.strata b (.ray B.card)).toSet, B.card ≤ k := fun k hk ↦
+    hs k (strata_toSet_subset b _ hk)
+  have h0 : (exactOrder.filter (· ∈ b)).countP (·.1 = .additive) = 0 := by
+    simpa [List.countP_eq_zero] using ne_additive_of_mem_filter (.refl exactOrder) (· ∈ b)
+  have hlo := isUpperSet_strata (b := b) hB (c := lo) (by omega)
+  have hhi := isUpperSet_strata (b := b) hB (c := hi) (by omega)
+  have hc0 : (cuts lo hi 0 : Set (Finset α)) = {x | lo ≤ x.card} := rfl
+  have hc1 : (cuts lo hi 1 : Set (Finset α)) = {x | hi ≤ x.card} := rfl
+  rw [Bundle.region, compositionOrder_eq, List.filter_append]
+  by_cases ha : (.additive, true) ∈ b <;> by_cases hb : (.additive, false) ∈ b <;>
+    simp only [List.filter_cons, ha, hb, decide_true, decide_false, ite_true, Bool.false_eq_true,
+      ite_false, List.filter_nil, List.cons_append, List.nil_append, Feature.compose_cons,
+      List.countP_cons, h0, Feature.restrict_additive, compose_exactOrder_region b hs, hc0, hc1,
+      zero_add]
+  · let T := {k ∈ (Bundle.strata b (.ray B.card)).toSet | (k = B.card ∨ lo ≤ k) ↔ true = true}
+    have hT : ∀ k ∈ T, B.card ≤ k := fun k hk ↦ hS k hk.1
+    have hU : IsUpperSet (T ∩ Set.Ici hi) := by
+      convert hhi using 1; ext k; simp only [T, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Ici]
+      grind
+    rw [restrictAdditive_region hS hlo, restrictAdditive_region hT hU]
+    congr 1; ext k
+    simp only [Bundle.grades, Bundle.Cut, ha, hb, Set.mem_ofPred_eq]
+    grind
+  · rw [restrictAdditive_region hS hlo]
+    congr 1; ext k
+    simp only [Bundle.grades, Bundle.Cut, ha, hb, Set.mem_ofPred_eq]
+    grind
+  · rw [restrictAdditive_region hS hlo]
+    congr 1; ext k
+    simp only [Bundle.grades, Bundle.Cut, ha, hb, Set.mem_ofPred_eq]
+    grind
+  · congr 1; ext k
+    simp only [Bundle.grades, Bundle.Cut, ha, hb, Set.mem_ofPred_eq]
+    grind
+
+theorem cell_region [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ} (h₁ : 4 < lo)
+    (h₂ : lo < hi) (σ : Setting) (b : Bundle) :
+    σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b =
+      region B (σ.grades B.card lo hi b) := by
+  ext x
+  simp only [Setting.cell, region_region hB h₁ h₂, Setting.grades, Set.mem_ofPred_eq, mem_region,
+    and_assoc]
   exact and_congr_right fun h ↦ by simp only [h, true_and]
 
 open Classical in
@@ -750,27 +853,26 @@ for every placement of the cuts above four atoms, the bundles of a setting with 
 form its system. -/
 theorem filter_cell_eq_system [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
     (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) :
-    σ.bundles.filter (fun b ↦ ∃ x, σ.cell Finset.card lo hi
-      (region B (Strata.ray B.card).toSet) b x) = σ.system B.card := by
+    σ.bundles.filter (fun b ↦
+      (σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b).Nonempty) =
+        σ.system B.card := by
   refine List.filter_congr fun b _ ↦ decide_eq_decide.mpr ?_
-  rw [← exists_cell_iff h₁ h₂ hB]
-  refine ⟨fun ⟨x, hx⟩ ↦ ⟨x.card, ((cell_region σ b x).mp hx).2⟩, fun ⟨k, hk⟩ ↦ ?_⟩
-  have hBk : B.card ≤ k := le_of_max_le_left (Bundle.exact_subset b _ hk.1.1)
-  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k hBk
-  exact ⟨x, (cell_region σ b x).mpr ⟨hBx, hk⟩⟩
+  rw [← grades_nonempty_iff h₁ h₂ hB, cell_region hB h₁ h₂]
+  refine ⟨fun ⟨x, hx⟩ ↦ ⟨x.card, hx.2⟩, fun ⟨k, hk⟩ ↦ ?_⟩
+  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k
+    (le_of_max_le_left (strata_toSet_subset b _ hk.1.1))
+  exact ⟨x, hBx, hk⟩
 
 /-- Within the first six strata, with the cuts at five and six, `b'` denotes no more than `b`. -/
 private def Below (p : ℕ) (b' b : Bundle) : Prop :=
-  ∀ j ≤ 6, j ∈ (Bundle.strata b' (.ray p)).toSet ∧ Bundle.Cut 5 6 b' j →
-    j ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut 5 6 b j
+  ∀ j ≤ 6, j ∈ Bundle.grades p 5 6 b' → j ∈ Bundle.grades p 5 6 b
 
 private instance (p : ℕ) (b' b : Bundle) : Decidable (Below p b' b) := by
   unfold Below; infer_instance
 
 /-- Within the first six strata, with the cuts at five and six, `b` and `b'` share one. -/
 private def Overlap (p : ℕ) (b b' : Bundle) : Prop :=
-  ∃ k ≤ 6, (k ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut 5 6 b k) ∧
-    k ∈ (Bundle.strata b' (.ray p)).toSet ∧ Bundle.Cut 5 6 b' k
+  ∃ k ≤ 6, k ∈ Bundle.grades p 5 6 b ∧ k ∈ Bundle.grades p 5 6 b'
 
 private instance (p : ℕ) (b b' : Bundle) : Decidable (Overlap p b b') := by
   unfold Overlap; infer_instance
@@ -779,37 +881,36 @@ private theorem ssubset_iff_below : ∀ σ : Setting, ∀ p ∈ [0, 1, 2], ∀ b
     ∀ b' ∈ σ.bundles, Overlap p b b' → (b ⊂ b' ↔ Below p b' b ∧ ¬ Below p b b') := by
   decide +kernel
 
-private theorem denote_subset_iff [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
+private theorem region_subset_iff [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
     (h₁ : 4 < lo) (h₂ : lo < hi) (b b' : Bundle) :
-    {x | Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x} ⊆
-      {x | Bundle.denote Finset.card lo hi b (region B (Strata.ray B.card).toSet) x} ↔
-    Below B.card b' b := by
-  simp only [Below, ← denote_strata_iff, Set.subset_def, Set.mem_ofPred_eq, denote_region,
-    denote_collapse h₁ hB]
-  refine ⟨fun h j hj hd ↦ ?_, fun h x hx ↦ ⟨hx.1, h _ (collapse_le _ _ _) hx.2⟩⟩
+    b'.region (cuts lo hi) (region B (Strata.ray B.card).toSet) ⊆
+      b.region (cuts lo hi) (region B (Strata.ray B.card).toSet) ↔ Below B.card b' b := by
+  rw [region_region hB h₁ h₂, region_region hB h₁ h₂]
+  refine ⟨fun h j hj hd ↦ ?_, fun h x hx ↦ ⟨hx.1, (grades_collapse h₁ hB b _).2
+    (h _ (collapse_le _ _ _) ((grades_collapse h₁ hB b' _).1 hx.2))⟩⟩
   obtain ⟨k, rfl⟩ := exists_collapse_eq h₁ h₂ hj
-  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k (le_of_max_le_left
-    (Bundle.exact_subset b' _ ((denote_collapse h₁ hB b' k).2 hd).1))
-  exact (h x ⟨hBx, hd⟩).2
+  have hk := (grades_collapse h₁ hB b' k).2 hd
+  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k
+    (le_of_max_le_left (strata_toSet_subset b' _ hk.1))
+  exact (grades_collapse h₁ hB b _).1 (h (show x ∈ region B _ from ⟨hBx, hk⟩)).2
 
-/-- A bundle's cell is its denotation strengthened against those of the setting's other bundles:
-among the bundles true of a referent, the more specific are those with smaller denotations. -/
+/-- A bundle's cell is its region strengthened against those of the setting's other bundles: among
+the bundles true of a referent, the more specific are those with smaller regions. -/
 theorem cell_eq_strengthen [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
     (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) {b : Bundle} (hb : b ∈ σ.bundles) :
-    {x | σ.cell Finset.card lo hi (region B (Strata.ray B.card).toSet) b x} =
-      Presupposition.strengthen (fun _ ↦ {b' | b' ∈ σ.bundles}) (fun b' ↦
-        {x | Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x}) b := by
+    σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b =
+      Presupposition.strengthen (fun _ ↦ {b' | b' ∈ σ.bundles})
+        (Bundle.region (cuts lo hi) · (region B (Strata.ray B.card).toSet)) b := by
   ext x
   rw [Presupposition.mem_strengthen_iff]
   refine and_congr_right fun hx ↦ forall₂_congr fun b' hb' ↦ ?_
-  have at56 {c : Bundle}
-      (hc : Bundle.denote Finset.card lo hi c (region B (Strata.ray B.card).toSet) x) :=
-    (denote_strata_iff ..).1 ((denote_collapse h₁ hB _ _).1 ((denote_region c x).1 hc).2)
-  have key (hx' : Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x) :=
+  have at56 {c : Bundle} (hc : x ∈ c.region (cuts lo hi) (region B (Strata.ray B.card).toSet)) :=
+    (grades_collapse h₁ hB c _).1 ((region_region hB h₁ h₂ c).subset hc).2
+  have key (hx' : x ∈ b'.region (cuts lo hi) (region B (Strata.ray B.card).toSet)) :=
     (ssubset_iff_below σ _ (by interval_cases B.card <;> simp) b hb b' hb'
       ⟨_, collapse_le lo hi _, at56 hx, at56 hx'⟩).trans
-      (and_congr (denote_subset_iff hB h₁ h₂ b b')
-        (not_congr (denote_subset_iff hB h₁ h₂ b' b))).symm
+      (and_congr (region_subset_iff hB h₁ h₂ b b')
+        (not_congr (region_subset_iff hB h₁ h₂ b' b))).symm
   exact ⟨fun h hx' hs ↦ h ((key hx').2 hs) hx', fun h hs hx' ↦ h hx' ((key hx').1 hs)⟩
 
 end Lattice
@@ -819,31 +920,26 @@ end Lattice
 By `filter_cell_eq_system`, the following hold of every person lattice and every placement of
 the cuts above four atoms. -/
 
-theorem exists_mem_cell {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {k : ℕ}
-    (hk : max p 1 ≤ k) : ∃ b ∈ σ.bundles, σ.cell id lo hi (Strata.ray p).toSet b k := by
+theorem exists_mem_grades {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {k : ℕ}
+    (hk : max p 1 ≤ k) : ∃ b ∈ σ.bundles, k ∈ σ.grades p lo hi b := by
   have ref : ∀ σ : Setting, ∀ p ≤ 2, ∀ j ≤ 6, max p 1 ≤ j →
-      ∃ b ∈ σ.bundles, σ.cell (D := ℕ) id 5 6 (Strata.ray p).toSet b j := by
+      ∃ b ∈ σ.bundles, j ∈ σ.grades p 5 6 b := by
     decide +kernel
-  obtain ⟨b, hb, hc⟩ := ref σ p hp (collapse lo hi k) (by unfold collapse; split_ifs <;> omega)
+  obtain ⟨b, hb, hc⟩ := ref σ p hp (collapse lo hi k) (collapse_le _ _ _)
     (by unfold collapse; split_ifs <;> omega)
-  exact ⟨b, hb, (cell_collapse h hp σ b k).mpr hc⟩
+  exact ⟨b, hb, (σ.grades_collapse h hp b k).mpr hc⟩
 
-theorem disjoint_cell {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {b b' : Bundle}
+theorem disjoint_grades {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {b b' : Bundle}
     (hb : b ∈ σ.bundles) (hb' : b' ∈ σ.bundles) (hne : b ≠ b') :
-    Disjoint (σ.cell id lo hi (Strata.ray p).toSet b)
-      (σ.cell id lo hi (Strata.ray p).toSet b') := by
-  rw [Pi.disjoint_iff]
-  intro k
-  rw [Prop.disjoint_iff]
+    Disjoint (σ.grades p lo hi b) (σ.grades p lo hi b') := by
   have ref : ∀ σ : Setting, ∀ p ∈ [0, 1, 2], ∀ b ∈ σ.system p, ∀ b' ∈ σ.system p, b ≠ b' →
-      ∀ j ≤ 6, σ.cell (D := ℕ) id 5 6 (Strata.ray p).toSet b j →
-        ¬ σ.cell (D := ℕ) id 5 6 (Strata.ray p).toSet b' j := by
+      ∀ j ≤ 6, j ∈ σ.grades p 5 6 b → j ∉ σ.grades p 5 6 b' := by
     decide +kernel
-  rw [cell_collapse h hp, cell_collapse h hp]
-  have hj : collapse lo hi k ≤ 6 := by unfold collapse; split_ifs <;> omega
-  exact fun ⟨h₁, h₂⟩ ↦ ref σ p (by interval_cases p <;> simp) b
-    (Setting.mem_system.mpr ⟨hb, _, hj, h₁⟩) b' (Setting.mem_system.mpr ⟨hb', _, hj, h₂⟩) hne _
-    hj h₁ h₂
+  refine Set.disjoint_left.2 fun k h₁ h₂ ↦ ?_
+  rw [σ.grades_collapse h hp] at h₁ h₂
+  have hj := collapse_le lo hi k
+  exact ref σ p (by interval_cases p <;> simp) b (Setting.mem_system.mpr ⟨hb, _, hj, h₁⟩) b'
+    (Setting.mem_system.mpr ⟨hb', _, hj, h₂⟩) hne _ hj h₁ h₂
 
 theorem nodup_values : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
     (σ.values c 0).Nodup := by
@@ -862,6 +958,15 @@ theorem system_atomic_minimal :
       (⟨.active, .inactive, .inactive⟩ : Setting).system 2 = [{(.atomic, false)}] ∧
       (⟨.inactive, .active, .inactive⟩ : Setting).system 2 =
         [{(.minimal, true)}, {(.minimal, false)}] := by
+  decide +kernel
+
+-- n. 23: the third person's atoms are many and `[−additive]`, the one atom of a first or second
+-- person `[+additive]`
+theorem system_singular_additive :
+    ((⟨.active, .inactive, .active⟩ : Setting).system 0).filter ((.atomic, true) ∈ ·) =
+        [{(.atomic, true), (.additive, false)}] ∧
+      ((⟨.active, .inactive, .active⟩ : Setting).system 1).filter ((.atomic, true) ∈ ·) =
+        [{(.atomic, true), (.additive, true)}] := by
   decide +kernel
 
 /-- (26)'s quadral `[+minimal −minimal −minimal −atomic]` is the trial bundle. -/
@@ -1029,19 +1134,21 @@ theorem meleFila_system :
 
 /-- On every third-person lattice the plural holds of the sums from the lower cut up to the
 upper, `[+additive]` relative to the one and `[−additive]` relative to the other. -/
-theorem meleFila_cell_plural {α : Type*} [DecidableEq α] {lo hi : ℕ} (h₁ : 4 < lo)
-    (x : Finset α) :
-    meleFila.cell Finset.card lo hi {t | t.Nonempty}
-      {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} x ↔
-        lo ≤ x.card ∧ x.card < hi := by
-  have ref : ∀ j ≤ 6, meleFila.cell (D := ℕ) id 5 6 (Strata.ray 0).toSet
-      {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} j ↔ j = 5 := by
+theorem meleFila_cell_plural {α : Type*} [DecidableEq α] [Infinite α] {lo hi : ℕ} (h₁ : 4 < lo)
+    (h₂ : lo < hi) :
+    meleFila.cell (cuts lo hi) {t : Finset α | t.Nonempty}
+      {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} =
+        {x | lo ≤ x.card ∧ x.card < hi} := by
+  have ref : ∀ j ≤ 6, j ∈ meleFila.grades 0 5 6
+      {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} ↔ j = 5 := by
     decide +kernel
   have hP : {t : Finset α | t.Nonempty} = region ∅ (Strata.ray (∅ : Finset α).card).toSet := by
     ext t; simp [Strata.toSet, Finset.one_le_card]
-  rw [hP, cell_region]
-  simp only [Finset.empty_subset, true_and, Finset.card_empty]
-  rw [cell_collapse h₁ (Nat.zero_le 2), ref _ (by unfold collapse; split_ifs <;> omega)]
+  rw [hP, cell_region (B := (∅ : Finset α)) (Nat.zero_le 2) h₁ h₂]
+  ext x
+  rw [mem_region, Finset.card_empty, meleFila.grades_collapse h₁ (Nat.zero_le 2),
+    ref _ (collapse_le _ _ _)]
+  simp only [Finset.empty_subset, true_and, Set.mem_ofPred_eq]
   unfold collapse; split_ifs <;> omega
 
 /-- The plural belongs to two natural classes, `[+additive]` with the greater plural and `[−minimal
@@ -1062,16 +1169,16 @@ takes the label of the bundle whose cell holds it. -/
 namespace Setting
 
 /-- The value a setting gives a third-person referent of `k` individuals, the label of the bundle
-whose cell holds `k`; the cells are disjoint (`disjoint_cell`). -/
+whose cell holds `k`; the cells are disjoint (`disjoint_grades`). -/
 def number (σ : Setting) (c : Convention) (lo hi : ℕ) (k : ℕ+) : Number :=
-  ((σ.bundles.find? fun b ↦ decide (σ.cell id lo hi (Strata.ray 0).toSet b k)).map
+  ((σ.bundles.find? fun b ↦ decide ((k : ℕ) ∈ σ.grades 0 lo hi b)).map
     (Bundle.label c)).getD .general
 
 theorem number_eq_of_collapse {lo hi : ℕ} (h : 4 < lo) (σ : Setting) (c : Convention)
     {k j : ℕ+} (hj : (j : ℕ) = collapse lo hi k) : σ.number c lo hi k = σ.number c 5 6 j := by
-  have e : (fun b ↦ decide (σ.cell id lo hi (Strata.ray 0).toSet b k)) =
-      fun b ↦ decide (σ.cell id 5 6 (Strata.ray 0).toSet b j) :=
-    funext fun b ↦ decide_eq_decide.2 ((cell_collapse h (Nat.zero_le 2) σ b k).trans (by rw [hj]))
+  have e : (fun b ↦ decide ((k : ℕ) ∈ σ.grades 0 lo hi b)) =
+      fun b ↦ decide ((j : ℕ) ∈ σ.grades 0 5 6 b) :=
+    funext fun b ↦ decide_eq_decide.2 ((σ.grades_collapse h (Nat.zero_le 2) b k).trans (by rw [hj]))
   simp only [number, e]
 
 -- p. 213
