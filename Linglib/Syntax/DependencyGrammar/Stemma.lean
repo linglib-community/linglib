@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Hom.FinSum
+public import Linglib.Core.Order.Hom.Lex
 public import Linglib.Syntax.DependencyGrammar.Basic
 public import Linglib.Syntax.WordOrder.TreeletOrder
 import Mathlib.Data.Set.Finite.Lemmas
@@ -58,8 +58,9 @@ both orders.
 
 A definition by recursion on stemmas comes with a companion for lists of dependents. The graph of a
 list of dependents has the further vertex `none`, the word they depend on, which has no position
-among theirs. The two steps of the recursion are operations on dependency graphs, one that puts a
-head between its dependents and one that puts a dependent before the others.
+among theirs. Both steps of the recursion join two rooted graphs at their root: a head joins its
+left dependents to its right ones, and a list of dependents joins its first member, hung from the
+word they depend on, to the rest.
 
 ## References
 
@@ -73,197 +74,167 @@ open Function Relation Set Sum WordOrder
 
 namespace DependencyGrammar
 
-/-! ### Two operations on dependency graphs -/
+/-! ### Joining rooted graphs -/
 
 namespace DependencyGraph
 
-variable {L α β : Type*}
+variable {L V α β : Type*}
 
-/-- The graph of a head with left dependents `g` and right dependents `h`, the vertex `none` of each
-being the head. -/
-def glue (g : DependencyGraph L (Option α)) (h : DependencyGraph L (Option β)) :
-    DependencyGraph L (α ⊕ₗ Fin 1 ⊕ₗ β) where
+/-- The rooted graphs `g` and `h` joined at their root, the vertex `none` of each. -/
+def wedge (g : DependencyGraph L (Option α)) (h : DependencyGraph L (Option β)) :
+    DependencyGraph L (Option (α ⊕ β)) where
   label
-    | inlₗ a, inlₗ b => g.label (some a) (some b)
-    | inrₗ (inlₗ _), inlₗ b => g.label none (some b)
-    | inrₗ (inlₗ _), inrₗ (inrₗ b) => h.label none (some b)
-    | inrₗ (inrₗ a), inrₗ (inrₗ b) => h.label (some a) (some b)
+    | none, some (inl b) => g.label none (some b)
+    | some (inl a), some (inl b) => g.label (some a) (some b)
+    | none, some (inr b) => h.label none (some b)
+    | some (inr a), some (inr b) => h.label (some a) (some b)
     | _, _ => none
 
-/-- The graph of a dependent `g` with root `r` and relation `rel` followed by the dependents `h`,
-the vertex `none` being the head of all of them. -/
-def cons [DecidableEq α] (rel : L) (r : α) (g : DependencyGraph L α)
-    (h : DependencyGraph L (Option β)) : DependencyGraph L (Option (α ⊕ₗ β)) where
+/-- The graph `g` hung from a new root `none`, an arc to `r` with relation `rel`. -/
+def plant [DecidableEq α] (rel : L) (r : α) (g : DependencyGraph L α) :
+    DependencyGraph L (Option α) where
   label
-    | some (inlₗ a), some (inlₗ b) => g.label a b
-    | none, some (inlₗ b) => if b = r then some rel else none
-    | some (inrₗ a), some (inrₗ b) => h.label (some a) (some b)
-    | none, some (inrₗ b) => h.label none (some b)
-    | _, _ => none
+    | none, some b => if b = r then some rel else none
+    | some a, some b => g.label a b
+    | _, none => none
 
-section
+/-- The root of a wedge placed between its two halves. -/
+def middle : α ⊕ₗ Fin 1 ⊕ₗ β ≃ Option (α ⊕ β) where
+  toFun
+    | inlₗ a => some (inl a)
+    | inrₗ (inlₗ _) => none
+    | inrₗ (inrₗ b) => some (inr b)
+  invFun
+    | none => inrₗ (inlₗ 0)
+    | some (inl a) => inlₗ a
+    | some (inr b) => inrₗ (inrₗ b)
+  left_inv := by rintro (a | i | b) <;> first | rfl | rw [Subsingleton.elim i 0]; rfl
+  right_inv := by rintro (_ | a | b) <;> rfl
 
-variable [LinearOrder α] [LinearOrder β]
+theorem comap_equiv_eq_comap_iff {γ δ : Type*} {g : DependencyGraph L γ} {G : DependencyGraph L V}
+    (e : δ ≃ γ) {f : δ → V} : g.comap e = G.comap f ↔ g = G.comap (f ∘ e.symm) := by
+  constructor <;> intro h
+  · rw [← comap_comap, ← h, comap_comap, e.self_comp_symm, comap_id]
+  · rw [h, comap_comap, Function.comp_assoc, e.symm_comp_self, comp_id]
 
-private theorem ordConnected_range_inl : (range (toLex ∘ inl : α → α ⊕ₗ β)).OrdConnected := by
-  refine ⟨?_⟩
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ (z | z) hz
-  exacts [⟨z, rfl⟩, (Lex.not_inr_le_inl hz.2).elim]
-
-private theorem ordConnected_range_inr : (range (toLex ∘ inr : β → α ⊕ₗ β)).OrdConnected := by
-  refine ⟨?_⟩
-  rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ (z | z) hz
-  exacts [(Lex.not_inr_le_inl hz.1).elim, ⟨z, rfl⟩]
-
-end
-
-section Glue
+section Wedge
 
 variable {g : DependencyGraph L (Option α)} {h : DependencyGraph L (Option β)}
 
-theorem reachable_glue_left (hg : g.unlabelled.IsArborescence none) {x y : Option α}
-    (hxy : g.unlabelled.Reachable x y) :
-    (g.glue h).unlabelled.Reachable (x.elim (inrₗ (inlₗ 0)) inlₗ) (y.elim (inrₗ (inlₗ 0)) inlₗ) :=
-  ReflTransGen.lift (p := (g.glue h).unlabelled.Adj) (fun x ↦ x.elim (inrₗ (inlₗ 0)) inlₗ)
-    (fun a b hab ↦ by
-    rcases b with _ | b
-    · exact (hg.not_adj_root _ hab).elim
-    · cases a <;> exact hab) _ _ hxy
-
-theorem reachable_glue_right (hh : h.unlabelled.IsArborescence none) {x y : Option β}
-    (hxy : h.unlabelled.Reachable x y) :
-    (g.glue h).unlabelled.Reachable (x.elim (inrₗ (inlₗ 0)) fun b ↦ inrₗ (inrₗ b))
-      (y.elim (inrₗ (inlₗ 0)) fun b ↦ inrₗ (inrₗ b)) :=
-  ReflTransGen.lift (p := (g.glue h).unlabelled.Adj)
-    (fun x ↦ x.elim (inrₗ (inlₗ 0)) fun b ↦ inrₗ (inrₗ b)) (fun a b hab ↦ by
-    rcases b with _ | b
-    · exact (hh.not_adj_root _ hab).elim
-    · cases a <;> exact hab) _ _ hxy
-
-theorem glue_adj_inl {v : α ⊕ₗ Fin 1 ⊕ₗ β} {w : α} (hv : (g.glue h).unlabelled.Adj v (inlₗ w)) :
-    ∃ x : Option α, x.elim (inrₗ (inlₗ 0)) inlₗ = v ∧ g.unlabelled.Adj x (some w) :=
-  match v, hv with
-  | inlₗ v, hv => ⟨some v, rfl, hv⟩
-  | inrₗ (inlₗ 0), hv => ⟨none, rfl, hv⟩
-
-theorem glue_adj_inr {v : α ⊕ₗ Fin 1 ⊕ₗ β} {w : β}
-    (hv : (g.glue h).unlabelled.Adj v (inrₗ (inrₗ w))) :
-    ∃ x : Option β, x.elim (inrₗ (inlₗ 0)) (fun b ↦ inrₗ (inrₗ b)) = v ∧
-      h.unlabelled.Adj x (some w) :=
-  match v, hv with
-  | inrₗ (inrₗ v), hv => ⟨some v, rfl, hv⟩
-  | inrₗ (inlₗ 0), hv => ⟨none, rfl, hv⟩
-
-theorem not_glue_adj_root {v : α ⊕ₗ Fin 1 ⊕ₗ β} {i : Fin 1} :
-    ¬ (g.glue h).unlabelled.Adj v (inrₗ (inlₗ i)) := by
-  rcases v with v | v | v <;> exact fun h ↦ nomatch h
-
-theorem isArborescence_glue (hg : g.unlabelled.IsArborescence none)
-    (hh : h.unlabelled.IsArborescence none) :
-    (g.glue h).unlabelled.IsArborescence (inrₗ (inlₗ 0)) := by
-  refine Digraph.isArborescence_iff_leftUnique_adj.2 ⟨fun u v w hu hv ↦ ?_,
-    fun v ↦ not_glue_adj_root, fun v ↦ ?_⟩
-  · rcases w with w | w | w
-    · obtain ⟨x, rfl, hx⟩ := glue_adj_inl hu
-      obtain ⟨y, rfl, hy⟩ := glue_adj_inl hv
+theorem isArborescence_wedge (hg : g.unlabelled.IsArborescence none)
+    (hh : h.unlabelled.IsArborescence none) : (g.wedge h).unlabelled.IsArborescence none := by
+  have hl {v w} (H : (g.wedge h).unlabelled.Adj v (some (inl w))) :
+      ∃ x, x.map inl = v ∧ g.unlabelled.Adj x (some w) :=
+    match v, H with | none, H => ⟨none, rfl, H⟩ | some (inl a), H => ⟨some a, rfl, H⟩
+  have hr {v w} (H : (g.wedge h).unlabelled.Adj v (some (inr w))) :
+      ∃ x, x.map inr = v ∧ h.unlabelled.Adj x (some w) :=
+    match v, H with | none, H => ⟨none, rfl, H⟩ | some (inr a), H => ⟨some a, rfl, H⟩
+  have h0 v : ¬ (g.wedge h).unlabelled.Adj v none := by
+    rcases v with _ | v | v <;> exact fun H ↦ nomatch H
+  refine Digraph.isArborescence_iff_leftUnique_adj.2 ⟨fun u v w hu hv ↦ ?_, h0, ?_⟩
+  · rcases w with _ | w | w
+    · exact (h0 _ hu).elim
+    · obtain ⟨⟨x, rfl, hx⟩, y, rfl, hy⟩ := And.intro (hl hu) (hl hv)
       rw [hg.leftUnique_adj hx hy]
-    · exact (not_glue_adj_root hv).elim
-    · obtain ⟨x, rfl, hx⟩ := glue_adj_inr hu
-      obtain ⟨y, rfl, hy⟩ := glue_adj_inr hv
+    · obtain ⟨⟨x, rfl, hx⟩, y, rfl, hy⟩ := And.intro (hr hu) (hr hv)
       rw [hh.leftUnique_adj hx hy]
-  · rcases v with v | v | v
-    · exact reachable_glue_left hg (hg.reachable (some v))
-    · rw [Subsingleton.elim v 0]; exact .refl
-    · exact reachable_glue_right hh (hh.reachable (some v))
+  · rintro (_ | v | v)
+    · exact .refl
+    · exact ReflTransGen.lift (p := (g.wedge h).unlabelled.Adj) (Option.map inl)
+        (by rintro (_ | a) (_ | b) H <;> first | exact H | exact (hg.not_adj_root _ H).elim) _ _
+        (hg.reachable (some v))
+    · exact ReflTransGen.lift (p := (g.wedge h).unlabelled.Adj) (Option.map inr)
+        (by rintro (_ | a) (_ | b) H <;> first | exact H | exact (hh.not_adj_root _ H).elim) _ _
+        (hh.reachable (some v))
 
-theorem isProjective_glue [LinearOrder α] [LinearOrder β] (hg : g.unlabelled.IsArborescence none)
-    (hh : h.unlabelled.IsArborescence none) (hg' : (g.comap some).unlabelled.IsProjective)
-    (hh' : (h.comap some).unlabelled.IsProjective) : (g.glue h).unlabelled.IsProjective := by
+/-- A graph is a wedge when its two halves are and no arc runs between them. -/
+theorem wedge_eq_comap_iff {G : DependencyGraph L V} {f : Option (α ⊕ β) → V}
+    (hg : g.unlabelled.IsArborescence none) (hh : h.unlabelled.IsArborescence none)
+    (hf : ∀ x, ¬ G.unlabelled.Adj (f x) (f none)) :
+    g.wedge h = G.comap f ↔
+      g = G.comap (fun x ↦ x.elim (f none) fun a ↦ f (some (inl a))) ∧
+      h = G.comap (fun x ↦ x.elim (f none) fun b ↦ f (some (inr b))) ∧
+      ∀ a b, ¬ G.unlabelled.Adj (f (some (inl a))) (f (some (inr b))) ∧
+        ¬ G.unlabelled.Adj (f (some (inr b))) (f (some (inl a))) := by
+  have hg0 x := label_eq_none_iff.2 (hg.not_adj_root x)
+  have hh0 x := label_eq_none_iff.2 (hh.not_adj_root x)
+  simp only [← label_eq_none_iff, Option.forall, Sum.forall] at hf hg0 hh0 ⊢
+  simp only [DependencyGraph.ext_iff, funext_iff, Option.forall, Sum.forall, label_comap, wedge,
+    Option.elim, hf, hg0, hh0, forall_and, eq_comm (a := none)]
+  tauto
+
+theorem isProjective_wedge [LinearOrder α] [LinearOrder β]
+    (hg : (g.comap some).unlabelled.IsProjective) (hh : (h.comap some).unlabelled.IsProjective) :
+    ((g.wedge h).comap (some ∘ ofLex : α ⊕ₗ β → _)).unlabelled.IsProjective := by
+  set G := ((g.wedge h).comap (some ∘ ofLex : α ⊕ₗ β → _)).unlabelled
+  refine (Digraph.isProjective_iff_forall_adj _).2 fun v w hvw z hz ↦ ?_
+  rcases v with v | v <;> rcases w with w | w <;> try cases hvw
+  · exact Digraph.IsProjective.reachable_of_comap G (fun a ↦ inlₗ a) hg Lex.inl_strictMono
+      Lex.ordConnected_range_inl hvw hz
+  · exact Digraph.IsProjective.reachable_of_comap G (fun b ↦ inrₗ b) hh Lex.inr_strictMono
+      Lex.ordConnected_range_inr hvw hz
+
+theorem isProjective_wedge_middle [LinearOrder α] [LinearOrder β]
+    (hg : g.unlabelled.IsArborescence none) (hh : h.unlabelled.IsArborescence none)
+    (hg' : (g.comap some).unlabelled.IsProjective) (hh' : (h.comap some).unlabelled.IsProjective) :
+    ((g.wedge h).comap middle).unlabelled.IsProjective := by
+  set G := ((g.wedge h).comap middle).unlabelled
   refine (Digraph.isProjective_iff_forall_adj _).2 fun v w hvw z hz ↦ ?_
   rcases v with v | v | v
-  · rcases w with w | w | w
-    · exact Digraph.IsProjective.reachable_of_comap (g.glue h).unlabelled (toLex ∘ inl) hg'
-        Lex.inl_strictMono ordConnected_range_inl hvw hz
-    all_goals cases hvw
+  · rcases w with w | w | w <;> try cases hvw
+    exact Digraph.IsProjective.reachable_of_comap G (fun a ↦ inlₗ a) hg' Lex.inl_strictMono
+      Lex.ordConnected_range_inl hvw hz
   · rw [Subsingleton.elim v 0]
-    exact (isArborescence_glue hg hh).reachable z
-  · rcases w with w | w | w
-    iterate 2 cases hvw
-    refine Digraph.IsProjective.reachable_of_comap (g.glue h).unlabelled
-      ((toLex ∘ inr) ∘ (toLex ∘ inr)) hh' (Lex.inr_strictMono.comp Lex.inr_strictMono) ⟨?_⟩ hvw hz
+    exact ((isArborescence_wedge hg hh).comap middle).reachable z
+  · rcases w with w | w | w <;> try cases hvw
+    refine Digraph.IsProjective.reachable_of_comap G (fun b ↦ inrₗ (inrₗ b)) hh'
+      (Lex.inr_strictMono.comp Lex.inr_strictMono) ⟨?_⟩ hvw hz
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ (z | z | z) hz
     exacts [(Lex.not_inr_le_inl hz.1).elim,
       (Lex.not_inr_le_inl (Lex.inr_le_inr_iff.1 hz.1)).elim, ⟨z, rfl⟩]
 
-end Glue
+end Wedge
 
-section Cons
+section Plant
 
-variable {rel : L} {r : α} {g : DependencyGraph L α} {h : DependencyGraph L (Option β)}
+variable [DecidableEq α] {rel : L} {r : α} {g : DependencyGraph L α}
 
-theorem isProjective_cons [LinearOrder α] [LinearOrder β]
-    (hg' : g.unlabelled.IsProjective) (hh' : (h.comap some).unlabelled.IsProjective) :
-    ((cons rel r g h).comap some).unlabelled.IsProjective := by
-  refine (Digraph.isProjective_iff_forall_adj _).2 fun v w hvw z hz ↦ ?_
-  rcases v with v | v <;> rcases w with w | w
-  · exact Digraph.IsProjective.reachable_of_comap ((cons rel r g h).comap some).unlabelled
-      (toLex ∘ inl) hg' Lex.inl_strictMono ordConnected_range_inl hvw hz
-  · cases hvw
-  · cases hvw
-  · exact Digraph.IsProjective.reachable_of_comap ((cons rel r g h).comap some).unlabelled
-      (toLex ∘ inr) hh' Lex.inr_strictMono ordConnected_range_inr hvw hz
-
-variable [DecidableEq α]
-
-theorem reachable_cons_left {x y : α} (hxy : g.unlabelled.Reachable x y) :
-    (cons rel r g h).unlabelled.Reachable (some (inlₗ x)) (some (inlₗ y)) :=
-  ReflTransGen.lift (p := (cons rel r g h).unlabelled.Adj) (fun x ↦ some (inlₗ x))
-    (fun _ _ hab ↦ hab) _ _ hxy
-
-theorem reachable_cons_right (hh : h.unlabelled.IsArborescence none) {x y : Option β}
-    (hxy : h.unlabelled.Reachable x y) :
-    (cons rel r g h).unlabelled.Reachable (x.map inrₗ) (y.map inrₗ) :=
-  ReflTransGen.lift (p := (cons rel r g h).unlabelled.Adj) (Option.map inrₗ) (fun a b hab ↦ by
-    rcases b with _ | b
-    · exact (hh.not_adj_root _ hab).elim
-    · cases a <;> exact hab) _ _ hxy
-
-theorem cons_adj_none_inl {a : α} :
-    (cons rel r g h).unlabelled.Adj none (some (inlₗ a)) ↔ a = r := by
-  change (if a = r then some rel else none).isSome ↔ _
+theorem plant_adj_none {b : α} : (plant rel r g).unlabelled.Adj none (some b) ↔ b = r := by
+  change (if b = r then some rel else none).isSome ↔ _
   split_ifs <;> simp [*]
 
-theorem cons_adj_inr {v : Option (α ⊕ₗ β)} {w : β}
-    (hv : (cons rel r g h).unlabelled.Adj v (some (inrₗ w))) :
-    ∃ x : Option β, x.map inrₗ = v ∧ h.unlabelled.Adj x (some w) :=
-  match v, hv with
-  | some (inrₗ v), hv => ⟨some v, rfl, hv⟩
-  | none, hv => ⟨none, rfl, hv⟩
-
-theorem isArborescence_cons (hg : g.unlabelled.IsArborescence r)
-    (hh : h.unlabelled.IsArborescence none) :
-    (cons rel r g h).unlabelled.IsArborescence none := by
-  refine Digraph.isArborescence_iff_leftUnique_adj.2 ⟨fun u v w hu hv ↦ ?_, fun v hv ↦ ?_,
-    fun v ↦ ?_⟩
-  · rcases w with _ | w | w
-    · rcases v with _ | v | v <;> cases hv
-    · rcases u with _ | u | u <;> rcases v with _ | v | v <;> first
-        | rfl
-        | cases hu
-        | cases hv
-        | exact (hg.not_adj_root _ (cons_adj_none_inl.1 hu ▸ hv)).elim
-        | exact (hg.not_adj_root _ (cons_adj_none_inl.1 hv ▸ hu)).elim
-        | exact congrArg (fun i ↦ some (inlₗ i)) (hg.leftUnique_adj hu hv)
-    · obtain ⟨x, rfl, hx⟩ := cons_adj_inr hu
-      obtain ⟨y, rfl, hy⟩ := cons_adj_inr hv
-      rw [hh.leftUnique_adj hx hy]
-  · rcases v with _ | v | v <;> cases hv
-  · rcases v with _ | v | v
+theorem isArborescence_plant (hg : g.unlabelled.IsArborescence r) :
+    (plant rel r g).unlabelled.IsArborescence none := by
+  refine Digraph.isArborescence_iff_leftUnique_adj.2 ⟨fun u v w hu hv ↦ ?_, fun v H ↦ ?_, ?_⟩
+  · cases w with
+    | none => cases u <;> cases hu
+    | some w =>
+      cases u <;> cases v
+      · rfl
+      · exact (hg.not_adj_root _ (plant_adj_none.1 hu ▸ hv)).elim
+      · exact (hg.not_adj_root _ (plant_adj_none.1 hv ▸ hu)).elim
+      · exact congrArg some (hg.leftUnique_adj hu hv)
+  · cases v <;> cases H
+  · rintro (_ | v)
     · exact .refl
-    · exact .head (cons_adj_none_inl.2 rfl) (reachable_cons_left (hg.reachable v))
-    · exact reachable_cons_right hh (hh.reachable (some v))
+    · exact .head (plant_adj_none.2 rfl)
+        (ReflTransGen.lift (p := (plant rel r g).unlabelled.Adj) some (fun _ _ H ↦ H) _ _
+          (hg.reachable v))
 
-end Cons
+theorem plant_eq_comap_iff {G : DependencyGraph L V} {h : V} {f : α → V}
+    (hh : ¬ G.unlabelled.Adj h h) (hf : ∀ a, ¬ G.unlabelled.Adj (f a) h) :
+    plant rel r g = G.comap (fun x ↦ x.elim h f) ↔
+      G.label h (f r) = some rel ∧ (∀ a, G.unlabelled.Adj h (f a) → a = r) ∧ g = G.comap f := by
+  simp only [← label_eq_none_iff] at hh hf
+  simp only [DependencyGraph.ext_iff, funext_iff, Option.forall, label_comap, plant, Option.elim,
+    hh, hf, unlabelled_adj, Option.isSome_iff_ne_none]
+  constructor
+  · rintro ⟨⟨-, H⟩, H'⟩
+    exact ⟨by simpa using (H r).symm, fun a ↦ by grind [H a], fun x ↦ (H' x).2⟩
+  · rintro ⟨hr, hu, H⟩
+    exact ⟨⟨trivial, fun a ↦ by grind [hu a]⟩, fun x ↦ ⟨trivial, H x⟩⟩
+
+end Plant
 
 end DependencyGraph
 
@@ -287,11 +258,11 @@ mutual
 
 /-- The positions of a stemma: those of its left dependents, its head, those of its right
 dependents. -/
-def Pos : Stemma L W → Type
+@[reducible] def Pos : Stemma L W → Type
   | node _ l r => PosDeps l ⊕ₗ Fin 1 ⊕ₗ PosDeps r
 
 /-- The positions of a list of dependents, those of each in turn. -/
-def PosDeps : List (L × Stemma L W) → Type
+@[reducible] def PosDeps : List (L × Stemma L W) → Type
   | [] => Fin 0
   | (_, d) :: ds => Pos d ⊕ₗ PosDeps ds
 
@@ -341,12 +312,13 @@ mutual
 /-- The dependency graph on the positions of a stemma: an arc from each word's head to the word,
 labelled with its relation. -/
 def toGraph : (s : Stemma L W) → DependencyGraph L s.Pos
-  | node _ l r => (toGraphDeps l).glue (toGraphDeps r)
+  | node _ l r => ((toGraphDeps l).wedge (toGraphDeps r)).comap middle
 
 /-- The dependency graph of a list of dependents, `none` being the word they depend on. -/
 def toGraphDeps : (ds : List (L × Stemma L W)) → DependencyGraph L (Option (PosDeps ds))
   | [] => ⟨fun _ _ ↦ none⟩
-  | (rel, d) :: ds => .cons rel d.root d.toGraph (toGraphDeps ds)
+  | (rel, d) :: ds =>
+    ((d.toGraph.plant rel d.root).wedge (toGraphDeps ds)).comap (Equiv.optionCongr ofLex)
 
 end
 
@@ -367,15 +339,14 @@ mutual
 
 /-- The numbering of the positions of a stemma from left to right. -/
 def orderIsoFin : (s : Stemma L W) → s.Pos ≃o Fin s.size
-  | node _ l r => by
-    with_unfolding_all exact
+  | node _ l r =>
       (OrderIso.sumLexCongr (orderIsoFinDeps l) ((OrderIso.sumLexCongr
       (.refl _) (orderIsoFinDeps r)).trans (Fin.sumLexOrderIso _ _))).trans (Fin.sumLexOrderIso _ _)
 
 /-- The numbering of the positions of a list of dependents from left to right. -/
 def orderIsoFinDeps : (ds : List (L × Stemma L W)) → PosDeps ds ≃o Fin (sizeDeps ds)
-  | [] => by with_unfolding_all exact OrderIso.refl (Fin 0)
-  | (_, d) :: ds => by with_unfolding_all exact
+  | [] => .refl (Fin 0)
+  | (_, d) :: ds =>
       (OrderIso.sumLexCongr (orderIsoFin d) (orderIsoFinDeps ds)).trans (Fin.sumLexOrderIso _ _)
 
 end
@@ -391,15 +362,15 @@ mutual
 
 /-- The graph of a stemma is a tree rooted at the position of the stemma's head. -/
 theorem isArborescence_toGraph : ∀ s : Stemma L W, s.toGraph.unlabelled.IsArborescence s.root
-  | node _ l r => isArborescence_glue (isArborescence_toGraphDeps l)
-      (isArborescence_toGraphDeps r)
+  | node _ l r => (isArborescence_wedge (isArborescence_toGraphDeps l)
+      (isArborescence_toGraphDeps r)).comap middle
 
 theorem isArborescence_toGraphDeps :
     ∀ ds : List (L × Stemma L W), (toGraphDeps ds).unlabelled.IsArborescence none
   | [] => Digraph.isArborescence_iff_leftUnique_adj.2 ⟨fun _ _ _ h ↦ (nomatch h),
       fun _ h ↦ (nomatch h), fun | none => ReflTransGen.refl | some v => Fin.elim0 v⟩
-  | (_, d) :: ds => isArborescence_cons (isArborescence_toGraph d)
-      (isArborescence_toGraphDeps ds)
+  | (_, d) :: ds => (isArborescence_wedge (isArborescence_plant (isArborescence_toGraph d))
+      (isArborescence_toGraphDeps ds)).comap (Equiv.optionCongr ofLex)
 
 end
 
@@ -407,13 +378,13 @@ mutual
 
 /-- The graph of a stemma is projective. -/
 theorem isProjective_toGraph : ∀ s : Stemma L W, s.toGraph.unlabelled.IsProjective
-  | node _ l r => isProjective_glue (isArborescence_toGraphDeps l)
+  | node _ l r => isProjective_wedge_middle (isArborescence_toGraphDeps l)
       (isArborescence_toGraphDeps r) (isProjective_toGraphDeps l) (isProjective_toGraphDeps r)
 
 theorem isProjective_toGraphDeps :
     ∀ ds : List (L × Stemma L W), ((toGraphDeps ds).comap some).unlabelled.IsProjective
   | [] => fun v ↦ v.elim0
-  | (_, d) :: ds => isProjective_cons (isProjective_toGraph d) (isProjective_toGraphDeps ds)
+  | (_, d) :: ds => isProjective_wedge (isProjective_toGraph d) (isProjective_toGraphDeps ds)
 
 end
 
@@ -513,18 +484,32 @@ section Existence
 variable {V : Type*} {g : DependencyGraph L V} {u : V → W} {a h : V} {S : Set V}
   {rel : L} {w : W} {s : Stemma L W} {l r ds : List (L × Stemma L W)}
 
-private theorem toGraphDeps_eq {f : PosDeps ds → V} (hB : g.unlabelled.IsBranching)
-    (hf : ∀ p, g.unlabelled.Reachable h (f p))
-    (H : ∀ x y, (toGraphDeps ds).label x (some y) = g.label (x.elim h f) (f y)) :
-    toGraphDeps ds = g.comap fun x ↦ x.elim h f := by
-  ext1
-  funext x y
-  rcases y with _ | y
-  · rw [label_eq_none_iff.2 ((isArborescence_toGraphDeps ds).not_adj_root x), eq_comm, label_comap,
-      label_eq_none_iff]
-    rcases x with _ | x
-    exacts [hB.not_adj_self, fun h' ↦ hB.not_reachable_of_adj h' (hf x)]
-  · exact H x y
+private theorem toGraph_node_eq_comap_iff {f : (node w l r).Pos → V}
+    (hf : ∀ p, ¬ g.unlabelled.Adj (f p) (f (inrₗ (inlₗ 0)))) :
+    (node w l r).toGraph = g.comap f ↔
+      toGraphDeps l = g.comap (fun x ↦ x.elim (f (inrₗ (inlₗ 0))) fun p ↦ f (inlₗ p)) ∧
+      toGraphDeps r = g.comap (fun x ↦ x.elim (f (inrₗ (inlₗ 0))) fun p ↦ f (inrₗ (inrₗ p))) ∧
+      ∀ p q, ¬ g.unlabelled.Adj (f (inlₗ p)) (f (inrₗ (inrₗ q))) ∧
+        ¬ g.unlabelled.Adj (f (inrₗ (inrₗ q))) (f (inlₗ p)) := by
+  refine (comap_equiv_eq_comap_iff middle).trans ((wedge_eq_comap_iff
+    (isArborescence_toGraphDeps l) (isArborescence_toGraphDeps r)
+    fun x ↦ hf (middle.symm x)).trans .rfl)
+
+private theorem toGraphDeps_cons_eq_comap_iff {f : PosDeps ((rel, s) :: ds) → V}
+    (hh : ¬ g.unlabelled.Adj h h) (hf : ∀ p, ¬ g.unlabelled.Adj (f p) h) :
+    toGraphDeps ((rel, s) :: ds) = g.comap (fun x ↦ x.elim h f) ↔
+      (g.label h (f (inlₗ s.root)) = some rel ∧
+        (∀ p, g.unlabelled.Adj h (f (inlₗ p)) → p = s.root) ∧
+        s.toGraph = g.comap fun p ↦ f (inlₗ p)) ∧
+      toGraphDeps ds = g.comap (fun x ↦ x.elim h fun p ↦ f (inrₗ p)) ∧
+      ∀ p q, ¬ g.unlabelled.Adj (f (inlₗ p)) (f (inrₗ q)) ∧
+        ¬ g.unlabelled.Adj (f (inrₗ q)) (f (inlₗ p)) := by
+  rw [← plant_eq_comap_iff hh fun p ↦ hf (inlₗ p)]
+  refine (comap_equiv_eq_comap_iff (Equiv.optionCongr ofLex)).trans ((wedge_eq_comap_iff
+    (isArborescence_plant (isArborescence_toGraph s)) (isArborescence_toGraphDeps ds)
+    ?_).trans .rfl)
+  rintro (_ | p)
+  exacts [hh, hf _]
 
 private theorem reachable_map {f : s.Pos → V} (hg : s.toGraph = g.comap f) (p : s.Pos) :
     g.unlabelled.Reachable (f s.root) (f p) :=
@@ -550,78 +535,44 @@ private theorem fits_node (hB : g.unlabelled.IsBranching) (hP : g.unlabelled.IsP
   constructor
   · rintro ⟨f, hf, hr, hg, hw⟩
     have hmem p : g.unlabelled.Reachable a (f p) := hr.subset (mem_range_self p)
-    have hlab p q : (node w l r).toGraph.label p q = g.label (f p) (f q) := by rw [hg]; rfl
     obtain rfl : f (inrₗ (inlₗ 0)) = a := by
       obtain ⟨p, hp⟩ := hr.superset (.refl : g.unlabelled.Reachable a a)
       exact hB.reachable_antisymm (hp ▸ reachable_map hg p) (hmem _)
-    refine ⟨(congrFun hw _).symm, ⟨fun p ↦ f (inlₗ p), hf.comp Lex.inl_strictMono, ?_,
-      toGraphDeps_eq hB (fun p ↦ hmem _) ?_, funext fun p ↦ congrFun hw (inlₗ p)⟩,
-      ⟨fun p ↦ f (inrₗ (inrₗ p)), hf.comp (Lex.inr_strictMono.comp Lex.inr_strictMono), ?_,
-      toGraphDeps_eq hB (fun p ↦ hmem _) ?_, funext fun p ↦ congrFun hw (inrₗ (inrₗ p))⟩⟩
-    · rw [← hr]
+    obtain ⟨hgl, hgr, -⟩ :=
+      (toGraph_node_eq_comap_iff fun p h ↦ hB.not_reachable_of_adj h (hmem p)).1 hg
+    obtain ⟨hfl, hf', hlt⟩ := Lex.strictMono_iff.1 hf
+    obtain ⟨-, hfr, hgt⟩ := Lex.strictMono_iff.1 hf'
+    have hlt p := hlt p (inlₗ 0)
+    have hgt p := hgt 0 p
+    refine ⟨(congrFun hw _).symm, ⟨_, hfl, ?_, hgl, funext fun p ↦ congrFun hw (inlₗ p)⟩,
+      ⟨_, hfr, ?_, hgr, funext fun p ↦ congrFun hw (inrₗ (inrₗ p))⟩⟩ <;>
+    · rw [← hr, Lex.range_eq, Lex.range_eq, range_unique (ι := Fin 1), Fin.default_eq_zero]
       ext x
-      constructor
-      · rintro ⟨p, rfl⟩
-        exact ⟨mem_range_self _, hf (Lex.inl_lt_inr _ _)⟩
-      · rintro ⟨⟨p | p | p, rfl⟩, hp⟩
-        exacts [⟨p, rfl⟩, (hp.ne (by rw [Subsingleton.elim p 0]; rfl)).elim,
-          (Lex.not_inr_lt_inl (Lex.inr_lt_inr_iff.1 (hf.lt_iff_lt.1 hp))).elim]
-    · rintro (_ | x) y
-      exacts [hlab (inrₗ (inlₗ 0)) (inlₗ y), hlab (inlₗ x) (inlₗ y)]
-    · rw [← hr]
-      ext x
-      constructor
-      · rintro ⟨p, rfl⟩
-        exact ⟨mem_range_self _, hf (Lex.inr_strictMono (Lex.inl_lt_inr _ _))⟩
-      · rintro ⟨⟨p | p | p, rfl⟩, hp⟩
-        exacts [(Lex.not_inr_lt_inl (hf.lt_iff_lt.1 hp)).elim,
-          (hp.ne (by rw [Subsingleton.elim p 0]; rfl)).elim, ⟨p, rfl⟩]
-    · rintro (_ | x) y
-      exacts [hlab (inrₗ (inlₗ 0)) (inrₗ (inrₗ y)), hlab (inrₗ (inrₗ x)) (inrₗ (inrₗ y))]
+      grind
   · rintro ⟨rfl, ⟨fl, hfl, hrl, hgl, hwl⟩, ⟨fr, hfr, hrr, hgr, hwr⟩⟩
     have hl p := hrl.subset (mem_range_self p)
     have hr p := hrr.subset (mem_range_self p)
-    have cross {x y} (hx : g.unlabelled.Reachable a x) (hne : x ≠ a) (h : a ∈ uIcc x y) :
-        none = g.label x y :=
-      (label_eq_none_iff.2 fun hxy ↦ notMem_uIcc_of_adj hB hP hx hne hxy h).symm
-    have up {x} (hx : g.unlabelled.Reachable a x) : none = g.label x a :=
-      (label_eq_none_iff.2 fun hxa ↦ hB.not_reachable_of_adj hxa hx).symm
-    refine ⟨fun | inlₗ p => fl p | inrₗ (inlₗ _) => a | inrₗ (inrₗ p) => fr p, ?_, ?_, ?_, ?_⟩
-    · rintro (x | x | x) (y | y | y) hxy
-      · exact hfl (Lex.inl_lt_inl_iff.1 hxy)
-      · exact (hl x).2
-      · exact (hl x).2.trans (hr y).2
-      · exact (Lex.not_inr_lt_inl hxy).elim
-      · exact (hxy.ne (by rw [Subsingleton.elim x y])).elim
-      · exact (hr y).2
-      · exact (Lex.not_inr_lt_inl hxy).elim
-      · exact (Lex.not_inr_lt_inl (Lex.inr_lt_inr_iff.1 hxy)).elim
-      · exact hfr (Lex.inr_lt_inr_iff.1 (Lex.inr_lt_inr_iff.1 hxy))
-    · ext x
-      constructor
-      · rintro ⟨p | p | p, rfl⟩
-        exacts [(hl p).1, .refl, (hr p).1]
-      · intro hx
-        rcases lt_trichotomy x a with h | rfl | h
-        · obtain ⟨p, rfl⟩ := hrl.superset ⟨hx, h⟩
-          exact ⟨inlₗ p, rfl⟩
-        · exact ⟨inrₗ (inlₗ 0), rfl⟩
-        · obtain ⟨p, rfl⟩ := hrr.superset ⟨hx, h⟩
-          exact ⟨inrₗ (inrₗ p), rfl⟩
-    · have hl' x y := congrFun₂ (congrArg label hgl) x (some y)
-      have hr' x y := congrFun₂ (congrArg label hgr) x (some y)
-      ext1
-      funext x y
-      rcases x with x | x | x <;> rcases y with y | y | y
-      · exact hl' (some x) y
-      · exact up (hl x).1
-      · exact cross (hl x).1 (hl x).2.ne (mem_uIcc_of_le (hl x).2.le (hr y).2.le)
-      · exact hl' none y
-      · exact up .refl
-      · exact hr' none y
-      · exact cross (hr x).1 (hr x).2.ne' (mem_uIcc_of_ge (hl y).2.le (hr x).2.le)
-      · exact up (hr x).1
-      · exact hr' (some x) y
+    let f : (node (u a) l r).Pos → V := fun
+      | inlₗ p => fl p
+      | inrₗ (inlₗ _) => a
+      | inrₗ (inrₗ p) => fr p
+    have hran : range f = g.unlabelled.reachSet a := by
+      rw [Lex.range_eq, Lex.range_eq, range_unique (ι := Fin 1)]
+      change range fl ∪ ({a} ∪ range fr) = _
+      rw [hrl, hrr]
+      ext x
+      have : g.unlabelled.Reachable a a := .refl
+      grind [Digraph.mem_reachSet]
+    have hmem p : g.unlabelled.Reachable a (f p) := hran.subset (mem_range_self p)
+    refine ⟨f, Lex.strictMono_iff.2 ⟨hfl, Lex.strictMono_iff.2 ⟨Subsingleton.strictMono _, hfr,
+      fun _ p ↦ (hr p).2⟩, ?_⟩, hran, (toGraph_node_eq_comap_iff fun p h ↦
+        hB.not_reachable_of_adj h (hmem p)).2 ⟨hgl, hgr, fun p q ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩, ?_⟩
+    · rintro p (q | q)
+      exacts [(hl p).2, (hl p).2.trans (hr q).2]
+    · exact notMem_uIcc_of_adj hB hP (hl p).1 (hl p).2.ne h
+        (mem_uIcc_of_le (hl p).2.le (hr q).2.le)
+    · exact notMem_uIcc_of_adj hB hP (hr q).1 (hr q).2.ne' h
+        (mem_uIcc_of_ge (hl p).2.le (hr q).2.le)
     · funext x
       rcases x with x | x | x
       exacts [congrFun hwl x, rfl, congrFun hwr x]
@@ -631,98 +582,60 @@ private theorem fits_cons (hB : g.unlabelled.IsBranching) (hP : g.unlabelled.IsP
     (hmin : ∀ c ∈ S, g.unlabelled.Adj h c → a ≤ c) :
     FitsDeps g u ((rel, s) :: ds) h S ↔ g.label h a = some rel ∧
       Fits g u s (g.unlabelled.reachSet a) ∧ FitsDeps g u ds h (S \ g.unlabelled.reachSet a) := by
+  have hiff {f : PosDeps ((rel, s) :: ds) → V} (hf : ∀ p, f p ∈ S) :=
+    toGraphDeps_cons_eq_comap_iff (g := g) hB.not_adj_self
+      fun p h' ↦ hB.not_reachable_of_adj h' (hS.reachable (hf p))
   constructor
   · rintro ⟨f, hf, rfl, hg, hw⟩
-    have hmem p : g.unlabelled.Reachable h (f p) := hS.reachable (mem_range_self p)
-    have hlab p q : (toGraphDeps ((rel, s) :: ds)).label p q =
-        g.label (p.elim h f) (q.elim h f) := by rw [hg]; rfl
-    have hroot : g.label h (f (inlₗ s.root)) = some rel :=
-      (hlab none (some (inlₗ s.root))).symm.trans (ite_eq_left rfl)
+    obtain ⟨⟨hrel, hu, hgs⟩, hgd, hno⟩ := (hiff mem_range_self).1 hg
+    obtain ⟨hfs, hfd, hlt⟩ := Lex.strictMono_iff.1 hf
     obtain rfl : f (inlₗ s.root) = a := by
       obtain ⟨q | q, rfl⟩ := ha
-      · have : (toGraphDeps ((rel, s) :: ds)).unlabelled.Adj none (some (inlₗ q)) := by
-          rw [hg]; exact hha
-        exact congrArg (fun q ↦ f (inlₗ q)) (cons_adj_none_inl.1 this).symm
-      · exact ((hf (Lex.inl_lt_inr s.root q)).not_ge
-          (hmin _ (mem_range_self _) (by simp [hroot]))).elim
-    have hsg : s.toGraph = g.comap fun p ↦ f (inlₗ p) := by
-      ext1
-      funext x y
-      exact hlab (some (inlₗ x)) (some (inlₗ y))
+      · exact congrArg (fun q ↦ f (inlₗ q)) (hu q hha).symm
+      · exact ((hlt s.root q).not_ge (hmin _ (mem_range_self _) (by simp [hrel]))).elim
     have hyield : range (fun p ↦ f (inlₗ p)) = g.unlabelled.reachSet (f (inlₗ s.root)) := by
-      ext x
-      constructor
-      · rintro ⟨p, rfl⟩
-        exact reachable_map hsg p
-      · intro hx
-        induction hx with
-        | refl => exact ⟨_, rfl⟩
-        | @tail b c _ hbc ih =>
-          obtain ⟨p, rfl⟩ := ih
-          obtain ⟨q | q, rfl⟩ :=
-            (hS.mem_iff hbc fun e ↦ hS.notMem (e ▸ mem_range_self _)).1 (mem_range_self _)
-          · exact ⟨q, rfl⟩
-          · have := hlab (some (inlₗ p)) (some (inrₗ q))
-            exact (label_eq_none_iff.1 this.symm hbc).elim
-    refine ⟨hroot,
-      ⟨_, hf.comp Lex.inl_strictMono, hyield, hsg, funext fun p ↦ congrFun hw (inlₗ p)⟩,
-      ⟨fun p ↦ f (inrₗ p), hf.comp Lex.inr_strictMono, ?_, toGraphDeps_eq hB (fun p ↦ hmem _) ?_,
-        funext fun p ↦ congrFun hw (inrₗ p)⟩⟩
-    · rw [← hyield]
-      ext x
-      constructor
-      · rintro ⟨p, rfl⟩
-        exact ⟨mem_range_self _, fun ⟨q, hq⟩ ↦ (hf (Lex.inl_lt_inr q p)).ne hq⟩
-      · rintro ⟨⟨p | p, rfl⟩, hp⟩
-        exacts [(hp ⟨p, rfl⟩).elim, ⟨p, rfl⟩]
-    · rintro (_ | x) y
-      exacts [hlab none (some (inrₗ y)), hlab (some (inrₗ x)) (some (inrₗ y))]
+      refine subset_antisymm (range_subset_iff.2 (reachable_map hgs)) fun x hx ↦ ?_
+      induction hx with
+      | refl => exact mem_range_self _
+      | tail _ hbc ih =>
+        obtain ⟨p, rfl⟩ := ih
+        obtain ⟨q | q, rfl⟩ :=
+          (hS.mem_iff hbc fun e ↦ hS.notMem (e ▸ mem_range_self _)).1 (mem_range_self _)
+        exacts [⟨q, rfl⟩, ((hno p q).1 hbc).elim]
+    refine ⟨hrel, ⟨_, hfs, hyield, hgs, funext fun p ↦ congrFun hw (inlₗ p)⟩,
+      ⟨_, hfd, ?_, hgd, funext fun p ↦ congrFun hw (inrₗ p)⟩⟩
+    rw [← hyield, Lex.range_eq]
+    have hne p q := (hlt p q).ne
+    ext x
+    grind
   · rintro ⟨hrel, ⟨fs, hfs, hrs, hgs, hws⟩, ⟨fd, hfd, hrd, hgd, hwd⟩⟩
     have hs p : g.unlabelled.Reachable a (fs p) := hrs.subset (mem_range_self p)
     have hd p := hrd.subset (mem_range_self p)
-    have hsub := hS.reachSet_subset ha
-    have hroot : fs s.root = a := by
+    obtain rfl : fs s.root = a := by
       obtain ⟨p, hp⟩ := hrs.superset (.refl : g.unlabelled.Reachable a a)
       exact hB.reachable_antisymm (hp ▸ reachable_map hgs p) (hs _)
-    refine ⟨fun | inlₗ p => fs p | inrₗ p => fd p, ?_, ?_, toGraphDeps_eq hB ?_ ?_, ?_⟩
-    · rintro (x | x) (y | y) hxy
-      · exact hfs (Lex.inl_lt_inl_iff.1 hxy)
-      · exact hS.lt hB hP hha hmin (hs x) (hd y).1 (hd y).2
-      · exact (Lex.not_inr_lt_inl hxy).elim
-      · exact hfd (Lex.inr_lt_inr_iff.1 hxy)
-    · ext x
-      constructor
-      · rintro ⟨p | p, rfl⟩
-        exacts [hsub (hs p), (hd p).1]
-      · intro hx
-        by_cases h : g.unlabelled.Reachable a x
-        · obtain ⟨p, rfl⟩ := hrs.superset h
-          exact ⟨inlₗ p, rfl⟩
-        · obtain ⟨p, rfl⟩ := hrd.superset ⟨hx, h⟩
-          exact ⟨inrₗ p, rfl⟩
-    · rintro (p | p)
-      exacts [hS.reachable (hsub (hs p)), hS.reachable (hd p).1]
-    · have hd' x y := congrFun₂ (congrArg label hgd) x (some y)
-      rintro (_ | x | x) (y | y)
-      · change (if y = s.root then some rel else none) = g.label h (fs y)
-        split_ifs with e
-        · rw [e, hroot, hrel]
-        · refine (label_eq_none_iff.2 fun h' ↦ ?_).symm
-          have hne : a ≠ fs y := fun h'' ↦ e (hfs.injective (h''.symm.trans hroot.symm))
-          exact hB.not_reachable_of_adj hha (hB.reachable_of_reachable_of_adj (hs y) hne h')
-      · exact hd' none y
-      · exact congrFun₂ (congrArg label hgs) x y
-      · exact (label_eq_none_iff.2 fun h' ↦ (hd y).2 ((hs x).tail h')).symm
-      · exact (label_eq_none_iff.2 fun h' ↦ (((hS.diff hB hha).mem_iff h'
-          fun e ↦ hS.notMem (e ▸ (hd x).1)).1 (hd x)).2 (hs y)).symm
-      · exact hd' (some x) y
+    let f : PosDeps ((rel, s) :: ds) → V := fun | inlₗ p => fs p | inrₗ p => fd p
+    have hran : range f = S := by
+      rw [Lex.range_eq]
+      change range fs ∪ range fd = S
+      rw [hrs, hrd, union_sdiff_cancel (hS.reachSet_subset ha)]
+    refine ⟨f, Lex.strictMono_iff.2 ⟨hfs, hfd, fun p q ↦ hS.lt hB hP hha hmin (hs p) (hd q).1
+      (hd q).2⟩, hran, (hiff fun p ↦ hran.subset (mem_range_self p)).2 ⟨⟨hrel, fun p hp ↦ ?_, hgs⟩,
+        hgd, fun p q ↦ ⟨fun h' ↦ (hd q).2 ((hs p).tail h'), fun h' ↦ ?_⟩⟩, ?_⟩
+    · by_contra e
+      exact hB.not_reachable_of_adj hha (hB.reachable_of_reachable_of_adj (hs p)
+        (fun h' ↦ e (hfs.injective h').symm) hp)
+    · exact (((hS.diff hB hha).mem_iff h' fun e ↦ hS.notMem (e ▸ (hd q).1)).1 (hd q)).2 (hs p)
     · funext x
       rcases x with x | x
       exacts [congrFun hws x, congrFun hwd x]
 
-private theorem fitsDeps_nil (hB : g.unlabelled.IsBranching) : FitsDeps g u [] h ∅ :=
-  ⟨Fin.elim0, fun x ↦ x.elim0, range_eq_empty_iff.2 ⟨fun x ↦ Fin.elim0 x⟩,
-    toGraphDeps_eq hB (fun x ↦ x.elim0) fun _ y ↦ y.elim0, funext fun x ↦ x.elim0⟩
+private theorem fitsDeps_nil (hB : g.unlabelled.IsBranching) : FitsDeps g u [] h ∅ := by
+  refine ⟨Fin.elim0, fun x ↦ x.elim0, range_eq_empty_iff.2 ⟨fun x ↦ Fin.elim0 x⟩, ?_,
+    funext fun x ↦ x.elim0⟩
+  ext1; funext x y
+  rcases x with _ | x <;> rcases y with _ | y
+  exacts [(label_eq_none_iff.2 hB.not_adj_self).symm, y.elim0, x.elim0, x.elim0]
 
 private theorem fitsDeps_empty (hds : FitsDeps g u ds h S) : ds = [] ↔ S = ∅ := by
   obtain ⟨f, -, rfl, -⟩ := hds
@@ -839,22 +752,20 @@ noncomputable def equivProjectiveArrangement (hn : Fintype.card V = n)
     have := (isProjective_toGraph s.1).comap (e s).symm
     rw [s.2.2] at this
     exact this
-  let inv (σ : {σ : Arrangement V n // (g.unlabelled.comap σ.symm).IsProjective}) :
-      {s : Stemma L V // Bijective s.word ∧ s.toGraph = g.comap s.word} :=
-    ⟨(key σ.1 σ.2).choose, by
-      obtain ⟨e, he, hw⟩ := (key σ.1 σ.2).choose_spec.1
-      rw [hw]
-      exact ⟨σ.1.symm.bijective.comp e.bijective, he⟩⟩
-  { toFun s := ⟨arr s, harr s⟩
-    invFun := inv
-    left_inv s := Subtype.ext <| (key _ (harr s)).unique (key _ (harr s)).choose_spec.1
-      ⟨e s, s.2.2.trans (congrArg g.comap (by ext; simp [arr])), by ext; simp [arr]⟩
-    right_inv σ := Subtype.ext <| Equiv.symm_bijective.injective <| Equiv.ext fun i ↦ by
-      obtain ⟨e', -, hw⟩ := (key σ.1 σ.2).choose_spec.1
-      have he : e (inv σ) = e' := Subsingleton.elim _ _
-      change (inv σ).1.word ((e (inv σ)).symm i) = _
-      rw [he]
-      exact (congrFun hw _).trans (congrArg σ.1.symm (e'.apply_symm_apply i)) }
+  have hdraws s : ∃ e' : s.1.Pos ≃o Fin n,
+      s.1.toGraph = (g.comap (arr s).symm).comap e' ∧ s.1.word = (arr s).symm ∘ e' :=
+    ⟨e s, s.2.2.trans (congrArg g.comap (by ext; simp [arr])), by ext; simp [arr]⟩
+  .ofBijective (fun s ↦ ⟨arr s, harr s⟩) <| by
+    refine ⟨fun s t h ↦ Subtype.ext ?_, fun σ ↦ ?_⟩
+    · have h : arr s = arr t := congrArg Subtype.val h
+      exact (key _ (harr t)).unique (h ▸ hdraws s) (hdraws t)
+    · obtain ⟨s, ⟨e', hg, hw⟩, -⟩ := key σ.1 σ.2
+      let t : {s : Stemma L V // Bijective s.word ∧ s.toGraph = g.comap s.word} :=
+        ⟨s, hw ▸ σ.1.symm.bijective.comp e'.bijective, hw ▸ hg⟩
+      refine ⟨t, Subtype.ext <| Equiv.symm_bijective.injective <| Equiv.ext fun i ↦ ?_⟩
+      have he : e t = e' := Subsingleton.elim _ _
+      change s.word ((e t).symm i) = _
+      rw [he, hw, Function.comp_apply, e'.apply_symm_apply]
 
 variable [DecidableEq V]
 
