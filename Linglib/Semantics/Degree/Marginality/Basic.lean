@@ -317,6 +317,13 @@ theorem infinite_Ioo (hxy : ml.LargelyLT x y) : (Set.Ioo x y).Infinite :=
   (h.infinite_setOf hxy).mono (s := {z | ml.MarginallyLT x z ∧ ml.LargelyLT z y}) fun _ hz ↦
     ⟨hz.1.lt, hz.2.lt⟩
 
+/-- In a scale satisfying ML theory, a degree and one that covers it differ at most marginally. -/
+theorem atMostMarginal_of_covBy (hxy : x ⋖ y) : ml.AtMostMarginal x y :=
+  by_contra fun hn ↦
+    have ⟨_, hz⟩ := (h.infinite_Ioo
+      (largelyLT_iff_lt_and_not_atMostMarginal.2 ⟨hxy.1, hn⟩)).nonempty
+    hxy.2 hz.1 hz.2
+
 end IsML
 
 /-! ### Marginally smaller than as the primitive -/

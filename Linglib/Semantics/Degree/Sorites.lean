@@ -6,7 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Logic.Relation
+public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Basic
+public import Linglib.Core.Algebra.Group.ReflTransGen
 public import Linglib.Semantics.Degree.Marginality.Constructions
 
 /-!
@@ -34,6 +36,9 @@ exactly when `a < b` and `d` is negligible against `b - a`, the class of `d` lyi
 
 * `exists_sorites_iff`: some predicate satisfies the premises from `a` to `b` exactly when `b` is
   not reachable from `a`.
+* `Sorites.reflTransGen`: tolerance along a relation is tolerance along its finite chains.
+* `not_sorites_covBy`: no predicate satisfies the premises along succession in a series with
+  finitely many members between any two.
 * `Sorites.swap`: the contrapositive argument, for the negated predicate along the converse
   relation from `b` to `a`.
 * `Sorites.comap`: the premises pull back along a map that sends steps to steps.
@@ -77,12 +82,19 @@ namespace Sorites
 
 variable {α β : Type*} {P : α → Prop} {R : α → α → Prop} {a b y : α}
 
+/-- Tolerance along a relation is tolerance along its finite chains. -/
+protected theorem reflTransGen (h : Sorites P R a b) : Sorites P (ReflTransGen R) a b where
+  base := h.base
+  tolerance x y hx hxy := by
+    induction hxy with
+    | refl => exact hx
+    | tail _ hcd ih => exact h.tolerance ih hcd
+  counter := h.counter
+
 /-- The conclusion of a soritical argument: whatever is reached from the base case has the
 property. -/
-theorem of_reflTransGen (h : Sorites P R a b) (hy : ReflTransGen R a y) : P y := by
-  induction hy with
-  | refl => exact h.base
-  | tail _ hcd ih => exact h.tolerance ih hcd
+theorem of_reflTransGen (h : Sorites P R a b) (hy : ReflTransGen R a y) : P y :=
+  h.reflTransGen.tolerance h.base hy
 
 theorem not_reflTransGen (h : Sorites P R a b) : ¬ ReflTransGen R a b :=
   fun hab ↦ h.counter (h.of_reflTransGen hab)
@@ -103,53 +115,25 @@ theorem comap {S : β → β → Prop} {a b : β} (f : β → α) (h : Sorites P
 
 end Sorites
 
-variable {α : Type*} {R : α → α → Prop} {a b : α}
+section Relation
 
-theorem sorites_swap_iff {P : α → Prop} :
-    Sorites (¬ P ·) (Function.swap R) b a ↔ Sorites P R a b :=
-  ⟨fun h ↦ ⟨not_not.1 h.counter, fun _ _ hx hxy ↦ by_contra fun hy ↦ h.tolerance hy hxy hx,
-    h.base⟩, Sorites.swap⟩
+variable {α : Type*} {P : α → Prop} {R : α → α → Prop} {a b : α}
+
+theorem sorites_swap_iff : Sorites (¬ P ·) (Function.swap R) b a ↔ Sorites P R a b :=
+  ⟨fun h ↦ by simpa using h.swap, Sorites.swap⟩
 
 /-- Some predicate satisfies the premises of a soritical argument from `a` to `b` exactly when no
 finite chain of steps leads from `a` to `b`. -/
 theorem exists_sorites_iff : (∃ P, Sorites P R a b) ↔ ¬ ReflTransGen R a b :=
   ⟨fun ⟨_, h⟩ ↦ h.not_reflTransGen, fun h ↦ ⟨ReflTransGen R a, .refl, fun _ _ ↦ .tail, h⟩⟩
 
-/-! ### Steps of a fixed amount -/
+/-- The premises of a soritical argument from one member of a series to a later one, along
+succession in the series, are inconsistent when only finitely many members lie between any two. -/
+theorem not_sorites_covBy [PartialOrder α] [LocallyFiniteOrder α] (hab : a ≤ b) :
+    ¬ Sorites P (· ⋖ ·) a b :=
+  fun h ↦ h.not_reflTransGen (le_iff_reflTransGen_covBy.1 hab)
 
-section Add
-
-variable {M : Type*} [AddMonoid M] {a b d : M}
-
-theorem reflTransGen_add_iff :
-    ReflTransGen (fun x y ↦ y = x + d) a b ↔ ∃ n : ℕ, b = a + n • d := by
-  refine ⟨fun h ↦ ?_, ?_⟩
-  · induction h with
-    | refl => exact ⟨0, by simp⟩
-    | tail _ hcd ih =>
-      obtain ⟨n, rfl⟩ := ih
-      exact ⟨n + 1, by rw [hcd, succ_nsmul, add_assoc]⟩
-  · rintro ⟨n, rfl⟩
-    induction n with
-    | zero => simp [ReflTransGen.refl]
-    | succ n ih => exact ih.tail (by rw [succ_nsmul, add_assoc])
-
-/-- A chain of steps of `d` along a map `s` leads from `a` to `b` when `s` is injective and
-every intermediate value `s a + m • d` is the value of something. -/
-theorem reflTransGen_of_forall_exists_eq_add {s : α → M} {d : M} {a b : α}
-    (hs : Function.Injective s) {n : ℕ} (h : ∀ m < n, ∃ x, s x = s a + m • d)
-    (hb : s b = s a + n • d) :
-    ReflTransGen (fun x y ↦ s y = s x + d) a b := by
-  induction n generalizing b with
-  | zero =>
-    obtain rfl : b = a := hs (by simpa using hb)
-    exact .refl
-  | succ n ih =>
-    obtain ⟨x, hx⟩ := h n n.lt_succ_self
-    exact (ih (fun m hm ↦ h m (hm.trans n.lt_succ_self)) hx).tail
-      (by rw [hb, hx, succ_nsmul, add_assoc])
-
-end Add
+end Relation
 
 /-! ### Marginal scales -/
 
@@ -194,7 +178,7 @@ theorem sorites_add_iff_sorites_atMostMarginal {P : M → Prop} (hd : 0 < d)
   · obtain ⟨n, hn⟩ := mk_le_mk.1 (ofArchimedeanClass_atMostMarginal_iff.1 hxy)
     rw [abs_of_pos hd] at hn
     exact hP (sub_le_iff_le_add'.1 ((le_abs_self _).trans hn))
-      ((Sorites.mk hx h.tolerance h.counter).of_reflTransGen (reflTransGen_add_iff.2 ⟨n, rfl⟩))
+      (h.reflTransGen.tolerance hx (reflTransGen_add_iff.2 ⟨n, rfl⟩))
   · rw [ofArchimedeanClass_atMostMarginal_iff, hxy, add_sub_cancel_left]
 
 /-- Along steps of `d > 0`, a downward closed predicate satisfies the premises of a soritical
