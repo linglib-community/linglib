@@ -320,9 +320,9 @@ def allSome : Formula (Fin 2) Unit → List (Formula (Fin 2) Unit)
   | _ => []
 
 /-- *John did it*, or *some of the students were there*. -/
-local notation "𝐚" => (.atom 0 : Formula (Fin 2) Unit)
+local notation "𝐚" => (Propositional.Formula.atom 0 : Formula (Fin 2) Unit)
 /-- *Mary did it*, or *all of the students were there*. -/
-local notation "𝐛" => (.atom 1 : Formula (Fin 2) Unit)
+local notation "𝐛" => (Propositional.Formula.atom 1 : Formula (Fin 2) Unit)
 
 /-- The valuations on which all of the students being there entails some being there. -/
 def allToSome : Finset (Bool × Bool) := Finset.univ.filter fun v ↦ v.2 = true → v.1 = true

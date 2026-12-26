@@ -444,7 +444,7 @@ addressee, and `𝐡`, a third person. -/
 open SpeechAct
 
 /-- The atomic sentence of the countermodels. -/
-local notation "𝐩" => (.atom () : Formula Unit (Option Role))
+local notation "𝐩" => (Propositional.Formula.atom () : Formula Unit (Option Role))
 /-- The speaker. -/
 local notation "𝐈" => (some Role.speaker : Option Role)
 /-- The addressee. -/
