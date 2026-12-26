@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Algebra.Group.ReflTransGen
 public import Linglib.Core.Order.IntervalOrder.Basic
 public import Linglib.Semantics.Degree.Sorites
 public import Linglib.Semantics.Delineation
@@ -255,34 +256,26 @@ theorem ConjoinedComparison.sorites {sim : E → E → Prop} (hd : del.IsGapless
   ⟨h.1, fun a b ha ⟨haC, hbC, hs⟩ ↦ not_not.1 (mt hd.mem_neg_iff.2 (htol a haC b hbC hs ha)),
     hd.mem_neg_iff.1 h.2⟩
 
-private theorem reflTransGen_incompRel_marginOrder {C : Set ℝ} (hε : 0 < ε) (n : ℕ) :
-    ∀ {x y : ℝ}, y ≤ x → x - y ≤ n * ε → Set.Icc y x ⊆ C → Relation.ReflTransGen
-      (fun a b ↦ a ∈ C ∧ b ∈ C ∧ IncompRel (MarginOrder id ε) a b) x y := by
-  have key (a b : ℝ) (h₁ : a ≤ b + ε) (h₂ : b ≤ a + ε) : IncompRel (MarginOrder id ε) a b :=
-    ⟨fun h ↦ by simp only [MarginOrder, id] at h; linarith,
-      fun h ↦ by simp only [MarginOrder, id] at h; linarith⟩
-  induction n with
-  | zero =>
-    intro x y hyx h _
-    obtain rfl : x = y := le_antisymm (by simpa using h) hyx
-    exact .refl
-  | succ n ih =>
-    intro x y hyx h hC
-    rcases le_total (x - y) ε with hle | hle
-    · exact .single ⟨hC ⟨hyx, le_rfl⟩, hC ⟨le_rfl, hyx⟩, key x y (by linarith) (by linarith)⟩
-    · have hx : x - ε ∈ Set.Icc y x := ⟨by linarith, by linarith⟩
-      refine .head ⟨hC ⟨hyx, le_rfl⟩, hC hx, key x (x - ε) (by linarith) (by linarith)⟩
-        (ih hx.1 (by push_cast at h; linarith) fun z hz ↦ hC ⟨hz.1, hz.2.trans hx.2⟩)
-
 -- with the condition of (20) on every pair of a class containing every measure between two
 -- entities, a gapless delineation of the reals admits no conjoined comparison of them
 theorem not_conjoinedComparison_of_Icc_subset {del : Delineation ℝ} {C : Set ℝ} {x y : ℝ}
     (hd : del.IsGapless) (hε : 0 < ε)
     (htol : ∀ a ∈ C, ∀ b ∈ C, IncompRel (MarginOrder id ε) a b → a ∈ del C → b ∉ del.neg C)
     (hyx : y ≤ x) (hC : Set.Icc y x ⊆ C) : ¬ ConjoinedComparison del C x y := fun h ↦ by
-  obtain ⟨n, hn⟩ := exists_nat_ge ((x - y) / ε)
-  exact (h.sorites hd htol).not_reflTransGen
-    (reflTransGen_incompRel_marginOrder hε n hyx ((div_le_iff₀ hε).1 hn) hC)
+  -- `n` equal steps of at most `ε` lead from `x` down to `y` inside the class
+  obtain ⟨n, hn⟩ := exists_nat_gt ((x - y) / ε)
+  have hn₀ : (0 : ℝ) < n := (div_nonneg (sub_nonneg.2 hyx) hε.le).trans_lt hn
+  obtain ⟨d, hd'⟩ : ∃ d, n * d = x - y := ⟨(x - y) / n, mul_div_cancel₀ _ hn₀.ne'⟩
+  have hd₀ : 0 ≤ d := nonneg_of_mul_nonneg_right (hd' ▸ sub_nonneg.2 hyx) hn₀
+  have hdε : d ≤ ε := le_of_mul_le_mul_left (by linarith [(div_lt_iff₀ hε).1 hn]) hn₀
+  refine (h.sorites hd htol).not_reflTransGen <|
+    (Relation.reflTransGen_of_forall_exists_eq_add (s := ((↑) : C → ℝ)) (d := -d)
+      (a := ⟨x, hC ⟨hyx, le_rfl⟩⟩) (b := ⟨y, hC ⟨le_rfl, hyx⟩⟩) Subtype.val_injective (n := n)
+      (fun m hm ↦ ⟨⟨x + m • -d, hC ?_⟩, rfl⟩) (by simp [hd'])).lift Subtype.val
+        fun a b hab ↦ ⟨a.2, b.2, ?_, ?_⟩
+  · have : (m : ℝ) * d ≤ n * d := by gcongr
+    constructor <;> simp <;> nlinarith [mul_nonneg m.cast_nonneg hd₀]
+  all_goals simp only [MarginOrder, id, hab]; linarith
 
 variable (μ) in
 -- (58a), (58b)
