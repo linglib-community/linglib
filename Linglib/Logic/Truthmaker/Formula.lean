@@ -77,32 +77,20 @@ namespace Formula
 
 variable {A S : Type*}
 
-/-- A sentence letter. -/
-@[match_pattern] abbrev atom (a : A) : Formula A := Propositional.Formula.atom a
-
-/-- The negation of a formula. -/
-@[match_pattern] abbrev neg (φ : Formula A) : Formula A := Propositional.Formula.neg φ
-
-/-- The conjunction of two formulas. -/
-@[match_pattern] abbrev conj (φ ψ : Formula A) : Formula A := .bin .conj φ ψ
-
-/-- The disjunction of two formulas. -/
-@[match_pattern] abbrev disj (φ ψ : Formula A) : Formula A := .bin .disj φ ψ
-
 /-- A formula is realized by a valuation when the classical truth tables make it true. -/
 def Realize (v : A → Prop) (φ : Formula A) : Prop :=
   φ.eval (.lattice Prop) v
 
-@[simp] theorem realize_atom (v : A → Prop) (a : A) : (atom a).Realize v ↔ v a := Iff.rfl
+@[simp] theorem realize_atom (v : A → Prop) (a : A) : Realize v (.atom a) ↔ v a := Iff.rfl
 
 @[simp] theorem realize_neg (v : A → Prop) (φ : Formula A) :
-    (neg φ).Realize v ↔ ¬ φ.Realize v := Iff.rfl
+    Realize v (.neg φ) ↔ ¬ φ.Realize v := Iff.rfl
 
 @[simp] theorem realize_conj (v : A → Prop) (φ ψ : Formula A) :
-    (conj φ ψ).Realize v ↔ φ.Realize v ∧ ψ.Realize v := Iff.rfl
+    Realize v (.bin .conj φ ψ) ↔ φ.Realize v ∧ ψ.Realize v := Iff.rfl
 
 @[simp] theorem realize_disj (v : A → Prop) (φ ψ : Formula A) :
-    (disj φ ψ).Realize v ↔ φ.Realize v ∨ ψ.Realize v := Iff.rfl
+    Realize v (.bin .disj φ ψ) ↔ φ.Realize v ∨ ψ.Realize v := Iff.rfl
 
 variable [SemilatticeSup S] {V : A → Set S ⊙ Set S}
 
@@ -110,16 +98,16 @@ variable [SemilatticeSup S] {V : A → Set S ⊙ Set S}
 def denote (V : A → Set S ⊙ Set S) (φ : Formula A) : Set S ⊙ Set S :=
   φ.eval interpretation V
 
-@[simp] theorem denote_atom (V : A → Set S ⊙ Set S) (a : A) : (atom a).denote V = V a := rfl
+@[simp] theorem denote_atom (V : A → Set S ⊙ Set S) (a : A) : denote V (.atom a) = V a := rfl
 
 @[simp] theorem denote_neg (V : A → Set S ⊙ Set S) (φ : Formula A) :
-    (neg φ).denote V = (φ.denote V)ᶜ := rfl
+    denote V (.neg φ) = (φ.denote V)ᶜ := rfl
 
 @[simp] theorem denote_conj (V : A → Set S ⊙ Set S) (φ ψ : Formula A) :
-    (conj φ ψ).denote V = Truthmaker.conj (φ.denote V) (ψ.denote V) := rfl
+    denote V (.bin .conj φ ψ) = conj (φ.denote V) (ψ.denote V) := rfl
 
 @[simp] theorem denote_disj (V : A → Set S ⊙ Set S) (φ ψ : Formula A) :
-    (disj φ ψ).denote V = Truthmaker.disj (φ.denote V) (ψ.denote V) := rfl
+    denote V (.bin .disj φ ψ) = disj (φ.denote V) (ψ.denote V) := rfl
 
 /-- The value of a formula at a state is computed from the values of its letters there by the
 operations of the truth order. -/
