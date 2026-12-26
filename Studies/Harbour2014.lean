@@ -30,6 +30,10 @@ The features of a bundle compose in a fixed order. In another order a setting yi
 a setting no richer, as [harbour-2011] observes of the reverse order, unless `[−atomic]` applies
 between the two values of `[±minimal]`.
 
+A bundle is used where no more specific bundle of the system is true, and on the person lattices
+this is presuppositional strengthening, the competition that gives an unmarked person or number
+feature its use elsewhere in the library.
+
 ## Main definitions
 
 * `Setting`, `Convention`: parameter settings and the placement of the cuts.
@@ -634,10 +638,14 @@ def Setting.cell {D : Type*} [SemilatticeSup D] [OrderBot D] (σ : Setting) (g :
     (P : Set D) (b : Bundle) (x : D) : Prop :=
   Bundle.denote g lo hi b P x ∧ ∀ b' ∈ σ.bundles, b ⊂ b' → ¬ Bundle.denote g lo hi b' P x
 
+theorem denote_strata_iff (lo hi : ℕ) (s : Strata) (b : Bundle) (k : ℕ) :
+    Bundle.denote id lo hi b s.toSet k ↔ k ∈ (Bundle.strata b s).toSet ∧ Bundle.Cut lo hi b k := by
+  simp only [Bundle.denote, Bundle.exact_toSet, id]
+
 theorem Setting.cell_strata_iff (σ : Setting) (lo hi : ℕ) (s : Strata) (b : Bundle) (k : ℕ) :
     σ.cell id lo hi s.toSet b k ↔ (k ∈ (Bundle.strata b s).toSet ∧ Bundle.Cut lo hi b k) ∧
       ∀ b' ∈ σ.bundles, b ⊂ b' → ¬ (k ∈ (Bundle.strata b' s).toSet ∧ Bundle.Cut lo hi b' k) := by
-  simp only [Setting.cell, Bundle.denote, Bundle.exact_toSet, id]
+  simp only [Setting.cell, denote_strata_iff]
 
 instance (σ : Setting) (lo hi : ℕ) (s : Strata) (b : Bundle) :
     DecidablePred (σ.cell id lo hi s.toSet b) := fun k ↦
@@ -665,25 +673,36 @@ theorem mem_strata_collapse {lo hi p : ℕ} (hp : p ≤ 2) (b : Bundle) (k : ℕ
   · rw [h4 k (by omega), h4 5 (by omega)]
   · rw [h4 k (by omega), h4 6 (by omega)]
 
+theorem collapse_le (lo hi k : ℕ) : collapse lo hi k ≤ 6 := by
+  unfold collapse; split_ifs <;> omega
+
+theorem exists_collapse_eq {lo hi : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) {j : ℕ} (hj : j ≤ 6) :
+    ∃ k, collapse lo hi k = j := by
+  by_cases h4 : j ≤ 4
+  · exact ⟨j, by simp [collapse, h4]⟩
+  · by_cases h5 : j = 5
+    · exact ⟨lo, by unfold collapse; split_ifs <;> omega⟩
+    · exact ⟨hi, by unfold collapse; split_ifs <;> omega⟩
+
+theorem denote_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (b : Bundle) (k : ℕ) :
+    Bundle.denote id lo hi b (Strata.ray p).toSet k ↔
+      Bundle.denote id 5 6 b (Strata.ray p).toSet (collapse lo hi k) := by
+  simp only [denote_strata_iff, mem_strata_collapse hp (lo := lo) (hi := hi) _ k,
+    cut_collapse h _ k]
+
 theorem cell_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) (b : Bundle)
     (k : ℕ) :
     σ.cell id lo hi (Strata.ray p).toSet b k ↔
       σ.cell id 5 6 (Strata.ray p).toSet b (collapse lo hi k) := by
-  simp only [Setting.cell_strata_iff, mem_strata_collapse hp (lo := lo) (hi := hi) _ k,
-    cut_collapse h _ k]
+  simp only [Setting.cell, denote_collapse h hp _ k]
 
 theorem exists_cell_iff {lo hi p : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) (hp : p ≤ 2) (σ : Setting)
     (b : Bundle) :
     (∃ k, σ.cell id lo hi (Strata.ray p).toSet b k) ↔
       ∃ k, k ≤ 6 ∧ σ.cell id 5 6 (Strata.ray p).toSet b k := by
-  refine ⟨fun ⟨k, hk⟩ ↦ ⟨collapse lo hi k, by unfold collapse; split_ifs <;> omega,
-    (cell_collapse h₁ hp σ b k).mp hk⟩, fun ⟨j, hj, hc⟩ ↦ ?_⟩
-  obtain ⟨k, rfl⟩ : ∃ k, collapse lo hi k = j := by
-    by_cases h4 : j ≤ 4
-    · exact ⟨j, by simp [collapse, h4]⟩
-    · by_cases h5 : j = 5
-      · exact ⟨lo, by unfold collapse; split_ifs <;> omega⟩
-      · exact ⟨hi, by unfold collapse; split_ifs <;> omega⟩
+  refine ⟨fun ⟨k, hk⟩ ↦ ⟨_, collapse_le lo hi k, (cell_collapse h₁ hp σ b k).mp hk⟩,
+    fun ⟨j, hj, hc⟩ ↦ ?_⟩
+  obtain ⟨k, rfl⟩ := exists_collapse_eq h₁ h₂ hj
   exact ⟨k, (cell_collapse h₁ hp σ b k).mpr hc⟩
 
 namespace Setting
@@ -712,17 +731,18 @@ section Lattice
 
 variable {α : Type*} [DecidableEq α]
 
+theorem denote_region {B : Finset α} {lo hi : ℕ} (b : Bundle) (x : Finset α) :
+    Bundle.denote Finset.card lo hi b (region B (Strata.ray B.card).toSet) x ↔
+      B ⊆ x ∧ Bundle.denote id lo hi b (Strata.ray B.card).toSet x.card := by
+  have hs : ∀ k ∈ (Strata.ray B.card).toSet, B.card ≤ k := fun k hk ↦ le_of_max_le_left hk
+  simp only [Bundle.denote, Bundle.exact_region _ hs, Bundle.exact_toSet, mem_region, id, and_assoc]
+
 theorem cell_region {B : Finset α} {lo hi : ℕ} (σ : Setting) (b : Bundle) (x : Finset α) :
     σ.cell Finset.card lo hi (region B (Strata.ray B.card).toSet) b x ↔
       B ⊆ x ∧ σ.cell id lo hi (Strata.ray B.card).toSet b x.card := by
-  have hs : ∀ k ∈ (Strata.ray B.card).toSet, B.card ≤ k := fun k hk ↦ le_of_max_le_left hk
-  simp only [Setting.cell, Bundle.denote, Bundle.exact_region _ hs, Bundle.exact_toSet, mem_region,
-    id]
-  constructor
-  · rintro ⟨⟨⟨hB, hE⟩, hb⟩, h⟩
-    exact ⟨hB, ⟨hE, hb⟩, fun b' hb' hbb' ⟨hE', hb''⟩ ↦ h b' hb' hbb' ⟨⟨hB, hE'⟩, hb''⟩⟩
-  · rintro ⟨hB, ⟨hE, hb⟩, h⟩
-    exact ⟨⟨⟨hB, hE⟩, hb⟩, fun b' hb' hbb' ⟨⟨_, hE'⟩, hb''⟩ ↦ h b' hb' hbb' ⟨hE', hb''⟩⟩
+  simp only [Setting.cell, denote_region]
+  rw [and_assoc]
+  exact and_congr_right fun h ↦ by simp only [h, true_and]
 
 open Classical in
 /-- On the person lattice over any base of at most two atoms, given infinitely many atoms, and
@@ -738,6 +758,59 @@ theorem filter_cell_eq_system [Infinite α] {B : Finset α} (hB : B.card ≤ 2) 
   have hBk : B.card ≤ k := le_of_max_le_left (Bundle.exact_subset b _ hk.1.1)
   obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k hBk
   exact ⟨x, (cell_region σ b x).mpr ⟨hBx, hk⟩⟩
+
+/-- Within the first six strata, with the cuts at five and six, `b'` denotes no more than `b`. -/
+private def Below (p : ℕ) (b' b : Bundle) : Prop :=
+  ∀ j ≤ 6, j ∈ (Bundle.strata b' (.ray p)).toSet ∧ Bundle.Cut 5 6 b' j →
+    j ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut 5 6 b j
+
+private instance (p : ℕ) (b' b : Bundle) : Decidable (Below p b' b) := by
+  unfold Below; infer_instance
+
+/-- Within the first six strata, with the cuts at five and six, `b` and `b'` share one. -/
+private def Overlap (p : ℕ) (b b' : Bundle) : Prop :=
+  ∃ k ≤ 6, (k ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut 5 6 b k) ∧
+    k ∈ (Bundle.strata b' (.ray p)).toSet ∧ Bundle.Cut 5 6 b' k
+
+private instance (p : ℕ) (b b' : Bundle) : Decidable (Overlap p b b') := by
+  unfold Overlap; infer_instance
+
+private theorem ssubset_iff_below : ∀ σ : Setting, ∀ p ∈ [0, 1, 2], ∀ b ∈ σ.bundles,
+    ∀ b' ∈ σ.bundles, Overlap p b b' → (b ⊂ b' ↔ Below p b' b ∧ ¬ Below p b b') := by
+  decide +kernel
+
+private theorem denote_subset_iff [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
+    (h₁ : 4 < lo) (h₂ : lo < hi) (b b' : Bundle) :
+    {x | Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x} ⊆
+      {x | Bundle.denote Finset.card lo hi b (region B (Strata.ray B.card).toSet) x} ↔
+    Below B.card b' b := by
+  simp only [Below, ← denote_strata_iff, Set.subset_def, Set.mem_ofPred_eq, denote_region,
+    denote_collapse h₁ hB]
+  refine ⟨fun h j hj hd ↦ ?_, fun h x hx ↦ ⟨hx.1, h _ (collapse_le _ _ _) hx.2⟩⟩
+  obtain ⟨k, rfl⟩ := exists_collapse_eq h₁ h₂ hj
+  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k (le_of_max_le_left
+    (Bundle.exact_subset b' _ ((denote_collapse h₁ hB b' k).2 hd).1))
+  exact (h x ⟨hBx, hd⟩).2
+
+/-- A bundle's cell is its denotation strengthened against those of the setting's other bundles:
+among the bundles true of a referent, the more specific are those with smaller denotations. -/
+theorem cell_eq_strengthen [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
+    (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) {b : Bundle} (hb : b ∈ σ.bundles) :
+    {x | σ.cell Finset.card lo hi (region B (Strata.ray B.card).toSet) b x} =
+      Presupposition.strengthen (fun _ ↦ {b' | b' ∈ σ.bundles}) (fun b' ↦
+        {x | Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x}) b := by
+  ext x
+  rw [Presupposition.mem_strengthen_iff]
+  refine and_congr_right fun hx ↦ forall₂_congr fun b' hb' ↦ ?_
+  have at56 {c : Bundle}
+      (hc : Bundle.denote Finset.card lo hi c (region B (Strata.ray B.card).toSet) x) :=
+    (denote_strata_iff ..).1 ((denote_collapse h₁ hB _ _).1 ((denote_region c x).1 hc).2)
+  have key (hx' : Bundle.denote Finset.card lo hi b' (region B (Strata.ray B.card).toSet) x) :=
+    (ssubset_iff_below σ _ (by interval_cases B.card <;> simp) b hb b' hb'
+      ⟨_, collapse_le lo hi _, at56 hx, at56 hx'⟩).trans
+      (and_congr (denote_subset_iff hB h₁ h₂ b b')
+        (not_congr (denote_subset_iff hB h₁ h₂ b' b))).symm
+  exact ⟨fun h hx' hs ↦ h ((key hx').2 hs) hx', fun h hs hx' ↦ h hx' ((key hx').1 hs)⟩
 
 end Lattice
 
