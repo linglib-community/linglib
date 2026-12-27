@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Category.Noun.Basic
+public import Linglib.Syntax.Gender.Basic
 public import Linglib.Semantics.Reference.Animacy
 public import Linglib.Syntax.Number.Basic
 

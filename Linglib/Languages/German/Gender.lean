@@ -2,6 +2,8 @@ module
 
 public import Linglib.Syntax.Category.Noun.Basic
 public import Linglib.Syntax.Gender.Assignment
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # German gender

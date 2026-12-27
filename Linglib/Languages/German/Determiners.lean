@@ -2,6 +2,7 @@ module
 
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Gender
+public import Linglib.Syntax.Gender.Basic
 public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!
