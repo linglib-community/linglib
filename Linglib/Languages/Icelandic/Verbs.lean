@@ -21,7 +21,7 @@ are entries like any other.
 
 ## Main definitions
 
-* `Verb`: the entry, the root `Verb` with its `Verb.CaseFrame`.
+* `Verb`: the entry, the root `Verb` with its `CaseFrame`.
 * `verbs`: the entries.
 
 ## Main results
@@ -52,7 +52,7 @@ namespace Icelandic.Verbs
 
 /-- An Icelandic verb is the root entry with its case frame, the case of its subject and the
 cases of its objects in linear order. -/
-structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case
+structure Verb extends _root_.Verb, CaseFrame Case
   deriving BEq
 
 namespace Verb
@@ -60,7 +60,7 @@ namespace Verb
 /-- The entry for a citation form and its case frame, with the argument frame whose core
 arguments bear the cases. -/
 def ofCases (form : String) (subject : Case) (objects : List Case := []) : Verb :=
-  let a : _root_.Verb.CaseFrame Case := ⟨some subject, objects⟩
+  let a : CaseFrame Case := ⟨some subject, objects⟩
   { a with morphs := [.root form], valency := .ofFrame a.argumentFrame }
 
 end Verb

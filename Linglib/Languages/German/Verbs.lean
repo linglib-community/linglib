@@ -55,7 +55,7 @@ agreement.
 namespace German
 
 /-- A German verb is the root entry with its case frame and its stem. -/
-structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case where
+structure Verb extends _root_.Verb, CaseFrame Case where
   subject := some .nom
   /-- The stem, from which the verb conjugates. -/
   stem : Conjugation.Stem

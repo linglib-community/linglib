@@ -201,13 +201,13 @@ end DefaultCase
 
 /-- The case frame of an association in a voice: the case of the SUBJ, if there is one, and then
 those of the OBJ and the 2OBJ, the immediately postverbal NP the OBJ. -/
-def caseFrame (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) : Verb.CaseFrame C :=
+def caseFrame (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) : CaseFrame C :=
   let s := P.defaultCase (· < ·) .univ fun g ↦
     (bearer t a v g).elim .absent fun x ↦ .offer x.lexicalCase
   ⟨(s .subj).value?, [.obj, .obj2].filterMap fun g ↦ (s g).value?⟩
 
 /-- The case frames a thematic structure yields in a voice, one per association. -/
-def caseFrames [DecidableEq C] (t : List (Arg C)) (v : Voice) : Finset (Verb.CaseFrame C) :=
+def caseFrames [DecidableEq C] (t : List (Arg C)) (v : Voice) : Finset (CaseFrame C) :=
   (P.associations t).image (P.caseFrame t · v)
 
 /-- The argument with a role bears SUBJ under some association in the voice. -/

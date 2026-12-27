@@ -10,9 +10,9 @@ public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 /-!
 # Case frames
 
-A case frame of a verb gives the case of its subject, if it has one, and the cases of its objects
-in their unmarked linear order, over the cases of a language: nominative–dative–accusative for
-Icelandic *gefa* 'give'. A lone dative may be a subject or an object, and the two are different
+A case frame of a predicate gives the case of its subject, if it has one, and the cases of its
+objects in their unmarked linear order, over the cases of a language: nominative–dative–accusative
+for Icelandic *gefa* 'give'. A lone dative may be a subject or an object, and the two are different
 case frames, as in the passives Icelandic *Honum var hjálpað* and German *Ihm wurde geholfen*, both
 'he was helped'.
 
@@ -21,14 +21,14 @@ its own and each object with that of its place among the core objects.
 
 ## Main definitions
 
-* `Verb.CaseFrame`: the subject's case, if any, and the objects' cases
-* `Verb.CaseFrame.cases`: the cases in order, the subject's first
-* `Verb.CaseFrame.caseAt`: the case of a slot of an argument frame
-* `Verb.CaseFrame.argumentFrame`: the argument frame whose core arguments bear the cases
+* `CaseFrame`: the subject's case, if any, and the objects' cases
+* `CaseFrame.cases`: the cases in order, the subject's first
+* `CaseFrame.caseAt`: the case of a slot of an argument frame
+* `CaseFrame.argumentFrame`: the argument frame whose core arguments bear the cases
 
 ## Main results
 
-* `Verb.CaseFrame.map_caseAt_argumentFrame`: the core slots of that argument frame bear the cases
+* `CaseFrame.map_caseAt_argumentFrame`: the core slots of that argument frame bear the cases
   in order
 
 ## Implementation notes
@@ -36,6 +36,9 @@ its own and each object with that of its place among the core objects.
 A case frame records which cases the arguments bear and nothing of where they come from. Which
 cases a verb assigns lexically and which fall out of the configuration is what accounts of case
 disagree about, and each study states its own.
+
+`CaseFrame` is not under `Verb` because adjectives and nouns take complements too, as for
+`ArgumentFrame`.
 
 ## References
 
@@ -45,17 +48,17 @@ disagree about, and each study states its own.
 
 @[expose] public section
 
-/-- A verb's case frame is the case of its subject, `none` where it has no subject bearing case, and
-the cases of its objects in their unmarked linear order, the cases being those of the language,
-`C`. -/
-structure Verb.CaseFrame (C : Type*) where
+/-- A predicate's case frame is the case of its subject, `none` where it has no subject bearing
+case, and the cases of its objects in their unmarked linear order, the cases being those of the
+language, `C`. -/
+structure CaseFrame (C : Type*) where
   /-- The case of the subject; `none` where no subject bears case. -/
   subject : Option C
   /-- The cases of the objects, in linear order. -/
   objects : List C := []
   deriving DecidableEq, Repr
 
-namespace Verb.CaseFrame
+namespace CaseFrame
 
 open ArgumentFrame (Slot)
 
@@ -119,4 +122,4 @@ theorem map_caseAt_argumentFrame :
   · cases h : a.subject <;> simp [h]
   · exact List.ext_getElem (by simp) (by simp)
 
-end Verb.CaseFrame
+end CaseFrame

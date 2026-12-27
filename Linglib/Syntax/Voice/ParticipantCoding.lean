@@ -34,7 +34,7 @@ neither a P nor an S.
 * `TransitiveCoding`: the codings of A, of P and of the sole argument.
 * `TransitiveCoding.role`: the role of a coding in a clause.
 * `TransitiveCoding.roles`: the frame of roles of a coded frame.
-* `Verb.CaseFrame.codingFrame`: the coding frame of a diathesis, its terms labelled by case.
+* `CaseFrame.codingFrame`: the coding frame of a diathesis, its terms labelled by case.
 
 ## Main results
 
@@ -206,6 +206,6 @@ end TransitiveCoding
 /-- The coding frame of a diathesis whose core arguments bear the cases of `a`. A core term is
 labelled with its case and an adpositional or clausal term with none, so that it has no core
 role. -/
-def Verb.CaseFrame.codingFrame {C : Type*} (a : Verb.CaseFrame C) {n : ℕ} (d : Diathesis n) :
+def CaseFrame.codingFrame {C : Type*} (a : CaseFrame C) {n : ℕ} (d : Diathesis n) :
     CodingFrame (Fin n) (Option C) :=
   d.codingFrameWith (fun s ↦ (a.caseAt d.toArgumentFrame s).map some) none
