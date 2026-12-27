@@ -47,8 +47,11 @@ def murus : Noun := ⟨⟨⟨"murus", "wall", none⟩, .masc⟩, .inanimate⟩
 /-- *porta* 'gate'. -/
 def porta : Noun := ⟨⟨⟨"porta", "gate", none⟩, .fem⟩, .inanimate⟩
 
+/-- *liberi* 'children', a plural whose referents may be of both sexes. -/
+def liberi : Noun := ⟨⟨⟨"liberi", "children", none⟩, .masc⟩, .human⟩
+
 /-- The nouns of the file. -/
-def allNouns : List Noun := [pater, mater, murus, porta]
+def allNouns : List Noun := [pater, mater, murus, porta, liberi]
 
 /-- An adjective by its nominative singular forms. -/
 structure Adjective where

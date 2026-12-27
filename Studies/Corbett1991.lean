@@ -38,7 +38,9 @@ have the form that would give them that gender. An unattested system in which th
 rules never agree has a semantic core all the same. German diminutives put a formal rule before
 the semantic one. Hybrid nouns take semantic agreement more readily rightwards along the Agreement
 Hierarchy, and in coastal Bantu semantic agreement spreads leftwards along it stage by stage.
-Coordinations resolve by ordered rules reading the conjuncts' person, meaning or gender, and
+Coordinations resolve by ordered rules reading the conjuncts' person, meaning or gender. In French,
+Icelandic, Slovene and Latin, nouns for people resolve to the gender the language assigns to nouns
+for the people together, as long as the gender of each follows its meaning.
 Serbo-Croat moves from syntactic to semantic resolution through a stage varying between the two,
 conditioned by meaning, not declension.
 
@@ -53,6 +55,9 @@ conditioned by meaning, not declension.
 * Number resolution counts the conjuncts, which no resolution rule can
   (`Slovene.numberResolve_ne_resolve`), so it is stated directly and matched to the substrate's
   `Number.resolve`.
+* The rules of §9.6 for nouns for people read the set of the genders of a noun's referents, where
+  those of chapters 2 and 3 read the one gender a noun restricts its referents to. Romanian and
+  Polish, for which the book makes the same claim, are not treated.
 * The judgments are read off the book's glosses: a coordination's target form and its
   conjuncts' genders from their category labels, its nouns by the language file nouns their glosses
   name, the agreements of stacked targets from their labels. Rows still name the hybrid, target
@@ -1226,6 +1231,125 @@ def rules : List (ResolutionRule Value Value) :=
 theorem resolve_mixed : resolve rules [.animate, .inanimate] = none := by decide
 
 end Ojibwa
+
+/-! ### Resolution from assignment (§9.6)
+
+The gender a language assigns to nouns for people of both sexes is the one that conjuncts of
+different sexes resolve to. A semantic rule here reads the set of the genders of a noun's referents,
+and a coordination denotes its conjuncts' referents together. -/
+
+/-- The rules of a language whose nouns for people of both sexes are those for males make a noun
+with a male referent `m` and any other noun for people `f`. -/
+def maleFirst {G : Type*} (m f : G) : List (AssignmentRule (Finset ReferentGender) Unit G) :=
+  [.semantic fun s ↦ if .male ∈ s then some m else none,
+  .semantic fun s ↦ if .female ∈ s then some f else none]
+
+/-- Resolution gives a coordination the gender assigned to its referents together, provided it does
+so for conjuncts of at most three kinds, males, females and people of both sexes, and the gender of
+each conjunct is the one assigned to its own referents. -/
+theorem resolve_eq_assign_of_sublists {N G : Type*} {rs : List (ResolutionRule G G)}
+    {R : List (AssignmentRule (Finset ReferentGender) Unit G)}
+    (h : ∀ l ∈ [{.male}, {.female}, {.male, .female}].sublists, l ≠ [] →
+      resolve rs (l.filterMap (assign R · ())) = assign R (l.foldr (· ∪ ·) ∅) ())
+    (h₀ : assign R ∅ () = none) {cs : List N} (hcs : cs ≠ []) {den : N → Finset ReferentGender}
+    {gender : N → G} (hc : ∀ c ∈ cs, assign R (den c) () = some (gender c)) :
+    resolve rs (cs.map gender) = assign R ((cs.map den).foldr (· ∪ ·) ∅) () := by
+  set L : List (Finset ReferentGender) := [{.male}, {.female}, {.male, .female}]
+  have hL : ∀ s : Finset ReferentGender, s ≠ ∅ → s ∈ L := by decide
+  have hmem (s) : s ∈ L.filter (· ∈ cs.map den) ↔ s ∈ cs.map den := by
+    simp only [List.mem_filter, decide_eq_true_eq, and_iff_right_iff_imp]
+    intro hs
+    obtain ⟨c, hc', rfl⟩ := List.mem_map.1 hs
+    exact hL _ fun h0 ↦ by simpa [h0, h₀] using hc c hc'
+  have hfold {l l' : List (Finset ReferentGender)} (hl : ∀ s, s ∈ l ↔ s ∈ l') :
+      l.foldr (· ∪ ·) ∅ = l'.foldr (· ∪ ·) ∅ := by
+    have key (l : List (Finset ReferentGender)) (g) :
+        g ∈ l.foldr (· ∪ ·) ∅ ↔ ∃ s ∈ l, g ∈ s := by
+      induction l <;> simp_all
+    ext g
+    simp only [key, hl]
+  have hmap {l : List N} (hl : ∀ c ∈ l, assign R (den c) () = some (gender c)) :
+      l.map gender = (l.map den).filterMap (assign R · ()) := by
+    induction l <;> simp_all
+  rw [hmap hc, hfold fun s ↦ (hmem s).symm, ← h _ (List.mem_sublists.2 List.filter_sublist)]
+  · exact resolve_congr rs fun g ↦ by simp only [List.mem_filterMap, hmem]
+  · obtain ⟨c, hc'⟩ := List.exists_mem_of_ne_nil cs hcs
+    exact List.ne_nil_of_mem ((hmem _).2 (List.mem_map_of_mem hc'))
+
+section
+
+variable {N : Type*} {cs : List N} {den : N → Finset ReferentGender}
+
+-- p. 292: *les Américains* 'the Americans' is masculine and denotes people of both sexes
+/-- In French a coordination of nouns for people resolves to the gender assigned to the people
+together. -/
+theorem French.resolve_eq_assign {gender : N → _root_.French.Gender.Value} (hcs : cs ≠ [])
+    (hc : ∀ c ∈ cs, assign (maleFirst .masculine .feminine) (den c) () = some (gender c)) :
+    resolve French.rulesA (cs.map gender) =
+      assign (maleFirst .masculine .feminine) ((cs.map den).foldr (· ∪ ·) ∅) () :=
+  resolve_eq_assign_of_sublists (by decide) rfl hcs hc
+
+/-- Icelandic nouns for people of both sexes are neuter, as *hjón* 'man and wife' is (p. 298). -/
+def Icelandic.assignmentRules :
+    List (AssignmentRule (Finset ReferentGender) Unit _root_.Icelandic.Gender.Value) :=
+  .semantic (fun s ↦ if s = {.male, .female} then some .neuter else none) ::
+    maleFirst .masculine .feminine
+
+theorem Icelandic.assign_hjon : assign Icelandic.assignmentRules {.male, .female} () =
+    some _root_.Icelandic.Nouns.hjon.gender := by
+  decide
+
+theorem Icelandic.resolve_eq_assign {gender : N → _root_.Icelandic.Gender.Value} (hcs : cs ≠ [])
+    (hc : ∀ c ∈ cs, assign Icelandic.assignmentRules (den c) () = some (gender c)) :
+    resolve Icelandic.rules (cs.map gender) =
+      assign Icelandic.assignmentRules ((cs.map den).foldr (· ∪ ·) ∅) () :=
+  resolve_eq_assign_of_sublists (by decide) rfl hcs hc
+
+theorem Latin.assign_liberi : assign (maleFirst .masc .fem) {.male, .female} () =
+    some _root_.Latin.Gender.liberi.gender := by
+  decide
+
+theorem Latin.resolve_eq_assign {cs : List _root_.Latin.Gender.Noun}
+    {den : _root_.Latin.Gender.Noun → Finset ReferentGender} (hcs : cs ≠ [])
+    (hh : ∀ c ∈ cs, c.animacy = .human)
+    (hc : ∀ c ∈ cs, assign (maleFirst .masc .fem) (den c) () = some c.gender) :
+    resolve Latin.rules cs =
+      assign (maleFirst .masc .fem) ((cs.map den).foldr (· ∪ ·) ∅) () := by
+  rw [← resolve_eq_assign_of_sublists (gender := (·.gender))
+    (rs := [.all (· = .masc) .masc, .all (· = .fem) .fem, otherwise .masc])
+    (by decide) rfl hcs hc]
+  simp +contextual [Latin.rules, resolve_cons, hh]
+
+theorem Slovene.resolve_eq_assign {gender : N → _root_.Slovenian.Gender.Value} (hcs : cs ≠ [])
+    (hc : ∀ c ∈ cs, assign (maleFirst .masculine .feminine) (den c) () = some (gender c)) :
+    resolve Slovene.rules (cs.map gender) =
+      assign (maleFirst .masculine .feminine) ((cs.map den).foldr (· ∪ ·) ∅) () :=
+  resolve_eq_assign_of_sublists (by decide) rfl hcs hc
+
+end
+
+open _root_.Slovenian.Gender in
+/-- The Slovene rules read the genders of the conjuncts and not their meanings, so with a noun whose
+gender does not follow its meaning, the neuter *dekletce* 'little girl', two females resolve to the
+masculine though a noun for females is feminine. -/
+theorem Slovene.resolve_marina_dekletce :
+    resolve Slovene.rules ([marina, dekletce].map (·.gender)) = some .masculine ∧
+      assign (maleFirst Value.masculine .feminine) {.female} () = some .feminine := by
+  decide
+
+/-- Semantic resolution, the hypothetical last stage of Serbo-Croat, gives a coordination the gender
+assigned to its referents together whatever the genders of the conjuncts. -/
+theorem SerboCroat.resolve_stage3_eq_assign
+    {cs : List (GenderedNoun _root_.Serbian.Gender.Value)} (hcs : cs ≠ [])
+    (hc : ∀ c ∈ cs, c.referentGender.isSome) :
+    resolve SerboCroat.stage3 cs = assign (maleFirst .masculine .feminine)
+      ((cs.map (·.referentGender.toFinset)).foldr (· ∪ ·) ∅) () := by
+  rw [← resolve_eq_assign_of_sublists
+    (gender := fun c ↦ if c.referentGender = some .female then .feminine else .masculine)
+    (rs := [.all (· = .feminine) .feminine, otherwise .masculine]) (by decide) rfl hcs
+    fun c h ↦ ?_]
+  · simp [SerboCroat.stage3, resolve_cons]
+  · obtain ⟨_ | _, hg⟩ := Option.isSome_iff_exists.1 (hc c h) <;> rw [hg] <;> decide
 
 /-! ### The judgments of chapter 9
 

@@ -117,6 +117,10 @@ def aer : GenderedNoun Gender.Value :=
 /-- *lamb* 'lamb', neuter. -/
 def lamb : GenderedNoun Gender.Value := { form := "lamb", gloss := "lamb", gender := .neuter }
 
+/-- *hjón* 'man and wife', neuter. -/
+def hjon : GenderedNoun Gender.Value :=
+  { form := "hjón", gloss := "man and wife", gender := .neuter }
+
 /-! ### Deverbal nouns -/
 
 /-- A deverbal noun, segmented. -/
