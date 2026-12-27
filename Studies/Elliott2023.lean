@@ -408,9 +408,7 @@ private theorem mem_lowerClosure_pred2_randomAssign {y : V}
       (hy p _).symm ▸ ha, hR⟩,
       Possibility.le_update_of_notMem (hx p hp) _⟩
 
-/-- For fresh `x` distinct from `y`, (23a) agrees with (23b) for every interpretation
-exactly when no point missing `y` has an extension in the state that supplies it.
-The empty relation alone witnesses every violation. -/
+-- (23). The empty relation witnesses every failure of the condition on y.
 theorem forall_negative_exists_pred2_iff [Nonempty E] {y : V}
     (hx : State.Novel s x) (hyx : y ≠ x) :
     (∀ R : E → E → W → Prop, (exists_ x (pred2 R x y)).negative s =
