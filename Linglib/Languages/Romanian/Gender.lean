@@ -32,6 +32,14 @@ inductive Value where
   | neut
   deriving DecidableEq, Repr, Fintype
 
+/-- Male humans are masculine and female humans feminine. -/
+def Value.ofReferentGender : ReferentGender → Value
+  | .male => .masc
+  | .female => .fem
+
+/-- Nouns denoting people of both sexes are masculine. -/
+def Value.mixed : Value := .masc
+
 /-- A Romanian noun with its controller gender, the gender it restricts its referents to where it
 does, and their animacy. -/
 structure Noun extends GenderedNoun Value where

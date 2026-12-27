@@ -32,6 +32,9 @@ def Value.ofReferentGender : ReferentGender → Value
   | .male => .masculine
   | .female => .feminine
 
+/-- The masculine is used for people of both sexes. -/
+def Value.mixed : Value := .masculine
+
 /-- *Tonček*, a man's name. -/
 def toncek : GenderedNoun Value :=
   { form := "Tonček", gloss := "Tonček", gender := .masculine, referentGender := some .male }

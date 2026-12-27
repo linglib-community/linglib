@@ -62,6 +62,9 @@ def Gender.Value.ofReferentGender : ReferentGender → Gender.Value
   | .male => .masculine
   | .female => .feminine
 
+/-- Nouns denoting people of both sexes are neuter, as *hjón* 'man and wife' is. -/
+def Gender.Value.mixed : Gender.Value := .neuter
+
 end Icelandic
 
 namespace Icelandic.Nouns

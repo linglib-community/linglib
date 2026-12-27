@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
+public import Linglib.Semantics.Reference.Gender
 
 /-!
 # French gender
@@ -23,5 +24,13 @@ inductive Value where
   | masculine
   | feminine
   deriving DecidableEq, Repr, Fintype
+
+/-- Male humans are masculine and female humans feminine. -/
+def Value.ofReferentGender : ReferentGender → Value
+  | .male => .masculine
+  | .female => .feminine
+
+/-- Nouns denoting people of both sexes are masculine, as *les Américains* 'the Americans' is. -/
+def Value.mixed : Value := .masculine
 
 end French.Gender
