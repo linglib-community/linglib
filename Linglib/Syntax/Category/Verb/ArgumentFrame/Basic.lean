@@ -37,6 +37,7 @@ and T of its core slots are computed from their number and order.
 * `ArgumentFrame.Position`: an argument position, with what may fill it.
 * `ArgumentFrame.Position.selection`: the selection of a clausal position.
 * `ArgumentFrame`: a subject and complements, ordered slot by slot.
+* `ArgumentFrame.coreRank`: the rank of a core slot, the subject first.
 * `ArgumentFrame.argumentRole`: the comparative role of a core slot.
 * `ArgumentFrame.Site`: a slot of a frame or the subject of one of its complements.
 
@@ -303,15 +304,17 @@ instance : Decidable fr.IsTransitive := inferInstanceAs (Decidable (_ ≤ _))
 /-- The core objects are the core complements. -/
 def coreObjects : List Slot := fr.coreSlots.filter (· != .external)
 
-/-- The comparative argument role of a core slot: the role of its rank, the subject first and the
-core objects after it in order, among the subject and the core objects. The subject slot counts
-whether or not a nominal fills it, so the sole core object of a frame with a clausal or expletive
-subject is P. -/
-def argumentRole : Slot → Option ArgumentRole
-  | .external =>
-    if .external ∈ fr.coreSlots then ArgumentRole.ofRank (fr.coreObjects.length + 1) 0 else none
-  | s => (fr.coreObjects.idxOf? s).bind fun i ↦
-    ArgumentRole.ofRank (fr.coreObjects.length + 1) (i + 1)
+/-- The rank of a core slot, the subject first and the core objects after it in order. The subject
+slot counts whether or not a nominal fills it, so the first core object has rank 1 in every
+frame. -/
+def coreRank : Slot → Option ℕ
+  | .external => if .external ∈ fr.coreSlots then some 0 else none
+  | s => (fr.coreObjects.idxOf? s).map (· + 1)
+
+/-- The comparative argument role of a core slot is the role of its rank among the subject and the
+core objects. The sole core object of a frame with a clausal or expletive subject is P. -/
+def argumentRole (s : Slot) : Option ArgumentRole :=
+  (fr.coreRank s).bind (ArgumentRole.ofRank (fr.coreObjects.length + 1))
 
 /-! ### Shape predicates -/
 

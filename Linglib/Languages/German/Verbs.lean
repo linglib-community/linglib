@@ -56,7 +56,7 @@ namespace German
 
 /-- A German verb is the root entry with its case frame and its stem. -/
 structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case where
-  subject := .nom
+  subject := some .nom
   /-- The stem, from which the verb conjugates. -/
   stem : Conjugation.Stem
   deriving BEq
@@ -463,9 +463,11 @@ def allVerbs : List Verb :=
 
 theorem form_eq_infinitive : ∀ v ∈ allVerbs, v.form = v.stem.infinitive := by decide
 
-/-- The case frame of an entry gives a case to each core object of its basic diathesis. -/
-theorem length_objects_eq_length_coreObjects :
-    ∀ v ∈ allVerbs, ∀ d ∈ v.valency.basic?, v.objects.length = d.coreObjects.length := by
+/-- The case frame of an entry gives a case to the subject and to each core object of its basic
+diathesis, in order. -/
+theorem map_caseAt_coreSlots :
+    ∀ v ∈ allVerbs, ∀ d ∈ v.valency.basic?,
+      d.coreSlots.map (v.caseAt d.toArgumentFrame) = v.cases.map some := by
   decide
 
 /-! ### The auxiliaries of the perfect -/
@@ -509,21 +511,21 @@ def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .no
 those it has by the number of its core arguments. -/
 theorem roles_coded_eq_construction :
     ∀ v ∈ allVerbs, (∀ c ∈ v.objects, c = .acc) → ∀ d ∈ v.valency.diatheses.head?,
-      coding.roles (v.toCaseFrame.coded d) = d.codingFrame := by
+      coding.roles (v.toCaseFrame.codingFrame d) = d.codingFrame := by
   decide
 
 /-- The basic diathesis of a verb with a dative object is intransitive by case and transitive by
 the number of its core arguments. -/
 theorem not_transitive_roles_coded_of_dative :
     ∀ v ∈ [danken, gratulieren, helfen], ∀ d ∈ v.valency.diatheses.head?,
-      ¬ (coding.roles (v.toCaseFrame.coded d)).Transitive ∧ d.codingFrame.Transitive := by
+      ¬ (coding.roles (v.toCaseFrame.codingFrame d)).Transitive ∧ d.codingFrame.Transitive := by
   decide
 
 /-- The diatheses of the entries with no nominative term are the impersonal ones, with an
 expletive subject. -/
 theorem impersonal_roles_coded_iff :
     ∀ v ∈ allVerbs, ∀ d ∈ v.valency.diatheses,
-      (coding.roles (v.toCaseFrame.coded d)).Impersonal ↔ d.external = some .expletive := by
+      (coding.roles (v.toCaseFrame.codingFrame d)).Impersonal ↔ d.external = some .expletive := by
   decide
 
 /-- `kaufen` gives the present tense of *kaufen* 'buy'. -/

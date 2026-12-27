@@ -26,7 +26,6 @@ these notions, after Creissels.
 * `CodingFrame.IsPassivization`, `IsAntipassivization`, `IsDecausativization`,
   `IsASNucleativization`, `IsCumulation`, `IsApplicativization`, …: the types of voice
   alternation.
-* `ArgumentFrame.status`, `Diathesis.codingFrame`: the coding frame of a diathesis.
 
 ## Main statements
 
@@ -38,7 +37,6 @@ these notions, after Creissels.
 ## References
 
 * [creissels-2024]
-* [levin-1993]
 -/
 
 @[expose] public section
@@ -393,27 +391,3 @@ theorem IsSymmetrical.not_isASNucleativization (h : c.IsSymmetrical d) (i : ι) 
   fun h' ↦ h.not_nucleativizes ⟨i, h'.nucleativized⟩
 
 end CodingFrame
-
-/-- The status a frame gives the participant of slot `s` is its transitivity-related role if `s` is
-a core slot, X if it is an expressed oblique, and absent if it is an expletive or unfilled. An
-incorporated noun expresses its participant without a term ([creissels-2024] §17.2.2). An
-implicit slot leaves its participant implied, unless it is understood as the subject itself or as
-its members; then the subject's term cumulates the two roles ([creissels-2024] §8.3.3). Levin's
-understood reflexive and reciprocal objects are therefore cumulations, not implied participants. -/
-def ArgumentFrame.status (fr : ArgumentFrame) (s : ArgumentFrame.Slot) :
-    CodingFrame.Status TermRole :=
-  match fr.argumentRole s, fr.get? s with
-  | some r, _ => .term (.ofArgumentRole r)
-  | none, some .incorporated => .incorporated
-  | none, some (.implicit i) =>
-      if i = {.reflexive} ∨ i = {.reciprocal} then
-        (fr.argumentRole .external).elim .implicit (.term ∘ .ofArgumentRole)
-      else .implicit
-  | none, some p => if p.IsExpressed then .term .X else .absent
-  | none, none => .absent
-
-/-- The coding frame of a diathesis gives each participant the status of its slot, absent where
-the diathesis leaves it out. -/
-def Diathesis.codingFrame {n : ℕ} (d : Diathesis n) : CodingFrame (Fin n) TermRole :=
-  fun i ↦ (d.links.get i).elim .absent d.toArgumentFrame.status
-
