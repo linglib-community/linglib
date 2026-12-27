@@ -1,9 +1,8 @@
 module
 
 public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
-public import Linglib.Semantics.Degree.Marginality.Hom
 public import Linglib.Semantics.Degree.Marginality.Hyperreal
-public import Linglib.Semantics.Degree.Sorites
+public import Linglib.Semantics.Degree.Marginality.Sorites
 public import Studies.Itzhaki2021
 public import Mathlib.Analysis.Real.Hyperreal
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
@@ -183,6 +182,79 @@ example : finiteScale.MarginallyLT 0 1 ∧ finiteScale.LargelyLT 0 ω :=
   ⟨finiteScale_marginallyLT_iff.2 ⟨zero_lt_one, by simp⟩, omega_pos,
     fun h ↦ (finiteScale_marginallyLT_iff.1 h).2.not_gt (by simp [archimedeanClassMk_omega_neg])⟩
 
+/-! ### Homomorphisms -/
+
+/-- A homomorphism of marginal scales preserves and reflects smaller than and marginally smaller
+than. -/
+structure IsHom {β : Type*} [LinearOrder β] (ml : MarginalScale α) (ml' : MarginalScale β)
+    (f : α → β) : Prop where
+  /-- The map preserves and reflects smaller than. -/
+  strictMono : StrictMono f
+  /-- The map preserves and reflects marginally smaller than. -/
+  marginallyLT_iff : ∀ x y, ml'.MarginallyLT (f x) (f y) ↔ ml.MarginallyLT x y
+
+section IsHom
+
+variable {β γ : Type*} [LinearOrder β] [LinearOrder γ] {ml' : MarginalScale β}
+  {ml'' : MarginalScale γ} {f : α → β} {g : β → γ}
+
+theorem IsHom.largelyLT_iff (hf : IsHom ml ml' f) : ml'.LargelyLT (f x) (f y) ↔ ml.LargelyLT x y :=
+  and_congr hf.strictMono.lt_iff_lt (not_congr (hf.marginallyLT_iff x y))
+
+theorem IsHom.atMostMarginal_iff (hf : IsHom ml ml' f) :
+    ml'.AtMostMarginal (f x) (f y) ↔ ml.AtMostMarginal x y := by
+  simp only [atMostMarginal_iff_incompRel, IncompRel, hf.largelyLT_iff]
+
+theorem isHom_iff_atMostMarginal : IsHom ml ml' f ↔
+    StrictMono f ∧ ∀ x y, ml'.AtMostMarginal (f x) (f y) ↔ ml.AtMostMarginal x y :=
+  ⟨fun hf ↦ ⟨hf.strictMono, fun _ _ ↦ hf.atMostMarginal_iff⟩, fun ⟨hf, h⟩ ↦ ⟨hf, fun x y ↦ by
+    rw [marginallyLT_iff_lt_and_atMostMarginal, marginallyLT_iff_lt_and_atMostMarginal,
+      hf.lt_iff_lt, h]⟩⟩
+
+variable (ml) in
+protected theorem IsHom.id : IsHom ml ml id := ⟨strictMono_id, fun _ _ ↦ Iff.rfl⟩
+
+theorem IsHom.comp (hg : IsHom ml' ml'' g) (hf : IsHom ml ml' f) : IsHom ml ml'' (g ∘ f) :=
+  ⟨hg.strictMono.comp hf.strictMono,
+    fun x y ↦ (hg.marginallyLT_iff _ _).trans (hf.marginallyLT_iff x y)⟩
+
+end IsHom
+
+section Lex
+
+variable {β γ : Type*} [LinearOrder β] [LinearOrder γ] {f : α → β ×ₗ γ}
+
+-- the block coordinate of a homomorphism into lexicographic pairs pulls back largely smaller than,
+-- and its location coordinate grows along marginal steps
+theorem isHom_lex_iff :
+    IsHom ml (lex β γ) f ↔ (∀ x y, ml.LargelyLT x y ↔ (ofLex (f x)).1 < (ofLex (f y)).1) ∧
+      ∀ ⦃x y⦄, ml.MarginallyLT x y → (ofLex (f x)).2 < (ofLex (f y)).2 := by
+  refine ⟨fun hf ↦ ⟨fun x y ↦ hf.largelyLT_iff.symm.trans lex_largelyLT_iff,
+    fun x y h ↦ (lex_marginallyLT_iff.1 ((hf.marginallyLT_iff x y).2 h)).2⟩, fun ⟨hL, hM⟩ ↦ ?_⟩
+  have hfst (x y : α) : (ofLex (f x)).1 = (ofLex (f y)).1 ↔ ml.AtMostMarginal x y := by
+    rw [atMostMarginal_iff_incompRel, IncompRel, hL, hL]
+    grind
+  refine ⟨fun x y hxy ↦ ?_, fun x y ↦ ?_⟩
+  · rw [Prod.Lex.lt_iff, hfst]
+    grind [marginallyLT_or_largelyLT_of_lt]
+  · rw [lex_marginallyLT_iff, hfst]
+    grind
+
+theorem IsHom.fst_eq_fst_iff (hf : IsHom ml (lex β γ) f) :
+    (ofLex (f x)).1 = (ofLex (f y)).1 ↔ ml.AtMostMarginal x y :=
+  lex_atMostMarginal_iff.symm.trans hf.atMostMarginal_iff
+
+-- an embedding of the blocks with an embedding of the degrees of each block is a homomorphism
+theorem isHom_toLex (e : ml.Block ↪o β) (g : ∀ q, {x // ml.toBlock x = q} ↪o γ) :
+    IsHom ml (lex β γ) fun x ↦ toLex (e (ml.toBlock x), g (ml.toBlock x) ⟨x, rfl⟩) := by
+  refine isHom_lex_iff.2 ⟨fun x y ↦ by simp, fun x y h ↦ ?_⟩
+  have hg (q) (hq : ml.toBlock x = q) : g (ml.toBlock x) ⟨x, rfl⟩ = g q ⟨x, hq⟩ := by
+    subst hq; rfl
+  rw [ofLex_toLex, ofLex_toLex, hg _ (toBlock_eq_toBlock.2 h.atMostMarginal)]
+  exact (g _).strictMono h.lt
+
+end Lex
+
 /-! ### Representation -/
 
 -- Definition 4.3: the representative model satisfies the theory
@@ -235,7 +307,7 @@ noncomputable def FinitelyMarginal.locallyFiniteOrder (hml : ml.IsML) (hf : Fini
 representative model. Its blocks, a countable linear order, embed in the rationals, and the
 degrees of each block, a locally finite linear order, embed in the integers. -/
 theorem exists_isHom_lex_rat_int [Countable α] (hml : ml.IsML) (hf : FinitelyMarginal ml) :
-    ∃ f : α → ℚ ×ₗ ℤ, ml.IsHom (lex ℚ ℤ) f := by
+    ∃ f : α → ℚ ×ₗ ℤ, IsHom ml (lex ℚ ℤ) f := by
   obtain ⟨e⟩ := Order.embedding_from_countable_to_dense ml.Block ℚ
   have g (q : ml.Block) : Nonempty ({x // ml.toBlock x = q} ↪o ℤ) :=
     let := hf.locallyFiniteOrder hml q
@@ -243,7 +315,7 @@ theorem exists_isHom_lex_rat_int [Countable α] (hml : ml.IsML) (hf : FinitelyMa
   exact ⟨_, isHom_toLex e fun q ↦ (g q).some⟩
 
 -- §4.4
-theorem exists_isHom_lex_rat_rat [Countable α] : ∃ f : α → ℚ ×ₗ ℚ, ml.IsHom (lex ℚ ℚ) f := by
+theorem exists_isHom_lex_rat_rat [Countable α] : ∃ f : α → ℚ ×ₗ ℚ, IsHom ml (lex ℚ ℚ) f := by
   obtain ⟨e⟩ := Order.embedding_from_countable_to_dense ml.Block ℚ
   exact ⟨_, isHom_toLex e fun q ↦
     (Order.embedding_from_countable_to_dense {x // ml.toBlock x = q} ℚ).some⟩
@@ -263,9 +335,9 @@ def CautiouslyMonotone (X : Set (β ×ₗ γ)) (τ : β ×ₗ γ → β ×ₗ γ
     ∀ p ∈ X, τ p = toLex (f (ofLex p).1, g (ofLex p).1 (ofLex p).2)
 
 -- Theorem 4.9 (i)
-theorem IsHom.comp_cautiouslyMonotone {h : α → β ×ₗ γ} (hh : ml.IsHom (lex β γ) h)
+theorem IsHom.comp_cautiouslyMonotone {h : α → β ×ₗ γ} (hh : IsHom ml (lex β γ) h)
     {τ : β ×ₗ γ → β ×ₗ γ} (hτ : CautiouslyMonotone (Set.range h) τ) :
-    ml.IsHom (lex β γ) (τ ∘ h) := by
+    IsHom ml (lex β γ) (τ ∘ h) := by
   obtain ⟨f, g, hf, hg, hτ⟩ := hτ
   obtain ⟨hL, hM⟩ := isHom_lex_iff.1 hh
   refine isHom_lex_iff.2 ⟨fun x y ↦ ?_, fun x y hxy ↦ ?_⟩
@@ -277,8 +349,8 @@ theorem IsHom.comp_cautiouslyMonotone {h : α → β ×ₗ γ} (hh : ml.IsHom (l
 
 /-- Theorem 4.9 (ii): any two homomorphisms into lexicographic pairs differ by a cautiously
 monotone-increasing transformation. -/
-theorem IsHom.exists_cautiouslyMonotone {h u : α → β ×ₗ γ} (hh : ml.IsHom (lex β γ) h)
-    (hu : ml.IsHom (lex β γ) u) : ∃ τ, CautiouslyMonotone (Set.range h) τ ∧ u = τ ∘ h := by
+theorem IsHom.exists_cautiouslyMonotone {h u : α → β ×ₗ γ} (hh : IsHom ml (lex β γ) h)
+    (hu : IsHom ml (lex β γ) u) : ∃ τ, CautiouslyMonotone (Set.range h) τ ∧ u = τ ∘ h := by
   obtain ⟨hhL, -⟩ := isHom_lex_iff.1 hh
   obtain ⟨huL, huM⟩ := isHom_lex_iff.1 hu
   let f := Function.extend (fun x ↦ (ofLex (h x)).1) (fun x ↦ (ofLex (u x)).1) id
