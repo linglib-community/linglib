@@ -20,7 +20,9 @@ comparison](##conjoinedComparison_entails) under Klein's consistency constraints
 conjuncts share a comparison class](##exists_classes_iff). It is implicit comparison: unlike the
 English comparative it fails [with absolute-standard predicates](##eq24_fails) and [on a crisp
 pair](##crisp_judgment), and under the Similarity Constraint it [requires a difference beyond a
-margin of error](##marginOrder_of_conjoinedComparison), van Rooij's semi-order.
+margin of error](##marginOrder_of_conjoinedComparison), van Rooij's semi-order. On the reals,
+soritical arguments along similarity have satisfiable premises between any two points that differ
+by more than the margin [only when the margin is zero](##forall_exists_sorites_marginOrder_iff).
 
 ## Implementation notes
 
@@ -314,6 +316,20 @@ theorem not_isOrderConnected_marginOrder (hε : 0 < ε) :
   have := h.conn (2 * ε) ε 0 (by simp only [MarginOrder, id]; linarith)
   simp only [MarginOrder, id] at this
   rcases this with h | h <;> linarith
+
+/-- The margin of error is zero exactly when the premises of a soritical argument along similarity
+are satisfiable by some predicate between every two reals of which the first exceeds the second by
+more than the margin. -/
+theorem forall_exists_sorites_marginOrder_iff (hε : 0 ≤ ε) :
+    (∀ a b : ℝ, MarginOrder id ε a b → ∃ P, Sorites P (IncompRel (MarginOrder id ε)) a b) ↔
+      ε = 0 := by
+  have := isIntervalOrder_marginOrder (id : ℝ → ℝ) hε
+  rw [forall_exists_sorites_incompRel_iff]
+  refine ⟨fun h ↦ hε.antisymm' (not_lt.1 fun hpos ↦ ?_), ?_⟩
+  · refine (h.incomp_trans (2 * ε) ε 0 ⟨?_, ?_⟩ ⟨?_, ?_⟩).1 ?_ <;>
+      simp only [MarginOrder, id] <;> linarith
+  · rintro rfl
+    exact isStrictWeakOrder_marginOrder_zero id
 
 end CrispJudgment
 
