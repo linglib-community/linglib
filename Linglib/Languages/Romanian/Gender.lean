@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Category.Noun.Basic
-public import Linglib.Syntax.Gender.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Semantics.Reference.Animacy
 public import Linglib.Syntax.Number.Basic
 
@@ -70,6 +70,6 @@ def Value.adjForm : Value → Number.SgPl → AdjForm
   | .masc, .plural => .i
   | .fem, .plural | .neut, .plural => .e
 
-theorem faithful_adjForm : Gender.Faithful Value.adjForm := by decide
+theorem faithful_adjForm : Function.Injective Value.adjForm := by decide
 
 end Romanian.Gender

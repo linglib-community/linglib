@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Gender
-public import Linglib.Syntax.Gender.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!
@@ -121,8 +121,8 @@ theorem not_injective_definite_sg_dat :
     ¬ Function.Injective fun g ↦ definite (.sg g) .dat := by
   decide
 
-/-- The three-gender carrier is faithful to the definite article. -/
-theorem faithful : Gender.Faithful fun g ↦ definite (.sg g) :=
+/-- The definite article distinguishes the three genders. -/
+theorem faithful : Function.Injective fun g ↦ definite (.sg g) :=
   fun _ _ h ↦ injective_definite_sg_nom (congrFun h .nom)
 
 /-! ### The inventory -/

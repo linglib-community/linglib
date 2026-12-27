@@ -72,8 +72,8 @@ def plural (t : Target) : String := singular .common t
 /-- Each agreeing determiner distinguishes the two genders in the singular. -/
 theorem injective_singular : ∀ t, Function.Injective (singular · t) := by decide
 
-/-- The two genders are faithful to the determiner evidence. -/
-theorem faithful : Gender.Faithful singular :=
+/-- The agreeing determiners distinguish the two genders. -/
+theorem faithful : Function.Injective singular :=
   fun _ _ h ↦ injective_singular .definite (congrFun h _)
 
 /-! ### The inventory -/

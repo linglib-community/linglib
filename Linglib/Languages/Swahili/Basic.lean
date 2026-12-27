@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
-public import Linglib.Syntax.Gender.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Languages.Bantu.Params
 
@@ -122,7 +122,7 @@ def Gender.class (g : Gender) : Number.SgPl → NounClass
 
 /-- Subject agreement, singular and plural, distinguishes the five genders. -/
 theorem Gender.faithful_subjPrefix :
-    Gender.Faithful fun (g : Gender) (n : Number.SgPl) ↦ subjPrefix (g.class n) := by
+    Function.Injective fun (g : Gender) (n : Number.SgPl) ↦ subjPrefix (g.class n) := by
   decide
 
 /-! ### Subject prefixes of the persons -/
