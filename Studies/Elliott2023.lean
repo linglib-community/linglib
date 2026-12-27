@@ -18,8 +18,7 @@ positive update keeps the points with no bathroom and extends the others to a ba
 place, a heterogeneous existential reading, and the disjunction and its negation hold together where
 there are bathrooms of both kinds. Asserted exhaustively relative to its negation, the disjunction
 keeps the worlds where every bathroom is in a funny place, unless the question under discussion
-distinguishes no worlds. Since the negative update of an existential is defined by subsistence, the
-anaphoric presupposition of a free variable in its scope projects.
+distinguishes no worlds.
 
 Elliott takes his information states to be Heim's files with partial assignments. At the state of a
 file, the positive update of the donkey disjunction is the union of two files' states: that of the
@@ -35,9 +34,9 @@ state of no file. Restricted to the cards of the input, it is the state of the t
 * A question under discussion is a partition of all worlds, so the cell-mate of exhaustive assertion
   is required to be a world of the context, which the paper's partition of the context set
   guarantees.
-* The projection of the presupposition of `y` holds at states whose points all define the same
-  referents; where two points of one world differ in whether they define `y`, the one that does
-  not subsists in the updates of the one that does.
+* For fresh `x` distinct from `y` and a nonempty individual domain, (23) holds for every
+  relation exactly when a point lacking `y` has no extension in the state supplying it.
+  Extension preserves earlier values, following the prose around (21).
 
 ## References
 
@@ -382,19 +381,9 @@ theorem ex24 :
       Examples.ex_24.judgment = .acceptable :=
   iff_of_true (fun s P ↦ familiar_positive_neg_neg_exists P s) rfl
 
-private theorem eq_of_le_update {X : Set V} (hs : State.UniformAt X s) (hx : x ∉ X)
-    {p q : Possibility W V (Part E)} (hp : p ∈ s) (hq : q ∈ s) {m : Part E}
-    (h : p ≤ q.update x m) : p = q := by
-  refine Possibility.eq_of_le_of_domain_eq (Possibility.le_def.mpr
-    ⟨(Possibility.le_def.mp h).1, fun v ↦ ?_⟩) ((hs p hp).trans (hs q hq).symm)
-  by_cases hv : v = x
-  · subst hv
-    rw [Part.eq_bot_iff_not_dom.2 fun hd ↦ hx ((hs p hp).subset hd)]
-    exact bot_le
-  · simpa [Possibility.update, Function.update_of_ne hv] using (Possibility.le_def.mp h).2 v
-
-private theorem mem_lowerClosure_pred2_randomAssign {X : Set V} (hs : State.UniformAt X s)
-    (hx : x ∉ X) {y : V} (hyx : y ≠ x) (R : E → E → W → Prop) {p : Possibility W V (Part E)}
+private theorem mem_lowerClosure_pred2_randomAssign {y : V}
+    (hs : ∀ p ∈ s, ∀ q ∈ s, p ≤ q → y ∈ q.domain → y ∈ p.domain)
+    (hx : State.Novel s x) (hyx : y ≠ x) (R : E → E → W → Prop) {p : Possibility W V (Part E)}
     (hp : p ∈ s) :
     p ∈ lowerClosure ((pred2 R x y).positive (State.randomAssign s x)) ↔
       ∃ a ∈ p.assignment y, ∃ e, R e a p.world := by
@@ -404,21 +393,45 @@ private theorem mem_lowerClosure_pred2_randomAssign {X : Set V} (hs : State.Unif
   constructor
   · rintro ⟨r, hr, hpr⟩
     obtain ⟨⟨q, hq, m, rfl⟩, e, -, a, ha, hR⟩ := mem_positive_pred2.1 hr
-    obtain rfl := eq_of_le_update hs hx hp hq hpr
-    exact ⟨a, hy p _ ▸ ha, e, hR⟩
+    obtain ⟨hw, hle⟩ := Possibility.le_def.mp hpr
+    have hpq : p ≤ q := by
+      refine Possibility.le_def.mpr ⟨hw, fun v ↦ ?_⟩
+      by_cases hv : v = x
+      · subst v
+        rw [Part.eq_bot_iff_not_dom.2 (hx p hp)]
+        exact bot_le
+      · simpa [Possibility.update, Function.update_of_ne hv] using hle v
+    rw [hy, ← Part.eq_of_le ((Possibility.le_def.mp hpq).2 y) (hs p hp q hq hpq)] at ha
+    exact ⟨a, ha, e, hw ▸ hR⟩
   · rintro ⟨a, ha, e, hR⟩
     exact ⟨p.update x (.some e), mem_positive_pred2.2 ⟨⟨p, hp, e, rfl⟩, e, by simp, a,
       (hy p _).symm ▸ ha, hR⟩,
-      Possibility.le_update_of_notMem (fun hd ↦ hx ((hs p hp).subset hd)) _⟩
+      Possibility.le_update_of_notMem (hx p hp) _⟩
 
-/-- At a state whose points all define the same referents, with the quantified variable not among
-them and at least one individual in the domain, the negative update of `∃x R(x, y)`, for a variable
-`y` other than `x`, keeps the points that define `y` and at which nothing bears `R` to the value of
-`y`. The anaphoric presupposition of `y` thus projects, as in (23). -/
-theorem negative_exists_pred2 [Nonempty E] (R : E → E → W → Prop) {X : Set V} {y : V}
-    (hs : State.UniformAt X s) (hx : x ∉ X) (hyx : y ≠ x) :
-    (exists_ x (pred2 R x y)).negative s =
-      {p ∈ s | ∃ a ∈ p.assignment y, ∀ e, ¬ R e a p.world} := by
+/-- For fresh `x` distinct from `y`, (23a) agrees with (23b) for every interpretation
+exactly when no point missing `y` has an extension in the state that supplies it.
+The empty relation alone witnesses every violation. -/
+theorem forall_negative_exists_pred2_iff [Nonempty E] {y : V}
+    (hx : State.Novel s x) (hyx : y ≠ x) :
+    (∀ R : E → E → W → Prop, (exists_ x (pred2 R x y)).negative s =
+      {p ∈ s | ∃ a ∈ p.assignment y, ∀ e, ¬ R e a p.world}) ↔
+      ∀ p ∈ s, ∀ q ∈ s, p ≤ q → y ∈ q.domain → y ∈ p.domain := by
+  constructor
+  · intro h p hp q hq hpq hy
+    obtain ⟨e⟩ := ‹Nonempty E›
+    obtain ⟨a, ha⟩ := Part.dom_iff_mem.mp (Possibility.mem_domain.mp hy)
+    have hm : p ∈ (exists_ x (pred2 (fun _ _ _ ↦ False) x y)).negative s := by
+      refine ⟨hp, ?_, q.update x (.some e), mem_negative_pred2.mpr
+        ⟨⟨q, hq, e, rfl⟩, e, by simp, a, ?_, id⟩,
+        hpq.trans (Possibility.le_update_of_notMem (hx q hq) _)⟩
+      · rintro ⟨r, hr, -⟩
+        obtain ⟨-, _, _, _, _, hf⟩ := mem_positive_pred2.mp hr
+        exact hf
+      · simpa [Possibility.update, Function.update_of_ne hyx] using ha
+    rw [h] at hm
+    obtain ⟨-, _, hb, -⟩ := hm
+    exact hb.fst
+  intro hs R
   ext p
   refine ⟨fun ⟨hp, hpos, hneg⟩ ↦ ?_, fun ⟨hp, a, ha, h⟩ ↦ ⟨hp, fun hpos ↦ ?_, ?_⟩⟩
   · rw [negative_pred2] at hneg
@@ -433,6 +446,18 @@ theorem negative_exists_pred2 [Nonempty E] (R : E → E → W → Prop) {X : Set
     rw [negative_pred2]
     exact (mem_lowerClosure_pred2_randomAssign hs hx hyx (fun e a w ↦ ¬ R e a w) hp).2
       ⟨a, ha, e, h e⟩
+
+/-- At a state whose points all define the same referents, with the quantified variable not among
+them and at least one individual in the domain, the negative update of `∃x R(x, y)`, for a variable
+`y` other than `x`, keeps the points that define `y` and at which nothing bears `R` to the value of
+`y`. The anaphoric presupposition of `y` thus projects, as in (23). -/
+theorem negative_exists_pred2 [Nonempty E] (R : E → E → W → Prop) {X : Set V} {y : V}
+    (hs : State.UniformAt X s) (hx : x ∉ X) (hyx : y ≠ x) :
+    (exists_ x (pred2 R x y)).negative s =
+      {p ∈ s | ∃ a ∈ p.assignment y, ∀ e, ¬ R e a p.world} := by
+  have hn : State.Novel s x := fun p hp hd ↦ hx ((hs p hp).subset hd)
+  exact (forall_negative_exists_pred2_iff hn hyx).2
+    (fun p hp q hq _ hy ↦ (hs p hp).superset ((hs q hq).subset hy)) R
 
 -- (23)
 theorem not_negative_exists_pred2 :
