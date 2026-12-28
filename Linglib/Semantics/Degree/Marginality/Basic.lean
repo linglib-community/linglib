@@ -10,6 +10,7 @@ public import Mathlib.Order.Comparable
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.Quotient
+public import Linglib.Semantics.Degree.Cresswell
 
 /-!
 # Marginal and large differences
@@ -45,6 +46,8 @@ and a large one on either side, are the predicate `MarginalScale.IsML`.
 * `MarginalScale.instIsStrictWeakOrderLargelyLT`,
   `MarginalScale.atMostMarginal_iff_incompRel`: largely smaller than is a strict weak order whose
   incomparability is at most marginal difference.
+* `MarginalScale.cresswellSetoid_largelyLT`: the blocks are the Cresswell degrees of largely
+  smaller than.
 * `MarginalScale.isML_iff`: a scale satisfies ML theory exactly when it has at least two blocks
   and none has an endpoint facing another.
 * `MarginalScale.IsML.infinite_Ioo`: in a scale satisfying ML theory, infinitely many degrees lie
@@ -257,6 +260,12 @@ theorem atMostMarginal_iff_incompRel : ml.AtMostMarginal x y ↔ IncompRel ml.La
   rw [← toBlock_eq_toBlock, le_antisymm_iff, toBlock_le_toBlock, toBlock_le_toBlock, and_comm]
   rfl
 
+variable (ml) in
+/-- The blocks of a marginal scale are the Cresswell degrees of largely smaller than: two degrees
+differ at most marginally exactly when they are indistinguishable under it. -/
+theorem cresswellSetoid_largelyLT : cresswellSetoid ml.LargelyLT = ml.toSetoid :=
+  Setoid.ext fun _ _ ↦ cresswellSetoid_iff_incompRel.trans atMostMarginal_iff_incompRel.symm
+
 /-! ### Scales satisfying ML theory -/
 
 variable (ml) in
@@ -316,6 +325,13 @@ largely. -/
 theorem infinite_Ioo (hxy : ml.LargelyLT x y) : (Set.Ioo x y).Infinite :=
   (h.infinite_setOf hxy).mono (s := {z | ml.MarginallyLT x z ∧ ml.LargelyLT z y}) fun _ hz ↦
     ⟨hz.1.lt, hz.2.lt⟩
+
+/-- In a scale satisfying ML theory, a degree and one that covers it differ at most marginally. -/
+theorem atMostMarginal_of_covBy (hxy : x ⋖ y) : ml.AtMostMarginal x y :=
+  by_contra fun hn ↦
+    have ⟨_, hz⟩ := (h.infinite_Ioo
+      (largelyLT_iff_lt_and_not_atMostMarginal.2 ⟨hxy.1, hn⟩)).nonempty
+    hxy.2 hz.1 hz.2
 
 end IsML
 

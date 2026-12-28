@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Degree.Marginality.Hyperreal
-public import Linglib.Semantics.Degree.Sorites
+public import Linglib.Semantics.Degree.Marginality.Sorites
 public import Mathlib.Algebra.Order.Ring.StandardPart
 public import Mathlib.Analysis.Real.Hyperreal
 
@@ -237,7 +237,7 @@ theorem not_sorites_size :
     (fun _ _ e ↦ Subtype.ext (by simpa using e)) (n := 9999)
     (fun m hm ↦ ⟨⟨m + 1, by simp, by omega⟩, by simp [g₁]; ring⟩) (by simp [g₁₀₀₀₀, g₁]; norm_num)
 
--- (49a)
+-- (49b)
 example : ¬ ∃ y, qs y = qs g₁ + 9999 := fun ⟨y, hy⟩ ↦
   natCast_size_notMem_range (heap := heap) (known := fun _ ↦ True) (size := Subtype.val)
     (H := ω) (x := g₁₀₀₀₀) archimedeanClassMk_omega_neg Subtype.val_injective rfl

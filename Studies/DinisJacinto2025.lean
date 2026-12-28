@@ -3,7 +3,7 @@ module
 public import Linglib.Core.Order.SuccPred.LinearLocallyFinite
 public import Linglib.Semantics.Degree.Marginality.Hom
 public import Linglib.Semantics.Degree.Marginality.Hyperreal
-public import Linglib.Semantics.Degree.Sorites
+public import Linglib.Semantics.Degree.Marginality.Sorites
 public import Studies.Itzhaki2021
 public import Mathlib.Analysis.Real.Hyperreal
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
@@ -20,7 +20,9 @@ intervals](##finitelyMarginal_iff) [maps homomorphically](##exists_isHom_lex_rat
 rational-indexed blocks of integer-indexed locations, [uniquely up to
 rescaling](##IsHom.exists_cautiouslyMonotone) the blocks and the locations within them. In a
 Sorites the bald are [the blocks from the last member's on](##bald_iff_toBlock_le), so [no finite
-series of marginal steps](##not_transGen_marginallyLT) reaches them from the not bald.
+series of marginal steps](##not_transGen_marginallyLT) reaches them from the not bald. The premises
+along succession [hold together](##sorites_covBy_not_bald) in a series that satisfies the theory
+and [are inconsistent](##not_sorites_covBy) in a finite one.
 
 ## Implementation notes
 
@@ -338,6 +340,17 @@ theorem not_transGen_marginallyLT (hx : ¬ Bald ml e x) :
     ¬ Relation.TransGen ml.MarginallyLT x e := fun h ↦
   (sorites_not_bald hx).not_reflTransGen <|
     h.to_reflTransGen.lift id fun _ _ ↦ MarginallyLT.atMostMarginal
+
+/-- In a series that satisfies ML theory, the premises of the Sorites along succession hold
+together of the not bald (§5). -/
+theorem sorites_covBy_not_bald (hml : ml.IsML) (hx : ¬ Bald ml e x) :
+    Sorites (¬ Bald ml e ·) (· ⋖ ·) x e :=
+  (sorites_not_bald hx).mono fun _ _ ↦ hml.atMostMarginal_of_covBy
+
+-- They are inconsistent, for every predicate, in a series with finitely many members between any
+-- two (§6).
+example [LocallyFiniteOrder α] {P : α → Prop} (h : x ≤ e) : ¬ Sorites P (· ⋖ ·) x e :=
+  not_sorites_covBy h
 
 example :
     ¬ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (0, 0)) ∧ Bald (lex ℚ ℤ) (toLex (1, 0)) (toLex (1, 0)) :=
