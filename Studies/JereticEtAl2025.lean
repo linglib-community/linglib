@@ -446,14 +446,14 @@ noncomputable def Parse.meaning (p : Parse) : W → Trivalent :=
     fun x w ↦ atomsBelow x ⊆ full w
 
 /-- The presupposition of a parse holds at the worlds where it is defined. -/
-noncomputable def Parse.presup (p : Parse) : Set W := (Trivalent.gapExt (p.meaning c full))ᶜ
+noncomputable def Parse.presup (p : Parse) : Set W := Trivalent.dom (p.meaning c full)
 
 variable {c full} {p q : Parse} {w : W} {m : Bool}
 
 theorem Parse.mem_presup_iff : w ∈ p.presup c full ↔ atomCount E (c w) ∈ p.numerosity := by
   have h : w ∈ p.presup c full ↔ ∃ x, IsGreatest (p.region (c w)) x := by
-    simp only [Parse.presup, Set.mem_compl_iff, Trivalent.gapExt, Set.mem_ofPred_eq,
-      Parse.meaning, presupOfReferent_eq_undefined_iff, not_not]
+    simp only [Parse.presup, Trivalent.mem_dom, ne_eq, Parse.meaning,
+      presupOfReferent_eq_undefined_iff, not_not]
     exact greatest_dom
   rw [h]
   simp only [Parse.isGreatest_region_iff, exists_eq_left]

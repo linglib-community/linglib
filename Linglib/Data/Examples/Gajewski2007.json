@@ -437,6 +437,44 @@
     "verified": "page-image"
   },
   {
+    "id": "gajewski2007_75a",
+    "source": {
+      "bibkey": "gajewski-2007",
+      "paperLabel": "(75a)"
+    },
+    "language": "stan1293",
+    "primaryText": "It's not true that Bill has visited Mary in weeks.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2007_75b",
+    "source": {
+      "bibkey": "gajewski-2007",
+      "paperLabel": "(75b)"
+    },
+    "language": "stan1293",
+    "primaryText": "It's not the case that Bill arrived until yesterday.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
     "id": "gajewski2007_83",
     "source": {
       "bibkey": "gajewski-2007",

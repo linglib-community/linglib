@@ -243,7 +243,7 @@ sentence can be false where `c` fails, and *Hey, wait a minute* when the sentenc
 `c`. -/
 def Examples.Response.Coherent (φ : W → Trivalent) (c : W → Prop) : Response → Prop
   | .denial => ∃ w, φ w = .false ∧ ¬ c w
-  | .waitAMinute => (gapExt φ)ᶜ ⊆ {w | c w}
+  | .waitAMinute => dom φ ⊆ {w | c w}
 
 variable {v lo hi A M p}
 
@@ -253,7 +253,7 @@ theorem coherent_iff (hp : ∀ w, p .nonBase w → A w) (h : ∃ w, hi < v w ∧
       (r = .denial ↔ c = .abundance) := by
   obtain ⟨w, hS, hM, hA⟩ := h
   cases r <;> cases c <;> simp only [Response.Coherent, Content.prop, sentence_nonBase,
-    restrict_eq_false_iff, gapExt_restrict, Set.compl_union, reduceCtorEq]
+    restrict_eq_false_iff, dom_restrict, reduceCtorEq]
   · simpa using ⟨w, ⟨hM, hS, fun h ↦ hA (hp w h)⟩, hA⟩
   · simpa using fun _ _ hS _ ↦ hS
   · simpa using fun _ hM _ _ ↦ hM
@@ -272,8 +272,8 @@ theorem denial_rows (hp : ∀ w, p .nonBase w → A w) (h : ∃ w, hi < v w ∧ 
     decide +kernel
   simpa only [coherent_iff hp h] using key
 
-theorem compl_gapExt_sentence_subset_iff (h : ∃ w, ¬ hi < v w) (a : Alternant) :
-    (gapExt (sentence v hi M p a))ᶜ ⊆ {w | hi < v w} ↔ a = .nonBase := by
+theorem dom_sentence_subset_iff (h : ∃ w, ¬ hi < v w) (a : Alternant) :
+    dom (sentence v hi M p a) ⊆ {w | hi < v w} ↔ a = .nonBase := by
   obtain ⟨w, hw⟩ := h
   cases a
   · simpa [sentence_base, Set.subset_def] using ⟨w, hw⟩
@@ -283,15 +283,15 @@ theorem compl_gapExt_sentence_subset_iff (h : ∃ w, ¬ hi < v w) (a : Alternant
 with the non-base alternant, whose sentence presupposes one, (27), (30)–(32), (35). -/
 theorem modifier_rows (h : ∃ w, ¬ hi < v w) :
     ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
-      (d.judgment = .acceptable ↔ (gapExt (sentence v hi M p a))ᶜ ⊆ {w | hi < v w}) := by
+      (d.judgment = .acceptable ↔ dom (sentence v hi M p a) ⊆ {w | hi < v w}) := by
   have key : ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
       (d.judgment = .acceptable ↔ a = .nonBase) := by
     decide +kernel
-  simpa only [compl_gapExt_sentence_subset_iff h] using key
+  simpa only [dom_sentence_subset_iff h] using key
 
-theorem compl_gapExt_restrict_sentence_nonempty_iff (h : lo ≤ hi) (hv : ∃ w, v w < lo)
+theorem dom_restrict_sentence_nonempty_iff (h : lo ≤ hi) (hv : ∃ w, v w < lo)
     (a : Alternant) :
-    (gapExt (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a)))ᶜ.Nonempty ↔
+    (dom (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a))).Nonempty ↔
       a = .base := by
   obtain ⟨w, hw⟩ := hv
   cases a
@@ -303,11 +303,11 @@ theorem compl_gapExt_restrict_sentence_nonempty_iff (h : lo ≤ hi) (hv : ∃ w,
 theorem even_rows (h : lo ≤ hi) (hv : ∃ w, v w < lo) :
     ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" → ∀ a ∈ Examples.alternant d,
       (d.judgment = .acceptable ↔
-        (gapExt (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a)))ᶜ.Nonempty) := by
+        (dom (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a))).Nonempty) := by
   have key : ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" →
       ∀ a ∈ Examples.alternant d, (d.judgment = .acceptable ↔ a = .base) := by
     decide +kernel
-  simpa only [compl_gapExt_restrict_sentence_nonempty_iff h hv] using key
+  simpa only [dom_restrict_sentence_nonempty_iff h hv] using key
 
 theorem not_subset_compl_of_image_subset {R : SetRel W W} {m c : Set W}
     (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w ∉ m, R.image {w} ⊆ mᶜ) (hc : c.Nonempty)
@@ -317,14 +317,14 @@ theorem not_subset_compl_of_image_subset {R : SetRel W W} {m c : Set W}
   obtain ⟨v, hv⟩ := hR w
   exact hm w (hcm hw) hv (hloc (SetRel.image_mono (Set.singleton_subset_iff.2 hw) hv))
 
-theorem not_subset_of_image_subset_compl_gapExt {R : SetRel W W} {c : Set W}
+theorem not_subset_of_image_subset_dom {R : SetRel W W} {c : Set W}
     (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w, ¬ M w → R.image {w} ⊆ {v | ¬ M v})
-    (hc : c.Nonempty) (hloc : R.image c ⊆ (gapExt (sentence v hi M p .nonBase))ᶜ) :
+    (hc : c.Nonempty) (hloc : R.image c ⊆ dom (sentence v hi M p .nonBase)) :
     ¬ c ⊆ {w | ¬ M w} :=
   not_subset_compl_of_image_subset (m := {w | M w}) hR hm hc fun w hw ↦ by
     have := hloc hw
-    simp only [sentence_nonBase, Set.mem_compl_iff, mem_gapExt, restrict_eq_undefined_iff,
-      not_or, not_not] at this
+    simp only [sentence_nonBase, mem_dom, ne_eq, restrict_eq_undefined_iff, not_or,
+      not_not] at this
     exact this.1
 
 end Sentence

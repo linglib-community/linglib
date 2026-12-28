@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Logic.Trivalent.Proposition
@@ -6,10 +11,12 @@ public import Linglib.Logic.Trivalent.Part
 /-!
 # Presupposition in trivalent semantics
 
-A *presupposition* of a sentence is a proposition that the sentence takes for granted. The
-*projection problem* is to determine the presuppositions of a compound sentence from those of its
-parts. The conditional below inherits the presupposition that there is a king, which both of its
-parts carry, and not the presupposition that the king has a son, which its consequent carries.
+A sentence with a presupposition denotes a trivalent proposition `p : W → Trivalent`, defined where
+its presupposition holds. The presupposition of `p` is `Trivalent.dom p`, and the sentence that
+presupposes `A` and asserts `B` denotes the conditional event `Trivalent.condEvent A B`. This file
+defines the denotations of sentences with definite descriptions and with factive predicates.
+
+A compound sentence need not inherit the presuppositions of its parts.
 
 Examples [heim-1983]: (1); (2); (3)
 
@@ -17,42 +24,15 @@ Negation preserves a presupposition.
 
 Examples [beaver-2001]: E168; E169
 
-A sentence with a presupposition denotes a trivalent proposition `W → Trivalent`, true or false
-where its presupposition holds and undefined where it fails. A trigger presupposing `A` and
-asserting `B` is the conditional event `Trivalent.condEvent A B`, its presupposition is where it is
-defined, `(Trivalent.gapExt p)ᶜ`, and it holds at `w` when `p w = .true`.
-
-Theories of projection differ in their connectives. Under the Weak Kleene connectives every
-presupposition of a part is one of the whole. Karttunen's filtering connectives are Peters' Middle
-Kleene, Bochvar's truth operator is `fun w ↦ ofProp (p w = .true)`, and the Strong Kleene and Belnap
-connectives are `⊓`, `⊔`, `Trivalent.meetBelnap` and `Trivalent.joinBelnap`. Each projection rule is
-a characterization of its connective, quantified presuppositions project by the trivalent
-quantifiers, and two-dimensional accounts, which read an assertion where its presupposition fails,
-use `TwoDim`.
-
 ## Main definitions
 
-* `Presupposition.StrawsonEntails`: von Fintel's entailment, with the conclusion's presupposition
-  as a premise.
-* `Presupposition.presupOfReferent`: the definite-description combinator.
-* `Presupposition.factive`: the sentence of a factive predicate over any attitude.
-
-## Main results
-
-* `Presupposition.strawsonEntails_iff`: Strawson entailment holds exactly when the conclusion is
-  not false wherever the premise is true.
-* `Presupposition.strawsonEntails_iff_disjoint`: Strawson entailment is the disjointness of the
-  premise's truth and the conclusion's falsity.
-* `Presupposition.strawsonEntails_not_trans`: Strawson entailment is not transitive.
+* `presupOfReferent referent scope`: the sentence that asserts `scope` of the partial `referent`.
+* `factive att p`: the sentence that presupposes `p` and asserts the attitude `att` toward it.
 
 ## References
 
 * [heim-1983]
 * [beaver-2001]
-* [karttunen-1973]
-* [peters-1979]
-* [bochvar-1938]
-* [von-fintel-1999]
 * [kiparsky-kiparsky-1970]
 -/
 
@@ -63,34 +43,6 @@ namespace Presupposition
 open Classical Trivalent
 
 variable {W : Type*}
-
-/-! ### Strawson entailment -/
-
-/-- Strawson entailment ([von-fintel-1999]) requires `q` to be true wherever `p` is true and `q`
-is defined, the conclusion's presupposition being a premise added to the entailment rather than
-something the entailment delivers. -/
-def StrawsonEntails (p q : W → Trivalent) : Prop :=
-  ∀ w, p w = .true → q w ≠ .undefined → q w = .true
-
-theorem strawsonEntails_iff {p q : W → Trivalent} :
-    StrawsonEntails p q ↔ ∀ w, p w = .true → q w ≠ .false :=
-  forall_congr' fun w ↦ imp_congr_right fun _ ↦ by cases q w <;> simp
-
-/-- Strawson entailment is the disjointness of the premise's truth and the conclusion's falsity. -/
-theorem strawsonEntails_iff_disjoint {p q : W → Trivalent} :
-    StrawsonEntails p q ↔ Disjoint (Trivalent.posExt p) (Trivalent.negExt q) :=
-  strawsonEntails_iff.trans
-    ⟨fun h ↦ Set.disjoint_left.2 fun w hp ↦ h w hp, fun h _ hp ↦ Set.disjoint_left.1 h hp⟩
-
-/-- Strawson entailment is not transitive, since an undefined middle term discharges both premises
-vacuously, so it supports no `Preorder`. -/
-theorem strawsonEntails_not_trans :
-    ¬ ∀ p q r : Unit → Trivalent,
-      StrawsonEntails p q → StrawsonEntails q r → StrawsonEntails p r := by
-  intro h
-  have := h (fun _ ↦ .true) (fun _ ↦ .undefined) (fun _ ↦ .false) (fun _ _ h ↦ absurd rfl h)
-    (fun _ h ↦ by simp at h) () rfl (by simp)
-  simp at this
 
 /-! ### Definite descriptions -/
 

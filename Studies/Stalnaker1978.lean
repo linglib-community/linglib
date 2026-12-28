@@ -150,7 +150,7 @@ def FirstPrinciple (cs p : Set W) : Prop := (cs ∩ p).Nonempty ∧ ¬ cs ⊆ p
 /-- The second principle: an assertive utterance expresses, relative to each world of the context
 set, a proposition with a truth value at each world of the context set. -/
 def SecondPrinciple (cs : Set W) (χ : Character W W Trivalent) : Prop :=
-  ∀ v ∈ cs, cs ⊆ (Trivalent.gapExt (χ v))ᶜ
+  ∀ v ∈ cs, cs ⊆ Trivalent.dom (χ v)
 
 /-- The third principle: the proposition expressed at any world of the context set coincides
 within the context set with the proposition expressed at any other. -/
@@ -161,7 +161,7 @@ def ThirdPrinciple (cs : Set W) (χ : Character W W α) : Prop :=
 sentence has a truth value only where `φ` is true, then `φ` is true throughout the context set
 (p. 326). -/
 theorem subset_of_secondPrinciple {χ : Character W W Trivalent} {φ : Set W}
-    (h : SecondPrinciple cs χ) (hφ : ∀ v, (Trivalent.gapExt (χ v))ᶜ ⊆ φ) : cs ⊆ φ :=
+    (h : SecondPrinciple cs χ) (hφ : ∀ v, Trivalent.dom (χ v) ⊆ φ) : cs ⊆ φ :=
   fun w hw ↦ hφ w (h w hw hw)
 
 /-- The third principle holds exactly when the essential effect of the assertion, eliminating the

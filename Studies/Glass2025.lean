@@ -18,7 +18,7 @@ in earlier work (`yiweiDefined`). Table 1, the states of the Common Ground each 
 is derived from the requirements (`Profile.condition_iff`). The profile of *know* comes from
 the factivity class of its language file entry, and a context admits the presupposition of a verb's
 report exactly when it meets the requirement of that profile
-(`subset_compl_gapExt_report_iff`, `rows_admits`).
+(`subset_dom_report_iff`, `rows_admits`).
 
 ## Implementation notes
 
@@ -177,9 +177,9 @@ noncomputable def report (fac : Option Factivity) (att : (W → Prop) → W → 
 
 /-- A context admits the presupposition of a verb's report exactly when it meets the requirement
 of the profile the verb's factivity class gives, (10) for a factive. -/
-theorem subset_compl_gapExt_report_iff (fac : Option Factivity)
+theorem subset_dom_report_iff (fac : Option Factivity)
     (att : (W → Prop) → W → Prop) :
-    c ⊆ (Trivalent.gapExt (report fac att p))ᶜ ↔
+    c ⊆ Trivalent.dom (report fac att p) ↔
       ∀ pr ∈ Profile.ofFactivity fac, pr.condition c p := by
   cases fac <;>
     simp [report, Profile.ofFactivity, factive, Set.subset_def, Profile.condition, EntailsP]
@@ -191,10 +191,10 @@ theorem know_profile : Profile.ofFactivity know.factivity = some .factive := rfl
 
 -- (10): the report of *know*, whatever attitude it asserts, is admitted where the complement is
 -- Common Ground, and that of *think* everywhere
-theorem subset_compl_gapExt_know_iff (att : (W → Prop) → W → Prop) :
-    c ⊆ (Trivalent.gapExt (report know.factivity att p))ᶜ ↔ EntailsP c p := by
+theorem subset_dom_know_iff (att : (W → Prop) → W → Prop) :
+    c ⊆ Trivalent.dom (report know.factivity att p) ↔ EntailsP c p := by
   simpa [know_profile, Profile.condition] using
-    subset_compl_gapExt_report_iff (c := c) (p := p) know.factivity att
+    subset_dom_report_iff (c := c) (p := p) know.factivity att
 
 theorem gapExt_report_think (att : (W → Prop) → W → Prop) :
     Trivalent.gapExt (report think.factivity att p) = ∅ := by

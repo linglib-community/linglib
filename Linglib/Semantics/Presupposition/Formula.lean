@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Logic.Propositional.Trivalent
@@ -213,14 +218,14 @@ theorem nonempty_atom : Formula Atom → Nonempty Atom
   | not F => nonempty_atom F
   | bin _ F _ => nonempty_atom F
 
-theorem subset_compl_gapExt_middleKleene_bin_iff {c : Connective} {F G : Formula Atom} {C : Set W} :
-    C ⊆ (Trivalent.gapExt ((bin c F G).middleKleene I))ᶜ ↔
-      C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ ∧
-        c.localContext C (F.truth I) ⊆ (Trivalent.gapExt (G.middleKleene I))ᶜ := by
+theorem subset_dom_middleKleene_bin_iff {c : Connective} {F G : Formula Atom} {C : Set W} :
+    C ⊆ Trivalent.dom ((bin c F G).middleKleene I) ↔
+      C ⊆ Trivalent.dom (F.middleKleene I) ∧
+        c.localContext C (F.truth I) ⊆ Trivalent.dom (G.middleKleene I) := by
   have hl (w) : w ∈ c.localContext C (F.truth I) ↔ w ∈ C ∧
       w ∈ c.localContext Set.univ (F.truth I) := by
     cases c <;> simp [Connective.localContext]
-  simp only [Set.subset_def, Trivalent.mem_compl_gapExt, middleKleene_bin_ne_undefined I, hl,
+  simp only [Set.subset_def, Trivalent.mem_dom, middleKleene_bin_ne_undefined I, hl,
       and_imp]
   exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw hc ↦ (h w hw).2 hc⟩,
     fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩

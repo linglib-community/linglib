@@ -33,7 +33,7 @@ presupposition of *glad* and the assertion of wanting `p` false.
   problem Villalta raises.
 * `Desire.BestWorlds.want_inter_iff`: wanting a conjunction is wanting each conjunct, which makes
   *sorry* anti-additive in its complement.
-* `Desire.BestWorlds.compl_gapExt_regret`: *sorry* has the presupposition of *glad*.
+* `Desire.BestWorlds.dom_regret`: *sorry* has the presupposition of *glad*.
 * `Desire.BestWorlds.ssubset_of_glad_ne_undefined`: the presupposition of *glad* makes the domain
   properly contain the belief worlds.
 
@@ -153,8 +153,8 @@ variable {dox base g p} {w : W}
 variable (dox base g p) in
 /-- *Sorry* has the presupposition of *glad*, since *want* presupposes as much of `¬p` as of
 `p`. -/
-theorem compl_gapExt_regret :
-    (Trivalent.gapExt (regret dox base g p))ᶜ = (Trivalent.gapExt (glad dox base g p))ᶜ := by
+theorem dom_regret :
+    Trivalent.dom (regret dox base g p) = Trivalent.dom (glad dox base g p) := by
   ext; simp [regret, glad, isContingent_compl]
 
 /-- If *glad* is defined, its domain properly contains the belief worlds ([von-fintel-1999], p.

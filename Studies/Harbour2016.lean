@@ -15,6 +15,7 @@ public import Linglib.Syntax.Category.Pronoun.Reference
 public import Linglib.Languages.Tamil.Pronouns
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Semantics.Reference.Demonstrative
+public import Linglib.Semantics.Reference.Presupposition
 
 /-!
 # Harbour (2016): Impossible Persons

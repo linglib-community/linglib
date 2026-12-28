@@ -1,51 +1,38 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
-public import Linglib.Logic.Propositional.Basic
+public import Linglib.Logic.Propositional.Trivalent
 public import Linglib.Semantics.Presupposition.Basic
 public import Mathlib.Data.Set.Lattice.Bounded
 
 /-!
 # Presuppositions in context
 
-A context set admits a sentence with a presupposition when it entails the presupposition, in the
-tradition of Stalnaker, Karttunen and Heim: for a trivalent proposition `p`, when `C ⊆
-(Trivalent.gapExt p)ᶜ`. An embedded clause is checked in its local context. Karttunen's table gives
-the local contexts of the connectives. A first argument and the argument of negation are evaluated
-in the context itself. The second argument of a conjunction or a conditional is evaluated in the
-context updated with the first argument, and a second disjunct in the context updated with the first
-disjunct's negation. The complement of an attitude verb is evaluated in the image of the context
-under the subject's doxastic accessibility, which admits a sentence iff the context entails the core
-of its presupposition along the relation, so the report presupposes that the subject believes what
-the complement presupposes.
+A context set `C` admits a trivalent proposition `p` when `p` is defined throughout it, that is,
+when `C ⊆ Trivalent.dom p`. We define the local context in which the second argument of a
+connective is evaluated, and show that a context admits a sentence built by a filtering connective
+when it admits the first argument and the local context admits the second.
 
-Several accounts of projection agree on the table and differ in why it holds. Karttunen's filtering
-connectives, Peters' Middle Kleene connectives, are admittance in it, Heim's context change
-potentials evaluate their second argument in it, and Schlenker
-derives it from transparency. They part at disjunction, where the table is asymmetric and symmetric
-filtering is `TwoDim.orFilter`.
+## Main definitions
 
-Accommodating a presupposition restricts the context to where the sentence is defined, and
-Doron and Wehbe require that the sentence then still be informative, which holds exactly when it
-is false somewhere in the context.
+* `Connective.localContext C A`: the local context of the second argument of a connective in the
+  context `C`, where `A` is the content of the first.
 
-## Main declarations
+## Main results
 
-* `Connective.localContext`: the local context of the second argument of a connective.
-* `subset_compl_gapExt_meetMiddle_iff`, `subset_compl_gapExt_compl_joinMiddle_iff`,
-  `subset_compl_gapExt_joinMiddle_iff`: the filtering connectives are admittance in the local
-  contexts.
-* `inter_compl_gapExt_subset_posExt_iff`: a sentence is uninformative after accommodation exactly
-  when it is false nowhere in the context.
+* `subset_dom_middleKleene_iff`: admittance of the Middle Kleene connectives.
+* `inter_dom_subset_posExt_iff`: `C` restricted to the domain of `p` entails `p` if and only if `p`
+  is false nowhere in `C`.
 
 ## References
 
 * [stalnaker-1974]
-* [heim-1983]
-* [heim-1992]
-* [karttunen-1973]
 * [karttunen-1974-presupposition]
 * [peters-1979]
-* [schlenker-2009]
 * [doron-wehbe-2022]
 * [spector-2025]
 -/
@@ -72,42 +59,15 @@ open Propositional.Connective
 
 variable {C : Set W} {p q : W → Trivalent}
 
-/-- A context admits Karttunen's filtering conjunction exactly when it admits the first conjunct and
-the second conjunct's local context admits the second. -/
-theorem subset_compl_gapExt_meetMiddle_iff :
-    C ⊆ (Trivalent.gapExt (fun w ↦ (p w).meetMiddle (q w)))ᶜ ↔
-      C ⊆ (Trivalent.gapExt p)ᶜ ∧
-        conj.localContext C (Trivalent.posExt p) ⊆ (Trivalent.gapExt q)ᶜ := by
-  simp only [Set.subset_def, Trivalent.mem_compl_gapExt, ne_eq,
-      Trivalent.meetMiddle_eq_undefined_iff, not_or, not_and, localContext, Set.mem_inter_iff,
-      Trivalent.mem_posExt, and_imp]
-  exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw ↦ (h w hw).2⟩,
-    fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
-
-/-- A context admits Karttunen's filtering conditional exactly when it admits the antecedent and the
-consequent's local context admits the consequent. -/
-theorem subset_compl_gapExt_compl_joinMiddle_iff :
-    C ⊆ (Trivalent.gapExt (fun w ↦ ((p w)ᶜ).joinMiddle (q w)))ᶜ ↔
-      C ⊆ (Trivalent.gapExt p)ᶜ ∧
-        cond.localContext C (Trivalent.posExt p) ⊆ (Trivalent.gapExt q)ᶜ := by
-  simp only [Set.subset_def, Trivalent.mem_compl_gapExt, ne_eq,
-      Trivalent.joinMiddle_eq_undefined_iff, Trivalent.compl_eq_undefined_iff,
-      Trivalent.compl_eq_false_iff, not_or, not_and, localContext, Set.mem_inter_iff,
-      Trivalent.mem_posExt, and_imp]
-  exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw ↦ (h w hw).2⟩,
-    fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
-
-/-- A context admits Karttunen's filtering disjunction exactly when it admits the first disjunct and
-the second disjunct's local context admits the second. -/
-theorem subset_compl_gapExt_joinMiddle_iff :
-    C ⊆ (Trivalent.gapExt (fun w ↦ (p w).joinMiddle (q w)))ᶜ ↔
-      C ⊆ (Trivalent.gapExt p)ᶜ ∧
-        disj.localContext C (Trivalent.posExt p) ⊆ (Trivalent.gapExt q)ᶜ := by
-  simp only [Set.subset_def, Trivalent.mem_gapExt, Trivalent.joinMiddle_eq_undefined_iff, not_or,
-      not_and, localContext, Set.mem_inter_iff, Set.mem_compl_iff, Trivalent.mem_posExt, and_imp]
-  refine ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw h1 ↦ ?_⟩, fun h w hw ↦ ⟨h.1 w hw, ?_⟩⟩
-  · exact (h w hw).2 (by have := (h w hw).1; cases hp : p w <;> simp_all)
-  · exact fun _ ↦ h.2 w hw (by intro h1; simp_all)
+/-- A context admits a Middle Kleene compound if and only if it admits the first argument and the
+local context admits the second. -/
+theorem subset_dom_middleKleene_iff (c : Connective) :
+    C ⊆ Trivalent.dom (fun w ↦ c.table .middleKleene (p w) (q w)) ↔
+      C ⊆ Trivalent.dom p ∧ c.localContext C (Trivalent.posExt p) ⊆ Trivalent.dom q := by
+  simp only [Set.subset_def, ← forall_and, Trivalent.mem_dom]
+  refine forall_congr' fun w ↦ ?_
+  cases c <;> cases hp : p w <;> cases hq : q w <;>
+    simp [localContext, Connectives.middleKleene, hp]
 
 /-! ### Informativity after accommodation
 
@@ -118,9 +78,9 @@ defined. Doron and Wehbe's constraint asks that the sentence still be informativ
 false nowhere in it. [doron-wehbe-2022]'s Post-Accommodation Informativity asks of a felicitous
 utterance that it not be entailed in this way, that `(C ∩ negExt p).Nonempty`
 ([spector-2025], (3) and (4)). -/
-theorem inter_compl_gapExt_subset_posExt_iff :
-    C ∩ (Trivalent.gapExt p)ᶜ ⊆ Trivalent.posExt p ↔ Disjoint C (Trivalent.negExt p) := by
-  simp only [Set.subset_def, Set.disjoint_left, Set.mem_inter_iff, Trivalent.mem_compl_gapExt,
+theorem inter_dom_subset_posExt_iff :
+    C ∩ Trivalent.dom p ⊆ Trivalent.posExt p ↔ Disjoint C (Trivalent.negExt p) := by
+  simp only [Set.subset_def, Set.disjoint_left, Set.mem_inter_iff, Trivalent.mem_dom,
     Trivalent.mem_posExt, Trivalent.mem_negExt, and_imp]
   exact forall₂_congr fun w _ ↦ by cases p w <;> decide
 

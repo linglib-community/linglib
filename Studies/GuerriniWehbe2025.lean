@@ -36,7 +36,7 @@ thus a presupposition, and a plural definite is odd
   alternative is true when the prejacent is, as in every case here.
 * The common ground is a set of worlds. A sentence is informative once its presupposition is
   accommodated when it is false somewhere in the common ground
-  (`Presupposition.inter_compl_gapExt_subset_posExt_iff`).
+  (`Presupposition.inter_dom_subset_posExt_iff`).
 * The higher `pex` over a negated plural does not change its truth conditions and is not
   modelled, and local accommodation below negation is the positive case for the negated
   predicate.

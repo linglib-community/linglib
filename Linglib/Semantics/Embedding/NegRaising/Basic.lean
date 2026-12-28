@@ -82,7 +82,7 @@ noncomputable def box (R H : SetRel W W) (φ : W → Trivalent) : W → Trivalen
 open Classical in
 theorem box_ne_undefined_iff :
     box R H φ w ≠ .undefined ↔
-      w ∈ H.core (Trivalent.gapExt φ)ᶜ ∧ w ∈ excludedMiddle R (Trivalent.posExt φ) :=
+      w ∈ H.core (Trivalent.dom φ) ∧ w ∈ excludedMiddle R (Trivalent.posExt φ) :=
   (not_congr Trivalent.condEvent_eq_undefined_iff).trans not_not
 
 /-- The predicate is false exactly when the complement's presupposition holds throughout `H` and
