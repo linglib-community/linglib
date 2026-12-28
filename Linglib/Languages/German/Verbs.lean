@@ -509,21 +509,21 @@ def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .no
 
 /-- Where every object of an entry is accusative, the roles its basic diathesis has by case are
 those it has by the number of its core arguments. -/
-theorem roles_coded_eq_construction :
+theorem roles_codingFrame_eq_construction :
     ∀ v ∈ allVerbs, (∀ c ∈ v.objects, c = .acc) → ∀ d ∈ v.valency.diatheses.head?,
       coding.roles (v.toCaseFrame.codingFrame d) = d.codingFrame := by
   decide
 
 /-- The basic diathesis of a verb with a dative object is intransitive by case and transitive by
 the number of its core arguments. -/
-theorem not_transitive_roles_coded_of_dative :
+theorem not_transitive_roles_codingFrame_of_dative :
     ∀ v ∈ [danken, gratulieren, helfen], ∀ d ∈ v.valency.diatheses.head?,
       ¬ (coding.roles (v.toCaseFrame.codingFrame d)).Transitive ∧ d.codingFrame.Transitive := by
   decide
 
 /-- The diatheses of the entries with no nominative term are the impersonal ones, with an
 expletive subject. -/
-theorem impersonal_roles_coded_iff :
+theorem impersonal_roles_codingFrame_iff :
     ∀ v ∈ allVerbs, ∀ d ∈ v.valency.diatheses,
       (coding.roles (v.toCaseFrame.codingFrame d)).Impersonal ↔ d.external = some .expletive := by
   decide

@@ -276,7 +276,7 @@ def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .no
 
 /-- The basic diathesis of an entry is transitive by case exactly when its case frame has a
 nominative and an accusative. -/
-theorem transitive_roles_coded_iff :
+theorem transitive_roles_codingFrame_iff :
     ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
       (coding.roles (v.toCaseFrame.codingFrame d)).Transitive ↔
         .nom ∈ v.cases ∧ .acc ∈ v.cases := by
@@ -284,13 +284,13 @@ theorem transitive_roles_coded_iff :
 
 /-- The basic diathesis of an entry is impersonal by case exactly when its case frame has no
 nominative. -/
-theorem impersonal_roles_coded_iff :
+theorem impersonal_roles_codingFrame_iff :
     ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
       (coding.roles (v.toCaseFrame.codingFrame d)).Impersonal ↔ .nom ∉ v.cases := by
   decide
 
 /-- The dative recipient of *gefa* 'give' is an oblique by case, beside an A and a P. -/
-theorem roles_coded_gefa :
+theorem roles_codingFrame_gefa :
     ∀ d ∈ gefa.valency.diatheses.head?, ∀ i, ∀ s ∈ d.links.get i,
       coding.roles (gefa.toCaseFrame.codingFrame d) i =
         .term (match s with | .external => .A | .complement 0 => .X | _ => .P) := by
