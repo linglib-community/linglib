@@ -190,7 +190,7 @@ jobs:
         run: python3 scripts/check_examples.py
 
       - name: Export human checks
-        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity Linglib.Semantics.Presupposition.LocalContext > .lake/build/checks.json
+        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity Linglib.Semantics.Presupposition.LocalContext Linglib.Semantics.Degree.Basic Linglib.Semantics.Degree.Comparative Linglib.Semantics.Degree.Quantifier Linglib.Semantics.Degree.MaxComparative Linglib.Semantics.Degree.Little Linglib.Semantics.Degree.Superlative Linglib.Semantics.Degree.Boundedness.Defs Linglib.Semantics.Degree.Boundedness.Order Linglib.Semantics.Degree.PositiveStandard.Defs Linglib.Semantics.Degree.PositiveStandard.Basic Linglib.Semantics.Degree.PositiveStandard.Excess Linglib.Semantics.Degree.Modifier Linglib.Semantics.Degree.Cresswell Linglib.Semantics.Delineation > .lake/build/checks.json
 
       - name: Compose site
         run: |
@@ -202,7 +202,7 @@ jobs:
           python3 scripts/gen_home_page.py --out .lake/build/doc-site
           # The bibliography at /bibliography/, with where each work is cited.
           python3 scripts/gen_bibliography_page.py --out .lake/build/doc-site/bibliography
-          # The rebuilt landing, study and theory pages, read from doc-gen4's untouched output and
+          # The list of files and the rebuilt study and theory pages, read from doc-gen4's untouched output and
           # written over its copy at /docs/, each declaration with its human checks. A declaration
           # that loses its anchor fails the deploy.
           # /docs-new/, where the study pages were previewed, forwards to them.
@@ -210,10 +210,13 @@ jobs:
             --redirect .lake/build/doc-site/docs-new --checks .lake/build/checks.json
           # The text pages, written over the pages above at the same addresses: a source's items
           # as a text to read at its study's address, and each file with a text at its own, each
-          # item with the Lean that states it. /docs/ becomes their front page, the topics are
-          # under /docs/topics/, and the addresses they had under /wiki/ forward to them.
+          # item with the Lean that states it. They are listed at /docs/texts/, and the addresses
+          # they had under /wiki/ and /docs/topics/ forward to them.
           python3 scripts/gen_checks_pages.py --checks .lake/build/checks.json \
             --out .lake/build/doc-site
+          # The front page at /docs/, a map of the subjects over the list of them, and the page of
+          # each subject and language. Last, since it checks that what it links to is there.
+          python3 scripts/gen_map_page.py --out .lake/build/doc-site
           # The dependency map at /taproot/, a development page that nothing links to and that asks
           # not to be indexed. It is absent when the steps that build it did not run.
           if [ -f .lake/build/taproot-map/index.html ]; then

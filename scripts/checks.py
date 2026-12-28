@@ -515,15 +515,6 @@ def seed_modules(prefixes):
         if not paths:
             sys.exit(f"no module at or under {prefix}")
         out |= {".".join(p.relative_to(ROOT).with_suffix("").parts) for p in paths}
-    # The files the articles of a topic draw on, which `gen_checks_pages.py` sets as its text.
-    for path in sorted((ROOT / "topics").glob("*.toml")):
-        with open(path, "rb") as f:
-            topic = tomllib.load(f)
-            for article in topic.get("article", []):
-                out |= {ref.partition("#")[0] for ref in article.get("sections", [])}
-            out.add(topic["lead"])
-            for category in topic.get("category", []):
-                out |= set(category["files"])
     return sorted(out)
 
 

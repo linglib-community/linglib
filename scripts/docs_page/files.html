@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs | Linglib</title>
-<meta name="description" content="The API documentation of Linglib: its theory, studies, languages, data and core.">
+<title>Files | Linglib</title>
+<meta name="description" content="Every file of Linglib: its theory, studies, languages, data and core.">
 <!--SITE_HEAD-->
 <style>
-/* The landing page of the docs: the search, and the library's modules in folds */
+/* The list of files: a filter, and the library's modules in folds */
 :root { --study: #16a34a; --theory: #4f6fd0; --frag: #c0801f; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 @media (prefers-color-scheme: dark) {
   :root { --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; }
@@ -52,10 +52,10 @@
 <!--SITE_HEADER-->
 
 <main class="main">
-  <h1>Docs</h1>
-  <form class="search" action="search.html" role="search">
+  <h1>Files</h1>
+  <form class="search" action="../search.html" role="search">
     <input id="q" name="q" type="search" placeholder="Filter, or Enter to search declarations" aria-label="Filter this page, or press Enter to search declarations" autocomplete="off" spellcheck="false">
-    <p class="go" id="go" hidden><a href="search.html" id="go-link"></a></p>
+    <p class="go" id="go" hidden><a href="../search.html" id="go-link"></a></p>
   </form>
   <div class="tree" id="tree">
 <!--TREE-->
@@ -82,7 +82,7 @@
     for (const s of sections) s.hidden = !s.querySelector("li:not([hidden])");
     go.hidden = !on;
     if (on) {
-      goLink.href = "search.html?q=" + encodeURIComponent(q.value.trim());
+      goLink.href = "../search.html?q=" + encodeURIComponent(q.value.trim());
       goLink.textContent = "Search the declarations for “" + q.value.trim() + "”";
     }
   }
