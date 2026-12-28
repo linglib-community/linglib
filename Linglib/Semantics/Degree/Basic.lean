@@ -8,16 +8,15 @@ public import Mathlib.Order.UpperLower.Basic
 # Sets of degrees
 
 A *gradable* predicate is one that holds of an individual to a degree, as *high* does. The degrees
-to which it holds of an individual form a set. A mountain 4,000 m high is 3,000 m high too, so
-*high* holds of it to every degree up to 4,000 m, and a measure `μ : α → D` gives each individual
-`x` the set of degrees `Set.Iic (μ x)`. In general a predicate gives each individual `x` some set of
-degrees `P x`, for `P : α → Set D`.
+to which it holds of an individual form a set. A mountain 4,000 m high is also 3,000 m high, so
+*high* holds of it to every degree up to 4,000 m. A measure `μ : α → D` thus gives each individual
+`x` the set of degrees `Set.Iic (μ x)`, and in general a gradable predicate is a function
+`P : α → Set D`.
 
-An extent is a set of degrees closed in one direction. A positive extent is a lower set, as the
-degrees an individual reaches are, and a negative extent is an upper set, as the degrees it falls
-short of are. The negative polarity acts on sets by complement and the complement of an upper set is
-a lower set, so `s` is an extent of polarity `p` when `p • s` is a lower set. On a linear scale a
-nonempty extent included in an extent other than the whole scale has the polarity of that extent.
+An *extent* is a set of degrees closed in one direction. A positive extent is a lower set, such as
+the degrees an individual reaches, and a negative extent is an upper set, such as the degrees it
+falls short of. The negative polarity acts on sets by complement, so `s` is an extent of polarity
+`p` if `p • s` is a lower set.
 
 ## Main results
 
@@ -48,8 +47,8 @@ end Preorder
 
 variable [LinearOrder D]
 
-/-- A set that contains everything below one of its points and is convex is a nonempty lower
-set: the positive degrees of [kennedy-2001] are the nonempty positive extents. -/
+/-- A convex set of degrees contains everything below one of its points iff it is a nonempty lower
+set, so the positive degrees of [kennedy-2001] are the nonempty positive extents. -/
 theorem exists_forall_le_mem_iff (hs : s.OrdConnected) :
     (∃ p ∈ s, ∀ q, q ≤ p → q ∈ s) ↔ s.Nonempty ∧ IsLowerSet s :=
   ⟨fun ⟨p, hp, h⟩ ↦ ⟨⟨p, hp⟩, fun a b hba ha ↦ by
@@ -81,8 +80,6 @@ theorem smul_Iic_ne_univ [NoMaxOrder D] (q : Polarity) (a : D) : q • Set.Iic a
   · exact fun h ↦ (exists_gt a).elim fun d hd ↦ hd.not_ge (h.ge trivial)
   · exact fun h ↦ (h.ge trivial : a ∈ (Set.Iic a)ᶜ) le_rfl
 
-/-- On a scale with no greatest degree, the extents of two measures are included in one another
-only if they have the same polarity. -/
 theorem eq_of_smul_Iic_subset [NoMaxOrder D] (h : p • Set.Iic a ⊆ q • Set.Iic b) : p = q :=
   eq_of_isLowerSet_smul (isLowerSet_smul_smul_Iic p a) (isLowerSet_smul_smul_Iic q b)
     (nonempty_smul_Iic p a) (smul_Iic_ne_univ q b) h

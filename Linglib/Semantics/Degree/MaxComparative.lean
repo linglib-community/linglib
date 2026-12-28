@@ -10,26 +10,22 @@ public import Mathlib.Order.Completion
 # The max-quantified comparative
 
 The clausal comparative of von Stechow and Rullmann relates the degrees `S` of the than-clause to
-the degrees `T` of the matrix clause: `S` has a greatest degree, and some degree of `T` stands in a
-comparison to it, *more* at `.gt` and *as* at `.ge`. At these it says that `S` has a greatest degree
-and that some degree of `T` bounds `S`, strictly or weakly. When `T` has a greatest degree it is the
-degree quantifier of the than-clause below that degree. The matrix degree is existential, so at
-`.le` and `.lt` the relation does not compare greatest degrees.
-
-Between lower sets on a linear scale the strict relation is the comparative by inclusion together
-with the requirement that the than-clause have a greatest degree. It is also `<` in the
-Dedekind–MacNeille completion of the scale, between the principal cut of the greatest degree of `S`
-and the cut that `T` generates.
+the degrees `T` of the matrix clause. It holds if `S` has a greatest degree and some degree of `T`
+stands in a given comparison to it, `>` for *more* and `≥` for *as*.
 
 ## Main definitions
 
-* `MaxComparative c S T`: the greatest degree of `S` stands in the comparison `c` to some degree of
-  `T`.
+* `MaxComparative`: the max-quantified comparative under a comparison.
 
 ## Main results
 
 * `maxComparative_gt_iff_comparative`: between lower sets it is the comparative by inclusion.
 * `maxComparative_gt_iff_principal_lt`: the strict comparative as a comparison of cuts.
+
+## Implementation notes
+
+The matrix degree is existential, so at `.le` and `.lt` the relation does not compare greatest
+degrees.
 
 ## References
 
@@ -48,28 +44,26 @@ variable {α D : Type*}
 section MaxComparative
 variable [Preorder D] {c c' : Comparison} {R S T : Set D} {a b : D}
 
-/-- The max-quantified comparative under the comparison `c` holds of the than-clause degrees `S`
-and the matrix degrees `T` when `S` has a greatest degree `δ` and some degree of `T` stands in
-`c` to `δ`. -/
+/-- The **max-quantified comparative** under the comparison `c` holds of the than-clause degrees `S`
+and the matrix degrees `T` if `S` has a greatest degree `δ` and some degree of `T` stands in `c` to
+`δ`. -/
 def MaxComparative (c : Comparison) (S T : Set D) : Prop :=
   ∃ δ, IsGreatest S δ ∧ (T ∩ c.interval δ).Nonempty
 
-/-- A max-quantified comparative entails the comparatives with weaker comparisons, the equative
-from the strict comparative in particular. -/
 theorem MaxComparative.mono (hc : ∀ a b : D, c.Rel a b → c'.Rel a b)
     (h : MaxComparative c S T) : MaxComparative c' S T :=
   let ⟨δ, hδ, d, hd, hr⟩ := h
   ⟨δ, hδ, d, hd, hc _ _ hr⟩
 
-/-- The strict comparative holds when the than-clause has a greatest degree and some matrix
-degree lies strictly above every degree of the than-clause. -/
+/-- The strict comparative holds iff the than-clause has a greatest degree and some matrix degree
+lies strictly above every degree of the than-clause. -/
 theorem maxComparative_gt_iff :
     MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ (T ∩ strictUpperBounds S).Nonempty :=
   ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨⟨δ, hδ⟩, by rwa [hδ.strictUpperBounds_eq]⟩,
     fun ⟨⟨δ, hδ⟩, h⟩ ↦ ⟨δ, hδ, by rwa [hδ.strictUpperBounds_eq] at h⟩⟩
 
-/-- The equative holds when the than-clause has a greatest degree and some matrix degree is an
-upper bound of the than-clause. -/
+/-- The equative holds iff the than-clause has a greatest degree and some matrix degree is an upper
+bound of the than-clause. -/
 theorem maxComparative_ge_iff :
     MaxComparative .ge S T ↔ (∃ δ, IsGreatest S δ) ∧ (T ∩ upperBounds S).Nonempty :=
   ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨⟨δ, hδ⟩, by rwa [hδ.upperBounds_eq]⟩,
@@ -79,8 +73,8 @@ theorem MaxComparative.exists_lt (h : MaxComparative .gt S T) (ha : a ∈ S) : �
   let ⟨_, hδ, d, hd, hlt⟩ := h
   ⟨d, hd, (hδ.2 ha).trans_lt hlt⟩
 
-/-- The max-quantified comparative is transitive, so *more P than Q* and *more Q than R* give
-*more P than R* with no uniqueness assumption on any of the three sides. -/
+/-- The strict max-quantified comparative is transitive, so *more P than Q* and *more Q than R* give
+*more P than R*. -/
 theorem MaxComparative.trans (h₁ : MaxComparative .gt S T) (h₂ : MaxComparative .gt R S) :
     MaxComparative .gt R T :=
   let ⟨δ, hδ, _, hd, hlt⟩ := h₂
@@ -92,30 +86,24 @@ theorem maxComparative_singleton : MaxComparative c {b} {a} ↔ c.Rel a b :=
   ⟨fun ⟨_, hδ, _, hd, hr⟩ ↦ mem_singleton_iff.1 hδ.1 ▸ mem_singleton_iff.1 hd ▸ hr,
     fun h ↦ ⟨b, isGreatest_singleton, a, rfl, h⟩⟩
 
-/-- Under unique matrix and than-clause witnesses, the max-quantified comparative compares their
-measures directly. -/
 theorem maxComparative_image_iff_of_unique {μ : α → D} {P Q : Set α} {xa xb : α} (ha : xa ∈ P)
     (ha' : ∀ x ∈ P, x = xa) (hb : xb ∈ Q) (hb' : ∀ x ∈ Q, x = xb) :
     MaxComparative c (μ '' Q) (μ '' P) ↔ c.Rel (μ xa) (μ xb) := by
   rw [eq_singleton_iff_unique_mem.2 ⟨ha, ha'⟩, eq_singleton_iff_unique_mem.2 ⟨hb, hb'⟩,
     image_singleton, image_singleton, maxComparative_singleton]
 
-/-- When the matrix degrees have a greatest degree `a`, the equative says that the greatest
-than-clause degree is at most `a`. -/
 theorem maxComparative_ge_iff_maxIn (hT : IsGreatest T a) :
     MaxComparative .ge S T ↔ Quantifier.MaxIn (Iic a) S :=
   ⟨fun ⟨δ, hδ, _, hd, hle⟩ ↦ ⟨δ, hle.trans (hT.2 hd), hδ⟩,
     fun ⟨δ, hle, hδ⟩ ↦ ⟨δ, hδ, a, hT.1, hle⟩⟩
 
-/-- When the matrix degrees have a greatest degree `a`, the strict comparative says that the
-greatest than-clause degree is below `a`. -/
+/-- If the matrix degrees have a greatest degree `a`, the strict comparative holds iff the greatest
+than-clause degree is below `a`. -/
 theorem maxComparative_gt_iff_maxIn (hT : IsGreatest T a) :
     MaxComparative .gt S T ↔ Quantifier.MaxIn (Iio a) S :=
   ⟨fun ⟨δ, hδ, _, hd, hlt⟩ ↦ ⟨δ, lt_of_lt_of_le hlt (hT.2 hd), hδ⟩,
     fun ⟨δ, hlt, hδ⟩ ↦ ⟨δ, hδ, a, hT.1, hlt⟩⟩
 
-/-- Into a lower set of matrix degrees, the equative is inclusion of a than-clause that has a
-greatest degree. -/
 theorem maxComparative_ge_iff_subset (hT : IsLowerSet T) :
     MaxComparative .ge S T ↔ (∃ δ, IsGreatest S δ) ∧ S ⊆ T :=
   ⟨fun ⟨δ, hδ, _, hd, hle⟩ ↦ ⟨⟨δ, hδ⟩, fun _ hs ↦ hT ((hδ.2 hs).trans hle) hd⟩,
@@ -161,8 +149,8 @@ theorem maxComparative_gt_trichotomy (ha : IsGreatest S a) (hb : IsGreatest T b)
   (lt_trichotomy a b).imp (fun h ↦ ⟨a, ha, b, hb.1, h⟩) <|
     Or.imp_right fun h ↦ ⟨b, hb, a, ha.1, h⟩
 
-/-- Between lower sets, the strict comparative is the comparative by inclusion of a than-clause that
-has a greatest degree. -/
+/-- Between lower sets, the strict max-quantified comparative holds iff the than-clause has a
+greatest degree and its degrees are properly included in the matrix degrees. -/
 theorem maxComparative_gt_iff_comparative (hS : IsLowerSet S) (hT : IsLowerSet T) :
     MaxComparative .gt S T ↔ (∃ δ, IsGreatest S δ) ∧ Polarity.Comparative .positive S T := by
   refine ⟨fun ⟨δ, hδ, d, hd, hlt⟩ ↦ ⟨⟨δ, hδ⟩, fun _ hs ↦ hT ((hδ.2 hs).trans hlt.le) hd,
@@ -199,11 +187,9 @@ end SetOfDegrees
 
 /-! ### Comparison in the completion
 
-A set of degrees generates a cut of the scale, `Concept.ofObjects (· ≤ ·) S`, its least upper
-bound in the Dedekind–MacNeille completion, and a set with a greatest degree generates the
-principal cut of that degree. Comparing two degrees is comparing their principal cuts, along
-`DedekindCut.principalEmbedding`, and the strict comparative compares the greatest than-clause
-degree with the cut of the matrix degrees. -/
+A set of degrees `S` generates a cut of the scale, `Concept.ofObjects (· ≤ ·) S`, which is its least
+upper bound in the Dedekind–MacNeille completion. A set with a greatest degree generates the
+principal cut of that degree. -/
 
 section Cut
 open DedekindCut
@@ -218,8 +204,8 @@ theorem Comparison.rel_principal [PartialOrder D] (c : Comparison) {a b : D} :
 
 variable [LinearOrder D] {S T : Set D} {a b : D}
 
-/-- On a linear scale the strict comparative holds when the principal cut of the greatest
-than-clause degree lies strictly below the cut the matrix degrees generate. -/
+/-- On a linear scale, the strict comparative holds iff the than-clause has a greatest degree whose
+principal cut lies strictly below the cut that the matrix degrees generate. -/
 theorem maxComparative_gt_iff_principal_lt :
     MaxComparative .gt S T ↔
       ∃ δ, IsGreatest S δ ∧ principal δ < Concept.ofObjects (· ≤ ·) T := by
@@ -227,7 +213,6 @@ theorem maxComparative_gt_iff_principal_lt :
   exact ⟨fun ⟨t, ht, hlt⟩ ↦ ⟨t, fun _ hu ↦ hu ht, hlt⟩, fun ⟨_, hb, hlt⟩ ↦ by_contra fun hn ↦
     (hb (b := δ) fun t ht ↦ le_of_not_gt fun h ↦ hn ⟨t, ht, h⟩).not_gt hlt⟩
 
-/-- When both sets have a greatest degree, the equative is `≤` of the cuts they generate. -/
 theorem maxComparative_ge_iff_ofObjects_le (hS : IsGreatest S b) (hT : IsGreatest T a) :
     MaxComparative .ge S T ↔
       Concept.ofObjects (· ≤ ·) S ≤ Concept.ofObjects (· ≤ ·) T := by
@@ -235,8 +220,6 @@ theorem maxComparative_ge_iff_ofObjects_le (hS : IsGreatest S b) (hT : IsGreates
     maxComparative_ge_iff_maxIn hT]
   exact ⟨fun ⟨_, hm, h⟩ ↦ h.unique hS ▸ hm, fun h ↦ ⟨b, h, hS⟩⟩
 
-/-- When both sets have a greatest degree, the strict comparative is `<` of the cuts they
-generate. -/
 theorem maxComparative_gt_iff_ofObjects_lt (hS : IsGreatest S b) (hT : IsGreatest T a) :
     MaxComparative .gt S T ↔
       Concept.ofObjects (· ≤ ·) S < Concept.ofObjects (· ≤ ·) T := by

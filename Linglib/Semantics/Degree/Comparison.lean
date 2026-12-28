@@ -8,19 +8,34 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Degree comparison
 
-A `Comparison` is one of the five ways a measured value can relate to a threshold, `=`, `≥`, `>`,
-`≤` and `<`, kept as data so that numerals, measure phrases and comparatives can share it. It
-selects an order interval, and the entities a measure `μ` sends into that interval form the preimage
-`μ ⁻¹' c.interval n`. A comparison is strict when [its threshold lies outside the
-interval](##Comparison.self_mem_interval_iff), and as a modifier of degree sets it is [extensive
-exactly when not strict](##Comparison.isExtensive_modifier_iff). [Reversing the scale exchanges its
-two sides](##Comparison.rel_dual), and an order embedding [preserves it when the threshold moves
-along](##Comparison.preimage_interval).
+A *comparison* is one of the five relations `=`, `≥`, `>`, `≤` and `<` between a measured value and
+a threshold, which numerals, measure phrases and comparatives share. It selects an interval of the
+scale, and the entities that a measure `μ` sends into the interval form the set
+`μ ⁻¹' c.interval n`.
+
+## Main definitions
+
+* `Comparison`: the five comparisons.
+* `Comparison.IsStrict`: a comparison that excludes its threshold.
+* `Comparison.interval`: the interval that a comparison selects at a threshold.
+* `Comparison.modifier`: a comparison as a modifier of sets of degrees.
+* `Comparison.dual`: the comparison on the reversed scale.
+
+## Main results
+
+* `Comparison.isExtensive_modifier_iff`: the modifier of a comparison is extensive iff the
+  comparison is not strict.
+* `Comparison.rel_dual`: the dual comparison exchanges its arguments.
+* `Comparison.preimage_interval`: an order embedding of the scale preserves comparisons.
 
 ## Implementation notes
 
-Strictness belongs to the comparison and not to its interval: over the integers *fewer than 11*
+Strictness belongs to the comparison and not to its interval. Over the integers *fewer than 11*
 and *at most 10* select the same numbers.
+
+Kennedy and Rett take strictness to separate the Class A numeral modifiers of Nouwen from Class B,
+Rett setting the superlatives aside. Nouwen, and Geurts and Nouwen, reject this reading of the
+modifiers as the naive view, the latter giving *at least* and *at most* a modal meaning.
 
 ## References
 
@@ -33,9 +48,9 @@ and *at most 10* select the same numbers.
 
 @[expose] public section
 
-/-- A comparison is the ordering relation a degree modifier draws between a measured value and a
-threshold. The bare and modified numerals of [kennedy-2015] differ only in this relation (73), as
-the comparative and equative of [rett-2015a] (33) do. -/
+/-- A **comparison** is an ordering relation between a measured value and a threshold. The bare and
+modified numerals of [kennedy-2015] differ only in this relation (73), as do the comparative and
+equative of [rett-2015a] (33). -/
 inductive Comparison where
   /-- The relation `μ x = n` of a bare numeral (73a). -/
   | eq
@@ -53,10 +68,7 @@ namespace Comparison
 
 variable {α β : Type*}
 
-/-- A comparison is strict when it excludes its threshold, as `>` and `<` do. [kennedy-2015] (4)
-and [rett-2015a] take strictness to separate the Class A modifiers of [nouwen-2010] from Class B,
-Rett setting the superlatives aside. [nouwen-2010] and [geurts-nouwen-2007] reject this reading of
-the modifiers as the naive view, the latter giving *at least* and *at most* a modal meaning. -/
+/-- A comparison is **strict** if it excludes its threshold, as `>` and `<` do. -/
 def IsStrict : Comparison → Prop
   | .gt | .lt => True
   | _         => False
@@ -69,12 +81,13 @@ section Preorder
 
 variable [Preorder α]
 
-/-- The order relation a `Comparison` stands for. -/
+/-- The order relation that a comparison stands for. -/
 def Rel : Comparison → α → α → Prop
   | .eq => (· = ·) | .ge => (· ≥ ·) | .gt => (· > ·)
   | .le => (· ≤ ·) | .lt => (· < ·)
 
-/-- The order interval a comparison selects is `{n}`, `[n, ∞)`, `(n, ∞)`, `(-∞, n]` or `(-∞, n)`. -/
+/-- The **interval** of a comparison at the threshold `n` is `{n}`, `[n, ∞)`, `(n, ∞)`, `(-∞, n]` or
+`(-∞, n)`. -/
 def interval (c : Comparison) (n : α) : Set α := {a | c.Rel a n}
 
 variable (c : Comparison) (a n : α)
@@ -106,21 +119,19 @@ instance decidableMemInterval [DecidableEq α] [DecidableLE α] [DecidableLT α]
     Decidable (a ∈ c.interval n) :=
   decidableRel c a n
 
-/-- A comparison keeps its threshold exactly when it is not strict, the inclusive and exclusive
-orderings of [kennedy-2015] (4). -/
+/-- The interval of a comparison contains its threshold iff the comparison is not strict, which
+separates the inclusive and exclusive orderings of [kennedy-2015] (4). -/
 @[simp] theorem self_mem_interval_iff : n ∈ c.interval n ↔ ¬ c.IsStrict := by
   cases c <;> simp [IsStrict]
 
 /-! ### Comparisons as modifiers
 
-A comparison is a modifier of sets of degrees, acting on each degree through its interval. The
-modified numeral is the modifier applied to the bare numeral's two-sided meaning: *at least* is the
-upward closure, *at most* the downward closure and *exactly* the identity. The two halves of
-[kennedy-2015] (4) are then properties of the modifier, extensive when the comparison is inclusive
-and disjoint from each singleton when it is strict. -/
+A comparison acts on a set of degrees through the intervals it selects at the members of the set. A
+modified numeral is this modifier applied to the two-sided meaning of the bare numeral. *At least*
+is the upward closure, *at most* the downward closure and *exactly* the identity. -/
 
-/-- The modifier of degree sets that a comparison is, sending a set to the union of the intervals
-the comparison selects at its members. -/
+/-- The modifier given by a comparison sends a set of degrees to the union of the intervals that the
+comparison selects at its members. -/
 def modifier (c : Comparison) : Modifier (Set α) := fun s ↦ ⋃ n ∈ s, c.interval n
 
 @[simp] theorem modifier_singleton (c : Comparison) (n : α) : c.modifier {n} = c.interval n :=
@@ -135,6 +146,7 @@ theorem modifier_le (s : Set α) : Comparison.le.modifier s = lowerClosure s :=
 theorem modifier_eq : (Comparison.eq.modifier : Modifier (Set α)) = id :=
   funext Set.biUnion_of_singleton
 
+/-- The modifier of a comparison is extensive iff the comparison is not strict. -/
 theorem isExtensive_modifier_iff [Nonempty α] (c : Comparison) :
     Modifier.IsExtensive (c.modifier : Modifier (Set α)) ↔ ¬ c.IsStrict :=
   ⟨fun h ↦ (c.self_mem_interval_iff (Classical.arbitrary α)).1 (by simpa using h {_}),
@@ -154,12 +166,12 @@ instance ordConnected_interval [PartialOrder α] (c : Comparison) (n : α) :
 
 /-! ### The antonymous comparison
 
-Polar antonyms measure the same degrees under inverse orderings, an observation [kennedy-2007]
-traces to Sapir. Its note 29 leaves open whether degrees are points, as they are here, or
-intervals. -/
+Polar antonyms measure the same degrees under inverse orderings, an observation that
+[kennedy-2007] traces to Sapir. Its note 29 leaves open whether degrees are points, as they are
+here, or intervals. -/
 
-/-- The dual of a comparison reads it on the reversed scale, turning `>` into `<` and `≥` into `≤`
-and fixing `=`. -/
+/-- The **dual** of a comparison is the comparison on the reversed scale, which turns `>` into `<`
+and `≥` into `≤` and fixes `=`. -/
 def dual : Comparison → Comparison
   | .eq => .eq
   | .ge => .le
@@ -177,8 +189,8 @@ theorem dual_involutive : Function.Involutive dual := fun c ↦ by cases c <;> r
 
 @[simp] theorem dual_dual (c : Comparison) : c.dual.dual = c := dual_involutive c
 
-/-- The negative member of an antonym pair compares on the reversed scale, so its comparison is
-the dual one: *shorter* is `Polarity.negative • Comparison.gt`. -/
+/-- The negative polarity sends a comparison to its dual, since the negative member of an antonym
+pair measures on the reversed scale. Thus *shorter* is `Polarity.negative • Comparison.gt`. -/
 instance : MulAction Polarity Comparison :=
   .ofEndHom (Polarity.lift ⟨dual, dual_involutive.comp_self⟩)
 
@@ -188,12 +200,11 @@ section Dual
 
 variable [Preorder α] (c : Comparison)
 
-/-- The dual comparison exchanges its arguments, so *a is taller than b* exactly when *b is shorter
-than a*, [kennedy-2007] (60). -/
+/-- The dual comparison exchanges its arguments, so *a is taller than b* iff *b is shorter than a*
+([kennedy-2007] (60)). -/
 theorem rel_dual (a b : α) : c.dual.Rel a b ↔ c.Rel b a := by
   cases c <;> simp only [dual, Rel, eq_comm]
 
-/-- The interval of the dual comparison is the interval of the comparison on the dual scale. -/
 theorem interval_dual (n : α) :
     c.dual.interval n = OrderDual.toDual ⁻¹' c.interval (OrderDual.toDual n) := by
   cases c <;> rfl
@@ -210,8 +221,7 @@ theorem rel_map_iff (f : α ↪o β) (c : Comparison) {a n : α} :
     c.Rel (f a) (f n) ↔ c.Rel a n := by
   cases c <;> simp [Rel, f.lt_iff_lt, f.le_iff_le, f.injective.eq_iff]
 
-/-- An order embedding of the scale pulls the interval at `f n` back to the interval at `n`, so a
-comparison is invariant when its threshold moves along with the measure. -/
+/-- An order embedding `f` of the scale pulls the interval at `f n` back to the interval at `n`. -/
 theorem preimage_interval (f : α ↪o β) (c : Comparison) (n : α) :
     f ⁻¹' c.interval (f n) = c.interval n :=
   Set.ext fun _ ↦ rel_map_iff f c

@@ -11,61 +11,54 @@ public import Linglib.Core.Order.Trace
 # Degrees as equivalence classes
 
 Cresswell builds degrees from a comparison instead of assuming them. Let `φ` be a relation on `E`,
-with `φ a b` read as *`a` exceeds `b`*. In the trace of `φ`, the preorder `Preorder.trace φ`, `a` is
-at most `b` when `b` exceeds whatever `a` exceeds and whatever exceeds `b` exceeds `a`. Two things
-are indistinguishable under `φ` when each is at most the other, that is, when they stand in `φ` to
-the same things on both sides. The degrees of `φ` are the classes of indistinguishable things, the
-antisymmetrization of the trace, and so they are partially ordered whatever `φ` is. The comparison
-also induces a relation between degrees, `⟦a⟧ >[φ] ⟦b⟧` when `φ a b`. The degrees are linearly
-ordered exactly when `φ` is Ferrers and semitransitive, which a semiorder is.
+with `φ a b` read as *`a` exceeds `b`*. Two things are *indistinguishable* under `φ` if they stand
+in `φ` to the same things on both sides, and the *degrees* of `φ` are the classes of
+indistinguishable things.
 
-When `φ` is a strict weak order the trace is *does not exceed*, the degrees are linearly ordered,
-the induced relation is their strict order, and being indistinguishable is being incomparable.
-When a measure into a linear order represents `φ`, the trace is the order of the measure and the
-degrees are the values of the measure, in their order.
+The degrees are ordered by the trace of `φ`, the preorder `Preorder.trace φ`, in which `a` is at
+most `b` if `b` exceeds whatever `a` exceeds and whatever exceeds `b` exceeds `a`. The comparison
+also induces a relation between degrees, `⟦a⟧ >[φ] ⟦b⟧` if `φ a b`.
 
 ## Main definitions
 
-* `cresswellSetoid φ`: indistinguishability under `φ`, the equivalence of the trace.
-* `CresswellDegree φ`: the degrees of `φ`, with the order of the trace.
-* `x >[φ] y`, notation of the scope `CresswellDegree`: the relation `φ` induces between its
-  degrees.
-* `CresswellDegree.lift`: the order embedding of the degrees of `φ` by a measure whose order is
-  the trace of `φ`.
-* `CresswellDegree.orderIsoRange`: the degrees of `φ` are the values of such a measure.
+* `cresswellSetoid`: indistinguishability under a comparison.
+* `CresswellDegree`: the degrees of a comparison.
+* `CresswellDegree.lift`: the embedding of the degrees by a measure.
+* `CresswellDegree.orderIsoRange`: the degrees as the values of a measure.
 
 ## Main results
 
-* `cresswellSetoid_iff`: two things are indistinguishable exactly when they stand in `φ` to the
+* `cresswellSetoid_iff`: two things are indistinguishable iff they stand in the comparison to the
   same things on the left and on the right.
-* `le_cresswellSetoid_iff`: an equivalence relation refines indistinguishability exactly when
-  the comparison respects it.
-* `CresswellDegree.total_iff`: the degrees are linearly ordered exactly when the comparison is
-  Ferrers and semitransitive.
-* `CresswellDegree.lt_iff`: on a strict weak order the induced relation is the strict order of the
-  degrees.
+* `le_cresswellSetoid_iff`: indistinguishability is the greatest equivalence relation that the
+  comparison respects.
+* `CresswellDegree.total_iff`: the degrees are linearly ordered iff the comparison is Ferrers and
+  semitransitive.
 * `CresswellDegree.total_and_forall_mk_lt_mk_iff`: the degrees are linearly ordered with the
-  comparison as their strict order exactly when the comparison is a strict weak order.
+  comparison as their strict order iff the comparison is a strict weak order.
+
+## Notation
+
+* `x >[φ] y`: the relation that `φ` induces between its degrees, in the scope `CresswellDegree`.
 
 ## Implementation notes
 
-Cresswell's relata are pairs of a thing and a possible world; here they are the members of any
+Cresswell's relata are pairs of a thing and a possible world. Here they are the members of any
 type `E`, so a comparison across worlds takes `E` to be such pairs.
 
-Cresswell defines the equivalence and a relation between its classes, `⟦a⟧ > ⟦b⟧` when `φ a b`.
-Here the preorder is defined first and the equivalence is its symmetric part, so that the degrees
-are mathlib's `Antisymmetrization` and carry its order for every `φ`. Cresswell's relation between
-classes is kept beside the order, as `Quotient.lift₂ φ` under the notation `x >[φ] y`, and not as
-the `<` of the degrees: the two agree when `φ` is a strict weak order (`CresswellDegree.lt_iff`),
-and otherwise the trace can be a linear order of which `φ` is only a part, as it is for a
-semiorder that is not a weak order.
+Cresswell defines the equivalence and the induced relation between its classes. Here the preorder is
+defined first and the equivalence is its symmetric part, so that the degrees are mathlib's
+`Antisymmetrization` and carry its order for every `φ`. The induced relation is kept beside the
+order and is not the `<` of the degrees. The two agree when `φ` is a strict weak order. Otherwise
+the trace can be a linear order of which `φ` is only a part, as it is for a semiorder that is not a
+weak order.
 
 A strict weak order is stated as `[Std.Asymm φ] [IsOrderConnected E φ]`, asymmetry and negative
 transitivity, and not with `IsStrictWeakOrder`. The two conditions come from different
-assumptions in the accounts that supply them, mathlib derives `IsStrictWeakOrder` from them
-(`isStrictWeakOrder_of_isOrderConnected`) and not conversely, and `<` on a linear order has both.
+assumptions in the accounts that supply them, mathlib derives `IsStrictWeakOrder` from them and not
+conversely, and `<` on a linear order has both.
 
-A measure `μ` represents `φ` when `φ a b ↔ μ b < μ a`. The hypothesis is a pointwise
+A measure `μ` represents `φ` if `φ a b ↔ μ b < μ a`. The hypothesis is a pointwise
 equivalence, not an equation between `φ` and a relation pulled back along `μ`, so that a lemma
 about `φ` can supply it.
 
@@ -83,45 +76,44 @@ variable {E D : Type*} {φ : E → E → Prop} {a b : E}
 
 /-! ### Indistinguishability -/
 
-/-- Two things are indistinguishable under a comparison `φ` when each is at most the other in
-the trace of `φ`: [cresswell-1976]'s equivalence (4.1), by `cresswellSetoid_iff`. -/
+/-- Two things are **indistinguishable** under a comparison `φ` if each is at most the other in the
+trace of `φ`. This is the equivalence (4.1) of [cresswell-1976]. -/
 def cresswellSetoid (φ : E → E → Prop) : Setoid E :=
   AntisymmRel.setoid E (Preorder.trace φ).le
 
-/-- Two things are indistinguishable exactly when they stand in the comparison to the same
-things on the left and on the right, [cresswell-1976] (4.1). -/
+/-- Two things are indistinguishable iff they stand in the comparison to the same things on the left
+and on the right ([cresswell-1976] (4.1)). -/
 theorem cresswellSetoid_iff :
     cresswellSetoid φ a b ↔ (∀ c, φ a c ↔ φ b c) ∧ ∀ c, φ c a ↔ φ c b :=
   ⟨fun h ↦ ⟨fun c ↦ ⟨h.1.1 c, h.2.1 c⟩, fun c ↦ ⟨h.2.2 c, h.1.2 c⟩⟩,
     fun h ↦ ⟨⟨fun c ↦ (h.1 c).1, fun c ↦ (h.2 c).2⟩, ⟨fun c ↦ (h.1 c).2, fun c ↦ (h.2 c).1⟩⟩⟩
 
-/-- An equivalence relation refines indistinguishability exactly when the comparison respects
-it, so indistinguishability is the greatest equivalence relation the comparison respects. -/
+/-- An equivalence relation refines indistinguishability iff the comparison respects it, so
+indistinguishability is the greatest equivalence relation that the comparison respects. -/
 theorem le_cresswellSetoid_iff {s : Setoid E} :
     s ≤ cresswellSetoid φ ↔ ∀ ⦃a a' b b'⦄, s a a' → s b b' → (φ a b ↔ φ a' b') :=
   ⟨fun h _ a' b _ ha hb ↦
     ((cresswellSetoid_iff.1 (h ha)).1 b).trans ((cresswellSetoid_iff.1 (h hb)).2 a'),
     fun h _ _ hab ↦ cresswellSetoid_iff.2 ⟨fun c ↦ h hab (s.refl c), fun c ↦ h (s.refl c) hab⟩⟩
 
-/-- A comparison does not tell indistinguishable things apart, [cresswell-1976]'s consistency
-proof for (4.2). -/
+/-- A comparison does not tell indistinguishable things apart, which is the consistency of (4.2) in
+[cresswell-1976]. -/
 theorem rel_eq_of_cresswellSetoid (φ : E → E → Prop) (a₁ b₁ a₂ b₂ : E)
     (ha : cresswellSetoid φ a₁ a₂) (hb : cresswellSetoid φ b₁ b₂) : φ a₁ b₁ = φ a₂ b₂ :=
   propext (le_cresswellSetoid_iff.1 le_rfl ha hb)
 
-/-- On a strict weak order, being indistinguishable is being incomparable. -/
+/-- On a strict weak order, two things are indistinguishable iff they are incomparable. -/
 theorem cresswellSetoid_iff_incompRel [Std.Irrefl φ] [IsOrderConnected E φ] :
     cresswellSetoid φ a b ↔ IncompRel φ a b :=
   and_congr Preorder.trace_le_iff_not Preorder.trace_le_iff_not
 
-/-- On a preorder, indistinguishability is mutual comparison, the relation mathlib's
-`Antisymmetrization` quotients by, as [bale-2008] n. 7 observes. -/
+/-- On a preorder, two things are indistinguishable iff each stands in the relation to the other
+([bale-2008] n. 7). -/
 theorem cresswellSetoid_eq_antisymmRel (r : E → E → Prop) [IsPreorder E r] :
     cresswellSetoid r = AntisymmRel.setoid E r :=
   Setoid.ext fun _ _ ↦ (and_congr (Preorder.trace_le_iff_of_isPreorder r)
     (Preorder.trace_le_iff_of_isPreorder r)).trans and_comm
 
-/-- On a connected preorder, a comparison and its strict part give the same degrees. -/
 theorem cresswellSetoid_lt_eq_le [Preorder E] [Std.Total (α := E) (· ≤ ·)] :
     cresswellSetoid ((· < ·) : E → E → Prop) = cresswellSetoid (· ≤ ·) := by
   rw [cresswellSetoid_eq_antisymmRel (· ≤ ·)]
@@ -135,8 +127,8 @@ section Measure
 
 variable [LinearOrder D] {μ : E → D}
 
-/-- Under a comparison that a measure into a linear order represents, two things are
-indistinguishable exactly when they measure the same. -/
+/-- If a measure into a linear order represents the comparison, two things are indistinguishable iff
+they measure the same. -/
 theorem cresswellSetoid_eq_ker_of_lt (h : ∀ a b, φ a b ↔ μ b < μ a) :
     cresswellSetoid φ = Setoid.ker μ :=
   Setoid.ext fun _ _ ↦ (and_congr (Preorder.trace_le_iff_of_lt h)
@@ -144,8 +136,6 @@ theorem cresswellSetoid_eq_ker_of_lt (h : ∀ a b, φ a b ↔ μ b < μ a) :
 
 end Measure
 
-/-- Under the non-strict comparison read off a measure, two things are indistinguishable exactly
-when they measure the same. -/
 theorem cresswellSetoid_eq_ker_of_le [PartialOrder D] {μ : E → D} (h : ∀ a b, φ a b ↔ μ b ≤ μ a) :
     cresswellSetoid φ = Setoid.ker μ :=
   Setoid.ext fun _ _ ↦ (and_congr (Preorder.trace_le_iff_of_le h)
@@ -153,28 +143,27 @@ theorem cresswellSetoid_eq_ker_of_le [PartialOrder D] {μ : E → D} (h : ∀ a 
 
 /-! ### Degrees -/
 
-/-- The degrees of a comparison are the classes of indistinguishable things. -/
+/-- The **degrees** of a comparison are the classes of indistinguishable things. -/
 abbrev CresswellDegree (φ : E → E → Prop) : Type _ :=
   Quotient (cresswellSetoid φ)
 
 namespace CresswellDegree
 
-/-- The degrees of a comparison are partially ordered by its trace, as the antisymmetrization of
-a preorder is. -/
+/-- The degrees of a comparison are partially ordered by its trace. -/
 instance : PartialOrder (CresswellDegree φ) :=
   @instPartialOrderAntisymmetrization E (Preorder.trace φ)
 
 theorem mk_le_mk : (⟦a⟧ : CresswellDegree φ) ≤ ⟦b⟧ ↔ (Preorder.trace φ).le a b :=
   Iff.rfl
 
-/-- `x >[φ] y` is the relation a comparison `φ` induces between its degrees, holding of the
-degrees of `a` and `b` when `φ a b` ([cresswell-1976] (4.2)). -/
+/-- The relation that a comparison `φ` induces between its degrees, written `x >[φ] y`, holds of the
+degrees of `a` and `b` if `φ a b` ([cresswell-1976] (4.2)). -/
 scoped notation:50 x " >[" φ "] " y => Quotient.lift₂ φ (rel_eq_of_cresswellSetoid φ) x y
 
 theorem mk_rel_mk : ((⟦a⟧ : CresswellDegree φ) >[φ] ⟦b⟧) ↔ φ a b :=
   Iff.rfl
 
-/-- The degrees of a comparison are linearly ordered exactly when the comparison is Ferrers and
+/-- The degrees of a comparison are linearly ordered iff the comparison is Ferrers and
 semitransitive, as a semiorder is. -/
 theorem total_iff :
     Std.Total (α := CresswellDegree φ) (· ≤ ·) ↔
@@ -195,7 +184,7 @@ theorem mk_le_mk_iff_not : (⟦a⟧ : CresswellDegree φ) ≤ ⟦b⟧ ↔ ¬ φ 
 @[simp] theorem mk_lt_mk : (⟦b⟧ : CresswellDegree φ) < ⟦a⟧ ↔ φ a b :=
   Preorder.trace_lt_iff
 
-/-- On a strict weak order the relation the comparison induces between its degrees is their
+/-- On a strict weak order, the relation that the comparison induces between its degrees is their
 strict order. -/
 theorem lt_iff {x y : CresswellDegree φ} : y < x ↔ x >[φ] y :=
   Quotient.inductionOn₂ x y fun _ _ ↦ mk_lt_mk
@@ -206,8 +195,7 @@ theorem mk_eq_mk_iff_incompRel : (⟦a⟧ : CresswellDegree φ) = ⟦b⟧ ↔ In
 instance : Std.Total (α := CresswellDegree φ) (· ≤ ·) :=
   ⟨Quotient.ind₂ Preorder.total_trace.total⟩
 
-/-- On a strict weak order the degrees are linearly ordered, as mathlib's `Antisymmetrization` is
-on a total preorder. -/
+/-- The degrees of a strict weak order are linearly ordered. -/
 instance [DecidableRel φ] : LinearOrder (CresswellDegree φ) where
   le_total := total_of _
   toDecidableLE x y := Quotient.recOnSubsingleton₂ x y fun a b ↦
@@ -215,8 +203,8 @@ instance [DecidableRel φ] : LinearOrder (CresswellDegree φ) where
 
 end Scale
 
-/-- The degrees of a comparison are linearly ordered with the induced relation as their strict
-order exactly when the comparison is a strict weak order. -/
+/-- The degrees of a comparison are linearly ordered with the induced relation as their strict order
+iff the comparison is a strict weak order. -/
 theorem total_and_forall_mk_lt_mk_iff :
     (Std.Total (α := CresswellDegree φ) (· ≤ ·) ∧
         ∀ a b, (⟦b⟧ : CresswellDegree φ) < ⟦a⟧ ↔ φ a b) ↔
@@ -233,8 +221,8 @@ section Measure
 
 variable [PartialOrder D]
 
-/-- The degrees of a comparison embed in any order by a measure whose order is the trace of the
-comparison, the degree of `a` going to the measure of `a`. -/
+/-- A measure `μ` whose order is the trace of a comparison embeds the degrees of the comparison in
+its scale, sending the degree of `a` to `μ a`. -/
 def lift (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) : CresswellDegree φ ↪o D :=
   @Antisymmetrization.orderEmbedding E D (Preorder.trace φ) _ μ fun a b ↦ (h a b).symm
 
@@ -243,8 +231,8 @@ theorem lift_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a
     lift μ h ⟦a⟧ = μ a :=
   rfl
 
-/-- The degrees of a comparison are the values of a measure whose order is the trace of the
-comparison, in their order. -/
+/-- The degrees of a comparison are order isomorphic to the values of a measure whose order is the
+trace of the comparison. -/
 noncomputable def orderIsoRange (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) :
     CresswellDegree φ ≃o Set.range μ :=
   @Antisymmetrization.orderIsoRange E D (Preorder.trace φ) _ μ fun a b ↦ (h a b).symm
