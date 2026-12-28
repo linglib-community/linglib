@@ -5,40 +5,20 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Finset.Insert
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Categories
 
 The categories that label heads are those of the clausal spine and of the nominal and adpositional
-extended projections. Each category belongs to one of four families, verbal, nominal, adjectival and
-adpositional, each with its lexical head, V, N, A and P, and a functional head belongs to the family
-of the lexical head it extends. There are two categorial features, `N` and `V`, and a family is
-specified by the set of them it is positive for: `{V}` for the verbal family, `{N}` for the nominal,
-both for the adjectival and neither for the adpositional.
+extended projections.
 
 ## Main definitions
 
 * `Minimalist.Cat`: the categories.
 * `Minimalist.Cat.IsCategorizer`: the categorizers n, v and a.
-* `Minimalist.CatFamily`, `Minimalist.Cat.family`: the four families.
-* `Minimalist.CatFamily.lexical`: the lexical head of a family.
-* `Minimalist.CategorialFeature`: the categorial features `N` and `V`.
-* `Minimalist.CatFamily.features`: the features a family is positive for.
-
-## Implementation notes
-
-A specification `[±V, ±N]` is the set of features it is positive for, so that the class `[+N]` is
-the families whose set contains `N` and `[−N]` those whose set does not. Chomsky's features first
-classified the noun, the verb and the adjective; the fourth combination,
-`[−V, −N]`, was given to the adposition afterwards [baker-2003].
 
 ## References
 
-* [chomsky-1970]
-* [baker-2003]
 * [chomsky-2013]
 * [marantz-2001]
 * [pietraszko-2019]
@@ -140,49 +120,5 @@ def Cat.IsCategorizer : Cat → Prop
 
 instance : DecidablePred Cat.IsCategorizer := fun c ↦ by
   cases c <;> unfold Cat.IsCategorizer <;> infer_instance
-
-/-! ### Families -/
-
-/-- The four families of extended projections, each anchored by a lexical category. -/
-inductive CatFamily
-  | verbal
-  | nominal
-  | adjectival
-  | adpositional
-  deriving DecidableEq, Repr
-
-/-- The lexical head of a family, at the foot of its extended projections. -/
-def CatFamily.lexical : CatFamily → Cat
-  | .verbal => .V
-  | .nominal => .N
-  | .adjectival => .A
-  | .adpositional => .P
-
-/-- The family of a category, the extended projection it belongs to. -/
-def Cat.family : Cat → CatFamily
-  | .V | .v | .Voice | .Appl | .Dir | .T | .Foc | .Top | .Fin | .C | .SA | .Say
-  | .Force | .Neg | .Mod | .Mood | .Pol | .Asp | .InnerAsp | .Evid | .Nmlz => .verbal
-  | .N | .n | .Poss | .Num | .Dem | .Q | .D | .K | .Lnk => .nominal
-  | .A | .a => .adjectival
-  | .P | .Place | .Path => .adpositional
-
-@[simp] theorem CatFamily.family_lexical (f : CatFamily) : f.lexical.family = f := by
-  cases f <;> rfl
-
-/-! ### Categorial features -/
-
-/-- The categorial features. -/
-inductive CategorialFeature where
-  | N
-  | V
-  deriving DecidableEq, Repr, Fintype
-
-/-- The categorial features a family is positive for: V is `[+V, −N]`, N is `[−V, +N]`, A is
-`[+V, +N]` and P is `[−V, −N]`. -/
-def CatFamily.features : CatFamily → Finset CategorialFeature
-  | .verbal => {.V}
-  | .nominal => {.N}
-  | .adjectival => {.N, .V}
-  | .adpositional => ∅
 
 end Minimalist

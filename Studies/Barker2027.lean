@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Tree.QuantifierRaising
+public import Linglib.Syntax.QuantifierRaising
 public import Linglib.Syntax.Tree.ConstituentStructure
 public import Linglib.Semantics.Composition.Extension
 public import Linglib.Semantics.Composition.Sorts

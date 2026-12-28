@@ -9,23 +9,21 @@ public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Data.WALS.Features.F106A
-public import Linglib.Syntax.Voice.Basic
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Reciprocal constructions: morphosyntactic typology
 
 Cross-linguistic vocabulary for reciprocal constructions: the marking strategy
 ([nordlinger-2023]'s synthesis of [konig-kokutani-2006], [nedjalkov-2007a], and
-[evans-2008]), the site it codes and the valency it derives, the formation locus
-of reciprocal verbs ([siloni-2008], [siloni-2012]), and the reciprocal markers, from which a
-language's inventory is built.
+[evans-2008]), the site it codes, the formation locus of reciprocal verbs ([siloni-2008],
+[siloni-2012]), and the reciprocal markers, from which a language's inventory is built. The voice
+a strategy realizes is in `Linglib/Syntax/Voice/Reciprocal.lean`.
 
 ## Main definitions
 
 * `Strategy`, `CodingSite`, `Strategy.codingSite`, `Strategy.IsNominal` — the
   strategy and the site it marks.
-* `Strategy.voice`, `Strategy.defaultValency` — the voice a predicate-marking
-  strategy realizes (`Voice.reciprocal`) and the valency it therefore derives.
 * `Indicator`, `Construction` — the morphosyntactic indicators of valency, and a
   construction as its exponent together with what each indicator reports;
   `Construction.Mixed` is [evans-et-al-2007]'s mixed transitivity effect.
@@ -81,7 +79,6 @@ adverb shows no link to the predicate and does not distribute like an argument, 
 * [siloni-2012]
 * [gast-haas-2008]
 * [reinhart-siloni-2005]
-* [creissels-2024]
 * [evans-et-al-2007]
 * [maslova-2008]
 * [hurst-2012]
@@ -149,27 +146,6 @@ inductive Valency where
   /-- The reciprocants form a single subject NP. -/
   | monovalent
   deriving DecidableEq, Fintype, Repr
-
-open Voice in
-/-- Every strategy marking the predicate or a multipredicate structure realizes the cumulating
-`Voice.reciprocal`; argument strategies leave the frame intact and realize no voice. -/
-def Strategy.voice (s : Strategy) : Option Voice :=
-  if s.IsNominal then none else some reciprocal
-
-/-- Default valency, derived from the transitivity of the realized voice's derived frame; a
-tendency that languages may override ([maslova-2008], [hurst-2012]). -/
-def Strategy.defaultValency (s : Strategy) : Valency :=
-  match s.voice with
-  | some a => if a.derived.IsTransitive then .bivalent else .monovalent
-  | none => .bivalent
-
-theorem Strategy.defaultValency_eq_bivalent_iff (s : Strategy) :
-    s.defaultValency = .bivalent ↔ s.IsNominal := by
-  cases s <;> decide
-
-theorem Strategy.defaultValency_eq_monovalent_iff (s : Strategy) :
-    s.defaultValency = .monovalent ↔ ¬ s.IsNominal := by
-  cases s <;> decide
 
 /-! ### Valency indicators -/
 
