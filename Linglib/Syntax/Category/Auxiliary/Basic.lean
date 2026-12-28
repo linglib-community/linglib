@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.List.Sublists
-public import Linglib.Morphology.Inflection.Paradigm.Agreement
+public import Linglib.Morphology.Inflection.Paradigm.Word
 public import Linglib.Morphology.Word.Features
 public import Linglib.Syntax.Category.Verb.Tense
 

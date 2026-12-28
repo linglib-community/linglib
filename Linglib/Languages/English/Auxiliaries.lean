@@ -4,7 +4,7 @@ public import Linglib.Core.Data.List.Chain
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Languages.English.Nouns
-public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Inflection.Paradigm.Syncretism
 public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Features
 public import Linglib.Syntax.Agreement.Target
