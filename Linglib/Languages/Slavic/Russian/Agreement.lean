@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
 public import Linglib.Syntax.Agreement.Target
 public import Linglib.Languages.Slavic.Russian.Case
 public import Linglib.Languages.Slavic.Russian.Gender

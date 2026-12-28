@@ -21,7 +21,7 @@ are entries like any other.
 
 ## Main definitions
 
-* `Verb`: the entry, the root `Verb` with its `Verb.CaseFrame`.
+* `Verb`: the entry, the root `Verb` with its `CaseFrame`.
 * `verbs`: the entries.
 
 ## Main results
@@ -52,7 +52,7 @@ namespace Icelandic.Verbs
 
 /-- An Icelandic verb is the root entry with its case frame, the case of its subject and the
 cases of its objects in linear order. -/
-structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case
+structure Verb extends _root_.Verb, CaseFrame Case
   deriving BEq
 
 namespace Verb
@@ -60,8 +60,8 @@ namespace Verb
 /-- The entry for a citation form and its case frame, with the argument frame whose core
 arguments bear the cases. -/
 def ofCases (form : String) (subject : Case) (objects : List Case := []) : Verb :=
-  { morphs := [.root form], subject, objects
-    valency := .ofFrame (Verb.CaseFrame.argumentFrame ⟨subject, objects⟩) }
+  let a : CaseFrame Case := ⟨some subject, objects⟩
+  { a with morphs := [.root form], valency := .ofFrame a.argumentFrame }
 
 end Verb
 
@@ -246,21 +246,22 @@ objects of (4.56) to (4.58). The triadic verbs of its table (4.62) all have nomi
 subjects. -/
 
 /-- Each of the four cases is the case of some subject. -/
-theorem subject_cases : (verbs.map (·.subject)).toFinset = Finset.univ := by decide
+theorem subject_cases : (verbs.filterMap (·.subject)).toFinset = Finset.univ := by decide
 
 /-- Each of the four cases is the case of some object. -/
 theorem object_cases : (verbs.flatMap (·.objects)).toFinset = Finset.univ := by decide
 
 /-- A verb with two objects has a nominative subject. -/
 theorem subject_eq_nom_of_ditransitive :
-    ∀ v ∈ verbs, v.objects.length = 2 → v.subject = .nom := by
+    ∀ v ∈ verbs, v.objects.length = 2 → v.subject = some .nom := by
   decide
 
 /-- The verbs *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the commonest case frames, the
 ones `Icelandic.marking` records. -/
 theorem frames_eq_marking :
-    dansa.toCaseFrame = ⟨marking .S, []⟩ ∧ opna.toCaseFrame = ⟨marking .A, [marking .P]⟩ ∧
-      gefa.toCaseFrame = ⟨marking .A, [marking .R, marking .T]⟩ :=
+    dansa.toCaseFrame = ⟨some (marking .S), []⟩ ∧
+      opna.toCaseFrame = ⟨some (marking .A), [marking .P]⟩ ∧
+      gefa.toCaseFrame = ⟨some (marking .A), [marking .R, marking .T]⟩ :=
   ⟨rfl, rfl, rfl⟩
 
 /-! ### Roles from case
@@ -275,22 +276,23 @@ def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .no
 
 /-- The basic diathesis of an entry is transitive by case exactly when its case frame has a
 nominative and an accusative. -/
-theorem transitive_roles_coded_iff :
+theorem transitive_roles_codingFrame_iff :
     ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
-      (coding.roles (v.toCaseFrame.coded d)).Transitive ↔ .nom ∈ v.cases ∧ .acc ∈ v.cases := by
+      (coding.roles (v.toCaseFrame.codingFrame d)).Transitive ↔
+        .nom ∈ v.cases ∧ .acc ∈ v.cases := by
   decide
 
 /-- The basic diathesis of an entry is impersonal by case exactly when its case frame has no
 nominative. -/
-theorem impersonal_roles_coded_iff :
+theorem impersonal_roles_codingFrame_iff :
     ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
-      (coding.roles (v.toCaseFrame.coded d)).Impersonal ↔ .nom ∉ v.cases := by
+      (coding.roles (v.toCaseFrame.codingFrame d)).Impersonal ↔ .nom ∉ v.cases := by
   decide
 
 /-- The dative recipient of *gefa* 'give' is an oblique by case, beside an A and a P. -/
-theorem roles_coded_gefa :
+theorem roles_codingFrame_gefa :
     ∀ d ∈ gefa.valency.diatheses.head?, ∀ i, ∀ s ∈ d.links.get i,
-      coding.roles (gefa.toCaseFrame.coded d) i =
+      coding.roles (gefa.toCaseFrame.codingFrame d) i =
         .term (match s with | .external => .A | .complement 0 => .X | _ => .P) := by
   decide
 

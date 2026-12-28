@@ -111,7 +111,9 @@ variable {α : Type*}
 theorem box_imp_box_box (hacc : Accessibility R D) (htrans : ∀ w v, v ∈ R w → R v ⊆ R w)
     (A : Formula α) (V : α → Set W) : (A.box.imp A.box.box).eval (selectionImp D) V = Set.univ :=
   have key := (accessibility_iff_forall_mem_selectionImp_compl_iff hM).1 hacc
-  Set.eq_univ_of_forall fun w h ↦ by
+  Set.eq_univ_of_forall fun w ↦ by
+    rw [mem_eval_imp]
+    intro h
     rw [eval_box, key] at h ⊢
     exact fun v hv ↦ (key v _).2 ((htrans w v hv).trans h)
 

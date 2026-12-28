@@ -7,7 +7,6 @@ module
 
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Alignment.Basic
-public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Syntax.Voice.CodingFrame
 
 /-!
@@ -35,7 +34,7 @@ neither a P nor an S.
 * `TransitiveCoding`: the codings of A, of P and of the sole argument.
 * `TransitiveCoding.role`: the role of a coding in a clause.
 * `TransitiveCoding.roles`: the frame of roles of a coded frame.
-* `Verb.CaseFrame.coded`: the coded frame of a diathesis, its terms labelled by case.
+* `CaseFrame.codingFrame`: the coding frame of a diathesis, its terms labelled by case.
 
 ## Main results
 
@@ -204,22 +203,9 @@ end Roles
 
 end TransitiveCoding
 
-/-- The coded frame of a diathesis whose core arguments bear the cases of `a`. A nominal
-term is labelled with its case, the subject's or that of its place among the core objects, and
-an adpositional or clausal term with none, so that it has no core role. -/
-def Verb.CaseFrame.coded {C : Type*} (a : Verb.CaseFrame C) {n : ℕ} (d : Diathesis n) :
-    Fin n → Status (Option C) := fun i ↦
-  match d.links.get i with
-  | none => .absent
-  | some s =>
-    match d.get? s with
-    | some .incorporated => .incorporated
-    | some (.implicit _) => .implicit
-    | some p =>
-      if p.IsNominal then
-        .term <| match s with
-          | .external => some a.subject
-          | s => (d.coreObjects.idxOf? s).bind (a.objects[·]?)
-      else if p.IsExpressed then .term none else .absent
-    | none => .absent
-
+/-- The coding frame of a diathesis whose core arguments bear the cases of `a`. A core term is
+labelled with its case and an adpositional or clausal term with none, so that it has no core
+role. -/
+def CaseFrame.codingFrame {C : Type*} (a : CaseFrame C) {n : ℕ} (d : Diathesis n) :
+    CodingFrame (Fin n) (Option C) :=
+  d.codingFrameWith (fun s ↦ (a.caseAt d.toArgumentFrame s).map some) none

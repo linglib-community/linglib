@@ -30,11 +30,11 @@ Icelandic and in German is not. Icelandic gives a dative–accusative verb
 [two passives](##gefa_passives), with a dative subject and a nominative retained object or the
 reverse, and a case-marked theme [passivizes exactly when it is the only
 object](##icelandic_theme_passive); German [allows no verb two case-marked
-arguments](##german_associations_eq_empty) and never makes a case-marked argument the
-subject. The subjecthood tests of both languages target SUBJ whatever its case: [each of the
-paper's judgments](##rows_subject) on raising, reflexivization, inversion, extraction,
-postposing, ellipsis, control, relative reduction and passive is acceptable exactly when the
-argument tested is assigned SUBJ.
+arguments](##german_associations_eq_empty), and its subjects are all nominative. The
+subjecthood tests of both languages target SUBJ whatever its case: [each of the paper's
+judgments](##rows_subject) on raising, reflexivization, inversion, extraction, postposing,
+ellipsis, control, relative reduction and passive is acceptable exactly when the argument tested
+is assigned SUBJ.
 
 ## Implementation notes
 
@@ -44,9 +44,11 @@ argument tested is assigned SUBJ.
   *finnast*, *sakna*, *vanta*, *gefallen* and *übel sein*, whose subjects or datives are
   experiencers here, nor for *abhören*, whose roles follow *biðja*'s.
 * An association is an injective map from the arguments to the functions, functional
-  uniqueness being injectivity. Default case marking is `CaseRule.inOrder` on the
-  arguments listed highest function first, and a pass keeps a case already valued, which is the
-  persistence of idiosyncratic case.
+  uniqueness being injectivity. Default case marking is `CaseRule.inOrder` on the functions,
+  highest first, a function no argument bears having an absent slot, and a pass keeps a case
+  already valued, which is the persistence of idiosyncratic case.
+* The case frame of a clause gives the case of its SUBJ apart from those of its OBJ and 2OBJ, so a
+  clause with no SUBJ has a case frame with no subject. The rows give the cases in order only.
 * Principle (61a) fixes no order among the objects, which gives *gefa* its two associations
   (63); it is read as giving SUBJ to the first role the language-specific principle leaves free,
   the order of the thematic structures in (58), (60) and (63).
@@ -89,6 +91,9 @@ inductive Voice
   deriving DecidableEq, Repr
 
 namespace GF
+
+/-- SUBJ is the highest function and 2OBJ the lowest, `g < h` saying that `g` is the higher. -/
+instance : LinearOrder GF := LinearOrder.lift' (·.ctorIdx) (by decide)
 
 /-- The functions, highest first. -/
 def all : List GF := [subj, obj, obj2]
@@ -174,10 +179,9 @@ def associations (t : List (Arg C)) : Finset (Fin t.length → GF) :=
 
 /-! ### Passive and default case -/
 
-/-- The arguments bearing a function in a voice, highest function first. -/
-def realized (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) : List (Arg C) :=
-  GF.all.filterMap fun g ↦
-    ((List.finRange t.length).find? fun i ↦ (a i).inVoice v = some g).map (t[·])
+/-- The argument bearing `g` in a voice under the assignment `a`, if there is one. -/
+def bearer (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) (g : GF) : Option (Arg C) :=
+  ((List.finRange t.length).find? fun i ↦ (a i).inVoice v = some g).map (t[·])
 
 section DefaultCase
 
@@ -195,15 +199,15 @@ theorem defaultCase_of_valued {x : ι} {c : C} (hs : s x = .valued c) :
 
 end DefaultCase
 
-/-- The case frame of an association in a voice: the subject's case and then the objects' in
-the order of their functions, the immediately postverbal NP the OBJ. -/
-def caseFrame (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) : List C :=
-  let xs := realized t a v
-  (List.ofFn (P.defaultCase (· < ·) .univ fun i : Fin xs.length ↦
-    FeatureSlot.offer xs[i].lexicalCase)).filterMap (·.value?)
+/-- The case frame of an association in a voice: the case of the SUBJ, if there is one, and then
+those of the OBJ and the 2OBJ, the immediately postverbal NP the OBJ. -/
+def caseFrame (t : List (Arg C)) (a : Fin t.length → GF) (v : Voice) : CaseFrame C :=
+  let s := P.defaultCase (· < ·) .univ fun g ↦
+    (bearer t a v g).elim .absent fun x ↦ .offer x.lexicalCase
+  ⟨(s .subj).value?, [.obj, .obj2].filterMap fun g ↦ (s g).value?⟩
 
 /-- The case frames a thematic structure yields in a voice, one per association. -/
-def caseFrames [DecidableEq C] (t : List (Arg C)) (v : Voice) : Finset (List C) :=
+def caseFrames [DecidableEq C] (t : List (Arg C)) (v : Voice) : Finset (CaseFrame C) :=
   (P.associations t).image (P.caseFrame t · v)
 
 /-- The argument with a role bears SUBJ under some association in the voice. -/
@@ -256,6 +260,29 @@ theorem german_inVoice_ne_subj {t : List (Arg German.Case)} {a : Fin t.length �
     (a i).inVoice v ≠ some .subj := by
   rw [german_eq_obj2 ha hc]
   cases v <;> simp [GF.inVoice, GF.passive]
+
+/-- A German subject is nominative in either voice, whatever cases the verb marks its arguments
+with, p. 479. -/
+theorem german_subject_eq_nom {t : List (Arg German.Case)} {a : Fin t.length → GF}
+    (ha : german.Allows t a) (v : Voice) : ∀ c ∈ (german.caseFrame t a v).subject, c = .nom := by
+  intro c hc
+  simp only [caseFrame, Option.mem_def] at hc
+  cases hb : bearer t a v .subj with
+  | none =>
+    rw [defaultCase, CaseRule.passUnvalued_of_notMem (by simp [hb])] at hc
+    simp [hb] at hc
+  | some x =>
+    obtain ⟨i, hi, rfl⟩ := Option.map_eq_some_iff.1 hb
+    have hx : t[i].lexicalCase = none := by
+      by_contra h
+      exact german_inVoice_ne_subj ha (Option.isSome_iff_ne_none.2 h) v
+        (by simpa using List.find?_some hi)
+    have h0 (D : Finset GF) : D.filter (· < .subj) = ∅ :=
+      Finset.filter_eq_empty_iff.2 fun g _ ↦ by cases g <;> decide
+    rw [defaultCase, CaseRule.passUnvalued_of_mem
+      (FeatureSlot.mem_unvaluedIn.2 ⟨Finset.mem_univ _, by rw [hb, Option.elim_some, hx]; rfl⟩),
+      h0] at hc
+    exact (Option.some.inj hc).symm
 
 /-- Two case-marked roles would both bear 2OBJ, so no German verb has two: there are no
 dative–dative, dative–genitive or genitive–genitive verbs (p. 479). -/
@@ -311,32 +338,34 @@ def entries : List (List (Arg Icelandic.Case) × Icelandic.Verbs.Verb) :=
    (Thematic.leyna, leyna), (Thematic.leyna, svipta), (Thematic.bidja, bidja),
    (Thematic.lofa, lofa), (Thematic.lofa, skila), (Thematic.oska, oska)]
 
-theorem fragment_cases : (∀ e ∈ entries, e.2.cases ∈ icelandic.caseFrames e.1 .active) ∧
-    German.Verbs.helfen.cases ∈ german.caseFrames Thematic.helfen .active := by
+theorem fragment_cases : (∀ e ∈ entries, e.2.toCaseFrame ∈ icelandic.caseFrames e.1 .active) ∧
+    German.Verbs.helfen.toCaseFrame ∈ german.caseFrames Thematic.helfen .active := by
   decide
 
 -- (62b)
-theorem thykja_caseFrames : icelandic.caseFrames Thematic.thykja .active = {[.dat, .nom]} := by decide
+theorem thykja_caseFrames :
+    icelandic.caseFrames Thematic.thykja .active = {⟨some .dat, [.nom]⟩} := by decide
 
 -- (9a)
-theorem dansa_passive : icelandic.caseFrames Thematic.dansa .passive = {[]} := by decide
+theorem dansa_passive : icelandic.caseFrames Thematic.dansa .passive = {⟨none, []⟩} := by decide
 
 /-- *Honum var hjálpað* and *Ihm wurde geholfen* are passives with the same lone dative, (4),
-but the Icelandic dative is the subject and the German one is not, by (61c) and (87c). -/
+but the Icelandic dative is the subject and the German one is an object of a clause with no
+subject, by (61c) and (87c). -/
 theorem helped_passives :
-    icelandic.caseFrames Thematic.hjalpa .passive = {[.dat]} ∧
-      german.caseFrames Thematic.helfen .passive = {[.dat]} ∧
-      icelandic.IsSubject Thematic.hjalpa .passive .theme ∧
-      ¬ german.IsSubject Thematic.helfen .passive .theme := by
+    icelandic.caseFrames Thematic.hjalpa .passive = {⟨some .dat, []⟩} ∧
+      german.caseFrames Thematic.helfen .passive = {⟨none, [.dat]⟩} := by
   decide
 
 /-- A dative–accusative verb has two passives: the goal as dative subject with the theme a
 nominative retained object, and the theme as nominative subject, (44). -/
-theorem gefa_passives : icelandic.caseFrames Thematic.gefa .passive = {[.dat, .nom], [.nom, .dat]} := by
+theorem gefa_passives : icelandic.caseFrames Thematic.gefa .passive =
+    {⟨some .dat, [.nom]⟩, ⟨some .nom, [.dat]⟩} := by
   decide
 
 -- (42)
-theorem lofa_passive : icelandic.caseFrames Thematic.lofa .passive = {[.dat, .dat]} := by decide
+theorem lofa_passive :
+    icelandic.caseFrames Thematic.lofa .passive = {⟨some .dat, [.dat]⟩} := by decide
 
 -- (68)
 theorem oska_passive :
@@ -346,14 +375,14 @@ theorem oska_passive :
 
 -- (88)
 theorem abhoeren_caseFrames :
-    german.caseFrames Thematic.abhoeren .active = {[.nom, .acc, .acc]} ∧
-      german.caseFrames Thematic.abhoeren .passive = {[.nom, .acc]} := by
+    german.caseFrames Thematic.abhoeren .active = {⟨some .nom, [.acc, .acc]⟩} ∧
+      german.caseFrames Thematic.abhoeren .passive = {⟨some .nom, [.acc]⟩} := by
   decide
 
 -- p. 480, a gap the paper leaves to accident (fn 24)
 theorem icelandic_gen_gen :
     icelandic.caseFrames [⟨.agent, none⟩, ⟨.theme, some .gen⟩, ⟨.goal, some .gen⟩] .active =
-      {[.nom, .gen, .gen]} := by
+      {⟨some .nom, [.gen, .gen]⟩} := by
   decide
 
 -- (61) as printed, against (21c), (23d), (25c) and (27b)
@@ -424,11 +453,13 @@ theorem ofRow_isSome : ∀ ex ∈ Examples.all,
       ((ex.feature? "tested").isSome → (ofTestRow germanVerbs ex).isSome)) := by
   decide
 
+/-- The cases of each attested clause, in order, are those of a case frame of its verb in its
+voice. -/
 theorem rows_cases :
     (∀ ex ∈ Examples.all, ∀ r ∈ ofCasesRow icelandicVerbs icelandicCases ex,
-      r.2.2 ∈ icelandic.caseFrames r.1 r.2.1) ∧
+      ∃ a ∈ icelandic.caseFrames r.1 r.2.1, a.cases = r.2.2) ∧
     ∀ ex ∈ Examples.all, ∀ r ∈ ofCasesRow germanVerbs germanCases ex,
-      r.2.2 ∈ german.caseFrames r.1 r.2.1 := by
+      ∃ a ∈ german.caseFrames r.1 r.2.1, a.cases = r.2.2 := by
   decide
 
 /-- Each subjecthood judgment of either language is acceptable exactly when the argument tested

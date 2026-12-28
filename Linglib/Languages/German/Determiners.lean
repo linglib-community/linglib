@@ -2,6 +2,7 @@ module
 
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Gender
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Syntax.Category.Determiner.Basic
 
 /-!
@@ -39,7 +40,7 @@ familiarity, and Moroney classes a language by how its articles mark the two.
 * `German.Determiners.injective_definite_sg_masc`, `German.Determiners.definite_gen_eq_dat_iff`: the
   definite article keeps the four cases apart in the masculine singular, and its genitive and dative
   fall together in the feminine singular only.
-* `German.Determiners.faithful`: the three-gender carrier is faithful to the definite article.
+* `German.Determiners.injective_definite_sg`: the definite article distinguishes the three genders.
 * `German.Determiners.contracted`, `German.Determiners.nonContracted`: the definite article
   contracted with a preposition and its full form.
 * `German.Determiners.inventory`: the inventory, with the two definite articles.
@@ -120,8 +121,8 @@ theorem not_injective_definite_sg_dat :
     ¬ Function.Injective fun g ↦ definite (.sg g) .dat := by
   decide
 
-/-- The three-gender carrier is faithful to the definite article. -/
-theorem faithful : Gender.Faithful fun g ↦ definite (.sg g) :=
+/-- The definite article distinguishes the three genders. -/
+theorem injective_definite_sg : Function.Injective fun g ↦ definite (.sg g) :=
   fun _ _ h ↦ injective_definite_sg_nom (congrFun h .nom)
 
 /-! ### The inventory -/

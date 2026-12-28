@@ -6,8 +6,9 @@ public import Mathlib.Data.Rat.Defs
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Agreement.Hierarchy
 public import Linglib.Syntax.Agreement.ResolutionRule
-public import Linglib.Syntax.Gender.AgreementClasses
 public import Linglib.Syntax.Gender.Assignment
+public import Linglib.Syntax.Gender.Basic
+public import Linglib.Syntax.Gender.Resolution
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Syntax.Person.Participants
 public import Linglib.Languages.Tamil.Gender
@@ -32,26 +33,30 @@ public import Linglib.Data.Languages
 # Corbett (1991): Gender
 
 A language's genders are its agreement classes, assigned to nouns by ordered rules that read
-meaning or form, never form alone; German diminutives put [a formal rule before the semantic
-one](##German.assign_maedchen_ne). Hybrid nouns take semantic agreement more readily rightwards
-along the Agreement Hierarchy (`hybrids_monotoneOn`), and in coastal Bantu semantic agreement
-spreads leftwards along it stage by stage (`BantuStage.monotoneOn_uncurry_hybrid`). Coordinations resolve
-by ordered rules reading the conjuncts' person, meaning or gender, and Serbo-Croat moves from
-syntactic to semantic resolution through [a stage varying between the
-two](##SerboCroat.stage2_map_resolve), [conditioned by meaning, not
-declension](##SerboCroat.not_morphological).
+meaning or form, never form alone. In Tamil the meaning of a noun determines its gender; in
+Russian, Swahili, Afar and Hausa it does not, and some nouns whose gender follows their meaning
+have the form that would give them that gender. An unattested system in which the two kinds of
+rules never agree has a semantic core all the same. German diminutives put a formal rule before
+the semantic one. Hybrid nouns take semantic agreement more readily rightwards along the Agreement
+Hierarchy, and in coastal Bantu semantic agreement spreads leftwards along it stage by stage.
+Coordinations resolve by ordered rules reading the conjuncts' person, meaning or gender. In
+French, Icelandic, Slovene, Latin and Romanian the rules follow from the gender of nouns for people
+of both sexes, Latin and Romanian having another gender for mixed inanimates. Serbo-Croat moves
+from syntactic to semantic resolution through a stage varying between the two, conditioned by
+meaning, not declension.
 
 ## Implementation notes
 
-* Assignment systems, agreement classes, the hierarchy and resolution rules are the substrate's.
-  Rules read a language's language file nouns or genders where there is a language file; Lak,
-  Slovene and
+* Assignment rules, agreement classes, the hierarchy and resolution rules are the substrate's.
+  Rules read a language's language file nouns or genders where there is a language file; Lak and
   Ojibwa have study-local genders.
 * A hybrid records the availability of semantic agreement only where the book reports it;
   §8.3 divides the attributive position into the possessive and the rest (`FinePosition`).
 * Number resolution counts the conjuncts, which no resolution rule can
   (`Slovene.numberResolve_ne_resolve`), so it is stated directly and matched to the substrate's
   `Number.resolve`.
+* Polish, for which §9.6 makes the same claim, is not treated there, its resolved forms being plural
+  forms and not genders.
 * The judgments are read off the book's glosses: a coordination's target form and its
   conjuncts' genders from their category labels, its nouns by the language file nouns their glosses
   name, the agreements of stacked targets from their labels. Rows still name the hybrid, target
@@ -94,72 +99,15 @@ declension](##SerboCroat.not_morphological).
 namespace Corbett1991
 
 open Agreement Agreement.ResolutionRule
+open Gender (AssignmentRule)
+open Gender.AssignmentRule (assign semanticAssign formalAssign semanticCore overlap)
 
 /-! ### Assignment systems -/
 
-/-- A semantic opposition on which gender assignment can rest (§2.3) is one of de la
-Grasserie's types or of the criteria the book adds. Sex is one opposition here, though the book
-separates systems singling out females (Diyari, Dizi) from those singling out males (Kala Lagaw
-Ya). -/
-inductive Criterion where
-  | animacy
-  | rationality
-  | humanness
-  | sex
-  | strength
-  | size
-  | evaluation
-  | insect
-  | edibility
-  | liquidity
-  | abstractness
-  | canine
-  | huntingWeapon
-  | lustre
-  deriving DecidableEq, Repr, Fintype
-
-/-- The book's typology of assignment systems. -/
-inductive AssignmentKind where
-  | strictSemantic
-  | predominantlySemantic
-  | morphological
-  | phonological
-  deriving DecidableEq, Repr, Fintype
-
-/-- A language of chapters 2 and 3 with the kind of its assignment system and the semantic
-criteria its rules use, as this study reads the book's tables; the book draws up no such
-list itself. -/
-structure SurveyEntry where
-  /-- The language. -/
-  glottocode : Glottocode
-  /-- The kind of assignment system the book describes. -/
-  kind : AssignmentKind
-  /-- The semantic criteria the book's rules for the language use. -/
-  criteria : List Criterion
-  deriving DecidableEq, Repr
-
-/-- The assignment systems of chapters 2 and 3 (Tables 2.1 to 2.8 and §3.1 to §3.2). -/
-def survey : List SurveyEntry :=
-  [⟨.tamil, .strictSemantic, [.rationality, .sex]⟩,
-    ⟨.dieri, .strictSemantic, [.sex]⟩,
-    ⟨.dizin, .strictSemantic, [.sex, .evaluation]⟩,
-    ⟨.halkomelem, .strictSemantic, [.sex, .evaluation]⟩,
-    ⟨.defaka, .strictSemantic, [.humanness, .sex]⟩,
-    ⟨.english, .strictSemantic, [.humanness, .sex]⟩,
-    ⟨.zande, .predominantlySemantic, [.humanness, .sex, .animacy]⟩,
-    ⟨.dyirbal, .predominantlySemantic, [.humanness, .sex, .animacy, .edibility]⟩,
-    ⟨.ket, .predominantlySemantic, [.animacy, .sex]⟩,
-    ⟨.ojibwa, .predominantlySemantic, [.animacy]⟩,
-    ⟨.lak, .predominantlySemantic, [.rationality, .sex, .animacy]⟩,
-    ⟨.archi, .predominantlySemantic,
-      [.rationality, .sex, .animacy, .size, .abstractness, .insect]⟩,
-    ⟨.russian, .morphological, [.sex, .animacy]⟩,
-    ⟨.swahili, .morphological, [.animacy, .evaluation]⟩,
-    ⟨.afar, .phonological, [.sex]⟩,
-    ⟨.hausa, .phonological, [.sex]⟩,
-    ⟨.godié, .phonological, [.humanness, .size, .liquidity]⟩,
-    ⟨.yimas, .phonological, [.sex, .humanness, .animacy]⟩,
-    ⟨.french, .phonological, [.sex]⟩]
+/-- A language's gender is strict semantic on the nouns `ns` when nouns of one meaning have one
+gender. -/
+abbrev StrictSemantic {N σ G : Type*} (ns : List N) (sem : N → σ) (gender : N → G) : Prop :=
+  ∀ m ∈ ns, ∀ n ∈ ns, sem m = sem n → gender m = gender n
 
 /-! ### Tamil: a strict semantic system (§2.1.1) -/
 
@@ -172,18 +120,19 @@ def sem (n : Tamil.Gender.Noun) : Bool × Option ReferentGender := (n.rational, 
 
 /-- Table 2.1 makes male rationals masculine, female rationals feminine and the residue
 neuter. -/
-def system : Gender.AssignmentSystem (Bool × Option ReferentGender) Unit Value where
-  semantic
+def assignmentRules : List (AssignmentRule (Bool × Option ReferentGender) Unit Value) :=
+  [.semantic fun
     | (true, some .male) => some .masc
     | (true, some .female) => some .fem
-    | _ => none
-  formal _ := .neut
+    | _ => none,
+  .formal fun _ ↦ some .neut]
 
-theorem isStrictSemantic_system : system.IsStrictSemantic := fun _ _ ↦ rfl
+/-- The meaning of a Tamil noun determines its gender. -/
+theorem strictSemantic : StrictSemantic allNouns sem (·.gender) := by decide
 
-theorem semanticCore_nonempty : (system.semanticCore sem).Nonempty := ⟨aaN, rfl⟩
+theorem semanticCore_nonempty : (semanticCore assignmentRules sem).Nonempty := ⟨aaN, rfl⟩
 
-theorem assign_eq_gender : ∀ n ∈ allNouns, system.assign sem (fun _ ↦ ()) n = n.gender := by
+theorem assign_eq_gender : ∀ n ∈ allNouns, assign assignmentRules (sem n) () = n.gender := by
   decide
 
 end Tamil
@@ -205,13 +154,13 @@ inductive Declension where
 
 /-- Corbett's typing of the language file's declension classes puts *znamja* and *put'* in the
 irregular third declension. -/
-def declension (n : Russian.Gender.Noun) : Option Declension :=
-  if n = znamja ∨ n = put' then some .irregularIII else
-    n.declClass.map fun
-      | .I => .I
-      | .II => .II
-      | .III => .III
-      | .IV => .IV
+def declension (n : Russian.Gender.Noun) : Declension :=
+  if n = znamja ∨ n = put' then .irregularIII else
+    match n.declClass with
+    | .I => .I
+    | .II => .II
+    | .III => .III
+    | .IV => .IV
 
 /-- The gender the noun restricts its referents to. -/
 def sem (n : Russian.Gender.Noun) : Option ReferentGender := n.referentGender
@@ -219,26 +168,34 @@ def sem (n : Russian.Gender.Noun) : Option ReferentGender := n.referentGender
 /-- The rules of §3.1.1 for declinable nouns make males masculine and females feminine, then
 declension I masculine, declensions II and III feminine and the rest neuter. The rules for
 acronyms and indeclinables (Figure 3.4) are not modelled. -/
-def system : Gender.AssignmentSystem (Option ReferentGender) (Option Declension) Value where
-  semantic := Option.map Value.ofReferentGender
-  formal
-    | some .I => .masc
-    | some .II | some .III => .fem
-    | _ => .neut
+def assignmentRules : List (AssignmentRule (Option ReferentGender) Declension Value) :=
+  [.semantic (Option.map Value.ofReferentGender),
+  .formal fun
+    | .I => some .masc
+    | .II | .III => some .fem
+    | .IV | .irregularIII => some .neut]
 
-theorem semanticCore_nonempty : (system.semanticCore sem).Nonempty := ⟨djadja, rfl⟩
+theorem not_strictSemantic : ¬ StrictSemantic allNouns sem (·.gender) := by decide
+
+/-- The declension of every noun of the semantic core but *djadja* 'uncle' gives it the gender its
+meaning does. -/
+theorem mem_overlap_iff : ∀ n ∈ allNouns, n ∈ semanticCore assignmentRules sem →
+    (n ∈ overlap assignmentRules sem declension ↔ n ≠ djadja) := by
+  decide
 
 theorem assign_eq_gender :
-    ∀ n ∈ allNouns, n ≠ put' → system.assign sem declension n = n.gender := by
+    ∀ n ∈ allNouns, n ≠ put' → assign assignmentRules (sem n) (declension n) = n.gender := by
   decide
 
 theorem djadja_precedence :
-    system.formal (declension djadja) = .fem ∧
-      system.assign sem declension djadja = .masc := by
+    formalAssign assignmentRules (declension djadja) = some .fem ∧
+      assign assignmentRules (sem djadja) (declension djadja) = some .masc := by
   decide
 
 -- §8.1
-theorem vrac_by_declension : system.assign sem declension vrač = .masc := by decide
+theorem vrac_by_declension :
+    assign assignmentRules (sem vrač) (declension vrač) = some .masc := by
+  decide
 
 end Russian
 
@@ -267,28 +224,33 @@ def animate : Option Evaluative × Animacy → Option _root_.Swahili.Gender
 
 /-- The rules of §3.1.2 send augmentatives to 5/6, diminutives to 7/8 and remaining animates
 to 1/2, then each morphological class to its own gender, over the language file's five genders (the
-book's 11/10 and 15 are not among them). -/
-def system : Gender.AssignmentSystem (Option Evaluative × Animacy) _root_.Swahili.Gender
-    _root_.Swahili.Gender where
-  semantic s := [augmentative, diminutive, animate].findSome? (· s)
-  formal := id
+book's 11/10 and 15 are not among them). The book has no rule for morphological class 1/2, whose
+nouns are all animate. -/
+def assignmentRules : List (AssignmentRule (Option Evaluative × Animacy)
+    _root_.Swahili.Gender _root_.Swahili.Gender) :=
+  [.semantic augmentative, .semantic diminutive, .semantic animate, .formal some]
 
-theorem semanticCore_nonempty : (system.semanticCore sem).Nonempty := ⟨kitoto, rfl⟩
+theorem not_strictSemantic : ¬ StrictSemantic allNouns sem (·.gender) := by decide
 
-theorem assign_eq_gender : ∀ n ∈ allNouns, system.assign sem Noun.morphClass n = n.gender := by
+theorem overlap_nonempty : (overlap assignmentRules sem Noun.morphClass).Nonempty :=
+  ⟨kitoto, by decide⟩
+
+theorem assign_eq_gender :
+    ∀ n ∈ allNouns, assign assignmentRules (sem n) n.morphClass = n.gender := by
   decide
 
 theorem genderA_semantic :
-    ∀ n ∈ allNouns, system.assign sem Noun.morphClass n = .genderA →
-      (system.semantic (sem n)).isSome := by
+    ∀ n ∈ allNouns, assign assignmentRules (sem n) n.morphClass = some .genderA →
+      n ∈ semanticCore assignmentRules sem := by
   decide
 
 -- p. 47: the semantic rules apply in their order
 theorem animate_first_misassigns :
-    let A : Gender.AssignmentSystem _ _root_.Swahili.Gender _root_.Swahili.Gender :=
-      { system with semantic := fun s ↦ [animate, augmentative, diminutive].findSome? (· s) }
-    A.assign sem Noun.morphClass joka = .genderA ∧ joka.gender = .genderC ∧
-      A.assign sem Noun.morphClass kitoto = .genderA ∧ kitoto.gender = .genderD := by
+    let rules' : List (AssignmentRule _ _root_.Swahili.Gender _) :=
+      [.semantic animate, .semantic augmentative, .semantic diminutive, .formal some]
+    assign rules' (sem joka) joka.morphClass = some .genderA ∧ joka.gender = .genderC ∧
+      assign rules' (sem kitoto) kitoto.morphClass = some .genderA ∧
+        kitoto.gender = .genderD := by
   decide
 
 end Swahili
@@ -304,19 +266,25 @@ def sem (n : Afar.Gender.Noun) : Option ReferentGender := n.referentGender
 
 /-- The referents' sex first; then a citation form ending in an accented vowel is feminine,
 the rest masculine. -/
-def system : Gender.AssignmentSystem (Option ReferentGender) Bool Value where
-  semantic := Option.map Value.ofReferentGender
-  formal acc := if acc then .fem else .masc
+def assignmentRules : List (AssignmentRule (Option ReferentGender) Bool Value) :=
+  [.semantic (Option.map Value.ofReferentGender),
+  .formal fun acc ↦ if acc then some .fem else some .masc]
 
-theorem semanticCore_nonempty : (system.semanticCore sem).Nonempty := ⟨abba, rfl⟩
+theorem not_strictSemantic : ¬ StrictSemantic allNouns sem (·.gender) := by decide
+
+-- p. 63: the shape of a noun of the semantic core almost always shows its gender
+theorem mem_overlap_iff : ∀ n ∈ allNouns, n ∈ semanticCore assignmentRules sem →
+    (n ∈ overlap assignmentRules sem Noun.finalAccentedVowel ↔ n ∉ [abba, gabbixeera]) := by
+  decide
 
 theorem assign_eq_gender :
-    ∀ n ∈ allNouns, n ≠ doonik → system.assign sem Noun.finalAccentedVowel n = n.gender := by
+    ∀ n ∈ allNouns, n ≠ doonik →
+      assign assignmentRules (sem n) n.finalAccentedVowel = n.gender := by
   decide
 
 theorem abba_precedence :
-    system.formal abba.finalAccentedVowel = .fem ∧
-      system.assign sem Noun.finalAccentedVowel abba = .masc := by
+    formalAssign assignmentRules abba.finalAccentedVowel = some .fem ∧
+      assign assignmentRules (sem abba) abba.finalAccentedVowel = some .masc := by
   decide
 
 end Afar
@@ -329,18 +297,53 @@ open _root_.Hausa
 def sem (n : Hausa.Noun) : Option ReferentGender := n.referentGender
 
 /-- The referents' sex first; then a noun in *-ā* is feminine, the rest masculine. -/
-def system : Gender.AssignmentSystem (Option ReferentGender) Bool Gender.Value where
-  semantic := Option.map Gender.Value.ofReferentGender
-  formal aa := if aa then .feminine else .masculine
+def assignmentRules : List (AssignmentRule (Option ReferentGender) Bool Gender.Value) :=
+  [.semantic (Option.map Gender.Value.ofReferentGender),
+  .formal fun aa ↦ if aa then some .feminine else some .masculine]
 
-theorem semanticCore_nonempty : (system.semanticCore sem).Nonempty := ⟨uba, rfl⟩
+theorem not_strictSemantic : ¬ StrictSemantic allNouns sem (·.gender) := by decide
+
+theorem mem_overlap_iff : ∀ n ∈ allNouns, n ∈ semanticCore assignmentRules sem →
+    (n ∈ overlap assignmentRules sem (fun n ↦ decide n.EndsInAa) ↔ n ∉ [mace, uba]) := by
+  decide
 
 theorem assign_eq_gender :
     ∀ n ∈ allNouns, n ∉ [gida, kada] →
-      system.assign sem (fun n ↦ decide n.EndsInAa) n = n.gender := by
+      assign assignmentRules (sem n) (decide n.EndsInAa) = n.gender := by
   decide
 
 end Hausa
+
+/-! ### Overlapping criteria (§3.3.2) -/
+
+namespace ConflictingRules
+
+/-- The genders of the imagined language. -/
+inductive Value where
+  | masculine
+  | feminine
+  deriving DecidableEq, Repr, Fintype
+
+/-- Table 3.10: male humans are masculine and female humans feminine, and of the other nouns those
+beginning with a vowel are masculine and those beginning with a consonant feminine. -/
+def assignmentRules : List (AssignmentRule (Option ReferentGender) Bool Value) :=
+  [.semantic (Option.map fun
+    | .male => .masculine
+    | .female => .feminine),
+  .formal fun vowelInitial ↦ if vowelInitial then some .masculine else some .feminine]
+
+/-- In the unattested system of Table 3.10, whose nouns for male humans all begin with a consonant
+and whose nouns for female humans all begin with a vowel, the semantic and the formal rules do not
+overlap, though the semantic core is all the nouns for humans. -/
+theorem overlap_eq_empty {N : Type*} {sem : N → Option ReferentGender} {vowelInitial : N → Bool}
+    (hm : ∀ n, sem n = some .male → vowelInitial n = false)
+    (hf : ∀ n, sem n = some .female → vowelInitial n = true) :
+    semanticCore assignmentRules sem = {n | (sem n).isSome} ∧
+      overlap assignmentRules sem vowelInitial = ∅ := by
+  constructor <;> ext n <;> rcases h : sem n with _ | _ | _ <;>
+    simp [semanticCore, overlap, assignmentRules, semanticAssign, formalAssign, h, hm n, hf n]
+
+end ConflictingRules
 
 /-! ### German: a formal rule before the semantic rule (§3.1.3) -/
 
@@ -348,26 +351,24 @@ namespace German
 
 open _root_.German.Gender
 
-/-- The diminutive rule makes a noun in *-chen* or *-lein* neuter. -/
-def diminutive : Option Suffix → Option Value
-  | some .chen | some .lein => some .neut
-  | _ => none
+/-- The suffix rule precedes the rule for sex. -/
+def assignmentRules : List (AssignmentRule (Option ReferentGender) (Option Suffix) Value) :=
+  [.formal (Option.map Suffix.gender), .semantic (Option.map Value.ofReferentGender)]
 
-/-- German diminutives are neuter whatever the sex of the referent, *Männchen* 'little man'
-(p. 50) and *Mädchen* 'girl'. No system whose semantic rules take precedence and make females
-feminine therefore assigns *Mädchen* its neuter. -/
-theorem assign_maedchen_ne {φ : Type*}
-    (A : Gender.AssignmentSystem (Option ReferentGender) φ Value) (form : GenderedNoun Value → φ)
-    (hfem : A.semantic (some .female) = some .fem) :
-    A.assign (·.referentGender) form maedchen ≠ maedchen.gender := by
-  rw [Gender.AssignmentSystem.assign_of_semantic (n := maedchen) hfem]
+/-- The language file's nouns in a suffix, each with its suffix. -/
+def nouns : List (Suffix × GenderedNoun Value) :=
+  [(.heit, krankheit), (.schaft, herrschaft), (.ung, bedeutung), (.lein, buechlein),
+    (.chen, maedchen), (.lein, fraeulein), (.chen, buebchen)]
+
+theorem assign_eq_gender :
+    ∀ p ∈ nouns, assign assignmentRules p.2.referentGender (some p.1) = p.2.gender := by
   decide
 
-/-- With the diminutive rule before the sex rule, a noun in *-chen* is neuter whatever the sex
-of its referents. -/
-example : let assign (n : GenderedNoun Value) : Value :=
-      ((diminutive (some .chen)).or (n.referentGender.map Value.ofReferentGender)).getD .masc
-    assign maedchen = maedchen.gender ∧ assign buebchen = buebchen.gender := by
+/-- With the rule for sex first, as in Russian, the nouns given the wrong gender are the diminutives
+that denote a male or a female, *Mädchen* 'girl' among them. -/
+theorem assign_reverse_ne_iff :
+    ∀ p ∈ nouns, assign assignmentRules.reverse p.2.referentGender (some p.1) ≠ p.2.gender ↔
+      p.2 ∈ [maedchen, fraeulein, buebchen] := by
   decide
 
 end German
@@ -389,8 +390,8 @@ theorem crossed :
 
 theorem card_range_adjForm :
     Fintype.card (Set.range Value.adjForm) = 3 ∧
-      Fintype.card (Gender.targetGenders Value.adjForm .singular) = 2 ∧
-        Fintype.card (Gender.targetGenders Value.adjForm .plural) = 2 := by
+      Fintype.card (Set.range (Value.adjForm · .singular)) = 2 ∧
+        Fintype.card (Set.range (Value.adjForm · .plural)) = 2 := by
   decide
 
 /-- A row's noun, the number its copula shows, *e* 'is' or *sînt* 'are', and the ending of its
@@ -419,7 +420,7 @@ open _root_.Russian.Agreement
 theorem card_agreementClasses_longAdjective :
     Nat.card (Quotient (Gender.agreementClasses (longAdjective.along .gender))) = 6 := by
   have h : Function.Injective (longAdjective.along .gender) := by decide
-  rw [Gender.card_quotient_agreementClasses, Nat.card_range_of_injective h,
+  rw [Nat.card_congr (Setoid.quotientKerEquivRange _), Nat.card_range_of_injective h,
     Nat.card_eq_fintype_card]
   rfl
 
@@ -1230,6 +1231,127 @@ theorem resolve_mixed : resolve rules [.animate, .inanimate] = none := by decide
 
 end Ojibwa
 
+/-! ### Resolution from assignment (§9.6)
+
+The gender a language uses for people of both sexes is the one conjuncts of different genders
+resolve to, so the rules above are those of `Gender.resolutionRules` for that gender. Latin and
+Romanian use one gender for mixed people and another for mixed inanimates. -/
+
+section
+
+variable {N : Type*} {cs : List N}
+
+/-- The French rules follow from the masculine gender of nouns for people of both sexes. -/
+theorem French.resolve_rulesB_eq {gs : List _root_.French.Gender.Value} (h : gs ≠ []) :
+    resolve French.rulesB gs = resolve (Gender.resolutionRules .ofReferentGender .mixed) gs := by
+  obtain ⟨g, hg⟩ := List.exists_mem_of_ne_nil gs h
+  simp only [French.rulesB, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_all,
+    applies_otherwise, out_all, out_otherwise, ite_true,
+    _root_.French.Gender.Value.ofReferentGender, _root_.French.Gender.Value.mixed]
+  grind
+
+/-- The Icelandic rules follow from the neuter gender of nouns for people of both sexes. -/
+theorem Icelandic.rules_eq : Icelandic.rules = Gender.resolutionRules .ofReferentGender .mixed :=
+  rfl
+
+theorem Slovene.resolve_rules_eq {gs : List _root_.Slovenian.Gender.Value} (h : gs ≠ []) :
+    resolve Slovene.rules gs = resolve (Gender.resolutionRules .ofReferentGender .mixed) gs := by
+  obtain ⟨g, hg⟩ := List.exists_mem_of_ne_nil gs h
+  simp only [Slovene.rules, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_all,
+    applies_otherwise, out_all, out_otherwise, ite_true,
+    _root_.Slovenian.Gender.Value.ofReferentGender, _root_.Slovenian.Gender.Value.mixed]
+  grind
+
+theorem SerboCroat.resolve_stage1_eq {cs : List (GenderedNoun _root_.Serbian.Gender.Value)}
+    (h : cs ≠ []) :
+    resolve SerboCroat.stage1 cs =
+      resolve (Gender.resolutionRules .ofReferentGender .masculine) (cs.map (·.gender)) := by
+  obtain ⟨c, hc⟩ := List.exists_mem_of_ne_nil cs h
+  simp only [SerboCroat.stage1, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_all,
+    applies_otherwise, out_all, out_otherwise, ite_true, List.forall_mem_map,
+    _root_.Serbian.Gender.Value.ofReferentGender]
+  grind
+
+/-- The Latin rules follow from the masculine gender of nouns for people of both sexes and the
+neuter of mixed inanimates. -/
+theorem Latin.resolve_rules_eq (cs : List _root_.Latin.Gender.Noun) :
+    resolve Latin.rules cs = resolve (Gender.resolutionRules .ofReferentGender
+      (if ∀ c ∈ cs, c.animacy = .human then .mixed else .neut)) (cs.map (·.gender)) := by
+  simp only [Latin.rules, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_all,
+    applies_otherwise, out_all, out_otherwise, ite_true, List.forall_mem_map,
+    _root_.Latin.Gender.Value.ofReferentGender, _root_.Latin.Gender.Value.mixed]
+  grind
+
+open _root_.Romanian.Gender in
+theorem Romanian.resolve_rules_eq_of_animate {cs : List _root_.Romanian.Gender.Noun}
+    (h : ∀ c ∈ cs, .animate ≤ c.animacy ∧ c.IsNatural Value.ofReferentGender) :
+    resolve Romanian.rules cs =
+      resolve (Gender.resolutionRules .ofReferentGender .mixed) (cs.map (·.gender)) := by
+  have key : ∀ c ∈ cs, (c.referentGender = some .male ∧ c.gender = .masc) ∨
+      (c.referentGender = some .female ∧ c.gender = .fem) := fun c hc ↦ by
+    obtain ⟨g, hg, hg'⟩ := Option.map_eq_some_iff.1 (h c hc).2
+    cases g <;> simp [hg, ← hg', Value.ofReferentGender]
+  have hm : (∃ c ∈ cs, Romanian.MaleAnimate c) ↔ ∃ c ∈ cs, c.gender = .masc :=
+    exists_congr fun c ↦ and_congr_right fun hc ↦ by
+      rcases key c hc with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+        simp [Romanian.MaleAnimate, h₁, h₂, (h c hc).1]
+  simp only [Romanian.rules, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_any,
+    applies_all, applies_otherwise, out_any, out_all, out_otherwise, ite_true, List.forall_mem_map,
+    Value.ofReferentGender, Value.mixed, hm]
+  have hg : ∀ c ∈ cs, c.gender = .masc ∨ c.gender = .fem := fun c hc ↦
+    (key c hc).imp And.right And.right
+  clear hm key h
+  split_ifs <;> grind
+
+open _root_.Romanian.Gender in
+theorem Romanian.resolve_rules_eq_of_inanimate {cs : List _root_.Romanian.Gender.Noun}
+    (h : ∀ c ∈ cs, ¬ .animate ≤ c.animacy) :
+    resolve Romanian.rules cs =
+      resolve (Gender.resolutionRules .ofReferentGender .fem) (cs.map (·.gender)) := by
+  simp only [Romanian.rules, Romanian.MaleAnimate, Gender.resolve_resolutionRules_eq_ite,
+    resolve_cons, applies_any, applies_all, applies_otherwise, out_any, out_all, out_otherwise,
+    ite_true, List.forall_mem_map, Value.ofReferentGender]
+  grind
+
+theorem Icelandic.ofReferents_hjon :
+    Gender.ofReferents _root_.Icelandic.Gender.Value.ofReferentGender .mixed {.male, .female} =
+      some _root_.Icelandic.Nouns.hjon.gender := by
+  decide
+
+theorem Latin.ofReferents_liberi :
+    Gender.ofReferents _root_.Latin.Gender.Value.ofReferentGender .mixed {.male, .female} =
+      some _root_.Latin.Gender.liberi.gender := by
+  decide
+
+end
+
+open _root_.Slovenian.Gender in
+/-- The Slovene rules read the genders of the conjuncts and not their meanings, so with a noun whose
+gender does not follow its meaning, the neuter *dekletce* 'little girl', two females resolve to the
+masculine though a noun for females is feminine. -/
+theorem Slovene.resolve_marina_dekletce :
+    resolve Slovene.rules ([marina, dekletce].map (·.gender)) = some .masculine ∧
+      Gender.ofReferents Value.ofReferentGender .mixed {.female} = some .feminine := by
+  decide
+
+/-- Semantic resolution, the hypothetical last stage of Serbo-Croat, gives a coordination the gender
+of its referents together whatever the genders of the conjuncts. -/
+theorem SerboCroat.resolve_stage3_eq {cs : List (GenderedNoun _root_.Serbian.Gender.Value)}
+    (hcs : cs ≠ []) (hc : ∀ c ∈ cs, c.referentGender.isSome) :
+    resolve SerboCroat.stage3 cs =
+      Gender.ofReferents _root_.Serbian.Gender.Value.ofReferentGender .masculine
+        ((cs.map (·.referentGender.toFinset)).foldr (· ∪ ·) ∅) := by
+  obtain ⟨c₀, h₀⟩ := List.exists_mem_of_ne_nil cs hcs
+  rw [← Gender.resolve_resolutionRules (by decide) hcs
+    (gender := fun c ↦ .ofReferentGender (c.referentGender.getD .male)) fun c h ↦ ?_]
+  · simp only [SerboCroat.stage3, Gender.resolve_resolutionRules_eq_ite, resolve_cons, applies_all,
+      applies_otherwise, out_all, out_otherwise, ite_true, List.forall_mem_map]
+    have key : ∀ c ∈ cs, c.referentGender = some .male ∨ c.referentGender = some .female :=
+      fun c h ↦ by
+        obtain ⟨_ | _, hg⟩ := Option.isSome_iff_exists.1 (hc c h) <;> simp [hg]
+    grind [_root_.Serbian.Gender.Value.ofReferentGender]
+  · obtain ⟨_ | _, hg⟩ := Option.isSome_iff_exists.1 (hc c h) <;> rw [hg] <;> decide
+
 /-! ### The judgments of chapter 9
 
 A coordination is read off its glosses: its target is the last word whose gloss marks a
@@ -1372,7 +1494,7 @@ theorem swahili_rows : Datum.Checks
       let n ← row.parse? "noun" (allNouns.map fun n ↦ (n.form, n))
       let g ← row.parse? "concord" [("1/2", Gender.genderA), ("3/4", .genderB), ("7/8", .genderD)]
       pure (n, g))
-    (fun p ↦ .ofProp (Swahili.system.assign Swahili.sem Noun.morphClass p.1 = p.2))
+    (fun p ↦ .ofProp (assign Swahili.assignmentRules (Swahili.sem p.1) p.1.morphClass = p.2))
     Examples.all 6 := by
   decide +kernel
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Syntax.Category.Noun.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Semantics.Reference.Animacy
 public import Linglib.Syntax.Number.Basic
 
@@ -30,6 +31,14 @@ inductive Value where
   | fem
   | neut
   deriving DecidableEq, Repr, Fintype
+
+/-- Male humans are masculine and female humans feminine. -/
+def Value.ofReferentGender : ReferentGender → Value
+  | .male => .masc
+  | .female => .fem
+
+/-- Nouns denoting people of both sexes are masculine. -/
+def Value.mixed : Value := .masc
 
 /-- A Romanian noun with its controller gender, the gender it restricts its referents to where it
 does, and their animacy. -/
@@ -69,6 +78,6 @@ def Value.adjForm : Value → Number.SgPl → AdjForm
   | .masc, .plural => .i
   | .fem, .plural | .neut, .plural => .e
 
-theorem faithful_adjForm : Gender.Faithful Value.adjForm := by decide
+theorem injective_adjForm : Function.Injective Value.adjForm := by decide
 
 end Romanian.Gender

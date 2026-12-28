@@ -15,16 +15,14 @@ complement of the next. A phrase whose head `c` takes as its complement a phrase
 which in turn takes one headed by `a`, has the spine `[a, b, c]`. Specifiers and adjuncts are not
 on it.
 
-This file holds what is said of a spine by position: the head at a position, the truncation of a
-spine to its lowest `n` heads, a shell appended over a spine, and the image of a spine under a map
-of heads. Nothing here compares two heads, so a head may recur on a spine, and what a recurrence
-means is left to the type of heads. The operations that address a head by its value are in
-`Linglib/Syntax/Spine/Label.lean`.
+This file holds what is said of a spine by position: the truncation of a spine to its lowest `n`
+heads, a shell appended over a spine, and the image of a spine under a map of heads. Nothing here
+compares two heads, so a head may recur on a spine, and what a recurrence means is left to the type
+of heads. The operations that address a head by its value are in `Linglib/Syntax/Spine/Label.lean`.
 
 ## Main definitions
 
 * `Spine`: the list of heads a phrase projects, bottom-up.
-* `Spine.Position`, `Spine.headAt`: the positions of a spine and the head at each.
 * `Spine.take`: the lowest `n` heads.
 * `Spine.append`: the spine with a shell over it.
 * `Spine.map`: the spine of the images of the heads.
@@ -70,13 +68,7 @@ instance (priority := low) (P : H → Prop) [DecidablePred P] (s : Spine H) :
     Decidable (∃ c ∈ s, P c) :=
   inferInstanceAs (Decidable (∃ c ∈ s.heads, P c))
 
-/-! ### Positions and truncations -/
-
-/-- The positions of a spine, from the bottom up. -/
-abbrev Position (s : Spine H) : Type := Fin s.heads.length
-
-/-- The head at a position. -/
-def headAt (s : Spine H) (p : s.Position) : H := s.heads.get p
+/-! ### Truncations -/
 
 /-- The lowest `n` heads of a spine. -/
 def take (s : Spine H) (n : ℕ) : Spine H := ⟨s.heads.take n⟩

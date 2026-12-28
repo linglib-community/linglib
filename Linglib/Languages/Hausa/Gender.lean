@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Syntax.Category.Noun.Basic
-public import Linglib.Syntax.Gender.Assignment
 
 /-!
 # Hausa gender

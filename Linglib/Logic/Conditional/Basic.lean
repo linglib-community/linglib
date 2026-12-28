@@ -87,20 +87,9 @@ def dia (A : Formula α) : Formula α := neg (corner A (neg A))
 def bicond (A B : Formula α) : Formula α := and (corner A B) (corner B A)
 
 /-- The set of worlds a formula expresses when the corner is interpreted by `op`, given the sets
-the sentence letters express. -/
-def eval (op : Set W → Set W → Set W) (V : α → Set W) : Formula α → Set W
-  | .atom a => V a
-  | .neg A => (eval op V A)ᶜ
-  | .bin .imp A B => {w | w ∈ eval op V A → w ∈ eval op V B}
-  | .bin .corner A B => op (eval op V A) (eval op V B)
-
-/-- The set a formula expresses is its value under the interpretation in sets of worlds. -/
-theorem eval_eq_eval_interpretation (A : Formula α) :
-    A.eval op V = Propositional.Formula.eval (interpretation op) V A := by
-  induction A using Propositional.Formula.induction_of_isEmpty with
-  | atom => rfl
-  | neg A ih => exact congrArg (·ᶜ) ih
-  | bin b A B ihA ihB => cases b <;> simp only [eval, ihA, ihB] <;> rfl
+the sentence letters express: its value under `interpretation op`. -/
+def eval (op : Set W → Set W → Set W) (V : α → Set W) (A : Formula α) : Set W :=
+  Propositional.Formula.eval (interpretation op) V A
 
 @[simp] theorem eval_atom {a : α} : (atom a).eval op V = V a := rfl
 
@@ -128,9 +117,8 @@ theorem eval_box : A.box.eval op V = op (A.eval op V)ᶜ (A.eval op V) := rfl
 expresses. -/
 theorem eval_eq_of_interchange {C C' : Formula α}
     (h : Propositional.Formula.Interchange A B C C') (hAB : A.eval op V = B.eval op V) :
-    C.eval op V = C'.eval op V := by
-  simp only [eval_eq_eval_interpretation] at hAB ⊢
-  exact h.eval_eq hAB
+    C.eval op V = C'.eval op V :=
+  h.eval_eq hAB
 
 /-- A tautology is true under every valuation of the formulas that respects negation and material
 implication, the conditional formulas valued freely. -/

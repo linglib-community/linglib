@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Gender.Basic
 
 /-!
 # Czech noun gender
