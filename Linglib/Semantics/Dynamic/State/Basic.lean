@@ -13,30 +13,40 @@ public import Mathlib.Order.Hom.Basic
 /-!
 # Information states
 
-A hearer takes in a discourse one sentence at a time, and each sentence changes what she takes to be
-the case. An **information state** models where she stands: the possibilities she has not yet ruled
-out. In a discourse with pronouns a possibility has to say two things, how the world is and which
-individuals the discourse referents stand for, so a state is a set of pairs of a world and an
-assignment. The assignments are partial, since a referent that has not been introduced has no value.
+An *information state* is a set of possibilities, the ones that a hearer has not ruled out. Each
+possibility pairs a world with a partial assignment of individuals to discourse referents, and a
+referent that has not been introduced has no value.
 
 An example of Elliott's has two worlds, *w*ₐ where only *a* is P and *w*₀ where nothing is, and the
 state {(*w*ₐ, [x ↦ a]), (*w*ₐ, [x ↦ b]), (*w*₀, [ ])}. It leaves open whether anything is P. Where
-something is, x stands for *a* or for *b*; where nothing is, x has no value.
+something is, x stands for *a* or for *b*, and where nothing is, x has no value.
+
+One state is at least as *informative* as another if each of its points extends a point of the
+other. The *merge* of two states is the set of the unifications of a point of one with a point of
+the other.
+
+## Main definitions
+
+* `DynamicSemantics.State`: information states, preordered by informativeness.
+* `DynamicSemantics.State.Familiar`, `DynamicSemantics.State.Novel`: a referent has a value at every
+  point, or at none.
+* `DynamicSemantics.State.UniformAt`: every point defines exactly the given referents.
+* `DynamicSemantics.State.restrict`: the restriction of a state to a set of referents.
+* `DynamicSemantics.State.randomAssign`: random assignment at a referent.
 
 ## Implementation notes
 
-The points of a state may define different referents, as in the example, which is Elliott's. The
-states of Groenendijk, Stokhof and Veltman and of Kamp, van Genabith and Reyle are those whose
-points all define the same referents, the *uniform* ones.
+The points of a state may define different referents, as in Elliott's example. The states of
+Groenendijk, Stokhof and Veltman and of Kamp, van Genabith and Reyle are those whose points all
+define the same referents, the *uniform* ones.
 
 A state has no domain apart from its points, so at the absurd state every referent is both familiar
-and novel. Heim's files keep their domain of cards apart from their satisfaction set, and a false
-file still has cards; a result that needs a familiarity failure must assume its state nonempty. The
-two are compared in `Dynamic/State/OfFile.lean`.
+and novel. Heim's files keep their cards apart from their satisfaction set, and a false file still
+has cards. A result that needs a familiarity failure must assume its state nonempty.
 
-The order has the more informed state lower, as inclusion of sets does. Kamp, van Genabith and Reyle
-draw it the other way up, with the initial state at the bottom; the content is the same. Since two
-states can each be as informed as the other without being equal, the order is a preorder.
+The more informed state lies lower, as with inclusion of sets. Kamp, van Genabith and Reyle orient
+the order the other way. Two states can each be as informative as the other without being equal, so
+the order is a preorder.
 
 ## References
 
@@ -99,8 +109,6 @@ instance : Preorder (State W V M) :=
   .lift (OrderDual.toDual ∘ upperClosure :
     State W V M → (UpperSet (Possibility W V (Part M)))ᵒᵈ)
 
-/-- A state is at least as informative as another exactly when each of its points extends a point of
-the other. -/
 theorem le_def : s ≤ s' ↔ ∀ p ∈ s, ∃ q ∈ s', q ≤ p :=
   le_upperClosure
 

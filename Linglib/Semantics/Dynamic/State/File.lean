@@ -10,24 +10,14 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Files
 
-A *file* records what a discourse has established. It has a set of cards, one for each individual
-mentioned so far, and a satisfaction set, the pairs of a world and a sequence of individuals that
-fit every entry. The two are separate data, tied by one condition: the satisfaction set does not
-distinguish two points that agree on the cards. So a file says nothing about an individual it has no
-card for, and a file that nothing satisfies still has its cards.
+A *file* records what a discourse has established. It has a set of *cards*, one for each individual
+mentioned so far, and a *satisfaction set*, the pairs of a world and a sequence of individuals that
+fit every entry. After *A dog barked* the file has a card for the dog, and a point satisfies it if
+the individual on that card is a dog that barked at the world of the point.
 
-Files are ordered by information, a file lying below another when it has every card of the other and
-its points all satisfy the other, and they form a complete lattice. The meet of two files has the
-cards of both and the points that satisfy both. The join has the cards they share and the points
-that agree on those cards with a point of either. A file is true in the worlds at which some
-sequence satisfies it, and a join is true where either file is.
-
-The existential closure of a file off a set of cards forgets the cards outside the set, keeping
-every point that agrees on the set with a point of the file. It is a closure operator, and it is
-true in the same worlds. The difference of two files keeps the cards of the first and its points
-that no point of the second agrees with on those cards. Subtracting that difference from the first
-file gives the existential closure of the second off the cards of the first, when the second lies
-below it.
+One file lies below another if it has every card of the other and its points all satisfy the other.
+A file is *true* in a world if some sequence satisfies it there. The *existential closure* of a file
+off a set of cards forgets the cards outside the set.
 
 ## Main definitions
 
@@ -44,10 +34,10 @@ below it.
 ## Implementation notes
 
 The condition tying the satisfaction set to the cards is stated for all other cards at once, where
-Heim's changes one card at a time. This is the form under which a file is its
-own existential closure off its cards.
+Heim's changes one card at a time. This is the form under which a file is its own existential
+closure off its cards.
 
-The difference of files is not a co-Heyting difference: `F \ F` keeps the cards of `F`.
+The difference of files is not a co-Heyting difference, since `F \ F` keeps the cards of `F`.
 
 The points are possibilities with total assignments, Heim's pairs of a world and a sequence.
 
@@ -64,13 +54,13 @@ variable {W V M : Type*}
 
 /-! ### Files -/
 
-/-- A file: a set of cards and the set of points that satisfy it, which does not distinguish
-points that agree on the cards. -/
+/-- A **file** is a set of cards and a set of points, its satisfaction set, that does not
+distinguish points that agree on the cards. -/
 @[ext]
 structure File (W V M : Type*) where
   /-- The cards of the file. -/
   dom : Set V
-  /-- The satisfaction set: the points that fit every entry of the file. -/
+  /-- The satisfaction set of the file, the points that fit every entry. -/
   sat : Set (Possibility W V M)
   /-- A point that agrees on the cards with a point of the satisfaction set belongs to it. -/
   mem_sat_of_eqOn ⦃p q : Possibility W V M⦄ : p.EqOn q dom → p ∈ sat → q ∈ sat
@@ -82,7 +72,7 @@ variable {ι : Type*} {F G H : File W V M} {X Y : Set V} {p q : Possibility W V 
 theorem mem_sat_congr (h : p.EqOn q F.dom) : p ∈ F.sat ↔ q ∈ F.sat :=
   ⟨F.mem_sat_of_eqOn h, F.mem_sat_of_eqOn h.symm⟩
 
-/-- `F ≤ G` when `F` has every card of `G` and every point of `F` satisfies `G`. -/
+/-- `F ≤ G` if `F` has every card of `G` and every point of `F` satisfies `G`. -/
 instance : PartialOrder (File W V M) :=
   .lift (fun F ↦ (OrderDual.toDual F.dom, F.sat)) fun _ _ h ↦
     let ⟨hdom, hsat⟩ := Prod.mk.inj h
@@ -134,8 +124,8 @@ instance : BoundedOrder (File W V M) where
 
 /-! ### Atomic files -/
 
-/-- The file of an atomic formula: its cards are the formula's variables, and a point satisfies
-it when the values of the variables stand in the predicate at the point's world. -/
+/-- The file of an atomic formula has the variables of the formula as its cards. A point satisfies
+it if the values of the variables stand in the predicate at the world of the point. -/
 def atom (ζ : W → (ι → M) → Prop) (args : ι → V) : File W V M where
   dom := Set.range args
   sat := {p | ζ p.world (p.assignment ∘ args)}
@@ -166,8 +156,6 @@ theorem le_atomAt_iff {N : W → M → Prop} :
     F ≤ atomAt x N ↔ x ∈ F.dom ∧ F.sat ⊆ (atomAt x N).sat := by
   rw [le_iff, dom_atomAt, Set.singleton_subset_iff]
 
-/-- A file that entails a predicate of the card `x`, and is satisfied by a point at whose world
-some individual lacks the predicate, has the card `x`. -/
 theorem mem_dom_of_forall_mem_sat {N : W → M → Prop}
     (h : ∀ p ∈ F.sat, N p.world (p.assignment x)) (hN : ∃ p ∈ F.sat, ∃ m, ¬ N p.world m) :
     x ∈ F.dom := by
@@ -178,8 +166,8 @@ theorem mem_dom_of_forall_mem_sat {N : W → M → Prop}
 
 /-! ### Existential closure -/
 
-/-- The existential closure of a file off the cards in `X`: it keeps the cards in `X`, and a
-point satisfies it when it agrees on `X` with a point that satisfies the file. -/
+/-- The **existential closure** of a file off the cards in `X` keeps the cards in `X`. A point
+satisfies it if it agrees on `X` with a point that satisfies the file. -/
 def restrict (F : File W V M) (X : Set V) : File W V M where
   dom := F.dom ∩ X
   sat := {p | ∃ q ∈ F.sat, q.EqOn p X}
@@ -201,8 +189,6 @@ def restrict (F : File W V M) (X : Set V) : File W V M where
 theorem le_restrict (F : File W V M) (X : Set V) : F ≤ F.restrict X :=
   ⟨Set.inter_subset_left, fun p hp ↦ ⟨p, hp, .refl _ _⟩⟩
 
-/-- Below a file whose cards lie in `X`, a file and its existential closure off `X` are the
-same. -/
 theorem restrict_le_iff (h : G.dom ⊆ X) : F.restrict X ≤ G ↔ F ≤ G :=
   ⟨(le_restrict F X).trans, fun hFG ↦ ⟨Set.subset_inter (dom_anti hFG) h,
     fun _ ⟨_, hq, hqp⟩ ↦ G.mem_sat_of_eqOn (hqp.mono h) (sat_mono hFG hq)⟩⟩
@@ -214,8 +200,7 @@ theorem restrict_le_iff (h : G.dom ⊆ X) : F.restrict X ≤ G ↔ F ≤ G :=
 theorem restrict_dom (F : File W V M) : F.restrict F.dom = F :=
   restrict_eq_self_iff.mpr subset_rfl
 
-/-- Existential closure off the cards in `X`, as a closure operator on files. Its closed
-elements are the files whose cards lie in `X`. -/
+/-- Existential closure off the cards in `X`, as a closure operator on files. -/
 def restrictClosure (X : Set V) : ClosureOperator (File W V M) :=
   .mk₂ (·.restrict X) (le_restrict · X) fun _ _ h ↦ (restrict_le_iff Set.inter_subset_right).mpr h
 
@@ -305,7 +290,7 @@ instance : CompleteLattice (File W V M) where
 
 /-! ### Cards and satisfaction sets as maps -/
 
-/-- The cards of a file: the meet unites them and the join intersects them. -/
+/-- The cards of a file, as a lattice homomorphism to the order dual of the sets of cards. -/
 def domHom : BoundedLatticeHom (File W V M) (Set V)ᵒᵈ where
   toFun F := OrderDual.toDual F.dom
   map_sup' _ _ := rfl
@@ -315,7 +300,7 @@ def domHom : BoundedLatticeHom (File W V M) (Set V)ᵒᵈ where
 
 @[simp] theorem domHom_apply (F : File W V M) : domHom F = OrderDual.toDual F.dom := rfl
 
-/-- The satisfaction set of a file, which the meet intersects. -/
+/-- The satisfaction set of a file, as a homomorphism of meets. -/
 def satHom : InfTopHom (File W V M) (Set (Possibility W V M)) where
   toFun := sat
   map_inf' _ _ := rfl
@@ -325,8 +310,8 @@ def satHom : InfTopHom (File W V M) (Set (Possibility W V M)) where
 
 /-! ### The world set -/
 
-/-- The world set of a file: the worlds in which it is true, those at which some sequence
-satisfies it. -/
+/-- The **world set** of a file is the set of worlds in which it is true, those at which some
+sequence satisfies it. -/
 def worlds (F : File W V M) : Set W := Possibility.world '' F.sat
 
 @[simp] theorem mem_worlds {w : W} : w ∈ F.worlds ↔ ∃ p ∈ F.sat, p.world = w := Iff.rfl
@@ -338,7 +323,6 @@ theorem worlds_mono : Monotone (worlds : File W V M → Set W) :=
 
 @[simp] theorem worlds_bot : (⊥ : File W V M).worlds = ∅ := Set.image_empty _
 
-/-- A file and its existential closure are true in the same worlds. -/
 @[simp] theorem worlds_restrict (F : File W V M) (X : Set V) : (F.restrict X).worlds = F.worlds :=
   Set.Subset.antisymm (by rintro _ ⟨_, ⟨q, hq, hqp⟩, rfl⟩; exact ⟨q, hq, hqp.world_eq⟩)
     (worlds_mono (le_restrict F X))
@@ -347,7 +331,7 @@ theorem worlds_sup (F G : File W V M) : (F ⊔ G).worlds = F.worlds ∪ G.worlds
   rw [worlds, sat_sup, Set.image_union]
   exact congrArg₂ _ (worlds_restrict F _) (worlds_restrict G _)
 
-/-- The world set of a file: a join of files is true in the worlds where either is. -/
+/-- The world set of a file, as a homomorphism of joins. -/
 def worldsHom : SupBotHom (File W V M) (Set W) where
   toFun := worlds
   map_sup' := worlds_sup
@@ -379,8 +363,6 @@ theorem sdiff_le (F G : File W V M) : F \ G ≤ F := le_iff.mpr ⟨subset_rfl, S
 @[gcongr] theorem sdiff_le_sdiff_left (h : G ≤ H) : F \ H ≤ F \ G :=
   le_iff.mpr ⟨subset_rfl, _root_.sdiff_le_sdiff_left (sat_mono (restrict_mono F.dom h))⟩
 
-/-- When the second file has no card the first lacks, the difference of files is the difference
-of their satisfaction sets. -/
 theorem sat_sdiff_of_dom_subset (h : G.dom ⊆ F.dom) : (F \ G).sat = F.sat \ G.sat := by
   rw [sat_sdiff, restrict_eq_self_iff.mpr h]
 
@@ -392,8 +374,6 @@ theorem sdiff_sdiff_of_le (h : G ≤ F) : F \ (F \ G) = G.restrict F.dom := by
   rw [sat_sdiff_of_dom_subset hd, sat_sdiff, sdiff_sdiff_right_self]
   exact Set.inter_eq_right.2 fun _ ⟨_, hq, he⟩ ↦ F.mem_sat_of_eqOn he (sat_mono h hq)
 
-/-- The points of `F \ (G \ H)` are the points of `F` each of whose variants in `G` on the cards
-of `F` has a variant in `H` on the cards of `G`. -/
 theorem mem_sat_sdiff_sdiff :
     p ∈ (F \ (G \ H)).sat ↔
       p ∈ F.sat ∧ ∀ q ∈ G.sat, q.EqOn p F.dom → ∃ r ∈ H.sat, r.EqOn q G.dom := by

@@ -11,39 +11,35 @@ public import Mathlib.Tactic.Use
 /-!
 # Updates
 
-A dynamic meaning says how a sentence changes the state it is interpreted in. As a **relation** it
-pairs each input with its possible outputs, as a program relates machine states; dynamic predicate
-logic gives a formula such a relation between assignments.
+An *update* is a relation between states that pairs each input with its possible outputs. Dynamic
+predicate logic gives a formula such a relation between assignments, and ∃x relates an assignment
+to every assignment that differs from it at most in the value of x. An update is true at a state
+where it has an output.
+
+A *condition* is a set of states. Its *test* is the update that lets a state through unchanged if
+the state satisfies the condition, and has no output otherwise.
 
 ## Main definitions
 
-* `Update S`, `Condition S`: relations on states, sets of states.
+* `Update`, `Condition`: relations on states and sets of states.
 * `Update.test`: the test of a condition.
 * `Update.IsTest`: updates that never change the state.
-* `Update.Fixes f D`: no transition of `D` changes the value of `f`.
+* `Update.Fixes`: updates that never change the value of a function of the state.
 * `Update.maxBy`: the outputs of an update at which a valuation is locally maximal.
 
 ## Main results
 
-* `Update S` is a `MonoidWithZero` under sequencing (scoped); tests are its subidentities, by
-  definition.
-* `Update.dom_test`, `Update.preimage_test`, `Update.core_test`, `Update.test_comp_test`: the
-  calculus of tests.
 * `Update.IsTest.eq_test_dom`: a test is the test of its truth condition.
 
 ## Implementation notes
 
 An update is a mathlib relation on states. Sequencing is composition of relations, truth at a state
 is membership in the domain, and the strongest postcondition, the weakest precondition and its dual
-are the image, the preimage and the core (`SetRel.image`, `SetRel.preimage`, `SetRel.core`). What is
-added here is the tests.
+are the image, the preimage and the core (`SetRel.image`, `SetRel.preimage`, `SetRel.core`).
 
 The monoid instance is scoped, since an update abbreviates a set of pairs. Sequencing distributes
 over arbitrary unions by mathlib's `SetRel.comp_sUnion` and `SetRel.sUnion_comp`, and the image is
 left adjoint to the core by `SetRel.image_core_gc`.
-
-The antidomain and the static connectives built from it are in `Antidomain.lean`, and meanings as
-functions on whole information states in `ContextChange.lean`.
 
 ## References
 
@@ -67,10 +63,10 @@ fails. The sentence is true at a state when it has an output there.
 -/
 
 /-- An **update** is a relation between states, which relates each input state to its possible
-outputs. It is one of the two forms a dynamic meaning takes. -/
+outputs. -/
 abbrev Update (S : Type*) := SetRel S S
 
-/-- A **condition** is a property of single states. Its test makes it an update. -/
+/-- A **condition** is a set of states. -/
 abbrev Condition (S : Type*) := Set S
 
 namespace Update
@@ -132,7 +128,6 @@ no more than a condition, the set of states it lets through, and testing two con
 tests both at once.
 -/
 
-/-- A test has an output at exactly the states that satisfy its condition. -/
 @[simp] theorem dom_test (C : Condition S) : (test C).dom = C := by ext; simp
 
 @[simp] theorem cod_test (C : Condition S) : (test C).cod = C := by ext; simp
@@ -144,11 +139,9 @@ theorem test_injective : Function.Injective (test : Condition S → Update S) :=
 
 @[simp] theorem test_univ : test (Set.univ : Condition S) = .id := by ext ⟨i, j⟩; simp
 
-/-- Testing two conditions in turn tests their conjunction. -/
 @[simp] theorem test_comp_test (C₁ C₂ : Condition S) : test C₁ ○ test C₂ = test (C₁ ∩ C₂) := by
   ext ⟨i, j⟩; simp only [mem_comp, mem_test]; grind
 
-/-- A sequence of tests tests the conjunction of their conditions. -/
 theorem prod_map_test {α : Type*} (C : α → Condition S) (l : List α) :
     (l.map fun a ↦ test (C a)).prod = test (⋂ a ∈ l, C a) := by
   induction l with
@@ -160,7 +153,6 @@ theorem prod_map_test {α : Type*} (C : α → Condition S) (l : List α) :
 theorem test_union (C₁ C₂ : Condition S) : test (C₁ ∪ C₂) = test C₁ ∪ test C₂ := by
   ext ⟨i, j⟩; simp only [mem_test, Set.mem_union]; grind
 
-/-- Testing that an update has an output before running it changes nothing. -/
 @[simp] theorem test_dom_comp (D : Update S) : test D.dom ○ D = D := by
   ext ⟨i, j⟩
   exact ⟨fun ⟨_, ⟨rfl, _⟩, h⟩ ↦ h, fun h ↦ ⟨i, ⟨rfl, j, h⟩, h⟩⟩
@@ -168,16 +160,14 @@ theorem test_union (C₁ C₂ : Condition S) : test (C₁ ∪ C₂) = test C₁ 
 @[simp] theorem image_test (C σ : Set S) : (test C).image σ = σ ∩ C := by
   ext; simp only [mem_image, mem_test]; grind
 
-/-- The states from which a test can reach a given set of states are the members of the set that
-satisfy its condition. -/
 @[simp] theorem preimage_test (C t : Condition S) : (test C).preimage t = C ∩ t := by
   ext; simp only [mem_preimage, mem_test]; grind
 
 @[simp] theorem core_test (C t : Condition S) : (test C).core t = Cᶜ ∪ t := by
   ext; simp only [mem_core, mem_test]; grind
 
-/-- An update is a **test** if it never changes the state, that is, if each of its outputs is the
-input itself ([groenendijk-stokhof-1991], Definition 11). -/
+/-- An update is a **test** if each of its outputs is the input itself ([groenendijk-stokhof-1991],
+Definition 11). -/
 def IsTest (D : Update S) : Prop := D ⊆ .id
 
 theorem IsTest.eq (h : IsTest D) (hij : i ~[D] j) : i = j := h hij
@@ -188,9 +178,7 @@ theorem IsTest.comp (h₁ : IsTest D₁) (h₂ : IsTest D₂) : IsTest (D₁ ○
   rintro ⟨_, _⟩ ⟨_, a, b⟩
   exact (h₁ a).trans (h₂ b)
 
-/-- An update that never changes the state is the test of the condition that it has an output. This
-is the remark after [groenendijk-stokhof-1991]'s Definition 11 that a test is true at an assignment
-exactly when it relates the assignment to itself. -/
+/-- An update that never changes the state is the test of the condition that it has an output. -/
 theorem IsTest.eq_test_dom (h : IsTest D) : D = test D.dom := by
   ext ⟨i, j⟩
   constructor
@@ -210,14 +198,10 @@ theorem dom_comp (D₁ D₂ : Update S) : (D₁ ○ D₂).dom = D₁.preimage D�
 theorem dom_comp_test (D : Update S) (C : Condition S) : (D ○ test C).dom = D.preimage C := by
   rw [dom_comp, dom_test]
 
-/-!
-### Frame conditions
+/-! ### Frame conditions -/
 
-An update fixes a function of the state when no transition changes its value, so that the update
-is contained in the kernel of the function.
--/
-
-/-- An update `D` **fixes** `f` if `f i = f j` whenever `i ~[D] j`. -/
+/-- An update **fixes** a function of the state if no transition changes the value of the
+function. -/
 def Fixes {α : Type*} (f : S → α) (D : Update S) : Prop :=
   ∀ ⦃i j⦄, i ~[D] j → f i = f j
 
@@ -231,21 +215,14 @@ theorem fixes_id {α : Type*} (f : S → α) : Fixes f (SetRel.id : Update S) :=
 theorem fixes_test {α : Type*} (f : S → α) (C : Condition S) : Fixes f (test C) :=
   fun _ _ h ↦ h.1 ▸ rfl
 
-/-- An update fixes a family of functions exactly when it fixes each of them. -/
 theorem fixes_pi_iff {ι α : Type*} {f : ι → S → α} :
     Fixes (fun i k ↦ f k i) D ↔ ∀ k, Fixes (f k) D :=
   ⟨fun h k _ _ hij ↦ congrFun (h hij) k, fun h _ _ hij ↦ funext fun k ↦ h k hij⟩
 
-/-!
-### Maximization
-
-Maximization keeps, among the outputs of an update from a given input, those at which a valuation is
-maximal. There may be several.
--/
+/-! ### Maximization -/
 
 /-- **Maximization** under a valuation keeps the outputs of an update at which the valuation is
-maximal among the outputs from the same input. A nondeterministic update may have several such
-outputs. -/
+maximal among the outputs from the same input. -/
 def maxBy {α : Type*} [LE α] (f : S → α) (D : Update S) : Update S :=
   {(i, j) | MaximalFor (i ~[D] ·) f j}
 
@@ -265,7 +242,6 @@ theorem Fixes.maxBy {α β : Type*} [LE β] {f : S → α} {g : S → β} (h : F
     Fixes f (maxBy g D) :=
   fun _ _ hD ↦ h hD.1
 
-/-- Maximization under a valuation that the update fixes keeps every output. -/
 theorem maxBy_eq_self {α : Type*} [Preorder α] {f : S → α} (h : Fixes f D) : maxBy f D = D := by
   ext ⟨i, j⟩
   refine ⟨And.left, fun hD ↦ ⟨hD, fun k hk _ ↦ ?_⟩⟩

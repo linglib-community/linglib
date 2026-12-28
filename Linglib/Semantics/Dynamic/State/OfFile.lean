@@ -7,15 +7,11 @@ public import Linglib.Semantics.Dynamic.State.Basic
 # Files as information states
 
 The points of a file are total, and its cards are kept apart from them. The points of an information
-state are partial, and each carries its own referents. Restricting each point of a file to the cards
-gives an information state whose points all define exactly the cards. A file that something
-satisfies can be recovered from its state, and false files are told apart by their cards alone.
+state are partial, and each carries its own referents. The *information state of a file* consists of
+the points of the file, each restricted to the cards. Its points all define exactly the cards.
 
-Under this map the meet of files is the merge of states, adding a card is random assignment, and
-existential closure is restriction. The difference keeps the points of the first file that do not
-subsist in the second, so Heim's negation and conditional are those of Groenendijk, Stokhof and
-Veltman. The join is not the union of states, which keeps a referent that only some points define:
-it is the union restricted to the shared cards.
+A file that something satisfies can be recovered from its information state. The false files all
+have the empty state, and only their cards tell them apart.
 
 ## Main definitions
 
@@ -26,8 +22,9 @@ it is the union restricted to the shared cards.
 
 * `File.toState_le_toState_iff`: on files that some point satisfies, the order of files is the order
   of their information states.
-* `File.toState_inf`, `File.toState_restrict`, `File.toState_sup`, `File.toState_sdiff`,
-  `File.toState_sdiff_sdiff`: the operations on files as operations on information states.
+* `File.toState_inf`, `File.toState_sup`: meets and joins as operations on information states.
+* `File.toState_sdiff`, `File.toState_sdiff_sdiff`: Heim's negation and conditional are those of
+  Groenendijk, Stokhof and Veltman.
 
 ## References
 
@@ -48,16 +45,9 @@ variable {F G H : File W V M} {p q : Possibility W V M} {r : Possibility W V (Pa
 
 open Possibility
 
-/-!
-### The information state of a file
+/-! ### The information state of a file -/
 
-Each point of a file, restricted to the cards, is a partial possibility, and these form the
-information state of the file. Every point of the state defines exactly the cards, so the state of a
-file that something satisfies determines the file. A false file has the empty state, whatever its
-cards.
--/
-
-/-- The information state of a file consists of its points, each restricted to the cards. -/
+/-- The **information state** of a file consists of its points, each restricted to the cards. -/
 def toState (F : File W V M) : State W V M := (·.res F.dom) '' F.sat
 
 theorem mem_toState : r ∈ F.toState ↔ ∃ p ∈ F.sat, p.res F.dom = r := Iff.rfl
@@ -110,8 +100,7 @@ theorem novel_toState (hx : x ∉ F.dom) : F.toState.Novel x := fun r hr h ↦
 theorem novel_toState_iff (hF : F.sat.Nonempty) : F.toState.Novel x ↔ x ∉ F.dom :=
   ⟨fun h ↦ h _ (res_mem_toState.2 hF.some_mem), novel_toState⟩
 
-/-- The files are the information states together with a base: a set of cards and a state uniform at
-it. -/
+/-- The files correspond one to one to the pairs of a set of cards and a state uniform at it. -/
 noncomputable def equivSigmaUniformAt [Nonempty M] :
     File W V M ≃ Σ X : Set V, {s : State W V M // State.UniformAt X s} where
   toFun F := ⟨F.dom, F.toState, uniformAt_toState F⟩

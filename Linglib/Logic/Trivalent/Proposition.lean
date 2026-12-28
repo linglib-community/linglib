@@ -39,10 +39,9 @@ Finetti's sense.
 
 ## Implementation notes
 
-The pair of extensions as a value of Fitting's product of the sets of worlds with itself is in
-`Logic/Trivalent/Four.lean`. Bochvar's assertion operator, applied at each world, moves the
-gap into the negative extension. In the knowledge order a restriction lies below the proposition it
-restricts, and the propositions below a two-valued one are the conditional events that assert it.
+Bochvar's assertion operator, applied at each world, moves the gap into the negative extension. In
+the knowledge order a restriction lies below the proposition it restricts, and the propositions
+below a two-valued one are the conditional events that assert it.
 
 ## References
 

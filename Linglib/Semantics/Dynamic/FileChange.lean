@@ -6,35 +6,26 @@ public import Linglib.Semantics.Dynamic.Update.Partial
 /-!
 # File change semantics
 
-A *file change potential* is a partial function on files, the meaning of a sentence: the change its
-utterance makes to the file, defined where the sentence is felicitous. The update by an atomic
-formula is the meet with the formula's file, which adds the cards of its variables and removes the
-points that falsify it. An indefinite is felicitous where its card is new, and a definite where its
-card is present and the file entails its descriptive content, where a file entails an update that
-removes none of its points. The negation of an update takes the difference of the file and its
-update, so the cards introduced under negation are forgotten, and a pronoun after a negated
-indefinite, as in a bathroom sentence, finds no card.
+A *file change potential* is a partial function on files. It is the meaning of a sentence, the
+change that an utterance of the sentence makes to the file, and it is defined at the files where the
+sentence is felicitous. A file *entails* an update that is defined on it and removes none of its
+points.
 
-The update by a file, negation and the conditional descend in the information order, and an
-indefinite or a definite does when its content does. Under such an update no card is removed, no
-point is added, and a file false in a world stays false in it. So a pronoun cannot precede its
-antecedent in a conjunction: the pronoun needs the card in the file, and the indefinite after it
-needs the card to be new. A double negation closes the update existentially off the cards of its
-input, so it keeps the truth of the update and loses its referents.
+An indefinite is felicitous where its card is new. A definite is felicitous where its card is
+present and the file entails its descriptive content. In *A dog barked. The dog ran.* the first
+sentence adds the card that the second requires.
 
 ## Main definitions
 
 * `FileChange`: file change potentials.
 * `FileChange.ofFile`: the update by a file.
-* `File.Entails`: a file entails an update that removes none of its points.
-* `FileChange.indefinite`, `FileChange.definite`: the updates of an indefinite and a definite at a
-  card.
+* `File.Entails`: entailment of an update by a file.
+* `FileChange.indefinite`, `FileChange.definite`: the updates of an indefinite and a definite.
 
 ## Main results
 
-* `FileChange.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below its
-  content's.
-* `FileChange.dom_eq_of_mem_neg`: negation adds no card.
+* `FileChange.admits_definite_ofFile_atomAt`: a definite is felicitous on the files below
+  that of its content.
 * `FileChange.neg_neg_apply`: double negation is existential closure off the cards of the input.
 
 ## References
@@ -51,18 +42,18 @@ variable {W V M : Type*}
 
 /-! ### File change potentials -/
 
-/-- A file change potential: a partial update of files, defined where the sentence is
+/-- A **file change potential** is a partial update of files, defined where the sentence is
 felicitous. -/
 abbrev FileChange (W V M : Type*) := PartialUpdate (File W V M)
 
-/-- A file entails an update that is defined on it and removes none of its points. -/
+/-- A file **entails** an update that is defined on it and removes none of its points. -/
 def File.Entails (F : File W V M) (φ : FileChange W V M) : Prop := ∃ F' ∈ φ F, F.sat ⊆ F'.sat
 
 namespace FileChange
 
 variable {A B F F' : File W V M} {φ ψ : FileChange W V M} {x : V}
 
-/-- The assertive update by a file takes the meet with it. -/
+/-- The update by a file takes the meet with it. -/
 def ofFile (A : File W V M) : FileChange W V M := PFun.lift (· ⊓ A)
 
 @[simp] theorem ofFile_apply : ofFile A F = Part.some (F ⊓ A) := rfl
@@ -73,11 +64,9 @@ theorem mem_ofFile : F' ∈ ofFile A F ↔ F' = F ⊓ A := Part.mem_some_iff
 
 @[simp] theorem ofFile_top : ofFile (⊤ : File W V M) = PFun.id _ := funext fun _ ↦ by simp
 
-/-- Updating by two files in sequence is updating by their meet. -/
 theorem ofFile_inf : ofFile (A ⊓ B) = (ofFile A).seq (ofFile B) :=
   funext fun _ ↦ by simp [PartialUpdate.seq, PFun.comp_apply, inf_assoc]
 
-/-- A file supports the update by a file it lies below. -/
 @[simp] theorem supports_ofFile : (ofFile A).supports F ↔ F ≤ A := by
   rw [PartialUpdate.supports_iff_mem, mem_ofFile, eq_comm, inf_eq_left]
 
@@ -97,8 +86,6 @@ theorem _root_.DynamicSemantics.PartialUpdate.supports.entails (h : φ.supports 
     F.Entails (ofFile A) ↔ F.sat ⊆ A.sat := by
   simp [File.Entails]
 
-/-- Under an eliminative update, a file entails the update iff the update keeps its satisfaction
-set. -/
 theorem _root_.DynamicSemantics.File.entails_iff_of_isEliminative (h : φ.IsEliminative) :
     F.Entails φ ↔ ∃ F' ∈ φ F, F'.sat = F.sat :=
   exists_congr fun F' ↦ and_congr_right fun hF' ↦
@@ -106,12 +93,12 @@ theorem _root_.DynamicSemantics.File.entails_iff_of_isEliminative (h : φ.IsElim
 
 /-! ### Felicity conditions -/
 
-/-- An indefinite at the card `x`, felicitous on the files that lack the card. -/
+/-- The update of an **indefinite** at the card `x` is defined on the files that lack the card. -/
 def indefinite (x : V) (φ : FileChange W V M) : FileChange W V M :=
   fun F ↦ Part.assert (x ∉ F.dom) fun _ ↦ φ F
 
-/-- A definite at the card `x`, felicitous on the files that have the card and entail its
-content. -/
+/-- The update of a **definite** at the card `x` is defined on the files that have the card and
+entail its content. -/
 def definite (x : V) (φ : FileChange W V M) : FileChange W V M :=
   fun F ↦ Part.assert (x ∈ F.dom ∧ F.Entails φ) fun _ ↦ φ F
 
@@ -131,14 +118,12 @@ theorem admits_indefinite : (indefinite x φ).Admits F ↔ x ∉ F.dom ∧ φ.Ad
 theorem admits_definite : (definite x φ).Admits F ↔ x ∈ F.dom ∧ F.Entails φ :=
   ⟨fun ⟨h, _⟩ ↦ h, fun ⟨hx, h⟩ ↦ ⟨⟨hx, h⟩, h.admits⟩⟩
 
-/-- A definite whose content is a file is felicitous on the files that have its card and whose
-points all satisfy the content. -/
 theorem admits_definite_ofFile :
     (definite x (ofFile A)).Admits F ↔ x ∈ F.dom ∧ F.sat ⊆ A.sat := by
   rw [admits_definite, File.entails_ofFile]
 
-/-- A definite with a one-place content at its own card is felicitous on the files below the
-content's file. -/
+/-- A definite with a one-place content at its own card is felicitous on the files below that of its
+content. -/
 theorem admits_definite_ofFile_atomAt {N : W → M → Prop} :
     (definite x (ofFile (File.atomAt x N))).Admits F ↔ F ≤ File.atomAt x N := by
   rw [admits_definite_ofFile, File.le_atomAt_iff]
@@ -184,8 +169,8 @@ theorem isEliminative_cond (φ ψ : FileChange W V M) : (PartialUpdate.cond φ �
     obtain ⟨_, -, _, -, rfl⟩ := PartialUpdate.mem_cond.mp h
     exact File.sdiff_le F _
 
-/-- A doubly negated update is the existential closure of the update off the cards of its input, so
-it is true in the same worlds and forgets the cards that the update adds. -/
+/-- A doubly negated update is the existential closure of the update off the cards of its input. It
+is true in the same worlds and forgets the cards that the update adds. -/
 theorem neg_neg_apply (hφ : φ.IsEliminative) (F : File W V M) :
     PartialUpdate.neg (PartialUpdate.neg φ) F = (φ F).map (·.restrict F.dom) := by
   simp only [PartialUpdate.neg, Part.map_map]
