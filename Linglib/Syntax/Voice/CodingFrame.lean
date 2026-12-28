@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Syntax.Voice.TermRole
 
 /-!
@@ -20,6 +21,9 @@ and a P, and impersonal when it has neither an A nor an S.
 * `CodingFrame.Status`, `CodingFrame`: a participant's status, and a coding frame.
 * `CodingFrame.Status.Nuclear`: the participant is a core term.
 * `CodingFrame.Transitive`, `CodingFrame.Impersonal`: properties of a frame labelled by roles.
+* `ArgumentFrame.statusWith`, `Diathesis.codingFrameWith`: the coding frame of a diathesis whose
+  core slots are labelled by a function.
+* `Diathesis.codingFrame`: the coding frame of a diathesis, labelled by roles.
 
 ## Implementation notes
 
@@ -31,6 +35,7 @@ compare all of them.
 ## References
 
 * [creissels-2024]
+* [levin-1993]
 -/
 
 @[expose] public section
@@ -108,3 +113,38 @@ instance : Decidable c.Impersonal := inferInstanceAs (Decidable (∀ _, _))
 end Fintype
 
 end CodingFrame
+
+/-- The status a frame gives the participant of slot `s`, where `label` labels the core slots: a
+term with its label if `s` is labelled, a term labelled `oblique` if it is expressed otherwise, and
+absent if it is an expletive or unfilled. An incorporated noun expresses its participant without a
+term ([creissels-2024] §17.2.2). An implicit slot leaves its participant implied, unless it is
+understood as the subject itself or as its members; then the subject's term cumulates the two
+([creissels-2024] §8.3.3). Levin's understood reflexive and reciprocal objects are therefore
+cumulations, not implied participants. -/
+def ArgumentFrame.statusWith {κ : Type*} (fr : ArgumentFrame)
+    (label : ArgumentFrame.Slot → Option κ) (oblique : κ)
+    (s : ArgumentFrame.Slot) : CodingFrame.Status κ :=
+  match label s, fr.get? s with
+  | some x, _ => .term x
+  | none, some .incorporated => .incorporated
+  | none, some (.implicit i) =>
+      if i = {.reflexive} ∨ i = {.reciprocal} then (label .external).elim .implicit .term
+      else .implicit
+  | none, some p => if p.IsExpressed then .term oblique else .absent
+  | none, none => .absent
+
+/-- The status a frame gives the participant of slot `s`, labelled by transitivity-related role:
+that of its argument role if `s` is a core slot, and X if it is an expressed oblique. -/
+def ArgumentFrame.status (fr : ArgumentFrame) :
+    ArgumentFrame.Slot → CodingFrame.Status TermRole :=
+  fr.statusWith (fun s ↦ (fr.argumentRole s).map .ofArgumentRole) .X
+
+/-- The coding frame of a diathesis whose core slots are labelled by `label` gives each participant
+the status of its slot, absent where the diathesis leaves it out. -/
+def Diathesis.codingFrameWith {κ : Type*} {n : ℕ} (d : Diathesis n)
+    (label : ArgumentFrame.Slot → Option κ) (oblique : κ) : CodingFrame (Fin n) κ :=
+  fun i ↦ (d.links.get i).elim .absent (d.toArgumentFrame.statusWith label oblique)
+
+/-- The coding frame of a diathesis, its terms labelled by transitivity-related role. -/
+def Diathesis.codingFrame {n : ℕ} (d : Diathesis n) : CodingFrame (Fin n) TermRole :=
+  d.codingFrameWith (fun s ↦ (d.argumentRole s).map .ofArgumentRole) .X
