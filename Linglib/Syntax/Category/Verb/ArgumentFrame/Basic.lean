@@ -288,9 +288,25 @@ def slots : List Slot :=
   (fr.external.map fun _ ↦ Slot.external).toList ++
     (List.range fr.complements.length).map .complement
 
+variable {fr} in
+theorem mem_slots {s : Slot} : s ∈ fr.slots ↔ (fr.get? s).isSome := by
+  cases s <;> cases h : fr.external <;> simp [slots, get?, h]
+
+theorem nodup_slots : fr.slots.Nodup := by
+  have h : ((List.range fr.complements.length).map Slot.complement).Nodup :=
+    List.nodup_range.map fun _ _ ↦ Slot.complement.inj
+  cases hx : fr.external <;> simp [slots, hx, h]
+
 /-- The core argument slots are those realized as nominals. -/
 def coreSlots : List Slot :=
   fr.slots.filter fun s ↦ (fr.get? s).any fun p ↦ decide p.IsNominal
+
+variable {fr} in
+theorem mem_coreSlots {s : Slot} : s ∈ fr.coreSlots ↔ fr.get? s = some .nominal := by
+  rw [coreSlots, List.mem_filter, mem_slots]
+  rcases h : fr.get? s with _ | p
+  · simp
+  · cases p <;> simp [Position.IsNominal, Position.kind]
 
 /-- The number of core arguments. -/
 def valency : ℕ := fr.coreSlots.length

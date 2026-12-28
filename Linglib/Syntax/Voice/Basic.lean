@@ -70,6 +70,31 @@ def image (s : Slot) : Option Slot := (v.initial.participantAt s).bind v.derived
 /-- The initial slots whose participant occupies a derived slot. -/
 def preimages (t : Slot) : List Slot := v.initial.slots.filter fun s ↦ v.image s == some t
 
+/-- A slot of the initial frame corresponds to the slot listed at its place. -/
+theorem image_of_eq_some_iff {fr gr : ArgumentFrame} {l : List (Option Slot)} {s t : Slot} :
+    (of fr gr l).image s = some t ↔ ∃ i : ℕ, fr.slots[i]? = some s ∧ l[i]? = some (some t) := by
+  have hget (i : Fin (of fr gr l).arity) :
+      (of fr gr l).initial.links.get i = fr.slots[i.val]? := by
+    simp [of, Vector.get]
+  have hget' (i : Fin (of fr gr l).arity) :
+      (of fr gr l).derived.links.get i = l[i.val]'i.2 := by
+    simp [of, Vector.get]
+  simp only [image, Option.bind_eq_some_iff, Diathesis.participantAt]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    exact ⟨i, (hget i).symm.trans (by simpa using List.find?_some hi),
+      List.getElem?_eq_some_iff.2 ⟨i.2, (hget' i).symm.trans ht⟩⟩
+  · rintro ⟨i, hs, ht⟩
+    obtain ⟨hi, ht⟩ := List.getElem?_eq_some_iff.1 ht
+    refine ⟨⟨i, hi⟩, List.find?_eq_some_iff_getElem.2
+      ⟨by simpa using (hget ⟨i, hi⟩).trans hs, i, by rw [List.length_finRange]; exact hi,
+        by ext; simp, fun j hj ↦ ?_⟩, (hget' _).trans ht⟩
+    simp only [List.getElem_finRange, Bool.not_eq_true', decide_eq_false_iff_not]
+    intro h
+    have h : fr.slots[j]? = some s := (hget _).symm.trans h
+    exact hj.ne ((fr.nodup_slots.getElem?_inj
+      (List.getElem?_eq_some_iff.1 h).1).1 (h.trans hs.symm))
+
 /-- The derived slots of the participants the voice adds. -/
 def newSlots : List Slot :=
   (List.finRange v.arity).filterMap fun i ↦
@@ -115,6 +140,21 @@ def passive (fr : ArgumentFrame := .np) (a : ArgumentFrame.Position := .implicit
     some (complement (fr.complements.length - 1)) :: some external ::
       (List.range (fr.complements.length - 1)).map (some ∘ complement)
 
+/-- The passive moves the first complement to the subject, the other complements up by one, and the
+subject after them. -/
+theorem image_passive_eq_some_iff {a q p : ArgumentFrame.Position}
+    {ps : List ArgumentFrame.Position} {s t : Slot} :
+    (passive ⟨some q, p :: ps⟩ a).image s = some t ↔
+      s = .external ∧ t = .complement ps.length ∨ s = .complement 0 ∧ t = .external ∨
+        ∃ j < ps.length, s = .complement (j + 1) ∧ t = .complement j := by
+  simp only [passive, image_of_eq_some_iff, ArgumentFrame.slots]
+  constructor
+  · rintro ⟨_ | _ | i, h, h'⟩ <;> grind
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨j, hj, rfl, rfl⟩)
+    · exact ⟨0, by simp⟩
+    · exact ⟨1, by simp⟩
+    · exact ⟨j + 2, by simp [hj]⟩
+
 /-- The impersonal passive denucleativizes the external argument as the passive does but leaves
 the complements in place, with no subject. The initial P keeps its coding and the derived
 construction has no pivot ([creissels-2024] §8.3.2.2). Applied to an intransitive frame, it
@@ -137,6 +177,14 @@ Levin's unexpressed object alternations. -/
 def leaveImplicit (fr : ArgumentFrame) (i : ℕ) (a : Finset ImplicitInterp := Finset.univ) :
     Voice :=
   of fr (fr.leaveImplicit i a) (fr.slots.map some)
+
+theorem image_leaveImplicit_eq_some_iff {fr : ArgumentFrame} {i : ℕ} {a : Finset ImplicitInterp}
+    {s t : Slot} :
+    (leaveImplicit fr i a).image s = some t ↔ s ∈ fr.slots ∧ s = t := by
+  simp only [leaveImplicit, image_of_eq_some_iff, List.getElem?_map, Option.map_eq_some_iff,
+    Option.some.injEq, exists_eq_right, List.mem_iff_getElem?]
+  exact ⟨fun ⟨j, h, h'⟩ ↦ ⟨⟨j, h⟩, Option.some.inj (h.symm.trans h')⟩,
+    fun ⟨⟨j, h⟩, e⟩ ↦ ⟨j, h, e ▸ h⟩⟩
 
 /-- The anticausative suppresses the initial A from participant structure and makes the
 initial P the S of an intransitive construction, [creissels-2024]'s decausativization

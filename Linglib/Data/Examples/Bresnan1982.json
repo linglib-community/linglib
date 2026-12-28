@@ -1,0 +1,962 @@
+{
+  "features": [
+    {
+      "key": "entry",
+      "lean": "entry",
+      "type": "Entry",
+      "doc": "The lexical entry the example is built on, a verb with one of its complements.",
+      "levels": [
+        {
+          "name": "regard",
+          "label": "regard as",
+          "doc": "*regard* with an object and an *as*-phrase"
+        },
+        {
+          "name": "makeInto",
+          "label": "make into",
+          "doc": "*make* of causing the object to have the property"
+        },
+        {
+          "name": "failIn",
+          "label": "fail in",
+          "doc": "*fail* with an object and an *in*-phrase, as the source gives it"
+        },
+        {
+          "name": "strikeBlind",
+          "label": "strike blind",
+          "doc": "*strike* of the effect of a blow"
+        },
+        {
+          "name": "persuade",
+          "label": "persuade",
+          "doc": "*persuade* with an object and an infinitive"
+        },
+        {
+          "name": "strikeAs",
+          "label": "strike as",
+          "doc": "*strike* of the impression made on someone"
+        },
+        {
+          "name": "makeFor",
+          "label": "make for",
+          "doc": "*make* of the subject's being something for someone"
+        },
+        {
+          "name": "failAs",
+          "label": "fail as",
+          "doc": "*fail* with an object and an *as*-phrase"
+        },
+        {
+          "name": "promiseTo",
+          "label": "promise to",
+          "doc": "*promise* of committing oneself to act"
+        },
+        {
+          "name": "promiseThat",
+          "label": "promise that",
+          "doc": "*promise* of committing oneself to the transfer of a benefit"
+        },
+        {
+          "name": "teach",
+          "label": "teach",
+          "doc": "*teach* with an object and an infinitive"
+        },
+        {
+          "name": "signal",
+          "label": "signal",
+          "doc": "*signal* with an object and an infinitive"
+        },
+        {
+          "name": "call",
+          "label": "call",
+          "doc": "*call* with an object and a predicate nominal"
+        },
+        {
+          "name": "paint",
+          "label": "paint",
+          "doc": "*paint* with an object and a predicate adjective"
+        }
+      ]
+    },
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Construction",
+      "doc": "The construction the entry stands in.",
+      "levels": [
+        {
+          "name": "active",
+          "label": "active",
+          "doc": "every argument expressed, the agent as the subject"
+        },
+        {
+          "name": "passive",
+          "label": "passive",
+          "doc": "the passive, the agent unexpressed or in a *by*-phrase"
+        },
+        {
+          "name": "omitted",
+          "label": "object omitted",
+          "doc": "the active with the object left unexpressed"
+        },
+        {
+          "name": "extraposed",
+          "label": "extraposed",
+          "doc": "the passive with the complement extraposed and *it* as the subject"
+        },
+        {
+          "name": "clausalSubject",
+          "label": "clausal subject",
+          "doc": "the passive with the complement as the subject"
+        },
+        {
+          "name": "overtSubject",
+          "label": "overt subject",
+          "doc": "the active, the complement having an expressed subject after *for*"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The source's examples of passives and omitted objects of verbs with a complement."
+  },
+  "examples": [
+    {
+      "id": "bresnan1982_83a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(83a)"},
+      "language": "stan1293",
+      "primaryText": "His friends regard him as pompous.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "regard as"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_83b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(83b)"},
+      "language": "stan1293",
+      "primaryText": "Aunt Mary made the boys good little housekeepers.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "make into"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_83c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(83c)"},
+      "language": "stan1293",
+      "primaryText": "Her friends had failed her in some unclear way.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "fail in"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_83d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(83d)"},
+      "language": "stan1293",
+      "primaryText": "The vision struck him blind.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike blind"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_83e",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(83e)"},
+      "language": "stan1293",
+      "primaryText": "Frank persuaded Mary to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "persuade"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_84a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(84a)"},
+      "language": "stan1293",
+      "primaryText": "He strikes his friends as pompous.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike as"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_84b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(84b)"},
+      "language": "stan1293",
+      "primaryText": "The boys made Aunt Mary good little housekeepers.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "make for"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_84c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(84c)"},
+      "language": "stan1293",
+      "primaryText": "Max failed her as a husband.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "fail as"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_84d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(84d)"},
+      "language": "stan1293",
+      "primaryText": "The vision struck him as a beautiful revelation.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike as"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_84e",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(84e)"},
+      "language": "stan1293",
+      "primaryText": "Mary promised Frank to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_85a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(85a)"},
+      "language": "stan1293",
+      "primaryText": "He is regarded by his friends as pompous.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "regard as"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_85b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(85b)"},
+      "language": "stan1293",
+      "primaryText": "The boys were made good little housekeepers by Aunt Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "make into"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_85c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(85c)"},
+      "language": "stan1293",
+      "primaryText": "She had been failed by her friends in some unclear way.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "fail in"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_85d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(85d)"},
+      "language": "stan1293",
+      "primaryText": "He was struck blind by the vision.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike blind"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_85e",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(85e)"},
+      "language": "stan1293",
+      "primaryText": "Mary was persuaded to leave by Frank.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "persuade"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_86a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(86a)"},
+      "language": "stan1293",
+      "primaryText": "His friends are struck by him as pompous.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike as"],
+        ["construction", "passive"]
+      ],
+      "comment": "The source prints the by-phrase in parentheses; the sentence is out with it or without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_86b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(86b)"},
+      "language": "stan1293",
+      "primaryText": "Aunt Mary was made good little housekeepers by the boys.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "make for"],
+        ["construction", "passive"]
+      ],
+      "comment": "The source prints the by-phrase in parentheses; the sentence is out with it or without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_86c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(86c)"},
+      "language": "stan1293",
+      "primaryText": "She was failed by Max as a husband.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "fail as"],
+        ["construction", "passive"]
+      ],
+      "comment": "The source prints the by-phrase in parentheses; the sentence is out with it or without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_86d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(86d)"},
+      "language": "stan1293",
+      "primaryText": "He was struck by the vision as a beautiful revelation.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "strike as"],
+        ["construction", "passive"]
+      ],
+      "comment": "The source prints the by-phrase in parentheses; the sentence is out with it or without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_86e",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(86e)"},
+      "language": "stan1293",
+      "primaryText": "Frank was promised to leave by Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "passive"]
+      ],
+      "comment": "The source prints the by-phrase in parentheses; the sentence is out with it or without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_87a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(87a)"},
+      "language": "stan1293",
+      "primaryText": "John promised Mary to be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_87b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(87b)"},
+      "language": "stan1293",
+      "primaryText": "Mary was promised by John to be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_88a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(88a)"},
+      "language": "stan1293",
+      "primaryText": "John promised Mary that he would be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_88b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(88b)"},
+      "language": "stan1293",
+      "primaryText": "Mary was promised by John that he would be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_90a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(90a)"},
+      "language": "stan1293",
+      "primaryText": "Mary was never promised to be allowed to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_90b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(90b)"},
+      "language": "stan1293",
+      "primaryText": "It was never promised to Mary to be allowed to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "extraposed"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_90c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(90c)"},
+      "language": "stan1293",
+      "primaryText": "To be allowed to leave was never promised to Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "clausal subject"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_91a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(91a)"},
+      "language": "stan1293",
+      "primaryText": "Mary was never promised that she would be allowed to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "passive"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_91b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(91b)"},
+      "language": "stan1293",
+      "primaryText": "It was never promised to Mary that she would be allowed to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "extraposed"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_91c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(91c)"},
+      "language": "stan1293",
+      "primaryText": "That she would be allowed to leave was never promised to Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise that"],
+        ["construction", "clausal subject"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_92b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(92b)"},
+      "language": "stan1293",
+      "primaryText": "It was promised to Mary to be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "extraposed"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_92c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(92c)"},
+      "language": "stan1293",
+      "primaryText": "To be on time was promised to Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "clausal subject"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_121a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(121a)"},
+      "language": "stan1293",
+      "primaryText": "Louise promised Tom to be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_121b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(121b)"},
+      "language": "stan1293",
+      "primaryText": "Louise promised to be on time.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "promise to"],
+        ["construction", "object omitted"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_122a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(122a)"},
+      "language": "stan1293",
+      "primaryText": "Louise taught Tom to smoke.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "teach"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_122b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(122b)"},
+      "language": "stan1293",
+      "primaryText": "Louise taught to smoke.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "teach"],
+        ["construction", "object omitted"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_123a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(123a)"},
+      "language": "stan1293",
+      "primaryText": "Louise signaled Tom to follow her.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "signal"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_123b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(123b)"},
+      "language": "stan1293",
+      "primaryText": "Louise signaled to follow her.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "signal"],
+        ["construction", "object omitted"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_124",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(124)"},
+      "language": "stan1293",
+      "primaryText": "Louise taught Tom for him to smoke.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "teach"],
+        ["construction", "overt subject"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_125",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(125)"},
+      "language": "stan1293",
+      "primaryText": "Louise signaled Tom for him to follow her.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "signal"],
+        ["construction", "overt subject"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_126c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(126c)"},
+      "language": "stan1293",
+      "primaryText": "John called someone a fool.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "call"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_126d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(126d)"},
+      "language": "stan1293",
+      "primaryText": "John called a fool.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "call"],
+        ["construction", "object omitted"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_127c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(127c)"},
+      "language": "stan1293",
+      "primaryText": "John painted something black.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "paint"],
+        ["construction", "active"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "bresnan1982_127d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": "(127d)"},
+      "language": "stan1293",
+      "primaryText": "John painted black.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["entry", "paint"],
+        ["construction", "object omitted"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

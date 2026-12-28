@@ -179,6 +179,11 @@ def relink (τ : Slot → Option Slot) (gr : ArgumentFrame) (d : Diathesis n) :
     (d : Diathesis n) (i : Fin n) : (d.relink τ gr).links.get i = (d.links.get i).bind τ := by
   simp [relink, Vector.get]
 
+theorem mem_control_relink {τ : Slot → Option Slot} {gr : ArgumentFrame}
+    {d : Diathesis n} {s t : Slot} : (s, t) ∈ (d.relink τ gr).control ↔
+      ∃ p ∈ d.control, τ p.1 = some s ∧ τ p.2 = some t := by
+  simp [relink, Option.bind_eq_some_iff]
+
 /-- Relinking along `τ` and then along `σ` is relinking along their composite. -/
 @[simp] theorem relink_relink (τ σ : Slot → Option Slot) (gr hr : ArgumentFrame)
     (d : Diathesis n) :
