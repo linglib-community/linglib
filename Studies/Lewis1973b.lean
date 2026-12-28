@@ -463,7 +463,8 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
   | deduction φ ψ χ χs hprem ih =>
     rw [mem_eval_imp, mem_eval_corner]
     intro h
-    refine mem_of_superset ?_ fun x hx ↦ ih x hx
+    refine mem_of_superset (?_ : (χs.foldr Formula.and χ).eval (variablyStrictImp access ord) V ∈ _)
+      fun x hx ↦ ih x hx
     clear ih hprem
     induction χs with
     | nil => exact h

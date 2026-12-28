@@ -781,15 +781,15 @@ mutual
 def trPos : Truthmaker.Formula Atom → MIL (Atom × Bool)
   | .atom p => .atom (p, true)
   | .neg φ => trNeg φ
-  | .conj φ ψ => .sup (trPos φ) (trPos ψ)
-  | .disj φ ψ => .or (trPos φ) (trPos ψ)
+  | .bin .conj φ ψ => .sup (trPos φ) (trPos ψ)
+  | .bin .disj φ ψ => .or (trPos φ) (trPos ψ)
 
 /-- The translation of falsemaking into modal information logic. -/
 def trNeg : Truthmaker.Formula Atom → MIL (Atom × Bool)
   | .atom p => .atom (p, false)
   | .neg φ => trPos φ
-  | .conj φ ψ => .or (trNeg φ) (trNeg ψ)
-  | .disj φ ψ => .sup (trNeg φ) (trNeg ψ)
+  | .bin .conj φ ψ => .or (trNeg φ) (trNeg ψ)
+  | .bin .disj φ ψ => .sup (trNeg φ) (trNeg ψ)
 
 end
 
