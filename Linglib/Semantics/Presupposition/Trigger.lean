@@ -10,9 +10,9 @@ public import Mathlib.Init
 /-!
 # Presupposition triggers
 
-This file defines two classifications of presupposition triggers. A trigger is hard or soft
-according to whether a context can suspend its presupposition, and a factive predicate is a true
-factive or a semi-factive.
+We define two classifications of presupposition triggers. A trigger is *hard* or *soft* according
+to whether a context can suspend its presupposition, and a factive predicate is a *true factive* or
+a *semi-factive*.
 
 ## Main definitions
 
@@ -35,24 +35,23 @@ There is no class for non-factive predicates. A lexical entry carries an `Option
 
 namespace Presupposition
 
-/-- Whether a presupposition trigger is hard or soft, in the classification of [abusch-2002] and
-[abusch-2010]. The presupposition of a hard trigger, *too*, *also*, *again* or a cleft, resists
-suspension, and that of a soft trigger, *stop*, *know* or *win*, is suspended in a context that
-leaves it open. -/
+/-- A presupposition trigger is hard or soft ([abusch-2002], [abusch-2010]). -/
 inductive Hardness where
-  /-- A trigger whose presupposition a context that leaves it open does not suspend. -/
+  /-- A hard trigger, such as *too*, *again* or a cleft, keeps its presupposition in a context that
+  leaves it open. -/
   | hard
-  /-- A trigger whose presupposition can be suspended in context. -/
+  /-- The presupposition of a soft trigger, such as *stop*, *know* or *win*, can be suspended in
+  context. -/
   | soft
   deriving DecidableEq, Repr
 
-/-- The factivity class of a predicate ([karttunen-1971b]). -/
+/-- A factive predicate is a true factive or a semi-factive ([karttunen-1971b]). -/
 inductive Factivity where
-  /-- A true factive such as *regret* or *forget*, whose complement follows even from the
+  /-- The complement of a true factive, such as *regret* or *forget*, follows even from the
   possibility of the sentence. -/
   | full
-  /-- A semi-factive such as *realize* or *discover*, whose complement follows from the sentence
-  and its negation only. -/
+  /-- The complement of a semi-factive, such as *realize* or *discover*, follows only from the
+  sentence and its negation. -/
   | semi
   deriving DecidableEq, Repr
 

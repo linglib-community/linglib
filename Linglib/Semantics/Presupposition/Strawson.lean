@@ -14,57 +14,46 @@ public import Mathlib.Order.SupClosed
 /-!
 # Strawson properties of operators
 
-An operator `f : α → W → Trivalent` into trivalent propositions has a property `P` of predicates
-*in the Strawson sense*, `Strawson P f`, if at each world it agrees, wherever it is defined, with
-a predicate `a : α → Prop` that has `P`: `a` holds where `f` is true and fails where `f` is false.
-Such an `a` at every world is a *completion* of `f`, an assertion `a : α → W → Prop` with
-`f x w ≤ₖ ofProp (a x w)` in the knowledge order.
+An operator `f : α → W → Trivalent` into trivalent propositions has a property `P` of predicates *in
+the Strawson sense* if at each world it agrees, wherever it is defined, with a predicate that has
+`P`. A *completion* of `f` is an assertion `a : α → W → Prop` that agrees with `f` wherever `f` is
+defined.
 
-Taking `P` to be `Antitone` gives von Fintel's Strawson downward entailingness, which keeps the
-Fauconnier–Ladusaw theory of negative polarity licensing for operators that are not downward
-entailing: `p ≤ q` makes `f q` Strawson-entail `f p`, the presupposition of the conclusion being
-a premise. Taking `Monotone` gives Strawson upward entailingness, and taking the preservation of
-meets gives Sbardolini's Strawson upward monotonicity, which is Strawson upward entailingness for
-any finite number of premises. Taking a strength of negation gives its Strawson form. At the
-antimorphic strength the predicate is membership in a prime ideal, and an operator has the
-property exactly when no finite meet of arguments it is false of lies below a finite join of
-arguments it is true of.
+With `P` the property of being antitone, this is von Fintel's *Strawson downward entailingness*. It
+extends the Fauconnier–Ladusaw theory of negative polarity licensing to operators such as *only*,
+which are downward entailing once their presuppositions are taken as premises.
 
-Gajewski's Strawson anti-additivity, the mutual Strawson entailment of `f (p ⊔ q)` and the
-conjunction of `f p` and `f q`, is not of this form. It follows from the Strawson form of
-anti-additivity and is strictly weaker, since it constrains a join of two arguments only where
-the operator is defined there.
+Gajewski's *Strawson anti-additivity* requires that `f (p ⊔ q)` and the conjunction of `f p` and
+`f q` Strawson-entail each other. It is strictly weaker than anti-additivity in the Strawson sense.
 
 ## Main definitions
 
-* `StrawsonEntails p q`: `q` is true wherever `p` is true and `q` is defined.
-* `Strawson P f`: the operator `f` has the property `P` in the Strawson sense.
-* `StrawsonAntitone f`, `StrawsonMonotone f`: `f` is Strawson downward or upward entailing.
-* `StrawsonMultiplicative f`: `f` is Strawson upward monotone.
-* `StrawsonAntiAdditive f`: `f` is Strawson anti-additive.
+* `StrawsonEntails`: `q` is true wherever `p` is true and `q` is defined.
+* `Strawson`: an operator has a property in the Strawson sense.
+* `StrawsonAntitone`, `StrawsonMonotone`: Strawson downward and upward entailing operators.
+* `StrawsonMultiplicative`: Strawson upward monotone operators.
+* `StrawsonAntiAdditive`: Strawson anti-additive operators.
 
 ## Main results
 
 * `strawsonEntails_not_trans`: Strawson entailment is not transitive.
-* `strawson_iff_exists_kLE`: an operator has a property in the Strawson sense if and only if it has
-  a completion with the property at each world.
-* `strawson_hasStrength_antimorphic_iff`: the Strawson form of antimorphy, by the prime ideal
-  theorem.
+* `strawson_iff_exists_kLE`: an operator has a property in the Strawson sense iff it has a
+  completion with the property at each world.
+* `strawson_hasStrength_antimorphic_iff`: the operators that are antimorphic in the Strawson sense.
 * `strawsonAntiAdditive_iff`: Strawson anti-additivity is Strawson downward entailingness together
-  with the condition that two truths never join to a falsity.
+  with the condition that an operator true of two arguments is not false of their join.
 
 ## Implementation notes
 
-The property `P` is a predicate on `α → Prop` and is read at each world, so that `Monotone`,
-`Antitone` and `Negation.HasStrength` are arguments as they stand. The alternative, monotonicity
-for an order on trivalent propositions, is not available: Strawson entailment is not transitive.
+Since Strawson entailment is not transitive, a Strawson property is not monotonicity for an order on
+trivalent propositions. The property `P` is instead read at each world.
 
 Strawson entailment takes the presuppositions of premise and conclusion alike as premises, as in
 von Fintel's Strawson validity and Gajewski's own proofs, rather than the literal clause of
 Gajewski's cross-categorial definition at type `t`.
 
-Strawson upward monotonicity takes at least one premise, the preservation of binary meets saying
-nothing of a top element.
+Strawson upward monotonicity takes at least one premise, since preserving binary meets does not
+constrain the value at a top element.
 
 ## References
 
@@ -87,8 +76,8 @@ variable {α β W : Type*}
 
 /-! ### Strawson entailment -/
 
-/-- A proposition `p` Strawson-entails `q` if `q` is true wherever `p` is true and `q` is defined
-([von-fintel-1999]). -/
+/-- A proposition `p` **Strawson-entails** `q` if `q` is true wherever `p` is true and `q` is
+defined ([von-fintel-1999]). -/
 def StrawsonEntails (p q : W → Trivalent) : Prop :=
   ∀ w, p w = .true → q w ≠ .undefined → q w = .true
 
@@ -124,21 +113,16 @@ def Strawson (P : (α → Prop) → Prop) (f : α → W → Trivalent) : Prop :=
 theorem Strawson.mono (h : ∀ a, P a → Q a) (hf : Strawson P f) : Strawson Q f :=
   fun w ↦ (hf w).imp fun _ ha ↦ ⟨h _ ha.1, ha.2⟩
 
-/-- An operator whose truth has `P`, its presupposition counted in, has `P` in the Strawson
-sense. -/
 theorem Strawson.of_eq_true (h : ∀ w, P fun x ↦ f x w = .true) : Strawson P f :=
   fun w ↦ ⟨_, h w, fun _ ↦ id, fun _ hn ht ↦ absurd (ht.symm.trans hn) (by decide)⟩
 
-/-- An operator with a completion that has `P` at each world has `P` in the Strawson sense,
-whatever the presupposition. -/
 theorem Strawson.of_kLE {a : α → W → Prop} [∀ x w, Decidable (a x w)] (h : ∀ w, P (a · w))
     (hf : ∀ x w, f x w ≤ₖ ofProp (a x w)) : Strawson P f :=
   fun w ↦ ⟨(a · w), h w, fun x ht ↦ (kLE_ofProp_iff.1 (hf x w) (by simp [ht])).1 ht,
     fun x hn ha ↦ by simpa [hn] using (kLE_ofProp_iff.1 (hf x w) (by simp [hn])).2 ha⟩
 
 open Classical in
-/-- An operator has `P` in the Strawson sense exactly when it has a completion with `P` at each
-world: where it is undefined, it can be given values that make it have `P`. -/
+/-- An operator has `P` in the Strawson sense iff it has a completion with `P` at each world. -/
 theorem strawson_iff_exists_kLE :
     Strawson P f ↔
       ∃ a : α → W → Prop, (∀ w, P (a · w)) ∧ ∀ x w, f x w ≤ₖ ofProp (a x w) := by
@@ -149,7 +133,6 @@ theorem strawson_iff_exists_kLE :
   cases hfx : f x w <;> simp_all
 
 open Classical in
-/-- Without presuppositions, a Strawson property is the classical one. -/
 theorem strawson_ofProp_iff {g : α → W → Prop} :
     Strawson P (fun x w ↦ ofProp (g x w)) ↔ ∀ w, P (g · w) := by
   refine ⟨fun h w ↦ ?_, fun h ↦ .of_kLE h fun _ _ ↦ kLE_refl _⟩
@@ -170,25 +153,21 @@ section Preorder
 
 variable [Preorder α] {f : α → W → Trivalent}
 
-/-- An operator into trivalent propositions is Strawson downward entailing if it agrees, wherever
-it is defined, with an antitone assertion. By `strawsonAntitone_iff_strawsonEntails` this is
-[von-fintel-1999]'s (14): `p ≤ q` makes `f q` Strawson-entail `f p`. -/
+/-- An operator is **Strawson downward entailing** if it agrees, wherever it is defined, with an
+antitone assertion. Equivalently, `p ≤ q` implies that `f q` Strawson-entails `f p`
+([von-fintel-1999], (14)). -/
 abbrev StrawsonAntitone (f : α → W → Trivalent) : Prop := Strawson Antitone f
 
-/-- An operator into trivalent propositions is Strawson upward entailing if it agrees, wherever
-it is defined, with a monotone assertion. -/
+/-- An operator is **Strawson upward entailing** if it agrees, wherever it is defined, with a
+monotone assertion. -/
 abbrev StrawsonMonotone (f : α → W → Trivalent) : Prop := Strawson Monotone f
 
-/-- An operator is Strawson downward entailing exactly when it is false of no argument below one
-it is true of. -/
 theorem strawsonAntitone_iff :
     StrawsonAntitone f ↔ ∀ ⦃p q⦄, p ≤ q → ∀ w, f q w = .true → f p w ≠ .false :=
   ⟨fun h p q hpq w hq hp ↦ let ⟨_, ha, ht, hn⟩ := h w; hn p hp (ha hpq (ht q hq)),
     fun h w ↦ ⟨fun x ↦ ∃ q, x ≤ q ∧ f q w = .true, fun _ _ hxy ⟨q, hq, ht⟩ ↦ ⟨q, hxy.trans hq, ht⟩,
       fun x hx ↦ ⟨x, le_rfl, hx⟩, fun _ hn ⟨_, hq, ht⟩ ↦ h hq w ht hn⟩⟩
 
-/-- An operator is Strawson upward entailing exactly when it is false of no argument above one
-it is true of. -/
 theorem strawsonMonotone_iff :
     StrawsonMonotone f ↔ ∀ ⦃p q⦄, p ≤ q → ∀ w, f p w = .true → f q w ≠ .false :=
   ⟨fun h p q hpq w hp hq ↦ let ⟨_, ha, ht, hn⟩ := h w; hn q hq (ha hpq (ht p hp)),
@@ -235,7 +214,6 @@ theorem not_antitone_posExt {p q : α} {w : W} (hpq : p ≤ q) (hq : f q w = .tr
   fun h ↦ by simpa [hp] using h hpq hq
 
 open Classical in
-/-- Without presuppositions, Strawson downward entailingness is antitonicity. -/
 theorem strawsonAntitone_ofProp_iff {g : α → W → Prop} :
     StrawsonAntitone (fun p w ↦ Trivalent.ofProp (g p w)) ↔ Antitone g :=
   strawson_ofProp_iff.trans ⟨fun h _ _ hpq w ↦ h w hpq, fun h w _ _ hpq ↦ h hpq w⟩
@@ -245,8 +223,6 @@ theorem strawsonMonotone_ofProp_iff {g : α → W → Prop} :
     StrawsonMonotone (fun p w ↦ Trivalent.ofProp (g p w)) ↔ Monotone g :=
   strawson_ofProp_iff.trans ⟨fun h _ _ hpq w ↦ h w hpq, fun h w _ _ hpq ↦ h hpq w⟩
 
-/-- An operator is Strawson upward and downward entailing exactly when it takes the same value at
-comparable arguments wherever both values are defined. -/
 theorem strawsonMonotone_and_strawsonAntitone_iff :
     StrawsonMonotone f ∧ StrawsonAntitone f ↔ ∀ ⦃p q⦄, p ≤ q → ∀ w,
       f p w ≠ .undefined → f q w ≠ .undefined → f p w = f q w := by
@@ -267,15 +243,12 @@ section SemilatticeInf
 
 variable [SemilatticeInf α] {f : α → W → Trivalent}
 
-/-- An operator into trivalent propositions is Strawson upward monotone if it agrees, wherever it
-is defined, with an assertion that sends meets to meets. By `strawsonMultiplicative_iff` this is
-[sbardolini-2026]'s condition: `x₁ ⊓ … ⊓ xₙ ≤ y` makes `f x₁`, …, `f xₙ` together Strawson-entail
-`f y`. -/
+/-- An operator is **Strawson upward monotone** if it agrees, wherever it is defined, with an
+assertion that preserves meets. Equivalently, `x₁ ⊓ … ⊓ xₙ ≤ y` implies that `f x₁`, …, `f xₙ`
+together Strawson-entail `f y` ([sbardolini-2026]). -/
 abbrev StrawsonMultiplicative (f : α → W → Trivalent) : Prop :=
   Strawson (fun a ↦ ∀ x y, a (x ⊓ y) = (a x ⊓ a y)) f
 
-/-- An operator is Strawson upward monotone exactly when it is false of no argument above a
-finite meet of arguments it is true of. -/
 theorem strawsonMultiplicative_iff :
     StrawsonMultiplicative f ↔ ∀ (s : Finset α) (hs : s.Nonempty) (y : α), s.inf' hs id ≤ y →
       ∀ w, (∀ x ∈ s, f x w = .true) → f y w ≠ .false := by
@@ -302,7 +275,6 @@ theorem StrawsonMultiplicative.of_posExt
   .of_eq_true fun w x y ↦ congrArg (w ∈ ·) (h x y)
 
 open Classical in
-/-- Without presuppositions, Strawson upward monotonicity is the preservation of meets. -/
 theorem strawsonMultiplicative_ofProp_iff {g : α → W → Prop} :
     StrawsonMultiplicative (fun x w ↦ Trivalent.ofProp (g x w)) ↔
       ∀ x y, g (x ⊓ y) = g x ⊓ g y :=
@@ -317,9 +289,9 @@ section SemilatticeSup
 
 variable [SemilatticeSup α] {f : α → W → Trivalent}
 
-/-- An operator into trivalent propositions is Strawson anti-additive if `f (p ⊔ q)` is Strawson
-equivalent to `f p` conjoined with `f q` ([gajewski-2011]'s (36)), the conjunction being the
-classical one, defined where both conjuncts are. -/
+/-- An operator is **Strawson anti-additive** if `f (p ⊔ q)` and the conjunction of `f p` and `f q`
+Strawson-entail each other ([gajewski-2011], (36)). The conjunction is the classical one, defined
+where both conjuncts are. -/
 def StrawsonAntiAdditive (f : α → W → Trivalent) : Prop :=
   ∀ p q, StrawsonEntails (f (p ⊔ q)) (fun w ↦ (f p w).meetWeak (f q w)) ∧
     StrawsonEntails (fun w ↦ (f p w).meetWeak (f q w)) (f (p ⊔ q))
@@ -333,9 +305,10 @@ theorem StrawsonAntiAdditive.strawsonAntitone (h : StrawsonAntiAdditive f) :
     · simp_all
     · simp_all
 
-/-- Strawson anti-additivity is Strawson downward entailingness together with the Strawson form
-of [atlas-1996]'s pseudo-anti-additivity, which [von-fintel-1999] states as (25): an operator true
-of two arguments is not false of their join ([gajewski-2011], Appendix 1). -/
+/-- An operator is Strawson anti-additive iff it is Strawson downward entailing and, where it is
+true of two arguments, is not false of their join. The second condition is the Strawson form of
+[atlas-1996]'s pseudo-anti-additivity, which [von-fintel-1999] states as (25) ([gajewski-2011],
+Appendix 1). -/
 theorem strawsonAntiAdditive_iff :
     StrawsonAntiAdditive f ↔ StrawsonAntitone f ∧
       ∀ p q w, f p w = .true → f q w = .true → f (p ⊔ q) w ≠ .false := by
@@ -348,8 +321,6 @@ theorem strawsonAntiAdditive_iff :
   · simp only [Trivalent.meetWeak_eq_true_iff] at hpq
     exact h' p q w hpq.1 hpq.2
 
-/-- An operator that agrees, wherever it is defined, with an anti-additive assertion is Strawson
-anti-additive. -/
 theorem StrawsonAntiAdditive.of_strawson
     (h : Strawson (fun a ↦ ∀ p q, a (p ⊔ q) = (a p ⊓ a q)) f) : StrawsonAntiAdditive f :=
   strawsonAntiAdditive_iff.2
@@ -357,23 +328,18 @@ theorem StrawsonAntiAdditive.of_strawson
       fun p q w hp hq hn ↦ let ⟨_, ha, ht, hnf⟩ := h w
         hnf _ hn ((ha p q).mpr ⟨ht p hp, ht q hq⟩)⟩
 
-/-- An operator with an anti-additive completion is Strawson anti-additive, whatever the
-presupposition. -/
 theorem StrawsonAntiAdditive.of_map_sup {a : α → W → Prop} [∀ p w, Decidable (a p w)]
     (h : ∀ p q, a (p ⊔ q) = a p ⊓ a q) (hf : ∀ p w, f p w ≤ₖ ofProp (a p w)) :
     StrawsonAntiAdditive f :=
   .of_strawson (.of_kLE (fun w p q ↦ congrFun (h p q) w) hf)
 
-/-- An operator whose truth sets send joins to meets, anti-additive with its presupposition
-counted in, is Strawson anti-additive. -/
 theorem StrawsonAntiAdditive.of_posExt
     (h : ∀ p q, Trivalent.posExt (f (p ⊔ q)) = Trivalent.posExt (f p) ∩ Trivalent.posExt (f q)) :
     StrawsonAntiAdditive f :=
   .of_strawson (.of_eq_true fun w p q ↦ congrArg (w ∈ ·) (h p q))
 
 /-- A Strawson anti-additive operator need not agree, where it is defined, with an anti-additive
-assertion: where it is true of two arguments and undefined of their join, nothing constrains it
-below the join. -/
+assertion. -/
 theorem strawsonAntiAdditive_not_strawson :
     ¬ ∀ f : Fin 2 × Fin 2 × Fin 2 → Unit → Trivalent, StrawsonAntiAdditive f →
       Strawson (fun a ↦ ∀ p q, a (p ⊔ q) = (a p ⊓ a q)) f := fun h ↦ by
@@ -386,7 +352,6 @@ theorem strawsonAntiAdditive_not_strawson :
   exact hn (1, 0, 1) (by decide) ((ha (1, 0, 1) ((1, 1, 0) ⊔ (0, 1, 1))).mp hj).1
 
 open Classical in
-/-- Without presuppositions, Strawson anti-additivity is anti-additivity. -/
 theorem strawsonAntiAdditive_ofProp_iff {g : α → W → Prop} :
     StrawsonAntiAdditive (fun p w ↦ Trivalent.ofProp (g p w)) ↔
       ∀ p q, g (p ⊔ q) = g p ⊓ g q := by
@@ -404,16 +369,14 @@ section BooleanAlgebra
 
 variable [BooleanAlgebra α] {f : α → W → Trivalent} {s t : Strength}
 
-/-- An operator with a strength of negation in the Strawson sense has every weaker one. -/
 theorem Strawson.hasStrength_of_le (h : Strawson (HasStrength · t) f) (hst : s ≤ t) :
     Strawson (HasStrength · s) f :=
   h.mono fun _ ha ↦ ha.of_le hst
 
 open Order in
-/-- An operator agrees, wherever it is defined, with an antimorphic assertion exactly when no
-finite meet of arguments it is false of lies below a finite join of arguments it is true of. The
-assertion is membership in a prime ideal that separates the two, which the prime ideal theorem
-provides. -/
+/-- An operator agrees, wherever it is defined, with an antimorphic assertion iff no finite meet of
+arguments it is false of lies below a finite join of arguments it is true of. The assertion is
+membership in a prime ideal that separates the two. -/
 theorem strawson_hasStrength_antimorphic_iff :
     Strawson (HasStrength · .antimorphic) f ↔ ∀ w (s t : Finset α),
       (∀ x ∈ s, f x w = .true) → (∀ y ∈ t, f y w = .false) → ¬ t.inf id ≤ s.sup id := by

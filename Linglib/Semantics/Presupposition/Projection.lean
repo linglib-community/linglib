@@ -11,23 +11,16 @@ public import Linglib.Semantics.Presupposition.SyntacticEnvironment
 /-!
 # Projection from the triggers of a formula
 
-The triggers of a formula are listed with their syntactic environments, so that filling the gap of
-a trigger's environment with the trigger gives the formula back. The trivalent evaluations of the
-formula are defined according to the presuppositions of its triggers. The filtering evaluation is
-defined at a world iff every trigger's presupposition holds there whenever the world is in the
-local context of the trigger's gap, so it is defined throughout a context iff every trigger's
-presupposition is satisfied in its local context. The Weak Kleene evaluation is defined at a world
-iff every trigger's presupposition holds there. With every trigger locally accommodated, the
-filtering evaluation is defined everywhere.
+Each trigger of a formula has a syntactic environment, the formula with a gap in place of the
+trigger. We list the triggers of a formula with their environments and characterize the worlds
+where its trivalent evaluations are defined.
 
 ## Main definitions
 
-* `Formula.triggers F`: the triggers of `F` with their environments.
+* `Formula.triggers`: the triggers of a formula with their environments.
 
 ## Main results
 
-* `Formula.plug_of_mem_triggers`: filling the gap of a trigger's environment with the trigger gives
-  the formula.
 * `Formula.middleKleene_ne_undefined_iff`: the filtering evaluation is defined where every
   trigger's presupposition holds in its local context.
 * `Formula.subset_dom_middleKleene_iff`: the filtering evaluation is defined throughout a
@@ -56,8 +49,8 @@ namespace Formula
 
 open SyntacticEnvironment
 
-/-- The triggers of a formula, each with its environment and its presupposition and assertion, so
-that `K.plug (trigger p p') = F` for every `(K, p, p')` listed. -/
+/-- The triggers of a formula are listed as triples `(K, p, p')` of an environment, a presupposition
+and an assertion, so that `K.plug (trigger p p') = F`. -/
 def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | atom _ => []
   | trigger p p' => [([], p, p')]
@@ -85,7 +78,6 @@ theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom �
     · rw [Propositional.Formula.Context.plug_append, ihF ho']; rfl
     · rw [Propositional.Formula.Context.plug_append, ihG ho']; rfl
 
-/-- A trigger is a sentence letter of a formula exactly when it is one of its triggers. -/
 theorem inr_mem_atoms_iff {F : Formula Atom} {p p' : Atom} :
     Sum.inr (p, p') ∈ Propositional.Formula.atoms F ↔ ∃ K, (K, p, p') ∈ F.triggers := by
   induction F using Formula.induction with
@@ -123,11 +115,8 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
       · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
     rw [hG, middleKleene_bin_ne_undefined I]
 
-/-- Under the Weak Kleene connectives every presupposition projects: a formula is defined at a world
-iff the presupposition of each of its triggers holds there. This is the projection rule of
-[langendoen-savin-1971], on which the presuppositions of a subordinate clause stand as
-presuppositions of the complex sentence, which [karttunen-1973] reports under the name of the
-cumulative hypothesis. -/
+/-- Under the Weak Kleene connectives every presupposition projects. This is the projection rule of
+[langendoen-savin-1971], which [karttunen-1973] calls the cumulative hypothesis. -/
 theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
     F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
   rw [Formula.weakKleene, Formula.eval, ne_eq,
@@ -147,7 +136,7 @@ theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Fo
     (Formula.middleKleene_ne_undefined_iff I _ w).2 (by simp)
 
 /-- The filtering evaluation of a formula is defined throughout a context iff the presupposition of
-each trigger is satisfied in the local context of its gap. -/
+each trigger is satisfied in its local context. -/
 theorem Formula.subset_dom_middleKleene_iff (I : Atom → Set W) (F : Formula Atom)
     (C : Set W) :
     C ⊆ Trivalent.dom (F.middleKleene I) ↔
