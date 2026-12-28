@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.RSRL.Signature
+public import Linglib.Core.Computability.PartialMoore.PathEquations
 public import Mathlib.Data.Finset.Image
 
 /-!
@@ -219,26 +220,24 @@ def Grammar.ofList (ds : List (Description Sig)) : Grammar Sig := {d | d ∈ ds}
 
 /-! ### Attribute-value descriptions and constraints on sorts -/
 
-/-- An atom of an attribute-value description says that the path `p` has a value of the sort
-`σ`, or that the paths `p` and `q` have the same value. -/
-inductive PathAtom (Sig : Signature Srt) where
-  /-- The path has a value whose sort is at least as specific as `σ`. -/
-  | sort (p : Path Sig) (σ : Srt)
-  /-- The two paths have the same value. -/
-  | eq (p q : Path Sig)
+/-- An atom of an attribute-value description is an atomic description of a feature structure
+over the attributes and the sorts, the more specific sort being the greater: the path `p` has a
+value of the sort `σ`, or the paths `p` and `q` have the same value. -/
+abbrev PathAtom (Sig : Signature Srt) := PartialMoore.PathAtom Sig.Attr Srtᵒᵈ
 
 namespace PathAtom
 
-instance [DecidableEq Srt] [DecidableEq Sig.Attr] : DecidableEq (PathAtom Sig)
-  | sort p σ, sort q τ => decidable_of_iff (p = q ∧ σ = τ) (by simp)
-  | eq p q, eq p' q' => decidable_of_iff (p = p' ∧ q = q') (by simp)
-  | sort .., eq .. => isFalse nofun
-  | eq .., sort .. => isFalse nofun
+/-- The path has a value whose sort is at least as specific as `σ`. -/
+@[match_pattern] abbrev sort (p : Path Sig) (σ : Srt) : PathAtom Sig :=
+  .type p (OrderDual.toDual σ)
+
+/-- The two paths have the same value. -/
+@[match_pattern] abbrev eq (p q : Path Sig) : PathAtom Sig := PartialMoore.PathAtom.eq p q
 
 /-- The formula that states an atom. -/
 def toFormula : PathAtom Sig → Formula Sig
-  | sort p σ => .sortAssign (.path p) σ
-  | eq p q => .pathEq (.path p) (.path q)
+  | .type p σ => .sortAssign (.path p) (OrderDual.ofDual σ)
+  | .eq p q => .pathEq (.path p) (.path q)
 
 @[simp] theorem freeVars_toFormula (a : PathAtom Sig) : a.toFormula.freeVars = ∅ := by
   cases a <;> simp [toFormula, Formula.freeVars]

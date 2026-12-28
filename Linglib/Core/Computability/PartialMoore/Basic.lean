@@ -18,6 +18,10 @@ When the outputs are ordered, `M` at `s` is *simulated by* `N` at `t` when a map
 reads every word that `M` reads, ending at an output at least as large, and any two words that
 lead `M` to one state also lead `N` to one state.
 
+The states are preordered by *containment*, in which `q ≤ q'` when a word leads from `q` to `q'`
+(`PartialMoore.Node`). On a feature structure this is the relation between a node and the values
+of its features, as dominance is on a tree.
+
 ## Implementation notes
 
 A machine has no start state, so it can be run from each of its states. As with mathlib's `DFA`,
@@ -152,6 +156,57 @@ private theorem reaches_map {h : σ → τ}
     (hq : M.Reaches s q) : N.Reaches (h s) (h q) :=
   let ⟨x, hx⟩ := reaches_iff_exists_evalFrom.1 hq
   reaches_iff_exists_evalFrom.2 ⟨x, evalFrom_map hA x hx⟩
+
+/-! ### The states reached from a state -/
+
+section Reachable
+
+variable (s)
+
+/-- The machine on the states reached from `s`. -/
+def reachable : PartialMoore {q // M.Reaches s q} α β where
+  step q a :=
+    match h : M.step q a with
+    | some q' => some ⟨q', q.2.step h⟩
+    | none => none
+  out q := M.out q
+
+theorem map_val_step_reachable (q : {q // M.Reaches s q}) (a : α) :
+    ((M.reachable s).step q a).map Subtype.val = M.step q a := by
+  unfold reachable
+  dsimp only
+  split <;> simp [*]
+
+end Reachable
+
+/-! ### Containment -/
+
+/-- The nodes of a machine under containment, in which `q ≤ q'` when a path leads from `q` to `q'`.
+It is a preorder, since nodes on a cycle contain each other. -/
+def Node (_ : PartialMoore σ α β) := σ
+
+namespace Node
+
+variable {M}
+
+instance : Preorder M.Node where
+  le := M.Reaches
+  le_refl _ := .refl
+  le_trans _ _ _ := Relation.ReflTransGen.trans
+
+theorem le_iff {q q' : M.Node} : q ≤ q' ↔ M.Reaches q q' := .rfl
+
+instance [Fintype σ] : Fintype M.Node := inferInstanceAs (Fintype σ)
+
+instance [DecidableEq σ] : DecidableEq M.Node := inferInstanceAs (DecidableEq σ)
+
+instance [Fintype σ] [DecidableEq σ] [DecidableRel M.Succ] : DecidableLE M.Node := fun q q' ↦
+  inferInstanceAs (Decidable (Relation.ReflTransGen M.Succ q q'))
+
+instance [Fintype σ] [DecidableEq σ] [DecidableRel M.Succ] : DecidableLT M.Node :=
+  decidableLTOfDecidableLE
+
+end Node
 
 /-! ### Simulation -/
 
