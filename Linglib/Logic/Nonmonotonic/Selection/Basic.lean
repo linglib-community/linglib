@@ -28,13 +28,12 @@ Selections are ordered pointwise and form a monoid under composition.
 
 ## Main results
 
-* `Nonmonotonic.Selection.exists_eq_restrict_iff`: a selection is the selection of a fixed set if
-  and only if it is monotone and a selected case of a set is a selected case of every subset it
-  belongs to.
-* `Nonmonotonic.Selection.unions_iff`: a selection satisfies the unions condition if and only if a
+* `Nonmonotonic.Selection.exists_eq_restrict_iff`: a selection is the selection of a fixed set iff
+  it is monotone and a selected case of a set is a selected case of every subset it belongs to.
+* `Nonmonotonic.Selection.unions_iff`: a selection satisfies the unions condition iff a
   common consequence of two sets is a consequence of their union.
-* `Nonmonotonic.Selection.disjunctivelyRational_iff`: a selection is disjunctively rational if and
-  only if a consequence of a union is a consequence of one of its two parts.
+* `Nonmonotonic.Selection.disjunctivelyRational_iff`: a selection is disjunctively rational iff
+  a consequence of a union is a consequence of one of its two parts.
 * `Nonmonotonic.Selection.unions_minimals`: the selection of a preorder satisfies the unions
   condition.
 
@@ -71,7 +70,7 @@ namespace Nonmonotonic
 
 open Set
 
-/-- A selection on cases `X` selects, from each set of cases, some of its cases. -/
+/-- A **selection** on cases `X` selects, from each set of cases, some of its cases. -/
 @[ext]
 structure Selection (X : Type*) where
   /-- The selected cases of a set of cases. -/
@@ -110,8 +109,8 @@ theorem select_top : (⊤ : Selection X).select R = R := rfl
 
 /-! ### Composition -/
 
-/-- The composite of two selections selects the selected cases of the first among the selected
-cases of the second. -/
+/-- The composite of two selections selects from a set the cases that the first selects among those
+the second selects. -/
 @[simps]
 def comp (N M : Selection X) : Selection X :=
   ⟨fun R ↦ N.select (M.select R), fun R ↦ (N.select_subset _).trans (M.select_subset R)⟩
@@ -159,8 +158,8 @@ theorem restrict_comp_restrict (B : Set X) : (restrict B).comp (restrict B) = re
 theorem isIdempotentElem_restrict (B : Set X) : IsIdempotentElem (restrict B) :=
   restrict_comp_restrict B
 
-/-- A selection selects the cases in a fixed set exactly when it is monotone and a selected case of
-a set is a selected case of every subset it belongs to. -/
+/-- A selection is the selection of a fixed set iff it is monotone and a selected case of a set is a
+selected case of every subset it belongs to. -/
 theorem exists_eq_restrict_iff :
     (∃ B, N = restrict B) ↔
       Monotone N.select ∧ ∀ ⦃R R'⦄, R' ⊆ R → N.select R ∩ R' ⊆ N.select R' := by
@@ -176,7 +175,7 @@ theorem exists_eq_restrict_iff :
 def minimals (p : Preorder X) : Selection X :=
   ⟨p.minimals, p.minimals_subset⟩
 
-/-- The minimal cases of a set are all minimal among themselves. -/
+/-- Selecting the minimal cases of a set twice is selecting them once. -/
 @[simp]
 theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p) = minimals p :=
   Selection.ext <| funext fun _ ↦ (p.minimals_subset _).antisymm fun _ ha ↦
@@ -187,12 +186,12 @@ theorem isIdempotentElem_minimals (p : Preorder X) : IsIdempotentElem (minimals 
 
 /-! ### Unions -/
 
-/-- A selection satisfies the unions condition when the selected cases of a union lie among the
+/-- A selection satisfies the **unions condition** if the selected cases of a union lie among the
 selected cases of its two parts. -/
 def Unions : Prop := ∀ R R', N.select (R ∪ R') ⊆ N.select R ∪ N.select R'
 
-/-- A selection is disjunctively rational when the selected cases of one of any two sets lie
-among the selected cases of their union. -/
+/-- A selection is **disjunctively rational** if, for any two sets, the selected cases of one of
+them lie among the selected cases of their union. -/
 def DisjunctivelyRational : Prop :=
   ∀ R R', N.select R ⊆ N.select (R ∪ R') ∨ N.select R' ⊆ N.select (R ∪ R')
 

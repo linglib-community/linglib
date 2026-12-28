@@ -14,49 +14,30 @@ import Mathlib.Data.Bool.Set
 /-!
 # Interlaced orders
 
-This file defines the predicate `IsInterlaced B` on a type of truth values `B` with a lattice order
-and a knowledge order, saying that `⊓` and `⊔` are monotone in the knowledge order. For three-valued
-connectives this is Kleene's condition of regularity: more information about the arguments never
-gives less information about the value.
+A lattice of truth values that also carries a knowledge order is *interlaced* if `⊓` and `⊔` are
+monotone in the knowledge order. For three-valued connectives this is Kleene's condition of
+regularity, that more information about the arguments never gives less information about the value.
 
-If `B` is interlaced and `a ≤ₖ b`, then the interval between `a` and `b` in the knowledge order is
-the interval `Set.uIcc a b` of the truth order. In particular, if the knowledge order has a least
-element `⊥ₖ`, then `x ≤ₖ y` if and only if `x` lies between `⊥ₖ` and `y` in the truth order.
-
-In that case `⊥ₖ` is a *neutral* element of the truth lattice, which means that
-`x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is an embedding into a product of lattices. Conversely, betweenness from a
-neutral element is interlaced with the truth order. If the knowledge order also has a greatest
-element `⊤ₖ`, then `⊥ₖ ⊓ ⊤ₖ` and `⊥ₖ ⊔ ⊤ₖ` are the least and greatest elements of the truth order,
-so `⊥ₖ` has a complement. A neutral element with a complement is called *central*.
-
-A homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ` is therefore also a homomorphism of the
-knowledge orders, and it commutes with `⊓ₖ` and `⊔ₖ` where they exist.
-
-It also follows from interlacing that infima and suprema in the knowledge order are monotone in the
-truth order.
+An element `n` of a lattice is *neutral* if `x ↦ (x ⊔ n, x ⊓ n)` is an embedding into a product of
+lattices, and *central* if it also has a complement. The least element `⊥ₖ` of an interlaced
+knowledge order is neutral in the truth order, and it is central if the knowledge order also has a
+greatest element.
 
 ## Main definitions
 
-* `Bilattice.IsInterlaced B`: `⊓` and `⊔` are monotone in the knowledge order of `B`.
+* `Bilattice.IsInterlaced`: the two orders of a type of truth values are interlaced.
 * `Bilattice.knowEmbedding`: an injective homomorphism of truth lattices that takes `⊥ₖ` to `⊥ₖ`, as
   an embedding of the knowledge orders.
 
 ## Main results
 
 * `Bilattice.isInterlaced_iff`: for two lattice orders, all four operations are monotone in both.
-* `Bilattice.mem_uIcc_iff_of_kLE`: intervals of the knowledge order are intervals of the truth
-  order.
 * `Bilattice.kLE_iff_mem_uIcc`: the knowledge order is betweenness from its least element.
-* `Bilattice.IsInterlaced.of_neutral`, `Bilattice.isInterlaced_iff_neutral`: a knowledge order with
-  a least element is interlaced if and only if it is betweenness from a neutral element.
+* `Bilattice.isInterlaced_iff_neutral`: a knowledge order with a least element is interlaced iff it
+  is betweenness from a neutral element.
 * `Bilattice.le_of_isGLB_range`, `Bilattice.le_of_isLUB_range`: infima and suprema in the knowledge
   order are monotone in the truth order.
-* `Bilattice.kInf_sup_ofKnow_bot`, `Bilattice.kSup_sup_ofKnow_bot`: the join with the least element
-  of the knowledge order turns `⊓ₖ` and `⊔ₖ` into `⊓` and `⊔`.
-* `Bilattice.map_kLE_map`, `Bilattice.map_kInf`, `Bilattice.map_kSup`: a homomorphism of truth
-  lattices that takes `⊥ₖ` to `⊥ₖ` preserves the knowledge order and its operations.
-* `Bilattice.isBot_ofKnow_bot_inf_ofKnow_top`, `Bilattice.isTop_ofKnow_bot_sup_ofKnow_top`,
-  `Bilattice.isCompl_ofKnow_top_ofKnow_bot`: the bounds of the knowledge order are complements in
+* `Bilattice.isCompl_ofKnow_top_ofKnow_bot`: the bounds of the knowledge order are complements in
   the truth order.
 
 ## Implementation notes
@@ -85,8 +66,8 @@ namespace Bilattice
 
 variable {B : Type*}
 
-/-- The truth order and the knowledge order of `B` are interlaced if `⊓` and `⊔` are monotone in the
-knowledge order. -/
+/-- The truth order and the knowledge order of `B` are **interlaced** if `⊓` and `⊔` are monotone in
+the knowledge order. -/
 class IsInterlaced (B : Type*) [Lattice B] [LE (Know B)] : Prop where
   /-- The meet of the truth order is monotone in the knowledge order. -/
   protected inf_kLE_inf_right : ∀ (c : B) {a b : B}, a ≤ₖ b → a ⊓ c ≤ₖ b ⊓ c
@@ -131,8 +112,8 @@ private theorem inf_le_of_kLE_of_kLE (ha : a ≤ₖ x) (hb : x ≤ₖ b) : a ⊓
   · calc a ⊓ b = a ⊓ b ⊓ a := (inf_eq_left.2 inf_le_left).symm
       _ ≤ₖ a ⊓ b ⊓ x := by gcongr
 
-/-- If `a ≤ₖ b`, then `x` lies between `a` and `b` in the truth order if and only if it does in the
-knowledge order. -/
+/-- If `a ≤ₖ b`, then `x` lies between `a` and `b` in the truth order iff it does in the knowledge
+order. -/
 theorem mem_uIcc_iff_of_kLE (h : a ≤ₖ b) : x ∈ Set.uIcc a b ↔ a ≤ₖ x ∧ x ≤ₖ b := by
   refine ⟨fun ⟨h₁, h₂⟩ ↦ ⟨?_, ?_⟩, fun ⟨h₁, h₂⟩ ↦
     ⟨inf_le_of_kLE_of_kLE h₁ h₂, inf_le_of_kLE_of_kLE (B := Bᵒᵈ) h₁ h₂⟩⟩
@@ -208,8 +189,7 @@ instance [Lattice (Know B)] [IsInterlaced B] : IsInterlaced (Know B) where
   inf_kLE_inf_right _ _ _ h := kInf_le_kInf (B := B) h le_rfl
   sup_kLE_sup_right _ _ _ h := kSup_le_kSup (B := B) h le_rfl
 
-/-- Two lattice orders are interlaced if and only if all four operations are monotone in both
-orders. -/
+/-- Two lattice orders are interlaced iff all four operations are monotone in both orders. -/
 theorem isInterlaced_iff [Lattice (Know B)] : IsInterlaced B ↔
     (∀ a b c : B, a ≤ₖ b → a ⊓ c ≤ₖ b ⊓ c) ∧ (∀ a b c : B, a ≤ₖ b → a ⊔ c ≤ₖ b ⊔ c) ∧
     (∀ a b c : B, a ≤ b → a ⊓ₖ c ≤ b ⊓ₖ c) ∧ ∀ a b c : B, a ≤ b → a ⊔ₖ c ≤ b ⊔ₖ c :=
@@ -282,8 +262,8 @@ theorem IsInterlaced.of_neutral [LE (Know B)] {n : B}
   · rw [h₂, h₂, sup_right_comm, sup_right_comm _ c]
     exact ⟨sup_le_sup_right hab.1 _, sup_le_sup_right hab.2 _⟩
 
-/-- A knowledge order with a least element `⊥ₖ` is interlaced with the truth order if and only if it
-is betweenness from `⊥ₖ` and `⊥ₖ` is a neutral element of the truth lattice. -/
+/-- A knowledge order with a least element `⊥ₖ` is interlaced with the truth order iff it is
+betweenness from `⊥ₖ` and `⊥ₖ` is a neutral element of the truth lattice. -/
 theorem isInterlaced_iff_neutral [PartialOrder (Know B)] [OrderBot (Know B)] : IsInterlaced B ↔
     (∀ x y : B, x ⊓ y ⊔ ofKnow ⊥ = (x ⊔ ofKnow ⊥) ⊓ (y ⊔ ofKnow ⊥)) ∧
     (∀ x y : B, (x ⊔ y) ⊓ ofKnow ⊥ = x ⊓ ofKnow ⊥ ⊔ y ⊓ ofKnow ⊥) ∧

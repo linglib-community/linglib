@@ -21,11 +21,11 @@ maps, the monotone maps and those of them that are additive, multiplicative or b
 antitone maps and those of them that are anti-additive, anti-multiplicative or both. There are
 nine.
 
-We define the signatures and say when a signature holds of a map. The composition `ψ * φ` of two
-signatures holds of every `ψ`-function after a `φ`-function. Under composition the signatures form
-a monoid with zero: the identity is the signature `⊕` of the bounded lattice homomorphisms, and
-the zero is the signature `•` of all maps. The sign of a signature, `1` for a monotone class, `-1`
-for an antitone class and `0` for `•`, is a homomorphism to the three signs.
+The composition `ψ * φ` of two signatures holds of every `ψ`-function after a `φ`-function. Under
+composition the signatures form a monoid with zero, whose identity is the signature `⊕` of the
+bounded lattice homomorphisms and whose zero is the signature `•` of all maps. The sign
+of a signature, `1` for a monotone class, `-1` for an antitone class and `0` for `•`, is a
+homomorphism to the three signs.
 
 ## Main definitions
 
@@ -37,14 +37,11 @@ for an antitone class and `0` for `•`, is a homomorphism to the three signs.
 ## Main results
 
 * `HoldsFor.comp`: a `ψ`-function after a `φ`-function is a `ψ * φ`-function.
-* `holdsFor_comp_left_iff`, `holdsFor_comp_right_iff`: a map composed with an invertible map of
-  signature `υ` is a `σ`-function exactly when the map is a `υ⁻¹ * σ`-function or a
-  `σ * υ⁻¹`-function.
-* `holdsFor_toDual_comp_iff`: a map into the order dual is a `σ`-function exactly when the map is
-  a `⊖ * σ`-function.
+* `holdsFor_toDual_comp_iff`: a map into the order dual is a `σ`-function iff the map is a
+  `⊖ * σ`-function.
 * `holdsFor_additive_sup`, `holdsFor_additive_top`: the additive maps are closed under pointwise
   joins and contain the constant `⊤`, and likewise for the other three properties.
-* `mul_eq_top`: a composite is the signature of all maps only when a factor is.
+* `mul_eq_top`: a composite is the signature of all maps iff a factor is.
 
 ## Implementation notes
 
@@ -76,8 +73,6 @@ for an antitone class and `0` for `•`, is a homomorphism to the three signs.
 
 namespace NaturalLogic
 
-/-- Chaining two partial operations gives the same results in either bracketing when the operations
-agree pointwise. -/
 theorem exists_bind_comm {α β γ δ ζ ε : Type*} {f : α → β → Option γ}
     {g : γ → δ → Option ε} {f' : β → δ → Option ζ} {g' : α → ζ → Option ε}
     (h : ∀ a b d, (f a b).bind (g · d) = (f' b d).bind (g' a ·))
@@ -98,10 +93,10 @@ theorem exists_bind_comm {α β γ δ ζ ε : Type*} {f : α → β → Option �
 
 /-! ### Projectivity signatures -/
 
-/-- The nine projectivity signatures of [icard-2012] (Definition 1.11), the function classes a
-relation can be projected through, from arbitrary (`•`) to anti-morphism (`⊖`). Each but `•`
-holds of a function with the *complete* properties of [icard-2012] Definition 1.7, which also fix
-the image of `⊥` or `⊤`. -/
+/-- A **projectivity signature** is one of the nine function classes of [icard-2012] (Definition
+1.11) that a relation can be projected through, from arbitrary (`•`) to anti-morphism (`⊖`). Each
+but `•` holds of a function with the *complete* properties of [icard-2012] Definition 1.7, which
+also fix the image of `⊥` or `⊤`. -/
 inductive ProjectivitySignature where
   /-- An arbitrary function (`•`), projecting every relation but `≡` to `#`. -/
   | all
@@ -161,7 +156,7 @@ def ofProperties (P : Property → Prop) [DecidablePred P] : ProjectivitySignatu
   ([addMult, antiAddMult, additive, mult, antiAdd, antiMult, mono, anti].find?
     (fun σ ↦ ∀ p ∈ σ.properties, P p)).getD all
 
-/-- The refinement order ([icard-2012]'s ≼): `σ ≤ τ` when the properties of `τ` are among those of
+/-- In the refinement order ([icard-2012]'s ≼), `σ ≤ τ` if the properties of `τ` are among those of
 `σ`, so that every σ-function is a τ-function. -/
 instance : PartialOrder ProjectivitySignature :=
   .lift (fun σ ↦ OrderDual.toDual (properties σ))
@@ -211,9 +206,9 @@ theorem Property.compose_assoc : ∀ p q r : Property,
 
 /-! ### Composition -/
 
-/-- The composition `compose ψ φ` of projectivity signatures ([icard-2012], Definition 2.6 and
-Lemma 2.7), `φ` inner and `ψ` outer, is the signature asserting what the property rule gives for
-each property of `ψ` and of `φ`. -/
+/-- The **composition** of two projectivity signatures, `φ` inner and `ψ` outer, asserts what the
+property rule gives for each property of `ψ` and of `φ` ([icard-2012], Definition 2.6 and Lemma
+2.7). -/
 def compose (ψ φ : ProjectivitySignature) : ProjectivitySignature :=
   ofProperties fun r ↦ ∃ p ∈ ψ.properties, ∃ q ∈ φ.properties, p.compose q = some r
 
@@ -279,8 +274,8 @@ theorem sign_eq_neg_one_iff {φ : ProjectivitySignature} : φ.sign = -1 ↔ φ �
 @[simp] theorem sign_mul (φ ψ : ProjectivitySignature) : (φ * ψ).sign = φ.sign * ψ.sign := by
   revert φ ψ; decide
 
-/-- `sign` as a homomorphism of monoids with zero: the projectivity calculus composes its markings
-as the Monotonicity Calculus composes `+` and `−` ([icard-2012] p. 716). -/
+/-- The sign of a signature is a homomorphism of monoids with zero, so the projectivity calculus
+composes its markings as the Monotonicity Calculus composes `+` and `−` ([icard-2012] p. 716). -/
 def signHom : ProjectivitySignature →*₀ SignType where
   toFun := sign
   map_zero' := rfl
@@ -294,7 +289,7 @@ instance : NoZeroDivisors ProjectivitySignature where
   eq_zero_or_eq_zero_of_mul_eq_zero {φ ψ} h := by
     simpa using congrArg sign h
 
-/-- A composite is `•` only when a factor is. -/
+/-- A composite is `•` iff a factor is. -/
 @[simp] theorem mul_eq_top {φ ψ : ProjectivitySignature} : φ * ψ = ⊤ ↔ φ = ⊤ ∨ ψ = ⊤ :=
   mul_eq_zero
 
@@ -304,7 +299,7 @@ section HoldsFor
 
 variable {α β : Type*} [Lattice α] [BoundedOrder α] [Lattice β] [BoundedOrder β]
 
-/-- `p.HoldsFor f` says that the map `f` has the property `p`. -/
+/-- The proposition `p.HoldsFor f` says that the map `f` has the property `p`. -/
 def Property.HoldsFor : Property → (α → β) → Prop
   | .monotone => Monotone
   | .antitone => Antitone
@@ -313,8 +308,8 @@ def Property.HoldsFor : Property → (α → β) → Prop
   | .antiAdditive => fun f ↦ (∀ p q, f (p ⊔ q) = f p ⊓ f q) ∧ f ⊤ = ⊥
   | .antiMultiplicative => fun f ↦ (∀ p q, f (p ⊓ q) = f p ⊔ f q) ∧ f ⊥ = ⊤
 
-/-- `σ.HoldsFor f` says that `f` has every property `σ` asserts; [icard-2012] calls such an `f` a
-σ-function. -/
+/-- The proposition `σ.HoldsFor f` says that `f` has every property `σ` asserts. Such an `f` is
+called a σ-function in [icard-2012]. -/
 def HoldsFor (σ : ProjectivitySignature) (f : α → β) : Prop :=
   ∀ p ∈ σ.properties, p.HoldsFor f
 
@@ -387,7 +382,7 @@ theorem holdsFor_addMult_of_boundedLatticeHomClass {F : Type*} [FunLike F α β]
     [BoundedLatticeHomClass F α β] (f : F) : HoldsFor .addMult f :=
   holdsFor_addMult_iff.2 ⟨⟨map_sup f, map_top f⟩, map_inf f, map_bot f⟩
 
-/-- A morphism as a bounded lattice homomorphism. -/
+/-- A morphism is a bounded lattice homomorphism. -/
 def HoldsFor.toBoundedLatticeHom {f : α → β} (h : HoldsFor .addMult f) : BoundedLatticeHom α β where
   toFun := f
   map_sup' := (holdsFor_addMult_iff.1 h).1.1
@@ -433,15 +428,15 @@ theorem Property.HoldsFor.compose {p q r : Property} {f : β → γ} {g : α →
     | exact ⟨fun x y ↦ by simp only [Function.comp_apply, hg.1, hf.1],
         by simp only [Function.comp_apply, hg.2, hf.2]⟩
 
-/-- A ψ-function after a φ-function is a `ψ * φ`-function, over any bounded lattices: the function
-classes compose as `compose` says ([icard-2012] Definition 2.6 and Lemma 2.7). -/
+/-- A ψ-function after a φ-function is a `ψ * φ`-function ([icard-2012] Definition 2.6 and Lemma
+2.7). -/
 theorem HoldsFor.comp {ψ φ : ProjectivitySignature} {f : β → γ} {g : α → β}
     (hf : ψ.HoldsFor f) (hg : φ.HoldsFor g) : (ψ * φ).HoldsFor (f ∘ g) := fun _ hr ↦ by
   obtain ⟨p, hp, q, hq, h⟩ := mem_properties_mul.1 hr
   exact (hf p hp).compose h (hg q hq)
 
 /-- If `e` is a `υ`-function with a right inverse `e'` that is a `υ'`-function, and `υ' * υ = 1`,
-then a map after `e` is a `σ`-function exactly when the map is a `σ * υ'`-function. -/
+then a map after `e` is a `σ`-function iff the map is a `σ * υ'`-function. -/
 theorem holdsFor_comp_right_iff (h : υ' * υ = 1) {e : α → β} {e' : β → α} (he : υ.HoldsFor e)
     (he' : υ'.HoldsFor e') (hee' : Function.LeftInverse e e') {f : β → γ} :
     σ.HoldsFor (f ∘ e) ↔ (σ * υ').HoldsFor f := by
@@ -450,7 +445,7 @@ theorem holdsFor_comp_right_iff (h : υ' * υ = 1) {e : α → β} {e' : β → 
   · simpa [mul_assoc, h] using hf.comp he
 
 /-- If `e` is a `υ`-function with a left inverse `e'` that is a `υ'`-function, and `υ * υ' = 1`,
-then `e` after a map is a `σ`-function exactly when the map is a `υ' * σ`-function. -/
+then `e` after a map is a `σ`-function iff the map is a `υ' * σ`-function. -/
 theorem holdsFor_comp_left_iff (h : υ * υ' = 1) {e : β → γ} {e' : γ → β} (he : υ.HoldsFor e)
     (he' : υ'.HoldsFor e') (hee' : Function.LeftInverse e' e) {f : α → β} :
     σ.HoldsFor (e ∘ f) ↔ (υ' * σ).HoldsFor f := by
@@ -463,7 +458,7 @@ end Comp
 /-! #### Duality
 
 The anti-additive maps into a lattice are the additive maps into its order dual, and likewise for
-the other classes ([icard-2012] Lemma 1.10): dualizing the target of a map multiplies its
+the other classes ([icard-2012] Lemma 1.10). Dualizing the target of a map multiplies its
 signature by `⊖` on the left, and dualizing the source multiplies it on the right. -/
 
 section Dual

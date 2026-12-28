@@ -15,17 +15,13 @@ public import Mathlib.Order.BoundedOrder.Lattice
 A set of truth values can carry two orders. In the *truth order* `a ≤ b` means that `b` is at least
 as true as `a`, and in the *knowledge order* `a ≤ₖ b` means that `b` says at least as much as `a`.
 Belnap's four values record whether a sentence has been told true and whether it has been told
-false; told neither lies below told true in both orders, and lies above told false in truth and
+false. Told neither lies below told true in both orders, and lies above told false in truth and
 below it in knowledge. A type with two bounded lattice orders is Fitting's pre-bilattice, and
 Ginsberg's bilattices also have a negation.
 
-This file defines the type synonym `Know B`, which carries the knowledge order of `B`, and the
-corresponding relation and operations on `B`. It also gives the knowledge orders of `Know B`, of
-`Bᵒᵈ` and of function types.
-
 ## Main definitions
 
-* `Bilattice.Know B`: a type synonym of `B` carrying the knowledge order.
+* `Bilattice.Know`: a type synonym carrying the knowledge order.
 * `a ≤ₖ b`: the knowledge order as a relation on `B`.
 * `a ⊓ₖ b`, `a ⊔ₖ b`: the meet and join of the knowledge order as operations on `B`.
 
@@ -69,7 +65,7 @@ instance [Fintype B] : Fintype (Know B) := inferInstanceAs (Fintype B)
 
 section LE
 
-/-- `a ≤ₖ b` means that `b` is at least as informative as `a`. -/
+/-- The knowledge order `a ≤ₖ b` says that `b` is at least as informative as `a`. -/
 def kLE [LE (Know B)] (x y : B) : Prop := toKnow x ≤ toKnow y
 
 @[inherit_doc] scoped infix:50 " ≤ₖ " => kLE

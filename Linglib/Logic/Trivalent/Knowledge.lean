@@ -18,13 +18,9 @@ than the other. Any two values have a meet, but true and false have no upper bou
 values add one, a value that says both.
 
 An operation is *regular* if it is monotone in the knowledge order, so that a compound with
-better-informed parts is at least as well informed. Kleene states the condition on truth tables: a
+better-informed parts is at least as well informed. Kleene states the condition on truth tables. A
 column may have true in the row for an undefined argument only if it has true in every row, and
-likewise for false. His negation and his strong conjunction and disjunction are regular.
-
-The knowledge order is not a further choice. A value is below another in it if and only if it lies
-between undefined and the other value in the truth order, and undefined is the one value that is its
-own negation.
+likewise for false.
 
 ## Main definitions
 
@@ -135,13 +131,12 @@ more information about its value ([kleene-1952]). -/
 def IsRegular {P : Type*} [LE (Know P)] (T : P → Trivalent) : Prop :=
   ∀ ⦃A A' : P⦄, A ≤ₖ A' → T A ≤ₖ T A'
 
-/-- An operation is regular if and only if it is monotone as a map of the knowledge orders. -/
 theorem isRegular_iff_monotone {P : Type*} [Preorder (Know P)] {T : P → Trivalent} :
     IsRegular T ↔ Monotone (toKnow ∘ T ∘ ofKnow) :=
   Iff.rfl
 
-/-- An operation on truth values is regular if and only if it is constant whenever its value at
-undefined is defined. This is Kleene's condition on a column of a truth table. -/
+/-- An operation on truth values is regular iff it is constant whenever its value at undefined is
+defined. This is Kleene's condition on a column of a truth table. -/
 theorem isRegular_iff {f : Trivalent → Trivalent} :
     IsRegular f ↔ (f .undefined ≠ .undefined → ∀ a, f a = f .undefined) := by
   refine ⟨fun h hu a ↦ (eq_of_kLE (h (undefined_kLE a)) hu).symm, fun h a b hab ↦ ?_⟩
@@ -166,8 +161,8 @@ theorem IsRegular.eq_compl {f : Trivalent → Trivalent} (hf : IsRegular f) (ht 
 theorem kLE_ofProp_eq_true (a : Trivalent) : a ≤ₖ ofProp (a = .true) := by
   cases a <;> decide
 
-/-- A value carries at most the information of a two-valued proposition if and only if, when it is
-defined, it is true just in case the proposition holds. -/
+/-- A value carries at most the information of a two-valued proposition iff, if it is defined, it is
+true iff the proposition holds. -/
 theorem kLE_ofProp_iff {P : Prop} [Decidable P] :
     a ≤ₖ ofProp P ↔ (a ≠ .undefined → (a = .true ↔ P)) := by
   cases a <;> simp

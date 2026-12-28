@@ -34,8 +34,6 @@ where its antecedent holds.
 
 ## Main definitions
 
-* `Trivalent.equivWithBot`, `Trivalent.equivWithTop`: the truth values with undefined below, and
-  with undefined above, both classical values.
 * `Trivalent.meetWeak`, `Trivalent.joinWeak`: the Weak Kleene connectives.
 * `Trivalent.meetBelnap`, `Trivalent.joinBelnap`: Belnap's connectives.
 * `Trivalent.meetMiddle`, `Trivalent.joinMiddle`: the Middle Kleene connectives.
@@ -49,18 +47,11 @@ where its antecedent holds.
   Weak Kleene conjunction is the minimum and Belnap's disjunction the maximum.
 * `Trivalent.equivWithTop_meetBelnap`, `Trivalent.equivWithTop_joinWeak`: with undefined highest,
   Belnap's conjunction is the minimum and Weak Kleene disjunction the maximum.
-* `Trivalent.equivWithTop_compl_le_equivWithTop_compl`: negation exchanges the two orders.
 * `Trivalent.meetWeak_kLE_meetMiddle`, `Trivalent.meetMiddle_kLE_inf`,
   `Trivalent.inf_kLE_meetBelnap`: Weak Kleene, Middle Kleene, Strong Kleene and Belnap conjunction
   are increasingly informative, and so are the disjunctions.
-* `Trivalent.transplication_self`, `Trivalent.transplication_eq`: Beaver's presupposition operator
-  is a value presupposing itself, and transplication is definable from it.
-* `Trivalent.condAssert_k3`: at K3 conditional assertion is transplication.
-* `Trivalent.compl_condAssert`, `Trivalent.condAssert_condAssert`: conditional assertion commutes
-  with negation and satisfies Import-Export.
-* `Trivalent.transplication_kLE`: transplication only removes information.
-* `Trivalent.meetWeak_not_truthMono`, `Trivalent.joinWeak_not_truthMono`: the Weak Kleene
-  connectives are not monotone for the truth order.
+* `Trivalent.transplication_eq`: transplication is definable from Beaver's presupposition operator.
+* `Trivalent.condAssert_condAssert`: conditional assertion satisfies Import-Export.
 
 ## Implementation notes
 
@@ -93,14 +84,16 @@ The truth order puts undefined between false and true. Two further orders keep f
 put undefined at an end. Negation carries either of them to the reverse of the other.
 -/
 
-/-- The truth values with undefined below both classical values. -/
+/-- The truth values are equivalent to the classical values with a least element added, which
+corresponds to undefined. -/
 def equivWithBot : Trivalent ≃ WithBot Bool where
   toFun | .undefined => ⊥ | .false => (Bool.false : Bool) | .true => (Bool.true : Bool)
   invFun | ⊥ => .undefined | (Bool.false : Bool) => .false | (Bool.true : Bool) => .true
   left_inv := by rintro (_ | _ | _) <;> rfl
   right_inv := by rintro (_ | _ | _) <;> rfl
 
-/-- The truth values with undefined above both classical values. -/
+/-- The truth values are equivalent to the classical values with a greatest element added, which
+corresponds to undefined. -/
 def equivWithTop : Trivalent ≃ WithTop Bool where
   toFun | .undefined => ⊤ | .false => (Bool.false : Bool) | .true => (Bool.true : Bool)
   invFun | ⊤ => .undefined | (Bool.false : Bool) => .false | (Bool.true : Bool) => .true
@@ -127,13 +120,13 @@ internal logic, which reads the third value as nonsense, and the weak tables of 
 thus the least value for conjunction and the greatest for disjunction.
 -/
 
-/-- **Weak Kleene disjunction** is undefined when either disjunct is, and classical otherwise. -/
+/-- **Weak Kleene disjunction** is undefined if either disjunct is, and classical otherwise. -/
 def joinWeak : Trivalent → Trivalent → Trivalent
   | .true, .true | .true, .false | .false, .true => .true
   | .false, .false => .false
   | _, _ => .undefined
 
-/-- **Weak Kleene conjunction** is undefined when either conjunct is, and classical otherwise. -/
+/-- **Weak Kleene conjunction** is undefined if either conjunct is, and classical otherwise. -/
 def meetWeak : Trivalent → Trivalent → Trivalent
   | .true, .true => .true
   | .true, .false | .false, .true | .false, .false => .false
@@ -205,14 +198,14 @@ Kleene connectives.
 -/
 
 /-- **Belnap conjunction** skips an undefined conjunct and returns the other, and is the Strong
-Kleene conjunction when both are defined ([belnap-1970], (8)). -/
+Kleene conjunction if both are defined ([belnap-1970], (8)). -/
 def meetBelnap : Trivalent → Trivalent → Trivalent
   | .undefined, b => b
   | a, .undefined => a
   | a, b => a ⊓ b
 
 /-- **Belnap disjunction** skips an undefined disjunct and returns the other, and is the Strong
-Kleene disjunction when both are defined ([belnap-1970], (9)). -/
+Kleene disjunction if both are defined ([belnap-1970], (9)). -/
 def joinBelnap : Trivalent → Trivalent → Trivalent
   | .undefined, b => b
   | a, .undefined => a
@@ -285,26 +278,26 @@ three-valued form of Karttunen's filtering conditions. Peters gives the tables, 
 them from the classical connectives.
 -/
 
-/-- **Middle Kleene conjunction** is undefined when its first conjunct is, and is otherwise the
-Strong Kleene conjunction. A false first conjunct therefore makes it false even if the second is
-undefined, but a false second conjunct does not rescue an undefined first. -/
+/-- **Middle Kleene conjunction** is undefined if its first conjunct is, and is otherwise the Strong
+Kleene conjunction. A false first conjunct therefore makes it false even if the second is undefined,
+but a false second conjunct does not rescue an undefined first. -/
 def meetMiddle : Trivalent → Trivalent → Trivalent
   | .undefined, _ => .undefined
   | a, b => a ⊓ b
 
-/-- **Middle Kleene disjunction** is undefined when its first disjunct is, and is otherwise the
-Strong Kleene disjunction. A true first disjunct therefore makes it true even if the second is
-undefined. -/
+/-- **Middle Kleene disjunction** is undefined if its first disjunct is, and is otherwise the Strong
+Kleene disjunction. A true first disjunct therefore makes it true even if the second is undefined.
+-/
 def joinMiddle : Trivalent → Trivalent → Trivalent
   | .undefined, _ => .undefined
   | a, b => a ⊔ b
 
-/-- Middle Kleene conjunction is not commutative: a false conjunct settles the value only when it
-comes first. -/
+/-- Middle Kleene conjunction is not commutative, since a false conjunct settles the value only if
+it comes first. -/
 theorem meetMiddle_not_comm : ¬ ∀ a b : Trivalent, meetMiddle a b = meetMiddle b a :=
   fun h ↦ absurd (h .false .undefined) (by decide)
 
-/-- Middle Kleene disjunction is not commutative: a true disjunct settles the value only when it
+/-- Middle Kleene disjunction is not commutative, since a true disjunct settles the value only if it
 comes first. -/
 theorem joinMiddle_not_comm : ¬ ∀ a b : Trivalent, joinMiddle a b = joinMiddle b a :=
   fun h ↦ absurd (h .true .undefined) (by decide)
@@ -502,9 +495,8 @@ on the same antecedent. -/
 @[simp] theorem compl_condAssert : (condAssert d a b)ᶜ = condAssert d a bᶜ := by
   unfold condAssert; split_ifs <;> simp
 
-/-- A conditional assertion on *a* of a conditional assertion on *b* is the conditional assertion on
-the Strong Kleene conjunction of *a* and *b*, which is designated exactly when both are. This is
-**Import-Export**. -/
+/-- **Import-Export** holds for conditional assertion. A conditional assertion on *a* of a
+conditional assertion on *b* is the conditional assertion on their Strong Kleene conjunction. -/
 theorem condAssert_condAssert : condAssert d a (condAssert d b c) = condAssert d (a ⊓ b) c := by
   by_cases ha : d.threshold ≤ a <;> by_cases hb : d.threshold ≤ b <;>
     simp [condAssert, le_inf_iff, ha, hb]
@@ -550,8 +542,7 @@ theorem joinMiddle_kLE_sup : joinMiddle a b ≤ₖ a ⊔ b := by cases a <;> cas
 
 theorem sup_kLE_joinBelnap : a ⊔ b ≤ₖ joinBelnap a b := by cases a <;> cases b <;> decide
 
-/-- *φ* presupposing *π* carries at most the information of *φ*, so adding a presupposition only
-removes information. -/
+/-- Adding a presupposition only removes information. -/
 theorem transplication_kLE : transplication a b ≤ₖ b := by
   cases a <;> first | exact kLE_refl b | exact undefined_kLE b
 
@@ -559,14 +550,13 @@ end Knowledge
 
 /-! ### Weak Kleene in the truth order -/
 
-/-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
-weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
-true with false, namely false. So Weak Kleene conjunction is not the meet of the truth order. -/
+/-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, but the
+weak conjunction of undefined with false is undefined, and that of true with false is false. -/
 theorem meetWeak_not_truthMono :
     ¬ ∀ a a' b : Trivalent, a ≤ a' → meetWeak a b ≤ meetWeak a' b :=
   fun h ↦ absurd (h .undefined .true .false (by decide)) (by decide)
 
-/-- Weak Kleene disjunction is not monotone in the truth order either. -/
+/-- Weak Kleene disjunction is not monotone in the truth order. -/
 theorem joinWeak_not_truthMono :
     ¬ ∀ a a' b : Trivalent, a ≤ a' → joinWeak a b ≤ joinWeak a' b :=
   fun h ↦ absurd (h .false .undefined .true (by decide)) (by decide)

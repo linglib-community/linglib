@@ -6,10 +6,11 @@ public import Mathlib.Data.Fintype.Defs
 /-!
 # Necessity and possibility along a relation
 
-In Kripke semantics a proposition is *necessary* at a world when it is true at every world
-accessible from it, and *possible* when it is true at some; the accessibility relation fixes the
-kind of modality. The two are operators along a relation `R` on propositions `W → Prop`:
-`□[R] p w` says that `p` holds at every `v` with `w ~[R] v`, and `◇[R] p w` that it holds at some.
+In Kripke semantics a proposition is *necessary* at a world if it is true at every world accessible
+from it, and *possible* if it is true at some accessible world. The accessibility relation fixes the
+kind of modality, such as knowledge or obligation. For a relation `R` and a proposition
+`p : W → Prop`, `□[R] p` and `◇[R] p` are the propositions that `p` is necessary and that it is
+possible.
 
 ## Main definitions
 
@@ -18,8 +19,7 @@ kind of modality. The two are operators along a relation `R` on propositions `W 
 
 ## Implementation notes
 
-The relation `R : SetRel W' W` may relate two types, as an event to the worlds it projects. Laws of
-the operators are in `Logic/Modal/Basic.lean`.
+The relation `R : SetRel W' W` may relate two types, as an event to the worlds it projects.
 
 ## References
 
@@ -34,10 +34,10 @@ open SetRel
 
 variable {W W' : Type*} (R : SetRel W' W) (p : W → Prop) (w : W')
 
-/-- `p` is necessary at `w` along `R` when it holds at every world `w` accesses. -/
+/-- A proposition is **necessary** at `w` along `R` if it holds at every world `w` accesses. -/
 def Box : Prop := ∀ v, w ~[R] v → p v
 
-/-- `p` is possible at `w` along `R` when it holds at some world `w` accesses. -/
+/-- A proposition is **possible** at `w` along `R` if it holds at some world `w` accesses. -/
 def Diamond : Prop := ∃ v, w ~[R] v ∧ p v
 
 @[inherit_doc] scoped notation:max "□[" R "]" => Box R
