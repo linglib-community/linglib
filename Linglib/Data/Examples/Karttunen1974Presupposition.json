@@ -1,0 +1,21 @@
+[
+  {
+    "id": "karttunen1974presupposition_ex28",
+    "source": {
+      "bibkey": "karttunen-1974-presupposition",
+      "paperLabel": "(28)"
+    },
+    "language": "stan1293",
+    "primaryText": "Bill has met either the King or the President of Slobovia.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [],
+    "comment": "The disjuncts presuppose that Slobovia is a monarchy and that it is a republic. The paper credits the kind of case to Liberman (1973).",
+    "verified": "page-image"
+  }
+]

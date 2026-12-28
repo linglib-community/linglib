@@ -22,6 +22,14 @@ filtering disjunction is close to the Strong Kleene one, but it reads an asserti
 presupposition has failed. If both assertions hold and both presuppositions fail, then it is true
 and the Strong Kleene disjunction is undefined.
 
+A context entails the presupposition of a filtering disjunction when, updated with the negation of
+either disjunct, it entails the presupposition of the other. The presuppositions of the disjuncts
+may then conflict. The example is admitted in a context which entails that Slobovia is a monarchy
+or a republic, that Bill has met the King if it is a monarchy, and that he has met the President
+if it is a republic.
+
+Examples [karttunen-1974-presupposition]: (28)
+
 ## Main definitions
 
 * `TwoDim.toTrivalent`: the trivalent proposition of a two-dimensional one.
@@ -34,6 +42,7 @@ and the Strong Kleene disjunction is undefined.
   conditional evaluate to the Middle Kleene ones.
 * `TwoDim.toTrivalent_orFilter_eq_sup_iff`: where the filtering disjunction evaluates to the Strong
   Kleene one.
+* `TwoDim.le_notAtIssue_orFilter_iff`: the contexts that admit the filtering disjunction.
 * `TwoDim.orFilter_not_trivalent`: the filtering disjunction is not an operation on truth values.
 * `TwoDim.exists_seq_notAtIssue_ne_impFilter`: filtering is not applicative.
 
@@ -163,6 +172,22 @@ def orFilter : TwoDim W (W → Prop) :=
 
 theorem orFilter_comm : p.orFilter q = q.orFilter p :=
   TwoDim.ext (sup_comm ..) (by simp [inf_comm, sup_comm])
+
+/-- A context admits the filtering disjunction exactly when, updated with the negation of either
+disjunct, it admits the other. This is the symmetric condition that
+[karttunen-1974-presupposition] considers for *or*. -/
+theorem le_notAtIssue_orFilter_iff {C : W → Prop} :
+    C ≤ (p.orFilter q).notAtIssue ↔
+      C ⊓ p.atIssueᶜ ≤ q.notAtIssue ∧ C ⊓ q.atIssueᶜ ≤ p.notAtIssue := by
+  rw [notAtIssue_orFilter, le_inf_iff, ← sdiff_eq, ← sdiff_eq, sdiff_le_iff, sdiff_le_iff,
+    sup_comm p.notAtIssue, and_comm]
+
+/-- A context admits a filtering disjunction if it entails that one of the two presuppositions
+holds and that each disjunct is true if its own presupposition is. -/
+theorem le_notAtIssue_orFilter {C : W → Prop} (h : C ≤ p.notAtIssue ⊔ q.notAtIssue)
+    (hp : C ⊓ p.notAtIssue ≤ p.atIssue) (hq : C ⊓ q.notAtIssue ≤ q.atIssue) :
+    C ≤ (p.orFilter q).notAtIssue := fun w hw ↦
+  (h w hw).elim (fun h ↦ ⟨.inl h, .inl (hp w ⟨hw, h⟩)⟩) fun h ↦ ⟨.inr (hq w ⟨hw, h⟩), .inr h⟩
 
 theorem toTrivalent_orFilter_eq_true_iff :
     (p.orFilter q).toTrivalent w = .true ↔
