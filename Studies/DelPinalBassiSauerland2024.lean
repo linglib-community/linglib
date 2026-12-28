@@ -24,8 +24,8 @@ Each `pex` uses the paper's relevance set, which leaves out the conjunctive alte
 hypotheses supply the worlds that make the alternatives independent, which the paper assumes
 implicitly. Negation is `ᶜ` on trivalent propositions and the filtering disjunction (45) is
 Middle Kleene `Trivalent.joinMiddle`. Negative factives use the transparent projection rule (30b),
-as `ConventionalImplicature.TwoDim.negFactive` does, on `pex` read as a two-dimensional meaning,
-since the factive denies belief in the at-issue prejacent. Quantifiers over `S` project the
+as the negation of `ConventionalImplicature.TwoDim.factive` does, on `pex` read as a two-dimensional
+meaning, since the factive denies belief in the at-issue prejacent. Quantifiers over `S` project the
 presupposition universally, as the Weak Kleene quantifiers over the subtype of `S`, and
 *exactly one* is `∃!` with the same projection.
 
@@ -341,23 +341,25 @@ theorem toTrivalent_pexPossOrTwoDim : (pexPossOrTwoDim R a b).toTrivalent = pexP
 (21a) and (31c). -/
 theorem free_choice_presupposed (hF : FreeChoiceWitnesses R a b)
     (believes : (W → Prop) → W → Prop) :
-    (TwoDim.negFactive (pexPossOrTwoDim R a b) believes).notAtIssue w ↔
+    (TwoDim.factive believes (pexPossOrTwoDim R a b)).neg.notAtIssue w ↔
       w ∈ R.preimage a ∧ w ∈ R.preimage b := by
   rw [← free_choice hF, ← toTrivalent_pexPossOrTwoDim, TwoDim.toTrivalent_eq_true_iff,
-    TwoDim.notAtIssue_negFactive]
+    TwoDim.notAtIssue_neg, TwoDim.notAtIssue_factive]
+  rfl
 
 -- (33a), (34c)
 theorem negative_free_choice_presupposed {T B : Set W} (hF : FreeChoiceWitnesses R Tᶜ Bᶜ)
     (believes : (W → Prop) → W → Prop) :
-    (TwoDim.negFactive (pexPossOrTwoDim R Tᶜ Bᶜ) believes).notAtIssue w ↔
+    (TwoDim.factive believes (pexPossOrTwoDim R Tᶜ Bᶜ)).neg.notAtIssue w ↔
       w ∉ R.core T ∧ w ∉ R.core B := by
   rw [← negative_free_choice hF, ← toTrivalent_pexPossOrTwoDim, TwoDim.toTrivalent_eq_true_iff,
-    TwoDim.notAtIssue_negFactive]
+    TwoDim.notAtIssue_neg, TwoDim.notAtIssue_factive]
+  rfl
 
 /-- A negative factive over `◇(a ∨ b)` asserts disbelief in each disjunct ((21b), (31d′); at `Tᶜ`
 and `Bᶜ`, (33b) and (34d)). -/
 theorem unaware_disbelieves_each_disjunct (R' : SetRel W W)
-    (hw : (TwoDim.negFactive (pexPossOrTwoDim R a b) (Box R')).atIssue w) :
+    (hw : (TwoDim.factive (Box R') (pexPossOrTwoDim R a b)).neg.atIssue w) :
     ¬ □[R'] (· ∈ R.preimage a) w ∧ ¬ □[R'] (· ∈ R.preimage b) w :=
   ⟨fun hA ↦ hw (box_mono R' (fun _ hv ↦ (preimage_union ..).ge (.inl hv)) w hA),
    fun hB ↦ hw (box_mono R' (fun _ hv ↦ (preimage_union ..).ge (.inr hv)) w hB)⟩
