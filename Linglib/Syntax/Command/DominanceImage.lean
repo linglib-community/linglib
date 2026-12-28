@@ -13,7 +13,7 @@ public import Mathlib.Order.UpperLower.Closure
 
 A relation between the nodes of a dominance order induces one between the nodes they dominate,
 its dominance image, relating `a` to `b` when a node dominating `a` is related to a node
-dominating `b`: the `upperClosure` of the relation in the product order. Kayne's linear
+dominating `b`: the upper closure of the relation in the product order. Kayne's linear
 correspondence reads the dominance image of asymmetric c-command as precedence among terminals,
 and on a tree two sisters that relate both ways
 [stay unordered](##PhraseStructure.mk_notMem_upperClosure_sdiff_inv_of_covBy).
