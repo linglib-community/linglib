@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Logic.Trivalent.Proposition
@@ -25,7 +30,7 @@ filtering evaluation is defined everywhere.
   the formula.
 * `Formula.middleKleene_ne_undefined_iff`: the filtering evaluation is defined where every
   trigger's presupposition holds in its local context.
-* `Formula.subset_compl_gapExt_middleKleene_iff`: the filtering evaluation is defined throughout a
+* `Formula.subset_dom_middleKleene_iff`: the filtering evaluation is defined throughout a
   context iff every trigger's presupposition is satisfied in its local context.
 * `Formula.weakKleene_ne_undefined_iff`: the Weak Kleene evaluation is defined where every
   trigger's presupposition holds.
@@ -143,12 +148,12 @@ theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Fo
 
 /-- The filtering evaluation of a formula is defined throughout a context iff the presupposition of
 each trigger is satisfied in the local context of its gap. -/
-theorem Formula.subset_compl_gapExt_middleKleene_iff (I : Atom → Set W) (F : Formula Atom)
+theorem Formula.subset_dom_middleKleene_iff (I : Atom → Set W) (F : Formula Atom)
     (C : Set W) :
-    C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ ↔
+    C ⊆ Trivalent.dom (F.middleKleene I) ↔
       ∀ o ∈ F.triggers, Satisfied C (o.1.goodFinals I) (I o.2.1) := by
   simp only [SyntacticEnvironment.satisfied_goodFinals_iff, Set.subset_def,
-    Trivalent.mem_compl_gapExt, Formula.middleKleene_ne_undefined_iff, Set.mem_himp_iff]
+    Trivalent.mem_dom, Formula.middleKleene_ne_undefined_iff, Set.mem_himp_iff]
   exact ⟨fun h o ho w hw hl ↦ h w hw o ho hl, fun h w hw o ho hl ↦ h o ho w hw hl⟩
 
 end Presupposition

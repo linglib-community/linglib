@@ -176,6 +176,20 @@ def ex_74 : Datum :=
     primaryText := "It is not possible that Bill has left the country in at least 2 years."
     judgment := .questionable }
 
+def ex_75a : Datum :=
+  { id := "gajewski2007_75a"
+    source := ⟨"gajewski-2007", "(75a)"⟩
+    language := "stan1293"
+    primaryText := "It's not true that Bill has visited Mary in weeks."
+    judgment := .ungrammatical }
+
+def ex_75b : Datum :=
+  { id := "gajewski2007_75b"
+    source := ⟨"gajewski-2007", "(75b)"⟩
+    language := "stan1293"
+    primaryText := "It's not the case that Bill arrived until yesterday."
+    judgment := .ungrammatical }
+
 def ex_83 : Datum :=
   { id := "gajewski2007_83"
     source := ⟨"gajewski-2007", "(83)"⟩
@@ -296,6 +310,6 @@ def fn7ii : Datum :=
     primaryText := "I DON'T think Bill has visited in years."
     judgment := .ungrammatical }
 
-def all : List Datum := [ex_12a, ex_12b, ex_13a, ex_13b, ex_14a, ex_14b, ex_15a, ex_15b, ex_54a, ex_54b, ex_57, ex_58a, ex_58b, ex_68a, ex_68b, ex_69a, ex_69b, ex_71a, ex_71b, ex_72a, ex_72b, ex_73, ex_74, ex_83, ex_97a, ex_97b, ex_98a, ex_98b, ex_99a, ex_99b, ex_123a, ex_123b, ex_123c, ex_126a, ex_126b, ex_127a, ex_127b, ex_132a, ex_132b, fn7ii]
+def all : List Datum := [ex_12a, ex_12b, ex_13a, ex_13b, ex_14a, ex_14b, ex_15a, ex_15b, ex_54a, ex_54b, ex_57, ex_58a, ex_58b, ex_68a, ex_68b, ex_69a, ex_69b, ex_71a, ex_71b, ex_72a, ex_72b, ex_73, ex_74, ex_75a, ex_75b, ex_83, ex_97a, ex_97b, ex_98a, ex_98b, ex_99a, ex_99b, ex_123a, ex_123b, ex_123c, ex_126a, ex_126b, ex_127a, ex_127b, ex_132a, ex_132b, fn7ii]
 
 end Gajewski2007.Examples

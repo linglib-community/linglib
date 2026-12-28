@@ -14,7 +14,8 @@ public import Mathlib.Order.SetNotation
 
 A **trivalent proposition** is true, false or undefined at each world. It divides the worlds three
 ways: its **positive extension**, where it is true, its **negative extension**, where it is false,
-and its **gap**, where it is neither. On Strawson's view *The King of France is bald* has in its gap
+and its **gap**, where it is neither. Its **domain** is the complement of the gap, where it is
+defined. On Strawson's view *The King of France is bald* has in its gap
 the worlds with no king of France. A proposition is fixed by its two extensions, and any two
 disjoint sets of worlds are the extensions of one. Negation swaps them.
 
@@ -77,6 +78,9 @@ def negExt (p : W → Trivalent) : Set W := {w | p w = .false}
 /-- The **gap** of a proposition is the set of worlds where it is undefined. -/
 def gapExt (p : W → Trivalent) : Set W := {w | p w = .undefined}
 
+/-- The **domain** of a proposition is the set of worlds where it is defined. -/
+def dom (p : W → Trivalent) : Set W := {w | p w ≠ .undefined}
+
 section Extensions
 
 variable {p q : W → Trivalent} {w : W}
@@ -84,7 +88,11 @@ variable {p q : W → Trivalent} {w : W}
 @[simp] theorem mem_posExt : w ∈ posExt p ↔ p w = .true := Iff.rfl
 @[simp] theorem mem_negExt : w ∈ negExt p ↔ p w = .false := Iff.rfl
 @[simp] theorem mem_gapExt : w ∈ gapExt p ↔ p w = .undefined := Iff.rfl
-theorem mem_compl_gapExt : w ∈ (gapExt p)ᶜ ↔ p w ≠ .undefined := Iff.rfl
+@[simp] theorem mem_dom : w ∈ dom p ↔ p w ≠ .undefined := Iff.rfl
+
+theorem compl_gapExt (p : W → Trivalent) : (gapExt p)ᶜ = dom p := rfl
+
+theorem compl_dom (p : W → Trivalent) : (dom p)ᶜ = gapExt p := compl_compl (gapExt p)
 
 instance (p : W → Trivalent) : DecidablePred (· ∈ posExt p) :=
   fun w ↦ inferInstanceAs (Decidable (p w = .true))
@@ -95,6 +103,9 @@ instance (p : W → Trivalent) : DecidablePred (· ∈ negExt p) :=
 instance (p : W → Trivalent) : DecidablePred (· ∈ gapExt p) :=
   fun w ↦ inferInstanceAs (Decidable (p w = .undefined))
 
+instance (p : W → Trivalent) : DecidablePred (· ∈ dom p) :=
+  fun w ↦ inferInstanceAs (Decidable (p w ≠ .undefined))
+
 /-- The positive extension, the negative extension and the gap of a proposition cover all the
 worlds. -/
 theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
@@ -103,17 +114,17 @@ theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
   simp only [Set.mem_union, mem_posExt, mem_negExt, mem_gapExt, Set.mem_univ, iff_true]
   cases p w <;> simp
 
-theorem posExt_union_negExt (p : W → Trivalent) : posExt p ∪ negExt p = (gapExt p)ᶜ := by
+theorem posExt_union_negExt (p : W → Trivalent) : posExt p ∪ negExt p = dom p := by
   ext w; cases h : p w <;> simp [h]
 
 /-- No world is in both the positive and the negative extension of a proposition. -/
 theorem disjoint_posExt_negExt (p : W → Trivalent) : Disjoint (posExt p) (negExt p) :=
   Set.disjoint_left.2 fun w h₁ h₂ ↦ absurd ((mem_posExt.1 h₁).symm.trans h₂) (by decide)
 
-theorem posExt_subset_compl_gapExt (p : W → Trivalent) : posExt p ⊆ (gapExt p)ᶜ :=
+theorem posExt_subset_dom (p : W → Trivalent) : posExt p ⊆ dom p :=
   (posExt_union_negExt p) ▸ Set.subset_union_left
 
-theorem negExt_subset_compl_gapExt (p : W → Trivalent) : negExt p ⊆ (gapExt p)ᶜ :=
+theorem negExt_subset_dom (p : W → Trivalent) : negExt p ⊆ dom p :=
   (posExt_union_negExt p) ▸ Set.subset_union_right
 
 @[simp] theorem gapExt_ofProp (A : W → Prop) [DecidablePred A] :
@@ -122,6 +133,13 @@ theorem negExt_subset_compl_gapExt (p : W → Trivalent) : negExt p ⊆ (gapExt 
 
 @[simp] theorem gapExt_undefined : gapExt (fun _ ↦ .undefined : W → Trivalent) = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ rfl
+
+@[simp] theorem dom_compl (p : W → Trivalent) : dom pᶜ = dom p := by
+  ext w; simp
+
+@[simp] theorem dom_ofProp (A : W → Prop) [DecidablePred A] :
+    dom (fun w ↦ ofProp (A w)) = Set.univ := by
+  ext w; simp
 
 end Extensions
 
@@ -282,6 +300,9 @@ theorem restrict_apply : Trivalent.restrict A p w = transplication (ofProp (A w)
   ext w; simp
 
 @[simp] theorem gapExt_restrict : gapExt (Trivalent.restrict A p) = {w | A w}ᶜ ∪ gapExt p := by
+  ext w; simp
+
+@[simp] theorem dom_restrict : dom (Trivalent.restrict A p) = {w | A w} ∩ dom p := by
   ext w; simp
 
 /-- A restriction presupposes its condition. -/

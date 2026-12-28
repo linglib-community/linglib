@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Statistics.MartyEtAl2026
 public import Linglib.Semantics.Presupposition.QuantifiedClause
-public import Linglib.Semantics.Presupposition.UniversalInference
+public import Linglib.Semantics.Quantifier.UniversalInference
 public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
 
@@ -45,7 +45,7 @@ and local accommodation [fits best](##MartyEtAl2026.modelFits_best).
 namespace MartyEtAl2026
 
 open Quantifier Presupposition
-open Trivalent (Designation deployQuantifier ofProp posExt gapExt posExt_subset
+open Trivalent (Designation deployQuantifier ofProp posExt dom posExt_subset
   UniversalEntailment UniversalPresupposition)
 
 /-! ### The interpretive options of §2 -/
@@ -74,7 +74,7 @@ open Classical in
 scope is the presupposition, *no boy [𝒜 has a present in front of him]*, so that the quantifier
 also fails of the individuals of which the scope is defined. -/
 noncomputable def enrichedAccommodation : Trivalent :=
-  localAccommodation Q A .k3 ⊓ (ofProp (Q (gapExt A)ᶜ))ᶜ
+  localAccommodation Q A .k3 ⊓ (ofProp (Q (dom A)))ᶜ
 
 /-- The value of a sentence under an interpretive option, `d` the standard at which accommodating
 the trigger where it is reads the scope. -/
@@ -95,7 +95,7 @@ theorem existentialProjection_eq_true_iff {d : Designation} :
 
 theorem enrichedAccommodation_eq_true_iff :
     enrichedAccommodation Q A = .true ↔
-      Q {e | Designation.k3.threshold ≤ A e} ∧ ¬ Q (gapExt A)ᶜ := by
+      Q {e | Designation.k3.threshold ≤ A e} ∧ ¬ Q (dom A) := by
   simp [enrichedAccommodation, localAccommodation_eq_true_iff]
 
 end Readings
@@ -337,7 +337,7 @@ theorem enrichedAccommodation_mNeg :
       Reading.locA.Accepts .existence .mNeg .target1 ∧
       Reading.locA.Accepts .existence .mNeg .target2 := by
   refine ⟨?_, ?_, by decide, by decide⟩ <;>
-  simp [enrichedAccommodation_eq_true_iff, scopeValue, Sentence.scopeAt_apply, Trivalent.gapExt,
+  simp [enrichedAccommodation_eq_true_iff, scopeValue, Sentence.scopeAt_apply, Trivalent.dom,
     Sentence.quantifier_apply, Sentence.tree] <;>
   decide
 

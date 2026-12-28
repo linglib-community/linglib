@@ -30,6 +30,10 @@ asymmetry of stacked neg-raising predicates that Horn reports. With each environ
 licenser of the library's licensing theory, the theory [admits the strict NPI of each example
 exactly where the paper accepts it](##Gajewski2007.judgments_predicted), superlatives aside.
 
+The negation of *it is true that* does not license strict NPIs. If *true* asserts the presupposition
+of its complement and disjunction filters symmetrically, then this environment is downward
+entailing but not anti-additive. With the Strong Kleene disjunction it would be anti-additive.
+
 Entailment here is standard entailment, not entailment modulo presupposition. *Only DP*,
 adversatives and conditional antecedents are anti-additive modulo presupposition and do not license
 strict NPIs, so anti-additivity modulo presupposition is not the licensing condition. Superlatives
@@ -54,20 +58,17 @@ are anti-additive modulo presupposition in the same way and do license them, whi
   one, at which the lower subject is opinionated, so that the projected presupposition is not
   vacuous.
 * *No one thinks* is the negated Weak Kleene existential `Trivalent.existsWeak` over the subtype
-  of people, which projects the excluded middle universally, and negated *know* is the substrate's
-  two-dimensional `ConventionalImplicature.TwoDim.negFactive` over a presuppositionless
-  complement.
-* The complement in the NPI's clause is presuppositionless, a set of worlds.
+  of people, which projects the excluded middle universally, and negated *know* is the complement
+  of `Presupposition.factive`.
+* The complement in the NPI's clause is presuppositionless, a set of worlds, except under *it's not
+  true that*. There it is two-dimensional, and the anti-additivity of the environment is stated with
+  `ConventionalImplicature.TwoDim.orFilter` as the disjunction of complements.
 
 ## TODO
 
 * The paper defines the function of an environment from the sentence: replace the item by a
   variable in a constituent and abstract over it, (56). Here each environment is given its
   function directly, and the constituent and the abstraction are not represented.
-* The appendix to §2 explains why *it's not true that* fails to license: *true* cancels the
-  complement's presupposition, and disjunction projects presuppositions as in
-  Karttunen and Peters. Formalizing it needs complements with presuppositions, and the paper
-  calls the explanation technical and incomplete.
 * The Romance n-words of A.3 are not formalized.
 
 ## References
@@ -163,10 +164,9 @@ theorem posExt_notNRStressed (R : SetRel W W) (p : Set W) :
     implies_true, true_and, not_and, Set.mem_compl_iff, mem_core]
   exact ⟨fun h hall ↦ h (.inl hall) hall, fun h _ ↦ h⟩
 
-/-- Negated *know*, a factive universal without neg-raising, built from the substrate's negated
-factive. -/
+/-- Negated *know*, a factive universal without neg-raising. -/
 noncomputable def notKnow (R : SetRel W W) (p : Set W) : W → Trivalent :=
-  (TwoDim.negFactive (pure (· ∈ p) : TwoDim W (W → Prop)) (Box R)).toTrivalent
+  (factive (Box R) (· ∈ p))ᶜ
 
 -- (58b)
 theorem not_isAntiAdditive_posExt_notKnow :
@@ -175,13 +175,47 @@ theorem not_isAntiAdditive_posExt_notKnow :
   rw [Negation.hasStrength_antiAdditive_iff_mem]
   intro h
   have := (h {0, 1} {0, 2} 0).2
-  simp only [notKnow, Trivalent.mem_posExt, TwoDim.toTrivalent_eq_true_iff,
-    TwoDim.atIssue_negFactive, TwoDim.notAtIssue_negFactive,
-    TwoDim.atIssue_pure, TwoDim.notAtIssue_pure, Pi.top_apply, Prop.top_eq_true, true_and, Box,
-    Set.mem_insert_iff,
-    Set.mem_singleton_iff, Set.mem_union] at this
+  simp only [notKnow, Trivalent.mem_posExt, Pi.compl_apply, Trivalent.compl_eq_true_iff,
+    factive_eq_false_iff, Box, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union] at this
   revert this
   decide
+
+/-! ### *It's not true that* (Appendix to §2) -/
+
+/-- (76): *It's not true that p*, where *true* asserts both contents of its complement. -/
+noncomputable def notTrue (p : TwoDim W (W → Prop)) : Set W := (Trivalent.posExt p.toTrivalent)ᶜ
+
+-- (81)
+theorem notTrue_orFilter_subset (p q : TwoDim W (W → Prop)) :
+    notTrue (p.orFilter q) ⊆ notTrue p ∩ notTrue q := by
+  intro w
+  simp only [notTrue, Set.mem_compl_iff, Trivalent.mem_posExt, Set.mem_inter_iff,
+    TwoDim.toTrivalent_orFilter_eq_true_iff]
+  tauto
+
+/-- The inference from two complements to their disjunction holds under *it's not true that* if and
+only if no world makes both assertions true and both presuppositions false. -/
+theorem notTrue_inter_subset_iff (p q : TwoDim W (W → Prop)) :
+    notTrue p ∩ notTrue q ⊆ notTrue (p.orFilter q) ↔
+      ∀ w, p.atIssue w ∧ q.atIssue w → p.notAtIssue w ∨ q.notAtIssue w := by
+  refine forall_congr' fun w ↦ ?_
+  simp only [notTrue, Set.mem_compl_iff, Trivalent.mem_posExt, Set.mem_inter_iff,
+    TwoDim.toTrivalent_orFilter_eq_true_iff]
+  simp only [TwoDim.toTrivalent_eq_true_iff]
+  tauto
+
+-- (79)
+theorem not_notTrue_inter_subset [Nonempty W] :
+    ¬ ∀ p q : TwoDim W (W → Prop), notTrue p ∩ notTrue q ⊆ notTrue (p.orFilter q) := by
+  obtain ⟨w⟩ := ‹Nonempty W›
+  intro h
+  simpa using (notTrue_inter_subset_iff _ _).1 (h (.mk ⊤ ⊥) (.mk ⊤ ⊥)) w
+
+-- *It's not true that* would be anti-additive with the Strong Kleene disjunction.
+theorem compl_posExt_sup (p q : W → Trivalent) :
+    (Trivalent.posExt (p ⊔ q))ᶜ = (Trivalent.posExt p)ᶜ ∩ (Trivalent.posExt q)ᶜ := by
+  ext w
+  simp
 
 /-! ### Negative quantifiers (§3.1) -/
 
@@ -345,6 +379,8 @@ inductive Environment
   | notThinkStressed
   /-- Negated *know*, (58b). -/
   | notKnow
+  /-- The negation of *true* or *the case*, (75). -/
+  | notTrue
   /-- A negative quantifier over a neg-raising predicate, (83). -/
   | noOneThinks
   /-- A negated doxastic neg-raising predicate over another, as in *don't believe … wanted*. -/
@@ -358,7 +394,8 @@ open Context in
 /-- The environment is anti-additive with respect to the position of the item, (55) and (56): what
 it says, as a function of what stands in that position, is anti-additive in every model, a
 presupposition being counted with what is said. NOT(SOME(_)) is the scope of *nobody* and
-NOT(EVERY(_)) the complement of *doubt*, over individuals or accessible worlds alike (48). -/
+NOT(EVERY(_)) the complement of *doubt*, over individuals or accessible worlds alike (48). The
+position under *true* ranges over complements with presuppositions, (78). -/
 def Environment.AntiAdditive : Environment → Prop
   | .negation => ∀ α, Negation.HasStrength (Context.negation α) .antiAdditive
   | .notThink => ∀ p, Negation.HasStrength
@@ -378,6 +415,8 @@ def Environment.AntiAdditive : Environment → Prop
       (fun x ↦ Trivalent.posExt (notNRStressed R x)) .antiAdditive
   | .notKnow => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
       (fun x ↦ Trivalent.posExt (Gajewski2007.notKnow R x)) .antiAdditive
+  | .notTrue => ∀ (W : Type) (p q : TwoDim W (W → Prop)),
+      Gajewski2007.notTrue (p.orFilter q) = Gajewski2007.notTrue p ∩ Gajewski2007.notTrue q
   | .noOneThinks => ∀ p : People, Negation.HasStrength
       (fun x ↦ Trivalent.posExt (noOneNR p.O p.B x)) .antiAdditive
   | .notThinkWant => ∀ p : Stack, Negation.HasStrength
@@ -398,6 +437,9 @@ theorem not_antiAdditive_notThinkStressed : ¬ Environment.notThinkStressed.Anti
 theorem not_antiAdditive_notKnow : ¬ Environment.notKnow.AntiAdditive :=
   fun h ↦ not_isAntiAdditive_posExt_notKnow (h (Fin 3) .univ)
 
+theorem not_antiAdditive_notTrue : ¬ Environment.notTrue.AntiAdditive :=
+  fun h ↦ not_notTrue_inter_subset (W := Unit) fun p q ↦ (h Unit p q).ge
+
 theorem not_antiAdditive_notWantThink : ¬ Environment.notWantThink.AntiAdditive :=
   fun h ↦ not_isAntiAdditive_posExt_notStack (h ⟨Fin 8, desC, belA, belC⟩)
 
@@ -416,6 +458,7 @@ instance (e : Environment) : Decidable e.AntiAdditive :=
   | .notEvery => isFalse fun h ↦ absurd (hasStrength_doubtVerb_iff.1 h) (by decide)
   | .notThinkStressed => isFalse not_antiAdditive_notThinkStressed
   | .notKnow => isFalse not_antiAdditive_notKnow
+  | .notTrue => isFalse not_antiAdditive_notTrue
   | .noOneThinks => isTrue antiAdditive_noOneThinks
   | .notThinkWant => isTrue antiAdditive_notThinkWant
   | .notWantThink => isFalse not_antiAdditive_notWantThink
@@ -449,6 +492,7 @@ def links : List (Datum × Link) :=
     (ex_71a, ⟨inYears, .notSome⟩), (ex_71b, ⟨inYears, .notSome⟩),
     (ex_72a, ⟨inYears, .notEvery⟩), (ex_72b, ⟨inYears, .notEvery⟩),
     (ex_73, ⟨inYears, .notEvery⟩), (ex_74, ⟨inYears, .notSome⟩),
+    (ex_75a, ⟨inWeeks, .notTrue⟩), (ex_75b, ⟨until_, .notTrue⟩),
     (ex_83, ⟨until_, .noOneThinks⟩),
     (ex_97a, ⟨until_, .notThinkWant⟩), (ex_97b, ⟨until_, .notWantThink⟩),
     (ex_98a, ⟨until_, .notThinkWant⟩), (ex_98b, ⟨until_, .notWantThink⟩),

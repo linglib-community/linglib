@@ -131,12 +131,12 @@ noncomputable def only (ALT : Set (Set W)) (φ : Set W) : W → Trivalent :=
     (fun w ↦ ∀ q, q ∈ IE ALT φ → w ∉ q)
 
 /-- Free choice under `only` is presupposed, since `only ◇(a ∨ b)` presupposes `◇a` and `◇b`. -/
-theorem compl_gapExt_only_fcAlts {R : SetRel W W} {a b : Set W}
+theorem dom_only_fcAlts {R : SetRel W W} {a b : Set W}
     (hF : FreeChoiceWitnesses R a b) :
-    (Trivalent.gapExt (only (fcAlts R a b) (R.preimage (a ∪ b))))ᶜ =
+    Trivalent.dom (only (fcAlts R a b) (R.preimage (a ∪ b))) =
       R.preimage a ∩ R.preimage b := by
   ext w
-  simp only [Trivalent.mem_compl_gapExt, ne_eq, only, Trivalent.condEvent_eq_undefined_iff, not_not,
+  simp only [Trivalent.mem_dom, ne_eq, only, Trivalent.condEvent_eq_undefined_iff, not_not,
     mem_II_fcAlts_iff hF, forall_eq_or_imp, forall_eq]
   exact ⟨fun h ↦ ⟨h.2.1, h.2.2⟩, fun h ↦ ⟨preimage_mono Set.subset_union_left h.1, h.1, h.2⟩⟩
 

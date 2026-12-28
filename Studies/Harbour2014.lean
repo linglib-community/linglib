@@ -7,7 +7,7 @@ public import Mathlib.Tactic.IntervalCases
 public import Linglib.Semantics.Plurality.Number
 public import Linglib.Syntax.Number.System
 public import Mathlib.Order.Concept
-public import Linglib.Semantics.Presupposition.PhiFeatures
+public import Linglib.Semantics.Plurality.Presupposition
 public import Studies.Corbett2000
 public import Linglib.Data.Examples.Readers
 

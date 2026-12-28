@@ -6,7 +6,7 @@ Authors: Patrick Elliott, Robert Hawkins
 module
 
 public import Linglib.Semantics.Dynamic.Update.Trivalent
-public import Linglib.Semantics.Presupposition.UniversalInference
+public import Linglib.Semantics.Quantifier.UniversalInference
 public import Linglib.Semantics.Quantifier.Counting
 public import Mathlib.ModelTheory.Substructures
 public import Studies.George2008

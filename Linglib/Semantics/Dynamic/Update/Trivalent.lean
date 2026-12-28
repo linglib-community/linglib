@@ -90,26 +90,26 @@ The whole-state domain condition is what separates admittance from per-world fil
 static update `ContextChange.up`). A context containing a single presupposition-failing world admits
 nothing, rather than silently discarding the world. -/
 def ofTrivalent (p : W → Trivalent) : ContextChange.Partial W :=
-  fun s ↦ ⟨s ⊆ (Trivalent.gapExt p)ᶜ, fun _ ↦ {w ∈ s | p w = .true}⟩
+  fun s ↦ ⟨s ⊆ Trivalent.dom p, fun _ ↦ {w ∈ s | p w = .true}⟩
 
 theorem admits_ofTrivalent (p : W → Trivalent) (s : Set W) :
-    (ofTrivalent p).Admits s ↔ s ⊆ (Trivalent.gapExt p)ᶜ := Iff.rfl
+    (ofTrivalent p).Admits s ↔ s ⊆ Trivalent.dom p := Iff.rfl
 
 theorem admits_ofTrivalent_iff_disjoint_gapExt (p : W → Trivalent) (s : Set W) :
     (ofTrivalent p).Admits s ↔ Disjoint s (Trivalent.gapExt p) := by
-  rw [admits_ofTrivalent, Set.subset_compl_iff_disjoint_right]
+  rw [admits_ofTrivalent, ← Trivalent.compl_gapExt, Set.subset_compl_iff_disjoint_right]
 
 @[simp] theorem ofTrivalent_get (p : W → Trivalent) (s : Set W) (h : (ofTrivalent p s).Dom) :
     (ofTrivalent p s).get h = {w ∈ s | p w = .true} := rfl
 
 theorem mem_ofTrivalent (p : W → Trivalent) (s t : Set W) :
-    t ∈ ofTrivalent p s ↔ s ⊆ (Trivalent.gapExt p)ᶜ ∧ t = {w ∈ s | p w = .true} :=
+    t ∈ ofTrivalent p s ↔ s ⊆ Trivalent.dom p ∧ t = {w ∈ s | p w = .true} :=
   ⟨fun ⟨h, e⟩ ↦ ⟨h, e.symm⟩, fun ⟨h, e⟩ ↦ ⟨h, e.symm⟩⟩
 
 theorem mem_ofTrivalent_self (p : W → Trivalent) (s : Set W) :
     s ∈ ofTrivalent p s ↔ ∀ w ∈ s, p w = .true := by
   refine ⟨fun ⟨_, e⟩ ↦ Set.sep_eq_self_iff_mem_true.1 e, fun h ↦ ⟨fun w hw ↦ ?_, ?_⟩⟩
-  · simp [Trivalent.mem_gapExt, h w hw]
+  · simp [h w hw]
   · exact Set.sep_eq_self_iff_mem_true.2 h
 
 theorem ofTrivalent_congr {p q : W → Trivalent} {s : Set W} (h : ∀ w ∈ s, p w = q w) :
@@ -189,17 +189,17 @@ open Propositional (Connective)
 
 theorem admits_seq_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     (PartialUpdate.seq (ofTrivalent p) ψ).Admits s ↔
-      s ⊆ (Trivalent.gapExt p)ᶜ ∧ ψ.Admits (Connective.conj.localContext s (Trivalent.posExt p)) :=
+      s ⊆ Trivalent.dom p ∧ ψ.Admits (Connective.conj.localContext s (Trivalent.posExt p)) :=
   ⟨fun ⟨h, hψ⟩ ↦ ⟨h, hψ⟩, fun ⟨h, hψ⟩ ↦ ⟨h, hψ⟩⟩
 
 theorem admits_cond_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     ((ofTrivalent p).cond ψ).Admits s ↔
-      s ⊆ (Trivalent.gapExt p)ᶜ ∧ ψ.Admits (Connective.cond.localContext s (Trivalent.posExt p)) :=
+      s ⊆ Trivalent.dom p ∧ ψ.Admits (Connective.cond.localContext s (Trivalent.posExt p)) :=
   admits_seq_ofTrivalent_iff p ψ s
 
 theorem admits_disj_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Partial W) (s : Set W) :
     (disj (ofTrivalent p) ψ).Admits s ↔
-      s ⊆ (Trivalent.gapExt p)ᶜ ∧
+      s ⊆ Trivalent.dom p ∧
         ψ.Admits (Connective.disj.localContext s (Trivalent.posExt p)) := by
   have e : s \ {w ∈ s | p w = .true} = Connective.disj.localContext s (Trivalent.posExt p) :=
     Set.ext fun _ ↦ ⟨fun ⟨hs, hn⟩ ↦ ⟨hs, fun ha ↦ hn ⟨hs, ha⟩⟩, fun ⟨hs, hn⟩ ↦ ⟨hs, fun h ↦ hn h.2⟩⟩
@@ -211,30 +211,28 @@ theorem admits_disj_ofTrivalent_iff (p : W → Trivalent) (ψ : ContextChange.Pa
 
 Under `ofTrivalent`, the admittance conditions of the dynamic connectives are exactly the
 definedness conditions of the filtering connectives, Peters' Middle Kleene connectives: both are
-satisfaction in the local contexts (`Presupposition.subset_compl_gapExt_meetMiddle_iff` and its
-siblings), so Karttunen filtering is the composition law of partial updates, not a
-stipulation. -/
+satisfaction in the local contexts (`Presupposition.subset_dom_middleKleene_iff`). -/
 
 /-- Dynamic conjunction admits `s` iff the Middle Kleene conjunction is defined throughout it. -/
 theorem admits_seq_ofTrivalent (p q : W → Trivalent) (s : Set W) :
     (PartialUpdate.seq (ofTrivalent p) (ofTrivalent q)).Admits s ↔
-      s ⊆ (Trivalent.gapExt fun w ↦ (p w).meetMiddle (q w))ᶜ :=
-  (admits_seq_ofTrivalent_iff p _ s).trans Presupposition.subset_compl_gapExt_meetMiddle_iff.symm
+      s ⊆ Trivalent.dom fun w ↦ (p w).meetMiddle (q w) :=
+  (admits_seq_ofTrivalent_iff p _ s).trans (Presupposition.subset_dom_middleKleene_iff .conj).symm
 
 /-- The dynamic conditional admits `s` iff the Middle Kleene conditional is defined throughout
 it. -/
 theorem admits_cond_ofTrivalent (p q : W → Trivalent) (s : Set W) :
     ((ofTrivalent p).cond (ofTrivalent q)).Admits s ↔
-      s ⊆ (Trivalent.gapExt fun w ↦ (p w)ᶜ.joinMiddle (q w))ᶜ :=
+      s ⊆ Trivalent.dom fun w ↦ (p w)ᶜ.joinMiddle (q w) :=
   (admits_cond_ofTrivalent_iff p _ s).trans
-    Presupposition.subset_compl_gapExt_compl_joinMiddle_iff.symm
+    (Presupposition.subset_dom_middleKleene_iff .cond).symm
 
 /-- Dynamic disjunction admits `s` iff the Middle Kleene disjunction is defined throughout it,
 the ¬φ local context being Karttunen's negative-antecedent filtering. -/
 theorem admits_disj_ofTrivalent (p q : W → Trivalent) (s : Set W) :
     (disj (ofTrivalent p) (ofTrivalent q)).Admits s ↔
-      s ⊆ (Trivalent.gapExt fun w ↦ (p w).joinMiddle (q w))ᶜ :=
-  (admits_disj_ofTrivalent_iff p _ s).trans Presupposition.subset_compl_gapExt_joinMiddle_iff.symm
+      s ⊆ Trivalent.dom fun w ↦ (p w).joinMiddle (q w) :=
+  (admits_disj_ofTrivalent_iff p _ s).trans (Presupposition.subset_dom_middleKleene_iff .disj).symm
 
 /-! ### The update map and the operations on updates
 
@@ -279,7 +277,7 @@ theorem admits_ofTrivalent_weak {f : Trivalent → Trivalent → Trivalent}
         (s : Set W) :
     (ofTrivalent fun w ↦ f (p w) (q w)).Admits s ↔
       (ofTrivalent p).Admits s ∧ (ofTrivalent q).Admits s := by
-  simp only [admits_ofTrivalent, Set.subset_def, Trivalent.mem_compl_gapExt, hf]
+  simp only [admits_ofTrivalent, Set.subset_def, Trivalent.mem_dom, hf]
   exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw ↦ (h w hw).2⟩,
     fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
 
