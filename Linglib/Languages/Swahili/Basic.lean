@@ -30,7 +30,7 @@ negative indicative *ha-* precedes the subject prefix, changing in the three per
 
 ## Main results
 
-* `Swahili.Gender.faithful_subjPrefix`: subject agreement distinguishes the five genders
+* `Swahili.Gender.injective_subjPrefix`: subject agreement distinguishes the five genders
 * `Swahili.negativeSubjectPrefix_eq_iff`: a negative person prefix is *ha-* before the
   affirmative one exactly in the plural
 
@@ -121,7 +121,7 @@ def Gender.class (g : Gender) : Number.SgPl → NounClass
   | .plural => g.pluralClass
 
 /-- Subject agreement, singular and plural, distinguishes the five genders. -/
-theorem Gender.faithful_subjPrefix :
+theorem Gender.injective_subjPrefix :
     Function.Injective fun (g : Gender) (n : Number.SgPl) ↦ subjPrefix (g.class n) := by
   decide
 

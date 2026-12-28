@@ -48,8 +48,7 @@ meaning, not declension.
 ## Implementation notes
 
 * Assignment rules, agreement classes, the hierarchy and resolution rules are the substrate's.
-  Rules read a language's language file nouns or genders where there is a language file; Lak,
-  Slovene and
+  Rules read a language's language file nouns or genders where there is a language file; Lak and
   Ojibwa have study-local genders.
 * A hybrid records the availability of semantic agreement only where the book reports it;
   §8.3 divides the attributive position into the possessive and the rest (`FinePosition`).

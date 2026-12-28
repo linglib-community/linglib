@@ -21,9 +21,8 @@ two genders of `Dutch.Gender`.
 * `Dutch.Determiners.Target` enumerates the determiners whose singular form agrees in gender,
   and `Dutch.Determiners.singular` gives that form. `Dutch.Determiners.plural` is the
   common-gender form, which every plural takes.
-* `Dutch.Determiners.injective_singular` shows that each agreeing determiner distinguishes the
-  two genders, and `Dutch.Determiners.faithful` concludes that the two genders are faithful to the
-  evidence.
+* `Dutch.Determiners.injective_singular_apply` shows that each agreeing determiner distinguishes
+  the two genders, and `Dutch.Determiners.injective_singular` that the determiners together do.
 * `Dutch.Determiners.inventory` is the inventory, whose citation forms are the plural forms.
 
 ## Implementation notes
@@ -70,11 +69,11 @@ def singular : Gender.Value → Target → String
 def plural (t : Target) : String := singular .common t
 
 /-- Each agreeing determiner distinguishes the two genders in the singular. -/
-theorem injective_singular : ∀ t, Function.Injective (singular · t) := by decide
+theorem injective_singular_apply : ∀ t, Function.Injective (singular · t) := by decide
 
 /-- The agreeing determiners distinguish the two genders. -/
-theorem faithful : Function.Injective singular :=
-  fun _ _ h ↦ injective_singular .definite (congrFun h _)
+theorem injective_singular : Function.Injective singular :=
+  fun _ _ h ↦ injective_singular_apply .definite (congrFun h _)
 
 /-! ### The inventory -/
 

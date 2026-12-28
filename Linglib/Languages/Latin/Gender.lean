@@ -78,6 +78,6 @@ def felix : Adjective := ⟨"happy", fun _ ↦ "felix"⟩
 /-- The adjectives of Corbett's table. -/
 def allAdjectives : List Adjective := [acer, facilis, felix]
 
-theorem faithful_acer : Function.Injective acer.nomSg := by decide
+theorem injective_nomSg_acer : Function.Injective acer.nomSg := by decide
 
 end Latin.Gender

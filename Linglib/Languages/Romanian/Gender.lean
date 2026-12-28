@@ -78,6 +78,6 @@ def Value.adjForm : Value → Number.SgPl → AdjForm
   | .masc, .plural => .i
   | .fem, .plural | .neut, .plural => .e
 
-theorem faithful_adjForm : Function.Injective Value.adjForm := by decide
+theorem injective_adjForm : Function.Injective Value.adjForm := by decide
 
 end Romanian.Gender
