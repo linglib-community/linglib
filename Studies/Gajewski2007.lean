@@ -30,12 +30,9 @@ asymmetry of stacked neg-raising predicates that Horn reports. With each environ
 licenser of the library's licensing theory, the theory [admits the strict NPI of each example
 exactly where the paper accepts it](##Gajewski2007.judgments_predicted), superlatives aside.
 
-The negation of *it is true that* does not license strict NPIs. Gajewski suggests that *true*
-cancels the presupposition of its complement by asserting it. With the symmetric disjunction of
-Karttunen and Peters, the environment is then
-[downward entailing but not anti-additive](##Gajewski2007.not_notTrue_inter_subset). The
-suggestion depends on their two dimensions, since with a Strong Kleene disjunction the environment
-[would be anti-additive](##Gajewski2007.compl_posExt_sup).
+The negation of *it is true that* does not license strict NPIs. If *true* asserts the presupposition
+of its complement and disjunction filters symmetrically, then this environment is downward
+entailing but not anti-additive. With the Strong Kleene disjunction it would be anti-additive.
 
 Entailment here is standard entailment, not entailment modulo presupposition. *Only DP*,
 adversatives and conditional antecedents are anti-additive modulo presupposition and do not license
@@ -66,8 +63,6 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 * The complement in the NPI's clause is presuppositionless, a set of worlds, except under *it's not
   true that*. There it is two-dimensional, and the anti-additivity of the environment is stated with
   `ConventionalImplicature.TwoDim.orFilter` as the disjunction of complements.
-* The paper offers no natural instance of the invalid inference under *it's not true that* and
-  calls its explanation technical and incomplete.
 
 ## TODO
 
@@ -187,8 +182,7 @@ theorem not_isAntiAdditive_posExt_notKnow :
 
 /-! ### *It's not true that* (Appendix to §2) -/
 
-/-- *It's not true that p*, where *true* asserts the presupposition of its complement together with
-what the complement asserts, (76). -/
+/-- (76): *It's not true that p*, where *true* asserts both contents of its complement. -/
 noncomputable def notTrue (p : TwoDim W (W → Prop)) : Set W := (Trivalent.posExt p.toTrivalent)ᶜ
 
 -- (81)
@@ -199,8 +193,8 @@ theorem notTrue_orFilter_subset (p q : TwoDim W (W → Prop)) :
     TwoDim.toTrivalent_orFilter_eq_true_iff]
   tauto
 
-/-- Under *it's not true that*, the inference from two complements to their disjunction holds
-exactly when no world makes both assertions true and both presuppositions false, (79)–(80). -/
+/-- The inference from two complements to their disjunction holds under *it's not true that* if and
+only if no world makes both assertions true and both presuppositions false. -/
 theorem notTrue_inter_subset_iff (p q : TwoDim W (W → Prop)) :
     notTrue p ∩ notTrue q ⊆ notTrue (p.orFilter q) ↔
       ∀ w, p.atIssue w ∧ q.atIssue w → p.notAtIssue w ∨ q.notAtIssue w := by

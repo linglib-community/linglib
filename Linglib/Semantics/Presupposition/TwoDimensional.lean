@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Semantics.ConventionalImplicature
@@ -6,53 +11,34 @@ public import Linglib.Semantics.Presupposition.Basic
 /-!
 # Two-dimensional presupposition
 
-A two-dimensional account of presupposition computes what a sentence asserts and what it
-presupposes as separate propositions. A sentence denotes a `TwoDim W (W → Prop)`, whose at-issue
-content is the assertion and whose not-at-issue content is the presupposition. Forgetting the
-assertion where the presupposition fails leaves a trivalent proposition.
+This file defines the filtering connectives on two-dimensional propositions. The at-issue content
+of `p : TwoDim W (W → Prop)` is what `p` asserts and its not-at-issue content is what `p`
+presupposes. Evaluating `p` as undefined where its presupposition fails gives a trivalent
+proposition `p.toTrivalent`, and we compare the filtering connectives with the Middle Kleene and
+Strong Kleene ones under this map.
 
-Under the connectives that combine assertions pointwise, a compound presupposes whatever its parts
-do. The filtering connectives of Karttunen and Peters weaken this. A conjunction or a conditional
-presupposes what its first part does, and what its second part does wherever the first part's
-assertion holds. A disjunction treats its two parts alike, and the presupposition of each is
-required only where the assertion of the other fails.
-
-The filtering conjunction and conditional are the Middle Kleene connectives in two dimensions. The
-filtering disjunction is close to the Strong Kleene one, but it reads an assertion where its
-presupposition has failed. If both assertions hold and both presuppositions fail, then it is true
-and the Strong Kleene disjunction is undefined.
-
-A context entails the presupposition of a filtering disjunction when, updated with the negation of
-either disjunct, it entails the presupposition of the other. The presuppositions of the disjuncts
-may then conflict. The example is admitted in a context which entails that Slobovia is a monarchy
-or a republic, that Bill has met the King if it is a monarchy, and that he has met the President
-if it is a republic.
+The presuppositions of the two disjuncts of a filtering disjunction may be incompatible.
 
 Examples [karttunen-1974-presupposition]: (28)
 
 ## Main definitions
 
-* `TwoDim.toTrivalent`: the trivalent proposition of a two-dimensional one.
-* `TwoDim.andFilter`, `TwoDim.impFilter`, `TwoDim.orFilter`: the filtering connectives.
-* `TwoDim.factive`: the sentence of a factive predicate over any attitude.
+* `TwoDim.toTrivalent p`: the trivalent proposition of `p`.
+* `TwoDim.andFilter p q`, `TwoDim.impFilter p q`, `TwoDim.orFilter p q`: the filtering conjunction,
+  conditional and disjunction.
+* `TwoDim.factive att p`: the factive sentence with attitude `att` and complement `p`.
 
 ## Main results
 
-* `TwoDim.toTrivalent_andFilter`, `TwoDim.toTrivalent_impFilter`: the filtering conjunction and
-  conditional evaluate to the Middle Kleene ones.
-* `TwoDim.toTrivalent_orFilter_eq_sup_iff`: where the filtering disjunction evaluates to the Strong
-  Kleene one.
-* `TwoDim.le_notAtIssue_orFilter_iff`: the contexts that admit the filtering disjunction.
-* `TwoDim.orFilter_not_trivalent`: the filtering disjunction is not an operation on truth values.
-* `TwoDim.exists_seq_notAtIssue_ne_impFilter`: filtering is not applicative.
+* `TwoDim.toTrivalent_andFilter`, `TwoDim.toTrivalent_impFilter`: filtering conjunction and
+  conditional are the Middle Kleene ones.
+* `TwoDim.toTrivalent_orFilter_eq_sup_iff`: filtering disjunction is the Strong Kleene one except
+  where both assertions hold and both presuppositions fail.
 
 ## Implementation notes
 
-* The filtering conjunction and conditional are binds of the writer monad, since the assertion of
-  the first part decides what the second contributes to the presupposition. A bind always passes on
-  the presupposition of the part it runs first, so the filtering disjunction is given directly.
-* Karttunen and Peters add to the conditional the implicature that its antecedent is not known to
-  be false. It is left out here.
+`andFilter`, `impFilter` and `factive` are binds of the writer monad. The presupposition of a bind
+entails that of its first argument, so `orFilter` is defined directly.
 
 ## References
 
@@ -60,10 +46,6 @@ Examples [karttunen-1974-presupposition]: (28)
 * [karttunen-1974-presupposition]
 * [peters-1979]
 * [yagi-2025]
-* [kalomoiros-schwarz-2021]
-* [heim-1992]
-* [van-der-sandt-1992]
-* [delpinal-bassi-sauerland-2024]
 -/
 
 @[expose] public section
@@ -80,8 +62,8 @@ open Classical
 
 variable (p q : TwoDim W (W → Prop)) {w : W}
 
-/-- A two-dimensional proposition evaluates to the trivalent proposition undefined where its
-not-at-issue content fails and the classical value of its at-issue content elsewhere. -/
+/-- The trivalent proposition of `p`: undefined where the presupposition of `p` fails, and
+otherwise the truth value of its assertion. -/
 noncomputable def toTrivalent : W → Trivalent :=
   Trivalent.condEvent p.notAtIssue p.atIssue
 
@@ -116,10 +98,8 @@ theorem toTrivalent_imp :
 
 /-! ### Filtering connectives -/
 
-/-- The filtering conjunction ([karttunen-peters-1979]) asserts both conjuncts. It presupposes what
-the first conjunct does, and what the second does wherever the first conjunct's assertion holds:
-*Bill indulges in booze and John drinks too* presupposes only that if Bill indulges in booze then
-someone other than John drinks. -/
+/-- The filtering conjunction of [karttunen-peters-1979]. It presupposes that `p` is defined and
+that `q` is defined if the assertion of `p` holds. -/
 def andFilter : TwoDim W (W → Prop) := p >>= fun a ↦ .mk (a ⊓ q.atIssue) (a ⇨ q.notAtIssue)
 
 @[simp] theorem atIssue_andFilter : (p.andFilter q).atIssue = p.atIssue ⊓ q.atIssue := rfl
@@ -127,15 +107,14 @@ def andFilter : TwoDim W (W → Prop) := p >>= fun a ↦ .mk (a ⊓ q.atIssue) (
 @[simp] theorem notAtIssue_andFilter :
     (p.andFilter q).notAtIssue = p.notAtIssue ⊓ (p.atIssue ⇨ q.notAtIssue) := rfl
 
-/-- The filtering conjunction evaluates to the Middle Kleene conjunction of [peters-1979]. -/
+/-- The filtering conjunction is the Middle Kleene conjunction. -/
 theorem toTrivalent_andFilter :
     (p.andFilter q).toTrivalent w = (p.toTrivalent w).meetMiddle (q.toTrivalent w) :=
   Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp [himp_eq]; tauto)
     (by simp [himp_eq]; tauto)
 
-/-- The filtering conditional ([karttunen-peters-1979]) asserts the material conditional and has
-the presupposition of the filtering conjunction. The contexts that entail this presupposition are
-those that admit the conditional in the sense of [karttunen-1974-presupposition]. -/
+/-- The filtering conditional of [karttunen-peters-1979]. It has the presupposition of
+`p.andFilter q`. -/
 def impFilter : TwoDim W (W → Prop) := p >>= fun a ↦ .mk (a ⇨ q.atIssue) (a ⇨ q.notAtIssue)
 
 @[simp] theorem atIssue_impFilter : (p.impFilter q).atIssue = p.atIssue ⇨ q.atIssue := rfl
@@ -143,14 +122,12 @@ def impFilter : TwoDim W (W → Prop) := p >>= fun a ↦ .mk (a ⇨ q.atIssue) (
 @[simp] theorem notAtIssue_impFilter :
     (p.impFilter q).notAtIssue = p.notAtIssue ⊓ (p.atIssue ⇨ q.notAtIssue) := rfl
 
-/-- The filtering conditional evaluates to the Middle Kleene conditional of [peters-1979]. -/
+/-- The filtering conditional is the Middle Kleene conditional. -/
 theorem toTrivalent_impFilter :
     (p.impFilter q).toTrivalent w = ((p.toTrivalent w)ᶜ).joinMiddle (q.toTrivalent w) :=
   Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp [himp_eq]; tauto)
     (by simp [himp_eq]; tauto)
 
-/-- Filtering is not applicative: an operation on the assertions of two meanings presupposes the
-same whatever they assert, so none presupposes what the filtering conditional does. -/
 theorem exists_seq_notAtIssue_ne_impFilter [Nonempty W] :
     ∃ p q : TwoDim W (W → Prop), ∀ f : (W → Prop) → (W → Prop) → W → Prop,
       (f <$> p <*> q).notAtIssue ≠ (p.impFilter q).notAtIssue := by
@@ -158,10 +135,8 @@ theorem exists_seq_notAtIssue_ne_impFilter [Nonempty W] :
   obtain ⟨w⟩ := ‹Nonempty W›
   simpa using congrFun h w
 
-/-- The filtering disjunction ([karttunen-peters-1979]) asserts the disjunction. The presupposition
-of each disjunct is required wherever the other disjunct's assertion fails, so *either John drinks
-too or Bill doesn't use any liquor* presupposes only that if Bill uses liquor then someone other
-than John drinks. [kalomoiros-schwarz-2021] give experimental support for the symmetry. -/
+/-- The filtering disjunction of [karttunen-peters-1979]. It presupposes that each disjunct is
+defined if the assertion of the other fails. -/
 def orFilter : TwoDim W (W → Prop) :=
   .mk (p.atIssue ⊔ q.atIssue) ((p.notAtIssue ⊔ q.atIssue) ⊓ (p.atIssue ⊔ q.notAtIssue))
 
@@ -173,17 +148,14 @@ def orFilter : TwoDim W (W → Prop) :=
 theorem orFilter_comm : p.orFilter q = q.orFilter p :=
   TwoDim.ext (sup_comm ..) (by simp [inf_comm, sup_comm])
 
-/-- A context admits the filtering disjunction exactly when, updated with the negation of either
-disjunct, it admits the other. This is the symmetric condition that
-[karttunen-1974-presupposition] considers for *or*. -/
+/-- A context `C` entails the presupposition of `p.orFilter q` if and only if `C`, updated with the
+negation of either disjunct, entails the presupposition of the other. -/
 theorem le_notAtIssue_orFilter_iff {C : W → Prop} :
     C ≤ (p.orFilter q).notAtIssue ↔
       C ⊓ p.atIssueᶜ ≤ q.notAtIssue ∧ C ⊓ q.atIssueᶜ ≤ p.notAtIssue := by
   rw [notAtIssue_orFilter, le_inf_iff, ← sdiff_eq, ← sdiff_eq, sdiff_le_iff, sdiff_le_iff,
     sup_comm p.notAtIssue, and_comm]
 
-/-- A context admits a filtering disjunction if it entails that one of the two presuppositions
-holds and that each disjunct is true if its own presupposition is. -/
 theorem le_notAtIssue_orFilter {C : W → Prop} (h : C ≤ p.notAtIssue ⊔ q.notAtIssue)
     (hp : C ⊓ p.notAtIssue ≤ p.atIssue) (hq : C ⊓ q.notAtIssue ≤ q.atIssue) :
     C ≤ (p.orFilter q).notAtIssue := fun w hw ↦
@@ -195,7 +167,7 @@ theorem toTrivalent_orFilter_eq_true_iff :
   simp
   tauto
 
-/-- The filtering disjunction evaluates to the Strong Kleene disjunction except where both
+/-- The filtering disjunction agrees with the Strong Kleene disjunction except where both
 assertions hold and both presuppositions fail. -/
 theorem toTrivalent_orFilter_eq_sup_iff :
     (p.orFilter q).toTrivalent w = p.toTrivalent w ⊔ q.toTrivalent w ↔
@@ -209,8 +181,7 @@ theorem toTrivalent_orFilter_eq_sup_iff :
   · simp
     tauto
 
-/-- No operation on truth values is the filtering disjunction, since it reads the assertion of an
-undefined disjunct. -/
+/-- The filtering disjunction is not induced by an operation on truth values. -/
 theorem orFilter_not_trivalent (w : W) :
     ¬ ∃ f : Trivalent → Trivalent → Trivalent, ∀ p q : TwoDim W (W → Prop),
       (p.orFilter q).toTrivalent w = f (p.toTrivalent w) (q.toTrivalent w) := by
@@ -222,9 +193,8 @@ theorem orFilter_not_trivalent (w : W) :
   rw [hu, ← h₁] at h₂
   simp at h₂
 
-/-- Where the presuppositions of its disjuncts conflict, a filtering disjunction is true if it is
-defined. [yagi-2025] objects that *Suzan either met the king or the president of Bessarabia* can
-be false. -/
+/-- If at most one disjunct is defined, then a filtering disjunction is true where it is defined
+([yagi-2025]). -/
 theorem atIssue_orFilter_of_conflict (h : ¬ (p.notAtIssue w ∧ q.notAtIssue w))
     (hpq : (p.orFilter q).notAtIssue w) : (p.orFilter q).atIssue w := by
   simp at hpq ⊢
@@ -232,11 +202,8 @@ theorem atIssue_orFilter_of_conflict (h : ¬ (p.notAtIssue w ∧ q.notAtIssue w)
 
 /-! ### Factive predicates -/
 
-/-- The sentence of a factive predicate asserts the attitude `att` toward what its complement
-asserts, and presupposes that the complement is true, its own presupposition included. The
-complement's presupposition thereby projects to the world of evaluation, the rule
-[delpinal-bassi-sauerland-2024] take from [van-der-sandt-1992], and not into the attitude, the rule
-they take from [heim-1992]. -/
+/-- The factive sentence with attitude `att` and complement `p`. It asserts `att` of the assertion
+of `p`, and presupposes both contents of `p`. -/
 def factive (att : (W → Prop) → W → Prop) (p : TwoDim W (W → Prop)) : TwoDim W (W → Prop) :=
   p >>= fun a ↦ .mk (att a) a
 

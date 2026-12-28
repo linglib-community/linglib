@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Semantics.Presupposition.Strengthening
@@ -10,67 +15,35 @@ public import Linglib.Syntax.Person.Deixis
 /-!
 # The presuppositions of person and gender
 
-A person or gender feature denotes a partial identity function on entities, so it is given by its
-domain, a set of entities, and a bundle of features is defined on the intersection of its features'
-domains. A value presupposes more once it competes with the others under Maximize Presupposition.
-
-At a context of utterance, [speaker] is defined of the referents including the agent, [addressee]
-of those including the addressee, and [participant] of those including either. A bundle is defined
-of the referents whose participants bear each of its features, the referents whose own bundle
-includes it. The first person is the bundle of [participant] and [speaker], the second is
-[participant] alone and the third is empty, so the three domains are nested, and strengthening a
-person against the other two leaves the referents whose participants the person covers. A sum
-of referents of two persons is then in the strengthened domain of the larger one, so that a
-coordination of a first person with anything is first person. With all
-three features, the bundle of the exclusive first person and that of the second person are not
-nested, and neither are their domains.
-
-Given the gender of individuals, [feminine] is defined of the referents with no male part and
-[neuter] of those with no gendered part. The masculine restricts nothing, and strengthening leaves
-it the referents with a male part, the feminine those whose gendered parts are all female, and the
-neuter the rest. A coordination with a masculine conjunct is then masculine, and one of a feminine
-with a neuter conjunct feminine.
+This file defines the domains of person and gender features, the sets of referents they are defined
+of. The domain of a bundle of features is the intersection of the domains of its features. We
+compute the domain of each person and gender strengthened against its competitors under Maximize
+Presupposition, and show that a sum of referents lies in the strengthened domain of the person or
+gender that a coordination takes.
 
 ## Main definitions
 
-* `Person.Features.dom`: the domain of a bundle of person features at a context.
-* `Person.dom`, `Gender.dom`: the domain of an optional value.
-* `Person.alts`, `Gender.alts`: the values a value competes with.
+* `Person.Features.dom c F`: the domain of a bundle `F` of person features at the context `c`.
+* `Person.dom c p`: the domain of an optional person `p` at the context `c`.
+* `Gender.dom gender g`: the domain of an optional gender `g`, given the gender of individuals.
+* `Person.alts p`, `Gender.alts g`: the values that a person or gender competes with.
 
 ## Main results
 
-* `Person.Features.dom_eq_preimage_lowerPolar`: a bundle's domain is the pullback, along the
-  participants of a referent, of the participant sets that bear each of its features.
-* `Person.Features.strengthen_dom`: among all bundles, a bundle is strengthened to the referents
-  whose bundle it is.
-* `Person.strengthen_dom`: a person is strengthened to the referents whose participants it covers.
-* `Person.sup_mem_strengthen_dom`: the sum of referents of two persons lies in the strengthened
-  domain of the larger person.
-* `Person.dom_subset_or_subset`: the domains of two persons are nested.
-* `Person.Features.not_dom_subset_dom`: the domains of the exclusive first person and of the
-  second person, as bundles of all three features, are not nested.
-* `Gender.strengthen_masculine`, `Gender.strengthen_feminine`: the masculine is strengthened to
-  the referents with a male part, and the feminine to those whose gendered parts are all female.
-* `Gender.sup_mem_strengthen_masculine`, `Gender.sup_mem_strengthen_feminine`: the gender of a
-  coordination.
+* `Person.strengthen_dom`: a strengthened person is defined of the referents whose participants it
+  covers.
+* `Person.sup_mem_strengthen_dom`: the sum of referents of persons `p` and `q` is in the
+  strengthened domain of `p ⊔ q`.
+* `Gender.strengthen_masculine`, `Gender.strengthen_feminine`: the strengthened masculine is defined
+  of the referents with a male part, and the strengthened feminine of those whose gendered parts
+  are all female.
 
 ## Implementation notes
 
-An absent feature, and a value without a bundle, the impersonal person and the non-sex-based
-genders, denote the whole domain; the semantically unmarked values, third person and masculine, are
-the empty bundles, whose unrestricted domain Wang finds recruited by honorification. A referent with
-no gendered part lies in all three gender domains. The gender of individuals is an argument and not
-a class on the entity type, so that it may differ from one context to another. Person features
-presuppose that a referent has a part, and gender features that it lacks one, so a gender domain
-bounds the genders of a referent from above and the strengthened masculine holds two sets of
-genders, the male alone and both.
-
-The person entries take the agent and the addressee as parts of the referent where Sauerland has
-them overlap it; the two coincide for an atomic agent and addressee. A person of the standard
-tripartition is the bundle of [participant] and [speaker], which does not see clusivity; the
-inclusive is the bundle of all three features. A person is strengthened to its referents only
-where it has one: the first person always has, and the second has exactly when the agent is not
-part of the addressee, since otherwise its domain is that of the first.
+The gender of individuals is an argument and not a class on the entity type, so that it can differ
+between contexts. A person is the bundle of its [participant] and [speaker] features, which does
+not distinguish the inclusive from the exclusive. The agent and the addressee are required to be
+parts of a referent and not only to overlap it.
 
 ## References
 
@@ -90,9 +63,8 @@ open Presupposition
 
 variable {W E P T : Type*} [PartialOrder E] (c : SpeechAct.Context W E P T) {x : E}
 
-/-- At a context of utterance, a person feature is defined of the referents including the holder
-of a role it is about: [speaker] of those including the agent, [addressee] of those including the
-addressee, and [participant] of those including either. -/
+/-- The domain of a person feature at a context: the referents that include the holder of one of
+its roles. -/
 def Feature.dom (f : Feature) : Set E := ⋃ r ∈ f.roles, Set.Ici (c.holder r)
 
 @[simp] theorem Feature.mem_dom_speaker : x ∈ Feature.dom c .speaker ↔ c.agent ≤ x := by
@@ -105,32 +77,24 @@ def Feature.dom (f : Feature) : Set E := ⋃ r ∈ f.roles, Set.Ici (c.holder r)
     x ∈ Feature.dom c .participant ↔ c.agent ≤ x ∨ c.addressee ≤ x := by
   simp [Feature.dom, SpeechAct.Role.exists_role]
 
-/-- A person feature's domain holds the referents whose participants bear the feature. -/
 theorem Feature.mem_dom_iff (f : Feature) : x ∈ Feature.dom c f ↔ Bears (c.participants x) f := by
   simp only [Feature.dom, Set.mem_iUnion₂, Set.mem_Ici, Bears, Finset.not_disjoint_iff,
     SpeechAct.Context.mem_participants, exists_prop, and_comm]
 
-/-- A feature is defined of fewer referents than the features it depends on. -/
 theorem Feature.dom_anti : Antitone (Feature.dom c : Feature → Set E) := fun _ _ h _ hx ↦
   (Feature.mem_dom_iff c _).2 (Feature.le_iff_forall_bears.1 h _ ((Feature.mem_dom_iff c _).1 hx))
 
-/-- The referents whose participants have the plus value of a person feature are those the
-feature is defined of, so a demonstrative with the value is anchored on the domain a pronoun with
-the feature presupposes. -/
 theorem ValuedFeature.preimage_participants_plus (f : Feature) :
     c.participants ⁻¹' ↑(⟨f, .plus⟩ : ValuedFeature).participantSets = Feature.dom c f := by
   ext x; simp [ValuedFeature.Holds, Feature.mem_dom_iff]
 
-/-- The referents whose participants have the minus value of a person feature are those the
-feature is not defined of. -/
 theorem ValuedFeature.preimage_participants_minus (f : Feature) :
     c.participants ⁻¹' ↑(⟨f, .minus⟩ : ValuedFeature).participantSets = (Feature.dom c f)ᶜ := by
   ext x; simp [ValuedFeature.Holds, Feature.mem_dom_iff]
 
 /-! ### Bundles of person features -/
 
-/-- A bundle of person features is defined of the referents each of its features is defined
-of. -/
+/-- The domain of a bundle of person features is the intersection of the domains of its features. -/
 def Features.dom (F : Features) : Set E := F.inf (Feature.dom c)
 
 variable {F G : Features}
@@ -145,25 +109,23 @@ theorem Features.dom_eq_preimage_Ici (F : Features) :
     Features.dom c F = (fun x ↦ bundle Finset.univ (c.participants x)) ⁻¹' Set.Ici F := by
   ext x; simp [Features.mem_dom, Finset.subset_iff]
 
-/-- A bundle's domain holds the referents whose participants bear each of its features. -/
 theorem Features.dom_eq_preimage_lowerPolar (F : Features) :
     Features.dom c F = c.participants ⁻¹' lowerPolar Bears ↑F := by
   ext x; simp [Features.mem_dom, mem_lowerPolar_iff]
 
-/-- A more specified bundle is defined of fewer referents. -/
 theorem Features.dom_anti : Antitone (Features.dom c : Features → Set E) :=
   fun _ _ h ↦ Finset.inf_mono h
 
-/-- Among all bundles, a bundle some referent has is strengthened to the referents that have
-exactly it. -/
+/-- Among all bundles, the bundle of some referent is strengthened to the referents whose bundle it
+is. -/
 theorem Features.strengthen_dom (h : ∃ y, bundle Finset.univ (c.participants y) = F) :
     strengthen (fun _ ↦ Set.univ) (Features.dom c) F =
       {x | bundle Finset.univ (c.participants x) = F} := by
   rw [funext (Features.dom_eq_preimage_Ici c)]
   exact strengthen_preimage_Ici (β := id) h fun w _ ↦ ⟨_, trivial, rfl⟩
 
-/-- Where the agent and the addressee are not part of one another, the domains of the exclusive
-first person and of the second person are not nested. -/
+/-- The domains of the exclusive first person and of the second person are not nested, if neither
+the agent nor the addressee is part of the other. -/
 theorem Features.not_dom_subset_dom (h₁ : ¬ c.agent ≤ c.addressee) (h₂ : ¬ c.addressee ≤ c.agent) :
     ¬ Features.dom c {.participant, .speaker} ⊆ Features.dom c {.participant, .addressee} ∧
       ¬ Features.dom c {.participant, .addressee} ⊆ Features.dom c {.participant, .speaker} := by
@@ -173,9 +135,9 @@ theorem Features.not_dom_subset_dom (h₁ : ¬ c.agent ≤ c.addressee) (h₂ : 
 
 /-! ### The three persons -/
 
-/-- At a context of utterance, the first person is defined of the referents including the agent
-and the second of those including the agent or the addressee; the third person, an absent value
-and the impersonal restrict nothing. -/
+/-- The domain of an optional person at a context: the referents that include the agent for the
+first person, those that include the agent or the addressee for the second, and all referents
+otherwise. -/
 def dom (p : Option Person) : Set E :=
   p.elim Set.univ fun p ↦ Features.dom c (p.toFeatures {.participant, .speaker})
 
@@ -190,7 +152,6 @@ def dom (p : Option Person) : Set E :=
 @[simp] theorem dom_third : dom c (some .third) = Set.univ := by
   simp [dom]
 
-/-- A person higher in the order of resolution is defined of fewer referents. -/
 theorem dom_anti {p q : Person} (h : p ≤ q) : dom c (some q) ⊆ dom c (some p) :=
   Features.dom_anti c (toFeatures_subset_toFeatures_iff.2 h)
 
@@ -199,8 +160,6 @@ theorem dom_subset_or_subset (p q : Person) :
     dom c (some p) ⊆ dom c (some q) ∨ dom c (some q) ⊆ dom c (some p) :=
   (le_total q p).imp (dom_anti c) (dom_anti c)
 
-/-- A referent is of a person exactly when the features of [participant] and [speaker] defined of
-it are that person's. -/
 theorem participants_mem_participantSets_iff {p : Person} :
     c.participants x ∈ p.participantSets ↔ ∀ f ∈ ({.participant, .speaker} : Features),
       (x ∈ Feature.dom c f ↔ f ∈ p.toFeatures {.participant, .speaker}) := by
@@ -211,40 +170,34 @@ theorem participants_mem_participantSets_iff {p : Person} :
   · simp [hf, mem_toFeatures]
   · simp [hf, mem_toFeatures]
 
-/-- The first person's participant sets are those of the referents including the agent. -/
 theorem participants_mem_participantSets_first :
     c.participants x ∈ Person.first.participantSets ↔ c.agent ≤ x := by
   by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
     simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
 
-/-- The second person's participant sets are those of the referents including the addressee and
-not the agent. -/
 theorem participants_mem_participantSets_second :
     c.participants x ∈ Person.second.participantSets ↔ c.addressee ≤ x ∧ ¬ c.agent ≤ x := by
   by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
     simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
 
-/-- The third person's participant sets are those of the referents including neither the agent
-nor the addressee. -/
 theorem participants_mem_participantSets_third :
     c.participants x ∈ Person.third.participantSets ↔ ¬ c.agent ≤ x ∧ ¬ c.addressee ≤ x := by
   by_cases h : c.agent ≤ x <;> by_cases h' : c.addressee ≤ x <;>
     simp [mem_participantSets_iff_eq_ofParticipants, ofParticipants, h, h']
 
-/-- Some referent is of the second person exactly when the agent is not part of the addressee. -/
 theorem exists_participants_mem_participantSets_second :
     (∃ y, c.participants y ∈ Person.second.participantSets) ↔ ¬ c.agent ≤ c.addressee := by
   simp only [participants_mem_participantSets_second]
   exact ⟨fun ⟨_, hy, hn⟩ h ↦ hn (h.trans hy), fun h ↦ ⟨_, le_rfl, h⟩⟩
 
-/-- The alternatives of a person under Maximize Presupposition: a value competes with every
-person, and an absent value with nothing. -/
+/-- The persons that a person competes with under Maximize Presupposition. The absent value has no
+competitors. -/
 def alts : Option Person → Set (Option Person)
   | none => ∅
   | some _ => Set.range some
 
-/-- Strengthened against the other persons, a person some referent is of is defined of exactly
-the referents whose participants it covers. -/
+/-- If some referent is of person `p`, then the strengthened `p` is defined of the referents of
+person `p`. -/
 theorem strengthen_dom {p : Person} (h : ∃ y, c.participants y ∈ p.participantSets) :
     strengthen alts (dom c) (some p) = c.participants ⁻¹' ↑p.participantSets := by
   have hdom : dom c = fun q : Option Person ↦
@@ -278,16 +231,16 @@ variable {W E P T : Type*} [SemilatticeSup E] (c : SpeechAct.Context W E P T) {x
 
 include h
 
-/-- Where each role's holder is part of a sum only by being part of a summand, the sum of a
-referent of one person and a referent of another is of the larger of the two persons. -/
+/-- The sum of referents of persons `p` and `q` is of person `p ⊔ q`, if the holder of a role is
+part of a sum only by being part of a summand. -/
 theorem participants_sup_mem_participantSets (hx : c.participants x ∈ p.participantSets)
     (hy : c.participants y ∈ q.participantSets) :
     c.participants (x ⊔ y) ∈ (p ⊔ q).participantSets :=
   participantSets_sups_subset p q <|
     c.participants_sup_iff.2 h x y ▸ Finset.mem_sups.2 ⟨_, hx, _, hy, rfl⟩
 
-/-- A coordination takes the person of resolution: the sum of a referent of one person and a
-referent of another lies in the strengthened domain of the larger of the two persons. -/
+/-- The sum of referents of persons `p` and `q` is in the strengthened domain of `p ⊔ q`, if the
+holder of a role is part of a sum only by being part of a summand. -/
 theorem sup_mem_strengthen_dom (hx : c.participants x ∈ p.participantSets)
     (hy : c.participants y ∈ q.participantSets) :
     x ⊔ y ∈ strengthen alts (dom c) (some (p ⊔ q)) := by
@@ -309,20 +262,19 @@ section PartialOrder
 
 variable {E : Type*} [PartialOrder E] (gender : E → Option ReferentGender) {x y : E}
 
-/-- Over individuals with a gender and their sums, [feminine] is defined of the referents with no
-male part and [neuter] of those with no gendered part. -/
+/-- The domain of a gender feature: the referents with no male part for [feminine], and those with
+no gendered part for [neuter]. -/
 def Feature.dom : Feature → Set E
   | .feminine => {x | .male ∉ ofParts gender x}
   | .neuter => {x | ofParts gender x = ∅}
 
-/-- [neuter], which depends on [feminine], is defined of fewer referents. -/
 theorem Feature.dom_anti : Antitone (Feature.dom gender)
   | .feminine, .feminine, _ | .neuter, .neuter, _ => subset_rfl
   | .feminine, .neuter, _ => fun _ (hx : ofParts gender _ = ∅) ↦ by simp [Feature.dom, hx]
   | .neuter, .feminine, h => absurd h (by decide)
 
-/-- The feminine is defined of the referents with no male part and the neuter of those with no
-gendered part; the masculine, an absent value and the common gender restrict nothing. -/
+/-- The domain of an optional gender: the referents with no male part for the feminine, those with
+no gendered part for the neuter, and all referents otherwise. -/
 def dom (g : Option UD.Gender) : Set E :=
   (g.bind Features.ofUD).elim Set.univ (·.inf (Feature.dom gender))
 
@@ -343,20 +295,18 @@ variable {gender}
 
 variable (gender)
 
-/-- The neuter domain lies inside the feminine one, the containment `[+neuter] → [+feminine]` of
-the decomposition as a fact about referents. -/
 theorem dom_neuter_subset_dom_feminine : dom gender (some .Neut) ⊆ dom gender (some .Fem) :=
   Finset.inf_mono (by decide : Features.feminine ⊆ Features.neuter)
 
-/-- The alternatives of a gender under Maximize Presupposition: a value competes with the
-masculine, the feminine and the neuter, and an absent value with nothing. -/
+/-- The genders that a gender competes with under Maximize Presupposition. The absent value has no
+competitors. -/
 def alts : Option UD.Gender → Set (Option UD.Gender)
   | none => ∅
   | some _ => {some .Masc, some .Fem, some .Neut}
 
 variable {gender}
 
-/-- Where some referent has a male part, the strengthened masculine is defined of the referents
+/-- If some referent has a male part, then the strengthened masculine is defined of the referents
 with a male part. -/
 theorem strengthen_masculine (h : ∃ y, .male ∈ ofParts gender y) :
     strengthen alts (dom gender) (some .Masc) = {x | .male ∈ ofParts gender x} := by
@@ -367,8 +317,8 @@ theorem strengthen_masculine (h : ∃ y, .male ∈ ofParts gender y) :
   · rintro χ (rfl | rfl | rfl) hss
     exacts [absurd rfl hss.ne, subset_rfl, dom_neuter_subset_dom_feminine gender]
 
-/-- Where the gendered parts of some referent are all female, the strengthened feminine is
-defined of such referents. -/
+/-- If the gendered parts of some referent are all female, then the strengthened feminine is defined
+of such referents. -/
 theorem strengthen_feminine (h : ∃ y, ofParts gender y = {.female}) :
     strengthen alts (dom gender) (some .Fem) = {x | ofParts gender x = {.female}} := by
   obtain ⟨y, hy⟩ := h
@@ -385,8 +335,7 @@ theorem strengthen_feminine (h : ∃ y, ofParts gender y = {.female}) :
     exacts [absurd (by simp) hss.not_subset, absurd rfl hss.ne, subset_rfl]
 
 variable (gender) in
-/-- The neuter has no stronger competitor and stays defined of the referents with no gendered
-part. -/
+/-- The strengthened neuter is defined of the referents with no gendered part. -/
 theorem strengthen_neuter :
     strengthen alts (dom gender) (some .Neut) = {x | ofParts gender x = ∅} := by
   rw [strengthen_eq_self]
@@ -395,8 +344,6 @@ theorem strengthen_neuter :
     exacts [hss.not_subset (by simp), hss.not_subset (dom_neuter_subset_dom_feminine gender),
       hss.ne rfl]
 
-/-- A referent whose gendered parts all have one gender lies in the strengthened domain of that
-gender's pronoun: *he* and *she* are defined of what *father* and *mother* require. -/
 theorem mem_strengthen_toUD {g : ReferentGender} (hx : ofParts gender x = {g}) :
     x ∈ strengthen alts (dom gender) (some g.toUD) := by
   cases g
@@ -413,16 +360,16 @@ section Sup
 
 variable {E : Type*} [SemilatticeSup E] {gender : E → Option ReferentGender} {x y : E}
 
-/-- A coordination with a conjunct that has a male part is masculine. -/
+/-- A sum with a male part is in the strengthened domain of the masculine. -/
 theorem sup_mem_strengthen_masculine (hx : .male ∈ ofParts gender x) :
     x ⊔ y ∈ strengthen alts (dom gender) (some .Masc) := by
   have hxy := monotone_ofParts gender (le_sup_left : x ≤ x ⊔ y) hx
   rw [strengthen_masculine ⟨_, hxy⟩]
   exact hxy
 
-/-- Where a gendered individual is part of a sum only by being part of a summand, a coordination
-of a conjunct whose gendered parts are all female with a conjunct with no male part is
-feminine. -/
+/-- The sum of a referent whose gendered parts are all female and one with no male part is in the
+strengthened domain of the feminine, if a gendered individual is part of a sum only by being part of
+a summand. -/
 theorem sup_mem_strengthen_feminine
     (h : ∀ a, (gender a).isSome → ∀ ⦃x y⦄, a ≤ x ⊔ y → a ≤ x ∨ a ≤ y)
     (hx : ofParts gender x = {.female}) (hy : .male ∉ ofParts gender y) :

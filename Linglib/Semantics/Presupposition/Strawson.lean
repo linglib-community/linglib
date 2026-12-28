@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Semantics.Negation.Strength.Basic
@@ -32,40 +37,21 @@ the operator is defined there.
 
 ## Main definitions
 
-* `Presupposition.StrawsonEntails`: von Fintel's entailment, with the conclusion's presupposition
-  as a premise.
-* `Presupposition.Strawson`: an operator has a property in the Strawson sense.
-* `Presupposition.StrawsonAntitone`, `Presupposition.StrawsonMonotone`: Strawson downward and
-  upward entailing operators.
-* `Presupposition.StrawsonMultiplicative`: Strawson upward monotone operators.
-* `Presupposition.StrawsonAntiAdditive`: Gajewski's Strawson anti-additive operators.
+* `StrawsonEntails p q`: `q` is true wherever `p` is true and `q` is defined.
+* `Strawson P f`: the operator `f` has the property `P` in the Strawson sense.
+* `StrawsonAntitone f`, `StrawsonMonotone f`: `f` is Strawson downward or upward entailing.
+* `StrawsonMultiplicative f`: `f` is Strawson upward monotone.
+* `StrawsonAntiAdditive f`: `f` is Strawson anti-additive.
 
 ## Main results
 
-* `Presupposition.strawsonEntails_iff_disjoint`: Strawson entailment is the disjointness of the
-  premise's truth and the conclusion's falsity.
-* `Presupposition.strawsonEntails_not_trans`: Strawson entailment is not transitive.
-* `Presupposition.strawson_iff_exists_kLE`: an operator has a property in the Strawson sense
-  exactly when it has a completion with the property at each world.
-* `Presupposition.strawson_ofProp_iff`: without presuppositions a Strawson property is the
-  classical one.
-* `Presupposition.Strawson.of_eq_true`: an operator whose truth has a property, its
-  presupposition counted in, has the property in the Strawson sense.
-* `Presupposition.strawsonAntitone_iff`, `Presupposition.strawsonMonotone_iff`: an operator is
-  Strawson downward or upward entailing exactly when it is false of no argument below or above
-  one it is true of.
-* `Presupposition.strawsonMultiplicative_iff`: an operator is Strawson upward monotone exactly
-  when it is false of no argument above a finite meet of arguments it is true of.
-* `Presupposition.strawson_hasStrength_antimorphic_iff`: the Strawson form of antimorphy, by the
-  prime ideal theorem.
-* `Presupposition.strawsonAntiAdditive_iff`: Strawson anti-additivity is Strawson downward
-  entailingness together with the condition that two truths never join to a falsity.
-* `Presupposition.StrawsonAntiAdditive.of_strawson`,
-  `Presupposition.strawsonAntiAdditive_not_strawson`: Strawson anti-additivity follows from the
-  Strawson form of anti-additivity, and not conversely.
-* `Presupposition.strawsonMonotone_and_strawsonAntitone_iff`: an operator is Strawson upward and
-  downward entailing exactly when it takes the same value at comparable arguments wherever both
-  values are defined.
+* `strawsonEntails_not_trans`: Strawson entailment is not transitive.
+* `strawson_iff_exists_kLE`: an operator has a property in the Strawson sense if and only if it has
+  a completion with the property at each world.
+* `strawson_hasStrength_antimorphic_iff`: the Strawson form of antimorphy, by the prime ideal
+  theorem.
+* `strawsonAntiAdditive_iff`: Strawson anti-additivity is Strawson downward entailingness together
+  with the condition that two truths never join to a falsity.
 
 ## Implementation notes
 
@@ -101,9 +87,8 @@ variable {α β W : Type*}
 
 /-! ### Strawson entailment -/
 
-/-- Strawson entailment ([von-fintel-1999]) requires `q` to be true wherever `p` is true and `q`
-is defined, the conclusion's presupposition being a premise added to the entailment rather than
-something the entailment delivers. -/
+/-- A proposition `p` Strawson-entails `q` if `q` is true wherever `p` is true and `q` is defined
+([von-fintel-1999]). -/
 def StrawsonEntails (p q : W → Trivalent) : Prop :=
   ∀ w, p w = .true → q w ≠ .undefined → q w = .true
 
@@ -111,14 +96,12 @@ theorem strawsonEntails_iff {p q : W → Trivalent} :
     StrawsonEntails p q ↔ ∀ w, p w = .true → q w ≠ .false :=
   forall_congr' fun w ↦ imp_congr_right fun _ ↦ by cases q w <;> simp
 
-/-- Strawson entailment is the disjointness of the premise's truth and the conclusion's falsity. -/
 theorem strawsonEntails_iff_disjoint {p q : W → Trivalent} :
     StrawsonEntails p q ↔ Disjoint (Trivalent.posExt p) (Trivalent.negExt q) :=
   strawsonEntails_iff.trans
     ⟨fun h ↦ Set.disjoint_left.2 fun w hp ↦ h w hp, fun h _ hp ↦ Set.disjoint_left.1 h hp⟩
 
-/-- Strawson entailment is not transitive, since an undefined middle term discharges both premises
-vacuously, so it supports no `Preorder`. -/
+/-- Strawson entailment is not transitive. -/
 theorem strawsonEntails_not_trans :
     ¬ ∀ p q r : Unit → Trivalent,
       StrawsonEntails p q → StrawsonEntails q r → StrawsonEntails p r := by

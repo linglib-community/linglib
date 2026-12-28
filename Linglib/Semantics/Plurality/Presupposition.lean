@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Semantics.Plurality.Number
@@ -6,33 +11,25 @@ public import Linglib.Semantics.Presupposition.Strengthening
 /-!
 # The presuppositions of number
 
-A number feature denotes a partial identity function on entities, so it is given by its domain, a
-set of entities, and a bundle of features is defined on the intersection of its features' domains.
-The singular is defined of the atoms and every other number of everything. Under Maximize
-Presupposition a value competes with the singular and the plural, so the strengthened plural is
-defined of the non-atoms.
+This file defines the domain of a number feature, the set of entities it is defined of. The
+singular is defined of the atoms, and every other number of all entities. Strengthened against the
+singular under Maximize Presupposition, the plural is defined of the non-atoms.
 
 ## Main definitions
 
-* `Number.Bundle.dom`: the domain of a bundle of number features.
-* `Number.dom`: the domain of an optional value.
-* `Number.alts`: the values a value competes with.
+* `Number.Bundle.dom b`: the domain of a bundle `b` of number features.
+* `Number.dom n`: the domain of an optional number `n`.
+* `Number.alts n`: the numbers that `n` competes with.
 
 ## Main results
 
-* `Number.Bundle.region_subset_dom`: a bundle's region lies in its domain.
-* `Number.strengthen_singular`, `Number.strengthen_plural`: the singular is strengthened to the
-  atoms and the plural to the non-atoms.
+* `Number.strengthen_plural`: the strengthened plural is defined of the non-atoms.
 
 ## Implementation notes
 
-An absent feature and the numbers beyond the dual denote the whole domain. Sauerland's singular is
-defined of the individuals with no atom as a proper part, which admits masses; the singular here is
-defined of the atoms. Number is read at the positive values of a bundle alone, so the plural,
-`[−atomic, −minimal]`, restricts nothing, where Harbour's region operators read the same bundle as
-excluding atoms. Strengthening recovers those regions for the singular and the plural but not for
-the dual, whose region is `[+minimal]` of `[−atomic]`, a value this reading lacks, so the dual
-restricts nothing. This is Martí's undergeneration argument against inclusive-only plurals.
+The domain of a bundle depends on its positive values only, whereas `Number.Bundle.region` also
+reads the negative ones. The plural `[−atomic, −minimal]` therefore has no restriction before
+strengthening.
 
 ## References
 
@@ -49,19 +46,16 @@ open Presupposition
 
 variable {E : Type*} [PartialOrder E] [OrderBot E] (x : E)
 
-/-- `[+atomic]` is defined of the atoms, the `[+atomic]` region of the whole domain, and
-`[+minimal]`, whose dual region needs `[−atomic]`, and `[+additive]`, of everything. -/
+/-- The domain of a number feature: the atoms for `[+atomic]`, and all entities otherwise. -/
 def Feature.dom : Feature → Set E
   | .atomic => restrictAtomic true Set.univ
   | .minimal | .additive => Set.univ
 
-/-- A bundle is defined where its positive values are. -/
+/-- The domain of a bundle is the intersection of the domains of its positive features. -/
 def Bundle.dom (b : Bundle) : Set E := (b.filter (·.2)).inf (Feature.dom ·.1)
 
 @[simp] theorem Bundle.dom_empty : Bundle.dom (E := E) ∅ = Set.univ := rfl
 
-/-- A bundle's region lies in its domain: `dom` is the inclusive reading of what `Bundle.region`
-reads exclusively. -/
 theorem Bundle.region_subset_dom {E : Type*} [SemilatticeSup E] [OrderBot E] {cut : ℕ → Set E}
     (b : Bundle) {x : E} (h : x ∈ b.region cut Set.univ) : x ∈ Bundle.dom b := by
   refine Set.singleton_subset_iff.1 (Finset.le_inf fun v hv ↦ Set.singleton_subset_iff.2 ?_)
@@ -73,8 +67,7 @@ theorem Bundle.region_subset_dom {E : Type*} [SemilatticeSup E] [OrderBot E] {cu
     · trivial
     · trivial
 
-/-- The singular is defined of the atoms; any other value, and an absent one, restricts
-nothing. -/
+/-- The domain of an optional number: the atoms for the singular, and all entities otherwise. -/
 def dom : Option Number → Set E
   | some .singular => {x | IsAtom x}
   | _ => Set.univ
@@ -87,8 +80,6 @@ def dom : Option Number → Set E
 
 @[simp] theorem dom_plural : dom (E := E) (some .plural) = Set.univ := rfl
 
-/-- Of the features only `[+atomic]` restricts, so a bundle is defined where the singular is if
-it carries `[+atomic]` and everywhere otherwise. -/
 theorem Bundle.dom_eq (b : Bundle) :
     Bundle.dom (E := E) b =
       if (.atomic, true) ∈ b then Number.dom (some .singular) else Set.univ := by
@@ -104,15 +95,14 @@ theorem Bundle.dom_eq (b : Bundle) :
     subst hv
     cases f <;> simp_all [Feature.dom]
 
-/-- Only the singular restricts. -/
 theorem dom_eq_univ_of_ne_singular {n : Option Number} (h : n ≠ some .singular) :
     dom (E := E) n = Set.univ := by
   rcases n with _ | n
   · rfl
   · cases n <;> first | exact absurd rfl h | rfl
 
-/-- The alternatives of a number value under Maximize Presupposition: a value competes with the
-singular and the plural, and an absent value, which carries no number, with nothing. -/
+/-- The numbers that a number competes with under Maximize Presupposition. The absent value has no
+competitors. -/
 def alts : Option Number → Set (Option Number)
   | none => ∅
   | some _ => {some .singular, some .plural}
@@ -124,7 +114,7 @@ theorem dom_singular_ssubset_dom_plural (hy : ¬ IsAtom y) :
   rw [dom_plural]
   exact ⟨Set.subset_univ _, fun h ↦ hy ((mem_dom_singular y).1 (h (Set.mem_univ y)))⟩
 
-/-- The singular's strengthening is the `[+atomic]` region. -/
+/-- The strengthened singular is defined of the atoms. -/
 theorem strengthen_singular :
     strengthen alts dom (some .singular) = restrictAtomic true (Set.univ : Set E) := by
   rw [strengthen_eq_self]
@@ -135,8 +125,7 @@ theorem strengthen_singular :
     · exact hss.ne rfl
     · exact hss.not_subset fun x _ ↦ by rw [dom_plural]; trivial
 
-/-- Strengthened against the singular, the plural's unrestricted domain is the `[−atomic]` region:
-the inclusive reading of the bundle recovers the exclusive one. -/
+/-- If some entity is not an atom, then the strengthened plural is defined of the non-atoms. -/
 theorem strengthen_plural (hy : ¬ IsAtom y) :
     strengthen alts dom (some .plural) = restrictAtomic false (Set.univ : Set E) := by
   rw [strengthen_eq_sdiff (ψ := some .singular) (Set.mem_insert _ _)

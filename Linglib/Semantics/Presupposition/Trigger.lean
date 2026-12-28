@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Mathlib.Init
@@ -5,34 +10,25 @@ public import Mathlib.Init
 /-!
 # Presupposition triggers
 
-A presupposition trigger is an expression whose sentences are true or false only where some
-proposition, its presupposition, holds. This file defines the classifications of triggers that
-lexical entries record. Abusch divides triggers into hard ones, whose presupposition resists
-suspension, and soft ones, whose presupposition a context can suspend. Karttunen divides the
-factive predicates into true factives and semi-factives.
+This file defines two classifications of presupposition triggers. A trigger is hard or soft
+according to whether a context can suspend its presupposition, and a factive predicate is a true
+factive or a semi-factive.
 
 ## Main definitions
 
-* `Presupposition.Hardness`: hard and soft triggers.
-* `Presupposition.Factivity`: true factives and semi-factives.
+* `Hardness`: hard and soft triggers.
+* `Factivity`: true factives and semi-factives.
 
 ## Implementation notes
 
-The entry of a clause-embedding predicate records its factivity class where a source gives one,
-and nothing otherwise: there is no class for a non-factive, so an entry without a class is not
-counted as one. Whether a predicate is a trigger is derived, not recorded. What a predicate does
-with the presuppositions of its complement is not recorded on its entry. It follows from the
-predicate's semantics: a factive, an aspectual or an implicative passes them on unchanged, and an
-attitude verb makes its report presuppose that the holder believes them, as Karttunen and Heim
-argue.
+There is no class for non-factive predicates. A lexical entry carries an `Option Factivity`, and
+`none` means that no class is recorded.
 
 ## References
 
 * [abusch-2002]
 * [abusch-2010]
 * [karttunen-1971b]
-* [karttunen-1974-presupposition]
-* [heim-1992]
 -/
 
 @[expose] public section
