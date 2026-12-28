@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Gender.Assignment
 public import Linglib.Semantics.Reference.Gender
 public import Mathlib.Data.Finset.Option
 
@@ -85,7 +84,7 @@ structure GenderedNoun (G : Type*) extends Noun where
 /-- A noun's gender is natural under `f`, the gender the language assigns each referent gender,
 when it is the one assigned to the gender the noun restricts its referents to. -/
 abbrev GenderedNoun.IsNatural {G : Type*} (f : ReferentGender → G) (n : GenderedNoun G) : Prop :=
-  Gender.IsNatural (Option.map f) (·.referentGender) GenderedNoun.gender n
+  n.referentGender.map f = some n.gender
 
 /-- A noun with the ways a numeral counts it, over the carrier `C` of the language's
 classifiers. -/

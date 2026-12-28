@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Gender.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Linglib.Syntax.Category.Noun.Basic
 public import Linglib.Semantics.Reference.Animacy
 
@@ -31,6 +31,14 @@ inductive Value where
   | neut
   deriving DecidableEq, Repr, Fintype
 
+/-- Male humans are masculine and female humans feminine. -/
+def Value.ofReferentGender : ReferentGender → Value
+  | .male => .masc
+  | .female => .fem
+
+/-- Nouns denoting people of both sexes are masculine, as *liberi* 'children' is. -/
+def Value.mixed : Value := .masc
+
 /-- A Latin noun with its controller gender, the gender it restricts its referents to where it
 does, and their animacy. -/
 structure Noun extends GenderedNoun Value where
@@ -47,8 +55,11 @@ def murus : Noun := ⟨⟨⟨"murus", "wall", none⟩, .masc⟩, .inanimate⟩
 /-- *porta* 'gate'. -/
 def porta : Noun := ⟨⟨⟨"porta", "gate", none⟩, .fem⟩, .inanimate⟩
 
+/-- *liberi* 'children', a plural whose referents may be of both sexes. -/
+def liberi : Noun := ⟨⟨⟨"liberi", "children", none⟩, .masc⟩, .human⟩
+
 /-- The nouns of the file. -/
-def allNouns : List Noun := [pater, mater, murus, porta]
+def allNouns : List Noun := [pater, mater, murus, porta, liberi]
 
 /-- An adjective by its nominative singular forms. -/
 structure Adjective where
@@ -67,6 +78,6 @@ def felix : Adjective := ⟨"happy", fun _ ↦ "felix"⟩
 /-- The adjectives of Corbett's table. -/
 def allAdjectives : List Adjective := [acer, facilis, felix]
 
-theorem faithful_acer : Function.Injective acer.nomSg := by decide
+theorem injective_nomSg_acer : Function.Injective acer.nomSg := by decide
 
 end Latin.Gender

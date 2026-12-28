@@ -6,7 +6,7 @@ public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
-public import Linglib.Syntax.Gender.AgreementClasses
+public import Linglib.Morphology.Inflection.Paradigm.Polarity
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Configuration
 public import Linglib.Syntax.Agreement.Conjuncts
@@ -563,7 +563,7 @@ end Kiowa
 -- Table 5.15, Table 5.16
 theorem teop_inverse :
     Morphology.Polar (fun (c : {c : Teop.NounClass // c ≠ .e}) pl ↦ Teop.headArticle c pl) ∧
-      ¬ Morphology.Polar Teop.headArticle ∧ Gender.Faithful Teop.headArticle :=
+      ¬ Morphology.Polar Teop.headArticle ∧ Function.Injective Teop.headArticle :=
   ⟨by decide, fun h ↦ absurd h.card_le_two (by decide), by decide⟩
 
 namespace Rembarrnga

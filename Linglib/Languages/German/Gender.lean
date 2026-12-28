@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Syntax.Category.Noun.Basic
-public import Linglib.Syntax.Gender.Assignment
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # German gender
@@ -78,8 +79,9 @@ def Suffix.noun (s : Suffix) (form gloss : String) (g : Option ReferentGender :=
   { form, gloss, gender := s.gender, referentGender := g }
 
 theorem Suffix.isNatural_noun_iff (s : Suffix) (form gloss : String) (x : ReferentGender) :
-    (s.noun form gloss x).IsNatural Value.ofReferentGender ↔ Value.ofReferentGender x = s.gender := by
-  simp [noun, _root_.Gender.IsNatural]
+    (s.noun form gloss x).IsNatural Value.ofReferentGender ↔
+      Value.ofReferentGender x = s.gender := by
+  simp [noun]
 
 /-! ### Nouns -/
 

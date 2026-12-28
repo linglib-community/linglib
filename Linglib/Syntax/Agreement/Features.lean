@@ -75,7 +75,7 @@ by morphology, so the file imports the values of each feature and no other theor
 The features hold cross-linguistic values, so that bundles of different languages compare: the
 person, number and case values of the comparative inventories, and for gender and definiteness
 the Universal Dependencies tags. A language-particular system, such as a set of noun classes, is
-not among them; `Syntax/Gender/AgreementClasses.lean` treats those over an arbitrary
+not among them; `Syntax/Gender/Basic.lean` treats those over an arbitrary
 feature type. The bundle of a token's features is the matter of `Morphology/Word/Features.lean`.
 
 ## References
