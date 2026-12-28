@@ -7,7 +7,6 @@ public import Linglib.Core.Data.Setoid.Basic
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Languages.Tagalog.Pronouns
-public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Mathlib.Order.Concept
 public import Linglib.Data.Examples.Readers
 public import Linglib.Syntax.Category.Pronoun.Reference

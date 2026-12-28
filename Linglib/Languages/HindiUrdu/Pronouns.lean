@@ -3,6 +3,7 @@ module
 public import Linglib.Languages.HindiUrdu.Agreement
 public import Linglib.Syntax.Category.Pronoun.Interrogative
 public import Linglib.Syntax.Category.Pronoun.Personal
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Hindi-Urdu pronouns

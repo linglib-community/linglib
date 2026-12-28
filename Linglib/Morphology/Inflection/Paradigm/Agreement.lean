@@ -5,10 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Word.Agree
 public import Linglib.Syntax.Agreement.Features
 public import Linglib.Morphology.Exponence.Select
-public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Inflection.Paradigm.Syncretism
 public import Mathlib.Order.Comparable
 
 /-!
@@ -36,7 +35,6 @@ depend on the order of the entries wherever the cells a bundle extends include a
 
 * `Agreement.Paradigm`: a table of cells and exponents.
 * `Agreement.Paradigm.realize`: the exponent of the most specific cell a bundle extends.
-* `Agreement.Paradigm.words`: the tokens of a paradigm of forms.
 * `Agreement.Paradigm.tabulate`: the paradigm of a function from cells to exponents.
 * `Agreement.Paradigm.entries`: each exponent of a paradigm once, with what its cells share.
 
@@ -79,11 +77,6 @@ instance : DecidableRel (Applies : Features × Exp → Features → Prop) :=
 /-- The exponent realizing a bundle, that of the first of the most specific cells it extends. -/
 def realize (p : Paradigm Exp) (x : Features) : Option Exp :=
   RuleSet.realizeMinimal p (fun e ↦ OrderDual.toDual e.1) x
-
-/-- The tokens of a paradigm of forms: each form with the category `cat` and with the features
-`f` beside the agreement features of its cell. -/
-def words (p : Paradigm String) (cat : UD.UPOS) (f : Word.Features) : List Word :=
-  p.map fun c ↦ { form := c.2, cat, features := f.withAgreement c.1 }
 
 /-- The cells of the paradigm, in the order of its entries. -/
 def cells (p : Paradigm Exp) : List Features := p.map (·.1)

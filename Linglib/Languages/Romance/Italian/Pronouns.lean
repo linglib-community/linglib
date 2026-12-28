@@ -2,6 +2,7 @@ module
 
 public import Linglib.Syntax.Category.Pronoun.Personal
 public import Linglib.Syntax.Category.Pronoun.Reflexive
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Italian pronouns
