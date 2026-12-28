@@ -3,18 +3,16 @@ module
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Semantics.Reference.Context.Participants
 public import Linglib.Semantics.Reference.Gender
-public import Linglib.Semantics.Plurality.Number
+public import Linglib.Syntax.Gender.Bivalent
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Syntax.Person.Deixis
-public import Linglib.Syntax.Gender.Bivalent
 
 /-!
-# The domains of φ-features
+# The presuppositions of person and gender
 
-A φ-feature denotes a partial identity function on entities, so it is given by its domain, a set
-of entities, and a bundle of features is defined on the intersection of its features' domains.
-We define the domains of the person, number and gender features and of their bundles, and
-compute what a value presupposes once it competes with the others under Maximize Presupposition.
+A person or gender feature denotes a partial identity function on entities, so it is given by its
+domain, a set of entities, and a bundle of features is defined on the intersection of its features'
+domains. A value presupposes more once it competes with the others under Maximize Presupposition.
 
 At a context of utterance, [speaker] is defined of the referents including the agent, [addressee]
 of those including the addressee, and [participant] of those including either. A bundle is defined
@@ -27,18 +25,17 @@ coordination of a first person with anything is first person. With all
 three features, the bundle of the exclusive first person and that of the second person are not
 nested, and neither are their domains.
 
-The singular is defined of the atoms and every other number of everything, so the strengthened
-plural is defined of the non-atoms. Given the gender of individuals, [feminine] is defined of the
-referents with no male part and [neuter] of those with no gendered part. The masculine restricts
-nothing, and strengthening leaves it the referents with a male part, the feminine those whose
-gendered parts are all female, and the neuter the rest. A coordination with a masculine conjunct
-is then masculine, and one of a feminine with a neuter conjunct feminine.
+Given the gender of individuals, [feminine] is defined of the referents with no male part and
+[neuter] of those with no gendered part. The masculine restricts nothing, and strengthening leaves
+it the referents with a male part, the feminine those whose gendered parts are all female, and the
+neuter the rest. A coordination with a masculine conjunct is then masculine, and one of a feminine
+with a neuter conjunct feminine.
 
 ## Main definitions
 
 * `Person.Features.dom`: the domain of a bundle of person features at a context.
-* `Person.dom`, `Number.dom`, `Gender.dom`: the domain of an optional value.
-* `Person.alts`, `Number.alts`, `Gender.alts`: the values a value competes with.
+* `Person.dom`, `Gender.dom`: the domain of an optional value.
+* `Person.alts`, `Gender.alts`: the values a value competes with.
 
 ## Main results
 
@@ -52,7 +49,6 @@ is then masculine, and one of a feminine with a neuter conjunct feminine.
 * `Person.dom_subset_or_subset`: the domains of two persons are nested.
 * `Person.Features.not_dom_subset_dom`: the domains of the exclusive first person and of the
   second person, as bundles of all three features, are not nested.
-* `Number.strengthen_plural`: the plural is strengthened to the non-atoms.
 * `Gender.strengthen_masculine`, `Gender.strengthen_feminine`: the masculine is strengthened to
   the referents with a male part, and the feminine to those whose gendered parts are all female.
 * `Gender.sup_mem_strengthen_masculine`, `Gender.sup_mem_strengthen_feminine`: the gender of a
@@ -60,14 +56,14 @@ is then masculine, and one of a feminine with a neuter conjunct feminine.
 
 ## Implementation notes
 
-An absent feature, and a value without a bundle, the impersonal person, the numbers beyond the
-dual and the non-sex-based genders, denote the whole domain; the semantically unmarked values,
-third person, plural and masculine, are the empty bundles, whose unrestricted domain Wang finds
-recruited by honorification. A referent with no gendered part lies in all three gender domains.
-The gender of individuals is an argument and not a class on the entity type, so that it may
-differ from one context to another. Person features presuppose that a referent has a part, and
-gender features that it lacks one, so a gender domain bounds the genders of a referent from above
-and the strengthened masculine holds two sets of genders, the male alone and both.
+An absent feature, and a value without a bundle, the impersonal person and the non-sex-based
+genders, denote the whole domain; the semantically unmarked values, third person and masculine, are
+the empty bundles, whose unrestricted domain Wang finds recruited by honorification. A referent with
+no gendered part lies in all three gender domains. The gender of individuals is an argument and not
+a class on the entity type, so that it may differ from one context to another. Person features
+presuppose that a referent has a part, and gender features that it lacks one, so a gender domain
+bounds the genders of a referent from above and the strengthened masculine holds two sets of
+genders, the male alone and both.
 
 The person entries take the agent and the addressee as parts of the referent where Sauerland has
 them overlap it; the two coincide for an atomic agent and addressee. A person of the standard
@@ -76,21 +72,11 @@ inclusive is the bundle of all three features. A person is strengthened to its r
 where it has one: the first person always has, and the second has exactly when the agent is not
 part of the addressee, since otherwise its domain is that of the first.
 
-Sauerland's singular is defined of the individuals with no atom as a proper part, which admits
-masses; the singular here is defined of the atoms. Number is read at the positive values of a
-bundle alone, so the plural, `[−atomic, −minimal]`, restricts nothing, where Harbour's region
-operators read the same bundle as excluding atoms. Strengthening recovers those regions for the
-singular and the plural but not for the dual, whose region is `[+minimal]` of `[−atomic]`, a
-value this reading lacks, so the dual restricts nothing. This is Martí's undergeneration argument
-against inclusive-only plurals.
-
 ## References
 
 * [sauerland-2003]
 * [sauerland-2008b]
 * [wang-r-2023]
-* [harbour-2014]
-* [marti-2020a]
 * [schlenker-2012]
 -/
 
@@ -312,114 +298,6 @@ theorem sup_mem_strengthen_dom (hx : c.participants x ∈ p.participantSets)
 end Sup
 
 end Person
-
-/-! ### Number -/
-
-namespace Number
-
-open Presupposition
-
-variable {E : Type*} [PartialOrder E] [OrderBot E] (x : E)
-
-/-- `[+atomic]` is defined of the atoms, the `[+atomic]` region of the whole domain, and
-`[+minimal]`, whose dual region needs `[−atomic]`, and `[+additive]`, of everything. -/
-def Feature.dom : Feature → Set E
-  | .atomic => restrictAtomic true Set.univ
-  | .minimal | .additive => Set.univ
-
-/-- A bundle is defined where its positive values are. -/
-def Bundle.dom (b : Bundle) : Set E := (b.filter (·.2)).inf (Feature.dom ·.1)
-
-@[simp] theorem Bundle.dom_empty : Bundle.dom (E := E) ∅ = Set.univ := rfl
-
-/-- A bundle's region lies in its domain: `dom` is the inclusive reading of what `Bundle.region`
-reads exclusively. -/
-theorem Bundle.region_subset_dom {E : Type*} [SemilatticeSup E] [OrderBot E] {cut : ℕ → Set E}
-    (b : Bundle) {x : E} (h : x ∈ b.region cut Set.univ) : x ∈ Bundle.dom b := by
-  refine Set.singleton_subset_iff.1 (Finset.le_inf fun v hv ↦ Set.singleton_subset_iff.2 ?_)
-  obtain ⟨hvb, hv2⟩ := Finset.mem_filter.1 hv
-  obtain ⟨f, _ | _⟩ := v
-  · cases hv2
-  · cases f
-    · exact Bundle.region_subset_restrictAtomic hvb _ h
-    · trivial
-    · trivial
-
-/-- The singular is defined of the atoms; any other value, and an absent one, restricts
-nothing. -/
-def dom : Option Number → Set E
-  | some .singular => {x | IsAtom x}
-  | _ => Set.univ
-
-@[simp] theorem dom_none : dom (E := E) none = Set.univ := rfl
-
-@[simp] theorem mem_dom_singular : x ∈ dom (E := E) (some .singular) ↔ IsAtom x := Iff.rfl
-
-@[simp] theorem dom_dual : dom (E := E) (some .dual) = Set.univ := rfl
-
-@[simp] theorem dom_plural : dom (E := E) (some .plural) = Set.univ := rfl
-
-/-- Of the features only `[+atomic]` restricts, so a bundle is defined where the singular is if
-it carries `[+atomic]` and everywhere otherwise. -/
-theorem Bundle.dom_eq (b : Bundle) :
-    Bundle.dom (E := E) b =
-      if (.atomic, true) ∈ b then Number.dom (some .singular) else Set.univ := by
-  ext x
-  simp only [Bundle.dom, Finset.inf_eq_iInf, Set.iInf_eq_iInter, Set.mem_iInter,
-    Finset.mem_filter, and_imp, Prod.forall]
-  split_ifs with h
-  · refine ⟨fun H ↦ ?_, fun hx f v _ hv ↦ ?_⟩
-    · simpa [Feature.dom] using H .atomic true h rfl
-    · subst hv
-      cases f <;> simp_all [Feature.dom]
-  · refine iff_of_true (fun f v hf hv ↦ ?_) trivial
-    subst hv
-    cases f <;> simp_all [Feature.dom]
-
-/-- Only the singular restricts. -/
-theorem dom_eq_univ_of_ne_singular {n : Option Number} (h : n ≠ some .singular) :
-    dom (E := E) n = Set.univ := by
-  rcases n with _ | n
-  · rfl
-  · cases n <;> first | exact absurd rfl h | rfl
-
-/-- The alternatives of a number value under Maximize Presupposition: a value competes with the
-singular and the plural, and an absent value, which carries no number, with nothing. -/
-def alts : Option Number → Set (Option Number)
-  | none => ∅
-  | some _ => {some .singular, some .plural}
-
-variable {y : E}
-
-theorem dom_singular_ssubset_dom_plural (hy : ¬ IsAtom y) :
-    dom (E := E) (some .singular) ⊂ dom (some .plural) := by
-  rw [dom_plural]
-  exact ⟨Set.subset_univ _, fun h ↦ hy ((mem_dom_singular y).1 (h (Set.mem_univ y)))⟩
-
-/-- The singular's strengthening is the `[+atomic]` region. -/
-theorem strengthen_singular :
-    strengthen alts dom (some .singular) = restrictAtomic true (Set.univ : Set E) := by
-  rw [strengthen_eq_self]
-  · ext x
-    simp
-  · rintro ψ hψ hss
-    rcases hψ with rfl | rfl
-    · exact hss.ne rfl
-    · exact hss.not_subset fun x _ ↦ by rw [dom_plural]; trivial
-
-/-- Strengthened against the singular, the plural's unrestricted domain is the `[−atomic]` region:
-the inclusive reading of the bundle recovers the exclusive one. -/
-theorem strengthen_plural (hy : ¬ IsAtom y) :
-    strengthen alts dom (some .plural) = restrictAtomic false (Set.univ : Set E) := by
-  rw [strengthen_eq_sdiff (ψ := some .singular) (Set.mem_insert _ _)
-    (dom_singular_ssubset_dom_plural hy)]
-  · ext x
-    simp [mem_dom_singular]
-  · rintro χ (rfl | rfl) hss
-    · exact le_rfl
-    · exact absurd rfl hss.ne
-
-end Number
 
 /-! ### Gender -/
 

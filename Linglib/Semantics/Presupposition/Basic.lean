@@ -32,18 +32,15 @@ use `TwoDim`.
 
 ## Main definitions
 
-* `Presupposition.StrawsonEntails`: von Fintel's entailment, with the conclusion's presupposition
-  as a premise.
 * `Presupposition.presupOfReferent`: the definite-description combinator.
 * `Presupposition.factive`: the sentence of a factive predicate over any attitude.
 
 ## Main results
 
-* `Presupposition.strawsonEntails_iff`: Strawson entailment holds exactly when the conclusion is
-  not false wherever the premise is true.
-* `Presupposition.strawsonEntails_iff_disjoint`: Strawson entailment is the disjointness of the
-  premise's truth and the conclusion's falsity.
-* `Presupposition.strawsonEntails_not_trans`: Strawson entailment is not transitive.
+* `Presupposition.presupOfReferent_not`: negating the scope of a definite negates the sentence and
+  leaves its presupposition.
+* `Presupposition.posExt_factive`: a factive sentence is true where the predicate that asserts its
+  complement holds.
 
 ## References
 
@@ -52,7 +49,6 @@ use `TwoDim`.
 * [karttunen-1973]
 * [peters-1979]
 * [bochvar-1938]
-* [von-fintel-1999]
 * [kiparsky-kiparsky-1970]
 -/
 
@@ -63,34 +59,6 @@ namespace Presupposition
 open Classical Trivalent
 
 variable {W : Type*}
-
-/-! ### Strawson entailment -/
-
-/-- Strawson entailment ([von-fintel-1999]) requires `q` to be true wherever `p` is true and `q`
-is defined, the conclusion's presupposition being a premise added to the entailment rather than
-something the entailment delivers. -/
-def StrawsonEntails (p q : W → Trivalent) : Prop :=
-  ∀ w, p w = .true → q w ≠ .undefined → q w = .true
-
-theorem strawsonEntails_iff {p q : W → Trivalent} :
-    StrawsonEntails p q ↔ ∀ w, p w = .true → q w ≠ .false :=
-  forall_congr' fun w ↦ imp_congr_right fun _ ↦ by cases q w <;> simp
-
-/-- Strawson entailment is the disjointness of the premise's truth and the conclusion's falsity. -/
-theorem strawsonEntails_iff_disjoint {p q : W → Trivalent} :
-    StrawsonEntails p q ↔ Disjoint (Trivalent.posExt p) (Trivalent.negExt q) :=
-  strawsonEntails_iff.trans
-    ⟨fun h ↦ Set.disjoint_left.2 fun w hp ↦ h w hp, fun h _ hp ↦ Set.disjoint_left.1 h hp⟩
-
-/-- Strawson entailment is not transitive, since an undefined middle term discharges both premises
-vacuously, so it supports no `Preorder`. -/
-theorem strawsonEntails_not_trans :
-    ¬ ∀ p q r : Unit → Trivalent,
-      StrawsonEntails p q → StrawsonEntails q r → StrawsonEntails p r := by
-  intro h
-  have := h (fun _ ↦ .true) (fun _ ↦ .undefined) (fun _ ↦ .false) (fun _ _ h ↦ absurd rfl h)
-    (fun _ h ↦ by simp at h) () rfl (by simp)
-  simp at this
 
 /-! ### Definite descriptions -/
 

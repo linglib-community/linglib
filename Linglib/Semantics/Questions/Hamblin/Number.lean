@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Lattice.Order
 public import Mathlib.Order.Atoms
-public import Linglib.Semantics.Presupposition.PhiFeatures
+public import Linglib.Semantics.Plurality.Presupposition
 public import Linglib.Semantics.Questions.Hamblin.Closure
 
 /-!

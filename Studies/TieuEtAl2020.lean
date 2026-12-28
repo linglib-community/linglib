@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Pragmatics.Addressing
 public import Linglib.Semantics.Plurality.Multiplicity
-public import Linglib.Semantics.Presupposition.PhiFeatures
+public import Linglib.Semantics.Plurality.Presupposition
 public import Linglib.Languages.English.Nouns
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Data.Examples.TieuEtAl2020

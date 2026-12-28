@@ -32,6 +32,8 @@ the operator is defined there.
 
 ## Main definitions
 
+* `Presupposition.StrawsonEntails`: von Fintel's entailment, with the conclusion's presupposition
+  as a premise.
 * `Presupposition.Strawson`: an operator has a property in the Strawson sense.
 * `Presupposition.StrawsonAntitone`, `Presupposition.StrawsonMonotone`: Strawson downward and
   upward entailing operators.
@@ -40,6 +42,9 @@ the operator is defined there.
 
 ## Main results
 
+* `Presupposition.strawsonEntails_iff_disjoint`: Strawson entailment is the disjointness of the
+  premise's truth and the conclusion's falsity.
+* `Presupposition.strawsonEntails_not_trans`: Strawson entailment is not transitive.
 * `Presupposition.strawson_iff_exists_kLE`: an operator has a property in the Strawson sense
   exactly when it has a completion with the property at each world.
 * `Presupposition.strawson_ofProp_iff`: without presuppositions a Strawson property is the
@@ -93,6 +98,34 @@ namespace Presupposition
 open Trivalent Bilattice Negation
 
 variable {α β W : Type*}
+
+/-! ### Strawson entailment -/
+
+/-- Strawson entailment ([von-fintel-1999]) requires `q` to be true wherever `p` is true and `q`
+is defined, the conclusion's presupposition being a premise added to the entailment rather than
+something the entailment delivers. -/
+def StrawsonEntails (p q : W → Trivalent) : Prop :=
+  ∀ w, p w = .true → q w ≠ .undefined → q w = .true
+
+theorem strawsonEntails_iff {p q : W → Trivalent} :
+    StrawsonEntails p q ↔ ∀ w, p w = .true → q w ≠ .false :=
+  forall_congr' fun w ↦ imp_congr_right fun _ ↦ by cases q w <;> simp
+
+/-- Strawson entailment is the disjointness of the premise's truth and the conclusion's falsity. -/
+theorem strawsonEntails_iff_disjoint {p q : W → Trivalent} :
+    StrawsonEntails p q ↔ Disjoint (Trivalent.posExt p) (Trivalent.negExt q) :=
+  strawsonEntails_iff.trans
+    ⟨fun h ↦ Set.disjoint_left.2 fun w hp ↦ h w hp, fun h _ hp ↦ Set.disjoint_left.1 h hp⟩
+
+/-- Strawson entailment is not transitive, since an undefined middle term discharges both premises
+vacuously, so it supports no `Preorder`. -/
+theorem strawsonEntails_not_trans :
+    ¬ ∀ p q r : Unit → Trivalent,
+      StrawsonEntails p q → StrawsonEntails q r → StrawsonEntails p r := by
+  intro h
+  have := h (fun _ ↦ .true) (fun _ ↦ .undefined) (fun _ ↦ .false) (fun _ _ h ↦ absurd rfl h)
+    (fun _ h ↦ by simp at h) () rfl (by simp)
+  simp at this
 
 /-! ### Strawson properties -/
 
