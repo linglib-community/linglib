@@ -8,6 +8,7 @@ module
 public import Linglib.Data.Examples.Jardine2019
 public import Linglib.Phonology.Subregular.Stringset.StrictlyPiecewise
 public import Linglib.Phonology.Subregular.Stringset.TierStrictlyLocal
+public import Linglib.Phonology.Tone.Plateauing
 public import Studies.Jardine2017
 
 /-!
@@ -22,6 +23,8 @@ Kagoshima Japanese, Chuave and Kameyama Japanese, and unbounded tonal plateauing
 The class of languages such grammars describe is compared with the classes defined on strings. One
 low tone stands for any number of low-toned moras, so that the plateauing set, which is neither
 strictly local nor tier-based strictly local at any width, has a grammar of graphs on three nodes.
+On strings that set is strictly 3-piecewise: it holds the strings of level tones with no low tone
+between two high ones, which are those that plateauing leaves as they are.
 If the concatenation did not merge, no grammar would describe it. In the other direction, a
 contour contains its level tones, so that HL cannot be excluded without HF, and a melody that
 alternates merges nothing, so that no grammar relates its two ends. The strictly local, the
@@ -37,8 +40,8 @@ strictly piecewise and the star-free languages therefore each have a member outs
 
 * Every language of the class is star-free, which the paper proves by a first-order translation
   of the representations.
-* The grammars are checked on the strings the paper lists, and not proved to describe their sets
-  at every length.
+* The grammars other than the one for plateauing are checked on the strings the paper lists, and
+  not proved to describe their sets at every length.
 
 ## References
 
@@ -132,17 +135,11 @@ theorem mem_stringset_iff_acceptable (x : Word) :
 private def upperWord (w : List (Option Symbol)) : List (Option TRN) :=
   (WithMerge.realize .upper gT w).word .upper
 
-private theorem upperWord_append (v w : List (Option Symbol)) :
-    upperWord (v ++ w) = OCP.mergeAppend (upperWord v) (upperWord w) := by
-  simp [upperWord, WithMerge.realize]
-
-private theorem upperWord_replicate (m : ℕ) :
-    upperWord (List.replicate (m + 1) (some Symbol.low)) = [some TRN.L] := by
-  induction m with
-  | zero => decide
-  | succ m ih =>
-    rw [List.replicate_succ', upperWord_append, ih]
-    decide
+private theorem upperWord_eq (w : List (Option Symbol)) :
+    upperWord w = (w.flatMap fun s ↦ (gT s).word .upper).destutter (· ≠ ·) := by
+  rw [upperWord, WithMerge.realize, WithMerge.prod_map_toMerge isCleanAt_gT,
+    WithMerge.ofMerge_toMerge, word_collapse_self, word_prod, List.map_map, ← List.flatMap_def]
+  rfl
 
 private theorem eq_of_link_prod {w : List (Option Symbol)} (hw : some .falling ∉ w) {p q : ℕ}
     (h : (w.map gT).prod.Link .upper .lower p q) : p = q := by
@@ -212,42 +209,135 @@ private theorem isContained_plateau_iff {w : List (Option Symbol)} :
     · intro x y h
       exact Fin.ext (Nat.add_left_cancel (Prod.ext_iff.1 h).2)
 
-private theorem mem_plateauing_iff {w : List Symbol} (hw : .falling ∉ w) :
-    w ∈ stringset .plateauing ↔ ¬ ∃ a : ℕ, (upperWord (boundary 2 w))[a]? = some (some TRN.H) ∧
-      (upperWord (boundary 2 w))[a + 1]? = some (some TRN.L) ∧
-        (upperWord (boundary 2 w))[a + 2]? = some (some TRN.H) := by
-  have := not_isContained_contour (w := boundary 2 w) (by simpa [boundary] using hw)
-  simp [mem_forbiddenSubgraph, grammar, isContained_plateau_iff, this]
+/-- In an alternating word, an `x` before a `y` before an `x` with no third letter between two
+`x`s puts the three next to each other somewhere. -/
+private theorem exists_consecutive_of_sublist {α : Type*} {l : List α} {x y : α}
+    (hl : l.IsChain (· ≠ ·)) (hz : ∀ z, [x, z, x].Sublist l → z = x ∨ z = y)
+    (h : [x, y, x].Sublist l) : ∃ a : ℕ, l[a]? = some x ∧ l[a + 1]? = some y ∧
+      l[a + 2]? = some x := by
+  obtain ⟨f, hf⟩ := List.sublist_iff_exists_orderEmbedding_getElem?_eq.1 h
+  have h₀ : l[f 0]? = some x := (hf 0).symm
+  have h₁ : l[f 1]? = some y := (hf 1).symm
+  have h₂ : l[f 2]? = some x := (hf 2).symm
+  have h01 : f 0 < f 1 := f.strictMono zero_lt_one
+  have h12 : f 1 < f 2 := f.strictMono one_lt_two
+  have hlen := (List.getElem?_eq_some_iff.1 h₂).1
+  have between (i : ℕ) (hi : f 0 ≤ i) (hi' : i ≤ f 2) (hy : l[i]? ≠ some y) : l[i]? = some x := by
+    rcases hi.eq_or_lt with rfl | hi
+    · exact h₀
+    rcases hi'.eq_or_lt with rfl | hi'
+    · exact h₂
+    have hil := hi'.trans hlen
+    have hs := ((List.singleton_sublist.2 (List.mem_take_iff_getElem?.2 ⟨f 0, hi, h₀⟩)).append
+      ((List.singleton_sublist.2 (List.mem_drop_iff_getElem?.2 ⟨f 2, hi', h₂⟩)).cons_cons l[i]))
+    rw [← List.drop_eq_getElem_cons hil, List.take_append_drop] at hs
+    rw [List.getElem?_eq_getElem hil] at hy ⊢
+    rcases hz _ hs with e | e
+    · rw [e]
+    · exact absurd (congrArg some e) hy
+  have step (i : ℕ) (hi : i + 1 < l.length) : l[i]? ≠ l[i + 1]? := by
+    rw [List.getElem?_eq_getElem hi, List.getElem?_eq_getElem (by omega)]
+    exact fun e ↦ List.isChain_iff_getElem.1 hl i hi (Option.some.inj e)
+  obtain ⟨a, ha⟩ : ∃ a, f 1 = a + 1 := ⟨f 1 - 1, by omega⟩
+  rw [ha] at h₁
+  refine ⟨a, between a (by omega) (by omega) ?_, h₁, between (a + 2) (by omega) (by omega) ?_⟩
+  · exact h₁ ▸ step a (by omega)
+  · exact h₁ ▸ (step (a + 1) (by omega)).symm
+
+private theorem isContained_plateau_boundary_iff {w : List Symbol} (hw : .falling ∉ w) :
+    (language Label).IsContained (Fin plateau.factor.n)
+      (WithMerge.realize .upper gT (boundary 2 w)).Model ↔ [.high, .low, .high].Sublist w := by
+  let t : Symbol → Option TRN := fun s ↦ if s = .high then some TRN.H else some TRN.L
+  have hword : ((boundary 2 w).flatMap fun s ↦ (gT s).word .upper) =
+      none :: (w.map t ++ [none]) := by
+    have : (w.map some).flatMap (fun s ↦ (gT s).word .upper) = w.map t := by
+      induction w with
+      | nil => rfl
+      | cons s w ih =>
+        rw [List.mem_cons, not_or] at hw
+        rw [List.map_cons, List.flatMap_cons, ih hw.2]
+        cases s
+        exacts [rfl, rfl, absurd rfl hw.1]
+    simp only [boundary, List.flatMap_append, this]
+    rfl
+  have hsub {x y : TRN} {z : Option TRN} :
+      [some x, z, some y].Sublist (none :: (w.map t ++ [none])) ↔ [some x, z, some y].Sublist (w.map t) := by
+    refine ⟨fun h ↦ ?_, fun h ↦ (h.trans (List.sublist_append_left _ _)).cons _⟩
+    have h := (List.sublist_cons_iff.1 h).resolve_right (by simp)
+    rw [← List.reverse_sublist] at h ⊢
+    simpa [List.sublist_cons_iff] using h
+  have hmap : [some TRN.H, some TRN.L, some TRN.H].Sublist (w.map t) ↔
+      [.high, .low, .high].Sublist w := by
+    refine ⟨fun h ↦ ?_, fun h ↦ h.map t⟩
+    obtain ⟨l, hl, e⟩ := List.sublist_map_iff.1 h
+    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, l = [a, b, c] :=
+      List.length_eq_three.1 (by simpa using (congrArg List.length e).symm)
+    have ha : a ≠ .falling := fun e ↦ hw (hl.subset (by simp [e]))
+    have hb : b ≠ .falling := fun e ↦ hw (hl.subset (by simp [e]))
+    have hc : c ≠ .falling := fun e ↦ hw (hl.subset (by simp [e]))
+    clear * - hl e ha hb hc
+    have hHL : TRN.H ≠ TRN.L := by decide
+    cases a <;> cases b <;> cases c <;> simp_all [t, hHL.symm]
+  rw [isContained_plateau_iff, upperWord_eq, hword, ← hmap, ← hsub]
+  refine ⟨fun ⟨a, h₀, h₁, h₂⟩ ↦ ?_, fun h ↦ exists_consecutive_of_sublist
+    (List.isChain_destutter _ _) (fun z hz ↦ ?_)
+    ((OCP.IsClean.sublist_destutter_iff (by decide)).2 h)⟩
+  · refine List.Sublist.trans ?_ (List.destutter_sublist (· ≠ ·) _)
+    convert (List.take_sublist 3 _).trans (List.drop_sublist a _) using 1
+    refine List.ext_getElem? fun i ↦ ?_
+    rcases i with _ | _ | _ | i <;> simp [List.getElem?_drop, *]
+  · have hz := (hsub.1 (hz.trans (List.destutter_sublist _ _))).subset
+      (show z ∈ [some TRN.H, z, some TRN.H] by simp)
+    obtain ⟨s, -, rfl⟩ := List.mem_map.1 hz
+    cases s <;> simp [t]
+
+/-- The plateauing grammar describes the strings without a falling tone in which no low tone
+stands between two high ones, at every length. -/
+theorem mem_stringset_plateauing_iff {w : List Symbol} :
+    w ∈ stringset .plateauing ↔ .falling ∉ w ∧ ¬ [.high, .low, .high].Sublist w := by
+  by_cases hw : .falling ∈ w
+  · refine iff_of_false (fun h ↦ ?_) fun h ↦ h.1 hw
+    obtain ⟨u, v, rfl⟩ := List.append_of_mem hw
+    refine h contour (by simp [grammar]) ?_
+    have h₁ : (language Label).IsContained (Fin contour.factor.n)
+        (WithMerge.realize .upper gT [some .falling]).Model := by decide +kernel
+    have h₂ := h₁.trans (WithMerge.isContained_realize_append_right (m := .upper) (g := gT)
+      [some .falling] (v.map some ++ [none]))
+    have h₃ := h₂.trans (WithMerge.isContained_realize_append_left (m := .upper) (g := gT)
+      (none :: u.map some) _)
+    have e : boundary 2 (u ++ .falling :: v) =
+        (none :: u.map some) ++ ([some .falling] ++ (v.map some ++ [none])) := by simp [boundary]
+    exact e ▸ h₃
+  · have := not_isContained_contour (w := boundary 2 w) (by simpa [boundary] using hw)
+    simp [mem_forbiddenSubgraph, grammar, isContained_plateau_boundary_iff hw, this, hw]
+
+/-- The plateauing grammar describes the outputs of plateauing on strings of level tones. -/
+theorem mem_stringset_plateauing_iff_plateau_eq_self {w : List Symbol} :
+    w ∈ stringset .plateauing ↔ .falling ∉ w ∧ Tone.plateau .high w = w := by
+  rw [mem_stringset_plateauing_iff, plateau_eq_self_iff_forall_not_sublist]
+  refine and_congr_right fun hw ↦ ⟨fun h b hb hs ↦ ?_, fun h ↦ h _ (by decide)⟩
+  cases b
+  exacts [hb rfl, h hs, hw (hs.subset (by simp))]
+
+/-- The plateauing set is strictly 3-piecewise. -/
+theorem isStrictlyPiecewise_plateauing : (stringset .plateauing).IsStrictlyPiecewise 3 := by
+  refine isStrictlyPiecewise_iff_exists_iInf.2
+    ⟨{[.falling], [.high, .low, .high]}, by simp, Language.ext fun w ↦ ?_⟩
+  simp only [mem_iInf, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
+  exact mem_stringset_plateauing_iff.trans
+    (and_congr_left' (not_congr List.singleton_sublist.symm))
 
 /-! ### Plateauing and the local classes (Theorem 3) -/
 
 theorem not_isStrictlyLocal_plateauing (k : ℕ) : ¬ (stringset .plateauing).IsStrictlyLocal k := by
   intro h
-  have hu (m : ℕ) (u v : List Symbol) :
-      upperWord (boundary 2 (u ++ .low :: .replicate m .low ++ v)) =
-      OCP.mergeAppend (OCP.mergeAppend (upperWord (none :: u.map some)) [some TRN.L])
-        (upperWord (v.map some ++ [none])) := by
-    rw [← upperWord_replicate m, ← upperWord_append, ← upperWord_append]
-    simp [boundary, List.replicate_succ]
-  have hf (m : ℕ) {u v : List Symbol} (hu : .falling ∉ u) (hv : .falling ∉ v) :
-      .falling ∉ u ++ .low :: .replicate m .low ++ v := by
-    simp [hu, hv, List.mem_replicate]
-  have key := h.suffixSubstitutionClosed [.high, .low] [] [.low] [.high]
-    (.replicate (k - 1) .low) (by simp)
-    ((mem_plateauing_iff (hf _ (u := [.high]) (v := []) (by decide) (by decide))).2 ?_)
-    ((mem_plateauing_iff (hf _ (u := []) (v := [.high]) (by decide) (by decide))).2 ?_)
-  · refine (mem_plateauing_iff (hf _ (u := [.high]) (v := [.high]) (by decide) (by decide))).1 key
-      ⟨1, ?_⟩
-    rw [hu]
-    decide
-  all_goals
-    rw [hu]
-    rintro ⟨a, h₀, h₁, h₂⟩
-    have ha : a + 2 < 4 := (List.getElem?_eq_some_iff.1 h₂).1
-    obtain rfl | rfl : a = 0 ∨ a = 1 := by omega
-    all_goals
-      revert h₀ h₁ h₂
-      decide
+  have hmem {w : List Symbol} (hw : .falling ∉ w) (hc : w.count .high ≤ 1) :
+      w ∈ stringset .plateauing := mem_stringset_plateauing_iff.2 ⟨hw, fun hs ↦ by
+    have : 2 ≤ w.count .high := by simpa using hs.count_le Symbol.high
+    omega⟩
+  refine (mem_stringset_plateauing_iff.1 (h.suffixSubstitutionClosed [.high, .low] [] [.low]
+    [.high] (.replicate (k - 1) .low) (by simp) (hmem ?_ ?_) (hmem ?_ ?_))).2 ?_
+  all_goals simp [List.mem_replicate, List.count_replicate]
 
 /-- The set of strings with at most one plateau of high tones is tier-based strictly local at no
 width. -/

@@ -14,13 +14,11 @@ public import Linglib.Phonology.Tone.Plateauing
 
 Unbounded tonal plateauing makes every toneless unit between two high tones high, so a target
 depends on material unboundedly far away on both sides, and Heinz and Lai conjectured that such
-maps are not weakly deterministic. Lamont, O'Hara and Smith show that [plateauing
-is](##utp_isWeaklyDeterministic): a left-to-right pass that preserves length and alphabet leaves
-HLH as a code for an H with another H to its left, and a right-to-left pass decodes it. Their two
-variants, [first-last plateauing](##firstLast_isUnboundedCircumambient) and [double-edged
-spread](##doubleEdged_isUnboundedCircumambient), depend on both sides in the same way, and under
-the same definition [the first](##firstLast_isWeaklyDeterministic) and [the
-second](##doubleEdged_isWeaklyDeterministic) are weakly deterministic too.
+maps are not weakly deterministic. Plateauing is: a left-to-right pass that preserves length and
+alphabet leaves HLH as a code for an H with another H to its left, and a right-to-left pass
+decodes it. First-last plateauing spreads only between Hs at the two ends of the word, and
+double-edged spread takes the outermost Hs to the edges. Both depend on two sides in the same way,
+so neither is subsequential, and under the same definition both are weakly deterministic.
 
 ## Implementation notes
 
@@ -341,25 +339,25 @@ private theorem blocks_eq_append {js : List ℕ} (h : js ≠ []) : ∃ m, blocks
     · obtain ⟨m, hm⟩ := ih (cons_ne_nil _ _)
       exact ⟨replicate j .O ++ .H :: m, by rw [blocks, hm]; simp⟩
 
-private theorem utp_map_blocks (a : ℕ) (js : List ℕ) (t : ℕ) :
-    utp .H (replicate a .O ++ .H :: (blocks js ++ replicate t .O))
+private theorem plateau_blocks (a : ℕ) (js : List ℕ) (t : ℕ) :
+    plateau AssociationState.H (replicate a .O ++ .H :: (blocks js ++ replicate t .O))
       = replicate a .O ++ .H :: (replicate (blocks js).length .H ++ replicate t .O) := by
   rcases eq_or_ne js [] with rfl | h
-  · simpa [blocks] using utp_single a t
+  · simpa [blocks] using plateau_single a t
   · obtain ⟨m, hm⟩ := blocks_eq_append h
-    rw [hm, append_assoc, singleton_append, utp_plateau]
+    rw [hm, append_assoc, singleton_append, plateau_replicate_append_cons_append]
     simp [replicate_succ]
 
 -- B after A computes unbounded tonal plateauing (Figure 1).
-theorem utp_map_eq_resolve_mark (w : List AssociationState) :
-    utp .H w = resolveRight.runRight (markLeft.run w) := by
+theorem plateau_eq_resolve_mark (w : List AssociationState) :
+    plateau AssociationState.H w = resolveRight.runRight (markLeft.run w) := by
   rcases decomposition w with ⟨a, rfl⟩ | ⟨a, js, t, rfl⟩
-  · simp only [utp_replicate_O, SubsequentialTransducer.runRight, SubsequentialTransducer.run,
+  · simp only [plateau_replicate_O, SubsequentialTransducer.runRight, SubsequentialTransducer.run,
       SubsequentialTransducer.runFrom, markLeft_start, (markLeft_replicate .q0 (.inl rfl) a).1,
       (markLeft_replicate .q0 (.inl rfl) a).2, markLeft_finalOutput, markFinal, append_nil,
       reverse_replicate, resolveRight_start, (resolveRight_replicate a).1.1,
       (resolveRight_replicate a).1.2, resolveRight_finalOutput, resolveFinal]
-  · rw [resolve_mark, utp_map_blocks]
+  · rw [resolve_mark, plateau_blocks]
 
 theorem length_markLeft_run (w : List AssociationState) : (markLeft.run w).length = w.length := by
   rcases decomposition w with ⟨a, rfl⟩ | ⟨a, js, t, rfl⟩
@@ -368,10 +366,10 @@ theorem length_markLeft_run (w : List AssociationState) : (markLeft.run w).lengt
   · rw [markLeft_run]; simp [length_codes]
 
 /-- Unbounded tonal plateauing is weakly deterministic in Heinz and Lai's sense. -/
-theorem utp_isWeaklyDeterministic : IsWeaklyDeterministic (utp AssociationState.H) :=
+theorem isWeaklyDeterministic_plateau : IsWeaklyDeterministic (plateau AssociationState.H) :=
   ⟨markLeft.run, resolveRight.runRight, markLeft.isLeftSubsequential,
     fun w ↦ (length_markLeft_run w).le, resolveRight.isRightSubsequential,
-    funext fun w ↦ (utp_map_eq_resolve_mark w).symm⟩
+    funext fun w ↦ (plateau_eq_resolve_mark w).symm⟩
 
 /-! ### First-last plateauing -/
 
@@ -410,7 +408,7 @@ theorem firstLast_eq (w : List AssociationState) :
 
 /-- First-last plateauing is unbounded circumambient: a unit between two edge Hs surfaces H, and
 making either edge toneless, however far away it is, leaves the unit toneless. -/
-theorem firstLast_isUnboundedCircumambient : IsUnboundedCircumambient firstLast :=
+theorem isUnboundedCircumambient_firstLast : IsUnboundedCircumambient firstLast :=
   .of_flanks (fill := .O) (xOn := .H) (yOn := .H) (xOff := .O) (yOff := .O)
     (n := fun d ↦ 2 * d + 2) (t := fun d ↦ d + 1) (fun d ↦ by omega) (fun d ↦ by omega)
     (fun d ↦ by
@@ -423,6 +421,10 @@ theorem firstLast_isUnboundedCircumambient : IsUnboundedCircumambient firstLast 
     (fun d ↦ by
       rw [firstLast_eq, ite_eq_right (by simp)]
       exact getElem?_flankWord_mid (by omega) (by omega))
+
+/-- First-last plateauing is subsequential in neither direction. -/
+theorem not_isSubsequential_firstLast (d : Edge) : ¬ IsSubsequential d firstLast :=
+  isUnboundedCircumambient_firstLast.not_isSubsequential (fun _ ↦ by simp [firstLast]) d
 
 /-- Reading right to left after the first unit has been moved to the end, the second pass starts
 before the moved unit, is `low` after a moved L, `high` after a moved H, `faithful` after a moved
@@ -497,7 +499,7 @@ theorem firstLast_eq_plateau_rotate (w : List AssociationState) :
 
 /-- First-last plateauing is weakly deterministic in Heinz and Lai's sense: a left-to-right pass
 moves the first unit to the end of the word, where the right-to-left pass reads it first. -/
-theorem firstLast_isWeaklyDeterministic : IsWeaklyDeterministic firstLast :=
+theorem isWeaklyDeterministic_firstLast : IsWeaklyDeterministic firstLast :=
   (funext firstLast_eq_plateau_rotate :
       firstLast = plateauRight.runRight ∘ fun w ↦ w.rotate 1) ▸
     plateauRight.isRightSubsequential.isWeaklyDeterministic_comp_rotate
@@ -530,7 +532,7 @@ theorem getElem?_doubleEdged (w : List AssociationState) (i : ℕ) :
 /-- Double-edged spread is unbounded circumambient: a toneless unit before the only H of a word
 surfaces H, and an H added far to its left, or the H far to its right removed, leaves it
 toneless. -/
-theorem doubleEdged_isUnboundedCircumambient : IsUnboundedCircumambient doubleEdged :=
+theorem isUnboundedCircumambient_doubleEdged : IsUnboundedCircumambient doubleEdged :=
   .of_flanks (fill := .O) (xOn := .O) (yOn := .H) (xOff := .H) (yOff := .O)
     (n := fun d ↦ 2 * d + 2) (t := fun d ↦ d + 1) (fun d ↦ by omega) (fun d ↦ by omega)
     (fun d ↦ by
@@ -553,6 +555,10 @@ theorem doubleEdged_isUnboundedCircumambient : IsUnboundedCircumambient doubleEd
       · rw [getElem?_flankWord_mid (by omega) (by omega)] at h
         exact absurd h (by decide)
       · simp [flankWord] at h)
+
+/-- Double-edged spread is subsequential in neither direction. -/
+theorem not_isSubsequential_doubleEdged (d : Edge) : ¬ IsSubsequential d doubleEdged :=
+  isUnboundedCircumambient_doubleEdged.not_isSubsequential (fun _ ↦ by simp [doubleEdged]) d
 
 /-- The left-to-right pass that writes H until it has read an H and copies afterwards: the first
 H of a word spreads to its left edge, and a word without an H becomes all H. -/
@@ -750,7 +756,7 @@ theorem doubleEdged_eq_close_spread (w : List AssociationState) :
 /-- Double-edged spread is weakly deterministic in Heinz and Lai's sense: a left-to-right pass
 spreads the first H and ends the word with a record of whether it had one, and the right-to-left
 pass spreads the last H. -/
-theorem doubleEdged_isWeaklyDeterministic : IsWeaklyDeterministic doubleEdged :=
+theorem isWeaklyDeterministic_doubleEdged : IsWeaklyDeterministic doubleEdged :=
   ⟨spreadEdge.run, closeRight.runRight, spreadEdge.isLeftSubsequential,
     fun w ↦ (length_spreadEdge_run w).le, closeRight.isRightSubsequential,
     funext fun w ↦ (doubleEdged_eq_close_spread w).symm⟩
