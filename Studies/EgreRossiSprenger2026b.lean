@@ -464,7 +464,7 @@ theorem prob_eq_one_of_accepts [IsProbabilityMeasure μ] (hμ : μ s = 1) (h : A
 theorem prob_eq_zero_of_forall_eq_false [IsProbabilityMeasure μ] (hμ : μ s = 1)
     (h : ∀ w ∈ s, φ s w = .false) : prob μ (φ s) = 0 := by
   have hp : posExt (φ s) ⊆ sᶜ := fun w hw hs ↦ by rw [mem_posExt, h w hs] at hw; cases hw
-  have hd : s ⊆ (gapExt (φ s))ᶜ := fun w hw hg ↦ by rw [mem_gapExt, h w hw] at hg; cases hg
+  have hd : s ⊆ dom (φ s) := fun w hw ↦ by simp [h w hw]
   refine prob_eq_zero (measure_mono_null hp (measure_compl_eq_zero hμ)) fun h0 ↦ ?_
   have hs := measure_mono_null hd h0
   rw [hμ] at hs; exact one_ne_zero hs
@@ -475,7 +475,7 @@ theorem accepts_iff_forall_prob_eq_one :
   refine ⟨fun h μ _ hμ ↦ prob_eq_one_of_accepts hμ h, fun h w hw hF ↦ ?_⟩
   have h1 := h (Measure.dirac w) inferInstance (Measure.dirac_apply_of_mem hw)
   have hP : w ∉ posExt (φ s) := fun hp ↦ by rw [mem_posExt, hF] at hp; cases hp
-  have hD : w ∈ (gapExt (φ s))ᶜ := fun hg ↦ by rw [mem_gapExt, hF] at hg; cases hg
+  have hD : w ∈ dom (φ s) := by simp [hF]
   have h0 : prob (Measure.dirac w) (φ s) = 0 := prob_eq_zero
     (by rw [Measure.dirac_apply' _ .of_discrete, Set.indicator_of_notMem hP])
     (by rw [Measure.dirac_apply_of_mem hD]; exact one_ne_zero)
@@ -532,8 +532,8 @@ theorem prob_cond_box_le [IsProbabilityMeasure μ] (hμ : μ s = 1) :
     have hL : prob μ (φ.cond ψ.box s) = 0 := prob_eq_zero
       (measure_mono_null (show posExt (φ.cond ψ.box s) ⊆ sᶜ from
         fun w hw hs ↦ cond_box_ne_true h₀ hF hs hw) (measure_compl_eq_zero hμ))
-      fun h0 ↦ hn (measure_mono_null (show negExt (φ.cond ψ s) ⊆ (gapExt (φ.cond ψ.box s))ᶜ from
-        fun w hw ↦ negExt_subset_compl_gapExt _ (cond_box_eq_false hw)) h0)
+      fun h0 ↦ hn (measure_mono_null (show negExt (φ.cond ψ s) ⊆ dom (φ.cond ψ.box s) from
+        fun w hw ↦ negExt_subset_dom _ (cond_box_eq_false hw)) h0)
     rw [hL]; exact zero_le
 
 -- Theorem 1
@@ -550,8 +550,8 @@ theorem prob_cond_box_eq_prob_box_cond [IsProbabilityMeasure μ] (hμ : μ s = 1
     have hL : prob μ (φ.cond ψ.box s) = 0 := prob_eq_zero
       (measure_mono_null (show posExt (φ.cond ψ.box s) ⊆ sᶜ from
         fun w hw hs ↦ cond_box_ne_true h₀ hF hs hw) (measure_compl_eq_zero hμ))
-      fun h0 ↦ hreg w₀ h₀ (measure_mono_null (show {w₀} ⊆ (gapExt (φ.cond ψ.box s))ᶜ from
-        Set.singleton_subset_iff.2 (negExt_subset_compl_gapExt _ (cond_box_eq_false hF))) h0)
+      fun h0 ↦ hreg w₀ h₀ (measure_mono_null (show {w₀} ⊆ dom (φ.cond ψ.box s) from
+        Set.singleton_subset_iff.2 (negExt_subset_dom _ (cond_box_eq_false hF))) h0)
     rw [hL, hR]
 
 -- Adams's Thesis

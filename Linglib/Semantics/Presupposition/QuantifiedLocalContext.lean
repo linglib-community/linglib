@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Semantics.Presupposition.LocalContext.Dependence
@@ -168,7 +173,7 @@ open Trivalent in
 /-- The ways of resolving a trigger at a world, given what it presupposes and asserts, are the
 repairs of its trivalent meaning there. -/
 theorem forall_mem_iff_posExt_iff_mem_interval {p : W × E → Trivalent} {w : W} {D : Set E} :
-    (∀ e, (w, e) ∈ (gapExt p)ᶜ → (e ∈ D ↔ (w, e) ∈ posExt p)) ↔
+    (∀ e, (w, e) ∈ dom p → (e ∈ D ↔ (w, e) ∈ posExt p)) ↔
       D ∈ Trivalent.interval fun e ↦ p (w, e) :=
   mem_interval_iff_forall_ne_undefined.symm
 
@@ -177,7 +182,7 @@ open Trivalent in
 the trigger's trivalent meaning is defined at every world of the context. -/
 theorem transparentAt_scopeTruth_iff_deployQuantifier {q : NumberTree} {A : W → Set E}
     {C : Set W} (p : W × E → Trivalent) :
-    TransparentAt C {scopeTruth q A} (gapExt p)ᶜ (posExt p) ↔
+    TransparentAt C {scopeTruth q A} (dom p) (posExt p) ↔
       ∀ w ∈ C, deployQuantifier (q.toDet (A w)) (fun e ↦ p (w, e)) ≠ .undefined := by
   simp only [transparentAt_scopeTruth_iff, forall_mem_iff_posExt_iff_mem_interval,
     deployQuantifier_ne_undefined_iff]
@@ -191,8 +196,8 @@ continuation, and the trigger of the scope, after the restrictor. -/
 theorem forall_deployDeterminer_ne_undefined_iff {q : NumberTree} {C : Set W}
     (r p : W × E → Trivalent) :
     (∀ w ∈ C, deployDeterminer q.toDet (fun e ↦ r (w, e)) (fun e ↦ p (w, e)) ≠ .undefined) ↔
-      TransparentAt C (Set.range (restrictorTruth q)) (gapExt r)ᶜ (posExt r) ∧
-        TransparentAt C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (gapExt p)ᶜ (posExt p) := by
+      TransparentAt C (Set.range (restrictorTruth q)) (dom r) (posExt r) ∧
+        TransparentAt C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (dom p) (posExt p) := by
   simp only [transparentAt_scopeTruth_iff_deployQuantifier, transparentAt_restrictorTruth_iff,
     forall_mem_iff_posExt_iff_mem_interval, deployDeterminer_ne_undefined_iff, forall_and]
   refine and_congr_left fun _ ↦ forall₂_congr fun w _ ↦
@@ -204,8 +209,8 @@ open Trivalent in
 deployment gives the sentence a truth value throughout the context. -/
 theorem forall_deployDeterminer_ne_undefined_of_transparent {q : NumberTree} {C : Set W}
     {r p : W × E → Trivalent}
-    (hr : Transparent C (Set.range (restrictorTruth q)) (gapExt r)ᶜ)
-    (hp : Transparent C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (gapExt p)ᶜ) :
+    (hr : Transparent C (Set.range (restrictorTruth q)) (dom r))
+    (hp : Transparent C {scopeTruth q fun w ↦ posExt fun e ↦ r (w, e)} (dom p)) :
     ∀ w ∈ C, deployDeterminer q.toDet (fun e ↦ r (w, e)) (fun e ↦ p (w, e)) ≠ .undefined :=
   (forall_deployDeterminer_ne_undefined_iff r p).2 ⟨hr.transparentAt _, hp.transparentAt _⟩
 
@@ -214,14 +219,14 @@ open Trivalent in
 at every world of the context whatever a trigger with that presupposition asserts. -/
 theorem transparent_scopeTruth_iff_forall_deployQuantifier {q : NumberTree} {A : W → Set E}
     {C : Set W} {P : Set (W × E)} :
-    Transparent C {scopeTruth q A} P ↔ ∀ p : W × E → Trivalent, (gapExt p)ᶜ = P →
+    Transparent C {scopeTruth q A} P ↔ ∀ p : W × E → Trivalent, dom p = P →
       ∀ w ∈ C, deployQuantifier (q.toDet (A w)) (fun e ↦ p (w, e)) ≠ .undefined := by
   classical
   rw [transparent_iff_forall_transparentAt]
   refine ⟨fun h p hp ↦ ?_, fun h a ↦ ?_⟩
   · subst hp
     exact (transparentAt_scopeTruth_iff_deployQuantifier p).1 (h (posExt p))
-  · have hgap : (gapExt fun x ↦ if x ∈ P then ofProp (x ∈ a) else .undefined)ᶜ = P := by
+  · have hgap : (dom fun x ↦ if x ∈ P then ofProp (x ∈ a) else .undefined) = P := by
       ext x
       by_cases hx : x ∈ P <;> simp [hx]
     have hpos : posExt (fun x ↦ if x ∈ P then ofProp (x ∈ a) else .undefined) = P ⊓ a := by

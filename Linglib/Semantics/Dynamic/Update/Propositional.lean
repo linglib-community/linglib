@@ -29,8 +29,8 @@ of the string up to it, and iff each of these presuppositions is itself transpar
   Middle Kleene interpretation to the dynamic one.
 * `Formula.contextChange_eq_ofTrivalent`: the context change potential of a formula is the update
   of its filtering evaluation.
-* `Formula.admits_contextChange_iff`: `(F.contextChange I).Admits C ↔ C ⊆ (Trivalent.gapExt
-  (F.middleKleene I))ᶜ`.
+* `Formula.admits_contextChange_iff`: `(F.contextChange I).Admits C ↔ C ⊆ Trivalent.dom
+  (F.middleKleene I)`.
 * `Formula.contextChange_get`: where it is admitted, `F.contextChange I C` is `C ∩ F.truth I`.
 * `Formula.admits_contextChange_iff_forall_satisfied`: a context is admitted iff the presupposition
   of every trigger is satisfied in its local context.
@@ -100,7 +100,7 @@ theorem contextChange_eq_ofTrivalent (F : Formula Atom) :
 /-- The context change potential of a formula admits a context iff the filtering evaluation is
 defined throughout the context. -/
 theorem admits_contextChange_iff {F : Formula Atom} {C : Set W} :
-    (F.contextChange I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+    (F.contextChange I).Admits C ↔ C ⊆ Trivalent.dom (F.middleKleene I) := by
   rw [contextChange_eq_ofTrivalent]
   rfl
 
@@ -119,7 +119,7 @@ the trigger's gap that is transparent for every good final. -/
 theorem admits_contextChange_iff_forall_satisfied {F : Formula Atom} {C : Set W} :
     (F.contextChange I).Admits C ↔
       ∀ o ∈ F.triggers, Satisfied C (o.1.goodFinals I) (I o.2.1) :=
-  (admits_contextChange_iff I).trans (subset_compl_gapExt_middleKleene_iff I F C)
+  (admits_contextChange_iff I).trans (subset_dom_middleKleene_iff I F C)
 
 /-- The context change potential of a formula admits a context iff the presupposition of each
 trigger is a transparent restriction of its gap for every good final. -/

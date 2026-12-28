@@ -385,34 +385,34 @@ variable {R : SetRel W W} {a b A B : Set W} {C : W → Trivalent}
 /-- In `¬pex[◇(a ∨ b)] ∨ C`, the filtering disjunction (45) filters the free-choice presupposition,
 and only homogeneity projects ((53), §4.4). -/
 theorem free_choice_filtered (hA : a ⊆ A) (hB : b ⊆ B) (hF : FreeChoiceWitnesses R a b)
-    (hC : (Trivalent.gapExt C)ᶜ = R.preimage A ∩ R.preimage B) :
-    (Trivalent.gapExt (fun w ↦ ((pexPossOr R a b w)ᶜ).joinMiddle (C w)))ᶜ =
-      (Trivalent.gapExt (pexPossOr R a b))ᶜ := by
+    (hC : Trivalent.dom C = R.preimage A ∩ R.preimage B) :
+    Trivalent.dom (fun w ↦ ((pexPossOr R a b w)ᶜ).joinMiddle (C w)) =
+      Trivalent.dom (pexPossOr R a b) := by
   ext w
   have h₁ := (free_choice (w := w) hF).1
   have h₂ : w ∈ R.preimage A ∩ R.preimage B → C w ≠ .undefined :=
-    fun h ↦ Trivalent.mem_compl_gapExt.1 (hC ▸ h)
-  simp only [Trivalent.mem_compl_gapExt, ne_eq, Trivalent.joinMiddle_eq_undefined_iff,
+    fun h ↦ Trivalent.mem_dom.1 (hC ▸ h)
+  simp only [Trivalent.mem_dom, ne_eq, Trivalent.joinMiddle_eq_undefined_iff,
     Trivalent.compl_eq_undefined_iff, Trivalent.compl_eq_false_iff]
   grind [preimage_mono hA, preimage_mono hB]
 
 open Classical in
 -- (46c)
-theorem no_filtering_without_pex (hC : (Trivalent.gapExt C)ᶜ = R.preimage A ∩ R.preimage B)
+theorem no_filtering_without_pex (hC : Trivalent.dom C = R.preimage A ∩ R.preimage B)
     (hw : ∃ w ∈ R.preimage a, w ∉ R.preimage B) :
     ∃ w, ((Trivalent.ofProp (w ∈ R.preimage (a ∪ b)))ᶜ).joinMiddle (C w) = .undefined := by
   obtain ⟨w, hwa, hwB⟩ := hw
-  have : C w = .undefined := not_not.1 fun h ↦ hwB (hC ▸ Trivalent.mem_compl_gapExt.2 h).2
+  have : C w = .undefined := not_not.1 fun h ↦ hwB (hC ▸ Trivalent.mem_dom.2 h).2
   exact ⟨w, by simp [this, preimage_mono Set.subset_union_left hwa]⟩
 
 open Classical in
 -- (47c)
 theorem exh_filters (hA : a ⊆ A) (hB : b ⊆ B) (hF : FreeChoiceWitnesses R a b)
-    (hC : (Trivalent.gapExt C)ᶜ = R.preimage A ∩ R.preimage B) (w : W) :
+    (hC : Trivalent.dom C = R.preimage A ∩ R.preimage B) (w : W) :
     ((Trivalent.ofProp (w ∈ exhᴵᴱ⁺ᴵᴵ (fcAlts R a b) (R.preimage (a ∪ b))))ᶜ).joinMiddle (C w) ≠
       .undefined := by
   have h₂ : w ∈ R.preimage A ∩ R.preimage B → C w ≠ .undefined :=
-    fun h ↦ Trivalent.mem_compl_gapExt.1 (hC ▸ h)
+    fun h ↦ Trivalent.mem_dom.1 (hC ▸ h)
   have := @preimage_mono _ _ R _ _ hA
   have := @preimage_mono _ _ R _ _ hB
   simp only [freeChoice hF, ne_eq, Trivalent.joinMiddle_eq_undefined_iff,
@@ -430,26 +430,26 @@ theorem exh_loses_double_prohibition (hF : FreeChoiceWitnesses R a b) :
 homogeneity projects (57c). -/
 theorem negative_free_choice_filtered (hA : a ⊆ A) (hB : b ⊆ B)
     (h₁ : ∃ w ∈ R.core A, w ∉ R.core B) (h₂ : ∃ w ∈ R.core B, w ∉ R.core A)
-    (h : (R.core (A ∩ B)).Nonempty) (hC : (Trivalent.gapExt C)ᶜ = (R.core a)ᶜ ∩ (R.core b)ᶜ) :
-    (Trivalent.gapExt (fun w ↦ (pexNecAnd R A B w).joinMiddle (C w)))ᶜ =
-      (Trivalent.gapExt (pexNecAnd R A B))ᶜ := by
+    (h : (R.core (A ∩ B)).Nonempty) (hC : Trivalent.dom C = (R.core a)ᶜ ∩ (R.core b)ᶜ) :
+    Trivalent.dom (fun w ↦ (pexNecAnd R A B w).joinMiddle (C w)) =
+      Trivalent.dom (pexNecAnd R A B) := by
   ext w
   have := (negative_free_choice_under_negation (w := w) h₁ h₂ h).1
   have h₃ : w ∈ (R.core a)ᶜ ∩ (R.core b)ᶜ → C w ≠ .undefined :=
-    fun h ↦ Trivalent.mem_compl_gapExt.1 (hC ▸ h)
+    fun h ↦ Trivalent.mem_dom.1 (hC ▸ h)
   have := @core_mono _ _ R _ _ hA
   have := @core_mono _ _ R _ _ hB
-  simp only [Trivalent.mem_compl_gapExt, ne_eq, Trivalent.joinMiddle_eq_undefined_iff]
+  simp only [Trivalent.mem_dom, ne_eq, Trivalent.joinMiddle_eq_undefined_iff]
   grind
 
 open Classical in
 -- (56c)
 theorem no_negative_filtering_with_exh (h : (R.core (A ∩ B)).Nonempty)
-    (hC : (Trivalent.gapExt C)ᶜ = (R.core a)ᶜ ∩ (R.core b)ᶜ) (hw : ∃ w ∈ R.core a, w ∉ R.core B) :
+    (hC : Trivalent.dom C = (R.core a)ᶜ ∩ (R.core b)ᶜ) (hw : ∃ w ∈ R.core a, w ∉ R.core B) :
     ∃ w, (Trivalent.ofProp (w ∈ exhᴵᴱ⁺ᴵᴵ (necAlts R A B) (R.core (A ∩ B)))).joinMiddle (C w) =
       .undefined := by
   obtain ⟨w, hwa, hwB⟩ := hw
-  have : C w = .undefined := not_not.1 fun h ↦ (hC ▸ Trivalent.mem_compl_gapExt.2 h).1 hwa
+  have : C w = .undefined := not_not.1 fun h ↦ (hC ▸ Trivalent.mem_dom.2 h).1 hwa
   have hn : w ∉ exhᴵᴱ⁺ᴵᴵ (necAlts R A B) (R.core (A ∩ B)) := by
     rw [exhII_necAlts h]
     exact fun hAB ↦ hwB (core_mono Set.inter_subset_right hAB)
@@ -462,11 +462,11 @@ theorem double_prohibition_accommodated {w : W} :
   rw [Trivalent.ofProp_eq_true_iff, Trivalent.compl_eq_true_iff, double_prohibition]
 
 -- (59b)
-theorem no_filtering_with_accommodation (hC : (Trivalent.gapExt C)ᶜ = R.preimage A ∩ R.preimage B)
+theorem no_filtering_with_accommodation (hC : Trivalent.dom C = R.preimage A ∩ R.preimage B)
     (hw : ∃ w ∈ R.preimage a, w ∉ R.preimage B) :
     ∃ w, (Trivalent.ofProp ((pexPossOr R a b w)ᶜ = .true)).joinMiddle (C w) = .undefined := by
   obtain ⟨w, hwa, hwB⟩ := hw
-  have : C w = .undefined := not_not.1 fun h ↦ hwB (hC ▸ Trivalent.mem_compl_gapExt.2 h).2
+  have : C w = .undefined := not_not.1 fun h ↦ hwB (hC ▸ Trivalent.mem_dom.2 h).2
   have hne : pexPossOr R a b w ≠ .false := fun h ↦
     (pexII_eq_false_iff.1 h).2 (preimage_mono Set.subset_union_left hwa)
   exact ⟨w, by simp [this, hne]⟩

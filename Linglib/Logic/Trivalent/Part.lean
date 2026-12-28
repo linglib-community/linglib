@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Proposition
-public import Mathlib.Data.Part
+public import Mathlib.Data.PFun
 
 /-!
 # Partial propositions and three-valued truth
@@ -39,6 +39,7 @@ need not make the whole undefined.
 * `Trivalent.toPart_transplication`, `Trivalent.toPart_meetMiddle`, `Trivalent.toPart_meetWeak`:
   transplication, Middle Kleene and Weak Kleene as evaluation in the partiality monad.
 * `Trivalent.gapExt_ofPart`: pointwise, the gap is the set of undefined points.
+* `Trivalent.dom_ofPart`: the domain is that of the partial function.
 
 ## Implementation notes
 
@@ -197,5 +198,8 @@ proposition is the set of worlds where the partial proposition has no value. -/
 theorem gapExt_ofPart {W : Type*} (p : W → Part Prop) :
     gapExt (fun w ↦ ofPart (p w)) = {w | ¬ (p w).Dom} := by
   ext w; simp
+
+theorem dom_ofPart {W : Type*} (p : W →. Prop) : dom (fun w ↦ ofPart (p w)) = p.Dom := by
+  ext w; simp [PFun.Dom]
 
 end Trivalent

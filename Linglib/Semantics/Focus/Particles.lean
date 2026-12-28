@@ -97,7 +97,7 @@ variable {S C P i} {j : ι} {w : W}
 @[simp] theorem only_eq_undefined_iff : only S C P i w = .undefined ↔ w ∉ atLeast S C P i := by
   simp [only]
 
-theorem compl_gapExt_only : (Trivalent.gapExt (only S C P i))ᶜ = atLeast S C P i := by
+theorem dom_only : Trivalent.dom (only S C P i) = atLeast S C P i := by
   ext; simp
 
 @[simp] theorem only_eq_true_iff :
@@ -359,9 +359,9 @@ variable {φ : ι → W → Trivalent}
   simp [additive]
 
 /-- The additive is defined where its presupposition holds and its prejacent is defined. -/
-theorem compl_gapExt_additive :
-    (Trivalent.gapExt (additive S C φ i))ᶜ =
-      additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) i ∩ (Trivalent.gapExt (φ i))ᶜ := by
+theorem dom_additive :
+    Trivalent.dom (additive S C φ i) =
+      additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) i ∩ Trivalent.dom (φ i) := by
   ext; simp
 
 end
