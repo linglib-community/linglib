@@ -112,9 +112,10 @@ variable {V A : Type*}
 theorem induction {motive : Formula V A → Prop} (atom : ∀ v, motive (.atom v))
     (neg : ∀ p, motive p → motive (.neg p))
     (and : ∀ p q, motive p → motive q → motive (.bin .conj p q))
-    (or : ∀ p q, motive p → motive q → motive (.bin .disj p q)) (K : ∀ a p, motive p → motive (K a p))
-    (P : ∀ a p, motive p → motive (P a p)) (B : ∀ a p, motive p → motive (B a p))
-    (C : ∀ a p, motive p → motive (C a p)) (p : Formula V A) : motive p := by
+    (or : ∀ p q, motive p → motive q → motive (.bin .disj p q))
+    (K : ∀ a p, motive p → motive (K a p)) (P : ∀ a p, motive p → motive (P a p))
+    (B : ∀ a p, motive p → motive (B a p)) (C : ∀ a p, motive p → motive (C a p))
+    (p : Formula V A) : motive p := by
   induction p with
   | atom v => exact atom v
   | neg p ih => exact neg p ih
