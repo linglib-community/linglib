@@ -12,17 +12,11 @@ public import Mathlib.Order.Hom.BoundedLattice
 # Strengths of negation as homomorphisms into the order dual
 
 A map between Boolean algebras that has a strength of negation is a homomorphism into the order
-dual of its codomain, of a kind that the strength fixes: an order homomorphism when it is monotone
-decreasing, a join-preserving one when it is anti-additive, and a bounded lattice homomorphism when
-it is antimorphic.
+dual of its codomain. It is an order homomorphism if it is monotone decreasing, a join-preserving
+one if it is anti-additive, and a bounded lattice homomorphism if it is antimorphic.
 
-A map has three companions, obtained by a complement before it, after it, or both. A map with a
-complement before it is its *inner negation*, and one with a complement after it its *outer
-negation*. The inner negation of a monotone map and the outer negation of a monotone map are
-monotone decreasing. The inner negation of a map that preserves meets is anti-additive, as *no* is
-the inner negation of *every*, and so is the outer negation of a map that preserves joins. A
-family of inner negations of meet-preserving maps holds the anti-additive strength and no more
-unless its members also commute with complement.
+The *inner negation* of a map is the map with a complement before it, and its *outer negation* is
+the map with a complement after it. Thus *no* is the inner negation of *every*.
 
 ## Main definitions
 
@@ -33,9 +27,10 @@ unless its members also commute with complement.
 
 * `Negation.hasStrength_ofDual_comp`: a bounded lattice homomorphism into the order dual is
   antimorphic.
-* `Negation.hasStrength_comp_compl_antiAdditive`,
-  `Negation.hasStrength_compl_comp_antiAdditive`: the two corners at which anti-additivity
-  arises.
+* `Negation.hasStrength_comp_compl_antiAdditive`: the inner negation of a map that preserves meets
+  is anti-additive.
+* `Negation.hasStrength_compl_comp_antiAdditive`: the outer negation of a map that preserves joins
+  is anti-additive.
 * `Negation.forall_hasStrength_iff_le_antiAdditive`: the strengths of a family of inner negations
   of meet-preserving maps.
 
@@ -55,11 +50,11 @@ variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {f g : α → �
 
 /-! ### Homs into the order dual -/
 
-/-- A monotone decreasing map as an order hom into the order dual. -/
+/-- A monotone decreasing map is an order homomorphism into the order dual. -/
 def HasStrength.toOrderHom (h : HasStrength f monotoneDecreasing) : α →o βᵒᵈ :=
   ⟨OrderDual.toDual ∘ f, fun _ _ hab ↦ h hab⟩
 
-/-- An anti-additive map as a join-preserving hom into the order dual. -/
+/-- An anti-additive map is a join-preserving homomorphism into the order dual. -/
 def HasStrength.toSupHom (h : HasStrength f antiAdditive) : SupHom α βᵒᵈ :=
   ⟨OrderDual.toDual ∘ f, h⟩
 
@@ -67,7 +62,7 @@ theorem HasStrength.map_inf (h : HasStrength f antimorphic) (x y : α) :
     f (x ⊓ y) = f x ⊔ f y := by
   rw [← compl_compl (x ⊓ y), compl_inf, h.2, h.1, h.2, h.2, compl_inf, compl_compl, compl_compl]
 
-/-- An antimorphic map as a bounded lattice hom into the order dual. -/
+/-- An antimorphic map is a bounded lattice homomorphism into the order dual. -/
 def HasStrength.toBoundedLatticeHom (h : HasStrength f antimorphic) : BoundedLatticeHom α βᵒᵈ where
   toFun := OrderDual.toDual ∘ f
   map_sup' := fun x y ↦ congrArg OrderDual.toDual (h.1 x y)
@@ -75,7 +70,7 @@ def HasStrength.toBoundedLatticeHom (h : HasStrength f antimorphic) : BoundedLat
   map_top' := congrArg OrderDual.toDual h.map_top
   map_bot' := congrArg OrderDual.toDual h.map_bot
 
-/-- A bounded lattice hom into the order dual is antimorphic. -/
+/-- A bounded lattice homomorphism into the order dual is antimorphic. -/
 theorem hasStrength_ofDual_comp (g : BoundedLatticeHom α βᵒᵈ) :
     HasStrength (OrderDual.ofDual ∘ g) antimorphic :=
   ⟨fun x y ↦ congrArg OrderDual.ofDual (g.map_sup' x y), fun x ↦ by
@@ -129,15 +124,13 @@ private theorem map_sup_of_map_inf_of_map_compl (hg : ∀ x y, g (x ⊓ y) = g x
 variable {ι : Type*} {α β : ι → Type*} [∀ i, BooleanAlgebra (α i)] [∀ i, BooleanAlgebra (β i)]
   {s : Strength} {f g : ∀ i, α i → β i}
 
-/-- Maps that all have a strength, and not all any strength above it, have exactly the strengths
-up to it. -/
 theorem forall_hasStrength_iff_le {f : ∀ i, α i → β i} {s s₀ : Strength}
     (h : ∀ i, HasStrength (f i) s₀) (hn : ∀ s, s₀ < s → ¬∀ i, HasStrength (f i) s) :
     (∀ i, HasStrength (f i) s) ↔ s ≤ s₀ :=
   ⟨fun hs ↦ not_lt.mp fun hlt ↦ hn s hlt hs, fun hs i ↦ (h i).of_le hs⟩
 
-/-- Maps that preserve meets, applied after complement, not all of them commuting with complement,
-have exactly the strengths up to anti-additive. -/
+/-- Inner negations of maps that preserve meets, not all of them commuting with complement, have
+exactly the strengths up to anti-additive. -/
 theorem forall_hasStrength_iff_le_antiAdditive (hfg : ∀ i, f i = g i ∘ compl)
     (hg : ∀ i x y, g i (x ⊓ y) = g i x ⊓ g i y) (hn : ∃ i, ¬∀ x, f i xᶜ = (f i x)ᶜ) :
     (∀ i, HasStrength (f i) s) ↔ s ≤ antiAdditive := by
@@ -149,8 +142,6 @@ theorem forall_hasStrength_iff_le_antiAdditive (hfg : ∀ i, f i = g i ∘ compl
   · exact iff_of_true haa le_rfl
   · exact iff_of_false (fun h ↦ hn.elim fun i hi ↦ hi (h i).2) (by decide)
 
-/-- Maps that preserve meets and not all of them joins, applied after complement, have exactly the
-strengths up to anti-additive. -/
 theorem forall_hasStrength_iff_le_antiAdditive_of_not_map_sup (hfg : ∀ i, f i = g i ∘ compl)
     (hg : ∀ i x y, g i (x ⊓ y) = g i x ⊓ g i y)
     (hn : ∃ i, ¬∀ x y, g i (x ⊔ y) = g i x ⊔ g i y) :
@@ -158,8 +149,8 @@ theorem forall_hasStrength_iff_le_antiAdditive_of_not_map_sup (hfg : ∀ i, f i 
   forall_hasStrength_iff_le_antiAdditive hfg hg <| hn.imp fun i hi hc ↦
     hi (map_sup_of_map_inf_of_map_compl (hg i) fun x ↦ by simpa [hfg] using hc xᶜ)
 
-/-- Complement applied after monotone maps, not all of them preserving joins, is monotone
-decreasing and no stronger. -/
+/-- Outer negations of monotone maps, not all of them preserving joins, are monotone decreasing and
+no stronger. -/
 theorem forall_hasStrength_iff_le_monotoneDecreasing (hfg : ∀ i, f i = compl ∘ g i)
     (hg : ∀ i, Monotone (g i)) (hn : ∃ i, ¬∀ x y, g i (x ⊔ y) = g i x ⊔ g i y) :
     (∀ i, HasStrength (f i) s) ↔ s ≤ monotoneDecreasing := by

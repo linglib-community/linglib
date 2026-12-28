@@ -37,7 +37,7 @@ the contexts.
 
 @[expose] public section
 
-/-- The **entry** of a polarity item holds its form. -/
+/-- The **entry** of a polarity item is its surface form. -/
 structure PolarityItem where
   /-- The surface form. -/
   form : String

@@ -9,14 +9,30 @@ public import Mathlib.Tactic.DeriveFintype
 # Negated antonyms
 
 Sentential negation generates four forms from an antonym pair, *happy*, *not happy*, *unhappy* and
-*not unhappy*: an `AntonymForm` is an adjective of either pole in a sentence of either polarity.
-Its literal denotation is fixed by the extensions of the two poles, on which the polarity of the
-sentence acts by complement. The extensions are contradictory, as those of *clean* and *dirty*
-are, and each negated form [is synonymous with the simple form of the other
-pole](##AntonymForm.denotation_smul_simple), or they are
-[contrary](##AntonymForm.isContrary_iff_gap_nonempty), as those of *tall* and *short* are, and
-[it adds the extension gap](##AntonymForm.denotation_negative_sdiff), in which *neither tall nor
-short* [is literally true](##AntonymForm.denotation_notPositive_inter_notNegative).
+*not unhappy*. Each is an adjective of either pole in a sentence of either polarity, and its literal
+denotation is the extension of its pole or, under negation, the complement of that extension.
+
+The two extensions may be contradictory, as those of *clean* and *dirty* are, or contrary, as those
+of *tall* and *short* are. Contrary extensions leave an *extension gap*, in which *neither tall nor
+short* is literally true.
+
+## Main definitions
+
+* `AntonymForm`: the four forms.
+* `AntonymForm.denotation`: the literal denotation of a form.
+
+## Main results
+
+* `AntonymForm.denotation_smul_simple`: on contradictory poles a negated form is synonymous with the
+  simple form of the other pole.
+* `AntonymForm.denotation_negative_sdiff`: a negated form adds the extension gap to the extension of
+  the other pole.
+* `AntonymForm.isContrary_iff_gap_nonempty`: disjoint extensions are contrary iff they leave a gap.
+
+## Implementation notes
+
+Krifka takes *happy* and *unhappy* to be literally contradictory. The two standards of a relative
+pair leave a gap on Kennedy's semantics and on Horn's account of negated antonyms.
 
 ## References
 
@@ -28,10 +44,8 @@ short* [is literally true](##AntonymForm.denotation_notPositive_inter_notNegativ
 
 @[expose] public section
 
-/-- An antonym form is one of the four surface forms that sentential negation generates from an
-antonym pair, *happy*, *not happy*, *unhappy* and *not unhappy*: an adjective of either pole in a
-sentence of either polarity. The type carries no semantics; `AntonymForm.denotation` reads a form
-on the extensions of the two poles. -/
+/-- An **antonym form** is one of the four surface forms that sentential negation generates from an
+antonym pair, an adjective of either pole in a sentence of either polarity. -/
 structure AntonymForm where
   /-- The pole of the adjective, positive for *happy* and negative for *unhappy*. -/
   pole : Polarity
@@ -63,7 +77,7 @@ protected def cases {motive : AntonymForm → Sort*} (positive : motive .positiv
   | ⟨.negative, .positive⟩ => negative
   | ⟨.negative, .negative⟩ => notNegative
 
-/-- The polarity of an antonym acts on the quadruplet through the pole, exchanging *happy* with
+/-- The polarity of an antonym acts on the four forms through the pole, exchanging *happy* with
 *unhappy* and *not happy* with *not unhappy*. -/
 instance : MulAction Polarity AntonymForm where
   smul p f := ⟨p * f.pole, f.polarity⟩
@@ -75,7 +89,7 @@ instance : MulAction Polarity AntonymForm where
 @[simp] theorem polarity_smul (p : Polarity) (f : AntonymForm) : (p • f).polarity = f.polarity :=
   rfl
 
-/-- `flip` exchanges the two poles of the quadruplet. -/
+/-- The form with the other pole and the same polarity of the sentence. -/
 def flip (f : AntonymForm) : AntonymForm := Polarity.negative • f
 
 @[simp] theorem negative_smul (f : AntonymForm) : Polarity.negative • f = f.flip := rfl
@@ -84,40 +98,33 @@ theorem flip_involutive : Function.Involutive flip := fun f ↦ by cases f <;> r
 
 @[simp] theorem flip_flip (f : AntonymForm) : f.flip.flip = f := flip_involutive f
 
-/-- The simple form that shares the literal meaning of a form when the poles are contradictory,
-*happy* for *not unhappy* and *unhappy* for *not happy*: the two negations of a negated form
-cancel into its pole (`denotation_smul_simple`). -/
+/-- The simple form that shares the literal meaning of a form when the poles are contradictory is
+*happy* for *not unhappy* and *unhappy* for *not happy*. -/
 def simple (f : AntonymForm) : AntonymForm := ⟨f.polarity * f.pole, .positive⟩
 
 section Denotation
 variable {D : Type*} {P N U : Set D}
 
-/-- The literal denotation of a form, given the extension `ext p` of each pole: the polarity of
-the sentence acts on the extension of the adjective's pole, sentential negation by complement.
-What lies in neither extension is the extension gap. The poles are contradictory when their
-extensions are complements, `ext p = p • U`, which [krifka-2007b] takes *happy* and *unhappy*
-literally to be, and contrary when the extensions are disjoint with a gap, which the two standards
-of a relative pair leave on [kennedy-2007]'s semantics and on [horn-1989]'s account of negated
-antonyms. -/
+/-- The **literal denotation** of a form, given the extension `ext p` of each pole `p`, is the
+extension of its pole in a positive sentence and the complement of that extension in a negative one.
+-/
 def denotation (ext : Polarity → Set D) (f : AntonymForm) : Set D := f.polarity • ext f.pole
 
 instance decidableMemDenotation (ext : Polarity → Set D) [∀ p, DecidablePred (· ∈ ext p)]
     (f : AntonymForm) : DecidablePred (· ∈ denotation ext f) :=
   Polarity.decidableMemSMul f.polarity (ext f.pole)
 
-/-- On contradictory poles a form denotes by the product of its two polarities. -/
 theorem denotation_smul (U : Set D) (f : AntonymForm) :
     denotation (· • U) f = (f.polarity * f.pole) • U :=
   (mul_smul ..).symm
 
-/-- On contradictory poles each negated form is synonymous with the simple form of the other
-pole, so double negation eliminates and *not unhappy* is *happy*. -/
+/-- On contradictory poles, each negated form is synonymous with the simple form of the other pole,
+so *not unhappy* means *happy*. -/
 @[simp] theorem denotation_smul_simple (U : Set D) (f : AntonymForm) :
     denotation (· • U) f.simple = denotation (· • U) f := by
   rw [denotation_smul, denotation_smul]
   exact congrArg (· • U) (one_mul _)
 
-/-- The extensions of the poles are complements exactly when the polarity acts on one set. -/
 theorem isCompl_iff_eq_smul (ext : Polarity → Set D) :
     IsCompl (ext .positive) (ext .negative) ↔ ext = (· • ext .positive) := by
   refine ⟨fun h ↦ funext fun p ↦ ?_, fun h ↦ ?_⟩
@@ -137,7 +144,7 @@ theorem denotation_notPositive_inter_notNegative (ext : Polarity → Set D) :
       (ext .positive ∪ ext .negative)ᶜ :=
   (Set.compl_union ..).symm
 
-/-- What a negated form adds to the extension of the other pole is the extension gap. -/
+/-- The extension gap is what a negated form adds to the extension of the other pole. -/
 theorem denotation_negative_sdiff (ext : Polarity → Set D) (p : Polarity) :
     denotation ext ⟨p, .negative⟩ \ ext (.negative * p) = (ext .positive ∪ ext .negative)ᶜ := by
   cases p
@@ -147,7 +154,7 @@ theorem denotation_negative_sdiff (ext : Polarity → Set D) (p : Polarity) :
     rw [Set.compl_union, Set.sdiff_eq, Set.inter_comm]
 
 open Aristotelian in
-/-- Disjoint extensions are contrary exactly when they leave a gap. -/
+/-- Disjoint extensions are contrary iff they leave a gap. -/
 theorem isContrary_iff_gap_nonempty (hPN : Disjoint P N) :
     IsContrary P N ↔ (P ∪ N)ᶜ.Nonempty := by
   rw [isContrary_iff, and_iff_right hPN, codisjoint_iff]

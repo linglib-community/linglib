@@ -58,9 +58,7 @@ abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ stri
 noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.E) → p.W → Trivalent :=
   fun C ↦ trivalentSuperlative (fun _ ↦ Set.Iic ∘ p.μ) C p.x
 
-/-- The clausal comparative is anti-additive and no stronger. The function placing the compared
-individual above the degrees of a clause is the scope of a universal over the degrees from the
-degree of the individual upward, applied after negation. -/
+/-- The clausal comparative is anti-additive and no stronger. -/
 theorem hasStrength_exceeds_iff {s : Negation.Strength} :
     (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
   have hfg (p : Measured) : (fun Δ : Set p.D ↦ p.μ p.x ∈ strictUpperBounds Δ) =
@@ -80,7 +78,7 @@ theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
 theorem not_strawsonMonotone_superlative : ¬ ∀ p, StrawsonMonotone (superlative p) := fun h ↦ by
   simpa using strawsonMonotone_trivalentSuperlative_iff.1 (h ⟨⟨Bool, ℕ, fun _ ↦ 0, true⟩, Unit⟩) ()
 
-/-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
+/-- A superlative is anti-additive in its comparison class if its presupposition is granted. -/
 theorem strawsonAntiAdditive_superlative : ∀ p, StrawsonAntiAdditive (superlative p) :=
   fun p ↦ strawsonAntiAdditive_trivalentSuperlative _ p.x fun _ ↦
     .mono (Set.range_comp_subset_range p.μ Set.Iic) monotone_Iic.isChain_range
@@ -88,7 +86,7 @@ theorem strawsonAntiAdditive_superlative : ∀ p, StrawsonAntiAdditive (superlat
 theorem strawsonAntitone_superlative : ∀ p, StrawsonAntitone (superlative p) :=
   fun p ↦ strawsonAntitone_trivalentSuperlative _ p.x
 
-/-- With its presupposition counted, a superlative is not monotone decreasing. -/
+/-- A superlative is not monotone decreasing if its presupposition is counted. -/
 theorem not_hasStrength_superlative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_trivalentSuperlative (w := ()) ⟨(0 : ℕ), le_refl (0 : ℕ)⟩

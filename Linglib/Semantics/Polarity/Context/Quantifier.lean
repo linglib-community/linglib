@@ -82,8 +82,7 @@ theorem hasStrength_atMost_iff {s : Negation.Strength} :
   rw [eq_iff_iff]
   decide
 
-/-- The restrictor of a universal is anti-additive and no stronger. It is the scope of a universal
-over the complement of its scope, applied after negation. -/
+/-- The restrictor of a universal is anti-additive and no stronger. -/
 theorem hasStrength_universalRestrictor_iff {s : Negation.Strength} :
     (∀ p, HasStrength (universalRestrictor p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
@@ -92,8 +91,7 @@ theorem hasStrength_universalRestrictor_iff {s : Negation.Strength} :
     ⟨⟨Bool, ∅⟩, Det.not_forall_every_sup (a := true) (b := false)
       (Set.notMem_empty _) (Set.notMem_empty _) (by decide)⟩
 
-/-- The restrictor of *no* is anti-additive and no stronger. Since *no* is symmetric, it is the
-scope of a universal over the scope, applied after negation. -/
+/-- The restrictor of *no* is anti-additive and no stronger. -/
 theorem hasStrength_noRestrictor_iff {s : Negation.Strength} :
     (∀ p, HasStrength (noRestrictor p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup

@@ -12,16 +12,13 @@ public import Mathlib.Order.WithBot
 /-!
 # Strengths of negation as projectivity signatures
 
-Each strength of negation is the function class of a natural-logic signature: the antitone, the
-anti-additive and the antimorphic maps, with Icard's unit conditions. The strength that a
-signature realizes is the greatest strength whose class contains it, so the strengths sit among
-the signatures as a chain in reverse. The class of the anti-additive signature is smaller than
-the anti-additive maps, since it also requires that `⊤` be sent to `⊥`; the classes of the other
-two signatures are the monotone decreasing and the antimorphic maps.
+A projectivity signature of natural logic names a class of maps, and three of the signatures name
+the antitone, the anti-additive and the antimorphic maps, with Icard's unit conditions. A signature
+*realizes* the greatest strength of negation whose class contains its own.
 
 ## Main definitions
 
-* `Negation.Strength.toProjectivitySignature`: the signature whose function class a strength is.
+* `Negation.Strength.toProjectivitySignature`: the signature of a strength.
 * `NaturalLogic.ProjectivitySignature.negationStrength`: the strength that a signature realizes.
 * `Negation.Strength.toProjectivitySignatureEmbedding`: the strengths as a chain among the
   signatures in reverse.
@@ -29,11 +26,16 @@ two signatures are the monotone decreasing and the antimorphic maps.
 ## Main results
 
 * `NaturalLogic.ProjectivitySignature.coe_le_negationStrength_iff`: a signature realizes at least
-  a strength exactly when its function class lies in the class of that strength.
-* `Negation.HasStrength.of_toProjectivitySignature`: a map in the function class of a
+  a strength iff its class lies in the class of that strength.
+* `Negation.HasStrength.of_toProjectivitySignature`: a map in the class of the signature of a
   strength has the strength.
 * `Negation.hasStrength_antimorphic_iff_holdsFor`: the antimorphic maps are those of the
   anti-morphism signature.
+
+## Implementation notes
+
+The class of the anti-additive signature is smaller than the class of anti-additive maps, since the
+signature also requires that `⊤` be sent to `⊥`.
 
 ## References
 
@@ -48,8 +50,8 @@ namespace Negation.Strength
 
 open NaturalLogic
 
-/-- The natural-logic signature whose function class a strength of negation is, an antitone, an
-anti-additive or an antimorphic map with Icard's unit conditions. -/
+/-- The signature of a strength of negation is that of the antitone, the anti-additive or the
+antimorphic maps, with Icard's unit conditions. -/
 def toProjectivitySignature : Strength → ProjectivitySignature
   | .monotoneDecreasing => .anti
   | .antiAdditive => .antiAdd
@@ -61,9 +63,9 @@ end Negation.Strength
 
 namespace NaturalLogic.ProjectivitySignature
 
-/-- `negationStrength φ` is the strength of negation the signature `φ` realizes, `⊥` when `φ` is not
-downward entailing: monotone decreasing when its class is antitone, anti-additive when it is also
-anti-additive, and antimorphic when it is also anti-multiplicative. -/
+/-- The strength of negation that a signature **realizes** is antimorphic, anti-additive or monotone
+decreasing, the greatest that its class of maps has, and `⊥` if the signature is not downward
+entailing. -/
 def negationStrength (φ : ProjectivitySignature) : WithBot Negation.Strength :=
   if .antitone ∉ φ.properties then ⊥
   else if .antiAdditive ∈ φ.properties then
@@ -71,8 +73,8 @@ def negationStrength (φ : ProjectivitySignature) : WithBot Negation.Strength :=
     else Negation.Strength.antiAdditive
   else Negation.Strength.monotoneDecreasing
 
-/-- A signature realizes at least a strength exactly when its function class lies in the class of
-that strength: the strength it realizes is the greatest one whose class contains it. -/
+/-- A signature realizes at least a strength iff its class of maps lies in the class of that
+strength. -/
 theorem coe_le_negationStrength_iff {σ : ProjectivitySignature} {s : Negation.Strength} :
     (s : WithBot Negation.Strength) ≤ σ.negationStrength ↔ σ ≤ s.toProjectivitySignature := by
   revert σ s; decide
@@ -82,8 +84,7 @@ theorem negationStrength_toProjectivitySignature (s : Negation.Strength) :
     s.toProjectivitySignature.negationStrength = s := by
   cases s <;> rfl
 
-/-- A signature realizes a strength of negation exactly when it is downward entailing
-([ladusaw-1979]). -/
+/-- A signature realizes a strength of negation iff it is downward entailing ([ladusaw-1979]). -/
 theorem negationStrength_ne_bot_iff (σ : ProjectivitySignature) :
     σ.negationStrength ≠ ⊥ ↔ σ.sign = -1 := by
   cases σ <;> decide
@@ -94,7 +95,6 @@ namespace Negation.Strength
 
 open NaturalLogic
 
-/-- A stronger strength is a more specific signature. -/
 @[simp]
 theorem toProjectivitySignature_le_toProjectivitySignature {s t : Strength} :
     s.toProjectivitySignature ≤ t.toProjectivitySignature ↔ t ≤ s := by
@@ -104,7 +104,7 @@ theorem toProjectivitySignature_le_toProjectivitySignature {s t : Strength} :
 theorem toProjectivitySignature_antitone : Antitone toProjectivitySignature :=
   fun _ _ h ↦ toProjectivitySignature_le_toProjectivitySignature.2 h
 
-/-- The strengths as a chain among the signatures in reverse. -/
+/-- The strengths form a chain among the signatures in reverse. -/
 def toProjectivitySignatureEmbedding : Strengthᵒᵈ ↪o ProjectivitySignature :=
   .ofMapLEIff (fun s ↦ s.ofDual.toProjectivitySignature)
     fun _ _ ↦ toProjectivitySignature_le_toProjectivitySignature
@@ -130,7 +130,7 @@ private theorem map_compl_iff {α β : Type*} [BooleanAlgebra α] [BooleanAlgebr
   · exact (IsCompl.of_eq (by rw [← h, compl_sup_eq_top, ht])
       (by rw [← hm, compl_inf_eq_bot, hb])).eq_compl
 
-/-- A map in the function class of a strength has the strength. -/
+/-- A map in the class of the signature of a strength has the strength. -/
 theorem HasStrength.of_toProjectivitySignature {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β]
     {s : Strength} {f : α → β} (h : s.toProjectivitySignature.HoldsFor f) : HasStrength f s := by
   cases s
@@ -139,7 +139,7 @@ theorem HasStrength.of_toProjectivitySignature {α β : Type*} [BooleanAlgebra �
   · obtain ⟨⟨ha, ht⟩, hm, hb⟩ := ProjectivitySignature.holdsFor_antiAddMult_iff.1 h
     exact ⟨ha, (map_compl_iff ha).2 ⟨ht, hm, hb⟩⟩
 
-/-- The antimorphic maps are the maps in the function class of the anti-morphism signature. -/
+/-- The antimorphic maps are the maps in the class of the anti-morphism signature. -/
 theorem hasStrength_antimorphic_iff_holdsFor {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β]
     {f : α → β} :
     HasStrength f antimorphic ↔ ProjectivitySignature.antiAddMult.HoldsFor f :=

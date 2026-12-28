@@ -12,8 +12,8 @@ public import Linglib.Semantics.Negation.Strength.Hom
 # Contexts from the Boolean operations
 
 Clausal negation is the complement, a positive assertion is the identity, and a *without*-phrase
-is a relative complement. Negation holds every strength, the *without*-phrase the anti-additive
-strength and no more, and the identity none.
+is a relative complement. Negation has every strength, the *without*-phrase is anti-additive and no
+stronger, and the identity has no strength.
 
 ## References
 
@@ -61,7 +61,7 @@ theorem not_monotone_withoutClause : ¬ ∀ p, Monotone (withoutClause p) :=
   not_forall.2 ⟨⟨Unit, Set.univ⟩, fun h ↦
     (h (bot_le (a := ⊤)) (Set.mem_sdiff_of_mem (Set.mem_univ ()) (Set.notMem_empty ()))).2 trivial⟩
 
-/-- The identity is not downward entailing. -/
+/-- A positive assertion is not downward entailing. -/
 theorem not_hasStrength_positiveAssertion :
     ¬ ∀ α, HasStrength (positiveAssertion α) .monotoneDecreasing := fun h ↦
   (h Unit) (bot_le (a := ⊤)) () trivial

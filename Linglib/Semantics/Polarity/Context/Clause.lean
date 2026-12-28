@@ -95,7 +95,7 @@ theorem not_strawsonMonotone_conditionalAntecedent :
 theorem not_strawsonMonotone_sinceTemporal : ¬ ∀ p, StrawsonMonotone (sinceTemporal p) :=
   not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_strawsonMonotone_since (t := 0) (by simp)⟩
 
-/-- The antecedent of a conditional is anti-additive with its presupposition granted. -/
+/-- The antecedent of a conditional is anti-additive if its presupposition is granted. -/
 theorem strawsonAntiAdditive_conditionalAntecedent :
     ∀ p, StrawsonAntiAdditive (conditionalAntecedent p) :=
   fun p ↦ Conditional.strawsonAntiAdditive_horizonCounterfactual p.horizon p.q
@@ -103,21 +103,21 @@ theorem strawsonAntiAdditive_conditionalAntecedent :
 theorem strawsonAntitone_conditionalAntecedent : ∀ p, StrawsonAntitone (conditionalAntecedent p) :=
   fun p ↦ (strawsonAntiAdditive_conditionalAntecedent p).strawsonAntitone
 
-/-- With its presupposition counted, the antecedent of a conditional is not monotone decreasing. -/
+/-- The antecedent of a conditional is not monotone decreasing if its presupposition is counted. -/
 theorem not_hasStrength_conditionalAntecedent :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (conditionalAntecedent p x))
       .monotoneDecreasing := fun h ↦
   Conditional.not_antitone_posExt_horizonCounterfactual (i := ()) ⟨(), by simp⟩
     (h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩)
 
-/-- Temporal *since* is anti-additive with its presupposition granted. -/
+/-- Temporal *since* is anti-additive if its presupposition is granted. -/
 theorem strawsonAntiAdditive_sinceTemporal : ∀ p, StrawsonAntiAdditive (sinceTemporal p) :=
   fun p ↦ strawsonAntiAdditive_since p.ago
 
 theorem strawsonAntitone_sinceTemporal : ∀ p, StrawsonAntitone (sinceTemporal p) :=
   fun p ↦ (strawsonAntiAdditive_sinceTemporal p).strawsonAntitone
 
-/-- With its presupposition counted, temporal *since* is not monotone decreasing. -/
+/-- Temporal *since* is not monotone decreasing if its presupposition is counted. -/
 theorem not_hasStrength_sinceTemporal :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (sinceTemporal p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_since _ (h ⟨ℤ, (· - 5)⟩)
