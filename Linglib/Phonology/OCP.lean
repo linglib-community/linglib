@@ -41,6 +41,7 @@ consonants, is a different object and lives in that paper's study.
 ## Main results
 
 * `OCP.destutter_append`: the fusion of a concatenation is the merging append of the fusions.
+* `OCP.IsClean.sublist_destutter_iff`: fusion keeps the clean subsequences of a word.
 * `OCP.runIdx_monotone`: the run index is monotone in the position.
 * `OCP.getElem?_destutter_runIdx`: fusion keeps the label of each position, at its run index.
 * `OCP.runIdx_clean`: on a clean tier the run index is the position.
@@ -254,6 +255,30 @@ theorem destutter_append (xs ys : List α) :
 protected theorem IsClean.destutter_append (hx : IsClean xs) (hy : IsClean ys) :
     (xs ++ ys).destutter (· ≠ ·) = mergeAppend xs ys := by
   rw [destutter_append, List.destutter_of_isChain _ _ hx, List.destutter_of_isChain _ _ hy]
+
+/-- Fusion keeps the clean subsequences of a word. -/
+theorem IsClean.sublist_destutter_iff (hx : IsClean xs) :
+    xs.Sublist (ys.destutter (· ≠ ·)) ↔ xs.Sublist ys := by
+  refine ⟨fun h ↦ h.trans (List.destutter_sublist _ _), fun h ↦ ?_⟩
+  rcases ys with _ | ⟨y, ys⟩
+  · simpa using h
+  rw [List.destutter_cons']
+  induction ys generalizing xs y with
+  | nil => simpa using h
+  | cons z ys ih =>
+    by_cases hyz : y = z
+    · subst hyz
+      rw [List.destutter'_cons_neg _ (by simp)]
+      refine ih hx y ?_
+      rcases List.sublist_cons_iff.1 h with h | ⟨t, rfl, ht⟩
+      · exact h
+      rcases List.sublist_cons_iff.1 ht with ht | ⟨t, rfl, -⟩
+      · exact ht.cons_cons _
+      · exact absurd rfl (List.isChain_cons_cons.1 hx).1
+    · rw [List.destutter'_cons_pos _ hyz]
+      rcases List.sublist_cons_iff.1 h with h | ⟨t, rfl, ht⟩
+      · exact (ih hx z h).cons _
+      · exact (ih hx.tail z ht).cons_cons _
 
 theorem isClean_mergeAppend (hx : IsClean xs) (hy : IsClean ys) : IsClean (mergeAppend xs ys) :=
   hx.destutter_append hy ▸ List.isChain_destutter _ _
