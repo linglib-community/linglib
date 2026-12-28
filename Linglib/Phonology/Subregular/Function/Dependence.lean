@@ -213,4 +213,10 @@ theorem TwoSidedUnboundedDependence.not_isSubsequential (h : TwoSidedUnboundedDe
   | .left => fun hf ↦ h.not_boundedDependence .right (.right_of_isLeftSubsequential hlen hf)
   | .right => fun hf ↦ h.not_boundedDependence .left (.left_of_isRightSubsequential hlen hf)
 
+/-- A length-preserving unbounded circumambient function is subsequential in neither direction. -/
+theorem IsUnboundedCircumambient.not_isSubsequential {f : List α → List α}
+    (h : IsUnboundedCircumambient f) (hlen : ∀ w, (f w).length = w.length) :
+    ∀ d, ¬ IsSubsequential d f :=
+  h.twoSidedUnboundedDependence.not_isSubsequential hlen
+
 end Subregular
