@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.Nat
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
-public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Inflection.Paradigm.Syncretism
 public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Agreement.Features
 public import Linglib.Syntax.Case.Basic
