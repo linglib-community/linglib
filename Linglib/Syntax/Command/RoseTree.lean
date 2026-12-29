@@ -88,10 +88,11 @@ variable {β : Type*}
 
 /-- The branching positions of `t`, those whose subtree has at least two children: the geometric
 reading of [reinhart-1976]'s "first branching node", and the generators of c-command. -/
-def branching (t : RoseTree β) : Set GornAddress := positionsWhere (fun s ↦ 2 ≤ s.arity) t
+def branching (t : RoseTree β) : Set GornAddress :=
+  positionsWhere (fun s ↦ 2 ≤ s.children.length) t
 
 theorem mem_branching {t : RoseTree β} {p : GornAddress} :
-    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.arity := Iff.rfl
+    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.children.length := Iff.rfl
 
 instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
   inferInstanceAs (DecidablePred (· ∈ positionsWhere _ t))
@@ -100,7 +101,7 @@ instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
 positions with at least two children. -/
 theorem isBranching_iff_mem_branching {t : RoseTree β} (p : t.Positions) :
     IsBranching p ↔ p.val ∈ t.branching := by
-  have hv : ∀ i < p.subtree.arity, p.val * .of i ∈ t.validPaths := fun i hi ↦
+  have hv : ∀ i < p.subtree.children.length, p.val * .of i ∈ t.validPaths := fun i hi ↦
     mul_of_mem_validPaths.2 ⟨_, p.getElem?_eq, hi⟩
   rw [mem_branching, p.getElem?_eq]
   simp only [Option.mem_def, Option.some.injEq, exists_eq_left']
@@ -164,7 +165,7 @@ variable {t new : RoseTree β} {a b c : GornAddress}
 
 theorem mem_branching_replaceAt {x : GornAddress} (h : ¬ c ≤ x) :
     x ∈ (t.replaceAt c new).branching ↔ x ∈ t.branching :=
-  mem_positionsWhere_replaceAt (fun _ _ _ _ ↦ by simp [arity]) h new
+  mem_positionsWhere_replaceAt (fun _ _ _ _ ↦ by simp) h new
 
 theorem mem_commandRelation_branching_replaceAt (h : ¬ c < a) :
     a ~[C[(t.replaceAt c new).branching]] b ↔ a ~[C[t.branching]] b :=
@@ -235,7 +236,7 @@ end Subtree
 
 /-- In a binary node a daughter c-commands exactly the positions below its sister. -/
 theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ}
-    (hm : t[m]? = some s) (hs : s.arity = 2) (hi : i < 2) (hq : q ∈ t.validPaths) :
+    (hm : t[m]? = some s) (hs : s.children.length = 2) (hi : i < 2) (hq : q ∈ t.validPaths) :
     t.CCommands (m * .of i) q ↔ m * .of (1 - i) ≤ q := by
   have hb : (m * .of i).parent ∈ t.branching := by
     rw [GornAddress.parent_mul_of]
@@ -249,7 +250,6 @@ theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ
     obtain ⟨s', hs', hj⟩ := mul_of_mem_validPaths.1 (validPaths_prefix_closed hq heq)
     obtain rfl : s = s' := Option.some.inj (hm.symm.trans hs')
     have hji : j ≠ i := fun h ↦ hnl (h ▸ heq)
-    rw [arity] at hs
     rwa [show 1 - i = j by omega]
   · intro h
     refine ⟨(GornAddress.lt_mul_of m _).trans_le h, fun h' ↦ ?_⟩

@@ -422,7 +422,7 @@ theorem mem_children_subtree : c ∈ p.subtree.children ↔ ∃ q, p ⋖ q ∧ q
 
 /-- The positions covering a position are its numbered daughters. -/
 theorem covBy_iff_exists_lt {q : Positions t} :
-    p ⋖ q ↔ ∃ i < p.subtree.arity, q.val = p.val * .of i := by
+    p ⋖ q ↔ ∃ i < p.subtree.children.length, q.val = p.val * .of i := by
   rw [covBy_iff, GornAddress.covBy_iff]
   refine exists_congr fun i ↦ ⟨fun h ↦ ⟨?_, h⟩, And.right⟩
   obtain ⟨s, hs, hi⟩ := mul_of_mem_validPaths.1 (h ▸ q.2)

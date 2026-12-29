@@ -150,16 +150,6 @@ theorem mul_of_mem_validPaths_of_le {t : RoseTree α} {p : GornAddress} {i j : �
 
 /-! ### Height along addresses -/
 
-theorem exists_mem_children_height_add_one {t : RoseTree α} (h : 1 < t.height) :
-    ∃ c ∈ t.children, c.height + 1 = t.height := by
-  cases t with
-  | node a cs =>
-    rw [height_node] at h ⊢
-    have hcs : cs ≠ [] := by rintro rfl; simp at h
-    obtain ⟨c, hc, hce⟩ := List.mem_map.mp (List.maximum_mem
-      (List.foldr_max_of_ne_nil (l := cs.map height) (by simpa using hcs)).symm)
-    exact ⟨c, hc, by rw [hce]; rfl⟩
-
 /-- A tree of height above `k` has a maximal descent of length `k`, along which the subtree at
 the prefix of length `i` has height `t.height - i`. -/
 theorem exists_getElem?_height_sub (t : RoseTree α) (k : ℕ) (hk : k < t.height) :
