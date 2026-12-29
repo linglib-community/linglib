@@ -21,10 +21,12 @@ targets on it search, its triggers are the sources, and its direction is the dir
 A blocker, on the tier and no trigger, halts the search, and the target takes the default.
 Without a default, and with targets that are undergoers, a harmonic word is a fixed point of the
 run, and where moreover the targets on the tier are all the undergoers and every trigger has a
-value, the fixed points are exactly the harmonic words. A system is saturated when every visible
-segment is a target that participates and has a value. On a saturated system the run's output is
-harmonic, and without a default the run writes the value of the first visible segment into every
-visible segment.
+value, the fixed points are exactly the harmonic words. The run's output is harmonic when every
+visible undergoer of the input is a target or already agrees with a segment before it that is no
+target, as in a harmonic stem followed by suffixes whose vowels lack a value. A disharmonic stem
+stays disharmonic, since its vowels are not targets. A system is saturated when every visible
+segment is a target that participates and has a value. On a saturated system without a default
+the run writes the value of the first visible segment into every visible segment.
 
 ## Main definitions
 
@@ -40,8 +42,8 @@ visible segment.
   undergoers and every trigger has a value, the harmonic words are the fixed points.
 * `Phonology.Harmony.System.apply_eq_map`: on a saturated system the run writes the value of
   the first visible segment into every visible segment.
-* `Phonology.Harmony.System.harmonic_apply`: on a saturated system the run's output is
-  harmonic.
+* `Phonology.Harmony.System.harmonic_apply`: the run's output is harmonic when the visible
+  undergoers of the input are targets or already agree with what precedes them.
 
 ## Implementation notes
 
@@ -129,13 +131,6 @@ theorem emit_of_not_onTier {s : α} (h : ¬ sys.pattern.OnTier s) (w : Option α
 
 /-! ### Fixed points and image -/
 
-private theorem isChain_toList_append_cons {R : α → α → Prop} (a? : Option α) (x : α)
-    (l : List α) :
-    (a?.toList ++ x :: l).IsChain R ↔ (∀ a ∈ a?, R a x) ∧ (x :: l).IsChain R := by
-  cases a? with
-  | none => simp
-  | some a => simp [List.isChain_cons_cons]
-
 /-- Without a default and with targets that are undergoers, a segment compatible with the one
 before it is output unchanged. -/
 theorem emit_some_eq_self_of_compatible (hd : sys.default = none)
@@ -161,7 +156,7 @@ theorem apply_eq_self_of_harmonic (hd : sys.default = none)
   exact h.imp fun _ _ ↦ sys.emit_some_eq_self_of_compatible hd hu
 
 /-- A system is saturated when every visible segment is a target that participates and has a
-value; on such a system the run decides the surface language. -/
+value. -/
 def Saturated : Prop :=
   ∀ s, sys.pattern.OnTier s →
     sys.IsTarget s ∧ sys.pattern.Participates s ∧ (sys.pattern.value s).isSome
@@ -231,32 +226,6 @@ private theorem scan_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesT
         sys.emit_of_not_onTier hx, sys.pattern.tier_cons_of_not_onTier hx]
       exact congrArg _ ih
 
-private theorem runFrom_harmonic (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier) :
-    ∀ (w : List α) (a? : Option α), (∀ a ∈ a?, sys.pattern.OnTier a) →
-      (a?.toList ++ sys.pattern.tier (sys.searchCopy.toMealy.runFrom a? w)).IsChain
-        sys.pattern.Compatible
-  | [], none, _ => List.isChain_nil
-  | [], some _, _ => List.isChain_singleton _
-  | x :: xs, a?, ha => by
-    by_cases hx : sys.pattern.OnTier x
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx]
-      have he : sys.pattern.OnTier (sys.searchCopy.emit a? x) :=
-        (sys.searchCopy.tier_emit_iff hw _ x).2 hx
-      rw [sys.pattern.tier_cons_of_onTier he, isChain_toList_append_cons]
-      have ih := runFrom_harmonic hs hw xs (some (sys.searchCopy.emit a? x))
-        (fun _ h ↦ Option.mem_some_iff.mp h ▸ he)
-      refine ⟨fun a ha' ↦ ?_, by simpa using ih⟩
-      obtain ⟨_, hpa, hv⟩ := hs a (ha a ha')
-      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hv
-      rw [Option.mem_def] at ha'
-      subst ha'
-      rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-        (by rw [sys.found_some_of_isTrigger hpa.1, hv])]
-      exact fun _ _ ↦ hv.trans (sys.value_write v x (hs x hx).1).symm
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
-        sys.pattern.tier_cons_of_not_onTier hx]
-      exact runFrom_harmonic hs hw xs a? ha
-
 /-- On a saturated system without a default whose writes stay visible, the run writes the
 value of the first visible segment in the direction of spreading into every visible
 segment. -/
@@ -269,12 +238,110 @@ theorem apply_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
   rw [SearchCopy.apply, searchCopy_direction, sys.scan_eq_map hs hw hd, ← Edge.map_orient,
     Edge.orient_orient]
 
-/-- On a saturated system whose writes stay visible, the run's output is harmonic. -/
-theorem harmonic_apply (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier) (w : List α) :
+/-! ### Harmonic outputs -/
+
+variable {sys}
+
+private theorem emit_eq_self_of_value_eq_none {q : Option α} {a : α} (ha : sys.pattern.OnTier a)
+    (h : sys.pattern.value (sys.searchCopy.emit q a) = none) : sys.searchCopy.emit q a = a := by
+  by_cases ht : sys.IsTarget a
+  · rw [sys.searchCopy.emit_of_isTarget ⟨ht, ha⟩] at h ⊢
+    rcases hc : sys.searchCopy.copied a q with _ | v
+    · rfl
+    · rw [hc] at h
+      exact absurd (h.symm.trans (sys.value_write v a ht)) (by simp)
+  · exact sys.searchCopy.emit_of_not_isTarget (fun h' ↦ ht h'.1) q
+
+private theorem compatible_emit {q : Option α} {a b : α} (ha : sys.pattern.OnTier a)
+    (hb : sys.pattern.OnTier b)
+    (hv : sys.pattern.IsTrigger a → sys.pattern.value a = none →
+      sys.default = none ∧ (sys.IsTarget b → sys.pattern.value b = none))
+    (h : sys.pattern.IsUndergoer b →
+      sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
+    sys.pattern.Compatible (sys.searchCopy.emit q a)
+      (sys.searchCopy.emit (some (sys.searchCopy.emit q a)) b) := fun hta hub ↦ by
+  by_cases ht : sys.IsTarget b
+  · rcases hx : sys.pattern.value (sys.searchCopy.emit q a) with _ | v
+    · have he := emit_eq_self_of_value_eq_none ha hx
+      rw [he] at hta hx
+      obtain ⟨hd, hbn⟩ := hv hta hx
+      rw [he, sys.searchCopy.emit_of_found_eq_none hd
+        (by rw [sys.found_some_of_isTrigger hta, hx]), hbn ht]
+    · rw [sys.emit_eq_write_of_found_eq_some ht hb (by rw [sys.found_some_of_isTrigger hta, hx]),
+        sys.value_write v b ht]
+  · rw [sys.searchCopy.emit_of_not_isTarget (s := b) fun h' ↦ ht h'.1] at hub ⊢
+    obtain ⟨hna, hc⟩ := (h hub).resolve_left ht
+    rw [sys.searchCopy.emit_of_not_isTarget (s := a) fun h' ↦ hna h'.1] at hta ⊢
+    exact hc hta hub
+
+private theorem isChain_tier_runFrom (hw : sys.searchCopy.PreservesTier) :
+    ∀ (w : List α) (q : Option α) (a : α), sys.pattern.OnTier a →
+      (∀ s ∈ a :: w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
+        sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none) →
+      ((a :: sys.pattern.tier w).IsChain fun a b ↦ sys.pattern.IsUndergoer b →
+        sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) →
+      (sys.searchCopy.emit q a :: sys.pattern.tier (sys.searchCopy.toMealy.runFrom
+        (some (sys.searchCopy.emit q a)) w)).IsChain sys.pattern.Compatible
+  | [], _, _, _, _, _ => List.isChain_singleton _
+  | x :: xs, q, a, ha, hv, hc => by
+    by_cases hx : sys.pattern.OnTier x
+    · rw [sys.pattern.tier_cons_of_onTier hx, List.isChain_cons_cons] at hc
+      rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx,
+        sys.pattern.tier_cons_of_onTier ((sys.searchCopy.tier_emit_iff hw _ x).2 hx),
+        List.isChain_cons_cons]
+      refine ⟨compatible_emit ha hx (fun ht hn ↦ ?_) hc.1,
+        isChain_tier_runFrom hw xs _ x hx (fun s hs ho ht hn ↦ ?_) hc.2⟩
+      · exact (hv a List.mem_cons_self ha ht hn).imp_right fun h ↦ h x List.mem_cons_self
+      · exact (hv s (List.mem_cons_of_mem _ hs) ho ht hn).imp_right
+          fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)
+    · rw [sys.pattern.tier_cons_of_not_onTier hx] at hc
+      rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
+        sys.pattern.tier_cons_of_not_onTier hx]
+      exact isChain_tier_runFrom hw xs q a ha (fun s hs ho ht hn ↦
+        (hv s (by simp only [List.mem_cons] at hs ⊢; tauto) ho ht hn).imp_right
+          fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)) hc
+
+private theorem isChain_tier_scan (hw : sys.searchCopy.PreservesTier) (w : List α)
+    (hv : ∀ s ∈ w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
+      sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none)
+    (hc : (sys.pattern.tier w).IsChain fun a b ↦ sys.pattern.IsUndergoer b →
+      sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
+    (sys.pattern.tier (sys.searchCopy.scan w)).IsChain sys.pattern.Compatible := by
+  rw [SearchCopy.scan_eq_runFrom]
+  induction w with
+  | nil => exact List.isChain_nil
+  | cons x xs ih =>
+    have hv' : ∀ s ∈ x :: xs, sys.pattern.OnTier s → sys.pattern.IsTrigger s →
+        sys.pattern.value s = none →
+          sys.default = none ∧ ∀ t ∈ xs, sys.IsTarget t → sys.pattern.value t = none :=
+      fun s hs ho ht hn ↦
+        (hv s hs ho ht hn).imp_right fun h t ht ↦ h t (List.mem_cons_of_mem _ ht)
+    by_cases hx : sys.pattern.OnTier x
+    · rw [sys.pattern.tier_cons_of_onTier hx] at hc
+      rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx,
+        sys.pattern.tier_cons_of_onTier ((sys.searchCopy.tier_emit_iff hw _ x).2 hx)]
+      exact isChain_tier_runFrom hw xs none x hx hv' hc
+    · rw [sys.pattern.tier_cons_of_not_onTier hx] at hc
+      rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
+        sys.pattern.tier_cons_of_not_onTier hx]
+      exact ih (fun s hs ↦ hv' s (List.mem_cons_of_mem _ hs)) hc
+
+/-- The run's output is harmonic when every undergoer on the tier of the input is a target, or
+follows a segment that is no target and with which it is compatible. The writes must stay
+visible, and a word with a trigger that has no value must have targets without values and a
+system without a default. -/
+theorem harmonic_apply (hw : sys.searchCopy.PreservesTier) (w : List α)
+    (hv : ∀ s ∈ w, sys.pattern.OnTier s → sys.pattern.IsTrigger s → sys.pattern.value s = none →
+      sys.default = none ∧ ∀ t ∈ w, sys.IsTarget t → sys.pattern.value t = none)
+    (hc : (sys.pattern.tier (sys.pattern.direction.orient w)).IsChain fun a b ↦
+      sys.pattern.IsUndergoer b →
+        sys.IsTarget b ∨ ¬ sys.IsTarget a ∧ sys.pattern.Compatible a b) :
     sys.pattern.Harmonic (sys.searchCopy.apply w) := by
+  have hm (s : α) : s ∈ sys.pattern.direction.orient w ↔ s ∈ w := by
+    cases sys.pattern.direction <;> simp
   rw [sys.pattern.harmonic_iff_isChain_orient, SearchCopy.apply, searchCopy_direction,
     Edge.orient_orient]
-  exact sys.runFrom_harmonic hs hw _ none (fun _ h ↦ by cases h)
+  exact isChain_tier_scan hw _ (by simpa only [hm] using hv) hc
 
 end System
 
