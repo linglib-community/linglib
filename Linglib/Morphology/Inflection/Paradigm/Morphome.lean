@@ -12,11 +12,10 @@ public import Mathlib.Order.Setoid.Partition
 /-!
 # Morphomes
 
-The cells of a paradigm that receive the same form make up a syncretism class, an equivalence
-class of the kernel of the function `p : Cell → F` from cells to forms. A morphome is a syncretism
-class of more than one cell that is not a natural class. This file defines syncretism classes,
-morphomes relative to a predicate `Natural : Set Cell → Prop`, and the natural classes given by a
-conjunction of feature values, where a feature is the partition of the cells it induces.
+The *syncretism class* of a cell is the set of cells of the paradigm that receive the same form. A
+*morphome* is a syncretism class of more than one cell that is not a natural class. The natural
+classes can be given by conjunctions of feature values, where a feature is the partition of the
+cells that it induces.
 
 ## Main definitions
 
@@ -45,7 +44,8 @@ namespace Morphology
 
 variable {Cell F : Type*}
 
-/-- The syncretism class of the cell `a`, the cells that `p` realizes as it does `a`. -/
+/-- The **syncretism class** of the cell `a` is the set of cells that `p` realizes as it does
+`a`. -/
 def syncretismClass (p : Cell → F) (a : Cell) : Set Cell := {x | p x = p a}
 
 theorem syncretismClass_mem_classes (p : Cell → F) (a : Cell) :
@@ -56,7 +56,7 @@ theorem coe_formCells [Fintype Cell] [DecidableEq F] (p : Cell → F) (a : Cell)
     (formCells p (p a) : Set Cell) = syncretismClass p a := by
   ext c; simp [syncretismClass]
 
-/-- A morphome is a syncretism class of `p` that has more than one cell and is not a `Natural`
+/-- A **morphome** is a syncretism class of `p` that has more than one cell and is not a `Natural`
 class. -/
 def IsMorphome (p : Cell → F) (Natural : Set Cell → Prop) (c : Set Cell) : Prop :=
   c ∈ (Setoid.ker p).classes ∧ c.Nontrivial ∧ ¬ Natural c
@@ -79,9 +79,8 @@ theorem isMorphome_of_formCells [Fintype Cell] [DecidableEq F] (p : Cell → F) 
 
 variable {ι : Type*}
 
-/-- A set of cells is a value conjunction for the features `feats` when it consists of the cells
-that agree with some cell on some of the features. These are the natural classes of
-[herce-2023]. -/
+/-- A set of cells is a **value conjunction** for the features `feats` if it consists of the cells
+that agree with some cell on some of the features. These are the natural classes of [herce-2023]. -/
 def IsValueConjunction (feats : ι → Setoid Cell) (X : Set Cell) : Prop :=
   ∃ (S : Finset ι) (c₀ : Cell), X = {c | ∀ i ∈ S, feats i c c₀}
 
