@@ -56,8 +56,8 @@ structure WithAlternatives (α : Type*) where
   /-- The denotation the expression would have with no focus on it. -/
   ordinary : α
   /-- The alternatives the expression evokes. Rooth's containment constraint, that they include
-  the ordinary value, is the predicate `WellFormed` rather than a field, so that composition is a
-  `Monad`. -/
+  the ordinary value, is the predicate `WellFormed` rather than a field, since a strong restriction
+  in Büring's unalternative semantics excludes that value. -/
   alternatives : Set α
 
 /-- The meaning of an expression without a focus feature evokes only its ordinary value. -/
