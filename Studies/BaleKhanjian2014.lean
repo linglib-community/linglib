@@ -14,7 +14,7 @@ public import Linglib.Semantics.Composition.LiftRel
 public import Mathlib.Data.PFun
 public import Linglib.Semantics.Plurality.Number
 public import Linglib.Semantics.Presupposition.Strengthening
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Linglib.Data.Examples.BaleKhanjian2014
 public import Linglib.Data.Examples.Readers
 
@@ -49,7 +49,7 @@ interpreted by functional application over worlds that are sets of boys, a funct
 undefined argument being undefined, and a tree's presupposition is the set of worlds where it has a
 defined value. The plural is Harbour's $[-\text{atomic}]$, the paper's *sup* is the set of greatest
 members, and the null determiner +DEF is `iota`, the factoring of
-`Linglib/Semantics/Reference/Iota.lean`. The allomorphs *-n* and *-ə* are one morpheme and the
+`Linglib/Core/Data/Part/Iota.lean`. The allomorphs *-n* and *-ə* are one morpheme and the
 verb's agreement is spelled out with the subject, so a plural alternative replaces the number head
 alone, as the paper derives it. The number head, the numeral and the adjoined definite marker have
 their own categories; the paper leaves the last two unlabelled, and as a determiner the marker could

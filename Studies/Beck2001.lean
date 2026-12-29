@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Quantifier.Defs
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Order.SuccPred.Relation

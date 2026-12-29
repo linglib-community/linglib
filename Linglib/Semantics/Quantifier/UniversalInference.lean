@@ -28,6 +28,8 @@ is invariant under permutations, a universal presupposition over `R` already mak
 
 ## Main results
 
+* `Trivalent.deployDeterminer_of_conservative`: a conservative determiner is deployed on a scope
+  defined throughout its restrictor with its classical value.
 * `Trivalent.universalEntailment_deployQuantifier_iff_le_every`,
   `Trivalent.universalAntiEntailment_deployQuantifier_iff_some_le`: the universal inferences of a
   deployed monotone quantifier.
@@ -53,6 +55,17 @@ namespace Trivalent
 open Quantifier Quantifier.Det
 
 variable {α : Type*} {R : Set α} {Q : Quantifier α}
+
+/-! ### Conservative determiners -/
+
+open Classical in
+/-- A conservative determiner with a classical restrictor, deployed on a scope defined throughout
+the restrictor, has its classical value: the restrictor filters the gaps of the scope. -/
+theorem deployDeterminer_of_conservative {D : Det α} (hD : D.Conservative) {A : α → Trivalent}
+    (h : ∀ u ∈ R, A u ≠ .undefined) :
+    deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = ofProp (D R (posExt A)) := by
+  rw [deployDeterminer_ofProp_left]
+  exact deployQuantifier_of_dependsOn (hD.dependsOn R) h
 
 /-! ### Monotone quantifiers -/
 

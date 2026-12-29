@@ -7,8 +7,8 @@ module
 
 public import Linglib.Logic.Trivalent.Part
 public import Linglib.Logic.Trivalent.Regular
-public import Linglib.Semantics.Quantifier.Defs
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
+public import Linglib.Core.Logic.Function.DependsOn
 
 /-!
 # Peters-Kleene deployment
@@ -51,8 +51,9 @@ it, the restrictor filters the gaps of the scope.
 
 ## Implementation notes
 
-`Set U → Prop` is `Quantifier U` by definition, so quantifiers and determiners deploy as they are. A
-failed reduction is `Part.none`, where George has a constant function to the failure value.
+A quantifier over `U` is a `Set U → Prop` and a determiner a `Set U → Set U → Prop`, so both deploy
+as they are. A failed reduction is `Part.none`, where George has a constant function to the failure
+value.
 
 `Trivalent.deploy` takes the repairs of its arguments and not the arguments, so that truth functions
 and determiners are deployed by one definition. George defines deployment for truth functions of any
@@ -235,8 +236,6 @@ end Connectives
 
 section DependsOn
 
-open Quantifier
-
 variable {U : Type*} {R : Set U} {A : U → Trivalent}
 
 /-- Intersecting the sets in the interval of a predicate with `R` gives the interval between the
@@ -252,7 +251,7 @@ theorem image_inter_interval (R : Set U) (A : U → Trivalent) :
       Set.union_eq_left.2 hX.1]
 
 /-- A quantifier that lives on `R` is deployed on the part of its argument inside `R`. -/
-theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Set.DependsOn Q R)
+theorem deployQuantifier_eq_supervaluationOn_inter {Q : Set U → Prop} (hQ : Set.DependsOn Q R)
     (A : U → Trivalent) : deployQuantifier Q A =
       supervaluationOn (Set.Icc (R ∩ posExt A) (R ∩ (negExt A)ᶜ)) Q := by
   rw [deployQuantifier,
@@ -262,7 +261,7 @@ theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Set.
 
 /-- If a quantifier lives on `R`, then so does its deployment: it reads its argument on `R`
 alone. -/
-theorem dependsOn_deployQuantifier {Q : Quantifier U} (hQ : Set.DependsOn Q R) :
+theorem dependsOn_deployQuantifier {Q : Set U → Prop} (hQ : Set.DependsOn Q R) :
     DependsOn (deployQuantifier Q) R := fun A A' h ↦ by
   rw [deployQuantifier_eq_supervaluationOn_inter hQ, deployQuantifier_eq_supervaluationOn_inter hQ]
   have h' : Set.EqOn A A' R := fun u hu ↦ h u hu
@@ -272,7 +271,7 @@ theorem dependsOn_deployQuantifier {Q : Quantifier U} (hQ : Set.DependsOn Q R) :
 open Classical in
 /-- A quantifier that lives on `R`, deployed on a predicate defined throughout `R`, has its
 classical value: the gaps of the argument outside `R` are filtered. -/
-theorem deployQuantifier_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R)
+theorem deployQuantifier_of_dependsOn {Q : Set U → Prop} (hQ : Set.DependsOn Q R)
     (h : ∀ u ∈ R, A u ≠ .undefined) : deployQuantifier Q A = ofProp (Q (posExt A)) := by
   rw [← deployQuantifier_ofProp]
   refine dependsOn_deployQuantifier hQ fun u hu ↦ ?_
@@ -305,15 +304,6 @@ restrictor. -/
     [DecidablePred (· ∈ R)] (A : U → Trivalent) :
     deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = deployQuantifier (D R) A := by
   simp [deployDeterminer, deployQuantifier]
-
-open Classical in
-/-- A conservative determiner with a classical restrictor, deployed on a scope defined throughout
-the restrictor, has its classical value: the restrictor filters the gaps of the scope. -/
-theorem deployDeterminer_of_conservative {D : Quantifier.Det U} (hD : D.Conservative) {R : Set U}
-    (h : ∀ u ∈ R, A u ≠ .undefined) :
-    deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = ofProp (D R (posExt A)) := by
-  rw [deployDeterminer_ofProp_left]
-  exact deployQuantifier_of_dependsOn (hD.dependsOn R) h
 
 end Determiner
 

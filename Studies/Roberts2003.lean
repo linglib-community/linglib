@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Dynamic.FileChange
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Linglib.Data.Examples.Roberts2003
 
 /-!

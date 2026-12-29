@@ -9,7 +9,7 @@ public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Plurality.Number
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Presupposition.Strengthening
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 
 /-!
 # Jeretič et al. (2025): Core concepts and indirect alternatives

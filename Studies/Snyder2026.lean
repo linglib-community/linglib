@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Snyder2026
 public import Mathlib.Data.Set.Card
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Linglib.Data.Examples.Readers
 public import Mathlib.Data.Set.List
 

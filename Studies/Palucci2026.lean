@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Subsingleton
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.QuantifierRaising
 public import Linglib.Data.Examples.Palucci2026
