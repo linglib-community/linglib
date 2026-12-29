@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Propositional.Trivalent
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Logic.Trivalent.Proposition
 
 /-!
 # Formulas of the propositional fragment
@@ -17,17 +17,26 @@ trigger `trigger p p'` presupposes `p` and asserts `p'`, and its classical meani
 conjunction of the two.
 
 A formula has a classical meaning, a set of worlds, and a trivalent meaning under given
-three-valued connectives. The *filtering* connectives are the Middle Kleene ones.
+three-valued connectives. The *filtering* connectives are the Middle Kleene ones. Where the
+trivalent meaning under the Weak, Middle or Strong Kleene connectives is defined, it agrees with the
+classical one. When every trigger is accommodated where it stands, the two agree everywhere.
 
 ## Main definitions
 
 * `Formula`: the formulas built from atoms and triggers.
-* `Formula.truth`: the classical meaning.
+* `Formula.valuation`, `Formula.truth`: the classical meaning of the letters and of a formula.
 * `Formula.eval`: the trivalent meaning under given connectives.
 * `Formula.strongKleene`, `Formula.middleKleene`, `Formula.weakKleene`: the Strong, Middle and
   Weak Kleene evaluations.
 * `Formula.accommodate`: the formula with every trigger replaced by the conjunction of its
   presupposition and its assertion.
+
+## Main results
+
+* `Formula.eval_kLE_ofProp`: the trivalent meaning is at most as informative as the classical one,
+  under connectives at most as informative as the Strong Kleene ones.
+* `Formula.middleKleene_accommodate`: with every trigger accommodated, the filtering evaluation is
+  the classical meaning.
 
 ## Implementation notes
 
@@ -40,7 +49,7 @@ The conditional is material, and its Strong Kleene clause is defined from negati
 
 * [schlenker-2009]
 * [kalomoiros-2023]
-* [karttunen-1974-presupposition]
+* [heim-1983]
 * [peters-1979]
 -/
 
@@ -88,14 +97,17 @@ end Formula
 
 namespace Formula
 
-open Classical
+open Classical Bilattice
 
 variable (I : Atom → Set W)
 
-/-- The classical meaning of a formula (C.2) is its value in sets of worlds, where a trigger denotes
-the conjunction of its two parts. -/
+/-- The classical valuation of the letters gives an atom its interpretation and a trigger the
+conjunction of its two parts. -/
+def valuation : Atom ⊕ Atom × Atom → Set W := Sum.elim I fun t ↦ I t.1 ∩ I t.2
+
+/-- The classical meaning of a formula (C.2) is its value in sets of worlds. -/
 def truth (F : Formula Atom) : Set W :=
-  Propositional.Formula.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2) F
+  Propositional.Formula.eval (.set W) (valuation I) F
 
 @[simp] theorem truth_atom (p : Atom) : (atom p).truth I = I p := rfl
 
@@ -143,85 +155,58 @@ noncomputable abbrev middleKleene : Formula Atom → W → Trivalent := eval I .
 /-- The Weak Kleene evaluation. -/
 noncomputable abbrev weakKleene : Formula Atom → W → Trivalent := eval I .weakKleene
 
+/-! ### The classical and the trivalent meaning -/
+
+section Classical
+
+variable {I} {w : W}
+
+theorem model_kLE_ofProp (a : Atom ⊕ Atom × Atom) :
+    model I w a ≤ₖ Trivalent.ofProp (w ∈ valuation I a) := by
+  rcases a with p | ⟨p, p'⟩
+  · exact kLE_refl _
+  · by_cases h : w ∈ I p <;> simp [model, valuation, Trivalent.condEvent_apply, h, kLE_refl]
+
+/-- Under connectives at most as informative as the Strong Kleene ones, the trivalent meaning of a
+formula is at most as informative as its classical meaning. -/
+theorem eval_kLE_ofProp {C : Trivalent.Connectives}
+    (hC : ∀ (c : Connective) x y, c.table C x y ≤ₖ c.table .strongKleene x y) (F : Formula Atom) :
+    eval I C F w ≤ₖ Trivalent.ofProp (w ∈ F.truth I) :=
+  Propositional.Formula.eval_rel (R := fun x A ↦ x ≤ₖ Trivalent.ofProp (w ∈ A))
+    (fun x A h ↦ by simpa using compl_kLE_compl_iff.2 h) nofun
+    (fun c x A hx y B hy ↦ kLE_trans (hC c x y) <| by
+      cases c
+      · simpa using inf_kLE_inf hx hy
+      · simpa using sup_kLE_sup hx hy
+      · simpa [himp_eq, or_comm] using sup_kLE_sup (compl_kLE_compl_iff.2 hx) hy)
+    model_kLE_ofProp F
+
+theorem middleKleene_eq_ofProp {F : Formula Atom} (h : F.middleKleene I w ≠ .undefined) :
+    F.middleKleene I w = Trivalent.ofProp (w ∈ F.truth I) :=
+  Trivalent.eq_of_kLE (eval_kLE_ofProp Connective.table_middleKleene_kLE F) h
+
+end Classical
+
+/-! ### Accommodation -/
+
 /-- The local accommodation of [heim-1983] replaces each trigger by the conjunction of its
 presupposition and its assertion. -/
 def accommodate (F : Formula Atom) : Formula Atom :=
   Propositional.Formula.bind (Sum.elim atom fun t ↦ bin .conj (atom t.1) (atom t.2)) F
 
-@[simp] theorem accommodate_atom (p : Atom) : (atom p).accommodate = atom p := rfl
-
-@[simp] theorem accommodate_trigger (p p' : Atom) :
-    (trigger p p').accommodate = bin .conj (atom p) (atom p') := rfl
-
-@[simp] theorem accommodate_not (F : Formula Atom) : (not F).accommodate = not F.accommodate :=
-  rfl
-
-@[simp] theorem accommodate_bin (c : Connective) (F G : Formula Atom) :
-    (bin c F G).accommodate = bin c F.accommodate G.accommodate := rfl
-
-@[simp] theorem truth_accommodate (F : Formula Atom) : F.accommodate.truth I = F.truth I := by
-  rw [truth, accommodate, Propositional.Formula.eval_bind]
-  refine congrArg (fun v ↦ Propositional.Formula.eval (.set W) v F) (funext fun a ↦ ?_)
-  rcases a with p | ⟨p, p'⟩
-  · rfl
-  · exact Set.ext fun w ↦ Iff.rfl
-
-variable {w : W}
-
-theorem middleKleene_bin_ne_undefined_iff {c : Connective} {F G : Formula Atom}
-    (hF : F.middleKleene I w ≠ .undefined → F.middleKleene I w = Trivalent.ofProp (w ∈ F.truth I)) :
-    (bin c F G).middleKleene I w ≠ .undefined ↔
-      F.middleKleene I w ≠ .undefined ∧
-        (w ∈ c.localContext Set.univ (F.truth I) → G.middleKleene I w ≠ .undefined) := by
-  simp only [middleKleene, eval_bin] at hF ⊢
-  refine ⟨fun h ↦ ?_, fun ⟨h, hG⟩ ↦ ?_⟩
-  · have h' : F.middleKleene I w ≠ .undefined := by cases c <;> simp_all
-    rw [hF h'] at h
-    exact ⟨h', fun hl ↦ by cases c <;> simp_all [Connective.localContext]⟩
-  · rw [hF h]
-    cases c <;> by_cases ht : w ∈ F.truth I <;>
-      simp_all [Connective.localContext]
-
-theorem middleKleene_eq_ofProp {F : Formula Atom} (h : F.middleKleene I w ≠ .undefined) :
-    F.middleKleene I w = Trivalent.ofProp (w ∈ F.truth I) := by
-  induction F using Formula.induction with
-  | atom p => rfl
-  | trigger p p' =>
-    by_cases hp : w ∈ I p <;>
-      simp_all [middleKleene, eval_trigger, Trivalent.condEvent_apply]
-  | not F ih =>
-    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq,
-      Trivalent.compl_eq_undefined_iff] at h ⊢
-    simp [ih h]
-  | bin c F G ihF ihG =>
-    obtain ⟨hF, hG⟩ := (middleKleene_bin_ne_undefined_iff I ihF).1 h
-    simp only [middleKleene, eval_bin, ihF hF]
-    cases c <;> by_cases ht : w ∈ F.truth I <;>
-      simp_all [Connective.localContext, Connective.eval]
-
-theorem middleKleene_bin_ne_undefined {c : Connective} {F G : Formula Atom} :
-    (bin c F G).middleKleene I w ≠ .undefined ↔
-      F.middleKleene I w ≠ .undefined ∧
-        (w ∈ c.localContext Set.univ (F.truth I) → G.middleKleene I w ≠ .undefined) :=
-  middleKleene_bin_ne_undefined_iff I (middleKleene_eq_ofProp I)
-
-theorem nonempty_atom : Formula Atom → Nonempty Atom
-  | atom p => ⟨p⟩
-  | trigger p _ => ⟨p⟩
-  | not F => nonempty_atom F
-  | bin _ F _ => nonempty_atom F
-
-theorem subset_dom_middleKleene_bin_iff {c : Connective} {F G : Formula Atom} {C : Set W} :
-    C ⊆ Trivalent.dom ((bin c F G).middleKleene I) ↔
-      C ⊆ Trivalent.dom (F.middleKleene I) ∧
-        c.localContext C (F.truth I) ⊆ Trivalent.dom (G.middleKleene I) := by
-  have hl (w) : w ∈ c.localContext C (F.truth I) ↔ w ∈ C ∧
-      w ∈ c.localContext Set.univ (F.truth I) := by
-    cases c <;> simp [Connective.localContext]
-  simp only [Set.subset_def, Trivalent.mem_dom, middleKleene_bin_ne_undefined I, hl,
-      and_imp]
-  exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw hc ↦ (h w hw).2 hc⟩,
-    fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
+/-- With every trigger locally accommodated, the filtering evaluation of a formula is its classical
+meaning, so no presupposition projects. -/
+theorem middleKleene_accommodate (F : Formula Atom) :
+    F.accommodate.middleKleene I = fun w ↦ Trivalent.ofProp (w ∈ F.truth I) := by
+  funext w
+  rw [middleKleene, eval, accommodate, Propositional.Formula.eval_bind]
+  refine Propositional.Formula.eval_rel (R := fun x A ↦ x = Trivalent.ofProp (w ∈ A))
+    (fun x A h ↦ by simp [h]) nofun (fun c x A hx y B hy ↦ ?_) (fun a ↦ ?_) F
+  · subst hx hy
+    cases c <;> by_cases hA : w ∈ A <;> by_cases hB : w ∈ B <;> simp [hA, hB]
+  · rcases a with p | ⟨p, p'⟩
+    · rfl
+    · by_cases h : w ∈ I p <;> simp [model, valuation, h]
 
 end Formula
 

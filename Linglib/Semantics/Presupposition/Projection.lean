@@ -58,13 +58,6 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
 
-@[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
-  induction F using Formula.induction with
-  | atom => rfl
-  | trigger => rfl
-  | not F ih => simp [triggers, ih]
-  | bin c F G ihF ihG => simp [triggers, ihF, ihG]
-
 theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
     (h : o ∈ F.triggers) : o.1.plug (trigger o.2.1 o.2.2) = F := by
   induction F using Formula.induction generalizing o with
@@ -113,7 +106,12 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
       refine ⟨fun h hc o ho hl ↦ h o ho ?_, fun h o ho hl ↦ ?_⟩
       · rw [localContext_eq_inter]; exact ⟨hc, hl⟩
       · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
-    rw [hG, middleKleene_bin_ne_undefined I]
+    rw [hG]
+    change c.table .middleKleene (F.middleKleene I w) (G.middleKleene I w) ≠ .undefined ↔ _
+    by_cases hF : F.middleKleene I w = .undefined
+    · cases c <;> simp [hF]
+    · rw [middleKleene_eq_ofProp hF]
+      cases c <;> by_cases ht : w ∈ F.truth I <;> simp [Connective.localContext, ht]
 
 /-- Under the Weak Kleene connectives every presupposition projects. This is the projection rule of
 [langendoen-savin-1971], which [karttunen-1973] calls the cumulative hypothesis. -/
@@ -128,12 +126,6 @@ theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula At
   · simp [Formula.model] at hu
   · obtain ⟨K, hK⟩ := Formula.inr_mem_atoms_iff.1 ha
     simp [Formula.model, Trivalent.condEvent, h _ hK] at hu
-
-/-- With every trigger locally accommodated, the filtering evaluation is defined everywhere. -/
-theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
-    Trivalent.IsBivalent (F.accommodate.middleKleene I) :=
-  (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun w ↦
-    (Formula.middleKleene_ne_undefined_iff I _ w).2 (by simp)
 
 /-- The filtering evaluation of a formula is defined throughout a context iff the presupposition of
 each trigger is satisfied in its local context. -/
