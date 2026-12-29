@@ -252,18 +252,11 @@ theorem measureMutualInfo_prod (ν₁ : Measure S) (ν₂ : Measure T) [IsProbab
     [IsProbabilityMeasure ν₂] : Im[ν₁.prod ν₂] = 0 := by
   rw [measureMutualInfo, Measure.fst_prod, Measure.snd_prod, klDiv_self, ENNReal.toReal_zero]
 
-private theorem klDiv_map_swap_le (ρ : Measure (S × T)) [IsFiniteMeasure ρ] :
-    klDiv (ρ.map Prod.swap) ((ρ.map Prod.swap).fst.prod (ρ.map Prod.swap).snd) ≤
-      klDiv ρ (ρ.fst.prod ρ.snd) := by
-  rw [Measure.fst_map_swap, Measure.snd_map_swap, ← Measure.prod_swap]
-  exact klDiv_map_le _ _ measurable_swap
-
 /-- Mutual information is symmetric in the two coordinates. -/
 theorem measureMutualInfo_map_swap (ρ : Measure (S × T)) [IsFiniteMeasure ρ] :
     Im[ρ.map Prod.swap] = Im[ρ] := by
-  refine congrArg ENNReal.toReal ((klDiv_map_swap_le ρ).antisymm ?_)
-  simpa [Measure.map_map measurable_swap measurable_swap] using
-    klDiv_map_swap_le (ρ.map Prod.swap)
+  rw [measureMutualInfo, Measure.fst_map_swap, Measure.snd_map_swap, ← Measure.prod_swap]
+  exact congrArg ENNReal.toReal (klDiv_map_equiv (MeasurableEquiv.prodComm (α := S) (β := T)) _ _)
 
 section Map
 

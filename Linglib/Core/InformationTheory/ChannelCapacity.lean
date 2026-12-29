@@ -113,42 +113,6 @@ theorem toReal_klDiv_eq_integral_log_sub [Nonempty C] {c : C} (hc : μ {c} ≠ 0
     log_mul hpc hk, log_div hk hw']
   ring
 
-/-- The Bayesian decoder maximizes the expected log score of the input. No decoder that charges
-every input the posterior charges does better, even one that gives no guess at some outputs. -/
-theorem sum_mul_integral_log_le [Nonempty C] (φ : W → Measure C)
-    [∀ w, IsZeroOrProbabilityMeasure (φ w)] (hφ : ∀ w, (κ ∘ₘ μ) {w} ≠ 0 → (κ†μ) w ≪ φ w) :
-    ∑ c, μ.real {c} * ∫ w, log ((φ w).real {c}) ∂(κ c)
-      ≤ ∑ c, μ.real {c} * ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) := by
-  rw [← sub_nonneg]
-  have key : ∑ c, μ.real {c} * ∫ w, log (((κ†μ) w).real {c}) ∂(κ c)
-        - ∑ c, μ.real {c} * ∫ w, log ((φ w).real {c}) ∂(κ c)
-      = ∑ w, (κ ∘ₘ μ).real {w} * (klDiv ((κ†μ) w) (φ w)).toReal := by
-    simp only [integral_fintype .of_finite, smul_eq_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun w _ ↦ ?_
-    have hb (c : C) : μ.real {c} * ((κ c).real {w} * log (((κ†μ) w).real {c}))
-          - μ.real {c} * ((κ c).real {w} * log ((φ w).real {c}))
-        = (κ ∘ₘ μ).real {w} * (((κ†μ) w).real {c}
-          * (log (((κ†μ) w).real {c}) - log ((φ w).real {c}))) := by
-      linear_combination (log ((φ w).real {c}) - log (((κ†μ) w).real {c}))
-        * comp_real_mul_posterior_real κ μ c w
-    simp_rw [hb, ← Finset.mul_sum]
-    obtain hw | hw := eq_or_ne ((κ ∘ₘ μ) {w}) 0
-    · rw [measureReal_def, hw, ENNReal.toReal_zero, zero_mul, zero_mul]
-    have : IsProbabilityMeasure (φ w) := (eq_zero_or_isProbabilityMeasure (φ w)).resolve_left
-      fun h0 ↦ NeZero.ne ((κ†μ) w) (Measure.measure_univ_eq_zero.1 (hφ w hw (by rw [h0]; rfl)))
-    rw [toReal_klDiv_eq_sum_log_div (hφ w hw)]
-    congr 1
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    obtain hp | hp := eq_or_ne (((κ†μ) w).real {c}) 0
-    · simp [hp]
-    have hφc : (φ w).real {c} ≠ 0 := fun h ↦ hp <|
-      (measureReal_eq_zero_iff (measure_ne_top _ _)).2
-        (hφ w hw ((measureReal_eq_zero_iff (measure_ne_top _ _)).1 h))
-    rw [log_div hp hφc]
-  rw [key]
-  exact Finset.sum_nonneg fun w _ ↦ mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg
-
 private theorem integral_add_measureEntropy_eq_sum (f : C → ℝ) :
     ∫ s, f s ∂μ + Hm[μ] = ∑ s, μ.real {s} * (f s - log (μ.real {s})) := by
   rw [integral_fintype .of_finite, measureEntropy_eq_sum, ← Finset.sum_add_distrib]
@@ -209,22 +173,13 @@ mutual information. -/
 private theorem integral_integral_log_add_measureEntropy_le (hμ : ∀ c, μ {c} ≠ 0)
     (ν : Measure C) [IsProbabilityMeasure ν] :
     ∫ c, ∫ w, log (((κ†μ) w).real {c}) ∂(κ c) ∂ν + Hm[ν] ≤ Im[ν ⊗ₘ κ] := by
-    rw [integral_add_measureEntropy_eq_sum, measureMutualInfo_compProd_eq_sum_log]
-    simp only [mul_sub, Finset.sum_sub_distrib, sub_le_sub_iff_right]
-    refine sum_mul_integral_log_le κ ν (κ†μ) fun w hw ↦ ?_
-    refine Measure.absolutelyContinuous_of_singleton fun c hc ↦ ?_
-    obtain ⟨c', hc', hk'⟩ : ∃ c', ν {c'} ≠ 0 ∧ κ c' {w} ≠ 0 := by
-      by_contra! h0
-      apply hw
-      rw [Measure.comp_apply_singleton]
-      refine Finset.sum_eq_zero fun c' _ ↦ ?_
-      by_cases hν : ν {c'} = 0
-      · rw [hν, zero_mul]
-      · rw [h0 c' hν, mul_zero]
-    have hμw : (κ ∘ₘ μ) {w} ≠ 0 := Measure.comp_apply_singleton_ne_zero κ μ (hμ c') hk'
-    by_contra hne
-    exact (posterior_apply_singleton_ne_zero_iff κ μ hμw c).2
-      ⟨hμ c, ((posterior_apply_singleton_ne_zero_iff κ ν hw c).1 hne).2⟩ hc
+  have hν : ν ≪ μ := Measure.absolutelyContinuous_of_singleton fun c hc ↦ (hμ c hc).elim
+  have h := sum_mul_toReal_klDiv κ ν (κ ∘ₘ μ) fun c _ ↦ κ.absolutelyContinuous_comp μ (hμ c)
+  simp only [toReal_klDiv_eq_integral_log_sub κ μ (hμ _), mul_sub, Finset.sum_sub_distrib] at h
+  rw [integral_fintype .of_finite]
+  simp only [smul_eq_mul]
+  linarith [toReal_klDiv_add_measureEntropy hν, ENNReal.toReal_mono (klDiv_ne_top hν .of_finite)
+    (klDiv_comp_right_le (μ := ν) (ν := μ) κ)]
 
 /-- An input distribution achieves capacity with positive mass everywhere exactly when it is the
 counting measure tilted by each input's expected log posterior. -/
