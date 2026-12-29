@@ -47,15 +47,14 @@ where
   | t, [] => some t
   | t, i :: rest => t.children[i]?.bind fun c ↦ go c rest
 
-/-- The positions of `t` are the addresses inside it. Node identity is the position, never the
-subtree, since identical subtrees occur at several positions, so orders and graphs live on
-positions. -/
+/-- The *positions* of `t` are the addresses inside it. Identical subtrees may occur at several
+positions, so a node is identified by its position and not by its subtree. -/
 def validPaths (t : RoseTree α) : Set GornAddress := {p | (t.subtreeAt p).isSome}
 
 instance (t : RoseTree α) : DecidablePred (· ∈ t.validPaths) :=
   fun p ↦ inferInstanceAs (Decidable ((t.subtreeAt p).isSome = true))
 
-/-- A tree is indexed by Gorn addresses: `t[p]?` is the subtree at `p`, and `t[p]` the subtree at
+/-- A tree is indexed by Gorn addresses, with `t[p]?` the subtree at `p` and `t[p]` the subtree at
 an address inside `t`. -/
 instance : GetElem? (RoseTree α) GornAddress (RoseTree α) fun t p ↦ p ∈ t.validPaths where
   getElem t p h := (t.subtreeAt p).get h

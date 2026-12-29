@@ -148,7 +148,7 @@ theorem fold_hom (h : β → γ) {f : α → List β → β} {g : α → List γ
 
 /-! ### Functoriality -/
 
-/-- Relabel every node by `f`, preserving shape. -/
+/-- The tree with every node relabelled by `f` and the same shape. -/
 def map (f : α → β) : RoseTree α → RoseTree β :=
   fold fun a cs ↦ RoseTree.node (f a) cs
 
@@ -178,7 +178,7 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Inj
 
 /-! ### The number of nodes -/
 
-/-- The number of nodes. A leaf counts as `1`. -/
+/-- The number of nodes of a tree, so that a leaf has one. -/
 def numNodes : RoseTree α → ℕ :=
   fold fun _ ns ↦ ns.sum + 1
 
@@ -195,7 +195,7 @@ theorem numNodes_pos (t : RoseTree α) : 0 < numNodes t := by
 
 /-! ### The frontier -/
 
-/-- The ordered frontier lists the leaf values from left to right. -/
+/-- The *frontier* of a tree is the list of the values of its leaves from left to right. -/
 def leafList : RoseTree α → List α :=
   fold fun a ls ↦ match ls with
     | [] => [a]
@@ -239,7 +239,7 @@ theorem leafList_ne_nil (t : RoseTree α) : t.leafList ≠ [] := by
       exact List.flatten_ne_nil_iff.2 ⟨c.leafList, List.mem_map_of_mem (List.mem_cons_self ..),
         ih c (List.mem_cons_self ..)⟩
 
-/-- The number of leaves is the length of the frontier. A single leaf counts as `1`. -/
+/-- The number of leaves is the length of the frontier, so that a leaf has one. -/
 def numLeaves (t : RoseTree α) : ℕ := t.leafList.length
 
 theorem length_leafList (t : RoseTree α) : t.leafList.length = t.numLeaves := rfl

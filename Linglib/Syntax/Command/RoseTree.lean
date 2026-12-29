@@ -88,8 +88,8 @@ open scoped SetRel
 
 variable {β : Type*}
 
-/-- The branching positions of `t`, those whose subtree has at least two children: the geometric
-reading of [reinhart-1976]'s "first branching node", and the generators of c-command. -/
+/-- The *branching* positions of `t` are those whose subtree has at least two children. They are the
+branching nodes of [reinhart-1976]'s "first branching node", and they generate c-command. -/
 def branching (t : RoseTree β) : Set GornAddress :=
   positionsWhere (fun s ↦ 2 ≤ s.children.length) t
 
@@ -127,9 +127,9 @@ theorem mem_commandRelation_isBranching_iff {t : RoseTree β} (a b : t.Positions
   exact mem_commandRelation_preimage_iff (OrderEmbedding.subtype (· ∈ t.validPaths))
     (fun a y hya ↦ .inl ⟨⟨y, isLowerSet_validPaths t hya.le a.2⟩, rfl⟩) _
 
-/-- `a` c-commands `b` in `t` when neither dominates the other and every branching node properly
-dominating `a` dominates `b`: [reinhart-1976]'s c-command, command under the branching positions.
-The positions `a` c-commands are its c-command domain. -/
+/-- `a` *c-commands* `b` in `t` if neither dominates the other and every branching node properly
+dominating `a` dominates `b` ([reinhart-1976]). The positions that `a` c-commands are its c-command
+domain. -/
 abbrev CCommands (t : RoseTree β) (a b : GornAddress) : Prop :=
   Commands t.branching a b
 

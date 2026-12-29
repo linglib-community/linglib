@@ -40,8 +40,8 @@ variable {α : Type*}
 
 /-! ### Enumerating the addresses -/
 
-/-- The address with its first index raised by one: the address a node of a forest has once a
-tree is added in front of the forest. -/
+/-- The address with its first index raised by one. It is the address that a node of a forest has
+once a tree is added in front of the forest. -/
 def _root_.GornAddress.succHead (p : GornAddress) : GornAddress :=
   ⟨p.toList.modifyHead (· + 1)⟩
 
