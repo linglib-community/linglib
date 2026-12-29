@@ -810,7 +810,7 @@ class StudyPage(ModulePage):
             if paper:
                 links.append(link(paper, "Paper"))
         cite += f'\n<p class="links">{" ".join(links)}</p>'
-        crumbs = (f'{link(self.docs, "Docs")} / {link(self.docs + "#studies", "Studies")} / '
+        crumbs = (f'{link(self.docs, "Docs")} / {link(self.docs + "files/#studies", "Studies")} / '
                   f'{esc(self.module)}')
         return title, cite, crumbs
 
@@ -969,7 +969,7 @@ class TheoryPage(ModulePage):
         path = self.page.removesuffix(".html").split("/")[1:]
         crumbs = [link(self.docs, "Docs")]
         for i, part in enumerate(path[:-1]):
-            crumbs.append(link(f'{self.docs}#{"/".join(path[:i + 1])}', esc(part)))
+            crumbs.append(link(f'{self.docs}files/#{"/".join(path[:i + 1])}', esc(part)))
         crumbs.append(esc(path[-1]))
         line = f"import {self.module}" + (f" · namespace {self.ns}" if self.ns else "")
         source = f'{REPO}/blob/{self.sha or "main"}/{self.module.replace(".", "/")}.lean'
@@ -1164,8 +1164,8 @@ def study_tree(lib, pages):
     return "".join(out)
 
 
-def landing(lib, template, site_root, sha):
-    """The landing page of the docs: the search, and every module by the layer it belongs to."""
+def files_page(lib, template, site_root, sha):
+    """The list of files, at `files/`: a filter, and every module by the layer it belongs to."""
     def tree(top):
         return file_tree(lib, [p for p in lib.modules if p.startswith(top + "/")], top)
 
@@ -1180,7 +1180,8 @@ def landing(lib, template, site_root, sha):
                 ("other", "d", "Other", f'<ul>{general}</ul>')]
     tree = "\n".join(f'<section id="{sid}"><h2 class="{cls}">{esc(title)}</h2>{body}</section>'
                      for sid, cls, title, body in sections)
-    return site_shell.render(template, site_root, "Docs", sha).replace("<!--TREE-->", tree)
+    tree = re.sub(r'href="(?![a-z]+:|#)', 'href="../', tree)
+    return site_shell.render(template, "../" + site_root, "Docs", sha).replace("<!--TREE-->", tree)
 
 
 # ---------------------------------------------------------------- the site
@@ -1245,8 +1246,10 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for asset in ("docs.css", "docs.js"):
         shutil.copy(PAGE / asset, args.out / asset)
-    home = (PAGE / "index.html").read_text(encoding="utf-8")
-    (args.out / "index.html").write_text(landing(lib, home, args.root, sha), encoding="utf-8")
+    listing = (PAGE / "files.html").read_text(encoding="utf-8")
+    (args.out / "files").mkdir(exist_ok=True)
+    (args.out / "files" / "index.html").write_text(files_page(lib, listing, args.root, sha),
+                                                   encoding="utf-8")
     if args.only:
         def chosen(page):
             mod = page.removesuffix(".html").replace("/", ".")
@@ -1265,10 +1268,10 @@ def main():
         (PAGE / "random.html").read_text(encoding="utf-8").replace(
             "/*POOL*/", json.dumps(pool, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
     print(f"{sum(map(len, pool.values()))} theorems of {len(pool)} studies in random.html")
-    print(f"wrote the landing page, {len(studies)} study and {len(theory)} theory pages to {args.out}")
+    print(f"wrote the list of files, {len(studies)} study and {len(theory)} theory pages to {args.out}")
     (args.out / "Studies").mkdir(parents=True, exist_ok=True)
     (args.out / "Studies" / "index.html").write_text(
-        REDIRECT.format(href="../#studies", js=json.dumps("../#studies")), encoding="utf-8")
+        REDIRECT.format(href="../files/#studies", js=json.dumps("../files/#studies")), encoding="utf-8")
     if args.redirect:
         for page in studies:
             stub = args.redirect / page
@@ -1282,7 +1285,7 @@ def main():
         for page, frag in lost:
             print(f"{page}: no anchor for {frag}")
         print(f"{len(lost)} declarations without an anchor")
-        dead = dead_links(args.out, ["index.html", *studies, *theory])
+        dead = dead_links(args.out, ["files/index.html", *studies, *theory])
         for page, url in dead:
             print(f"{page}: no page at {url}")
         print(f"{len(dead)} links to no page")

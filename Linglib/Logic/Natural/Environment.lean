@@ -11,35 +11,32 @@ public import Mathlib.Algebra.Group.Action.Defs
 /-!
 # Environments
 
-The *environment* of a position in a constituent is the meaning of the constituent as a function
-of the meaning at the position, together with a projectivity signature whose function class
-contains that function. Environments compose as constituents nest: the environment of a position
-in a larger constituent is the environment of the smaller constituent in the larger one after the
-environment of the position in the smaller one, and the signatures multiply. The environments from
-a lattice to itself are the *layers* of meaning between successive constituents. They form a
-monoid, and they act on the environments into that lattice.
+The *environment* of a position in a constituent is the meaning of the constituent as a function of
+the meaning at the position, together with a projectivity signature whose function class contains
+that function. The environment of a position in a larger constituent is a composite, and its
+signature is the product of the signatures.
 
-The sign of an environment is the sign of its signature. An environment of positive sign is
-monotone, one of negative sign is antitone, and one of positive sign that is not constant is not
-antitone.
+The environments from a lattice to itself are the *layers* of meaning between successive
+constituents. They form a monoid, which acts on the environments into that lattice.
 
 ## Main definitions
 
 * `NaturalLogic.Environment`: a map between bounded lattices with a signature that holds of it.
-* `NaturalLogic.Environment.comp`, `NaturalLogic.Environment.id`: composition and the identity.
+* `NaturalLogic.Environment.comp`: composition of environments.
 * `NaturalLogic.Environment.compl`: complementation, the environment of the scope of negation.
 * `NaturalLogic.Environment.signatureHom`: the signature of a layer, as a monoid homomorphism.
 
 ## Main results
 
-* `NaturalLogic.Environment.antitone_of_sign_eq_neg_one`: an environment of negative sign is
-  antitone.
+* `NaturalLogic.Environment.monotone_of_sign_eq_one`,
+  `NaturalLogic.Environment.antitone_of_sign_eq_neg_one`: the sign of an environment gives its
+  direction.
 * `NaturalLogic.Environment.not_antitone_of_sign_eq_one`: a non-constant environment of positive
   sign is not antitone.
 
 ## Implementation notes
 
-* An environment is not determined by its map: a constant map is in every monotone and every
+* An environment is not determined by its map. A constant map is in every monotone and every
   antitone class, so a map has no least signature. The signature is therefore a field, two
   environments with the same map can differ, and there is no `FunLike` instance.
 * A signature whose class contains an environment can understate what the environment preserves.
@@ -54,9 +51,9 @@ antitone.
 
 namespace NaturalLogic
 
-/-- The environment of a position in a constituent. It consists of the meaning of the constituent
-as a function of the meaning at the position, together with a signature whose function class
-contains that function. -/
+/-- The **environment** of a position in a constituent consists of the meaning of the constituent as
+a function of the meaning at the position, and a signature whose function class contains that
+function. -/
 @[ext]
 structure Environment (α β : Type*) [Lattice α] [BoundedOrder α] [Lattice β] [BoundedOrder β] where
   /-- The meaning of the constituent as a function of the meaning at the position. -/
@@ -86,12 +83,12 @@ variable (α) in
 protected def id : Environment α α :=
   ⟨id, 1, ProjectivitySignature.holdsFor_addMult_id⟩
 
-/-- The environment of a position in a larger constituent: the environment `g` of a smaller
-constituent in the larger one, after the environment `f` of the position in the smaller one. -/
+/-- The environment of a position in a larger constituent is the environment `g` of a smaller
+constituent in the larger one after the environment `f` of the position in the smaller one. -/
 def comp (g : Environment β γ) (f : Environment α β) : Environment α γ :=
   ⟨g ∘ f, g.signature * f.signature, g.holdsFor.comp f.holdsFor⟩
 
-/-- Complementation on a Boolean algebra, the environment of the scope of negation. -/
+/-- The environment of the scope of negation is complementation on a Boolean algebra. -/
 protected def compl {P : Type*} [BooleanAlgebra P] : Environment P P :=
   ⟨compl, .antiAddMult, ProjectivitySignature.holdsFor_antiAddMult_compl⟩
 

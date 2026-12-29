@@ -13,15 +13,14 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Strengths of negation as ideals
 
-A truth-valued map on a Boolean algebra is the set of elements it holds of. For each strength of
-negation that set is of a known kind: a lower set for a monotone decreasing map, a lower set
-closed under joins for an anti-additive one, which is an ideal when the map holds of the least
-element, and a prime ideal for an antimorphic one.
+A truth-valued map on a Boolean algebra is the set of elements it holds of. The set is a lower set
+if the map is monotone decreasing, a lower set closed under joins if it is anti-additive, and a
+prime ideal if it is antimorphic.
 
 ## Main results
 
 * `Negation.hasStrength_monotoneDecreasing_iff_isLowerSet`
-* `Negation.hasStrength_antiAdditive_iff_supClosed`: [zwarts-1998]'s quasi-ideal.
+* `Negation.hasStrength_antiAdditive_iff_supClosed`
 * `Negation.hasStrength_antiAdditive_iff_isIdeal`
 * `Negation.hasStrength_antimorphic_iff_exists_isPrime`
 
@@ -40,14 +39,13 @@ section TruthValued
 
 variable {α : Type*} [BooleanAlgebra α] {f : α → Prop}
 
-/-- A truth-valued map is monotone decreasing exactly when the elements it holds of form a lower
-set. -/
+/-- A truth-valued map is monotone decreasing iff the elements it holds of form a lower set. -/
 theorem hasStrength_monotoneDecreasing_iff_isLowerSet :
     HasStrength f monotoneDecreasing ↔ IsLowerSet {x | f x} :=
   ⟨fun h _ _ hyx hx ↦ h hyx hx, fun h _ _ hxy hy ↦ h hxy hy⟩
 
-/-- A truth-valued map is anti-additive exactly when the elements it holds of form a lower set
-closed under joins, [zwarts-1998]'s quasi-ideal. -/
+/-- A truth-valued map is anti-additive iff the elements it holds of form a lower set closed under
+joins, the quasi-ideals of [zwarts-1998]. -/
 theorem hasStrength_antiAdditive_iff_supClosed :
     HasStrength f antiAdditive ↔ IsLowerSet {x | f x} ∧ SupClosed {x | f x} :=
   ⟨fun h ↦ ⟨hasStrength_monotoneDecreasing_iff_isLowerSet.1 (HasStrength.of_le h (by decide)),
@@ -55,8 +53,8 @@ theorem hasStrength_antiAdditive_iff_supClosed :
     fun ⟨hl, hs⟩ x y ↦ propext
       ⟨fun hxy ↦ ⟨hl le_sup_left hxy, hl le_sup_right hxy⟩, fun ⟨hx, hy⟩ ↦ hs hx hy⟩⟩
 
-/-- An anti-additive truth-valued map that holds of the least element is membership in an
-ideal. -/
+/-- A truth-valued map that holds of the least element is anti-additive iff the elements it holds of
+form an ideal. -/
 theorem hasStrength_antiAdditive_iff_isIdeal (h0 : f ⊥) :
     HasStrength f antiAdditive ↔ Order.IsIdeal {x | f x} := by
   rw [hasStrength_antiAdditive_iff_supClosed]
@@ -66,7 +64,7 @@ theorem hasStrength_antiAdditive_iff_isIdeal (h0 : f ⊥) :
   obtain ⟨z, hz, hxz, hyz⟩ := h.Directed x hx y hy
   exact h.IsLowerSet (sup_le hxz hyz) hz
 
-/-- A truth-valued map is antimorphic exactly when it is membership in a prime ideal. -/
+/-- A truth-valued map is antimorphic iff it is membership in a prime ideal. -/
 theorem hasStrength_antimorphic_iff_exists_isPrime :
     HasStrength f antimorphic ↔ ∃ I : Order.Ideal α, I.IsPrime ∧ ∀ x, f x ↔ x ∈ I := by
   constructor

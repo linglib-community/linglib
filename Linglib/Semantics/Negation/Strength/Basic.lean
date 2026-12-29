@@ -19,14 +19,13 @@ Negative polarity items need a negative context, but they do not all need the sa
 
 Examples [gajewski-2011]: (14a); (14b); (15a); (15b)
 
-*Anyone* is acceptable under both subjects, and *in weeks* only under *no doctor*. So contexts
-differ in how negative they are. Let a context be a function `f` from predicates to truth
-values. There are three conditions on it, each stronger than the one before.
+*Anyone* is acceptable under both subjects, and *in weeks* only under *no doctor*, so contexts
+differ in how negative they are.
 
-The three classes are nested, so the strengths form a chain, in which a greater strength is a
-smaller class of functions. This is Zwarts's hierarchy, and van der Wouden calls the three
-minimal, regular and classical negation. Below, `f` is a map between Boolean algebras, so that
-entailment is `≤` and disjunction is `⊔`.
+A context is a function `f` from predicates to truth values, and more generally a map between
+Boolean algebras, in which entailment is `≤` and disjunction is `⊔`. Zwarts's hierarchy consists of
+three conditions on `f`, each stronger than the one before. Van der Wouden calls the three minimal,
+regular and classical negation.
 
 ## Main definitions
 
@@ -36,12 +35,12 @@ entailment is `≤` and disjunction is `⊔`.
 ## Main results
 
 * `Negation.HasStrength.of_le`: a map of a strength has every weaker strength.
-* `Negation.Strength.le_iff_forall_hasStrength`: one strength is below another exactly when every
-  map of the second has the first.
+* `Negation.Strength.le_iff_forall_hasStrength`: one strength is below another iff every map of the
+  second has the first.
 
 ## Implementation notes
 
-The conditions are written on mathlib's order, with no named predicate between: the classes are
+The conditions are written on mathlib's order, with no named predicate between. The classes are
 those of the maps `x ↦ OrderDual.toDual (f x)` that are monotone, that preserve joins, and that
 also commute with complement.
 
@@ -57,9 +56,9 @@ also commute with complement.
 
 namespace Negation
 
-/-- The three strengths of negation. A map is `monotoneDecreasing` if it reverses the order,
-`antiAdditive` if it also sends joins to meets, as *nobody* does, and `antimorphic` if it also
-commutes with complement, as clausal negation does. -/
+/-- The three **strengths of negation** are conditions on a map. A map is `monotoneDecreasing` if it
+reverses the order, `antiAdditive` if it also sends joins to meets, as *nobody* does, and
+`antimorphic` if it also commutes with complement, as clausal negation does. -/
 inductive Strength where
   | monotoneDecreasing
   | antiAdditive
@@ -68,7 +67,7 @@ inductive Strength where
 
 namespace Strength
 
-/-- The **rank** of a strength in the chain, along which the order is lifted. -/
+/-- The **rank** of a strength is its position in the chain. -/
 def toNat : Strength → ℕ
   | .monotoneDecreasing => 0
   | .antiAdditive => 1
@@ -76,8 +75,8 @@ def toNat : Strength → ℕ
 
 theorem toNat_injective : Function.Injective toNat := by decide
 
-/-- The strengths form a chain, `monotoneDecreasing < antiAdditive < antimorphic`: a greater
-strength is a smaller class of maps. -/
+/-- The strengths form a chain, `monotoneDecreasing < antiAdditive < antimorphic`, in which a
+greater strength is a smaller class of maps. -/
 instance : LinearOrder Strength :=
   LinearOrder.lift' toNat toNat_injective
 
@@ -109,30 +108,29 @@ section HasStrength
 
 variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {s t : Strength} {f : α → β}
 
-/-- A map has a strength of negation. The three cases are [zwarts-1998]'s (91), (107) and
-(114), and each is stated on its own below. -/
+/-- A map **has a strength** of negation if it meets the condition of that strength. The three
+conditions are [zwarts-1998]'s (91), (107) and (114). -/
 def HasStrength (f : α → β) : Strength → Prop
   | monotoneDecreasing => Antitone f
   | antiAdditive => ∀ x y, f (x ⊔ y) = f x ⊓ f y
   | antimorphic => (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ
 
-/-- A map is *monotone decreasing* exactly when it reverses entailment: `x ≤ y` gives
-`f y ≤ f x`. -/
+/-- A map is *monotone decreasing* iff it reverses entailment, so that `x ≤ y` gives `f y ≤ f x`. -/
 @[simp] theorem hasStrength_monotoneDecreasing : HasStrength f monotoneDecreasing ↔ Antitone f :=
   Iff.rfl
 
 /-! Inferences [gajewski-2011]: (5); (6) -/
 
-/-- A map is *anti-additive* exactly when a disjunction in its scope is a conjunction over it:
-`f (x ⊔ y) = f x ⊓ f y`. -/
+/-- A map is *anti-additive* iff a disjunction in its scope is a conjunction over it, `f (x ⊔ y) = f
+x ⊓ f y`. -/
 @[simp] theorem hasStrength_antiAdditive :
     HasStrength f antiAdditive ↔ ∀ x y, f (x ⊔ y) = f x ⊓ f y :=
   Iff.rfl
 
 /-! Inferences [gajewski-2011]: (12); (13) -/
 
-/-- A map is *antimorphic* exactly when it is anti-additive and commutes with complement, as
-clausal negation does. -/
+/-- A map is *antimorphic* iff it is anti-additive and commutes with complement, as clausal negation
+does. -/
 @[simp] theorem hasStrength_antimorphic :
     HasStrength f antimorphic ↔ (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ :=
   Iff.rfl
@@ -187,8 +185,8 @@ theorem HasStrength.map_top (h : HasStrength f antimorphic) : f ⊤ = ⊥ := by
 theorem HasStrength.map_bot (h : HasStrength f antimorphic) : f ⊥ = ⊤ := by
   rw [← compl_top, h.2, h.map_top, compl_bot]
 
-/-- One strength is below another exactly when every map of the second has the first, so the
-three classes of maps are distinct. -/
+/-- One strength is below another iff every map of the second has the first, so the three classes of
+maps are distinct. -/
 theorem Strength.le_iff_forall_hasStrength :
     s ≤ t ↔ ∀ f : Set Bool → Prop, HasStrength f t → HasStrength f s := by
   refine ⟨fun h f hf ↦ hf.of_le h, fun h ↦ ?_⟩

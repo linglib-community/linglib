@@ -8,42 +8,38 @@ import Linglib.Semantics.Modification.Basic
 /-!
 # Context change potentials
 
-A **context change potential** is a function on whole information states, as in Veltman's update
-semantics. A relation acts on a state point by point, so every relation gives a context change
-potential, and the ones that arise this way are those that treat each point separately. One that
-inspects the state as a whole, as *might* does, need not be among them.
+A *context change potential* is a function on whole information states. The update by *It is
+raining* keeps the points of a state where it is raining, and Veltman's *might* keeps the whole
+state if some point of it survives the update it applies to, and nothing otherwise.
+
+A context change potential is *eliminative* if it never adds points, *distributive* if it treats
+each point of the state separately, and *classical* if it is both. Every relation between points
+gives a distributive context change potential, its image. *Might* is eliminative and not
+distributive.
 
 ## Main definitions
 
-* `ContextChange.guard`, `ContextChange.might`, `ContextChange.must`, `ContextChange.negTest`:
-  whole-state tests.
-* `ContextChange.IsTest`, `ContextChange.IsDistributive`, `ContextChange.IsClassical`: the
-  classification of transformers.
-* `ContextChange.up`, `ContextChange.down`: the content–update coercions.
-* `ContextChange.lower`: the inverse of `SetRel.image` on distributive transformers.
+* `ContextChange.guard`, `ContextChange.might`, `ContextChange.must`, `ContextChange.negTest`: tests
+  of whole states.
+* `ContextChange.IsTest`, `ContextChange.IsDistributive`, `ContextChange.IsClassical`: the classes
+  of context change potentials.
+* `ContextChange.up`, `ContextChange.down`: the update of a content and the content of an update.
+* `ContextChange.lower`: the relation given by a context change potential.
 
 ## Main results
 
-* `ContextChange.IsTest.eq_guard`: a test is a guard of its acceptance condition.
-* `Update.lower_image`, `ContextChange.image_lower`: the image and `lower` are mutually inverse on
-  distributive transformers.
-* `ContextChange.isClassical_iff_up_down_eq`, `ContextChange.exists_eq_image_test_iff`: the
-  classical transformers are exactly the static ones, `up` of their own content and the
-  images of tests; `ContextChange.might_not_isDistributive` separates.
-* `ContextChange.isClassical_iff_le_id_and_map_union`: an eliminative transformer is classical once
-  it preserves binary unions.
-* `ContextChange.isAdditive_iff_isClassical`: the classical transformers are the additive updates
-  of sets.
-* `Update.image_le_id_iff_isTest`: the image of an update is eliminative exactly when the update is
-  a test.
+* `ContextChange.image_lower`: a distributive potential is the image of its lowering.
+* `ContextChange.isClassical_iff_up_down_eq`: the classical potentials are the intersections with
+  their own content.
+* `ContextChange.exists_eq_image_test_iff`: the classical potentials are the images of tests.
+* `ContextChange.isAdditive_iff_isClassical`: the classical potentials are the additive updates of
+  sets.
 
 ## Implementation notes
 
-An update is eliminative when it lies below the identity, `u ≤ id` in the pointwise order, as in the
-theory of updates of an arbitrary ordered type. The whole-state test of failure
-(`ContextChange.negTest`) is
-not negation by set difference, which returns `s \ u s`; the repairs and comparisons particular to a
-framework are in the studies.
+An update is eliminative if it lies below the identity, `u ≤ id` in the pointwise order. The
+whole-state test of failure, `ContextChange.negTest`, is not negation by set difference, which
+returns `s \ u s`.
 
 ## References
 
@@ -142,7 +138,6 @@ theorem IsTest.le_id (h : IsTest u) : u ≤ id :=
 theorem guard_isTest (C : Set S → Prop) : IsTest (guard C) :=
   fun s ↦ (Classical.em (C s)).elim (fun h ↦ .inl (guard_pos h)) (fun h ↦ .inr (guard_neg h))
 
-/-- A test is the guard of the property that a state has when the test returns it unchanged. -/
 theorem IsTest.eq_guard (h : IsTest u) : u = guard fun s ↦ u s = s :=
   funext fun s ↦ Set.ext fun p ↦
     ⟨fun hp ↦ (h s).elim (fun hs ↦ ⟨hs ▸ hp, hs⟩)
@@ -157,7 +152,7 @@ results on the points of the state, each taken alone. -/
 def IsDistributive (φ : ContextChange S) : Prop :=
   ∀ s, φ s = {p | ∃ i ∈ s, p ∈ φ {i}}
 
-/-- A context change potential is distributive exactly when it preserves arbitrary unions of
+/-- A context change potential is distributive if and only if it preserves arbitrary unions of
 states. -/
 theorem isDistributive_iff_map_sSup (φ : ContextChange S) :
     ContextChange.IsDistributive φ ↔ ∀ T : Set (Set S), φ (sSup T) = sSup (φ '' T) := by
@@ -242,12 +237,11 @@ def ContextChange.lower (φ : ContextChange S) : Update S := {p | p.2 ∈ φ {p.
 theorem Update.image_isDistributive (R : Update S) : ContextChange.IsDistributive R.image :=
   fun _ ↦ by ext; simp only [mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff]; grind
 
-/-- A relation is recovered by lowering its image, so nothing is lost in passing from relations to
-functions on states. -/
+/-- The lowering of the image of a relation is the relation. -/
 theorem Update.lower_image (R : Update S) : ContextChange.lower R.image = R := by
   ext ⟨i, j⟩; simp
 
-/-- Lowering a distributive context change potential and then taking the image gives it back. -/
+/-- The image of the lowering of a distributive context change potential is the potential. -/
 theorem ContextChange.image_lower (φ : ContextChange S) (hd : ContextChange.IsDistributive φ) :
     (lower φ).image = φ :=
   funext fun σ ↦ (hd σ).symm
@@ -289,8 +283,8 @@ theorem ContextChange.isClassical_iff_up_down_eq {φ : ContextChange S} :
       rw [← up_eq_image_test, down_up],
     fun h ↦ h ▸ ContextChange.isClassical_up _⟩
 
-/-- A context change potential is classical exactly when it is eliminative and preserves binary
-unions, so that among eliminative potentials finite additivity already gives distributivity. -/
+/-- A context change potential is classical if and only if it is eliminative and preserves binary
+unions. -/
 theorem ContextChange.isClassical_iff_le_id_and_map_union {φ : ContextChange S} :
     ContextChange.IsClassical φ ↔ φ ≤ id ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
   refine ⟨fun h ↦ ⟨h.1, fun s t ↦ ?_⟩, fun h ↦ ?_⟩
@@ -317,8 +311,7 @@ theorem ContextChange.isAdditive_up (c : Set S) : IsAdditive (ContextChange.up c
 theorem ContextChange.isFixedPt_up_iff : IsFixedPt (ContextChange.up c) s ↔ s ⊆ c :=
   Set.inter_eq_left
 
-/-- On sets of possibilities the additive updates are the classical ones, eliminative and
-distributive. -/
+/-- On sets of possibilities the additive updates are the classical ones. -/
 theorem ContextChange.isAdditive_iff_isClassical : IsAdditive u ↔ u.IsClassical := by
   rw [ContextChange.isClassical_iff_up_down_eq]
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ ContextChange.isAdditive_up _⟩

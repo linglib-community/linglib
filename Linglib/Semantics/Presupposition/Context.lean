@@ -19,13 +19,13 @@ when it admits the first argument and the local context admits the second.
 
 ## Main definitions
 
-* `Connective.localContext C A`: the local context of the second argument of a connective in the
+* `Connective.localContext`: the local context of the second argument of a connective in the
   context `C`, where `A` is the content of the first.
 
 ## Main results
 
 * `subset_dom_middleKleene_iff`: admittance of the Middle Kleene connectives.
-* `inter_dom_subset_posExt_iff`: `C` restricted to the domain of `p` entails `p` if and only if `p`
+* `inter_dom_subset_posExt_iff`: `C` restricted to the domain of `p` entails `p` iff `p`
   is false nowhere in `C`.
 
 ## References
@@ -47,9 +47,9 @@ variable {W : Type*}
 
 open Propositional (Connective)
 
-/-- The local context of a connective's second argument in the context `C`, where `A` is the
-first argument's content. It is `C` updated with `A` for a conjunction or a conditional, and with
-the negation of `A` for a disjunction. -/
+/-- The **local context** of the second argument of a connective in the context `C`, where `A` is
+the content of the first argument, is `C ∩ A` for a conjunction or a conditional and `C ∩ Aᶜ` for a
+disjunction. -/
 def _root_.Propositional.Connective.localContext (C A : Set W) : Connective → Set W
   | .conj => C ∩ A
   | .cond => C ∩ A
@@ -59,8 +59,8 @@ open Propositional.Connective
 
 variable {C : Set W} {p q : W → Trivalent}
 
-/-- A context admits a Middle Kleene compound if and only if it admits the first argument and the
-local context admits the second. -/
+/-- A context admits a Middle Kleene compound iff it admits the first argument and the local context
+admits the second. -/
 theorem subset_dom_middleKleene_iff (c : Connective) :
     C ⊆ Trivalent.dom (fun w ↦ c.table .middleKleene (p w) (q w)) ↔
       C ⊆ Trivalent.dom p ∧ c.localContext C (Trivalent.posExt p) ⊆ Trivalent.dom q := by
@@ -74,10 +74,9 @@ theorem subset_dom_middleKleene_iff (c : Connective) :
 Accommodating the presupposition of a sentence restricts the context to where the sentence is
 defined. Doron and Wehbe's constraint asks that the sentence still be informative there. -/
 
-/-- With the presupposition of `p` accommodated, the context entails `p` exactly when `p` is
-false nowhere in it. [doron-wehbe-2022]'s Post-Accommodation Informativity asks of a felicitous
-utterance that it not be entailed in this way, that `(C ∩ negExt p).Nonempty`
-([spector-2025], (3) and (4)). -/
+/-- The context `C`, restricted to where `p` is defined, entails `p` iff `p` is false nowhere in
+`C`. The Post-Accommodation Informativity of [doron-wehbe-2022] requires that `(C ∩ negExt
+p).Nonempty` ([spector-2025], (3) and (4)). -/
 theorem inter_dom_subset_posExt_iff :
     C ∩ Trivalent.dom p ⊆ Trivalent.posExt p ↔ Disjoint C (Trivalent.negExt p) := by
   simp only [Set.subset_def, Set.disjoint_left, Set.mem_inter_iff, Trivalent.mem_dom,

@@ -7,18 +7,30 @@ public import Linglib.Semantics.Dynamic.State.Basic
 public import Linglib.Semantics.Dynamic.Update.ContextChange
 
 /-!
-# Bilateral Update Semantics
+# Bilateral update semantics
 
-A **bilateral update** pairs a positive update, the state that survives asserting a sentence, with a
-negative update, the state that survives denying it, over states of world–assignment pairs with
-partial assignments. The **unknown update** keeps the points that subsist in neither, so a sentence
-updates a state at each of the three truth values. Negation swaps the positive and negative updates,
-as in Krahmer and Muskens's bilateral DRT, so [it negates the truth
-value](##DynamicSemantics.BilateralUpdate.update_neg). A binary truth function
-[lifts](##DynamicSemantics.BilateralUpdate.lift) to the union, over the cells of its table, of the
-updates by the two operands in turn; conjunction and disjunction lift the strong Kleene tables, so
-[de Morgan's laws hold](##DynamicSemantics.BilateralUpdate.neg_disj). Atomic sentences are the
-static updates of trivalent propositions over points.
+A *bilateral update* is a pair of updates of an information state. The *positive update* is the
+result of asserting a sentence at the state, and the *negative update* the result of denying it. The
+points of the state that survive in neither form the *unknown update*. A sentence with a pronoun
+that has no antecedent, as in *She left* at the start of a discourse, sends every point there.
+
+Negation swaps the positive and the negative update. The other connectives lift the strong Kleene
+truth tables: a compound updates a state by the union, over the cells of its table, of the updates
+by the two operands in turn.
+
+## Main definitions
+
+* `DynamicSemantics.BilateralUpdate`: a pair of a positive and a negative update.
+* `DynamicSemantics.BilateralUpdate.unknownUpdate`: the points that survive in neither update.
+* `DynamicSemantics.BilateralUpdate.lift`: the lift of a binary truth function.
+* `DynamicSemantics.BilateralUpdate.exists_`: existential quantification.
+
+## Main results
+
+* `DynamicSemantics.BilateralUpdate.neg_disj`, `DynamicSemantics.BilateralUpdate.neg_conj`: de
+  Morgan's laws.
+* `DynamicSemantics.BilateralUpdate.egli`: an existential binds into a later conjunct.
+
 ## Implementation notes
 
 A point subsists in a state when some point of the state extends it, which is Groenendijk, Stokhof
@@ -71,7 +83,6 @@ def neg (φ : BilateralUpdate W V E) : BilateralUpdate W V E where
 @[simp] theorem positive_neg (φ : BilateralUpdate W V E) : (~φ).positive = φ.negative := rfl
 @[simp] theorem negative_neg (φ : BilateralUpdate W V E) : (~φ).negative = φ.positive := rfl
 
-/-- Negating twice gives back the same update, by definition. -/
 @[simp] theorem neg_neg (φ : BilateralUpdate W V E) : ~~φ = φ := rfl
 
 /-- The **unknown update** of a sentence at a state, written `s[φ]?`, keeps the points of the state
@@ -147,8 +158,6 @@ theorem unknownUpdate_ofTrivalent_of_eq_undefined (h : ∀ p ∈ s, v p = .undef
   simp [unknownUpdate, positive_ofTrivalent_of_eq_undefined h,
       negative_ofTrivalent_of_eq_undefined h]
 
-/-- At a state where a three-valued proposition is true or false at every point, the unknown update
-of its static update is empty. -/
 theorem unknownUpdate_ofTrivalent_of_ne_undefined (h : ∀ p ∈ s, v p ≠ .undefined) :
     (ofTrivalent v).unknownUpdate s = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun p ⟨hp, hpos, hneg⟩ ↦ ?_
@@ -270,8 +279,6 @@ variable {f : Trivalent → Trivalent → Trivalent}
     p ∈ (lift f φ ψ).negative s ↔ ∃ a b, f a b = .false ∧ p ∈ ψ.update b (φ.update a s) := by
   simp [lift]
 
-/-- The negation of a lift is the lift, to the negated operands, of the truth function that negates
-both of its arguments and its value. -/
 theorem neg_lift (f : Trivalent → Trivalent → Trivalent) (φ ψ : BilateralUpdate W V E) :
     ~(lift f φ ψ) = lift (fun a b ↦ (f (aᶜ) (bᶜ))ᶜ) (~φ) (~ψ) := by
   have key (c : Trivalent) (p) (s) : (∃ a b, f a b = c ∧ p ∈ ψ.update b (φ.update a s)) ↔
@@ -309,15 +316,13 @@ that of the second, so a disjunction is falsified only by falsifying both. -/
   ext p
   simp [disj]
 
-/-- The negation of a disjunction is the conjunction of the negations, in the positive and the
-negative update alike. -/
+/-- De Morgan's law for the negation of a disjunction. -/
 theorem neg_disj (φ ψ : BilateralUpdate W V E) : ~(φ ⊕ ψ) = (~φ) ⊙ (~ψ) := by
   rw [disj, neg_lift]
   simp only [InvolutiveCompl.compl_sup, InvolutiveCompl.compl_compl]
   rfl
 
-/-- The negation of a conjunction is the disjunction of the negations, in the positive and the
-negative update alike. -/
+/-- De Morgan's law for the negation of a conjunction. -/
 theorem neg_conj (φ ψ : BilateralUpdate W V E) : ~(φ ⊙ ψ) = (~φ) ⊕ (~ψ) := by
   rw [conj, neg_lift]
   simp only [InvolutiveCompl.compl_inf, InvolutiveCompl.compl_compl]
@@ -402,10 +407,9 @@ existential of the negated scope. -/
 def forall_ (x : V) (φ : BilateralUpdate W V E) : BilateralUpdate W V E :=
   ~(exists_ x (~φ))
 
-/-- The conjunction of an existential with a further sentence and the existential of the conjunction
-have the same positive update, so an existential binds into a later conjunct; this is Egli's
-equivalence. Their negative updates differ in general, since a denied existential introduces no
-referent and a denied conjunction can. -/
+/-- **Egli's equivalence**: an existential binds into a later conjunct. The equivalence is between
+positive updates only, since a denied existential introduces no referent and a denied conjunction
+can. -/
 theorem egli (x : V) (φ ψ : BilateralUpdate W V E) (s) :
     ((exists_ x φ) ⊙ ψ).positive s = (exists_ x (φ ⊙ ψ)).positive s := by
   simp [exists_]

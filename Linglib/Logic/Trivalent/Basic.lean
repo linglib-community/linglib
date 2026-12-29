@@ -59,10 +59,6 @@ namespace Trivalent
 
 /-!
 ### The truth order
-
-The values are ordered by how true they are: false, then undefined, then true. The order is a chain
-with false at the bottom and true at the top, and its meet and join are Strong Kleene conjunction
-and disjunction.
 -/
 
 /-- The **truth order** puts false below undefined and undefined below true. -/
@@ -77,8 +73,8 @@ instance : LE Trivalent :=
 instance : DecidableLE Trivalent := fun a b => by
   cases a <;> cases b <;> first | exact isTrue (by constructor!) | exact isFalse (by rintro ⟨_⟩)
 
-/-- The truth order is a chain: of any two values one is at least as true as the other. Its meet and
-join are Strong Kleene conjunction and disjunction. -/
+/-- The truth order is a chain, whose meet and join are Strong Kleene conjunction and disjunction.
+-/
 instance : LinearOrder Trivalent where
   le_refl a := by cases a <;> constructor
   le_total := by decide
@@ -105,13 +101,12 @@ theorem trichotomy (a : Trivalent) : a = .false ∨ a = .undefined ∨ a = .true
 @[simp] theorem true_le_iff {a : Trivalent} : .true ≤ a ↔ a = .true := top_le_iff
 @[simp] theorem le_false_iff {a : Trivalent} : a ≤ .false ↔ a = .false := le_bot_iff
 
-/-- Two values agree once they agree on being undefined and on being true. -/
 theorem eq_of_eq_undefined_iff_of_eq_true_iff {a b : Trivalent}
     (h₀ : a = .undefined ↔ b = .undefined)
     (h₁ : a = .true ↔ b = .true) : a = b := by
   revert h₀ h₁; cases a <;> cases b <;> decide
 
-/-- Two values agree once they agree on being true and on being false. -/
+/-- Two values are equal if they agree on being true and on being false. -/
 theorem eq_of_eq_true_iff_of_eq_false_iff {a b : Trivalent} (h₁ : a = .true ↔ b = .true)
     (h₂ : a = .false ↔ b = .false) : a = b := by
   revert h₁ h₂; cases a <;> cases b <;> decide
@@ -292,8 +287,8 @@ def Designation.dual : Designation → Designation
 @[simp] theorem Designation.threshold_k3 : Designation.k3.threshold = .true := rfl
 @[simp] theorem Designation.threshold_lp : Designation.lp.threshold = .undefined := rfl
 
-/-- A negation is designated at the dual standard exactly when the value negated is not designated
-at the standard. -/
+/-- A negation is designated at the dual standard iff the value negated is not designated at the
+standard. -/
 theorem Designation.dual_threshold_le_compl_iff (d : Designation) (v : Trivalent) :
     d.dual.threshold ≤ vᶜ ↔ ¬ d.threshold ≤ v := by
   cases d <;> cases v <;> decide

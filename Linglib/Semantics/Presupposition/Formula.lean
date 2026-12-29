@@ -11,37 +11,30 @@ public import Linglib.Semantics.Presupposition.Context
 /-!
 # Formulas of the propositional fragment
 
-This file defines the formulas on which theories of presupposition projection are compared, the
-propositional fragment of the language L of Schlenker's Appendix C, which is also the language of
-Kalomoiros's System 1. A formula is built from atoms and triggers by negation and the binary
-connectives; a trigger `trigger p p'` presupposes `p` and asserts `p'`, and its classical meaning
-is the conjunction of the two.
+Theories of presupposition projection are compared on a propositional language with presupposition
+triggers. A formula is built from atoms and triggers by negation and the binary connectives. The
+trigger `trigger p p'` presupposes `p` and asserts `p'`, and its classical meaning is the
+conjunction of the two.
 
-A formula is evaluated classically, and into a trivalent proposition `W → Trivalent` under given
-three-valued connectives: the Strong Kleene ones, Peters' filtering ones, which are the Middle
-Kleene ones, and the Weak Kleene ones. Where the filtering evaluation is defined it is the
-classical meaning.
+A formula has a classical meaning, a set of worlds, and a trivalent meaning under given
+three-valued connectives. The *filtering* connectives are the Middle Kleene ones.
 
 ## Main definitions
 
-* `Formula`: the propositional formulas over `Propositional.Connective` whose sentence letters
-  are atoms and triggers.
-* `Formula.truth I F`: the classical meaning, where `I` interprets the atoms.
-* `Formula.model I w`: the trivalent model at a world.
-* `Formula.eval I C F`: the value of `F` under the trivalent connectives `C` in the model at
-  each world.
-* `Formula.strongKleene`, `Formula.middleKleene`, `Formula.weakKleene`: the Strong Kleene,
-  filtering and Weak Kleene evaluations.
-* `Formula.accommodate F`: the formula with every trigger replaced by the conjunction of its
+* `Formula`: the formulas built from atoms and triggers.
+* `Formula.truth`: the classical meaning.
+* `Formula.eval`: the trivalent meaning under given connectives.
+* `Formula.strongKleene`, `Formula.middleKleene`, `Formula.weakKleene`: the Strong, Middle and
+  Weak Kleene evaluations.
+* `Formula.accommodate`: the formula with every trigger replaced by the conjunction of its
   presupposition and its assertion.
 
 ## Implementation notes
 
-The interpretation of the atoms is a function to `Set W`, and a trigger's trivalent meaning is the
-conditional event of its assertion on its presupposition. Schlenker's Expressivity (C.3), that every
-proposition is denoted by an atom, is not built in: the theories that need it quantify over
-propositions where Schlenker quantifies over expressions. The conditional is material, as his
-is, and its Strong Kleene clause is by interdefinability from negation and disjunction.
+The language is the propositional fragment of the language L of Schlenker's Appendix C, which is
+also the language of Kalomoiros's System 1. Schlenker's Expressivity (C.3), that every proposition
+is denoted by an atom, is not built in, and the theories that need it quantify over propositions.
+The conditional is material, and its Strong Kleene clause is defined from negation and disjunction.
 
 ## References
 
@@ -61,8 +54,8 @@ open Propositional (Connective)
 
 /-! ### Formulas -/
 
-/-- The propositional fragment of L (C.1): the propositional formulas whose sentence letters are
-atoms and triggers, a trigger presupposing its first atom and asserting its second. -/
+/-- A formula of the propositional fragment of L ([schlenker-2009], C.1) is a propositional formula
+whose sentence letters are atoms and triggers, where a trigger is a pair of atoms. -/
 abbrev Formula (Atom : Type*) := Propositional.Formula Empty Connective (Atom ⊕ Atom × Atom)
 
 namespace Formula
@@ -99,8 +92,8 @@ open Classical
 
 variable (I : Atom → Set W)
 
-/-- The classical meaning (C.2) is the value of the formula in sets of worlds, a trigger being the
-conjunction of its two parts. -/
+/-- The classical meaning of a formula (C.2) is its value in sets of worlds, where a trigger denotes
+the conjunction of its two parts. -/
 def truth (F : Formula Atom) : Set W :=
   Propositional.Formula.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2) F
 
@@ -114,14 +107,14 @@ def truth (F : Formula Atom) : Set W :=
     (bin c F G).truth I = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := by
   cases c <;> rfl
 
-/-- The trivalent model at a world, in which an atom is classical and a trigger is the conditional
+/-- The trivalent model at a world interprets an atom classically and a trigger as the conditional
 event of its assertion on its presupposition. -/
 noncomputable def model (w : W) : Propositional.Model (Atom ⊕ Atom × Atom) :=
   Sum.elim (fun p ↦ Trivalent.ofProp (w ∈ I p)) fun t ↦
     Trivalent.condEvent (· ∈ I t.1) (· ∈ I t.2) w
 
-/-- The evaluation by the trivalent connectives `C`: the value of the formula under their
-interpretation in the model at each world. -/
+/-- The trivalent meaning of a formula under the connectives `C` is, at each world, its value in the
+model there. -/
 noncomputable def eval (C : Trivalent.Connectives) (F : Formula Atom) (w : W) : Trivalent :=
   Propositional.Formula.eval C.interpretation (model I w) F
 
@@ -144,13 +137,13 @@ end Eval
 /-- The Strong Kleene evaluation. -/
 noncomputable abbrev strongKleene : Formula Atom → W → Trivalent := eval I .strongKleene
 
-/-- The evaluation by [peters-1979]'s filtering connectives, the Middle Kleene tables. -/
+/-- The Middle Kleene evaluation, by the filtering connectives of [peters-1979]. -/
 noncomputable abbrev middleKleene : Formula Atom → W → Trivalent := eval I .middleKleene
 
 /-- The Weak Kleene evaluation. -/
 noncomputable abbrev weakKleene : Formula Atom → W → Trivalent := eval I .weakKleene
 
-/-- [heim-1983]'s local accommodation substitutes for each trigger the conjunction of its
+/-- The local accommodation of [heim-1983] replaces each trigger by the conjunction of its
 presupposition and its assertion. -/
 def accommodate (F : Formula Atom) : Formula Atom :=
   Propositional.Formula.bind (Sum.elim atom fun t ↦ bin .conj (atom t.1) (atom t.2)) F

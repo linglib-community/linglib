@@ -7,30 +7,20 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Interval properties
 
-An interval property is a predicate of intervals of time, `NonemptyInterval T → Prop`, ordered
-pointwise: the property of the intervals at which a clause holds, of the run times of the events
-of a kind, or of the spans an adverbial names. The property `(· = i)` holds of the one interval
-`i`, and `(· ≤ i)` of `i` and its subintervals, as a state that lasts throughout `i` does.
+An *interval property* is a predicate of intervals of time, such as the property of the intervals at
+which a clause holds, of the run times of the events of a kind, or of the spans an adverbial names.
+Interval properties are ordered pointwise.
 
-Operators on interval properties are possibility and necessity, `◇[R]` and `□[R]`, along
-relations between intervals. Along inclusion, `{x | x.snd ≤ x.fst}`, `inclusive p` holds at `t` when
-`p` holds at some
-subinterval of `t`, and `durative p` when `p` holds at every subinterval of `t`. A monotone
-interval property is one closed under superintervals, and an antitone one is closed under
-subintervals: `inclusive p` is monotone and equals `p` when `p` is monotone, and `durative p` is
-antitone and equals `p` when `p` is antitone. Possibility over superintervals,
-`◇[{x | x.fst ≤ x.snd}] p`, is left adjoint to `durative`, and what it yields is antitone.
+The *inclusive* reading of a property holds at an interval if the property holds at some
+subinterval, and the *durative* reading if it holds at every subinterval. They are possibility and
+necessity along inclusion of intervals.
 
-An interval property has the subinterval property at a granularity, a set of intervals, when it
-holds at every subinterval in the granularity of an interval at which it holds. At all intervals
-this is closure under subintervals, which is the property of states. At the moments alone it is
-what makes the inclusive reading of the property hold throughout each of its intervals, and at
-the intervals larger than a moment it is the property of activities, which need time to count as
-going on.
+A property has the *subinterval property* at a granularity, a set of intervals, if it holds at every
+subinterval in the granularity of an interval at which it holds. At all intervals this is the
+property of states, and at the intervals larger than a moment it is the property of activities,
+which need time to count as going on.
 
-The time trace `timeTrace p` of an interval property is the set of moments its intervals cover,
-which are the moments `a` at which `p` is possible along containment,
-`◇[{x | x.fst ≤ x.snd}] p (.pure a)`. The trace of `(· = i)` and of `(· ≤ i)` is `i`.
+The *time trace* of an interval property is the set of moments its intervals cover.
 
 ## Main definitions
 
@@ -40,15 +30,23 @@ which are the moments `a` at which `p` is possible along containment,
 * `Temporal.timeTrace`: the moments an interval property covers.
 * `Temporal.timeTraceSupBotHom`: the time trace as a map preserving joins and the bottom.
 
+## Main results
+
+* `Temporal.gc_diamond_le_durative`: possibility over superintervals is left adjoint to the durative
+  reading.
+* `Temporal.le_durative_inclusive_iff`: the inclusive reading of a property holds throughout each of
+  its intervals iff the property has the subinterval property at the moments.
+* `Temporal.mem_timeTrace_iff_diamond`: the time trace holds the moments at which the property is
+  possible along containment.
+
 ## Implementation notes
 
-* An interval property is a predicate, as the propositions of `Logic/Modal` are, so that `◇[R]`
-  and `□[R]` apply to it and entailment is `≤`. Its time trace is a set of moments, to which the
-  bounds and closures of a set in an order apply.
-* The file makes no assumption about what an interval property is the property of, and needs
-  only the order of intervals. Viewpoint aspect (`Semantics/Aspect`) applies operators along the
-  elements of the interval algebra to the run times of events, and a temporal connective
-  (`Semantics/Tense`) relates the time traces of its two clauses.
+* An interval property is a predicate, as the propositions of modal logic are, so that `◇[R]` and
+  `□[R]` apply to it and entailment is `≤`. Its time trace is a set of moments, to which the bounds
+  and closures of a set in an order apply.
+* Nothing is assumed about what an interval property is the property of, and only the order of
+  intervals is needed. Viewpoint aspect applies operators along the elements of the interval algebra
+  to the run times of events, and a temporal connective relates the time traces of its two clauses.
 
 ## References
 
@@ -68,13 +66,13 @@ variable {T : Type*} [Preorder T] {p q : NonemptyInterval T → Prop} {s t : Non
 
 /-! ### Subintervals and superintervals -/
 
-/-- `inclusive p` holds at an interval when `p` holds at some subinterval of it, the inclusive
-reading of an interval adverbial, *in*. -/
+/-- The **inclusive** reading of `p` holds at an interval if `p` holds at some subinterval of it. It
+is the reading of an interval adverbial with *in*. -/
 def inclusive (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
   ◇[{x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}] p
 
-/-- `durative p` holds at an interval when `p` holds at every subinterval of it, the durative
-reading of an interval adverbial, *throughout*. -/
+/-- The **durative** reading of `p` holds at an interval if `p` holds at every subinterval of it. It
+is the reading of an interval adverbial with *throughout*. -/
 def durative (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
   □[{x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}] p
 
@@ -113,7 +111,7 @@ theorem inclusive_eq_of_monotone (hp : Monotone p) : inclusive p = p :=
 theorem durative_eq_of_antitone (hp : Antitone p) : durative p = p :=
   le_antisymm (durative_le p) fun _ h ↦ durative_iff.2 fun _ hs ↦ hp hs h
 
-/-- A property is closed under subintervals exactly when it entails its durative reading. -/
+/-- A property is closed under subintervals iff it entails its durative reading. -/
 theorem le_durative_iff : p ≤ durative p ↔ Antitone p :=
   ⟨fun h _ _ hst ht ↦ durative_iff.1 (h _ ht) _ hst, fun h ↦ (durative_eq_of_antitone h).ge⟩
 
@@ -131,7 +129,7 @@ instance : SetRel.IsRefl {x : NonemptyInterval T × NonemptyInterval T | x.snd �
 instance : SetRel.IsTrans {x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst} :=
   ⟨fun i j k (h : j ≤ i) (h' : k ≤ j) ↦ (h'.trans h : k ≤ i)⟩
 
-/-- The inclusive reading, as a closure operator on interval properties. -/
+/-- The inclusive reading is a closure operator on interval properties. -/
 def inclusiveClosure : ClosureOperator (NonemptyInterval T → Prop) :=
   diamondClosure {x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}
 
@@ -147,8 +145,8 @@ it entails. -/
 theorem inclusive_le_iff (hq : Monotone q) : inclusive p ≤ q ↔ p ≤ q :=
   (isClosed_inclusiveClosure_iff.2 hq).closure_le_iff
 
-/-- A property closed under superintervals holds throughout an interval exactly when it holds at
-every moment of the interval. -/
+/-- A property closed under superintervals holds throughout an interval iff it holds at every moment
+of the interval. -/
 theorem durative_iff_of_monotone (hp : Monotone p) : durative p t ↔ ∀ a ∈ t, p (.pure a) := by
   rw [durative_iff]
   refine ⟨fun h a ha ↦ h _ (NonemptyInterval.pure_le_iff.2 ha), fun h s hs ↦ ?_⟩
@@ -158,12 +156,11 @@ theorem durative_iff_of_monotone (hp : Monotone p) : durative p t ↔ ∀ a ∈ 
 
 /-! ### The subinterval property -/
 
-/-- An interval property has the subinterval property at a granularity `g`, a set of intervals,
-when it holds at every subinterval in `g` of an interval at which it holds. At the granularity of
-all intervals this is closure under subintervals, `Antitone p`. At the moments it is half of the
-postulate of [taylor-1977] for states, and at the intervals larger than a moment it is his
-postulate for activities; [dowty-1979] restricts a durative adverbial to the subintervals large
-enough for the activity. -/
+/-- An interval property has the **subinterval property** at a granularity `g`, a set of intervals,
+if it holds at every subinterval in `g` of an interval at which it holds. At all intervals this is
+closure under subintervals. At the moments it is half of the postulate of [taylor-1977] for states,
+and at the intervals larger than a moment it is his postulate for activities. A durative adverbial
+is restricted in [dowty-1979] to the subintervals large enough for the activity. -/
 def HasSubintervalProperty (g : Set (NonemptyInterval T)) (p : NonemptyInterval T → Prop) : Prop :=
   ∀ ⦃s t⦄, s ≤ t → s ∈ g → p t → p s
 
@@ -184,8 +181,8 @@ theorem hasSubintervalProperty_union {g g' : Set (NonemptyInterval T)} :
   ⟨fun h ↦ ⟨h.anti Set.subset_union_left, h.anti Set.subset_union_right⟩,
     fun h _ _ hst hs ↦ hs.elim (h.1 hst) (h.2 hst)⟩
 
-/-- A property is closed under subintervals exactly when it has the subinterval property at the
-moments and at the intervals larger than a moment. -/
+/-- A property is closed under subintervals iff it has the subinterval property at the moments and
+at the intervals larger than a moment. -/
 theorem antitone_iff_hasSubintervalProperty_isMin :
     Antitone p ↔ HasSubintervalProperty {s | IsMin s} p ∧
       HasSubintervalProperty {s | ¬ IsMin s} p := by
@@ -194,8 +191,8 @@ theorem antitone_iff_hasSubintervalProperty_isMin :
 
 /-! ### Superintervals
 
-Possibility along containment, `◇[{x | x.fst ≤ x.snd}] p`, holds at an interval when `p` holds at
-some interval that contains it. -/
+Possibility along containment, `◇[{x | x.fst ≤ x.snd}] p`, holds at an interval if `p` holds at some
+interval that contains it. -/
 
 /-- Possibility over superintervals is left adjoint to necessity over subintervals. -/
 theorem gc_diamond_le_durative :
@@ -226,12 +223,11 @@ section Preorder
 variable {T : Type*} [Preorder T] {p q : NonemptyInterval T → Prop} {a : T}
   {i : NonemptyInterval T}
 
-/-- The time trace of an interval property is the set of moments that its intervals contain. -/
+/-- The **time trace** of an interval property is the set of moments that its intervals contain. -/
 def timeTrace (p : NonemptyInterval T → Prop) : Set T := {a | ∃ i, p i ∧ a ∈ i}
 
 @[simp] theorem mem_timeTrace : a ∈ timeTrace p ↔ ∃ i, p i ∧ a ∈ i := .rfl
 
-/-- The time trace of the intervals `f x` for `x` in a set. -/
 theorem timeTrace_exists_mem {α : Type*} (f : α → NonemptyInterval T) (s : Set α) :
     timeTrace (fun i ↦ ∃ x ∈ s, f x = i) = {a | ∃ x ∈ s, a ∈ f x} := by
   ext; simp
@@ -301,8 +297,7 @@ section PartialOrder
 
 variable {T : Type*} [PartialOrder T] {p : NonemptyInterval T → Prop} {a : T}
 
-/-- At a moment the inclusive reading of a property is the property, a moment having no other
-subinterval. -/
+/-- At a moment the inclusive reading of a property is the property. -/
 @[simp] theorem inclusive_pure_iff : inclusive p (.pure a) ↔ p (.pure a) :=
   ⟨fun h ↦ let ⟨_, hs, hp⟩ := inclusive_iff.1 h
     (NonemptyInterval.isMin_pure a).eq_of_le hs ▸ hp, le_inclusive p _⟩
@@ -311,8 +306,8 @@ subinterval. -/
   ⟨fun h ↦ durative_le p _ h, fun h ↦ durative_iff.2 fun _ hs ↦
     (NonemptyInterval.isMin_pure a).eq_of_le hs ▸ h⟩
 
-/-- A property has the subinterval property at the moments when it holds at every moment of
-each of its intervals. -/
+/-- A property has the subinterval property at the moments iff it holds at every moment of each of
+its intervals. -/
 theorem hasSubintervalProperty_isMin_iff :
     HasSubintervalProperty {s | IsMin s} p ↔ ∀ i, p i → ∀ a ∈ i, p (.pure a) :=
   ⟨fun h _ hi a ha ↦ h (NonemptyInterval.pure_le_iff.2 ha) (NonemptyInterval.isMin_pure a) hi,
@@ -321,8 +316,8 @@ theorem hasSubintervalProperty_isMin_iff :
     rw [le_antisymm (hs hle) hle]
     exact h t ht _ (NonemptyInterval.pure_le_iff.1 (hle.trans hst))⟩
 
-/-- A property holds, on its inclusive reading, throughout each of its intervals exactly when it
-has the subinterval property at the moments. -/
+/-- The inclusive reading of a property holds throughout each of its intervals iff the property has
+the subinterval property at the moments. -/
 theorem le_durative_inclusive_iff :
     p ≤ durative (inclusive p) ↔ HasSubintervalProperty {s | IsMin s} p := by
   simp only [hasSubintervalProperty_isMin_iff, Pi.le_def, le_Prop_eq,

@@ -8,14 +8,17 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Additive updates
 
-An update `f` of information states is *additive* when it meets its input with a fixed content,
-`f σ = σ ⊓ f ⊤`: the content is the update of the minimal state, and it determines the update.
+An update of information states is *additive* if it meets its input with a fixed content. The
+content is then the update of the minimal state. The update by *It is raining* is additive, since it
+keeps the worlds of the input where it is raining.
 
-Veltman states four constraints on an update system. Strengthening says that an update never adds
-possibilities, `f ≤ id`. Monotony says that `f` is monotone. Idempotence says that the outcome of
-an update accepts it, where a state accepts an update of which it is a fixed point. Persistence
-says that the states accepting an update are closed downward. An update is additive exactly when it
-satisfies all four.
+Veltman states four constraints on an update system.
+
+* *Strengthening*: an update never adds possibilities.
+* *Monotony*: an update is monotone.
+* *Idempotence*: the outcome of an update accepts it, where a state *accepts* an update that leaves
+  it unchanged.
+* *Persistence*: the states that accept an update are closed downward.
 
 ## Main definitions
 
@@ -31,7 +34,7 @@ satisfies all four.
 
 ## Implementation notes
 
-States are ordered by inclusion: a more informed state lies lower and the minimal state is `⊤`.
+States are ordered by inclusion, so a more informed state lies lower and the minimal state is `⊤`.
 Veltman orients the order the other way.
 
 ## References
@@ -49,8 +52,7 @@ variable {α : Type*}
 
 variable [SemilatticeInf α] [OrderTop α] {f : α → α} {σ : α}
 
-/-- An update is *additive* when it meets its input with the update of the minimal state, so that
-a static content determines it. -/
+/-- An update is **additive** if it meets its input with the update of the minimal state. -/
 def IsAdditive (f : α → α) : Prop := ∀ σ, f σ = σ ⊓ f ⊤
 
 theorem isAdditive_inf_right (a : α) : IsAdditive (· ⊓ a) := fun _ ↦ by simp
@@ -80,20 +82,18 @@ theorem isFixedPt_apply (hf : IsAdditive f) (σ : α) : IsFixedPt f (f σ) :=
 theorem isLowerSet_fixedPoints (hf : IsAdditive f) : IsLowerSet (fixedPoints f) :=
   fun _ _ hτσ hσ ↦ hf.isFixedPt_iff.2 (hτσ.trans (hf.isFixedPt_iff.1 hσ))
 
-/-- The content of a sequence of two additive updates is the meet of their contents. -/
+/-- A sequence of additive updates is additive. -/
 theorem comp (hf : IsAdditive f) (hg : IsAdditive g) : IsAdditive (f ∘ g) := by
   obtain ⟨a, rfl⟩ := isAdditive_iff_exists.1 hf
   obtain ⟨b, rfl⟩ := isAdditive_iff_exists.1 hg
   exact isAdditive_iff_exists.2 ⟨b ⊓ a, funext fun σ ↦ inf_assoc σ b a⟩
 
-/-- Additive updates commute, so a text of them is insensitive to the order of its sentences. -/
+/-- Additive updates commute. -/
 theorem commute (hf : IsAdditive f) (hg : IsAdditive g) : Function.Commute f g := by
   obtain ⟨a, rfl⟩ := isAdditive_iff_exists.1 hf
   obtain ⟨b, rfl⟩ := isAdditive_iff_exists.1 hg
   exact fun σ ↦ inf_right_comm σ b a
 
-/-- Applying an additive update to the members of a family indexed by `s` and leaving the other
-members alone is an additive update of the family. -/
 theorem piecewise {ι : Type*} (hf : IsAdditive f) (s : Set ι) [∀ i, Decidable (i ∈ s)] :
     IsAdditive fun d : ι → α ↦ s.piecewise (fun i ↦ f (d i)) d := fun d ↦ funext fun i ↦ by
   by_cases hi : i ∈ s
@@ -102,8 +102,8 @@ theorem piecewise {ι : Type*} (hf : IsAdditive f) (s : Set ι) [∀ i, Decidabl
 
 end IsAdditive
 
-/-- An update is additive exactly when it satisfies Strengthening, never adding possibilities,
-Monotony, Idempotence, and Persistence, the states that accept it being closed downward. -/
+/-- An update is additive if and only if it satisfies Strengthening, Monotony, Idempotence and
+Persistence. -/
 theorem isAdditive_iff : IsAdditive f ↔
     f ≤ id ∧ Monotone f ∧ (∀ σ, IsFixedPt f (f σ)) ∧ IsLowerSet (fixedPoints f) :=
   ⟨fun h ↦ ⟨h.le, h.monotone, h.isFixedPt_apply, h.isLowerSet_fixedPoints⟩,

@@ -42,7 +42,7 @@ has only what a lexical entry needs, and the tag is read off an order in a file 
 
 @[expose] public section
 
-/-- The boundedness of a scale is which of a minimum and a maximum it has
+/-- The **boundedness** of a scale is which of a minimum and a maximum it has
 ([kennedy-mcnally-2005] (23), [kennedy-2007] (59)). An open end may approach a value without
 reaching it or be unbounded, which the boundedness does not record. -/
 inductive Boundedness where
@@ -84,7 +84,8 @@ instance : DecidablePred HasMax
 
 /-! ### The ends exchanged -/
 
-/-- The dual of a boundedness exchanges its ends, giving the boundedness of the antonym's scale. -/
+/-- The **dual** of a boundedness exchanges its ends, giving the boundedness of the antonym's scale.
+-/
 def dual : Boundedness → Boundedness
   | .open_ => .open_
   | .lowerClosed => .upperClosed
@@ -109,8 +110,8 @@ instance : MulAction Polarity Boundedness :=
 
 /-! ### A minimum adjoined -/
 
-/-- `b.withMin` is `b` with a minimum adjoined, the boundedness of the degrees from some degree
-on. -/
+/-- The boundedness `b.withMin` is `b` with a minimum adjoined. It is the boundedness of the degrees
+from some degree on. -/
 def withMin : Boundedness → Boundedness
   | .open_ | .lowerClosed => .lowerClosed
   | .upperClosed | .closed => .closed

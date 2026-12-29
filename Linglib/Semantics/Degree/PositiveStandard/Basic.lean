@@ -8,66 +8,44 @@ public import Mathlib.Order.UpperLower.Principal
 /-!
 # Interpretive Economy
 
-Interpretive Economy is the principle that the truth conditions of a sentence rest on the
-conventional meanings of its parts as far as they can, and on the context only where those do not
-suffice. The scale of a gradable predicate is part of its conventional meaning, so a predicate whose
-scale has an endpoint takes the endpoint as its standard, and only one whose scale is open takes a
-standard from the context.
+Interpretive Economy is the principle that the truth conditions of a sentence depend on the context
+only where the conventional meanings of its parts do not determine them. A gradable predicate whose
+scale has an endpoint therefore takes the endpoint as its standard, and only one whose scale is open
+takes a standard from the context.
 
-A standard on a scale `D` is an upper set of its degrees, and the positive form of a measure
-`μ : α → D` at a standard `U` is the preimage `μ ⁻¹' U`. The minimum standard is the set
-`UpperSet.Ioi m` of degrees above a least degree `m`, the maximum standard the set `UpperSet.Ici m`
-of degrees from a greatest one, and a threshold standard `UpperSet.Ioi θ` or `UpperSet.Ici θ` for
-any degree `θ`.
+A standard on a scale `D` is an upper set `U` of degrees, and the positive form of a measure
+`μ : α → D` holds of the individuals in `μ ⁻¹' U`. The scale alone determines `U` if every order
+automorphism of `D` maps `U` to itself.
 
-A scale fixes a standard when every order automorphism of its degrees maps the standard to itself.
-On a linear order whose automorphisms carry any degree strictly between the endpoints to any
-other, the standards fixed are all degrees, none, and the two endpoint standards. Interpretive
-Economy admits a kind of standard on a scale when the scale has a standard of that kind and, if
-the scale fixes a standard other than all degrees and none, fixes every standard of that kind.
-
-A scale with both endpoints admits both endpoint standards. *Opaque* and *transparent* take the
-maximum in one sentence and the minimum in another.
+A closed scale admits both endpoint standards. *Opaque* and *transparent* take the maximum in one
+sentence and the minimum in another.
 
 Examples [kennedy-2007]: (67a); (67b)
 
 ## Main definitions
 
-* `UpperSet.IsInvariant`: a standard every order automorphism maps to itself.
+* `UpperSet.IsInvariant`: a standard that every order automorphism maps to itself.
 * `PositiveStandard.standards`: the standards of a kind on a scale.
-* `PositiveStandard.IsAbsolute`: every scale fixes every standard of the kind.
-* `PositiveStandard.Complementary`: on every scale a standard of one kind and a standard of the
-  other on the reversed scale partition the degrees.
-* `Boundedness.Admits`: Interpretive Economy, on the canonical scale of a boundedness.
+* `PositiveStandard.IsAbsolute`: a kind whose standards are invariant on every scale.
+* `PositiveStandard.Complementary`: two kinds whose standards partition the degrees.
+* `Boundedness.Admits`: the kinds of standard that Interpretive Economy allows a scale.
 
 ## Main results
 
 * `UpperSet.isInvariant_iff_of_exists_orderIso`: the invariant standards of a linear order whose
   automorphisms are transitive between the endpoints.
-* `Boundedness.admits_iff_of_not_isAbsolute`: a kind of standard that is not absolute is admitted
-  exactly on an open scale.
-* `Boundedness.le_of_mem_standards_defaultStandard`: off the open scale, the default standard is
-  the strongest admitted one.
-* `PositiveStandard.mem_standards_dual_iff`: the standards of the dual kind on the reversed scale
-  are the complements of the standards of the kind.
-* `PositiveStandard.complementary_iff`: only the minimum and the maximum are complementary.
-* `PositiveStandard.complementary_iff_dual`: two kinds are complementary exactly when the one is
-  absolute and the other is its dual.
-* `Boundedness.admits_defaultStandard`: Interpretive Economy admits the default standard.
-* `PositiveStandard.isCompl_of_mem_standards_minEndpoint`: on any linear order a minimum standard
-  and a maximum standard on the reversed order partition the degrees.
+* `PositiveStandard.complementary_iff_dual`: two kinds are complementary iff the first is absolute
+  and the second is its dual.
+* `Boundedness.admits_iff_of_not_isAbsolute`: only an open scale admits a kind that is not absolute.
+* `Boundedness.le_of_mem_standards_defaultStandard`: on a scale with an endpoint, the default
+  standard is the strongest admitted one.
 
 ## Implementation notes
 
 Kennedy states Interpretive Economy as a directive to maximize the contribution of conventional
-meaning. Here the standards that the conventional meaning of a scale contributes are those every
-automorphism fixes, the usual rendering of what a structure alone determines. `Boundedness.Admits`
-is one condition for every kind, so which kinds a scale admits is proved. The condition is evaluated
-on `Boundedness.DegreeShape`, the integers with endpoints adjoined, since on an order with few
-automorphisms every standard is invariant.
-
-On a totally closed scale both endpoint standards are admitted; `Boundedness.defaultStandard`
-takes the maximum, the stronger of the two.
+meaning. Here the conventional meaning of a scale contributes the standards that every automorphism
+fixes. `Boundedness.Admits` is evaluated on `Boundedness.DegreeShape`, the integers with endpoints
+adjoined, since on an order with few automorphisms every standard is invariant.
 
 A predicate whose lexical entry fixes a standard need not meet the condition. Kennedy notes that
 *bald* has a closed scale and behaves as a relative adjective.
@@ -91,7 +69,7 @@ namespace UpperSet
 section Invariant
 variable {D : Type*}
 
-/-- A standard is invariant when every order automorphism of the degrees maps it to itself. -/
+/-- A standard `U` is **invariant** if every order automorphism of the scale maps `U` to itself. -/
 def IsInvariant [Preorder D] (U : UpperSet D) : Prop := ∀ f : D ≃o D, UpperSet.map f U = U
 
 variable [PartialOrder D] {U : UpperSet D} {m : D}
@@ -124,8 +102,9 @@ end Invariant
 section Homogeneous
 variable {D : Type*} [LinearOrder D] {U : UpperSet D}
 
-/-- Where an automorphism carries any degree strictly between the endpoints to any other, the
-invariant standards are the trivial ones and the endpoint ones. -/
+/-- If the automorphisms of a linear order carry any degree strictly between the endpoints to any
+other, and there is such a degree, then the invariant standards are the set of all degrees, the
+empty set, and the minimum and maximum standards. -/
 theorem isInvariant_iff_of_exists_orderIso (hI : ∃ x : D, ¬ IsBot x ∧ ¬ IsTop x)
     (h : ∀ x y : D, ¬ IsBot x → ¬ IsTop x → ¬ IsBot y → ¬ IsTop y → ∃ f : D ≃o D, f x = y) :
     IsInvariant U ↔
@@ -168,8 +147,6 @@ theorem isInvariant_iff_of_exists_orderIso (hI : ∃ x : D, ¬ IsBot x ∧ ¬ Is
     exacts [isInvariant_bot, isInvariant_top, isInvariant_Ioi_of_isBot hm,
       isInvariant_Ici_of_isTop hm]
 
-/-- Under the same hypothesis, some standard other than all degrees and none is invariant exactly
-when the order has an endpoint. -/
 theorem exists_isInvariant_ne_iff_of_exists_orderIso (hI : ∃ x : D, ¬ IsBot x ∧ ¬ IsTop x)
     (h : ∀ x y : D, ¬ IsBot x → ¬ IsTop x → ¬ IsBot y → ¬ IsTop y → ∃ f : D ≃o D, f x = y) :
     (∃ U : UpperSet D, U.IsInvariant ∧ U ≠ ⊥ ∧ U ≠ ⊤) ↔ (∃ m : D, IsBot m) ∨ ∃ m : D, IsTop m := by
@@ -192,10 +169,10 @@ end UpperSet
 
 /-! ### Kinds of standard -/
 
-/-- The standards of a kind on a scale. A minimum standard is the set of degrees above a least
-degree and a maximum standard the set from a greatest one. An excess standard is the set of degrees
-above some degree and a necessity standard the set from some degree, and a contextual or extreme
-standard is either. -/
+/-- The standards of kind `s` on the scale `D` are upper sets of `D`. The minimum standard is
+`Ioi m` for a least degree `m`, and the maximum standard is `Ici m` for a greatest degree `m`. For
+any degree `θ`, the set `Ioi θ` is an excess standard and `Ici θ` a necessity standard, and both
+are contextual and extreme standards. -/
 def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
     Set (UpperSet D) :=
   match s with
@@ -207,14 +184,13 @@ def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
 
 namespace PositiveStandard
 
-/-- A scale with a least degree has one minimum standard, the degrees above it. -/
 theorem standards_minEndpoint {D : Type*} [PartialOrder D] [OrderBot D] :
     minEndpoint.standards D = {UpperSet.Ioi ⊥} :=
   Set.ext fun _ ↦ ⟨fun ⟨_, hm, hU⟩ ↦ hU.trans (congrArg _ (isBot_iff_eq_bot.1 hm)),
     fun hU ↦ ⟨⊥, isBot_bot, hU⟩⟩
 
-/-- The standards of the dual kind on the reversed scale are the complements of the standards of
-the kind. -/
+/-- A set of degrees is a standard of the dual of a kind `s` on the reversed scale iff its
+complement is a standard of kind `s` on the scale. -/
 theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard}
     {V : UpperSet Dᵒᵈ} :
     V ∈ s.dual.standards Dᵒᵈ ↔
@@ -259,7 +235,7 @@ theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard
       · exact ⟨toDual θ, .inr (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
       · exact ⟨toDual θ, .inl (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
 
-/-- A kind of standard is **absolute** when every scale fixes every standard of the kind. -/
+/-- A kind of standard is **absolute** if its standards are invariant on every scale. -/
 def IsAbsolute (s : PositiveStandard) : Prop :=
   ∀ (D : Type) [LinearOrder D], ∀ U ∈ s.standards D, U.IsInvariant
 
@@ -281,9 +257,9 @@ theorem isAbsolute_iff {s : PositiveStandard} :
 
 instance : DecidablePred IsAbsolute := fun _ ↦ decidable_of_iff _ isAbsolute_iff.symm
 
-/-- Two kinds of standard are complementary when on every scale a standard of the one and a
-standard of the other on the reversed scale, where the antonym measures, partition the degrees
-([kennedy-2007] (47)). -/
+/-- Two kinds of standard `s` and `t` are **complementary** if, on every scale, a standard of kind
+`s` and a standard of kind `t` on the reversed scale, where the antonym measures, partition the
+degrees ([kennedy-2007] (47)). -/
 def Complementary (s t : PositiveStandard) : Prop :=
   ∀ (D : Type) [LinearOrder D], ∀ U ∈ s.standards D, ∀ V ∈ t.standards Dᵒᵈ,
     IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V)
@@ -291,7 +267,6 @@ def Complementary (s t : PositiveStandard) : Prop :=
 section IsCompl
 variable {D : Type*} [LinearOrder D] {U : UpperSet D} {V : UpperSet Dᵒᵈ}
 
-/-- A minimum standard and a maximum standard on the reversed scale partition the degrees. -/
 theorem isCompl_of_mem_standards_minEndpoint (hU : U ∈ minEndpoint.standards D)
     (hV : V ∈ maxEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
   obtain ⟨m, hm, rfl⟩ := hU
@@ -301,7 +276,6 @@ theorem isCompl_of_mem_standards_minEndpoint (hU : U ∈ minEndpoint.standards D
   rw [hV, UpperSet.coe_Ioi, ← Set.compl_Ioi]
   exact isCompl_compl
 
-/-- A maximum standard and a minimum standard on the reversed scale partition the degrees. -/
 theorem isCompl_of_mem_standards_maxEndpoint (hU : U ∈ maxEndpoint.standards D)
     (hV : V ∈ minEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
   obtain ⟨m, hm, rfl⟩ := hU
@@ -313,8 +287,6 @@ theorem isCompl_of_mem_standards_maxEndpoint (hU : U ∈ maxEndpoint.standards D
 
 end IsCompl
 
-/-- Only the minimum and the maximum standards are complementary: any other pair leaves a gap or
-an overlap on some scale. -/
 theorem complementary_iff {s t : PositiveStandard} :
     s.Complementary t ↔
       s = .minEndpoint ∧ t = .maxEndpoint ∨ s = .maxEndpoint ∧ t = .minEndpoint := by
@@ -352,8 +324,8 @@ theorem complementary_iff {s t : PositiveStandard} :
     exacts [isCompl_of_mem_standards_minEndpoint hU hV,
       isCompl_of_mem_standards_maxEndpoint hU hV]
 
-/-- Two kinds of standard are complementary exactly when the one is absolute and the other is its
-dual. -/
+/-- Two kinds of standard are complementary iff the first is absolute and the second is its dual, so
+only the minimum and the maximum are complementary. -/
 theorem complementary_iff_dual {s t : PositiveStandard} :
     s.Complementary t ↔ s.IsAbsolute ∧ t = s.dual := by
   rw [complementary_iff, isAbsolute_iff]
@@ -369,21 +341,19 @@ namespace Boundedness
 
 variable {b : Boundedness} {s : PositiveStandard}
 
-/-- The canonical scale of a boundedness fixes a standard other than all degrees and none exactly
-when it has an endpoint. -/
 theorem exists_isInvariant_ne_iff :
     (∃ U : UpperSet b.DegreeShape, U.IsInvariant ∧ U ≠ ⊥ ∧ U ≠ ⊤) ↔ b ≠ .open_ := by
   rw [UpperSet.exists_isInvariant_ne_iff_of_exists_orderIso b.exists_not_isBot_not_isTop
     b.exists_orderIso_degreeShape, exists_isBot_degreeShape, exists_isTop_degreeShape]
   cases b <;> decide
 
-/-- Interpretive Economy ([kennedy-2007] (66)) admits a kind of standard on a scale when the scale
-has a standard of that kind and, if the scale fixes a standard other than all degrees and none,
-fixes every standard of that kind. -/
+/-- By Interpretive Economy ([kennedy-2007] (66)), a scale **admits** a kind of standard if it has a
+standard of that kind and, when it has an invariant standard other than all degrees and none, its
+standards of that kind are all invariant. -/
 structure Admits (b : Boundedness) (s : PositiveStandard) : Prop where
   /-- The scale has a standard of the kind. -/
   nonempty : (s.standards b.DegreeShape).Nonempty
-  /-- If the scale fixes a nontrivial standard, it fixes every standard of the kind. -/
+  /-- If the scale has a nontrivial invariant standard, its standards of the kind are invariant. -/
   isInvariant : (∃ U : UpperSet b.DegreeShape, U.IsInvariant ∧ U ≠ ⊥ ∧ U ≠ ⊤) →
     ∀ U ∈ s.standards b.DegreeShape, U.IsInvariant
 
@@ -396,7 +366,6 @@ private theorem exists_orderIso_apply_ne (b : Boundedness) :
   · exact ⟨(((0 : ℤ) : WithBot ℤ) : WithTop (WithBot ℤ)),
       (OrderIso.addRight 1).withBotCongr.withTopCongr, by simp⟩
 
-/-- A kind with a standard at every threshold is admitted exactly on an open scale. -/
 private theorem admits_iff_of_standards
     (h : ∀ x, .Ioi x ∈ s.standards b.DegreeShape ∨ .Ici x ∈ s.standards b.DegreeShape) :
     b.Admits s ↔ b = .open_ := by
@@ -408,7 +377,7 @@ private theorem admits_iff_of_standards
   · exact (h x).elim (⟨_, ·⟩) (⟨_, ·⟩)
   · exact (exists_isInvariant_ne_iff.1 hU hb).elim
 
-/-- A kind of standard that is not absolute is admitted exactly on an open scale. -/
+/-- A scale admits a kind of standard that is not absolute iff the scale is open. -/
 theorem admits_iff_of_not_isAbsolute (hs : ¬ s.IsAbsolute) : b.Admits s ↔ b = .open_ := by
   cases s
   case minEndpoint | maxEndpoint => exact absurd (by decide) hs
@@ -439,12 +408,12 @@ theorem not_admits_contextual_of_ne_open (h : b ≠ .open_) :
     ¬ b.Admits .contextual :=
   mt admits_contextual.1 h
 
+/-- Every scale admits its default standard. -/
 theorem admits_defaultStandard (b : Boundedness) : b.Admits b.defaultStandard := by
   cases b <;> decide
 
-/-- Off the open scale the default standard is the strongest admitted one: every standard of an
-admitted kind is entailed by the default standard. On a totally closed scale this is the
-preference for the maximum, which entails the minimum ([kennedy-2007]). -/
+/-- On a scale with an endpoint, the default standard entails every admitted standard. On a closed
+scale the maximum therefore entails the minimum ([kennedy-2007]). -/
 theorem le_of_mem_standards_defaultStandard (hb : b ≠ .open_) (hs : b.Admits s)
     {U V : UpperSet b.DegreeShape} (hU : U ∈ s.standards b.DegreeShape)
     (hV : V ∈ b.defaultStandard.standards b.DegreeShape) : U ≤ V := by
@@ -460,21 +429,19 @@ theorem le_of_mem_standards_defaultStandard (hb : b ≠ .open_) (hs : b.Admits s
   · rw [le_antisymm (ht m) (hm t)]
   · rw [le_antisymm (ht m) (hm t)]
 
-/-- The default standards of a scale and its dual are complementary exactly when the scale has one
-endpoint. An open scale gives both poles a contextual standard and a totally closed one gives both
-the maximum, as for *full* and *empty*. -/
+/-- The default standards of a scale and its dual are complementary iff the scale has exactly one
+endpoint. On a closed scale both are the maximum, as for *full* and *empty*. -/
 theorem complementary_defaultStandard_dual_iff :
     b.defaultStandard.Complementary b.dual.defaultStandard ↔
       b = .lowerClosed ∨ b = .upperClosed := by
   cases b <;> decide
 
-/-- The default standard of a scale is absolute unless the scale is open. An open scale gives the
-relative adjectives, *tall*, *expensive* and *big*. -/
+/-- The default standard of a scale is absolute iff the scale has an endpoint. -/
 theorem isAbsolute_defaultStandard_iff : b.defaultStandard.IsAbsolute ↔ b ≠ .open_ := by
   cases b <;> decide
 
-/-- A scale with a least degree adjoined admits the minimum standard, and the maximum iff the
-original scale has one ([kennedy-levin-2008] (23), (25)). -/
+/-- A scale with a minimum adjoined admits the minimum standard, admits the maximum standard iff the
+original scale has a maximum, and admits no other ([kennedy-levin-2008] (23), (25)). -/
 theorem admits_withMin_iff :
     b.withMin.Admits s ↔ s = .minEndpoint ∨ s = .maxEndpoint ∧ b.HasMax := by
   cases b <;> cases s <;> decide

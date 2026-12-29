@@ -14,20 +14,15 @@ public import Mathlib.Order.SetNotation
 /-!
 # Supervaluation
 
-A supervaluation, van Fraassen's notion, gives the verdict of a family of classical valuations: true
-if all make the sentence true, false if all make it false, and undefined if they disagree. Over a
-nonempty family it is the infimum, in the knowledge order, of the classical values at the members,
-so shrinking the family can only add information. An empty family makes the sentence both true and
-false vacuously, and here it counts as true. Over a product of families the supervaluation of
-independent conditions is their Strong Kleene conjunction or disjunction, and over the choice
-functions of an indexed family of families it is their Strong Kleene quantification. The Strong
-Kleene quantifiers are thus supervaluations of the classical ones, over the readings of their
-instances at the two designation standards.
+The *supervaluation* of a sentence over a family of classical valuations, a notion of van
+Fraassen's, is true if all of them make the sentence true, false if all make it false, and
+undefined if they disagree. Over a nonempty family it is the infimum of the classical values in the
+knowledge order. An empty family makes the sentence both true and false vacuously, and here it
+counts as true.
 
-A family of propositions is homogeneous at a world when its members are all true there or all
-false there, which is where the supervaluation of truth over the family is defined. A homogeneous
-predication, in Križ's sense, is such a supervaluation, and presuppositional exhaustification
-presupposes homogeneity of its includable alternatives.
+A family of propositions is *homogeneous* at a world if its members are all true there or all false
+there. A homogeneous predication, in Križ's sense, is a supervaluation, and presuppositional
+exhaustification presupposes homogeneity of its includable alternatives.
 
 ## Main definitions
 
@@ -39,19 +34,13 @@ presupposes homogeneity of its includable alternatives.
 
 * `Trivalent.isGLB_supervaluationOn`, `Trivalent.kLE_supervaluationOn_iff`: over a nonempty set, the
   supervaluation is the infimum of the classical values in the knowledge order.
-* `Trivalent.supervaluationOn_coe_finset`: over a finite family the two forms agree.
 * `Trivalent.supervaluation_product_and`, `Trivalent.supervaluation_product_or`: over a product of
   families, supervaluation takes independent conjunctions and disjunctions to `⊓` and `⊔`.
 * `Trivalent.forallStrong_eq_supervaluation`, `Trivalent.existsStrong_eq_supervaluation`: the
   Strong Kleene quantifiers are supervaluations over the readings of their instances, each at a
   standard of its own.
-* `Trivalent.supervaluationOn_kLE_forall`, `Trivalent.supervaluationOn_kLE_exists`: over a nonempty
-  set, the supervaluation of a predicate has at most the information of its universal and of its
-  existential quantification, and it is undefined exactly where the two differ.
-* `Trivalent.supervaluationOn_pi_eq_const_of_monotone`: for a monotone `Q`, reading each index at
-  a standard of its own gives the supervaluation of reading every index at one.
-* `Trivalent.homogeneous_iff`: a family is homogeneous at a world exactly where the
-  supervaluation of truth over it is defined.
+* `Trivalent.homogeneous_iff`: a family is homogeneous at a world iff the supervaluation of truth
+  over it is defined.
 
 ## Implementation notes
 
@@ -73,10 +62,6 @@ namespace Trivalent
 
 /-!
 ### Supervaluation over a set
-
-A supervaluation is true if the predicate holds of every member of the set, false if it holds of
-none, and undefined if it holds of some and not of others. It holds of every member of the empty set
-and of none, and there the supervaluation is taken to be true.
 
 A predication of a whole that is true where the predicate holds of every part and false where it
 holds of none is the supervaluation of the predicate over the parts, Löbner's summative
@@ -135,8 +120,8 @@ theorem supervaluationOn_kLE_exists (hs : s.Nonempty) :
   exact ⟨fun h ↦ hs.imp fun a ha ↦ ⟨ha, h a ha⟩, fun ⟨_, h⟩ ⟨a, ha, hP⟩ ↦ h a ha hP⟩
 
 open Bilattice in
-/-- Over a nonempty set, a value is below the supervaluation in the knowledge order exactly when it
-is below the classical value at every member. -/
+/-- Over a nonempty set, a value is below the supervaluation in the knowledge order iff it is below
+the classical value at every member. -/
 theorem kLE_supervaluationOn_iff [DecidablePred P] (hs : s.Nonempty) {x : Trivalent} :
     x ≤ₖ supervaluationOn s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
   simp only [kLE_iff_eq_true_imp_eq_false_imp, supervaluationOn_eq_true_iff,
@@ -160,8 +145,8 @@ theorem supervaluationOn_kLE_supervaluationOn {t : Set α} (h : t ⊆ s) (ht : t
   exact (kLE_supervaluationOn_iff ht).2 fun a ha ↦
     (kLE_supervaluationOn_iff (ht.mono h)).1 (kLE_refl _) a (h ha)
 
-/-- Over a nonempty set, a supervaluation is undefined exactly where the universal and the
-existential quantification differ. -/
+/-- Over a nonempty set, a supervaluation is undefined iff the universal and the existential
+quantification differ. -/
 theorem supervaluationOn_eq_undefined_iff_not_forall_iff_exists (hs : s.Nonempty) :
     supervaluationOn s P = .undefined ↔ ¬ ((∀ a ∈ s, P a) ↔ ∃ a ∈ s, P a) := by
   rw [supervaluationOn_eq_undefined_iff]
@@ -243,11 +228,11 @@ section Supervaluation
 
 variable {α : Type*} (s : Finset α) (P : α → Prop) [DecidablePred P]
 
-/-- The **supervaluation** of a decidable property over a finite family, which evaluates. -/
+/-- The **supervaluation** of a decidable property over a finite family is the supervaluation over
+its underlying set, in a form that evaluates. -/
 def supervaluation : Trivalent :=
   if ∀ a ∈ s, P a then .true else if ∃ a ∈ s, P a then .undefined else .false
 
-/-- Over a finite set, supervaluation over the set is the supervaluation of the family. -/
 @[simp] theorem supervaluationOn_coe_finset : supervaluationOn ↑s P = supervaluation s P := by
   simp [supervaluationOn, supervaluation]
 
@@ -282,16 +267,12 @@ theorem supervaluation_image {β : Type*} [DecidableEq β] (f : α → β) (Q : 
     supervaluationOn_image]
 
 variable {s} in
-/-- Over a nonempty family, the supervaluation of the negated property is the negation of the
-supervaluation. -/
 theorem supervaluation_not (hs : s.Nonempty) :
     supervaluation s (¬ P ·) = (supervaluation s P)ᶜ := by
   rw [← supervaluationOn_coe_finset, ← supervaluationOn_coe_finset]
   exact supervaluationOn_not (Finset.coe_nonempty.2 hs)
 
 variable {s P} in
-/-- Over a finite family where `P` at each member follows from `P lo` and implies `P hi`, for
-members `lo` and `hi`, the supervaluation of `P` is its supervaluation over `lo` and `hi`. -/
 theorem supervaluation_eq_of_between [DecidableEq α] {lo hi : α} (hlo : lo ∈ s) (hhi : hi ∈ s)
     (hs : ∀ a ∈ s, (P lo → P a) ∧ (P a → P hi)) :
     supervaluation s P = supervaluation {lo, hi} P := by
@@ -300,7 +281,7 @@ theorem supervaluation_eq_of_between [DecidableEq α] {lo hi : α} (hlo : lo ∈
   exact supervaluationOn_eq_of_between hlo hhi hs
 
 /-- Every truth value is the supervaluation, over the two designation standards, of whether it is
-designated. True is designated at both standards, false at neither, and undefined at LP alone. -/
+designated. -/
 @[simp] theorem supervaluation_threshold_le (a : Trivalent) :
     supervaluation Finset.univ (fun d : Designation ↦ d.threshold ≤ a) = a := by
   cases a <;> decide
@@ -311,8 +292,6 @@ open Bilattice
 
 variable {s P}
 
-/-- Over a nonempty family, a value is below the supervaluation in the knowledge order exactly when
-it is below the classical value at every member. -/
 theorem kLE_supervaluation_iff (hs : s.Nonempty) {x : Trivalent} :
     x ≤ₖ supervaluation s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
   rw [← supervaluationOn_coe_finset]
@@ -327,9 +306,7 @@ theorem toKnow_supervaluation (hs : s.Nonempty) :
     (Finset.le_inf'_iff hs _).symm
 
 variable (P) in
-/-- Shrinking a family to a nonempty subfamily can only add information to a supervaluation. The
-subfamily must be nonempty, since the empty family counts as true by convention, and a larger family
-none of whose members has the property is false. -/
+/-- Shrinking a family to a nonempty subfamily can only add information to a supervaluation. -/
 theorem supervaluation_kLE_supervaluation {t : Finset α} (h : s ⊆ t) (hs : s.Nonempty) :
     supervaluation t P ≤ₖ supervaluation s P := by
   rw [← supervaluationOn_coe_finset, ← supervaluationOn_coe_finset]
@@ -478,8 +455,8 @@ end Standards
 
 variable {W : Type*}
 
-/-- The propositions of `S` are homogeneous at `w` when they are all true there or all false
-there. -/
+/-- A family of propositions is **homogeneous** at a world if its members are all true there or all
+false there. -/
 def Homogeneous (S : Set (Set W)) (w : W) : Prop :=
   (∀ α ∈ S, w ∈ α) ∨ ∀ α ∈ S, w ∉ α
 
@@ -493,14 +470,13 @@ variable {S : Set (Set W)} {φ : Set W} {w : W}
 @[simp] theorem homogeneous_pair {p q : Set W} : Homogeneous {p, q} w ↔ (w ∈ p ↔ w ∈ q) := by
   grind [Homogeneous]
 
-/-- Homogeneity at `w` is definedness at `w` of the supervaluation of truth over the family. -/
+/-- A family is homogeneous at a world iff the supervaluation of truth over the family is defined.
+-/
 theorem homogeneous_iff :
     Homogeneous S w ↔ supervaluationOn S (w ∈ ·) ≠ .undefined := by
   rw [supervaluationOn_ne_undefined_iff]
   grind [Homogeneous]
 
-/-- On a finite family, homogeneity at `w` is definedness at `w` of the supervaluation of truth
-over the family. -/
 theorem homogeneous_coe_iff (s : Finset (Set W)) [DecidablePred fun α : Set W ↦ w ∈ α] :
     Homogeneous (s : Set (Set W)) w ↔ supervaluation s (w ∈ ·) ≠ .undefined := by
   rw [Ne, supervaluation_eq_undefined_iff]

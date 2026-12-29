@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs | Linglib</title>
+<meta name="description" content="The subjects, papers, languages and files of Linglib.">
+<!--SITE_HEAD-->
+<style>
+/* The front page of the docs: the search, the map and the list of subjects */
+.main { padding-top: 28px; }
+#q { width: 100%; padding: 11px 15px; font: inherit; font-size: 18px; color: var(--primary); background: var(--entry); border: 1px solid var(--tertiary); border-radius: 8px; outline: none; -webkit-appearance: none; appearance: none; }
+#q:focus { border-color: var(--secondary); }
+#q::placeholder { color: var(--secondary); opacity: 0.8; }
+[hidden] { display: none !important; }
+#box { margin-top: 14px; }
+#map { display: block; width: 100%; height: auto; }
+.f { stroke: none; opacity: 0.24; }
+.a0 .f, .k0 { fill: hsl(214 45% 62%); background: hsl(214 45% 66%); }
+.a1 .f, .k1 { fill: hsl(152 38% 62%); background: hsl(152 38% 66%); }
+.a2 .f, .k2 { fill: hsl(32 70% 62%); background: hsl(32 70% 66%); }
+.a3 .f, .k3 { fill: hsl(48 75% 62%); background: hsl(48 75% 66%); }
+.a4 .f, .k4 { fill: hsl(340 48% 62%); background: hsl(340 48% 66%); }
+.a5 .f, .k5 { fill: hsl(275 38% 62%); background: hsl(275 38% 66%); }
+.a6 .f, .k6 { fill: hsl(100 30% 62%); background: hsl(100 30% 66%); }
+.a7 .f, .k7 { fill: hsl(190 45% 62%); background: hsl(190 45% 66%); }
+.c { fill: none; stroke: var(--primary); stroke-opacity: 0.17; stroke-width: 0.8; pointer-events: none; }
+.coast { stroke-opacity: 0.4; stroke-width: 1; }
+#map text { font-size: 13px; font-style: italic; text-anchor: middle; fill: var(--primary); paint-order: stroke; stroke: var(--theme); stroke-width: 3px; stroke-opacity: 0.72; stroke-linejoin: round; }
+#map .s rect { fill: transparent; }
+#map .big { display: none; font-weight: 700; font-style: normal; font-size: 34px; stroke-width: 7px; pointer-events: none; }
+#map a:focus-visible { outline: 2px solid var(--secondary); }
+.p { fill: var(--primary); fill-opacity: 0.62; stroke: var(--theme); stroke-width: 0.7; }
+.p path { transform-box: fill-box; transform-origin: center; }
+.p:hover, .p.hit { fill-opacity: 1; stroke-width: 0; }
+.p:hover path, .p.hit path { transform: scale(1.6); }
+.s:hover text, .s:focus text, .s.hit text { font-weight: 700; text-decoration: underline; }
+.dim { opacity: 0.16; }
+.p.dim { opacity: 0.13; }
+.ar.dim { opacity: 0.3; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; margin: 6px 0 0; }
+.key button { display: flex; align-items: center; gap: 7px; }
+.key i { width: 11px; height: 11px; border-radius: 50%; }
+.key button:hover, .key button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+#cap { min-height: 52px; font-size: 15px; line-height: 1.55; color: var(--secondary); margin: 10px 0 0; }
+#cap b { color: var(--primary); }
+.ix h2 { font-size: 18px; margin: 22px 0 4px; }
+.ix p { margin: 0; line-height: 1.75; font-size: 17px; }
+.ix p a { display: inline-block; margin-right: 1.05em; }
+.ix a:hover, .rs a:hover, .lk a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lk { margin: 30px 0 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: 16px; }
+.lk a { margin-right: 1.4em; }
+.rs h2 { font-size: 15px; font-weight: 600; color: var(--secondary); margin: 20px 0 6px; }
+.rs div { margin: 0 0 10px; line-height: 1.4; }
+.rs .w { color: var(--secondary); font-size: 15px; margin-left: 0.5em; }
+.rs button { font-size: 15px; }
+.rs button, .rs .go { text-decoration: underline; text-decoration-color: var(--tertiary); text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  #map:not(.z) .s, #map:not(.z) #papers { display: none; }
+  #map:not(.z) .big { display: block; }
+  #box.z { overflow: auto; max-height: 62vh; border: 1px solid var(--border); border-radius: 8px; }
+  #map.z { max-width: none; }
+}
+</style>
+</head>
+<body id="top">
+<!--SITE_HEADER-->
+<main class="main">
+  <form action="search.html" role="search">
+    <input id="q" name="q" type="search" placeholder="Search subjects, papers, files" aria-label="Search subjects, papers, languages and files" autocomplete="off" spellcheck="false">
+  </form>
+  <div id="rs" class="rs" aria-live="polite"></div>
+  <div class="wide">
+    <div id="box"><svg id="map" viewBox="<!--VIEW-->" role="group" aria-label="A map of the subjects, which are also listed below"><!--MAP--></svg></div>
+    <div class="key"><!--KEY--></div>
+    <p id="cap">Each name is a subject, in the color of its area. A wider hill has more files, and a higher one, with more contour lines, is used by more papers. Each triangle is a paper, drawn beside the least common subject it uses.</p>
+  </div>
+  <div class="ix">
+<!--LIST-->
+  </div>
+  <p class="lk"><a href="files/#studies">All papers</a><a href="files/">All files</a><a href="texts/">Reading pages</a><a href="files/#core">Mathematics</a><a href="files/#data">Data</a></p>
+</main>
+<!--SITE_FOOTER-->
+<script>
+(function () {
+  // The folds of files were on this page, and links to one of them still come here.
+  if (location.hash.length > 1 && location.hash !== "#top") { location.replace("files/" + location.hash); return; }
+  const SUBJECTS = /*SUBJECTS*/[], PAPERS = /*PAPERS*/[], BOXES = /*BOXES*/[];
+  const GROUPS = ["Subjects and languages", "Papers", "Files"], SHOWN = 5;
+  const get = (id) => document.getElementById(id);
+  const q = get("q"), rs = get("rs"), map = get("map"), box = get("box"), cap = get("cap");
+  const about = cap.textContent, view = map.getAttribute("viewBox");
+  const names = [...map.querySelectorAll(".s")], papers = [...map.querySelectorAll(".p")];
+  const areas = [...map.querySelectorAll(".ar")], keys = [...document.querySelectorAll(".key button")];
+  const uses = new Map(papers.map((p) => [p, p.dataset.s.split(" ")]));
+  const byHref = new Map([...names, ...papers].map((a) => [a.getAttribute("href"), a]));
+  const make = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  };
+  const say = (name, rest) => cap.replaceChildren(make("b", name), rest);
+  const set = (els, hit, dim) => els.forEach((e) => {
+    e.classList.toggle("hit", hit(e));
+    e.classList.toggle("dim", dim(e));
+  });
+  let found = null;          // the names and papers the search has found on the map
+  function rest() {
+    cap.textContent = about;
+    const on = !!found && found.size > 0;
+    set([...names, ...papers], (e) => on && found.has(e), (e) => on && !found.has(e));
+    set(areas, () => false, () => on);
+  }
+  for (const a of names) {
+    const show = () => {
+      const s = SUBJECTS[a.dataset.i];
+      say(s.t, `, ${s.a}. ${s.f} file${s.f === 1 ? "" : "s"}, used by ${s.p} paper${s.p === 1 ? "" : "s"}.`
+        + (s.near.length ? ` Often used with ${s.near.join(", ")}.` : ""));
+      set(papers, (p) => uses.get(p).includes(a.dataset.i), (p) => !uses.get(p).includes(a.dataset.i));
+    };
+    a.addEventListener("mouseenter", show);
+    a.addEventListener("focus", show);
+    a.addEventListener("mouseleave", rest);
+    a.addEventListener("blur", rest);
+  }
+  for (const p of papers) {
+    p.addEventListener("mouseenter", () => {
+      const [label, title] = PAPERS[p.dataset.p], on = uses.get(p);
+      say(label, `. ${title}. Uses ${on.map((i) => SUBJECTS[i].t).join(", ")}.`);
+      set(names, () => false, (s) => !on.includes(s.dataset.i));
+    });
+    p.addEventListener("mouseleave", rest);
+  }
+  // On a narrow screen the map shows the areas, and one opened at the size its names are read at.
+  const narrow = matchMedia("(max-width: 700px)");
+  let open = null;
+  function zoom(a) {
+    open = !narrow.matches || a === open ? null : a;
+    const z = open !== null;
+    map.classList.toggle("z", z);
+    box.classList.toggle("z", z);
+    keys.forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.a === open)));
+    map.setAttribute("viewBox", view);
+    map.style.width = "";
+    if (!z) return;
+    const [x0, y0, w] = view.split(" ").map(Number), [l, t, r, b] = BOXES[a], scale = 1.15;
+    map.style.width = w * scale + "px";
+    box.scrollLeft = ((l + r) / 2 - x0) * scale - box.clientWidth / 2;
+    box.scrollTop = ((t + b) / 2 - y0) * scale - box.clientHeight / 2;
+  }
+  narrow.addEventListener("change", () => { open = null; zoom(null); });
+  for (const g of areas) g.addEventListener("click", () => { if (narrow.matches && open === null) zoom(g.dataset.a); });
+  for (const k of keys) {
+    k.addEventListener("click", () => zoom(k.dataset.a));
+    k.addEventListener("mouseenter", () => {
+      if (narrow.matches) return;
+      const off = (e) => e.dataset.a !== k.dataset.a;
+      set(areas, () => false, off);
+      set(names, () => false, off);
+    });
+    k.addEventListener("mouseleave", rest);
+  }
+  // The search: every word must begin a word of the name, or of the note beside it.
+  let rows = null;
+  const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const load = () => rows || (rows = fetch("front.json").then((r) => r.json()).then((all) =>
+    all.map(([g, t, k, h]) => ({ g, t, k, h, name: " " + plain(t), hay: " " + plain(t + " " + k) }))));
+  const begins = (hay, w) => {
+    for (let i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) if (!/[a-z0-9]/.test(hay[i - 1])) return true;
+    return false;
+  };
+  const list = [...document.querySelectorAll("[data-n]")], sections = [...document.querySelectorAll("[data-s]")];
+  async function search() {
+    const said = q.value.trim(), ws = plain(said).split(/\s+/).filter(Boolean), on = ws.length > 0;
+    for (const a of list) a.hidden = on && !ws.every((w) => begins(" " + plain(a.dataset.n), w));
+    for (const s of sections) s.hidden = !s.querySelector("[data-n]:not([hidden])");
+    if (!on) { found = null; rs.replaceChildren(); rest(); return; }
+    const all = await load();
+    if (q.value.trim() !== said) return;
+    const hits = GROUPS.map(() => []);
+    for (const r of all) if (ws.every((w) => begins(r.hay, w)))
+      hits[r.g].push([ws.every((w) => begins(r.name, w)) ? 0 : 1, r.t.length, r]);
+    found = new Set();
+    // A subject found lights its name; a few papers found light theirs, and the subjects they use.
+    for (const [, , r] of hits[0]) if (byHref.has(r.h)) found.add(byHref.get(r.h));
+    if (hits[1].length <= 12) for (const [, , r] of hits[1]) {
+      const p = byHref.get(r.h);
+      if (!p) continue;
+      found.add(p);
+      if (!hits[0].length) for (const s of names) if (uses.get(p).includes(s.dataset.i)) found.add(s);
+    }
+    rest();
+    const out = [];
+    hits.forEach((hs, g) => {
+      if (!hs.length) return;
+      hs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      out.push(make("h2", `${GROUPS[g]} (${hs.length})`));
+      const row = ([, , r]) => {
+        const d = document.createElement("div"), a = make("a", r.t);
+        a.href = r.h;
+        d.append(a, make("span", r.k, "w"));
+        return d;
+      };
+      out.push(...hs.slice(0, SHOWN).map(row));
+      if (hs.length > SHOWN) {
+        const more = make("button", `Show all ${hs.length}`);
+        more.type = "button";
+        more.addEventListener("click", () => more.replaceWith(...hs.slice(SHOWN).map(row)));
+        out.push(more);
+      }
+    });
+    if (!out.length) out.push(make("p", "No subject, paper, language or file has that name."));
+    const p = document.createElement("p"), a = make("a", `Search the declarations for “${said}”`, "go");
+    a.href = "search.html?q=" + encodeURIComponent(said);
+    p.append(a);
+    rs.replaceChildren(...out, p);
+  }
+  q.addEventListener("focus", load, { once: true });
+  q.addEventListener("input", search);
+  q.addEventListener("keydown", (e) => { if (e.key === "Escape") { q.value = ""; search(); } });
+  q.form.addEventListener("submit", (e) => { if (!q.value.trim()) e.preventDefault(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+  });
+  if (q.value) search();
+})();
+</script>
+<!--SITE_SCRIPT-->
+</body>
+</html>

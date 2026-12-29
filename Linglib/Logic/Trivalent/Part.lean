@@ -13,12 +13,11 @@ public import Mathlib.Data.PFun
 
 Semantic accounts of presupposition take two forms. In one a presupposition trigger denotes a
 partial function, and a sentence whose presupposition fails has no value at all. In the other such a
-sentence has a third truth value. The first uses the undefined value implicitly, as Potts observes,
-and the two are the same: a partial proposition has its classical value where it is defined and the
-third value where it is not, and nothing is lost either way.
+sentence has a third truth value. The two are equivalent, since a partial proposition can be given
+its classical value where it is defined and the third value where it is not.
 
 Partiality also shows the Kleene connectives as ways of computing. Middle Kleene conjunction
-evaluates its first operand and consults the second only once the first is true; Weak Kleene
+evaluates its first operand and consults the second only if the first is true. Weak Kleene
 conjunction evaluates both. Strong Kleene conjunction is neither, since an undefined first operand
 need not make the whole undefined.
 
@@ -31,15 +30,8 @@ need not make the whole undefined.
 
 ## Main results
 
-* `Trivalent.ofPart_eq_undefined_iff`, `Trivalent.ofPart_eq_true_iff`,
-  `Trivalent.ofPart_eq_false_iff`:
-  the three values of `ofPart`.
-* `Trivalent.ofPart_map_not`, `Trivalent.ofPart_ite_some_false`: negation and enrichment by a
-  two-valued condition transport along `ofPart`.
 * `Trivalent.toPart_transplication`, `Trivalent.toPart_meetMiddle`, `Trivalent.toPart_meetWeak`:
   transplication, Middle Kleene and Weak Kleene as evaluation in the partiality monad.
-* `Trivalent.gapExt_ofPart`: pointwise, the gap is the set of undefined points.
-* `Trivalent.dom_ofPart`: the domain is that of the partial function.
 
 ## Implementation notes
 
@@ -104,7 +96,7 @@ variable {p : Part Prop}
 @[simp] theorem ofPart_none : ofPart Part.none = .undefined :=
   ofPart_eq_undefined_iff.2 Part.not_none_dom
 
-/-- The truth value of a negated partial proposition is the Kleene negation of its truth value. -/
+/-- Negating a partial proposition negates its truth value. -/
 theorem ofPart_map_not : ofPart (p.map Not) = (ofPart p)ᶜ := by
   refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
   · simp only [ofPart_eq_undefined_iff, Trivalent.compl_eq_undefined_iff, Part.dom_iff_mem,
@@ -125,11 +117,9 @@ theorem ofPart_ite_some_false (R : Prop) [Decidable R] (p : Part Prop) :
     ofPart (if R then p else Part.some False) = ofProp R ⊓ ofPart p := by
   split_ifs with h <;> simp [ofProp, h]
 
-/-- A truth value is the truth value of its partial proposition. -/
 @[simp] theorem ofPart_toPart (a : Trivalent) : ofPart (toPart a) = a := by
   cases a <;> simp [toPart]
 
-/-- A partial proposition is the partial proposition of its truth value. -/
 @[simp] theorem toPart_ofPart (p : Part Prop) : toPart (ofPart p) = p := by
   cases h : ofPart p
   · obtain ⟨a, ha, hna⟩ := ofPart_eq_false_iff.1 h
@@ -138,7 +128,7 @@ theorem ofPart_ite_some_false (R : Prop) [Decidable R] (p : Part Prop) :
   · obtain ⟨a, ha, hya⟩ := ofPart_eq_true_iff.1 h
     exact (Part.eq_some_iff.2 (eq_true hya ▸ ha)).symm
 
-/-- The **value at a partial argument** of a function into the truth values is undefined when the
+/-- The **value at a partial argument** of a function into the truth values is undefined if the
 argument has no value, and is otherwise the function's value at the argument. -/
 noncomputable def bindPart {α : Type*} (o : Part α) (f : α → Trivalent) : Trivalent :=
   ofPart (o.bind fun a ↦ toPart (f a))
@@ -151,22 +141,22 @@ theorem bindPart_of_not_dom {α : Type*} {o : Part α} (h : ¬ o.Dom) (f : α �
     bindPart o f = .undefined := by
   rw [bindPart, Part.eq_none_iff'.2 h, Part.bind_none, ofPart_none]
 
-/-- Truth values and partial propositions correspond one to one. -/
+/-- The truth values are equivalent to the partial propositions. -/
 noncomputable def equivPart : Trivalent ≃ Part Prop where
   toFun := toPart
   invFun := ofPart
   left_inv := ofPart_toPart
   right_inv := toPart_ofPart
 
-/-- One truth value carries at most the information of another exactly when the second's partial
-proposition extends the first's. -/
+/-- One truth value carries at most the information of another iff the second's partial proposition
+extends the first's. -/
 theorem toPart_le_toPart {a b : Trivalent} : toPart a ≤ toPart b ↔ a ≤ₖ b := by
   show (∀ i, i ∈ toPart a → i ∈ toPart b) ↔ _
   cases a <;> cases b <;> simp [toPart, kLE_iff] <;>
     first | exact ⟨False, id⟩ | exact ⟨True, trivial⟩
 
-/-- Ordered by information, the truth values correspond exactly to the partial propositions ordered
-by extension. -/
+/-- The truth values in the knowledge order are isomorphic to the partial propositions ordered by
+extension. -/
 noncomputable def orderIsoPart : Know Trivalent ≃o Part Prop where
   toEquiv := ofKnow.trans equivPart
   map_rel_iff' := toPart_le_toPart
@@ -181,9 +171,8 @@ theorem toPart_transplication (a b : Trivalent) :
   · rw [Part.assert_pos rfl]; rfl
 
 open Classical in
-/-- Middle Kleene conjunction evaluates from left to right. If the first conjunct has no value,
-neither does the conjunction; if it is false, the conjunction is false; and only if it is true is
-the second conjunct consulted. -/
+/-- Middle Kleene conjunction evaluates its first conjunct, and evaluates the second only if the
+first is true. -/
 theorem toPart_meetMiddle (a b : Trivalent) :
     toPart (meetMiddle a b) = toPart a >>= fun p ↦ if p then toPart b else pure False := by
   cases a <;> cases b <;> simp [toPart, meetMiddle, Part.bind_some, Part.bind_none]

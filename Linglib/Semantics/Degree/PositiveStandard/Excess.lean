@@ -6,32 +6,19 @@ public import Linglib.Semantics.Degree.PositiveStandard.Basic
 /-!
 # Excess and sufficiency
 
-A standard is often given by a set `S` of degrees to compare with. There are two ways to do so. The
-standard of **excess** is the set `strictUpperBounds S` of the degrees above every degree in `S`,
-and the standard of **sufficiency** the set `upperClosure S` of the degrees at or above some degree
-in `S`.
-
-With one degree in `S`, that of Mary's height, the two are the standards of *taller than Mary* and
-*as tall as Mary*. With the degrees that a purpose allows they are those of *too tall* and *tall
-enough*. With the least degree of the scale, excess is the minimum standard of *wet*, and with the
-greatest degree, sufficiency is the maximum standard of *full*.
-
-When the degrees a purpose allows have a greatest one, what is too tall exceeds it, and when they
-have a least one, what is tall enough reaches it. Allowing more degrees makes fewer things too tall
-and more things tall enough.
-
-Excess on a scale and sufficiency on the reversed scale are complementary. What is not short enough
-is too tall, as what is not dry is wet.
+A set `S` of degrees determines two standards. The standard of **excess** is the set
+`strictUpperBounds S` of the degrees above every degree in `S`, and the standard of **sufficiency**
+is the set `upperClosure S` of the degrees at or above some degree in `S`. If `S` contains only
+Mary's height, they are the standards of *taller than Mary* and *as tall as Mary*. If `S` contains
+the degrees that a purpose allows, they are those of *too tall* and *tall enough*.
 
 ## Main results
 
-* `isCompl_strictUpperBounds`: excess is the complement of sufficiency on the reversed scale.
 * `PositiveStandard.mem_standards_minEndpoint_iff`,
-  `PositiveStandard.mem_standards_maxEndpoint_iff`: the endpoint standards as excess over the least
-  degree and sufficiency at the greatest.
+  `PositiveStandard.mem_standards_maxEndpoint_iff`: the endpoint standards as excess and
+  sufficiency.
 * `PositiveStandard.mem_standards_excess_iff`, `PositiveStandard.mem_standards_necessity_iff`: the
-  standards set by a purpose, as excess over a set with a greatest degree and sufficiency at a set
-  with a least one.
+  standards set by a purpose as excess and sufficiency.
 
 ## Implementation notes
 
@@ -52,18 +39,18 @@ namespace PositiveStandard
 
 variable {D : Type*} [Preorder D] {U : UpperSet D}
 
-/-- A minimum standard is the excess over a least degree. -/
+/-- A minimum standard is the standard of excess over a least degree. -/
 theorem mem_standards_minEndpoint_iff :
     U ∈ minEndpoint.standards D ↔ ∃ m, IsBot m ∧ (U : Set D) = strictUpperBounds {m} := by
   simp only [strictUpperBounds_singleton, ← UpperSet.coe_Ioi, SetLike.coe_set_eq]; rfl
 
-/-- A maximum standard is sufficiency at a greatest degree. -/
+/-- A maximum standard is the standard of sufficiency at a greatest degree. -/
 theorem mem_standards_maxEndpoint_iff :
     U ∈ maxEndpoint.standards D ↔ ∃ m, IsTop m ∧ U = upperClosure {m} := by
   simp only [upperClosure_singleton]; rfl
 
-/-- The standard of *too tall* is the excess over the degrees a purpose allows, when these have a
-greatest one. -/
+/-- An excess standard, as for *too tall*, is the standard of excess over a set of degrees with a
+greatest element. -/
 theorem mem_standards_excess_iff :
     U ∈ excess.standards D ↔ ∃ S m, IsGreatest S m ∧ (U : Set D) = strictUpperBounds S := by
   constructor
@@ -72,8 +59,8 @@ theorem mem_standards_excess_iff :
   · rintro ⟨S, m, hm, hU⟩
     exact ⟨m, SetLike.coe_injective (hU.trans hm.strictUpperBounds_eq)⟩
 
-/-- The standard of *tall enough* is sufficiency at the degrees a purpose allows, when these have a
-least one. -/
+/-- A necessity standard, as for *tall enough*, is the standard of sufficiency at a set of degrees
+with a least element. -/
 theorem mem_standards_necessity_iff :
     U ∈ necessity.standards D ↔ ∃ S m, IsLeast S m ∧ U = upperClosure S := by
   constructor

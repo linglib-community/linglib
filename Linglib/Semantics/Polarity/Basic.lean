@@ -14,11 +14,9 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Polarity
 
-The *polarity* of an expression is positive or negative. The two polarities form a
-group of order two with the positive polarity as its identity, so a homomorphism out of them is
-given by an element whose square is one. In this way the polarities act on the sets of a type by
-complement and on signs by negation. The orbit of a proposition is the pair of its polarity
-alternatives.
+The *polarity* of an expression is positive or negative. The two polarities form a group of order
+two with the positive polarity as its identity. They act on the sets of a type by complement and on
+signs by negation, and the orbit of a proposition is the pair of its *polarity alternatives*.
 
 ## Main definitions
 
@@ -44,7 +42,7 @@ a non-monotone context.
 
 @[expose] public section
 
-/-- The polarity of an expression, positive or negative. -/
+/-- The **polarity** of an expression is positive or negative. -/
 inductive Polarity where
   | positive
   | negative
@@ -55,14 +53,14 @@ namespace Polarity
 instance : One Polarity where
   one := positive
 
-/-- Polarities compose, two negations cancelling. -/
+/-- The product of two polarities is their composition, in which two negations cancel. -/
 instance : Mul Polarity where
   mul
     | positive, s => s
     | negative, positive => negative
     | negative, negative => positive
 
-/-- The polarities form the group of order two, each polarity its own inverse. -/
+/-- The polarities form the group of order two. -/
 instance : CommGroup Polarity where
   inv := id
   mul_assoc := by decide
@@ -81,7 +79,7 @@ instance : CommGroup Polarity where
 
 @[simp] theorem mul_positive (s : Polarity) : s * positive = s := mul_one s
 
-/-- A polarity as a sign, positive `1` and negative `-1`. -/
+/-- The sign of a polarity is `1` if it is positive and `-1` if it is negative. -/
 @[coe] def toSignType : Polarity → SignType
   | positive => 1
   | negative => -1
@@ -98,7 +96,7 @@ instance : Coe Polarity SignType := ⟨toSignType⟩
 theorem coe_ne_zero (s : Polarity) : (s : SignType) ≠ 0 := by
   cases s <;> decide
 
-/-- The polarities are the units of `ℤ`, `positive` being `1` and `negative` being `-1`. -/
+/-- The polarities are the units of `ℤ`, with `positive` as `1` and `negative` as `-1`. -/
 def unitsEquiv : Polarity ≃* ℤˣ where
   toFun
     | positive => 1
@@ -114,7 +112,7 @@ section Lift
 
 variable {M : Type*} [Monoid M]
 
-/-- A homomorphism out of the polarities is fixed by its value at the negative polarity, an
+/-- A homomorphism out of the polarities is determined by its value at the negative polarity, an
 element whose square is one. -/
 def lift : {m : M // m * m = 1} ≃ (Polarity →* M) where
   toFun m :=
@@ -141,8 +139,6 @@ end Lift
 @[simp] theorem positive_smul {M : Type*} [MulAction Polarity M] (x : M) : positive • x = x :=
   one_smul _ x
 
-/-- The orbit of an element under the polarities is the element and its image under the negative
-polarity. -/
 theorem orbit_eq_pair {M : Type*} [MulAction Polarity M] (x : M) :
     MulAction.orbit Polarity x = {x, negative • x} := by
   ext y
@@ -154,8 +150,8 @@ theorem orbit_eq_pair {M : Type*} [MulAction Polarity M] (x : M) :
 
 variable {α : Type*}
 
-/-- The polarities act on a Boolean algebra by complement: the positive polarity leaves an
-element, the negative one takes its complement. -/
+/-- The polarities act on a Boolean algebra by complement. The positive polarity leaves an element
+as it is, and the negative one takes its complement. -/
 def complHom [BooleanAlgebra α] : Polarity →* Function.End α :=
   lift ⟨compl, compl_involutive.comp_self⟩
 
@@ -163,13 +159,12 @@ def complHom [BooleanAlgebra α] : Polarity →* Function.End α :=
 
 @[simp] theorem complHom_negative [BooleanAlgebra α] (x : α) : complHom negative x = xᶜ := rfl
 
-/-- Different polarities take an element to complementary elements. -/
 theorem complHom_of_ne [BooleanAlgebra α] {s t : Polarity} (h : s ≠ t) (x : α) :
     complHom s x = (complHom t x)ᶜ := by
   cases s <;> cases t <;> simp_all
 
-/-- The polarity of a sentence acts on propositions. The positive polarity leaves a proposition,
-the negative one takes its complement. -/
+/-- The polarity of a sentence acts on propositions. The positive polarity leaves a proposition as
+it is, and the negative one takes its complement. -/
 instance : MulAction Polarity (Set α) := .ofEndHom complHom
 
 @[simp] theorem negative_smul_set (p : Set α) : negative • p = pᶜ := rfl
@@ -188,16 +183,15 @@ instance [Nonempty α] : IsCancelSMul Polarity (Set α) :=
     · rfl
     · exact absurd h compl_ne_self
 
-/-- The polarity alternatives of a proposition are the proposition and its complement. -/
+/-- The **polarity alternatives** of a proposition are the proposition and its complement. -/
 theorem orbit_eq_pair_compl (p : Set α) : MulAction.orbit Polarity p = {p, pᶜ} :=
   orbit_eq_pair p
 
-/-- A polarity acts on signs, the negative polarity reversing the sign. -/
+/-- The negative polarity acts on signs by reversing them. -/
 instance : MulAction Polarity SignType := .ofEndHom (lift ⟨Neg.neg, neg_involutive.comp_self⟩)
 
 @[simp] theorem negative_smul_signType (a : SignType) : negative • a = -a := rfl
 
-/-- The action on signs is multiplication by the sign of the polarity. -/
 theorem smul_signType (s : Polarity) (a : SignType) : s • a = s * a := by
   cases s <;> simp
 

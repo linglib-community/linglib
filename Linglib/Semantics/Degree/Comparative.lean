@@ -8,26 +8,19 @@ public import Linglib.Semantics.Degree.Basic
 
 *John is taller than Mary is* says that the degrees to which Mary is tall are properly included in
 the degrees to which John is tall. The degree phrase of a comparative may also contain the degree
-negation *little*, in *less tall*, which replaces both sets of degrees by their complements. With
-the negation as the negative polarity, acting on sets of degrees by complement, the comparative of
-polarity `m` holds of a than-clause `S` and a matrix clause `T` when `m • S ⊂ m • T`.
-
-Between the degrees up to `b` and up to `a` the positive comparative says that `b < a` and the
-negative that `a < b`. When the than-clause holds the degrees up to some degree in a set `S`, the
-positive comparative says that `a` is above every degree in `S`. A polarity on both clauses moves
-into the degree phrase. Two extents of one scale stand in a comparative only when they have the same
-polarity, on a scale with no greatest degree.
+negation *little*, as in *less tall*, which replaces both sets of degrees by their complements. The
+negative polarity acts on sets of degrees by complement, so the comparative of polarity `m` holds
+of a than-clause `S` and a matrix clause `T` if `m • S ⊂ m • T`.
 
 ## Main definitions
 
-* `Polarity.Comparative m S T`: the comparative of polarity `m` with the than-clause degrees `S` and
-  the matrix degrees `T`.
+* `Polarity.Comparative`: the comparative of a polarity.
 
 ## Main results
 
+* `Polarity.comparative_smul`: a polarity on both clauses moves into the degree phrase.
 * `Polarity.comparative_positive_lowerClosure`: the comparative with the degrees up to a set holds
   of the degrees above every degree in the set.
-* `Polarity.comparative_smul`: a polarity on both clauses moves into the degree phrase.
 * `Polarity.eq_of_comparative_smul_Iic`: extents that stand in a comparative have one polarity.
 
 ## Implementation notes
@@ -50,8 +43,8 @@ namespace Polarity
 
 variable {D : Type*} {S T : Set D}
 
-/-- The comparative with the polarity `m` in its degree phrase holds of the than-clause degrees `S`
-and the matrix degrees `T` when `m • S` is properly included in `m • T`. -/
+/-- The **comparative** of polarity `m` holds of the than-clause degrees `S` and the matrix degrees
+`T` if `m • S` is properly included in `m • T`. -/
 def Comparative (m : Polarity) (S T : Set D) : Prop := m • S ⊂ m • T
 
 theorem comparative_positive : Comparative .positive S T ↔ S ⊂ T := .rfl
@@ -59,15 +52,15 @@ theorem comparative_positive : Comparative .positive S T ↔ S ⊂ T := .rfl
 /-- The negative comparative is the positive one with its clauses exchanged. -/
 theorem comparative_negative : Comparative .negative S T ↔ T ⊂ S := compl_lt_compl_iff_lt
 
-/-- A polarity on both clauses moves into the degree phrase. -/
+/-- A polarity on both clauses can be moved into the degree phrase. -/
 theorem comparative_smul (m q : Polarity) :
     Comparative m (q • S) (q • T) ↔ Comparative (m * q) S T := by
   simp only [Comparative, mul_smul]
 
 variable {a b : D}
 
-/-- Between the degrees up to some degree in `S` and the degrees up to `a`, the positive comparative
-says that `a` is above every degree in `S`. -/
+/-- The positive comparative of the degrees up to some degree in `S` and the degrees up to `a` holds
+iff `a` is above every degree in `S`. -/
 theorem comparative_positive_lowerClosure [Preorder D] :
     Comparative .positive (lowerClosure S : Set D) (Iic a) ↔ a ∈ strictUpperBounds S := by
   refine comparative_positive.trans ⟨fun h s hs ↦ ?_, fun h ↦ ⟨?_, fun hle ↦ ?_⟩⟩
@@ -78,8 +71,8 @@ theorem comparative_positive_lowerClosure [Preorder D] :
   · obtain ⟨s, hs, has⟩ := hle (mem_Iic.2 le_rfl)
     exact (h hs).not_ge has
 
-/-- Between the degrees up to `b` and the degrees up to `a`, the positive comparative says that `b`
-is below `a`. -/
+/-- The positive comparative of the degrees up to `b` and the degrees up to `a` holds iff `b < a`.
+-/
 theorem comparative_positive_Iic [Preorder D] :
     Comparative .positive (Iic b) (Iic a) ↔ b < a :=
   Iic_ssubset_Iic

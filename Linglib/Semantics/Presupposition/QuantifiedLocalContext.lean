@@ -12,63 +12,38 @@ public import Linglib.Logic.Trivalent.Deployment
 /-!
 # Local contexts in quantified sentences
 
-A trigger may stand in the scope of a quantifier or in its restrictor, as *its king* and *his king*
-do below.
+A presupposition trigger may stand in the nuclear scope of a quantifier or in its restrictor, as
+*its king* and *his king* do below.
 
 Examples [heim-1983]: (7); (23)
 
-A quantifier on van Benthem's tree of numbers holds of a restrictor and a scope according to how
-many individuals of the restrictor are outside and inside the scope. A predicate in its scope or
-restrictor denotes a set of world–individual pairs, so the local context of that position is a set
-of such pairs, and by `isLocalContext_of_dependsOn` it is the set of pairs on which the sentence's
-truth value depends. At a world, a quantifier depends on whether an individual is in its scope iff
-the individual is in the restrictor and the quantifier is not constant on the row of the
-restrictor's size. So the local context of the nuclear scope is the restrictor's individuals at the
-worlds of the context where that row is not constant. A presupposition triggered in the scope
-projects universally over the restrictor, except at worlds where the sentence's truth value does not
-depend on its scope at all. A trigger in the scope is transparent at its own assertion iff the
-quantifier gives one value to every scope that resolves the trigger, at each world of the context.
-With every scope as a continuation, as the incremental theory has it, the local context of the
-restrictor is every individual unless the quantifier is constant on the whole triangle below the
-size of the universe, and a presupposition triggered in the restrictor projects universally over the
-domain.
+The gap denotes a set of world–individual pairs, so its local context is also such a set. A
+quantifier on van Benthem's tree of numbers holds of a restrictor and a scope according to how many
+individuals of the restrictor are outside and inside the scope. The local context of the nuclear
+scope consists of the restrictor's individuals at the worlds of the context where the quantifier is
+not constant on the row of the restrictor's size. A presupposition triggered in the scope therefore
+projects universally over the restrictor.
 
-These are Schlenker's derivations of universal projection, in Anti-Dynamics and in Local Contexts,
-stated world by world. The conditions under which those papers prove them, that the restrictor and
-the domain have constant sizes across the context and that the quantifier is not constant on the
-relevant points of the tree there, become the condition at each world under which the
-presupposition is required.
-
-George's Peters-Kleene deployment evaluates the same sentences with three-valued predicates, the
-restrictor before the scope. A deployed quantifier gives the sentence a truth value throughout a
-context exactly when the trigger in the restrictor is transparent at its own assertion, with every
-scope as a continuation, and the trigger in the scope is transparent at its own assertion, with the
-gaps of the restrictor read as false. Transparency asks this of every assertion a trigger could
-make, and not only of the one it makes, so it requires at least as much. For *no* it requires more:
-one individual of the restrictor of whom the trigger is true makes the sentence false, whatever
-holds of the others. Schlenker compares transparency with an incremental Kleene account in this way,
-and by the same example, in the long version of Local Contexts.
+In George's *Peters-Kleene deployment* the restrictor and the scope are three-valued predicates, and
+the restrictor is evaluated before the scope. Deployment is defined throughout a context iff the
+triggers are transparent at their own assertions, which is weaker than transparency.
 
 ## Main results
 
-* `isLocalContext_scopeTruth`, `transparent_scopeTruth_iff`: universal projection from the
-  nuclear scope.
-* `transparentAt_scopeTruth_iff`, `transparentAt_restrictorTruth_iff`: a trigger is transparent at
-  its assertion iff every way of resolving it gives the quantified sentence one truth value, and
-  for a trigger in the restrictor one quantifier.
+* `transparent_scopeTruth_iff`: universal projection from the nuclear scope.
+* `transparent_restrictorTruth_iff`: universal projection from the restrictor, with every scope as
+  a continuation.
 * `forall_deployDeterminer_ne_undefined_iff`: Peters-Kleene deployment is defined throughout a
   context iff the triggers of the restrictor and of the scope are transparent at their assertions.
-* `forall_deployDeterminer_ne_undefined_of_transparent`, `transparentAt_no_and_not_transparent`:
-  deployment requires no more than transparency, and for *no* it requires less.
-* `isLocalContext_restrictorTruth`, `transparent_restrictorTruth_iff`: universal projection from
-  the restrictor, with every scope as a continuation.
+* `transparentAt_no_and_not_transparent`: for *no*, transparency at an assertion does not imply
+  transparency.
 
 ## Implementation notes
 
-The domain is a finite type, the same at every world, and the quantifier is the same at every
-world. A restrictor is a set of individuals at each world. The denotation of the gap is a set of
-world–individual pairs, so that the local context of the position is the least set of pairs the
-truth value depends on (`Set.DependsOn`).
+The domain is a finite type and the quantifier is the same at every world. Schlenker proves
+universal projection where the restrictor and the domain have constant sizes across the context and
+the quantifier is not constant on the relevant points of the tree. Here the results are stated world
+by world, and those assumptions become a condition at each world.
 
 ## References
 
@@ -89,7 +64,7 @@ open Quantifier
 variable {W E : Type*}
 
 /-- The truth set of `(Q A. _)`, as a function of the denotation of its scope, is the set of worlds
-at which `q` holds of the restrictor and of the scope's individuals there. -/
+at which `q` holds of the restrictor and of the individuals of the scope. -/
 def scopeTruth (q : NumberTree) (A : W → Set E) (d : Set (W × E)) : Set W :=
   {w | q.toDet (A w) (Prod.mk w ⁻¹' d)}
 
@@ -137,8 +112,8 @@ private theorem mem_iff_of_inf_eq_inf {d : Set (W × E)} (hd : P ⊓ d = P ⊓ a
   simpa [hp] using congrArg ((w, e) ∈ ·) hd
 
 /-- A trigger in the nuclear scope that presupposes `P` and asserts `a` is transparent at `a` iff at
-each world of the context the quantifier gives one value to every scope that agrees with `a` on
-the individuals that satisfy `P` there. -/
+each world of the context the quantifier gives one value to every scope that agrees with `a` within
+`P`. -/
 theorem transparentAt_scopeTruth_iff :
     TransparentAt C {scopeTruth q A} P a ↔ ∀ w ∈ C, ∀ D D' : Set E,
       (∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) → (∀ e, (w, e) ∈ P → (e ∈ D' ↔ (w, e) ∈ a)) →
@@ -151,8 +126,8 @@ theorem transparentAt_scopeTruth_iff :
   exact h d d' hd hd' w hw
 
 /-- With every scope as a continuation, a trigger in the restrictor that presupposes `P` and asserts
-`a` is transparent at `a` iff at each world of the context the determiner makes one quantifier of
-every restrictor that agrees with `a` on the individuals that satisfy `P` there. -/
+`a` is transparent at `a` iff at each world of the context every restrictor that agrees with `a`
+within `P` gives the same quantifier. -/
 theorem transparentAt_restrictorTruth_iff :
     TransparentAt C (Set.range (restrictorTruth q)) P a ↔ ∀ w ∈ C, ∀ D D' : Set E,
       (∀ e, (w, e) ∈ P → (e ∈ D ↔ (w, e) ∈ a)) → (∀ e, (w, e) ∈ P → (e ∈ D' ↔ (w, e) ∈ a)) →
@@ -170,16 +145,12 @@ end TransparentAt
 /-! ### Deployment -/
 
 open Trivalent in
-/-- The ways of resolving a trigger at a world, given what it presupposes and asserts, are the
-repairs of its trivalent meaning there. -/
 theorem forall_mem_iff_posExt_iff_mem_interval {p : W × E → Trivalent} {w : W} {D : Set E} :
     (∀ e, (w, e) ∈ dom p → (e ∈ D ↔ (w, e) ∈ posExt p)) ↔
       D ∈ Trivalent.interval fun e ↦ p (w, e) :=
   mem_interval_iff_forall_ne_undefined.symm
 
 open Trivalent in
-/-- A trigger in the nuclear scope is transparent at its assertion iff the quantifier deployed on
-the trigger's trivalent meaning is defined at every world of the context. -/
 theorem transparentAt_scopeTruth_iff_deployQuantifier {q : NumberTree} {A : W → Set E}
     {C : Set W} (p : W × E → Trivalent) :
     TransparentAt C {scopeTruth q A} (dom p) (posExt p) ↔
@@ -190,9 +161,8 @@ theorem transparentAt_scopeTruth_iff_deployQuantifier {q : NumberTree} {A : W �
     ⟨fun h D hD D' hD' ↦ h D D' hD hD', fun h D D' hD hD' ↦ h D hD D' hD'⟩
 
 open Trivalent in
-/-- Peters-Kleene deployment gives a quantified sentence a truth value throughout a context iff its
-triggers are transparent at their assertions: the trigger of the restrictor, with every scope as a
-continuation, and the trigger of the scope, after the restrictor. -/
+/-- Peters-Kleene deployment gives a quantified sentence a truth value throughout a context iff the
+triggers of its restrictor and of its scope are transparent at their assertions. -/
 theorem forall_deployDeterminer_ne_undefined_iff {q : NumberTree} {C : Set W}
     (r p : W × E → Trivalent) :
     (∀ w ∈ C, deployDeterminer q.toDet (fun e ↦ r (w, e)) (fun e ↦ p (w, e)) ≠ .undefined) ↔
@@ -215,8 +185,6 @@ theorem forall_deployDeterminer_ne_undefined_of_transparent {q : NumberTree} {C 
   (forall_deployDeterminer_ne_undefined_iff r p).2 ⟨hr.transparentAt _, hp.transparentAt _⟩
 
 open Trivalent in
-/-- A presupposition of the nuclear scope is transparent iff the deployed quantifier is defined
-at every world of the context whatever a trigger with that presupposition asserts. -/
 theorem transparent_scopeTruth_iff_forall_deployQuantifier {q : NumberTree} {A : W → Set E}
     {C : Set W} {P : Set (W × E)} :
     Transparent C {scopeTruth q A} P ↔ ∀ p : W × E → Trivalent, dom p = P →
@@ -255,9 +223,8 @@ theorem isLocalContext_scopeTruth (A : W → Set E) (C : Set W) :
   simp only [dependsOn_slice_iff, NumberTree.dependsOn_toDet_compl_singleton_iff, not_imp]
   exact ⟨fun ⟨hv, ha, hc⟩ ↦ ⟨v, hv, rfl, ha, hc⟩, fun ⟨_, hw, rfl, ha, hc⟩ ↦ ⟨hw, ha, hc⟩⟩
 
-/-- A presupposition triggered in the nuclear scope projects universally over the restrictor. It
-is transparent iff at each world of the context where `q` is not constant on the row of the
-restrictor's size, every individual of the restrictor satisfies it. -/
+/-- A presupposition triggered in the nuclear scope projects universally over the restrictor, at the
+worlds where `q` is not constant on the row of the restrictor's size. -/
 theorem transparent_scopeTruth_iff {A : W → Set E} {P : Set (W × E)} :
     Transparent C {scopeTruth q A} P ↔
       ∀ w ∈ C, ¬ q.ConstantOnRow (A w).ncard → ∀ e ∈ A w, (w, e) ∈ P := by
@@ -266,9 +233,8 @@ theorem transparent_scopeTruth_iff {A : W → Set E} {P : Set (W × E)} :
   exact ⟨fun h w hw hc e he ↦ h ⟨hw, he, hc⟩, fun h ⟨w, e⟩ ⟨hw, he, hc⟩ ↦ h w hw hc e he⟩
 
 /-- If one individual of the restrictor fails the presupposition `P` of the scope and another
-satisfies `P` and the assertion `a`, then *no* is false however the trigger is resolved, so the
-trigger is transparent at `a`, but it is not transparent (the example in the proof of Theorem 38 of
-[schlenker-2008b]). -/
+satisfies `P` and the assertion `a`, then the trigger is transparent at `a` under *no* but is not
+transparent (the example in the proof of Theorem 38 of [schlenker-2008b]). -/
 theorem transparentAt_no_and_not_transparent {A : W → Set E} {P a : Set (W × E)} {w : W}
     {d₁ d₂ : E} (h₁ : d₁ ∈ A w) (hP₁ : (w, d₁) ∉ P) (h₂ : d₂ ∈ A w) (hP₂ : (w, d₂) ∈ P)
     (ha₂ : (w, d₂) ∈ a) :
@@ -306,9 +272,8 @@ theorem isLocalContext_restrictorTruth (C : Set W) :
     exact ⟨hw, (NumberTree.exists_not_dependsOn_toDet_restrictor_iff e).1
       ⟨B v, fun h ↦ hB ((dependsOn_slice_iff (g := (q.toDet · (B v)))).2 fun _ ↦ h)⟩⟩
 
-/-- A presupposition triggered in the restrictor, with every scope as a continuation, projects
-universally over the domain. It is transparent iff every individual satisfies it at each world of
-the context, unless `q` is constant below the size of the universe. -/
+/-- With every scope as a continuation, a presupposition triggered in the restrictor projects
+universally over the domain, unless `q` is constant below the size of the universe. -/
 theorem transparent_restrictorTruth_iff {P : Set (W × E)} :
     Transparent C (Set.range (restrictorTruth q)) P ↔
       (¬ q.ConstantBelow (Nat.card E) → ∀ w ∈ C, ∀ e, (w, e) ∈ P) := by

@@ -4,29 +4,26 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Hom.Set
 
 /-!
-# The Aristotelian relations
+# Aristotelian relations
 
-Two elements $x$ and $y$ of a bounded order are *contrary* when they are disjoint but not
-codisjoint, $x \sqcap y = \bot$ and $x \sqcup y \ne \top$, and *subcontrary* when they are
-codisjoint but not disjoint. Together with complementarity (`IsCompl`, *contradiction*) and the
-strict order (`<`, *subalternation*) these are the four Aristotelian relations. In the algebra
-`Set W` of propositions, contraries cannot both be true and subcontraries cannot both be false.
+Two elements $x$ and $y$ of a bounded order are *contrary* if they are disjoint but not
+codisjoint, and *subcontrary* if they are codisjoint but not disjoint. In the algebra of
+propositions, contraries cannot both be true but can both be false, as with *the tea is hot*
+and *the tea is cold*, and subcontraries cannot both be false but can both be true.
 
-The two relations are order dual to each other, and a disjoint pair is either contradictory or
-contrary. In a Boolean algebra, $x$ is contrary to $y$ if and only if $x < y^c$ and subcontrary to
-$y$ if and only if $y^c < x$, so complementing both elements exchanges contrariety and
-subcontrariety.
+Together with complementarity, traditionally called *contradiction*, and the strict order,
+called *subalternation*, these are the four Aristotelian relations.
 
 ## Main definitions
 
-* `IsContrary x y`: `x` and `y` are disjoint but not codisjoint.
-* `IsSubcontrary x y`: `x` and `y` are codisjoint but not disjoint.
+* `IsContrary`: two elements are disjoint but not codisjoint.
+* `IsSubcontrary`: two elements are codisjoint but not disjoint.
 
 ## Main results
 
 * `isContrary_toDual_iff`: subcontrariety is contrariety in the dual order.
 * `disjoint_iff_isCompl_or_isContrary`: a disjoint pair is contradictory or contrary.
-* `isContrary_iff_lt_compl`: in a Boolean algebra, `x` is contrary to `y` exactly when `x < yᶜ`.
+* `isContrary_iff_lt_compl`: in a Boolean algebra, `x` is contrary to `y` iff `x < yᶜ`.
 * `isSubcontrary_compl_compl`: complementing both elements exchanges contrariety and
   subcontrariety.
 
@@ -39,8 +36,8 @@ are not given types of their own.
 
 Subcontrariety is declared as the order dual of contrariety, and its lemmas for bounded orders and
 lattices are generated from those for contrariety by `to_dual`. The lemmas for Boolean algebras
-are stated for each relation: `to_dual` sends the complement `ᶜ` to the co-Heyting negation `￢`,
-which agrees with it only in a Boolean algebra.
+are stated for each relation, because `to_dual` sends the complement `ᶜ` to the co-Heyting negation
+`￢`, which agrees with it only in a Boolean algebra.
 
 ## References
 
@@ -65,7 +62,7 @@ section PartialOrder
 
 variable [PartialOrder α] [BoundedOrder α] {x y : α}
 
-/-- `x` and `y` are **contrary** when they cannot both hold but can both fail. -/
+/-- Two elements are **contrary** if they cannot both hold but can both fail. -/
 @[mk_iff]
 structure IsContrary (x y : α) : Prop where
   /-- Contraries cannot both hold. -/
@@ -73,7 +70,7 @@ structure IsContrary (x y : α) : Prop where
   /-- Contraries can both fail. -/
   protected not_codisjoint : ¬ Codisjoint x y
 
-/-- `x` and `y` are **subcontrary** when they cannot both fail but can both hold. -/
+/-- Two elements are **subcontrary** if they cannot both fail but can both hold. -/
 @[mk_iff, to_dual existing IsContrary]
 structure IsSubcontrary (x y : α) : Prop where
   /-- Subcontraries cannot both fail. -/
@@ -176,17 +173,18 @@ variable [BooleanAlgebra α] {x y : α}
 @[simp] theorem isSubcontrary_compl_left_iff : IsSubcontrary xᶜ y ↔ x < y := by
   rw [isSubcontrary_comm, isSubcontrary_compl_right_iff]
 
-/-- Contrariety is subalternation into the complement ([deklerck-demey-2025], Definition 3). -/
+/-- Two elements are contrary iff the first lies strictly below the complement of the second
+([deklerck-demey-2025], Definition 3). -/
 theorem isContrary_iff_lt_compl : IsContrary x y ↔ x < yᶜ := by
   rw [← isContrary_compl_right_iff, compl_compl]
 
-/-- Subcontrariety is subalternation out of the complement ([deklerck-demey-2025],
-Definition 3). -/
+/-- Two elements are subcontrary iff the complement of the second lies strictly below the first
+([deklerck-demey-2025], Definition 3). -/
 theorem isSubcontrary_iff_compl_lt : IsSubcontrary x y ↔ yᶜ < x := by
   rw [← isSubcontrary_compl_right_iff, compl_compl]
 
-/-- Negating both members exchanges contrariety and subcontrariety, complementation being an
-isomorphism onto the dual order ([deklerck-vignero-demey-2024], Lemma 1). -/
+/-- Complementing both elements exchanges contrariety and subcontrariety
+([deklerck-vignero-demey-2024], Lemma 1). -/
 @[simp] theorem isSubcontrary_compl_compl : IsSubcontrary xᶜ yᶜ ↔ IsContrary x y :=
   isContrary_toDual_iff.symm.trans (isContrary_map_orderIso_iff (OrderIso.compl α))
 

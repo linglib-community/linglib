@@ -81,7 +81,6 @@ private theorem map_inf_mem_core {W : Type} {R : SetRel W W} {w : W} (P Q : Set 
     (w ∈ R.core (P ⊓ Q)) = ((w ∈ R.core P) ⊓ (w ∈ R.core Q)) := by
   simp [SetRel.core_inter]
 
-/-- Necessity does not preserve joins at a world that accesses two worlds. -/
 private theorem not_map_sup_mem_core :
     ¬∀ P Q : Set Bool, (true ∈ SetRel.core (.univ : SetRel Bool Bool) (P ⊔ Q)) =
       ((true ∈ SetRel.core (.univ : SetRel Bool Bool) P) ⊔
@@ -106,8 +105,8 @@ theorem hasStrength_denyVerb_iff {s : Negation.Strength} :
     (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
     (fun _ ↦ map_inf_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
-/-- Negation over a neg-raising attitude is anti-additive. It is not antimorphic, since it is
-false of every complement where the modal base is empty. -/
+/-- Negation over a neg-raising attitude is anti-additive and no stronger, since it is false of
+every complement where the modal base is empty. -/
 theorem hasStrength_superordinateNegation_iff {s : Negation.Strength} :
     (∀ p, HasStrength (fun x ↦ Trivalent.posExt (superordinateNegation p x)) s)
       ↔ s ≤ .antiAdditive :=
@@ -136,14 +135,14 @@ theorem not_strawsonMonotone_adversative : ¬ ∀ p, StrawsonMonotone (adversati
   not_forall.2 ⟨⟨Fin 3, fun _ ↦ {0}, fun _ ↦ .univ, fun _ ↦ {{1}}⟩,
     Desire.BestWorlds.not_strawsonMonotone_regret⟩
 
-/-- An adversative predicate is anti-additive with its presupposition granted. -/
+/-- An adversative predicate is anti-additive if its presupposition is granted. -/
 theorem strawsonAntiAdditive_adversative : ∀ p, StrawsonAntiAdditive (adversative p) :=
   fun p ↦ Desire.BestWorlds.strawsonAntiAdditive_regret p.dox p.base p.g
 
 theorem strawsonAntitone_adversative : ∀ p, StrawsonAntitone (adversative p) :=
   fun p ↦ (strawsonAntiAdditive_adversative p).strawsonAntitone
 
-/-- With its presupposition counted, an adversative predicate is not monotone decreasing. -/
+/-- An adversative predicate is not monotone decreasing if its presupposition is counted. -/
 theorem not_hasStrength_adversative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (adversative p x)) .monotoneDecreasing := fun h ↦
   have h' := h ⟨Bool, fun _ ↦ {true}, fun _ ↦ .univ, fun _ ↦ {({false} : Set Bool)}⟩

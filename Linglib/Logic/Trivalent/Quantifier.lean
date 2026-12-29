@@ -50,8 +50,6 @@ restrictor.
   each family the two quantifiers are dual under negation.
 * `Trivalent.forallWeak_kLE_forallStrong`, `Trivalent.forallStrong_kLE_forallHaug`: over a nonempty
   domain, the Weak Kleene, Strong Kleene and Haug universals are increasingly informative.
-* `Trivalent.forallWeak_pair`, `Trivalent.forallStrong_pair`, `Trivalent.forallHaug_pair`: over a
-  pair of instances each universal is the conjunction of its family.
 * `Trivalent.existsHaug_meetWeak_presuppose`: under Haug's existential a presupposition projects
   as an existentially quantified presupposition.
 
@@ -239,14 +237,12 @@ end StrongQuantifiers
 /-! ### Haug's quantifiers -/
 
 /-- **Haug's universal quantifier** is the infimum of its instances in the order with undefined
-highest. It skips undefined instances: it is undefined only if every instance is, false if an
-instance is false, and true otherwise. -/
+highest. It is undefined if every instance is, false if an instance is false, and true otherwise. -/
 noncomputable def forallHaug (p : ι → Trivalent) : Trivalent :=
   equivWithTop.symm (⨅ i, equivWithTop (p i))
 
 /-- **Haug's existential quantifier** is the supremum of its instances in the order with undefined
-lowest. It skips undefined instances: it is undefined only if every instance is, true if an instance
-is true, and false otherwise. -/
+lowest. It is undefined if every instance is, true if an instance is true, and false otherwise. -/
 noncomputable def existsHaug (p : ι → Trivalent) : Trivalent :=
   equivWithBot.symm (⨆ i, equivWithBot (p i))
 

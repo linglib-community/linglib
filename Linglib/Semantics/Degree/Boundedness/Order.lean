@@ -14,12 +14,7 @@ public import Linglib.Semantics.Degree.Boundedness.Defs
 
 The boundedness of an order is which of a least and a greatest element it has. An interval of a
 dense order is open, lower closed, upper closed or closed as it contains neither, one or both of its
-endpoints. Reversing an order exchanges the ends of its boundedness, and the elements from some
-element on have that element as a minimum.
-
-Every boundedness is that of a linear order, the integers with the endpoints adjoined. The
-automorphisms of this order carry any element strictly between the endpoints to any other, so the
-order distinguishes no degrees but its endpoints.
+endpoints. Every boundedness is that of a linear order, the integers with the endpoints adjoined.
 
 ## Main definitions
 
@@ -29,8 +24,6 @@ order distinguishes no degrees but its endpoints.
 ## Main results
 
 * `Boundedness.ofOrder_orderDual`: the reversed order has the dual boundedness.
-* `Boundedness.ofOrder_Ioo`, `Boundedness.ofOrder_Ico`, `Boundedness.ofOrder_Ioc`,
-  `Boundedness.ofOrder_Icc`: the boundedness of the four kinds of interval.
 * `Boundedness.ofOrder_Ici`: the elements from some element on have a minimum adjoined.
 * `Boundedness.ofOrder_degreeShape`: every boundedness is that of a linear order.
 * `Boundedness.exists_orderIso_degreeShape`: the automorphisms of `DegreeShape` carry any degree
@@ -57,7 +50,7 @@ section OfOrder
 variable {D : Type*}
 
 open Classical in
-/-- The boundedness of an order is which of a least and a greatest element it has. -/
+/-- The **boundedness of an order** is which of a least and a greatest element it has. -/
 noncomputable def ofOrder (D : Type*) [LE D] : Boundedness :=
   if ∃ m : D, IsBot m then if ∃ m : D, IsTop m then closed else lowerClosed
   else if ∃ m : D, IsTop m then upperClosed else open_
@@ -93,7 +86,7 @@ end OfOrder
 
 /-! ### The reversed order -/
 
-/-- The reversed order, on which the antonym measures, has the dual boundedness. -/
+/-- The reversed order, on which an antonym measures, has the dual boundedness. -/
 @[simp] theorem ofOrder_orderDual {D : Type*} [LE D] : ofOrder Dᵒᵈ = (ofOrder D).dual :=
   ext (by simp [hasMin_ofOrder, hasMax_ofOrder, OrderDual.exists])
     (by simp [hasMin_ofOrder, hasMax_ofOrder, OrderDual.exists])
@@ -140,8 +133,8 @@ end Interval
 
 /-! ### A linear order of each shape -/
 
-/-- `b.DegreeShape` is the integers with the endpoints of `b` adjoined, a linear order of each
-boundedness. -/
+/-- The order `b.DegreeShape` is the integers with the endpoints of `b` adjoined, a linear order of
+boundedness `b`. -/
 abbrev DegreeShape : Boundedness → Type
   | .open_ => ℤ
   | .lowerClosed => WithBot ℤ

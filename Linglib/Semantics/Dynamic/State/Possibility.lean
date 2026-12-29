@@ -7,23 +7,16 @@ public import Mathlib.Data.PFun
 /-!
 # Possibilities
 
-An information state is a set of possibilities, the ones still open given what has been said. A
-discourse carries two kinds of information, about the world and about the items it has introduced,
-and a **possibility** settles both: it pairs a world with an assignment of values to discourse
-referents.
+A *possibility* pairs a world with an assignment of values to discourse referents. It settles the
+two kinds of information that a discourse carries, about the world and about the items that the
+discourse has introduced.
 
-The assignment may be total or partial. Two total possibilities are *equal on* a set of referents
-when they share their world and give each referent in the set the same value. A partial possibility
-gives values to the referents in its **domain** only. One partial possibility **extends** another,
-written `p ≤ q`, when they share their world and `q` gives each referent in the domain of `p` the
-value that `p` gives it. So the order is the extension order of partial functions at each world,
-and possibilities at different worlds are incomparable.
-
-Restricting a possibility to a set `X` of referents forgets its values outside `X`. A total
-possibility restricts to a partial one with domain `X`, and two total possibilities have the same
-restriction exactly when they are equal on `X`. The restriction of a partial possibility is the
-largest possibility below it whose domain lies in `X`. Two partial possibilities with a common
-extension have a least one, their join, whose domain is the union of theirs.
+The assignment may be total or partial. Two total possibilities are *equal on* a set of referents if
+they share their world and give each referent in the set the same value. A partial possibility gives
+values to the referents in its *domain* only. One partial possibility *extends* another, written `p
+≤ q`, if they share their world and `q` gives each referent in the domain of `p` the value that `p`
+gives it. The *restriction* of a possibility to a set of referents forgets its values outside the
+set.
 
 ## Main definitions
 
@@ -38,8 +31,8 @@ extension have a least one, their join, whose domain is the union of theirs.
 * `Possibility.le_restrict_iff`: the universal property of restriction.
 * `Possibility.res_eq_res_iff`: equality on a set is equality of restrictions to it.
 * `Possibility.isLUB_pair_iff`: a join is a common extension with no referents of its own.
-* `Possibility.domainEquiv`: the possibilities with domain `X` are the pairs of a world and a total
-  assignment to `X`.
+* `Possibility.domainEquiv`: the possibilities with a given domain are the pairs of a world and a
+  total assignment to it.
 
 ## Implementation notes
 
@@ -65,9 +58,9 @@ namespace DynamicSemantics
 
 /-- A **possibility** is a world paired with an assignment of values to discourse referents. -/
 @[ext] structure Possibility (W V M : Type*) where
-  /-- The world coordinate. -/
+  /-- The world of the possibility. -/
   world : W
-  /-- The assignment of discourse referents. -/
+  /-- The assignment of values to discourse referents. -/
   assignment : V → M
 
 namespace Possibility
@@ -90,12 +83,7 @@ def update : Possibility W V M :=
 
 end Update
 
-/-!
-### Equality on a set of referents
-
-A formula looks at some referents only, so what matters is whether two possibilities agree on those.
-Agreement on a set of referents is an equivalence relation, and it passes to smaller sets.
--/
+/-! ### Equality on a set of referents -/
 
 section EqOn
 
@@ -134,12 +122,7 @@ theorem eqOn_update [DecidableEq V] {x : V} (hx : x ∉ X) (m : M) : p.EqOn (p.u
 
 end EqOn
 
-/-!
-### Partial possibilities
-
-A partial possibility gives values to some referents only, and one such possibility can extend
-another. A possibility that extends another has the larger domain.
--/
+/-! ### Partial possibilities -/
 
 variable {p q r u : Possibility W V (Part M)}
 
@@ -215,12 +198,7 @@ theorem bot_le : bot p.world ≤ p := bot_le_iff.2 rfl
 @[simp] theorem domain_bot {w : W} : (bot w : Possibility W V (Part M)).domain = ∅ :=
   domain_eq_empty_iff.mpr fun _ ↦ rfl
 
-/-!
-### Restriction
-
-Restricting a possibility to a set of referents forgets its values outside the set. The result is
-the largest possibility below the given one whose domain lies in the set.
--/
+/-! ### Restriction -/
 
 section Restrict
 
@@ -390,8 +368,6 @@ theorem domain_eq_of_isLUB (h : IsLUB {p, q} u) : u.domain = p.domain ∪ q.doma
   have ⟨hp, hq, hdom⟩ := isLUB_pair_iff.mp h
   hdom.antisymm (Set.union_subset (domain_mono hp) (domain_mono hq))
 
-/-- A possibility that extends another, and defines exactly the other's referents together with
-those of a given set, is the join of the other and its own restriction to the set. -/
 theorem isLUB_restrict {X : Set V} (hpr : p ≤ r) (hdom : r.domain = p.domain ∪ X) :
     IsLUB {p, r.restrict X} r :=
   isLUB_pair_iff.mpr ⟨hpr, restrict_le, fun v hv ↦ (hdom ▸ hv : v ∈ p.domain ∪ X).imp_right

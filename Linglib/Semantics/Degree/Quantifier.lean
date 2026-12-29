@@ -9,48 +9,36 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Quantifiers and degrees
 
-A quantifier `Q` over individuals has a set of degrees too, the degrees `d` such that `Q` holds of
-the individuals that a gradable predicate holds of to degree `d`. These are the degrees that *some*
-member of a set reaches, the union of the members' sets of degrees, or the degrees that *every*
-member reaches, their intersection. The Boolean operations on quantifiers are those on their
-degrees.
+A quantifier `Q` over individuals has a set of degrees, the degrees `d` such that `Q` holds of the
+individuals that a gradable predicate holds of to degree `d`. For *some* it is the union of the
+individuals' sets of degrees, and for *every* it is their intersection.
 
-A degree phrase says that the maximum of a set of degrees lies in a set `U`. *Taller than `t`* takes
-`U = Set.Ioi t`, *at least `t` tall* takes `Set.Ici t` and *exactly `t` tall* takes `{t}`. Under a
-quantifier `Q` over individuals a degree quantifier `𝒟` scopes low, in `Q {x | 𝒟 (P x)}`, applied to
-the set of degrees of each individual, or high, in `𝒟 (scopeDegrees Q P)`, applied to the degrees of
-`Q`.
-
-Over a monotone quantifier on a finite domain, a degree quantifier at an upper set takes scope
-without truth-conditional effect. The exact degree quantifier over *every* names the infimum of the
-measures and over *some* their greatest.
+A *degree quantifier* says that the maximum of a set of degrees lies in a set `U`, which is
+`Set.Ioi t` for *taller than `t`*, `Set.Ici t` for *at least `t` tall* and `{t}` for *exactly `t`
+tall*. Under a quantifier `Q` over individuals a degree quantifier `𝒟` can scope low, in
+`Q {x | 𝒟 (P x)}`, where it applies to the degrees of each individual, or high, in
+`𝒟 (scopeDegrees Q P)`, where it applies to the degrees of `Q`.
 
 ## Main definitions
 
-* `Quantifier.scopeDegrees Q P`: the degrees at which the quantifier `Q` holds of the individuals
-  whose sets of degrees contain them.
-* `Quantifier.scopeDegreesHom P`: the same, as a homomorphism of complete lattices.
-* `Quantifier.MaxIn U X`: the greatest element of `X` lies in `U`.
+* `Quantifier.scopeDegrees`: the degrees of a quantifier.
+* `Quantifier.scopeDegreesHom`: the same, as a homomorphism of complete lattices.
+* `Quantifier.MaxIn`: the degree quantifier at a set of degrees.
 
 ## Main results
 
 * `Quantifier.scopeDegrees_dual`: complementing each individual's degrees complements the degrees of
   the dual quantifier.
-* `Quantifier.isLowerSet_scopeDegrees`, `Quantifier.isUpperSet_scopeDegrees`: the degrees of a
-  monotone quantifier are a lower set and those of an antitone one an upper set.
 * `Quantifier.exists_isGreatest_scopeDegrees`: over finitely many individuals the degrees of a
   monotone quantifier have a greatest element, the measure of some individual.
 * `Quantifier.maxIn_scopeDegrees_iff`: the two scopes are equivalent at an upper set, over a
   monotone quantifier on a finite domain.
-* `Quantifier.maxIn_singleton_scopeDegrees_every`,
-  `Quantifier.maxIn_singleton_scopeDegrees_some`: the exact degree quantifier over *every* and
-  *some*.
 
 ## Implementation notes
 
 The lemmas about monotone and antitone quantifiers ask only that each set of degrees be a lower set.
 The degrees up to a measure, `Iic (μ x)`, contain the bottom degree. For a count, the cardinalities
-of the pluralities a numeral ranges over, `Iic` is pluralization with the empty sum; pluralization
+of the pluralities a numeral ranges over, `Iic` is pluralization with the empty sum. Pluralization
 without it gives `Icc 1 n`, and a collective predicate need give no lower set.
 
 ## References
@@ -74,8 +62,8 @@ namespace Quantifier
 section Scope
 variable {Q : Quantifier α} {P : α → Set D} {d : D}
 
-/-- The degrees at which `Q` holds of the entities whose sets of degrees contain them, the degree
-predicate abstracted over the scope of `Q`. -/
+/-- The degrees of a quantifier `Q` are the degrees `d` such that `Q` holds of the entities whose
+sets of degrees contain `d`. -/
 def scopeDegrees (Q : Quantifier α) (P : α → Set D) : Set D := {d | Q {x | d ∈ P x}}
 
 theorem mem_scopeDegrees : d ∈ scopeDegrees Q P ↔ Q {x | d ∈ P x} := Iff.rfl
@@ -97,9 +85,8 @@ theorem scopeDegrees_no (R : Set α) (P : α → Set D) :
 theorem scopeDegrees_preimage {D' : Type*} (f : D' → D) (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Q (fun x ↦ f ⁻¹' P x) = f ⁻¹' scopeDegrees Q P := rfl
 
-/-! In its quantifier, `scopeDegrees` is a preimage, so it commutes with the Boolean operations:
-outer negation complements the degrees, and inner negation complements each entity's set of
-degrees. -/
+/-! As a function of the quantifier, `scopeDegrees` is a preimage, so it commutes with the Boolean
+operations. -/
 
 theorem scopeDegrees_compl (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Qᶜ P = (scopeDegrees Q P)ᶜ := rfl
@@ -110,7 +97,7 @@ theorem scopeDegrees_inf (Q Q' : Quantifier α) (P : α → Set D) :
 theorem scopeDegrees_sup (Q Q' : Quantifier α) (P : α → Set D) :
     scopeDegrees (Q ⊔ Q') P = scopeDegrees Q P ∪ scopeDegrees Q' P := rfl
 
-/-- `scopeDegrees` in its quantifier, as a homomorphism of complete lattices. -/
+/-- The map from a quantifier to its degrees is a homomorphism of complete lattices. -/
 def scopeDegreesHom (P : α → Set D) : CompleteLatticeHom (Quantifier α) (Set D) where
   toFun Q := scopeDegrees Q P
   map_sInf' s := by
@@ -131,8 +118,8 @@ theorem scopeDegrees_innerNeg (Q : Quantifier α) (P : α → Set D) :
   ext e
   simp [mem_scopeDegrees, Set.compl_ofPred]
 
-/-- A degree negation below a quantifier is a degree negation above its dual: complementing each
-entity's set of degrees complements the degrees of the dual quantifier. -/
+/-- Complementing the degrees of each entity complements the degrees of the dual quantifier, so a
+degree negation below a quantifier is a degree negation above its dual. -/
 theorem scopeDegrees_dual (Q : Quantifier α) (P : α → Set D) :
     scopeDegrees Q.dual P = (scopeDegrees Q fun x ↦ (P x)ᶜ)ᶜ := by
   rw [← scopeDegrees_innerNeg]
@@ -161,8 +148,9 @@ theorem isUpperSet_scopeDegrees (hQ : Antitone Q) (hP : ∀ x, IsLowerSet (P x))
     IsUpperSet (scopeDegrees Q P) :=
   fun _ _ h hd ↦ hQ (fun x hx ↦ hP x h hx) hd
 
-/-- Under an antitone quantifier, negation, *at most n* or *refuse*, the degree set has no
-maximum on a scale without a top, so the high-scope reading is a presupposition failure. -/
+/-- On a scale with no greatest degree, the degrees of an antitone quantifier such as *at most `n`*
+have no maximum if each entity's degrees form a lower set. The high scope of a degree quantifier
+over it is then a presupposition failure. -/
 theorem not_isGreatest_scopeDegrees [NoMaxOrder D] (hQ : Antitone Q)
     (hP : ∀ x, IsLowerSet (P x)) : ¬ ∃ m, IsGreatest (scopeDegrees Q P) m :=
   fun ⟨_, hm⟩ ↦ (isUpperSet_scopeDegrees hQ hP).not_bddAbove ⟨_, hm.1⟩ hm.bddAbove
@@ -195,9 +183,9 @@ theorem exists_isGreatest_scopeDegrees [Finite α] (hQ : Monotone Q) (hQ₀ : ¬
   obtain ⟨y, hdy, hy⟩ := step d hd
   exact hdy.trans (hmax ⟨y, hy⟩)
 
-/-- Under the meet of a quantifier with an antitone one, *exactly n* as *at least n* and *at
-most n*, the maximum of the degree set, when defined, is that of the other conjunct, so
-high-scope *exactly two girls are taller than t* means *at least two*. -/
+/-- If the meet of a quantifier `Q` with an antitone one has a greatest degree, it is the greatest
+degree of `Q`. *Exactly two* is the meet of *at least two* and *at most two*, so high-scope *exactly
+two girls are taller than `t`* means *at least two*. -/
 theorem isGreatest_scopeDegrees_of_inf {P : α → Set D} (hQ' : Antitone Q')
     (hP : ∀ x, IsLowerSet (P x)) {m : D} (h : IsGreatest (scopeDegrees (Q ⊓ Q') P) m) :
     IsGreatest (scopeDegrees Q P) m :=
@@ -221,13 +209,11 @@ end LinearOrder
 section CompleteLinearOrder
 variable [CompleteLinearOrder D] {μ : α → D}
 
-/-- The supremum of the degrees every member of `R` reaches is the infimum of their measures. -/
 theorem sSup_scopeDegrees_every (R : Set α) (μ : α → D) :
     sSup (scopeDegrees (every R) (Iic ∘ μ)) = sInf (μ '' R) := by
   rw [scopeDegrees_every_Iic]
   exact (isGLB_sInf _).isLUB.sSup_eq
 
-/-- The supremum of the degrees some member of `R` reaches is the supremum of their measures. -/
 theorem sSup_scopeDegrees_some (R : Set α) (μ : α → D) :
     sSup (scopeDegrees (Det.some R) (Iic ∘ μ)) = sSup (μ '' R) := by
   refine le_antisymm (sSup_le fun d ⟨x, hx, hd⟩ ↦ le_sSup_of_le ⟨x, hx, rfl⟩ hd)
@@ -242,15 +228,14 @@ end CompleteLinearOrder
 section Preorder
 variable [Preorder D] {Q : Quantifier α} {P : α → Set D} {μ : α → D} {d : D}
 
-/-- The greatest element of `X` lies in `U`. These are the degree quantifiers of [heim-2001],
-*-er than `t`* at `U = Ioi t`, *less than `t`* at `Iio t`, *exactly `δ` -er than `t`* at
-`{t + δ}`, and the equative at `Ici t`. -/
+/-- The **degree quantifier** at `U` holds of a set of degrees `X` if the greatest element of `X`
+lies in `U`. In [heim-2001] *-er than `t`* is the degree quantifier at `Ioi t`, *less than `t`* at
+`Iio t`, *exactly `δ` -er than `t`* at `{t + δ}`, and the equative at `Ici t`. -/
 def MaxIn (U X : Set D) : Prop := ∃ m ∈ U, IsGreatest X m
 
 theorem maxIn_singleton {X : Set D} {a : D} : MaxIn {a} X ↔ IsGreatest X a := exists_eq_left
 
-/-- At an upper set, the greatest degree of a set lies in it exactly when some degree of the set
-does: the positive form of a gradable predicate at a standard. -/
+/-- If `U` is an upper set, the greatest degree of `X` lies in `U` iff some degree of `X` does. -/
 theorem maxIn_iff_inter_nonempty {U X : Set D} {m : D} (hU : IsUpperSet U) (h : IsGreatest X m) :
     MaxIn U X ↔ (X ∩ U).Nonempty :=
   ⟨fun ⟨n, hn, hg⟩ ↦ ⟨n, hg.1, hn⟩, fun ⟨_, hd, hdU⟩ ↦ ⟨m, hU (h.2 hd) hdU, h⟩⟩
@@ -276,13 +261,14 @@ theorem maxIn_scopeDegrees_every {R : Set α} (hR : ∃ x ∈ R, ∀ y ∈ R, μ
   obtain ⟨x₀, hx₀, hmin⟩ := hR
   exact ⟨μ x₀, h hx₀, fun y hy ↦ hmin y hy, fun _ hd ↦ hd hx₀⟩
 
-/-- Over `every R` the greatest degree every `R`-witness reaches is the infimum of their measures.
--/
+/-- The greatest degree that every member of `R` reaches is `m` iff `m` is the infimum of their
+measures. -/
 theorem maxIn_singleton_scopeDegrees_every {R : Set α} {m : D} :
     MaxIn {m} (scopeDegrees (every R) (Iic ∘ μ)) ↔ IsGLB (μ '' R) m := by
   rw [maxIn_singleton, scopeDegrees_every_Iic]; rfl
 
-/-- Over `some R` the greatest degree some `R`-witness reaches is the greatest of their measures. -/
+/-- The greatest degree that some member of `R` reaches is `m` iff `m` is the greatest of their
+measures. -/
 theorem maxIn_singleton_scopeDegrees_some {R : Set α} {m : D} :
     MaxIn {m} (scopeDegrees (Det.some R) (Iic ∘ μ)) ↔ IsGreatest (μ '' R) m := by
   rw [maxIn_singleton, scopeDegrees_some_Iic, IsGreatest, upperBounds_lowerClosure]
@@ -308,8 +294,9 @@ theorem maxIn_scopeDegrees [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥) (hU 
   obtain ⟨m, hm⟩ := exists_isGreatest_scopeDegrees hQ hQ₀ ⟨_, hd₀⟩
   exact ⟨μ m, hU (hm.2 hd₀) hx₀, hm⟩
 
-/-- Over a monotone quantifier on a finite domain, a degree quantifier at an upper set,
-comparative or equative, takes scope without truth-conditional effect. -/
+/-- Over a finite domain, the two scopes of a degree quantifier at an upper set, such as the
+comparative or the equative, are equivalent under a monotone quantifier that is false of the empty
+set. -/
 theorem maxIn_scopeDegrees_iff [Finite α] (hQ : Monotone Q) (hQ₀ : ¬ Q ⊥)
     (hU : IsUpperSet U) : MaxIn U (scopeDegrees Q (Iic ∘ μ)) ↔ Q {x | μ x ∈ U} :=
   ⟨of_maxIn_scopeDegrees hQ hU, maxIn_scopeDegrees hQ hQ₀ hU⟩

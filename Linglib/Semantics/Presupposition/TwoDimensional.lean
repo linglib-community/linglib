@@ -11,11 +11,11 @@ public import Linglib.Semantics.Presupposition.Basic
 /-!
 # Two-dimensional presupposition
 
-This file defines the filtering connectives on two-dimensional propositions. The at-issue content
-of `p : TwoDim W (W → Prop)` is what `p` asserts and its not-at-issue content is what `p`
-presupposes. Evaluating `p` as undefined where its presupposition fails gives a trivalent
-proposition `p.toTrivalent`, and we compare the filtering connectives with the Middle Kleene and
-Strong Kleene ones under this map.
+The at-issue content of a two-dimensional proposition `p : TwoDim W (W → Prop)` is what `p`
+asserts, and its not-at-issue content is what `p` presupposes. Taking `p` to be undefined where its
+presupposition fails gives a trivalent proposition `p.toTrivalent`. We define the filtering
+connectives on two-dimensional propositions and compare them with the Middle Kleene and Strong
+Kleene connectives under this map.
 
 The presuppositions of the two disjuncts of a filtering disjunction may be incompatible.
 
@@ -23,10 +23,10 @@ Examples [karttunen-1974-presupposition]: (28)
 
 ## Main definitions
 
-* `TwoDim.toTrivalent p`: the trivalent proposition of `p`.
-* `TwoDim.andFilter p q`, `TwoDim.impFilter p q`, `TwoDim.orFilter p q`: the filtering conjunction,
-  conditional and disjunction.
-* `TwoDim.factive att p`: the factive sentence with attitude `att` and complement `p`.
+* `TwoDim.toTrivalent`: the trivalent proposition of a two-dimensional one.
+* `TwoDim.andFilter`, `TwoDim.impFilter`, `TwoDim.orFilter`: the filtering conjunction, conditional
+  and disjunction.
+* `TwoDim.factive`: the sentence of a factive predicate.
 
 ## Main results
 
@@ -148,8 +148,6 @@ def orFilter : TwoDim W (W → Prop) :=
 theorem orFilter_comm : p.orFilter q = q.orFilter p :=
   TwoDim.ext (sup_comm ..) (by simp [inf_comm, sup_comm])
 
-/-- A context `C` entails the presupposition of `p.orFilter q` if and only if `C`, updated with the
-negation of either disjunct, entails the presupposition of the other. -/
 theorem le_notAtIssue_orFilter_iff {C : W → Prop} :
     C ≤ (p.orFilter q).notAtIssue ↔
       C ⊓ p.atIssueᶜ ≤ q.notAtIssue ∧ C ⊓ q.atIssueᶜ ≤ p.notAtIssue := by

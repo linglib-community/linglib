@@ -38,22 +38,17 @@ A file that has a text is read at its address in the API docs, in place of the p
 `gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
 the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
 of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a
-topic, a record or a name after `--texts` brings in every file its statements reach, so that
+record or a name after `--texts` brings in every file its statements reach, so that
 nothing a text links to is without one, and its docstrings are written to be read as a text
 before it is named. What no cone reaches is not listed. `Core/` is left out: like mathlib it is
-the bar a chart stands on, and a link to one of its declarations lands in the API docs. `/docs/` lists the topics and the
-papers and links the list of files at `/docs/files/`; a topic's pages are under
-`/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
-text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `topics/`: its
-articles in an order to read them in, each drawing on files or on sections of files, and its
-categories, each a list of declarations of one type with a page of everything stated about each.
-The generator refuses an order in which an article states something in terms of a later one. A
-directory outside any topic gets pages by naming it after `--texts` in the docs workflow's
-`checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
+the bar a chart stands on, and a link to one of its declarations lands in the API docs. The text
+pages are listed at `/docs/texts/`. The addresses they had under `/wiki/`, and those of the topics
+the docs once had, forward to them. A file without a text keeps the page `gen_docs_pages.py` or
+doc-gen4 wrote. A file or directory gets its text by naming it after `--texts` in the docs
+workflow's `checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
 docstrings, read in order, so a declaration with no docstring is not in an article; a docstring
 line `Examples [key]: (14a); (15b)` or `Inferences [key]: (5); (6)` sets those rows of the
-work's data, numbered with the definitions and theorems, the rows under one label as one example. Only the order and the one-line framing
-of a topic are written by hand. The pages carry `noindex`.
+work's data, numbered with the definitions and theorems, the rows under one label as one example. The pages carry `noindex`.
 
 Each page is read as a text, and departs from the rules above to that end:
 
@@ -117,8 +112,8 @@ needs it:
   `Notation` and `References`, as a mathlib header names a file's main definitions and results; a
   docstring linking to none falls back on the theorems with a docstring.
 - A theory page's title is its docstring's first heading, with the `import` and the namespace under
-  it, and its names print without that namespace. Its crumbs fold open the page's directory on the
-  landing page.
+  it, and its names print without that namespace. Its crumbs fold open the page's directory in the
+  list of files.
 - The graph has the same nodes on both kinds of page. On a study page, theory above, papers on a year
   axis with the study among them, languages below. On a theory page the file is in the middle,
   with the theory it builds on above it and what uses it below, down through the theory, the papers
@@ -149,10 +144,29 @@ long files do not dominate. The page shows that theorem's sentence under the cit
 one result from the paper, with a link to the Lean statement. Don't call a sentence proved: Lean
 checks the statement, not that the sentence says the same thing.
 
-The landing page at `/docs/` (`docs_page/index.html`, where `/docs/Studies/` forwards) is the
-page's title, one box that filters the page as you type and sends Enter to doc-gen4's search, and
-every module in folds: theory by area, studies by decade, then languages, data and core.
+The list of files at `/docs/files/` (`docs_page/files.html`, where `/docs/Studies/` forwards) is one
+box that filters the page as you type and sends Enter to doc-gen4's search, and every module in
+folds: theory by area, studies by decade, then languages, data and core.
 
 Every declaration doc-gen4 indexes keeps its anchor on the rebuilt page, so search and `find/`
 links still land. `--check` confirms it, and that every relative link on a rebuilt page lands on a
 file; either failing fails the deploy.
+
+## The front page of the docs
+
+`gen_map_page.py` writes `/docs/` (`docs_page/front.html`), and at `/docs/Linglib/<area>/<subject>/` and
+`/docs/Linglib/Languages/<language>/` a page for each subject and language, with its files and the
+papers that use it. A subject is a directory of a theory area. It runs last, reads the sources and
+the bibliography, and fails the deploy if a page it links to is missing.
+
+The front page is a search, a relief map and the list of subjects and languages. On the map a
+subject is a hill in the color of its area, wider with more files and higher with more papers that
+import it. Its place is kept in `docs_page/map.json`, so readers find it where it was. A new subject
+is put in the free place nearest the one of its area it shares most papers with; run
+`gen_map_page.py --save` to record that place, or write a better one in the file. A name must not
+touch another. A triangle is a paper, beside the least common subject it imports; a paper that
+imports none is found by the search and in the list of files. On a narrow screen the map shows the
+areas, and opens one at a time.
+
+The search covers the names of subjects, languages, papers and files, and hands on to doc-gen4's for
+declarations. An address `/docs/#…` from when the list of files was here forwards to that list.

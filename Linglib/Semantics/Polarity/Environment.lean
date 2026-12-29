@@ -15,14 +15,13 @@ public import Mathlib.Algebra.Group.Action.Defs
 # Environments of a polarity item
 
 A *domain* of a polarity item is a constituent in which its acceptability is evaluated. The
-environment of the item in a domain is the meaning of the domain as a function of the meaning of
+*environment* of the item in a domain is the meaning of the domain as a function of the meaning of
 the item, with a signature whose function class contains that function. The *path* of an item
 consists of the environment of its minimal domain and the layers between successive domains.
 
-Along the chain of domains from the item to the sentence, each environment is the environment
-below it under a layer, and its sign is the product of the signs below it. A property of
-environments can therefore hold of one domain, fail of the next and hold again of the one after.
-An environment has every strength of negation that its signature realizes.
+Each environment along the path is the one below it under a layer, and its sign is the product of
+the signs below it. A property of environments can therefore hold of one domain, fail of the next
+and hold again of the one after.
 
 ## Main definitions
 
@@ -31,8 +30,6 @@ An environment has every strength of negation that its signature realizes.
 
 ## Main results
 
-* `PolarityItem.Path.environment_cons`: the environment of each domain is the environment of the
-  domain below it under a layer.
 * `NaturalLogic.Environment.hasStrength_of_le_negationStrength`: an environment has every strength
   of negation that its signature realizes.
 
@@ -75,7 +72,7 @@ open NaturalLogic
 
 /-! ### Paths -/
 
-/-- The path of a polarity item from its minimal domain to the sentence. It consists of the
+/-- The **path** of a polarity item from its minimal domain to the sentence consists of the
 environment of the minimal domain and the layers between successive domains, outermost first. -/
 structure Path (σ P : Type*) [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] where
   /-- The environment of the minimal domain. -/
@@ -87,8 +84,8 @@ namespace Path
 
 variable {σ P : Type*} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] (p : Path σ P)
 
-/-- The environment of the domain reached through the layers `t`, which act together on the
-minimal environment. -/
+/-- The environment of the domain reached through the layers `t` is the minimal environment under
+the layers. -/
 def environment (t : List (Environment P P)) : Environment σ P :=
   t.prod • p.minimal
 
@@ -96,7 +93,6 @@ def environment (t : List (Environment P P)) : Environment σ P :=
 theorem environment_nil : p.environment [] = p.minimal :=
   one_smul _ _
 
-/-- The environment of each domain is the environment of the domain below it under a layer. -/
 @[simp]
 theorem environment_cons (l : Environment P P)
     (t : List (Environment P P)) :
@@ -105,7 +101,7 @@ theorem environment_cons (l : Environment P P)
 
 section WithAlternatives
 
-/-- The meaning of the domain reached through the layers `t`, together with its alternatives, when
+/-- The meaning of the domain reached through the layers `t` together with its alternatives, where
 `A` gives the alternatives of the minimal domain. The layers apply to each alternative. -/
 def withAlternatives (A : σ → Set P) (t : List (Environment P P)) (x : σ) :
     WithAlternatives P :=
@@ -139,8 +135,8 @@ namespace Path
 
 variable {σ P : Type*} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] (p : Path σ P)
 
-/-- Some domain of the path has the property `A` with respect to the position of the item, as a
-licensing condition requires of a property of environments in which the item is acceptable. -/
+/-- A path **licenses** its item under a condition `A` on environments if some domain of the path
+meets the condition with respect to the position of the item. -/
 def Licenses (A : (σ → P) → Prop) : Prop :=
   ∃ t ∈ p.layers.tails, A (p.environment t)
 

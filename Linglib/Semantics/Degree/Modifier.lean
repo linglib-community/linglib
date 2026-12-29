@@ -9,18 +9,13 @@ The positive form of a gradable predicate holds of what measures to a degree in 
 upper set `U` of the scale. A *degree modifier* such as *completely*, *slightly* or *very* restricts
 the positive form to some of the degrees in `U`.
 
-*Completely full* holds of what measures to the greatest degree in the standard. A standard that has
-some degree in it has a greatest degree exactly when the scale has one, so whether there is one
-depends on the scale and not on which standard the predicate takes. *Completely open* and
-*completely closed* are both acceptable, though *open* takes the minimum standard and *closed* the
-maximum.
+*Completely full* holds of what measures to the greatest degree in the standard. *Completely open*
+and *completely closed* are both acceptable, though *open* takes the minimum standard and *closed*
+the maximum.
 
 *Slightly wet* holds of what exceeds the standard by a small amount. It has been proposed that
-*slightly* combines only with a predicate that places an object above a threshold and not at it.
-Every degree in the standard of such a predicate is above another one in it, so the standard has no
-least degree. On a dense scale this is so of the minimum standard and of the standards of the
-comparative and of *too*. It is not so of the maximum standard, nor of the necessity standard of
-*decent*, each of which has its threshold as its least degree.
+*slightly* combines only with a predicate that places an object above a threshold and not at it, so
+that the standard has no least degree.
 
 Examples [solt-2012]: (1a); (13)
 
@@ -34,8 +29,7 @@ Examples [bylinina-2012]: (28a)
 
 ## Main results
 
-* `UpperSet.exists_isGreatest_iff`: a nonempty standard has a greatest degree exactly when the
-  scale has.
+* `UpperSet.exists_isGreatest_iff`: a nonempty standard has a greatest degree iff the scale has one.
 * `PositiveStandard.forall_not_exists_isLeast_iff`: the kinds of standard that have no least degree
   on a dense scale are the minimum and the excess standard.
 * `PositiveStandard.exists_forall_exists_lt_iff`: some degree exceeds every standard of a kind only
@@ -43,7 +37,7 @@ Examples [bylinina-2012]: (28a)
 
 ## Implementation notes
 
-A degree exceeds a standard when it is above some degree in the standard. That a modifier is odd
+A degree exceeds a standard if it is above some degree in the standard. That a modifier is odd
 with some standards is a hypothesis about judgments, which each study states for the modifiers it
 treats. Kennedy relates *slightly* to a minimum of the scale. How small an amount *slightly* allows
 takes a distance between degrees and is not stated here.
@@ -63,7 +57,7 @@ variable {D : Type*} [LinearOrder D]
 
 /-! ### The greatest degree in a standard -/
 
-/-- A standard with some degree in it has a greatest degree exactly when the scale has one. -/
+/-- A nonempty standard has a greatest degree iff the scale has one. -/
 theorem UpperSet.exists_isGreatest_iff {U : UpperSet D} (hU : (U : Set D).Nonempty) :
     (∃ d, IsGreatest (U : Set D) d) ↔ ∃ m : D, IsTop m := by
   refine ⟨fun ⟨m, hm, hmax⟩ ↦ ⟨m, fun d ↦ ?_⟩, fun ⟨m, hm⟩ ↦ ?_⟩
@@ -77,8 +71,8 @@ namespace PositiveStandard
 
 variable {s : PositiveStandard}
 
-/-- On a dense scale that has a standard of a kind, every standard of the kind lacks a least degree
-exactly when the kind is the minimum or the excess standard. -/
+/-- On a dense scale that has a standard of a kind, no standard of the kind has a least degree iff
+the kind is the minimum or the excess standard. -/
 theorem forall_not_exists_isLeast_iff [DenselyOrdered D] (hs : (s.standards D).Nonempty) :
     (∀ U ∈ s.standards D, ¬ ∃ d, IsLeast (U : Set D) d) ↔ s = .minEndpoint ∨ s = .excess := by
   have key (m : D) : ¬ ∃ d, IsLeast (Set.Ioi m) d := fun ⟨d, hd, hl⟩ ↦
@@ -103,8 +97,8 @@ theorem forall_not_exists_isLeast_iff [DenselyOrdered D] (hs : (s.standards D).N
     obtain ⟨m, -⟩ := hU
     exact iff_of_false (fun h ↦ h _ ⟨m, .inr rfl⟩ ⟨m, isLeast_Ici⟩) (by simp)
 
-/-- On a scale that has a standard of a kind, some degree exceeds every standard of the kind exactly
-when the kind is the minimum and the scale has at least two degrees above its least one. -/
+/-- On a scale that has a standard of a kind, some degree exceeds every standard of the kind iff the
+kind is the minimum and the scale has at least two degrees above its least one. -/
 theorem exists_forall_exists_lt_iff (hs : (s.standards D).Nonempty) :
     (∃ d, ∀ U ∈ s.standards D, ∃ e ∈ U, e < d) ↔
       s = .minEndpoint ∧ ∃ a b : D, ¬ IsBot a ∧ a < b := by

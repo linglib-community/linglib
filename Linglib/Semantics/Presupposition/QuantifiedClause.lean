@@ -11,14 +11,14 @@ public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
 /-!
 # Quantified clauses
 
-This file defines quantified clauses `(Q R. S)`, where `Q` is a quantifier on the tree of numbers
-and `R` and `S` are formulas of the propositional fragment whose atoms denote sets of
-world–individual pairs. The restrictor and the scope contain no quantifiers.
+A quantified clause `(Q R. S)` consists of a quantifier `Q` on the tree of numbers, a restrictor `R`
+and a nuclear scope `S`. The restrictor and the scope are formulas of the propositional fragment
+whose atoms denote sets of world–individual pairs, so they contain no quantifiers.
 
 ## Main definitions
 
 * `QuantifiedClause`: a quantifier with a restrictor and a nuclear scope.
-* `QuantifiedClause.truth I c`: the set of worlds where `c` is true under the interpretation `I`.
+* `QuantifiedClause.truth`: the set of worlds where a quantified clause is true.
 
 ## References
 
@@ -43,7 +43,8 @@ structure QuantifiedClause (Atom : Type*) where
   /-- The nuclear scope. -/
   scope : Formula Atom
 
-/-- The set of worlds where a clause is true under the interpretation `I` of its atoms. -/
+/-- The set of worlds where a quantified clause is true under the interpretation `I` of its atoms.
+-/
 def QuantifiedClause.truth (I : Atom → Set (W × E)) (c : QuantifiedClause Atom) : Set W :=
   scopeTruth c.quantifier (fun w ↦ Prod.mk w ⁻¹' c.restrictor.truth I) (c.scope.truth I)
 

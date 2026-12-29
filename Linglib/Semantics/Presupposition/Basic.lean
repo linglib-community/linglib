@@ -13,8 +13,8 @@ public import Linglib.Logic.Trivalent.Part
 
 A sentence with a presupposition denotes a trivalent proposition `p : W → Trivalent`, defined where
 its presupposition holds. The presupposition of `p` is `Trivalent.dom p`, and the sentence that
-presupposes `A` and asserts `B` denotes the conditional event `Trivalent.condEvent A B`. This file
-defines the denotations of sentences with definite descriptions and with factive predicates.
+presupposes `A` and asserts `B` denotes the conditional event `Trivalent.condEvent A B`. We define
+the denotations of sentences with definite descriptions and with factive predicates.
 
 A compound sentence need not inherit the presuppositions of its parts.
 
@@ -26,8 +26,8 @@ Examples [beaver-2001]: E168; E169
 
 ## Main definitions
 
-* `presupOfReferent referent scope`: the sentence that asserts `scope` of the partial `referent`.
-* `factive att p`: the sentence that presupposes `p` and asserts the attitude `att` toward it.
+* `presupOfReferent`: the sentence that asserts `scope` of the partial `referent`.
+* `factive`: the sentence that presupposes `p` and asserts the attitude `att` toward it.
 
 ## References
 
@@ -46,11 +46,9 @@ variable {W : Type*}
 
 /-! ### Definite descriptions -/
 
-/-- The definite-description combinator, for a partial `referent` at each world and a `scope`
-asserted of it, is the scope's value at the referent where there is one and undefined elsewhere.
-Every definite denotation instantiates the referent, with the iota operator `iota` over a
-restrictor, over the restrictor conjoined with identity to an antecedent, or with Donnellan's
-attributive use. -/
+/-- The sentence that asserts `scope` of a partial `referent` has the value of the scope at the
+referent, and is undefined where there is no referent. The referent of a definite description is
+given by the iota operator over its restrictor. -/
 noncomputable def presupOfReferent {E : Type*} (referent : W → Part E) (scope : E → W → Prop) :
     W → Trivalent :=
   fun w ↦ Trivalent.ofPart ((referent w).map (scope · w))
@@ -93,11 +91,8 @@ end PresupOfReferent
 
 /-! ### Factive predicates
 
-A factive predicate, *know* or *regret that p*, presupposes its complement and asserts an attitude
-toward it. The attitude is arbitrary, the doxastic box of *know* or the preference of *regret*.
-An attitude `att` entails its complement when `att ≤ id`, and the predicate that asserts the
-complement beside the attitude is `att ⊓ id`; a factive sentence is true where that predicate is
-and false, by `Trivalent.negExt_condEvent`, only where the complement is true besides. -/
+A factive predicate, such as *know* or *regret*, presupposes its complement and asserts an attitude
+toward it. The attitude is arbitrary. -/
 
 /-- The sentence of a factive predicate presupposes the complement `p` and asserts the attitude
 `att` toward it ([kiparsky-kiparsky-1970]). -/
@@ -117,7 +112,6 @@ variable {att : (W → Prop) → W → Prop} {p : W → Prop} {w : W}
 @[simp] theorem factive_eq_undefined_iff : factive att p w = .undefined ↔ ¬ p w := by
   simp [factive]
 
-/-- A factive sentence is true where the predicate that asserts its complement holds. -/
 theorem posExt_factive (att : (W → Prop) → W → Prop) (p : W → Prop) :
     posExt (factive att p) = {w | (att ⊓ id) p w} := by
   ext w

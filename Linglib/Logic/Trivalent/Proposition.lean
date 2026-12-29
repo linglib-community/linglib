@@ -12,21 +12,22 @@ public import Mathlib.Order.SetNotation
 /-!
 # Trivalent propositions
 
-A **trivalent proposition** is true, false or undefined at each world. It divides the worlds three
-ways: its **positive extension**, where it is true, its **negative extension**, where it is false,
-and its **gap**, where it is neither. Its **domain** is the complement of the gap, where it is
-defined. On Strawson's view *The King of France is bald* has in its gap
-the worlds with no king of France. A proposition is fixed by its two extensions, and any two
-disjoint sets of worlds are the extensions of one. Negation swaps them.
+A *trivalent proposition* is true, false or undefined at each world. Its *positive extension* is the
+set of worlds where it is true, its *negative extension* the set where it is false, and its *gap*
+the set where it is undefined. On Strawson's view the gap of *The King of France is bald* contains
+the worlds with no king of France. The two extensions are disjoint and determine the proposition.
 
-Presupposing more widens the gap: the **restriction** of a proposition to a condition keeps its
-value where the condition holds and is undefined elsewhere. A restricted two-valued proposition is a
-**conditional event** in de Finetti's sense, and every trivalent proposition is one, its truth on
-the condition that it is defined.
+A proposition *presupposes* a condition if it is undefined wherever the condition fails. The
+*restriction* of a proposition to a condition keeps its value where the condition holds and is
+undefined elsewhere. The restriction of a two-valued proposition is a *conditional event* in de
+Finetti's sense.
 
-A proposition **presupposes** a condition when it is undefined wherever the condition fails.
-An operation on truth values that keeps defined values defined, applied at each world, leaves the
-gap or empties it, while conjoining a two-valued condition can leave any subset of the gap.
+## Main definitions
+
+* `Trivalent.posExt`, `Trivalent.negExt`, `Trivalent.gapExt`: the extensions and the gap.
+* `Trivalent.Presupposes`: a proposition is undefined outside a set of worlds.
+* `Trivalent.restrict`: the restriction of a proposition to a condition.
+* `Trivalent.condEvent`: the conditional event of one condition on another.
 
 ## Main results
 
@@ -34,16 +35,13 @@ gap or empties it, while conjoining a two-valued condition can leave any subset 
   values defined leaves the gap unchanged or empties it.
 * `Trivalent.range_gapExt_ofProp_inf`: the gaps that conjoining a two-valued condition can leave
   are the subsets of the gap.
-* `Trivalent.forall_kLE_ofProp_inf_iff`: the conjunction lies above the proposition in the
-  knowledge order exactly when the condition holds wherever the proposition is true.
-* `Trivalent.gapExt_restrict_forall`: the gap of a restriction to several conditions.
+* `Trivalent.condEvent_ne_undefined_eq_true`: every trivalent proposition is a conditional event.
 
 ## Implementation notes
 
-The pair of extensions as a value of Fitting's product of the sets of worlds with itself is in
-`Logic/Trivalent/Four.lean`. Bochvar's assertion operator, applied at each world, moves the
-gap into the negative extension. In the knowledge order a restriction lies below the proposition it
-restricts, and the propositions below a two-valued one are the conditional events that assert it.
+Bochvar's assertion operator, applied at each world, moves the gap into the negative extension. In
+the knowledge order a restriction lies below the proposition it restricts, and the propositions
+below a two-valued one are the conditional events that assert it.
 
 ## References
 
@@ -63,10 +61,6 @@ variable {W : Type*}
 
 /-!
 ### Extensions
-
-The worlds where a proposition is true, where it is false and where it is undefined cover all the
-worlds and do not overlap. The first two sets determine the proposition, and they turn the Strong
-Kleene connectives into operations on pairs of sets.
 -/
 
 /-- The **positive extension** of a proposition is the set of worlds where it is true. -/
@@ -106,8 +100,6 @@ instance (p : W → Trivalent) : DecidablePred (· ∈ gapExt p) :=
 instance (p : W → Trivalent) : DecidablePred (· ∈ dom p) :=
   fun w ↦ inferInstanceAs (Decidable (p w ≠ .undefined))
 
-/-- The positive extension, the negative extension and the gap of a proposition cover all the
-worlds. -/
 theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
     posExt p ∪ negExt p ∪ gapExt p = Set.univ := by
   ext w
@@ -117,7 +109,6 @@ theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
 theorem posExt_union_negExt (p : W → Trivalent) : posExt p ∪ negExt p = dom p := by
   ext w; cases h : p w <;> simp [h]
 
-/-- No world is in both the positive and the negative extension of a proposition. -/
 theorem disjoint_posExt_negExt (p : W → Trivalent) : Disjoint (posExt p) (negExt p) :=
   Set.disjoint_left.2 fun w h₁ h₂ ↦ absurd ((mem_posExt.1 h₁).symm.trans h₂) (by decide)
 
@@ -145,7 +136,7 @@ end Extensions
 
 /-! ### Bivalent propositions -/
 
-/-- A proposition is **bivalent** when it is true or false at every world. -/
+/-- A proposition is **bivalent** if it is true or false at every world. -/
 def IsBivalent (p : W → Trivalent) : Prop :=
   ∀ w, p w = .true ∨ p w = .false
 
@@ -190,15 +181,15 @@ only where the condition holds.
     gapExt (fun w ↦ ofProp (R w) ⊓ p w) = {w | R w} ∩ gapExt p := by
   ext w; simp [and_comm]
 
-/-- Applying to a proposition, world by world, an operation on truth values that returns undefined
-exactly when it is given undefined leaves the gap unchanged. -/
+/-- An operation on truth values that returns undefined iff it is given undefined, applied at each
+world, leaves the gap unchanged. -/
 theorem gapExt_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a = .undefined ↔ a = .undefined)
     (p : W → Trivalent) :
     gapExt (f ∘ p) = gapExt p := by
   ext w; simp [hf]
 
-/-- Applying to a proposition, world by world, an operation on truth values that never returns
-undefined gives a bivalent proposition. -/
+/-- An operation on truth values that never returns undefined, applied at each world, gives a
+bivalent proposition. -/
 theorem isBivalent_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a ≠ .undefined)
     (p : W → Trivalent) :
     IsBivalent (f ∘ p) :=
@@ -207,8 +198,8 @@ theorem isBivalent_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a ≠ .unde
 theorem isBivalent_ofProp_eq_true (p : W → Trivalent) : IsBivalent fun w ↦ ofProp (p w = .true) :=
   fun w ↦ by by_cases h : p w = .true <;> simp [h]
 
-/-- Applying to a proposition, world by world, an operation on truth values that keeps defined
-values defined leaves the gap unchanged or empties it. -/
+/-- An operation on truth values that keeps defined values defined, applied at each world, leaves
+the gap unchanged or empties it. -/
 theorem gapExt_comp_eq_or_eq_empty {f : Trivalent → Trivalent}
     (hf : ∀ a, a ≠ .undefined → f a ≠ .undefined) (p : W → Trivalent) :
     gapExt (f ∘ p) = gapExt p ∨ gapExt (f ∘ p) = ∅ := by
@@ -220,17 +211,16 @@ theorem gapExt_comp_eq_or_eq_empty {f : Trivalent → Trivalent}
     · exact hf a ha
 
 open Classical in
-/-- The gaps that conjoining a two-valued condition can leave are the subsets of the gap: the
-conjunction removes any part of the gap and adds none. -/
+/-- The gaps that conjoining a two-valued condition can leave are the subsets of the gap. -/
 theorem range_gapExt_ofProp_inf (p : W → Trivalent) :
     Set.range (fun R : Set W ↦ gapExt fun w ↦ ofProp (w ∈ R) ⊓ p w) = 𝒫 (gapExt p) := by
   ext G
   simp only [Set.mem_range, Set.mem_powerset_iff, gapExt_ofProp_inf (fun w ↦ w ∈ _)]
   exact ⟨fun ⟨R, h⟩ ↦ h ▸ Set.inter_subset_right, fun h ↦ ⟨G, Set.inter_eq_left.2 h⟩⟩
 
-/-- Conjoining a two-valued condition gives a proposition above the original in the knowledge
-order exactly when the condition holds wherever the original is true: the conjunction then fills
-part of the gap with falsity and changes no value. -/
+/-- Conjoining a two-valued condition gives a proposition above the original in the knowledge order
+iff the condition holds wherever the original is true. The conjunction then fills part of the gap
+with falsity and changes no other value. -/
 theorem kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
     p ≤ₖ (fun w ↦ ofProp (R w)) ⊓ p ↔ posExt p ⊆ {w | R w} := by
   refine ⟨fun h w hw ↦ by_contra fun hR ↦ ?_, fun h w ↦ ?_⟩
@@ -247,11 +237,9 @@ theorem kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivale
 
 /-!
 ### Presupposing
-
-A proposition presupposes a condition when it is undefined wherever the condition fails.
 -/
 
-/-- A proposition **presupposes** a set of worlds when it is undefined outside it. -/
+/-- A proposition **presupposes** a set of worlds if it is undefined outside it. -/
 def Presupposes (p : W → Trivalent) (A : Set W) : Prop := Aᶜ ⊆ gapExt p
 
 theorem presupposes_iff {p : W → Trivalent} {A : Set W} :
@@ -265,8 +253,7 @@ theorem Presupposes.mono {p : W → Trivalent} {A B : Set W} (h : Presupposes p 
 /-!
 ### Restriction
 
-A proposition that presupposes something more is undefined wherever the added presupposition fails.
-This is its **restriction**, Blamey's transplication taken world by world.
+Restriction is Blamey's transplication, applied at each world.
 -/
 
 section Restrict
@@ -327,8 +314,7 @@ theorem restrict_restrict :
   funext fun _ ↦ eq_of_eq_undefined_iff_of_eq_true_iff
     (by simp only [restrict_eq_undefined_iff]; tauto) (by simp [and_assoc])
 
-/-- At every world a restriction is either undefined or has the value of the proposition it
-restricts, so it never carries more information. -/
+/-- A restriction never carries more information than the proposition it restricts. -/
 theorem restrict_kLE : Trivalent.restrict A p w ≤ₖ p w := transplication_kLE _ _
 
 end Restrict
@@ -336,16 +322,13 @@ end Restrict
 /-!
 ### Conditional events
 
-A **conditional event**, written *B | A*, asserts *B* on the condition *A*: it is true where both
-hold, false where *A* holds and *B* does not, and undefined where *A* fails. The notion is de
-Finetti's. Every trivalent proposition is a conditional event, and two conditional events are the
-same when they have the same condition and agree where it holds.
+A conditional event, written *B | A*, asserts *B* on the condition *A*. The notion is de Finetti's.
 -/
 
 section ConditionalEvent
 
 /-- The **conditional event** *B | A* has the classical value of *B* at the worlds where *A* holds
-and is undefined at the others. The notion is de Finetti's. -/
+and is undefined at the others. -/
 def condEvent (A B : W → Prop) [DecidablePred A] [DecidablePred B] : W → Trivalent :=
   fun w ↦ transplication (ofProp (A w)) (ofProp (B w))
 
@@ -383,11 +366,10 @@ theorem compl_condEvent : (condEvent A B)ᶜ = condEvent A (fun w ↦ ¬ B w) :=
 theorem isBivalent_condEvent_iff : IsBivalent (condEvent A B) ↔ ∀ w, A w := by
   simp [isBivalent_iff_forall_ne_undefined]
 
-/-- At every world a conditional event *B | A* is either undefined or has the classical value of
-*B*, so it never carries more information than *B*. -/
+/-- A conditional event *B | A* never carries more information than *B*. -/
 theorem condEvent_kLE : condEvent A B w ≤ₖ ofProp (B w) := transplication_kLE _ _
 
-/-- A proposition is at most as informative as a two-valued proposition *B* exactly when it is the
+/-- A proposition is at most as informative as a two-valued proposition *B* iff it is the
 conditional event of *B* on the condition that it is defined. -/
 theorem kLE_ofProp_iff_eq_condEvent {p : W → Trivalent} :
     p ≤ₖ (fun w ↦ ofProp (B w)) ↔ p = condEvent (p · ≠ .undefined) B := by
@@ -404,7 +386,7 @@ theorem condEvent_ne_undefined_eq_true (p : W → Trivalent) :
     condEvent (p · ≠ .undefined) (p · = .true) = p := by
   funext w; cases h : p w <;> simp [condEvent, h]
 
-/-- Two conditional events coincide exactly when they have the same condition and agree on it. -/
+/-- Two conditional events are equal iff they have the same condition and agree on it. -/
 theorem condEvent_eq_condEvent_iff {A A' B B' : W → Prop} [DecidablePred A]
     [DecidablePred A'] [DecidablePred B] [DecidablePred B'] :
     condEvent A B = condEvent A' B' ↔
