@@ -28,6 +28,9 @@ the reader reads, so that the fit cannot go silently vacuous.
   constants of `Data/Languages.lean`.
 * `Datum.digits?`, `Datum.nat?`: numerals.
 * `Datum.bool?`: a truth value written `true` or `false`.
+* `Datum.wordsOf`: the words of a text.
+* `Datum.segment`, `Datum.segmented`: the text of a row read as a sequence of items given with
+  their written forms.
 * `Datum.Span.words`, `Datum.spansIn`: the glossed words a span of a row covers, and the spans
   that lie within a span.
 * `Datum.judgments`, `Datum.JudgedFelicitous`: every printed mark, and felicity as the mark and
@@ -108,7 +111,35 @@ def digits? (cs : List Char) : Option ℕ :=
     some (cs.foldl (fun n c ↦ 10 * n + (c.toNat - '0'.toNat)) 0)
   else none
 
+/-- `wordsOf s` is the list of words of the text `s`, in lower case. A word is a maximal run of
+characters other than whitespace and punctuation, so an apostrophe stays inside a word. -/
+def wordsOf (s : String) : List (List Char) :=
+  go s.toList []
+where
+  /-- The words of `cs`, where the word in progress is `w` in reverse order. -/
+  go : List Char → List Char → List (List Char)
+    | [], w => if w = [] then [] else [w.reverse]
+    | c :: cs, w =>
+      if c.isWhitespace ∨ c ∈ ".,;:?!¿¡…–—\"()[]".toList then
+        if w = [] then go cs [] else w.reverse :: go cs []
+      else go cs (c.toLower :: w)
+
+/-- `segment forms fuel ws` reads the words `ws` as a sequence of the items of `forms`, each given
+with its written form, a list of words: at each point the first form that is a prefix of what is
+left. It is `none` when no form fits, and `fuel` bounds the number of items. -/
+def segment {α : Type*} (forms : List (List String × α)) : ℕ → List String → Option (List α)
+  | _, [] => some []
+  | 0, _ => none
+  | fuel + 1, ws => (forms.find? fun p ↦ p.1.isPrefixOf ws).bind fun p ↦
+      (segment forms fuel (ws.drop p.1.length)).map (p.2 :: ·)
+
 variable (e : Datum) (key : String)
+
+/-- `e.segmented forms` reads the text of `e` as a sequence of the items of `forms`, by their
+written forms. -/
+def segmented {α : Type*} (forms : List (List String × α)) : Option (List α) :=
+  let ws := (wordsOf e.primaryText).map String.ofList
+  segment forms ws.length ws
 
 /-- `e.surfaceTokens` is the `Analyzed_Word` column, the words of the gloss line as strings. -/
 def surfaceTokens : List String := e.glossedWords.map (String.ofList ·.word)

@@ -2,6 +2,8 @@ module
 
 public import Linglib.Logic.Natural.Modal
 public import Linglib.Semantics.Polarity.Environment
+public import Linglib.Syntax.CCG.Parse
+public import Linglib.Syntax.CCG.Semantics
 public import Linglib.Data.Examples.Homer2021
 public import Studies.Chierchia2004
 public import Mathlib.Tactic.IntervalCases
@@ -45,9 +47,14 @@ anti-additivity would be licensed. *Any* is acceptable in a constituent exactly 
 * A world records a fact independent of the polarity item and which of two things the subject did.
   The environment of a domain is a function of the meaning of the indefinite, a quantifier over
   things, evaluated at the things the subject did: the abstraction over the position of the item.
-* Each clause contributes its polarity phrase, whose head is the layer of the minimal domain, and
-  its TP and, when embedded, CP, which are identity layers. A superordinate polarity phrase
-  composes its polarity head with the predicate below it.
+* The sentences with one item and no connective are parsed from their printed text by application
+  alone. The lexicon covers the words and fixed phrases of these sentences and no others. The
+  category of a clause is that of a constituent with its polarity head, so the constituents of
+  that category that contain the item are its domains. Subjects and complementizers map clauses to
+  clauses and are vacuous, which gives the TP and the CP. Where the subject is contracted with the
+  polarity head, as in *I'm not*, the two are one word and there is no separate TP.
+* The path of each of these sentences is stated beside it, and is that of the only derivation of
+  its text.
 * The modals quantify over a fixed modal base, the worlds in which something was done. *Sure* and
   *claim* are both necessity, only their upward monotonicity mattering. Over the base of the
   sentences with two indefinites, *not sure* is not anti-additive: in every world of the base the
@@ -61,7 +68,7 @@ anti-additivity would be licensed. *Any* is acceptable in a constituent exactly 
   negation being its *doubt*. The source works the strengthened meaning through for *not every*;
   the connectives are treated here in the same way. Tense adds no scalar alternatives, so the
   strengthened TP has the meaning of the strengthened polarity phrase.
-* The *when*-clause of the sentence with clausemate negation is left out, as in its logical form.
+* The *when*-clause of the sentence with clausemate negation is vacuous.
 * In the sentences with two indefinites, a world records which of two people did which of two
   things, every two items are entangled, and the constituents are numbered from the bottom of the
   clausal spine. A constituent below the position of the subject denotes a proposition for each
@@ -178,68 +185,45 @@ outermost first. -/
 def path (pol : Layer) (t : List Layer) : Path (Quantifier (Fin 2)) (Set World) :=
   ⟨pol • ⟨did, .addMult, holdsFor_did⟩, t⟩
 
-/-- The layer of the polarity head of a clause. -/
-def polarity : Examples.ClausePolarity → Layer
-  | .positive => 1
-  | .negative => Environment.compl
-
-/-- The layers above the minimal domain of an item whose clause is below the expressions `s`,
-outermost first. An unembedded clause adds its TP. A clause embedded under a polarity phrase adds
-its TP and CP, and that polarity phrase and its TP. A conditional clause adds its TP, its CP and
-the matrix TP. -/
-def above : Option Examples.Superordinate → List Layer
-  | none => [1]
-  | some .impossible => [1, impossible, 1, 1]
-  | some .notImpossible => [1, Environment.compl * impossible, 1, 1]
-  | some .notClaim | some .notSure => [1, Environment.compl * necessity, 1, 1]
-  | some .conditional => [1, conditional consequent, 1]
-  | some .ifImpossible => [1, conditional consequent, 1, impossible, 1, 1]
-  | some .notThatImpossible => [Environment.compl, 1, impossible, 1, 1]
-
-/-- The path of the indefinite in a clause of polarity `c` below the expressions `s`. -/
-def sentence (c : Examples.ClausePolarity) (s : Option Examples.Superordinate) :
-    Path (Quantifier (Fin 2)) (Set World) :=
-  path (polarity c) (above s)
-
 -- (18), (31a)
 /-- *Il n'est pas impossible que Jean ait fait quoi que ce soit*. -/
-def notImpossible := sentence .positive (some .notImpossible)
+def notImpossible := path 1 [1, Environment.compl * impossible, 1, 1]
 
 -- (19), (31b), (48a)
 /-- *It is impossible that Jean didn't do something*. -/
-def impossibleNot := sentence .negative (some .impossible)
+def impossibleNot := path Environment.compl [1, impossible, 1, 1]
 
 -- (32), (33), (48b), (49)
 /-- *It is not impossible that Jean didn't do something*. -/
-def notImpossibleNot := sentence .negative (some .notImpossible)
+def notImpossibleNot := path Environment.compl [1, Environment.compl * impossible, 1, 1]
 
 -- (24), (31c)
 /-- *If it is impossible that Jean did something, I will apologize to him*. -/
-def ifImpossible := sentence .positive (some .ifImpossible)
+def ifImpossible := path 1 [conditional consequent, impossible, 1, 1]
 
 -- (41a), (45a)
 /-- *Jean-Paul doesn't understand something*. -/
-def clausemateNot := sentence .negative none
+def clausemateNot := path Environment.compl [1, 1]
 
 -- (42a), (45b)
 /-- *I don't claim that Jean-Paul understands something*. -/
-def notClaim := sentence .positive (some .notClaim)
+def notClaim := path 1 [1, Environment.compl * necessity, 1, 1]
 
 -- (42b)
 /-- *It is impossible that Jean-Paul understands something*. -/
-def impossibleBare := sentence .positive (some .impossible)
+def impossibleBare := path 1 [1, impossible, 1, 1]
 
 -- (46a), (47)
 /-- *I'm not sure that Jean-Paul doesn't understand something*. -/
-def notSureNot := sentence .negative (some .notSure)
+def notSureNot := path Environment.compl [Environment.compl * necessity, 1, 1]
 
 -- (46b)
 /-- *If Jean-Paul doesn't understand something, he has no notion of French at all*. -/
-def ifNot := sentence .negative (some .conditional)
+def ifNot := path Environment.compl [conditional consequent, 1]
 
 -- (48c)
 /-- *Not that it is impossible that John doesn't understand something*. -/
-def notThatImpossibleNot := sentence .negative (some .notThatImpossible)
+def notThatImpossibleNot := path Environment.compl [Environment.compl, 1, impossible, 1, 1]
 
 /-! ### The items -/
 
@@ -279,7 +263,7 @@ abbrev someoneItem : Requirement := .nonAA
 
 section FlipFlop
 
-attribute [local simp] path sentence polarity above impossible
+attribute [local simp] path impossible
   ProjectivitySignature.sign_mul
 
 theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit.Acceptable := by
@@ -304,7 +288,7 @@ theorem licenses_ifImpossible : ifImpossible.Licenses quoiQueCeSoit.Acceptable :
 theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem.Acceptable := by
   rintro ⟨t, ht, ha⟩
   simp [clausemateNot] at ht
-  rcases ht with rfl | rfl <;>
+  rcases ht with rfl | rfl | rfl <;>
     exact ha (Environment.antitone_of_sign_eq_neg_one _ (by simp [clausemateNot]; decide))
 
 theorem licenses_notClaim : notClaim.Licenses someItem.Acceptable :=
@@ -936,6 +920,159 @@ theorem downwardEntailment :
     ¬notSureSomeoneAnything.Licensed ∧ (notSureSubjObj anyItem someoneItem).Licensed :=
   ⟨not_licensed_notSureSomeoneAnything, licensed_notSureSubjObj_someone⟩
 
+/-! ### The sentences -/
+
+section Text
+
+open CCG
+
+/-- The atomic categories: a clause with its polarity head, a verb phrase and an adjective phrase
+below their polarity head, the indefinite, and the consequent of a conditional. -/
+inductive Atom where
+  | clause
+  | verbPhrase
+  | adjectivePhrase
+  | indefinite
+  | consequent
+  deriving DecidableEq
+
+/-- The meanings of an atomic category: quantifiers over things for the indefinite, and
+propositions for the others. -/
+abbrev Atom.Dom : Atom → Type
+  | .indefinite => Quantifier (Fin 2)
+  | _ => Set World
+
+/-- A clause with its polarity head. -/
+abbrev S : Cat Atom := .atom .clause
+/-- A verb phrase below its polarity head. -/
+abbrev V : Cat Atom := .atom .verbPhrase
+/-- An adjective phrase below its polarity head. -/
+abbrev A : Cat Atom := .atom .adjectivePhrase
+/-- The indefinite. -/
+abbrev N : Cat Atom := .atom .indefinite
+/-- The consequent of a conditional. -/
+abbrev C : Cat Atom := .atom .consequent
+
+/-- The words and fixed phrases of the sentences, by category. -/
+inductive Word : Cat Atom → Type
+  | item : Word N
+  | verb : Word (V / N)
+  | finiteVerb : Word (S / N)
+  | aux : Word (S / V)
+  | auxNot : Word (S / V)
+  | copula : Word (S / A)
+  | copulaNot : Word (S / A)
+  | impossible : Word (A / S)
+  | sure : Word (A / S)
+  | claim : Word (V / S)
+  | subject : Word (S / S)
+  | that : Word (S / S)
+  | whenClause : Word (S / S)
+  | notThat : Word (S / S)
+  | purpose : Word (V \ V)
+  | conditional : Word ((S / C) / S)
+  | consequent : Word C
+  deriving DecidableEq
+
+/-- The meaning of a word when the indefinite means `Q`. Subjects, complementizers and the
+adjuncts are vacuous. -/
+def Word.meaning (Q : Quantifier (Fin 2)) : ∀ c, Word c → (c.toTy .base).Dom Atom.Dom
+  | _, .item => Q
+  | _, .verb | _, .finiteVerb => did
+  | _, .auxNot | _, .copulaNot | _, .notThat => ⇑(Environment.compl : Layer)
+  | _, .impossible => ⇑Homer2021.impossible
+  | _, .sure | _, .claim => ⇑necessity
+  | _, .aux | _, .copula | _, .subject | _, .that | _, .whenClause | _, .purpose =>
+    fun p : Set World ↦ p
+  | _, .conditional => fun p q : Set World ↦ Homer2021.conditional q p
+  | _, .consequent => Homer2021.consequent
+
+/-- The written forms of the words, a longer form before a form it begins with. -/
+def lexicon : List (List String × Σ c, Word c) :=
+  [(["quoi", "que", "ce", "soit"], ⟨_, .item⟩), (["something"], ⟨_, .item⟩),
+    (["when", "fred", "speaks", "french"], ⟨_, .whenClause⟩),
+    (["pour", "aider", "la", "mafia"], ⟨_, .purpose⟩), (["pour", "aider"], ⟨_, .purpose⟩),
+    (["je", "lui", "présenterai", "mes", "excuses"], ⟨_, .consequent⟩),
+    (["he", "has", "no", "notion", "of", "french", "at", "all"], ⟨_, .consequent⟩),
+    (["s'il"], ⟨_, .conditional⟩), (["if"], ⟨_, .conditional⟩),
+    (["not", "that"], ⟨_, .notThat⟩),
+    (["n'est", "pas"], ⟨_, .copulaNot⟩), (["is", "not"], ⟨_, .copulaNot⟩),
+    (["i'm", "not"], ⟨_, .copulaNot⟩), (["est"], ⟨_, .copula⟩), (["is"], ⟨_, .copula⟩),
+    (["n'ait", "pas"], ⟨_, .auxNot⟩), (["don't"], ⟨_, .auxNot⟩), (["doesn't"], ⟨_, .auxNot⟩),
+    (["ait"], ⟨_, .aux⟩), (["fait"], ⟨_, .verb⟩), (["understand"], ⟨_, .verb⟩),
+    (["understands"], ⟨_, .finiteVerb⟩), (["impossible"], ⟨_, .impossible⟩),
+    (["sure"], ⟨_, .sure⟩), (["claim"], ⟨_, .claim⟩), (["que"], ⟨_, .that⟩), (["that"], ⟨_, .that⟩),
+    (["il"], ⟨_, .subject⟩), (["it"], ⟨_, .subject⟩), (["i"], ⟨_, .subject⟩),
+    (["jean"], ⟨_, .subject⟩), (["jean-paul"], ⟨_, .subject⟩), (["john"], ⟨_, .subject⟩)]
+
+/-- A derivation by application over the words. -/
+abbrev Parse (c : Cat Atom) : Type := Derivation Word (.multimodal 0) c
+
+/-- The domains of the indefinite in a derivation, outermost first: the clauses that contain it. -/
+def domains {c : Cat Atom} (d : Parse c) : List (Parse S) :=
+  d.constituents.filterMap fun
+    | ⟨.atom .clause, d'⟩ => if N ∈ d'.cats then some d' else none
+    | _ => none
+
+/-- The environment of the indefinite in a constituent: the meaning of the constituent as a
+function of the meaning of the indefinite. -/
+def environment (d : Parse S) (Q : Quantifier (Fin 2)) : Set World :=
+  d.realize .base (Word.meaning Q)
+
+/-- An item of requirement `r` is licensed in the string of words `ls` when it is acceptable in a
+domain of a derivation of a clause over `ls`. -/
+def LicensedIn (ls : List (Σ c, Word c)) (r : Requirement) : Prop :=
+  ∃ d : Parse S, d.leaves = ls ∧ ∃ d' ∈ domains d, r.Acceptable (environment d')
+
+/-- The derivations of a clause over a string of words. -/
+def clauses (ls : List (Σ c, Word c)) : List (Parse S) :=
+  (derivations ls).filterMap fun
+    | ⟨.atom .clause, d⟩ => some d
+    | _ => none
+
+theorem mem_clauses {ls : List (Σ c, Word c)} {d : Parse S} :
+    d ∈ clauses ls ↔ d.leaves = ls := by
+  rw [← mem_derivations, clauses, List.mem_filterMap]
+  refine ⟨?_, fun h ↦ ⟨_, h, rfl⟩⟩
+  rintro ⟨⟨c, d'⟩, h, hd⟩
+  split at hd
+  · simp_all
+  · simp at hd
+
+-- where `d` is the only derivation over its leaves and `p` has its environments, licensing in the
+-- string is licensing in `p`
+theorem licensedIn_iff {r : Requirement} {p : Path (Quantifier (Fin 2)) (Set World)} (d : Parse S)
+    (hd : (clauses d.leaves).length = 1)
+    (hp : (domains d).map environment = p.layers.tails.map fun t ↦ ⇑(p.environment t)) :
+    LicensedIn d.leaves r ↔ p.Licenses r.Acceptable := by
+  obtain ⟨d₀, h₀⟩ := List.length_eq_one_iff.1 hd
+  have hu (d' : Parse S) : d'.leaves = d.leaves ↔ d' = d := by
+    have h := mem_clauses.2 (rfl : d.leaves = d.leaves)
+    rw [← mem_clauses, h₀, List.mem_singleton] at *
+    rw [h]
+  have h' : (∃ f ∈ (domains d).map environment, r.Acceptable f) ↔
+      ∃ f ∈ p.layers.tails.map fun t ↦ ⇑(p.environment t), r.Acceptable f := by rw [hp]
+  simpa only [LicensedIn, hu, exists_eq_left, Path.Licenses, List.mem_map,
+    exists_exists_and_eq_and] using h'
+
+/-- A word applied to the constituent on its right. -/
+def Word.app {x y : Cat Atom} (w : Word (x / y)) (d : Parse y) : Parse x :=
+  .fapp (.lex _ w) d RuleSystem.multimodal_nil
+
+@[inherit_doc] local infixr:60 " ▷ " => Word.app
+
+/-- *fait quoi que ce soit pour aider la Mafia*. -/
+def doneToHelp : Parse V :=
+  .bapp (.verb ▷ .lex _ .item) (.lex _ .purpose) RuleSystem.multimodal_nil
+
+/-- *understand something*. -/
+def understand : Parse V := .verb ▷ .lex _ .item
+
+/-- The conditional with the antecedent `d`. -/
+def ifThen (d : Parse S) : Parse S :=
+  .fapp (.conditional ▷ d) (.lex _ .consequent) RuleSystem.multimodal_nil
+
+
 /-! ### The judgments -/
 
 /-- The requirement of the item of a row. -/
@@ -944,17 +1081,13 @@ def itemClass : Examples.Item → Requirement
   | .any => anyItem
   | .some => someItem
 
-/-- The path of a row's item: the strengthened polarity phrase of a row with a connective, and
-otherwise the path given by the polarity of its clause and the expressions above it. -/
-noncomputable def path? (e : Datum) : Option (Path (Quantifier (Fin 2)) (Set World)) :=
-  match Examples.connective e with
-  | some .and => some notAnd
-  | some .or => some notOr
-  | none => (Examples.clause e).map (sentence · (Examples.superordinate e))
-
-/-- The licensing of a row's item in its path. -/
-noncomputable def licensing? (e : Datum) : Option Prop :=
-  (path? e).bind fun p ↦ (Examples.item e).map fun i ↦ p.Licenses (itemClass i).Acceptable
+/-- The licensing of a row's item: in the strengthened polarity phrase of a row with a connective,
+and otherwise in the words of the row's text. -/
+def licensing? (e : Datum) : Option Prop :=
+  (Examples.item e).bind fun i ↦ match Examples.connective e with
+    | some .and => some (notAnd.Licenses (itemClass i).Acceptable)
+    | some .or => some (notOr.Licenses (itemClass i).Acceptable)
+    | none => (e.segmented lexicon).map (LicensedIn · (itemClass i))
 
 /-- The judgment on which a row's item is evaluated: the narrowest scope of *some*, the sentence
 otherwise. -/
@@ -977,22 +1110,48 @@ private theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e,
     forall_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rintro p ⟨⟩ j ⟨⟩
-  exacts [of_not_licensed (by decide) not_licenses_notImpossible,
-    of_licensed (by decide) licenses_impossibleNot,
-    of_licensed (by decide) licenses_ifImpossible,
-    of_licensed (by decide) licenses_notImpossibleNot,
-    of_not_licensed (by decide) not_licenses_clausemateNot,
-    of_licensed (by decide) licenses_notClaim,
-    of_licensed (by decide) licenses_impossibleBare,
-    of_licensed (by decide) licenses_notSureNot,
-    of_licensed (by decide) licenses_ifNot,
-    of_licensed (by decide) licenses_impossibleNot_some,
-    of_not_licensed (by decide) not_licenses_notImpossibleNot_some,
-    of_licensed (by decide) licenses_notThatImpossibleNot,
+  exacts [of_not_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copulaNot ▷ .impossible ▷ .that ▷ .subject ▷ .aux ▷ doneToHelp)
+      (by decide +kernel) rfl).not.2 not_licenses_notImpossible),
+    of_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copula ▷ .impossible ▷ .that ▷ .subject ▷ .auxNot ▷ doneToHelp)
+      (by decide +kernel) rfl).2 licenses_impossibleNot),
+    of_licensed (by decide) ((licensedIn_iff
+      (ifThen (.copula ▷ .impossible ▷ .that ▷ .subject ▷ .aux ▷ doneToHelp))
+      (by decide +kernel) rfl).2 licenses_ifImpossible),
+    of_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copulaNot ▷ .impossible ▷ .that ▷ .subject ▷ .auxNot ▷ doneToHelp)
+      (by decide +kernel) rfl).2 licenses_notImpossibleNot),
+    of_not_licensed (by decide) ((licensedIn_iff
+      (.whenClause ▷ .subject ▷ .auxNot ▷ understand)
+      (by decide +kernel) rfl).not.2 not_licenses_clausemateNot),
+    of_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .auxNot ▷ .claim ▷ .that ▷ .subject ▷ .finiteVerb ▷ .lex _ .item)
+      (by decide +kernel) rfl).2 licenses_notClaim),
+    of_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copula ▷ .impossible ▷ .that ▷ .subject ▷ .finiteVerb ▷ .lex _ .item)
+      (by decide +kernel) rfl).2 licenses_impossibleBare),
+    of_licensed (by decide) ((licensedIn_iff
+      (.copulaNot ▷ .sure ▷ .that ▷ .subject ▷ .auxNot ▷ understand)
+      (by decide +kernel) rfl).2 licenses_notSureNot),
+    of_licensed (by decide) ((licensedIn_iff
+      (ifThen (.subject ▷ .auxNot ▷ understand))
+      (by decide +kernel) rfl).2 licenses_ifNot),
+    of_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copula ▷ .impossible ▷ .that ▷ .subject ▷ .auxNot ▷ understand)
+      (by decide +kernel) rfl).2 licenses_impossibleNot_some),
+    of_not_licensed (by decide) ((licensedIn_iff
+      (.subject ▷ .copulaNot ▷ .impossible ▷ .that ▷ .subject ▷ .auxNot ▷ understand)
+      (by decide +kernel) rfl).not.2 not_licenses_notImpossibleNot_some),
+    of_licensed (by decide) ((licensedIn_iff
+      (.notThat ▷ .subject ▷ .copula ▷ .impossible ▷ .that ▷ .subject ▷ .auxNot ▷ understand)
+      (by decide +kernel) rfl).2 licenses_notThatImpossibleNot),
     of_not_licensed (by decide) not_licenses_notAnd,
     of_licensed (by decide) licenses_notOr,
     of_licensed (by decide) licenses_notAnd,
     of_not_licensed (by decide) not_licenses_notOr]
+
+end Text
 
 -- the licensing condition is necessary, (30) and (43): an item judged acceptable has a domain in
 -- which it is acceptable
