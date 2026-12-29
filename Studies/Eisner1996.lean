@@ -99,11 +99,6 @@ instance IsNormal.decidable {c : Cat α} : ∀ d : Derivation W R c, Decidable (
 
 /-! ### Equivalence -/
 
-/-- The leaves of a derivation with their categories, from left to right. -/
-def leaves {c : Cat α} : Derivation W R c → List (Σ c, W c)
-  | .lex c w => [⟨c, w⟩]
-  | .node _ d₁ d₂ => leaves d₁ ++ leaves d₂
-
 /-- Two derivations are equivalent when they have the same meaning whatever their leaves mean,
 at every typing of the atoms and over every domain (§4.1). -/
 def Equivalent {c : Cat α} (d d' : Derivation W R c) : Prop :=
@@ -141,7 +136,7 @@ def likesComposed : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
 meaning, the one that applies is in normal form and the one that composes is not. -/
 theorem likes_normal :
     IsNormal likesApplied ∧ ¬ IsNormal likesComposed ∧
-      leaves likesApplied = leaves likesComposed ∧ Equivalent likesApplied likesComposed :=
+      likesApplied.leaves = likesComposed.leaves ∧ Equivalent likesApplied likesComposed :=
   ⟨by decide, by decide, rfl, fun _ _ _ ↦ rfl⟩
 
 /-! ### The rotation
@@ -176,7 +171,7 @@ theorem composeUnder_append {B : Type} {D : B → Type} (τ : α → Ty B) (s : 
 
 -- a derivation of one category is one of an equal category, with the same shape, leaves, meaning
 private theorem exists_cast {c c' : Cat α} (h : c = c') (d : Derivation W R c) :
-    ∃ d' : Derivation W R c', (IsNormal d' ↔ IsNormal d) ∧ leaves d' = leaves d ∧
+    ∃ d' : Derivation W R c', (IsNormal d' ↔ IsNormal d) ∧ d'.leaves = d.leaves ∧
       ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
         d'.realize τ ρ = castDom τ h (d.realize τ ρ) := by
   subst h
@@ -189,7 +184,7 @@ private theorem exists_forward {c₁ : Cat α} (d₁ : Derivation W (pure (α :=
     IsNormal d₁ → ∀ {x y : Cat α} {m : Modality} (hc : c₁ = .slash .right x m y)
       (γ : List (Cat.Arg α)) (d₂ : Derivation W (pure (α := α)) (y.pushArgs γ)), IsNormal d₂ →
       ∃ d' : Derivation W (pure (α := α)) (x.pushArgs γ), IsNormal d' ∧
-        leaves d' = leaves d₁ ++ leaves d₂ ∧
+        d'.leaves = d₁.leaves ++ d₂.leaves ∧
         ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
           d'.realize τ ρ =
             composeUnder τ γ (castDom τ hc (d₁.realize τ ρ)) (d₂.realize τ ρ) := by
@@ -216,7 +211,7 @@ private theorem exists_forward {c₁ : Cat α} (d₁ : Derivation W (pure (α :=
           (.node (.forward (β ++ γ) trivial) a e'')
         refine ⟨d', hn.2 ⟨h₁.1, hn''.2 he', fun _ ↦ h₁.2.2.1 trivial, fun h ↦ (h trivial).elim⟩,
           ?_, fun τ D ρ ↦ ?_⟩
-        · rw [hl, leaves, hl'', hl', leaves, List.append_assoc]
+        · rw [hl, Derivation.leaves, hl'', hl', Derivation.leaves, List.append_assoc]
         · rw [hs, Derivation.realize_node, hs'', hs']
           exact (composeUnder_append τ .right _ _ γ β _ _ _ _ _).symm
     · subst hc
@@ -229,7 +224,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
     IsNormal d₂ → ∀ {x y : Cat α} {m : Modality} (hc : c₂ = .slash .left x m y)
       (γ : List (Cat.Arg α)) (d₁ : Derivation W (pure (α := α)) (y.pushArgs γ)), IsNormal d₁ →
       ∃ d' : Derivation W (pure (α := α)) (x.pushArgs γ), IsNormal d' ∧
-        leaves d' = leaves d₁ ++ leaves d₂ ∧
+        d'.leaves = d₁.leaves ++ d₂.leaves ∧
         ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
           d'.realize τ ρ =
             composeUnder τ γ (castDom τ hc (d₂.realize τ ρ)) (d₁.realize τ ρ) := by
@@ -256,7 +251,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
           (.node (.backward (β ++ γ) trivial) e'' a)
         refine ⟨d', hn.2 ⟨hn''.2 he', h₂.2.1, fun h ↦ h.elim, fun _ ↦ h₂.2.2.2 id⟩,
           ?_, fun τ D ρ ↦ ?_⟩
-        · rw [hl, leaves, hl'', hl', leaves, List.append_assoc]
+        · rw [hl, Derivation.leaves, hl'', hl', Derivation.leaves, List.append_assoc]
         · rw [hs, Derivation.realize_node, hs'', hs']
           exact (composeUnder_append τ .left _ _ γ β _ _ _ _ _).symm
     · subst hc
@@ -267,7 +262,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
 leaves. -/
 theorem exists_isNormal_equivalent (d : Derivation W (pure (α := α)) c) :
     ∃ d' : Derivation W (pure (α := α)) c,
-      IsNormal d' ∧ leaves d' = leaves d ∧ Equivalent d d' := by
+      IsNormal d' ∧ d'.leaves = d.leaves ∧ Equivalent d d' := by
   induction d with
   | lex c w => exact ⟨.lex c w, trivial, rfl, fun _ _ _ ↦ rfl⟩
   | node ru d₁ d₂ ih₁ ih₂ =>

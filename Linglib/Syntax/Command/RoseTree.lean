@@ -7,6 +7,8 @@ module
 
 public import Linglib.Syntax.Command.Basic
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.PositionsWhere
+public import Linglib.Core.Data.RoseTree.ReplaceAt
 
 /-!
 # Command relations on the positions of a rose tree
@@ -164,8 +166,15 @@ section Replace
 variable {t new : RoseTree β} {a b c : GornAddress}
 
 theorem mem_branching_replaceAt {x : GornAddress} (h : ¬ c ≤ x) :
-    x ∈ (t.replaceAt c new).branching ↔ x ∈ t.branching :=
-  mem_positionsWhere_replaceAt (fun _ _ _ _ ↦ by simp) h new
+    x ∈ (t.replaceAt c new).branching ↔ x ∈ t.branching := by
+  rw [mem_branching, mem_branching]
+  by_cases hxc : x ≤ c
+  · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hxc
+    obtain rfl | ⟨i, q, rfl⟩ := r.eq_one_or_exists_of_mul
+    · exact absurd (by simp) h
+    rw [getElem?_replaceAt_mul_left]
+    simp
+  · rw [getElem?_replaceAt_of_incomp h hxc]
 
 theorem mem_commandRelation_branching_replaceAt (h : ¬ c < a) :
     a ~[C[(t.replaceAt c new).branching]] b ↔ a ~[C[t.branching]] b :=

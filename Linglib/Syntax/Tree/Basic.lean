@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Finset.Basic
 public import Linglib.Core.Data.RoseTree.Licensed
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.PositionsWhere
 public import Linglib.Core.Data.RoseTree.ReplaceAt
 
 /-!

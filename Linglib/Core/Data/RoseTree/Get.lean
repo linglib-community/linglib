@@ -13,9 +13,7 @@ public import Linglib.Core.Order.GornAddress
 
 A rose tree is indexed by Gorn addresses: `t[p]?` is the subtree reached by following `p` down
 from the root, and `t[p]` the subtree at an address inside `t`. The addresses inside a tree are
-its positions, a set closed under predecessors and earlier sisters. `RoseTree/SubtreeAt.lean`
-shows that the trees found at them are its subtrees, `RoseTree/Positions.lean` lists the positions
-and orders them, and `RoseTree/ReplaceAt.lean` replaces the subtree at one.
+its positions, a set closed under predecessors and earlier sisters.
 
 ## Main definitions
 
@@ -131,10 +129,6 @@ theorem validPaths_prefix_closed {t : RoseTree α} {p q : GornAddress} (hq : q �
 theorem isLowerSet_validPaths (t : RoseTree α) : IsLowerSet t.validPaths :=
   fun _ _ hpq hq ↦ validPaths_prefix_closed hq hpq
 
-theorem getElem?_take_isSome {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) (k : ℕ) :
-    t[p.take k]?.isSome :=
-  validPaths_prefix_closed (q := p) (by rw [mem_validPaths_iff_isSome, h]; rfl) (p.take_le k)
-
 theorem mul_of_mem_validPaths {t : RoseTree α} {p : GornAddress} {i : ℕ} :
     p * .of i ∈ t.validPaths ↔ ∃ s, t[p]? = some s ∧ i < s.children.length := by
   simp only [mem_validPaths_iff_isSome, getElem?_mul, getElem?_of]
@@ -147,28 +141,6 @@ theorem mul_of_mem_validPaths_of_le {t : RoseTree α} {p : GornAddress} {i j : �
     (h : p * .of j ∈ t.validPaths) (hij : i ≤ j) : p * .of i ∈ t.validPaths := by
   obtain ⟨s, hs, hj⟩ := mul_of_mem_validPaths.1 h
   exact mul_of_mem_validPaths.2 ⟨s, hs, hij.trans_lt hj⟩
-
-/-! ### Height along addresses -/
-
-/-- A tree of height above `k` has a maximal descent of length `k`, along which the subtree at
-the prefix of length `i` has height `t.height - i`. -/
-theorem exists_getElem?_height_sub (t : RoseTree α) (k : ℕ) (hk : k < t.height) :
-    ∃ p : GornAddress, p.depth = k ∧
-      ∀ i ≤ k, ∃ s, t[p.take i]? = some s ∧ s.height = t.height - i := by
-  induction k generalizing t with
-  | zero =>
-    exact ⟨1, rfl, fun i hi ↦ by obtain rfl := Nat.le_zero.mp hi; exact ⟨t, rfl, by simp⟩⟩
-  | succ k ih =>
-    obtain ⟨c, hc, hch⟩ := exists_mem_children_height_add_one (t := t) (by omega)
-    obtain ⟨j, hj⟩ := List.getElem?_of_mem hc
-    obtain ⟨p, hp, hsub⟩ := ih c (by omega)
-    refine ⟨.of j * p, by simp [hp, Nat.add_comm], fun i hi ↦ ?_⟩
-    cases i with
-    | zero => exact ⟨t, rfl, by simp⟩
-    | succ i =>
-      obtain ⟨s, hs, hsh⟩ := hsub i (Nat.le_of_succ_le_succ hi)
-      exact ⟨s, by simp only [GornAddress.take_succ_of_mul, getElem?_of_mul, hj,
-        Option.bind_some, hs], by omega⟩
 
 /-! ### Extensionality -/
 

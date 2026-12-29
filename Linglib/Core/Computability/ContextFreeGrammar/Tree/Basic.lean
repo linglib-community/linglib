@@ -7,7 +7,6 @@ module
 
 public import Linglib.Core.Computability.ContextFreeGrammar
 public import Linglib.Core.Data.RoseTree.Licensed
-public import Linglib.Core.Data.RoseTree.Span
 
 /-!
 # Derivation trees of a context-free grammar
@@ -92,15 +91,6 @@ theorem yield_node_of_ne_nil (s : Symbol T N) {cs : List (RoseTree (Symbol T N))
     (t.map (Symbol.mapNonterminal f)).yield = t.yield := by
   simp only [yield, leafList_map, List.filterMap_map, Function.comp_def,
     Symbol.terminal?_mapNonterminal]
-
-theorem yield_replaceAt {t s : RoseTree (Symbol T N)} {p : GornAddress} (h : t[p]? = some s) :
-    ∃ pre post : List T, t.yield = pre ++ s.yield ++ post ∧
-      ∀ new : RoseTree (Symbol T N), (t.replaceAt p new).yield = pre ++ new.yield ++ post := by
-  refine ⟨(t.leafList.take (t.leafIndex p)).filterMap Symbol.terminal?,
-    (t.leafList.drop (t.leafIndex p + s.numLeaves)).filterMap Symbol.terminal?, ?_, fun new ↦ ?_⟩
-  · conv_lhs => rw [yield, ← take_append_leafList_append_drop h]
-    simp only [yield, List.filterMap_append]
-  · simp only [yield, leafList_replaceAt h, List.filterMap_append]
 
 /-! ### Licensing -/
 
