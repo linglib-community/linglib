@@ -51,8 +51,10 @@ the run writes the value of the first visible segment into every visible segment
 
 A system commits to no mechanism: autosegmental spreading, Agreement by Correspondence and
 alignment are not derived here. A transparent target does not undergo. A pattern read from the
-right edge is run from it. A single tier is not always enough: Uyghur backness harmony is not
-tier-based strictly local.
+right edge is run from it. Not every harmony is a condition on tiers. In Uyghur a suffix takes the
+backness of the last harmonizing vowel of its stem, and that of the last dorsal only where there is
+no such vowel. The resulting language is not tier-based strictly local, and it is not an
+intersection of such languages on several tiers.
 
 ## References
 
