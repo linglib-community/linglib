@@ -6,47 +6,49 @@ public import Linglib.Semantics.Presupposition.Again
 /-!
 # *Again* at a position of an event structure template
 
-A template describes several eventualities, and *again* may modify any of them. This file
-defines the reading of a template with *again* attached at a position: the template is realized,
-and the eventuality at the position follows an earlier one of which the subterm at the position
-holds. The reading is possibility, along the realization relation of the position, of *again* of
-the subterm. For the causative of a change of state, *Mary flattened the rug again*, the attachment at
-the state gives the restitutive reading, that the rug had been flat, the attachment at the
-change the reading that it had flattened, and the attachment at the root the reading that Mary
-had flattened it.
+A template describes several eventualities, and *again* may modify any of them. On the reading with
+*again* attached at a position, the template is realized, and the eventuality at the position
+follows an earlier one of which the subterm at the position holds. The sentence *Mary flattened the
+rug again* has a reading for each attachment. At the state it says that the rug had been flat
+before, at the change that it had flattened before, and at the root that Mary had flattened it
+before.
 
-Each eventuality sort has a relation of an eventuality to the earlier ones. Where an earlier
-event gives rise to an earlier state and causes an earlier eventuality, the attachment at the
-root entails the attachment at every position. In the other direction the readings differ by
-what the subterm leaves out: an earlier state need not have arisen from a change. A root may
-entail a template, and then *again* of the root presupposes an earlier realization of that
-template; where every state of the root arises from a change, the attachment at the state of a
-change entails the attachment at the change.
+Each eventuality sort has a relation of an eventuality to the earlier ones. Where an earlier event
+gives rise to an earlier state and causes an earlier eventuality, the attachment at the root entails
+the attachment at every position. The converse fails, since an earlier state need not have arisen
+from a change. A root may entail a template, and then *again* of the root presupposes an earlier
+realization of that template; where every state of the root arises from a change, the attachment at
+the state of a change entails the attachment at the change.
 
 ## Main definitions
 
-* `Template.againAt`: the reading of a template with *again* attached at a position.
+* `ArgumentStructure.EventStructure.Template.againAt`: the reading of a template with *again*
+  attached at a position.
 
 ## Main results
 
-* `Template.againAt_become`, `Template.againAt_causing`, `Template.againAt_caused`: the reading
-  at a position inside a subterm is the template with the reading of the subterm in its place.
-* `Template.againAt_eq`: the reading asserts the subterm of the eventuality at the position and
-  of an earlier one.
-* `Template.inv_realization_comp_comp_subset`: where `become` and causation carry an earlier
-  event to an earlier eventuality, so does the realization relation of each position.
-* `Template.againAt_here_le`: the attachment at the root entails the attachment at each position.
-* `Template.againAt_caused_here_le_causedState`: in the causative of a change of state, the
-  attachment at the change entails the attachment at the state.
-* `Model.EntailsAt.diamond_of_again_ne_undefined`: *again* of a root that entails a template
-  presupposes an earlier realization of the template.
-* `Template.againAt_become_here_le_here`: for a root whose states arise from a change, the
-  attachment at the state of a change entails the attachment at the change.
+* `ArgumentStructure.EventStructure.Template.againAt_become`,
+  `ArgumentStructure.EventStructure.Template.againAt_causing`,
+  `ArgumentStructure.EventStructure.Template.againAt_caused`: the reading at a position inside a
+  subterm is the template with the reading of the subterm in its place.
+* `ArgumentStructure.EventStructure.Template.againAt_eq`: the reading asserts the subterm of the
+  eventuality at the position and of an earlier one.
+* `ArgumentStructure.EventStructure.Template.inv_realization_comp_comp_subset`: where `become` and
+  causation carry an earlier event to an earlier eventuality, so does the realization relation of
+  each position.
+* `ArgumentStructure.EventStructure.Template.againAt_here_le`: the attachment at the root entails
+  the attachment at each position.
+* `ArgumentStructure.EventStructure.Template.againAt_caused_here_le_causedState`: in the causative
+  of a change of state, the attachment at the change entails the attachment at the state.
+* `ArgumentStructure.EventStructure.Model.EntailsAt.diamond_of_again_ne_undefined`: *again* of a
+  root that entails a template presupposes an earlier realization of the template.
+* `ArgumentStructure.EventStructure.Template.againAt_become_here_le_here`: for a root whose states
+  arise from a change, the attachment at the state of a change entails the attachment at the change.
 
 ## Implementation notes
 
-* `againAt` is the proposition that the reading is true. How the presupposition of *again*
-  projects through the existential closure of the eventualities below the root is left open.
+* `againAt` is the proposition that the reading is true. How the presupposition of *again* projects
+  through the existential closure of the eventualities below the root is left open.
 * The relations of an eventuality to the earlier ones are a parameter, one for each sort. That a
   relation `T` of the model carries an earlier event to an earlier eventuality is the inclusion
   `T.inv ○ R .event ○ T ⊆ R τ`, a hypothesis of the theorems that need it.

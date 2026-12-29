@@ -7,29 +7,24 @@ public import Linglib.Logic.Modal.Definability
 /-!
 # Conditional operators
 
-This file defines the conditional operators on propositions, taken as sets of worlds, that
-derive the conditional from a selection of antecedent-worlds: *if p, q* is true when `q` holds
-at every world selected for `p` at the evaluation point. The theories differ in the worlds
-selected, which are the accessible antecedent-worlds for the strict conditional, the closest
-antecedent-worlds for the conditional of the closest worlds, and the best accessible
-antecedent-worlds over a modal base and an ordering source.
+A theory of the conditional selects some of the worlds where the antecedent holds, and *if p, q* is
+true if `q` holds at each world selected for `p`. The *strict* conditional selects the accessible
+antecedent-worlds, and Lewis's counterfactual the closest ones. The restrictor analysis selects the
+best accessible ones, given a modal base and an ordering source.
 
 ## Main definitions
 
 * `selectionImp`: the conditional of a family of selections of antecedent-worlds.
 * `materialImp`, `strictImp`: the material and strict conditionals.
-* `IsWeaklyCentered`, `IsCentered`: weak centering and centering of a family of preorders.
-* `closestImp`: the conditional of the minimal antecedent-worlds.
-* `orderingImp`: the conditional over the best accessible antecedent-worlds under a preorder.
+* `closestImp`: the conditional of the closest antecedent-worlds.
+* `orderingImp`: the conditional over the best accessible antecedent-worlds.
 * `might`: the *might* counterfactual of a *would* conditional.
 
 ## Main results
 
 * `selectionImp_eq_core`: the conditional of a selection is necessity along the relation to the
   selected worlds.
-* `selectionImp_eq_univ_of_subset`: a conditional whose antecedent entails its consequent holds
-  everywhere.
-* `closestImp_subset_materialImp_iff`: the families of preorders that modus ponens defines.
+* `closestImp_subset_materialImp_iff`: the families of preorders for which modus ponens holds.
 
 ## References
 
@@ -61,9 +56,7 @@ variable {I W : Type*} {access : I → Set W} {p p' q q' : Set W} {i : I} {w : W
 
 /-! ### Material conditional -/
 
-/-- The material conditional, true wherever the antecedent fails or the consequent holds.
-Classical semantics keeps this meaning and derives its apparent exceptions pragmatically
-([grusdt-lassiter-franke-2022]). -/
+/-- The **material conditional** is true wherever the antecedent fails or the consequent holds. -/
 def materialImp (p q : Set W) : Set W := {w | w ∈ p → w ∈ q}
 
 @[simp]
@@ -74,22 +67,17 @@ theorem contraposition : materialImp p q ⊆ materialImp qᶜ pᶜ :=
 
 /-! ### Conditionals of a selection
 
-A theory of the conditional selects, for an evaluation point `i` and an antecedent `p`, some of the
-`p`-worlds, and *if p, q* is true at `i` iff `q` holds at each of them: the accessible `p`-worlds
-for the strict conditional, the closest ones for [lewis-1973b] under the Limit Assumption, the
-selected one for [stalnaker-1968], the best worlds of the modal base restricted by the antecedent
-for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
-properties of its domain: consequent monotonicity and agglomeration always hold, Conditional
-Excluded Middle and distribution over a disjunctive consequent when the domain has at most one
-world, and modus ponens when an antecedent-world lies in its own domain. Principles relating
-antecedents, such as antecedent strengthening or reasoning by cases, depend on how the domain varies
-with the antecedent. -/
+The principles about a single antecedent depend on the worlds selected for it. Monotonicity in the
+consequent and agglomeration always hold. Conditional Excluded Middle holds if at most one world is
+selected, and modus ponens if an antecedent-world is among the worlds selected at it. The principles
+that relate antecedents, such as antecedent strengthening, depend on how the selection varies with
+the antecedent. -/
 
 section Selection
 
 variable {D : I → Selection W} {r : Set W}
 
-/-- The conditional of a family of selections, true at `i` when `q` holds at every world that
+/-- The **conditional of a family of selections** is true at `i` if `q` holds at every world that
 the selection at `i` selects from `p`. With one world selected it is the conditional of
 [stalnaker-1968]. -/
 def selectionImp (D : I → Selection W) (p q : Set W) : Set I := {i | (D i).select p ⊆ q}
@@ -108,15 +96,12 @@ theorem selectionImp_mono_right (hq : q ⊆ q') : selectionImp D p q ⊆ selecti
 theorem selectionImp_inter : selectionImp D p (q ∩ r) = selectionImp D p q ∩ selectionImp D p r :=
   Set.ext fun _ ↦ Set.subset_inter_iff
 
-/-- A conditional whose antecedent entails its consequent holds everywhere. -/
 theorem selectionImp_eq_univ_of_subset (h : p ⊆ q) : selectionImp D p q = Set.univ :=
   Set.eq_univ_of_forall fun i ↦ ((D i).select_subset p).trans h
 
 theorem selectionImp_eq_univ (h : ∀ i, (D i).select p ⊆ q) : selectionImp D p q = Set.univ :=
   Set.eq_univ_of_forall h
 
-/-- Antecedent strengthening holds when the domain of the stronger antecedent lies within the
-domain of the weaker. -/
 theorem selectionImp_anti_left (hD : ∀ i, (D i).select p' ⊆ (D i).select p) :
     selectionImp D p q ⊆ selectionImp D p' q :=
   fun i h ↦ (hD i).trans h
@@ -161,9 +146,9 @@ end Selection
 
 /-! ### Strict conditional -/
 
-/-- The strict conditional over an accessibility map, true at `i` when the consequent holds at
-every accessible antecedent-world. The evaluation points may differ from the worlds quantified
-over, as for a historical modal base evaluated at world-time indices ([condoravdi-2002]). -/
+/-- The **strict conditional** over an accessibility map is true at `i` if the consequent holds at
+every accessible antecedent-world. The evaluation points may differ from the worlds quantified over,
+as for a historical modal base evaluated at world-time indices ([condoravdi-2002]). -/
 def strictImp (access : I → Set W) (p q : Set W) : Set I :=
   selectionImp (fun i ↦ .restrict (access i)) p q
 
@@ -203,15 +188,13 @@ theorem strict_implies_material {R : W → Set W} (h_refl : w ∈ R w)
 
 /-! ### Closest worlds
 
-Lewis requires comparative similarity to be a total preorder of the worlds for each center, each
-world closer to itself than any other is. Under the Limit Assumption, that closest antecedent-worlds
-exist whenever antecedent-worlds do, his clause simplifies to the consequent holding at every
-closest antecedent-world (`closestImp`, [lewis-1973b] §1.4). The operators take any family `ord : W
-→ Preorder W` of preorders indexed by the evaluation world, the closest antecedent-worlds being the
-minimal ones; `closestImp` is also meaningful on preorders that are not total. `might` is §1.5's
-*might* counterfactual, the dual of a *would* conditional. -/
+Lewis requires comparative similarity to be a total preorder of the worlds for each center, with
+each world closer to itself than any other is. The *Limit Assumption* says that closest
+antecedent-worlds exist whenever antecedent-worlds do. The operators here take any family of
+preorders indexed by the evaluation world, total or not, and the closest antecedent-worlds are the
+minimal ones. -/
 
-/-- The *might* counterfactual of a *would* conditional `op`, *not (if p, would not q)*
+/-- The ***might* counterfactual** of a *would* conditional `op` is *not (if p, would not q)*
 ([lewis-1973b] §1.5). -/
 def might (op : Set W → Set W → Set W) (p q : Set W) : Set W := (op p qᶜ)ᶜ
 
@@ -225,13 +208,13 @@ section Closest
 
 variable {ord : W → Preorder W} {r : Set W}
 
-/-- A family of preorders is *weakly centered* when every world is at least as close to itself as
-any world is, [lewis-1973b]'s condition that a world belong to each of its nonempty spheres. -/
+/-- A family of preorders is **weakly centered** if every world is at least as close to itself as
+any world is. -/
 class IsWeaklyCentered (ord : W → Preorder W) : Prop where
   le (ord) : ∀ w v : W, (ord w).le w v
 
-/-- A family of preorders is *centered* when every world is strictly closer to itself than any
-other world is, [lewis-1973b]'s condition that the singleton of a world be one of its spheres. -/
+/-- A family of preorders is **centered** if every world is strictly closer to itself than any other
+world is. -/
 class IsCentered (ord : W → Preorder W) : Prop where
   lt (ord) : ∀ w v : W, w ≠ v → (ord w).lt w v
 
@@ -247,8 +230,6 @@ theorem IsCentered.not_le (ord : W → Preorder W) [IsCentered ord] {w v : W} (h
   let := ord w
   (IsCentered.lt ord w v h).not_ge
 
-/-- On a centered family the closest worlds of a proposition true at the centre are the centre
-alone. -/
 theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals p = {w} := by
   refine Set.eq_singleton_iff_unique_mem.2
     ⟨⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩, fun u hu ↦ ?_⟩
@@ -256,9 +237,9 @@ theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals
   exact IsCentered.not_le ord (Ne.symm hne) (hu.2 hw (IsWeaklyCentered.le ord w u))
 
 
-/-- The conditional of the closest antecedent-worlds, true when the consequent holds at every
-closest antecedent-world. It is [lewis-1973b]'s simplification of the variably strict
-conditional under the Limit Assumption (§1.4). -/
+/-- The **conditional of the closest antecedent-worlds** is true if the consequent holds at every
+closest antecedent-world. It is Lewis's variably strict conditional under the Limit Assumption
+([lewis-1973b] §1.4). -/
 def closestImp (ord : W → Preorder W) (p q : Set W) : Set W :=
   selectionImp (fun w ↦ .minimals (ord w)) p q
 
@@ -284,9 +265,8 @@ theorem closestImp_subset_materialImp [IsWeaklyCentered ord] :
     closestImp ord p q ⊆ materialImp p q :=
   selectionImp_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
 
-/-- Modus ponens for the conditional of the closest worlds defines the families in which no world
-is strictly closer to a world than the world itself. On total preorders these are the weakly
-centered families. -/
+/-- Modus ponens holds for the conditional of the closest worlds if and only if no world is strictly
+closer to a world than the world itself. -/
 theorem closestImp_subset_materialImp_iff :
     (∀ p q, closestImp ord p q ⊆ materialImp p q) ↔
       ∀ w v, (ord w).le v w → (ord w).le w v := by
@@ -342,8 +322,8 @@ section Ordering
 
 variable {ord : I → Preorder W}
 
-/-- The conditional over the best accessible antecedent-worlds, the minimal worlds of
-`access i ∩ p` under the preorder `ord i`. -/
+/-- The **conditional over the best accessible antecedent-worlds** is true at `i` if the consequent
+holds at every minimal world of `access i ∩ p` under the preorder `ord i`. -/
 def orderingImp (access : I → Set W) (ord : I → Preorder W) (p q : Set W) : Set I :=
   selectionImp (fun i ↦ (Selection.minimals (ord i)).comp (.restrict (access i))) p q
 

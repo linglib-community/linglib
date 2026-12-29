@@ -17,34 +17,35 @@ public import Mathlib.MeasureTheory.Measure.Count
 /-!
 # Blackwell comparison of experiments
 
-A statistical experiment is a Markov kernel `P : Kernel Θ 𝓧` generating data in `𝓧` from a
-parameter in `Θ`. Experiment `P` is *at least as informative* as `P' : Kernel Θ 𝓧'` when `P'` is a
-*garbling* of `P`: `P' = η ∘ₖ P` for some Markov kernel `η`. The comparison theorem of
-[blackwell-1953] states that `P` is at least as informative as `P'` iff, for every decision
-problem, the Bayes risk under `P` is no greater than under `P'`. This file proves it over
-`ProbabilityTheory.bayesRisk` for finite spaces.
+A statistical *experiment* is a Markov kernel `P : Kernel Θ 𝓧` that generates data in `𝓧` from a
+parameter in `Θ`. An experiment `P'` is a *garbling* of `P` if `P' = η ∘ₖ P` for some Markov kernel
+`η`, so that the data of `P'` can be produced from the data of `P` without knowing the parameter.
+
+Blackwell's theorem states that `P'` is a garbling of `P` if and only if, for every decision
+problem, the Bayes risk under `P` is no greater than under `P'`. It is proved here for finite
+spaces.
 
 ## Main definitions
 
-* `Kernel.IsGarblingOf`: `P'` is a Markov garbling of `P`.
-* `Kernel.BlackwellDominates`: `P` has Bayes risk no greater than `P'` for every decision problem
-  and prior.
+* `ProbabilityTheory.Kernel.IsGarblingOf`: `P'` is a Markov garbling of `P`.
+* `ProbabilityTheory.Kernel.BlackwellDominates`: `P` has Bayes risk no greater than `P'` for every
+  decision problem and prior.
 
-## Main statements
+## Main results
 
-* `blackwellDominates_of_isGarblingOf`: a garbling is dominated (the data-processing direction).
-* `isGarblingOf_of_blackwellDominates`: the converse, for finite nonempty `Θ` and Markov `P`, `P'`
-  (the Blackwell–Sherman–Stein direction).
-* `isGarblingOf_iff_blackwellDominates`: the two directions combined.
+* `ProbabilityTheory.blackwellDominates_of_isGarblingOf`: a garbling is dominated (the
+  data-processing direction).
+* `ProbabilityTheory.isGarblingOf_of_blackwellDominates`: the converse, for finite nonempty `Θ` and
+  Markov `P`, `P'` (the Blackwell–Sherman–Stein direction).
+* `ProbabilityTheory.isGarblingOf_iff_blackwellDominates`: the two directions combined.
 
 ## Implementation notes
 
-`Kernel.BlackwellDominates` quantifies over all decision problems and priors: dominance in a
+`Kernel.BlackwellDominates` quantifies over all decision problems and priors, since dominance in a
 single one does not force garbling. Its action spaces live in the universe of `𝓧'`, which the
-converse uses as the action space. The development uses only mathlib's `Kernel` and `bayesRisk`,
-so it can serve as a `Mathlib.Probability.Decision.Blackwell` candidate. On the utility scale
-(`Core.Probability.Decision.ValueOfInformation`), garbling never raises the value of information,
-and the converse compares the value of observing classifiers.
+converse uses as the action space.
+
+`[UPSTREAM]` candidate for `Mathlib/Probability/Decision/Blackwell.lean`.
 
 ## References
 
@@ -108,10 +109,9 @@ theorem blackwellDominates_of_isGarblingOf {P : Kernel Θ 𝓧} {P' : Kernel Θ 
 
 Over finite spaces, the Markov garblings `{η ∘ₖ P | η Markov}` of `P`, encoded by their
 singleton masses as vectors in `Θ → 𝓧' → ℝ`, form a compact convex polytope `garblingSet P`.
-It is the linear image of the product of standard simplices — the stochastic matrices `η` —
-under `garblingMap P`. If `encode P'` lies outside the polytope, a separating functional gives
-a decision problem on which `P'` is strictly worse than `P`, which proves the converse; no minimax
-theorem is needed. -/
+It is the image under the linear map `garblingMap P` of a product of standard simplices, the
+stochastic matrices `η`. If `encode P'` lies outside the polytope, a separating functional gives a
+decision problem on which `P'` is strictly worse than `P`, which proves the converse. -/
 
 section GarblingPolytope
 

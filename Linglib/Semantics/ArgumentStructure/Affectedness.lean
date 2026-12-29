@@ -9,14 +9,15 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Affectedness
 
-This file defines Beavers's affectedness hierarchy. A predicate affects a theme to one of four
-degrees according to how specific it is about the theme's change along a scale. It may entail that
-the theme reaches a goal the predicate fixes (a quantized change), that the theme reaches some goal
-(a non-quantized change), that the theme is related to a scale without necessarily changing
-(potential for change), or nothing about change at all. Each degree is an existential
-generalization of the one above it, over the goal, over the result and over the scalar relation, so
-the degrees form a chain of weakening truth conditions, and a predicate that has one degree has
-every weaker one. The degree of affectedness of a predicate is the strongest degree it has.
+A predicate *affects* a theme to one of four degrees, according to how specific it is about the
+theme's change along a scale. *Eat the apple* says that the apple reached a final state, *cool the
+soup* that the soup changed by some amount, and *wipe the table* only that it could have changed. A
+predicate may entail that the theme reaches a goal the predicate fixes (a quantized change), that
+the theme reaches some goal (a non-quantized change), that the theme is related to a scale without
+necessarily changing (potential for change), or nothing about change at all. Each degree is an
+existential generalization of the one above it, over the goal, over the result and over the scalar
+relation, so a predicate that has one degree has every weaker one. The degree of affectedness of a
+predicate is the strongest degree it has.
 
 The goal of a quantized change may depend on the theme, as the goal of *eat* is the size of what is
 eaten, but not on the event: `∀ x, ∃ g, ∀ e` against the `∀ x e, ∃ g` of a non-quantized change. The
@@ -25,23 +26,25 @@ the events of each theme all reach one goal.
 
 ## Main definitions
 
-* `AffectednessDegree`: the four degrees, ordered by strength.
-* `QuantizedChange`: the predicate entails that the theme reaches a goal it fixes.
-* `NonQuantizedChange`: the predicate entails that the theme reaches some goal.
-* `PotentialChange`: the predicate relates the theme to a scale.
-* `AffectednessDegree.Holds`: the condition each degree names.
-* `affectedness`: the degree of affectedness of a predicate, the strongest degree it has.
+* `ArgumentStructure.AffectednessDegree`: the four degrees, ordered by strength.
+* `ArgumentStructure.QuantizedChange`: the predicate entails that the theme reaches a goal it fixes.
+* `ArgumentStructure.NonQuantizedChange`: the predicate entails that the theme reaches some goal.
+* `ArgumentStructure.PotentialChange`: the predicate relates the theme to a scale.
+* `ArgumentStructure.AffectednessDegree.Holds`: the condition each degree names.
+* `ArgumentStructure.affectedness`: the strongest degree a predicate has.
 
 ## Main results
 
-* `nonQuantizedChange_iff_exists_iSup`: a non-quantized change is a join of quantized changes.
-* `NonQuantizedChange.exists_quantizedChange_iff`: a non-quantized change is quantized exactly when
-  the events of each theme all reach one goal.
-* `AffectednessDegree.holds_antitone`: each degree entails every weaker one.
-* `le_affectedness_iff`: a predicate has the degrees at most as strong as its degree of
-  affectedness.
-* `affectedness_antitone`: a predicate that entails another is at least as affecting.
-* `exists_affectedness_eq`: every degree is the degree of some predicate.
+* `ArgumentStructure.nonQuantizedChange_iff_exists_iSup`: a non-quantized change is a join of
+  quantized changes.
+* `ArgumentStructure.NonQuantizedChange.exists_quantizedChange_iff`: a non-quantized change is
+  quantized exactly when the events of each theme all reach one goal.
+* `ArgumentStructure.AffectednessDegree.holds_antitone`: each degree entails every weaker one.
+* `ArgumentStructure.le_affectedness_iff`: a predicate has the degrees at most as strong as its
+  degree of affectedness.
+* `ArgumentStructure.affectedness_antitone`: a predicate that entails another is at least as
+  affecting.
+* `ArgumentStructure.exists_affectedness_eq`: every degree is the degree of some predicate.
 
 ## Implementation notes
 
@@ -53,15 +56,15 @@ the events of each theme all reach one goal.
   Beavers's existential over θ-relations is trivial unless it ranges over the predicate's own roles,
   so the scalar relation `θ` is a parameter, and any predicate has potential for change under
   `θ := fun _ _ _ ↦ True`. For the same reason the unspecified degree holds of every predicate.
-* The goal of a quantized change is a function `g : α → G` of the theme, since the paper defines the
+* The goal of a quantized change is a function `g : α → G` of the theme, since Beavers defines the
   degrees for a given theme. A predicate such as *break*, with one goal for all themes, has a
   constant function.
-* The paper binds the event existentially and states the degrees of a sentence; here they are
-  stated of a relation between themes and events.
+* Beavers binds the event existentially and states the degrees of a sentence. Here they are stated
+  of a relation between themes and events.
 
 ## References
 
-* [J. Beavers, *On Affectedness* (2011)][beavers-2011]
+* [beavers-2011]
 -/
 
 @[expose] public section

@@ -6,46 +6,47 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 /-!
 # Theta roles as classes of entailment profiles
 
-A traditional thematic-role label names a class of arguments, and [dowty-1991] says which: each
-label stands for a combination of proto-role entailments, an Experiencer being sentient without
-volition or causation and an Instrument a moving cause without volition or sentience. A label is
-therefore the set of entailment profiles it applies to, and the labels of a profile are derived
-from the entailments a verb imposes and never stored.
+A traditional thematic-role label names a class of arguments. On Dowty's account each label stands
+for a combination of proto-role entailments. An Experiencer is sentient without volition or
+causation, and an Instrument is a moving cause without volition or sentience. A label is therefore
+the set of entailment profiles it applies to, and the labels of a profile are derived from the
+entailments a verb imposes and never stored.
 
-The classes are not the disjoint roles of the tradition but broader and narrower ones. The four
-labels defined by Proto-Agent entailments exclude one another, whereas a Patient is a Theme that
-is causally affected, so that every Patient is a Theme, and an argument that acts volitionally and
-changes state is both an Agent and a Theme. Every class is convex in the order of profiles by
-inclusion. Source, Goal and Recipient are not defined by proto-role entailments and apply to no
-profile.
+The classes are not the disjoint roles of the tradition. The four labels defined by Proto-Agent
+entailments exclude one another, whereas a Patient is a Theme that is causally affected, so that
+every Patient is a Theme, and an argument that acts volitionally and changes state is both an Agent
+and a Theme. Every class is convex in the order of profiles by inclusion. Source, Goal and Recipient
+are not defined by proto-role entailments and apply to no profile.
 
 ## Main definitions
 
-* `ThetaRole`: the traditional labels.
-* `ThetaRole.canonicalProfile`: the entailments an argument bearing a label most typically has.
-* `ThetaRole.profiles`: the class of profiles a label applies to.
-* `EntailmentProfile.roles`: the labels that apply to a profile.
+* `ArgumentStructure.ThetaRole`: the traditional labels.
+* `ArgumentStructure.ThetaRole.canonicalProfile`: the entailments an argument bearing a label most
+  typically has.
+* `ArgumentStructure.ThetaRole.profiles`: the class of profiles a label applies to.
+* `ArgumentStructure.EntailmentProfile.roles`: the labels that apply to a profile.
 
 ## Main results
 
-* `ThetaRole.profiles_patient_subset_theme`: every Patient is a Theme.
-* `ThetaRole.pairwiseDisjoint_profiles`: Agent, Experiencer, Instrument and Stimulus exclude one
-  another.
-* `ThetaRole.ordConnected_profiles`: every class is convex.
-* `ThetaRole.canonicalProfile_mem_profiles`: a label applies to its typical profile.
+* `ArgumentStructure.ThetaRole.profiles_patient_subset_theme`: every Patient is a Theme.
+* `ArgumentStructure.ThetaRole.pairwiseDisjoint_profiles`: Agent, Experiencer, Instrument and
+  Stimulus exclude one another.
+* `ArgumentStructure.ThetaRole.ordConnected_profiles`: every class is convex.
+* `ArgumentStructure.ThetaRole.canonicalProfile_mem_profiles`: a label applies to its typical
+  profile.
 
 ## Implementation notes
 
-A label is a set of profiles and not the value of a function from profiles to labels, because such
-a function makes the classes disjoint and has to order its tests, which the source does not.
-A class that requires some entailments and excludes others is the interval `Set.Icc s tᶜ` of
-profiles between the required `s` and the complement of the excluded `t`.
+A label is a set of profiles and not the value of a function from profiles to labels, because such a
+function makes the classes disjoint and has to order its tests, which the source does not. A class
+that requires some entailments and excludes others is the interval `Set.Icc s tᶜ` of profiles
+between the required `s` and the complement of the excluded `t`.
 
 Of Dowty's four senses of Agent the class is that of volition alone; the typical profile is the
 fullest sense. Dowty gives Theme no criterion and treats it as a cluster concept, so its class is
 the profiles with at least one of the entailments he lists for it, and movement, a Proto-Agent
-entailment that Agents and Instruments share, is not one of them. Independent existence, which
-Dowty parenthesizes, decides no label.
+entailment that Agents and Instruments share, is not one of them. Independent existence, which Dowty
+parenthesizes, decides no label.
 
 ## References
 

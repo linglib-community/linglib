@@ -1,7 +1,9 @@
 module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
-public import Linglib.Logic.ComparativeProbability.WorldOrdering
+public import Linglib.Logic.ComparativeProbability.Kratzer
+public import Linglib.Logic.ComparativeProbability.Lewis
+public import Linglib.Logic.ComparativeProbability.MatchingLift
 public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.UniformOn
@@ -52,6 +54,7 @@ open scoped Preorder
 namespace Lassiter2015
 
 open ComparativeProbability ComparativePossibility MeasureTheory ProbabilityTheory
+open Yalcin2010 (MustToProbably)
 open scoped Function
 
 variable {W : Type*}

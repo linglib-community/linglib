@@ -6,24 +6,32 @@ public import Linglib.Semantics.Reference.Character
 /-!
 # Definite denotations
 
-A pronoun, a definite description, a demonstrative and a bound variable denote, at a context and
-a world, at most one individual. This is the partial denotation of Heim and Kratzer: an
-expression whose presupposition fails denotes nothing, a feature of a pronoun is a partial
-identity function that narrows where it denotes, and the kinds of definite differ only in how the
-individual is chosen, as Büring argues. Predicating a scope of a definite gives
-[a trivalent proposition](##Definite.toTrivalent), undefined where the definite denotes nothing.
-A [variable restricted to a domain](##Definite.var) denotes the assignment's value at its index
-where that value lies in the domain, and the [anaphoric definite](##Definite.anaphoric) is the
-variable whose domain is a restrictor at the context and the world. A character is the definite that denotes everywhere, and it
-is directly referential exactly when [that definite is rigid at every
-context](##Character.isDirectlyReferential_iff).
+A pronoun, a definite description, a demonstrative and a bound variable denote, at a context and a
+world, at most one individual. An expression whose presupposition fails denotes nothing, as *the
+king of France* does in the actual world. The kinds of definite differ only in how the individual is
+chosen.
+
+Predicating a scope of a definite gives a trivalent proposition, which is undefined where the
+definite denotes nothing.
+
+## Main definitions
+
+* `Definite`: a partial individual at each context and world.
+* `Definite.toTrivalent`: the trivalent proposition that a scope holds of a definite.
+* `Definite.var`: a variable restricted to a domain.
+* `Definite.anaphoric`: the anaphoric definite, a variable restricted to the restrictor.
+* `Character.toDefinite`: a character as a definite that denotes everywhere.
+
+## Main results
+
+* `Character.isDirectlyReferential_iff`: a character is directly referential if and only if its
+  definite is rigid at every context.
 
 ## Implementation notes
 
-A two-dimensional account, on which a presupposition is stored beside a value that is defined
-either way, is finer than this one and maps onto it; it belongs to the studies that argue for
-it. The dynamic case, where a definite introduces a family of referents, is left to the first
-dynamic consumer that needs it.
+The partial denotation is that of Heim and Kratzer, and the view that definites differ only in how
+the individual is chosen is Büring's. A two-dimensional account, which stores a presupposition
+beside a value that is defined either way, is finer than this one and maps onto it.
 
 ## References
 

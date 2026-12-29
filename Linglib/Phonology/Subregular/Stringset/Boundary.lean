@@ -12,20 +12,30 @@ public import Mathlib.Data.List.OfFn
 /-!
 # Boundary augmentation
 
-This file defines the [boundary augmentation](##boundary) of a word, which pads it with `k - 1`
-boundary markers on each side so that its `k`-factors see the edges of the word, as the strictly
-local, locally testable and tier-based classes require. It also defines the
-[width-`k` window](##window) of a word at an integer position `i`, which lists its entries on
-`[i, i + k)`, and proves that [the `k`-factors of the padded word are exactly its windows starting
-in `[1 - k, w.length)`](##infix_boundary_and_length_eq_iff). The [list of these windows](##windows),
-from left to right, therefore [has the `k`-factors as its members](##mem_windows_iff).
+The *boundary augmentation* of a word pads it with `k - 1` boundary markers on each side, so that
+its `k`-factors see the edges of the word. For `k = 2` the word *ab* becomes `⋊ab⋉`, whose factors
+of length two are `⋊a`, `ab` and `b⋉`. A constraint against a final `b` forbids the last of them.
+
+The *window* of width `k` of a word at an integer position `i` lists its entries on `[i, i + k)`.
+The `k`-factors of the padded word are the windows that start in `[1 - k, w.length)`.
+
+## Main definitions
+
+* `Subregular.boundary`: the padded word.
+* `Subregular.window`, `Subregular.windows`: a window of a word, and the list of its windows from
+  left to right.
+
+## Main results
+
+* `Subregular.infix_boundary_and_length_eq_iff`: the `k`-factors of the padded word are its windows.
+* `Subregular.mem_windows_iff`: the members of the list of windows are the `k`-factors.
 
 ## Implementation notes
 
-One fresh symbol, `none` in `Option α`, marks both edges in place of the usual `⋊` and `⋉`, since
-a marker occurs only at fixed positions and the two edges are never confused. Integer positions
-are a lawful `GetElem? (List α) ℤ α` instance that is `none` at every negative index, so
-arithmetic across the left edge is ordinary `ℤ` arithmetic.
+One fresh symbol, `none` in `Option α`, marks both edges in place of the usual `⋊` and `⋉`, since a
+marker occurs only at fixed positions and the two edges are never confused. Integer positions are a
+lawful `GetElem? (List α) ℤ α` instance that is `none` at every negative index, so arithmetic across
+the left edge is ordinary `ℤ` arithmetic.
 
 ## References
 

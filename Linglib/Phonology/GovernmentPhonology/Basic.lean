@@ -10,39 +10,49 @@ public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.Order.WithBot
 
 /-!
-# Government Phonology: nuclei and government
+# Nuclei and government
 
-In Government Phonology the syllabic position of a segment is defined by lateral relations
-among positions, government and licensing, and not by the constituent it belongs to. In Strict
-CV, where every syllable is a consonantal position followed by a vocalic one, the nuclei of a
-domain form a sequence and contract these relations leftwards. This file gives the nuclei and
-the relation of government between them. A nucleus governs the nucleus before it when that
-nucleus is unexpressed, is not enclosed in a domain of infrasegmental government, and has a
-melody no more complex than the governor is strong. Government is taken to be local, so that
-each governor has one target, and a governed nucleus
-[governs nothing](##GovernmentPhonology.Governs.not_governs), so the governing pairs of a domain
-are disjoint pairs of neighbours. How strong each nucleus is varies with the language and is the
-theory's parameter, its lateral actorship.
+In *Government Phonology* the syllabic position of a segment is defined by lateral relations among
+positions, *government* and *licensing*, and not by the constituent it belongs to. In Strict CV
+every syllable is a consonantal position followed by a vocalic one, and the nuclei of a domain
+contract these relations leftwards.
+
+A nucleus *governs* the nucleus before it if that nucleus is unexpressed, is not enclosed in a
+domain of infrasegmental government, and has a melody no more complex than the governor is strong. A
+governed nucleus governs nothing, so the governing pairs of a domain are disjoint pairs of
+neighbours. How strong each nucleus is varies with the language, and is the theory's parameter, its
+*lateral actorship*.
+
+## Main definitions
+
+* `GovernmentPhonology.Nucleus`: a nucleus with its melody and whether it is expressed.
+* `GovernmentPhonology.Actorship`: the lateral actorship of a language.
+* `GovernmentPhonology.Governs`: the relation of government between the nuclei of a domain.
+* `GovernmentPhonology.IsLicensor`: a nucleus that licenses.
+
+## Main results
+
+* `GovernmentPhonology.Governs.not_governs`: a governed nucleus governs nothing.
 
 ## Implementation notes
 
-A domain is the list of its nuclei, each with its melody and whether it is phonetically
-expressed, so that domains concatenate as lists. Government is local, between a nucleus and the
-one before it, as [scheer-cyran-2018] state the theory after [brun-trigaud-scheer-2010].
-[scheer-2004] lets government apply over a domain of infrasegmental government instead, and the
-two agree on which nuclei are unexpressed when the enclosed nucleus is as strong as the nucleus
-that supports its domain. Melody is ordered by complexity, and the strength of a nucleus is the
-most complex melody it can govern. This generalises the complexity condition, which
-[cavirani-2022] adopts as the case where a nucleus is as strong as its own melody is complex.
-What may support a domain of infrasegmental government is open in [scheer-cyran-2018] and is a
-field of the parameter. That a governed nucleus has no strength is [scheer-2004]'s position for
-every nucleus and [cavirani-2022]'s for empty ones.
+A domain is the list of its nuclei, so that domains concatenate as lists. Government is local,
+between a nucleus and the one before it, as Scheer and Cyran state the theory after Brun-Trigaud and
+Scheer. Scheer's earlier version lets government apply over a domain of infrasegmental government,
+and the two agree on which nuclei are unexpressed if the enclosed nucleus is as strong as the
+nucleus that supports its domain.
+
+Melody is ordered by complexity, and the strength of a nucleus is the most complex melody it can
+govern. This generalizes the complexity condition, which Cavirani adopts as the case where a nucleus
+is as strong as its own melody is complex. What may support a domain of infrasegmental government is
+left open by Scheer and Cyran and is a field of the parameter. That a governed nucleus has no
+strength is Scheer's position for every nucleus and Cavirani's for empty ones.
 
 ## TODO
 
-Whether two consonants may contract infrasegmental government is a flag on the nucleus between
-them and is not derived from their elements. Licensing ability is a yes or no, though a final
-empty nucleus may act and yet be too weak a licensor for vowel length.
+Whether two consonants may contract infrasegmental government is a flag on the nucleus between them
+and is not derived from their elements. Licensing ability is a yes or no, though a final empty
+nucleus may act and yet be too weak a licensor for vowel length.
 
 ## References
 

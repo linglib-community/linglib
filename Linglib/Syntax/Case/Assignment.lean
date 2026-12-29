@@ -15,51 +15,37 @@ import Mathlib.Data.List.FinRange
 /-!
 # Case assignment
 
-This file defines the assignment of case to the nominals of a domain. The state of a derivation
-is a function `s : ι → FeatureSlot κ` giving each nominal the slot of its case: unvalued until a
-value is assigned, valued once one is, and absent for a nominal that bears no case. A nominal is
-*caseless* when its slot has no value.
+The state of a derivation gives each nominal the slot of its case, which is unvalued until a value
+is assigned, and absent for a nominal that bears no case. A nominal is *caseless* if its slot has no
+value.
 
-A case rule `r : CaseRule κ` says what an unvalued nominal takes, as a function of the number of
-caseless nominals of its domain above it and the number below it. A pass `r.pass lt D s` applies
-the rule to every unvalued nominal of the domain `D` at once, where `lt y x` says that `y` stands
-above `x`.
+A *case rule* says what an unvalued nominal takes, as a function of the number of caseless nominals
+of its domain above it and the number below it. *Dependent case* is an example. In an accusative
+language a nominal with a caseless nominal above it takes accusative, and in an ergative language
+one with a caseless nominal below it takes ergative. A *pass* applies a rule to every unvalued
+nominal of a domain at once.
 
-A pass never changes a slot that is valued or absent, so it is inflationary. It is not monotone:
-valuing one nominal removes it from the caseless nominals another is counted against. A rule
-followed by a rule that offers the same thing everywhere is one rule, the first where it offers a
-value and the second elsewhere, which is how a disjunctive hierarchy of case realization ends in an
-elsewhere case. A rule of dependent case assigned downward gives the same state in one pass over a
-domain as when a lower part of the domain is passed over first, and dually for a rule assigned
-upward and an upper part. On a list ordered by `lt` the two numbers a nominal is counted against are
-counts over the list before it and after it.
+A pass never changes a slot that is valued or absent. Valuing one nominal removes it from the
+caseless nominals that another is counted against, so a pass is not monotone.
 
 ## Main definitions
 
-* `Case.Mechanism`: what valued a case, ordered as the disjunctive hierarchy of [marantz-1991].
-* `FeatureSlot.caseless`, `FeatureSlot.unvaluedIn`: the caseless and the unvalued nominals of a
-  domain.
+* `Case.Mechanism`: what valued a case, ordered as Marantz's disjunctive hierarchy.
 * `CaseRule`: a case rule.
 * `CaseRule.pass`: a pass of a rule over a domain.
-* `CaseRule.passUnvalued`: a pass in which a nominal bearing no case is not counted.
-* `CaseRule.inOrder`: the rule valuing by rank, as default case marking does in
-  [zaenen-maling-thrainsson-1985].
-* `CaseRule.downward`, `CaseRule.upward`: the rules of dependent case assigned downward and
-  upward.
-* `CaseRule.caseFrame`: the cases a rule gives a chain of `n` unvalued nominals.
+* `CaseRule.inOrder`: the rule that values by rank, as default case marking does for Zaenen, Maling
+  and Thráinsson.
+* `CaseRule.downward`, `CaseRule.upward`: the rules of dependent case assigned downward and upward.
+* `CaseRule.caseFrame`: the cases that a rule gives a chain of `n` unvalued nominals.
 
 ## Main results
 
-* `CaseRule.le_pass`: a pass is inflationary.
-* `CaseRule.not_monotone_pass`: a pass is not monotone.
+* `CaseRule.le_pass`, `CaseRule.not_monotone_pass`: a pass is inflationary and not monotone.
 * `CaseRule.pass_const_pass`: a rule and then a constant rule are one rule.
-* `CaseRule.pass_swap`: reversing the relation is exchanging the two numbers a rule reads, so
-  the downward and the upward rule are dual.
+* `CaseRule.pass_swap`: the downward and the upward rule are dual.
 * `CaseRule.downward_pass_downward_pass`, `CaseRule.upward_pass_upward_pass`: a downward rule
-  absorbs an earlier pass over a part of the domain closed under standing below, and an upward
-  rule one over a part closed under standing above.
-* `CaseRule.pass_getElem`: a pass on a list ordered by `lt` counts before and after a nominal.
-* `CaseRule.pass_fin`: the same for positions `Fin n`, as counts over the list of their slots.
+  absorbs an earlier pass over a lower part of the domain, and an upward rule one over an upper
+  part.
 * `CaseRule.map_value?_pass`: the values of a pass on a chain of unvalued nominals are the rule's
   case frame.
 
@@ -72,12 +58,11 @@ The nominals are a type `ι`, whatever identifies them in a study: positions `Fi
 tokens of a tree. What stands above what is a relation the study supplies: c-command in a tree, the
 hierarchy of functions in a lexical account. It is not an `LT` instance because a grammar may vary
 it domain by domain. A domain is a `Finset`, so restricting a pass to what a rule sees is
-restricting the domain. The values are of any type, since a language's cases are its own
-categories.
+restricting the domain. The values are of any type, since a language's cases are its own categories.
 
-A rule reads two numbers and not the caseless nominals themselves, so it cannot tell its
-competitors apart. A rule that asks only whether there is a competitor and a rule that values by
-rank are both of this form.
+A rule reads two numbers and not the caseless nominals themselves, so it cannot tell its competitors
+apart. A rule that asks only whether there is a competitor and a rule that values by rank are both
+of this form.
 
 ## References
 

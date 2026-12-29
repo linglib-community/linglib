@@ -11,33 +11,21 @@ public import Mathlib.Order.GaloisConnection.Basic
 /-!
 # Maps of a relation's arguments
 
-A verb denotes a relation `R : A → X → Ψ`. Here `X` is the type of its arguments, `Ψ` is the type
-of propositions, and `A` holds anything else the relation takes. There are three ways to change
-the arguments of such a relation.
+A verb denotes a relation `R : A → X → Ψ`. Here `X` is the type of its arguments, `Ψ` is the type of
+propositions, and `A` holds anything else the relation takes. The arguments of such a relation can
+be changed by substitution, by existential quantification, or by both at once.
 
-For `σ : Y → X`, we define `comapArgs σ R a y = R a (σ y)`. This substitutes `σ y` for the
-arguments.
+For `σ : Y → X`, `comapArgs σ R a y = R a (σ y)`. This substitutes `σ y` for the arguments.
 
-For `σ : X → Y` and `Ψ` a complete lattice, we define `mapArgs σ R a y` as the supremum of `R a x`
-over all `x` with `σ x = y`. When propositions are sets of worlds, `mapArgs σ R a y` holds exactly
-when `R a x` holds for some such `x`. The arguments that `σ` forgets are existentially quantified.
+For `σ : X → Y` and `Ψ` a complete lattice, `mapArgs σ R a y` is the supremum of `R a x` over all
+`x` with `σ x = y`. When propositions are sets of worlds, `mapArgs σ R a y` holds if and only if
+`R a x` holds for some such `x`. The arguments that `σ` forgets are existentially quantified.
 Passive does this to the subject of a verb.
 
-We show that `mapArgs σ` and `comapArgs σ` form a Galois connection. It follows that
-`mapArgs σ R = ⊥` exactly when `R = ⊥`. If `σ` is surjective, then `mapArgs σ (comapArgs σ R) = R`.
-When `Ψ` is a frame, quantifying along `σ` commutes with the meet with a relation substituted
-along `σ`, as the image of a set commutes with intersecting a preimage.
-
-When the arguments are tuples `I → E`, we define `mapIndex f R` for a partial map of indices
-`f : I → Option J`. The relation `mapIndex f R a y` is the supremum of `R a x` over the tuples `x`
-such that `x i = y j` whenever `f i = some j`. An index with `f i = none` is existentially
-quantified. Two indices with the same image must have the same value.
-
-We show that `mapIndex` along a total map is `comapArgs`, and that `mapIndex` along the partial
-inverse of an injection is `mapArgs`. Applying `mapIndex` twice entails applying it once along the
-composite, and the two are equal when no two indices share an image that the second map sends to
-`none`. The value of `mapIndex f R a` at `y` does not depend on `y j` when no index has image `j`.
-If `R a x = R' a y` whenever `x i = y j` for all `f i = some j`, then `mapIndex f R = R'`.
+If the arguments are tuples `I → E`, a partial map of indices `f : I → Option J` gives a relation
+`mapIndex f R`, whose value `mapIndex f R a y` is the supremum of `R a x` over the tuples `x` such
+that `x i = y j` whenever `f i = some j`. An index with `f i = none` is existentially quantified.
+Two indices with the same image must have the same value, as in *Mary washed herself*.
 
 ## Main results
 
@@ -48,11 +36,11 @@ If `R a x = R' a y` whenever `x i = y j` for all `f i = some j`, then `mapIndex 
 
 ## Implementation notes
 
-* `mapArgs` and `comapArgs` are analogous to `Finsupp.mapDomain` and `Finsupp.comapDomain`, with
-  a supremum in place of a sum.
-* `mapIndex` requires the value at `j` to equal the value at every `i` with `f i = some j`. This
-  is the reading of a reflexive. A reciprocal, where one position holds a group whose members
-  are the participants, is not an instance.
+* `mapArgs` and `comapArgs` are analogous to `Finsupp.mapDomain` and `Finsupp.comapDomain`, with a
+  supremum in place of a sum.
+* `mapIndex` requires the value at `j` to equal the value at every `i` with `f i = some j`. This is
+  the reading of a reflexive. A reciprocal, where one position holds a group whose members are the
+  participants, is not an instance.
 
 ## References
 

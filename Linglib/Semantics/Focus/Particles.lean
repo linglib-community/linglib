@@ -12,37 +12,41 @@ public import Linglib.Logic.Trivalent.Proposition
 /-!
 # The focus particles *only*, *even* and *too*
 
-This file defines the exclusive *only*, the additives such as *too*, and the scalar presupposition
-of *even*. Following Coppock and Beaver, *only* relates its prejacent to alternatives ranked by
-strength: it presupposes that some true alternative is at least as strong as the prejacent and
-asserts that no true alternative is stronger. The alternatives are indexed, each with a
-proposition as its content, so that one operator is *only* over propositions, with contents `id`,
-and von Fintel's *only x is P* over individuals on the identity scale; the two
-[agree](##Focus.only_eq_eq_only_subset_range) unless two individuals share a predication. With
-the alternatives ordered by strength, *at least* says that the prejacent lies in the lower closure
-of the alternatives true at a world and *at most* that it bounds them above, so that where each
-world has a strongest true alternative the two compare it with the prejacent. An
-additive asserts its prejacent and presupposes what *only* asserts to be false, and the
-presupposition of *even*, after Karttunen and Peters, is that the prejacent is less likely than
-every alternative. On a partial order of alternatives, *only* says that the prejacent is [the
-strongest true alternative](##Focus.only_ge_eq_true_iff), and on the entailment scale that is
-[what exhaustification says](##Focus.only_subset_eq_true_iff_isLeast), so *only* over an
-antecedent that resolves the focus of its prejacent [asserts the exhaustification against that
-antecedent](##Focus.SquiggleSet.posExt_only). On a scale refining entailment *only* is
-[Strawson downward entailing](##Focus.strawsonAntitone_only) in its prejacent, and over individuals
-[in its predicate](##Focus.strawsonAntitone_only_eq).
+A focus particle relates its *prejacent*, the sentence without the particle, to a set of
+alternatives ranked by strength.
+
+* *Only* presupposes that some true alternative is at least as strong as the prejacent and asserts
+  that no true alternative is stronger. *Only Ann left* asserts that no one but Ann left.
+* An *additive* such as *too* asserts the prejacent and presupposes what *only* asserts to be false.
+* *Even* presupposes that the prejacent is less likely than every alternative.
+
+## Main definitions
+
+* `Focus.atLeast`, `Focus.atMost`: the presupposition and the assertion of *only*.
+* `Focus.only`: *only* over a scale of alternatives.
+* `Focus.additive`: an additive particle.
+* `Focus.evenPresup`: the scalar presupposition of *even*.
+
+## Main results
+
+* `Focus.only_ge_eq_true_iff`: *only* is true where the prejacent is the strongest true alternative.
+* `Focus.posExt_only_subset`: on the entailment scale *only* is true where the exhaustification is.
+* `Focus.additivePresup_eq_compl_atMost`: an additive presupposes what *only* asserts to be false.
+* `Focus.strawsonAntitone_only`: *only* is Strawson downward entailing in its prejacent.
 
 ## Implementation notes
 
-The scale is a relation `S` on the alternatives, with `S j i` read as `j` being at least as
-strong as `i`; over propositions the entailment scale is `(· ⊆ ·)`. Von Fintel's *only x*
-presupposes that `x` is `P`; Horn's presupposition that something is `P` gives the same Strawson
-facts, as von Fintel notes. Coppock and Beaver's existential presupposition is used rather
-than Beaver and Clark's, which also requires the lower-ranked alternatives to be false.
-Francescotti weakens the universal force of the presupposition of *even* to a majority
-threshold, in `Studies/Francescotti1995.lean`. The presupposition of an additive is existential
-and pointwise; Kripke, and Beaver and Clark after him, argue that *too* needs a salient antecedent
-in the discourse, which is not modelled here.
+The scale is a relation `S` on the alternatives, with `S j i` read as `j` being at least as strong
+as `i`; over propositions the entailment scale is `(· ⊆ ·)`. The alternatives are indexed, each with
+a proposition as its content, so one operator is both *only* over propositions, with contents `id`,
+and von Fintel's *only x is P* over individuals on the identity scale.
+
+Von Fintel's *only x* presupposes that `x` is `P`; Horn's presupposition that something is `P` gives
+the same Strawson facts, as von Fintel notes. Coppock and Beaver's existential presupposition is
+used rather than Beaver and Clark's, which also requires the lower-ranked alternatives to be false.
+Francescotti weakens the universal force of the presupposition of *even* to a majority threshold.
+The presupposition of an additive is existential and pointwise; Kripke, and Beaver and Clark, argue
+that *too* needs a salient antecedent in the discourse, which is not modelled here.
 
 ## References
 
@@ -72,19 +76,17 @@ section Only
 variable {ι W : Type*} (S : ι → ι → Prop) (C : Set ι) (P : ι → Set W) (i : ι)
 
 /-- `atLeast S C P i` holds where some true alternative in `C` is at least as strong as the
-prejacent `i` on the scale `S`, an alternative `j` being true where its content `P j` is
-([coppock-beaver-2014]'s MIN). -/
+prejacent `i` on the scale `S`. An alternative `j` is true where its content `P j` is. This is MIN
+in [coppock-beaver-2014]. -/
 def atLeast : Set W := {w | ∃ j ∈ C, w ∈ P j ∧ S j i}
 
-/-- `atMost S C P i` holds where every true alternative in `C` is at most as strong as the
-prejacent `i` on the scale `S` ([coppock-beaver-2014]'s MAX). -/
+/-- `atMost S C P i` holds where every true alternative in `C` is at most as strong as the prejacent
+`i` on the scale `S`. This is MAX in [coppock-beaver-2014]. -/
 def atMost : Set W := {w | ∀ j ∈ C, w ∈ P j → S i j}
 
 open Classical in
-/-- *Only* over the alternatives `C` ranked by `S`, with contents `P`, presupposes
-`atLeast S C P i` and asserts `atMost S C P i` ([coppock-beaver-2014]'s (73)). Over propositions,
-`P` is `id`; over individuals, with the identity scale, it is von Fintel's *only x is P*, which
-presupposes that `x` is `P` and asserts that nothing else is ([von-fintel-1999]'s (15)). -/
+/-- ***Only*** over the alternatives `C` ranked by `S`, with contents `P`, presupposes
+`atLeast S C P i` and asserts `atMost S C P i` ([coppock-beaver-2014]'s (73)). -/
 noncomputable def only : W → Trivalent :=
   Trivalent.condEvent (· ∈ atLeast S C P i) (· ∈ atMost S C P i)
 
@@ -109,15 +111,12 @@ theorem dom_only : Trivalent.dom (only S C P i) = atLeast S C P i := by
   simp [only]
 
 open Classical Bilattice in
-/-- *Only* has at most the information of what it asserts. -/
 theorem only_kLE : only S C P i w ≤ₖ Trivalent.ofProp (w ∈ atMost S C P i) :=
   Trivalent.condEvent_kLE
 
 theorem notMem_atMost (hj : j ∈ C) (hw : w ∈ P j) (h : ¬ S i j) : w ∉ atMost S C P i :=
   fun hm ↦ h (hm j hj hw)
 
-/-- On a scale on which a weaker proposition never outranks a stronger one, strengthening the
-prejacent strengthens the assertion. -/
 theorem antitone_atMost {S : Set W → Set W → Prop} {C : Set (Set W)}
     (hS : ∀ ⦃p q r⦄, p ⊆ q → S q r → S p r) : Antitone (atMost S C id) :=
   fun _ _ hpq _ hw r hr hwr ↦ hS hpq (hw r hr hwr)
@@ -148,15 +147,11 @@ theorem antitone_atLeast_ge : Antitone (atLeast (· ≥ ·) C P) :=
 theorem monotone_atMost_ge : Monotone (atMost (· ≥ ·) C P) :=
   fun _ _ hab _ h j hj hw ↦ (h j hj hw).trans hab
 
-/-- Where each world has a strongest true alternative `μ w`, *at least `a`* holds where `μ` is at
-least `a`. -/
 theorem atLeast_ge_of_isGreatest (h : ∀ w, IsGreatest {j ∈ C | w ∈ P j} (μ w)) (a : ι) :
     atLeast (· ≥ ·) C P a = μ ⁻¹' Ici a :=
   Set.ext fun w ↦ ⟨fun ⟨_, hj, hw, haj⟩ ↦ le_trans haj ((h w).2 ⟨hj, hw⟩),
     fun ha ↦ ⟨μ w, (h w).1.1, (h w).1.2, ha⟩⟩
 
-/-- Where each world has a strongest true alternative `μ w`, *at most `a`* holds where `μ` is at
-most `a`. -/
 theorem atMost_ge_of_isGreatest (h : ∀ w, IsGreatest {j ∈ C | w ∈ P j} (μ w)) (a : ι) :
     atMost (· ≥ ·) C P a = μ ⁻¹' Iic a :=
   Set.ext fun w ↦ ⟨fun hw ↦ hw _ (h w).1.1 (h w).1.2,
@@ -176,8 +171,6 @@ theorem atMost_ge_univ (a : ι) : atMost (· ≥ ·) univ P a = (⋃ i ∈ (Iic 
 theorem subset_atLeast_ge (hi : i ∈ C) : P i ⊆ atLeast (· ≥ ·) C P i :=
   fun _ hw ↦ ⟨i, hi, hw, le_rfl⟩
 
-/-- *At least* leaves every alternative unchanged just in case stronger alternatives entail weaker
-ones. -/
 theorem atLeast_ge_univ_eq_self_iff : atLeast (· ≥ ·) univ P = P ↔ Antitone P :=
   ⟨fun h ↦ by rw [← h]; exact antitone_atLeast_ge, fun h ↦ funext fun a ↦
     (subset_atLeast_ge (mem_univ a)).antisymm' fun _ ⟨_, _, hw, hj⟩ ↦ h hj hw⟩
@@ -192,8 +185,6 @@ theorem only_ge_eq_true_iff : only (· ≥ ·) C P i w = .true ↔ IsGreatest {j
   simp only [only_eq_true_iff, mem_atLeast, mem_atMost, IsGreatest, upperBounds]
   grind
 
-/-- Where each world has a strongest true alternative `μ w`, *only `a`* is true where `μ` is
-`a`. -/
 theorem only_ge_eq_true_iff_of_isGreatest (h : ∀ w, IsGreatest {j ∈ C | w ∈ P j} (μ w)) {a : ι} :
     only (· ≥ ·) C P a w = .true ↔ μ w = a :=
   only_ge_eq_true_iff.trans ⟨fun ha ↦ (h w).unique ha, fun e ↦ e ▸ h w⟩
@@ -221,13 +212,10 @@ theorem only_subset_eq (hp : p ∈ C) :
         Trivalent.condEvent (· ∈ p) (· ∈ excludes C p) := by
   funext w; simp only [only, atLeast_subset_eq hp, atMost_subset]
 
-/-- On the entailment scale *only* is true exactly where the exhaustification
-`Exhaustification.exh` is. -/
+/-- On the entailment scale *only* is true exactly where the exhaustification is. -/
 theorem posExt_only_subset (hp : p ∈ C) : Trivalent.posExt (only (· ⊆ ·) C id p) = exh C p := by
   ext w; simp [only_subset_eq hp, exh]
 
-/-- On the entailment scale *only* is true exactly where the prejacent is the least true
-alternative, which is what `Exhaustification.mem_exh_iff_isLeast_of_mem` says of `exh`. -/
 theorem only_subset_eq_true_iff_isLeast (hp : p ∈ C) {w : W} :
     only (· ⊆ ·) C id p w = .true ↔ IsLeast {q ∈ C | w ∈ q} p := by
   rw [← mem_exh_iff_isLeast_of_mem hp, ← posExt_only_subset hp, Trivalent.mem_posExt]
@@ -243,9 +231,6 @@ theorem SquiggleSet.posExt_only {o : Set W} {fv Γ : Set (Set W)} (h : SquiggleS
     Trivalent.posExt (only (· ⊆ ·) Γ id o) = exh Γ o :=
   posExt_only_subset h.mem
 
-/-- *Only* over an antecedent that resolves the focus of its prejacent is true exactly where
-the prejacent is the least of the true members of its focus semantic value that the antecedent
-keeps. -/
 theorem SquiggleSet.only_eq_true_iff {o : Set W} {fv Γ : Set (Set W)} (h : SquiggleSet o fv Γ)
     {w : W} : only (· ⊆ ·) Γ id o w = .true ↔ IsLeast ({q ∈ fv | w ∈ q} ∩ Γ) o := by
   rw [only_subset_eq_true_iff_isLeast h.mem]
@@ -257,8 +242,6 @@ end Entailment
 
 /-! #### The identity scale -/
 
-/-- When the prejacent entails no other alternative, the identity-scale assertion, that every true
-alternative is the prejacent, is the entailment-scale one. -/
 theorem atMost_eq_eq_atMost_subset {C : Set (Set W)} {p : Set W} (h : ∀ q ∈ C, p ⊆ q → q = p) :
     atMost (· = ·) C id p = atMost (· ⊆ ·) C id p :=
   Set.ext fun _ ↦ (forall₂_congr fun _ _ ↦ imp_congr_right fun _ ↦ eq_comm).trans
@@ -316,14 +299,14 @@ section Additive
 
 variable {ι W : Type*} (S : ι → ι → Prop) (C : Set ι) (P : ι → Set W) (i : ι)
 
-/-- `additivePresup S C P i` holds where some true alternative in `C` is one that the prejacent
-does not reach on the scale `S`, on the identity scale an alternative other than the prejacent
-([rullmann-2003]'s (15)) and on the entailment scale one that the prejacent does not entail
-([beaver-clark-2008]). -/
+/-- The **additive presupposition** holds where some true alternative in `C` is one that the
+prejacent does not reach on the scale `S`. On the identity scale this is an alternative other than
+the prejacent ([rullmann-2003]'s (15)), and on the entailment scale one that the prejacent does not
+entail ([beaver-clark-2008]). -/
 def additivePresup : Set W := {w | ∃ j ∈ C, w ∈ P j ∧ ¬ S i j}
 
-/-- An additive particle, *too* or *also*, over alternatives with trivalent contents `φ` asserts
-its prejacent `φ i` and further presupposes `additivePresup S C` of their truth conditions. -/
+/-- An **additive particle**, *too* or *also*, over alternatives with trivalent contents `φ` asserts
+its prejacent `φ i` and presupposes `additivePresup S C` of their truth conditions. -/
 def additive (φ : ι → W → Trivalent) (k : ι)
     [DecidablePred (· ∈ additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) k)] : W → Trivalent :=
   Trivalent.restrict (· ∈ additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) k) (φ k)
@@ -358,7 +341,6 @@ variable {φ : ι → W → Trivalent}
       w ∈ additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) i ∧ φ i w = .false := by
   simp [additive]
 
-/-- The additive is defined where its presupposition holds and its prejacent is defined. -/
 theorem dom_additive :
     Trivalent.dom (additive S C φ i) =
       additivePresup S C (fun j ↦ Trivalent.posExt (φ j)) i ∩ Trivalent.dom (φ i) := by
@@ -367,8 +349,6 @@ theorem dom_additive :
 end
 
 open Classical in
-/-- Where the prejacent and the presupposition of *only* hold, *only* is true exactly where the
-additive over the same two-valued contents is not. -/
 theorem only_eq_true_iff_additive_ne_true (hw : w ∈ P i) (hl : w ∈ atLeast S C P i) :
     only S C P i w = .true ↔ additive S C (fun j w ↦ Trivalent.ofProp (w ∈ P j)) i w ≠ .true := by
   have hP : (fun j ↦ Trivalent.posExt fun w ↦ Trivalent.ofProp (w ∈ P j)) = P := by
@@ -383,7 +363,6 @@ theorem additivePresup_insert_self (h : S i i) :
     additivePresup S (insert i C) P i = additivePresup S C P i := by
   ext; simp [h]
 
-/-- A scale relating more alternatives gives a stronger presupposition. -/
 theorem additivePresup_anti {S' : ι → ι → Prop} (h : ∀ i j, S i j → S' i j) :
     additivePresup S' C P i ⊆ additivePresup S C P i :=
   fun _ ⟨j, hj, hw, hn⟩ ↦ ⟨j, hj, hw, fun hs ↦ hn (h _ _ hs)⟩
@@ -392,7 +371,6 @@ section Propositions
 
 variable {C : Set (Set W)} {p q : Set W}
 
-/-- The entailment-scale presupposition is the stronger. -/
 theorem additivePresup_subset_subset_eq :
     additivePresup (· ⊆ ·) C id p ⊆ additivePresup (· = ·) C id p :=
   additivePresup_anti fun _ _ h ↦ h.le
@@ -403,8 +381,6 @@ theorem additivePresup_subset_eq_empty (h : ∀ q ∈ C, p ⊆ q) :
     additivePresup (· ⊆ ·) C id p = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ ⟨q, hq, _, hn⟩ ↦ hn (h q hq)
 
-/-- A true alternative other than the prejacent satisfies the identity-scale presupposition, even
-one that the prejacent entails. -/
 theorem mem_additivePresup_eq (hq : q ∈ C) (hw : w ∈ q) (hne : q ≠ p) :
     w ∈ additivePresup (· = ·) C id p :=
   ⟨q, hq, hw, fun h ↦ hne h.symm⟩
@@ -424,8 +400,8 @@ section Even
 
 variable {W α : Type*} [PartialOrder α] {μ : Set W → α} {p q : Set W} {alts : Set (Set W)}
 
-/-- The scalar presupposition of *even* ([karttunen-peters-1979]) under a likelihood `μ` holds
-when the prejacent `p` is less likely than every focus alternative. -/
+/-- The **scalar presupposition of *even*** under a likelihood `μ` holds if the prejacent `p` is
+less likely than every focus alternative ([karttunen-peters-1979]). -/
 def evenPresup (μ : Set W → α) (p : Set W) (alts : Set (Set W)) : Prop :=
   ∀ q ∈ alts, μ p < μ q
 
@@ -443,14 +419,10 @@ theorem evenPresup_iff_ne (hμ : Monotone μ) (h : ∀ q ∈ alts, p ⊆ q) :
 
 variable {D : Type*} {S : D → Set W} {F a : D} {A : Set D}
 
-/-- For a sentence frame `S` with focus `F` and alternatives `A`, the presupposition of *even*
-fails when the frame at some alternative entails the frame at the focus. -/
 theorem not_evenPresup_image (hμ : Monotone μ) (ha : a ∈ A) (h : S a ⊆ S F) :
     ¬ evenPresup μ (S F) (S '' A) :=
   not_evenPresup_of_subset hμ (Set.mem_image_of_mem S ha) h
 
-/-- When the frame at the focus entails the frame at every alternative, the presupposition of
-*even* asks only that no alternative be exactly as likely. -/
 theorem evenPresup_image_iff_ne (hμ : Monotone μ) (h : ∀ a ∈ A, S F ⊆ S a) :
     evenPresup μ (S F) (S '' A) ↔ ∀ a ∈ A, μ (S F) ≠ μ (S a) :=
   (evenPresup_iff_ne hμ (Set.forall_mem_image.2 h)).trans Set.forall_mem_image
@@ -510,7 +482,7 @@ theorem not_antitone_posExt_only_subset :
     (only_eq_undefined_iff.2 fun ⟨_, _, hw, hsub⟩ ↦ by simpa using hsub hw)
 
 /-- On a scale ranked by reverse entailment, *only* is not Strawson downward entailing in its
-prejacent, as the footnote claims ([coppock-beaver-2014], fn. 22). -/
+prejacent ([coppock-beaver-2014], fn. 22). -/
 theorem not_strawsonAntitone_only_superset :
     ¬ StrawsonAntitone (only (· ⊇ ·) ({{Bool.true}, .univ} : Set (Set Bool)) id) := fun h ↦ by
   have := strawsonAntitone_iff_strawsonEntails.1 h (p := {Bool.true}) (q := .univ)

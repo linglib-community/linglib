@@ -9,23 +9,24 @@ public import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Paradigm contiguity
 
-A paradigm over a chain of cells is contiguous (`IsContiguous`) when no form recurs across a
-distinct intervening form. Caha's Universal Case Contiguity says that case paradigms are
-contiguous along a sequence of cases, the first part of Bobaljik's Comparative-Superlative
-Generalization that the roots of the positive, the comparative and the superlative are, and
-Pantcheva says it of path roles. Of the five syncretism patterns of three cells, named as Bobaljik
-names the degree patterns, contiguity excludes exactly ABA.
+A paradigm over a chain of cells is *contiguous* if no form recurs across a distinct intervening
+form. Over three cells there are five syncretism patterns, which Bobaljik names for the degrees of
+adjectives. *Good – better – best* is ABB. The pattern ABA, in which the outer cells share a form
+that the middle one lacks, is the only one that is not contiguous.
+
+Caha's Universal Case Contiguity says that case paradigms are contiguous along a sequence of cases,
+and Bobaljik's Comparative-Superlative Generalization says it of the roots of the three degrees.
 
 ## Main definitions
 
-* `Paradigm.aaa`, `Paradigm.abb`, `Paradigm.abc`, `Paradigm.aba`, `Paradigm.aab`: the
-  three-cell patterns.
+* `Paradigm.aaa`, `Paradigm.abb`, `Paradigm.abc`, `Paradigm.aba`, `Paradigm.aab`: the three-cell
+  patterns.
 
 ## Main results
 
 * `isContiguous_iff_ker_ne_ker_aba`: over three cells contiguity excludes exactly ABA.
-* `ker_eq_ker_aba_iff`, `ker_eq_ker_aab_iff`, `ker_eq_ker_abc_iff`, `ker_eq_ker_iff_fin_three`:
-  the three-cell patterns by equalities of their cells.
+* `ker_eq_ker_iff_fin_three`: two three-cell paradigms have the same pattern if and only if the same
+  pairs of cells agree.
 
 ## References
 
@@ -42,12 +43,8 @@ variable {F : Type*}
 
 /-! ### The three-cell patterns
 
-The five syncretism patterns of a three-cell chain, as form-class indices,
-named as [bobaljik-2012] names the degree patterns over positive <
-comparative < superlative. A concrete paradigm has a pattern when its
-syncretism, the kernel `Setoid.ker`, is the pattern's. ABA is the pattern contiguity excludes; AAB
-is contiguous, and its exclusion for degree is a vocabulary-level matter
-(`Morphology/Exponence/SpanRule.lean`). -/
+The five syncretism patterns of a three-cell chain are given as form-class indices. A concrete
+paradigm has a pattern if its kernel is that of the pattern. -/
 
 namespace Paradigm
 
@@ -69,7 +66,6 @@ def aab : Paradigm 3 ℕ := ![0, 0, 1]
 
 end Paradigm
 
-/-- Over three cells contiguity is the one condition on the outer pair. -/
 theorem isContiguous_fin_three_iff (p : Paradigm 3 F) :
     IsContiguous p ↔ (p 0 = p 2 → p 0 = p 1) := by
   refine ⟨fun h ↦ h (i := 0) (j := 1) (k := 2) (by decide) (by decide),
@@ -82,8 +78,8 @@ theorem isContiguous_fin_three_iff (p : Paradigm 3 F) :
     | exact absurd hij (by decide)
     | exact absurd hjk (by decide)
 
-/-- A three-cell paradigm has the ABA pattern iff its outer cells agree and
-its middle cell differs. -/
+/-- A three-cell paradigm has the ABA pattern if and only if its outer cells agree and its middle
+cell differs. -/
 theorem ker_eq_ker_aba_iff (p : Paradigm 3 F) :
     Setoid.ker p = Setoid.ker Paradigm.aba ↔ p 0 = p 2 ∧ p 0 ≠ p 1 := by
   simp only [Setoid.ext_iff, Setoid.ker_def]
@@ -100,8 +96,8 @@ theorem ker_eq_ker_aba_iff (p : Paradigm 3 F) :
     | exact iff_of_false h12 (by decide)
     | exact iff_of_false h12.symm (by decide)
 
-/-- A three-cell paradigm has the AAB pattern iff its lower cells agree and its highest cell
-differs. -/
+/-- A three-cell paradigm has the AAB pattern if and only if its lower cells agree and its highest
+cell differs. -/
 theorem ker_eq_ker_aab_iff (p : Paradigm 3 F) :
     Setoid.ker p = Setoid.ker Paradigm.aab ↔ p 0 = p 1 ∧ p 1 ≠ p 2 := by
   simp only [Setoid.ext_iff, Setoid.ker_def]
@@ -118,7 +114,7 @@ theorem ker_eq_ker_aab_iff (p : Paradigm 3 F) :
     | exact iff_of_false h02 (by decide)
     | exact iff_of_false h02.symm (by decide)
 
-/-- A three-cell paradigm has the ABC pattern iff its cells differ pairwise. -/
+/-- A three-cell paradigm has the ABC pattern if and only if its cells differ pairwise. -/
 theorem ker_eq_ker_abc_iff (p : Paradigm 3 F) :
     Setoid.ker p = Setoid.ker Paradigm.abc ↔ p 0 ≠ p 1 ∧ p 1 ≠ p 2 ∧ p 0 ≠ p 2 := by
   simp only [Setoid.ext_iff, Setoid.ker_def]
@@ -135,7 +131,7 @@ theorem ker_eq_ker_abc_iff (p : Paradigm 3 F) :
     | exact iff_of_false h02 (by decide)
     | exact iff_of_false h02.symm (by decide)
 
-/-- Two three-cell paradigms have the same pattern iff the same pairs of cells agree. -/
+/-- Two three-cell paradigms have the same pattern if and only if the same pairs of cells agree. -/
 theorem ker_eq_ker_iff_fin_three {G : Type*} (p : Paradigm 3 F) (q : Paradigm 3 G) :
     Setoid.ker p = Setoid.ker q ↔
       (p 0 = p 1 ↔ q 0 = q 1) ∧ (p 1 = p 2 ↔ q 1 = q 2) ∧ (p 0 = p 2 ↔ q 0 = q 2) := by

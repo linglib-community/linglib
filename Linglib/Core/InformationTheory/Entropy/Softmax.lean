@@ -12,21 +12,13 @@ public import Linglib.Core.Probability.Kernel.Softmax
 /-!
 # Entropy and the softmax kernel
 
-Let `ρ` be a finite measure on a finite type and `score` an extended-real score. A row of the
-Gibbs kernel gives each point `s` a mass proportional to `ρ {s} * exp (score s)`. For a probability
-measure `q` absolutely continuous with respect to that row, the divergence of `q` from the row is
-`∫ llr q ρ ∂q - ∫ score ∂q + log ∑ s, ρ {s} * exp (score s)`. If `ρ` is a probability measure, the
-first term is the divergence of `q` from `ρ`. If `ρ` is the counting measure, the row is a row of
-the softmax kernel and the first term is the entropy of `q` with its sign reversed.
+Among the distributions on a finite type with a given expected score, the softmax of the score has
+the greatest entropy. The proof is an identity. For a score `g`, its softmax `σ` and a probability
+measure `q`, the divergence of `q` from `σ` plus the entropy of `q` is
+`log ∑ b, exp (g b) - ∫ g ∂q`.
 
-Let `g : α → β → ℝ` be a score on finite types, `σ` the softmax kernel of `g`, and `ν` a
-distribution of the inputs. For a Markov kernel `q`, write `H(q)` for the conditional entropy of
-the output given the input under `ν ⊗ₘ q`. Averaging the identity of each row gives
-`∑ a, ν a * KL(q a ‖ σ a) + H(q) = ∑ a, ν a * log ∑ b, exp (g a b) - ∫ g ∂(ν ⊗ₘ q)`.
-So `∫ g ∂(ν ⊗ₘ q) + H(q)` falls short of its value at `σ` by the average divergence of the rows of
-`q` from those of `σ`. It follows that `σ` has the greatest conditional entropy among the kernels
-under which the expected score is at least its value under `σ`, and that a kernel with that entropy
-agrees with `σ` at every input of positive mass.
+The same identity holds for a Gibbs kernel over any reference measure, and, averaged over a
+distribution of the inputs, for the conditional entropy of a Markov kernel.
 
 ## Main results
 

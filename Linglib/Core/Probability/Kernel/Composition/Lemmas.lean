@@ -10,23 +10,30 @@ public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 
 /-!
-# Marginals of a joint pushed through a parallel composition
+# Lemmas on the composition of kernels
 
-A composition-product whose first factor is a pushforward along `f` is the pushforward of the
-composition-product with the kernel pulled back along `f`.
+A joint measure on `α × β` can be pushed through a kernel on its second coordinate, which keeps the
+first marginal and composes the second with the kernel. A joint `μ ⊗ₘ κ` can be conditioned on an
+event, which reweights `μ` by the mass that each row of `κ` gives the event.
 
-Pushing a product measure through `η ∥ₖ η'` pushes each factor through its kernel. Pushing a joint
-measure on `α × β` through `Kernel.id ∥ₖ η` keeps the first marginal and composes the second with
-`η`. The joint is disintegrated as `ρ.fst ⊗ₘ ρ.condKernel`. Conditioning a joint `μ ⊗ₘ κ` on an
-event and keeping the first coordinate reweights `μ` by the mass each row of `κ` gives the event's
-section, and normalizes; conditioning it on the first coordinate conditions `μ` and keeps `κ`. On
-finite types, a composition, a composition-product and a joint pushed through `Kernel.id ∥ₖ η` are
-computed at atoms, the composition with two terms when the input measure is carried by two points;
-an atom is charged by a composition exactly when some charged atom of the input emits it, so the
-support relation of a kernel, relating a point to the atoms its row charges, takes composition of
-kernels to composition of relations and the identity kernel to equality; and each row of a kernel
-charged by the input measure is absolutely continuous with respect to the output marginal. The
-powers of a Markov kernel, in mathlib's monoid of kernels under composition, are Markov kernels.
+On finite types compositions are computed at atoms. The *support relation* of a kernel relates a
+point to the atoms of positive mass in its row, and the support relation of a composition is the
+composition of the support relations.
+
+## Main definitions
+
+* `ProbabilityTheory.Kernel.supportRel`: the support relation of a kernel.
+
+## Main results
+
+* `MeasureTheory.Measure.fst_parallelComp_id_comp`,
+  `MeasureTheory.Measure.snd_parallelComp_id_comp`: the marginals of a joint pushed through a
+  kernel.
+* `MeasureTheory.Measure.fst_cond_compProd`: the first marginal of a conditioned joint.
+* `ProbabilityTheory.Kernel.supportRel_comp`: the support relation of a composition.
+
+## Implementation notes
+
 `[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Composition/Lemmas.lean`.
 -/
 

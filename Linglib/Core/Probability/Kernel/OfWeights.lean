@@ -14,13 +14,13 @@ public import Mathlib.Probability.UniformOn
 /-!
 # Kernels from weight functions
 
-This file defines `ProbabilityTheory.Kernel.ofWeights`, the kernel that normalizes a nonnegative
-weight function on a finite target: its measure at `a` is the weighted sum of Dirac measures
-`∑ b, w a b • dirac b` conditioned on the whole space, so a point has mass
-`w a b / ∑ b', w a b'`. Weights of zero or infinite total give the zero measure, so the kernel is
-always finite, and its measure at `a` is a probability measure exactly when some weight there is
-nonzero and all are finite. Comparing the masses of two points compares their weights, and
-rescaling the weights by a positive finite constant leaves the measure unchanged.
+The *weight kernel* of a nonnegative function `w` on a finite target normalizes the weights at each
+point of the source, so that `b` has mass `w a b / ∑ b', w a b'` at `a`. Weights of zero or infinite
+total give the zero measure.
+
+## Main definitions
+
+* `ProbabilityTheory.Kernel.ofWeights`: the kernel of a weight function.
 -/
 
 @[expose] public section

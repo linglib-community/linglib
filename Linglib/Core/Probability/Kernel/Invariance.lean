@@ -14,74 +14,39 @@ public import Mathlib.Probability.Kernel.Irreducible
 /-!
 # Invariant measures of kernels
 
-This file adds to mathlib's `Kernel.Invariant` the facts about invariant measures that a Markov
-chain on a finite state space needs. An invariant measure is carried along a map that intertwines
-two kernels, and it is invariant for every power of its kernel. One step of a Markov kernel leaves
-the mass of a set unchanged exactly when the flow out of the set balances the flow into it.
+A Markov chain on a finite state space is a Markov kernel `κ`, and an *invariant* measure is one
+that a step of the chain leaves unchanged. A state `b` is *accessible* from `a` if steps of positive
+probability lead from `a` to `b`.
 
-A state `b` is accessible from a state `a` when steps of positive probability lead from `a` to
-`b`: accessibility is the reflexive and transitive closure of the relation `κ a {b} ≠ 0`. On a
-countable state space with measurable singletons it holds exactly when the chain started at `a` is
-at `b` with positive probability after some number of steps, and an invariant measure that
-charges a state charges every state accessible from it.
-
-On a finite such space every Markov kernel has an invariant probability measure. It has exactly one
-when some state is accessible from every state, and conversely. That measure charges every state
-exactly when the kernel is irreducible with respect to the counting measure, which is to say that
-every state is accessible from every state.
-
-When every row of a Markov kernel on a finite type dominates a function `m`, one step shrinks
-the total difference in mass of two probability measures by the factor `1 - ∑ b, m b`. If `m` has
-positive total for some power of the kernel, the kernel has one invariant probability measure and
-the chain converges to it from any start, at a geometric rate. That is the case when some state
-can follow itself and is reached from every state.
-
-## Main statements
-
-* `ProbabilityTheory.Kernel.Invariant.map`: if `η (f a) = (κ a).map f` for all `a`, an invariant
-  measure of `κ` maps along `f` to an invariant measure of `η`.
-* `ProbabilityTheory.Kernel.comp_apply_eq_iff_setLIntegral_compl`: `(κ ∘ₘ μ) s = μ s` exactly
-  when `∫⁻ a in s, κ a sᶜ ∂μ = ∫⁻ a in sᶜ, κ a s ∂μ`.
-* `ProbabilityTheory.Kernel.pow_apply_map`: if `η (f a) = (κ a).map f` for all `a`, the powers of
-  `η` and `κ` are related in the same way.
-* `ProbabilityTheory.Kernel.accessible_iff_exists_pow`: on a countable type, `b` is accessible from
-  `a` exactly when `(κ ^ n) a {b} ≠ 0` for some `n`.
-* `ProbabilityTheory.Kernel.isIrreducible_count_iff`: irreducibility with respect to the counting
-  measure is accessibility of every state from every state.
-* `ProbabilityTheory.Kernel.Invariant.measure_singleton_ne_zero_of_accessible`: an invariant
-  measure that charges a state charges every state accessible from it.
-* `ProbabilityTheory.Kernel.exists_isProbabilityMeasure_invariant`: on a finite type, a Markov
-  kernel has an invariant probability measure.
-* `ProbabilityTheory.Kernel.Invariant.eq_of_forall_accessible`,
-  `ProbabilityTheory.Kernel.exists_forall_accessible`: a Markov kernel on a finite type has at
-  most one invariant probability measure exactly when some state is accessible from every state.
-* `ProbabilityTheory.Kernel.isIrreducible_count_of_measure_singleton_ne_zero`: a Markov kernel on
-  a finite type whose invariant probability measures all charge every point is irreducible.
-* `ProbabilityTheory.Kernel.Invariant.eq_of_tendsto_pow_real_singleton`: when the chain converges
-  from every state to the masses of one measure, that measure is the only invariant probability
-  measure.
-* `ProbabilityTheory.Kernel.sum_abs_comp_real_singleton_sub_le`,
-  `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le`: the contraction of
-  one step under a lower bound on the rows, and the geometric bound it gives after `n` steps.
-* `ProbabilityTheory.Kernel.Invariant.sum_abs_pow_comp_real_singleton_sub_le_of_pow`: the
-  geometric bound when the lower bound holds for the `k`th power of the kernel.
-* `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_forall_accessible`: the
-  chain of a kernel with a state that can follow itself and is accessible from every state
-  converges to its invariant probability measure.
+Every Markov kernel on a finite type has an invariant probability measure. It has exactly one if and
+only if some state is accessible from every state. If that state can also follow itself, the chain
+converges to the invariant measure from every start.
 
 ## Main definitions
 
-* `ProbabilityTheory.Kernel.Accessible κ`: the reflexive and transitive closure of the relation
-  `κ a {b} ≠ 0`.
+* `ProbabilityTheory.Kernel.Accessible`: accessibility of one state from another.
+
+## Main results
+
+* `ProbabilityTheory.Kernel.Invariant.map`: an invariant measure is carried along a map that
+  intertwines two kernels.
+* `ProbabilityTheory.Kernel.exists_isProbabilityMeasure_invariant`: existence of an invariant
+  probability measure.
+* `ProbabilityTheory.Kernel.Invariant.eq_of_forall_accessible`,
+  `ProbabilityTheory.Kernel.exists_forall_accessible`: uniqueness and its converse.
+* `ProbabilityTheory.Kernel.isIrreducible_count_iff`: irreducibility is accessibility of every state
+  from every state.
+* `ProbabilityTheory.Kernel.Invariant.tendsto_pow_comp_real_singleton_of_forall_accessible`:
+  convergence to the invariant measure.
 
 ## Implementation notes
 
-The existence proof is linear algebra rather than compactness: the transition matrix `P` fixes the
-constant vector, so `P - 1` is singular and has a nonzero left null vector, whose absolute value
-is a nonnegative fixed vector. Uniqueness uses the same step: the absolute value of the difference
-of two invariant laws is invariant, so the positive and the negative part of the difference are
-invariant measures of equal mass with disjoint supports, and both would charge a state accessible
-from every state. Neither needs the Perron–Frobenius theorem.
+The existence proof is linear algebra. The transition matrix `P` fixes the constant vector, so
+`P - 1` is singular and has a nonzero left null vector, whose absolute value is a nonnegative fixed
+vector. Uniqueness uses the same step on the difference of two invariant laws, whose positive and
+negative parts would both charge a state accessible from every state. Neither needs the
+Perron–Frobenius theorem.
+
 `[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Invariance.lean`.
 -/
 

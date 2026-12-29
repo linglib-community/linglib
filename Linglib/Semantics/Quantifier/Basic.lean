@@ -7,37 +7,29 @@ public import Mathlib.Order.CompleteLattice.Basic
 /-!
 # The determiners *every*, *some*, *no* and *the*
 
-This file defines the denotations of the determiners *every*, *some*, *no* and *the*. For a
-restrictor `A` and a scope `B`, both sets of individuals:
+The determiners *every*, *some*, *no* and *the* relate a restrictor `A` and a scope `B`, both sets
+of individuals.
 
-* `every A B` means that `A ⊆ B`;
-* `Det.some A B` means that `A ∩ B` is nonempty;
-* `no A B` means that `A ⊆ Bᶜ`, that is, that `A` and `B` are disjoint;
+* `every A B` means that `A ⊆ B`.
+* `Det.some A B` means that `A ∩ B` is nonempty.
+* `no A B` means that `A` and `B` are disjoint.
 * `the A B` means that `A` has exactly one member and that member is in `B`.
 
-`Quantifier.ofPart p` is the quantifier of a partial individual `p`, the individual of its value
-and `⊥` where it has none, and `the A = ofPart (iota A)`.
+## Main definitions
 
-We prove how the four are related by negation, how each depends on the restrictor and on the
-scope, and that each is conservative.
-
-The counting determiners, such as *most* and *few*, are in `Quantifier/Counting.lean`. The square
-of opposition of `every`, `no`, `some` and *not every* is in `Quantifier/Square.lean`.
+* `Quantifier.Det.every`, `Quantifier.Det.some`, `Quantifier.Det.no`, `Quantifier.Det.the`: the four
+  determiner denotations.
+* `Quantifier.ofPart`: the quantifier of a partial individual.
 
 ## Main results
 
-* `Quantifier.Det.exists_eq_every_iff`: a quantifier is `every A` for some `A` if and only if it
-  commutes with arbitrary intersections of scopes.
-* `Quantifier.Det.exists_eq_some_iff`: a quantifier is `Det.some A` for some `A` if and only if it
-  commutes with arbitrary unions of scopes.
-* `Quantifier.Det.exists_eq_no_iff`: a quantifier is `no A` for some `A` if and only if it holds of
-  a union of scopes exactly when it holds of each of them.
-* `Quantifier.Det.isLeast_every`, `Quantifier.Det.isGreatest_some`: among the nontrivial monotone
-  quantifiers that live on `A`, `every A` is the least and `Det.some A` the greatest.
-* `Quantifier.Det.isLeast_no`, `Quantifier.Det.isGreatest_compl_every`: among the nontrivial
-  antitone quantifiers that live on `A`, `no A` is the least and `(every A)ᶜ` the greatest.
-* `Quantifier.Det.disjoint_every_no_iff`: `every A` and `no A` are disjoint if and only if `A` is
-  nonempty.
+* `Quantifier.Det.exists_eq_every_iff`, `Quantifier.Det.exists_eq_some_iff`,
+  `Quantifier.Det.exists_eq_no_iff`: *every*, *some* and *no* characterized by how they treat
+  arbitrary intersections and unions of scopes.
+* `Quantifier.Det.isLeast_every`, `Quantifier.Det.isGreatest_some`: the least and the greatest
+  nontrivial monotone quantifier that lives on a restrictor.
+* `Quantifier.Det.isLeast_no`, `Quantifier.Det.isGreatest_compl_every`: the least and the greatest
+  nontrivial antitone quantifier that lives on a restrictor.
 
 ## References
 
@@ -54,8 +46,8 @@ namespace Quantifier
 
 variable {α : Type*}
 
-/-- The quantifier of a partial individual holds of the sets its value belongs to, and of no set
-where it has no value. -/
+/-- The quantifier of a partial individual holds of the sets its value belongs to. It holds of no
+set if the individual has no value. -/
 def ofPart (p : Part α) : Quantifier α := fun B ↦ ∃ x ∈ p, x ∈ B
 
 @[simp] theorem ofPart_some (a : α) : ofPart (Part.some a) = individual a :=
@@ -86,14 +78,13 @@ variable {A A' B : Set α}
 
 /-! ### Definitions -/
 
-/-- `every A B` means that `A ⊆ B`: every member of the restrictor is in the scope. -/
+/-- `every A B` means that `A ⊆ B`. -/
 def every : Det α := fun A B ↦ A ⊆ B
 
-/-- `Det.some A B` means that `A ∩ B` is nonempty: some member of the restrictor is in the
-scope. -/
+/-- `Det.some A B` means that `A ∩ B` is nonempty. -/
 protected def some : Det α := fun A B ↦ (A ∩ B).Nonempty
 
-/-- `no A B` means that `A ⊆ Bᶜ`: no member of the restrictor is in the scope. -/
+/-- `no A B` means that `A` and `B` are disjoint. -/
 def no : Det α := fun A B ↦ A ⊆ Bᶜ
 
 /-- `the A B` means that `A` has exactly one member and that member is in `B`. This is the
@@ -303,7 +294,6 @@ theorem monotone_every (A : Set α) : Monotone (every A) := scopeMonotone_every 
 theorem every_inf (A P Q : Set α) : every A (P ⊓ Q) = (every A P ⊓ every A Q) :=
   propext Set.subset_inter_iff
 
-/-- The scope of a universal over a restrictor with two members does not preserve joins. -/
 theorem not_forall_every_sup {A : Set α} {a b : α} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) :
     ¬∀ P Q : Set α, every A (P ⊔ Q) = (every A P ⊔ every A Q) := fun h ↦ by
   have hu : every A ({a} ⊔ {a}ᶜ) := by rw [sup_compl_eq_top]; exact Set.subset_univ A

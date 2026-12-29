@@ -8,36 +8,30 @@ public import Mathlib.Order.Minimal
 /-!
 # Positions of a rose tree
 
-`RoseTree.vertices` lists the positions of a tree in preorder, which is lexicographic order,
-and `RoseTree.positionedLeaves` lists the leaf addresses in the order of the frontier, which is
-precedence. The positions of a rose tree `t` form `RoseTree.Positions t`, a subtype of
-`GornAddress`. Since
-`validPaths t` is prefix-closed, the positions inherit the order structure of `GornAddress`: the
-root
-is the least position, the parent of a position and the meet of two positions are again positions,
-and strict dominance is well founded, so `Positions t` is a rooted tree in the sense of
-`Mathlib/Order/SuccPred/Tree.lean`. Covering in `Positions t` is covering in `GornAddress`
-(`Positions.covBy_iff`), so the daughters of a position are its valid daughters, and the subtree
-at a position (`Positions.subtree`) has the subtrees at its covers as daughters
-(`Positions.mem_children_subtree`) and the subtrees at the positions below it as subtrees
-(`Positions.isSubtree_subtree`). A tree has finitely many positions, and the maximal ones are the
-leaves (`Positions.isMax_iff`).
+The *positions* of a rose tree are the addresses of its nodes, each a list of the daughters chosen
+on the way from the root. Under the prefix order they form a rooted tree, in which the root is the
+least position, the daughters of a position cover it, and the maximal positions are the leaves.
 
-The positions whose subtree satisfies a predicate form `RoseTree.positionsWhere P t`, decidable
-when the predicate is, which picks out the positions of a label, of a branching node, or of any
-other condition on a node and what it dominates. Replacing the subtree at a position leaves the
-positions outside it where they were, for a predicate that does not look below the root
-(`mem_positionsWhere_replaceAt`). The topmost and bottommost of the positions are their `Minimal`
-and `Maximal` members, the root being least, and both are decidable: the positions above one are
-its prefixes, and those below it in the tree are among `vertices`.
+The positions whose subtree satisfies a predicate pick out, for example, the nodes with a label or
+the branching nodes.
 
-## Main declarations
+## Main definitions
 
-* `RoseTree.positionedSubtrees`: the subtrees with their addresses in preorder.
-* `RoseTree.vertices`: the addresses in preorder.
+* `RoseTree.vertices`, `RoseTree.positionedSubtrees`: the addresses in preorder, alone and with
+  their subtrees.
+* `RoseTree.positionedLeaves`: the leaves with their addresses, in the order of the frontier.
 * `RoseTree.Positions`: the positions of a tree, a rooted tree under the prefix order.
 * `RoseTree.Positions.subtree`: the subtree at a position.
 * `RoseTree.positionsWhere`: the positions whose subtree satisfies a predicate.
+
+## Main results
+
+* `RoseTree.Positions.covBy_iff`: covering is covering of addresses.
+* `RoseTree.Positions.mem_children_subtree`, `RoseTree.Positions.isSubtree_subtree`: the daughters
+  and the subtrees of the subtree at a position.
+* `RoseTree.Positions.isMax_iff`: the maximal positions are the leaves.
+* `RoseTree.mem_positionsWhere_replaceAt`: replacing a subtree leaves the positions outside it where
+  they were.
 -/
 
 @[expose] public section

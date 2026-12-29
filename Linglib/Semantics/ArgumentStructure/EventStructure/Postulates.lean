@@ -6,40 +6,43 @@ public import Linglib.Logic.Modal.Definability
 /-!
 # Meaning postulates of roots
 
-A root may entail more than the state it describes: that the state arises from a change, that
-the change is caused, that the cause is of a given manner. This file states such an entailment
-as a relation between the root and an event structure template. For a state predicate `p` and a
-manner `Q`, the root *entails the template `t` at a state position `π`* when every `p`-state is
-the state at `π` in some realization of `t`. Entailing the achievement `[BECOME [x ⟨STATE⟩]]` is
-entailing a change, `p ≤ ◇[become.inv] ⊤`; entailing the causative of an achievement is entailing
-a caused change, `p ≤ ◇[become.inv] (◇[cause.inv] ⊤)`; and entailing the accomplishment is
-entailing a change that a `Q`-event causes. A root that entails a template at a position inside
-a subterm entails the subterm, so a caused change is a change.
+A root may entail more than the state it describes. It may entail that the state arises from a
+change, as *cracked* does and *flat* does not, that the change is caused, or that the cause is of a
+given manner. Such an entailment is a relation between the root and an event structure template. For
+a state predicate `p` and a manner `Q`, the root *entails the template `t` at a state position `π`*
+when every `p`-state is the state at `π` in some realization of `t`. To entail the achievement
+`[BECOME [x ⟨STATE⟩]]` is to entail a change, `p ≤ ◇[become.inv] ⊤`. To entail the causative of an
+achievement is to entail a caused change, `p ≤ ◇[become.inv] (◇[cause.inv] ⊤)`. A root that entails
+a template at a position inside a subterm entails the subterm, so a caused change is a change.
 
-The postulate that the manner of a root is that of the cause of its change says more than that
-the root entails the accomplishment, since it constrains every cause of the change. We state it
-as a modal formula and relate it to the templates.
+The postulate that the manner of a root is that of the cause of its change says more than that the
+root entails the accomplishment, since it constrains every cause of the change.
 
 ## Main definitions
 
-* `Model.EntailsAt`: the state predicate `p` entails a template at a state position.
-* `Model.EntailsMannerOfCause`: the change has a cause and every cause of it is a `Q`-event,
-  `p ≤ ◇[become.inv] (◇[cause.inv] ⊤ ⊓ □[cause.inv] Q)`.
+* `ArgumentStructure.EventStructure.Model.EntailsAt`: the state predicate `p` entails a template at
+  a state position.
+* `ArgumentStructure.EventStructure.Model.EntailsMannerOfCause`: the change has a cause and every
+  cause of it is a `Q`-event, `p ≤ ◇[become.inv] (◇[cause.inv] ⊤ ⊓ □[cause.inv] Q)`.
 
 ## Main results
 
-* `Model.entailsAt_achievement_iff`, `Model.entailsAt_causedState_effector_iff`,
-  `Model.entailsAt_causedState_act_iff`: what entailing each basic template says.
-* `Model.EntailsAt.of_become`, `Model.EntailsAt.of_causing`, `Model.EntailsAt.of_caused`: a root
-  that entails a template at a position inside a subterm entails the subterm there.
-* `Model.entailsMannerOfCause_iff`: where a state arises from at most one change, `Q` is the
-  manner of the cause of `p` iff `p` entails the causative of an achievement and every event
-  that causes a change into a `p`-state is a `Q`-event.
+* `ArgumentStructure.EventStructure.Model.entailsAt_achievement_iff`,
+  `ArgumentStructure.EventStructure.Model.entailsAt_causedState_effector_iff`,
+  `ArgumentStructure.EventStructure.Model.entailsAt_causedState_act_iff`: what entailing each basic
+  template says.
+* `ArgumentStructure.EventStructure.Model.EntailsAt.of_become`,
+  `ArgumentStructure.EventStructure.Model.EntailsAt.of_causing`,
+  `ArgumentStructure.EventStructure.Model.EntailsAt.of_caused`: a root that entails a template at a
+  position inside a subterm entails the subterm there.
+* `ArgumentStructure.EventStructure.Model.entailsMannerOfCause_iff`: where a state arises from at
+  most one change, `Q` is the manner of the cause of `p` iff `p` entails the causative of an
+  achievement and every event that causes a change into a `p`-state is a `Q`-event.
 
 ## Implementation notes
 
-* A template is realized with the trivial thematic relation on a one-element type of
-  individuals, since the postulates constrain eventualities and not their participants.
+* A template is realized with the trivial thematic relation on a one-element type of individuals,
+  since the postulates constrain eventualities and not their participants.
 * The postulates concern caused changes and are stated of `cause`, not of `causeState`.
 
 ## References

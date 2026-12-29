@@ -5,49 +5,48 @@ public import Linglib.Semantics.Reference.Determiner
 /-!
 # Covert type shifts
 
-A bare nominal becomes an argument by a covert type shift. Each shift makes a quantifier of the
-restrictor: the definite ι and the anaphoric ι^x give the individual of the definite, ∃ the
-existential over the restrictor, and kind formation ∩ the existential over the parts of the
-restrictor's largest member, since a predicate of objects holds of a kind through its instances
-(`CovertShift.quantifier`). On individuals with no proper parts ∩ and ι make the same quantifier;
-with parts they differ, the individual of an entity lying below the existential over its parts
-(`Quantifier.individual_le_some_Iic`).
+A bare nominal denotes a property, and it becomes an argument by a *covert type shift*, which makes
+a quantifier of the property. The definite shift ι gives the unique member, the existential shift ∃
+quantifies over the members, and kind formation ∩ gives a kind, of which a predicate of objects
+holds through its instances. The bare plural in *dogs bark* undergoes ∩, and the bare noun of
+Mandarin can undergo ι.
 
-A determiner lexicalizes a shift when it denotes that quantifier on every model
-(`Determiner.Entry.Lexicalizes`). An article lexicalizes ι and ι^x by its strengths and ∃ by an
-indefinite degree, a demonstrative and a possessive lexicalize none, and no determiner lexicalizes
-∩ (`Determiner.Entry.not_lexicalizes_down`). The Blocking Principle bars a covert shift for the
-nominals in the domain of a determiner that lexicalizes it (`Determiner.Inventory.Blocks`), and a
-shift is available to a nominal when it is defined for it and not blocked
-(`Determiner.Inventory.Available`).
+A determiner *lexicalizes* a shift if it denotes the quantifier of the shift. By the *Blocking
+Principle* a covert shift is not available where a determiner lexicalizes it, so that English *a*
+blocks ∃ for a bare singular. Among the available shifts a bare nominal takes the highest-ranked.
+Chierchia ranks ∩ above ι and ∃, and Dayal ranks both ∩ and ι above ∃.
 
-Meaning Preservation ranks the shifts, and a bare nominal takes the highest-ranked of those
-available. Both rankings in the literature have two tiers, and a two-tier ranking is the predicate
-of its upper tier, `Prop` ordered by implication, so a shift applies when it is `MaximalFor` the
-ranking among the available ones. Chierchia ranks ∩ alone above ι and ∃, `(· = .down)`, and Dayal
-puts ι with ∩, `(· ≠ .exists)`, since ι too changes the type without adding quantificational
-force. The two choose alike where no definite shift is available
-(`CovertShift.maximalFor_available_eq_down_iff_ne_exists`) and part ways where ι is: under Dayal's
-ranking ι applies whenever it is unblocked, under Chierchia's only where ∩ is undefined.
+## Main definitions
+
+* `CovertShift`: the covert type shifts.
+* `CovertShift.quantifier`: the quantifier that a shift makes of a restrictor.
+* `Determiner.Entry.Lexicalizes`: a determiner lexicalizes a shift.
+* `Determiner.Inventory.Blocks`, `Determiner.Inventory.Available`: a shift is blocked, or available,
+  for a nominal.
+
+## Main results
+
+* `Determiner.Entry.not_lexicalizes_down`: no determiner lexicalizes ∩.
+* `CovertShift.maximalFor_available_eq_down_iff_ne_exists`: the two rankings agree where the
+  determiners block the definite shifts.
 
 ## Implementation notes
 
-Whether ∩ is defined for a nominal is a proposition `down` that the consumer supplies; for
-Chierchia's ∩ it is `Kind.down ∘ P ∈ K` (`Semantics/Reference/Kind.lean`). It depends on the
-nominal's denotation and not on its number and countability alone, since a plural property
-anchored to particular entities has no kind. The nominal's number is supplied too, since blocking
-applies only within a determiner's domain. The quantifier of ∩ is taken at one situation and does
-not record that restriction to kinds.
+A two-tier ranking is the predicate of its upper tier, with `Prop` ordered by implication, so a
+shift applies if it is `MaximalFor` the ranking among the available ones. Chierchia's ranking is
+`(· = .down)` and Dayal's is `(· ≠ .exists)`. The anaphoric definite ι^x of Jenks postdates both
+rankings, and Moroney is the first to make it a covert shift. It introduces no quantificational
+force, so Dayal's ranking puts it with ∩ and ι, and Chierchia's with ι.
+
+Whether ∩ is defined for a nominal is a proposition `down` that the consumer supplies. It depends on
+the nominal's denotation and not on its number and countability alone, since a plural property
+anchored to particular entities has no kind. The quantifier of ∩ is taken at one situation and does
+not record that restriction.
 
 `Determiner.Entry.Lexicalizes` quantifies over models `(E W : Type)` inside a proposition, so the
 models are in the lowest universe. A quantificational determiner is not counted as denoting the
-quantifier of a shift: *some* leaves ∃ to the bare plural. An article's quantifiers are those of
-its definite and indefinite readings, so no entry lexicalizes ∩; a definite determiner that also
-forms kind terms, as Dayal analyses the Romance one, is a reading the entries do not record.
-
-ι^x, the anaphoric definite of Jenks, postdates both rankings, and Moroney is the first to make
-it a covert shift. It introduces no quantificational force, so Dayal's ranking puts it with ∩ and
-ι, and Chierchia's with ι.
+quantifier of a shift, since *some* leaves ∃ to the bare plural. A definite determiner that also
+forms kind terms, as Dayal analyses the Romance one, is a reading that the entries do not record.
 
 ## References
 
@@ -59,9 +58,8 @@ it a covert shift. It introduces no quantificational force, so Dayal's ranking p
 
 @[expose] public section
 
-/-- The covert type shifts are kind formation ∩, the definite ι and the existential ∃ of
-[chierchia-1998], and the anaphoric definite ι^x of [jenks-2018], which [moroney-2021] makes
-covert. -/
+/-- The **covert type shifts** are kind formation ∩, the definite ι and the existential ∃ of
+[chierchia-1998], and the anaphoric definite ι^x of [jenks-2018]. -/
 inductive CovertShift where
   | down
   | iota
@@ -75,9 +73,9 @@ namespace CovertShift
 
 variable {E W : Type}
 
-/-- The quantifier a covert shift makes of a restrictor: ι and ι^x give the individual of the
-definite, ∃ the existential over the restrictor, and ∩ the existential over the parts of its
-largest member, since a predicate of objects applies to a kind through its instances. -/
+/-- The **quantifier of a covert shift** at a restrictor. The shifts ι and ι^x give the individual
+of the definite, ∃ gives the existential over the restrictor, and ∩ gives the existential over the
+parts of its largest member. -/
 def quantifier [PartialOrder E] (τ : CovertShift) (R : (ℕ → E) → W → Set E) (d : ℕ) :
     (ℕ → E) → W → Quantifier E :=
   match τ with
@@ -92,13 +90,8 @@ namespace Determiner.Entry
 
 open scoped Denotes
 
-/-- A determiner lexicalizes a covert shift when it denotes the quantifier the shift makes of
-every restrictor, on every model of individuals ordered by part-of, [dayal-2004]'s Blocking
-Principle. An article lexicalizes ι and ι^x by its strengths and ∃ by an indefinite degree. A
-demonstrative and a possessive lexicalize none, their presuppositions failing where the shifts
-are defined (`not_lexicalizes_demonstrative`, `not_lexicalizes_possessive`), and no determiner
-lexicalizes ∩ (`not_lexicalizes_down`): an article reaches the largest member of a restrictor
-and not its parts. -/
+/-- A determiner **lexicalizes** a covert shift if it denotes the quantifier that the shift makes of
+every restrictor, on every model of individuals ordered by part-of. -/
 def Lexicalizes (e : Entry) (τ : CovertShift) : Prop :=
   ∀ (E W : Type) [PartialOrder E] (R : (ℕ → E) → W → Set E) (d : ℕ),
     e.DenotesQuantifier R d (τ.quantifier R d)
@@ -119,7 +112,6 @@ private theorem mem_maximal_one {g : ℕ → Bool} {x : Bool} :
     x ∈ Definite.maximal one g () ↔ x = true :=
   Definite.mem_maximal.trans ⟨fun h ↦ h.1, fun h ↦ h ▸ isGreatest_singleton⟩
 
-/-- The maximal definite picks the larger satisfier and the anaphoric one the indexed entity. -/
 private theorem maximal_ne_anaphoric : Definite.maximal top ≠ Definite.anaphoric top 0 := by
   intro h
   have hm : false ∈ Definite.anaphoric top 0 (fun _ ↦ false) () :=
@@ -127,7 +119,6 @@ private theorem maximal_ne_anaphoric : Definite.maximal top ≠ Definite.anaphor
   rw [← h, mem_maximal_top] at hm
   exact absurd hm (by decide)
 
-/-- No reading of an article is the existential over two satisfiers. -/
 private theorem ofStrength_quantifier_ne_some (p : Definite.Strength) :
     (Definite.ofStrength p top 0).quantifier ≠ fun g s ↦ Quantifier.Det.some (top g s) := by
   intro h
@@ -163,9 +154,8 @@ theorem lexicalizes_article_exists_iff (a : Article) :
   · exact absurd hk (ofStrength_quantifier_ne_some p)
   · exact h
 
-/-- An article does not lexicalize ∩: over a restrictor true of an individual and not of its
-parts, ∩ holds of a set that has a part and lacks the individual, and no reading of the article
-does. -/
+/-- An article does not lexicalize ∩, since it reaches the largest member of a restrictor and not
+its parts. -/
 theorem not_lexicalizes_article_down (a : Article) : ¬ (article a).Lexicalizes .down := by
   intro h
   have hd : CovertShift.quantifier .down one 0 (fun _ ↦ true) () {false} :=
@@ -178,8 +168,6 @@ theorem not_lexicalizes_article_down (a : Article) : ¬ (article a).Lexicalizes 
   · obtain ⟨x, hx, hxf⟩ := (congrFun (congrFun (congrFun hk fun _ ↦ true) ()) {false}).mp hd
     exact absurd ((show x = true from hx).symm.trans hxf) (by decide)
 
-/-- Every shift makes of the restrictor true of the one individual a quantifier that holds of
-the set of everything. -/
 private theorem quantifier_unit (τ : CovertShift) :
     τ.quantifier (fun (_ : ℕ → Unit) (_ : Unit) ↦ Set.univ) 0 (fun _ ↦ ()) () Set.univ := by
   have hm : () ∈ Definite.maximal (fun (_ : ℕ → Unit) (_ : Unit) ↦ Set.univ) (fun _ ↦ ()) () :=
@@ -190,16 +178,16 @@ private theorem quantifier_unit (τ : CovertShift) :
   · exact ⟨(), Definite.mem_anaphoric.2 ⟨trivial, rfl⟩, trivial⟩
   · exact ⟨(), trivial, trivial⟩
 
-/-- A demonstrative lexicalizes no covert shift: where no referent has the indexed one in its
-vicinity, it denotes nothing and each shift does. -/
+/-- A demonstrative lexicalizes no covert shift, since it denotes nothing where no referent is in
+the vicinity. -/
 theorem not_lexicalizes_demonstrative (dem : DemonstrativePronoun) (τ : CovertShift) :
     ¬ (demonstrative dem).Lexicalizes τ := fun h ↦ by
   obtain ⟨x, hx, -⟩ := (congrFun (congrFun (congrFun (h Unit Unit _ 0 ∅) fun _ ↦ ()) ())
     Set.univ).mpr (quantifier_unit τ)
   simpa using (DemonstrativePronoun.mem_denote.1 hx).1
 
-/-- A possessive lexicalizes no covert shift: under the empty possession relation it denotes
-nothing and each shift does. -/
+/-- A possessive lexicalizes no covert shift, since it denotes nothing under the empty possession
+relation. -/
 theorem not_lexicalizes_possessive (p : PossessiveDeterminer) (τ : CovertShift) :
     ¬ (possessive p).Lexicalizes τ := fun h ↦ by
   obtain ⟨x, hx, -⟩ := (congrFun (congrFun (congrFun
@@ -256,7 +244,7 @@ end Determiner.Entry
 namespace Determiner.Inventory
 
 
-/-- An inventory lexicalizes a covert shift when one of its determiners does. -/
+/-- An inventory lexicalizes a covert shift if one of its determiners does. -/
 def Lexicalizes (ds : Inventory) (τ : CovertShift) : Prop := ∃ e ∈ ds, e.Lexicalizes τ
 
 instance (ds : Inventory) : DecidablePred ds.Lexicalizes := fun _ ↦ by
@@ -278,11 +266,10 @@ theorem lexicalizes_iotaAnaphoric_iff (ds : Inventory) :
   (exists_congr fun e ↦ and_congr_right fun _ ↦ e.lexicalizes_iotaAnaphoric_iff).trans
     mem_strengths.symm
 
-/-- The Blocking Principle of [chierchia-1998], (39a) of [dayal-2004]: a covert shift is blocked
-for a nominal of number `num` when a determiner whose domain holds such nominals lexicalizes it.
-English *a* selects the singular, so it blocks ∃ for a bare singular and leaves ∃ to a bare plural
-or a mass noun. An article marking familiarity alone, as Akan *nó*, leaves ι to the bare noun, and
-a demonstrative blocks nothing. -/
+/-- A covert shift is **blocked** for a nominal of number `num` if a determiner whose domain holds
+such nominals lexicalizes it. This is the Blocking Principle of [chierchia-1998], (39a) of
+[dayal-2004]. English *a* selects the singular, so it blocks ∃ for a bare singular and leaves ∃ to a
+bare plural or a mass noun. -/
 def Blocks (ds : Inventory) (num : Number) (τ : CovertShift) : Prop :=
   ∃ e ∈ ds, e.Selects num ∧ e.Lexicalizes τ
 
@@ -297,8 +284,6 @@ theorem Blocks.lexicalizes (h : ds.Blocks num τ) : ds.Lexicalizes τ :=
 theorem not_blocks_down (ds : Inventory) (num : Number) : ¬ ds.Blocks num .down :=
   fun h ↦ ds.not_lexicalizes_down h.lexicalizes
 
-/-- Where no determiner lexicalizing a shift selects a number, as no definite article in the
-language files does, a shift is blocked exactly when it is lexicalized. -/
 theorem blocks_iff_lexicalizes (h : ∀ e ∈ ds, e.Lexicalizes τ → e.numberRestriction = none) :
     ds.Blocks num τ ↔ ds.Lexicalizes τ :=
   ⟨Blocks.lexicalizes, fun ⟨e, he, hl⟩ ↦ ⟨e, he, fun n hn ↦ by simp [h e he hl] at hn, hl⟩⟩
@@ -309,11 +294,10 @@ end Determiner.Inventory
 
 namespace Determiner.Inventory
 
-/-- A covert shift is available to a bare nominal of number `num` in a language with the
-determiners `ds` when it is defined for the nominal, ∩ only where `down` holds (for Chierchia's ∩,
-`Kind.down ∘ P ∈ K`), and no determiner blocks it for that number. ∩ is undefined for a singular
-count noun and for a property anchored to particular entities such as *parts of this machine*
-([dayal-2004]'s fn. 1). -/
+/-- A covert shift is **available** to a bare nominal of number `num` in a language with the
+determiners `ds` if it is defined for the nominal and no determiner blocks it for that number. The
+proposition `down` states that ∩ is defined, which it is not for a singular count noun or for a
+property anchored to particular entities, such as *parts of this machine* ([dayal-2004]'s fn. 1). -/
 def Available (ds : Inventory) (num : Number) (down : Prop) (τ : CovertShift) : Prop :=
   (τ = .down → down) ∧ ¬ ds.Blocks num τ
 
@@ -323,7 +307,6 @@ instance (ds : Inventory) (num : Number) (down : Prop) [Decidable down] :
 
 variable {ds : Inventory} {num : Number} {down : Prop} {τ : CovertShift}
 
-/-- A shift other than ∩ is available exactly when it is not blocked. -/
 theorem available_iff_of_ne_down (h : τ ≠ .down) : ds.Available num down τ ↔ ¬ ds.Blocks num τ :=
   and_iff_right fun h' ↦ absurd h' h
 
@@ -338,14 +321,12 @@ private theorem maximalFor_prop_iff {ι : Type*} {P T : ι → Prop} {i : ι} :
 
 variable {A : CovertShift → Prop} {τ : CovertShift}
 
-/-- Under Chierchia's ranking an available shift applies when it is ∩ or ∩ is unavailable. -/
 theorem maximalFor_eq_down_iff :
     MaximalFor A (· = .down) τ ↔ A τ ∧ (τ = .down ∨ ¬ A .down) := by
   rw [maximalFor_prop_iff]
   exact and_congr_right fun _ ↦ or_congr_right
     ⟨fun h hd ↦ h _ hd rfl, fun h _ hj hd ↦ h (hd ▸ hj)⟩
 
-/-- Under Dayal's ranking an available shift applies when it is not ∃ or only ∃ is available. -/
 theorem maximalFor_ne_exists_iff :
     MaximalFor A (· ≠ .exists) τ ↔ A τ ∧ (τ ≠ .exists ∨ ∀ σ, A σ → σ = .exists) := by
   simp [maximalFor_prop_iff]
@@ -360,7 +341,6 @@ open Determiner.Inventory
 
 variable {ds : Determiner.Inventory} {num : Number} {down : Prop}
 
-/-- Under Dayal's ranking ∩ applies wherever it is defined, since no determiner blocks it. -/
 @[simp] theorem maximalFor_available_ne_exists_down :
     MaximalFor (ds.Available num down) (· ≠ .exists) .down ↔ down := by
   simp [maximalFor_ne_exists_iff, Available, not_blocks_down]
@@ -380,7 +360,6 @@ variable {ds : Determiner.Inventory} {num : Number} {down : Prop}
   · exact absurd (h' .iotaAnaphoric ⟨nofun, hx⟩) nofun
   · cases σ <;> simp_all
 
-/-- Under Chierchia's ranking, too, ∩ applies wherever it is defined. -/
 @[simp] theorem maximalFor_available_eq_down_down :
     MaximalFor (ds.Available num down) (· = .down) .down ↔ down := by
   simp [maximalFor_eq_down_iff, Available, not_blocks_down]
@@ -393,7 +372,7 @@ variable {ds : Determiner.Inventory} {num : Number} {down : Prop}
     MaximalFor (ds.Available num down) (· = .down) .exists ↔ ¬ ds.Blocks num .exists ∧ ¬ down := by
   simp [maximalFor_eq_down_iff, Available, not_blocks_down]
 
-/-- Where the determiners block ι and ι^x, as a definite article used anaphorically does, the two
+/-- If the determiners block ι and ι^x, as a definite article used anaphorically does, the two
 rankings select the same shifts. -/
 theorem maximalFor_available_eq_down_iff_ne_exists (hι : ds.Blocks num .iota)
     (hx : ds.Blocks num .iotaAnaphoric) :

@@ -6,18 +6,22 @@ public import Mathlib.Order.Closure
 /-!
 # Information and the answers to a partition question
 
-Let `Q` be a partition question and let `J` be a set of worlds, the information that someone has.
+Let `Q` be a partition question and let `J` be a set of worlds, the information that someone has. A
+cell of `Q` is *compatible* with `J` if some world of `J` lies in it, so that `J` does not rule that
+answer out.
 
-A cell of `Q` is compatible with `J` when some world of `J` lies in it, so that `J` does not rule
-that answer out. We write `Q.compatible J` for the set of compatible cells.
+Information `J` is *closer to an answer* than weaker information `K` if `J` rules out a cell that
+`K` leaves open. This is how Groenendijk and Stokhof define a partial answer. For *who came?*, the
+information that Ann did not come is closer to an answer than no information.
 
-Information `J` is closer to an answer than weaker information `K` when `J` rules out a cell that
-`K` leaves open. This is `Q.CloserToAnswer J K`, and it is how [groenendijk-stokhof-1984] define a
-partial answer. A proposition that `Q` determines, a union of cells, brings any information that
-does not entail it closer to an answer.
+The *saturation* of a set of worlds is the union of the cells that it meets. Saturation is a closure
+operator, and the sets it fixes are those that `Q` determines.
 
-We also define the saturation `Q.saturation s` of a set of worlds, the union of the cells that it
-meets. Saturation is a closure operator, and the sets it fixes are those that `Q` determines.
+## Main definitions
+
+* `Setoid.compatible`: the cells compatible with some information.
+* `Setoid.CloserToAnswer`: information that is closer to an answer than other information.
+* `Setoid.saturation`: the saturation of a set of worlds.
 
 ## References
 

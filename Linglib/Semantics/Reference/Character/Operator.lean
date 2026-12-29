@@ -16,27 +16,26 @@ public import Mathlib.Logic.Function.Conjugate
 /-!
 # Operators on characters
 
-This file defines three classes of operators on characters and the shifts of the context. An
-operator on characters is a function from characters to characters. With a fixed type of values,
-the operators form a monoid under composition.
+An *operator* on characters is a function from characters to characters. With a fixed type of
+values, the operators form a monoid under composition.
 
-An operator `O` is intensional if, for every context `c`, the content of `O χ` at `c` depends only
-on the content of `χ` at `c`. It is one-dimensional if moreover the dependence is the same at
-every context, so that one function from contents to contents gives `O` at all of them. A monster
-is an operator that is not intensional. The term *intensional* is Kaplan's, who also calls these
-the operators on content, and whose thesis is that every operator of English is intensional. The
-term *one-dimensional* is Stalnaker's, for the operators that take each row of a matrix of
-contexts and indices to a row.
+An operator `O` is *intensional* if, for every context `c`, the content of `O χ` at `c` depends only
+on the content of `χ` at `c`. It is *one-dimensional* if moreover the dependence is the same at
+every context, so that one function from contents to contents gives `O` at all of them. A *monster*
+is an operator that is not intensional. The term "intensional" is Kaplan's, who also calls these the
+operators on content, and whose thesis is that every operator of English is intensional. The term
+"one-dimensional" is Stalnaker's, for the operators that take each row of a matrix of contexts and
+indices to a row.
 
-Let `τ` be a family of transformations of the context, one for each index. The shift of a
+Let `τ` be a family of transformations of the context, one for each index. The *shift* of a
 character `χ` by `τ` has, at a context `c` and an index `v`, the value of `χ` at `τ v c` and `v`.
 Such families form a monoid under composition at each index.
 
-For example, let `τ v` replace the agent of each context by Ann. The sentence *I am hungry*,
-shifted by `τ`, says at every context that Ann is hungry. This shift is a monster if some context
-has an agent other than Ann, there is an index, and the values include two distinct ones. An
-operator that applies the same function to the content at every context is one-dimensional, and
-it commutes with this shift.
+For example, let `τ v` replace the agent of each context by Ann. The sentence *I am hungry*, shifted
+by `τ`, says at every context that Ann is hungry. This shift is a monster if some context has an
+agent other than Ann, there is an index, and the values include two distinct ones. An operator that
+applies the same function to the content at every context is one-dimensional, and it commutes with
+this shift.
 
 ## Main definitions
 
@@ -48,39 +47,39 @@ it commutes with this shift.
 * `Character.shiftByHom`: `shiftBy` as a monoid homomorphism from the opposite of the monoid of
   families.
 * `Character.shift σ`: the shift by the family that is `σ` at every index.
-* `Character.intensional C V α`, `Character.oneDimensional C V α`: the submonoids of intensional
-  and of one-dimensional operators on characters with values in `α`.
+* `Character.intensional C V α`, `Character.oneDimensional C V α`: the submonoids of intensional and
+  of one-dimensional operators on characters with values in `α`.
 
 ## Main results
 
 * `Character.isIntensional_iff_exists`: `O` is intensional if and only if `O χ c = o c (χ c)` for
   some function `o` and all `χ` and `c`.
-* `Character.isOneDimensional_iff_exists`: if there is a context, `O` is one-dimensional if and
-  only if `O χ c = o (χ c)` for some function `o` and all `χ` and `c`.
+* `Character.isOneDimensional_iff_exists`: if there is a context, `O` is one-dimensional if and only
+  if `O χ c = o (χ c)` for some function `o` and all `χ` and `c`.
 * `Character.IsOneDimensional.isIntensional`: a one-dimensional operator is intensional.
 * `Character.shiftBy_mul`: the shift by `τ₁ * τ₂` is the shift by `τ₁` followed by the shift by
   `τ₂`.
 * `Character.isIntensional_shiftBy_iff`: if the values include two distinct ones, the shift by `τ`
   is intensional if and only if `τ = 1`.
-* `Character.isOneDimensional_iff_forall_semiconj_shift`: an operator is one-dimensional if and
-  only if it commutes with the shift by every transformation of the context.
+* `Character.isOneDimensional_iff_forall_semiconj_shift`: an operator is one-dimensional if and only
+  if it commutes with the shift by every transformation of the context.
 * `Character.centralizer_range_shift`: the centralizer of the constant shifts is the submonoid of
   one-dimensional operators.
 
 ## Implementation notes
 
-An intensional operator on characters is an extensional operator on functions of the context, in
-the sense of `Logic/Extensional.lean`, and the definition is stated with that predicate.
+An intensional operator on characters is an extensional operator on functions of the context, in the
+sense of `Logic/Extensional.lean`, and the definition is stated with that predicate.
 
-A one-dimensional operator is defined by a condition on pairs of contexts and not by the
-existence of a function from contents to contents. The two agree when there is a context. With
-the condition on pairs, the characterization by shifts needs no context to exist.
+A one-dimensional operator is defined by a condition on pairs of contexts and not by the existence
+of a function from contents to contents. The two agree when there is a context. With the condition
+on pairs, the characterization by shifts needs no context to exist.
 
 The shift by a product of two families is the shift by the first followed by the shift by the
 second, so shifting reverses products, and the homomorphism is from the opposite monoid.
 
-A monster is defined as the negation of an intensional operator, so that the lemmas are stated
-for the positive property.
+A monster is defined as the negation of an intensional operator, so that the lemmas are stated for
+the positive property.
 
 ## References
 

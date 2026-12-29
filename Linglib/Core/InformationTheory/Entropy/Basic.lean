@@ -12,12 +12,23 @@ public import Mathlib.Probability.IdentDistrib
 /-!
 # Entropy of random variables
 
-Random variables carry the quantities of a measure through their laws: the entropy `H[X ; μ]` and
-mutual information `I[X : Y ; μ]`, and the expectation of the first over the values of a second
-variable, the conditional entropy `H[X | Y ; μ]`. On finite types these obey the
-[chain rule](##entropy_pair_eq_add_condEntropy), and mutual information vanishes exactly on
-[independent](##mutualInfo_eq_zero_iff) variables, so
-[conditioning leaves entropy unchanged only under independence](##condEntropy_eq_entropy_iff).
+The *entropy* `H[X ; μ]` of a random variable is the entropy of its law. The *conditional entropy*
+`H[X | Y ; μ]` is the expectation of the entropy of `X` over the values of `Y`, and the *mutual
+information* `I[X : Y ; μ]` measures how much either variable says about the other. A fair coin has
+entropy `log 2`, and its conditional entropy given itself is `0`.
+
+## Main definitions
+
+* `InformationTheory.entropy`: the entropy of a random variable.
+* `InformationTheory.condEntropy`: the conditional entropy.
+* `InformationTheory.mutualInfo`: the mutual information.
+
+## Main results
+
+* `InformationTheory.entropy_pair_eq_add_condEntropy`: the chain rule.
+* `InformationTheory.condEntropy_le_entropy`: conditioning does not raise entropy.
+* `InformationTheory.mutualInfo_eq_zero_iff`: the mutual information vanishes if and only if the
+  variables are independent.
 
 ## Implementation notes
 

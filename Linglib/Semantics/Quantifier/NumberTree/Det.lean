@@ -8,28 +8,21 @@ public import Mathlib.Basic.Finite.Sum
 /-!
 # The determiner denotation of a tree of numbers
 
-This file relates the trees of numbers to the determiner denotations on a universe. A tree `q` has
-the determiner denotation `q.toDet A B ↔ q |A \ B| |A ∩ B|`, and a determiner denotation `d` has
-the tree `ofDet d`, which holds of `(a, b)` if `d` holds of some `A` and `B` with those sizes.
+A tree of numbers `q` has a determiner denotation on each universe, which holds of `A` and `B` if
+`q` holds of `|A \ B|` and `|A ∩ B|`. In the other direction a determiner denotation has a tree,
+which holds of `a` and `b` if the denotation holds of some `A` and `B` with those sizes.
 
 ## Main definitions
 
 * `Quantifier.NumberTree.toDet`: the determiner denotation of a tree on a universe.
 * `Quantifier.NumberTree.ofDet`: the tree of a determiner denotation.
-* `Quantifier.Det.Cardinal`: a determiner denotation is cardinal if it depends only on
-  `|A ∩ B|`.
+* `Quantifier.Det.Cardinal`: a determiner denotation that depends only on `|A ∩ B|`.
 
 ## Main results
 
-* `Quantifier.Det.quantityInvariant_iff_forall_ncard_eq`: a determiner denotation on a finite
-  universe is permutation invariant if and only if it depends only on the sizes of the four cells of
-  the Venn diagram of `A` and `B`.
-* `Quantifier.NumberTree.ofDet_iff`: a conservative, permutation-invariant determiner denotation
-  on a finite universe holds of `A` and `B` if and only if its tree holds of `|A \ B|` and
-  `|A ∩ B|`.
 * `Quantifier.NumberTree.gc_ofDet_toDet`: `ofDet` and `toDet` form a Galois connection.
-* `Quantifier.NumberTree.conservative_toDet`: the determiner denotation of a tree is
-  conservative.
+* `Quantifier.NumberTree.toDet_ofDet`: a conservative, permutation-invariant determiner denotation
+  on a finite universe is the denotation of its tree.
 * `Quantifier.Det.cardinal_iff_intersective_and_quantityInvariant`: on a finite universe the
   cardinal determiner denotations are the intersective, permutation-invariant ones.
 
@@ -134,14 +127,12 @@ theorem _root_.Quantifier.QuantityInvariant.iff_of_ncard_eq [Finite α] {Q : Qua
   obtain ⟨e, rfl⟩ := exists_preimage_eq_iff.2 ⟨h, rfl⟩
   exact hQ e B'
 
-/-- A conservative permutation-invariant determiner denotation that is asymmetric fails of `A` and
-`B` when `A \ B` and `B \ A` have the same size. -/
 theorem _root_.Quantifier.Det.not_apply_of_asymm [Finite α] (hC : d.Conservative)
     (hQ : d.QuantityInvariant) [Std.Asymm d] (h : (A \ B).ncard = (B \ A).ncard) : ¬ d A B :=
   fun hd ↦ Std.Asymm.asymm A B hd ((Det.iff_of_ncard_eq hC hQ h (by rw [Set.inter_comm])).1 hd)
 
-/-- The tree of a determiner denotation holds of `(a, b)` when the denotation holds of some `A`
-and `B` with `|A \ B| = a` and `|A ∩ B| = b`. -/
+/-- The tree of a determiner denotation holds of `(a, b)` if the denotation holds of some `A` and
+`B` with `|A \ B| = a` and `|A ∩ B| = b`. -/
 def ofDet (d : Det α) : NumberTree := fun a b ↦
   ∃ A B : Set α, (A \ B).ncard = a ∧ (A ∩ B).ncard = b ∧ d A B
 
@@ -151,7 +142,7 @@ theorem ofDet_iff [Finite α] (hC : d.Conservative) (hQ : d.QuantityInvariant) (
     ofDet d (A \ B).ncard (A ∩ B).ncard ↔ d A B :=
   ⟨fun ⟨_, _, hd, hi, h⟩ ↦ (Det.iff_of_ncard_eq hC hQ hd hi).mp h, fun h ↦ ⟨A, B, rfl, rfl, h⟩⟩
 
-/-- The determiner denotation of a tree holds of `A` and `B` when the tree holds of `|A \ B|` and
+/-- The determiner denotation of a tree holds of `A` and `B` if the tree holds of `|A \ B|` and
 `|A ∩ B|`. -/
 def toDet (q : NumberTree) : Det α := fun A B ↦ q (A \ B).ncard (A ∩ B).ncard
 
@@ -161,8 +152,7 @@ theorem toDet_apply (q : NumberTree) (A B : Set α) :
 theorem ofDet_le_iff_le_toDet {q : NumberTree} : ofDet d ≤ q ↔ d ≤ q.toDet :=
   ⟨fun h A B hd ↦ h _ _ ⟨A, B, rfl, rfl, hd⟩, fun h _ _ ⟨A, B, ha, hb, hd⟩ ↦ ha ▸ hb ▸ h A B hd⟩
 
-/-- Reading the tree off a determiner denotation and reading a tree back as a determiner denotation
-form a Galois connection. -/
+/-- `ofDet` and `toDet` form a Galois connection. -/
 theorem gc_ofDet_toDet : GaloisConnection (ofDet (α := α)) toDet :=
   fun _ _ ↦ ofDet_le_iff_le_toDet
 
@@ -196,8 +186,6 @@ def toDetHom : CompleteLatticeHom NumberTree (Det α) where
     q.innerNeg.toDet = (q.toDet : Det α).innerNeg := by
   funext A B; simp only [toDet, innerNeg_apply, Det.innerNeg, Set.sdiff_compl]; rfl
 
-/-- On a finite universe the determiner denotation of a decidable tree is decidable at decidable
-arguments. -/
 instance toDet.decidable [Fintype α] (q : NumberTree) [DecidableRel q] (A B : Set α)
     [DecidablePred (· ∈ A)] [DecidablePred (· ∈ B)] : Decidable (q.toDet A B) :=
   decidable_of_iff (q (A \ B).toFinset.card (A ∩ B).toFinset.card) <| by
@@ -218,7 +206,7 @@ theorem quantityInvariant_toDet (q : NumberTree) : (q.toDet : Det α).QuantityIn
 
 /-! ### Cardinal determiner denotations -/
 
-/-- A determiner denotation is cardinal when it depends only on `|A ∩ B|`: `d A B ↔ d A' B'`
+/-- A determiner denotation is **cardinal** if it depends only on `|A ∩ B|`: `d A B ↔ d A' B'`
 whenever `A ∩ B` and `A' ∩ B'` have the same number of members ([keenan-stavi-1986]). -/
 def _root_.Quantifier.Det.Cardinal (d : Det α) : Prop :=
   ∀ A B A' B' : Set α, (A ∩ B).ncard = (A' ∩ B').ncard → (d A B ↔ d A' B')

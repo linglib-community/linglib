@@ -11,14 +11,23 @@ public import Mathlib.Tactic.Choose
 /-!
 # Proportional analogy
 
-A paradigm system `p : ParadigmSystem L Cell F` gives the form of each lexeme at each cell. It
-is [analogical](##IsAnalogical) under a class of operations on forms when the forms at any two
-cells are related by one operation of the class, the same for every lexeme, as in *walk : walks =
-jump : jumps*; under arbitrary operations this says only that [each cell determines every
-other](##isAnalogical_univ_iff). Under translations it says that the shift between two cells is
-the same for every lexeme, which holds iff [the family is a lexeme part plus a cell
-part](##isAnalogicallyRegular_iff_exists_add); within each class of a partition of the lexemes,
-iff [the cell part depends only on the class](##forall_isAnalogicallyRegular_domRestrict_iff).
+A paradigm system gives the form of each lexeme at each cell. It is *analogical* under a class of
+operations on forms if the forms at any two cells are related by one operation of the class, the
+same for every lexeme, as in *walk : walks = jump : jumps*. It is *analogically regular* if the
+operations can be taken to be translations, so that the shift between two cells is the same for
+every lexeme.
+
+## Main definitions
+
+* `Morphology.IsAnalogical`: analogy under a class of operations.
+* `Morphology.IsAnalogicallyRegular`: analogy under translations.
+
+## Main results
+
+* `Morphology.isAnalogical_univ_iff`: under arbitrary operations analogy says that
+  each cell determines every other.
+* `Morphology.isAnalogicallyRegular_iff_exists_add`: the regular systems are the sums
+  of a lexeme part and a cell part.
 
 ## References
 
@@ -33,8 +42,8 @@ namespace Morphology
 
 variable {L Cell F G : Type*} {p : ParadigmSystem L Cell F}
 
-/-- A paradigm system is analogical under a class of operations on forms when the forms at any
-two cells are related by one operation of the class, the same for every lexeme. -/
+/-- A paradigm system is **analogical** under a class of operations on forms if the forms at any two
+cells are related by one operation of the class, the same for every lexeme. -/
 def IsAnalogical (ops : Set (F → F)) (p : ParadigmSystem L Cell F) : Prop :=
   ∀ c c', ∃ g ∈ ops, ∀ l, p l c' = g (p l c)
 
@@ -42,8 +51,8 @@ theorem IsAnalogical.mono {ops ops' : Set (F → F)} (h : IsAnalogical ops p) (h
     IsAnalogical ops' p :=
   fun c c' ↦ (h c c').imp fun _ ⟨hg, hp⟩ ↦ ⟨hops hg, hp⟩
 
-/-- Analogy under arbitrary operations says only that the form at each cell determines the form
-at every other cell. -/
+/-- A paradigm system is analogical under arbitrary operations if and only if the form at each cell
+determines the form at every other cell. -/
 theorem isAnalogical_univ_iff :
     IsAnalogical Set.univ p ↔ ∀ c c', (p · c').FactorsThrough (p · c) := by
   refine ⟨fun h c c' l l' hl ↦ ?_, fun h c c' ↦
@@ -55,8 +64,7 @@ section Add
 
 variable [Add F] [Add G]
 
-/-- A paradigm system is analogically regular when it is analogical under translations, so that
-the shift from the form at one cell to the form at another is the same for every lexeme. -/
+/-- A paradigm system is **analogically regular** if it is analogical under translations. -/
 def IsAnalogicallyRegular (p : ParadigmSystem L Cell F) : Prop :=
   IsAnalogical (Set.range fun v ↦ (· + v)) p
 
@@ -97,10 +105,8 @@ theorem isAnalogicallyRegular_iff_exists_add :
   · rw [show p = fun l c ↦ a l + b c from funext₂ hab]
     exact isAnalogicallyRegular_add a b
 
-/-- A paradigm system is analogically regular within each class of a partition of its lexemes iff
-it is a lexeme part plus a part fixed by the class and the cell, the shift between two cells
-depending only on the class, as plural semantics shifts by semantic class
-([shafaei-bajestan-moradipour-tari-uhrig-baayen-2024]). -/
+/-- A paradigm system is analogically regular within each class of a partition of its lexemes if and
+only if it is the sum of a lexeme part and a part fixed by the class and the cell. -/
 theorem forall_isAnalogicallyRegular_domRestrict_iff {K : Type*} (κ : L → K) :
     (∀ k, IsAnalogicallyRegular ((κ ⁻¹' {k}).domRestrict p)) ↔
       ∃ (a : L → F) (b : K → Cell → F), ∀ l c, p l c = a l + b (κ l) c := by

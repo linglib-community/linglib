@@ -13,26 +13,32 @@ public import Mathlib.Computability.Language
 /-!
 # Tier-based strictly local languages
 
-This file defines the tier-based strictly `k`-local languages. A grammar is a tier, a decidable
-set of symbols, with a strictly local grammar read on the projection that erases the symbols off
-the tier, so a constraint binds tier-adjacent symbols across any material off it. On the whole
-alphabet as tier the grammar is strictly local, so [the class contains the strictly local
-languages](##Language.IsStrictlyLocal.toIsTierStrictlyLocal), and star-freeness survives
-preimages under erasure, so [the class is star-free](##Language.IsTierStrictlyLocal.isStarFree).
-For `2 ≤ k` a language is tier-based strictly `k`-local [exactly when some tier holds its salient
-symbols and the language is closed under suffix substitution across middles with one
-projection](##Language.isTierStrictlyLocal_iff_exists_tier), and [the salient symbols form
-the least tier](##Language.IsTierStrictlyLocal.exists_salient_tier).
+A *tier-based strictly `k`-local* grammar consists of a tier, a decidable set of symbols, and a
+strictly local grammar that reads a word after the symbols off the tier are erased. A constraint
+therefore binds symbols that are adjacent on the tier, across any material off it. In Samala
+sibilant harmony the tier holds the sibilants, and the grammar forbids an adjacent `s` and `ʃ`.
+
+## Main definitions
+
+* `TierStrictlyLocalGrammar`: a tier with a strictly local grammar.
+* `Language.IsTierStrictlyLocal`: the languages of such grammars.
+
+## Main results
+
+* `Language.IsStrictlyLocal.toIsTierStrictlyLocal`: the class contains the strictly local languages.
+* `Language.IsTierStrictlyLocal.isStarFree`: its members are star-free.
+* `Language.isTierStrictlyLocal_iff_exists_tier`: Lambert's characterization by suffix substitution.
+* `Language.IsTierStrictlyLocal.exists_salient_tier`: the salient symbols form the least tier.
 
 ## Implementation notes
 
-A tier is a decidable predicate, as in `Language.tierBased`, and Lambert's characterization
-quantifies over tiers as that does. A symbol is freely insertable and deletable when it is not
-salient, its syntactic class being the identity, the algebraic form of Lambert's self-loops on
-every state of the canonical automaton. The projection is padded with `k - 1` boundaries on each side, as in
-Lambert's anchored models. Under Heinz, Rawal and Tanner's single boundary, a word whose
-projection has fewer than `k - 2` symbols has no `k`-factors and so lies in every language of
-width `k`.
+A tier is a decidable predicate, as in `Language.tierBased`. A symbol is *salient* if it is not
+freely insertable and deletable, that is, if its syntactic class is not the identity. This is the
+algebraic form of Lambert's self-loops on every state of the canonical automaton.
+
+The projection is padded with `k - 1` boundaries on each side, as in Lambert's anchored models.
+Under Heinz, Rawal and Tanner's single boundary, a word whose projection has fewer than `k - 2`
+symbols has no `k`-factors and so lies in every language of width `k`.
 
 ## References
 

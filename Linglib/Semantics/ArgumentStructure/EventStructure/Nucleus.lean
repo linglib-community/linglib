@@ -5,33 +5,35 @@ public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 /-!
 # The event nucleus
 
-This file defines the nucleus of [moens-steedman-1988]: a preparatory process, the culmination
-that completes it, and the consequent state of the culmination. For a relation `C` between a
-process and an event that completes it and a relation `B` between an event and a state it gives
-rise to, a nucleus is a path through `C` and then `B`.
+The *nucleus* of an event, in the sense of Moens and Steedman, consists of a preparatory process,
+the culmination that completes it, and the consequent state of the culmination. For *Mary climbed
+the mountain* these are the climb, the arrival at the top, and the state of being there. For a
+relation `C` between a process and an event that completes it and a relation `B` between an event
+and a state it gives rise to, a nucleus is a path through `C` and then `B`.
 
 ## Main definitions
 
-* `EventStructure.Nucleus`: a preparation, a culmination and a consequent state, linked by a
-  completion relation and a relation of giving rise to a state.
-* `Nucleus.map`: a nucleus along two relations is a nucleus along any larger ones.
+* `ArgumentStructure.EventStructure.Nucleus`: a preparation, a culmination and a consequent state,
+  linked by a completion relation and a relation of giving rise to a state.
+* `ArgumentStructure.EventStructure.Nucleus.map`: a nucleus along two relations is a nucleus along
+  any larger ones.
 
 ## Main results
 
-* `Nucleus.exists_iff`: an event is the preparation of a nucleus with a `p`-state as its
-  consequent state iff `◇[C] (◇[B] p)` holds of it.
-* `Template.denote_cause_achievement_iff`: where completion is causation, a causative of a
-  change of state denotes the preparations of the nuclei whose consequent state the root
-  describes.
+* `ArgumentStructure.EventStructure.Nucleus.exists_iff`: an event is the preparation of a nucleus
+  with a `p`-state as its consequent state if and only if `◇[C] (◇[B] p)` holds of it.
+* `ArgumentStructure.EventStructure.Template.denote_cause_achievement_iff`: where completion is
+  causation, a causative of a change of state denotes the preparations of the nuclei whose
+  consequent state the root describes.
 
 ## Implementation notes
 
 * The completion relation is a parameter and not the `cause` of a model. The preparation of the
   source's nucleus is the process by which the culmination is accomplished, a relation of
-  contingency, and an analysis may or may not take it to be causation. The templates of
-  [rappaport-hovav-levin-1998] do: their accomplishment is a causative.
-* A `Nucleus` is one path. The parts of the source's nucleus may themselves be compound; here
-  they are other eventualities of the same carrier.
+  contingency, and an analysis may or may not take it to be causation. The templates of Rappaport
+  Hovav and Levin do, since their accomplishment is a causative.
+* A `Nucleus` is one path. The parts of the source's nucleus may themselves be compound; here they
+  are other eventualities of the same carrier.
 
 ## References
 

@@ -10,15 +10,28 @@ public import Linglib.Core.Computability.Subsequential
 /-!
 # Side dependence for string functions
 
-A string function [depends boundedly on a side](##Subregular.BoundedDependence) when one margin
-serves every output coordinate: the output at `i` factors through the input not `N`-far from `i` on
-that side. A length-preserving subsequential function [is bounded ahead of its
-scan](##Subregular.BoundedDependence.right_of_isLeftSubsequential), so [a target flipped from
-arbitrarily far on either side](##Subregular.TwoSidedUnboundedDependence) [rules out a subsequential
-function in either direction](##Subregular.TwoSidedUnboundedDependence.not_isSubsequential). An
-[unbounded circumambient](##Subregular.IsUnboundedCircumambient) map asks more: the change at the
-target needs both sides, so a far perturbation on either side alone undoes it. Both are witnessed
-by a target in a run of filler between two flanks that can be edited separately.
+A string function *depends boundedly* on a side if one margin `N` suffices for every output
+coordinate, in the sense that the output at `i` is determined by the input up to distance `N` from
+`i` on that side. A length-preserving subsequential function that reads from left to right depends
+boundedly on its right.
+
+A function has *two-sided unbounded dependence* if a target can be changed from arbitrarily far on
+either side, and then it is not subsequential in either direction. An *unbounded circumambient* map
+asks for more, that the change at the target need both sides. In unbounded tonal plateauing, for
+example, a syllable becomes high if there is a high tone on each side of it, however far away.
+
+## Main definitions
+
+* `Subregular.BoundedDependence`: bounded dependence on a side.
+* `Subregular.TwoSidedUnboundedDependence`: unbounded dependence on both sides.
+* `Subregular.IsUnboundedCircumambient`: unbounded circumambience.
+
+## Main results
+
+* `Subregular.BoundedDependence.right_of_isLeftSubsequential`: a length-preserving left
+  subsequential function depends boundedly on its right.
+* `Subregular.TwoSidedUnboundedDependence.not_isSubsequential`: two-sided unbounded dependence rules
+  out a subsequential function in either direction.
 
 ## Implementation notes
 

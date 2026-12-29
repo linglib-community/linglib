@@ -18,36 +18,32 @@ public import Linglib.Syntax.Person.Defs
 /-!
 # Pronouns
 
-This file defines the pronoun as a lexical object: an exponent with the cells of the pronoun
-paradigm it fills. A cell is a bundle of a person, a clusivity, a number, a gender and a case, as a
-grammar's table labels it. Most forms fill one cell, and a syncretic form several: German *Sie*
-fills the polite second person in both numbers, and Italian *le* the third person singular feminine
-dative and the plural feminine accusative. The person, number, gender and case of a pronoun are
-those its cells share, so *le* is a third person feminine with no number and no case. The kinds
-extend it, each in its own file: the personal, logophoric, reflexive and reciprocal pronouns, and
-the proforms with their interrogative, indefinite and demonstrative kinds. A pronoun has no
-denotation or pronoun type of its own; the kind supplies them. The cells are labels: the referential
-categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its token is in
-`Syntax/Category/Pronoun/Word.lean`.
+A *pronoun* is an exponent together with the cells of the pronoun paradigm that it fills. A cell is
+a bundle of a person, a clusivity, a number, a gender and a case. Most forms fill one cell, and a
+syncretic form several. German *Sie* fills the polite second person in both numbers.
+
+The person, number, gender and case of a pronoun are those that its cells share. Italian *le* fills
+the third person singular feminine dative and the plural feminine accusative, so it is a third
+person feminine with no number and no case.
+
+The *strength* of a pronoun is its class in the typology of Cardinaletti and Starke, which orders
+clitic, weak and strong pronouns by structural deficiency.
 
 ## Main definitions
 
-* `Pronoun.Strength`: the clitic, weak and strong classes of Cardinaletti and Starke, a
-  bounded linear order by structural deficiency.
-* `Pronoun`: an exponent and the cells it fills, with its script form and the strength class of
-  its series.
-* `Pronoun.form`: the surface form of the exponent.
-* `Pronoun.cell`: the features that the cells of a pronoun share, with `Pronoun.person`,
-  `Pronoun.clusivity`, `Pronoun.number`, `Pronoun.gender` and `Pronoun.case` its values.
-* `Pronoun.cases`: the cases of the cells of a pronoun.
-* `Pronoun.ofTable label table f`: the pronoun of the form `f`, filling every cell that a table with
-  labelled cells gives it.
+* `Pronoun.Strength`: the clitic, weak and strong classes.
+* `Pronoun`: an exponent and the cells it fills.
+* `Pronoun.cell`: the features that the cells of a pronoun share.
+* `Pronoun.ofTable`: the pronoun of a form in a table with labelled cells.
 
 ## Main results
 
 * `Pronoun.cell_ofTable`: a pronoun of a table has the features that the labels of its cells share.
 
 ## Implementation notes
+
+A pronoun has no denotation or pronoun type of its own. The kinds of pronoun extend it and supply
+them. The cells are labels, and the referential categories they cover are defined separately.
 
 A pronoun is its morphs in surface order, as an adposition and a complementizer are, and its form
 is derived from them. A pronoun of one word is one free morph, a noun phrase of two parts such as
@@ -77,8 +73,8 @@ inductive Pronoun.Strength where
   /-- A weak pronoun is a deficient phrase, confined to derived positions and not coordinable,
   yet a prosodic word, as German *es* and Italian dative *loro*. -/
   | weak
-  /-- A non-deficient phrase: coordinable, modifiable and free to stand in peripheral
-  positions, as Italian and French *lui*. -/
+  /-- A strong pronoun is a phrase that is not deficient. It can be coordinated and modified and can
+  stand in peripheral positions, as Italian and French *lui*. -/
   | strong
   deriving DecidableEq, Repr
 
@@ -105,8 +101,7 @@ end Pronoun.Strength
 
 /-! ### The pronoun -/
 
-/-- A pronoun is an exponent with the cells of the paradigm it fills, the core every pronoun
-kind shares. -/
+/-- A **pronoun** is an exponent with the cells of the paradigm that it fills. -/
 @[ext]
 structure Pronoun where
   /-- The exponent, in surface order, romanized or orthographic. -/
@@ -140,15 +135,15 @@ def person : Option Person := p.cell.person
 /-- The clusivity that the cells of a pronoun share. -/
 def clusivity : Option Clusivity := p.cell.clusivity
 
-/-- The number that the cells of a pronoun share, none for Italian *si*, which is singular and
-plural. -/
+/-- The number that the cells of a pronoun share. Italian *si*, which is singular and plural, has
+none. -/
 def number : Option Number := p.cell .number
 
 /-- The gender that the cells of a pronoun share. -/
 def gender : Option UD.Gender := p.cell .gender
 
-/-- The case that the cells of a pronoun share, none for a form such as English *you* that does not
-distinguish the nominative from the accusative. -/
+/-- The case that the cells of a pronoun share. English *you*, which does not distinguish the
+nominative from the accusative, has none. -/
 def case : Option Case := p.cell .case
 
 /-- The cases of the cells of a pronoun. -/
@@ -161,8 +156,8 @@ section Table
 variable {C : Type*} [Fintype C] (label : C → Agreement.Features) (table : C → Finset String)
   (f : String)
 
-/-- The pronoun of the free word `f` of a table whose cell `c` is labelled `label c`, filling
-every cell the table gives it. -/
+/-- The pronoun of the free word `f` of a table, whose cell `c` is labelled `label c`. It fills
+every cell that the table gives it. -/
 def ofTable : Pronoun :=
   { morphs := [.free f], cells := (Morphology.formCellsOf table f).image label }
 

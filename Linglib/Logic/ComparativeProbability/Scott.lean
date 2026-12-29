@@ -1,13 +1,9 @@
 module
 
-public import Linglib.Core.Basic.Sign
 public import Linglib.Core.LinearAlgebra.Matrix.Motzkin
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Logic.ComparativeProbability.Cancellation
 public import Linglib.Logic.ComparativeProbability.Representability
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Order.Ring.Abs
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
@@ -19,8 +15,9 @@ probability measure iff `W` is strictly more likely than `∅`, every set is at 
 cancellation characterize the orders of weightings of the atoms whose weights may be negative.
 
 Measures satisfy cancellation because balanced families of measurable sets have the same total
-measure, on any measurable space. The converse uses the sign-vector form of cancellation of
-`Cancellation.lean`.
+measure, on any measurable space. For the converse, each comparison that fails is refuted by a
+weighting of the atoms that respects every comparison that holds, and for a total relation the sum
+of these weightings induces the relation.
 
 ## Main results
 
@@ -29,10 +26,12 @@ measure, on any measurable space. The converse uses the sign-vector form of canc
   order a finite measure induces satisfies cancellation.
 * `MeasureTheory.Measure.not_asymmRel_of_balanced`: a balanced family of comparisons is never
   satisfied with one strict.
-* `ComparativeProbability.SignCancellation.exists_weights`: the transposition direction, a
-  weighting of the atoms.
-* `ComparativeProbability.SignCancellation.representable`: the weighting normalized to a
-  probability measure.
+* `ComparativeProbability.GeneralizedCancellation.exists_weights_lt`: a comparison that fails is
+  refuted by a weighting of the atoms that respects every comparison that holds.
+* `ComparativeProbability.Cancellation.exists_weights`: a total relation satisfying cancellation
+  is the order of a weighting of the atoms.
+* `ComparativeProbability.Cancellation.representable`: the weighting normalized to a probability
+  measure.
 * `ComparativeProbability.exists_weights_iff`: totality and cancellation characterize the orders
   of weightings.
 * `ComparativeProbability.representable_iff`: Scott's theorem.
@@ -41,12 +40,11 @@ measure, on any measurable space. The converse uses the sign-vector form of canc
 
 ## Implementation notes
 
-The hard direction is Motzkin's transposition theorem for an integer matrix
-(`Matrix.motzkin_int`). The matrix has a row for each valid comparison, strict where the
-comparison does not hold reversed. A rational solution weights the atoms, and its normalization
-weights the Dirac measures of a representing measure. The alternative is a list of valid
-comparisons, with repetitions, that sums to zero and contains a strict one, which is a multiset
-violating `SignCancellation`.
+The separation step is Motzkin's transposition theorem for the integer matrix with a row
+`1_X - 1_Y` for each comparison `X ≿ Y` that holds and one strict row `1_B - 1_A` for the comparison
+`A ≿ B` that fails. A rational solution is the weighting. The alternative is a list of valid
+comparisons, with repetitions, that is balanced against some number of copies of `(B, A)`, from
+which generalized cancellation concludes `A ≿ B`.
 
 ## References
 
@@ -115,103 +113,77 @@ theorem Representable.cancellation [MeasurableSpace W] [DiscreteMeasurableSpace 
   obtain ⟨μ, _, rfl⟩ := h
   exact μ.cancellation
 
-/-! ### The transposition direction -/
+/-! ### Weightings of the atoms -/
 
-section Motzkin
+section Weights
 
 open scoped Classical Matrix
 open MeasureTheory
 
-variable [Fintype W] (r : Set W → Set W → Prop)
+variable [Fintype W] {r : Set W → Set W → Prop}
 
-/-- `coeffs r` has a row for each comparison `v`, `v` itself if it holds in `r` and `0`
-otherwise. -/
-private noncomputable def coeffs : Matrix (W → SignType) W ℤ :=
-  Matrix.of fun v j ↦ if r (posSupport v) (negSupport v) then (v j : ℤ) else 0
+/-- The comparison a row stands for: `(B, A)` for the strict row, a valid comparison otherwise. -/
+private def side (A B : Set W) (o : Option {p : Set W × Set W // r p.1 p.2}) : Set W × Set W :=
+  o.elim (B, A) (↑)
 
-/-- The comparisons that hold in `r` and do not hold reversed. -/
-private def strict : Set (W → SignType) :=
-  {v | r (posSupport v) (negSupport v) ∧ ¬r (negSupport v) (posSupport v)}
-
-/-- `ofSets A B` is the sign vector `+1` on `A` and `-1` on `B`. -/
-private noncomputable def ofSets (A B : Set W) (i : W) : SignType :=
-  if i ∈ A then 1 else if i ∈ B then -1 else 0
+/-- `coeffs A B` has a row `1_X - 1_Y` for each comparison `X ≿ Y` and a row `1_B - 1_A`. -/
+private noncomputable def coeffs (A B : Set W) :
+    Matrix (Option {p : Set W × Set W // r p.1 p.2}) W ℤ :=
+  Matrix.of fun o j ↦ (side A B o).1.indicator 1 j - (side A B o).2.indicator 1 j
 
 omit [Fintype W] in
-private theorem posSupport_ofSets (A B : Set W) : posSupport (ofSets A B) = A := by
-  ext i
-  simp only [mem_posSupport, ofSets]
-  split_ifs <;> simp_all
+private theorem cast_indicator_one (X : Set W) (j : W) :
+    ((X.indicator (1 : W → ℕ) j : ℕ) : ℤ) = X.indicator (1 : W → ℤ) j := by
+  by_cases h : j ∈ X <;> simp [h]
 
-omit [Fintype W] in
-private theorem negSupport_ofSets {A B : Set W} (h : Disjoint A B) :
-    negSupport (ofSets A B) = B := by
-  ext i
-  simp only [mem_negSupport, ofSets]
-  split_ifs <;> simp_all [Set.disjoint_left.mp h]
+/-- Under generalized cancellation a comparison that fails is refuted by a weighting of the atoms
+that respects every comparison that holds. -/
+theorem GeneralizedCancellation.exists_weights_lt (h : GeneralizedCancellation r) {A B : Set W}
+    (hAB : ¬r A B) :
+    ∃ x : W → ℚ, (∀ X Y, r X Y → ∑ j, Y.indicator x j ≤ ∑ j, X.indicator x j) ∧
+      ∑ j, A.indicator x j < ∑ j, B.indicator x j := by
+  rcases Matrix.motzkin_int (coeffs (r := r) A B) {none} with ⟨x, hx, hxS⟩ | ⟨m, hm, o, rfl, hmo⟩
+  · have hrow (o) : ((coeffs (r := r) A B).map (↑) *ᵥ x) o =
+        ∑ j, (side A B o).1.indicator x j - ∑ j, (side A B o).2.indicator x j := by
+      simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, coeffs, Matrix.of_apply]
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      by_cases h1 : j ∈ (side A B o).1 <;> by_cases h2 : j ∈ (side A B o).2 <;> simp [h1, h2]
+    refine ⟨x, fun X Y hXY ↦ ?_, ?_⟩
+    · have := hx (some ⟨(X, Y), hXY⟩)
+      rw [hrow] at this
+      simpa [side] using this
+    · have := hxS none rfl
+      rw [hrow] at this
+      simpa [side] using this
+  · refine absurd (h.of_fintype (ι := Σ p : {p : Set W × Set W // r p.1 p.2}, Fin (m (some p)))
+      (m none - 1) (fun i ↦ i.1.1.1) (fun i ↦ i.1.1.2) B A (funext fun j ↦ ?_) fun i ↦ i.1.2) hAB
+    have hj := congrFun hm j
+    simp only [Matrix.vecMul, dotProduct, coeffs, Matrix.of_apply, Fintype.sum_option, side,
+      Option.elim_none, Option.elim_some, Pi.zero_apply, mul_sub, Finset.sum_sub_distrib] at hj
+    simp only [Finset.sum_apply, Pi.add_apply, Pi.smul_apply, Fintype.sum_sigma,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.sub_add_cancel hmo, smul_eq_mul]
+    apply Nat.cast_injective (R := ℤ)
+    push_cast [cast_indicator_one]
+    linarith
 
-private theorem sum_ofSets_mul {A B : Set W} (h : Disjoint A B) (x : W → ℚ) :
-    ∑ j, (ofSets A B j : ℚ) * x j = ∑ j, A.indicator x j - ∑ j, B.indicator x j := by
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  by_cases hA : j ∈ A <;> by_cases hB : j ∈ B
-  · exact absurd hB (Set.disjoint_left.mp h hA)
-  all_goals simp [ofSets, hA, hB]
-
-private theorem rel_iff_of_feasible [Std.Total r] [IsQualitativeAdditive r] {x : W → ℚ}
-    (hx : 0 ≤ (coeffs r).map (↑) *ᵥ x)
-    (hxS : ∀ v ∈ strict r, 0 < ((coeffs r).map (↑) *ᵥ x) v) (A B : Set W) :
-    r A B ↔ ∑ j, B.indicator x j ≤ ∑ j, A.indicator x j := by
-  have hsets (C D : Set W) (hd : Disjoint C D) (hg : r C D) :
-      ∑ j, D.indicator x j ≤ ∑ j, C.indicator x j ∧
-        (¬r D C → ∑ j, D.indicator x j < ∑ j, C.indicator x j) := by
-    have hv : r (posSupport (ofSets C D)) (negSupport (ofSets C D)) := by
-      rwa [posSupport_ofSets, negSupport_ofSets hd]
-    have hrow : ((coeffs r).map (↑) *ᵥ x) (ofSets C D) = ∑ j, (ofSets C D j : ℚ) * x j := by
-      simp [coeffs, Matrix.mulVec, dotProduct, hv]
-    rw [← sub_nonneg, ← sub_pos, ← sum_ofSets_mul hd, ← hrow]
-    exact ⟨hx _, fun hn ↦ hxS _ ⟨hv, by rwa [posSupport_ofSets, negSupport_ofSets hd]⟩⟩
-  have hdisj (C D : Set W) (hd : Disjoint C D) :
-      r C D ↔ ∑ j, D.indicator x j ≤ ∑ j, C.indicator x j :=
-    ⟨fun h ↦ (hsets C D hd h).1, fun h ↦ by
-      by_contra hCD
-      exact ((hsets D C hd.symm ((total_of r C D).resolve_left hCD)).2 hCD).not_ge h⟩
-  have hsplit (C D : Set W) :
-      ∑ j, C.indicator x j = ∑ j, (C \ D).indicator x j + ∑ j, (C ∩ D).indicator x j := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases hC : j ∈ C <;> by_cases hD : j ∈ D <;> simp [hC, hD]
-  rw [rel_iff_sdiff (r := r) A B, hdisj _ _ disjoint_sdiff_sdiff, hsplit A B, hsplit B A,
-    Set.inter_comm B A, add_le_add_iff_right]
-
-private theorem not_signCancellation_of_certificate {m : (W → SignType) → ℕ}
-    (hm : (fun v ↦ (m v : ℤ)) ᵥ* coeffs r = 0) {v : W → SignType} (hv : v ∈ strict r)
-    (hmv : 0 < m v) : ¬SignCancellation r := by
-  intro hcancel
-  -- the multiset with `m u` copies of each valid comparison `u`
-  set M : Multiset (W → SignType) := (Finset.univ.filter fun u ↦
-    r (posSupport u) (negSupport u)).val.bind fun u ↦ Multiset.replicate (m u) u with hM
-  have hmem (u : W → SignType) : u ∈ M ↔ r (posSupport u) (negSupport u) ∧ 0 < m u := by
-    simp [M, Multiset.mem_bind, Multiset.mem_replicate, Nat.pos_iff_ne_zero]
-  refine hv.2 (hcancel M (fun u hu ↦ ((hmem u).1 hu).1) (funext fun i ↦ ?_) v
-    ((hmem v).2 ⟨hv.1, hmv⟩))
-  have h := congrFun hm i
-  simp only [Matrix.vecMul, dotProduct, coeffs, Matrix.of_apply, Pi.zero_apply, mul_ite,
-    mul_zero] at h
-  rw [Pi.zero_apply, ← h, ← Finset.sum_filter]
-  simp [M, comparisonSum, Multiset.map_bind, Multiset.sum_bind, Multiset.map_replicate,
-    Multiset.sum_replicate]
-  rfl
-
-/-- A total, qualitatively additive relation on the subsets of a finite set that satisfies
-sign-vector cancellation is the order of a weighting of the atoms, whose weights may be
-negative. -/
-theorem SignCancellation.exists_weights {r : Set W → Set W → Prop} [Std.Total r]
-    [IsQualitativeAdditive r] (h : SignCancellation r) :
+/-- A total relation on the subsets of a finite set that satisfies cancellation is the order of a
+weighting of the atoms, whose weights may be negative. -/
+theorem Cancellation.exists_weights [Std.Total r] (h : Cancellation r) :
     ∃ x : W → ℚ, ∀ A B, r A B ↔ ∑ j, B.indicator x j ≤ ∑ j, A.indicator x j := by
-  rcases Matrix.motzkin_int (coeffs r) (strict r) with ⟨x, hx, hxS⟩ | ⟨m, hm, v, hv, hmv⟩
-  · exact ⟨x, rel_iff_of_feasible r hx hxS⟩
-  · exact absurd h (not_signCancellation_of_certificate r hm hv hmv)
+  -- add up one weighting for each comparison that fails
+  choose f hf hlt using fun p : {p : Set W × Set W // ¬r p.1 p.2} ↦
+    h.generalizedCancellation.exists_weights_lt p.2
+  have hsum (A : Set W) : ∑ j, A.indicator (∑ p, f p) j = ∑ p, ∑ j, A.indicator (f p) j := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun j _ ↦ by by_cases hj : j ∈ A <;> simp [hj]
+  refine ⟨∑ p, f p, fun A B ↦ ?_⟩
+  rw [hsum, hsum]
+  refine ⟨fun hAB ↦ Finset.sum_le_sum fun p _ ↦ hf p A B hAB, fun hle ↦ ?_⟩
+  by_contra hAB
+  exact hle.not_gt <| Finset.sum_lt_sum
+    (fun p _ ↦ hf p B A ((total_of r A B).resolve_left hAB))
+    ⟨⟨(A, B), hAB⟩, Finset.mem_univ _, hlt ⟨(A, B), hAB⟩⟩
 
 /-- Nonnegative weights on the atoms of a finite carrier with positive total normalize to a
 probability measure. -/
@@ -232,10 +204,10 @@ theorem exists_measure_real_eq_sum_indicator_div [MeasurableSpace W] [DiscreteMe
   by_cases hj : j ∈ A <;> simp [hj]
 
 /-- **Scott's theorem**, hard direction. A qualitative probability on a finite carrier
-satisfying sign-vector cancellation is represented by a probability measure, the normalization
-of its weighting of the atoms. -/
-theorem SignCancellation.representable [MeasurableSpace W] [DiscreteMeasurableSpace W]
-    {r : Set W → Set W → Prop} [IsQualitativeProbability r] (h : SignCancellation r) :
+satisfying cancellation is represented by a probability measure, the normalization of its
+weighting of the atoms. -/
+theorem Cancellation.representable [MeasurableSpace W] [DiscreteMeasurableSpace W]
+    [IsQualitativeProbability r] (h : Cancellation r) :
     Representable r := by
   obtain ⟨x, hx⟩ := h.exists_weights
   have hσ : 0 < ∑ j, x j := by simpa using (hx ∅ Set.univ).not.1 not_rel_empty_univ
@@ -245,7 +217,7 @@ theorem SignCancellation.representable [MeasurableSpace W] [DiscreteMeasurableSp
   rw [μ.preimage_ge_iff_real, hm, hm, div_le_div_iff_of_pos_right (by exact_mod_cast hσ),
     Rat.cast_le, hx]
 
-end Motzkin
+end Weights
 
 /-! ### Scott's theorem -/
 
@@ -273,14 +245,13 @@ theorem exists_weights_iff [Fintype W] {r : Set W → Set W → Prop} :
   refine ⟨fun ⟨x, hx⟩ ↦ ?_, fun ⟨_, h⟩ ↦ ?_⟩
   · obtain rfl : r = fun A B ↦ _ := funext₂ fun A B ↦ propext (hx A B)
     exact ⟨⟨fun A B ↦ le_total _ _⟩, cancellation_sum_indicator x⟩
-  · have := h.isQualitativeAdditive
-    exact h.signCancellation.exists_weights
+  · exact h.exists_weights
 
 /-- **Scott's theorem** for a qualitative probability. -/
 theorem representable_iff_cancellation [Fintype W] [MeasurableSpace W] [DiscreteMeasurableSpace W]
     (r : Set W → Set W → Prop) [IsQualitativeProbability r] :
     Representable r ↔ Cancellation r :=
-  ⟨Representable.cancellation, fun h ↦ h.signCancellation.representable⟩
+  ⟨Representable.cancellation, fun h ↦ h.representable⟩
 
 /-- **Scott's theorem**. A relation on the subsets of a finite set is induced by a probability
 measure iff the whole space is strictly more likely than `∅`, every set is at least as likely
@@ -293,6 +264,6 @@ theorem representable_iff [Fintype W] [MeasurableSpace W] [DiscreteMeasurableSpa
     obtain ⟨μ, _, rfl⟩ := h
     exact ⟨inferInstance, rel_empty, inferInstance, hc⟩
   · have := h.isQualitativeProbability hnn
-    exact h.signCancellation.representable
+    exact h.representable
 
 end ComparativeProbability

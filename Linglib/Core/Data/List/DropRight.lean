@@ -10,11 +10,17 @@ public import Mathlib.Data.List.DropRight
 /-!
 # Lemmas about `List.rtake` and `List.rdrop`
 
-`Mathlib/Data/List/DropRight.lean` defines `l.rtake n` and `l.rdrop n`, the last `n` elements of
-`l` and `l` without them. This file mirrors at the tail the API of `List.take` and `List.drop` in
-`Init/Data/List/`. Reversal [exchanges](##List.rtake_reverse) `l.rtake n` and `l.take n`, and
-`l.rtake n` is [the longest suffix of `l` of length at most `n`](##List.suffix_rtake_iff).
-[UPSTREAM] candidates for `Mathlib/Data/List/DropRight.lean`.
+The last `n` elements of a list `l` are `l.rtake n`, and `l` without them is `l.rdrop n`. The lemmas
+mirror at the tail the API of `List.take` and `List.drop`.
+
+## Main results
+
+* `List.rtake_reverse`: reversal exchanges `List.rtake` and `List.take`.
+* `List.suffix_rtake_iff`: `l.rtake n` is the longest suffix of `l` of length at most `n`.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Data/List/DropRight.lean`.
 -/
 
 public section

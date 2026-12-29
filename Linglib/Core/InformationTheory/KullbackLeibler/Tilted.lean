@@ -11,18 +11,10 @@ public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 /-!
 # Kullback–Leibler divergence from a tilted measure
 
-For probability measures `q` and `μ` and a function `f`, the divergence of `q` from the tilted
-measure `μ.tilted f` is `KL(q ‖ μ) - ∫ f ∂q + log ∫ exp f ∂μ`. Since a divergence is nonnegative and
-vanishes only between equal measures, `∫ f ∂q - KL(q ‖ μ)` is at most `log ∫ exp f ∂μ`, with
-equality exactly at `μ.tilted f`. This is the Gibbs variational principle. For a σ-finite `μ` the
-same three statements hold with `∫ llr q μ ∂q` in place of `KL(q ‖ μ)`; the counting measure on a
-finite type is the case of Shannon entropy. Read as a lower bound on the divergence, the principle
-is the Donsker–Varadhan inequality, which holds in `ℝ≥0∞` with no condition relating `q` to `μ`.
-
-Suppose `f` has the same integral against `q` as against `μ.tilted f`. Then the divergences add:
-`KL(q ‖ μ) = KL(q ‖ μ.tilted f) + KL(μ.tilted f ‖ μ)`. This is the Pythagorean identity for the
-tilted measure. The tilted measure is the closest to `μ` among the measures against which the
-integral of `f` is at least its integral against `μ.tilted f`.
+The *tilted* measure `μ.tilted f` has density proportional to `exp f` with respect to `μ`. For a
+probability measure `q`, the divergence of `q` from it is `KL(q ‖ μ) - ∫ f ∂q + log ∫ exp f ∂μ`.
+Since a divergence is nonnegative, `∫ f ∂q - KL(q ‖ μ)` is at most `log ∫ exp f ∂μ`, with equality
+only at the tilted measure. This is the *Gibbs variational principle*.
 
 ## Main results
 

@@ -13,25 +13,35 @@ public import Mathlib.Algebra.Group.TypeTags.Basic
 /-!
 # Invariants of CCG derivations
 
-Give each atom a value in a group. Every category then has a value: `X/Y` has the value of `X`
-times the inverse of the value of `Y`, and `X\Y` the inverse of the value of `Y` times the value
-of `X`. A harmonic rule multiplies the values of its daughters, so [the value of the category of
-a harmonic derivation is the product, in order, of the values of its
-leaves](##CCG.Derivation.eval_eq_prod_cats). A string of categories whose product is not the
-value of `S` therefore has no harmonic derivation of `S`, whatever the rule system. Type-raising
-leaves the value unchanged. In the free group on the atoms the value is the free group
-interpretation of [pentus-1993].
+Give each atom a value in a group. Every category then has a value, for which `X/Y` has the value of
+`X` times the inverse of the value of `Y`, and `X\Y` the inverse of the value of `Y` times the value
+of `X`. A transitive verb `(S\NP)/NP`, for example, has the value `np⁻¹ * s * np⁻¹`, and the product
+along *John saw Mary* is `s`.
 
-Crossing composition changes the order of the factors, so it preserves the product only in a
-commutative group, where [every derivation has the
-invariant](##CCG.Derivation.eval_eq_prod_cats_of_comm). The count of an atom in a category
-([van-benthem-1986]) is its value in the integers when that atom is sent to `1` and the others
-to `0`, and [the count invariant](##CCG.Derivation.count_eq_sum) is this commutative case.
+A harmonic rule multiplies the values of its daughters, so a string of categories whose product is
+not the value of `S` has no harmonic derivation of `S`. Crossing composition changes the order of
+the factors and preserves the product only in a commutative group.
 
-## References
+The *count* of an atom in a category is its value in the integers when that atom is sent to `1` and
+the others to `0`.
 
-* [pentus-1993]
-* [van-benthem-1986]
+## Main definitions
+
+* `CCG.Cat.eval`: the value of a category.
+* `CCG.Cat.count`: the count of an atom in a category.
+
+## Main results
+
+* `CCG.Derivation.eval_eq_prod_cats`: the category of a harmonic derivation has the product of the
+  values of its leaves.
+* `CCG.Derivation.eval_eq_prod_cats_of_comm`: in a commutative group every derivation has this
+  property.
+* `CCG.Derivation.count_eq_sum`: the count invariant.
+
+## Implementation notes
+
+In the free group on the atoms the value is Pentus's free group interpretation, and the count is van
+Benthem's.
 
 ## References
 

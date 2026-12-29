@@ -10,10 +10,10 @@ public import Mathlib.Probability.UniformOn
 /-!
 # The uniform measure on a finite set
 
-`ProbabilityTheory.uniformOn s` gives `t` the proportion $|s ∩ t| / |s|$, and is `0` when `s` is
-infinite. This file evaluates it in `ℝ≥0∞` and on reals, at points, finsets and predicates, and
-computes its almost-everywhere filter, the principal filter of `s`. On `Set.univ` of a finite type
-that filter is `⊤`, so the uniform measure there dominates every measure.
+The uniform measure on a finite set `s` gives `t` the proportion $|s ∩ t| / |s|$. Mathlib defines it
+as `ProbabilityTheory.uniformOn s`, which is `0` if `s` is infinite. The lemmas here evaluate it at
+points, finsets and predicates, in `ℝ≥0∞` and on reals, and compute its almost-everywhere filter,
+which is the principal filter of `s`.
 
 ## TODO
 

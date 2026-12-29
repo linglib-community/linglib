@@ -15,35 +15,28 @@ public import Linglib.Syntax.Person.Defs
 /-!
 # English auxiliaries
 
-This file defines the English auxiliary verbs of the Cambridge grammar: the modals *can*, *may*,
-*will*, *shall*, *must*, *ought*, *need* and *dare*, with the preterites *could*, *might*,
-*would* and *should*, and the non-modals *be*, *have* and *do*. The entries are primary forms,
-present or preterite, neutral or negative. A modal has one present form for every subject;
-*have* and *do* tell the third person singular from the plain present; and *be* shows more
-agreement than any other verb. The present and the preterite of *be* and the present of *have*
-and *do* are agreement targets, so that what each agrees in is read off its forms, and their
-entries are its values in cells. The negative forms *can't*, *won't* and the rest are
-inflectional forms in their own right. The infinitival marker *to* is also here, apart from the
-preposition.
+The English auxiliaries are the modals, such as *can* and *must*, and the non-modals *be*, *have*
+and *do*. A modal has one present form for every subject. *Have* and *do* tell the third person
+singular from the plain present, and *be* shows more agreement than any other verb.
 
-## Main declarations
+Up to four auxiliaries combine in a sequence, in the order modal, perfect, progressive, passive, as
+in *It may have been being discussed*. Each determines the form of the next verb.
 
-* `English.Auxiliaries.bePresent`, `bePreterite`, `havePresent`, `doPresent`: the targets.
-* `English.Auxiliaries.ofCell`: the entry of the form of a cell, with the features its cells
-  share.
-* `English.Auxiliaries.modals`, `allAuxiliaries`: the auxiliaries.
+The negative forms, such as *can't* and *won't*, are inflectional forms in their own right.
+
+## Main definitions
+
+* `English.Auxiliaries.modals`, `English.Auxiliaries.allAuxiliaries`: the auxiliaries.
 * `English.Auxiliaries.secondaryForms`: the plain forms and participles of *be* and *have*.
-* `English.Auxiliaries.modal`, `perfect`, `progressive`, `passive`, `sequence`: the auxiliaries
-  of a sequence, each with its forms and the form it determines, in their order.
-* `English.Auxiliaries.paradigm`, `realize_paradigm`: the paradigm of a form of the subject's
-  person and number, which realizes each person and number by that form.
-* `English.Auxiliaries.exists_realizes_of_sublist`, `eq_of_realizes`: every choice among the four
-  auxiliaries is realized in their order, and the forms tell which choice it is.
-* `English.Auxiliaries.canPrecede_iff`: which auxiliary has the form which determines.
-* `English.Auxiliaries.notMem_tail_of_mem_forms_modal`: a modal is the first of a sequence.
-* `English.Auxiliaries.contractions`, `negative`: each auxiliary paired with its negative form.
-* `factorsThrough_havePresent_bePresent`, `not_factorsThrough_bePresent_havePresent`: *be*
-  agrees more than *have* and *do*.
+* `English.Auxiliaries.sequence`: the auxiliaries of a sequence in their order.
+* `English.Auxiliaries.negative`: the negative form of an auxiliary.
+
+## Main results
+
+* `English.Auxiliaries.exists_realizes_of_sublist`: every choice among the four auxiliaries is
+  realized in their order.
+* `English.Auxiliaries.eq_of_realizes`: the forms tell which of the four auxiliaries they realize.
+* `English.Auxiliaries.not_factorsThrough_bePresent_havePresent`: *be* agrees more than *have*.
 
 ## Implementation notes
 
@@ -103,8 +96,8 @@ def cell (p : Person) (n : SgPl) : Cell Value
   | .case => ()
   | .definiteness => ()
 
-/-- The predicate target whose form is `f` of the subject's person and number, given a person
-and the plural that each change the form of the third person singular. -/
+/-- The **predicate target** whose form is `f` of the subject's person and number. A person and the
+plural must each change the form of the third person singular. -/
 def ofForm (f : Person → SgPl → String) (p : Person)
     (hp : f p .singular ≠ f .third .singular) (hn : f .third .plural ≠ f .third .singular) :
     Target Value String :=
@@ -506,7 +499,6 @@ def passive : Construction := { progressive with
   others := being :: progressive.others
   determines := .pastParticiple }
 
-/-- The finite forms computed from the paradigms are the entries of the cells. -/
 theorem finiteForms_perfect : perfect.finiteForms.Perm [have_, has, had] := by decide
 
 theorem finiteForms_progressive : progressive.finiteForms.Perm [am, is_, are, was, were] := by
@@ -519,7 +511,7 @@ def sequence : List Construction := [modal, perfect, progressive, passive]
 /-- Each auxiliary has the form that every earlier auxiliary of the sequence determines. -/
 theorem pairwise_canPrecede_sequence : sequence.Pairwise Construction.CanPrecede := by decide
 
-/-- The four auxiliaries are all optional: any of them, in their order, are realized by some forms
+/-- The four auxiliaries are all optional. Any of them, in their order, are realized by some forms
 with the first in a primary form ([huddleston-pullum-2002] ch. 3 §2.3, p. 105). -/
 theorem exists_realizes_of_sublist {cs : List Construction} (h : cs <+ sequence) :
     ∃ l m, Construction.Realizes cs l none m :=
@@ -533,9 +525,9 @@ theorem eq_of_realizes {cs cs' : List Construction} (hcs : cs ⊆ sequence) (hcs
     (h : Construction.Realizes cs l n m) (h' : Construction.Realizes cs' l n m) : cs = cs' :=
   h.unique (by decide) hcs hcs' h'
 
-/-- The forms do not fix the order: besides the pairs in the order of the sequence, the perfect
-has the form the progressive determines, *having*, and *be* the form the passive determines,
-*been*, and no others. -/
+/-- The forms do not fix the order of the auxiliaries. Besides the pairs in the order of the
+sequence, the perfect has the form the progressive determines, *having*, and *be* the form the
+passive determines, *been*. -/
 theorem canPrecede_iff : ∀ c ∈ sequence, ∀ c' ∈ sequence, c.CanPrecede c' ↔
     [c, c'].Sublist sequence ∨
       (c, c') ∈ [(progressive, perfect), (passive, progressive), (passive, passive)] := by
@@ -544,8 +536,7 @@ theorem canPrecede_iff : ∀ c ∈ sequence, ∀ c' ∈ sequence, c.CanPrecede c
 theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .finite := by
   decide
 
-/-- In a sequence of forms each governing the next, a form of a modal is the first: the verb
-after an auxiliary is in a secondary form, and a modal has none
+/-- In a sequence of forms each governing the next, a form of a modal is the first
 ([huddleston-pullum-2002] ch. 3 §2.4). -/
 theorem notMem_tail_of_mem_forms_modal {l : List Auxiliary.Form} {a : Auxiliary.Form}
     (hl : l.IsChain (Governs sequence)) (ha : a ∈ modal.forms) : a ∉ l.tail :=

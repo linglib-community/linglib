@@ -9,26 +9,36 @@ public import Mathlib.Order.Comparable
 /-!
 # Telicity
 
-Krifka treats telicity as a property of event predicates: a predicate is telic when every part
-of one of its events that it also applies to is both an initial and a final part of that event.
-[Quantized predicates are telic](##Aspect.isTelic_of_qua) though not conversely, since a
-predicate that fixes the run time, *from three to four*,
-[is telic](##Aspect.isTelic_runTime_eq) without being quantized, as is one that [fixes the two ends
-of an injective trajectory](##Aspect.isTelic_of_injective), and
-[cumulative](##Aspect.not_isTelic_of_cum) or [divisive](##Aspect.not_isTelic_of_div) predicates
-that apply to events with successive parts are not. The thematic relations from which telicity
-originates are in `Semantics/Aspect/Situation/Incremental.lean`.
+A predicate of events is *telic* if every part of one of its events that it also applies to is both
+an initial and a final part of that event. *Eat two apples* is telic, since no proper part of an
+eating of two apples is an eating of two apples, and *eat apples* is not.
+
+Quantized predicates are telic. The converse fails, since *run from three to four* fixes the run
+time of its events and is telic without being quantized.
+
+## Main definitions
+
+* `Aspect.IsInitialPart`, `Aspect.IsFinalPart`: initial and final parts of an event.
+* `Aspect.IsTelic`: telic predicates.
+
+## Main results
+
+* `Aspect.isTelic_of_qua`: quantized predicates are telic.
+* `Aspect.isTelic_runTime_eq`, `Aspect.isTelic_of_injective`: a predicate that fixes the run time,
+  or the two ends of an injective trajectory, is telic.
+* `Aspect.not_isTelic_of_cum`, `Aspect.not_isTelic_of_div`: a cumulative or divisive predicate that
+  applies to events with successive parts is not telic.
 
 ## Implementation notes
 
-Temporal precedence is a parameter of the telicity notions. The proofs use only that parts of an
-event neither precede nor follow it, `NoPartPrecedes`, which follows from Krifka's axiom that
-overlapping events do not precede each other (`noPartPrecedes_of_overlap`) and holds of any
-temporal precedence on a part structure of events (`IsTemporalPrecedence.noPartPrecedes`) and of
-precedence by the run times of a monotone trace (`noPartPrecedes_precedes`). A final part is an
-initial part under the converse precedence, so results about final parts are transported, and
-an initial part is a minimal part in the order of precedence, which is why precedence is a strict
-order.
+The definition is Krifka's. Temporal precedence is a parameter, and the proofs use only that parts
+of an event neither precede nor follow it, `NoPartPrecedes`. This follows from Krifka's axiom that
+overlapping events do not precede each other, and holds of precedence by the run times of a monotone
+trace.
+
+A final part is an initial part under the converse precedence, so results about final parts are
+transported. An initial part is a minimal part in the order of precedence, which is why precedence
+is a strict order.
 
 ## References
 

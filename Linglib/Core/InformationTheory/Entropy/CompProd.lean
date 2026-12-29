@@ -12,19 +12,22 @@ public import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Mutual information across a channel
 
-A channel from inputs `C` to outputs `W` is a Markov kernel `κ : Kernel C W`. An input distribution
-`μ` induces the joint law `μ ⊗ₘ κ` and the output marginal `κ ∘ₘ μ`.
+A *channel* from inputs `C` to outputs `W` is a Markov kernel `κ : Kernel C W`, and an input
+distribution `μ` induces the joint law `μ ⊗ₘ κ` and the output marginal `κ ∘ₘ μ`. On finite types
+the mutual information of the joint law is the average over the inputs of the divergence of each row
+from the output marginal.
 
-Over finite alphabets the mutual information of the joint law [is the input
-average](##InformationTheory.measureMutualInfo_compProd) of the divergence of each row `κ c` from
-the output marginal, and averaging the divergence from any other reference measure [overshoots
-it](##InformationTheory.sum_mul_toReal_klDiv) by the divergence of the output marginal from that
-reference (the compensation identity). A deterministic channel
-[carries](##InformationTheory.measureMutualInfo_compProd_deterministic) the entropy of its output.
+## Main results
+
+* `InformationTheory.measureMutualInfo_compProd`: the mutual information as an average divergence.
+* `InformationTheory.sum_mul_toReal_klDiv`: the compensation identity, for the average divergence
+  from any other reference measure.
+* `InformationTheory.measureMutualInfo_compProd_deterministic`: a deterministic channel carries the
+  entropy of its output.
 
 ## References
 
-* [T. M. Cover and J. A. Thomas, *Elements of Information Theory* (2006)][cover-thomas-2006]
+* [cover-thomas-2006]
 -/
 
 @[expose] public section

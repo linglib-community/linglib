@@ -13,60 +13,52 @@ import Mathlib.Order.CountableDenseLinearOrder
 /-!
 # The point algebra
 
-An element of the point algebra of Vilain and Kautz is a set of orderings, read as the disjunction
-of the relations `<`, `=` and `>` that it contains. Elements form a Boolean algebra with a converse
-and a product, the composition of orderings extended to sets of them, whose unit is `{eq}`; the
-product distributes over joins, which the `IdemSemiring` instance records. Each element is a
-relation on any ordered type. On a linear order with two points the relations are ordered as the
-elements are, and passing to the relation preserves joins, complements and converses. The relation
-of a product contains the composite of the relations, and is the composite for all elements exactly
-when the order is dense and has no least or greatest point. On the rationals reading is therefore
-faithful and takes products to composites, and each law of the product is the law of relations it
-names. In the terms of Ligozat and Renz the orderings are the basic relations of the partition
-scheme of a linear order, reading an element as a relation is a weak representation, and the product
-is weak composition on dense time without endpoints. In Ligozat's calculus of generalized
-intervals the point algebra is the algebra $A(1)$ of relations between single points, and he
-observes that its representations, the faithful readings that take products to composites, are
-the dense linear orders without endpoints.
+Two points of time stand in one of the relations `<`, `=` and `>`. An element of the *point algebra*
+of Vilain and Kautz is a set of these, read as their disjunction, so that `≤` is the set of `<` and
+`=`. The elements form a Boolean algebra with a converse and a product, which is the composition of
+orderings extended to sets of them. If `x` is before `y` and `y` is before `z`, the product says
+that `x` is before `z`.
 
-The product is read off the points of `Fin 3`. Any three points of a linear order compare as
-three points of `Fin 3` do, through the ranks of a finite set, so the outer two of any three
-compare as the product allows; on a dense order without endpoints every ordering it allows is
-realized by some middle point, by the back-and-forth step that extends a finite partial
-isomorphism.
+Each element is a relation on any ordered type. The relation of a product contains the composite of
+the relations, and it is the composite for all elements if and only if the order is dense and has no
+least or greatest point, as the rationals are.
 
 ## Main definitions
 
 * `PointAlgebra`: sets of orderings, with a product read off three points.
 * `PointAlgebra.toSetRel`: the relation of an element on an ordered type.
-* `PointAlgebra.toSetRelHom`, `PointAlgebra.toSetRelEmbedding`: on a linear order, reading
-  elements as relations as a homomorphism of bounded lattices and, given two points, as an order
-  embedding.
+* `PointAlgebra.toSetRelHom`, `PointAlgebra.toSetRelEmbedding`: on a linear order, reading elements
+  as relations as a homomorphism of bounded lattices and, given two points, as an order embedding.
 * `PointAlgebra.scheme`: the partition scheme of a linear order.
 
 ## Main results
 
 * `PointAlgebra.compare_mem_mul`: three points of a linear order compare as the product allows.
-* `PointAlgebra.compare_mem_mul_iff`: on a dense order without endpoints every ordering the
-  product allows is realized by a middle point.
+* `PointAlgebra.compare_mem_mul_iff`: on a dense order without endpoints every ordering the product
+  allows is realized by a middle point.
 * `PointAlgebra.mem_mul_iff_exists`: on such an order the product is read off its own points.
 * `PointAlgebra.toSetRel_subset_toSetRel_iff`: on a linear order with two points the relations of
   two elements are ordered as the elements are.
-* `PointAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the
-  relations exactly on a dense order without endpoints.
+* `PointAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the relations
+  exactly on a dense order without endpoints.
 * `PointAlgebra.weakComp_eq_mul`: on such an order the product is weak composition.
 
 ## Implementation notes
 
-The product is read off three points rather than tabulated, as the product of the interval
-algebra is read off the intervals of six. Three points are the fewest that suffice:
-in the examples of Ligozat and Renz, the linear order with three elements has the weak
-composition of the rationals, and the one with two elements does not.
+The product is read off the points of `Fin 3` and not tabulated. Any three points of a linear order
+compare as three points of `Fin 3` do. Three points are the fewest that suffice, since in the
+examples of Ligozat and Renz the linear order with three elements has the weak composition of the
+rationals, and the one with two elements does not.
+
+In the terms of Ligozat and Renz the orderings are the basic relations of the partition scheme of a
+linear order, reading an element as a relation is a weak representation, and the product is weak
+composition on dense time without endpoints. In Ligozat's calculus of generalized intervals the
+point algebra is the algebra $A(1)$ of relations between single points.
 
 An element relates a point to the points that stand to it in one of its orderings, so that
 `x ~[toSetRel {.lt}] y` says `y < x`. Mathlib composes relations in diagrammatic order, `R ○ S`
-relating `x` to `z` when `x` is related to some `y` by `R` and `y` to `z` by `S`; to be preserved
-by that reading the product takes its arguments in the other order, so that `compare a b ∈ D` and
+relating `x` to `z` when `x` is related to some `y` by `R` and `y` to `z` by `S`; to be preserved by
+that reading the product takes its arguments in the other order, so that `compare a b ∈ D` and
 `compare b c ∈ C` give `compare a c ∈ C * D`.
 
 ## References

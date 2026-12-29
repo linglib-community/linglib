@@ -7,32 +7,43 @@ public import Linglib.Semantics.Questions.Partition.Basic
 /-!
 # Pruning alternatives under the weakening constraint
 
-Pruning replaces the formal alternatives of a sentence by a subset. Bar-Lev constrains it to
-weaken: the result of exhaustifying over the subset must be entailed by the result over the whole
-set. He adds that the question under discussion selects, among the readings so derived, the
-strongest one it determines, and [every derived reading is selected by
-the polar question whether it holds](##isPrunedReading_polar). This is a different
-constraint from Fox and Katzir's `IsAllowableRestriction`, which keeps the alternatives that are
-relevant one by one.
+To *prune* the alternatives of a sentence is to exhaustify over a subset of them. Bar-Lev requires a
+pruning to *weaken*, in that the result over the subset is entailed by the result over the whole
+set. The question under discussion then selects, among the readings so derived, the strongest one
+that it determines.
 
-For a disjunction of separated disjuncts with its closure under disjunction as alternatives, a
-pruning weakens [exactly when it makes nothing innocently
-excludable](##mem_prunedReadings_iff), so every derived reading is a conjunction of
-sub-disjunctions; when the disjuncts are independent the derived readings are [exactly those
-conjunctions that are not themselves proper
-sub-disjunctions](##prunedReadings_eq), and "at least `k` of the disjuncts hold"
-[is among them](##atLeastTrue_mem_prunedReadings) for every `k`. The question whether at least
-`k ≥ 2` hold [determines none of the sub-disjunctions](##not_determines_polar_atLeastTrue), so a
-restriction to the alternatives that are relevant one by one would prune them all, though some
-are needed to derive the reading that question selects.
+For a disjunction of separated disjuncts, with its closure under disjunction as alternatives, every
+derived reading is a conjunction of sub-disjunctions. One of them is that at least `k` of the
+disjuncts hold.
+
+## Main definitions
+
+* `Exhaustification.prunedReadings`: the readings derived by weakening prunings.
+* `Exhaustification.IsPrunedReading`: the strongest derived reading that a question determines.
+* `Exhaustification.IsLicensedPruning`: a maximal weakening restriction with a relevant result.
+
+## Main results
+
+* `Exhaustification.isPrunedReading_polar`: every derived reading is selected by the polar question
+  whether it holds.
+* `Exhaustification.mem_prunedReadings_iff`: for a disjunction, a pruning weakens if and only if it
+  makes nothing innocently excludable.
+* `Exhaustification.prunedReadings_eq`: the derived readings of a disjunction of independent
+  disjuncts.
+* `Exhaustification.atLeastTrue_mem_prunedReadings`: the reading that at least `k` of the disjuncts
+  hold is derived.
+* `Exhaustification.not_determines_polar_atLeastTrue`: the question that selects it determines none
+  of the sub-disjunctions.
 
 ## Implementation notes
 
-The constraint on pruning is stated twice: `IsLicensedPruning` is the rule, a maximal weakening
-restriction with a relevant result, and `IsPrunedReading` is its outcome, the strongest derived
-reading the question determines. For a disjunction
-[they agree](##isPrunedReading_iff_exists_isLicensedPruning), because two weakening restrictions
-weaken together and pruning less gives a stronger reading.
+The constraint on pruning is stated twice. `IsLicensedPruning` is the rule and `IsPrunedReading` is
+its outcome. For a disjunction they agree, because two weakening restrictions weaken together and
+pruning less gives a stronger reading.
+
+Fox and Katzir's `IsAllowableRestriction` is a different constraint, which keeps the alternatives
+that are relevant one by one. It would prune all the sub-disjunctions under the question whether at
+least two disjuncts hold, though some are needed to derive the reading.
 
 ## References
 

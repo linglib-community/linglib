@@ -10,11 +10,15 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Grammatical mood
 
-This file defines grammatical mood, the indicative or subjunctive morphology of the verb, which
-[portner-2018] calls verbal mood. Verbal mood is distinct from sentence mood, the declarative,
-interrogative or imperative character of a root clause, in form and in meaning, though the two are
-closely related; and both are distinct from reality status, the realis and irrealis marking of
-typological description, whose relation to verbal mood is not understood.
+*Grammatical mood* is the indicative or subjunctive morphology of the verb, as in French *il vient*
+and *qu'il vienne*. Portner calls it verbal mood. It is distinct from *sentence mood*, the
+declarative, interrogative or imperative character of a root clause, though the two are closely
+related. Both are distinct from *reality status*, the realis and irrealis marking of typological
+description, whose relation to verbal mood is not understood.
+
+## Main definitions
+
+* `Mood.Grammatical`: the grammatical moods.
 
 ## References
 

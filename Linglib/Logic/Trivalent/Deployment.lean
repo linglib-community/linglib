@@ -13,29 +13,20 @@ public import Linglib.Semantics.Reference.Iota
 /-!
 # Peters-Kleene deployment
 
-The reduction of a function `f` by a set `X` of arguments, which George writes `f///X`, is the only
-value `f` takes on `X`, the definite description `iota (f '' X)`, and it is missing when `f` takes
-two. George's Peters-Kleene deployment applies a classical function to three-valued arguments by
-reducing it by the repairs of its arguments one at a time, from left to right.
+*Peters-Kleene deployment* applies a classical function to three-valued arguments, one at a time
+from left to right. A gap in the first argument matters only if repairing it to true and to false
+leaves different functions of the second argument. Conjunction with a gap on the left is therefore
+undefined whatever the right conjunct is, though the right conjunct may be false. For the classical
+connectives this gives the tables of Peters, which Krahmer calls *Middle Kleene*.
 
-Reducing a property gives its supervaluation, so on one argument deployment is supervaluation over
-the repairs. A function of two arguments is first reduced by the repairs of the first. This compares
-functions of the second argument, so it fails if the first matters for any second argument at all,
-whatever the second argument in fact is. Deployment therefore has at most the information of the
-supervaluation over pairs of repairs, which takes the arguments together, and has its value where
-the first argument does not matter.
+The *reduction* of a function by a set of arguments is the only value it takes on them, and is
+missing if it takes two. Deployment reduces the function by the repairs of the first argument, and
+then reduces the result by the repairs of the second.
 
-An operation of two arguments is incremental when a gap in the first argument is either fatal,
-whatever the second argument is, or ignored, whatever the second argument is. Fox states the
-condition for the sentences of a propositional language, where an undefined value may be ignored
-only if it can be for every continuation of the sentence; here it is stated for any operation of two
-arguments. Regularity in the first argument compares the values at each second argument separately,
-and incrementality compares the functions of the second argument that the first leaves. Deployment
-is the greatest incremental extension that is regular in the second argument. For the classical
-connectives it gives the tables of Peters, which Krahmer calls Middle Kleene. For a determiner the
-first argument is the restrictor. If the quantifier the determiner makes of a restrictor lives on
-it, then the deployed quantifier reads its scope there alone, so the restrictor filters the gaps of
-the scope.
+An operation of two arguments is *incremental* if a gap in the first argument is either fatal or
+ignored, whatever the second argument is. Deployment is the greatest incremental extension that is
+regular in the second argument. If the quantifier that a determiner makes of its restrictor lives on
+it, the restrictor filters the gaps of the scope.
 
 ## Main definitions
 
@@ -47,31 +38,31 @@ the scope.
 ## Main results
 
 * `Trivalent.ofPart_iota_image`: the reduction of a property is its supervaluation.
-* `Trivalent.deploy_kLE_supervaluationOn_prod`, `Trivalent.deploy_eq_supervaluationOn_prod`:
-  taking the arguments one at a time gives at most the information of taking them together, and
-  the same where the first does not matter.
+* `Trivalent.deploy_kLE_supervaluationOn_prod`: taking the arguments one at a time gives at most the
+  information of taking them together.
 * `Trivalent.Connectives.middleKleene_eq_deploy`: the Middle Kleene connectives are the deployed
   classical ones.
 * `Trivalent.dependsOn_deployQuantifier`: a quantifier that lives on a set is deployed on what its
   argument does there.
-* `Trivalent.IsIncremental.kLE_deploy`: an incremental extension of a function of two arguments
-  that is regular in the second says at most what the deployment does.
-* `Trivalent.IsIncremental.kLE_meetMiddle`, `Trivalent.IsIncremental.kLE_joinMiddle`,
-  `Trivalent.IsIncremental.kLE_joinMiddle_compl`: the Middle Kleene connectives are the greatest
-  incremental regular extensions of the classical ones.
+* `Trivalent.IsIncremental.kLE_deploy`: an incremental extension that is regular in the second
+  argument says at most what the deployment does.
 * `Trivalent.IsIncremental.kLE_deployDeterminer`: the deployment of a determiner is its greatest
   incremental regular extension.
 
 ## Implementation notes
 
-`Set U → Prop` is `Quantifier U` by definition, so quantifiers and determiners deploy as they are.
-A failed reduction is `Part.none`, where George has a constant function to the failure value.
+`Set U → Prop` is `Quantifier U` by definition, so quantifiers and determiners deploy as they are. A
+failed reduction is `Part.none`, where George has a constant function to the failure value.
 
 `Trivalent.deploy` takes the repairs of its arguments and not the arguments, so that truth functions
 and determiners are deployed by one definition. George defines deployment for truth functions of any
 number of arguments and says that the definition generalizes to any kind of argument that has
 repairs; two arguments are what his connectives and determiners need. Deployment is noncomputable,
 so its tables are proved by cases and not by `decide`.
+
+Fox states incrementality for the sentences of a propositional language, where an undefined value
+may be ignored only if it can be for every continuation of the sentence. Here it is stated for any
+operation of two arguments.
 
 ## References
 

@@ -12,34 +12,36 @@ public import Linglib.Core.Data.List.Edge
 /-!
 # Alignment constraints
 
-A Generalized Alignment constraint `Align(Cat₁, Edge₁, Cat₂, Edge₂)` of [mccarthy-prince-1993b]
-requires that for each constituent of the category `Cat₁` there be a constituent of `Cat₂` such
-that `Edge₁` of the first and `Edge₂` of the second coincide. The coincidence of edges is a
-relation between the spans of the constituents, and the constraint is MAX of
-[mccarthy-prince-1995] on that relation: one violation for each constituent of `Cat₁` related to
-no constituent of `Cat₂`. `Align(Cat₂, Edge₂, Cat₁, Edge₁)` is DEP of the same relation.
+An *alignment constraint* `Align(Cat₁, Edge₁, Cat₂, Edge₂)` requires that for each constituent of
+the category `Cat₁` there be a constituent of `Cat₂` such that `Edge₁` of the first coincides with
+`Edge₂` of the second. `Align(Stem, Left, PrWd, Left)`, for example, asks every stem to begin a
+prosodic word.
 
-[mccarthy-prince-1993b] define the coincidence of edges on the substrings that the two
-constituents are, without edges as entities, and a substring is an interval of the cuts of the
-string. For each pair of edges `OptimalityTheory.edgesCoincide e₁ e₂` is the relation between two
-such intervals, an element of the interval algebra: the two start together, end together, or one
-ends where the other starts. `Correspondence.ofSpans C f g` is the correspondence between two
-families of spans whose members stand in a relation of an element `C`, and the alignment
-constraints are its MAX and DEP at `edgesCoincide e₁ e₂`. The Match constraints of
-[selkirk-2011], which require both edges of a constituent to coincide with those of one
-constituent of the other category, are MAX and DEP at the meet of the two same-edge relations.
-A smaller element is a more demanding constraint (`Correspondence.maxViol_ofSpans_anti`), so
-Match is violated at least as often as alignment at either edge.
+The coincidence of edges is a relation between the spans of the constituents, and the constraint is
+MAX on that relation, with one violation for each constituent of `Cat₁` that is related to no
+constituent of `Cat₂`. `Align(Cat₂, Edge₂, Cat₁, Edge₁)` is DEP on the same relation. A *Match*
+constraint requires both edges to coincide with those of one constituent, and is MAX or DEP on the
+meet of the two same-edge relations.
+
+## Main definitions
+
+* `OptimalityTheory.edgesCoincide`: the coincidence of two edges, as a relation between intervals.
+* `OptimalityTheory.Correspondence.ofSpans`: the correspondence between two families of spans whose
+  members stand in a relation.
+
+## Main results
+
+* `OptimalityTheory.Correspondence.maxViol_ofSpans_anti`: a more demanding relation is violated at
+  least as often, so Match is violated at least as often as alignment at either edge.
 
 ## Implementation notes
 
-The constraints are assessed categorically, one violation for a constituent aligned with
-nothing, the assessment [mccarthy-2003] argues for. [mccarthy-prince-1993b] assess the alignment
-of feet and of infixes by the distance between the two edges; for feet that count is
-`Prosody.Footing.footOffsets`.
+The constraints are assessed categorically, with one violation for a constituent aligned with
+nothing, as McCarthy argues they should be. McCarthy and Prince assess the alignment of feet and of
+infixes by the distance between the two edges. For feet that count is `Prosody.Footing.footOffsets`.
 
-The relation is between the positions of the two families, so that two constituents of the same
-span are counted twice.
+The relation is between the positions of the two families, so that two constituents of the same span
+are counted twice.
 
 ## References
 

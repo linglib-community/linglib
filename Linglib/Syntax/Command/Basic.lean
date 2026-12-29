@@ -16,39 +16,40 @@ public import Mathlib.Order.Hom.Basic
 /-!
 # Command relations
 
-A dominance order has the root at `⊥` and `x ≤ y` for `x` dominates `y`. A set `P` of nodes
-generates a command relation: `a` commands `b` when every `P`-node properly dominating `a`, every
-member of `ancestors P a`, dominates `b`. The relations of the literature differ in the generator
-alone, c-command taking the branching nodes, S-command the S nodes and MAX-command the maximal
-projections, so a generator is named and its relation is written `C[P]`.
+A node *commands* another if every node of some kind that properly dominates the first also
+dominates the second. In c-command the kind is the branching nodes, in S-command the S nodes, and in
+MAX-command the maximal projections. A set `P` of nodes thus *generates* a command relation, written
+`C[P]`.
 
-The relation is an upper polar in the generator, so its dependence on `P` is mathlib's polarity
-API. In the commanded node it is the
-[upper bounds of a node's ancestors](##PhraseStructure.mem_commandRelation_iff_mem_upperBounds),
-and on a tree it is [the only relation](##PhraseStructure.eq_commandRelation_of_forall_covBy) in
-which a node commands what its mother dominates, if the mother is a generator, and what its mother
-commands, if not.
+A dominance order has the root at `⊥`, and `x ≤ y` means that `x` dominates `y`. The proper
+ancestors of `a` in `P` are `ancestors P a`, and `a` commands `b` if each of them dominates `b`.
 
-Barker and Pullum's relations are reflexive and relate a node to what it dominates. `Commands`
-is command between nodes neither of which dominates the other, as in Reinhart's c-command and
-Collins and Stabler's; on a tree it is
-[sisterhood plus dominance](##PhraseStructure.commands_iff_lt_of_covBy).
+These relations are reflexive and relate a node to what it dominates. `Commands` is command between
+nodes neither of which dominates the other, as in Reinhart's c-command.
 
-Closeness, the comparison of nodes by their ancestors, is in
-`Linglib/Syntax/Command/Closeness.lean`, the relation a relation induces on the nodes below in
-`Linglib/Syntax/Command/DominanceImage.lean`, and the positions of a rose tree in
-`Linglib/Syntax/Command/RoseTree.lean`.
+## Main definitions
+
+* `PhraseStructure.ancestors`: the proper ancestors of a node in a set.
+* `PhraseStructure.commandRelation`: the command relation that a set generates.
+* `PhraseStructure.Commands`, `PhraseStructure.CCommands`: command and c-command between nodes
+  neither of which dominates the other.
+* `PhraseStructure.mateRelation`: mutual command.
+
+## Main results
+
+* `PhraseStructure.mem_commandRelation_iff_mem_upperBounds`: a node commands the upper bounds of its
+  ancestors.
+* `PhraseStructure.eq_commandRelation_of_forall_covBy`: the recursive characterization of command on
+  a tree.
+* `PhraseStructure.commands_iff_lt_of_covBy`: on a tree, command is sisterhood plus dominance.
 
 ## Implementation notes
 
-* `C[P]` is [barker-pullum-1990]'s $C_P$, notation for `commandRelation P`, which is an `abbrev`
-  for an upper polar, so the lemmas of `Mathlib/Order/Concept.lean` apply to it as they stand and
-  are not restated here.
-* The relations are `SetRel`s, written `a ~[C[P]] b`, since they are intersected,
-  inverted and compared; dominance, which is only ever applied, stays `≤`, and `Commands`,
-  likewise only applied, is a predicate.
-* Barker and Pullum's own theorems, their generation by relations and their definition of
-  c-command through the mother relation are in `Studies/BarkerPullum1990.lean`.
+* `C[P]` is Barker and Pullum's $C_P$, notation for `commandRelation P`. It is an `abbrev` for an
+  upper polar, so the lemmas about `upperPolar` apply to it as they stand and are not restated here.
+* The relations are `SetRel`s, written `a ~[C[P]] b`, since they are intersected, inverted and
+  compared. Dominance and `Commands` are only ever applied, so the first stays `≤` and the second is
+  a predicate.
 
 ## References
 

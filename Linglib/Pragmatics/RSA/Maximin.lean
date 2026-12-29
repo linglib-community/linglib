@@ -6,11 +6,22 @@ public import Mathlib.MeasureTheory.Function.EssSup
 /-!
 # The MaxiMin speaker
 
-The [MaxiMin speaker](##RSA.maximinSpeaker) is the softmax of the
-[least utility](##RSA.maximinUtility) of an utterance over the states she entertains, where the
-speaker of the Rational Speech Act model takes the expected utility. Written without logarithms,
-[her weight for an utterance](##RSA.maximinSpeaker_eq_ofWeights) is the least mass its listener
-gives such a state, where that speaker's is the geometric mean.
+A *MaxiMin* speaker values an utterance by its least utility over the states that the speaker
+considers possible, where the speaker of the Rational Speech Act model takes the expected utility.
+Such a speaker is maximally averse to the risk of being misread. The two speakers produce the same
+utterances, with different probabilities, and agree if the speaker knows the state.
+
+## Main definitions
+
+* `RSA.maximinUtility`: the least utility of an utterance over the states of a belief.
+* `RSA.maximinSpeaker`: the softmax of the MaxiMin utility.
+
+## Main results
+
+* `RSA.maximinSpeaker_congr_belief`: the MaxiMin speaker depends on the belief only through the
+  states that it leaves possible.
+* `RSA.maximinSpeaker_apply_singleton_eq_zero_iff_speaker`: the MaxiMin speaker and the
+  expected-utility speaker produce the same utterances.
 
 ## References
 
@@ -28,15 +39,7 @@ section Pipeline
 
 variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpace O]
 
-/-! #### The MaxiMin speaker
-
-A speaker who is maximally averse to the risk of being misread values an utterance by its least
-utility over the states she entertains, the MaxiMin rule, instead of by its expected utility: the
-essential infimum of the log of the listener's mass under her belief, less the cost. Her weight
-puts the essential infimum of the listener's mass where the expected-utility speaker puts its
-geometric mean. She produces the utterances that speaker produces, and is that
-speaker when her belief is a point mass, but she depends on her belief only through the states
-it entertains, not through their probabilities. -/
+/-! #### The MaxiMin speaker -/
 
 private theorem essInf_ne_top [Countable W] (β ν : Measure W) [NeZero β] [IsFiniteMeasure ν] :
     essInf (fun w ↦ ν {w}) β ≠ ∞ :=
@@ -62,20 +65,17 @@ section MaxiMin
 variable [Fintype U] [Countable O] [MeasurableSingletonClass O]
 
 omit [MeasurableSpace U] [Fintype U] in
-/-- The MaxiMin utility of an utterance to a speaker who believes `β` is the least log of its
-listener's mass over the states `β` entertains, less its cost: the least value of the utility of
-[spector-2025]'s (28) over those states, the cost being the same at each. -/
+/-- The **MaxiMin utility** of an utterance to a speaker with the belief `β` is the least log of its
+listener's mass over the states that `β` leaves possible, less its cost ([spector-2025]'s (28)). -/
 noncomputable def maximinUtility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) : EReal :=
   essInf (fun w ↦ ENNReal.log (L u {w})) β - (C u : EReal)
 
-/-- The MaxiMin speaker at rationality `α` soft-maximizes her MaxiMin utility against the
-listener `L`, believing `b o` at `o`. -/
+/-- The **MaxiMin speaker** at rationality `α` soft-maximizes the MaxiMin utility against the
+listener `L`, with the belief `b o` at `o`. -/
 noncomputable def maximinSpeaker (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) :
     Kernel O U :=
   Kernel.softmax fun o u ↦ α * maximinUtility C L (b o) u
 
-/-- Her weight for an utterance is the essential infimum of its listener's mass over her belief,
-to the power `α`, times the cost weight. -/
 theorem maximinSpeaker_eq_ofWeights (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) :
     maximinSpeaker α C L b = Kernel.ofWeights fun o u ↦
       essInf (fun w ↦ L u {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
@@ -99,7 +99,7 @@ theorem maximinUtility_dirac [Fintype W] [MeasurableSingletonClass W] (C : U →
     maximinUtility C L (Measure.dirac w) u = utility C L (Measure.dirac w) u := by
   rw [maximinUtility, essInf_dirac, utility_dirac]
 
-/-- The MaxiMin speaker who knows the state is the speaker who knows it. -/
+/-- If the speaker knows the state, the MaxiMin speaker is the expected-utility speaker. -/
 theorem maximinSpeaker_dirac [Fintype W] [MeasurableSingletonClass W] (α : ℝ) (C : U → ℝ)
     (L : U → Measure W) : maximinSpeaker α C L Measure.dirac = speaker α C L Measure.dirac := by
   simp only [maximinSpeaker, speaker_eq_softmax, maximinUtility_dirac]
@@ -114,8 +114,6 @@ theorem exp_maximinUtility (C : U → ℝ) (L : U → Measure W) (β : Measure W
     EReal.exp_coe]
 
 omit [MeasurableSpace U] [Fintype U] in
-/-- The MaxiMin utility is `⊥` exactly when the listener rules out a state the belief
-entertains. -/
 theorem maximinUtility_eq_bot_iff [Finite W] {C : U → ℝ} {L : U → Measure W} {β : Measure W}
     {u : U} : maximinUtility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
   rw [← EReal.exp_eq_zero_iff, exp_maximinUtility, mul_eq_zero, or_iff_left (by positivity),
@@ -138,29 +136,26 @@ theorem maximinSpeaker_apply_singleton (u : U) :
   rw [maximinSpeaker_eq_ofWeights]
   exact Kernel.ofWeights_apply_singleton _ o u
 
-/-- The MaxiMin speaker depends on her belief only through its null sets. -/
+/-- The MaxiMin speaker depends on the belief only through its null sets. -/
 theorem maximinSpeaker_congr_belief {b' : O → Measure W} (h : ae (b o) = ae (b' o)) :
     maximinSpeaker α C L b o = maximinSpeaker α C L b' o :=
   Measure.ext_of_singleton fun u ↦ by simp only [maximinSpeaker_apply_singleton, essInf, h]
 
 variable [Fintype W] [∀ u, IsFiniteMeasure (L u)]
 
-/-- The MaxiMin speaker never produces an utterance whose listener rules out a state she
-entertains. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
   rw [maximinSpeaker, Kernel.softmax_apply_singleton_eq_zero_iff]
   · simp [EReal.mul_eq_bot, hα, hα.not_gt, maximinUtility_eq_bot_iff]
   · simp [EReal.mul_ne_top, hα.le, maximinUtility_ne_top]
 
-/-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
+/-- The MaxiMin speaker produces exactly the utterances that the expected-utility speaker
+produces. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [MeasurableSingletonClass W]
     [IsFiniteMeasure (b o)] [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ speaker α C L b o {u} = 0 := by
   rw [maximinSpeaker_apply_singleton_eq_zero_iff hα, speaker_apply_singleton_eq_zero_iff hα]
 
-/-- Of two utterances the MaxiMin speaker prefers the one of greater weight; the normalization
-cancels. -/
 theorem maximinSpeaker_real_singleton_lt_iff [NeZero (b o)] (hα : 0 ≤ α) {u u' : U} :
     (maximinSpeaker α C L b o).real {u} < (maximinSpeaker α C L b o).real {u'} ↔
       essInf (fun w ↦ L u {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) <
@@ -179,8 +174,6 @@ variable {ι : Type*} [MeasurableSpace ι] [MeasurableSingletonClass ι] [Measur
   {L : ι → U → Measure W} {ν : Measure ι} {u : U} {w : W}
 
 omit [MeasurableSpace U] in
-/-- Under the belief `ν.prod (dirac w)` the essential infimum of the listener's mass is that of
-the parses' listeners at `w` under `ν`. -/
 theorem essInf_prod_dirac_parseListener [SFinite ν] :
     essInf (fun p ↦ parseListener L u {p}) (ν.prod (Measure.dirac w)) =
       essInf (fun i ↦ L i u {w}) ν := by
@@ -192,8 +185,8 @@ theorem essInf_prod_dirac_parseListener [SFinite ν] :
 variable [Fintype ι] [Fintype W] [Fintype U] [MeasurableSingletonClass U] [Countable O]
   [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} [∀ i u, IsFiniteMeasure (L i u)] {o : O}
 
-/-- The MaxiMin speaker never uses an utterance that a parse her prior allows rules out at her
-state. -/
+/-- The MaxiMin speaker never uses an utterance that some parse allowed by the prior rules out at
+the state. -/
 theorem maximinSpeaker_parseListener_apply_singleton_eq_zero_iff [SFinite ν] [NeZero ν]
     (f : O → W) (hα : 0 < α) :
     maximinSpeaker α C (parseListener L) (fun o ↦ ν.prod (Measure.dirac (f o))) o {u} = 0 ↔

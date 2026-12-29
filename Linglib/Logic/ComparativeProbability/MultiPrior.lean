@@ -14,8 +14,6 @@ negative. The set of measures can be taken finite, one measure for each comparis
 
 ## Main results
 
-* `ComparativeProbability.GeneralizedCancellation.exists_weights_lt`: a comparison that fails is
-  refuted by a weighting of the atoms that respects every comparison that holds.
 * `ComparativeProbability.generalizedCancellation_iff_exists_weights`: generalized cancellation
   characterizes the unanimity orders of sets of weightings.
 * `ComparativeProbability.GeneralizedCancellation.exists_finite_set_measure`: the representation
@@ -23,12 +21,6 @@ negative. The set of measures can be taken finite, one measure for each comparis
 * `ComparativeProbability.exists_set_measure_iff`: the relations with such a representation.
 
 ## Implementation notes
-
-The separation step is Motzkin's transposition theorem for the integer matrix with a row
-`1_X - 1_Y` for each comparison `X ≿ Y` that holds and one strict row `1_B - 1_A` for the comparison
-`A ≿ B` that fails. A rational solution is the weighting. The alternative is a list of valid
-comparisons, with repetitions, that is balanced against some number of copies of `(B, A)`, from
-which generalized cancellation concludes `A ≿ B`.
 
 Generalized cancellation is stated for families of any length, including none, so it contains
 reflexivity, which [alon-lehrer-2014] assume as a separate axiom; [rios-insua-1992] requires at
@@ -51,54 +43,9 @@ variable {W : Type*} {r : Set W → Set W → Prop}
 
 section Fintype
 
-open scoped Classical Matrix
+open scoped Classical
 
 variable [Fintype W]
-
-/-- The comparison a row stands for: `(B, A)` for the strict row, a valid comparison otherwise. -/
-private def side (A B : Set W) (o : Option {p : Set W × Set W // r p.1 p.2}) : Set W × Set W :=
-  o.elim (B, A) (↑)
-
-/-- `coeffs A B` has a row `1_X - 1_Y` for each comparison `X ≿ Y` and a row `1_B - 1_A`. -/
-private noncomputable def coeffs (A B : Set W) :
-    Matrix (Option {p : Set W × Set W // r p.1 p.2}) W ℤ :=
-  Matrix.of fun o j ↦ (side A B o).1.indicator 1 j - (side A B o).2.indicator 1 j
-
-omit [Fintype W] in
-private theorem cast_indicator_one (X : Set W) (j : W) :
-    ((X.indicator (1 : W → ℕ) j : ℕ) : ℤ) = X.indicator (1 : W → ℤ) j := by
-  by_cases h : j ∈ X <;> simp [h]
-
-/-- Under generalized cancellation a comparison that fails is refuted by a weighting of the atoms
-that respects every comparison that holds. -/
-theorem GeneralizedCancellation.exists_weights_lt (h : GeneralizedCancellation r) {A B : Set W}
-    (hAB : ¬r A B) :
-    ∃ x : W → ℚ, (∀ X Y, r X Y → ∑ j, Y.indicator x j ≤ ∑ j, X.indicator x j) ∧
-      ∑ j, A.indicator x j < ∑ j, B.indicator x j := by
-  rcases Matrix.motzkin_int (coeffs (r := r) A B) {none} with ⟨x, hx, hxS⟩ | ⟨m, hm, o, rfl, hmo⟩
-  · have hrow (o) : ((coeffs (r := r) A B).map (↑) *ᵥ x) o =
-        ∑ j, (side A B o).1.indicator x j - ∑ j, (side A B o).2.indicator x j := by
-      simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, coeffs, Matrix.of_apply]
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      by_cases h1 : j ∈ (side A B o).1 <;> by_cases h2 : j ∈ (side A B o).2 <;> simp [h1, h2]
-    refine ⟨x, fun X Y hXY ↦ ?_, ?_⟩
-    · have := hx (some ⟨(X, Y), hXY⟩)
-      rw [hrow] at this
-      simpa [side] using this
-    · have := hxS none rfl
-      rw [hrow] at this
-      simpa [side] using this
-  · refine absurd (h.of_fintype (ι := Σ p : {p : Set W × Set W // r p.1 p.2}, Fin (m (some p)))
-      (m none - 1) (fun i ↦ i.1.1.1) (fun i ↦ i.1.1.2) B A (funext fun j ↦ ?_) fun i ↦ i.1.2) hAB
-    have hj := congrFun hm j
-    simp only [Matrix.vecMul, dotProduct, coeffs, Matrix.of_apply, Fintype.sum_option, side,
-      Option.elim_none, Option.elim_some, Pi.zero_apply, mul_sub, Finset.sum_sub_distrib] at hj
-    simp only [Finset.sum_apply, Pi.add_apply, Pi.smul_apply, Fintype.sum_sigma,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.sub_add_cancel hmo, smul_eq_mul]
-    apply Nat.cast_injective (R := ℤ)
-    push_cast [cast_indicator_one]
-    linarith
 
 /-- Generalized cancellation characterizes the unanimity orders of sets of weightings of the
 atoms. -/

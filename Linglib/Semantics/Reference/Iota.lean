@@ -9,35 +9,38 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Iota
 
-The iota operator takes a set of individuals to its only member, when it has exactly one: it is
-[the partial inverse](##mem_iota_iff_eq_singleton) of the singleton map, Partee's *ident*, which
-sends an individual to the property of being it, so `iota s` is [the unique member of
-`s`](##mem_iota) and is undefined when `s` is empty or has several members. Among an individual
-and a set of others, the only member of `s` is that individual exactly when [it is in `s` and
-none of the others is](##mem_iota_inter_insert), the two conditions of Dale and Reiter's
-distinguishing description of a referent against its contrast set.
+The *iota operator* takes a set of individuals to its only member. It is undefined if the set is
+empty or has several members, as *the moon of Jupiter* is.
 
-On individuals ordered by part-of, the definite picks out the largest member of a set, `greatest X =
-iota {d | IsGreatest X d}`. On an antichain, such as a set of atoms, [the largest member is the
-only member](##IsAntichain.greatest_eq_iota). On a lower set, such as the extension of a mass noun,
-taking the largest member is [the partial inverse of `Set.Iic`](##IsLowerSet.mem_greatest), which
-sends an individual to its parts, and a finite nonempty directed set [has a largest
-member](##DirectedOn.greatest_dom).
+On individuals ordered by part-of the definite article picks out the *largest member* of a set, if
+there is one. *The water in the bowl* denotes the largest portion of water in the bowl.
+
+## Main definitions
+
+* `iota`: the only member of a set.
+* `greatest`: the largest member of a set of individuals ordered by part-of.
+
+## Main results
+
+* `mem_iota_iff_eq_singleton`: `iota` is the partial inverse of the singleton map.
+* `isGLB_iota`: `iota` is an infimum in the order of definedness.
+* `IsAntichain.greatest_eq_iota`: on an antichain the largest member is the only member.
+* `IsLowerSet.mem_greatest`: on a lower set the largest member is the partial inverse of `Set.Iic`.
 
 ## Implementation notes
 
-Partee pairs *ident*, total and injective, with *iota*, its partial surjective inverse. A partial
-individual is a `Part`, whose domain is the proposition that the individual exists, so the
-definedness of `iota s` is unique existence by definition (`iota_dom`): the existence and
-uniqueness of a member, which Coppock and Beaver separate, the article presupposing uniqueness and
-existence coming from the type shift that makes a description an argument. Her properties are
-sets, as are the restrictors and scopes of `Quantifier`, so *ident* is the singleton `{j}` and
-needs no name of its own. Sharvy generalizes the article to individuals ordered by part-of, and
-Chierchia adopts the generalization; Krifka, following Link, writes σ for the largest member and
-defines it as ιx[S(x) ∧ ∀x′[S(x′) → x′ ⊑ x]], which is `iota {d | IsGreatest X d}`. Winter factors
-σ the same way, as a choice function on singletons, here `iota`, after *sup*, which sends a set to
-its members that bound it, `{d | IsGreatest X d}`, that is `X ∩ upperBounds X`; Bale and Khanjian
-put the two on different heads.
+A partial individual is a `Part`, whose domain is the proposition that the individual exists, so the
+definedness of `iota s` is unique existence by definition (`iota_dom`). Coppock and Beaver separate
+existence from uniqueness. On their account the article presupposes uniqueness, and existence comes
+from the type shift that makes a description an argument.
+
+Partee pairs *iota* with its inverse *ident*, which sends an individual to the property of being it.
+Properties are sets here, so *ident* is the singleton `{j}` and needs no name of its own.
+
+Sharvy generalizes the article to individuals ordered by part-of, and Chierchia adopts the
+generalization. Krifka, following Link, writes σ for the largest member. Winter factors σ as a
+choice function on singletons, here `iota`, after a function that sends a set to its members that
+bound it; Bale and Khanjian put the two on different heads.
 
 ## References
 
@@ -58,7 +61,7 @@ put the two on different heads.
 
 variable {E : Type*} {s : Set E} {e : E}
 
-/-- `iota s` is the only member of `s`, defined when `s` has exactly one. -/
+/-- `iota s` is the only member of `s`. It is defined if `s` has exactly one member. -/
 noncomputable def iota (s : Set E) : Part E := ⟨∃! x, x ∈ s, fun h ↦ h.choose⟩
 
 theorem iota_dom : (iota s).Dom ↔ ∃! x, x ∈ s := Iff.rfl
@@ -68,12 +71,13 @@ theorem iota_dom : (iota s).Dom ↔ ∃! x, x ∈ s := Iff.rfl
     have hu : ∃! x, x ∈ s := ⟨e, h⟩
     ⟨hu, h.2 _ hu.choose_spec.1⟩⟩
 
-/-- `iota` is the partial inverse of the singleton map: it denotes `e` exactly at `{e}`. -/
+/-- `iota` is the partial inverse of the singleton map. -/
 theorem mem_iota_iff_eq_singleton : e ∈ iota s ↔ s = {e} :=
   mem_iota.trans Set.eq_singleton_iff_unique_mem.symm
 
-/-- Among `e` and the members of `t`, the only member of `s` is `e` exactly when `e` is in `s`
-and no member of `t` is. -/
+/-- Among `e` and the members of `t`, the only member of `s` is `e` if and only if `e` is in `s` and
+no member of `t` is. These are the two conditions on a distinguishing description of `e` against the
+contrast set `t` ([dale-reiter-1995]). -/
 theorem mem_iota_inter_insert {t : Set E} (he : e ∉ t) :
     e ∈ iota (s ∩ insert e t) ↔ e ∈ s ∧ ∀ x ∈ t, x ∉ s :=
   mem_iota.trans
@@ -83,7 +87,6 @@ theorem mem_iota_inter_insert {t : Set E} (he : e ∉ t) :
 @[simp] theorem iota_singleton (j : E) : iota {j} = Part.some j :=
   Part.eq_some_iff.2 (mem_iota_iff_eq_singleton.2 rfl)
 
-/-- Where a set and a larger one each have one member, it is the same one. -/
 theorem eq_of_mem_iota_of_subset {t : Set E} {e' : E} (h : s ⊆ t) (he : e ∈ iota s)
     (he' : e' ∈ iota t) : e = e' :=
   (mem_iota.1 he').2 e (h (mem_iota.1 he).1)
@@ -105,7 +108,6 @@ theorem Set.Subsingleton.iota_dom (h : s.Subsingleton) : (iota s).Dom ↔ s.None
   _root_.iota_dom.trans
     ⟨fun ⟨x, hx, _⟩ ↦ ⟨x, hx⟩, fun ⟨x, hx⟩ ↦ ⟨x, hx, fun _ hy ↦ h hy hx⟩⟩
 
-/-- The only member of `s` that is `a` is `a`, where `a` is in `s`. -/
 @[simp] theorem mem_iota_inter_singleton {a : E} : e ∈ iota (s ∩ {a}) ↔ a ∈ s ∧ e = a :=
   (Set.Subsingleton.mem_iota (s := s ∩ {a}) fun _ ha _ hb ↦ ha.2.trans hb.2.symm).trans
     ⟨fun ⟨h, he⟩ ↦ ⟨he ▸ h, he⟩, fun ⟨h, he⟩ ↦ ⟨he ▸ h, he⟩⟩
@@ -145,8 +147,6 @@ section Image
 
 variable {α : Type*} {f : α → E} {P : Set α} {a : α}
 
-/-- The definite of an image is defined when the set is nonempty and the function is constant on
-it. -/
 theorem iota_image_dom : (iota (f '' P)).Dom ↔ P.Nonempty ∧ ∀ x ∈ P, ∀ y ∈ P, f x = f y := by
   rw [iota_dom_iff_nonempty_and_subsingleton, Set.image_nonempty]
   refine and_congr_right fun _ ↦ ⟨fun h x hx y hy ↦ h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩, ?_⟩
@@ -163,8 +163,8 @@ end Image
 
 section Order
 
-/-- The largest member of a set of individuals ordered by part-of, where it has one: the σ of
-[krifka-2026] and, on degrees, the maximality operator of [rullmann-1995]. -/
+/-- The **largest member** of a set of individuals ordered by part-of, if there is one. It is the σ
+of [krifka-2026] and, on degrees, the maximality operator of [rullmann-1995]. -/
 noncomputable def greatest [LE E] (X : Set E) : Part E :=
   iota {x | IsGreatest X x}
 

@@ -11,12 +11,22 @@ public import Mathlib.MeasureTheory.Measure.Stieltjes
 /-!
 # Regularity of a Stieltjes function and of its measure
 
-A Stieltjes function is [continuous exactly where its measure has no
-atom](##StieltjesFunction.continuousAt_iff_measure_singleton_eq_zero), so it is [continuous exactly
-when its measure has no atoms at all](##StieltjesFunction.continuous_iff_nullSingletonClass). On a
-nontrivial densely ordered domain it is [strictly monotone exactly when its measure charges every
-nonempty open set](##StieltjesFunction.strictMono_iff_isOpenPosMeasure). `[UPSTREAM]` candidate for
-`Mathlib/MeasureTheory/Measure/Stieltjes.lean`.
+A Stieltjes function is a monotone right-continuous function, such as a cumulative distribution
+function, and it defines a measure. The jumps of the function are the atoms of the measure, and the
+intervals on which it is constant are null.
+
+## Main results
+
+* `StieltjesFunction.continuousAt_iff_measure_singleton_eq_zero`: the function is continuous at a
+  point if and only if the point is not an atom of the measure.
+* `StieltjesFunction.continuous_iff_nullSingletonClass`: the function is continuous if and only if
+  the measure has no atoms.
+* `StieltjesFunction.strictMono_iff_isOpenPosMeasure`: on a nontrivial densely ordered domain, the
+  function is strictly monotone if and only if the measure charges every nonempty open set.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Stieltjes.lean`.
 -/
 
 public section

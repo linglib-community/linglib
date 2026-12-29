@@ -11,12 +11,9 @@ public import Mathlib.Data.Fintype.Defs
 /-!
 # Cells that share a form
 
-A paradigm is syncretic where one form fills several of its cells, as English *are* fills the
-second person singular and the plurals. This file defines the finite set of cells that a form
-fills, both for a function giving each cell one form and for a table whose cells may have no form
-or several. For a function `g` from cells to a semilattice, it defines the infimum of `g` over the
-cells that share the form of a given cell. When `g` gives the features of a cell, this infimum is
-the features that those cells have in common.
+A paradigm is *syncretic* where one form fills several of its cells, as English *are* fills the
+second person singular and the plurals. The cells that share a form have some features in common,
+which are the infimum of their feature bundles.
 
 ## Main definitions
 

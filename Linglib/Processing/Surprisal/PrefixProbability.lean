@@ -10,23 +10,22 @@ public import Linglib.Processing.LanguageModel.OfMeasure
 /-!
 # Prefix probabilities of a generative process
 
-A generative process is a probability measure on complete structures with string yields, and its
-language model is the pushforward along the yield. The prefix probability of a string is the mass
-of the structures whose yield extends it ([stolcke-1995]), its prefix probability under the
-autoregressive model of the language model, and the probability of the next word is the process
-conditioned on the prefix, at the structures consistent with the extended prefix. These are the
-inputs of surprisal theory ([hale-2001], [levy-2008]).
+A *generative process* is a probability measure on complete structures with string yields, such as
+the derivations of a probabilistic context-free grammar. Its *language model* is the distribution of
+the yields. The *prefix probability* of a string is the mass of the structures whose yield extends
+it, and the probability of the next word is a ratio of prefix probabilities. These are the inputs of
+surprisal theory.
 
 ## Main definitions
 
-* `consistent`: the structures whose yield extends a prefix.
+* `AutoregressiveSequenceModel.consistent`: the structures whose yield extends a prefix.
 
 ## Main results
 
-* `condPrefixProb_ofMeasure_map`: the probability of continuing a prefix with a string is the
-  ratio of the prefix probabilities after and before it.
-* `next_ofMeasure_map_apply_some`: the probability of the next word is the process conditioned on
-  the prefix, at the structures consistent with the extended prefix.
+* `AutoregressiveSequenceModel.condPrefixProb_ofMeasure_map`: the probability of continuing a prefix
+  with a string is the ratio of the prefix probabilities after and before it.
+* `AutoregressiveSequenceModel.next_ofMeasure_map_apply_some`: the probability of the next word is
+  the process conditioned on the prefix, at the structures consistent with the extended prefix.
 
 ## References
 

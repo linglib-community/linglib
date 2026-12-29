@@ -8,15 +8,14 @@ public import Linglib.Semantics.Composition.PredicateAbstraction
 /-!
 # Partial functions
 
-Heim and Kratzer let a function be undefined at some of its arguments, as the definite article is
-at a predicate not true of exactly one individual, and from there on every function type is the
-type of partial functions. This is the call-by-value translation of types at the effect of
-partiality: a function returns a partial value, and a constituent has one. Functional
-application is then [Structured App followed by Join](##Interpreter.Application.evalCbv_fa), and
-predicate modification is defined where both predicates are. A total value has a partial value
-that is it, and [application](##Interpreter.Application.partRel_evalCbv) and [predicate
-modification](##Interpreter.PredicateModification.partRel_evalCbv) keep the two related, so a
-constituent with no partial word in it never lacks a value.
+Heim and Kratzer let a function be undefined at some of its arguments, as the definite article is at
+a predicate not true of exactly one individual. Every function type is then the type of partial
+functions, and a constituent may lack a value. This is the *call-by-value* translation of types at
+the effect of partiality.
+
+Functional application is defined where the function, the argument and the result are, and predicate
+modification where both predicates are. A constituent with no partial word in it never lacks a
+value.
 
 ## Main definitions
 
@@ -25,12 +24,18 @@ constituent with no partial word in it never lacks a value.
   predicate modification on partial values of partial functions.
 * `Interpreter.Ty.PDom`: the partial values of a type whose functions are partial, with the
   structures of application and predicate modification on them.
-* `Interpreter.Assignments.partial`: partial assignments, with abstracts that are partial
-  functions.
+* `Interpreter.Assignments.partial`: partial assignments, with abstracts that are partial functions.
 * `Interpreter.partialValued`: constituents as partial values where only some words are partial,
   undefined where a daughter is.
-* `Interpreter.Ty.CbvRel`, `Interpreter.Ty.PartRel`: a total value and the value, or partial
-  value, that is it.
+* `Interpreter.Ty.CbvRel`, `Interpreter.Ty.PartRel`: a total value and the value, or partial value,
+  that is it.
+
+## Main results
+
+* `Interpreter.Application.evalCbv_fa`: functional application is Structured App followed by Join.
+* `Interpreter.Application.partRel_evalCbv`, `Interpreter.PredicateModification.partRel_evalCbv`:
+  application and predicate modification keep total and partial values related.
+
 ## References
 
 * [heim-kratzer-1998]

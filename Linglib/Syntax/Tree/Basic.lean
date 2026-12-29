@@ -13,30 +13,44 @@ public import Linglib.Core.Data.RoseTree.ReplaceAt
 /-!
 # Constituency trees
 
-A constituency tree over categories `C` and words `W` is a rose tree whose nodes carry labels: a
-terminal carries a category and a word, a phrase a category and its kind, and the trace and binder
-of [heim-kratzer-1998]'s trace theory of movement an index and a category. A phrase is a
-projection or an adjunction structure, which on the segment theory of [may-1985] and
-[chomsky-1995] is a further segment of its host's category; only the head relation of
-`Syntax/Projection/Tree.lean` tells the two apart. A binder adjoins its index to its body, so it is
-a further segment of the body's category too. Positions, subtrees and the frontier are the rose
-tree's, and the terminals with their positions, in the order of the yield, ascend in precedence.
+A *constituency tree* over categories and words is a rose tree whose nodes carry labels. A terminal
+carries a category and a word, and a phrase a category and its kind, which is a projection or an
+adjunction structure. A *trace* and a *binder* each carry an index and a category, as in Heim and
+Kratzer's theory of movement. In the logical form of *who left* the binder sits below *who*, and the
+trace is the subject of *left*.
+
+## Main definitions
+
+* `PhraseStructure.Tree`: constituency trees.
+* `PhraseStructure.Tree.yield`, `PhraseStructure.Tree.terminals`: the words of a tree in order, and
+  its terminals.
+* `PhraseStructure.Tree.freeIndices`: the indices of traces that no binder binds.
+* `PhraseStructure.Tree.IsWellFormed`: the arity of each node suits its label.
+
+## Main results
+
+* `PhraseStructure.Tree.pairwise_precedes_positionedTerminals`: the terminals, in the order of the
+  yield, ascend in precedence.
 
 ## Implementation notes
 
+On the segment theory of May and Chomsky an adjunction structure is a further segment of its host's
+category. A binder adjoins its index to its body, so it is a further segment of the body's category
+too.
+
 Daughters are a `List`, so a node is binary or n-ary by its list and sibling order is linear
 precedence. Only the trace theory of movement is expressible: a copy or a multidominance
-representation is not a tree over these labels. A binder is the node of Heim and Kratzer's
-Predicate Abstraction rule, whose daughters are an index and a body, with the index in its label
-rather than a daughter of its own. Ill-formed label and arity combinations, such as a terminal
-with daughters, are expressible; `IsWellFormed` excludes them where a theorem needs it, and `rec'`
-sends them to a case of their own. That each binder binds a trace of its index is a property of a
-tree, not a guarantee of the type, and interpretation does not read the category on a binder.
+representation is not a tree over these labels. A binder is the node of Heim and Kratzer's Predicate
+Abstraction rule, whose daughters are an index and a body, with the index in its label rather than a
+daughter of its own. Ill-formed label and arity combinations, such as a terminal with daughters, are
+expressible; `IsWellFormed` excludes them where a theorem needs it, and `rec'` sends them to a case
+of their own. That each binder binds a trace of its index is a property of a tree, not a guarantee
+of the type, and interpretation does not read the category on a binder.
 
-`Tree C W` abbreviates `RoseTree (Label C W)`, so the rose tree's navigation (`children`,
-`t[p]?`) returns `RoseTree (Label C W)`. Dot notation for this file's operations does not
-resolve on those results, so write `Tree.cat s`, and write constructor patterns on them as
-`Tree.node`: an anonymous `.node` would elaborate as `RoseTree.node`, which matches any label.
+`Tree C W` abbreviates `RoseTree (Label C W)`, so the rose tree's navigation (`children`, `t[p]?`)
+returns `RoseTree (Label C W)`. Dot notation for the operations on `Tree` does not resolve on those
+results, so write `Tree.cat s`, and write constructor patterns on them as `Tree.node`: an anonymous
+`.node` would elaborate as `RoseTree.node`, which matches any label.
 
 ## References
 

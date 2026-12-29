@@ -12,39 +12,27 @@ public import Linglib.Semantics.ArgumentStructure.Relation.MapArgs
 /-!
 # Control and raising
 
-The complement of *try*, *persuade* or *seem* can be analyzed as denoting a property. The verb
-then denotes a relation `R : (E → Φ) → X → Ψ` between a property and the verb's other arguments.
-Here `E` is the type of entities, `Φ` and `Ψ` are types of propositions, and `X` is the type of
-the other arguments. This file defines what it means for such a relation to be controlled or
-raising.
+The complement of *try*, *persuade* or *seem* can be analyzed as denoting a property. The verb then
+denotes a relation `R : (E → Φ) → X → Ψ` between a property and the verb's other arguments. Here `E`
+is the type of entities, `Φ` and `Ψ` are types of propositions, and `X` is the type of the other
+arguments. With *try* the property is said of the subject, which *controls* it. With *seem* the
+relation reads only the proposition that results, and *seem* is a *raising* verb.
 
-A *role* is a partial function `θ : X →. E`. It picks out one entity among the arguments, when
-there is one. An argument position is a total function `c : X → E`, which we coerce to a role.
+A *role* is a partial function `θ : X →. E`. It picks out one entity among the arguments, when there
+is one. An argument position is a total function `c : X → E`, which we coerce to a role.
 
-* `IsControlledAt R θ` says that `R P x` depends on the property `P` only through its value at
-  the entity `θ x`: as a function of `P`, it depends on the set of values of `θ x`, in the sense
-  of `DependsOn`. If `θ x` is undefined, `R P x` does not depend on `P` at all.
-* `IsRaisingAt R c π` says that `R P x` depends on `P` and `x` only through the proposition
-  `P (c x)` and the value `π x`. The map `π : X → Z` gives what the relation reads of its
-  arguments apart from that proposition: the other arguments of *seem to Mary*, or nothing when
-  `Z` is `Unit`.
+A relation is *controlled* at a role `θ` if `R P x` depends on the property `P` only through its
+value at the entity `θ x`. It is *raising* at a position `c` over a map `π : X → Z` if `R P x`
+depends on `P` and `x` only through the proposition `P (c x)` and the value `π x`. The map `π` gives
+what the relation reads of its other arguments, such as the experiencer of *seem to Mary*. A raising
+relation therefore entails nothing about `c x` that it does not entail about `c y` for every `y`
+with `π y = π x`.
 
-A relation is controlled at a position `c` exactly when `R P x = R' (P (c x)) x` for some `R'`,
-and exactly when it is raising at `c` over the identity. It is raising at `c` over `π` exactly when
-`R P x = S (P (c x)) (π x)` for some `S`, and exactly when it is controlled at `c` and its value at
-each constant property factors through `π`. So a raising relation entails nothing about `c x` that
-it does not entail about `c y` for every `y` with `π y = π x`.
+## Main definitions
 
-A relation determines where it is controlled: if it is controlled at two roles, then at arguments
-where the roles have no common value it does not depend on the property.
-
-Given a role `θ` and a relation to a proposition `S : Φ → X → Ψ`, we define `atRole θ S`. When
-`e` is the value of `θ x`, we have `atRole θ S P x = S (P e) x`. When `θ x` is undefined, we have
-`atRole θ S P x = ⊥`. This relation is controlled at `θ`, and it is `⊥` when `θ` is nowhere
-defined.
-
-A controlled relation stays controlled under `comapArgs`, and under `mapArgs` along a map that the
-role factors through.
+* `ArgumentStructure.IsControlledAt`: a relation is controlled at a role.
+* `ArgumentStructure.IsRaisingAt`: a relation is raising at a position.
+* `ArgumentStructure.atRole`: the relation that applies the property to the entity of a role.
 
 ## Main results
 
@@ -62,8 +50,8 @@ role factors through.
   the whole property satisfies neither.
 * Control at `θ` unfolds at each `x` to `DependsOn (R · x) {e | e ∈ θ x}`, so the lemmas about
   `DependsOn` apply to it.
-* A role is partial because some relations have arguments among which no entity bears the role.
-  The passive of a verb whose subject controls is an example.
+* A role is partial because some relations have arguments among which no entity bears the role. The
+  passive of a verb whose subject controls is an example.
 * Equality in `Φ` is logical equivalence when propositions are sets of worlds.
 
 ## References

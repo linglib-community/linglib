@@ -148,7 +148,7 @@ theorem representable_of_card_lt_five [MeasurableSpace W] [DiscreteMeasurableSpa
         rintro rfl
         exact hj (e.symm w).2
       rw [hempty]; exact rel_empty _
-  exact (signCancellation_of_sorted _ hsort).representable.of_preimage hf
+  exact (cancellation_of_sorted _ hsort).representable.of_preimage hf
 
 end Sorting
 

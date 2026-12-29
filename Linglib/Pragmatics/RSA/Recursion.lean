@@ -4,30 +4,27 @@ public import Linglib.Pragmatics.RSA.Listener
 public import Linglib.Pragmatics.RSA.Speaker
 
 /-!
-# The recursion
+# The recursion of the Rational Speech Act model
 
-A speaker at recursion level `n` addresses the listener at level `n - 1`, and the listener at level
-`n` addresses the speaker at level `n`, grounding out in a listener at level `0`. A level is
-therefore an iterate of one map, [`RSA.recurse`](##RSA.recurse), which replaces a listener by the
-listener of the speaker who addresses her. Along the iterates [utterances read alike stay
-alike](##RSA.iterate_recurse_apply_eq_of_apply_eq), whatever their costs.
-When the speaker knows the state, a listener keeps [exactly the states the listener she started
-from allows](##RSA.iterate_recurse_id_dirac_apply_singleton_ne_zero_iff), so that [no finite level
-excludes a state where an utterance is
-true](##RSA.iterate_recurse_literalListener_apply_singleton_ne_zero_iff): the recursion sharpens
-preferences among those states without making any of them impossible. Each level raises every
-odds ratio of the listener to the power of the rationality `α`: Bayes' rule keeps an odds ratio,
-and the speaker's softmax raises it to the power `α`. The recursion therefore strengthens an
-association of utterances with states when `α` exceeds one, keeps it when `α` is one, and weakens
-it otherwise.
+The speaker at level `n` addresses the listener at level `n - 1`, and the listener at level `n`
+interprets the speaker at level `n`. The recursion starts from a listener at level `0`, such as the
+literal listener. A level is therefore an iterate of one map, which replaces a listener by the
+listener of the speaker who addresses it.
 
-## The files of this directory
+If the speaker knows the state, a level raises the odds ratios of the listener to the power of the
+rationality `α`. The recursion strengthens an association of utterances with states if `α` exceeds
+one, and weakens it if `α` is less than one.
 
-The directory follows the model from its objects to its arrows. `Listener` and `Speaker` have the
-two maps, Bayes' rule from a prior and a speaker to a listener, and the softmax from a listener and
-a cost to a speaker; `Literal` has the speaker against the literal listener, and this file their
-alternation, and `Tradeoff` the quantity that each of the two maps maximizes. `Latent`, `QUD`,
-`Parse`, `Maximin`, `Decision` and `Incremental` each change one ingredient.
+## Main definitions
+
+* `RSA.recurse`: one level of the recursion.
+
+## Main results
+
+* `RSA.iterate_recurse_apply_eq_of_apply_eq`: synonyms remain synonyms at every level.
+* `RSA.iterate_recurse_literalListener_apply_singleton_ne_zero_iff`: no level excludes a state of
+  positive prior where an utterance is true.
+* `RSA.oddsRatio_iterate_recurse_id_dirac`: `n` levels raise every odds ratio to the power `α ^ n`.
 
 ## References
 
@@ -44,23 +41,20 @@ namespace RSA
 variable {W U O : Type*} [MeasurableSpace W] [Fintype W] [MeasurableSpace U] [Fintype U]
   [MeasurableSingletonClass U] [MeasurableSpace O] [Countable O] [MeasurableSingletonClass O]
 
-/-- One level of recursion replaces a listener by the listener of the speaker who addresses her.
+/-- **One level of recursion** replaces a listener by the listener of the speaker who addresses it.
 The speaker observes the state through `κ`, believes `b o` at an observation `o`, and has
-rationality `α` and cost `C`; the listener holds the prior `μ`. -/
+rationality `α` and cost `C`. The listener has the prior `μ`. -/
 noncomputable def recurse (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C : U → ℝ)
     (L : Kernel U W) : Kernel U W :=
   listener μ (speaker α C L b ∘ₖ κ)
 
-/-- At rationality one and with no cost, the speaker who knows the state is the listener of her
-listener under the counting measure on utterances: the two agents are one map, applied in opposite
-directions. -/
+/-- At rationality one and with no cost, the speaker who knows the state is Bayes' rule applied to
+the listener under the counting measure on utterances. -/
 theorem speaker_one_zero_dirac_eq_listener [MeasurableSingletonClass W] (L : U → Measure W) :
     speaker 1 0 L Measure.dirac = listener Measure.count L := by
   rw [speaker_dirac_eq_ofWeights, listener, Kernel.ofDensity_count]
   simp
 
-/-- When the speaker observes the state itself, a level of recursion is the listener of the
-speaker. -/
 theorem recurse_id [MeasurableSingletonClass W] (μ : Measure W) (b : W → Measure W) (α : ℝ)
     (C : U → ℝ) (L : Kernel U W) :
     recurse μ Kernel.id b α C L = listener μ (speaker α C L b) := by
@@ -96,8 +90,7 @@ instance (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C 
 
 omit [Fintype W] in
 /-- **Synonyms stay synonyms.** Two utterances that a listener interprets alike are interpreted
-alike one level up, whatever their costs, the speaker's beliefs and the prior: the speaker weighs
-them by their costs alone, a constant factor that the listener's normalization cancels. -/
+alike one level up, whatever their costs. -/
 theorem recurse_apply_eq_of_apply_eq (h : L u = L u') :
     recurse μ κ b α C L u' = recurse μ κ b α C L u :=
   listener_apply_eq_of_apply_singleton_eq_mul (c := ENNReal.ofReal (Real.exp (α * (C u - C u'))))
@@ -107,8 +100,8 @@ theorem recurse_apply_eq_of_apply_eq (h : L u = L u') :
       exact lintegral_congr fun o ↦ speaker_apply_singleton_eq_mul_of_apply_eq h
 
 omit [Fintype W] in
-/-- [bergen-levy-goodman-2016]'s Lemma 2: utterances a listener interprets alike are interpreted
-alike at every level of the recursion. -/
+/-- Utterances that a listener interprets alike are interpreted alike at every level of the
+recursion ([bergen-levy-goodman-2016]'s Lemma 2). -/
 theorem iterate_recurse_apply_eq_of_apply_eq (h : L u = L u') (n : ℕ) :
     (recurse μ κ b α C)^[n] L u' = (recurse μ κ b α C)^[n] L u := by
   induction n with
@@ -117,8 +110,6 @@ theorem iterate_recurse_apply_eq_of_apply_eq (h : L u = L u') (n : ℕ) :
     rw [Function.iterate_succ_apply']
     exact recurse_apply_eq_of_apply_eq ih.symm
 
-/-- When the speaker knows the state, one level of recursion is the listener of the speaker who
-addresses `L`. -/
 theorem recurse_id_dirac [MeasurableSingletonClass W] (μ : Measure W) (α : ℝ) (C : U → ℝ)
     (L : Kernel U W) :
     recurse μ Kernel.id Measure.dirac α C L = listener μ (speaker α C L Measure.dirac) := by
@@ -128,8 +119,6 @@ section Support
 
 variable [MeasurableSingletonClass W]
 
-/-- A state the listener rules out stays ruled out, when the speaker entertains every state of
-positive prior that could have given her observation. -/
 theorem recurse_apply_singleton_eq_zero [Fintype O] [∀ u, IsFiniteMeasure (L u)]
     [∀ o, IsFiniteMeasure (b o)] (hα : 0 < α)
     (hb : ∀ o, μ {w} ≠ 0 → κ w {o} ≠ 0 → b o {w} ≠ 0) (h : L u {w} = 0) :
@@ -160,16 +149,14 @@ theorem iterate_recurse_id_dirac_apply_singleton_ne_zero [IsFiniteKernel L] (hα
     rw [Function.iterate_succ_apply', recurse_id_dirac]
     exact listener_apply_singleton_ne_zero hμ (speaker_dirac_apply_singleton_ne_zero hα ih)
 
-/-- When the speaker knows the state, a listener at any level takes a state to be possible exactly
-when the listener she started from does. -/
 theorem iterate_recurse_id_dirac_apply_singleton_ne_zero_iff [IsFiniteKernel L] (hα : 0 < α)
     (hL : ∀ u w, L u {w} ≠ 0 → μ {w} ≠ 0) (n : ℕ) :
     (recurse μ Kernel.id Measure.dirac α C)^[n] L u {w} ≠ 0 ↔ L u {w} ≠ 0 :=
   ⟨mt fun h ↦ iterate_recurse_id_dirac_apply_singleton_eq_zero hα h n,
     fun h ↦ iterate_recurse_id_dirac_apply_singleton_ne_zero hα.le (hL u w h) h n⟩
 
-/-- When the speaker knows the state and the recursion starts from the literal listener, no level
-excludes a state of positive prior where the utterance is true, or admits any other. -/
+/-- If the speaker knows the state and the recursion starts from the literal listener, the states
+possible at every level are those of positive prior where the utterance is true. -/
 theorem iterate_recurse_literalListener_apply_singleton_ne_zero_iff {sem : U → Set W} (hα : 0 < α)
     (n : ℕ) :
     (recurse μ Kernel.id Measure.dirac α C)^[n] (literalListener μ sem) u {w} ≠ 0 ↔
@@ -178,16 +165,14 @@ theorem iterate_recurse_literalListener_apply_singleton_ne_zero_iff {sem : U →
     ((literalListener_apply_singleton_ne_zero_iff μ sem u w).1 h).2,
     literalListener_apply_singleton_ne_zero_iff]
 
-/-- When the speaker knows the state, one level of the recursion raises every odds ratio to the
-power of her rationality. -/
 theorem oddsRatio_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α) (hw : μ {w} ≠ 0)
     (hw' : μ {w'} ≠ 0) :
     oddsRatio (fun u w ↦ (recurse μ Kernel.id Measure.dirac α C L u).real {w}) u u' w w' =
       oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
   rw [recurse_id_dirac, oddsRatio_listener μ _ hw hw', oddsRatio_speaker_dirac hα]
 
-/-- When the speaker knows the state, `n` levels of the recursion raise every odds ratio to the
-power `α ^ n`. -/
+/-- If the speaker knows the state, `n` levels of the recursion raise every odds ratio to the power
+`α ^ n`. -/
 theorem oddsRatio_iterate_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α)
     (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) (n : ℕ) :
     oddsRatio (fun u w ↦ ((recurse μ Kernel.id Measure.dirac α C)^[n] L u).real {w}) u u' w w' =

@@ -12,61 +12,59 @@ public import Linglib.Data.WALS.Features.F106A
 public import Linglib.Morphology.Morph.Basic
 
 /-!
-# Reciprocal constructions: morphosyntactic typology
+# Reciprocal constructions
 
-Cross-linguistic vocabulary for reciprocal constructions: the marking strategy
-([nordlinger-2023]'s synthesis of [konig-kokutani-2006], [nedjalkov-2007a], and
-[evans-2008]), the site it codes, the formation locus of reciprocal verbs ([siloni-2008],
-[siloni-2012]), and the reciprocal markers, from which a language's inventory is built. The voice
-a strategy realizes is in `Linglib/Syntax/Voice/Reciprocal.lean`.
+A *reciprocal construction* expresses that several participants stand in a relation to each other.
+Languages mark it by different *strategies*, such as a pronoun, as English *each other*, an affix on
+the verb, or a clitic, as French *se*. A strategy marks an argument, the predicate, or several
+predicates, which is its *coding site*.
+
+The *indicators* of valency, such as case, agreement and the number of object slots, can disagree
+within one construction. This is the *mixed transitivity* effect of Evans and colleagues.
 
 ## Main definitions
 
-* `Strategy`, `CodingSite`, `Strategy.codingSite`, `Strategy.IsNominal` — the
-  strategy and the site it marks.
-* `Indicator`, `Construction` — the morphosyntactic indicators of valency, and a
-  construction as its exponent together with what each indicator reports;
-  `Construction.Mixed` is [evans-et-al-2007]'s mixed transitivity effect.
-* `Formation` — lexical vs syntactic formation of reciprocal verbs.
-* `Marker` — a reciprocal exponent with its strategy.
-* `Marker.IsIconic`, `type` — the value of an inventory of markers on the map of
-  [maslova-nedjalkov-2013], by whether the language has a reflexive reciprocal construction
-  (`ReciprocalType.HasReflexive`) and whether it has a non-reflexive one
-  (`ReciprocalType.HasNonReflexive`).
+* `Reciprocal.Strategy`, `Reciprocal.CodingSite`: the marking strategies and the sites they mark.
+* `Reciprocal.Construction`: a construction as its exponent together with what each indicator
+  reports.
+* `Reciprocal.Construction.Mixed`: the indicators of a construction disagree.
+* `Reciprocal.Formation`: the lexical or syntactic formation of reciprocal verbs.
+* `Reciprocal.Marker`: a reciprocal exponent with its strategy.
+* `Reciprocal.type`: the value of an inventory of markers on the map of Maslova and Nedjalkov.
 
 ## Implementation notes
 
-The strategy fixes the coding site, and the default valency follows from the
-site: argument strategies leave the base verb's frame intact, while predicate
-and multipredicate strategies realize the denucleativizing reciprocal voice
-alternation, whose derived construction is intransitive. The valency a
-construction actually shows is read off its indicators one at a time, since
-they can disagree: a Kuuk Thaayorre reciprocal can keep ergative on its subject
-with no object slot, a Dalabon one takes intransitive agreement yet incorporates
-the patient ([evans-et-al-2007]). A construction records only the indicators
-a source reports, and a language may override the default: a Tonga verb-marked reciprocal keeps
-both reciprocants as arguments, a construction Maslova calls very rare and of somewhat
-controversial status ([maslova-2008] (9), p. 230). Hurst's Malagasy case, bivalent at f-structure
-and monovalent at c-structure ([hurst-2012]), splits levels rather than indicators and is not
-representable here. A bound reciprocal pronoun (Warlpiri *-nyanu*) fills an argument slot and is
-an argument strategy. The clitic of a syntactically formed reciprocal verb (French *se*) is not an
-object ([siloni-2012]) and marks the predicate, as do German clitic *sich*, the only *sich* with a
-reciprocal reading ([gast-haas-2008]), and Wambaya *-ngg-*, which sits in the object position of
-the auxiliary but reduces valency ([evans-et-al-2007]).
+The strategies are Nordlinger's synthesis of those of König and Kokutani, Nedjalkov, and Evans, and
+the locus of formation is Siloni's. The strategy fixes the coding site, and the default valency
+follows from the site. Argument strategies leave the frame of the base verb intact, and predicate
+and multipredicate strategies realize the reciprocal voice alternation, whose derived construction
+is intransitive. The valency a construction actually shows is read off its indicators one at a time,
+since they can disagree. A Kuuk Thaayorre reciprocal can keep ergative on its subject with no object
+slot, and a Dalabon one takes intransitive agreement yet incorporates the patient
+([evans-et-al-2007]). A construction records only the indicators a source reports, and a language
+may override the default: a Tonga verb-marked reciprocal keeps both reciprocants as arguments, a
+construction Maslova calls very rare and of somewhat controversial status ([maslova-2008] (9), p.
+230). Hurst's Malagasy case, bivalent at f-structure and monovalent at c-structure ([hurst-2012]),
+splits levels rather than indicators and is not representable here. A bound reciprocal pronoun
+(Warlpiri *-nyanu*) fills an argument slot and is an argument strategy. The clitic of a
+syntactically formed reciprocal verb (French *se*) is not an object ([siloni-2012]) and marks the
+predicate, as do German clitic *sich*, the only *sich* with a reciprocal reading ([gast-haas-2008]),
+and Wambaya *-ngg-*, which sits in the object position of the auxiliary but reduces valency
+([evans-et-al-2007]).
 
-A reciprocal construction of [maslova-nedjalkov-2013] is iconic when it repeats the verb, once
-for each of the simple situations that make up the reciprocal one, and the map counts only the
-others, a reciprocal marker in a single clause. Such a construction is reflexive when it can also
-express the reflexive meaning, which `type` reads as identity of the marker's form with one of the
-language's reflexive exponents. Identity of form does not tell polysemy from accidental homophony,
-and the map's criterion is the same formal one.
+A reciprocal construction of [maslova-nedjalkov-2013] is iconic when it repeats the verb, once for
+each of the simple situations that make up the reciprocal one, and the map counts only the others, a
+reciprocal marker in a single clause. Such a construction is reflexive when it can also express the
+reflexive meaning, which `type` reads as identity of the marker's form with one of the language's
+reflexive exponents. Identity of form does not tell polysemy from accidental homophony, and the
+map's criterion is the same formal one.
 
 ## TODO
 
 `Strategy` omits the conjunct and modifier strategies of [evans-2008] (§3.3, §3.4). A reciprocal
 adverb shows no link to the predicate and does not distribute like an argument, so it has no
-`CodingSite`; in European languages it mostly disambiguates a polysemous clitic, as Spanish
-*se … mutuamente* and German *sich gegenseitig* do.
+`CodingSite`; in European languages it mostly disambiguates a polysemous clitic, as Spanish *se …
+mutuamente* and German *sich gegenseitig* do.
 
 ## References
 

@@ -6,13 +6,21 @@ public import Mathlib.Order.WithBot
 /-!
 # Overlap
 
-Two individuals of a part structure overlap if they have a common part,
-`Overlap x y ↔ ∃ z, z ≤ x ∧ z ≤ y`. This is the definition of [krifka-1989],
-[champollion-krifka-2016] and [cotnoir-varzi-2021], for part structures with no null element,
-where everything overlaps itself. Once a least element is adjoined, overlap is the negation of
-`Disjoint` (`Mereology.overlap_iff_not_disjoint_coe`), and the elements of an order with a
-least element other than that one overlap iff they are not disjoint
-(`Mereology.overlap_subtype_ne_bot`), the solid disjointness of [cotnoir-varzi-2021].
+Two individuals of a part structure *overlap* if they have a common part, as two committees do that
+share a member. The definition is meant for part structures with no null element, since any two
+individuals would have a null element in common. Once a least element is adjoined, overlap is the
+negation of `Disjoint`.
+
+## Main definitions
+
+* `Mereology.Overlap`: two individuals have a common part.
+
+## Main results
+
+* `Mereology.overlap_iff_not_disjoint_coe`: overlap is the negation of disjointness once a least
+  element is adjoined.
+* `Mereology.overlap_subtype_ne_bot`: the elements of an order other than its least element overlap
+  if and only if they are not disjoint.
 
 ## References
 

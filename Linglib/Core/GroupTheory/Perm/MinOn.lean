@@ -13,17 +13,22 @@ public import Mathlib.Order.Filter.Extr
 /-!
 # The first element of a finset under an enumeration
 
-This file counts enumerations by the element of a finset that they place first. An enumeration
-`σ : β ≃ α` of a type by a linear order `β` of positions places `x` first among the elements of
-`D` when `x ∈ D` and `σ.symm` attains its minimum on `D` at `x`, so that `x` comes earliest among
-the elements of `D` in the sequence of values of `σ`. Composing `σ` with a permutation `g` of `α`
-that preserves `D` [moves the first element along `g`](##Equiv.isMinOn_symm_trans_iff). A family
-of enumerations therefore
-[places each element of `D` first equally often](##Equiv.card_filter_isMinOn_symm_mul_card) when
-the permutations preserving it and `D` act transitively on `D`, and
-[a uniformly random enumeration](##Equiv.card_filter_isMinOn_symm_univ_mul_card) places each
-element of `D` first with probability `1 / #D`. For `β = α` an enumeration is a permutation and
-`σ.trans g` is `g * σ`.
+An *enumeration* `σ : β ≃ α` of a type by a linear order `β` of positions places `x` *first* among
+the elements of `D` if `x` comes earliest among the elements of `D` in the sequence of values of
+`σ`. In a uniformly random enumeration each element of `D` is first with probability `1 / #D`.
+
+## Main results
+
+* `Equiv.isMinOn_symm_trans_iff`: composing with a permutation that preserves `D` moves the first
+  element along the permutation.
+* `Equiv.card_filter_isMinOn_symm_mul_card`: a family of enumerations places each element of `D`
+  first equally often if the permutations preserving it and `D` act transitively on `D`.
+* `Equiv.card_filter_isMinOn_symm_univ_mul_card`: the family of all enumerations does so.
+
+## Implementation notes
+
+That `σ` places `x` first in `D` is stated as `x ∈ D` and `IsMinOn σ.symm D x`. For `β = α` an
+enumeration is a permutation and `σ.trans g` is `g * σ`.
 -/
 
 public section

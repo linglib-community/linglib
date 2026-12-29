@@ -2,17 +2,16 @@ module
 
 public import Linglib.Logic.ComparativeProbability.Basic
 public import Linglib.Logic.ComparativeProbability.Cancellation
-public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Cancellation on four atoms
 
 This file proves that every qualitative probability on four atoms listed in decreasing order
-satisfies Scott cancellation in sign-vector form. Kraft, Pratt and Seidenberg state without proof
-that such an order is induced by a probability measure, and show that this fails on five atoms.
+satisfies Scott cancellation. Kraft, Pratt and Seidenberg state without proof that such an order
+is induced by a probability measure, and show that this fails on five atoms.
 
 A comparison of two disjoint events is a sign vector, positive on the event held at least as
 likely. Two comparisons *merge* when no atom carries the same nonzero sign in both: their sum as
@@ -24,15 +23,13 @@ family of these six that sums to zero in which no two members merge.
 
 ## Main definitions
 
-* `ComparativeProbability.Mergeable`: no atom carries the same nonzero sign in both comparisons.
+* `ComparativeProbability.Mergeable`: comparisons that agree only on neutral atoms.
 
 ## Main results
 
-* `ComparativeProbability.mergeable_iff`: mergeable comparisons agree only on neutral atoms.
-* `ComparativeProbability.dotProduct_eq_zero_of_comparisonSum_eq_zero`: an integer functional
-  that is nonnegative on a multiset of comparisons summing to zero vanishes on it.
-* `ComparativeProbability.signCancellation_of_sorted`: cancellation on four atoms in decreasing
-  order.
+* `ComparativeProbability.dotProduct_eq_zero_of_sum_eq_zero`: an integer functional that is
+  nonnegative on a multiset of comparisons summing to zero vanishes on it.
+* `ComparativeProbability.cancellation_of_sorted`: cancellation on four atoms in decreasing order.
 
 ## Implementation notes
 
@@ -68,35 +65,28 @@ section General
 
 variable {W : Type*}
 
-/-- Two comparisons are mergeable when no atom carries the same nonzero sign in both. For
-comparisons of disjoint sets this is the hypothesis of Theorem 1 of [kraft-pratt-seidenberg-1959],
-that a common factor `ε` of `αγ` and `βδ` leaves two sets. -/
-def Mergeable (v w : W → SignType) : Prop :=
-  Disjoint (posSupport v) (posSupport w) ∧ Disjoint (negSupport v) (negSupport w)
+/-- Two comparisons are mergeable when every atom on which they agree is neutral, so that no atom
+carries the same nonzero sign in both. For comparisons of disjoint sets this is the hypothesis of
+Theorem 1 of [kraft-pratt-seidenberg-1959], that a common factor `ε` of `αγ` and `βδ` leaves two
+sets. -/
+def Mergeable (v w : W → SignType) : Prop := ∀ i, v i = w i → v i = 0
 
 theorem Mergeable.symm {v w : W → SignType} (h : Mergeable v w) : Mergeable w v :=
-  ⟨h.1.symm, h.2.symm⟩
-
-/-- Two comparisons are mergeable iff every atom on which they agree is neutral. -/
-theorem mergeable_iff {v w : W → SignType} : Mergeable v w ↔ ∀ i, v i = w i → v i = 0 := by
-  simp only [Mergeable, Set.disjoint_left, mem_posSupport, mem_negSupport]
-  refine ⟨fun h i hvw ↦ ?_, fun h ↦ ⟨fun i h₁ h₂ ↦ ?_, fun i h₁ h₂ ↦ ?_⟩⟩
-  · rcases SignType.trichotomy (v i) with h0 | h0 | h0
-    exacts [(h.2 h0 (hvw ▸ h0)).elim, h0, (h.1 h0 (hvw ▸ h0)).elim]
-  all_goals simp_all [h i (h₁.trans h₂.symm)]
+  fun i hi ↦ hi.trans (h i hi.symm)
 
 /-- An integer functional that is nonnegative on a multiset of comparisons summing to zero
 vanishes on each of them. -/
-theorem dotProduct_eq_zero_of_comparisonSum_eq_zero [Fintype W] {M : Multiset (W → SignType)}
-    (hM : comparisonSum M = 0) {u : W → ℤ} (hu : ∀ v ∈ M, 0 ≤ u ⬝ᵥ fun i ↦ (v i : ℤ))
-    {v : W → SignType} (hv : v ∈ M) : (u ⬝ᵥ fun i ↦ (v i : ℤ)) = 0 := by
+theorem dotProduct_eq_zero_of_sum_eq_zero [Fintype W] {M : Multiset (W → SignType)}
+    (hM : (M.map fun v i ↦ (v i : ℤ)).sum = 0) {u : W → ℤ}
+    (hu : ∀ v ∈ M, 0 ≤ u ⬝ᵥ fun i ↦ (v i : ℤ)) {v : W → SignType} (hv : v ∈ M) :
+    (u ⬝ᵥ fun i ↦ (v i : ℤ)) = 0 := by
   have key (N : Multiset (W → SignType)) :
-      (N.map fun w ↦ u ⬝ᵥ fun i ↦ (w i : ℤ)).sum = u ⬝ᵥ comparisonSum N := by
+      (N.map fun w ↦ u ⬝ᵥ fun i ↦ (w i : ℤ)).sum = u ⬝ᵥ (N.map fun w i ↦ (w i : ℤ)).sum := by
     induction N using Multiset.induction_on with
     | empty => exact (dotProduct_zero u).symm
     | cons a N ih =>
-      rw [Multiset.map_cons, Multiset.sum_cons, ih, ← dotProduct_add]
-      exact congrArg _ (funext fun i ↦ (comparisonSum_cons a N i).symm)
+      rw [Multiset.map_cons, Multiset.sum_cons, ih, ← dotProduct_add, Multiset.map_cons,
+        Multiset.sum_cons]
   obtain ⟨N, rfl⟩ := Multiset.exists_cons_of_mem hv
   have h := key (v ::ₘ N)
   rw [hM, dotProduct_zero, Multiset.map_cons, Multiset.sum_cons] at h
@@ -116,29 +106,25 @@ variable {n : ℕ} {r : Set (Fin n) → Set (Fin n) → Prop} {v w : Fin n → S
 private def merge (v w : Fin n → SignType) (i : Fin n) : SignType := SignType.sign ((v i : ℤ) + w i)
 
 private lemma coe_merge (h : Mergeable v w) (i : Fin n) : (merge v w i : ℤ) = v i + w i := by
-  have := mergeable_iff.1 h i
+  have := h i
   simp only [merge]; revert this; generalize v i = a; generalize w i = b; decide +revert
 
-private lemma posSupport_merge (h : Mergeable v w) :
-    posSupport (merge v w) = (posSupport v ∪ posSupport w) \ (negSupport v ∪ negSupport w) := by
-  ext i
-  have := mergeable_iff.1 h i
-  simp only [mem_posSupport, merge, Set.mem_sdiff, Set.mem_union, mem_negSupport]
-  revert this; generalize v i = a; generalize w i = b; decide +revert
+/-- The comparison `v` holds in `r` when the set on which `v` is `1` is at least as likely as the
+set on which it is `-1`. -/
+private def Holds (r : Set (Fin n) → Set (Fin n) → Prop) (v : Fin n → SignType) : Prop :=
+  r (v ⁻¹' {1}) (v ⁻¹' {-1})
 
-private lemma negSupport_merge (h : Mergeable v w) :
-    negSupport (merge v w) = (negSupport v ∪ negSupport w) \ (posSupport v ∪ posSupport w) := by
-  ext i
-  have := mergeable_iff.1 h i
-  simp only [mem_negSupport, merge, Set.mem_sdiff, Set.mem_union, mem_posSupport]
-  revert this; generalize v i = a; generalize w i = b; decide +revert
-
-private lemma merge_valid [IsQualitativeProbability r] (hv : r (posSupport v) (negSupport v))
-    (hw : r (posSupport w) (negSupport w)) (h : Mergeable v w) :
-    r (posSupport (merge v w)) (negSupport (merge v w)) := by
-  have hmerge := rel_sup_sup hv hw h.1 h.2
+private lemma merge_valid [IsQualitativeProbability r] (hv : Holds r v) (hw : Holds r w)
+    (h : Mergeable v w) : Holds r (merge v w) := by
+  have hd (s : SignType) (hs : s ≠ 0) : Disjoint (v ⁻¹' {s}) (w ⁻¹' {s}) :=
+    Set.disjoint_left.2 fun i (hi : v i = s) (hi' : w i = s) ↦
+      hs (hi.symm.trans (h i (hi.trans hi'.symm)))
+  have hmerge := rel_sup_sup hv hw (hd 1 (by decide)) (hd (-1) (by decide))
   rw [rel_iff_sdiff (r := r)] at hmerge
-  rwa [posSupport_merge h, negSupport_merge h]
+  rw [Holds]
+  convert hmerge using 1 <;> ext i <;>
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, merge, Set.mem_sdiff, Set.mem_union] <;>
+    have := h i <;> revert this <;> generalize v i = a <;> generalize w i = b <;> decide +revert
 
 private lemma merge_comm (v w : Fin n → SignType) : merge v w = merge w v :=
   funext fun i ↦ by simp only [merge, add_comm]
@@ -148,19 +134,19 @@ private lemma merge_neg (v w : Fin n → SignType) : merge (-v) (-w) = -merge v 
     simp only [merge, Pi.neg_apply]; generalize v i = a; generalize w i = b; decide +revert
 
 private lemma Mergeable.neg (h : Mergeable v w) : Mergeable (-v) (-w) :=
-  ⟨by simpa using h.2, by simpa using h.1⟩
+  fun i hi ↦ by simpa using h i (neg_injective hi)
 
 /-- If the merge of `v` and `w` holds reversed and `w` holds, then `v` holds reversed. -/
 private lemma neg_valid_of_merge [IsQualitativeProbability r] (h : Mergeable v w)
-    (hw : r (posSupport w) (negSupport w))
-    (hneg : r (posSupport (-merge v w)) (negSupport (-merge v w))) :
-    r (posSupport (-v)) (negSupport (-v)) := by
-  have hm : Mergeable (-merge v w) w := mergeable_iff.2 fun i ↦ by
-    have := mergeable_iff.1 h i
+    (hw : Holds r w)
+    (hneg : Holds r (-merge v w)) :
+    Holds r (-v) := by
+  have hm : Mergeable (-merge v w) w := fun i ↦ by
+    have := h i
     simp only [merge, Pi.neg_apply]
     revert this; generalize v i = a; generalize w i = b; decide +revert
   have e : merge (-merge v w) w = -v := funext fun i ↦ by
-    have := mergeable_iff.1 h i
+    have := h i
     simp only [merge, Pi.neg_apply]
     revert this; generalize v i = a; generalize w i = b; decide +revert
   exact e ▸ merge_valid hneg hw hm
@@ -201,22 +187,22 @@ property: some other member absorbs `q`. This is the step by which [fishburn-199
 forced comparison from a shortest violation of cancellation (Theorem 3.2). -/
 private lemma transfer [IsQualitativeProbability r] {M : Multiset (Fin n → SignType)}
     (ih : ∀ N : Multiset (Fin n → SignType), size N < size M →
-      (∀ v ∈ N, r (posSupport v) (negSupport v)) → comparisonSum N = 0 →
-        ∀ v ∈ N, r (posSupport (-v)) (negSupport (-v)))
-    (hvalid : ∀ v ∈ M, r (posSupport v) (negSupport v)) (hsum : comparisonSum M = 0)
+      (∀ v ∈ N, Holds r v) → (N.map fun v i ↦ (v i : ℤ)).sum = 0 →
+        ∀ v ∈ N, Holds r (-v))
+    (hvalid : ∀ v ∈ M, Holds r v) (hsum : (M.map fun v i ↦ (v i : ℤ)).sum = 0)
     {x x' q : Fin n → SignType} (hx : x ∈ M) (hdisj : ∀ i, q i ≠ 0 → x' i = 0)
-    (hxq : merge x' q = x) (hx' : r (posSupport x') (negSupport x'))
-    (hq : r (posSupport q) (negSupport q))
+    (hxq : merge x' q = x) (hx' : Holds r x')
+    (hq : Holds r q)
     (hrecv : ∀ y : Fin n → SignType, ∑ i, (q i : ℤ) * y i < 0 → Mergeable y q)
     (hpos : 0 < ∑ i, (q i : ℤ) * x i) :
-    ∀ v ∈ M, r (posSupport (-v)) (negSupport (-v)) := by
+    ∀ v ∈ M, Holds r (-v) := by
   classical
   obtain ⟨y, hyM, hy⟩ : ∃ y ∈ M, ∑ i, (q i : ℤ) * y i < 0 := by
     by_contra! h
-    exact hpos.ne' (dotProduct_eq_zero_of_comparisonSum_eq_zero hsum (u := fun i ↦ (q i : ℤ)) h hx)
+    exact hpos.ne' (dotProduct_eq_zero_of_sum_eq_zero hsum (u := fun i ↦ (q i : ℤ)) h hx)
   have hyx : y ≠ x := by rintro rfl; exact (hy.trans hpos).false
   have hm : Mergeable y q := hrecv y hy
-  have hmx : Mergeable x' q := mergeable_iff.2 fun i h ↦ by
+  have hmx : Mergeable x' q := fun i h ↦ by
     by_cases hq0 : q i = 0
     · rw [h, hq0]
     · exact hdisj i hq0
@@ -240,14 +226,14 @@ private lemma transfer [IsQualitativeProbability r] {M : Multiset (Fin n → Sig
     (funext fun i ↦ by
       have h := congrFun hsum i
       rw [hM] at h
-      simp only [comparisonSum_cons, Pi.zero_apply] at h ⊢
+      simp only [Multiset.map_cons, Multiset.sum_cons, Pi.add_apply, Pi.zero_apply] at h ⊢
       rw [coe_merge hm]
       have := coe_merge hmx i
       rw [hxq] at this
       omega)
   have hyn := neg_valid_of_merge hm hq (hN _ (by simp))
   have hqn := neg_valid_of_merge hm.symm (hvalid y hyM) (merge_comm y q ▸ hN _ (by simp))
-  have hxn : r (posSupport (-x)) (negSupport (-x)) := by
+  have hxn : Holds r (-x) := by
     rw [← hxq, ← merge_neg]
     exact merge_valid (hN _ (by simp)) hqn hmx.neg
   intro v hv
@@ -259,7 +245,7 @@ private lemma transfer [IsQualitativeProbability r] {M : Multiset (Fin n → Sig
   · exact hN v (by simp [hv])
 
 private lemma mergeable_of_disj {x' q : Fin n → SignType} (hdisj : ∀ i, q i ≠ 0 → x' i = 0) :
-    Mergeable x' q := mergeable_iff.2 fun i h ↦ by
+    Mergeable x' q := fun i h ↦ by
   by_cases hq0 : q i = 0
   · rw [h, hq0]
   · exact hdisj i hq0
@@ -378,7 +364,7 @@ private theorem recv_pair_tuple (i j : Fin 4) : i < j → ∀ a b c d : SignType
 private lemma IsPiece.mergeable_of_sum_neg {p : Fin 4 → SignType} (hp : IsPiece p)
     (y : Fin 4 → SignType) (hy : ∑ i, (p i : ℤ) * y i < 0) : Mergeable y p := by
   rw [sum_eq_dot4 (fun k ↦ (p k : ℤ)) y, ← tuple_eq y] at hy
-  refine mergeable_iff.2 fun k hk ↦ ?_
+  refine fun k hk ↦ ?_
   rw [← tuple_eq y] at hk ⊢
   rcases hp with ⟨i, rfl⟩ | ⟨i, j, hij, rfl⟩
   · exact recv_single_tuple i _ _ _ _ hy k hk
@@ -386,32 +372,23 @@ private lemma IsPiece.mergeable_of_sum_neg {p : Fin 4 → SignType} (hp : IsPiec
 
 variable {r : Set (Fin 4) → Set (Fin 4) → Prop}
 
-private lemma posSupport_single (i : Fin 4) : posSupport (Pi.single i (1 : SignType)) = {i} := by
-  ext k; by_cases h : k = i <;> simp [h]
-
-private lemma negSupport_single (i : Fin 4) : negSupport (Pi.single i (1 : SignType)) = ∅ := by
-  ext k; by_cases h : k = i <;> simp [h]
-
-private lemma posSupport_pair (i j : Fin 4) : posSupport (pair i j) = {i} := by
-  ext k
-  simp only [mem_posSupport, pair, Set.mem_singleton_iff]
-  split_ifs with h1 h2 <;> simp_all
-
-private lemma negSupport_pair {i j : Fin 4} (h : i ≠ j) : negSupport (pair i j) = {j} := by
-  ext k
-  simp only [mem_negSupport, pair, Set.mem_singleton_iff]
-  split_ifs with h1 h2 <;> simp_all
-
 private lemma IsPiece.valid [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j})
-    {p : Fin 4 → SignType} (hp : IsPiece p) : r (posSupport p) (negSupport p) := by
+    {p : Fin 4 → SignType} (hp : IsPiece p) : Holds r p := by
   rcases hp with ⟨i, rfl⟩ | ⟨i, j, hij, rfl⟩
-  · rw [posSupport_single, negSupport_single]; exact rel_empty _
-  · rw [posSupport_pair, negSupport_pair hij.ne]; exact hsort i j hij.le
+  · have h : (Pi.single i 1 : Fin 4 → SignType) ⁻¹' {-1} = ∅ := by
+      ext k; by_cases h : k = i <;> simp [h]
+    rw [Holds, h]; exact rel_empty _
+  · have h₁ : pair i j ⁻¹' {1} = {i} := by
+      ext k; simp only [Set.mem_preimage, pair, Set.mem_singleton_iff]; split_ifs <;> simp_all
+    have h₂ : pair i j ⁻¹' {-1} = {j} := by
+      have := hij.ne
+      ext k; simp only [Set.mem_preimage, pair, Set.mem_singleton_iff]; split_ifs <;> simp_all
+    rw [Holds, h₁, h₂]; exact hsort i j hij.le
 
 /-- A comparison with nonnegative partial sums holds in every qualitative probability whose atoms
 are in decreasing order ([fishburn-1996], Lemma 3.1). -/
 private lemma valid_of_dom [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j}) :
-    ∀ {x : Fin 4 → SignType}, Dom x → r (posSupport x) (negSupport x) := by
+    ∀ {x : Fin 4 → SignType}, Dom x → Holds r x := by
   intro x
   induction hwt : wt x using Nat.strong_induction_on generalizing x with
   | _ k ih =>
@@ -419,9 +396,8 @@ private lemma valid_of_dom [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4
     intro hd
     by_cases h0 : x = 0
     · subst h0
-      have h1 : posSupport (0 : Fin 4 → SignType) = ∅ := by ext; simp
-      have h2 : negSupport (0 : Fin 4 → SignType) = ∅ := by ext; simp
-      rw [h1, h2]; exact rel_empty _
+      have h : (0 : Fin 4 → SignType) ⁻¹' {-1} = ∅ := by ext; simp
+      rw [Holds, h]; exact rel_empty _
     obtain ⟨p, hp, hc, hk, hdr⟩ := exists_piece hd h0
     have := ih _ (wt_rem_lt hc hk) rfl hdr
     exact merge_rem hc ▸ merge_valid this (hp.valid hsort)
@@ -447,7 +423,7 @@ private lemma conf_of {s : Fin 4 → SignType} {a b c d : SignType}
   exacts [h.1, h.2.1, h.2.2.1, h.2.2.2]
 
 private lemma mergeable_of_conf {s v w : Fin 4 → SignType} (hv : Conf s v) (hw : Conf s (-w)) :
-    Mergeable v w := mergeable_iff.2 fun i h ↦ by
+    Mergeable v w := fun i h ↦ by
   rcases hv i with h0 | hvs
   · exact h0
   rcases hw i with h0 | hws
@@ -482,13 +458,13 @@ variable {M : Multiset (Fin 4 → SignType)}
 
 /-- If the members on which `u` is positive merge with those on which it is negative, and no two
 members merge, then `u` vanishes on a family that sums to zero. -/
-private lemma dot_eq_zero_of_sep (hsum : comparisonSum M = 0)
+private lemma dot_eq_zero_of_sep (hsum : (M.map fun v i ↦ (v i : ℤ)).sum = 0)
     (hnm : ∀ v ∈ M, ∀ w ∈ M, v ≠ w → ¬Mergeable v w) (u : Fin 4 → ℤ)
     (hsep : ∀ v ∈ M, ∀ w ∈ M, 0 < dot4 u v → dot4 u w < 0 → Mergeable v w) :
     ∀ v ∈ M, dot4 u v = 0 := by
   have key (u : Fin 4 → ℤ) (h : ∀ v ∈ M, 0 ≤ dot4 u v) : ∀ v ∈ M, dot4 u v = 0 := fun v hv ↦ by
     rw [← sum_eq_dot4]
-    exact dotProduct_eq_zero_of_comparisonSum_eq_zero hsum
+    exact dotProduct_eq_zero_of_sum_eq_zero hsum
       (fun w hw ↦ by rw [dotProduct, sum_eq_dot4]; exact h w hw) hv
   by_cases hnn : ∀ v ∈ M, 0 ≤ dot4 u v
   · exact key u hnn
@@ -504,8 +480,8 @@ private lemma dot_eq_zero_of_sep (hsum : comparisonSum M = 0)
 
 /-- A family of comparisons, none forced either way, that sums to zero and in which no two
 members merge is empty. -/
-private lemma eq_zero_of_mixed (hsum : comparisonSum M = 0) (hmix : ∀ v ∈ M, Mixed v)
-    (hnm : ∀ v ∈ M, ∀ w ∈ M, v ≠ w → ¬Mergeable v w) : M = 0 := by
+private lemma eq_zero_of_mixed (hsum : (M.map fun v i ↦ (v i : ℤ)).sum = 0)
+    (hmix : ∀ v ∈ M, Mixed v) (hnm : ∀ v ∈ M, ∀ w ∈ M, v ≠ w → ¬Mergeable v w) : M = 0 := by
   have c1 {v : Fin 4 → SignType} (hv : Mixed v) (h : 0 < dot4 ![2, 1, 1, 0] v) :
       Conf ![1, -1, -1, -1] v := by
     rw [← tuple_eq v] at hv h ⊢; exact conf_of (stage1_tuple _ _ _ _ hv h)
@@ -543,22 +519,17 @@ private lemma eq_zero_of_mixed (hsum : comparisonSum M = 0) (hmix : ∀ v ∈ M,
 
 /-! ### Cancellation on four atoms -/
 
-/-- A qualitative probability on four atoms listed in decreasing order satisfies sign-vector
-cancellation. -/
-theorem signCancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
-    [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j}) :
-    SignCancellation r := by
-  suffices h : ∀ M : Multiset (Fin 4 → SignType), (∀ v ∈ M, r (posSupport v) (negSupport v)) →
-      comparisonSum M = 0 → ∀ v ∈ M, r (posSupport (-v)) (negSupport (-v)) from
-    fun M hv hs v hvM ↦ by simpa using h M hv hs v hvM
-  intro M
+/-- In a family of valid comparisons that sums to zero every member holds reversed. -/
+private lemma holds_neg_of_sorted [IsQualitativeProbability r]
+    (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j}) (M : Multiset (Fin 4 → SignType)) :
+    (∀ v ∈ M, Holds r v) → (M.map fun v i ↦ (v i : ℤ)).sum = 0 → ∀ v ∈ M, Holds r (-v) := by
   induction hk : size M using Nat.strong_induction_on generalizing M with
   | _ k ih =>
   subst hk
   intro hvalid hsum
   have ih' : ∀ N : Multiset (Fin 4 → SignType), size N < size M →
-      (∀ v ∈ N, r (posSupport v) (negSupport v)) → comparisonSum N = 0 →
-        ∀ v ∈ N, r (posSupport (-v)) (negSupport (-v)) := fun N hN ↦ ih _ hN N rfl
+      (∀ v ∈ N, Holds r v) → (N.map fun v i ↦ (v i : ℤ)).sum = 0 →
+        ∀ v ∈ N, Holds r (-v) := fun N hN ↦ ih _ hN N rfl
   -- a zero member is dropped
   by_cases h0 : (0 : Fin 4 → SignType) ∈ M
   · obtain ⟨N, rfl⟩ := Multiset.exists_cons_of_mem h0
@@ -585,7 +556,7 @@ theorem signCancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
         · exact hvalid x (by simp [hx]))
       (funext fun i ↦ by
         have h := congrFun hsum i
-        simp only [comparisonSum_cons, Pi.zero_apply] at h ⊢
+        simp only [Multiset.map_cons, Multiset.sum_cons, Pi.add_apply, Pi.zero_apply] at h ⊢
         rw [coe_merge hm]; omega)
     intro x hx
     rcases Multiset.mem_cons.1 hx with rfl | hx
@@ -625,6 +596,38 @@ theorem signCancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
       rw [Multiset.cons_erase ((Multiset.mem_erase_of_ne hvw.symm).2 hw),
         Multiset.cons_erase hv], hm⟩)
   simp [hM]
+
+/-- The comparison of two sets, their common part cancelled, as a sign vector. -/
+private lemma exists_signs {n : ℕ} (A B : Set (Fin n)) : ∃ v : Fin n → SignType,
+    v ⁻¹' {1} = A \ B ∧ v ⁻¹' {-1} = B \ A ∧
+      ∀ i, (v i : ℤ) = (A.indicator 1 i : ℕ) - (B.indicator 1 i : ℕ) := by
+  classical
+  refine ⟨fun i ↦ if i ∈ A \ B then 1 else if i ∈ B \ A then -1 else 0, ?_, ?_, fun i ↦ ?_⟩
+  on_goal 3 => by_cases hA : i ∈ A <;> by_cases hB : i ∈ B <;> simp [hA, hB]
+  all_goals ext i; by_cases hA : i ∈ A <;> by_cases hB : i ∈ B <;> simp [hA, hB]
+
+/-- A qualitative probability on four atoms listed in decreasing order satisfies cancellation. -/
+theorem cancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
+    [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j}) : Cancellation r := by
+  intro n x y hbal hprem
+  by_contra h0
+  choose v hv₁ hv₂ hv using fun i ↦ exists_signs (x i) (y i)
+  have hvalid : ∀ u ∈ univ.val.map v, Holds r u := by
+    simp only [Multiset.mem_map, mem_val, mem_univ, true_and, forall_exists_index,
+      forall_apply_eq_imp_iff]
+    refine Fin.cases ?_ fun i ↦ ?_ <;> rw [Holds, hv₁, hv₂, ← rel_iff_sdiff (r := r)]
+    exacts [(total_of r _ _).resolve_right h0, hprem i]
+  have := holds_neg_of_sorted hsort _ hvalid (by
+    rw [Multiset.map_map]
+    refine (Finset.sum_fn univ fun i k ↦ (v i k : ℤ)).trans (funext fun k ↦ ?_)
+    have := congrFun hbal k
+    simp only [Finset.sum_apply] at this
+    simp only [hv, Finset.sum_sub_distrib, Pi.zero_apply, sub_eq_zero]
+    exact_mod_cast this) (v 0) (Multiset.mem_map_of_mem v (Finset.mem_univ_val 0))
+  refine h0 ((rel_iff_sdiff (r := r) _ _).2 ?_)
+  have hneg (s : SignType) : (-v 0) ⁻¹' {s} = v 0 ⁻¹' {-s} := by
+    ext; simp [neg_eq_iff_eq_neg]
+  rwa [Holds, hneg, hneg, neg_neg, hv₁, hv₂] at this
 
 end Four
 

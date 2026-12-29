@@ -11,25 +11,33 @@ public import Mathlib.Data.Set.Function
 /-!
 # Inflectional paradigms
 
-An inflectional paradigm builds the forms of each lexeme at each cell from a stem, its lexical
-material, and inflectional material, joined by one morphotactics. Corbett defines canonical
-inflection by comparing them: across the cells of a lexeme the stem stays the same while the
-inflectional material differs, and across lexemes at one cell the stems differ while the
-inflectional material stays the same. A canonical paradigm satisfies the four comparisons and
-realizes every cell by exactly one form. When forms decompose uniquely, [the comparisons entail
-that every cell has its own form](##IsCanonical.leftUnique), as Stump observes, so that
-[no lexeme is syncretic](##IsCanonical.not_isSyncretic), and a
-canonical paradigm has [neither a suppletive stem nor a suppletive
-affix](##IsCanonical.not_isSuppletive) and [the same inflectional material for every
-lexeme](##IsCanonical.inflection_realize_eq).
+An *inflectional paradigm* builds the forms of each lexeme at each cell from a stem and inflectional
+material. In Corbett's *canonical* inflection the stem stays the same across the cells of a lexeme
+and the inflectional material differs, and at one cell the stems of the lexemes differ and the
+inflectional material stays the same. Every cell is realized by exactly one form. Suppletion, as in
+*go* and *went*, and syncretism, as in *hit* and *hit*, are departures from the canonical paradigm.
+
+## Main definitions
+
+* `Morphology.InflectionalParadigm`: inflectional paradigms.
+* `Morphology.InflectionalParadigm.IsCanonical`: canonical paradigms.
+* `Morphology.InflectionalParadigm.IsUnambiguous`: forms decompose uniquely.
+
+## Main results
+
+* `Morphology.InflectionalParadigm.IsCanonical.leftUnique`: if forms decompose uniquely, every cell
+  of a canonical paradigm has its own form.
+* `Morphology.InflectionalParadigm.IsCanonical.not_isSyncretic`,
+  `Morphology.InflectionalParadigm.IsCanonical.not_isSuppletive`: a canonical paradigm has no
+  syncretism and no suppletion.
 
 ## Implementation notes
 
 The morphotactics is one function for every cell and lexeme, so Corbett's first row, the same
-composition throughout, holds by construction. Theories supply the paradigm: Distributed
-Morphology the exponents of a root and of the head beside it, Paradigm Function Morphology a
-linkage's form correspondents and its realization rules. Two paradigms analyse the same forms
-when their realizations are equal.
+composition throughout, holds by construction. Theories supply the paradigm: Distributed Morphology
+the exponents of a root and of the head beside it, Paradigm Function Morphology a linkage's form
+correspondents and its realization rules. Two paradigms analyse the same forms when their
+realizations are equal.
 
 ## References
 

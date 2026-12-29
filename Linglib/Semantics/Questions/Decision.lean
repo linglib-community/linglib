@@ -6,35 +6,28 @@ public import Linglib.Semantics.Questions.Inquisitive.Entailment
 /-!
 # The value of a question
 
-This file measures how useful a question is to someone who has a decision to make, following
-[van-rooy-2003b].
+A *decision problem* consists of a prior `μ` over worlds and a utility `U w a` for each action `a`
+in each world `w`. Its value is the best expected utility of an action. Learning a proposition
+changes the prior, and the *utility value* of the proposition is the resulting change in the value
+of the problem. For someone deciding whether to take an umbrella, learning whether it will rain has
+a high value.
 
-A decision problem consists of a prior `μ` over worlds and a utility `U w a` for each action `a` in
-each world `w`. Its value is the best expected utility of an action, `decisionValue U μ`. Learning a
-proposition `C` replaces the prior by `μ[|C]`, and the utility value of `C` is the resulting change
-in the value of the problem.
+The *expected utility value* of a partition question is the average utility value of its answers,
+weighted by their probabilities. Information *resolves* a decision problem if one action is best in
+every world that it leaves open, and the information that resolves the problem forms an inquisitive
+question, its *issue*.
 
-A question is a partition `Q : Setoid W`. Its expected utility value `utility U μ Q` is the value of
-information of the experiment that reveals the answer. On finitely many worlds this is the average
-utility value of the answers, weighted by their probabilities.
+## Main definitions
 
-Information resolves a decision problem when one action is best in every world that it leaves open.
-The information that resolves the problem forms an inquisitive question, `issue U`. It is the
-mention-some reading of the propositions that the actions are best, and their exhaustive reading
-entails it (`issue_eq_generate`, `fromSetoid_ofProps_optimalityRegion_le_issue`). Information
-that resolves each of several problems forms the meet of their issues, which is the issue of
-choosing an action in each (`iInf_issue`), and the problems together call for the answer to a
-partition question exactly when any two worlds that every one of them can treat alike lie in one
-cell (`iInf_issue_le_fromSetoid_iff`).
+* `Inquisitive.Proposition.issue`: the question of which information resolves a decision problem.
 
-There are three main results. A finer question is never worth less. Under a prior with full
-support, a question is worth as much as knowing the world exactly if and only if each of its answers
-resolves the problem. And a respondent, an experiment that draws a response at each world, is worth
-that much if and only if the worlds where each response may be given resolve the problem; so a
-truthful respondent to a question that entails the issue is worth it whichever true answer it
-gives. See `Inquisitive.Proposition.utility_anti`,
-`Inquisitive.Proposition.utility_eq_utility_bot_iff` and
-`Inquisitive.Proposition.valueOfInformation_eq_id_iff_forall_mem_issue`.
+## Main results
+
+* `Inquisitive.Proposition.utility_anti`: a finer question is never worth less.
+* `Inquisitive.Proposition.utility_eq_utility_bot_iff`: under a prior with full support, a question
+  is worth as much as knowing the world if and only if each of its answers resolves the problem.
+* `Inquisitive.Proposition.valueOfInformation_eq_id_iff_forall_mem_issue`: the same for a
+  respondent, an experiment that draws a response at each world.
 
 ## Implementation notes
 

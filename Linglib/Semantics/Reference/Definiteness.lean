@@ -8,24 +8,27 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Definiteness
 
-This file gives the frame-free vocabulary of definiteness. The definiteness of a nominal places
-it on the scale that Comrie, Aissen and Haspelmath share, a definite above a specific indefinite
-above a non-specific one, and definite against indefinite is the cut of that scale at its top
-rung. Farkas and Brasoveanu take specificity to be stability of reference across alternatives,
-scopal, epistemic or partitive according to the alternatives.
-A definite article has one of two strengths, uniqueness and familiarity, after Schwarz, ordered
-uniqueness below familiarity since the strong article narrows the weak one. The strength a use of a
-definite calls for, after Hawkins and Schwarz, and the strength of a bridging relation are recorded
-as data here; which strengths a language's determiner inventory marks is derived in
-`Semantics/Reference/Strength.lean`, and the descriptions themselves denote in
-`Semantics/Reference/Description.lean`.
+The *definiteness* of a nominal places it on a scale on which a definite is above a specific
+indefinite, which is above a non-specific one. *She is looking for a dog* has a specific reading, on
+which there is a particular dog, and a non-specific one.
+
+A definite article has one of two *strengths*. The weak article presupposes uniqueness and the
+strong article familiarity. German contracts the weak article with a preposition, as in *vom*, and
+not the strong one, as in *von dem*. A use of a definite calls for one of the two strengths.
 
 ## Main definitions
 
-* `Definiteness`: the definiteness scale, whose definites are the cut `Set.Ici .definite`.
+* `Definiteness`: the definiteness scale.
 * `Definite.Strength`: the strength of a definite article.
-* `Definite.Use`, `Definite.Bridging`: the uses of a definite
-  description and the bridging relations, each with the strength it calls for.
+* `Definite.Use`, `Definite.Bridging`: the uses of a definite description and the bridging
+  relations.
+
+## Implementation notes
+
+The scale is the one that Comrie, Aissen and Haspelmath share, and its definites are the cut
+`Set.Ici .definite`. Farkas and Brasoveanu take specificity to be stability of reference across
+alternatives. The strengths are Schwarz's, and uniqueness is ordered below familiarity since the
+strong article narrows the weak one. The uses follow Hawkins and Schwarz.
 
 ## References
 

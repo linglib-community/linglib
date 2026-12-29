@@ -11,14 +11,30 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Rules of exponence over a containment hierarchy
 
-A `SpanRule` is a Distributed Morphology rule of exponence over an `n`-grade hierarchy in which
-each grade's structure contains every lower grade's. It realizes an initial span, optionally
-conditioned on a higher head, and applies from its `threshold` up; Elsewhere insertion
-(`SpanRule.realize`) selects the applicable rule of greatest threshold. Over an antihomophonous rule
-set it [realizes contiguous patterns](##SpanRule.isContiguous_realize). A grounded rule set that
-realizes two grades alike [has no threshold above the lower](##SpanRule.threshold_le_of_realize_eq),
-which excludes AAB over three grades as
-[markedness with adjacency does](##SpanRule.realize_const_of_markedness).
+In a *containment hierarchy* the structure of each grade contains that of every lower grade, as the
+superlative contains the comparative and the comparative the positive. A *span rule* realizes an
+initial span of the hierarchy, optionally conditioned on a higher head, and applies from its
+*threshold* up. Of the rules that apply at a grade, Elsewhere insertion selects the one of greatest
+threshold.
+
+In *good*, *better*, *best* one rule realizes the root in the positive and another from the
+comparative up. The pattern AAB, in which only the superlative is suppletive, is excluded under
+conditions on the rule set.
+
+## Main definitions
+
+* `Morphology.SpanRule`: rules of exponence over a hierarchy of `n` grades.
+* `Morphology.SpanRule.realize`: the exponent selected at a grade.
+* `Morphology.SpanRule.Markedness`, `Morphology.SpanRule.Adjacent`, `Morphology.SpanRule.Grounded`:
+  conditions on rule sets.
+
+## Main results
+
+* `Morphology.SpanRule.isContiguous_realize`: a rule set without homophonous rules realizes
+  contiguous patterns.
+* `Morphology.SpanRule.threshold_le_of_realize_eq`: a grounded rule set that realizes two grades
+  alike has no threshold above the lower.
+* `Morphology.SpanRule.realize_const_of_markedness`: markedness with adjacency excludes AAB.
 
 ## References
 

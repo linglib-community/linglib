@@ -8,17 +8,17 @@ public import Mathlib.Order.UpperLower.Basic
 # Thematic roles
 
 A predicate with one argument singled out, such as `x` murders someone in `e`, entails various
-things of that argument: that `x` is sentient, that `x` acts volitionally, that `x` causes a change.
-Given a vocabulary `F` of entailments and the predicate `I f` that each expresses, we define the
-thematic role of a predicate `φ` as the set `{f | φ ≤ I f}` of the entailments it has. The role of a
-group of predicates consists of the entailments they share, and it is the role of their join. If
-`F` is ordered by entailment, so that `I` is antitone, every role is a lower set.
+things of that argument, such as that `x` is sentient, acts volitionally and causes a change. Given
+a vocabulary `F` of entailments and the predicate `I f` that each expresses, the *thematic role* of
+a predicate `φ` is the set `{f | φ ≤ I f}` of the entailments it has. The role of a group of
+predicates consists of the entailments they share, and it is the role of their join. If `F` is
+ordered by entailment, so that `I` is antitone, every role is a lower set.
 
-In neo-Davidsonian semantics a role is instead a relation between an individual and an event, and
-a verb is a predicate of events: `R x e` holds when `e` is an event of the verb and each argument
-`x i` bears the role labelled `ℓ i` to `e`. We show that a relation whose events each have one
-tuple of arguments can be written this way exactly when arguments with the same label are always
-the same individual. It can in particular when no two arguments share a label.
+In *neo-Davidsonian* semantics a role is instead a relation between an individual and an event, and
+a verb is a predicate of events, so that `R x e` holds if `e` is an event of the verb and each
+argument `x i` bears the role labelled `ℓ i` to `e`. A relation whose events each have one tuple of
+arguments can be written this way if and only if arguments with the same label are always the same
+individual.
 
 ## Main definitions
 
@@ -28,8 +28,8 @@ the same individual. It can in particular when no two arguments share a label.
 
 ## Main results
 
-* `ArgumentStructure.gc_thematicRole`: a predicate has the entailments in `s` iff it entails their
-  meet.
+* `ArgumentStructure.gc_thematicRole`: a predicate has the entailments in `s` if and only if it
+  entails their meet.
 * `ArgumentStructure.thematicRole_iSup`: the role of a join is the intersection of the roles.
 * `ArgumentStructure.isLowerSet_thematicRole`: a role is closed under entailment.
 * `ArgumentStructure.isNeoDavidsonian_iff`: the relations with a neo-Davidsonian form, among those

@@ -13,28 +13,29 @@ public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 public import Mathlib.Data.List.ReduceOption
 
 /-!
-# Incremental RSA: string meanings and the incremental speaker
+# Incremental Rational Speech Act models
 
-Incremental rational speech act models run the pipeline word by word. In the model of Cohn-Gordon,
-Goodman and Potts an incomplete string gets [its meaning](##RSA.stringMeaning) from [the complete
-utterances that continue it](##RSA.continuations), the speaker chooses each word, or [the end of
-the utterance](##RSA.stopped), against a listener of the string so far, and the probability of an
-utterance is the product of her choices along it: she is [an autoregressive sequence
-model](##RSA.incrementalSpeaker), who [chooses each word as the word-level speaker
-does](##RSA.next_incrementalSpeaker_apply_some). With graded word meanings the value of an
-utterance is [the product of the values of its words](##RSA.prodMeaning), [whatever their
-order](##RSA.prodMeaning_perm), as in the models of Waldon and Degen and of Schlotterbeck and Wang.
+An *incremental* speaker chooses an utterance word by word. After *the big* the speaker chooses the
+next word, or the end of the utterance, against a listener who has heard *the big*. The probability
+of an utterance is the product of the choices along it.
+
+In the model of Cohn-Gordon, Goodman and Potts the meaning of an incomplete string is the mean of
+the meanings of the complete utterances that continue it. In the models of Waldon and Degen and of
+Schlotterbeck and Wang words have graded values, and the value of a string is the product of the
+values of its words.
+
+## Main definitions
+
+* `RSA.prodMeaning`: the product of the values of the words of a string.
+* `RSA.stringMeaning`: the meaning of an incomplete string.
+* `RSA.incrementalSpeaker`: the speaker who chooses word by word.
 
 ## References
 
-* [R. Cohn-Gordon, N. D. Goodman, C. Potts, *An incremental iterated response model of
-  pragmatics*][cohn-gordon-goodman-potts-2019]
-* [J. Degen et al., *When redundancy is useful: a Bayesian approach to "overinformative"
-  referring expressions*][degen-etal-2020]
-* [B. Waldon, J. Degen, *Modeling cross-linguistic production of referring expressions*
-  ][waldon-degen-2021]
-* [F. Schlotterbeck, H. Wang, *An incremental RSA model for adjective ordering preferences in
-  referential visual context*][schlotterbeck-wang-2023]
+* [cohn-gordon-goodman-potts-2019]
+* [degen-etal-2020]
+* [waldon-degen-2021]
+* [schlotterbeck-wang-2023]
 -/
 
 @[expose] public section
@@ -57,7 +58,6 @@ def prodMeaning (lex : U → W → R) (us : List U) (w : W) : R :=
     prodMeaning lex (u :: us) w = lex u w * prodMeaning lex us w := by
   simp [prodMeaning]
 
-/-- The value of a word sequence does not depend on the order of its words. -/
 theorem prodMeaning_perm {lex : U → W → R} {us us' : List U} (h : us.Perm us') (w : W) :
     prodMeaning lex us w = prodMeaning lex us' w :=
   (h.map _).prod_eq
@@ -96,7 +96,7 @@ variable [DecidableEq U] {utts : List (List U)} {m : List U → W → ℝ} {pfx 
 def continuations (utts : List (List U)) (pfx : List U) : List (List U) :=
   utts.filter (pfx <+: ·)
 
-/-- The meaning of a prefix is the mean of the utterance meaning over the complete utterances
+/-- The **meaning of a prefix** is the mean of the utterance meaning over the complete utterances
 that continue it. A prefix with no continuation has meaning zero. -/
 noncomputable def stringMeaning (utts : List (List U)) (m : List U → W → ℝ) (pfx : List U)
     (r : W) : ℝ :=
@@ -155,8 +155,6 @@ def stopped (u : List U) : List (Option U) := u.map some ++ [none]
   | nil => rfl
   | cons a u ih => simpa [stopped] using ih
 
-/-- A context `c` followed by the symbol `o` begins the closed utterance `u` when `o` ends it and
-`u` is `c`, or `o` is a word that continues `c` along `u`. -/
 theorem map_some_append_prefix_stopped_iff {c u : List U} {o : Option U} :
     c.map some ++ [o] <+: stopped u ↔ o = none ∧ u = c ∨ ∃ a, o = some a ∧ c ++ [a] <+: u := by
   induction c generalizing u with
@@ -195,7 +193,7 @@ theorem exists_map_some_append_prefix_stopped_iff {c u : List U} :
     · exact ⟨none, .inl ⟨rfl, by simp⟩⟩
     · exact ⟨some a, .inr ⟨a, rfl, by simp⟩⟩
 
-/-- The incremental meaning of the context `c` followed by `o`, the next word or the end of the
+/-- The **incremental meaning** of the context `c` followed by `o`, the next word or the end of the
 utterance, is its string meaning among the complete utterances closed by the end symbol. -/
 noncomputable def incrementalMeaning [DecidableEq U] (utts : List (List U)) (m : List U → W → ℝ)
     (c : List U) (o : Option U) (r : W) : ℝ :=
@@ -213,9 +211,9 @@ variable [MeasurableSpace U] [MeasurableSingletonClass U] [Countable U] [Measura
   {S : List U → Kernel W (Option U)} {r : W} {c : List U}
 
 open Classical in
-/-- The incremental speaker for `r` is the autoregressive sequence model whose choice after each
-context `c` is the word-level speaker's, `S c r`, over the next word and the end of the
-utterance. A context where she has no choice ends the string. -/
+/-- The **incremental speaker** for `r` is the autoregressive sequence model whose choice after each
+context `c` is that of the word-level speaker `S c r`, over the next word and the end of the
+utterance. A context in which the speaker has no choice ends the string. -/
 noncomputable def incrementalSpeaker (S : List U → Kernel W (Option U)) (r : W) :
     AutoregressiveSequenceModel U where
   next := Kernel.ofFunOfCountable fun c ↦
@@ -236,7 +234,6 @@ theorem next_incrementalSpeaker_of_ne_zero [IsZeroOrProbabilityMeasure (S c r)] 
     fun h0 ↦ h (Measure.measure_univ_eq_zero.1 h0)⟩
   next_incrementalSpeaker
 
-/-- The incremental speaker chooses each word as the word-level speaker does. -/
 theorem next_incrementalSpeaker_apply_some [IsZeroOrProbabilityMeasure (S c r)] (a : U) :
     (incrementalSpeaker S r).next c {some a} = S c r {some a} := by
   rcases eq_or_ne (S c r) 0 with h | h

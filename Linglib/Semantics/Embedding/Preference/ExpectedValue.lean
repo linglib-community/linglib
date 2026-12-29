@@ -7,33 +7,14 @@ public import Linglib.Logic.MeasurementTheory.Intermediate
 /-!
 # Expected value of a proposition
 
-We define the expected value of a proposition `φ : Set W`, for a prior `μ : Measure W` and a value
-function `V : W → ℝ` on worlds, as the average of `V` over `φ`:
-`expectedValue μ V φ = ⨍ w in φ, V w ∂μ`. It is the integral of `V` against the prior conditioned
-on `φ`, `∫ w, V w ∂μ[|φ]`, and on a finite set of worlds it is the weighted sum
-`(∑ w ∈ φ, μ {w} * V w) / ∑ w ∈ φ, μ {w}`. This is the measure of the goodness of a proposition
-in [lassiter-2017], which takes it from [jeffrey-1965]. Relative to a domain `D` of worlds the
-expected value of `φ` is that of `D ∩ φ`, which is the expected value of `φ` under the prior
-conditioned on `D`.
+The *expected value* of a proposition `φ : Set W`, for a prior `μ` and a value function `V : W → ℝ`
+on worlds, is the average of `V` over `φ`. On a finite set of worlds it is
+`(∑ w ∈ φ, μ {w} * V w) / ∑ w ∈ φ, μ {w}`. It is Lassiter's measure of the goodness of a
+proposition, which he takes from Jeffrey, and *it would be good to go* compares the expected value
+of going with a standard.
 
-For disjoint `φ` and `ψ` the expected value of `φ ∪ ψ` is the average of the expected values of
-`φ` and `ψ` weighted by their probabilities. It therefore lies between them, and strictly between
-them when they differ and both propositions have positive probability, so expected value is an
-intermediate measure of propositions. A positive affine change of the value function changes every
-expected value by the same map, so comparisons of expected value are invariant under such changes.
-
-The expected value of `φ` depends on the value function only on `φ`, and on the prior only through
-the prior conditioned on `φ`. A value function constant on a `φ` of positive probability has that
-constant as expected value, the indicator of a proposition `ψ` has the conditional probability of
-`ψ` given `φ`, and the number of propositions of a finite family that hold has the sum of their
-conditional probabilities.
-
-[jeffrey-1965] changes the prior and the value function together. For reals `a`, `b`, `c`, `d`
-with `c * V + d` positive, the prior with density `c * V + d` and the value function
-`(a * V + b) / (c * V + d)` give every proposition of positive probability the expected value
-`(a * x + b) / (c * x + d)`, where `x` is its expected value under the original pair, and multiply
-its probability by `c * x + d`. With `c = 0` and `d = 1` the prior is unchanged and the value
-function is `a * V + b`.
+The expected value of a disjoint union is the average of the expected values of its parts, weighted
+by their probabilities. A disjunction is therefore never better than both of its disjuncts.
 
 ## Main definitions
 
@@ -43,29 +24,18 @@ function is `a * V + b`.
 
 * `Desire.expectedValue_eq_integral_cond`: expected value as an integral against the conditioned
   prior.
-* `Desire.expectedValue_cond`: conditioning the prior on a domain restricts the proposition to it.
-* `Desire.expectedValue_sum_indicator_one`: the expected number of propositions of a finite family
-  that hold is the sum of their conditional probabilities.
-* `Desire.expectedValue_congr_cond`: the expected value of a proposition depends on the prior only
-  through the prior conditioned on it.
 * `Desire.expectedValue_union`: the expected value of a disjoint union is a weighted average.
 * `Desire.isIntermediate_expectedValue`: expected value is an intermediate measure.
-* `Desire.expectedValue_union_mem_Ioo`: the expected value of a disjoint union of propositions of
-  positive probability lies strictly between unequal expected values.
 * `Desire.invariant_positiveAffine_expectedValue_le`: comparisons of expected value are invariant
   under positive affine changes of the value function.
-* `Desire.expectedValue_withDensity_fractionalLinear`: reweighting the prior by `c * V + d` and
-  dividing the value function by it changes expected values by a fractional linear map.
-* `Desire.withDensity_real_apply_eq_mul_expectedValue`: the reweighted probability of a
-  proposition.
+* `Desire.expectedValue_withDensity_fractionalLinear`: Jeffrey's transformation of the prior and the
+  value function together, which changes expected values by a fractional linear map.
 
 ## Implementation notes
 
 The definition is mathlib's `MeasureTheory.average` of a restricted measure, so the expected value
-of a proposition of probability zero is `0`, where [lassiter-2017] leaves it undefined. With that
-value `isIntermediate_expectedValue` needs no hypothesis that the propositions have positive
-probability: when one of two disjoint propositions is null, their union has the expected value of
-the other.
+of a proposition of probability zero is `0`, where Lassiter leaves it undefined. With that value
+`isIntermediate_expectedValue` needs no hypothesis that the propositions have positive probability.
 
 ## References
 

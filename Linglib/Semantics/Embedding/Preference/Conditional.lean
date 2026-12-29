@@ -6,35 +6,36 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Conditional desire semantics
 
-On Heim's conditional semantics, *a wants p* holds at `w` when for every belief world `w'`, every
-`p`-world maximally similar to `w'` is more desirable than every non-`p`-world maximally similar
-to `w'`. Heim draws the similar worlds first from all worlds, then, in her context change rule,
-from the belief worlds alone, so the domain of comparison is an argument. A domain not contingent
-on `p` makes `p` trivially wanted, and so its negation. Her amendment, which is von Fintel's
-presupposition too, requires the belief worlds to be contingent on `p`, and under it an
-antisymmetric desirability relation cannot make both `p` and `¬p` wanted.
+On Heim's *conditional* semantics *a wants p* compares the `p`-worlds with the non-`p`-worlds most
+similar to each world that the subject believes possible. It is true if, for every belief world
+`w'`, every `p`-world maximally similar to `w'` is more desirable than every non-`p`-world maximally
+similar to `w'`. The similar worlds are drawn from a *domain of comparison*.
+
+A domain is *contingent* on `p` if it contains both `p`-worlds and non-`p`-worlds. On a domain that
+is not contingent on `p` the comparison is trivial, and Heim's amendment requires the belief worlds
+to be contingent on `p`.
 
 ## Main definitions
 
 * `Desire.Conditional.Frame`: similarity preorders with comparative desirability at each world.
 * `Desire.Conditional.Frame.closest`: the `p`-worlds of a domain maximally similar to a world.
-* `Desire.Conditional.Want`, `Desire.IsContingent`: Heim's rule over a domain of comparison, and
-  her amendment.
+* `Desire.Conditional.Want`: Heim's rule over a domain of comparison.
+* `Desire.IsContingent`: contingency of a domain on a proposition.
 
 ## Main results
 
-* `Desire.Conditional.Frame.mem_closest_iff`: under a total similarity ordering the closest
-  worlds are those that resemble the world no less than any other.
-* `Desire.Conditional.Want.of_not_isContingent`: on a domain not contingent on `p`, `p` is
-  trivially wanted.
-* `Desire.Conditional.Want.not_compl`: under the amendment, `p` and `¬p` are not both wanted.
+* `Desire.Conditional.Want.of_not_isContingent`: on a domain not contingent on `p`, `p` is trivially
+  wanted.
+* `Desire.Conditional.Want.not_compl`: under the amendment `p` and `¬p` are not both wanted.
 
 ## Implementation notes
 
-Similarity to a world is a preorder and the closest worlds of a set are its minimal elements, as
-in the ordering semantics of conditionals. Heim's selection function takes the worlds that
-resemble the world no less than any other, which are the minimal elements when similarity is
-total.
+Similarity to a world is a preorder and the closest worlds of a set are its minimal elements, as in
+the ordering semantics of conditionals. Heim's selection function takes the worlds that resemble the
+world no less than any other, which are the minimal elements if similarity is total.
+
+The domain of comparison is an argument, since Heim draws the similar worlds from all worlds in the
+first rule and from the belief worlds alone in the context change rule.
 
 ## References
 
@@ -51,9 +52,8 @@ namespace Desire
 
 variable {W : Type*}
 
-/-- A domain `D` is contingent on `p` when it contains both `p`-worlds and non-`p`-worlds, what
-Heim's (40) amendment requires of the belief worlds, and von Fintel adopts as presuppositions of
-*want*. -/
+/-- A domain `D` is **contingent** on `p` if it contains both `p`-worlds and non-`p`-worlds. Heim's
+(40) requires this of the belief worlds. -/
 def IsContingent (D p : Set W) : Prop := (D ∩ p).Nonempty ∧ (D \ p).Nonempty
 
 instance [Fintype W] {D p : Set W} [DecidablePred (· ∈ D)] [DecidablePred (· ∈ p)] :
@@ -74,8 +74,8 @@ namespace Desire.Conditional
 
 variable {W : Type*}
 
-/-- A frame has similarity preorders on worlds and comparative desirability, `pref w x y` saying
-that at evaluation world `w`, `x` is more desirable than `y`. -/
+/-- A **frame** has a similarity preorder for each world and a relation of comparative desirability.
+`pref w x y` says that `x` is more desirable than `y` at the evaluation world `w`. -/
 structure Frame (W : Type*) where
   /-- Similarity to each world. -/
   sim : W → Preorder W
@@ -84,8 +84,8 @@ structure Frame (W : Type*) where
 
 variable (F : Frame W) (D bel : Set W) (w : W) (p : Set W)
 
-/-- `F.closest D p w'`, Heim's `Sim_w'(p)` with the similar worlds drawn from `D`, is the set of
-`p`-worlds of `D` that are maximally similar to `w'`. -/
+/-- The **closest** `p`-worlds to `w'` in a domain are the `p`-worlds of the domain that are
+maximally similar to `w'`. -/
 def Frame.closest (w' : W) : Set W := (F.sim w').minimals (D ∩ p)
 
 variable {F D p} in
@@ -106,15 +106,13 @@ theorem Frame.closest_singleton {x : W} (hx : x ∈ D) (w' : W) : F.closest D {x
     rw [h, hb.2]
     exact (F.sim w').le_refl x⟩⟩
 
-/-- `p` is better than `q` at `w`, the similar worlds drawn from `D`, when for every belief-world
-`w'`, every closest `p`-world to `w'` is more desirable than every closest `q`-world to `w'`. -/
+/-- `p` is **better** than `q` at `w` if, for every belief world `w'`, every closest `p`-world to
+`w'` is more desirable than every closest `q`-world to `w'`. -/
 def Better (q : Set W) : Prop :=
   ∀ w' ∈ bel, ∀ x ∈ F.closest D p w', ∀ y ∈ F.closest D q w', F.pref w x y
 
-/-- `a wants p` at `w`, the similar worlds drawn from `D`, when `p` is better than `¬p`: for every
-belief-world `w'`, every closest `p`-world to `w'` is more desirable than every closest
-`¬p`-world to `w'`. Heim's (31) draws them from all worlds, `D = univ`, and her context change
-rule (39) from the belief worlds, `D = bel`. -/
+/-- `a` **wants** `p` at `w` if `p` is better than `¬p`. Heim's (31) draws the similar worlds from
+all worlds, `D = univ`, and the context change rule (39) from the belief worlds, `D = bel`. -/
 def Want : Prop := Better F D bel w p pᶜ
 
 section Decidable
@@ -133,20 +131,16 @@ end Decidable
 
 variable {F D bel p w}
 
-/-- The comparison depends on the two propositions only through the worlds of the domain where
-they hold. -/
 theorem better_congr {p' q q' : Set W} (hp : D ∩ p = D ∩ p') (hq : D ∩ q = D ∩ q') :
     Better F D bel w p q ↔ Better F D bel w p' q' := by
   simp only [Better, Frame.closest_congr hp, Frame.closest_congr hq]
 
-/-- Between single worlds of the domain the comparison is desirability. -/
 theorem better_singleton_iff {x y : W} (hx : x ∈ D) (hy : y ∈ D) :
     Better F D bel w {x} {y} ↔ bel.Nonempty → F.pref w x y := by
   simp only [Better, Frame.closest_singleton hx, Frame.closest_singleton hy,
     Set.mem_singleton_iff, forall_eq]
   exact ⟨fun h ⟨w', hw'⟩ ↦ h w' hw', fun h w' hw' ↦ h ⟨w', hw'⟩⟩
 
-/-- Two propositions that hold at the same worlds of the domain are wanted together. -/
 theorem want_congr {q : Set W} (h : D ∩ p = D ∩ q) : Want F D bel w p ↔ Want F D bel w q :=
   better_congr h <| Set.ext fun x ↦ by
     have := congrArg (x ∈ ·) h
@@ -154,13 +148,12 @@ theorem want_congr {q : Set W} (h : D ∩ p = D ∩ q) : Want F D bel w p ↔ Wa
     simp only [Set.mem_inter_iff, Set.mem_compl_iff]
     tauto
 
-/-- A domain of comparison that is not contingent on `p` makes `p` trivially wanted, since `p` or
-its negation has no closest worlds in it. -/
+/-- On a domain of comparison that is not contingent on `p`, `p` is trivially wanted. -/
 theorem Want.of_not_isContingent (h : ¬ IsContingent D p) : Want F D bel w p :=
   fun _ _ x hx y hy ↦ (h ⟨⟨x, hx.1⟩, y, hy.1⟩).elim
 
-/-- When the domain of comparison is contingent on `p`, as (40) requires of the belief worlds,
-an antisymmetric desirability relation cannot make both `p` and `¬p` wanted. -/
+/-- On a domain of comparison that is contingent on `p`, an antisymmetric desirability relation
+cannot make both `p` and `¬p` wanted. -/
 theorem Want.not_compl [Finite W] [Std.Antisymm (F.pref w)] (hb : bel.Nonempty)
     (hd : IsContingent D p) (hp : Want F D bel w p) : ¬ Want F D bel w pᶜ := by
   intro hnp

@@ -12,12 +12,18 @@ public import Linglib.Core.MeasureTheory.Measure.GeomMean
 /-!
 # Entropy and surprisal
 
-Entropy is [expected surprisal](##measureEntropy_eq_integral_surprisal), and
-[the expected surprisal under another measure](##lintegral_surprisal_eq_ofReal_add_klDiv), the
-cross-entropy, exceeds it by the Kullback–Leibler divergence. The exponential of minus each is a
-geometric mean of masses, of a measure's own masses for
-[entropy](##geomMean_eq_exp_neg_measureEntropy) and of the other measure's for
-[cross-entropy](##geomMean_eq_exp_neg_lintegral_surprisal).
+The *surprisal* of an outcome is minus the logarithm of its probability. The entropy of a measure is
+its expected surprisal, and its *cross-entropy* with another measure is the expected surprisal under
+that measure, which exceeds the entropy by the Kullback–Leibler divergence.
+
+## Main results
+
+* `InformationTheory.measureEntropy_eq_integral_surprisal`: entropy is expected surprisal.
+* `InformationTheory.lintegral_surprisal_eq_ofReal_add_klDiv`: cross-entropy is entropy plus
+  divergence.
+* `InformationTheory.geomMean_eq_exp_neg_measureEntropy`,
+  `InformationTheory.geomMean_eq_exp_neg_lintegral_surprisal`: the exponentials of minus the entropy
+  and of minus the cross-entropy are geometric means.
 
 ## References
 

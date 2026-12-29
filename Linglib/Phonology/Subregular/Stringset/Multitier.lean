@@ -16,23 +16,29 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # Multitier extensions of subregular classes
 
-The tier-based extension of a class `𝒞` of languages collects the members of `𝒞` read on some
-tier. Lambert's *multitier extension* `Language.multitier 𝒞` is the Boolean subalgebra these
-generate, so that the parts of a Boolean combination may sit on different tiers.
+A *tier-based* language is one that reads a word only through the symbols on some tier, as sibilant
+harmony reads only the sibilants. Lambert's *multitier extension* of a class `𝒞` is the Boolean
+subalgebra that the tier-based members of `𝒞` generate, so that the parts of a Boolean combination
+may sit on different tiers.
 
-The multitier extension [lies in a Boolean subalgebra exactly when the subalgebra holds every
-member of `𝒞` on every tier](##Language.multitier_le_iff). It is therefore [closed under reading on
-a tier](##Language.multitier_le_comap_onTier) and [idempotent](##Language.multitier_multitier), it
-[stays inside every variety of languages containing `𝒞`](##Language.multitier_le_languageVariety),
-a tier projection being a homomorphism of free monoids, and so is star-free whenever `𝒞` is. A
-multitier language [cannot separate two words that no member of `𝒞` separates on any
-tier](##Language.mem_iff_of_mem_multitier). When `𝒞` is the class of languages deciding membership
-by an invariant of the word, such as its suffix of length `k`, and the alphabet is finite, the
-converse holds: the multitier extension consists of [the languages deciding membership by the
-invariants of the tier projections](##Language.mem_multitier_factorsThrough_iff). For the definite
-languages and their relatives these are the Boolean combinations of Lambert's tier affixes. The
-finite and cofinite languages have no such invariant, but their multitier extension [is piecewise
-testable](##Language.exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite).
+If `𝒞` consists of the languages that decide membership by an invariant of the word, such as its
+suffix of length `k`, then over a finite alphabet the multitier extension consists of the languages
+that decide membership by the invariants of the tier projections.
+
+## Main definitions
+
+* `Language.multitier`: the multitier extension of a class.
+
+## Main results
+
+* `Language.multitier_le_iff`: the extension is the least Boolean subalgebra that holds every member
+  of `𝒞` on every tier.
+* `Language.multitier_multitier`: the extension is idempotent.
+* `Language.multitier_le_languageVariety`: it stays inside every variety of languages that contains
+  `𝒞`.
+* `Language.mem_multitier_factorsThrough_iff`: the extension of a class given by an invariant.
+* `Language.exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite`: the multitier extension of
+  the finite and cofinite languages is piecewise testable.
 
 ## Implementation notes
 

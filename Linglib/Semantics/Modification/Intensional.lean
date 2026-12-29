@@ -10,19 +10,28 @@ public import Linglib.Logic.Extensional
 /-!
 # Modifiers of intensional properties
 
-An intensional property is a function from worlds to predicates of entities. A modifier of
-intensional properties is intersective exactly when
-[it conjoins every noun with one fixed property](##Modifier.isIntersective_iff_exists_forall),
-and privative exactly when
-[nothing it yields from a noun falls under the noun](##Modifier.isPrivative_iff_forall). An
-intersective modifier is [extensional](##Modifier.IsIntersective.isExtensional). A privative
-modifier that holds of something is [not subsective](##Modifier.IsPrivative.not_isSubsective).
-The modifier *former* of properties of times [is privative](##Modifier.former_isPrivative).
+An *intensional property* is a function from worlds to predicates of entities. Modifiers of
+intensional properties fall into the usual classes. *Carnivorous* is intersective, since it conjoins
+every noun with one fixed property, and *fake* is privative, since nothing that it yields from a
+noun falls under the noun. The modifier *former* of properties of times is privative.
+
+## Main definitions
+
+* `Modifier.former`: the denotation of *former*.
+
+## Main results
+
+* `Modifier.isIntersective_iff_exists_forall`, `Modifier.isPrivative_iff_forall`: the two classes on
+  intensional properties.
+* `Modifier.IsIntersective.isExtensional`: an intersective modifier is extensional.
+* `Modifier.IsPrivative.not_isSubsective`: a privative modifier that holds of something is not
+  subsective.
+* `Modifier.former_isPrivative`: *former* is privative.
 
 ## Implementation notes
 
-Extensionality is independent of the classes, with witnesses in `Studies/Kamp1975.lean`. That
-every adjective denotes a modifier of intensional properties is a theoretical claim
+Extensionality is independent of the classes, with witnesses in `Studies/Kamp1975.lean`. That every
+adjective denotes a modifier of intensional properties is a theoretical claim
 (`Studies/Elbourne2026.lean`).
 
 ## References

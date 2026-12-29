@@ -5,45 +5,46 @@ public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 /-!
 # Positions in an event structure template
 
-A template describes several eventualities at once: a causative describes a causing event, a
-change and a state. This file defines the positions of a template, one for each occurrence of a
-subterm, and the denotation of a template at a position, which holds of the eventuality found
-there in some realization of the whole template. The denotation of a template is its denotation
-at the root position.
+A template describes several eventualities at once, as a causative describes a causing event, a
+change and a state. A *position* of a template is an occurrence of a subterm, and the denotation of
+the template at a position holds of the eventuality found there in some realization of the whole
+template. The denotation of a template is its denotation at the root position.
 
 ## Main definitions
 
-* `Template.Position`: a position in a template.
-* `Template.Position.subterm`: the subterm at a position.
-* `Template.Position.actor`: the actor of the subterm at a position, the undergoer of the
-  template for a position inside a caused subevent.
-* `Template.realization`: the relation between the eventuality of a realization of a template and
-  the eventuality at a position in the same realization.
-* `Template.denoteAt`: the denotation of a template at a position.
-* `Template.Position.causedState`: the position of the result state in the causative of an
-  achievement.
+* `ArgumentStructure.EventStructure.Template.Position`: a position in a template.
+* `ArgumentStructure.EventStructure.Template.Position.subterm`: the subterm at a position.
+* `ArgumentStructure.EventStructure.Template.Position.actor`: the actor of the subterm at a
+  position, the undergoer of the template for a position inside a caused subevent.
+* `ArgumentStructure.EventStructure.Template.realization`: the relation between the eventuality of a
+  realization of a template and the eventuality at a position in the same realization.
+* `ArgumentStructure.EventStructure.Template.denoteAt`: the denotation of a template at a position.
+* `ArgumentStructure.EventStructure.Template.Position.causedState`: the position of the result state
+  in the causative of an achievement.
 
 ## Main results
 
-* `Template.dom_realization`: an eventuality satisfies the denotation of a template iff it is
-  the root of a realization, whatever the position.
-* `Template.denote_eq_diamond_realization`: a template is possibility, along the realization
-  relation of a position, of the subterm at that position.
-* `Template.exists_denoteAt_iff`: the denotations at all positions agree under existential
-  closure.
-* `Template.denoteAt_le_denote_subterm`: the denotation at a position entails the denotation of
-  the subterm there.
-* `Template.denoteAt_become_le`, `Template.denoteAt_causing_le`, `Template.denoteAt_caused_le`:
-  the denotation at a position inside a subterm entails the denotation of the subterm at that
-  position.
-* `Template.denoteAt_caused_here`: at its caused position, a causative of a change with an
-  individual causer holds of a change into the root's state that an event of the causer causes.
+* `ArgumentStructure.EventStructure.Template.dom_realization`: an eventuality satisfies the
+  denotation of a template iff it is the root of a realization, whatever the position.
+* `ArgumentStructure.EventStructure.Template.denote_eq_diamond_realization`: a template is
+  possibility, along the realization relation of a position, of the subterm at that position.
+* `ArgumentStructure.EventStructure.Template.exists_denoteAt_iff`: the denotations at all positions
+  agree under existential closure.
+* `ArgumentStructure.EventStructure.Template.denoteAt_le_denote_subterm`: the denotation at a
+  position entails the denotation of the subterm there.
+* `ArgumentStructure.EventStructure.Template.denoteAt_become_le`,
+  `ArgumentStructure.EventStructure.Template.denoteAt_causing_le`,
+  `ArgumentStructure.EventStructure.Template.denoteAt_caused_le`: the denotation at a position
+  inside a subterm entails the denotation of the subterm at that position.
+* `ArgumentStructure.EventStructure.Template.denoteAt_caused_here`: at its caused position, a
+  causative of a change with an individual causer holds of a change into the root's state that an
+  event of the causer causes.
 
 ## Implementation notes
 
 A realization of a template assigns an eventuality to every position. `realization` relates two of
-the eventualities of a realization, the root and the one at a position, and so avoids defining
-the type of realizations, whose definition would have to be given together with its root map.
+the eventualities of a realization, the root and the one at a position, and so avoids defining the
+type of realizations, whose definition would have to be given together with its root map.
 
 ## References
 

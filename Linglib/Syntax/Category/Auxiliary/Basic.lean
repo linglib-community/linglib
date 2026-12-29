@@ -11,50 +11,33 @@ public import Linglib.Morphology.Word.Features
 public import Linglib.Syntax.Category.Verb.Tense
 
 /-!
-# Auxiliary
+# Auxiliaries
 
-An auxiliary verb is an element on the continuum from lexical verb to functional affix that,
-somewhat bleached, expresses a verbal category, most often aspect or modality but also tense,
-negative polarity or voice, and forms a single clause with a lexical verb. No language-
-independent criterion separates it from a lexical verb, so the class is drawn language by
-language, English's by the constructions of negation, inversion, code and emphasis.
+An *auxiliary* is a verb that takes a nonfinite complement and expresses a verbal category, such as
+aspect, modality or tense, in a single clause with a lexical verb. It *determines* the inflectional
+form of the next verb in the sequence. In *She has been writing* perfect *have* determines the past
+participle *been*, and progressive *be* the gerund-participle *writing*.
 
-Syntactically an auxiliary is a verb that takes a nonfinite complement, as *begin* does in *She
-began writing a novel*. It determines the inflectional form of the next verb in the sequence: an
-English modal the plain form, perfect *have* the past participle, progressive *be* the
-gerund-participle and passive *be* the past participle. A verb can therefore follow an auxiliary
-only in a nonfinite form. The English modals have only finite forms, so none follows another
-auxiliary, where the German modals, which have infinitives, do.
+No criterion that holds across languages separates auxiliaries from lexical verbs, so the class is
+drawn language by language.
 
-This file provides the entry of a member of such a class, a word form in the cells it is entered
-for with the features those cells share, and an auxiliary in one of its uses, its finite
-paradigms and its other forms with the nonfinite form it determines in the next verb. Language
-files supply the entries.
+## Main definitions
 
-## Main declarations
-
-* `Auxiliary.Form`: the entry, a form of an auxiliary.
-* `Word.Features.finite`, `Word.Features.nonfinite`: the features of a finite form, and the
-  nonfinite form that the features of a token mark.
-* `Auxiliary.Construction`: an auxiliary verb construction, an auxiliary with the form it
-  determines in the next verb, with `Construction.forms`, its forms, `Construction.words`, its
-  finite tokens, and `Construction.finite?`, its finite form for a subject.
-* `Auxiliary.Construction.CanPrecede`: the second auxiliary has the form the first determines.
-* `Auxiliary.Construction.Realizes`, `Auxiliary.Construction.IsSequence`: forms that realize given
-  auxiliaries one by one, each later one in the form its predecessor determines; and forms that
-  realize some of a list of auxiliaries in its order, the first in a primary form.
-* `Auxiliary.Governs`: a form of an auxiliary governs a form in the nonfinite form the auxiliary
-  determines.
+* `Auxiliary.Form`: a word form of an auxiliary.
+* `Auxiliary.Construction`: an auxiliary with the form it determines in the next verb.
+* `Auxiliary.Construction.Realizes`: forms that realize given auxiliaries one by one.
+* `Auxiliary.Construction.IsSequence`: forms that realize some of a list of auxiliaries in its
+  order.
+* `Auxiliary.Governs`: a form is in the nonfinite form that another form's auxiliary determines.
 
 ## Main results
 
-* `Auxiliary.Construction.forall_sublist_exists_realizes_iff`: every choice among the auxiliaries
-  of an order is realized exactly when each has the form that every earlier one determines and
-  each has a primary form.
-* `Auxiliary.Construction.Realizes.unique`: forms realize one list of auxiliaries only, when no
-  form belongs to two auxiliaries that determine the same form.
-* `Auxiliary.exists_subset_realizes_iff`: with no order imposed, forms realize some auxiliaries
-  exactly when each governs the next.
+* `Auxiliary.Construction.forall_sublist_exists_realizes_iff`: the condition under which every
+  choice among the auxiliaries of an order is realized.
+* `Auxiliary.Construction.Realizes.unique`: the condition under which forms realize only one list of
+  auxiliaries.
+* `Auxiliary.exists_subset_realizes_iff`: with no order imposed, forms realize some auxiliaries if
+  and only if each governs the next.
 
 ## Implementation notes
 
@@ -97,8 +80,8 @@ theorem Word.Features.nonfinite_eq_none_of_fin {f : Features} (h : f .verbForm =
 
 namespace Auxiliary
 
-/-- A form of an auxiliary: a word form in the cells it is entered for, with the features those
-cells share. -/
+/-- A **form of an auxiliary** is a word form in the cells it is entered for, with the features that
+those cells share. -/
 structure Form where
   form : String
   /-- The features the cells of the entry share. -/
@@ -108,10 +91,9 @@ instance : DecidableEq Form := fun a b ↦
   decidable_of_iff (a.form = b.form ∧ a.features = b.features) <| by
     cases a; cases b; simp
 
-/-- An auxiliary verb construction: a particular auxiliary in combination with a lexical verb
-in a particular form, as English *be* with the gerund-participle in the progressive and with the
-past participle in the passive ([anderson-2006a]). It holds the auxiliary, by its finite
-paradigms and its other forms, and the nonfinite form it determines in the next verb. -/
+/-- An **auxiliary verb construction** is an auxiliary in combination with a lexical verb in a
+particular form, as English *be* with the gerund-participle in the progressive ([anderson-2006a]).
+It is given by the forms of the auxiliary and the nonfinite form it determines in the next verb. -/
 structure Construction where
   /-- The finite paradigms of the auxiliary in this use, each with the features its forms share
   beside those of agreement, the tense and the mood it is for among them. -/
@@ -139,8 +121,7 @@ def forms (c : Construction) : List Form := c.finiteForms ++ c.others
 /-- The finite tokens of the auxiliary, one in each cell of each paradigm. -/
 def words (c : Construction) : List Word := c.finite.flatMap fun p ↦ p.2.words .AUX p.1
 
-/-- The form of the paradigm with the features `f` for a subject with the agreement features
-`x`. -/
+/-- The form of the paradigm with the features `f` for a subject with the agreement features `x`. -/
 def finite? (c : Construction) (f : Features) (x : Agreement.Features) : Option String :=
   (c.finite.lookup f).bind (·.realize x)
 
@@ -148,17 +129,16 @@ def finite? (c : Construction) (f : Features) (x : Agreement.Features) : Option 
 def form? (c : Construction) (n : Nonfinite) : Option String :=
   (c.forms.find? (·.features.nonfinite = some n)).map (·.form)
 
-/-- `c.CanPrecede c'` when the auxiliary of `c'` has the form that the auxiliary of `c`
-determines. -/
+/-- `c.CanPrecede c'` if the auxiliary of `c'` has the form that the auxiliary of `c` determines. -/
 def CanPrecede (c c' : Construction) : Prop :=
   ∃ b ∈ c'.forms, b.features.nonfinite = some c.determines
 
 instance (c c' : Construction) : Decidable (c.CanPrecede c') :=
   inferInstanceAs (Decidable (∃ b ∈ c'.forms, _))
 
-/-- `Realizes cs l n m` when the forms `l` are forms of the auxiliaries `cs` one by one, the
-first in the form `n` and each later one in the form its predecessor determines, and `m` is the
-form the last determines, or `n` when there is none. The form `none` is a primary form. -/
+/-- The forms `l` **realize** the auxiliaries `cs` if they are forms of them one by one, the first
+in the form `n` and each later one in the form its predecessor determines. `m` is the form that the
+last determines, or `n` if there is none. The form `none` is a primary form. -/
 def Realizes : List Construction → List Form → Option Nonfinite → Option Nonfinite → Prop
   | [], [], n, m => n = m
   | c :: cs, a :: l, n, m =>
@@ -185,13 +165,11 @@ theorem realizes_cons : Realizes (c :: cs) l n m ↔
   | nil => exact ⟨False.elim, by simp⟩
   | cons a l => simp [Realizes]
 
-/-- The form that a realization begins in is that of its first auxiliary, or that of the verb after
-the auxiliaries when there is none. -/
 theorem Realizes.eq_elim_head? (h : Realizes cs l n m) :
     n = l.head?.elim m (·.features.nonfinite) := by
   cases cs <;> cases l <;> first | exact h | exact h.elim | exact h.2.1.symm
 
-/-- Some forms realize the auxiliaries `cs` exactly when each auxiliary has the form its
+/-- Some forms realize the auxiliaries `cs` if and only if each auxiliary has the form its
 predecessor determines and the first has the form `n`. -/
 theorem exists_realizes_iff :
     (∃ l m, Realizes cs l n m) ↔
@@ -208,9 +186,9 @@ theorem exists_realizes_iff :
     simp only [h, ih, List.isChain_cons, List.head?_cons, Option.mem_some_iff, forall_eq',
       CanPrecede, and_comm]
 
-/-- Every choice among the auxiliaries of `S`, in its order, is realized with the first in a
-primary form exactly when each auxiliary has the form that every earlier one determines and each
-has a primary form. The auxiliaries are then all optional. -/
+/-- Every choice among the auxiliaries of `S`, in its order, is realized with the first in a primary
+form if and only if each auxiliary has the form that every earlier one determines and each has a
+primary form. -/
 theorem forall_sublist_exists_realizes_iff :
     (∀ cs, cs <+ S → ∃ l m, Realizes cs l none m) ↔
       S.Pairwise CanPrecede ∧ ∀ c ∈ S, ∃ a ∈ c.forms, a.features.nonfinite = none := by
@@ -221,8 +199,8 @@ theorem forall_sublist_exists_realizes_iff :
   · exact (List.isChain_cons_cons.1 (h _ hs).1).1
   · exact (h [c] (List.singleton_sublist.2 hc)).2 c rfl
 
-/-- Where no form belongs to two auxiliaries of `C` that determine the same form, the forms and
-the form of the verb after them realize one list of auxiliaries of `C` only. -/
+/-- If no form belongs to two auxiliaries of `C` that determine the same form, then forms realize
+only one list of auxiliaries of `C`. -/
 theorem Realizes.unique
     (hC : ∀ c ∈ C, ∀ c' ∈ C, ∀ a ∈ c.forms, a ∈ c'.forms → c.determines = c'.determines → c = c')
     (hcs : cs ⊆ C) (hcs' : cs' ⊆ C) (h : Realizes cs l n m) (h' : Realizes cs' l n m) :
@@ -242,9 +220,8 @@ theorem Realizes.unique
 
 end Realizes
 
-/-- The forms `l` are a sequence of auxiliaries with the order `S` before a verb in the form
-`m` when they realize some of the auxiliaries of `S` in its order, the first in a primary form.
--/
+/-- The forms `l` are a **sequence of auxiliaries** with the order `S` before a verb in the form `m`
+if they realize some of the auxiliaries of `S` in its order, the first in a primary form. -/
 def IsSequence (S : List Construction) (l : List Form) (m : Option Nonfinite) : Prop :=
   ∃ cs ∈ S.sublists, Realizes cs l none m
 
@@ -252,7 +229,6 @@ instance (S : List Construction) (l : List Form) (m : Option Nonfinite) :
     Decidable (IsSequence S l m) :=
   inferInstanceAs (Decidable (∃ cs ∈ S.sublists, _))
 
-/-- With no auxiliary the verb is in a primary form. -/
 @[simp] theorem isSequence_nil {S : List Construction} {m : Option Nonfinite} :
     IsSequence S [] m ↔ m = none := by
   refine ⟨fun ⟨cs, _, h⟩ ↦ ?_, fun h ↦ ⟨[], List.mem_sublists.2 (List.nil_sublist _), h ▸ rfl⟩⟩
@@ -272,19 +248,18 @@ end Construction
 
 variable {C : List Construction} {a b : Form}
 
-/-- Among the constructions `C`, the form `a` governs the form `b` when `a` is a form of an
-auxiliary that determines the nonfinite form `b` is in. -/
+/-- The form `a` **governs** the form `b` if `a` is a form of an auxiliary in `C` that determines
+the nonfinite form that `b` is in. -/
 def Governs (C : List Construction) (a b : Form) : Prop :=
   ∃ c ∈ C, a ∈ c.forms ∧ b.features.nonfinite = some c.determines
 
 instance (C : List Construction) (a b : Form) : Decidable (Governs C a b) :=
   inferInstanceAs (Decidable (∃ c ∈ C, _ ∧ _))
 
-/-- A form in no nonfinite form is governed by none. -/
 theorem not_governs_of_nonfinite_eq_none (h : b.features.nonfinite = none) : ¬Governs C a b :=
   fun ⟨_, _, _, hn⟩ ↦ by simp [h] at hn
 
-/-- With no order imposed, the forms `l` realize some auxiliaries of `C` exactly when each form
+/-- With no order imposed, the forms `l` realize some auxiliaries of `C` if and only if each form
 governs the next, the first is in the form `n` and the last is a form of an auxiliary of `C`. -/
 theorem exists_subset_realizes_iff {l : List Form} {n : Option Nonfinite} :
     (∃ cs ⊆ C, ∃ m, Construction.Realizes cs l n m) ↔ l.IsChain (Governs C) ∧

@@ -5,21 +5,26 @@ public import Linglib.Pragmatics.RSA.Speaker
 /-!
 # The speaker over a noisy channel
 
-A noisy channel `N` takes the utterance `v` a speaker intends to a measure `N v` on the utterances
-a listener may perceive. A speaker who knows that her utterance may be corrupted takes the
-expectation over the perceptions of the listener's log mass at the state, so the geometric mean
-that weighs her utterance is taken over the channel. She addresses the geometric pool of the
-listener `L` over the channel, which gives each state `w` at an intended utterance `v` the mass
-`(N v).geomMean fun u ↦ L u {w}`. With no noise the pool is the listener. For probability
-measures she weighs an utterance by the exponential of minus the expectation over the channel of
-the Kullback–Leibler divergence of the listener from her belief, to the power of the rationality,
-times the cost weight.
+A *noisy channel* takes the utterance that a speaker intends to a measure on the utterances that the
+listener may perceive. A speaker who knows that the utterance may be corrupted takes the expected
+utility over the perceptions. This is the speaker who addresses the *geometric pool* of the listener
+over the channel, which gives each state the geometric mean of the listener's mass over the
+perceptions.
+
+## Main definitions
+
+* `RSA.geomPool`: the geometric pool of a listener over a channel.
+
+## Main results
+
+* `RSA.geomPool_dirac`: with no noise the pool is the listener.
+* `RSA.speaker_geomPool_eq_ofWeights`: the speaker over the channel in terms of the expected
+  Kullback–Leibler divergence of the listener from the belief.
 
 ## Implementation notes
 
-* The noise is pooled into the listener, not put into the speaker's belief as uncertainty about
-  the parse is: the speaker's belief does not depend on the utterance she weighs, and the
-  channel's noise does.
+The noise is pooled into the listener, where uncertainty about the parse is put into the speaker's
+belief. The belief does not depend on the utterance, and the noise does.
 
 ## References
 
@@ -35,8 +40,8 @@ namespace RSA
 
 variable {V U W : Type*} [MeasurableSpace U] [MeasurableSpace W] [Fintype W]
 
-/-- The geometric pool of the listener `L` over the channel `N` gives each state, at an intended
-utterance, the geometric mean over the utterance's perceptions of the listener's mass there. -/
+/-- The **geometric pool** of the listener `L` over the channel `N` gives each state, at an intended
+utterance, the geometric mean over the perceptions of the listener's mass there. -/
 noncomputable def geomPool (N : V → Measure U) (L : U → Measure W) (v : V) : Measure W :=
   ∑ w, ((N v).geomMean fun u ↦ L u {w}) • Measure.dirac w
 
@@ -53,15 +58,14 @@ instance [Fintype U] [MeasurableSingletonClass U] (N : V → Measure U) (L : U �
     (Measure.geomMean_ne_top (μ := N v) fun u _ ↦ measure_ne_top (L u) {w})
   inferInstanceAs (IsFiniteMeasure (∑ b, _ • Measure.dirac b))
 
-/-- With no noise the geometric pool of a listener is the listener, so the speaker over the channel
-of [bergen-goodman-2015]'s equation (7) is the speaker of their equation (3). -/
+/-- With no noise the geometric pool of a listener is the listener. -/
 theorem geomPool_dirac [MeasurableSingletonClass U] (L : U → Measure W) :
     geomPool Measure.dirac L = L :=
   funext fun u ↦ Measure.ext_of_singleton fun w ↦ by simp
 
-/-- At a belief, the speaker over the channel weighs an utterance by the exponential of minus the
-channel-expected divergence of the listener from her belief, to the power `α`, times the cost
-weight: she is the Luce choice of the divergence utility of [bergen-goodman-2015], p. 345. -/
+/-- The speaker over the channel weighs an utterance by the exponential of minus the expected
+divergence of the listener from the belief, to the power `α`, times the cost weight
+([bergen-goodman-2015], p. 345). -/
 theorem speaker_geomPool_eq_ofWeights {O : Type*} [MeasurableSpace O] [Countable O]
     [MeasurableSingletonClass O] [MeasurableSpace V] [Fintype V] [MeasurableSingletonClass V]
     [Fintype U] [MeasurableSingletonClass U] {α : ℝ} (hα : 0 ≤ α)

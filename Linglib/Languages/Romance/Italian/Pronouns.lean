@@ -7,31 +7,30 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Italian pronouns
 
-Italian has a tonic series of personal pronouns and an atonic series of object pronouns. The
-tonic first and second person singular tell a subject form, *io* and *tu*, from a non-subject
-form, *me* and *te*, used as the stressed object of a verb and after a preposition. The tonic
-second person distinguishes familiar *tu* and *voi* from polite *Lei*, which agrees as a
-third person feminine singular, and the archaic polite plural *Loro*, which agrees as a third
-person plural.
+Italian has a *tonic* series of personal pronouns and an *atonic* series of object pronouns. The
+tonic first and second person singular distinguish the subject forms *io* and *tu* from the
+non-subject forms *me* and *te*. The tonic second person distinguishes familiar *tu* and *voi* from
+polite *Lei*, which agrees as a third person feminine singular, and the archaic polite plural
+*Loro*, which agrees as a third person plural.
 
-The atonic first and second persons have one form each for direct object, indirect object and
-reflexive use: *mi*, *ti*, *ci* and *vi*. Only the third person tells the three apart: accusative
-*lo*, *la*, *li* and *le*, dative *gli* and *le* in the singular and *loro* or *gli* in the plural,
-and reflexive *si*, which marks neither gender nor number. The atonic forms are clitics except the
-third-person plural dative *loro*, which Cardinaletti and Starke class as weak: it is deficient,
-but it follows the verb, never enters a cluster and bears word stress.
+The atonic first and second persons, *mi*, *ti*, *ci* and *vi*, have one form each for direct
+object, indirect object and reflexive use. Only the third person distinguishes the three. The atonic
+forms are clitics except the plural dative *loro*, which Cardinaletti and Starke class as weak.
 
-## Main declarations
+## Main definitions
 
-* `Italian.Pronouns.personal` — the tonic series
-* `Italian.Pronouns.atonic` — the atonic object pronouns by person, number, gender and case
-* `Italian.Pronouns.accusative`, `Italian.Pronouns.dative`, `Italian.Pronouns.reflexiveForms`,
-  `Italian.Pronouns.reflexive` — the atonic series
-* `Italian.Pronouns.atonic_acc_eq_atonic_dat_iff`, `Italian.Pronouns.atonic_eq_reflexiveForms_iff` —
-  the atonic series differ in the third person alone
-* `Italian.Pronouns.phiCompat_si_iff` — reflexive *si* agrees with whatever agrees as a third person
-* `Italian.Pronouns.strength_eq_weak_iff` — dative *loro* is the one atonic form that is not a
-  clitic
+* `Italian.Pronouns.personal`: the tonic series.
+* `Italian.Pronouns.atonic`: the atonic object pronouns by person, number, gender and case.
+* `Italian.Pronouns.accusative`, `Italian.Pronouns.dative`, `Italian.Pronouns.reflexive`: the atonic
+  series.
+
+## Main results
+
+* `Italian.Pronouns.atonic_acc_eq_atonic_dat_iff`: the accusative and the dative differ in the third
+  person alone.
+* `Italian.Pronouns.phiCompat_si_iff`: reflexive *si* agrees with whatever agrees as a third person.
+* `Italian.Pronouns.strength_eq_weak_iff`: dative *loro* is the only atonic form that is not a
+  clitic.
 
 ## Implementation notes
 
@@ -42,11 +41,9 @@ with a singular dative and a plural accusative cell. The variants *me*, *te*, *g
 
 ## References
 
-* [L. J. Adamson and S. Zompì, *Polite Pronouns and the PCC* (2025)][adamson-zompi-2025]
-* [M. Maiden and C. Robustelli, *A Reference Grammar of Modern Italian*
-  (2007)][maiden-robustelli-2007]
-* [A. Cardinaletti and M. Starke, *The Typology of Structural Deficiency: A Case Study of the
-  Three Classes of Pronouns* (1999)][cardinaletti-starke-1999]
+* [adamson-zompi-2025]
+* [maiden-robustelli-2007]
+* [cardinaletti-starke-1999]
 -/
 
 @[expose] public section
@@ -67,19 +64,21 @@ namespace Pronouns
 
 /-! ### The tonic series -/
 
-/-- *io* — 1sg. -/
+/-- *io*, the first person singular subject form. -/
 def io : PersonalPronoun :=
   { morphs := [.free "io"], cells := {.personNumber .first .singular}, strength := some .strong }
 
-/-- *tu* — 2sg familiar (T form). -/
+/-- *tu*, the familiar second person singular subject form. -/
 def tu : PersonalPronoun :=
   { morphs := [.free "tu"], cells := {.personNumber .second .singular}, strength := some .strong }
 
-/-- *me* — 1sg, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
+/-- *me*, the first person singular non-subject form
+([maiden-robustelli-2007] §6.19, p. 114). -/
 def me_tonic : PersonalPronoun :=
   { morphs := [.free "me"], cells := {.personNumber .first .singular}, strength := some .strong }
 
-/-- *te* — 2sg familiar, the non-subject form ([maiden-robustelli-2007] §6.19, p. 114). -/
+/-- *te*, the familiar second person singular non-subject form
+([maiden-robustelli-2007] §6.19, p. 114). -/
 def te_tonic : PersonalPronoun :=
   { morphs := [.free "te"], cells := {.personNumber .second .singular}, strength := some .strong }
 
@@ -91,23 +90,23 @@ def lei_formal : PersonalPronoun :=
   { morphs := [.free "Lei"], cells := {.personNumber .second .singular}, strength := some .strong,
     agreement := (Agreement.Features.personNumber .third .singular).set .gender .Fem }
 
-/-- *lui* — 3sg masculine. -/
+/-- *lui*, third person singular masculine. -/
 def lui : PersonalPronoun :=
   { morphs := [.free "lui"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Masc)},
     strength := some .strong }
 
-/-- *lei* — 3sg feminine. -/
+/-- *lei*, third person singular feminine. -/
 def lei : PersonalPronoun :=
   { morphs := [.free "lei"],
     cells := {.of (person := some .third) (number := some .singular) (gender := some .Fem)},
     strength := some .strong }
 
-/-- *noi* — 1pl. -/
+/-- *noi*, first person plural. -/
 def noi : PersonalPronoun :=
   { morphs := [.free "noi"], cells := {.personNumber .first .plural}, strength := some .strong }
 
-/-- *voi* — 2pl (familiar; also used as general 2pl in modern Italian). -/
+/-- *voi*, the familiar second person plural, also general in modern Italian. -/
 def voi : PersonalPronoun :=
   { morphs := [.free "voi"], cells := {.personNumber .second .plural}, strength := some .strong }
 
@@ -118,12 +117,11 @@ def loro_formal : PersonalPronoun :=
   { morphs := [.free "Loro"], cells := {.personNumber .second .plural}, strength := some .strong,
     agreement := .personNumber .third .plural }
 
-/-- *loro* — 3pl. -/
+/-- *loro*, third person plural. -/
 def loro : PersonalPronoun :=
   { morphs := [.free "loro"], cells := {.personNumber .third .plural}, strength := some .strong }
 
-/-- Polite *Lei* has no gender of its own and agrees as a feminine, as third person *lei*, which
-is feminine, does. -/
+/-- Polite *Lei* agrees as a feminine, as third person *lei* does. -/
 theorem gender_lei_formal :
     lei_formal.gender = none ∧ lei.gender = some .Fem ∧
       lei_formal.agreement .gender = lei.agreement .gender := by
@@ -286,19 +284,19 @@ theorem phiCompat_si_iff {p : PersonalPronoun} (hp : p ∈ personal) :
 
 /-! ### Syncretism and strength -/
 
-/-- The accusative and the dative of a row are the same exactly outside the third person
-(Tables 6.A and 6.B). -/
+/-- The accusative and the dative of a row are the same if and only if the row is not in the third
+person ([maiden-robustelli-2007] Tables 6.A and 6.B). -/
 theorem atonic_acc_eq_atonic_dat_iff (r : Row) :
     atonic (r, .acc) = atonic (r, .dat) ↔ r.person ≠ .third := by
   cases r <;> decide
 
-/-- The atonic forms of a row are its reflexive forms exactly outside the third person, where *si*
-is invariant (p. 96). -/
+/-- The atonic forms of a row are its reflexive forms if and only if the row is not in the third
+person ([maiden-robustelli-2007] p. 96). -/
 theorem atonic_eq_reflexiveForms_iff (r : Row) (k : Case) :
     atonic (r, k) = reflexiveForms r ↔ r.person ≠ .third := by
   cases r <;> cases k <;> decide
 
-/-- Dative *loro* is the one atonic object form that is weak rather than a clitic. -/
+/-- Dative *loro* is the only atonic object form that is weak rather than a clitic. -/
 theorem strength_eq_weak_iff {p : PersonalPronoun} (hp : p ∈ accusative ∪ dative) :
     p.strength = some .weak ↔ p = loro_dat := by
   revert p; decide +kernel

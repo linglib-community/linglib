@@ -7,32 +7,35 @@ public import Mathlib.Data.Fintype.Powerset
 /-!
 # Event structure templates
 
-This file defines event structure templates, the terms that describe the internal structure of
-the eventuality a verb names. A template is built from a state `[x ⟨STATE⟩]`, an action
-`[x ACT⟨MANNER⟩]`, a change `[BECOME t]` and causation `[c CAUSE e]`. Templates are sorted:
-`BECOME` takes a state and gives an event, and `CAUSE` takes an event and a template of either
-sort.
+An *event structure template* is a term that describes the internal structure of the eventuality a
+verb names. The causative *break* has the template `[[x ACT] CAUSE [BECOME [y ⟨BROKEN⟩]]]`. A
+template is built from a state `[x ⟨STATE⟩]`, an action `[x ACT⟨MANNER⟩]`, a change `[BECOME t]` and
+causation `[c CAUSE e]`. Templates are sorted: `BECOME` takes a state and gives an event, and
+`CAUSE` takes an event and a template of either sort.
 
 ## Main definitions
 
-* `EventStructure.Template`: the templates of a sort, with constructors `state`, `act`,
-  `effector`, `become` and `cause`.
-* `Template.achievement`: the template `[BECOME [x ⟨STATE⟩]]`.
-* `Template.accomplishment`: the template `[[x ACT⟨MANNER⟩] CAUSE [BECOME [y ⟨STATE⟩]]]`.
-* `Template.kinds`: the kinds of entailment the primitives of a template contribute.
-* `Template.IsSubterm`: the subterm relation.
-
-* `Template.basic`: the basic templates.
+* `ArgumentStructure.EventStructure.Template`: the templates of a sort, with constructors `state`,
+  `act`, `effector`, `become` and `cause`.
+* `ArgumentStructure.EventStructure.Template.achievement`: the template `[BECOME [x ⟨STATE⟩]]`.
+* `ArgumentStructure.EventStructure.Template.accomplishment`: the template
+  `[[x ACT⟨MANNER⟩] CAUSE [BECOME [y ⟨STATE⟩]]]`.
+* `ArgumentStructure.EventStructure.Template.kinds`: the kinds of entailment the primitives of a
+  template contribute.
+* `ArgumentStructure.EventStructure.Template.IsSubterm`: the subterm relation.
+* `ArgumentStructure.EventStructure.Template.basic`: the basic templates.
 
 ## Main results
 
-* `Template.cause_mem_kinds_of_manner_of_state`: a template with a manner and a state has a
-  cause.
-* `Kind.le_iff_forall_basic`: the dependency order of the kinds is entailment over the
-  basic templates.
-* `Template.exists_basic_kinds_eq_iff`: the kinds of the basic templates are the nonempty lower
-  sets of kinds with a cause whenever they have a manner and a state.
-* `Template.IsSubterm.kinds_subset`: the kinds of a subterm are among those of the template.
+* `ArgumentStructure.EventStructure.Template.cause_mem_kinds_of_manner_of_state`: a template with a
+  manner and a state has a cause.
+* `ArgumentStructure.EventStructure.Kind.le_iff_forall_basic`: the dependency order of the kinds is
+  entailment over the basic templates.
+* `ArgumentStructure.EventStructure.Template.exists_basic_kinds_eq_iff`: the kinds of the basic
+  templates are the nonempty lower sets of kinds with a cause whenever they have a manner and a
+  state.
+* `ArgumentStructure.EventStructure.Template.IsSubterm.kinds_subset`: the kinds of a subterm are
+  among those of the template.
 
 ## Implementation notes
 

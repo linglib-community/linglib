@@ -8,47 +8,44 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Kinds
 
-Chierchia models a kind as an individual concept: at each situation it picks out the sum of its
-instances, and it has no value where it has none. Both of his operators act on the value at one
-situation. For a set `s` of individuals ordered by part-of, `Kind.down s` is the largest member
-of `s`, a partial individual, and for a partial individual `k`, `Kind.up k` is the set of parts
-of `k`, empty where `k` has no value. So `Kind.down s = greatest s`, and
-`Kind.up` is `Set.Iic` on the individuals that exist. The operator 'down', ∩, of a property
-`P : S → Set E` is `Kind.down ∘ P`, which is the property's kind where that concept is a kind,
-and the operator 'up', ∪, of a kind `k : S → Part E` is `Kind.up ∘ k`.
+Chierchia models a *kind*, such as the kind of dogs, as an individual concept that picks out at each
+situation the sum of its instances, and has no value where there is none. The operator 'down', ∩,
+takes a property to its kind, and the operator 'up', ∪, takes a kind to the property of being one of
+its instances.
 
-`Kind.down (Kind.up k) = k` (`Kind.down_up`), and `Kind.up (Kind.down s) = s` for a lower set
-`s` that has a largest member if it has a member (`Kind.up_down`), and for no other set
-(`Kind.up_down_eq_iff`), so the two are inverse bijections between partial individuals and such
-sets (`Kind.upEquiv`). Where ∩ is defined, ∪∩ is the lower closure of the set
-(`Kind.up_down_eq_lowerClosure`), ∩ picking the element that generates it
-(`Kind.mem_down_iff_lowerClosure`). On the sets with a largest member `Kind.down` is left
-adjoint to `Kind.up`: its value is part of `e` iff the set is included in the parts of `e`
-(`Kind.le_iff_subset_up`).
-The largest member is the sum of the set where the set contains its sum
-(`Kind.down_dom_iff_sSup_mem`), so the adjunction is the one between `sSup` and `Set.Iic`, cut
-down to the sets on which the sum is attained. Closing a set under sums or under parts keeps its
-upper bounds, so the value of `Kind.down` on either closure is the least upper bound of the set
-(`isGreatest_supClosure_iff`, `upperBounds_lowerClosure`): the number of a nominal changes
-where ∩ and the definite are defined, and not what they denote. Closure under sums gives the
-largest member, not closure downward: `Kind.down` is defined on a finite nonempty set closed under
-binary sums (`Kind.down_dom_of_supClosed`). On the plural of a singular property, `Kind.up ∘ Kind.down`
-restores the atoms beneath the pluralities (`Kind.up_down_of_forall_isMin`). ∩ of a singular
-property is no kind when no kind is singular wherever it has a value
-(`Kind.down_comp_notMem_of_isMin`). Derived kind predication, which applies a predicate of
-objects to a kind by quantifying existentially over its instances, is
-`Quantifier.Det.some (Kind.up (k s))`, which holds of a predicate iff the value of the kind is
-in the predicate's upper closure (`Kind.inter_up_nonempty_iff`).
+Both operators act on the value at one situation. For a set `s` of individuals ordered by part-of,
+`Kind.down s` is the largest member of `s`, and for a partial individual `k`, `Kind.up k` is the set
+of parts of `k`. The two are inverse to each other on the lower sets that have a largest member.
+
+## Main definitions
+
+* `Kind.up`: the parts of a partial individual.
+* `Kind.down`: the largest member of a set.
+* `Kind.upEquiv`: the bijection between partial individuals and the lower sets with a largest
+  member, if nonempty.
+
+## Main results
+
+* `Kind.down_up`, `Kind.up_down_eq_iff`: the two operators as inverses.
+* `Kind.up_down_eq_lowerClosure`: where ∩ is defined, ∪∩ is the lower closure.
+* `Kind.le_iff_subset_up`: ∩ is left adjoint to ∪ on the sets with a largest member.
+* `Kind.down_dom_iff_sSup_mem`: ∩ is defined if and only if the set contains its sum.
+* `Kind.down_comp_notMem_of_isMin`: a singular property has no kind if no kind is singular wherever
+  it has a value.
 
 ## Implementation notes
 
-The operators take the extension and the value at one situation, not a property and a concept
-with the situation as a further argument: the value of ∩ at a situation depends on the
-property's extension there alone. The set of kinds is a parameter `K : Set (S → Part E)` of the
-theorems that need it, primitive as in Chierchia. Chierchia states (17c) with AT_P "the set that
-generates P under PL", which is read here as the atoms beneath members of `P`. Read as the
-singular property whose plural `P` is, (17c) fails at a situation with exactly one instance,
-where the plural has no member and ∩ no value (`Studies/Chierchia1998.lean`).
+The operators take the extension and the value at one situation, since the value of ∩ at a situation
+depends on the property's extension there alone. The operator ∩ of a property `P : S → Set E` is
+`Kind.down ∘ P`, and ∪ of a kind `k : S → Part E` is `Kind.up ∘ k`. The set of kinds is a parameter
+`K : Set (S → Part E)` of the theorems that need it, primitive as in Chierchia.
+
+Derived kind predication, which applies a predicate of objects to a kind by quantifying
+existentially over its instances, is `Quantifier.Det.some (Kind.up (k s))`.
+
+Chierchia states (17c) with AT_P "the set that generates P under PL", which is read here as the
+atoms beneath members of `P`. Read as the singular property whose plural is `P`, (17c) fails at a
+situation with exactly one instance, where the plural has no member and ∩ no value.
 
 ## References
 

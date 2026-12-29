@@ -6,18 +6,27 @@ public import Linglib.Core.Data.Multiset.Dominates
 public import Linglib.Core.Probability.UniformOn
 
 /-!
-# Rational speech acts at a uniform prior
+# Rational Speech Acts at a uniform prior
 
-With finitely many states, Boolean meanings and a uniform prior, the literal listener is
-[uniform on the extension](##RSA.literalListener_uniformOn_apply) of what she hears, and the
-speaker who knows the state weighs a true utterance by the inverse size of its extension to the
-power of her rationality, so she [prefers the smaller of two true
-extensions](##RSA.speaker_uniformOn_dirac_real_singleton_lt_iff). Her normalizer at a state is the
-inverse-power sum of its profile, the multiset of extension sizes of the utterances true there, so
-comparing two states is comparing multisets of naturals: the comparison holds at every rationality
-when one profile [dominates the
-other](##RSA.speaker_uniformOn_dirac_real_finset_lt_of_strictDominates), and at a natural
-rationality it is an inequality of naturals.
+With finitely many states, Boolean meanings and a uniform prior, the literal listener is uniform on
+the extension of an utterance. The speaker who knows the state weighs a true utterance by the
+inverse size of its extension to the power of the rationality, and so prefers the smaller of two
+true extensions.
+
+The *profile* of a state is the multiset of the extension sizes of the utterances true there.
+Comparing how likely two states are to produce an utterance reduces to comparing profiles, and at a
+natural rationality it is an inequality of naturals.
+
+## Main definitions
+
+* `RSA.profile`: the informativity profile of a state.
+
+## Main results
+
+* `RSA.literalListener_uniformOn_apply`: the literal listener is uniform on the extension.
+* `RSA.speaker_uniformOn_dirac_real_singleton_lt_iff`: the speaker prefers the smaller extension.
+* `RSA.speaker_uniformOn_dirac_real_finset_lt_of_strictDominates`: a comparison of two states that
+  holds at every rationality.
 
 ## Implementation notes
 
@@ -50,7 +59,7 @@ section Profile
 
 variable {W U : Type*} [DecidableEq W] (sem : U → Finset W)
 
-/-- The informativity profile of a state over a set `A` of utterances is the multiset of
+/-- The **informativity profile** of a state over a set `A` of utterances is the multiset of
 extension sizes of the utterances in `A` true at the state. -/
 def profile (A : Finset U) (w : W) : Multiset ℕ :=
   (A.filter (w ∈ sem ·)).val.map fun u ↦ (sem u).card
@@ -166,8 +175,7 @@ theorem speaker_uniformOn_dirac_apply_singleton_ne_zero_iff (hα : 0 < α) (C : 
   exact and_iff_left (uniformOn_univ_singleton_ne_zero w)
 
 /-- Of two utterances true at a state, the speaker prefers the one with the smaller extension, at
-every positive rationality: the qualitative claim of eq. 7, and at a uniform prior the preference
-for the utterance of smaller prior mass. -/
+every positive rationality. -/
 theorem speaker_uniformOn_dirac_real_singleton_lt_iff (hα : 0 < α) {w : W} {u u' : U}
     (h : w ∈ sem u) (h' : w ∈ sem u') :
     (S₁[α] w).real {u} < (S₁[α] w).real {u'} ↔ (sem u').card < (sem u).card := by
@@ -197,8 +205,6 @@ theorem speaker_uniformOn_dirac_apply_finset (hα : 0 < α) (w : W) (A : Finset 
   simp_rw [speaker_dirac_zero_apply_singleton, div_eq_mul_inv]
   rw [← Finset.sum_mul, sum_rpow_listener sem hα, sum_rpow_listener sem hα]
 
-/-- The speaker weighs each true utterance by the inverse size of its extension to the power `α`,
-and normalizes by the inverse-power sum of the profile of the state (eq. 7). -/
 theorem speaker_uniformOn_dirac_apply_singleton (hα : 0 < α) (w : W) (u : U) :
     S₁[α] w {u} = (if w ∈ sem u then ((sem u).card : ℝ≥0∞)⁻¹ ^ α else 0) /
       (profile sem Finset.univ w).invPowSum α := by
@@ -249,8 +255,6 @@ theorem speaker_uniformOn_dirac_real_singleton_of_profile_replicate (hα : 0 < �
   rw [ENNReal.mul_div_mul_right _ _ (natCast_inv_rpow_ne_zero hn0 α)
     (natCast_inv_rpow_ne_top hn0 α), one_div, ENNReal.toReal_inv, ENNReal.toReal_natCast]
 
-/-- As her rationality vanishes, the speaker chooses evenly among the utterances true at the
-state. -/
 theorem tendsto_speaker_uniformOn_dirac_real_singleton_nhdsGT_zero (w : W) (u : U) :
     Filter.Tendsto (fun α : ℝ ↦ (S₁[α] w).real {u}) (nhdsWithin 0 (Set.Ioi 0))
       (nhds ((if w ∈ sem u then 1 else 0) / ((Finset.univ.filter (w ∈ sem ·)).card : ℝ))) := by
@@ -280,17 +284,14 @@ end Speaker
 
 /-! ### A speaker who entertains several states
 
-A speaker with a probability belief, facing the literal listener at no cost, weighs an utterance
-by the support `S` of her belief alone. She says only the utterances true throughout `S`, each
-with weight the inverse size of its extension to the power `α`. -/
+At no cost, a speaker with a probability belief of support `S` says only the utterances true
+throughout `S`, each with weight the inverse size of its extension to the power `α`. -/
 
 section Belief
 
 variable {X : Type*} [MeasurableSpace X] [Countable X] [MeasurableSingletonClass X] {α : ℝ}
   {b : X → Measure W} {x : X} [IsProbabilityMeasure (b x)] {S : Finset W}
 
-/-- A speaker whose belief entails exactly the utterances true at a state speaks as one who knows
-that state. -/
 theorem speaker_uniformOn_apply_eq_dirac (hα : 0 < α) (hS : ∀ w, b x {w} ≠ 0 ↔ w ∈ S) {w : W}
     (h : ∀ u, S ⊆ sem u ↔ w ∈ sem u) : speaker α 0 L₀ b x = S₁[α] w :=
   (speaker_literalListener_apply_eq_iff hα (absolutelyContinuous_uniformOn_univ _)
@@ -299,9 +300,6 @@ theorem speaker_uniformOn_apply_eq_dirac (hα : 0 < α) (hS : ∀ w, b x {w} ≠
 
 variable [DecidableEq W]
 
-/-- A speaker with a belief of support `S` weighs each utterance true throughout `S` by the
-inverse size of its extension to the power `α`: the uniform case of
-`RSA.speaker_literalListener_apply_singleton`. -/
 theorem speaker_uniformOn_apply_singleton (hα : 0 < α) (hS : ∀ w, b x {w} ≠ 0 ↔ w ∈ S) (u : U) :
     speaker α 0 L₀ b x {u} = (if S ⊆ sem u then ((sem u).card : ℝ≥0∞)⁻¹ ^ α else 0) /
       ∑ u', if S ⊆ sem u' then ((sem u').card : ℝ≥0∞)⁻¹ ^ α else 0 := by
@@ -338,11 +336,9 @@ end Belief
 
 /-! ### Comparing two states
 
-How likely the speaker is to choose within a set `A` of utterances at one state against another
-is a comparison of profile sums. It holds at every positive rationality when the products of the
-profile of `A` at one state with the profile of the remaining utterances at the other are ordered
-by dominance, and at a natural rationality it is an inequality of naturals. The pragmatic
-listener at a uniform prior ranks two states as the speaker produces what she heard. -/
+How likely the speaker is to choose within a set `A` of utterances at one state against another is a
+comparison of profile sums. The pragmatic listener at a uniform prior ranks two states by how likely
+the speaker is to produce the utterance there. -/
 
 section Compare
 
@@ -363,8 +359,8 @@ theorem speaker_uniformOn_dirac_real_finset_lt_iff (hα : 0 < α) (A : Finset U)
   · rw [div_eq_mul_inv, mul_right_comm, ← div_eq_mul_inv, ENNReal.lt_div_iff_mul_lt
       (.inl (Multiset.invPowSum_pos hα.le h₂).ne') (.inl (invPowSum_profile_ne_top hα.le))]
 
-/-- The speaker is likelier to choose within `A` at `w₂` than at `w₁`, at every positive
-rationality, when the products of profiles are ordered by strict dominance. -/
+/-- If the products of profiles are ordered by strict dominance, the speaker is likelier to choose
+within `A` at `w₂` than at `w₁` at every positive rationality. -/
 theorem speaker_uniformOn_dirac_real_finset_lt_of_strictDominates (hα : 0 < α)
     (h : ((profile sem A w₂).prodMul (profile sem Aᶜ w₁)).StrictDominates
       ((profile sem A w₁).prodMul (profile sem Aᶜ w₂))) :
@@ -403,8 +399,6 @@ theorem speaker_uniformOn_dirac_real_finset_lt_of_divPowSum {k D : ℕ} [NeZero 
     div_lt_div_iff_of_pos_right (by have := NeZero.ne D; positivity)]
   exact_mod_cast hlt
 
-/-- Hearing an utterance, the pragmatic listener at a uniform prior prefers `w₂` to `w₁` at every
-positive rationality when the products of profiles are ordered by strict dominance. -/
 theorem listener_speaker_uniformOn_real_singleton_lt_of_strictDominates (hα : 0 < α) {u : U}
     (h : ((profile sem {u} w₂).prodMul (profile sem {u}ᶜ w₁)).StrictDominates
       ((profile sem {u} w₁).prodMul (profile sem {u}ᶜ w₂))) :
@@ -417,9 +411,7 @@ end Compare
 
 /-! ### The listener who hears the form
 
-When the listener hears only the form `obs u` of the speaker's choice (eqs. 18b and 21b), her
-belief about the state compares how likely the speaker is to choose within the fibre of the form,
-and her belief about the choice compares how likely the states together are to produce it. -/
+The listener may hear only the form `obs u` of the speaker's choice (eqs. 18b and 21b). -/
 
 section Form
 
@@ -427,9 +419,6 @@ variable [DecidableEq W] {O : Type*} [MeasurableSpace O] [MeasurableSingletonCla
   [Countable O] [DecidableEq O] (obs : U → O) {α : ℝ} {o : O} {w₁ w₂ : W} {k D : ℕ} [NeZero k]
   [NeZero D]
 
-/-- Hearing a form at a natural rationality, the listener's preference between two choices with
-that form is an inequality of naturals. Each side is the choice's weight times, summed over the
-states it is true at, the product of the other states' profile sums. -/
 theorem listener_compProd_speaker_uniformOn_snd_real_lt_of_divPowSum
     (hdvd : ∀ w : W, ∀ n ∈ profile sem Finset.univ w, n ∣ D) {u₁ u₂ : U} (h₁ : obs u₁ = o)
     (h₂ : obs u₂ = o)
@@ -459,8 +448,6 @@ theorem listener_compProd_speaker_uniformOn_snd_real_lt_of_divPowSum
 
 variable [DecidableEq U]
 
-/-- Hearing a form, the listener prefers `w₂` to `w₁` at every positive rationality when the
-products of profiles over the fibre of the form are ordered by strict dominance. -/
 theorem listener_compProd_speaker_uniformOn_fst_real_lt_of_strictDominates (hα : 0 < α)
     (h : ((profile sem (Finset.univ.filter (obs · = o)) w₂).prodMul
         (profile sem (Finset.univ.filter (obs · = o))ᶜ w₁)).StrictDominates
@@ -471,8 +458,6 @@ theorem listener_compProd_speaker_uniformOn_fst_real_lt_of_strictDominates (hα 
   (listener_uniformOn_compProd_dirac_fst_real_lt_iff _ obs o w₁ w₂).2
     (speaker_uniformOn_dirac_real_finset_lt_of_strictDominates sem hα h)
 
-/-- Hearing a form at a natural rationality, the listener's preference between two states is an
-inequality of naturals. -/
 theorem listener_compProd_speaker_uniformOn_fst_real_lt_of_divPowSum
     (hdvd₁ : ∀ n ∈ profile sem Finset.univ w₁, n ∣ D)
     (hdvd₂ : ∀ n ∈ profile sem Finset.univ w₂, n ∣ D)
@@ -503,9 +488,6 @@ variable {W U Λ : Type*} [Fintype W] [DecidableEq W] [MeasurableSpace W]
   [Fintype Λ] [DecidableEq Λ] [MeasurableSpace Λ] [DiscreteMeasurableSpace Λ]
   (sem : Λ → U → Finset W) {k D : ℕ} [NeZero k] [NeZero D]
 
-/-- At a natural rationality, the listener's preference between two events of pairs of a state
-and a latent is an inequality of naturals. Each side sums, over the pairs of the event, the
-utterance's weight at the pair times the product of the other pairs' profile sums. -/
 theorem listener_uniformOn_family_real_lt_of_divPowSum
     (hdvd : ∀ l w, ∀ n ∈ profile (sem l) Finset.univ w, n ∣ D) {u : U} {E₁ E₂ : Finset (W × Λ)}
     (hlt : ∑ p ∈ E₁, (if p.1 ∈ sem p.2 u then (D / (sem p.2 u).card) ^ k else 0) *

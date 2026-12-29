@@ -9,45 +9,37 @@ public import Linglib.Logic.Modal.Bisimulation
 public import Linglib.Phonology.Autosegmental.Hierarchy.Realization
 
 /-!
-# The Kripke model of a representation along a tree of tiers
+# The Kripke model of an autosegmental representation
 
-A representation along a tree of tiers is a Kripke model, `AR.toKripkeModel`: its worlds are
-the positions on the tiers, a position sees its children, and the atom `⟨j, b⟩` is true at the
-positions of tier `j` labelled `b`. A slot bears `b` on tier `j` when a position it reaches makes
-that atom true (`mem_melody_iff_exists_val`). Representations whose models are related by a
-bisimulation therefore bear the same labels at related slots
-(`IsBisimulation.mem_melody_iff`). Material that no slot dominates, such as an autosegment left
-floating by delinking, plays no part.
+An autosegmental representation on a tree of tiers is a *Kripke model*. Its worlds are the positions
+on the tiers, a position sees its children, and the atom `⟨j, b⟩` is true at the positions of tier
+`j` labelled `b`. A vowel linked to a high tone, for example, is a position from which a position
+labelled `H` can be reached.
 
-A relation between positions of the same tier is a bisimulation when related positions carry
-the same label and each child of one is related to a child of the other
-(`isBisimulation_toKripkeModel`). When each token of two representations has at most one line
-to each lower tier, the converse holds: two slots that bear the same labels are bisimilar
-(`exists_isBisimulation_iff_mem_melody`), so a slot is bisimilar to the slot of a symbol in a
-realization exactly when it bears the labels that the primitive of that symbol bears
-(`exists_isBisimulation_prod_map_iff`). The condition is needed: a slot with two tokens on the
-tier below, one of them childless, bears the labels of a slot with one and is not bisimilar to it
-(`exists_mem_melody_iff_and_not_isBisimulation`).
+Modal formulas are preserved under bisimulation, so none of them tells a tone that two vowels share
+from two copies of it. Material that no slot dominates, such as a floating tone, plays no part.
 
-A phonological frame of [bird-blackburn-1991] has precedence, overlap and dominance between its
-nodes, with a modality for each and the labels of nodes as propositional variables;
-`toKripkeModel` is the dominance part of such a frame, and [potts-pullum-2002] state the content
-of constraints in a modal language over structures of this kind. Modal formulas are preserved
-under bisimulation ([blackburn-derijke-venema-2001]), so none of them tells a token that two
-positions share from two copies of it. Attribute-value structures are Kripke models in the
-same way, and there [blackburn-1992] states structure sharing with nominals, symbols true at
-exactly one node, as [bird-blackburn-1991] do to state that two syllables share no mora; in
-the automata of [kasper-rounds-1990] two paths lead to the same token exactly when they lead to
-the same state.
+## Main definitions
+
+* `Autosegmental.AR.toKripkeModel`: the Kripke model of a representation.
+
+## Main results
+
+* `Autosegmental.AR.isBisimulation_toKripkeModel`: a criterion for a relation between positions to
+  be a bisimulation.
+* `ModalLogic.KripkeModel.IsBisimulation.mem_melody_iff`: slots related by a bisimulation bear the
+  same labels.
+* `Autosegmental.AR.exists_isBisimulation_iff_mem_melody`: the converse, if each token has at most
+  one line to each lower tier.
+* `Autosegmental.AR.exists_mem_melody_iff_and_not_isBisimulation`: the converse fails without that
+  condition.
 
 ## Implementation notes
 
-Kripke models and their bisimulations are defined in `Logic/Modal/Bisimulation.lean`, which knows
-nothing of phonology. The map from representations into them is phonological content and lives
-here, as do the theorems about spreading and the collapse in the files beside this one. The map
-into prosodic structures is instead in `Phonology/Prosody/Structure/Autosegmental.lean`, since
-`Prosody.Structure` is the object the accounts of prosodic structure are compared in and
-collects the map from each.
+The model is the dominance part of a phonological frame of Bird and Blackburn, which also has
+precedence and overlap. Potts and Pullum state the content of constraints in a modal language over
+structures of this kind. To state that two syllables share a mora, Bird and Blackburn use nominals,
+symbols that are true at exactly one node.
 
 ## References
 

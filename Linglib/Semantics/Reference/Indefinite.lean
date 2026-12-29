@@ -10,30 +10,30 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # The implicational map of indefinite series
 
-An indefinite series (English *some-*, Russian *-nibud'*) is used in some of nine functions,
-which Haspelmath arranges on an implicational map: a graph on the functions whose adjacency
-requirement says that the functions a series covers form a connected region. The map is
-`implicationalMap`, and a region `s` meets the requirement when
-`(implicationalMap.induce ↑s).Connected`, so the book's requirement is a statement of graph
-theory. The series themselves are `IndefinitePronoun.Series`.
+A series of indefinite pronouns, such as English *some-* or Russian *-nibud'*, is used in some of
+nine functions, among them the specific, the question and the free-choice function. Haspelmath
+arranges the functions on an *implicational map*, a graph on which the functions of every series
+form a connected region.
 
-## Main declarations
+## Main definitions
 
-* `Indefinite.HaspelmathFunction`: the nine functions, with the book's numbering `number`.
-* `Indefinite.implicationalMap`: the map as a `SimpleGraph`, from the ten edges `mapEdges` of
-  the book's figure. A map carries nothing beyond the regions it admits, two functions being
-  adjacent exactly when the pair of them is a connected region
-  (`SimpleGraph.induce_pair_connected_iff`).
-* `Indefinite.SpecificityFunction`: the specific known, specific unknown and non-specific
-  functions in the order the map chains them, with their embedding `toFunction` in the map and
-  the ones a region covers, `specificityFunctions`. A set of them is an interval unless it has
-  the two ends without the middle (`SpecificityFunction.ordConnected_iff`).
+* `Indefinite.HaspelmathFunction`: the nine functions.
+* `Indefinite.implicationalMap`: the map as a `SimpleGraph`.
+* `Indefinite.SpecificityFunction`: the specific known, specific unknown and non-specific functions,
+  in the order in which the map chains them.
+
+## Main results
+
+* `Indefinite.SpecificityFunction.ordConnected_iff`: a set of specificity functions is an interval
+  unless it has the two ends without the middle.
 
 ## Implementation notes
 
-The empty region is not connected, as `SimpleGraph.Connected` requires a vertex; a series covers
-at least one function. The book counts the possible regions of the map differently from the
-graph encoded here; see the TODO of `Studies/Haspelmath1997.lean`.
+A region `s` is connected if `(implicationalMap.induce ↑s).Connected`. The empty region is not
+connected, since `SimpleGraph.Connected` requires a vertex, and a series has at least one function.
+
+Two functions are adjacent if and only if the pair of them is a connected region, by
+`SimpleGraph.induce_pair_connected_iff`, so the map is determined by the regions that it admits.
 
 ## References
 

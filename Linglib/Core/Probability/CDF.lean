@@ -12,26 +12,35 @@ public import Mathlib.Probability.CDF
 public import Mathlib.Topology.Order.AtTopBotIxx
 
 /-!
-# Regularity of the cdf of a real probability measure, and the quantile function
+# Regularity of the cdf and the quantile function
 
-Each regularity property of `ProbabilityTheory.cdf μ` is the image of a property of `μ`, read off
-the Stieltjes function `cdf μ` whose measure is `μ`. The cdf is [continuous exactly at the points
-that are not atoms](##ProbabilityTheory.continuousAt_cdf_iff), [strictly monotone exactly when `μ`
-charges every nonempty open set](##ProbabilityTheory.strictMono_cdf_iff), and, when `μ` has no
-atoms, satisfies the reflection formula `cdf μ (-x) = 1 - cdf μ x` [exactly when `μ` is invariant
-under negation](##ProbabilityTheory.isNegInvariant_iff_cdf_neg). The quantile function
-`quantile μ p = sInf {x | p ≤ cdf μ x}` is [the lower adjoint of the cdf on
-`(0, 1)`](##ProbabilityTheory.quantile_le_iff). For a measure with the first two properties the cdf
-is an order isomorphism from `ℝ` onto `(0, 1)` whose [inverse is the quantile
-function](##ProbabilityTheory.coe_cdfOrderIso_symm_apply). A measure whose density is the
-nonnegative derivative of `F` [has cdf `F`](##ProbabilityTheory.cdf_withDensity_of_hasDerivAt).
-`[UPSTREAM]` candidate for
-`Mathlib/Probability/CDF.lean`.
+The regularity properties of the cdf of a real probability measure `μ` correspond to properties of
+`μ`. The cdf is continuous at the points that are not atoms, and it is strictly monotone if and only
+if `μ` gives every nonempty open set positive mass.
+
+The *quantile function* sends `p` to the least `x` at which the cdf reaches `p`. The quantile at
+`1 / 2` is the median.
+
+## Main definitions
+
+* `ProbabilityTheory.quantile`: the quantile function.
+* `ProbabilityTheory.cdfOrderIso`: the cdf as an order isomorphism from `ℝ` onto `(0, 1)`.
+
+## Main results
+
+* `ProbabilityTheory.continuousAt_cdf_iff`, `ProbabilityTheory.strictMono_cdf_iff`: continuity and
+  strict monotonicity of the cdf.
+* `ProbabilityTheory.isNegInvariant_iff_cdf_neg`: the reflection formula characterizes symmetry.
+* `ProbabilityTheory.quantile_le_iff`: the quantile function is the lower adjoint of the cdf.
+* `ProbabilityTheory.cdf_withDensity_of_hasDerivAt`: the cdf of a measure given by a density.
 
 ## Implementation notes
 
-`quantile μ p` is `0` for `p ≤ 0`, where the set is everything, and for `1 ≤ p` when `μ` charges
-every nonempty open set, where the set is empty. So `quantile_one_sub` holds for every real `p`.
+`quantile μ p` is `0` for `p ≤ 0`, where the set is everything, and for `1 ≤ p` if `μ` gives every
+nonempty open set positive mass, where the set is empty. So `quantile_one_sub` holds for every real
+`p`.
+
+`[UPSTREAM]` candidate for `Mathlib/Probability/CDF.lean`.
 -/
 
 @[expose] public section
@@ -43,9 +52,8 @@ namespace ProbabilityTheory
 
 variable (μ : Measure ℝ) [IsProbabilityMeasure μ] {x : ℝ}
 
-/-- The quantile function of a real probability measure, the least `x` at which the cdf reaches
-`p`. On `(0, 1)` it is the lower adjoint of the cdf (`quantile_le_iff`), and its inverse when the
-cdf is continuous and strictly monotone. -/
+/-- The **quantile function** of a real probability measure sends `p` to the least `x` at which the
+cdf reaches `p`. -/
 noncomputable def quantile (p : ℝ) : ℝ :=
   sInf {x | p ≤ cdf μ x}
 
@@ -69,8 +77,6 @@ section Density
 
 variable {F f : ℝ → ℝ}
 
-/-- A nonnegative function that is the derivative of a function with limits `0` and `1` at the two
-infinities is a probability density. -/
 theorem lintegral_ofReal_of_hasDerivAt (hF : ∀ x, HasDerivAt F (f x) x) (hf : 0 ≤ f)
     (h0 : Tendsto F atBot (𝓝 0)) (h1 : Tendsto F atTop (𝓝 1)) :
     ∫⁻ x, ENNReal.ofReal (f x) = 1 := by
@@ -83,8 +89,8 @@ theorem isProbabilityMeasure_withDensity_of_hasDerivAt (hF : ∀ x, HasDerivAt F
   ⟨by rw [withDensity_apply _ .univ, Measure.restrict_univ,
     lintegral_ofReal_of_hasDerivAt hF hf h0 h1]⟩
 
-/-- The measure whose density is the nonnegative derivative of `F`, a function with limits `0` and
-`1` at the two infinities, has cdf `F`. -/
+/-- If a function `F` with limits `0` and `1` at the two infinities has a nonnegative derivative,
+then the measure with that density has cdf `F`. -/
 theorem cdf_withDensity_of_hasDerivAt (hF : ∀ x, HasDerivAt F (f x) x) (hf : 0 ≤ f)
     (h0 : Tendsto F atBot (𝓝 0)) (h1 : Tendsto F atTop (𝓝 1)) (x : ℝ) :
     cdf (volume.withDensity fun x ↦ ENNReal.ofReal (f x)) x = F x := by
@@ -99,11 +105,10 @@ end Density
 
 /-! ### Continuity -/
 
-/-- The cdf is continuous at `x` iff `x` is not an atom. -/
+/-- The cdf is continuous at `x` if and only if `x` is not an atom. -/
 theorem continuousAt_cdf_iff : ContinuousAt (cdf μ) x ↔ μ {x} = 0 := by
   rw [StieltjesFunction.continuousAt_iff_measure_singleton_eq_zero, measure_cdf]
 
-/-- The cdf is continuous iff the measure has no atoms. -/
 theorem continuous_cdf_iff : Continuous (cdf μ) ↔ NullSingletonClass μ := by
   rw [(cdf μ).continuous_iff_nullSingletonClass, measure_cdf]
 
@@ -112,22 +117,18 @@ theorem continuous_cdf [NullSingletonClass μ] : Continuous (cdf μ) :=
 
 /-! ### Reflection -/
 
-/-- The upper tail of a negation-invariant measure at a point that is not an atom is the cdf at
-the reflected point. -/
 theorem measureReal_Ioi_eq_cdf_neg [μ.IsNegInvariant] (hx : μ {x} = 0) :
     μ.real (Ioi x) = cdf μ (-x) := by
   rw [cdf_eq_real, ← neg_Ici, measureReal_congr (Ioi_ae_eq_Ici' hx), measureReal_def,
     measureReal_def, μ.measure_neg]
 
-/-- The upper tail of a translate of a negation-invariant measure is the cdf at the reflected
-point. -/
 theorem measureReal_map_add_const_Ioi_eq_cdf [μ.IsNegInvariant] (a : ℝ) {k : ℝ}
     (hk : μ {k - a} = 0) : (μ.map (· + a)).real (Ioi k) = cdf μ (a - k) := by
   rw [map_measureReal_apply (measurable_add_const a) measurableSet_Ioi,
     show (· + a) ⁻¹' Ioi k = Ioi (k - a) by ext; simp [sub_lt_iff_lt_add],
     measureReal_Ioi_eq_cdf_neg μ hk, neg_sub]
 
-/-- The reflection formula for the cdf of a negation-invariant measure, away from atoms. -/
+/-- **Reflection formula** for the cdf of a measure invariant under negation. -/
 theorem cdf_neg [μ.IsNegInvariant] (hx : μ {x} = 0) : cdf μ (-x) = 1 - cdf μ x := by
   rw [← measureReal_Ioi_eq_cdf_neg μ hx, ← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic,
     cdf_eq_real]
@@ -135,8 +136,8 @@ theorem cdf_neg [μ.IsNegInvariant] (hx : μ {x} = 0) : cdf μ (-x) = 1 - cdf μ
 theorem cdf_zero [μ.IsNegInvariant] (h : μ {0} = 0) : cdf μ 0 = 2⁻¹ := by
   linarith [cdf_neg μ h, congrArg (cdf μ) neg_zero]
 
-/-- A measure without atoms is invariant under negation iff its cdf satisfies the reflection
-formula. -/
+/-- A measure without atoms is invariant under negation if and only if its cdf satisfies the
+reflection formula. -/
 theorem isNegInvariant_iff_cdf_neg [NullSingletonClass μ] :
     μ.IsNegInvariant ↔ ∀ x, cdf μ (-x) = 1 - cdf μ x := by
   refine ⟨fun _ x ↦ cdf_neg μ (measure_singleton x), fun h ↦ ⟨?_⟩⟩
@@ -148,7 +149,8 @@ theorem isNegInvariant_iff_cdf_neg [NullSingletonClass μ] :
 
 /-! ### Strict monotonicity -/
 
-/-- The cdf is strictly monotone iff the measure charges every nonempty open set. -/
+/-- The cdf is strictly monotone if and only if the measure gives every nonempty open set positive
+mass. -/
 theorem strictMono_cdf_iff : StrictMono (cdf μ) ↔ μ.IsOpenPosMeasure := by
   rw [(cdf μ).strictMono_iff_isOpenPosMeasure, measure_cdf]
 
@@ -169,8 +171,8 @@ theorem cdf_lt_one (x : ℝ) : cdf μ x < 1 :=
 
 variable [NullSingletonClass μ]
 
-/-- The cdf of an atomless open-positive probability measure as an order isomorphism between `ℝ`
-and `(0, 1)`. Its inverse is the quantile function of `μ`. -/
+/-- The cdf of a probability measure without atoms that gives every nonempty open set positive mass,
+as an order isomorphism between `ℝ` and `(0, 1)`. Its inverse is the quantile function. -/
 noncomputable def cdfOrderIso : ℝ ≃o Ioo (0 : ℝ) 1 :=
   StrictMono.orderIsoOfSurjective _
     ((strictMono_cdf μ).codRestrict fun x ↦ mem_Ioo.2 ⟨cdf_pos μ x, cdf_lt_one μ x⟩) <|
@@ -195,8 +197,7 @@ theorem range_cdf : range (cdf μ) = Ioo 0 1 := by
 
 omit [IsProbabilityMeasure μ] [NullSingletonClass μ] [μ.IsOpenPosMeasure] in
 variable {μ} in
-/-- The quantile function is the lower adjoint of the cdf: `quantile μ p ≤ x` iff the mass up to
-`x` is at least `p`. -/
+/-- On `(0, 1)` the quantile function is the lower adjoint of the cdf. -/
 theorem quantile_le_iff {p : ℝ} (hp : p ∈ Ioo 0 1) : quantile μ p ≤ x ↔ p ≤ cdf μ x := by
   obtain ⟨a, ha⟩ := ((tendsto_cdf_atBot μ).eventually_lt_const hp.1).exists
   obtain ⟨b, hb⟩ := ((tendsto_cdf_atTop μ).eventually_const_lt hp.2).exists
@@ -229,7 +230,6 @@ theorem cdf_quantile (hp : p ∈ Ioo 0 1) : cdf μ (quantile μ p) = p := by
   obtain ⟨x, rfl⟩ : p ∈ range (cdf μ) := range_cdf μ ▸ hp
   rw [quantile_cdf]
 
-/-- The inverse of the cdf is the quantile function. -/
 @[simp]
 theorem coe_cdfOrderIso_symm_apply (p : Ioo (0 : ℝ) 1) :
     ((cdfOrderIso μ).symm p : ℝ) = quantile μ p := by
@@ -249,8 +249,6 @@ theorem quantile_le_quantile_iff (hp : p ∈ Ioo 0 1) (hq : q ∈ Ioo 0 1) :
 theorem quantile_inv_two [μ.IsNegInvariant] : quantile μ 2⁻¹ = 0 := by
   rw [← cdf_zero μ (measure_singleton 0), quantile_cdf]
 
-/-- The quantile function of a symmetric measure is odd about `1 / 2`. Outside `(0, 1)` both sides
-are `0`. -/
 theorem quantile_one_sub [μ.IsNegInvariant] (p : ℝ) : quantile μ (1 - p) = -quantile μ p := by
   by_cases hp : p ∈ Ioo 0 1
   · obtain ⟨x, rfl⟩ : p ∈ range (cdf μ) := range_cdf μ ▸ hp
