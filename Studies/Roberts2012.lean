@@ -25,6 +25,12 @@ John may lack the allergy and still have another reason, so being a contextual s
 transitive. Whether John will eat clams is completely answered by asking about each reason, but only
 in the context, which says that he eats them if and only if he has no reason not to.
 
+A move is relevant to the question under discussion when it is an assertion that partially answers
+the question, or a question that is part of a strategy to answer it. A question is relevant exactly
+when it is a contextual subquestion. *Isn't John allergic to clams?* is therefore not relevant to
+the question about seafood, although the assertion that he is allergic is. The assertion that he is
+not allergic is not relevant either.
+
 ## Implementation notes
 
 A yes/no question has one alternative, the proposition it asks about, so it is the declarative
@@ -211,10 +217,9 @@ theorem isSubquestionOf_reasons_seafood : IsSubquestionOf context reasons seafoo
   · exact .inl fun w hw ↦ hw.1.2 ⟨ha hw.2, hk hw.2⟩
 
 -- p. 19: the answer *no, he isn't* leaves open whether John will eat clams.
-theorem not_isSubquestionOf_allergy_seafood : ¬ IsSubquestionOf context allergy seafood := by
-  intro h
-  obtain ⟨p, hp, hσ⟩ := h {w | ¬ w.allergic}
-    (completelyAnsweredBy_ofSet_iff.2 (.inr fun _ h ↦ h))
+theorem not_partiallyAnsweredBy_seafood_of_not_allergic :
+    ¬ seafood.PartiallyAnsweredBy (context ∩ {w | ¬ w.allergic}) := by
+  rintro ⟨p, hp, hσ⟩
   have hc : (⟨False, False, True, True⟩ : Seafood) ∈ context ∩ {w | ¬ w.allergic} := by
     simp [context]
   have hk : (⟨False, True, False, False⟩ : Seafood) ∈ context ∩ {w | ¬ w.allergic} := by
@@ -222,6 +227,10 @@ theorem not_isSubquestionOf_allergy_seafood : ¬ IsSubquestionOf context allergy
   rw [alt_seafood] at hp
   rcases hp with rfl | rfl <;> rcases hσ with h | h
   exacts [h hk, h hc trivial, h hk, h hc trivial]
+
+theorem not_isSubquestionOf_allergy_seafood : ¬ IsSubquestionOf context allergy seafood :=
+  fun h ↦ not_partiallyAnsweredBy_seafood_of_not_allergic <|
+    h _ (completelyAnsweredBy_ofSet_iff.2 (.inr fun _ h ↦ h))
 
 /-- The strategy that pursues the question about seafood through the reasons, and the reasons
 through the allergy, is not well formed, although each question in it is a contextual subquestion
@@ -259,5 +268,39 @@ theorem not_answersCompletely_univ_clamsStrategy :
   rcases completelyAnsweredBy_ofSet_iff.1 h with h | h
   · exact @h ⟨True, True, False, True⟩ ⟨trivial, trivial, trivial⟩
   · exact @h ⟨True, True, True, True⟩ ⟨trivial, trivial, trivial⟩ trivial
+
+/-! ### Relevance -/
+
+/-- A move of a discourse is an assertion or a question. -/
+inductive Move (W : Type*) where
+  /-- The assertion of a proposition. -/
+  | assertion (p : Set W)
+  /-- The asking of a question. -/
+  | question (r : Proposition (Set W))
+
+/-- (15): a move is relevant to the question `q` in the context `C` when it is an assertion that
+partially answers `q`, or a question that is part of a strategy to answer `q`. -/
+def Move.IsRelevant {W : Type*} (C : Set W) (q : Proposition (Set W)) : Move W → Prop
+  | .assertion p => q.PartiallyAnsweredBy (C ∩ p)
+  | .question r => ∃ t : Strategy W, t.value = q ∧ t.WellFormed C ∧
+      ∃ s, RoseTree.IsSubtree s t ∧ s.value = r
+
+/-- A question is relevant to another if and only if it is a contextual subquestion of it. -/
+theorem isRelevant_question_iff {W : Type*} {C : Set W} {q r : Proposition (Set W)}
+    (hq : (alt q).Nonempty) : (Move.question r).IsRelevant C q ↔ IsSubquestionOf C r q :=
+  Strategy.exists_wellFormed_iff_isSubquestionOf hq
+
+theorem isRelevant_reasons : (Move.question reasons).IsRelevant context seafood :=
+  (isRelevant_question_iff (by simp [alt_seafood])).2 isSubquestionOf_reasons_seafood
+
+/-- The question whether John is allergic to clams is not relevant to the question about seafood,
+and of its two answers only the affirmative one is. -/
+theorem isRelevant_allergy :
+    ¬ (Move.question allergy).IsRelevant context seafood ∧
+      (Move.assertion {w | w.allergic}).IsRelevant context seafood ∧
+      ¬ (Move.assertion {w | ¬ w.allergic}).IsRelevant context seafood :=
+  ⟨fun h ↦ not_isSubquestionOf_allergy_seafood
+      ((isRelevant_question_iff (by simp [alt_seafood])).1 h),
+    partiallyAnsweredBy_seafood_of_allergic, not_partiallyAnsweredBy_seafood_of_not_allergic⟩
 
 end Roberts2012

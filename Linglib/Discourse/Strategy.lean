@@ -37,6 +37,8 @@ answering it completely takes a decision on each.
 
 * `Question.Strategy.wellFormed_iff_forall_pairwise`: a strategy is well formed if and only if the
   stack of questions at each of its nodes is.
+* `Question.Strategy.exists_wellFormed_iff_isSubquestionOf`: a question is part of a well-formed
+  strategy to answer another if and only if it is a contextual subquestion of it.
 * `Question.Strategy.AnswersCompletely.mem_completeAnswers`: a context that completely answers every
   leaf completely answers the root.
 
@@ -93,6 +95,18 @@ theorem WellFormed.isSubquestionOf_root {C : Set W} {t : Strategy W} (h : WellFo
   obtain rfl | ⟨c, hc, hr⟩ := RoseTree.isSubtree_node_iff.1 hr
   · exact .refl _ hne
   · exact h _ (.refl _) c hc r hr
+
+/-- A question is part of a well-formed strategy to answer `q` if and only if it is a contextual
+subquestion of `q`. -/
+theorem exists_wellFormed_iff_isSubquestionOf {C : Set W} {q r : Proposition (Set W)}
+    (hq : (Proposition.alt q).Nonempty) :
+    (∃ t : Strategy W, t.value = q ∧ WellFormed C t ∧
+      ∃ s, RoseTree.IsSubtree s t ∧ s.value = r) ↔ Proposition.IsSubquestionOf C r q := by
+  constructor
+  · rintro ⟨t, rfl, ht, s, hs, rfl⟩
+    exact ht.isSubquestionOf_root hq hs
+  · refine fun h ↦ ⟨.node q [.leaf r], rfl, ?_, .leaf r, .of_mem_children (.head _), rfl⟩
+    simpa [RoseTree.leaf, RoseTree.isSubtree_node_iff] using h
 
 /-- A strategy is well formed if and only if, on the path from its root to each node, every question
 is a contextual subquestion of all those before it. The questions on such a path, the root's first,
