@@ -8,18 +8,18 @@ public import Linglib.Semantics.Quantifier.Predicative
 
 The run times of a predicate of events are closed under subintervals when every subinterval of the
 run time of one of its events is the run time of one of its events. States are so: if Alice was
-drunk from one to three, she was drunk from one to two, and at each moment between. A predicate
-of events that all end when a given durative event ends is not, as no proper part of the building
-of a house is the building of a house.
+drunk from one to three, she was drunk from one to two, and at each moment between. A predicate of
+events that all end when a given durative event ends is not, as no proper part of the building of a
+house is the building of a house.
 
 The entailment from the imperfective to the perfective at the same reference time, *Mary was
-running* entailing *Mary ran*, asks less: that the run times have the subinterval property at
-the moments, each moment of the run time of an event being the run time of one.
+running* entailing *Mary ran*, asks less. It requires only that the run times have the subinterval
+property at the moments, each moment of the run time of an event being the run time of one.
 
-Atomic Distributivity is closure under subintervals stated of a quantifier over events and of a
+*Atomic Distributivity* is closure under subintervals stated of a quantifier over events and of a
 trace on any ordered domain, a degree scale as well as the timeline: the traces the quantifier
-applies at form a lower set. The run times of a predicate are closed under subintervals exactly
-when its existential quantifier is atomically distributive along the run time.
+applies at form a lower set. The run times of a predicate are closed under subintervals exactly when
+its existential quantifier is atomically distributive along the run time.
 
 ## Main definitions
 
@@ -31,18 +31,18 @@ when its existential quantifier is atomically distributive along the run time.
   when the non-strict imperfective holds only at them.
 * `Aspect.unbounded_le_perfective_iff`: the non-strict imperfective entails the perfective exactly
   when the run times have the subinterval property at the moments.
-* `Aspect.exists_unbounded_le_perfective_not_antitone_runTimes`: run times can have the
-  subinterval property at the moments without being closed under subintervals.
-* `Aspect.antitone_runTimes_iff_atomDist`: closure of the run times under subintervals is the
-  Atomic Distributivity of the existential quantifier.
+* `Aspect.exists_unbounded_le_perfective_not_antitone_runTimes`: run times can have the subinterval
+  property at the moments without being closed under subintervals.
+* `Aspect.antitone_runTimes_iff_atomDist`: closure of the run times under subintervals is the Atomic
+  Distributivity of the existential quantifier.
 
 ## Implementation notes
 
 * The subinterval property is that of the interval property of run times, at a granularity. No
   separate property of event predicates is defined.
-* The viewpoint operators quantify over events of one world, so the entailment is the
-  extensional one. The imperfective paradox proper, on which *John was building a house* is true
-  though no house is ever built, is the business of the modal progressive.
+* The viewpoint operators quantify over events of one world, so the entailment is the extensional
+  one. The imperfective paradox proper, on which *John was building a house* is true though no house
+  is ever built, is the business of the modal progressive.
 * A quantifier that applies at no trace is atomically distributive.
 
 ## References

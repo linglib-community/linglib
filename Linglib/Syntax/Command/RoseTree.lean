@@ -7,26 +7,36 @@ module
 
 public import Linglib.Syntax.Command.Basic
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.PositionsWhere
+public import Linglib.Core.Data.RoseTree.ReplaceAt
 
 /-!
 # Command relations on the positions of a rose tree
 
-The positions of a rose tree are a dominance order, so a set of them generates a command relation
-(`Linglib/Syntax/Command/Basic.lean`). The branching positions, those with at least two children,
-are `RoseTree.branching`. Between positions neither of which dominates the other they generate
-c-command, `RoseTree.CCommands`, which is
-[sisterhood plus dominance](##RoseTree.cCommands_iff_parent_lt). Both are read off the tree, so
-they are decidable, and they are unchanged by relabelling and by replacing a subtree the
-commander does not dominate. C-command between two positions of a subtree is c-command in the
-tree, `RoseTree.cCommands_mul_iff`, so the positions of the subtree embed in those of the tree by
-`RoseTree.cCommandsEmbedding`.
+The positions of a rose tree are a dominance order, so a set of them generates a command relation.
+The *branching* positions, those with at least two children, generate *c-command* between positions
+neither of which dominates the other. One position c-commands another if and only if it is a sister
+of a position that dominates the other.
+
+C-command is read off the tree, so it is decidable, and it is unchanged by relabelling. C-command
+between two positions of a subtree is c-command in the tree.
+
+## Main definitions
+
+* `RoseTree.branching`: the branching positions.
+* `RoseTree.CCommands`: c-command.
+* `RoseTree.cCommandsEmbedding`: the positions of a subtree embed in those of the tree.
+
+## Main results
+
+* `RoseTree.cCommands_iff_parent_lt`: c-command is sisterhood plus dominance.
 
 ## Implementation notes
 
-The relations are stated on all of `GornAddress`, with the generators inside the tree, so that
-they are decided by a walk up the commander's prefixes. On the subtype of positions the branching
-positions are [the branching nodes of the order](##RoseTree.isBranching_iff_mem_branching), and
-the two command relations [agree](##RoseTree.mem_commandRelation_isBranching_iff).
+The relations are stated on all of `GornAddress`, with the generators inside the tree, so that they
+are decided by a walk up the commander's prefixes. On the subtype of positions the branching
+positions are [the branching nodes of the order](##RoseTree.isBranching_iff_mem_branching), and the
+two command relations [agree](##RoseTree.mem_commandRelation_isBranching_iff).
 
 ## References
 
@@ -78,12 +88,13 @@ open scoped SetRel
 
 variable {β : Type*}
 
-/-- The branching positions of `t`, those whose subtree has at least two children: the geometric
-reading of [reinhart-1976]'s "first branching node", and the generators of c-command. -/
-def branching (t : RoseTree β) : Set GornAddress := positionsWhere (fun s ↦ 2 ≤ s.arity) t
+/-- The *branching* positions of `t` are those whose subtree has at least two children. They are the
+branching nodes of [reinhart-1976]'s "first branching node", and they generate c-command. -/
+def branching (t : RoseTree β) : Set GornAddress :=
+  positionsWhere (fun s ↦ 2 ≤ s.children.length) t
 
 theorem mem_branching {t : RoseTree β} {p : GornAddress} :
-    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.arity := Iff.rfl
+    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.children.length := Iff.rfl
 
 instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
   inferInstanceAs (DecidablePred (· ∈ positionsWhere _ t))
@@ -92,7 +103,7 @@ instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
 positions with at least two children. -/
 theorem isBranching_iff_mem_branching {t : RoseTree β} (p : t.Positions) :
     IsBranching p ↔ p.val ∈ t.branching := by
-  have hv : ∀ i < p.subtree.arity, p.val * .of i ∈ t.validPaths := fun i hi ↦
+  have hv : ∀ i < p.subtree.children.length, p.val * .of i ∈ t.validPaths := fun i hi ↦
     mul_of_mem_validPaths.2 ⟨_, p.getElem?_eq, hi⟩
   rw [mem_branching, p.getElem?_eq]
   simp only [Option.mem_def, Option.some.injEq, exists_eq_left']
@@ -116,9 +127,9 @@ theorem mem_commandRelation_isBranching_iff {t : RoseTree β} (a b : t.Positions
   exact mem_commandRelation_preimage_iff (OrderEmbedding.subtype (· ∈ t.validPaths))
     (fun a y hya ↦ .inl ⟨⟨y, isLowerSet_validPaths t hya.le a.2⟩, rfl⟩) _
 
-/-- `a` c-commands `b` in `t` when neither dominates the other and every branching node properly
-dominating `a` dominates `b`: [reinhart-1976]'s c-command, command under the branching positions.
-The positions `a` c-commands are its c-command domain. -/
+/-- `a` *c-commands* `b` in `t` if neither dominates the other and every branching node properly
+dominating `a` dominates `b` ([reinhart-1976]). The positions that `a` c-commands are its c-command
+domain. -/
 abbrev CCommands (t : RoseTree β) (a b : GornAddress) : Prop :=
   Commands t.branching a b
 
@@ -155,8 +166,15 @@ section Replace
 variable {t new : RoseTree β} {a b c : GornAddress}
 
 theorem mem_branching_replaceAt {x : GornAddress} (h : ¬ c ≤ x) :
-    x ∈ (t.replaceAt c new).branching ↔ x ∈ t.branching :=
-  mem_positionsWhere_replaceAt (fun _ _ _ _ ↦ by simp [arity]) h new
+    x ∈ (t.replaceAt c new).branching ↔ x ∈ t.branching := by
+  rw [mem_branching, mem_branching]
+  by_cases hxc : x ≤ c
+  · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hxc
+    obtain rfl | ⟨i, q, rfl⟩ := r.eq_one_or_exists_of_mul
+    · exact absurd (by simp) h
+    rw [getElem?_replaceAt_mul_left]
+    simp
+  · rw [getElem?_replaceAt_of_incomp h hxc]
 
 theorem mem_commandRelation_branching_replaceAt (h : ¬ c < a) :
     a ~[C[(t.replaceAt c new).branching]] b ↔ a ~[C[t.branching]] b :=
@@ -227,7 +245,7 @@ end Subtree
 
 /-- In a binary node a daughter c-commands exactly the positions below its sister. -/
 theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ}
-    (hm : t[m]? = some s) (hs : s.arity = 2) (hi : i < 2) (hq : q ∈ t.validPaths) :
+    (hm : t[m]? = some s) (hs : s.children.length = 2) (hi : i < 2) (hq : q ∈ t.validPaths) :
     t.CCommands (m * .of i) q ↔ m * .of (1 - i) ≤ q := by
   have hb : (m * .of i).parent ∈ t.branching := by
     rw [GornAddress.parent_mul_of]
@@ -241,7 +259,6 @@ theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ
     obtain ⟨s', hs', hj⟩ := mul_of_mem_validPaths.1 (validPaths_prefix_closed hq heq)
     obtain rfl : s = s' := Option.some.inj (hm.symm.trans hs')
     have hji : j ≠ i := fun h ↦ hnl (h ▸ heq)
-    rw [arity] at hs
     rwa [show 1 - i = j by omega]
   · intro h
     refine ⟨(GornAddress.lt_mul_of m _).trans_le h, fun h' ↦ ?_⟩

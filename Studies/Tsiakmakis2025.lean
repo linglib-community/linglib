@@ -15,15 +15,20 @@ public import Linglib.Data.Languages
 
 Greek has two sentential negators in complementary distribution: *dhen*, standard negation, and
 *min*, a modal negation true when the negated proposition fails throughout the best worlds of an
-ordering source. Both have uses in which they seem to negate nothing, and Tsiakmakis argues that
-the two differ in kind. Expletive *dhen* is *dhen*, its negation masked at the level of the
-utterance. Expletive *min* keeps the modal component and drops the negation, so that [*dhen* under
-it gives back negative *min*](##Tsiakmakis2025.Negator.expletive_neg2_compl), it [conveys a bias
-for the proposition](##Tsiakmakis2025.Negator.bias_of_expletive_neg2), and, being a
-necessity and no negation, it licenses no emphatic
-n-word. The hosts of expletive negation
-across languages divide accordingly into apparent hosts and hosts proper, and [each Greek host
-spells out the negator of its class](##Tsiakmakis2025.greek_negators).
+ordering source. Both have uses in which they seem to negate nothing, and Tsiakmakis argues that the
+two differ in kind. Expletive *dhen* is *dhen*, its negation masked at the level of the utterance.
+Expletive *min* keeps the modal component and drops the negation, so that *dhen* under it gives back
+negative *min*, it conveys a bias for the proposition, and, being a necessity and no negation, it
+licenses no emphatic n-word. The hosts of expletive negation across languages divide accordingly
+into apparent hosts and hosts proper, and each Greek host spells out the negator of its class.
+
+## Main results
+
+* `Tsiakmakis2025.Negator.expletive_neg2_compl`: *dhen* under expletive *min* gives back negative
+  *min*.
+* `Tsiakmakis2025.Negator.bias_of_expletive_neg2`: expletive *min* conveys a bias for the
+  proposition.
+* `Tsiakmakis2025.greek_negators`: each Greek host spells out the negator of its class.
 
 ## Implementation notes
 
@@ -32,19 +37,18 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
   ordering source, are [the worlds accessible under it as a
   background](##Tsiakmakis2025.Negator.expletive_neg2_accessible_iff), serial when the ordering
   source is consistent; Kratzer's best worlds are the relation
-  `ConversationalBackground.bestAccessible`. The
-  flavour of the modality varies by host and language, epistemic for Greek *min* and deontic for
-  French fear-predicate *ne*, and is not fixed.
-* The paper says that canonical negative markers license negative concord items and that
-  expletive *min* does not. The licensing condition is the library's: an emphatic n-word needs an
+  `ConversationalBackground.bestAccessible`. The flavour of the modality varies by host and
+  language, epistemic for Greek *min* and deontic for French fear-predicate *ne*, and is not fixed.
+* The paper says that canonical negative markers license negative concord items and that expletive
+  *min* does not. The licensing condition is the library's: an emphatic n-word needs an
   anti-additive function over it, the strength that negation and *xoris* 'without' share. It is
   stated on the denotations of the two negators.
 * The ignorance of a *min*-free question, whose speaker holds both answers equally probable, is
   rendered as the possibility of both.
 * The left-periphery diagnostic and the arguments that negative exclamatives are rhetorical
-  questions, that preposed and non-preposed negation questions collapse, and that conditionals
-  and free relatives are tentative hosts are syntactic or descriptive, and are recorded by the
-  rows of `Data.Examples.Tsiakmakis2025`.
+  questions, that preposed and non-preposed negation questions collapse, and that conditionals and
+  free relatives are tentative hosts are syntactic or descriptive, and are recorded by the rows of
+  `Data.Examples.Tsiakmakis2025`.
 
 ## References
 
@@ -230,7 +234,7 @@ def _root_.Tsiakmakis2025.Examples.Lexeme.entry :
   | .dhen => Greek.StandardModern.Negation.dhen
   | .min => Greek.StandardModern.Negation.min
 
-/-- The negators of the Greek language file a Greek row prints, in order: the occurrences of
+/-- The negators of the Greek language file a Greek row prints, in order, are the occurrences of
 their forms among the words of the row. -/
 def entries (e : Datum) : List Greek.StandardModern.Negation.Negator :=
   if e.language = .modernGreek then

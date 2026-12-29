@@ -62,7 +62,8 @@ theorem mem_whDomain_of_isAtom (n : Option Number) {a : E} (ha : IsAtom a) : a �
   · rw [whDomain_of_ne_singular h]
     exact ha.ne_bot
 
-/-- The domain of a strong plural *wh* phrase: the individuals neither null nor atomic. -/
+/-- The domain of a strong plural *wh* phrase consists of the individuals neither null nor
+atomic. -/
 def whStrongPlural : Set E := {x | x ≠ ⊥ ∧ ¬ IsAtom x}
 
 theorem mem_whStrongPlural {x : E} : x ∈ whStrongPlural ↔ x ≠ ⊥ ∧ ¬ IsAtom x :=

@@ -20,78 +20,69 @@ public import Linglib.Data.Languages
 /-!
 # Stump (2006): Heteroclisis and paradigm linkage
 
-A lexeme is heteroclite when the cells of its paradigm are built on stems of two or more
-inflection classes. A rule of paradigm linkage gives a content cell `⟨L, σ⟩` of a lexeme a form
-correspondent `⟨s, τ⟩` built on one of the lexeme's stems: the universal default assigns the
-root, and a language-specific rule assigns to the cells of its domain a coradical, a stem that
-differs from the root in form or in inflection class. Rules compete by Pāṇini's principle, the
-rule with the narrower domain prevailing.
+A lexeme is *heteroclite* if the cells of its paradigm are built on stems of two or more inflection
+classes. A *rule of paradigm linkage* gives a content cell of a lexeme a form correspondent built on
+one of the lexeme's stems. The universal default assigns the root, and a language-specific rule
+assigns to the cells of its domain a *coradical*, a stem that differs from the root in form or in
+inflection class. Rules compete by Pāṇini's principle, the rule with the narrower domain prevailing.
 
-For Czech, we define three rules as domain rules over the cells of the declension language file. One
-gives the nouns of the PRAMEN class their hard-masculine coradical in the plural, one gives the
-animate nouns of that class the same coradical in the dative and locative singular, and one
-gives a noun its soft-masculine coradical in the locative plural, where `inferSoftMasc` infers
-that coradical from a hard-masculine stem ending in a velar. `stemFor` is the stem the rules
-select and `czLinkage` the linkage they define. With the language file's endings they realize every
-form of the nine nouns of the forms data (`realize_matches_tables`), and exactly PRAMEN,
-PŘEDSEDA, SLUHA and FILOLOG are heteroclite (`heteroclite_iff`).
+For Czech, three rules suffice. One gives the nouns of the PRAMEN class their hard-masculine
+coradical in the plural, one gives the animate nouns of that class the same coradical in the dative
+and locative singular, and one gives a noun its soft-masculine coradical in the locative plural. For
+Sanskrit, a property set is strong or weak, and two rules give a weak cell the Weakest coradical
+where the ending that follows begins with a vowel and the Middle coradical otherwise.
 
-For Sanskrit, a property set is strong or weak (`strength`), and two rules give a weak cell the
-Weakest coradical where the ending that follows begins with a vowel and the Middle coradical
-otherwise. One list of rules gives the grades of PRATYAÑC's stems, which share a declension
-(`rules_match_table9`), and the stems of AHAN, which do not (`rules_match_table10`).
+The *degree of correlation* of a category with the inflection classes of a paradigm is the
+proportion of cells that inflect in the class most frequent for their value of the category. A
+category is an *absolute correlate* if its value determines the class. A heteroclite paradigm is
+*cloven* if it has an absolute correlate and *fractured* if it has none. A set of categories are
+*intersective correlates* if cells that agree in all of them inflect in one class.
 
-For a paradigm with cells `C`, a value `props σ c` of each inflectional category `c` at each
-cell `σ`, and a map `cls` giving each cell's inflection class, the degree of correlation of a
-category with values $v_1, \dots, v_m$ is $\sum_i n_i / |C|$, where $n_i$ is the largest number
-of cells with value $v_i$ that inflect in one class (`degree`). A category is an absolute
-correlate when `cls` factors through it, equivalently when its degree is 1
-(`isAbsoluteCorrelate_iff_degree`), and a heteroclite paradigm is cloven when it has an absolute
-correlate and fractured when it has none. A set `S` of categories are intersective correlates
-when cells that agree in every category of `S` inflect in one class, which for `props = id` is
-`DependsOn cls S` (`isIntersectiveCorrelate_id_iff`). A category is privileged when it is the
-absolute correlate of a cloven paradigm, and a system of rules satisfies the privileged
-category restriction when each of its rules that is sensitive to some category is sensitive to
-a privileged one. The Czech and the Sanskrit rules satisfy it (`pcr`, `pcr_skt`). A language
-with one rule for the plural and another for the third person of the past does not
-(`not_satisfiesPCR_hRules`), and in it no minimal set of intersective correlates of the
-fractured paradigm contains the privileged category
-(`not_fracturedHavePrivilegedCorrelate_hClass`).
+A category is *privileged* if it is the absolute correlate of a cloven paradigm. A system of rules
+satisfies the *privileged category restriction* if each of its rules that is sensitive to some
+category is sensitive to a privileged one. The Czech and the Sanskrit rules satisfy it. A language
+with one rule for the plural and another for the third person of the past does not.
+
+## Main results
+
+* `Stump2006.realize_matches_tables`: the linkage realizes the forms of the Czech nouns.
+* `Stump2006.heteroclite_iff`: which of the Czech nouns are heteroclite.
+* `Stump2006.isAbsoluteCorrelate_iff_degree`: a category is an absolute correlate if and only if its
+  degree is 1.
+* `Stump2006.pcr`, `Stump2006.pcr_skt`: the Czech and the Sanskrit rules satisfy the privileged
+  category restriction.
+* `Stump2006.not_satisfiesPCR_hRules`: a hypothetical language that does not.
 
 ## Implementation notes
 
-The inflectional categories of a paradigm are an index type with a family of value types, not
-the pair of case and number, so that the three-category language is stated on the definitions
-used for Czech and Sanskrit. A rule is taken to be sensitive to a category when two cells that
-differ in that category alone differ in whether it applies. The claim that fractured paradigms
-have a privileged category among their minimal intersective correlates is stated for the set of
-all privileged categories, and holds of any paradigm with two categories
+The inflectional categories of a paradigm are an index type with a family of value types, not the
+pair of case and number, so that the three-category language is stated on the definitions used for
+Czech and Sanskrit. A rule is taken to be sensitive to a category when two cells that differ in that
+category alone differ in whether it applies. The claim that fractured paradigms have a privileged
+category among their minimal intersective correlates is stated for the set of all privileged
+categories, and holds of any paradigm with two categories
 (`fracturedHavePrivilegedCorrelate_of_card_eq_two`).
 
-A Czech noun's segments are the stem of its entry in the Czech noun language file, the citation
-form less
-the nominative singular ending of its class, so PŘEDSEDA's root and coradical share the segments
-*předsed*. A stem's endings are the language file's endings of its noun in the class that the stem's
-declension is for the noun's animacy, with the velar vocative singular -u and locative plural -ích
-and the noun's lexical nominative plural, MUŽ's -i or -ové and FILOLOG's -ové, and the stem is
-inflected as the language file inflects it, palatalized before the masculine locative plural -ích
-and the
-animate nominative plural -i. Where the paper and the grammars differ the paper's forms stand and
-the difference is stated: the nominative and vocative plurals in -ové of PŘEDSEDA and SLUHA,
-realized on the hard-masculine coradical, whose class gives -i, are their lexical nominative
+A Czech noun's segments are the stem of its entry in the Czech noun language file, the citation form
+less the nominative singular ending of its class, so PŘEDSEDA's root and coradical share the
+segments *předsed*. A stem's endings are the language file's endings of its noun in the class that
+the stem's declension is for the noun's animacy, with the velar vocative singular -u and locative
+plural -ích and the noun's lexical nominative plural, MUŽ's -i or -ové and FILOLOG's -ové, and the
+stem is inflected as the language file inflects it, palatalized before the masculine locative plural
+-ích and the animate nominative plural -i. Where the paper and the grammars differ the paper's forms
+stand and the difference is stated: the nominative and vocative plurals in -ové of PŘEDSEDA and
+SLUHA, realized on the hard-masculine coradical, whose class gives -i, are their lexical nominative
 plural in the language file, and FILOSOF's, which neither grammar gives, is an override; Stump's
-hard-feminine roots for the
-masculine a-stems rebuild Short's separate *hrdina* declension; and his soft-masculine coradical of
-velar stems gives the locative plurals in -ích that *Mluvnice češtiny*'s rule gives the
-hard-masculine stem.
+hard-feminine roots for the masculine a-stems rebuild Short's separate *hrdina* declension; and his
+soft-masculine coradical of velar stems gives the locative plurals in -ích that *Mluvnice češtiny*'s
+rule gives the hard-masculine stem.
 
 Sanskrit endings are read off exemplars, chosen by declension among PRATYAÑC, NĀMAN and MANAS. Rules
 compete by domain inclusion, the rendering of Pāṇini's principle, and selection falls back on the
 root. Gender is taken as lexical: PRATYAÑC's masculine and neuter are two lexemes, the clause of
-`f₁` that drops gender from oblique property sets is vacuous, and the feminine, built on the
-ī-stem *pratīcī*, is left out, as are the default rule of stem indexing and the optional Strong
-alternants of the an-stems. Sanskrit sandhi (*aho-bhis*, *pratyag-*) is unstated, so no forms
-are built.
+`f₁` that drops gender from oblique property sets is vacuous, and the feminine, built on the ī-stem
+*pratīcī*, is left out, as are the default rule of stem indexing and the optional Strong alternants
+of the an-stems. Sanskrit sandhi (*aho-bhis*, *pratyag-*) is unstated, so no forms are built.
 
 ## References
 

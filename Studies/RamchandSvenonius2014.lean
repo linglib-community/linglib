@@ -12,49 +12,46 @@ public import Mathlib.Data.Part
 /-!
 # Ramchand and Svenonius (2014): Deriving the functional hierarchy
 
-A clause is built from descriptions of three sorts. An event description is a predicate of events
-at a world. A situation has a world and a time, and a situation description is a predicate of
-situations. A proposition is a predicate of contexts of utterance. A head of the clausal spine
-takes a description of one sort to a description of the same sort or of the next: the heads of
-the V-domain take event descriptions to event descriptions, Asp* closes the event existentially
-and yields a situation description, the heads of the T-domain take situation descriptions to
-situation descriptions, and Fin* closes the situation and anchors it to the context. A spine has a
-denotation over an event description when each head takes the sort of the description below it.
+A clause is built from descriptions of three sorts. An event description is a predicate of events at
+a world. A situation has a world and a time, and a situation description is a predicate of
+situations. A proposition is a predicate of contexts of utterance. A head of the clausal spine takes
+a description of one sort to a description of the same sort or of the next. The heads of the
+V-domain take event descriptions to event descriptions, Asp* closes the event existentially and
+yields a situation description, the heads of the T-domain take situation descriptions to situation
+descriptions, and Fin* closes the situation and anchors it to the context. A spine has a denotation
+over an event description when each head takes the sort of the description below it.
 
-No head lowers the sort, so no spine with a denotation has a head that takes a lower sort above
-one that yields a higher sort. The perfect auxiliary, a situation head, is above the progressive,
-an event head; an epistemic modal, a head of the propositional zone, is above a root modal and
-above the perfect; and an adverb is above every adverb of a lower sort. Heads of one sort are not
-ordered by sort: a root modal and the perfect compose in either order, and so do *once* and
-*probably*. *Once probably* entails *probably once* exactly when the worlds that are likely at
-the reference time were likely at the earlier time, so the two orders differ where what is
-likely has changed.
+No head lowers the sort, so no spine with a denotation has a head that takes a lower sort above one
+that yields a higher sort. The perfect auxiliary, a situation head, is above the progressive, an
+event head; an epistemic modal, a head of the propositional zone, is above a root modal and above
+the perfect; and an adverb is above every adverb of a lower sort. Heads of one sort are not ordered
+by sort. A root modal and the perfect compose in either order, and so do *once* and *probably*.
 
-A verbal word spells out a stretch of the spine: the heads of its stem, then those of its
+A verbal word spells out a stretch of the spine, the heads of its stem and then those of its
 inflection. The dummy *be* has no head of its own, the participle in *-en* is an Asp* over an event
 description and a head of the T-domain over a situation description, and an infinitive or finite
 form of an event stem includes a null Asp*. A finite form includes Fin*, so no finite form is below
-the perfect auxiliary; English modals, which have only finite forms, are therefore above the
+the perfect auxiliary. English modals, which have only finite forms, are therefore above the
 perfect, while a Norwegian root modal has a participle and composes below it.
 
 *Twice* and *intentionally* compose in either order under the passive auxiliary, and only as
-modifiers of events, so the two positions of *twice* that Cinque separates by a volitional head
-are both in the event zone and need no heads of their own.
+modifiers of events, so the two positions of *twice* that Cinque separates by a volitional head are
+both in the event zone and need no heads of their own.
 
 ## Implementation notes
 
-* An event description is a predicate of events at worlds, a situation is an index of a world and
-  an interval, and the utterance situation is a context. A head is possibility or necessity along
-  a relation from the carrier of the sort it yields to the carrier of the sort it takes; the
-  adverbs whose content is left open are operators on descriptions. The relations that the
-  denotations leave open, the in-progress state of the progressive, the transitions of the
-  participle, the consequence relation of the perfect auxiliary, the accessibility relations and
-  the content of the adverbs, are the fields of a model. The null
-  imperfect Asp* is fully specified: the reference time lies within the run time of the event.
-* The description of the verb phrase is the argument of a spine, not a head: the process and
-  result heads are not functions of a description. The passive participle denotes the identity,
-  without its presupposition of an external argument, and the holders that the progressive and the
-  perfect auxiliary introduce are left out.
+* An event description is a predicate of events at worlds, a situation is an index of a world and an
+  interval, and the utterance situation is a context. A head is possibility or necessity along a
+  relation from the carrier of the sort it yields to the carrier of the sort it takes; the adverbs
+  whose content is left open are operators on descriptions. The relations that the denotations leave
+  open, the in-progress state of the progressive, the transitions of the participle, the consequence
+  relation of the perfect auxiliary, the accessibility relations and the content of the adverbs, are
+  the fields of a model. The null imperfect Asp* is fully specified: the reference time lies within
+  the run time of the event.
+* The description of the verb phrase is the argument of a spine, not a head: the process and result
+  heads are not functions of a description. The passive participle denotes the identity, without its
+  presupposition of an external argument, and the holders that the progressive and the perfect
+  auxiliary introduce are left out.
 * Selection beyond sort is not modelled: the progressive's dynamic complement, the passive's
   argument structure and the order of the heads of the event zone. The doubled progressive and the
   doubled perfect, which sorts do not exclude, are not rows.

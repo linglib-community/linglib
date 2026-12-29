@@ -13,20 +13,18 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
 
 /-!
-# Combinations of English auxiliary verbs
+# Huddleston and Pullum (2002): Combinations of English auxiliary verbs
 
 An English verb group has up to four auxiliaries before its lexical verb, in the order modal,
-perfect *have*, progressive *be*, passive *be*, and each auxiliary determines the inflectional
-form of the verb after it. The first verb of the group is in a primary form. A string of verb
-forms is such a group when its auxiliaries realize some of the four in that order, the first in
-a primary form and each later one in the form its predecessor determines, and the lexical verb
-is in the form the last auxiliary determines.
+perfect *have*, progressive *be*, passive *be*, and each auxiliary determines the inflectional form
+of the verb after it. The first verb of the group is in a primary form. A string of verb forms is
+such a group when its auxiliaries realize some of the four in that order, the first in a primary
+form and each later one in the form its predecessor determines, and the lexical verb is in the form
+the last auxiliary determines.
 
-This file reads the verb group of each example from the spans the rows mark and proves that an
-example is acceptable exactly when its verbs are such a group. The grammar counts sixteen
+ The grammar counts sixteen
 combinations, as the four auxiliaries are optional and fixed in their order, and lists them in a
-table. The forms leave all four optional because each auxiliary has the form that every earlier
-one determines, and the rows of the table are the sixteen choices, each once. The starred examples
+table. The starred examples
 fail for two reasons. In *had could win* and four others a modal is not first, which the grammar
 derives from the modals' lack of secondary forms. In *is having read* and *was been eating* each
 form is the one its predecessor determines, and only the order of the auxiliaries is violated.
@@ -36,8 +34,8 @@ form is the one its predecessor determines, and only the order of the auxiliarie
 * `HuddlestonPullum2002.Examples.Example.Realizes`: the verbs of an example realize given
   auxiliaries and a lexical verb in the form the last of them determines.
 * `HuddlestonPullum2002.Examples.Example.Parses`: the verbs of an example are a verb group.
-* `HuddlestonPullum2002.judgment_acceptable_iff_parses`: an example is acceptable exactly when
-  its verbs are a verb group.
+* `HuddlestonPullum2002.judgment_acceptable_iff_parses`: an example is acceptable exactly when its
+  verbs are a verb group.
 * `HuddlestonPullum2002.table_realizes`: the rows of the table are the choices among the four
   auxiliaries.
 * `HuddlestonPullum2002.exists_subset_realizes_iff`: with no order imposed on the auxiliaries, the
@@ -45,9 +43,9 @@ form is the one its predecessor determines, and only the order of the auxiliarie
 
 ## Implementation notes
 
-* A span names the lexeme its word is a form of. The entry is found among the forms of that
-  lexeme by the spelling of the word, so *have* after a modal is read as the plain form and
-  *have* after a subject as the plain present.
+* A span names the lexeme its word is a form of. The entry is found among the forms of that lexeme
+  by the spelling of the word, so *have* after a modal is read as the plain form and *have* after a
+  subject as the plain present.
 * The table prints no mark on the rows with two secondary forms of *be*, as *will be being taken*,
   and they are acceptable here. The grammar says that some speakers avoid them (p. 106).
 * Only examples whose verbs are modals, *have*, *be* and a lexical verb are recorded, and not all of

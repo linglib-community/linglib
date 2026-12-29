@@ -9,21 +9,20 @@ public import Linglib.Syntax.Category.Verb.Basic
 /-!
 # German tense forms
 
-This file describes the tense forms of German, following Durrell's reference grammar. German has
-six tenses. Two are simple, the present *kauft* and the past *kaufte*, and four are compound.
-The perfect *hat gekauft* and the pluperfect *hatte gekauft* put the past participle under the
-present and the past of *haben* or *sein*, and the future *wird kaufen* and the future perfect
-*wird gekauft haben* put an infinitive under the present of *werden*. German has no progressive
-forms. A verb forms its perfect with *sein* when it is an intransitive verb of motion or of
-change of state, and with *haben* otherwise; the auxiliaries *sein* and *haben* each form their
+German has six tenses (Durrell). Two are simple, the present *kauft* and the past *kaufte*, and four
+are compound. The perfect *hat gekauft* and the pluperfect *hatte gekauft* put the past participle
+under the present and the past of *haben* or *sein*, and the future *wird kaufen* and the future
+perfect *wird gekauft haben* put an infinitive under the present of *werden*. German has no
+progressive forms. A verb forms its perfect with *sein* when it is an intransitive verb of motion or
+of change of state, and with *haben* otherwise. The auxiliaries *sein* and *haben* each form their
 own perfect with themselves.
 
-The past and the perfect overlap in meaning, and the choice between them is largely one of
-medium: narration is in the past in written German and in the perfect in speech. In South
-Germany, Austria and Switzerland the past is practically never used in everyday speech. Colloquial
-speech, in the South and now more widely, forms the pluperfect with the perfect of the auxiliary,
-the double perfect *hat gesehen gehabt*, and sometimes with its pluperfect, *hatte gesehen
-gehabt*; these complex pluperfects are not accepted as standard.
+The past and the perfect overlap in meaning, and the choice between them is largely one of medium.
+Narration is in the past in written German and in the perfect in speech. In South Germany, Austria
+and Switzerland the past is practically never used in everyday speech. Colloquial speech, in the
+South and now more widely, forms the pluperfect with the perfect of the auxiliary, the double
+perfect *hat gesehen gehabt*, and sometimes with its pluperfect, *hatte gesehen gehabt*. These
+complex pluperfects are not accepted as standard.
 
 ## Main declarations
 
@@ -32,47 +31,46 @@ gehabt*; these complex pluperfects are not accepted as standard.
 * `German.haben`, `German.sein`, `German.werden`: the tense auxiliaries.
 * `German.perfectAuxiliary`: the auxiliary of the perfect of a verb on a frame, by the rule of
   §12.3.2.
-* `German.TenseVerb`: a lexical verb, a perfect auxiliary, the auxiliary of a complex pluperfect,
-  or the future auxiliary *werden*.
+* `German.TenseVerb`: a lexical verb, a perfect auxiliary, the auxiliary of a complex pluperfect, or
+  the future auxiliary *werden*.
 * `German.periphrasis`, `German.PrincipalParts.tenseForm`: the means by which German builds its
   tense forms, and the words of a tense form of a verb, finite verb first.
 * `German.tenseForms`, `German.complexPluperfects`, `German.southernTenseForms`: the forms of the
   standard language, the colloquial complex pluperfects, and the forms of southern speech;
-  `German.PrincipalParts.tenseForm_isSome_iff` shows that the first two are exactly the forms
-  that German realizes.
+  `German.PrincipalParts.tenseForm_isSome_iff` shows that the first two are exactly the forms that
+  German realizes.
 
 ## Implementation notes
 
-`PrincipalParts.tenseForm` gives the third person singular, the finite verb first and the
-nonfinite verbs in their clause-final order, the lexical verb before the auxiliaries it stands
-under. Every verb has all its nonfinite forms; which of them a tense form uses is a matter of
-government, so German lacks a progressive although its verbs have present participles. The
-auxiliary of a complex pluperfect is a role of its own, `TenseVerb.doublePerfect`, which nothing
-governs, so that the perfect doubles once and no more.
+`PrincipalParts.tenseForm` gives the third person singular, the finite verb first and the nonfinite
+verbs in their clause-final order, the lexical verb before the auxiliaries it stands under. Every
+verb has all its nonfinite forms; which of them a tense form uses is a matter of government, so
+German lacks a progressive although its verbs have present participles. The auxiliary of a complex
+pluperfect is a role of its own, `TenseVerb.doublePerfect`, which nothing governs, so that the
+perfect doubles once and no more.
 
-The perfect auxiliary follows from the meaning of the verb on a frame, as Durrell's rule has it,
-not from the verb alone: an accusative object, a path of motion, the continuation of a
-state and a change the subject undergoes are what the rule reads. So *rennen* 'run' takes *sein*
-as a verb of motion although it is not unaccusative, *tanzen* 'dance' takes *sein* only with a
-directional phrase (`German.perfect_withPath_intransitive`), and impersonal *frieren*, *es hat
-gefroren* 'there was a frost', takes *haben*, its subject an expletive that undergoes nothing. A
-change of state is read off the entry's aspect, telic or along a scale. The compounds of *gehen*
-and *werden* that take *sein* with an accusative object (*die Strecke abgegangen*) are exceptions
-the rule does not cover.
+The perfect auxiliary follows from the meaning of the verb on a frame, as Durrell's rule has it, not
+from the verb alone: an accusative object, a path of motion, the continuation of a state and a
+change the subject undergoes are what the rule reads. So *rennen* 'run' takes *sein* as a verb of
+motion although it is not unaccusative, *tanzen* 'dance' takes *sein* only with a directional phrase
+(`German.perfect_withPath_intransitive`), and impersonal *frieren*, *es hat gefroren* 'there was a
+frost', takes *haben*, its subject an expletive that undergoes nothing. A change of state is read
+off the entry's aspect, telic or along a scale. The compounds of *gehen* and *werden* that take
+*sein* with an accusative object (*die Strecke abgegangen*) are exceptions the rule does not cover.
 
-The third person singular present of *haben* and *sein* is read from their present paradigms,
-and their stems give the infinitive of the perfect auxiliary in `German.Verbs.perfect`. The
-position of a tense auxiliary is not read from an order of auxiliaries as in English: which verb
-governs which is a function of the governed verb and its form, since the auxiliary of the
-perfect is chosen by the verb.
+The third person singular present of *haben* and *sein* is read from their present paradigms, and
+their stems give the infinitive of the perfect auxiliary in `German.Verbs.perfect`. The position of
+a tense auxiliary is not read from an order of auxiliaries as in English: which verb governs which
+is a function of the governed verb and its form, since the auxiliary of the perfect is chosen by the
+verb.
 
 ## TODO
 
 The perfect of a modal verb with an infinitive has the modal in the infinitive, not the past
-participle, *Ich habe es machen müssen* (§12.2.2c). An auxiliary here determines one form
-whatever verb follows, so that this perfect is not a sequence of `German.Verbs.perfect` and
-`German.Modals.modal`, and the two orders of modal and perfect, *muss gekommen sein* and *hat
-kommen müssen*, are not sublists of one order.
+participle, *Ich habe es machen müssen* (§12.2.2c). An auxiliary here determines one form whatever
+verb follows, so that this perfect is not a sequence of `German.Verbs.perfect` and
+`German.Modals.modal`, and the two orders of modal and perfect, *muss gekommen sein* and *hat kommen
+müssen*, are not sublists of one order.
 
 ## References
 

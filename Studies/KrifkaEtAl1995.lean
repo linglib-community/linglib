@@ -4,10 +4,10 @@ public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Core.Order.Filter.AtBotOn
 
 /-!
-# Krifka et al. (1995): the semantics of the generic operator
+# Krifka et al. (1995): The semantics of the generic operator
 
-[krifka-etal-1995] compare analyses of the operator GEN of characterizing sentences. Three of
-them are stated here over a type `X` of cases, with restrictors and matrices sets of cases.
+Krifka and colleagues compare analyses of the operator GEN of characterizing sentences. GEN relates
+a restrictor and a matrix, both sets of cases.
 
 On *relevant quantification* GEN quantifies universally over the cases of the restrictor in a
 contextually given set, the selection of a fixed set. Any generic is then true under some
@@ -16,27 +16,27 @@ the typical cases of the restrictor, where typicality is any selection. Two gene
 restrictor whose matrices are disjoint on it then leave the restrictor no typical case, so that
 every generic with that restrictor is true.
 
-On the *modal* analysis GEN is evaluated with a modal base `B` and an ordering source `p`. The
-matrix `S` is necessary from a case `u` when some case of `B` at least as normal as `u` has `S`
-holding of every case at least as normal as it, and `modalGen B p R S` holds when `S` is necessary
-from every case of `R` in `B`. With the trivial restrictor this is the paper's **must**, which is
-Kratzer's necessity when the modal base is closed under more normal cases. The restrictor only
+On the *modal* analysis GEN is evaluated with a modal base and an ordering source. The matrix is
+*necessary* from a case if some case at least as normal is such that the matrix holds of every case
+at least as normal as that one, and the generic is true if its matrix is necessary from every case
+of the restrictor in the modal base. With the trivial restrictor this is the paper's **must**, which
+is Kratzer's necessity when the modal base is closed under more normal cases. The restrictor only
 selects the cases to start from, so the modal GEN weakens with its restrictor, is the GEN of no
-selection, and over incomparable most normal cases does not conjoin its matrices. When the
-ordering source ranks worlds, one world at least as normal as the rest must have every individual
-of the restrictor satisfy the matrix at once.
+selection, and over incomparable most normal cases does not conjoin its matrices. When the ordering
+source ranks worlds, one world at least as normal as the rest must have every individual of the
+restrictor satisfy the matrix at once.
 
 ## Implementation notes
 
-* The individuals that the paper binds in the restrictor and the worlds of its modal base are
-  one type of cases here, a pair of an individual and a world in the intended models, ordered by
-  the ordering source on the world with the individual held fixed.
+* The individuals that the paper binds in the restrictor and the worlds of its modal base are one
+  type of cases here, a pair of an individual and a world in the intended models, ordered by the
+  ordering source on the world with the individual held fixed.
 * `modalGen` follows the printed clause, in which only the first quantifier is restricted by the
   restrictor, the second by the modal base, and the third by neither. The conditional whose
   antecedent restricts the modal base throughout is `Conditional.variablyStrictImp`. The rule of
-  [heim-1982] that the paper compares its clause with quantifies over the accessible cases of
-  the restrictor at least as normal as every other, which on a total preorder are the normal
-  cases of `(Selection.minimals p).comp (Selection.restrict B)`.
+  [heim-1982] that the paper compares its clause with quantifies over the accessible cases of the
+  restrictor at least as normal as every other, which on a total preorder are the normal cases of
+  `(Selection.minimals p).comp (Selection.restrict B)`.
 
 ## TODO
 

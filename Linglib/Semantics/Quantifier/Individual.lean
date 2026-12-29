@@ -7,12 +7,10 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Individuals
 
-The individual of an entity `a` is the quantifier of the sets that `a` belongs to,
-`individual a B ↔ a ∈ B`, Montague's lift of the entity. This file shows that the individuals
-generate the quantifiers under the complete Boolean operations, and characterizes them among the
-quantifiers. On entities ordered by parthood it compares the individual of an entity with the
-universal and the existential quantifier over its parts. It also defines Partee's `lower`, the
-partial inverse of the lift.
+The *individual* of an entity `a` is the quantifier of the sets that `a` belongs to,
+`individual a B ↔ a ∈ B`, Montague's lift of the entity. The name *John*, for example, denotes the
+set of the properties John has. The individuals generate the quantifiers under the complete Boolean
+operations. Partee's `lower` is the partial inverse of the lift.
 
 ## Main results
 

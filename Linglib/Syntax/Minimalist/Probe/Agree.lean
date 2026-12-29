@@ -16,25 +16,16 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # The Agree operation
 
-In Deal's interaction and satisfaction theory, Agree inspects the goals in the probe's domain one
-at a time. A goal that interacts with the probe has its interacting features copied to the probe
-and is flagged as interacting; a goal that satisfies the probe is flagged as its satisfier and ends
-the search; and a goal bearing a feature marked for dynamic interaction changes the interaction
-condition for the goals after it. `Probe.Dynamic.agree` is this operation for a probe that depends
-on a state, `Probe.agree` its case for a fixed probe, and `Probe.Spec.agree` its case for feature
-specifications, Deal's algorithm (30).
+In Deal's interaction and satisfaction theory, a *probe* inspects the goals in its domain one at a
+time. A goal that *interacts* with the probe has its interacting features copied to the probe. A
+goal that *satisfies* the probe ends the search. A goal that bears a feature marked for *dynamic
+interaction* changes the interaction condition for the goals after it.
 
-For a fixed probe, a search that meets no interacting goal leaves the state unchanged, so Agree
-fails without penalty as Preminger argues; the single goal of `Probe.goal` is the case in which
-every interacting goal satisfies the probe; and Multiple Agree is the case of an insatiable probe.
-
-This is the one Agree of the library. A theory of Agree supplies a probe, which fixes what the
-search finds, and a copying operation, which fixes what Agree does to the state: valuation of
-feature bundles (`Minimalist.FeatureBundle.valueAt`) or the features a probe accumulates
-(`Probe.Spec.agree`). When the state is the list of goals itself, Agree replaces each entry it
-interacts with (`Probe.agreeList`). When copying joins the state with what each goal contributes,
-the order of the goals does not matter: [Agree joins the initial state with the contributions of
-the goals it flags](##Minimalist.Probe.agree_sup_state).
+A theory of Agree supplies a probe, which fixes what the search finds, and a copying operation,
+which fixes what Agree does to the state. For a fixed probe, a search that meets no interacting goal
+leaves the state unchanged, so Agree fails without penalty, as Preminger argues. Agree with a single
+goal is the case in which every interacting goal satisfies the probe, and *Multiple Agree* is the
+case of an insatiable probe.
 
 ## Main definitions
 
@@ -61,27 +52,27 @@ the goals it flags](##Minimalist.Probe.agree_sup_state).
 * `Minimalist.Probe.agree_interacted`, `Minimalist.Probe.agree_state`: a fixed probe flags the
   interacting inspected goals and copies from them in order.
 * `Minimalist.Probe.inspected_inspected`, `Minimalist.Probe.agree_inspected_state`: what a probe
-  inspects of the goals another inspects is what their join inspects, so that Agree confined to
-  the goals up to the first of a class is Agree by a probe that the class satisfies.
+  inspects of the goals another inspects is what their join inspects, so that Agree confined to the
+  goals up to the first of a class is Agree by a probe that the class satisfies.
 * `Minimalist.Probe.haveAgr_iff`, `Minimalist.Probe.timeBomb_iff`: the unranked constraint admits
-  the state the obligatory operation leaves, and the time-bombs model admits it exactly when
-  Agree changed the state.
+  the state the obligatory operation leaves, and the time-bombs model admits it exactly when Agree
+  changed the state.
 * `Minimalist.Probe.agree_interacted_eq_goal`, `Minimalist.Probe.insatiable_agree_interacted`:
   single-goal Agree and Multiple Agree as special cases.
 * `Minimalist.Probe.Spec.agree_empty`: without dynamic interaction a specification Agrees as the
   probe it denotes.
-* `Minimalist.Probe.Spec.sup_toProbe_int`, `Minimalist.Probe.Spec.sup_toProbe_sat`: the join of
-  two specifications is a disjunctive probe, so that `Minimalist.Probe.Spec.toProbeSupHom`
-  preserves joins.
+* `Minimalist.Probe.Spec.sup_toProbe_int`, `Minimalist.Probe.Spec.sup_toProbe_sat`: the join of two
+  specifications is a disjunctive probe, so that `Minimalist.Probe.Spec.toProbeSupHom` preserves
+  joins.
 * `Minimalist.Probe.Spec.ofGeometry_toProbe_int_iff`: over a privative geometry, interacting with
   `[INT:f]` is bearing `f`.
 * `Minimalist.Probe.Spec.relativized_toProbe_anti`: over a privative geometry, relativization
   reverses dominance.
 * `Minimalist.Probe.Spec.subset_Ici_of_mem_dynamicUpdate`: dynamic interaction narrows the
   interaction condition to the features a dynamic feature dominates.
-* `Minimalist.Probe.Spec.foldl_dynamicUpdate`, `Minimalist.Probe.Spec.mem_agree_interacted_iff`:
-  the interaction condition a goal meets is the one the last goal before it bearing a dynamic
-  feature sets, so the goals Agree flags are fixed by their position in the search.
+* `Minimalist.Probe.Spec.foldl_dynamicUpdate`, `Minimalist.Probe.Spec.mem_agree_interacted_iff`: the
+  interaction condition a goal meets is the one the last goal before it bearing a dynamic feature
+  sets, so the goals Agree flags are fixed by their position in the search.
 
 ## Implementation notes
 
@@ -91,8 +82,8 @@ presentations presents no meet of conditions, so specifications are a join-semil
 
 Movement, the M subfeatures of lines 5–6 and 9–10 of (30), is not modelled. Line 13 installs the
 closure of one feature marked for dynamic interaction; when a goal bears several,
-`Spec.dynamicUpdate` installs the features all of them dominate, which on a chain of features is
-the closure of the most specific one.
+`Spec.dynamicUpdate` installs the features all of them dominate, which on a chain of features is the
+closure of the most specific one.
 
 ## References
 

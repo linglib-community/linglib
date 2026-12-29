@@ -13,18 +13,16 @@ public import Mathlib.Data.List.TakeWhile
 /-!
 # Splitting a spine before a class of heads
 
-A class of heads `p` divides a spine into consecutive stretches: a new stretch begins at each
-head satisfying `p`, and the heads below the first such head form a stretch of their own. We
-define `s.splitBefore p`, the list of these stretches from the bottom up. The head chains of
-[arregi-pietraszko-2021] are the stretches that begin at the heads not sharing an M-value with
-the head below, and the last spell-out cycle of a complex head, in
-`Linglib/Morphology/DistributedMorphology/Locality.lean`, is the highest stretch before its
-cyclic heads.
+A class of heads `p` divides a spine into consecutive stretches: a new stretch begins at each head
+satisfying `p`, and the heads below the first such head form a stretch of their own. The head chains
+of Arregi and Pietraszko are the stretches that begin at the heads not sharing an M-value with the
+head below, and the last spell-out cycle of a complex head is the highest stretch before its cyclic
+heads.
 
-The stretches of a spine are characterized by four conditions: they flatten to the spine, none
-is empty, no head of a stretch but its lowest satisfies `p`, and the lowest head of every stretch
-but the first does. A head merged over a spine starts a new stretch if it is in the class and
-joins the highest stretch if it is not.
+The stretches of a spine are characterized by four conditions. They flatten to the spine, none is
+empty, no head of a stretch but its lowest satisfies `p`, and the lowest head of every stretch but
+the first does. A head merged over a spine starts a new stretch if it is in the class and joins the
+highest stretch if it is not.
 
 ## Main definitions
 
@@ -33,16 +31,16 @@ joins the highest stretch if it is not.
 ## Main results
 
 * `Spine.splitBefore_eq_iff`: the characterization of the stretches.
-* `Spine.splitBefore_cons`: the lowest stretch is the lowest head with the heads above it up to
-  the first in the class, and the others are the stretches of the rest.
+* `Spine.splitBefore_cons`: the lowest stretch is the lowest head with the heads above it up to the
+  first in the class, and the others are the stretches of the rest.
 * `Spine.splitBefore_append_singleton_of_pos`, `Spine.splitBefore_append_singleton_of_neg`: a head
   merged over a spine starts a new stretch if it is in the class and joins the highest if not.
 
 ## Implementation notes
 
-`Spine.splitBefore` is `List.splitBy` at the relation joining a head to the one below it unless
-it is in the class. The stretches are a list and not a partition of the positions, so that they
-come in order.
+`Spine.splitBefore` is `List.splitBy` at the relation joining a head to the one below it unless it
+is in the class. The stretches are a list and not a partition of the positions, so that they come in
+order.
 
 ## References
 

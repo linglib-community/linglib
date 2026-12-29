@@ -7,23 +7,32 @@ public import Linglib.Syntax.Number.Basic
 /-!
 # Shafaei-Bajestan, Moradipour-Tari, Uhrig and Baayen (2024): The pluralization palette
 
-Shafaei-Bajestan, Moradipour-Tari, Uhrig and Baayen find in word embeddings that the shift from
-a singular's meaning to its plural's varies with the noun's semantic class. Their CosClassAvg
-adds to a singular the average shift of its class, where 3CosAvg adds one average shift to every
-noun. CosClassAvg is [proportional analogy within each semantic
-class](##isAnalogicallyRegular_domRestrict_cosClassAvg), and one analogy for all nouns [exactly
-when the class shifts coincide](##isAnalogicallyRegular_cosClassAvg_iff). Its class shifts are
-[the least-squares shifts](##isEndstateTrained_classShift), so in sample [its squared error is at
-most that of any single shift](##sum_cosClassAvg_le), 3CosAvg's and the bare singular's included.
+Shafaei-Bajestan, Moradipour-Tari, Uhrig and Baayen find in word embeddings that the shift from a
+singular's meaning to its plural's varies with the noun's semantic class. Their *CosClassAvg* adds
+to a singular the average shift of its class, where *3CosAvg* adds one average shift to every noun.
+CosClassAvg is proportional analogy within each semantic class, and one analogy for all nouns
+exactly when the class shifts coincide. Its class shifts are the least-squares shifts, so in sample
+its squared error is at most that of any single shift, 3CosAvg's and the bare singular's included.
+
+## Main results
+
+* `ShafaeiBajestanEtAl2024.isAnalogicallyRegular_domRestrict_cosClassAvg`: CosClassAvg is
+  proportional analogy within each semantic class.
+* `ShafaeiBajestanEtAl2024.isAnalogicallyRegular_cosClassAvg_iff`: it is one analogy for all nouns
+  if and only if the class shifts coincide.
+* `ShafaeiBajestanEtAl2024.isEndstateTrained_classShift`: the class shifts are the least-squares
+  shifts.
+* `ShafaeiBajestanEtAl2024.sum_cosClassAvg_le`: the squared error of CosClassAvg is at most that of
+  any single shift.
 
 ## Implementation notes
 
 * Embeddings are vectors `Fin d → ℝ`, and a squared distance is a difference's dot product with
   itself, as in `DiscriminativeLexicon.weightedLoss`.
-* The nouns are the evaluated singular–plural pairs, the 11,749 found in WordNet (§4.2), over
-  which the 411 class shifts are averaged (§4.3), so CosClassAvg's shifts are fitted to the pairs
-  they predict. `sum_cosClassAvg_le` compares them with any single shift, whichever pairs
-  3CosAvg's was averaged over (§4.1 averages over all 14,699).
+* The nouns are the evaluated singular–plural pairs, the 11,749 found in WordNet (§4.2), over which
+  the 411 class shifts are averaged (§4.3), so CosClassAvg's shifts are fitted to the pairs they
+  predict. `sum_cosClassAvg_le` compares them with any single shift, whichever pairs 3CosAvg's was
+  averaged over (§4.1 averages over all 14,699).
 * CosClassAvg's predictions omit the lexeme-specific and noise terms the paper adds to its plural
   semantic function (p. 389), which no class-level model recovers.
 

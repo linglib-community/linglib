@@ -12,22 +12,21 @@ public import Linglib.Syntax.Voice.CodingFrame
 /-!
 # Roles from coding
 
-Creissels defines the transitivity-related roles by coding: A and P are the terms of a clause
-coded like the agent and the patient of a prototypical transitive verb, and S is the term of an
-intransitive clause coded like the sole argument of a monovalent verb. A *transitive coding*
-`t` records these three codings for a language, and the role of a term coded `x` is
+Creissels defines the transitivity-related roles by coding: A and P are the terms of a clause coded
+like the agent and the patient of a prototypical transitive verb, and S is the term of an
+intransitive clause coded like the sole argument of a monovalent verb. A *transitive coding* `t`
+records these three codings for a language, and the role of a term coded `x` is
 
 * A if `x` is the agent coding and the clause has a term with the patient coding,
 * P if `x` is the patient coding and the clause has a term with the agent coding,
 * S if `x` is the sole-argument coding and neither of the above applies,
-* A or P if `x` is the agent or the patient coding, without a partner and unlike the sole
-  argument, and X otherwise.
+* A or P if `x` is the agent or the patient coding, without a partner and unlike the sole argument,
+  and X otherwise.
 
-A language has A-alignment when the sole argument is coded like A and P-alignment when it is
-coded like P. A frame has the obligatory coding when one of its terms is coded like the
-sole argument. Under A-alignment the frames without it are the impersonal ones, those
-with neither an A nor an S, and under P-alignment they are the anti-impersonal ones, with
-neither a P nor an S.
+A language has *A-alignment* if the sole argument is coded like A and *P-alignment* if it is coded
+like P. A frame has the *obligatory coding* if one of its terms is coded like the sole argument.
+Under A-alignment the frames without it are the impersonal ones, those with neither an A nor an S,
+and under P-alignment they are the anti-impersonal ones, with neither a P nor an S.
 
 ## Main definitions
 
@@ -38,19 +37,18 @@ neither a P nor an S.
 
 ## Main results
 
-* `TransitiveCoding.transitive_roles_iff`: the frame of roles is transitive exactly
-  when the coded frame has a term with the agent coding and one with the patient coding.
-* `TransitiveCoding.impersonal_roles_iff`: under A-alignment the frame of roles is
-  impersonal exactly when no term has the agent coding.
-* `TransitiveCoding.exists_term_P_of_term_A`: under A-alignment a frame with an A
-  has a P.
+* `TransitiveCoding.transitive_roles_iff`: the frame of roles is transitive exactly when the coded
+  frame has a term with the agent coding and one with the patient coding.
+* `TransitiveCoding.impersonal_roles_iff`: under A-alignment the frame of roles is impersonal
+  exactly when no term has the agent coding.
+* `TransitiveCoding.exists_term_P_of_term_A`: under A-alignment a frame with an A has a P.
 
 ## Implementation notes
 
-The role of a term depends on the rest of its clause only through whether the clause has a term
-with the agent coding and one with the patient coding, so `TransitiveCoding.role` takes
-these as two propositions. An argument frame can then supply them from its positions, where a
-term need not express a participant.
+The role of a term depends on the rest of its clause only through whether the clause has a term with
+the agent coding and one with the patient coding, so `TransitiveCoding.role` takes these as two
+propositions. An argument frame can then supply them from its positions, where a term need not
+express a participant.
 
 ## References
 

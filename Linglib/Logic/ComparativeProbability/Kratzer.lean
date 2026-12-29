@@ -7,20 +7,20 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Kratzer's revised comparative possibility as comparative likelihood
 
-This file reads Kratzer's revised comparative possibility as a likelihood order. It is monotone and
-qualitatively additive. On a finite linear order some measures compare propositions exactly as it
-does, and they are the superincreasing ones, in which each world outweighs all worse worlds
-together.
+Kratzer's revised comparative possibility compares two propositions by the worlds in exactly one of
+them. Read as a likelihood order, it is monotone and qualitatively additive. On a finite linear
+order some measures compare propositions exactly as it does, and they are the superincreasing ones,
+in which each world outweighs all worse worlds together.
 
 ## Main definitions
 
-* `ComparativeProbability.Superincreasing`: a measure in which each world outweighs all worse
-  worlds together.
+* `ComparativeProbability.Superincreasing`: a measure in which each world outweighs all worse worlds
+  together.
 
 ## Main statements
 
-* `ComparativeProbability.kratzer_iff_measure_le_iff`: on a finite linear order a measure
-  represents Kratzer's revised notion exactly when it is superincreasing.
+* `ComparativeProbability.kratzer_iff_measure_le_iff`: on a finite linear order a measure represents
+  Kratzer's revised notion exactly when it is superincreasing.
 
 ## References
 

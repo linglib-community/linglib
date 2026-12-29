@@ -8,34 +8,41 @@ public import Linglib.Data.Wordlist.Lucy1994
 /-!
 # Lucy (1994): The Role of Semantic Value in Lexical Comparison
 
-This file formalizes the morpho-distributional diagnostic of Lucy: the lexical classes
-of a language are to be identified by their morphology rather than by notional content, and
-the notional class of motion verbs, assembled from English intuition, coincides with no
-morphologically defined class of Yucatec. The diagnostic is the derivation a root requires to
-form a transitive stem, the affective suffix *=t* for agent-salient roots, no derivation for
-agent-patient-salient roots, and the causative suffix *=s* for patient-salient roots
-(`affectiveT`, `zeroDeriv`, `causativeS`), salience being a set of default semantic values in
-a root that influence case marking. Roots are encoded by their entailment signature and their
-valency after Beavers and Koontz-Garboden and after Coon, the classifier is
-`SalienceClass.ofKinds`, and the derivations predicted from the encoding
-reproduce every derivation the paper attests (`predicted_matches_attested`), the attestations
-being the form relations of `Data/Wordlist/Lucy1994`. Notional motion roots land in the
-patient-salient class, each classified as *kíim* 'die' is (`motion_roots_not_separate_class`);
-at best the roots lacking the *-Vl* imperfective form a formal class of motion verbs, a
-distinction invisible to the entailment grid (`hash_not_signature_definable`). Positional
-roots, which take the positional derivation *=lah*, cross-cut the transitiviser classes, *čin*
-'bend' also zero-deriving a transitive (`positional_crosscuts_transitiviser_classes`), and each
-class's derivation adds the complement of its underived stem's valency
-(`transitiviser_adds_compl`).
+Lucy identifies the lexical classes of a language by their morphology and not by notional content.
+The notional class of motion verbs, assembled from English intuition, coincides with no
+morphologically defined class of Yucatec.
+
+The diagnostic is the derivation a root requires to form a transitive stem. *Agent-salient* roots
+take the affective suffix *=t*, *agent-patient-salient* roots no derivation, and *patient-salient*
+roots the causative suffix *=s*, where salience is a set of default semantic values in a root that
+influence case marking. Notional motion roots land in the patient-salient class with *kíim* 'die'.
+At best the roots lacking the *-Vl* imperfective form a formal class of motion verbs. Positional
+roots, which take the positional derivation *=lah*, cross-cut the transitivizer classes, since *čin*
+'bend' also zero-derives a transitive.
+
+The classes can be read off the entailments of a root in the sense of Beavers and Koontz-Garboden
+together with its valency in the sense of Coon. The lack of the *-Vl* imperfective cannot be read
+off the entailments.
+
+## Main results
+
+* `Lucy1994.predicted_matches_attested`: the derivations predicted from the encoding are the
+  attested ones.
+* `Lucy1994.motion_roots_not_separate_class`: motion roots are classified with *kíim* 'die'.
+* `Lucy1994.hash_not_signature_definable`: the roots lacking the *-Vl* imperfective are not
+  definable by entailments.
+* `Lucy1994.positional_crosscuts_transitiviser_classes`: positional roots cross-cut the
+  transitivizer classes.
+* `Lucy1994.transitiviser_adds_compl`: each derivation adds the complement of the stem's valency.
 
 ## Implementation notes
 
-The agent-patient class is carried by valency rather than by a signature, since its roots
-share none: *p'is* 'measure' is manner-only and *k'os* 'cut' manner and result. The affective
-class is inflated by denominal and loanword verbalization, so *=t* is a weaker signal of manner
-entailments than the other two derivations are of theirs. Root spellings are the paper's, read
-from the form rows; the class sizes and the two-way split of intransitives the paper aligns
-with the unaccusativity tradition are described in prose.
+The agent-patient class is carried by valency rather than by a signature, since its roots share
+none: *p'is* 'measure' is manner-only and *k'os* 'cut' manner and result. The affective class is
+inflated by denominal and loanword verbalization, so *=t* is a weaker signal of manner entailments
+than the other two derivations are of theirs. Root spellings are the paper's, read from the form
+rows; the class sizes and the two-way split of intransitives the paper aligns with the
+unaccusativity tradition are described in prose.
 
 ## References
 

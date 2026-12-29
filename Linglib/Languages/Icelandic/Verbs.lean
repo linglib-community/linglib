@@ -8,35 +8,36 @@ public import Linglib.Syntax.Voice.ParticipantCoding
 /-!
 # Icelandic verbs
 
-The Icelandic verb as a lexical entry: the root `Verb` with its case frame, the case of its
-subject followed by the cases of its objects in their unmarked linear order. Icelandic marks
-its subjects and objects in every one of its four cases. Of the sixteen case pairs a dyadic
-verb might show, [thrainsson-2007]'s overview (4.48) finds five reasonably common,
-nominative–accusative, nominative–dative, nominative–genitive, dative–nominative and
-accusative–accusative, four rare or special, and seven unattested; of the sixty-four triples,
-its table (4.62) finds six, the subject always nominative, from the more than two hundred
-nominative–dative–accusative verbs down to the two nominative–accusative–accusative ones.
-Verbs in *-st*, whether or not an active counterpart exists (*opna* ~ *opnast*, *leiðast*),
-are entries like any other.
+The entry of an Icelandic verb gives its case frame, the case of its subject followed by the cases
+of its objects in their unmarked linear order. Icelandic marks its subjects and objects in every one
+of its four cases. Of the sixteen case pairs a dyadic verb might show, Thráinsson's overview (4.48)
+finds five reasonably common, nominative–accusative, nominative–dative, nominative–genitive,
+dative–nominative and accusative–accusative, four rare or special, and seven unattested. Of the
+sixty-four triples, Thráinsson's table (4.62) finds six, the subject always nominative, from the
+more than two hundred nominative–dative–accusative verbs down to the two
+nominative–accusative–accusative ones. Verbs in *-st*, whether or not an active counterpart exists
+(*opna* ~ *opnast*, *leiðast*), are entries like any other.
 
 ## Main definitions
 
-* `Verb`: the entry, the root `Verb` with its `CaseFrame`.
-* `verbs`: the entries.
+* `Icelandic.Verbs.Verb`: the entry, the root `Verb` with its `CaseFrame`.
+* `Icelandic.Verbs.verbs`: the entries.
 
 ## Main results
 
-* `subject_cases`, `object_cases`: each of the four cases of `Icelandic.Case` is the
-  case of some subject and of some object.
-* `subject_eq_nom_of_ditransitive`: a verb with two objects has a nominative subject.
-* `frames_eq_marking`: *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the commonest frames.
+* `Icelandic.Verbs.subject_cases`, `Icelandic.Verbs.object_cases`: each of the four cases of
+  `Icelandic.Case` is the case of some subject and of some object.
+* `Icelandic.Verbs.subject_eq_nom_of_ditransitive`: a verb with two objects has a nominative
+  subject.
+* `Icelandic.Verbs.frames_eq_marking`: *dansa* 'dance', *opna* 'open' and *gefa* 'give' have the
+  commonest frames.
 
 ## Implementation notes
 
 The entries record the case frame and nothing of its provenance: which cases a verb assigns
-lexically and which fall out of the configuration is what the accounts of Icelandic case
-disagree about, and each study states its own (`Studies/ZaenenMalingThrainsson1985.lean`).
-The order of two objects is the one the sources gloss.
+lexically and which fall out of the configuration is what the accounts of Icelandic case disagree
+about, and each study states its own (`Studies/ZaenenMalingThrainsson1985.lean`). The order of two
+objects is the one the sources gloss.
 
 ## References
 

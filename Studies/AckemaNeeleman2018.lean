@@ -9,68 +9,59 @@ public import Linglib.Morphology.Exponence.SubsetRule
 public import Mathlib.Data.Finset.Grade
 public import Linglib.Morphology.Word.Leipzig
 public import Linglib.Semantics.Plurality.Configuration
-public import Linglib.Syntax.Person.Configuration
+public import Linglib.Syntax.Number.Reference
 public import Linglib.Syntax.Person.Specification
 public import Studies.Cysouw2003
 public import Studies.Harbour2016
 
 /-!
-# Ackema and Neeleman (2018): Features of Person: From the Inventory of Persons to Their Morphological Realization
+# Ackema and Neeleman (2018): Features of Person
 
-Ackema and Neeleman derive the inventory of persons from two privative features that act as
-partial functions on a layered set, a set with a chain of predecessors: $\mathrm{PROX}(S) =
-\mathrm{Pred}(S)$ discards the outermost layer and $\mathrm{DIST}(S) = S - \mathrm{Pred}(S)$
-selects it, and neither applies to a set with no predecessor. Their input is the person space,
-three nested sets $S_i \subseteq S_{i+u} \subseteq S_{i+u+o}$ with the speaker an obligatory
-member of the first and an addressee of the second. The features have an output for five
-structures: the third person `[DIST]`, the second `[PROX–DIST]`, the first `[PROX–PROX]`, the
-inclusive `[PROX]`, and the structure with no feature.
+Ackema and Neeleman derive the inventory of persons from two privative features that act as partial
+functions on a layered set, a set with a chain of predecessors. The feature $\mathrm{PROX}(S) =
+\mathrm{Pred}(S)$ discards the outermost layer and $\mathrm{DIST}(S) = S - \mathrm{Pred}(S)$ selects
+it, and neither applies to a set with no predecessor. Their input is the *person space*, three
+nested sets $S_i \subseteq S_{i+u} \subseteq S_{i+u+o}$ with the speaker an obligatory member of the
+first and an addressee of the second. The features have an output for five structures: the third
+person `[DIST]`, the second `[PROX–DIST]`, the first `[PROX–PROX]`, the inclusive `[PROX]`, and the
+structure with no feature.
 
-Number says how many members the output of person has and leaves the set as it is. A number node
-is defined on a set $S$ when $|S| \in C$ and $S \neq S_{i+u+o}$, where its features generate the
-cardinalities $C$ from the natural numbers: `AUG` keeps the numbers above a reference number
-$n_R$, and `MIN` the least number of its input when that is positive, so that `MIN` has no output
-unless `AUG` has applied. Number sees the output of person where its head is conflated with the
-person head in one node, and $n_R$ is then the number of the speaker and the addressee in that
-output, where it is positive; where the number head is a node of its own, and with neither in the
-set, $n_R = 1$. A language whose pronouns have a separate number head has an absolute number
-system, and one whose pronouns conflate the two heads a relative one. Under Maximal Encoding a
-number node is used only for the cardinalities that no node of the language with more features
-allows. An absolute
-system then has no inclusive without number, its two obligatory members exceeding $n_R = 1$,
-which leaves three pronouns without number and four with `AUG`; a relative system has the
-inclusive of exactly two. The sets a number node is used for are those of the number value it
-is named after: the singular, the plural and the dual in an absolute system, and the minimal, the
-augmented and the unit augmented in a relative one. Among the referents of a person, the nodes of
-an absolute system select what Harbour's `[±atomic]` selects and those of a relative system what
-his `[±minimal]` selects. Without a dual, the pronouns of an absolute system divide the
-referential categories as Cysouw's Mandara type does and those of a relative system as his
-Maranao type.
+Number says how many members the output of person has. Its features generate a set of cardinalities
+from the natural numbers. `AUG` keeps the numbers above a reference number $n_R$, and `MIN` the
+least number of its input when that is positive. If number is conflated with the person head in one
+node, $n_R$ is the number of the speaker and the addressee in the output of person, where it is
+positive, and the language has a *relative* number system. If the number head is a node of its own,
+$n_R = 1$ and the system is *absolute*. Among the referents of a person, the nodes of an absolute
+system select what Harbour's `[±atomic]` selects and those of a relative system what his
+`[±minimal]` selects.
 
-Only `[DIST]` can deliver the empty set, and no number node but the one with no feature allows a
-cardinality of zero, so an expletive is a third person pronoun without number. Spell-out rules
-mention features with multiplicity, and under Maximal Encoding the applicable rule mentioning the
-most is used: Dutch has no rule mentioning two `PROX`, so *wij* realizes both the inclusive and
-the exclusive. No natural class holds the inclusive and the second person without the exclusive.
-Impoverishing `DIST` under `PROX` in the plural still brings the two together, and it turns a
-plural paradigm that Harbour's parameters generate into one they never generate.
+Under *Maximal Encoding* a number node is used only for the cardinalities that no node of the
+language with more features allows. An absolute system then has no inclusive without number, and a
+relative system has the inclusive of exactly two. Only `[DIST]` can deliver the empty set, and only
+the number node with no feature allows a cardinality of zero, so an expletive is a third person
+pronoun without number.
+
+Spell-out rules mention features with multiplicity, and the applicable rule mentioning the most is
+used. Dutch has no rule mentioning two `PROX`, so *wij* realizes both the inclusive and the
+exclusive. No natural class holds the inclusive and the second person without the exclusive, but
+impoverishing `DIST` under `PROX` in the plural brings the two together.
 
 ## Implementation notes
 
-* A layered set carries its predecessors, so the set a feature leaves unlayered has none. The
-  book defines the predecessor on the three sets of the person space.
-* A person space is finite, so that the cardinality of a set is a natural number, as the number
-  node requires.
+* A layered set carries its predecessors, so the set a feature leaves unlayered has none. The book
+  defines the predecessor on the three sets of the person space.
+* A person space is finite, so that the cardinality of a set is a natural number, as the number node
+  requires.
 * The condition $S \neq S_{i+u+o}$ is read on layered sets: the inclusive delivers $S_{i+u}$ with
   its predecessor, which is not the input of person even in a space with no others.
 * Maximal Encoding compares the number nodes of a language on the cardinality they allow, the
   condition on the input of person being common to them, and counts their features.
 * The features are defined over any type with a difference, so the same definitions compute the
   participants a structure delivers in the person space of the speaker and the addressee alone.
-* The referential categories of a pronoun are read off the configurations with at most three
-  others that it covers.
-* The impersonal *men* is given the structure with no feature and no number node, the book's
-  bare $N_\Pi$; its generic and arbitrary readings are not modelled.
+* The referential categories of a pronoun are read off the configurations with at most three others
+  that it covers.
+* The impersonal *men* is given the structure with no feature and no number node, the book's bare
+  $N_\Pi$; its generic and arbitrary readings are not modelled.
 * Gender is not analysed, so the third person singular rule inserts *hij* where the book lists
   *hij*, *zij* and *het*.
 
@@ -79,8 +70,8 @@ plural paradigm that Harbour's parameters generate into one they never generate.
 * The feature `UP` of the trial, and the associative effect in the plural of the first and second
   person.
 * The honorific feature and the polite pronouns recruited by impoverishment.
-* The context operators that fix the speaker and the addressee, their shifting, and the
-  co-incidence of discourse roles in self-talk.
+* The context operators that fix the speaker and the addressee, their shifting, and the co-incidence
+  of discourse roles in self-talk.
 
 ## References
 
@@ -252,8 +243,8 @@ def roles : PersonSpace Role :=
 
 variable [DecidableEq α]
 
-/-- The configuration of a set in the space: the discourse roles whose holders it contains and
-the number of its other members. -/
+/-- The configuration of a set in the space consists of the discourse roles whose holders it
+contains and the number of its other members. -/
 abbrev config (s : Finset α) : Person.Configuration := .ofFinset S.holder s
 
 theorem participants_config_Si : (S.config S.Si).participants = {.speaker} := by
@@ -491,7 +482,7 @@ inductive NumberHead
   | conflated
   deriving DecidableEq
 
-/-- The reference number of `AUG`: the number of the speaker and the addressee in the output of
+/-- The reference number of `AUG` is the number of the speaker and the addressee in the output of
 person where the number head shares a node with the person head, and so sees that output, and
 the number is positive; otherwise 1. -/
 def NumberHead.referenceNumber : NumberHead → ℕ → ℕ
@@ -638,7 +629,8 @@ theorem covers_iff {x : Person.Configuration} (hp : p.person ≠ []) :
 /-- The referential categories of the configurations a pronoun covers. -/
 def Pronoun.categories (N : List (List NumberFeature)) (p : Pronoun) :
     Finset Person.Category :=
-  ((Person.Configuration.bounded .univ).filter (p.Covers N)).biUnion (·.category.toFinset)
+  ((Finset.Iic (⟨.univ, 3⟩ : Person.Configuration)).filter (p.Covers N)).biUnion
+    (·.category.toFinset)
 
 end Denotes
 
@@ -652,28 +644,6 @@ section Values
 
 open Person.Configuration
 
-theorem covers_separate : ∀ fs ∈ persons, ∀ P ∈ participants fs,
-    (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩) = covered {P} .singular ∧
-      (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .separate⟩) =
-        covered {P} .dual ∧
-      (bounded {P}).filter (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩) =
-        covered {P} .plural := by
-  decide
-
-theorem covers_conflated : ∀ fs ∈ persons, ∀ P ∈ participants fs,
-    (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩) = covered {P} .minimal ∧
-      (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .conflated⟩) =
-        covered {P} .unitAugmented ∧
-      (bounded {P}).filter (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩) =
-        covered {P} .augmented := by
-  decide
-
-end Values
-
-section Harbour
-
-open Person.Configuration Mereology
-
 variable {fs : List Feature} {P : Finset Role} {x : Person.Configuration}
 
 theorem referenceNumber_conflated (P : Finset Role) :
@@ -682,44 +652,39 @@ theorem referenceNumber_conflated (P : Finset Role) :
   · rfl
   · simp [NumberHead.referenceNumber, minimum_of_nonempty h, Finset.card_pos.2 h]
 
--- a separate number head selects among the referents of a person by Harbour's `[±atomic]`: no
--- feature the atoms, `AUG` the rest, and `AUG` with `MIN` the dual
+-- by `covered_singular`, `covered_plural` and `covered_dual` this is Harbour's `[±atomic]`
 theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
-    (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔
-        x ∈ Number.restrictAtomic true (OfParticipants P)) ∧
-      (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔
-        x ∈ Number.restrictAtomic false (OfParticipants P)) ∧
+    (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔ x ∈ covered {P} .singular) ∧
+      (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔ x ∈ covered {P} .plural) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .separate⟩ x ↔
-        x ∈ Number.restrictMinimal true
-          (Number.restrictAtomic false (OfParticipants P))) := by
+        x ∈ covered {P} .dual) := by
   have h1 := ne_bot_iff_one_le_card.1 hx
   have hm := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, NumberHead.referenceNumber,
-    Number.mem_restrictAtomic_true, Number.mem_restrictAtomic_false,
-    isAtom_iff_card_eq_one, ofParticipants_iff, dual_ofParticipants_iff]
+    covered, Set.mem_ofPred_eq, mem_region_singleton]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;>
     first
       | (rintro ⟨⟨rfl, -⟩, h⟩; exact ⟨rfl, by omega⟩)
       | (rintro ⟨rfl, h⟩; exact ⟨⟨rfl, hm⟩, by omega⟩)
 
--- a conflated head selects by `[±minimal]`: no feature the `[+minimal]` referent, `AUG` the
--- `[−minimal]` ones, and `AUG` with `MIN` the `[+minimal]` of those
+-- by `covered_minimal`, `covered_augmented` and `covered_unitAugmented` this is Harbour's
+-- `[±minimal]`
 theorem covers_conflated_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
-    (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ atomize (OfParticipants P)) ∧
-      (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩ x ↔
-        x ∈ Number.restrictMinimal false (OfParticipants P)) ∧
+    (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ covered {P} .minimal) ∧
+      (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩ x ↔ x ∈ covered {P} .augmented) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .conflated⟩ x ↔
-        x ∈ atomize (Number.restrictMinimal false (OfParticipants P))) := by
+        x ∈ covered {P} .unitAugmented) := by
   obtain ⟨Q, k⟩ := x
   have hm : minimum Q ≤ k := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, referenceNumber_conflated, card,
-    atomize_ofParticipants_iff, restrictMinimal_false_ofParticipants_iff,
-    atomize_restrictMinimal_false_ofParticipants_iff, Person.Configuration.mk.injEq]
+    covered_minimal, covered_augmented, covered_unitAugmented, Number.restrictMinimal_true,
+    atomize_region_iff, restrictMinimal_false_region_iff,
+    atomize_restrictMinimal_false_region_iff, Person.Configuration.mk.injEq]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, by omega⟩
 
-end Harbour
+end Values
 
 theorem map_categories_inventory :
     (inventory .separate augNodes).map (·.categories augNodes) =
@@ -731,8 +696,8 @@ theorem map_categories_inventory :
   decide
 
 /-- Two referential categories fall under one pronoun of an absolute number system with `AUG`
-exactly when Cysouw's Mandara type gives them one form, and under one pronoun of a relative
-system exactly when his Maranao type does. -/
+exactly when Cysouw's Mandara type gives them one form, and under one pronoun of a relative system
+exactly when Cysouw's Maranao type does. -/
 theorem pattern_iff (c d : Person.Category) :
     (Cysouw2003.Kind.mandara.pattern c d ↔ ∃ p ∈ inventory .separate augNodes,
         c ∈ p.categories augNodes ∧ d ∈ p.categories augNodes) ∧
@@ -808,8 +773,8 @@ person is given, and whose number node covers the configurations of the number. 
 def structures (person : Option Person) (number : Option Number) : List Pronoun :=
   (inventory .separate augNodes).filter fun p ↦ ∃ P ∈ participants p.person,
     P ∈ (Person.Specification.ofPersonClusivity person none).sets ∧ ∀ n ∈ number,
-      (Person.Configuration.bounded {P}).filter (p.Covers augNodes) =
-        Person.Configuration.covered {P} n
+      ∀ k ∈ Finset.Icc (Person.Configuration.minimum P) 3,
+        (p.Covers augNodes ⟨P, k⟩ ↔ ⟨P, k⟩ ∈ Person.Configuration.covered {P} n)
 
 /-- The pronouns analysed as bare `N_Π`, with no person feature and no number node. -/
 def featureless : List Lexeme := [.men]
@@ -817,7 +782,7 @@ def featureless : List Lexeme := [.men]
 /-- The forms of the subject pronouns in the language files, each with its pronoun. -/
 def pronouns : List (String × Lexeme) := [Lexeme.it, .i, .you, .men].map fun l ↦ (l.entry.form, l)
 
-/-- The subject pronouns of an example: the pronouns of its language printed at the words that
+/-- The subject pronouns of an example are the pronouns of its language printed at the words that
 its subject spans mark. -/
 def subjects (x : Example) : List Lexeme :=
   let found := Gloss.occurrencesIdx (pronouns.filter (·.2.language = x.datum.language))

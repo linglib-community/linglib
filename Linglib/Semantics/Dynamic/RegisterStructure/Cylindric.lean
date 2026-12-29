@@ -8,32 +8,31 @@ public import Mathlib.Algebra.Group.End
 # The cylindric algebra of a register structure
 
 The conditions over a register structure form a cylindric algebra in the sense of Henkin, Monk and
-Tarski. Cylindrification along `r` holds at the states some update of `r` takes into the
-condition, `cyl r C = {i | ∃ e, extend i r e ∈ C}`, and the diagonal of `r` and `r'` holds where
-the two registers have the same value. At `V → E` this is the cylindric set algebra.
+Tarski. Cylindrification along `r` holds at the states some update of `r` takes into the condition,
+`cyl r C = {i | ∃ e, extend i r e ∈ C}`, and the diagonal of `r` and `r'` holds where the two
+registers have the same value. At `V → E` this is the cylindric set algebra.
 
-An update acts on conditions by its weakest precondition: `wp D t` is the set of states from which
-`D` can reach a state of `t`. The weakest precondition is an injective monoid homomorphism from
-updates under sequencing to the endomorphisms of the condition algebra. It sends the test of `C`
-to intersection with `C` and random assignment along `r` to cylindrification along `r`, which is
-Muskens's weakest precondition calculus for boxes. Through it, facts about updates are facts of the
-cylindric algebra. A test commutes with `[r]` exactly when `r` lies outside the dimension set of its
-condition, which follows from the cylindric axiom `cyl r (cyl r x ⊓ y) = cyl r x ⊓ cyl r y`. Two
-boxes in sequence are one box over the union of their registers when the registers of the second
-lie outside the dimension set of the first's condition (Muskens's merging lemma).
+An update acts on conditions by its *weakest precondition*, where `wp D t` is the set of states from
+which `D` can reach a state of `t`. The weakest precondition is an injective monoid homomorphism
+from updates under sequencing to the endomorphisms of the condition algebra. It sends the test of
+`C` to intersection with `C` and random assignment along `r` to cylindrification along `r`, which is
+Muskens's weakest precondition calculus for boxes. Facts about updates are thus facts of the
+cylindric algebra. Muskens's *merging lemma*, for example, says that two boxes in sequence are one
+box if the registers of the second do not matter to the condition of the first.
 
 ## Main definitions
 
-* `RegisterStructure.cylindricAlgebra`: the cylindric algebra of conditions.
-* `Update.wp`: the weakest precondition, `Update S →* Function.End (Set S)`.
+* `DynamicSemantics.RegisterStructure.cylindricAlgebra`: the cylindric algebra of conditions.
+* `DynamicSemantics.Update.wp`: the weakest precondition, `Update S →* Function.End (Set S)`.
 
 ## Main results
 
-* `Update.wp_injective`: an update is determined by its weakest preconditions.
-* `Update.wp_randomAssign`: the weakest precondition of `[r]` is cylindrification along `r`.
-* `Update.commute_test_randomAssign_iff`: a test commutes with `[r]` exactly when `r` is outside
-  the dimension set of its condition.
-* `Update.box_comp_box`: the merging lemma.
+* `DynamicSemantics.Update.wp_injective`: an update is determined by its weakest preconditions.
+* `DynamicSemantics.Update.wp_randomAssign`: the weakest precondition of `[r]` is cylindrification
+  along `r`.
+* `DynamicSemantics.Update.commute_test_randomAssign_iff`: a test commutes with `[r]` exactly when
+  `r` is outside the dimension set of its condition.
+* `DynamicSemantics.Update.box_comp_box`: the merging lemma.
 
 ## Implementation notes
 

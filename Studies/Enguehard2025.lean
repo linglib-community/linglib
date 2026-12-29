@@ -11,45 +11,38 @@ public import Linglib.Pragmatics.RSA.Literal
 /-!
 # Enguehard (2025): Upward monotonicity and the strongest answer condition
 
-A set `A` of alternatives is *strongly stable* when at every world some member true there entails
-every member true there, and *bilaterally* strongly stable when the set `{φᶜ | φ ∈ A}` of negations
-is strongly stable too. It is *weakly stable* over a set of atoms when at every world it has such a
-strongest true member or every minimal true member is an atom.
+A set of alternatives is *strongly stable* if at every world some member true there entails every
+member true there, and *bilaterally* strongly stable if the set of their negations is strongly
+stable too. It is *weakly stable* over a set of atoms if at every world it has such a strongest true
+member or every minimal true member is an atom.
 
-When the worlds are the valuations of atoms, the dual of a proposition holds at a valuation when
-the proposition fails at the complementary one. The duals of the alternatives are stable exactly
-when their negations are, and the dual of an atom is the atom, so each result on the weakest false
-alternative is the corresponding result on the strongest true one, read at the duals.
+A set of alternatives orders the worlds, one below another if every alternative true at the second
+is true at the first. The set is bilaterally strongly stable exactly when it includes every
+principal lower set of that order and the complement of every principal upper set. Finitely many
+alternatives are strongly stable exactly when exhaustifying the ones that are not *dominated*, the
+union of strictly stronger alternatives, yields the partition they induce.
 
-A set of alternatives orders the worlds, `v` below `w` when every alternative true at `w` is true
-at `v`, and its negations induce the reverse order. It is bilaterally strongly stable exactly when
-it includes every principal lower set of that order and the complement of every principal upper
-set. Upward-monotone alternatives that include the atoms induce reverse inclusion of valuations.
-Equivalently, the unions of alternatives and the intersections of alternatives are the same family,
-the lower sets of the induced order, and an alternative is dominated when it is the union of the
-alternatives strictly stronger than it.
+If the worlds are the valuations of atoms and the atoms are alternatives, stability restricts the
+Boolean functions that the other alternatives express. The symmetric functions that are bilaterally
+weakly stable are the universal and the existential quantifier over the atoms. Bilateral strong
+stability of the sentences of conservative, quantity-invariant determiners makes each determiner
+monotone in its scope.
 
-Finitely many alternatives are strongly stable exactly when exhaustifying the ones that are not
-dominated yields the partition they induce. When the worlds are the valuations of atoms and the
-atoms are alternatives, stability restricts the Boolean functions that the other alternatives
-express. Symmetric functions that are bilaterally weakly stable are the universal and the
-existential quantifier over the atoms. Bilateral strong stability of the sentences of conservative,
-quantity-invariant determiners makes each determiner monotone in its scope, and among the proper
-clones it holds of the upward-monotone functions only. For a speaker who maximizes the literal
-listener's posterior, the messages optimal under some prior are those whose meaning is minimal
-among the true ones, so weak stability is Bar-Lev and Katzir's communicative stability: the choice
-of a non-atomic message does not depend on the prior.
+For a speaker who maximizes the literal listener's posterior, the messages optimal under some prior
+are those whose meaning is minimal among the true ones. Weak stability is therefore the
+communicative stability of Bar-Lev and Katzir, on which the choice of a non-atomic message does not
+depend on the prior.
 
 ## Implementation notes
 
 * A world is a valuation `Set ι` of the atoms, as the appendix identifies the cells of the atoms'
   partition with worlds, and a proposition is the Boolean function of the atoms it expresses. The
-  atom for `i` is `{I | i ∈ I}`, the Montague lift `Quantifier.individual i` of the name in
-  *Ann came to the party*. Upward monotonicity is `IsUpperSet`; the conjunction and the disjunction
-  of the atoms in `I` and outside `I` are `Set.Ici I` and `(Set.Iic I)ᶜ`.
-* Strong stability is `Question.HasStrongestTrueAnswer` at every world. Weak stability is read
-  as printed: a strongest true member, or only atoms among the minimal true members. At a world
-  where nothing is true this holds vacuously.
+  atom for `i` is `{I | i ∈ I}`, the Montague lift `Quantifier.individual i` of the name in *Ann
+  came to the party*. Upward monotonicity is `IsUpperSet`; the conjunction and the disjunction of
+  the atoms in `I` and outside `I` are `Set.Ici I` and `(Set.Iic I)ᶜ`.
+* Strong stability is `Question.HasStrongestTrueAnswer` at every world. Weak stability is read as
+  printed: a strongest true member, or only atoms among the minimal true members. At a world where
+  nothing is true this holds vacuously.
 * The theorem relating strong stability to exhaustification assumes finitely many alternatives,
   which the appendix assumes for innocent exclusion and minimal worlds; its basic form needs the
   assumption too.
@@ -60,21 +53,21 @@ of a non-atomic message does not depend on the prior.
   propositions over two atoms are strongly stable and do not satisfy the matching condition.
 * A symmetric proposition is one that, read as a quantifier over the atoms, is
   `Quantifier.QuantityInvariant`, Mostowski's invariance and the counterpart of Keenan and Stavi's
-  logicality for one argument. A projectively symmetric one lives on a set of atoms and is
-  invariant under the permutations fixing it, which makes it a conservative, quantity-invariant
-  determiner frozen to a restrictor in Peters and Westerståhl's sense
+  logicality for one argument. A projectively symmetric one lives on a set of atoms and is invariant
+  under the permutations fixing it, which makes it a conservative, quantity-invariant determiner
+  frozen to a restrictor in Peters and Westerståhl's sense
   (`Quantifier.exists_det_apply_eq_iff_dependsOn`). Bar-Lev and Katzir's result on binary
   connectives is the result on symmetric functions at two atoms.
-* A clone assigns propositions to every number of atoms, zero included; the paper's clones start
-  at one atom, and the results quantify over positive numbers. Both halves of the clone result are
+* A clone assigns propositions to every number of atoms, zero included; the paper's clones start at
+  one atom, and the results quantify over positive numbers. Both halves of the clone result are
   proved without the classification of the maximal clones the paper invokes: conjunction and
-  negation express every proposition, and the two constants with any non-monotone function
-  compose to negation.
-* Optimality in the probabilistic model of the appendix compares the literal listener's mass at
-  the world, `RSA.literalListener μ sem`, strictly across the true messages with other
-  meanings, which is the paper's assumption that no two messages tie; the utility is its
-  logarithm, which the comparison drops. A prior is a probability measure giving every world
-  positive mass, and the worlds are finitely many, where the paper also allows countably many.
+  negation express every proposition, and the two constants with any non-monotone function compose
+  to negation.
+* Optimality in the probabilistic model of the appendix compares the literal listener's mass at the
+  world, `RSA.literalListener μ sem`, strictly across the true messages with other meanings, which
+  is the paper's assumption that no two messages tie; the utility is its logarithm, which the
+  comparison drops. A prior is a probability measure giving every world positive mass, and the
+  worlds are finitely many, where the paper also allows countably many.
 
 ## TODO
 

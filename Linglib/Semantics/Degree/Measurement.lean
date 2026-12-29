@@ -9,9 +9,9 @@ public import Linglib.Logic.MeasurementTheory.Invariance
 
 A factor phrase (*twice as tall*) says that one degree is another scaled by a ratio, `x = n * y`,
 and a differential (*3 inches taller*) that it is another moved by a difference, `x = d + y`. A
-statement about measures is meaningful on a scale when it is invariant under every change of that
-scale. This file determines which changes of scale preserve a ratio or a difference between two
-degrees, and so on which scales each statement is meaningful.
+statement about measures is *meaningful* on a scale if it is invariant under every change of that
+scale. The changes of scale that preserve a ratio or a difference between two degrees therefore
+determine the scales on which each statement is meaningful.
 
 ## Main results
 

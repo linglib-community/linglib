@@ -8,29 +8,27 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Toosarvandani (2016): The Temporal Interpretation of Clause Chaining in Northern Paiute
 
-Northern Paiute chains clauses by asyndetic coordination: a marked clause carries the simultaneous
+Northern Paiute chains clauses by asyndetic coordination. A *marked* clause carries the simultaneous
 suffix *-na* or the sequential suffix *-si*, relative tenses relating its reference time to an
 evaluation time, and the coordinator binds that evaluation time to the reference time of the
-unmarked clause. The sequential suffix is the past, its reference time before its evaluation time;
-the simultaneous suffix is a present whose reference time contains its evaluation time, and so
-overlaps it. The progressive places a reference time within a nonfinal subpart of the
-event time and the perfective around it, and *-na* selects the imperfective, which in a marked
-clause is the progressive.
+unmarked clause. The sequential suffix is the past, its reference time before its evaluation time.
+The simultaneous suffix is a present whose reference time contains its evaluation time, and so
+overlaps it. The progressive places a reference time within a nonfinal subpart of the event time and
+the perfective around it, and *-na* selects the imperfective, which in a marked clause is the
+progressive.
 
-Aspects and relative tenses are elements of the interval algebra, and a marked clause, its
-evaluation time abstracted, is the viewpoint operator along the product of its tense and its
-aspect. The event of a marked clause with suffix `s` and aspect `a` stands to the event of an
-unmarked clause of aspect `b` in the element `(cell b)⁻¹ * s.timing * cell a`, so each truth
-condition is a computation in the algebra: a sequential chain of perfectives holds just in case the
-marked event precedes the unmarked one, and a simultaneous chain of progressives just in case the
-two events share a nonfinal subinterval. Linear order plays no part. When the unmarked clause is
-perfective its run time can serve as the evaluation time, and a chain holds just in case each
-marked event stands to the unmarked one as its element says, the marked clauses unrelated to one
-another; when it is imperfective, the evaluation time the marked clauses share relates them.
-Relative past over the perfective is the perfect, and the simultaneous suffix over the progressive
-is the progressive. Each suffix selects just the aspects over which its tense is informative: over
-the perfective, the present of the simultaneous suffix leaves the event in no relation to the
-evaluation time.
+Aspects and relative tenses are elements of the interval algebra. The relation between the event of
+a marked clause and that of an unmarked one is a product of the aspects of the two clauses and the
+suffix, so each truth condition is a computation in the algebra. A sequential chain of perfectives
+holds just in case the marked event precedes the unmarked one, and a simultaneous chain of
+progressives just in case the two events share a nonfinal subinterval. Linear order plays no part.
+When the unmarked clause is perfective its run time can serve as the evaluation time, and a chain
+holds just in case each marked event stands to the unmarked one as its element says, the marked
+clauses unrelated to one another. When it is imperfective, the evaluation time the marked clauses
+share relates them. Relative past over the perfective is the perfect, and the simultaneous suffix
+over the progressive is the progressive. Each suffix selects just the aspects over which its tense
+is informative. Over the perfective, the present of the simultaneous suffix leaves the event in no
+relation to the evaluation time.
 
 ## Implementation notes
 
@@ -38,10 +36,10 @@ Time is dense without endpoints, where the product of the interval algebra is th
 relations. The context gives each marked clause its reference time. The past is the past tense of
 the point algebra carried to intervals by position. The aspects are the perfective and the
 imperfective, the opposition the simultaneous suffix selects on, and the imperfective has the
-progressive's meaning, overt or null, which the unmarked clause of (39), glossed IPFV, is taken
-to share. The contexts are configurations of run times on the natural numbers, read on dense time
-through an order embedding, which preserves the relation of two intervals. Narrative progression
-is not formalized.
+progressive's meaning, overt or null, which the unmarked clause of (39), glossed IPFV, is taken to
+share. The contexts are configurations of run times on the natural numbers, read on dense time
+through an order embedding, which preserves the relation of two intervals. Narrative progression is
+not formalized.
 
 ## References
 
@@ -311,7 +309,7 @@ def Ev.time : Ev → NonemptyInterval ℕ
   | .dance => ⟨(0, 3), by decide⟩
   | .enter => ⟨(4, 5), by decide⟩
 
-/-- A marked clause of a row: its suffix, its aspect and its event. -/
+/-- A marked clause of a row consists of its suffix, its aspect and its event. -/
 structure Clause where
   /-- The suffix. -/
   suffix : Suffix

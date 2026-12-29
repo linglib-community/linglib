@@ -6,15 +6,16 @@ public import Linglib.Semantics.Plurality.Algebra
 /-!
 # Groups
 
-This file defines Landman's domain with groups on a join semilattice `E` of individuals or
-events. Its atoms are sorted into individuals and groups. Group formation `up` sends a sum of two
-or more individuals to a group and an individual to itself, and membership specification `down`
-sends an atom to the sum of its members, recovering the sum a group was formed from.
+A *group*, such as a committee, is an atom that has members. In Landman's domain with groups, on a
+join semilattice `E` of individuals or events, the atoms are sorted into individuals and groups.
+*Group formation* `up` sends a sum of two or more individuals to a group and an individual to
+itself, and *membership specification* `down` sends an atom to the sum of its members, recovering
+the sum a group was formed from.
 
 ## Main definitions
 
-* `Plurality.GroupStructure E`: a domain with groups, its individual atoms, group formation `up`
-  and membership specification `down`.
+* `Plurality.GroupStructure E`: a domain with groups, its individual atoms, group formation `up` and
+  membership specification `down`.
 * `Plurality.GroupStructure.sums`, `Plurality.GroupStructure.groups`: the sums of individuals and
   the atoms that are not individuals.
 * `Plurality.GroupStructure.finsetModel ι`: the model on finite sets of individuals and groups.
@@ -22,24 +23,24 @@ sends an atom to the sum of its members, recovering the sum a group was formed f
 ## Main results
 
 * `Plurality.GroupStructure.injOn_up`, `Plurality.GroupStructure.surjOn_down`,
-  `Plurality.GroupStructure.down_eq_self`: group formation is one-one, and membership
-  specification is onto and fixes the individuals. Landman states these as conditions; they
-  follow from the others.
+  `Plurality.GroupStructure.down_eq_self`: group formation is one-one, and membership specification
+  is onto and fixes the individuals. Landman states these as conditions; they follow from the
+  others.
 * `Plurality.infinite_of_injective_isMin`: iterated group formation has no finite models.
 
 ## Implementation notes
 
-* `up` and `down` are total, with their laws stated on Landman's domains of the two operations,
-  the sums of individuals for `up` and the atoms for `down`. Sums are finite.
-* The definition is Landman's of 2000. His group formation of 1989 applies to every element,
-  groups and mixed sums included, and forms a new group even from an individual, so it maps the
-  whole domain one-one into its atoms and the domain is infinite (`infinite_of_injective_isMin`).
-  The 2000 definition forms groups from sums of individuals only and lets an individual form
-  itself, so its domains can be finite (`finsetModel`).
+* `up` and `down` are total, with their laws stated on Landman's domains of the two operations, the
+  sums of individuals for `up` and the atoms for `down`. Sums are finite.
+* The definition is Landman's of 2000. His group formation of 1989 applies to every element, groups
+  and mixed sums included, and forms a new group even from an individual, so it maps the whole
+  domain one-one into its atoms and the domain is infinite (`infinite_of_injective_isMin`). The 2000
+  definition forms groups from sums of individuals only and lets an individual form itself, so its
+  domains can be finite (`finsetModel`).
 * Landman's domains have no null element: "we have no use for the empty set in the domain of
-  individuals" ([landman-1989], p. 581). The carrier of a `GroupStructure` here has one, `⊥`,
-  which is no atom and no sum of individuals, so that finite sets are a model; the lemma on
-  iterated group formation is stated for a domain without one.
+  individuals" ([landman-1989], p. 581). The carrier of a `GroupStructure` here has one, `⊥`, which
+  is no atom and no sum of individuals, so that finite sets are a model; the lemma on iterated group
+  formation is stated for a domain without one.
 
 ## References
 

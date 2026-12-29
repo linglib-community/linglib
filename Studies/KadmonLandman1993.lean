@@ -13,33 +13,37 @@ public import Linglib.Data.Examples.Readers
 
 Kadmon and Landman analyze *any CN* as the indefinite *a CN* with its domain widened along a
 contextual dimension, licensed only when the widening makes the statement stronger, a condition
-checked at the narrowest operator over the indefinite; free-choice *any* is the same item under a
-generic interpretation. Widening weakens an existential, so strengthening holds
-[exactly under an antitone context](##forall_strengthening_iff_antitone), which is why Ladusaw's
-downward-entailing contexts license. Adversatives are
+checked at the narrowest operator over the indefinite. Free-choice *any* is the same item under a
+generic interpretation. Widening weakens an existential, so strengthening holds exactly under an
+antitone context, which is why Ladusaw's downward-entailing contexts license. Adversatives are
 downward entailing on a constant perspective, a negated *because*-clause licenses only by
 metalinguistic denial, and conditional antecedents strengthen once the implicit restriction is
-fixed. The generic restriction is a vague property set whose precisifications give the normality
-of GEN.
+fixed. The generic restriction is a vague property set whose precisifications give the normality of
+GEN.
+
+## Main results
+
+* `KadmonLandman1993.forall_strengthening_iff_antitone`: strengthening holds exactly under an
+  antitone context.
 
 ## Implementation notes
 
-* The strengthening condition is stated on a context as a function of the proposition in which
-  *any* occurs, and proved of the contexts the paper analyses: the adversatives on a constant
-  perspective and the antecedent of a conditional.
-* The vague-restriction apparatus is `Set`-based; on a finite enumeration of the
-  precisifications, supervaluation is `Trivalent.supervaluation` over it.
+* The strengthening condition is stated on a context as a function of the proposition in which *any*
+  occurs, and proved of the contexts the paper analyses: the adversatives on a constant perspective
+  and the antecedent of a conditional.
+* The vague-restriction apparatus is `Set`-based; on a finite enumeration of the precisifications,
+  supervaluation is `Trivalent.supervaluation` over it.
 
 ## TODO
 
 * The examples of Sections 1 to 3 are recorded with their judgments and with the paper's
   settle-for-less and metalinguistic-denial readings, and are not yet tested against the
   strengthening condition. That needs, for each example, the narrowest operator over *any* as a
-  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and
-  *because of*, and the generic operator.
-* The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That
-  *almost* modifies a domain-precise universal or a dimensionally universal noun phrase is not
-  yet derived for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
+  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and *because
+  of*, and the generic operator.
+* The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That *almost*
+  modifies a domain-precise universal or a dimensionally universal noun phrase is not yet derived
+  for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
 * Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
   dimensional universality.
 
@@ -83,9 +87,8 @@ theorem forall_strengthening_iff_antitone {World : Type*} {C : Set World → Set
   refine ⟨fun h a b hab ↦ ?_, fun hC D D' hD ↦ de_satisfies_strengthening hC D D' id hD⟩
   simpa [Strengthening, Set.union_eq_left.2 hab] using h {a} {b, a} (Set.subset_insert b {a})
 
-/-- In a UE (monotone) context, widening *weakens* — the opposite of
-strengthening. This is K&L's explanation for why *any* is out in plain
-positive contexts. -/
+/-- In an upward-entailing context, widening *weakens*, the opposite of strengthening. This is
+Kadmon and Landman's explanation of why *any* is out in plain positive contexts. -/
 theorem ue_widening_weakens {World Entity : Type*} {C : Set World → Set World}
     (hUE : Monotone C) (D D' : Set Entity) (P : Entity → Set World)
     (hD : D ⊆ D') : C (⋃ x ∈ D, P x) ⊆ C (⋃ x ∈ D', P x) :=
@@ -321,8 +324,8 @@ def genericSubTrue {Property Entity : Type*} (X : VagueRestriction Property)
     (apply : Property → Set Entity) (R : Set Entity) (scope : Entity → Prop) : Prop :=
   ∃ v ∈ X.precisifications, genericTrue apply R scope v
 
-/-- Domain vagueness yields two precisifications with different domains —
-the room generics need for legitimate exceptions. -/
+/-- Domain vagueness yields two precisifications with different domains, the room generics need for
+legitimate exceptions. -/
 theorem domain_vague_allows_exceptions {Property Entity : Type*}
     (X : VagueRestriction Property) (apply : Property → Set Entity)
     (hVague : isDomainVague X apply) :

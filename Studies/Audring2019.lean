@@ -17,33 +17,41 @@ public import Mathlib.Tactic.FinCases
 # Audring (2019): Mothers or sisters? The encoding of morphological knowledge
 
 A generalization over stored words can be encoded by a mother schema that dominates them or by
-sister links, coindices between the words themselves. This file formalizes the division of labour
-that [audring-2019] draws between the two in a full-entry lexicon.
+sister links, coindices between the words themselves. Audring divides the labour between the two in
+a full-entry lexicon.
 
-A sister link states sameness. The adjectives *boyish*, *foolish* and *childish*
-[share their affix and differ in their bases](##same_affix_contrast), so that no coindex between
-them states what the bases have in common, which is a function. The mother `[N -ish]A` states it
-with a variable. It is [the greatest description that every sister instantiates](##isGLB_ishFamily),
-and the variable also carries productivity, since
-[a stored word generates nothing but itself](##word_generates_iff).
+A *sister link* states sameness. The adjectives *boyish*, *foolish* and *childish* share their affix
+and differ in their bases, so that no coindex between them states what the bases have in common,
+which is a function. The *mother* `[N -ish]A` states it with a variable. It is the greatest
+description that every sister instantiates, and the variable also carries productivity, since a
+stored word generates nothing but itself.
 
-The second-order schema `[N -ful]A ≈ [N -less]A` is a sister link between mother schemas, one
-pattern over the positions of both whose base variables are coindexed. It
-[pairs the two adjectives of one base](##fulLess_pairs_iff). The pairing is
-[no product of conditions on single words](##fulLess_ne_prod), so a mother of the two schemas
-cannot state it. Second-order schemas are also the subject of [booij-2019].
+The *second-order schema* `[N -ful]A ≈ [N -less]A` is a sister link between mother schemas, one
+pattern over the positions of both whose base variables are coindexed. It pairs the two adjectives
+of one base. The pairing is no product of conditions on single words, so a mother of the two schemas
+cannot state it. Second-order schemas are also the subject of Booij.
+
+## Main results
+
+* `Audring2019.same_affix_contrast`: the *-ish* adjectives share their affix and differ in their
+  bases.
+* `Audring2019.isGLB_ishFamily`: the mother is the greatest description that every sister
+  instantiates.
+* `Audring2019.word_generates_iff`: a stored word generates nothing but itself.
+* `Audring2019.fulLess_pairs_iff`: the second-order schema pairs the two adjectives of one base.
+* `Audring2019.fulLess_ne_prod`: the pairing is no product of conditions on single words.
 
 ## Implementation notes
 
-* The words are the CLDF forms of `Data/Wordlist/Audring2019.json`, read by `slots` as a base
-  slot and an affix slot on the flat carrier. This is one tier of the paper's three; the same
+* The words are the CLDF forms of `Data/Wordlist/Audring2019.json`, read by `slots` as a base slot
+  and an affix slot on the flat carrier. This is one tier of the paper's three; the same
   coindexation links the tiers.
 * A sister link between two words is `ConstructionMorphology.Contrast`, sameness outside a set of
   slots and incompatible fillers inside it.
-* Not formalized: the mother as a relational hub for a large family, the lexical mother *child*
-  of *childish* and *childless*, sister schemas that are not productive in both directions
-  (*clueless* without *clueful*), and the two further cases for a mother, an antonymic scale and
-  the feature matrix of an inflectional paradigm.
+* Not formalized: the mother as a relational hub for a large family, the lexical mother *child* of
+  *childish* and *childless*, sister schemas that are not productive in both directions (*clueless*
+  without *clueful*), and the two further cases for a mother, an antonymic scale and the feature
+  matrix of an inflectional paradigm.
 
 ## References
 

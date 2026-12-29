@@ -15,46 +15,46 @@ public import Linglib.Semantics.Modification.Basic
 /-!
 # Chatain and Schlenker (2026): Local accommodation without covert operators
 
-This file formalizes the argument that local accommodation is not the work of a covert node `A`,
-Bochvar's assertion operator, but of Free Enrichment, which conjoins a contextual restriction `R`
-in Strong Kleene with an elementary predicate. An operator whose meaning ignores context
-accommodates at every argument of a λ-abstract or at none, so an elided clause would copy its
-antecedent's choice. One enrichment can project at one argument and accommodate at another, and
-can accommodate one of a trigger's two presuppositions while the other projects.
+A presupposition is *locally accommodated* if it is added to what a clause asserts. Chatain and
+Schlenker argue that this is not the work of a covert node, Bochvar's assertion operator, but of
+*Free Enrichment*, which conjoins a contextual restriction with an elementary predicate. An operator
+whose meaning ignores context accommodates at every argument of a λ-abstract or at none, so an
+elided clause would copy its antecedent's choice. One enrichment can project at one argument and
+accommodate at another, and can accommodate one of a trigger's two presuppositions while the other
+projects.
 
-The source reports, for each sentence of (34), (38) and (39), which of the trigger's two
-presuppositions follow, and [what a clause accommodates](##ChatainSchlenker2026.accommodated) is
-read off those judgments.
-[The gaps Free Enrichment can leave](##Trivalent.range_gapExt_ofProp_inf) are the
-subsets of the trigger's gap, and
-[an operator applied pointwise](##Trivalent.gapExt_comp_eq_or_eq_empty) leaves the whole gap or
-none. [The restriction](##ChatainSchlenker2026.restriction) on which the accommodated
-presuppositions hold wherever the others do
-[leaves the others presupposed outright](##ChatainSchlenker2026.gapExt_enriched), so
-[Free Enrichment derives each reported judgment](##ChatainSchlenker2026.enrichment_derives) and
-[no operator applied pointwise does](##ChatainSchlenker2026.pointwise_not_derives).
-[Enriching by the accommodated presupposition itself](##ChatainSchlenker2026.partial_accommodation)
-leaves only a conditional presupposition, which
-[says nothing where neither presupposition holds](##ChatainSchlenker2026.not_projects_diff).
+The gaps Free Enrichment can leave are the subsets of the trigger's gap, and an operator applied
+pointwise leaves the whole gap or none. The restriction on which the accommodated presuppositions
+hold wherever the others do leaves the others presupposed outright, so Free Enrichment derives each
+reported judgment and no operator applied pointwise does. Enriching by the accommodated
+presupposition itself leaves only a conditional presupposition, which says nothing where neither
+presupposition holds.
+
+## Main results
+
+* `ChatainSchlenker2026.gapExt_enriched`: the restriction leaves the other presuppositions
+  presupposed outright.
+* `ChatainSchlenker2026.enrichment_derives`: Free Enrichment derives each reported judgment.
+* `ChatainSchlenker2026.pointwise_not_derives`: no operator applied pointwise does.
 
 ## Implementation notes
 
-`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its
-theorems follow from the model stated here. It has not been checked against the source's own
-derivation of (34a).
+`restriction` is one enrichment that derives the judgments of (34), (38) and (39), and its theorems
+follow from the model stated here. It has not been checked against the source's own derivation of
+(34a).
 
 A trivalent predicate `P : E → W → Trivalent` is undefined where its presupposition fails. Free
 Enrichment (62) is `Modifier.intersective` at `fun x w ↦ ofProp (R x w)`, written out below as
 `ofProp (R x w) ⊓ P x w`. In the derivation of (26) *take out* is a function into a partial truth
-value, a gap being an effect that the other words are applied through, and Free Enrichment is a
-map on the lexicon, `if R d w then P w d else false`, which agrees with the Strong Kleene
-conjunction because `R` is two-valued (`enrichment_eq_meetMiddle`); the composition rules (63)
-are then functional application and abstraction. With partial truth values a type of their own,
-`A` is a possible word meaning, a function from them to truth values: the case against it is the
-parallelism of ellipsis, not its meaning.
+value, a gap being an effect that the other words are applied through, and Free Enrichment is a map
+on the lexicon, `if R d w then P w d else false`, which agrees with the Strong Kleene conjunction
+because `R` is two-valued (`enrichment_eq_meetMiddle`); the composition rules (63) are then
+functional application and abstraction. With partial truth values a type of their own, `A` is a
+possible word meaning, a function from them to truth values: the case against it is the parallelism
+of ellipsis, not its meaning.
 
-The paper's truth values are three, 1, 0 and #. In the derivation a partial truth value stands
-for them, undefined for #, and `Trivalent.ofPart` reads it back.
+The paper's truth values are three, 1, 0 and #. In the derivation a partial truth value stands for
+them, undefined for #, and `Trivalent.ofPart` reads it back.
 
 ## TODO
 
@@ -100,9 +100,9 @@ theorem pointwise_projects_or_accommodates (f : Trivalent → Trivalent)
 /-- Bochvar's `A` keeps defined values defined, so Table 1 applies to it: inserted in an elided
 clause, it would have to be in the antecedent too ([beaver-krahmer-2001]'s floating `A`). -/
 example (P : E → W → Trivalent) :
-    (∀ x, gapExt ((fun a ↦ ofProp (a = .true)) ∘ P x) = gapExt (P x)) ∨
-      ∀ x, gapExt ((fun a ↦ ofProp (a = .true)) ∘ P x) = ∅ :=
-  pointwise_projects_or_accommodates _ (fun _ _ ↦ ofProp_ne_undefined) P
+    (∀ x, gapExt (Trivalent.assert ∘ P x) = gapExt (P x)) ∨
+      ∀ x, gapExt (Trivalent.assert ∘ P x) = ∅ :=
+  pointwise_projects_or_accommodates _ (fun _ _ ↦ assert_ne_undefined) P
 
 /-! ### Free Enrichment -/
 
@@ -133,7 +133,7 @@ example {E W : Type u} (P : E → W → Trivalent) (R : E → W → Prop)
 
 /-- Enrichment by definedness is local accommodation by `A` (§5.2). -/
 theorem enrichment_by_definedness (P : E → W → Trivalent) :
-    (fun x w ↦ ofProp (P x w ≠ .undefined) ⊓ P x w) = fun x w ↦ ofProp (P x w = .true) :=
+    (fun x w ↦ ofProp (P x w ≠ .undefined) ⊓ P x w) = fun x w ↦ (P x w).assert :=
   funext fun _ ↦ funext fun _ ↦ ofProp_ne_undefined_inf_self _
 
 -- (75)
@@ -147,7 +147,7 @@ theorem enrichment_eq_meetMiddle (R : Prop) [Decidable R] (a : Trivalent) :
 conditional presupposition that `S` implies `T` (§5.2.1), while `A` above the trigger leaves no
 presupposition at all ((35), `Trivalent.gapExt_ofProp`), as does the substrate's
 accommodation of every trigger at once
-(`Presupposition.Formula.isBivalent_middleKleene_accommodate`). -/
+(`Presupposition.Formula.middleKleene_accommodate`). -/
 theorem partial_accommodation (S T : Set W) [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)]
     {f : W → Trivalent} (hf : IsBivalent f) :
     gapExt (fun w ↦ ofProp (w ∈ S) ⊓ Trivalent.restrict (· ∈ S ∩ T) f w) = S \ T := by
@@ -190,7 +190,8 @@ instance {S T : Set W} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (A 
 wherever that presupposition fails. -/
 def Projects (S T G : Set W) (q : Slot) : Prop := (q.set S T)ᶜ ⊆ G
 
-/-- The gap that projects the presuppositions outside `A`: the worlds where one of them fails. -/
+/-- The gap that projects the presuppositions outside `A` consists of the worlds where one of them
+fails. -/
 def projectedGap (S T : Set W) (A : Finset Slot) : Set W := {w | ∃ q ∉ A, w ∉ q.set S T}
 
 section Projects
@@ -396,11 +397,11 @@ end Inferences
 /-- In a knowledge-monotone context `C`, the reading on which the presupposition projects entails
 the reading on which it is accommodated locally (§4.1). -/
 theorem projection_entails_accommodation {C : Trivalent → Trivalent} (hC : IsRegular C)
-    {a : Trivalent} (h : C a = .true) : C (ofProp (a = .true)) = .true :=
-  (eq_of_kLE (hC (kLE_ofProp_eq_true a)) (by simp [h])).symm.trans h
+    {a : Trivalent} (h : C a = .true) : C a.assert = .true :=
+  (eq_of_kLE (hC (kLE_assert a)) (by simp [h])).symm.trans h
 
 /-- Ann's sentence in (26) entails its locally accommodated reading. -/
-example {a : Trivalent} (h : aᶜ = .true) : (ofProp (a = .true))ᶜ = .true :=
+example {a : Trivalent} (h : aᶜ = .true) : a.assertᶜ = .true :=
   projection_entails_accommodation (fun _ _ ↦ compl_kLE_compl) h
 
 end StrongKleene

@@ -12,38 +12,39 @@ public import Linglib.Logic.Trivalent.Quantifier
 /-!
 # Trivalent modal operators
 
-A modal operator over a trivalent proposition is a trivalent quantifier over the accessible
-worlds, so each family of trivalent quantifiers gives a necessity and a possibility. The Strong
-Kleene necessity is true where the proposition is true at every accessible world and false where
-it is false at some accessible world: its truth set is the classical necessity of the truth set
-and its falsity set is the classical possibility of the falsity set. The Weak Kleene necessity has
-the same truth set and is undefined as soon as the proposition is undefined at some accessible
-world, which is universal projection of a presupposition through the modal, Heim's rule for
-attitude verbs. The two agree unless the proposition is false at one accessible world and
-undefined at another, where the Strong Kleene necessity is false and the Weak Kleene one
-undefined. Haug's quantifiers skip undefined instances, and their necessity is false where the
-proposition is false at some accessible world, undefined where it is undefined at every accessible
-world, and true otherwise; these are the epistemic *must* and *might* of
-[egre-rossi-sprenger-2026b], taken over the worlds of an information state.
+A modal operator over a trivalent proposition is a trivalent quantifier over the accessible worlds,
+so each family of trivalent quantifiers gives a necessity and a possibility. The Strong Kleene
+necessity is true where the proposition is true at every accessible world and false where it is
+false at some accessible world.
+
+The Weak Kleene necessity has the same truth set and is undefined as soon as the proposition is
+undefined at some accessible world, which is universal projection of a presupposition through the
+modal, Heim's rule for attitude verbs. The two differ only where the proposition is false at one
+accessible world and undefined at another.
+
+Haug's quantifiers skip undefined instances, and their necessity is false where the proposition is
+false at some accessible world, undefined where it is undefined at every accessible world, and true
+otherwise. Over the worlds of an information state these are the epistemic *must* and *might* of
+Égré, Rossi and Sprenger.
 
 ## Main definitions
 
 * `Trivalent.boxStrong`, `Trivalent.diamondStrong`: the Strong Kleene necessity and possibility
   along a relation.
 * `Trivalent.boxWeak`: the Weak Kleene necessity along a relation.
-* `Trivalent.boxHaug`, `Trivalent.diamondHaug`: the necessity and possibility along a relation
-  that skip undefined instances.
+* `Trivalent.boxHaug`, `Trivalent.diamondHaug`: the necessity and possibility along a relation that
+  skip undefined instances.
 
 ## Main results
 
 * `Trivalent.posExt_boxStrong`, `Trivalent.negExt_boxStrong`: the extensions of the Strong Kleene
   necessity are the core of the truth set and the preimage of the falsity set.
-* `Trivalent.boxWeak_ne_boxStrong_iff`: the two necessities differ exactly where the proposition
-  is false at an accessible world and undefined at another.
+* `Trivalent.boxWeak_ne_boxStrong_iff`: the two necessities differ exactly where the proposition is
+  false at an accessible world and undefined at another.
 * `Trivalent.boxWeak_kLE_boxStrong`: the Weak Kleene necessity has at most the information of the
   Strong Kleene one.
-* `Trivalent.boxStrong_ofProp_eq_true`: Bochvar's assertion operator commutes with the Strong
-  Kleene necessity.
+* `Trivalent.boxStrong_assert`: Bochvar's assertion operator commutes with the Strong Kleene
+  necessity.
 * `Trivalent.negExt_boxHaug`: Haug's necessity is false exactly where the Strong Kleene one is.
 * `Trivalent.compl_boxHaug`: Haug's modal operators are dual under Kleene's negation.
 
@@ -147,11 +148,10 @@ theorem boxStrong_ofProp (p : W → Prop) :
     boxStrong R (fun u ↦ ofProp (p u)) = fun w ↦ ofProp (□[R] p w) :=
   funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Box]) (by simp [Box, Diamond])
 
-open Classical in
 /-- Bochvar's assertion operator, which turns undefined into false, commutes with the Strong Kleene
 necessity. -/
-theorem boxStrong_ofProp_eq_true :
-    boxStrong R (fun u ↦ ofProp (φ u = .true)) = fun w ↦ ofProp (boxStrong R φ w = .true) :=
+theorem boxStrong_assert :
+    boxStrong R (fun u ↦ (φ u).assert) = fun w ↦ (boxStrong R φ w).assert :=
   funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Box]) (by simp [Box, Diamond])
 
 variable {R φ ψ}

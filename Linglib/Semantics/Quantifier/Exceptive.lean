@@ -9,10 +9,9 @@ public import Mathlib.Order.Minimal
 # Exceptive quantifiers
 
 An exceptive, as in *every student but John*, subtracts a set `C` from the restrictor `A` of a
-determiner denotation `Q`. This file defines two conditions on the subtraction at a scope `B`. It is
-restrictive when `Q (A \ C) B` holds and `Q A B` does not. The set `C` is the exception set when it
-is the least set `S` such that `Q (A \ S) B` holds. These are von Fintel's semantics of the free
-exceptive and of the *but*-phrase.
+determiner denotation `Q`. The subtraction is *restrictive* at a scope `B` if `Q (A \ C) B` holds
+and `Q A B` does not. The set `C` is the *exception set* if it is the least set `S` such that
+`Q (A \ S) B` holds. These are von Fintel's semantics of the free exceptive and of the *but*-phrase.
 
 ## Main results
 
@@ -25,14 +24,14 @@ exceptive and of the *but*-phrase.
 
 ## Implementation notes
 
-Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and
-disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally
-`R ≤ S` and `no R S` definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness
-condition is equivalent to the definition only for an exception set within the restrictor, which
-the definition entails and the formulation does not.
+Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and disjointness
+`Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally `R ≤ S` and `no R S`
+definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness condition is equivalent to
+the definition only for an exception set within the restrictor, which the definition entails and the
+formulation does not.
 
-Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one,
-and `Restrictive` is contradictory.
+Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one, and
+`Restrictive` is contradictory.
 
 ## References
 
@@ -50,7 +49,7 @@ variable {α : Type*} {Q : Det α} {A C B : Set α}
 /-! ### Domain subtraction with restrictiveness and the exception set -/
 
 /-- Subtracting `C` from the restrictor is restrictive when the quantification holds with the
-subtraction and fails without it, (17) of [von-fintel-1993] and his semantics of the free
+subtraction and fails without it, (17) of [von-fintel-1993] and the semantics there of the free
 exceptive (38). -/
 @[mk_iff]
 structure Restrictive (Q : Det α) (A C B : Set α) : Prop where
@@ -59,9 +58,9 @@ structure Restrictive (Q : Det α) (A C B : Set α) : Prop where
   /-- The quantification fails without the subtraction. -/
   not_apply : ¬ Q A B
 
-/-- `C` is the exception set of the quantification when it is the least set whose subtraction
-from the restrictor makes the quantification true, (20) and (21) of [von-fintel-1993] and his
-semantics of the *but*-phrase. -/
+/-- `C` is the exception set of the quantification when it is the least set whose subtraction from
+the restrictor makes the quantification true, (20) and (21) of [von-fintel-1993] and the semantics
+there of the *but*-phrase. -/
 def IsExceptionSet (Q : Det α) (A C B : Set α) : Prop :=
   IsLeast {S | Q (A \ S) B} C
 

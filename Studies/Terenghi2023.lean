@@ -11,13 +11,19 @@ public import Linglib.Languages.Romance.Spanish.Pronouns
 
 A demonstrative locates its referent near a discourse atom, and a measure can further class the
 vectors from that atom by length, so every system has a person core that distance contrasts modify.
-A term locates the referents in the image of its anchors under a relation of atoms to referents,
-and the measure narrows the relation: those of a three-way measure [partition
-NEAR](##Vectors.existsUnique_near). Mundari [grades each of its terms, Brazilian Portuguese only its
-non-local term and Satawal only its participant terms](##graded). A demonstrative read at such a
-relation [denotes where its term locates](##mem_denote_near_iff), Harbour's semantics when there is
-no measure. Spanish *ese* [has two readings that overlap but differ](##ese_readings), of which only
-the hearer's [narrows the *ese* of the grammars](##ese_anchors).
+A term locates the referents in the image of its anchors under a relation of atoms to referents, and
+the measure narrows the relation. The relations of a three-way measure partition NEAR. Mundari
+grades each of its terms, Brazilian Portuguese only its non-local term and Satawal only its
+participant terms. A demonstrative read at such a relation denotes where its term locates, which is
+Harbour's semantics if there is no measure. Spanish *ese* has two readings that overlap but differ,
+of which only the hearer's narrows the *ese* of the grammars.
+
+## Main results
+
+* `Terenghi2023.Vectors.existsUnique_near`: the relations of a three-way measure partition NEAR.
+* `Terenghi2023.graded`: which terms each language grades.
+* `Terenghi2023.mem_denote_near_iff`: a demonstrative denotes where its term locates.
+* `Terenghi2023.ese_readings`, `Terenghi2023.ese_anchors`: the two readings of Spanish *ese*.
 
 ## Implementation notes
 
@@ -30,10 +36,10 @@ the hearer's [narrows the *ese* of the grammars](##ese_anchors).
   length for NEAR to apply. The paper's offsets `n₁ < n₂` are taken as `1` and `2`.
 * The first, second and third terms of Mundari and Satawal anchor on the author, hearer and
   non-participant cells, and the local and non-local terms of Brazilian Portuguese on the
-  participant and non-participant cells; a reinforcer that centres the local term on the speaker
-  or the hearer narrows its anchors, and Satawal's contact term is the innermost class of its
-  person term. The paper describes Mundari's third term as measuring distance from both
-  participants; it anchors on the others' atom, as the non-participant term does throughout.
+  participant and non-participant cells; a reinforcer that centres the local term on the speaker or
+  the hearer narrows its anchors, and Satawal's contact term is the innermost class of its person
+  term. The paper describes Mundari's third term as measuring distance from both participants; it
+  anchors on the others' atom, as the non-participant term does throughout.
 
 ## TODO
 
@@ -57,7 +63,7 @@ open SpeechAct
 
 /-! ### Proximity and distance classes -/
 
-/-- The vectors of a context: the length of the vector from the region of each discourse atom to
+/-- The vectors of a context are the length of the vector from the region of each discourse atom to
 each referent, and the cut-offs `r₋ₙ` of the lengths, `r₋₀` the maximal length for NEAR to
 apply. -/
 structure Vectors (E D : Type*) where

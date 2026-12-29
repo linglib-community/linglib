@@ -7,19 +7,19 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Pragmatics.RSA.Parse
 
 /-!
-# Exhaustivity and anti-exhaustivity in the Rational Speech Act framework
+# Cremers, Wilcox and Spector (2023): Exhaustivity in the Rational Speech Act framework
 
-This file formalizes the Rational Speech Act models that Cremers, Wilcox and Spector compare on
-the symmetry problem: after *A*, where *A and B* was available, does the listener's belief in the
-world of both rise above its prior? Each model's section ends in its verdict, stated with
-`Setting.AntiExhaustive` and `Setting.Exhaustive` (6b).
+Cremers, Wilcox and Spector compare Rational Speech Act models on the *symmetry problem*. A speaker
+says *A* where *A and B* was available. An interpretation is *exhaustive* if the listener's belief
+in the world of both falls below its prior, and *anti-exhaustive* if it rises above it (6b). The
+models differ in which of the two they allow.
 
 ## Implementation notes
 
 * The supervaluationist speaker takes any prior on exhaustification; the paper fixes
   `P(i_exh) = 1/2` only in its fit (Appendix B.3).
-* The wonky models share one speaker on worlds and backgrounds, and their posteriors are (A.5a)
-  and (A.5b). Lexical uncertainty and intentions take the interpretations equiprobable.
+* The wonky models share one speaker on worlds and backgrounds, and their posteriors are (A.5a) and
+  (A.5b). Lexical uncertainty and intentions take the interpretations equiprobable.
 
 ## TODO
 
@@ -176,7 +176,7 @@ end Sums
 
 /-! ### Priors and parameters -/
 
-/-- The parameters of a model: the prior of the world of both, the rationality, and the costs of
+/-- The parameters of a model are the prior of the world of both, the rationality, and the costs of
 the two conjunctions, *A* costing nothing. -/
 structure Setting where
   /-- The prior probability of the world where both A and B hold. -/
@@ -539,7 +539,7 @@ noncomputable def worldKernel : Kernel Background World := Kernel.ofFunOfCountab
 instance : IsMarkovKernel (worldKernel s) :=
   inferInstanceAs (IsMarkovKernel (Kernel.ofFunOfCountable _))
 
-/-- The prior of Degen and colleagues' listener: a background, then a world under it (item 4). -/
+/-- The prior of Degen and colleagues' listener is a background, then a world under it (item 4). -/
 noncomputable def wonkyJoint : Measure (World × Background) :=
   (β ⊗ₘ worldKernel s).map Prod.swap
 
@@ -744,8 +744,8 @@ noncomputable def svL0 (i : Interpretation) : Kernel Message (World × QUD) :=
 instance (i : Interpretation) : IsFiniteKernel (svL0 s ρ i) :=
   inferInstanceAs (IsFiniteKernel (RSA.literalListener _ _))
 
-/-- The supervaluationist speaker, who maximizes her expected utility over the interpretations
-under the prior `ν` (items 4 and 5). -/
+/-- The supervaluationist speaker, who maximizes expected utility over the interpretations under the
+prior `ν` (items 4 and 5). -/
 noncomputable def svSpeaker : Kernel (World × QUD) Message :=
   RSA.speaker s.lam s.cost (RSA.parseListener fun i ↦ (svL0 s ρ i).map answer)
     fun x ↦ ν.prod (Measure.dirac (answer x))

@@ -15,46 +15,35 @@ public import Mathlib.Order.Concept
 /-!
 # The person feature geometry
 
-The *participant set* of a referent is the set of speech-act roles it includes: the speaker, the
-addressee, both or neither. This file says what the three person features refer to, in terms of
-participant sets, and gives the dependency among them, their geometry.
+The *participant set* of a referent is the set of speech-act roles it includes, which may be the
+speaker, the addressee, both or neither. The feature [participant] is about both roles, [speaker]
+about the speaker and [addressee] about the addressee, and a participant set *bears* a feature if it
+includes a role the feature is about. An inclusive *we* bears all three, and a third person none.
 
-[participant] is about both roles, [speaker] about the speaker and [addressee] about the
-addressee, and a participant set bears a feature when it includes a role the feature is about:
-the speaker with the addressee bears all three, and a third party none. A group includes a role
-as soon as one of its members does, so a union bears a feature exactly when one of its parts
-does.
-
-[speaker] and [addressee] each depend on [participant]: a participant set that bears either
-bears [participant]. The dependency is entailment, one feature depending on another exactly when
-every participant set that bears the first bears the second. Harley and Ritter note that in a
-geometry not every entailment is a dependence; among the person features the two coincide.
-
-A bundle of features is well formed when it contains [participant] whenever it contains either
-of the others. There are five well-formed bundles, they are exactly the bundles that some family
-of participant sets has in common, and with all three features no two participant sets have the
-same bundle.
+[speaker] and [addressee] each *depend* on [participant], since a participant set that bears either
+bears [participant]. The dependencies form the *geometry* of the features. A bundle of features is
+*well formed* if it contains [participant] whenever it contains either of the others.
 
 ## Main definitions
 
 * The dependency order on `Feature`, [participant] below [speaker] and [addressee].
-* `Feature.roles f`: the roles the feature `f` is about.
-* `Bears s f`: the participant set `s` includes a role that `f` is about.
-* `bundle F s`: the features of the inventory `F` that `s` bears, as a map preserving unions.
+* `Person.Feature.roles f`: the roles the feature `f` is about.
+* `Person.Bears s f`: the participant set `s` includes a role that `f` is about.
+* `Person.bundle F s`: the features of the inventory `F` that `s` bears, as a map preserving unions.
 
 ## Main results
 
-* `Feature.le_iff_forall_bears`: dependency is entailment.
-* `card_wellFormed`: there are five well-formed bundles.
-* `wellFormed_iff_isIntent`: the well-formed bundles are those some family of participant sets
-  has in common.
-* `bundle_univ_injective`: the three features tell the participant sets apart.
+* `Person.Feature.le_iff_forall_bears`: dependency is entailment.
+* `Person.card_wellFormed`: there are five well-formed bundles.
+* `Person.wellFormed_iff_isIntent`: the well-formed bundles are those some family of participant
+  sets has in common.
+* `Person.bundle_univ_injective`: the three features tell the participant sets apart.
 
 ## Implementation notes
 
-The dependency among the features is given here and not with the features, since that [speaker]
-and [addressee] depend on [participant], and not the reverse, supposes what the features are
-about. It is given by cases, and a theorem states it as entailment between features.
+The dependency among the features is given here and not with the features, since that [speaker] and
+[addressee] depend on [participant], and not the reverse, supposes what the features are about. It
+is given by cases, and a theorem states it as entailment between features.
 
 ## References
 

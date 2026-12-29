@@ -9,23 +9,20 @@ public import Mathlib.Order.KrullDimension
 /-!
 # Number features as region operators
 
-Harbour decomposes grammatical number into three features acting on a region of a
-join-semilattice of individuals. `[±atomic]` keeps the region's atoms or the rest and `[±minimal]`
-its minimal elements or the rest. `[±additive]` cuts the region in two and keeps the elements whose
-join with any element on their side of the cut stays on it, or the rest. The height of the cut is
-not fixed by the region, and is an argument of the operator. Features compose by application, so
-the dual is `[+minimal]` applied to `[−atomic]`, and the trial `[+minimal]` applied to `[−minimal]`
-applied to `[−atomic]`.
+Harbour decomposes grammatical number into three features acting on a region of a join-semilattice
+of individuals. `[±atomic]` keeps the region's atoms or the rest and `[±minimal]` its minimal
+elements or the rest. `[±additive]` cuts the region in two and keeps the elements whose join with
+any element on their side of the cut stays on it, or the rest. The height of the cut is not fixed by
+the region, and is an argument of the operator. Features compose by application, so the dual is
+`[+minimal]` applied to `[−atomic]`, and the trial `[+minimal]` applied to `[−minimal]` applied to
+`[−atomic]`.
 
-`[±atomic]` is an intersective modifier of regions, the meet with a fixed set, and `[±minimal]` is
-not: which elements it keeps depends on the region. Applying `[−minimal]` repeatedly strips a region
-of its layers, so that `[+minimal]` after `n` applications of `[−minimal]` selects the elements of
-height `n` in the region.
+`[±atomic]` is an intersective modifier of regions and `[±minimal]` is not, since which elements it
+keeps depends on the region.
 
 A number head carries a bundle of features, whose values compose in a fixed order. `[±atomic]` and
-`[±minimal]` commute with the preimage along a strictly monotone map along which parts lift, such as
-cardinality, so what they select from a lattice of individuals can be computed on their numbers.
-`[±additive]` does not, since the map need not preserve joins.
+`[±minimal]` commute with the map from individuals to their cardinalities, so what they select from
+a lattice of individuals can be computed on their numbers. The same does not hold of `[±additive]`.
 
 ## Main definitions
 
@@ -39,8 +36,8 @@ cardinality, so what they select from a lattice of individuals can be computed o
 ## Main results
 
 * `Number.isIntersective_restrictAtomic`: `[±atomic]` is intersective.
-* `Number.singular_subset_minimal`: in a region without the null individual an atom is minimal,
-  so `[+atomic]` entails `[+minimal]`.
+* `Number.singular_subset_minimal`: in a region without the null individual an atom is minimal, so
+  `[+atomic]` entails `[+minimal]`.
 * `Number.restrictMinimal_false_eq_empty_iff`: `[−minimal]` is empty exactly on quantized regions.
 * `Number.mem_atomize_iterate_restrictMinimal_false_iff`: `[+minimal]` after `n` applications of
   `[−minimal]` selects the elements of height `n`.
@@ -56,9 +53,9 @@ Harbour presupposes that the element lies in the region (`[±minimal]`) and in t
 bounded or unbounded by the value that introduces it; here it is the side of the cut the element
 lies on, and the cut is given by the set of the elements above it. Under recursion the feature
 applies twice, with a cut for each application. Minimality is mathlib's `Minimal`, exposed as
-`Mereology.atomize`. With a null individual in the region an atom has a proper part, so
-`[+atomic]` no longer entails `[+minimal]`; Martí's revision of `[±minimal]` for that case, which
-counts only parts of nonzero numerosity, is not modelled.
+`Mereology.atomize`. With a null individual in the region an atom has a proper part, so `[+atomic]`
+no longer entails `[+minimal]`; Martí's revision of `[±minimal]` for that case, which counts only
+parts of nonzero numerosity, is not modelled.
 
 `[−atomic]` gives the exclusive plural. Whether the inclusive reading in downward-entailing contexts
 is a second meaning or an implicature is open. Martí argues for the former within Harbour's

@@ -17,64 +17,50 @@ public import Mathlib.Data.Multiset.Filter
 # Bill, Gonzalez, Driemel, Makharoblidze and Pintér (2025): Is DP conjunction always complex?
 
 Georgian and Hungarian conjoin two noun phrases with a J particle alone, with a μ particle on each
-conjunct, or with both. A sentence type `s` pronounces the set `s.pronounced` of the heads of
-Mitrović and Sauerland's structure, J and a μ for each conjunct, and we order the sentence types
-by inclusion of these sets: the J-μ type lies above the J and the μ type, which are incomparable.
-The particle `exponent l h` pronounces the head `h` in the language `l`, and `exponence l` is the
-realization in which a sentence type realizes each head it pronounces as that particle. Each of
-the paper's examples realizes a sentence type of its language and each type has an example,
-`exists_marked_eq_realize` and `exists_example_realizing`, with the particles written as their
-language file entries say, `printed`. The J-μ type alone realizes every head,
-`isDefective_transpose_exponence_iff`.
+conjunct, or with both. A *sentence type* pronounces some of the heads of Mitrović and Sauerland's
+structure, J and a μ for each conjunct, and the sentence types are ordered by inclusion of these
+sets. The J-μ type lies above the J and the μ type, which are incomparable.
 
-Each head's particle stands on a side of a conjunct, and the pattern of a sentence type is the
-join of the patterns of the heads it pronounces. The J type is monosyndetic A co-B and the μ type
-bisyndetic A-co B-co, two of the nine binary patterns with at most one coordinator on a
-coordinand; the J-μ type is their join, `pattern_jMu`, with two coordinators on its second
-conjunct, `card_pattern_le_one_iff`.
+A structure for the conjunction is J over the two noun phrases or J over a μ phrase for each, and an
+*account* gives each sentence type a structure, among whose heads are the heads it pronounces. With
+a conjunctive J both structures denote *every* on the conjuncts, and the accounts are two, differing
+in the structure of J expressions. An account yields two measures of difficulty, the number of heads
+of the structure and the number of them that the sentence leaves unpronounced, the measure of the
+Transparency Principle.
 
-A structure for the conjunction is J over the two noun phrases or J over a μ phrase for each, and
-an account gives each sentence type a structure, among whose heads are the heads it pronounces.
-With a conjunctive J both structures denote *every* on the conjuncts,
-`Structure.denote_eq_every`, and the accounts are two, differing in the structure of J
-expressions, `Account.eq_universal_or_eq_bareJ`. We define two measures of difficulty on an
-account `a`, the number `a.complexity s` of heads of the structure and the number `a.covert s` of
-them that the sentence leaves unpronounced, the measure of the Transparency Principle. Where a
-sentence type that pronounces more is no more complex, `a.covert` is strictly antitone,
-`Account.covert_strictAntiOn`, and the J-μ type leaves no head covert on either account,
-`Account.covert_jMu`.
+Georgian children replayed the sentences of one type more than those of another exactly when the
+type pronounces more. Children replay the sentences they find difficult, so a measure of difficulty
+should make J-μ harder than J and μ, and these two equal. Neither measure does so on either account.
 
-A group replayed sentences of type `s` more than those of type `t`, `PlayedMore g s t`, when the
-follow-up contrast between the two is significant at .05 in that direction. Georgian children
-replayed a sentence type more exactly when it pronounces more, `playedMore_child_iff`, and a
-measure orders the sentence types as their replays do exactly when J-μ exceeds J and μ and these
-two are equal, `desiderata_iff`. Children replay the sentences they find difficult, so this is the
-order of difficulty the data show. Neither measure meets the conditions on either account,
-`not_desiderata_covert` and `not_desiderata_complexity`.
+In a trial three objects are shown and the sentence says of two of them that they are on the table.
+An end state is accurate if it satisfies the sentence exhaustified against the alternatives *o is on
+the table*, which holds of the two mentioned objects alone.
 
-In a trial three objects are shown and the sentence says of two of them that they are on the
-table. An end state is the set of objects on the table, so a noun phrase with quantifier `q` is
-on the table at the end states `onTable q` of which `q` holds. The subject of the test sentence
-denotes *every* on the mentioned objects on either account, `denote_mentioned`. An end state is
-accurate when it satisfies the sentence
-exhaustified against the alternatives *o is on the table*, which holds of the two mentioned
-objects alone, `accurate_iff`, and it satisfies the sentence unexhaustified without being
-accurate when every object is on the table, `subset_and_not_accurate_iff`.
+## Main results
+
+* `BillEtAl2025.exists_example_realizing`: each sentence type has an example.
+* `BillEtAl2025.Account.eq_universal_or_eq_bareJ`: the accounts are two.
+* `BillEtAl2025.playedMore_child_iff`: children replayed a type more if and only if it pronounces
+  more.
+* `BillEtAl2025.not_desiderata_covert`, `BillEtAl2025.not_desiderata_complexity`: neither measure
+  fits the replays on either account.
+* `BillEtAl2025.accurate_iff`: the accurate end state has the two mentioned objects on the table and
+  no other.
 
 ## Implementation notes
 
 * The type-shifter of a conjunct is not a `Head`. No sentence type pronounces it, so counting it
   would add the same number to both measures for all sentence types with one structure.
 * The structures are the two simplified ones the paper draws, and `Account.bareJ` stands for the
-  accounts of Szabolcsi and of Haslinger and colleagues, whose own analyses are not formalized.
-  In the structure without μ phrases J coordinates the lifts of the noun phrases, since a
-  coordinator denotes at the conjoinable types, and the collective reading of J is left out, as
-  in the paper. The sentence types are the paper's three, which leave out expressions with one μ.
-* A difference is a printed p-value significant at .05, `PValue.Significant`, and its direction
-  the sign of the printed estimate.
-* An error is classified by the number of mentioned objects on the table, as the analysis script
-  in the paper's supplementary materials classifies it. An end state with one mentioned object
-  and the unmentioned one thus has only one of the mentioned objects.
+  accounts of Szabolcsi and of Haslinger and colleagues, whose own analyses are not formalized. In
+  the structure without μ phrases J coordinates the lifts of the noun phrases, since a coordinator
+  denotes at the conjoinable types, and the collective reading of J is left out, as in the paper.
+  The sentence types are the paper's three, which leave out expressions with one μ.
+* A difference is a printed p-value significant at .05, `PValue.Significant`, and its direction the
+  sign of the printed estimate.
+* An error is classified by the number of mentioned objects on the table, as the analysis script in
+  the paper's supplementary materials classifies it. An end state with one mentioned object and the
+  unmentioned one thus has only one of the mentioned objects.
 * A row marks the words that pronounce a head, each with the head and the particle it is, and
   `exists_span_iff_glossed` checks the marks against the gloss line.
 
@@ -194,7 +180,7 @@ def particles (l : Language) : List (String × Bool × Coordinator) :=
   [((exponent l .j).morph.form, true, exponent l .j),
     ((exponent l (.mu 0)).morph.form, false, exponent l (.mu 0))]
 
-/-- The particles of a row's language that the row prints, in order: the occurrences of their
+/-- The particles of a row's language that the row prints, in order, are the occurrences of their
 forms among the morphemes of the row. -/
 def printedParticles (e : Datum) : List (Bool × Coordinator) :=
   [Language.georgian, .hungarian].flatMap fun l ↦

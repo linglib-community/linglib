@@ -6,9 +6,9 @@ public import Linglib.Core.Logic.Function.DependsOn
 /-!
 # The individuals a tree of numbers depends on
 
-This file determines the individuals whose membership in the scope matters to the determiner
-denotation of a tree. A tree is constant on its `n`-th row if whether it holds of an `n`-element
-restrictor does not depend on the scope.
+The determiner denotation of a tree of numbers depends on the membership in the scope of some
+individuals and not of others. A tree is *constant* on its `n`-th row if whether it holds of an
+`n`-element restrictor does not depend on the scope.
 
 ## Main definitions
 
@@ -17,10 +17,10 @@ restrictor does not depend on the scope.
 
 ## Main results
 
-* `Quantifier.NumberTree.dependsOn_toDet_compl_singleton_iff`: the determiner denotation of a
-  tree at `A` lives on `{e}ᶜ` if and only if `e ∉ A` or the tree is constant on the row of `A`.
-* `Quantifier.NumberTree.isLeast_dependsOn_toDet`: the restrictor is the least set the
-  determiner denotation of a tree lives on, if the tree is not constant on the restrictor's row.
+* `Quantifier.NumberTree.dependsOn_toDet_compl_singleton_iff`: the determiner denotation of a tree
+  at `A` lives on `{e}ᶜ` if and only if `e ∉ A` or the tree is constant on the row of `A`.
+* `Quantifier.NumberTree.isLeast_dependsOn_toDet`: the restrictor is the least set the determiner
+  denotation of a tree lives on, if the tree is not constant on the restrictor's row.
 
 ## References
 

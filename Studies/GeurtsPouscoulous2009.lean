@@ -10,34 +10,42 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Geurts and Pouscoulous (2009): Embedded implicatures?!?
 
-This file formalizes the theoretical frame of [geurts-pouscoulous-2009]'s experimental case against
-conventionalist theories of scalar implicature ([chierchia-2004], [fox-2007],
-[chierchia-fox-spector-2008]), which posit a silent exhaustivity operator adjoinable to any clause
-and predict local scalar inferences systematically. The operator `Exhaustification.exh` denies every
-alternative its prejacent does not entail; under a belief verb the parse with it below the verb
-yields the local reading, that the agent believes *some but not all*, and the parse above it the
-global reading, that the agent believes *some* and does not believe *all* (`local_reading`). The
-paper's Gricean reply is that the local reading follows from the global one whenever the agent is
-opinionated on the stronger alternative (`local_of_global_of_opinionated`), while the analogous
-derivation for a universal quantifier needs a uniformity assumption across the domain
-(`all_not_all_of_uniform`) that is far less plausible, so seemingly local inferences are expected
+*Conventionalist* theories of scalar implicature, as in Chierchia and in Fox, posit a silent
+exhaustivity operator adjoinable to any clause and predict local scalar inferences systematically.
+Geurts and Pouscoulous argue against them from experiments. Under a belief verb, the parse with the
+operator below the verb yields the *local* reading, that the agent believes *some but not all*. The
+parse above it yields the *global* reading, that the agent believes *some* and does not believe
+*all*.
+
+The Gricean reply is that the local reading follows from the global one if the agent is opinionated
+on the stronger alternative. The analogous derivation for a universal quantifier needs a uniformity
+assumption across the domain that is far less plausible, so seemingly local inferences are expected
 under *believe* and nowhere else.
 
-Mainstream conventionalism predicts the local construal wherever the embedding scope is not
-downward entailing (`PredictsLocalSI`, weakly `PredictsLocalSIWeak`). The third experiment's
-verification items are reconstructed as situations in which the classical and the local construal
-of each sentence conflict (`rows_construals_conflict`); participants answered by the classical
-construal throughout (`rows_observed_classical`), against the prediction derived from the scope
-monotonicity of the five quantifiers (`rows_predicted_mainstream`).
+Mainstream conventionalism predicts the local construal wherever the embedding scope is not downward
+entailing. In the third experiment the classical and the local construal of each sentence conflict,
+and participants answered by the classical construal throughout.
+
+## Main results
+
+* `GeurtsPouscoulous2009.local_reading`: the two parses give the local and the global reading.
+* `GeurtsPouscoulous2009.local_of_global_of_opinionated`: the local reading follows for an
+  opinionated agent.
+* `GeurtsPouscoulous2009.all_not_all_of_uniform`: the universal quantifier needs a uniformity
+  assumption.
+* `GeurtsPouscoulous2009.rows_construals_conflict`: the two construals of each test sentence
+  conflict.
+* `GeurtsPouscoulous2009.rows_observed_classical`,
+  `GeurtsPouscoulous2009.rows_predicted_mainstream`: the answers and the conventionalist prediction.
 
 ## Implementation notes
 
 * The experiments' response rates (Tables 2–5) are recorded as features of the rows, with the
   verification and bracketed prediction rates turned into majority responses; the paper's
-  statistical tests and its methodological argument that the inference paradigm inflates rates
-  stay in prose.
-* The verification situations are three squares and three circles. The paper prints the stimulus
-  for *all* (`figure2`) and gives only the conditions the others satisfy, which the other situations
+  statistical tests and its methodological argument that the inference paradigm inflates rates stay
+  in prose.
+* The verification situations are three squares and three circles. The paper prints the stimulus for
+  *all* (`figure2`) and gives only the conditions the others satisfy, which the other situations
   here meet.
 * The paper's remark that lexicalist conventionalism reaches only the local reading is not
   formalized; `exh` is the syntax-based variant's operator.

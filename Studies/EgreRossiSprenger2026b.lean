@@ -11,42 +11,32 @@ public import Linglib.Semantics.Conditionals.Basic
 # Égré, Rossi and Sprenger (2026): Trivalent conditionals, Kratzer style
 
 Égré, Rossi and Sprenger extend the three-valued semantics of indicative conditionals to epistemic
-*must* and *might*. A sentence takes a value at a context `s`, a set of worlds, and a world `w`.
-The Boolean connectives are those of [cooper-1968]: Kleene's negation, and a conjunction and a
-disjunction that skip a void operand. The modals are the necessity and possibility of Haug's
-quantifiers, which skip void instances, along the relation of each world to the worlds of the
-context: *must A* is false if `A` is false somewhere in `s`, void if `A` is void throughout `s`,
-and true otherwise. The restriction of `s` to `A` keeps the worlds of `s` at which
-`A` is not false, `s/A = {w ∈ s | ⟦A⟧^{s,w} ≠ 0}`, and the update `s[A]` is `s/A` if `A` is not
-false at any world of `s/A` relative to `s/A`, and empty otherwise. The conditional is a binary
-connective that restricts the context of its consequent: `⟦A → B⟧^{s,w}` is `⟦B⟧^{s[A],w}` if
-`w ∈ s[A]`, and void otherwise.
+*must* and *might*. A sentence takes a value, true, false or *void*, at a *context*, which is a set
+of worlds, and a world. The Boolean connectives are those of Cooper, Kleene's negation with a
+conjunction and a disjunction that skip a void operand. *Must A* is false if `A` is false somewhere
+in the context, void if `A` is void throughout it, and true otherwise. The restriction of a context
+to `A` keeps its worlds at which `A` is not false. The conditional is a binary connective that
+restricts the context of its consequent, and it is void at the worlds the restriction removes.
 
-A context accepts a sentence that is false at none of its worlds. On sentences whose value does
-not depend on the context, the update is the restriction and the conditional has Cooper's truth
-table, so import-export holds for such antecedents. A context accepts *if A, B* exactly when its
-update with `A` accepts `B`. Hence *if A, B*, *if A, must B* and *must (if A, B)* are accepted by
-the same contexts, although the first can be true where the second is false, and a conditional
-with nonmodal parts is accepted exactly when the strict conditional over the context holds. No
-nonempty context accepts *might p and not p* and every update with it is empty. Consequence
-preserves acceptance: it validates modus ponens, the inference from `A` to *must A* and back, and
-the commutation of the conditional with both modals.
+A context *accepts* a sentence that is false at none of its worlds. A context accepts *if A, B*
+exactly when its update with `A` accepts `B`. Hence *if A, B*, *if A, must B* and *must (if A, B)*
+are accepted by the same contexts, although the first can be true where the second is false. No
+nonempty context accepts *might p and not p*. Consequence preserves acceptance. It validates modus
+ponens, the inference from `A` to *must A* and back, and the commutation of the conditional with
+both modals.
 
-The probability of a sentence at a context is the probability of its valuation there, the weight
-of its truth among the worlds where it is not void. A context accepts a sentence exactly when
-every probability measure that gives the context probability one gives the sentence probability
-one, and under such a measure a modal sentence has probability zero or one. A conditional with
-nonmodal parts has the conditional probability of its consequent given its antecedent, and *if A,
-must B* is at most as probable as *if A, B*. When a fair die has been tossed, *the outcome is
-greater than one* has probability 5/6 and *the outcome must be greater than one* has probability
-zero. On a finite set of worlds, consequence is preservation of probability one under the measures
-that give a context probability one and each of its worlds positive probability.
+The probability of a sentence at a context is the weight of its truth among the worlds where it is
+not void. A context accepts a sentence exactly when every probability measure that gives the context
+probability one gives the sentence probability one. A conditional with nonmodal parts has the
+conditional probability of its consequent given its antecedent. When a fair die has been tossed,
+*the outcome is greater than one* has probability 5/6 and *the outcome must be greater than one* has
+probability zero.
 
 ## Implementation notes
 
-A sentence is its valuation, a function `Set W → W → Trivalent`, as in domain semantics, so
-results stated for all such functions hold of the formulas of every model. The nonmodal fragment
-is replaced by the property that the proofs use, that the value does not depend on the context.
+A sentence is its valuation, a function `Set W → W → Trivalent`, as in domain semantics, so results
+stated for all such functions hold of the formulas of every model. The nonmodal fragment is replaced
+by the property that the proofs use, that the value does not depend on the context.
 
 The value of a sentence at a world `w` outside the context `s` is its value at the context `{w}`.
 The clauses for the modals and the conditional evaluate at `ctx s w`, which is `s` if `w ∈ s` and
@@ -55,16 +45,15 @@ The clauses for the modals and the conditional evaluate at `ctx s w`, which is `
 Consequence is stated for a fixed set of worlds and quantifies over its contexts.
 
 A credence is a probability measure on a discrete measurable space of worlds, and it mirrors a
-context to which it gives probability one. The equality of the probabilities of *if A, must B*
-and *must (if A, B)*, and the agreement of consequence with preservation of probability one, are
-stated for measures that also give each world of the context positive probability, the latter on
-a finite set of worlds.
+context to which it gives probability one. The equality of the probabilities of *if A, must B* and
+*must (if A, B)*, and the agreement of consequence with preservation of probability one, are stated
+for measures that also give each world of the context positive probability, the latter on a finite
+set of worlds.
 
 ## TODO
 
-* The failures of uniform substitution, of replacement of equivalents and of modus tollens for
-  modal sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for
-  modal `B`.
+* The failures of uniform substitution, of replacement of equivalents and of modus tollens for modal
+  sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for modal `B`.
 
 ## References
 
@@ -83,7 +72,7 @@ open Trivalent Consequence ModalLogic
 variable {W : Type*}
 
 open Classical in
-/-- The context at which a sentence is evaluated at `w`: the context `s` if `w` lies in it, and
+/-- The context at which a sentence is evaluated at `w` is the context `s` if `w` lies in it, and
 `{w}` otherwise. -/
 noncomputable def ctx (s : Set W) (w : W) : Set W := if w ∈ s then s else {w}
 

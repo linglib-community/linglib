@@ -7,33 +7,26 @@ import Mathlib.Tactic.Ring
 /-!
 # Ciardelli, Groenendijk and Roelofsen (2009): Attention! 'Might' in inquisitive semantics
 
-A sentence expresses a set of possibilities, sets of worlds, computed by one recursion on its
-form: a disjunction collects the possibilities of its disjuncts, a conjunction their pairwise
+A sentence expresses a set of *possibilities*, sets of worlds, computed by one recursion on its
+form. A disjunction collects the possibilities of its disjuncts, a conjunction their pairwise
 intersections, and an implication one possibility for each choice of a consequent possibility for
-every antecedent possibility. A closure is applied at each connective. The restricted semantics
-closes with `ALT`, which keeps the maximal possibilities, and the unrestricted semantics with
-`PRO`, which removes the empty one. Any closure that preserves the question a set of possibilities
-generates yields the proposition of inquisitive logic, so the two semantics have the same
-informative and inquisitive content, and the maximal possibilities for a formula are its
-restricted possibilities. The unrestricted semantics also keeps the non-maximal possibilities,
-those a sentence draws attention to.
+every antecedent possibility. A closure is applied at each connective. The *restricted* semantics
+keeps the maximal possibilities, and the *unrestricted* semantics removes only the empty one. The
+two have the same informative and inquisitive content. The unrestricted semantics also keeps the
+non-maximal possibilities, those a sentence draws attention to.
 
-*Might φ* is the formula `⊤ ∨ φ`. In the restricted semantics it is a tautology. In the
-unrestricted semantics its possibilities are the trivial one and the nonempty possibilities for
-`φ`, so it is neither informative nor inquisitive, and it is attentive just when `φ` has a
-nonempty possibility other than the trivial one.
+*Might φ* is the formula `⊤ ∨ φ`. In the restricted semantics it is a tautology. In the unrestricted
+semantics its possibilities are the trivial one and the nonempty possibilities for `φ`. It is
+therefore neither informative nor inquisitive, and it is *attentive* just when `φ` has a nonempty
+possibility other than the trivial one.
 
-Modulo the empty possibility, sets of possibilities form an idempotent commutative semiring in
-which a disjunction is the sum of its disjuncts, a conjunction their product, and *might φ* is
-`1 + φ`. So *might* distributes over disjunction and is idempotent, and `◇φ ∧ ◇ψ`, whose
-expansion `1 + φ + ψ + φψ` also draws attention to the overlaps of a possibility for `φ` with one
-for `ψ`, expresses the proposition of `◇φ ∨ ◇ψ` just when every nonempty overlap is already among
-their possibilities, as when `φ` and `ψ` exclude each other. Before a consequent with one
-possibility an antecedent contributes only its informative content, so `◇φ → ψ` expresses the
-proposition of `ψ` and `¬◇φ` is a contradiction. After an antecedent with one possibility,
-`φ → ◇ψ` expresses the proposition of `◇(φ → ψ)` when `ψ` is not a contradiction; when it is one
-and `φ` is contingent, `φ → ◇ψ` is a tautology and `◇(φ → ψ)` draws attention to `¬φ`. The
-non-informative closure `?φ` is attentive just when `φ` is.
+Modulo the empty possibility, sets of possibilities form an idempotent commutative semiring in which
+a disjunction is the sum of its disjuncts, a conjunction their product, and *might φ* is `1 + φ`. So
+*might* distributes over disjunction and is idempotent. The conjunction `◇φ ∧ ◇ψ`, whose expansion
+is `1 + φ + ψ + φψ`, also draws attention to the overlaps of a possibility for `φ` with one for `ψ`.
+An antecedent before a consequent with one possibility contributes only its informative content, so
+`◇φ → ψ` expresses the proposition of `ψ` and `¬◇φ` is a contradiction. After an antecedent with one
+possibility, `φ → ◇ψ` expresses the proposition of `◇(φ → ψ)` if `ψ` is not a contradiction.
 
 ## Implementation notes
 
@@ -42,10 +35,10 @@ non-informative closure `?φ` is attentive just when `φ` is.
   inquisitive logic assume `Inquisitive.Formula.IsModalFree`.
 * The two semantics are one recursion, `possibilities`, in the closure applied at each connective,
   where the paper gives two definitions that differ in it.
-* The semiring is `Inquisitive.Unrestricted.Possibility.con`'s quotient; implication is not one
-  of its operations, and the results about it are proved on sets of possibilities.
-* Worlds form a finite type where the alternative closure is involved, as the indices over
-  finitely many proposition letters do.
+* The semiring is `Inquisitive.Unrestricted.Possibility.con`'s quotient; implication is not one of
+  its operations, and the results about it are proved on sets of possibilities.
+* Worlds form a finite type where the alternative closure is involved, as the indices over finitely
+  many proposition letters do.
 * A common ground is the type of worlds, so two sentences that exclude each other relative to a
   common ground have disjoint truth sets.
 

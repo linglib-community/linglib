@@ -55,7 +55,7 @@ namespace Jardine2017
 
 open Examples Tone
 
-/-- The labels of the paper's representations: a tone or a boundary above, a tone-bearing unit or
+/-- The labels of the paper's representations are a tone or a boundary above, a tone-bearing unit or
 a boundary below. -/
 abbrev Label : Tier → Type := TwoTier (Option TRN) (Option Unit)
 

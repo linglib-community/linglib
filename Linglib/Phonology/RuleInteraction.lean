@@ -7,22 +7,20 @@ public import Mathlib.Order.OrderDual
 /-!
 # Feeding and bleeding
 
-Two rules interact when applying one changes how far the other applies. Let `f : S → S` be the
-first rule and `m : S → α` a measure, in a preorder, of how far the second applies to a form. We
-say that `f` *feeds* `m` at `x` when `m x < m (f x)`, and *bleeds* it when `m (f x) < m x`.
+Two rules interact when applying one changes how far the other applies. Let `f : S → S` be the first
+rule and `m : S → α` a measure, in a preorder, of how far the second applies to a form. We say that
+`f` *feeds* `m` at `x` when `m x < m (f x)`, and *bleeds* it when `m (f x) < m x`.
 
-When `m` is a predicate, the description of the second rule, feeding at `x` says that `f x`
-meets the description and `x` does not: the application of the first rule creates a form to
-which the second is applicable, and bleeding removes one. When `m` counts the places at which
-the second rule applies, the relations are input-provision and input-removal.
+When `m` is a predicate, the description of the second rule, feeding at `x` says that `f x` meets
+the description and `x` does not: the application of the first rule creates a form to which the
+second is applicable, and bleeding removes one. When `m` counts the places at which the second rule
+applies, the relations are input-provision and input-removal.
 
 The second rule is often a map `g`, and the measure is then whether `g` changes a form,
-`¬ IsFixedPt g x`. In these terms `f` feeds nowhere exactly when it maps the fixed points of `g`
-to fixed points of `g`, so commuting maps do not feed each other, and where `f` feeds, the two
-orders of application give different results. In the order in which `g` applies first, the
-counterfeeding order, `g` changes nothing, and `f` then gives a form that `g` would change; if
-`f` has nothing to do once `g` has applied to that form, the result is not a fixed point of the
-two rules applied in that order.
+`¬ IsFixedPt g x`. In these terms `f` feeds nowhere exactly when it maps the fixed points of `g` to
+fixed points of `g`, so commuting maps do not feed each other, and where `f` feeds, the two orders
+of application give different results. In the *counterfeeding* order `g` applies first and changes
+nothing, and `f` then gives a form that `g` would change.
 
 ## Main definitions
 
@@ -31,33 +29,31 @@ two rules applied in that order.
 ## Main results
 
 * `Phonology.feeds_iff`, `Phonology.bleeds_iff`: the relations for a predicate.
-* `Phonology.Feeds.not_isFixedPt`, `Phonology.Bleeds.not_isFixedPt`: the first rule changes a
-  form at which it feeds or bleeds.
-* `Phonology.Feeds.of_comp`, `Phonology.Bleeds.of_comp`: a measure read through a monotone map
-  has no interactions that the measure lacks.
-* `Phonology.Bleeds.isFixedPt`, `Phonology.Feeds.isFixedPt`: a rule that changes only forms
-  meeting its description applies vacuously after a rule that bled it, and before one that
-  feeds it.
-* `Phonology.forall_not_feeds_iff_mapsTo`: a map feeds the changes of another nowhere exactly
-  when it preserves the other's fixed points.
-* `Phonology.Feeds.apply_ne_apply`, `Function.Commute.not_feeds`: where one map feeds the
-  changes of another the two orders of application differ, so commuting maps do not feed.
-* `Phonology.Feeds.underapplication`, `Phonology.Feeds.not_isFixedPt_comp`: in the
-  counterfeeding order the fed rule underapplies, and the result is not a fixed point of the
-  composite.
+* `Phonology.Feeds.not_isFixedPt`, `Phonology.Bleeds.not_isFixedPt`: the first rule changes a form
+  at which it feeds or bleeds.
+* `Phonology.Feeds.of_comp`, `Phonology.Bleeds.of_comp`: a measure read through a monotone map has
+  no interactions that the measure lacks.
+* `Phonology.Bleeds.isFixedPt`, `Phonology.Feeds.isFixedPt`: a rule that changes only forms meeting
+  its description applies vacuously after a rule that bled it, and before one that feeds it.
+* `Phonology.forall_not_feeds_iff_mapsTo`: a map feeds the changes of another nowhere exactly when
+  it preserves the other's fixed points.
+* `Phonology.Feeds.apply_ne_apply`, `Function.Commute.not_feeds`: where one map feeds the changes of
+  another the two orders of application differ, so commuting maps do not feed.
+* `Phonology.Feeds.underapplication`, `Phonology.Feeds.not_isFixedPt_comp`: in the counterfeeding
+  order the fed rule underapplies, and the result is not a fixed point of the composite.
 * `Phonology.bleeds_iff_feeds_of_apply_eq`: a map undoing the first rule bleeds what it feeds.
 
 ## Implementation notes
 
 The relations take the first rule's map and the second rule's measure, not two rules.
-[kiparsky-1968] defines feeding and bleeding as functional relationships between rules, by what
-the application of one does to the forms the other applies to. Stated of a map and a measure,
-the relations also hold between rules of different modules, as when impoverishment feeds
-metathesis. They hold at a form, as [bakovic-blumenfeld-2024] define them, and a relation
-between rules is the existence of such a form.
+[kiparsky-1968] defines feeding and bleeding as functional relationships between rules, by what the
+application of one does to the forms the other applies to. Stated of a map and a measure, the
+relations also hold between rules of different modules, as when impoverishment feeds metathesis.
+They hold at a form, as [bakovic-blumenfeld-2024] define them, and a relation between rules is the
+existence of such a form.
 
-A measure in a preorder covers both the set of forms a rule applies to and the number of places
-at which it applies, the input-rank of [bakovic-blumenfeld-2024].
+A measure in a preorder covers both the set of forms a rule applies to and the number of places at
+which it applies, the input-rank of [bakovic-blumenfeld-2024].
 
 ## References
 

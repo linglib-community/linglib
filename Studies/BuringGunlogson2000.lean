@@ -5,39 +5,33 @@ public import Linglib.Data.Examples.BuringGunlogson2000
 public import Mathlib.Data.Fintype.Option
 
 /-!
-# Büring and Gunlogson 2000: aren't positive and negative polar questions the same?
+# Büring and Gunlogson (2000): Aren't positive and negative polar questions the same?
 
-This file formalizes Büring and Gunlogson's felicity conditions. Standard question
-semantics gives *Is she left-handed?*, *Isn't she left-handed?* and *Is she right-handed?* one and
-the same denotation, yet the three types are felicitous in different contexts: a positive question
-is barred by compelling contextual evidence against its proposition, an inner-negation question
-requires such evidence, and an outer-negation question is barred by evidence for it. The paper's
-appendix derives all three from one proto-condition applied to the question's proposition, to its
-negation, or negated in turn. Two morphosyntactic probes classify a question independently of those
-judgements: the negative determiner, *kein* and *no* showing inner negation and *nicht ein* and
-*not some* outer negation, and, following Ladd, the polarity item, a negative one forcing the
-inner reading and a positive one the outer. Where an example has both, it is acceptable only if
-they agree, and each starred example has them disagree.
-
-The three question types are readings, `Option Polarity`: `none` is the paper's PPQ, and a
-negative question is an inner-negation NPQ, `some .negative`, when the negation sits inside the
-questioned proposition, and an outer-negation NPQ, `some .positive`, when it sits outside. The
-contextual evidence a question type admits is a bias value, a set of signs of the `p` the
-evidence supports.
+Standard question semantics gives *Is she left-handed?*, *Isn't she left-handed?* and *Is she
+right-handed?* one and the same denotation, yet the three types are felicitous in different
+contexts. A positive question is barred by compelling contextual evidence against its proposition,
+an inner-negation question requires such evidence, and an outer-negation question is barred by
+evidence for it. The paper's appendix derives all three from one proto-condition applied to the
+question's proposition, to its negation, or negated in turn. Two morphosyntactic probes classify a
+question independently of those judgements. One is the negative determiner, *kein* and *no* showing
+inner negation and *nicht ein* and *not some* outer negation. The other, following Ladd, is the
+polarity item, a negative one forcing the inner reading and a positive one the outer. Where an
+example has both, it is acceptable only if they agree, and each starred example has them disagree.
 
 ## Main definitions
 
-* `E`, `evidential` — the proto-condition and the evidence each question type admits
-* `polarity`, `forces` — the reading a negative determiner shows and the reading a polarity item
-  forces
+* `BuringGunlogson2000.E`, `BuringGunlogson2000.evidential` — the proto-condition and the evidence
+  each question type admits
+* `BuringGunlogson2000.polarity`, `BuringGunlogson2000.forces` — the reading a negative determiner
+  shows and the reading a polarity item forces
 
 ## Implementation notes
 
 * The reading an item forces is recorded as the paper states it, as a fact about the item, and is
-  not derived from a theory of licensing: the paper offers only that outer negation is outside
-  the questioned proposition and so unable to license.
-* Examples with a polarity item and no negative determiner test neither probe against the other
-  and are not covered.
+  not derived from a theory of licensing: the paper offers only that outer negation is outside the
+  questioned proposition and so unable to license.
+* Examples with a polarity item and no negative determiner test neither probe against the other and
+  are not covered.
 
 ## References
 

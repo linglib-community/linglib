@@ -11,31 +11,33 @@ public import Mathlib.Data.Fin.VecNotation
 # Ferrer-i-Cancho (2017): Random crossings in dependency trees
 
 Ferrer-i-Cancho asks how many crossings a sentence would show if its word order were lost and
-replaced by a uniformly random one. Two links cross in a third of the linearizations when they
-share no word and in none otherwise, so a random linearization
-[expects a third](##FerrerICancho2017.three_mul_sum_crossings) of the potential crossings
-$C_{pairs}$, the number of pairs of links sharing no word, which
-[bounds the crossings](##FerrerICancho2017.crossings_le_disjointEdgePairs) of every
-linearization. Potential crossings are all pairs of links
-[but those meeting at a word](##SimpleGraph.disjointEdgePairs_add_sum_choose_degree), so in
-a tree the sentence length $n$ and the second moment $⟨k^2⟩$ of the degrees
-[fix them](##FerrerICancho2017.two_mul_disjointEdgePairs_add_sum_degree_sq),
-and the [expected number of
-crossings](##FerrerICancho2017.six_mul_sum_crossings_add)
-is $n (n - 1 - ⟨k^2⟩) / 6$. It vanishes for a star tree, where
-[no linearization has a
-crossing](##FerrerICancho2017.crossings_eq_zero_of_forall_adj), and
-is [greatest](##FerrerICancho2017.six_mul_sum_crossings_le) for a
-[linear tree](##FerrerICancho2017.six_mul_sum_crossings_of_degree_le_two), at
-$(n - 2) (n - 3) / 6$.
+replaced by a uniformly random one. Two links cross in a third of the linearizations when they share
+no word and in none otherwise, so a random linearization expects a third of the *potential
+crossings* $C_{pairs}$, the number of pairs of links sharing no word, which bounds the crossings of
+every linearization. Potential crossings are all pairs of links but those meeting at a word, so in a
+tree the sentence length $n$ and the second moment $⟨k^2⟩$ of the degrees fix them, and the expected
+number of crossings is $n (n - 1 - ⟨k^2⟩) / 6$. It vanishes for a star tree, where no linearization
+has a crossing, and is greatest for a linear tree, at $(n - 2) (n - 3) / 6$.
+
+## Main results
+
+* `FerrerICancho2017.three_mul_sum_crossings`: a random linearization expects a third of the
+  potential crossings.
+* `FerrerICancho2017.crossings_le_disjointEdgePairs`: potential crossings bound the crossings of
+  every linearization.
+* `FerrerICancho2017.six_mul_sum_crossings_add`: the expected number of crossings of a tree.
+* `FerrerICancho2017.crossings_eq_zero_of_forall_adj`: no linearization of a star tree has a
+  crossing.
+* `FerrerICancho2017.six_mul_sum_crossings_of_degree_le_two`: a linear tree attains the greatest
+  expectation.
 
 ## Implementation notes
 
 * The paper neglects the direction of a dependency. Its links are the edges of the Hasse diagram of
   the tree, `SimpleGraph.hasse α`, and its results are those of
   `Linglib/Core/Combinatorics/SimpleGraph/Crossings.lean` on that graph. A linearization is an
-  arrangement `σ : Arrangement α n` of the words, and $C_{pairs}$ is
-  `SimpleGraph.disjointEdgePairs` of the graph.
+  arrangement `σ : Arrangement α n` of the words, and $C_{pairs}$ is `SimpleGraph.disjointEdgePairs`
+  of the graph.
 * Expectations are stated as counts over all $n!$ linearizations, with the divisions cleared, and
   the second moment as the sum $∑ k^2 = n ⟨k^2⟩$.
 * The greatest expected number of crossings is stated as $(n - 2) (n - 3) / 6$, which equals the

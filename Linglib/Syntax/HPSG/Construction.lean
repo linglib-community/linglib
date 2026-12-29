@@ -13,30 +13,38 @@ public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.FinCases
 
 /-!
-# The construct hierarchy of Sign-Based Construction Grammar in RSRL
+# Constructs of Sign-Based Construction Grammar
 
 In Sign-Based Construction Grammar a *construct* is a mother sign with its daughter signs, and a
-*construction* is a constraint on the constructs of one sort. This file states in RSRL the part
-of the grammar with which Sag analyses the English filler-gap clauses, such as *My bagels, she
-likes*.
+*construction* is a constraint on the constructs of one sort. Sag analyses the English filler-gap
+clauses, such as *My bagels, she likes*, by a hierarchy of constructs, stated here in RSRL.
 
 Construct sorts are classified by how they are headed and by the kind of clause they form, and a
-sort below one of each inherits the constraints on both. The *filler-head* construction
-identifies the filler daughter with the first sign on the head daughter's `GAP` list and passes
-the rest of the list to the mother (`HPSG.Construction.sortAt_mtr_gap_iff`). The principle
-`HPSG.Construction.memberDef` defines the relation symbol `member` as list membership.
+sort below one of each inherits the constraints on both. The *filler-head* construction identifies
+the filler daughter with the first sign on the head daughter's `GAP` list and passes the rest of the
+list to the mother .
+
+## Main definitions
+
+* `HPSG.Construction.Srt`: the sorts, with their hierarchy `HPSG.Construction.Srt.parents`.
+* `HPSG.Construction.fillerHeadPrinciple`: the constraint on filler-head constructs.
+* `HPSG.Construction.grammar`: the grammar.
+
+## Main results
+
+* `HPSG.Construction.sortAt_mtr_gap_iff`: the `GAP` list of the mother of a filler-head construct.
 
 ## Implementation notes
 
-As in Sag's grammars, a `GAP` list contains signs, and a word leaves a covert sign of sort `gap`
-on it for an argument that it does not realize. Daughters are attributes named by their role,
-not members of a `DTRS` list. The signature has only the features that the constructions here
-mention; `WH`, `REL`, `VAL`, `SELECT`, `GRAM` and `STORE` are left out, and the semantic type of
-the mother stands in for its meaning.
+As in Sag's grammars, a `GAP` list contains signs, and a word leaves a covert sign of sort `gap` on
+it for an argument that it does not realize. Daughters are attributes named by their role, not
+members of a `DTRS` list. The signature has only the features that the constructions here mention;
+`WH`, `REL`, `VAL`, `SELECT`, `GRAM` and `STORE` are left out, and the semantic type of the mother
+stands in for its meaning.
 
 The subject-predicate, predicational head-complement and aux-initial constructions are in
-`Studies/SagEtAl2020`, the coordinate construction in `Studies/SagWasowBender2003`, and the
-worked constructs in `Studies/Sag2010`.
+`Studies/SagEtAl2020`, the coordinate construction in `Studies/SagWasowBender2003`, and the worked
+constructs in `Studies/Sag2010`.
 
 ## References
 

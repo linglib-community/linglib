@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Presupposition.SyntacticEnvironment
+public import Linglib.Semantics.Presupposition.Formula.Environment
 
 /-!
 # Projection from the triggers of a formula
@@ -54,23 +54,16 @@ and an assertion, so that `K.plug (trigger p p') = F`. -/
 def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   | atom _ => []
   | trigger p p' => [([], p, p')]
-  | not F => (triggers F).map fun o ↦ (o.1 ++ [.neg], o.2)
-  | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
+  | .neg F => (triggers F).map fun o ↦ (o.1 ++ [.neg], o.2)
+  | .bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
-
-@[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
-  induction F using Formula.induction with
-  | atom => rfl
-  | trigger => rfl
-  | not F ih => simp [triggers, ih]
-  | bin c F G ihF ihG => simp [triggers, ihF, ihG]
 
 theorem plug_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
     (h : o ∈ F.triggers) : o.1.plug (trigger o.2.1 o.2.2) = F := by
   induction F using Formula.induction generalizing o with
   | atom => simp [triggers] at h
   | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
-  | not F ih =>
+  | neg F ih =>
     obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
     rw [Propositional.Formula.Context.plug_append, ih ho']; rfl
   | bin c F G ihF ihG =>
@@ -83,7 +76,7 @@ theorem inr_mem_atoms_iff {F : Formula Atom} {p p' : Atom} :
   induction F using Formula.induction with
   | atom q => simp [triggers]
   | trigger q q' => simp [triggers]
-  | not F ih => simp [triggers, ih]
+  | neg F ih => simp [triggers, ih]
   | bin c F G ihF ihG => simp [triggers, ihF, ihG, exists_or]
 
 end Formula
@@ -95,8 +88,8 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
   induction F using Formula.induction with
   | atom p => simp [middleKleene, eval_atom, triggers]
   | trigger p p' => simp [middleKleene, eval_trigger, triggers]
-  | not F ih =>
-    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
+  | neg F ih =>
+    simp only [middleKleene, eval_neg, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
         triggers,
         List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
         Step.initial_neg, Step.Initial.localContext_not]
@@ -113,7 +106,12 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
       refine ⟨fun h hc o ho hl ↦ h o ho ?_, fun h o ho hl ↦ ?_⟩
       · rw [localContext_eq_inter]; exact ⟨hc, hl⟩
       · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
-    rw [hG, middleKleene_bin_ne_undefined I]
+    have h := subset_dom_middleKleene_iff (C := {w}) (p := F.middleKleene I)
+      (q := G.middleKleene I) c
+    simp only [Set.singleton_subset_iff, Trivalent.mem_dom] at h
+    rw [hG]
+    refine h.trans (and_congr_right fun hF ↦ ?_)
+    cases c <;> simp [Connective.localContext, Set.subset_def, middleKleene_eq_ofProp hF]
 
 /-- Under the Weak Kleene connectives every presupposition projects. This is the projection rule of
 [langendoen-savin-1971], which [karttunen-1973] calls the cumulative hypothesis. -/
@@ -128,12 +126,6 @@ theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula At
   · simp [Formula.model] at hu
   · obtain ⟨K, hK⟩ := Formula.inr_mem_atoms_iff.1 ha
     simp [Formula.model, Trivalent.condEvent, h _ hK] at hu
-
-/-- With every trigger locally accommodated, the filtering evaluation is defined everywhere. -/
-theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
-    Trivalent.IsBivalent (F.accommodate.middleKleene I) :=
-  (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun w ↦
-    (Formula.middleKleene_ne_undefined_iff I _ w).2 (by simp)
 
 /-- The filtering evaluation of a formula is defined throughout a context iff the presupposition of
 each trigger is satisfied in its local context. -/

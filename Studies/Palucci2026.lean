@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Subsingleton
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.QuantifierRaising
 public import Linglib.Data.Examples.Palucci2026
@@ -10,45 +10,45 @@ public import Linglib.Data.Examples.Palucci2026
 /-!
 # Palucci (2026): Pseudo-scoping out of relative clauses
 
-*The supervisor that each volunteer reported to* has a reading on which the supervisor varies
-with the volunteer, which [barker-2022b] derives by scoping the universal out of the relative
-clause. Following [sharvit-1999], Palucci derives it with the universal in place: the description
-denotes the function from volunteers to supervisors, and a covert universal binds its argument.
-The article over functions presupposes that each volunteer has exactly one supervisor, and the
-closed function has the meaning of the scoped-out universal. With the universal inside the
-complement of *claim* the two accounts part. That complement confines a universal in a plain
-sentence and not, on the scoping account, in a relative clause, so no theory on which the category
-of a phrase settles whether it is an island for *each* fits the judgments.
+*The supervisor that each volunteer reported to* has a reading on which the supervisor varies with
+the volunteer, which Barker derives by scoping the universal out of the relative clause. Following
+Sharvit, Palucci derives it with the universal in place. The description denotes the function from
+volunteers to supervisors, and a covert universal binds its argument. The article over functions
+presupposes that each volunteer has exactly one supervisor, and the closed function has the meaning
+of the scoped-out universal. With the universal inside the complement of *claim* the two accounts
+part. That complement confines a universal in a plain sentence and not, on the scoping account, in a
+relative clause, so no theory on which the category of a phrase settles whether it is an island for
+*each* fits the judgments.
 
 ## Implementation notes
 
-* The function's domain is the restrictor of the embedded universal, a subtype, and the relation
-  it selects from holds between a member of the restrictor and an individual: for the opening
-  example, between a volunteer and a supervisor of theirs that they reported to. The article over
-  functions is `iota` at the type of functions.
+* The function's domain is the restrictor of the embedded universal, a subtype, and the relation it
+  selects from holds between a member of the restrictor and an individual: for the opening example,
+  between a volunteer and a supervisor of theirs that they reported to. The article over functions
+  is `iota` at the type of functions.
 * The paper composes the description from a predicate of partial functions (`candidates`), whose
-  domains may be larger than the restrictor, and a silent operator `Min`. `Min` is formalized as
-  the least element, as its definition is printed; the least candidate is the function on the
-  restrictor (`isLeast_candidates_iff`).
+  domains may be larger than the restrictor, and a silent operator `Min`. `Min` is formalized as the
+  least element, as its definition is printed; the least candidate is the function on the restrictor
+  (`isLeast_candidates_iff`).
 * A sentence meaning is a partial truth value, undefined where the presupposition fails.
-* *Varied* holds of a function with two values. An entry for a plurality, which the paper
-  considers, is not formalized.
+* *Varied* holds of a function with two values. An entry for a plurality, which the paper considers,
+  is not formalized.
 * A tree's words are strings. The finite complement of *claim* has the category `S`; the relative
   clause is a projection of *that*, so that it can be told apart from it. The universal can take
-  wide scope when it does in some logical form of the sentence: over the article of the
-  description, or over the subject of the baseline (5a).
+  wide scope when it does in some logical form of the sentence: over the article of the description,
+  or over the subject of the baseline (5a).
 
 ## TODO
 
-* The logical forms are not derived by the composition engine: the meanings of the description,
-  of the saturated function and of the two closures are given as the paper's formulas.
+* The logical forms are not derived by the composition engine: the meanings of the description, of
+  the saturated function and of the two closures are given as the paper's formulas.
 * The trees have no gap, so the paper's condition that the universal bind into the trace of
   relativization, which excludes the varying reading where the gap is outside the complement of
   *claim*, is not stated.
 * The theories of islands compared see a phrase through its category. One that lifts the island
   inside a relative clause, which the paper sets aside as a stipulation, is not stated.
-* The rows are the three examples of the argument from the complement of *claim*. The readings
-  with a contextually given domain and under a negative quantifier are not formalized.
+* The rows are the three examples of the argument from the complement of *claim*. The readings with
+  a contextually given domain and under a negative quantifier are not formalized.
 
 ## References
 

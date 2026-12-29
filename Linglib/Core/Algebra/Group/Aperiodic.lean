@@ -16,16 +16,14 @@ public import Mathlib.Order.MinMax
 /-!
 # Aperiodic monoids
 
-A monoid is *aperiodic* when the powers of each element stabilize: for every `x` there is an `n`
-with `x ^ (n + 1) = x ^ n`. The finite aperiodic monoids are the finite monoids all of whose
-subgroups are trivial, and by Schützenberger's theorem the languages they recognize are the
-star-free ones.
+A monoid is *aperiodic* if the powers of each element stabilize: for every `x` there is an `n` with
+`x ^ (n + 1) = x ^ n`. The finite aperiodic monoids are the finite monoids all of whose subgroups
+are trivial, and by Schützenberger's theorem the languages they recognize are the star-free ones.
 
-This file defines aperiodicity, proves that it passes to submonoids, quotients and binary
-products, and proves the simplification lemma, by which `p * q * r = q` forces `p * q = q` and
-`q * r = q`. For a finite monoid it gives three equivalent conditions: a single exponent
-stabilizes every element, every idempotent power of `x` absorbs `x`, and every element generating
-a cyclic group is idempotent.
+Aperiodicity passes to submonoids, quotients and binary products. In an aperiodic monoid
+`p * q * r = q` forces `p * q = q` and `q * r = q`. A finite monoid is aperiodic if and only if a
+single exponent stabilizes every element, equivalently if every idempotent power of `x` absorbs `x`,
+and equivalently if every element generating a cyclic group is idempotent.
 
 ## Main definitions
 
@@ -40,15 +38,15 @@ a cyclic group is idempotent.
 * `Monoid.isAperiodic_iff_subsingleton`: a cancellative monoid is aperiodic only when trivial.
 * `Monoid.isAperiodic_iff_exists_forall`: a finite monoid is aperiodic exactly when one exponent
   stabilizes every element.
-* `Monoid.isAperiodic_iff_forall_pow_mul_eq`: a finite monoid is aperiodic exactly when it
-  satisfies $x^\omega x = x^\omega$.
+* `Monoid.isAperiodic_iff_forall_pow_mul_eq`: a finite monoid is aperiodic exactly when it satisfies
+  $x^\omega x = x^\omega$.
 * `Monoid.isAperiodic_iff_forall_isIdempotentElem`: a finite monoid is aperiodic exactly when
   `x ^ (n + 1) = x` with `n ≠ 0` forces `x` to be idempotent.
 
 ## Implementation notes
 
-Aperiodicity is defined elementwise, as `IsMulTorsion` is, and the existence of a common exponent
-is a theorem about finite monoids, as it is for torsion with `Monoid.ExponentExists`. The closure
+Aperiodicity is defined elementwise, as `IsMulTorsion` is, and the existence of a common exponent is
+a theorem about finite monoids, as it is for torsion with `Monoid.ExponentExists`. The closure
 properties and the simplification lemma then hold for every monoid.
 
 ## References

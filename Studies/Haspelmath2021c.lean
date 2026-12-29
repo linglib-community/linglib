@@ -11,33 +11,30 @@ public import Linglib.Morphology.Morph.Distributional
 /-!
 # Haspelmath (2021): Bound forms, welded forms, and affixes: Basic concepts for morphological comparison
 
-Haspelmath defines a bound form as a form that cannot occur on its own, a root as a morph that
+Haspelmath defines a *bound form* as a form that cannot occur on its own, a root as a morph that
 denotes a thing, an action or a property, and an affix as a bound morph that is not a root, that
-must occur on a root, and that cannot occur on roots of different root classes. A bound form
-occurs on a root when it is next to the root or next to an affix that occurs on the root. The
-affixes are `Morphology.Distributional.affixes` with the class a form denotes as its root class, and
-this file checks them against the paper's examples. The Latin person suffixes are affixes through
-the tense suffixes they follow. The Turkish person index is not an affix, because it also follows
-the question particle. Markers that stand on roots of two classes are not affixes: the Polish
-person clitics, the English article, the Russian question particle and preposition, and the case,
-gender and number markers that nouns share with adjectives or verbs. The Italian object person
-forms are affixes, on either side of the verb.
+must occur on a root, and that cannot occur on roots of different root classes. A bound form occurs
+on a root when it is next to the root or next to an affix that occurs on the root. The Latin person
+suffixes are affixes through the tense suffixes they follow. The Turkish person index is not an
+affix, because it also follows the question particle. Markers that stand on roots of two classes are
+not affixes. Among them are the Polish person clitics, the English article, the Russian question
+particle and preposition, and the case, gender and number markers that nouns share with adjectives
+or verbs. The Italian object person forms are affixes, on either side of the verb.
 
 ## Implementation notes
 
 * Each example is a list of the paper's free forms, each a list of forms with the attachment its
-  spelling gives it and the class of what it denotes. The paper's segmentations are kept, so
-  Polish *domu* and *zrobili* are single morphs.
+  spelling gives it and the class of what it denotes. The paper's segmentations are kept, so Polish
+  *domu* and *zrobili* are single morphs.
 * The shape variants of a form are one morph: Italian *-mmi* is *mi*, and English *an* is *a*.
-* The Polish demonstrative *to* is listed as a free form, since a morph counts as bound
-  otherwise. The words of *hort-us nov-us*, *byl-a interesn-a* and *casa-s nueva-s* are
-  listed as free forms beside the phrases, since in each phrase the first marker also stands next
-  to the adjective.
+* The Polish demonstrative *to* is listed as a free form, since a morph counts as bound otherwise.
+  The words of *hort-us nov-us*, *byl-a interesn-a* and *casa-s nueva-s* are listed as free forms
+  beside the phrases, since in each phrase the first marker also stands next to the adjective.
 
 ## TODO
 
-* Welded forms, the bound forms with shape variants conditioned by their host or conditioning
-  shape variants of it, need morphs with shape variants.
+* Welded forms, the bound forms with shape variants conditioned by their host or conditioning shape
+  variants of it, need morphs with shape variants.
 * Read the free forms from example rows in boundary notation.
 
 ## References

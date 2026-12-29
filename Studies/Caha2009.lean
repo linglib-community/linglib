@@ -18,67 +18,44 @@ public import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Caha (2009): The Nanosyntax of Case
 
-Universal Contiguity says that non-accidental case syncretism targets contiguous regions of a
-sequence of cases that is the same in every language: nominative, accusative, genitive, dative,
-instrumental, comitative. A paradigm is a function from the places of the sequence to forms, and
-it is contiguous when each of its fibres, the sets of places that share a form, is an interval.
-Of the $2^n - (n + 1)$ possible syncretisms of $n$ cases, $1 + 2 + \dots + (n - 1)$ are
-contiguous.
+*Universal Contiguity* says that non-accidental case syncretism targets contiguous regions of a
+sequence of cases that is the same in every language, namely nominative, accusative, genitive,
+dative, instrumental, comitative. A paradigm assigns a form to each place of the sequence, and it is
+contiguous if each set of places that share a form is an interval.
 
-Contiguity is what the Superset Principle generates. A lexical entry stores an initial span of
-the sequence and spells out every case the span contains, the entry storing least winning; a
-paradigm is spelled out in full by such a lexicon with no two entries alike in form exactly when
-it is contiguous. Features that cross-classify the cases generate no such restriction: the
-classes of two of them are not contiguous along any one order, and under the Elsewhere Condition
-every set of cases is the syncretism of some paradigm.
+Contiguity is what the *Superset Principle* generates. A lexical entry stores an initial span of the
+sequence and spells out every case the span contains, the entry storing least winning. A paradigm is
+spelled out in full by such a lexicon with no two entries alike in form exactly when it is
+contiguous. Features that cross-classify the cases generate no such restriction, since under the
+Elsewhere Condition every set of cases is the syncretism of some paradigm.
 
-The evidence formalized here is the Slavic declensions of chapter 8, each a column of one of the
-tables. The order of the cases is a consequence of the syncretisms. We say that a syncretism is
-replicated in a language when two different endings show it. The orders of the six cases along
-which every replicated syncretism of Czech is contiguous, that of the accusative and the
-instrumental aside, are the Slavic sequence, which has the prepositional between the genitive and
-the dative, and its reverse. The Serbian tables, which have no exception, allow one more order
-and its reverse, with the prepositional and the dative exchanged. That the cases lie on a line at
-all is a consequence too: every graph on the six cases in which the contiguous columns' syncretisms
-are connected has the lines of the Slavic sequence.
+The evidence is the Slavic declensions of chapter 8, and the order of the cases is a consequence of
+their syncretisms. The orders along which every replicated syncretism of Czech is contiguous, that
+of the accusative and the instrumental aside, are the Slavic sequence, which has the prepositional
+between the genitive and the dative, and its reverse.
 
-Of the 103 columns, 88 are contiguous along the Slavic sequence, and so generated. Fifteen are
-not. Thirteen of them have a syncretism that the dissertation accounts for as a phonological
-conflation of distinct underlying endings or as an accidental homophony of distinct entries. One
-is a variant of a Ukrainian paradigm whose status it leaves open, and one is the Slovene 'lady',
-whose accusative and instrumental coincide.
+Of the 103 columns of the tables, 88 are contiguous along the Slavic sequence. Thirteen of the
+others have a syncretism that the dissertation accounts for as a phonological *conflation* of
+distinct underlying endings or as an accidental homophony of distinct entries. In the Czech
+adjectives, for example, lengthening the initial vowel of the pronominal endings merges *-em* with
+*-ím* and *-u* with *-ou*.
 
-A conflation is a map on endings that is not injective, so that the image of a contiguous
-paradigm need not be contiguous. The Czech adjectival endings are the pronominal endings with the
-initial vowel lengthened, and lengthening merges *-em* with *-ím* and *-u* with *-ou*. An
-underlying *-y* is *-i* after a Czech soft consonant, and an underlying *-ı* after a Ukrainian
-one. A tone on the Slovene ending merges *-em* with *-im*. The accidental homophony of the Czech
-'street' is between endings of two declensions, the pronominal one in the nominative and the
-accusative and the nominal one in the other cases.
-
-An entry spells out the smaller cases that have none of their own. A lexicon that loses its
-entries for the prepositional therefore gives it the form of the dative, as in the innovative
-Ukrainian adjectives, and one that loses its entries for the instrumental has no form for it.
-
-The German language file gives a further test. The declensions of its determiners and adjectives are
-contiguous along the first four places of the sequence, and the only other order of the four cases
-along which they are is the reverse.
-
-The summary of the Czech syncretisms lists the pairs of a case and the next case with its form in
-some paradigm, and it calls non-accidental exactly the pairs that are adjacent. The literary
-Czech noun paradigms of the tables are forms that the declension of the Czech language file gives
-its nouns.
+An entry spells out the smaller cases that have none of their own. A lexicon that loses its entries
+for the prepositional therefore gives it the form of the dative, as in the innovative Ukrainian
+adjectives.
 
 ## Main definitions
 
-* `sequence`, `slavicCase`: the Case sequence and the Slavic sequence
-* `form`, `syncretism`: a paradigm's forms along the Slavic sequence, read from
+* `Caha2009.sequence`, `Caha2009.slavicCase`: the Case sequence and the Slavic sequence
+* `Caha2009.form`, `Caha2009.syncretism`: a paradigm's forms along the Slavic sequence, read from
   `Data/Wordlist/Caha2009`, and the places that share the form of a given one
-* `IsReplicated`: a syncretism shown by two endings of a language
-* `accounts`: the account of each paradigm with an offending syncretism
-* `lengthen`, `soften`, `tone`: the phonological rules that conflate endings
-* `Declines`: a noun of the Czech language file declining a paradigm of the tables at a place
-* `germanCase`: the four German cases at their places of the sequence
+* `Caha2009.IsReplicated`: a syncretism shown by two endings of a language
+* `Caha2009.accounts`: the account of each paradigm with an offending syncretism
+* `Caha2009.lengthen`, `Caha2009.soften`, `Caha2009.tone`: the phonological rules that conflate
+  endings
+* `Caha2009.Declines`: a noun of the Czech language file declining a paradigm of the tables at a
+  place
+* `Caha2009.germanCase`: the four German cases at their places of the sequence
 
 ## Implementation notes
 
@@ -86,22 +63,22 @@ its nouns.
   prepositional and dative have the same ending throughout, and the one noun of the tables whose
   stress differs between them counts as distinguishing them.
 * An order of the cases is an injective map from the places of the Slavic sequence to a linear
-  order, and a syncretism is contiguous along it when no other case has a value between two of
-  its values.
+  order, and a syncretism is contiguous along it when no other case has a value between two of its
+  values.
 * The criterion of two markers is applied to Czech, whose tables segment the endings; many of the
   Slovene forms are printed whole.
-* The data records the segmentation each table prints, and a cell has the number and gender that
-  the column's heading states. Where the tables decline a word in two ways, the second
-  paradigm's identifier ends in `_2`.
+* The data records the segmentation each table prints, and a cell has the number and gender that the
+  column's heading states. Where the tables decline a word in two ways, the second paradigm's
+  identifier ends in `_2`.
 
 ## TODO
 
 * The conflation of the nominative and the instrumental plural of the Slovene 'traveller' is
-  recorded and not derived. The evidence for it is a difference in tone and in the stem consonant
-  of other nouns, whose paradigms the tables do not print.
+  recorded and not derived. The evidence for it is a difference in tone and in the stem consonant of
+  other nouns, whose paradigms the tables do not print.
 * The accusative–instrumental syncretism of feminine singulars is accounted for as an accidental
-  homophony on the paradigm of 'this'; whether the account is meant to cover 'lady' as well is
-  not settled by the text, and the paradigm is listed without an account.
+  homophony on the paradigm of 'this'; whether the account is meant to cover 'lady' as well is not
+  settled by the text, and the paradigm is listed without an account.
 
 ## References
 

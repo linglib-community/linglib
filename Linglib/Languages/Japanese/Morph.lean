@@ -8,21 +8,21 @@ public import Linglib.Languages.Japanese.Voice
 /-!
 # Japanese verb suffixes
 
-The suffixes of the Japanese verb and the order in which they appear, from the stem outward:
-the verbalizer *-su* (*suru*) of Sino-Japanese verbal nouns, the causative *-(s)ase*, the
-passive and the potential in *-(r)are*, the polite *-mas*, the desiderative *-ta(i)*, the
-negative *-(a)na* and the inflection that closes the word, non-past *-(r)u*, past *-ta*,
-hortative *-(y)oo* or gerund *-te*. A verb form takes at most one suffix of each position, and
-the positions appear in this order. The final position is Narrog's class of inflections: no
-inflection follows another, so the tense, mood and nonfinite endings share one slot.
+The suffixes of the Japanese verb appear in a fixed order. From the stem outward they are the
+verbalizer *-su* (*suru*) of Sino-Japanese verbal nouns, the causative *-(s)ase*, the passive and
+the potential in *-(r)are*, the polite *-mas*, the desiderative *-ta(i)*, the negative *-(a)na* and
+the inflection that closes the word, non-past *-(r)u*, past *-ta*, hortative *-(y)oo* or gerund
+*-te*. A verb form takes at most one suffix of each position, and the positions appear in this
+order. The final position is Narrog's class of inflections. No inflection follows another, so the
+tense, mood and nonfinite endings share one slot.
 
 The suffixes and their positions are those Hahn, Degen and Futrell extract from the Universal
-Dependencies segmentation and document from the grammar of Kaiser and colleagues. The
-polite suffix precedes the desiderative there on the strength of corpus forms such as
-*mi-mashi-tai* 'I want to see'; the two rarely share a word, since the desiderative inflects as
-an adjective and takes the polite copula instead. Narrog finds the causative on either
-side of the desiderative and counts the potential as modality rather than voice, so the fixed
-order is an idealization of the verbal complex, not a description of it.
+Dependencies segmentation and document from the grammar of Kaiser and colleagues. The polite suffix
+precedes the desiderative there on the strength of corpus forms such as *mi-mashi-tai* 'I want to
+see'; the two rarely share a word, since the desiderative inflects as an adjective and takes the
+polite copula instead. Narrog finds the causative on either side of the desiderative and counts the
+potential as modality rather than voice, so the fixed order is an idealization of the verbal
+complex, not a description of it.
 
 ## Main definitions
 
@@ -36,9 +36,9 @@ order is an idealization of the verbal complex, not a description of it.
 ## Implementation notes
 
 The positions are language-internal. Their comparison with a cross-linguistic inventory of
-categories is the apparatus of the study that draws it, `Studies/HahnDegenFutrell2021.lean`,
-and lives there. The passive and the potential share the slot, and for vowel-stem verbs the
-form; the imperative and the conditional endings of the inflection slot are not entered.
+categories is the apparatus of the study that draws it, `Studies/HahnDegenFutrell2021.lean`, and
+lives there. The passive and the potential share the slot, and for vowel-stem verbs the form; the
+imperative and the conditional endings of the inflection slot are not entered.
 
 ## References
 

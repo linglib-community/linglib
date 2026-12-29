@@ -2,37 +2,35 @@ module
 
 public import Mathlib.Logic.Equiv.Basic
 public import Linglib.Data.Examples.Chatain2025
-public import Linglib.Logic.Trivalent.UniversalInference
+public import Linglib.Semantics.Quantifier.UniversalInference
 public import Linglib.Semantics.Dynamic.FileChange
-public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Quantified
 public import Linglib.Semantics.Reference.ChoiceFunction
 
 /-!
 # Chatain (2025): Reducing pronoun accessibility to presupposition satisfaction
 
-A discourse pronoun denotes the pick of a choice function from a witness set and is undefined
-where the set is empty, and an indexed indefinite asserts that its witness set is nonempty, so a
-pronoun is accessible where an existence presupposition is satisfied. Under Middle Kleene *and*
-and *or*, Strong Kleene *but* and universally projecting determiners, the presupposition is
-filtered after the antecedent, in a bathroom disjunction and in a donkey sentence, and projects
-when the pronoun comes first or follows a disjunct that asserts its antecedent.
+A discourse pronoun denotes the pick of a choice function from a *witness set* and is undefined
+where the set is empty. An indexed indefinite asserts that its witness set is nonempty, so a pronoun
+is accessible where an existence presupposition is satisfied. With Middle Kleene *and* and *or*,
+Strong Kleene *but* and universally projecting determiners, the presupposition is filtered after the
+antecedent, in a bathroom disjunction and in a donkey sentence. It projects when the pronoun comes
+first or follows a disjunct that asserts its antecedent.
 
-A sentence is judged true where it is true under every admissible choice function and false where it
-is false under every one. A choice function may vary only with the variables that its witness set
-varies with. The judgment of a donkey sentence, whose witness set varies with the bound variable, is
-the Strong Kleene universal, over its restrictor, of the supervaluation of its scope over each
-witness set: true on the universal reading, false where the existential reading fails, and undefined
-in between. Under a quantifier that the witness set is constant in, one pick serves every value of
-the bound variable, so *there is a phone-book; everyone is using it* is false where no phone-book is
-used by everyone. Restricting the witness set to the local context of its indefinite gives the
-subordination constraint: after *every tourist bought a ticket*, a pronoun under a second quantifier
-is defined exactly where that quantifier's restrictor lies within the tourists.
+A sentence is judged true if it is true under every admissible choice function and false if it is
+false under every one. A choice function may vary only with the variables that its witness set
+varies with. A donkey sentence is therefore true on the universal reading, false where the
+existential reading fails, and undefined in between. Under a quantifier that the witness set is
+constant in, one pick serves every value of the bound variable, so *there is a phone-book; everyone
+is using it* is false where no phone-book is used by everyone.
+
+Restricting the witness set to the local context of its indefinite gives the *subordination
+constraint*. After *every tourist bought a ticket*, a pronoun under a second quantifier is defined
+exactly where that quantifier's restrictor lies within the tourists.
 
 File change semantics instead lets a pronoun use a card that an indefinite has added to the file.
-Negation adds no card, and conjunction, *and* or *but*, updates from left to right. So the pronoun
-of a bathroom sentence finds no card in any local context of its disjunct, and a pronoun before
-its antecedent in a *but* sentence makes the antecedent's card old. Both sentences are defined at
-every point here.
+Negation adds no card, so the pronoun of a bathroom sentence finds none in any local context of its
+disjunct.
 
 ## Implementation notes
 
@@ -47,13 +45,12 @@ They include the constant ones, so a sentence that evaluates its pronoun at one 
 over all choice functions. The sentences judged here are defined under every choice function, so
 their judgment is the supervaluation of their truth.
 
-*But* is Strong Kleene conjunction, so either conjunct may filter the presupposition of the
-other.
+*But* is Strong Kleene conjunction, so either conjunct may filter the presupposition of the other.
 
-An example is acceptable where its sentence is defined at every point whatever the witness set,
-that is, where the pronoun's presupposition is filtered. The paper gives no denotation for *if*,
-and its generalization is silent on a pronoun without an antecedent, so the conditional examples
-and the marble example are not derived.
+An example is acceptable where its sentence is defined at every point whatever the witness set, that
+is, where the pronoun's presupposition is filtered. The paper gives no denotation for *if*, and its
+generalization is silent on a pronoun without an antecedent, so the conditional examples and the
+marble example are not derived.
 
 ## References
 

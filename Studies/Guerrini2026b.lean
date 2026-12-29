@@ -13,57 +13,48 @@ import Mathlib.Tactic.NormNum.Inv
 /-!
 # Guerrini (2026): Genericity in similarity
 
-[guerrini-2026b] analyses *like* in two layers. The first is a gradable relation between
-individuals. Two items with sets `P` and `Q` of relevant properties are alike to the degree
-`sim P Q = |P ∩ Q| / max |P| |Q|`, the number of properties they share divided by the larger of
-the numbers each has. The degree lies between `0` and `1`. It is `1` when the two have the same
-properties, and the positive form is true there, false where they share none, and undefined in
-between. That is the degree meeting every threshold up to `1`, or none above `0`, and it is the
-supervaluation of "both have it" over the properties either has, so the homogeneity of *like* is
-homogeneity in the sense of Križ with properties as the specification points. A *with respect
-to* phrase quantifies over respects, each a set of properties, where a scalar modifier bears on
-their union; the two agree at the top of the scale and come apart below it.
+Guerrini analyses *like* in two layers. The first is a gradable relation between individuals. Two
+items with sets $P$ and $Q$ of relevant properties are alike to the degree $|P ∩ Q| / \max(|P|,
+|Q|)$. The degree lies between 0 and 1. The positive form is true of two items that have the same
+properties, false where they share none, and undefined in between. This is the supervaluation of
+"both have it" over the properties either has, so the homogeneity of *like* is homogeneity in the
+sense of Križ with properties as the specification points. A *with respect to* phrase quantifies
+over respects, each a set of properties.
 
-The second layer is the generic operator, which *like* carries in its lexical entry. The paper
-leaves the operator open, and the entry here takes any determiner `G` on cases, pairs of an
-individual and an index. The complement is a quantifier `Q`, and an item with properties `P` is
-like `Q` to degree `d` when `G`, restricted to the cases of the predicative content of `Q` at
-the relevant indices, holds of the cases that the item resembles to degree `d`. The subject
-enters by its properties and the complement by its cases, so the entry is not symmetric although
-the degree is. For *a lawyer* the restrictor is the lawyers. For a proper name at a single index
-the entry is the degree of the first layer whenever `G` on a single case says that the matrix
-holds of it, as the GEN of a normality does when the case is normal and a threshold on prevalence
-does when the case has positive measure. For *every lawyer* with two lawyers the restrictor is
-empty, which leaves only the wide-scope reading. A determiner that weakens with its restrictor
-makes *like a lawyer* entail *like a British lawyer*, so the non-monotonicity of the
-construction excludes the GEN of a monotone normality, and *like a typical lawyer* is *like a
-lawyer* under an idempotent one. A disjunctive complement restricts `G` by a union. The
-disjunctive statement then entails that one of the two single statements holds and is entailed
-by both together, for a GEN with the unions condition and disjunctive rationality, as that of
-a ranked normality, and, when the two complements are disjoint, for a threshold on prevalence.
-Exhaustifying it against the two then yields their conjunction.
+The second layer is the generic operator, which *like* carries in its lexical entry. An item is like
+a quantifier to some degree if the generic operator, restricted to the cases of the quantifier's
+predicative content, holds of the cases that the item resembles to that degree. The subject enters
+by its properties and the complement by its cases, so the entry is not symmetric although the degree
+is. For *a lawyer* the restrictor is the lawyers. For *every lawyer* with two lawyers the restrictor
+is empty, which leaves only the wide-scope reading.
+
+A determiner that weakens with its restrictor would make *like a lawyer* entail *like a British
+lawyer*, so the generic operator is not of this kind. A disjunctive complement restricts the
+operator by a union. For a generic operator given by a ranked normality, the disjunctive statement
+entails that one of the two single statements holds and is entailed by both together. Exhaustifying
+it against the two then yields their conjunction.
 
 ## Implementation notes
 
 * Properties are indexed by a type `ι`, and an item enters through its finite set of relevant
   properties, so that phrasal *like*, which compares two individuals, and clausal *like*, which
-  compares two sets of properties, are one function. Restriction to a set `A` of relevant
-  properties is intersection with `A`.
-* A degree modifier applies the degree predicate at its degree, so the positive and modified
-  forms are written `d ≤ sim P Q`. Degrees are rational, being ratios of cardinalities.
-* The degree is `1` when neither item has a relevant property, where the paper leaves it
-  undefined, so that having the same properties is degree `1` without exception.
-* The paper prints the entry with GEN over individuals, and over pairs of an individual and a
-  world or an event in its extensions. Cases here are pairs of an individual and an index
-  throughout; the entry over individuals is the case of a single index.
-* The propositions of the disjunction results are indexed by worlds, each with its own
-  determiner, assignment of properties and subject.
-* The alternatives of a disjunctive statement are the two single statements, with or without
-  the conjunctive alternative, whose restrictor is the intersection of the two. Exhaustification
-  is by innocent exclusion and inclusion, where the paper applies an exhaustivity operator
-  recursively. The paper does not say what keeps the two single statements from being excluded
-  together; here it is a condition on the generic determiner. [nickel-2010], whose disjunction
-  is in the matrix, secures it with a homogeneity principle added to an existential GEN.
+  compares two sets of properties, are one function. Restriction to a set `A` of relevant properties
+  is intersection with `A`.
+* A degree modifier applies the degree predicate at its degree, so the positive and modified forms
+  are written `d ≤ sim P Q`. Degrees are rational, being ratios of cardinalities.
+* The degree is `1` when neither item has a relevant property, where the paper leaves it undefined,
+  so that having the same properties is degree `1` without exception.
+* The paper prints the entry with GEN over individuals, and over pairs of an individual and a world
+  or an event in its extensions. Cases here are pairs of an individual and an index throughout; the
+  entry over individuals is the case of a single index.
+* The propositions of the disjunction results are indexed by worlds, each with its own determiner,
+  assignment of properties and subject.
+* The alternatives of a disjunctive statement are the two single statements, with or without the
+  conjunctive alternative, whose restrictor is the intersection of the two. Exhaustification is by
+  innocent exclusion and inclusion, where the paper applies an exhaustivity operator recursively.
+  The paper does not say what keeps the two single statements from being excluded together; here it
+  is a condition on the generic determiner. [nickel-2010], whose disjunction is in the matrix,
+  secures it with a homogeneity principle added to an existential GEN.
 * The rigid topic and comment structure that keeps quantificational adverbs from binding the
   complement, the embedding under appearance verbs and the adverbial use over events are not
   formalized.

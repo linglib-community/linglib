@@ -49,4 +49,16 @@ theorem IsSubtree.of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? =
     IsSubtree s t :=
   isSubtree_iff_exists_getElem?.2 ⟨p, h⟩
 
+/-- The subtrees of the subtree at `p` are the subtrees at the positions that `p` dominates. -/
+theorem isSubtree_iff_exists_le_getElem? {t s r : RoseTree α} {p : GornAddress}
+    (hp : t[p]? = some s) :
+    IsSubtree r s ↔ ∃ q : GornAddress, p ≤ q ∧ t[q]? = some r := by
+  rw [isSubtree_iff_exists_getElem?]
+  constructor
+  · rintro ⟨l, hl⟩
+    exact ⟨p * l, GornAddress.le_mul_right _ _, by simp [getElem?_mul, hp, hl]⟩
+  · rintro ⟨q, hle, hq⟩
+    obtain ⟨l, rfl⟩ := GornAddress.le_iff_exists_mul.1 hle
+    exact ⟨l, by simpa [getElem?_mul, hp] using hq⟩
+
 end RoseTree

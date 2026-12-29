@@ -7,12 +7,13 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Lewis's comparative possibility as comparative likelihood
 
-This file reads Lewis's comparative possibility as a likelihood order. It is monotone and
-transitive and has Halpern's two properties: it is closed under unions on the right, and a
-comparison with a single world reduces to a comparison of single worlds. On a finite set these
-properties characterize it, so that a monotone, transitive relation between propositions is Lewis's
-comparative possibility of a reflexive relation on worlds exactly when it has both. Closure under
-unions also makes an event at least as likely as its complement at least as likely as every event.
+In Lewis's sense `A` is at least as possible as `B` if every `B`-world is dominated by some
+`A`-world. Read as a likelihood order, comparative possibility is monotone and transitive and has
+Halpern's two properties: it is closed under unions on the right, and a comparison with a single
+world reduces to a comparison of single worlds. On a finite set these properties characterize it, so
+that a monotone, transitive relation between propositions is Lewis's comparative possibility of a
+reflexive relation on worlds exactly when it has both. Closure under unions also makes an event at
+least as likely as its complement at least as likely as every event.
 
 ## Main statements
 

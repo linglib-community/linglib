@@ -13,46 +13,45 @@ public import Linglib.Logic.Trivalent.Proposition
 # Phase quantification
 
 A predicate `P` on a scale divides it into phases, stretches on which it holds and stretches on
-which it fails. Löbner's phase quantifier relates a parameter point `t` of the scale to the
-phases around it. It presupposes that `t` lies in a stretch that begins with a phase of a given
-polarity and has at most one change of polarity up to `t`, an admissible interval, and it has
-the value of `P` at `t`. So a phase quantifier is the predication `P t` restricted to the
-parameters that have an admissible interval, and it differs from the predication only in where
-it is defined.
+which it fails. Löbner's *phase quantifier* relates a parameter point `t` of the scale to the phases
+around it. It presupposes that `t` lies in a stretch that begins with a phase of a given polarity
+and has at most one change of polarity up to `t`, an *admissible interval*, and it has the value of
+`P` at `t`. So a phase quantifier is the predication `P t` restricted to the parameters that have an
+admissible interval, and it differs from the predication only in where it is defined.
 
 The initial polarity gives two quantifiers, which are duals, and negation gives two more. With a
 negative initial phase the quantifier is true where the scale has changed from not-`P` to `P` by
-`t`, as *already* is on the scale of times. With a positive one it is true where `P` has held over
-a stretch up to `t`, as *still* is. Negating the predicate reverses the initial polarity and the
+`t`, as *already* is on the scale of times. With a positive one it is true where `P` has held over a
+stretch up to `t`, as *still* is. Negating the predicate reverses the initial polarity and the
 value.
 
-The scale and the predicate are arguments, so the same operator serves on the scale of times, on
-the scale of a gradable adjective with the predicate of being admissible or of being marked, and
-on a chain of subsets of a domain of quantification.
+The scale and the predicate are arguments, so the same operator serves on the scale of times, on the
+scale of a gradable adjective with the predicate of being admissible or of being marked, and on a
+chain of subsets of a domain of quantification.
 
 ## Main definitions
 
-* `Trivalent.admissibleIntervals`: the intervals around a parameter that begin with a phase of
+* `Aspect.admissibleIntervals`: the intervals around a parameter that begin with a phase of
   not-`P` and have at most one change up to the parameter.
-* `Trivalent.phaseQuantifier`: the phase quantifier of an initial polarity and a predicate.
+* `Aspect.phaseQuantifier`: the phase quantifier of an initial polarity and a predicate.
 
 ## Main results
 
-* `Trivalent.admissibleIntervals_nonempty_iff`: there is an admissible interval exactly when `P`
+* `Aspect.admissibleIntervals_nonempty_iff`: there is an admissible interval exactly when `P`
   fails at an earlier point from which it does not hold and then fail again up to the parameter.
-* `Trivalent.phaseQuantifier_kLE`: a phase quantifier has at most the information of the
+* `Aspect.phaseQuantifier_kLE`: a phase quantifier has at most the information of the
   predication.
-* `Trivalent.phaseQuantifier_not`: the phase quantifier of the negated predicate is the negation
-  of the dual.
-* `Trivalent.phaseQuantifier_false_eq_true_iff_enters`: the quantifier with a negative initial
-  phase is true exactly where a stretch of the scale ending at the parameter enters the set on
-  which `P` holds.
+* `Aspect.phaseQuantifier_not`: the phase quantifier of the negated predicate is the negation of
+  the dual.
+* `Aspect.phaseQuantifier_false_eq_true_iff_enters`: the quantifier with a negative initial phase
+  is true exactly where a stretch of the scale ending at the parameter enters the set on which `P`
+  holds.
 
 ## Implementation notes
 
 The set of admissible intervals enters only through its being nonempty. Löbner quantifies over it
-with the homogeneous quantifier, which is defined where its instances agree; they agree here
-because the instance `P t` does not depend on the interval.
+with the homogeneous quantifier, which is defined where its instances agree; they agree here because
+the instance `P t` does not depend on the interval.
 
 The scale is a linear order. Löbner's definition allows a partial order and takes the admissible
 intervals among its chains, which is how a domain of quantification is traversed as a chain of
@@ -68,9 +67,9 @@ subsets.
 
 @[expose] public section
 
-namespace Trivalent
+namespace Aspect
 
-open Set Bilattice
+open Set Bilattice Trivalent
 
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {t : ι}
 
@@ -186,4 +185,4 @@ theorem phaseQuantifier_false_eq_true_iff_enters :
   · rintro ⟨I, hlt, rfl, hm, h₀, h₁⟩
     exact ⟨⟨I.fst, hlt, h₀, fun a ha b hb hab ↦ hm (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) hab⟩, h₁⟩
 
-end Trivalent
+end Aspect

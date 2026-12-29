@@ -5,22 +5,18 @@ public import Linglib.Semantics.Polarity.Item
 /-!
 # English polarity items
 
-This file defines the English polarity-sensitive items as `PolarityItem` entries. The weak
-negative polarity items *any*, *ever*, *yet*, *anymore*, *at all*, *in the least*, *a single*
-and *whatsoever* are licensed by any downward-entailing operator; the strong ones, *lift a
-finger*, *budge an inch*, *in years*, *until* and additive *either*, need an anti-additive
-licenser, and Gajewski shows that *either* is out under *only* although *only* is Strawson
-anti-additive. *Any* and the free relatives *whatever*, *whoever* and *whichever* have free choice
-readings. The positive polarity items are blocked by clausal negation: *someone*, *already* and
-*rather* also by the other anti-additive operators but not by *at most five* (Ladusaw, Szabolcsi),
-and *too* (the positive counterpart of *either*), *somewhat*, *tons of* and *awfully* at least by
-clausal negation. The idioms *wild horses*, *all the tea in China*, *a ten-foot pole* and *in a
-million years* are Israel's maximizer negative polarity items and *at the drop of a hat*, *in a
-jiffy*, *for a pittance* and *for a song* his minimizer positive ones; his classification of the
-items by force, quantity and propositional role is the matter of `Studies/Israel2001.lean`. The
-entries are tested against cited judgments in the studies of the papers that report them: *any*
-and *ever* in `Studies/Chierchia2013.lean` and `Studies/KadmonLandman1993.lean`, and *someone* in
-`Studies/Szabolcsi2004.lean`.
+English has weak and strong negative polarity items, positive ones, and items with free choice
+readings. The weak negative polarity items *any*, *ever*, *yet*, *anymore*, *at all*, *in the
+least*, *a single* and *whatsoever* are licensed by any downward-entailing operator. The strong
+ones, *lift a finger*, *budge an inch*, *in years*, *until* and additive *either*, need an
+anti-additive licenser, and Gajewski shows that *either* is out under *only* although *only* is
+Strawson anti-additive. *Any* and the free relatives *whatever*, *whoever* and *whichever* have free
+choice readings. The positive polarity items are blocked by clausal negation: *someone*, *already*
+and *rather* also by the other anti-additive operators but not by *at most five* (Ladusaw,
+Szabolcsi), and *too* (the positive counterpart of *either*), *somewhat*, *tons of* and *awfully* at
+least by clausal negation. The idioms *wild horses*, *all the tea in China*, *a ten-foot pole* and
+*in a million years* are Israel's maximizer negative polarity items and *at the drop of a hat*, *in
+a jiffy*, *for a pittance* and *for a song* his minimizer positive ones.
 
 ## Main definitions
 
@@ -28,9 +24,9 @@ and *ever* in `Studies/Chierchia2013.lean` and `Studies/KadmonLandman1993.lean`,
 
 ## Implementation notes
 
-An entry records the form of an item and no class. The classes named above are those of the
-sources, and the studies that test them state them. Where a source attests or excludes an item
-is in its examples, the rows of `Data/Examples/`.
+An entry records the form of an item and no class. The classes named above are those of the sources,
+and the studies that test them state them. Where a source attests or excludes an item is in its
+examples, the rows of `Data/Examples/`.
 
 ## References
 

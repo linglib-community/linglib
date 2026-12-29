@@ -10,14 +10,22 @@ public import Linglib.Semantics.Possession.Relationalizer
 # Partee and Borschev (2001): Some Puzzles of Predicate Possessives
 
 Jensen and Vikner make every genitive the argument of a relational noun, coercing a plain noun to
-one; Partee makes a plain noun's genitive an intersective modifier with a free relation. Where the
-relation enters is
-[detectable exactly under a non-intersective modifier](##position_undetectable_iff), and under
-*former* [the modifier derives only one reading](##readingB_ne_π) of *Mary's former
-mansion*. Predicate possessives point the other way. English [settles little](##no_shift_back_fits),
-but a Russian or Polish pronoun [has the readings of the structure its frame
-allows](##readings_fit_fullNP), and a Russian possessive inside an NP
-[does not reach a relational noun's relation](##ubijca_fits).
+one. Partee makes a plain noun's genitive an intersective modifier with a free relation. Where the
+relation enters is detectable exactly under a non-intersective modifier, and under *former* the
+modifier derives only one reading of *Mary's former mansion*. Predicate possessives point the other
+way. English settles little, but a Russian or Polish pronoun has the readings of the structure its
+frame allows, and a Russian possessive inside an NP does not reach a relational noun's relation.
+
+## Main results
+
+* `ParteeBorschev2001.position_undetectable_iff`: where the relation enters is detectable exactly
+  under a non-intersective modifier.
+* `ParteeBorschev2001.readingB_ne_π`: under *former* the modifier derives only one reading.
+* `ParteeBorschev2001.no_shift_back_fits`: a ban on shifting a noun away from its meaning and back
+  fits the English judgments.
+* `ParteeBorschev2001.readings_fit_fullNP`: a pronoun has the readings of a full noun phrase.
+* `ParteeBorschev2001.ubijca_fits`: a Russian possessive does not reach the relation of a relational
+  noun.
 
 ## Implementation notes
 

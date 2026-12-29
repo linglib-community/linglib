@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Defs
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Mathlib.Order.CompleteLattice.Basic
 
 /-!

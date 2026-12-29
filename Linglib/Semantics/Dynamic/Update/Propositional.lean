@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Projection
+public import Linglib.Semantics.Presupposition.Formula.Projection
 public import Linglib.Semantics.Dynamic.Update.Trivalent
 
 /-!
@@ -110,7 +110,7 @@ theorem contextChange_get {F : Formula Atom} {C : Set W} (h : (F.contextChange I
   rw [contextChange_eq_ofTrivalent]
   exact (ContextChange.Partial.mem_ofTrivalent _ _ _).2 ⟨(admits_contextChange_iff I).1 h,
     Set.ext fun w ↦ and_congr_right fun hw ↦ by
-      rw [middleKleene_eq_ofProp I ((admits_contextChange_iff I).1 h hw),
+      rw [middleKleene_eq_ofProp ((admits_contextChange_iff I).1 h hw),
         Trivalent.ofProp_eq_true_iff]⟩
 
 /-- The context change potential of a formula admits a context iff the presupposition of each

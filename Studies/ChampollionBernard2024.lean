@@ -6,49 +6,48 @@ public import Studies.PlebaniRosellaSaitta2022
 /-!
 # Champollion and Bernard (2024): Negation and modality in unilateral truthmaker semantics
 
-Events form a complete lattice with a primitive exclusion relation `excl`. Two events conflict
-when a part of one excludes a part of the other, an event is possible when it does not conflict
-with itself, and a world is a maximal possible event (`Truthmaker.Conflict`,
-`Truthmaker.possible`). An event verifies the negation of a proposition `φ` when it is a fusion
-$\bigsqcup_{f \in φ} h(f)$ in which each $h(f)$ excludes a part of $f$ (`neg`). A formula denotes a
-set of events: a conjunction is verified by the fusions of verifiers of its conjuncts and a
-disjunction by the verifiers of its disjuncts (`denote`). It is true at a world that contains one
-of its verifiers.
+Events form a complete lattice with a primitive exclusion relation. Two events *conflict* if a part
+of one excludes a part of the other. An event is *possible* if it does not conflict with itself, and
+a *world* is a maximal possible event. An event verifies the negation of a proposition $φ$ if it is
+a fusion $\bigsqcup_{f \in φ} h(f)$ in which each $h(f)$ excludes a part of $f$. A conjunction is
+verified by the fusions of verifiers of its conjuncts and a disjunction by the verifiers of its
+disjuncts. A formula is true at a world that contains one of its verifiers.
 
-An E-frame (`IsEFrame`) is a symmetric exclusion relation under which every possible event is part
-of a world (`Cosmopolitan`), every event that does not conflict with some world is possible
-(`Harmony`), and two possible events that do not conflict have a possible fusion
-(`Truthmaker.PossibleFusion`). In the canonical frame, where a literal excludes its mirror image,
-these hold (`isEFrame_excl`) and the worlds are the valuations (`worldEquiv`).
+An *E-frame* is a symmetric exclusion relation with three properties. *Cosmopolitanism* says that
+every possible event is part of a world, *Harmony* that every event that does not conflict with some
+world is possible, and *Rashōmon* that two possible events that do not conflict have a possible
+fusion. In the canonical frame a literal excludes its mirror image, and the worlds are the
+valuations.
 
-The events containing a verifier of the negation of `φ` are those that conflict with every verifier
-of `φ` (`coe_upperClosure_neg`), which under Fine's Upward Exclusion are also the events containing
-a verifier of his exclusive negation (`upperClosure_neg_eq`). Under Harmony and Rashōmon a world
-conflicts with every event it does not contain (`conflict_of_not_le`), so it contains a verifier of
-the negation of `φ` exactly when it contains no verifier of `φ` (`mem_upperClosure_neg_iff`), truth
-at a world follows the classical truth tables (`mem_upperClosure_denote_iff`), and a formula is
-classically valid exactly when it is true at every world of every E-frame (`forall_realize_iff`).
+Under Harmony and Rashōmon a world conflicts with every event it does not contain, so it contains a
+verifier of the negation of a formula exactly when it contains no verifier of the formula. Truth at
+a world then follows the classical truth tables.
 
-Fine takes the possible states as given and calls exclusion classical over them under three
+Fine takes the possible states as given and calls exclusion *classical* over them under three
 conditions. Over the events possible under exclusion, given Upward Exclusion and Cosmopolitanism,
-the three together amount to Harmony and Rashōmon (`classicalExclusion_possible_iff`). Every state
-Fine takes as possible is possible under a classical exclusion relation
-(`le_possible_of_classicalExclusion`), but the relation need not determine his possible states
-(`exists_classicalExclusion_ne_possible`).
+the three together amount to Harmony and Rashōmon.
 
-An emergent excluder of a set `P` excludes the fusion of `P` without lying in the regular closure
-of the excluders of its members (`IsEmergentExcluder`). Fine's Downward Exclusion says there are
-none (`downwardExclusion_iff`). An event that excludes `p ⊔ q` and conflicts with neither verifies
-`¬(P ∧ Q)` but not `¬P ∨ ¬Q` (`mem_neg_sups_diff`), as the third egg's being in a basket with room
-for two does (`eggs_mem_neg_sups_diff`). The negation of a disjunction is contained in the
-conjunction of the negations (`neg_union_subset`), with equality when exclusion is cumulative
-(`neg_union`).
+An *emergent excluder* of a set excludes the fusion of the set without lying in the regular closure
+of the excluders of its members, as the third egg's being in a basket with room for two does. Fine's
+Downward Exclusion says there are none.
+
+## Main results
+
+* `ChampollionBernard2024.isEFrame_excl`: the canonical frame is an E-frame.
+* `ChampollionBernard2024.mem_upperClosure_neg_iff`: a world verifies the negation of a proposition
+  if and only if it does not verify the proposition.
+* `ChampollionBernard2024.forall_realize_iff`: a formula is classically valid if and only if it is
+  true at every world of every E-frame.
+* `ChampollionBernard2024.classicalExclusion_possible_iff`: Fine's conditions amount to Harmony and
+  Rashōmon.
+* `ChampollionBernard2024.downwardExclusion_iff`: Downward Exclusion says that there are no emergent
+  excluders.
 
 ## Implementation notes
 
 The paper takes events to form a complete distributive lattice with a designated world. No proof
-here uses distributivity, and the designated world is an argument, so occurrence is parthood in
-it. `IsEFrame` is stated over complete lattices. The canonical frame is a powerset, so
+here uses distributivity, and the designated world is an argument, so occurrence is parthood in it.
+`IsEFrame` is stated over complete lattices. The canonical frame is a powerset, so
 `forall_realize_iff` and `exists_realize_iff` hold equally with the frames restricted to
 distributive or Boolean ones (`forall_realize_iff_canonical`). Symmetry of exclusion is needed only
 for Plenitude, which the paper states with the event before the world while Harmony puts the world

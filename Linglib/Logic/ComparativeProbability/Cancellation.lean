@@ -9,18 +9,17 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Scott's cancellation condition
 
-This file defines Scott's cancellation condition. Two families of events `x₀, …, xₙ` and
-`y₀, …, yₙ` are *balanced* when every state lies in as many `xᵢ` as `yᵢ`, that is, when the
-indicator functions of the two families have the same sum,
-`∑ i, (x i).indicator 1 = ∑ i, (y i).indicator 1`. Cancellation says that when the families are
-balanced and `xᵢ ≿ yᵢ` for every `i > 0`, then `y₀ ≿ x₀`.
+Two families of events `x₀, …, xₙ` and `y₀, …, yₙ` are *balanced* if every state lies in as many
+`xᵢ` as `yᵢ`, that is, when the indicator functions of the two families have the same sum,
+`∑ i, (x i).indicator 1 = ∑ i, (y i).indicator 1`. Scott's *cancellation* condition says that if the
+families are balanced and `xᵢ ≿ yᵢ` for every `i > 0`, then `y₀ ≿ x₀`.
 
 A relation satisfying cancellation is reflexive, transitive and qualitatively additive, so a
 nontrivial total one that puts every set above `∅` satisfies de Finetti's axioms.
 
-Generalized cancellation lets the concluding pair be repeated: when the families `x` and `y`,
-with `xᵢ ≿ yᵢ` for every `i`, are balanced once `k + 1` copies of `X` join the first and of `Y`
-the second, then `Y ≿ X`. It implies cancellation, and the two agree for a total relation.
+*Generalized cancellation* lets the concluding pair be repeated. If the families `x` and `y`, with
+`xᵢ ≿ yᵢ` for every `i`, are balanced once `k + 1` copies of `X` join the first and of `Y` the
+second, then `Y ≿ X`. It implies cancellation, and the two agree for a total relation.
 
 ## Main definitions
 
@@ -39,9 +38,9 @@ the second, then `Y ≿ X`. It implies cancellation, and the two agree for a tot
 
 ## Implementation notes
 
-Balance is an equation in `W → ℕ`, the form in which [scott-1964] states it for vectors of the
-space of real functions on the atoms. Natural-number coefficients lose nothing, since each side
-counts sets, and leave instances to `decide` and `omega`.
+Balance is an equation in `W → ℕ`, the form in which [scott-1964] states it for vectors of the space
+of real functions on the atoms. Natural-number coefficients lose nothing, since each side counts
+sets, and leave instances to `decide` and `omega`.
 
 This file mentions no measure. That measures satisfy cancellation, and the converse on a finite
 carrier, are in `Scott.lean`.

@@ -6,39 +6,38 @@ public import Linglib.Logic.Team.Closure
 /-!
 # Free choice in QBSML
 
-This file proves the free-choice, ignorance, distribution and negation facts of QBSML for
-arbitrary models. Each fact is a support consequence whose premise is a pragmatically enriched
-formula: an enriched split disjunction under a modal or a quantifier needs a non-empty witness
-for each disjunct, and the witness is transplanted into a `◇` or `∃` claim. Between enriched
-formulas the free-choice and negation facts are equivalences, for any disjuncts. Aloni and van
-Ormondt state the facts for the numerals `three ∨ more` of their modified-numeral puzzles;
-here they are stated for `NE`-free `α`, `β` where the proof allows, and for atoms where it
-does not.
+From *you may have coffee or tea* it follows that you may have coffee and that you may have tea. In
+QBSML such *free-choice* facts, like those of ignorance, distribution and negation, are support
+consequences whose premise is a pragmatically enriched formula. An enriched split disjunction under
+a modal or a quantifier needs a non-empty witness for each disjunct, and the witness is transplanted
+into a `◇` or `∃` claim. Between enriched formulas the free-choice and negation facts are
+equivalences, for any disjuncts. Aloni and van Ormondt state the facts for the numerals
+`three ∨ more` of their modified-numeral puzzles; here they are stated for `NE`-free `α`, `β` where
+the proof allows, and for atoms where it does not.
 
 ## Main results
 
 * `Bilateral.FirstOrder.support_enrich_poss_disj`,
   `Bilateral.FirstOrder.support_enrich_univ_poss_disj`,
   `Bilateral.FirstOrder.support_enrich_neg_disj`: the equivalences behind Facts 8, 9 and 10.
-* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a
-  non-empty substate supporting each disjunct, the shared core.
+* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty
+  substate supporting each disjunct, the shared core.
 * `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`,
   `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8, 7 and 9.
 * `Bilateral.FirstOrder.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
 * `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`,
-  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6
-  and 10.
-* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state
-  whose indices share one assignment.
+  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6 and
+  10.
+* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose
+  indices share one assignment.
 
 ## Implementation notes
 
-Facts 3 and 6 need a state-based accessibility relation; the others hold in every model. Fact
-4, obviation, is a countermodel claim and lives with its model in
-`Studies/AloniVanOrmondt2023.lean`. `□` is the derived `¬◇¬`, so Fact 7 and the quantified
-composite go through `support_enrich_nec_iff` rather than the paper's primitive `□` clause.
-Universal free choice is the pattern Chemla attested experimentally, and the quantified
-composite is the shape behind Yan's Asher and Heim solutions.
+Facts 3 and 6 need a state-based accessibility relation; the others hold in every model. Fact 4,
+obviation, is a countermodel claim and lives with its model in `Studies/AloniVanOrmondt2023.lean`.
+`□` is the derived `¬◇¬`, so Fact 7 and the quantified composite go through `support_enrich_nec_iff`
+rather than the paper's primitive `□` clause. Universal free choice is the pattern Chemla attested
+experimentally, and the quantified composite is the shape behind Yan's Asher and Heim solutions.
 
 ## References
 
@@ -46,8 +45,8 @@ composite is the shape behind Yan's Asher and Heim solutions.
   First-Order Case
 * [aloni-2022] Aloni, Logic and Conversation: The Case of Free Choice
 * [chemla-2009b] Chemla, Universal implicatures and free choice effects: Experimental data
-* [yan-2023] Yan, Monotonicity in Intensional Contexts: Weakening and Pragmatic Effects under
-  Modals and Attitudes
+* [yan-2023] Yan, Monotonicity in Intensional Contexts: Weakening and Pragmatic Effects under Modals
+  and Attitudes
 -/
 
 public section

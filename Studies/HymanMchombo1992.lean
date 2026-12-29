@@ -8,38 +8,46 @@ public import Linglib.Data.Examples.Readers
 public import Studies.Baker1985
 
 /-!
-# Hyman and Mchombo 1992: morphotactic constraints in the Chichewa verb stem
+# Hyman and Mchombo (1992): Morphotactic constraints in the Chichewa verb stem
 
 The Chichewa verbal suffixes are spelled out cyclically in order of scope, but a feature may first
-mark off, or circumscribe, the final morph of its base. A pair of suffixes [surfaces in an order
-exactly when valency, the Repeated Morph Constraint (RMC) and circumscription allow
-it](##occurs_iff), and circumscription makes the negative filters
-[redundant](##filtered_of_mem_spellOut). An applicative on a reciprocal base spells *-an-* again,
-a morph [the RMC does not see](##rows_doubled), and [the only starred stem the account derives is
-*mang-ir-an-its-*](##rows_spellOut). The order of applicative and passive follows the applied role
-on the thematic hierarchy, [not the passive subject](##rows_passive).
+mark off, or *circumscribe*, the final morph of its base. A pair of suffixes surfaces in an order
+exactly when valency, the *Repeated Morph Constraint* (RMC) and circumscription allow it, and
+circumscription makes the negative filters redundant. An applicative on a reciprocal base spells
+*-an-* again, a morph the RMC does not see, and the only starred stem the account derives is
+*mang-ir-an-its-*. The order of applicative and passive follows the applied role on the thematic
+hierarchy, not the passive subject.
+
+## Main results
+
+* `HymanMchombo1992.occurs_iff`: a pair of suffixes surfaces if and only if valency, the RMC and
+  circumscription allow it.
+* `HymanMchombo1992.filtered_of_mem_spellOut`: circumscription makes the negative filters redundant.
+* `HymanMchombo1992.rows_doubled`: the stems in which *-an-* is spelled again.
+* `HymanMchombo1992.rows_spellOut`: the stems the account derives.
+* `HymanMchombo1992.rows_passive`: the order of applicative and passive follows the applied role.
 
 ## Implementation notes
 
 * A feature's valency effect is that of the voice the language file assigns it, added to or removed
-  from any base; a voice that removes a core argument needs a base with at least the valency of
-  its initial frame. The intensive, an adverbial, has no voice.
-* The intensive is spelled out by the causative morph with a high tone (5b), so the RMC treats
-  the two alike; the tone is written in capitals and the intensive reduplicates before another
-  suffix (5a). As an adverbial it takes widest scope, so (3d), (7c) and (7d) owe its early
-  position to circumscription (fn. 16).
-* The causative marks off one morph after another (18), every other feature at most one
-  (fn. 16), and a cycle leaving an obligatory circumscription undone has no output. The
-  applicative spells *-an-* again on a base containing a reciprocal (24) unless the base's own
-  *-an-* was marked off (22); the rule block's respelling of *-ir-* on a reciprocal cycle, which
-  the RMC blocks in (24a), is omitted.
+  from any base; a voice that removes a core argument needs a base with at least the valency of its
+  initial frame. The intensive, an adverbial, has no voice.
+* The intensive is spelled out by the causative morph with a high tone (5b), so the RMC treats the
+  two alike; the tone is written in capitals and the intensive reduplicates before another suffix
+  (5a). As an adverbial it takes widest scope, so (3d), (7c) and (7d) owe its early position to
+  circumscription (fn. 16).
+* The causative marks off one morph after another (18), every other feature at most one (fn. 16),
+  and a cycle leaving an obligatory circumscription undone has no output. The applicative spells
+  *-an-* again on a base containing a reciprocal (24) unless the base's own *-an-* was marked off
+  (22); the rule block's respelling of *-ir-* on a reciprocal cycle, which the RMC blocks in (24a),
+  is omitted.
 * The RMC is Menn and MacWhinney's constraint on two adjacent affixes, which Chichewa obeys by
   blocking the derivation (fn. 4). It skips the doubled *-an-*, the second of the paper's two
   explanations of (25), which it supports with (25b). The rows write a doubled *-an-* as `(R)`,
   after the label of (12c).
-* Rows marked ? or ?* carry no claim beyond (25). The passive subjects of (27)–(30) are
-  compared with Baker's rules applied, in the order of the suffixes, to a transitive root with
-  an applied oblique.
+* Rows marked ? or ?* carry no claim beyond (25). The passive subjects of (27)–(30) are compared
+  with Baker's rules applied, in the order of the suffixes, to a transitive root with an applied
+  oblique.
 
 ## TODO
 

@@ -10,19 +10,28 @@ public import Linglib.Semantics.Quantifier.Individual
 
 Carlson's bare plural is the proper name of a kind, an individual realized by stages, temporally and
 spatially bounded portions of its existence, among them the stages of its instances. Milsark's
-properties hold of the kind and his states of its stages, so a state holds of a kind exactly when
-[it holds of some of its instances](##Model.mem_image_iff), and it [passes to any kind containing
-them](##Model.mem_image_of_mem_image). That existential lies in the predicate and takes narrowest
-scope: only a name [commutes with negation and universal quantification](##some_scopeless_iff),
-belief that a kind is present [is belief that some instance
-is](##Model.individual_believed_iff), and a kind, unlike a particular individual, [can be
-everywhere](##Model.everywhere_iff).
+properties hold of the kind and the states of its stages, so a state holds of a kind exactly when it
+holds of some of its instances, and it passes to any kind containing them. That existential lies in
+the predicate and takes narrowest scope. Only a name commutes with negation and universal
+quantification, belief that a kind is present is belief that some instance is, and a kind, unlike a
+particular individual, can be everywhere.
+
+## Main results
+
+* `Carlson1977.Model.mem_image_iff`: a state holds of a kind if and only if it holds of some of its
+  instances.
+* `Carlson1977.Model.mem_image_of_mem_image`: a state passes to any kind containing a kind it holds
+  of.
+* `Carlson1977.some_scopeless_iff`: only a name commutes with negation and universal quantification.
+* `Carlson1977.Model.individual_believed_iff`: belief that a kind is present is belief that some
+  instance is.
+* `Carlson1977.Model.everywhere_iff`: when a kind is everywhere.
 
 ## Implementation notes
 
 * Stages and individuals are distinct types, which the paper leaves open.
-* Kinds and particular individuals are both individuals; spatial boundedness, which separates
-  them, is a property an individual has or lacks in a model.
+* Kinds and particular individuals are both individuals; spatial boundedness, which separates them,
+  is a property an individual has or lacks in a model.
 * Belief is necessity along a doxastic accessibility relation. Only the properties of stages vary
   with the world; the realization relation and the name of a kind are rigid.
 

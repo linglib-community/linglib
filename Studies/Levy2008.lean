@@ -12,25 +12,30 @@ public import Linglib.Processing.Surprisal.PrefixProbability
 /-!
 # Levy (2008): Expectation-Based Syntactic Comprehension
 
-This file formalizes the resource-allocation theory of processing difficulty of [levy-2008].
-A comprehender maintains a probability distribution over the complete structures consistent
-with the input so far, the prior conditioned on consistency with the prefix (`posterior`),
-and the difficulty of a word is the relative entropy of the updated distribution with respect
-to the old one. Incremental update equals direct conditioning (`posterior_incremental`), and
-the paper's central result is that the difficulty so defined is exactly the word's surprisal
-(`klDiv_posterior_eq_surprisal`), [hale-2001]'s measure, for any generative process over
-structures: the surprisal of the word under the next-word law of the process's language model.
-Surprisal is therefore a causal bottleneck: processes agreeing on conditional word
-probabilities incur identical difficulty whatever their structures (`bottleneck`).
+On Levy's *resource-allocation theory* of processing difficulty, a comprehender maintains a
+probability distribution over the complete structures consistent with the input so far, the prior
+conditioned on consistency with the prefix, and the difficulty of a word is the relative entropy of
+the updated distribution with respect to the old one. Incremental update equals direct conditioning.
+The difficulty so defined is exactly the word's *surprisal*, Hale's measure, for any generative
+process over structures. This is the surprisal of the word under the next-word law of the process's
+language model. Surprisal is therefore a *causal bottleneck*, since processes agreeing on
+conditional word probabilities incur identical difficulty whatever their structures.
+
+## Main results
+
+* `Levy2008.posterior_incremental`: incremental update equals direct conditioning.
+* `Levy2008.klDiv_posterior_eq_surprisal`: the difficulty of a word is its surprisal.
+* `Levy2008.bottleneck`: processes agreeing on conditional word probabilities incur identical
+  difficulty.
 
 ## Implementation notes
 
-Structures live in an arbitrary discrete measurable space, covering the paper's normally
-infinite structure set; the generative process is a probability measure over them, its language
-model is the pushforward along the yield, and the next-word law is that of the autoregressive
-model of the language model, `(ofMeasure (P.map str)).next`. The prior is fixed throughout,
-matching the paper's caveat that the equivalence holds only when extra-sentential context does
-not change while the word is processed.
+Structures live in an arbitrary discrete measurable space, covering the paper's normally infinite
+structure set; the generative process is a probability measure over them, its language model is the
+pushforward along the yield, and the next-word law is that of the autoregressive model of the
+language model, `(ofMeasure (P.map str)).next`. The prior is fixed throughout, matching the paper's
+caveat that the equivalence holds only when extra-sentential context does not change while the word
+is processed.
 
 ## References
 
@@ -47,8 +52,8 @@ open scoped ENNReal ProbabilityTheory
 
 variable {T W : Type*} [MeasurableSpace T]
 
-/-- `Pᵢ` (eq. (3)): the comprehender's distribution over complete structures
-    given the prefix — the prior conditioned on consistency. -/
+/-- `Pᵢ` (eq. (3)) is the comprehender's distribution over complete structures given the prefix,
+that is, the prior conditioned on consistency. -/
 noncomputable def posterior (P : Measure T) (str : T → List W) (ws : List W) : Measure T :=
   P[|consistent str ws]
 

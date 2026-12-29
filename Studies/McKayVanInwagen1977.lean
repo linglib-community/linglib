@@ -6,23 +6,23 @@ public import Linglib.Logic.Trivalent.Proposition
 /-!
 # McKay and van Inwagen (1977): Counterfactuals with Disjunctive Antecedents
 
-This file formalizes the defence in [mckay-vaninwagen-1977] of the variably strict
-conditional of [lewis-1973b] against simplification of disjunctive antecedents, the inference
-from a counterfactual with a disjunctive antecedent to the counterfactual from either
-disjunct. Two arguments are stated on the substrate's variably strict conditional. The
-bumper-crop argument: the English sentence is false while the disjunctive-closure reading
-is true, so the sentence is regimented as the conjunction of the per-disjunct counterfactuals,
-which is false as required. The Spain counterexample: *If Spain had fought on the Axis side
-or the Allied side, Spain would have fought on the Axis side* is acceptable, yet
-simplification would yield the absurd counterfactual from the Allied disjunct.
+*Simplification of disjunctive antecedents* is the inference from a counterfactual with a
+disjunctive antecedent to the counterfactual from either disjunct. It is invalid for the variably
+strict conditional of Lewis, and McKay and van Inwagen defend the conditional against it.
+
+In the bumper-crop argument, the English sentence is false while the reading with a disjunctive
+antecedent is true. The sentence is therefore regimented as the conjunction of the counterfactuals
+from each disjunct, which is false as required. The Spain sentence is a counterexample to the
+inference. *If Spain had fought on the Axis side or the Allied side, Spain would have fought on the
+Axis side* is acceptable, yet simplification would yield the absurd counterfactual from the Allied
+disjunct.
 
 ## Implementation notes
 
-Both readings reduce to `Conditional.variablyStrictImp`, evaluated on the disjunction or
-conjoined over the disjuncts, with propositions as sets of worlds of enumerated world types.
-Similarity is a ranking of the worlds, so it is total as [lewis-1973b]'s comparative similarity
-requires, and with finitely many worlds each verdict is computed on the closest
-antecedent-worlds (`holds`).
+Both readings reduce to `Conditional.variablyStrictImp`, evaluated on the disjunction or conjoined
+over the disjuncts, with propositions as sets of worlds of enumerated world types. Similarity is a
+ranking of the worlds, so it is total as [lewis-1973b]'s comparative similarity requires, and with
+finitely many worlds each verdict is computed on the closest antecedent-worlds (`holds`).
 
 ## References
 

@@ -6,8 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Propositional.Context
-public import Linglib.Semantics.Presupposition.Formula
-public import Linglib.Semantics.Presupposition.LocalContext.Dependence
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
+public import Linglib.Semantics.Presupposition.Formula.Basic
+public import Linglib.Semantics.Presupposition.LocalContext.Basic
 
 /-!
 # Syntactic environments
@@ -80,7 +81,7 @@ namespace Step
 
 /-- The meaning of a step as a function of the gap's truth set. -/
 def truth (I : Atom → Set W) (s : Step Atom) : Set W → Set W :=
-  s.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2)
+  s.eval (.set W) (Formula.valuation I)
 
 @[simp] theorem truth_neg (I : Atom → Set W) (d : Set W) : truth I (.neg : Step Atom) d = dᶜ := rfl
 
@@ -101,7 +102,7 @@ end Step
 
 /-- The meaning of an environment as a function of the gap's truth set. -/
 def truth (I : Atom → Set W) (K : SyntacticEnvironment Atom) : Set W → Set W :=
-  K.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2)
+  K.eval (.set W) (Formula.valuation I)
 
 @[simp] theorem truth_nil (I : Atom → Set W) (d : Set W) :
     truth I ([] : SyntacticEnvironment Atom) d = d := rfl
@@ -262,8 +263,8 @@ theorem Step.exists_dependsAt_left (c : Connective) (G : Formula Atom) (w : W) :
     ∃ G', DependsAt (Step.truth I (.left c G')) w := by
   cases c
   · exact ⟨.bin .cond G G, by simp [DependsAt, Connective.eval]⟩
-  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
-  · exact ⟨Formula.not (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨.neg (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
+  · exact ⟨.neg (.bin .cond G G), by simp [DependsAt, Connective.eval]⟩
 
 /-- Karttunen's table for one step: a world is in the local context of the gap iff the truth value
 there depends on the gap for some step with the same initial part. -/

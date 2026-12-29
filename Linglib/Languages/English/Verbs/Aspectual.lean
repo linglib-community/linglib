@@ -5,9 +5,8 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English aspectual verbs
 
-This file defines the English aspectual verbs *stop*, *quit*, *start*, *begin*, *continue* and
-*keep*, which take a complement denoting the event whose phase they assert and presuppose the
-adjacent phase.
+The English aspectual verbs *stop*, *quit*, *start*, *begin*, *continue* and *keep* take a
+complement denoting the event whose phase they assert and presuppose the adjacent phase.
 
 ## References
 
@@ -22,7 +21,7 @@ open ArgumentStructure Aspect Data.VerbClasses
 
 /-! ### Change of State -/
 
-/-- "stop" — phasal cessation, presupposes activity was happening -/
+/-- *stop* is a phasal verb of cessation, presupposing that the activity was going on. -/
 def stop : Verb where
   morphs := [.root "stop"]
   levin := some Levin1993.Index.stop
@@ -33,7 +32,7 @@ def stop : Verb where
     (controllers := [some 0])
   phasal := some .cessation
 
-/-- "quit" — phasal cessation -/
+/-- *quit* is a phasal verb of cessation. -/
 def quit : Verb where
   morphs := [.root "quit"]
   levin := some Levin1993.Index.quit
@@ -45,7 +44,7 @@ def quit : Verb where
     (controllers := [some 0])
   phasal := some .cessation
 
-/-- "start" — phasal inception, presupposes activity wasn't happening -/
+/-- *start* is a phasal verb of inception, presupposing that the activity was not going on. -/
 def start : Verb where
   morphs := [.root "start"]
   levin := some Levin1993.Index.start
@@ -56,8 +55,8 @@ def start : Verb where
     (controllers := [some 0])
   phasal := some .inception
 
-/-- "begin" — phasal inception, raising into its subject before an infinitive (*the bridge began to
-tremble*). -/
+/-- *begin* is a phasal verb of inception, raising into its subject before an infinitive (*the
+bridge began to tremble*). -/
 def begin_ : Verb where
   morphs := [.root "begin"]
   levin := some Levin1993.Index.begin
@@ -72,7 +71,7 @@ def begin_ : Verb where
     (controls := [some .external, none, none, some .external])
   phasal := some .inception
 
-/-- "continue" — phasal continuation, presupposes activity was happening -/
+/-- *continue* is a phasal verb of continuation, presupposing that the activity was going on. -/
 def continue_ : Verb where
   morphs := [.root "continue"]
   levin := some Levin1993.Index.«continue»
@@ -83,7 +82,7 @@ def continue_ : Verb where
     (controllers := [some 0])
   phasal := some .continuation
 
-/-- "keep" — phasal continuation -/
+/-- *keep* is a phasal verb of continuation. -/
 def keep : Verb where
   morphs := [.root "keep"]
   levin := some Levin1993.Index.keep

@@ -393,16 +393,16 @@ def definiteVariety : Pseudovariety.{u} :=
     (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
     ⟨0, fun _ _ _ ↦ rfl⟩
 
-/-- The pseudovariety **K** of reverse definite semigroups: the finite semigroups that are reverse
-`k`-definite for some `k`. -/
+/-- The pseudovariety **K** of reverse definite semigroups consists of the finite semigroups that
+are reverse `k`-definite for some `k`. -/
 def reverseDefiniteVariety : Pseudovariety.{u} :=
   .ofPred (fun S _ ↦ ∃ k, IsReverseDefinite S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
     (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)
     (fun ⟨k, hS⟩ ⟨l, hT⟩ ↦ ⟨max k l, (hS.mono (le_max_left k l)).prod (hT.mono (le_max_right k l))⟩)
     ⟨0, fun _ _ _ ↦ rfl⟩
 
-/-- The pseudovariety **LI** of locally trivial semigroups: the finite semigroups that are locally
-`k`-trivial for some `k`. -/
+/-- The pseudovariety **LI** of locally trivial semigroups consists of the finite semigroups that
+are locally `k`-trivial for some `k`. -/
 def locallyTrivialVariety : Pseudovariety.{u} :=
   .ofPred (fun S _ ↦ ∃ k, IsLocallyTrivial S k) (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_injective hf⟩)
     (fun hf ⟨k, h⟩ ↦ ⟨k, h.of_surjective hf⟩)

@@ -12,28 +12,27 @@ public import Linglib.Semantics.Quantifier.Permutation
 /-!
 # Carcassi, Steinert-Threlkeld and Szymanik (2021): Monotone Quantifiers Emerge
 
-[carcassi-steinert-threlkeld-szymanik-2021] grade the upward monotonicity of a quantifier by the
-uncertainty coefficient ([theil-1970]) of its truth value given whether some substructure
-verifies it, and its downward monotonicity given whether some superstructure does. A structure
-records which members of a fixed restrictor lie in the scope, so structures are sets ordered by
-inclusion, a quantifier is a predicate of them, and its two degrees are the degrees of
-monotonicity of that predicate.
+Carcassi, Steinert-Threlkeld and Szymanik grade the upward monotonicity of a quantifier by the
+uncertainty coefficient (Theil) of its truth value given whether some substructure verifies it, and
+its downward monotonicity given whether some superstructure does. A structure records which members
+of a fixed restrictor lie in the scope, so structures are sets ordered by inclusion, a quantifier is
+a predicate of them, and its two degrees are the degrees of monotonicity of that predicate.
 
-The degree the paper reports for a learner reads the input and output bits of the quantifier
-either way, and is the largest upward degree among the quantifier, its inner and outer negations
-and its dual. Under a probability that complementation preserves, as the uniform one does, it is
-the largest of the upward and downward degrees of the quantifier and of its outer negation. For
-a quantifier that is neither trivially true nor trivially false it is `1` exactly when the
-quantifier is upward or downward monotone. The degree of quantity is the uncertainty coefficient
-of the truth value given the number of individuals in the scope, and is `1` exactly for the
-quantifiers that no permutation of the restrictor changes.
+The degree the paper reports for a learner reads the input and output bits of the quantifier either
+way, and is the largest upward degree among the quantifier, its inner and outer negations and its
+dual. Under a probability that complementation preserves, as the uniform one does, it is the largest
+of the upward and downward degrees of the quantifier and of its outer negation. For a quantifier
+that is neither trivially true nor trivially false it is 1 exactly when the quantifier is upward or
+downward monotone. The degree of quantity is the uncertainty coefficient of the truth value given
+the number of individuals in the scope, and is 1 exactly for the quantifiers that no permutation of
+the restrictor changes.
 
 ## Implementation notes
 
 * The paper's probability is uniform; the characterizations assume only that every scope has
   positive probability.
-* The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of
-  ten are those of the learner's degree. The iterated-learning simulations are not formalized.
+* The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of ten
+  are those of the learner's degree. The iterated-learning simulations are not formalized.
 
 ## References
 
@@ -53,7 +52,7 @@ section quantifier
 
 variable {α : Type*} [Finite α] {μ : Measure (Set α)} {Q : Quantifier α}
 
-/-- The degree of monotonicity of a learner: the largest upward degree among the quantifier, its
+/-- The degree of monotonicity of a learner is the largest upward degree among the quantifier, its
 inner negation, its outer negation and its dual. -/
 noncomputable def maxMon (Q : Quantifier α) (μ : Measure (Set α)) : ℝ :=
   mon Q μ ⊔ mon Q.innerNeg μ ⊔ (mon Qᶜ μ ⊔ mon Q.dual μ)
@@ -86,7 +85,7 @@ theorem maxMon_eq_one_iff (hμ : ∀ B, μ {B} ≠ 0) (h₁ : ∃ B, Q B) (h₀ 
 noncomputable def size (B : Set α) : Fin (Nat.card α + 1) :=
   ⟨B.ncard, Nat.lt_succ_of_le (Set.ncard_le_card B)⟩
 
-/-- The degree of quantity: the share of the uncertainty about a quantifier at a scope that is
+/-- The degree of quantity is the share of the uncertainty about a quantifier at a scope that is
 removed by knowing the number of individuals in the scope. -/
 noncomputable def qua (Q : Quantifier α) (μ : Measure (Set α)) : ℝ := uncertaintyCoeff Q size μ
 

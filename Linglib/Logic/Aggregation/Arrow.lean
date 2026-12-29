@@ -10,13 +10,14 @@ public import Linglib.Logic.Aggregation.Basic
 /-!
 # Arrow's theorem
 
-This file proves Arrow's theorem. With three or more objects and finitely many individuals, a
-rule on profiles of values that is ordinally invariant, outputs weak orderings, respects weak
-Pareto and is independent of irrelevant alternatives has a dictator, an individual whose strict
-rankings are the strict overall rankings. Ordinal invariance makes the values carry no more than
-each individual's ranking, which recovers Arrow's setting. The proof is by field expansion and
-group contraction: the whole population is decisive, an almost decisive group is decisive for
-every pair, and a decisive group with two or more members has a decisive proper subgroup.
+Let a rule take profiles of individual values over objects to orderings of the objects. With three
+or more objects and finitely many individuals, a rule that is ordinally invariant, outputs weak
+orderings, respects weak Pareto and is independent of irrelevant alternatives has a dictator, an
+individual whose strict rankings are the strict overall rankings. Ordinal invariance makes the
+values carry no more than each individual's ranking, which recovers Arrow's setting. The proof is by
+*field expansion* and *group contraction*. The whole population is decisive, an almost decisive
+group is decisive for every pair, and a decisive group with two or more members has a decisive
+proper subgroup.
 
 ## Main definitions
 

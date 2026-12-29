@@ -18,48 +18,41 @@ public import Mathlib.Basic.Rel
 /-!
 # Stassen (1985): Comparison and Universal Grammar
 
-This file defines Stassen's types of comparative construction and of temporal chaining, and the
-universals that relate them.
+Stassen relates the types of comparative construction in the languages of the world to their types
+of temporal chaining. A comparative construction is classed by how it encodes the standard of
+comparison. The standard has a derived case in a *conjoined* or a *particle* comparative. It is the
+direct object of a verb of exceeding in an *exceed* comparative. It is in an adverbial phrase in an
+*adverbial* comparative, as in Turkish *sen gul-den güzel-sin* 'you are more beautiful than a rose',
+where it is in the ablative. A temporal chain of two predicates is *balanced*, *conditionally
+deranked* or *absolutely deranked*.
 
-A comparative construction is classed by how it encodes the standard of comparison. The
-standard has a derived case in a conjoined or a particle comparative. It is the direct object
-of a verb of exceeding in an exceed comparative. It is in an adverbial phrase in an adverbial
-comparative, as in Turkish *sen gul-den güzel-sin* 'you are more beautiful than a rose', where
-it is in the ablative. A temporal chain of two predicates is balanced, conditionally deranked
-or absolutely deranked.
-
-We index the adverbial comparatives and the absolutely deranked chains by `o : Ordering`, the
-comparison `cmp g f` of a ground `g` with a figure `f` on a line. For a comparative the ground
-is the standard and the line is a path, so `lt` is the separative comparative, `gt` the
-allative and `eq` the locative. For a chain the ground is the deranked predicate and the line
-is time.
-
-`Models c t` says that comparatives of type `t` are modelled on chains of type `c`. Suppose a
-language has the chain types `C` and the comparative types `T`. Then the chaining-based
-universals hold of it if and only if `T ⊆ models.image C`. This is
-`universals_iff_subset_image`.
+The adverbial comparatives and the absolutely deranked chains both order a figure with respect to a
+ground on a line. For a comparative the ground is the standard and the line is a path, so the ground
+precedes the figure in the separative comparative, follows it in the allative and coincides with it
+in the locative. For a chain the ground is the deranked predicate and the line is time. Each type of
+comparative is modelled on certain types of chain. The chaining-based universals hold of a language
+if and only if each of its comparative types is modelled on one of its chain types.
 
 ## Implementation notes
 
-Each typology is an inductive type with one constructor for each way of encoding the standard
-and for each chaining option. The universals on case assignment and on conditionality then say
-that modelling preserves the constructor.
+Each typology is an inductive type with one constructor for each way of encoding the standard and
+for each chaining option. The universals on case assignment and on conditionality then say that
+modelling preserves the constructor.
 
-A language is a set of chain types and a set of comparative types, since the book allows a
-language several of each. A universal that says a language is balancing is read as saying that
-it has a balanced chain, and likewise for deranking.
+A language is a set of chain types and a set of comparative types, since the book allows a language
+several of each. A universal that says a language is balancing is read as saying that it has a
+balanced chain, and likewise for deranking.
 
-An adverbial standard is classed by the direction of the function of its marker, and by the
-localist analysis for the instrument, the recipient, the beneficiary and the companion. The
-Finnish partitive standard gets no type; the book lists it as a secondary separative
-comparative.
+An adverbial standard is classed by the direction of the function of its marker, and by the localist
+analysis for the instrument, the recipient, the beneficiary and the companion. The Finnish partitive
+standard gets no type; the book lists it as a secondary separative comparative.
 
 ## TODO
 
 * The Principle of Parallel Chaining, the word orders of each type of deranking, the mixed
   comparatives and the procedure-based universals are not formalized.
-* The book's chaining examples are not recorded as rows, and its Korean separative marker
-  *-eso* is not in the language file, so the universals are checked on Turkish alone.
+* The book's chaining examples are not recorded as rows, and its Korean separative marker *-eso* is
+  not in the language file, so the universals are checked on Turkish alone.
 
 ## References
 

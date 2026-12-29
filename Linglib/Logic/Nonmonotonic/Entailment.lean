@@ -42,8 +42,8 @@ namespace Nonmonotonic
 
 variable {W : Type*} {K r : Set W → Set W → Prop} {φ ψ : Set W}
 
-/-- The preferential closure of a set of conditional assertions: the assertions that belong to
-every preferential relation containing the set. -/
+/-- The preferential closure of a set of conditional assertions consists of the assertions that
+belong to every preferential relation containing the set. -/
 def preferentialClosure : ClosureOperator (Set W → Set W → Prop) :=
   .ofPred (fun K φ ψ ↦ ∀ r, IsPreferential r → K ≤ r → r φ ψ) IsPreferential
     (fun _ _ _ h _ _ hK ↦ hK _ _ h)

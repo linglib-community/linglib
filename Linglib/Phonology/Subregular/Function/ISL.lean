@@ -14,28 +14,33 @@ public import Mathlib.Data.Set.Finite.List
 /-!
 # Input strictly local functions
 
-A function `f : List α → List β` is *`k`-input strictly local* (`k`-ISL) when its residuals
-factor through the last `k - 1` symbols of the input, so that two inputs ending alike are
-continued alike. This is the tail condition by which Chandlee, Eyraud and Heinz define the class
-that Chandlee introduced for the local phonological processes applying simultaneously.
+A function on words is *`k`-input strictly local* (`k`-ISL) if its residuals factor through the last
+`k - 1` symbols of the input, so that two inputs ending alike are continued alike. Place
+assimilation to an adjacent segment and final devoicing are such functions. The condition is the one
+by which Chandlee, Eyraud and Heinz define the class that Chandlee introduced for the local
+phonological processes applying simultaneously.
 
-An `ISLRule k α β` emits, for each input symbol, a block computed from that symbol and the
-`k - 1` symbols before it, and `ISLRule.apply` is the function it computes. A rule writes nothing
-before the first symbol and nothing at the end of the word. A function is `k`-ISL exactly when it
-is a rule between an initial output and a final output read off the last `k - 1` input symbols
-(`isLeftInputStrictlyLocal_iff_exists_rule`), and the functions of the rules themselves are the
-`k`-ISL functions that fix `[]` and preserve prefixes (`exists_islRule_apply_eq_iff`).
+An *ISL rule* emits, for each input symbol, a block computed from that symbol and the `k - 1`
+symbols before it, and writes nothing before the first symbol or at the end of the word.
 
-The classes nest in `k` (`IsLeftInputStrictlyLocal.mono`), begin at `k = 1` with the letterwise
-homomorphisms between two fixed blocks (`isLeftInputStrictlyLocal_one_iff`), and are
-subsequential over a finite input alphabet (`IsLeftInputStrictlyLocal.isLeftSubsequential`).
-`ISLRule.applyOnTier` runs a rule with its window over the tier projection of the input.
+## Main definitions
+
+* `Subregular.IsLeftInputStrictlyLocal`: the `k`-ISL functions.
+* `Subregular.ISLRule`, `Subregular.ISLRule.apply`: rules and the functions they compute.
+* `Subregular.ISLRule.applyOnTier`: a rule with its window over a tier projection of the input.
+
+## Main results
+
+* `Subregular.isLeftInputStrictlyLocal_iff_exists_rule`: a function is `k`-ISL if and only if it is
+  a rule between an initial and a final output.
+* `Subregular.IsLeftInputStrictlyLocal.mono`: the classes nest in `k`.
+* `Subregular.IsLeftInputStrictlyLocal.isLeftSubsequential`: over a finite input alphabet they are
+  subsequential.
 
 ## Implementation notes
 
-The definition is the tail condition alone. It does not ask that `f` be subsequential, which
-follows over a finite input alphabet since the windows are then finitely many. `0`-ISL and
-`1`-ISL coincide.
+The definition is the tail condition alone. It does not ask that `f` be subsequential, which follows
+over a finite input alphabet since the windows are then finitely many. `0`-ISL and `1`-ISL coincide.
 
 ## References
 
@@ -43,8 +48,8 @@ follows over a finite input alphabet since the windows are then finitely many. `
 * [J. Chandlee, R. Eyraud and J. Heinz, *Learning Strictly Local Subsequential Functions*
   (2014)][chandlee-eyraud-heinz-2014]
 * [J. Chandlee and J. Heinz, *Strict Locality and Phonological Maps* (2018)][chandlee-heinz-2018]
-* [S. Andersson, H. Dolatian and Y. Hao, *Computing Vowel Harmony: The Generative Capacity of
-  Search & Copy* (2020)][andersson-dolatian-hao-2020]
+* [S. Andersson, H. Dolatian and Y. Hao, *Computing Vowel Harmony: The Generative Capacity of Search
+  & Copy* (2020)][andersson-dolatian-hao-2020]
 -/
 
 @[expose] public section

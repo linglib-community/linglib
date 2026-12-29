@@ -3,17 +3,17 @@ module
 public import Mathlib.Order.Interval.Basic
 
 /-!
-# Nonempty intervals: membership, strict containment and minimal intervals
+# Nonempty intervals
 
-This file supplements mathlib's `NonemptyInterval` with decidability of membership and of strict
-containment, the endpoint forms of strict containment and of non-membership in a linear order,
-and the minimal intervals: a point interval `pure a` has no proper subinterval, and in a partial
-order the intervals without a proper subinterval are those whose endpoints coincide.
+Membership and strict containment of nonempty intervals are decidable, and in a linear order strict
+containment and non-membership are conditions on the endpoints. A point interval `pure a` has no
+proper subinterval. In a partial order the *minimal* intervals, those without a proper subinterval,
+are the ones whose endpoints coincide.
 
 ## Main results
 
-* `NonemptyInterval.isMin_iff`: an interval of a partial order is minimal exactly when its
-  endpoints coincide.
+* `NonemptyInterval.isMin_iff`: an interval of a partial order is minimal exactly when its endpoints
+  coincide.
 * `NonemptyInterval.lt_def`: strict containment in a linear order, by endpoints.
 
 ## Implementation notes

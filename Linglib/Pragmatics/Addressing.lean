@@ -121,9 +121,9 @@ theorem usable_iff_of_isBivalent (hp : IsBivalent p) :
     fun ⟨hw, h⟩ ↦ ⟨q.subset_saturation _ hw, h⟩⟩
 
 /-- Once the gap of `p` is removed, the result is usable only where `p` is true. -/
-theorem Usable.eq_true_of_ofProp (h : Usable q (fun v ↦ ofProp (p v = .true)) w) :
+theorem Usable.eq_true_of_assert (h : Usable q (fun v ↦ (p v).assert) w) :
     p w = .true :=
-  ofProp_eq_true_iff.1 ((usable_iff_of_isBivalent (isBivalent_ofProp_eq_true p)).1 h).1
+  assert_eq_true_iff.1 ((usable_iff_of_isBivalent (isBivalent_assert p)).1 h).1
 
 /-- Where `p` is true enough at `w`, a proposition `e` that is true at `w` and false wherever `p`
 is true does not address the issue. -/

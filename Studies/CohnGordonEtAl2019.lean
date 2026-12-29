@@ -8,18 +8,27 @@ public import Linglib.Pragmatics.RSA.Uniform
 # Cohn-Gordon, Goodman and Potts (2019): An Incremental Iterated Response Model of Pragmatics
 
 A prefix followed by a word, or by the end of the utterance, means the share of its complete
-continuations true of a referent, and the chain rule over the word-level speaker's choices makes
-her an autoregressive sequence model whose string law, like the global speaker's, is [a
-distribution over complete utterances](##ReferenceGame.stringMeasure_incS1_setOf_true); her
-[greedy unrolling is weakly informative](##ReferenceGame.IsGreedy.isWeaklyInformative). The two
-speakers [disagree about the red dress](##global_prefers_red_dress_incremental_prefers_dress) and
-about redundant adjectives in English but [agree in Spanish](##Spanish.incremental_eq_global),
-and the listener who hears *red* [anticipates the red hat](##listener_anticipation).
+continuations true of a referent, and the chain rule over the choices of a word-level speaker gives
+an autoregressive sequence model. Its string law, like that of the *global* speaker, who chooses
+whole utterances, is a distribution over complete utterances, and its greedy unrolling is weakly
+informative. The two speakers disagree about the red dress and about redundant adjectives in English
+but agree in Spanish, and the listener who hears *red* anticipates the red hat.
+
+## Main results
+
+* `CohnGordonEtAl2019.ReferenceGame.stringMeasure_incS1_setOf_true`: the string law is a
+  distribution over complete utterances.
+* `CohnGordonEtAl2019.ReferenceGame.IsGreedy.isWeaklyInformative`: the greedy unrolling is weakly
+  informative.
+* `CohnGordonEtAl2019.global_prefers_red_dress_incremental_prefers_dress`: the two speakers disagree
+  about the red dress.
+* `CohnGordonEtAl2019.Spanish.incremental_eq_global`: they agree in Spanish.
+* `CohnGordonEtAl2019.listener_anticipation`: the listener who hears *red* anticipates the red hat.
 
 ## Implementation notes
 
-* The paper's STOP token is the end symbol `none` of the sequence model, so a complete utterance
-  may begin another and no game needs a stop word.
+* The paper's STOP token is the end symbol `none` of the sequence model, so a complete utterance may
+  begin another and no game needs a stop word.
 * A context that continues toward no utterance true of any referent, which no string of positive
   probability reaches, ends the string; the paper does not define the speaker there.
 * The cost of one per word is generalized to any `c`; before the utterance can end, a cost that
@@ -294,7 +303,7 @@ theorem l0_real (c : List U) (o : Option U) (r : W) :
 instance (c : List U) (r : W) : Decidable (g.DeadEnd c r) :=
   inferInstanceAs (Decidable (∀ o, g.trueExts c o r = 0))
 
-/-- At a dead end the speaker spreads her choice evenly over the symbols that continue toward a
+/-- At a dead end the speaker spreads the choice evenly over the symbols that continue toward a
 complete utterance true of some referent (§2.2), and ends a string that has none. -/
 noncomputable def deadEndChoice (c : List U) : Measure (Option U) :=
   if (g.viableNext c).Nonempty then uniformOn ↑(g.viableNext c) else Measure.dirac none
@@ -306,7 +315,7 @@ instance (c : List U) : IsProbabilityMeasure (g.deadEndChoice c) := by
   · infer_instance
 
 /-- The word-level speaker at the context `c` (eq. 5) best responds to the incremental literal
-listener, and away from her referent's utterances makes the dead-end choice. -/
+listener, and away from the referent's utterances makes the dead-end choice. -/
 noncomputable def s1 (cost : Option U → ℝ) (c : List U) : Kernel W (Option U) :=
   Kernel.ofFunOfCountable fun r ↦
     if g.DeadEnd c r then g.deadEndChoice c else speaker 1 cost (g.l0 c) Measure.dirac r
@@ -336,8 +345,8 @@ instance (cost : Option U → ℝ) (c : List U) : IsFiniteKernel (g.l1 cost c) :
   inferInstanceAs (IsFiniteKernel (listener _ _))
 
 /-- The utterance-level incremental speaker for `r` (eq. 7) chooses each word, and the end of the
-utterance, as the word-level speaker does, so that the probability of an utterance is the
-chain-rule product of her choices. -/
+utterance, as the word-level speaker does, so that the probability of an utterance is the chain-rule
+product of the speaker's choices. -/
 noncomputable def incS1 (cost : Option U → ℝ) (r : W) : AutoregressiveSequenceModel U :=
   incrementalSpeaker (g.s1 cost) r
 
@@ -910,9 +919,9 @@ private theorem global_real (c : ℝ) {r : English.Referent} {u u' : game.Comple
   simp only [ReferenceGame.uttCost_wordCost, hl, hl']
   constructor <;> congr 1 <;> push_cast <;> ring
 
-/-- In Spanish the incremental speaker is the global speaker: after the noun she may end the
-utterance, so the choice between *vestido* and *vestido rojo* is the global one, the sigmoid of
-the adjective's cost, 0.73 at the paper's cost of one. -/
+/-- In Spanish the incremental speaker is the global speaker: after the noun the speaker may end the
+utterance, so the choice between *vestido* and *vestido rojo* is the global one, the sigmoid of the
+adjective's cost, 0.73 at the paper's cost of one. -/
 theorem incremental_eq_global (c : ℝ) (r : English.Referent) :
     (game.incS1 (wordCost c) r).stringMeasure = (game.globalS1 (wordCost c) r).map Subtype.val := by
   refine game.stringMeasure_incS1_eq_map_globalS1 (by cases r <;> decide) fun u hu ↦ ?_
@@ -1023,8 +1032,8 @@ theorem listener_tall_values (c : ℝ) :
   · rw [h1]; norm_num
   · rw [h2]; norm_num
 
-/-- The listener who has heard *tall* and then hears *pitcher*, with her posterior after *tall*
-as her prior. -/
+/-- The listener who has heard *tall* and then hears *pitcher*, with the posterior after *tall* as
+the prior. -/
 noncomputable def afterTallPitcher (c : ℝ) : Measure Referent :=
   listener (game.l1 (wordCost c) [] (some .tall)) (game.s1 (wordCost c) [.tall]) (some .pitcher)
 

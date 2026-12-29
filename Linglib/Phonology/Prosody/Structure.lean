@@ -96,7 +96,7 @@ def Hom.comp (g : Hom Y Z) (f : Hom X Y) : Hom X Z :=
   ⟨g.toOrderHom.comp f.toOrderHom, fun _ _ h ↦ g.map_precedes (f.map_precedes h),
     fun a ↦ (g.label_comp _).trans (f.label_comp a)⟩
 
-/-- An isomorphism of prosodic structures: a bijection of nodes preserving and reflecting
+/-- An isomorphism of prosodic structures is a bijection of nodes preserving and reflecting
 dominance and precedence, and preserving labels. -/
 structure Iso (X Y : Structure.{u} α) where
   /-- The bijection of nodes, preserving and reflecting dominance. -/

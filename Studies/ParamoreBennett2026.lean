@@ -12,60 +12,54 @@ public import Linglib.Phonology.Subregular.Function.LocalRewrite
 /-!
 # Paramore and Bennett (2026): Covert URs: Evidence from nasalization in Panjabi
 
-In Pakistani Panjabi long vowels contrast in nasality, a vowel before a nasal consonant is
-nasal, and nasality spreads leftward from a nasal vowel through vowels and glides. This file
-formalizes the analysis of that pattern by two ordered rules in the notation of
-[chomsky-halle-1968]. Harmony gives [+nasal] to a segment that is [−consonantal] when only such
-segments stand between it and a following nasal vowel; assimilation gives [+nasal] to a vowel
-before a nasal consonant. Harmony applies first, so the surface form of an underlying form `u`
-is `surface u = assimilation (harmony u)`, and a vowel that assimilation nasalizes triggers no
-harmony: assimilation counterfeeds harmony, in the sense of [bakovic-blumenfeld-2024]. An
-underlying form is covert when one of its segments surfaces unaltered in no context.
+In Pakistani Panjabi long vowels contrast in nasality, a vowel before a nasal consonant is nasal,
+and nasality spreads leftward from a nasal vowel through vowels and glides. Paramore and Bennett
+analyse the pattern by two ordered rules in the notation of Chomsky and Halle. *Harmony* gives
+[+nasal] to a segment that is [−consonantal] when only such segments stand between it and a
+following nasal vowel. *Assimilation* gives [+nasal] to a vowel before a nasal consonant. Harmony
+applies first, so a vowel that assimilation nasalizes triggers no harmony. Assimilation
+*counterfeeds* harmony. An underlying form is *covert* if one of its segments surfaces unaltered in
+no context.
 
 A word is its own surface form exactly when neither rule applies in it, a condition on adjacent
 segments, and an underlying form is covert exactly when it is not its own surface form. An
 underlying form with an oral vowel before a nasal consonant is covert whether or not harmony
-applies, and one that harmony alone changes is covert only if harmony applies. Over the
-phonemes, the underlying forms of [ɑɑʋɑ̃ɑ̃m] 'general public' are /ɑɑʋɑɑm/ alone. Among the
-stimuli of the paper's second experiment, the surface form taken as an underlying form surfaces
-unchanged except in the pre-N condition.
+applies, and one that harmony alone changes is covert only if harmony applies. Over the phonemes,
+the underlying forms of [ɑɑʋɑ̃ɑ̃m] 'general public' are /ɑɑʋɑɑm/ alone.
 
 The morphemes are taken to be the words over the phonemes with no nasal vowel before a nasal
-consonant. Their surface forms have no nasal glide, nasal vowel and nasal consonant in sequence,
-and they are not a strictly 2-local language, while the words that are their own surface forms
-are one. The stimuli with a postposition that begins in a nasal consonant have that sequence
-across the boundary.
+consonant. Their surface forms have no nasal glide, nasal vowel and nasal consonant in sequence, and
+they are not a strictly 2-local language, while the words that are their own surface forms are one.
+The stimuli with a postposition that begins in a nasal consonant have that sequence across the
+boundary.
 
-In Berbice Dutch Creole, identity to the base [nimi] keeps the nasal of [nim-tɛ] from
-assimilating in place, and the same strings without a base assimilate. The paper's forms and
-stimuli are read from its data, and the intervals of its nasalance models are compared with its
-regions of practical equivalence.
+In Berbice Dutch Creole, identity to the base [nimi] keeps the nasal of [nim-tɛ] from assimilating
+in place, and the same strings without a base assimilate.
 
 ## Implementation notes
 
-* Harmony is `Phonology.Harmony.nasalSpread`, a search-and-copy rule: a target takes [+nasal]
-  from the output of the segment to its right when that is a nasal vowel or glide, and every
-  other segment halts its search. Scanning from the right, it applies the paper's rule
-  iteratively. The two differ on a nasal glide in the input, which triggers here; the phonemes
-  have none.
+* Harmony is `Phonology.Harmony.nasalSpread`, a search-and-copy rule: a target takes [+nasal] from
+  the output of the segment to its right when that is a nasal vowel or glide, and every other
+  segment halts its search. Scanning from the right, it applies the paper's rule iteratively. The
+  two differ on a nasal glide in the input, which triggers here; the phonemes have none.
 * The rules are those the paper prints. The targets of the printed rule are the segments that are
   [−consonantal]. Among the phonemes these are the targets of the cut at the glides on the
   nasalization hierarchy of [walker-2000], the vowels, the glides and [h], where the paper's prose
   names the vowels and the two glides. Its prose restricts assimilation to a vowel before a nasal
   consonant of its own syllable; the printed rule, and `assimilation`, have no such condition, so a
-  vowel is nasalized before a nasal consonant that begins a postposition. The paper's oral and
-  pre-N stimuli have no such postposition.
+  vowel is nasalized before a nasal consonant that begins a postposition. The paper's oral and pre-N
+  stimuli have no such postposition.
 * The paper finds harmony optional before a contrastive nasal vowel and sets that aside in its
-  analysis. `surface` applies harmony, and `assimilation.apply` is the derivation in which it
-  does not apply; `Covert` takes the map as an argument, and is stated of both.
+  analysis. `surface` applies harmony, and `assimilation.apply` is the derivation in which it does
+  not apply; `Covert` takes the map as an argument, and is stated of both.
 * `Covert` reads no boundary, since neither rule does.
 * The glide of /sɑɑ-ɑ̃ɑ̃/ 'breath-PL', which breaks hiatus, and the [x] of [ʃɑɑxɑ̃ɑ̃] 'branch-PL'
   are not derived. The stimuli are written with their glides, as the paper writes them, and
   'branch-PL' is compared with its underlying form in nasality.
-* The paper states the constraint against a nasal glide, a nasal vowel and a nasal consonant
-  without a boundary, and considers a restriction of underlying forms to those without a nasal
-  vowel before a nasal consonant. Here the restriction is on morphemes and the constraint is
-  proved of morphemes standing alone.
+* The paper states the constraint against a nasal glide, a nasal vowel and a nasal consonant without
+  a boundary, and considers a restriction of underlying forms to those without a nasal vowel before
+  a nasal consonant. Here the restriction is on morphemes and the constraint is proved of morphemes
+  standing alone.
 * The tableau of Berbice Dutch Creole is run on the transderivational correspondence of
   [benua-1997], with the forms of [dow-2014] as the paper gives them, in chart segments. The
   identity constraint counts the corresponding segments that differ in place, where the paper's
@@ -73,8 +67,8 @@ regions of practical equivalence.
   hierarchy. As in the paper, the optionality of assimilation in [nim-tɛ] is set aside.
 * Not entered: the items of the first experiment; the models of the final vowel and of the two
   postpositions in the second, and the two speakers set aside there; the suffixed and the nonce
-  forms of the discussion; the comparison of [mətʃii-ʋɑɑ] 'fisherman' with 'fish-PL'; the
-  Máíhɨ̃ki pattern; and the corpus counts.
+  forms of the discussion; the comparison of [mətʃii-ʋɑɑ] 'fisherman' with 'fish-PL'; the Máíhɨ̃ki
+  pattern; and the corpus counts.
 
 ## References
 
@@ -663,7 +657,7 @@ end BerbiceDutch
 
 /-! ### The forms and the stimuli -/
 
-/-- The segment that a symbol of the paper's transcription writes: a phoneme, or the nasalized
+/-- The segment that a symbol of the paper's transcription writes is a phoneme, or the nasalized
 segment of a phoneme written under a tilde. -/
 def ofGlyph? (g : String) : Option Segment :=
   (Punjabi.Phonology.ofGlyph? g).or

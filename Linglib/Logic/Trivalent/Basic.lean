@@ -28,9 +28,9 @@ has to say which values count as holding: true alone, or undefined as well.
 
 The type follows mathlib's `SignType`: an inductive order relation closed by `decide`, and no
 numeric instances. Operations that are expressions in the order get no definition: Strong Kleene
-conjunction, disjunction and negation are `⊓`, `⊔` and `ᶜ`, Bochvar's assertion operator is `ofProp
-(a = .true)`, Beaver's presupposition operator is `a ⊔ .undefined`, designation at a standard `d` is
-`d.threshold ≤ a`, and a Boolean `b` has value `ofProp b`. The constructors share their names with
+conjunction, disjunction and negation are `⊓`, `⊔` and `ᶜ`, Beaver's presupposition operator is `a ⊔
+.undefined`, designation at a standard `d` is `d.threshold ≤ a`, and a Boolean `b` has value `ofProp
+b`. The constructors share their names with
 `Bool`'s, so they are written with dot notation.
 
 ## References
@@ -193,8 +193,7 @@ theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefined
 ### The two-valued fragment
 
 A proposition that simply holds or fails has the value true or false, and on such values
-conjunction, disjunction and negation are the classical ones. Bochvar's assertion operator maps
-every value into this fragment.
+conjunction, disjunction and negation are the classical ones.
 -/
 
 /-- The **value** of a two-valued proposition is true if the proposition holds and false if it does
@@ -216,16 +215,6 @@ variable {P Q : Prop} [Decidable P] [Decidable Q]
 
 theorem undefined_le_ofProp_iff : .undefined ≤ ofProp P ↔ P := by
   by_cases h : P <;> simp [ofProp, h]
-
-theorem ofProp_eq_true_of_ne_undefined {a : Trivalent} [Decidable (a = .true)]
-    (h : a ≠ .undefined) : ofProp (a = .true) = a := by
-  revert h; cases a <;> simp
-
-/-- Conjoining a value with the two-valued statement that it is defined gives true if the value is
-true and false otherwise, which is Bochvar's assertion of the value. -/
-theorem ofProp_ne_undefined_inf_self (a : Trivalent) :
-    ofProp (a ≠ .undefined) ⊓ a = ofProp (a = .true) := by
-  cases a <;> decide
 
 @[congr] theorem ofProp_congr (h : P ↔ Q) : ofProp P = ofProp Q :=
   eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp [h])
@@ -250,6 +239,39 @@ theorem ofProp_le_ofProp : ofProp P ≤ ofProp Q ↔ (P → Q) := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp only [ofProp, hP, hQ] <;> decide
 
 end OfProp
+
+/-!
+### Assertion
+
+Bochvar's assertion operator says of a value that it is true. It maps every value into the
+two-valued fragment and fixes the values already there.
+-/
+
+/-- The **assertion** of a value is true if the value is true and false if it is false or
+undefined ([bochvar-1938]). -/
+def assert (a : Trivalent) : Trivalent := ofProp (a = .true)
+
+section Assert
+
+variable {a : Trivalent}
+
+@[simp] theorem assert_eq_true_iff : a.assert = .true ↔ a = .true := ofProp_eq_true_iff
+
+@[simp] theorem assert_eq_false_iff : a.assert = .false ↔ a ≠ .true := ofProp_eq_false_iff
+
+@[simp] theorem assert_ne_undefined : a.assert ≠ .undefined := ofProp_ne_undefined
+
+@[simp] theorem assert_ofProp (P : Prop) [Decidable P] : (ofProp P).assert = ofProp P :=
+  ofProp_congr ofProp_eq_true_iff
+
+theorem assert_of_ne_undefined (h : a ≠ .undefined) : a.assert = a := by
+  revert h; cases a <;> decide
+
+/-- Conjoining a value with the two-valued statement that it is defined asserts the value. -/
+theorem ofProp_ne_undefined_inf_self (a : Trivalent) : ofProp (a ≠ .undefined) ⊓ a = a.assert := by
+  cases a <;> decide
+
+end Assert
 
 /-!
 ### Designated values

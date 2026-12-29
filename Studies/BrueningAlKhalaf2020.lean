@@ -12,32 +12,41 @@ public import Mathlib.Data.List.TFAE
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Bruening and Al Khalaf 2020: category mismatches in coordination
+# Bruening and Al Khalaf (2020): Category Mismatches in Coordination
 
-Coordinated arguments must match in category, and they violate selection in two configurations
-only: a clause beside a noun phrase where only noun phrases are selected, and a non-*ly* adverb
-beside an adjective before a noun. A clause can be a noun phrase under a null N, which bears none
-of the semantic selectional features (S-features) a selector checks. C-selection persists and is
-checked against every conjunct; S-features are checked once, at the first stage of a left-to-right
-derivation at which the selector meets part of the coordination, against the conjunct on top of the
-coordination's stack of features. So [a selector checks its S-features against the nearest
-conjunct](##checkedOnce_eq_take_nearest), as a target does in agreement with the nearest
-conjunct, [which it selects in its own category](##mem_cats_of_mem_nearest), and [the mismatches
-coordination permits are those of ellipsis and leftward displacement](##admits_tfae). A non-*ly*
-adverb has a silent Adv head, which ellipsis can take with the noun of the first of two
-coordinated N′s, so that [it can be coordinated with an adjective that follows
-it](##nominalCoordination_iff). The paper's examples are the rows of
-`Data/Examples/BrueningAlKhalaf2020`.
+Coordinated arguments must match in category, and they violate selection in two configurations only.
+A clause can stand beside a noun phrase where only noun phrases are selected, and a non-*ly* adverb
+beside an adjective before a noun. A clause can be a noun phrase under a null N, which bears none of
+the *semantic selectional features* a selector checks.
+
+*C-selection* persists and is checked against every conjunct. Semantic features are checked once, at
+the first stage of a left-to-right derivation at which the selector meets part of the coordination.
+A selector therefore checks them against the nearest conjunct, as a target does in agreement with
+the nearest conjunct, and the mismatches coordination permits are those of ellipsis and leftward
+displacement.
+
+A non-*ly* adverb has a silent Adv head, which ellipsis can take with the noun of the first of two
+coordinated N′s, so that it can be coordinated with an adjective that follows it.
+
+## Main results
+
+* `BrueningAlKhalaf2020.checkedOnce_eq_take_nearest`: semantic features are checked against the
+  nearest conjunct.
+* `BrueningAlKhalaf2020.mem_cats_of_mem_nearest`: the nearest conjunct is selected in its own
+  category.
+* `BrueningAlKhalaf2020.admits_tfae`: coordination permits the mismatches of ellipsis and leftward
+  displacement.
+* `BrueningAlKhalaf2020.nominalCoordination_iff`: when a non-*ly* adverb can be coordinated with an
+  adjective.
 
 ## Implementation notes
 
-* Coordinated predicates bear the supercategory Pred of Sag, Gazdar, Wasow and Weisler, which is
-  all coordination compares, so they need only `Satisfies`. The coordinator is left implicit.
-* A clause displaced to the left is related to the selected position by a null operator of
-  category NP, which bears S-features, as (72a) requires; any other phrase displaced to the left,
-  and every phrase displaced to the right ((94), (95)), leaves its copy there.
-* Argument–modifier coordination (§2.1) is not formalized. The questionable (69) counts as
-  excluded.
+* Coordinated predicates bear the supercategory Pred of Sag, Gazdar, Wasow and Weisler, which is all
+  coordination compares, so they need only `Satisfies`. The coordinator is left implicit.
+* A clause displaced to the left is related to the selected position by a null operator of category
+  NP, which bears S-features, as (72a) requires; any other phrase displaced to the left, and every
+  phrase displaced to the right ((94), (95)), leaves its copy there.
+* Argument–modifier coordination (§2.1) is not formalized. The questionable (69) counts as excluded.
 
 ## References
 

@@ -10,52 +10,50 @@ public import Linglib.Semantics.Events.Trajectory
 /-!
 # Beavers (2011): On Affectedness
 
-This file formalizes Beavers's analysis of affectedness as specificity about scalar change. A
-predicate relates its theme to a scale, and how strongly it affects the theme is how much it says
-about where the theme ends up on that scale. Change is an increase from a contextually given source
-to a later goal, following Hay, Kennedy and Levin, so *the soup cooled 5 degrees* effects a
-quantized change, *the soup cooled* a non-quantized one, and both entail that the soup changed. The
-telic reading that Kennedy and Levin derive for a degree achievement on a scale closed above is a
-quantized change to the maximum, and the atelic reading a non-quantized change.
+*Affectedness* is, on Beavers's analysis, specificity about scalar change. A predicate relates its
+theme to a scale, and how strongly it affects the theme is how much it says about where the theme
+ends up on that scale. Change is an increase from a contextually given source to a later goal,
+following Hay, Kennedy and Levin, so *the soup cooled 5 degrees* effects a quantized change, *the
+soup cooled* a non-quantized one, and both entail that the soup changed. The telic reading that
+Kennedy and Levin derive for a degree achievement on a scale closed above is a quantized change to
+the maximum, and the atelic reading a non-quantized change.
 
 Each degree of affectedness is an existential generalization of the one above it. Along a single
 scale a non-quantized change is quantized exactly when all of the events of a theme leave it at one
-degree. A change to a goal from some set is quantized exactly when it is telic of each theme: an
-initial part of a rise that has already reached one of two goals is itself a change to a goal, and
-with a single goal there is no such part.
+degree. A change to a goal from some set is quantized exactly when it is telic of each theme.
 
 An event is related to its theme and its scale together, and a part of the event to a part of the
-theme or a part of the scale. A predicate is then telic exactly when all of the theme crosses all
-of the scale: its description of the theme and its description of the scale must both be
-quantized, so *the ball rolled to the bottom* is telic, and *balls rolled to the bottom* and *the
-ball rolled further* are not.
+theme or a part of the scale. A predicate is then telic exactly when all of the theme crosses all of
+the scale. Its description of the theme and its description of the scale must both be quantized, so
+*the ball rolled to the bottom* is telic, and *balls rolled to the bottom* and *the ball rolled
+further* are not.
 
 ## Implementation notes
 
 * A scale `s` indexes a measure function `m s`. An event's result on `s` is where its theme ends,
-  provided the theme started at the contextual source `b` and ended higher, which is SOURCE and
-  GOAL (48) with the increase of (43).
+  provided the theme started at the contextual source `b` and ended higher, which is SOURCE and GOAL
+  (48) with the increase of (43).
 * The goal of the measure-phrase reading is `b + n`, fixed only relative to the contextual source,
   whereas Beavers's exemplars of quantized change such as *break* have a lexical goal.
-* Hay, Kennedy and Levin judge *broaden the investigation significantly* telic, since its
-  difference value has a positive lower bound. Any set of positive difference values gives a
-  non-quantized change, and the diagnostics of (63) count only quantized change as telic. The two
-  papers define telicity differently, as a bounded difference value and as a predicate that
-  describes no proper part of its events.
+* Hay, Kennedy and Levin judge *broaden the investigation significantly* telic, since its difference
+  value has a positive lower bound. Any set of positive difference values gives a non-quantized
+  change, and the diagnostics of (63) count only quantized change as telic. The two papers define
+  telicity differently, as a bounded difference value and as a predicate that describes no proper
+  part of its events.
 * Telicity is stated of one theme on one scale, with the parts of an event ordered by their run
   times. The atelicity of a change to some goal assumes that an event has a part at each of its
   times.
 
-* The paper states the Figure/Path Relation (53) informally. The double telicity theorems assume
-  the three properties of it that the paper's argument uses, for a relation between pairs of a
-  theme and a scale and events: an event has one pair, a proper part of a pair has a proper
-  subevent, and a proper subevent has a proper part of the pair.
-* A scale is a path with parts in the Figure/Path Relation, as in (45)–(47), and a measure
-  function in the result relation. The intervals of degrees are the parts of a measure function's
-  scale, with the degrees as atoms, and an event covers the interval from its source to its goal.
+* The paper states the Figure/Path Relation (53) informally. The double telicity theorems assume the
+  three properties of it that the paper's argument uses, for a relation between pairs of a theme and
+  a scale and events: an event has one pair, a proper part of a pair has a proper subevent, and a
+  proper subevent has a proper part of the pair.
+* A scale is a path with parts in the Figure/Path Relation, as in (45)–(47), and a measure function
+  in the result relation. The intervals of degrees are the parts of a measure function's scale, with
+  the degrees as atoms, and an event covers the interval from its source to its goal.
 * Telicity here is Krifka's, under precedence of run times. Beavers's is quantization, a predicate
-  that describes no proper part of its events. The two agree when an event has a part at each of
-  its times and a proper part of an event has a shorter run time.
+  that describes no proper part of its events. The two agree when an event has a part at each of its
+  times and a proper part of an event has a shorter run time.
 
 ## TODO
 
@@ -69,8 +67,8 @@ ball rolled further* are not.
 ## References
 
 * [J. Beavers, *On Affectedness* (2011)][beavers-2011]
-* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree
-  Achievements”* (1999)][hay-kennedy-levin-1999]
+* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree Achievements”*
+  (1999)][hay-kennedy-levin-1999]
 * [C. Kennedy and B. Levin, *Measure of Change: The Adjectival Core of Degree Achievements*
   (2008)][kennedy-levin-2008]
 -/

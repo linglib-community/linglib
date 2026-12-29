@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext.Dependence
+public import Linglib.Semantics.Presupposition.LocalContext.Basic
 public import Linglib.Semantics.Quantifier.NumberTree.DependsOn
 public import Linglib.Logic.Trivalent.Deployment
 

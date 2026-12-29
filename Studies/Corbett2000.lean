@@ -27,75 +27,70 @@ public import Linglib.Data.Languages
 /-!
 # Corbett (2000): Number
 
-This file formalizes the typology of number of [corbett-2000]. Number has more shape than the
-singular and plural of English. A language may express a noun's meaning outside the number
-system, the general number of Bayso, with a form of its
-own, or of Japanese, where the general form is the singular's; within the system the values
-are chosen in order, the determinate dual and trial dividing the plural before the
-indeterminate paucals and greater plural divide it further, so that the systems from
-Russian's two values to Lihir's five are the sequences of binary choices, and a facultative
-value, one whose use is not required, can only be a last choice, every choice after it
-facultative too. Which nominals distinguish number follows the Animacy Hierarchy, from the
-speaker through the addressee, the third person, kin and humans to animates and inanimates:
-the likelihood of number being distinguished never increases rightwards, so that a value's
-range is a top segment, each further choice has a range no wider than the choice before it,
-and obligatory marking lies above facultative. Minor numbers, the Hebrew dual or the Avar
-paucal, escape the hierarchy but only inside systems attested with and without them;
-associativity is a category of its own; and a second system lower on the hierarchy may
-conflate values or add a mass number no top system has. Number is expressed by words,
-syntax, morphology and suppletion, and by three arrangements that add no values outside the
-typology: inverse marking, minimal-augmented paradigms, and numbers constructed from two
-coarser markings. In syntax, controller and target numbers may differ in system, in default,
-or for particular controllers, the corporate nouns of English and the honorific plurals of
-Slavonic taking semantic agreement in the measure the Agreement Hierarchy and the Predicate
-Hierarchy allow; conjoined noun phrases take agreement with the nearest conjunct or with all,
-resolved to the dual for two singulars where there is one and to the plural otherwise,
-resolution favoured by animacy and precedence. Verbal number, of events or of participants,
-is a category apart. The book's examples are the rows of `Data/Examples/Corbett2000.json`.
+Number has more shape than the singular and plural of English. A language may express a noun's
+meaning outside the number system. This *general number* has a form of its own in Bayso, and in
+Japanese the general form is the singular's. Within the system the values are chosen in order. The
+determinate dual and trial divide the plural before the indeterminate paucals and greater plural
+divide it further, so the systems from Russian's two values to Lihir's five are sequences of binary
+choices. A *facultative* value, one whose use is not required, can only be a last choice, every
+choice after it facultative too.
+
+Which nominals distinguish number follows the *Animacy Hierarchy*, from the speaker through the
+addressee, the third person, kin and humans to animates and inanimates. The likelihood of number
+being distinguished never increases rightwards, so the range of a value is a top segment, and each
+further choice has a range no wider than the choice before it. *Minor numbers*, such as the Hebrew
+dual or the Avar paucal, escape the hierarchy, but only inside systems attested with and without
+them.
+
+Number is expressed by words, syntax, morphology and suppletion, and by three arrangements that add
+no values, namely inverse marking, minimal-augmented paradigms, and numbers constructed from two
+coarser markings.
+
+In syntax, controller and target numbers may differ. The corporate nouns of English and the
+honorific plurals of Slavonic take semantic agreement in the measure the *Agreement Hierarchy* and
+the *Predicate Hierarchy* allow. Conjoined noun phrases take agreement with the nearest conjunct or
+with all, resolved to the dual for two singulars where there is one and to the plural otherwise.
+Verbal number, of events or of participants, is a category apart.
 
 ## Implementation notes
 
-* A system is the book's sequence of binary choices: a shape, how many determinate and how
-  many indeterminate choices are made and whether a greater plural is, with the kind of
-  general number and how many final choices are facultative. The substrate's system, its
-  values and its facultative values, is derived from the choices, and in every system the
-  determinate values are an initial segment, by enumeration of the finite type of shapes.
-* A range is a function from the positions of the Animacy Hierarchy, with the animate position
-  split as Miya needs, to a three-way
-  marking; constraint III of chapter 3 is monotonicity, the top-segment constraint I a
-  theorem of it and the ranges that satisfy it those given by two cut-offs, and constraints I–III of chapter 4 are read as a pointwise order between
-  successive choices, which is stronger than their letter. The optional marking of chapter 3,
-  Kannada's or Comanche's, is the general number of a second system in chapter 4, not a
-  facultative value: the profiles carry chapter 3's presentation, the second systems chapter
-  4's.
+* A system is the book's sequence of binary choices: a shape, how many determinate and how many
+  indeterminate choices are made and whether a greater plural is, with the kind of general number
+  and how many final choices are facultative. The substrate's system, its values and its facultative
+  values, is derived from the choices, and in every system the determinate values are an initial
+  segment, by enumeration of the finite type of shapes.
+* A range is a function from the positions of the Animacy Hierarchy, with the animate position split
+  as Miya needs, to a three-way marking; constraint III of chapter 3 is monotonicity, the
+  top-segment constraint I a theorem of it and the ranges that satisfy it those given by two
+  cut-offs, and constraints I–III of chapter 4 are read as a pointwise order between successive
+  choices, which is stronger than their letter. The optional marking of chapter 3, Kannada's or
+  Comanche's, is the general number of a second system in chapter 4, not a facultative value: the
+  profiles carry chapter 3's presentation, the second systems chapter 4's.
 * Corporate nouns and the honorific plurals reuse the hybrid profiles and availabilities of
-  Corbett's typology of gender; the Predicate Hierarchy is a linear order on the predicate's
-  four sub-positions, and the rows of Table 6.11 are profiles over it.
+  Corbett's typology of gender; the Predicate Hierarchy is a linear order on the predicate's four
+  sub-positions, and the rows of Table 6.11 are profiles over it.
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
-  `Agreement.Conjuncts`; those found are agreement with the nearest conjunct, with the
-  first and with all, which leaves out the last conjunct when it is the more distant. An
-  example fits an option when its target agrees in φ-features with
-  the conjunct the option picks or with the resolved
-  features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
-  whose gloss marks no number being singular; the target's side is read off the order of the
-  words.
-* Number resolution is the book's rule and is shown to be the substrate's resolution, the
-  value of the sum of the conjuncts' referents; the counts of chapter 6 are the tables of
-  `Data/Statistics/Corbett2000.json`, with the book's readings of them as theorems. A cell of
-  Table 6.11 printed with a percentage is read as admitting the other number as the less frequent
-  variant, and the Slovene adjective, printed *pl(SG)*, is read as *pl/(SG)*.
-* Second systems and constructed numbers are represented by what their forms cover; the
-  data of Kiowa, Hopi, Rembarrnga and the Slavonic honorifics live here for want of
-  language files.
+  `Agreement.Conjuncts`; those found are agreement with the nearest conjunct, with the first and
+  with all, which leaves out the last conjunct when it is the more distant. An example fits an
+  option when its target agrees in φ-features with the conjunct the option picks or with the
+  resolved features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
+  whose gloss marks no number being singular; the target's side is read off the order of the words.
+* Number resolution is the book's rule and is shown to be the substrate's resolution, the value of
+  the sum of the conjuncts' referents; the counts of chapter 6 are the tables of
+  `Data/Statistics/Corbett2000.json`, with the book's readings of them as theorems. A cell of Table
+  6.11 printed with a percentage is read as admitting the other number as the less frequent variant,
+  and the Slovene adjective, printed *pl(SG)*, is read as *pl/(SG)*.
+* Second systems and constructed numbers are represented by what their forms cover; the data of
+  Kiowa, Hopi, Rembarrnga and the Slavonic honorifics live here for want of language files.
 
 ## TODO
 
-* Japanese's table of plural marking by referent and noun-phrase type, the count and mass
-  effects of §3.6 and §3.7, distributives and collectives, agreement with quantified
-  expressions, the special uses of chapter 7 and verbal number are prose only.
-* Constraint IV, the relative size of a minor number, Table 5.22's defectives, the mass
-  form of the dialects of north-west Spain, which has no value in the substrate, and the
-  irregular plurals of Bayso are not modelled.
+* Japanese's table of plural marking by referent and noun-phrase type, the count and mass effects of
+  §3.6 and §3.7, distributives and collectives, agreement with quantified expressions, the special
+  uses of chapter 7 and verbal number are prose only.
+* Constraint IV, the relative size of a minor number, Table 5.22's defectives, the mass form of the
+  dialects of north-west Spain, which has no value in the substrate, and the irregular plurals of
+  Bayso are not modelled.
 
 ## References
 
@@ -106,6 +101,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
 * [comrie-1975]
 * [smith-stark-1974]
 * [corbett-hayward-1987]
+* [mckay-1978]
 -/
 
 @[expose] public section
@@ -569,64 +565,58 @@ theorem teop_inverse :
 namespace Rembarrnga
 
 open Person (Configuration)
+open Number Person.Configuration
 
-/-- The traditional analysis of Table 5.17 counts the members of a referent. -/
-def traditional (x : Configuration) : Number :=
-  if x.card ≤ 1 then .singular else if x.card = 2 then .dual
-  else if x.card = 3 then .trial else .plural
+/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial and a plural. The
+minimal-augmented analysis of Table 5.18 is `rembarrnga`. Both follow [mckay-1978]. -/
+def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
-/-- The minimal-augmented analysis of Table 5.18 counts the others beyond the logical minimum
-of the referent's person, two members for the speaker with the addressee and one otherwise. -/
-def relative (x : Configuration) : Number :=
-  if x.others ≤ Configuration.minimum x.participants then .minimal
-  else if x.others = Configuration.minimum x.participants + 1 then .unitAugmented
-  else .augmented
-
+-- The marker -bbarrah is for one more than the logical minimum of its person
 theorem unitAugmented_one_more :
-    relative ⟨{.speaker, .addressee}, 1⟩ = relative ⟨{.speaker}, 1⟩ ∧
-      traditional ⟨{.speaker, .addressee}, 1⟩ ≠ traditional ⟨{.speaker}, 1⟩ := by
+    ⟨.univ, 1⟩ ∈ covered {.univ} .unitAugmented ∩ covered {.univ} .trial ∧
+      ⟨{.speaker}, 1⟩ ∈ covered {{.speaker}} .unitAugmented ∩ covered {{.speaker}} .dual := by
   decide
 
-theorem relative_eq_minimal_iff {x : Configuration} (hx : x ≠ ⊥) :
-    relative x = .minimal ↔
-      x ∈ Mereology.atomize (Configuration.OfParticipants x.participants) := by
-  have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.atomize_ofParticipants_iff, Configuration.ext_iff]
-  simp only [relative, true_and]
-  split_ifs <;> simp <;> omega
-
-theorem relative_eq_unitAugmented_iff {x : Configuration} (hx : x ≠ ⊥) :
-    relative x = .unitAugmented ↔
-      x ∈ Mereology.atomize (Number.restrictMinimal false
-        (Configuration.OfParticipants x.participants)) := by
-  have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.atomize_restrictMinimal_false_ofParticipants_iff, Configuration.ext_iff]
-  simp only [relative, true_and]
-  split_ifs <;> simp <;> omega
+private theorem eq_or_lt_of_ofCard_eq {m n : ℕ+} (h : ofCard traditional m = ofCard traditional n) :
+    m = n ∨ 3 < (m : ℕ) ∧ 3 < (n : ℕ) := by
+  have key (k : ℕ+) (hk : (k : ℕ) ≤ 3) : ofCard traditional k ≠ .plural ∧
+      (ofCard traditional k).exactCard = some k := by
+    obtain ⟨_ | _ | _ | _ | k, h0⟩ := k
+    · exact absurd h0 (lt_irrefl 0)
+    iterate 3 decide +revert
+    · simp only [PNat.mk_coe] at hk; omega
+  rcases le_or_gt (m : ℕ) 3 with hm | hm <;> rcases le_or_gt (n : ℕ) 3 with hn | hn
+  · exact .inl (Option.some_injective _ ((key m hm).2.symm.trans (h ▸ (key n hn).2)))
+  · exact absurd (h.trans (ofCard_of_three_lt hn)) (key m hm).1
+  · exact absurd (h.symm.trans (ofCard_of_three_lt hm)) (key n hn).1
+  · exact .inr ⟨hm, hn⟩
 
 /-- Within a person the traditional values determine the minimal-augmented ones: the second
 analysis draws no distinction the first lacks. -/
-theorem relative_eq_of_traditional_eq {x y : Configuration} (hx : x ≠ ⊥) (hy : y ≠ ⊥)
-    (hp : x.participants = y.participants) (h : traditional x = traditional y) :
-    relative x = relative y := by
-  obtain ⟨s, n⟩ := x
-  obtain ⟨t, m⟩ := y
-  obtain rfl : s = t := hp
-  have hs : s.card ≤ 2 := s.card_le_univ
-  have hn := Configuration.ne_bot_iff_minimum_le.1 hx
-  have hm := Configuration.ne_bot_iff_minimum_le.1 hy
-  have hmin : (Configuration.minimum s = 1 ∧ s.card = 0) ∨
-      (Configuration.minimum s = 0 ∧ 1 ≤ s.card) := by
-    rcases s.eq_empty_or_nonempty with rfl | hne
-    · simp
-    · exact Or.inr ⟨Configuration.minimum_of_nonempty hne, Finset.card_pos.2 hne⟩
-  simp only [traditional, relative, Configuration.card] at h ⊢
-  split_ifs at h ⊢ <;> first | rfl | (exfalso; omega)
+theorem mem_covered_iff_of_ofCard_eq {t : Finset SpeechAct.Role} {x y : Configuration}
+    (hx : x ∈ region {t}) (hy : y ∈ region {t}) {m n : ℕ+} (hm : x.card = m) (hn : y.card = n)
+    (h : ofCard traditional m = ofCard traditional n) :
+    ∀ v ∈ rembarrnga, x ∈ covered {t} v ↔ y ∈ covered {t} v := by
+  obtain ⟨hxt, hx'⟩ := mem_region_singleton.1 hx
+  obtain ⟨hyt, hy'⟩ := mem_region_singleton.1 hy
+  have ht : ∀ t : Finset SpeechAct.Role, t.card + minimum t ≤ 2 := by decide
+  specialize ht t
+  simp only [card, hxt] at hm
+  simp only [card, hyt] at hn
+  rcases eq_or_lt_of_ofCard_eq h with rfl | ⟨h₁, h₂⟩
+  · obtain rfl : x = y := Configuration.ext (hxt.trans hyt.symm) (by omega)
+    exact fun _ _ ↦ Iff.rfl
+  · simp only [rembarrnga, Finset.forall_mem_insert, Finset.mem_singleton, forall_eq,
+      covered_minimal, covered_unitAugmented, covered_augmented, restrictMinimal_true,
+      atomize_region_iff, atomize_restrictMinimal_false_region_iff,
+      restrictMinimal_false_region_iff, Configuration.ext_iff, hxt, hyt, true_and]
+    omega
 
 -- Table 5.17
-theorem traditional_ne_of_relative_eq :
-    relative ⟨{.speaker}, 2⟩ = relative ⟨{.speaker}, 3⟩ ∧
-      traditional ⟨{.speaker}, 2⟩ ≠ traditional ⟨{.speaker}, 3⟩ := by
+theorem ofCard_ne_of_mem_covered_iff :
+    (∀ v ∈ rembarrnga, ⟨{.speaker}, 2⟩ ∈ covered {{.speaker}} v ↔
+      ⟨{.speaker}, 3⟩ ∈ covered {{.speaker}} v) ∧
+      ofCard traditional 3 ≠ ofCard traditional 4 := by
   decide
 
 end Rembarrnga
@@ -653,9 +643,11 @@ members, the `[−atomic, +minimal]` region of its person: the two markers const
 theorem constructed_iff_dual {x : Person.Configuration} :
     1 < x.card ∧ x.card ≤ 2 ↔
       x ∈ Number.restrictMinimal true (Number.restrictAtomic false
-        (Person.Configuration.OfParticipants x.participants)) := by
-  rw [Person.Configuration.dual_ofParticipants_iff]
-  exact ⟨fun h ↦ ⟨rfl, by omega⟩, fun h ↦ by omega⟩
+        (Person.Configuration.region {x.participants})) := by
+  rw [← Person.Configuration.covered_dual]
+  refine ⟨fun h ↦ ⟨⟨Finset.mem_singleton_self _, ?_⟩, by omega⟩, fun h ↦ ?_⟩
+  · exact Person.Configuration.ne_bot_iff_one_le_card.2 (by omega)
+  · have := h.2; omega
 
 end Hopi
 

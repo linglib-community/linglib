@@ -14,30 +14,27 @@ public import Mathlib.Order.CompleteLattice.Basic
 /-!
 # Chierchia (1989): Structured Meanings, Thematic Roles and Control
 
-This file formalizes the schema of control in [chierchia-1989].
+The infinitive of a control structure denotes a property, and control is a relation between two
+frames of a verb. One frame takes a property together with the other constituents of an eventuality,
+and the other takes a proposition in the property's place. A thematic role is a partial function
+from those constituents to individuals.
 
-As in [chierchia-1984], the infinitive of a control structure denotes a property. A relation that
-takes a property has two frames. The frame `rP : (E → Φ) → X → Φ` takes a property, and the frame
-`rS : Φ → X → Φ` takes a proposition. Here `X` is the type of the other constituents of an
-eventuality and `Φ` is a complete lattice of propositions. A thematic role is a partial function
-`θ : X →. E`.
+On the *weak* schema of control, the property frame entails the proposition frame applied to the
+property of the controller, whenever the role has a value. On the *strict* schema the role moreover
+always has a value, so no operation can remove the controller. On the weak schema with the agent as
+controller, the passive entails that some agent has the property. For the English verbs, the passive
+leaves the controller at an expressed position exactly when the controller is the object.
 
-We define two schemas.
+## Main results
 
-* `Weak rP rS θ` says that `rP P x ≤ rS (P e) x` whenever `e` is the value of `θ x`.
-* `Strict rP rS θ` says that for every `x`, the role `θ x` has a value `e` with
-  `rP P x ≤ rS (P e) x`.
-
-We show that the strict schema implies the weak one (`Strict.weak`), and that under the strict
-schema `θ` is defined everywhere (`Strict.mem_dom`). So no operation can remove the controller
-under the strict schema. Under the weak schema with the agent as controller, the passive
-`mapArgs Prod.snd rP P y` entails that `rS (P a) (a, y)` holds for some agent `a`
-(`mapArgs_snd_le`). A relation that obeys the Control Principle of [chierchia-1984] satisfies the
-weak schema (`weak_of_controlPrinciple`).
-
-For the English verbs, we show that the passive of a diathesis leaves its controller at an
-expressed position exactly when the controller is the object
-(`controller_expressed_passive_iff`).
+* `Chierchia1989.Strict.weak`: the strict schema implies the weak one.
+* `Chierchia1989.Strict.mem_dom`: under the strict schema the role is defined everywhere.
+* `Chierchia1989.mapArgs_snd_le`: under the weak schema the passive entails that some agent has the
+  property.
+* `Chierchia1989.weak_of_controlPrinciple`: the Control Principle of Chierchia's dissertation
+  implies the weak schema.
+* `Chierchia1989.controller_expressed_passive_iff`: the passive expresses the controller if and only
+  if it is the object.
 
 ## Implementation notes
 
@@ -48,8 +45,8 @@ expressed position exactly when the controller is the object
 ## TODO
 
 * The source fills in the controller from a default hierarchy of roles: theme, then goal, then
-  agent. This is not tested. The entries of the English control verbs record no entailment
-  profiles, so no role label can be derived for them.
+  agent. This is not tested. The entries of the English control verbs record no entailment profiles,
+  so no role label can be derived for them.
 * Purpose clauses and control by the theme of a ditransitive are not formalized.
 
 ## References

@@ -11,35 +11,42 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Pickering and Barry (1991): Sentence Processing without Empty Categories
 
-[pickering-barry-1991] argue that the processor associates the filler of an unbounded dependency
+Pickering and Barry argue that the processor associates the filler of an unbounded dependency
 directly with its subcategoriser, never with an empty category. A pattern of associations is
-disjoint ($aabb$) or nested ($abba$), and a nested one holds an element in memory while another
-association forms. Without empty categories [the filler–verb pattern is nested exactly in the
-nested constructions of [chomsky-1965]](##table2) and [in the sentences hard to
-process](##difficulty), while [empty categories nest multiple pied piping to any
-depth](##peripheralGaps_isNested). In the paper's categorial grammar [each wh-word abstracts over
-the argument its verb assigns](##embedded_questions), and [(82d) has no derivation](##no_der82d).
+*disjoint* ($aabb$) or *nested* ($abba$), and a nested one holds an element in memory while another
+association forms. Without empty categories the filler–verb pattern is nested exactly in the nested
+constructions of Chomsky and in the sentences hard to process, while empty categories nest multiple
+pied piping to any depth. In the paper's categorial grammar each wh-word abstracts over the argument
+its verb assigns, and (82d) has no derivation.
+
+## Main results
+
+* `PickeringBarry1991.table2`: the filler–verb pattern of each construction.
+* `PickeringBarry1991.difficulty`: the patterns are nested in the sentences hard to process.
+* `PickeringBarry1991.peripheralGaps_isNested`: empty categories nest multiple pied piping to any
+  depth.
+* `PickeringBarry1991.embedded_questions`: the derivations of embedded questions.
+* `PickeringBarry1991.no_der82d`: the sentence (82d) has no derivation.
 
 ## Implementation notes
 
-An annotated sentence is written as the paper writes it, a list of words, fillers,
-subcategorisers and empty categories, with brackets around the phrases Chomsky's definition
-compares. Positions and spans are computed from that list, which prints as the example's row of
-the data. A bracketed filler such as *[on which]* is one word
-(the paper's footnote 3). The gap-free analysis reads its filler and subcategoriser off the same
-positions, since a pattern depends only on their order. The paper prints only the gap-free
-analysis (61) of (60) and no analysis of (62); their empty categories follow each stranded
-preposition, as the paper places the one of (13), and end the sentence, where the paper says an
-empty-category account places them. A relative clause spans its empty categories, so the word
-*nonnull* in Chomsky's definition does work on the empty-category analysis.
+An annotated sentence is written as the paper writes it, a list of words, fillers, subcategorisers
+and empty categories, with brackets around the phrases Chomsky's definition compares. Positions and
+spans are computed from that list, which prints as the example's row of the data. A bracketed filler
+such as *[on which]* is one word (the paper's footnote 3). The gap-free analysis reads its filler
+and subcategoriser off the same positions, since a pattern depends only on their order. The paper
+prints only the gap-free analysis (61) of (60) and no analysis of (62); their empty categories
+follow each stranded preposition, as the paper places the one of (13), and end the sentence, where
+the paper says an empty-category account places them. A relative clause spans its empty categories,
+so the word *nonnull* in Chomsky's definition does work on the empty-category analysis.
 
-The grammar is the paper's: application (76) and forward composition (80b). Its rule (80a),
-which combines a subject with a transitive verb before the object, is forward type raising of
-the subject composed with the verb, so the lexicon carries the raised subject, as in
-`Syntax/CCG/Derivation`. A logical form is a function of what its constants denote, the names,
-the two transitive verbs and *wonders*, so the lexicon is the same in every model of them. An
-embedded question denotes the property its wh-word abstracts, and a
-prepositional phrase the individual its preposition takes; the paper omits both meanings.
+The grammar is the paper's: application (76) and forward composition (80b). Its rule (80a), which
+combines a subject with a transitive verb before the object, is forward type raising of the subject
+composed with the verb, so the lexicon carries the raised subject, as in `Syntax/CCG/Derivation`. A
+logical form is a function of what its constants denote, the names, the two transitive verbs and
+*wonders*, so the lexicon is the same in every model of them. An embedded question denotes the
+property its wh-word abstracts, and a prepositional phrase the individual its preposition takes; the
+paper omits both meanings.
 
 ## References
 

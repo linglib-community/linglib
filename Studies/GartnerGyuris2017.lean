@@ -12,34 +12,39 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Gärtner and Gyuris (2017): On Delimiting the Space of Bias Profiles for Polar Interrogatives
 
-This file formalizes [gartner-gyuris-2017]'s space of bias profiles. Following [sudo-2013], a polar
-interrogative clause type is biased evidentially (by compelling contextual evidence for p, against
-p, or neither) and epistemically (by the speaker's expectation that p, that not p, or neither), and
-separately for each of the three polar questions it can express, the positive question and the
-negative questions with inside and outside negation ([ladd-1981]). A bias profile chooses a nonempty
-set of the three values for each of the six cells, so there are 7⁶ = 117649 profiles
-(`card_profile`). The paper's delimiting principles are predicates on profiles, and the sizes of the
-spaces they leave are theorems: the principles that constrain cells separately count as products
-over cells (`card_cellwise`), those relating a positive question to its negative counterparts count
-as sums over the positive question's value (`card_perDim`, `card_byReading`), giving 46656 for
-Convexity, 2744 for Narrow Epistemic Choice, 512 for Static Complementarity with Convexity, 729 and
-4096 for the two versions of Polarity Match, 63504 for PPQ ≠ NPQ, and 33856 and 56536 for
-distributive and collective Quantitative Markedness. Avoid Disagreement entails Convexity and
-excludes Narrow Epistemic Choice (`not_avoidDisagreement_of_narrowEpistemic`), the paper's reason to
-confine Polarity Match to the evidential dimension. Appendix A's five total profiles from
-[sudo-2013] and [gyuris-2017] are checked against every principle (`sample_staticComplementarity`),
-and the infelicity judgments of examples (1), (2), (8), and (9) follow from the profiles
-(`rows_felicity`).
+Following Sudo, a polar interrogative clause type is biased *evidentially*, by compelling contextual
+evidence for p, against p, or neither, and *epistemically*, by the speaker's expectation that p,
+that not p, or neither. It is so separately for each of the three polar questions it can express,
+the positive question and the negative questions with inside and outside negation. A *bias profile*
+chooses a nonempty set of the three values for each of the six cells, so there are 7⁶ = 117649
+profiles.
+
+Gärtner and Gyuris delimit this space by principles on profiles. Convexity leaves 46656 profiles,
+Narrow Epistemic Choice 2744, Static Complementarity with Convexity 512, the two versions of
+Polarity Match 729 and 4096, the requirement that positive and negative questions differ 63504, and
+distributive and collective Quantitative Markedness 33856 and 56536. Avoid Disagreement entails
+Convexity and excludes Narrow Epistemic Choice, which is the reason to confine Polarity Match to the
+evidential dimension.
+
+## Main results
+
+* `GartnerGyuris2017.card_profile`: the number of profiles.
+* `GartnerGyuris2017.card_cellwise`: the principles that constrain cells separately.
+* `GartnerGyuris2017.card_perDim`, `GartnerGyuris2017.card_byReading`: the principles that relate a
+  positive question to its negative counterparts.
+* `GartnerGyuris2017.not_avoidDisagreement_of_narrowEpistemic`: Avoid Disagreement excludes Narrow
+  Epistemic Choice.
+* `GartnerGyuris2017.rows_felicity`: the infelicity judgments of the examples follow from the
+  profiles.
 
 ## Implementation notes
 
-The paper's three questions are readings, `Option Polarity`: PPQ is `none`, IN-NPQ the inner
-reading of a negative interrogative, double-checking `¬p` (`some .negative`), and ON-NPQ the outer
-reading, double-checking `p` (`some .positive`); the six cells and the seven choices are
-enumerated types, so that every decision the kernel makes ranges over a literal list. The Hungarian
-*e*-interrogative cannot express an inside-negation question, so it is a partial profile kept apart
-from the five total ones; the paper's Czech and Romero comparisons belong to the later papers'
-studies.
+The paper's three questions are readings, `Option Polarity`: PPQ is `none`, IN-NPQ the inner reading
+of a negative interrogative, double-checking `¬p` (`some .negative`), and ON-NPQ the outer reading,
+double-checking `p` (`some .positive`); the six cells and the seven choices are enumerated types, so
+that every decision the kernel makes ranges over a literal list. The Hungarian *e*-interrogative
+cannot express an inside-negation question, so it is a partial profile kept apart from the five
+total ones; the paper's Czech and Romero comparisons belong to the later papers' studies.
 
 ## References
 
@@ -58,7 +63,7 @@ open Examples (Construction Dimension)
 
 open Question
 
-/-- A bias choice: one of the seven nonempty sets of states of evidence or expectation, for p
+/-- A bias choice is one of the seven nonempty sets of states of evidence or expectation, for p
 (+), against p (−), or neither (%). -/
 inductive Choice where
   | pos
@@ -118,7 +123,7 @@ def Cell.of : Option Polarity → Dimension → Cell
   | some .positive, .evidential => .onEv
   | some .positive, .epistemic => .onEp
 
-/-- A bias profile: a choice for each cell. -/
+/-- A bias profile is a choice for each cell. -/
 abbrev Profile := Cell → Choice
 
 theorem card_profile : Fintype.card Profile = 117649 := by
@@ -140,7 +145,8 @@ def byDim (p : Profile) (d : Dimension) : Option Polarity → Choice := λ q => 
 def pair (p : Profile) (q : Option Polarity) : Choice × Choice :=
   (p (.of q .evidential), p (.of q .epistemic))
 
-/-- The bias profile of a reading: its evidential and its epistemic choice as bias values. -/
+/-- The bias profile of a reading consists of its evidential and its epistemic choice as bias
+values. -/
 def biasProfile (p : Profile) (q : Option Polarity) : BiasProfile :=
   ⟨(p (.of q .evidential)).toFinset, (p (.of q .epistemic)).toFinset⟩
 
@@ -407,8 +413,8 @@ def Examples.Construction.cell : Construction → Cell → Option Choice
   | .englishV1, c => some (GartnerGyuris2017.englishV1 c)
   | .hungarianE, c => GartnerGyuris2017.hungarianE c
 
-/-- An example: the clause type, the question it expresses, and the bias value the scenario fixes
-in one dimension, with the judgment. -/
+/-- An example consists of the clause type, the question it expresses, and the bias value the
+scenario fixes in one dimension, with the judgment. -/
 structure Row where
   construction : Construction
   reading : Option Polarity

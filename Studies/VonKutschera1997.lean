@@ -118,37 +118,37 @@ inductive Provable : Formula Op Atom → Prop where
   | andL (a b : Formula Op Atom) : Provable ((a.and b).imp a)
   /-- Conjunction elimination (right). -/
   | andR (a b : Formula Op Atom) : Provable ((a.and b).imp b)
-  /-- A1a — `K` axiom for `G`. -/
+  /-- A1a, the `K` axiom for `G`. -/
   | a1a (a b : Formula Op Atom) : Provable (((a.imp b).G.and a.G).imp b.G)
-  /-- A1b — `K` axiom for `H`. -/
+  /-- A1b, the `K` axiom for `H`. -/
   | a1b (a b : Formula Op Atom) : Provable (((a.imp b).H.and a.H).imp b.H)
-  /-- A1c — the mixing principle `A ⊃ HFA` of [prior-1967]. -/
+  /-- A1c, the mixing principle `A ⊃ HFA` of [prior-1967]. -/
   | a1c (a : Formula Op Atom) : Provable (a.imp a.Fut.H)
-  /-- A1d — the mixing principle `A ⊃ GPA` of [prior-1967]. -/
+  /-- A1d, the mixing principle `A ⊃ GPA` of [prior-1967]. -/
   | a1d (a : Formula Op Atom) : Provable (a.imp a.Pst.G)
-  /-- A2 — `4` axiom for `G` (transitivity). -/
+  /-- A2, the `4` axiom for `G` (transitivity). -/
   | a2 (a : Formula Op Atom) : Provable (a.G.imp a.G.G)
-  /-- A3a — future linearity (`.3`). -/
+  /-- A3a, the linearity of the future (`.3`). -/
   | a3a (a : Formula Op Atom) : Provable (a.Fut.imp (a.Fut.or (a.or a.Pst)).G)
-  /-- A3b — past linearity (`.3`). -/
+  /-- A3b, the linearity of the past (`.3`). -/
   | a3b (a : Formula Op Atom) : Provable (a.Pst.imp (a.Fut.or (a.or a.Pst)).H)
-  /-- A4a — `T` axiom for `N`. -/
+  /-- A4a, the `T` axiom for `N`. -/
   | a4a (a : Formula Op Atom) : Provable (a.N.imp a)
-  /-- A4b — `K` axiom for `N`. -/
+  /-- A4b, the `K` axiom for `N`. -/
   | a4b (a b : Formula Op Atom) : Provable (((a.imp b).N.and a.N).imp b.N)
-  /-- A4c — `5` axiom for `N`. -/
+  /-- A4c, the `5` axiom for `N`. -/
   | a4c (a : Formula Op Atom) : Provable (a.M.imp a.M.N)
-  /-- A5a — `K` axiom for `□`. -/
+  /-- A5a, the `K` axiom for `□`. -/
   | a5a (a b : Formula Op Atom) : Provable (((a.imp b).box.and a.box).imp b.box)
-  /-- A5b — `5` axiom for `□`. -/
+  /-- A5b, the `5` axiom for `□`. -/
   | a5b (a : Formula Op Atom) : Provable (a.dia.imp a.dia.box)
-  /-- A6 — past/necessity interaction `PNA ⊃ NPA`. -/
+  /-- A6, the interaction `PNA ⊃ NPA` of the past with necessity. -/
   | a6 (a : Formula Op Atom) : Provable (a.N.Pst.imp a.Pst.N)
-  /-- A7 — `□` dominates `N` (`□A ⊃ NA`). -/
+  /-- A7, by which `□` dominates `N` (`□A ⊃ NA`). -/
   | a7 (a : Formula Op Atom) : Provable (a.box.imp a.N)
-  /-- A8a — past/`□` interaction `P□A ⊃ □PA`. -/
+  /-- A8a, the interaction `P□A ⊃ □PA` of the past with `□`. -/
   | a8a (a : Formula Op Atom) : Provable (a.box.Pst.imp a.Pst.box)
-  /-- A8b — future/`□` interaction `F□A ⊃ □FA`. -/
+  /-- A8b, the interaction `F□A ⊃ □FA` of the future with `□`. -/
   | a8b (a : Formula Op Atom) : Provable (a.box.Fut.imp a.Fut.box)
   /-- Modus ponens. -/
   | mp {a b : Formula Op Atom} : Provable (a.imp b) → Provable a → Provable b
@@ -250,8 +250,8 @@ theorem soundness {a : Formula Op Atom} (h : Provable a) : Valid.{u, v} a := by
         dependsOn_sat a hagree
       exact e ▸ sat_imp.1 (ih V' t w) hbox
 
-/-- An atom's implying its own historical necessity is valid over Thomason's assignments, by his
-(6), and is not provable in `TW`, whose models allow any valuation. -/
+/-- An atom's implying its own historical necessity is valid over Thomason's assignments, by von
+Kutschera's (6), and is not provable in `TW`, whose models allow any valuation. -/
 theorem not_provable_imp_N (p : Atom) :
     (∀ {T World : Type} [LinearOrder T] (F : TWFrame World T)
       (V : Atom → Index World T → Prop), Thomason1984.IsAssignment F V → ∀ t w,

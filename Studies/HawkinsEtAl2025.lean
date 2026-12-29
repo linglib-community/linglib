@@ -12,53 +12,57 @@ public import Linglib.Pragmatics.RSA.Literal
 /-!
 # Hawkins, Tsvilodub, Bergey, Goodman and Franke (2025): Relevant answers to polar questions
 
-In the PRIOR-PQ model of [hawkins-etal-2025] a questioner has a decision problem, a utility
-`U : W → A → ℝ` over worlds and actions with a belief `π` about the world. Its policy
-soft-maximizes the expected utility `∫ w, U w a ∂π` of an action, and its value `value U αℵ π` is
-the expected utility of following the policy.
+In the PRIOR-PQ model of Hawkins and colleagues a questioner has a *decision problem*, a utility
+over worlds and actions with a belief about the world. Its policy soft-maximizes the expected
+utility of an action, and the *value* of the problem is the expected utility of following the
+policy.
 
-A response `r` is safe for the polar question `q` when every belief state that knows `r` resolves
-`q`. The base respondent `m.R0 q` answers `q` at a world uniformly among the true and safe
-responses. The questioner `m.questioner p d` is an agent that chooses a question, worth to it the
-expected value of its decision problem after the base respondent's answer, less the cost of the
-answer, and `m.questionerPlan p` gives its policy at each decision problem. The pragmatic
-respondent `m.respondent p πD πW` infers the decision problem from the question by Bayes' rule and
-soft-maximizes a weighted sum of informativity, the negative Kullback-Leibler divergence of the
-questioner's updated belief from its own belief `πW`, and action relevance, the value of the
-questioner's updated decision problem, less the cost of the response.
+A response is *safe* for a polar question if every belief state that knows the response resolves the
+question. The base respondent answers at a world uniformly among the true and safe responses. The
+questioner chooses a question, worth the expected value of the decision problem after the base
+respondent's answer, less the cost of the answer. The pragmatic respondent infers the decision
+problem from the question by Bayes' rule and soft-maximizes a weighted sum of *informativity*, the
+negative Kullback-Leibler divergence of the questioner's updated belief from the respondent's own,
+and *action relevance*, the value of the questioner's updated decision problem, less the cost of the
+response.
 
-A response is safe iff it resolves the polar question (`safe_iff_mem_polar`). The value of a
-question to the questioner is its value of information under `value`, plus the value of the prior,
-less the expected cost (`Model.value_questioner_eq_valueOfInformation`). When informativity has
-positive weight, the respondent never gives a response false at a world it considers possible
-(`Model.respondent_truthful`).
+In the credit-card model the worlds are the sets of accepted cards and the questioner goes to the
+restaurant or stays. Of two beliefs about such a bet, the one further from even odds has the greater
+value. A response that leaves open whether going pays therefore leaves a decision problem of lower
+value than one that settles it. *Yes* to "Do you accept credit cards?" leaves a questioner who holds
+some but not all of the cards worse off than the exhaustive list does.
 
-In the credit-card model `cards ι` the worlds are the sets of accepted cards, the questioner goes
-to the restaurant or stays, and an action is worth 5 when it matches whether a card of interest is
-accepted and 0 otherwise. Of two beliefs about such a bet, the one further from even odds has the
-greater value (`value_lt_value_iff`), so a response that leaves open whether going pays leaves a
-decision problem of lower value than one that settles it (`value_lt_of_notMem_polar`), and *yes*
-to "Do you accept credit cards?" leaves a questioner who holds some but not all of the cards worse
-off than the exhaustive list does (`value_generalYes_lt_value_exhaustive`).
+## Main results
+
+* `HawkinsEtAl2025.safe_iff_mem_polar`: a response is safe if and only if it resolves the polar
+  question.
+* `HawkinsEtAl2025.Model.value_questioner_eq_valueOfInformation`: the value of a question is its
+  value of information, less its cost.
+* `HawkinsEtAl2025.Model.respondent_truthful`: the respondent never gives a response false at a
+  world it considers possible.
+* `HawkinsEtAl2025.value_lt_of_notMem_polar`: a response that leaves the bet open has the lower
+  value.
+* `HawkinsEtAl2025.value_generalYes_lt_value_exhaustive`: a bare *yes* is worth less than the
+  exhaustive list.
 
 ## Implementation notes
 
 * A decision problem is an `Agent` that observes nothing (`problem`), and its policy is
   `Agent.policy`. The value is monotone in the rationality (`value_mono`) and at most the best
   expected utility `decisionValue`, the value of a decision problem in [van-rooy-2003b]
-  (`value_le_decisionValue`), to which it tends as the rationality grows
-  (`tendsto_value_atTop`). It is not convex in the belief: `decisionValue` gives information
-  nonnegative value (`valueOfInformation_decisionValue_nonneg`), and under `value` learning the
-  world can have negative value (`valueOfInformation_value_gamble_neg`).
+  (`value_le_decisionValue`), to which it tends as the rationality grows (`tendsto_value_atTop`). It
+  is not convex in the belief: `decisionValue` gives information nonnegative value
+  (`valueOfInformation_decisionValue_nonneg`), and under `value` learning the world can have
+  negative value (`valueOfInformation_value_gamble_neg`).
 * The questioner's utility for a question at a world integrates over the base respondent's answer
   there, so its value under the prior is the expectation over the answers `m.R0 q ∘ₘ m.prior d`
   (`Model.value_questioner`), and `m.questionerPlan p` is the `Agent.plan` of the questioners.
-* The questioner hearing a response and the respondent hearing a question are `RSA.listener`s of
-  the base respondent and of the questioner, so a response no world produces leaves the zero
-  measure; the questioner and the pragmatic respondent are `Kernel.softmax` kernels.
+* The questioner hearing a response and the respondent hearing a question are `RSA.listener`s of the
+  base respondent and of the questioner, so a response no world produces leaves the zero measure;
+  the questioner and the pragmatic respondent are `Kernel.softmax` kernels.
 * `Safe q r` says that not knowing the answer to `q` entails not knowing `r`, the reading on which
-  mentioning Visa is safe for "Do you take Visa or Mastercard?". It applies to a mention apart
-  from the polar answer it accompanies ("No, but we take American Express").
+  mentioning Visa is safe for "Do you take Visa or Mastercard?". It applies to a mention apart from
+  the polar answer it accompanies ("No, but we take American Express").
 * Informativity is `klDiv πW π'` with the respondent's belief `πW` in the first argument and the
   questioner's updated belief `π'` in the second, so a response false at a world the respondent
   considers possible has infinite divergence. The expected divergence is a lower integral and the
@@ -74,11 +78,10 @@ off than the exhaustive list does (`value_generalYes_lt_value_exhaustive`).
   `value_lt_value_iff_abs` reduces to a comparison of the two posterior probabilities that going
   pays.
 * The predicted rates of exhaustive answers, highest after a polar question about an unavailable
-  card, then after the general question, then after a polar question about an available card,
-  which depend on the fitted parameters.
+  card, then after the general question, then after a polar question about an available card, which
+  depend on the fitted parameters.
 * The iced tea and blanket case studies, with the elicited utilities.
-* The definition of safety in the paper's supplementary material has not been compared with
-  `Safe`.
+* The definition of safety in the paper's supplementary material has not been compared with `Safe`.
 
 ## References
 

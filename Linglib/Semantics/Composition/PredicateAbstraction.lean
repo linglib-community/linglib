@@ -7,25 +7,24 @@ public import Linglib.Semantics.Composition.Basic
 /-!
 # Predicate abstraction
 
-Heim and Kratzer interpret a constituent relative to an assignment, and the index a moved phrase
-leaves abstracts over the value the assignment gives it. A language with predicate abstraction
-is the sum of a language of rules and abstraction over each index, and from a structure for the
-language it has one whose values depend on an assignment: sisters combine at one assignment, and
-an abstract is a function of the value the assignment is modified to give the index. A logical
-relation between two structures for the language [lifts to the
-two](##ManySorted.Language.withAbstraction.isLogicalRel), and [raising a constituent of the bound
-type changes nothing](##ManySorted.Language.withAbstraction.realize_raise).
+Heim and Kratzer interpret a constituent relative to an assignment. The index that a moved phrase
+leaves *abstracts* over the value the assignment gives it, so the sister of *who* in *who Mary saw*
+denotes the property of being seen by Mary.
+
+A language with predicate abstraction is the sum of a language of rules and abstraction over each
+index. In its structure sisters combine at one assignment, and an abstract is a function of the
+value that the assignment is modified to give the index.
 
 ## Main definitions
 
 * `Interpreter.PredicateAbstraction`, `Interpreter.abstraction`: abstraction over an index.
 * `ManySorted.Language.withAbstraction`: a language of rules with predicate abstraction.
-* `Interpreter.Assignments`, `Interpreter.Assignments.total`: how assignments give indices
-  values and are modified, and the total ones.
+* `Interpreter.Assignments`, `Interpreter.Assignments.total`: how assignments give indices values
+  and are modified, and the total ones.
 * `ManySorted.Language.withAbstraction.structure`: values relative to an assignment.
 * `Interpreter.withAbstraction`: an interpreter that admits abstraction at an index.
-* `ManySorted.Language.withAbstraction.realize_subst`: substitution for a trace is evaluation at
-  a modified assignment.
+* `ManySorted.Language.withAbstraction.realize_subst`: substitution for a trace is evaluation at a
+  modified assignment.
 
 ## References
 

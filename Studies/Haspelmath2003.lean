@@ -8,54 +8,44 @@ public import Linglib.Languages.Japanese.Case
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 /-!
-# Haspelmath (2003): semantic maps of dative and instrumental functions
+# Haspelmath (2003): Semantic maps of dative and instrumental functions
 
-A semantic map is a graph whose vertices are the functions of grammatical morphemes, drawn so
-that each gram of each language covers a contiguous area: a set `g` of functions for which
-`(G.induce g).Connected`. We define [haspelmath-2003]'s map of the functions datives typically
-have and his map of the instrumental and its neighbours, with the grams he places on them, and
-show that each gram covers a contiguous area.
+A *semantic map* is a graph whose vertices are the functions of grammatical morphemes, or *grams*,
+drawn so that each gram of each language covers a contiguous area, a set of functions that induces a
+connected subgraph. Haspelmath gives one map of the functions datives typically have and another of
+the instrumental and its neighbours.
 
-A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area
-with purpose and another function has direction. Of the three orders of purpose, direction and
-recipient, French *à* is a contiguous area on two and German *zu* on two, and the map has the
-one order on which both are. Its two lines are in every map on which both are, since each is the
-pair of functions one of them has. With all three lines any two of the functions are a contiguous
-area. The passive agent is linked to the instrumental, the cause and the source only, so a
-contiguous area with the passive agent and another function has one of them.
-
-The Latin dative and Japanese *ni* are read from the language files. The functions stated for
-the Latin dative are those of the first map but direction, and are a contiguous area once
-purpose is set aside. Those stated for *ni* are a contiguous area of the first map. Both mark
-the recipient and the passive agent, and neither is stated to mark the instrumental, the cause
-or the source.
+A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area with
+purpose and another function has direction. Of the three orders of purpose, direction and recipient,
+French *à* is a contiguous area on two and German *zu* on two, and the map has the one order on
+which both are. Its two lines are in every map on which both are, since each is the pair of
+functions one of them has. The passive agent is linked to the instrumental, the cause and the source
+only, so a contiguous area with the passive agent and another function has one of them.
 
 ## Implementation notes
 
-A map has its own functions, at the grain at which some language tells them apart, so each map is
-a graph on its own type of nodes, and `ofFunction` gives the node a function of a case or
-adposition belongs to. Direction is motion to a goal in any configuration, and the source of the
-instrumental map covers the giver of *a pension from the government* with the place of *aus
-Paris*.
+A map has its own functions, at the grain at which some language tells them apart, so each map is a
+graph on its own type of nodes, and `ofFunction` gives the node a function of a case or adposition
+belongs to. Direction is motion to a goal in any configuration, and the source of the instrumental
+map covers the giver of *a pension from the government* with the place of *aus Paris*.
 
 The chapter's universal for a chain of three functions, that a gram with the outer two has the
-middle one, is formalized where the map has no other way round: for purpose behind direction and
-for direction behind recipient. Both maps have a circle, and on each a gram of the chapter has
-two functions of the circle without one between them.
+middle one, is formalized where the map has no other way round: for purpose behind direction and for
+direction behind recipient. Both maps have a circle, and on each a gram of the chapter has two
+functions of the circle without one between them.
 
-The areas are the closed curves of the figures. An implicational hierarchy is the stronger
-statement that a pattern reaches back to the start of a chain, the lower sets among the areas of
-a linear map.
+The areas are the closed curves of the figures. An implicational hierarchy is the stronger statement
+that a pattern reaches back to the start of a chain, the lower sets among the areas of a linear map.
 
-A language file states functions of a case and is silent on the rest, and a set of functions
-that is not a contiguous area may be part of one. The theorems on the Latin dative and *ni*
-therefore state what every contiguous area containing the stated functions contains.
+A language file states functions of a case and is silent on the rest, and a set of functions that is
+not a contiguous area may be part of one. The theorems on the Latin dative and *ni* therefore state
+what every contiguous area containing the stated functions contains.
 
 ## TODO
 
 The grams of the figures are stated here as drawn. Of the language files' own cases and adpositions
-only the Latin dative and Japanese *ni* list the functions of these maps from a grammar; the
-English prepositions of the figures do not yet.
+only the Latin dative and Japanese *ni* list the functions of these maps from a grammar; the English
+prepositions of the figures do not yet.
 
 ## References
 

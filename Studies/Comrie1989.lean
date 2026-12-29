@@ -19,58 +19,66 @@ public import Linglib.Data.Languages
 # Comrie (1989): Language Universals and Linguistic Typology
 
 Case marking serves to keep apart the agent A and the patient P of a transitive clause, so
-[accusative and ergative alignment do this with the fewest cases](##discriminates_two_cases_iff)
-and differential marking is spent where the information flow departs from the natural one,
-[on a P high and an A low in prominence](##marking_rows). A causee takes [the highest free
-position on the hierarchy subject > direct object > indirect object > oblique](##causee_rows),
-and of two, [the one keeping more control the lower](##control_rows). Subject is the intersection
-of agent and topic, so a construction's alignment [leans to S with A or with P by what it asks of
-its pivot](##bias_rows) and [need not match case marking](##dyirbal_marking_syntax).
+accusative and ergative alignment do this with the fewest cases and differential marking is spent
+where the information flow departs from the natural one, on a P high and an A low in prominence. A
+causee takes the highest free position on the hierarchy subject > direct object > indirect object >
+oblique, and of two, the one keeping more control the lower. Subject is the intersection of agent
+and topic, so a construction's alignment leans to S with A or with P by what it asks of its pivot
+and need not match case marking.
+
+## Main results
+
+* `Comrie1989.discriminates_two_cases_iff`: accusative and ergative alignment separate A from P with
+  the fewest cases.
+* `Comrie1989.marking_rows`: differential marking falls on a P high and an A low in prominence.
+* `Comrie1989.causee_rows`: a causee takes the highest free position on the hierarchy.
+* `Comrie1989.control_rows`: of two positions, the causee with more control takes the lower.
+* `Comrie1989.bias_rows`, `Comrie1989.dyirbal_marking_syntax`: a construction's alignment need not
+  match case marking.
 
 ## Implementation notes
 
 * S, A and P are `ArgumentRole.S`, `.A` and `.P`, and a case system is a marking of the roles, so
   the five logically possible systems are the five alignments of `Alignment.marking_cases`.
-* A marking row records, for each argument the book discusses, the scales the book invokes for
-  that language and whether its position takes the special marking always, sometimes or never
-  (`Obligatoriness`), and covers every value of a scale it does not cite. A language's rows
-  follow the information flow when a graded marking fitting the componentwise order of person,
-  animacy and definiteness (`Alignment.FitsGraded`), A's overtness falling and P's rising, takes
-  each row's value on what it covers. By `exists_monotone_forall_eq_iff` such a marking exists
-  exactly when the rows agree pair by pair, which `decide` checks. A row whose marking the book
-  attributes to a parameter beside the hierarchies, Polish's male-human cut, carries a
-  `parameter` feature and has no marking.
-* The departures from the paradigm causee are per-language parameters: which positions a
-  language doubles, whether it demotes further than required, and whether it has a passive
-  expressing its agent in the causee's oblique case, the last consulted only by the rival
-  analysis. Sanskrit's and Kannada's passives are textbook facts.
+* A marking row records, for each argument the book discusses, the scales the book invokes for that
+  language and whether its position takes the special marking always, sometimes or never
+  (`Obligatoriness`), and covers every value of a scale it does not cite. A language's rows follow
+  the information flow when a graded marking fitting the componentwise order of person, animacy and
+  definiteness (`Alignment.FitsGraded`), A's overtness falling and P's rising, takes each row's
+  value on what it covers. By `exists_monotone_forall_eq_iff` such a marking exists exactly when the
+  rows agree pair by pair, which `decide` checks. A row whose marking the book attributes to a
+  parameter beside the hierarchies, Polish's male-human cut, carries a `parameter` feature and has
+  no marking.
+* The departures from the paradigm causee are per-language parameters: which positions a language
+  doubles, whether it demotes further than required, and whether it has a passive expressing its
+  agent in the causee's oblique case, the last consulted only by the rival analysis. Sanskrit's and
+  Kannada's passives are textbook facts.
 * A construction's grouping of S is the alignment, in the sense of `Alignment`, of its pivot: the
   core roles that may bear its shared or omitted argument. Its bias comes from the property it asks
   of the pivot, control (`ProtoRoleFeature.volition`) for imperatives and indirect commands and a
   change of state for resultatives, and from which of the two proto-role clusters contains it; the
   book gives coordination and the Chukchi infinitive construction no such property.
 * A causee's control is its proto-agent entailments, sentience where it keeps less control and
-  volition beside it where it keeps more. A case's control is that of the role it typically
-  marks, through the substrate's `ThetaRole.canonicalProfile`, which orders the accusative, the
-  dative and the instrumental as the book's control hierarchy does.
+  volition beside it where it keeps more. A case's control is that of the role it typically marks,
+  through the substrate's `ThetaRole.canonicalProfile`, which orders the accusative, the dative and
+  the instrumental as the book's control hierarchy does.
 * The Turkish marking rows are checked against `Turkish.ObjectMarking.accusative` rather than
   restated.
 
 ## TODO
 
 * The book's four-grade definiteness continuum, complete identifiability > definite superset >
-  relevance of identification > neither, is coarsened onto the substrate's scale, which merges
-  the middle two grades into the specific indefinite.
-* The book says Sanskrit has no dative causee at all, a position the hierarchy skips; the
-  parameters record only doubling and further demotion, and no row tests the gap.
-* The argument that Hungarian has an oblique causee and no passive to supply it is recorded in
-  the parameters but tested by no row, since the book gives no Hungarian causative of a
-  transitive verb.
+  relevance of identification > neither, is coarsened onto the substrate's scale, which merges the
+  middle two grades into the specific indefinite.
+* The book says Sanskrit has no dative causee at all, a position the hierarchy skips; the parameters
+  record only doubling and further demotion, and no row tests the gap.
+* The argument that Hungarian has an oblique causee and no passive to supply it is recorded in the
+  parameters but tested by no row, since the book gives no Hungarian causative of a transitive verb.
 * The doubling universal, that the possibilities for doubling increase down the hierarchy, needs
   more languages than the book's rows give.
-* The animacy hierarchy of chapter 9 (the Navajo *yi-* ~ *bi-* alternation, Chukchi number,
-  Tangut and Southern Tiwa agreement), the Russian numeral continuum, and Greenberg's Universal
-  38 on the unmarkedness of the case of S are not stated.
+* The animacy hierarchy of chapter 9 (the Navajo *yi-* ~ *bi-* alternation, Chukchi number, Tangut
+  and Southern Tiwa agreement), the Russian numeral continuum, and Greenberg's Universal 38 on the
+  unmarkedness of the case of S are not stated.
 
 ## References
 
@@ -365,7 +373,7 @@ def typicalRole : Case → Option ThetaRole
 def caseControl (c : Case) : Finset ProtoRoleFeature :=
   EntailmentProfile.protoAgent ((typicalRole c).elim ∅ ThetaRole.canonicalProfile)
 
-/-- The basic case of each position: the nominative of the subject, the accusative of the direct
+/-- The basic case of each position is the nominative of the subject, the accusative of the direct
 object, the dative of the indirect object, and the instrumental of the oblique. -/
 def basicCase : CauseeSlot → Case
   | .subject => .nom
@@ -379,8 +387,8 @@ theorem caseControl_basicCase_strictAntiOn :
     StrictAntiOn (caseControl ∘ basicCase) {s | s ≠ .subject} := by
   intro a ha b hb h; revert a b; decide
 
-/-- A control row's configuration: the causee's entailments, sentience where it retains less
-control and volition beside it where it retains more, and the case it takes. -/
+/-- A control row's configuration consists of the causee's entailments, sentience where it retains
+less control and volition beside it where it retains more, and the case it takes. -/
 structure Controlled where
   /-- The proto-role entailments of the causee. -/
   profile : EntailmentProfile
@@ -448,8 +456,8 @@ proto-agent property, and P, the patient, for a proto-patient one. -/
 def Examples.Test.bias (t : Test) : Option AlignmentType :=
   t.property.map fun f ↦ if f ∈ ProtoRoleFeature.agentCluster then .accusative else .ergative
 
-/-- A grouping row's configuration: the construction and the core roles that may bear its shared
-or omitted argument. -/
+/-- A grouping row's configuration consists of the construction and the core roles that may bear its
+shared or omitted argument. -/
 structure Grouped where
   /-- The construction. -/
   test : Test

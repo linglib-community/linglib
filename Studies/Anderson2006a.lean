@@ -5,17 +5,26 @@ public import Mathlib.Data.Finset.Basic
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Anderson (2006): auxiliary verb constructions
+# Anderson (2006): Auxiliary verb constructions
 
 An auxiliary verb construction pairs an auxiliary with a lexical verb that stays the semantic head.
-Anderson's five macro-patterns are fixed by the inflectional head alone: the auxiliary, the lexical
-verb, both with the same categories, the two dividing the categories, or dividing them with some
-on both. The marking of the book's examples [yields the pattern each is filed
-under](##rows_pattern), [every pattern is attested](##all_patterns_attested), and [in the
-split/doubled examples the shared category is the subject](##splitDoubled_doubles_subject).
-Doyayo's construction, filed as lex-headed though its auxiliary marks the subject by tone, [comes
-out split](##doyayo_split), and negative auxiliaries head [aux-headed and split
-constructions](##negative_auxiliary_patterns).
+Anderson's five macro-patterns are fixed by the inflectional head alone. It is the auxiliary, the
+lexical verb, both with the same categories, the two dividing the categories, or dividing them with
+some on both. The marking of the book's examples yields the pattern each is filed under, every
+pattern is attested, and in the split/doubled examples the shared category is the subject. Doyayo's
+construction, filed as lex-headed though its auxiliary marks the subject by tone, comes out split,
+and negative auxiliaries head aux-headed and split constructions.
+
+## Main results
+
+* `Anderson2006a.rows_pattern`: the marking of each example yields the pattern it is filed under.
+* `Anderson2006a.all_patterns_attested`: every pattern is attested.
+* `Anderson2006a.splitDoubled_doubles_subject`: in the split/doubled examples the shared category is
+  the subject.
+* `Anderson2006a.doyayo_split`: Doyayo's construction comes out split, though it is filed as
+  lex-headed.
+* `Anderson2006a.negative_auxiliary_patterns`: negative auxiliaries head aux-headed and split
+  constructions.
 
 ## Implementation notes
 
@@ -26,8 +35,8 @@ constructions](##negative_auxiliary_patterns).
 ## TODO
 
 * Kwerba (52) and 'Iipay (53), filed as lex-headed and doubled, come out so only if the negative
-  particle's tense and the lexical verb's irrealis are not inflection; record that analysis and
-  add their marking.
+  particle's tense and the lexical verb's irrealis are not inflection; record that analysis and add
+  their marking.
 
 ## References
 

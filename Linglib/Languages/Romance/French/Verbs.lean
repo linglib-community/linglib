@@ -65,7 +65,7 @@ structure Verb extends _root_.Verb where
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
   { v with toVerb := v.toVerb.withPath p }
 
-/-- The masculine singular past participle: the listed one, or the root of an infinitive in *-er*
+/-- The masculine singular past participle is the listed one, or the root of an infinitive in *-er*
 with *-é*. Another verb that lists none has none. -/
 def Verb.pastParticiple (v : Verb) : Option String :=
   v.participle.or <|

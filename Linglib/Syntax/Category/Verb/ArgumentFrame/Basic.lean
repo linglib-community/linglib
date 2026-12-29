@@ -15,22 +15,19 @@ public import Linglib.Core.Data.List.Forall2
 
 An *argument frame* of a predicate lists the positions it selects: its subject, if it selects one,
 and its complements in order. The frame of a verb of putting is a nominal subject, a nominal
-complement and a spatial adpositional complement. The subject is the complement external to the
-verb phrase and the others are internal to it, in the terms of the Cambridge Grammar, whatever
-participant fills it: the sole argument of an unaccusative verb is the subject of its frame.
+complement and a spatial adpositional complement. The subject is the complement external to the verb
+phrase and the others are internal to it, whatever participant fills it, so the sole argument of an
+unaccusative verb is the subject of its frame.
 
 A *position* is nominal, adpositional, clausal, predicative, implicit, incorporated or expletive,
-and says what may fill it: the types of case, in Blake's sense, that an adpositional position
-admits, and the adposition it selects, if it selects one; the selection of a clausal position, the
-complement types, sentence types and subject realizations of its clause; the interpretations an
-implicit position admits. A set left out admits everything. A position is at most another, `p ≤ q`,
-when the two are of one kind and `p` admits at most what `q` does, and a frame is at most another
-when the two have the same slots and it is at most the other at each. The more specific frame is the
-smaller: the frame whose infinitival complement has an unpronounced subject lies below the frame
-with an infinitival complement, and a frame instantiates a schematic one by lying below it.
+and says what may fill it. An adpositional position, for example, admits some types of case and may
+select an adposition. One position is at most another, `p ≤ q`, if the two are of one kind and `p`
+admits at most what `q` does, and a frame is at most another if the two have the same slots and it
+is at most the other at each. The more specific frame is the smaller, so the frame whose infinitival
+complement has an unpronounced subject lies below the frame with an infinitival complement.
 
-The core slots of a frame are those realized as nominals, and the comparative roles S, A, P, R
-and T of its core slots are computed from their number and order.
+The core slots of a frame are those realized as nominals, and the comparative roles S, A, P, R and T
+of its core slots are computed from their number and order.
 
 ## Main definitions
 
@@ -45,13 +42,12 @@ and T of its core slots are computed from their number and order.
 
 * The subject is the subject position of the surface clause, `none` for a predicate that selects
   none, as an impersonal passive; a raising predicate selects a subject that none of its
-  participants fills. Whether a verb's sole argument is an external or an internal argument in
-  the thematic sense is a property of the verb's diatheses and voice, which the frame leaves
-  open.
-* What a position admits is a set of values, not an optional value, so a verb taking the
-  indicative or the subjunctive has one position admitting both, and the order is inclusion. A
-  frame that records nothing of an axis admits everything on it; `ArgumentFrame.codings` reads
-  only the positions that restrict the complement type.
+  participants fills. Whether a verb's sole argument is an external or an internal argument in the
+  thematic sense is a property of the verb's diatheses and voice, which the frame leaves open.
+* What a position admits is a set of values, not an optional value, so a verb taking the indicative
+  or the subjunctive has one position admitting both, and the order is inclusion. A frame that
+  records nothing of an axis admits everything on it; `ArgumentFrame.codings` reads only the
+  positions that restrict the complement type.
 * A predicative complement, as *sad* in *that makes me sad*, is not a clause of any of the
   complement types, so it is a position of its own and not a clausal position restricting nothing,
   which would be the schema of every clause.
@@ -63,8 +59,8 @@ and T of its core slots are computed from their number and order.
 * The roles S, A, P, R and T are computed from the frame, never stored.
 * `ArgumentFrame` is not under `Verb` because complement-taking is cross-categorial: Noonan's
   complement-taking predicates include adjectives and nouns.
-* A frame records positions and nothing of the dependencies between them: control is recorded on
-  a diathesis, and attitude and factivity on `Clause.Embedding.Reading`.
+* A frame records positions and nothing of the dependencies between them: control is recorded on a
+  diathesis, and attitude and factivity on `Clause.Embedding.Reading`.
 
 ## References
 
@@ -374,7 +370,7 @@ verb before its infinitive or predicative complement in *persuade him to leave* 
 sad*. -/
 def withObject : ArgumentFrame := { fr with complements := .nominal :: fr.complements }
 
-/-- A site of a frame, for a dependency between positions: one of its slots, or the subject of
+/-- A site of a frame, for a dependency between positions, is one of its slots, or the subject of
 the clause at one of its slots. -/
 inductive Site where
   | slot (s : Slot)

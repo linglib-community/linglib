@@ -8,15 +8,14 @@ module
 /-!
 # Voice heads
 
-A Voice head introduces or fails to introduce the external argument of the verbal phrase it
-takes, as Kratzer proposed. Alexiadou, Anagnostopoulou and Schäfer classify the heads on two
-dimensions. Thematic Voice introduces an external-argument variable with an instruction for
-interpreting it, and expletive Voice introduces none. Active Voice bears a D-feature and projects
-a specifier, and non-active Voice does not, so that its variable, if any, is existentially bound.
-A head here carries two variables, each optional: its argument, which a DP in its specifier
-saturates, and its implicit argument, which it binds existentially. Every cell of the typology has
-[at most one of them](##Minimalist.Voice.Head.AtMostOneVariable); a head with both is a Voice
-head that introduces one argument and leaves another implicit.
+A *Voice head* introduces or fails to introduce the external argument of the verbal phrase it takes,
+as Kratzer proposed. Alexiadou, Anagnostopoulou and Schäfer classify the heads on two dimensions.
+*Thematic* Voice introduces an external-argument variable with an instruction for interpreting it,
+and *expletive* Voice introduces none. *Active* Voice bears a D-feature and projects a specifier,
+and *non-active* Voice does not, so that its variable, if any, is existentially bound. A head here
+carries two variables, each optional: its argument, which a DP in its specifier saturates, and its
+implicit argument, which it binds existentially. Every cell of the typology has at most one of them.
+A head with both is a Voice head that introduces one argument and leaves another implicit.
 
 ## Main definitions
 
@@ -32,12 +31,12 @@ head that introduces one argument and leaves another implicit.
   the same cell. Collins's passive Voice, which assigns no θ-role and checks Case, is an expletive
   active head; a head does not record Case checking.
 * A head with both variables lies outside the typology. Elkins, Royer and Scott analyse three
-  passive suffixes of Mam as such heads: each introduces a theme in its specifier and binds an
-  agent or a causer, so that the theme of a Mam passive is not an argument of the verb.
+  passive suffixes of Mam as such heads: each introduces a theme in its specifier and binds an agent
+  or a causer, so that the theme of a Mam passive is not an argument of the verb.
 * Reflexive, reciprocal and antipassive voices are not cells of their own: they are what a
-  θ-assigning head derives with its internal argument implicit, oblique or absent. A head
-  records its variables and its specifier and no further value, so Beslin's reflexive flavor of
-  Voice, in the cell of the agentive head with a value of its own, is not a head of its own.
+  θ-assigning head derives with its internal argument implicit, oblique or absent. A head records
+  its variables and its specifier and no further value, so Beslin's reflexive flavor of Voice, in
+  the cell of the agentive head with a value of its own, is not a head of its own.
 * Cuervo's inchoatives have no Voice at all.
 
 ## References

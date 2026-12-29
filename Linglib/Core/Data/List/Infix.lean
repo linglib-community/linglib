@@ -115,7 +115,7 @@ end DecidableEq
 
 /-! ### Cylinders -/
 
-/-- The cylinder of `x`: the lists beginning with `x`. -/
+/-- The cylinder of `x` consists of the lists beginning with `x`. -/
 def cylinder (x : List α) : Set (List α) := {y | x <+: y}
 
 variable {x y z : List α}

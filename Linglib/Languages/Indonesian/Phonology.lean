@@ -7,26 +7,24 @@ public import Linglib.Phonology.NasalSubstitution
 /-!
 # Indonesian phonology
 
-This file defines the segments of Standard Indonesian, named by their spelling, with `e` the
-schwa and `é` the vowel /e/, and the alternation of the nasal that ends the prefixes *meN-* and
-*peN-*.
+The segments of Standard Indonesian are named by their spelling, with `e` the schwa and `é` the
+vowel /e/.
 
-The nasal is a velar /ŋ/. It [takes the place of a following obstruent](##assimilate), as in
-*membeli* from *beli*, and it is lost before a nasal, a liquid or a glide, as in *melihat* from
-*lihat*. A root-initial *p*, *t*, *k* or *s* [fuses with it into one nasal](##fuse), as in
-*memakai* from *pakai*, which is called nasal substitution. A base that keeps such an initial, as
-borrowings may, has [the nasal before it](##junctureRetained), as in *mentraktir* from *traktir*.
-Following Pater, assimilation applies throughout the word and fusion only at the left edge of
-the root.
+The prefixes *meN-* and *peN-* end in a nasal that alternates. It is a velar /ŋ/, and it takes the
+place of a following obstruent, as in *membeli* from *beli*, and it is lost before a nasal, a liquid
+or a glide, as in *melihat* from *lihat*. A root-initial *p*, *t*, *k* or *s* fuses with it into one
+nasal, as in *memakai* from *pakai*, which is called *nasal substitution*. A base that keeps such an
+initial, as borrowings may, has the nasal before it, as in *mentraktir* from *traktir*. Following
+Pater, assimilation applies throughout the word and fusion only at the left edge of the root.
 
-The prefixes *ber-*, *per-* and *ter-* [lose their *r*](##prefixR) before a base in *r*, as in
-*berenang* from *renang*, and before one such as *serta* or *kerja*, as in *beserta*.
+The prefixes *ber-*, *per-* and *ter-* lose their *r* before a base in *r*, as in *berenang* from
+*renang*, and before one such as *serta* or *kerja*, as in *beserta*.
 
 ## Implementation notes
 
 That *c* does not fuse and that *s* fuses into the palatal *ny* are the two exceptions that
-McDonnell and colleagues list for the standard language. The *menge-* of one-syllable bases is
-not defined, nor is the *l* of *belajar* from *ajar*. [Every phoneme but the palatal
+McDonnell and colleagues list for the standard language. The *menge-* of one-syllable bases is not
+defined, nor is the *l* of *belajar* from *ajar*. [Every phoneme but the palatal
 glide](##subset_ind) is a segment of PHOIBLE's Standard Indonesian inventory.
 
 ## References

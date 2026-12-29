@@ -12,46 +12,42 @@ public import Linglib.Semantics.Questions.Partition.Answer
 /-!
 # Spector (2007): Scalar Implicatures: Exhaustivity and Gricean Reasoning
 
-This file formalizes the Gricean derivation of exhaustivity of [spector-2007]. The
-neo-Gricean rules infer from an utterance that the speaker does not believe any stronger
-scalar alternative and then, assuming the speaker maximally informed, that the alternative is
-false; on multiple disjunctions the second step yields unwanted negations, which the
-alternative-expanding repair of [sauerland-2004] avoids only by an ad hoc scale. The paper
-replaces the two rules by one reasoning over the question under discussion, a partition
-([groenendijk-stokhof-1984]): the speaker's information state, relativized to the question,
-entails the answer and no stronger member of the alternative set, and the hearer assumes the
-state maximally informed among such states. `IsOptimal`, `optimalStates` and `maximalStates`
-state this over any partition question, and `Implicates` what every maximal state entails. The
-answer and every member of the alternative set are required to be strongly relevant, excluding a
-cell of the question without distinguishing two worlds of one cell.
+The neo-Gricean rules infer from an utterance that the speaker does not believe any stronger scalar
+alternative and then, assuming the speaker maximally informed, that the alternative is false. On
+multiple disjunctions the second step yields unwanted negations. Spector replaces the two rules by
+one reasoning over the question under discussion, a partition. The speaker's information state,
+relativized to the question, entails the answer and no stronger member of the alternative set, and
+the hearer assumes the state maximally informed among such states. An answer *implicates* what every
+maximal state entails.
 
-For answers to a question about which atoms hold, states and answers are sets of valuations,
-the finest question applies, and the alternative set of a positive answer, one that favors no
-negative literal, is the set of positive answers. `isOptimal_iff` derives the paper's
-reduction of optimality to "the answer is the strongest positive proposition the state
-entails", `Pos i = P`, and `maximalStates_eq` its theorem: the unique maximal state is
-the minimal valuations of `P` (`Minimal`), so a positive answer implicates its
-exhaustification in the sense of Groenendijk and Stokhof. The theorem is an instance of the
-general one about optimal assertions: at the finest question the optimal answer is
-`OptimalAssertion.IsOptimal` (`isOptimal_bot_iff`), the minimal valuations are the minimal
-worlds against the positive propositions (`exhMW_positives`), and the positive propositions are
-closed under intersection and nonempty unions. Closure under intersection also makes the optimal
-answer the least probable positive proposition the state entails under every prior
-(`isOptimal_iff_forall_measure`). `no_unwanted_negation` checks the
-reasoning against the disjunction case: no optimal state for *A or B* decides *A*.
+For answers to a question about which atoms hold, states and answers are sets of valuations. A
+*positive* answer is one that favors no negative literal, and its alternatives are the positive
+answers. A state makes a positive answer optimal exactly when the answer is the strongest positive
+proposition the state entails. The unique maximal state is then the set of minimal valuations of the
+answer, so a positive answer implicates its exhaustification in the sense of Groenendijk and
+Stokhof. No optimal state for *A or B* decides *A*, which avoids the unwanted negation.
+
+## Main results
+
+* `Spector2007.isOptimal_iff`: an answer is optimal if and only if it is the strongest positive
+  proposition the state entails.
+* `Spector2007.maximalStates_eq`: the unique maximal state is the set of minimal valuations.
+* `Spector2007.exhMW_positives`: exhaustification against the positive propositions.
+* `Spector2007.isOptimal_iff_forall_measure`: the optimal answer is the least probable one under
+  every prior.
+* `Spector2007.no_unwanted_negation`: no optimal state for *A or B* decides *A*.
 
 ## Implementation notes
 
-Information states are consistent, so the contradiction is not a state; without this the
-degenerate case of a single atom would admit the empty state as optimal. Positivity follows
-the paper's main text, favoring a positive literal and no negative one, which entails the
-appendix's clause that the proposition is neither the tautology nor the contradiction. The
-appendix's syntactic theorems, that a proposition favors a literal exactly when every
-formula expressing it mentions the literal and that positive propositions are those
-expressible without negation, are not formalized, nor are the alternative sets the paper
-proposes for negative and quasi-positive answers. The paper's third fact, that removing a
-minimal valuation from a positive proposition leaves it positive, is bypassed: the proof of
-the theorem here goes through the reduction directly.
+Information states are consistent, so the contradiction is not a state; without this the degenerate
+case of a single atom would admit the empty state as optimal. Positivity follows the paper's main
+text, favoring a positive literal and no negative one, which entails the appendix's clause that the
+proposition is neither the tautology nor the contradiction. The appendix's syntactic theorems, that
+a proposition favors a literal exactly when every formula expressing it mentions the literal and
+that positive propositions are those expressible without negation, are not formalized, nor are the
+alternative sets the paper proposes for negative and quasi-positive answers. The paper's third fact,
+that removing a minimal valuation from a positive proposition leaves it positive, is bypassed: the
+proof of the theorem here goes through the reduction directly.
 
 ## References
 

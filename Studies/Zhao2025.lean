@@ -10,18 +10,21 @@ public import Linglib.Semantics.Mereology.Stratified
 /-!
 # Zhao (2025): Cross-Linguistic and Cross-Domain Temporal Expressions
 
-Zhao's dissertation analyzes the Mandarin particles *le*, *méi-yǒu* and *guò*, which locate an
-event in time with verbs and a degree on a scale in comparatives. A verbal projection denotes a
-quantifier over events, atomically distributive when the traces it applies at form a lower set,
-which for an existential quantifier is [the subinterval
-property](##Aspect.antitone_runTimes_iff_atomDist). *Le* is defined only of a
-quantifier that is not, so it [rejects a stative](##Zhao2025.not_le_dom_of_antitone_runTimes),
-and a duration argument or a measure phrase [repairs the failure](##Zhao2025.le_dom_dur_iff)
-whatever length it names, a length being measured only off points. *Guò* introduces events whose
-trace surpasses their theme; they license *méi-yǒu* and [place the theme strictly
-before](##Zhao2025.exists_snd_lt_of_surpasses) the point of evaluation, where [*le*
-asserts](##Zhao2025.le_get_some_iff_diamond) that an event is over by the start of the evaluation
-interval, on either domain.
+Zhao analyzes the Mandarin particles *le*, *méi-yǒu* and *guò*, which locate an event in time with
+verbs and a degree on a scale in comparatives. A verbal projection denotes a quantifier over events,
+atomically distributive when the traces it applies at form a lower set, which for an existential
+quantifier is the subinterval property. *Le* is defined only of a quantifier that is not, so it
+rejects a stative, and a duration argument or a measure phrase repairs the failure whatever length
+it names, a length being measured only off points. *Guò* introduces events whose trace surpasses
+their theme. They license *méi-yǒu* and place the theme strictly before the point of evaluation,
+where *le* asserts that an event is over by the start of the evaluation interval, on either domain.
+
+## Main results
+
+* `Zhao2025.not_le_dom_of_antitone_runTimes`: *le* rejects a stative.
+* `Zhao2025.le_dom_dur_iff`: when a duration argument repairs the failure.
+* `Zhao2025.exists_snd_lt_of_surpasses`: *guò* places the theme before the point of evaluation.
+* `Zhao2025.le_get_some_iff_diamond`: *le* asserts that an event is over.
 
 ## Implementation notes
 
@@ -33,17 +36,16 @@ particles take the measurement of their evaluation argument as an interval, a po
 utterance time or a height and a run time for a matrix event. *Le* is commonly called a perfective
 marker; the dissertation strips its temporal content down to an event being over by the evaluation
 interval, which the perfect of `Aspect` [entails](##Zhao2025.le_get_some_of_perfect), [not the
-perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it.
-A surpassing event is one whose trace has the measurement of its theme strictly inside it.
+perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it. A
+surpassing event is one whose trace has the measurement of its theme strictly inside it.
 
-The presupposition is formalized as printed, so a quantifier that applies at no trace is
-atomically distributive and neither particle is defined of it. The library takes states and
-activities alike to have the subinterval property; here an activity fails it because of its
-minimal parts, as does [any predicate](##Zhao2025.le_dom_of_forall_mem_stratified) that stratifies
-each of its events along the run time at the times below it, which a nonempty predicate can do
-over dense time and not over discrete time. The first part of the
-dissertation, the ⌜then⌝-present puzzle, is joint work with Tsilia, formalized in
-`Studies/TsiliaZhao2026.lean`.
+The presupposition is formalized as printed, so a quantifier that applies at no trace is atomically
+distributive and neither particle is defined of it. The library takes states and activities alike to
+have the subinterval property; here an activity fails it because of its minimal parts, as does [any
+predicate](##Zhao2025.le_dom_of_forall_mem_stratified) that stratifies each of its events along the
+run time at the times below it, which a nonempty predicate can do over dense time and not over
+discrete time. The first part of the dissertation, the ⌜then⌝-present puzzle, is joint work with
+Tsilia, formalized in `Studies/TsiliaZhao2026.lean`.
 
 ## TODO
 

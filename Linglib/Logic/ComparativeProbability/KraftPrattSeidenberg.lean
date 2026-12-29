@@ -10,17 +10,17 @@ public import Mathlib.Tactic.FinCases
 /-!
 # The Kraft–Pratt–Seidenberg theorems
 
-This file defines Kraft, Pratt and Seidenberg's order on the subsets of five atoms and proves the
-representation theorems for qualitative probabilities on a finite set. Below five atoms every
-qualitative probability is induced by a probability measure. The Kraft–Pratt–Seidenberg order
-satisfies de Finetti's axioms but no probability measure induces it, and adding null atoms
-carries it to every larger set. Every qualitative probability on a finite set is induced by a
-qualitatively additive measure.
+A probability measure *induces* the qualitative probability on which `a` is at least as likely as
+`b` if the measure of `a` is at least that of `b`. Below five atoms every qualitative probability is
+induced by a probability measure. On five atoms this fails. Kraft, Pratt and Seidenberg's order on
+the subsets of five atoms satisfies de Finetti's axioms but no probability measure induces it, and
+adding null atoms carries it to every larger set. Every qualitative probability on a finite set is
+induced by a qualitatively additive measure.
 
 ## Main results
 
-* `ComparativeProbability.KraftPrattSeidenberg.not_representable`: the Kraft–Pratt–Seidenberg
-  order is not representable.
+* `ComparativeProbability.KraftPrattSeidenberg.not_representable`: the Kraft–Pratt–Seidenberg order
+  is not representable.
 * `ComparativeProbability.representable_of_card_lt_five`: below five atoms every qualitative
   probability is representable.
 * `ComparativeProbability.exists_not_representable_of_five_le_card`: from five atoms on, some

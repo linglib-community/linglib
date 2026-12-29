@@ -7,29 +7,37 @@ public import Linglib.Core.Order.OfLowerSets.Filter
 # Kratzer (1977): What 'must' and 'can' must and can mean
 
 Kratzer reads *must* and *can* in view of a conversational background as consequence from and
-compatibility with the premises it supplies, the substrate's
-`ConversationalBackground.simpleNecessity` and `ConversationalBackground.simplePossibility`. From an
-inconsistent premise set everything follows and nothing is compatible with it, so she revises both
-to quantify over its consistent subsets: *must φ* holds when every consistent subset extends to a
-consistent subset from which φ follows, and *can φ* when some consistent subset leaves φ compatible
-with all its consistent extensions. The revision is [necessity over the empty modal base with the
-premise set as ordering source](##mustInView_iff_mem_necessity). It [agrees with the first
-definitions on a consistent premise set](##mustInView_iff_of_consistent) and, unlike them, [never
-makes a proposition and its negation both necessary](##canInView_of_mustInView). In a New Zealand
-whose judgments say that murder is a crime and that deer are, and are not, responsible for damage to
-young trees, [murder must be a crime](##must_p) and [deer can be responsible](##can_q), and [whether
-pupils must practise flying](##must_q) turns on whether a recommendation to stride and fly is one
-premise or two.
+compatibility with the premises it supplies. From an inconsistent premise set everything follows and
+nothing is compatible with it, so both are revised to quantify over its consistent subsets. *Must φ*
+holds if every consistent subset extends to a consistent subset from which φ follows, and *can φ*
+holds if some consistent subset leaves φ compatible with all its consistent extensions. The revision
+is necessity over the empty modal base with the premise set as ordering source. It agrees with the
+first definitions on a consistent premise set and, unlike them, never makes a proposition and its
+negation both necessary. In a New Zealand whose judgments say that murder is a crime and that deer
+are, and are not, responsible for damage to young trees, murder must be a crime and deer can be
+responsible, and whether pupils must practise flying turns on whether a recommendation to stride and
+fly is one premise or two.
+
+## Main results
+
+* `Kratzer1977.mustInView_iff_mem_necessity`: the revision is necessity with the premise set as
+  ordering source.
+* `Kratzer1977.mustInView_iff_of_consistent`: it agrees with the first definitions on a consistent
+  premise set.
+* `Kratzer1977.canInView_of_mustInView`: it never makes a proposition and its negation both
+  necessary.
+* `Kratzer1977.must_p`, `Kratzer1977.can_q`: in the New Zealand example murder must be a crime and
+  deer can be responsible.
 
 ## Implementation notes
 
 * The worlds of each example are the four combinations of the two issues it turns on, and its
   premise set is the same at every world.
-* The verdicts are proved in the ordering the premises induce on worlds: a premise must hold
-  when every world is bettered by one where it holds, and a best world where a proposition fails
-  refutes its necessity. A consistent subset containing a proposition makes it possible.
-* Definitions 7 and 8 are prose in the article; the set-builder forms quoted with them are those
-  of the revised version in [kratzer-2012]. The sentence numbers are the article's; the revision
+* The verdicts are proved in the ordering the premises induce on worlds: a premise must hold when
+  every world is bettered by one where it holds, and a best world where a proposition fails refutes
+  its necessity. A consistent subset containing a proposition makes it possible.
+* Definitions 7 and 8 are prose in the article; the set-builder forms quoted with them are those of
+  the revised version in [kratzer-2012]. The sentence numbers are the article's; the revision
   numbers each sentence one higher.
 
 ## TODO

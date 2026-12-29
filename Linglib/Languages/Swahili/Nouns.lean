@@ -7,19 +7,16 @@ public import Linglib.Semantics.Reference.Animacy
 /-!
 # Swahili nouns
 
-This file defines the Swahili nouns of Corbett's account of gender assignment. A noun carries
-a morphological class, the pair of classes whose prefixes it takes, and a controller gender,
-the pair of classes whose agreements it controls. The two coincide for most nouns and come
-apart for animates, which take the agreements of classes 1 and 2 whatever their prefix, as
-*kifaru* 'rhinoceros' with the prefix of class 7 and *tembo* 'elephant' with none. An
-augmentative moves a stem into classes 5/6 and a diminutive into 7/8, *joka* 'giant snake'
-and *kijoka* 'tiny snake' from *nyoka* 'snake'; the assignment rules that read these off are in
-`Studies/Corbett1991.lean`.
+A Swahili noun has a morphological class, the pair of classes whose prefixes it takes, and a
+controller gender, the pair of classes whose agreements it controls. The two coincide for most nouns
+and come apart for animates, which take the agreements of classes 1 and 2 whatever their prefix, as
+*kifaru* 'rhinoceros' with the prefix of class 7 and *tembo* 'elephant' with none. An augmentative
+moves a stem into classes 5/6 and a diminutive into 7/8, *joka* 'giant snake' and *kijoka* 'tiny
+snake' from *nyoka* 'snake'. The nouns are those of Corbett's account of gender assignment.
 
 ## Main definitions
 
-* `Swahili.Noun`: a noun with its morphological class, its animacy and its evaluative
-  derivation
+* `Swahili.Noun`: a noun with its morphological class, its animacy and its evaluative derivation
 * `Swahili.allNouns`: the nouns of Corbett's examples and rules
 
 ## References

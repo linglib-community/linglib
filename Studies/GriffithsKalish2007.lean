@@ -10,37 +10,34 @@ public import Mathlib.Probability.Distributions.Bernoulli
 /-!
 # Griffiths and Kalish (2007): Language Evolution by Iterated Learning With Bayesian Agents
 
-In iterated learning each learner sees data produced by the previous learner and adopts a
-language. With a production kernel $\kappa$ from languages to data and a learning kernel $L$ from
-data to languages, the languages of successive learners form a Markov chain with transition
-$L \circ \kappa$.
+In iterated learning each learner sees data produced by the previous learner and adopts a language.
+With a production kernel $\kappa$ from languages to data and a learning kernel $L$ from data to
+languages, the languages of successive learners form a Markov chain with transition $L \circ
+\kappa$.
 
-A learner who samples from the posterior under a prior $\mu$ has $L = \kappa^\dagger_\mu$, and the
-chain keeps $\mu$ stationary. On a finite set of languages, each of positive prior mass and any
-two joined by a chain of languages that share a datum, $\mu$ is the only stationary distribution
-and the chain converges to it from any start. A learner who takes a language of greatest
-posterior mass, choosing uniformly among ties, is the MAP learner.
+If learners sample from the posterior under a prior $\mu$, the chain keeps $\mu$ stationary. On a
+finite set of languages, each of positive prior mass and any two joined by a chain of languages that
+share a datum, $\mu$ is the only stationary distribution and the chain converges to it from any
+start. A learner who takes a language of greatest posterior mass, choosing uniformly among ties, is
+the MAP learner.
 
-Both chains are worked out for two languages $L_1$ and $L_2$. A datum is an object $x$ drawn
-from a fixed distribution $P$ together with a speaker's answer to whether $x$ elicits the
-utterance; a speaker of $L_i$ answers as $L_i$ does with probability $1 - \varepsilon$. The prior
-gives $L_1$ probability $\alpha$, and $s$ is the mass of the objects on which the two languages
-agree. Unless $s = 0$ and $\varepsilon = 0$, the sampling chain has the prior as its only
-stationary distribution and converges to it from any start. For $\alpha > 1/2$ and
-$\varepsilon < 1/2$ the MAP chain moves from $L_1$ to $L_2$ with probability
-$(1 - s)\,\varepsilon\,\rho$ and stays at $L_2$ with probability $(1 - s)(1 - \varepsilon)\,\rho$,
-where $\rho$ is $1$, $1/2$ or $0$ as $\varepsilon$ is below, at or above $1 - \alpha$. Below
-$1 - \alpha$ its only stationary distribution gives $L_1$ probability
-$(s + (1 - s)\varepsilon) / (s + 2 (1 - s)\varepsilon)$, whatever the value of $\alpha$, and the
-chain converges to it at rate $(1 - s)(1 - 2\varepsilon)$; above $1 - \alpha$ the chain is
-absorbed in $L_1$.
+The chains can be worked out for two languages $L_1$ and $L_2$. A datum is an object $x$ drawn from
+a fixed distribution $P$ together with a speaker's answer to whether $x$ elicits the utterance. A
+speaker of $L_i$ answers as $L_i$ does with probability $1 - \varepsilon$. The prior gives $L_1$
+probability $\alpha$, and $s$ is the mass of the objects on which the two languages agree. Unless $s
+= 0$ and $\varepsilon = 0$, the sampling chain has the prior as its only stationary distribution and
+converges to it from any start. For $\alpha > 1/2$ and $\varepsilon < 1/2$ the MAP chain depends on
+how $\varepsilon$ compares with $1 - \alpha$. Below $1 - \alpha$ its only stationary distribution
+gives $L_1$ probability $(s + (1 - s)\varepsilon) / (s + 2 (1 - s)\varepsilon)$, whatever the value
+of $\alpha$, and the chain converges to it at rate $(1 - s)(1 - 2\varepsilon)$. Above $1 - \alpha$
+it is absorbed in $L_1$.
 
 ## Implementation notes
 
-* Stationarity is mathlib's `Kernel.Invariant`, and the chains are compositions of kernels, so
-  they get no definitions. The results on sampling that do not involve the two-language model are
-  stated with the posterior: `ProbabilityTheory.invariant_posterior_comp` for any likelihood on a
-  standard Borel space of languages, and `ProbabilityTheory.invariant_posterior_comp_iff` and
+* Stationarity is mathlib's `Kernel.Invariant`, and the chains are compositions of kernels, so they
+  get no definitions. The results on sampling that do not involve the two-language model are stated
+  with the posterior: `ProbabilityTheory.invariant_posterior_comp` for any likelihood on a standard
+  Borel space of languages, and `ProbabilityTheory.invariant_posterior_comp_iff` and
   `ProbabilityTheory.tendsto_pow_posterior_comp_real_singleton` for a finite set of languages.
 * The sampling learner is mathlib's posterior `κ†μ`, which is determined only up to a null set of
   data. The chain's steps from a language of positive prior mass do not depend on the version.
@@ -52,8 +49,8 @@ absorbed in $L_1$.
 
 ## TODO
 
-* Convergence of a finite chain is proved for chains with a language that can follow itself and
-  that every language reaches, which covers sampling learners on any finite set of languages. An
+* Convergence of a finite chain is proved for chains with a language that can follow itself and that
+  every language reaches, which covers sampling learners on any finite set of languages. An
   aperiodic chain with no such language is not covered.
 * The compositionality simulations and the population dynamics are not formalized.
 

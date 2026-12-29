@@ -73,7 +73,7 @@ abbrev Plans (S R M : Type u) (J : Type*) : Option J → Type u
 
 variable [MeasurableSpace S]
 
-/-- The payoff of a combination of contingency plans, shared by all: the probability that every
+/-- The payoff of a combination of contingency plans, shared by all, is the probability that every
 member of the audience makes the preferred response. -/
 noncomputable def payoff (pr : Measure S) (F : S ≃ R) (a : ∀ o, Plans S R M J o) : ℝ :=
   pr.real {s | ∀ j, (a (some j) : M ≃. R) ((a none : S → M) s) = some (F s)}

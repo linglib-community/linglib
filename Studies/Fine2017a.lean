@@ -7,38 +7,42 @@ public import Mathlib.Data.Set.Lattice.Order
 /-!
 # Fine (2017): A theory of truthmaker content I, the unilateral negations
 
-A relation `excl` between states is exclusionary when it satisfies three conditions. Upward
-Exclusion: a state that excludes `p` excludes every state containing `p`. Downward Exclusion: a
-state that excludes a fusion lies in the regular closure of the excluders of the states fused.
-Null Exclusion: the null state neither excludes nor is excluded, and every other state does both.
-A proposition `Q` excludes `P` when every verifier of `Q` excludes a verifier of `P` and every
-verifier of `P` is excluded by a verifier of `Q` (`Excludes`). The exclusive negation `−P` is
-verified by the fusions of the propositions that exclude `P` (`exclusiveNeg`), and the exclusionary
-negation `∼P` is its regular closure (`exclusionaryNeg`).
+A relation between states is *exclusionary* if it satisfies three conditions. *Upward Exclusion*
+says that a state that excludes `p` excludes every state containing `p`. *Downward Exclusion* says
+that a state that excludes a fusion lies in the regular closure of the excluders of the states
+fused. *Null Exclusion* says that the null state neither excludes nor is excluded, and every other
+state does both. One proposition excludes another if every verifier of the first excludes a verifier
+of the second, and every verifier of the second is excluded by a verifier of the first. The
+*exclusive negation* `−P` is verified by the fusions of the propositions that exclude `P`, and the
+*exclusionary negation* `∼P` is its regular closure.
 
-Under Upward Exclusion the states containing a verifier of `∼P` are those that conflict with every
-verifier of `P` (`coe_upperClosure_exclusionaryNeg`). Under Upward and Downward Exclusion negation
-does not see regular closure (`exclusionaryNeg_regularClosure`), the negation of a disjunction is
-the conjunction of the negations (`exclusionaryNeg_regularClosure_iUnion`), and, with Null
-Exclusion, the negation of a conjunction of propositions that have verifiers, none of them the
-null state, is the disjunction of the negations (`exclusionaryNeg_iSups`). Double negation
-restores every regular proposition that the null state does not verify if it restores every single
-state (`exclusionaryNeg_exclusionaryNeg`), which it need not
-(`RedBlueGreen.exclusionaryNeg_exclusionaryNeg_ne`). Under classical exclusion over a lower set of
-possible states (`ClassicalExclusion`), a single state paired with its negation is exclusive and
-exhaustive, so a formula whose letters denote such pairs is true at a world exactly when the
-classical truth tables make it true (`ClassicalExclusion.mem_upperClosure_pro_denote_iff`).
+Under Upward and Downward Exclusion the negation of a disjunction is the conjunction of the
+negations. With Null Exclusion, the negation of a conjunction of propositions that have verifiers,
+none of them the null state, is the disjunction of the negations. Double negation restores every
+regular proposition that the null state does not verify if it restores every single state, which it
+need not.
 
-Mirror exclusion on the canonical space, where a state with a literal excludes the states
-containing the mirror image of each of its literals, satisfies the three conditions
-(`Canonical.mirrorExcl`). Under it the law for conjunctions and the lift of double negation fail
-for a proposition that the null state verifies (`Canonical.exclusionaryNeg_iSups_ne`,
-`Canonical.exclusionaryNeg_exclusionaryNeg_ne`).
+Under *classical* exclusion over a lower set of possible states, a single state paired with its
+negation is exclusive and exhaustive. A formula whose letters denote such pairs is therefore true at
+a world exactly when the classical truth tables make it true.
+
+In the canonical space a state with a literal *mirror-excludes* the states containing the mirror
+image of each of its literals. This relation satisfies the three conditions, and under it the law
+for conjunctions fails for a proposition that the null state verifies.
+
+## Main results
+
+* `Fine2017a.exclusionaryNeg_regularClosure_iUnion`: the negation of a disjunction.
+* `Fine2017a.exclusionaryNeg_iSups`: the negation of a conjunction.
+* `Fine2017a.exclusionaryNeg_exclusionaryNeg`: when double negation restores a regular proposition.
+* `Fine2017a.ClassicalExclusion.mem_upperClosure_pro_denote_iff`: truth at a world is classical.
+* `Fine2017a.Canonical.exclusionaryNeg_iSups_ne`: the law for conjunctions fails for a proposition
+  that the null state verifies.
 
 ## Implementation notes
 
-Downward Exclusion is stated with the regular closure of the set of excluders, the form in which
-the proofs of the de Morgan laws apply it. The de Morgan laws are proved by computing the inexact
+Downward Exclusion is stated with the regular closure of the set of excluders, the form in which the
+proofs of the de Morgan laws apply it. The de Morgan laws are proved by computing the inexact
 verifiers and the subject-matter of each side, which determine a regular proposition
 (`Truthmaker.regularClosure_eq_iff`). They are stated without the regularity of the propositions
 negated. The law for disjunctions needs neither Null Exclusion nor verifiers. The law for

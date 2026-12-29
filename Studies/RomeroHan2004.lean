@@ -16,34 +16,35 @@ public import Mathlib.Data.Fintype.Sigma
 /-!
 # Romero and Han (2004): On negative yes/no questions
 
-This file formalizes yes/no questions over the conversational epistemic operator VERUM. For an
-individual `x` with epistemic accessibility `epi` and conversational goals `conv`, and a common
-ground `cg w` at each world, VERUM of a proposition `q` holds at `w` when `q` is in the common
-ground at every world satisfying the goals of `x` at every world conforming to the knowledge of
-`x` at `w`, which is the necessity `□[epi ○ conv] (q ∈ cg ·) w`.
+VERUM is a *conversational epistemic operator*. For an individual with epistemic accessibility and
+conversational goals, VERUM of a proposition holds at a world if the proposition is in the common
+ground at every world satisfying the individual's goals at every world conforming to the
+individual's knowledge.
 
-A logical form `l : LF` places a polarity `l.inner` on the clause under VERUM and a polarity
-`l.outer` over VERUM. The question pronounces the cell `l.outer • VERUM (l.inner • p)` and denotes
-the polar question over it, which does not depend on `l.outer` (`LF.denotation_eq`). Preposed
-negation is one negation in either position, `LF.pi` and `LF.ni`, and a *really*-question is
-`LF.really`. When the relation is serial and every common ground is consistent, certainty of
-`pᶜ` excludes certainty of `p`, so the cell `LF.ni` pronounces lies inside the cell `LF.pi`
-pronounces (`LF.pronounced_ni_subset_pronounced_pi`).
+A yes/no question with VERUM has a polarity on the clause under it and a polarity over it. The
+question pronounces the cell they give and denotes the polar question over it, which does not depend
+on the outer polarity. Preposed negation is one negation in either position, and a *really*-question
+has none.
 
-The cell that is pronounced fixes what the question asks of the addressee's evidence, a set of
-propositions `ev`. We write `Must ev q` when `ev` contains `q` and not `qᶜ`. A question
-pronouncing certainty asks whether `Must ev (l.inner • p)`, and a question pronouncing doubt asks
-whether `ev` contains `(l.inner • p)ᶜ` (`LF.Intent`). An addressee who asserted a proposition
-has `Must` of it, so some evidence answers the question after the addressee contradicted the
-speaker exactly when the speaker believed `l.implicature • p`
-(`LF.felicitous_contradiction_iff`). An addressee who raised a question without answering it has
-`Must` of none of its answers, so some evidence answers a question over one of those answers
-exactly when it pronounces doubt (`LF.felicitous_suggestion_iff`).
+The pronounced cell fixes what the question asks of the addressee's evidence. A question pronouncing
+certainty asks whether the evidence contains the clause and not its negation, and a question
+pronouncing doubt asks whether it contains the negation. After the addressee has contradicted the
+speaker, some evidence answers the question exactly when the speaker believed the proposition that
+the question implicates. After the addressee has raised a question without answering it, some
+evidence answers a question over one of its answers exactly when the question pronounces doubt.
 
-A polarity item in the clause under VERUM is one that requires a positive clause, as *too* and
-*already* do, or a negative clause, as *either* and *yet* do. VERUM stands between the item and
-whatever is over it, so the item is acceptable when the clause under VERUM has the polarity it
-requires.
+A polarity item in the clause under VERUM requires a positive clause, as *too* and *already* do, or
+a negative clause, as *either* and *yet* do. VERUM stands between the item and whatever is over it,
+so the item is acceptable if the clause under VERUM has the polarity it requires.
+
+## Main results
+
+* `RomeroHan2004.LF.denotation_eq`: the denotation does not depend on the outer polarity.
+* `RomeroHan2004.LF.pronounced_ni_subset_pronounced_pi`: certainty of the negation lies inside doubt
+  of the proposition.
+* `RomeroHan2004.LF.felicitous_contradiction_iff`: which questions are felicitous after a
+  contradiction.
+* `RomeroHan2004.LF.felicitous_suggestion_iff`: which questions are felicitous after a suggestion.
 
 ## Implementation notes
 
@@ -52,26 +53,26 @@ and conjunction where the paper speaks of a set of propositions. VERUM is not a 
 its own: other analyses built on it, Repp's FALSUM among them, are necessities along the same
 relation of the common ground's acceptance of a proposition or its failure to.
 
-The paper grades belief by the amount of evidence for and against a proposition. Only two grades
-are formalized, having evidence for a proposition and having evidence for it and none against it,
-and evidence against a proposition is evidence for its complement. Conclusive evidence, knowing
-an answer and the belief the Maxim of Quality requires of an assertion are all the second grade.
+The paper grades belief by the amount of evidence for and against a proposition. Only two grades are
+formalized, having evidence for a proposition and having evidence for it and none against it, and
+evidence against a proposition is evidence for its complement. Conclusive evidence, knowing an
+answer and the belief the Maxim of Quality requires of an assertion are all the second grade.
 
 A question with focused *NOT* has the logical form of the negative reading of preposed negation,
 `LF.ni`.
 
 The logical forms of an example are read from its surface: where its negation sits, and whether it
 has *really* or focal stress on *NOT*. A question with preposed negation has both readings, and the
-reading the paper assigns to an example is not recorded; an example is predicted acceptable when
-one of its logical forms admits its polarity items and is felicitous in its context.
+reading the paper assigns to an example is not recorded; an example is predicted acceptable when one
+of its logical forms admits its polarity items and is felicitous in its context.
 
 ## TODO
 
 * The Principle of Economy, by which a question over VERUM is used only to resolve an epistemic
   conflict or to ensure Quality, is stated in the paper in prose and is not formalized. A question
-  without VERUM, among them the questions with non-preposed negation and neutral intonation, has
-  no logical form here, and the rows that record no implicature for such a question are paired
-  with no prediction.
+  without VERUM, among them the questions with non-preposed negation and neutral intonation, has no
+  logical form here, and the rows that record no implicature for such a question are paired with no
+  prediction.
 * The polarity of the implicature in suggestion contexts is not formalized.
 
 ## References
@@ -160,14 +161,14 @@ inductive Scenario where
   /-- The speaker believed the proposition of the given polarity and the addressee asserted or
   implied the opposite one. -/
   | contradiction (speaker : Polarity)
-  /-- The addressee raised a question he cannot answer, to which the proposition of the given
-  polarity is a possible answer. -/
+  /-- The addressee raised a question that the addressee cannot answer, to which the proposition of
+  the given polarity is a possible answer. -/
   | suggestion (answer : Polarity)
   deriving DecidableEq
 
 /-- What a scenario tells the speaker about the addressee's evidence: by the Maxim of Quality the
-addressee has `Must` of what he asserted, and by the Maxim of Quantity he has `Must` of no answer
-to a question he left open. -/
+addressee has `Must` of what was asserted, and by the Maxim of Quantity has `Must` of no answer to a
+question left open. -/
 def Scenario.Premise (ev : Set (Set W)) : Scenario → Prop
   | .contradiction s => Must ev ((.negative * s) • p)
   | .suggestion a => ¬Must ev (a • p)

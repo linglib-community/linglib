@@ -6,34 +6,28 @@ public import Linglib.Pragmatics.OptimalAssertion.Interpretation
 /-!
 # Benz and van Rooij (2007): Optimal Assertions, and What They Implicate
 
-[benz-vanrooij-2007] embed a dialogue in the decision problem of an inquirer and take the expert
-who answers her to choose, among the answers he is certain of, one of greatest expected utility
-given how she will act on it. This file states two of the paper's cases on
-`SupportProblem`.
+Benz and van Rooij embed a dialogue in the decision problem of an inquirer. The expert who answers
+chooses, among the answers the expert is certain of, one of greatest expected utility given how the
+inquirer will act on it.
 
-Asked where Italian wine can be bought, the expert may answer that it can be bought at the
-station, at the Bijenkorf, or at both, and the inquirer goes to one of the two places and
-succeeds if it sells the wine. Each of the three answers resolves her decision problem, so
-whichever of them the expert is certain of is optimal: the mention-some answers are as good as
-the exhaustive one. When the expert's prior is the inquirer's conditioned on what he has learned,
-his optimal answers and her response are a perfect Bayesian equilibrium of the signaling game
-whose states are what he may have learned.
+Asked where Italian wine can be bought, the expert may answer that it can be bought at the station,
+at the Bijenkorf, or at both, and the inquirer goes to one of the two places and succeeds if it
+sells the wine. Each of the three answers resolves the decision problem, so whichever of them the
+expert is certain of is optimal. The mention-some answers are as good as the exhaustive one. When
+the expert's prior is the inquirer's conditioned on what the expert has learned, the optimal answers
+and the inquirer's response are a perfect Bayesian equilibrium of a signaling game, whose states are
+what the expert may have learned.
 
 For the numerals, the worlds are the numbers of children who came, the answer `n` means that at
 least `n` came, and the worth of an answer at a world is the probability the inquirer gives the
-world after it. From the answer `n` the inquirer infers that exactly `n` came, under any prior
-that gives every world positive probability, such as the uniform one of the paper's table.
-
-With two kinds of world, a costless plain form true in both and a costly form specific to each,
-the inquirer guesses the usual world after the plain form. The plain form is then read as the
-usual world and the costly form for the unusual world as that world, and the costly form for the
-usual world is optimal nowhere.
+world after it. From the answer `n` the inquirer infers that exactly `n` came, under any prior that
+gives every world positive probability, such as the uniform one of the paper's table.
 
 ## Implementation notes
 
-The worlds of the wine example are left abstract, with the propositions that each place sells
-the wine as parameters. For the numerals, the action an answer induces is taken to be its
-meaning, as the paper assumes.
+The worlds of the wine example are left abstract, with the propositions that each place sells the
+wine as parameters. For the numerals, the action an answer induces is taken to be its meaning, as
+the paper assumes.
 
 ## TODO
 
@@ -104,8 +98,8 @@ theorem isOptimal_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure p
     (wine sells pE pI).IsOptimal r f :=
   isOptimal_of_isResolved (S := wine sells pE pI) hac hr hf (isResolved_wine f) fun _ _ ↦ le_rfl
 
-/-- Whatever the expert may have learned, a strategy that gives an optimal answer at each of his
-information states is, with the inquirer's response, a perfect Bayesian equilibrium of the
+/-- Whatever the expert may have learned, a strategy that gives an optimal answer at each of the
+expert's information states is, with the inquirer's response, a perfect Bayesian equilibrium of the
 signaling game. -/
 theorem isPerfectBayesian_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure pI]
     {T : Type*} [MeasurableSpace T] [Finite T] [DiscreteMeasurableSpace T] {info : T → Set W}

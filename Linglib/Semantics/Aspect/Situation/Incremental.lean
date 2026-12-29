@@ -6,23 +6,22 @@ public import Linglib.Semantics.Mereology.Relation
 /-!
 # Incremental relations
 
-Telicity originates in the thematic relation. A relation is strictly incremental when the parts of
-the object and of the event correspond one to one, as for the object of *eat*, and incremental when
-it is the closure of such a relation under sums, which admits the backups of *read the article*; a
-strictly incremental relation that is summative relates each object to one event. The reference
-properties of the object carry over to the verb phrase: cumulativity along a summative relation,
-quantization along a relation with unique participants that maps to subobjects, and divisiveness
-along exactly the relations that map to objects. For a relation with unique participants that maps
-to objects the first two conditions are exact as well: it is summative iff cumulativity carries
-over from every object predicate, and it maps to subobjects iff quantization does. A summative
-relation carries quantization over from every object predicate exactly when the participants of a
-proper part of an event are proper parts of its participants, whether or not an event has one
-participant, and any relation carries cumulativity over exactly when the sum of two events has one
-of their participants, or the sum of the two, as a participant.
+Telicity originates in the thematic relation of the object. A relation is *strictly incremental* if
+the parts of the object and of the event correspond one to one, as for the object of *eat*. It is
+*incremental* if it is the closure of such a relation under sums, which admits the backups of *read
+the article*.
 
-Along a thematic function the verb phrase is the preimage of the object predicate. A function that
-preserves sums makes *drink milk* cumulative, and an injective one makes *drink two liters of milk*
-quantized.
+The reference properties of the object carry over to the verb phrase. Cumulativity does along a
+summative relation, so *drink milk* is cumulative. Quantization does along a relation with unique
+participants that maps to subobjects, so *drink two liters of milk* is quantized. Divisiveness does
+along exactly the relations that map to objects. Along a *thematic function*, which gives each event
+one participant, the verb phrase is the preimage of the object predicate.
+
+## Main definitions
+
+* `Aspect.SINC`: strictly incremental relations.
+* `Aspect.INC`: incremental relations.
+* `Aspect.VP`: the predicate of events of a verb phrase.
 
 ## References
 

@@ -10,40 +10,41 @@ public import Linglib.Morphology.Realization.Basic
 /-!
 # Maps of realizations
 
-This file carries a realization along maps. The transpose exchanges indices and contexts. The
-image `S.map g` applies a map `g` of forms, as a transcription does, and forms that `g` identifies
-pool their cells. The composite `S.comp T` realizes an index through the intermediate forms of
-`S`, each realized in the same context by `T`. The pullback `T.comap i k` realizes each index in
-each context as `T` realizes their images under maps `i` of indices and `k` of contexts. A
-realization that equals a pullback of `T` has the forms of `T`, and one that is below a pullback
-has some of them, as a lexeme has some of the forms of its root; suppletion, overabundance and
-syncretism pass from a pullback to `T`. The reduction of a realization merges the indices that
-have the same forms in every context, and every realization is the pullback of its reduction.
+A *realization* gives the forms of an index in a context. Its *transpose* exchanges indices and
+contexts. The *image* `S.map g` applies a map `g` of forms, as a transcription does, and forms that
+`g` identifies pool their cells. The *composite* `S.comp T` realizes an index through the
+intermediate forms of `S`, each realized in the same context by `T`. The *pullback* `T.comap i k`
+realizes each index in each context as `T` realizes their images under maps `i` of indices and `k`
+of contexts. A realization that equals a pullback of `T` has the forms of `T`, and one that is below
+a pullback has some of them, as a lexeme has some of the forms of its root. Suppletion,
+overabundance and syncretism pass from a pullback to `T`. The *reduction* of a realization merges
+the indices that have the same forms in every context, and every realization is the pullback of its
+reduction.
 
 ## Main definitions
 
-* `Realization.transpose`: the realization of contexts at indices.
-* `Realization.map`: the image under a map of forms.
-* `Realization.comp`: the composite through intermediate forms.
-* `Realization.comap`: the pullback along maps of indices and contexts.
-* `Realization.reduce`: the quotient that merges indices with the same forms.
+* `Morphology.Realization.transpose`: the realization of contexts at indices.
+* `Morphology.Realization.map`: the image under a map of forms.
+* `Morphology.Realization.comp`: the composite through intermediate forms.
+* `Morphology.Realization.comap`: the pullback along maps of indices and contexts.
+* `Morphology.Realization.reduce`: the quotient that merges indices with the same forms.
 
 ## Main results
 
-* `Realization.mem_cells_map`: a form of the image fills the cells its preimages fill.
-* `Realization.IsSyncretic.map`, `Realization.IsSuppletive.of_map`: syncretism passes to the
-  image, and suppletion back from it.
-* `Realization.IsSuppletive.of_comap`, `Realization.IsOverabundant.of_comap`,
-  `Realization.IsSyncretic.of_comap`: suppletion, overabundance and syncretism pass from a
-  pullback.
-* `Realization.ker_le_ker_comap_realize`: a pullback gives indices with the same image the same
-  forms.
-* `Realization.comap_reduce`: every realization is the pullback of its reduction.
+* `Morphology.Realization.mem_cells_map`: a form of the image fills the cells its preimages fill.
+* `Morphology.Realization.IsSyncretic.map`, `Morphology.Realization.IsSuppletive.of_map`: syncretism
+  passes to the image, and suppletion back from it.
+* `Morphology.Realization.IsSuppletive.of_comap`, `Morphology.Realization.IsOverabundant.of_comap`,
+  `Morphology.Realization.IsSyncretic.of_comap`: suppletion, overabundance and syncretism pass from
+  a pullback.
+* `Morphology.Realization.ker_le_ker_comap_realize`: a pullback gives indices with the same image
+  the same forms.
+* `Morphology.Realization.comap_reduce`: every realization is the pullback of its reduction.
 
 ## Implementation notes
 
-* A pullback translates contexts without consulting the index, so categorial information has to
-  sit in the context.
+* A pullback translates contexts without consulting the index, so categorial information has to sit
+  in the context.
 
 ## References
 

@@ -5,18 +5,18 @@ public import Studies.Haspelmath1997
 /-!
 # Regier, Khetarpal & Majid (2013): Inferring semantic maps
 
-A semantic map is a graph on grammatical functions in which the functions of each form of each
+A *semantic map* is a graph on grammatical functions in which the functions of each form of each
 language are connected. The semantic map inference problem takes the sets of functions as given and
 asks for a map with as few lines as possible, that is, for a support of the family of sets whose
 number of edges is least.
 
-We solve the problem for the combinations of indefinite functions that [haspelmath-1997] finds in
-his sample of forty languages. His map has ten lines, and on the combinations alone one of them can
-be dropped, as [croft-poole-2008] observe. We show that eight of the ten lines cannot be dropped and
-that the other two, from irrealis non-specific to question and to conditional, can each be dropped
-but not both. The two maps this leaves are exactly the smallest maps there are. The combinations do
-not choose between them, since each that has irrealis non-specific has either both question and
-conditional or neither, and no map is contained in every other.
+For the combinations of indefinite functions in Haspelmath's sample of forty languages, Haspelmath's
+own map has ten lines, and on the combinations alone one of them can be dropped, as Croft and Poole
+observe. Eight of the ten lines cannot be dropped, and the other two, from irrealis non-specific to
+question and to conditional, can each be dropped but not both. The two maps this leaves are exactly
+the smallest maps there are. The combinations do not choose between them, since each that has
+irrealis non-specific has either both question and conditional or neither, and no map is contained
+in every other.
 
 ## Implementation notes
 
@@ -140,9 +140,9 @@ theorem ncard_edgeSet_deleteEdges {e : Sym2 HaspelmathFunction} (he : e ∈ mapE
   rw [this, Set.ncard_coe_finset, Finset.card_erase_of_mem he]
   rfl
 
-/-- The smallest maps on which every attested combination is connected are [haspelmath-1997]'s
-without the line from irrealis non-specific to question and his without the line from irrealis
-non-specific to conditional. -/
+/-- The smallest maps on which every attested combination is connected are the map of
+[haspelmath-1997] without the line from irrealis non-specific to question and the same map without
+the line from irrealis non-specific to conditional. -/
 theorem minimalFor_isSupport_iff :
     MinimalFor (·.IsSupport attestedRegions) (·.edgeSet.ncard) G ↔
       G = implicationalMap.deleteEdges {s(irrealis, question)} ∨

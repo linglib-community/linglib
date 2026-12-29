@@ -6,32 +6,21 @@ public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
 /-!
 # Root categorization
 
-A Root is categorized by a functional head, and the configurations proposed for it differ in how
-the Root and its internal argument are merged. The Root may be the complement of the categorizer
-and take the argument as its own complement, or it may be merged with the categorizer as a
-modifier, with the argument as the complement of the categorizer. Head movement brings the Root
-into the complex head of the categorizer in the first configuration, and Direct Merge puts it
-there in the second configuration.
+A Root is categorized by a functional head, such as the n of *destruction* and the v of *destroy*.
+Proposals differ in how the Root and its internal argument are merged. The Root may be the
+*complement* of the categorizer and take the argument as its own complement, or it may be merged
+with the categorizer as a *modifier*, with the argument as the complement of the categorizer.
 
-Under either attachment the lowest phrase that contains the Root is the phrase of the
-categorizer, so every node of that phrase may condition the Root. If the argument is instead the
-specifier of the categorizer, then the lowest phrase that contains the Root is the intermediate
-projection of the categorizer, which excludes the argument, whether the Root is the complement of
-the categorizer or its modifier. The nodes that may condition the Root therefore depend on where
-the argument is merged and not on how the Root is merged.
-
-Pronominalization reads whether a phrase lies between the Root and another node: a proform of
-some category strands a node from the Root iff the node may not condition the Root. Under either
-attachment no proform strands a node of the configuration from the Root, and in every context a
-proform strands a node from the Root under one attachment iff it does under the other attachment.
-Selection distinguishes the attachments if a selection restriction relates an argument to the
-head it is merged with: in every context the argument is merged with the Root under the
-complement attachment and with the categorizer under the modifier attachment.
+The nodes that may condition the Root are those of the lowest phrase that contains it. They depend
+on where the argument is merged and not on how the Root is merged. *Pronominalization* does not
+distinguish the two attachments either, where a proform *strands* a node from the Root if and only
+if the node may not condition the Root. *Selection* does distinguish them, if it relates an argument
+to the head it is merged with.
 
 ## Main definitions
 
-* `DistributedMorphology.RootCategorization.Configuration`: a phrase with the positions of its
-  Root and argument, and `Configuration.plug`, the configuration within a context.
+* `DistributedMorphology.RootCategorization.Configuration`: a phrase with the positions of its Root
+  and argument, and `Configuration.plug`, the configuration within a context.
 * `DistributedMorphology.RootCategorization.Attachment`: the Root merged as a complement or as a
   modifier.
 * `DistributedMorphology.RootCategorization.selector`: the category of the head a node is merged
@@ -39,32 +28,35 @@ complement attachment and with the categorizer under the modifier attachment.
 
 ## Main results
 
-* `mayCondition'_root`: under either attachment every node may condition the Root.
-* `mayCondition'_specifier_iff`, `mayCondition'_modifierSpecifier_iff`: with the argument in the
-  specifier, the nodes that may condition the Root are those of the categorizer's intermediate
-  projection, under either attachment.
-* `not_strands_embed`, `strands_plug_complement_iff_modifier`: in every context no proform
-  strands a node of the configuration from the Root, and a proform strands a node from the Root
-  under one attachment iff it does under the other.
-* `selector_plug_arg_eq_root_iff`: in every context the argument is merged with the Root exactly
-  under the complement attachment.
+* `DistributedMorphology.RootCategorization.mayCondition'_root`: under either attachment every node
+  may condition the Root.
+* `DistributedMorphology.RootCategorization.mayCondition'_specifier_iff`,
+  `DistributedMorphology.RootCategorization.mayCondition'_modifierSpecifier_iff`: with the argument
+  in the specifier, the nodes that may condition the Root are those of the categorizer's
+  intermediate projection, under either attachment.
+* `DistributedMorphology.RootCategorization.not_strands_embed`,
+  `DistributedMorphology.RootCategorization.strands_plug_complement_iff_modifier`: in every context
+  no proform strands a node of the configuration from the Root, and a proform strands a node from
+  the Root under one attachment iff it does under the other.
+* `DistributedMorphology.RootCategorization.selector_plug_arg_eq_root_iff`: in every context the
+  argument is merged with the Root exactly under the complement attachment.
 
 ## Implementation notes
 
-* The configurations are taken after head movement, as morphology receives them, with a trace
-  in the base position of the Root. The argument is a terminal of category D, the label of a DP
-  carrying the features that condition the Root.
+* The configurations are taken after head movement, as morphology receives them, with a trace in the
+  base position of the Root. The argument is a terminal of category D, the label of a DP carrying
+  the features that condition the Root.
 * The complex head is formed by raising the Root to the categorizer, so the lowest phrase that
-  contains the Root is a projection of the categorizer. If the categorizer instead lowers onto
-  the Root, that phrase is a projection of the Root, and the nodes that may condition the Root
-  are fewer.
+  contains the Root is a projection of the categorizer. If the categorizer instead lowers onto the
+  Root, that phrase is a projection of the Root, and the nodes that may condition the Root are
+  fewer.
 * The structures that Alexiadou and Lohndal give for the two attachments contain no internal
-  argument. Here the argument is the complement of the Root under the complement attachment and
-  the complement of the categorizer under the modifier attachment.
-* The specifier configuration puts the Root in the categorizer's complement and the argument in
-  its specifier, as Embick's resultative participles do. With the Root a modifier and the
-  argument in the specifier, the complement of the categorizer is a secondary predicate, as in
-  Alexiadou and Lohndal's structure for *hammer flat*; it is a terminal of category a.
+  argument. Here the argument is the complement of the Root under the complement attachment and the
+  complement of the categorizer under the modifier attachment.
+* The specifier configuration puts the Root in the categorizer's complement and the argument in its
+  specifier, as Embick's resultative participles do. With the Root a modifier and the argument in
+  the specifier, the complement of the categorizer is a secondary predicate, as in Alexiadou and
+  Lohndal's structure for *hammer flat*; it is a terminal of category a.
 * The linking hypotheses are that a proform stands for a phrase of its category
   (`DistributedMorphology.Replaceable`) and that a selection restriction relates a node to the head
   it is merged with (`selector`).

@@ -20,11 +20,11 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Lassiter (2015): Epistemic comparison, models of uncertainty, and the disjunction puzzle
 
-This file formalizes a fair lottery in which Sam holds as many tickets as anyone else, the
-likelihood orders that compare its outcomes, and the semantics for the epistemic auxiliaries that
-go with them. Every order that validates the modified disjunction puzzle, as Lewis's and Kratzer's
-lifts of a world order do, infers from *Sam is as likely to win as anyone else* that Sam is as
-likely to win as not; the lottery's probability measure makes the first true and the second false.
+In a fair lottery Sam holds as many tickets as anyone else. The *disjunction puzzle* is which orders
+of likelihood on its outcomes make Sam as likely to win as not. Every order that validates the
+modified disjunction puzzle, as Lewis's and Kratzer's lifts of a world order do, infers from *Sam is
+as likely to win as anyone else* that Sam is as likely to win as not. The lottery's probability
+measure makes the first true and the second false.
 
 ## Implementation notes
 
@@ -32,8 +32,7 @@ likely to win as not; the lottery's probability measure makes the first true and
 * The lottery has a million tickets, the holder `n` holding tickets `2n` and `2n + 1`: Sam is `0`,
   Mary `1`, Sue `2`, and Tom, Alice, Bob, Hank and Murray `3` to `7`.
 * The injection of the m-lifting, (34) and (60), has `φ ∩ ⋂f(w)` as codomain, not as image.
-* Probabilities are mathlib probability measures on a discrete space, compared on their real
-  values.
+* Probabilities are mathlib probability measures on a discrete space, compared on their real values.
 * In §4 the measure lives on the epistemic space: almost every world is accessible.
 
 ## References

@@ -8,36 +8,36 @@ public import Mathlib.Order.Hom.Lattice
 /-!
 # Temporal precedence on a part structure of events
 
-This file defines temporal precedence on a part structure of events as an interval order in
-which a sum of events precedes an event exactly when both summands do, and follows one exactly
-when both do. Parts of an event that precedes another then precede it too, so no event precedes
-one it overlaps. Krifka derives these facts from the temporal trace of an event structure, a map
-from events to their run times that preserves sums.
+A *temporal precedence* on a part structure of events is an interval order in which a sum of events
+precedes an event if and only if both summands do, and follows one if and only if both do. Parts of
+an event that precedes another then precede it too, so no event precedes one it overlaps. Krifka
+derives these facts from the temporal trace of an event structure, a map from events to their run
+times that preserves sums.
 
 The temporal precedences are exactly the relations so derived: precedence by the run times of a
-trace that preserves sums is a temporal precedence, and every temporal precedence is precedence
-by the run times of such a trace into some line of time. The times of that line are the starts
-and ends of the events, ordered by which events precede and follow them.
+trace that preserves sums is a temporal precedence, and every temporal precedence is precedence by
+the run times of such a trace into some line of time. The times of that line are the starts and ends
+of the events, ordered by which events precede and follow them.
 
 ## Main definitions
 
 * `IsTemporalPrecedence`: an interval order on events in which a sum precedes or follows an event
   exactly when its summands do.
-* `IsTemporalPrecedence.trace`: the sum-preserving trace of a temporal precedence, from each
-  event to the interval between its start and its end.
+* `IsTemporalPrecedence.trace`: the sum-preserving trace of a temporal precedence, from each event
+  to the interval between its start and its end.
 
 ## Main statements
 
 * `IsTemporalPrecedence.not_of_overlap`: overlapping events do not precede each other.
-* `isTemporalPrecedence_iff_exists_supHom`: the temporal precedences are the precedences by
-  run times of the sum-preserving traces.
+* `isTemporalPrecedence_iff_exists_supHom`: the temporal precedences are the precedences by run
+  times of the sum-preserving traces.
 
 ## Implementation notes
 
 The relation is stated without run times, so it applies to event structures given by their
-precedence alone, as in the reconstructions of times from events. Krifka's precedence holds
-between temporally contiguous events only, and the precedence here holds of a sum of events
-whenever it holds of its summands, contiguous or not.
+precedence alone, as in the reconstructions of times from events. Krifka's precedence holds between
+temporally contiguous events only, and the precedence here holds of a sum of events whenever it
+holds of its summands, contiguous or not.
 
 ## References
 

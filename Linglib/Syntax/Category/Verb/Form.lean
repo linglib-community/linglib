@@ -11,13 +11,14 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Verb forms
 
-A verb form is finite, or one of the nonfinite forms: the infinitive, the participle, a verbal
-adjective, and the converb, a verbal adverb. Which forms carry tense differs between languages. Of
-the six forms of an English lexical verb, [huddleston-pullum-2002] class the preterite and the two
-present tense forms as primary and the plain form, the gerund-participle and the past participle as
-secondary. A Bulgarian verb form is specified for tense exactly when it is indicative or a
-participle [stump-2001]. A participle is present or past, as the names of the two English
-participles have it, and its kind is stated apart from its verb form.
+A verb form is *finite*, or one of the nonfinite forms, which are the *infinitive*, the
+*participle*, a verbal adjective, and the *converb*, a verbal adverb. A participle is *present*, as
+*writing*, or *past*, as *written*.
+
+Which forms carry tense differs between languages. Of the six forms of an English lexical verb, the
+preterite and the two present tense forms are primary, and the plain form, the gerund-participle and
+the past participle are secondary. A Bulgarian verb form is specified for tense if and only if it is
+indicative or a participle.
 
 ## Main definitions
 
@@ -26,10 +27,10 @@ participles have it, and its kind is stated apart from its verb form.
 
 ## Implementation notes
 
-The kind of a participle is a value of its own rather than a refinement of the verb form, so that
-a gloss marking a participle without its kind, as the Leipzig label `PTCP` does, states the verb
-form and nothing more. The participle in *-ing* is the present participle of the traditional
-grammars and the gerund-participle of [huddleston-pullum-2002], who merge it with the gerund.
+The kind of a participle is a value of its own rather than a refinement of the verb form, so that a
+gloss marking a participle without its kind, as the Leipzig label `PTCP` does, states the verb form
+and nothing more. The participle in *-ing* is the present participle of the traditional grammars and
+the gerund-participle of [huddleston-pullum-2002], who merge it with the gerund.
 
 ## References
 

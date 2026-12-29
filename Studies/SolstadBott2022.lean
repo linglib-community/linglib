@@ -10,47 +10,44 @@ public import Mathlib.Logic.Equiv.Defs
 /-!
 # Solstad & Bott (2022): On the Nature of Implicit Causality and Consequentiality
 
-A continuation of *Name₁ verb-ed Name₂ because …* tends to be about one argument of the verb,
-its implicit causality (I-Caus) bias, and a continuation of *… and so …* about one argument, its
-implicit consequentiality (I-Cons) bias. This file states two accounts of the biases, each in
-its own terms, and tests them on the paper's four continuation experiments.
+A continuation of *Name₁ verb-ed Name₂ because …* tends to be about one argument of the verb, its
+*implicit causality* (I-Caus) bias, and a continuation of *… and so …* about one argument, its
+*implicit consequentiality* (I-Cons) bias. Solstad and Bott compare two accounts of the biases on
+four continuation experiments.
 
-On the One-Mechanism Account both biases are read off thematic roles. For a role list `r` and
-an argument position `a`, `RoleCause r a` holds when the verb entails that the argument causes,
-`RoleEffect r a` when it is an experiencer or is causally affected, and `roleBias r` assigns the
-first to Explanation and the second to Result.
+On the *One-Mechanism Account* both biases are read off thematic roles. The argument that the verb
+entails to cause is assigned to Explanation, and the one that is an experiencer or is causally
+affected to Result.
 
-On the Two-Mechanism Account the biases are read off the event structure of the verb. A template
-has a slot, `HasSlot`, when one of its positions is the event of an individual causer, which has
-no content for an explanation to repeat. `VerbClass.Bias` assigns Explanation to the actor of a
-template with a slot and Result to the undergoer, the holder of the state the eventuality ends
-in.
+On the *Two-Mechanism Account* the biases are read off the event structure of the verb. A template
+has a *slot* if one of its positions is the event of an individual causer, which has no content for
+an explanation to repeat. Explanation is assigned to the actor of a template with a slot and Result
+to the undergoer, the holder of the state the eventuality ends in.
 
 The two accounts give the psych verbs the same biases, mirror images of each other in the two
-classes. They part on agent-patient verbs, whose agent causes and has no slot, and on which
-relation a continuation stands in: we prove that under forced reference explanations about the
-end-state argument outnumber consequences about the slot argument, that most explanations give
-the cause of the psychological state exactly when they are about the slot argument, and that
-consequences are more frequent after the class whose template has a change.
+classes. They part on agent-patient verbs, whose agent causes and has no slot, and on which relation
+a continuation stands in. Under forced reference explanations about the end-state argument outnumber
+consequences about the slot argument. Most explanations give the cause of the psychological state
+exactly when they are about the slot argument, and consequences are more frequent after the class
+whose template has a change.
 
 ## Implementation notes
 
 * A stimulus-experiencer verb is given the template `[x CAUSE [BECOME [y ⟨STATE⟩]]]` and an
   experiencer-stimulus verb `[x CAUSE [y ⟨STATE⟩]]`, a caused state with no change, after the
   paper's remark that only the former have an end point.
-* The grid `judgment` of agent-evocator verbs follows the paper's report of
-  [crinean-garnham-2006]: the evocator is causally affected and is the non-agentive cause of the
-  agent's intention.
+* The grid `judgment` of agent-evocator verbs follows the paper's report of [crinean-garnham-2006]:
+  the evocator is causally affected and is the non-agentive cause of the agent's intention.
 * Under forced reference to the object of a stimulus-experiencer verb the printed consequences
-  (44.2%) exceed the explanations (42.9%), so the precedence of slot filling is stated of the
-  two arguments together.
+  (44.2%) exceed the explanations (42.9%), so the precedence of slot filling is stated of the two
+  arguments together.
 
 ## TODO
 
 * The slot of an agent-evocator verb, which the paper derives from a presupposition, has no
   template.
-* The role lists of the two classes are stated beside their templates. No map from a template to
-  the profiles of its participants derives one from the other.
+* The role lists of the two classes are stated beside their templates. No map from a template to the
+  profiles of its participants derives one from the other.
 
 ## References
 
@@ -147,7 +144,7 @@ def VerbClass.roles : VerbClass → RoleList
 
 /-! ### The Two-Mechanism Account: event structure -/
 
-/-- The event structure of a class of psych verbs: a caused change of state with an individual
+/-- The event structure of a class of psych verbs is a caused change of state with an individual
 causer, `[x CAUSE [BECOME [y ⟨STATE⟩]]]`, or a caused state with no change,
 `[x CAUSE [y ⟨STATE⟩]]`. -/
 def VerbClass.template : VerbClass → Template .event

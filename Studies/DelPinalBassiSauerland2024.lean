@@ -457,14 +457,14 @@ theorem no_negative_filtering_with_exh (h : (R.core (A ∩ B)).Nonempty)
 
 -- (59c)
 theorem double_prohibition_accommodated {w : W} :
-    Trivalent.ofProp ((pexPossOr R a b w)ᶜ = .true) = .true ↔
+    (pexPossOr R a b w)ᶜ.assert = .true ↔
       w ∉ R.preimage a ∧ w ∉ R.preimage b := by
-  rw [Trivalent.ofProp_eq_true_iff, Trivalent.compl_eq_true_iff, double_prohibition]
+  rw [Trivalent.assert_eq_true_iff, Trivalent.compl_eq_true_iff, double_prohibition]
 
 -- (59b)
 theorem no_filtering_with_accommodation (hC : Trivalent.dom C = R.preimage A ∩ R.preimage B)
     (hw : ∃ w ∈ R.preimage a, w ∉ R.preimage B) :
-    ∃ w, (Trivalent.ofProp ((pexPossOr R a b w)ᶜ = .true)).joinMiddle (C w) = .undefined := by
+    ∃ w, (pexPossOr R a b w)ᶜ.assert.joinMiddle (C w) = .undefined := by
   obtain ⟨w, hwa, hwB⟩ := hw
   have : C w = .undefined := not_not.1 fun h ↦ hwB (hC ▸ Trivalent.mem_dom.2 h).2
   have hne : pexPossOr R a b w ≠ .false := fun h ↦

@@ -12,11 +12,11 @@ public import Linglib.Data.UD.UPOS
 /-!
 # Word forms
 
-This file defines the rows of a paper's word-level data: the lexemes, the form of a lexeme in a
-cell, the relations, paradigms and root classes a source asserts over forms. The rows follow the
-Wordlist module of the Cross-Linguistic Data Formats and the Paralex standard for lexicons of
-inflected forms, which shares its column names. It is the morphological counterpart of
-`Data/Examples/`: the datum is a word and its parts rather than an utterance and its gloss.
+The word-level data of a paper are its lexemes, the form of a lexeme in a cell of its paradigm, and
+the relations, paradigms and root classes a source asserts over forms. The rows follow the Wordlist
+module of the Cross-Linguistic Data Formats and the Paralex standard for lexicons of inflected
+forms, which shares its column names. The datum is a word and its parts, not an utterance and its
+gloss.
 
 ## Main definitions
 
@@ -36,24 +36,24 @@ inflected forms, which shares its column names. It is the morphological counterp
 * Per-paper data lives in `Linglib/Data/Wordlist/{AuthorYear}.json` and is compiled by
   `scripts/gen_wordlist.py` into `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Wordlist`:
   the finite types `Cell` and `Lexeme` of the rows of the cell and lexeme tables, the forms, the
-  table as a function `Lexeme.forms` from a lexeme and a cell to its forms, relations, paradigms
-  and root classes, the lists `all` of the forms the sources accept and `marked` of the others,
-  and an `Analysis` table.
-* A cell has a bundle of features. Universal Dependencies features are typed by
-  `UD.MorphFeatures`; a dataset whose cells need features UD lacks extends it with generated
-  enumerations. A source with no table of cells has the one-element cell type, so `Form` is
-  parametric in its cell type and `Form.map` changes it.
-* A form carries the source's judgment of it in its cell, CLDF's `grammaticalityJudgement`: a
-  form a source rejects is a row of its own, so disagreeing sources sit side by side.
+  table as a function `Lexeme.forms` from a lexeme and a cell to its forms, relations, paradigms and
+  root classes, the lists `all` of the forms the sources accept and `marked` of the others, and an
+  `Analysis` table.
+* A cell has a bundle of features. Universal Dependencies features are typed by `UD.MorphFeatures`;
+  a dataset whose cells need features UD lacks extends it with generated enumerations. A source with
+  no table of cells has the one-element cell type, so `Form` is parametric in its cell type and
+  `Form.map` changes it.
+* A form carries the source's judgment of it in its cell, CLDF's `grammaticalityJudgement`: a form a
+  source rejects is a row of its own, so disagreeing sources sit side by side.
 * `segments` is the source's tokenization of the form into sound segments, at the source's
   granularity; `morphs` is the morph segmentation the source prints, `ø` marking a null exponent.
-* Root identity is a judgment rather than a function of the forms: *better* and *best* share a
-  root that no identity of strings shows, so a source's classes are rows of their own.
-* What a paper's theory assigns to a form, such as an underlying representation, a root or a
-  class, is that paper's parse and goes to the generated `Analysis` table, never to the form.
-  The generator resolves every reference to an analysis, as it resolves every reference to a
-  form: each form `x` has its analysis `x.analysis`, and a dataset with relations and analyses
-  has its relations over the analyses too, so no study joins rows by identifier.
+* Root identity is a judgment rather than a function of the forms: *better* and *best* share a root
+  that no identity of strings shows, so a source's classes are rows of their own.
+* What a paper's theory assigns to a form, such as an underlying representation, a root or a class,
+  is that paper's parse and goes to the generated `Analysis` table, never to the form. The generator
+  resolves every reference to an analysis, as it resolves every reference to a form: each form `x`
+  has its analysis `x.analysis`, and a dataset with relations and analyses has its relations over
+  the analyses too, so no study joins rows by identifier.
 * The relations a source names are a finite type `Relation` of the generated module, with the
   source's name as `Relation.label` and the rows of each relation as `Relation.rows`.
 * Comments, the `ParameterTable` and the cognates a source lists are its record: the generator

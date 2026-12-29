@@ -6,12 +6,11 @@ public import Linglib.Syntax.Category.Verb.Deranking
 /-!
 # English attitude verbs
 
-This file defines the English clause-embedding verbs of attitude: the factives *know*, *regret*,
-*resent*, *realize*, *discover* and *notice*, the doxastics *believe*, *think* and *doubt*, the
-preferentials *want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread* and
-*worry*, the clause-embedding predicates of Degen and Tonhauser's experiments, and the
-question-embedding *wonder*, *ask*, *investigate* and *depend on* with the rogative senses of
-*remember* and *forget*.
+The English clause-embedding verbs of attitude comprise the factives *know*, *regret*, *resent*,
+*realize*, *discover* and *notice*, the doxastics *believe*, *think* and *doubt*, the preferentials
+*want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread* and *worry*, the
+clause-embedding predicates of Degen and Tonhauser's experiments, and the question-embedding
+*wonder*, *ask*, *investigate* and *depend on* with the rogative senses of *remember* and *forget*.
 
 ## References
 
@@ -34,7 +33,7 @@ open ArgumentStructure Aspect Data.VerbClasses
 
 /-! ### Factive / Semifactive -/
 
-/-- "know" — factive, presupposes complement is true -/
+/-- *know* is a factive verb, presupposing its complement. -/
 def know : Verb where
   morphs := [.root "know"]
   levin := some Levin1993.Index.know
@@ -44,7 +43,7 @@ def know : Verb where
   attitude := some (.doxastic .epistemic)
   factivity := some .semi
 
-/-- "regret" — emotive factive, presupposes complement is true -/
+/-- *regret* is an emotive factive verb, presupposing its complement. -/
 def regret : Verb where
   morphs := [.root "regret"]
   levin := some Levin1993.Index.regret
@@ -53,7 +52,7 @@ def regret : Verb where
   attitude := some (.preferential .negative)
   factivity := some .full
 
-/-- "resent" — emotive factive, presupposes complement is true ([kiparsky-kiparsky-1970]) -/
+/-- *resent* is an emotive factive verb, presupposing its complement ([kiparsky-kiparsky-1970]). -/
 def resent : Verb where
   morphs := [.root "resent"]
   levin := some Levin1993.Index.resent
@@ -61,7 +60,7 @@ def resent : Verb where
   attitude := some (.preferential .negative)
   factivity := some .full
 
-/-- "realize" — factive, presupposes complement is true -/
+/-- *realize* is a factive verb, presupposing its complement. -/
 def realize : Verb where
   morphs := [.root "realize"]
   levin := none
@@ -69,7 +68,7 @@ def realize : Verb where
   attitude := some (.doxastic .epistemic)
   factivity := some .semi
 
-/-- "discover" — semi-factive, weaker projection -/
+/-- *discover* is a semi-factive verb, with weaker projection than the factives. -/
 def discover : Verb where
   morphs := [.root "discover"]
   levin := some Levin1993.Index.discover
@@ -77,7 +76,7 @@ def discover : Verb where
   attitude := some (.doxastic .epistemic)
   factivity := some .semi
 
-/-- "notice" — semi-factive -/
+/-- *notice* is a semi-factive verb. -/
 def notice : Verb where
   morphs := [.root "notice"]
   levin := some Levin1993.Index.notice
@@ -87,13 +86,13 @@ def notice : Verb where
 
 /-! ### Doxastic Attitude -/
 
-/-- "believe" — doxastic attitude verb. It is gradable, measuring the
-holder's degree of certainty in the complement ([hawthorne-rothschild-spectre-2016];
-[koev-2026] (3), (7)–(10)), and takes the maximizers *fully*, *completely* and *entirely* ((12)).
-The language file enters it on the confidence scale of *certain*, *sure* and *confident*. Besides a
-finite clause it takes an infinitive whose subject it raises to its object, an object that is no
-participant of its own (*believe Julia to be a princess*; [noonan-2007] §2.2) and that is the
-subject of the passive (*Julia is believed to be a princess*). -/
+/-- *believe* is a doxastic attitude verb. It is gradable, measuring the holder's degree of
+certainty in the complement ([hawthorne-rothschild-spectre-2016]; [koev-2026] (3), (7)–(10)), on the
+confidence scale of *certain*, *sure* and *confident*, and takes the maximizers *fully*,
+*completely* and *entirely* ((12)). Besides a finite clause it takes an infinitive whose subject it
+raises to its object, an object that is no participant of its own (*believe Julia to be a princess*;
+[noonan-2007] §2.2) and that is the subject of the passive (*Julia is believed to be a
+princess*). -/
 def believe : Verb where
   morphs := [.root "believe"]
   levin := some Levin1993.Index.believe
@@ -103,7 +102,7 @@ def believe : Verb where
   gradability := some { dimension := .confidence }
   attitude := some (.doxastic .doxastic)
 
-/-- "think" — doxastic attitude verb -/
+/-- *think* is a doxastic attitude verb. -/
 def think : Verb where
   morphs := [.root "think"]
   levin := some Levin1993.Index.think
@@ -111,7 +110,7 @@ def think : Verb where
   valency := .ofFrame ArgumentFrame.finiteClause
   attitude := some (.doxastic .doxastic)
 
-/-- "doubt" — doxastic attitude verb, the apparent antonym of *believe*, measuring certainty
+/-- *doubt* is a doxastic attitude verb, the apparent antonym of *believe*, measuring certainty
 towards the negative pole ([koev-2026] (17), fn. 7). Its complement is downward entailing, as its
 licensing of negative polarity items shows. -/
 def doubt : Verb where
@@ -123,7 +122,7 @@ def doubt : Verb where
 
 /-! ### Preferential Attitude -/
 
-/-- "want" — preferential attitude verb with infinitival complement -/
+/-- *want* is a preferential attitude verb with an infinitival complement. -/
 def want : Verb where
   morphs := [.root "want"]
   levin := some Levin1993.Index.want
@@ -173,7 +172,7 @@ def pray : Verb where
     (controllers := [none, some 0])
   attitude := some (.preferential .positive)
 
-/-- "expect" — preferential attitude verb, taking a finite clause, an infinitive its subject
+/-- *expect* is a preferential attitude verb. It takes a finite clause, an infinitive its subject
 controls (*expect to win*), or one whose subject it raises to its object (*expect the bridge to
 collapse*), which is the subject of the passive (*the bridge is expected to collapse*). -/
 def expect : Verb where
@@ -185,28 +184,28 @@ def expect : Verb where
     (controls := [none, some .external, some (.complement 0)])
   attitude := some (.preferential .positive)
 
-/-- "wish" — preferential attitude verb -/
+/-- *wish* is a preferential attitude verb. -/
 def wish : Verb where
   morphs := [.root "wish"]
   levin := some Levin1993.Index.wish
   valency := .ofFrame ArgumentFrame.finiteClause
   attitude := some (.preferential .positive)
 
-/-- "fear" — a preferential attitude verb that takes questions. -/
+/-- *fear* is a preferential attitude verb that takes questions. -/
 def fear : Verb where
   morphs := [.root "fear"]
   levin := some Levin1993.Index.fear
   valency := .ofFrame ArgumentFrame.finiteClause
   attitude := some (.preferential .negative)
 
-/-- "dread" — a preferential attitude verb that takes questions. -/
+/-- *dread* is a preferential attitude verb that takes questions. -/
 def dread : Verb where
   morphs := [.root "dread"]
   levin := some Levin1993.Index.dread
   valency := .ofFrame ArgumentFrame.finiteClause
   attitude := some (.preferential .negative)
 
-/-- "worry" — preferential attitude verb, with no passive with a content clause, extraposed or
+/-- *worry* is a preferential attitude verb. It has no passive with a content clause, extraposed or
 not ([huddleston-pullum-2002] ch. 11 §4.2). -/
 def worry : Verb where
   morphs := [.root "worry"]
@@ -229,8 +228,8 @@ def reveal : Verb where
   attitude := some (.doxastic .doxastic)
   factivity := some .full
 
-/-- "acknowledge" — optionally factive communication verb
-    Levin lists *acknowledge* only among the appoint verbs (§29.1), a different frame. -/
+/-- *acknowledge* is an optionally factive communication verb. Levin lists it only among the appoint
+verbs (§29.1), a different frame. -/
 def acknowledge : Verb where
   morphs := [.root "acknowledge"]
   levin := some Levin1993.Index.acknowledge
@@ -238,8 +237,8 @@ def acknowledge : Verb where
   speechActVerb := true
 
 
-/-- "admit" — optionally factive communication verb
-    Levin lists *admit* among the conjecture verbs (§29.5). -/
+/-- *admit* is an optionally factive communication verb. Levin lists it among the conjecture verbs
+(§29.5). -/
 def admit : Verb where
   morphs := [.root "admit"]
   levin := some Levin1993.Index.admit
@@ -247,59 +246,59 @@ def admit : Verb where
   valency := .ofFrame ArgumentFrame.finiteClause
   speechActVerb := true
 
-/-- "announce" — communication verb -/
+/-- *announce* is a communication verb. -/
 def announce : Verb where
   morphs := [.root "announce"]
   levin := some Levin1993.Index.announce
   valency := .ofFrame ArgumentFrame.finiteClause
   speechActVerb := true
 
-/-- "confess" — optionally factive communication verb -/
+/-- *confess* is an optionally factive communication verb. -/
 def confess : Verb where
   morphs := [.root "confess"]
   levin := some Levin1993.Index.confess
   valency := .ofFrame ArgumentFrame.finiteClause
   speechActVerb := true
 
-/-- "inform" — optionally factive communication verb with recipient -/
+/-- *inform* is an optionally factive communication verb with a recipient. -/
 def inform : Verb where
   morphs := [.root "inform"]
   levin := none
   valency := .ofFrame ArgumentFrame.finiteClause
   speechActVerb := true
 
-/-- "suggest" — non-factive communication verb -/
+/-- *suggest* is a non-factive communication verb. -/
 def suggest : Verb where
   morphs := [.root "suggest"]
   levin := some Levin1993.Index.suggest
   valency := .ofFrame ArgumentFrame.finiteClause
   speechActVerb := true
 
-/-- "pretend" — anti-veridical attitude verb -/
+/-- *pretend* is an anti-veridical attitude verb. -/
 def pretend : Verb where
   morphs := [.root "pretend"]
   levin := none
   valency := .ofFrame ArgumentFrame.finiteClause
 
-/-- "confirm" — evidential verb -/
+/-- *confirm* is an evidential verb. -/
 def confirm : Verb where
   morphs := [.root "confirm"]
   levin := some Levin1993.Index.confirm
   valency := .ofFrame ArgumentFrame.finiteClause
 
-/-- "demonstrate" — evidential verb -/
+/-- *demonstrate* is an evidential verb. -/
 def demonstrate : Verb where
   morphs := [.root "demonstrate"]
   levin := some Levin1993.Index.demonstrate
   valency := .ofFrame ArgumentFrame.finiteClause
 
-/-- "establish" — evidential verb -/
+/-- *establish* is an evidential verb. -/
 def establish : Verb where
   morphs := [.root "establish"]
   levin := some Levin1993.Index.establish
   valency := .ofFrame ArgumentFrame.finiteClause
 
-/-- "prove" — evidential verb -/
+/-- *prove* is an evidential verb. -/
 def prove : Verb where
   morphs := [.root "prove"]
   levin := some Levin1993.Index.prove
@@ -307,20 +306,20 @@ def prove : Verb where
 
 /-! ### Question-Embedding -/
 
-/-- "wonder" — embeds questions only -/
+/-- *wonder* embeds only questions. -/
 def wonder : Verb where
   morphs := [.root "wonder"]
   levin := some Levin1993.Index.wonder
   valency := .ofFrame ArgumentFrame.question
 
-/-- "ask" — embeds questions -/
+/-- *ask* embeds questions. -/
 def ask : Verb where
   morphs := [.root "ask"]
   levin := some Levin1993.Index.ask
   speechActVerb := true
   valency := .ofFrame ArgumentFrame.question
 
-/-- "investigate" — rogative, embeds interrogatives only -/
+/-- *investigate* is a rogative verb, which embeds only interrogatives. -/
 def investigate : Verb where
   morphs := [.root "investigate"]
   levin := some Levin1993.Index.investigate

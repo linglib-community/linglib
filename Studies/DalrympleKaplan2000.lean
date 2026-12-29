@@ -54,8 +54,8 @@ section Coordination
 
 variable {ι : Type*}
 
-/-- The letters of the description of a coordinate phrase with conjuncts indexed by `ι`: the nodes
-of the phrase and of each conjunct, and the feature `PERSON`. -/
+/-- The letters of the description of a coordinate phrase with conjuncts indexed by `ι` are the
+nodes of the phrase and of each conjunct, and the feature `PERSON`. -/
 inductive Letter (ι : Type*) where
   | phrase
   | conjunct (i : ι)

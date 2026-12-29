@@ -7,14 +7,14 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Turkish object marking
 
-This file defines the differential marking of the Turkish direct object as Göksel and Kerslake
-describe it. The accusative suffix *-(y)I* is obligatory on a definite direct object and on a
-specific indefinite one, partitives and possessive-marked objects among them, and absent on a
-non-specific indefinite, which must then stand immediately before the verb; an indefinite object
-elsewhere in the clause takes the suffix. Which kind of specificity the suffix tracks is debated:
-Enç takes it to be partitivity, while von Heusinger, Kornfilt and Kizilkaya find the marking
-orthogonal to partitivity and tied to scopal specificity. The pattern is the continuum of
-definiteness cut at the specific indefinites, with no animacy dimension.
+Turkish marks its direct object differentially, as Göksel and Kerslake describe. The accusative
+suffix *-(y)I* is obligatory on a definite direct object and on a specific indefinite one,
+partitives and possessive-marked objects among them, and absent on a non-specific indefinite, which
+must then stand immediately before the verb. An indefinite object elsewhere in the clause takes the
+suffix. Which kind of specificity the suffix tracks is debated: Enç takes it to be partitivity,
+while von Heusinger, Kornfilt and Kizilkaya find the marking orthogonal to partitivity and tied to
+scopal specificity. The pattern is the continuum of definiteness cut at the specific indefinites,
+with no animacy dimension.
 
 ## Main definitions
 
@@ -26,8 +26,8 @@ definiteness cut at the specific indefinites, with no animacy dimension.
 
 ## Main results
 
-* `Turkish.ObjectMarking.mustBePreverbal_iff`: only a non-specific indefinite is confined to
-  the preverbal position
+* `Turkish.ObjectMarking.mustBePreverbal_iff`: only a non-specific indefinite is confined to the
+  preverbal position
 * `Turkish.ObjectMarking.isMarker_label_marking_iff`: the nominative and the accusative are markers
   of the values they are named for only where the object is marked, and the dative always is
 

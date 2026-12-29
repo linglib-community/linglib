@@ -11,17 +11,26 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Chierchia (2006): Broaden your views
 
-Chierchia treats every polarity-sensitive item as an existential over domain alternatives,
-Kadmon and Landman's domain widening, enriched by an operation that factors the alternatives into
-meaning and frozen by an operator σ. Large alternatives trigger the even-like `evenEnrich`, which
-[contradicts a positive existential](##evenEnrich_disj_eq_empty) and so confines the pure
-negative-polarity items to negative contexts. Alternatives of every size trigger the antiexhaustive
-`antiExh`. Those items differ in whether σ presupposes proper strengthening and in
-a uniqueness implicature from indefinite morphology, after Kratzer and Shimoyama, which [clashes
-with free choice](##antiExh_exactlyOne_eq_empty) in an episodic sentence but under a necessity
-modal [makes every member an option](##antiExh_core_exactlyOne_inter_dom). Over the paper's
-environments the lexicon [predicts every judged reading](##judgedReadings_predicted) and [every
-sentence judged as a whole](##judgedSentences_predicted).
+Chierchia treats every polarity-sensitive item as an existential over domain alternatives, Kadmon
+and Landman's domain widening, enriched by an operation that factors the alternatives into meaning
+and frozen by an operator σ. Large alternatives trigger an operation like *even*, which contradicts
+a positive existential and so confines the pure negative-polarity items to negative contexts.
+Alternatives of every size trigger an antiexhaustive operation. The items that take it differ in
+whether σ presupposes proper strengthening and in a uniqueness implicature from indefinite
+morphology, after Kratzer and Shimoyama, which clashes with free choice in an episodic sentence but
+under a necessity modal makes every member an option. Over the paper's environments the lexicon
+predicts every judged reading and every sentence judged as a whole.
+
+## Main results
+
+* `Chierchia2006.evenEnrich_disj_eq_empty`: the *even*-like enrichment of a positive existential is
+  contradictory.
+* `Chierchia2006.antiExh_exactlyOne_eq_empty`: the uniqueness implicature clashes with free choice
+  in an episodic sentence.
+* `Chierchia2006.antiExh_core_exactlyOne_inter_dom`: under a necessity modal every member is an
+  option.
+* `Chierchia2006.judgedReadings_predicted`, `Chierchia2006.judgedSentences_predicted`: the
+  predictions over the paper's environments.
 
 ## Implementation notes
 
@@ -35,21 +44,21 @@ sentence judged as a whole](##judgedSentences_predicted).
   among the environment's operators. The future and the imperative are treated as necessity modals
   and the generic as a positive context without an actuality condition, since the paper computes
   none of them in detail. Subtrigging enters as a domain anchored to the actual individuals.
-* Under a necessity modal the enrichment of a universal item is computed exactly: besides a
-  witness at every accessible world it requires either that every member be a witness at every
-  accessible world or that each member be the only witness at some accessible world, where the
-  paper's paraphrase (93d) has each member a witness at some accessible world.
+* Under a necessity modal the enrichment of a universal item is computed exactly: besides a witness
+  at every accessible world it requires either that every member be a witness at every accessible
+  world or that each member be the only witness at some accessible world, where the paper's
+  paraphrase (93d) has each member a witness at some accessible world.
 * A reading the paper marks `??` or worse is predicted excluded and one marked at most `?`
   available, so its milder dispreferences are not derived. Rows rescued by a covert modal or
   explained by intervention carry a `device` feature and are set aside.
 
 ## TODO
 
-* The intervention effect, a DP between σ and the item, is a syntactic stipulation in the paper
-  and is not formalized.
-* The paper excludes the scoped-out logical form without subtrigging only "by whatever rules out
-  *I read any book*"; an actualistic scope that presupposes rather than entails actuality would
-  derive it.
+* The intervention effect, a DP between σ and the item, is a syntactic stipulation in the paper and
+  is not formalized.
+* The paper excludes the scoped-out logical form without subtrigging only "by whatever rules out *I
+  read any book*"; an actualistic scope that presupposes rather than entails actuality would derive
+  it.
 
 ## References
 

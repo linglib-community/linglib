@@ -10,7 +10,7 @@ public import Linglib.Languages.English.Pronouns
 public import Linglib.Languages.English.Verbs.Basic
 
 /-!
-# Chomsky 1995: bare phrase structure and the linear correspondence axiom
+# Chomsky (1995): Bare phrase structure and the linear correspondence axiom
 
 In bare phrase structure, minimal and maximal projections are relations of a category to the
 structure around it, and any other category, an X′, is invisible. Order is assigned in the
@@ -19,19 +19,18 @@ when a category dominating the first asymmetrically c-commands one dominating th
 LCA requires this precedence to order the terminals linearly.
 
 In the bare theory sister terminals are never ordered, so the LCA fails on every syntactic object
-unless traces are exempt, and then one of any two sister terminals is a trace. A specifier
-precedes its head and the head the inside of a branching complement, and a branching specifier is
-ordered consistently only because the X′ does not c-command. The LCA is stated for any tree order
-and instantiated on the positions of a planar syntactic object, where the book's (11), *the man
-saw it*, violates it.
+unless traces are exempt, and then one of any two sister terminals is a trace. A specifier precedes
+its head and the head the inside of a branching complement, and a branching specifier is ordered
+consistently only because the X′ does not c-command. The book's (11), *the man saw it*, violates the
+LCA.
 
-Under the copy theory of movement a raised term occurs twice in the object, its two occurrences
-told apart by their sisters, and the trace the LCA exempts is the lower one. The verb and object of
-(11) form the book's (14), a head and its complement, which violates the LCA, and (15), the
-complement merged again with that phrase, which satisfies it.
+Under the copy theory of movement a raised term occurs twice in the object, its two occurrences told
+apart by their sisters, and the trace the LCA exempts is the lower one. The verb and object of (11)
+form the book's (14), a head and its complement, which violates the LCA, and (15), the complement
+merged again with that phrase, which satisfies it.
 
 A category formed by Merge is $\{γ, \{α, β\}\}$, where the label $γ$ is the head of $α$ or of $β$,
-the one that projects. Merge leaves the choice open, and under raising the target projects: the
+the one that projects. Merge leaves the choice open, and under raising the target projects. The
 subject of (11), merged again with the phrase of the inflectional head, is the specifier of that
 head. Were the raised category to project it would not be maximal where its trace is, and the chain
 would not be uniform.
@@ -39,27 +38,27 @@ would not be uniform.
 ## Main definitions
 
 * `PhraseStructure.Precedes`, `PhraseStructure.Linearizes`: Kayne's precedence, and the LCA.
-* `PhraseStructure.IsVisible`, `PhraseStructure.bareCCommand`: the minimal and maximal
-  projections, and c-command by them, the book's (157).
+* `PhraseStructure.IsVisible`, `PhraseStructure.bareCCommand`: the minimal and maximal projections,
+  and c-command by them, the book's (157).
 * `Chomsky1995.Category`: the categories of the bare theory, with the daughter that projects.
 * `Chomsky1995.Category.raise`: raising, in which the target projects.
 * `Chomsky1995.HeadDaughterAt`: the head relation on the positions of a category.
 
 ## Implementation notes
 
-* Positions individuate occurrences, so the LCA is read on the positions of a planar object,
-  whose order it ignores by `linearizes_bareCCommand_image_iff`.
-* The trace of a raised term is its lower copy under c-command,
-  `PlanarSyntacticObject.IsLowerCopy`, and the terminals the LCA orders are
-  `PlanarSyntacticObject.pronounced`, the leaves outside every lower copy.
+* Positions individuate occurrences, so the LCA is read on the positions of a planar object, whose
+  order it ignores by `linearizes_bareCCommand_image_iff`.
+* The trace of a raised term is its lower copy under c-command, `PlanarSyntacticObject.IsLowerCopy`,
+  and the terminals the LCA orders are `PlanarSyntacticObject.pronounced`, the leaves outside every
+  lower copy.
 * A category records which of its two constituents projects, and its label is computed from that.
   Its order of constituents is the order of the book's diagrams. That the raised category is a term
   of the target is read off the objects without their labels.
 * Raising is the Merge of (15). A clitic attaching to a higher head and a noun incorporating, the
   raisings the book gives for a single-terminal complement, adjoin to a head.
 * The inflectional head I is a silent `T`.
-* Dominance in Kayne's image is reflexive, so that a terminal specifier, the `j` of (154),
-  precedes the head.
+* Dominance in Kayne's image is reflexive, so that a terminal specifier, the `j` of (154), precedes
+  the head.
 * Example and note numbers are those of the book's chapter 4.
 * Adjunction, the two-segment categories of (156) and (158), is not modelled.
 

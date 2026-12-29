@@ -7,36 +7,35 @@ public import Linglib.Syntax.Category.Verb.Tense
 /-!
 # English tense forms
 
-This file describes the tense forms of English, following Huddleston's chapter on the verb in
-the Cambridge grammar. English has two systems of tense and one of aspect. The primary tense is
-inflectional, the present *takes* against the preterite *took*. The secondary tense, the perfect,
-puts the past participle under *have*, as in *has taken*, and the progressive aspect puts the
-gerund-participle under *be*, as in *is taking*. The auxiliaries are optional but each has a
-fixed position in a sequence of auxiliaries, the perfect before the progressive, and each
-determines the form of the verb after it. So *has been taking* is a form and *is having taken*
-is not, and as perfect *have* has no past participle there is no perfect of a perfect. The
-tense forms are therefore the present and the preterite of the simple, progressive, perfect and
-perfect progressive constructions. The grammar treats *will* as a modal auxiliary, a marker of
-mood, so *will take* is not among the tense forms.
+English has two systems of tense and one of aspect, in Huddleston's description in the Cambridge
+grammar. The *primary* tense is inflectional, the present *takes* against the preterite *took*. The
+*secondary* tense, the perfect, puts the past participle under *have*, as in *has taken*, and the
+progressive aspect puts the gerund-participle under *be*, as in *is taking*. The auxiliaries are
+optional but each has a fixed position in a sequence of auxiliaries, the perfect before the
+progressive, and each determines the form of the verb after it. So *has been taking* is a form and
+*is having taken* is not, and as perfect *have* has no past participle there is no perfect of a
+perfect. The tense forms are therefore the present and the preterite of the simple, progressive,
+perfect and perfect progressive constructions. The grammar treats *will* as a modal auxiliary, a
+marker of mood, so *will take* is not among the tense forms.
 
 ## Main declarations
 
 * `English.Tense.TenseVerb`: a lexical verb or one of the tense auxiliaries *have* and *be*.
-* `English.Tense.periphrasis`, `English.Verbs.Verb.tenseForm`: the means by which English builds
-  the tense forms of a verb for a subject, and the words of a tense form, finite verb first.
+* `English.Tense.periphrasis`, `English.Verbs.Verb.tenseForm`: the means by which English builds the
+  tense forms of a verb for a subject, and the words of a tense form, finite verb first.
 * `English.Tense.tenseForms`: the tense forms, whose auxiliaries come in their fixed order
   (`English.Tense.mem_tenseForms`); `Verb.tenseForm_isSome_iff` shows that they are exactly the
   forms that English realizes.
 
 ## Implementation notes
 
-The grammar's gerund-participle is the present participle of `Tense.Form.Nonfinite`. The order
-of the auxiliaries is not stipulated on forms: an auxiliary governs a verb in the form it
-determines when it comes before that verb in the sequence. The position of a tense auxiliary,
-the form it determines and its own nonfinite forms are those of the perfect and the progressive
-in `English.Auxiliaries.sequence`, and so are its finite forms, read from their paradigms at
-the subject's person and number. A lexical verb agrees by `English.Auxiliaries.presentForm` in
-the present.
+The grammar's gerund-participle is the present participle of `Tense.Form.Nonfinite`. The order of
+the auxiliaries is not stipulated on forms: an auxiliary governs a verb in the form it determines
+when it comes before that verb in the sequence. The position of a tense auxiliary, the form it
+determines and its own nonfinite forms are those of the perfect and the progressive in
+`English.Auxiliaries.sequence`, and so are its finite forms, read from their paradigms at the
+subject's person and number. A lexical verb agrees by `English.Auxiliaries.presentForm` in the
+present.
 
 ## References
 

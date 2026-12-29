@@ -157,7 +157,7 @@ open ManySorted
 
 variable {E W : Type}
 
-/-- The domains of the model: the entities `E` and the worlds `W`. -/
+/-- The domains of the model are the entities `E` and the worlds `W`. -/
 abbrev domains (E W : Type) : Domains := { entity := E, world := W }
 
 /-- The meanings of a structure by Functional Application (9) alone, its leaves being their own

@@ -11,36 +11,39 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Kratzer (1989): An Investigation of the Lumps of Thought
 
-Kratzer evaluates counterfactuals over situations, the parts of worlds, with the worlds the
-maximal situations. A proposition lumps another in a world when it is true there and the other
-is true in every part of the world in which it is; at a world without parts, as in a
-possible-worlds semantics, [lumping is just joint truth](##Situation.Lumps.iff_of_isMin).
-*If p, would q* is true when every way of adding true propositions to $p$ while preserving
-consistency reaches a set that implies $q$. This is the premise semantics of
-[kratzer-1981-partition], and it is [the variably strict conditional over the worlds ordered by
-the facts they verify](##would_consistentPremiseSets_iff). It predicts that [if Paula weren't
-buying apples, the Atlantic might be drying up](##might_variablyStrictImp_atlantic), since the
-true disjunction that Paula is buying apples or the Atlantic is drying up can be added. A
-proposition brings along everything it lumps, and the disjunction lumps the purchase, which
-contradicts the antecedent. Adding only sets closed under lumping, [the Atlantic would not be
-drying up](##would_crucialSet_compl_ad).
+Kratzer evaluates counterfactuals over situations, the parts of worlds, with the worlds the maximal
+situations. A proposition *lumps* another in a world if it is true there and the other is true in
+every part of the world in which it is. At a world without parts, as in a possible-worlds semantics,
+lumping is just joint truth. *If p, would q* is true if every way of adding true propositions to $p$
+while preserving consistency reaches a set that implies $q$. This is the premise semantics of
+Kratzer, and it is the variably strict conditional over the worlds ordered by the facts they verify.
+It predicts that if Paula weren't buying apples, the Atlantic might be drying up, since the true
+disjunction that Paula is buying apples or the Atlantic is drying up can be added. A proposition
+brings along everything it lumps, and the disjunction lumps the purchase, which contradicts the
+antecedent. Adding only sets closed under lumping, the Atlantic would not be drying up.
+
+## Main results
+
+* `Kratzer1989.would_consistentPremiseSets_iff`: premise semantics is the variably strict
+  conditional over the ordered worlds.
+* `Kratzer1989.might_variablyStrictImp_atlantic`: without lumping the Atlantic might be drying up.
+* `Kratzer1989.would_crucialSet_compl_ad`: with sets closed under lumping it would not be.
 
 ## Implementation notes
 
-* The set `F` of propositions relevant at a world is a parameter. The paper requires its
-  members to be true in the world and persistent, among further conditions left open, and says
-  the two closure conditions must be relativized to it; `ClosedUnderLumping` and
-  `ClosedUnderConsequence` are stated relative to `F`.
-* The model has three worlds, the actual one, one where only Paula's purchase differs, and one
-  where the Atlantic dries, and two parts of the actual world, one supporting only the purchase
-  and one supporting only the Atlantic's calm. The second is what keeps the calm from lumping
-  the purchase. The relevant propositions are (9a), (9b), and (9d); the moon disjunction (9e)
-  runs in parallel.
+* The set `F` of propositions relevant at a world is a parameter. The paper requires its members to
+  be true in the world and persistent, among further conditions left open, and says the two closure
+  conditions must be relativized to it; `ClosedUnderLumping` and `ClosedUnderConsequence` are stated
+  relative to `F`.
+* The model has three worlds, the actual one, one where only Paula's purchase differs, and one where
+  the Atlantic dries, and two parts of the actual world, one supporting only the purchase and one
+  supporting only the Atlantic's calm. The second is what keeps the calm from lumping the purchase.
+  The relevant propositions are (9a), (9b), and (9d); the moon disjunction (9e) runs in parallel.
 
 ## TODO
 
-* Closure under logical consequence is idle in the Paula example. The paper motivates it with
-  the King Ludwig example of §5.2, which needs the non-accidental generalizations of §5.
+* Closure under logical consequence is idle in the Paula example. The paper motivates it with the
+  King Ludwig example of §5.2, which needs the non-accidental generalizations of §5.
 * The second counterexample of §4.3, a room of painters, and the asymmetry of §4.5 rest on the
   accidental quantification of §3.5, which the model does not have.
 

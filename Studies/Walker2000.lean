@@ -8,41 +8,37 @@ public import Studies.Benua1997
 /-!
 # Walker (2000): Nasalization, Neutral Segments, and Opacity Effects
 
-Nasal harmonies differ in the segments that nasality spreads through, and the variation follows
-one hierarchy: vowels, glides, liquids, fricatives, obstruent stops. A harmony is a cut on the
-hierarchy, with the classes above the cut undergoing and the classes below it blocking. This
-file enters three harmonies of the typology in the sense of `Phonology.Harmony.nasalSpread`. In
-Sundanese nasality spreads rightward from a nasal stop through vowels and glottals; in the
-Johore dialect of Malay, through glides as well; in the Kolokuma dialect of Ijo it spreads
-leftward from a nasal consonant or a nasal vowel, through liquids as well.
+Nasal harmonies differ in the segments that nasality spreads through, and the variation follows one
+hierarchy, from vowels through glides, liquids and fricatives to obstruent stops. A harmony is a cut
+on the hierarchy, with the classes above the cut undergoing and the classes below it blocking. In
+Sundanese nasality spreads rightward from a nasal stop through vowels and glottals, and in the
+Johore dialect of Malay through glides as well. In the Kolokuma dialect of Ijo it spreads leftward
+from a nasal consonant or a nasal vowel, through liquids as well.
 
-Each harmony fixes every printed form of its language, and a harmony of the language with
-another cut does so exactly when its cut is higher: with a lower cut, some segment that the
-forms show oral after a nasal span would be nasalized. The oral input of a form is the form
-with nasality on its triggers alone. Each harmony maps the oral input of every printed form to
-that form, and no harmony of the language with another cut does: with a higher cut the nasality
-of the segments between the two cuts is not supplied.
+Each harmony fixes every printed form of its language, and a harmony of the language with another
+cut does so exactly when its cut is higher. With a lower cut, some segment that the forms show oral
+after a nasal span would be nasalized. The oral input of a form is the form with nasality on its
+triggers alone. Each harmony maps the oral input of every printed form to that form, and no harmony
+of the language with another cut does. With a higher cut the nasality of the segments between the
+two cuts is not supplied.
 
-A glottal inside a nasal span is nasalized: nasality spreads between adjacent segments, so a
-segment that it does not pass through stops it. [benua-1997] writes the Sundanese laryngeals oral
-inside a nasal span and states the constraint on vowels after a nasal over a word without its
-laryngeals. The Sundanese forms entered here satisfy that constraint. No cut on the hierarchy
-gives the infixed word *d-um-ɤ̃hɤ̃s* of that study, with its laryngeal oral, from *d-um-ɤhɤs*;
-the harmony of Sundanese gives it up to the nasality of the laryngeal.
+A glottal inside a nasal span is nasalized. Nasality spreads between adjacent segments, so a segment
+that it does not pass through stops it. Benua writes the Sundanese laryngeals oral inside a nasal
+span and states the constraint on vowels after a nasal over a word without its laryngeals. The
+Sundanese forms satisfy that constraint.
 
 ## Implementation notes
 
-* The printed forms are surface forms, and no input is printed for them. The oral input is one
-  of the inputs that a harmony maps to a printed form, the printed form being another; it is
-  not the underlying form, which by Lexicon Optimization is the input that the grammar maps
-  to the output most faithfully.
-* The cut of Sundanese is at the glottals, which the forms show nasalized inside a nasal span,
-  as the summary of the survey classes them. The glottal stop is not phonemic in Sundanese or
-  in Malay.
-* The cut is a property of a harmony. A language may have two harmonies with different cuts,
-  and none of the three languages here does.
-* In Ijo [l] and [n] are in complementary distribution before a vowel, [n] before the nasal
-  vowels; the forms are entered with the [n] printed.
+* The printed forms are surface forms, and no input is printed for them. The oral input is one of
+  the inputs that a harmony maps to a printed form, the printed form being another; it is not the
+  underlying form, which by Lexicon Optimization is the input that the grammar maps to the output
+  most faithfully.
+* The cut of Sundanese is at the glottals, which the forms show nasalized inside a nasal span, as
+  the summary of the survey classes them. The glottal stop is not phonemic in Sundanese or in Malay.
+* The cut is a property of a harmony. A language may have two harmonies with different cuts, and
+  none of the three languages here does.
+* In Ijo [l] and [n] are in complementary distribution before a vowel, [n] before the nasal vowels;
+  the forms are entered with the [n] printed.
 * The segments are those of the PHOIBLE chart for the printed symbols.
 
 ## TODO
@@ -68,7 +64,7 @@ open Phonology Phonology.Harmony Data.PHOIBLE
 
 /-! ### The harmonies -/
 
-/-- The segments that trigger the harmony of a language: the nasal stops, and in Ijo the nasal
+/-- The segments that trigger the harmony of a language are the nasal stops, and in Ijo the nasal
 vowels as well. -/
 def IsTrigger : Wordlist.Language → Segment → Prop
   | .sundanese | .malay => fun s ↦ NasalCompatibility.ofSegment s = .sonorantStop
@@ -100,7 +96,7 @@ def harmony (l : Wordlist.Language) : SearchCopy Segment := harmonyAt l (cut l)
 
 /-! ### Oral inputs -/
 
-/-- The oral input of a form: the form with nasality on its triggers alone. -/
+/-- The oral input of a form is the form with nasality on its triggers alone. -/
 def oralInput (l : Wordlist.Language) (w : List Segment) : List Segment :=
   w.map fun s ↦ if IsTrigger l s then s else s.setFeature .nasal false
 

@@ -9,49 +9,49 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Martí (2020): Inclusive plurals and the theory of number
 
-A plural noun is exclusive where it is true of sums of two or more atoms only, and inclusive where
-it is true of atoms as well. In Harbour's theory of number a plural is exclusive: its bundle
+A plural noun is *exclusive* where it is true of sums of two or more atoms only, and *inclusive*
+where it is true of atoms as well. In Harbour's theory of number a plural is exclusive. Its bundle
 carries `[−atomic]`, alone in a language with a singular and a plural and with `[−minimal]` in a
 language with a dual, where it is true of sums of three or more. English, Ljubljana Slovenian and
-Biak plurals are nonetheless inclusive under negation, in the restriction of a universal
-quantifier, in the antecedent of a conditional and in questions.
+Biak plurals are nonetheless inclusive under negation, in the restriction of a universal quantifier,
+in the antecedent of a conditional and in questions.
 
 An inclusive-only account gives the plural form the denotation of the noun phrase, with no number
-feature, and derives exclusivity by competition with the singular. In a system that uses
-`[±atomic]`, every number but the singular is built on `[−atomic]`
-(`label_eq_singular_of_notMem`), so a language whose bundles all lack `[−atomic]` has no dual and
-no paucal, as Slovenian and Biak do. Withholding `[−atomic]` from the plural alone gives bundles
-that no parameter setting generates (`bundles_ne_singular_dual_general`), and a theory that admits
-them admits a singular and a dual without a plural, against the implications the settings derive
-(`requires_dual_plural`).
+feature, and derives exclusivity by competition with the singular. Every number but the singular is
+built on `[−atomic]`, so a language whose bundles all lack it has no dual and no paucal, unlike
+Slovenian and Biak. Withholding `[−atomic]` from the plural alone gives bundles that no parameter
+setting generates.
 
 Two accounts keep the typology. On the ambiguity account the plural form spells out the bundle of
-the exclusive plural or a noun phrase without number, the structure of general number, and the
-strongest of the two sentences is chosen (`isLeast_indef_of_monotone`,
-`isLeast_indef_of_antitone`), which the judged readings of the English and Slovenian examples
-bear out (`reading_isLeast`). On the account with Mayr's predicate-level exhaustivity operator the
-operator does the work of `[−atomic]`: applied to the noun phrase against the singular it yields
-the non-atoms (`exh_alternatives`), `[+minimal]` then yields the dual (`atomize_exh_alternatives`)
-and `[−minimal]` the plural of a language with a dual
-(`restrictMinimal_false_exh_alternatives`). Applied above `[+minimal]` it leaves the atoms, where
-`[−atomic]` leaves nothing (`exh_atomize`, `not_restrictAtomic_false_atomize`).
+the exclusive plural or a noun phrase without number, and the strongest of the two sentences is
+chosen. On the other account Mayr's predicate-level exhaustivity operator does the work of
+`[−atomic]`. Applied to the noun phrase against the singular it yields the non-atoms, `[+minimal]`
+then yields the dual, and `[−minimal]` the plural of a language with a dual.
+
+## Main results
+
+* `Marti2020a.label_eq_singular_of_notMem`: every number but the singular is built on `[−atomic]`.
+* `Marti2020a.bundles_ne_singular_dual_general`: no parameter setting generates the mixed bundles.
+* `Marti2020a.reading_isLeast`: the judged readings are the strongest ones.
+* `Marti2020a.exh_alternatives`: the exhaustivity operator yields the non-atoms.
+* `Marti2020a.exh_atomize`, `Marti2020a.not_restrictAtomic_false_atomize`: above `[+minimal]` the
+  operator and `[−atomic]` differ.
 
 ## Implementation notes
 
 The exhaustivity operators are `Exhaustification.exh`, at the type of individuals for the
 predicate-level one and at the type of worlds for the propositional one. A sentence is the
 existential closure `indef` of a region of individuals under an arbitrary verb extension, which
-stands for the distributivity operator and the trace of the moved noun phrase; no maximality of
-the witness is imposed. The noun phrase is an arbitrary predicate on a partial order, and the
-results that compare `[+minimal]` with `[+atomic]` assume that each of its members has an atomic
-part in it, as in a lattice of atoms and their sums. Number is entailed, not presupposed, as in
-the paper. The settings also generate the cells one, two and three or more from a recursive
-`[±minimal]` without `[±atomic]`, labelled minimal, unit augmented and augmented; the paper's
-argument concerns the dual built on `[−atomic]`. Loss of a feature is the erasure of its values
-from every bundle of a setting. For the examples a world is the number of witnesses, and the
-sentence of a number value holds from the least cardinality of the value up, as existential
-closure over sums gives (`mem_indef_subset_iff`); the negated dual is then false of three
-witnesses.
+stands for the distributivity operator and the trace of the moved noun phrase; no maximality of the
+witness is imposed. The noun phrase is an arbitrary predicate on a partial order, and the results
+that compare `[+minimal]` with `[+atomic]` assume that each of its members has an atomic part in it,
+as in a lattice of atoms and their sums. Number is entailed, not presupposed, as in the paper. The
+settings also generate the cells one, two and three or more from a recursive `[±minimal]` without
+`[±atomic]`, labelled minimal, unit augmented and augmented; the paper's argument concerns the dual
+built on `[−atomic]`. Loss of a feature is the erasure of its values from every bundle of a setting.
+For the examples a world is the number of witnesses, and the sentence of a number value holds from
+the least cardinality of the value up, as existential closure over sums gives
+(`mem_indef_subset_iff`); the negated dual is then false of three witnesses.
 
 ## TODO
 

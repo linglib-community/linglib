@@ -7,23 +7,22 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # RSRL semantics
 
-This file defines what a term denotes in an interpretation and what it means for an entity to
-satisfy a formula. The quantifiers of a formula range over the components of the entity being
-described, not over the whole universe.
+A description of RSRL holds of entities. In an interpretation a term denotes an entity, starting
+from the one described, and an entity satisfies a formula or does not. The quantifiers of a formula
+range over the components of the entity being described, not over the whole universe.
 
-An interpretation is a *model* of a grammar when every entity satisfies every description in
-it. An entity satisfies a formula exactly when its image under an embedding does
-(`HPSG.RSRL.Interpretation.Embedding.satisfies`), so an interpretation that embeds into a model
-is a model.
+An interpretation is a *model* of a grammar if every entity satisfies every description in it. An
+entity satisfies a formula if and only if its image under an embedding does, so an interpretation
+that embeds into a model is a model.
 
 ## Implementation notes
 
 `SatisfiesOn` takes the range of the quantifiers as an argument, which `Satisfies` sets to the
-components. `models_iff` reduces satisfaction under every assignment to one assignment, which
-makes `Models` decidable for a grammar given by a list on a finite universe. For a grammar of
-constraints the decision follows the paths of the atoms and does not interpret formulae
-(`HPSG.RSRL.Interpretation.decidableModelsOfConstraints`), which a kernel check of a worked
-model does several times faster.
+components. `models_iff` reduces satisfaction under every assignment to one assignment, which makes
+`Models` decidable for a grammar given by a list on a finite universe. For a grammar of constraints
+the decision follows the paths of the atoms and does not interpret formulae
+(`HPSG.RSRL.Interpretation.decidableModelsOfConstraints`), which a kernel check of a worked model
+does several times faster.
 
 ## References
 

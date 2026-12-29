@@ -9,43 +9,42 @@ public import Mathlib.Data.Set.Function
 /-!
 # Register structures
 
-A register structure is a type `S` of states with a type `R` of registers. Each register `r` has a
+A *register structure* is a type `S` of states with a type `R` of registers. Each register `r` has a
 value `val r i : E` in each state `i`, and `extend i r e` is the state `i` with the value of `r` set
-to `e` and every other register left as it was; `val` and `extend` obey the laws of
+to `e` and every other register left as it was. The two operations obey the laws of
 `Function.update`. The canonical register structure is `V → E`, whose registers are the coordinates
 and whose update is `Function.update`.
 
-Compositional DRT interprets discourse referents as registers. Random assignment `[r]`, as in
-dynamic predicate logic, relates a state `i` to every state `extend i r e`; it is an equivalence
-relation, and random assignments commute. The box `[u₁ … uₙ | C]` resets the registers
-`u₁, …, uₙ` and then tests the condition `C`, so it depends only on the set of its registers. When
-a state is determined by the values of its registers, a box relates `i` to exactly the states that
-satisfy `C` and agree with `i` on every register outside the box. The outputs of a box over
-distinct registers realize every tuple of values for them, so a quantifier over the outputs is a
-quantifier over the tuples.
+Compositional DRT interprets discourse referents as registers. *Random assignment* `[r]`, as in
+dynamic predicate logic, relates a state `i` to every state `extend i r e`. The *box*
+`[u₁ … uₙ | C]` resets the registers `u₁, …, uₙ` and then tests the condition `C`, so it depends
+only on the set of its registers. When a state is determined by the values of its registers, a box
+relates `i` to exactly the states that satisfy `C` and agree with `i` on every register outside the
+box.
 
 ## Main definitions
 
-* `RegisterStructure R S E`: registers `R` with values in `E` on the states `S`.
-* `Update.randomAssign r`: random assignment, the graph of `extend · r`.
-* `Update.box s C`: the box over the finite set of registers `s` with condition `C`.
+* `DynamicSemantics.RegisterStructure R S E`: registers `R` with values in `E` on the states `S`.
+* `DynamicSemantics.Update.randomAssign r`: random assignment, the graph of `extend · r`.
+* `DynamicSemantics.Update.box s C`: the box over the finite set of registers `s` with condition
+  `C`.
 
 ## Main results
 
-* `Update.commute_randomAssign`: random assignments commute.
-* `Update.mem_box_iff`: where states are determined by their registers, a box relates `i` to the
-  states that satisfy its condition and agree with `i` off its registers.
-* `Update.exists_box_map_iff`: the unselective binding lemma.
+* `DynamicSemantics.Update.commute_randomAssign`: random assignments commute.
+* `DynamicSemantics.Update.mem_box_iff`: where states are determined by their registers, a box
+  relates `i` to the states that satisfy its condition and agree with `i` off its registers.
+* `DynamicSemantics.Update.exists_box_map_iff`: the unselective binding lemma.
 
 ## Implementation notes
 
-Muskens defines `i[r]j` as agreement on every register other than `r` and asserts as an axiom
-that enough states exist. Here `[r]` is the graph of `extend · r`, which picks a witness for that
-axiom. The two agree when a state is determined by its registers. The graph also serves states
-that carry several sorts of registers, each sort a register structure of its own, where agreement
-on the registers of one sort would leave those of the others free. Constant registers, which hold
-the same value in every state, are constant functions of the state, and the requirement that
-distinct referents denote distinct registers is a hypothesis where it is used.
+Muskens defines `i[r]j` as agreement on every register other than `r` and asserts as an axiom that
+enough states exist. Here `[r]` is the graph of `extend · r`, which picks a witness for that axiom.
+The two agree when a state is determined by its registers. The graph also serves states that carry
+several sorts of registers, each sort a register structure of its own, where agreement on the
+registers of one sort would leave those of the others free. Constant registers, which hold the same
+value in every state, are constant functions of the state, and the requirement that distinct
+referents denote distinct registers is a hypothesis where it is used.
 
 ## References
 
@@ -57,8 +56,8 @@ distinct referents denote distinct registers is a hypothesis where it is used.
 
 namespace DynamicSemantics
 
-/-- A register structure has registers `R` (Muskens's type `π`), a value function `val` (his `V`)
-and a register-wise update `extend` satisfying the laws of `Function.update`. `extend`
+/-- A register structure has registers `R` (Muskens's type `π`), a value function `val` (Muskens's
+`V`) and a register-wise update `extend` satisfying the laws of `Function.update`. `extend`
 skolemizes AX1. -/
 class RegisterStructure (R S : Type*) (E : outParam Type*) where
   /-- The value of a register in a state (Muskens's `V`). -/

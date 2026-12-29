@@ -8,32 +8,31 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 /-!
 # Containment, regular propositions and subject-matter
 
-This file develops Fine's theory of the content of a proposition. Entailment between unilateral
-propositions is inclusion of their sets of verifiers. Containment is a second relation of
-consequence: `t` is a conjunctive part of `s`, or `s` contains `t`, when every verifier of `s`
-contains a verifier of `t` and every verifier of `t` is part of a verifier of `s`.
+In Fine's theory of content, entailment between unilateral propositions is inclusion of their sets
+of verifiers. *Containment* is a second relation of consequence, on which `t` is a conjunctive part
+of `s`, or `s` contains `t`, if every verifier of `s` contains a verifier of `t` and every verifier
+of `t` is part of a verifier of `s`.
 
-A proposition is regular when it is closed under nonempty fusions and convex, and the regular
-closure of `s` is the span from `s` to the fusion of its verifiers. Among regular propositions
-with a verifier, a conjunction is the least proposition containing its conjuncts. The
-subject-matter of a bilateral proposition is the fusion of all its verifiers and falsifiers.
+A proposition is *regular* if it is closed under nonempty fusions and convex, and the *regular
+closure* of `s` is the span from `s` to the fusion of its verifiers. Among regular propositions with
+a verifier, a conjunction is the least proposition containing its conjuncts. The *subject-matter* of
+a bilateral proposition is the fusion of all its verifiers and falsifiers.
 
 ## Main definitions
 
 * `Truthmaker.IsConjunctivePart`: containment between unilateral propositions.
 * `Truthmaker.IsRegular`: closed under nonempty fusions and convex.
 * `Truthmaker.regularClosure`: the least regular proposition including a proposition.
-* `Truthmaker.subjectMatter`: the fusion of the verifiers and falsifiers of a bilateral
-  proposition.
+* `Truthmaker.subjectMatter`: the fusion of the verifiers and falsifiers of a bilateral proposition.
 
 ## Main results
 
 * `Truthmaker.IsConjunctivePart.antisymm`: containment is antisymmetric on convex propositions.
 * `Truthmaker.isConjunctivePart_union_left_iff`: disjunction introduction fails for containment.
-* `Truthmaker.isConjunctivePart_iSups`, `Truthmaker.IsConjunctivePart.iSups`: a conjunction
-  contains each conjunct and is contained in every regular proposition that does.
-* `Truthmaker.isConjunctivePart_iff_sSup_le`: containment compares inexact verifiers and the
-  fusions of the verifiers.
+* `Truthmaker.isConjunctivePart_iSups`, `Truthmaker.IsConjunctivePart.iSups`: a conjunction contains
+  each conjunct and is contained in every regular proposition that does.
+* `Truthmaker.isConjunctivePart_iff_sSup_le`: containment compares inexact verifiers and the fusions
+  of the verifiers.
 * `Truthmaker.regularClosure_iSups`: in a distributive space regular closure distributes over
   conjunction, so conjunctions of regular propositions are regular.
 * `Truthmaker.regularClosure_union_sups`: disjunction distributes over conjunction in a regular
@@ -44,10 +43,10 @@ subject-matter of a bilateral proposition is the fusion of all its verifiers and
 ## Implementation notes
 
 Fine defines conjunctive parthood only between propositions with a verifier. The relation here is
-total, and the empty proposition is a conjunctive part only of itself. Fine states the
-distribution of regular closure over conjunction for regular propositions with a verifier; it is
-stated here for arbitrary propositions, and the distribution of disjunction over conjunction for
-arbitrary propositions whose conjuncts have verifiers. His distributivity assumption is mathlib's
+total, and the empty proposition is a conjunctive part only of itself. Fine states the distribution
+of regular closure over conjunction for regular propositions with a verifier; it is stated here for
+arbitrary propositions, and the distribution of disjunction over conjunction for arbitrary
+propositions whose conjuncts have verifiers. His distributivity assumption is mathlib's
 `Order.Frame`. The subject-matter lemmas carry the nonemptiness hypotheses that his partial
 conjunction and disjunction build in.
 

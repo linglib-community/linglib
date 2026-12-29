@@ -13,17 +13,15 @@ public import Linglib.Data.Examples.BuccolaCrnic2021
 
 The *Revised NPI Licensing Condition* says that a negative polarity item is acceptable only in a
 sentence that is downward entailing with respect to the item and that none of its scalar
-alternatives entails. This file states the condition for a sentence given as a function of the
-restrictor of the item together with its scalar alternatives, and evaluates it for an item
-conjoined with a plurality, below a numeral, and below a universal quantifier.
+alternatives entails. It decides the item's acceptability when conjoined with a plurality, below a
+numeral, and below a universal quantifier.
 
 Under negation the condition asks that the positive sentence be monotone in the restrictor and a
-weakest of its alternatives. With *and* between the item and another plurality, the
-*or*-alternative entails the negated sentence whenever the predicate holds of the parts of every
-plurality it holds of. The condition therefore fails with a divisive predicate and can hold with a
-collective one. A numeral above *one* fails it with a divisive predicate for the same reason, and a
-universal quantifier over a nonempty domain fails it because it entails its existential
-alternative.
+weakest of its alternatives. With *and* between the item and another plurality, the *or*-alternative
+entails the negated sentence whenever the predicate holds of the parts of every plurality it holds
+of. The condition therefore fails with a divisive predicate and can hold with a collective one. A
+numeral above *one* fails it with a divisive predicate for the same reason, and a universal
+quantifier over a nonempty domain fails it because it entails its existential alternative.
 
 ## Main definitions
 
@@ -39,29 +37,29 @@ alternative.
 ## Implementation notes
 
 * Pluralities form a join semilattice with a bottom, conjunction is the join, and the indefinite
-  ranges over the nonzero parts of its restrictor; the models take the finite sets of individuals.
-  A predicate of pluralities is divisive at a world when it holds of the parts of what it holds
-  of, which is antitonicity.
-* Downward entailment with respect to the item is checked under strengthening of its restrictor.
-  The scalar alternatives come with the sentence, so restricting them to local ones is the
-  caller's choice, and an alternative equivalent to the sentence does not entail it in the sense
-  of the condition.
+  ranges over the nonzero parts of its restrictor; the models take the finite sets of individuals. A
+  predicate of pluralities is divisive at a world when it holds of the parts of what it holds of,
+  which is antitonicity.
+* Downward entailment with respect to the item is checked under strengthening of its restrictor. The
+  scalar alternatives come with the sentence, so restricting them to local ones is the caller's
+  choice, and an alternative equivalent to the sentence does not entail it in the sense of the
+  condition.
 * The constituents containing the item are the domains of a path, whose layers apply to the
-  alternatives of the clause. Each model's clause is upward entailing in the restrictor and empty
-  at its bottom, so no clause without the negation meets the condition.
+  alternatives of the clause. Each model's clause is upward entailing in the restrictor and empty at
+  its bottom, so no clause without the negation meets the condition.
 * The condition is necessary for acceptability; the paper also reasons from its satisfaction to
   acceptability, and the models are paired with the judgments in both directions.
 * Negation is complementation. A numeral sentence asserts a plurality of exactly that many, and a
-  numeral's alternatives are the numerals from *one* up. The universal and existential
-  determiners are the substrate's.
+  numeral's alternatives are the numerals from *one* up. The universal and existential determiners
+  are the substrate's.
 * The models instantiate the conjunctions of plural DPs; a judged example is read only when its
-  sentence is one the models instantiate. In the inference judgments the tall boys are boy `2`
-  and the long papers are paper `0`.
+  sentence is one the models instantiate. In the inference judgments the tall boys are boy `2` and
+  the long papers are paper `0`.
 
 ## TODO
 
-* The operator-based Revised Additional Restriction and its undergeneration and overgeneration
-  under boolean, non-boolean and ambiguous conjunction; conjunctions of singular and mass DPs, whose
+* The operator-based Revised Additional Restriction and its undergeneration and overgeneration under
+  boolean, non-boolean and ambiguous conjunction; conjunctions of singular and mass DPs, whose
   *or*-alternative may be ill-formed; collective universal quantification; *always*; mixed
   predicates disambiguated to the collective reading; the movement-based accounts; the pruning
   constraints.
@@ -405,7 +403,7 @@ theorem not_licensingCondition_sentence37a : ¬LicensingCondition sentence37a un
 
 /-! ### The domains of the models -/
 
-/-- The domains of *any boys* in (26): the clause and the clause under negation. -/
+/-- The domains of *any boys* in (26) are the clause and the clause under negation. -/
 def path26 : PolarityItem.Path (Finset (Fin 4)) (Set (Finset (Fin 4))) :=
   negated (conj haveBlueEyes girls) monotone_andSome
 

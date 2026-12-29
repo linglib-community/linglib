@@ -17,63 +17,47 @@ public import Mathlib.Order.Hom.Lattice
 /-!
 # Bondarenko (2022): Anatomy of an Attitude
 
-Individuals are ordered by parthood and carry the lower set topology, situations are individuals,
-and a proposition is a set of situations. A partial function `cont` gives the propositional content
-of the individuals that have one, such as claims, rumours and beliefs. An embedded clause is a
-predicate of individuals built by two heads. The Cont head takes a proposition `p` to `cont.preimage
-{p}`, the individuals whose content is `p`. The Comp head takes a predicate `P` to the parts of the
-evaluation situation that exemplify `P`, in the sense of `Situation.Exemplifies`. A Cont-CP has both
-heads and a Sit-CP has Comp alone.
+Individuals are ordered by parthood, situations are individuals, and a proposition is a set of
+situations. Some individuals, such as claims, rumours and beliefs, have a propositional *content*.
+An embedded clause is a predicate of individuals built by two heads. The Cont head takes a
+proposition to the individuals whose content is that proposition. The Comp head takes a predicate to
+the parts of the evaluation situation that exemplify it. A *Cont-CP* has both heads and a *Sit-CP*
+has Comp alone.
 
 Content is fixed by equality, so clauses with different propositions hold of disjoint sets of
-individuals. Two clauses then do not stack on one noun [moulton-2009] or conjoin, and a disjunction
-of clauses does not hold of an individual whose content is the disjunction of their propositions,
-unless one proposition entails the other [bassi-bondarenko-2021]. Where the facts of a world
-correspond one to one to its true propositions, exactly one fact has a given true proposition as its
-content [elliott-2020-embedding]. We define `subsetClause cont`, the clause of the rival semantics
-on which the content entails the proposition. It preserves intersections, so stacked clauses mean
-the conjunction, and a fact of which a clause holds is not unique.
+individuals. Two such clauses do not stack on one noun or conjoin, as Moulton observed. On the rival
+semantics the content entails the proposition, so stacked clauses mean the conjunction.
 
-A Sit-CP holds only where its proposition is true, if the proposition is persistent. The clauses
-differ in how much of the proposition they depend on, in the sense of `Set.DependsOn`: a Sit-CP
-depends on it among the parts of the evaluation situation, a clause of the subset semantics within
-the content of the individual, and a clause of the equality semantics everywhere. So descriptions
-that pick out one individual in the evaluation situation, and keep their reference in its parts, may
-be substituted for one another in a Sit-CP.
+A Sit-CP holds only where its proposition is true, if the proposition is persistent. It depends on
+the proposition only among the parts of the evaluation situation, whereas a Cont-CP depends on it
+everywhere. Descriptions that pick out one individual in the evaluation situation, and keep their
+reference in its parts, may therefore be substituted for one another in a Sit-CP.
 
 Content nouns denote contentful individuals that are not situations, and situation nouns denote
 situations without content. A predicate of truth is defined of the contentful individuals and a
-predicate of occurrence of the situations. The rows of the two diagnostics are acceptable exactly
-where the extension of the noun's sort lies in the domain of the predicate in every model.
+predicate of occurrence of the situations.
 
 With a verb, a clause modifies the verb's situation argument by Predicate Modification, or it is
-nominalized and is the argument of a head that introduces a participant. The trees are interpreted
-by Functional Application and Predicate Modification. A clause that is not nominalized has no
-derivation as the argument of such a head, and a proposition without Comp has none with a noun. A
-Sit-CP that modifies a verb has a derivation, and it holds of the situations of the verb that
-exemplify the clause's proposition. In a model with a thinking and an eating there are none, while
-the thinking exemplifies the predicate of having the content that there is eating.
-
-In Buryat and Korean the Cont head has an exponent, and Comp has one allomorph next to a nominal
-projection and another next to a verb. The clause-typing morphemes that the rows mark are those that
-the exponents give for the heads of the clause and for what the clause combines with.
+nominalized and is the argument of a head that introduces a participant. In Buryat and Korean the
+Cont head has an exponent, and Comp has one allomorph next to a nominal projection and another next
+to a verb.
 
 ## Implementation notes
 
-* Situations are individuals, so one type carries both and a predicate of situations is a
-  predicate of individuals. In the trees the sort `s` types only the proposition that Cont and
-  Comp take, which the thesis supplies by intensional application. Comp is entered at both types
-  with one meaning, where the thesis applies it to a proposition because a set of situations is a
-  set of individuals.
-* A nominalized clause denotes the individual that a choice function `the` picks from the
-  clause's predicate, where the thesis has a definite or an indefinite determiner.
-* The thesis holds that no situation exemplifies two propositions that both characterize a
-  situation by what exists within it. This is shown in a model. In general what exemplifies two
-  sets exemplifies their intersection; see `Situation.Exemplifies.inter`.
+* Situations are individuals, so one type carries both and a predicate of situations is a predicate
+  of individuals. In the trees the sort `s` types only the proposition that Cont and Comp take,
+  which the thesis supplies by intensional application. Comp is entered at both types with one
+  meaning, where the thesis applies it to a proposition because a set of situations is a set of
+  individuals.
+* A nominalized clause denotes the individual that a choice function `the` picks from the clause's
+  predicate, where the thesis has a definite or an indefinite determiner.
+* The thesis holds that no situation exemplifies two propositions that both characterize a situation
+  by what exists within it. This is shown in a model. In general what exemplifies two sets
+  exemplifies their intersection; see `Situation.Exemplifies.inter`.
 * Buryat *hanaxa* quantifies over doxastic alternatives in both of its frames, which differ in
-  factivity. Its nominalized reading, 'remember', is factive through the
-  presupposition that the event its complement describes started before the thinking, which the
-  language file records on the nominalized frame.
+  factivity. Its nominalized reading, 'remember', is factive through the presupposition that the
+  event its complement describes started before the thinking, which the language file records on the
+  nominalized frame.
 
 ## TODO
 

@@ -7,14 +7,24 @@ public import Linglib.Syntax.Category.Verb.Tense
 /-!
 # Grammatical tense
 
-A tense, past, present or future (`Tense`, from `Syntax/Category/Verb/Tense.lean`), denotes an
-element of the point algebra (`PointAlgebra`), the orderings in which a reference time may stand
-to a perspective time, so the constraint a tense imposes on times `r` and `p` is
-`compare r p ∈ ⟦t⟧`. Following Kiparsky, tense locates the reference time relative to the
-perspective time, not the speech time. The derived categories are joins and complements of tense
-denotations rather than further tenses: Klecha's [nonpast](##Tense.nonpast) is
-`⟦present⟧ ⊔ ⟦future⟧`, the [nonfuture](##Tense.nonfuture) is `⟦past⟧ ⊔ ⟦present⟧`, and the
-unconstrained element is `⊤`. A tense under a tense denotes the product of the two.
+A *tense*, past, present or future, denotes a set of the orderings in which a reference time may
+stand to a perspective time, an element of the point algebra. The constraint that a tense `t`
+imposes on times `r` and `p` is `compare r p ∈ ⟦t⟧`. Tense locates the reference time relative to
+the perspective time and not the speech time, so *was* in *she will say that she was ill* need not
+be past for the speaker.
+
+The *nonpast* and the *nonfuture* are joins of tense denotations. A tense under a tense denotes the
+product of the two.
+
+## Main definitions
+
+* `Tense.denote`: the denotation of a tense.
+* `Tense.nonpast`, `Tense.nonfuture`: the derived categories.
+
+## Implementation notes
+
+That tense relates the reference time to the perspective time follows Kiparsky, and the nonpast is
+Klecha's.
 
 ## References
 

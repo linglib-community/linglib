@@ -6,24 +6,22 @@ public import Linglib.Syntax.Category.Pronoun.Indefinite
 /-!
 # Turkish indefinite pronouns
 
-This file defines the Turkish indefinite series as Haspelmath tabulates them. All three are
-built on generic nouns and the numeral *bir* 'one': the non-emphatic *bir*-series, *biri(si)*
-'someone', *bir şey* 'something', *bir yerde* 'somewhere', *bir zaman* 'sometime', *bir şekilde*
-'somehow' and the determiner *bir*; the negative *hiç*-series, which prefixes the Persian loan
-*hiç* to a *bir*-member and has *hiçbiri* and *hiç kimse* for a person; and the free-choice
-*herhangi*-series, which prefixes *herhangi*, from *her* 'every' and *hangi* 'which', to a
-*bir*-member. The isolated *kimse* 'someone, anyone', from *kim* 'who' and the conditional
-suffix, is used only non-specifically. The functions each series covers are the regions of
-`Studies/Haspelmath1997.lean`.
+Turkish has three indefinite series, as Haspelmath tabulates them, all built on generic nouns and
+the numeral *bir* 'one'. The non-emphatic *bir*-series has *biri(si)* 'someone', *bir şey*
+'something', *bir yerde* 'somewhere', *bir zaman* 'sometime', *bir şekilde* 'somehow' and the
+determiner *bir*. The negative *hiç*-series prefixes the Persian loan *hiç* to a *bir*-member and
+has *hiçbiri* and *hiç kimse* for a person. The free-choice *herhangi*-series prefixes *herhangi*,
+from *her* 'every' and *hangi* 'which', to a *bir*-member. The isolated *kimse* 'someone, anyone',
+from *kim* 'who' and the conditional suffix, is used only non-specifically.
 
 ## Main definitions
 
-* `Turkish.Indefinites.bir`, `Turkish.Indefinites.birSeries`: the *bir*-series, a member of
-  which is a generic noun with *bir*
-* `Turkish.Indefinites.hiç`, `Turkish.Indefinites.herhangi`: the marked series, each a prefix
-  on a member of the *bir*-series, with `hiçSeries` and `herhangiSeries`
-* `Turkish.Indefinites.kimse`, `Turkish.Indefinites.hiçKimse`: the isolated indefinite and
-  its negative
+* `Turkish.Indefinites.bir`, `Turkish.Indefinites.birSeries`: the *bir*-series, a member of which is
+  a generic noun with *bir*
+* `Turkish.Indefinites.hiç`, `Turkish.Indefinites.herhangi`: the marked series, each a prefix on a
+  member of the *bir*-series, with `hiçSeries` and `herhangiSeries`
+* `Turkish.Indefinites.kimse`, `Turkish.Indefinites.hiçKimse`: the isolated indefinite and its
+  negative
 
 ## Implementation notes
 

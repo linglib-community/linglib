@@ -3,9 +3,9 @@ module
 public import Linglib.Data.Examples.Beck2001
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Plurality.Homogeneity
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Quantifier.Defs
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.SuccPred.Fin
 public import Mathlib.Order.SuccPred.Relation
@@ -15,31 +15,37 @@ public import Studies.Sternefeld1998
 /-!
 # Beck (2001): Reciprocals are definites
 
-This file formalizes the analysis of *each other* as a plural definite, *the other ones among
-them*: [the largest sum of cover cells in its range that do not overlap its
-contrast](##eachOther). A reciprocal sentence is a [relational plural](##cumulatedReading), and
-$*$, $**$ and $***$ are [one operator on partial predicates](##pluralize), whose placement derives
-four readings: [collective](##collectiveReading_eq_true_iff), [strong](##strongReading_eq_true_iff),
-[weak](##weakReading_eq_true_iff) and
-[situation-based weak](##situationWeakReading_eq_true_iff). The weak reading
-[presupposes a plural antecedent](##weakReading_eq_undefined_iff), and its distinctness
-[projects past any quantifier in the relation](##pluralize_partialScope_eq_weakReading), where
-asserted distinctness [is trivial or idle](##inSitu_dichotomy).
+*Each other* is, on Beck's analysis, a plural definite, *the other ones among them*. It denotes the
+largest sum of cover cells in its range that do not overlap its contrast. A reciprocal sentence is a
+relational plural, and $*$, $**$ and $***$ are one operator on partial predicates, whose placement
+derives four readings, the collective, the strong, the weak and the situation-based weak. The weak
+reading presupposes a plural antecedent, and its distinctness projects past any quantifier in the
+relation, where asserted distinctness is trivial or idle.
+
+## Main results
+
+* `Beck2001.collectiveReading_eq_true_iff`, `Beck2001.strongReading_eq_true_iff`,
+  `Beck2001.weakReading_eq_true_iff`, `Beck2001.situationWeakReading_eq_true_iff`: the truth
+  conditions of the four readings.
+* `Beck2001.weakReading_eq_undefined_iff`: the weak reading presupposes a plural antecedent.
+* `Beck2001.pluralize_partialScope_eq_weakReading`: its distinctness projects past any quantifier in
+  the relation.
+* `Beck2001.inSitu_dichotomy`: asserted distinctness is trivial or idle.
 
 ## Implementation notes
 
 * Pluralities are finite sets and an individual is its singleton, as in `Studies/Sternefeld1998`.
   The singular cover is `IsAtom`, on which only a relation's values at singletons matter.
-* A sentence denotes a `Trivalent`, and a definite in a predicate's scope goes
-  through `Presupposition.presupOfReferent`.
+* A sentence denotes a `Trivalent`, and a definite in a predicate's scope goes through
+  `Definite.toTrivalent`.
 * `Reciprocal.StrongReciprocity` asserts the plurality the strong reading presupposes, and
   `Reciprocal.WeakReciprocity` holds vacuously of the empty set, which `**` excludes.
 * A situation is a finite set of the cells of its division, the case in which the closure and the
   coverage form of `***` agree. The paper gives (153) no situation analysis; `AdjacentAt` extends
   (181) to a circle.
 * (115) and (225) are different trivalent operators: on a sum with a true and a false part
-  `pluralize` is false and `Plurality.barePlural` undefined. The paper tries (225) only for
-  section 6.4 and does not reconcile them.
+  `pluralize` is false and `Plurality.barePlural` undefined. The paper tries (225) only for section
+  6.4 and does not reconcile them.
 
 ## TODO
 
@@ -74,7 +80,7 @@ asserted distinctness [is trivial or idle](##inSitu_dichotomy).
 
 namespace Beck2001
 
-open Mereology Presupposition Reciprocal
+open Mereology Reciprocal
 
 /-! ### Pluralizing a partial predicate -/
 
@@ -168,12 +174,12 @@ theorem eachOther_isAtom_singleton_eq_some_iff :
 
 open Classical in
 -- (111), (112)
-theorem presupOfReferent_eachOther (P : Finset α → Prop) (a b : α) :
-    presupOfReferent (eachOther IsAtom {a}) (fun d _ ↦ P d) ({b} : Finset α) =
+theorem toTrivalent_eachOther (P : Finset α → Prop) (a b : α) :
+    Definite.toTrivalent (eachOther IsAtom {a}) (fun d _ ↦ P d) ({b} : Finset α) =
       if a = b then .undefined else Trivalent.ofProp (P {b}) := by
   obtain rfl | h := eq_or_ne a b
-  · simp [presupOfReferent_of_not_dom (Part.eq_none_iff'.1 eachOther_isAtom_singleton_self)]
-  · simp [presupOfReferent_of_mem (eachOther_isAtom_singleton_of_ne h), h]
+  · simp [Definite.toTrivalent_of_not_dom (Part.eq_none_iff'.1 eachOther_isAtom_singleton_self)]
+  · simp [Definite.toTrivalent_of_mem (eachOther_isAtom_singleton_of_ne h), h]
 
 -- (77) as printed
 theorem not_exists_isLeast_otherAtoms (h : (y \ x).Nontrivial) :
@@ -195,7 +201,7 @@ example : {2} ∈ eachOther IsAtom {0, 1} ({0, 1, 2} : Finset (Fin 3)) :=
 of the antecedent and the group the reciprocal denotes. -/
 noncomputable def collectiveReading (Cov : Finset α → Prop) (R : Finset α → Finset α → Prop)
     (A : Finset α) : Trivalent :=
-  pluralize (presupOfReferent (eachOther Cov · A) fun d x ↦ Cov x ∧ R x d) A
+  pluralize (Definite.toTrivalent (eachOther Cov · A) fun d x ↦ Cov x ∧ R x d) A
 
 /-- (81a): Strong Reciprocity, the collective schema with the object slot distributed over. -/
 noncomputable def strongReading (Cov : Finset α → Prop) (R : Finset α → Finset α → Prop)
@@ -240,19 +246,19 @@ private theorem mem_supClosure_sdiff_pair_iff :
 theorem collectiveReading_eq_undefined_iff :
     collectiveReading IsAtom R A = .undefined ↔ ¬ A.Nontrivial := by
   rw [collectiveReading, pluralize_eq_undefined_iff, not_iff_not, ← mem_supClosure_sdiff_self_iff]
-  simp only [ne_eq, presupOfReferent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
+  simp only [ne_eq, Definite.toTrivalent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
 
 theorem collectiveReading_eq_true_iff :
     collectiveReading IsAtom R A = .true ↔ A.Nontrivial ∧ ∀ a ∈ A, R {a} (A.erase a) := by
-  have hP : {x | presupOfReferent (eachOther IsAtom · A) (fun d x ↦ IsAtom x ∧ R x d) x = .true} ⊆
-      Set.range ({·} : α → Finset α) := fun x hx ↦ by
-    obtain ⟨_, -, hx, -⟩ := presupOfReferent_eq_true_iff.1 hx
+  have hP : {x | Definite.toTrivalent (eachOther IsAtom · A)
+      (fun d x ↦ IsAtom x ∧ R x d) x = .true} ⊆ Set.range ({·} : α → Finset α) := fun x hx ↦ by
+    obtain ⟨_, -, hx, -⟩ := Definite.toTrivalent_eq_true_iff.1 hx
     obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hx
     exact ⟨a, rfl⟩
-  have key (a : α) : presupOfReferent (eachOther IsAtom · A)
+  have key (a : α) : Definite.toTrivalent (eachOther IsAtom · A)
     (fun d x ↦ IsAtom x ∧ R x d) {a} = .true ↔
       (A.erase a).Nonempty ∧ R {a} (A.erase a) := by
-    simp only [presupOfReferent_eq_true_iff, eachOther_atom_eq_some_iff,
+    simp only [Definite.toTrivalent_eq_true_iff, eachOther_atom_eq_some_iff,
       Finset.sdiff_singleton_eq_erase]
     exact ⟨fun ⟨_, ⟨hd, e⟩, _, hR⟩ ↦ e ▸ ⟨hd, hR⟩,
       fun ⟨hd, hR⟩ ↦ ⟨_, ⟨hd, rfl⟩, Finset.isAtom_singleton a, hR⟩⟩
@@ -287,7 +293,7 @@ theorem strongReading_eq_true_iff :
 `x` and the other ones among `y`, whose cells the second cover gives. -/
 noncomputable def cumulatedReading (Cov CovY : Finset α → Prop) (R : Finset α → Finset α → Prop)
     (A B : Finset α) : Trivalent :=
-  pluralize (presupOfReferent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
+  pluralize (Definite.toTrivalent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
     fun d p ↦ Cov p.1 ∧ CovY p.2 ∧ R p.1 d) (A, B)
 
 /-- (120a): Weak Reciprocity, the relational plural between the antecedent and itself, the range
@@ -301,18 +307,18 @@ a pair can be cumulated into `⟨A, A⟩` only if `A` divides into distinct part
 theorem weakReading_eq_undefined_iff : weakReading IsAtom R A = .undefined ↔ ¬ A.Nontrivial := by
   rw [weakReading, cumulatedReading, pluralize_eq_undefined_iff, not_iff_not,
     ← mem_supClosure_sdiff_pair_iff]
-  simp only [ne_eq, presupOfReferent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
+  simp only [ne_eq, Definite.toTrivalent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
 
 -- (110), (128)
 theorem cumulatedReading_atom_eq_true_iff {z y : Finset α} :
     cumulatedReading IsAtom IsAtom R z y = .true ↔
       z.Nonempty ∧ (∀ a ∈ z, ∃ b ∈ y, R {a} {b} ∧ a ≠ b) ∧
         ∀ b ∈ y, ∃ a ∈ z, R {a} {b} ∧ a ≠ b := by
-  have : {p : Finset α × Finset α | presupOfReferent (fun p ↦ eachOther IsAtom p.1 p.2)
+  have : {p : Finset α × Finset α | Definite.toTrivalent (fun p ↦ eachOther IsAtom p.1 p.2)
       (fun d p ↦ IsAtom p.1 ∧ IsAtom p.2 ∧ R p.1 d) p = .true} =
       Prod.map ({·}) ({·}) '' {p : α × α | R {p.1} {p.2} ∧ p.1 ≠ p.2} := by
     ext ⟨x, y⟩
-    simp only [Set.mem_ofPred_eq, presupOfReferent_eq_true_iff]
+    simp only [Set.mem_ofPred_eq, Definite.toTrivalent_eq_true_iff]
     constructor
     · rintro ⟨d, hd, hx, hy, hR⟩
       obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hx
@@ -340,14 +346,14 @@ theorem weakReading_eq_false_iff :
 theorem exists_cell_of_weakReading_eq_true (h : weakReading Cov R A = .true) (ha : a ∈ A) :
     ∃ z, Cov z ∧ z ≤ A ∧ a ∈ z := by
   rw [weakReading, cumulatedReading, pluralize_eq_true_iff] at h
-  suffices ∀ {p : Finset α × Finset α}, p ∈ supClosure {p | presupOfReferent
+  suffices ∀ {p : Finset α × Finset α}, p ∈ supClosure {p | Definite.toTrivalent
       (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
       (fun d p ↦ Cov p.1 ∧ Cov p.2 ∧ R p.1 d) p = .true} →
         ∀ a ∈ p.1, ∃ z, Cov z ∧ z ≤ p.1 ∧ a ∈ z from this h a ha
   intro p hp
   induction hp using supClosure_induction with
   | mem p h =>
-    obtain ⟨_, -, hc, -⟩ := presupOfReferent_eq_true_iff.1 h
+    obtain ⟨_, -, hc, -⟩ := Definite.toTrivalent_eq_true_iff.1 h
     exact fun a ha ↦ ⟨p.1, hc, le_rfl, ha⟩
   | sup _ _ _ _ ih ih' =>
     intro a ha
@@ -385,9 +391,9 @@ theorem hatesOthers_row :
         (({3} : Finset (Fin 6)), ({3, 4, 5} : Finset (Fin 6))) := by decide
   rw [e]
   refine supClosed_supClosure (subset_supClosure ?_) (subset_supClosure ?_)
-  · exact presupOfReferent_eq_true_iff.2 ⟨{1, 2}, eachOther_atom_eq_some_iff.2
+  · exact Definite.toTrivalent_eq_true_iff.2 ⟨{1, 2}, eachOther_atom_eq_some_iff.2
       ⟨by decide, by decide⟩, Finset.isAtom_singleton 0, by simp, .inl ⟨rfl, rfl⟩⟩
-  · exact presupOfReferent_eq_true_iff.2 ⟨{4, 5}, eachOther_atom_eq_some_iff.2
+  · exact Definite.toTrivalent_eq_true_iff.2 ⟨{4, 5}, eachOther_atom_eq_some_iff.2
       ⟨by decide, by decide⟩, Finset.isAtom_singleton 3, by simp, .inr ⟨rfl, rfl⟩⟩
 
 /-! ### Comparison with the quantificational and the cumulative analysis -/
@@ -492,37 +498,37 @@ open Classical in
 noncomputable def partialScope (Q : Quantifier γ) (g : γ → Trivalent) : Trivalent :=
   if Trivalent.IsBivalent g then Trivalent.ofProp (Q (Trivalent.posExt g)) else .undefined
 
-theorem partialScope_presupOfReferent [Nonempty γ] {W E : Type*} (r : W → Part E)
+theorem partialScope_toTrivalent [Nonempty γ] {W E : Type*} (r : W → Part E)
     (s : E → W → γ → Prop) (w : W) :
-    partialScope Q (fun z ↦ presupOfReferent r (fun e w ↦ s e w z) w) =
-      presupOfReferent r (fun e w ↦ Q {z | s e w z}) w := by
+    partialScope Q (fun z ↦ Definite.toTrivalent r (fun e w ↦ s e w z) w) =
+      Definite.toTrivalent r (fun e w ↦ Q {z | s e w z}) w := by
   by_cases hd : (r w).Dom
   · obtain ⟨e, h⟩ := Part.dom_iff_mem.1 hd
-    have hb : Trivalent.IsBivalent fun z ↦ presupOfReferent r (fun e w ↦ s e w z) w :=
+    have hb : Trivalent.IsBivalent fun z ↦ Definite.toTrivalent r (fun e w ↦ s e w z) w :=
       (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun z ↦ by
-        simp [presupOfReferent_of_mem h]
+        simp [Definite.toTrivalent_of_mem h]
     have hset :
-        Trivalent.posExt (fun z ↦ presupOfReferent r (fun e w ↦ s e w z) w) = {z | s e w z} :=
-      Set.ext fun z ↦ by simp [presupOfReferent_of_mem h]
-    rw [partialScope, ite_eq_left hb, hset, presupOfReferent_of_mem h]
-  · have hb : ¬ Trivalent.IsBivalent fun z ↦ presupOfReferent r (fun e w ↦ s e w z) w :=
-      fun hb ↦ hb.ne_undefined (Classical.arbitrary γ) (presupOfReferent_of_not_dom hd)
-    rw [partialScope, ite_eq_right hb, presupOfReferent_of_not_dom hd]
+        Trivalent.posExt (fun z ↦ Definite.toTrivalent r (fun e w ↦ s e w z) w) = {z | s e w z} :=
+      Set.ext fun z ↦ by simp [Definite.toTrivalent_of_mem h]
+    rw [partialScope, ite_eq_left hb, hset, Definite.toTrivalent_of_mem h]
+  · have hb : ¬ Trivalent.IsBivalent fun z ↦ Definite.toTrivalent r (fun e w ↦ s e w z) w :=
+      fun hb ↦ hb.ne_undefined (Classical.arbitrary γ) (Definite.toTrivalent_of_not_dom hd)
+    rw [partialScope, ite_eq_right hb, Definite.toTrivalent_of_not_dom hd]
 
-private theorem meetWeak_ofProp_presupOfReferent {W E : Type*} (P : Prop) [Decidable P]
+private theorem meetWeak_ofProp_toTrivalent {W E : Type*} (P : Prop) [Decidable P]
     (r : W → Part E) (s : E → W → Prop) (w : W) :
-    Trivalent.meetWeak (Trivalent.ofProp P) (presupOfReferent r s w) =
-      presupOfReferent r (fun e w ↦ P ∧ s e w) w := by
+    Trivalent.meetWeak (Trivalent.ofProp P) (Definite.toTrivalent r s w) =
+      Definite.toTrivalent r (fun e w ↦ P ∧ s e w) w := by
   by_cases hd : (r w).Dom
   · obtain ⟨e, h⟩ := Part.dom_iff_mem.1 hd
-    rw [presupOfReferent_of_mem h, presupOfReferent_of_mem h]
+    rw [Definite.toTrivalent_of_mem h, Definite.toTrivalent_of_mem h]
     by_cases hP : P <;> by_cases hs : s e w <;> simp [Trivalent.ofProp, hP, hs]
-  · by_cases hP : P <;> simp [presupOfReferent_of_not_dom hd, Trivalent.ofProp, hP]
+  · by_cases hP : P <;> simp [Definite.toTrivalent_of_not_dom hd, Trivalent.ofProp, hP]
 
 open Classical in
-private theorem presupOfReferent_congr_scope {W E : Type*} {r : W → Part E}
+private theorem toTrivalent_congr_scope {W E : Type*} {r : W → Part E}
     {s s' : E → W → Prop} {w : W} (h : ∀ e, s e w ↔ s' e w) :
-    presupOfReferent r s w = presupOfReferent r s' w :=
+    Definite.toTrivalent r s w = Definite.toTrivalent r s' w :=
   Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp [h])
 
 open Classical in
@@ -533,15 +539,15 @@ theorem pluralize_partialScope_eq_weakReading [Nonempty γ] (Cov : Finset α →
     (Q : Quantifier γ) (φ : Finset α → Finset α → γ → Prop) (A : Finset α) :
     pluralize (fun p : Finset α × Finset α ↦
         Trivalent.meetWeak (Trivalent.ofProp (Cov p.1 ∧ Cov p.2)) (partialScope Q fun z ↦
-          presupOfReferent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
+          Definite.toTrivalent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
             (fun d p ↦ φ p.1 d z) p)) (A, A) =
       weakReading Cov (fun x d ↦ Q {z | φ x d z}) A := by
   simp only [weakReading, cumulatedReading]
   congr 1
   funext p
-  rw [partialScope_presupOfReferent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
-    (fun d p z ↦ φ p.1 d z) p, meetWeak_ofProp_presupOfReferent]
-  exact presupOfReferent_congr_scope fun _ ↦ and_assoc
+  rw [partialScope_toTrivalent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
+    (fun d p z ↦ φ p.1 d z) p, meetWeak_ofProp_toTrivalent]
+  exact toTrivalent_congr_scope fun _ ↦ and_assoc
 
 open Classical in
 -- (121c), (121d)
@@ -549,14 +555,14 @@ theorem pluralize_compl_eq_weakReading (Cov : Finset α → Prop) (R : Finset α
     (A : Finset α) :
     pluralize (fun p : Finset α × Finset α ↦
         Trivalent.meetWeak (Trivalent.ofProp (Cov p.1 ∧ Cov p.2))
-          (presupOfReferent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
+          (Definite.toTrivalent (fun p : Finset α × Finset α ↦ eachOther Cov p.1 p.2)
             (fun d p ↦ R p.1 d) p)ᶜ) (A, A) =
       weakReading Cov (fun x d ↦ ¬ R x d) A := by
   simp only [weakReading, cumulatedReading]
   congr 1
   funext p
-  rw [← presupOfReferent_not, meetWeak_ofProp_presupOfReferent]
-  exact presupOfReferent_congr_scope fun _ ↦ and_assoc
+  rw [← Definite.toTrivalent_not, meetWeak_ofProp_toTrivalent]
+  exact toTrivalent_congr_scope fun _ ↦ and_assoc
 
 /-- (105): the scenario's introductions, the student `z` being introduced by the first of the pair
 `introductions z` to the second, with `a, b, c, d` as `0, 1, 2, 3`. -/
@@ -684,12 +690,12 @@ theorem weakReading_situation136 :
   · rw [weakReading, cumulatedReading, ne_eq, pluralize_eq_undefined_iff, not_not]
     have base (x y : Finset (Fin 6)) (c : Fin 6) (hc : c ∈ coveredPirates) (hx : c ∉ x)
         (hy : c ∈ y) : (x, y) ∈ supClosure {p : Finset (Fin 6) × Finset (Fin 6) |
-          presupOfReferent (fun p : Finset (Fin 6) × Finset (Fin 6) ↦
+          Definite.toTrivalent (fun p : Finset (Fin 6) × Finset (Fin 6) ↦
             eachOther (fun z ↦ IsAtom z ∧ z ≤ coveredPirates) p.1 p.2)
           (fun d p ↦ (IsAtom p.1 ∧ p.1 ≤ coveredPirates) ∧ (IsAtom p.2 ∧ p.2 ≤ coveredPirates) ∧
             Relation.Map (Stares situation136) ({·}) ({·}) p.1 d) p ≠ .undefined} := by
       refine subset_supClosure ?_
-      simp only [Set.mem_ofPred_eq, ne_eq, presupOfReferent_eq_undefined_iff, not_not,
+      simp only [Set.mem_ofPred_eq, ne_eq, Definite.toTrivalent_eq_undefined_iff, not_not,
         eachOther_dom_iff]
       exact ⟨{c}, Finset.disjoint_singleton_left.2 hx,
         Finset.singleton_subset_iff.2 hy, Finset.isAtom_singleton c,
@@ -727,7 +733,7 @@ variable {τ : Type*}
 situation argument as well as its two individual arguments. -/
 noncomputable def situationWeakReading {σ : Type*} [SemilatticeSup σ] (Cov : Finset α → Prop)
     (CovS : σ → Prop) (R : Finset α → Finset α → σ → Prop) (A : Finset α) (s : σ) : Trivalent :=
-  pluralize (presupOfReferent (fun p : Finset α × Finset α × σ ↦ eachOther Cov p.1 p.2.1)
+  pluralize (Definite.toTrivalent (fun p : Finset α × Finset α × σ ↦ eachOther Cov p.1 p.2.1)
     fun d p ↦ Cov p.1 ∧ Cov p.2.1 ∧ CovS p.2.2 ∧ R p.1 d p.2.2) (A, A, s)
 
 /-- (193b): every relevant subsituation contains a distinct pair in the relation, and every member
@@ -783,7 +789,7 @@ theorem situationWeakReading_eq_undefined_iff [DecidableEq τ] {CovS : Finset τ
     situationWeakReading IsAtom CovS R A s = .undefined ↔ ¬ A.Nontrivial := by
   rw [situationWeakReading, pluralize_eq_undefined_iff, not_iff_not,
     ← mem_supClosure_sdiff_pair_iff]
-  simp only [ne_eq, presupOfReferent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
+  simp only [ne_eq, Definite.toTrivalent_eq_undefined_iff, not_not, eachOther_atom_dom_iff]
   exact ⟨map_mem_supClosure (a := (A, A, s)) (f := fun q ↦ (q.1, q.2.1)) (by simp) fun _ ↦ id,
     map_mem_supClosure (a := (A, A)) (f := fun p ↦ (p.1, p.2, s)) (by simp) fun _ ↦ id⟩
 
@@ -794,11 +800,11 @@ theorem situationWeakReading_eq_true_iff [DecidableEq τ]
       A.Nonempty ∧ SituationWeakReciprocity (fun a b t ↦ R {a} {b} {t}) A s := by
   rw [situationWeakReading, pluralize_eq_true_iff]
   have : (fun q : Finset α × Finset α × Finset τ ↦
-      presupOfReferent (fun q : Finset α × Finset α × Finset τ ↦ eachOther IsAtom q.1 q.2.1)
+      Definite.toTrivalent (fun q : Finset α × Finset α × Finset τ ↦ eachOther IsAtom q.1 q.2.1)
         (fun d q ↦ IsAtom q.1 ∧ IsAtom q.2.1 ∧ IsAtom q.2.2 ∧ R q.1 d q.2.2) q = .true) =
       fun q ↦ ∃ a b t, (a ≠ b ∧ R {a} {b} {t}) ∧ q = ({a}, {b}, {t}) := by
     ext ⟨x, y, s⟩
-    simp only [presupOfReferent_eq_true_iff]
+    simp only [Definite.toTrivalent_eq_true_iff]
     constructor
     · rintro ⟨d, hd, hx, hy, hs, hR⟩
       obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hx
@@ -931,12 +937,13 @@ theorem situationWeakReading_gap :
   · rw [situationWeakReading, pluralize_eq_true_iff]
     have base {a b : Fin 5} (t : Fin 5) (hne : a ≠ b) (h : AdjacentIn a b (poleCell t)) :
         ({a}, {b}, poleCell t) ∈ supClosure {q : Finset (Fin 5) × Finset (Fin 5) × Finset (Fin 5) |
-          presupOfReferent (fun q : Finset (Fin 5) × Finset (Fin 5) × Finset (Fin 5) ↦
+          Definite.toTrivalent (fun q : Finset (Fin 5) × Finset (Fin 5) × Finset (Fin 5) ↦
             eachOther IsAtom q.1 q.2.1)
           (fun d q ↦ IsAtom q.1 ∧ IsAtom q.2.1 ∧ q.2.2 ∈ Set.range poleCell ∧
             ∃ a b, q.1 = {a} ∧ d = {b} ∧ AdjacentIn a b q.2.2) q = .true} :=
-      subset_supClosure (presupOfReferent_eq_true_iff.2 ⟨{b}, eachOther_isAtom_singleton_of_ne hne,
-        Finset.isAtom_singleton a, Finset.isAtom_singleton b, ⟨t, rfl⟩, a, b, rfl, rfl, h⟩)
+      subset_supClosure (Definite.toTrivalent_eq_true_iff.2 ⟨{b},
+        eachOther_isAtom_singleton_of_ne hne, Finset.isAtom_singleton a,
+        Finset.isAtom_singleton b, ⟨t, rfl⟩, a, b, rfl, rfl, h⟩)
     have e : ((Finset.univ : Finset (Fin 5)), (Finset.univ : Finset (Fin 5)),
         (Finset.univ : Finset (Fin 5))) =
         ((({0} : Finset (Fin 5)), ({1} : Finset (Fin 5)), poleCell 0) ⊔

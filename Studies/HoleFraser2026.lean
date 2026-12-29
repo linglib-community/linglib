@@ -7,47 +7,47 @@ public import Studies.TonhauserEtAl2013
 public import Linglib.Data.Examples.HoleFraser2026
 public import Mathlib.Data.Set.Card
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Logic.Trivalent.Proposition
 
 /-!
 # Hole and Fraser (2026): Syntax and semantics of the *swarm* alternation
 
 In the non-base alternant of the *swarm* alternation, *the garden is swarming with bees*, a
-pluractional swarming causes a state of the garden's inside being with bees, the garden being the
-landmark of the swarming and binding the variable of the inside (69). The pluractional head (66)
-asks for more atomic subevents than a contextual threshold, so the alternant is quasi-homogeneous,
-true of every part of its events with enough atomic subevents and of no atom, and atelic, as the
-*in* and *for* adverbials of (14) show. Locatum abundance is asserted and denied by a plain *no*,
-while the alternant's scalarity and mirativity (71) are not at issue. Granting that they project,
-their judgments in neutral contexts and in belief reports put them in the class of projective
-content with obligatory local effect and no strong contextual felicity constraint. The sentence
-of an alternant is the proposition of (70) under the heads the alternant projects, of which the
-scalarity head (71a) leaves it defined where its intensity is above the upper threshold of
-normalcy and the mirative head (71b) where it is found remarkable. The non-base sentence
-presupposes a high degree, so modifiers that ask for one need no licensing context, (27),
-(30)–(32), (35), and *even* under negation, which presupposes a low one, leaves it nowhere
-defined, (38)–(40). The spine of a gerund is the hierarchy up to the highest projected head, so a
-non-base gerund reaches mirativity where a base one stops at tense, and the adverbs only the
-former admits are those of the heads in between (§4). Levin's class pages attest the alternation
-for six of the seven verb classes of (11) and star it for the verbs of modes of being involving
-motion, which her list of alternating verbs includes.
+pluractional swarming causes a state of the garden's inside being with bees. The garden is the
+landmark of the swarming and binds the variable of the inside (69). The pluractional head (66) asks
+for more atomic subevents than a contextual threshold. The alternant is therefore
+*quasi-homogeneous*, true of every part of its events with enough atomic subevents and of no atom,
+and it is atelic, as the *in* and *for* adverbials of (14) show.
+
+The abundance of the locatum is asserted and is denied by a plain *no*, while the alternant's
+scalarity and mirativity (71) are not at issue. Granting that they project, their judgments in
+neutral contexts and in belief reports put them in the class of projective content with obligatory
+local effect and no strong contextual felicity constraint. The scalarity head (71a) is defined where
+the intensity is above the upper threshold of normalcy, and the mirative head (71b) where it is
+found remarkable.
+
+The non-base sentence presupposes a high degree, so modifiers that ask for one need no licensing
+context, (27), (30)–(32), (35). *Even* under negation presupposes a low one and leaves the sentence
+nowhere defined, (38)–(40). The spine of a gerund is the hierarchy up to the highest projected head,
+so a non-base gerund reaches mirativity where a base one stops at tense, and the adverbs that only
+the former admits are those of the heads in between (§4).
 
 ## Implementation notes
 
-* (66) counts the atomic proper parts of an event, here its atomic parts, the same above a
-  threshold of one. Quasi-homogeneity takes the swarming to be quasi-homogeneous, the states of
-  central coincidence (64) and the landmark relation to be divisive, and the parts of a causing
-  event to cause parts of its state, as hypotheses; *with* is where the paper places homogeneity.
+* (66) counts the atomic proper parts of an event, here its atomic parts, the same above a threshold
+  of one. Quasi-homogeneity takes the swarming to be quasi-homogeneous, the states of central
+  coincidence (64) and the landmark relation to be divisive, and the parts of a causing event to
+  cause parts of its state, as hypotheses; *with* is where the paper places homogeneity.
 * (70) abstracts away from tense, and the heads of Cinque's hierarchy leave the proposition as it
-  is. (69) entails locatum abundance through the threshold of (66). The paper gives no semantics
-  for the replies: a plain denial is taken to say that the sentence is false, and *Hey, wait a
-  minute* to reject something the sentence presupposes.
-* *even* under negation is the paper's (36), a presupposition of a value below a low threshold,
-  and not a comparison of likelihood with the focus alternatives.
+  is. (69) entails locatum abundance through the threshold of (66). The paper gives no semantics for
+  the replies: a plain denial is taken to say that the sentence is false, and *Hey, wait a minute*
+  to reject something the sentence presupposes.
+* *even* under negation is the paper's (36), a presupposition of a value below a low threshold, and
+  not a comparison of likelihood with the focus alternatives.
 * Tonhauser, Beaver, Roberts and Simons classify projective contents, and the paper does not test
-  projection, so the class is this file's inference. The contexts of (30)–(32), a normal count,
-  are neutral about an unusually high one, and the sentences are read without *nur so*; (50a)'s
-  "isn't a big deal" bears on remarkableness as much as on amount.
+  projection, so the class is this file's inference. The contexts of (30)–(32), a normal count, are
+  neutral about an unusually high one, and the sentences are read without *nur so*; (50a)'s "isn't a
+  big deal" bears on remarkableness as much as on amount.
 * Mirativity is just below Cinque's evaluative mood, the paper's "probably right below", and
   scalarity just above his past tense (§4.1); "continuative aspect I" is his continuative. Cinque
   pairs *surprisingly* with the evaluative mood, so (52)–(53) split his class. Future tense,
@@ -156,8 +156,8 @@ inductive Head
 
 open Head
 
-/-- The paper's hierarchy, from the lowest head to the highest: Cinque's, with scalarity just
-above his past tense and mirativity just below his evaluative mood. -/
+/-- The paper's hierarchy, from the lowest head to the highest, is Cinque's with scalarity just
+above past tense and mirativity just below evaluative mood. -/
 def hierarchy : Spine Head :=
   ((Cartography.Head.hierarchy.below .modEpistemic).map cinque).append
     [scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative, cinque .moodEvaluative,

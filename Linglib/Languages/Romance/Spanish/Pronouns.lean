@@ -8,16 +8,16 @@ public import Linglib.Syntax.Category.Pronoun.Demonstrative
 
 The subject pronouns are *yo*, *tú*, *usted*, *él* and *ella* in the singular and *nosotros*,
 *nosotras*, *vosotros*, *vosotras*, *ustedes*, *ellos* and *ellas* in the plural, with *vos* for
-*tú* in some Latin-American countries. *Tú* and *vosotros* address familiars, *usted* and
-*ustedes* others; *vosotros* is used in Spain only, and in Latin America *ustedes* is the plural of
-*tú* as well as of *usted*. Descending from *Vuestra Merced* 'Your Grace', *usted* and *ustedes*
-take third-person verb forms ([butt-benjamin-2019]). *Usted* is third person in its clitics and
-reflexives as well, *yo la respeto (a usted)* 'I respect you', and it shows a person-case effect:
-the accusative *la* of *se la presentaré a los estudiantes* 'I will introduce her to the
-students' cannot refer to the addressee ([adamson-zompi-2025], after [rezac-2011]). The
-demonstratives stand before a noun and alone, where they are traditionally spelt with an accent,
-and locate their referent near the speaker (*este*), at any remove from the speaker (*ese*), and
-away from both participants (*aquel*), which suggests distance and is rarely obligatory.
+*tú* in some Latin-American countries. *Tú* and *vosotros* address familiars, *usted* and *ustedes*
+others; *vosotros* is used in Spain only, and in Latin America *ustedes* is the plural of *tú* as
+well as of *usted*. Descending from *Vuestra Merced* 'Your Grace', *usted* and *ustedes* take
+third-person verb forms (Butt and Benjamin). *Usted* is third person in its clitics and reflexives
+as well, *yo la respeto (a usted)* 'I respect you', and it shows a person-case effect: the
+accusative *la* of *se la presentaré a los estudiantes* 'I will introduce her to the students'
+cannot refer to the addressee (Adamson and Zompì, after Rezac). The demonstratives stand before a
+noun and alone, where they are traditionally spelt with an accent, and locate their referent near
+the speaker (*este*), at any remove from the speaker (*ese*), and away from both participants
+(*aquel*), which suggests distance and is rarely obligatory.
 
 ## References
 

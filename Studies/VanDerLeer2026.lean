@@ -5,42 +5,47 @@ public import Linglib.Discourse.Commitment.Frame
 public import Studies.Yamada2012
 
 /-!
-# van der Leer 2026: Speech Act Logic
+# van der Leer (2026): Speech Act Logic
 
-Van der Leer's Speech Act Logic is a propositional dynamic logic of speech acts over the
-commitment states of `Commitment.Frame`, with belief $B_a$ and commitment $C_{a,b}$ as modal
-operators. A proposition is given by its truth set in each state, since the truth of
-$C_{a,b}\pi$ changes when the commitments do, and it is $C_{a,b}$-free when that set does not
-depend on $O_{a,b}$. An assertion is Krifka's performative update:
-[it commits the speaker to a $C_{a,b}$-free content](##commits_assert), a commitment that
-[Sincerity passes on to belief](##committed_believes_of_sincere) and that
-[survives every later act](##commits_update) when the content mentions no commitment. The
-acts transform a commitment space in the sense of Cohen and Krifka, a root state with its
-cooperative continuations, and of the thesis's three levels of discourse expectation
-[a cooperative act is admissible](##admissible_of_cooperative) and every act possible, but
-[not conversely](##exists_admissible_not_cooperative). After an assertion
-[the addressee's confirmation is cooperative](##cooperative_assert_of_not_committed) and
-[the denial is not](##not_cooperative_assert_compl).
+Van der Leer's Speech Act Logic is a propositional dynamic logic of speech acts over commitment
+states, with belief $B_a$ and commitment $C_{a,b}$ as modal operators. A proposition is given by its
+truth set in each state, since the truth of $C_{a,b}\pi$ changes when the commitments do, and it is
+$C_{a,b}$-free when that set does not depend on $O_{a,b}$. An assertion is Krifka's performative
+update. It commits the speaker to a $C_{a,b}$-free content, a commitment that Sincerity passes on to
+belief and that survives every later act when the content mentions no commitment. The acts transform
+a commitment space in the sense of Cohen and Krifka, a root state with its cooperative
+continuations, and of the thesis's three levels of discourse expectation a cooperative act is
+admissible and every act possible, but not conversely. After an assertion the addressee's
+confirmation is cooperative and the denial is not.
+
+## Main results
+
+* `VanDerLeer2026.commits_assert`: an assertion commits the speaker to a content that does not
+  mention the commitment.
+* `VanDerLeer2026.committed_believes_of_sincere`: Sincerity passes the commitment on to belief.
+* `VanDerLeer2026.commits_update`: the commitment survives every later act.
+* `VanDerLeer2026.admissible_of_cooperative`: a cooperative act is admissible.
+* `VanDerLeer2026.cooperative_assert_of_not_committed`,
+  `VanDerLeer2026.not_cooperative_assert_compl`: confirmation is cooperative and denial is not.
 
 ## Implementation notes
 
 * The basic language is embedded by its semantics: a proposition is a function from states to
   world-sets, an atom a constant one, and negation and conjunction the pointwise complement and
-  meet. `IsFree a b π` holds of every formula in which $C_{a,b}$ does not occur, by
-  `isFree_const`, `IsFree.compl`, `IsFree.inf`, `IsFree.believes` and `IsFree.commits`.
+  meet. `IsFree a b π` holds of every formula in which $C_{a,b}$ does not occur, by `isFree_const`,
+  `IsFree.compl`, `IsFree.inf`, `IsFree.believes` and `IsFree.commits`.
 * The $\models_{SAL}$ claims, for every space $C$, member $c$ and world, are stated at the root,
-  $C_c$ (Definition 13) being again a space with root $c$. Theorem 32, possibility, is the
-  totality of `update`.
-* Theorem 30 is stated for a content free of every commitment operator, since
-  [an act may change a commitment the content
-  mentions](##exists_isFree_commits_not_commits_update). Theorems 29, 31 and 35 carry the
-  freeness that Definition 10 uses, whose confirmation is evaluated at the new root.
-* A state is a model of Yamada's logic of propositional commitments, in which
-  [the update is the act of asserting](##toModel_restrictCommitment) and
-  [his formulas free of an agent's commitments are free here](##isFree_realize).
-* Theorem 31(1) assumes $a \ne b$, and Theorem 36(1) that the answerer has no violation at the
-  root. The second part of Theorem 36 is not stated: in the space of all states
-  [the questioner's own assertion is cooperative](##exists_cooperative_assert_question_self).
+  $C_c$ (Definition 13) being again a space with root $c$. Theorem 32, possibility, is the totality
+  of `update`.
+* Theorem 30 is stated for a content free of every commitment operator, since [an act may change a
+  commitment the content mentions](##exists_isFree_commits_not_commits_update). Theorems 29, 31 and
+  35 carry the freeness that Definition 10 uses, whose confirmation is evaluated at the new root.
+* A state is a model of Yamada's logic of propositional commitments, in which [the update is the act
+  of asserting](##toModel_restrictCommitment) and [his formulas free of an agent's commitments are
+  free here](##isFree_realize).
+* Theorem 31(1) assumes $a \ne b$, and Theorem 36(1) that the answerer has no violation at the root.
+  The second part of Theorem 36 is not stated: in the space of all states [the questioner's own
+  assertion is cooperative](##exists_cooperative_assert_question_self).
 
 ## TODO
 
@@ -55,10 +60,9 @@ cooperative continuations, and of the thesis's three levels of discourse expecta
 * [C. Bary, *Speech acts, common ground and commitments* (2025)][bary-2025]
 * [M. Krifka, *Performative updates and the modeling of speech acts* (2024)][krifka-2024a]
 * [M. Krifka, *Structure and interpretation of declarative sentences* (2024)][krifka-2024b]
-* [A. Cohen and M. Krifka, *Superlative quantifiers and meta-speech acts*
-  (2014)][cohen-krifka-2014]
-* [M. Krifka, *Bias in Commitment Space Semantics: Declarative Questions, Negated Questions,
-  and Question Tags* (2015)][krifka-2015]
+* [A. Cohen and M. Krifka, *Superlative quantifiers and meta-speech acts* (2014)][cohen-krifka-2014]
+* [M. Krifka, *Bias in Commitment Space Semantics: Declarative Questions, Negated Questions, and
+  Question Tags* (2015)][krifka-2015]
 -/
 
 @[expose] public section

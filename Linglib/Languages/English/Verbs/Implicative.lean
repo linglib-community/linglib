@@ -5,10 +5,10 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English implicative and control verbs
 
-This file defines the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget*
-and *neglect*, the control verbs *persuade* and *promise*, the raising verb *seem*, and the
-prerequisite implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend* and *happen*,
-with the entailment each carries from its complement.
+The verbs here are the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget* and
+*neglect*, the control verbs *persuade* and *promise*, the raising verb *seem*, and the prerequisite
+implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend* and *happen*, with the entailment
+each carries from its complement.
 
 ## References
 
@@ -26,41 +26,40 @@ open ArgumentStructure Aspect Data.VerbClasses
 
 /-! ### Implicative / Control -/
 
-/-- "manage" — a positive implicative; "managed to VP" entails "VP", and on the traditional
-    analysis the agentive subject controls the complement.
-    -/
+/-- *manage* is a positive implicative; "managed to VP" entails "VP", and on the traditional
+analysis the agentive subject controls the complement. -/
 def manage : Verb where
   morphs := [.root "manage"]
   levin := none
   valency := .ofFrame toInfinitive (controller := some 0)
   implicative := ⟨.some .positive, .some .negative⟩
 
-/-- "fail" — a negative implicative; "failed to VP" entails "not VP". -/
+/-- *fail* is a negative implicative; "failed to VP" entails "not VP". -/
 def fail : Verb where
   morphs := [.root "fail"]
   levin := none
   valency := .ofFrame toInfinitive (controller := some 0)
   implicative := ⟨.some .negative, .some .positive⟩
 
-/-- "try" — subject control, no entailment -/
+/-- *try* is a verb of subject control that does not entail its complement. -/
 def try_ : Verb where
   morphs := [.root "try"]
   levin := some Levin1993.Index.«try»
   valency := .ofFrame toInfinitive (controller := some 0)
 
-/-- "persuade" — object control, "persuade X to VP" with X the agent of VP. A psychological
-    attitude verb whose object comes to form an intention; it projects the AUTHOR coordinate,
-    so control is obligatorily *de se* ([landau-2015] table (36)). -/
+/-- *persuade* is a verb of object control, as in *persuade X to VP*, with *X* the agent of the VP.
+It is a psychological attitude verb whose object comes to form an intention. It projects the AUTHOR
+coordinate, so control is obligatorily *de se* ([landau-2015] table (36)). -/
 def persuade : Verb where
   morphs := [.root "persuade"]
   levin := none
   valency := .ofFrame toInfinitive.withObject (controller := some 1)
   attitude := some (.preferential .positive)
 
-/-- "promise" — subject control across an object, "promise X to VP". A desiderative attitude
-    verb whose subject commits to a future action; [landau-2015] (5c) classifies it as
-    desiderative, hence logophoric control. Its direct object may be implicit in the double
-    object frame only, a definite (*Promise me!*; [bruening-2021]). -/
+/-- *promise* is a verb of subject control across an object, as in *promise X to VP*. It is a
+desiderative attitude verb whose subject commits to a future action, and so a verb of logophoric
+control ([landau-2015] (5c)). Its direct object may be implicit in the double object frame only, a
+definite (*Promise me!*; [bruening-2021]). -/
 def promise : Verb where
   morphs := [.root "promise"]
   levin := some Levin1993.Index.promise
@@ -73,7 +72,7 @@ def promise : Verb where
     (controllers := [some 0, some 0])
   attitude := some (.preferential .positive)
 
-/-- "remember" — implicative with infinitival ("remember to call") -/
+/-- *remember* is an implicative verb with an infinitival complement (*remember to call*). -/
 def remember : Verb where
   morphs := [.root "remember"]
   levin := some Levin1993.Index.remember
@@ -126,31 +125,28 @@ def seem : Verb where
 occasion verbs of [solstad-bott-2024] (*thank*, *criticize*, *congratulate*) presuppose an
 occasioning eventuality in a parallel way the authors draw and then set apart. -/
 
-/-- "dare" — a positive implicative whose prerequisite presupposition is courage. "Ana dared
-    to enter the cave" entails "Ana entered the cave" and presupposes that a daring action was
-    required for the complement to be realized ([nadathur-2023-implicatives] §5.2, ex. 3–4,
-    26). -/
+/-- *dare* is a positive implicative whose prerequisite presupposition is courage. "Ana dared to
+enter the cave" entails "Ana entered the cave" and presupposes that a daring action was required for
+the complement to be realized ([nadathur-2023-implicatives] §5.2, ex. 3–4, 26). -/
 def dare : Verb where
   morphs := [.root "dare"]
   levin := none
   valency := .ofFrame toInfinitive (controller := some 0)
   implicative := ⟨.some .positive, .some .negative⟩
 
-/-- "bother" — a positive implicative whose prerequisite presupposition is engagement. "He
-    bothered to answer" entails "He answered" and presupposes that apathy had to be overcome
-    ([nadathur-2023-implicatives] §2, ex. 10, 28). -/
+/-- *bother* is a positive implicative whose prerequisite presupposition is engagement. "He bothered
+to answer" entails "He answered" and presupposes that apathy had to be overcome
+([nadathur-2023-implicatives] §2, ex. 10, 28). -/
 def bother : Verb where
   morphs := [.root "bother"]
   levin := some Levin1993.Index.bother
   valency := .ofFrame toInfinitive (controller := some 0)
   implicative := ⟨.some .positive, .some .negative⟩
 
-/-- "hesitate" — polarity-reversing one-way implicative.
-    "Amira hesitated to drink a beer" ↛ "Amira did not drink a beer."
-    "Amira did not hesitate to drink a beer" → "Amira drank a beer."
-    The paper does not explicitly name the prerequisite for *hesitate*;
-    it is treated as a polarity-reversing analog of *dare*
-    ([nadathur-2023-implicatives] §6.4, ex. 45–47). -/
+/-- *hesitate* is a one-way implicative that reverses polarity, a counterpart of *dare*
+([nadathur-2023-implicatives] §6.4, ex. 45–47). *Amira did not hesitate to drink a beer* entails
+that Amira drank a beer, while *Amira hesitated to drink a beer* does not entail that Amira did
+not. -/
 def hesitate : Verb where
   morphs := [.root "hesitate"]
   levin := some Levin1993.Index.hesitate

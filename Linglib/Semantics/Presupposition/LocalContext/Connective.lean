@@ -6,11 +6,11 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Propositional.Trivalent
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Logic.Trivalent.Proposition
 public import Mathlib.Data.Set.Lattice.Bounded
 
 /-!
-# Presuppositions in context
+# Local contexts of the connectives
 
 A context set `C` admits a trivalent proposition `p` when `p` is defined throughout it, that is,
 when `C ⊆ Trivalent.dom p`. We define the local context in which the second argument of a

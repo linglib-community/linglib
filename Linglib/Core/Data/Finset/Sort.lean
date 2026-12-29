@@ -11,8 +11,8 @@ public import Mathlib.Data.Finset.Sort
 # The rank of a member of a finite set
 
 The *rank* of a member `c` of a finite set `s` in a linear order is the number of members of `s`
-less than `c`. This file defines the rank `s.rank c` and shows that it is an order isomorphism
-from `s` onto `Fin #s`, the inverse of `Finset.orderIsoOfFin`.
+less than `c`. The rank is an order isomorphism from `s` onto `Fin #s`. In `{2, 5, 7}`, for example,
+the rank of `5` is `1`.
 
 ## Main definitions
 
@@ -21,9 +21,9 @@ from `s` onto `Fin #s`, the inverse of `Finset.orderIsoOfFin`.
 
 ## Implementation notes
 
-`Finset.orderIsoOfFin` enumerates a finite set by sorting it with `List.mergeSort`, and its
-inverse does not reduce by evaluation. The rank is defined by counting, so that `decide` evaluates
-it on a concrete finite set.
+`Finset.orderIsoOfFin` enumerates a finite set by sorting it with `List.mergeSort`, and its inverse
+does not reduce by evaluation. The rank is defined by counting, so that `decide` evaluates it on a
+concrete finite set.
 -/
 
 @[expose] public section

@@ -7,18 +7,17 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.RelClasses
 
 /-!
-# Basic API for qualitative probabilities
+# Basic properties of qualitative probabilities
 
-This file proves the basic API of qualitative probabilities. On a Boolean algebra, a qualitatively
-additive relation cancels a common context disjoint from both sides, the form in which Kraft,
-Pratt and Seidenberg and Scott print additivity; with it, comparisons with disjoint sides merge
-and removing a null event changes no comparison. A qualitative probability pulls back along any
-map that preserves differences and does not send `⊤` to a null event, so along preimages of sets.
+On a Boolean algebra, a qualitatively additive relation cancels a common context disjoint from both
+sides, the form in which Kraft, Pratt and Seidenberg and Scott print additivity. Comparisons with
+disjoint sides merge and removing a null event changes no comparison. A qualitative probability
+pulls back along any map that preserves differences and does not send `⊤` to a null event, so along
+preimages of sets.
 
 ## Main results
 
-* `ComparativeProbability.rel_sup_sup_right_iff`: a common context disjoint from both sides
-  cancels.
+* `ComparativeProbability.rel_sup_sup_right_iff`: a common context disjoint from both sides cancels.
 * `ComparativeProbability.rel_sup_sup`: comparisons with disjoint sides merge.
 * `ComparativeProbability.rel_sdiff_sdiff_iff`: removing a null event changes no comparison.
 * `ComparativeProbability.isQualitativeProbability_preimage`: pulling back along maps.

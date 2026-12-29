@@ -10,16 +10,25 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Alonso-Ovalle and Moghiseh (2025): number marking in Farsi *what* interrogatives
+# Alonso-Ovalle and Moghiseh (2025): Number marking in Farsi *what* interrogatives
 
 Farsi singular *what* interrogatives, bare (*chi*) and complex (*che ketab-i*), allow singular and
-plural answers; with the differential object marker *-ro* only the bare ones do. An interrogative
-ranges over the conjunctions and disjunctions of the nonempty subsets of its domain, so [it
-presupposes only that some answer is true](##Question.presupposition_hamblin), whatever the domain's
-number. *-ro* restricts those subsets to singletons, [leaving the individuals of the
-domain](##hamblinRo_eq_image), with Dayal's presupposition. [Each interrogative is then felicitous
-on one of three domains](##Range.felicitous_eq), and [the free choice disjunctions under *must*
-disappear](##Range.freeChoice_iff). [The paper's answer judgments follow](##rows_agree).
+plural answers. With the differential object marker *-ro* only the bare ones do. An interrogative
+ranges over the conjunctions and disjunctions of the nonempty subsets of its domain, so it
+presupposes only that some answer is true, whatever the domain's number. The marker *-ro* restricts
+those subsets to singletons, leaving the individuals of the domain, with Dayal's presupposition.
+Each interrogative is then felicitous on one of three domains, and the free choice disjunctions
+under *must* disappear.
+
+## Main results
+
+* `AlonsoOvalleMoghiseh2025b.hamblinRo_eq_image`: with *-ro* it ranges over the individuals of the
+  domain.
+* `AlonsoOvalleMoghiseh2025b.Range.felicitous_eq`: each interrogative is felicitous on one of three
+  domains.
+* `AlonsoOvalleMoghiseh2025b.Range.freeChoice_iff`: which interrogatives have free choice
+  disjunctions under *must*.
+* `AlonsoOvalleMoghiseh2025b.rows_agree`: the answer judgments of the paper.
 
 ## Implementation notes
 
@@ -28,8 +37,8 @@ disappear](##Range.freeChoice_iff). [The paper's answer judgments follow](##rows
 * The paper gives no LF for its plural interrogatives. Without *-ro* a plural phrase here ranges
   over pluralities alone, the higher-order extension of Maldonado's strong plural by Alonso-Ovalle
   and Rouillard, which the paper endorses for bare phrases; extending it to complex phrases is this
-  file's choice. Competition in number applies only over individuals: [obligatory competition
-  over conjunctions and disjunctions would cost a singular phrase its plural
+  file's choice. Competition in number applies only over individuals: [obligatory competition over
+  conjunctions and disjunctions would cost a singular phrase its plural
   answers](##strengthen_hamblin_domain_singular), as those authors observe.
 * The free choice answers some informants accept to *-ro* questions under *must* are not fitted: the
   analysis predicts presupposition failure, and the paper takes them to be rejecting it.

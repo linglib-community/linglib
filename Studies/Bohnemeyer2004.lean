@@ -10,34 +10,41 @@ public import Studies.Lucy1994
 public import Linglib.Syntax.Voice.Classification
 
 /-!
-# Bohnemeyer 2004: split intransitivity, linking, and lexical representation
+# Bohnemeyer (2004): Split intransitivity, linking, and lexical representation
 
 Bohnemeyer accounts for argument linking in Yukatek Maya from event structure. Transitivizing an
-intransitive base puts its event into a causal chain of two subevents, as the causing subevent
-when the base is internally caused in the sense of [levin-hovav-1995] and as the caused one
-otherwise, and the participant of a causing subevent outranks that of the subevent it causes. So
-[the base's participant outranks the added one exactly when the base is internally
-caused](##Bohnemeyer2004.baseSubevent_lt_other_iff): an internally-caused base gains an applied
-object, an externally-caused one an instigator. [Stem class, and with it the inherent aspect on
-which Krämer and Wunderlich's rule rests](##Bohnemeyer2004.underdetermines_stemClass), and [the
-transitivizing suffix](##Bohnemeyer2004.underdetermines_suffix) each leave the linking open. The
-same hierarchy [derives the aspect-conditioned split](##Bohnemeyer2004.linking_derives_split): an
-imperfective viewpoint aligns with the initial subevent and a perfective one with the final, and
-the sole argument of an intransitive follows the role at that end. Detransitivization keeps one
-subevent of a transitive's chain, and [a passive stem keeps the causing process
-too](##Bohnemeyer2004.Detransitivization.passive_template_bind_caused).
+intransitive base puts its event into a causal chain of two subevents, as the causing subevent when
+the base is internally caused in the sense of Levin and Rappaport Hovav and as the caused one
+otherwise. The participant of a causing subevent outranks that of the subevent it causes. An
+internally caused base therefore gains an applied object, and an externally caused one an
+instigator. Stem class, and with it the inherent aspect on which Krämer and Wunderlich's rule rests,
+and the transitivizing suffix each leave the linking open. The same hierarchy derives the
+aspect-conditioned split. An imperfective viewpoint aligns with the initial subevent and a
+perfective one with the final, and the sole argument of an intransitive follows the role at that
+end. Detransitivization keeps one subevent of a transitive's chain, and a passive stem keeps the
+causing process too.
+
+## Main results
+
+* `Bohnemeyer2004.baseSubevent_lt_other_iff`: the base's participant outranks the added one if and
+  only if the base is internally caused.
+* `Bohnemeyer2004.underdetermines_stemClass`, `Bohnemeyer2004.underdetermines_suffix`: stem class
+  and the transitivizing suffix leave the linking open.
+* `Bohnemeyer2004.linking_derives_split`: the hierarchy derives the aspect-conditioned split.
+* `Bohnemeyer2004.Detransitivization.passive_template_bind_caused`: a passive stem keeps the causing
+  process.
 
 ## Implementation notes
 
-* The paper's event structures have a state-change predicate that covers change without a
-  discrete end state, a process predicate, and a process predicate for internally-caused
-  processes. `Template` has `BECOME` and one activity; both process predicates are read as `act`,
-  and causation type is recorded apart from the template.
-* The transitivization rules are represented by the place of the base's event in the derived
-  chain. The event an internally-caused base gains is generic, and `Template` has no term for it.
+* The paper's event structures have a state-change predicate that covers change without a discrete
+  end state, a process predicate, and a process predicate for internally-caused processes.
+  `Template` has `BECOME` and one activity; both process predicates are read as `act`, and causation
+  type is recorded apart from the template.
+* The transitivization rules are represented by the place of the base's event in the derived chain.
+  The event an internally-caused base gains is generic, and `Template` has no term for it.
 * The verbs, their stem classes and the causation type of each intransitive base are rows of
-  `Data/Wordlist/Bohnemeyer2004.json`, with each transitivized stem of the examples related to
-  its base; the suffix of a base is read from the morphs of that stem.
+  `Data/Wordlist/Bohnemeyer2004.json`, with each transitivized stem of the examples related to its
+  base; the suffix of a base is read from the morphs of that stem.
 
 ## TODO
 

@@ -12,12 +12,20 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Speech-act roles
 
-This file defines the two roles of a speech act, speaker and addressee. They index the agents of
-a two-party commitment model, as in Gunlogson's and Farkas and Bruce's discourse contexts, and a
-person category is a set of them together with a count of others, as in Cysouw's paradigms. A
-role's counterpart is the other participant, `SpeechAct.Role.other`, an involution without fixed
-points, so a statement about every role is a statement about a role and its counterpart
-(`SpeechAct.Role.forall_role'`). The lemmas follow those of `Bool` and `not`.
+A speech act has two *roles*, speaker and addressee. They index the agents of a two-party commitment
+model, as in Gunlogson's and Farkas and Bruce's discourse contexts, and a person category is a set
+of them together with a count of others, as in Cysouw's paradigms. The other participant is an
+involution without fixed points, so a statement about every role is a statement about a role and its
+counterpart.
+
+## Main definitions
+
+* `SpeechAct.Role`: speaker and addressee.
+* `SpeechAct.Role.other`: the other participant.
+
+## Implementation notes
+
+The lemmas follow those of `Bool` and `not`.
 
 ## References
 
@@ -39,7 +47,7 @@ inductive Role where
 
 namespace Role
 
-/-- The other participant: the addressee of the speaker and the speaker of the addressee. -/
+/-- The other participant is the addressee of the speaker and the speaker of the addressee. -/
 def other : Role → Role
   | .speaker => .addressee
   | .addressee => .speaker

@@ -11,24 +11,16 @@ public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 /-!
 # The relation a diathesis denotes
 
-A verb denotes a relation `R : A → (Fin n → E) → Ψ` of its `n` participants. A diathesis `d`
-links each participant to a slot, or to no slot.
+A verb denotes a relation `R : A → (Fin n → E) → Ψ` of its `n` participants. A diathesis `d` links
+each participant to a slot, or to no slot.
 
-We define `d.denote R : A → (Slot → E) → Ψ` as `mapIndex d.links.get R`. So `d.denote R a y` is
-the supremum of `R a x` over the tuples of participants `x` such that `x i = y s` whenever
-participant `i` is at slot `s`. A participant at no slot is existentially quantified.
+The relation `d.denote R` that the diathesis denotes is a relation of the entities at the slots. Its
+value at `y` is the supremum of `R a x` over the tuples of participants `x` such that `x i = y s`
+whenever participant `i` is at slot `s`. A participant at no slot is existentially quantified, as
+the agent of a short passive is.
 
-We show how the denotation interacts with relinking the slots of a diathesis along a partial map
-`τ` of slots. Mapping the slots of the denoted relation along `τ` gives a relation below the one
-the relinked diathesis denotes, and the two are equal when no two participants share a slot that
-`τ` sends to no slot.
-
-Reading a property at a participant before linking is reading it at the slot of that participant
-after. The denotation does not depend on the entity at a slot
-that holds no participant. In a raising diathesis the slot that the subject of a complement
-depends on is such a slot, so the relation of a raising diathesis to a proposition, taken at the
-proposition the complement forms with the entity at that slot, is raising there over the other
-slots.
+The denotation does not depend on the entity at a slot that holds no participant. In a raising
+diathesis the slot that the subject of a complement depends on is such a slot.
 
 ## Main definitions
 
@@ -40,8 +32,8 @@ slots.
 * `Diathesis.denote_relink_le`: `mapIndex τ (d.denote R) ≤ (d.relink τ gr).denote R`.
 * `Diathesis.denote_relink`: equality when no two participants share a slot that `τ` drops.
 * `Diathesis.denote_eval`: reading the property at a linked participant commutes with `denote`.
-* `Diathesis.IsRaising.isRaisingAt`: a raising diathesis denotes a relation that is raising at
-  the slot its complement's subject depends on.
+* `Diathesis.IsRaising.isRaisingAt`: a raising diathesis denotes a relation that is raising at the
+  slot its complement's subject depends on.
 
 ## References
 

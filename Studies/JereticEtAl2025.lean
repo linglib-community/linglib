@@ -7,54 +7,35 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Presupposition.Strengthening
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 
 /-!
 # Jeretič et al. (2025): Core concepts and indirect alternatives
 
-French *tous* is odd in a domain known to hold two individuals, as English *all* is beside
-*both*, though French has no word for *both*, and it is not odd in a domain of three. Jeretič,
-Bassi, Gonzalez, Yatsushiro, Meyer and Sauerland take the dual of Harbour's number features to be
-present in every language and null in French, so that the string *tous les NP* has a plural and a
-dual parse.
+French *tous* is odd in a domain known to hold two individuals, as English *all* is beside *both*,
+though French has no word for *both*, and it is not odd in a domain of three. Jeretič, Bassi,
+Gonzalez, Yatsushiro, Meyer and Sauerland take the dual of Harbour's number features to be present
+in every language and null in French, so that the string *tous les NP* has a plural and a dual
+parse.
 
-For a spell-out `spell : P → S` of parses as strings, with a meaning and a node count for each
-parse, the readings of a string are the meanings of its parses. A parse `q` bars a parse `p` when
-`q` is at most as complex as `p` and means the same, and the string of `p` has a reading that the
-string of `q` lacks. A parse is pronounceable when none bars it, and then its string is a least
-ambiguous one, by inclusion of readings, among the parses that mean the same and are at most as
-complex; the converse holds where those readings are comparable.
+The readings of a string are the meanings of its parses. One parse *bars* another if it is at most
+as complex and means the same, and the string of the other has a reading that its own string lacks.
+A parse is *pronounceable* if none bars it. An *indirect alternative* of a parse is a pronounceable
+parse, at most as complex, that means what an unpronounceable alternative of it means.
 
-An indirect alternative of `s` is a pronounceable parse, at most as complex as `s`, that means
-what an unpronounceable alternative of `s` means. A parse that bars an alternative of `s` is
-therefore an indirect alternative of `s` once it is pronounceable and the alternative is at most
-as complex as `s`.
+A noun denotes the sums of its atoms, and each parse of a sentence allows its subject a set of
+numbers of atoms, the positive numbers for a plural noun, two for a dual one, and with a numeral the
+number it names. No definite numeral is a structural alternative of the universal sentence, whose
+subject is a quantifier phrase. The dual parse of the universal sentence is a structural alternative
+of the plural one, and *les deux verres sont pleins* bars it. The definite numeral with *deux* is
+therefore an indirect alternative of the plural parse, and the one with *trois* is not. Strengthened
+by its indirect alternatives, the presupposition of the plural parse holds where the cups number one
+or more than two.
 
-A noun denotes the nonnull parts `Set.Ioc ⊥ c` of the sum `c` of its atoms, in a distributive
-join-semilattice in which every individual is the sum of its atoms and has finitely many parts, so
-that the number of atoms grades it. Harbour's features act on a region of given numbers of atoms as
-they act on those numbers, so the dual `[+minimal]` over `[−atomic]` selects the parts with two
-atoms, as the numeral *deux* does. Each parse thereby allows its subject's referent a set of
-numbers of atoms: the positive numbers for a plural noun, two for a dual one, and with a numeral
-the number it names. The definite article takes the largest member of its restrictor, which is `c`
-and exists exactly where the number of atoms of `c` is one the parse allows.
-
-The parses are those of *tous les verres sont pleins*, *les verres sont pleins*, *les deux verres
-sont pleins* and *les trois verres sont pleins*, each with either value of `[±minimal]`. No
-definite numeral is a structural alternative of the universal sentence, whose subject is a
-quantifier phrase. The dual parse of the universal sentence is a structural alternative of the
-plural one, and *les deux verres sont pleins* bars it, so the definite numeral with *deux* is an
-indirect alternative of the plural parse and the one with *trois* is not. Strengthened by its
-indirect alternatives, the presupposition of the plural parse holds where the cups number one or
-more than two; strengthened by its pronounceable structural alternatives alone it is
-unchanged. The dual parse of the plain definite is pronounceable, since every parse of another
-string is more complex.
-
-Across languages a plain quantifier is predicted to be odd in a domain of two when the language
-has a dual expression for it with at most as many nodes, a lexical dual counting one. The
-prediction is checked against the paper's judgments on nineteen sentences.
+Across languages a plain quantifier is predicted to be odd in a domain of two if the language has a
+dual expression for it with at most as many nodes.
 
 ## Implementation notes
 
@@ -62,14 +43,14 @@ prediction is checked against the paper's judgments on nineteen sentences.
   determiner `D`, a distinction the Universal Dependencies categories of `PhraseStructure.Cat` do
   not draw, and the result that no determiner phrase is the subject of an alternative rests on it.
 * `[±minimal]` is a null head between the determiner and the noun, so the spell-out of a parse is
-  its yield without that head, and the two parses of a string differ in its value alone. The
-  value `false` leaves the noun's region as it is and `true` applies `[+minimal]` to the exclusive
+  its yield without that head, and the two parses of a string differ in its value alone. The value
+  `false` leaves the noun's region as it is and `true` applies `[+minimal]` to the exclusive
   `[−atomic]` region, the paper's exhaustified `[−atomic]`. Under the reading of a bundle at its
   positive values alone, `Number.dom`, the dual restricts nothing.
-* A sentence denotes a trivalent proposition through `Presupposition.presupOfReferent`. The
+* A sentence denotes a trivalent proposition through `Definite.toTrivalent`. The
   universal quantifier and the distributivity operator both say that every atom of the subject's
-  referent is full, so *tous les NP* and *les NP* mean the same; homogeneity and non-maximality
-  are not modelled.
+  referent is full, so *tous les NP* and *les NP* mean the same; homogeneity and non-maximality are
+  not modelled.
 * Equality of meanings is equality over the worlds of one model, so the results that need two
   meanings to differ take a world that separates them as a hypothesis.
 * The grading by the number of atoms is `Mereology.gradeMinOrder`, a local instance here: on
@@ -80,11 +61,11 @@ prediction is checked against the paper's judgments on nineteen sentences.
 
 ## TODO
 
-* The combination *tous les deux*, the restriction of Avoid Ambiguity to phase boundaries, and
-  the rejected alternatives with a core concept *both* or with category-free replacement.
+* The combination *tous les deux*, the restriction of Avoid Ambiguity to phase boundaries, and the
+  rejected alternatives with a core concept *both* or with category-free replacement.
 * The lexical duals of Japanese and Icelandic are not read from a language file.
-* That the plural parse of *tous les verres sont pleins* is pronounceable, which needs a model
-  with a world that separates it from each definite numeral.
+* That the plural parse of *tous les verres sont pleins* is pronounceable, which needs a model with
+  a world that separates it from each definite numeral.
 
 ## References
 
@@ -442,7 +423,7 @@ variable (c : W → E) (full : W → Set E)
 /-- (27b), (28f), (40): a parse says of the largest member of its restrictor that its atoms are
 all full, and is undefined where the restrictor has no largest member. -/
 noncomputable def Parse.meaning (p : Parse) : W → Trivalent :=
-  presupOfReferent (fun w ↦ greatest (p.region (c w)))
+  Definite.toTrivalent (fun w ↦ greatest (p.region (c w)))
     fun x w ↦ atomsBelow x ⊆ full w
 
 /-- The presupposition of a parse holds at the worlds where it is defined. -/
@@ -453,7 +434,7 @@ variable {c full} {p q : Parse} {w : W} {m : Bool}
 theorem Parse.mem_presup_iff : w ∈ p.presup c full ↔ atomCount E (c w) ∈ p.numerosity := by
   have h : w ∈ p.presup c full ↔ ∃ x, IsGreatest (p.region (c w)) x := by
     simp only [Parse.presup, Trivalent.mem_dom, ne_eq, Parse.meaning,
-      presupOfReferent_eq_undefined_iff, not_not]
+      Definite.toTrivalent_eq_undefined_iff, not_not]
     exact greatest_dom
   rw [h]
   simp only [Parse.isGreatest_region_iff, exists_eq_left]
@@ -470,10 +451,10 @@ theorem Parse.presup_congr (h : p.meaning c full = q.meaning c full) :
 -- (19b)
 theorem Parse.meaning_apply_of_mem_presup (hp : w ∈ p.presup c full) (hq : w ∈ q.presup c full) :
     p.meaning c full w = q.meaning c full w :=
-  (presupOfReferent_of_mem (referent := fun w ↦ greatest (p.region (c w)))
+  (Definite.toTrivalent_of_mem (r := fun w ↦ greatest (p.region (c w)))
     (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
       (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hp⟩))).trans
-    (presupOfReferent_of_mem (referent := fun w ↦ greatest (q.region (c w)))
+    (Definite.toTrivalent_of_mem (r := fun w ↦ greatest (q.region (c w)))
       (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
         (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hq⟩))).symm
 

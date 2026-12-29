@@ -7,21 +7,21 @@ public import Mathlib.Data.Fintype.Basic
 # Hausa tense, aspect and mood
 
 Hausa marks tense, aspect and mood not on the verb but on a preverbal person-aspect complex (PAC),
-which a clause requires whether or not its subject is expressed: *Tàlātù zā tà dafà àbinci*
-'Talatu will cook food' against *Tàlātù tanā̀ dafà àbinci* 'Talatu is cooking food'. A PAC is a
-weak subject pronoun and a TAM marker, the marker following the pronoun except in the future and
-the allative, and in the completive the two are fused into a single heavy-syllable pronoun. The
-pronoun distinguishes nine cells: 1s, 2m, 2f, 3m, 3f, 1p, 2p, 3p, and the impersonal 4p, which
-patterns with the plurals. A TAM is the paradigm of its PACs.
+which a clause requires whether or not its subject is expressed, as in *Tàlātù zā tà dafà àbinci*
+'Talatu will cook food' against *Tàlātù tanā̀ dafà àbinci* 'Talatu is cooking food'. A PAC is a weak
+subject pronoun and a TAM marker, the marker following the pronoun except in the future and the
+allative, and in the completive the two are fused into a single heavy-syllable pronoun. The pronoun
+distinguishes nine cells: 1s, 2m, 2f, 3m, 3f, 1p, 2p, 3p, and the impersonal 4p, which patterns with
+the plurals. A TAM is the paradigm of its PACs.
 
-[newman-2000] classifies the TAMs by three rubrics. The general ones occur in ordinary affirmative
-clauses. The relative ones are those allowed or required in Rel environments, where the verb
-follows the relativizer *dà*, a question word, or any other focused element. The negative ones
-are not recorded here. The continuous is replaced in Rel environments by the Rel-continuous1 or
-the Rel-continuous2, which occur nowhere else; the completive does not occur there, and its Rel
-counterpart is the preterite, which occurs in both; the potential's Rel counterpart is the future;
-the rhetorical occurs only in Rel environments; and the subjunctive neither occurs in them nor has
-a counterpart there.
+Newman classifies the TAMs by three rubrics. The general ones occur in ordinary affirmative clauses.
+The relative ones are those allowed or required in Rel environments, where the verb follows the
+relativizer *dà*, a question word, or any other focused element. The negative ones are not recorded
+here. The continuous is replaced in Rel environments by the Rel-continuous1 or the Rel-continuous2,
+which occur nowhere else; the completive does not occur there, and its Rel counterpart is the
+preterite, which occurs in both; the potential's Rel counterpart is the future; the rhetorical
+occurs only in Rel environments; and the subjunctive neither occurs in them nor has a counterpart
+there.
 
 ## Main definitions
 
@@ -34,16 +34,16 @@ a counterpart there.
 
 * `Hausa.TAM.mem_rel_iff` — a TAM occurs in Rel environments exactly when it is its own Rel
   counterpart, so Newman's statement of the counterparts agrees with his overview table
-* `Hausa.TAM.form_ne_of_mem_relCounterparts` — a counterpart that is another TAM differs from it
-  in every cell, so the replacement is always audible
+* `Hausa.TAM.form_ne_of_mem_relCounterparts` — a counterpart that is another TAM differs from it in
+  every cell, so the replacement is always audible
 
 ## Implementation notes
 
-The forms are those of Newman's paradigm tables, in his orthography: an unmarked vowel is high,
-a grave accent marks low tone, a circumflex a falling tone on a long vowel, and a macron vowel
-length. Where he gives two Standard Hausa forms the first is recorded, the contracted *zân* and
-*zâi* of the future and the allative among them; dialect variants are left out. The neutral, the
-bare pronoun a clause takes when it repeats the TAM of the one before, is not recorded.
+The forms are those of Newman's paradigm tables, in his orthography: an unmarked vowel is high, a
+grave accent marks low tone, a circumflex a falling tone on a long vowel, and a macron vowel length.
+Where he gives two Standard Hausa forms the first is recorded, the contracted *zân* and *zâi* of the
+future and the allative among them; dialect variants are left out. The neutral, the bare pronoun a
+clause takes when it repeats the TAM of the one before, is not recorded.
 
 ## References
 

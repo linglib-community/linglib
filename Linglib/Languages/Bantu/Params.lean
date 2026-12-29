@@ -5,12 +5,10 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Bantu noun classes
 
-This file defines the types shared by the Bantu noun-class language files: the noun classes in the
-comparative numbering, the semantic cores a gender may bear, [human], [animal] and [inanimate],
-or the [non-human] of a two-way system, and the status of a gender as interpretable, bearing a
-core, or uninterpretable, purely formal ([carstens-2026]). Each language's language file says which
-classes it has and what marks them, and pairs its singular and plural classes into genders
-([carstens-1991]).
+The noun classes of the Bantu languages have a comparative numbering, and a language pairs its
+singular and plural classes into genders (Carstens). A gender may bear a semantic core, [human],
+[animal] or [inanimate], or the [non-human] of a two-way system. A gender that bears a core is
+*interpretable*, and one that is purely formal is *uninterpretable*.
 
 ## References
 

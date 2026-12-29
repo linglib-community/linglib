@@ -9,35 +9,42 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Sassoon (2013): A Typology of Multidimensional Adjectives
 
-This file formalizes the paper's corpus typology of multidimensional adjectives. A multidimensional
-adjective binds its dimensions with an implicit quantifier, and exception phrases reveal its force:
-*healthy except for high blood pressure* operates on a universal over dimensions, so an adjective is
-conjunctive when dimensional exception phrases occur with it in positive contexts, disjunctive when
-they occur under negation, and mixed when both occur alike; a type denotes the determiners it may
-bind by (`DimensionBindingType.dets`), *every*, *some*, or either as context decides. The paper's
-criterion classifies an adjective from the frequencies of dimensional uses in the two contexts,
-conjunctive or disjunctive when one is at least three times the other (`classify`), and applied to
-its sample it yields the paper's three lists (`typology`). Two predictors are tested. Antonym
-polarity: under a negation theory of antonymy the negative member of a pair is the negation of the
-positive one, so De Morgan turns a universal over dimensions into an existential, so that the
-negative antonym binds by the duals of the positive one's determiners
-(`DimensionBindingType.dets_negate`); the clearly conjunctive adjectives are all judged positive and
-the clearly disjunctive ones negative (`polarity_predicts_binding`), and within an antonym pair the
-two are never both clearly bound the same way (`antonyms_negate`). Standard type: total adjectives
-should be conjunctive and partial ones disjunctive, the mechanism being `predictedBinding`; by the
+A *multidimensional* adjective binds its dimensions with an implicit quantifier. Exception phrases
+reveal the force of the quantifier, as *healthy except for high blood pressure* operates on a
+universal over dimensions. An adjective is *conjunctive* if dimensional exception phrases occur with
+it in positive contexts, *disjunctive* if they occur under negation, and *mixed* if both occur
+alike. Sassoon classifies an adjective from the frequencies of dimensional uses in the two contexts,
+conjunctive or disjunctive if one is at least three times the other.
+
+Two predictors are tested. The first is antonym polarity. If the negative member of a pair is the
+negation of the positive one, De Morgan's law turns a universal over dimensions into an existential.
+In the sample the clearly conjunctive adjectives are all judged positive and the clearly disjunctive
+ones negative, and the two members of a pair are never both clearly bound the same way. The second
+is standard type. Total adjectives should be conjunctive and partial ones disjunctive. By the
 inference tests no total adjective is disjunctive, but partial adjectives include conjunctive ones,
-so the biconditional fails and the paper reports only a correlation with modifier-based totality
-(`total_not_disjunctive`, `partial_conjunctive_exists`). Comparatives inherit the binding of their
-base except that *worse* is milder than *bad* (`comparatives_inherit`); the readings *in more
-respects* and *on average* lie between the universal and the existential comparative
-(`comparative_every_le_majority`, `majority_le_comparative_some`).
+so the two classifications are only correlated.
+
+Comparatives inherit the binding of their base, except that *worse* is milder than *bad*. The
+readings *in more respects* and *on average* lie between the universal and the existential
+comparative.
+
+## Main results
+
+* `Sassoon2013.typology`: the criterion classifies the adjectives of the sample.
+* `Sassoon2013.DimensionBindingType.dets_negate`: the negative antonym binds by the dual
+  determiners.
+* `Sassoon2013.polarity_predicts_binding`: conjunctive adjectives are positive and disjunctive ones
+  negative.
+* `Sassoon2013.total_not_disjunctive`, `Sassoon2013.partial_conjunctive_exists`: binding and
+  standard type.
+* `Sassoon2013.comparatives_inherit`: comparatives inherit the binding of their base.
 
 ## Implementation notes
 
-The rows carry the paper's tables: the percentages of dimensional uses in positive and
-negated contexts, the polarity means in hundredths, the normalized totality index and the
-inference-test standard type. The correlations the paper reports between polarity and
-normalized conjunctivity and between totality and conjunctivity are not formalized.
+The rows carry the paper's tables: the percentages of dimensional uses in positive and negated
+contexts, the polarity means in hundredths, the normalized totality index and the inference-test
+standard type. The correlations the paper reports between polarity and normalized conjunctivity and
+between totality and conjunctivity are not formalized.
 
 ## References
 

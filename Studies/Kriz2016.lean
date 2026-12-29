@@ -105,8 +105,8 @@ instance smiled.instDecidable : ∀ p w, Decidable (smiled p w) := by
 /-- All three professors. -/
 def profs : Finset Prof := Finset.univ
 
-/-- Reception grades for the coarse QUD — Smith's anger pulls reception down
-    to `mixed`, his neutrality leaves it `positive` (§4.2). -/
+/-- Reception grades for the coarse QUD. Smith's anger pulls reception down to `mixed`, and Smith's
+neutrality leaves it `positive` (§4.2). -/
 inductive Reception where | positive | mixed | negative
   deriving DecidableEq
 
@@ -147,7 +147,7 @@ theorem smithNeutral_not_usable_fine :
 
 theorem all_not_usable_smithNeutral (q : Setoid ProfWorld)
     (h : Usable q (allPlural smiled profs) .smithNeutral) : False :=
-  absurd (Usable.eq_true_of_ofProp (p := barePlural smiled profs) h) (by decide)
+  absurd (Usable.eq_true_of_assert (p := barePlural smiled profs) h) (by decide)
 
 theorem coarse_communicates_gap :
     .smithNeutral ∈ coarseQ.saturation (Trivalent.posExt (barePlural smiled profs)) := by

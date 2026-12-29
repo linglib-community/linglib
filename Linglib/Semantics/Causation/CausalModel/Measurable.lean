@@ -6,11 +6,15 @@ public import Linglib.Semantics.Causation.CausalModel.Intervention
 /-!
 # Measurability of the solution of a causal model
 
-With a probability measure on the contexts of a causal model, the solution is a random world and
-the solution of a submodel a counterfactual one; their laws are the pushforwards of the measure.
-A finite model whose equations are measurable has a
-[measurable solution](##CausalModel.measurable_solve), and so does
-[each of its submodels](##CausalModel.measurable_solve_intervene).
+With a probability measure on the contexts of a causal model, the solution is a random world, and
+the solution of a submodel is a counterfactual one. Their laws are the pushforwards of the measure,
+which requires the solutions to be measurable.
+
+## Main results
+
+* `CausalModel.measurable_solve`: a finite model whose equations are measurable has a measurable
+  solution.
+* `CausalModel.measurable_solve_intervene`: so does each of its submodels.
 
 ## References
 

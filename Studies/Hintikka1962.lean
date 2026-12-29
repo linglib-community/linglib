@@ -10,14 +10,19 @@ public import Mathlib.Logic.Relation
 /-!
 # Hintikka (1962): Knowledge and Belief
 
-This file formalizes Hintikka's reading of consistency for sentences about knowledge and belief
-as defensibility, embeddability in a member of a model system: a family of partial descriptions
-of states of affairs linked by epistemic and doxastic alternativeness. Defensibility is
-[truth at a world of a model](##defensible_iff_exists_sat) whose knowledge is reflexive and
-transitive and whose belief is serial and transitive. Moore's sentence "p but I do not believe
-that p" is defensible but [its believed form is not](##indefensible_B_moore), and grading
-sentences by the indefensibility of their believed and known forms
-[predicts the judged sentences](##rows_judgment) but five.
+Hintikka reads the consistency of sentences about knowledge and belief as *defensibility*. A set of
+sentences is defensible if it is embeddable in a member of a *model system*, a family of partial
+descriptions of states of affairs linked by epistemic and doxastic alternativeness. Defensibility is
+truth at a world of a model whose knowledge is reflexive and transitive and whose belief is serial
+and transitive. Moore's sentence "p but I do not believe that p" is defensible but its believed form
+is not, and grading sentences by the indefensibility of their believed and known forms predicts the
+judged sentences but five.
+
+## Main results
+
+* `Hintikka1962.defensible_iff_exists_sat`: defensibility is truth at a world of a model.
+* `Hintikka1962.indefensible_B_moore`: the believed form of Moore's sentence is indefensible.
+* `Hintikka1962.rows_judgment`: the grades that indefensibility predicts for the judged sentences.
 
 ## Implementation notes
 
@@ -25,10 +30,9 @@ sentences by the indefensibility of their believed and known forms
   (C.K*) and (C.dox). The two he shows interchangeable with transitivity, (C.KK*) and (C.BB*), are
   the classes `ModelSystem.IsKKStar` and `ModelSystem.IsBBStar`: defensibility asks for both, and
   the arguments he says avoid one of them are stated for every model system.
-* A model system relates arbitrary sets of formulas; only the relations between its members
-  matter.
-* Doxastic and epistemic indefensibility are defined for one sentence, the conjunction of the
-  book's finite set of statements.
+* A model system relates arbitrary sets of formulas; only the relations between its members matter.
+* Doxastic and epistemic indefensibility are defined for one sentence, the conjunction of the book's
+  finite set of statements.
 * The judged sentences are formulas in one atom `𝐩` whose agents are the discourse roles, `none`
   being a third person.
 
@@ -110,13 +114,13 @@ namespace ModelSystem
 
 variable (S : ModelSystem V A)
 
-/-- (C.KK*) (Section 3.2): what an agent knows in a model set he knows in its epistemic
-alternatives. -/
+/-- (C.KK*) (Section 3.2) says that what an agent knows in a model set is known to the agent in its
+epistemic alternatives. -/
 class IsKKStar : Prop where
   KK_star : ∀ {a p μ ν}, μ ~[S.epi a] ν → K a p ∈ μ → K a p ∈ ν
 
-/-- (C.BB*) (Section 3.5): what an agent believes in a model set he believes in its doxastic
-alternatives. -/
+/-- (C.BB*) (Section 3.5) says that what an agent believes in a model set is believed by the agent
+in its doxastic alternatives. -/
 class IsBBStar : Prop where
   BB_star : ∀ {a p μ ν}, μ ~[S.dox a] ν → B a p ∈ μ → B a p ∈ ν
 
@@ -415,7 +419,7 @@ end ModelSystem
 
 /-- Defensibility is truth at a world of a model with transitive alternativeness, the gloss of
 Section 2.8: a set of sentences is defensible exactly when it is true together at some world in
-which everybody follows the consequences of what he knows as far as they lead him. -/
+which everybody follows the consequences of what they know as far as they lead. -/
 theorem defensible_iff_exists_sat {Γ : Set (Formula V A)} :
     Defensible Γ ↔ ∃ (W : Type (max u v)) (M : Model V A W) (_ : ∀ a, (M.epi a).IsTrans)
       (_ : ∀ a, (M.dox a).IsTrans) (w : W), Γ ⊆ M.theory w :=

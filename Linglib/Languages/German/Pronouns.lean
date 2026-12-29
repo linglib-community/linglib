@@ -5,11 +5,10 @@ public import Linglib.Syntax.Category.Pronoun.Personal
 /-!
 # German pronouns
 
-This file defines the personal pronouns of German in the nominative. The third person singular
-distinguishes three genders and the plural none. Address distinguishes the familiar *du* and
-*ihr* from the polite *Sie*, one form for a single addressee or several. *Sie* has the forms of
-the third person plural *sie* in every case, takes third person plural verb forms and binds the
-third person reflexive *sich*.
+In the personal pronouns of German the third person singular distinguishes three genders and the
+plural none. Address distinguishes the familiar *du* and *ihr* from the polite *Sie*, one form for a
+single addressee or several. *Sie* has the forms of the third person plural *sie* in every case,
+takes third person plural verb forms and binds the third person reflexive *sich*.
 
 ## Main definitions
 

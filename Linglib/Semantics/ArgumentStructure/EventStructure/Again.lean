@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Postulates
-public import Linglib.Semantics.Presupposition.Again
+public import Linglib.Semantics.Presupposition.Trigger
 
 /-!
 # *Again* at a position of an event structure template

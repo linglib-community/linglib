@@ -7,43 +7,48 @@ public import Linglib.Discourse.Accessibility
 # Kwon and Lee (2026): Accessibility Markers in Korean
 
 Korean has a null pronoun, the colloquial overt pronoun *kyay*, and demonstrative phrases such as
-*ku chinkwu* 'that friend'. Placed on the Accessibility Marking Scale, the three
-[meet its form–function criteria in order](##criteria_strictMono), so Accessibility Theory
-predicts that the more accessible the antecedent, here the subject rather than the object of the
-preceding sentence, the better the higher form fits it. Three experiments test the prediction
-with a sole antecedent, with two antecedents that gender tells apart, and with two that nothing
-tells apart. [Every contrast the paper finds has the predicted direction](##found_borne), but
-[the overt pronoun and the full noun phrase come apart only under global
-ambiguity](##found_iff): elsewhere only the null pronoun differs from the others, and
-[only the null pronoun responds to the context](##biasFound_iff). The overt pronoun of the
-ambiguous experiment prefers the object, [as in earlier work on Italian, Spanish and Korean, and
-unlike two studies of Chinese and Korean](##overt_objectBiased_iff).
+*ku chinkwu* 'that friend'. Placed on the *Accessibility Marking Scale*, the three meet its
+form–function criteria in order, so Accessibility Theory predicts that the more accessible the
+antecedent, here the subject rather than the object of the preceding sentence, the better the higher
+form fits it. Three experiments test the prediction with a sole antecedent, with two antecedents
+that gender tells apart, and with two that nothing tells apart. Every contrast found has the
+predicted direction, but the overt pronoun and the full noun phrase come apart only under global
+ambiguity. Elsewhere only the null pronoun differs from the others, and only the null pronoun
+responds to the context. The overt pronoun of the ambiguous experiment prefers the object, as in
+earlier work on Italian, Spanish and Korean, and unlike two studies of Chinese and Korean.
+
+## Main results
+
+* `KwonLee2026.criteria_strictMono`: the three forms meet the form–function criteria in order.
+* `KwonLee2026.found_borne`: every contrast found has the predicted direction.
+* `KwonLee2026.found_iff`: which contrasts are found.
+* `KwonLee2026.biasFound_iff`: only the null pronoun responds to the context.
+* `KwonLee2026.overt_objectBiased_iff`: when the overt pronoun prefers the object.
 
 ## Implementation notes
 
 * *Kyay* is placed at the unstressed-pronoun level, following the paper's argument that this
-  contraction of *ku ay* 'that child' is now a third-person pronoun. Korean demonstratives make
-  a three-way distinction and Ariel's scale a two-way one; *ku*, which is not speaker-proximate,
-  is placed with the distal demonstratives.
-* The paper credits *kyay* with more rigidity than the null pronoun, since it is used of
-  referents the speaker is familiar with. Ariel's rigidity separates names from other forms and
-  from one another, so [it does not separate the three forms](##rigidity_eq), which
-  informativity and attenuation do.
+  contraction of *ku ay* 'that child' is now a third-person pronoun. Korean demonstratives make a
+  three-way distinction and Ariel's scale a two-way one; *ku*, which is not speaker-proximate, is
+  placed with the distal demonstratives.
+* The paper credits *kyay* with more rigidity than the null pronoun, since it is used of referents
+  the speaker is familiar with. Ariel's rigidity separates names from other forms and from one
+  another, so [it does not separate the three forms](##rigidity_eq), which informativity and
+  attenuation do.
 * A contrast is found when the p-value printed for it is below .05; one the paper reports only as
-  not significant is not found. The printed estimates change sign with the coding of each model,
-  so the direction of a contrast is read from the means.
-* The accuracy of Experiment 2 is given the prediction the paper states for its naturalness
-  ratings, which are those of correctly answered trials. The naturalness ratings of Experiment
-  3, taken under whichever reading a participant chose, carry no prediction.
-* The earlier studies' figures are those the paper's introduction reports. Where it gives only
-  the share of object antecedents for an overt pronoun, the share of subject antecedents is its
+  not significant is not found. The printed estimates change sign with the coding of each model, so
+  the direction of a contrast is read from the means.
+* The accuracy of Experiment 2 is given the prediction the paper states for its naturalness ratings,
+  which are those of correctly answered trials. The naturalness ratings of Experiment 3, taken under
+  whichever reading a participant chose, carry no prediction.
+* The earlier studies' figures are those the paper's introduction reports. Where it gives only the
+  share of object antecedents for an overt pronoun, the share of subject antecedents is its
   complement.
 
 ## TODO
 
 * The stimuli the paper prints are not encoded as examples.
-* The earlier studies' figures should come from those studies' own tables once they are
-  formalized.
+* The earlier studies' figures should come from those studies' own tables once they are formalized.
 
 ## References
 

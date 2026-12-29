@@ -11,34 +11,38 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Hansson (2010): Consonant Harmony: Long-Distance Interaction in Phonology
 
-This file formalizes the Navajo sibilant harmony with which Hansson opens his survey of
-consonant harmony (section 1.1, and the case study of section 2.4.1.1). The alveolar and
-postalveolar sibilant series cannot co-occur, and when morpheme concatenation juxtaposes them
-the rightmost sibilant determines the anteriority of every sibilant before it, across any
-vowels and non-sibilant consonants in between (3), (4), (6). The sibilants are the [+strident]
-segments, and the harmony is agreement in [anterior] on their tier, a tier-based strictly
-2-local language. The map `anticipatory` writes the rightmost sibilant's [anterior] value into
-every sibilant, and its fixed points are exactly the words of that language,
-`mem_language_iff_anticipatory_eq`. It leaves the trigger and everything off the tier in place
-and neutralizes the contrast in the sibilants it targets, the three characteristics the book
-draws from (4). It is the search-and-copy run, from the right, of the substrate's harmony
-`System` over segments with [anterior] as its feature, the decomposition Rose and Walker share
-with the vowel harmonies of the language files, `anticipatory_eq_apply`. The book's own
-qualification (section 3.1.2) is the perseveratory assimilation of the first-person subject
-prefix after the s-perfective and s-destruct prefixes (12), (14), which the anticipatory map
-mispredicts, `perseveratory_rows`, while harmony from the root still overrides it (15).
+Hansson opens a survey of consonant harmony with the sibilant harmony of Navajo (section 1.1, and
+the case study of section 2.4.1.1). The alveolar and postalveolar sibilant series cannot co-occur,
+and when morpheme concatenation juxtaposes them the rightmost sibilant determines the anteriority of
+every sibilant before it, across any vowels and non-sibilant consonants in between (3), (4), (6).
+The sibilants are the [+strident] segments, and the harmony is agreement in [anterior] on their
+tier, a tier-based strictly 2-local language. The harmony map writes the rightmost sibilant's
+[anterior] value into every sibilant, and its fixed points are exactly the words of that language.
+It leaves the trigger and everything off the tier in place and neutralizes the contrast in the
+sibilants it targets, the three characteristics the book draws from (4). The book's own
+qualification (section 3.1.2) is the *perseveratory* assimilation of the first-person subject prefix
+after the s-perfective and s-destruct prefixes (12), (14), which the anticipatory map mispredicts,
+while harmony from the root still overrides it (15).
+
+## Main results
+
+* `Hansson2010.mem_language_iff_anticipatory_eq`: the fixed points of the harmony map are the words
+  of the tier-based language.
+* `Hansson2010.anticipatory_eq_apply`: the harmony map is a search-and-copy system run from the
+  right.
+* `Hansson2010.perseveratory_rows`: the forms with perseveratory assimilation.
 
 ## Implementation notes
 
-A segment's class on the tier, `sibilantClass`, is its [anterior] value, and the book's claims
-about the examples concern the classes on the tier, so the rows of `Data.Examples.Hansson2010`
-are read for their sibilants and compared class by class. Voicing, which the s-perfective
-changes in (4b) and (4c) under a condition the book sets aside, and the glottalization of
-affricates are not compared. The Navajo sibilants are the chart's without [distributed], on which
-the chart's alveolar and postalveolar series also differ, so that anteriority is the whole of
-the contrast the harmony changes. The book's correspondence-theoretic analysis (chapters 4 and 5),
-its typological survey (chapter 2), and its speech-error account (chapter 6) are not formalized;
-Agreement by Correspondence is [rose-walker-2004]'s.
+A segment's class on the tier, `sibilantClass`, is its [anterior] value, and the book's claims about
+the examples concern the classes on the tier, so the rows of `Data.Examples.Hansson2010` are read
+for their sibilants and compared class by class. Voicing, which the s-perfective changes in (4b) and
+(4c) under a condition the book sets aside, and the glottalization of affricates are not compared.
+The Navajo sibilants are the chart's without [distributed], on which the chart's alveolar and
+postalveolar series also differ, so that anteriority is the whole of the contrast the harmony
+changes. The book's correspondence-theoretic analysis (chapters 4 and 5), its typological survey
+(chapter 2), and its speech-error account (chapter 6) are not formalized; Agreement by
+Correspondence is [rose-walker-2004]'s.
 
 ## References
 

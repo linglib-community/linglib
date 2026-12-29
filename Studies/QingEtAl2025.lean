@@ -17,29 +17,35 @@ public import Linglib.Data.Languages
 
 Qing, Özyıldız, Roelofsen, Romero and Uegaki classify nonveridical preferential predicates by
 clausal distributivity and evaluative valence. Uegaki and Sudo derive the antirogativity of *hope*
-from two assumptions, that the predicate is clausally distributive and that it presupposes
-Threshold Significance. Neither holds in general: *worry* and Mandarin *qidai* relate the holder to
-the question and to no particular answer, and negative predicates such as *fear* lack the
-presupposition. Composition with a question is therefore
-[L-analytic, and the predicate antirogative, exactly for the distributive positive
-class](##QingEtAl2025.isLAnalytic_iff_class). Of distributivity, the derivation uses
-[only the inference from an answer to the question](##QingEtAl2025.trueWhereDefined_positive_iff):
-a predicate that fails only the converse inference, from the question to an answer,
-[is still L-analytic under the presupposition](##QingEtAl2025.isLAnalytic_degreeComparisonOr).
+from two assumptions, that the predicate is clausally distributive and that it presupposes Threshold
+Significance. Neither holds in general. *Worry* and Mandarin *qidai* relate the holder to the
+question and to no particular answer, and negative predicates such as *fear* lack the
+presupposition. Composition with a question is therefore L-analytic, and the predicate antirogative,
+exactly for the distributive positive class. Of distributivity, the derivation uses only the
+inference from an answer to the question. A predicate that fails only the converse inference, from
+the question to an answer, is still L-analytic under the presupposition.
+
+## Main results
+
+* `QingEtAl2025.isLAnalytic_iff_class`: composition with a question is L-analytic exactly for the
+  distributive positive class.
+* `QingEtAl2025.trueWhereDefined_positive_iff`: when composition is true wherever it is defined.
+* `QingEtAl2025.isLAnalytic_degreeComparisonOr`: a predicate that fails only the converse inference
+  is still L-analytic.
 
 ## Implementation notes
 
-The entry of a predicate records its valence and nothing of its distributivity, which is a
-property of the meaning: the presupposition is a function of the valence, and the results on
-distributivity are stated of any assertion that compares degrees on declaratives.
+The entry of a predicate records its valence and nothing of its distributivity, which is a property
+of the meaning: the presupposition is a function of the valence, and the results on distributivity
+are stated of any assertion that compares degrees on declaratives.
 
-Rows carry the article's truth values where it gives them and its acceptability marks otherwise.
-A row marks its predicate by a span that names the language file entry. The four rows that test
-the presupposition on a veridical preferential, *like*, *be happy*, *hate* and *be upset*, mark the
-word and record the valence the article gives it. Spanish *temer* with a polar question and
-Mandarin *haipa* with a constituent question are recorded and not predicted: the article leaves
-them unexplained. It sets aside *hope* with a *whether* complement, whose status speakers dispute,
-as a matter for nonclassical composition, and no row records one.
+Rows carry the article's truth values where it gives them and its acceptability marks otherwise. A
+row marks its predicate by a span that names the language file entry. The four rows that test the
+presupposition on a veridical preferential, *like*, *be happy*, *hate* and *be upset*, mark the word
+and record the valence the article gives it. Spanish *temer* with a polar question and Mandarin
+*haipa* with a constituent question are recorded and not predicted: the article leaves them
+unexplained. It sets aside *hope* with a *whether* complement, whose status speakers dispute, as a
+matter for nonclassical composition, and no row records one.
 
 ## TODO
 

@@ -5,12 +5,11 @@ public import Linglib.Semantics.Quantifier.Determiner
 /-!
 # French determiners
 
-This file records the French determiners the studies consume. The quantificational determiners
-are `QuantificationalDeterminer` records with the readings the literature makes available for
-them, so `⟦tous⟧` is `{every}`. French has no lexical dual universal, and Jeretic and
-colleagues take *les deux* to serve as its indirect alternative, marked with the dual number it
-realizes; *toujours* is the adverbial universal they set beside English *always*, and has no
-determiner reading. The articles *un* and *les* are `Article`s.
+A French quantificational determiner is entered with the readings the literature makes available for
+it, so *tous* has the one reading of *every*. French has no lexical dual universal, and Jeretic and
+colleagues take *les deux* to be its indirect alternative, marked with the dual number it realizes.
+*Toujours* is the adverbial universal they set beside English *always*, and has no determiner
+reading.
 
 ## References
 
@@ -55,14 +54,14 @@ def toujours : QuantificationalDeterminer :=
 
 /-! ## Articles -/
 
-/-- *un* — indefinite article, singular. -/
+/-- *un* is the singular indefinite article. -/
 def un : Article :=
   { form := "un"
   , definiteness := {.nonSpecific, .specific}
   , exponent := .dedicatedMorpheme
   , numberRestriction := some .singular }
 
-/-- *les* — definite plural article. -/
+/-- *les* is the plural definite article. -/
 def les : Article :=
   { form := "les"
   , definiteness := {.definite}

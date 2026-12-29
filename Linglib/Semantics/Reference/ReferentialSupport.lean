@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modification.Basic
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 
 /-!
 # Referential support

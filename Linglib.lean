@@ -163,8 +163,6 @@ import Linglib.Semantics.Plurality.Groups
 import Linglib.Semantics.Plurality.Reciprocal
 import Linglib.Semantics.Possession.Quantifier
 import Linglib.Semantics.Possession.Relationalizer
-import Linglib.Semantics.Presupposition.Basic
-import Linglib.Semantics.Presupposition.Context
 import Linglib.Semantics.Questions.Bias
 import Linglib.Semantics.Questions.Partition.Basic
 import Linglib.Semantics.Reference.Context.Basic

@@ -120,7 +120,7 @@ def naay : Noun := { form := "naay", gloss := "dog", gender := .neut, rational :
 /-- *puune* 'cat', neuter. -/
 def puune : Noun := { form := "puune", gloss := "cat", gender := .neut, rational := false }
 
-/-- The nouns of Corbett's assignment table, his masculine heavenly bodies, and his
+/-- The nouns of Corbett's assignment table, with the masculine heavenly bodies and the
 coordinations. -/
 def allNouns : List Noun :=
   [aaN, civaN, peN, kaali, maram, viiTu, cuuriyan, cantiran, raaman, murukan, akkaa, tankacci,

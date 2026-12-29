@@ -13,24 +13,29 @@ public import Linglib.Logic.Modal.Defs
 /-!
 # Fox and Hackl (2006): The Universal Density of Measurement
 
-This file formalizes Fox and Hackl's Universal Density of Measurement, the claim that the
-measurement scales of natural language semantics are dense, and the single mechanism it drives
-through scalar implicatures, *only*, degree questions and definite descriptions. Each maximizes a
-property of degrees with MAXinf, the most informative true degree, which is Dayal's strongest true
-answer of that property (`Question.IsStrongestTrueAnswer`), and the Constraint on Interval
-Maximization, `not_hasStrongestTrueAnswer_of_isNecessarilyOpen`, says this fails on a property that
-necessarily describes an open interval. *More than d* and *not … d* are such properties, so they
-carry no implicature, reject *only*, and make negative islands; a universal modal closes the
-interval (`hasStrongestTrueAnswer_box`) and an existential modal does not
-(`not_isGreatest_diamond`); at cardinality granularity *more than n* exhaustifies to *exactly n + 1*
-(`moreThan_exact_nat`).
+The *Universal Density of Measurement* is the claim that the measurement scales of natural language
+semantics are dense. Fox and Hackl derive from it the behaviour of scalar implicatures, *only*,
+degree questions and definite descriptions. Each maximizes a property of degrees, returning the most
+informative true degree. The *Constraint on Interval Maximization* says that this fails on a
+property that necessarily describes an open interval. *More than d* and *not … d* are such
+properties, so they carry no implicature, reject *only*, and make negative islands. A universal
+modal closes the interval and an existential modal does not. At cardinality granularity *more than
+n* would exhaustify to *exactly n + 1*.
+
+## Main results
+
+* `FoxHackl2006.not_hasStrongestTrueAnswer_of_isNecessarilyOpen`: the Constraint on Interval
+  Maximization.
+* `FoxHackl2006.hasStrongestTrueAnswer_box`: a universal modal closes the interval.
+* `FoxHackl2006.not_isGreatest_diamond`: an existential modal does not.
+* `FoxHackl2006.moreThan_exact_nat`: the exhaustified *more than n* on the natural numbers.
 
 ## Implementation notes
 
 On a strictly antitone family the most informative degree is the greatest true one
-(`Question.hasStrongestTrueAnswer_range_iff_isGreatest`), so density removes it exactly when
-the true set is open at its informative end; the downward-monotone cases are the order duals.
-The paper's example sentences are the rows of `Examples.all`.
+(`Question.hasStrongestTrueAnswer_range_iff_isGreatest`), so density removes it exactly when the
+true set is open at its informative end; the downward-monotone cases are the order duals. The
+paper's example sentences are the rows of `Examples.all`.
 
 ## References
 

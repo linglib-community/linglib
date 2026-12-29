@@ -8,36 +8,43 @@ public import Mathlib.Order.SuccPred.Nat
 /-!
 # Spector (2013): Bare Numerals and Scalar Implicatures
 
-Spector compares four accounts of bare numerals: the neo-Gricean account, on which a numeral means
-*at least n* and *exactly n* is a scalar implicature; the underspecification account, on which
-context picks *at least*, *exactly* or *at most*; Breheny's account, on which a numeral means
-*exactly n*; and the ambiguity account, on which it means *at least n* or *exactly n*. On
-distributive predicates [Kadmon's rule (7) is the *at least* reading](##collection_iff_atLeast)
-and [Geurts's unique-collection entry (42) the *exactly* reading](##uniqueCollection_iff_exactly),
-and the exhaustivity operator (45) turns the first into the second. The requirement sentences
-(30), (39) and (40) are judged as [their *at least* reading predicts](##requirement_rows): an
-*at most* reading would make the Fields-medal sentence true and the *exactly* reading would make
-the voting-age sentence false. An *at most* reading arises only as the exact reading strengthened
-by background knowledge, so [only where it entails the exact reading](##atMost_eq_exact_inter_iff),
-in a downward-entailing environment. Exhaustifying under *whenever*, above a requirement, gives
-[the intermediate reading of the professor example](##intermediate_parse_iff).
+Spector compares four accounts of bare numerals. On the neo-Gricean account a numeral means *at
+least n* and *exactly n* is a scalar implicature. On the underspecification account context picks
+*at least*, *exactly* or *at most*. On Breheny's account a numeral means *exactly n*, and on the
+ambiguity account it means *at least n* or *exactly n*. On distributive predicates Kadmon's rule (7)
+is the *at least* reading and Geurts's unique-collection entry (42) the *exactly* reading, and the
+exhaustivity operator (45) turns the first into the second. The requirement sentences (30), (39) and
+(40) are judged as their *at least* reading predicts. An *at most* reading would make the
+Fields-medal sentence true and the *exactly* reading would make the voting-age sentence false. An
+*at most* reading arises only as the exact reading strengthened by background knowledge, so only
+where it entails the exact reading, in a downward-entailing environment. Exhaustifying under
+*whenever*, above a requirement, gives the intermediate reading of the professor example.
+
+## Main results
+
+* `Spector2013.collection_iff_atLeast`: Kadmon's rule gives the *at least* reading.
+* `Spector2013.uniqueCollection_iff_exactly`: Geurts's entry gives the *exactly* reading.
+* `Spector2013.requirement_rows`: the requirement sentences are judged as their *at least* reading
+  predicts.
+* `Spector2013.atMost_eq_exact_inter_iff`: when the *at most* reading arises from background
+  knowledge.
+* `Spector2013.intermediate_parse_iff`: the intermediate reading of the professor example.
 
 ## Implementation notes
 
-* A numeral's readings are the intervals `Comparison.interval` of a count or a degree, and
-  the lexical entries reach them on the count of `P ∩ Q` in a finite domain.
+* A numeral's readings are the intervals `Comparison.interval` of a count or a degree, and the
+  lexical entries reach them on the count of `P ∩ Q` in a finite domain.
 * A modal environment is the set `A` of values its base allows: a requirement holds when every
   allowed value lies in the reading, `A ⊆ I`, and a permission when one does, `(A ∩ I).Nonempty`.
 * The exhaustivity operator (45) holds of a member of the alternatives where it is the most
   informative true one, which is `Exhaustification.exh`
-  (`Exhaustification.mem_exh_iff_isLeast_of_mem`). On requirements over the *at least* readings
-  that is where the numeral is the greatest one required (`mem_exh_required_iff`), which on the
-  naturals is to deny the next one (`IsLowerSet.isGreatest_iff_of_covBy`), as the paper computes
-  (50).
-* The judged sentences are the rows of `Examples.all`, cited by label where a theorem states what
-  a reading predicts of them; their contexts are prose, so no theorem reads a row.
-* Prosody, the metalinguistic use of negation and the acquisition and processing evidence the
-  paper reviews are not formalized.
+  (`Exhaustification.mem_exh_iff_isLeast_of_mem`). On requirements over the *at least* readings that
+  is where the numeral is the greatest one required (`mem_exh_required_iff`), which on the naturals
+  is to deny the next one (`IsLowerSet.isGreatest_iff_of_covBy`), as the paper computes (50).
+* The judged sentences are the rows of `Examples.all`, cited by label where a theorem states what a
+  reading predicts of them; their contexts are prose, so no theorem reads a row.
+* Prosody, the metalinguistic use of negation and the acquisition and processing evidence the paper
+  reviews are not formalized.
 
 ## References
 

@@ -10,24 +10,28 @@ public import Linglib.Semantics.Polarity.Basic
 /-!
 # Karlsson (2017): Finnish: A Comprehensive Grammar
 
-This file formalizes Karlsson's rules for the case of a Finnish object and his tables of endings.
-The object is *partitive* if the sentence is negative, the action irresultative or the quantity
-indefinite, and otherwise takes a *total-object case*: the accusative for a personal pronoun, the
-nominative for a numeral or a plural, and for a singular the genitive, or the nominative under an
-imperative, a passive, an obligation or an infinitival subject. [The partitive is thus the
-stronger case](##Object.case_eq_part_iff). The Finnish language file's morphotactics derives [the
-printed object of each of the grammar's examples in the case the rules assign](##rows_derived), and
-[the forms of its tables](##forms_derived), from their stems. The printed form is the only one it
-derives, unless [an ending has a variant](##HasVariant).
+The case of a Finnish object follows from a few rules. The object is *partitive* if the sentence is
+negative, the action irresultative or the quantity indefinite, and otherwise takes a *total-object
+case*. This is the accusative for a personal pronoun, the nominative for a numeral or a plural, and
+for a singular the genitive, or the nominative under an imperative, a passive, an obligation or an
+infinitival subject. The partitive is thus the stronger case. The printed objects of the grammar's
+examples and the forms of its tables derive from their stems by the morphotactics of Finnish.
+
+## Main results
+
+* `Karlsson2017.Object.case_eq_part_iff`: when the object is partitive.
+* `Karlsson2017.rows_derived`: the printed object of each example is derived in the case the rules
+  assign.
+* `Karlsson2017.forms_derived`: the forms of the grammar's tables are derived.
 
 ## Implementation notes
 
 * Resultativity is the grammar's own notion, whether the action leads to a result, and is not
   identified with telicity.
 * A row records its sentence as the grammar segments it and marks the object, which the grammar
-  prints in italics. The data declares the grammar's boundary symbols, and the object's stem is
-  its morphs before the first inflectional boundary, compound and derivational boundaries lying
-  within the stem.
+  prints in italics. The data declares the grammar's boundary symbols, and the object's stem is its
+  morphs before the first inflectional boundary, compound and derivational boundaries lying within
+  the stem.
 * The language file's phonemes do not write the *g* of *digi=kamera-n*, so one example goes unread.
 * A form of the tables is read in the Finnish case whose comparative label is its cell's case.
 
@@ -96,7 +100,7 @@ def totalCase (o : Object) : Finnish.Case :=
   | .numeral, _ | .other, .plural => .nom
   | .other, .singular => if o.clause = .finite then .gen else .nom
 
-/-- The case of the object: the partitive under any partitive condition, and otherwise the
+/-- The case of the object is the partitive under any partitive condition, and otherwise the
 total-object case (section 13.3.1). -/
 def case (o : Object) : Finnish.Case := if o.IsPartitive then .part else o.totalCase
 
@@ -261,7 +265,7 @@ def cliticOf : Wordlist.Clitic → Clitic
 def numberOf (c : Wordlist.Cell) : Number.SgPl :=
   if (c.features.number : Option UD.Number) = some .Plur then .plural else .singular
 
-/-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
+/-- The word of a form of the tables in the case `c` is the stem the grammar segments off, then
 the function ending of its infinitive, the endings of its number and of `c`, its possessive
 ending and its clitic. -/
 def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do

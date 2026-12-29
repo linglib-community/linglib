@@ -10,25 +10,32 @@ public import Linglib.Data.Languages
 /-!
 # Kramer (2015): The Morphosyntax of Gender
 
-This file formalizes the book's account of nominals with more than one n. Kramer's Highest Gender
-Hypothesis says that such a nominal [agrees as its highest n would over a bare
-root](##Kramer2015.highestGender). She derives it from cyclicity: each n is a cyclic head that
-sends the nPs below it to spell-out, so a gender probe above the nominal searches its last cycle
-alone. On a hierarchical alternative the probe searches down for the highest n bearing a gender.
-The two [differ exactly where the cyclic probe fails above a gendered
-n](##Kramer2015.cyclicGender_ne_hierarchicalGender_iff), as [when a plain n tops a gendered
-one](##Kramer2015.plain_over_gendered). There the cyclic probe ends as it began, so the analysis
+A nominal may have more than one n, as a derived noun does. Kramer's *Highest Gender Hypothesis*
+says that such a nominal agrees as its highest n would over a bare root. It follows from cyclicity.
+Each n is a cyclic head that sends the nPs below it to spell-out, so a gender probe above the
+nominal searches its last cycle alone. On a hierarchical alternative the probe searches down for the
+highest n bearing a gender. The two differ exactly where the cyclic probe fails above a gendered n,
+as when a plain n tops a gendered one. There the cyclic probe ends as it began, so the analysis
 needs Agree to fail without a crash. A failed probe is spelled out by the Vocabulary Item that
-mentions no gender, the default gender of the language, and [the nominals of the chapter show that
-gender](##Kramer2015.cyclicGender_rows) where the analyses part, as in Amharic *ɨnnat-ɨnnät*
-'motherhood', masculine, and German *Städt-chen* 'little town', neuter. A diminutive that keeps
-the gender of its base [is not an n](##Kramer2015.cyclicGender_concat_dim).
+mentions no gender, the default gender of the language, and the nominals of the chapter show that
+gender where the analyses part, as in Amharic *ɨnnat-ɨnnät* 'motherhood', masculine, and German
+*Städt-chen* 'little town', neuter. A diminutive that keeps the gender of its base is not an n.
+
+## Main results
+
+* `Kramer2015.highestGender`: a nominal agrees as its highest n would over a bare root.
+* `Kramer2015.cyclicGender_ne_hierarchicalGender_iff`: the two probes differ exactly where the
+  cyclic one fails above a gendered n.
+* `Kramer2015.plain_over_gendered`: they differ when a plain n tops a gendered one.
+* `Kramer2015.cyclicGender_rows`: the nominals of the chapter show the default gender where the
+  analyses part.
+* `Kramer2015.cyclicGender_concat_dim`: a diminutive that keeps the gender of its base is not an n.
 
 ## Implementation notes
 
 * A head is a categorizer or a diminutive head adjoined to the nominal. The cyclic heads are the
-  category-defining ones, `Minimalist.Cat.IsCategorizer`, and the diminutive head is neither
-  cyclic nor gendered.
+  category-defining ones, `Minimalist.Cat.IsCategorizer`, and the diminutive head is neither cyclic
+  nor gendered.
 * A row lists the heads of its nominal innermost first, as the book's trees give them; the Spanish
   base nouns have the n the book's analysis of Spanish assigns them.
 * The gender a target shows is the exponent of the features its probe copied. The vocabularies

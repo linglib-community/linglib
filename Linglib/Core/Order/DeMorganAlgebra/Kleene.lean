@@ -10,12 +10,12 @@ public import Linglib.Core.Order.DeMorganAlgebra.Basic
 /-!
 # Kleene lattices
 
-This file defines Kleene's law for a lattice with an involutive complement: a contradiction
-`a ⊓ aᶜ` lies below every excluded middle `b ⊔ bᶜ`. Kalman's "normal" lattices with involution are
-the distributive lattices satisfying it, and with bounds they are the **Kleene algebras**. Every
-Boolean algebra satisfies the law, since there a contradiction is the least element, and so does
-every chain with an involutive complement, of which Kleene's three truth values are the standard
-example that is not Boolean.
+*Kleene's law* for a lattice with an involutive complement says that a contradiction `a ⊓ aᶜ` lies
+below every excluded middle `b ⊔ bᶜ`. Kalman's "normal" lattices with involution are the
+distributive lattices satisfying it, and with bounds they are the *Kleene algebras*. Every Boolean
+algebra satisfies the law, since there a contradiction is the least element, and so does every chain
+with an involutive complement, of which Kleene's three truth values are the standard example that is
+not Boolean.
 
 Kleene's law says that an element below its own complement lies below every element above its own
 complement. An element equal to its complement is both, so a lattice satisfying the law has at most

@@ -9,48 +9,51 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
 /-!
-# Hyman 2003: suffix ordering in Bantu
+# Hyman (2003): Suffix ordering in Bantu
 
-Hyman argues that the order of the Bantu verbal extensions, causative, applicative, reciprocal
-and passive, follows a Pan-Bantu template, CARP, and not semantic scope or Baker's Mirror
-Principle. TEMPLATE licenses sequences in the template's order, and suffix-specific MIRROR
-constraints license a sequence in the order of scope as an override; the licensors are ranked,
-sometimes freely, and a candidate succeeds at the first licensor down the ranking by which it is
-licensed. In Chichewa a reciprocal inside a causative surfaces in the templatic order or the
-mirror order, [while the mirror order has only the compositional
-reading](##asymmetric_compositionality), and a reciprocal inside an applicative surfaces in the
-templatic order or [with the reciprocal doubled](##applicative_reciprocal), a mirror override
-that the template repairs. The model reproduces the paper's five tableaux for three extensions
-[ranking by ranking](##tableaux_49), and [no licensed candidate repeats a
-suffix](##outputs_isChain_ne).
+Hyman argues that the order of the Bantu verbal extensions, causative, applicative, reciprocal and
+passive, follows a Pan-Bantu template, CARP, and not semantic scope or Baker's Mirror Principle.
+TEMPLATE licenses sequences in the template's order, and suffix-specific MIRROR constraints license
+a sequence in the order of scope as an override. The licensors are ranked, sometimes freely, and a
+candidate succeeds at the first licensor down the ranking by which it is licensed. In Chichewa a
+reciprocal inside a causative surfaces in the templatic order or the mirror order, while the mirror
+order has only the compositional reading, and a reciprocal inside an applicative surfaces in the
+templatic order or with the reciprocal doubled, a mirror override that the template repairs.
+
+## Main results
+
+* `Hyman2003.asymmetric_compositionality`: the mirror order has only the compositional reading.
+* `Hyman2003.applicative_reciprocal`: a reciprocal inside an applicative is templatic or doubled.
+* `Hyman2003.tableaux_49`: the paper's tableaux for three extensions.
+* `Hyman2003.outputs_isChain_ne`: no licensed candidate repeats a suffix.
 
 ## Implementation notes
 
 * Hyman's tableaux mark the sequences a licensor licenses rather than violations. A candidate is
-  licensed by a set of licensors when every suffix lies in a sequence one of them licenses and
-  every adjacent pair either rises in the template or is an override one of them licenses. The
-  evaluation, a candidate winning at the first rank by which it is licensed, is the
-  lexicographic minimization of the profile whose `k`-th entry says whether the top `k + 1`
-  licensors fail to license the candidate, evaluated by the substrate's `Constraint.eval`.
+  licensed by a set of licensors when every suffix lies in a sequence one of them licenses and every
+  adjacent pair either rises in the template or is an override one of them licenses. The evaluation,
+  a candidate winning at the first rank by which it is licensed, is the lexicographic minimization
+  of the profile whose `k`-th entry says whether the top `k + 1` licensors fail to license the
+  candidate, evaluated by the substrate's `Constraint.eval`.
 * A pair in the template's order needs no licensor of its own, only its two suffixes do: in the
-  paper's tableaux *mang-an-its-il-an-* succeeds by MIRROR (R, C) and the conjunction with
-  TEMPLATE ranked below both.
-* The conjunction `MIRROR (x, y) & TEMPLATE` licenses the three suffixes of an `x … y x`,
-  adjacent or not, all or nothing. A candidate doubles a suffix only where a conjunction of the
-  grammar licenses the doubling, whatever its rank: the same form also succeeds with the
-  conjunction ranked last and not invoked.
-* Chichewa's licensors are TEMPLATE, MIRROR (R, C) and the conjunction for (R, A), freely
-  ranked, as the appendix ranks them; MIRROR (A, C) is not activated and MIRROR (R, A) alone is
-  dominated by TEMPLATE, so neither ever licenses an output.
-* Baker's rules run on Chichewa with the Chamorro-type causative and the passive of the
-  first object, the asymmetric-object setting of the passives of §3.
+  paper's tableaux *mang-an-its-il-an-* succeeds by MIRROR (R, C) and the conjunction with TEMPLATE
+  ranked below both.
+* The conjunction `MIRROR (x, y) & TEMPLATE` licenses the three suffixes of an `x … y x`, adjacent
+  or not, all or nothing. A candidate doubles a suffix only where a conjunction of the grammar
+  licenses the doubling, whatever its rank: the same form also succeeds with the conjunction ranked
+  last and not invoked.
+* Chichewa's licensors are TEMPLATE, MIRROR (R, C) and the conjunction for (R, A), freely ranked, as
+  the appendix ranks them; MIRROR (A, C) is not activated and MIRROR (R, A) alone is dominated by
+  TEMPLATE, so neither ever licenses an output.
+* Baker's rules run on Chichewa with the Chamorro-type causative and the passive of the first
+  object, the asymmetric-object setting of the passives of §3.
 
 ## TODO
 
-* The model derives *mang-an-its-il-* for the three scopes with the reciprocal inside the
-  causative, a form the paper stars (`three_suffixes`, and the last ranking of `tableaux_49`):
-  its two adjacent sequences are licensed by MIRROR (R, C) and TEMPLATE, and nothing in the
-  paper's licensing rules out the reciprocal preceding the applicative at a distance.
+* The model derives *mang-an-its-il-* for the three scopes with the reciprocal inside the causative,
+  a form the paper stars (`three_suffixes`, and the last ranking of `tableaux_49`): its two adjacent
+  sequences are licensed by MIRROR (R, C) and TEMPLATE, and nothing in the paper's licensing rules
+  out the reciprocal preceding the applicative at a distance.
 * The elaborated template CARCP with the short causative, and the phonological templatic
   requirements of §5.
 
@@ -530,7 +533,7 @@ def Ext.toProcess : Ext → Baker1985.Process
   | .R => .reciprocal
   | .P => .passive
 
-/-- The word of an input (2): its extensions suffixed to the root in order of scope, the word
+/-- The word of an input (2) is its extensions suffixed to the root in order of scope, the word
 [baker-1985]'s derivation builds. -/
 def Input.word (root : Morph) (μ : Ext → Morph) (i : Input) : List Morph :=
   Baker1985.word root (i.map fun x ↦ (x.toProcess, μ x))

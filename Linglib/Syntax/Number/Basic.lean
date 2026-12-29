@@ -15,7 +15,7 @@ public import Mathlib.Tactic.DeriveFintype
 Corbett's typology. A label has no reference of its own: which referents it covers is a matter
 of the number system it belongs to, as the plural is whatever the system's other values leave
 over, and is stated in `Semantics/Plurality/Cardinality.lean` for the values fixed by a
-cardinality and in `Syntax/Person/Configuration.lean` for the values of a person. The
+cardinality and in `Syntax/Number/Reference.lean` for the values of a person. The
 quadral is excluded, Corbett reanalysing apparent quadrals (Sursurunga, Tangga) as paucals.
 
 The numbers a language distinguishes are what its forms are given at. Most languages with number
@@ -46,8 +46,7 @@ is a type and not a set of integers, so that a paradigm is defined by matching o
 inductive Number where
   /-- The general is noncommittal to cardinality and lies outside the number system (Bayso
       *lúban* 'lion(s)', Japanese *inu* 'dog(s)'). It is a form of a noun that has number,
-      unlike a noncountable noun, which lacks the contrast ([grimm-2018],
-      `Studies/Grimm2018.lean`). -/
+      unlike a noncountable noun, which lacks the contrast ([grimm-2018]). -/
   | general
   /-- The singular is for exactly one individual. -/
   | singular

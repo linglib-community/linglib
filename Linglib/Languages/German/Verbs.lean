@@ -13,24 +13,21 @@ public import Linglib.Syntax.Voice.Alternation
 /-!
 # German verbs
 
-This file defines the German verb as a lexical entry: the root `Verb` with its case frame and its
-stem, the infinitive, third person singular present and past and past participle its conjugation
-is built from. The stem of a weak verb is built from its
-infinitive and that of a verb with a prefix from the verb it is formed on, by the rules of
-`German.Conjugation`, so that *bestraft* comes from *strafen* and *zeigt an* from *zeigen*; a
-strong verb gives its own principal parts. A verb whose only object is in the dative, as *danken*
-'thank' and *gratulieren* 'congratulate' are, records the dative in its case frame. A verb of
-motion records the direction of its theme's path, from which, with its frame, the auxiliary of its
-perfect follows (`German.perfectAuxiliary`).
+The entry of a German verb gives its case frame and its stem, the infinitive, third person singular
+present and past and past participle that its conjugation is built from. The stem of a weak verb is
+built from its infinitive and that of a verb with a prefix from the verb it is formed on, so that
+*bestraft* comes from *strafen* and *zeigt an* from *zeigen*. A strong verb gives its own principal
+parts. A verb whose only object is in the dative, as *danken* 'thank' and *gratulieren*
+'congratulate' are, records the dative in its case frame. A verb of motion records the direction of
+its theme's path, from which, with its frame, the auxiliary of its perfect follows.
 
-The entries are the verbs the studies use: a few causative and attitude verbs, *bauen* 'build',
-the simple, change-of-state and prefixed verbs of Benz's resultatives and nominalizations, the
-sixteen occasion verbs whose presuppositions Solstad and Bott test for projection, and the
-predicates of Schwarzer's experiments, four that take a *dass*-clause and four that do not,
-*helfen* 'help', whose dative passive Zaenen, Maling and Thráinsson set beside the Icelandic one,
-and the intransitive verbs of Durrell's rule for the perfect auxiliary (§12.3.2). The
-present tense of *kaufen* 'buy' is the paradigm Dalrymple and Kaplan use for indeterminate
-agreement.
+The verbs include a few causative and attitude verbs, *bauen* 'build', the simple, change-of-state
+and prefixed verbs of Benz's resultatives and nominalizations, the sixteen occasion verbs whose
+presuppositions Solstad and Bott test for projection, and the predicates of Schwarzer's experiments,
+four that take a *dass*-clause and four that do not, *helfen* 'help', whose dative passive Zaenen,
+Maling and Thráinsson set beside the Icelandic one, and the intransitive verbs of Durrell's rule for
+the perfect auxiliary (§12.3.2). The present tense of *kaufen* 'buy' is the paradigm Dalrymple and
+Kaplan use for indeterminate agreement.
 
 ## Main definitions
 

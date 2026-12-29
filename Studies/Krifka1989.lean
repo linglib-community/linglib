@@ -12,60 +12,62 @@ public import Linglib.Semantics.Mereology.Extensive
 # Krifka (1989): Nominal Reference, Temporal Constitution and Quantification in Event Semantics
 
 Krifka relates the reference of nominal predicates to the temporal constitution of verbal
-predicates. Objects, events and times form join semilattices, and a predicate is cumulative when
-it is closed under join and quantized when no instance is a proper part of another, so that
-[only a predicate of at most one thing is both](##Mereology.qua_and_cum_iff_subsingleton). A
-measure phrase turns a predicate that is not quantized into one that is, which is why
-[measure phrases do not iterate](##Krifka1989.not_qmod_inter_preimage): *five ounces of gold* is
-already quantized. A thematic relation transfers the reference type of its nominal argument to
-the verbal predicate. Summativity carries cumulativity across, and uniqueness of objects with
-mapping to objects carries quantization across
-[when no event is iterative on its object](##Krifka1989.qua_vp_of_not_iter), a condition that
-[cannot be dropped](##Krifka1989.not_qua_vp_readTwice) and that for a summative relation
-[is uniqueness of events](##Krifka1989.gue_iff_forall_not_iter). Even an iterative predicate
-with a strictly quantized object is not divisive, since
-[each of its events has a proper part outside it](##Krifka1989.exists_lt_not_vp). A durative
-adverbial is a measure phrase for events and so
-[rejects quantized predicates](##Krifka1989.qmod_durative_iff), and a time-span adverbial
-[is upward entailing](##Krifka1989.inSpan_mono) in its measure.
+predicates. Objects, events and times form join semilattices, and a predicate is *cumulative* if it
+is closed under join and *quantized* if no instance is a proper part of another, so that only a
+predicate of at most one thing is both. A measure phrase turns a predicate that is not quantized
+into one that is, which is why measure phrases do not iterate, since *five ounces of gold* is
+already quantized. A thematic relation transfers the reference type of its nominal argument to the
+verbal predicate. Summativity carries cumulativity across, and uniqueness of objects with mapping to
+objects carries quantization across when no event is iterative on its object, a condition that
+cannot be dropped and that for a summative relation is uniqueness of events. Even an iterative
+predicate with a strictly quantized object is not divisive, since each of its events has a proper
+part outside it. A durative adverbial is a measure phrase for events and so rejects quantized
+predicates, and a time-span adverbial is upward entailing in its measure.
+
+## Main results
+
+* `Krifka1989.not_qmod_inter_preimage`: measure phrases do not iterate.
+* `Krifka1989.qua_vp_of_not_iter`: a quantized object makes the verbal predicate quantized when no
+  event is iterative.
+* `Krifka1989.not_qua_vp_readTwice`: the condition cannot be dropped.
+* `Krifka1989.qmod_durative_iff`: a durative adverbial rejects quantized predicates.
+* `Krifka1989.inSpan_mono`: a time-span adverbial is upward entailing in its measure.
 
 ## Implementation notes
 
 The paper's relations are stated with the library's object-first thematic relations, so its
 uniqueness of objects is `UP`, uniqueness of events `GUE`, mapping to objects `MO`, mapping to
 events `ME`, and summativity `SUM`. Its part structures satisfy relative complementarity (D 9),
-which the measure theorems assume as `Mereology.AdditiveRemainder`: a remainder exists, and
-need not be unique. Theorem (T 3) needs a nonempty
-predicate, since the empty predicate is both quantized and strictly cumulative.
+which the measure theorems assume as `Mereology.AdditiveRemainder`: a remainder exists, and need not
+be unique. Theorem (T 3) needs a nonempty predicate, since the empty predicate is both quantized and
+strictly cumulative.
 
-Theorems (T 8) and (T 11) are stated for what their proofs establish. For (T 8) that is
-iterativity of the sum of the given event with a second one; for (T 11) it is quantization when
-no event is iterative on an object of the nominal predicate. The proof of (T 13) shows that every
-verbal event has a proper part outside the predicate; its conclusion that the event contains an
-atom holds of every predicate when the part order on events is well founded
-(`atm_of_wellFoundedLT`).
+Theorems (T 8) and (T 11) are stated for what their proofs establish. For (T 8) that is iterativity
+of the sum of the given event with a second one; for (T 11) it is quantization when no event is
+iterative on an object of the nominal predicate. The proof of (T 13) shows that every verbal event
+has a proper part outside the predicate; its conclusion that the event contains an atom holds of
+every predicate when the part order on events is well founded (`atm_of_wellFoundedLT`).
 
-An extensive measure function, (D 21)–(D 25), is `IsExtensiveMeasure`, stated for a total
-function to the reals, with the preorder the one the function induces and the multiplier of the
-Archimedean property a natural number. The concatenation is total, as (D 22) has it, so such a
-function has no finite domain (`IsExtensiveMeasure.infinite`). One compatible with a part
-structure, (D 26)–(D 27), is additive over non-overlapping individuals and positive
-(`IsCompatible.isExtensive`), which is `Mereology.IsExtensive`, the hypothesis the theorems on
-measure phrases use; the atom count of a finite model satisfies that and is no extensive
-measure function in the sense of (D 23)–(D 24).
+An extensive measure function, (D 21)–(D 25), is `IsExtensiveMeasure`, stated for a total function
+to the reals, with the preorder the one the function induces and the multiplier of the Archimedean
+property a natural number. The concatenation is total, as (D 22) has it, so such a function has no
+finite domain (`IsExtensiveMeasure.infinite`). One compatible with a part structure, (D 26)–(D 27),
+is additive over non-overlapping individuals and positive (`IsCompatible.isExtensive`), which is
+`Mereology.IsExtensive`, the hypothesis the theorems on measure phrases use; the atom count of a
+finite model satisfies that and is no extensive measure function in the sense of (D 23)–(D 24).
 
 Measure functions are total here. The bare plural (8) binds the number argument of a count noun
 existentially, so with a total measure it has the extension of the underlying predicate
 (`iUnion_inter_preimage`) and is cumulative when that predicate is; Krifka derives its cumulativity
-from additivity, for a measure function that may be partial. The measure of an event (D 41) is
-the measure of its run time, which is additive over events whose run times do not overlap
-(D 43) and not over all non-overlapping events, so the durative adverbial (15) is quantizing
-for predicates on which the temporal trace is strictly monotone.
+from additivity, for a measure function that may be partial. The measure of an event (D 41) is the
+measure of its run time, which is additive over events whose run times do not overlap (D 43) and not
+over all non-overlapping events, so the durative adverbial (15) is quantizing for predicates on
+which the temporal trace is strictly monotone.
 
 ## TODO
 
-* Maximal events (D 44)–(D 45), negation as the modifier (22), (28) to maximal events containing
-  no event of the predicate, and the quantifiers of §7.
+* Maximal events (D 44)–(D 45), negation as the modifier (22), (28) to maximal events containing no
+  event of the predicate, and the quantifiers of §7.
 * The second step of the argument from (20), that an atomic predicate has smallest convex times
   containing its events.
 

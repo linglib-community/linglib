@@ -63,8 +63,8 @@ open Presupposition
 
 variable {W E P T : Type*} [PartialOrder E] (c : SpeechAct.Context W E P T) {x : E}
 
-/-- The domain of a person feature at a context: the referents that include the holder of one of
-its roles. -/
+/-- The domain of a person feature at a context consists of the referents that include the holder of
+one of its roles. -/
 def Feature.dom (f : Feature) : Set E := ⋃ r ∈ f.roles, Set.Ici (c.holder r)
 
 @[simp] theorem Feature.mem_dom_speaker : x ∈ Feature.dom c .speaker ↔ c.agent ≤ x := by

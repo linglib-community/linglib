@@ -8,44 +8,50 @@ public import Mathlib.Data.Fintype.Defs
 /-!
 # Feature geometry
 
-A feature geometry over a feature type `F` hangs each feature from at most one node of a tree of
-class nodes, a map `node : F → Option N`, where `a ≤ b` when node `a` dominates node `b`. The
-feature class of a node, `featureClass node a`, is the set of features hanging at or below it,
-the preimage of the subtree `Set.Ici a` under `node` (`coe_featureClass`). Feature classes shrink
-along dominance (`antitone_featureClass`) and, in a tree, are disjoint across incomparable nodes
-(`disjoint_featureClass`), so that no two overlap unless one contains the other
-(`featureClass_subset_or_disjoint`), the condition Padgett carries over to classes taken as bare
-sets of features.
+A *feature geometry* hangs each feature from at most one node of a tree of *class nodes*, such as
+the laryngeal node or the place node. The *feature class* of a node is the set of features hanging
+at or below it. In a tree two feature classes are disjoint or one contains the other.
 
-A partial specification of the features, such as a segment, bears a node when it specifies a
-feature at or below it, `Bears node s a`. The nodes a specification bears are closed under
-domination (`isLowerSet_setOf_bears`): with a node come the nodes above it, as the feature content
-of a pronoun is a lower set of the tree of `Morphology/FeatureGeometry.lean`.
+A partial specification of the features, such as a segment, *bears* a node if it specifies a feature
+at or below it, and with a node it bears the nodes above.
 
-Assimilation spreads a node from one specification onto another: `spread node a src tgt` has the
-values of `src` on the class of `a` and those of `tgt` elsewhere. It carries whole every node
-that `a` dominates (`spread_eqOn_of_le`) and, in a tree, leaves whole every node incomparable to
-`a` (`spread_eqOn_of_incompRel`), so the result bears the former as the source does and the
-latter as the target does (`bears_spread_of_le`, `bears_spread_of_incompRel`).
+Assimilation *spreads* a node from one specification onto another. The result has the values of the
+source on the class of the node and those of the target elsewhere, so in place assimilation a nasal
+takes all the place features of the following stop and keeps its other features.
+
+## Main definitions
+
+* `Phonology.FeatureGeometry.featureClass`: the class of a node.
+* `Phonology.FeatureGeometry.Bears`: bearing a node.
+* `Phonology.FeatureGeometry.spread`: spreading a node.
+
+## Main results
+
+* `Phonology.FeatureGeometry.featureClass_subset_or_disjoint`: no two feature classes overlap unless
+  one contains the other.
+* `Phonology.FeatureGeometry.isLowerSet_setOf_bears`: the nodes a specification bears are closed
+  under domination.
+* `Phonology.FeatureGeometry.bears_spread_of_le`,
+  `Phonology.FeatureGeometry.bears_spread_of_incompRel`: which nodes the result of spreading bears.
 
 ## Implementation notes
 
-The placement is `Option`-valued so that a geometry may leave features of the inventory
-unplaced. A tree is a forest order, which mathlib's rooted trees are. A set of features is
-exhaustively dominated by a node, in Halle, Vaux and Wolfe's sense, when it is the node's feature
-class; single-feature spreading is `Function.update`.
+The placement is `Option`-valued so that a geometry may leave features of the inventory unplaced. A
+tree is a forest order, which mathlib's rooted trees are. A set of features is exhaustively
+dominated by a node, in Halle, Vaux and Wolfe's sense, when it is the node's feature class;
+single-feature spreading is `Function.update`.
 
-A class node has no value of its own. Whether a specification has a node is read from the
-features it specifies, so a geometry that needs a node with no terminal feature under it places a
-feature at the node to stand for it. `Phonology.Segment.spread` is `spread` on segments.
+A class node has no value of its own. Whether a specification has a node is read from the features
+it specifies, so a geometry that needs a node with no terminal feature under it places a feature at
+the node to stand for it. `Phonology.Segment.spread` is `spread` on segments.
 
 ## TODO
 
 `spread` copies values, each feature of a class separately. Spreading as a change of association
-lines, where two segments come to share one node, is `FeatureGeometry/Linking.lean`. The point
-on which Clements differs from Padgett and from Halle, Vaux and Wolfe, whether a rule moves a
-class node as a unit or targets its features one by one, is the difference between `linkNode`
-and `linkFeature` there; the studies do not yet state it.
+lines, where two segments come to share one node, is `FeatureGeometry/Linking.lean`. The point on
+which Clements differs from Padgett and from Halle, Vaux and Wolfe, whether a rule moves a class
+node as a unit or targets its features one by one, is the difference between `linkNode` and
+`linkFeature` there; the studies do not yet state it.
 
 ## References
 

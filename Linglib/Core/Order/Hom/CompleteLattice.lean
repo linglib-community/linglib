@@ -5,15 +5,10 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Complete lattice homomorphisms
 
-This file supplements `Mathlib.Order.Hom.CompleteLattice` with evaluation at a point of a product
-of complete lattices, as a complete lattice homomorphism, and with the classification of the
-complete lattice homomorphisms between powersets.
-
-Mathlib packages the preimage map of a function `f : α → β` as a complete lattice homomorphism
-`CompleteLatticeHom.setPreimage f : CompleteLatticeHom (Set β) (Set α)`. This file proves that
-every complete lattice homomorphism `Set β → Set α` arises this way from exactly one function.
-Such a homomorphism sends each point `a : α` into the image of exactly one singleton `{b}`, and
-the function is `a ↦ b`.
+Evaluation at a point of a product of complete lattices is a complete lattice homomorphism, and so
+is the preimage map `Set β → Set α` of a function `α → β`. Every complete lattice homomorphism
+`Set β → Set α` is the preimage map of exactly one function. Such a homomorphism sends each point
+`a : α` into the image of exactly one singleton `{b}`, and the function is `a ↦ b`.
 
 ## Main definitions
 
@@ -22,12 +17,12 @@ the function is `a ↦ b`.
 
 ## Main results
 
-* `CompleteLatticeHom.existsUnique_mem_map_singleton`: each point lies in the image of exactly
-  one singleton.
+* `CompleteLatticeHom.existsUnique_mem_map_singleton`: each point lies in the image of exactly one
+  singleton.
 * `CompleteLatticeHom.setPreimage_surjective`, `CompleteLatticeHom.setPreimage_injective`: every
   complete lattice homomorphism between powersets is the preimage map of a unique function.
-* `Equiv.toOrderIsoSet_surjective`: every order isomorphism between powersets is the image map of
-  a bijection.
+* `Equiv.toOrderIsoSet_surjective`: every order isomorphism between powersets is the image map of a
+  bijection.
 -/
 
 public section

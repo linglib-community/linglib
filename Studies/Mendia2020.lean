@@ -4,47 +4,53 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Setoid.Partition
 public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Semantics.Questions.Partition.Basic
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 
 /-!
 # Mendia (2020): Reference to ad hoc kinds
 
 A kind-referring expression ranges over subkinds that share no realizations and jointly cover the
-kind, Carlson's Disjointness Condition. Mendia restates the condition as a partition: the subkinds
-are [the cells of an equivalence relation](##cover_and_noOverlap_iff_exists_classes) on the
-realizations of the kind, which the context supplies. An ad hoc kind term such as *the lions that
-eat people* is [the definite of the subkinds its instances realize](##iota_kappaPlus). Its referent
-is realized by exactly the instances [when they are also a union of
-cells](##cell_eq_iff_mem_iota_kappaPlus), and the coarsest partition under which that holds [divides
-the kind into the instances and the rest](##isGreatest_polar). Degrees are subkinds too, the classes
-of mutual comparison on a preorder, so an [amount reading](##amount_reading) of a relative clause is
-the same definite under the partition into degrees.
+kind, Carlson's *Disjointness Condition*. Mendia restates the condition as a partition, in which the
+subkinds are the cells of an equivalence relation on the realizations of the kind, which the context
+supplies. An ad hoc kind term such as *the lions that eat people* is the definite of the subkinds
+its instances realize. Its referent is realized by exactly the instances when they are also a union
+of cells, and the coarsest partition under which that holds divides the kind into the instances and
+the rest. Degrees are subkinds too, the classes of mutual comparison on a preorder, so an amount
+reading of a relative clause is the same definite under the partition into degrees.
+
+## Main results
+
+* `Mendia2020.cover_and_noOverlap_iff_exists_classes`: the subkinds are the cells of an equivalence
+  relation.
+* `Mendia2020.iota_kappaPlus`: the referent of an ad hoc kind term.
+* `Mendia2020.cell_eq_iff_mem_iota_kappaPlus`: when the referent is realized by exactly the
+  instances.
+* `Mendia2020.isGreatest_polar`: the coarsest partition under which that holds.
+* `Mendia2020.amount_reading`: the amount reading of a relative clause.
 
 ## Implementation notes
 
-* The model is extensional. The type `E` collects the realizations of the kind under
-  discussion, a salient kind formation is a `Setoid E`, a subkind is a member of its quotient,
-  and the realizations of the subkind of `a` are `Setoid.cell`, a member of the partition Π of
-  (28), whose members the paper says "are always objects, not kinds" (p. 616). A kind formation
-  is the same object as a partition question, the partition with the instances as one cell is
-  the polar question `Setoid.polar`, and a restrictor that is a union of cells is one the
-  partition determines, `Setoid.Determines`.
+* The model is extensional. The type `E` collects the realizations of the kind under discussion, a
+  salient kind formation is a `Setoid E`, a subkind is a member of its quotient, and the
+  realizations of the subkind of `a` are `Setoid.cell`, a member of the partition Π of (28), whose
+  members the paper says "are always objects, not kinds" (p. 616). A kind formation is the same
+  object as a partition question, the partition with the instances as one cell is the polar question
+  `Setoid.polar`, and a restrictor that is a union of cells is one the partition determines,
+  `Setoid.Determines`.
 * The definite of (36) picks the largest member of a set. The subkinds of one partition are not
   ordered and at most one is realized by every instance of a nonempty restrictor
   (`kappaPlus_subsingleton`), so the ι of (31) and (36) is `iota`, undefined when no subkind or
   several qualify.
-* κ+ in (33) collects the subkinds that every instance of the restrictor realizes. For a
-  nonempty restrictor its definite is the definite of the image of the restrictor under
-  `Quotient.mk`; on the empty restrictor κ+ is every subkind, the reading of (32b), where the
-  image is empty.
-* κ+ in (33) asks that every instance of the restrictor realize the subkind, and the second line
-  of (36) names the instances themselves as its realizations. `cell_eq_iff_mem_iota_kappaPlus`
-  says when the two
-  agree. In the champagne partitions (64)–(66) the restrictor holds the one portion spilled and
-  the referent is realized by the whole cell of that portion.
-* Dogs come in every combination of breed and role and lions in every combination of subspecies
-  and diet, so there are people-eating lions of both subspecies. The restrictor *lions that eat
-  people* is read as footnote 11's *lions that eat only people*, a value of the diet.
+* κ+ in (33) collects the subkinds that every instance of the restrictor realizes. For a nonempty
+  restrictor its definite is the definite of the image of the restrictor under `Quotient.mk`; on the
+  empty restrictor κ+ is every subkind, the reading of (32b), where the image is empty.
+* κ+ in (33) asks that every instance of the restrictor realize the subkind, and the second line of
+  (36) names the instances themselves as its realizations. `cell_eq_iff_mem_iota_kappaPlus` says
+  when the two agree. In the champagne partitions (64)–(66) the restrictor holds the one portion
+  spilled and the referent is realized by the whole cell of that portion.
+* Dogs come in every combination of breed and role and lions in every combination of subspecies and
+  diet, so there are people-eating lions of both subspecies. The restrictor *lions that eat people*
+  is read as footnote 11's *lions that eat only people*, a value of the diet.
 
 ## TODO
 

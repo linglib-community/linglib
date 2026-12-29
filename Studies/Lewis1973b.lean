@@ -12,33 +12,38 @@ public import Mathlib.Topology.Order.LeftRightNhds
 /-!
 # Lewis (1973b): Counterfactuals
 
-Lewis analyses the counterfactual as a variably strict conditional: *if p, q* holds when, as the
-accessible `p`-worlds come closer, `q` eventually holds at all of them. The primitive is the theory
-layer's conditional over accessibility and similarity preorders (`Conditional.variablyStrictImp`),
-whose spheres are [exactly Lewis's systems of spheres](##isSystemOfSpheres_iff). It [verifies
-every stage of a Sobel sequence](##sobel); for a line over an inch, with no closest length, it is
-[truth near an inch on the right](##atBotOn_line). Stalnaker's theory is the case in which
-[similarity well-orders the accessible worlds](##Conditional.stalnakerAssumption_iff), and Lewis's
-[axiomatizations of the V-logics are sound](##Provable.sound).
+Lewis analyses the counterfactual as a *variably strict conditional*. *If p, q* holds if, as the
+accessible `p`-worlds come closer, `q` eventually holds at all of them. For accessibility and
+similarity preorders the spheres are exactly Lewis's systems of spheres. The conditional verifies
+every stage of a Sobel sequence. For a line over an inch, with no closest length, it is truth near
+an inch on the right. Stalnaker's theory is the case in which similarity well-orders the accessible
+worlds, and Lewis's axiomatizations of the V-logics are sound.
+
+## Main results
+
+* `Lewis1973b.isSystemOfSpheres_iff`: the spheres of the preorders are Lewis's systems of spheres.
+* `Lewis1973b.sobel`: the conditional verifies every stage of a Sobel sequence.
+* `Lewis1973b.atBotOn_line`: the conditional about a line over an inch.
+* `Lewis1973b.Provable.sound`: the axiomatizations of the V-logics are sound.
 
 ## Implementation notes
 
-Propositions are all sets of worlds, so Lewis's assumptions for every antecedent of the language
-are assumptions for every set. The conditions of §2.3 placing inaccessible worlds above the
-accessible ones enter by restricting antecedents to the accessible worlds, so the correspondence
-between similarity and spheres is one-to-one on the accessible worlds.
+Propositions are all sets of worlds, so Lewis's assumptions for every antecedent of the language are
+assumptions for every set. The conditions of §2.3 placing inaccessible worlds above the accessible
+ones enter by restricting antecedents to the accessible worlds, so the correspondence between
+similarity and spheres is one-to-one on the accessible worlds.
 
 The V-logics are stated over the formulas of conditional logic, the corner read as the
-counterfactual, and provability takes the set of characteristic axioms as a parameter, so
-that a logic with fewer of them has fewer theorems by `Provable.mono`. The other operators are
-Lean definitions, so the axiom schema of definitions holds by definition, and Deduction within
+counterfactual, and provability takes the set of characteristic axioms as a parameter, so that a
+logic with fewer of them has fewer theorems by `Provable.mono`. The other operators are Lean
+definitions, so the axiom schema of definitions holds by definition, and Deduction within
 Conditionals takes the conjunction of its premises as a `List.foldr`. Centering is
 `Conditional.IsCentered`, stated over all worlds.
 
 ## TODO
 
-* The completeness of the V-logics (§6.1), and that every theorem of VCS is a theorem of
-  Stalnaker's C2.
+* The completeness of the V-logics (§6.1), and that every theorem of VCS is a theorem of Stalnaker's
+  C2.
 * The representation of set-selection functions (§2.7).
 
 ## References

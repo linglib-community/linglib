@@ -12,27 +12,25 @@ public import Studies.Haspelmath2021c
 /-!
 # Haspelmath (2023): Defining the word
 
-Haspelmath defines a word as a free morph, a clitic, or a root or compound possibly augmented
-by nonrequired affixes and augmented by required affixes if there are any. A clitic is a bound
-morph that is neither a root nor an affix, and a required affix is one that must be present in
-a free form unless another affix replaces it. This file checks the definitions,
-`Morphology.Distributional.IsWord` and its parts, against the paper's examples, and compares
-the definition with Bloomfield's minimum free form, which it is meant to correct. It also computes
-the division of a text into words that the definition gives, which departs from the spelling where
-a marker spelled as a suffix stands on roots of two classes.
+Haspelmath defines a word as a free morph, a clitic, or a root or compound possibly augmented by
+nonrequired affixes and augmented by required affixes if there are any. A clitic is a bound morph
+that is neither a root nor an affix, and a required affix is one that must be present in a free form
+unless another affix replaces it. The definition is meant to correct Bloomfield's minimum free form.
+The division of a text into words that it gives departs from the spelling where a marker spelled as
+a suffix stands on roots of two classes.
 
 ## Implementation notes
 
 Each example is a list of the paper's free forms, each a list of forms with textbook attachment
 labels and the class of what it denotes. The definition of an affix refers to the roots of
-Definition 6, which needs a free form with the root as its only contentful morph; on the free
-forms the paper cites for Definition 2 these are exactly the contentful morphs
-(`roots_contentful`), and the other examples take the contentful morphs as roots. The English
-article's distribution comes from the 2021 paper's *a house*, *a big house*. The genitive *'s* is
-also given without a possessum, *the boy I love's*, since a noun follows it in each of the
-paper's three forms. Likewise the German genitive is also given as *Kim-s* alone, which shows that
-*-s* belongs to the noun it follows, and *aus-zu-geh-en* is joined by *geh-en*, which shows that
-*aus-* and *zu-* can be left out. Compounds are not formalized.
+Definition 6, which needs a free form with the root as its only contentful morph; on the free forms
+the paper cites for Definition 2 these are exactly the contentful morphs (`roots_contentful`), and
+the other examples take the contentful morphs as roots. The English article's distribution comes
+from the 2021 paper's *a house*, *a big house*. The genitive *'s* is also given without a possessum,
+*the boy I love's*, since a noun follows it in each of the paper's three forms. Likewise the German
+genitive is also given as *Kim-s* alone, which shows that *-s* belongs to the noun it follows, and
+*aus-zu-geh-en* is joined by *geh-en*, which shows that *aus-* and *zu-* can be left out. Compounds
+are not formalized.
 
 ## References
 

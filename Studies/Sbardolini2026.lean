@@ -7,52 +7,49 @@ public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
 public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Quantifier.Counting
-public import Linglib.Semantics.Reference.Iota
+public import Linglib.Core.Data.Part.Iota
 
 /-!
 # Sbardolini (2026): Negative polarity, presuppositions, and the Harmony hypothesis
 
-*Any* is taken to be disharmonious: `any x: F x` is the supervaluation of `F` over the
-individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
-negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly
-when everything is `F` at some accessible world, so that each thing is possibly `F`. A
-consequence relation on a language contains truth preservation, validates contraposition and is
-transitive. On classical propositions entailment is one. On a language that has `any x: F x`,
-every consequence relation relates each instance of `F` to each other, as Prior's *tonk* relates
-every sentence to every other.
+*Any* is taken to be *disharmonious*. The sentence `any x: F x` is the supervaluation of `F` over
+the individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
+negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly when
+everything is `F` at some accessible world, so that each thing is possibly `F`. A consequence
+relation on a language contains truth preservation, validates contraposition and is transitive. On
+classical propositions entailment is one. On a language that has `any x: F x`, every consequence
+relation relates each instance of `F` to each other, as Prior's *tonk* relates every sentence to
+every other.
 
-An environment `f` is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y` makes
-`f X₁ ∧ … ∧ f Xₙ`, together with the presupposition of `f Y`, entail `f Y`, and *any* is
-grammatical only in an environment that is not SUM. Without presuppositions an environment is SUM
-exactly when it sends meets to meets, which is to say when its inner negation is anti-additive,
-and in general exactly when it can be given values where it is undefined that make it do so. With
-one premise the condition is Strawson upward entailingness, so an environment that is SUM and
-Strawson downward entailing takes the same value at comparable arguments wherever both values are
-defined.
+An environment `f` is *Strawson upward monotone* (SUM) if `X₁, …, Xₙ ⊨ Y` makes `f X₁ ∧ … ∧ f Xₙ`,
+together with the presupposition of `f Y`, entail `f Y`, and *any* is grammatical only in an
+environment that is not SUM. Without presuppositions an environment is SUM exactly when it sends
+meets to meets, which is to say when its inner negation is anti-additive, and in general exactly
+when it can be given values where it is undefined that make it do so. With one premise the condition
+is Strawson upward entailingness, so an environment that is SUM and Strawson downward entailing
+takes the same value at comparable arguments wherever both values are defined.
 
-Each row of the table of predictions is paired with the functions of its environment: *any* is
-ungrammatical in the row exactly when they are all SUM. Necessity and the scope of *every* are SUM
-because *deny* and *no*, their inner negations, are anti-additive, and a possibility modal is not
-because *doubt* is not. The scope and the restrictor of *some*,
-the scope of *most* and the restrictor of the singular definite are SUM for one premise and not
-for two, and their rows are starred. A possibility modal is the scope of *some* over the
-accessible worlds, and its row is not.
+Necessity and the scope of *every* are SUM because *deny* and *no*, their inner negations, are
+anti-additive, and a possibility modal is not because *doubt* is not. The scope and the restrictor
+of *some*, the scope of *most* and the restrictor of the singular definite are SUM for one premise
+and not for two, and *any* is ungrammatical in them.
 
 ## Implementation notes
 
-* An environment is a family of functions of the slot `F` of the table, one for each model, as
-  the contexts of `PolarityItem.Context` are. An environment without presupposition is the
-  trivalent proposition of its truth condition, over a single world.
+* An environment is a family of functions of the slot `F` of the table, one for each model, as the
+  contexts of `PolarityItem.Context` are. An environment without presupposition is the trivalent
+  proposition of its truth condition, over a single world.
 * Strawson upward monotonicity is `Presupposition.StrawsonMultiplicative`. It takes at least one
   premise. With none, the cleft and a contradiction would fail it.
-* The tautology and the contradiction are the determiners of the example sentences, *zero or
-  more* and *at most one and at least three*.
+* The tautology and the contradiction are the determiners of the example sentences, *zero or more*
+  and *at most one and at least three*.
 
 ## TODO
 
-* Polar questions, imperatives, generics, plural definites, *both*, and the scope of *too* have
-  no functions here.
+* Polar questions, imperatives, generics, plural definites, *both*, and the scope of *too* have no
+  functions here.
 
 ## References
 
@@ -201,7 +198,7 @@ noncomputable def predication (g : (ι → Prop) → ι → Prop) : (ι → Prop
 /-- The singular definite presupposes that its restrictor `F` has exactly one member and says
 that it is in its scope `B`. -/
 noncomputable def definite (F B : Set ι) : W → Trivalent :=
-  presupOfReferent (fun _ ↦ iota F) fun e _ ↦ e ∈ B
+  Definite.toTrivalent (fun _ ↦ iota F) fun e _ ↦ e ∈ B
 
 /-- A modal, as a function of its prejacent, is the scope of a determiner over the worlds
 accessible from the world of evaluation: of *every* for necessity and of *some* for possibility. -/
@@ -271,10 +268,11 @@ theorem strawsonMultiplicative_consequent {I : Type*} (horizon : I → Set W) (p
 theorem strawsonMonotone_definite_restrictor (B : Set ι) :
     StrawsonMonotone fun F ↦ definite (W := W) F B := by
   refine strawsonMonotone_iff_strawsonEntails.2 fun F G hFG w hF hG ↦ ?_
-  obtain ⟨e, he, heB⟩ := presupOfReferent_eq_true_iff.1 hF
-  obtain ⟨e', he'⟩ := Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hG))
+  obtain ⟨e, he, heB⟩ := Definite.toTrivalent_eq_true_iff.1 hF
+  obtain ⟨e', he'⟩ := Part.dom_iff_mem.1
+    (not_not.1 (Definite.toTrivalent_eq_undefined_iff.not.1 hG))
   obtain rfl := (mem_iota.1 he').2 e (hFG (mem_iota.1 he).1)
-  exact presupOfReferent_eq_true_iff.2 ⟨_, he', heB⟩
+  exact Definite.toTrivalent_eq_true_iff.2 ⟨_, he', heB⟩
 
 -- With two premises, the restrictor of the singular definite is not SUM: *the novel* and *the
 -- cookbook* can be long while *the poem* is not, though nothing is both a novel and a cookbook.
@@ -291,7 +289,7 @@ theorem strawsonMultiplicative_definite_scope (A : Set ι) :
     StrawsonMultiplicative (definite (W := W) A) :=
   .of_posExt fun B C ↦ by
     ext w
-    simp only [mem_posExt, definite, presupOfReferent_eq_true_iff, Set.mem_inter_iff]
+    simp only [mem_posExt, definite, Definite.toTrivalent_eq_true_iff, Set.mem_inter_iff]
     exact ⟨fun ⟨e, he, hB, hC⟩ ↦ ⟨⟨e, he, hB⟩, e, he, hC⟩,
       fun ⟨⟨e, he, hB⟩, e', he', hC⟩ ↦ ⟨e, he, hB, Part.mem_unique he' he ▸ hC⟩⟩
 
@@ -302,9 +300,9 @@ theorem strawsonMultiplicative_cleft (x : ι) :
   refine strawsonMultiplicative_iff.2 fun s hs y hy w hall hn ↦ ?_
   replace hn : definite (W := W) y {x} w = .false := hn
   have hx : ∀ F ∈ s, x ∈ F := fun F hF ↦ by
-    obtain ⟨e, he, rfl⟩ := presupOfReferent_eq_true_iff.1 (hall F hF)
+    obtain ⟨e, he, rfl⟩ := Definite.toTrivalent_eq_true_iff.1 (hall F hF)
     exact (mem_iota.1 he).1
-  obtain ⟨e, he, hne⟩ := presupOfReferent_eq_false_iff.1 hn
+  obtain ⟨e, he, hne⟩ := Definite.toTrivalent_eq_false_iff.1 hn
   exact hne ((mem_iota.1 he).2 x
     (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm
 

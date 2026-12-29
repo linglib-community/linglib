@@ -6,13 +6,11 @@ public import Mathlib.Order.Defs.Unbundled
 /-!
 # Qualitative probability
 
-Comparative probability reads a relation `r a b` on a Boolean algebra `α` as "`a` is at
-least as likely as `b`". This file states the axioms of the subject as unbundled mixin
-classes on such a relation, in the style of `IsTrans`, and collects de Finetti's system, the
-standard base of comparative probability that Kraft, Pratt and Seidenberg and Scott build
-on, as the class `IsQualitativeProbability`: `⊥` is not at least as likely as `⊤`, every
-event is at least as likely as `⊥`, and the relation is total, transitive and qualitatively
-additive (`a ≿ b ↔ a \ b ≿ b \ a`). Monotonicity follows from these axioms.
+Comparative probability reads a relation `r a b` on a Boolean algebra `α` as "`a` is at least as
+likely as `b`". In de Finetti's system, the standard base of the subject, such a relation is a
+*qualitative probability* if `⊥` is not at least as likely as `⊤`, every event is at least as likely
+as `⊥`, and the relation is total, transitive and qualitatively additive (`a ≿ b ↔ a \ b ≿ b \ a`).
+Monotonicity follows from these axioms.
 
 ## Main definitions
 

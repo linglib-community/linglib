@@ -12,22 +12,19 @@ import Mathlib.Order.Cover
 /-!
 # Universal inferences of trivalent quantifiers
 
-A trivalent quantifier `T` has a universal entailment over a domain `R` when `T A` is true only if
-the predicate `A` is defined throughout `R`, a universal anti-entailment when `T A` is false only
-then, and a universal presupposition when it has both, so that `T A` is defined only if `A` is
+A trivalent quantifier `T` has a *universal entailment* over a domain `R` if `T A` is true only if
+the predicate `A` is defined throughout `R`, a *universal anti-entailment* if `T A` is false only
+then, and a *universal presupposition* if it has both, so that `T A` is defined only if `A` is
 defined throughout `R`.
 
 For the Peters-Kleene deployment of a quantifier `Q` these properties turn on single steps. The
 deployment has a universal entailment over `R` when `Q` never holds of both a set and the set with
 one more element of `R`, and a universal presupposition when `Q` flips at every such step.
 
-The deployment of `Q` presupposing `R` is the deployment of `Q` at the predicates defined
-throughout `R` and is undefined at any other. It is the greatest regular extension of `Q` with a
-universal presupposition over `R`, as deployment is the greatest regular extension of `Q`, and the
-two coincide exactly when the deployment has a universal presupposition over `R`. The universal
-projection of `Q` over `R` has the value of `Q` at the positive extension of a predicate defined
-throughout `R` and is undefined at any other. It is regular exactly when `Q` lives on `R`, and it is
-then the deployment of `Q` presupposing `R`.
+The deployment of `Q` presupposing `R` is the deployment of `Q` at the predicates defined throughout
+`R` and is undefined at any other. It is the greatest regular extension of `Q` with a universal
+presupposition over `R`, as deployment is the greatest regular extension of `Q`, and the two
+coincide exactly when the deployment has a universal presupposition over `R`.
 
 ## Main definitions
 
@@ -35,8 +32,6 @@ then the deployment of `Q` presupposing `R`.
   `Trivalent.UniversalPresupposition`: the universal inferences of a trivalent quantifier over a
   domain.
 * `Trivalent.deployQuantifierPresupposing`: the deployment of a quantifier presupposing a domain.
-* `Quantifier.universalProjection`, `Quantifier.Det.universalProjection`: the universal projection
-  of a quantifier over a domain, and of a determiner over its restrictor.
 
 ## Main results
 
@@ -47,10 +42,6 @@ then the deployment of `Q` presupposing `R`.
   is the greatest regular extension with a universal presupposition over `R`.
 * `Trivalent.deployQuantifierPresupposing_eq_deployQuantifier_iff`: it is the deployment exactly
   when the deployment has a universal presupposition over `R`.
-* `Quantifier.isRegular_universalProjection_iff`: universal projection over `R` is regular exactly
-  when the quantifier lives on `R`.
-* `Quantifier.universalProjection_eq_deployQuantifierPresupposing`: the universal projection of a
-  quantifier that lives on `R` is its deployment presupposing `R`.
 
 ## Implementation notes
 
@@ -234,133 +225,3 @@ theorem deployQuantifierPresupposing_eq_deployQuantifier_iff :
         (isExtensionOf_deployQuantifier Q) A)⟩
 
 end Trivalent
-
-/-! ### Universal projection -/
-
-namespace Quantifier
-
-open Trivalent Bilattice
-
-variable {α : Type*} {R : Set α} {Q : Quantifier α} {A : α → Trivalent}
-
-open Classical in
-/-- The **universal projection** of a quantifier over a domain has the quantifier's value at the
-positive extension of its argument where the argument is defined throughout the domain, and is
-undefined elsewhere. -/
-noncomputable def universalProjection (Q : Quantifier α) (R : Set α) (A : α → Trivalent) :
-    Trivalent :=
-  transplication (ofProp (∀ u ∈ R, A u ≠ .undefined)) (ofProp (Q (posExt A)))
-
-/-- The **universal projection** of a determiner reads the restrictor at its positive extension
-and is defined where the scope is defined throughout it. -/
-noncomputable def Det.universalProjection (D : Det α) (B A : α → Trivalent) : Trivalent :=
-  (D (posExt B)).universalProjection (posExt B) A
-
-open Classical in
-theorem universalProjection_of_forall_ne_undefined (h : ∀ u ∈ R, A u ≠ .undefined) :
-    Q.universalProjection R A = ofProp (Q (posExt A)) := by
-  rw [universalProjection, ofProp_eq_true_iff.2 h, transplication_true_left]
-
-@[simp]
-theorem universalProjection_eq_undefined_iff :
-    Q.universalProjection R A = .undefined ↔ ¬ ∀ u ∈ R, A u ≠ .undefined := by
-  simp [universalProjection]
-
-@[simp]
-theorem universalProjection_eq_true_iff :
-    Q.universalProjection R A = .true ↔ (∀ u ∈ R, A u ≠ .undefined) ∧ Q (posExt A) := by
-  simp [universalProjection]
-
-@[simp]
-theorem universalProjection_eq_false_iff :
-    Q.universalProjection R A = .false ↔ (∀ u ∈ R, A u ≠ .undefined) ∧ ¬ Q (posExt A) := by
-  simp [universalProjection]
-
-@[simp]
-theorem Det.universalProjection_eq_undefined_iff {D : Det α} {B : α → Trivalent} :
-    D.universalProjection B A = .undefined ↔ ¬ ∀ u, B u = .true → A u ≠ .undefined :=
-  Quantifier.universalProjection_eq_undefined_iff
-
-@[simp]
-theorem Det.universalProjection_eq_true_iff {D : Det α} {B : α → Trivalent} :
-    D.universalProjection B A = .true ↔
-      (∀ u, B u = .true → A u ≠ .undefined) ∧ D (posExt B) (posExt A) :=
-  Quantifier.universalProjection_eq_true_iff
-
-/-- The universal projection of a quantifier presupposes that the predicate is defined throughout
-the domain. -/
-theorem universalPresupposition_universalProjection (Q : Quantifier α) (R : Set α) :
-    UniversalPresupposition R (Q.universalProjection R) :=
-  ⟨fun _ h ↦ (universalProjection_eq_true_iff.1 h).1,
-    fun _ h ↦ (universalProjection_eq_false_iff.1 h).1⟩
-
-/-- The universal projection of a quantifier agrees with the quantifier on two-valued predicates. -/
-theorem isExtensionOf_universalProjection (Q : Quantifier α) (R : Set α) :
-    IsExtensionOf Q (Q.universalProjection R) := fun S ↦ by
-  classical
-  rw [universalProjection_of_forall_ne_undefined fun _ _ ↦ ofProp_ne_undefined,
-    show posExt (fun u ↦ ofProp (u ∈ S)) = S from Set.ext fun _ ↦ ofProp_eq_true_iff]
-
-/-! ### Regularity -/
-
-/-- The universal projection of a quantifier that lives on `R` is its deployment presupposing
-`R`. -/
-theorem universalProjection_eq_deployQuantifierPresupposing (hQ : Set.DependsOn Q R) :
-    Q.universalProjection R = deployQuantifierPresupposing Q R := funext fun A ↦ by
-  classical
-  by_cases h : ∀ u ∈ R, A u ≠ .undefined
-  · rw [universalProjection_of_forall_ne_undefined h,
-      deployQuantifierPresupposing_of_forall_ne_undefined h, deployQuantifier_of_dependsOn hQ h]
-  · rw [universalProjection_eq_undefined_iff.2 h,
-      deployQuantifierPresupposing_of_not_forall_ne_undefined h]
-
-/-- Universal projection of a quantifier that lives on `R` is regular. -/
-theorem isRegular_universalProjection (hQ : Set.DependsOn Q R) :
-    IsRegular (Q.universalProjection R) :=
-  universalProjection_eq_deployQuantifierPresupposing hQ ▸
-    isRegular_deployQuantifierPresupposing Q R
-
-/-- Universal projection over `R` is regular exactly when the quantifier lives on `R`. -/
-theorem isRegular_universalProjection_iff :
-    IsRegular (Q.universalProjection R) ↔ Set.DependsOn Q R := by
-  classical
-  refine ⟨fun h ↦ Set.dependsOn_iff.2 fun X ↦ ?_, isRegular_universalProjection⟩
-  have hA : ∀ u ∈ R, ofIcc (R ∩ X) X u ≠ .undefined := fun u hu ↦ by
-    by_cases hX : u ∈ X <;> simp [ofIcc, hu, hX]
-  have hle := h (A := ofIcc (R ∩ X) X) (A' := fun u ↦ ofProp (u ∈ X)) (interval_le_interval.1 (by
-    rw [interval_ofProp, interval_ofIcc Set.inter_subset_right]
-    exact NonemptyInterval.le_def.2 ⟨Set.inter_subset_right, le_rfl⟩))
-  rw [universalProjection_of_forall_ne_undefined hA, isExtensionOf_universalProjection Q R X,
-    show posExt (ofIcc (R ∩ X) X) = R ∩ X from Set.ext fun _ ↦ ofIcc_eq_true_iff,
-    kLE_ofProp_iff] at hle
-  exact propext (by simpa using hle)
-
-/-! ### Universal projection and deployment -/
-
-/-- For a quantifier that lives on `R`, universal projection has the deployed value wherever it
-is defined. -/
-theorem universalProjection_kLE_deployQuantifier (hQ : Set.DependsOn Q R) :
-    Q.universalProjection R A ≤ₖ deployQuantifier Q A :=
-  universalProjection_eq_deployQuantifierPresupposing hQ ▸
-    deployQuantifierPresupposing_kLE_deployQuantifier
-
-/-- The deployment of a quantifier that lives on `R` is its universal projection over `R` exactly
-when it has a universal presupposition over `R`. -/
-theorem deployQuantifier_eq_universalProjection_iff (hQ : Set.DependsOn Q R) :
-    deployQuantifier Q = Q.universalProjection R ↔
-      UniversalPresupposition R (deployQuantifier Q) := by
-  rw [universalProjection_eq_deployQuantifierPresupposing hQ, eq_comm,
-    deployQuantifierPresupposing_eq_deployQuantifier_iff]
-
-/-- A deployed quantifier that lives on `R` and has a universal entailment over `R` is true of the
-predicates its universal projection over `R` is true of. -/
-theorem _root_.Trivalent.UniversalEntailment.deployQuantifier_eq_true_iff
-    (h : UniversalEntailment R (deployQuantifier Q)) (hQ : Set.DependsOn Q R) :
-    deployQuantifier Q A = .true ↔ Q.universalProjection R A = .true := by
-  have hle := universalProjection_kLE_deployQuantifier (A := A) hQ
-  refine ⟨fun hA ↦ ?_, (kLE_iff_eq_true_imp_eq_false_imp.1 hle).1⟩
-  rcases kLE_iff.1 hle with hu | he
-  · exact absurd (h A hA) (universalProjection_eq_undefined_iff.1 hu)
-  · exact he.trans hA
-
-end Quantifier

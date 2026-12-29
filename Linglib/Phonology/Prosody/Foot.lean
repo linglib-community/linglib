@@ -59,14 +59,12 @@ theorem IsFoot.syl_leaf {t c : Tree} (h : IsFoot t)
 
 /-! ### The canonical foot -/
 
-/-- The canonical metrical foot ([selkirk-1980]; [hayes-1995]; [kager-1999]) is a non-empty,
-    ordered sequence of syllable positions with one distinguished `head`, the stressed
-    daughter. The `Fin` index forces non-emptiness by construction.
-    The inventory and headedness are derived below, not stored. -/
+/-- The canonical metrical foot ([selkirk-1980]; [hayes-1995]; [kager-1999]) is a nonempty sequence
+of syllable positions with one distinguished daughter, the `head`, which is stressed. -/
 structure Foot (S : Type*) where
   /-- The dominated syllable positions, left to right. -/
   syllables : List S
-  /-- The distinguished (stressed) daughter; the `Fin` index forces non-emptiness. -/
+  /-- The position of the stressed daughter. -/
   head      : Fin syllables.length
   deriving DecidableEq, Repr
 
@@ -78,18 +76,18 @@ def length (f : Foot S) : ℕ := f.syllables.length
 
 /-- A monosyllabic foot `(σ́)`. -/
 def monosyllable (a : S) : Foot S := ⟨[a], 0⟩
-/-- A head-initial disyllable `(σ́σ)` — trochaic. -/
+/-- A trochee, the head-initial disyllable `(σ́σ)`. -/
 def trochee (a b : S) : Foot S := ⟨[a, b], 0⟩
-/-- A head-final disyllable `(σσ́)` — iambic. -/
+/-- An iamb, the head-final disyllable `(σσ́)`. -/
 def iamb (a b : S) : Foot S := ⟨[a, b], 1⟩
 
 /-! ### Derived shape predicates -/
 
-/-- Head-initial (trochaic). -/
+/-- A foot is trochaic if its head is its first syllable. -/
 def IsTrochaic (f : Foot S) : Prop := f.head.val = 0
-/-- Head-final (iambic). -/
+/-- A foot is iambic if its head is its last syllable. -/
 def IsIambic (f : Foot S) : Prop := f.head.val + 1 = f.syllables.length
-/-- A binary (disyllabic) foot. -/
+/-- A foot is binary if it has two syllables. -/
 def IsBinary (f : Foot S) : Prop := f.syllables.length = 2
 instance (f : Foot S) : Decidable f.IsTrochaic := by unfold IsTrochaic; infer_instance
 instance (f : Foot S) : Decidable f.IsIambic := by unfold IsIambic; infer_instance
@@ -101,8 +99,8 @@ theorem not_trochaic_and_iambic (f : Foot S) (h : 1 < f.syllables.length) :
 
 /-! ### Quantity -/
 
-/-- Mora count under a weight reading `w` — the quantity axis the moraic/syllabic
-    split parameterizes (`FtBin`-by-μ). -/
+/-- The number of morae of a foot whose syllables have the weights `w`, by which moraic foot
+binarity is measured. -/
 def moraCount (w : S → ℕ) (f : Foot S) : ℕ := (f.syllables.map w).sum
 
 /-! ### Trochees and iambs -/

@@ -6,9 +6,8 @@ public import Mathlib.Data.List.Basic
 # Syntax of inquisitive logic
 
 The propositional system InqB has `⊥`, `∧`, `→` and the inquisitive disjunction `\\/` over atoms.
-Inquisitive modal logic adds the modalities `□` and `⊞`. This file defines the formulas, the
-derived connectives, the modal-free and the classical formulas, and the classical variant of a
-formula.
+Inquisitive modal logic adds the modalities `□` and `⊞`. A formula is *classical* if it has no
+inquisitive disjunction, and every formula has a *classical variant*.
 
 ## Main definitions
 

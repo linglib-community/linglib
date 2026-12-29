@@ -13,31 +13,39 @@ public import Studies.BerentEtAl2016
 
 Three sets of experiments argue that phonology is substance-free. Onsets with larger sonority rises
 are preferred, *blif* to *bnif* to *bdif* to *lbif*, in print and under articulatory suppression, as
-[the rise reads only the features defining sonority](##onsetRise_congr). Hebrew speakers extend
-their ban on initial identical consonants to /θ/, and ASL signers their preference for reduplication
-to novel handshapes. The ban is strictly local, forbidding ⋊XX for every X, so [it survives any
-injective relabelling](##initialIdentity_map), while [no function of token co-occurrence counts
-decides it](##initialIdentity_not_factorsThrough). English speakers carry doubling over to signs,
-[preferring doubled plurals where speakers without plural morphology do not](##plural_transfer).
+the rise reads only the features defining sonority. Hebrew speakers extend their ban on initial
+identical consonants to /θ/, and ASL signers their preference for reduplication to novel handshapes.
+The ban is strictly local, forbidding ⋊XX for every X, so it survives any injective relabelling,
+while no function of token co-occurrence counts decides it. English speakers carry doubling over to
+signs, preferring doubled plurals where speakers without plural morphology do not.
+
+## Main results
+
+* `Berent2026.onsetRise_congr`: the sonority rise of an onset reads only the features defining
+  sonority.
+* `Berent2026.initialIdentity_map`: the ban on initial identity survives any injective relabelling.
+* `Berent2026.initialIdentity_not_factorsThrough`: no function of token co-occurrence counts decides
+  it.
+* `Berent2026.plural_transfer`: English speakers prefer doubled signs as plurals.
 
 ## Implementation notes
 
-* The paper defers its analysis of the syllable hierarchy to earlier work, so the hierarchy is
-  the order on sonority rises and no tableau is built. The acoustic, articulatory and neural
-  measures of Figures 1 and 3 are not modelled.
+* The paper defers its analysis of the syllable hierarchy to earlier work, so the hierarchy is the
+  order on sonority rises and no tableau is built. The acoustic, articulatory and neural measures of
+  Figures 1 and 3 are not modelled.
 * The ban is the paper's generalization over the first two consonants of a root. In
-  [mccarthy-1981]'s analysis it follows from the OCP on the root tier, which makes *smm* a
-  biliteral root, and rightward spreading (`McCarthy1981.consonantism_biliteral`).
+  [mccarthy-1981]'s analysis it follows from the OCP on the root tier, which makes *smm* a biliteral
+  root, and rightward spreading (`McCarthy1981.consonantism_biliteral`).
 * The model of token co-occurrence counts the adjacent pairs of a form among those of a lexicon,
   without word boundaries, so that every pair of *kathath* and *thathak* contains /θ/; with
   boundaries it could still separate them by the position of the attested /k/. The paper adds that
-  the place feature of /θ/, a wide tongue-tip constriction, is unattested in Hebrew too. The
-  PHOIBLE features lack it, but `pairCount_eq_zero` holds for tokens of any type.
+  the place feature of /θ/, a wide tongue-tip constriction, is unattested in Hebrew too. The PHOIBLE
+  features lack it, but `pairCount_eq_zero` holds for tokens of any type.
 * The paper credits the signers' preference to the productive reduplication of ASL, so signers
   analyse a doubled sign at the morphological level and nonsigners at the phonological one. The
   level is assumed, not computed by `SpokenLanguage.level`, which reads a taught meaning.
-* Mandarin enters as any spoken language without plural morphology, the property the paper
-  credits for the result.
+* Mandarin enters as any spoken language without plural morphology, the property the paper credits
+  for the result.
 
 ## References
 

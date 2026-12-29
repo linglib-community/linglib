@@ -8,6 +8,7 @@ module
 public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.OptimalityTheory.Correspondence.OfRel
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
+public import Linglib.Core.Data.RoseTree.PositionsWhere
 public import Linglib.Core.Data.RoseTree.Span
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Antichain
@@ -17,42 +18,41 @@ public import Mathlib.Order.Grade
 /-!
 # Constraints on prosodic domination
 
-[selkirk-1996] decomposes the Strict Layer Hypothesis into four constraints on which prosodic
-category may dominate which. Layeredness forbids a node from dominating a higher level and
-Headedness requires every node above the syllable to dominate the next level down; Exhaustivity
-forbids a node of a level from immediately dominating a node more than one level down, and
-Nonrecursivity forbids it from dominating its own level. Each is a violation count on the
-prosodic tree.
+Selkirk decomposes the *Strict Layer Hypothesis* into four constraints on which prosodic category
+may dominate which. *Layeredness* forbids a node from dominating a higher level and *Headedness*
+requires every node above the syllable to dominate the next level down. *Exhaustivity* forbids a
+node of a level from immediately dominating a node more than one level down, and *Nonrecursivity*
+forbids it from dominating its own level. Each is a violation count on the prosodic tree.
 
-The constraints are facts about one map, from the nodes of a structure ordered by dominance to
-the categories. Layeredness says that the map is antitone, and the Strict Layer Hypothesis that
-it grades the nodes: a daughter is one category below its mother and a node without daughters is
-of the lowest. Nothing in that reading asks the nodes to form a tree.
+The constraints are facts about one map, from the nodes of a structure ordered by dominance to the
+categories. Layeredness says that the map is antitone, and the Strict Layer Hypothesis that it
+grades the nodes: a daughter is one category below its mother and a node without daughters is of the
+lowest. Nothing in that reading asks the nodes to form a tree.
 
 ## Main definitions
 
-* `Prosody.layeredness`, `headedness`, `exhaustivity`, `nonrecursivity`: the four constraints.
+* `Prosody.layeredness`, `Prosody.headedness`, `Prosody.exhaustivity`, `Prosody.nonrecursivity`: the
+  four constraints.
 * `Prosody.noRec`: No-Recursion, which counts the additional parses of the terminals.
 * `Prosody.parseInto`: the terminals outside every node of a level.
 * `Prosody.NoLevelRecursion`: no node of a level dominates another, at any depth.
-* `Prosody.maximalProjections`, `minimalProjections`: the topmost and the bottommost nodes of a
-  level.
+* `Prosody.maximalProjections`, `Prosody.minimalProjections`: the topmost and the bottommost nodes
+  of a level.
 * `Prosody.IsStrictlyLayered`: the Strict Layer Hypothesis.
 
 ## Main results
 
-* `Prosody.isStrictlyLayered_iff`: a tree is strictly layered exactly when it violates none of
-  the four constraints.
-* `Prosody.layeredness_eq_zero_iff_antitone`, `isStrictlyLayered_iff_covBy`: Layeredness and
+* `Prosody.isStrictlyLayered_iff`: a tree is strictly layered exactly when it violates none of the
+  four constraints.
+* `Prosody.layeredness_eq_zero_iff_antitone`, `Prosody.isStrictlyLayered_iff_covBy`: Layeredness and
   strict layering as properties of the category map.
-* `Prosody.noLevelRecursion_iff`: in a layered tree, Nonrecursivity on mothers and daughters is
-  the absence of recursion at any depth.
-* `Prosody.noRec_eq_zero_iff`: No-Recursion is the absence of recursion at any depth, in every
-  tree.
-* `Prosody.exists_isSubtree_level_eq`: a tree satisfying Headedness has a node at every level
-  below its root.
-* `Prosody.isConstituent_of_headedness_eq_zero`: a tree satisfying Layeredness and Headedness
-  whose syllables do not recurse is a well-formed constituent.
+* `Prosody.noLevelRecursion_iff`: in a layered tree, Nonrecursivity on mothers and daughters is the
+  absence of recursion at any depth.
+* `Prosody.noRec_eq_zero_iff`: No-Recursion is the absence of recursion at any depth, in every tree.
+* `Prosody.exists_isSubtree_level_eq`: a tree satisfying Headedness has a node at every level below
+  its root.
+* `Prosody.isConstituent_of_headedness_eq_zero`: a tree satisfying Layeredness and Headedness whose
+  syllables do not recurse is a well-formed constituent.
 
 ## Implementation notes
 
@@ -68,8 +68,8 @@ Headedness, like the Parse-into-`ℓ` of [ito-mester-2003], is an alignment of t
 tree under dominance, each node of one family needing a partner in another below or above it.
 
 The No-Recursion of [ito-mester-2009] counts elements and not nodes, so a prosodic word of three
-syllables under a prosodic word costs three marks where Nonrecursivity costs one. The elements
-there are segments; here they are the terminals of the tree, its syllables.
+syllables under a prosodic word costs three marks where Nonrecursivity costs one. The elements there
+are segments; here they are the terminals of the tree, its syllables.
 
 ## References
 

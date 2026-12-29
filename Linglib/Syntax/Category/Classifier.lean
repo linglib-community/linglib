@@ -10,10 +10,9 @@ public import Linglib.Morphology.Morph.Basic
 /-!
 # Classifiers
 
-A classifier is a morpheme that accompanies a noun in some construction and is chosen by the
-noun. A numeral classifier stands next to a numeral or quantifier, as a free form in Mandarin
-*sān ge rén* 'three CL person' and as a suffix on the numeral in Japanese *san-nin* 'three-CL'.
-This file defines the lexical entry of a classifier.
+A *classifier* is a morpheme that accompanies a noun in some construction and is chosen by the noun.
+A numeral classifier stands next to a numeral or quantifier, as a free form in Mandarin *sān ge rén*
+'three CL person' and as a suffix on the numeral in Japanese *san-nin* 'three-CL'.
 
 ## Main definitions
 
@@ -25,8 +24,8 @@ The entry records neither the nouns the classifier counts nor a semantic class. 
 classifier is made by the noun, so a noun's entry lists the classifiers that count it, and a
 grouping of classifiers by animacy, shape or function is an analysis of a whole inventory.
 
-Two classifiers of one language can share a form, as Japanese *-ken* 軒 for buildings and *-ken*
-件 for incidents do, and they are then distinct entries by their spelling in the native script.
+Two classifiers of one language can share a form, as Japanese *-ken* 軒 for buildings and *-ken* 件
+for incidents do, and they are then distinct entries by their spelling in the native script.
 
 ## References
 

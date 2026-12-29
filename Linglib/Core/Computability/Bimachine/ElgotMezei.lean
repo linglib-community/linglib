@@ -12,7 +12,8 @@ public import Linglib.Core.Computability.Bimachine.Generalized
 /-!
 # Elgot–Mezei composition and decomposition
 
-This file composes and decomposes bimachines. A bimachine run over the output of a Mealy machine is
+A *bimachine* reads a word with one automaton from the left and another from the right, and its
+output at each letter depends on both states. A bimachine run over the output of a Mealy machine is
 again a bimachine, and every bimachine is a right-to-left Mealy pass after a left-to-right one,
 where the first pass marks each letter with the left state before it. It follows that the
 bimachine-computable functions are closed under composition.

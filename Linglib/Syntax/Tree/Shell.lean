@@ -13,14 +13,14 @@ public import Linglib.Core.Data.RoseTree.Context
 /-!
 # Stacks of shells
 
-A phrase `[XP Spec [X′ X YP]]` is a head with one specifier and one complement. A shell is such a
-phrase without its complement, and a stack of shells over a lowest complement is the
-right-branching tree in which each shell takes the phrase of the shells below it as its
-complement. These are the verb phrase shells of [larson-1988], whose heads are empty verbs, and
-the Cascades of [pesetsky-1995], whose heads are prepositions.
+A phrase `[XP Spec [X′ X YP]]` is a head with one specifier and one complement. A *shell* is such a
+phrase without its complement, and a *stack* of shells over a lowest complement is the
+right-branching tree in which each shell takes the phrase of the shells below it as its complement.
+The verb phrase shells of *give Mary a book* are an example, whose heads are empty verbs, and so are
+Pesetsky's Cascades, whose heads are prepositions.
 
-In a stack the specifiers and the lowest complement are linearly ordered by c-command, the higher
-c-commanding the lower and not conversely, and so are the heads.
+In a stack the specifiers and the lowest complement are linearly ordered by c-command, and so are
+the heads.
 
 ## Main definitions
 
@@ -30,8 +30,8 @@ c-commanding the lower and not conversely, and so are the heads.
   one-hole contexts, whose hole is the position of the complement.
 * `PhraseStructure.Shell.argPos`, `PhraseStructure.Shell.headPos`: the positions of the arguments
   and of the heads of a stack.
-* `PhraseStructure.Shell.argEmbedding`, `PhraseStructure.Shell.headEmbedding`: the arguments and
-  the heads, ordered by height, embed in the positions of the stack ordered by c-command.
+* `PhraseStructure.Shell.argEmbedding`, `PhraseStructure.Shell.headEmbedding`: the arguments and the
+  heads, ordered by height, embed in the positions of the stack ordered by c-command.
 
 ## Main results
 
@@ -42,14 +42,14 @@ c-commanding the lower and not conversely, and so are the heads.
 
 ## Implementation notes
 
-A stack is a context plugged with its lowest complement, `Shell.plug_stackContext`, so the
-position of a phrase is the path of a context and the subtree there is found by
+A stack is a context plugged with its lowest complement, `Shell.plug_stackContext`, so the position
+of a phrase is the path of a context and the subtree there is found by
 `RoseTree.Context.getElem?_plug_path`, without induction on the stack. C-command is that of the
-first branching node. The asymmetries rest on
-`PhraseStructure.commands_of_covBy_of_lt` and `PhraseStructure.not_commands_of_covBy_of_lt`, which
-hold of a path in any dominance order, so they do not depend on what the specifiers, heads and
-adjuncts are. A lowest head and its complement are sisters and c-command each other, so the
-lowest complement is among the arguments and not compared with the heads.
+first branching node. The asymmetries rest on `PhraseStructure.commands_of_covBy_of_lt` and
+`PhraseStructure.not_commands_of_covBy_of_lt`, which hold of a path in any dominance order, so they
+do not depend on what the specifiers, heads and adjuncts are. A lowest head and its complement are
+sisters and c-command each other, so the lowest complement is among the arguments and not compared
+with the heads.
 
 ## References
 

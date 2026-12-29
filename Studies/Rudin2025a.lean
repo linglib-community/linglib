@@ -9,23 +9,23 @@ public import Studies.Khoo2015
 /-!
 # Rudin (2025): Asserting epistemic modals
 
-This file formalizes the Neo-Stalnakerian theory of assertion over Yalcin's domain semantics. An
-assertor presents her state as one in which the sentence is known, a member of its
-meta-intensionalization `MI`, and proposes the greatest refinement of the context in `MI`
-(`IsAssertiveUpdate`), which exists exactly when `MI` is closed under unions. It is Stalnaker's
-intersection for a sentence whose truth does not depend on the state and for *must*, and
-Veltman's consistency test for *might*. A hearer may reject when no nonempty refinement of her
-state lies in `MI` (`Compatible`), so *might p* is rejected exactly when `p` is while its truth
-turns on the assertor's state, which fits Khoo's ratings. Under the ordering semantics asserting
-*might p* adds `p` to the ordering source: Veltman's update with *normally p*.
+In the Neo-Stalnakerian theory of assertion an assertor presents a state in which the sentence is
+known. The set of these states is the sentence's *meta-intensionalization*. The assertor proposes
+the greatest refinement of the context in it, which exists exactly when the set is closed under
+unions. It is Stalnaker's intersection for a sentence whose truth does not depend on the state and
+for *must*, and Veltman's consistency test for *might*. A hearer may reject if no nonempty
+refinement of the hearer's state is one in which the sentence is known, so *might p* is rejected
+exactly when `p` is while its truth turns on the assertor's state, which fits Khoo's ratings. Under
+the ordering semantics asserting *might p* adds `p` to the ordering source, which is Veltman's
+update with *normally p*.
 
 ## Implementation notes
 
-The two versions share their definitions over a projection `b : S → Set W` to the modal base,
-`id` or `OrdState.base`. The greatest refinement renders the paper's gloss of its update
-condition, removing no world not needed to reach `MI`. Khoo's vignettes are two worlds, the
-assertor's evidence leaving both open and the participant knowing the actual one. The ordering
-*might* update assumes a finite frame, the limit assumption.
+The two versions share their definitions over a projection `b : S → Set W` to the modal base, `id`
+or `OrdState.base`. The greatest refinement renders the paper's gloss of its update condition,
+removing no world not needed to reach `MI`. Khoo's vignettes are two worlds, the assertor's evidence
+leaving both open and the participant knowing the actual one. The ordering *might* update assumes a
+finite frame, the limit assumption.
 
 ## References
 
@@ -211,7 +211,7 @@ theorem not_conservative_of_commensurate (hp : p.Nonempty) (hp' : pᶜ.Nonempty)
 
 /-! ### Khoo's experiment -/
 
-/-- The sentence of each of Khoo's vignettes: the prejacent, or *might* of it. -/
+/-- The sentence of each of Khoo's vignettes is the prejacent, or *might* of it. -/
 def khooSentence : Khoo2015.Sentence → Sentence Bool
   | .control => ofProp {true}
   | .modal => (ofProp {true}).might

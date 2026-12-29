@@ -13,33 +13,39 @@ public import Linglib.Languages.Romance.French.Conjugation
 /-!
 # Iatridou (2000): The grammatical ingredients of counterfactuality
 
-This file formalizes [iatridou-2000]'s account of the past morphology of counterfactuals as
-an exclusion feature. The feature's skeletal meaning (49) is that the topic excludes what,
-for all the speaker knows, is the speaker's: over times the topic time excludes the utterance
-time, temporal past, and over worlds the topic worlds exclude the actual worlds,
-counterfactuality (`Excludes`). What is asserted is a relation to the topic, not to the
-situation, so the counterfactual inference is cancellable and *John was in the classroom; in
-fact he still is* is consistent (`Claim.consistent_with_inclusion`).
+Iatridou analyses the past morphology of counterfactuals as an *exclusion feature*. The feature's
+skeletal meaning (49) is that the topic excludes what, for all the speaker knows, is the speaker's.
+Over times the topic time excludes the utterance time, which is temporal past. Over worlds the topic
+worlds exclude the actual worlds, which is counterfactuality. What is asserted is a relation to the
+topic and not to the situation, so the counterfactual inference is cancellable, and *John was in the
+classroom; in fact he still is* is consistent.
 
-One feature over worlds leaves the rest of the antecedent to be evaluated as with present
-tense, so the future less vivid and the present counterfactual readings are the future and
-present evaluation times of the predicate's Aktionsart: Table 1 is Table 2 (`readings`), and
-the pluperfect's second layer makes a past counterfactual whatever the predicate. Aspect and
-mood are not ingredients: the imperfective of Greek and French is absent from English
-(`imperfective_not_universal`), and the subjunctive appears in a counterfactual only where a
-past subjunctive paradigm lets it co-occur with the feature, so French, having lost its past
-subjunctive, keeps the past indicative (`antecedent_french`).
+One feature over worlds leaves the rest of the antecedent to be evaluated as with present tense. The
+future less vivid and the present counterfactual readings are therefore the future and present
+evaluation times of the predicate's Aktionsart, and the second layer of the pluperfect makes a past
+counterfactual whatever the predicate.
+
+Aspect and mood are not ingredients. The imperfective of Greek and French is absent from English.
+The subjunctive appears in a counterfactual only where a past subjunctive paradigm lets it co-occur
+with the feature, so French, having lost its past subjunctive, keeps the past indicative.
+
+## Main results
+
+* `Iatridou2000.Claim.consistent_with_inclusion`: the counterfactual inference is cancellable.
+* `Iatridou2000.readings`: the readings of Table 1 are the evaluation times of Table 2.
+* `Iatridou2000.imperfective_not_universal`: the imperfective is not an ingredient of
+  counterfactuality.
+* `Iatridou2000.antecedent_french`: French keeps the past indicative.
 
 ## Implementation notes
 
 Exclusion is disjointness of sets of times or worlds, the speaker's coordinate being a set of
-epistemically accessible alternatives; the *before* of temporal past is `TemporalPast`. The
-`…_rows` theorems read the example rows: each conditional row's layer count, reading by
-Aktionsart, evaluation time and aspect requirement follows from the definitions above, the
-future neutral vivid rows falling outside the counterfactual table. That a French row has the
-imperfective is also read off its two finite verbs, formed by `French.Conjugation`. The
-antecedent's is an imperfect and the consequent's a conditional, whose last ending is an
-imperfect's.
+epistemically accessible alternatives; the *before* of temporal past is `TemporalPast`. The `…_rows`
+theorems read the example rows: each conditional row's layer count, reading by Aktionsart,
+evaluation time and aspect requirement follows from the definitions above, the future neutral vivid
+rows falling outside the counterfactual table. That a French row has the imperfective is also read
+off its two finite verbs, formed by `French.Conjugation`. The antecedent's is an imperfect and the
+consequent's a conditional, whose last ending is an imperfect's.
 
 ## References
 

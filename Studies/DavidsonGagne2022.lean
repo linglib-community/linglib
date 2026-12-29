@@ -10,42 +10,46 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Davidson and Gagne (2022): "More is up" for domain restriction in ASL
 
-In ASL a plural pronoun, a directional verb or a quantifier signed above the neutral plane
-ranges over a wider domain than the contextually given one. The paper analyses height as a
-presuppositional feature of the plural pronoun: the neutral height is defined of the referents
-whose parts all lie in the context and a marked height of those that properly contain it, so a
-referent at a marked height
-[properly contains](##DavidsonGagne2022.lt_of_mem_neutral_of_mem_domain) one at the neutral
-height. A quantifier takes the parts of the pronoun's referent as its restrictor, so that
-raising the height [strengthens](##DavidsonGagne2022.partitive_eq_true_of_restrictorAntitone)
-a universal and [weakens](##DavidsonGagne2022.partitive_eq_true_of_restrictorMonotone) an
-existential.
+In ASL a plural pronoun, a directional verb or a quantifier signed above the neutral plane ranges
+over a wider domain than the contextually given one. The paper analyses height as a presuppositional
+feature of the plural pronoun. The neutral height is defined of the referents whose parts all lie in
+the context and a marked height of those that properly contain it, so a referent at a marked height
+properly contains one at the neutral height. A quantifier takes the parts of the pronoun's referent
+as its restrictor, so that raising the height strengthens a universal and weakens an existential.
+
+## Main results
+
+* `DavidsonGagne2022.lt_of_mem_neutral_of_mem_domain`: a referent at a marked height properly
+  contains one at the neutral height.
+* `DavidsonGagne2022.partitive_eq_true_of_restrictorAntitone`: raising the height strengthens a
+  universal.
+* `DavidsonGagne2022.partitive_eq_true_of_restrictorMonotone`: raising the height weakens an
+  existential.
 
 ## Implementation notes
 
-* A feature is a partial identity function, so it denotes its domain of definition and
-  features combine by intersection; the pronoun is `Definite.var`, the value of its index
-  presupposed to lie in that intersection, as `PersonalPronoun.denote` is.
-* The ordering among marked loci is the paper's convention that higher loci denote properly
-  larger plurals, a strictly monotone map from heights to referents, taken as a hypothesis
-  where it is used.
+* A feature is a partial identity function, so it denotes its domain of definition and features
+  combine by intersection; the pronoun is `Definite.var`, the value of its index presupposed to lie
+  in that intersection, as `PersonalPronoun.denote` is.
+* The ordering among marked loci is the paper's convention that higher loci denote properly larger
+  plurals, a strictly monotone map from heights to referents, taken as a hypothesis where it is
+  used.
 * The neutral pronoun's partitive is the contextual domain when the pronoun is resolved to the
-  largest individual of the context, which the paper leaves to pragmatics; it is a hypothesis
-  of the theorem that uses it.
+  largest individual of the context, which the paper leaves to pragmatics; it is a hypothesis of the
+  theorem that uses it.
 
 ## TODO
 
-* The quantifier signs that carry the height themselves and those that take a following
-  `IX-arc` are listed, not derived: the paper attributes the difference to three phonological
-  properties without saying which sign has which.
+* The quantifier signs that carry the height themselves and those that take a following `IX-arc` are
+  listed, not derived: the paper attributes the difference to three phonological properties without
+  saying which sign has which.
 
 ## References
 
 * [K. Davidson and D. Gagne, *"More is up" for domain restriction in ASL*
   (2022)][davidson-gagne-2022]
 * [L. Bergen, *Joint inference in pragmatic reasoning* (2016)][bergen-2016]
-* [W. A. Ladusaw, *Semantic constraints on the English partitive construction*
-  (1982)][ladusaw-1982]
+* [W. A. Ladusaw, *Semantic constraints on the English partitive construction* (1982)][ladusaw-1982]
 * [C. A. Padden, *Interaction of morphology and syntax in American Sign Language*
   (1988)][padden-1988]
 * [U. Sauerland, *A new semantics for number* (2003)][sauerland-2003]
@@ -128,8 +132,8 @@ def ixArc (i : ι) (φ : Set E) : Definite (ι → E) W E := .var i (arc ∩ φ)
 `⟦of⟧ = λxλy. y ≤ x` of [ladusaw-1982] takes the parts of the nominal's referent as its
 restrictor. -/
 noncomputable def partitive {Ctx : Type*} (d : Det E) (n : Definite Ctx W E) (Q : E → W → Prop) :
-    Ctx → W → Trivalent :=
-  n.toTrivalent fun x w ↦ d (Set.Iic x) {y | Q y w}
+    Ctx → W → Trivalent := fun c ↦
+  Definite.toTrivalent (n c) fun x w ↦ d (Set.Iic x) {y | Q y w}
 
 variable {d : Det E} {i j : ι} {φ : Set E} {Q : E → W → Prop} {g : ι → E} {w : W}
 

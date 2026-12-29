@@ -6,13 +6,12 @@ public import Linglib.Semantics.Questions.Hamblin.Unrestricted
 /-!
 # Scalar particles in unrestricted inquisitive semantics
 
-This file defines the propositions that *at least* and *at most* raise in unrestricted
-inquisitive semantics. The alternatives are indexed and ranked as for `Focus.atLeast` and
-`Focus.atMost`. *At least `i`* raises the content of each alternative at least as strong as `i`
-as a possibility, and *at most `i`* raises the content of each alternative at most as strong,
-cut down to the worlds where no stronger alternative is true. The unions of these possibilities
-are the classical meanings, so the inquisitive entries add only the possibilities they draw
-attention to.
+In unrestricted inquisitive semantics a sentence raises *possibilities*, and the scalar particles
+differ from their classical meanings in the possibilities they raise. Over ranked alternatives, *at
+least `i`* raises the content of each alternative at least as strong as `i` as a possibility, and
+*at most `i`* raises the content of each alternative at most as strong, cut down to the worlds where
+no stronger alternative is true. The unions of these possibilities are the classical meanings, so
+the inquisitive entries add only the possibilities they draw attention to.
 
 ## Main definitions
 
@@ -29,8 +28,8 @@ attention to.
   nothing.
 * `Inquisitive.Unrestricted.subsingleton_restrict_atLeast`: a speaker who knows that no stronger
   alternative is true restricts *at least* to at most one possibility.
-* `Inquisitive.Unrestricted.not_interactiveSincerity_of_only`: a speaker who knows *only `i`*
-  cannot sincerely say *at least `i`*.
+* `Inquisitive.Unrestricted.not_interactiveSincerity_of_only`: a speaker who knows *only `i`* cannot
+  sincerely say *at least `i`*.
 * `Inquisitive.Unrestricted.sUnion_exh_atLeast`: exhaustifying the possibilities of *at least `p`*
   leaves their union equal to `p`.
 

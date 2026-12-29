@@ -13,23 +13,24 @@ public import Mathlib.Order.Nat
 # Rose trees
 
 A rose tree over `α` is a root carrying a value in `α` with an ordered list of child subtrees, the
-n-ary counterpart of mathlib's `BinaryTree`. A leaf is `node a []`. The children are a `List`,
-which keeps the type computable.
-
-The type is nested through `List`, so its recursor takes one motive for trees and one for lists.
-`RoseTree.rec'` is the induction principle with the single hypothesis `∀ c ∈ cs, motive c`, and
-`RoseTree.fold` is the catamorphism from which `map`, the counts and the frontier are defined.
+n-ary counterpart of mathlib's `BinaryTree`. A leaf is `node a []`. We define the fold of a rose
+tree, and from it relabelling, the number of nodes, the frontier and the height.
 
 ## Main definitions
 
-* `RoseTree`, `RoseTree.value`, `RoseTree.children`, `RoseTree.leaf`: the type, its projections
-  and its leaves.
-* `RoseTree.rec'`, `RoseTree.fold`: induction and the catamorphism.
+* `RoseTree`: rose trees, with `RoseTree.value` and `RoseTree.children` at the root.
+* `RoseTree.rec'`: induction with a hypothesis for every child.
+* `RoseTree.fold`: the catamorphism.
 * `RoseTree.map`: relabelling.
-* `RoseTree.numNodes`, `RoseTree.numLeaves`, `RoseTree.height`, `RoseTree.arity`: the counts.
-* `RoseTree.subtrees`: the subtrees in preorder, one per node.
-* `RoseTree.values`, `RoseTree.localTrees`, `RoseTree.leafList`: the node values in preorder, each
-  node's value with the values of its children, and the frontier.
+* `RoseTree.numNodes`, `RoseTree.numLeaves`, `RoseTree.height`: the counts.
+* `RoseTree.leafList`: the frontier, the values of the leaves from left to right.
+
+## Implementation notes
+
+The children are a `List`, not a function on `Fin n` as they would be in a `WType`, so that trees
+are written as literals and compute. The type is therefore nested, its recursor takes one motive for
+trees and one for lists of trees, and `DecidableEq` cannot be derived. Functions that recurse on the
+children are defined mutually with their version for lists, which a lemma then restates by `List.map`.
 -/
 
 @[expose] public section
@@ -65,38 +66,30 @@ def children : RoseTree α → List (RoseTree α)
 /-- A leaf is a root with no children. -/
 abbrev leaf (a : α) : RoseTree α := .node a []
 
-/-! ### Decidable equality
+instance [Inhabited α] : Inhabited (RoseTree α) := ⟨leaf default⟩
 
-`deriving DecidableEq` does not fire through the nested `List` occurrence (as of Lean v4.36.0), so
-the instance is built by mutual recursion on the tree and its child list. -/
+/-! ### Decidable equality -/
 
 section DecidableEq
 variable [DecidableEq α]
 
 mutual
 
-/-- Decidable equality on trees (mutual with the child-list case). -/
+/-- Equality of trees is decided at the roots and then on the lists of children. -/
 protected def decEq : (t s : RoseTree α) → Decidable (t = s)
   | node a cs, node b ds =>
-    if hab : a = b then
-      match RoseTree.decEqList cs ds with
-      | isTrue h => isTrue (by rw [hab, h])
-      | isFalse h => isFalse fun he ↦ by injection he with _ hcd; exact h hcd
-    else
-      isFalse fun he ↦ by injection he with hab' _; exact hab hab'
+    haveI := RoseTree.decEqList cs ds
+    decidable_of_iff (a = b ∧ cs = ds) (by simp)
 
-/-- Decidable equality on child lists (mutual with the tree case). -/
-protected def decEqList : (ts ss : List (RoseTree α)) → Decidable (ts = ss)
+/-- Equality of lists of trees is decided entry by entry. -/
+protected def decEqList : (cs ds : List (RoseTree α)) → Decidable (cs = ds)
   | [], [] => isTrue rfl
   | [], _ :: _ => isFalse (by simp)
   | _ :: _, [] => isFalse (by simp)
   | c :: cs, d :: ds =>
-    match RoseTree.decEq c d with
-    | isFalse h => isFalse fun he ↦ by injection he with hcd _; exact h hcd
-    | isTrue h =>
-      match RoseTree.decEqList cs ds with
-      | isTrue h2 => isTrue (by rw [h, h2])
-      | isFalse h2 => isFalse fun he ↦ by injection he with _ htl; exact h2 htl
+    haveI := RoseTree.decEq c d
+    haveI := RoseTree.decEqList cs ds
+    decidable_of_iff (c = d ∧ cs = ds) (by simp)
 
 end
 
@@ -117,8 +110,7 @@ def rec' {motive : RoseTree α → Sort*}
 
 /-! ### Catamorphism
 
-The structural operations (`map`, `numNodes`, `height`, …) are folds, and their equations at a
-node come from `fold_node`. -/
+The operations below are folds, and their equations at a node come from `fold_node`. -/
 
 mutual
 /-- The catamorphism replaces each `node a cs` by `f a (folded children)`. -/
@@ -156,7 +148,7 @@ theorem fold_hom (h : β → γ) {f : α → List β → β} {g : α → List γ
 
 /-! ### Functoriality -/
 
-/-- Relabel every node by `f`, preserving shape. -/
+/-- The tree with every node relabelled by `f` and the same shape. -/
 def map (f : α → β) : RoseTree α → RoseTree β :=
   fold fun a cs ↦ RoseTree.node (f a) cs
 
@@ -172,6 +164,10 @@ theorem map_map (g : β → γ) (f : α → β) (t : RoseTree α) : map g (map f
 @[simp] theorem value_map (f : α → β) (t : RoseTree α) : (map f t).value = f t.value := by
   cases t; simp
 
+@[simp] theorem children_map (f : α → β) (t : RoseTree α) :
+    (map f t).children = t.children.map (map f) := by
+  cases t; simp
+
 theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Injective (map f) := by
   cases isEmpty_or_nonempty α with
   | inl h => exact fun t _ _ ↦ (h.false t.value).elim
@@ -180,9 +176,9 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Inj
     exact Function.LeftInverse.injective (g := map g) fun t ↦ by
       rw [map_map, hg.comp_eq_id, map_id]
 
-/-! ### Counting -/
+/-! ### The number of nodes -/
 
-/-- The number of nodes. A leaf counts as `1`. -/
+/-- The number of nodes of a tree, so that a leaf has one. -/
 def numNodes : RoseTree α → ℕ :=
   fold fun _ ns ↦ ns.sum + 1
 
@@ -194,83 +190,12 @@ theorem numNodes_pos (t : RoseTree α) : 0 < numNodes t := by
   cases t with
   | node a cs => rw [numNodes_node]; omega
 
-/-- The node values in preorder list the root first, then each child's values left to right. -/
-def values : RoseTree α → List α :=
-  fold fun a ls ↦ a :: ls.flatten
+@[simp] theorem numNodes_map (f : α → β) (t : RoseTree α) : (map f t).numNodes = t.numNodes :=
+  fold_hom numNodes (fun a ps ↦ numNodes_node (f a) ps) t
 
-@[simp] theorem values_node (a : α) (cs : List (RoseTree α)) :
-    values (node a cs) = a :: (cs.map values).flatten := by
-  simp only [values, fold_node]
+/-! ### The frontier -/
 
-/-! ### Subtrees in preorder -/
-
-mutual
-/-- `subtrees t` lists the subtrees of `t` in preorder, `t` first, one per node. -/
-def subtrees : RoseTree α → List (RoseTree α)
-  | t@(node _ cs) => t :: subtreesList cs
-/-- `subtreesList cs` lists the subtrees of the trees of `cs`. -/
-def subtreesList : List (RoseTree α) → List (RoseTree α)
-  | [] => []
-  | c :: cs => subtrees c ++ subtreesList cs
-end
-
-theorem subtreesList_eq (cs : List (RoseTree α)) : subtreesList cs = cs.flatMap subtrees := by
-  induction cs with
-  | nil => rfl
-  | cons c cs ih => rw [subtreesList, ih, List.flatMap_cons]
-
-@[simp] theorem subtrees_node (a : α) (cs : List (RoseTree α)) :
-    (node a cs).subtrees = node a cs :: cs.flatMap subtrees := by
-  rw [subtrees, subtreesList_eq]
-
-@[simp] theorem head?_subtrees (t : RoseTree α) : t.subtrees.head? = some t := by
-  cases t; simp
-
-theorem subtrees_injective : Function.Injective (subtrees : RoseTree α → List (RoseTree α)) :=
-  fun s t h ↦ by simpa using congrArg List.head? h
-
-@[simp] theorem length_subtrees (t : RoseTree α) : t.subtrees.length = t.numNodes := by
-  induction t with
-  | node a cs ih =>
-    rw [subtrees_node, List.length_cons, List.length_flatMap, numNodes_node,
-      List.map_congr_left ih]
-
-@[simp] theorem map_value_subtrees (t : RoseTree α) : t.subtrees.map value = t.values := by
-  induction t with
-  | node a cs ih =>
-    rw [subtrees_node, List.map_cons, List.map_flatMap, values_node, value_node,
-      List.flatMap_congr ih, List.flatMap_def]
-
-theorem length_values (t : RoseTree α) : t.values.length = t.numNodes := by
-  rw [← map_value_subtrees, List.length_map, length_subtrees]
-
-/-- The local trees of a tree pair each node's value with the values of its children, one entry
-per node in preorder. -/
-def localTrees (t : RoseTree α) : List (α × List α) :=
-  t.subtrees.map fun s ↦ (s.value, s.children.map value)
-
-@[simp] theorem localTrees_node (a : α) (cs : List (RoseTree α)) :
-    localTrees (node a cs) = (a, cs.map value) :: (cs.map localTrees).flatten := by
-  rw [localTrees, subtrees_node, List.map_cons, List.map_flatMap, List.flatMap_def]
-  rfl
-
-theorem length_localTrees (t : RoseTree α) : t.localTrees.length = t.numNodes := by
-  rw [localTrees, List.length_map, length_subtrees]
-
-theorem map_fst_localTrees (t : RoseTree α) : t.localTrees.map Prod.fst = t.values := by
-  rw [localTrees, List.map_map, ← map_value_subtrees]
-  rfl
-
-/-- Every node of a tree is its root or a child in exactly one local tree. -/
-theorem sum_map_values {M : Type*} [AddCommMonoid M] (f : α → M) (t : RoseTree α) :
-    (t.values.map f).sum = f t.value + (t.localTrees.map fun p ↦ (p.2.map f).sum).sum := by
-  induction t with
-  | node a cs ih =>
-    simp only [values_node, localTrees_node, value_node, List.map_cons, List.sum_cons,
-      List.map_flatten, List.sum_flatten, List.map_map, Function.comp_def]
-    rw [List.map_congr_left ih, List.sum_map_add]
-
-/-- The ordered frontier lists the leaf values from left to right. -/
+/-- The *frontier* of a tree is the list of the values of its leaves from left to right. -/
 def leafList : RoseTree α → List α :=
   fold fun a ls ↦ match ls with
     | [] => [a]
@@ -314,13 +239,10 @@ theorem leafList_ne_nil (t : RoseTree α) : t.leafList ≠ [] := by
       exact List.flatten_ne_nil_iff.2 ⟨c.leafList, List.mem_map_of_mem (List.mem_cons_self ..),
         ih c (List.mem_cons_self ..)⟩
 
-/-- The number of leaves is the length of the frontier. A single leaf counts as `1`. -/
+/-- The number of leaves is the length of the frontier, so that a leaf has one. -/
 def numLeaves (t : RoseTree α) : ℕ := t.leafList.length
 
 theorem length_leafList (t : RoseTree α) : t.leafList.length = t.numLeaves := rfl
-
-@[simp] theorem numLeaves_leaf (a : α) : numLeaves (leaf a) = 1 := by
-  rw [numLeaves, leafList_leaf, List.length_singleton]
 
 theorem numLeaves_pos (t : RoseTree α) : 0 < numLeaves t :=
   List.length_pos_iff.2 t.leafList_ne_nil
@@ -337,6 +259,20 @@ theorem numLeaves_node_of_ne_nil (a : α) {cs : List (RoseTree α)} (h : cs ≠ 
   · rw [numLeaves_node_of_ne_nil a (List.cons_ne_nil c cs), List.map_cons, List.sum_cons]
     have := numLeaves_pos c
     omega
+
+@[simp] theorem leafList_map (f : α → β) (t : RoseTree α) :
+    (map f t).leafList = t.leafList.map f := by
+  induction t with
+  | node a cs ih =>
+    cases cs with
+    | nil => simp
+    | cons c cs =>
+      simp only [map_node, List.map_cons, leafList_node_cons, List.map_flatten, List.map_map]
+      exact congrArg List.flatten (congrArg₂ _ (ih c (List.mem_cons_self ..))
+        (List.map_congr_left fun d hd ↦ ih d (List.mem_cons_of_mem _ hd)))
+
+@[simp] theorem numLeaves_map (f : α → β) (t : RoseTree α) : (map f t).numLeaves = t.numLeaves := by
+  rw [numLeaves, leafList_map, List.length_map, numLeaves]
 
 /-! ### Height -/
 
@@ -360,60 +296,7 @@ theorem height_lt_of_mem {t c : RoseTree α} (h : c ∈ t.children) : c.height <
     rw [height_node]
     exact Nat.lt_succ_of_le (List.le_max_of_le (l := cs.map height) (List.mem_map_of_mem h) le_rfl)
 
-/-! ### Arity -/
-
-/-- The arity of the root is its number of children. A leaf has arity `0`. -/
-def arity (t : RoseTree α) : ℕ := t.children.length
-
-@[simp] theorem arity_node (a : α) (cs : List (RoseTree α)) : arity (node a cs) = cs.length := rfl
-
-@[simp] theorem arity_map (f : α → β) (t : RoseTree α) : (map f t).arity = t.arity := by
-  cases t with
-  | node a cs => simp [arity, map_node]
-
-/-! ### `map` preserves the counts -/
-
-@[simp] theorem map_leaf (f : α → β) (a : α) : map f (leaf a) = leaf (f a) := rfl
-
-@[simp] theorem numNodes_map (f : α → β) (t : RoseTree α) : (map f t).numNodes = t.numNodes :=
-  fold_hom numNodes (fun a ps ↦ numNodes_node (f a) ps) t
-
 @[simp] theorem height_map (f : α → β) (t : RoseTree α) : (map f t).height = t.height :=
   fold_hom height (fun a ps ↦ height_node (f a) ps) t
 
-@[simp] theorem children_map (f : α → β) (t : RoseTree α) :
-    (map f t).children = t.children.map (map f) := by
-  cases t; simp
-
-theorem subtrees_map (f : α → β) (t : RoseTree α) :
-    (map f t).subtrees = t.subtrees.map (map f) := by
-  induction t with
-  | node a cs ih =>
-    rw [map_node, subtrees_node, subtrees_node, List.map_cons, ← map_node, List.flatMap_map,
-      List.map_flatMap]
-    exact congrArg _ (List.flatMap_congr fun c hc ↦ ih c hc)
-
-@[simp] theorem localTrees_map (f : α → β) (t : RoseTree α) :
-    (map f t).localTrees = t.localTrees.map fun p ↦ (f p.1, p.2.map f) := by
-  simp [localTrees, subtrees_map, Function.comp_def]
-
-@[simp] theorem leafList_map (f : α → β) (t : RoseTree α) :
-    (map f t).leafList = t.leafList.map f := by
-  induction t with
-  | node a cs ih =>
-    cases cs with
-    | nil => simp
-    | cons c cs =>
-      simp only [map_node, List.map_cons, leafList_node_cons, List.map_flatten, List.map_map]
-      exact congrArg List.flatten (congrArg₂ _ (ih c (List.mem_cons_self ..))
-        (List.map_congr_left fun d hd ↦ ih d (List.mem_cons_of_mem _ hd)))
-
-@[simp] theorem numLeaves_map (f : α → β) (t : RoseTree α) : (map f t).numLeaves = t.numLeaves := by
-  rw [numLeaves, leafList_map, List.length_map, numLeaves]
-
-/-! ### Instances -/
-
-instance [Inhabited α] : Inhabited (RoseTree α) := ⟨leaf default⟩
-
 end RoseTree
-

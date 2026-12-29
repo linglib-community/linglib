@@ -11,57 +11,53 @@ public import Linglib.Pragmatics.Agent.InversePlanning
 /-!
 # Houlihan et al. (2023): Emotion prediction as computation over a generative theory of mind
 
-A *player* of Split or Steal has a weight in the unit interval for each of three features of an
-outcome, the money won against a reference point, the advantageous inequity and the
-disadvantageous inequity, a second weight for the reputation each feature earns, a belief that
-the opponent cooperates, and the reference point. The base utility of an outcome is the signed
-sum of the weighted values `ν` of its features (`Setting.baseUtility`).
+A *player* of the game Split or Steal has a weight in the unit interval for each of three features
+of an outcome, the money won against a reference point, the advantageous inequity and the
+disadvantageous inequity. The player also has a second weight for the reputation each feature earns,
+and a belief that the opponent cooperates. The *base utility* of an outcome is the signed sum of the
+weighted values of its features. In the public game the utility of an action adds, for each feature,
+the reputation weight times the value of the base weight that an observer of the anonymous game
+would infer from the action.
 
-A player is an agent whose state is the opponent's action (`Setting.agent`): the value of an
-action is its expected base utility under the player's belief (`Setting.value_agent`), and the
-player takes the action with the probability the agent's policy gives it at rationality `lam`
-(`Setting.policy`). In the public game the utility of an action adds, for each feature, the
-reputation weight times the value of the base weight an observer of the anonymous game would
-infer from the action (`Setting.publicAgent`, `Setting.value_publicAgent`).
+An observer with a prior over a population of players infers a player's weights and belief from an
+action by Bayes' rule. Seeing cooperation raises the expectation of every statistic that monovaries
+with the value advantage of cooperating. In a population that varies in one weight alone, that
+advantage increases in the advantageous-inequity weight and decreases in the money and
+disadvantageous-inequity weights, which gives the direction of each inference. In such a population
+a player who cares only for a reputation for aversion to advantageous inequity cooperates at least
+as often in public.
 
-An observer with a prior over a population of players infers a player's weights and belief from
-its action by the posterior of the forward model (`Setting.posterior`). Seeing cooperation raises
-the expectation of every statistic that monovaries with the value advantage of cooperating
-(`Setting.priorExpectation_le_expectation_cooperate`). In a population that varies in one weight
-alone, that advantage increases in the advantageous-inequity weight and decreases in the money
-and disadvantageous-inequity weights, which gives the direction of each inference
-(`Setting.expectation_aia_defect_le_cooperate`, `Setting.expectation_money_cooperate_le_defect`,
-`Setting.expectation_dia_cooperate_le_defect`). Cooperating therefore earns the higher
-reputation for aversion to advantageous inequity in such a population, so a player who cares only
-for that reputation cooperates at least as often in public
-(`Setting.policy_cooperate_le_policy_public_of_variesOnly`); such populations exist
-(`Setting.variesOnly_update`).
+The *appraisals* of an outcome are computed from the player's weights and belief. They are the
+utility achieved in a feature, its prediction error against the utility expected during planning,
+the *opponent counterfactual*, weighted by the belief that the opponent would have chosen otherwise,
+and the *agent counterfactual*, weighted by the probability that the player would have chosen
+otherwise knowing the opponent's action.
 
-The appraisals of an outcome are computed from the player's weights and belief: the utility
-achieved in a feature (`Setting.domainUtility`), its prediction error against the utility
-expected during planning (`Setting.predictionError`), the opponent counterfactual, weighted by
-the belief that the opponent would have chosen otherwise (`Setting.opponentCounterfactual`), and
-the agent counterfactual, weighted by the probability that the player would have chosen
-otherwise knowing the opponent's action (`Setting.agentCounterfactual`). A cooperator whose
-opponent stole has a nonpositive prediction error and a nonnegative opponent counterfactual in
-disadvantageous inequity (`Setting.predictionError_dia_cooperate_defect_nonpos`,
-`Setting.opponentCounterfactual_dia_cooperate_defect_nonneg`), and a player who stole from a
-cooperator has a nonnegative agent counterfactual in advantageous inequity
-(`Setting.agentCounterfactual_aia_defect_cooperate_nonneg`).
+## Main results
+
+* `HoulihanEtAl2023.Setting.value_publicAgent`: the value of an action in the public game.
+* `HoulihanEtAl2023.Setting.priorExpectation_le_expectation_cooperate`: cooperation raises the
+  expectation of what monovaries with its advantage.
+* `HoulihanEtAl2023.Setting.policy_cooperate_le_policy_public_of_variesOnly`: a player who cares for
+  reputation cooperates at least as often in public.
+* `HoulihanEtAl2023.Setting.predictionError_dia_cooperate_defect_nonpos`: a cooperator whose
+  opponent stole has a nonpositive prediction error.
+* `HoulihanEtAl2023.Setting.agentCounterfactual_aia_defect_cooperate_nonneg`: a player who stole
+  from a cooperator has a nonnegative agent counterfactual.
 
 ## Implementation notes
 
-* The prior over preferences and beliefs is carried by a finite type of simulated players,
-  as in the paper's sampled implementation; the value function `ν` is any strictly monotone
-  function vanishing at zero, in place of the sign-adjusted logarithm.
-* The weights and the belief are points of the unit interval and the reference point is
-  nonnegative, the ranges the paper gives them.
-* The per-weight directions of inference are stated for priors that vary in that weight alone,
-  which is what makes the weight monovary with the value advantage; a correlated prior can
-  reverse them, and the paper reports only its empirical prior.
+* The prior over preferences and beliefs is carried by a finite type of simulated players, as in the
+  paper's sampled implementation; the value function `ν` is any strictly monotone function vanishing
+  at zero, in place of the sign-adjusted logarithm.
+* The weights and the belief are points of the unit interval and the reference point is nonnegative,
+  the ranges the paper gives them.
+* The per-weight directions of inference are stated for priors that vary in that weight alone, which
+  is what makes the weight monovary with the value advantage; a correlated prior can reverse them,
+  and the paper reports only its empirical prior.
 * The appraisals follow the paper's description of them in prose.
-* The reputation of an action is the base weight inferred from it in the anonymous game; the
-  paper says only that it is what a rational observer would infer.
+* The reputation of an action is the base weight inferred from it in the anonymous game; the paper
+  says only that it is what a rational observer would infer.
 * The learned readout of emotions and the fitted concordances are not formalized.
 
 ## TODO
@@ -423,7 +419,7 @@ infer from the action. -/
 def reputation (d : Domain) (a₁ : Action) : ℝ :=
   S.expectation S.agent p μ (fun q ↦ (q.base d : ℝ)) a₁
 
-/-- The reputation utility of an action in a domain: the reputation weight times the value of the
+/-- The reputation utility of an action in a domain is the reputation weight times the value of the
 inferred base weight scaled by the pot, with the sign opposite to the base utility's. -/
 def reputationUtility (q : Player) (a₁ : Action) (d : Domain) : ℝ :=
   d.repuSign * q.repu d * S.ν (S.reputation p μ d a₁ * S.pot)

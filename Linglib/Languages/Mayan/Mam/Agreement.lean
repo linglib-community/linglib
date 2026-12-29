@@ -53,7 +53,7 @@ open Mayan (ExponentTable)
 
 /-! ### The verbal complex -/
 
-/-- The position classes of the verbal complex from the aspect marker to the stem: the aspect
+/-- The position classes of the verbal complex from the aspect marker to the stem are the aspect
 marker, Set B, the directional and Set A ([scott-2023] Table 2.23). Mam has no status suffix
 ([scott-2023] p. 113). -/
 def template : Morphotactics.Template Mayan.VerbSlot :=

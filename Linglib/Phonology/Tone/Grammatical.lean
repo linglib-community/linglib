@@ -10,46 +10,43 @@ public import Linglib.Core.Data.List.Edge
 /-!
 # Grammatical tone
 
-Grammatical tone is a tonological operation restricted to a specific morpheme or construction,
-or a natural class of them, and not attributable to the general tonal phonology. This file
-gives Rolle's vocabulary for it over strings of tone-bearing units: the *grammatical tune* that
-covaries with the construction, anchored at an edge of its host, and the four *dominance
-effects* by which a trigger's tune interacts with the tones of its target-host. A dominant
-trigger imposes its pattern whatever the target's tones, a recessive one only on an unvalued
-target, and a neutral one leaves the target to the general phonology. Dominance is the
+*Grammatical tone* is a tonological operation restricted to a specific morpheme or construction, or
+a natural class of them, and not attributable to the general tonal phonology. In Rolle's terms, the
+*grammatical tune* covaries with the construction and is anchored at an edge of its host, and four
+*dominance effects* govern how a trigger's tune interacts with the tones of its target-host. A
+dominant trigger imposes its pattern whatever the target's tones, a recessive one only on an
+unvalued target, and a neutral one leaves the target to the general phonology. Dominance is the
 neutralisation of the target's valued–unvalued contrast, which Rolle calls transparadigmatic
-uniformity, and `Dominance.isDominant_iff_uniform` derives his classification from it.
+uniformity.
 
 ## Main definitions
 
-* `TBU`, `TBU.IsValued`: a tone-bearing unit with its melody over a tone alphabet, valued when
-  the melody is not empty.
-* `Tune`, `Tune.realize`: a grammatical tune, a melody anchored at an edge of the host, and
-  its realisation over a number of units: one tone per unit from the anchored edge, the last
+* `Tone.TBU`, `Tone.TBU.IsValued`: a tone-bearing unit with its melody over a tone alphabet, valued
+  when the melody is not empty.
+* `Tone.Tune`, `Tone.Tune.realize`: a grammatical tune, a melody anchored at an edge of the host,
+  and its realisation over a number of units: one tone per unit from the anchored edge, the last
   tone reached spreading over the remainder.
-* `overwrite`, `unvalue`: replacement of a host's tones by a tune, and their deletion.
-* `Uniform`: transparadigmatic uniformity of an operation on hosts.
-* `Dominance`, `Dominance.apply`: Rolle's replacive-dominant, subtractive-dominant,
-  recessive, and neutral triggers, and the automatic operation each performs on its
-  target-host.
+* `Tone.overwrite`, `Tone.unvalue`: replacement of a host's tones by a tune, and their deletion.
+* `Tone.Uniform`: transparadigmatic uniformity of an operation on hosts.
+* `Tone.Dominance`, `Tone.Dominance.apply`: Rolle's replacive-dominant, subtractive-dominant,
+  recessive, and neutral triggers, and the automatic operation each performs on its target-host.
 
 ## Main results
 
-* `overwrite_unvalue`: a host and its unvalued projection are overwritten alike.
-* `Dominance.isDominant_iff_uniform`: a trigger is dominant exactly when its operation is
+* `Tone.overwrite_unvalue`: a host and its unvalued projection are overwritten alike.
+* `Tone.Dominance.isDominant_iff_uniform`: a trigger is dominant exactly when its operation is
   uniform across targets of the same segments.
 
 ## Implementation notes
 
-The tones are the letters of any alphabet `T`. A unit carries a melody, a list of tones: none
-on an unvalued unit, one for a level tone, and several in order for a contour. A tune puts one
-tone on each unit, so it makes no contours, and a tune longer than its host is truncated at the
-anchored edge. The valuation window is coextensive with the
-host, Rolle's default; local windows are not modelled. The neutral trigger's tune floats and
-its docking is left to the general phonology, so its automatic operation is the identity on
-the host. Which edge a tune anchors at is a property of the construction:
-Akinbo and Fwangwar's M-H verbaliser anchors right, putting H on the final unit and M on the
-rest.
+The tones are the letters of any alphabet `T`. A unit carries a melody, a list of tones: none on an
+unvalued unit, one for a level tone, and several in order for a contour. A tune puts one tone on
+each unit, so it makes no contours, and a tune longer than its host is truncated at the anchored
+edge. The valuation window is coextensive with the host, Rolle's default; local windows are not
+modelled. The neutral trigger's tune floats and its docking is left to the general phonology, so its
+automatic operation is the identity on the host. Which edge a tune anchors at is a property of the
+construction: Akinbo and Fwangwar's M-H verbaliser anchors right, putting H on the final unit and M
+on the rest.
 
 ## References
 

@@ -6,25 +6,25 @@ public import Mathlib.Order.Disjoint
 /-!
 # Rotstein and Winter (2004): Total Adjectives vs. Partial Adjectives
 
-[rotstein-winter-2004] give an antonym pair such as *dry* and *wet* two scales that are
-stretches of one line of degrees. The scale of the partial adjective runs from a lower bound
-`pmin`, the least amount of the property that counts in the context, up to `pmax`, and the scale
-of the total adjective from `tmax` up to `pmin`. The standard of the total adjective is fixed at
-`pmin`, so that the adjective holds of the degrees from `tmax` to `pmin`. The standard `dP` of the
-partial adjective is set by the context, at or above `pmin`, and the adjective holds of the
-degrees of its scale from `dP` on.
+Rotstein and Winter give an antonym pair such as *dry* and *wet* two scales that are stretches of
+one line of degrees. The scale of the *partial* adjective runs from a lower bound `pmin`, the least
+amount of the property that counts in the context, up to `pmax`, and the scale of the *total*
+adjective from `tmax` up to `pmin`. The standard of the total adjective is fixed at `pmin`, so that
+the adjective holds of the degrees from `tmax` to `pmin`. The standard `dP` of the partial adjective
+is set by the context, at or above `pmin`, and the adjective holds of the degrees of its scale from
+`dP` on.
 
 The two denotations are always disjoint, which gives the entailments from *wet* to *not dry* and
 from *dry* to *not wet*. The degrees of which neither adjective holds are those strictly between
-`pmin` and `dP`. So the pair is complementary when the partial standard is at its default, the
-lower bound of its scale, and leaves a gap when the context raises it.
+`pmin` and `dP`. The pair is therefore complementary when the partial standard is at its default,
+the lower bound of its scale, and leaves a gap when the context raises it.
 
 ## Implementation notes
 
 Degrees are those of the partial adjective's ordering, in which the total adjective's scale lies
-below the partial one's; the paper writes the total adjective's own ordering in the other
-direction. The total scale is taken with its upper bound `pmin` included, as the paper's standard
-for the total adjective lies in the closure of that scale.
+below the partial one's; the paper writes the total adjective's own ordering in the other direction.
+The total scale is taken with its upper bound `pmin` included, as the paper's standard for the total
+adjective lies in the closure of that scale.
 
 ## References
 

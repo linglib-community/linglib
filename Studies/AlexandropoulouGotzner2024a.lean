@@ -7,39 +7,50 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Statistics.AlexandropoulouGotzner2024a
 
 /-!
-# Alexandropoulou and Gotzner (2024a): relative and absolute adjectives under negation
+# Alexandropoulou and Gotzner (2024a): Relative and absolute adjectives under negation
 
-This file sets Horn's account of negative strengthening against Krifka's on antonymic adjectives
-under negation. On Horn's, *not large* is R-strengthened to its antonym *small* and *not small* is
+Horn and Krifka give rival accounts of negative strengthening, by which *not large* comes to mean
+*small*. On Horn's, *not large* is R-strengthened to its antonym *small* and *not small* is
 restricted to the semantic gap left by its simpler antonym *large*, an asymmetric pattern. On
 Krifka's, the M principle gives each negated form the non-stereotypical part of its co-extensive
 antonym's range, a symmetric pattern, unless *small* carries a covert negative morpheme, as
 Ruytenbeek, Verheyen and Spector's Negative Adjectives Complexity Hypothesis (NACH) has it, so that
-[*not small* deviates further](##deviation_eq_iff). Horn's account needs a semantic gap and
-Krifka's a co-extensive antonym, so [weak relative, weak absolute and strong pairs pull the two
-apart](##table1). Two rating experiments found [an asymmetry for the weak relative pair
-only](##finding_eq_asymmetric_iff), the pattern [Horn's account predicts](##horn_confirmed_on_weak)
-and [Krifka's does not, whatever the cost of the covert morpheme](##krifka_refuted).
+*not small* deviates further. Horn's account needs a semantic gap and Krifka's a co-extensive
+antonym, so weak relative, weak absolute and strong pairs pull the two apart. Two rating experiments
+found an asymmetry for the weak relative pair only, the pattern Horn's account predicts and Krifka's
+does not, whatever the cost of the covert morpheme.
+
+## Main results
+
+* `AlexandropoulouGotzner2024a.deviation_eq_iff`: *not small* deviates further if and only if its
+  antonym carries the covert morpheme.
+* `AlexandropoulouGotzner2024a.table1`: weak relative, weak absolute and strong pairs pull the two
+  accounts apart.
+* `AlexandropoulouGotzner2024a.finding_eq_asymmetric_iff`: the experiments find an asymmetry for the
+  weak relative pair only.
+* `AlexandropoulouGotzner2024a.horn_confirmed_on_weak`: Horn's account predicts that pattern.
+* `AlexandropoulouGotzner2024a.krifka_refuted`: Krifka's account does not, whatever the cost of the
+  covert morpheme.
 
 ## Implementation notes
 
-* The paper's positive and negative adjectives are the evaluatively positive and negative ones.
-  On the four pairs used here they are the language file's positive and negative poles, which
+* The paper's positive and negative adjectives are the evaluatively positive and negative ones. On
+  the four pairs used here they are the language file's positive and negative poles, which
   `row_factors` checks on the stimuli. The paper itself orients the absolute scale by dirtiness,
   with *dirty* the dimensionally positive pole; either orientation gives the same complementary
   standards.
 * A cell of the design is represented by the pair of its example item, *gigantic* for the relative
   adjectives and *pristine* for the absolute ones.
-* Communicated ranges are sets of Krifka's four regions, ordered along the scale. Horn's
-  antonyms have the outer regions as extensions and the two border regions as their semantic
-  gap; Krifka's are contradictory.
+* Communicated ranges are sets of Krifka's four regions, ordered along the scale. Horn's antonyms
+  have the outer regions as extensions and the two border regions as their semantic gap; Krifka's
+  are contradictory.
 * NACH is a complexity cost of the negative pole. Weak optimality returns Krifka's symmetric
   quadruplet whenever each negated form costs more than the simple form of the other pole
   (`Krifka2007b.superoptimal_quadruplet_iff`), whatever the negative pole costs besides, since it
-  compares two pairs only when they share a form or an interpretation. NACH's
-  asymmetry is one of degree, the difference in stereotype deviation of the two negated forms.
-* A cell is interpreted asymmetrically when its Negation effect is significant at .05; the
-  marginal effect for strong absolute pairs counts as no asymmetry, as in the paper.
+  compares two pairs only when they share a form or an interpretation. NACH's asymmetry is one of
+  degree, the difference in stereotype deviation of the two negated forms.
+* A cell is interpreted asymmetrically when its Negation effect is significant at .05; the marginal
+  effect for strong absolute pairs counts as no asymmetry, as in the paper.
 
 ## References
 

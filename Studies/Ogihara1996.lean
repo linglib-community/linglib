@@ -10,48 +10,54 @@ public import Linglib.Data.Languages
 /-!
 # Ogihara (1996): Tense, Attitudes, and Scope
 
-[ogihara-1996] interprets each tense relative to the time of the tense above it. English adds an
-absolute present and a sequence-of-tense rule that optionally deletes a tense whose local tense
-feature, the nearest [+past] or [+pres] above it, is its own, leaving a null tense at the
-commanding time. A past under a past is then [simultaneous exactly in
-English](##eq_mem_readings_past_past_iff), as is [a past under the
-perfect](##readings_presentPerfect_past). Beneath a higher past, [a past perfect stays a
-past](##readings_pastPerfect) and so does [a past under *will*](##readings_future_past). Only
-*woll* and the Japanese non-past [reach past the commanding time](##readings_le_nonfuture), and
-the book's sentences [have exactly these readings](##rows_readings).
+Ogihara interprets each tense relative to the time of the tense above it. English adds an absolute
+present and a sequence-of-tense rule that optionally deletes a tense whose local tense feature, the
+nearest [+past] or [+pres] above it, is its own, leaving a null tense at the commanding time. A past
+under a past is then simultaneous exactly in English, as is a past under the perfect. Beneath a
+higher past, a past perfect stays a past and so does a past under *will*. Only *woll* and the
+Japanese non-past reach past the commanding time.
+
+## Main results
+
+* `Ogihara1996.eq_mem_readings_past_past_iff`: a past under a past is simultaneous exactly in
+  English.
+* `Ogihara1996.readings_presentPerfect_past`: the readings of a past under the perfect.
+* `Ogihara1996.readings_pastPerfect`, `Ogihara1996.readings_future_past`: the readings of a past
+  perfect and of a past under *will*.
+* `Ogihara1996.readings_le_nonfuture`: the readings that do not reach past the commanding time.
+* `Ogihara1996.rows_readings`: the readings of the book's sentences.
 
 ## Implementation notes
 
-* A reading is a position of the time of the innermost clause against the time of the clause
-  above it, the utterance time for a matrix clause, at the granularity of the cells of
-  `Semantics/Tense/Defs.lean`. The book's intensional logic, in which tenses are
-  quantifiers over times and attitude verbs relate individuals to sets of world-time pairs read
-  de se, is not encoded; the null tense left by the rule is the property of times the attitude
-  evaluates at its own time.
-* The SOT rule is the book's definitive version, over the tense features [+past] and [+pres]:
-  the pasts and the perfect carry [+past], the presents [+pres], and the null tense and *woll*
-  none that the rule sees. A morpheme's local tense feature is that of the nearest morpheme above
-  it to carry one, read off the structure before deletion. A tense is deleted with its feature;
-  the rule names the perfect beside the tenses, so deleting its feature leaves the perfect in
-  place, changes no reading, and the perfect acts as a trigger only.
-* The English absolute present *-s* enters a chain for its [+pres] feature, by which the present
-  of *will* keeps a past below it from being deleted under a higher past
-  (`lf_past_future_past`). Its cell is the present: as the tense of a matrix clause it is the
-  utterance time, so a past under it [precedes the commanding time](##readings_present_past).
-  Under a past the cell reads it as a relative present, standing in for the double-access reading
-  the book gives it.
+* A reading is a position of the time of the innermost clause against the time of the clause above
+  it, the utterance time for a matrix clause, at the granularity of the cells of
+  `Semantics/Tense/Defs.lean`. The book's intensional logic, in which tenses are quantifiers over
+  times and attitude verbs relate individuals to sets of world-time pairs read de se, is not
+  encoded; the null tense left by the rule is the property of times the attitude evaluates at its
+  own time.
+* The SOT rule is the book's definitive version, over the tense features [+past] and [+pres]: the
+  pasts and the perfect carry [+past], the presents [+pres], and the null tense and *woll* none that
+  the rule sees. A morpheme's local tense feature is that of the nearest morpheme above it to carry
+  one, read off the structure before deletion. A tense is deleted with its feature; the rule names
+  the perfect beside the tenses, so deleting its feature leaves the perfect in place, changes no
+  reading, and the perfect acts as a trigger only.
+* The English absolute present *-s* enters a chain for its [+pres] feature, by which the present of
+  *will* keeps a past below it from being deleted under a higher past (`lf_past_future_past`). Its
+  cell is the present: as the tense of a matrix clause it is the utterance time, so a past under it
+  [precedes the commanding time](##readings_present_past). Under a past the cell reads it as a
+  relative present, standing in for the double-access reading the book gives it.
 * The Japanese present *-(r)u* and past *-ta* have the tenses their verbal endings mark in
-  `Japanese.Tense.ending`, where the present and the future share the non-past, and *-(r)u*
-  [stands for the non-past of every conjugation](##Morpheme.tenses_ru), the copula *-da* among
-  them. The rows judge only the simultaneous and the shifted readings, so the future reading of a
-  Japanese present under a past is predicted but untested.
+  `Japanese.Tense.ending`, where the present and the future share the non-past, and *-(r)u* [stands
+  for the non-past of every conjugation](##Morpheme.tenses_ru), the copula *-da* among them. The
+  rows judge only the simultaneous and the shifted readings, so the future reading of a Japanese
+  present under a past is predicted but untested.
 
 ## TODO
 
 The interpretation of the English absolute present *-s* and the double-access sentences it gives
-under a past are not encoded, nor are relative clauses, whose tenses the book interprets by NP
-scope as well as by the rule, nor the common nouns that carry tense features and trigger the rule
-in their complements.
+under a past are not encoded, nor are relative clauses, whose tenses the book interprets by NP scope
+as well as by the rule, nor the common nouns that carry tense features and trigger the rule in their
+complements.
 
 ## References
 

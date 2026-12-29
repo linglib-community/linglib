@@ -7,7 +7,7 @@ module
 
 public import Linglib.Logic.Inquisitive.Modal
 public import Linglib.Semantics.Embedding.NegRaising.Basic
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 
 /-!
 # Neg-raising predicates with a statement or a question as complement
@@ -105,8 +105,8 @@ open Classical in
 stronger complement it is true of makes it true of a weaker one. -/
 theorem strawsonMonotone_ofModalBase (M : W → Set W) :
     Presupposition.StrawsonMonotone (ofModalBase M) :=
-  .of_monotone (a := fun P w ↦ w ∈ P.resolvedBy M) (fun _ _ h _ hw ↦ resolvedBy_mono M h hw)
-    fun _ _ ↦ Trivalent.condEvent_kLE
+  .condEvent (a := fun (P : Proposition (Set W)) w ↦ w ∈ P.resolvedBy M)
+    fun _ _ h _ hw ↦ resolvedBy_mono M h hw
 
 private theorem eq_of_iff {a b : Trivalent} (ht : a = .true ↔ b = .true)
     (hu : a = .undefined ↔ b = .undefined) : a = b := by

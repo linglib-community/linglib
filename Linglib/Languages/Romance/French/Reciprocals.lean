@@ -9,19 +9,18 @@ public import Linglib.Syntax.Reciprocal
 
 French marks reciprocity with the clitic *se*, shared with the reflexive, and with the bipartite
 *l'un l'autre* 'the one the other'. With a direct object *l'un l'autre* cannot mark reciprocity on
-its own: *se* stays obligatory, *Jean et Marie s'aiment l'un l'autre* beside
-\**Jean et Marie aiment l'un l'autre* ([maslova-2008] (32)), and so the bipartite disambiguates
-the *se*-reciprocal rather than replacing it. It is added bare where *se* suppresses an
-accusative and after *à* where it suppresses a dative ([siloni-2008] fn. 21). Reciprocal verbs
-with *se* are formed in the syntax ([siloni-2008]), so they have no discontinuous counterpart with
-*avec* 'with' ([nordlinger-2023] ex. 39).
+its own. *Se* stays obligatory, *Jean et Marie s'aiment l'un l'autre* beside \**Jean et Marie aiment
+l'un l'autre* (Maslova (32)), and so the bipartite disambiguates the *se*-reciprocal rather than
+replacing it. It is added bare where *se* suppresses an accusative and after *à* where it suppresses
+a dative (Siloni fn. 21). Reciprocal verbs with *se* are formed in the syntax (Siloni), so they have
+no discontinuous counterpart with *avec* 'with' (Nordlinger ex. 39).
 
 ## References
 
 * [R. Nordlinger, *The Typology of Reciprocal Constructions* (2023)][nordlinger-2023]
 * [T. Siloni, *The Syntax of Reciprocal Verbs: An Overview* (2008)][siloni-2008]
-* [E. Maslova, *Reflexive Encoding of Reciprocity: Cross-Linguistic and Language-Internal
-  Variation* (2008)][maslova-2008]
+* [E. Maslova, *Reflexive Encoding of Reciprocity: Cross-Linguistic and Language-Internal Variation*
+  (2008)][maslova-2008]
 * [maslova-nedjalkov-2013]
 -/
 
@@ -31,7 +30,7 @@ namespace French.Reciprocals
 
 open Reciprocal
 
-/-- se — reflexive/reciprocal clitic ([nordlinger-2023] ex. 28, 47). -/
+/-- *se* is a reflexive and reciprocal clitic ([nordlinger-2023] ex. 28, 47). -/
 def se : Marker :=
   { morphs := French.Clitics.se.morphs, strategy := .recipClitic }
 

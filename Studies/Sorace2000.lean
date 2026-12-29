@@ -14,48 +14,35 @@ public import Linglib.Languages.Romance.Italian.Verbs
 /-!
 # Sorace (2000): Gradients in auxiliary selection with intransitive verbs
 
-[sorace-2000] orders the monadic intransitive verbs of Italian, French, Dutch and German by their
-aspectual and thematic type on the Auxiliary Selection Hierarchy, `AuxiliarySelectionHierarchy`:
-the transitions and states by decreasing telicity, then the processes by increasing control. The
-verbs at the two ends choose their auxiliary in every language and every sentence, a verb of
-change of location *be* (`changeOfLocation_selects_be`) and a verb of controlled nonmotional
-process *have* (`nonmotionalProcess_selects_have`), and the types between them are exactly those
-with a verb that takes both auxiliaries alike (`free_alternation_iff`).
+Sorace orders the monadic intransitive verbs of Italian, French, Dutch and German by their aspectual
+and thematic type on the *Auxiliary Selection Hierarchy*. The transitions and states come first, by
+decreasing telicity, and then the processes, by increasing control. The verbs at the two ends choose
+their auxiliary in every language and every sentence, a verb of change of location *be* and a verb
+of controlled nonmotional process *have*. The types between them are exactly those with a verb that
+takes both auxiliaries alike.
 
-A sentence *selects* an auxiliary when the paper judges it acceptable with that auxiliary and
-with no other it prints, and does not merely attest it. For a language $l$ and an auxiliary $a$, `Language.typesWith l a` is the
-set of types of the verbs whose sentences select $a$, among the sentences that keep the default
-predicate and subject of their type. Each language draws its boundary between *be* and *have* in
-the sense that, along the types it attests, its *be* types form a lower set and its *have* types
-an upper set (`typesWith_ordered`): a type whose verbs all take *be* lies below every type with a
-verb that takes *have*, and a type whose verbs all take *have* above every type with a verb that
-takes *be*. A language varies on the types with verbs of both kinds: none in Italian, a change
-and the continuation of a state in French, the continuation and the existence of a state in
-Dutch, and these two and motional process in German. The cutoff points of $l$,
-`Language.cutoffs l`, are the types that bound its *be* types above and its *have* types below,
-the interval from the highest *be* type to the lowest *have* type (`cutoffs_eq_Icc`). Only Italian
-has any, the existence of a state and uncontrolled process, where the states end and the
-processes begin (`cutoffs_italian`, `cutoffs_eq_empty`).
+A sentence *selects* an auxiliary if it is judged acceptable with that auxiliary and with no other.
+Each language draws its boundary between *be* and *have* in the sense that, along the types it
+attests, its *be* types form a lower set and its *have* types an upper set. A language varies on the
+types with verbs of both kinds. There are none in Italian, a change and the continuation of a state
+in French, the continuation and the existence of a state in Dutch, and these two and motional
+process in German.
 
-The order entails part of the paper's typological prediction: a language whose verbs of change of
-location admit *have* has no type whose verbs consistently take *be*
-(`subset_of_changeOfLocation_mem`), and dually at the other end of the hierarchy. It does not
-exclude a type whose verbs consistently take *have* while change of location varies
-(`exists_ordered_bot_varies`).
+The order entails part of a typological prediction. A language whose verbs of change of location
+admit *have* has no type whose verbs consistently take *be*, and dually at the other end of the
+hierarchy. It does not exclude a type whose verbs consistently take *have* while change of location
+varies. A directional phrase moves Dutch and German verbs of motion to *be* and leaves French ones
+with *have*.
 
-A directional phrase moves Dutch and German verbs of motion to *be* and leaves French ones with
-*have* (`directional_motionalProcess`).
+## Main results
 
-An example marks its auxiliary and its participle, each with the lexeme it is a form of. The
-auxiliary is the one whose finite form, in the paradigm of the language file, is printed at the
-marked word, and the verb is read through the typed readers of `Examples.Example`. In every
-example the auxiliary is a finite form of the perfect of its language file and the participle is
-in the form that perfect determines (`isSequence_perfect`), which holds of the unacceptable
-examples too, as the choice of the auxiliary is by the verb and not by the forms. A verb with
-an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary
-that the language file's entry does not record for the verb, the verb is at neither end of the
-hierarchy
-(`position_mem_Ioo_of_not_mem_perfectAuxiliaries`).
+* `Sorace2000.changeOfLocation_selects_be`, `Sorace2000.nonmotionalProcess_selects_have`: the verbs
+  at the two ends of the hierarchy.
+* `Sorace2000.free_alternation_iff`: the types with a verb that takes both auxiliaries.
+* `Sorace2000.typesWith_ordered`: each language cuts the hierarchy into a lower and an upper set.
+* `Sorace2000.subset_of_changeOfLocation_mem`: a language that varies at the top has no type that
+  takes only *be*.
+* `Sorace2000.directional_motionalProcess`: the effect of a directional phrase.
 
 ## Implementation notes
 
@@ -68,12 +55,13 @@ hierarchy
 * A sentence printed with one auxiliary selects it where it is acceptable, as the paper prints such
   sentences to show the auxiliary a verb takes; a sentence printed with both and judged alike
   selects neither, and an example attested in a text or cited from a grammar, which shows that an
-  auxiliary is possible but not that another is not, selects nothing. The boundary is read off the sentences that keep their type's default: an
-  example records a phrase that changes the telicity of the predicate, or a subject whose
-  agentivity departs from the default, where the paper points to one.
+  auxiliary is possible but not that another is not, selects nothing. The boundary is read off the
+  sentences that keep their type's default: an example records a phrase that changes the telicity of
+  the predicate, or a subject whose agentivity departs from the default, where the paper points to
+  one.
 * Omitted examples: frozen *be* in Romanian and English, which have no choice of auxiliary; the
-  anticausatives, dyadic and off the hierarchy, except the one change-of-location verb printed
-  with *have*; and the sense 'be elusive' of *échapper*, which the paper places on no type.
+  anticausatives, dyadic and off the hierarchy, except the one change-of-location verb printed with
+  *have*; and the sense 'be elusive' of *échapper*, which the paper places on no type.
 * The discussion of the projectionist and constructional models of the lexicon-syntax interface is
   argument, not formalized here.
 
@@ -167,7 +155,7 @@ def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
 instance (x : Example) (l : Language) : Decidable (x.In l) :=
   inferInstanceAs (Decidable (_ = _))
 
-/-- The auxiliary of the example's perfect: the one whose form in the example's language is
+/-- The auxiliary of the example's perfect is the one whose form in the example's language is
 printed at the word that the auxiliary span marks. -/
 def auxiliary? (x : Example) : Option PerfectAuxiliary :=
   let found := [Language.italian, .french, .dutch, .german].flatMap fun l ↦

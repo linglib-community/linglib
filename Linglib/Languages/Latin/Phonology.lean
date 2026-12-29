@@ -6,12 +6,10 @@ public import Linglib.Phonology.Segmental.Sonority.Basic
 /-!
 # Latin phonemes
 
-This file lists the phonemes of Classical Latin and gives each its segment. Cser's synchronic
-phonology of the language is the source for the inventory: five vowel qualities, six oral
-stops, the voiceless fricatives /f s/, the nasals /m n/, the liquids /l r/, and the glides /j/
-and /w/, written ⟨i⟩ and ⟨v⟩ before a vowel. The feature values of a phoneme are not listed
-here. Each phoneme names its glyph in the PHOIBLE chart, and its segment is the segment of that
-chart entry, so the values are PHOIBLE's.
+Classical Latin has, in Cser's synchronic phonology, five vowel qualities, six oral stops, the
+voiceless fricatives /f s/, the nasals /m n/, the liquids /l r/, and the glides /j/ and /w/, written
+⟨i⟩ and ⟨v⟩ before a vowel. Each phoneme names its glyph in the PHOIBLE chart, and its segment is
+the segment of that chart entry, so the feature values are PHOIBLE's.
 
 ## Main definitions
 
@@ -23,16 +21,16 @@ chart entry, so the values are PHOIBLE's.
 ## Main results
 
 * `Latin.isVowel_iff`, `Latin.ofSegment_eq_nasal_iff`, `Latin.ofSegment_eq_liquid_iff`,
-  `Latin.ofSegment_eq_glide_iff`: the
-  vowels and the sonorant consonants fall in their sonority classes.
+  `Latin.ofSegment_eq_glide_iff`: the vowels and the sonorant consonants fall in their sonority
+  classes.
 
 ## Implementation notes
 
-Vowel length is prosodic. Hayes treats duration as a property of the syllable, the feature
-system has no [long], and a long vowel is two morae, so only the five qualities are phonemes
-here. Clear and dark /l/ are positional variants of the one /l/, which the chart leaves
-unspecified for [back], as Sen's analysis of the variants requires. Both glides are
-[−consonantal] and [+dorsal], [w] also [+labial], as in the chart.
+Vowel length is prosodic. Hayes treats duration as a property of the syllable, the feature system
+has no [long], and a long vowel is two morae, so only the five qualities are phonemes here. Clear
+and dark /l/ are positional variants of the one /l/, which the chart leaves unspecified for [back],
+as Sen's analysis of the variants requires. Both glides are [−consonantal] and [+dorsal], [w] also
+[+labial], as in the chart.
 
 ## TODO
 

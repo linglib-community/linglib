@@ -4,13 +4,24 @@ public import Linglib.Logic.Inquisitive.Defs
 /-!
 # The lattice of inquisitive propositions
 
-Ordered by inclusion of their resolving states, propositions form a complete distributive lattice
-([puncochar-2019]) whose meet is conjunction and whose join is inquisitive disjunction. The
-non-informative projection `query P` is `P ⊔ ofSet (info P)ᶜ`, and `relativeTo Q C` is `Q`
-relative to a context ([roberts-2012]). The informative content is left adjoint to the
-declarative (`gc_info_ofSet`), a Galois insertion, so `info` is a complete lattice homomorphism
-(`infoHom`), and the declarative is an order embedding of the propositions (`ofSetEmbedding`)
-that preserves meets and `⊤` (`ofSetHom`).
+Ordered by inclusion of their resolving states, inquisitive propositions form a complete
+distributive lattice, whose meet is conjunction and whose join is inquisitive disjunction. The
+question whether Ann or Bob came, for example, is the join of two declaratives.
+
+The *non-informative projection* of `P` is `P ⊔ ofSet (info P)ᶜ`, which adds the alternative that
+none of the resolving states holds. The informative content is left adjoint to the declarative.
+
+## Main definitions
+
+* `Inquisitive.Proposition.query`: the non-informative projection.
+* `Inquisitive.Proposition.relativeTo`: a question relative to a context.
+* `Inquisitive.Proposition.infoHom`: informative content as a complete lattice homomorphism.
+* `Inquisitive.Proposition.ofSetEmbedding`, `Inquisitive.Proposition.ofSetHom`: the declarative as
+  an order embedding and as a homomorphism preserving meets and `⊤`.
+
+## Main results
+
+* `Inquisitive.Proposition.gc_info_ofSet`: the adjunction of informative content and declarative.
 
 ## Implementation notes
 

@@ -166,21 +166,21 @@ def barePlural : (W → Trivalent) :=
 §3.1, *all*'s semantic contribution is gap removal, so its semantics is derived from the bare
 plural rather than stipulated. -/
 def allPlural : W → Trivalent :=
-  fun w ↦ Trivalent.ofProp (barePlural P x w = .true)
+  fun w ↦ (barePlural P x w).assert
 
 theorem gapExt_allPlural : Trivalent.gapExt (allPlural P x) = ∅ :=
   Trivalent.gapExt_ofProp _
 
 theorem posExt_allPlural : Trivalent.posExt (allPlural P x) = Trivalent.posExt (barePlural P x) :=
-  Trivalent.posExt_ofProp_eq_true _
+  Trivalent.posExt_assert _
 
 theorem negExt_allPlural :
     Trivalent.negExt (allPlural P x) =
       Trivalent.negExt (barePlural P x) ∪ Trivalent.gapExt (barePlural P x) :=
-  Trivalent.negExt_ofProp_eq_true _
+  Trivalent.negExt_assert _
 
 theorem isBivalent_allPlural : Trivalent.IsBivalent (allPlural P x) :=
-  Trivalent.isBivalent_ofProp_eq_true _
+  Trivalent.isBivalent_assert _
 
 theorem allPlural_eq_true_iff (w : W) :
     allPlural P x w = .true ↔ ∀ a ∈ x, P a w := by

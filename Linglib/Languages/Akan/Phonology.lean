@@ -7,29 +7,25 @@ public import Linglib.Phonology.Segmental.FeatureClass
 /-!
 # Akan segments
 
-This file lists the vowels of Akan as segments, together with the two consonants of its
-velar–palatal alternation and the coronal obstruents /t s/ before which it fails. Akan has
-nine vowels, /i ɪ e ɛ a ɔ o ʊ u/, which Dolphyne
-groups into an advanced set /i e o u/ and an unadvanced set /ɪ ɛ a ɔ ʊ/ that do not mix
-within a word, the tongue-root harmony Stewart identified; in Casali's typology the
-inventory is a five-height system, with the low vowel the only one lacking a partner. In
-Akuapem and Asante a tenth quality, the advanced variant of /a/ before syllables with
-/i u/, joins the advanced set; it is not represented here. Velar stops become corono-dorsal
-palatal affricates before front vowels, the alternation McCarthy and Prince's account of
-Akan reduplication turns on.
+Akan has nine vowels, /i ɪ e ɛ a ɔ o ʊ u/, which Dolphyne groups into an advanced set /i e o u/ and
+an unadvanced set /ɪ ɛ a ɔ ʊ/ that do not mix within a word, the tongue-root harmony Stewart
+identified; in Casali's typology the inventory is a five-height system, with the low vowel the only
+one lacking a partner. In Akuapem and Asante a tenth quality, the advanced variant of /a/ before
+syllables with /i u/, joins the advanced set; it is not represented here. Velar stops become
+corono-dorsal palatal affricates before front vowels, the alternation McCarthy and Prince's account
+of Akan reduplication turns on. The alternation fails before the coronal obstruents /t s/.
 
-The feature values come from the PHOIBLE chart. The chart codes the two vowel sets by
-[tense] and marks every plain vowel [−ATR], where the Akan literature has [ATR] carry the
-contrast, so a vowel is the segment of its chart entry's tongue-root reading, which takes the
-[tense] value as the [ATR] value and drops [tense]. The chart leaves the palatal
-affricate unspecified where PHOIBLE gives it a contour, and its segment here is the velar stop's
-with the features McCarthy and Prince's corono-dorsal analysis adds.
+The feature values come from the PHOIBLE chart. The chart codes the two vowel sets by [tense] and
+marks every plain vowel [−ATR], where the Akan literature has [ATR] carry the contrast, so a vowel
+is the segment of its chart entry's tongue-root reading, which takes the [tense] value as the [ATR]
+value and drops [tense]. The chart leaves the palatal affricate unspecified where PHOIBLE gives it a
+contour, and its segment here is the velar stop's with the features McCarthy and Prince's
+corono-dorsal analysis adds.
 
 ## Main definitions
 
 * `Akan.vowel`: the segment of a vowel's chart entry, with [tense] read as [ATR].
-* `Akan.i`, `Akan.smallCapitalI` and the like: the nine vowels, and `Akan.vowels` the set of
-  them.
+* `Akan.i`, `Akan.smallCapitalI` and the like: the nine vowels, and `Akan.vowels` the set of them.
 * `Akan.k`, `Akan.tcCurl`: the velar stop and its palatalized output.
 * `Akan.t`, `Akan.s`: the plain coronal obstruents.
 

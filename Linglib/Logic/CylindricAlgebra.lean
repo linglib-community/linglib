@@ -7,12 +7,11 @@ public import Mathlib.Order.Closure
 /-!
 # Cylindric algebras
 
-This file defines cylindric algebras. A cylindric algebra of dimension `ι` is a Boolean algebra
-with a *cylindrification* `cyl i` for each `i : ι` and a *diagonal element* `diag i j` for each
-pair of indices. Cylindrification is the algebraic form of existential quantification over the
-`i`-th variable and the diagonal is the algebraic form of the equation between the `i`-th and
-`j`-th variables, so cylindric algebras stand to first-order logic with equality as Boolean
-algebras stand to propositional logic.
+A *cylindric algebra* of dimension `ι` is a Boolean algebra with a *cylindrification* `cyl i` for
+each `i : ι` and a *diagonal element* `diag i j` for each pair of indices. Cylindrification is the
+algebraic form of existential quantification over the `i`-th variable and the diagonal is the
+algebraic form of the equation between the `i`-th and `j`-th variables, so cylindric algebras stand
+to first-order logic with equality as Boolean algebras stand to propositional logic.
 
 Predicates on assignments `ι → E` form a cylindric algebra, where `cyl i p` holds of `g` when `p`
 holds of some `i`-variant of `g` and `diag i j` holds of `g` when `g i = g j`. The existential
@@ -34,8 +33,8 @@ quantifiers and identity conditions of the assignment-based dynamic systems are 
 * `CylindricAlgebra.diag_comm`: diagonal elements are symmetric.
 * `CylindricAlgebra.subst_apply`: on predicates, substitution evaluates the predicate at the
   assignment updated at `i` with the value at `j`.
-* `CylindricAlgebra.dimSet_subset_of_dependsOn`: a predicate that depends only on the variables
-  in `s` has its dimension set inside `s`.
+* `CylindricAlgebra.dimSet_subset_of_dependsOn`: a predicate that depends only on the variables in
+  `s` has its dimension set inside `s`.
 * `DependsOn.cyl`: cylindrification along `i` of a predicate that depends only on the variables in
   `s` depends only on those other than `i`.
 * `CylindricAlgebra.foldr_cyl_apply`: on predicates, cylindrification along a list of indices holds
@@ -49,8 +48,8 @@ projection to `BooleanAlgebra A`.
 
 The concrete algebra is carried both by predicates `(ι → E) → Prop` with the pointwise Boolean
 algebra and by `Set (ι → E)`. The set algebra is defined on `Set` directly rather than transported
-from the predicate algebra, so that it agrees reducibly with the condition algebra of every
-register structure (`DynamicSemantics.RegisterStructure.cylindricAlgebra`) at the canonical one.
+from the predicate algebra, so that it agrees reducibly with the condition algebra of every register
+structure (`DynamicSemantics.RegisterStructure.cylindricAlgebra`) at the canonical one.
 
 ## References
 

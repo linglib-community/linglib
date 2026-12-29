@@ -10,12 +10,11 @@ public import Linglib.Logic.Aggregation.Basic
 /-!
 # Classical aggregation rules
 
-This file defines six classical aggregation rules and proves which conditions each one meets.
-Each rule ranks objects by a relation on their vectors of values, so each condition is checked
-on that relation. Majority rule compares the number of individuals on either side. The Pareto rule
-is the product order `v y ≤ v x`, and Sen's Pareto extension rule `¬ v x < v y` makes its
-incomparabilities indifferences. The utilitarian rule compares weighted sums `c ⬝ᵥ v x`, the
-maximin rule lowest values, and the Cobb–Douglas rule weighted geometric products.
+The classical aggregation rules each rank objects by a relation on their vectors of values.
+*Majority rule* compares the number of individuals on either side. The *Pareto rule* is the product
+order `v y ≤ v x`, and Sen's Pareto extension rule `¬ v x < v y` makes its incomparabilities
+indifferences. The utilitarian rule compares weighted sums `c ⬝ᵥ v x`, the maximin rule lowest
+values, and the Cobb–Douglas rule weighted geometric products.
 
 ## Main definitions
 
@@ -31,11 +30,11 @@ maximin rule lowest values, and the Cobb–Douglas rule weighted geometric produ
 * `Aggregation.weakPareto_utilitarian_iff`, `Aggregation.isDictator_utilitarian_iff`: the
   utilitarian rule satisfies weak Pareto exactly when `0 < c`, and `i` is its dictator exactly when
   `i` alone has weight.
-* `Aggregation.ratioInvariant_utilitarian_iff`: the utilitarian rule is invariant under a change
-  of unit for each individual exactly when at most one individual has weight.
-* `Aggregation.utilitarian_arrovian_cardinalUnit`, `Aggregation.maximin_arrovian_ordinalLevel`:
-  the utilitarian rule meets Arrow's conditions with a common unit, and the maximin rule with a
-  common ordinal scale.
+* `Aggregation.ratioInvariant_utilitarian_iff`: the utilitarian rule is invariant under a change of
+  unit for each individual exactly when at most one individual has weight.
+* `Aggregation.utilitarian_arrovian_cardinalUnit`, `Aggregation.maximin_arrovian_ordinalLevel`: the
+  utilitarian rule meets Arrow's conditions with a common unit, and the maximin rule with a common
+  ordinal scale.
 * `Aggregation.paretoRule_eq_iInf_utilitarian`, `Aggregation.paretoExtension_eq_iSup_utilitarian`:
   the Pareto rule is the infimum of the utilitarian rules with positive weights and the Pareto
   extension rule their supremum.

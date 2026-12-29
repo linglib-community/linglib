@@ -13,29 +13,32 @@ public import Linglib.Semantics.Questions.Hamblin.Exhaustification
 /-!
 # Dayal (2016): Questions
 
-This file formalizes the theory of questions of the second chapter of Dayal's *Questions*. A
-question denotes its Hamblin set, and the answerhood operator Ans-D returns the true member that
-entails every true member, if there is one. [Scope marking needs the false members
-too](##karttunen_composition). [Ans-D is defined exactly where the situation lies in
-the domain of the *wh* phrase](##Question.hasStrongestTrueAnswer_whHamblin_iff), the atoms for
-singular *which N*, so [a polar question with one is
-unanswerable](##not_hasStrongestTrueAnswer_polarWh_singular), while [Beck and Rullmann's
-intersection of the true members ignores number](##Question.weakAnswer_whHamblin) and [maximality
-inside the *wh* phrase agrees with Ans-D](##mem_karttunen_maxHamblin_iff). The plurality of plural
-*which N* is [an implicature of competition with the singular](##Question.whFelicitous_plural). The
-existential presupposition is soft and that of a cleft hard, so [only another speaker can deny it
-and only an ordinary question suspend it](##coherent_iff).
+A question denotes its Hamblin set, the set of its possible answers, and the answerhood operator
+*Ans-D* returns the true member that entails every true member, if there is one. Scope marking needs
+the false members too. Ans-D is defined exactly where the situation lies in the domain of the *wh*
+phrase, the atoms for singular *which N*, so a polar question with one is unanswerable, while Beck
+and Rullmann's intersection of the true members ignores number and maximality inside the *wh* phrase
+agrees with Ans-D. The plurality of plural *which N* is an implicature of competition with the
+singular. The existential presupposition is soft and that of a cleft hard, so only another speaker
+can deny it and only an ordinary question suspend it.
+
+## Main results
+
+* `Dayal2016.not_hasStrongestTrueAnswer_polarWh_singular`: a polar question with a singular *which
+  N* is unanswerable.
+* `Dayal2016.mem_karttunen_maxHamblin_iff`: maximality inside the *wh* phrase agrees with Ans-D.
+* `Dayal2016.coherent_iff`: who can deny or suspend the existential presupposition.
 
 ## Implementation notes
 
-* A situation is identified with the plurality the nucleus holds of, so the nucleus proposition
-  for `x` is `Set.Ici x`; this builds in the distributivity the chapter's entailments assume
-  (*John likes Mary and Betty* entails *John likes Mary*).
+* A situation is identified with the plurality the nucleus holds of, so the nucleus proposition for
+  `x` is `Set.Ici x`; this builds in the distributivity the chapter's entailments assume (*John
+  likes Mary and Betty* entails *John likes Mary*).
 * The number of a *wh* phrase is read through Sauerland's domains `Number.dom`, *who* and *what*
-  carrying none, as the chapter prefers to an ambiguity between a silent singular and plural
-  noun; the phrase ranges over the non-null individuals of the domain.
-* The chapter treats the plurality requirement as an implicature without choosing a mechanism;
-  here it is Maximize Presupposition between the singular and the plural question
+  carrying none, as the chapter prefers to an ambiguity between a silent singular and plural noun;
+  the phrase ranges over the non-null individuals of the domain.
+* The chapter treats the plurality requirement as an implicature without choosing a mechanism; here
+  it is Maximize Presupposition between the singular and the plural question
   (`Presupposition.strengthen`), Sauerland's mechanism among those it cites.
 * An exchange is modelled by the questioner's assumptions inside the common ground. A soft
   presupposition must hold in the former, a hard one in the latter; *if anyone* restricts the
@@ -54,8 +57,7 @@ and only an ordinary question suspend it](##coherent_iff).
 * [V. Dayal, *Locality in WH quantification* (1996)][dayal-1996]
 * [V. Dayal, *Scope marking as indirect wh-dependency* (1994)][dayal-1994]
 * [L. Karttunen, *Syntax and semantics of questions* (1977)][karttunen-1977]
-* [I. Heim, *Interrogative semantics and Karttunen's semantics for know*
-  (1994)][heim-1994]
+* [I. Heim, *Interrogative semantics and Karttunen's semantics for know* (1994)][heim-1994]
 * [J. Groenendijk and M. Stokhof, *Studies on the semantics of questions*
   (1984)][groenendijk-stokhof-1984]
 * [H. Rullmann, *Maximality in the semantics of wh-constructions* (1995)][rullmann-1995]
@@ -65,8 +67,8 @@ and only an ordinary question suspend it](##coherent_iff).
 * [U. Lahiri, *Questions and answers in embedded contexts* (2002)][lahiri-2002]
 * [U. Sauerland, *A new semantics for number* (2003)][sauerland-2003]
 * [D. Abusch, *Presupposition triggering from alternatives* (2010)][abusch-2010]
-* [L. Karttunen and S. Peters, *What indirect questions conventionally
-  implicate* (1976)][karttunen-peters-1976]
+* [L. Karttunen and S. Peters, *What indirect questions conventionally implicate*
+  (1976)][karttunen-peters-1976]
 * [R. Sharvy, *A more general theory of definite descriptions* (1980)][sharvy-1980]
 * [G. Link, *The logical analysis of plurals and mass terms* (1983)][link-1983]
 * [J. Hintikka, *Knowledge and belief* (1962)][hintikka-1962]

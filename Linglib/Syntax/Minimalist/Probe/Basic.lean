@@ -9,42 +9,33 @@ public import Mathlib.Data.List.Basic
 public import Mathlib.Order.Hom.Lattice
 
 /-!
-# Probes as interaction and satisfaction specifications
+# Probes
 
-This file defines a probe over a goal type as two predicates on goals, following Deal's
-interaction/satisfaction theory of Agree. A goal *interacts* with the probe when it bears features
-the probe copies, and *satisfies* it when it bears features that halt the search. A search over an
-ordered goal sequence stops at the first satisfying goal, and the probe Agrees with that goal when
-it also interacts; a satisfying goal that does not interact absorbs the probe, Deal's satisfaction
-without interaction. A search that finds no goal is failed Agree, tolerated under Preminger's
-obligatory-operations model. Probes are ordered by their two conditions, and reading goals through a
-map is a lattice homomorphism. The full operation,
-which copies from every interacting goal up to the satisfier, is `Probe.agree` in
-`Probe/Agree.lean`.
-
-Probe *specifications*, such as relativized targets and feature specifications, denote a `Probe`
-by a `toProbe` map rather than re-implementing search. The search over a list is Relativized
-Minimality keyed by position, `Probe.Finds` in `Probe/Minimal.lean`, and a horizon cuts the domain
-the probe searches rather than relativizing the probe.
+A *probe* is a pair of conditions on goals, as in Deal's interaction and satisfaction theory of
+Agree. A goal *interacts* with the probe if it bears features the probe copies, and *satisfies* it
+if it bears features that halt the search. A search over an ordered goal sequence stops at the first
+satisfying goal, and the probe Agrees with that goal if it also interacts. A satisfying goal that
+does not interact absorbs the probe. A search that finds no goal is failed Agree, tolerated under
+Preminger's obligatory-operations model. Probes are ordered by their two conditions.
 
 ## Main definitions
 
 * `Minimalist.Probe`: an interaction predicate and a satisfaction predicate on goals.
 * `Minimalist.Probe.relativized`, `Minimalist.Probe.ofInt`, `Minimalist.Probe.insatiable`,
-  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`,
-  `[INT:F, SAT:⊥]` and `[INT:⊤, SAT:⊤]`.
-* `Minimalist.Probe.search`, `Minimalist.Probe.goal`: the first satisfying goal, and that goal
-  when it interacts, the goal of Agree.
-* `Minimalist.Probe.comap`: a probe read through a map into its goals, as a probe on the
-  positions of a tree reads the features of the term at each.
+  `Minimalist.Probe.indiscriminate`: the probes `[INT:F, SAT:F]`, `[INT:F, SAT:⊤]`, `[INT:F, SAT:⊥]`
+  and `[INT:⊤, SAT:⊤]`.
+* `Minimalist.Probe.search`, `Minimalist.Probe.goal`: the first satisfying goal, and that goal when
+  it interacts, the goal of Agree.
+* `Minimalist.Probe.comap`: a probe read through a map into its goals, as a probe on the positions
+  of a tree reads the features of the term at each.
 * `Minimalist.Probe.comapLatticeHom`: `comap` as a lattice homomorphism.
 
 ## Main results
 
 * `Minimalist.Probe.search_eq_some_iff_closest`: locality as list search.
 * `Minimalist.Probe.search_isSome`: a search succeeds iff some goal satisfies the probe.
-* `Minimalist.Probe.not_rel_of_search_eq_some`: the found goal is minimal for any precedence
-  the sequence respects.
+* `Minimalist.Probe.not_rel_of_search_eq_some`: the found goal is minimal for any precedence the
+  sequence respects.
 
 ## References
 

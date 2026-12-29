@@ -40,7 +40,7 @@ the two objects of a double-object frame, so the composite never meets one.
 
 @[expose] public section
 
-/-- The transitivity-related role of a nominal term, after [creissels-2024]: one of the core
+/-- The transitivity-related role of a nominal term, after [creissels-2024], is one of the core
 roles S, A and P, or X for an oblique. -/
 inductive TermRole where
   /-- The sole core term of an intransitive clause. -/

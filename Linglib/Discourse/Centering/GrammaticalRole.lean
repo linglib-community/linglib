@@ -5,14 +5,14 @@ public import Mathlib.Order.Hom.Basic
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Centering theory: ranking by grammatical role
+# Ranking of centers by grammatical role
 
-This file defines the grammatical roles by which Grosz, Joshi, and Weinstein rank the
-forward-looking centers of an English utterance: the subject above the objects, and the objects
-above every other role. Sidner's focusing theory had ordered its potential foci by thematic role
-instead. Grosz, Joshi, and Weinstein call grammatical role a major factor in the ranking, not the
-only one, and Gordon, Grosz, and Gilliom found that surface-initial position also raises an
-entity's prominence, whether or not it is the subject.
+In centering theory the *forward-looking centers* of an utterance are ranked by prominence. For
+English, Grosz, Joshi, and Weinstein rank them by grammatical role, the subject above the objects,
+and the objects above every other role. Sidner's focusing theory had ordered its potential foci by
+thematic role instead. Grosz, Joshi, and Weinstein call grammatical role a major factor in the
+ranking, not the only one, and Gordon, Grosz, and Gilliom found that surface-initial position also
+raises an entity's prominence, whether or not it is the subject.
 
 ## References
 

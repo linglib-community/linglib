@@ -13,52 +13,54 @@ public import Linglib.Phonology.Autosegmental.Hull
 /-!
 # Representations in time
 
-Read in time, the order of each tier is precedence and an association line is overlap. A
-reading of a representation sends its positions to events so that the order of each tier goes to
-a precedence and each line to a relation between events. A representation has an interval order
-when some interval order on its positions extends the order of each tier and leaves associated
-positions incomparable, which is to say that it has a reading in intervals of a line of time.
+Read in time, the order of each tier is precedence and an association line is overlap. A *reading*
+of a representation sends its positions to events so that the order of each tier goes to a
+precedence and each line to a relation between events. A representation has an *interval order* if
+some interval order on its positions extends the order of each tier and leaves associated positions
+incomparable, which is to say that it has a reading in intervals of a line of time.
 
 If a position precedes the start of a line, it ends before the other end of the line does. The
-precedences and overlaps that a representation states are consistent when no chain of such steps
-returns to the position it starts from, and a representation has an interval order exactly when
+precedences and overlaps that a representation states are *consistent* if no chain of such steps
+returns to the position it starts from, and a representation has an interval order if and only if
 they are. Two crossing lines are a chain of two steps that returns, so a representation with an
-interval order obeys the No-Crossing Constraint. A chain between tiers that form a forest can
-return only by way of two crossing lines, so there the converse holds. Around a cycle of three
-tiers, lines that cross none pairwise can form a chain of three steps that returns.
+interval order obeys the No-Crossing Constraint. A chain between tiers that form a forest can return
+only by way of two crossing lines, so there the converse holds. Around a cycle of three tiers, lines
+that cross none pairwise can form a chain of three steps that returns.
 
-A reading in intervals does not tell a representation from its hull: a position that overlaps
-two slots overlaps every slot between them, whether or not a line says so. On a forest of tiers,
-the representations whose lines are exactly the overlaps of a reading in intervals are those that
-obey the No-Crossing Constraint and are their own hulls.
+A reading in intervals does not tell a representation from its hull: a position that overlaps two
+slots overlaps every slot between them, whether or not a line says so. On a forest of tiers, the
+representations whose lines are exactly the overlaps of a reading in intervals are those that obey
+the No-Crossing Constraint and are their own hulls.
 
 ## Main definitions
 
-* `AR.IsReading`: a map of the positions reads the tiers as a precedence and the lines as a
-  relation.
-* `AR.HasIntervalOrder`: the representation has an interval order.
+* `Autosegmental.AR.IsReading`: a map of the positions reads the tiers as a precedence and the lines
+  as a relation.
+* `Autosegmental.AR.HasIntervalOrder`: the representation has an interval order.
 
 ## Main results
 
-* `AR.hasIntervalOrder_iff_exists_isReading`: a representation has an interval order exactly
-  when it has a reading in intervals.
-* `AR.hasIntervalOrder_iff_forall_not_transGen`: a representation has an interval order exactly
-  when the precedences and overlaps it states are consistent.
-* `AR.HasIntervalOrder.noCrossing`: a representation with an interval order obeys the NCC.
-* `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse holds,
-  and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
-* `AR.exists_noCrossing_not_hasIntervalOrder`: on a cycle of three tiers it fails.
-* `AR.IsReading.hull`: a reading in intervals of a representation is a reading of its hull.
-* `AR.noCrossing_and_hull_eq_iff_exists_isReading`: on a forest of tiers, the NCC and equality
-  with the hull characterize the representations whose lines are the overlaps of a reading.
+* `AR.hasIntervalOrder_iff_exists_isReading`: a representation has an interval order exactly when it
+  has a reading in intervals.
+* `Autosegmental.AR.hasIntervalOrder_iff_forall_not_transGen`: a representation has an interval
+  order exactly when the precedences and overlaps it states are consistent.
+* `Autosegmental.AR.HasIntervalOrder.noCrossing`: a representation with an interval order obeys the
+  NCC.
+* `Autosegmental.AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse
+  holds, and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
+* `Autosegmental.AR.exists_noCrossing_not_hasIntervalOrder`: on a cycle of three tiers it fails.
+* `Autosegmental.AR.IsReading.hull`: a reading in intervals of a representation is a reading of its
+  hull.
+* `AR.noCrossing_and_hull_eq_iff_exists_isReading`: on a forest of tiers, the NCC and equality with
+  the hull characterize the representations whose lines are the overlaps of a reading.
 
 ## Implementation notes
 
-A representation fixes precedence only within tiers, so a floating tone and a toneless timing
-slot can be ordered either way: a representation has interval orders, generally many, and is
-not one. The least precedence it forces is not an interval order in general, since two tiers
-without lines form a `2 + 2`. The reading built on a forest of tiers orders such a pair by an
-arbitrary linear order of the tiers.
+A representation fixes precedence only within tiers, so a floating tone and a toneless timing slot
+can be ordered either way: a representation has interval orders, generally many, and is not one. The
+least precedence it forces is not an interval order in general, since two tiers without lines form a
+`2 + 2`. The reading built on a forest of tiers orders such a pair by an arbitrary linear order of
+the tiers.
 
 ## References
 

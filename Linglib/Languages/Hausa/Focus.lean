@@ -14,20 +14,20 @@ public import Linglib.Languages.Hausa.Gender
 /-!
 # Hausa focus and the stabilizer
 
-Hausa focuses a constituent by fronting it to a focus slot at the beginning of its clause,
-where the stabilizer may follow it: *Hàdīzà cē ta ci lambā̀* 'It was Hadiza who won the prize'.
-The clause after a fronted focus is a Rel environment, so its TAM must be a Rel form: *Audù nē ya
-tàfi kā̀suwā* 'It is Audu who went to the market', with the preterite, against *Audù yā tàfi
-kā̀suwā* 'Audu has gone to the market', with the completive ([newman-2000]). A focus may also stay
-in place, with the TAM of a general clause and no marking of any kind; the particle rarely
-follows it then, at the end of the clause or before an adjunct: *Audù yaa sàyi zoobèe ne* 'Audu
-bought a RING' ([hartmann-zimmermann-2007-exhaustivity]).
+Hausa focuses a constituent by fronting it to a focus slot at the beginning of its clause, where the
+stabilizer may follow it: *Hàdīzà cē ta ci lambā̀* 'It was Hadiza who won the prize'. The clause
+after a fronted focus is a Rel environment, so its TAM must be a Rel form: *Audù nē ya tàfi kā̀suwā*
+'It is Audu who went to the market', with the preterite, against *Audù yā tàfi kā̀suwā* 'Audu has
+gone to the market', with the completive (Newman). A focus may also stay in place, with the TAM of a
+general clause and no marking of any kind; the particle rarely follows it then, at the end of the
+clause or before an adjunct: *Audù yaa sàyi zoobèe ne* 'Audu bought a RING' (Hartmann and
+Zimmermann).
 
-The stabilizer has polar tone and no agreement feature but gender: it is *cē* after a feminine
+The stabilizer has polar tone and no agreement feature but gender. It is *cē* after a feminine
 singular and *nē* after anything else, a masculine, a plural, feminine coordinations included, a
-prepositional phrase or a verb phrase. It can always be left out, and
-[hartmann-zimmermann-2007-exhaustivity] argue that it marks not focus but exhaustivity, being
-excluded where a property is known to hold of more than the focus.
+prepositional phrase or a verb phrase. It can always be left out, and Hartmann and Zimmermann argue
+that it marks not focus but exhaustivity, being excluded where a property is known to hold of more
+than the focus.
 
 ## Main definitions
 

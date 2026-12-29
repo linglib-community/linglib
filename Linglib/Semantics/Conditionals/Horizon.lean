@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 
 /-!
 # The modal-horizon counterfactual
@@ -82,12 +82,11 @@ open Classical in
 Appendix 1). -/
 theorem strawsonAntiAdditive_horizonCounterfactual :
     StrawsonAntiAdditive (horizonCounterfactual horizon · q) :=
-  .of_map_sup (a := fun p i ↦ i ∈ strictImp horizon p q)
-    (fun p p' ↦ funext fun i ↦ propext <| by
+  .condEvent (a := fun p i ↦ i ∈ strictImp horizon p q)
+    fun p p' ↦ funext fun i ↦ propext <| by
       show i ∈ strictImp horizon (p ∪ p') q ↔ i ∈ strictImp horizon p q ∧ i ∈ strictImp horizon p' q
       rw [strictImp_union_left]
-      exact Iff.rfl)
-    fun _ _ ↦ condEvent_kLE
+      exact Iff.rfl
 
 variable {horizon q} {i : I}
 

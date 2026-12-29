@@ -8,13 +8,12 @@ public import Linglib.Languages.Romance.Italian.Phonology
 /-!
 # Italian determiners
 
-This file records the Italian determiners after Maiden and Robustelli. An article agrees with its
-noun in gender and number, and its variant forms depend on how the word that follows it begins,
-which need not be the noun: *lo studioso famoso* but *il famoso studioso*. The partitive article
-is the preposition *di* combined with the definite article, the demonstrative *quello* varies like
-the definite article, and *ciascuno* and *nessuno* vary like the indefinite article. A
-quantificational determiner is a `QuantityWord`, a `QuantificationalDeterminer` record with the
-readings the literature makes available for it and the forms it takes in agreement.
+An Italian article agrees with its noun in gender and number, and its variant forms depend on how
+the word that follows it begins, which need not be the noun: *lo studioso famoso* but *il famoso
+studioso*. The partitive article is the preposition *di* combined with the definite article, the
+demonstrative *quello* varies like the definite article, and *ciascuno* and *nessuno* vary like the
+indefinite article. A quantificational determiner is entered with the readings the literature makes
+available for it and the forms it takes in agreement. The description follows Maiden and Robustelli.
 
 ## Main definitions
 
@@ -34,10 +33,10 @@ readings the literature makes available for it and the forms it takes in agreeme
 
 ## Implementation notes
 
-The tables give the forms Maiden and Robustelli give as standard. They also report *il* beside
-*lo* before *gn*, *ps*, [j] and *x*, *lo pneumatico* beside the *il pneumatico* of `Onset.of`,
-*la* and *una* before a vowel, increasingly common in print, and *gli* as the plural article of
-*dei* 'gods'; the elided *quest'* is optional.
+The tables give the forms Maiden and Robustelli give as standard. They also report *il* beside *lo*
+before *gn*, *ps*, [j] and *x*, *lo pneumatico* beside the *il pneumatico* of `Onset.of`, *la* and
+*una* before a vowel, increasingly common in print, and *gli* as the plural article of *dei* 'gods';
+the elided *quest'* is optional.
 
 ## References
 

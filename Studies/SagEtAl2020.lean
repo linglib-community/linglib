@@ -9,64 +9,61 @@ public import Studies.Sag2010
 /-!
 # Sag et al. (2020): Lessons from the English Auxiliary System
 
-The category of a verb has the features `AUX` and `INV`, each with a positive or a negative
-value, and a verb form. The listeme of a verb specifies some of these features and leaves the
-others open: a lexical verb is `[AUX −]` and `[INV −]`, auxiliary *do* is `[AUX +]`, *better* is
-`[INV −]`, deontic *shall* is `[INV +]`, and a modal such as *can* specifies neither. A
-construction specifies the features of its head daughter in the same way. The head of a
-subject-head construct and of a predicational head-complement construct is `[AUX −]` and
-`[INV −]`, and the head of an aux-initial construct is `[INV +]`.
+The category of a verb has the features `AUX` and `INV`, each with a positive or a negative value,
+and a verb form. The listeme of a verb specifies some of these features and leaves the others open.
+A lexical verb is `[AUX −]` and `[INV −]`, auxiliary *do* is `[AUX +]`, *better* is `[INV −]`,
+deontic *shall* is `[INV +]`, and a modal such as *can* specifies neither. A construction specifies
+the features of its head daughter in the same way. The head of a subject-head construct and of a
+predicational head-complement construct is `[AUX −]` and `[INV −]`, and the head of an aux-initial
+construct is `[INV +]`.
 
-We define a *specification* as a sort for each of the three features, an open feature having the
-sort of all its values, and state the three constructions on the construct hierarchy of
-`Linglib/Syntax/HPSG/Construction.lean`. A specified category *can head* a construct sort when
-the description of a construct of that sort whose head daughter satisfies the specification is
-satisfiable over the grammar: some well-typed model has such a construct. The main result,
-`SagEtAl2020.canHead_iff`, says that it can exactly when it is compatible with the specification
-of the construction, that is, when they unify: for each feature the two sorts have a common
-subsort (`SagEtAl2020.Specification.compat_iff`). A subject-predicate clause, a polar
-interrogative and an inverted exclamative inherit the specification of their headed construction
-and narrow the verb form (`SagEtAl2020.canHead_clause_iff`). An example is acceptable exactly when a specification of its
-verb can head a clause of its type (`SagEtAl2020.judgments`), apart from two examples that turn
-on stress and on `GRAM` (`SagEtAl2020.judgments_unaccounted`), and a sense of *shall* is
-available exactly where the listeme with that sense can head the clause
-(`SagEtAl2020.shall_readings`).
+A specified category *can head* a construct sort if the grammar admits a construct of that sort
+whose head daughter satisfies the specification. It can exactly when it unifies with the
+specification of the construction, that is, when for each feature the two have a common subsort. A
+subject-predicate clause, a polar interrogative and an inverted exclamative inherit the
+specification of their headed construction and narrow the verb form.
 
-The mother of an aux-initial construct has the category of its head daughter and so is inverted.
-It is therefore not the head daughter of a construct whose head is uninverted, among them the
-topicalized clauses, wh-exclamatives and wh-relatives of [sag-2010]
-(`SagEtAl2020.mtr_ne_hdDtr`), and a nonsubject wh-interrogative that it heads is an independent
-clause (`SagEtAl2020.sortAt_hdDtr_ic`, with the worked construct
-`SagEtAl2020.whConstruct`). In a worked polar interrogative or inverted exclamative the mother
-is an independent clause that denotes a question or a fact (`SagEtAl2020.models_clause_iff`).
+The mother of an aux-initial construct has the category of its head daughter and so is inverted. It
+is therefore not the head daughter of a construct whose head is uninverted, among them the
+topicalized clauses, wh-exclamatives and wh-relatives. A nonsubject wh-interrogative that it heads
+is an independent clause.
+
+## Main results
+
+* `SagEtAl2020.canHead_iff`: a category can head a construct if and only if it unifies with the
+  construction.
+* `SagEtAl2020.canHead_clause_iff`: which categories head each type of clause.
+* `SagEtAl2020.judgments`: the examples are acceptable as unification predicts.
+* `SagEtAl2020.shall_readings`: the senses of *shall* in each clause.
+* `SagEtAl2020.mtr_ne_hdDtr`: the mother of an aux-initial construct does not head an uninverted
+  construct.
 
 ## Implementation notes
 
-The valence conditions of the constructions are not stated: that the head daughter of an
-aux-initial or a head-complement construct is a word whose valents are its sisters, and that the
-mother of an aux-initial construct is saturated. The signature has no `VAL`, no `GRAM` and no
-distinction of words from phrases, so the verb form that an auxiliary selects and the complement
-of *do* are not constrained, and a listeme is its specification of the head features.
+The valence conditions of the constructions are not stated: that the head daughter of an aux-initial
+or a head-complement construct is a word whose valents are its sisters, and that the mother of an
+aux-initial construct is saturated. The signature has no `VAL`, no `GRAM` and no distinction of
+words from phrases, so the verb form that an auxiliary selects and the complement of *do* are not
+constrained, and a listeme is its specification of the head features.
 
 The subject-predicate construction is factored as in the paper's summary of the grammar: the
-subject-head construction requires a head that is `[AUX −]` and `[INV −]`, and the
-subject-predicate clause a finite one. The aux-initial construction requires `[INV +]` of its
-head and nothing of `AUX`, so a lexical verb is excluded from it by its `[INV −]`. The
-predicational head-complement construction requires `[AUX −]`, so auxiliary *do* heads no
-head-complement construct here.
+subject-head construction requires a head that is `[AUX −]` and `[INV −]`, and the subject-predicate
+clause a finite one. The aux-initial construction requires `[INV +]` of its head and nothing of
+`AUX`, so a lexical verb is excluded from it by its `[INV −]`. The predicational head-complement
+construction requires `[AUX −]`, so auxiliary *do* heads no head-complement construct here.
 
 As in the paper the hierarchy of constructs is partial, and the models over which
 `HPSG.RSRL.Grammar.IsSatisfiable` ranges are well-typed and not sort-resolved. A construct may then
 bear the sort of the aux-initial construction itself, as the head daughter of a wh-interrogative
 does, and `SagEtAl2020.canHead_iff` is about those; the three clause types of
-`SagEtAl2020.canHead_clause_iff` are maximal sorts. The semantic type of a subject-predicate
-clause is that of the declarative clause of [sag-2010].
+`SagEtAl2020.canHead_clause_iff` are maximal sorts. The semantic type of a subject-predicate clause
+is that of the declarative clause of [sag-2010].
 
 ## TODO
 
-* The lexical constructions of the paper, negation, contraction, ellipsis and rebuttal. Rebuttal
-  and ellipsis make an `[AUX +]` verb available to the subject-predicate clause, which is what
-  licenses stressed *do*.
+* The lexical constructions of the paper, negation, contraction, ellipsis and rebuttal. Rebuttal and
+  ellipsis make an `[AUX +]` verb available to the subject-predicate clause, which is what licenses
+  stressed *do*.
 * The conditional, blessing and negative imperative aux-initial clauses.
 
 ## References

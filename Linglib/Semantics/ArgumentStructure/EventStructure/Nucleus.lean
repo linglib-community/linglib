@@ -50,8 +50,8 @@ open scoped SetRel
 
 universe u
 
-/-- A nucleus along a completion relation `C` and a relation `B` of giving rise to a state: a
-preparatory process, a culmination that completes it and the consequent state. -/
+/-- A nucleus along a completion relation `C` and a relation `B` of giving rise to a state consists
+of a preparatory process, a culmination that completes it and the consequent state. -/
 structure Nucleus {State Event : Type*} (C : SetRel Event Event) (B : SetRel Event State) where
   /-- The preparatory process. -/
   preparation : Event

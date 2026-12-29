@@ -12,20 +12,19 @@ public import Mathlib.Order.Cover
 /-!
 # Dependency trees
 
-In dependency grammar the structure of a sentence is a set of *dependencies* between its words.
-A dependency links a *head* to one of its *dependents*: in *dogs bark loudly*, the verb *bark* is
-the head of *dogs* and of *loudly*. Every word but one, the *root*, has exactly one head, and the
+In dependency grammar the structure of a sentence is a set of *dependencies* between its words. A
+dependency links a *head* to one of its *dependents*: in *dogs bark loudly*, the verb *bark* is the
+head of *dogs* and of *loudly*. Every word but one, the *root*, has exactly one head, and the
 dependencies form a tree.
 
-We represent such a tree by the order of *dominance* on its words, in which `v ≤ w` when `w` is
-`v` or stands below it in the tree. The root is the least word `⊥`, the head of a word is its
-predecessor `Order.pred`, and `v ⋖ w` says that `v` is the head of `w`. The words that `v`
-dominates, its *yield*, are the set `Set.Ici v`. The order in which the words are spoken is a
-second structure on them, a `WordOrder.Arrangement`.
+We represent such a tree by the order of *dominance* on its words, in which `v ≤ w` if `w` is `v` or
+stands below it in the tree. The root is the least word `⊥`, the head of a word is its predecessor
+`Order.pred`, and `v ⋖ w` says that `v` is the head of `w`. The words that `v` dominates, its
+*yield*, are the set `Set.Ici v`. The order in which the words are spoken is a second structure on
+them, a `WordOrder.Arrangement`.
 
-This file defines the finite set of dependencies, or *arcs*, of a tree, each a pair of a head and
-a dependent, and the pairs of consecutive arcs, in which the dependent of the first is the head of
-the second.
+The dependencies of a tree are its *arcs*, each a pair of a head and a dependent. Two arcs are
+*consecutive* if the dependent of the first is the head of the second.
 
 ## Main definitions
 
@@ -43,8 +42,8 @@ the second.
 A tree is a type with the instances `PartialOrder`, `PredOrder` and `OrderBot`, as in
 `Mathlib/Order/SuccPred/Tree.lean`. The positions in a `RoseTree` carry these instances, and
 `ParentMap` builds such a type from the head of each word. The arcs are defined for any preorder.
-Since a word has at most one head, a labelling of the dependencies by relations is a function on
-the words.
+Since a word has at most one head, a labelling of the dependencies by relations is a function on the
+words.
 
 ## References
 
@@ -61,7 +60,7 @@ namespace WordOrder
 
 variable (α : Type*) [Preorder α] [Fintype α] [DecidableRel (α := α) (· ⋖ ·)]
 
-/-- The arcs of a dependency tree: the pairs of a head and one of its dependents. -/
+/-- The arcs of a dependency tree are the pairs of a head and one of its dependents. -/
 def arcs : Finset (α × α) := {p | p.1 ⋖ p.2}
 
 variable {α}

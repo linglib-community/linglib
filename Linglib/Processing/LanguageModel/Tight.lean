@@ -10,12 +10,11 @@ public import Linglib.Processing.LanguageModel.OfMeasure
 /-!
 # Tight autoregressive sequence models
 
-A model is tight when it generates a finite string with probability one: when its chain on prefixes
-almost surely stops, so that the probability `(M.step ^ n) [] univ` of generating `n` symbols tends
-to zero. The mass of the string law and the probability of never stopping sum to one, so a model is
-tight exactly when its string law is a probability measure. It is tight when the probability of an
-end symbol after a prefix is bounded below, in terms of the length of the prefix, by a sequence of
-infinite sum.
+A model is *tight* if it generates a finite string with probability one, that is, if its chain on
+prefixes almost surely stops. The mass of the string law and the probability of never stopping sum
+to one, so a model is tight exactly when its string law is a probability measure. It is tight when
+the probability of an end symbol after a prefix is bounded below, in terms of the length of the
+prefix, by a sequence of infinite sum.
 
 A string of length `n` is generated in `n + 1` steps, the last of them the end symbol. The expected
 number of steps is at most the sum over `n` of the probability of generating `n` symbols, with
@@ -41,16 +40,16 @@ alphabet its string law is the residual of the string law by the prefix.
   number of steps is the sum over `n` of the probability of generating `n` symbols.
 * `AutoregressiveSequenceModel.IsTight.after`: the model after a prefix of positive probability
   inherits tightness.
-* `AutoregressiveSequenceModel.IsTight.residual_stringMeasure`: in a tight model the residual of
-  the string law by a prefix is the string law of the model after the prefix.
+* `AutoregressiveSequenceModel.IsTight.residual_stringMeasure`: in a tight model the residual of the
+  string law by a prefix is the string law of the model after the prefix.
 * `AutoregressiveSequenceModel.IsTight.stringMeasure_cylinder`: in a tight model the strings
   extending a prefix have total probability its prefix probability.
 
 ## Implementation notes
 
 * The source defines tightness by the infinite sequence of symbols and end symbols that a model
-  generates. The definition here uses the chain on prefixes, which carries no information about
-  what follows an end symbol.
+  generates. The definition here uses the chain on prefixes, which carries no information about what
+  follows an end symbol.
 * The source takes a finite alphabet. Tightness and the expected length are treated here for every
   measurable alphabet; the results about single strings take measurable singletons, and those that
   sum over strings a countable alphabet.

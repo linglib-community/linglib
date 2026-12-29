@@ -9,44 +9,42 @@ public import Linglib.Pragmatics.RSA.Noise
 /-!
 # Bergen and Goodman (2015): The Strategic Use of Noise in Pragmatic Reasoning
 
-This file models rational speech acts over a noisy channel from the utterance a speaker intends to
-the one a listener perceives. Each listener inverts the channel composed with a speaker, merely
-truthful for the literal listener, and the speaker addresses the geometric pool of the listener
-over the channel.
+Between the utterance a speaker intends and the one a listener perceives lies a noisy channel. Each
+listener inverts the channel composed with a speaker, merely truthful for the literal listener, and
+the speaker addresses the geometric pool of the listener over the channel.
 
 A sentence fragment has no literal meaning, yet the literal listener reads "Bob" as Bob having gone
 at every positive deletion rate, since only the deletion of a sentence's predicate produces the
-fragment; without noise she never hears it and has no reading for it. A speaker who knows who went
-utters the fragment for her meaning exactly when the deletion rate is positive. Since the fragment
-and the full sentence both reach the listener's reading, she chooses between them by their costs
-alone: her odds of the fragment are $\exp (C(\text{full}) - C(\text{fragment}))$ at every rate
-strictly between zero and one. The pragmatic listener reads the fragment as the literal listener
-does.
+fragment. Without noise the fragment is never heard and has no reading. A speaker who knows who went
+utters the fragment exactly when the deletion rate is positive. Since the fragment and the full
+sentence both reach the listener's reading, the speaker chooses between them by their costs alone.
+The odds of the fragment are $\exp (C(\text{full}) - C(\text{fragment}))$ at every rate strictly
+between zero and one. The pragmatic listener reads the fragment as the literal listener does.
 
 Stress lowers the rate at which a name is misheard. A speaker who knows that only Bob went prefers
-to stress "Bob". One who believes with credence `p` that Bob went alone stresses it with the odds
-of the knowledgeable speaker to the power `p`, and so less often whenever `p` is below one.
+to stress "Bob". One who believes with credence `p` that Bob went alone stresses it with the odds of
+the knowledgeable speaker to the power `p`, and so less often whenever `p` is below one.
 
 ## Implementation notes
 
-* Priors over meanings and intended utterances are uniform and the rationality is `1`. The
-  ellipsis results hold at every cost of the utterances; for prosody costs are `0`.
+* Priors over meanings and intended utterances are uniform and the rationality is `1`. The ellipsis
+  results hold at every cost of the utterances; for prosody costs are `0`.
 * The paper's channel inserts, deletes and replaces words independently. Here an intended utterance
   slips to at most one other, so each row of the channel is a Bernoulli measure: the deletion of a
   full sentence's predicate for ellipsis, the replacement of one name by the other for prosody. A
-  fragment has no predicate and reaches the listener intact, and a subject is never deleted, so
-  the speaker's odds of the fragment do not depend on the deletion rate.
+  fragment has no predicate and reaches the listener intact, and a subject is never deleted, so the
+  speaker's odds of the fragment do not depend on the deletion rate.
 * For ellipsis the speaker chooses among the full sentences and their fragments. A fragment is true
   at no meaning, so the truthful speaker of the literal listener never intends one.
 * Prosody is perceived without noise, so the stressed and unstressed forms have separate channels.
   Any stressed rate below an unstressed rate of at most a half gives the results, not only the
   paper's half. The conjunction is never misheard and never stressed.
 * The paper's listener reasons about the speaker's observation as well as the meaning. At depth one
-  the observation enters the literal listener only through a factor the same for every utterance,
-  so the speaker addresses the literal listener over meanings. The paper gives no observation model,
-  so the speaker who observed that Bob went believes with an arbitrary credence that he went alone.
-* The data's readings are read as what the speaker has observed: the exhaustive reading of an
-  answer as her knowing that only Bob went.
+  the observation enters the literal listener only through a factor the same for every utterance, so
+  the speaker addresses the literal listener over meanings. The paper gives no observation model, so
+  the speaker who observed that Bob went believes with an arbitrary credence that he went alone.
+* The data's readings are read as what the speaker has observed: the exhaustive reading of an answer
+  as her knowing that only Bob went.
 
 ## TODO
 
@@ -182,7 +180,8 @@ theorem geomPool_subject (m : Meaning) :
   Measure.ext_of_singleton fun w ↦ by
     rw [geomPool_apply_singleton, N_subject, Measure.geomMean_dirac]
 
-/-- The speaker utters the fragment for her meaning exactly when the deletion rate is positive. -/
+/-- The speaker utters the fragment for the intended meaning exactly when the deletion rate is
+positive. -/
 theorem S1_subject_ne_zero_iff (C : Utterance → ℝ) (m : Meaning) :
     S1 δ C m {.subject m} ≠ 0 ↔ 0 < δ := by
   rw [Ne, S1, speaker_apply_singleton_eq_zero_iff one_pos, geomPool_subject]
@@ -350,7 +349,7 @@ noncomputable def belief (p : I) : Observation → Measure Meaning
 instance (p : I) (o : Observation) : IsProbabilityMeasure (belief p o) := by
   cases o <;> unfold belief <;> infer_instance
 
-/-- p. 345: The speaker, at the belief her observation gives her. -/
+/-- The speaker at the belief that the speaker's observation gives (p. 345). -/
 noncomputable abbrev S1 (ε ε' p : I) : Kernel Observation Utterance :=
   speaker 1 0 (geomPool (N ε ε') (L0 ε ε')) (belief p)
 
@@ -488,8 +487,8 @@ def ofStress : Examples.Stress → Utterance
   | .subject => .BOB_went
   | .unstressed => .bobWent
 
-/-- What the speaker has observed, by the reading of her answer: that only Bob went for the
-exhaustive reading, that Bob went for the other. -/
+/-- What the speaker has observed, by the reading of the answer, is that only Bob went for the
+exhaustive reading and that Bob went for the other. -/
 def ofReading : Examples.Reading → Observation
   | .exhaustive => .onlyBob
   | .nonExhaustive => .bobAtLeast

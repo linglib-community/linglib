@@ -8,30 +8,28 @@ public import Linglib.Syntax.Person.Defs
 /-!
 # German conjugation
 
-This file defines the stem of a German verb, the forms its conjugation is built from, and the
-rules that build them. A verb is weak or strong. A weak verb forms its past with *-te* and its past
-participle with *-t* on its root, so that all its forms follow from the infinitive; a strong verb
-changes the vowel of its root, and its forms have to be learnt. A root in *-d* or *-t*, or in *-m*
-or *-n* after a consonant other than *l* or *r*, puts a linking *-e-* before these endings, as in
-*arbeitet* and *zeichnete*. The past participle has the prefix *ge-* when the verb is stressed on
-its first syllable, and so lacks it in the verbs in *-ieren* and in the verbs with an inseparable
-prefix such as *be-*, *ver-* or *ent-*: *gratuliert*, *bezahlt*.
+A German verb is weak or strong. A weak verb forms its past with *-te* and its past participle with
+*-t* on its root, so that all its forms follow from the infinitive. A strong verb changes the vowel
+of its root, and its forms have to be learnt. A root in *-d* or *-t*, or in *-m* or *-n* after a
+consonant other than *l* or *r*, puts a linking *-e-* before these endings, as in *arbeitet* and
+*zeichnete*. The past participle has the prefix *ge-* when the verb is stressed on its first
+syllable, and so lacks it in the verbs in *-ieren* and in the verbs with an inseparable prefix such
+as *be-*, *ver-* or *ent-*: *gratuliert*, *bezahlt*.
 
 A separable verb conjugates like the simple verb it is formed from. Its particle stands at the end
 of a main clause, *ruft … an*, and is joined to the non-finite forms, with the *ge-* of the simple
 verb and the *zu* of the infinitive after it: *angerufen*, *anzurufen*. The present participle is
 the infinitive with *-d*, *kaufend* and *ankommend*, in all but the irregular verbs. The present
-tense has the
-endings *-e*, *-st*, *-t*, *-en*, *-t* and *-en* in weak and strong verbs alike. The Konjunktiv I,
-the present subjunctive, adds *-e*, *-est*, *-e*, *-en*, *-et* and *-en* to the root of every verb
-but *sein*, with none of the vowel changes of the present, so that *es gebe* stands beside
-*es gibt*; in practice it differs from the present indicative only in the third person singular.
-The rules and the examples are Durrell's.
+tense has the endings *-e*, *-st*, *-t*, *-en*, *-t* and *-en* in weak and strong verbs alike. The
+Konjunktiv I, the present subjunctive, adds *-e*, *-est*, *-e*, *-en*, *-et* and *-en* to the root
+of every verb but *sein*, with none of the vowel changes of the present, so that *es gebe* stands
+beside *es gibt*. In practice it differs from the present indicative only in the third person
+singular. The rules and the examples are Durrell's.
 
 ## Main definitions
 
-* `German.Conjugation.Stem`: the infinitive, third person singular present and past, and past
-  and present participles of a verb.
+* `German.Conjugation.Stem`: the infinitive, third person singular present and past, and past and
+  present participles of a verb.
 * `German.Conjugation.weak`, `German.Conjugation.strong`: the stem of a weak verb from its
   infinitive, and of a strong verb from its principal parts.
 * `German.Conjugation.Stem.inseparable`, `German.Conjugation.Stem.separable`: the stem of a verb
@@ -43,11 +41,11 @@ The rules and the examples are Durrell's.
 ## Implementation notes
 
 The rules read the spelling. A root in *-ier* is taken to be the suffix of the verbs in *-ieren*,
-and an *h* after a vowel, as in *lohnen*, marks vowel length and is not a consonant. Irregular
-weak verbs, the vowel changes of strong verbs in the present and the verbs stressed off their first
-syllable for other reasons are not covered: their forms are given as those of a strong verb.
-Two departures from the Konjunktiv I endings are not covered either: the *-e-* that a root in
-*-el* usually drops before *-e*, as in *es segle*, and the forms of *sein*, as *sei* and *seien*.
+and an *h* after a vowel, as in *lohnen*, marks vowel length and is not a consonant. Irregular weak
+verbs, the vowel changes of strong verbs in the present and the verbs stressed off their first
+syllable for other reasons are not covered: their forms are given as those of a strong verb. Two
+departures from the Konjunktiv I endings are not covered either: the *-e-* that a root in *-el*
+usually drops before *-e*, as in *es segle*, and the forms of *sein*, as *sei* and *seien*.
 
 ## References
 

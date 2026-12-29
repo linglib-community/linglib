@@ -11,13 +11,13 @@ public import Mathlib.Data.Fintype.BigOperators
 /-!
 # The softmax function
 
-This file defines the softmax function `Real.softmax s i = exp (s i) / ∑ j, exp (s j)`, which
-normalizes the exponentials of a score vector over a finite type. It is Luce's choice rule with
-exponential scores, McFadden's multinomial logit, and the Boltzmann–Gibbs distribution. An
-inverse temperature enters by scaling the argument, as in `softmax (α • s)`. With two
-alternatives softmax is `Real.sigmoid` of the score difference.
+The *softmax* of a score vector `s` over a finite type has the value `exp (s i) / ∑ j, exp (s j)` at
+`i`, which normalizes the exponentials of the scores. It is Luce's choice rule with exponential
+scores, McFadden's multinomial logit, and the Boltzmann–Gibbs distribution. An inverse temperature
+enters by scaling the argument, as in `softmax (α • s)`. With two alternatives softmax is
+`Real.sigmoid` of the score difference.
 
-Log-sum-exp `x ↦ log (∑ i, exp (x i))`, the logarithm of the normalizer, is convex, and its
+*Log-sum-exp* `x ↦ log (∑ i, exp (x i))`, the logarithm of the normalizer, is convex, and its
 derivative is the softmax expectation of the derivative of the scores.
 
 ## Main definitions
@@ -32,14 +32,14 @@ derivative is the softmax expectation of the derivative of the scores.
 * `Real.softmax_le_softmax_iff`, `Real.softmax_update_strictMono`: monotonicity in the scores.
 * `Real.softmax_add_const`, `Real.softmax_const`: translation invariance, and the uniform
   distribution for constant scores.
-* `Real.convexOn_log_sum_exp`, `HasFDerivAt.log_sum_exp`: log-sum-exp is convex, and its
-  derivative is the softmax-weighted derivative of the scores.
+* `Real.convexOn_log_sum_exp`, `HasFDerivAt.log_sum_exp`: log-sum-exp is convex, and its derivative
+  is the softmax-weighted derivative of the scores.
 * `Real.hasDerivAt_log_sum_exp_mul`, `Real.monotone_sum_softmax_smul_mul`: the mean of the scores
-  under `softmax (α • s)` is the derivative of `log (∑ i, exp (α * s i))` in `α`, and is monotone
-  in `α`.
+  under `softmax (α • s)` is the derivative of `log (∑ i, exp (α * s i))` in `α`, and is monotone in
+  `α`.
 * `Real.tendsto_softmax_atTop`, `Real.tendsto_sum_softmax_smul_mul_atTop`: as the inverse
-  temperature grows, softmax concentrates on a strict maximizer, and the mean of the scores under
-  it tends to the largest score.
+  temperature grows, softmax concentrates on a strict maximizer, and the mean of the scores under it
+  tends to the largest score.
 * `Real.softmax_eq_sigmoid_of_univ_eq_pair`, `Real.softmax_fin_two`: two alternatives give
   `Real.sigmoid`.
 * `Real.softmax_sum_apply`: a separable score on a product type gives a product distribution.
@@ -47,8 +47,7 @@ derivative is the softmax expectation of the derivative of the scores.
 ## References
 
 * [R. D. Luce, *Individual Choice Behavior: A Theoretical Analysis* (1959)][luce-1959]
-* [D. McFadden, *Conditional logit analysis of qualitative choice behavior*
-  (1974)][mcfadden-1974]
+* [D. McFadden, *Conditional logit analysis of qualitative choice behavior* (1974)][mcfadden-1974]
 -/
 
 @[expose] public section

@@ -63,7 +63,7 @@ theorem IsOptimal.integral_utility_le (h : S.IsOptimal r f) (hf₀ : S.Admissibl
   simp only [expectedUtility] at h1
   linarith [hcost f h.admissible, hbest a]
 
-/-- The support problem of an expert who has learned the proposition `t`: his prior is the
+/-- The support problem of an expert who has learned the proposition `t`. The expert's prior is the
 inquirer's conditioned on `t`. -/
 noncomputable def cond (t : Set W) : SupportProblem W F A := { S with expert := S.inquirer[|t] }
 
@@ -78,9 +78,9 @@ theorem cond_expert_absolutelyContinuous (t : Set W) : (S.cond t).expert ≪ (S.
 
 variable [MeasurableSpace T] (info : T → Set W) (p : Measure T)
 
-/-- The signaling game of a family of information states of the expert: at a state each player's
-utility of an answer and an action is his expected utility of them in the support problem of
-that state. -/
+/-- The signaling game of a family of information states of the expert. At a state each player's
+utility of an answer and an action is the player's expected utility of them in the support problem
+of that state. -/
 noncomputable def game : SignalingGame T F A where
   prior := p
   senderUtility t f a := ∫ w, S.utility w a ∂S.inquirer[|info t] - S.cost f

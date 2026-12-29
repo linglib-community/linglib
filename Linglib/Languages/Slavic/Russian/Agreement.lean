@@ -9,25 +9,22 @@ public import Linglib.Languages.Slavic.Russian.Gender
 /-!
 # Russian agreement targets
 
-This file defines the Russian agreement targets whose forms Wade's grammar tabulates, the long
-and the short adjective and the nonpast and the past finite verb, by their endings in each cell,
-and derives what each inflects for.
-
-A cell gives a person, a number, a gender with its animacy subgender and a case, Russian having
-no definiteness. The long adjective is attributive and predicative and inflects for gender,
-number and case, its subgender showing in the accusative. The short adjective is predicative and
-inflects for gender and number. The nonpast verb of either conjugation inflects for person and
-number, and the past tense for gender and number but not person, so that the two tenses of the
-verb differ in what they agree in, as Corbett observes.
+The Russian agreement targets whose forms Wade's grammar tabulates are the long and the short
+adjective and the nonpast and the past finite verb. A cell gives a person, a number, a gender with
+its animacy subgender and a case, since Russian has no definiteness. The long adjective is
+attributive and predicative and inflects for gender, number and case, its subgender showing in the
+accusative. The short adjective is predicative and inflects for gender and number. The nonpast verb
+of either conjugation inflects for person and number, and the past tense for gender and number but
+not person, so that the two tenses of the verb differ in what they agree in, as Corbett observes.
 
 ## Implementation notes
 
-Whether an inflected value is copied from a controller is a question about a position and is
-left to the studies: a predicative long form is inflected for case, but its case is fixed by
-the copula, nominative or instrumental (Wade §156), rather than shared with the subject.
+Whether an inflected value is copied from a controller is a question about a position and is left to
+the studies: a predicative long form is inflected for case, but its case is fixed by the copula,
+nominative or instrumental (Wade §156), rather than shared with the subject.
 
-The feminine instrumental singular of the long adjective has a variant *-oju*, which survives
-mainly in poetry (Wade §145) and which the table leaves out.
+The feminine instrumental singular of the long adjective has a variant *-oju*, which survives mainly
+in poetry (Wade §145) and which the table leaves out.
 
 ## References
 

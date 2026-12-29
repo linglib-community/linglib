@@ -9,38 +9,38 @@ public import Linglib.Data.Examples.Solt2012
 /-!
 # Solt (2012): Comparison to Arbitrary Standards
 
-[solt-2012] relates the distribution of the low degree modifiers *slightly*, *a little* and *a bit*
-to the standard of the positive form. *Slightly* holds of what exceeds the standard `s` by less than
-a small amount `δ`, so that its denotation is the preimage of the interval `Set.Ioo s (s + δ)`. On a
+Solt relates the distribution of the low degree modifiers *slightly*, *a little* and *a bit* to the
+standard of the positive form. *Slightly* holds of what exceeds the standard `s` by less than a
+small amount `δ`, so that its denotation is the preimage of the interval `Set.Ioo s (s + δ)`. On a
 scale with a maximum the interval has no degree of the scale when the standard is the maximum, and
 has one at every other standard. *Slightly dirty* compares with the minimum of its scale, and
 *slightly clean* would compare with the maximum.
 
-The standard of *tall* is a norm of a comparison class, whose location is arbitrary. It is taken
-here as a range of standards from `lo` to `hi`, as in Solt's earlier account of the comparison
-class, and a modified adjective holds when it holds at every standard in the range. *Slightly tall*
-then holds of the measures strictly between `hi` and `lo + δ`, and there is such a measure exactly
-when the range is narrower than `δ`. *Very tall* holds of the measures above `hi + γ`, which exist
-however wide the range is. A standard set by a purpose, the greatest degree some acceptable world
-gives the object, is a single point, and what exceeds it is excessive.
+The standard of *tall* is a norm of a comparison class, whose location is arbitrary. It can be taken
+as a range of standards from `lo` to `hi`, and a modified adjective holds when it holds at every
+standard in the range. *Slightly tall* then holds of the measures strictly between `hi` and
+`lo + δ`, and there is such a measure exactly when the range is narrower than `δ`. *Very tall* holds
+of the measures above `hi + γ`, which exist however wide the range is. A standard set by a purpose,
+the greatest degree some acceptable world gives the object, is a single point, and what exceeds it
+is excessive.
 
 Kennedy ties *slightly* to a minimum of the scale. The two conditions agree for the default standard
-of every scale except a closed one, as that of *full* and *empty*. The judgments differ there too:
+of every scale except a closed one, as that of *full* and *empty*. The judgments differ there too.
 Kennedy accepts *slightly full*, and Solt finds it marginal.
 
-The second half of the paper treats *exactly* with vague predicates, as in *not exactly healthy*.
-*Exactly* picks out the strictest extension of the predicate, one included in every other. The
-extensions of *healthy* need not have one, and those of *tall* have none when there is no tallest
-thing. An object is still outside some extension, which is what the negated form requires.
+*Exactly* occurs with vague predicates, as in *not exactly healthy*. It picks out the strictest
+extension of the predicate, one included in every other. The extensions of *healthy* need not have
+one, and those of *tall* have none when there is no tallest thing. An object is still outside some
+extension, which is what the negated form requires.
 
 ## Implementation notes
 
 The paper gives the argument from arbitrariness in prose. That a modified adjective holds when it
 holds at every standard in the range is the rule of the positive form in the earlier paper.
 
-The acceptability of a low degree modifier is predicted from the standard of the adjective's
-entry. The paper also derives readings from standards other than the default, such as *slightly
-closed* from the minimum, which the rows do not include.
+The acceptability of a low degree modifier is predicted from the standard of the adjective's entry.
+The paper also derives readings from standards other than the default, such as *slightly closed*
+from the minimum, which the rows do not include.
 
 ## References
 

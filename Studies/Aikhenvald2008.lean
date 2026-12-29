@@ -9,34 +9,31 @@ public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
 /-!
 # Aikhenvald (2008): The Manambu Language of East Sepik, Papua New Guinea
 
-This file checks the grammar's account of medial clauses against the Manambu language file.
-Same-subject medial verbs are uninflected and different-subject ones partially inflected, while a
-marker neutral to switch-reference takes an uninflected or a fully inflected verb.
+In Manambu clause chains the medial verbs mark switch-reference. Same-subject medial verbs are
+uninflected and different-subject ones partially inflected, while a marker neutral to
+switch-reference takes an uninflected or a fully inflected verb.
 
-A marker places the time of its clause relative to the next clause's, and `timing` gives each
-marker the element of the interval algebra it allows: the completives before the next clause's
-time, *-ta:y* begun before it and overlapping it, *-taka* ending as it begins, *-kǝb* begun before
-it and ending as it begins or within it, and *-n* before it or overlapping it. These elements are
-ordered as the grammar describes the markers. The element of *-n*, the most general marker, lies
-above that of every other marker that places a time, and the completives and *-ta:y*, which the
-grammar contrasts on one verb, have disjoint elements. The only complex marker, *-ta:y-kǝb*, has
-the same subject because *-ta:y* is the same-subject marker, and its element is the meet of its
-parts' and lies strictly below each: its time begins before the next clause's begins and ends
-within it.
+A marker places the time of its clause relative to the next clause's, and so allows an element of
+the interval algebra. The completives come before the next clause's time, *-ta:y* begins before it
+and overlaps it, *-taka* ends as it begins, *-kǝb* begins before it and ends as it begins or within
+it, and *-n* comes before it or overlaps it. These elements are ordered as the grammar describes the
+markers. The element of *-n*, the most general marker, lies above that of every other marker that
+places a time, and the completives and *-ta:y*, which the grammar contrasts on one verb, have
+disjoint elements. The only complex marker, *-ta:y-kǝb*, has the same subject because *-ta:y* is the
+same-subject marker, and its element is the meet of its parts' and lies strictly below each. Its
+time begins before the next clause's begins and ends within it.
 
-A chain of completive clauses presents its events one after another: each event precedes every
-later one, since precedence is transitive. The markers of the grammar's two chains of completive
-clauses are read off the rows, and both chains read 'after'.
+A chain of completive clauses presents its events one after another, and each event precedes every
+later one, since precedence is transitive.
 
 ## Implementation notes
 
-*-ta:y-kǝb* takes the meet of its parts' elements, where the grammar describes its time in the
-words it uses for *-ta:y*. The causal *-lǝk* and the conditional *-ga:y* leave the time open, and
-their element is the top one. The rows mark the predicate of each medial clause and name its
-marker, and no row has a chain that does not read 'after'. The readings 'after' and 'because' of
-the same rows, with and without the completive auxiliary *napa-*, are checked in
-`Studies/Aikhenvald2009.lean`, against the kinds of clause linking the later chapter gives the
-markers.
+*-ta:y-kǝb* takes the meet of its parts' elements, where the grammar describes its time in the words
+it uses for *-ta:y*. The causal *-lǝk* and the conditional *-ga:y* leave the time open, and their
+element is the top one. The rows mark the predicate of each medial clause and name its marker, and
+no row has a chain that does not read 'after'. The readings 'after' and 'because' of the same rows,
+with and without the completive auxiliary *napa-*, are checked in `Studies/Aikhenvald2009.lean`,
+against the kinds of clause linking the later chapter gives the markers.
 
 ## References
 

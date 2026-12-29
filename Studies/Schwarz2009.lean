@@ -6,46 +6,36 @@ public import Linglib.Semantics.Reference.Description
 /-!
 # Schwarz (2009): Two Types of Definites in Natural Language
 
-German contracts a preposition with the definite article in some uses, *im*, and not in others,
-*in dem*. Schwarz takes the two forms for two articles. The weak article denotes the only
-individual with the noun's property in a situation, the uniqueness definite of the library, and
-the strong article takes an index besides and denotes the only such individual identical to the
-value of the index, the anaphoric definite.
+German contracts a preposition with the definite article in some uses, *im*, and not in others, *in
+dem*. Schwarz takes the two forms for two articles. The weak article denotes the only individual
+with the noun's property in a situation, and the strong article takes an index besides and denotes
+the only such individual identical to the value of the index.
 
 A definite can be bridged to an antecedent in two ways, and each article has one of them. The
 crisper of a fridge mentioned before takes the weak article. Its noun is relational, and a
-type-shifter closes the relatum existentially within the situation; where being a part of a whole
-in a situation puts the part in every smaller situation that holds the whole, the shifted noun
-asks only that the whole be in the situation. The author of a novel mentioned before takes the
-strong article in a second meaning, on which the index is the relatum of the noun and not the
-referent. The first meaning is the second at the relation of identity within the noun's property,
-and the second is a possessive with the antecedent as possessor. The identity to the index makes
-uniqueness idle in the first meaning, which is a variable restricted to the noun's property, and
-not in the second, which has no value where the antecedent has two authors.
+type-shifter closes the relatum existentially within the situation. The author of a novel mentioned
+before takes the strong article in a second meaning, on which the index is the relatum of the noun
+and not the referent. The first meaning is the second at the relation of identity within the noun's
+property, and the second is a possessive with the antecedent as possessor. The identity to the index
+makes uniqueness idle in the first meaning, which is a variable restricted to the noun's property,
+and not in the second, which has no value where the antecedent has two authors.
 
-A pronoun has a value where its index is in the domain of the assignment, so the index of the
-strong article is read from a partial assignment, and the article has no value where the index
-has none: the familiarity of the definite. On a total assignment this is the anaphoric definite.
-
-The examples are checked on models built from what each row records. A noun with one satisfier or
-two gives the weak article a value exactly where the row is acceptable, and the strong article a
-value exactly where the discourse supplies an antecedent, with one satisfier or two. A relational
-noun whose referent is in the situation exactly when it is a part of the relatum gives the
-shifted weak article a value exactly where the row is acceptable, and the relational strong
-article a value exactly where the antecedent is the relatum.
+A pronoun has a value where its index is in the domain of the assignment, so the index of the strong
+article is read from a partial assignment, and the article has no value where the index has none.
+This is the familiarity of the definite.
 
 ## Implementation notes
 
-Individuals and situations are two types, and `In x s` says that the individual `x` is part of
-the situation `s`. The meaning of the relational strong article is formalized as the only
-individual standing in the noun's relation to the value of the index at the situation. The
-strong article is saturated by its index through `Part.bind`, so the library's anaphoric
-definite, stated on total assignments, is its value on an assignment defined everywhere.
+Individuals and situations are two types, and `In x s` says that the individual `x` is part of the
+situation `s`. The meaning of the relational strong article is formalized as the only individual
+standing in the noun's relation to the value of the index at the situation. The strong article is
+saturated by its index through `Part.bind`, so the library's anaphoric definite, stated on total
+assignments, is its value on an assignment defined everywhere.
 
 ## TODO
 
-* The strong article has a value in part-whole bridging on these definitions, and the example
-  marks it unacceptable there; that row is not paired with a prediction.
+* The strong article has a value in part-whole bridging on these definitions, and the example marks
+  it unacceptable there; that row is not paired with a prediction.
 * Topic situations, the covarying readings and the larger situation uses.
 
 ## References
@@ -66,9 +56,9 @@ variable {E S Ctx : Type*}
 -- (184b), (185): the Russellian article is true where the lifted Fregean one is.
 theorem the_iff_toTrivalent_eq_true (P : S → Set E) (Q : E → S → Prop) (s s' : S) :
     Det.the (P s) {x | Q x s'} ↔
-      (unique fun (_ : Unit) (_ : S) ↦ P s).toTrivalent Q () s' = .true :=
+      toTrivalent (unique (fun (_ : Unit) (_ : S) ↦ P s) ()) Q s' = .true :=
   Det.the_iff_exists_mem_iota.trans
-    (toTrivalent_eq_true_iff (nd := unique fun (_ : Unit) (_ : S) ↦ P s) (scope := Q)).symm
+    (toTrivalent_eq_true_iff (r := unique (fun (_ : Unit) (_ : S) ↦ P s) ()) (scope := Q)).symm
 
 /-! ### Part-whole bridging -/
 

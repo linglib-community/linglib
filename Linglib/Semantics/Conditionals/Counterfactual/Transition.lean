@@ -7,32 +7,37 @@ public import Linglib.Core.Data.Set.Sups
 /-!
 # Counterfactuals over a transition relation
 
-States are ordered by parthood, and a statement is exactly verified by a set of states and
-inexactly verified by the states containing an exact verifier, the upper set `upperClosure A`.
-A transition relation `outcome w` relates a state `t` to the possible outcomes `u` of imposing
-`t` on the world `w`. The counterfactual `transitionImp outcome A C` is true at `w` when every
-outcome at `w` of every exact verifier of the antecedent `A` inexactly verifies the consequent:
-the image of `A` under `outcome w` is contained in `C`.
+On Fine's truthmaker semantics a statement is *exactly verified* by a set of states, and a
+*transition relation* relates a state `t` to the possible outcomes of imposing `t` on a world. A
+counterfactual is true at a world if every outcome there of every exact verifier of the antecedent
+contains an exact verifier of the consequent.
 
-From the form of the clause, the counterfactual from a union of antecedents is the intersection
-of the counterfactuals from each (`transitionImp_union`), so a disjunctive antecedent, verified
-by the verifiers `A ∪ B ∪ A.lubs B` of either disjunct or of their conjunction, simplifies
-(`transitionImp_union_union_lubs`). Where compatible states have a fusion, the counterfactual
-to a conjunction is the intersection of the counterfactuals to the conjuncts
-(`transitionImp_upperClosure_lubs`).
+A counterfactual from a union of antecedents is then the intersection of the counterfactuals from
+each, so a disjunctive antecedent simplifies. *If Sue or Max came, we would have fun* entails that
+if Max came, we would have fun.
 
-Three conditions on the transition relation give further rules. When an outcome contains the
-state imposed, a statement is a counterfactual consequence of itself
-(`transitionImp_upperClosure_self`). When a state within a world has an outcome within it,
-modus ponens holds (`state_mem_of_mem_transitionImp`). When moreover an outcome of a state is
-an outcome of its fusion with any part of that outcome, the counterfactual is transitive
-(`transitionImp_trans`). The transition relation of a causal model satisfies all three.
+Further rules depend on conditions on the transition relation, such as that an outcome contains the
+state imposed. The transition relation of a causal model satisfies the three conditions considered
+here.
+
+## Main definitions
+
+* `Conditional.transitionImp`: the counterfactual over a transition relation.
+
+## Main results
+
+* `Conditional.transitionImp_union`, `Conditional.transitionImp_union_union_lubs`: simplification of
+  disjunctive antecedents.
+* `Conditional.transitionImp_upperClosure_lubs`: the counterfactual to a conjunction.
+* `Conditional.transitionImp_upperClosure_self`, `Conditional.state_mem_of_mem_transitionImp`,
+  `Conditional.transitionImp_trans`: identity, modus ponens and transitivity under the three
+  conditions.
 
 ## Implementation notes
 
 The consequent is an inexact content, an upper set of states, so a consequent that is itself a
-counterfactual is not expressed. Worlds are an index of the transition relation, with
-`state w` the state of the world `w`, and need not be states.
+counterfactual is not expressed. Worlds are an index of the transition relation, with `state w` the
+state of the world `w`, and need not be states.
 
 ## References
 

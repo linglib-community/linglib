@@ -7,42 +7,49 @@ public import Mathlib.Order.Cover
 /-!
 # Morzycki & Gobeski (2026): Ranges and paths
 
-Morzycki and Gobeski build the range expressions *from 5 to 10*, *between 5 and 10* and
-*5 through 10* on the semantics of locatives. A range path is a set of locations, degrees, times
-or individuals in an order, with a start and an end, and *from … to* is a property of paths. A
+Morzycki and Gobeski build the range expressions *from 5 to 10*, *between 5 and 10* and *5 through
+10* on the semantics of locatives. A *range path* is a set of locations, degrees, times or
+individuals in an order, with a start and an end, and *from … to* is a property of paths. A
 *between* phrase also has a reading as a property of points, those on some path between its
-endpoints, which are [the points from one endpoint to the
-other](##MorzyckiGobeski2026.between_eq_Icc).
+endpoints, which are the points from one endpoint to the other.
 
 In a cardinal or a measure phrase the range raises, and a type shift relates the set of degrees it
 leaves to paths that contain its greatest degree. Closed existentially, the sentence says that the
-greatest degree [lies from the start to the end](##MorzyckiGobeski2026.exists_fromTo_pathShift_iff),
-the singleton punctual reading. Under a universal quantifier the range takes scope: below the
-quantifier each individual's degree lies in the range, the set punctual reading, and above it the
-degree that all share does. Where a least degree is attained the first reading entails the second,
-and [not conversely](##MorzyckiGobeski2026.highScope_not_lowScope).
+greatest degree lies from the start to the end, the singleton punctual reading. Under a universal
+quantifier the range takes scope. Below the quantifier each individual's degree lies in the range,
+the set punctual reading, and above it the degree that all share does. Where a least degree is
+attained the first reading entails the second, and not conversely.
 
-*Through* relates a path to a contextual superpath: a *through* path [is the whole stretch of the
-superpath between its start and its end](##MorzyckiGobeski2026.carrier_eq_of_mem_through), the
-interval reading, which alone has the universal quantification an exceptive needs. Whether a path
-contains its start and its end is left open, and *exclusively* says that it contains neither, so
-an exclusive range between a number and its successor [is
-empty](##MorzyckiGobeski2026.carrier_eq_empty_of_covBy).
+*Through* relates a path to a contextual superpath. A *through* path is the whole stretch of the
+superpath between its start and its end, the interval reading, which alone has the universal
+quantification an exceptive needs. Whether a path contains its start and its end is left open, and
+*exclusively* says that it contains neither, so an exclusive range between a number and its
+successor is empty.
+
+## Main results
+
+* `MorzyckiGobeski2026.between_eq_Icc`: a *between* phrase holds of the points from one endpoint to
+  the other.
+* `MorzyckiGobeski2026.exists_fromTo_pathShift_iff`: the singleton punctual reading.
+* `MorzyckiGobeski2026.highScope_not_lowScope`: the range above the quantifier does not entail the
+  range below it.
+* `MorzyckiGobeski2026.carrier_eq_of_mem_through`: a *through* path is the whole stretch of the
+  superpath.
+* `MorzyckiGobeski2026.carrier_eq_empty_of_covBy`: an exclusive range between a number and its
+  successor is empty.
 
 ## Implementation notes
 
 * A range path is a set in an ordered domain with two bounds, its start below every member and its
   end above. The paper's paths carry an order of their own, and its truth conditions for a range
-  take that order to agree with the order of the scale. A path run against the scale, as in *from
-  30 to 10 Main Street*, is a path in the dual order.
+  take that order to agree with the order of the scale. A path run against the scale, as in *from 30
+  to 10 Main Street*, is a path in the dual order.
 * The paths of the locative literature are maps from an ordered set of positions. A monotone one
   gives a range path, its range with its two ends.
-* The stretch a *through* path must include is formalized as the members of the superpath from
-  the start of the path to its end, with the superpath and the path in the one order of the
-  domain.
+* The stretch a *through* path must include is formalized as the members of the superpath from the
+  start of the path to its end, with the superpath and the path in the one order of the domain.
 * The exceptive removes its complement from the domain restriction of *through*. The paper notes
-  that this does not make the path omit the complement; von Fintel's restrictive exceptive
-  does.
+  that this does not make the path omit the complement; von Fintel's restrictive exceptive does.
 
 ## TODO
 
@@ -69,7 +76,7 @@ open Set Quantifier Quantifier.Det Quantifier.Exceptive
 
 /-! ### Range paths (§4.1) -/
 
-/-- A range path: a set of members of an ordered domain, with a start below them and an end above
+/-- A range path is a set of members of an ordered domain, with a start below them and an end above
 them, (47). Neither need be a member. -/
 structure RangePath (α : Type*) [Preorder α] where
   /-- The members of the path. -/
@@ -90,8 +97,8 @@ instance : Membership α (RangePath α) := ⟨fun p x ↦ x ∈ p.carrier⟩
 /-- The path of everything from `a` to `b`. -/
 protected def Icc (a b : α) : RangePath α := ⟨Set.Icc a b, a, b, fun _ h ↦ h.1, fun _ h ↦ h.2⟩
 
-/-- The range path of a monotone map from an ordered set of positions: the locations it visits,
-from the first to the last. -/
+/-- The range path of a monotone map from an ordered set of positions consists of the locations it
+visits, from the first to the last. -/
 def ofMonotone {ι : Type*} [Preorder ι] [BoundedOrder ι] (γ : ι → α) (hγ : Monotone γ) :
     RangePath α where
   carrier := range γ

@@ -9,19 +9,14 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 /-!
 # The Information Bottleneck for a lexicon
 
-A speaker has a meaning in mind, a distribution over the states of the environment `U`, and names
-it with a word; a listener hears the word and forms a meaning of their own. The meanings are a
-Markov kernel from `M` to `U`, the source a probability measure on `M` saying how often each meaning
-is to be communicated, and the lexicon an encoder, a Markov kernel from `M` to the words `W`. The
-listener is the Bayesian decoder, who interprets a word as the posterior mixture of the meanings it
-names. This is the communication model of [zaslavsky-kemp-regier-tishby-2018], an instance of the
-Information Bottleneck method of [tishby-pereira-bialek-1999].
+A speaker has a meaning in mind, a distribution over the states of the environment, and names it
+with a word. The listener hears the word and forms a meaning by Bayes' rule. A *lexicon* is an
+*encoder*, a Markov kernel from meanings to words.
 
-The complexity of a lexicon is the information its words carry about the meanings, and its accuracy
-the information they carry about the environment. The expected divergence of the listener's
-interpretation from the speaker's meaning is the information about the environment that the lexicon
-loses, so lowering distortion is raising accuracy. The Information Bottleneck objective is
-complexity minus `β` times accuracy, and its minimizers are the lexicons that trade the two off
+The *complexity* of a lexicon is the information its words carry about the meanings, and its
+*accuracy* the information they carry about the environment. A colour lexicon with two words is
+simple and inaccurate, and one with a word for each shade is accurate and complex. The *Information
+Bottleneck* objective is complexity minus `β` times accuracy, and its minimizers trade the two off
 optimally at the rate `β`.
 
 ## Main definitions
@@ -30,23 +25,23 @@ optimally at the rate `β`.
 * `InformationBottleneck.complexity`, `InformationBottleneck.accuracy`,
   `InformationBottleneck.distortion`: the three quantities of a lexicon.
 * `InformationBottleneck.objective`: complexity minus `β` times accuracy.
-* `InformationBottleneck.ibUpdate`, `InformationBottleneck.IsIBOptimum`: the Boltzmann encoder
-  built from a lexicon, and the lexicons that are their own Boltzmann encoder.
+* `InformationBottleneck.ibUpdate`, `InformationBottleneck.IsIBOptimum`: the Boltzmann encoder built
+  from a lexicon, and the lexicons that are their own Boltzmann encoder.
 
 ## Main results
 
 * `InformationBottleneck.distortion_eq`: distortion is the information of the meanings about the
   environment less the accuracy.
-* `InformationBottleneck.distortion_le`: no decoder has lower expected distortion than the
-  Bayesian one.
+* `InformationBottleneck.distortion_le`: no decoder has lower expected distortion than the Bayesian
+  one.
 * `InformationBottleneck.accuracy_le_complexity`, `InformationBottleneck.accuracy_le_sourceInfo`:
   accuracy is bounded by complexity and by the information of the meanings.
 * `InformationBottleneck.not_costPair_lt`: a minimizer of the objective at positive `β` is not
   beaten in both complexity and distortion.
 * `InformationBottleneck.objective_const_le`: for `β ≤ 1` a lexicon that ignores the meaning
   minimizes the objective.
-* `InformationBottleneck.objective_ibUpdate_le`: for a source of full support, the Boltzmann
-  encoder built from a lexicon has at most its objective.
+* `InformationBottleneck.objective_ibUpdate_le`: for a source of full support, the Boltzmann encoder
+  built from a lexicon has at most its objective.
 * `InformationBottleneck.isIBOptimum_of_forall_objective_le`: for a source of full support, every
   minimizer of the objective is its own Boltzmann encoder.
 * `InformationBottleneck.isIBOptimum_id`: for point-mass meanings, naming each meaning by a word of
@@ -54,22 +49,22 @@ optimally at the rate `β`.
 
 ## Implementation notes
 
-* The information quantities are the mutual informations `Im[·]` of `InformationTheory`, and
-  the distortion the divergences `klDiv` of mathlib. On finite alphabets no positivity assumption
-  is needed: a meaning and a word that co-occur make the meaning absolutely continuous with
-  respect to the word's interpretation.
-* The Boltzmann encoder weighs each word by its marginal probability times
-  `exp (−β D[m ‖ m̂_w])` in `ℝ≥0∞`, through `EReal.exp`, so that an infinite divergence gives
-  weight zero. For meanings of full support every divergence is finite and each row is the word
-  marginal tilted by `−β D[m ‖ m̂_w]`. With the decoder held fixed, the objective plus `β` times
-  the information of the meanings is the rate–distortion tradeoff for the score `−β D[m ‖ m̂_w]`,
-  and the Boltzmann encoder is its Gibbs kernel over the word marginal.
+* The information quantities are the mutual informations `Im[·]` of `InformationTheory`, and the
+  distortion the divergences `klDiv` of mathlib. On finite alphabets no positivity assumption is
+  needed: a meaning and a word that co-occur make the meaning absolutely continuous with respect to
+  the word's interpretation.
+* The Boltzmann encoder weighs each word by its marginal probability times `exp (−β D[m ‖ m̂_w])` in
+  `ℝ≥0∞`, through `EReal.exp`, so that an infinite divergence gives weight zero. For meanings of
+  full support every divergence is finite and each row is the word marginal tilted by
+  `−β D[m ‖ m̂_w]`. With the decoder held fixed, the objective plus `β` times the information of the
+  meanings is the rate–distortion tradeoff for the score `−β D[m ‖ m̂_w]`, and the Boltzmann encoder
+  is its Gibbs kernel over the word marginal.
 * Equation numbers in the docstrings are those of [zaslavsky-kemp-regier-tishby-2018].
 
 ## References
 
-* [N. Zaslavsky, C. Kemp, T. Regier and N. Tishby, *Efficient compression in color naming and
-  its evolution* (2018)][zaslavsky-kemp-regier-tishby-2018]
+* [N. Zaslavsky, C. Kemp, T. Regier and N. Tishby, *Efficient compression in color naming and its
+  evolution* (2018)][zaslavsky-kemp-regier-tishby-2018]
 * [N. Tishby, F. C. Pereira and W. Bialek, *The information bottleneck method*
   (1999)][tishby-pereira-bialek-1999]
 -/
@@ -120,7 +115,7 @@ noncomputable def distortion : ℝ :=
   ∫ p, (klDiv (meanings p.1) (decoder meanings source encoder p.2)).toReal ∂(source ⊗ₘ encoder)
 
 omit [Nonempty M] in
-/-- Complexity in the paper's form (eq. 2): the source average of the divergence of each
+/-- Complexity as a relative entropy (eq. 2): the source average of the divergence of each
 meaning's naming distribution from the word marginal. -/
 theorem complexity_eq :
     complexity source encoder

@@ -9,17 +9,16 @@ The Cross-linguistic Dataset of Force-Flavor Combinations in Modal Elements reco
 expressions of 24 languages, which combinations of a modal force and a modal flavor each can
 express. Its judgments come from translation in context: a speaker translated an English modal
 sentence so as to suit a context that fixes a force and a flavor, and was sometimes asked whether
-another expression would do. An [expression](##Data.ForceFlavor.Expression) carries its
-[judgments](##Data.ForceFlavor.Judgments) in positive and in negative contexts. The generated
-modules beside this one hold the expressions of one language each.
+another expression would do. An *expression* carries its *judgments* in positive and in negative
+contexts.
 
 ## Implementation notes
 
-* Most combinations of the dataset are undetermined, marked `?`: no speaker produced the
-  expression for them and none was asked. They are left out of both lists of a `Judgments`, so
-  that a combination in neither list is one without evidence, not one the expression lacks.
-* The dataset has a row for each inflected form of some expressions. A combination is accepted
-  when it is accepted of some form, and rejected when it is rejected of some form, so that a few
+* Most combinations of the dataset are undetermined, marked `?`: no speaker produced the expression
+  for them and none was asked. They are left out of both lists of a `Judgments`, so that a
+  combination in neither list is one without evidence, not one the expression lacks.
+* The dataset has a row for each inflected form of some expressions. A combination is accepted when
+  it is accepted of some form, and rejected when it is rejected of some form, so that a few
   combinations are both.
 * Each language was elicited from one speaker.
 

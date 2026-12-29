@@ -8,32 +8,31 @@ public import Linglib.Morphology.Realization.Basic
 /-!
 # Czech nouns
 
-This file defines the Czech noun as a lexical entry with its declension class, whose table fixes
-its controller gender, and the nominative plural it takes lexically, and gives the model nouns of
-Short's declension tables and *kluk* 'boy', the nouns the grammars name as changing class with
-number, and the nouns of Stump's tables of Czech heteroclisis, whose classes follow from Short's
-grammar and the Academy grammar *Mluvnice češtiny*.
+A Czech noun has a declension class, whose table fixes its controller gender, and a nominative
+plural that it takes lexically. The nouns here are the model nouns of Short's declension tables and
+*kluk* 'boy', the nouns the grammars name as changing class with number, and the nouns of Stump's
+tables of Czech heteroclisis, whose classes follow from Short's grammar and the Academy grammar
+*Mluvnice češtiny*.
 
 A noun's class is that of its singular, and its plural follows the same class unless the noun
-changes class with number: "Modern masculines like *den* 'day' and *kořen* 'root' generally
-follow *stroj* in the singular and *hrady* in the plural" (Short, p. 469), and *Mluvnice
-češtiny* gives the masculines with a stem in *-en-*, *kořen* and *pramen* among them, the soft
-declension in the singular and the hard one in the plural (p. 310). The stem is the citation
-form less the nominative singular ending of its class.
+changes class with number: "Modern masculines like *den* 'day' and *kořen* 'root' generally follow
+*stroj* in the singular and *hrady* in the plural" (Short, p. 469), and *Mluvnice češtiny* gives the
+masculines with a stem in *-en-*, *kořen* and *pramen* among them, the soft declension in the
+singular and the hard one in the plural (p. 310). The stem is the citation form less the nominative
+singular ending of its class.
 
 Where a class leaves the nominative plural of the masculine animates open, *Mluvnice češtiny*
-assigns it noun by noun: its three endings *-i*, *-ové* and *-é* are taken "buď jen jednu, nebo
-dvě" 'either only one or two' by a noun (pp. 292–293). An entry records the endings the grammar
-assigns it, and its forms are those of its class with these endings in the nominative and
-vocative plural.
+assigns it noun by noun: its three endings *-i*, *-ové* and *-é* are taken "buď jen jednu, nebo dvě"
+'either only one or two' by a noun (pp. 292–293). An entry records the endings the grammar assigns
+it, and its forms are those of its class with these endings in the nominative and vocative plural.
 
 ## Main definitions
 
 * `Czech.Noun`: a noun with its class in each number, which fixes its controller gender, and its
   lexical nominative plural
 * `Czech.Noun.clsAt`, `Czech.Noun.stem`: the class of a number, and the stem
-* `Czech.Noun.endingsIn`, `Czech.Noun.endings`, `Czech.Noun.forms`: a noun's endings in a class,
-  its endings and its forms
+* `Czech.Noun.endingsIn`, `Czech.Noun.endings`, `Czech.Noun.forms`: a noun's endings in a class, its
+  endings and its forms
 * `Czech.declension`: the realization of the nouns by their forms in each cell
 * `Czech.nouns`: the entries
 
@@ -43,16 +42,16 @@ vocative plural.
   singular ending of its class
 * `Czech.isVelar_stem_iff`, `Czech.isSome_ofChars_forms`: the velar stems are those of *kluk*,
   *sluha* and *filolog*, and every form is written in Czech letters
-* `Czech.forms_examples`: the forms the grammars give Stump's nouns in the cells where they
-  depart from the model nouns' tables
+* `Czech.forms_examples`: the forms the grammars give Stump's nouns in the cells where they depart
+  from the model nouns' tables
 
 ## Implementation notes
 
 The stem is that of the nominative singular. Short's e ~ ∅ alternation between the nominative
 singular and the oblique cases, as *den/dne* (p. 463), gives *den* an oblique stem *dn-* that
 `Noun.stem` does not record, and the stem of *jehně* is written *jehň-* before the plural endings
-(p. 459). The hard forms that *Mluvnice češtiny* says enter the singular of the *-en-* stems
-(p. 310) are not recorded, the grammar naming no cell they occupy. A lexical nominative plural is
+(p. 459). The hard forms that *Mluvnice češtiny* says enter the singular of the *-en-* stems (p.
+310) are not recorded, the grammar naming no cell they occupy. A lexical nominative plural is
 recorded only where *Mluvnice češtiny* names the noun or its ending, Short placing none of the
 entries among the subclasses with a nominative plural in *-é* or *-ové* (p. 466).
 

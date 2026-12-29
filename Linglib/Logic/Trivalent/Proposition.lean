@@ -17,15 +17,13 @@ set of worlds where it is true, its *negative extension* the set where it is fal
 the set where it is undefined. On Strawson's view the gap of *The King of France is bald* contains
 the worlds with no king of France. The two extensions are disjoint and determine the proposition.
 
-A proposition *presupposes* a condition if it is undefined wherever the condition fails. The
-*restriction* of a proposition to a condition keeps its value where the condition holds and is
-undefined elsewhere. The restriction of a two-valued proposition is a *conditional event* in de
-Finetti's sense.
+The *restriction* of a proposition to a condition keeps its value where the condition holds and is
+undefined elsewhere, so that the proposition presupposes the condition. The restriction of a
+two-valued proposition is a *conditional event* in de Finetti's sense.
 
 ## Main definitions
 
 * `Trivalent.posExt`, `Trivalent.negExt`, `Trivalent.gapExt`: the extensions and the gap.
-* `Trivalent.Presupposes`: a proposition is undefined outside a set of worlds.
 * `Trivalent.restrict`: the restriction of a proposition to a condition.
 * `Trivalent.condEvent`: the conditional event of one condition on another.
 
@@ -161,12 +159,12 @@ gap joins its negative extension. Conjoining a proposition with a two-valued con
 only where the condition holds.
 -/
 
-@[simp] theorem posExt_ofProp_eq_true (p : W → Trivalent) :
-    posExt (fun w ↦ ofProp (p w = .true)) = posExt p := by
+@[simp] theorem posExt_assert (p : W → Trivalent) :
+    posExt (fun w ↦ (p w).assert) = posExt p := by
   ext w; simp
 
-@[simp] theorem negExt_ofProp_eq_true (p : W → Trivalent) :
-    negExt (fun w ↦ ofProp (p w = .true)) = negExt p ∪ gapExt p := by
+@[simp] theorem negExt_assert (p : W → Trivalent) :
+    negExt (fun w ↦ (p w).assert) = negExt p ∪ gapExt p := by
   ext w; cases h : p w <;> simp [h]
 
 @[simp] theorem posExt_ofProp_inf (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
@@ -195,8 +193,8 @@ theorem isBivalent_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a ≠ .unde
     IsBivalent (f ∘ p) :=
   (isBivalent_iff_forall_ne_undefined _).2 fun _ ↦ hf _
 
-theorem isBivalent_ofProp_eq_true (p : W → Trivalent) : IsBivalent fun w ↦ ofProp (p w = .true) :=
-  fun w ↦ by by_cases h : p w = .true <;> simp [h]
+theorem isBivalent_assert (p : W → Trivalent) : IsBivalent fun w ↦ (p w).assert :=
+  isBivalent_comp (f := assert) (fun _ ↦ assert_ne_undefined) p
 
 /-- An operation on truth values that keeps defined values defined, applied at each world, leaves
 the gap unchanged or empties it. -/
@@ -234,21 +232,6 @@ theorem kLE_ofProp_inf_iff (R : W → Prop) [DecidablePred R] (p : W → Trivale
     · by_cases hR : R w
       · rw [show ofProp (R w) ⊓ p w = p w by simp [hR]]
       · cases hp : p w <;> simp_all [kLE_iff]
-
-/-!
-### Presupposing
--/
-
-/-- A proposition **presupposes** a set of worlds if it is undefined outside it. -/
-def Presupposes (p : W → Trivalent) (A : Set W) : Prop := Aᶜ ⊆ gapExt p
-
-theorem presupposes_iff {p : W → Trivalent} {A : Set W} :
-    Presupposes p A ↔ ∀ w, p w ≠ .undefined → w ∈ A :=
-  ⟨fun h _ hw ↦ by_contra fun hA ↦ hw (h hA), fun h w hA ↦ by_contra fun hw ↦ hA (h w hw)⟩
-
-theorem Presupposes.mono {p : W → Trivalent} {A B : Set W} (h : Presupposes p A) (hAB : A ⊆ B) :
-    Presupposes p B :=
-  (Set.compl_subset_compl.2 hAB).trans h
 
 /-!
 ### Restriction
@@ -291,11 +274,6 @@ theorem restrict_apply : Trivalent.restrict A p w = transplication (ofProp (A w)
 
 @[simp] theorem dom_restrict : dom (Trivalent.restrict A p) = {w | A w} ∩ dom p := by
   ext w; simp
-
-/-- A restriction presupposes its condition. -/
-theorem presupposes_restrict (A : W → Prop) [DecidablePred A] (p : W → Trivalent) :
-    Presupposes (Trivalent.restrict A p) {w | A w} := by
-  rw [Presupposes, gapExt_restrict]; exact Set.subset_union_left
 
 /-- The gap of a restriction to several conditions at once has the worlds where one of them
 fails. -/

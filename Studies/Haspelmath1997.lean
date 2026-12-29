@@ -35,34 +35,30 @@ public import Linglib.Data.Languages
 /-!
 # Haspelmath (1997): Indefinite Pronouns
 
-This file formalizes Haspelmath's implicational map of indefinite functions and the claims
-made over it: the adjacency requirement that every indefinite series cover a connected region of
-the nine-function map, the two further principles of §4.5 restricting which connected regions
-occur, and the series of nineteen languages of the 40-language sample as Appendix A draws them.
+Haspelmath's *implicational map* arranges nine functions of indefinite pronouns in a graph. The
+*adjacency requirement* says that every indefinite series covers a connected region of the map, and
+two further principles (§4.5) restrict which connected regions occur. The evidence is the series of
+nineteen languages of the 40-language sample, as Appendix A draws them, and the combinations of
+functions attested in the sample (Table 4.1).
 
-`attestedCombinations` is Table 4.1, the combinations of functions attested in the sample, whose
-regions are all connected on the map;
-`Principle1` and `Principle2` are the restrictions of §4.5, which `excluded_connected` shows to be
-independent of adjacency. A connected region with a second function contains a neighbour of each of
-its functions, so a series covering a leaf of the map (specific known, direct negation, free choice)
-covers the leaf's only neighbour; the specific-known case
-is the ban on the ABA syncretism, so a connected region covers an interval of the three
-specificity functions (`ordConnected_specificityFunctions`).
+In a connected region with a second function each function has a neighbour in the region. A series
+covering a leaf of the map, such as specific known, direct negation or free choice, therefore covers
+the leaf's only neighbour. The specific-known case is a ban on ABA syncretism, so a connected region
+covers an interval of the three specificity functions.
 
-The map itself is explained by the features of §5.6, binary properties of the functions such as
-specificity and the scope of negation: the functions sharing a value of a feature form a contiguous
-area (`contiguous`), the features tell every function apart but question, conditional and
-comparative (`features_eq_iff`), and an original free-choice indefinite extended toward the specific
-end loses one feature at each step (`substance_chain`), the steps that order the specificity
-functions (`strictMono_features_toFunction`).
+The map itself is explained by features (§5.6), binary properties of the functions such as
+specificity and the scope of negation. The functions sharing a value of a feature form a contiguous
+area, and the features tell every function apart but question, conditional and comparative. An
+original free-choice indefinite extended toward the specific end loses one feature at each step.
 
-The paradigms verify the adjacency requirement (`sample_connected`), the overlap of series that the
-book holds against contrast-based accounts of grammatical meaning (`sample_overlap`), and the
-human/non-human distinction the book finds practically everywhere, which only the Latvian
-*kaut*-series lacks (`disjoint_forms_person_thing`). The book's examples for sixteen of the
-languages are the rows of `Data/Examples/Haspelmath1997.json`, one row for each variant the book
-prints in a line; the figures cover the acceptable rows and exclude the starred ones
-(`acceptable_covers`, `ungrammatical_excludes`).
+## Main results
+
+* `Haspelmath1997.excluded_connected`: the two principles are independent of adjacency.
+* `Haspelmath1997.contiguous`: the functions sharing a value of a feature form a contiguous area.
+* `Haspelmath1997.features_eq_iff`: which functions the features tell apart.
+* `Haspelmath1997.sample_connected`: the paradigms verify the adjacency requirement.
+* `Haspelmath1997.acceptable_covers`, `Haspelmath1997.ungrammatical_excludes`: the figures cover the
+  acceptable examples and exclude the starred ones.
 
 ## Implementation notes
 
@@ -81,8 +77,8 @@ functions, as is French *-conque*, which Fig. A.9 does not draw, with its exampl
 The features of §5.6 do not make the map a subgraph of a hypercube on their values: irrealis and
 question are adjacent and differ in scalarity and in the reversal of the scale, which classifies
 only question, and question and conditional are adjacent and differ in nothing. What holds is that
-adjacent functions differ in at most one feature classifying both (`card_distinguishes_le_one`);
-the converse fails, question and comparative differing in nothing without being adjacent.
+adjacent functions differ in at most one feature classifying both (`card_distinguishes_le_one`); the
+converse fails, question and comparative differing in nothing without being adjacent.
 
 A `Series` is an indefinite series with the region its Appendix A figure encloses, named as the book
 names it. The region is the book's analysis of the series and not a lexical property of its members:
@@ -95,9 +91,9 @@ adjacency requirement on the others. Every language's series are those of its Fr
 ## TODO
 
 * §5.6 subdivides the negation feature by two properties of the negating context: both negation
-  functions are anti-additive, after van der Wouden, and only direct negation is antimorphic.
-  That is not stated here. It needs the functions of the constructions that realize the two
-  negation functions.
+  functions are anti-additive, after van der Wouden, and only direct negation is antimorphic. That
+  is not stated here. It needs the functions of the constructions that realize the two negation
+  functions.
 * The region of a series is not compared with the distribution of the polarity items among its
   members.
 
@@ -172,8 +168,8 @@ comparative, whose relative position he explains otherwise (`features_eq_iff`), 
 differ in at most one feature (`card_distinguishes_le_one`), and an original free-choice
 indefinite extended toward the specific end loses one feature at each step (`substance_chain`). -/
 
-/-- The features by which Haspelmath explains the map, each named by its marked value, the one he
-counts as semantic substance lost when an indefinite is extended to a weaker function. -/
+/-- The features by which Haspelmath explains the map, each named by its marked value, the one
+counted as semantic substance lost when an indefinite is extended to a weaker function. -/
 inductive Feature where
   /-- The referent is unknown to the speaker. -/
   | unknown

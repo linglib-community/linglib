@@ -8,19 +8,19 @@ public import Mathlib.Order.Bounds.Basic
 /-!
 # Solt (2011): Notes on the Comparison Class
 
-[solt-2011a] makes the comparison class an argument of the positive morpheme. The class fixes a
-range of standard degrees around the median of its members' measures, and the positive form of a
-gradable predicate holds of a member of the class when the predicate holds of it at every degree
-in the range; of anything outside the class it is undefined. With *tall* true of `x` at `d` when
-the height of `x` is at least `d`, and the range the degrees from `lo` to `hi`, *tall for a C*
-holds of the members at least as tall as `hi`, and its antonym of those at most as tall as `lo`.
-The members strictly between fall under neither. The positive form over the members of the class
-is a threshold standard in the sense of [kennedy-2007], at the top of the range.
+Solt makes the comparison class an argument of the positive morpheme. The class fixes a range of
+standard degrees around the median of its members' measures, and the positive form of a gradable
+predicate holds of a member of the class when the predicate holds of it at every degree in the
+range. Of anything outside the class it is undefined. With *tall* true of `x` at `d` when the height
+of `x` is at least `d`, and the range the degrees from `lo` to `hi`, *tall for a C* holds of the
+members at least as tall as `hi`, and its antonym of those at most as tall as `lo`. The members
+strictly between fall under neither. The positive form over the members of the class is a threshold
+standard in the sense of Kennedy, at the top of the range.
 
 ## Implementation notes
 
-The range is given by its two ends. In the paper they are the median of the class less and plus
-a multiple of its median absolute deviation, which are not computed here.
+The range is given by its two ends. In the paper they are the median of the class less and plus a
+multiple of its median absolute deviation, which are not computed here.
 
 ## References
 

@@ -8,33 +8,26 @@ public import Studies.Spector2007
 /-!
 # Fagen (2026): Order selection: the logical foundations of exhaustivity
 
-Fagen derives the exhaustive interpretation of an answer from its meaning and the question, with
-no alternative sentences. An answer is a quantifier `T` over individuals and a question a property
-`P` of individuals that varies with the world. The answer is interpreted as holding in the worlds
-where `T (P w)` is true and no world where it is true is better; what varies is the order that
-ranks the worlds.
+Fagen derives the exhaustive interpretation of an answer from its meaning and the question, with no
+alternative sentences. An answer is a quantifier over individuals and a question a property of
+individuals that varies with the world. The answer is interpreted as holding in the best of the
+worlds where it is true, and what varies is the order that ranks the worlds.
 
-The default order prefers a smaller extension of the question-property. Under it, exhaustive
-interpretation is the minimal-worlds exhaustifier over the propositions that each individual has
-the property. The hybrid order prefers a smaller extension within the answer's positive
-restriction and a larger one within its negative restriction, and it treats alike two worlds that
-agree within the answer's restriction. So *some of the linguists but not all of the computer
-scientists* says that exactly one linguist and all but one computer scientist have the property.
-The dual order prefers a larger extension; interpreting an answer under it is interpreting the
-inner negation of the answer under the default order for the complement of the question-property.
-The hybrid order contains the strict part of the ordering whose premises are that the individuals
-of the positive restriction lack the property and those of the negative restriction have it, so
-it excludes at least the worlds that ordering excludes, and for some answers it excludes more.
-The premises of that ordering are unchanged when the answer and the question-property are flipped
-together within a set of individuals, exchanging having the property and lacking it there, so
-its minimal worlds are unchanged as well. Exhaustive interpretation under the hybrid order is not
-unchanged by such a flip.
+The *default order* prefers a smaller extension of the question-property. Under it, exhaustive
+interpretation is the minimal-worlds exhaustifier over the propositions that each individual has the
+property. The *hybrid order* prefers a smaller extension within the answer's positive restriction
+and a larger one within its negative restriction. So *some of the linguists but not all of the
+computer scientists* says that exactly one linguist and all but one computer scientist have the
+property. The *dual order* prefers a larger extension.
 
-An answer takes the default order when it is positively skewed, its restriction being its positive
-restriction, which is Spector's quasi-positivity, and the hybrid order otherwise. The two
-negations of a quantifier exchange positive and negative skew. When something lies outside an
-answer's restriction, the default order preserves the restriction if and only if the answer's
-minimal sets cover it.
+The hybrid order excludes at least the worlds that are excluded by an ordering source on which the
+individuals of the positive restriction lack the property and those of the negative restriction have
+it. For some answers it excludes more.
+
+An answer takes the default order if it is *positively skewed*, its restriction being its positive
+restriction, which is Spector's quasi-positivity, and the hybrid order otherwise. If something lies
+outside an answer's restriction, the default order preserves the restriction if and only if the
+answer's minimal sets cover it.
 
 ## Implementation notes
 
@@ -44,22 +37,22 @@ minimal sets cover it.
   applies to an exhaustified answer (25) are those of `exh id T r` as a quantifier.
 * A proposition of Spector's question-relative language, a set of valuations of the atoms, is a
   quantifier over the atoms, `quantifierOf`.
-* The hybrid relation (31d) is asymmetric. It is not transitive, as `not_transitive_ltHybrid`
-  shows with three linguists and three computer scientists.
+* The hybrid relation (31d) is asymmetric. It is not transitive, as `not_transitive_ltHybrid` shows
+  with three linguists and three computer scientists.
 
 ## TODO
 
 * Reduce Markedness, and the choice of an order that preserves the restriction in any domain the
-  participants might assume (§3.2.1), are not formalized; nor are answers to second-order
-  questions (§2.4) or the conditions under which the dual order is chosen (§3.3).
+  participants might assume (§3.2.1), are not formalized; nor are answers to second-order questions
+  (§2.4) or the conditions under which the dual order is chosen (§3.3).
 * The answers of Table 3.1 are not recorded as data.
 * Whether the hybrid order can leave an answer that holds somewhere with no exhaustive world. The
   relation (31d), with arbitrary sets of five individuals in place of the two restrictions, can have
-  cycles, so the finiteness argument that gives minimal worlds for a premise ordering does not
-  apply to it.
+  cycles, so the finiteness argument that gives minimal worlds for a premise ordering does not apply
+  to it.
 * That the minimal worlds of the ordering by the two restrictions depend on exactly the individuals
-  the answer depends on. This holds by enumeration for every answer on up to four individuals and
-  is not proved.
+  the answer depends on. This holds by enumeration for every answer on up to four individuals and is
+  not proved.
 
 ## References
 

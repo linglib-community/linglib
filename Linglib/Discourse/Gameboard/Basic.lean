@@ -5,10 +5,11 @@ public import Linglib.Discourse.Gameboard.Defs
 /-!
 # Dialogue gameboard updates
 
-This file defines the updates of the dialogue gameboard of Ginzburg's theory of dialogue, KoS:
-pushing a question onto QUD, adding a fact, and recording a move or a pending utterance.
-QUD-downdate removes from QUD every question that some fact resolves, and a gameboard
-satisfies `non-resolve-cond` when no fact resolves a question under discussion.
+In KoS, Ginzburg's theory of dialogue, each participant keeps a *dialogue gameboard*, with the facts
+taken for granted, the questions under discussion (QUD), the moves made and the utterances pending.
+Its updates push a question onto QUD, add a fact, or record a move or a pending utterance.
+*QUD-downdate* removes from QUD every question that some fact resolves, and a gameboard satisfies
+`non-resolve-cond` if no fact resolves a question under discussion.
 
 ## Main definitions
 
@@ -20,23 +21,21 @@ satisfies `non-resolve-cond` when no fact resolves a question under discussion.
 
 * `Gameboard.downdateQud_eq_self_iff`: downdate is idle exactly on the gameboards that satisfy
   `non-resolve-cond`.
-* `Gameboard.sublist_qud_downdateQud_iff`: the downdated QUD is the largest sublist of QUD free
-  of resolved questions.
-* `Gameboard.nonResolveCond_pushQud_iff`: pushing a question keeps `non-resolve-cond` exactly
-  when no fact resolves that question.
+* `Gameboard.sublist_qud_downdateQud_iff`: the downdated QUD is the largest sublist of QUD free of
+  resolved questions.
+* `Gameboard.nonResolveCond_pushQud_iff`: pushing a question keeps `non-resolve-cond` exactly when
+  no fact resolves that question.
 
 ## Implementation notes
 
-* The updates of FACTS, MOVES, PENDING and QUD hold of every gameboard. The
-  operations that read a question are stated for gameboards whose QUD holds information
-  structures, and those that read a content for gameboards whose utterances are locutionary
-  propositions.
+* The updates of FACTS, MOVES, PENDING and QUD hold of every gameboard. The operations that read a
+  question are stated for gameboards whose QUD holds information structures, and those that read a
+  content for gameboards whose utterances are locutionary propositions.
 * Resolution is an explicit relation between facts and questions, not an instance on their types:
   resolvedness is "not purely semantic" but agent-relative, so the types do not determine it.
 * MOVES, PENDING and QUD are lists with their maximal element first, as Ginzburg writes them.
-* Ginzburg states `non-resolve-cond` as resolution by FACTS as a whole, where the rules that use
-  it quantify over its members; `NonResolveCond` follows the members, so that downdate
-  establishes it.
+* Ginzburg states `non-resolve-cond` as resolution by FACTS as a whole, where the rules that use it
+  quantify over its members; `NonResolveCond` follows the members, so that downdate establishes it.
 
 ## References
 

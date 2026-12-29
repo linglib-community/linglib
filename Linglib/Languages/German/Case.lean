@@ -5,13 +5,11 @@ public import Linglib.Syntax.Case.Function
 /-!
 # German case
 
-This file defines the German cases and the forms of a German case paradigm. German has four
-cases, the nominative, the accusative, the genitive and the dative. The noun itself shows
-little of them: a regular noun adds *-(e)s* in the genitive singular of the masculine and the
+German has four cases, the nominative, the accusative, the genitive and the dative. The noun itself
+shows little of them: a regular noun adds *-(e)s* in the genitive singular of the masculine and the
 neuter and *-n* in the dative plural, and nothing else. Case is marked chiefly on the determiners
-and the adjectives of the noun phrase, together with its gender and number, as Durrell describes
-(`German.Determiners`, `German.Adjectives`). Blake gives the system as the four-case stage of his
-hierarchy.
+and the adjectives of the noun phrase, together with its gender and number, as Durrell describes.
+Blake gives the system as the four-case stage of his hierarchy.
 
 ## Main definitions
 
@@ -21,15 +19,14 @@ hierarchy.
 
 ## Main results
 
-* `German.isMarker_label_marking`: the cases of the marking are markers of the values they are
-  named for.
+* `German.isMarker_label_marking`: the cases of the marking are markers of the values they are named
+  for.
 
 ## Implementation notes
 
-Durrell's order has the accusative beside the nominative. German schools number the genitive
-second and the accusative fourth. In Durrell's order the cases that share a form in a declension
-are next to each other, and of the other orders this is true only of the reverse
-(`Studies/Caha2009.lean`).
+Durrell's order has the accusative beside the nominative. German schools number the genitive second
+and the accusative fourth. In Durrell's order the cases that share a form in a declension are next
+to each other, and of the other orders this is true only of the reverse (`Studies/Caha2009.lean`).
 
 ## References
 

@@ -12,70 +12,64 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Martínez-Paricio and Kager (2015): The Binary-to-Ternary Rhythmic Continuum
 
-[martinez-paricio-kager-2015] derive ternary rhythm from a foot with one layer of recursion: a
-weak syllable adjoined to a binary foot. A candidate is a metrical tree whose word node dominates
-maximal feet and unfooted syllables, and every constraint on the distribution of feet is a
-categorical alignment in the non-intervention format of [mccarthy-2003]: one violation for each
-daughter of the word of some kind, the locus, that a foot lies between it and an edge of the
-word.
+Martínez-Paricio and Kager derive ternary rhythm from a foot with one layer of recursion, a weak
+syllable adjoined to a binary foot. A candidate is a metrical tree whose word node dominates maximal
+feet and unfooted syllables, and every constraint on the distribution of feet is a categorical
+alignment in the non-intervention format of McCarthy. It has one violation for each daughter of the
+word of some kind, the locus, that a foot lies between it and an edge of the word.
 
 Two relations among the constraints follow from the format. Where the locus is any maximal foot,
-every foot but the one nearest the edge is violated, so the left and the right constraint are
-both the number of feet less one. And at either edge the violations of the minimal and of the
-non-minimal feet sum to those of the maximal feet.
+every foot but the one nearest the edge is violated, so the left and the right constraint are both
+the number of feet less one. And at either edge the violations of the minimal and of the non-minimal
+feet sum to those of the maximal feet.
 
-The paper gives each language's grammar as strata of constraints. Over every parsing of a word
-of two to eight syllables into the paper's seven feet and unfooted syllables, and under every
-ranking that refines the strata, the grammar of Cayuvava selects ternary feet from the left with
-one or two unfooted syllables left over, that of Chugach and Estonian replaces the leftover with
-one or two binary feet, and that of Garawa gives binary feet, with one ternary foot at the left
-edge in odd parity.
+The paper gives each language's grammar as strata of constraints. Over every parsing of a word of
+two to eight syllables into the paper's seven feet and unfooted syllables, and under every ranking
+that refines the strata, the grammar of Cayuvava selects ternary feet from the left with one or two
+unfooted syllables left over, that of Chugach and Estonian replaces the leftover with one or two
+binary feet, and that of Garawa gives binary feet, with one ternary foot at the left edge in odd
+parity.
 
 The grammar chooses the shape of the feet apart from their distribution. The constraints on
-distribution see a daughter of the word only through its size, and each constraint on foot form
-is a sum over the feet, so the marks of a word are those of its pattern of sizes together with
-those of each of its feet. Where one shape of each size is best on the constraints on foot form,
-a word is no better than the word of its pattern with those shapes, and the optimum is found
-among the patterns.
+distribution see a daughter of the word only through its size, and each constraint on foot form is a
+sum over the feet, so the marks of a word are those of its pattern of sizes together with those of
+each of its feet.
 
-The optima are compared with the stresses of the Cayuvava and Chugach words the paper opens
-with. The strata for Chugach select words with the attested stresses, and so do the strata for
+ The strata for Chugach select words with the attested stresses, and so do the strata for
 Cayuvava once left and right are exchanged, since Cayuvava counts its ternary feet from the
 right edge of the word.
 
 ## Implementation notes
 
 * Candidates are `Prosody.MetricalTree`s, which record no syllable weight, since the systems are
-  quantity-insensitive. A strong syllable is a foot head; a strong foot under a foot is the
-  minimal foot of a layered one, and a strong foot under the word carries primary stress.
-* A layered foot is a foot node over a foot and a syllable, well formed under
-  `Prosody.IsFoot`, which admits a foot under a foot as `Prosody.IsWord` admits the recursive
-  word of [ito-mester-2009].
-* The projections are read as the paper defines them, from a node's mother and daughters: a foot
-  is non-minimal when a daughter of it is a foot, and the feet the word immediately dominates
-  are the maximal ones.
-* `gen` lists the parsings of a word into unfooted syllables and the seven feet, as the patterns
-  of sizes with every choice of a shape for each foot, and with no foot marked as the head of
-  the word. The paper's rankings for the patterns of foot distribution
-  leave out the two constraints on the head foot, and so does the constraint set here. A
-  candidate has at least one foot, as the paper's candidates have exactly one head foot; a word
-  without feet violates no constraint on the word.
-* The paper's patterns abstract over mirror images and over the headedness of feet, and its
-  ranking for the strictly ternary pattern is the one with ternary feet at the left edge.
-  `cayuvavaRight` is that ranking with left and right exchanged in Chain and in the constraints
-  on the adjunct, which puts dactyls at the right edge; the stresses of the Cayuvava words are
-  compared with its optima.
-* The tableaux of the paper's second section abstract over foot form, with heads foot-initial
-  and the adjunct on the right; their marks are checked on words over `una`, `bin` and `ter`.
+  quantity-insensitive. A strong syllable is a foot head; a strong foot under a foot is the minimal
+  foot of a layered one, and a strong foot under the word carries primary stress.
+* A layered foot is a foot node over a foot and a syllable, well formed under `Prosody.IsFoot`,
+  which admits a foot under a foot as `Prosody.IsWord` admits the recursive word of
+  [ito-mester-2009].
+* The projections are read as the paper defines them, from a node's mother and daughters: a foot is
+  non-minimal when a daughter of it is a foot, and the feet the word immediately dominates are the
+  maximal ones.
+* `gen` lists the parsings of a word into unfooted syllables and the seven feet, as the patterns of
+  sizes with every choice of a shape for each foot, and with no foot marked as the head of the word.
+  The paper's rankings for the patterns of foot distribution leave out the two constraints on the
+  head foot, and so does the constraint set here. A candidate has at least one foot, as the paper's
+  candidates have exactly one head foot; a word without feet violates no constraint on the word.
+* The paper's patterns abstract over mirror images and over the headedness of feet, and its ranking
+  for the strictly ternary pattern is the one with ternary feet at the left edge. `cayuvavaRight` is
+  that ranking with left and right exchanged in Chain and in the constraints on the adjunct, which
+  puts dactyls at the right edge; the stresses of the Cayuvava words are compared with its optima.
+* The tableaux of the paper's second section abstract over foot form, with heads foot-initial and
+  the adjunct on the right; their marks are checked on words over `una`, `bin` and `ter`.
 
 ## TODO
 
-* The paper's count of seven maximal feet under its three restrictions on GEN is not derived;
-  `feet` lists the seven.
-* The factorial typology over all sixteen constraints, 316 patterns in the paper's computation,
-  is not reproduced.
-* The optima are stated for words of two to eight syllables, the lengths of the paper's
-  computation, and not for every length.
+* The paper's count of seven maximal feet under its three restrictions on GEN is not derived; `feet`
+  lists the seven.
+* The factorial typology over all sixteen constraints, 316 patterns in the paper's computation, is
+  not reproduced.
+* The optima are stated for words of two to eight syllables, the lengths of the paper's computation,
+  and not for every length.
 
 ## References
 
@@ -185,7 +179,7 @@ def alignAdjunct (e : Edge) : Constraint MetricalTree := fun t ↦
 
 /-! ### Feet -/
 
-/-- A layered foot: a weak syllable adjoined at the edge `e` of a foot, which heads the result. -/
+/-- A layered foot is a weak syllable adjoined at the edge `e` of a foot, which heads the result. -/
 def adjoin (e : Edge) (f : Foot Unit) (main : Bool := false) : MetricalTree :=
   .ft main (e.orient [.σ, f.toProsTree true])
 
@@ -238,7 +232,7 @@ def ter : MetricalTree := adjoin .right (.trochee () ())
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
 
-/-- The sizes of the daughters of the word: an unfooted syllable, or a unary, binary or ternary
+/-- The sizes of the daughters of the word are an unfooted syllable, or a unary, binary or ternary
 foot. A string of sizes is a pattern of foot distribution. -/
 inductive Size
   /-- An unfooted syllable. -/
@@ -307,7 +301,7 @@ theorem align_nonMin_marks :
 
 /-! ### Optima over every parsing -/
 
-/-- The candidates for a word of `n` syllables: its parsings with at least one foot. -/
+/-- The candidates for a word of `n` syllables are its parsings with at least one foot. -/
 def candidates (n : ℕ) : Finset MetricalTree :=
   (((gen n).filter fun w ↦ ∃ f ∈ w, IsFt f).map word).toFinset
 

@@ -5,51 +5,49 @@ public import Linglib.Semantics.Questions.Decision
 /-!
 # Support problems
 
-An inquirer has a decision to make, and an expert answers her. A support problem consists of the
+An inquirer has a decision to make, and an expert answers. A *support problem* consists of the
 expert's and the inquirer's priors over the worlds, the answers the expert may give with their
-meanings and costs, and the inquirer's decision problem, a utility `utility w a` for each action
-`a` at each world `w`. The inquirer conditions her prior on the meaning of the answer she hears
-and takes an action of greatest expected utility. A response `r` assigns such an action `r f` to
-each answer `f`.
+meanings and costs, and the inquirer's decision problem, a utility for each action at each world.
+The inquirer conditions the prior on the meaning of the answer and takes an action of greatest
+expected utility. A *response* assigns such an action to each answer.
 
-Against a response, the expected utility of an answer to the expert is the utility of the action
-it induces, in expectation under his prior, less its cost. An answer is admissible when the
-expert is certain of it, the Maxim of Quality, and optimal when it is an admissible answer of
-greatest expected utility.
+Against a response, the expected utility of an answer to the expert is the utility of the action it
+induces, in expectation under the expert's prior, less its cost. An answer is *admissible* if the
+expert is certain of it, as the Maxim of Quality requires, and *optimal* if it is an admissible
+answer of greatest expected utility.
 
-The support problem is well behaved when the expert's prior is absolutely continuous with respect
-to the inquirer's, so that the expert's answers cannot contradict her beliefs. Then an admissible
-answer that resolves the decision problem induces an action that is best wherever the expert's
-prior has weight, so among the answers of least cost every such answer is optimal: a
-mention-some answer is as good as the exhaustive one. And where some admissible answer resolves
-the problem, the action an optimal answer induces is best wherever the expert's prior has weight.
+The support problem is *well behaved* if the expert's prior is absolutely continuous with respect to
+the inquirer's, so that the expert's answers cannot contradict the inquirer's beliefs. Then an
+admissible answer that resolves the decision problem induces an action that is best wherever the
+expert's prior has weight, so among the answers of least cost every such answer is optimal. A
+mention-some answer is as good as the exhaustive one.
 
 ## Main definitions
 
 * `SupportProblem`: the priors of the expert and the inquirer, the meanings and costs of the
   answers, and the inquirer's utility.
-* `SupportProblem.IsResponse`: the inquirer takes an action of greatest expected utility after
-  each answer.
+* `SupportProblem.IsResponse`: the inquirer takes an action of greatest expected utility after each
+  answer.
 * `SupportProblem.expectedUtility`: the expert's expected utility of an answer.
-* `SupportProblem.Admissible`, `SupportProblem.IsOptimal`: the answers the expert is certain of,
-  and those of greatest expected utility among them.
+* `SupportProblem.Admissible`, `SupportProblem.IsOptimal`: the answers the expert is certain of, and
+  those of greatest expected utility among them.
 
 ## Main results
 
 * `SupportProblem.isOptimal_of_isResolved`: an admissible answer of least cost that resolves the
   decision problem is optimal.
 * `SupportProblem.IsOptimal.ae_mem_optimalityRegion`: where some admissible answer of no greater
-  cost resolves the problem, an optimal answer induces an action that is best at almost every
-  world of the expert's prior.
+  cost resolves the problem, an optimal answer induces an action that is best at almost every world
+  of the expert's prior.
 
 ## Implementation notes
 
-The priors are measures, and an admissible answer is one whose meaning holds almost everywhere
-under the expert's prior, which for a probability measure is having probability one. The
-well-behavedness condition is stated where it is used, as `S.expert ≪ S.inquirer`. The cost of an
-answer is subtracted from the inquirer's utility, so the expert's utility is not a separate field.
-The inquirer's choice among several best actions is the response, a parameter. The results are
-over finitely many worlds.
+The priors are measures, and an admissible answer is one whose meaning holds almost everywhere under
+the expert's prior, which for a probability measure is having probability one. The well-behavedness
+condition is stated where it is used, as `S.expert ≪ S.inquirer`. The cost of an answer is
+subtracted from the inquirer's utility, so the expert's utility is not a separate field. The
+inquirer's choice among several best actions is the response, a parameter. The results are over
+finitely many worlds.
 
 ## References
 
@@ -80,16 +78,16 @@ namespace SupportProblem
 
 variable {W F A : Type*} [MeasurableSpace W] (S : SupportProblem W F A) {r : F → A} {f f' : F}
 
-/-- The inquirer's expected utility of an action after an answer, under her prior conditioned on
-its meaning. -/
+/-- The inquirer's expected utility of an action after an answer, under the inquirer's prior
+conditioned on its meaning. -/
 noncomputable def value (f : F) (a : A) : ℝ := ∫ w, S.utility w a ∂S.inquirer[|S.meaning f]
 
 /-- A response assigns to each answer an action of greatest expected utility for the inquirer
 after it. -/
 def IsResponse (r : F → A) : Prop := ∀ f a, S.value f a ≤ S.value f (r f)
 
-/-- The expert's expected utility of an answer against a response: the utility of the action it
-induces, in expectation under his prior, less its cost. -/
+/-- The expert's expected utility of an answer against a response is the utility of the action it
+induces, in expectation under the expert's prior, less its cost. -/
 noncomputable def expectedUtility (r : F → A) (f : F) : ℝ :=
   ∫ w, S.utility w (r f) ∂S.expert - S.cost f
 

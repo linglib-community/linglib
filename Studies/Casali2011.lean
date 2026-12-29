@@ -9,32 +9,26 @@ public import Studies.Casali1997
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Casali (2011): hiatus resolution
+# Casali (2011): Hiatus Resolution
 
 Casali's survey of vowel hiatus sets out the form that analyses in Optimality Theory share. A
-constraint against hiatus, NOHIATUS, competes with constraints that the repairs violate: elision
+constraint against hiatus, NOHIATUS, competes with constraints that the repairs violate. Elision
 violates MAX, epenthesis DEP, coalescence UNIFORMITY, diphthong formation NODIPH, and glide
 formation \*CG, which bans a consonant before a glide. To a first approximation the repair a
 language uses is the one whose constraint is ranked lowest.
 
-We take an arbitrary syllabified form with a hiatus and the six candidates of the survey's tableau.
-Where the first vowel follows a consonant in its syllable, as in /ku abo/, each candidate violates
-one constraint of its own, beyond marks that all of them share. So under every ranking there is one
-winner, the candidate whose constraint is ranked lowest, and hiatus survives when that constraint is
-NOHIATUS. Where no consonant precedes, as in /u abo/, glide formation violates none of the
-constraints, and it wins under every ranking.
+Where the first vowel follows a consonant in its syllable, as in /ku abo/, each of the survey's six
+candidates violates one constraint of its own, beyond marks that all of them share. Under every
+ranking the winner is then the candidate whose constraint is ranked lowest, and hiatus survives if
+that constraint is NOHIATUS. Where no consonant precedes, as in /u abo/, glide formation violates
+none of the constraints and wins under every ranking.
 
-The survey then asks whether it is hiatus or the lack of an onset that drives the repairs. Both
-results hold alike with ONSET in place of NOHIATUS, so the choice of repair does not tell the two
-constraints apart. A form that begins with a vowel does: ONSET forces epenthesis at its start when
+Both results hold alike with ONSET in place of NOHIATUS, so the choice of repair does not tell the
+two constraints apart. A form that begins with a vowel does. ONSET forces epenthesis at its start if
 ranked above DEP, and NOHIATUS never does.
 
-For the choice between the two vowels the survey turns to [casali-1997], where MAX constraints
-protect the vowels of prominent positions. Elision of either vowel violates the constraints of the
-tableau alike, so in a ranking of all the constraints together the choice is the one that the
-earlier analysis makes. After a consonant, a vowel then elides only where every constraint that
-another candidate violates dominates every MAX constraint that protects the elided vowel, so that a
-vowel in a prominent position can resist elision though general MAX is ranked lowest.
+Which of the two vowels elides depends on MAX constraints that protect the vowels of prominent
+positions. A vowel in such a position can resist elision though general MAX is ranked lowest.
 
 ## Implementation notes
 
@@ -86,7 +80,8 @@ inductive Con
   | dep
   deriving DecidableEq, Fintype
 
-/-- A candidate: a correspondence from the input to the output and the syllables of the output. -/
+/-- A candidate consists of a correspondence from the input to the output and the syllables of the
+output. -/
 structure Candidate where
   /-- The correspondence from the input to the output. -/
   corr : Coindexation BinaryRole Segment

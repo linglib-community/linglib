@@ -12,70 +12,67 @@ public import Linglib.Data.Wordlist.Bobaljik2012
 public import Linglib.Data.StructureDataset.Bobaljik2012
 
 /-!
-# Universals in comparative morphology
+# Bobaljik (2012): Universals in Comparative Morphology
 
-Bobaljik surveys comparative and superlative suppletion in some 300
-languages and finds three root patterns — AAA, ABB, ABC — with *AAB
-unattested and *ABA attested only in a Basque doublet that the book leaves
-open (section 4.1.2): the Comparative-Superlative Generalization (1)–(2), beside
-the Synthetic Superlative Generalization (3), the Root Suppletion
-Generalization (4), and Lesslessness (5). All but the last follow from the
-Containment Hypothesis (6) — the superlative contains the comparative —
-under Late Insertion, Elsewhere ordering, and locality (8). A comparative
-root allomorph is chosen in the superlative too, so ABA needs an accidental
-homophony that Antihomophony (44) excludes; AAB needs a
-superlative-conditioned allomorph with no comparative counterpart, either a
-root allomorph conditioned across the comparative (190), which meets the
-markedness condition (202) and which adjacency excludes, or a portmanteau
-with no context-free counterpart (201), which (202) excludes; and by locality
-(90) [a root sees CMPR only when Merger has brought it into the root's
-word](##mayCondition_spine_iff), which is the RSG, with the SSG as Merger's
-downward closure. The same locality condition limits CSG1 to periphrastic
-superlatives that embed the comparative (§3.3.3),
-so Russian *plox-oj – xuž-e – samyj plox-oj*, whose superlative embeds the
-positive, is ABA without any homophony.
+Bobaljik surveys comparative and superlative suppletion in some 300 languages and finds three root
+patterns, AAA, ABB and ABC. The pattern \*AAB is unattested, and \*ABA is attested only in a Basque
+doublet that the book leaves open (section 4.1.2). This is the *Comparative-Superlative
+Generalization* (1)–(2), beside the *Synthetic Superlative Generalization* (3), the *Root Suppletion
+Generalization* (4), and *Lesslessness* (5).
 
-The derivation of CSG1 here uses containment and antihomophony but no property
-of the Elsewhere ordering: [under any ranking](##csg1_of_any_ranking) of an
-antihomophonous vocabulary the comparative's allomorph blocks the positive's in
-the superlative, and the ordering decides only which contiguous pattern a
-vocabulary yields. Antihomophony (44) bars only contextual allomorphs
-homophonous with a default, while the engine assumes that all exponents are
-distinct; the difference matters from four grades on, where two homophonous
-contextual allomorphs [yield ABCB](##abcb_not_isContiguous).
+All but the last follow from the *Containment Hypothesis* (6), that the superlative contains the
+comparative, under Late Insertion, Elsewhere ordering, and locality (8). A comparative root
+allomorph is chosen in the superlative too, so ABA needs an accidental homophony that
+*Antihomophony* (44) excludes. AAB needs a superlative-conditioned allomorph with no comparative
+counterpart. This is either a root allomorph conditioned across the comparative (190), which
+adjacency excludes, or a portmanteau with no context-free counterpart (201), which the markedness
+condition (202) excludes.
+
+By locality (90) a root sees the comparative only when Merger has brought it into the root's word,
+which is the Root Suppletion Generalization. The same condition limits the first generalization to
+periphrastic superlatives that embed the comparative (§3.3.3), so Russian *plox-oj – xuž-e – samyj
+plox-oj*, whose superlative embeds the positive, is ABA without any homophony.
 
 ## Main definitions
 
-* `czechBad`, `englishGood`, `englishBad`, `welshGood`, `latinBonus`: the
-  book's vocabularies (39), (203), (194), (198), (204) as `SpanRule`s.
-* `aabContextual`, `welshAAB`, `fakeAba`: the vocabularies behind the
-  unattested shapes — (190), (201), and the homophony loophole of (44).
-* `Antihomophony`, `abcb`: Antihomophony (44), and a four-grade vocabulary
+* `Bobaljik2012.czechBad`, `Bobaljik2012.englishGood`, `Bobaljik2012.englishBad`,
+  `Bobaljik2012.welshGood`, `Bobaljik2012.latinBonus`: the book's vocabularies (39), (203), (194),
+  (198), (204) as `SpanRule`s.
+* `Bobaljik2012.aabContextual`, `Bobaljik2012.welshAAB`, `Bobaljik2012.fakeAba`: the vocabularies
+  behind the unattested shapes — (190), (201), and the homophony loophole of (44).
+* `Bobaljik2012.Antihomophony`, `Bobaljik2012.abcb`: Antihomophony (44), and a four-grade vocabulary
   meeting it that is not contiguous.
-* `greekBad`, `russianBad`: the Modern Greek vocabulary (93) and its Russian
-  counterpart.
-* `positiveEmbedding`: the word extents of a superlative embedding the positive.
-* `latinBonusNS`: the Latin entries in nanosyntax form.
-* `Synthetic`, `Periphrastic`: a grade form of one word, and one of several.
-* `rootPattern`, `Quantifier`: the root classes of a triple over the grades,
-  and the triples of quantifiers.
-* `BearsOnCSG`: a language of the broad sample with suppletion and a
-  morphological superlative.
-* `MorphComparative`, `MorphSuperlative`, `Records`: a table row's `M`
-  columns, and the synthetic extents of a language's adjectives they record.
+* `Bobaljik2012.greekBad`, `Bobaljik2012.russianBad`: the Modern Greek vocabulary (93) and its
+  Russian counterpart.
+* `Bobaljik2012.positiveEmbedding`: the word extents of a superlative embedding the positive.
+* `Bobaljik2012.latinBonusNS`: the Latin entries in nanosyntax form.
+* `Bobaljik2012.Synthetic`, `Bobaljik2012.Periphrastic`: a grade form of one word, and one of
+  several.
+* `Bobaljik2012.rootPattern`, `Bobaljik2012.Quantifier`: the root classes of a triple over the
+  grades, and the triples of quantifiers.
+* `Bobaljik2012.BearsOnCSG`: a language of the broad sample with suppletion and a morphological
+  superlative.
+* `Bobaljik2012.MorphComparative`, `Bobaljik2012.MorphSuperlative`, `Bobaljik2012.Records`: a table
+  row's `M` columns, and the synthetic extents of a language's adjectives they record.
+
+## Main results
+
+* `Bobaljik2012.mayCondition_spine_iff`: a root sees the comparative only when Merger has brought it
+  into the root's word.
+* `Bobaljik2012.csg1_of_any_ranking`: under any ranking of an antihomophonous vocabulary no ABA
+  pattern arises.
+* `Bobaljik2012.abcb_not_isContiguous`: from four grades on, two homophonous contextual allomorphs
+  yield ABCB.
 
 ## Implementation notes
 
-Lesslessness (5) — no language has a synthetic comparative of inferiority
-((278)–(279)) — is the book's most robust generalization but is not
-derived here: its account, a polarity-reversing head under the Complexity
-Condition, is a sketch in the book as well. The generalizations concern
-relative superlatives only; absolute superlatives lack the comparative
-component and its structure.
+Lesslessness (5) — no language has a synthetic comparative of inferiority ((278)–(279)) — is the
+book's most robust generalization but is not derived here: its account, a polarity-reversing head
+under the Complexity Condition, is a sketch in the book as well. The generalizations concern
+relative superlatives only; absolute superlatives lack the comparative component and its structure.
 
-The book gives no Russian vocabulary. `russianBad` is built in the format of
-the Greek (93), with the comparative root *xud-* that §6.4.4 identifies in
-*xuž-e*.
+The book gives no Russian vocabulary. `russianBad` is built in the format of the Greek (93), with
+the comparative root *xud-* that §6.4.4 identifies in *xuž-e*.
 
 ## References
 

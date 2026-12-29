@@ -4,7 +4,7 @@ public import Linglib.Semantics.Exhaustification.Relevance
 public import Linglib.Semantics.Alternatives.Restriction
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Focus.Particles
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Semantics.Presupposition.LocalContext.Connective
 public import Linglib.Semantics.Quantifier.Exceptive
 public import Linglib.Data.Examples.Crnic2026b
 public import Mathlib.Order.Concept

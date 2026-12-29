@@ -7,10 +7,10 @@ public import Linglib.Data.Examples.Bylinina2012
 /-!
 # Bylinina (2012): Functional Standards and the Absolute/Relative Distinction
 
-[bylinina-2012] studies the *for*-phrase of *This hat is expensive for a 3-year old*, which neither
-names a class the hat belongs to nor a person whose taste is at issue. It supplies a purpose, such
-as buying the hat for the child. The prices the hat has in the worlds where it fits the purpose form
-a set, and the hat is expensive for a 3-year old when its price exceeds the greatest of them.
+Bylinina studies the *for*-phrase of *This hat is expensive for a 3-year old*, which neither names a
+class the hat belongs to nor a person whose taste is at issue. It supplies a purpose, such as buying
+the hat for the child. The prices the hat has in the worlds where it fits the purpose form a set,
+and the hat is expensive for a 3-year old when its price exceeds the greatest of them.
 
 *Too expensive* compares the same prices. On the analysis of von Stechow and others it is a
 comparative, true when the degrees the hat reaches in some such world are properly included in the
@@ -20,9 +20,9 @@ phrase.
 
 A purpose fixes one standard, and what meets the purpose does not exceed it. The degrees above the
 standard have no least one on a dense scale, as for the minimum standard of *wet*, and low degree
-modifiers are acceptable: *slightly deep for a 3-year old*. With a comparison class or a judge the
-standard stays contextual, and they are not. An infinitival clause can also give the purpose, as in
-*a slightly long book to assign*.
+modifiers are acceptable, as in *slightly deep for a 3-year old*. With a comparison class or a judge
+the standard stays contextual, and they are not. An infinitival clause can also give the purpose, as
+in *a slightly long book to assign*.
 
 ## Implementation notes
 

@@ -20,28 +20,35 @@ public import Mathlib.Data.Set.Card
 /-!
 # Champollion (2016): Ten Men and Women Got Married Today: Noun Coordination and the Intersective Theory of Conjunction
 
-This file derives the collective readings of noun coordination from the intersective *and*, on
-the paper's logical forms. A raised noun is a quantifier over pluralities, and Minimization keeps
-its minimal witness sets, which for the meet of two raised nouns are [the minimal elements of the
-set product of their generators](##minimal_some_inf_some_iff), the collective *and* of
-Heycock and Zamparelli. With Choice Closure above Minimization, [*a doctor and lawyer met* holds
-of any doctor–lawyer pair](##holds_lf56) and [*ten men and women got married* of ten-person
-man–woman mixtures](##holds_lf81); above *no* it [gives a reading the constraint on its scope
-excludes](##not_closureBelowNo_lf61). [*Or* is never collective](##minimal_some_sup_some_iff),
-[*every* gives *and* and *or* one reading](##holds_lf95_iff_holds_lf96), and the collective entry
-[overgenerates on conjuncts that are not upward entailing](##sups_noMan_noWoman).
+Noun coordination has collective readings, as in *ten men and women got married*, and Champollion
+derives them from the intersective *and*. A raised noun is a quantifier over pluralities, and
+*Minimization* keeps its minimal witness sets, which for the meet of two raised nouns are the
+minimal elements of the set product of their generators, the collective *and* of Heycock and
+Zamparelli. With *Choice Closure* above Minimization, *a doctor and lawyer met* holds of any
+doctor–lawyer pair and *ten men and women got married* of ten-person man–woman mixtures; above *no*
+it gives a reading the constraint on its scope excludes. *Or* is never collective, *every* gives
+*and* and *or* one reading, and the collective entry overgenerates on conjuncts that are not upward
+entailing.
+
+## Main results
+
+* `Champollion2016b.minimal_some_inf_some_iff`: Minimization of two raised nouns gives the
+  collective *and* of Heycock and Zamparelli.
+* `Champollion2016b.holds_lf56`: the truth conditions of *a doctor and lawyer met*.
+* `Champollion2016b.holds_lf81`: the truth conditions of *ten men and women got married*.
+* `Champollion2016b.minimal_some_sup_some_iff`: *or* is never collective.
+* `Champollion2016b.holds_lf95_iff_holds_lf96`: *every* gives *and* and *or* one reading.
 
 ## Implementation notes
 
 * A plurality is a `Set E` and a property of pluralities a `Quantifier E`. Existential Raising is
-  *a* (`Quantifier.Det.some`) at the type of its argument, Minimization is `Minimal`, Choice
-  Raising the Montague lift `Quantifier.individual` of the chosen member, Distributive Choice
-  Raising *every* on the chosen plurality, and Predicate Distributivity `𝒫 S \ {∅}`.
-* The logical forms are trees interpreted by Functional Application under a typing of the
-  indices. *A*, *no*, *every*, *and* and *or* each have one entry, typed by a parameter, and
-  Choice Closure one for each of the two types at which the paper uses (48), over choice functions
-  on the type it binds. Their totality turns the definedness condition `N ≠ ∅` of Choice Raising
-  into a hypothesis.
+  *a* (`Quantifier.Det.some`) at the type of its argument, Minimization is `Minimal`, Choice Raising
+  the Montague lift `Quantifier.individual` of the chosen member, Distributive Choice Raising
+  *every* on the chosen plurality, and Predicate Distributivity `𝒫 S \ {∅}`.
+* The logical forms are trees interpreted by Functional Application under a typing of the indices.
+  *A*, *no*, *every*, *and* and *or* each have one entry, typed by a parameter, and Choice Closure
+  one for each of the two types at which the paper uses (48), over choice functions on the type it
+  binds. Their totality turns the definedness condition `N ≠ ∅` of Choice Raising into a hypothesis.
 * Heycock and Zamparelli's common nouns denote sets of singletons. Their counterexamples are stated
   for the individuals those singletons contain, which the singleton map carries over since it
   preserves unions.

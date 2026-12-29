@@ -6,28 +6,31 @@ public import Linglib.Syntax.CCG.Semantics
 # Eisner (1996): Efficient Normal-Form Parsing for Combinatory Categorial Grammar
 
 Composition makes a combinatory categorial grammar give one string many derivations with one
-meaning, its *spurious ambiguity*. [eisner-1996] picks one derivation from each such class by a
-condition on the shape of the tree alone. A derivation is in *normal form* when the output of
-forward composition is never the left input of a forward rule, and the output of backward
-composition never the right input of a backward rule. Two derivations are *equivalent* when
-they have the same meaning whatever the words mean. In the grammar with every instance of the
-rule schema, each derivation is equivalent to [one in normal
-form](##Eisner1996.exists_isNormal_equivalent), so a parser that builds only normal forms loses
-no reading. The paper also states that two equivalent derivations in normal form are the same,
-so that such a parser finds each reading exactly once.
+meaning, its *spurious ambiguity*. Eisner picks one derivation from each such class by a condition
+on the shape of the tree alone. A derivation is in *normal form* when the output of forward
+composition is never the left input of a forward rule, and the output of backward composition never
+the right input of a backward rule. Two derivations are *equivalent* when they have the same meaning
+whatever the words mean. In the grammar with every instance of the rule schema, each derivation is
+equivalent to one in normal form, so a parser that builds only normal forms loses no reading. The
+paper also states that two equivalent derivations in normal form are the same, so that such a parser
+finds each reading exactly once.
+
+## Main results
+
+* `Eisner1996.exists_isNormal_equivalent`: each derivation is equivalent to one in normal form.
 
 ## TODO
 
-* Uniqueness, the paper's second theorem, is not stated: two equivalent derivations in normal
-  form over the same leaves are the same derivation. The paper takes the meanings of the leaves
-  of a tree to be independent, and here a meaning is given to each leaf by its category and its
-  word, so the statement needs the leaves to be distinct. The author's unpublished proof gives
-  each leaf a constant of its own and each tree a λ-term in which only constants take
-  arguments. Two distinct terms of this kind differ in some model. Two distinct trees over the
-  same leaves differ either in the rule that joins two common subtrees or in the side to which
-  a common subtree combines, and when both are in normal form some constant then has a
-  different parent or child in the two terms. A model whose atoms denote such terms would stand
-  in for the syntax of terms, and the comparison of parents and children is the long part.
+* Uniqueness, the paper's second theorem, is not stated: two equivalent derivations in normal form
+  over the same leaves are the same derivation. The paper takes the meanings of the leaves of a tree
+  to be independent, and here a meaning is given to each leaf by its category and its word, so the
+  statement needs the leaves to be distinct. The author's unpublished proof gives each leaf a
+  constant of its own and each tree a λ-term in which only constants take arguments. Two distinct
+  terms of this kind differ in some model. Two distinct trees over the same leaves differ either in
+  the rule that joins two common subtrees or in the side to which a common subtree combines, and
+  when both are in normal form some constant then has a different parent or child in the two terms.
+  A model whose atoms denote such terms would stand in for the syntax of terms, and the comparison
+  of parents and children is the long part.
 
 ## References
 
@@ -82,8 +85,8 @@ instance (p : ∀ {l r c : Cat α}, Rule R l r c → Prop)
   | .lex _ _ => isFalse id
   | .node ru _ _ => hp ru
 
-/-- A derivation is in normal form when no output of forward composition is the left input of
-a forward rule and no output of backward composition is the right input of a backward rule (7). -/
+/-- A derivation is in *normal form* if no output of forward composition is the left input of a
+forward rule and no output of backward composition is the right input of a backward rule (7). -/
 def IsNormal {c : Cat α} : Derivation W R c → Prop
   | .lex _ _ => True
   | .node ru d₁ d₂ => IsNormal d₁ ∧ IsNormal d₂ ∧
@@ -96,13 +99,8 @@ instance IsNormal.decidable {c : Cat α} : ∀ d : Derivation W R c, Decidable (
 
 /-! ### Equivalence -/
 
-/-- The leaves of a derivation with their categories, from left to right. -/
-def leaves {c : Cat α} : Derivation W R c → List (Σ c, W c)
-  | .lex c w => [⟨c, w⟩]
-  | .node _ d₁ d₂ => leaves d₁ ++ leaves d₂
-
-/-- Two derivations are equivalent when they have the same meaning whatever their leaves mean,
-at every typing of the atoms and over every domain (§4.1). -/
+/-- Two derivations are *equivalent* if they have the same meaning whatever their leaves mean, at
+every typing of the atoms and over every domain (§4.1). -/
 def Equivalent {c : Cat α} (d d' : Derivation W R c) : Prop :=
   ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
     d.realize τ ρ = d'.realize τ ρ
@@ -126,11 +124,12 @@ abbrev S : Cat Atom := .atom .S
 /-- The noun-phrase category. -/
 abbrev NP : Cat Atom := .atom .NP
 
-/-- (8a): the subject applies to the verb phrase. -/
+/-- The derivation (8a) of *John likes Mary*, in which the subject applies to the verb phrase. -/
 def likesApplied : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
   .fapp (.lex (S / (S \ NP)) "John") (.fapp (.lex ((S \ NP) / NP) "likes") (.lex NP "Mary"))
 
-/-- (8b): the subject composes with the verb, and the result applies to the object. -/
+/-- The derivation (8b) of *John likes Mary*, in which the subject composes with the verb and the
+result applies to the object. -/
 def likesComposed : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
   .fapp (.fcomp (.lex (S / (S \ NP)) "John") (.lex ((S \ NP) / NP) "likes")) (.lex NP "Mary")
 
@@ -138,7 +137,7 @@ def likesComposed : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
 meaning, the one that applies is in normal form and the one that composes is not. -/
 theorem likes_normal :
     IsNormal likesApplied ∧ ¬ IsNormal likesComposed ∧
-      leaves likesApplied = leaves likesComposed ∧ Equivalent likesApplied likesComposed :=
+      likesApplied.leaves = likesComposed.leaves ∧ Equivalent likesApplied likesComposed :=
   ⟨by decide, by decide, rfl, fun _ _ _ ↦ rfl⟩
 
 /-! ### The rotation
@@ -173,7 +172,7 @@ theorem composeUnder_append {B : Type} {D : B → Type} (τ : α → Ty B) (s : 
 
 -- a derivation of one category is one of an equal category, with the same shape, leaves, meaning
 private theorem exists_cast {c c' : Cat α} (h : c = c') (d : Derivation W R c) :
-    ∃ d' : Derivation W R c', (IsNormal d' ↔ IsNormal d) ∧ leaves d' = leaves d ∧
+    ∃ d' : Derivation W R c', (IsNormal d' ↔ IsNormal d) ∧ d'.leaves = d.leaves ∧
       ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
         d'.realize τ ρ = castDom τ h (d.realize τ ρ) := by
   subst h
@@ -186,7 +185,7 @@ private theorem exists_forward {c₁ : Cat α} (d₁ : Derivation W (pure (α :=
     IsNormal d₁ → ∀ {x y : Cat α} {m : Modality} (hc : c₁ = .slash .right x m y)
       (γ : List (Cat.Arg α)) (d₂ : Derivation W (pure (α := α)) (y.pushArgs γ)), IsNormal d₂ →
       ∃ d' : Derivation W (pure (α := α)) (x.pushArgs γ), IsNormal d' ∧
-        leaves d' = leaves d₁ ++ leaves d₂ ∧
+        d'.leaves = d₁.leaves ++ d₂.leaves ∧
         ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
           d'.realize τ ρ =
             composeUnder τ γ (castDom τ hc (d₁.realize τ ρ)) (d₂.realize τ ρ) := by
@@ -213,7 +212,7 @@ private theorem exists_forward {c₁ : Cat α} (d₁ : Derivation W (pure (α :=
           (.node (.forward (β ++ γ) trivial) a e'')
         refine ⟨d', hn.2 ⟨h₁.1, hn''.2 he', fun _ ↦ h₁.2.2.1 trivial, fun h ↦ (h trivial).elim⟩,
           ?_, fun τ D ρ ↦ ?_⟩
-        · rw [hl, leaves, hl'', hl', leaves, List.append_assoc]
+        · rw [hl, Derivation.leaves, hl'', hl', Derivation.leaves, List.append_assoc]
         · rw [hs, Derivation.realize_node, hs'', hs']
           exact (composeUnder_append τ .right _ _ γ β _ _ _ _ _).symm
     · subst hc
@@ -226,7 +225,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
     IsNormal d₂ → ∀ {x y : Cat α} {m : Modality} (hc : c₂ = .slash .left x m y)
       (γ : List (Cat.Arg α)) (d₁ : Derivation W (pure (α := α)) (y.pushArgs γ)), IsNormal d₁ →
       ∃ d' : Derivation W (pure (α := α)) (x.pushArgs γ), IsNormal d' ∧
-        leaves d' = leaves d₁ ++ leaves d₂ ∧
+        d'.leaves = d₁.leaves ++ d₂.leaves ∧
         ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
           d'.realize τ ρ =
             composeUnder τ γ (castDom τ hc (d₂.realize τ ρ)) (d₁.realize τ ρ) := by
@@ -253,7 +252,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
           (.node (.backward (β ++ γ) trivial) e'' a)
         refine ⟨d', hn.2 ⟨hn''.2 he', h₂.2.1, fun h ↦ h.elim, fun _ ↦ h₂.2.2.2 id⟩,
           ?_, fun τ D ρ ↦ ?_⟩
-        · rw [hl, leaves, hl'', hl', leaves, List.append_assoc]
+        · rw [hl, Derivation.leaves, hl'', hl', Derivation.leaves, List.append_assoc]
         · rw [hs, Derivation.realize_node, hs'', hs']
           exact (composeUnder_append τ .left _ _ γ β _ _ _ _ _).symm
     · subst hc
@@ -264,7 +263,7 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
 leaves. -/
 theorem exists_isNormal_equivalent (d : Derivation W (pure (α := α)) c) :
     ∃ d' : Derivation W (pure (α := α)) c,
-      IsNormal d' ∧ leaves d' = leaves d ∧ Equivalent d d' := by
+      IsNormal d' ∧ d'.leaves = d.leaves ∧ Equivalent d d' := by
   induction d with
   | lex c w => exact ⟨.lex c w, trivial, rfl, fun _ _ _ ↦ rfl⟩
   | node ru d₁ d₂ ih₁ ih₂ =>

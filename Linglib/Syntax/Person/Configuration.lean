@@ -8,62 +8,51 @@ module
 public import Linglib.Core.Order.Grade
 public import Linglib.Syntax.Person.Category
 public import Mathlib.Data.Finset.Grade
+public import Mathlib.Data.Finset.Interval
+public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.Minimal
 
 /-!
 # Configurations of a referent
 
-The *configuration* of a referent is the set of speech-act participants it contains together
-with the number of its other members: the speaker with one other has the speaker and one. One
-configuration lies below another when it has a subset of the participants and no more others,
-as the configuration of a part lies below that of the whole, and the order is graded by the number
-of members. Cysouw's referential categories are the configurations with several others counted
-alike: every configuration but the empty one has exactly one category.
+The *configuration* of a referent is the set of speech-act participants it contains together with
+the number of its other members. The speaker with one other has the speaker and one. One
+configuration lies below another when it has a subset of the participants and no more others, as the
+configuration of a part lies below that of the whole, and the order is graded by the number of
+members. Cysouw's referential categories are the configurations with several others counted alike.
 
-A referent with a participant has no others at the least, and one with none has one. This is
-the logical minimum of Corbett's account of Rembarrnga, two members for the speaker with the
-addressee and one otherwise.
-
-A number label covers the configurations of a person's region by their size: the singular those
-of one member, the minimal the smallest of the region and the augmented the rest. A person, a
-clusivity and a number together thus cover some of the referential categories.
-
-A finite set of individuals has a configuration once each role has a holder: the roles whose
-holders it contains, with the number of its members that hold no role. A proper part of a set has
-a configuration strictly below that of the set, and where the two roles have different holders
-every configuration below that of a set is the configuration of a part of it.
+A finite set of individuals has a configuration once each role has a holder: the roles whose holders
+it contains, with the number of its members that hold no role. A proper part of a set has a
+configuration strictly below that of the set, and where the two roles have different holders every
+configuration below that of a set is the configuration of a part of it.
 
 ## Main definitions
 
-* `Configuration`: the participants of a referent and the number of its others.
-* `Configuration.category x`: the referential category of `x`.
-* `Category.ofPersonNumber p cl n`: the categories that the person `p`, the optional clusivity
-  `cl` and the number `n` cover.
-* `Configuration.ofFinset h u`: the configuration of the set `u` of individuals, `h` giving the
-  holder of each role.
+* `Person.Configuration`: the participants of a referent and the number of its others.
+* `Person.Configuration.category x`: the referential category of `x`.
+* `Person.Configuration.region S`: the referents with participants among `S`.
+* `Person.Configuration.ofFinset h u`: the configuration of the set `u` of individuals, `h` giving
+  the holder of each role.
 
 ## Main results
 
-* `Configuration.category_eq_some_iff`: every configuration but the empty one has exactly one
-  category.
-* `Category.ofPersonNumber_inclusive_singular`: the inclusive has no singular.
-* `Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
+* `Person.Configuration.category_eq_none_iff`, `Person.Configuration.category_eq_some_iff`: every
+  configuration but the empty one has a category, with its participants and its others counted.
+* `Person.Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
   configuration of a part of it.
 
 ## Implementation notes
 
-The order is the product order on the two fields. No join is given: the configuration of a sum
-of two referents depends on the others they share, which a configuration does not record.
+The order is the product order on the two fields. No join is given: the configuration of a sum of
+two referents depends on the others they share, which a configuration does not record.
 
-The holders of the roles are a function and not an embedding: one individual may hold both
-roles, as a speaker addressing themself does, and the order lemmas hold of any such function. The
-lemmas that count members or build a part take the injectivity of the holders as a hypothesis.
+The holders of the roles are a function and not an embedding: one individual may hold both roles, as
+a speaker addressing themself does, and the order lemmas hold of any such function. The lemmas that
+count members or build a part take the injectivity of the holders as a hypothesis.
 
 ## References
 
 * [cysouw-2003]
-* [corbett-2000]
-* [bickel-nichols-2005]
 -/
 
 @[expose] public section
@@ -72,8 +61,8 @@ namespace Person
 
 open SpeechAct
 
-/-- The configuration of a referent: the speech-act participants it contains and the number of
-its other members. -/
+/-- The configuration of a referent consists of the speech-act participants it contains and the
+number of its other members. -/
 @[ext]
 structure Configuration where
   /-- The speech-act participants the referent contains. -/
@@ -111,6 +100,8 @@ def toProdIso : Configuration ≃o Finset Role × ℕ where
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
+
+instance : LocallyFiniteOrderBot Configuration := toProdIso.locallyFiniteOrderBot
 
 /-- The empty configuration, of no referent, lies below every other. -/
 instance : OrderBot Configuration where
@@ -169,164 +160,50 @@ def category (x : Configuration) : Option Category :=
 
 @[simp] theorem category_bot : (⊥ : Configuration).category = none := rfl
 
-/-- The others of a configuration as a category counts them: one or several beside no
-participant, none or some beside one. -/
-def otherCount (x : Configuration) : ℕ :=
-  if x.participants = ∅ then min x.others 2 else min x.others 1
-
-/-- A category is that of a configuration exactly when it has the configuration's participants
-and counts its others. -/
-theorem category_eq_some_iff {c : Category} :
-    x.category = some c ↔
-      x ≠ ⊥ ∧ c.participants = x.participants ∧ c.otherCount = x.otherCount := by
-  have key : ∀ (m : Fin 3) (s : Finset Role) (c : Category),
-      category ⟨s, m⟩ = some c ↔
-        (⟨s, m⟩ : Configuration) ≠ ⊥ ∧ c.participants = s ∧
-          (c.otherCount : ℕ) = otherCount ⟨s, m⟩ := by
-    decide
+/-- Only the configuration of no referent has no category. -/
+@[simp] theorem category_eq_none_iff : x.category = none ↔ x = ⊥ := by
   obtain ⟨s, n⟩ := x
   rcases n with _ | _ | n
-  · exact key 0 s c
-  · exact key 1 s c
+  · revert s; decide
+  · revert s; decide
+  · simp only [category, Configuration.ext_iff, others_bot]
+    split <;> simp_all
+
+/-- A category is that of a configuration exactly when it has the configuration's participants
+and counts its others, one or several beside no participant and none or some beside one. -/
+theorem category_eq_some_iff {c : Category} :
+    x.category = some c ↔ c.participants = x.participants ∧
+      c.otherCount = min x.others (if x.participants = ∅ then 2 else 1) := by
+  obtain ⟨s, n⟩ := x
+  rcases n with _ | _ | n
+  · revert s c; decide
+  · revert s c; decide
   · have h1 : category ⟨s, n + 2⟩ = category ⟨s, 2⟩ := by
       simp only [category]; split <;> simp_all
-    have h2 : otherCount ⟨s, n + 2⟩ = otherCount ⟨s, 2⟩ := by
-      simp only [otherCount]; split_ifs <;> omega
-    have h3 : (⟨s, n + 2⟩ : Configuration) ≠ ⊥ ↔ (⟨s, 2⟩ : Configuration) ≠ ⊥ := by
-      simp [Configuration.ext_iff]
-    rw [h1, h2, h3]
-    exact key 2 s c
+    have h2 : min (n + 2) (if s = ∅ then 2 else 1) = min 2 (if s = ∅ then 2 else 1) := by
+      split_ifs <;> omega
+    rw [h1]
+    change _ ↔ c.participants = s ∧ (c.otherCount : ℕ) = min (n + 2) _
+    rw [h2]
+    clear h1 h2
+    revert s c; decide
 
-/-! ### The categories a number label covers -/
+/-! ### Regions -/
 
-/-- The region of the referents whose participants are among `S`. -/
-def InRegion (S : Finset (Finset Role)) (x : Configuration) : Prop := x.participants ∈ S ∧ x ≠ ⊥
+/-- The region of `S` is the referents whose participants are among `S`. -/
+def region (S : Finset (Finset Role)) : Set Configuration := {x | x.participants ∈ S ∧ x ≠ ⊥}
 
-instance (S : Finset (Finset Role)) : DecidablePred (InRegion S) := fun _ ↦
-  inferInstanceAs (Decidable (_ ∧ _))
+variable {S : Finset (Finset Role)}
 
-/-- The configurations of the region of `S` with at most three others, enough to hold the
-referents of each category and of each exact number. -/
-def bounded (S : Finset (Finset Role)) : Finset Configuration :=
-  ((S ×ˢ Finset.range 4).image fun p ↦ (⟨p.1, p.2⟩ : Configuration)).filter (· ≠ ⊥)
+@[simp] theorem mem_region : x ∈ region S ↔ x.participants ∈ S ∧ x ≠ ⊥ := Iff.rfl
 
-theorem mem_bounded_iff {S : Finset (Finset Role)} :
-    x ∈ bounded S ↔ InRegion S x ∧ x.others < 4 := by
-  obtain ⟨s, n⟩ := x
-  simp only [bounded, Finset.mem_filter, Finset.mem_image, Finset.mem_product, Finset.mem_range,
-    Prod.exists, mk.injEq, InRegion]
-  exact ⟨fun ⟨⟨_, _, ⟨hs, hn⟩, rfl, rfl⟩, hx⟩ ↦ ⟨⟨hs, hx⟩, hn⟩,
-    fun ⟨⟨hs, hx⟩, hn⟩ ↦ ⟨⟨s, n, ⟨hs, hn⟩, rfl, rfl⟩, hx⟩⟩
+theorem mem_region_iff_minimum_le :
+    x ∈ region S ↔ x.participants ∈ S ∧ minimum x.participants ≤ x.others :=
+  and_congr_right' ne_bot_iff_minimum_le
 
-/-- The minimal elements of a finite set of configurations. -/
-def minimals (T : Finset Configuration) : Finset Configuration :=
-  T.filter fun x ↦ ∀ y ∈ T, y ≤ x → x ≤ y
-
-/-- The minimal configurations with at most three others are the minimal ones of the region,
-which have the fewest others their participants allow. -/
-theorem mem_minimals_bounded_iff {S : Finset (Finset Role)} :
-    x ∈ minimals (bounded S) ↔ Minimal (InRegion S) x := by
-  simp only [minimals, Finset.mem_filter, mem_bounded_iff]
-  constructor
-  · rintro ⟨⟨hx, hlt⟩, hmin⟩
-    exact ⟨hx, fun y hy hyx ↦ hmin y ⟨hy, lt_of_le_of_lt hyx.2 hlt⟩ hyx⟩
-  · rintro ⟨hx, hmin⟩
-    have hle := hmin (y := ⟨x.participants, minimum x.participants⟩)
-      ⟨hx.1, ne_bot_iff_minimum_le.2 le_rfl⟩ ⟨subset_rfl, ne_bot_iff_minimum_le.1 hx.2⟩
-    have h1 : minimum x.participants ≤ 1 := by unfold minimum; split_ifs <;> omega
-    exact ⟨⟨hx, lt_of_le_of_lt (hle.2.trans h1) (by omega)⟩, fun y hy hyx ↦ hmin hy.1 hyx⟩
-
-/-- The configurations of the region of `S` that a number label covers at the least: the exact
-numbers by the count of members, the minimal as the smallest referents of the region, the
-augmented as the rest and the unit augmented as the smallest of the rest, and the plural and
-the approximative numbers as the groups. A system narrows a label further by its other
-labels, as the plural excludes two where there is a dual. -/
-def covered (S : Finset (Finset Role)) : Number → Finset Configuration
-  | .general => bounded S
-  | .singular => (bounded S).filter (·.card = 1)
-  | .dual => (bounded S).filter (·.card = 2)
-  | .trial => (bounded S).filter (·.card = 3)
-  | .minimal => minimals (bounded S)
-  | .augmented => bounded S \ minimals (bounded S)
-  | .unitAugmented => minimals (bounded S \ minimals (bounded S))
-  | .plural | .paucal | .greaterPaucal | .greaterPlural | .globalPlural =>
-    (bounded S).filter (2 ≤ ·.card)
-
-end Configuration
-
-namespace Category
-
-/-- The categories of the referents in the region of `S` that a number label covers. -/
-def ofNumber (S : Finset (Finset Role)) (n : Number) : Finset Category :=
-  (Configuration.covered S n).biUnion fun x ↦ x.category.toFinset
-
-/-- The categories a person, an optional clusivity and a number label cover: those of the
-referents in the region of the person, narrowed by the clusivity, that the label covers. The
-first person without a clusivity is every referent with the speaker, of which the speaker
-alone is the smallest; with one, the inclusive has the speaker and the addressee as its
-smallest and the exclusive the speaker alone. -/
-def ofPersonNumber (p : Person) (cl : Option Clusivity) (n : Number) : Finset Category :=
-  ofNumber (Clusivity.restrict cl p.participantSets) n
-
-/-- Every category is recovered from its person and clusivity at some number label. -/
-theorem ofPersonNumber_person (c : Category) :
-    ∃ n, ofPersonNumber c.person c.clusivity n = {c} := by
-  cases c
-  · exact ⟨.singular, by decide⟩
-  · exact ⟨.singular, by decide⟩
-  · exact ⟨.singular, by decide⟩
-  · exact ⟨.minimal, by decide⟩
-  · exact ⟨.augmented, by decide⟩
-  · exact ⟨.plural, by decide⟩
-  · exact ⟨.plural, by decide⟩
-  · exact ⟨.plural, by decide⟩
-
-/-- No category of a region is both minimal and augmented in it. -/
-theorem disjoint_ofNumber_minimal_augmented :
-    ∀ S, Disjoint (ofNumber S .minimal) (ofNumber S .augmented) := by
-  decide
-
-/-- The inclusive has no singular, its smallest referent being the speaker with the addressee:
-the gap of the systems [bickel-nichols-2005] call the Belhare type. -/
-theorem ofPersonNumber_inclusive_singular :
-    ofPersonNumber .first (some .inclusive) .singular = ∅ := by
-  decide
-
-/-- The singular of an exclusive is the speaker alone, the referent of a first person singular
-without a clusivity: the systems that give the exclusive a singular and those that divide only
-the first person non-singular differ in their categories and not in what is referred to. -/
-theorem ofPersonNumber_exclusive_singular :
-    ofPersonNumber .first (some .exclusive) .singular = ofPersonNumber .first none .singular := by
-  decide
-
-/-- The minimal inclusive is the speaker with the addressee, a referent of two, and the minimal
-exclusive the speaker alone. -/
-theorem ofPersonNumber_minimal :
-    ofPersonNumber .first (some .inclusive) .minimal = {.speakerAddressee} ∧
-      ofPersonNumber .first (some .exclusive) .minimal = {.speaker} := by
-  decide
-
-/-- The unit augmented is the trial of the inclusive and the dual of the other persons. -/
-theorem covered_unitAugmented :
-    Configuration.covered {{.speaker, .addressee}} .unitAugmented =
-        Configuration.covered {{.speaker, .addressee}} .trial ∧
-      ∀ S ∈ ({{{.speaker}}, {{.addressee}}, {∅}} : Finset (Finset (Finset SpeechAct.Role))),
-        Configuration.covered S .unitAugmented = Configuration.covered S .dual := by
-  decide
-
-theorem sharedPerson_ofPersonNumber (p : Person) (cl : Option Clusivity) (n : Number)
-    (h : (ofPersonNumber p cl n).Nonempty) : sharedPerson (ofPersonNumber p cl n) = some p := by
-  revert h; revert p cl n; decide
-
-end Category
-
-end Person
+instance : DecidablePred (· ∈ region S) := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
 /-! ### The configuration of a set of individuals -/
-
-namespace Person.Configuration
-
-open SpeechAct
 
 variable {ι : Type*} [DecidableEq ι] (h : Role → ι) {u v : Finset ι} {r : Role}
 
@@ -410,4 +287,6 @@ theorem exists_le_ofFinset_eq {y : Configuration} (hle : y ≤ ofFinset h u) :
 
 end Injective
 
-end Person.Configuration
+end Configuration
+
+end Person

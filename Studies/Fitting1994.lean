@@ -7,19 +7,27 @@ public import Linglib.Logic.Bilattice.Representation
 /-!
 # Fitting (1994): Kleene's three valued logics and their children
 
-Kleene's strong three-valued logic is the consistent part of Belnap's `FOUR`. Fitting adds a guard
+Kleene's strong three-valued logic is the consistent part of Belnap's `FOUR`. Fitting adds a *guard*
 connective `P : Q`, which is `Q` when `P` is at least true and `⊥` otherwise, and with it defines
-four-valued [Lisp](##landL_toFour) and [weak Kleene](##landW_toFour) connectives that agree with
-the three-valued ones on Kleene's values. The guard and the new connectives make sense in any
-bilattice with negation, where the consistent values stay [closed under them](##isConsistent_landW)
-and, below a common consistent bound, [under gullibility](##isConsistent_kSup).
-[An equivalence holds in a bilinear bilattice exactly when it holds in
-`FOUR`](##Bilinear.equivalent_iff_four).
+four-valued Lisp and weak Kleene connectives that agree with the three-valued ones on Kleene's
+values. The guard and the new connectives make sense in any bilattice with negation, where the
+consistent values stay closed under them and, below a common consistent bound, under gullibility. An
+equivalence holds in a bilinear bilattice exactly when it holds in `FOUR`.
+
+## Main results
+
+* `Fitting1994.landL_toFour`, `Fitting1994.landW_toFour`: the four-valued Lisp and weak Kleene
+  conjunctions agree with the three-valued ones.
+* `Fitting1994.isConsistent_landW`: the consistent values are closed under the weak conjunction.
+* `Fitting1994.isConsistent_kSup`: they are closed under gullibility below a common consistent
+  bound.
+* `Fitting1994.Bilinear.equivalent_iff_four`: an equivalence holds in a bilinear bilattice if and
+  only if it holds in `FOUR`.
 
 ## Implementation notes
 
-* Formulas are evaluated in any bilattice with negation; restriction, requirement and
-  equivalence read them in `FOUR`. The tableaux are not formalized.
+* Formulas are evaluated in any bilattice with negation; restriction, requirement and equivalence
+  read them in `FOUR`. The tableaux are not formalized.
 * Theorem 10.5 is proved as Fitting proves it: for a product `L ⊙ L` of a linear lattice, with
   `ofFour` embedding `FOUR` and `θ_⊤` reading it back, and then for any bilinear bilattice through
   the representation (`Bilattice.negProductIso`). Avron's representation needs only interlacing,
@@ -27,14 +35,14 @@ and, below a common consistent bound, [under gullibility](##isConsistent_kSup).
   one-element bilattice validates every equivalence.
 * The Lisp and weak connectives are definitions on values whose formula counterparts evaluate to
   them by `rfl`, so the collapse covers Fitting's whole list of connectives.
-* The guard is `Bilattice.guard`, defined by Fitting's characterization in the bilattice
-  operations, so his product definition is its coordinate form. Its identities, those among the
-  four bounds of an interlaced bilattice, the failure of the knowledge bounds to be exact, and the
-  closure of the exact and consistent values under the truth operations and negation are
-  substrate (`Bilattice.guard_compl`, `Bilattice.top_kInf_bot`,
-  `Bilattice.not_isExact_ofKnow_top`, `Bilattice.IsConsistent.inf` and their kin).
-* Fitting closes the consistent values under `⊕` for members with a common upper bound. The bound
-  is read as consistent, and the members' consistency then follows from it.
+* The guard is `Bilattice.guard`, defined by Fitting's characterization in the bilattice operations,
+  so his product definition is its coordinate form. Its identities, those among the four bounds of
+  an interlaced bilattice, the failure of the knowledge bounds to be exact, and the closure of the
+  exact and consistent values under the truth operations and negation are substrate
+  (`Bilattice.guard_compl`, `Bilattice.top_kInf_bot`, `Bilattice.not_isExact_ofKnow_top`,
+  `Bilattice.IsConsistent.inf` and their kin).
+* Fitting closes the consistent values under `⊕` for members with a common upper bound. The bound is
+  read as consistent, and the members' consistency then follows from it.
 
 ## References
 

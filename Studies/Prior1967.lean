@@ -9,15 +9,21 @@ public import Mathlib.Order.Sum.Order
 /-!
 # Prior (1967): Past, Present and Future
 
-Chapter III of Prior's book correlates the postulates of tense logic with the structure of time,
-through the reading of `F`, `P`, `G` and `H` as quantifiers over later and earlier dates that
-`Semantics/Tense/Quantificational.lean` takes as its definition. Time's density matters only to a
-strict *later than*: [it refutes `CFpFFp` when discrete](##not_den_int), and
-[a reflexive one verifies it regardless](##den_nonpast). A time with a beginning and no end
-[keeps `CGpFp` and loses its mirror image](##mirror_image_fails). Prior's law `CMNMpNMp`
-[holds exactly when time branches neither way](##cmnmpnmp_iff), which
-[falls short of trichotomy](##cmnmpnmp_not_trichotomous), and `CFPpAApPpFp` and `CPFpAApPpFp`
-[come apart on a fork](##fork_asymmetry).
+Prior correlates the postulates of tense logic with the structure of time, through the reading of
+`F`, `P`, `G` and `H` as quantifiers over later and earlier dates (Chapter III). The density of time
+matters only to a strict *later than*. A discrete time refutes `CFpFFp` under a strict relation, and
+a reflexive relation verifies it regardless. A time with a beginning and no end keeps `CGpFp` and
+loses its mirror image. Prior's law `CMNMpNMp` holds exactly when time branches neither way, which
+falls short of trichotomy, and `CFPpAApPpFp` and `CPFpAApPpFp` come apart on a fork.
+
+## Main results
+
+* `Prior1967.not_den_int`: a strict relation on a discrete time refutes `CFpFFp`.
+* `Prior1967.den_nonpast`: a reflexive relation verifies it.
+* `Prior1967.mirror_image_fails`: a time with a beginning and no end loses the mirror image of
+  `CGpFp`.
+* `Prior1967.cmnmpnmp_iff`: `CMNMpNMp` holds if and only if time branches neither way.
+* `Prior1967.fork_asymmetry`: `CFPpAApPpFp` and `CPFpAApPpFp` come apart on a fork.
 
 ## TODO
 

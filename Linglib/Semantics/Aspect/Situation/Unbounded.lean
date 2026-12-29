@@ -6,25 +6,26 @@ public import Linglib.Semantics.Mereology.Unbounded
 /-!
 # Unbounded verb phrases
 
-Kiparsky's rule is that a verb phrase is unbounded if its verb or its object is. This file derives
-the half of the rule that concerns the object, for a verb whose thematic relation is strictly
-incremental. Along a summative relation with unique participants that maps to subevents and to
-subobjects, and that relates atoms to atoms, the verb phrase of an object predicate whose members
-all take part in some event is unbounded exactly when the object predicate is.
+Kiparsky's rule is that a verb phrase is unbounded if its verb or its object is. *Eat apples* is
+unbounded, for example, and *eat an apple* is not. The half of the rule that concerns the object
+follows for a verb whose thematic relation is strictly incremental. Along a summative relation with
+unique participants that maps to subevents and to subobjects, and that relates atoms to atoms, the
+verb phrase of an object predicate whose members all take part in some event is unbounded if and
+only if the object predicate is.
 
 Each of the three conditions of unboundedness carries over under its own hypotheses, and so does
 each converse. Cumulativity carries over to the verb phrase along a summative relation with unique
-participants, and back along one that maps to subobjects. Divisiveness carries over along a
-relation that maps to subevents and relates atomic objects to atomic events only, and back along
-one that maps to subobjects and relates atomic events to atomic objects only. The failure of
-quantization carries over along a relation that maps to subevents.
+participants, and back along one that maps to subobjects. Divisiveness carries over along a relation
+that maps to subevents and relates atomic objects to atomic events only, and back along one that
+maps to subobjects and relates atomic events to atomic objects only. The failure of quantization
+carries over along a relation that maps to subevents.
 
 ## Main results
 
-* `Mereology.Boundedness.IsCumulative.vp`, `Mereology.Boundedness.IsCumulative.of_vp`:
-  cumulativity of the object predicate and of the verb phrase.
-* `Mereology.Boundedness.IsDivisive.vp`, `Mereology.Boundedness.IsDivisive.of_vp`: divisiveness
+* `Mereology.Boundedness.IsCumulative.vp`, `Mereology.Boundedness.IsCumulative.of_vp`: cumulativity
   of the object predicate and of the verb phrase.
+* `Mereology.Boundedness.IsDivisive.vp`, `Mereology.Boundedness.IsDivisive.of_vp`: divisiveness of
+  the object predicate and of the verb phrase.
 * `Aspect.not_qua_vp`: an object predicate that is not quantized gives a verb phrase that is not.
 * `Aspect.isUnbounded_vp_iff`, `Aspect.SINC.isUnbounded_vp_iff`: the verb phrase is unbounded iff
   the object predicate is.
@@ -32,8 +33,8 @@ quantization carries over along a relation that maps to subevents.
 ## Implementation notes
 
 The hypothesis on atoms is not one of Krifka's conditions on thematic relations. Divisiveness in
-Kiparsky's sense exempts atoms, and the proofs use that the events of atomic objects are atoms
-and conversely.
+Kiparsky's sense exempts atoms, and the proofs use that the events of atomic objects are atoms and
+conversely.
 
 For a single object the verb phrase is the predicate of events the relation gives that object
 (`Aspect.vp_eq`), so the half of the rule that concerns the verb holds by definition there. No

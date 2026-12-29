@@ -89,7 +89,7 @@ open ModalLogic
 variable {Entity : Type*} {State Event : Type u} (M : Model State Event)
   (θ : Entity → Event → Prop) (P : Entity → State → Prop) (Q : Event → Prop)
 
-/-- The denotation of a template in `M`: a relation between an actor, an undergoer and an
+/-- The denotation of a template in `M` is a relation between an actor, an undergoer and an
 eventuality of the template's sort, given a thematic relation `θ`, a state predicate `P` and a
 manner `Q`. -/
 def denote : {σ : Eventuality} → Template σ → Entity → Entity → σ.Carrier State Event → Prop

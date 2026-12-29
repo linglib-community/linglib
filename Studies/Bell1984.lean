@@ -9,26 +9,33 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Bell (1984): Language style as audience design
 
-A speaker designs her style for her audience, so variation within one speaker derives from
-variation between speakers. Audience roles are [ordered](##Bell1984.AudienceRole.le_iff) by
-whether the speaker knows, ratifies and addresses the hearer, and a family of effects graded by
-that order [varies by a role only if it varies by every closer
-one](##Bell1984.Graded.isLowerSet_support). A speaker who approaches her addressees without
-overshooting them [shifts no further than her community
-differs](##Bell1984.Accommodates.diam_range_le). Against the speakers one addressee hears, with
-convergence by a fraction $c_\uparrow$ toward higher levels and $c_\downarrow$ toward lower
-ones, style stays within social variation [exactly when $c_\uparrow + c_\downarrow \le
-1$](##Bell1984.diam_style_le_diam_social_iff).
+A speaker designs a style for an audience, so variation within one speaker derives from variation
+between speakers. Audience roles are ordered by whether the speaker knows, ratifies and addresses
+the hearer, and a family of effects graded by that order varies by a role only if it varies by every
+closer one. A speaker who approaches the addressees without overshooting them shifts no further than
+the community differs. Against the speakers one addressee hears, with convergence by a fraction
+$c_\uparrow$ toward higher levels and $c_\downarrow$ toward lower ones, style stays within social
+variation exactly when $c_\uparrow + c_\downarrow \le 1$.
+
+## Main results
+
+* `Bell1984.AudienceRole.le_iff`: the audience roles are ordered by whether the speaker knows,
+  ratifies and addresses the hearer.
+* `Bell1984.Graded.isLowerSet_support`: graded effects vary by a role only if they vary by every
+  closer one.
+* `Bell1984.Accommodates.diam_range_le`: a speaker who does not overshoot shifts no further than the
+  community differs.
+* `Bell1984.diam_style_le_diam_social_iff`: style stays within social variation if and only if
+  $c_\uparrow + c_\downarrow \le 1$.
 
 ## Implementation notes
 
 * The level of a variable is a real number indexed by speaker and addressee, both drawn from one
-  community, and a speaker's base level is her level to an addressee like herself, as Bell takes
-  the travel assistant's.
-* Convergence is two constant fractions, one toward addressees whose level is higher and one
-  toward those whose level is lower. Bell reports the travel assistant going a little more than
-  halfway to the classes below her own and shifting slightly and inconsistently toward those
-  above.
+  community, and a speaker's base level is her level to an addressee like herself, as Bell takes the
+  travel assistant's.
+* Convergence is two constant fractions, one toward addressees whose level is higher and one toward
+  those whose level is lower. Bell reports the travel assistant going a little more than halfway to
+  the classes below her own and shifting slightly and inconsistently toward those above.
 * The quantitative hypothesis is stated with a weak clause for a pair of zero effects, since an
   indicator has no addressee effect and no auditor effect.
 * Persons are those of `Person`: the speaker is first person, the addressee second, and the
@@ -139,8 +146,9 @@ example : (outsiderShift .e .ai).auditor = 0 ∧ 0 < (outsiderShift .e .ai).addr
 
 /-! ### Attention paid to speech -/
 
-/-- For (th) the subject is more standard facing the interviewer whether or not he hears himself,
-while masking his voice lowers the standard variant only when he faces the interviewer. -/
+/-- For (th) the subject is more standard facing the interviewer whether or not the subject's own
+voice is audible, while masking it lowers the standard variant only when the subject faces the
+interviewer. -/
 theorem th_facing_and_noise :
     (∀ n, (thStandard n .notFacing).percent < (thStandard n .facing).percent) ∧
       (thStandard .quiet .notFacing).percent < (thStandard .noise .notFacing).percent := by
@@ -172,12 +180,13 @@ section Accommodation
 
 variable {I : Type*} {level : I → I → ℝ} {b : I → ℝ} {c : ℝ}
 
-/-- A community accommodates when each speaker's level to an addressee lies between her base
-level and the addressee's: she approaches the addressee and does not overshoot. -/
+/-- A community accommodates when each speaker's level to an addressee lies between the speaker's
+base level and the addressee's, so that the speaker approaches the addressee and does not
+overshoot. -/
 def Accommodates (level : I → I → ℝ) : Prop :=
   ∀ s a, level s a ∈ segment ℝ (level s s) (level a a)
 
-/-- An accommodating speaker's range of style is at most the range of base levels in her
+/-- An accommodating speaker's range of style is at most the range of base levels in the
 community. -/
 theorem Accommodates.diam_range_le (h : Accommodates level)
     (hb : Bornology.IsBounded (range fun i ↦ level i i)) (s : I) :
@@ -187,8 +196,8 @@ theorem Accommodates.diam_range_le (h : Accommodates level)
   rintro _ ⟨a, rfl⟩
   exact segment_subset_convexHull (s := range fun i ↦ level i i) ⟨s, rfl⟩ ⟨a, rfl⟩ (h s a)
 
-/-- Every speaker goes the fraction `cUp` of the way to an addressee whose level is at least her
-own, and the fraction `cDown` of the way to one whose level is lower. -/
+/-- Every speaker goes the fraction `cUp` of the way to an addressee whose level is at least the
+speaker's own, and the fraction `cDown` of the way to one whose level is lower. -/
 noncomputable def converge (b : I → ℝ) (cUp cDown : ℝ) (s a : I) : ℝ :=
   b s + (if b s ≤ b a then cUp else cDown) * (b a - b s)
 

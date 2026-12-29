@@ -1,30 +1,37 @@
 module
 
 public import Linglib.Data.Statistics.MartyEtAl2026
-public import Linglib.Semantics.Presupposition.QuantifiedClause
+public import Linglib.Semantics.Presupposition.Formula.Basic
+public import Linglib.Semantics.Presupposition.LocalContext.Quantified
 public import Linglib.Semantics.Quantifier.UniversalInference
 public import Mathlib.Tactic.NormNum.Ineq
 public import Studies.George2008
 
 /-!
-# Marty, Elliott, Kalomoiros and Romoli (2026): quantifying presupposition projection
+# Marty, Elliott, Kalomoiros and Romoli (2026): Quantifying presupposition projection
 
-Marty, Elliott, Kalomoiros and Romoli test how the existence presupposition of *the present in
-front of him* and the gender presupposition of *her* project from the scope of *each*, *none* and
-*exactly one*, against pictures of four children (`Data/Statistics/MartyEtAl2026`). Each of their
-interpretive options is a trivalent quantifier, from a quantifier and a three-valued scope to a
-three-valued sentence; the options [reproduce Table 2](##MartyEtAl2026.Reading.accepts_iff) but
-for one cell, and Strong Kleene [agrees with universal
-projection](##MartyEtAl2026.deployQuantifier_eq_true_iff_universalProjection) on these quantifiers.
-Only intermediate projection [separates the target pictures of the negated *exactly one* as
-observed](##MartyEtAl2026.accepts_nmNeg_iff), and the model that adds it to universal projection
-and local accommodation [fits best](##MartyEtAl2026.modelFits_best).
+Marty, Elliott, Kalomoiros and Romoli test how the existence presupposition of *the present in front
+of him* and the gender presupposition of *her* project from the scope of *each*, *none* and *exactly
+one*, against pictures of four children. Each of their interpretive options is a trivalent
+quantifier, from a quantifier and a three-valued scope to a three-valued sentence. Strong Kleene
+agrees with universal projection on these quantifiers. Only intermediate projection separates the
+target pictures of the negated *exactly one* as observed, and the model that adds it to universal
+projection and local accommodation fits best.
+
+## Main results
+
+* `MartyEtAl2026.Reading.accepts_iff`: which pictures each reading accepts.
+* `MartyEtAl2026.deployQuantifier_eq_true_iff_universalProjection`: Strong Kleene agrees with
+  universal projection.
+* `MartyEtAl2026.accepts_nmNeg_iff`: only intermediate projection separates the pictures of the
+  negated *exactly one*.
+* `MartyEtAl2026.modelFits_best`: the model with intermediate projection fits best.
 
 ## Implementation notes
 
 * A sentence is accepted at a picture under an option where its value is true, presupposition and
-  assertion conjoined as in §2. Local accommodation is ambiguous between the scope and the
-  trigger, so its value is the join of the two.
+  assertion conjoined as in §2. Local accommodation is ambiguous between the scope and the trigger,
+  so its value is the join of the two.
 * Intermediate projection is George's 2008 deployment with concern for disappointment, the theory
   note 5 credits with it alone.
 
@@ -126,8 +133,25 @@ theorem Sentence.quantifier_apply (s : Sentence) (X : Set (Fin children)) :
 /-- The nuclear scope of a target sentence (2), *opened the present in front of him*, a trigger of
 the presupposition, negated in nm-neg. -/
 def Sentence.scope : Sentence → Formula Atom
-  | .nmNeg => .not (.trigger .presupposition .opened)
+  | .nmNeg => .neg (Formula.trigger .presupposition .opened)
   | _ => .trigger .presupposition .opened
+
+/-- A quantified clause `(Q R. S)` is a quantifier with a restrictor and a nuclear scope. The
+restrictor and the scope are formulas whose atoms denote sets of world–individual pairs, so they
+contain no quantifiers. -/
+structure QuantifiedClause (Atom : Type*) where
+  /-- The quantifier. -/
+  quantifier : NumberTree
+  /-- The restrictor. -/
+  restrictor : Formula Atom
+  /-- The nuclear scope. -/
+  scope : Formula Atom
+
+/-- The set of worlds where a quantified clause is true under the interpretation `I` of its atoms.
+-/
+def QuantifiedClause.truth {Atom W E : Type*} (I : Atom → Set (W × E))
+    (c : QuantifiedClause Atom) : Set W :=
+  scopeTruth c.quantifier (fun w ↦ Prod.mk w ⁻¹' c.restrictor.truth I) (c.scope.truth I)
 
 /-- A target sentence (3) as the quantified clause `(Q child. S)`. -/
 def Sentence.clause (s : Sentence) : QuantifiedClause Atom :=
@@ -158,7 +182,7 @@ theorem Sentence.scopeAt_apply {σ : Type*} (s : Sentence) (π o : σ → Prop) 
       | _ => Trivalent.transplication (ofProp (π (w e))) (ofProp (o (w e))) := by
   cases s <;> by_cases hπ : π (w e) <;> by_cases ho : o (w e) <;>
     simp [Sentence.scopeAt, Sentence.scope, Formula.strongKleene, Formula.eval_trigger,
-      Formula.eval_not, Trivalent.condEvent, interp, Trivalent.ofProp, hπ, ho]
+      Formula.eval_neg, Trivalent.condEvent, interp, Trivalent.ofProp, hπ, ho]
 
 theorem mem_truth_clause_iff {σ : Type*} (s : Sentence) (π o : σ → Prop) [DecidablePred π]
     [DecidablePred o] (w : Fin children → σ) :

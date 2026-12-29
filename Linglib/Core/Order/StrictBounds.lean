@@ -8,10 +8,22 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Strict bounds of a set
 
-`[UPSTREAM]` The strict analogues of mathlib's `upperBounds` and `lowerBounds`:
-`strictUpperBounds s` is the set of points strictly above every element of `s`. They are the
-[polars](##strictUpperBounds_eq_upperPolar) of `<`, as `upperBounds` and `lowerBounds` are the
-polars of `≤`, so they turn unions into intersections and are antitone.
+The *strict upper bounds* of a set `s` are the points strictly above every element of `s`. They are
+the polar of `<`, as the upper bounds are the polar of `≤`, so they turn unions into intersections
+and are antitone.
+
+## Main definitions
+
+* `strictUpperBounds`, `strictLowerBounds`: the strict bounds of a set.
+
+## Main results
+
+* `strictUpperBounds_eq_upperPolar`: strict upper bounds as a polar.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate, the strict analogue of mathlib's `upperBounds` and `lowerBounds`.
+
 -/
 
 @[expose] public section

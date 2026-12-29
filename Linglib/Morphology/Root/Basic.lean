@@ -10,19 +10,27 @@ public import Mathlib.Data.List.Infix
 /-!
 # Roots
 
-Bloomfield calls a form that can be spoken alone a free form and defines a word as a minimum free
-form, one that does not consist of two or more lesser free forms. A word is primary when it
-contains no free form other than itself, and Qin's base definition of a root is a morph that
-occurs in a primary word, a morphological core. The definition is formal: the meaningless *-fer*
-of *refer* is a core. A primary word is either a single free morph or made of bound morphs only,
-so [a morph is a core](##Morphology.isCore_iff) exactly when it is free or combines with bound
-morphs alone into a primary word, and [every primary word is a
-word](##Morphology.IsPrimaryWord.isMinimalFreeForm).
+A *free form* can be spoken alone, and a *word* is a minimum free form, one that does not consist of
+two or more lesser free forms. A word is *primary* if it contains no free form other than itself, as
+*refer* and *cat* do and *cats* does not. A *morphological core* is a morph that occurs in a primary
+word. The definition is formal, so the meaningless *-fer* of *refer* is a core.
+
+## Main definitions
+
+* `Morphology.IsMinimalFreeForm`: words.
+* `Morphology.IsPrimaryWord`: primary words.
+* `Morphology.IsCore`: morphological cores.
+
+## Main results
+
+* `Morphology.isCore_iff`: a morph is a core if and only if it is free or combines with bound morphs
+  alone into a primary word.
+* `Morphology.IsPrimaryWord.isMinimalFreeForm`: every primary word is a word.
 
 ## Implementation notes
 
-Morphs are of an arbitrary type `M` and a language's free forms are a list of lists of them.
-The free forms are assumed not to include the empty form where a lemma needs it.
+Morphs are of an arbitrary type `M` and a language's free forms are a list of lists of them. The
+free forms are assumed not to include the empty form where a lemma needs it.
 
 ## References
 

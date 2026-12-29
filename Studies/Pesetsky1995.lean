@@ -8,30 +8,26 @@ public import Linglib.Languages.English.Adpositions
 /-!
 # Pesetsky (1995): Zero Syntax
 
-In the Cascade of [pesetsky-1995] the dependents of a predicate form a right-branching stack of
-prepositional phrases, each preposition with a phrase in its specifier and the phrase of the
-next preposition as its complement, so that the heads from the predicate downward are linearly
-ordered by c-command. A head moves only into the head that governs it, the next one up. We
-record at each head position the word that stands there, and define one step of head movement:
-the word at a position, when its host is an affix, adjoins to the word at the position above
-and leaves its own position empty, and the result keeps the host of the word above. A sequence
-of heads converges when some sequence of steps leaves no affix outside the word of the
-predicate. We prove that this holds exactly when no affix stands below a head that is not one.
+In a *Cascade* the dependents of a predicate form a right-branching stack of prepositional phrases,
+each preposition with a phrase in its specifier and the phrase of the next preposition as its
+complement, so that the heads from the predicate downward are linearly ordered by c-command. A head
+moves only into the head that governs it, the next one up. A sequence of heads *converges* if some
+sequence of such movements leaves no affix outside the word of the predicate. This holds exactly
+when no affix stands below a head that is not one.
 
-The causative reading of an object-experiencer verb, and of a double object verb with a Causer
-for its subject, comes from a zero preposition CAUS, an affix, which is not selected by the
-predicate and so stands below the prepositions that introduce its selected arguments. *At*,
-*about*, *to* and *for* are not affixes, while the zero preposition G of the double object
-construction is one. A Causer therefore excludes a Target or Subject Matter, *The article in
-the Times angered Bill at the government*, and the prepositional dative, *The war years gave
-his first big success to Mailer*, and allows the double object construction. The zero morpheme
-SUG of *His manner was angry* behaves in the same way. The judgments the book reports for
-these cases are the ones convergence predicts.
+The causative reading of an object-experiencer verb, and of a double object verb with a Causer for
+its subject, comes from a zero preposition CAUS, an affix, which is not selected by the predicate
+and so stands below the prepositions that introduce its selected arguments. *At*, *about*, *to* and
+*for* are not affixes, while the zero preposition G of the double object construction is one. A
+Causer therefore excludes a Target or Subject Matter, *The article in the Times angered Bill at the
+government*, and the prepositional dative, *The war years gave his first big success to Mailer*, and
+allows the double object construction. The zero morpheme SUG of *His manner was angry* behaves in
+the same way.
 
 The Causer is the complement of CAUS, the lowest position of the Cascade, which every specifier
-c-commands, and from there it moves to the specifier of the verb phrase, from which it
-c-commands them. The first is the configuration in which the Experiencer binds into the Causer
-in *Pictures of each other annoyed the kids*.
+c-commands, and from there it moves to the specifier of the verb phrase, from which it c-commands
+them. The first is the configuration in which the Experiencer binds into the Causer in *Pictures of
+each other annoyed the kids*.
 
 ## Implementation notes
 
@@ -40,13 +36,13 @@ in *Pictures of each other annoyed the kids*.
   shares, as CAUS shares that of *at*. A word is written host first, so a step that moves a word
   into an empty position moves it through a trace.
 * That an affix must reach the predicate is stated in the book of CAUS, of G and of SUG, and is
-  required here of every affixal head. The three zero morphemes are one `Morph`, a suffix with
-  no segmental material: they differ in meaning, which a morph does not record, and the account
-  reads only that each is an affix.
-* The prepositional dative has the Theme in the specifier of *to* and the Goal below it, as in
-  the Cascade the book gives for *give books to these people*; the diagram of the
-  prepositional dative with CAUS is labelled with the Goal above *to*. No theorem here
-  depends on which phrase a specifier holds.
+  required here of every affixal head. The three zero morphemes are one `Morph`, a suffix with no
+  segmental material: they differ in meaning, which a morph does not record, and the account reads
+  only that each is an affix.
+* The prepositional dative has the Theme in the specifier of *to* and the Goal below it, as in the
+  Cascade the book gives for *give books to these people*; the diagram of the prepositional dative
+  with CAUS is labelled with the Goal above *to*. No theorem here depends on which phrase a
+  specifier holds.
 * *Hand* and *bring* take a Causer and show no contrast between the two dative frames. The book
   takes such verbs to have a Causer subject without CAUS, and their rows are compared with the
   sequence of heads without it.
@@ -54,14 +50,13 @@ in *Pictures of each other annoyed the kids*.
 
 ## TODO
 
-* The checking account, on which CAUS is on the verb from the start and the preposition CAUS
-  raises to it, and with it the two positions of the Causer and the condition on movement
-  between positions of one θ-role.
-* Strong and weak features: CAUS that suppresses no θ-role, as in *John broke the cookie into
-  little pieces*, need not move, and which verbs take which CAUS is not derived.
-* The unselected prepositions that may stand above or below CAUS, *Interviewing Nixon gave
-  nobody a book at any time*, are covered by the characterization of convergence and have no
-  rows.
+* The checking account, on which CAUS is on the verb from the start and the preposition CAUS raises
+  to it, and with it the two positions of the Causer and the condition on movement between positions
+  of one θ-role.
+* Strong and weak features: CAUS that suppresses no θ-role, as in *John broke the cookie into little
+  pieces*, need not move, and which verbs take which CAUS is not derived.
+* The unselected prepositions that may stand above or below CAUS, *Interviewing Nixon gave nobody a
+  book at any time*, are covered by the characterization of convergence and have no rows.
 
 ## References
 
@@ -236,7 +231,7 @@ def _root_.Pesetsky1995.Examples.Subject.zero : Subject → List Morph
   | .suggestor => [sug]
   | .agent | .experiencer => []
 
-/-- The heads of the Cascade of the predicate `v`: the prepositions of its selected arguments,
+/-- The heads of the Cascade of the predicate `v` are the prepositions of its selected arguments,
 and below them the zero morpheme, which is not selected. -/
 def heads (v : Morph) (s : Subject) (f : Frame) : List Morph := v :: (f.heads ++ s.zero)
 

@@ -9,51 +9,50 @@ public import Mathlib.Data.Finset.Card
 /-!
 # Paradigm linkage
 
-This file defines Stump's paradigm linkage, which realizes a lexeme's content cell `⟨l, σ⟩`
-through form cells `⟨z, τ⟩` of its stems. A linkage is a stem selection, a `Realization` of
-lexemes by stems, together with a lexeme-sensitive property mapping from content property sets
-to form property sets. Each deviation from canonical linkage negates one of its axes, after
-Corbett's canonical typology. Stump maintains that PRAMEN, whose stem is phonologically constant
-across two inflection classes, exhibits "a kind of stem suppletion", on which view heteroclisis
-"simply entails suppletion". Stump's rules of paradigm linkage compete by Pāṇini's principle,
-here the Elsewhere selection of a narrowest applicable rule, and a cell that no rule reaches
-takes the lexeme's root.
+Stump's *paradigm linkage* realizes a lexeme's content cell `⟨l, σ⟩` through form cells `⟨z, τ⟩` of
+its stems. A linkage is a selection of stems for lexemes, together with a lexeme-sensitive property
+mapping from content property sets to form property sets. Each deviation from canonical linkage
+negates one of its axes, after Corbett's canonical typology. Stump maintains that PRAMEN, whose stem
+is phonologically constant across two inflection classes, exhibits "a kind of stem suppletion", on
+which view heteroclisis "simply entails suppletion". Stump's rules of paradigm linkage compete by
+Pāṇini's principle, here the Elsewhere selection of a narrowest applicable rule, and a cell that no
+rule reaches takes the lexeme's root.
 
 ## Main definitions
 
-* `Linkage`, `Linkage.corr`, `Linkage.realized`: the linkage, its form correspondents, and the
-  realized paradigm.
-* `Linkage.IsCanonical`, relative to an identification `ι` of content with form property sets,
-  with the deviations `IsDefective`, `IsSyncretic`, `IsUnfaithful`.
-* `Linkage.IsInvariantAlong`, `Linkage.IsHeteroclite`: per-lexeme invariance and variance of
-  stems along a projection, such as their inflection class.
-* `Linkage.ofFun`, `Linkage.canonical`: the linkage of a stem-choice function.
-* `Linkage.ofRules`: the linkage of rules of paradigm linkage, each cell taking the stem its
-  lexeme's rules realize over the lexeme's root.
-* `Linkage.toInflectionalParadigm`: the inflectional paradigm of a linkage's form
+* `Morphology.Linkage`, `Morphology.Linkage.corr`, `Morphology.Linkage.realized`: the linkage, its
+  form correspondents, and the realized paradigm.
+* `Morphology.Linkage.IsCanonical`, relative to an identification `ι` of content with form property
+  sets, with the deviations `IsDefective`, `IsSyncretic`, `IsUnfaithful`.
+* `Morphology.Linkage.IsInvariantAlong`, `Morphology.Linkage.IsHeteroclite`: per-lexeme invariance
+  and variance of stems along a projection, such as their inflection class.
+* `Morphology.Linkage.ofFun`, `Morphology.Linkage.canonical`: the linkage of a stem-choice function.
+* `Morphology.Linkage.ofRules`: the linkage of rules of paradigm linkage, each cell taking the stem
+  its lexeme's rules realize over the lexeme's root.
+* `Morphology.Linkage.toInflectionalParadigm`: the inflectional paradigm of a linkage's form
   correspondents.
 
 ## Main results
 
-* `Linkage.IsHeteroclite.isSuppletive`, `Linkage.IsHeteroclite.not_isClassDetermined`: heteroclisis
-  entails suppletion, the stems of a heteroclite lexeme being determined by no one class.
-* `Linkage.isInvariantAlong_iff_isInvariant_map`, `Linkage.isHeteroclite_iff_isSuppletive_map`:
-  invariance along a projection and heteroclisis are the invariance and the suppletion of the
-  image of the realization.
-* `Linkage.realized_eq_of_corr_eq`: equal correspondent sets force equal realizations.
-* `Linkage.ofFun_isCanonical_iff`: under an injective identification, the linkage of a stem
-  choice is canonical exactly when each lexeme's stem is constant.
-* `Linkage.ofRules_nil`: with no language-specific rules, the linkage of rules is the canonical
-  linkage of the roots.
+* `Morphology.Linkage.IsHeteroclite.isSuppletive`,
+  `Morphology.Linkage.IsHeteroclite.not_isClassDetermined`: heteroclisis entails suppletion, the
+  stems of a heteroclite lexeme being determined by no one class.
+* `Morphology.Linkage.isInvariantAlong_iff_isInvariant_map`,
+  `Morphology.Linkage.isHeteroclite_iff_isSuppletive_map`: invariance along a projection and
+  heteroclisis are the invariance and the suppletion of the image of the realization.
+* `Morphology.Linkage.realized_eq_of_corr_eq`: equal correspondent sets force equal realizations.
+* `Morphology.Linkage.ofFun_isCanonical_iff`: under an injective identification, the linkage of a
+  stem choice is canonical exactly when each lexeme's stem is constant.
+* `Morphology.Linkage.ofRules_nil`: with no language-specific rules, the linkage of rules is the
+  canonical linkage of the roots.
 
 ## Implementation notes
 
-`IsTotal`, `IsUnivalent`, and the per-lexeme `IsInvariant`, `IsSuppletive`, and
-`IsOverabundant` (Thornton's cell-mates) are inherited from `Realization`; defectiveness and
-syncretism are its `IsDefective` of the stems and `IsSyncretic` of the form correspondents.
-Taking `S = M` and `ι = id` recovers a single type of property sets. The universal default rule
-(5) is not a listed rule of `ofRules` but the fallback of `RuleSet.realizeMinimalD`, the lexeme's
-root.
+`IsTotal`, `IsUnivalent`, and the per-lexeme `IsInvariant`, `IsSuppletive`, and `IsOverabundant`
+(Thornton's cell-mates) are inherited from `Realization`; defectiveness and syncretism are its
+`IsDefective` of the stems and `IsSyncretic` of the form correspondents. Taking `S = M` and `ι = id`
+recovers a single type of property sets. The universal default rule (5) is not a listed rule of
+`ofRules` but the fallback of `RuleSet.realizeMinimalD`, the lexeme's root.
 
 ## References
 

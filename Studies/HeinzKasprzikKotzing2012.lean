@@ -90,7 +90,7 @@ def IsLatticeSpace : Prop := ∀ v, ∃ D : Finset W, D.sup f = v
 /-- The language of a grammar `v` consists of the words mapped at or below it. -/
 def language (v : V) : Set W := {x | f x ≤ v}
 
-/-- The lattice learner's grammar: the join of the nodes of the words seen so far. -/
+/-- The lattice learner's grammar is the join of the nodes of the words seen so far. -/
 def conjecture (σ : List (Option W)) : V := ((σ.reduceOption : Multiset W).map f).sup
 
 /-- The lattice learner conjectures the language of the join of the nodes it has seen. -/

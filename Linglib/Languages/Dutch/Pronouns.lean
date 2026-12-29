@@ -6,18 +6,17 @@ public import Linglib.Syntax.Category.Pronoun.Reference
 /-!
 # Dutch pronouns
 
-This file defines the strong subject pronouns of Dutch. The third person singular distinguishes
-three genders and the plural none; *wij* makes no clusivity distinction. The second person
-distinguishes the familiar *jij* and *jullie* from the polite *u*, a single form for one
-addressee or several that takes singular agreement. The impersonal *men* 'one' is a subject form
-with third person singular agreement.
+In the strong subject pronouns of Dutch the third person singular distinguishes three genders and
+the plural none, and *wij* makes no clusivity distinction. The second person distinguishes the
+familiar *jij* and *jullie* from the polite *u*, a single form for one addressee or several that
+takes singular agreement. The impersonal *men* 'one' is a subject form with third person singular
+agreement.
 
 ## Main definitions
 
 * `Dutch.Pronouns.personal`: the strong subject pronouns.
 * `Dutch.Pronouns.men`: the impersonal pronoun.
-* `Dutch.Pronouns.addresseeSg`, `Dutch.Pronouns.addresseePl`: the pronouns of address at each
-  grade.
+* `Dutch.Pronouns.addresseeSg`, `Dutch.Pronouns.addresseePl`: the pronouns of address at each grade.
 
 ## Main results
 

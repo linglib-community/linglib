@@ -30,8 +30,8 @@ the set of states may be infinite.
 
 @[expose] public section
 
-/-- A partial Moore machine: a partial transition on states for each input letter, and an output
-at each state. -/
+/-- A partial Moore machine consists of a partial transition on states for each input letter, and an
+output at each state. -/
 structure PartialMoore (σ α β : Type*) where
   /-- The state a letter leads to, if the transition is defined. -/
   step : σ → α → Option σ

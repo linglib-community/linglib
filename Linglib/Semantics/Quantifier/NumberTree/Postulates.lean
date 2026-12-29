@@ -5,15 +5,15 @@ public import Linglib.Semantics.Quantifier.NumberTree.Basic
 /-!
 # Van Benthem's postulates on the tree of numbers
 
-This file defines van Benthem's postulates of variety, continuity, absence of deadlock and
-uniformity for a tree of numbers, and proves that *all*, *some*, *no* and *not all* are the only
-trees that satisfy them.
+Van Benthem states four postulates on a tree of numbers, which are variety, continuity, absence of
+deadlock and uniformity. The trees of *all*, *some*, *no* and *not all* are the only ones that
+satisfy them.
 
 ## Main definitions
 
 * `Quantifier.NumberTree.Variety`: the tree holds somewhere and fails somewhere.
-* `Quantifier.NumberTree.Cont`: the tree and its complement each meet every row in an
-  uninterrupted stretch.
+* `Quantifier.NumberTree.Cont`: the tree and its complement each meet every row in an uninterrupted
+  stretch.
 * `Quantifier.NumberTree.Plus`: neither the tree nor its complement reaches a deadlock.
 * `Quantifier.NumberTree.Uniform`: adding an individual has the same outcomes wherever the tree
   holds, and the same outcomes wherever it fails.
@@ -26,9 +26,9 @@ trees that satisfy them.
 ## Implementation notes
 
 `Variety` asks only that the quantifier hold somewhere and fail somewhere. Van Benthem's VAR is
-stronger in both of its versions, so results assuming `Variety` apply under VAR. His paper asks
-for a presence and an absence among the points `(0, 0)`, `(1, 0)` and `(0, 1)`, and the book's
-chapter on quantifiers asks for both in every row below the top.
+stronger in both of its versions, so results assuming `Variety` apply under VAR. His paper asks for
+a presence and an absence among the points `(0, 0)`, `(1, 0)` and `(0, 1)`, and the book's chapter
+on quantifiers asks for both in every row below the top.
 
 Continuity, absence of deadlock and uniformity each treat presence and absence of the quantifier
 alike. Each is stated as a condition on presence that is imposed on the quantifier and on its

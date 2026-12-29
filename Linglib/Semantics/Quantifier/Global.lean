@@ -7,20 +7,18 @@ public import Mathlib.SetTheory.Cardinal.NatCard
 /-!
 # Global quantifiers
 
-A determiner has a denotation on every universe, not on one. This file defines global quantifiers
-and global determiner denotations, which give a value on every finite universe, and the
-conditions that tie the values on different universes together:
+A determiner has a denotation on every universe, not on one. *Global quantifiers* and *global
+determiner denotations* give a value on every finite universe. Three conditions tie the values on
+different universes together:
 
-* isomorphism closure, `Isom`: an equivalence of universes carries the value on one to the value
-  on the other;
+* isomorphism closure: an equivalence of universes carries the value on one to the value on the
+  other;
 * extension: enlarging the universe does not change the value at sets inside the smaller one;
 * constancy: the two together, invariance along every embedding of universes.
 
-We prove that the conservative constant global determiner denotations are exactly the trees of
-numbers, and that they are the relativizations of the isomorphism-closed global quantifiers,
-where the relativization of a quantifier evaluates it on the restrictor as the universe. We then
-define the global denotations of the determiners of `Quantifier/Basic.lean` and
-`Quantifier/Counting.lean`, and the determiner symbols that name them.
+The conservative constant global determiner denotations are exactly the trees of numbers, and they
+are the relativizations of the isomorphism-closed global quantifiers, where the relativization of a
+quantifier evaluates it on the restrictor as the universe.
 
 ## Main results
 
@@ -43,18 +41,18 @@ define the global denotations of the determiners of `Quantifier/Basic.lean` and
 
 Every determiner symbol has one denotation, the global determiner denotation of its tree.
 
-A type is not a subset of another type, so extension is stated for a subset `M` of a universe
-`β` and the universe `↥M`. Extension therefore relates a universe only to its subtypes; it is
+A type is not a subset of another type, so extension is stated for a subset `M` of a universe `β`
+and the universe `↥M`. Extension therefore relates a universe only to its subtypes; it is
 isomorphism closure that relates universes presented by unrelated types. The two together are
 invariance along every embedding of universes, `Det.Family.Constant`, which is the condition the
 theorems about global quantifiers assume.
 
-Relativization evaluates a quantifier on the universe `↥A`, so relativizing on a subset of a
-subset reaches a subtype of a subtype rather than the subset itself. Peters and Westerståhl's
+Relativization evaluates a quantifier on the universe `↥A`, so relativizing on a subset of a subset
+reaches a subtype of a subtype rather than the subset itself. Peters and Westerståhl's
 identification of the relativizations with the conservative extensional determiner denotations
 therefore holds here for isomorphism-closed quantifiers. Elements of one type are not elements of
-another, so the global quantifiers that set theory allows to single out an element across
-universes, such as the Montague lift of a fixed individual, have no counterpart among these.
+another, so the global quantifiers that set theory allows to single out an element across universes,
+such as the Montague lift of a fixed individual, have no counterpart among these.
 
 ## References
 

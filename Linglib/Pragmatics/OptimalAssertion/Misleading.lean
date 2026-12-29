@@ -67,7 +67,7 @@ theorem IsOptimal.not_isMisleading (h : S.IsOptimal r f) (hf₀ : S.Admissible f
   linarith [hcost f h.admissible, hbest a]
 
 /-- If the expert gives weight to the worlds at which the action `b` is better than the one an
-answer induces, the answer is misleading under some prior of his with the same null sets. -/
+answer induces, the answer is misleading under some prior of the expert with the same null sets. -/
 theorem exists_expert_isMisleading [Finite W] [DiscreteMeasurableSpace W]
     [IsFiniteMeasure S.expert] {b : A}
     (hb : S.expert {w | S.utility w (r f) < S.utility w b} ≠ 0) :

@@ -5,33 +5,33 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Finnish case
 
-Karlsson's table of cases lists fifteen, with their endings in the singular: the nominative,
-which has none, the genitive -n, the accusative -t, which only the personal pronouns and *kuka*
-'who' take, as in *häne-t* 'him, her', the partitive -A, the six local cases, and the essive
--nA, the translative -ksi, the comitative -ine, the abessive -ttA and the instructive -n. The
-local cases are structured along two dimensions, location, inside or outside, and direction,
-static, away from or towards. The internal cases are the inessive -ssA 'in', the elative -stA
-'out of' and the illative -Vn 'into', and the external cases the adessive -llA 'on', the ablative
--ltA 'off' and the allative -lle 'onto'.
+Karlsson's table of cases lists fifteen, with their endings in the singular: the nominative, which
+has none, the genitive -n, the accusative -t, which only the personal pronouns and *kuka* 'who'
+take, as in *häne-t* 'him, her', the partitive -A, the six local cases, and the essive -nA, the
+translative -ksi, the comitative -ine, the abessive -ttA and the instructive -n. The local cases are
+structured along two dimensions, location, inside or outside, and direction, static, away from or
+towards. The internal cases are the inessive -ssA 'in', the elative -stA 'out of' and the illative
+-Vn 'into', and the external cases the adessive -llA 'on', the ablative -ltA 'off' and the allative
+-lle 'onto'.
 
-Finnish has no surface series, which Hungarian has (`Hungarian.Case`), and no dative, and the
-external cases do the work of both: the adessive, ablative and allative also mean on, off and
-towards a surface, and the allative marks the recipient, as in *minu-lle* 'to me'. The adessive
-also expresses the instrument. The instructive, a case of manner, means, instrument, location or
-time found mostly in fixed plural expressions, is labelled the instrumental; its singular ending
-is the genitive's, as in *jala-n* 'on foot' beside *auto-n* 'of a car'.
+Finnish has no surface series, which Hungarian has, and no dative, and the external cases do the
+work of both: the adessive, ablative and allative also mean on, off and towards a surface, and the
+allative marks the recipient, as in *minu-lle* 'to me'. The adessive also expresses the instrument.
+The instructive, a case of manner, means, instrument, location or time found mostly in fixed plural
+expressions, is labelled the instrumental, and its singular ending is the genitive's, as in *jala-n*
+'on foot' beside *auto-n* 'of a car'.
 
 The nominative, the genitive and the partitive each mark both subjects and objects, and the
 accusative objects alone. The subject of a transitive verb is nominative, or genitive with verbs of
 necessity; that of an intransitive verb can also be partitive. Which case an object takes depends on
-polarity, on result and quantity, and on the kind of nominal (`Studies/Karlsson2017.lean`). An
-object in a case other than the nominative is set off from the subject, whichever case it is.
+polarity, on result and quantity, and on the kind of nominal. An object in a case other than the
+nominative is set off from the subject, whichever case it is.
 
 ## Main definitions
 
 * `Finnish.Case`: the fifteen cases, in the order of Karlsson's table.
-* `Finnish.Case.label`, `Finnish.Case.functions`: the comparative value each case is named for,
-  and the functions it marks.
+* `Finnish.Case.label`, `Finnish.Case.functions`: the comparative value each case is named for, and
+  the functions it marks.
 * `Finnish.marking`: the case of each argument role, by the case of the object.
 
 ## Main results
@@ -39,8 +39,8 @@ object in a case other than the nominative is set off from the subject, whicheve
 * `Finnish.Case.label_matches_functions`: each case marks the functions its comparative value is
   named for.
 * `Finnish.Case.dat_matches_functions_iff`: the allative is the comparative dative of Finnish.
-* `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source
-  and goal in each configuration.
+* `Finnish.Case.existsUnique_spatial_mem_functions_iff`: one case marks each of location, source and
+  goal in each configuration.
 * `Finnish.isMarker_object_iff`: the genitive, the partitive and the accusative are each an
   accusative marker where they mark the object, and a nominative object has no marker of its own.
 

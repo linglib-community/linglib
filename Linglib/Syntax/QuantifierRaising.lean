@@ -13,29 +13,26 @@ public import Linglib.Syntax.Projection.Tree
 /-!
 # Quantifier Raising
 
-Quantifier Raising moves a constituent to the edge of a tree that contains it, leaving a trace
-that a binder of the same index abstracts over, so that the moved constituent combines with the
-rest of the tree as its scope. The movement is covert: a tree is pronounced as it stands and
-interpreted as one of its logical forms, the trees that steps of raising derive from it.
+*Quantifier Raising* moves a constituent to the edge of a tree that contains it, leaving a trace
+that a binder of the same index abstracts over, so that the moved constituent combines with the rest
+of the tree as its scope. The movement is covert, so a tree is pronounced as it stands and
+interpreted as one of its *logical forms*, the trees that steps of raising derive from it.
 
-A step rewrites a subtree in place. It takes a constituent of the subtree to the subtree's edge,
-and it may not take the constituent out of a scope island. A theory of islands says which phrases
-are islands for which constituents, since a clause may confine one quantifier and not another. The
+A step rewrites a subtree in place. It takes a constituent of the subtree to the subtree's edge, and
+it may not take the constituent out of a scope island. A theory of islands says which phrases are
+islands for which constituents, since a clause may confine one quantifier and not another. The
 islands around a constituent generate a command relation, and raising to the edge of a tree passes
 no island when the constituent commands the root under it.
 
 The same relation gives the scope that any number of steps can produce. On the theories where the
 islands for the words in `K` are the phrases with a category in `Q`, a constituent can take scope
-over another exactly when it commands it under the islands for it, in the sentence as it is
-pronounced. One direction raises the constituent to the edge of the least subtree that contains
-both. For the other, no step takes a word out of an island: in every logical form a word in `K` has
-at least as many phrases with a category in `Q` around it as it had in the tree, counting those
-whose words are all among the words of the original island.
+over another if and only if it commands it under the islands for it, in the sentence as it is
+pronounced.
 
 ## Main definitions
 
-* `PhraseStructure.Tree.raise`, `PhraseStructure.Tree.raiseOf`: the constituent at an address,
-  or a given constituent, raised to the edge of the tree.
+* `PhraseStructure.Tree.raise`, `PhraseStructure.Tree.raiseOf`: the constituent at an address, or a
+  given constituent, raised to the edge of the tree.
 * `PhraseStructure.Tree.PassesNoIsland`: a constituent passes no island on its way to the edge.
 * `PhraseStructure.Tree.Raises`: one step of raising, within any subtree.
 * `PhraseStructure.Tree.IsLogicalForm`: the trees that raising derives from a tree.
@@ -73,8 +70,8 @@ vacuous, both of which [heim-kratzer-1998] prohibit.
 
 `IslandFor` reads the constituent through the words it contains, so a word that occurs twice in a
 sentence is not told apart from its other occurrence, and the characterization of scope asks that
-the words of the constituent occur once. It also asks that the constituent be no lower segment of
-an adjunction, which raising would make a phrase of its own.
+the words of the constituent occur once. It also asks that the constituent be no lower segment of an
+adjunction, which raising would make a phrase of its own.
 
 ## References
 
@@ -92,8 +89,8 @@ open scoped SetRel
 
 variable {C W : Type*}
 
-/-- Quantifier Raising of the constituent at `p`: it adjoins to the tree, leaving a trace of index
-`n` that a binder of the same index abstracts over. -/
+/-- `t.raise n p` is `t` with the constituent at `p` raised by *Quantifier Raising*. The constituent
+adjoins to the tree, leaving a trace of index `n` that a binder of the same index abstracts over. -/
 def raise (n : ℕ) (p : GornAddress) (t : Tree C W) : Tree C W :=
   match t[p]? with
   | some a => adjoin t.cat [a, bind n t.cat (t.replaceAt p (trace n (Tree.cat a)))]
@@ -107,7 +104,7 @@ theorem raise_of_getElem?_eq_none {t : Tree C W} {p : GornAddress} (h : t[p]? = 
     t.raise n p = t := by
   simp [raise, h]
 
-/-- Quantifier Raising of the first occurrence of the constituent `a`. -/
+/-- `t.raiseOf n a` is `t` with the first occurrence of the constituent `a` raised. -/
 def raiseOf [DecidableEq C] [DecidableEq W] (t : Tree C W) (n : ℕ) (a : Tree C W) : Tree C W :=
   match t.addressOf? a with
   | some p => t.raise n p
@@ -125,13 +122,9 @@ theorem terminals_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
   · rw [raise_of_getElem?_eq_none h]
   · rw [raise_of_getElem? h, adjoin, terminals_phrase]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, terminals_bind]
-    have h₁ := RoseTree.leafList_replaceAt h (trace n (Tree.cat a))
-    have h₂ := RoseTree.take_append_leafList_append_drop h
-    rw [terminals, terminals, terminals, h₁]
-    conv_rhs => rw [← h₂]
-    simp only [List.filterMap_append]
+    obtain ⟨pre, post, ht, hnew⟩ := RoseTree.exists_filterMap_leafList_eq Label.terminal? h
     have : (trace n (Tree.cat a) : Tree C W).leafList.filterMap Label.terminal? = [] := rfl
-    rw [this, List.append_nil, List.append_assoc]
+    rw [terminals, terminals, terminals, hnew, ht, this, List.append_nil, List.append_assoc]
     exact List.perm_append_comm_assoc _ _ _
 
 theorem yield_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
@@ -164,8 +157,8 @@ unrestricted theory is `⊥`. -/
 
 variable [DecidableEq C] {I I' : Tree C W → Tree C W → Prop} {t t' a b : Tree C W}
 
-/-- The constituent at `p` passes no island of `I` on its way to the edge of `t` when it commands
-the root under the islands for it: no island properly dominates it but `t` itself. -/
+/-- The constituent at `p` passes no island of `I` on its way to the edge of `t` if it commands the
+root under the islands for it, that is, if no island but `t` itself properly dominates it. -/
 def PassesNoIsland (I : Tree C W → Tree C W → Prop) (t : Tree C W) (p : GornAddress) : Prop :=
   ∀ a ∈ t[p]?, p ~[C[topSegmentsWhere (I a) t]] 1
 
@@ -199,12 +192,12 @@ theorem passesNoIsland_iff_of_getElem? {s : Tree C W} {q p : GornAddress} (h : t
 
 /-! ### Logical forms -/
 
-/-- One step of covert movement under the islands `I`: a constituent of a subtree raises to that
-subtree's edge, passing no island. -/
+/-- One step of covert movement under the islands `I` raises a constituent of a subtree to the edge
+of that subtree, passing no island. -/
 def Raises (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W → Prop :=
   RoseTree.Rewrites fun s s' ↦ ∃ n p, (s[p]?).isSome ∧ PassesNoIsland I s p ∧ Tree.raise n p s = s'
 
-/-- `t'` is a logical form of `t` under the islands `I` when covert movement derives it. -/
+/-- `t'` is a *logical form* of `t` under the islands `I` if covert movement derives it from `t`. -/
 def IsLogicalForm (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W → Prop :=
   Relation.ReflTransGen (Raises I)
 
@@ -218,11 +211,8 @@ theorem Raises.mono (h : I ≤ I') (ht : Raises I' t t') : Raises I t t' :=
 
 theorem Raises.terminals_perm (h : Raises I t t') : t'.terminals.Perm t.terminals := by
   obtain ⟨q, s, _, hq, ⟨n, p, -, -, rfl⟩, rfl⟩ := RoseTree.rewrites_iff_exists_replaceAt.1 h
-  have h₁ := RoseTree.leafList_replaceAt hq (Tree.raise n p s)
-  have h₂ := RoseTree.take_append_leafList_append_drop hq
-  rw [terminals, terminals, h₁]
-  conv_rhs => rw [← h₂]
-  simp only [List.filterMap_append]
+  obtain ⟨pre, post, ht, hnew⟩ := RoseTree.exists_filterMap_leafList_eq Label.terminal? hq
+  rw [terminals, terminals, hnew, ht]
   exact ((terminals_raise_perm n p s).append_left _).append_right _
 
 namespace IsLogicalForm

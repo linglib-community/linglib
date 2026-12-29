@@ -10,15 +10,21 @@ public import Linglib.Core.Probability.StrongLaw
 /-!
 # Icard, Kominsky and Knobe (2017): Normality and actual causal strength
 
-Icard, Kominsky and Knobe measure actual causal strength by a cause's sufficiency weighted by its
+Icard, Kominsky and Knobe measure *actual causal strength* by a cause's sufficiency weighted by its
 probability plus its necessity weighted by the probability of its absence, the probabilities being
-sampling propensities that rise with normality and the measure the limit of a
-[sampling algorithm](##ae_tendsto_hits). On the collider $C \to E \leftarrow A$ it is
-$P(C)P(A) - P(C) + 1$ for conjoined causes and $P(C)$ for disjoined ones, so it
-[meets](##strength_desiderata) the three desiderata drawn from earlier findings and a fourth,
-abnormal deflation (with disjoined causes, a less normal $C$ is less causal), which
-[no existing measure meets](##not_abnormalDeflation) and both experiments'
-[mean ratings](##strength_lt_iff_ratings) bear out.
+sampling propensities that rise with normality and the measure the limit of a sampling algorithm. On
+the collider $C \to E \leftarrow A$ it is $P(C)P(A) - P(C) + 1$ for conjoined causes and $P(C)$ for
+disjoined ones, so it meets the three desiderata drawn from earlier findings and a fourth, *abnormal
+deflation* (with disjoined causes, a less normal $C$ is less causal), which no existing measure
+meets and both experiments' mean ratings bear out.
+
+## Main results
+
+* `IcardEtAl2017.ae_tendsto_hits`: the measure is the limit of a sampling algorithm.
+* `IcardEtAl2017.strength_desiderata`: it meets the four desiderata.
+* `IcardEtAl2017.ExistingMeasure.not_abnormalDeflation`: the existing measures do not meet abnormal
+  deflation.
+* `IcardEtAl2017.strength_lt_iff_ratings`: it orders the conditions as the mean ratings do.
 
 ## Implementation notes
 
@@ -26,8 +32,8 @@ abnormal deflation (with disjoined causes, a less normal $C$ is less causal), wh
   propensities, and each causal structure's effect is an event; the measure is the substrate's
   `causalStrength` in the round C = A = E = 1.
 * The paper names two candidates for sufficiency (§4.3); the substrate takes Cheng and Pearl's,
-  conditioned on the absence of cause and effect, and `resampleSufficiency_eq_sufficiency` shows
-  the other agrees on the collider. As `cond` of a null event is the zero measure, the closed forms
+  conditioned on the absence of cause and effect, and `resampleSufficiency_eq_sufficiency` shows the
+  other agrees on the collider. As `cond` of a null event is the zero measure, the closed forms
   assume priors below one, and the desiderata compare priors strictly between zero and one, where
   every existing measure is defined.
 

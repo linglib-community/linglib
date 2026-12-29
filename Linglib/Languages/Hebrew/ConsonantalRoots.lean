@@ -6,17 +6,16 @@ public import Linglib.Languages.Hebrew.Phonology
 /-!
 # Modern Hebrew consonantal roots
 
-This file defines the Modern Hebrew consonantal roots of the templatic-morphology studies as
-roots of segments. A radical that alternates between a stop and a fricative is the archisegment
-`Phonology.B`, `Phonology.K` or `Phonology.P`; the /k/ of ק is the plain `Phonology.k`, so a root
-is the same root in Arad's transcription (√qlt) and in Faust's (√klt). Roots are named in a
+A Modern Hebrew consonantal root is a sequence of segments. A radical that alternates between a stop
+and a fricative is an archisegment, `B`, `K` or `P`, and the /k/ of ק is the plain segment, so a
+root is the same root in Arad's transcription (√qlt) and in Faust's (√klt). Roots are named in a
 transliteration that writes ח as x, ש as š and צ as c.
 
 ## Main definitions
 
 * `Hebrew.klt`, `Hebrew.kl`, `Hebrew.klj`: the roots of Faust's QaTaT–QaTa triplet.
-* `Hebrew.dmj`, `Hebrew.bnj`, `Hebrew.glj`, `Hebrew.rmj`, `Hebrew.skt`, `Hebrew.ktv`: the
-  roots of his taQTiL nouns and their bases.
+* `Hebrew.dmj`, `Hebrew.bnj`, `Hebrew.glj`, `Hebrew.rmj`, `Hebrew.skt`, `Hebrew.ktv`: the roots of
+  his taQTiL nouns and their bases.
 * `Hebrew.lmd`, …, `Hebrew.ʔdm`: Arad's roots of the binyanim, the geminate slot, roots across
   patterns and conjugation classes.
 

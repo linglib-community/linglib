@@ -6,14 +6,12 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Yakut (Sakha) case
 
-Sakha has eight cases: nominative, accusative, genitive, dative, ablative, instrumental,
-comitative and partitive. There is no locative: the dative expresses location, and the old
-locative suffix marks the partitive. The genitive is homophonous with the nominative except after a
-third-person possessive suffix. How the structural cases are assigned is the subject of
-[baker-vinokurova-2010]. The suffixes are [stachowski-menz-1998]'s
-(p. 421), who count no genitive and add a comparative in *-TĀγAr*; the comitative is *-LĪn*, after
-kinship terms *-nĀn*. The accusative marks definite and specific objects, and a nonspecific
-indefinite one has no case suffix.
+Sakha has eight cases: nominative, accusative, genitive, dative, ablative, instrumental, comitative
+and partitive. There is no locative: the dative expresses location, and the old locative suffix
+marks the partitive. The genitive is homophonous with the nominative except after a third-person
+possessive suffix. The suffixes are those of Stachowski and Menz (p. 421), who count no genitive and
+add a comparative in *-TĀγAr*; the comitative is *-LĪn*, after kinship terms *-nĀn*. The accusative
+marks definite and specific objects, and a nonspecific indefinite one has no case suffix.
 
 ## Main definitions
 
@@ -24,15 +22,15 @@ indefinite one has no case suffix.
 
 ## Main results
 
-* `Yakut.isMarker_label_marking`: the cases of the marking are markers of the values they are
-  named for.
+* `Yakut.isMarker_label_marking`: the cases of the marking are markers of the values they are named
+  for.
 
 ## Implementation notes
 
 * Suffixes are written in Stachowski and Menz's notation, a capital for a consonant or vowel that
   assimilates to the stem.
-* The genitive is recorded with the nominative's empty exponent; its form after a possessive
-  suffix is not recorded.
+* The genitive is recorded with the nominative's empty exponent; its form after a possessive suffix
+  is not recorded.
 * `Yakut.marking` gives no case to a nonspecific indefinite object, which Baker and Vinokurova take
   to be unmarked for case and not nominative.
 

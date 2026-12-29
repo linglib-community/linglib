@@ -21,21 +21,26 @@ public import Linglib.Syntax.Category.Noun.Word
 public import Linglib.Syntax.Category.Pronoun.Word
 
 /-!
-# Chomsky (1981): the binding theory
+# Chomsky (1981): The binding theory
 
-This file formalizes the binding theory of *Lectures on Government and Binding*: an anaphor is bound
-in its governing category, a pronominal is free there, and an R-expression is free. The positions
-are the noun phrases of a phrase-structure tree, command is c-command, and the dependency is
-coindexation, read off the indices the book prints; the book's notions are defined from these. The
-SUBJECT of a finite clause is the agreement of its inflection, that of any other clause or of a noun
-phrase its subject; a SUBJECT is accessible to a position it c-commands unless the position lies
-inside the node that shares its index; and the governing category of a position is the smallest node
-with a SUBJECT accessible to it. The book's c-command [is c-command on noun
-phrases](##cCommands12_iff) but for the mother. One domain serving both principles, [an anaphor and
-a pronominal are in complementary distribution](##condition_iff_not_condition_pronoun), and the
-definitions [decide the book's examples of anaphors and pronouns in noun
-phrases](##acceptable_iff_licit) but *John read his book*, which [the binding theory
-excludes](##judgment_92v), as the book observes.
+In the binding theory of *Lectures on Government and Binding* an anaphor is bound in its governing
+category, a pronominal is free there, and an R-expression is free. A noun phrase is *bound* if a
+coindexed noun phrase c-commands it. The *SUBJECT* of a finite clause is the agreement of its
+inflection, that of any other clause or of a noun phrase its subject. A SUBJECT is *accessible* to a
+position it c-commands unless the position lies inside the node that shares its index. The
+*governing category* of a position is the smallest node with a SUBJECT accessible to it. One domain
+serving both principles, an anaphor and a pronominal are in complementary distribution, and the
+definitions decide the book's examples of anaphors and pronouns in noun phrases but *John read his
+book*, which the binding theory excludes, as the book observes.
+
+## Main results
+
+* `Chomsky1981.cCommands12_iff`: the book's c-command is c-command on noun phrases but for the
+  mother.
+* `Chomsky1981.condition_iff_not_condition_pronoun`: an anaphor and a pronominal are in
+  complementary distribution.
+* `Chomsky1981.acceptable_iff_licit`: the definitions decide the book's examples.
+* `Chomsky1981.judgment_92v`: the binding theory excludes *John read his book*.
 
 ## Implementation notes
 
@@ -43,12 +48,12 @@ excludes](##judgment_92v), as the book observes.
   agreement, when its form is. A past inflection has no form of its own.
 * A noun phrase is a maximal projection labelled `N`, or a noun phrase with a subject, labelled
   `Det` with the subject as its first daughter. An article is no noun phrase.
-* The governing category drops the requirement that it contain a governor of the position, which
-  the book observes to be idle for governed positions, as all those of the examples are.
+* The governing category drops the requirement that it contain a governor of the position, which the
+  book observes to be idle for governed positions, as all those of the examples are.
 * Accessibility consults only the index agreement shares with the subject, not the indices of a
   reading; none of the examples turns on the others.
-* Material with no bearing on binding is left out of the trees: complementizers and *on sale*.
-  Head nouns are singular tokens, the number of a noun phrase playing no part, and *about* and the
+* Material with no bearing on binding is left out of the trees: complementizers and *on sale*. Head
+  nouns are singular tokens, the number of a noun phrase playing no part, and *about* and the
   copula, which have no language file entries, are plain tokens.
 * Page numbers are those of the seventh edition (1993).
 
@@ -150,7 +155,7 @@ instance (a b : Nominal t) : Decidable (Coindexed a b) :=
 
 /-! ### The governing category -/
 
-/-- The SUBJECT of a node: the agreement of the finite inflection of a clause, else its subject,
+/-- The SUBJECT of a node is the agreement of the finite inflection of a clause, else its subject,
 and the subject of a noun phrase that has one. -/
 def subject (t : Rep) (m : GornAddress) : Option GornAddress :=
   if m ∈ labeled t {.S} then

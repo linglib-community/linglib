@@ -80,9 +80,9 @@ As for `DFA.eval`, there are two disjoint sets of simp lemmas, one for `run` and
 
 variable {σ α β : Type*}
 
-/-- A subsequential finite-state transducer is a sequential transducer — a `Mealy`
-machine whose `output` is the block of symbols emitted on reading an input symbol in a
-state — together with a state-final output (`finalOutput`). -/
+/-- A *subsequential* finite-state transducer is a `Mealy` machine whose `output` is the block of
+symbols emitted on reading an input symbol in a state, together with an output `finalOutput` at the
+end of the input for each state. -/
 @[ext]
 structure SubsequentialTransducer (σ α β : Type*) extends Mealy σ α (List β) where
   /-- `finalOutput s` is the block emitted on terminating in the state `s`. -/
@@ -274,9 +274,9 @@ transducer computes it via left-to-right scan [mohri-1997]. -/
 def IsLeftSubsequential (f : List α → List β) : Prop :=
   ∃ (σ : Type) (_ : Fintype σ) (T : SubsequentialTransducer σ α β), T.run = f
 
-/-- A function `f : List α → List β` is *right-subsequential* if its reverse-conjugate
-is left-subsequential — equivalently, some finite-state transducer computes it via
-right-to-left scan (`isRightSubsequential_iff`). -/
+/-- A function `f : List α → List β` is *right-subsequential* if its reverse-conjugate is
+left-subsequential. Equivalently, some finite-state transducer computes it by a scan from right to
+left (`isRightSubsequential_iff`). -/
 def IsRightSubsequential (f : List α → List β) : Prop :=
   IsLeftSubsequential (List.revConj f)
 

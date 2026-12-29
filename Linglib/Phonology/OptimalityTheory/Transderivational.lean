@@ -12,19 +12,19 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Transderivational correspondence
 
-This file defines the candidates and constraints of Benua's transderivational correspondence
-theory, in which a derived word and its base stand in an output–output correspondence whose
-identity constraints are ranked with markedness and with the faithfulness of each word to its own
-input. A candidate is a subparadigm, the two words with their inputs and the three relations.
-Every constraint of the hierarchy is read at both words. Recursive evaluation is evaluation by
-the recursions of the hierarchy at the base and then the derived word, and summed evaluation is
-evaluation by its summation over the two.
+In Benua's *transderivational correspondence* theory a derived word and its base stand in an
+output–output correspondence whose identity constraints are ranked with markedness and with the
+faithfulness of each word to its own input. A candidate is a *subparadigm*, the two words with their
+inputs and the three relations. Every constraint of the hierarchy is read at both words. *Recursive*
+evaluation is evaluation by the recursions of the hierarchy at the base and then the derived word,
+and *summed* evaluation is evaluation by its summation over the two.
 
 ## Main definitions
 
-* `Transderivational.paradigm`: a subparadigm, its OO relation induced by the two IO relations.
-* `Transderivational.ParadigmConstraint`: a constraint read at the base and at the derived word,
-  with `markedness`, `ioFaith` and `ooIdentity`.
+* `OptimalityTheory.Transderivational.paradigm`: a subparadigm, its OO relation induced by the two
+  IO relations.
+* `OptimalityTheory.Transderivational.ParadigmConstraint`: a constraint read at the base and at the
+  derived word, with `markedness`, `ioFaith` and `ooIdentity`.
 
 ## Implementation notes
 

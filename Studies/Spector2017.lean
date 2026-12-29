@@ -125,7 +125,7 @@ instance (i : Interp) : IsFiniteKernel (L0 μ ρ i) :=
 
 /-- The first speaker is uncertain about the interpretation of the literal listener and weighs a
 message by its expected utility across interpretations, the utility of each being the literal
-listener's probability of her answer. -/
+listener's probability of the listener's answer. -/
 noncomputable def S1 : Kernel (Triangle × QUD) Message :=
   speaker α cost (parseListener fun i ↦ (L0 μ ρ i).map answer)
     fun p ↦ ν.prod (Measure.dirac (answer p))

@@ -6,18 +6,16 @@ public import Linglib.Syntax.Category.Pronoun.Personal
 /-!
 # Tamil pronouns and the allocutive marker
 
-This file defines the personal pronouns of colloquial Tamil and its allocutive marker. The
-first person plural distinguishes the inclusive *naam* from the exclusive *naan-ŋgæ*, the
-clusivity contrast of the Dravidian languages; the second person sets the familiar *nii* against
-*nii-ŋgæ*, which serves as the plural and as the polite singular; the third person singular has
-the masculine *avan*, the feminine *avaɭ* and the polite *avar*, and the plural is *avan-ŋgæ*.
+The first person plural of colloquial Tamil distinguishes the inclusive *naam* from the exclusive
+*naan-ŋgæ*, the clusivity contrast of the Dravidian languages. The second person sets the familiar
+*nii* against *nii-ŋgæ*, which is both the plural and the polite singular. The third person singular
+has the masculine *avan*, the feminine *avaɭ* and the polite *avar*, and the plural is *avan-ŋgæ*.
 The suffix *-ŋgæ* is the plural of nouns and pronouns alike, *maram-ŋgæ* 'trees', underlyingly
-*-ŋgæɭ* with a final *-ɭ* that surfaces before a vowel, and on the finite verb it is the
-allocutive marker of politeness to the addressee, used, as McFadden puts it, with those one
-would address as *nii-ŋgæ*. Levinson's further addressee honorifics, the mid *-ppaa* and *-maa*
-and the low *-ɖaa* and *-ɖii*, McFadden keeps apart from *-ŋgæ* in grammatical terms, and they
-are not recorded here. The forms are in McFadden's transcription as Alok and Bhalla reproduce
-them.
+*-ŋgæɭ* with a final *-ɭ* that surfaces before a vowel, and on the finite verb it is the allocutive
+marker of politeness to the addressee, used, as McFadden puts it, with those one would address as
+*nii-ŋgæ*. Levinson's further addressee honorifics, the mid *-ppaa* and *-maa* and the low *-ɖaa*
+and *-ɖii*, McFadden keeps apart from *-ŋgæ* in grammatical terms, and they are not recorded here.
+The forms are in McFadden's transcription as Alok and Bhalla reproduce them.
 
 ## Main definitions
 

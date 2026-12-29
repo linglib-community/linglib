@@ -51,7 +51,7 @@ abbrev Past (n : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInterva
   indexical (IntervalAlgebra.toSetRel .precedes) n
 
 theorem past_eq_true_iff :
-    (Past n).toTrivalent P g w = .true ↔ (g n).Precedes (g 0) ∧ P (g n) w := by
+    Definite.toTrivalent (Past n g) P w = .true ↔ (g n).Precedes (g 0) ∧ P (g n) w := by
   rw [Definite.toTrivalent_eq_true_iff, exists_mem_pronoun_iff (P := (P · w)),
     IntervalAlgebra.mem_toSetRel_precedes]
 
@@ -68,19 +68,20 @@ theorem exists_past_iff_sometime (hn : n ≠ 0) :
 /-- Negation takes no scope with respect to the past tense: the negation of a sentence in the
 past tense says that its clause fails at the time of the tense. -/
 theorem compl_past :
-    ((Past n).toTrivalent P g w)ᶜ = (Past n).toTrivalent (fun t w ↦ ¬ P t w) g w :=
+    (Definite.toTrivalent (Past n g) P w)ᶜ =
+      Definite.toTrivalent (Past n g) (fun t w ↦ ¬ P t w) w :=
   Definite.toTrivalent_not.symm
 
 -- a speaker who never turned off the stove did not turn it off at the salient time
 theorem never_entails_deictic (hn : g 0 ~[IntervalAlgebra.toSetRel .precedes] g n)
     (h : ¬ ◇[IntervalAlgebra.toSetRel .precedes] (P · w) (g 0)) :
-    ((Past n).toTrivalent P g w)ᶜ = .true :=
+    (Definite.toTrivalent (Past n g) P w)ᶜ = .true :=
   Trivalent.compl_eq_true_iff.2 <| Definite.toTrivalent_eq_false_iff.2
     ⟨_, mem_pronoun.2 ⟨hn, rfl⟩, fun hP ↦ h ⟨_, hn, hP⟩⟩
 
 -- a speaker who did not turn off the stove at the salient time did not turn it off at some
 -- past time
-theorem deictic_entails_sometime_not (h : ((Past n).toTrivalent P g w)ᶜ = .true) :
+theorem deictic_entails_sometime_not (h : (Definite.toTrivalent (Past n g) P w)ᶜ = .true) :
     ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ ¬ P t w) (g 0) := by
   obtain ⟨t, ht, hP⟩ := Definite.toTrivalent_eq_false_iff.1 (Trivalent.compl_eq_true_iff.1 h)
   obtain ⟨hR, rfl⟩ := mem_pronoun.1 ht
@@ -90,7 +91,7 @@ theorem deictic_entails_sometime_not (h : ((Past n).toTrivalent P g w)ᶜ = .tru
 -- the salient time, so the reading on which the speaker never turned it off is too strong
 theorem never_too_strong :
     ∃ (g : ℕ → NonemptyInterval ℤ) (P : NonemptyInterval ℤ → W → Prop), ∀ w,
-      ((Past 1).toTrivalent P g w)ᶜ = .true ∧
+      (Definite.toTrivalent (Past 1 g) P w)ᶜ = .true ∧
         ◇[IntervalAlgebra.toSetRel .precedes] (P · w) (g 0) :=
   ⟨fun | 0 => .pure 10 | _ => .pure 5, fun t _ ↦ t = .pure 1, fun _ ↦
     ⟨Trivalent.compl_eq_true_iff.2 <| Definite.toTrivalent_eq_false_iff.2
@@ -102,7 +103,7 @@ there are past times at which the speaker did not, so that reading is too weak. 
 theorem sometime_not_too_weak :
     ∃ (g : ℕ → NonemptyInterval ℤ) (P : NonemptyInterval ℤ → W → Prop), ∀ w,
       ◇[IntervalAlgebra.toSetRel .precedes] (fun t ↦ ¬ P t w) (g 0) ∧
-        ((Past 1).toTrivalent P g w)ᶜ = .false :=
+        (Definite.toTrivalent (Past 1 g) P w)ᶜ = .false :=
   ⟨fun | 0 => .pure 10 | _ => .pure 5, fun t _ ↦ t = .pure 5, fun _ ↦
     ⟨⟨.pure 1, IntervalAlgebra.mem_toSetRel_precedes.2 (by decide),
       (by decide : NonemptyInterval.pure (1 : ℤ) ≠ .pure 5)⟩,
@@ -117,8 +118,8 @@ those of Sam's getting drunk. -/
 /-- Two past tenses with one index locate their clauses at one time, as an anaphoric pronoun and
 its antecedent pick out one individual. -/
 theorem anaphoric_iff :
-    (Past n).toTrivalent P g w = .true ∧ (Past n).toTrivalent Q g w = .true ↔
-      (Past n).toTrivalent (fun t w ↦ P t w ∧ Q t w) g w = .true := by
+    Definite.toTrivalent (Past n g) P w = .true ∧ Definite.toTrivalent (Past n g) Q w = .true ↔
+      Definite.toTrivalent (Past n g) (fun t w ↦ P t w ∧ Q t w) w = .true := by
   simp only [past_eq_true_iff]
   tauto
 
@@ -162,12 +163,12 @@ abbrev Proform (n : ℕ) : Definite (ℕ → NonemptyInterval T) W (NonemptyInte
 /-- A past tense linked to the time of a modal is undefined at each time of the modal that does
 not precede the speech time, so the linked tense is not the past tense. -/
 theorem linked_past_eq_undefined (hn : n ≠ 0) (ht : ¬ t.Precedes (g 0)) :
-    Λ[n] (fun g ↦ (Past n).toTrivalent P g w) g t = .undefined := by
+    Λ[n] (fun g ↦ Definite.toTrivalent (Past n g) P w) g t = .undefined := by
   simpa [Function.update_of_ne hn.symm] using ht
 
 -- a pro-form linked to the time of a modal locates its clause at the times of the modal
 theorem linked_proform_iff :
-    ◇[R] (Λ[n] (fun g ↦ (Proform n).toTrivalent P g w = .true) g) (g 0) ↔
+    ◇[R] (Λ[n] (fun g ↦ Definite.toTrivalent (Proform n g) P w = .true) g) (g 0) ↔
       ◇[R] (P · w) (g 0) := by
   simp [Diamond]
 

@@ -6,10 +6,10 @@ public import Linglib.Morphology.Morph.Basic
 # Japanese forms with several uses
 
 The enclitic *mo* is a coordinator 'and' on each conjunct, the additive particle 'also, too', and
-the particle of the universal indeterminate quantifiers, *dare-mo* 'everyone'. The enclitic *ka*
-is the coordinator 'or', the question particle at the end of a clause, and the particle of the
-existential indeterminate quantifiers, *dare-ka* 'someone'. This file gives the two forms, which
-the entries for each use share.
+the particle of the universal indeterminate quantifiers, *dare-mo* 'everyone'. The enclitic *ka* is
+the coordinator 'or', the question particle at the end of a clause, and the particle of the
+existential indeterminate quantifiers, *dare-ka* 'someone'. The entries for each use of an enclitic
+share one form.
 
 ## References
 

@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.Chain
 public import Linglib.Semantics.Degree.Quantifier
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 
 /-!
 # Superlatives
@@ -191,14 +191,13 @@ variable (P x)
 
 /-- The superlative is Strawson downward entailing in its comparison class. -/
 theorem strawsonAntitone_trivalentSuperlative : StrawsonAntitone (trivalentSuperlative P · x) :=
-  .of_antitone (fun _ _ h w ↦ superlative_anti (P w) x (h w)) fun _ _ ↦ condEvent_kLE
+  .condEvent fun _ _ h w ↦ superlative_anti (P w) x (h w)
 
 /-- Over nested sets of degrees, the superlative is Strawson anti-additive in its comparison class.
 -/
 theorem strawsonAntiAdditive_trivalentSuperlative (hP : ∀ w, IsChain (· ⊆ ·) (range (P w))) :
     StrawsonAntiAdditive (trivalentSuperlative P · x) :=
-  .of_map_sup (fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w)))
-    fun _ _ ↦ condEvent_kLE
+  .condEvent fun _ _ ↦ funext fun w ↦ propext (superlative_union (hP w))
 
 variable {P x}
 

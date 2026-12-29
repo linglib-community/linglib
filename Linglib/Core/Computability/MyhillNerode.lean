@@ -15,12 +15,13 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Regularity from a finite invariant
 
-This file adds two consequences of the Myhill–Nerode theorem for languages. A language is regular
-when membership is decided by an invariant of the word that takes finitely many values and is
-preserved by appending on the right, and a regular language has only finitely many pairwise
-distinguishable words. It also shows that the automaton of left quotients is accessible and
-reduced, and defines the right quotient of a language by a word, the mirror image of the left
-quotient.
+By the Myhill–Nerode theorem a language is regular if and only if it has finitely many left
+quotients. It is therefore regular if membership is decided by an invariant of the word that takes
+finitely many values and is preserved by appending on the right, as the parity of the number of *a*s
+is. A regular language has only finitely many pairwise distinguishable words.
+
+The automaton of left quotients is accessible and reduced. The *right quotient* of a language by a
+word is the mirror image of the left quotient.
 
 ## Main definitions
 

@@ -13,10 +13,10 @@ public import Linglib.Syntax.Person.Valued
 # The participant sets of a valued person feature
 
 Harbour takes the deixis of objects, spaces and paths to be built from the person features: a
-demonstrative locates its referent in the vicinity of the referents that have its feature value.
-This file gives the participant sets of those referents. The plus value of a feature covers the
-participant sets that bear it and the minus value the rest, so [+speaker], the value of English
-*this*, covers what the first person does, and [−participant] what the third does.
+demonstrative locates its referent in the vicinity of the referents that have its feature value. The
+plus value of a feature covers the participant sets that bear it and the minus value the rest, so
+[+speaker], the value of English *this*, covers what the first person does, and [−participant] what
+the third does.
 
 ## Main definitions
 
@@ -24,10 +24,9 @@ participant sets that bear it and the minus value the rest, so [+speaker], the v
 
 ## Main results
 
-* `Person.ValuedFeature.participantSets_plus_addressee`: [+addressee] covers the sets of the
-  second person and the set of both participants, which [+speaker] covers too.
-* `Person.ValuedFeature.participantSets_minus`: the minus value covers what the plus value does
-  not.
+* `Person.ValuedFeature.participantSets_plus_addressee`: [+addressee] covers the sets of the second
+  person and the set of both participants, which [+speaker] covers too.
+* `Person.ValuedFeature.participantSets_minus`: the minus value covers what the plus value does not.
 
 ## Implementation notes
 

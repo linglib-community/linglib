@@ -10,10 +10,9 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Focus particles and markers
 
-This file defines the lexical record of a particle that goes with a focused or associated
-constituent, as the Yorùbá focus marker *ni* and exclusive *nìkan* do: its form and its position
-relative to that constituent or in the clause. A particle that goes with a clause as a whole is a
-`Clause.Marker`.
+A *focus particle* or marker goes with a focused or associated constituent, as the Yorùbá focus
+marker *ni* and exclusive *nìkan* do. Its lexical record has its form and its position relative to
+that constituent or in the clause. A particle that goes with a clause as a whole is a clause marker.
 
 ## Main definitions
 
@@ -22,9 +21,9 @@ relative to that constituent or in the clause. A particle that goes with a claus
 
 ## TODO
 
-* The additive focus particles have a record of their own, with a morph and the side of the
-  phrase on which the particle stands, where this one has a string and a position class. The two
-  should share the form and the placement.
+* The additive focus particles have a record of their own, with a morph and the side of the phrase
+  on which the particle stands, where this one has a string and a position class. The two should
+  share the form and the placement.
 
 ## References
 

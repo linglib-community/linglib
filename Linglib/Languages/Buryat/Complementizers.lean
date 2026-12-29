@@ -4,14 +4,11 @@ public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
 
 /-!
-# Buryat Complementizers and Clause-Embedding Verbs
-[bondarenko-2022] [bondarenko-2020] [bondarenko-2019]
+# Buryat complementizers and clause-embedding verbs
 
-This file records the clause-typing morphemes of Barguzin Buryat
-(Mongolic) embedded clauses and the matrix verbs that select them.
-Embedded clauses show three surface shapes ([bondarenko-2022] §4.3.1
-ex. 30–32): bare `[… V-TENSE gɘ-žɘ]`, nominalized `[… V-PART-CASE]`,
-and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
+The embedded clauses of Barguzin Buryat (Mongolic) have three surface shapes (Bondarenko 2022 §4.3.1
+ex. 30–32), and matrix verbs select among them. The shapes are bare `[… V-TENSE gɘ-žɘ]`, nominalized
+`[… V-PART-CASE]`, and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
 
 ## Main definitions
 
@@ -27,45 +24,47 @@ and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
 
 ## Implementation notes
 
-Bondarenko's head assignment (*gɘ* expones Cont, the suffixes are Comp
-allomorphs) is paper-specific and lives in `Studies/Bondarenko2022.lean`;
-rival carvings of Mongolic say-complementizers: [knyazev-2016],
-[matic-pakendorf-2013]. Bare `§`-references are to [bondarenko-2022],
-bare `ex.`/`fn.` references to [bondarenko-2020]. Identifiers are ASCII
-romanizations (ɘ → e, ː → doubling, ž → zh, š → sh); `form` fields carry
-the faithful transliterations, with capitals marking vowel-harmony
-archiphonemes.
+Bondarenko's head assignment (*gɘ* expones Cont, the suffixes are Comp allomorphs) is paper-specific
+and lives in `Studies/Bondarenko2022.lean`; rival carvings of Mongolic say-complementizers:
+[knyazev-2016], [matic-pakendorf-2013]. Bare `§`-references are to [bondarenko-2022], bare
+`ex.`/`fn.` references to [bondarenko-2020]. Identifiers are ASCII romanizations (ɘ → e, ː →
+doubling, ž → zh, š → sh); `form` fields carry the faithful transliterations, with capitals marking
+vowel-harmony archiphonemes.
+
+## References
+
+* [bondarenko-2019]
+* [bondarenko-2020]
+* [bondarenko-2022]
 -/
 
 @[expose] public section
 
 namespace Buryat
 
-/-- *gɘ* — grammaticalized root of *gɘxɘ* 'say' (fn. 21: no speech act
-entailed under 'hear' or 'see'). Never surfaces unsuffixed (gɘ-žɘ,
-g-ɘːšɘ), so it is recorded as a bound root. -/
+/-- *gɘ* is a grammaticalized root of *gɘxɘ* 'say', which entails no speech act under 'hear' or
+'see' (fn. 21). It is a bound root and never surfaces without a suffix (*gɘ-žɘ*, *g-ɘːšɘ*). -/
 def ge : Complementizer where
   morphs := [.root "gɘ"]
 
-/-- *-Aːša* — past-oriented participle ([bondarenko-2020] ex. 36;
-[skribnik-2003]); appears next to nominal projections. The complement it types is Noonan-nominalized
-(case-marked, genitive subject) while the morpheme itself is a
-participle — two axes, two fields. -/
+/-- *-Aːša* is a past-oriented participle ([bondarenko-2020] ex. 36; [skribnik-2003]) that appears
+next to nominal projections. The complement it types is nominalized in Noonan's sense, with case
+marking and a genitive subject. -/
 def aasha : Complementizer where
   morphs := [.suff "Aːša"]
   coding := {.nominalized}
   verbForm := some .participle
   licenser := some .nominal
 
-/-- *-žA* — imperfective converb ([skribnik-2003]); appears next to
-verbs, also in analytical verb forms and sentential adjuncts (ex. 30). -/
+/-- *-žA* is an imperfective converb ([skribnik-2003]) that appears next to verbs, in analytical
+verb forms and in sentential adjuncts (ex. 30). -/
 def zha : Complementizer where
   morphs := [.suff "žA"]
   coding := {.indicative}
   verbForm := some .converb
   licenser := some .verbal
 
-/-- The clause-typing inventory — closed per §4.3.1 ex. 30–32. -/
+/-- The inventory of clause-typing morphemes, which is closed (§4.3.1 ex. 30–32). -/
 def complementizers : List Complementizer := [ge, aasha, zha]
 
 /-! ### Clause-embedding verbs -/
@@ -91,23 +90,22 @@ def hanaxa : Verb where
   attitude := some (.doxastic .doxastic)
   readings := [{ frame := nominalizedFrame, factivity := some .full }]
 
-/-- *mɘdɘxɘ* 'know' — factive in both frames (ex. 36); embeds polar
-questions (ex. 3). -/
+/-- *mɘdɘxɘ* 'know' is factive in both frames (ex. 36) and embeds polar questions (ex. 3). -/
 def medexe : Verb where
   morphs := [.root "mɘdɘxɘ"]
   valency := .ofFrames [ArgumentFrame.finiteClause, ArgumentFrame.gerund, ArgumentFrame.question]
   attitude := some (.doxastic .epistemic)
   factivity := some .semi
 
-/-- *xɘlɘxɘ* 'say' — non-factive with bare CPs; nominalized complements
-are existence-entailing (ex. 51; speaker variation per fn. 30). -/
+/-- *xɘlɘxɘ* 'say' is non-factive with bare CPs, and entails existence with nominalized complements
+(ex. 51), with variation among speakers (fn. 30). -/
 def xelexe : Verb where
   morphs := [.root "xɘlɘxɘ"]
   valency := .ofFrames [ArgumentFrame.finiteClause, ArgumentFrame.gerund]
   speechActVerb := true
 
-/-- *duːlaxa* 'hear' — non-factive with bare CPs, existence-entailing
-with nominalized complements (ex. 50). -/
+/-- *duːlaxa* 'hear' is non-factive with bare CPs, and entails existence with nominalized
+complements (ex. 50). -/
 def duulaxa : Verb where
   morphs := [.root "duːlaxa"]
   valency := .ofFrames [ArgumentFrame.finiteClause, ArgumentFrame.gerund]

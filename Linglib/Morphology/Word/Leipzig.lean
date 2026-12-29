@@ -11,14 +11,13 @@ public import Linglib.Data.Examples.Gloss
 /-!
 # Leipzig category labels of tokens
 
-The Leipzig Glossing Rules render the grammatical categories of a morph by labels in capitals,
-drawn from a list of standard abbreviations, and separate the labels of one morph by periods,
-except that a person and a number that cooccur in this order are written together, as `3SG`.
-This file reads the labels that name a value of a token feature into the token's features: the
-persons `1`, `2` and `3`, the first refined by `INCL` and `EXCL`, the numbers `SG`, `DU` and `PL`,
-the genders `M`, `F` and `N`, the cases, definiteness, the infinitive, participle and converb, the
-tenses, the moods and negation. A label whose category is no feature value, as `FOC` or `PASS`,
-names nothing.
+The Leipzig Glossing Rules render the grammatical categories of a morph by labels in capitals, drawn
+from a list of standard abbreviations, and separate the labels of one morph by periods, except that
+a person and a number that cooccur in this order are written together, as `3SG`. The labels that
+name a value of a token feature determine the features of the token. They are the persons `1`, `2`
+and `3`, the first refined by `INCL` and `EXCL`, the numbers `SG`, `DU` and `PL`, the genders `M`,
+`F` and `N`, the cases, definiteness, the infinitive, participle and converb, the tenses, the moods
+and negation. A label whose category is no feature value, as `FOC` or `PASS`, names nothing.
 
 ## Main definitions
 
@@ -28,8 +27,8 @@ names nothing.
 
 ## Implementation notes
 
-* The genders are also read in the spellings `MASC`, `FEM` and `NEUT`, which the rules' licence
-  to deviate from the list (Rule 3) covers and which Corbett's books use.
+* The genders are also read in the spellings `MASC`, `FEM` and `NEUT`, which the rules' licence to
+  deviate from the list (Rule 3) covers and which Corbett's books use.
 * Aspect and voice are not token features, and their labels are not read: the list's perfective
   `PFV` and perfect `PRF` would both be the annotation's `Perf`, and its causative and antipassive
   are derivations.

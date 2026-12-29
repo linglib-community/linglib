@@ -47,14 +47,14 @@ open Set
 
 variable {W : Type*} {s φ ψ : Set W} {alts : Set (Set W)}
 
-/-- `φ` is an optimal assertion for a speaker in the state `s`, against the alternatives `alts`:
-she is certain of `φ` and of no alternative that asymmetrically entails it ([spector-2007]'s
+/-- `φ` is an optimal assertion for a speaker in the state `s`, against the alternatives `alts`, if
+the speaker is certain of `φ` and of no alternative that asymmetrically entails it ([spector-2007]'s
 optimal answer, at the question that separates every two worlds). -/
 @[mk_iff] structure IsOptimal (alts : Set (Set W)) (φ s : Set W) : Prop where
-  /-- Quality: the assertion is admissible, in that the speaker is certain of it
+  /-- By Quality the assertion is admissible, in that the speaker is certain of it
   ([benz-vanrooij-2007]). -/
   admissible : s ⊆ φ
-  /-- Quantity: she is certain of no stronger alternative. -/
+  /-- By Quantity the speaker is certain of no stronger alternative. -/
   not_ssubset : ∀ ψ ∈ alts, s ⊆ ψ → ¬ ψ ⊂ φ
 
 /-- An alternative is optimal exactly when it is minimal among the alternatives the speaker is

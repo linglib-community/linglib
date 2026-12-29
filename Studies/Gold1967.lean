@@ -12,16 +12,23 @@ public import Mathlib.Computability.MyhillNerode
 /-!
 # Gold (1967): Language identification in the limit
 
-A learner receives information about an unknown language at each moment and guesses the language;
-it succeeds if its guesses are eventually constant and correct. From a text, which presents only
-members of the language, [the finite languages can be identified](##identifiable_finite) but
-[no proper superclass of them can](##not_identifiable_of_finite_ssubset), so that not even
-[the regular languages](##not_identifiable_isRegular) are identifiable, and so not the context-free
-languages. From an informant, which also says which strings are not members,
-[any countable class can be identified](##exists_identifiesFromInformant_of_countable), by guessing
-the first language in an enumeration that agrees with the information so far. Since children
-appear to learn from positive instances alone, Gold concludes that if a text is all they have, the
-possible natural languages, if they include an infinite one, cannot include all the finite ones.
+A learner receives information about an unknown language at each moment and guesses the language. It
+*identifies* the language in the limit if its guesses are eventually constant and correct. From a
+*text*, which presents only members of the language, the finite languages can be identified but no
+proper superclass of them can, so that not even the regular languages are identifiable, and so not
+the context-free languages. From an *informant*, which also says which strings are not members, any
+countable class can be identified, by guessing the first language in an enumeration that agrees with
+the information so far. Since children appear to learn from positive instances alone, Gold concludes
+that if a text is all they have, the possible natural languages, if they include an infinite one,
+cannot include all the finite ones.
+
+## Main results
+
+* `Gold1967.identifiable_finite`: the finite languages can be identified from a text.
+* `Gold1967.not_identifiable_of_finite_ssubset`: no proper superclass of them can.
+* `Gold1967.not_identifiable_isRegular`: the regular languages cannot.
+* `Gold1967.exists_identifiesFromInformant_of_countable`: from an informant any countable class can
+  be identified.
 
 ## Implementation notes
 

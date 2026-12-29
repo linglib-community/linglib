@@ -54,7 +54,8 @@ variable {Ω O S A : Type*} [MeasurableSpace Ω] [MeasurableSingletonClass Ω] [
   [MeasurableSpace O] [Countable O] [MeasurableSingletonClass O] [MeasurableSpace S]
   [Fintype A] [MeasurableSpace A]
 
-/-- The forward model of a population of agents: each member's policy at the observation `o`. -/
+/-- The forward model of a population of agents consists of each member's policy at the observation
+`o`. -/
 noncomputable def plan (p : Ω → Agent O S A) (β : ℝ) (o : O) : Kernel Ω A :=
   Kernel.ofFunOfCountable fun ω ↦ (p ω).policy β o
 

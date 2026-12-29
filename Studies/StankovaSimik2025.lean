@@ -10,32 +10,29 @@ public import Studies.Simik2024
 /-!
 # Staňková and Šimík (2025): Negation in Czech Polar Questions
 
-Staňková and Šimík analyse negation in Czech polar questions. The negative prefix moves with the
-finite verb, so the position of the verb fixes the position of the negation. A clause-initial
-verb sits above the canonical negation operator and is licensed by the commitment operator FALSUM
-alone, the outer reading of the negation, while a verb in situ is licensed by FALSUM or by the
-canonical operator, the inner reading. The clause under FALSUM is positive and the clause under
-the canonical operator negative, so the first admits the positive polarity item *nějaký* and the
-second the concord item *žádný*.
+The negative prefix of a Czech verb moves with the finite verb, so the position of the verb fixes
+the position of the negation. A clause-initial verb sits above the canonical negation operator and
+is licensed by the commitment operator FALSUM alone, the outer reading of the negation, while a verb
+in situ is licensed by FALSUM or by the canonical operator, the inner reading. The clause under
+FALSUM is positive and the clause under the canonical operator negative, so the first admits the
+positive polarity item *nějaký* and the second the concord item *žádný*.
 
 Two sources fix the contextual evidence a negative question is felicitous under. The canonical
-operator needs evidence against the prejacent and FALSUM is indifferent to evidence, and
-declarative word order needs evidence for the proposition the question expresses while
-interrogative order needs none. We define the evidence a question admits as that of some
-available reading that its indefinite is a proxy for, within what its word order admits. An
-interrogative question with the polarity item then admits every evidence, which is more than
-English high negation admits; one with the concord item admits none; and a declarative question
+operator needs evidence against the prejacent and FALSUM is indifferent to evidence, and declarative
+word order needs evidence for the proposition the question expresses while interrogative order needs
+none. An interrogative question with the polarity item then admits every evidence, which is more
+than English high negation admits. One with the concord item admits none, and a declarative question
 admits evidence against the prejacent alone, whichever its indefinite.
 
 The paper tests these predictions in a naturalness study and reports nine tests of fixed effects.
-The model predicts an effect exactly where the test is significant in six of them. It predicts
-no effect of the indefinite in declarative questions, where concord items were rated higher, and
-no dependence on context of the polarity item in interrogative questions, where the neutral
-context was rated higher.
+The model predicts an effect exactly where the test is significant in six of them. It predicts no
+effect of the indefinite in declarative questions, where concord items were rated higher, and no
+dependence on context of the polarity item in interrogative questions, where the neutral context was
+rated higher.
 
-The particle *náhodou* is licensed by FALSUM alone, so it excludes the concord item at either
-verb position. A question with *copak* needs evidence for the proposition it expresses and a
-prior belief against it, the situation of a Russian *razve* question.
+The particle *náhodou* is licensed by FALSUM alone, so it excludes the concord item at either verb
+position. A question with *copak* needs evidence for the proposition it expresses and a prior belief
+against it, the situation of a Russian *razve* question.
 
 ## Implementation notes
 
@@ -44,13 +41,13 @@ prior belief against it, the situation of a Russian *razve* question.
 * The evidence of declarative order is stated for the negative questions the paper studies. It is
   the evidence with which Šimík's table of Czech lists a negative question of each word order.
 * An effect of a factor is predicted when two of its tested levels differ in felicity. The main
-  experiment tests the negative and the neutral context, and the *copak* experiment a context
-  that matches the polarity of the question and a neutral one.
+  experiment tests the negative and the neutral context, and the *copak* experiment a context that
+  matches the polarity of the question and a neutral one.
 
 ## TODO
 
-* The paper attributes the lower rating of interrogative questions with a polarity item in
-  negative contexts to competition with declarative questions. The competition is not modelled.
+* The paper attributes the lower rating of interrogative questions with a polarity item in negative
+  contexts to competition with declarative questions. The competition is not modelled.
 
 ## References
 

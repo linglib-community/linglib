@@ -6,14 +6,17 @@ public import Linglib.Semantics.Conditionals.VariablyStrict
 /-!
 # The restrictor theory of conditionals
 
-On the restrictor analysis of Lewis and Kratzer an *if*-clause is not a connective but restricts
-the modal base of a possibly covert modal: *if α, must β* says that `β` is a necessity over
-the modal base restricted by `α`, `β ∈ (f.restrict α).necessity g w`, and *if α, might β*
-that it is a possibility there. So read, [the restrictor conditional is Lewis's variably
-strict conditional](##Conditional.Restrictor.variablyStrictImp_eq_setOf_mem_necessity) over
-the accessible worlds ranked by the ordering source, its *might* that conditional's *might*. Over
-the best worlds it is the conditional of the closest antecedent-worlds, and with an empty ordering
-source the strict conditional.
+On the restrictor analysis of Lewis and Kratzer an *if*-clause is not a connective. It restricts the
+modal base of a possibly covert modal, so *if α, must β* says that `β` is a necessity over the modal
+base restricted by `α`, and *if α, might β* that it is a possibility there.
+
+The restrictor conditional is Lewis's variably strict conditional over the accessible worlds ranked
+by the ordering source. With an empty ordering source it is the strict conditional.
+
+## Main results
+
+* `Conditional.Restrictor.variablyStrictImp_eq_setOf_mem_necessity`: the restrictor conditional as a
+  variably strict conditional.
 
 ## References
 

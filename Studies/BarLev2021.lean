@@ -10,31 +10,34 @@ public import Linglib.Data.Statistics.KrizChemla2015
 
 Bar-Lev derives homogeneity as an implicature. A plural definite means that some atom of the
 plurality has the property, and its alternatives are the disjunctions of the atomic predications,
-with no conjunction among them. Exhaustifying over all of them
-[gives the universal reading](##exhII_eq_universal); under negation
-[it is vacuous](##Exhaustification.exhII_compl_biUnion). Non-maximal readings come from pruning
-alternatives so that the result only weakens, which derives [the conjunctions of alternatives that
-are not themselves alternatives](##Exhaustification.prunedReadings_eq). The question selects the
-strongest of these it determines, [the result of a maximal pruning whose result is
-relevant](##Exhaustification.isPrunedReading_iff_exists_isLicensedPruning), whereas pruning the
-alternatives that are irrelevant one by one [would leave none](##not_determines_66). A world is
-gappy, true on one question's reading and false on another's, [exactly where trivalent plural
-predication is undefined](##gappy_iff_barePlural_eq_undefined).
+with no conjunction among them. Exhaustifying over all of them gives the universal reading; under
+negation it is vacuous. Non-maximal readings come from pruning alternatives so that the result only
+weakens, which derives the conjunctions of alternatives that are not themselves alternatives. The
+question selects the strongest of these it determines, the result of a maximal pruning whose result
+is relevant, whereas pruning the alternatives that are irrelevant one by one would leave none. A
+world is gappy, true on one question's reading and false on another's, exactly where trivalent
+plural predication is undefined.
+
+## Main results
+
+* `BarLev2021.exhII_eq_universal`: exhaustifying over all alternatives gives the universal reading.
+* `BarLev2021.gappy_iff_barePlural_eq_undefined`: a world is gappy exactly where trivalent plural
+  predication is undefined.
 
 ## Implementation notes
 
-The prejacent and the alternatives are the disjunction of the atomic predications over the atoms
-of the plurality and its closure under disjunction, the form the paper adopts once the domain is
-assumed to hold every part of the plurality; the general theory of exhaustifying and pruning such
-a disjunction is `Exhaustification.exhII_supClosure` and `Exhaustification.prunedReadings`.
-`Gappy` ranges over all partitions and is context-free; that a context fixing the partition
-removes the gap is carried by `reading_80` and `reading_81`.
+The prejacent and the alternatives are the disjunction of the atomic predications over the atoms of
+the plurality and its closure under disjunction, the form the paper adopts once the domain is
+assumed to hold every part of the plurality; the general theory of exhaustifying and pruning such a
+disjunction is `Exhaustification.exhII_supClosure` and `Exhaustification.prunedReadings`. `Gappy`
+ranges over all partitions and is context-free; that a context fixing the partition removes the gap
+is carried by `reading_80` and `reading_81`.
 
 ## TODO
 
-* The negative sentence is modelled only at the LF with negation over `∃-PL`; the LF with
-  `∃-PL` over negation and the cover-restricted `∃-PL`, the paper's source of the marginal
-  negative non-maximal readings and of Križ and Chemla's negative gaps, are not formalized.
+* The negative sentence is modelled only at the LF with negation over `∃-PL`; the LF with `∃-PL`
+  over negation and the cover-restricted `∃-PL`, the paper's source of the marginal negative
+  non-maximal readings and of Križ and Chemla's negative gaps, are not formalized.
 * That the readings of *the kids laughed* for three kids number twelve, and the non-distributive
   extension.
 

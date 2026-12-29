@@ -13,30 +13,30 @@ public import Linglib.Pragmatics.InformationBottleneck.Basic
 /-!
 # Steinert-Threlkeld and Szymanik (2026): Computational Explanations of Semantic Universals
 
-[steinert-threlkeld-szymanik-2026] survey explanations of semantic universals by ease of learning
-and by efficient communication, grading each universal by a degree that is `1` for the
-expressions that have it.
+Steinert-Threlkeld and Szymanik survey explanations of semantic universals by ease of learning and
+by efficient communication, grading each universal by a degree that is `1` for the expressions that
+have it.
 
-Monotonicity is graded by the degree of [haberland-steinert-threlkeld-2025]: the uncertainty
-coefficient $I(f ; f^{\uparrow}) / H(f)$ of a function $f$ between ordered sets given its minimal
-monotone extension $f^{\uparrow}(x) = \sup \{ f(x') \mid x' \le x \}$, the least monotone function
+Monotonicity is graded by the degree of Haberland and Steinert-Threlkeld. This is the uncertainty
+coefficient $I(f; f^{\uparrow}) / H(f)$ of a function $f$ between ordered sets given its *minimal
+monotone extension* $f^{\uparrow}(x) = \sup \{ f(x') \mid x' \le x \}$, the least monotone function
 above $f$. For a predicate the minimal monotone extension is membership in the upper closure, and
-the degree is the upward degree of monotonicity of [carcassi-steinert-threlkeld-szymanik-2021].
-Under a probability that gives every point positive mass, a function into a finite total order
-that is not constant has degree `1` exactly when it is monotone. A function from a two-point
-chain to `Bool × Bool` whose two values are incomparable is not monotone, yet its minimal monotone
-extension separates the two points, so its degree is `1`.
+the degree is the upward degree of monotonicity of Carcassi, Steinert-Threlkeld and Szymanik. Under
+a probability that gives every point positive mass, a function into a finite total order that is not
+constant has degree `1` exactly when it is monotone. A function from a two-point chain to
+`Bool × Bool` whose two values are incomparable is not monotone, yet its minimal monotone extension
+separates the two points, so its degree is `1`.
 
-For quantifiers over a finite restrictor, the minimal monotone extension of *between 3 and 5* is
-*at least 3*. *Between 3 and 5* is the meet of an upward and a downward monotone quantifier, and
-on a restrictor of two or more individuals *an even number of* is the meet of no two quantifiers
-each upward or downward monotone. The minimal monotone extension need not be the monotone
-quantifier closest to a given one. *All or none* differs from *every* only at the empty scope and
-from *no* only at the full scope, yet on a restrictor of two or more individuals its upward and
-downward degrees are both `0`.
+For quantifiers over a finite restrictor, the minimal monotone extension of *between 3 and 5* is *at
+least 3*. *Between 3 and 5* is the meet of an upward and a downward monotone quantifier, and on a
+restrictor of two or more individuals *an even number of* is the meet of no two quantifiers each
+upward or downward monotone. The minimal monotone extension need not be the monotone quantifier
+closest to a given one. *All or none* differs from *every* only at the empty scope and from *no*
+only at the full scope, yet on a restrictor of two or more individuals its upward and downward
+degrees are both `0`.
 
-On efficient communication, the complexity of a lexicon that names each meaning by one word
-depends only on how often each word is used, not on the shape of its categories.
+The complexity of a lexicon that names each meaning by one word depends only on how often each word
+is used, not on the shape of its categories.
 
 ## Implementation notes
 

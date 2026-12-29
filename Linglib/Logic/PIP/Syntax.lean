@@ -12,39 +12,38 @@ import Mathlib.Data.Set.Lattice.Bounded
 /-!
 # Syntax of PIP
 
-This file defines the terms and formulas of PIP, a plural intensional presuppositional predicate
-calculus. Its base is first-order predicate calculus with set abstraction, equality, the
-set-theoretic relations `⊆`, `∈`, `∩`, `∅` and the cardinality predicates `SG` and `PL`. PIP adds
-bracketed *local* variables `[x]`, summation `Σxφ`, formula labels `X ≡ φ` with their uses `X`,
-and presuppositions `φ|ψ`. Truth is defined in `Semantics.lean` and felicity in `Felicity.lean`.
+PIP is a plural intensional presuppositional predicate calculus. Its base is first-order predicate
+calculus with set abstraction, equality, the set-theoretic relations `⊆`, `∈`, `∩`, `∅` and the
+cardinality predicates `SG` and `PL`. PIP adds bracketed *local* variables `[x]`, summation `Σxφ`,
+formula labels `X ≡ φ` with their uses `X`, and presuppositions `φ|ψ`.
 
 ## Main definitions
 
-* `Kind`, `Expr`, `Term`, `Formula`: the syntax, one inductive type indexed by kind;
+* `PIP.Kind`, `PIP.Expr`, `PIP.Term`, `PIP.Formula`: the syntax, one inductive type indexed by kind;
   `LogicalRel`: the logical relations, whose meaning is fixed.
-* `Expr.vars`: the variables occurring in an expression; `Expr.locals`: its local variables;
+* `PIP.Expr.vars`: the variables occurring in an expression; `Expr.locals`: its local variables;
   `Expr.subst`: substitution for a variable.
-* `Expr.PresupFree`: expressions without presuppositions, decidably.
-* `Expr.labels`, `Expr.defs`: the labels an expression uses and the definitions it contains;
+* `PIP.Expr.PresupFree`: expressions without presuppositions, decidably.
+* `PIP.Expr.labels`, `PIP.Expr.defs`: the labels an expression uses and the definitions it contains;
   `DependsOn`: the use of a label in another label's definition.
-* `Expr.substLabels`, `Formula.expand`, `Formula.expandSelf`: label expansion, as a bounded
-  fixpoint of simultaneous substitution.
-* `Formula.HasDiscourseTranslation`: the label definitions of a discourse are consistent, not
+* `PIP.Expr.substLabels`, `PIP.Formula.expand`, `PIP.Formula.expandSelf`: label expansion, as a
+  bounded fixpoint of simultaneous substitution.
+* `PIP.Formula.HasDiscourseTranslation`: the label definitions of a discourse are consistent, not
   circular, and cover every label used.
-* `Expr.elim`: the translation into predicate calculus with set abstraction.
+* `PIP.Expr.elim`: the translation into predicate calculus with set abstraction.
 
 ## Main statements
 
-* `Formula.lookup_eq_none_of_mem_labels_expand`: expansion by definitions without circular
+* `PIP.Formula.lookup_eq_none_of_mem_labels_expand`: expansion by definitions without circular
   dependencies leaves only undefined labels.
-* `Formula.HasDiscourseTranslation.labels_expandSelf`: a discourse with a translation expands to a
-  formula without labels.
+* `PIP.Formula.HasDiscourseTranslation.labels_expandSelf`: a discourse with a translation expands to
+  a formula without labels.
 
 ## Implementation notes
 
 Relation symbols are indexed by the number of their non-world arguments and take a world as a
-distinguished argument, where Abney and Keshet make the first argument of a predicate a world by
-an assumption on models. The set-theoretic vocabulary, which ZF defines, is primitive here, its
+distinguished argument, where Abney and Keshet make the first argument of a predicate a world by an
+assumption on models. The set-theoretic vocabulary, which ZF defines, is primitive here, its
 relations one signature whose meaning is fixed.
 
 A formula is expanded before the rest of its syntax is read. `Expr.locals` and `Expr.elim` give a
@@ -145,7 +144,7 @@ def Formula.some (s t : Term V L P) : Formula V L P := .neg (.eq (.inter s t) .e
 def Term.sgPronoun (x : V) (φ : Formula V L P) : Term V L P :=
   .presup (.sigma x φ) (.sg (.sigma x φ))
 
-/-- The modal base `Σu acc(w, u)` of the world `w`: the worlds accessible from it. -/
+/-- The modal base `Σu acc(w, u)` of the world `w` consists of the worlds accessible from it. -/
 def Term.modalBase (acc : P 1) (w u : V) : Term V L P := .sigma u (.atom acc (.var w) ![.var u])
 
 /-- Whether an expression is a variable, plain or bracketed. -/

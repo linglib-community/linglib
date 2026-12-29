@@ -6,26 +6,24 @@ public import Linglib.Semantics.Plurality.Reciprocal
 /-!
 # Sternefeld (1998): Reciprocity and cumulative predication
 
-This file formalizes [sternefeld-1998]'s derivation of the readings of plural and reciprocal
-sentences from the placement of Link's `*` and Krifka's `**` at Logical Form, on
-[schwarzschild-1996]'s set-based ontology: pluralities are finite sets of individuals, an
-individual is its singleton, and sum is union. Weak distributivity is `**R` and weak
-reciprocity is `**` of the relation with non-identity conjoined into it, so the reciprocal
-carries no quantifier of its own; strong distributivity and strong reciprocity are iterated
-`*`. We prove that for a relation between individuals each form is the corresponding formula
-of [langendoen-1978], that Langendoen's weak reciprocity always entails the cumulation form,
-and that the converse fails in Langendoen's model where two individuals relate to a third only
-jointly.
+Sternefeld derives the readings of plural and reciprocal sentences from the placement of Link's `*`
+and Krifka's `**` at Logical Form. On Schwarzschild's set-based ontology pluralities are finite sets
+of individuals, an individual is its singleton, and sum is union. Weak distributivity is `**R` and
+weak reciprocity is `**` of the relation with non-identity conjoined into it, so the reciprocal
+carries no quantifier of its own. Strong distributivity and strong reciprocity are iterated `*`. For
+a relation between individuals each form is the corresponding formula of Langendoen. Langendoen's
+weak reciprocity always entails the cumulation form, and the converse fails in Langendoen's model
+where two individuals relate to a third only jointly.
 
 ## Implementation notes
 
 * A relation between individuals enters the set-based ontology as its image under singleton
-  formation, `Relation.Map R ({·}) ({·})`; this is the paper's D-based case (§2.3), and
-  Langendoen's formulae are the substrate schemes `Reciprocal.WeakReciprocity` and
-  `Reciprocal.StrongReciprocity` of `R` itself.
-* Denotations are nonempty, so the weak equivalences carry the nonemptiness hypothesis that `*`
-  and `**` build in and Langendoen's formulae leave vacuous. Strong reciprocity requires two or
-  more members, as iterated `*` does.
+  formation, `Relation.Map R ({·}) ({·})`; this is the paper's D-based case (§2.3), and Langendoen's
+  formulae are the substrate schemes `Reciprocal.WeakReciprocity` and `Reciprocal.StrongReciprocity`
+  of `R` itself.
+* Denotations are nonempty, so the weak equivalences carry the nonemptiness hypothesis that `*` and
+  `**` build in and Langendoen's formulae leave vacuous. Strong reciprocity requires two or more
+  members, as iterated `*` does.
 * The n-ary `***` (§3.1), dependent plurals (§3.2–3.3), LF movement (§3.4), the Geach–Kaplan
   sentence (§3.6) and the cover pragmatics of §4 are not formalized.
 

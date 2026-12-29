@@ -6,20 +6,17 @@ public import Mathlib.Order.Concept
 /-!
 # Exclusion
 
-An exclusion relation `excl` on a state space relates a state to the states it rules out, each
-wholly relevant to the other. Two states conflict when a part of one excludes a part of the
-other, `Conflict excl s t ↔ ∃ s' ≤ s, ∃ t' ≤ t, excl s' t'`, so that conflict is isotone in both
-positions. A state is possible when it does not conflict with itself.
+An *exclusion relation* `excl` on a state space relates a state to the states it rules out, each
+wholly relevant to the other. Two states *conflict* if a part of one excludes a part of the other. A
+state is *possible* if it does not conflict with itself.
 
 Conversely, a lower set `P` of possible states gives an exclusion relation, the incompatibility of
 two states whose fusion is not in `P`, and the states possible under it are again those of `P`. An
 exclusion relation relates only states incompatible over `P` exactly when every state of `P` is
 possible under it, so the two passages form a Galois insertion.
 
-The states that every member of a set `P` conflicts with are `upperPolar (Conflict excl) P`, and
-those that conflict with every member of `P` are `lowerPolar (Conflict excl) P`; the two agree
-when exclusion is symmetric. These are the states at which a proposition with verifiers `P` is
-inexactly false.
+A proposition with verifiers `P` is inexactly false at the states that conflict with every member of
+`P`.
 
 A concept of conflict, in the sense of formal concept analysis, is a pair of sets of states in which
 each is the set of states that conflict with every member of the other. Its extent holds the states
@@ -42,8 +39,8 @@ conflicts with itself and so none makes a proposition both true and false.
   member of `P` conflicts with exactly when it contains no member of `P`.
 * `Truthmaker.forall_extent_inter_intent_subset_iff`: contradictions are true only at the states
   that make everything true exactly when impossible states conflict with every state.
-* `Truthmaker.giPossible`: the possible states of an exclusion relation and the incompatibility
-  over a lower set of states form a Galois insertion.
+* `Truthmaker.giPossible`: the possible states of an exclusion relation and the incompatibility over
+  a lower set of states form a Galois insertion.
 * `Truthmaker.possibleFusion_iff`: Possible Fusion says that two possible states conflict exactly
   when their fusion is impossible.
 
@@ -51,9 +48,9 @@ conflicts with itself and so none makes a proposition both true and false.
 
 Fine takes the possible states as given and constrains exclusion against them. Plebani, Rosella and
 Saitta, and Champollion and Bernard, derive them from exclusion, which is what `possible` does.
-Fine's conditions on exclusion and his negations are in `Studies/Fine2017a.lean`. A state space
-with `Conflict excl` is a perp frame in Dunn's sense, the polars are his two Galois connected
-negations, and a possible state maximal with respect to compatibility is one that is its own star.
+Fine's conditions on exclusion and his negations are in `Studies/Fine2017a.lean`. A state space with
+`Conflict excl` is a perp frame in Dunn's sense, the polars are his two Galois connected negations,
+and a possible state maximal with respect to compatibility is one that is its own star.
 
 ## References
 

@@ -7,27 +7,27 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Tessler and Goodman (2019): The Language of Generalization
 
-[tessler-goodman-2019] give a generic sentence the meaning that the prevalence `p` of the
-property in the kind exceeds a threshold `θ`, with the threshold uniform and unknown, as
-[lassiter-goodman-2017] do for gradable adjectives. A listener who marginalizes the threshold
-weights each prevalence by the chance that it exceeds a uniform threshold, which is the
-prevalence itself. The listener's prior is the prevalence prior: here a probability measure on
-the kinds of a comparison class, each with its prevalence.
+Tessler and Goodman give a generic sentence the meaning that the prevalence `p` of the property in
+the kind exceeds a threshold `θ`, with the threshold uniform and unknown, as Lassiter and Goodman do
+for gradable adjectives. A listener who marginalizes the threshold weights each prevalence by the
+chance that it exceeds a uniform threshold, which is the prevalence itself. The listener's prior is
+the *prevalence prior*, a probability measure on the kinds of a comparison class, each with its
+prevalence.
 
 Hearing the generic, the listener's belief in a kind is its prior weight times its prevalence,
-divided by the mean prevalence of the class; hearing nothing, it is the prior. A speaker who
-knows the kind and chooses between the generic and silence, so as to bring the listener to that
-kind, prefers the generic exactly when the kind's prevalence exceeds the mean prevalence of the
-class, and endorses it at a rate that is a logistic function of the logarithm of their ratio.
+divided by the mean prevalence of the class. Hearing nothing, it is the prior. A speaker who knows
+the kind and chooses between the generic and silence, so as to bring the listener to that kind,
+prefers the generic exactly when the kind's prevalence exceeds the mean prevalence of the class, and
+endorses it at a rate that is a logistic function of the logarithm of their ratio.
 
 ## Implementation notes
 
-* The states are the kinds of a comparison class and the prior is a measure on them, so that
-  the prevalence prior of the paper is the distribution of `prev` under it. The paper's prior
-  is a density on the unit interval.
-* The interpretation model is stated on the degree `prev k`, with silence at degree one. It is
-  the belief about the kind of a literal listener of the threshold meaning whose threshold is
-  uniform on the unit interval and independent of the kind.
+* The states are the kinds of a comparison class and the prior is a measure on them, so that the
+  prevalence prior of the paper is the distribution of `prev` under it. The paper's prior is a
+  density on the unit interval.
+* The interpretation model is stated on the degree `prev k`, with silence at degree one. It is the
+  belief about the kind of a literal listener of the threshold meaning whose threshold is uniform on
+  the unit interval and independent of the kind.
 * The speaker knows the kind, has no utterance costs, and chooses between two utterances.
 
 ## TODO
@@ -48,7 +48,7 @@ namespace TesslerGoodman2019
 
 open MeasureTheory ProbabilityTheory RSA
 
-/-- The two choices of the endorsement model: the generic sentence, or saying nothing. -/
+/-- The two choices of the endorsement model are the generic sentence and saying nothing. -/
 inductive Utterance
   | generic
   | silence
@@ -71,7 +71,7 @@ theorem volume_restrict_Iio {p : ℝ} (h₁ : p ≤ 1) :
 variable {K : Type*} [Fintype K] [MeasurableSpace K] [MeasurableSingletonClass K]
   (μ : Measure K) (prev : K → ℝ)
 
-/-- The degree to which an utterance holds of a kind: the prevalence for the generic, and one
+/-- The degree to which an utterance holds of a kind is the prevalence for the generic, and one
 for silence. -/
 def degree : Utterance → K → ℝ
   | .generic, k => prev k

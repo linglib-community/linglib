@@ -8,12 +8,11 @@ public import Mathlib.Order.RelSeries
 # Concatenation of relation series
 
 Two relation series `p` and `q` such that `p` ends where `q` starts concatenate to the series
-`RelSeries.smash p q h`, which runs through `p` and then through `q`. This file describes the
-values of a concatenation and counts the steps of a series.
+`RelSeries.smash p q h`, which runs through `p` and then through `q`.
 
 A *step* of a series `p` is a pair of consecutive values `p i` and `p (i + 1)`. For a set `R`, an
-*entry* is a step from outside `R` into `R`, and an *exit* is a step from inside `R` out of it.
-We prove that the number of steps of a given kind adds under concatenation.
+*entry* is a step from outside `R` into `R`, and an *exit* is a step from inside `R` out of it. The
+number of steps of a given kind is additive under concatenation.
 
 ## Main definitions
 
@@ -22,10 +21,10 @@ We prove that the number of steps of a given kind adds under concatenation.
 
 ## Main results
 
-* `RelSeries.smash_apply_of_le`, `RelSeries.smash_apply_of_ge`: the values of a concatenation
-  before and after the junction.
-* `RelSeries.forall_smash_apply`: a property holds at every value of a concatenation if and only
-  if it holds at every value of both series.
+* `RelSeries.smash_apply_of_le`, `RelSeries.smash_apply_of_ge`: the values of a concatenation before
+  and after the junction.
+* `RelSeries.forall_smash_apply`: a property holds at every value of a concatenation if and only if
+  it holds at every value of both series.
 * `RelSeries.stepCount_smash`: the step count of a concatenation is the sum of the step counts.
 * `RelSeries.entries_add_head`: the number of entries, plus one if the series starts in the set,
   equals the number of exits, plus one if it ends in the set.

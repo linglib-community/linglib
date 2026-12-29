@@ -12,27 +12,33 @@ public import Mathlib.Order.CountableDenseLinearOrder
 /-!
 # Dinis and Jacinto (2025): A Theory of Marginal and Large Difference
 
-Dinis and Jacinto's ML theory is [eleven axioms](##IsMLModel) on marginally and largely smaller than
-along a strict weak order. It has [no model on the naturals or the
-reals](##not_isML), but the hyperreals are one, with [infinitesimal differences
-marginal](##Hyperreal.infinitesimalScale). A countable model whose blocks have [finite
-intervals](##finitelyMarginal_iff) [maps homomorphically](##exists_isHom_lex_rat_int) into
-rational-indexed blocks of integer-indexed locations, [uniquely up to
-rescaling](##IsHom.exists_cautiouslyMonotone) the blocks and the locations within them. In a
-Sorites the bald are [the blocks from the last member's on](##bald_iff_toBlock_le), so [no finite
-series of marginal steps](##not_transGen_marginallyLT) reaches them from the not bald. The premises
-along succession [hold together](##sorites_covBy_not_bald) in a series that satisfies the theory
-and [are inconsistent](##not_sorites_covBy) in a finite one.
+Dinis and Jacinto's ML theory is eleven axioms on marginally and largely smaller than along a strict
+weak order. It has no model on the naturals or the reals, but the hyperreals are one, with
+infinitesimal differences marginal. A countable model whose blocks have finite intervals maps
+homomorphically into rational-indexed blocks of integer-indexed locations, uniquely up to rescaling
+the blocks and the locations within them. In a Sorites the bald are the blocks from the last
+member's on, so no finite series of marginal steps reaches them from the not bald. The premises
+along succession hold together in a series that satisfies the theory and are inconsistent in a
+finite one.
+
+## Main results
+
+* `DinisJacinto2025.not_isML`: the naturals and the reals carry no model.
+* `DinisJacinto2025.exists_isHom_lex_rat_int`: a countable model with finite intervals maps into
+  rational-indexed blocks of integers.
+* `DinisJacinto2025.IsHom.exists_cautiouslyMonotone`: the map is unique up to rescaling.
+* `DinisJacinto2025.not_transGen_marginallyLT`: no finite series of marginal steps reaches the bald
+  from the not bald.
 
 ## Implementation notes
 
-* A marginal scale is an equivalence with order-connected classes on a linear order, and the
-  scales of the theory are those with `MarginalScale.IsML`, the hypothesis of the results that
-  need a large difference or its decomposition. A homomorphism preserves and reflects smaller
-  than and marginally smaller than, and is injective.
-* The nonstandard models are `Hyperreal.infinitesimalScale` and `Hyperreal.finiteScale` on
-  mathlib's hyperreals. The finite-difference reading of Dean and Itzhaki (§5, §6), stated for
-  nonstandard integers, is taken on the hyperreals.
+* A marginal scale is an equivalence with order-connected classes on a linear order, and the scales
+  of the theory are those with `MarginalScale.IsML`, the hypothesis of the results that need a large
+  difference or its decomposition. A homomorphism preserves and reflects smaller than and marginally
+  smaller than, and is injective.
+* The nonstandard models are `Hyperreal.infinitesimalScale` and `Hyperreal.finiteScale` on mathlib's
+  hyperreals. The finite-difference reading of Dean and Itzhaki (§5, §6), stated for nonstandard
+  integers, is taken on the hyperreals.
 
 ## TODO
 

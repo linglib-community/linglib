@@ -10,13 +10,13 @@ public import Mathlib.Order.RelClasses
 /-!
 # Comparative possibility
 
-This file defines comparative possibility, the lifting of a relation on worlds to a relation on
-propositions. In Lewis's sense `A` is at least as possible as `B` when every `B`-world is
-dominated by some `A`-world. Kratzer's revised notion compares only the worlds in exactly one of
-the two propositions: `A` is at least as good a possibility as `B` unless some world of `B \ A`
-strictly dominates every world of `A \ B`. Over a total relation the revised notion is Lewis's
-notion applied to the two difference sets, and the strict part of Lewis's notion asks for a
-single `A`-world strictly dominating every `B`-world.
+*Comparative possibility* is the lifting of a relation on worlds to a relation on propositions. In
+Lewis's sense `A` is at least as possible as `B` when every `B`-world is dominated by some
+`A`-world. Kratzer's revised notion compares only the worlds in exactly one of the two propositions:
+`A` is at least as good a possibility as `B` unless some world of `B \ A` strictly dominates every
+world of `A \ B`. Over a total relation the revised notion is Lewis's notion applied to the two
+difference sets, and the strict part of Lewis's notion asks for a single `A`-world strictly
+dominating every `B`-world.
 
 Over a linear order the revised notion compares two finite propositions by the best world on which
 they differ, which is the colexicographic order of the two sets, so on a finite linear order it
@@ -34,10 +34,10 @@ no longer transitive, and then no assignment of values in a preorder represents 
 * `ComparativePossibility.asymmRel_lewis_iff`: the strict part over a total relation.
 * `ComparativePossibility.kratzer_iff_lewis_sdiff`: the revised notion over a total relation.
 * `ComparativePossibility.kratzer_sdiff_sdiff_iff`: the revised notion sees only the differences.
-* `ComparativePossibility.kratzer_ge_coe_iff`: over a linear order the revised notion on finite
-  sets is the colexicographic order.
-* `ComparativePossibility.not_isTrans_kratzer`: the revised notion is not transitive once two
-  worlds are unranked and a third is not above them.
+* `ComparativePossibility.kratzer_ge_coe_iff`: over a linear order the revised notion on finite sets
+  is the colexicographic order.
+* `ComparativePossibility.not_isTrans_kratzer`: the revised notion is not transitive once two worlds
+  are unranked and a third is not above them.
 * `ComparativePossibility.mem_atBotOn_iff_asymmRel_lewis`: over a total ranking, truth toward the
   bottom of a domain is comparative possibility.
 

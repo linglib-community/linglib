@@ -161,7 +161,7 @@ noncomputable def simAdjPosterior : Measure T :=
   (posterior P str ws).withDensity fun t ↦ .ofReal (z (str t)[ws.length]? (some w) /
     ∫ a, z a (some w) ∂(ofMeasure (P.map str)).next ws)
 
-/-- The similarity-adjusted processing cost (20a–b): the expected log-likelihood ratio, under the
+/-- The similarity-adjusted processing cost (20a–b) is the expected log-likelihood ratio, under the
 posterior after the target, of the similarity-adjusted posterior to the posterior before it. -/
 noncomputable def simAdjCost : ℝ :=
   ∫ t, llr (simAdjPosterior P str z ws w) (posterior P str ws) t ∂posterior P str (ws ++ [w])

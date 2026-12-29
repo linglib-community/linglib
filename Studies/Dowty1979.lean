@@ -7,36 +7,42 @@ public import Linglib.Data.Examples.Dowty1979
 public import Linglib.Data.Examples.Readers
 
 /-!
-# Dowty (1979): the progressive and the imperfective paradox
+# Dowty (1979): The progressive and the imperfective paradox
 
 In interval semantics a sentence is true at an interval of a world, and the progressive of a
 sentence is true at an interval that a longer interval of the sentence's truth extends into the
 future. On Bennett and Partee's analysis the longer interval lies in the same world, so *John was
-drawing a circle* entails *John drew a circle*, [the imperfective
-paradox](##exists_mem_of_mem_bennettPartee), and *John was watching television when he fell asleep*
-(28) requires the watching to have gone on after he fell asleep. Dowty makes the progressive
-modal. A first version (24) asks for some world exactly like the actual one up to the interval
-where the sentence is true at the longer interval, which [gets (28) right](##truthValue_rows) but
+drawing a circle* entails *John drew a circle*, the *imperfective paradox*, and *John was watching
+television when he fell asleep* (28) requires the watching to have gone on after he fell asleep.
+Dowty makes the progressive modal. A first version (24) asks for some world exactly like the actual
+one up to the interval where the sentence is true at the longer interval, which gets (28) right but
 makes both *the coin is coming up heads* and *the coin is coming up tails* true of a coin in the
-air. The final version (25) quantifies over the inertia worlds, a primitive of the model: worlds
-exactly like the actual one up to the interval, in which events then take their natural course. A
-single longer interval must be one of the sentence's truth in every inertia world, so the coin
-comes up neither heads nor tails, and Bennett and Partee's progressive is [the case where the
-actual world is the only inertia world](##prog_singleton).
+air. The final version (25) quantifies over the *inertia worlds*, a primitive of the model. They are
+the worlds exactly like the actual one up to the interval, in which events then take their natural
+course. A single longer interval must be one of the sentence's truth in every inertia world, so the
+coin comes up neither heads nor tails, and Bennett and Partee's progressive is the case where the
+actual world is the only inertia world.
 
-For activities, true at every subinterval larger than a moment of an interval of their truth,
-the progressive at an interval larger than a moment [entails the activity
-there](##mem_of_mem_prog), since the inertia worlds agree with the actual one up to it. Dowty
-observes that the entailment from *x is V-ing* to *x has V-ed* still fails for activities, like
-waltzing, whose shortest intervals are long, since the progressive holds within the first of
-them.
+For activities, true at every subinterval larger than a moment of an interval of their truth, the
+progressive at an interval larger than a moment entails the activity there, since the inertia worlds
+agree with the actual one up to it. Dowty observes that the entailment from *x is V-ing* to *x has
+V-ed* still fails for activities, like waltzing, whose shortest intervals are long, since the
+progressive holds within the first of them.
+
+## Main results
+
+* `Dowty1979.exists_mem_of_mem_bennettPartee`: on Bennett and Partee's analysis the progressive
+  entails truth at an interval of the actual world.
+* `Dowty1979.truthValue_rows`: the truth values of the paradigm sentences on each analysis.
+* `Dowty1979.prog_singleton`: Bennett and Partee's progressive is the case of one inertia world.
+* `Dowty1979.mem_of_mem_prog`: for activities the progressive entails the activity.
 
 ## Implementation notes
 
 * Dowty's relation of an interval to a longer one, "`I ⊂ I'` and `I` is not a final subinterval for
   `I'`", is written by endpoints: `I` starts no earlier than `I'` and ends strictly before it.
-* Sentences are sets of intervals at each world, the interval properties the aspect operators of
-  the event semantics produce. Time is a linear order; the scenarios use the natural numbers, where
+* Sentences are sets of intervals at each world, the interval properties the aspect operators of the
+  event semantics produce. Time is a linear order; the scenarios use the natural numbers, where
   Dowty takes the reals.
 * *Exactly like up to a time* is `Temporal.TWFrame.alternatives`. Inertia worlds are an arbitrary
   function of a world and an interval; the theorems that need them to be historical alternatives

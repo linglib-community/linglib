@@ -46,8 +46,9 @@ variable {T Ctx : Type*} [LinearOrder T] {ago : T → T} {lb : Definite Ctx T T}
 
 /-- (47): the *since*-construction is the perfect of the measure phrase under the adverbial that
 fixes the left boundary of the time span at the referent of the clause. -/
-noncomputable def sinceConstruction (ago : T → T) (lb : Definite Ctx T T) : Ctx → T → Trivalent :=
-  lb.toTrivalent fun u t ↦
+noncomputable def sinceConstruction (ago : T → T) (lb : Definite Ctx T T) (c : Ctx) :
+    T → Trivalent :=
+  toTrivalent (lb c) fun u t ↦
     perfect ((fun pts ↦ pts.fst = u) ⊓ fun pts ↦ pts.fst = ago pts.snd) (.pure t)
 
 @[simp] theorem sinceConstruction_eq_undefined_iff :

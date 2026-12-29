@@ -70,7 +70,7 @@ namespace ProbabilityTheory
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E] {μ : Measure Ω}
   {X : ℕ → Ω → E}
 
-/-- The directing random measure of a sequence: the conditional law of its first term given the
+/-- The directing random measure of a sequence is the conditional law of its first term given the
 tail σ-algebra. -/
 noncomputable def directingMeasure [StandardBorelSpace E] [Nonempty E] (X : ℕ → Ω → E)
     (μ : Measure Ω) [IsFiniteMeasure μ] : Ω → ProbabilityMeasure E := fun ω ↦

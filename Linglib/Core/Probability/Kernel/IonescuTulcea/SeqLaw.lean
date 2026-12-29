@@ -167,7 +167,7 @@ instance (n : ℕ) : IsMarkovKernel (trajRule κ n) := by
   unfold trajRule; infer_instance
 
 variable (κ) in
-/-- The law of the whole sequence of draws of the prediction rule `κ`: the Ionescu–Tulcea
+/-- The law of the whole sequence of draws of the prediction rule `κ` is the Ionescu–Tulcea
 trajectory measure started at the first draw. -/
 noncomputable def seqTrajectory : Measure (ℕ → α) :=
   Kernel.trajMeasure (κ 0 default) (trajRule κ)

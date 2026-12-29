@@ -51,7 +51,8 @@ namespace RoseTree
 
 variable {α : Type*}
 
-/-- A node with one child missing, between the children `before` it and those `after` it. -/
+/-- A *frame* is a node with one child missing, between the children `before` it and those `after`
+it. -/
 structure Frame (α : Type*) where
   /-- The label of the node. -/
   value : α
@@ -64,7 +65,7 @@ structure Frame (α : Type*) where
 def Frame.plug (f : Frame α) (t : RoseTree α) : RoseTree α :=
   node f.value (f.before ++ t :: f.after)
 
-/-- A tree with a hole in it, as the frames from its root down to the hole. -/
+/-- A *context* is a tree with a hole in it, given by the frames from its root down to the hole. -/
 abbrev Context (α : Type*) := List (Frame α)
 
 namespace Context

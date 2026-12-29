@@ -10,58 +10,54 @@ public import Linglib.Data.Examples.Chierchia2004
 /-!
 # Chierchia (2004): Scalar implicatures, polarity phenomena, and the syntax/pragmatics interface
 
-This file models scalar implicatures computed in parallel with plain meanings. A node's meaning
-(`Meaning`) is a meaning of alternative semantics, a plain value with its scalar alternatives,
-together with a strong value. An application's alternatives are the function's alternatives
-applied to the argument when the function is a scalar term, and otherwise the function applied to
-the argument's alternatives, which is Hamblin application
-[whenever one daughter is not scalar](##appAlternatives_eq_seq). At a scope site
-Krifka's rule conjoins the strong value with the exclusion of the alternatives that asymmetrically
-entail the plain value, which on a scale is
-[exhaustification](##Chierchia2004.Meaning.lexical_strengthen_strong_eq_exh). Strong Application
-passes strong values through a function that is not downward entailing and recalibrates through
-one that is: the argument's implicatures are removed and the images of its alternatives compete
-again, so that [doubting a conjunction implicates the disjunction](##doubt_conj_strong).
+Chierchia computes scalar implicatures in parallel with plain meanings. A node has a plain value
+with its scalar alternatives, together with a *strong value*. At a *scope site* Krifka's rule
+conjoins the strong value with the exclusion of the alternatives that asymmetrically entail the
+plain value, which on a scale is exhaustification. *Strong Application* passes strong values through
+a function that is not downward entailing and recalibrates through one that is. The argument's
+implicatures are then removed and the images of its alternatives compete again, so that doubting a
+conjunction implicates the disjunction.
 
-Computed this way, *Mary is either working at her paper or seeing some of her students* denies
-*all* inside its second disjunct, where
-[a computation at the root alone denies the first](##working_or_seeingSome). The Strength
-Condition bars a strong value strictly weaker than the plain one:
-[passing an implicature through a strictly antitone function violates
-it](##Chierchia2004.Meaning.not_strengthCondition_applyRegular), while a non-monotone quantifier
-keeps a strong value [independent of the plain one](##exactlyTwoSmokeOrDrink_independent). Since a
-context [may truncate a scale](##isScaleSelection_truncated), *I don't have many matches left*
-implicates that I have some [on the scale *some, many, all*](##notMany_strong) but
-[not on *many, all*](##notMany_truncated_strong).
+Computed this way, *Mary is either working at her paper or seeing some of her students* denies *all*
+inside its second disjunct, where a computation at the root alone denies the first. The *Strength
+Condition* bars a strong value strictly weaker than the plain one. Since a context may truncate a
+scale, *I don't have many matches left* implicates that I have some on the scale *some, many, all*
+but not on *many, all*.
 
-*Any* is an indefinite whose domain is [universally closed](##universalClosure) over expansions
-of a contextual domain. The closure is defined when it entails the competitor with the plain
-indefinite, as it does [in every downward-entailing context](##universalClosure_subset_of_antitone)
-but not [in a positive one under a proper widening](##not_universalClosure_id_subset); over a single
-expansion this is [Kadmon and Landman's condition](##universalClosure_singleton_subset_iff) that
-widening strengthen. The revised condition compares the closure with the competitor's strong value
-instead. Under *doubt*, a conjunction gives that competitor an indirect implicature, so
-[*any* meets the first condition and fails the second](##doubtAnd_any), while under *doubt … or*
-[it meets both](##doubtOr_any), [as the paper's judgments of the two sentences
-require](##rows_any).
+*Any* is an indefinite whose domain is universally closed over expansions of a contextual domain.
+The closure is defined if it entails the competitor with the plain indefinite, as it does in every
+downward-entailing context but not in a positive one under a proper widening. The revised condition
+compares the closure with the competitor's strong value instead. Under *doubt*, a conjunction gives
+that competitor an indirect implicature, so *any* meets the first condition and fails the second,
+while under *doubt … or* it meets both.
+
+## Main results
+
+* `Chierchia2004.Meaning.lexical_strengthen_strong_eq_exh`: on a scale Krifka's rule is
+  exhaustification.
+* `Chierchia2004.working_or_seeingSome`: the embedded implicature of a disjunction.
+* `Chierchia2004.Meaning.not_strengthCondition_applyRegular`: an implicature passed through a
+  strictly antitone function violates the Strength Condition.
+* `Chierchia2004.universalClosure_subset_of_antitone`: the closure is defined in every
+  downward-entailing context.
+* `Chierchia2004.rows_any`: the judgments of the paper on *any*.
 
 ## Implementation notes
 
 * Numbered items follow the circulated manuscript (Bicocca, May 2001, revised May 2002); the
   published chapter may renumber.
-* The paper's scalar assertion picks the weakest alternative that asymmetrically entails the
-  plain value, and the contradiction when there is none; it is undefined only when those
-  alternatives have no weakest member. `Meaning.strengthen` negates every such alternative, a
-  total operation that
+* The paper's scalar assertion picks the weakest alternative that asymmetrically entails the plain
+  value, and the contradiction when there is none; it is undefined only when those alternatives have
+  no weakest member. `Meaning.strengthen` negates every such alternative, a total operation that
   [agrees with negating that member](##Chierchia2004.Meaning.strengthen_strong_eq_of_isGreatest)
   wherever it exists.
-* The appendix assigns a node the set of its admissible strong values, Krifka's rule being
-  optional; `Meaning.strong` is the strongest of them, the value the paper's computations follow.
+* The appendix assigns a node the set of its admissible strong values, Krifka's rule being optional;
+  `Meaning.strong` is the strongest of them, the value the paper's computations follow.
 * The Strength Condition is stated in the text, not in the appendix's Strong Application. Nodes
   built from monotone and downward-entailing functions have strong values that
   [entail](##Chierchia2004.Meaning.applyRegular_strong_subset) their plain values
-  ([recalibration](##Chierchia2004.Meaning.recalibrate_strong_subset) included), which the
-  condition does not require.
+  ([recalibration](##Chierchia2004.Meaning.recalibrate_strong_subset) included), which the condition
+  does not require.
 * A function is a scalar term when its alternatives are more than its own value
   (`WithAlternatives.Given`). Downward entailing is `Antitone`, so a constant function counts as
   downward entailing.
@@ -75,8 +71,8 @@ require](##rows_any).
 
 ## TODO
 
-* The double-negation contrast between strong values, because-clauses as covert conjunctions,
-  the positive implicature of *few*, intervention by numerals through scale truncation, and the
+* The double-negation contrast between strong values, because-clauses as covert conjunctions, the
+  positive implicature of *few*, intervention by numerals through scale truncation, and the
   appendix's *nobody that smokes and drinks* example.
 
 ## References

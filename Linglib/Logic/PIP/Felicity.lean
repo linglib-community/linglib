@@ -6,12 +6,12 @@ public import Linglib.Logic.Trivalent.Quantifier
 /-!
 # Felicity of PIP formulas
 
-This file defines the felicity operator `F` on the terms and formulas of PIP. Felicity is
-independent of truth, and the truth of a first conjunct may satisfy the presuppositions of the
-second. Read as one trivalent value, undefined where a formula is infelicitous, truth and felicity
-compose by Peters' Middle Kleene connectives and the Weak Kleene quantifiers. Two formulas are
-intersubstitutable when they agree in truth and felicity in every model and have the same local
-variables and label definitions.
+A formula of PIP is *felicitous* if its presuppositions are satisfied. Felicity is independent of
+truth, and the truth of a first conjunct may satisfy the presuppositions of the second. Read as one
+trivalent value, undefined where a formula is infelicitous, truth and felicity compose by Peters'
+Middle Kleene connectives and the Weak Kleene quantifiers. Two formulas are intersubstitutable when
+they agree in truth and felicity in every model and have the same local variables and label
+definitions.
 
 ## Main definitions
 
@@ -24,8 +24,8 @@ variables and label definitions.
 * `PIP.Expr.felicitous_of_presupFree`: every infelicity traces to a presupposition.
 * `PIP.Expr.dependsOn_felicitous`: felicity depends only on the variables occurring in an
   expression.
-* `PIP.Formula.toTrivalent_conj`, `PIP.Formula.toTrivalent_ex`: conjunction is Middle Kleene
-  and existential quantification Weak Kleene.
+* `PIP.Formula.toTrivalent_conj`, `PIP.Formula.toTrivalent_ex`: conjunction is Middle Kleene and
+  existential quantification Weak Kleene.
 
 ## Implementation notes
 

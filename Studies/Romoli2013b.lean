@@ -10,41 +10,45 @@ public import Mathlib.Data.Fin.VecNotation
 
 Romoli derives neg-raising as a scalar implicature. A neg-raising predicate such as *think* is a
 plain universal over its modal base, and its lexical alternative is the excluded middle, where a
-predicate without neg-raising such as *be certain* has its existential dual. Exhaustifying a
-negated neg-raising predicate against the negated excluded middle [gives the predicate over the
-negated complement](##Romoli2013b.exhNot_eq_posExt_negation), the truth set that Gajewski's
-presupposition gives, while the same sentences are plainly false, not undefined, where
-the subject has no opinion. Since the excluded middle is entailed wherever the predicate is not
-under a downward entailing operator, it [does not project](##Romoli2013b.exh_of_monotone) from
+predicate without neg-raising such as *be certain* has its existential dual. Exhaustifying a negated
+neg-raising predicate against the negated excluded middle gives the predicate over the negated
+complement, the truth set that Gajewski's presupposition gives, while the same sentences are plainly
+false, not undefined, where the subject has no opinion. Since the excluded middle is entailed
+wherever the predicate is not under a downward entailing operator, it does not project from
 questions, conditionals or modals as a presupposition would, and in the restrictor of a universal
-exhaustification yields [an inference of its
-own](##Romoli2013b.isGreatest_everyWho). With the enriched meanings as the direct implicatures that
-the licensing of strict NPIs reads, each acceptable strict NPI stands in an environment that is
-still downward entailing once enriched, and negated *be certain*, under which the item is
-starred, is not. The restrictors of quantifiers are set aside.
+exhaustification yields an inference of its own. Each acceptable strict NPI stands in an environment
+that is still downward entailing once enriched, and negated *be certain*, under which the item is
+starred, does not provide one.
+
+## Main results
+
+* `Romoli2013b.exhNot_eq_posExt_negation`: the exhaustified negated predicate is the predicate over
+  the negated complement.
+* `Romoli2013b.exh_of_monotone`: the excluded middle does not project from upward entailing
+  environments.
+* `Romoli2013b.isGreatest_everyWho`: the inference in the restrictor of a universal.
 
 ## Implementation notes
 
 * Romoli's exhaustification denies every alternative that the prejacent does not entail. Which
-  alternatives those are is fixed by the theory, not by the model: the families of alternatives
-  are indexed in order of logical strength, and the exhaustified prejacent holds where its index
-  is the greatest true one, `IsGreatest`. In an upward entailing
-  environment the excluded middle is the weaker alternative, which
-  `Exhaustification.exh` shows in any model.
+  alternatives those are is fixed by the theory, not by the model: the families of alternatives are
+  indexed in order of logical strength, and the exhaustified prejacent holds where its index is the
+  greatest true one, `IsGreatest`. In an upward entailing environment the excluded middle is the
+  weaker alternative, which `Exhaustification.exh` shows in any model.
 * Romoli adopts the proposal of Gajewski and of Chierchia that downward entailment, for the
   licensing of a strict NPI, is evaluated on the conjunction of assertion, implicatures and
-  presuppositions. The condition is stated on that conjunction as a function of the complement,
-  as a necessary condition, which is how Gajewski states it.
+  presuppositions. The condition is stated on that conjunction as a function of the complement, as a
+  necessary condition, which is how Gajewski states it.
 
 ## TODO
 
 * Suspension by relevance to the question under discussion, the negated universal, and the truth
-  predicates *it is true that*, whose presupposition is to disrupt licensing in two of the
-  examples, are not formalized.
+  predicates *it is true that*, whose presupposition is to disrupt licensing in two of the examples,
+  are not formalized.
 * Stacked predicates are exhaustified here without the condition that exhaustification leave the
-  presupposition of its prejacent untouched, which is what blocks the lowered reading of *want*
-  over *believe*. It needs *want* with von Fintel's presupposition and exhaustification of
-  presupposing prejacents.
+  presupposition of its prejacent untouched, which is what blocks the lowered reading of *want* over
+  *believe*. It needs *want* with von Fintel's presupposition and exhaustification of presupposing
+  prejacents.
 * The restrictors of *every* and *no* are to fail to license because of their existential
   presupposition. The library's restrictor contexts carry none, and the example with *in weeks*
   awaits a lexical entry.

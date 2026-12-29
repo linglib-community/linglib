@@ -55,8 +55,7 @@ sets on which the trace of the antimatroid is not free.
 structure SetSystem (α : Type*) where
   /-- The ground set. -/
   E : Set α
-  /-- The feasible set predicate: `IsFeasible S` means `S` is a
-      recognized subset of the ground set. -/
+  /-- `IsFeasible S` means that `S` is a feasible subset of the ground set. -/
   IsFeasible : Set α → Prop
   /-- The empty set is always feasible. -/
   empty_feasible : IsFeasible ∅
@@ -91,17 +90,9 @@ structure AccessibleSetSystem (α : Type*) extends SetSystem α where
 
 /-! ### Antimatroids -/
 
-/-- An **antimatroid** is an accessible set system that is closed under
-    union: the union of any two feasible sets is also feasible.
-
-    The three defining properties — accessibility (augmentation + removal)
-    and union closure — are what [merchant-riggle-2016] prove isomorphic to
-    consistent ERC sets.
-
-    The design follows mathlib's `Matroid`: bundled structure (not a
-    typeclass), `Set α` ground set, `Prop` axioms.
-
-    [merchant-riggle-2016] Definition 5. -/
+/-- An *antimatroid* is an accessible set system that is closed under union, so that the union of
+any two feasible sets is feasible ([merchant-riggle-2016] Definition 5). Merchant and Riggle prove
+antimatroids isomorphic to consistent sets of elementary ranking conditions. -/
 structure Antimatroid (α : Type*) extends AccessibleSetSystem α where
   /-- The union of two feasible sets is feasible, which distinguishes antimatroids among
       accessible set systems. -/
@@ -161,15 +152,7 @@ theorem Antimatroid.isFeasible_sUnion (A : Antimatroid α) {𝒮 : Set (Set α)}
     exact A.union_closed _ _ (h S (Set.mem_insert _ _)) (ih fun T hT ↦
       h T (Set.mem_insert_of_mem _ hT))
 
-/-- Singletons in the ground set are feasible in any antimatroid.
-
-    Proof: the empty set is feasible and not equal to `E` (since `E`
-    contains `x`), so by augmentation there exists some `y ∈ E` with
-    `{y}` feasible. By induction (via removal from larger sets), every
-    singleton is feasible.
-
-    For now, we prove only the weaker statement that some singleton
-    exists. -/
+/-- If the ground set of an antimatroid is nonempty, some singleton is feasible. -/
 theorem Antimatroid.exists_singleton_feasible (A : Antimatroid α)
     (hne : A.E.Nonempty) : ∃ x ∈ A.E, A.IsFeasible {x} := by
   have hne_ground : (∅ : Set α) ≠ A.E := by
@@ -181,11 +164,9 @@ theorem Antimatroid.exists_singleton_feasible (A : Antimatroid α)
 
 /-! ### The free antimatroid -/
 
-/-- The **free antimatroid** on a set `E`: every subset is feasible.
-
-    This corresponds to the OT system with no ranking requirements
-    (the empty ERC set) — all `n!` rankings are consistent.
-    [merchant-riggle-2016] Definition 8. -/
+/-- In the *free antimatroid* on a set `E` every subset of `E` is feasible ([merchant-riggle-2016]
+Definition 8). It corresponds to the empty set of elementary ranking conditions, with which every
+ranking is consistent. -/
 def Antimatroid.free (E : Set α) : Antimatroid α where
   E := E
   IsFeasible := fun S ↦ S ⊆ E
@@ -214,14 +195,9 @@ theorem Antimatroid.free_isFeasible (E : Set α) (S : Set α) :
 
 /-! ### Traces -/
 
-/-- The **trace** of antimatroid `A` on subset `S ⊆ E` is the
-    antimatroid `(S, {f ∩ S | f ∈ F})` — restricting the feasible
-    sets to their intersections with `S`.
-
-    Traces capture the ordering relations that the original antimatroid
-    places on the constraints in `S`.
-
-    [merchant-riggle-2016] Definition 7. -/
+/-- The *trace* of the antimatroid `A` on a subset `S` of its ground set has the ground set `S` and
+the intersections of the feasible sets of `A` with `S` as its feasible sets ([merchant-riggle-2016]
+Definition 7). It keeps the ordering relations that `A` places on the constraints in `S`. -/
 def Antimatroid.trace (A : Antimatroid α) (S : Set α) (_hS : S ⊆ A.E) :
     SetSystem α where
   E := S

@@ -15,25 +15,33 @@ public import Linglib.Data.Statistics.GundelHedbergZacharski1993
 
 A referring form signals a cognitive status of its referent, and the six statuses of the Givenness
 Hierarchy are nested, so a form fits any referent at or above its status. Across Chinese, English,
-Japanese, Russian and Spanish, corresponding forms [require the same status, except the
-demonstrative determiners](##required_eq_of_forall_ne_demonstrativeN). In discourse the forms [meet
-their necessary conditions](##meets_of_spanish) and [occur at every status that meets
-them](##attested_iff), and the maxim of Quantity governs which: [an in-focus referent mostly takes
-the most restrictive form](##inFocus_mostFrequent), [a familiar full noun phrase the
-least](##familiar_mostFrequent).
+Japanese, Russian and Spanish, corresponding forms require the same status, except the demonstrative
+determiners. In discourse the forms meet their necessary conditions and occur at every status that
+meets them, and the maxim of Quantity governs which. An in-focus referent mostly takes the most
+restrictive form, a familiar full noun phrase the least.
+
+## Main results
+
+* `GundelHedbergZacharski1993.required_eq_of_forall_ne_demonstrativeN`: corresponding forms require
+  the same status, except the demonstrative determiners.
+* `GundelHedbergZacharski1993.attested_iff`: the forms occur at every status that meets their
+  conditions.
+* `GundelHedbergZacharski1993.inFocus_mostFrequent`: an in-focus referent mostly takes the most
+  restrictive form.
+* `GundelHedbergZacharski1993.familiar_mostFrequent`: a familiar full noun phrase takes the least
+  restrictive one.
 
 ## Implementation notes
 
-* The forms Table 1 aligns across languages are `Form.Kind`s. A printed form of Tables 2–6 has
-  the kinds it may be: one, except a Spanish personal pronoun, which was not coded for stress, and
-  which requires the weaker of the two statuses.
-* A demonstrative's deixis is its person feature value, read off its language file entry
-  (Chinese *nèi* is *nà*, and the masculine singular stands for each paradigm). Spanish *ese*,
-  usable at any distance from the speaker, is [−speaker], and Japanese *so-* is
-  [+addressee], its further reading slightly removed from both participants
-  unrecorded. Harbour takes Modern Japanese *ko–so–a* to have become distance-based,
-  while Terenghi lists it as person-oriented and treats Spanish *ese* as also denoting
-  intermediate distance from the speaker.
+* The forms Table 1 aligns across languages are `Form.Kind`s. A printed form of Tables 2–6 has the
+  kinds it may be: one, except a Spanish personal pronoun, which was not coded for stress, and which
+  requires the weaker of the two statuses.
+* A demonstrative's deixis is its person feature value, read off its language file entry (Chinese
+  *nèi* is *nà*, and the masculine singular stands for each paradigm). Spanish *ese*, usable at any
+  distance from the speaker, is [−speaker], and Japanese *so-* is [+addressee], its further reading
+  slightly removed from both participants unrecorded. Harbour takes Modern Japanese *ko–so–a* to
+  have become distance-based, while Terenghi lists it as person-oriented and treats Spanish *ese* as
+  also denoting intermediate distance from the speaker.
 * Japanese *kare*, listed under activated, is a stressed pronoun here, since the paper takes
   Japanese to have no unstressed personal pronoun.
 

@@ -12,11 +12,10 @@ public import Mathlib.Algebra.FreeMonoid.Basic
 /-!
 # Filtering the letters of a free monoid
 
-This file defines `FreeMonoid.filter p`, the endomorphism of `FreeMonoid α` that keeps the
-letters satisfying `p` and erases the others, induced by `List.filter`. Where `FreeMonoid.map f`
-sends each letter to a letter, `FreeMonoid.filter p` sends each letter to itself or to `1`: in
-Pin's classification of morphisms between free monoids it is length-decreasing rather than
-length-preserving, so it can send a nonempty word to `1`.
+The *filter* of a free monoid by a predicate `p` is the endomorphism that keeps the letters
+satisfying `p` and erases the others. It sends each letter to itself or to `1`. In Pin's
+classification of morphisms between free monoids it is therefore length-decreasing, where the map
+induced by a function on letters is length-preserving.
 
 ## Main definitions
 

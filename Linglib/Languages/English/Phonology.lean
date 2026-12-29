@@ -7,18 +7,18 @@ public import Linglib.Phonology.Subregular.Function.LocalRewrite
 /-!
 # English phonemes
 
-This file lists the English phonemes of Hayes's tables and gives each its segment, together with
-two of the book's English rules as local rewrite rules, and sorts the beginnings of words by how
-they select the form of an article before them. The feature values of a phoneme are not listed
-here. Each phoneme names its glyph in the PHOIBLE chart, and its segment is the segment of that
-chart entry, so the values are PHOIBLE's.
+The English phonemes are those of Hayes's tables. Each names its glyph in the PHOIBLE chart, and its
+segment is the segment of that chart entry, so the feature values are PHOIBLE's.
+
+Two of Hayes's rules for English are stated as local rewrite rules. The beginnings of words are
+sorted by how they select the form of an article before them, as in *an apple* and *a pear*.
 
 ## Main definitions
 
 * `English.Phonology.p`, `English.Phonology.esh` and the like: the phonemes, as segments of their
   chart entries.
-* `English.Phonology.phonemes`, `English.Phonology.inventory`: the phonemes by glyph, and the set
-  of them.
+* `English.Phonology.phonemes`, `English.Phonology.inventory`: the phonemes by glyph, and the set of
+  them.
 * `English.Phonology.transcribe`: the segments of a transcription, a diphthong as two vowels.
 * `English.Phonology.preglottalization`, `English.Phonology.postnasalDeletion`: two rules of
   Hayes's.
@@ -34,12 +34,12 @@ chart entry, so the values are PHOIBLE's.
 
 ## Implementation notes
 
-The transcription is Hayes's, with plain /p t k/. PHOIBLE's English inventories write the
-voiceless stops aspirated, so no inventory contains these glyphs, and membership in one is not
-stated. English /ɹ/ is the chart's `ɹ`, which is [−consonantal] and so a glide in sonority.
-Hayes writes a diphthong as the two vowels of its beginning and end, so the diphthongs
-/aɪ aʊ ɔɪ/ of Table 2.2 are transcribed as two segments, and /eɪ/, which the table lists among
-the vowels, is left out; /oʊ/ is the monophthong /o/.
+The transcription is Hayes's, with plain /p t k/. PHOIBLE's English inventories write the voiceless
+stops aspirated, so no inventory contains these glyphs, and membership in one is not stated. English
+/ɹ/ is the chart's `ɹ`, which is [−consonantal] and so a glide in sonority. Hayes writes a diphthong
+as the two vowels of its beginning and end, so the diphthongs /aɪ aʊ ɔɪ/ of Table 2.2 are
+transcribed as two segments, and /eɪ/, which the table lists among the vowels, is left out; /oʊ/ is
+the monophthong /o/.
 
 ## References
 

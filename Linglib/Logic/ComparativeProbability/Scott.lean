@@ -9,10 +9,10 @@ public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 /-!
 # Scott's theorem
 
-This file proves Scott's theorem: a relation on the subsets of a finite `W` is induced by a
-probability measure iff `W` is strictly more likely than `∅`, every set is at least as likely as
-`∅`, any two sets compare, and cancellation holds. Without the first two conditions, totality and
-cancellation characterize the orders of weightings of the atoms whose weights may be negative.
+By Scott's theorem a relation on the subsets of a finite `W` is induced by a probability measure if
+and only if `W` is strictly more likely than `∅`, every set is at least as likely as `∅`, any two
+sets compare, and cancellation holds. Without the first two conditions, totality and cancellation
+characterize the orders of weightings of the atoms whose weights may be negative.
 
 Measures satisfy cancellation because balanced families of measurable sets have the same total
 measure, on any measurable space. For the converse, each comparison that fails is refuted by a
@@ -28,23 +28,23 @@ of these weightings induces the relation.
   satisfied with one strict.
 * `ComparativeProbability.GeneralizedCancellation.exists_weights_lt`: a comparison that fails is
   refuted by a weighting of the atoms that respects every comparison that holds.
-* `ComparativeProbability.Cancellation.exists_weights`: a total relation satisfying cancellation
-  is the order of a weighting of the atoms.
+* `ComparativeProbability.Cancellation.exists_weights`: a total relation satisfying cancellation is
+  the order of a weighting of the atoms.
 * `ComparativeProbability.Cancellation.representable`: the weighting normalized to a probability
   measure.
-* `ComparativeProbability.exists_weights_iff`: totality and cancellation characterize the orders
-  of weightings.
+* `ComparativeProbability.exists_weights_iff`: totality and cancellation characterize the orders of
+  weightings.
 * `ComparativeProbability.representable_iff`: Scott's theorem.
 * `ComparativeProbability.representable_iff_cancellation`: Scott's theorem for a qualitative
   probability.
 
 ## Implementation notes
 
-The separation step is Motzkin's transposition theorem for the integer matrix with a row
-`1_X - 1_Y` for each comparison `X ≿ Y` that holds and one strict row `1_B - 1_A` for the comparison
-`A ≿ B` that fails. A rational solution is the weighting. The alternative is a list of valid
-comparisons, with repetitions, that is balanced against some number of copies of `(B, A)`, from
-which generalized cancellation concludes `A ≿ B`.
+The separation step is Motzkin's transposition theorem for the integer matrix with a row `1_X - 1_Y`
+for each comparison `X ≿ Y` that holds and one strict row `1_B - 1_A` for the comparison `A ≿ B`
+that fails. A rational solution is the weighting. The alternative is a list of valid comparisons,
+with repetitions, that is balanced against some number of copies of `(B, A)`, from which generalized
+cancellation concludes `A ≿ B`.
 
 ## References
 

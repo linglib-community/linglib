@@ -32,8 +32,8 @@ open List
 
 variable {α β : Type*} {R S : α → α → Prop} {a b : α} {w : List α}
 
-/-- The language of the precedence relation `R`: the strings in which every letter stands in
-`R` to every later letter. -/
+/-- The language of the precedence relation `R` consists of the strings in which every letter stands
+in `R` to every later letter. -/
 def pairwise (R : α → α → Prop) : Language α := {w | w.Pairwise R}
 
 @[simp] theorem mem_pairwise : w ∈ pairwise R ↔ w.Pairwise R := .rfl

@@ -7,26 +7,30 @@ public import Mathlib.Logic.Relator
 /-!
 # Geurts (2019): Communication as commitment sharing
 
-Geurts takes a speech act to commit the speaker to the hearer to act on a proposition, a
-three-place relation $C_{a,b}\,p$ closed under entailment, here the commitment proposition
-`(a, b) ⊢[O] p` over a relation for each ordered pair. Common ground is mutual commitment.
-Acceptance, that a commitment is one both parties are committed to, is
-[a condition on the two relations](##acceptance_iff) that
-[puts every commitment in the common ground](##Acceptance.committed_subset_commonGround),
-[makes a shared commitment a mutual one](##Acceptance.commonGround_eq_shared) and
-[turns an accepted offer into a promise](##Acceptance.committed_of_offer). Integrity, that one
-is not committed to one person against what one is committed to towards another, says that
-[the two commitments leave a world open](##integrity_iff), and with it
-[a speaker who has made up her mind believes what she says](##Integrity.committed_self), a
-private commitment being a belief or an intention.
+Geurts takes a speech act to commit the speaker to the hearer to act on a proposition, a three-place
+relation $C_{a,b}\,p$ closed under entailment. Common ground is mutual commitment. *Acceptance*,
+that a commitment is one both parties are committed to, is a condition on the two relations that
+puts every commitment in the common ground, makes a shared commitment a mutual one and turns an
+accepted offer into a promise. *Integrity*, that one is not committed to one person against what one
+is committed to towards another, says that the two commitments leave a world open, and with it a
+speaker whose mind is made up believes what they say, a private commitment being a belief or an
+intention.
+
+## Main results
+
+* `Geurts2019.acceptance_iff`: Acceptance is a condition on the two relations.
+* `Geurts2019.Acceptance.commonGround_eq_shared`: Acceptance makes a shared commitment a mutual one.
+* `Geurts2019.Acceptance.committed_of_offer`: it turns an accepted offer into a promise.
+* `Geurts2019.integrity_iff`: Integrity says that the two commitments leave a world open.
+* `Geurts2019.Integrity.committed_self`: a speaker whose mind is made up believes what they say.
 
 ## Implementation notes
 
-* Mutual commitment is necessity along the transitive closure of the two relations, which is
-  [every iterate of sharing](##commonGround_eq_iInter). The paper's cascade lists the alternating
-  strings $C_{a,b} C_{b,a} \cdots p$; the iterates also contain repetitions such as
-  $C_{a,b} C_{a,b}\,p$, which follow from the alternating ones when the relations are transitive,
-  as Acceptance makes them.
+* Mutual commitment is necessity along the transitive closure of the two relations, which is [every
+  iterate of sharing](##commonGround_eq_iInter). The paper's cascade lists the alternating strings
+  $C_{a,b} C_{b,a} \cdots p$; the iterates also contain repetitions such as $C_{a,b} C_{a,b}\,p$,
+  which follow from the alternating ones when the relations are transitive, as Acceptance makes
+  them.
 * Commitment sharing is a default and is not a law here. The futurity marker of the analysis of
   questions, permissions and the telic and atelic kinds of commitment are not represented.
 

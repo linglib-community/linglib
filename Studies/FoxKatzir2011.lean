@@ -12,31 +12,38 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Fox and Katzir (2011): On the Characterization of Alternatives
 
-This file formalizes [fox-katzir-2011]'s argument that the alternatives of scalar implicature
-and of association with focus are one set, [katzir-2007]'s structural alternatives extended by
-the salient constituents of the context (`formalAlternatives`), and that symmetry among
-alternatives is broken only there: contextual restriction never keeps one of two alternatives
-that partition the assertion while pruning the other. The implicature and *only* operators are
-`Exhaustification.exh` against the strictly stronger and against all the alternatives; on symmetric
-alternatives both are contradictory (`dominated_of_isSymmetric`), a universal operator above
-the assertion removes the symmetry and both inferences arise (`mem_exh_nec`), innocent exclusion
-negates neither symmetric alternative (`exhIE_eq_self_of_isSymmetric`), and a contextual set
-closed under negation and conjunction keeps both or neither
-(`Alternatives.IsSymmetric.mem_of_mem`). The paper's stronger condition, allowable restriction
-through exhaustive relevance, forbids pruning one of two compatible disjuncts as well
-(`not_isAllowableRestriction_pair`).
+Fox and Katzir argue that the alternatives of scalar implicature and of association with focus are
+one set, Katzir's structural alternatives extended by the salient constituents of the context. Two
+alternatives are *symmetric* if they partition the assertion. Symmetry is broken only in the formal
+alternatives, since contextual restriction never keeps one of two symmetric alternatives while
+pruning the other.
+
+On symmetric alternatives both the implicature and the *only* operator are contradictory, and
+innocent exclusion negates neither alternative. A universal operator above the assertion removes the
+symmetry, and both inferences arise. A contextual set closed under negation and conjunction keeps
+both symmetric alternatives or neither. The paper's stronger condition, *allowable restriction*
+through exhaustive relevance, forbids pruning one of two compatible disjuncts as well.
+
+## Main results
+
+* `FoxKatzir2011.dominated_of_isSymmetric`: exhaustification over symmetric alternatives is
+  contradictory.
+* `FoxKatzir2011.mem_exh_nec`: under a universal operator both inferences arise.
+* `FoxKatzir2011.exhIE_eq_self_of_isSymmetric`: innocent exclusion negates neither symmetric
+  alternative.
+* `FoxKatzir2011.not_isAllowableRestriction_pair`: one of two compatible disjuncts cannot be pruned.
 
 ## Implementation notes
 
 Sentences are propositions `Set W`, alternative sets are `Set (Set W)`, and the operators are
 intersections of complements, the paper's propositional rendering of *only*. The structural
-definition is the paper's simplified one, successive replacement of a sub-constituent by an
-element of the substitution source (`Tree.substitutionAlternatives`), without the deletion,
-contraction and same-category condition of [katzir-2007]'s `structuralAlternatives`. It is
-stated without focus marking, so `formalAlternatives` contains the paper's set; its one new
-clause, salient constituents, is what brings a symmetric alternative into the set
-(`mem_formalAlternatives_of_salient`). Universal operators are `ModalLogic.Box` over an
-accessibility relation, covering the modal and the quantificational cases alike.
+definition is the paper's simplified one, successive replacement of a sub-constituent by an element
+of the substitution source (`Tree.substitutionAlternatives`), without the deletion, contraction and
+same-category condition of [katzir-2007]'s `structuralAlternatives`. It is stated without focus
+marking, so `formalAlternatives` contains the paper's set; its one new clause, salient constituents,
+is what brings a symmetric alternative into the set (`mem_formalAlternatives_of_salient`). Universal
+operators are `ModalLogic.Box` over an accessibility relation, covering the modal and the
+quantificational cases alike.
 
 ## References
 

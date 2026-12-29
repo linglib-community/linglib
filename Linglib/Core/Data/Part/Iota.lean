@@ -7,18 +7,16 @@ public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.UpperLower.Basic
 
 /-!
-# Iota
+# The only member of a set
 
-The *iota operator* takes a set of individuals to its only member. It is undefined if the set is
-empty or has several members, as *the moon of Jupiter* is.
-
-On individuals ordered by part-of the definite article picks out the *largest member* of a set, if
-there is one. *The water in the bowl* denotes the largest portion of water in the bowl.
+The *iota operator* takes a set to its only member, as a partial value. It is undefined if the set
+is empty or has several members. In a set with an order, the *largest member* is a partial value of
+the same kind, undefined if the set has none.
 
 ## Main definitions
 
 * `iota`: the only member of a set.
-* `greatest`: the largest member of a set of individuals ordered by part-of.
+* `greatest`: the largest member of a set.
 
 ## Main results
 
@@ -29,32 +27,8 @@ there is one. *The water in the bowl* denotes the largest portion of water in th
 
 ## Implementation notes
 
-A partial individual is a `Part`, whose domain is the proposition that the individual exists, so the
-definedness of `iota s` is unique existence by definition (`iota_dom`). Coppock and Beaver separate
-existence from uniqueness. On their account the article presupposes uniqueness, and existence comes
-from the type shift that makes a description an argument.
-
-Partee pairs *iota* with its inverse *ident*, which sends an individual to the property of being it.
-Properties are sets here, so *ident* is the singleton `{j}` and needs no name of its own.
-
-Sharvy generalizes the article to individuals ordered by part-of, and Chierchia adopts the
-generalization. Krifka, following Link, writes σ for the largest member. Winter factors σ as a
-choice function on singletons, here `iota`, after a function that sends a set to its members that
-bound it; Bale and Khanjian put the two on different heads.
-
-## References
-
-* [russell-1905]
-* [dale-reiter-1995]
-* [partee-1987]
-* [coppock-beaver-2015]
-* [sharvy-1980]
-* [chierchia-1998]
-* [link-1983]
-* [krifka-2026]
-* [rullmann-1995]
-* [winter-2001b]
-* [bale-khanjian-2014]
+The domain of a `Part` is a proposition, so the definedness of `iota s` is unique existence by
+definition (`iota_dom`).
 -/
 
 @[expose] public section
@@ -76,8 +50,7 @@ theorem mem_iota_iff_eq_singleton : e ∈ iota s ↔ s = {e} :=
   mem_iota.trans Set.eq_singleton_iff_unique_mem.symm
 
 /-- Among `e` and the members of `t`, the only member of `s` is `e` if and only if `e` is in `s` and
-no member of `t` is. These are the two conditions on a distinguishing description of `e` against the
-contrast set `t` ([dale-reiter-1995]). -/
+no member of `t` is. -/
 theorem mem_iota_inter_insert {t : Set E} (he : e ∉ t) :
     e ∈ iota (s ∩ insert e t) ↔ e ∈ s ∧ ∀ x ∈ t, x ∉ s :=
   mem_iota.trans
@@ -123,8 +96,8 @@ end Subsingleton
 
 /-! ### The order of information
 
-Partial individuals are ordered by definedness. The only member of a nonempty set is the most
-informative partial individual that every member extends. -/
+Partial values are ordered by definedness. The only member of a nonempty set is the most informative
+partial value that every member extends. -/
 
 section Information
 
@@ -135,7 +108,7 @@ theorem le_iota_iff (hs : s.Nonempty) {p : Part E} : p ≤ iota s ↔ ∀ e ∈ 
   have hu : ∀ e ∈ s, e = x := fun e he ↦ (Part.mem_some_iff.1 (h e he x hx)).symm
   exact mem_iota.2 ⟨hu a ha ▸ ha, hu⟩
 
-/-- `iota s` is the infimum of the members of `s`, as partial individuals. -/
+/-- `iota s` is the infimum of the members of `s`, as partial values. -/
 theorem isGLB_iota (hs : s.Nonempty) : IsGLB (Part.some '' s) (iota s) :=
   isGLB_iff_le_iff.2 fun _ ↦ (le_iota_iff hs).trans (by simp [mem_lowerBounds])
 
@@ -163,8 +136,7 @@ end Image
 
 section Order
 
-/-- The **largest member** of a set of individuals ordered by part-of, if there is one. It is the σ
-of [krifka-2026] and, on degrees, the maximality operator of [rullmann-1995]. -/
+/-- The **largest member** of a set in an order, if there is one. -/
 noncomputable def greatest [LE E] (X : Set E) : Part E :=
   iota {x | IsGreatest X x}
 

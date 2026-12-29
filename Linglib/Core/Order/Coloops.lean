@@ -40,7 +40,7 @@ namespace Set
 
 variable {α β : Type*} {P : Set α → Prop} {A B X : Set α} {a : α}
 
-/-- The coloops of `A` under `P`: the members of `A` that belong to every maximal subset of `A`
+/-- The coloops of `A` under `P` are the members of `A` that belong to every maximal subset of `A`
 satisfying `P`. -/
 def coloops (P : Set α → Prop) (A : Set α) : Set α :=
   {a ∈ A | ∀ X, Maximal (fun X ↦ X ⊆ A ∧ P X) X → a ∈ X}

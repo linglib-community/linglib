@@ -6,16 +6,14 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Afar noun gender
 
-Afar (Qafar) has two genders. Nouns denoting men and women take the gender of their referents;
-for the
-rest, the position of the accent decides: a citation form ending in an accented vowel is
-feminine, any other masculine, with the pairs *bàxa* 'son' ~ *baxà* 'daughter' carrying both
-signals at once ([parker-hayward-1985]; [corbett-1991]).
+Afar (Qafar) has two genders. Nouns denoting men and women take the gender of their referents. For
+the rest the position of the accent decides. A citation form ending in an accented vowel is
+feminine, any other masculine, with the pairs *bàxa* 'son' ~ *baxà* 'daughter' carrying both signals
+at once (Parker and Hayward; Corbett).
 
 ## References
 
-* [E. M. Parker, R. J. Hayward, *An Afar-English-French Dictionary*
-  (1985)][parker-hayward-1985]
+* [E. M. Parker, R. J. Hayward, *An Afar-English-French Dictionary* (1985)][parker-hayward-1985]
 * [G. G. Corbett, *Gender* (1991)][corbett-1991]
 -/
 

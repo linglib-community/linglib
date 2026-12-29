@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext.Dependence
+public import Linglib.Semantics.Presupposition.LocalContext.Basic
 
 /-!
 # Local contexts under modal operators

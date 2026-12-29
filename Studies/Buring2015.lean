@@ -8,20 +8,17 @@ module
 public import Linglib.Semantics.Focus.Unalternatives
 
 /-!
-# Büring 2015
+# Büring (2015)
 
-Büring derives focal targets from metrical structure, without F-markers. This file runs his
-calculus on a transitive clause such as *Smith ordered breakfast*, for any meanings of its words
-and any alternatives to them. Default stress on the object allows exactly the foci containing the
-object; reversal on the verb allows the foci containing the verb but not the object, and reversal
-on the subject only narrow subject focus. Whether a meaning is a target depends only on which
-words it changes, so each of these is checked on the clause whose three words are Booleans.
-Reversal inside the promoted subject of a reversed clause gives narrow focus on the promoted
-word, and reversal inside its demoted VP leaves no target.
+Büring derives focal targets from metrical structure, without F-markers. In a transitive clause such
+as *Smith ordered breakfast*, default stress on the object allows exactly the foci containing the
+object. Reversal on the verb allows the foci containing the verb but not the object, and reversal on
+the subject only narrow subject focus. Reversal inside the promoted subject of a reversed clause
+gives narrow focus on the promoted word, and reversal inside its demoted VP leaves no target.
 
-A root must allow only its literal meaning. After Focus Reset at the VP the clause does, and with
-no reset no prosody of the clause does, provided the object has an alternative. An F-marked VP
-has the targets of narrow focus on its verb, and default stress excludes them.
+A root must allow only its literal meaning. After Focus Reset at the VP the clause does, and with no
+reset no prosody of the clause does, provided the object has an alternative. An F-marked VP has the
+targets of narrow focus on its verb, and default stress excludes them.
 
 ## References
 
@@ -81,7 +78,7 @@ section Differs
 
 variable [DecidableEq E] [DecidableEq R] [DecidableEq O]
 
-/-- The words of the clause that a meaning changes: its subject, its verb and its object. -/
+/-- The words of the clause that a meaning changes are its subject, its verb and its object. -/
 def differs : E × R × O → Bool × Bool × Bool :=
   Prod.map (· != s) (Prod.map (· != v) (· != o))
 

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Basic
+public import Linglib.Semantics.Presupposition.Trigger
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Languages.Mandarin.Verbs
 public import Linglib.Data.Examples.Glass2025

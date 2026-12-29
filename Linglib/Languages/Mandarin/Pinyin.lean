@@ -3,19 +3,18 @@ module
 /-!
 # Pinyin without tone marks
 
-The Mandarin language file writes its forms in pinyin with tone marks, as *nà* 'that'. Many sources
-print their examples without the marks, as Jenks does, so that *nà* appears as *na*. This file
-gives the toneless spelling of a form, by which a study checks that a word a source prints is a
-form of the entry its data names.
+Mandarin forms are written here in pinyin with tone marks, as *nà* 'that'. Many sources print their
+examples without the marks, as Jenks does, so that *nà* appears as *na*. The *toneless spelling* of
+a form relates the two.
 
 ## Implementation notes
 
-* The map is on letters and stands in for a phonology of Mandarin: with the segments and tones of
-  a form given, a source that prints no tone marks writes the segments alone, and the toneless
+* The map is on letters and stands in for a phonology of Mandarin: with the segments and tones of a
+  form given, a source that prints no tone marks writes the segments alone, and the toneless
   spelling is derived.
 * Dropping the marks is not injective: *nà* 'that' and *nǎ* 'which' are both written *na*. The
-  toneless spelling therefore confirms that a word is a form of a named entry and does not
-  identify the entry.
+  toneless spelling therefore confirms that a word is a form of a named entry and does not identify
+  the entry.
 
 ## References
 

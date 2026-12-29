@@ -8,16 +8,23 @@ public import Linglib.Core.Probability.Choice.RandomUtility
 In a yes-no detection experiment a trial holds a signal or only noise, and the observer says "yes"
 when an internal observation exceeds a criterion `k`. The observation has a law `ν` on noise trials
 and the translate of `ν` by the sensitivity `d` on signal trials, so the false-alarm rate is
-`ν (Ioi k)` and the hit rate is `(ν.map (· + d)) (Ioi k)`. When `ν` is symmetric, [the two rates
-differ by `d` on the quantile axes of
-`ν`](##MacmillanCreelman2005.quantile_hit_sub_quantile_falseAlarm), whatever the criterion, so that
-on those axes the receiver operating characteristic is a line of unit slope. Signal detection theory takes `ν` standard normal, where the quantile is the z-score,
-and the Choice Theory of [luce-1959] takes it logistic, where it is [the
-log-odds](##MacmillanCreelman2005.logit_hit_sub_logit_falseAlarm). In a forced-choice task the
-proportion correct is [the probability that every noise observation falls below the signal
-observation](##MacmillanCreelman2005.forcedChoice_eq_lintegral), the area theorem of
-[green-swets-1966], and with two intervals and normal noise it is
-[`Φ (d / √2)`](##MacmillanCreelman2005.forcedChoice_gaussianReal).
+`ν (Ioi k)` and the hit rate is `(ν.map (· + d)) (Ioi k)`. When `ν` is symmetric, the two rates
+differ by `d` on the quantile axes of `ν`, whatever the criterion, so that on those axes the
+receiver operating characteristic is a line of unit slope. Signal detection theory takes `ν`
+standard normal, where the quantile is the z-score, and the Choice Theory of Luce takes it logistic,
+where it is the log-odds. In a forced-choice task the proportion correct is the probability that
+every noise observation falls below the signal observation, the area theorem of Green and Swets, and
+with two intervals and normal noise it is `Φ (d / √2)`.
+
+## Main results
+
+* `MacmillanCreelman2005.quantile_hit_sub_quantile_falseAlarm`: the two rates differ by the
+  sensitivity on the quantile axes.
+* `MacmillanCreelman2005.logit_hit_sub_logit_falseAlarm`: in the Choice Theory they differ by it in
+  log-odds.
+* `MacmillanCreelman2005.forcedChoice_eq_lintegral`: the area theorem of Green and Swets.
+* `MacmillanCreelman2005.forcedChoice_gaussianReal`: the proportion correct with two intervals and
+  normal noise.
 
 ## Implementation notes
 

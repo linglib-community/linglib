@@ -8,23 +8,20 @@ public import Linglib.Syntax.Category.Verb.Basic
 /-!
 # Dutch verbs
 
-This file defines the Dutch verb as a lexical entry: the root `Verb` with the simplex verb it
-is formed on and its formation, simplex, with a separable particle or with an inseparable
-prefix, from which its infinitive and past participle follow. Broekhuis and Corver's grammar
-forms the past participle with the circumfix *ge-…-d*, *ge-…-t* or *ge-…-en*: *gestraft*
-'punished'. A verb with an unstressed prefix, *be-*, *ver-*, *ont-* or *her-*, never realizes
-the *ge-* part, *ontdekt* 'discovered', while a particle precedes it, *opgebeld* 'called up'
-and not *geopbeld*, which shows that the particle does not form a morphological unit with the
-verb; under verb second the particle is stranded, *Jan belde Marie gisteren op* 'Jan called
-Marie yesterday'.
+A Dutch verb is simplex or is formed on a simplex verb with a separable particle or an inseparable
+prefix, and from its formation its infinitive and past participle follow. Broekhuis and Corver's
+grammar forms the past participle with the circumfix *ge-…-d*, *ge-…-t* or *ge-…-en*: *gestraft*
+'punished'. A verb with an unstressed prefix, *be-*, *ver-*, *ont-* or *her-*, never realizes the
+*ge-* part, *ontdekt* 'discovered', while a particle precedes it, *opgebeld* 'called up' and not
+*geopbeld*, which shows that the particle does not form a morphological unit with the verb. Under
+verb second the particle is stranded, *Jan belde Marie gisteren op* 'Jan called Marie yesterday'.
 
-The perfect auxiliary follows from the verb on a frame (`Dutch.Verbs.perfectAuxiliary`).
-Transitive and intransitive verbs take *hebben*, and unaccusative verbs take *zijn* when they are
-telic and *hebben* when they are atelic; a directional phrase makes a verb of motion unaccusative
-and, if it bounds the path, telic, so *De jongen heeft gewandeld* 'the boy walked' but *De jongen
-is naar Groningen gewandeld* 'the boy walked to Groningen'. *Blijven* 'stay', whose state
-continues, takes *zijn*. Each entry records the auxiliaries its perfect takes, and the rule is
-tested against them.
+The perfect auxiliary follows from the verb on a frame. Transitive and intransitive verbs take
+*hebben*, and unaccusative verbs take *zijn* when they are telic and *hebben* when they are atelic.
+A directional phrase makes a verb of motion unaccusative and, if it bounds the path, telic, so *De
+jongen heeft gewandeld* 'the boy walked' but *De jongen is naar Groningen gewandeld* 'the boy walked
+to Groningen'. *Blijven* 'stay', whose state continues, takes *zijn*. Each entry records the
+auxiliaries its perfect takes.
 
 ## Main definitions
 
@@ -37,19 +34,19 @@ tested against them.
 
 ## Main results
 
-* `Dutch.Verbs.pastParticiple_particle`, `Dutch.Verbs.pastParticiple_prefix`: a particle
-  precedes the *ge-* of the participle and a prefix replaces it.
+* `Dutch.Verbs.pastParticiple_particle`, `Dutch.Verbs.pastParticiple_prefix`: a particle precedes
+  the *ge-* of the participle and a prefix replaces it.
 * `Dutch.Verbs.opgebeld`, `Dutch.Verbs.ontdekt`: the grammar's examples.
-* `Dutch.Verbs.perfect_withPath_intransitive`: a directional phrase gives an intransitive verb
-  that selects it *zijn*.
+* `Dutch.Verbs.perfect_withPath_intransitive`: a directional phrase gives an intransitive verb that
+  selects it *zijn*.
 * `Dutch.Verbs.perfectAuxiliary_mem`: the rule gives every entry an auxiliary its perfect takes.
 
 ## Implementation notes
 
 * The participle of the simplex verb is stored without its *ge-*, as `German.Conjugation.Stem`
-  stores it. An entry lists its third person singular present where an example has the finite
-  verb, and does not conjugate further. The syntax of the particle, which the grammar and den
-  Dikken analyse, is left to the studies.
+  stores it. An entry lists its third person singular present where an example has the finite verb,
+  and does not conjugate further. The syntax of the particle, which the grammar and den Dikken
+  analyse, is left to the studies.
 
 ## References
 

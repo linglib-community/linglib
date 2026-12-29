@@ -10,25 +10,23 @@ public import Linglib.Languages.Mayan.Mam.Verbs
 public import Linglib.Data.Examples.ElkinsRoyerScott2026
 
 /-!
-# Elkins, Royer and Scott 2026: directionals and argument structure in Mam
+# Elkins, Royer and Scott (2026): Directionals and argument structure in Mam
 
-[elkins-royer-scott-2026] observe that in Mam a transitive verb and an underived unaccusative
-need a directional, that an unergative never does, and that an antipassive or a passive verb
-mostly does not. They sever the verb from both of its arguments. A root is a property of events,
-a directional introduces the theme, ⟦DIR⟧ = λx.λe. dir(e) ∧ THEME(e) = x, and the agentive Voice
-head introduces the agent, so a clause needs a directional when it has a theme that nothing else
-introduces. The one exception is the root *il* 'see', whose lexical entry already includes its
-theme. Of the four passives they discuss, three dispense with the directional, and on their
-analysis the Voice heads of those passives introduce the theme in their specifier while binding
-an agent or a causer. Each of these heads has two variables, its argument and an implicit
-argument. The fourth passive, in *-b'aj*, keeps the directional, and its head binds an agent and
-introduces nothing.
+Elkins, Royer and Scott observe that in Mam a transitive verb and an underived unaccusative need a
+directional, that an unergative never does, and that an antipassive or a passive verb mostly does
+not. They sever the verb from both of its arguments. A root is a property of events, a directional
+introduces the theme, ⟦DIR⟧ = λx.λe. dir(e) ∧ THEME(e) = x, and the agentive Voice head introduces
+the agent, so a clause needs a directional when it has a theme that nothing else introduces. The one
+exception is the root *il* 'see', whose lexical entry already includes its theme. Of the four
+passives they discuss, three dispense with the directional, and on their analysis the Voice heads of
+those passives introduce the theme in their specifier while binding an agent or a causer. Each of
+these heads has two variables, its argument and an implicit argument. The fourth passive, in
+*-b'aj*, keeps the directional, and its head binds an agent and introduces nothing.
 
-The Voice heads of the analysis are Minimalist Voice heads, and their meanings are the library's
-denotations of those heads. A passive in *-Vt* is then confined to roots compatible with an agent
-and a theme, while nothing in the analysis confines a passive in *-j* to roots compatible with an
-agent. Over the recorded examples the prediction fails only where a directional is added to *il*,
-a ban that Elkins, Royer and Scott leave unexplained.
+On this analysis a passive in *-Vt* is confined to roots compatible with an agent and a theme, while
+nothing in the analysis confines a passive in *-j* to roots compatible with an agent. Over the
+recorded examples the prediction fails only where a directional is added to *il*, a ban that Elkins,
+Royer and Scott leave unexplained.
 
 ## Main definitions
 
@@ -43,30 +41,30 @@ a ban that Elkins, Royer and Scott leave unexplained.
   variables.
 * `ElkinsRoyerScott2026.compatible_of_denote_passAgent`: a root with a passive in *-Vt* is
   compatible with an agent and a theme.
-* `ElkinsRoyerScott2026.exists_denote_passCauser_and_not_compatible_agent`: a root incompatible
-  with an agent may have a passive in *-j*.
+* `ElkinsRoyerScott2026.exists_denote_passCauser_and_not_compatible_agent`: a root incompatible with
+  an agent may have a passive in *-j*.
 * `ElkinsRoyerScott2026.predicted_iff`: the prediction holds on every recorded example but one.
 
 ## Implementation notes
 
-The roles are relations, where Elkins, Royer and Scott write them as functions, AGENT(e) = y.
-The domain conditions of their passive entries, as in λx.λe: ∃y[y = AGENT(e)]. THEME(e) = x, are
-conjuncts, as in the library's denotation of a head with an implicit argument. A head records
-which role its implicit argument bears and not the restriction of the passives in *-njtz* and
-*-b'aj* to an implicit argument that is not a participant of the speech act, so those two
-denotations are defined here and shown to strengthen the denotations of their heads. Elkins,
-Royer and Scott adopt the analysis of the antipassive in which no theme is present, while the
-library's antipassive voice keeps the initial patient in participant structure as an oblique.
-The heads that introduce the theme take it in their specifier (52), so the theme is merged in the
-specifier of Voice in a passive and in the complement of the directional in an active clause,
-which gives up a strict version of the Uniformity of Theta Assignment Hypothesis (fn. 18). The
-root of an example is read off the morphemes of its glossed words.
+The roles are relations, where Elkins, Royer and Scott write them as functions, AGENT(e) = y. The
+domain conditions of their passive entries, as in λx.λe: ∃y[y = AGENT(e)]. THEME(e) = x, are
+conjuncts, as in the library's denotation of a head with an implicit argument. A head records which
+role its implicit argument bears and not the restriction of the passives in *-njtz* and *-b'aj* to
+an implicit argument that is not a participant of the speech act, so those two denotations are
+defined here and shown to strengthen the denotations of their heads. Elkins, Royer and Scott adopt
+the analysis of the antipassive in which no theme is present, while the library's antipassive voice
+keeps the initial patient in participant structure as an oblique. The heads that introduce the theme
+take it in their specifier (52), so the theme is merged in the specifier of Voice in a passive and
+in the complement of the directional in an active clause, which gives up a strict version of the
+Uniformity of Theta Assignment Hypothesis (fn. 18). The root of an example is read off the morphemes
+of its glossed words.
 
 ## TODO
 
 State the composition of the passive heads with the verb phrase, by Event Identification for the
-heads that introduce the theme and by predicate modification for *-b'aj* (fn. 16), and the
-extended verb phrase of (38)–(41), from the composition rules of the Voice denotations.
+heads that introduce the theme and by predicate modification for *-b'aj* (fn. 16), and the extended
+verb phrase of (38)–(41), from the composition rules of the Voice denotations.
 
 ## References
 

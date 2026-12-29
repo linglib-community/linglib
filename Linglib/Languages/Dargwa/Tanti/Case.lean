@@ -7,13 +7,12 @@ public import Linglib.Morphology.Morph.Basic
 /-!
 # Tanti Dargwa case
 
-This file defines the grammatical cases of Tanti Dargwa as Sumbatova describes them. A noun has
-a direct stem, its absolutive singular, and an oblique stem, the direct stem with *-li*, which
-is its ergative singular and the base of most other forms. The dative and the comitative add
-their suffix to the oblique stem, as do the locative forms of `Locatives.lean`, while the
-absolutive and the adverbial are built on the direct stem. Tanti has the absolutive, ergative,
-genitive, dative and comitative of most Dargwa varieties and an adverbial case of nominal and
-secondary predicates besides, which goes under the comparative label of the essive. The
+A noun of Tanti Dargwa has a direct stem, its absolutive singular, and an oblique stem, the direct
+stem with *-li*, which is its ergative singular and the base of most other forms. The dative and the
+comitative add their suffix to the oblique stem, as do the locative forms, while the absolutive and
+the adverbial are built on the direct stem. Tanti has the absolutive, ergative, genitive, dative and
+comitative of most Dargwa varieties and an adverbial case of nominal and secondary predicates
+besides, which goes under the comparative label of the essive. As Sumbatova describes it, the
 alignment is ergative without a split, A ergative and S and P absolutive, and the recipient is
 dative.
 
@@ -27,18 +26,17 @@ dative.
 
 ## Main results
 
-* `Dargwa.Tanti.Case.builtOnOblique_iff`: the ergative, dative and comitative are the cases built
-  on the oblique stem
+* `Dargwa.Tanti.Case.builtOnOblique_iff`: the ergative, dative and comitative are the cases built on
+  the oblique stem
 * `Dargwa.Tanti.isErgative_marking`: the marking is the ergative alignment
-* `Dargwa.Tanti.isMarker_label_marking`: the cases of the marking are markers of the values they
-  are named for
+* `Dargwa.Tanti.isMarker_label_marking`: the cases of the marking are markers of the values they are
+  named for
 
 ## Implementation notes
 
-* The genitive is *-la*, or *-lla* for some nouns, and for some nouns is built on the oblique
-  stem; the exponent records the *-la* of *dubur-la* 'mountain's'. The plural builds its
-  oblique forms on an oblique plural stem, the absolutive plural with *-a*, which is not
-  treated.
+* The genitive is *-la*, or *-lla* for some nouns, and for some nouns is built on the oblique stem;
+  the exponent records the *-la* of *dubur-la* 'mountain's'. The plural builds its oblique forms on
+  an oblique plural stem, the absolutive plural with *-a*, which is not treated.
 
 ## References
 

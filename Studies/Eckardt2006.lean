@@ -13,46 +13,44 @@ public import Linglib.Data.Statistics.Eckardt2006
 
 In *semantic reanalysis* a sentence keeps the information it conveys while that information is
 composed in a new way, and what was an inference from the literal content becomes the literal
-content. This file follows the emergence of the English *going to* future.
+content. The English *going to* future arose in this way.
 
-Movement *go* with an infinitive denotes the goings of `x` that prepare an event of the embedded
-predicate: `goTo go prepare P x w e` holds when `go x w e` and `prepare e e'` and `P x w e'` for
-some `e'`. Like any event predicate it takes a viewpoint, and in the progressive the reference
-time lies within the going. The reanalysed *be going to* is an interval property: `beGoingTo τ imm P
-x w` holds of a reference time `t` when `t` precedes an event `e` of `P x w` with `imm t e`, where
-`imm` says which events count as imminent at a time.
+Movement *go* with an infinitive denotes the goings that prepare an event of the embedded predicate.
+Like any event predicate it takes a viewpoint, and in the progressive the reference time lies within
+the going. The reanalysed *be going to* is a property of intervals. It holds of a reference time
+that precedes an event of the embedded predicate which is imminent at that time. If a going in
+progress makes what it prepares imminent, the progressive of the old entry entails the new one, so
+the new meaning was an inference from the old. The new entry is a restriction of the prospective
+viewpoint and conveys no movement.
 
-When a preparation precedes what it prepares, and a going in progress makes what it prepares
-imminent, the progressive of the old entry entails the new one (`unbounded_goTo_le_beGoingTo`): the
-inference that the planned event is imminent is a consequence of where the reference time lies. The
-entailment holds under the present and under every tense (`beGoingTo_pure_of_unbounded_goTo`,
-`diamond_goTo_le`), and in each world accessible along the modal imperfective
-(`imperfective_goTo_le`). The new entry is a restriction of the prospective viewpoint
-(`beGoingTo_le_prospective`) and conveys no movement (`unbounded_goTo_eq_bot`).
+The old entry holds of nothing if no going prepares an event of the embedded predicate. A simple
+form has only the old entry, so it is acceptable only where the embedded clause allows the movement
+interpretation. German *gehen*, which has no future entry, behaves in every form as the English
+simple forms do.
 
-The old entry holds of nothing when no going prepares an event of the embedded predicate, under
-every viewpoint (`diamond_runTimes_goTo_eq_bot`). A simple form has only the old entry, so it is
-acceptable only where the embedded clause allows the movement interpretation, and German *gehen*,
-which has no future entry, behaves in every form as the English simple forms do (`licensed_iff`).
+The French negation particles arose from minimizers. A lexical entry for a particle has an ordinary
+value, focus alternatives, and possibly the requirement of emphatic focus. An emphatic assertion
+presupposes that the sentence is less likely than each of its focus alternatives. Where an
+alternative entails the sentence, an emphatic entry is therefore not licensed under a monotone
+operator.
 
-For the French negation particles a lexical entry is a `FocusEntry`: an ordinary value, focus
-alternatives of the same type, and possibly the requirement of emphatic focus. An emphatic
-assertion presupposes that the sentence is less likely than each of its focus alternatives, so an
-entry is licensed in a sentence frame `S` when `evenPresup μ (S value) (S '' alternatives)` holds
-if it is emphatic (`FocusEntry.Licensed`). Where an alternative entails the sentence, an emphatic
-entry is not licensed under a monotone operator (`FocusEntry.not_licensed_of_monotone`), and under
-an antitone one it is licensed exactly when no alternative is as likely as the sentence
-(`FocusEntry.licensed_iff_of_antitone`). An entry that does not require emphasis is licensed
-everywhere (`FocusEntry.licensed_of_not_emphatic`).
+*Mie* maps an event description to its smallest events, and its alternatives are other degree
+adverbs. Where whatever is done to some degree is done to a minimal degree, a clause with a
+restrictive degree adverb entails the clause with *mie*, which makes *mie* a polarity item. *Pas*
+gives the *subminimal* parts of the events of a description. There is a subminimal part exactly when
+there is an event of the description, so a clause with *pas* is true where the clause without it is.
 
-*Mie* maps an event description to its smallest events, `mie V = {e | Minimal (· ∈ V) e}`, and
-its alternatives are other degree adverbs. Where whatever is done to some degree is done to a
-minimal degree, as in a well-founded part order (`mie_nonempty`), a clause with a restrictive
-degree adverb entails the clause with *mie* (`clause_subset_clause_mie`), which makes *mie* a
-polarity item. *Pas* gives the subminimal parts of the events of a description
-(`IsSubminimal`). There is a subminimal part exactly when there is an event of the description
-(`IsSubminimal.nonempty_iff`), so a clause with *pas* is true where the clause without it is
-(`clause_eq_of_isSubminimal`).
+## Main results
+
+* `Eckardt2006.unbounded_goTo_le_beGoingTo`: the progressive of the old *go to* entails the new *be
+  going to*.
+* `Eckardt2006.beGoingTo_le_prospective`: the new entry is a restriction of the prospective
+  viewpoint.
+* `Eckardt2006.licensed_iff`: when a form of *go* with an infinitive is acceptable.
+* `Eckardt2006.FocusEntry.not_licensed_of_monotone`: an emphatic entry is not licensed under a
+  monotone operator.
+* `Eckardt2006.clause_subset_clause_mie`: a clause with a restrictive degree adverb entails the
+  clause with *mie*.
 
 ## Implementation notes
 
@@ -68,23 +66,22 @@ polarity item. *Pas* gives the subminimal parts of the events of a description
   to the new entry.
 * `imm` is the one parameter of the new entry that the context supplies and the old entry lacks.
 * An entry with a sentence frame is a BFA structure of [krifka-1995a] (`FocusEntry.bfa`), and
-  licensing is the first of the two conditions of his emphatic assertion, taken in the common
-  ground of all worlds (`FocusEntry.licensed_of_emphAssertable`). His scalar assertion, which he
-  uses for the weak items, plays no part here: every item is licensed through emphatic assertion.
-* The focus semantic value of a sentence is the image of the entry's alternatives under the
-  sentence frame, the pointwise composition of focus semantics. The likelihood `μ` is any monotone
-  map into a partial order, a ranking that respects entailment.
+  licensing is the first of the two conditions of his emphatic assertion, taken in the common ground
+  of all worlds (`FocusEntry.licensed_of_emphAssertable`). His scalar assertion, which he uses for
+  the weak items, plays no part here: every item is licensed through emphatic assertion.
+* The focus semantic value of a sentence is the image of the entry's alternatives under the sentence
+  frame, the pointwise composition of focus semantics. The likelihood `μ` is any monotone map into a
+  partial order, a ranking that respects entailment.
 * `IsSubminimal` has the three conditions of (5.90) as printed, with strict parthood in each.
 * That a negated clause with *pas* has the truth conditions of plain negation is a consequence of
-  (5.90) drawn here, `clause_eq_of_isSubminimal`. The restriction of the later particles to
-  negation is not derived: an entry without the emphatic requirement is licensed in every frame.
+  (5.90) drawn here, `clause_eq_of_isSubminimal`. The restriction of the later particles to negation
+  is not derived: an entry without the emphatic requirement is licensed in every frame.
 
 ## TODO
 
 * The manner adverbs that the new entry excludes, *carefully going to travel*, are not treated.
-* The contexts of the positive uses (`positiveUses`) are not yet mapped to the licensing contexts
-  of `Semantics/Polarity`, and the entries of *goutte*, *personne* and temporal *mie* are not
-  given.
+* The contexts of the positive uses (`positiveUses`) are not yet mapped to the licensing contexts of
+  `Semantics/Polarity`, and the entries of *goutte*, *personne* and temporal *mie* are not given.
 * The scalar implicature that confines *pas* to non-veridical contexts is stated only through its
   premise, `IsSubminimal.nonempty_iff`.
 * The reanalyses of *selbst* and *lauter* are not treated.

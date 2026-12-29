@@ -5,51 +5,46 @@ public import Linglib.Languages.English.Adjectives
 public import Linglib.Semantics.Degree.Little
 
 /-!
-# Büring 2007: cross-polar nomalies
+# Büring (2007): Cross-Polar Nomalies
 
-A degree interval is a set of degrees, and the positive extent of an object measuring `a` is
-`Set.Iic a`. The degree modifiers MUCH and LITTLE are the two polarities acting on intervals, MUCH
-as the identity and LITTLE as complement, so that a negative adjective such as *short*, LITTLE
-*long*, has the extent `Polarity.negative • Set.Iic a`, the degrees above `a`. The comparative
-morpheme takes the modifier `m` in its degree phrase and two intervals, and
-`Polarity.Comparative m i j` says that `m • i ⊂ m • j` for the than-clause interval `i` and the
-matrix interval `j`.
+A *degree interval* is a set of degrees, and the positive extent of an object measuring `a` is the
+set of degrees up to `a`. The degree modifiers MUCH and LITTLE act on intervals, MUCH as the
+identity and LITTLE as complement, so a negative adjective such as *short*, LITTLE *long*, has as
+its extent the degrees above `a`. The comparative morpheme takes a modifier in its degree phrase and
+two intervals, and says that the modified than-clause interval is properly included in the modified
+matrix interval.
 
-Two extents stand in a comparative only if they have the same polarity
-(`Polarity.eq_of_comparative_smul_Iic`), which is the cross-polar anomaly of *John is shorter than
-Mary is tall*. Since the polarities act, a modifier may be moved between the degree phrase and both
-adjectives (`Polarity.comparative_smul`).
+Two extents stand in a comparative only if they have the same polarity, which is the *cross-polar
+anomaly* of *John is shorter than Mary is tall*. A modifier may be moved between the degree phrase
+and both adjectives.
 
-A comparative with *-er* on a negative adjective has two logical forms, `Comparative.literal` with
-MUCH in the degree phrase and LITTLE on the adjective, and `Comparative.reanalysis` with LITTLE in
-the degree phrase, the form of a *less*-comparative. A logical form whose than-clause adjective is
-its matrix adjective is pronounced with comparative deletion, so a comparative that pronounces
-both adjectives is acceptable when one of its logical forms compares extents of one polarity and
-does not license deletion. Among comparatives of opposite polarities those are the ones whose
-matrix adjective is the negative one and is not the antonym of the other
-(`Comparative.acceptable_iff_of_polarity_ne`).
+A comparative with *-er* on a negative adjective therefore has two logical forms, one with MUCH in
+the degree phrase and LITTLE on the adjective, and one with LITTLE in the degree phrase, the form of
+a *less*-comparative. A logical form whose than-clause adjective is its matrix adjective is
+pronounced with comparative deletion. A comparative that pronounces both adjectives is thus
+acceptable if one of its logical forms compares extents of one polarity and does not license
+deletion.
 
-With a quantifier `Q` over worlds in the than-clause, the two placements of LITTLE are the two
-scopes of the degree negation of [heim-2006]: in the matrix degree phrase it is above `Q`,
-`Quantifier.LittleAbove` (`comparative_negative_scopeDegrees`), and on both adjectives it is below
-`Q`, `Quantifier.LittleBelow` (`comparative_positive_scopeDegrees`). The two differ under a
-necessity modal (`exists_littleBelow_every_not_littleAbove`), where the first puts the subject
-below the infimum of the standard's degrees and the second below their supremum. If the negation
-of a negative adjective stays on the adjective, as [heim-2006] concludes for lexical antonyms, a
-positive than-clause under a monotone quantifier is never properly included in the matrix extent
-(`not_comparative_positive_scopeDegrees`), so the reading above the quantifier needs the negation
-in the degree phrase.
+With a quantifier over worlds in the than-clause, the two placements of LITTLE are the two scopes of
+the degree negation of Heim. In the matrix degree phrase it is above the quantifier, and on both
+adjectives it is below.
 
-Between positive extents the comparative with MUCH is the max-quantified comparative
-`MaxComparative .gt` (`maxComparative_gt_iff_comparative`).
+## Main results
+
+* `Buring2007.Comparative.acceptable_iff_of_polarity_ne`: the acceptable comparatives of opposite
+  polarities.
+* `Buring2007.comparative_negative_scopeDegrees`, `Buring2007.comparative_positive_scopeDegrees`:
+  the two placements of LITTLE are the two scopes of degree negation.
+* `Buring2007.exists_littleBelow_every_not_littleAbove`: the two scopes differ under a necessity
+  modal.
 
 ## Implementation notes
 
 An adjective is a pole of an `AntonymPair` of the English language file, the pair standing for the
-positive adjective the paper decomposes both poles into; *short* is a pole of two pairs, with
-*tall* and with *long*. Degree intervals are arbitrary sets, where the paper restricts them to
-nonempty convex ones. The anomaly of a positive matrix adjective with a negative than-clause
-needs a scale with no greatest degree, since the degrees above the greatest one are none.
+positive adjective the paper decomposes both poles into; *short* is a pole of two pairs, with *tall*
+and with *long*. Degree intervals are arbitrary sets, where the paper restricts them to nonempty
+convex ones. The anomaly of a positive matrix adjective with a negative than-clause needs a scale
+with no greatest degree, since the degrees above the greatest one are none.
 
 ## References
 

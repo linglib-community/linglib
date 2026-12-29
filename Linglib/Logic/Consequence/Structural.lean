@@ -14,17 +14,17 @@ public import Mathlib.Order.Zorn
 # Structural rules
 
 A relation $\Gamma \vdash \Delta$ between sets of formulas, read as "if every member of $\Gamma$
-holds then some member of $\Delta$ does", may obey the three structural rules of [scott-1974]. It
-is monotone when it survives added premises and conclusions, reflexive when each formula yields
-itself, and transitive when it is closed under cut. A monotone reflexive relation holds between
+holds then some member of $\Delta$ does", may obey the three *structural rules* that Scott gives. It
+is *monotone* if it survives added premises and conclusions, *reflexive* if each formula yields
+itself, and *transitive* if it is closed under cut. A monotone reflexive relation holds between
 overlapping sets. A transitive one admits cut on a single formula, and if it is also monotone it
 passes through sets of intermediate conclusions, so that its restriction to single formulas is
 transitive in the ordinary sense.
 
-A monotone relation is transitive exactly when every pair of sets that it does not relate extends
-to such a pair whose union is the set of all formulas. A compact relation, one that relates two
-sets only if it relates finite subsets of them, has such extensions as soon as it is closed under
-cut on a single formula, the maximal unrelated pairs being covering.
+A monotone relation is transitive exactly when every pair of sets that it does not relate extends to
+such a pair whose union is the set of all formulas. A *compact* relation, one that relates two sets
+only if it relates finite subsets of them, has such extensions as soon as it is closed under cut on
+a single formula, the maximal unrelated pairs being covering.
 
 ## Main definitions
 
@@ -39,17 +39,17 @@ cut on a single formula, the maximal unrelated pairs being covering.
 * `Consequence.IsTransitive.isTrans`: its restriction to single formulas is transitive.
 * `Consequence.isTransitive_iff_forall_exists_union_eq_univ`: transitivity as the extension of
   unrelated pairs to covering ones.
-* `Consequence.isTransitive_of_cut`: a compact monotone relation closed under cut on one formula
-  is transitive.
+* `Consequence.isTransitive_of_cut`: a compact monotone relation closed under cut on one formula is
+  transitive.
 
 ## Implementation notes
 
-For a relation `r` between sets of formulas, monotonicity is `Monotone (Function.uncurry r)`
-and reflexivity is `Std.Refl fun φ ψ ↦ r {φ} {ψ}`. Transitivity is the cut for sets of
+For a relation `r` between sets of formulas, monotonicity is `Monotone (Function.uncurry r)` and
+reflexivity is `Std.Refl fun φ ψ ↦ r {φ} {ψ}`. Transitivity is the cut for sets of
 [shoesmith-smiley-1978], which quantifies over the partitions of a set `Z` of cut formulas; a
-partition is given by its first block `Z₁ ⊆ Z`, the second being `Z \ Z₁`. Transitivity of `r` as
-a binary relation on sets would be a different rule, since a set is read conjunctively as premises
-and disjunctively as conclusions.
+partition is given by its first block `Z₁ ⊆ Z`, the second being `Z \ Z₁`. Transitivity of `r` as a
+binary relation on sets would be a different rule, since a set is read conjunctively as premises and
+disjunctively as conclusions.
 
 ## References
 

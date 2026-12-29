@@ -17,18 +17,27 @@ public import Studies.Kratzer1977
 /-!
 # Kratzer (1981): The Notional Category of Modality
 
-A modal depends on two conversational backgrounds, a modal base that fixes the accessible worlds
-and an ordering source that ranks them. Where the two are consistent, what is necessary [is what
-follows from both](##must_pub_of_wants_office). The split earns its keep where they are not: someone
-who wants to become mayor and to avoid the pub that becoming mayor requires [may conclude neither
-that they must go nor that they must stay away, nor that they could become mayor without
-going](##practical_inference), and the earlier analysis, which pools the two backgrounds, [wrongly
-allows the last](##facts_have_priority). An if-clause adds to the modal base, so that the kinds of
-conditional are settings of the backgrounds: material implication, strict implication,
-counterfactuals with [their vagueness about what is the case](##counterfactual_vague), and deontic
-conditionals, on which [the paradox of the traditional analysis
-disappears](##deontic_conditionals) and [strengthening the antecedent, transitivity and
-contraposition fail](##inference_patterns_fail).
+A modal depends on two conversational backgrounds, a modal base that fixes the accessible worlds and
+an ordering source that ranks them. Where the two are consistent, what is necessary is what follows
+from both. The split matters where they are not. Someone who wants to become mayor and to avoid the
+pub that becoming mayor requires may conclude neither that they must go nor that they must stay
+away, nor that they could become mayor without going, and the earlier analysis, which pools the two
+backgrounds, wrongly allows the last. An if-clause adds to the modal base, so that the kinds of
+conditional are settings of the backgrounds. They include material implication, strict implication,
+counterfactuals with their vagueness about what is the case, and deontic conditionals, on which the
+paradox of the traditional analysis disappears and strengthening the antecedent, transitivity and
+contraposition fail.
+
+## Main results
+
+* `Kratzer1981.must_pub_of_wants_office`: where the backgrounds are consistent, what is necessary
+  follows from both.
+* `Kratzer1981.practical_inference`: where they are not, neither going to the pub nor staying away
+  is necessary.
+* `Kratzer1981.counterfactual_vague`: counterfactuals are vague about what is the case.
+* `Kratzer1981.deontic_conditionals`: the paradox of deontic conditionals disappears.
+* `Kratzer1981.inference_patterns_fail`: strengthening the antecedent, transitivity and
+  contraposition fail.
 
 ## Implementation notes
 

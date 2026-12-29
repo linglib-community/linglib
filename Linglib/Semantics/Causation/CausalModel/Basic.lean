@@ -8,11 +8,11 @@ public import Linglib.Core.Order.WellFoundedFixedPoint
 /-!
 # Causal models
 
-This file defines causal models in the sense of Halpern and Pearl. A causal model has a type `U`
-of exogenous contexts, a value type `α v` for each endogenous variable `v`, a directed graph on
-the variables (mathlib's `Digraph`), and for each variable a structural equation that gives its
-value from the context and the values of its parents in the graph. When the graph is well founded,
-every context determines exactly one assignment that satisfies the equations, `CausalModel.solve`.
+A *causal model* in the sense of Halpern and Pearl has a type `U` of exogenous contexts, a value
+type `α v` for each endogenous variable `v`, a directed graph on the variables, and for each
+variable a structural equation that gives its value from the context and the values of its parents
+in the graph. If the graph is well founded, every context determines exactly one assignment that
+satisfies the equations, the *solution*.
 
 The solution is characterized as the unique fixed point of one round of the equations, and it is
 reached by iterating that round from any assignment once per rank of a ranking of the graph, which
@@ -25,8 +25,8 @@ is how a finite model computes it.
 * `CausalModel.ContextAtRoots`: only the roots read the context
 * `CausalModel.step`: one round of the equations
 * `CausalModel.solve`: the solution in a context
-* `[c ← x, d ← y]`: the partial assignment settling `c` and `d`, an observation or an
-  intervention, scoped in `CausalModel`
+* `[c ← x, d ← y]`: the partial assignment settling `c` and `d`, an observation or an intervention,
+  scoped in `CausalModel`
 
 ## Main results
 
@@ -42,19 +42,19 @@ An equation reads the whole assignment, and `dependsOn_eqn` says that it only re
 (mathlib's `DependsOn`), so equations are written without the parents' subtype. For a finite
 inductive type of variables the default proof of `dependsOn_eqn` discharges it. The graph is data,
 the edges a paper draws, and bounds what an equation may read rather than recording what it does
-read. The solution is `WellFounded.fixedPoint` of `step`, whose construction fills the
-coordinates an equation ignores arbitrarily, hence `[∀ v, Nonempty (α v)]`.
+read. The solution is `WellFounded.fixedPoint` of `step`, whose construction fills the coordinates
+an equation ignores arbitrarily, hence `[∀ v, Nonempty (α v)]`.
 
 A concrete model in a study is written to one recipe. The exogenous context is a structure whose
 fields name what the paper leaves to the world (`structure Context where match : Bool`, with
 `deriving DecidableEq, Fintype, Inhabited, Repr`), never a positional tuple. The edges are a
-`Finset (V × V)` (`def edges : Finset (V × V) := {(.match, .fire)}`) with `graph :=
-⟨fun w v ↦ (w, v) ∈ edges⟩`, adjacency is decided by `fun w v ↦ inferInstanceAs (Decidable
-((w, v) ∈ edges))`, and acyclicity by `Finite.wellFounded_of_irrefl_transGen (by decide)`.
-Interventions are written `M[c ← x]`, partial assignments `[c ← x, d ← y]`, and updates of a named
-assignment `Function.update s c (Part.some x)`. A theorem quantifying over assignments or
-settlements (necessity, sufficient sets) is proved structurally through the equations rather than by
-`decide`, which enumerates them.
+`Finset (V × V)` (`def edges : Finset (V × V) := {(.match, .fire)}`) with
+`graph := ⟨fun w v ↦ (w, v) ∈ edges⟩`, adjacency is decided by
+`fun w v ↦ inferInstanceAs (Decidable ((w, v) ∈ edges))`, and acyclicity by
+`Finite.wellFounded_of_irrefl_transGen (by decide)`. Interventions are written `M[c ← x]`, partial
+assignments `[c ← x, d ← y]`, and updates of a named assignment `Function.update s c (Part.some x)`.
+A theorem quantifying over assignments or settlements (necessity, sufficient sets) is proved
+structurally through the equations rather than by `decide`, which enumerates them.
 
 ## References
 

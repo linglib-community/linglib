@@ -14,9 +14,8 @@ public import Linglib.Semantics.Quantifier.Symbol
 /-!
 # Determiners
 
-This file defines the determiner as a lexical record and the determiner inventory of a language.
-A determiner is an article, a demonstrative, a quantificational determiner or a possessive, and
-an inventory is a list of them.
+A *determiner* is an article, a demonstrative, a quantificational determiner or a possessive, and
+the *inventory* of a language is a list of them.
 
 The records hold what a descriptive grammar states of a form. An article records the degrees of
 definiteness it marks, the number it selects and the uses of a definite description it expones,
@@ -39,8 +38,8 @@ selects, whether it takes mass nouns and the determiner symbols that name its re
 
 The records carry no denotation and no classification by a theory of definiteness. Articles,
 demonstratives and possessives denote definite descriptions, a determiner symbol denotes a
-generalized quantifier, and the strengths of Schwarz are read off an article's uses; each is
-defined in a file that imports this one.
+generalized quantifier, and the strengths of Schwarz are read off an article's uses; each is defined
+in a file that imports this one.
 
 An inventory is a type synonym of `List Determiner.Entry` and not an abbreviation, so that its
 operations resolve by dot notation; its membership is the list's.
@@ -48,9 +47,9 @@ operations resolve by dot notation; its membership is the list's.
 ## TODO
 
 * Interrogative and indefinite determiners, *which* and the *some* of *some book*, are proforms of
-  the determiner word class as demonstratives are, but an entry has no kind for them. English
-  *some* is a quantificational determiner here and the determiner of an indefinite series in the
-  language's series table.
+  the determiner word class as demonstratives are, but an entry has no kind for them. English *some*
+  is a quantificational determiner here and the determiner of an indefinite series in the language's
+  series table.
 
 ## References
 

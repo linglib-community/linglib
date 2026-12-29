@@ -7,24 +7,24 @@ public import Linglib.Syntax.Category.Verb.Defs
 /-!
 # Balanced and deranked complements
 
-A verb form is balanced when it can occur in an independent declarative clause and deranked when
-it cannot, in the terms of Stassen and Cristofaro. This file defines the two notions on the
-complement types of a verb's frames and reads off a verb entry the values of the two maps of the
-World Atlas of Language Structures that classify languages by the form of a complement: the map
-of utterance complements, by whether the complement of a verb such as 'say' is balanced, deranked
-or either, and the map of 'want' complements, by whether the subject of the complement is left
-implicit or expressed when it is the wanter.
+A verb form is *balanced* if it can occur in an independent declarative clause and *deranked* if it
+cannot, in the terms of Stassen and Cristofaro. An English infinitive is deranked.
+
+Two maps of the World Atlas of Language Structures classify languages by the form of a complement,
+and a verb entry determines their values. The map of utterance complements asks whether the
+complement of a verb such as 'say' is balanced, deranked or either, and the map of 'want'
+complements asks whether the subject of the complement is left implicit or expressed when it is the
+wanter.
 
 ## Main definitions
 
-* `Clause.ComplementType.IsBalanced`: the complement types whose verb form occurs in an
-  independent declarative clause.
-* `Verb.utteranceComplement`: the value of a verb's complements on the map of utterance
-  complements.
-* `Verb.HasSubjectControl`: some complement of the verb has its subject left implicit and
-  identified with the verb's subject.
-* `Verb.wantComplementSubject`: the value of a verb's complements on the map of 'want'
-  complement subjects, where the entry determines it.
+* `Clause.ComplementType.IsBalanced`: the complement types whose verb form occurs in an independent
+  declarative clause.
+* `Verb.utteranceComplement`: the value of a verb's complements on the map of utterance complements.
+* `Verb.HasSubjectControl`: some complement of the verb has its subject left implicit and identified
+  with the verb's subject.
+* `Verb.wantComplementSubject`: the value of a verb's complements on the map of 'want' complement
+  subjects, where the entry determines it.
 
 ## Implementation notes
 
@@ -34,9 +34,9 @@ independent declarative clause; so the subjunctive is deranked although it is se
 An entry determines the value of a 'want' verb when it has a controlled complement and no finite
 one, or a finite complement and no controlled one. A verb with both, as French *vouloir* with its
 infinitive and its *que* clause, has both construction types only if the finite clause admits a
-subject identical to the wanter, which an entry does not record, and `Verb.wantComplementSubject`
-is `none` for it. The desiderative affixes and particles of the map are not verbs and have no
-entry of this type.
+subject identical to the wanter, which an entry does not record, and `Verb.wantComplementSubject` is
+`none` for it. The desiderative affixes and particles of the map are not verbs and have no entry of
+this type.
 
 ## References
 

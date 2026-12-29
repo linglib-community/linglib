@@ -13,9 +13,7 @@ public import Linglib.Core.Order.GornAddress
 
 A rose tree is indexed by Gorn addresses: `t[p]?` is the subtree reached by following `p` down
 from the root, and `t[p]` the subtree at an address inside `t`. The addresses inside a tree are
-its positions, a set closed under predecessors and earlier sisters. `RoseTree/SubtreeAt.lean`
-shows that the trees found at them are its subtrees, `RoseTree/Positions.lean` lists the positions
-and orders them, and `RoseTree/ReplaceAt.lean` replaces the subtree at one.
+its positions, a set closed under predecessors and earlier sisters.
 
 ## Main definitions
 
@@ -49,15 +47,14 @@ where
   | t, [] => some t
   | t, i :: rest => t.children[i]?.bind fun c ↦ go c rest
 
-/-- The positions of `t` are the addresses inside it. Node identity is the position, never the
-subtree, since identical subtrees occur at several positions, so orders and graphs live on
-positions. -/
+/-- The *positions* of `t` are the addresses inside it. Identical subtrees may occur at several
+positions, so a node is identified by its position and not by its subtree. -/
 def validPaths (t : RoseTree α) : Set GornAddress := {p | (t.subtreeAt p).isSome}
 
 instance (t : RoseTree α) : DecidablePred (· ∈ t.validPaths) :=
   fun p ↦ inferInstanceAs (Decidable ((t.subtreeAt p).isSome = true))
 
-/-- A tree is indexed by Gorn addresses: `t[p]?` is the subtree at `p`, and `t[p]` the subtree at
+/-- A tree is indexed by Gorn addresses, with `t[p]?` the subtree at `p` and `t[p]` the subtree at
 an address inside `t`. -/
 instance : GetElem? (RoseTree α) GornAddress (RoseTree α) fun t p ↦ p ∈ t.validPaths where
   getElem t p h := (t.subtreeAt p).get h
@@ -131,10 +128,6 @@ theorem validPaths_prefix_closed {t : RoseTree α} {p q : GornAddress} (hq : q �
 theorem isLowerSet_validPaths (t : RoseTree α) : IsLowerSet t.validPaths :=
   fun _ _ hpq hq ↦ validPaths_prefix_closed hq hpq
 
-theorem getElem?_take_isSome {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) (k : ℕ) :
-    t[p.take k]?.isSome :=
-  validPaths_prefix_closed (q := p) (by rw [mem_validPaths_iff_isSome, h]; rfl) (p.take_le k)
-
 theorem mul_of_mem_validPaths {t : RoseTree α} {p : GornAddress} {i : ℕ} :
     p * .of i ∈ t.validPaths ↔ ∃ s, t[p]? = some s ∧ i < s.children.length := by
   simp only [mem_validPaths_iff_isSome, getElem?_mul, getElem?_of]
@@ -147,38 +140,6 @@ theorem mul_of_mem_validPaths_of_le {t : RoseTree α} {p : GornAddress} {i j : �
     (h : p * .of j ∈ t.validPaths) (hij : i ≤ j) : p * .of i ∈ t.validPaths := by
   obtain ⟨s, hs, hj⟩ := mul_of_mem_validPaths.1 h
   exact mul_of_mem_validPaths.2 ⟨s, hs, hij.trans_lt hj⟩
-
-/-! ### Height along addresses -/
-
-theorem exists_mem_children_height_add_one {t : RoseTree α} (h : 1 < t.height) :
-    ∃ c ∈ t.children, c.height + 1 = t.height := by
-  cases t with
-  | node a cs =>
-    rw [height_node] at h ⊢
-    have hcs : cs ≠ [] := by rintro rfl; simp at h
-    obtain ⟨c, hc, hce⟩ := List.mem_map.mp (List.maximum_mem
-      (List.foldr_max_of_ne_nil (l := cs.map height) (by simpa using hcs)).symm)
-    exact ⟨c, hc, by rw [hce]; rfl⟩
-
-/-- A tree of height above `k` has a maximal descent of length `k`, along which the subtree at
-the prefix of length `i` has height `t.height - i`. -/
-theorem exists_getElem?_height_sub (t : RoseTree α) (k : ℕ) (hk : k < t.height) :
-    ∃ p : GornAddress, p.depth = k ∧
-      ∀ i ≤ k, ∃ s, t[p.take i]? = some s ∧ s.height = t.height - i := by
-  induction k generalizing t with
-  | zero =>
-    exact ⟨1, rfl, fun i hi ↦ by obtain rfl := Nat.le_zero.mp hi; exact ⟨t, rfl, by simp⟩⟩
-  | succ k ih =>
-    obtain ⟨c, hc, hch⟩ := exists_mem_children_height_add_one (t := t) (by omega)
-    obtain ⟨j, hj⟩ := List.getElem?_of_mem hc
-    obtain ⟨p, hp, hsub⟩ := ih c (by omega)
-    refine ⟨.of j * p, by simp [hp, Nat.add_comm], fun i hi ↦ ?_⟩
-    cases i with
-    | zero => exact ⟨t, rfl, by simp⟩
-    | succ i =>
-      obtain ⟨s, hs, hsh⟩ := hsub i (Nat.le_of_succ_le_succ hi)
-      exact ⟨s, by simp only [GornAddress.take_succ_of_mul, getElem?_of_mul, hj,
-        Option.bind_some, hs], by omega⟩
 
 /-! ### Extensionality -/
 

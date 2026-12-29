@@ -7,23 +7,29 @@ public import Studies.Magri2009
 /-!
 # Spector (2014): Scalar Implicatures, Blindness and Common Knowledge
 
-Spector proposes that a sentence is infelicitous when every one of its alternatives is trivial in
-the context: known to be false, known to be true, or equivalent there to the sentence itself.
-[Contextually equivalent alternatives](##Spector2014.not_noTrivialAlternatives_of_inter_eq)
-are the case that rules out both *some* and *each* of siblings who share a name, where a
-mismatch between the strengthened meaning and common knowledge
-[rules out only *some*](##Spector2014.not_odd_all). The condition
-[also rules out *John has one wife*](##Spector2014.not_noTrivialAlternatives_one_wife), whose
-strengthened meaning [agrees with common knowledge](##Spector2014.not_odd_one_wife), and it
-[allows any numeral](##Spector2014.noTrivialAlternatives_univ_Ici) where nothing is known.
-Triviality [is lost as the context grows](##Spector2014.NoTrivialAlternatives.mono_context), so
-information that falls short of common knowledge leaves a sentence felicitous.
+Spector proposes that a sentence is infelicitous when every one of its alternatives is *trivial* in
+the context. An alternative is trivial if it is known to be false, known to be true, or equivalent
+there to the sentence itself. Contextually equivalent alternatives are the case that rules out both
+*some* and *each* of siblings who share a name, where a mismatch between the strengthened meaning
+and common knowledge rules out only *some*. The condition also rules out *John has one wife*, whose
+strengthened meaning agrees with common knowledge, and it allows any numeral where nothing is known.
+Triviality is lost as the context grows, so information that falls short of common knowledge leaves
+a sentence felicitous.
+
+## Main results
+
+* `Spector2014.not_noTrivialAlternatives_of_inter_eq`: contextually equivalent alternatives rule out
+  a sentence.
+* `Spector2014.not_odd_all`: a mismatch with common knowledge does not rule out *each*.
+* `Spector2014.not_noTrivialAlternatives_one_wife`: the condition rules out *John has one wife*.
+* `Spector2014.noTrivialAlternatives_univ_Ici`: it allows any numeral where nothing is known.
+* `Spector2014.NoTrivialAlternatives.mono_context`: triviality is lost as the context grows.
 
 ## Implementation notes
 
-A context is the set of worlds compatible with common knowledge, and contextual equivalence of
-`φ` and `ψ` in `C` is written `φ ∩ C = ψ ∩ C`. Numerals have their *at least* meaning, `Set.Ici`
-over the number of wives, gloves or brothers.
+A context is the set of worlds compatible with common knowledge, and contextual equivalence of `φ`
+and `ψ` in `C` is written `φ ∩ C = ψ ∩ C`. Numerals have their *at least* meaning, `Set.Ici` over
+the number of wives, gloves or brothers.
 
 ## TODO
 

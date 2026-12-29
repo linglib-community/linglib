@@ -6,54 +6,47 @@ public import Linglib.Semantics.Tense.Defs
 /-!
 # Evidential frames
 
-An evidential frame locates an assertion by three times: the time of speech, the time of the
-event, and the time at which the speaker acquires the evidence for the assertion, the learning
-time of Koev's account of the Bulgarian evidential and the acquisition time of Cumming's account
-of tense-evidential paradigms. Evidence is downstream of the event when the event precedes or
-coincides with its acquisition, so that on linear time the event stands to the acquisition in a
-nonfuture position.
+An *evidential frame* locates an assertion by three times: the time of speech, the time of the
+event, and the time at which the speaker acquires the evidence for the assertion, the learning time
+of Koev's account of the Bulgarian evidential and the acquisition time of Cumming's account of
+tense-evidential paradigms. Evidence is *downstream* of the event if the event precedes or coincides
+with its acquisition, so that on linear time the event stands to the acquisition in a nonfuture
+position.
 
-A constraint on a frame restricts each of its three relations to a cell of the tense partition:
-the event to the acquisition, which Cumming calls the evidential perspective, the acquisition
-to speech, and the event to speech, his utterance perspective. The first two compose, so a
-constraint that leaves the utterance perspective open may still restrict it, and on dense time
-without endpoints the positions of the event relative to speech that a constraint allows are
-exactly those of its derived cell (`Evidential.Frame.Constraint.mem_derived_iff`). Downstream
-evidence is the constraint whose first cell is the nonfuture.
+A constraint on a frame restricts each of its three relations to a cell of the tense partition: the
+event to the acquisition, which Cumming calls the evidential perspective, the acquisition to speech,
+and the event to speech, his utterance perspective. The first two compose, so a constraint that
+leaves the utterance perspective open may still restrict it.
 
-An evidential that fixes when its evidence was acquired, as Korean *-te* fixes it before speech
-and *-ney* at speech, carries the cell of its acquisition relative to speech
-(`Evidential.Timed`), and a tense under it fixes the evidential perspective
-(`Evidential.Timed.constraint`).
+An evidential that fixes when its evidence was acquired, as Korean *-te* fixes it before speech and
+*-ney* at speech, carries the cell of its acquisition relative to speech, and a tense under it fixes
+the evidential perspective.
 
 ## Main definitions
 
-* `Evidential.Frame`: the speech time, the event time and the acquisition time of an
-  assertion.
-* `Evidential.Frame.Downstream`: the event is no later than the acquisition of the
-  evidence.
+* `Evidential.Frame`: the speech time, the event time and the acquisition time of an assertion.
+* `Evidential.Frame.Downstream`: the event is no later than the acquisition of the evidence.
 * `Evidential.Frame.Constraint`: a cell for each of the frame's three relations, with
   `Constraint.Holds` its satisfaction and `Constraint.derived` the cell of the event relative to
   speech that the three leave.
-* `Evidential.Timed`: an evidential together with the cell of its acquisition relative to
-  speech.
+* `Evidential.Timed`: an evidential together with the cell of its acquisition relative to speech.
 
 ## Implementation notes
 
-* Downstream evidence is read temporally, the event no later than the acquisition, as in
-  Koev's and Lee's accounts and Cumming's tables; Cumming's own constraint is causal.
-* Every evidence-based assertion has its evidence in hand by the time of speech, so the
-  nonfuture cell of acquisition relative to speech is not lexical content; only an evidential
-  that fixes a finer cell is timed.
+* Downstream evidence is read temporally, the event no later than the acquisition, as in Koev's and
+  Lee's accounts and Cumming's tables; Cumming's own constraint is causal.
+* Every evidence-based assertion has its evidence in hand by the time of speech, so the nonfuture
+  cell of acquisition relative to speech is not lexical content; only an evidential that fixes a
+  finer cell is timed.
 * The acquisition stands between the event and speech as the point of reference does in a
   `Tense.ReichenbachFrame`, and the two frames compose their relations alike. They are separate
   types, as whether the acquisition is a point of reference is a claim of an analysis.
 
 ## TODO
 
-A constraint is a qualitative constraint network in the point algebra on three named times,
-and `Constraint.derived` its path consistency at one pair of them. Networks on any number of
-times, with their closure, await a consumer.
+A constraint is a qualitative constraint network in the point algebra on three named times, and
+`Constraint.derived` its path consistency at one pair of them. Networks on any number of times, with
+their closure, await a consumer.
 
 ## References
 
@@ -122,7 +115,7 @@ def Holds (c : Constraint) (f : Frame T) : Prop :=
 instance (c : Constraint) (f : Frame T) : Decidable (c.Holds f) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
-/-- The cell of the event relative to speech that a constraint leaves: the composition of the
+/-- The cell of the event relative to speech that a constraint leaves is the composition of the
 relations of the event to the acquisition and of the acquisition to speech, within the cell the
 constraint gives. -/
 def derived (c : Constraint) : PointAlgebra :=

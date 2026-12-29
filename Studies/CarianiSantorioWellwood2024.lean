@@ -7,18 +7,24 @@ public import Studies.Lassiter2017
 /-!
 # Cariani, Santorio and Wellwood (2024): Confidence Reports
 
-Cariani, Santorio and Wellwood give adjectival *confident* and nominal *confidence* one
-denotation, a property of confidence states, each with a proposition as its theme and ranked by a
-total preorder on its holder's states. *σ is confident that p* says that some state of σ's with
-theme `p` lies at or above a contrast state, so σ can be [confident of a conjunction and not of
-its conjunct](##exists_conjunctionFallacy), which [no threshold on a probability
-allows](##image_Ici_ne_likely). *Certain* puts the contrast state at the top, and
-*confident* [entails it only there](##image_Ici_subset_image_Ici_iff_isMax). The comparative
-compares degrees under a measure that preserves the strict ordering, so its
-[transitivity](##MaxComparative.trans), [antisymmetry](##MaxComparative.antisymm)
-and [connectedness](##maxComparative_ge_total) hold on any background, while upward
-monotonicity [needs a total one](##CarianiSantorioWellwood2023.not_mem_image_Ici_of_not_le) and
-[nothing outranks a certainty](##not_maxComparative_of_isMax) only under a monotone measure.
+Cariani, Santorio and Wellwood give adjectival *confident* and nominal *confidence* one denotation,
+a property of confidence states, each with a proposition as its theme and ranked by a total preorder
+on its holder's states. *σ is confident that p* says that some state of σ's with theme `p` lies at
+or above a contrast state, so σ can be confident of a conjunction and not of its conjunct, which no
+threshold on a probability allows. *Certain* puts the contrast state at the top, and *confident*
+entails it only there. The comparative compares degrees under a measure that preserves the strict
+ordering, so its transitivity, antisymmetry and connectedness hold on any background, while upward
+monotonicity needs a total one and nothing outranks a certainty only under a monotone measure.
+
+## Main results
+
+* `CarianiSantorioWellwood2024.exists_conjunctionFallacy`: one can be confident of a conjunction and
+  not of its conjunct.
+* `CarianiSantorioWellwood2024.image_Ici_ne_likely`: no threshold on a probability allows this.
+* `CarianiSantorioWellwood2024.image_Ici_subset_image_Ici_iff_isMax`: *confident* entails *certain*
+  only at the top.
+* `CarianiSantorioWellwood2024.not_maxComparative_of_isMax`: nothing outranks a certainty under a
+  monotone measure.
 
 ## Implementation notes
 
@@ -26,8 +32,8 @@ monotonicity [needs a total one](##CarianiSantorioWellwood2023.not_mem_image_Ici
   assigns themes. Orderings vary from holder to holder, so the theorems fix one holder.
 * The positive form is `p ∈ θ '' Set.Ici c` for a contrast state `c`, *certain* is
   `p ∈ θ '' {s | IsMax s}`, and the comparative is
-  `MaxComparative .gt (μ '' {s | θ s = q}) (μ '' {s | θ s = p})`
-  for an admissible measure, `StrictMono μ`.
+  `MaxComparative .gt (μ '' {s | θ s = q}) (μ '' {s | θ s = p})` for an admissible measure,
+  `StrictMono μ`.
 * The paper takes the ordering to be a total preorder; the theorems that need totality assume it.
 * The paper states no semantics for *doubt*, so (63c) is not formalized.
 

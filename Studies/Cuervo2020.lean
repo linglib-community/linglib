@@ -5,35 +5,41 @@ public import Studies.Cuervo2003
 /-!
 # Cuervo (2020): Datives as applicatives
 
-This file formalizes the typology of applicatives that derives the interpretation of an applied
-argument from the configuration of a single head, minimally one that orients a participant to its
-complement. Three properties of the configuration decide the interpretation: whether the
-complement is non-verbal or verbal, whether it is dynamic or stative, and whether a verbal head
-embeds the applicative phrase. An applicative with a non-verbal complement is low, and its
-argument a recipient, a source or a possessor by the relation of the head, the one distinction the
-configuration does not supply. Over a verbal complement the argument is [affected when the
-complement is a state and a verbal head embeds the phrase](##role_eq_affected_iff), [an
-experiencer when none does](##role_eq_experiencer_iff), and over a dynamic complement [a causee
-when embedded](##role_eq_causee_iff) and [a benefactive or instrumental
-otherwise](##role_eq_benefactive_iff). The typology [refines the table of datives of the
-dissertation](##role_mem_meanings), which leaves the causee unnamed and gives a non-embedded
-applicative over a change both the experiencer and the benefactive reading.
+The interpretation of an applied argument follows from the configuration of a single *applicative*
+head, minimally one that orients a participant to its complement. Three properties of the
+configuration decide it, whether the complement is non-verbal or verbal, whether it is dynamic or
+stative, and whether a verbal head embeds the applicative phrase. An applicative with a non-verbal
+complement is *low*, and its argument a recipient, a source or a possessor by the relation of the
+head, the one distinction the configuration does not supply. Over a verbal complement the argument
+is affected when the complement is a state and a verbal head embeds the phrase, an experiencer when
+none does, and over a dynamic complement a causee when embedded and a benefactive or instrumental
+otherwise. The typology refines the table of datives of the dissertation, which leaves the causee
+unnamed and gives a non-embedded applicative over a change both the experiencer and the benefactive
+reading.
+
+## Main results
+
+* `Cuervo2020.role_eq_affected_iff`: when the applied argument is affected.
+* `Cuervo2020.role_eq_experiencer_iff`: when it is an experiencer.
+* `Cuervo2020.role_eq_causee_iff`: when it is a causee.
+* `Cuervo2020.role_eq_benefactive_iff`: when it is a benefactive or instrumental.
+* `Cuervo2020.role_mem_meanings`: the typology refines the table of datives of the dissertation.
 
 ## Implementation notes
 
-* A high applicative is here any applicative with a verbal complement, so the affected and the
-  high sites of `Cuervo2003.Site` are both high, embedded and non-embedded.
+* A high applicative is here any applicative with a verbal complement, so the affected and the high
+  sites of `Cuervo2003.Site` are both high, embedded and non-embedded.
 * Benefactive stands for the leaf of the typology that holds benefactives, malefactives, ethical
   datives and instrumentals, which the configuration does not tell apart.
 
 ## TODO
 
 * The chapter's fourth property, an external argument above the applicative, separates the
-  experiencer from the benefactive over a state and the accidental causer from the benefactive
-  over a change. An event structure that is a chain of verbal heads cannot place Voice over a
-  state, so the property is not represented.
-* Applicatives with a prepositional or small-clause complement, which the chapter counts as low,
-  and applicatives above the verbal domain.
+  experiencer from the benefactive over a state and the accidental causer from the benefactive over
+  a change. An event structure that is a chain of verbal heads cannot place Voice over a state, so
+  the property is not represented.
+* Applicatives with a prepositional or small-clause complement, which the chapter counts as low, and
+  applicatives above the verbal domain.
 * The chapter's examples are not yet rows of `Data/Examples`.
 
 ## References

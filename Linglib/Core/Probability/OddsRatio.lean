@@ -39,7 +39,7 @@ namespace ProbabilityTheory
 
 variable {X Y : Type*} {f : X → Y → ℝ} {x x' : X} {y y' : Y}
 
-/-- The odds ratio of a table: the odds of `y` against `y'` in row `x`, over the odds of `y`
+/-- The odds ratio of a table is the odds of `y` against `y'` in row `x`, over the odds of `y`
 against `y'` in row `x'`. -/
 noncomputable def oddsRatio (f : X → Y → ℝ) (x x' : X) (y y' : Y) : ℝ :=
   f x y * f x' y' / (f x y' * f x' y)
