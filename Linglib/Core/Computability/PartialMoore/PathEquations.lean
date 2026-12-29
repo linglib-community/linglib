@@ -11,27 +11,39 @@ public import Mathlib.Order.Bounds.Basic
 /-!
 # Path equations and their least solutions
 
-A feature structure describes a linguistic object by its features: the pronoun *she* has the
-feature `PERSON` with the value *third* and `NUMBER` with the value *singular*. A value may have
-features of its own, and two paths of features may lead to the same value, so a feature structure
-is a partial Moore machine read from one of its states, with the features as letters and the types
-of the values as outputs. Subsumption of feature structures is `PartialMoore.SimulatedBy`.
+A feature structure describes a linguistic object by its features: the pronoun *she* has the feature
+`PERSON` with the value *third* and `NUMBER` with the value *singular*. A value may have features of
+its own, and two paths of features may lead to the same value, so a feature structure is a partial
+Moore machine read from one of its states, with the features as letters and the types of the values
+as outputs. Subsumption of feature structures is simulation.
 
 Grammars describe feature structures by *path equations*. An atomic description says that a path
 leads to a state whose output is at least a given type, or that two paths lead to the same state, as
-the subject of *try* and the subject of its complement do. By
-`PartialMoore.simulatedBy_iff_forall_holds`, `M` at `q` is simulated by `N` at `q'` exactly when
-every atomic description that holds of the first holds of the second.
+the subject of *try* and the subject of its complement do. One state is simulated by another if and
+only if every atomic description that holds of the first holds of the second.
 
 A satisfiable set `D` of atomic descriptions has a *least solution*, which contains the information
-in `D` and no more. By `PartialMoore.forall_holds_iff_simulatedBy`, `D` holds at a state exactly
-when `leastSolution D` is simulated there, and by `PartialMoore.exists_forall_holds_iff`, `D` is
-satisfiable exactly when the types it gives to each state have an upper bound. Singular and plural
-have none, so a value described as both is a clash.
+in `D` and no more. The descriptions in `D` hold at a state if and only if the least solution is
+simulated there, and `D` is satisfiable if and only if the types it gives to each state have an
+upper bound. Singular and plural have none, so a value described as both is a clash.
 
 A feature has at most one value, but the conjuncts of a coordination and the adjuncts of a clause
 are any number of members of one value. Membership is a relation on states held beside the machine,
-and least solutions extend to it (`PartialMoore.forall_holds_and_related_iff_simulatedBy`).
+and least solutions extend to it.
+
+## Main definitions
+
+* `PartialMoore.PathAtom`: atomic descriptions.
+* `PartialMoore.leastSolution`: the least solution of a set of descriptions.
+
+## Main results
+
+* `PartialMoore.simulatedBy_iff_forall_holds`: simulation is preservation of atomic descriptions.
+* `PartialMoore.forall_holds_iff_simulatedBy`: a set of descriptions holds at a state if and only if
+  its least solution is simulated there.
+* `PartialMoore.exists_forall_holds_iff`: when a set of descriptions is satisfiable.
+* `PartialMoore.forall_holds_and_related_iff_simulatedBy`: least solutions with a membership
+  relation.
 
 ## Implementation notes
 

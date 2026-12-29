@@ -12,9 +12,9 @@ public import Linglib.Semantics.Denotation
 /-!
 # The readings of a quantificational determiner
 
-A quantificational determiner records a finite set of determiner symbols, its readings. This file
-makes it denote the global determiner denotations of those symbols. A determiner whose standard is
-left to context, such as *many*, records no symbol and denotes the empty set.
+A quantificational determiner records a finite set of determiner symbols, its *readings*, and it
+denotes the set of their global determiner denotations. A determiner whose standard is left to
+context, such as *many*, records no symbol and denotes the empty set.
 
 ## Main results
 

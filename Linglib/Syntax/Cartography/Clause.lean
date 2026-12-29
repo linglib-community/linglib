@@ -13,16 +13,17 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # The hierarchy of clausal functional heads
 
-This file defines the clausal functional heads of Cinque's universal hierarchy and their order.
-Cinque matches the order of adverb classes against the order of the functional heads that
-morphology and scope reveal, and pairs each adverb class with one head, as its specifier. The heads
-are listed from the lower completive aspect at the bottom to the speech-act mood at the top, each
-with its adverb class. A head is below another if it is merged lower.
+In Cinque's universal hierarchy the functional heads of the clause have one order in every language.
+Cinque matches the order of adverb classes against the order of the functional heads that morphology
+and scope reveal, and pairs each adverb class with one head, as its specifier. The heads are listed
+from the lower completive aspect at the bottom to the speech-act mood at the top, each with its
+adverb class. A head is below another if it is merged lower.
 
 The hierarchy is the spine that contains every head. The heads below a head on that spine are the
-heads lower in the order, so the clause truncated at a head contains exactly those. The kinds of
-head that the labels name, mood, modality, tense, aspect and Voice, are not intervals of the
-hierarchy: the anterior tense and the volitional modality lie among the aspects.
+heads lower in the order, so the clause truncated at a head contains exactly those.
+
+The kinds of head that the labels name, mood, modality, tense, aspect and Voice, are not intervals
+of the hierarchy: the anterior tense and the volitional modality lie among the aspects.
 
 ## Main definitions
 
@@ -39,12 +40,12 @@ hierarchy: the anterior tense and the volitional modality lie among the aspects.
 ## Implementation notes
 
 * The order is Cinque's second approximation of the hierarchy. His first approximation has a root
-  modal head among the lowest aspects. The second keeps the volitional modal as its only root
-  head, below habitual and the higher repetitive and frequentative aspects, and orders volition
-  above obligation and ability or permission without placing those two among the heads; they are
-  not heads here.
-* Cinque marks the pairing of *characteristically* with generic or progressive aspect, and the
-  head of *always*, as uncertain.
+  modal head among the lowest aspects. The second keeps the volitional modal as its only root head,
+  below habitual and the higher repetitive and frequentative aspects, and orders volition above
+  obligation and ability or permission without placing those two among the heads; they are not heads
+  here.
+* Cinque marks the pairing of *characteristically* with generic or progressive aspect, and the head
+  of *always*, as uncertain.
 
 ## References
 

@@ -10,64 +10,64 @@ public import Mathlib.Order.Prod.Lex.Basic
 /-!
 # Elementary ranking conditions
 
-This file defines Prince's elementary ranking conditions (ERCs). An ERC records, for a desired
-winner against a competitor, which constraints prefer the winner, which prefer the loser, and
-which are indifferent. A ranking satisfies an ERC when some constraint preferring the winner
-dominates every constraint preferring the loser.
+An *elementary ranking condition* (ERC) in Prince's sense records, for a desired winner against a
+competitor, which constraints prefer the winner, which prefer the loser, and which are indifferent.
+A ranking satisfies an ERC if some constraint preferring the winner dominates every constraint
+preferring the loser.
 
 ## Main definitions
 
-* `ERCVal`, `ERC ι`: the values `W`, `L`, and `e`, and sign vectors over the constraints `ι`.
-* `ERC.SatisfiedBy r α`: the ranking `r` satisfies the ERC `α`; `ERC.linearExtensions E` is
-  the set of rankings satisfying every ERC in a finite set `E`.
-* `ERC.W`, `ERC.L`, `ERC.support`: the winner-preferring, loser-preferring, and non-neutral
-  constraints of an ERC.
-* `ERC.IsTrivial`, `ERC.IsContradictory`, `ERC.IsSimple`: an ERC with no `L`, one with an `L`
-  and no `W`, and one with exactly one `W` and one `L`.
-* `simpleERC`: the ERC of a single domination `i ≫ j`.
+* `OptimalityTheory.ERCVal`, `OptimalityTheory.ERC ι`: the values `W`, `L`, and `e`, and sign
+  vectors over the constraints `ι`.
+* `OptimalityTheory.ERC.SatisfiedBy r α`: the ranking `r` satisfies the ERC `α`;
+  `ERC.linearExtensions E` is the set of rankings satisfying every ERC in a finite set `E`.
+* `OptimalityTheory.ERC.W`, `OptimalityTheory.ERC.L`, `OptimalityTheory.ERC.support`: the
+  winner-preferring, loser-preferring, and non-neutral constraints of an ERC.
+* `OptimalityTheory.ERC.IsTrivial`, `OptimalityTheory.ERC.IsContradictory`,
+  `OptimalityTheory.ERC.IsSimple`: an ERC with no `L`, one with an `L` and no `W`, and one with
+  exactly one `W` and one `L`.
+* `OptimalityTheory.simpleERC`: the ERC of a single domination `i ≫ j`.
 
 ## Main statements
 
-* `ERC.satisfiedBy_iff_dominance`: a ranking satisfies an ERC iff every `L`-constraint is
-  dominated by some `W`-constraint.
-* `ERC.satisfiedBy_iff_lead`: a ranking satisfies an ERC iff its earliest non-neutral
-  constraint, when one exists, is a `W`.
-* `ERC.SatisfiedBy.mono`: raising coordinates in the order `L ≤ e ≤ W` weakens an ERC.
-* `ERC.trivial_satisfiedBy`: an ERC with no `L` holds under every ranking.
-* `ERC.linearExtensions_singleton_subset_iff`: given a `W` in the entailing ERC and an `L` in
-  the entailed one, entailment between single ERCs is the coordinatewise order.
-* `ERC.card_filter_satisfiedBy_mul_card`: the rankings satisfying an ERC with a non-neutral
-  constraint are the fraction `|W| / |W ∪ L|` of all rankings.
-* `ERC.not_satisfiedBy_neg`: an ERC with a non-neutral constraint and its negative hold under
-  no common ranking.
+* `OptimalityTheory.ERC.satisfiedBy_iff_dominance`: a ranking satisfies an ERC iff every
+  `L`-constraint is dominated by some `W`-constraint.
+* `OptimalityTheory.ERC.satisfiedBy_iff_lead`: a ranking satisfies an ERC iff its earliest
+  non-neutral constraint, when one exists, is a `W`.
+* `OptimalityTheory.ERC.SatisfiedBy.mono`: raising coordinates in the order `L ≤ e ≤ W` weakens an
+  ERC.
+* `OptimalityTheory.ERC.trivial_satisfiedBy`: an ERC with no `L` holds under every ranking.
+* `OptimalityTheory.ERC.linearExtensions_singleton_subset_iff`: given a `W` in the entailing ERC and
+  an `L` in the entailed one, entailment between single ERCs is the coordinatewise order.
+* `OptimalityTheory.ERC.card_filter_satisfiedBy_mul_card`: the rankings satisfying an ERC with a
+  non-neutral constraint are the fraction `|W| / |W ∪ L|` of all rankings.
+* `OptimalityTheory.ERC.not_satisfiedBy_neg`: an ERC with a non-neutral constraint and its negative
+  hold under no common ranking.
 
 ## Implementation notes
 
 * `ERCVal` is mathlib's `SignType`, with `W = 1`, `L = -1`, and `e = 0`, so that the ERC of two
   violation vectors is a coordinatewise `SignType.sign`, Prince's negative of an ERC is `-α`, and
   satisfaction and the classes of ERCs are decidable through the instances of `SignType`.
-* `ERC.IsTrivial` requires that an ERC have no `L`, Prince's class `W*`, whereas Prince calls
-  an ERC trivial when it lacks a `W` or an `L`.
+* `ERC.IsTrivial` requires that an ERC have no `L`, Prince's class `W*`, whereas Prince calls an ERC
+  trivial when it lacks a `W` or an `L`.
 * Consistency and entailment of ERC sets have no definitions of their own: a finite set `E` is
   consistent when `ERC.linearExtensions E` is nonempty, and `E` entails `E'` when
   `ERC.linearExtensions E ⊆ ERC.linearExtensions E'`.
-* `ERC.satisfiedBy_iff_exists_dominant`, Prince's `∃∀` form, requires a constraint to exist,
-  as Prince assumes, since over no constraints the `∀∃` form holds vacuously and the `∃∀`
-  form fails.
+* `ERC.satisfiedBy_iff_exists_dominant`, Prince's `∃∀` form, requires a constraint to exist, as
+  Prince assumes, since over no constraints the `∀∃` form holds vacuously and the `∃∀` form fails.
 
 ## TODO
 
 Prince's fusion calculus has its first result here, that a ranking satisfying two ERCs satisfies
-their fusion (`ERC.SatisfiedBy.fuse`). Its other main results, in terms of
-`ERC.linearExtensions`:
+their fusion (`ERC.SatisfiedBy.fuse`). Its other main results, in terms of `ERC.linearExtensions`:
 * a set is inconsistent iff some subset fuses to an ERC with an `L` and no `W`;
 * a set entails an ERC iff the fusion of some subset entails it.
 
 ## References
 
 * [A. Prince, *Entailed Ranking Arguments* (2002)][prince-2002]
-* [J. Riggle, *The Complexity of Ranking Hypotheses in Optimality Theory*
-  (2009)][riggle-2009a]
+* [J. Riggle, *The Complexity of Ranking Hypotheses in Optimality Theory* (2009)][riggle-2009a]
 * [N. Merchant, J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
   (2016)][merchant-riggle-2016]
 -/

@@ -10,10 +10,10 @@ public import Mathlib.Init
 /-!
 # Applicative heads
 
-This file defines the applicative heads, which introduce applied arguments such as benefactives,
-recipients and affected datives. Pylkkänen distinguishes a high applicative, relating the applied
-argument to the event, from a low one, relating it to the theme as its recipient or its source, and
-Cuervo adds a low applicative of static possession.
+An *applicative head* introduces an applied argument, such as a benefactive, a recipient or an
+affected dative. Pylkkänen distinguishes a *high* applicative, relating the applied argument to the
+event, from a *low* one, relating it to the theme as its recipient or its source, and Cuervo adds a
+low applicative of static possession.
 
 ## Main definitions
 

@@ -14,11 +14,11 @@ public import Linglib.Core.Computability.Subsequential
 /-!
 # The Myhill–Nerode theorem for subsequential transducers
 
-This file proves the Myhill–Nerode theorem for subsequential transducers, using residuals. A
-function `f : List α → List β` is left-subsequential if and only if it has finitely many residuals,
-as a language is regular if and only if it has finitely many left quotients. The residuals are the
-states of a transducer computing `f`, which emits at each letter the prefix function of the current
-residual, and at the end of the word what the residual leaves.
+A *subsequential transducer* reads a word deterministically, emits a word at each letter and a last
+one at the end. A function `f : List α → List β` is left-subsequential if and only if it has
+finitely many residuals, as a language is regular if and only if it has finitely many left
+quotients. The residuals are the states of a transducer computing `f`, which emits at each letter
+the prefix function of the current residual, and at the end of the word what the residual leaves.
 
 ## Main theorems
 

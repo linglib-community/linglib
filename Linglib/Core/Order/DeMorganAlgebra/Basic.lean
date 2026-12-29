@@ -11,19 +11,19 @@ public import Mathlib.Order.Hom.Basic
 /-!
 # De Morgan algebras
 
-This file defines involutive complements. An **involutive complement** on an ordered set is an
-operation `ᶜ` that undoes itself, `aᶜᶜ = a`, and reverses the order. A **De Morgan algebra** is a
-bounded distributive lattice with one. The complement of a Boolean algebra is involutive. So is
-negation on Kleene's three truth values, which leaves the middle value where it is, and that case
-shows what is not assumed: `a ⊓ aᶜ` need not be the bottom element. The De Morgan laws hold all the
-same, since they follow from the two properties alone. Birkhoff calls the operation an involution,
-and Kalman calls a lattice that has one a lattice with involution.
+An *involutive complement* on an ordered set is an operation `ᶜ` that undoes itself, `aᶜᶜ = a`, and
+reverses the order. A *De Morgan algebra* is a bounded distributive lattice with one. The complement
+of a Boolean algebra is involutive. So is negation on Kleene's three truth values, which leaves the
+middle value where it is, and that case shows what is not assumed: `a ⊓ aᶜ` need not be the bottom
+element. The De Morgan laws hold all the same, since they follow from the two properties alone.
+Birkhoff calls the operation an involution, and Kalman calls a lattice that has one a lattice with
+involution.
 
 ## Main definitions
 
 * `InvolutiveCompl`: the data class of an involutive, order-reversing complement, extending the
-  notation class `Compl` and parameterized by the order, as mathlib's `InvolutiveNeg` extends
-  `Neg` and `OrderTop` takes `[LE α]`.
+  notation class `Compl` and parameterized by the order, as mathlib's `InvolutiveNeg` extends `Neg`
+  and `OrderTop` takes `[LE α]`.
 * `InvolutiveCompl.complOrderIso`: the involution as an order isomorphism `α ≃o αᵒᵈ`.
 
 ## Main results
@@ -44,10 +44,9 @@ The lemmas are protected in the `InvolutiveCompl` namespace because the root nam
 `compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Each has the name, statement and
 `simp` attribute of the lemma mathlib states for Boolean algebras, so that upstream the Boolean ones
 would be generalized to `InvolutiveCompl` by changing their hypothesis, and `complOrderIso` would
-generalize mathlib's `OrderIso.compl`.
-There is no `OrderDual` instance: its complement would have to agree with the one mathlib's
-`OrderDual.instBiheytingAlgebra` gives the dual of a Boolean algebra, the one place a genuine
-`Compl` diamond can arise.
+generalize mathlib's `OrderIso.compl`. There is no `OrderDual` instance: its complement would have
+to agree with the one mathlib's `OrderDual.instBiheytingAlgebra` gives the dual of a Boolean
+algebra, the one place a genuine `Compl` diamond can arise.
 
 ## References
 

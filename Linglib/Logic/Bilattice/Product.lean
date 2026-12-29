@@ -14,8 +14,8 @@ public import Mathlib.Order.CompleteLattice.Basic
 /-!
 # The product of two lattices as a bilattice
 
-This file defines the Ginsberg–Fitting product `L ⊙ R` of two lattices. Its elements are the pairs
-`(a, b)` of evidence `a : L` for a proposition and evidence `b : R` against it, with
+The *Ginsberg–Fitting product* `L ⊙ R` of two lattices consists of the pairs `(a, b)` of evidence
+`a : L` for a proposition and evidence `b : R` against it, with
 
 * `(a₁, b₁) ≤ (a₂, b₂)` if and only if `a₁ ≤ a₂` and `b₂ ≤ b₁`,
 * `(a₁, b₁) ≤ₖ (a₂, b₂)` if and only if `a₁ ≤ a₂` and `b₁ ≤ b₂`.

@@ -7,16 +7,14 @@ public import Linglib.Semantics.Space.Defs
 # The paths of a shape
 
 A *path* is a map `γ : ι → α` from a bounded linear order of positions, and a *region* is a set
-`R : Set α`. A shape denotes the set of paths of that shape relative to a region. The
-goal-oriented paths are built on the region: a cofinal path enters it, a terminative path enters it
-and is inside at its last position only, and an approximative path stays outside and comes nearer
-at each position, by a measure `d` of distance. The source-oriented paths are the goal-oriented
-paths reversed, and the two route shapes are the paths that cross the region and the paths that
-stay in it.
+`R : Set α`. A shape denotes the set of paths of that shape relative to a region. The goal-oriented
+paths are built on the region: a cofinal path enters it, a terminative path enters it and is inside
+at its last position only, and an approximative path stays outside and comes nearer at each
+position, by a measure `d` of distance. The source-oriented paths are the goal-oriented paths
+reversed, and the two route shapes are the paths that cross the region and the paths that stay in
+it.
 
-This file defines `Locative.Shape.paths R d s`, the paths of shape `s` relative to `R`. We prove
-that a path keeps its shape when it is reparametrized, and we determine the shape of a reversed
-path and of a concatenation.
+A path keeps its shape when it is reparametrized.
 
 ## Main definitions
 
@@ -24,33 +22,32 @@ path and of a concatenation.
 
 ## Main results
 
-* `Locative.Shape.exists_mem_paths_iff`: a path that meets a region has some shape if and only
-  if the positions it sends into the region form an order-connected set.
-* `Locative.Shape.comp_ofDual_mem_paths`: a path traversed the other way has a shape if and
-  only if the path has the reversed shape.
-* `Locative.Shape.comp_mem_paths_left`: the shape of a path carried along a map of grounds is
-  its shape relative to the preimage of the region.
-* `Locative.Shape.mem_paths_preimage_bot`: where the region is the locations at no distance
-  from the ground, the shape of a path is the shape of the distances along it.
-* `Locative.Shape.smash_mem_paths`: if a shape is not bounded, the concatenation of two series
-  of that shape has that shape.
-* `Locative.Shape.smash_notMem_paths`: if a shape is bounded, the concatenation of two series
-  of that shape does not have it.
+* `Locative.Shape.exists_mem_paths_iff`: a path that meets a region has some shape if and only if
+  the positions it sends into the region form an order-connected set.
+* `Locative.Shape.comp_ofDual_mem_paths`: a path traversed the other way has a shape if and only if
+  the path has the reversed shape.
+* `Locative.Shape.comp_mem_paths_left`: the shape of a path carried along a map of grounds is its
+  shape relative to the preimage of the region.
+* `Locative.Shape.mem_paths_preimage_bot`: where the region is the locations at no distance from the
+  ground, the shape of a path is the shape of the distances along it.
+* `Locative.Shape.smash_mem_paths`: if a shape is not bounded, the concatenation of two series of
+  that shape has that shape.
+* `Locative.Shape.smash_notMem_paths`: if a shape is bounded, the concatenation of two series of
+  that shape does not have it.
 
 ## Implementation notes
 
 Pantcheva derives a delimited or a non-transitional path from a transitional one by picking an
-interval of its positions. Here the three goal-oriented shapes are defined by what such an
-interval is: a delimited path enters the region and is inside at one position only, and a
-non-transitional one is outside throughout. A route path is a goal path followed by a source
-path.
+interval of its positions. Here the three goal-oriented shapes are defined by what such an interval
+is: a delimited path enters the region and is inside at one position only, and a non-transitional
+one is outside throughout. A route path is a goal path followed by a source path.
 
-The sources define the approximative shape differently. Pantcheva's path is never at the ground
-and is nearer to it at each later position, which is the definition here. Zwarts asks only that
-the path end nearer than it starts, which follows, and
-Kracht that the distance not increase and not be constant, with no condition on being outside.
-Kracht's cofinal mode likewise asks only that the path end inside the region and not be inside
-throughout, where the cofinal shape here stays inside once in, as Zwarts's and Pantcheva's do.
+The sources define the approximative shape differently. Pantcheva's path is never at the ground and
+is nearer to it at each later position, which is the definition here. Zwarts asks only that the path
+end nearer than it starts, which follows, and Kracht that the distance not increase and not be
+constant, with no condition on being outside. Kracht's cofinal mode likewise asks only that the path
+end inside the region and not be inside throughout, where the cofinal shape here stays inside once
+in, as Zwarts's and Pantcheva's do.
 
 ## References
 

@@ -5,17 +5,14 @@ public import Linglib.Semantics.Quantifier.Monotone
 /-!
 # Conservative determiner denotations
 
-A determiner denotation is conservative when `d A B ↔ d A (A ∩ B)`: only the part of the scope
-inside the restrictor matters. It is intersective when `d A B` depends on `A ∩ B` alone, and
-co-intersective when it depends on `A \ B` alone; both imply conservativity.
+A determiner denotation is *conservative* if `d A B ↔ d A (A ∩ B)`: only the part of the scope
+inside the restrictor matters. It is *intersective* if `d A B` depends on `A ∩ B` alone, and
+*co-intersective* if it depends on `A \ B` alone, and both imply conservativity.
 
-This file proves the facts about these properties and their interaction with monotonicity.
 Conservativity is closed under the Boolean operations and under adjectival restriction. For a
-conservative determiner denotation, being symmetric is the same as being intersective, and the
-same as being both ↑SW and ↓NE monotone. Van Benthem's relational results characterize *all*
-among the conservative determiner denotations by its properties as a relation between sets; his
-characterizations of *some* and *no* use quantity invariance and are in
-`Quantifier/QuantityInvariant.lean`.
+conservative determiner denotation, being symmetric is the same as being intersective, and the same
+as being both ↑SW and ↓NE monotone. Van Benthem's relational results characterize *all* among the
+conservative determiner denotations by its properties as a relation between sets.
 
 ## Main results
 
@@ -24,13 +21,13 @@ characterizations of *some* and *no* use quantity invariance and are in
 * `Quantifier.Det.Smooth.scopeMonotone`: a smooth conservative determiner denotation is scope
   monotone.
 * `Quantifier.Det.converseOrderIso`, `Quantifier.Det.conservative_swap_iff`: the converse is an
-  order isomorphism of the determiner denotations, and the converse of a denotation is
-  conservative exactly when the denotation satisfies the intersection condition.
+  order isomorphism of the determiner denotations, and the converse of a denotation is conservative
+  exactly when the denotation satisfies the intersection condition.
 * `Quantifier.Det.Conservative.iff_subset`: inclusion is the only reflexive antisymmetric
   conservative determiner denotation.
 * `Quantifier.Det.satisfiesUniversals_iff`: Barwise and Cooper's determiner universal and
-  monotonicity constraint hold if and only if the determiner denotation is conservative and
-  right continuous.
+  monotonicity constraint hold if and only if the determiner denotation is conservative and right
+  continuous.
 
 ## References
 

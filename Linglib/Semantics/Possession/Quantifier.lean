@@ -9,8 +9,7 @@ public import Linglib.Semantics.Quantifier.QuantityInvariant
 
 A possessive determiner such as *most students'* denotes a generalized quantifier built from a
 possessor quantifier `Q₁` with restriction `C`, a quantifier `Q₂` over the possessed objects and a
-possession relation `R`. This file defines it, together with its variant for a possessor noun
-phrase, and proves its conservativity and scope monotonicity.
+possession relation `R`. A possessor noun phrase gives a variant without a restriction.
 
 ## Main definitions
 
@@ -22,17 +21,15 @@ phrase, and proves its conservativity and scope monotonicity.
 * `Quantifier.Det.Conservative.poss`: `Poss Q₁ C Q₂ R` is conservative if `Q₂` is (7.29).
 * `Quantifier.Det.ScopeMonotone.poss` and its variants: `Poss` is scope monotone in the product of
   the directions of `Q₁` and `Q₂`.
-* `Possession.poss_eq_possNP_restrict`: for symmetric `Q₁`, `Poss Q₁ C = PossNP (Q₁ C)`
-  (Fact 1).
+* `Possession.poss_eq_possNP_restrict`: for symmetric `Q₁`, `Poss Q₁ C = PossNP (Q₁ C)` (Fact 1).
 * `Possession.possNP_individual_the`: `PossNP` at an individual with the definite as `Q₂` is the
   definite over the relationalized noun.
-* `Possession.possNP_the_univ_iff_the_iff`: the definite over the possessed inside the scope of
-  the possessor agrees with the definite outside it for every relation iff the possessor is an
+* `Possession.possNP_the_univ_iff_the_iff`: the definite over the possessed inside the scope of the
+  possessor agrees with the definite outside it for every relation iff the possessor is an
   individual or holds of no set.
 * `Possession.possNP_individual_the_iff_of_imp`: weakening the relation keeps the referent of a
   definite possessive iff the possessor has no further possessed item under the weaker relation.
-* `Possession.poss_not_quantityInvariant`: `Poss` is not invariant under permutations
-  (p. 256).
+* `Possession.poss_not_quantityInvariant`: `Poss` is not invariant under permutations (p. 256).
 
 ## Implementation notes
 

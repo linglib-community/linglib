@@ -11,43 +11,40 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # Resolution rules
 
-This file defines resolution rules, which give the agreement form of a coordination from
-its conjuncts, and their application in order.
+A *resolution rule* gives the agreement form of a coordination from its conjuncts, as when a
+masculine and a feminine noun take masculine agreement. It is of one of two types. At least one
+conjunct is of a sort (type A), or every conjunct is (type B), and the rule then selects a form. The
+logically possible type referring to a majority of the conjuncts is unattested. A language's rules
+are ordered, the first that applies selects the form, and a coordination to which no rule applies
+has no resolved form, an ineffable coordination. The final rule is often unconditional, an
+"otherwise" clause, and then every coordination has a form. The sort may be read off the conjuncts'
+gender, a syntactic rule, or their meaning, a semantic rule.
 
-A resolution rule is of one of two types: at least one conjunct is of a sort (type A), or every
-conjunct is (type B), and the rule then selects a form; the logically possible type referring to
-a majority of the conjuncts is unattested. A language's rules are ordered, the first that
-applies selects the form, and a coordination to which no rule applies has no resolved form, an
-ineffable coordination. The final rule is often unconditional, an "otherwise" clause, and then
-every coordination has a form. The sort may be read off the conjuncts' gender, a syntactic rule,
-or their meaning, a semantic rule; the descriptor type is a parameter.
-
-Rules of both types see only which descriptors occur among the conjuncts, never how many
-conjuncts bear one, so they cannot count: number resolution, which gives two singulars the dual
-and three the plural, is not of this form.
+Rules of both types see only which descriptors occur among the conjuncts, never how many conjuncts
+bear one, so they cannot count. Number resolution, which gives two singulars the dual and three the
+plural, is therefore not of this form.
 
 ## Main definitions
 
-* `Agreement.ResolutionRule`: a rule, of type A (`any`) or type B (`all`), with its sort and
-  the form it selects.
+* `Agreement.ResolutionRule`: a rule, of type A (`any`) or type B (`all`), with its sort and the
+  form it selects.
 * `Agreement.ResolutionRule.Applies`: whether a rule applies to a list of conjuncts.
-* `Agreement.ResolutionRule.resolve`: the form the first applicable rule of an ordered list
-  selects.
+* `Agreement.ResolutionRule.resolve`: the form the first applicable rule of an ordered list selects.
 
 ## Main results
 
-* `Agreement.ResolutionRule.resolve_congr`: resolution depends only on which descriptors occur
-  among the conjuncts.
-* `Agreement.ResolutionRule.resolve_any_otherwise`: a type-A rule and its default are the
-  type-B rule for the complementary sort with the two forms swapped.
-* `Agreement.ResolutionRule.resolve_factorsThrough`: rules reading their sorts through a map
-  resolve through it.
+* `Agreement.ResolutionRule.resolve_congr`: resolution depends only on which descriptors occur among
+  the conjuncts.
+* `Agreement.ResolutionRule.resolve_any_otherwise`: a type-A rule and its default are the type-B
+  rule for the complementary sort with the two forms swapped.
+* `Agreement.ResolutionRule.resolve_factorsThrough`: rules reading their sorts through a map resolve
+  through it.
 
 ## Implementation notes
 
-A rule's condition is of one of the two types, so a condition on the conjuncts taken together,
-such as one requiring a masculine conjunct and a personal conjunct, which may be two different
-conjuncts, is not expressible, although it too reads only which descriptors occur.
+A rule's condition is of one of the two types, so a condition on the conjuncts taken together, such
+as one requiring a masculine conjunct and a personal conjunct, which may be two different conjuncts,
+is not expressible, although it too reads only which descriptors occur.
 
 ## References
 

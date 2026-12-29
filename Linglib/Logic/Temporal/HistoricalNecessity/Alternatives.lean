@@ -5,23 +5,22 @@ public import Linglib.Logic.Temporal.HistoricalNecessity.Defs
 /-!
 # Historical alternatives
 
-The *historical alternatives* of a world at a time are the worlds historically equivalent to it
-at that time in a T × W frame. This file defines them and settledness of a property over a common
-ground. The alternatives of a world shrink as time advances. A property is settled when it or its
-negation is historically necessary at each world of the common ground; it then stays settled and
-is historically possible only where it holds.
+The *historical alternatives* of a world at a time are the worlds historically equivalent to it at
+that time in a T × W frame. The alternatives shrink as time advances. A property is *settled* over a
+common ground if it or its negation is historically necessary at each world of the common ground; it
+then stays settled and is historically possible only where it holds.
 
 ## Main definitions
 
 * `Temporal.TWFrame.alternatives`: the historical alternatives of a world at a time.
-* `Temporal.TWFrame.IsSettled`: a property on which every world of a common ground agrees with
-  its historical alternatives.
+* `Temporal.TWFrame.IsSettled`: a property on which every world of a common ground agrees with its
+  historical alternatives.
 
 ## Main results
 
 * `Temporal.TWFrame.alternatives_anti`: alternatives shrink as time advances.
-* `Temporal.TWFrame.isSettled_iff`: a property is settled when it or its negation is
-  historically necessary.
+* `Temporal.TWFrame.isSettled_iff`: a property is settled when it or its negation is historically
+  necessary.
 * `Temporal.TWFrame.IsSettled.mono`: a settled property stays settled.
 
 ## References

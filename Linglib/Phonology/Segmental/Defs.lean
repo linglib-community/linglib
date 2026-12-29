@@ -12,28 +12,26 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Segments and features
 
-This file defines the distinctive features and the segments built over them. The features are
-the twenty-six of Hayes's charts and the tongue-root features [ATR] and [RTR]. Hayes names
-[ATR] but leaves it off his charts, noting that it is unclear whether it is the same feature as
-[tense]; it is a feature of its own here. [long] and [stress], which Hayes also names, are not
-features here: length is a segment on two timing slots, and stress belongs to syllables.
+A *segment* gives each distinctive feature the value `+`, `−` or none, as a row of a feature chart
+does, and a *feature matrix* is a segment with few values. English /p/, for example, is [−voice] and
+[+labial]. Segments are ordered by inclusion of matrices, in that `d ≤ s` if `s` has every value of
+`d`.
 
-A segment `s` gives each feature the value `+`, `−` or none (`s f = true`, `s f = false`,
-`s f = none`), as a row of a feature chart does, and a feature matrix is a segment with few
-values. Segments are ordered by inclusion of matrices: `d ≤ s` when `s` has every value of `d`.
-
-The theorems about segments are in `Phonology/Segmental/Basic.lean`, and the sonority hierarchy
-is in `Phonology/Segmental/Sonority/Basic.lean`.
+The features are the twenty-six of Hayes's charts and the tongue-root features [ATR] and [RTR].
+Hayes names [ATR] but leaves it off his charts, noting that it is unclear whether it is the same
+feature as [tense]; it is a feature of its own here. [long] and [stress], which Hayes also names,
+are not features here, since length is a segment on two timing slots, and stress belongs to
+syllables.
 
 ## Main definitions
 
-* `Feature`: a distinctive feature.
-* `Segment`: a value `+`, `−` or none for each feature.
-* `Segment.or d s`: the values of `d` where it has them and those of `s` elsewhere.
-* `Segment.setFeature s f v`: `s` with the feature `f` set to `v`.
-* `Segment.restrict C s`: `s` kept on the features in `C` and unspecified on the rest.
-* `Segment.piecewise C s t`: the values of `s` on the features in `C` and those of `t` on the
-  rest.
+* `Phonology.Feature`: a distinctive feature.
+* `Phonology.Segment`: a value `+`, `−` or none for each feature.
+* `Phonology.Segment.or d s`: the values of `d` where it has them and those of `s` elsewhere.
+* `Phonology.Segment.setFeature s f v`: `s` with the feature `f` set to `v`.
+* `Phonology.Segment.restrict C s`: `s` kept on the features in `C` and unspecified on the rest.
+* `Phonology.Segment.piecewise C s t`: the values of `s` on the features in `C` and those of `t` on
+  the rest.
 
 ## Notation
 
@@ -41,13 +39,13 @@ is in `Phonology/Segmental/Sonority/Basic.lean`.
 
 ## Implementation notes
 
-[syllabic] is a feature of segments here, as in Hayes, for whom a segment is [+syllabic] when it
-is the nucleus of its syllable. Elsewhere syllabicity is structure and no segment is specified for
-it, so what is a change of position there is a change of feature here, as in glide formation.
+[syllabic] is a feature of segments here, as in Hayes, for whom a segment is [+syllabic] when it is
+the nucleus of its syllable. Elsewhere syllabicity is structure and no segment is specified for it,
+so what is a change of position there is a change of feature here, as in glide formation.
 
 The natural classes named here are those of single features and of the sonority hierarchy. A
-[+consonantal] segment is called consonantal and not a consonant, since the glides, and on
-Hayes's charts of the consonants the approximants [ʋ] and [ɹ], are [−consonantal].
+[+consonantal] segment is called consonantal and not a consonant, since the glides, and on Hayes's
+charts of the consonants the approximants [ʋ] and [ɹ], are [−consonantal].
 
 ## References
 

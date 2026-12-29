@@ -8,26 +8,27 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # The Elsewhere Condition
 
-An Elsewhere winner of a rule set at a context is a rule that applies there and is minimal, among
+An *Elsewhere winner* of a rule set at a context is a rule that applies there and is minimal, among
 the rules that apply, in specificity. Specificity is read through a key into a preordered type:
 Kiparsky's specificity is the key `applySet`, a rule being more specific when it applies in fewer
-contexts, and other theories choose other keys. This file defines Elsewhere winners and the
-prediction relation they induce.
+contexts, and other theories choose other keys. Before *ox*, for example, *-en* wins over the
+general plural *-s*.
 
 ## Main definitions
 
-* `RuleSet.IsElsewhereWinner`: an applicable rule of a rule set at a context that no applicable
-  rule is more specific than.
-* `RuleSet.IsPaninian`: the Elsewhere winners at a context are equally specific.
-* `RuleSet.Coherent`: rules equally specific carry the same exponent.
-* `RuleSet.Realizes`: some Elsewhere winner carries the given exponent.
-* `RuleSet.Antihomophonous`: distinct rules carry distinct exponents.
+* `Morphology.RuleSet.IsElsewhereWinner`: an applicable rule of a rule set at a context that no
+  applicable rule is more specific than.
+* `Morphology.RuleSet.IsPaninian`: the Elsewhere winners at a context are equally specific.
+* `Morphology.RuleSet.Coherent`: rules equally specific carry the same exponent.
+* `Morphology.RuleSet.Realizes`: some Elsewhere winner carries the given exponent.
+* `Morphology.RuleSet.Antihomophonous`: distinct rules carry distinct exponents.
 
 ## Main results
 
-* `RuleSet.Realizes.eq`: a coherent rule set makes a unique prediction where it is Pāṇinian.
-* `RuleSet.Realizes.of_applies`: no ABA pattern across a context that takes in the rules the outer
-  two share and whose rules all reach one of them.
+* `Morphology.RuleSet.Realizes.eq`: a coherent rule set makes a unique prediction where it is
+  Pāṇinian.
+* `Morphology.RuleSet.Realizes.of_applies`: no ABA pattern across a context that takes in the rules
+  the outer two share and whose rules all reach one of them.
 
 ## Implementation notes
 

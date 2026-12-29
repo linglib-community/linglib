@@ -23,16 +23,15 @@ public import Linglib.Core.Computability.MyhillNerode
 # The syntactic monoid of a language
 
 The *syntactic congruence* of a language `L` over `α` relates two words `u` and `v` of the free
-monoid when no two-sided context distinguishes them, that is when
-`x ++ u ++ y ∈ L ↔ x ++ v ++ y ∈ L` for all words `x` and `y`. The *syntactic monoid* of `L` is the
-quotient of `FreeMonoid α` by this congruence. A homomorphism `φ` from the free monoid *recognizes*
-`L` when `L` is the inverse image of a set under `φ`.
+monoid if no two-sided context distinguishes them, that is if `x ++ u ++ y ∈ L ↔ x ++ v ++ y ∈ L`
+for all words `x` and `y`. The *syntactic monoid* of `L` is the quotient of `FreeMonoid α` by this
+congruence. A homomorphism `φ` from the free monoid *recognizes* `L` if `L` is the inverse image of
+a set under `φ`.
 
-This file shows that the syntactic monoid is the smallest monoid recognizing `L`, that it is the
-transition monoid of the automaton of left quotients of `L`, and that it is finite exactly when
-`L` is regular.
+The syntactic monoid is the smallest monoid recognizing `L`, and it is the transition monoid of the
+automaton of left quotients of `L`. It is finite if and only if `L` is regular.
 
-A congruence `c` of the free monoid *saturates* `L` when `L` is a union of classes of `c`. The
+A congruence `c` of the free monoid *saturates* `L` if `L` is a union of classes of `c`. The
 languages that `c` saturates form a Boolean algebra closed under quotients by words.
 
 ## Main definitions
@@ -52,21 +51,20 @@ languages that `c` saturates form a Boolean algebra closed under quotients by wo
   context distinguishes them.
 * `Language.recognizes_iff_ker_le`: a homomorphism recognizes `L` exactly when its kernel is
   contained in the syntactic congruence of `L`.
-* `Language.exists_recognizes_iff_isSubquotient`: a monoid recognizes `L` exactly when the
-  syntactic monoid of `L` is a subquotient of it.
-* `Language.syntacticCon_accepts_eq_ker_transitionHom`: in a DFA whose states are all reachable
-  and pairwise distinguishable, two words are syntactically congruent exactly when they induce the
-  same transformation of the states.
-* `Language.isRegular_iff_finite_syntacticMonoid`: a language is regular exactly when its
-  syntactic monoid is finite.
+* `Language.exists_recognizes_iff_isSubquotient`: a monoid recognizes `L` exactly when the syntactic
+  monoid of `L` is a subquotient of it.
+* `Language.syntacticCon_accepts_eq_ker_transitionHom`: in a DFA whose states are all reachable and
+  pairwise distinguishable, two words are syntactically congruent exactly when they induce the same
+  transformation of the states.
+* `Language.isRegular_iff_finite_syntacticMonoid`: a language is regular exactly when its syntactic
+  monoid is finite.
 * `Language.subsingleton_syntacticMonoid_iff`: the syntactic monoid is trivial exactly when the
   language is empty or full.
-* `Con.isRegular_of_mem_languages`: a language saturated by a congruence of finite index is
-  regular.
+* `Con.isRegular_of_mem_languages`: a language saturated by a congruence of finite index is regular.
 * `FreeMonoid.mem_languages_kerCon`: the congruence of a test map `g` saturates a language exactly
   when two words with the same value under `g` are both in it or both outside it.
-* `Con.languages_inf`: when `c` has finite index, the languages saturated by `c ⊓ d` are the
-  Boolean combinations of the languages saturated by `c` and those saturated by `d`.
+* `Con.languages_inf`: when `c` has finite index, the languages saturated by `c ⊓ d` are the Boolean
+  combinations of the languages saturated by `c` and those saturated by `d`.
 
 ## References
 

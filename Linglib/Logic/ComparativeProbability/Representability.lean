@@ -7,11 +7,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Representability of qualitative probability orders
 
-This file defines representability: a relation on events is representable when a probability
-measure induces it. A null complement can be dropped, and representability descends along any
-injection of carriers. `KraftPrattSeidenberg.lean` derives representability below five atoms
-from Scott cancellation and holds Kraft, Pratt and Seidenberg's five-atom order, which is not
-representable.
+A relation on events is *representable* if a probability measure induces it. A null complement can
+be dropped, and representability descends along any injection of carriers. Every qualitative
+probability on fewer than five atoms is representable, and one on five atoms is not.
 
 ## Main results
 

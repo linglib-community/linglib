@@ -10,21 +10,21 @@ public import Linglib.Syntax.Case.Assignment
 /-!
 # Dependent case
 
-This file defines the assignment of structural case by the arrangement of the noun phrases of a
-domain. Case that a lexical head has valued is kept. Otherwise a noun phrase with a distinct
-caseless one below it takes the high case of the domain, one with a caseless one above it takes the
-low case, and whatever remains takes the elsewhere case. The two dependent rules read the same
-configuration, so a domain that has both marks the two noun phrases of a transitive clause at once.
+*Dependent case* is structural case assigned by the arrangement of the noun phrases of a domain.
+Case that a lexical head has valued is kept. Otherwise a noun phrase with a distinct caseless one
+below it takes the high case of the domain, one with a caseless one above it takes the low case, and
+whatever remains takes the elsewhere case. The two dependent rules read the same configuration, so a
+domain that has both marks the two noun phrases of a transitive clause at once.
 
-Which of the dependent rules a domain has decides its alignment, which is the subject of
-`Syntax/Case/Alignment.lean`.
+Which of the dependent rules a domain has decides its alignment. A domain with the low case only is
+accusative, and one with the high case only is ergative.
 
 ## Main definitions
 
 * `DependentCase.Rules`: the rules of a domain, its high, low and elsewhere case.
 * `DependentCase.Rules.dependent`, `DependentCase.Rules.elsewhere`,
-  `DependentCase.Rules.toCaseRule`: the dependent rules, the elsewhere rule, and the two as one
-  case rule.
+  `DependentCase.Rules.toCaseRule`: the dependent rules, the elsewhere rule, and the two as one case
+  rule.
 * `DependentCase.Rules.assign`: the case the rules give a list of noun phrases, highest first.
 
 ## Main results
@@ -45,8 +45,8 @@ The rules are generic in what a noun phrase is, so a cyclic grammar can run them
 A noun phrase with a caseless one on each side meets the description of both dependent rules, and
 `Rules.dependent` gives it the high case. No source orders the two. Baker raises the question for
 Diyari, where the goal of a ditransitive clause stands between the agent and the theme and is
-accusative, and answers it by the domains, which leave no noun phrase newly between two others.
-The order matters only for rules with two different dependent cases.
+accusative, and answers it by the domains, which leave no noun phrase newly between two others. The
+order matters only for rules with two different dependent cases.
 
 ## References
 

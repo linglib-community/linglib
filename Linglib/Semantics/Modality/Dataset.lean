@@ -6,10 +6,10 @@ public import Linglib.Semantics.Modality.ModalItem
 /-!
 # Modal items from the force-flavor dataset
 
-This file reads an expression of the Cross-linguistic Dataset of Force-Flavor Combinations in Modal
-Elements as a modal item, so that a language file can take the meanings of its modals from the
-elicited judgments. The dataset's *strong* and *weak* forces are necessity and possibility, and its
-flavors are those of `ModalFlavor`.
+The Cross-linguistic Dataset of Force-Flavor Combinations in Modal Elements records elicited
+judgments on which forces and flavors a modal expression has. Each expression of the dataset gives a
+modal item, from which a language file takes the meanings of its modals. The dataset's *strong* and
+*weak* forces are necessity and possibility, and its flavors are those of `ModalFlavor`.
 
 ## Main definitions
 

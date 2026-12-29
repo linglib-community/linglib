@@ -9,19 +9,18 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Polyadic quantifiers
 
-This file defines three ways of building a quantifier over binary relations from quantifiers over
-sets:
+A *polyadic* quantifier over binary relations can be built from quantifiers over sets in three ways:
 
-* iteration nests one quantifier in the scope of another, as in *every student read some book*;
-* resumption applies one quantifier to pairs, as in the reading of *men are usually taller than
+* *iteration* nests one quantifier in the scope of another, as in *every student read some book*;
+* *resumption* applies one quantifier to pairs, as in the reading of *men are usually taller than
   women* that counts pairs of a man and a woman;
-* branching evaluates two quantifiers independently, neither in the scope of the other, as
-  Hintikka proposed for *some relative of each villager and some friend of each townsman hate
-  each other*.
+* *branching* evaluates two quantifiers independently, neither in the scope of the other, as
+  Hintikka proposed for *some relative of each villager and some friend of each townsman hate each
+  other*.
 
-Iteration is composition with the accusative extension of a quantifier, which applies the
-quantifier to the rows of a relation. A function from relations to truth values is reducible, in
-the sense of Keenan's Frege boundary, if it is such a composition.
+Iteration is composition with the accusative extension of a quantifier, which applies the quantifier
+to the rows of a relation. A function from relations to truth values is *reducible*, in the sense of
+Keenan's Frege boundary, if it is such a composition.
 
 ## Main definitions
 
@@ -49,9 +48,9 @@ denotation.
 
 ## TODO
 
-`branch` states branching with a pair of choice functions. Barwise's formulation for
-upward-monotone quantifiers instead asks for sets `X ⊆ A` and `Y ⊆ B` with `Q₁ A X`, `Q₂ B Y`
-and `X × Y ⊆ R`; the two should be compared against the sources.
+`branch` states branching with a pair of choice functions. Barwise's formulation for upward-monotone
+quantifiers instead asks for sets `X ⊆ A` and `Y ⊆ B` with `Q₁ A X`, `Q₂ B Y` and `X × Y ⊆ R`; the
+two should be compared against the sources.
 
 ## References
 

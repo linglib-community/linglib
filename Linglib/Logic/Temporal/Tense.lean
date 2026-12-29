@@ -9,15 +9,15 @@ import Mathlib.Order.Nat
 
 A model of time is a type of instants with a precedence relation `<`. The operators of tense logic
 are possibility and necessity along it and along its converse: `𝐅 p t` says that `p` holds at some
-instant after `t`, `𝐏 p t` at some instant before it, and `𝐆` and `𝐇` that it holds at all of
-them; `𝐄 p` is `𝐏 p ⊔ p ⊔ 𝐅 p` and `𝐀 p` is `𝐇 p ⊓ p ⊓ 𝐆 p`. Since the two relations are
-converse, `𝐏` is left adjoint to `𝐆` and `𝐅` to `𝐇`, which is the minimal tense logic.
+instant after `t`, `𝐏 p t` at some instant before it, and `𝐆` and `𝐇` that it holds at all of them;
+`𝐄 p` is `𝐏 p ⊔ p ⊔ 𝐅 p` and `𝐀 p` is `𝐇 p ⊓ p ⊓ 𝐆 p`. Since the two relations are converse, `𝐏` is
+left adjoint to `𝐆` and `𝐅` to `𝐇`, which is the minimal tense logic.
 
-A schema *defines* a property of time when it holds of every proposition exactly on the models
-with that property. This file proves the first-order correspondences of Goranko's textbook, each for
-the weakest structure that states it: no end, no beginning, density and transitivity for a bare
-`<`, a beginning and an end for a preorder, and the linearity schemas for a bare `<`, with their
-form on a partial order.
+A schema *defines* a property of time if it holds of every proposition exactly on the models with
+that property. The first-order correspondences are those of Goranko's textbook, each for the weakest
+structure that states it: no end, no beginning, density and transitivity for a bare `<`, a beginning
+and an end for a preorder, and the linearity schemas for a bare `<`, with their form on a partial
+order.
 
 ## Notation
 
@@ -34,8 +34,8 @@ form on a partial order.
 ## Implementation notes
 
 The operators are notation for `ModalLogic.Diamond` and `ModalLogic.Box` along
-`{x : T × T | x.1 < x.2}` and its converse, not definitions, so the lemmas of `Logic/Modal` apply
-to them as they stand, and `to_dual` derives each statement about the past from the one about the
+`{x : T × T | x.1 < x.2}` and its converse, not definitions, so the lemmas of `Logic/Modal` apply to
+them as they stand, and `to_dual` derives each statement about the past from the one about the
 future. A schema is stated as an inequality for every proposition, `∀ p, 𝐆 p ≤ 𝐅 p`.
 
 ## References

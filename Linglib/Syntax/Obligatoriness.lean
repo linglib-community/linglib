@@ -15,14 +15,13 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Obligatoriness
 
-This file defines `Obligatoriness`, whether an element or process is obligatory, optional or
-excluded in a context: a particle in a sentence type, overt case on an object of a given
-prominence, a Case a language's verbs assign. The values are ordered by how far the element is
-required. A grammar that can supply up to some amount of the element admits all of it where the
-element is obligatory, any amount where it is optional and none where it is excluded, and these
-admitted amounts tell the three values apart exactly when the most is more than none. The
-distribution of an element gives its obligatoriness in each context, and it is determined by its
-two zones, the contexts where the element is required and those where it may occur.
+An element or process is *obligatory*, *optional* or *excluded* in a context, as a particle is in a
+sentence type, or overt case on an object of a given prominence. The values are ordered by how far
+the element is required. A grammar that can supply up to some amount of the element admits all of it
+where the element is obligatory, any amount where it is optional and none where it is excluded, and
+these admitted amounts tell the three values apart if and only if the most is more than none. The
+distribution of an element gives its obligatoriness in each context, and it is determined by its two
+zones, the contexts where the element is required and those where it may occur.
 
 ## Main definitions
 
@@ -37,8 +36,8 @@ two zones, the contexts where the element is required and those where it may occ
   most that can be supplied is more than none.
 * `Obligatoriness.monotone_iff`: a distribution rises along an order iff both zones are upper sets.
 * `Obligatoriness.eq_of_required_eq_of_possible_eq`: the zones determine the distribution.
-* `Obligatoriness.monotone_iff_exists_cutoff`: along a well-order the rising distributions are
-  those given by two cut-offs.
+* `Obligatoriness.monotone_iff_exists_cutoff`: along a well-order the rising distributions are those
+  given by two cut-offs.
 
 ## References
 

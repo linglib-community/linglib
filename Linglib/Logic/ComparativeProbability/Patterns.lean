@@ -7,10 +7,10 @@ public import Linglib.Logic.ComparativeProbability.Defs
 # Inference patterns for comparative probability
 
 A likelihood order `r` on a Boolean algebra defines *probably*: `a` is probable when it is strictly
-more likely than its complement. Over a monotone order the contradiction is never probable and,
-when the order is non-trivial, the tautology always is; over a monotone transitive order *probably*
-is upward closed. This file states inference patterns for *probably* and *at least as likely as* as
-predicates on `r`, and derives them from one another and from the axioms on `r`.
+more likely than its complement. Over a monotone order the contradiction is never probable and, when
+the order is non-trivial, the tautology always is; over a monotone transitive order *probably* is
+upward closed. The inference patterns for *probably* and *at least as likely as* are properties of
+`r`, some of which follow from others.
 
 If an event at least as likely as each of two events is at least as likely as their union, then an
 event at least as likely as its complement is at least as likely as every event. This union property
@@ -26,9 +26,8 @@ qualitative, and over a qualitative order what is probable is closed under conju
 * `ComparativeProbability.Qualitative`: Halpern's condition Pl4, which makes the strict order
   concentrate likelihood in the common part of two unions.
 * `ComparativeProbability.PositiveFormTransfer`, `ComparativeProbability.ComplementTransfer`,
-  `ComparativeProbability.StrictDisjunctionIntro`,
-  `ComparativeProbability.EquiprobabilityCollapse`, `ComparativeProbability.HamblinCollapse`: the
-  patterns V11–V13, I2 and I3.
+  `ComparativeProbability.StrictDisjunctionIntro`, `ComparativeProbability.EquiprobabilityCollapse`,
+  `ComparativeProbability.HamblinCollapse`: the patterns V11–V13, I2 and I3.
 
 ## Main results
 

@@ -14,9 +14,8 @@ public import Linglib.Core.Computability.Mealy.MyhillNerode
 /-!
 # The Myhill–Nerode theorem for bimachines
 
-This file proves the Myhill–Nerode theorem for bimachines, using synchronous residuals. For a
-length-preserving function `f` and a word `x`, the *synchronous residual* of `f` by `x` sends a
-suffix `v` to the part of `f (x ++ v)` that lies over `v`, and the *synchronous coresidual* by `v`
+For a length-preserving function `f` and a word `x`, the *synchronous residual* of `f` by `x` sends
+a suffix `v` to the part of `f (x ++ v)` that lies over `v`, and the *synchronous coresidual* by `v`
 sends a prefix `x` to the part that lies over `x`. A function is bimachine-computable if and only if
 it preserves length and has finitely many of each.
 

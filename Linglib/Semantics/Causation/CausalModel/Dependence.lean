@@ -8,40 +8,40 @@ public import Linglib.Core.Data.Part.Pi
 /-!
 # Causal sufficiency and causal necessity
 
-This file defines the two relations of causal dependence that Nadathur and Lauer give for the
-meanings of periphrastic causatives. Both are stated over the strict development of a background
-situation `s`, written `s ⊨ e = y` below.
+Nadathur and Lauer give the meanings of periphrastic causatives by two relations of causal
+dependence, sufficiency for *make* and necessity for *cause*. Both are stated over the strict
+development of a background situation `s`, written `s ⊨ e = y` below.
 
-A fact `c = x` is causally sufficient for `e = y` relative to `s` when `s ⊭ e = y` and
-`s + (c = x) ⊨ e = y`. It is causally necessary when `s ⊭ e = y`, some supersituation `s'` of
+A fact `c = x` is *causally sufficient* for `e = y` relative to `s` if `s ⊭ e = y` and
+`s + (c = x) ⊨ e = y`. It is *causally necessary* if `s ⊭ e = y`, some supersituation `s'` of
 `s + (c = x)` leaving `e` open has `s' ⊨ e = y`, and every supersituation `s'` of `s` leaving `e`
 open with `s' ⊨ e = y` has `s' ⊨ c = x`.
 
 ## Main definitions
 
 * `CausalModel.CausallySufficient`: causal sufficiency of one fact for another
-* `CausalModel.CausallyNecessary`: causal necessity of one fact for another, over a given
-  relation of supersituation
+* `CausalModel.CausallyNecessary`: causal necessity of one fact for another, over a given relation
+  of supersituation
 
 ## Main results
 
-* `CausalModel.CausallySufficient.reflTransGen`, `CausalModel.CausallyNecessary.reflTransGen`:
-  a cause sufficient or necessary for an effect is its ancestor
-* `CausalModel.CausallySufficient.entails`: a background with a sufficient cause added entails
-  the effect
-* `CausalModel.CausallyNecessary.solve_eq`: when only the roots read the context, an effect
-  occurs only with its necessary cause in every context where the background holds
-* `CausalModel.CausallyNecessary.solve_intervene_ne`: when only the roots read the context,
-  holding the background and a necessary cause at another value, the effect fails
+* `CausalModel.CausallySufficient.reflTransGen`, `CausalModel.CausallyNecessary.reflTransGen`: a
+  cause sufficient or necessary for an effect is its ancestor
+* `CausalModel.CausallySufficient.entails`: a background with a sufficient cause added entails the
+  effect
+* `CausalModel.CausallyNecessary.solve_eq`: when only the roots read the context, an effect occurs
+  only with its necessary cause in every context where the background holds
+* `CausalModel.CausallyNecessary.solve_intervene_ne`: when only the roots read the context, holding
+  the background and a necessary cause at another value, the effect fails
 
 ## Implementation notes
 
-Necessity takes the supersituations it quantifies over as a parameter. Nadathur and Lauer
-quantify over every supersituation, `(· ≤ ·)`, and Nadathur over the consistent ones,
+Necessity takes the supersituations it quantifies over as a parameter. Nadathur and Lauer quantify
+over every supersituation, `(· ≤ ·)`, and Nadathur over the consistent ones,
 `CausalModel.IsConsistentSupersituation`. The result on contexts holds for any relation that
 contains the consistent supersituations, so for both. Adding a fact is `Function.update`, which
-overrides a value the background already settles; the sources add a fact only to a background
-that leaves its variable open. In a finite model each relation is decided by iterating the strict
+overrides a value the background already settles; the sources add a fact only to a background that
+leaves its variable open. In a finite model each relation is decided by iterating the strict
 development.
 
 ## References

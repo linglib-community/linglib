@@ -11,9 +11,9 @@ public import Linglib.Semantics.Presupposition.Strengthening
 /-!
 # The presuppositions of number
 
-This file defines the domain of a number feature, the set of entities it is defined of. The
-singular is defined of the atoms, and every other number of all entities. Strengthened against the
-singular under Maximize Presupposition, the plural is defined of the non-atoms.
+The *domain* of a number feature is the set of entities it is defined of. The singular is defined of
+the atoms, and every other number of all entities. Strengthened against the singular under Maximize
+Presupposition, the plural is defined of the non-atoms.
 
 ## Main definitions
 

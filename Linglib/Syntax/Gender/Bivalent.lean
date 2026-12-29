@@ -15,25 +15,25 @@ public import Linglib.Data.UD.Features
 /-!
 # Feature decomposition of gender
 
-This file defines the bivalent features [±feminine] and [±neuter] of a sex-based three-gender
-system. Neuter is the most specified gender and masculine the least, as in the person and number
-presentations.
+The genders of a sex-based system with three genders decompose into the bivalent features
+[±feminine] and [±neuter]. Neuter is the most specified gender and masculine the least, as in the
+person and number presentations.
 
 ## Main definitions
 
-* `Gender.Features`: the bivalent [±feminine, ±neuter] features as finsets over the chain
-  feminine < neuter, whose well-formed cells are `Features.neuter`, `Features.feminine` and
+* `Gender.Features`: the bivalent [±feminine, ±neuter] features as finsets over the chain feminine <
+  neuter, whose well-formed cells are `Features.neuter`, `Features.feminine` and
   `Features.masculine`.
 * `Gender.Features.ofUD`: the features of a Universal Dependencies gender tag.
 
 ## Implementation notes
 
-* The bivalent presentation's three-cell bound `Features.card_wellFormed` is a claim about
-  the presentation and not about gender systems: Fula has twenty controller genders.
+* The bivalent presentation's three-cell bound `Features.card_wellFormed` is a claim about the
+  presentation and not about gender systems: Fula has twenty controller genders.
 * Kramer's gender features on the nominal categorizer are in
   `Morphology/DistributedMorphology/Gender.lean`.
-* Hammerly's rejection of the presentation, with masculine a bare gender node and natural
-  gender derived at LF, is a single-paper analysis for its study.
+* Hammerly's rejection of the presentation, with masculine a bare gender node and natural gender
+  derived at LF, is a single-paper analysis for its study.
 
 ## References
 

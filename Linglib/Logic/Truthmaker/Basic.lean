@@ -6,12 +6,12 @@ public import Linglib.Logic.Bilattice.Product
 /-!
 # Truthmaker propositions
 
-States are ordered by parthood `≤`, with fusion as join `⊔`. A state exactly verifies a proposition
-when it is wholly relevant to its truth, and inexactly verifies it when it contains an exact
-verifier. A unilateral proposition is the set of its exact verifiers, a `Set S`, and its inexact
-verifiers are the members of its `upperClosure`.
+States are ordered by parthood `≤`, with fusion as join `⊔`. A state *exactly verifies* a
+proposition if it is wholly relevant to its truth, and *inexactly verifies* it if it contains an
+exact verifier. A *unilateral* proposition is the set of its exact verifiers, a `Set S`, and its
+inexact verifiers are the members of its `upperClosure`.
 
-A bilateral proposition pairs a set of verifiers with a set of falsifiers. It is an element of the
+A *bilateral* proposition pairs a set of verifiers with a set of falsifiers. It is an element of the
 product bilattice `Set S ⊙ Set S`, with the verifiers as its `pro` and the falsifiers as its `con`
 coordinate. Negation is the swap `ᶜ` of the two coordinates, conjunction fuses verifiers and pools
 falsifiers, `conj A B = mk (A.pro ⊻ B.pro) (A.con ∪ B.con)`, and disjunction pools verifiers and
@@ -21,11 +21,6 @@ A proposition is true at a state that contains one of its verifiers and false at
 contains one of its falsifiers. The value of a proposition at a state records both, so it is one of
 four truth values: true, false, neither or both. The value of a negation, a conjunction and a
 disjunction is the complement, the meet and the join of the values in the truth order.
-
-The rest of the directory builds on this file in the following order: `Formula` evaluates formulas,
-`Possibility` adds possible states and worlds, `Exclusion` derives the possible states from a
-relation of exclusion, `Containment` develops Fine's theory of content, and `Canonical` is the
-model whose states are sets of literals.
 
 ## Main definitions
 

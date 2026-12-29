@@ -11,8 +11,7 @@ public import Linglib.Logic.Bilattice.Interlaced
 # Distributive interlaced orders
 
 A bilattice is *distributive* if each of its four operations `⊓`, `⊔`, `⊓ₖ`, `⊔ₖ` distributes over
-the three others. This file shows that an interlaced order whose truth lattice is distributive
-satisfies all twelve laws.
+the three others. An interlaced order whose truth lattice is distributive satisfies all twelve laws.
 
 The proof uses the least element `⊥ₖ` of the knowledge order. In a distributive lattice an element
 `x` is determined by `x ⊔ ⊥ₖ` and `x ⊓ ⊥ₖ`, and in an interlaced order these turn the operations of

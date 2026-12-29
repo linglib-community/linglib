@@ -6,16 +6,16 @@ public import Mathlib.Data.Set.Basic
 /-!
 # Rules of exponence
 
-A rule of exponence, in Matthews's sense, pairs an exponent with a condition on the contexts it
-applies in. This file defines the interface for types of such rules, rule sets, and the set of
-contexts a rule applies in, the key of Kiparsky's Elsewhere Condition, under which a rule is more
-specific when it applies in fewer contexts.
+A *rule of exponence*, in Matthews's sense, pairs an exponent with a condition on the contexts it
+applies in. The English past tense, for example, has the exponent *-ed* in the context of a past
+tense verb. Under Kiparsky's Elsewhere Condition a rule is more specific than another if it applies
+in fewer contexts.
 
 ## Main definitions
 
-* `ExponenceRule`: a type of rules, each with an exponent and an applicability condition.
-* `RuleSet`: a list of rules.
-* `applySet`: the contexts a rule applies in.
+* `Morphology.ExponenceRule`: a type of rules, each with an exponent and an applicability condition.
+* `Morphology.RuleSet`: a list of rules.
+* `Morphology.applySet`: the contexts a rule applies in.
 
 ## References
 

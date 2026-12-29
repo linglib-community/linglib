@@ -8,14 +8,13 @@ public import Mathlib.Data.Fintype.Sum
 # Locatives
 
 A *locative* is an expression that places an object in space with respect to another object, the
-*ground*: *in the house*, *into the house*, *from under the table*. Its meaning has two parts.
-The *configuration* is a way of being positioned with respect to the ground, such as being in it,
-on it or at it. The *mode* is the way the object moves with respect to the configuration during
-an event. In the *static* mode the object stays in the configuration. In a *directional* mode it
-follows a path, which may lead into the configuration, out of it, through it, and so on.
+*ground*: *in the house*, *into the house*, *from under the table*. Its meaning has two parts. The
+*configuration* is a way of being positioned with respect to the ground, such as being in it, on it
+or at it. The *mode* is the way the object moves with respect to the configuration during an event.
+In the *static* mode the object stays in the configuration. In a *directional* mode it follows a
+path, which may lead into the configuration, out of it, through it, and so on.
 
-This file defines the configurations, the modes and the eight shapes of a path. It also defines
-the *direction* of a mode, a coarser classification into place, goal, source and route. For
+The *direction* of a mode is a coarser classification into place, goal, source and route. For
 example, *into the house* has the interior configuration and a cofinal path, and its direction is
 goal.
 
@@ -23,26 +22,25 @@ goal.
 
 * `Locative.Configuration`: the interior, the surface and the exterior of a ground.
 * `Locative.Direction`: place, goal, source and route.
-* `Locative.Shape`: the eight shapes of a path relative to a region, a goal or a source path
-  with its transition, or a route path.
+* `Locative.Shape`: the eight shapes of a path relative to a region, a goal or a source path with
+  its transition, or a route path.
 * `Locative.Mode`: the static mode and the directional modes, one for each shape.
 * `Locative.Direction.mode`: the basic mode of a direction.
 * `Locative`: a configuration, if any, and a mode.
 
 ## Main results
 
-* `Locative.Shape.exists_direction_transition_iff`: the pairs of a direction and a transition
-  that make a shape.
-* `Locative.Mode.direction_eq_place_iff`: the static mode is the only mode whose direction is
-  place.
+* `Locative.Shape.exists_direction_transition_iff`: the pairs of a direction and a transition that
+  make a shape.
+* `Locative.Mode.direction_eq_place_iff`: the static mode is the only mode whose direction is place.
 
 ## Implementation notes
 
-The static mode is a value of `Locative.Mode`, so every locative has a mode. The alternative is
-an optional shape, but then the direction of a locative needs a default value.
+The static mode is a value of `Locative.Mode`, so every locative has a mode. The alternative is an
+optional shape, but then the direction of a locative needs a default value.
 
-The configuration of a locative is optional. A language with a single series of spatial cases has
-a locative, an allative and an ablative that specify no configuration.
+The configuration of a locative is optional. A language with a single series of spatial cases has a
+locative, an allative and an ablative that specify no configuration.
 
 `Locative.Configuration` has three values, the ones that systems of spatial cases most often
 distinguish. Adpositions distinguish many more.

@@ -11,18 +11,16 @@ public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
 /-!
 # AGREE as a tier-based strictly 2-local language
 
-This file characterizes AGREE-style markedness as a tier-based strictly 2-local (TSL₂) language.
-AGREE requires tier-adjacent symbols to be equal, so it is the dual of the OCP, which requires them
-to differ. Both are forbidden-pair grammars `TierStrictlyLocalGrammar.ofForbiddenPairs R p`, AGREE
-with `R := (· ≠ ·)` and the OCP with `R := (· = ·)`. Consonant harmony, vowel harmony, and tone
-spreading factor through `TierStrictlyLocalGrammar.agree`, and asymmetric patterns instantiate the
-generic constructor with their own relation.
+*AGREE* requires the symbols adjacent on a tier to be equal, as consonant harmony, vowel harmony and
+tone spreading do. It is the dual of the OCP, which requires them to differ. Both are grammars of
+forbidden pairs on a tier, so their languages are tier-based strictly 2-local. An asymmetric pattern
+forbids the pairs of its own relation.
 
-A forbidden-pair language is also strictly piecewise exactly when its permitted pairs are
+A forbidden-pair language is also strictly piecewise if and only if its permitted pairs are
 transitive on the tier, and the tier projection is then dispensable. Equality is transitive, so
 AGREE is strictly 2-piecewise, as is agreement in a feature value, and transparent long-distance
-harmony can be described either way, as McMullin observes. Inequality is not, so the OCP is
-strictly piecewise only on a tier with at most one symbol.
+harmony can be described either way, as McMullin observes. Inequality is not, so the OCP is strictly
+piecewise only on a tier with at most one symbol.
 
 ## Main definitions
 
@@ -33,9 +31,8 @@ strictly piecewise only on a tier with at most one symbol.
 ## Main results
 
 * `TierStrictlyLocalGrammar.ofForbiddenPairs_language_eq_strictlyPiecewise`: when the permitted
-  pairs are transitive on the tier, the tier-based and subsequence-based grammars generate the
-  same language; `TierStrictlyLocalGrammar.agree_language_eq_strictlyPiecewise` is the AGREE
-  instance.
+  pairs are transitive on the tier, the tier-based and subsequence-based grammars generate the same
+  language; `TierStrictlyLocalGrammar.agree_language_eq_strictlyPiecewise` is the AGREE instance.
 * `TierStrictlyLocalGrammar.ofForbiddenPairs_language_isStrictlyPiecewise_iff`: a forbidden-pair
   language is strictly piecewise exactly when its permitted pairs are transitive on the tier.
 * `TierStrictlyLocalGrammar.ofForbiddenPairs_eq_language_isStrictlyPiecewise_iff`: the OCP is

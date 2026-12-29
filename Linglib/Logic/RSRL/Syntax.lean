@@ -7,29 +7,29 @@ public import Mathlib.Data.Finset.Image
 /-!
 # RSRL syntax
 
-This file defines the terms and formulae of the description language of RSRL.
+The description language of RSRL has terms and formulae.
 
-A *term* picks out an entity, starting from the one being described: it is the colon, which
-stands for that entity, a variable, or a term followed by an attribute. A *formula* says that a
-term has a sort, that two terms denote the same entity, or that some variables stand in a
-relation, and formulae are closed under negation, implication and universal quantification. A
-*description* is a formula with no free variables, and a *grammar* is a set of descriptions.
+A *term* picks out an entity, starting from the one being described. It is the colon, which stands
+for that entity, a variable, or a term followed by an attribute. A *formula* says that a term has a
+sort, that two terms denote the same entity, or that some variables stand in a relation, and
+formulae are closed under negation, implication and universal quantification. A *description* is a
+formula with no free variables, and a *grammar* is a set of descriptions.
 
-Most principles of a grammar are *constraints* `σ ⇒ A`, which require the entities of the sort
-`σ` to satisfy an attribute-value description `A`: a list of atoms, each giving a path a sort or
+Most principles of a grammar are *constraints* `σ ⇒ A`, which require the entities of the sort `σ`
+to satisfy an attribute-value description `A`: a list of atoms, each giving a path a sort or
 equating two paths.
 
 ## Implementation notes
 
 Negation, implication and universal quantification are primitive and the other connectives are
-defined from them, as in mathlib's `FirstOrder.Language.BoundedFormula`. As in Richter's syntax,
-a relation symbol applies to variables only.
+defined from them, as in mathlib's `FirstOrder.Language.BoundedFormula`. As in Richter's syntax, a
+relation symbol applies to variables only.
 
 A constraint holds its atoms as a list and not as one formula, so that a proof names the atom it
-uses and does not reach it by its place in a conjunction, as mathlib's `FieldAxiom` names the
-axioms of a field. The formula of a constraint has no quantifier: the conjunction of its atoms
-ends in `: ≈ :` and not in `Formula.top`, whose quantifier ranges over the components of the
-described entity and would make each check of a worked model compute them.
+uses and does not reach it by its place in a conjunction, as mathlib's `FieldAxiom` names the axioms
+of a field. The formula of a constraint has no quantifier: the conjunction of its atoms ends in
+`: ≈ :` and not in `Formula.top`, whose quantifier ranges over the components of the described
+entity and would make each check of a worked model compute them.
 
 ## References
 

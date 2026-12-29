@@ -9,17 +9,17 @@ public import Mathlib.Tactic.Ring
 /-!
 # Cancellation on four atoms
 
-This file proves that every qualitative probability on four atoms listed in decreasing order
-satisfies Scott cancellation. Kraft, Pratt and Seidenberg state without proof that such an order
-is induced by a probability measure, and show that this fails on five atoms.
+Every qualitative probability on four atoms satisfies Scott cancellation. Kraft, Pratt and
+Seidenberg state without proof that such an order is induced by a probability measure, and show that
+this fails on five atoms.
 
-A comparison of two disjoint events is a sign vector, positive on the event held at least as
-likely. Two comparisons *merge* when no atom carries the same nonzero sign in both: their sum as
-integer vectors is then again a comparison, and it holds when both do. List the atoms in
-decreasing order. A comparison whose partial sums along this list are nonnegative holds in every
-qualitative probability; on four atoms only six comparisons, up to sign, have partial sums of
-both signs. The axioms relate comparisons two at a time, and four atoms leave no room for a
-family of these six that sums to zero in which no two members merge.
+A comparison of two disjoint events is a sign vector, positive on the event held at least as likely.
+Two comparisons *merge* if no atom carries the same nonzero sign in both: their sum as integer
+vectors is then again a comparison, and it holds when both do. List the atoms in decreasing order. A
+comparison whose partial sums along this list are nonnegative holds in every qualitative
+probability; on four atoms only six comparisons, up to sign, have partial sums of both signs. The
+axioms relate comparisons two at a time, and four atoms leave no room for a family of these six that
+sums to zero in which no two members merge.
 
 ## Main definitions
 

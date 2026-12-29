@@ -8,17 +8,17 @@ public import Mathlib.Topology.Order.UpperLowerSetTopology
 # Families of sets as bases of the lower-set topology
 
 A family `A` of sets induces a preorder `≤[A]`, and the lower sets of a preorder are the open sets
-of a topology. Every member of `A` is open in the lower-set topology of `≤[A]`. This file says when
-`A` is a basis of that topology: exactly when every principal lower set `{b | b ≤[A] a}` is a
-member of `A`. In that case every lower set is a union of members.
+of a topology. Every member of `A` is open in the lower-set topology of `≤[A]`. The family `A` is a
+basis of that topology if and only if every principal lower set `{b | b ≤[A] a}` is a member of `A`.
+In that case every lower set is a union of members.
 
 On a finite type, or more generally in an Alexandrov-discrete space, a basis of any topology
 contains the principal lower sets of the preorder it induces, so there a family contains them just
 in case it is a basis of some topology.
 
-Since the complements of the members of `A` induce the reverse preorder, the same results applied
-to them describe intersections of members: `A` contains the complement of every principal upper
-set just in case every lower set is an intersection of members.
+Since the complements of the members of `A` induce the reverse preorder, the same results applied to
+them describe intersections of members: `A` contains the complement of every principal upper set
+just in case every lower set is an intersection of members.
 
 ## Main results
 
@@ -27,8 +27,8 @@ set just in case every lower set is an intersection of members.
 * `Preorder.forall_setOf_ofLowerSets_le_mem_iff_exists_isTopologicalBasis`: on a finite type, `A`
   contains every principal lower set just in case it is a basis of some topology.
 * `Preorder.image_sUnion_powerset_eq_image_sInter_powerset_iff`: the unions of members are the
-  intersections of members just in case `A` contains every principal lower set and the complement
-  of every principal upper set.
+  intersections of members just in case `A` contains every principal lower set and the complement of
+  every principal upper set.
 -/
 
 @[expose] public section

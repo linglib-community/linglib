@@ -12,12 +12,10 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Coordinators
 
-A coordinator is a word or clitic that links the coordinands of a coordinate construction, such
-as *and*, *or*, *but* and *nor*. This file defines its lexical record, the morph, which says
-whether the coordinator is a free word or a bound clitic or affix, and the semantic type, and
-the relation of its form to a comitative marker of the language. What a coordinator denotes, an
-operation on the set of coordinands that its semantic type fixes, is `Coordinator.denote` in
-`Semantics/Coordination/Basic.lean`.
+A *coordinator* is a word or clitic that links the coordinands of a coordinate construction, such as
+*and*, *or*, *but* and *nor*. Its lexical record has a morph, which says whether the coordinator is
+a free word or a bound clitic or affix, a semantic type, which fixes what it denotes, and the
+relation of its form to a comitative marker of the language.
 
 ## Main definitions
 
@@ -25,20 +23,20 @@ operation on the set of coordinands that its semantic type fixes, is `Coordinato
 * `Coordinator`: the morph and semantic type of a coordinator.
 * `Coordinator.Pattern`: the sides of each coordinand on which the coordinators of a binary
   coordination stand.
-* `Coordinator.Correlative`: a pair of correlative coordinators with the single coordinator
-  of the plain construction.
-* `Coordinator.IsAlsoComitative`: the coordinator's form is a form of a comitative marker, 'and'
-  is 'with'.
+* `Coordinator.Correlative`: a pair of correlative coordinators with the single coordinator of the
+  plain construction.
+* `Coordinator.IsAlsoComitative`: the coordinator's form is a form of a comitative marker, 'and' is
+  'with'.
 
 ## Implementation notes
 
-* The other uses of a coordinator's form are relations to entries of other categories, not fields:
-  a comitative use to a comitative marker of the language, an adposition or a case with its
-  exponents, and an additive or a quantifier use to an additive particle or an indeterminate
-  quantifier of the language whose morph is the coordinator's. Whether the coordinator and the
-  particle are one item is for the accounts to say.
-* Analyses that divide the conjunctive coordinators further, such as the two conjunction heads
-  of Mitrović and Sauerland, classify the entries in their own studies.
+* The other uses of a coordinator's form are relations to entries of other categories, not fields: a
+  comitative use to a comitative marker of the language, an adposition or a case with its exponents,
+  and an additive or a quantifier use to an additive particle or an indeterminate quantifier of the
+  language whose morph is the coordinator's. Whether the coordinator and the particle are one item
+  is for the accounts to say.
+* Analyses that divide the conjunctive coordinators further, such as the two conjunction heads of
+  Mitrović and Sauerland, classify the entries in their own studies.
 
 ## References
 

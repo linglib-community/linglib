@@ -12,12 +12,10 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Order-connected sets and contiguous maps
 
-This file shows that an order-connected finset containing `⊤` is an interval `Icc a ⊤`, and
-defines contiguous maps, maps whose fibres are order-connected. Over a linear order with finite
-lower intervals, a map is contiguous iff some monotone map to `ℕ` has the same kernel.
-
-`[UPSTREAM]` candidate for `Mathlib/Order/Interval/Set/OrdConnected.lean` and
-`Mathlib/Order/Interval/Finset/Basic.lean`.
+A set is *order-connected* if it contains every point between two of its points. An order-connected
+finset containing `⊤` is an interval `Icc a ⊤`. A map is *contiguous* if its fibres are
+order-connected. Over a linear order with finite lower intervals, a map is contiguous if and only if
+some monotone map to `ℕ` has the same kernel.
 
 ## Main definitions
 
@@ -25,26 +23,29 @@ lower intervals, a map is contiguous iff some monotone map to `ℕ` has the same
 * `IsContiguous`: a map whose fibres are order-connected.
 * `Set.OrdConnectedAlong`: a set that is the preimage under a map of an order-connected set.
 
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Order/Interval/Set/OrdConnected.lean` and
+`Mathlib/Order/Interval/Finset/Basic.lean`.
+
 ## Main statements
 
 * `isContiguous_iff_ordConnected_preimage`: contiguity in terms of fibres.
 * `Monotone.isContiguous`: monotone maps are contiguous.
-* `List.isContiguous_get_replicate_append`, `List.isContiguous_get_flatMap_replicate`: contiguity
-  of a list built from blocks.
-* `isContiguous_iff_exists_monotone`: contiguous maps are those with the kernel of a monotone map
-  to `ℕ`.
-* `Finset.eq_Icc_top_of_ordConnected_coe`: an order-connected finset containing `⊤` is
-  `Icc a ⊤`.
+* `List.isContiguous_get_replicate_append`, `List.isContiguous_get_flatMap_replicate`: contiguity of
+  a list built from blocks.
+* `isContiguous_iff_exists_monotone`: contiguous maps are those with the kernel of a monotone map to
+  `ℕ`.
+* `Finset.eq_Icc_top_of_ordConnected_coe`: an order-connected finset containing `⊤` is `Icc a ⊤`.
 * `Set.ordConnectedHull_eq_Icc`: the hull of a set with a least and a greatest element is the
   interval between them.
-* `Set.OrdConnected.isUpperSet_of_top_mem`: an order-connected set containing `⊤` is an upper
-  set.
-* `isLowerSet_iff_ordConnected_and_bot_mem`: the nonempty lower sets are the order-connected
-  sets containing `⊥`.
+* `Set.OrdConnected.isUpperSet_of_top_mem`: an order-connected set containing `⊤` is an upper set.
+* `isLowerSet_iff_ordConnected_and_bot_mem`: the nonempty lower sets are the order-connected sets
+  containing `⊥`.
 * `Set.strictMono_or_strictAnti_iff_ordConnectedAlong`: the maps along which every covering pair is
   order-connected are the strictly monotone and the strictly antitone ones.
-* `Set.not_ordConnectedAlong_of_surjective`: two Boolean maps whose values combine freely do
-  not both have fibres order-connected along a map to a linear order.
+* `Set.not_ordConnectedAlong_of_surjective`: two Boolean maps whose values combine freely do not
+  both have fibres order-connected along a map to a linear order.
 -/
 
 @[expose] public section

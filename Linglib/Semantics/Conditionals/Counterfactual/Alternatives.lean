@@ -7,15 +7,18 @@ public import Linglib.Logic.Trivalent.Supervaluation
 /-!
 # Counterfactuals over sets of antecedent propositions
 
-This file defines counterfactuals whose antecedent denotes a set `S` of propositions, such as the
-disjuncts of a disjunctive antecedent or the antecedent's truthmakers. The collective reading
-`disjunctiveImp ord S C` is the counterfactual `closestImp ord (⋃₀ S) C` of the union of the
-propositions, which is Lewis's treatment of a disjunctive antecedent. The distributive reading
-`distributiveImp ord S C` is `⋂ A ∈ S, closestImp ord A C`, the counterfactual of each
-proposition, which validates the simplification of disjunctive antecedents. The homogeneous
-reading `homogeneousImp ord S C w` is the supervaluation of `w ∈ closestImp ord A C` over
-`A ∈ S`: true when every proposition's counterfactual holds, false when none does, and undefined
-otherwise.
+The antecedent of a counterfactual may denote a set `S` of propositions, such as the disjuncts of a
+disjunctive antecedent or the antecedent's truthmakers. The *collective* reading is the
+counterfactual of the union of the propositions, which is Lewis's treatment of a disjunctive
+antecedent. The *distributive* reading requires the counterfactual of each proposition, which
+validates the simplification of disjunctive antecedents. The *homogeneous* reading is true if every
+proposition's counterfactual holds, false if none does, and undefined otherwise.
+
+## Main definitions
+
+* `Conditional.disjunctiveImp`: the collective reading.
+* `Conditional.distributiveImp`: the distributive reading.
+* `Conditional.homogeneousImp`: the homogeneous reading, a supervaluation over the propositions.
 
 ## References
 

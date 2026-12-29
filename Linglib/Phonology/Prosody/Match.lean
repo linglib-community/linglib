@@ -11,35 +11,46 @@ public import Linglib.Phonology.OptimalityTheory.Alignment
 /-!
 # Match constraints
 
-The Match constraints of [selkirk-2011] relate the constituents of a syntactic representation
-to those of a prosodic one. Match(α, π) requires that the left and right edges of each
-constituent of the syntactic category α be the left and right edges of a constituent of the
-prosodic category π, and Match(π, α) requires the converse. A constituent structure over a
-string is the family of spans its constituents cover, so a syntactic input enters as the spans of
-its constituents of a category and a prosodic candidate as the spans of its nodes at a level.
-Match(α, π) counts the α-spans that are the span of no π-node and Match(π, α) the π-nodes whose
-span is no α-span: MAX and DEP on the relation of sharing both edges, where alignment at one
-edge is MAX or DEP on the relation of sharing that edge.
+Selkirk's *Match constraints* relate the constituents of a syntactic representation to those of a
+prosodic one. Match(α, π) requires that the left and right edges of each constituent of the
+syntactic category α be the left and right edges of a constituent of the prosodic category π, and
+Match(π, α) requires the converse. A constituent structure over a string is the family of spans its
+constituents cover, so a syntactic input enters as the spans of its constituents of a category and a
+prosodic candidate as the spans of its nodes at a level. Match(α, π) counts the α-spans that are the
+span of no π-node and Match(π, α) the π-nodes whose span is no α-span. They are MAX and DEP on the
+relation of sharing both edges, where alignment at one edge is MAX or DEP on the relation of sharing
+that edge.
 
-Match(α, π) is satisfied exactly when every α-span is the span of a π-node. A candidate that
+Match(α, π) is satisfied if and only if every α-span is the span of a π-node. A candidate that
 satisfies it for a family in which one span properly contains another has a π-node dominating a
-π-node, so a layered candidate cannot satisfy both it and Nonrecursivity at π: the constraints
+π-node, so a layered candidate cannot satisfy both it and Nonrecursivity at π. The constraints thus
 carry the recursion of syntactic phrases into prosodic structure.
+
+## Main definitions
+
+* `Prosody.syntaxProsodyMatch`, `Prosody.prosodySyntaxMatch`: the constraints Match(α, π) and
+  Match(π, α).
+
+## Main results
+
+* `Prosody.syntaxProsodyMatch_eq_zero_iff`: when Match(α, π) is satisfied.
+* `Prosody.nonrecursivity_ne_zero_of_syntaxProsodyMatch_eq_zero`: a layered candidate that satisfies
+  it for nested spans violates Nonrecursivity.
 
 ## Implementation notes
 
 The syntactic family is a list of spans, not a tree, so the constraints read any syntactic
-representation, a phrase-structure tree or a morphological word, once the spans of its
-constituents are given in the terminals of the candidate. A span is a `NonemptyInterval ℕ` of
-cuts of the frontier, as `RoseTree.spans` gives them, so that a constituent within another is
-`≤`. The list keeps multiplicity, so a φ recursively over a φ of the same span is counted twice.
+representation, a phrase-structure tree or a morphological word, once the spans of its constituents
+are given in the terminals of the candidate. A span is a `NonemptyInterval ℕ` of cuts of the
+frontier, as `RoseTree.spans` gives them, so that a constituent within another is `≤`. The list
+keeps multiplicity, so a φ recursively over a φ of the same span is counted twice.
 
-The constraints are assessed categorically, one violation for a constituent with no constituent
-of the same span, as [elfner-2012] states Match Phrase. [ito-mester-2019] replace them by MAX
-and DEP on a correspondence between syntactic and prosodic constituents that a constituent
-satisfies by having a correspondent of any span, and leave the coincidence of edges to
-alignment; those are `Correspondence.maxViol` and `Correspondence.depViol` of a correspondence
-the candidate carries, and are not the constraints of this file.
+The constraints are assessed categorically, one violation for a constituent with no constituent of
+the same span, as [elfner-2012] states Match Phrase. [ito-mester-2019] replace them by MAX and DEP
+on a correspondence between syntactic and prosodic constituents that a constituent satisfies by
+having a correspondent of any span, and leave the coincidence of edges to alignment; those are
+`Correspondence.maxViol` and `Correspondence.depViol` of a correspondence the candidate carries, and
+are not the constraints of this file.
 
 ## References
 

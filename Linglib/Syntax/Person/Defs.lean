@@ -11,18 +11,16 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Grammatical person, clusivity and the person features
 
-Languages distinguish three persons, first, second and third, as English *I*, *you* and *she*.
-In the traditional description the first person is that of the speaker, the second that of the
+Languages distinguish three persons, first, second and third, as English *I*, *you* and *she*. In
+the traditional description the first person is that of the speaker, the second that of the
 addressee and the third that of anyone else. Person is marked on pronouns and on the words that
 agree with them, as the verb forms *am*, *are* and *is* are. Some languages have two forms where
-English has *we*, an *inclusive* one for a group that has the addressee in it and an *exclusive*
-one for a group that does not, as Tagalog *tayo* and *kami*.
+English has *we*, an *inclusive* one for a group that has the addressee in it and an *exclusive* one
+for a group that does not, as Tagalog *tayo* and *kami*.
 
-Theories that decompose the persons use features: [participant], [speaker], which other
-inventories call [author], and [addressee]. Béjar and Rezac, citing Halle, use the first two, and
-Harley and Ritter add the third.
-
-This file defines the three sets of labels and nothing more.
+Theories that decompose the persons use features: [participant], [speaker], which other inventories
+call [author], and [addressee]. Béjar and Rezac, citing Halle, use the first two, and Harley and
+Ritter add the third.
 
 ## Main definitions
 
@@ -33,11 +31,11 @@ This file defines the three sets of labels and nothing more.
 
 ## Implementation notes
 
-The traditional description is not part of these definitions. What a label refers to, the order
-of the persons under coordination, in which a first person conjunct makes the whole first
-person, and the dependency of [speaker] and [addressee] on [participant] are stated in
-`Syntax/Person/Participants.lean`, so that a file which uses the labels alone takes on
-no claim about referents.
+The traditional description is not part of these definitions. What a label refers to, the order of
+the persons under coordination, in which a first person conjunct makes the whole first person, and
+the dependency of [speaker] and [addressee] on [participant] are stated in
+`Syntax/Person/Participants.lean`, so that a file which uses the labels alone takes on no claim
+about referents.
 
 A clusivity is recorded beside a person, as Universal Dependencies records it, and is left
 unspecified where a form marks none.

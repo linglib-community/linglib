@@ -6,25 +6,23 @@ public import Mathlib.Util.Superscript
 /-!
 # Denotation
 
-This file defines `Denotes`, the class of objects that have a denotation, and the
-bracket notation `⟦x⟧` for it, Heim and Kratzer's. A lexical item, a reading, or a whole
-sentence denotes in whatever domain its instance names, so the class gives the library one name
-for the map from a semantic object to its meaning, whether that map is compositional or
-stipulated per object.
+The *denotation* of an object `x` is written `⟦x⟧`, as in Heim and Kratzer. A lexical item, a
+reading, or a whole sentence denotes in whatever domain its instance names, so the class gives the
+library one name for the map from a semantic object to its meaning, whether that map is
+compositional or stipulated per object.
 
 ## Implementation notes
 
-The class has one field, like `FunLike`: the parameters an interpretation is relativized to,
-the model, context, index and assignment of Montague and of Kaplan, are not slots of
-the class but Reader arguments of the domain `D`, in that order, so a Kaplanian expression
-denotes a `Character`, an assignment-sensitive one an `(ℕ → E) → _`, and an
-intension a `W → _`. Instance resolution requires every type parameter of `D` to be fixed by
-`α`. An object interpreted relative to data its type does not mention denotes the family over
-that data, `D` quantifying over the model's types with the model's data as Reader arguments, as
-a lexical quantifier denotes a `Quantifier.Det.Family` and an article its readings on every model;
-a tree relative to a lexicon keeps an explicit interpretation function
-(`Interpreter.values`, mathlib's `Term.realize`) and gains an instance once its type is
-indexed by that data.
+The class has one field, like `FunLike`: the parameters an interpretation is relativized to, the
+model, context, index and assignment of Montague and of Kaplan, are not slots of the class but
+Reader arguments of the domain `D`, in that order, so a Kaplanian expression denotes a `Character`,
+an assignment-sensitive one an `(ℕ → E) → _`, and an intension a `W → _`. Instance resolution
+requires every type parameter of `D` to be fixed by `α`. An object interpreted relative to data its
+type does not mention denotes the family over that data, `D` quantifying over the model's types with
+the model's data as Reader arguments, as a lexical quantifier denotes a `Quantifier.Det.Family` and
+an article its readings on every model; a tree relative to a lexicon keeps an explicit
+interpretation function (`Interpreter.values`, mathlib's `Term.realize`) and gains an instance once
+its type is indexed by that data.
 
 ## Main definitions
 

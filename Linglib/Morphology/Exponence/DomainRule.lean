@@ -7,24 +7,24 @@ public import Mathlib.Data.Fintype.Defs
 /-!
 # Domain rules
 
-This file defines domain rules, rules of exponence that apply exactly at the contexts of a
-finite domain, ordered by domain inclusion so that the rule with the narrower domain is the more
+A *domain rule* is a rule of exponence that applies exactly at the contexts of a finite domain.
+Domain rules are ordered by domain inclusion, so that the rule with the narrower domain is the more
 specific. O'Donnell's finitely supported rules, whose domain is the finite set of forms a rule
-generates, and Stump's rules of paradigm linkage, whose domain is a set of content cells, are
-domain rules.
+generates, and Stump's rules of paradigm linkage, whose domain is a set of content cells, are domain
+rules.
 
 ## Main definitions
 
-* `DomainRule`: a finite domain with an exponent, with its `ExponenceRule` instance;
-  its specificity key is the domain, ordered by inclusion.
+* `Morphology.DomainRule`: a finite domain with an exponent, with its `ExponenceRule` instance; its
+  specificity key is the domain, ordered by inclusion.
 
 ## Main results
 
 * `DomainRule.le_iff`, `DomainRule.lt_iff`: specificity is domain inclusion.
-* `DomainRule.factorsThrough_applies_iff`: a rule's applicability factors through a map exactly
-  when its domain is a union of the map's fibers.
-* `DomainRule.isPaninian_of_nested`: rules whose overlapping domains are nested satisfy Pāṇinian
-  Determinism.
+* `Morphology.DomainRule.factorsThrough_applies_iff`: a rule's applicability factors through a map
+  exactly when its domain is a union of the map's fibers.
+* `Morphology.DomainRule.isPaninian_of_nested`: rules whose overlapping domains are nested satisfy
+  Pāṇinian Determinism.
 
 ## References
 

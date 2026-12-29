@@ -10,18 +10,16 @@ public import Mathlib.Data.Finset.Basic
 /-!
 # Distributed Morphology
 
-Distributed Morphology builds words in the syntax and supplies their forms late. The syntax
-combines abstract morphemes: roots, which have no category, and functional morphemes, bundles of
-features, which bear the categories of the syntax, among them the categorizers *n*, *v* and *a*
-with one of which every root combines. Head movement and the operations after syntax gather a root
-and the heads above it into a complex head, and Vocabulary Insertion realizes its terminals,
-choosing among Vocabulary Items by the Subset Principle.
+Distributed Morphology builds words in the syntax and supplies their forms late. The syntax combines
+abstract morphemes: roots, which have no category, and functional morphemes, bundles of features,
+which bear the categories of the syntax, among them the categorizers *n*, *v* and *a* with one of
+which every root combines. Head movement and the operations after syntax gather a root and the heads
+above it into a complex head, and Vocabulary Insertion realizes its terminals, choosing among
+Vocabulary Items by the Subset Principle.
 
-This file defines those objects. A complex head `ComplexHead R H` is a root of type `R` with the
-heads of type `H` adjoined above it, innermost first. Taking `R` to be `Root`, an index with no
-form, follows the view that roots are inserted late like every other morpheme; taking it to be a
-`Morpheme` whose exponent is already supplied follows the view that a root brings its phonology
-into the syntax.
+A complex head is a root with the heads adjoined above it, innermost first. The root may be an index
+with no form, on the view that roots are inserted late like every other morpheme, or a morpheme
+whose exponent is already supplied, on the view that a root brings its phonology into the syntax.
 
 ## Main definitions
 
@@ -34,12 +32,12 @@ into the syntax.
 
 ## Implementation notes
 
-The operations on complex heads are in their own files: Vocabulary Items and the Subset Principle
-in `VocabularyInsertion/Basic.lean`, Vocabulary Insertion as a realization in `Realization.lean`,
-the contexts rules read in `Neighborhood.lean`, the last cycle of a complex head in
-`Locality.lean`, the locality of allomorphy across phrases in `PhrasalLocality.lean`, the
-configurations in which a Root is categorized in `RootCategorization.lean`, gender on *n* in
-`Gender.lean`, and contextual meaning in `Allosemy.lean`.
+The operations on complex heads are in their own files: Vocabulary Items and the Subset Principle in
+`VocabularyInsertion/Basic.lean`, Vocabulary Insertion as a realization in `Realization.lean`, the
+contexts rules read in `Neighborhood.lean`, the last cycle of a complex head in `Locality.lean`, the
+locality of allomorphy across phrases in `PhrasalLocality.lean`, the configurations in which a Root
+is categorized in `RootCategorization.lean`, gender on *n* in `Gender.lean`, and contextual meaning
+in `Allosemy.lean`.
 
 ## References
 

@@ -8,13 +8,11 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # The positions of a word
 
-A word model is a word as a first-order structure: its positions, each carrying the labels of its
-symbol. This file defines the type of positions and what every reading of it shares. The positions
-of `u` are those of `Fin u.length` with its linear order, which has two orderings a signature may
-name: successor, its covering relation, and precedence, its strict order. The relational signature
-`Subregular.wordLanguage P S` names the labels and the orderings in `S`, and the functional
-signature `Subregular.stringLanguage` names the successor and predecessor of the order, which fix
-the last and the first position.
+A *word model* is a word as a first-order structure: its positions, each carrying the labels of its
+symbol. The positions of `u` are those of `Fin u.length` with its linear order, which has two
+orderings a signature may name: successor, its covering relation, and precedence, its strict order.
+The relational signature names the labels and some of the orderings, and the functional signature
+names the successor and predecessor of the order, which fix the last and the first position.
 
 ## Main definitions
 
@@ -23,24 +21,24 @@ the last and the first position.
 * `Subregular.wordLHom`: the inclusion of a signature naming fewer orderings in one naming more,
   along which word models are expansions.
 * `Subregular.WordModel`: the positions of a word, under a labelling of its symbols.
-* `Subregular.WordModel.succ`, `Subregular.WordModel.pred`: the next and the previous position,
-  the last being its own successor and the first its own predecessor.
+* `Subregular.WordModel.succ`, `Subregular.WordModel.pred`: the next and the previous position, the
+  last being its own successor and the first its own predecessor.
 
 ## Main results
 
 * `Subregular.WordModel.succ_eq_orderSucc`, `Subregular.WordModel.pred_eq_orderPred`: the two steps
   are the successor and predecessor of the order of positions.
-* `Subregular.WordModel.covBy_iff_succ_eq`, `Subregular.WordModel.relMap_ord_succ_iff`: one
-  position covers another, which is the successor ordering, exactly when the second is the
-  successor of the first and differs from it.
+* `Subregular.WordModel.covBy_iff_succ_eq`, `Subregular.WordModel.relMap_ord_succ_iff`: one position
+  covers another, which is the successor ordering, exactly when the second is the successor of the
+  first and differs from it.
 
 ## Implementation notes
 
 * A labelling is a function `ℓ : β → Set P` passed to `WordModel`, the labels each symbol carries:
   `({·})` in the conventional model, where a symbol is its own one label, and the feature values of
   a segment for words of segments.
-* The orderings belong to the signature and not to the type of positions: the successor models
-  are the structures of `wordLanguage P {.succ}` and the precedence models those of
+* The orderings belong to the signature and not to the type of positions: the successor models are
+  the structures of `wordLanguage P {.succ}` and the precedence models those of
   `wordLanguage P {.prec}`, on the same positions, and `wordLanguage P Set.univ` names both
   orderings, as the word models of Rogers and Lambert do.
 * `succ` and `pred` are defined by arithmetic on the index, so that statements about them are

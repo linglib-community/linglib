@@ -10,15 +10,13 @@ public import Mathlib.Data.List.Basic
 /-!
 # Spines
 
-A spine is the list of heads a phrase projects, from the lowest upward, each the head of the
+A *spine* is the list of heads a phrase projects, from the lowest upward, each the head of the
 complement of the next. A phrase whose head `c` takes as its complement a phrase headed by `b`,
-which in turn takes one headed by `a`, has the spine `[a, b, c]`. Specifiers and adjuncts are not
-on it.
+which in turn takes one headed by `a`, has the spine `[a, b, c]`. Specifiers and adjuncts are not on
+it.
 
-This file holds what is said of a spine by position: the truncation of a spine to its lowest `n`
-heads, a shell appended over a spine, and the image of a spine under a map of heads. Nothing here
-compares two heads, so a head may recur on a spine, and what a recurrence means is left to the type
-of heads. The operations that address a head by its value are in `Linglib/Syntax/Spine/Label.lean`.
+A spine can be truncated to its lowest `n` heads, and a shell can be appended over it. A head may
+recur on a spine, and what a recurrence means is left to the type of heads.
 
 ## Main definitions
 
@@ -32,9 +30,9 @@ of heads. The operations that address a head by its value are in `Linglib/Syntax
 The type of heads is a parameter, which a framework supplies. A condition on spines, such as being
 an extended projection, takes what it needs to know of the heads as further parameters.
 
-A spine of categories may repeat a category without any head occupying two positions, and a spine
-of head tokens repeats one only where the same head does. `Spine.map` takes a spine of tokens to
-the spine of their categories.
+A spine of categories may repeat a category without any head occupying two positions, and a spine of
+head tokens repeats one only where the same head does. `Spine.map` takes a spine of tokens to the
+spine of their categories.
 
 ## References
 
