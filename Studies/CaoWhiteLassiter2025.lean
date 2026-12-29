@@ -196,14 +196,17 @@ noncomputable def suf (ν : Measure U) (obs : ∀ v, Part (α v)) (c : V) (x : �
 variable {M} {c e : V} {x : α c} {y : α e} [MeasurableSpace (α e)]
 
 /-- Nadathur and Lauer's *make* entails maximal SUF. Whenever *make* holds of the empty
-background, the effect is certain under every distribution over contexts, with nothing observed. -/
-theorem suf_eq_dirac_of_make (ν : Measure U) [IsProbabilityMeasure ν] {u₀ : U}
-    (h : NadathurLauer2020.Make M ⊥ u₀ c x e y) : suf M ν ⊥ c x e = Measure.dirac y := by
+background, the effect is certain given any observation of positive probability. Observing that the
+cause and the effect are both absent is the case of [pearl-2019] (p. 1, eq. 1). -/
+theorem suf_eq_dirac_of_make (ν : Measure U) [IsFiniteMeasure ν] {u₀ : U}
+    {obs : ∀ v, Part (α v)} (hobs : ν (M.contexts obs) ≠ 0)
+    (h : NadathurLauer2020.Make M ⊥ u₀ c x e y) : suf M ν obs c x e = Measure.dirac y := by
   have h' := h.1.2
   rw [Function.update_idem] at h'
   have hy : (fun u ↦ M[c ← x].solve u e) = fun _ ↦ y :=
     funext h'.solve_intervene_eq
-  rw [suf, contexts_bot, cond_univ, hy, Measure.map_const, measure_univ, one_smul]
+  have := cond_isProbabilityMeasure hobs
+  rw [suf, hy, Measure.map_const, measure_univ, one_smul]
 
 end Model
 
