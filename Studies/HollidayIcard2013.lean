@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Logic.ComparativeProbability.WorldOrdering
+public import Linglib.Logic.ComparativeProbability.Lewis
+public import Linglib.Logic.ComparativeProbability.MatchingLift
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Logic.ComparativeProbability.KraftPrattSeidenberg
 public import Linglib.Logic.ComparativeProbability.Defs

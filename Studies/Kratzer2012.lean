@@ -6,7 +6,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Linglib.Semantics.Modality.Content
 public import Linglib.Semantics.Modality.ConversationalBackground.Necessity
 public import Linglib.Semantics.Modality.Counterpart
-public import Linglib.Logic.ComparativeProbability.WorldOrdering
+public import Linglib.Logic.ComparativeProbability.Kratzer
 
 /-!
 # Kratzer (2012): Modals and Conditionals

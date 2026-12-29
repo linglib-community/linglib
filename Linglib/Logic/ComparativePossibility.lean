@@ -30,6 +30,7 @@ no longer transitive, and then no assignment of values in a preorder represents 
 
 ## Main statements
 
+* `ComparativePossibility.lewis_iff_exists_dominating`: Lewis's notion by a dominating map.
 * `ComparativePossibility.asymmRel_lewis_iff`: the strict part over a total relation.
 * `ComparativePossibility.kratzer_iff_lewis_sdiff`: the revised notion over a total relation.
 * `ComparativePossibility.kratzer_sdiff_sdiff_iff`: the revised notion sees only the differences.
@@ -45,6 +46,7 @@ no longer transitive, and then no assignment of values in a preorder represents 
 * [lewis-1973b]
 * [kratzer-1991]
 * [kratzer-2012]
+* [holliday-icard-2013]
 -/
 
 @[expose] public section
@@ -83,6 +85,14 @@ theorem lewis_singleton_iff : Lewis r A {b} ↔ ∃ a ∈ A, r a b :=
 
 theorem lewis_of_subset [Std.Refl r] (h : B ⊆ A) : Lewis r A B :=
   fun b hb ↦ ⟨b, h hb, refl_of r b⟩
+
+/-- `A` is at least as possible as `B` exactly when some map sends each world of `B` to a world of
+`A` that dominates it (Holliday and Icard, p. 524). -/
+theorem lewis_iff_exists_dominating :
+    Lewis r A B ↔ ∃ f : α → α, ∀ b ∈ B, f b ∈ A ∧ r (f b) b := by
+  refine ⟨fun h ↦ ?_, fun ⟨f, hf⟩ b hb ↦ ⟨f b, hf b hb⟩⟩
+  choose! f hf using lewis_iff.1 h
+  exact ⟨f, hf⟩
 
 instance [Std.Refl r] : Std.Refl (Lewis r) := ⟨fun _ ↦ lewis_of_subset subset_rfl⟩
 
