@@ -11,10 +11,10 @@ public import Linglib.Syntax.CCG.Derivation
 # Parsing by application
 
 Categorial grammar without composition combines a functor with an adjacent argument, and nothing
-else. A string of lexical items then has finitely many derivations, which this file lists: a string
-of one item is a leaf, and a longer string is split in two in every way, a derivation of the first
-part being combined with a derivation of the second. A derivation is listed for a string exactly
-when the string is the sequence of its leaves.
+else. A string of lexical items then has finitely many derivations. A string of one item is a leaf,
+and a longer string is split in two in every way, each derivation of the first part being combined
+with each derivation of the second. The derivations found for a string are exactly those whose
+leaves are that string.
 
 ## Main definitions
 
