@@ -568,8 +568,9 @@ namespace Rembarrnga
 open Person (Configuration)
 open Number Person.Configuration
 
-/-- The traditional categories of Table 5.17 are singular, dual, trial, and plural. They are those of
-Table 1 of [mckay-1978], which is set against the minimal-augmented analysis `rembarrnga` (p. 28). -/
+/-- The traditional categories of Table 5.17 are singular, dual, trial, and plural. They are those
+of Table 1 of [mckay-1978], set there against the minimal-augmented analysis `rembarrnga`
+(p. 28). -/
 def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
 -- The marker -bbarrah is for one more than the minimum of its person ([mckay-1978], pp. 28-29)
