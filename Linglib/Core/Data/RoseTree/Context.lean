@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.RoseTree.ReplaceAt
+public import Linglib.Core.Data.RoseTree.Subtree
 public import Mathlib.Order.Hom.Basic
 
 /-!
@@ -25,6 +26,8 @@ carried position is the subtree it was.
 
 ## Main results
 
+* `RoseTree.isSubtree_iff_exists_plug`: the subtrees of a tree are what fills the holes of the
+  contexts that make it.
 * `RoseTree.Context.getElem?_plug_embed`: plugging leaves the subtrees of the plugged tree where
   the embedding carries their positions.
 * `RoseTree.Context.replaceAt_plug`: replacing what fills the hole is plugging the replacement.
@@ -110,6 +113,24 @@ theorem exists_append_of_le_path {c : Context α} {r : GornAddress} (h : r ≤ p
   induction c with
   | nil => simp
   | cons f c ih => simp [Frame.plug, replaceAt_of_mul, List.modify_append_cons_length, ih]
+
+/-- `s` is a subtree of `t` if and only if some context makes `t` of `s`. -/
+theorem _root_.RoseTree.isSubtree_iff_exists_plug {s t : RoseTree α} :
+    s.IsSubtree t ↔ ∃ c : Context α, plug c s = t := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact ⟨[], rfl⟩
+    | @tail u t _ hu ih =>
+      obtain ⟨c, rfl⟩ := ih
+      obtain ⟨a, cs⟩ := t
+      obtain ⟨l, r, rfl⟩ := List.append_of_mem hu
+      exact ⟨⟨a, l, r⟩ :: c, rfl⟩
+  · rintro ⟨c, rfl⟩
+    induction c with
+    | nil => exact .refl _
+    | cons f c ih =>
+      exact ih.trans (.of_mem_children (by simp [Frame.plug]))
 
 /-- The position that a position of a tree has in the tree a context makes of it. -/
 def embed : GornAddress ↪o GornAddress := GornAddress.mulLeft (path c)

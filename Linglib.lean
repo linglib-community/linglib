@@ -106,7 +106,6 @@ import Linglib.Discourse.Commitment.Basic
 import Linglib.Discourse.Commitment.Frame
 import Linglib.Discourse.Gameboard.Basic
 import Linglib.Discourse.Gameboard.Defs
-import Linglib.Discourse.QUD.Basic
 import Linglib.Morphology.DistributedMorphology.Allosemy
 import Linglib.Morphology.DistributedMorphology.Basic
 import Linglib.Morphology.DistributedMorphology.Locality

@@ -184,6 +184,23 @@ theorem IsPartition.completeAnswers_subset_iff_le (hP : P.IsPartition) (hP' : P.
     completeAnswers P ⊆ completeAnswers Q ↔ P ≤ Q := by
   rw [hP.completeAnswers_eq hP', hQ.completeAnswers_eq hQ', SetLike.coe_subset_coe]
 
+/-- For partition questions, completely answering each of a list of questions completely answers `Q`
+if and only if the meet of the list entails `Q`. -/
+theorem forall_mem_completeAnswers_iff_inf_le {q : Proposition (Set W)}
+    {qs : List (Proposition (Set W))}
+    (hq : q.IsPartition) (hq' : q.IsNormal) (hqs : ∀ q' ∈ qs, q'.IsPartition ∧ q'.IsNormal) :
+    (∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) → σ ∈ q.completeAnswers) ↔
+      (qs : Multiset (Proposition (Set W))).inf ≤ q := by
+  have hmem : ∀ σ, (∀ q' ∈ qs, σ ∈ q'.completeAnswers) ↔
+      σ ∈ (qs : Multiset (Proposition (Set W))).inf :=
+    fun σ ↦ by
+      rw [mem_iff_ofSet_le, Multiset.le_inf]
+      refine forall₂_congr fun q' hq'qs ↦ ?_
+      rw [(hqs q' hq'qs).1.completeAnswers_eq (hqs q' hq'qs).2, SetLike.mem_coe,
+        mem_iff_ofSet_le]
+  simp only [hmem, hq.completeAnswers_eq hq', SetLike.mem_coe]
+  exact le_def.symm
+
 theorem completeAnswers_fromSetoid_subset_iff {r₁ r₂ : Setoid W} :
     completeAnswers (fromSetoid r₁) ⊆ completeAnswers (fromSetoid r₂) ↔ r₁ ≤ r₂ := by
   rcases isEmpty_or_nonempty W with _ | _

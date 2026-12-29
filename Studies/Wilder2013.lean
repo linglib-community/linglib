@@ -5,7 +5,7 @@ public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Semantics.Focus.Control
 public import Linglib.Semantics.Focus.Marking
 public import Linglib.Semantics.Focus.Polarity
-public import Linglib.Discourse.QUD.Basic
+public import Linglib.Discourse.Strategy
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Syntax.Clause.Basic
