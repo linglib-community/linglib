@@ -17,29 +17,34 @@ public import Linglib.Data.Examples.Pylkkanen2008
 /-!
 # Pylkkänen (2008): Introducing Arguments
 
-Pylkkänen's inventory of argument-introducing heads underlies two typologies. Applicative heads
-are high or low: a high applicative relates the applied argument to the event and combines with
-the verb phrase by Event Identification, and a low applicative relates it to the verb's theme
-by a transfer of possession and takes the verb as its argument. Causative heads share one
-meaning, Cause, which relates a causing event to a caused one and introduces no individual;
-they vary in whether Cause is bundled with Voice and in whether it selects a root, a verb or a
-phase. The book's structures, built as syntactic objects and interpreted by its rules of
-composition, mean what it says for [the Chaga benefactive](##meanings_chaga) and [the English
-double object construction](##meanings_buyTree). In the book's structure relating a low applied
-argument to an external argument, the low ApplP [composes to events of which one individual is
-both agent and theme](##meanings_ranMary), a contradiction when no agent of running is its theme,
-so that over an unergative verb [only a high applicative is true of some
-event](##unergative_satisfiable_iff), the book's first diagnostic of the two heads.
+Pylkkänen's inventory of argument-introducing heads underlies two typologies. Applicative heads are
+*high* or *low*. A high applicative relates the applied argument to the event and combines with the
+verb phrase by Event Identification, and a low applicative relates it to the verb's theme by a
+transfer of possession and takes the verb as its argument. Causative heads share one meaning, Cause,
+which relates a causing event to a caused one and introduces no individual. They vary in whether
+Cause is bundled with Voice and in whether it selects a root, a verb or a phase. In a structure
+relating a low applied argument to an external argument, the low applicative phrase composes to
+events of which one individual is both agent and theme, a contradiction if no agent of running is
+its theme. Over an unergative verb only a high applicative is therefore true of some event, the
+first diagnostic of the two heads.
 
 ## Main definitions
 
-* `lowAppl`: the low applicative.
-* `grammar`: the book's rules of composition.
-* `Word`, `Word.val`: the words of the book's applicative sentences by type, and what they
-  denote in a `Model`.
-* `Satisfiable`: an object true of some eventuality in a model where no agent of running is its
-  theme.
-* `CauseHead.Embeds`: the layers a causative head's complement may contain.
+* `Pylkkanen2008.lowAppl`: the low applicative.
+* `Pylkkanen2008.grammar`: the book's rules of composition.
+* `Pylkkanen2008.Word`, `Pylkkanen2008.Word.val`: the words of the book's applicative sentences by
+  type, and what they denote in a `Model`.
+* `Pylkkanen2008.Satisfiable`: an object true of some eventuality in a model where no agent of
+  running is its theme.
+* `Pylkkanen2008.CauseHead.Embeds`: the layers a causative head's complement may contain.
+
+## Main results
+
+* `Pylkkanen2008.meanings_chaga`: the meaning of the Chaga benefactive.
+* `Pylkkanen2008.meanings_buyTree`: the meaning of the English double object construction.
+* `Pylkkanen2008.meanings_ranMary`: the meaning of a low applicative over an unergative verb.
+* `Pylkkanen2008.unergative_satisfiable_iff`: over an unergative verb only a high applicative is
+  true of some event.
 
 ## Implementation notes
 
@@ -48,38 +53,38 @@ type `s`, so the book's `⟨s,t⟩` is `Ty.vt` and `⟨e,⟨s,t⟩⟩` is `Ty.ev
 compose exactly when the grammar has no rule at their types.
 
 Voice denotes what `Minimalist.Voice.Head.denote` gives the agentive head, the model's agent
-relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`, the
-Event Identification of its theme with its event predicate, so the conjuncts come in another
-order than the book's. In (16b) the theme is asserted twice, once from the verb and once from
-the low applicative, where the book writes it once.
+relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`, the Event
+Identification of its theme with its event predicate, so the conjuncts come in another order than
+the book's. In (16b) the theme is asserted twice, once from the verb and once from the low
+applicative, where the book writes it once.
 
-Over an unergative the high applicative is built in its position of (6a), `unergative`, and the
-low applicatives in the one structure the book gives them, (103b), `ranMary`, where the ApplP
-merges above Voice′ and composes. The book accounts for their ungrammaticality by the
-contradiction this yields, which follows where no agent of running is its theme; Table 2.1's
-unergative test and (102) rest on it (`Construction.ApplicativizesUnergative`).
+Over an unergative the high applicative is built in its position of (6a), `unergative`, and the low
+applicatives in the one structure the book gives them, (103b), `ranMary`, where the ApplP merges
+above Voice′ and composes. The book accounts for their ungrammaticality by the contradiction this
+yields, which follows where no agent of running is its theme; Table 2.1's unergative test and (102)
+rest on it (`Construction.ApplicativizesUnergative`).
 
 The third applicative diagnostic, the availability of the applied argument for depictive
 modification, is also a typing fact in the book: a depictive phrase is of type ⟨e,⟨s,t⟩⟩ and
-combines by Predicate Modification with constituents of that type, which a high Appl' is and a
-low Appl' is not. Predicate modification here conjoins predicates `⟨a,t⟩`, which `⟨e,⟨s,t⟩⟩` is
-not, so that diagnostic is recorded in the data rows only.
+combines by Predicate Modification with constituents of that type, which a high Appl' is and a low
+Appl' is not. Predicate modification here conjoins predicates `⟨a,t⟩`, which `⟨e,⟨s,t⟩⟩` is not, so
+that diagnostic is recorded in the data rows only.
 
-The Voice-bundling status of the Bemba, Luganda, and Venda causatives is unknown (Table 3.1,
-note a), so only the English, Japanese, and Finnish heads are given as `CauseHead` values.
+The Voice-bundling status of the Bemba, Luganda, and Venda causatives is unknown (Table 3.1, note
+a), so only the English, Japanese, and Finnish heads are given as `CauseHead` values.
 
 ## TODO
 
-The second applicative diagnostic (18), that low applicatives are nonsensical with completely
-static verbs such as *hold*, is a fact about the plausibility of the transfer of possession
-(15) asserts, not a typing fact: the low ApplP composes with a static transitive verb
+The second applicative diagnostic (18), that low applicatives are nonsensical with completely static
+verbs such as *hold*, is a fact about the plausibility of the transfer of possession (15) asserts,
+not a typing fact: the low ApplP composes with a static transitive verb
 (`lowApplP_composes_transitive`). Since the transfer relation of (15) is not relativized to the
 event, the clash with a static event does not follow from the denotation; the study records the
 book's correlation of the two tests across Table 2.1 (`table21_static_iff_unergative`).
 
 The interpreted structures are assembled by hand from verbs, and the causative typology is a
-separate classification of heads: the book's roots and categorizers, the selection that builds
-its structures, and the bundling of Cause with Voice into one head are not what is interpreted.
+separate classification of heads: the book's roots and categorizers, the selection that builds its
+structures, and the bundling of Cause with Voice into one head are not what is interpreted.
 
 ## References
 

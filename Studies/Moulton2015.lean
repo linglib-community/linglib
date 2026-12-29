@@ -10,41 +10,42 @@ public import Mathlib.Data.Set.Pairwise.Basic
 # Moulton (2015): CPs: copies and compositionality
 
 A *that*-clause denotes a predicate of individuals with propositional content, such as ideas,
-rumours and beliefs. For a content individual `x` and a world `w`, the content function gives the
-proposition `cont x w` true at the worlds compatible with the content of `x` in `w`, and the
-clause with proposition `p` holds of `x` in `w` when `cont x w = p`. Clauses with different
-propositions hold of disjoint sets of individuals (`pairwise_disjoint_cont_eq`), so a second
-clause cannot modify a noun that already has one.
+rumours and beliefs. The clause holds of an individual at a world if the proposition true at the
+worlds compatible with the content of the individual there is the clause's own. Clauses with
+different propositions hold of disjoint sets of individuals, so a second clause cannot modify a noun
+that already has one.
 
-The clause has the type of a noun, `⟨e,t⟩` at a world. With a content noun it combines by
-Predicate Modification (`meanings_ideaThat`). A clause-taking verb wants an individual, so with
-the clause as its sister no rule applies (`derive_inSitu`). In the tree `moved` the clause has
-moved and left a trace of the type of individuals, the verb phrase with its eventuality argument
-saturated by a variable is abstracted over the trace, the clause modifies the abstract, and
-existential closure binds the content argument: its one meaning is the eventualities whose
-holder is the subject and in which some individual with content `p` is explained
-(`meanings_moved`).
+The clause has the type of a noun, `⟨e,t⟩` at a world. With a content noun it combines by Predicate
+Modification. A clause-taking verb wants an individual, so with the clause as its sister no rule
+applies. The clause therefore moves and leaves a trace of the type of individuals. The verb phrase
+is abstracted over the trace, the clause modifies the abstract, and existential closure binds the
+content argument.
 
-The verb *believe* relates a content individual `x` and an eventuality `e` in `w` when the
-content of `x` holds at every world compatible with what the holder of `e` believes in `w`. We
-define `Believes cont dox holder a p w`, the report *`a` believes that `p`*, by existential
-closure of the content individual and the eventuality; it is the closure over eventualities of
-the meaning of `moved` with *believe* as its verb (`believes_iff_exists_meaning`). The report
-holds exactly when `a` holds some eventuality, `p` is the content of some individual, and `p` is
-true at every world compatible with what `a` believes (`believes_iff`); the last conjunct is the
-truth condition of [hintikka-1969].
+The verb *believe* relates a content individual and an eventuality if the content holds at every
+world compatible with what the holder of the eventuality believes. The report *`a` believes that
+`p`* holds exactly when `a` holds some eventuality, `p` is the content of some individual, and `p`
+is true at every world compatible with what `a` believes. The last conjunct is the truth condition
+of Hintikka.
+
+## Main results
+
+* `Moulton2015.pairwise_disjoint_cont_eq`: clauses with different propositions hold of disjoint
+  sets.
+* `Moulton2015.derive_inSitu`: a clause in situ does not combine with its verb.
+* `Moulton2015.meanings_moved`: the meaning of a verb phrase with a moved clause.
+* `Moulton2015.believes_iff`: when a belief report holds.
 
 ## Implementation notes
 
-The holder of an eventuality is a function `holder : V → W → D`, where the paper writes a
-definite description over a relation between individuals and eventualities. Propositions are
-predicates of worlds, and the worlds compatible with what `a` believes in `w` are those `w`
-accesses along `dox a`, so that Hintikka's truth condition is `□[dox a] p w`.
+The holder of an eventuality is a function `holder : V → W → D`, where the paper writes a definite
+description over a relation between individuals and eventualities. Propositions are predicates of
+worlds, and the worlds compatible with what `a` believes in `w` are those `w` accesses along
+`dox a`, so that Hintikka's truth condition is `□[dox a] p w`.
 
 The trees are interpreted at a world, where the paper's rules are intensional, by Functional
 Application, Predicate Modification and predicate abstraction, with the head that introduces the
-holder joined to the verb phrase by the Event Identification of [kratzer-1996]. The tree `moved`
-is the paper's (89) below its aspect head, with the lower copy of the clause as a trace.
+holder joined to the verb phrase by the Event Identification of [kratzer-1996]. The tree `moved` is
+the paper's (89) below its aspect head, with the lower copy of the clause as a trace.
 
 ## TODO
 

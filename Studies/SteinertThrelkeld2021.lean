@@ -12,23 +12,23 @@ public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 /-!
 # Steinert-Threlkeld (2021): Quantifiers in Natural Language
 
-[steinert-threlkeld-2021] grades two universals of determiner meanings over models, the pairs of
-a restrictor and a scope. A submodel has the same restrictor and a smaller scope, and the upward
-and downward degrees of monotonicity are those of [carcassi-steinert-threlkeld-szymanik-2021] for
-that order. The degree of right conservativity is the uncertainty coefficient ([theil-1970]) of
-the truth value given the truth value at the scope cut down to the restrictor. The left degrees
-exchange the two arguments: they are the right degrees of the converse determiner under the
-probability carried along the exchange of restrictor and scope. The degree of monotonicity of a
-determiner is the average of its left and right degrees, each the larger of the upward and the
-downward degree, and its degree of conservativity is the larger of the left and the right degree.
+Steinert-Threlkeld grades two universals of determiner meanings over models, the pairs of a
+restrictor and a scope. A submodel has the same restrictor and a smaller scope, and the upward and
+downward degrees of monotonicity are those of Carcassi, Steinert-Threlkeld and Szymanik for that
+order. The degree of right conservativity is the uncertainty coefficient (Theil) of the truth value
+given the truth value at the scope cut down to the restrictor. The left degrees exchange the two
+arguments. They are the right degrees of the converse determiner under the probability carried along
+the exchange of restrictor and scope. The degree of monotonicity of a determiner is the average of
+its left and right degrees, each the larger of the upward and the downward degree, and its degree of
+conservativity is the larger of the left and the right degree.
 
 A determiner that is true at some model and false at another has upward degree `1` exactly when it
 is scope monotone, and upward degree `0` exactly when it holds of every restrictor with the empty
 scope. It has degree of right conservativity `1` exactly when it is conservative,
-`d A B ↔ d A (A ∩ B)`. Its degree of monotonicity is `1` exactly when it is monotone or antitone
-in each argument. Left conservativity is the intersection condition `d A B ↔ d (A ∩ B) B`, which
-holds of a determiner exactly when its converse is conservative, and the degree of conservativity
-is `1` exactly when the determiner is weakly conservative in the sense of [zuber-keenan-2019]: it
+`d A B ↔ d A (A ∩ B)`. Its degree of monotonicity is `1` exactly when it is monotone or antitone in
+each argument. Left conservativity is the intersection condition `d A B ↔ d (A ∩ B) B`, which holds
+of a determiner exactly when its converse is conservative, and the degree of conservativity is `1`
+exactly when the determiner is *weakly conservative* in the sense of Zuber and Keenan, that is,
 satisfies the intersection condition or is conservative. *Only* is the converse of *every*, so it
 falls short of right degree `1` and has degree of conservativity `1`. A symmetric determiner is its
 own converse, so under a probability that the exchange preserves its left degrees are its right
@@ -37,17 +37,16 @@ degrees.
 ## Implementation notes
 
 * The universe is fixed. A submodel and a restriction share their universe with the model, so the
-  conditions on the conditional entropies hold universe by universe; the paper's complexity
-  measure ranges over models up to a fixed size.
-* The paper obtains the left degrees by exchanging the roles of the restrictor and the scope in
-  the submodel order and in the restriction. Here that exchange is applied to the determiner and
-  to the probability, so that one order on models serves both arguments.
-* The characterizations assume that the determiner is true at some model and false at another.
-  For a determiner that is constant the entropy of the truth value is `0` and every degree is
-  `0 / 0 = 0`.
-* The paper's two experiments are not formalized. In the second it finds only very weak
-  correlations between either degree and closeness to the estimated Pareto frontier of complexity
-  and communicative cost in a random sample of languages, few of which come near the frontier.
+  conditions on the conditional entropies hold universe by universe; the paper's complexity measure
+  ranges over models up to a fixed size.
+* The paper obtains the left degrees by exchanging the roles of the restrictor and the scope in the
+  submodel order and in the restriction. Here that exchange is applied to the determiner and to the
+  probability, so that one order on models serves both arguments.
+* The characterizations assume that the determiner is true at some model and false at another. For a
+  determiner that is constant the entropy of the truth value is `0` and every degree is `0 / 0 = 0`.
+* The paper's two experiments are not formalized. In the second it finds only very weak correlations
+  between either degree and closeness to the estimated Pareto frontier of complexity and
+  communicative cost in a random sample of languages, few of which come near the frontier.
 
 ## References
 

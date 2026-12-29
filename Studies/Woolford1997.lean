@@ -19,7 +19,7 @@ public import Mathlib.Data.Fintype.Fin
 /-!
 # Woolford (1997): Four-Way Case Systems: Ergative, Nominative, Objective and Accusative
 
-This file derives the Case patterns of Nez Perce, Thangu and Kalkatungu from an inventory in which
+Woolford derives the Case patterns of Nez Perce, Thangu and Kalkatungu from an inventory in which
 ergative is lexical and objects have two structural Cases, objective outside VP and accusative
 inside it. The formula $\#\text{arguments} - \#\text{lexical Cases} - 1$ bounds the accusatives and
 economy picks the argument that moves out of VP, so a lexically Cased subject denies accusative to
@@ -36,8 +36,8 @@ rule of dependent case derives the same patterns where objects can be nominative
 * The comparison with dependent case is not the paper's. It feeds the accusative rules the paper's
   lexical ergative, where Marantz's is dependent, and the rules have no objective.
 * The paper sets ergative and dative per language and leaves accusative open for Thangu.
-  `Setting.normalize` and the classification of settings by their patterns are consequences of
-  the definitions that the paper does not state.
+  `Setting.normalize` and the classification of settings by their patterns are consequences of the
+  definitions that the paper does not state.
 
 ## TODO
 

@@ -14,16 +14,22 @@ public import Linglib.Data.Examples.Williams2025
 public import Linglib.Data.StructureDataset.Williams2025
 
 /-!
-# Williams (2025): the presuppositions of *forget*
+# Williams (2025): The presuppositions of *forget*
 
 Williams accounts for when the complement of *forget* carries a covert modal. *Forget* presupposes,
 after Bondarenko, that the event of its complement started before the forgetting. A gerund or a
 perfect infinitive places its event before the attitude holder's subjective now, so that this is the
-complement's truth; a plain infinitive places it within the subjective now, a contradiction, and a
-plan modal heads it as a last resort. So the modal heads [just the plain
-infinitives](##forall_needsMod_den_iff), [not every non-finite complement as White's
-does](##mca_overgenerates), and the [contradiction tests](##contradiction_rows), the [*began*
-tests](##began_rows) and the [five-language survey](##table1_rows) follow.
+complement's truth. A plain infinitive places it within the subjective now, a contradiction, and a
+plan modal heads it as a last resort. So the modal heads just the plain infinitives, not every
+non-finite complement as on White's account.
+
+## Main results
+
+* `Williams2025.forall_needsMod_den_iff`: the modal heads exactly the plain infinitives.
+* `Williams2025.mca_overgenerates`: White's account gives a modal to every non-finite complement.
+* `Williams2025.contradiction_rows`, `Williams2025.began_rows`: the contradiction and the *began*
+  tests.
+* `Williams2025.table1_rows`: the survey of five languages.
 
 ## Implementation notes
 
@@ -37,10 +43,10 @@ tests](##began_rows) and the [five-language survey](##table1_rows) follow.
 * A non-finite complement is an AspP under the heads of (29), the past tense of the gerund and the
   perfect, each relating the reference time above it to the one below (`Head.cell`), and (30a) and
   (30b) print the two relations alike (`den`). The perfect is Kratzer's,
-  `Kratzer1998.AspectHead.perfect`, strict precedence, and under any heads a complement closes to
-  it (`closure_den_cons`).
-  The paper gives no structure for the perfect gerund of (8) and (10), here the gerund's past over
-  the perfect. Plain infinitives are simultaneous with the matrix reference time, after Wurmbrand.
+  `Kratzer1998.AspectHead.perfect`, strict precedence, and under any heads a complement closes to it
+  (`closure_den_cons`). The paper gives no structure for the perfect gerund of (8) and (10), here
+  the gerund's past over the perfect. Plain infinitives are simultaneous with the matrix reference
+  time, after Wurmbrand.
 * Pre-existence is `Tense.PreExists` of `Semantics/Tense/Lifespan.lean`, shared with
   `Studies/Bondarenko2020`, at the subjective now of the derivations (32), (34) and (36), here the
   run time of the forgetting (`PreEx`). The contradiction of (36) holds whatever the predicate, so a
@@ -53,17 +59,15 @@ tests](##began_rows) and the [five-language survey](##table1_rows) follow.
   sufficiency presupposition (5b), which the paper leaves to future work, nor the implicative
   entailment of *forgot to*, after Karttunen, which it sets aside (fn. 1).
 * The continuations *but he did not have to* and *but he didn't* of §3.1 deny that the action was
-  planned, in the sense of the modal (37) (`Planned`), and that it occurred (`Event.closure`).
-  Over a plain infinitive the modal, which the paper adapts from Copley, places an event of the
+  planned, in the sense of the modal (37) (`Planned`), and that it occurred (`Event.closure`). Over
+  a plain infinitive the modal, which the paper adapts from Copley, places an event of the
   infinitive no earlier than the end of the reference time in the worlds of the plan
   (`mod_aspP_iff`), built as `Aspect.imperfective` is; the prospective viewpoint has the event
-  strictly later.
-  The scenarios count days in `ℚ`, Monday `1`, Tuesday `2` and Wednesday `3`, so that a perfect
-  gerund has room between the event and the forgetting.
+  strictly later. The scenarios count days in `ℚ`, Monday `1`, Tuesday `2` and Wednesday `3`, so
+  that a perfect gerund has room between the event and the forgetting.
 * The English language file has an implicative *forget* taking an infinitive and a factive one
-  taking a
-  finite clause or a gerund, `English.Verbs.forget` and `English.Verbs.forget_rog`; Williams'
-  uniformity hypothesis takes them to be one verb.
+  taking a finite clause or a gerund, `English.Verbs.forget` and `English.Verbs.forget_rog`;
+  Williams' uniformity hypothesis takes them to be one verb.
 
 ## TODO
 

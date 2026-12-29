@@ -25,74 +25,57 @@ public import Linglib.Data.Languages
 /-!
 # Šimík (2024): Polar question semantics and bias: Lessons from Slavic/Czech
 
-A polar question over a prejacent `p` is asked in a *situation*: the contextual evidence supports
-`p`, supports `¬p` or supports neither, and so does what the speaker believed beforehand
-([sudo-2013]). This file formalizes Šimík's survey of how the forms of a polar question in the
-Slavic languages are distributed over these nine situations.
+A polar question over a prejacent is asked in a *situation*. The contextual evidence supports the
+prejacent, supports its negation or supports neither, and so does what the speaker believed
+beforehand. Šimík surveys how the forms of a polar question in the Slavic languages are distributed
+over these nine situations.
 
 The Czech forms cross the position of the finite verb, clause-initial in an interrogative question
-and in situ in a declarative one, with polarity. The chapter's table of Czech lists the forms that
-are natural in each situation, and we define the *distribution* of a form as the set of situations
-that list it. A declarative question of either polarity occurs exactly where the evidence
-supports the proposition it expresses and the speaker did not already believe that proposition,
-so the declarative question about `¬p` occurs where the one about `p` does once the situation is
-read for `¬p`; the interrogative questions do not share this symmetry.
-An interrogative positive question occurs exactly where there is no evidence and no prior belief
-against `p`. An interrogative negative question occurs with a prior belief in `p` and no evidence
-for it, or with evidence for `p` and no prior belief. This last distribution is not the set of
-situations of any pair of an evidential and an epistemic bias value. It strictly contains the
-distribution of English high negation in the sample of [gartner-gyuris-2017], which strictly
-contains that of Serbian high negation in the table the chapter reports from [todorovic-2023].
-The judgments of the cleaning-service scenarios and of the Czech quiz questions are those the
-table predicts.
+and in situ in a declarative one, with polarity. The *distribution* of a form is the set of
+situations in which it is natural. A declarative question of either polarity occurs exactly where
+the evidence supports the proposition it expresses and the speaker did not already believe that
+proposition. An interrogative positive question occurs exactly where there is no evidence and no
+prior belief against the prejacent. An interrogative negative question occurs with a prior belief in
+the prejacent and no evidence for it, or with evidence for it and no prior belief. This distribution
+strictly contains that of English high negation, which strictly contains that of Serbian high
+negation.
 
-In the quiz scenario a moderator who knows the answer asks for it. The positive questions that are
-felicitous there are marked by verb movement, by an utterance-initial particle or by a
-verb-attached particle, in the languages that the chapter's summary lists for each strategy. A
-declarative question is never felicitous there, and a negated one only with Polish *czy* and
-Macedonian *dali*. Of the two Serbian forms natural in the neutral situation, *je li* is
-infelicitous in the quiz. The chapter hypothesizes that such a form embeds the question under a
-covert 'wonder', read as 'want to know' applied to the true answer; on that reading it is false of
-a speaker who knows the answer, provided that nobody wants to know what they know.
+In the quiz scenario a moderator who knows the answer asks for it. A declarative question is never
+felicitous there, and a negated one only with Polish *czy* and Macedonian *dali*. Of the two Serbian
+forms natural in the neutral situation, *je li* is infelicitous in the quiz. Šimík hypothesizes that
+such a form embeds the question under a covert 'wonder'.
 
 A question with Russian *razve* resolves a conflict between evidence for the proposition it
-expresses and a prior belief against it. With a negated verb the particle sits under VERUM over
-the negation or under FALSUM, and in the calculus of polarities of [romero-han-2004] the two
-logical forms ask for the same evidence and implicate the same belief.
-
-The chapter's Czech FALSUM is defined at a world where its bearer considers the prejacent
-possible, and it is true there when the prejacent is not in the common ground. It is undefined
-exactly where the bearer believes the prejacent false, so belief in the prejacent suffices for it
-when the bearer's beliefs are consistent. It is defined exactly when the bias of the bearer's
-beliefs on the prejacent is one with which the table lists an interrogative negative question.
-Where
-[repp-2013]'s FALSUM holds along a reflexive relation, the Czech operator is true if defined. The
-particle *náhodou* requires this operator, that is a negated verb on its outer reading.
+expresses and a prior belief against it. The Czech FALSUM is defined at a world where its bearer
+considers the prejacent possible, and it is true there if the prejacent is not in the common ground.
+It is defined exactly when the bias of the bearer's beliefs is one with which an interrogative
+negative question occurs. The particle *náhodou* requires this operator, that is a negated verb on
+its outer reading.
 
 ## Implementation notes
 
-* The table of Czech stars the declarative positive question of the neutral situation as
-  conditioned by information structure. It is admitted in scenario (18) alone, where a contrastive
-  topic claims the initial position.
-* The evidence and the prior belief of a scenario are the chapter's description of the scenario,
-  so they are a function of the scenario and no row records them.
+* The table of Czech stars the declarative positive question of the neutral situation as conditioned
+  by information structure. It is admitted in scenario (18) alone, where a contrastive topic claims
+  the initial position.
+* The evidence and the prior belief of a scenario are the chapter's description of the scenario, so
+  they are a function of the scenario and no row records them.
 * A row records two strategies where the question uses both: Slovenian (28a) fronts the auxiliary
   after an optional *ali*, and Macedonian (32b) fronts the verb before *li*.
-* The two readings of negation are polarities of the proposition the question double-checks,
-  as in [buring-gunlogson-2000]: inner negation checks `¬p`, the negative polarity, and outer
-  negation checks `p`, the positive one.
+* The two readings of negation are polarities of the proposition the question double-checks, as in
+  [buring-gunlogson-2000]: inner negation checks `¬p`, the negative polarity, and outer negation
+  checks `p`, the positive one.
 * In the logical form of a *razve* question, FALSUM is the negative polarity over VERUM of
   [romero-han-2004]. The two operators differ in strength, and the bias depends on the polarities
   alone.
-* `wonder` takes 'want to know' as a parameter, and the only property used of it is that it
-  excludes knowing.
+* `wonder` takes 'want to know' as a parameter, and the only property used of it is that it excludes
+  knowing.
 
 ## TODO
 
 * The condition of [korotkova-2023] that the prejacent of a *razve* question be an abductive
   inference from the evidence is not formalized.
-* The chapter's hypothesis that *náhodou* widens the ordering source of the modal in FALSUM, and
-  its corpus examples of interrogative negative questions, are not formalized.
+* The chapter's hypothesis that *náhodou* widens the ordering source of the modal in FALSUM, and its
+  corpus examples of interrogative negative questions, are not formalized.
 
 ## References
 

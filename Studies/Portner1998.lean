@@ -9,24 +9,25 @@ public import Linglib.Data.Examples.Readers
 # Portner (1998): The progressive in modal semantics
 
 Portner keeps Dowty's idea that the progressive is a necessity operator over inertia worlds and
-explains which worlds those are with Kratzer's ordering semantics. The progressive of an event
-`e` under a description `P` quantifies over the best worlds of a circumstantial modal base,
-`Circ(e, P)`, the facts relevant to whether `e` is completed as an event of type `P`, ranked by an
-ordering source `NI(e)`, the propositions that `e` is not interrupted; it is true when in every
-such world some event of type `P` includes `e` as a nonfinal part. This is the progressive of the
-event semantics, `Aspect.InProgress`.
+explains which worlds those are with Kratzer's ordering semantics. The progressive of an event under
+a description quantifies over the best worlds of a circumstantial modal base, the facts relevant to
+whether the event is completed as described. They are ranked by an ordering source, the propositions
+that the event is not interrupted. The progressive is true if in every such world some event of the
+description includes the event as a nonfinal part.
 
 Since the modal base is fixed by what is internal to the event, a bus that hits Max halfway across
 the street is no part of it, and *Max was crossing the street* (11) comes out true where Dowty's
-inertia worlds, which contain the bus, [make it false](##not_dowtyProg_bus). Since the base also
-depends on the description, the same walk makes (11) true and *Max was walking into the path of an
-oncoming bus* (39) true, the latter under a base that includes the bus; [no single base does
-both](##not_prog_crossing_and_walkIntoBus). A Mary of ordinary abilities was not wiping out the
-Roman army, whose defeat no world compatible with her abilities contains; a Mary who did wipe it out
-has the abilities that put such worlds in the base. These scenarios [decide the paper's
-judgments](##truthValue_rows), where the imperfective of the event semantics over the actual world
-alone, inside which the progressive over a totally realistic base falls
-(`Aspect.progressive_le_imperfective`), gets (11) wrong.
+inertia worlds, which contain the bus, make it false. Since the base also depends on the
+description, the same walk makes (11) true and *Max was walking into the path of an oncoming bus*
+(39) true, the latter under a base that includes the bus. No single base does both. A Mary of
+ordinary abilities was not wiping out the Roman army, whose defeat no world compatible with those
+abilities contains. A Mary who did wipe it out has the abilities that put such worlds in the base.
+
+## Main results
+
+* `Portner1998.not_dowtyProg_bus`: Dowty's progressive makes (11) false.
+* `Portner1998.not_prog_crossing_and_walkIntoBus`: no single base makes both (11) and (39) true.
+* `Portner1998.truthValue_rows`: the truth values of the paper's sentences.
 
 ## Implementation notes
 

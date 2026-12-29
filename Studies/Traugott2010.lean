@@ -11,41 +11,46 @@ public import Studies.Eckardt2006
 /-!
 # Traugott (2010): (Inter)subjectivity and (Inter)subjectification: A Reassessment
 
-A meaning is *subjective* when it codes the speaker's attitude or viewpoint, and *intersubjective*
-when it codes the speaker's attention to the addressee's self-image. The cline of
-(inter)subjectivity orders coded meanings as nonsubjective < subjective < intersubjective
-(`SubjectivityLevel`). The history of an expression is the list of the levels of the meanings it
-came to code, in the order they arose. We say that a history `h` follows the cline,
-`FollowsCline h`, when the position at which a level first occurs, `h.idxOf a`, is monotone in the
-level `a`. Equivalently, the levels coded by any given time form a lower set of the cline
-(`followsCline_iff_forall_prefix`). In such a history a level first arises after every level
-below it (`FollowsCline.idxOf_lt_idxOf`), so an intersubjective meaning is preceded by a
-subjective one.
+A meaning is *subjective* if it codes the speaker's attitude or viewpoint, and *intersubjective* if
+it codes the speaker's attention to the addressee's self-image. The *cline of (inter)subjectivity*
+orders coded meanings as nonsubjective < subjective < intersubjective. The history of an expression
+is the list of the levels of the meanings it came to code, in the order they arose. A history
+follows the cline if the position at which a level first occurs is monotone in the level.
+Equivalently, the levels coded by any given time form a lower set of the cline. An intersubjective
+meaning is then preceded by a subjective one.
 
-The uses of *be going to* are given characters, functions from contexts to interval properties
-(`Examples.Use.denote`): motion with intent is the progressive of movement *go* with an infinitive,
-and the later uses are the reanalysed entry of Eckardt with the event made imminent by the
-subject's intention or by the speaker's assessment. Each use is included in the later ones
-(`monotone_denote`), and a use has the nonsubjective level exactly when its character is constant
-in the context (`level_eq_nonSubjective_iff`).
+The uses of *be going to* denote functions from contexts to interval properties. Motion with intent
+is the progressive of movement *go* with an infinitive, and the later uses are the reanalysed entry
+of Eckardt with the event made imminent by the subject's intention or by the speaker's assessment.
+Each use is included in the later ones, and a use is nonsubjective exactly when its character is
+constant in the context.
 
-The binominals *a piece of*, *a bit of* and *a shred of* pass through the stages Partitive,
-Extended Partitive and Quantifier, and *a bit of* goes on to Degree Modifier and Adjunct. The
-level coded at a stage, `Examples.Stage.level`, is subjective from the Quantifier on, and the
-stages at which the paper attests each item, in their order, follow the cline
-(`followsCline_stages`). The Quantifier is also the least stage by which host-class, syntactic and
-semantic-pragmatic expansion have all occurred, so the stages that meet these three criteria of
-grammaticalization are the subjective ones (`forall_stage_le_iff`).
+The binominals *a piece of*, *a bit of* and *a shred of* pass through the stages Partitive, Extended
+Partitive and Quantifier, and *a bit of* goes on to Degree Modifier and Adjunct. The meaning is
+subjective from the Quantifier on, and the attested stages follow the cline. The Quantifier is also
+the least stage by which host-class, syntactic and semantic-pragmatic expansion have all occurred,
+so the stages that meet these three criteria of grammaticalization are the subjective ones.
+
+## Main results
+
+* `Traugott2010.followsCline_iff_forall_prefix`: a history follows the cline if and only if its
+  levels at any time form a lower set.
+* `Traugott2010.monotone_denote`: each use of *be going to* is included in the later ones.
+* `Traugott2010.level_eq_nonSubjective_iff`: a use is nonsubjective if and only if its character is
+  constant.
+* `Traugott2010.followsCline_stages`: the stages of the binominals follow the cline.
+* `Traugott2010.forall_stage_le_iff`: the stages that meet the criteria of grammaticalization are
+  the subjective ones.
 
 ## Implementation notes
 
-* A history records coded meanings only. *A bit of* is used intersubjectively as a hedge, but
-  that use is pragmatic, and no stage has the intersubjective level.
+* A history records coded meanings only. *A bit of* is used intersubjectively as a hedge, but that
+  use is pragmatic, and no stage has the intersubjective level.
 * `FollowsCline` constrains the first occurrence of each level and not every later meaning. A
   history may return to a lower level, as when an emphatic becomes a plain marker of negation; a
   definition asking each new meaning to weakly cover the previous one would exclude this.
-* Earlier and later meanings of an item coexist, which is why a history is a list and not a
-  single current level.
+* Earlier and later meanings of an item coexist, which is why a history is a list and not a single
+  current level.
 
 ## References
 

@@ -8,41 +8,49 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 /-!
 # Tonhauser, Beaver and Degen (2018): How Projective Is Projective Content? Gradience in Projectivity and At-Issueness
 
-Tonhauser, Beaver and Degen measure how strongly nineteen projective contents of English project
-and how at-issue they are, and draw two conclusions. The first is that projectivity is gradient.
-The contents whose mean projectivity a post hoc comparison tells apart are the edges of a graph,
-and a division of the contents into classes of equal projectivity is a colouring of it. In both
-experiments [two classes do not suffice](##not_colorable_two), and the division into hard and soft
-triggers is not such a colouring: [two soft triggers differ](##soft_not_a_class), while
-[hard and soft triggers do not](##hard_soft_not_adj).
+Tonhauser, Beaver and Degen measure how strongly nineteen projective contents of English project and
+how at-issue they are, and draw two conclusions. The first is that projectivity is gradient. The
+contents whose mean projectivity a post hoc comparison tells apart are the edges of a graph, and a
+division of the contents into classes of equal projectivity is a colouring of it. In both
+experiments two classes do not suffice, and the division into hard and soft triggers is not such a
+colouring. Two soft triggers differ, while hard and soft triggers do not.
 
-The second is the Gradient Projection Principle, that content embedded under an
+The second is the *Gradient Projection Principle*, that content embedded under an
 entailment-cancelling operator projects to the extent that it is not at-issue, which replaces the
-*if and only if* of the Projection Principle of Beaver, Roberts, Simons and Tonhauser by a matter
-of degree. On their definition, `BeaverEtAl2017.AtIssue`, a content without obligatory local
-effect is never at-issue, and the three such contents of Experiment 1a were [more not-at-issue
-than all but one of the rest](##notAtIssueness_lt_of_not_localEffect). The paper draws from the
-principle the prediction that projectivity varies together with not-at-issueness, mathlib's
-`Monovary`, and tests it by regression: [the effect has the predicted sign in all four
-experiments and is significant in three](##atIssuenessEffect_significant_iff).
+*if and only if* of the Projection Principle of Beaver, Roberts, Simons and Tonhauser by a matter of
+degree. On their definition a content without obligatory local effect is never at-issue, and the
+three such contents of Experiment 1a were more not-at-issue than all but one of the rest. The paper
+draws from the principle the prediction that projectivity varies together with not-at-issueness, and
+tests it by regression. The effect has the predicted sign in all four experiments and is significant
+in three.
+
+## Main results
+
+* `TonhauserBeaverDegen2018.not_colorable_two`: two classes of projectivity do not suffice.
+* `TonhauserBeaverDegen2018.soft_not_a_class`: two soft triggers differ in projectivity.
+* `TonhauserBeaverDegen2018.hard_soft_not_adj`: hard and soft triggers do not differ as classes.
+* `TonhauserBeaverDegen2018.notAtIssueness_lt_of_not_localEffect`: contents without obligatory local
+  effect are more not-at-issue.
+* `TonhauserBeaverDegen2018.atIssuenessEffect_significant_iff`: the experiments in which the effect
+  is significant.
 
 ## Implementation notes
 
 * An edge of `distinguished1a` or `distinguished1b` is a pair the printed table stars. A marginal
   mark is not an edge, and the tests are not recomputed.
 * `le_of_adj_of_lt` reads the paper's observation that contents with higher projectivity ratings
-  were also more not-at-issue over the pairs whose projectivity the tables tell apart. The
-  paper's own test of the principle is the regression.
+  were also more not-at-issue over the pairs whose projectivity the tables tell apart. The paper's
+  own test of the principle is the regression.
 * The paper leaves open whether not-at-issueness causes projection or only predicts it.
 
 ## TODO
 
-* The paper argues that the projection calculi of [karttunen-1973], [gazdar-1979], [heim-1983]
-  and [van-der-sandt-1992] predict uniformly high projectivity for the seventeen
-  presuppositions, none of which was under a plug or a filter. Deriving that prediction from
-  `Studies/Karttunen1973.lean`, `Studies/Gazdar1979.lean` and `Studies/Heim1983.lean` needs the
-  experimental stimuli as derivations of those calculi; here the prediction is met only by its
-  consequence, that no two presuppositions are told apart, which `not_colorable_two` refutes.
+* The paper argues that the projection calculi of [karttunen-1973], [gazdar-1979], [heim-1983] and
+  [van-der-sandt-1992] predict uniformly high projectivity for the seventeen presuppositions, none
+  of which was under a plug or a filter. Deriving that prediction from `Studies/Karttunen1973.lean`,
+  `Studies/Gazdar1979.lean` and `Studies/Heim1983.lean` needs the experimental stimuli as
+  derivations of those calculi; here the prediction is met only by its consequence, that no two
+  presuppositions are told apart, which `not_colorable_two` refutes.
 
 ## References
 

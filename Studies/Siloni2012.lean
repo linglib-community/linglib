@@ -9,59 +9,49 @@ public import Linglib.Semantics.Plurality.Groups
 /-!
 # Siloni (2012): Reciprocal Verbs and Symmetry
 
-This file formalizes Siloni's split of reciprocal verbs, the predicates expressing
-reciprocity without an anaphoric object, by the locus of reciprocalization, the lexicon or the
-syntax (`Reciprocal.Formation`, Reinhart and Siloni's lex-syn parameter, building on
-Siloni (2008)), and its derivation of nine clustering properties from that split alone.
-Reciprocalization eliminates the internal argument position and leaves the subject carrying
-both profiles' entailments, as a bundled complex role in the lexicon ((35) and (36),
-`reciprocalize`) or as two roles assigned separately by last-resort parasitic assignment in the
-syntax ((43), `Merger`, which also derives the ban on derived subjects and the ECM derivation
-(63)). Both loci share Landman's group operators: a symmetric verb is a set of atomic
-events whose complex role assigns the group of two singular individuals, related to its base by
-the meaning postulate of footnote 17 (`IsSymmetricVerb`), from which the underlying directional
-events of (41) follow (`IsSymmetricVerb.exists_underlyingReading`); the syntactic reciprocal
-has the accumulation reading (46b) and the packed singular reading (47), whose content
-coincides with the symmetric verb's (`GroupEventReading.underlyingReading`). The "I" reading of
-embedded reciprocals (Higginbotham) needs a sub-event reading and a sole-role subject, so both
-verb types lack it (`I_reading_iff_periphrastic`); the periphrastic sub-event reading is derived
-from Heim, Lasnik and May's LF (`accumulation_of_eachOtherLF`).
+A *reciprocal verb* expresses reciprocity without an anaphoric object. Siloni splits these verbs by
+the locus of reciprocalization, the lexicon or the syntax, which is the lex-syn parameter of
+Reinhart and Siloni, and derives nine clustering properties from the split.
 
-The nine properties of the conclusion are each a literal of one of four affordances of the
-locus, plural events (generalization (29)), stored outputs, the roles of two predicates, and
-obligatory accusative reduction (`Affordance.Available`, `Property.Holds`); the concluding
-cluster and the complementarity of the two clusters are theorems (`lexical_properties`,
-`holds_syntactic_iff`). The case against an object-clitic analysis of *se* (section 3) is three
-diagnostics on which the transitive grid and the reciprocalized grid diverge and the data side
-with reciprocalization: Czech depictive case (`depictive_diagnostic`), comparative-ellipsis
-remnants (`ellipsis_diagnostic`) and Kayne's causative causee (`causative_diagnostic`).
-The count-adverbial contrast of (15) and (16) is modelled by five atomic mutual events with
-inaccessible parts against five accumulation events with ten accessible directional parts
-(`mutualEvent_not_subEventReading`, `accumulated_subEventReading`); the mutual events form a
-symmetric verb in the sense of footnote 17 (`isSymmetricVerb_hitnashek`). The discontinuous
-construction is the dyadic entry of footnote 43 (`IsDyadicSymmetricVerb`), whose subject bears
-the complex role and whose comitative bears the empty [Ø-WITH] role. Its postulate gives the
-subject and the comitative symmetric underlying content
-(`IsDyadicSymmetricVerb.underlyingReading_of_discontinuous`), but it does not by itself make
-*Dan kissed with Dina* entail *Dina kissed with Dan* (73) (`exists_discontinuous_not_comm`).
+Reciprocalization eliminates the internal argument position and leaves the subject with both roles,
+as a bundled complex role in the lexicon (35), (36) or as two roles assigned separately in the
+syntax (43). A lexical reciprocal is a *symmetric verb*, a set of atomic events whose complex role
+assigns the group of two singular individuals, related to its base by the meaning postulate of
+footnote 17. The syntactic reciprocal has an accumulation reading (46b) and a singular reading (47),
+whose content coincides with that of the symmetric verb. Both types lack the "I" reading of embedded
+reciprocals, which needs a sub-event reading and a subject with a single role.
+
+The nine properties each depend on one of four affordances of the locus, plural events (29), stored
+outputs, the roles of two predicates, and obligatory accusative reduction. Three diagnostics tell
+against an object-clitic analysis of *se* (section 3), Czech depictive case, comparative ellipsis
+and Kayne's causative causee. In the discontinuous construction the subject bears the complex role
+and the comitative an empty one (footnote 43). The postulate for it does not by itself make *Dan
+kissed with Dina* entail *Dina kissed with Dan* (73).
+
+## Main results
+
+* `Siloni2012.lexical_properties`: the properties of reciprocal verbs formed in the lexicon.
+* `Siloni2012.holds_syntactic_iff`: the two clusters of properties are complementary.
+* `Siloni2012.I_reading_iff_periphrastic`: only periphrastic reciprocals have the "I" reading.
+* `Siloni2012.IsSymmetricVerb.exists_underlyingReading`: the directional events underlying a
+  symmetric verb.
+* `Siloni2012.exists_discontinuous_not_comm`: the discontinuous construction need not be symmetric.
 
 ## Implementation notes
 
-* Profiles are the Dowty substrate's `EntailmentProfile` over a transitive `RoleList`; the
-  bundled complex role is the join of the subject's and the object's profiles, and a complex
-  role is one with both Proto-Agent and Proto-Patient content.
-* The affordances of a locus are the four parameters the paper's mechanisms turn on; the
-  properties are derived from them and not recorded per formation. The exceptions the paper
-  notes, Czech reciprocal event nominals (Hron) and English *kiss* and *hug* resisting
-  the discontinuous construction (footnote 32), are recorded in the docstrings.
-* The counting model takes events and individuals to be Landman's model on directional events
-  and on the two participants (`GroupStructure.finsetModel`), with a group for each round of
-  kissing and one for Dan and Rina; the participants' roles are read off the parity of the
-  directional event.
+* Profiles are the Dowty substrate's `EntailmentProfile` over a transitive `RoleList`; the bundled
+  complex role is the join of the subject's and the object's profiles, and a complex role is one
+  with both Proto-Agent and Proto-Patient content.
+* The affordances of a locus are the four parameters the paper's mechanisms turn on; the properties
+  are derived from them and not recorded per formation. The exceptions the paper notes, Czech
+  reciprocal event nominals (Hron) and English *kiss* and *hug* resisting the discontinuous
+  construction (footnote 32), are recorded in the docstrings.
+* The counting model takes events and individuals to be Landman's model on directional events and on
+  the two participants (`GroupStructure.finsetModel`), with a group for each round of kissing and
+  one for Dan and Rina; the participants' roles are read off the parity of the directional event.
 * Footnote 17 takes the members of the pair to be singular individuals, and Landman's group
-  formation is defined on sums of individuals, so its postulate is stated for individuals;
-  without that, a "pair" with one member below the other would have the larger member as its
-  sum.
+  formation is defined on sums of individuals, so its postulate is stated for individuals; without
+  that, a "pair" with one member below the other would have the larger member as its sum.
 
 ## References
 

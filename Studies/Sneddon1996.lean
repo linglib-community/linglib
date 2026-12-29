@@ -5,31 +5,39 @@ public import Linglib.Phonology.Segmental.NaturalClass
 public import Linglib.Data.Wordlist.Sneddon1996
 
 /-!
-# Sneddon (1996): sound changes in complex words
+# Sneddon (1996): Sound changes in complex words
 
-Sneddon's grammar of Indonesian gives the nasal that ends the prefixes *meN-* and *peN-* by
-lists of the sounds a base may begin with: *m* before *b*, *p*, *f*; *n* before *d*, *t*, *c*,
-*j*, *sy*, *z*; *ny* before *s*; *ng* before a vowel and before *g*, *k*, *h*, *kh*; and no
-nasal before the other consonants, with an initial *p*, *t*, *s* or *k* lost. The Indonesian
-phonology language file derives the nasal from the place of the following obstruent, and [the two
-agree on every phoneme](##juncture_eq_of_mem_rules): each list's nasal [is homorganic with its
-obstruents](##homorganic_iff_of_mem_rules), the palatal before *s* excepted. Since *k* and *s*
-are lost, [a derived form does not determine its base](##prefixN_k_cons). A base that keeps
-its initial, as borrowings may, has [the nasal of the same place](##junctureRetained_eq_iff),
-so that a kept *s* follows *n*. The prefixes *ber-*, *per-* and *ter-* lose their *r* before a
-base in *r* and before one such as *serta*. Of the derivations the grammar prints for these
-rules and their exceptions, [the rules give all but those it calls irregular](##derived_iff).
+Sneddon's grammar of Indonesian gives the nasal that ends the prefixes *meN-* and *peN-* by lists of
+the sounds a base may begin with. The nasal is *m* before *b*, *p*, *f*, *n* before *d*, *t*, *c*,
+*j*, *sy*, *z*, *ny* before *s*, and *ng* before a vowel and before *g*, *k*, *h*, *kh*. There is no
+nasal before the other consonants, with an initial *p*, *t*, *s* or *k* lost. The nasal can instead
+be derived from the place of the following obstruent, and the two agree on every phoneme. Each
+list's nasal is homorganic with its obstruents, the palatal before *s* excepted. Since *k* and *s*
+are lost, a derived form does not determine its base. A base that keeps its initial, as borrowings
+may, has the nasal of the same place, so that a kept *s* follows *n*. The prefixes *ber-*, *per-*
+and *ter-* lose their *r* before a base in *r* and before one such as *serta*. Of the derivations
+the grammar prints for these rules and their exceptions, the rules give all but those it calls
+irregular.
+
+## Main results
+
+* `Sneddon1996.juncture_eq_of_mem_rules`: the lists agree with the nasal derived from place.
+* `Sneddon1996.homorganic_iff_of_mem_rules`: the nasal is homorganic with its obstruent, except
+  before *s*.
+* `Sneddon1996.prefixN_k_cons`: a derived form does not determine its base.
+* `Sneddon1996.junctureRetained_eq_iff`: the nasal before a base that keeps its initial.
+* `Sneddon1996.derived_iff`: the rules give all the printed derivations but the irregular ones.
 
 ## Implementation notes
 
-* The grammar states its rules in spelling. The nasal before *c*, *j* and *sy* is the *n* it
-  writes, and the two vowels spelled *e* are told apart in the segments of each form.
-* A form is read through its glyphs in PHOIBLE's Standard Indonesian inventory, which lacks
-  the palatal glide. [Every form is read](##segmentsOf_all), so no derivation holds for want of
-  a reading.
+* The grammar states its rules in spelling. The nasal before *c*, *j* and *sy* is the *n* it writes,
+  and the two vowels spelled *e* are told apart in the segments of each form.
+* A form is read through its glyphs in PHOIBLE's Standard Indonesian inventory, which lacks the
+  palatal glide. [Every form is read](##segmentsOf_all), so no derivation holds for want of a
+  reading.
 * The bases marked as borrowed are the eight the grammar gives as borrowings that keep their
-  initial. Where the grammar calls a loss irregular, of the *p* of a base such as *percaya*
-  after *meN-* or of the *r* of a prefix before one, both outcomes are allowed.
+  initial. Where the grammar calls a loss irregular, of the *p* of a base such as *percaya* after
+  *meN-* or of the *r* of a prefix before one, both outcomes are allowed.
 
 ## TODO
 

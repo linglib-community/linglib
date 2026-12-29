@@ -5,39 +5,33 @@ public import Linglib.Semantics.Quantifier.Global
 /-!
 # Westerståhl (2017): Sameness
 
-Westerståhl asks what it means for a quantifier, given on every universe, to be the same
-quantifier on each. Two properties bear on the question. A quantifier is closed under isomorphism
-when equivalent universes give it the same value on matching arguments. It satisfies extension
-when its value at given arguments does not change as the universe grows around them. The paper's
-proposal is to take the two together as the definition of sameness. For determiner denotations
-that is `Quantifier.Det.Family.Constant`, invariance along every embedding of universes.
+Westerståhl asks what it means for a quantifier, given on every universe, to be the same quantifier
+on each. Two properties bear on the question. A quantifier is *closed under isomorphism* if
+equivalent universes give it the same value on matching arguments. It satisfies *extension* if its
+value at given arguments does not change as the universe grows around them. Westerståhl proposes to
+take the two together as the definition of sameness. On finite universes an isomorphism-closed
+quantifier of type ⟨1⟩ is given by a tree of numbers, and it satisfies extension when that tree is
+cardinal and is monotone when the tree is scope monotone. Among the isomorphism-closed quantifiers
+that are monotone on every universe, those satisfying extension are the quantifier that never holds
+and the quantifiers *at least `k`*. Every isomorphism-closed quantifier is nonetheless recovered
+from one that satisfies both properties. Its relativization is a conservative constant determiner
+denotation, and the quantifier is that denotation with the universe as restrictor.
 
-This file proves the paper's results about quantifiers of type ⟨1⟩, the global quantifiers of
-`Quantifier/Global.lean`, on finite universes. An isomorphism-closed quantifier is given by a tree
-of numbers, and it satisfies extension when that tree is cardinal and is monotone when the tree is
-scope monotone. Among the isomorphism-closed quantifiers that are monotone on every universe, those
-satisfying extension are the quantifier that never holds and the quantifiers *at least `k`*. Every
-isomorphism-closed quantifier is nonetheless recovered from one that satisfies both properties: its
-relativization is a conservative constant determiner denotation, and the quantifier is that
-denotation with the universe as restrictor.
-
-For the monotone quantifiers the paper proposes a weaker condition. Such a quantifier holds of the
-sets with at least `f n` members on a universe of `n` individuals, and it is smooth when adding
-one individual to the universe leaves `f` unchanged or raises it by one. The universal quantifier
-and *more than half* are smooth. Of the paper's two test quantifiers, the first is *more than
-half*, and the second, which differs from it on universes of odd size, is not smooth. The
-quantifier that is universal on universes of even size and existential on the others is not
-smooth either.
+For the monotone quantifiers Westerståhl proposes a weaker condition. Such a quantifier holds of the
+sets with at least `f n` members on a universe of `n` individuals, and it is *smooth* if adding one
+individual to the universe leaves `f` unchanged or raises it by one. The universal quantifier and
+*more than half* are smooth. The quantifier that is universal on universes of even size and
+existential on the others is not.
 
 ## Implementation notes
 
-The paper states extension for an inclusion `M ⊆ M'` of universes. A type is not a subset of
-another type, so `Quantifier.Family.Ext` is stated for a subset `M` of a universe `β` and the
-universe `↥M`. Universes are finite types, as throughout that file, which is
-the paper's setting for its results on monotone quantifiers.
+The paper states extension for an inclusion `M ⊆ M'` of universes. A type is not a subset of another
+type, so `Quantifier.Family.Ext` is stated for a subset `M` of a universe `β` and the universe `↥M`.
+Universes are finite types, as throughout that file, which is the paper's setting for its results on
+monotone quantifiers.
 
-A quantifier that never holds on a universe of `n` individuals has minimum size `n + 1`; `Smooth`
-is stated for any function, and the minimum sizes below satisfy `f n ≤ n + 1`.
+A quantifier that never holds on a universe of `n` individuals has minimum size `n + 1`; `Smooth` is
+stated for any function, and the minimum sizes below satisfy `f n ≤ n + 1`.
 
 ## TODO
 

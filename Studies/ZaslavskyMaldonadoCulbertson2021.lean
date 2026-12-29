@@ -11,26 +11,33 @@ person space has eleven referents, built from the speaker, the addressee and oth
 two or more of them. A speaker's meaning for a referent spreads over the space in proportion to
 $\exp(-\gamma d)$, $d$ a weighted Hamming distance between the referents' features, and a pronoun
 system is an encoder of meanings into forms. Zwicky's generalization, that no language gives the
-inclusive the form of the second person to the exclusion of the exclusive, is where the paper's
-models part: weighting the speaker and the addressee alike rates the unattested second-inclusive
-system as efficient as attested ones, while weighting the speaker sixteen times the addressee, the
-egocentric model, separates them. With the weights alike, exchanging the speaker and the addressee
+inclusive the form of the second person to the exclusion of the exclusive, is where the models part.
+Weighting the speaker and the addressee alike rates the unattested second-inclusive system as
+efficient as attested ones, while weighting the speaker sixteen times the addressee, the
+*egocentric* model, separates them. With the weights alike, exchanging the speaker and the addressee
 is a symmetry of the meanings, and under a need distribution that the exchange also preserves an
-encoder and its exchange have [the same complexity](##complexity_comap) and [the same
-accuracy](##accuracy_comap). The second-inclusive system is the exchange of a first-inclusive one,
-so the unbiased model [values the two exactly alike](##objective_secondInclusive) unless the need
-distribution tells the speaker from the addressee: the separation needs the egocentric weights or an
-asymmetric need. Harbour's two person features, by contrast, [generate the partition of the first
-system's groups and never that of the
-second's](##groupPartition_mem_image_setting_partition), Zwicky's
-tripartition: a hard constraint where the paper finds a soft bias.
+encoder and its exchange have the same complexity and the same accuracy. The second-inclusive system
+is the exchange of a first-inclusive one, so the unbiased model values the two exactly alike unless
+the need distribution tells the speaker from the addressee. The separation needs the egocentric
+weights or an asymmetric need. Harbour's two person features, by contrast, generate the partition of
+the first system's groups and never that of the second's, Zwicky's tripartition.
+
+## Main results
+
+* `ZaslavskyMaldonadoCulbertson2021.complexity_comap`,
+  `ZaslavskyMaldonadoCulbertson2021.accuracy_comap`: an encoder and its exchange have the same
+  complexity and accuracy.
+* `ZaslavskyMaldonadoCulbertson2021.objective_secondInclusive`: the unbiased model values the two
+  systems alike.
+* `ZaslavskyMaldonadoCulbertson2021.groupPartition_mem_image_setting_partition`: which system's
+  groups Harbour's features generate.
 
 ## Implementation notes
 
-The paper encodes number in two bits that its unbiased model counts as one feature; here the
-number term of the distance is whether the numbers differ. The precision $\gamma$, which the
-paper fixes from the speaker's memory capacity, and the need distribution, which it infers from
-corpora, are parameters.
+The paper encodes number in two bits that its unbiased model counts as one feature; here the number
+term of the distance is whether the numbers differ. The precision $\gamma$, which the paper fixes
+from the speaker's memory capacity, and the need distribution, which it infers from corpora, are
+parameters.
 
 ## References
 

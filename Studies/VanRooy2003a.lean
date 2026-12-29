@@ -8,49 +8,56 @@ public import Linglib.Semantics.Questions.Partition.OfProps
 # Van Rooy (2003): Negative polarity items in questions
 
 A negative polarity item weakens the positive answer of the question it stands in, most often by
-widening a domain. A questioner uses one when it makes the question stronger, and the strength of
-a question is its entropy under the prior of the questioner, the average informativity of its
-answers. The strength of an assertion is fixed by entailment, whereas the strength of a question
-varies with what the questioner expects.
+widening a domain. A questioner uses one when it makes the question stronger, and the strength of a
+question is its entropy under the prior of the questioner, the average informativity of its answers.
+The strength of an assertion is fixed by entailment, whereas the strength of a question varies with
+what the questioner expects.
 
 For a polar question the entropy is the binary entropy of the probability of the positive answer.
-Weakening the positive answer therefore [raises the entropy exactly when it makes that answer more
-likely without carrying it past the old negative answer](##VanRooy2003a.entropy_polar_lt_iff).
-This holds only if the negative answer was the more likely one, which is the generalization of
-Borkin and of Krifka, and [it fails for every weakening when the positive answer was at least as
-likely](##VanRooy2003a.not_entropy_polar_lt_of_half_le). In that case [a positive polarity
-item, which strengthens the positive answer, can raise the
-entropy](##VanRooy2003a.entropy_polar_lt_iff_of_superset). A question that is settled becomes
-[stronger whenever weakening leaves it open](##VanRooy2003a.entropy_polar_lt_of_measure_eq_zero),
-which is the comparison of Kadmon and Landman. In the subject position of a constituent question
-the item widens the domain of the wh-phrase, the wider question is finer, and [its entropy is at
-least as high under every prior](##VanRooy2003a.entropy_ofProps_image_mono).
+Weakening the positive answer therefore raises the entropy exactly when it makes that answer more
+likely without carrying it past the old negative answer. This holds only if the negative answer was
+the more likely one, which is the generalization of Borkin and of Krifka, and it fails for every
+weakening when the positive answer was at least as likely. In that case a positive polarity item,
+which strengthens the positive answer, can raise the entropy. A question that is settled becomes
+stronger whenever weakening leaves it open, which is the comparison of Kadmon and Landman. In the
+subject position of a constituent question the item widens the domain of the wh-phrase, the wider
+question is finer, and its entropy is at least as high under every prior.
 
 A minimizer such as *lift a finger* presupposes, as *even* does, that the question is settled for
-each salient alternative, while the question itself must be open. Since each alternative entails
-the minimal value, [every alternative is settled
-negatively](##VanRooy2003a.measure_alternative_eq_zero), which is the rhetorical reading.
+each salient alternative, while the question itself must be open. Since each alternative entails the
+minimal value, every alternative is settled negatively, which is the rhetorical reading.
 
 ## Main definitions
 
 * `VanRooy2003a.entropy`: the informativity value of a partition question under a prior.
 
+## Main results
+
+* `VanRooy2003a.entropy_polar_lt_iff`: when weakening the positive answer raises the entropy.
+* `VanRooy2003a.not_entropy_polar_lt_of_half_le`: it fails if the positive answer was at least as
+  likely.
+* `VanRooy2003a.entropy_polar_lt_of_measure_eq_zero`: a settled question becomes stronger if
+  weakening leaves it open.
+* `VanRooy2003a.entropy_ofProps_image_mono`: widening the domain of a wh-phrase does not lower the
+  entropy.
+* `VanRooy2003a.measure_alternative_eq_zero`: a minimizer settles every alternative negatively.
+
 ## Implementation notes
 
-* A question is a partition of the worlds, a `Setoid`, and worlds are finite and discrete, as in
-  the paper's examples. Entropy is taken with the natural logarithm; the comparisons do not
-  depend on the base.
-* The presupposition of an *even*-type item is stated as a hypothesis on the prior: each
-  alternative has probability zero or one.
+* A question is a partition of the worlds, a `Setoid`, and worlds are finite and discrete, as in the
+  paper's examples. Entropy is taken with the natural logarithm; the comparisons do not depend on
+  the base.
+* The presupposition of an *even*-type item is stated as a hypothesis on the prior: each alternative
+  has probability zero or one.
 
 ## TODO
 
 * An item in the predicate position of a constituent question weakens the predicate for each
-  individual of the domain. With independent individuals the entropy of the question is the sum
-  of the binary entropies of the individuals, and the polar comparison applies to each summand.
-* Entropy is a case of utility. When the decision problem is to find the true answer to a
-  question finer than the one asked, the expected utility value of a question is its entropy.
-  The value of information of negative entropy is not yet in the library.
+  individual of the domain. With independent individuals the entropy of the question is the sum of
+  the binary entropies of the individuals, and the polar comparison applies to each summand.
+* Entropy is a case of utility. When the decision problem is to find the true answer to a question
+  finer than the one asked, the expected utility value of a question is its entropy. The value of
+  information of negative entropy is not yet in the library.
 
 ## References
 

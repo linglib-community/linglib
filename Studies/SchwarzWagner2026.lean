@@ -21,15 +21,23 @@ public import Studies.TrinhHaida2015
 # Schwarz and Wagner (2026): Resolving Symmetry without Constraining Alternatives
 
 Katzir and Fox let an implicature negate only alternatives no more complex than the assertion.
-Schwarz and Wagner let it negate anything and constrain the output: a strengthening is [blocked
-when it entails a simplex meaning stronger than the assertion](##blocked_iff), so the assertion
-must be [a strongest simplex meaning it entails](##minimalFor_iff_not_blocked). The two constraints
-are [the conjuncts of Sauerland's secondary implicature](##isSecondaryImplicature_iff_not_blocked),
-and blocking is [Katzir's own principle](##blocked_iff_katzir_blocked) read at the strengthened
-meaning. The examples are corners of a square of opposition, differing in which corners are lexical:
-[blocking misjudges only (76b)](##blocked_misjudges_iff), [the filter with a stalemate four
-rows](##filter_misjudges_iff). Blocking also [rules out free choice](##blocked_freeChoice), which
-the paper does not discuss.
+Schwarz and Wagner let it negate anything and constrain the output. A strengthening is *blocked* if
+it entails a simplex meaning stronger than the assertion, so the assertion must be a strongest
+simplex meaning it entails. The two constraints are the conjuncts of Sauerland's secondary
+implicature, and blocking is Katzir's own principle read at the strengthened meaning. The examples
+are corners of a square of opposition, differing in which corners are lexical. Blocking also rules
+out free choice.
+
+## Main results
+
+* `SchwarzWagner2026.blocked_iff`: when a strengthening is blocked.
+* `SchwarzWagner2026.minimalFor_iff_not_blocked`: the assertion must be a strongest simplex meaning
+  the strengthening entails.
+* `SchwarzWagner2026.isSecondaryImplicature_iff_not_blocked`: the two constraints and Sauerland's
+  secondary implicature.
+* `SchwarzWagner2026.blocked_misjudges_iff`, `SchwarzWagner2026.filter_misjudges_iff`: the examples
+  that each constraint misjudges.
+* `SchwarzWagner2026.blocked_freeChoice`: blocking rules out free choice.
 
 ## Implementation notes
 
@@ -42,9 +50,9 @@ the paper does not discuss.
 * One grammar covers the examples. Its clauses compose by Functional Application in the reader of
   worlds, to the hub's determiners at a restrictor and a predicate's extension in each world, the
   square `sqAt`. *Permitted*, *required* and *optional* are those determiners over the deontic
-  alternatives, parallel to *some*, *all* and *not all* on the paper's own account of (52). A
-  `Case` is a prejacent with its lexicon, and each lexicon lists only the words the paper's
-  discussion of that example uses.
+  alternatives, parallel to *some*, *all* and *not all* on the paper's own account of (52). A `Case`
+  is a prejacent with its lexicon, and each lexicon lists only the words the paper's discussion of
+  that example uses.
 * `optional` is the O corner, [not strictly symmetric with *required*](##not_isSymmetric_O), as the
   paper argues from (54) and [(55)](##compl_O_eq_A). On the `I \ A` of [swanson-2010], [both
   readings of (52) are blocked](##blocked_of_sdiff_mem) and [both continuations in (54) are

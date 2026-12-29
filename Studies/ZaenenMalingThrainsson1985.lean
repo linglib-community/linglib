@@ -13,48 +13,51 @@ public import Linglib.Data.Languages
 /-!
 # Zaenen, Maling and Thráinsson (1985): Case and grammatical functions
 
-This file formalizes [zaenen-maling-thrainsson-1985]'s account of the Icelandic passive and of
-its German look-alike. A verb's arguments are thematic roles, some of which the verb marks with
-an idiosyncratic case (`Arg`). Association principles map the roles onto the grammatical
-functions SUBJ, OBJ and 2OBJ, one function to a role; the passive is an operation on functions
-that suppresses SUBJ and makes OBJ the SUBJ (`GF.passive`); and only afterwards does default
-case marking give the highest function without a case the nominative and the next the
-accusative (`Principles.defaultCase`), so idiosyncratic case [survives the
-passive](##Principles.defaultCase_of_valued). Every association principle is universal but one
-(`Principles`): Icelandic links a case-marked theme to the lowest function available
-(`Principles.icelandic`), German any case-marked role to 2OBJ (`Principles.german`).
+Zaenen, Maling and Thráinsson compare the Icelandic passive with its German look-alike. A verb's
+arguments are thematic roles, some of which the verb marks with an *idiosyncratic* case.
+*Association principles* map the roles onto the grammatical functions SUBJ, OBJ and 2OBJ, one
+function to a role. The passive is an operation on functions that suppresses SUBJ and makes OBJ the
+SUBJ. Only afterwards does default case marking give the highest function without a case the
+nominative and the next the accusative, so idiosyncratic case survives the passive. Every
+association principle is universal but one. Icelandic links a case-marked theme to the lowest
+function available, and German any case-marked role to 2OBJ.
 
-That one principle separates the two languages. [*Honum var hjálpað* and *Ihm wurde
-geholfen*](##helped_passives) are passives with the same lone dative, which is the subject in
-Icelandic and in German is not. Icelandic gives a dative–accusative verb
-[two passives](##gefa_passives), with a dative subject and a nominative retained object or the
-reverse, and a case-marked theme [passivizes exactly when it is the only
-object](##icelandic_theme_passive); German [allows no verb two case-marked
-arguments](##german_associations_eq_empty), and its subjects are all nominative. The
-subjecthood tests of both languages target SUBJ whatever its case: [each of the paper's
-judgments](##rows_subject) on raising, reflexivization, inversion, extraction, postposing,
-ellipsis, control, relative reduction and passive is acceptable exactly when the argument tested
-is assigned SUBJ.
+That one principle separates the two languages. *Honum var hjálpað* and *Ihm wurde geholfen* are
+passives with the same lone dative, which is the subject in Icelandic and in German is not.
+Icelandic gives a dative–accusative verb two passives, with a dative subject and a nominative
+retained object or the reverse, and a case-marked theme passivizes exactly when it is the only
+object. German allows no verb two case-marked arguments, and its subjects are all nominative. The
+subjecthood tests of both languages target SUBJ whatever its case.
+
+## Main results
+
+* `ZaenenMalingThrainsson1985.Principles.defaultCase_of_valued`: idiosyncratic case survives default
+  case marking.
+* `ZaenenMalingThrainsson1985.helped_passives`: the passives of *help* in the two languages.
+* `ZaenenMalingThrainsson1985.gefa_passives`: the two passives of an Icelandic dative–accusative
+  verb.
+* `ZaenenMalingThrainsson1985.icelandic_theme_passive`: when a case-marked theme passivizes.
+* `ZaenenMalingThrainsson1985.rows_subject`: the subjecthood tests target SUBJ.
 
 ## Implementation notes
 
-* The roles are the traditional labels of `ArgumentStructure.ThetaRole`, stored in the
-  thematic structure rather than derived as the library's role labels are, since the paper's
-  thematic level is a list of labelled roles. The paper gives no thematic structure for *þykja*,
-  *finnast*, *sakna*, *vanta*, *gefallen* and *übel sein*, whose subjects or datives are
-  experiencers here, nor for *abhören*, whose roles follow *biðja*'s.
-* An association is an injective map from the arguments to the functions, functional
-  uniqueness being injectivity. Default case marking is `CaseRule.inOrder` on the functions,
-  highest first, a function no argument bears having an absent slot, and a pass keeps a case
-  already valued, which is the persistence of idiosyncratic case.
+* The roles are the traditional labels of `ArgumentStructure.ThetaRole`, stored in the thematic
+  structure rather than derived as the library's role labels are, since the paper's thematic level
+  is a list of labelled roles. The paper gives no thematic structure for *þykja*, *finnast*,
+  *sakna*, *vanta*, *gefallen* and *übel sein*, whose subjects or datives are experiencers here, nor
+  for *abhören*, whose roles follow *biðja*'s.
+* An association is an injective map from the arguments to the functions, functional uniqueness
+  being injectivity. Default case marking is `CaseRule.inOrder` on the functions, highest first, a
+  function no argument bears having an absent slot, and a pass keeps a case already valued, which is
+  the persistence of idiosyncratic case.
 * The case frame of a clause gives the case of its SUBJ apart from those of its OBJ and 2OBJ, so a
   clause with no SUBJ has a case frame with no subject. The rows give the cases in order only.
-* Principle (61a) fixes no order among the objects, which gives *gefa* its two associations
-  (63); it is read as giving SUBJ to the first role the language-specific principle leaves free,
-  the order of the thematic structures in (58), (60) and (63).
-* Default case marking assigns two cases, so a third function without idiosyncratic case
-  receives none; no verb of the paper presents one. The agent phrase of (53a) is dropped, as the
-  paper drops it.
+* Principle (61a) fixes no order among the objects, which gives *gefa* its two associations (63); it
+  is read as giving SUBJ to the first role the language-specific principle leaves free, the order of
+  the thematic structures in (58), (60) and (63).
+* Default case marking assigns two cases, so a third function without idiosyncratic case receives
+  none; no verb of the paper presents one. The agent phrase of (53a) is dropped, as the paper drops
+  it.
 
 ## References
 

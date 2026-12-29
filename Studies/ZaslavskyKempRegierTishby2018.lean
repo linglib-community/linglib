@@ -6,39 +6,44 @@ public import Linglib.Core.InformationTheory.ChannelCapacity
 /-!
 # Zaslavsky, Kemp, Regier and Tishby (2018): Efficient Compression in Color Naming
 
-[zaslavsky-kemp-regier-tishby-2018] hypothesize that color naming systems trade off the complexity
-of the lexicon against the accuracy of communication as the Information Bottleneck principle
-prescribes. The communication model, its objective and the form of its optima are those of
-`InformationBottleneck`; this file holds what the paper adds to them.
+Zaslavsky and colleagues hypothesize that color naming systems trade off the complexity of the
+lexicon against the accuracy of communication as the Information Bottleneck principle prescribes. A
+language is scored by its *efficiency loss*, the deviation of its objective from the optimum at the
+fitted trade-off, divided by that trade-off.
 
-A language is scored by its efficiency loss, the deviation of its objective from the optimum at
-the fitted trade-off divided by that trade-off (`efficiencyLoss`).
+The cognitive source is the least informative source (SI §2). A *least informative prior* of a
+naming distribution maximizes the entropy of the meaning less its conditional entropy given the word
+(S10). That objective is the complexity of the lexicon (S11), so the least informative priors are
+the capacity-achieving priors and, with positive mass everywhere, the fixed points of the
+Blahut–Arimoto update. The complexity is also the word average of the divergence of the posterior
+from the prior (S12). The universal source averages the least informative priors of the languages
+(S13).
 
-The cognitive source is the least informative source of the SI (§2). A least informative prior
-of a naming distribution maximizes the entropy of the meaning less its conditional entropy given
-the word (`IsLeastInformative`, eq. S10); that objective is the complexity of the lexicon
-(`measureEntropy_sub_condEntropy`, eq. S11), so the least informative priors are the
-capacity-achieving priors (`isLeastInformative_iff`) and, with positive mass everywhere, the
-fixed points of the Blahut–Arimoto update of [blahut-1972] and [arimoto-1972]
-(`IsLeastInformative.eq_blahutArimoto`). The complexity is also the word average of the
-divergence of the posterior from the prior (`complexity_eq_sum_klDiv_posterior`, eq. S12), and the
-universal source averages the least informative priors of the languages (`averagePrior`,
-eq. S13).
+## Main results
+
+* `ZaslavskyKempRegierTishby2018.measureEntropy_sub_condEntropy`: the objective is the complexity of
+  the lexicon.
+* `ZaslavskyKempRegierTishby2018.isLeastInformative_iff`: the least informative priors are the
+  capacity-achieving ones.
+* `ZaslavskyKempRegierTishby2018.IsLeastInformative.eq_blahutArimoto`: they are fixed points of the
+  Blahut–Arimoto update.
+* `ZaslavskyKempRegierTishby2018.complexity_eq_sum_klDiv_posterior`: complexity as an average
+  divergence of posterior from prior.
 
 ## Implementation notes
 
-* The efficiency loss `ε_l` divides the minimal deviation by the fitted `β_l`; the fit itself is
-  a numerical optimization outside the formalization. The empirical encoders of the World Color
-  Survey are not in the library.
+* The efficiency loss `ε_l` divides the minimal deviation by the fitted `β_l`; the fit itself is a
+  numerical optimization outside the formalization. The empirical encoders of the World Color Survey
+  are not in the library.
 
 ## References
 
-* [N. Zaslavsky, C. Kemp, T. Regier and N. Tishby, *Efficient compression in color naming and
-  its evolution* (2018)][zaslavsky-kemp-regier-tishby-2018]
+* [N. Zaslavsky, C. Kemp, T. Regier and N. Tishby, *Efficient compression in color naming and its
+  evolution* (2018)][zaslavsky-kemp-regier-tishby-2018]
 * [R. E. Blahut, *Computation of channel capacity and rate-distortion functions*
   (1972)][blahut-1972]
-* [S. Arimoto, *An algorithm for computing the capacity of arbitrary discrete memoryless
-  channels* (1972)][arimoto-1972]
+* [S. Arimoto, *An algorithm for computing the capacity of arbitrary discrete memoryless channels*
+  (1972)][arimoto-1972]
 -/
 
 @[expose] public section

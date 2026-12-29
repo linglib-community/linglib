@@ -23,27 +23,27 @@ public import Linglib.Languages.English.Verbs.Psych
 /-!
 # Sablé-Meyer and Mascarenhas (2022): Indirect illusory inferences from disjunction
 
-From *John speaks English and Mary speaks French, or otherwise Bill speaks German* and *John
-speaks English*, most people conclude that Mary speaks French. This does not follow, since John
-and Bill may be the only ones to speak their languages. The second premise need not repeat a part
-of the first: people also conclude from *The car slowed down and the guitar was out of tune, or
-someone was in the attic* and *The brake was depressed* that the guitar was out of tune.
+From *John speaks English and Mary speaks French, or otherwise Bill speaks German* and *John speaks
+English*, most people conclude that Mary speaks French. This does not follow, since John and Bill
+may be the only ones to speak their languages. The second premise need not repeat a part of the
+first. People also conclude from *The car slowed down and the guitar was out of tune, or someone was
+in the attic* and *The brake was depressed* that the guitar was out of tune.
 
-A fragment of English pairs the sentences of these inferences with truth conditions, and none of
-the inferences is an entailment, whether *or* is inclusive or exclusive. If *or* is read
-exhaustively, so that the clauses of one disjunct are true and those of the other false, the
-inferences in which the second premise repeats a clause are entailments and the others are not.
+A fragment of English pairs the sentences of these inferences with truth conditions, and none of the
+inferences is an entailment, whether *or* is inclusive or exclusive. If *or* is read exhaustively,
+so that the clauses of one disjunct are true and those of the other false, the inferences in which
+the second premise repeats a clause are entailments and the others are not.
 
 On the erotetic theory a disjunction raises the question which of its disjuncts holds. The second
 premise selects the disjunct it bears on, and any clause of that disjunct may be concluded. If a
-clause bears only on itself, the theory derives the inferences in which the second premise repeats
-a clause and no others. If it also bears on what participants in the norming study were asked to
-rate as its effect, the theory derives all and only the inferences that people draw, including
-those in which the effect is the conclusion.
+clause bears only on itself, the theory derives the inferences in which the second premise repeats a
+clause and no others. If it also bears on what participants in the norming study were asked to rate
+as its effect, the theory derives all and only the inferences that people draw, including those in
+which the effect is the conclusion.
 
-Confirmation is a reason to select the same disjunct. For a probability measure $P$ let
-$D(h, e) = P(h \mid e) - P(h)$. If $d$ raises the probability of $a$ and is independent of $c$, and
-$b$ is independent of $a$ and of $a \wedge d$, then $D(c, d) = 0 < D(a \wedge b, d)$.
+Confirmation is a reason to select the same disjunct. For a probability measure $P$ let $D(h, e) =
+P(h \mid e) - P(h)$. If $d$ raises the probability of $a$ and is independent of $c$, and $b$ is
+independent of $a$ and of $a \wedge d$, then $D(c, d) = 0 < D(a \wedge b, d)$.
 
 ## Implementation notes
 
@@ -54,11 +54,11 @@ $b$ is independent of $a$ and of $a \wedge d$, then $D(c, d) = 0 < D(a \wedge b,
 * The exhaustive reading is stated on the clauses of the disjuncts: all and only the clauses of one
   of them are true.
 * One clause is linked to another if a conditional from the first to the second is in the block of
-  the norming study for the links from the second premise to the first. The mean ratings are
-  plotted and not printed, so the link is not graded. The fragment has the clauses of two of the
-  eight conditionals in that block.
-* The paper states that $b$ and $d$ are independent. The proof uses the independence of $b$ from
-  $a$ and from $a \wedge d$.
+  the norming study for the links from the second premise to the first. The mean ratings are plotted
+  and not printed, so the link is not graded. The fragment has the clauses of two of the eight
+  conditionals in that block.
+* The paper states that $b$ and $d$ are independent. The proof uses the independence of $b$ from $a$
+  and from $a \wedge d$.
 * Words without an entry in the English language files, such as *kneeling* and *depressed*, are
   spelled here.
 

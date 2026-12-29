@@ -8,58 +8,53 @@ public import Studies.McKayVanInwagen1977
 /-!
 # Santorio (2018): Alternatives and Truthmakers in Conditional Semantics
 
-For a sentence with prejacent `S : Set W` and alternatives `ALT : Set (Set W)`, a subset `σ` of
-`ALT` is stable when some world of `S` verifies every member of `σ` and falsifies every other
-alternative, that is, when `(S ∩ ⋂₀ σ) \ ⋃₀ (ALT \ σ)` is nonempty. The stable sets are the sets
-`{a ∈ ALT | w ∈ a}` of alternatives true at a world `w ∈ S`
-(`stable_iff_exists_eq_sep`), so the minimal stable sets are those of the minimal
-worlds `Exhaustification.exhMW ALT S` (`minimalStable_iff_exists_mem_exhMW`), and their
-complements in `ALT` are the maximal consistent exclusions of innocent exclusion
-(`minimalStable_iff_maximal_isConsistentExclusion`).
+A set of alternatives to a sentence is *stable* if some world of the sentence verifies every member
+of the set and falsifies every other alternative. The minimal stable sets are those of the minimal
+worlds of exhaustification, and their complements are the maximal consistent exclusions of innocent
+exclusion. A *truthmaker* of the sentence is the intersection of a minimal stable set that is
+included in the sentence, and an *if*-clause denotes the set of truthmakers of its prejacent. No
+truthmaker is included in another. If the sentence is one of finitely many alternatives, the
+truthmakers cover it.
 
-A truthmaker of `S` is the intersection `⋂₀ σ` of a minimal stable set that is included in `S`,
-and an *if*-clause denotes the set `truthmakers ALT S`. No truthmaker is included in another
-(`isAntichain_truthmakers`), and when `S` is one of finitely many alternatives the truthmakers
-cover it (`sUnion_truthmakers`).
+Without a distributivity operator *would* takes the union of the truthmakers. With the operator the
+counterfactual holds of each truthmaker, the quantification that Santorio identifies as the route of
+Fine's truthmaker semantics. For a disjunction of two propositions neither of which includes the
+other, the truthmakers are the disjuncts, so the distributive reading is the conjunction of the two
+simplifications. On *every student read War and Peace or Anna Karenina* there is a third truthmaker
+besides the two universal ones, on which some student read each book.
 
-The conditional is read off this set by the operators of
-`Semantics/Conditionals/Counterfactual/Alternatives.lean`. Without the distributivity operator
-*would* takes the union of the truthmakers, so the conditional is the counterfactual of `S`
-(`disjunctiveImp_truthmakers`). With it the counterfactual holds of each truthmaker, the
-universal quantification over truthmakers that the paper identifies as the route of the
-truthmaker semantics of [fine-2012]: with propositions as states, a stronger one the larger,
-and the closest worlds of a proposition as its outcomes, it is the truth clause
-`Conditional.transitionImp` (`distributiveImp_eq_transitionImp`). For a
-disjunction of two propositions neither of which includes the other, with alternatives
-`{A ∪ B, A, B, A ∩ B}`, the truthmakers are the disjuncts (`truthmakers_disjunction`), so the
-distributive reading is the conjunction of the two simplifications
-(`distributiveImp_truthmakers_disjunction`). On *every student read War and Peace or Anna
-Karenina*, with the eight alternatives obtained by substituting for the quantifier and the
-connective, there is a third truthmaker besides the two universal ones, on which some student
-read each book (`karenina_truthmakers`).
+On McKay and van Inwagen's model of *if Spain had fought with the Axis or the Allies, she would have
+fought with the Axis*, the collective reading is true, the distributive reading is false and its
+homogeneity presupposition fails. With the prejacent as its only alternative the same antecedent has
+itself as its only truthmaker and the distributive reading is true, so the reading depends on the
+alternatives and not only on the proposition.
 
-On [mckay-vaninwagen-1977]'s model of *if Spain had fought with the Axis or the Allies, she
-would have fought with the Axis*, the collective reading is true, the distributive reading is
-false and its homogeneity presupposition fails (`spain_collective`, `spain_not_distributive`,
-`spain_homogeneity`). With the prejacent as its only alternative the same antecedent has itself
-as its only truthmaker and the distributive reading is true (`spain_distributive_singleton`), so
-the reading depends on the alternatives and not only on the proposition.
+## Main results
+
+* `Santorio2018.minimalStable_iff_maximal_isConsistentExclusion`: minimal stable sets and innocent
+  exclusion.
+* `Santorio2018.sUnion_truthmakers`: the truthmakers cover the sentence.
+* `Santorio2018.distributiveImp_truthmakers_disjunction`: the distributive reading of a disjunctive
+  antecedent is the conjunction of its simplifications.
+* `Santorio2018.karenina_truthmakers`: the three truthmakers of the example with *every student*.
+* `Santorio2018.spain_collective`, `Santorio2018.spain_not_distributive`: the two readings of the
+  Spain sentence.
 
 ## Implementation notes
 
 The formalization follows the author's draft of August 2016. Stability is taken relative to the
-worlds of the prejacent: the paper's definition asks that `σ` be consistent with the negations
-of the alternatives outside it, and the stable sets it lists for its examples are those for which
-this holds at a world of the prejacent. Alternatives are propositions rather than sentences
-generated from a substitution source.
+worlds of the prejacent: the paper's definition asks that `σ` be consistent with the negations of
+the alternatives outside it, and the stable sets it lists for its examples are those for which this
+holds at a world of the prejacent. Alternatives are propositions rather than sentences generated
+from a substitution source.
 
 ## TODO
 
-* The paper's pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A
-  set containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, by
+* The paper's pair *if Anna came* and *if Anna, or Otto and Anna, came* is not formalized. A set
+  containing both *Anna came* and *Otto and Anna came* is not a set of truthmakers, by
   `isAntichain_truthmakers`.
-* The infelicitous sequences of conditionals that the third truthmaker of
-  `karenina_truthmakers` accounts for are not formalized.
+* The infelicitous sequences of conditionals that the third truthmaker of `karenina_truthmakers`
+  accounts for are not formalized.
 
 ## References
 

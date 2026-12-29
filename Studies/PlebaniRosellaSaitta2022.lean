@@ -9,8 +9,8 @@ public import Mathlib.Tactic.FinCases
 
 Plebani, Rosella and Saitta build truthmaker semantics on a primitive, symmetric relation of exact
 incompatibility between states in place of Fine's primitive set of possible states. Two states are
-inexactly incompatible when a part of one is exactly incompatible with a part of the other, and
-compatible otherwise. A state is possible when it is compatible with itself.
+*inexactly incompatible* if a part of one is exactly incompatible with a part of the other, and
+*compatible* otherwise. A state is *possible* if it is compatible with itself.
 
 A state is maximal with respect to compatibility when every state compatible with it is part of it,
 and maximal with respect to parthood when no possible state properly contains it. The first implies
@@ -23,25 +23,23 @@ required to have a possible fusion, a possible state is maximal with respect to 
 when every possible state compatible with it is part of it.
 
 The falsifiers of a sentence letter are the states incompatible with all its verifiers, and the
-connectives follow Fine's bilateral clauses. Under exact incompatibility every verifier of a
-formula is inexactly incompatible with every falsifier of it. The fusion of a verifier and a
-falsifier, which is a verifier of the conjunction of the formula with its negation, is therefore
-impossible.
+connectives follow Fine's bilateral clauses. Under exact incompatibility every verifier of a formula
+is inexactly incompatible with every falsifier of it. The fusion of a verifier and a falsifier,
+which is a verifier of the conjunction of the formula with its negation, is therefore impossible.
 
 Under inexact incompatibility a letter is false at the states inexactly incompatible with all its
 verifiers. A possible state is then never both true and false of a formula, a state maximal with
 respect to compatibility is always one or the other, and at a world, a possible state maximal with
 respect to compatibility, a formula is true exactly when the classical truth tables make it true.
-In the canonical model the maximal consistent sets of literals are such worlds.
 
 ## Implementation notes
 
 States form a join-semilattice, since no result here uses a fusion of more than two states.
 Maximality with respect to parthood is mathlib's `Maximal` among the possible states, which is the
-paper's definition for possible states, the only ones its claims about it concern. The falsifiers
-of a letter are `upperPolar r` of its verifiers, the states that every verifier bears `r` to; the
-paper writes the relation, which it takes to be symmetric, with the falsifier first. Truth and
-falsity at a state are containment of a verifier and of a falsifier under the valuation by inexact
+paper's definition for possible states, the only ones its claims about it concern. The falsifiers of
+a letter are `upperPolar r` of its verifiers, the states that every verifier bears `r` to; the paper
+writes the relation, which it takes to be symmetric, with the falsifier first. Truth and falsity at
+a state are containment of a verifier and of a falsifier under the valuation by inexact
 incompatibility, which satisfy the paper's recursive clauses for inexact verification and
 falsification. The applications to first-degree entailment, analytic containment, the Routley star
 and Kripke frames are not formalized.

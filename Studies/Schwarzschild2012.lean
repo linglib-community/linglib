@@ -8,32 +8,29 @@ public import Studies.Zwarts2005
 /-!
 # Schwarzschild (2012): Directed scale segments
 
-This file defines directed scale segments and the denotations Schwarzschild gives to a
-comparative whose standard is marked by a spatial adposition.
+A *directed scale segment* is a part of a scale with a start and an end. It is *rising* if its start
+is lower on the scale than its end, and *falling* if it is higher. The standard of a comparative may
+be marked by a spatial adposition. Hindi *se* 'from' with the standard `x` says that some rising
+segment starts at `x`. A gradable predicate with the measure `μ` says that the segment ends at its
+subject `y` and lies on the scale of `μ`. So *Anu Raj-se lambii hai* 'Anu is taller than Raj' holds
+if and only if `μ x < μ y`.
 
-A *directed scale segment* is a part of a scale with a start and an end. It is *rising* if its
-start is lower on the scale than its end, and *falling* if it is higher. Hindi *se* 'from' with
-the standard `x` says that some rising segment starts at `x`. A gradable predicate with the
-measure `μ` says that the segment ends at its subject `y` and lies on the scale of `μ`. So
-*Anu Raj-se lambii hai* 'Anu is taller than Raj' holds if and only if `μ x < μ y`.
-
-Hindi *kam* 'less' inverts the scale of the predicate, and Navajo *-'oh* takes falling
-segments. We prove that both say `μ y < μ x`. A segment is also a two-point path of entities.
-We prove that a rising segment starts at `x` if and only if it leaves `{x}`, as a spatial path
-from a place does.
+Hindi *kam* 'less' inverts the scale of the predicate, and Navajo *-'oh* takes falling segments.
+Both say `μ y < μ x`. A segment is also a two-point path of entities. A rising segment starts at `x`
+if and only if it leaves `{x}`, as a spatial path from a place does.
 
 ## Implementation notes
 
-A scale is its measure, a function from entities to a linearly ordered group. The inverse of a
-scale is the negated measure, which keeps the distances and reverses the order.
+A scale is its measure, a function from entities to a linearly ordered group. The inverse of a scale
+is the negated measure, which keeps the distances and reverses the order.
 
 The standard phrases are quantifiers over segments, as in the paper, and are applied to the
 predicate saturated by its subject. The paper leaves the mode of combination open.
 
 ## TODO
 
-* The positive form, the Navajo comparative built on it, and gradable predicates with more
-  than one individual argument are not formalized.
+* The positive form, the Navajo comparative built on it, and gradable predicates with more than one
+  individual argument are not formalized.
 * There are no rows. The Navajo examples are Bogal-Allbritten's, whose work is not in the
   bibliography.
 
