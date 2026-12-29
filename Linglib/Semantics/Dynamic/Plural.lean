@@ -10,60 +10,62 @@ public import Mathlib.Topology.UniformSpace.Closeds
 /-!
 # Plural CDRT
 
-Compositional DRT over plural information states ([van-den-berg-1996], [brasoveanu-2007],
-[brasoveanu-2010]). An information state `I` is a set of CDRT states, a matrix whose rows are
-assignments and whose columns are drefs. A register holds an individual or the dummy ★, which is
-`⊥` in `Part E`. The values of a dref `u` are the individuals it holds in some row of `I`,
-and the dependency between `u` and `v` is the set of pairs of their values in one row,
-so a column stores a set and the rows store how the sets are related.
+In plural Compositional DRT an information state is a *set* of assignments, which can be pictured as
+a matrix whose rows are assignments and whose columns are drefs. The *values* of a dref are the
+individuals in its column, and the *dependency* between two drefs is the set of pairs of their
+values in one row. After *every student wrote a paper* the state stores the students, the papers,
+and which student wrote which paper. A register may also hold the dummy ★, which is `⊥` in `Part E`.
 
-Every CDRT update lifts to plural states cumulatively: each input row has a successor among the
-output rows and each output row a predecessor among the input rows. Dref introduction `[u]` is
-the lift of random assignment. An atomic condition holds distributively of the rows where its
-drefs have values, and requires that there be one. Structured inclusion `u' ⋐ u` says that in every
-row `u'` has `u`'s value or ★, so the subset keeps only dependencies of the superset.
+Every CDRT update lifts to plural states *cumulatively*, so that each input row has a successor
+among the output rows and each output row a predecessor among the input rows. An atomic condition
+holds distributively of the rows where its drefs have values. *Structured inclusion* `u' ⋐ u` says
+that in every row `u'` has the value of `u` or ★, so the subset keeps only dependencies of the
+superset.
 
-Quantification is decomposed into three parts. Maximization `max^u(D)` introduces `u`, updates
-with `D`, and keeps the outputs whose rows valuing `u` are maximal. Distributivity updates the cell
-`{i ∈ I | val u i = x}` of each value `x` separately; the operator `_u(D)` requires `u` to have a
-value, and `⟨u⟩(D)` is the identity where it has none. The generalized determiner maximizes the
-restrictor into `u` and the nuclear scope into a structured subset `u'` of `u`, each under `⟨·⟩`,
-and tests a static determiner on the two sets of values. Maximization keeps local maxima, so it
-may have several outputs, but when the updates leave `u` and `u'` in place all of them store the
-same two sets.
+Quantification is decomposed into three parts. *Maximization* `max^u(D)` introduces `u`, updates
+with `D`, and keeps the outputs whose rows valuing `u` are maximal. *Distributivity* `_u(D)` updates
+the rows of each value of `u` separately. It requires `u` to have a value, and its variant `⟨u⟩(D)`
+is the identity where `u` has none. The *generalized determiner* maximizes the restrictor and the
+nuclear scope, each under `⟨·⟩`, and tests a static determiner on the two sets of values.
+
+## Main definitions
+
+* `DynamicSemantics.Plural.value`, `DynamicSemantics.Plural.dep`: the values of a dref and the
+  dependency between two.
+* `DynamicSemantics.Plural.cumul`: the cumulative lift of an update.
+* `DynamicSemantics.Plural.distrib`, `DynamicSemantics.Plural.distribOrId`: the two distributivity
+  operators.
+* `DynamicSemantics.Plural.max`, `DynamicSemantics.Plural.maxSub`: maximization, and maximization
+  into a structured subset.
+* `DynamicSemantics.Plural.determiner`: the generalized determiner.
 
 ## Main results
 
 * `DynamicSemantics.Plural.distrib_test_atom_self`: distributivity over a dref's own atomic
   condition is redundant.
-* `DynamicSemantics.Plural.value_eq_of_mem_max_distribOrId`: after `max^u(⟨u⟩(D))` the values of
-  `u` are the individuals `x` for which some non-empty set of input rows, with `u` set to `x`, has
-  an output
-  under `D`.
-* `DynamicSemantics.Plural.value_eq_of_mem_maxSub_distribOrId`: after `max^{u'⊑u}(⟨u'⟩(D))` the
-  values of `u'` are the values `x` of `u` whose whole cell, with `u'` set to `x`, has an output
-  under `D`.
-* `DynamicSemantics.Plural.mem_maxSub_distribOrId_of_forall_cell`: an output of
-  `max^{u'⊑u}(⟨u'⟩(D))` is glued from one output of `D` for each cell that has one, each not
-  properly included in another.
+* `DynamicSemantics.Plural.value_eq_of_mem_max_distribOrId`,
+  `DynamicSemantics.Plural.value_eq_of_mem_maxSub_distribOrId`: the values that maximization stores
+  for the restrictor and for the nuclear scope.
 * `DynamicSemantics.Plural.mem_determiner_iff_inter`: the generalized determiner of `q` is that of
   the conservative determiner `fun A B ↦ q A (A ∩ B)`.
 * `DynamicSemantics.Plural.mem_determiner_iff`: on a non-empty restrictor, and for a static
-  determiner false of an empty nuclear scope, `⟨·⟩` can be replaced by `_·` in the generalized
+  determiner false of an empty nuclear scope, the two distributivity operators give the same
   determiner.
 * `DynamicSemantics.Plural.not_mem_max_comp_maxSub_distrib`: with `_·` in place of `⟨·⟩`, a
   determiner that relates only disjoint sets has no output.
 
 ## Implementation notes
 
-[brasoveanu-2010]'s states are total assignments into the individuals and ★, while
-[van-den-berg-1996]'s are partial. Here a state is a register structure with contents in `Part E`
-and ★ is the undefined value.
+Brasoveanu's states are total assignments into the individuals and ★, and van den Berg's are
+partial. Here a state is a register structure with contents in `Part E`, and ★ is the undefined
+value.
+
+Maximization keeps local maxima, so it may have several outputs.
 
 ## References
 
-* [M. H. van den Berg, *Some aspects of the internal structure of discourse: the dynamics of
-  nominal anaphora* (1996)][van-den-berg-1996]
+* [M. H. van den Berg, *Some aspects of the internal structure of discourse: the dynamics of nominal
+  anaphora* (1996)][van-den-berg-1996]
 * [A. Brasoveanu, *Structured nominal and modal reference* (2007)][brasoveanu-2007]
 * [A. Brasoveanu, *Decomposing modal quantification* (2010)][brasoveanu-2010]
 * [S. Beck and U. Sauerland, *Cumulation is needed: A reply to Winter (2000)*

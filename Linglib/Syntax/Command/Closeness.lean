@@ -13,15 +13,22 @@ public import Mathlib.Order.Minimal
 /-!
 # Closeness
 
-Of two nodes of a dominance order the closer is the one with fewer ancestors: under a generator
-`P`, `a` is at least as close as `b` when `ancestors P a ⊆ ancestors P b`. Closeness is
-[command without the generators above a node](##PhraseStructure.ancestors_subset_ancestors_iff):
-where command relates a node to all it dominates in both directions or neither, closeness puts a
-generator strictly before what it dominates. Between nodes neither of which dominates the other,
-the closer [commands without being
-commanded](##PhraseStructure.ancestors_ssubset_ancestors_iff_commands), and the equally close are
-[the mates](##PhraseStructure.ancestors_eq_ancestors_iff). The closest nodes of a set are the
-[goals](##PhraseStructure.minimalFor_ancestors_iff) of [chomsky-1995]'s Minimal Link Condition.
+Of two nodes of a dominance order the *closer* is the one with fewer ancestors. Under a generator
+`P`, the node `a` is at least as close as `b` if `ancestors P a ⊆ ancestors P b`. In *who did John
+persuade to visit whom*, the object of *persuade* is closer to the root than the object of *visit*.
+
+Closeness differs from command only where one node dominates the other. Command relates a node to
+all it dominates in both directions or in neither, and closeness puts a generator strictly before
+what it dominates.
+
+## Main results
+
+* `PhraseStructure.ancestors_subset_ancestors_iff`: closeness in terms of command.
+* `PhraseStructure.ancestors_ssubset_ancestors_iff_commands`: between nodes neither of which
+  dominates the other, the closer commands without being commanded.
+* `PhraseStructure.ancestors_eq_ancestors_iff`: the equally close nodes are the mates.
+* `PhraseStructure.minimalFor_ancestors_iff`: the closest nodes of a set, which are the goals of the
+  Minimal Link Condition.
 
 ## References
 

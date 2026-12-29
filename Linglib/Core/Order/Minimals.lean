@@ -9,26 +9,33 @@ public import Mathlib.Order.Preorder.Finite
 /-!
 # Minimal elements under a preorder given as a term
 
-`Preorder.minimals p s` is the set of minimal elements of `s` under a preorder `p` that is passed
-as a term rather than found by instance resolution. Mathlib's `Minimal` reads the order from the
+The *minimal elements* `Preorder.minimals p s` of a set `s` are taken under a preorder `p` that is
+passed as a term and not found by instance resolution. Mathlib's `Minimal` reads the order from the
 `LE` instance of the type, which does not fit a setting where many preorders on one type are in
-play and the preorder is itself data, as with the orderings of worlds in modal and conditional
-semantics. The definition unfolds to `Minimal` for the membership predicate, so the lemmas of
-`Mathlib.Order.Minimal` apply after `letI := p`.
+play, as with the orderings of worlds in the semantics of modals and conditionals.
 
-Under a well-founded strict order [every element of a set lies above a minimal
-one](##Preorder.exists_le_mem_minimals), so a set has minimal elements exactly when it is
-nonempty. Under a total preorder the minimal elements are [the least
-elements](##Preorder.mem_minimals_iff_forall_le), as for mathlib's `DirectedOn.minimal_iff_isLeast`,
-and the minimal elements of the sets [determine the preorder](##Preorder.eq_of_minimals_eq). Under
-the pullback of a linear order along a map they are [the elements of least
-value](##Preorder.mem_minimals_lift).
+## Main definitions
+
+* `Preorder.minimals`: the minimal elements of a set under a preorder.
+
+## Main results
+
+* `Preorder.exists_le_mem_minimals`: under a well-founded strict order every element of a set lies
+  above a minimal one.
+* `Preorder.mem_minimals_iff_forall_le`: under a total preorder the minimal elements are the least
+  elements.
+* `Preorder.eq_of_minimals_eq`: the minimal elements of the sets determine a total preorder.
+* `Preorder.mem_minimals_lift`: under the pullback of a linear order along a map they are the
+  elements of least value.
 
 ## Implementation notes
 
+The definition unfolds to `Minimal` for the membership predicate, so its lemmas apply after
+`letI := p`.
+
 `Preorder.lift_le_iff` and `Preorder.lift_lt_iff` are not simp lemmas: a subtype is ordered by
-`Preorder.lift Subtype.val`, so they would rewrite every subtype comparison to its coercion and
-loop against `Subtype.coe_le_coe`. Mathlib has no decidability instance for `Minimal`; the one here
+`Preorder.lift Subtype.val`, so they would rewrite every subtype comparison to its coercion and loop
+against `Subtype.coe_le_coe`. Mathlib has no decidability instance for `Minimal`; the one here
 decides it on a finite type with decidable order and predicate.
 -/
 

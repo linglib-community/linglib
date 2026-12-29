@@ -13,30 +13,37 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Tier-based extensions of classes of languages
 
-A tier is a set of symbols, and a language holds *on a tier* of a word when it contains
-the word's projection, what is left after erasing the symbols off the tier. Reading a language on
-a tier is a homomorphism `Language.onTier T` of Boolean algebras, and the *tier-based extension*
-`Language.tierBased 𝒞` of a class `𝒞` of languages collects the members of `𝒞` read on some tier.
-Heinz, Rawal and Tanner introduce the construction for the strictly local languages and Lambert
-relativizes each class of the piecewise-local hierarchy in the same way; `Language.tierBased`
-states it for an arbitrary class. The extension is a closure operator on classes of languages, and
-[a class is its own extension exactly when it is closed under reading on a
-tier](##Language.tierBased_eq_self_iff).
+A *tier* is a set of symbols, and the *projection* of a word to a tier erases the symbols off it. A
+language read *on a tier* contains the words whose projections it contains. The *tier-based
+extension* of a class `𝒞` of languages collects the members of `𝒞` read on some tier. The tier-based
+strictly local languages, for example, extend the strictly local ones, and describe harmony between
+sibilants across any vowels and other consonants.
 
-A symbol is *salient* for a language when inserting or deleting it can change membership, which
-is to say that its syntactic class is not the identity. The salient symbols of a language read on
-a tier are on the tier, and [a language is its own reading on a tier exactly when its salient
-symbols are on the tier](##Language.onTier_eq_self_iff). So a language read on a tier is the same
-base language [read on its salient symbols](##Language.onTier_isSalient), which lie on every tier
-it can be read on: every tier-based language has a least tier.
+A symbol is *salient* for a language if inserting or deleting it can change membership. The salient
+symbols of a tier-based language form the least tier it can be read on.
+
+## Main definitions
+
+* `Language.onTier`: reading on a tier, as a homomorphism of Boolean algebras.
+* `Language.tierBased`: the tier-based extension of a class.
+* `Language.IsSalient`: a symbol is salient for a language.
+
+## Main results
+
+* `Language.tierBased_eq_self_iff`: a class is its own extension if and only if it is closed under
+  reading on a tier.
+* `Language.onTier_eq_self_iff`: a language is its own reading on a tier if and only if its salient
+  symbols are on the tier.
+* `Language.onTier_isSalient`: a language read on a tier is the same language read on its salient
+  symbols.
 
 ## Implementation notes
 
 A tier is a predicate `T : α → Prop` together with its decidability, as for `FreeMonoid.filter`:
 `tierBased` quantifies over both, `∃ T, ∃ _ : DecidablePred T, …`, in the manner of mathlib's
-`ComputablePred`. The base language of a tier-based language ranges over the whole alphabet.
-Lambert takes it over the symbols of the tier, which gives the same extension for a class whose
-members over the tier's symbols are the restrictions of its members over the alphabet.
+`ComputablePred`. The base language of a tier-based language ranges over the whole alphabet. Lambert
+takes it over the symbols of the tier, which gives the same extension for a class whose members over
+the tier's symbols are the restrictions of its members over the alphabet.
 
 ## References
 

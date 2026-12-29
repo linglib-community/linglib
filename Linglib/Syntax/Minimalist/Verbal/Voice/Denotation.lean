@@ -14,21 +14,32 @@ public import Linglib.Semantics.Composition.Sorts
 /-!
 # The denotation of Voice
 
-Every Voice head has a semantic type and a denotation, read off its variables. A head with an
-argument denotes the relation its instruction names between the individual it introduces and an
-eventuality, of type `⟨e,⟨v,t⟩⟩`. If the head also binds an implicit argument, the relation is
-conjoined at the eventuality with the existential closure of the implicit argument. A head with
-only an implicit argument, the passive, denotes that closure, a predicate of eventualities of
-type `⟨v,t⟩`. Expletive Voice adds no semantics to the verb phrase it combines with and denotes
-the identity on predicates of eventualities. The relations are a model's, one per instruction, so
-a study that interprets a Minimalist object supplies the model, not the head's meaning.
+A Voice head relates an external argument to the event of its verb phrase. A head with an argument
+denotes a relation between the individual it introduces and an eventuality, of type `⟨e,⟨v,t⟩⟩`, as
+the agentive head does in *Mary opened the door*. The passive head has only an implicit argument and
+denotes its existential closure, a predicate of eventualities of type `⟨v,t⟩`. Expletive Voice
+denotes the identity on predicates of eventualities.
 
-If the verb phrase denotes a predicate of eventualities, the one rule that applies to a head
-with an argument is [Event Identification](##Minimalist.Voice.binary_thematic), which [adds its
-argument](##Minimalist.Voice.funMap_thematic). The one rule that applies to the passive head is
-[Predicate Modification](##Minimalist.Voice.binary_implicit), and the one rule that applies to an
-expletive head is [Functional Application](##Minimalist.Voice.binary_expletive). In none of these
-compositions is the external argument an argument of the verb.
+If the verb phrase denotes a predicate of eventualities, one rule of composition applies to each
+head. In none of these compositions is the external argument an argument of the verb.
+
+## Main definitions
+
+* `Minimalist.Voice.Head.ty`: the semantic type of a Voice head.
+* `Minimalist.Voice.Head.denote`: the denotation of a Voice head.
+
+## Main results
+
+* `Minimalist.Voice.binary_thematic`: a head with an argument composes by Event Identification.
+* `Minimalist.Voice.binary_implicit`: the passive head composes by Predicate Modification.
+* `Minimalist.Voice.binary_expletive`: an expletive head composes by Functional Application.
+
+## Implementation notes
+
+The relations are a model's, one for each instruction, so a study that interprets a Minimalist
+object supplies the model and not the head's meaning. If a head with an argument also binds an
+implicit argument, its relation is conjoined at the eventuality with the existential closure of the
+implicit argument.
 
 ## References
 

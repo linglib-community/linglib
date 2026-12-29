@@ -11,34 +11,40 @@ public import Mathlib.Order.Hom.Basic
 /-!
 # Prosodic structures
 
-Accounts of prosodic structure differ in what they take a representation to be: a tree of
-constituents, tiers joined by association lines, a grid. What they share is a set of nodes, each
-with a label, standing in two relations: dominance, by which one node contains another, and
-precedence, by which one comes before another. A prosodic structure is that shared
-object, and an account is related to the others by the map that sends its representations to
-prosodic structures, by which structures are in the image of that map, and by what the map
-forgets.
+Accounts of prosodic structure differ in what they take a representation to be, such as a tree of
+constituents, tiers joined by association lines, or a grid. What they share is a set of labelled
+nodes with two relations, *dominance*, by which one node contains another, and *precedence*, by
+which one comes before another. A *prosodic structure* is that shared object, and an account is a
+map from its representations to prosodic structures.
 
-An ordered tree denotes [the structure of its positions](##Prosody.Structure.ofTree), which
-[is tree-shaped](##Prosody.Structure.isTree_ofTree): it has a root, and any two nodes are
-related by dominance or by precedence, never both, with precedence inherited by what is
-dominated. Trees with isomorphic structures
-[are equal](##Prosody.Structure.nonempty_iso_ofTree_iff). A tree-shaped structure
-[has no crossing](##Prosody.Structure.IsTree.noCrossing), the condition that if one node
-precedes another then nothing the second properly dominates precedes anything the first
-properly dominates. No Crossing mentions neither tiers nor lines, and unlike tree shape it
-allows a node two mothers, as a geminate has.
+A structure is *tree-shaped* if it has a root and any two nodes are related by dominance or by
+precedence, never both, with precedence inherited by what is dominated. It has *no crossing* if,
+whenever one node precedes another, nothing the second properly dominates precedes anything the
+first properly dominates. Unlike tree shape, this allows a node two mothers, as a geminate has.
+
+## Main definitions
+
+* `Prosody.Structure`: prosodic structures.
+* `Prosody.Structure.NoCrossing`, `Prosody.Structure.IsTree`: structures with no crossing and
+  tree-shaped structures.
+* `Prosody.Structure.ofTree`: the structure of an ordered tree.
+
+## Main results
+
+* `Prosody.Structure.isTree_ofTree`: the structure of an ordered tree is tree-shaped.
+* `Prosody.Structure.nonempty_iso_ofTree_iff`: trees with isomorphic structures are equal.
+* `Prosody.Structure.IsTree.noCrossing`: a tree-shaped structure has no crossing.
 
 ## Implementation notes
 
-Dominance is the order of the nodes with the dominating node least, as for the positions of a
-tree, so that the root is the bottom element. Precedence is given and not derived from
-dominance, and an account need not relate every two nodes by one or the other: a node stranded
-by the loss of its mother keeps its place among the nodes of its kind, and has none among the
-segments it is not linked to. Nor need one node be wholly before another that it precedes:
-two syllables that share a geminate stand in precedence. The event structures of
-[bird-klein-1990] take precedence in the strict sense, disjoint from overlap, and have
-dominance as a further relation.
+Dominance is the order of the nodes with the dominating node least, as for the positions of a tree,
+so that the root is the bottom element. Precedence is given and not derived from dominance. A node
+stranded by the loss of its mother keeps its place among the nodes of its kind, and has none among
+the segments it is not linked to. One node need not be wholly before another that it precedes, since
+two syllables that share a geminate stand in precedence.
+
+The event structures of Bird and Klein take precedence in the strict sense, disjoint from overlap,
+and have dominance as a further relation.
 
 ## References
 

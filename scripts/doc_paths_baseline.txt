@@ -10,8 +10,6 @@ Linglib/Languages/Romance/Spanish/Verbs.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Slavic/Czech/Particles.lean	Studies/Stankova2026.lean
 Linglib/Languages/Swahili/Reciprocals.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Turkish/Clause.lean	Studies/SarvasyAikhenvald2025.lean
-Linglib/Semantics/Tense/Embedding.lean	Studies/Abusch1997.lean
-Linglib/Semantics/Tense/Embedding.lean	Studies/Klecha2016.lean
 Linglib/Semantics/Tense/Reichenbach.lean	Studies/Kiparsky2002.lean
 Linglib/Syntax/Anaphora/Basic.lean	Studies/Landau2026.lean
 Linglib/Syntax/Number/Basic.lean	Studies/Grimm2018.lean

@@ -11,12 +11,19 @@ public import Mathlib.Data.List.Basic
 /-!
 # Strict CV skeletons
 
-In Strict CV the skeleton is a sequence of CV units, a consonantal slot followed by a vocalic
-one ([lowenstamm-1996]). Strict skeletons are
-[closed under concatenation](##Autosegmental.Skeleton.IsStrict.append), so a word built from
-strict morphs is strict. Unit `j` has its onset at slot `2j`, which
-[is consonantal](##Autosegmental.Skeleton.IsStrict.getElem_two_mul), and its nucleus at slot
-`2j + 1`, which [is vocalic](##Autosegmental.Skeleton.IsStrict.getElem_two_mul_add_one).
+In *Strict CV* the skeleton of a word is a sequence of CV units, each a consonantal slot followed by
+a vocalic one. The two members of a consonant cluster are therefore separated by an empty vocalic
+slot. Unit `j` has its onset at slot `2j` and its nucleus at slot `2j + 1`.
+
+## Main definitions
+
+* `Autosegmental.Skeleton.IsStrict`: a skeleton is a sequence of CV units.
+
+## Main results
+
+* `Autosegmental.Skeleton.IsStrict.append`: strict skeletons are closed under concatenation.
+* `Autosegmental.Skeleton.IsStrict.getElem_two_mul`,
+  `Autosegmental.Skeleton.IsStrict.getElem_two_mul_add_one`: the onset and the nucleus of a unit.
 
 ## References
 

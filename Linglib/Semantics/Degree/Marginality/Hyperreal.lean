@@ -11,11 +11,20 @@ public import Mathlib.Analysis.Real.Hyperreal
 /-!
 # Marginal scales on the hyperreals
 
-The hyperreals carry two marginal scales. In [the first](##Hyperreal.infinitesimalScale) a
-difference is marginal when it is infinitesimal, the analytic model of [dinis-jacinto-2025]; in
-[the second](##Hyperreal.finiteScale) a difference is marginal when it is finite, the scale on
-which the nonstandard accounts of the Sorites of [dean-2018] and [itzhaki-2021] place the number
-of hairs or of grains. Both are the differences in a subgroup of archimedean classes.
+The hyperreals carry two marginal scales. In the *infinitesimal* scale a difference is marginal if
+it is infinitesimal, and in the *finite* scale if it is finite. On the finite scale one hair makes
+no difference to a head of hair, and neither does any finite number of them. Both consist of the
+differences in a subgroup of archimedean classes.
+
+## Main definitions
+
+* `Hyperreal.infinitesimalScale`: the scale on which infinitesimal differences are marginal.
+* `Hyperreal.finiteScale`: the scale on which finite differences are marginal.
+
+## Implementation notes
+
+The first is the analytic model of Dinis and Jacinto. The second is the scale on which the
+nonstandard accounts of the Sorites of Dean and of Itzhaki place the number of hairs or of grains.
 
 ## References
 

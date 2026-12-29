@@ -15,12 +15,21 @@ public import Linglib.Semantics.Quantifier.Predicative
 /-!
 # Numeral meanings
 
-A bare numeral and its modified forms *more than*, *fewer than*, *at least* and *at most* are the
-five comparisons of `Comparison`. On the de-Fregean semantics of [kennedy-2015], the form with
-comparison `c` and number `m` is the degree quantifier `MaxIn (c.interval m)`, so the bare numeral
-`MaxIn {m}` is two-sided. In the tradition of [horn-1972] the bare numeral is the lower-bounded
-`individual m`. This file derives each reading from the other, by type shifting and by
-exhaustification, and defines the numeral modifiers as lexical items.
+A bare numeral and its modified forms *more than*, *fewer than*, *at least* and *at most* express
+the five comparisons with a number. On the *two-sided* semantics *three* means exactly three, and on
+the *lower-bounded* semantics it means three or more. In the first, which is de-Fregean, the form
+with comparison `c` and number `m` is the degree quantifier `MaxIn (c.interval m)`. In the second
+the bare numeral is `individual m`. Each reading is derived from the other, by type shifting or by
+exhaustification.
+
+A *Class A* modifier relates the numeral to a definite amount, so *a hexagon has fewer than 11
+sides* is a weak truth. A *Class B* modifier places a bound on a range of amounts, so *a hexagon has
+at most 10 sides* is odd, and the modifier conveys that the speaker does not know the amount.
+
+## Main definitions
+
+* `Numerals.ModifierClass`: Class A and Class B.
+* `Numerals.NumeralModifier`: numeral modifiers as lexical items.
 
 ## Main results
 
@@ -34,20 +43,18 @@ exhaustification, and defines the numeral modifiers as lexical items.
 
 ## Implementation notes
 
-A Class A modifier relates the numeral to a definite amount, so *a hexagon has fewer than 11 sides*
-is a weak truth. A Class B modifier places a bound on a range of amounts, so *a hexagon has at most
-10 sides* is odd, and the modifier conveys that the speaker does not know the amount. [kennedy-2015]
-and [rett-2015a] reduce the two classes to the ordering the modifier expresses, exclusive for Class
-A and inclusive for Class B, and derive the ignorance as an implicature.
-[schwarz-buccola-hamilton-2012] show that *at most* and *up to* dissociate,
-[cremers-coppock-dotlacil-roelofsen-2022] find the ignorance contrast graded and dependent on the
-question under discussion, and [enguehard-2018] derives the inferences of comparative numerals from
-granularity.
+The two-sided semantics is Kennedy's, and the lower-bounded one is in the tradition of Horn.
 
-The class of each kind follows the classification of the English modifiers in [nouwen-2010]. The
-comparatives are Class A, and the superlatives and the adverbs are Class B. A prepositional modifier
-follows its spatial use: a locative preposition gives a Class A modifier and a directional one a
-Class B modifier. *Over* is Class A although its usual spatial sense is directional.
+Kennedy and Rett reduce the two classes to the ordering that the modifier expresses, exclusive for
+Class A and inclusive for Class B, and derive the ignorance as an implicature. Schwarz, Buccola and
+Hamilton show that *at most* and *up to* dissociate. Cremers and colleagues find the ignorance
+contrast graded and dependent on the question under discussion, and Enguehard derives the inferences
+of comparative numerals from granularity.
+
+The class of each kind follows Nouwen's classification of the English modifiers. The comparatives
+are Class A, and the superlatives and the adverbs are Class B. A locative preposition gives a Class
+A modifier and a directional one a Class B modifier. *Over* is Class A although its usual spatial
+sense is directional.
 
 ## References
 

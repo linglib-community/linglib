@@ -21,21 +21,18 @@ relation reads only the proposition that results, and *seem* is a *raising* verb
 A *role* is a partial function `θ : X →. E`. It picks out one entity among the arguments, when there
 is one. An argument position is a total function `c : X → E`, which we coerce to a role.
 
-* `IsControlledAt R θ` says that `R P x` depends on the property `P` only through its value at the
-  entity `θ x`: as a function of `P`, it depends on the set of values of `θ x`, in the sense of
-  `DependsOn`. If `θ x` is undefined, `R P x` does not depend on `P` at all.
-* `IsRaisingAt R c π` says that `R P x` depends on `P` and `x` only through the proposition
-  `P (c x)` and the value `π x`. The map `π : X → Z` gives what the relation reads of its arguments
-  apart from that proposition: the other arguments of *seem to Mary*, or nothing when `Z` is `Unit`.
+A relation is *controlled* at a role `θ` if `R P x` depends on the property `P` only through its
+value at the entity `θ x`. It is *raising* at a position `c` over a map `π : X → Z` if `R P x`
+depends on `P` and `x` only through the proposition `P (c x)` and the value `π x`. The map `π` gives
+what the relation reads of its other arguments, such as the experiencer of *seem to Mary*. A raising
+relation therefore entails nothing about `c x` that it does not entail about `c y` for every `y`
+with `π y = π x`.
 
-A relation is controlled at a position `c` if and only if `R P x = R' (P (c x)) x` for some `R'`,
-and it is raising at `c` over `π` if and only if `R P x = S (P (c x)) (π x)` for some `S`. So a
-raising relation entails nothing about `c x` that it does not entail about `c y` for every `y` with
-`π y = π x`.
+## Main definitions
 
-Given a role `θ` and a relation to a proposition `S : Φ → X → Ψ`, we define `atRole θ S`. When `e`
-is the value of `θ x`, we have `atRole θ S P x = S (P e) x`. When `θ x` is undefined, we have
-`atRole θ S P x = ⊥`. This relation is controlled at `θ`, and it is `⊥` when `θ` is nowhere defined.
+* `ArgumentStructure.IsControlledAt`: a relation is controlled at a role.
+* `ArgumentStructure.IsRaisingAt`: a relation is raising at a position.
+* `ArgumentStructure.atRole`: the relation that applies the property to the entity of a role.
 
 ## Main results
 

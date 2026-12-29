@@ -8,19 +8,31 @@ public import Mathlib.MeasureTheory.Constructions.Cylinders
 /-!
 # Actual causal strength
 
-Icard, Kominsky and Knobe measure how strongly a cause brought about an outcome by its
-[score](##causalStrength), its [sufficiency](##sufficiencyStrength) weighted by the
-probability of the cause plus its [necessity](##necessityStrength) weighted by the
-probability of its absence. Worlds are draws `ι → Bool` of binary variables under a probability
-measure, and a [cause](##pluralCause) is a set of variables showing the draws of an actual
-round, as Konuk, Quillien and Mascarenhas extend the measure to plural causes. Under a product
-measure a single cause [scores](##causalStrength_singleton) its probability times its
-sufficiency, plus its absence's probability when flipping it removes the outcome.
+The *causal strength* of an actual cause measures how strongly it brought about an outcome. It is
+the *sufficiency* of the cause weighted by the probability of the cause, plus its *necessity*
+weighted by the probability of its absence. If a win requires both a likely and an unlikely draw,
+and both occur, the unlikely draw is the stronger cause.
+
+Worlds are draws `ι → Bool` of binary variables under a probability measure. A *plural cause* is a
+set of variables that show the draws of an actual round.
+
+## Main definitions
+
+* `pluralCause`: the event that a set of variables show their actual draws.
+* `necessityStrength`, `sufficiencyStrength`: the necessity and the sufficiency of a cause.
+* `causalStrength`: the causal strength of a cause.
+
+## Main results
+
+* `causalStrength_singleton`: under a product measure, the strength of a single cause is its
+  probability times its sufficiency, plus the probability of its absence if flipping it removes the
+  outcome.
 
 ## Implementation notes
 
-The three quantities are real numbers, mathlib's `Measure.real` of a conditional probability, since
-the sources state them by equations and inequalities between probabilities.
+The measure is that of Icard, Kominsky and Knobe, extended to plural causes by Konuk, Quillien and
+Mascarenhas. The three quantities are real numbers, mathlib's `Measure.real` of a conditional
+probability, since the sources state them by equations and inequalities between probabilities.
 
 ## References
 

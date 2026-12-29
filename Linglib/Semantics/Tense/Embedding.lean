@@ -3,29 +3,36 @@ module
 public import Linglib.Semantics.Tense.Defs
 
 /-!
-# Embedded tense: the Upper Limit Constraint and past under past
+# Embedded tense
 
-A tense embedded under an attitude verb is evaluated from the attitude holder's now. Abusch makes
-that local evaluation time an upper limit for the denotation of tenses, and accepts Heim's
-construal of the constraint as a presupposition of every tense node: a tense's reference time
-stands to its local evaluation time in an ordering of the nonfuture, `Tense.nonfuture`. The
-nonfuture contains the present and is closed under products, so [no chain of tenses that each obey
-the constraint reaches a later time](##Tense.prod_le_nonfuture): forward shifting needs an
-operator such as *woll* that moves the evaluation time.
+A tense embedded under an attitude verb is evaluated from the attitude holder's now. Abusch's *Upper
+Limit Constraint* makes that local evaluation time an upper limit for the denotation of tenses, so
+the reference time of a tense stands to its local evaluation time in an ordering of the *nonfuture*.
+Forward shifting needs an operator such as *woll*, which moves the evaluation time.
 
-A past under a past attitude places its reference time before the attitude's now. In a language
-with the Sequence of Tense rule the embedded past may instead be deleted and read as a zero tense
-bound to the now, so it coincides with it. The orderings `pastUnderPast` of an embedded past are
-therefore the past, joined with the present where the rule applies. They [obey the
-constraint](##Tense.pastUnderPast_le_nonfuture), [exhaust it exactly where the rule
-applies](##Tense.pastUnderPast_eq_nonfuture_iff), and on either reading [leave the embedded time
-before the utterance time](##Tense.past_mul_pastUnderPast).
+In *John said that Mary was ill* the illness may precede the saying or coincide with it. A past
+under a past attitude places its reference time before the attitude's now. In a language with the
+*Sequence of Tense* rule the embedded past may instead be deleted and read as a zero tense bound to
+the now.
+
+## Main definitions
+
+* `Tense.pastUnderPast`: the orderings of an embedded past, which are the past, joined with the
+  present where the rule applies.
+
+## Main results
+
+* `Tense.prod_le_nonfuture`: no chain of tenses that each obey the constraint reaches a later time.
+* `Tense.pastUnderPast_le_nonfuture`: an embedded past obeys the constraint.
+* `Tense.pastUnderPast_eq_nonfuture_iff`: its orderings exhaust the nonfuture if and only if the
+  rule applies.
+* `Tense.past_mul_pastUnderPast`: on either reading the embedded time precedes the utterance time.
 
 ## Implementation notes
 
-Abusch motivates the constraint by the branching of the future across epistemic alternatives,
-which `Studies/Abusch1997.lean` states on branching frames; the derivation of the nonfuture from a
-doxastic modal base is Klecha's (`Studies/Klecha2016.lean`).
+The constraint is stated as a presupposition of every tense node, a construal of Heim's that Abusch
+accepts. Abusch motivates it by the branching of the future across epistemic alternatives, and
+Klecha derives the nonfuture from a doxastic modal base.
 
 ## References
 
