@@ -161,12 +161,12 @@ gap joins its negative extension. Conjoining a proposition with a two-valued con
 only where the condition holds.
 -/
 
-@[simp] theorem posExt_ofProp_eq_true (p : W → Trivalent) :
-    posExt (fun w ↦ ofProp (p w = .true)) = posExt p := by
+@[simp] theorem posExt_assert (p : W → Trivalent) :
+    posExt (fun w ↦ (p w).assert) = posExt p := by
   ext w; simp
 
-@[simp] theorem negExt_ofProp_eq_true (p : W → Trivalent) :
-    negExt (fun w ↦ ofProp (p w = .true)) = negExt p ∪ gapExt p := by
+@[simp] theorem negExt_assert (p : W → Trivalent) :
+    negExt (fun w ↦ (p w).assert) = negExt p ∪ gapExt p := by
   ext w; cases h : p w <;> simp [h]
 
 @[simp] theorem posExt_ofProp_inf (R : W → Prop) [DecidablePred R] (p : W → Trivalent) :
@@ -195,8 +195,8 @@ theorem isBivalent_comp {f : Trivalent → Trivalent} (hf : ∀ a, f a ≠ .unde
     IsBivalent (f ∘ p) :=
   (isBivalent_iff_forall_ne_undefined _).2 fun _ ↦ hf _
 
-theorem isBivalent_ofProp_eq_true (p : W → Trivalent) : IsBivalent fun w ↦ ofProp (p w = .true) :=
-  fun w ↦ by by_cases h : p w = .true <;> simp [h]
+theorem isBivalent_assert (p : W → Trivalent) : IsBivalent fun w ↦ (p w).assert :=
+  isBivalent_comp (f := assert) (fun _ ↦ assert_ne_undefined) p
 
 /-- An operation on truth values that keeps defined values defined, applied at each world, leaves
 the gap unchanged or empties it. -/

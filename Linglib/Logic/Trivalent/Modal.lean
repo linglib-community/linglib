@@ -43,7 +43,7 @@ otherwise. Over the worlds of an information state these are the epistemic *must
   false at an accessible world and undefined at another.
 * `Trivalent.boxWeak_kLE_boxStrong`: the Weak Kleene necessity has at most the information of the
   Strong Kleene one.
-* `Trivalent.boxStrong_ofProp_eq_true`: Bochvar's assertion operator commutes with the Strong Kleene
+* `Trivalent.boxStrong_assert`: Bochvar's assertion operator commutes with the Strong Kleene
   necessity.
 * `Trivalent.negExt_boxHaug`: Haug's necessity is false exactly where the Strong Kleene one is.
 * `Trivalent.compl_boxHaug`: Haug's modal operators are dual under Kleene's negation.
@@ -148,11 +148,10 @@ theorem boxStrong_ofProp (p : W → Prop) :
     boxStrong R (fun u ↦ ofProp (p u)) = fun w ↦ ofProp (□[R] p w) :=
   funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Box]) (by simp [Box, Diamond])
 
-open Classical in
 /-- Bochvar's assertion operator, which turns undefined into false, commutes with the Strong Kleene
 necessity. -/
-theorem boxStrong_ofProp_eq_true :
-    boxStrong R (fun u ↦ ofProp (φ u = .true)) = fun w ↦ ofProp (boxStrong R φ w = .true) :=
+theorem boxStrong_assert :
+    boxStrong R (fun u ↦ (φ u).assert) = fun w ↦ (boxStrong R φ w).assert :=
   funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Box]) (by simp [Box, Diamond])
 
 variable {R φ ψ}

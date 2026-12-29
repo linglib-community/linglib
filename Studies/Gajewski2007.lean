@@ -56,7 +56,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
   scope of *nobody* and the complement of *doubt*. *Only DP*, adversatives, conditional antecedents
   and superlatives are the library's functions for those constructions.
 * The stressed reading without neg-raising cancels the presupposition with Beaver and Krahmer's
-  assertion operator, so it negates `fun w ↦ Trivalent.ofProp (p w = .true)`.
+  assertion operator, so it negates `fun w ↦ (p w).assert`.
 * The model (7) of Appendix 2 lists no belief worlds for the higher subject. The frame here adds
   one, at which the lower subject is opinionated, so that the projected presupposition is not
   vacuous.
@@ -155,14 +155,14 @@ open Classical in
 /-- A neg-raising predicate under stressed negation, where the assertion operator cancels the
 excluded middle (fn. 7 (ii)). -/
 noncomputable def notNRStressed (R : SetRel W W) (p : Set W) : W → Trivalent := fun w ↦
-  (Trivalent.ofProp (box R R (fun u ↦ Trivalent.ofProp (u ∈ p)) w = .true))ᶜ
+  (box R R (fun u ↦ Trivalent.ofProp (u ∈ p)) w).assertᶜ
 
 -- §2.1.3
 theorem posExt_notNRStressed (R : SetRel W W) (p : Set W) :
     Trivalent.posExt (notNRStressed R p) = (R.core p)ᶜ := by
   ext w
   simp only [notNRStressed, box, Trivalent.mem_posExt, Trivalent.compl_eq_true_iff,
-    Trivalent.ofProp_eq_false_iff, Trivalent.condEvent_eq_true_iff,
+    Trivalent.assert_eq_false_iff, Trivalent.condEvent_eq_true_iff,
     Trivalent.ofProp_eq_true_iff, ne_eq, Trivalent.ofProp_ne_undefined, not_false_eq_true, Box,
     implies_true, true_and, not_and, Set.mem_compl_iff, mem_core]
   exact ⟨fun h hall ↦ h (.inl hall) hall, fun h _ ↦ h⟩

@@ -35,7 +35,7 @@ likewise for false.
 * `Trivalent.isRegular_iff`: Kleene's condition on truth tables.
 * `Trivalent.IsRegular.eq_compl`: Kleene's negation is the only regular extension of classical
   negation.
-* `Trivalent.kLE_ofProp_eq_true`: Bochvar's assertion operator only adds information.
+* `Trivalent.kLE_assert`: Bochvar's assertion operator only adds information.
 
 ## Implementation notes
 
@@ -158,7 +158,7 @@ theorem IsRegular.eq_compl {f : Trivalent → Trivalent} (hf : IsRegular f) (ht 
 /-! ### Two-valued propositions -/
 
 /-- Bochvar's assertion of a value carries at least the information of the value. -/
-theorem kLE_ofProp_eq_true (a : Trivalent) : a ≤ₖ ofProp (a = .true) := by
+theorem kLE_assert (a : Trivalent) : a ≤ₖ a.assert := by
   cases a <;> decide
 
 /-- A value carries at most the information of a two-valued proposition iff, if it is defined, it is

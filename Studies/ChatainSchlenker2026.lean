@@ -100,9 +100,9 @@ theorem pointwise_projects_or_accommodates (f : Trivalent → Trivalent)
 /-- Bochvar's `A` keeps defined values defined, so Table 1 applies to it: inserted in an elided
 clause, it would have to be in the antecedent too ([beaver-krahmer-2001]'s floating `A`). -/
 example (P : E → W → Trivalent) :
-    (∀ x, gapExt ((fun a ↦ ofProp (a = .true)) ∘ P x) = gapExt (P x)) ∨
-      ∀ x, gapExt ((fun a ↦ ofProp (a = .true)) ∘ P x) = ∅ :=
-  pointwise_projects_or_accommodates _ (fun _ _ ↦ ofProp_ne_undefined) P
+    (∀ x, gapExt (Trivalent.assert ∘ P x) = gapExt (P x)) ∨
+      ∀ x, gapExt (Trivalent.assert ∘ P x) = ∅ :=
+  pointwise_projects_or_accommodates _ (fun _ _ ↦ assert_ne_undefined) P
 
 /-! ### Free Enrichment -/
 
@@ -133,7 +133,7 @@ example {E W : Type u} (P : E → W → Trivalent) (R : E → W → Prop)
 
 /-- Enrichment by definedness is local accommodation by `A` (§5.2). -/
 theorem enrichment_by_definedness (P : E → W → Trivalent) :
-    (fun x w ↦ ofProp (P x w ≠ .undefined) ⊓ P x w) = fun x w ↦ ofProp (P x w = .true) :=
+    (fun x w ↦ ofProp (P x w ≠ .undefined) ⊓ P x w) = fun x w ↦ (P x w).assert :=
   funext fun _ ↦ funext fun _ ↦ ofProp_ne_undefined_inf_self _
 
 -- (75)
@@ -397,11 +397,11 @@ end Inferences
 /-- In a knowledge-monotone context `C`, the reading on which the presupposition projects entails
 the reading on which it is accommodated locally (§4.1). -/
 theorem projection_entails_accommodation {C : Trivalent → Trivalent} (hC : IsRegular C)
-    {a : Trivalent} (h : C a = .true) : C (ofProp (a = .true)) = .true :=
-  (eq_of_kLE (hC (kLE_ofProp_eq_true a)) (by simp [h])).symm.trans h
+    {a : Trivalent} (h : C a = .true) : C a.assert = .true :=
+  (eq_of_kLE (hC (kLE_assert a)) (by simp [h])).symm.trans h
 
 /-- Ann's sentence in (26) entails its locally accommodated reading. -/
-example {a : Trivalent} (h : aᶜ = .true) : (ofProp (a = .true))ᶜ = .true :=
+example {a : Trivalent} (h : aᶜ = .true) : a.assertᶜ = .true :=
   projection_entails_accommodation (fun _ _ ↦ compl_kLE_compl) h
 
 end StrongKleene

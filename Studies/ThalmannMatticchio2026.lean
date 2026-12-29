@@ -47,7 +47,7 @@ This is Gajewski's presuppositional predicate, so the universal projection Heim 
   alternatives. A complement that asserts `a` and presupposes `π` is the conditional event of `a` on
   `π`, and the scenarios are stated for any such complement. *Stop* is the cessation class of phasal
   verb at each world and *again* is the repetitive adverb; both are conditional events.
-* Local accommodation is the truth operator `fun u ↦ ofProp (φ u = .true)` of Beaver and Krahmer.
+* Local accommodation is the truth operator `fun u ↦ (φ u).assert` of Beaver and Krahmer.
 * The dispersion of the judgments, which the paper reads as Strawson's squeamishness, is a property
   of the measurement and is not formalized.
 
@@ -165,8 +165,8 @@ open Classical in
 /-- With the complement's presupposition locally accommodated, the negated report is true
 wherever the plain report is not true. -/
 theorem compl_boxStrong_accommodate :
-    (boxStrong D (fun u ↦ ofProp (φ u = .true)) w)ᶜ = ofProp (boxStrong D φ w ≠ .true) := by
-  rw [congrFun (boxStrong_ofProp_eq_true D φ) w, ← ofProp_not]
+    (boxStrong D (fun u ↦ (φ u).assert) w)ᶜ = ofProp (boxStrong D φ w ≠ .true) := by
+  rw [congrFun (boxStrong_assert D φ) w, Trivalent.assert, ← ofProp_not]
 
 /-! ### Neg-raising -/
 
