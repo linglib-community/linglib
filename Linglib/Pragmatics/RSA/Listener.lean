@@ -9,32 +9,40 @@ public import Linglib.Core.Probability.UniformOn
 /-!
 # The listener of the Rational Speech Act model
 
-Frank and Goodman's Rational Speech Act model, the Bayesian member of the family Franke and Jäger
-call probabilistic pragmatics, in mathlib's probability vocabulary. The
-[listener](##RSA.listener) reweights a prior by the mass each state's measure gives the utterance
-heard. At the channel of a speaker who is only [truthful](##RSA.truthful) she is the [literal
-listener](##RSA.literalListener), who [conditions the prior on the
-extension](##RSA.literalListener_apply) and is [certain of a state the utterance is true at
-alone](##RSA.literalListener_apply_singleton_eq_one_iff_eq_singleton), and
-at a speaker the pragmatic listener, [mathlib's posterior](##RSA.listener_apply_eq_posterior). Where
-the speaker gives an utterance one mass throughout an event, the listener who conditions on the
-event [holds the prior conditioned on it](##RSA.cond_listener_apply). What a listener is certain of after an
-utterance is what the prior was certain of together with the set of states that give the utterance
-positive mass, which for the literal listener is its denotation.
+In the Rational Speech Act model of Frank and Goodman a *listener* has a prior over states and hears
+an utterance. The listener reweights the prior by the mass that each state gives the utterance,
+which is Bayes' rule.
+
+The *literal listener* takes the speaker to be truthful and no more, and so conditions the prior on
+the denotation of the utterance. The *pragmatic listener* takes the utterance to come from a speaker
+who chooses it for its effect on a listener. On hearing *some*, the pragmatic listener may conclude
+that the speaker would have said *all* if it were true.
+
+## Main definitions
+
+* `RSA.truthful`: the channel of a speaker who is only required to be truthful.
+* `RSA.listener`: the listener with a given prior and channel.
+* `RSA.literalListener`: the listener of a truthful speaker.
+
+## Main results
+
+* `RSA.listener_apply_eq_posterior`: the listener of a kernel is mathlib's posterior.
+* `RSA.literalListener_apply`: the literal listener conditions the prior on the denotation.
+* `RSA.cond_listener_apply`: within an event on which the speaker's mass is constant, the utterance
+  is uninformative.
+* `RSA.oddsRatio_listener`: Bayes' rule preserves odds ratios.
 
 ## Implementation notes
 
-* Equation numbers are those of Degen's review (eqs. 1–4) and of Franke and Bergen's comparison of
-  latent-variable variants (eqs. 5–22).
-* Meaning and prior are arguments, so findings quantify over them.
+Equation numbers are those of Degen's review (eqs. 1–4) and of Franke and Bergen's comparison of
+latent-variable variants (eqs. 5–22). Meaning and prior are arguments, so that results quantify over
+them.
 
 ## References
 
-* [M. C. Frank and N. D. Goodman, *Predicting Pragmatic Reasoning in Language Games*
-  (2012)][frank-goodman-2012]
-* [J. Degen, *The Rational Speech Act Framework* (2023)][degen-2023]
-* [M. Franke and L. Bergen, *Theory-Driven Statistical Modeling for Semantics and Pragmatics: A
-  Case Study on Grammatically Generated Implicature Readings* (2020)][franke-bergen-2020]
+* [frank-goodman-2012]
+* [degen-2023]
+* [franke-bergen-2020]
 * [franke-jager-2016]
 -/
 
@@ -52,15 +60,13 @@ variable {W U : Type*} [MeasurableSpace U] (sem : U → Set W)
 /-- `⟦u⟧` is the denotation of the utterance `u`, the set of states it is true at. -/
 local notation:max (priority := high) "⟦" u "⟧" => sem u
 
-/-- The channel of a speaker who is only required to be truthful: at a state it puts mass one on
-each utterance true there. For utterances that denote sets of states, `sem` is `fun u ↦ ⟦u⟧`, and
-its value at a lexicon, a threshold or a context when the denotation depends on one. -/
+/-- The **truthful channel** puts mass one, at each state, on each utterance true there. The
+denotation `sem` may depend on a lexicon, a threshold or a context. -/
 noncomputable def truthful (w : W) : Measure U := Measure.count.restrict {u | w ∈ ⟦u⟧}
 
 instance [Finite U] (w : W) : IsFiniteMeasure (truthful sem w) :=
   inferInstanceAs (IsFiniteMeasure (Measure.count.restrict _))
 
-/-- The mass of the truthful channel at an utterance is the entry of the truth table. -/
 theorem truthful_apply_singleton [MeasurableSingletonClass U] (w : W) (u : U) :
     truthful sem w {u} = ⟦u⟧.indicator 1 w := by
   rw [truthful, Measure.restrict_apply (.singleton u)]
@@ -71,7 +77,6 @@ theorem truthful_apply_singleton [MeasurableSingletonClass U] (w : W) (u : U) :
       measure_empty]
 
 variable {sem} in
-/-- Relabelling the states by `e` and the utterances by `π` relabels the truthful channel. -/
 theorem truthful_relabel {W' U' : Type*} [MeasurableSpace U'] [Countable U']
     [MeasurableSingletonClass U'] [Countable U] [MeasurableSingletonClass U] (e : W ≃ W')
     (π : U ≃ U') (w : W) :
@@ -94,23 +99,15 @@ private theorem sum_mul_eq_comp_apply_singleton [Fintype W] [MeasurableSingleton
   rw [Measure.comp_apply_singleton]
   exact Finset.sum_congr rfl fun w _ ↦ mul_comm _ _
 
-/-! #### The listener
-
-A listener holds a prior over states and takes the utterance to come from a channel, a measure on
-utterances at each state. She reweights the prior by the mass each state's measure gives the
-utterance she hears and normalizes, which is Bayes' rule with the zero measure at an utterance no
-state she entertains produces. The literal listener (eq. 1) takes the speaker to be truthful and
-no more, and so conditions the prior on the denotation of the utterance. The pragmatic listener
-(eq. 3) takes the channel of a speaker, and is mathlib's posterior wherever the utterance is
-heard. -/
+/-! #### The listener -/
 
 section Listener
 
 variable [Countable U] [MeasurableSingletonClass U]
 
-/-- The listener reweights the prior `μ` by the mass each state's measure `S w` gives the
-utterance heard, and normalizes. Her row at an utterance that no state of positive prior produces
-is the zero measure. -/
+/-- The **listener** reweights the prior `μ` by the mass that each state's measure `S w` gives the
+utterance heard, and normalizes. At an utterance that no state of positive prior produces it is the
+zero measure. -/
 noncomputable def listener (μ : Measure W) (S : W → Measure U) : Kernel U W :=
   Kernel.ofDensity μ fun u w ↦ S w {u}
 
@@ -127,24 +124,19 @@ instance (u : U) : IsZeroOrProbabilityMeasure (listener μ S u) :=
 instance : IsFiniteKernel (listener μ S) :=
   inferInstanceAs (IsFiniteKernel (Kernel.ofDensity μ _))
 
-/-- What the listener is certain of after an utterance is what the prior was certain of together
-with the set of states whose measure gives the utterance positive mass. -/
 theorem ae_listener (u : U) (hS : Measurable fun w ↦ S w {u}) (hfin : ∫⁻ w, S w {u} ∂μ ≠ ∞) :
     ae (listener μ S u) = ae μ ⊓ Filter.principal {w | S w {u} ≠ 0} := by
   rw [listener_apply, ae_cond_eq_inf_principal .univ
     (by rwa [withDensity_apply _ .univ, Measure.restrict_univ]), Filter.principal_univ,
     inf_top_eq, ae_withDensity_eq_inf_principal μ hS]
 
-/-- Bayes' rule ignores a constant factor in the likelihood: the listener reads two utterances
-alike when, at every state, the mass of one is a positive multiple of the mass of the other. -/
 theorem listener_apply_eq_of_apply_singleton_eq_mul {μ : Measure W} {S : W → Measure U}
     {u u' : U} {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : c ≠ ∞) (h : ∀ w, S w {u'} = c * S w {u}) :
     listener μ S u' = listener μ S u :=
   Kernel.ofDensity_apply_eq_of_eq_mul μ (f := fun _ w ↦ S w {u}) hc0 hc h
 
-/-- **Sufficiency.** Where the speaker gives the utterance one positive mass throughout an event,
-the listener who conditions on the event holds the prior conditioned on it: within the event the
-utterance tells her nothing. -/
+/-- **Sufficiency.** If the speaker gives the utterance one positive mass throughout an event, then
+the listener conditioned on the event is the prior conditioned on it. -/
 theorem cond_listener_apply {μ : Measure W} {S : W → Measure U} {u : U} {s : Set W}
     (hs : MeasurableSet s) {c : ℝ≥0∞} (hc0 : c ≠ 0) (hc : c ≠ ∞) (h : ∀ w ∈ s, S w {u} = c)
     (hfin : ∫⁻ w, S w {u} ∂μ ≠ ∞) : (listener μ S u)[|s] = μ[|s] := by
@@ -152,9 +144,6 @@ theorem cond_listener_apply {μ : Measure W} {S : W → Measure U} {u : U} {s : 
     (by rwa [withDensity_apply _ .univ, Measure.restrict_univ]), Set.univ_inter]
   exact cond_withDensity_of_forall_mem_eq μ hs hc0 hc h
 
-/-- The listener who conditions on an event of positive prior holds the prior conditioned on it
-exactly when the speaker's mass on the utterance is almost surely one positive constant on the
-event. -/
 theorem cond_listener_apply_eq_iff {μ : Measure W} [IsFiniteMeasure μ] {S : W → Measure U} {u : U}
     {s : Set W} (hs : MeasurableSet s) (hS : AEMeasurable (fun w ↦ S w {u}) (μ.restrict s))
     (h0 : μ s ≠ 0) (hfin : ∫⁻ w, S w {u} ∂μ ≠ ∞) :
@@ -163,9 +152,6 @@ theorem cond_listener_apply_eq_iff {μ : Measure W} [IsFiniteMeasure μ] {S : W 
     (by rwa [withDensity_apply _ .univ, Measure.restrict_univ]), Set.univ_inter]
   exact cond_withDensity_eq_cond_iff μ hs hS h0 (measure_ne_top _ _)
 
-/-- An utterance does not raise the probability of an event when the speaker's mass on it,
-integrated over the event and weighted by the prior of the complement, is at most her mass
-integrated over the complement and weighted by the prior of the event. -/
 theorem listener_apply_le_of_setLIntegral_mul_le {μ : Measure W} [IsProbabilityMeasure μ]
     {S : W → Measure U} {u : U} {E : Set W} (hE : MeasurableSet E)
     (h : (∫⁻ w in E, S w {u} ∂μ) * μ Eᶜ ≤ (∫⁻ w in Eᶜ, S w {u} ∂μ) * μ E) :
@@ -186,8 +172,6 @@ theorem listener_apply_singleton (u : U) (w : W) :
     listener μ S u {w} = S w {u} * μ {w} / ∑ w', S w' {u} * μ {w'} :=
   Kernel.ofDensity_apply_singleton μ _ u w
 
-/-- Relabelling the states by `e` and the utterances by `π` relabels the listener alike: Bayes'
-rule commutes with the relabelling. -/
 theorem listener_relabel {W' U' : Type*} [MeasurableSpace W'] [MeasurableSpace U'] [Countable U']
     [MeasurableSingletonClass U'] [Fintype W'] [MeasurableSingletonClass W'] (e : W ≃ W')
     (π : U ≃ U') :
@@ -228,11 +212,7 @@ theorem listener_apply_singleton_ne_zero_iff :
 
 end
 
-/-! ##### Events
-
-Bayes' rule on reals, for the mass of a state and of a finite event. It holds at every utterance,
-since an utterance that no state of positive prior produces gives the zero row and a zero
-normalizer. -/
+/-! ##### Events -/
 
 section Event
 
@@ -242,7 +222,6 @@ theorem listener_apply_singleton_congr {u : U} {w₁ w₂ : W} (hS : S w₁ {u} 
     (hμ : μ {w₁} = μ {w₂}) : listener μ S u {w₁} = listener μ S u {w₂} := by
   rw [listener_apply_singleton, listener_apply_singleton, hS, hμ]
 
-/-- Bayes' rule keeps the prior odds of two states that give the utterance the same mass. -/
 theorem listener_apply_singleton_mul_eq_of_apply_eq {u : U} {w₁ w₂ : W}
     (hS : S w₁ {u} = S w₂ {u}) : listener μ S u {w₁} * μ {w₂} = listener μ S u {w₂} * μ {w₁} := by
   rw [listener_apply_singleton, listener_apply_singleton, hS, ENNReal.div_eq_inv_mul,
@@ -274,8 +253,8 @@ theorem listener_real_singleton (u : U) (w : W) :
       μ.real {w} * (S w).real {u} / ∑ w', μ.real {w'} * (S w').real {u} := by
   simpa using listener_real_finset μ S u {w}
 
-/-- Bayes' rule in odds form: the posterior odds of two states are their prior odds times the ratio
-of the masses they give the utterance, at every utterance, heard or not. -/
+/-- **Bayes' rule in odds form.** The posterior odds of two states are their prior odds times the
+ratio of the masses they give the utterance. -/
 theorem listener_real_singleton_div (u : U) (w₁ w₂ : W) :
     (listener μ S u).real {w₁} / (listener μ S u).real {w₂} =
       μ.real {w₁} * (S w₁).real {u} / (μ.real {w₂} * (S w₂).real {u}) := by
@@ -287,8 +266,7 @@ theorem listener_real_singleton_div (u : U) (w₁ w₂ : W) :
     simp only [h0, zero_div]
   · exact div_div_div_cancel_right₀ h _ _
 
-/-- Bayes' rule keeps odds ratios: the listener associates an utterance with a state as strongly
-as her speaker associates the state with the utterance. -/
+/-- Bayes' rule preserves odds ratios. -/
 theorem oddsRatio_listener {u u' : U} {w w' : W} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) :
     oddsRatio (fun u w ↦ (listener μ S u).real {w}) u u' w w' =
       oddsRatio (fun w u ↦ (S w).real {u}) w w' u u' := by
@@ -300,8 +278,6 @@ theorem oddsRatio_listener {u u' : U} {w w' : W} (hw : μ {w} ≠ 0) (hw' : μ {
     (ENNReal.toReal_pos hw' (measure_ne_top _ _)).ne').trans
       (oddsRatio_flip (f := fun w u ↦ (S w).real {u}))
 
-/-- The listener prefers the event with the greater prior-weighted production probability, at
-every utterance, heard or not. -/
 theorem listener_real_finset_lt_iff (u : U) (E₁ E₂ : Finset W) :
     (listener μ S u).real ↑E₁ < (listener μ S u).real ↑E₂ ↔
       ∑ w ∈ E₁, μ.real {w} * (S w).real {u} < ∑ w ∈ E₂, μ.real {w} * (S w).real {u} := by
@@ -316,8 +292,6 @@ theorem listener_real_finset_lt_iff (u : U) (E₁ E₂ : Finset W) :
     simp only [h0, zero_div]
   · exact div_lt_div_iff_of_pos_right h
 
-/-- The listener prefers the state with the greater prior mass times production probability, at
-every utterance, heard or not. -/
 theorem listener_real_singleton_lt_iff (u : U) (w₁ w₂ : W) :
     (listener μ S u).real {w₁} < (listener μ S u).real {w₂} ↔
       μ.real {w₁} * (S w₁).real {u} < μ.real {w₂} * (S w₂).real {u} := by
@@ -351,8 +325,8 @@ end Event
 
 /-! ##### The uniform prior
 
-Against the uniform prior the prior cancels, and the listener's mass on a state is its share of
-the production probability of the utterance. -/
+Under the uniform prior the listener's mass on a state is its share of the production probability of
+the utterance. -/
 
 section Uniform
 
@@ -385,9 +359,8 @@ end Uniform
 
 /-! ##### The listener of a kernel
 
-When the channel is a kernel, the normalizer is the marginal probability of the utterance, the
-listener is a probability measure exactly at the utterances that are heard, and there she is
-mathlib's posterior. -/
+If the channel is a kernel, the listener is a probability measure at the utterances of positive
+marginal probability, and there it is mathlib's posterior. -/
 
 section Kernel
 
@@ -433,8 +406,7 @@ theorem listener_dirac_apply (μ : Measure W) {f : W → U} (hf : Measurable f) 
 
 section Truthful
 
-/-- The literal listener is the listener of a speaker who is only truthful: she conditions the
-prior on the denotation of the utterance. -/
+/-- The **literal listener** is the listener of a speaker who is only truthful. -/
 noncomputable abbrev literalListener (μ : Measure W) (sem : U → Set W) : Kernel U W :=
   listener μ (truthful sem)
 
@@ -442,8 +414,7 @@ theorem literalListener_eq_ofDensity (μ : Measure W) (sem : U → Set W) :
     literalListener μ sem = Kernel.ofDensity μ fun u ↦ (sem u).indicator 1 :=
   congrArg (Kernel.ofDensity μ) (funext fun u ↦ funext fun w ↦ truthful_apply_singleton sem w u)
 
-/-- The listener of a truthful speaker (eq. 1) conditions the prior on the denotation of the
-utterance. -/
+/-- The literal listener conditions the prior on the denotation of the utterance (eq. 1). -/
 theorem literalListener_apply' (μ : Measure W) (sem : U → Set W) (u : U)
     (hs : MeasurableSet (sem u)) : literalListener μ sem u = μ[|sem u] := by
   rw [literalListener_eq_ofDensity]
@@ -453,8 +424,6 @@ theorem literalListener_apply [DiscreteMeasurableSpace W] (μ : Measure W) (sem 
     (u : U) : literalListener μ sem u = μ[|sem u] :=
   literalListener_apply' μ sem u .of_discrete
 
-/-- What the literal listener is certain of after an utterance is what the prior was certain of
-together with the denotation of the utterance. -/
 theorem ae_literalListener (μ : Measure W) [IsFiniteMeasure μ] (sem : U → Set W) (u : U)
     (hs : MeasurableSet (sem u)) :
     ae (literalListener μ sem u) = ae μ ⊓ Filter.principal (sem u) := by
@@ -504,8 +473,6 @@ theorem literalListener_apply_singleton_ne_zero_iff [IsFiniteMeasure μ] (u : U)
   · rw [literalListener_apply_singleton_of_notMem μ sem h]
     exact iff_of_false (fun h' ↦ h' rfl) fun h' ↦ h h'.1
 
-/-- The literal listener is certain of a state exactly when the utterance is true there, the
-state is possible, and no other state at which the utterance is true is. -/
 theorem literalListener_apply_singleton_eq_one_iff [IsFiniteMeasure μ] {u : U} {w : W} :
     literalListener μ sem u {w} = 1 ↔ w ∈ sem u ∧ μ {w} ≠ 0 ∧ μ (sem u \ {w}) = 0 := by
   by_cases h : w ∈ sem u
@@ -523,8 +490,8 @@ theorem literalListener_apply_singleton_eq_one_iff [IsFiniteMeasure μ] {u : U} 
   · rw [literalListener_apply_singleton_of_notMem μ sem h]
     exact iff_of_false zero_ne_one fun h' ↦ h h'.1
 
-/-- Under a prior that leaves every state possible, the literal listener is certain of a state
-exactly when the utterance is true there alone. -/
+/-- If the prior leaves every state possible, the literal listener is certain of a state if and only
+if the utterance is true there alone. -/
 theorem literalListener_apply_singleton_eq_one_iff_eq_singleton [IsFiniteMeasure μ]
     (hμ : ∀ x, μ {x} ≠ 0) {u : U} {w : W} :
     literalListener μ sem u {w} = 1 ↔ sem u = {w} := by
@@ -534,7 +501,6 @@ theorem literalListener_apply_singleton_eq_one_iff_eq_singleton [IsFiniteMeasure
         hμ x (measure_mono_null (Set.singleton_subset_iff.2 (by simpa using ⟨hx, hne⟩)) h0),
       fun h ↦ by rw [Set.sdiff_eq_empty.2 (show sem u ⊆ {w} from fun x hx ↦ h x hx), measure_empty]⟩
 
-/-- Relabelling the states by `e` and the utterances by `π` relabels the literal listener alike. -/
 theorem literalListener_relabel {W' U' : Type*} [MeasurableSpace W'] [MeasurableSpace U']
     [Countable U'] [MeasurableSingletonClass U'] [Fintype W] [Fintype W']
     [MeasurableSingletonClass W'] (e : W ≃ W') (π : U ≃ U') :
@@ -559,17 +525,12 @@ section Map
 variable {W U X : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSingletonClass U]
   [MeasurableSpace X] [MeasurableSingletonClass X]
 
-/-- A literal listener's probability of an answer is the prior mass of the states with that
-answer where the utterance is true, over the prior mass of the states where it is true. -/
 theorem literalListener_map_apply_singleton [Countable W] [DiscreteMeasurableSpace W]
     [Countable U] (μ : Measure W) (sem : U → Set W) (q : W → X) (u : U) (x : X) :
     (literalListener μ sem).map q u {x} = μ (sem u ∩ q ⁻¹' {x}) / μ (sem u) := by
   rw [Kernel.map_apply' _ .of_discrete _ (.singleton _), literalListener_apply,
     cond_apply .of_discrete, ENNReal.div_eq_inv_mul]
 
-/-- Within a finite context set, a literal listener's probability of an answer is the prior mass
-of the states of the set where the utterance is true and that have the answer, over the prior
-mass of the states of the set where it is true. -/
 theorem listener_restrict_truthful_map_apply_singleton [Countable W] [DiscreteMeasurableSpace W]
     [Countable U] [DecidableEq X] (μ : Measure W) (C : Finset W) (sem : U → Set W)
     [∀ u, DecidablePred (· ∈ sem u)] (q : W → X) (u : U) (x : X) :
@@ -588,17 +549,12 @@ variable {A B : Type*} [MeasurableSpace A] [MeasurableSpace B] [DiscreteMeasurab
   [IsFiniteMeasure π'] (κ : Kernel A B) [IsMarkovKernel κ]
 
 omit [IsFiniteMeasure π'] in
-/-- At a prior that composes a prior over the coordinate named with a kernel to the rest, the
-literal listener of an utterance that names a value of positive prior believes that value and the
-kernel there. -/
 theorem literalListener_preimage_fst_compProd {a : A} (ha : π {a} ≠ 0) :
     literalListener (π ⊗ₘ κ) (fun a : A ↦ (Prod.fst ⁻¹' {a} : Set (A × B))) a =
       Measure.dirac a ⊗ₘ κ := by
   rw [literalListener_apply' (π ⊗ₘ κ) _ a (measurable_fst (measurableSet_singleton a))]
   exact Measure.cond_preimage_fst_singleton_compProd π κ ha (measure_ne_top _ _)
 
-/-- The literal listener of utterances that name a coordinate does not depend on the prior over
-that coordinate, so long as it leaves every value possible. -/
 theorem literalListener_preimage_fst_compProd_congr (hπ : ∀ a, π {a} ≠ 0)
     (hπ' : ∀ a, π' {a} ≠ 0) :
     literalListener (π ⊗ₘ κ) (fun a : A ↦ (Prod.fst ⁻¹' {a} : Set (A × B))) =

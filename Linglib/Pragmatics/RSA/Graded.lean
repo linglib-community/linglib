@@ -6,17 +6,12 @@ public import Linglib.Pragmatics.RSA.Speaker
 /-!
 # Graded meanings
 
-An utterance may hold of a state to a degree. The literal listener of a graded meaning reweights
-the prior by the degree and normalizes, and at degrees zero and one she is the literal listener
-of the extension.
+An utterance with a *graded meaning* holds of a state to a degree, as *the red pin* may hold to a
+greater degree of a crimson pin than of a pink one. The literal listener of a graded meaning
+reweights the prior by the degree and normalizes.
 
-A graded meaning arises from a meaning with a latent parameter: the belief about the state of a
-literal listener with an independent prior on the latent is the graded listener of the
-probability that the utterance is true. And a graded listener whose degrees are the
-probabilities of an event given the values of a variable holds the law of the variable
-conditioned on the event. A speaker who knows the state prefers an utterance to one that holds
-to the same degree of every state exactly when its degree at the state exceeds its mean degree
-under the prior.
+A graded meaning can arise from a meaning with a latent parameter, such as a threshold. The degree
+is then the probability that the utterance is true.
 
 ## Main definitions
 
@@ -24,12 +19,13 @@ under the prior.
 
 ## Main results
 
-* `RSA.gradedListener_indicator`: at degrees zero and one she is the literal listener.
-* `RSA.literalListener_prod_fst_eq_gradedListener`: a latent the literal listener does not learn
-  gives a graded meaning.
+* `RSA.gradedListener_indicator`: at degrees zero and one the graded listener is the literal
+  listener.
+* `RSA.literalListener_prod_fst_eq_gradedListener`: a latent that the literal listener does not
+  learn gives a graded meaning.
 * `RSA.gradedListener_map_cond`: degrees that are conditional probabilities give conditioning.
-* `RSA.speaker_gradedListener_real_singleton_lt_iff`: the speaker's preference over an
-  uninformative utterance.
+* `RSA.speaker_gradedListener_real_singleton_lt_iff`: the speaker's preference over an uninformative
+  utterance.
 
 ## References
 
@@ -49,8 +45,8 @@ variable {W U : Type*} [MeasurableSpace W] [MeasurableSpace U] [Countable U]
   [MeasurableSingletonClass U]
 
 
-/-- The literal listener of a graded meaning reweights the prior by the degree to which the
-utterance holds of each state, a negative degree counting as zero, and normalizes. -/
+/-- The **graded listener** reweights the prior by the degree to which the utterance holds of each
+state, and normalizes. A negative degree counts as zero. -/
 noncomputable def gradedListener (μ : Measure W) (m : U → W → ℝ) : Kernel U W :=
   Kernel.ofDensity μ fun u w ↦ ENNReal.ofReal (m u w)
 
@@ -61,8 +57,7 @@ theorem gradedListener_eq_ofDensity (μ : Measure W) (m : U → W → ℝ) :
 instance (μ : Measure W) (m : U → W → ℝ) : IsFiniteKernel (gradedListener μ m) :=
   inferInstanceAs (IsFiniteKernel (Kernel.ofDensity _ _))
 
-/-- At a meaning with degrees zero and one the graded listener is the literal listener of its
-extension. -/
+/-- At degrees zero and one the graded listener is the literal listener of the extension. -/
 theorem gradedListener_indicator (μ : Measure W) (sem : U → Set W) :
     gradedListener μ (fun u ↦ (sem u).indicator 1) = literalListener μ sem := by
   rw [literalListener_eq_ofDensity, gradedListener_eq_ofDensity]
@@ -70,7 +65,6 @@ theorem gradedListener_indicator (μ : Measure W) (sem : U → Set W) :
   funext u w
   by_cases h : w ∈ sem u <;> simp [h]
 
-/-- The graded listener at an utterance depends on the degrees of that utterance alone. -/
 theorem gradedListener_congr {μ : Measure W} {m m' : U → W → ℝ} {u : U} (h : m u = m' u) :
     gradedListener μ m u = gradedListener μ m' u := by
   rw [gradedListener, gradedListener, Kernel.ofDensity_apply, Kernel.ofDensity_apply, h]
@@ -89,8 +83,8 @@ theorem gradedListener_real_singleton [IsFiniteMeasure μ] (hm : ∀ w', 0 ≤ m
   rw [gradedListener, Kernel.ofDensity_real_singleton _ _ _ fun _ ↦ ENNReal.ofReal_ne_top]
   simp only [ENNReal.toReal_ofReal (hm _)]
 
-/-- The first marginal of a literal listener against a product prior is the graded listener of
-the probability that the utterance is true at each state. -/
+/-- The first marginal of a literal listener under a product prior is the graded listener of the
+probability that the utterance is true at each state. -/
 theorem literalListener_prod_fst_eq_gradedListener {B : Type*} [MeasurableSpace B]
     (μ : Measure W) (ν : Measure B) [IsFiniteMeasure ν]
     (sem : U → Set (W × B)) (u : U) (hs : MeasurableSet (sem u)) :
@@ -100,9 +94,8 @@ theorem literalListener_prod_fst_eq_gradedListener {B : Type*} [MeasurableSpace 
     Kernel.ofDensity_apply]
   simp only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
-/-- A graded listener whose prior is the law of a variable and whose degrees are the
-probabilities of an event given each value holds the law of the variable conditioned on the
-event. -/
+/-- If the prior is the law of a variable and the degrees are the probabilities of an event given
+each value, then the graded listener is the law of the variable conditioned on the event. -/
 theorem gradedListener_map_cond {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsFiniteMeasure P] {X : Ω → W} (hX : Measurable X) {F : Set Ω} (hF : MeasurableSet F)
     (hm : ∀ w, m u w = (P[F | X ⁻¹' {w}]).toReal) :
@@ -119,9 +112,8 @@ theorem gradedListener_map_cond {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     sum_measure_preimage_singleton_inter hfib, Measure.map_apply hX (measurableSet_singleton w),
     cond_apply hF, ENNReal.toReal_mul, ENNReal.toReal_inv, Set.inter_comm, div_eq_inv_mul]
 
-/-- A speaker who knows the state prefers an utterance to one that holds to the same positive
-degree of every state exactly when its degree at the state exceeds its mean degree under the
-prior. -/
+/-- A speaker who knows the state prefers an utterance to one that holds to the same positive degree
+of every state if and only if its degree at the state exceeds its mean degree under the prior. -/
 theorem speaker_gradedListener_real_singleton_lt_iff [Fintype U] [IsProbabilityMeasure μ]
     {α c : ℝ} (hα : 0 < α) {n : U} (hc : 0 < c) (hn : ∀ w', m n w' = c)
     (hm : ∀ w', 0 ≤ m u w') (hw : μ {w} ≠ 0) (hu : 0 < m u w) :
@@ -150,7 +142,6 @@ theorem speaker_gradedListener_real_singleton_lt_iff [Fintype U] [IsProbabilityM
 variable [Nonempty W] (hm : ∀ w', 0 ≤ m u w') (hpos : 0 < ∑ w', m u w')
 include hm hpos
 
-/-- Against the uniform prior the graded listener gives a state its share of the degrees. -/
 theorem gradedListener_uniformOn_apply_singleton (w : W) :
     gradedListener (uniformOn Set.univ) m u {w} = ENNReal.ofReal (m u w / ∑ w', m u w') :=
   Kernel.ofDensity_uniformOn_ofReal_apply_singleton _ u w hm hpos
@@ -160,7 +151,6 @@ theorem gradedListener_uniformOn_real_singleton (w : W) :
   rw [measureReal_def, gradedListener_uniformOn_apply_singleton hm hpos,
     ENNReal.toReal_ofReal (div_nonneg (hm w) hpos.le)]
 
-/-- Against the uniform prior the graded listener ranks the states as the meaning does. -/
 theorem gradedListener_uniformOn_apply_singleton_lt_iff :
     gradedListener (uniformOn Set.univ) m u {w} < gradedListener (uniformOn Set.univ) m u {w'} ↔
       m u w < m u w' := by

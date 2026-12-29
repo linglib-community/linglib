@@ -7,28 +7,28 @@ public import Linglib.Pragmatics.RSA.Listener
 /-!
 # Latent variables
 
-A latent the speaker knows and the listener does not is a coordinate of the listener's state, and
-her beliefs about the world and about the latent are [the two marginals of her
-posterior](##RSA.listener_fst_real_singleton). In the lexical-uncertainty model of Bergen, Levy
-and Goodman the latent is a lexicon with a prior independent of the state's. The paper states the
-listener's belief about the state as the listener of the speaker averaged over lexica, and [the
-two presentations agree](##RSA.listener_prod_fst), as they do [when the prior of the latent
-depends on the state](##RSA.listener_compProd_fst); her belief about the lexicon is [the listener
-of the speaker averaged over states](##RSA.listener_prod_snd). A state is possible after an
-utterance exactly when it has positive prior and some lexicon of positive prior has its speaker
-produce the utterance there ([the union of the lexica's
-supports](##RSA.listener_prod_fst_apply_singleton_ne_zero_iff)), and two states the speakers of
-every such lexicon treat alike [keep their prior
-odds](##RSA.listener_prod_fst_apply_singleton_mul_eq). A threshold, a comparison class, a scope
-reading or a question under discussion enters the same way. When the listener hears only the form
-of the speaker's choice, the latent is the choice, and its prior depends on the state: the joint
-of the world prior and the speaker.
+A *latent variable* is something that the speaker knows and the listener does not, such as a
+lexicon, a threshold, a comparison class or a question under discussion. It is a coordinate of the
+listener's state, and the listener's beliefs about the world and about the latent are the two
+marginals of the posterior.
+
+In the lexical-uncertainty model of Bergen, Levy and Goodman the latent is a lexicon with a prior
+independent of the state. In other models the listener hears only the form of the speaker's choice,
+and the latent is the choice.
+
+## Main results
+
+* `RSA.listener_prod_fst`: under a product prior, the belief about the state is that of the listener
+  of the speaker averaged over the latent.
+* `RSA.listener_prod_snd`: the same for the belief about the latent.
+* `RSA.listener_prod_fst_apply_singleton_ne_zero_iff`: the states possible after an utterance.
+* `RSA.literalListener_prod_fst`: a literal listener who does not learn the latent reweights the
+  prior by the probability that the utterance is true.
 
 ## References
 
 * [bergen-levy-goodman-2016]
-* [M. Franke and L. Bergen, *Theory-Driven Statistical Modeling for Semantics and Pragmatics: A
-  Case Study on Grammatically Generated Implicature Readings* (2020)][franke-bergen-2020]
+* [franke-bergen-2020]
 -/
 
 @[expose] public section
@@ -48,11 +48,9 @@ variable [Countable U] [MeasurableSingletonClass U]
 
 /-! ##### Marginals of a listener over a product
 
-A latent the speaker also knows, a lexicon or a threshold or a question, is a coordinate of the
-state: the speaker at a pair is `fun p ↦ speaker α C (L p.2) Measure.dirac p.1`, addressing that
-latent's listener, and her listener holds a prior over pairs. Its marginals pool the
-prior-weighted production probabilities over the other coordinate. When the prior over pairs is a
-product, this is lexical uncertainty (`Linglib.Pragmatics.RSA.Latent`). -/
+The speaker at a pair is `fun p ↦ speaker α C (L p.2) Measure.dirac p.1`, who addresses the listener
+of that latent. The marginals of the listener pool the prior-weighted production probabilities over
+the other coordinate. -/
 
 section Prod
 
@@ -115,8 +113,6 @@ section Flat
 variable (hμeq : ∀ p q : A × B, μ {p} = μ {q}) (hμ0 : ∀ p, μ {p} ≠ 0)
 include hμeq hμ0
 
-/-- At a prior giving every pair the same positive mass, the first marginal of the listener
-prefers the point with the greater production probability summed over the second coordinate. -/
 theorem listener_fst_real_lt_iff_of_forall_eq (u : U) (a₁ a₂ : A) :
     (listener μ S u).fst.real {a₁} < (listener μ S u).fst.real {a₂} ↔
       ∑ b, (S (a₁, b)).real {u} < ∑ b, (S (a₂, b)).real {u} := by
@@ -130,8 +126,6 @@ theorem listener_fst_real_lt_iff_of_forall_eq (u : U) (a₁ a₂ : A) :
     rw [listener_fst_real_lt_iff, key, key, mul_lt_mul_iff_right₀
       (show (0 : ℝ) < μ.real _ from ENNReal.toReal_pos (hμ0 _) (measure_ne_top _ _))]
 
-/-- At a prior giving every pair the same positive mass, the second marginal of the listener
-prefers the point with the greater production probability summed over the first coordinate. -/
 theorem listener_snd_real_lt_iff_of_forall_eq (u : U) (b₁ b₂ : B) :
     (listener μ S u).snd.real {b₁} < (listener μ S u).snd.real {b₂} ↔
       ∑ a, (S (a, b₁)).real {u} < ∑ a, (S (a, b₂)).real {u} := by
@@ -153,10 +147,9 @@ end Listener
 
 /-! #### The heard form
 
-When the listener hears only the form `obs u` of the speaker's choice `u` (eqs. 18b/21b), her
-state is the pair of the world and the choice, her prior the joint of the world prior and the
-speaker, and her channel the point mass at the form. Her first marginal is her belief about the
-world and her second her belief about the choice. -/
+The listener may hear only the form `obs u` of the speaker's choice `u` (eqs. 18b and 21b). The
+state is then the pair of the world and the choice, the prior is the joint of the world prior and
+the speaker, and the channel is the point mass at the form. -/
 
 private theorem compProd_real_mul_dirac_real [MeasurableSingletonClass W]
     [MeasurableSingletonClass U] [MeasurableSingletonClass O] [DecidableEq O] (μ : Measure W)
@@ -182,8 +175,6 @@ theorem listener_compProd_dirac_apply_singleton_ne_zero_iff (o : O) (w : W) (u :
 
 variable [DecidableEq O]
 
-/-- The listener of the form prefers the state with the greater prior-weighted production
-probability pooled over the choices with the form heard. -/
 theorem listener_compProd_dirac_fst_real_lt_iff (o : O) (w₁ w₂ : W) :
     (listener (μ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).fst.real {w₁} <
         (listener (μ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).fst.real {w₂} ↔
@@ -192,8 +183,6 @@ theorem listener_compProd_dirac_fst_real_lt_iff (o : O) (w₁ w₂ : W) :
   rw [listener_fst_real_lt_iff]
   simp only [compProd_real_mul_dirac_real, Finset.sum_filter]
 
-/-- Between two choices with the form heard, the listener of the form prefers the one with the
-greater prior-weighted production probability pooled over the states. -/
 theorem listener_compProd_dirac_snd_real_lt_iff {o : O} {u₁ u₂ : U} (h₁ : obs u₁ = o)
     (h₂ : obs u₂ = o) :
     (listener (μ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).snd.real {u₁} <
@@ -202,8 +191,6 @@ theorem listener_compProd_dirac_snd_real_lt_iff {o : O} {u₁ u₂ : U} (h₁ : 
   rw [listener_snd_real_lt_iff]
   simp only [compProd_real_mul_dirac_real, ite_eq_left h₁, ite_eq_left h₂]
 
-/-- At a uniform prior the listener of the form prefers the state likelier to produce a choice
-with the form heard. -/
 theorem listener_uniformOn_compProd_dirac_fst_real_lt_iff (o : O) (w₁ w₂ : W) :
     (listener (uniformOn Set.univ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).fst.real {w₁} <
         (listener (uniformOn Set.univ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).fst.real {w₂} ↔
@@ -214,8 +201,6 @@ theorem listener_uniformOn_compProd_dirac_fst_real_lt_iff (o : O) (w₁ w₂ : W
     ← Finset.mul_sum, sum_measureReal_singleton]
   exact mul_lt_mul_iff_right₀ (inv_pos.2 (Nat.cast_pos.2 Fintype.card_pos))
 
-/-- At a uniform prior the listener of the form prefers, of two choices with the form heard, the
-one the states together are likelier to produce. -/
 theorem listener_uniformOn_compProd_dirac_snd_real_lt_iff {o : O} {u₁ u₂ : U} (h₁ : obs u₁ = o)
     (h₂ : obs u₂ = o) :
     (listener (uniformOn Set.univ ⊗ₘ κ) (fun p ↦ Measure.dirac (obs p.2)) o).snd.real {u₁} <
@@ -239,9 +224,6 @@ variable {A B U : Type*} [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpac
   [Fintype A] [Fintype B] [MeasurableSingletonClass A] [MeasurableSingletonClass B]
   [Countable U] [MeasurableSingletonClass U]
 
-/-- Against a prior under which the second coordinate is drawn by `κ` given the first, the first
-marginal of the listener is the listener of the speaker averaged over the second coordinate by
-`κ`. -/
 theorem listener_compProd_fst (μ : Measure A) (κ : Kernel A B) (S : A × B → Measure U) :
     (listener (μ ⊗ₘ κ) S).fst = listener μ fun a ↦ ∑ b, κ a {b} • S (a, b) := by
   ext u : 1
@@ -256,15 +238,15 @@ theorem listener_compProd_fst (μ : Measure A) (κ : Kernel A B) (S : A × B →
   · ring
   · exact congrArg _ <| Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **Lexical uncertainty.** Against a product prior, the first marginal of the listener is the
+/-- **Lexical uncertainty.** Under a product prior, the first marginal of the listener is the
 listener of the speaker averaged over the second coordinate by its prior. -/
 theorem listener_prod_fst (μ : Measure A) (ν : Measure B) (S : A × B → Measure U) :
     (listener (μ.prod ν) S).fst = listener μ fun a ↦ ∑ b, ν {b} • S (a, b) := by
   rw [← Measure.compProd_const, listener_compProd_fst]
   rfl
 
-/-- Against a product prior, the second marginal of the listener, her belief about the latent, is
-the listener of the speaker averaged over the first coordinate by its prior. -/
+/-- Under a product prior, the second marginal of the listener is the listener of the speaker
+averaged over the first coordinate by its prior. -/
 theorem listener_prod_snd (μ : Measure A) (ν : Measure B) (S : A × B → Measure U) :
     (listener (μ.prod ν) S).snd = listener ν fun b ↦ ∑ a, μ {a} • S (a, b) := by
   ext u : 1
@@ -282,8 +264,6 @@ theorem listener_prod_snd (μ : Measure A) (ν : Measure B) (S : A × B → Meas
       rw [Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- Against a product prior, the listener keeps the prior odds of two states at which the speaker
-gives the utterance the same mass at every value of positive prior of the second coordinate. -/
 theorem listener_prod_fst_apply_singleton_mul_eq (μ : Measure A) (ν : Measure B)
     (S : A × B → Measure U) {u : U} {a₁ a₂ : A}
     (h : ∀ b, ν {b} ≠ 0 → S (a₁, b) {u} = S (a₂, b) {u}) :
@@ -309,8 +289,6 @@ theorem listener_prod_fst_real_singleton :
   exact Finset.sum_congr rfl fun b _ ↦ by
     rw [Measure.prod_real_singleton, mul_assoc]
 
-/-- Against a product prior, the listener's odds ratio for two states is that of the speaker
-averaged over the second coordinate by its prior. -/
 theorem oddsRatio_listener_prod_fst {u u' : U} {a a' : A} (ha : μ {a} ≠ 0) (ha' : μ {a'} ≠ 0) :
     oddsRatio (fun u a ↦ ((listener (μ.prod ν) S).fst u).real {a}) u u' a a' =
       oddsRatio (fun a u ↦ ∑ b, ν.real {b} * (S (a, b)).real {u}) a a' u u' := by
@@ -327,7 +305,7 @@ theorem oddsRatio_listener_prod_fst {u u' : U} {a a' : A} (ha : μ {a} ≠ 0) (h
     (ENNReal.toReal_pos ha' (measure_ne_top _ _)).ne').trans
       (oddsRatio_flip (f := fun a u ↦ ∑ b, ν.real {b} * (S (a, b)).real {u}))
 
-/-- Against a product prior, a state is possible after an utterance exactly when it has positive
+/-- Under a product prior, a state is possible after an utterance if and only if it has positive
 prior and the speaker produces the utterance there at some value of positive prior of the second
 coordinate. -/
 theorem listener_prod_fst_apply_singleton_ne_zero_iff :
@@ -339,10 +317,8 @@ end Independent
 
 /-! ### A latent the literal listener does not learn
 
-A meaning that depends on a latent, a threshold or a comparison class, denotes a set of pairs of
-a state and a value of the latent. A literal listener with an independent prior on the latent
-who keeps only her belief about the state reweights the prior by the probability that the
-utterance is true at the state: the measure of the values of the latent at which it is. -/
+A meaning that depends on a latent, such as a threshold or a comparison class, denotes a set of
+pairs of a state and a value of the latent. -/
 
 section Marginalized
 
@@ -350,8 +326,8 @@ variable {A B U : Type*} [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpac
   [Fintype A] [MeasurableSingletonClass A] [Countable U] [MeasurableSingletonClass U]
   (μ : Measure A) (ν : Measure B) (sem : U → Set (A × B)) (u : U)
 
-/-- The first marginal of a literal listener against a product prior reweights the prior on
-states by the measure of the latent values at which the utterance is true. -/
+/-- The first marginal of a literal listener under a product prior reweights the prior on states by
+the measure of the latent values at which the utterance is true. -/
 theorem literalListener_prod_fst [SFinite ν] (hs : MeasurableSet (sem u)) :
     (literalListener (μ.prod ν) sem u).fst =
       Kernel.ofDensity μ (fun u a ↦ ν (Prod.mk a ⁻¹' sem u)) u := by

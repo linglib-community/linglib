@@ -6,30 +6,33 @@ public import Linglib.Pragmatics.RSA.Speaker
 /-!
 # The speaker against the literal listener
 
-Against the literal listener the speaker [sees her belief only through the utterances it
-entails](##RSA.speaker_literalListener_apply_eq_iff), and when she knows the state she [produces
-exactly the utterances true there](##RSA.speaker_literalListener_dirac_apply_singleton_ne_zero_iff).
-The pragmatic listener is the listener of this speaker.
+A speaker who addresses the literal listener produces exactly the utterances that the speaker's
+belief entails, and weighs each by the inverse of the prior mass of its extension. The more specific
+of two true utterances is preferred if they cost the same. A speaker who knows that all of the
+students passed prefers *all* to *some*.
 
-She chooses among the utterances her belief entails in proportion to one measure on utterances,
-the ratio scale of [luce-1959]: her distribution is the ratio scale conditioned on the utterances
-her belief entails. The speaker at a state is therefore the speaker at any state that makes at
-least the same utterances true, conditioned on the utterances true at the first.
+The weights do not depend on the belief. They form one measure on utterances, which is called the
+*ratio scale* after Luce, and the speaker is the ratio scale conditioned on the utterances that the
+belief entails.
 
-A belief that entails strictly fewer utterances puts strictly more mass on each of them, so a
-state that makes strictly fewer utterances true is a better state for each of them, whatever the
-costs and under every prior that charges it. Pulling the denotations back along a map of states
-gives the speaker of the original denotations at the image state, against the prior carried
-forward along the map. With independent parts of the state, product denotations and additive
-costs, she chooses the parts of her utterance independently.
-Negating every denotation gives a speaker who puts on an utterance at most what the original
-speaker leaves, with equality only when each is certain.
+## Main definitions
+
+* `RSA.ratioScale`: the ratio scale of the utterances.
+
+## Main results
+
+* `RSA.speaker_literalListener_apply_eq_cond`: the speaker is the conditioned ratio scale.
+* `RSA.speaker_literalListener_apply_eq_iff`: two beliefs yield the same speaker if and only if they
+  entail the same utterances.
+* `RSA.speaker_literalListener_dirac_lt_of_ssubset`: a state that makes fewer utterances true is a
+  better state for each of them.
+* `RSA.speaker_literalListener_dirac_prod`: a speaker chooses independent parts of an utterance
+  independently.
 
 ## References
 
-* [M. C. Frank and N. D. Goodman, *Predicting Pragmatic Reasoning in Language Games*
-  (2012)][frank-goodman-2012]
-* [J. Degen, *The Rational Speech Act Framework* (2023)][degen-2023]
+* [frank-goodman-2012]
+* [degen-2023]
 * [goodman-stuhlmuller-2013]
 * [luce-1959]
 -/
@@ -47,9 +50,9 @@ variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpac
 
 /-! #### The speaker against a graded meaning
 
-The listener of a graded meaning reweights the prior by the meaning of the utterance. The prior,
-which no utterance changes, cancels from the speaker's choice, and she weighs an utterance by the
-geometric mean of its meaning over her belief against the meaning's prior mass. -/
+The listener of a graded meaning reweights the prior by the meaning of the utterance. The speaker
+weighs an utterance by the geometric mean of its meaning over the belief and by the inverse of the
+meaning's prior mass. -/
 
 section Graded
 
@@ -66,8 +69,6 @@ private theorem geomMean_ofDensity (β : Measure W) [IsProbabilityMeasure β] (u
 
 variable [IsFiniteMeasure μ]
 
-/-- Against the listener of a graded meaning the speaker weighs an utterance by the geometric mean
-of its meaning over her belief and by the inverse of the meaning's prior mass. -/
 theorem speaker_ofDensity_apply_singleton (hα : 0 ≤ α) [IsProbabilityMeasure (b o)]
     (hb : b o ≪ μ) (u : U) :
     speaker α C (Kernel.ofDensity μ m) b o {u} =
@@ -94,17 +95,12 @@ theorem speaker_ofDensity_apply_congr (hα : 0 ≤ α) {o₁ o₂ : O}
 
 end Graded
 
-/-! #### The ratio scale
-
-The speaker against the literal listener chooses among the utterances her belief entails in
-proportion to one measure on utterances, which gives an utterance the inverse of its extension's
-prior mass to the power `α` times its cost weight. Following [luce-1959] we call it the ratio
-scale. It commutes with pulling the denotations back along a map of states and with products. -/
+/-! #### The ratio scale -/
 
 section RatioScale
 
-/-- The ratio scale of the utterances against the literal listener of the prior `μ`: an utterance
-weighs the inverse of its extension's prior mass to the power `α`, times its cost weight. -/
+/-- The **ratio scale** of the utterances under the prior `μ` gives an utterance the inverse of its
+extension's prior mass to the power `α`, times its cost weight. -/
 noncomputable def ratioScale (α : ℝ) (C : U → ℝ) (μ : Measure W) (sem : U → Set W) : Measure U :=
   Measure.count.withDensity fun u ↦ (μ (sem u))⁻¹ ^ α * ENNReal.ofReal (Real.exp (-(α * C u)))
 
@@ -124,22 +120,17 @@ theorem ratioScale_apply [Fintype U] [MeasurableSingletonClass U] (s : Set U) :
   simp
 
 variable {α C μ sem} in
-/-- The ratio scale is finite on a set of utterances whose extensions have positive prior mass. -/
 theorem ratioScale_apply_ne_top [Fintype U] [MeasurableSingletonClass U] (hα : 0 ≤ α)
     {s : Set U} (h : ∀ u ∈ s, μ (sem u) ≠ 0) : ratioScale α C μ sem s ≠ ∞ := by
   rw [ratioScale_apply]
   exact ENNReal.sum_ne_top.2 fun v _ ↦ by
     by_cases hv : v ∈ s <;> simp [hv, h v, ENNReal.mul_eq_top, hα.not_gt]
 
-/-- Pulling the denotations back along a map of states gives the ratio scale of the original
-denotations against the prior carried forward along the map. -/
 theorem ratioScale_preimage {W' : Type*} [MeasurableSpace W'] {g : W → W'}
     (hg : AEMeasurable g μ) {sem : U → Set W'} (hsem : ∀ u, MeasurableSet (sem u)) :
     ratioScale α C μ (fun u ↦ g ⁻¹' sem u) = ratioScale α C (μ.map g) sem := by
   simp only [ratioScale, Measure.map_apply_of_aemeasurable hg (hsem _)]
 
-/-- The ratio scale of pairs of utterances with product denotations and additive costs, against a
-product prior, is the product of the ratio scales of the parts. -/
 theorem ratioScale_prod {W₁ W₂ U₁ U₂ : Type*} [MeasurableSpace W₁] [MeasurableSpace W₂]
     [MeasurableSpace U₁] [MeasurableSingletonClass U₁] [Countable U₁]
     [MeasurableSpace U₂] [MeasurableSingletonClass U₂] [Countable U₂]
@@ -158,12 +149,7 @@ theorem ratioScale_prod {W₁ W₂ U₁ U₂ : Type*} [MeasurableSpace W₁] [Me
 
 end RatioScale
 
-/-! #### The speaker against the literal listener
-
-The literal listener gives a state at which an utterance is true the prior's mass there over the
-prior mass of the utterance's extension. A speaker who addresses her therefore produces exactly the
-utterances her belief entails, weighs each by the inverse of its extension's prior mass to the power
-`α` and by its cost, and sees her belief only through the utterances it entails. -/
+/-! #### The speaker against the literal listener -/
 
 section Literal
 
@@ -190,9 +176,6 @@ theorem speaker_literalListener_apply_singleton_eq_zero_iff (hα : 0 < α) [IsFi
   rw [← not_iff_not, not_not, ← ne_eq, literalListener_apply_singleton_ne_zero_iff]
   exact and_iff_left fun h ↦ hw (hb h)
 
-/-- Against the literal listener the speaker's mass on an utterance her belief entails is its
-weight, the inverse of its extension's prior mass to the power `α` times the cost weight, over the
-sum of the weights of the utterances her belief entails. -/
 theorem speaker_literalListener_apply_singleton (hα : 0 < α) [IsProbabilityMeasure (b o)]
     (hb : b o ≪ μ) (u : U) :
     speaker α C (literalListener μ sem) b o {u} =
@@ -217,8 +200,8 @@ theorem speaker_literalListener_apply_singleton (hα : 0 < α) [IsProbabilityMea
         (pos_iff_ne_zero.2 (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))) hα.le).ne'
       (ENNReal.rpow_ne_top_of_nonneg hα.le (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _))]
 
-/-- Against the literal listener the speaker is the ratio scale of the utterances conditioned on
-the utterances her belief entails. -/
+/-- Against the literal listener the speaker is the ratio scale conditioned on the utterances that
+the belief entails. -/
 theorem speaker_literalListener_apply_eq_cond (hα : 0 < α) [IsProbabilityMeasure (b o)]
     (hb : b o ≪ μ) :
     speaker α C (literalListener μ sem) b o =
@@ -234,7 +217,7 @@ theorem speaker_literalListener_apply_eq_cond (hα : 0 < α) [IsProbabilityMeasu
 variable {O' : Type*} [MeasurableSpace O'] [Countable O'] [MeasurableSingletonClass O']
   {b' : O' → Measure W} {o' : O'}
 
-/-- Against the literal listener two beliefs yield the same speaker exactly when they entail the
+/-- Against the literal listener two beliefs yield the same speaker if and only if they entail the
 same utterances. -/
 theorem speaker_literalListener_apply_eq_iff (hα : 0 < α) [IsProbabilityMeasure (b o)]
     [IsProbabilityMeasure (b' o')] (hb : b o ≪ μ) (hb' : b' o' ≪ μ) :
@@ -246,8 +229,6 @@ theorem speaker_literalListener_apply_eq_iff (hα : 0 < α) [IsProbabilityMeasur
   · simp only [speaker_literalListener_apply_singleton hα hb,
       speaker_literalListener_apply_singleton hα hb', h]
 
-/-- An utterance a belief entails loses mass to a belief that entails at least as much, whose
-speaker has more to choose from. -/
 theorem speaker_literalListener_apply_singleton_le (hα : 0 < α) [IsProbabilityMeasure (b o)]
     [IsProbabilityMeasure (b' o')] (hb : b o ≪ μ) (hb' : b' o' ≪ μ)
     (h : ∀ v, (∀ᵐ w ∂b o, w ∈ sem v) → ∀ᵐ w ∂b' o', w ∈ sem v) (hu : ∀ᵐ w ∂b o, w ∈ sem u) :
@@ -258,7 +239,6 @@ theorem speaker_literalListener_apply_singleton_le (hα : 0 < α) [IsProbability
     cond_apply_of_subset .of_discrete (Set.singleton_subset_iff.2 ?_)]
   exacts [ENNReal.div_le_div_left (measure_mono fun v hv ↦ h v hv) _, hu, h u hu]
 
-/-- An utterance a belief entails strictly loses mass to a belief that entails strictly more. -/
 theorem speaker_literalListener_apply_singleton_lt (hα : 0 < α) [IsProbabilityMeasure (b o)]
     [IsProbabilityMeasure (b' o')] (hb : b o ≪ μ) (hb' : b' o' ≪ μ)
     (h : ∀ v, (∀ᵐ w ∂b o, w ∈ sem v) → ∀ᵐ w ∂b' o', w ∈ sem v) (hu : ∀ᵐ w ∂b o, w ∈ sem u)
@@ -279,8 +259,8 @@ theorem speaker_literalListener_apply_singleton_lt (hα : 0 < α) [IsProbability
     exact hnu'
   exacts [hu, h u hu]
 
-/-- Among the utterances her belief entails, the speaker at no cost prefers the one of smaller
-prior mass. -/
+/-- With no cost, the speaker prefers the one of smaller prior mass among the utterances that the
+belief entails. -/
 theorem speaker_zero_literalListener_real_singleton_lt_iff (hα : 0 < α)
     [IsProbabilityMeasure (b o)] (hb : b o ≪ μ) (hu : ∀ᵐ w ∂b o, w ∈ sem u)
     (hu' : ∀ᵐ w ∂b o, w ∈ sem u') :
@@ -346,8 +326,6 @@ theorem speaker_literalListener_dirac_real_singleton_eq_zero (hα : 0 < α)
   rw [measureReal_def, speaker_literalListener_dirac_apply_singleton_eq_zero hα C μ sem h,
     ENNReal.toReal_zero]
 
-/-- A speaker who knows the state weighs an utterance true there by the literal listener's
-probability of the state to the power of her rationality, discounted by its cost. -/
 theorem speaker_literalListener_dirac_real_singleton (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
     [IsFiniteMeasure μ] (sem : U → Set W) (w : W) (u : U) :
     (speaker α C (literalListener μ sem) Measure.dirac w).real {u} =
@@ -371,9 +349,6 @@ variable (hα : 0 < α) (C : U → ℝ) (μ : Measure W) [IsProbabilityMeasure �
   (hsupp : ∀ v, w ∈ sem v → v = u ∨ v = u')
 include hα hμ huu' hu hu' hsupp
 
-/-- A speaker who knows the state and can say only what is true there alone or what is true
-everywhere says the first with the logistic probability of the cost it adds, less the log prior
-of the state, discounted. -/
 theorem speaker_literalListener_dirac_real_singleton_of_eq_singleton :
     (speaker α C (literalListener μ sem) Measure.dirac w).real {u} =
       Real.sigmoid (α * (C u' - C u - Real.log (μ.real {w}))) := by
@@ -396,8 +371,6 @@ theorem speaker_literalListener_dirac_real_singleton_of_eq_univ :
 
 end SingletonUniv
 
-/-- The speaker who knows the state is the ratio scale of the utterances conditioned on the
-utterances true there. -/
 theorem speaker_literalListener_dirac_eq_cond (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
     [IsFiniteMeasure μ] (sem : U → Set W) (hw : μ {w} ≠ 0) :
     speaker α C (literalListener μ sem) Measure.dirac w =
@@ -405,8 +378,6 @@ theorem speaker_literalListener_dirac_eq_cond (hα : 0 < α) (C : U → ℝ) (μ
   simpa only [ae_dirac_mem_iff] using
     speaker_literalListener_apply_eq_cond hα (Measure.dirac_absolutelyContinuous hw)
 
-/-- The speaker at a state is the speaker at any state that makes at least the same utterances
-true, conditioned on the utterances true at the first. -/
 theorem speaker_literalListener_dirac_eq_cond_of_subset (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
     [IsFiniteMeasure μ] (sem : U → Set W) {w' : W} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0)
     (h : {u | w ∈ sem u} ⊆ {u | w' ∈ sem u}) :
@@ -442,7 +413,7 @@ theorem speaker_literalListener_dirac_le_of_subset (hα : 0 < α)
       (ae_dirac_mem_iff.2 hu)
 
 /-- A state that makes strictly fewer utterances true is a strictly better state for each of
-them: the speaker who knows it has less to choose from. -/
+them. -/
 theorem speaker_literalListener_dirac_lt_of_ssubset (hα : 0 < α)
     (C : U → ℝ) (μ : Measure W) [IsFiniteMeasure μ] (sem : U → Set W) {w w' : W}
     (hw : μ {w} ≠ 0) (hsub : {u | w ∈ sem u} ⊂ {u | w' ∈ sem u}) {u : U} (hu : w ∈ sem u) :
@@ -461,8 +432,6 @@ theorem speaker_literalListener_dirac_lt_of_ssubset (hα : 0 < α)
     (ae_dirac_mem_iff.2 hu) (ae_dirac_mem_iff.2 hu')
     fun h ↦ hnu' (show w ∈ sem u' from ae_dirac_mem_iff.1 h)
 
-/-- Pulling the denotations back along a map of states gives the speaker of the original
-denotations at the image state, against the prior carried forward. -/
 theorem speaker_literalListener_dirac_preimage {W' : Type*} [MeasurableSpace W']
     [MeasurableSingletonClass W'] [Fintype W'] (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
     [IsFiniteMeasure μ] (g : W → W') (sem : U → Set W') (hw : μ {w} ≠ 0) :
@@ -478,8 +447,6 @@ theorem speaker_literalListener_dirac_preimage {W' : Type*} [MeasurableSpace W']
     ratioScale_preimage α C μ hg.aemeasurable fun _ ↦ .of_discrete]
   rfl
 
-/-- Almost everywhere in the prior, the speaker of the denotations pulled back along a map of
-states is the speaker of the original denotations after the map. -/
 theorem speaker_literalListener_dirac_preimage_ae_eq {W' : Type*} [MeasurableSpace W']
     [MeasurableSingletonClass W'] [Fintype W'] (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
     [IsFiniteMeasure μ] (g : W → W') (sem : U → Set W') :
@@ -488,8 +455,8 @@ theorem speaker_literalListener_dirac_preimage_ae_eq {W' : Type*} [MeasurableSpa
   ae_iff_of_countable.2 fun _ hw ↦
     (speaker_literalListener_dirac_preimage hα C μ g sem hw).trans (Kernel.comap_apply ..).symm
 
-/-- With independent parts of the state, product denotations and additive costs, the speaker who
-knows the state chooses the two parts of her utterance independently. -/
+/-- If the state has independent parts, the denotations are products and the costs are additive,
+then the speaker who knows the state chooses the two parts of the utterance independently. -/
 theorem speaker_literalListener_dirac_prod {W₁ W₂ U₁ U₂ : Type*}
     [MeasurableSpace W₁] [MeasurableSingletonClass W₁] [Fintype W₁]
     [MeasurableSpace W₂] [MeasurableSingletonClass W₂] [Fintype W₂]
@@ -522,9 +489,6 @@ theorem speaker_literalListener_dirac_compl_apply_singleton_le (hα : 0 < α) (C
   · rw [speaker_literalListener_dirac_apply_singleton_eq_zero hα C μ sem h, tsub_zero]
     exact (measure_mono (Set.subset_univ _)).trans (speaker_apply_univ_le_one ..)
 
-/-- The speaker of the negated denotations is the complement of the speaker of the denotations on
-an utterance only when the utterance is certain wherever it is true and its negation is certain
-wherever it is false. -/
 theorem speaker_literalListener_dirac_compl_apply_singleton_eq_iff (hα : 0 < α) (C : U → ℝ)
     (μ : Measure W) (sem : U → Set W) (u : U) :
     (∀ w, speaker α C (literalListener μ fun v ↦ (sem v)ᶜ) Measure.dirac w {u} =

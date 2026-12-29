@@ -9,31 +9,18 @@ import Linglib.Core.InformationTheory.RateDistortion
 public import Mathlib.Data.EReal.BigOperators
 
 /-!
-# The tradeoff the recursion maximizes
+# The tradeoff that the recursion maximizes
 
-A speaker `S` produces an utterance for each meaning and a listener `L` infers a meaning from each
-utterance, the meanings having a prior `P`. The tradeoff of the two is
+The *tradeoff* of a speaker `S` and a listener `L`, under a prior on meanings, is
 
   `H_S(U | M) + α 𝔼_S[V_L]`,
 
-the conditional entropy of the speaker's utterance given the meaning, plus `α` times the
-expectation of the speaker's utility `log L(m | u) - C(u)` when the meaning is drawn from the
-prior and the utterance from the speaker.
+the conditional entropy of the speaker's utterance given the meaning, plus `α` times the expected
+utility `log L(m | u) - C(u)`. Each of the two maps of the Rational Speech Act model maximizes the
+tradeoff in one argument.
 
-Each of the two maps of the model maximizes the tradeoff in one argument. Against a fixed listener
-the softmax speaker has the greatest tradeoff among all speakers, and against a fixed speaker the
-Bayesian listener has the greatest tradeoff among all listeners. The speaker's map exchanges
-expected utility for entropy, so the expected utility can decrease along the recursion although
-the tradeoff does not.
-
-The rate–distortion tradeoff replaces the conditional entropy by the mutual information of the
-meaning and the utterance, and is to be lowered:
-
-  `I_S(M ; U) - α 𝔼_S[V_L]`.
-
-It differs from the tradeoff by the entropy of the speaker's marginal over the utterances. Here
-the speaker's step weighs each utterance by its marginal mass under the speaker before, times the
-exponential of `α` times its utility, and the listener's step is again the Bayesian listener.
+The *rate–distortion tradeoff* `I_S(M ; U) - α 𝔼_S[V_L]` has the mutual information of the meaning
+and the utterance in place of the conditional entropy, and is to be minimized.
 
 ## Main definitions
 
@@ -45,21 +32,13 @@ exponential of `α` times its utility, and the listener's step is again the Baye
 
 ## Main results
 
-* `RSA.tradeoff_le_tradeoff_speaker`: against a fixed listener, no speaker has a greater tradeoff
-  than the softmax speaker.
-* `RSA.expectedUtility_le_listener`, `RSA.tradeoff_le_tradeoff_listener`: against a fixed speaker,
-  no listener has a greater expected utility, or a greater tradeoff, than the Bayesian listener.
-* `RSA.rateDistortion_eq_sub_tradeoff`: the rate–distortion tradeoff is the entropy of the
-  speaker's utterance marginal less the tradeoff.
-* `RSA.rateDistortionSpeaker_eq_speaker`: against a marginal of full support, the rate–distortion
-  speaker is the softmax speaker with the cost of each utterance lowered by the log of its
-  marginal mass over `α`.
-* `RSA.rateDistortion_speaker_le`: the speaker reweighed by the marginal of a speaker has at most
-  that speaker's rate–distortion tradeoff.
-* `RSA.eq_rateDistortionSpeaker_of_forall_le`: a speaker of least rate–distortion tradeoff against
-  a listener is its own reweighing.
-* `RSA.rateDistortion_listener_le`: against a fixed speaker, no listener has a lower
-  rate–distortion tradeoff than the Bayesian listener.
+* `RSA.tradeoff_le_tradeoff_speaker`: the softmax speaker has the greatest tradeoff against a fixed
+  listener.
+* `RSA.tradeoff_le_tradeoff_listener`: the Bayesian listener has the greatest tradeoff against a
+  fixed speaker.
+* `RSA.rateDistortion_eq_sub_tradeoff`: the rate–distortion tradeoff in terms of the tradeoff.
+* `RSA.rateDistortion_speaker_le`, `RSA.rateDistortion_listener_le`: the speaker's step and the
+  listener's step do not raise the rate–distortion tradeoff.
 
 ## Implementation notes
 
@@ -122,13 +101,13 @@ section Tradeoff
 
 variable (P : Measure M) (C : U → ℝ) (α : ℝ)
 
-/-- The expectation of the utility when the meaning is drawn from the prior `P` and the utterance
-from the speaker `S`. -/
+/-- The **expected utility** when the meaning is drawn from the prior `P` and the utterance from the
+speaker `S`. -/
 noncomputable def expectedUtility (S : Kernel M U) (L : Kernel U M) : EReal :=
   ∑ m, ∑ u, ((P.real {m} * (S m).real {u} : ℝ) : EReal) * utility C L (Measure.dirac m) u
 
-/-- The tradeoff of a speaker and a listener, the conditional entropy of the speaker's utterance
-given the meaning plus `α` times the expected utility. -/
+/-- The **tradeoff** of a speaker and a listener is the conditional entropy of the speaker's
+utterance given the meaning, plus `α` times the expected utility. -/
 noncomputable def tradeoff (S : Kernel M U) (L : Kernel U M) : EReal :=
   (H[Prod.snd | Prod.fst ; P ⊗ₘ S] : EReal) + (α : EReal) * expectedUtility P C S L
 
@@ -320,8 +299,8 @@ end Listener
 section RateDistortion
 
 variable (P C α) in
-/-- The rate–distortion tradeoff of a speaker and a listener, the mutual information of the meaning
-and the speaker's utterance less `α` times the expected utility. -/
+/-- The **rate–distortion tradeoff** of a speaker and a listener is the mutual information of the
+meaning and the speaker's utterance, less `α` times the expected utility. -/
 noncomputable def rateDistortion (S : Kernel M U) (L : Kernel U M) : EReal :=
   (Im[P ⊗ₘ S] : EReal) - (α : EReal) * expectedUtility P C S L
 
@@ -407,9 +386,8 @@ private theorem rateDistortion_rateDistortionSpeaker_eq [IsProbabilityMeasure P]
     rw [measureReal_def, rateDistortionSpeaker, Kernel.gibbs_apply_singleton_eq_zero
       (.inr (by rw [hV, EReal.coe_mul_bot_of_pos hα])), ENNReal.toReal_zero])
 
-/-- Reweighing the utterances by their marginal under a speaker does not raise the
-rate–distortion tradeoff: the speaker who weighs each utterance by its marginal mass under `S`
-times the exponential of `α` times its utility has at most the tradeoff of `S`. -/
+/-- Reweighing the utterances by their marginal under a speaker does not raise the rate–distortion
+tradeoff. -/
 theorem rateDistortion_speaker_le [IsProbabilityMeasure P] [IsMarkovKernel S] [IsFiniteKernel L]
     (hα : 0 < α) (hP : ∀ m, P {m} ≠ 0) :
     rateDistortion P C α (rateDistortionSpeaker α C L (S ∘ₘ P)) L ≤ rateDistortion P C α S L := by
@@ -425,8 +403,8 @@ theorem rateDistortion_speaker_le [IsProbabilityMeasure P] [IsMarkovKernel S] [I
     mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg).trans
       (measureMutualInfo_sub_integral_gibbs_add_le (mul_utility_ne_top hα) hS)
 
-/-- A speaker of finite rate–distortion tradeoff that no speaker improves on against the listener
-`L` is its own reweighing. -/
+/-- A speaker of least rate–distortion tradeoff against the listener `L`, if it is finite, is its
+own reweighing. -/
 theorem eq_rateDistortionSpeaker_of_forall_le [IsProbabilityMeasure P] [IsMarkovKernel S]
     [IsFiniteKernel L] (hα : 0 < α) (hP : ∀ m, P {m} ≠ 0) (htop : rateDistortion P C α S L ≠ ⊤)
     (hmin : ∀ (S' : Kernel M U) [IsMarkovKernel S'],

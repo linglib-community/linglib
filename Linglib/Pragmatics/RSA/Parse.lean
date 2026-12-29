@@ -6,14 +6,23 @@ public import Linglib.Pragmatics.RSA.Speaker
 /-!
 # Uncertainty about the parse
 
-A speaker unsure how the listener will parse her utterance addresses the listeners of the parses
-as [one listener on pairs of a parse and a state](##RSA.parseListener).
+A speaker may be unsure how the listener will parse an utterance, as with a sentence that may or may
+not contain a silent exhaustivity operator. The literal listeners of the parses form one listener on
+pairs of a parse and a state, and the speaker has a prior over the parses as part of the belief.
+
+## Main definitions
+
+* `RSA.parseListener`: the listeners of a family of parses as one listener on pairs.
+
+## Main results
+
+* `RSA.speaker_parseListener_apply_singleton_eq_zero_iff`: the speaker never uses an utterance that
+  some parse allowed by the prior rules out.
 
 ## References
 
 * [spector-2025]
-* [M. Franke and L. Bergen, *Theory-Driven Statistical Modeling for Semantics and Pragmatics: A
-  Case Study on Grammatically Generated Implicature Readings* (2020)][franke-bergen-2020]
+* [franke-bergen-2020]
 -/
 
 @[expose] public section
@@ -29,11 +38,8 @@ variable {W U O : Type*} [MeasurableSpace W] [MeasurableSpace U] [MeasurableSpac
 
 /-! #### Uncertainty about the parse
 
-A speaker unsure how the listener will parse her utterance addresses the literal listeners of the
-parses as one listener on pairs of a parse and a state. Knowing the state `w` and holding a prior
-`ν` over the parses, she believes `ν.prod (dirac w)`: the expected-utility speaker then weighs the
-parses' listeners by their geometric mean under `ν`, the MaxiMin speaker by their least value over
-the parses `ν` allows, and neither uses an utterance that one of those parses rules out at `w`. -/
+A speaker who knows the state `w` and has the prior `ν` over the parses has the belief
+`ν.prod (dirac w)`. -/
 
 section Parse
 
@@ -63,8 +69,6 @@ omit [MeasurableSpace U] in
     ext; simp [hji]
 
 omit [MeasurableSpace U] in
-/-- Under the belief `ν.prod (dirac w)` the geometric mean of the listener's mass is that of the
-parses' listeners at `w` under `ν`. -/
 theorem geomMean_prod_dirac_parseListener [Fintype ι] [Fintype W] [IsFiniteMeasure ν] :
     (ν.prod (Measure.dirac w)).geomMean (fun p ↦ parseListener L u {p}) =
       ν.geomMean fun i ↦ L i u {w} := by
@@ -82,8 +86,8 @@ theorem exists_prod_dirac_parseListener_eq_zero_iff :
 variable [Fintype ι] [Fintype W] [Fintype U] [MeasurableSingletonClass U] [Countable O]
   [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} [∀ i u, IsFiniteMeasure (L i u)] {o : O}
 
-/-- The expected-utility speaker never uses an utterance that a parse her prior allows rules out
-at her state. -/
+/-- The expected-utility speaker never uses an utterance that some parse allowed by the prior rules
+out at the state. -/
 theorem speaker_parseListener_apply_singleton_eq_zero_iff [IsFiniteMeasure ν] (f : O → W)
     (hα : 0 < α) :
     speaker α C (parseListener L) (fun o ↦ ν.prod (Measure.dirac (f o))) o {u} = 0 ↔
