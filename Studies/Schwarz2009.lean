@@ -56,9 +56,9 @@ variable {E S Ctx : Type*}
 -- (184b), (185): the Russellian article is true where the lifted Fregean one is.
 theorem the_iff_toTrivalent_eq_true (P : S → Set E) (Q : E → S → Prop) (s s' : S) :
     Det.the (P s) {x | Q x s'} ↔
-      (unique fun (_ : Unit) (_ : S) ↦ P s).toTrivalent Q () s' = .true :=
+      toTrivalent (unique (fun (_ : Unit) (_ : S) ↦ P s) ()) Q s' = .true :=
   Det.the_iff_exists_mem_iota.trans
-    (toTrivalent_eq_true_iff (nd := unique fun (_ : Unit) (_ : S) ↦ P s) (scope := Q)).symm
+    (toTrivalent_eq_true_iff (r := unique (fun (_ : Unit) (_ : S) ↦ P s) ()) (scope := Q)).symm
 
 /-! ### Part-whole bridging -/
 

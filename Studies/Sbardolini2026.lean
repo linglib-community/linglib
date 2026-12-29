@@ -7,7 +7,7 @@ public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
 public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
-public import Linglib.Semantics.Presupposition.Trigger
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Core.Data.Part.Iota
 
@@ -198,7 +198,7 @@ noncomputable def predication (g : (ι → Prop) → ι → Prop) : (ι → Prop
 /-- The singular definite presupposes that its restrictor `F` has exactly one member and says
 that it is in its scope `B`. -/
 noncomputable def definite (F B : Set ι) : W → Trivalent :=
-  presupOfReferent (fun _ ↦ iota F) fun e _ ↦ e ∈ B
+  Definite.toTrivalent (fun _ ↦ iota F) fun e _ ↦ e ∈ B
 
 /-- A modal, as a function of its prejacent, is the scope of a determiner over the worlds
 accessible from the world of evaluation: of *every* for necessity and of *some* for possibility. -/
@@ -268,10 +268,11 @@ theorem strawsonMultiplicative_consequent {I : Type*} (horizon : I → Set W) (p
 theorem strawsonMonotone_definite_restrictor (B : Set ι) :
     StrawsonMonotone fun F ↦ definite (W := W) F B := by
   refine strawsonMonotone_iff_strawsonEntails.2 fun F G hFG w hF hG ↦ ?_
-  obtain ⟨e, he, heB⟩ := presupOfReferent_eq_true_iff.1 hF
-  obtain ⟨e', he'⟩ := Part.dom_iff_mem.1 (not_not.1 (presupOfReferent_eq_undefined_iff.not.1 hG))
+  obtain ⟨e, he, heB⟩ := Definite.toTrivalent_eq_true_iff.1 hF
+  obtain ⟨e', he'⟩ := Part.dom_iff_mem.1
+    (not_not.1 (Definite.toTrivalent_eq_undefined_iff.not.1 hG))
   obtain rfl := (mem_iota.1 he').2 e (hFG (mem_iota.1 he).1)
-  exact presupOfReferent_eq_true_iff.2 ⟨_, he', heB⟩
+  exact Definite.toTrivalent_eq_true_iff.2 ⟨_, he', heB⟩
 
 -- With two premises, the restrictor of the singular definite is not SUM: *the novel* and *the
 -- cookbook* can be long while *the poem* is not, though nothing is both a novel and a cookbook.
@@ -288,7 +289,7 @@ theorem strawsonMultiplicative_definite_scope (A : Set ι) :
     StrawsonMultiplicative (definite (W := W) A) :=
   .of_posExt fun B C ↦ by
     ext w
-    simp only [mem_posExt, definite, presupOfReferent_eq_true_iff, Set.mem_inter_iff]
+    simp only [mem_posExt, definite, Definite.toTrivalent_eq_true_iff, Set.mem_inter_iff]
     exact ⟨fun ⟨e, he, hB, hC⟩ ↦ ⟨⟨e, he, hB⟩, e, he, hC⟩,
       fun ⟨⟨e, he, hB⟩, e', he', hC⟩ ↦ ⟨e, he, hB, Part.mem_unique he' he ▸ hC⟩⟩
 
@@ -299,9 +300,9 @@ theorem strawsonMultiplicative_cleft (x : ι) :
   refine strawsonMultiplicative_iff.2 fun s hs y hy w hall hn ↦ ?_
   replace hn : definite (W := W) y {x} w = .false := hn
   have hx : ∀ F ∈ s, x ∈ F := fun F hF ↦ by
-    obtain ⟨e, he, rfl⟩ := presupOfReferent_eq_true_iff.1 (hall F hF)
+    obtain ⟨e, he, rfl⟩ := Definite.toTrivalent_eq_true_iff.1 (hall F hF)
     exact (mem_iota.1 he).1
-  obtain ⟨e, he, hne⟩ := presupOfReferent_eq_false_iff.1 hn
+  obtain ⟨e, he, hne⟩ := Definite.toTrivalent_eq_false_iff.1 hn
   exact hne ((mem_iota.1 he).2 x
     (hy (Finset.inf'_induction hs id (p := (x ∈ ·)) (fun _ ha _ hb ↦ ⟨ha, hb⟩) hx))).symm
 

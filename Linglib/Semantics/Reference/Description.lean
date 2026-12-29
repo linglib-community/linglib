@@ -218,19 +218,18 @@ variable {α : Type*} [Preorder α] {nd : α → Definite Ctx W E} {scope : E �
 Strawson upward and Strawson downward entailing in the parameter. -/
 theorem strawsonMonotone_and_strawsonAntitone_toTrivalent
     (h : ∀ ⦃a b⦄, a ≤ b → ∀ ⦃w x y⦄, x ∈ nd a c w → y ∈ nd b c w → x = y) :
-    StrawsonMonotone (fun a ↦ (nd a).toTrivalent scope c) ∧
-      StrawsonAntitone fun a ↦ (nd a).toTrivalent scope c := by
+    StrawsonMonotone (fun a ↦ toTrivalent (nd a c) scope) ∧
+      StrawsonAntitone fun a ↦ toTrivalent (nd a c) scope := by
   refine strawsonMonotone_and_strawsonAntitone_iff.2 fun a b hab w ha hb ↦ ?_
   obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 (not_not.1 (mt toTrivalent_eq_undefined_iff.2 ha))
   obtain ⟨y, hy⟩ := Part.dom_iff_mem.1 (not_not.1 (mt toTrivalent_eq_undefined_iff.2 hb))
-  rw [toTrivalent, presupOfReferent_of_mem hx, toTrivalent, presupOfReferent_of_mem hy,
-    h hab hx hy]
+  rw [toTrivalent_of_mem hx, toTrivalent_of_mem hy, h hab hx hy]
 
 /-- Predication of the uniqueness definite is Strawson upward and Strawson downward entailing in
 the restrictor: where a restrictor and a larger one each have one member, it is the same one. -/
 theorem strawsonMonotone_and_strawsonAntitone_unique_toTrivalent (scope : E → W → Prop) (c : Ctx) :
-    StrawsonMonotone (fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c) ∧
-      StrawsonAntitone fun R : Ctx → W → Set E ↦ (unique R).toTrivalent scope c :=
+    StrawsonMonotone (fun R : Ctx → W → Set E ↦ toTrivalent (unique R c) scope) ∧
+      StrawsonAntitone fun R : Ctx → W → Set E ↦ toTrivalent (unique R c) scope :=
   strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ hab _ _ _ ↦
     eq_of_mem_iota_of_subset (hab _ _)
 
@@ -238,8 +237,8 @@ theorem strawsonMonotone_and_strawsonAntitone_unique_toTrivalent (scope : E → 
 the restrictor, its referent being the antecedent whatever the restrictor. -/
 theorem strawsonMonotone_and_strawsonAntitone_anaphoric_toTrivalent (scope : E → W → Prop) (d : ι)
     (g : ι → E) :
-    StrawsonMonotone (fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g) ∧
-      StrawsonAntitone fun R : (ι → E) → W → Set E ↦ (anaphoric R d).toTrivalent scope g :=
+    StrawsonMonotone (fun R : (ι → E) → W → Set E ↦ toTrivalent (anaphoric R d g) scope) ∧
+      StrawsonAntitone fun R : (ι → E) → W → Set E ↦ toTrivalent (anaphoric R d g) scope :=
   strawsonMonotone_and_strawsonAntitone_toTrivalent fun _ _ _ _ _ _ hx hy ↦
     (mem_anaphoric.1 hx).2.trans (mem_anaphoric.1 hy).2.symm
 
@@ -248,7 +247,7 @@ scope that holds of the parts of what it holds of: the largest member of a restr
 the largest member of a larger one. -/
 theorem strawsonAntitone_maximal_toTrivalent [PartialOrder E] {scope : E → W → Prop}
     (hs : ∀ w, Antitone (scope · w)) (c : Ctx) :
-    StrawsonAntitone fun R : Ctx → W → Set E ↦ (maximal R).toTrivalent scope c :=
+    StrawsonAntitone fun R : Ctx → W → Set E ↦ toTrivalent (maximal R c) scope :=
   strawsonAntitone_iff.2 fun _ _ h w hq hp ↦
     let ⟨_, hb, hsb⟩ := toTrivalent_eq_true_iff.1 hq
     let ⟨_, ha, hsa⟩ := toTrivalent_eq_false_iff.1 hp
@@ -258,7 +257,7 @@ theorem strawsonAntitone_maximal_toTrivalent [PartialOrder E] {scope : E → W �
 individuals, one part of the other, a scope can hold of the smaller and not of the larger. -/
 theorem not_strawsonMonotone_maximal_toTrivalent :
     ¬ StrawsonMonotone fun R : Unit → Unit → Set Bool ↦
-      (maximal R).toTrivalent (fun x _ ↦ x = false) () := fun h ↦
+      toTrivalent (maximal R ()) (fun x _ ↦ x = false) := fun h ↦
   strawsonMonotone_iff.1 h (p := fun _ _ ↦ {false}) (q := fun _ _ ↦ Set.univ)
     (fun _ _ ↦ Set.subset_univ _) ()
     (toTrivalent_eq_true_iff.2 ⟨false, mem_maximal.2 isGreatest_singleton, rfl⟩)

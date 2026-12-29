@@ -150,7 +150,8 @@ theorem not_canLicense_heimEst :
 -- does not license *ever* there, (35).
 theorem not_canLicense_definite (scope : α → W → Prop) :
     (¬ CanLicense fun N : Unit → W → Set α ↦
-        (Definite.unique N).toTrivalent scope ()) ∧ Examples.ex35.judgment = .ungrammatical ∧
+        Definite.toTrivalent (Definite.unique N ()) scope) ∧
+      Examples.ex35.judgment = .ungrammatical ∧
       Examples.inf33.label = .entailment ∧ Examples.inf34.label = .entailment :=
   ⟨fun h ↦ h.2 (Definite.strawsonMonotone_and_strawsonAntitone_unique_toTrivalent scope ()).1,
     rfl, rfl, rfl⟩
@@ -258,7 +259,7 @@ noncomputable def most : W → Trivalent :=
 -- (24): inside *most*, the superlative of *many* is Strawson downward entailing in the noun.
 theorem strawsonAntitone_estMany :
     StrawsonAntitone fun A : W → Set α ↦ estMany A X :=
-  .condEvent (a := fun A w ↦ Superlative (Iic ∘ ncard) (rivals (A w) X) X)
+  .condEvent (a := fun (A : W → Set α) w ↦ Superlative (Iic ∘ ncard) (rivals (A w) X) X)
     fun _ _ h w ↦ superlative_anti _ X fun _ hY ↦ ⟨⟨hY.1.1.trans (h w), hY.1.2⟩, hY.2⟩
 
 variable {A B}

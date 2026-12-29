@@ -7,7 +7,7 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Plurality.Number
-public import Linglib.Semantics.Presupposition.Trigger
+public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Presupposition.Strengthening
 public import Linglib.Core.Data.Part.Iota
 
@@ -47,7 +47,7 @@ dual expression for it with at most as many nodes.
   `false` leaves the noun's region as it is and `true` applies `[+minimal]` to the exclusive
   `[−atomic]` region, the paper's exhaustified `[−atomic]`. Under the reading of a bundle at its
   positive values alone, `Number.dom`, the dual restricts nothing.
-* A sentence denotes a trivalent proposition through `Presupposition.presupOfReferent`. The
+* A sentence denotes a trivalent proposition through `Definite.toTrivalent`. The
   universal quantifier and the distributivity operator both say that every atom of the subject's
   referent is full, so *tous les NP* and *les NP* mean the same; homogeneity and non-maximality are
   not modelled.
@@ -423,7 +423,7 @@ variable (c : W → E) (full : W → Set E)
 /-- (27b), (28f), (40): a parse says of the largest member of its restrictor that its atoms are
 all full, and is undefined where the restrictor has no largest member. -/
 noncomputable def Parse.meaning (p : Parse) : W → Trivalent :=
-  presupOfReferent (fun w ↦ greatest (p.region (c w)))
+  Definite.toTrivalent (fun w ↦ greatest (p.region (c w)))
     fun x w ↦ atomsBelow x ⊆ full w
 
 /-- The presupposition of a parse holds at the worlds where it is defined. -/
@@ -434,7 +434,7 @@ variable {c full} {p q : Parse} {w : W} {m : Bool}
 theorem Parse.mem_presup_iff : w ∈ p.presup c full ↔ atomCount E (c w) ∈ p.numerosity := by
   have h : w ∈ p.presup c full ↔ ∃ x, IsGreatest (p.region (c w)) x := by
     simp only [Parse.presup, Trivalent.mem_dom, ne_eq, Parse.meaning,
-      presupOfReferent_eq_undefined_iff, not_not]
+      Definite.toTrivalent_eq_undefined_iff, not_not]
     exact greatest_dom
   rw [h]
   simp only [Parse.isGreatest_region_iff, exists_eq_left]
@@ -451,10 +451,10 @@ theorem Parse.presup_congr (h : p.meaning c full = q.meaning c full) :
 -- (19b)
 theorem Parse.meaning_apply_of_mem_presup (hp : w ∈ p.presup c full) (hq : w ∈ q.presup c full) :
     p.meaning c full w = q.meaning c full w :=
-  (presupOfReferent_of_mem (referent := fun w ↦ greatest (p.region (c w)))
+  (Definite.toTrivalent_of_mem (r := fun w ↦ greatest (p.region (c w)))
     (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
       (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hp⟩))).trans
-    (presupOfReferent_of_mem (referent := fun w ↦ greatest (q.region (c w)))
+    (Definite.toTrivalent_of_mem (r := fun w ↦ greatest (q.region (c w)))
       (scope := fun x w ↦ atomsBelow x ⊆ full w) (e := c w) (mem_greatest.2
         (Parse.isGreatest_region_iff.2 ⟨rfl, Parse.mem_presup_iff.1 hq⟩))).symm
 

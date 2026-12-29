@@ -132,8 +132,8 @@ def ixArc (i : ι) (φ : Set E) : Definite (ι → E) W E := .var i (arc ∩ φ)
 `⟦of⟧ = λxλy. y ≤ x` of [ladusaw-1982] takes the parts of the nominal's referent as its
 restrictor. -/
 noncomputable def partitive {Ctx : Type*} (d : Det E) (n : Definite Ctx W E) (Q : E → W → Prop) :
-    Ctx → W → Trivalent :=
-  n.toTrivalent fun x w ↦ d (Set.Iic x) {y | Q y w}
+    Ctx → W → Trivalent := fun c ↦
+  Definite.toTrivalent (n c) fun x w ↦ d (Set.Iic x) {y | Q y w}
 
 variable {d : Det E} {i j : ι} {φ : Set E} {Q : E → W → Prop} {g : ι → E} {w : W}
 

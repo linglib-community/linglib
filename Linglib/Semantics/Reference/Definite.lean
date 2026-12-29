@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Trigger
+public import Linglib.Logic.Trivalent.Part
 public import Linglib.Semantics.Reference.Character
 
 /-!
@@ -17,7 +17,7 @@ definite denotes nothing.
 ## Main definitions
 
 * `Definite`: a partial individual at each context and world.
-* `Definite.toTrivalent`: the trivalent proposition that a scope holds of a definite.
+* `Definite.toTrivalent`: the trivalent proposition that a scope holds of a partial referent.
 * `Definite.var`: a variable restricted to a domain.
 * `Definite.anaphoric`: the anaphoric definite, a variable restricted to the restrictor.
 * `Character.toDefinite`: a character as a definite that denotes everywhere.
@@ -41,8 +41,6 @@ beside a value that is defined either way, is finer than this one and maps onto 
 
 @[expose] public section
 
-open Presupposition
-
 /-- A definite denotes, at a context and a world, at most one individual. -/
 abbrev Definite (Ctx : Type*) (W : Type*) (E : Type*) := Ctx → W → Part E
 
@@ -50,36 +48,49 @@ namespace Definite
 
 variable {Ctx : Type*} {W : Type*} {E : Type*}
 
-/-- Predicating `scope` of a definite at a context gives the trivalent proposition that is
-undefined where the definite denotes nothing and the value of `scope` at its referent
-elsewhere. -/
-noncomputable def toTrivalent (nd : Definite Ctx W E) (scope : E → W → Prop) (c : Ctx) :
-    W → Trivalent :=
-  presupOfReferent (nd c) scope
+section Predication
 
-section Values
+variable {r : W → Part E} {scope : E → W → Prop} {w : W} {e : E}
 
-variable {nd : Definite Ctx W E} {scope : E → W → Prop} {c : Ctx} {w : W}
+open Classical in
+/-- Predicating `scope` of a partial referent `r` gives the trivalent proposition that is undefined
+where `r` denotes nothing and has the value of `scope` at the referent elsewhere. The referent of a
+definite `nd` at a context `c` is `nd c`. -/
+noncomputable def toTrivalent (r : W → Part E) (scope : E → W → Prop) : W → Trivalent :=
+  fun w ↦ Trivalent.ofPart ((r w).map (scope · w))
 
 @[simp] theorem toTrivalent_eq_undefined_iff :
-    nd.toTrivalent scope c w = .undefined ↔ ¬ (nd c w).Dom :=
-  presupOfReferent_eq_undefined_iff
+    toTrivalent r scope w = .undefined ↔ ¬ (r w).Dom := by
+  simp [toTrivalent]
 
 @[simp] theorem toTrivalent_eq_true_iff :
-    nd.toTrivalent scope c w = .true ↔ ∃ e ∈ nd c w, scope e w :=
-  presupOfReferent_eq_true_iff
+    toTrivalent r scope w = .true ↔ ∃ e ∈ r w, scope e w := by
+  simp only [toTrivalent, Trivalent.ofPart_eq_true_iff, Part.mem_map_iff, eq_iff_iff]
+  exact ⟨fun ⟨_, ⟨e, he, h⟩, ha⟩ ↦ ⟨e, he, h.2 ha⟩, fun ⟨e, he, h⟩ ↦ ⟨_, ⟨e, he, .rfl⟩, h⟩⟩
 
 @[simp] theorem toTrivalent_eq_false_iff :
-    nd.toTrivalent scope c w = .false ↔ ∃ e ∈ nd c w, ¬ scope e w :=
-  presupOfReferent_eq_false_iff
+    toTrivalent r scope w = .false ↔ ∃ e ∈ r w, ¬ scope e w := by
+  simp only [toTrivalent, Trivalent.ofPart_eq_false_iff, Part.mem_map_iff, eq_iff_iff]
+  exact ⟨fun ⟨_, ⟨e, he, h⟩, ha⟩ ↦ ⟨e, he, fun hs ↦ ha (h.1 hs)⟩,
+    fun ⟨e, he, h⟩ ↦ ⟨_, ⟨e, he, .rfl⟩, h⟩⟩
 
 /-- Negating the scope of a definite negates the sentence and leaves its presupposition, so
 negation takes no scope with respect to a definite. -/
 theorem toTrivalent_not :
-    nd.toTrivalent (fun e w ↦ ¬ scope e w) c w = (nd.toTrivalent scope c w)ᶜ :=
-  presupOfReferent_not
+    toTrivalent r (fun e w ↦ ¬ scope e w) w = (toTrivalent r scope w)ᶜ :=
+  Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp)
 
-end Values
+open Classical in
+theorem toTrivalent_of_mem (h : e ∈ r w) :
+    toTrivalent r scope w = Trivalent.ofProp (scope e w) :=
+  Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff
+    (by simpa using Part.dom_iff_mem.2 ⟨e, h⟩)
+    (by simpa using ⟨fun ⟨_, he', hs⟩ ↦ Part.mem_unique he' h ▸ hs, fun hs ↦ ⟨e, h, hs⟩⟩)
+
+theorem toTrivalent_of_not_dom (h : ¬ (r w).Dom) : toTrivalent r scope w = .undefined :=
+  toTrivalent_eq_undefined_iff.2 h
+
+end Predication
 
 /-! ### Variables -/
 
@@ -97,11 +108,11 @@ def var (i : ι) (D : Set E) : Definite (ι → E) W E := fun g _ ↦ ⟨g i ∈
   ⟨fun ⟨h, he⟩ ↦ ⟨h, he⟩, fun ⟨h, he⟩ ↦ ⟨h, he⟩⟩
 
 theorem var_toTrivalent_eq_undefined_iff :
-    (var i D).toTrivalent scope g w = .undefined ↔ g i ∉ D := by
+    toTrivalent (var i D g) scope w = .undefined ↔ g i ∉ D := by
   simp
 
 theorem var_toTrivalent_eq_true_iff :
-    (var i D).toTrivalent scope g w = .true ↔ g i ∈ D ∧ scope (g i) w := by
+    toTrivalent (var i D g) scope w = .true ↔ g i ∈ D ∧ scope (g i) w := by
   simp
 
 variable {R : (ι → E) → W → Set E} {d : ι}
