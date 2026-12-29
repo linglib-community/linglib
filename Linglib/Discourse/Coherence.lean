@@ -8,26 +8,29 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Coherence relations
 
-This file defines the coherence relations of [kehler-2002], the ways two adjacent discourse
-segments are understood to connect, by the constraints that establish them. They fall into the
-three kinds of connection between ideas Hume distinguished. A Cause–Effect relation infers a
-proposition `P` from the first segment and `Q` from the second and presupposes that one normally
-implies the other or its negation; the four relations are the choices of which segment supplies
-the cause and whether the effect holds, so that Explanation is Result with the segments exchanged
-and Denial of Preventer is Violated Expectation with the segments exchanged
-(`Direction.presupposes_backward`). A Resemblance relation infers a common relation of the
-parallel arguments of both segments, holding or negated in the second, and compares the
-arguments by their properties: sharing one, contrasting in one, one being a member or subset of
-the other, or identity. Contrast and Exception each have two definitions, and Generalization is
-Exemplification with the segments exchanged (`Resemblance.holds_generalization_iff`). The one
-Contiguity relation, Occasion, is stated informally in the source and has no constraint here.
+*Coherence relations* are the ways in which two adjacent discourse segments are understood to
+connect. In *John fell. Bill pushed him* the second segment explains the first. Kehler divides the
+relations into the three kinds of connection between ideas that Hume distinguished.
+
+A *Cause–Effect* relation infers a proposition from each segment and presupposes that one normally
+implies the other or its negation. The four relations are the choices of which segment supplies the
+cause and whether the effect holds. A *Resemblance* relation infers a common relation of the
+parallel arguments of both segments and compares the arguments by their properties. The one
+*Contiguity* relation is Occasion.
 
 ## Main definitions
 
-* `Coherence.Relation`: the relations, a resemblance relation, a cause–effect relation
-  by its direction and polarity, or Occasion, with Kehler's names as abbreviations.
+* `Coherence.Relation`: the relations, a resemblance relation, a cause–effect relation by its
+  direction and polarity, or Occasion, with Kehler's names as abbreviations.
 * `Coherence.Direction.presupposes`: the presupposition of a cause–effect relation.
 * `Coherence.Resemblance.Holds`: the constraint of a resemblance relation.
+
+## Main results
+
+* `Coherence.Direction.presupposes_backward`: Explanation is Result with the segments exchanged, and
+  Denial of Preventer is Violated Expectation with the segments exchanged.
+* `Coherence.Resemblance.holds_generalization_iff`: Generalization is Exemplification with the
+  segments exchanged.
 
 ## Implementation notes
 
@@ -35,6 +38,8 @@ Contiguity relation, Occasion, is stated informally in the source and has no con
   properties a resemblance relation compares are arguments, inferred by the hearer.
 * Membership and subset among arguments are stated, as in Table 1, as strict inclusion of their
   property sets, the more general argument having fewer properties.
+* Contrast and Exception each have two definitions. Occasion is stated informally in the source and
+  has no constraint here.
 
 ## References
 

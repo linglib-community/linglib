@@ -8,37 +8,37 @@ public import Mathlib.Order.Comparable
 /-!
 # Minimal covering semantics
 
-In the semantics of [booth-2022a] and [booth-2022b] a necessity modal is true where the
-alternatives of its prejacent minimally cover the relevant worlds, and a possibility modal where
-they minimally cover a nonempty part of them. Possibility over a disjunction then holds exactly
-when each disjunct has a relevant world to itself, and necessity is orthodox necessity together
-with possibility.
+In Booth's semantics a necessity modal is true where the alternatives of its prejacent *minimally
+cover* the relevant worlds, and a possibility modal where they minimally cover a nonempty part of
+them. *You may have coffee or tea* then holds if and only if each disjunct has a relevant world to
+itself, which gives free choice.
 
-The unilateral modals `box` and `diamond` act on inquisitive propositions (`Inquisitive.Proposition
-(Set W)`), whose alternatives let a modal see the disjuncts of its prejacent. The bilateral
-semantics assigns each sentence a pair of inquisitive propositions, the states verifying and the
-states falsifying it, overlapping only in the inconsistent state `∅`. These pairs are Kalman's
-construction over the inquisitive algebra, `Kalman (Inquisitive.Proposition (Set W))`, so negation
-swaps the pair and conjunction and disjunction are the Kleene-lattice operations, with the De Morgan
-laws and double negation for free. The bilateral modals are pairs of unilateral ones, `necessity =
-(box, diamond)` and `possibility = (diamond, box)` on the two coordinates, so the duality of `□` and
-`◇` holds by definition. Truth and falsity are the informative contents of the two coordinates: no
-sentence is both true and false, but a modal sentence can be neither. A sentence entails another in
-a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
+The *unilateral* modals act on inquisitive propositions, whose alternatives let a modal see the
+disjuncts of its prejacent. The *bilateral* semantics assigns each sentence a pair of inquisitive
+propositions, the states that verify it and the states that falsify it. Negation swaps the pair. No
+sentence is both true and false, but a modal sentence can be neither.
 
 ## Main definitions
 
 * `Inquisitive.MinimalCovering.box`, `Inquisitive.MinimalCovering.diamond`: the unilateral modals.
-* `Inquisitive.MinimalCovering.necessity`, `Inquisitive.MinimalCovering.possibility`: the
-  bilateral modals.
+* `Inquisitive.MinimalCovering.necessity`, `Inquisitive.MinimalCovering.possibility`: the bilateral
+  modals.
 * `Inquisitive.MinimalCovering.Formula.eval`: the interpretation of the language.
 
 ## Main results
 
 * `Inquisitive.MinimalCovering.box_eq_inf_diamond`,
-  `Inquisitive.MinimalCovering.truth_necessity_eq_inter`: necessity is orthodox necessity
-  together with possibility.
+  `Inquisitive.MinimalCovering.truth_necessity_eq_inter`: necessity is orthodox necessity together
+  with possibility.
 * `Inquisitive.MinimalCovering.disjoint_truth_falsity`: no sentence is both true and false.
+
+## Implementation notes
+
+The pairs are Kalman's construction over the inquisitive algebra,
+`Kalman (Inquisitive.Proposition (Set W))`, so conjunction and disjunction are the Kleene-lattice
+operations, and the De Morgan laws and double negation hold. The bilateral modals are
+`necessity = (box, diamond)` and `possibility = (diamond, box)` on the two coordinates, so the
+duality of `□` and `◇` holds by definition.
 
 ## References
 

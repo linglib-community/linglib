@@ -8,13 +8,22 @@ module
 public import Linglib.Core.Computability.ContextFreeGrammar
 
 /-!
-# Context-free languages are closed under finite unions
+# Finite unions of context-free languages
 
-This file proves that [a finite union of context-free languages is
-context-free](##Language.IsContextFree.iSup). The *union* `ContextFreeGrammar.iUnion g` of a
-finite family of grammars has the nonterminals and the rules of every `g i`, with the nonterminals
-tagged by `i`, and a new start symbol that rewrites to the start symbol of each `g i`. It
-[generates the union of the languages](##ContextFreeGrammar.language_iUnion) of the `g i`.
+The *union* of a finite family of context-free grammars has the nonterminals and the rules of every
+member, with the nonterminals tagged by the member they come from, and a new start symbol that
+rewrites to the start symbol of each. It generates the union of the languages, so the context-free
+languages are closed under finite unions.
+
+## Main definitions
+
+* `ContextFreeGrammar.iUnion`: the union of a finite family of grammars.
+
+## Main results
+
+* `ContextFreeGrammar.language_iUnion`: the union generates the union of the languages.
+* `Language.IsContextFree.iSup`, `Language.IsContextFree.add`: finite and binary unions of
+  context-free languages are context-free.
 
 ## References
 

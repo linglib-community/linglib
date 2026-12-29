@@ -8,24 +8,38 @@ public import Linglib.Phonology.Subregular.Function.LocalRewrite
 # Nasal place assimilation and nasal substitution
 
 Many Austronesian languages have prefixes that end in a nasal. Before a stem-initial consonant the
-nasal takes the consonant's place, and under nasal substitution the consonant is in addition not
-realized, as in Tagalog *mamigáj* from *maŋ-* and *bigáj*. Following Donohue, both outcomes have
-the same nasal: [the assimilated cluster is the substituted nasal followed by the
-consonant](##assimilate_pair). That nasal is [the nasal of the language at the place of the
-consonant](##substitute_mem_homorganicNasals), the one member of the natural class of the
-consonant's major articulators among the nasals, and where the language has none, as before the
-glottal stop, [the prefix nasal is unchanged](##substitute_of_card_ne_one). A language fixes
-which consonants trigger assimilation and which substitute.
+nasal *assimilates* to the consonant's place. Under *nasal substitution* the consonant is in
+addition not realized, as in Tagalog *mamigáj* from *maŋ-* and *bigáj*. Both outcomes have the same
+nasal, the nasal of the language at the place of the consonant. A language fixes which consonants
+trigger assimilation and which substitute.
+
+## Main definitions
+
+* `Phonology.NasalSubstitution.homorganicNasals`: the nasals of a language at the place of a
+  consonant.
+* `Phonology.NasalSubstitution.assimilate`, `Phonology.NasalSubstitution.substitute`: the two
+  outcomes.
+
+## Main results
+
+* `Phonology.NasalSubstitution.assimilate_pair`: the assimilated cluster is the substituted nasal
+  followed by the consonant.
+* `Phonology.NasalSubstitution.substitute_mem_homorganicNasals`: the substituted nasal is homorganic
+  with the consonant.
+* `Phonology.NasalSubstitution.substitute_of_card_ne_one`: where the language has no such nasal, as
+  before the glottal stop, the prefix nasal is unchanged.
 
 ## Implementation notes
+
+That both outcomes have the same nasal follows Donohue.
 
 Assimilation spreads the major articulator features, Hayes's rule with a smaller class, and the
 result is realized as a nasal of the language's inventory. Spreading Hayes's whole place class
 copies features such as [strident], [lateral] and [labiodental] that no nasal of the inventory
-bears, so the result is identified with a phoneme by its major articulators.
+bears.
 
-Pater analyses substitution as fusion, one nasal that corresponds to both input segments, rather
-than as the loss of the consonant. The two give the same string, and only strings are computed here.
+Pater analyses substitution as fusion, one nasal that corresponds to both input segments, and not as
+the loss of the consonant. The two give the same string, and only strings are computed here.
 
 ## TODO
 
@@ -36,8 +50,8 @@ geminate nasals (Makasar, Ilokano), which keep the consonant's slot, lie outside
 
 * [B. P. Hayes, *Introductory Phonology* (2009)][hayes-2009]
 * [M. Donohue, *Phonotactics and morphophonology* (2024)][donohue-2024]
-* [J. Pater, *Austronesian nasal substitution revisited: what's wrong with \*NC (and what's
-  not)* (2001)][pater-2001]
+* [J. Pater, *Austronesian nasal substitution revisited: what's wrong with \*NC (and what's not)*
+  (2001)][pater-2001]
 * [K. Zuraw, *A model of lexical variation and the grammar with application to Tagalog nasal
   substitution* (2010)][zuraw-2010]
 -/

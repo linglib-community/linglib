@@ -11,20 +11,25 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
 /-!
-# Monotonicity of the dot product
+# Strict monotonicity of the dot product
 
-`[UPSTREAM]` Mathlib proves that `w ⬝ᵥ u ≤ w ⬝ᵥ v` when `u ≤ v` pointwise and `w` is nonnegative
-(`dotProduct_le_dotProduct_of_nonneg_left`). This file adds
-[the strict version](##dotProduct_lt_dotProduct_of_nonneg_left): the inequality is strict as soon
-as `u` lies strictly below `v` at a coordinate where `w` is positive, so a weighted sum respects a
-Pareto improvement on any positively weighted coordinate. Over an ordered field the converse holds:
-[`u ≤ v` iff every strictly positive weighting ranks `u` below
-`v`](##le_iff_forall_pos_dotProduct_le), the self-duality of the nonnegative orthant.
+If `w` is nonnegative and `u ≤ v` pointwise, then `w ⬝ᵥ u ≤ w ⬝ᵥ v`. The inequality is strict if `u`
+lies strictly below `v` at a coordinate where `w` is positive. A weighted sum therefore respects a
+Pareto improvement on any positively weighted coordinate.
+
+## Main results
+
+* `dotProduct_lt_dotProduct_of_nonneg_left`, `dotProduct_lt_dotProduct_of_nonneg_right`: strict
+  monotonicity on either side.
+* `le_iff_forall_pos_dotProduct_le`: over an ordered field, `u ≤ v` if and only if every strictly
+  positive weighting ranks `u` below `v`.
 
 ## Implementation notes
 
-`gcongr` does not prove these, since its strict-sum lemma `Finset.sum_lt_sum_of_nonempty` asks for
-a strict increase at every coordinate, which fails at the coordinates `w` weights by zero.
+`gcongr` does not prove these, since its strict-sum lemma `Finset.sum_lt_sum_of_nonempty` asks for a
+strict increase at every coordinate, which fails at the coordinates `w` weights by zero.
+
+`[UPSTREAM]` candidate, beside `dotProduct_le_dotProduct_of_nonneg_left`.
 -/
 
 public section

@@ -6,25 +6,32 @@ public import Mathlib.Algebra.GroupWithZero.Defs
 # Antidomain monoids
 
 In relational dynamic semantics a sentence denotes a relation between states, and a sequence of
-sentences composes their relations. Negation is a test: it passes on unchanged the states where the
-negated relation has no output, and blocks the rest. This is the **antidomain** of the relation. An
-**antidomain monoid** is the algebra of composition with such an operation `∼`: a monoid with a zero
-and an antidomain. In general `∼x` gives zero when multiplied on the left of `x`, and is [the
-largest antidomain element that does](##IsAntidomain.eq_mul_map_of_mul_eq_zero). The axioms are the
-five equations of Desharnais, Jipsen and Struth, whose name this is. They [are
-equivalent](##IsAntidomain.of_distrib) to Hollenberg's, which prove every equation true of
-relations, and they [determine the operation](##IsAntidomain.unique) from the monoid, as Hollenberg
-and Visser show.
+sentences composes their relations. Negation is a test that passes on unchanged the states where the
+negated relation has no output and blocks the rest. This is the *antidomain* of the relation. An
+*antidomain monoid* is a monoid with a zero and such an operation `∼`.
+
+## Main definitions
+
+* `IsAntidomain`: an operation of a monoid with zero is an antidomain.
+* `AntidomainMonoid`: a monoid with zero bundled with an antidomain.
+* `AntidomainMonoid.dimp`, `AntidomainMonoid.dor`: dynamic implication and disjunction.
+
+## Main results
+
+* `IsAntidomain.eq_mul_map_of_mul_eq_zero`: `∼x` is the largest antidomain element that gives zero
+  when multiplied on the left of `x`.
+* `IsAntidomain.unique`: the monoid determines the operation.
+* `IsAntidomain.of_distrib`: Hollenberg's axioms imply the axioms used here.
 
 ## Implementation notes
 
-The axioms are a predicate `IsAntidomain` on an operation of a monoid with zero, so that two
-operations on one monoid can be compared; `AntidomainMonoid` bundles the operation with its proof.
-[desharnais-jipsen-struth-2009] list a sixth equation, that zero is absorbing on the right, which
-holds in every monoid with zero, as do three of [hollenberg-visser-1999]'s ten. The rest of the
-latter are `IsAntidomain.map_zero`, `IsAntidomain.map_map_mul` and `IsAntidomain.distrib`, and
-`IsAntidomain.of_distrib` is the converse. [visser-1997] generates the same algebra from composition
-and dynamic implication.
+The axioms are a predicate on an operation, so that two operations on one monoid can be compared.
+
+The axioms are five equations of Desharnais, Jipsen and Struth. They list a sixth, that zero is
+absorbing on the right, which holds in every monoid with zero, as do three of the ten of Hollenberg
+and Visser. The rest of the latter are `IsAntidomain.map_zero`, `IsAntidomain.map_map_mul` and
+`IsAntidomain.distrib`. Hollenberg's axioms prove every equation true of relations. Visser generates
+the same algebra from composition and dynamic implication.
 
 ## References
 
@@ -32,11 +39,6 @@ and dynamic implication.
 * [hollenberg-visser-1999]
 * [desharnais-jipsen-struth-2009]
 * [visser-1997]
-
-## TODO
-
-The Heyting algebras, with meet as the product and pseudocomplement as `∼`, are antidomain monoids
-that are not algebras of relations; the instance is not stated.
 -/
 
 @[expose] public section

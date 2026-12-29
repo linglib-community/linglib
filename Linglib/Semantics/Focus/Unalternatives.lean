@@ -12,43 +12,39 @@ public import Linglib.Semantics.Alternatives.WithAlternatives
 /-!
 # Unalternative semantics
 
-In Büring's unalternative semantics the focal targets of a constituent play the part of its focus
-value, so a meaning is a `WithAlternatives` whose alternatives are its focal targets. What a
-constituent excludes are its unalternatives. A terminal excludes nothing, so it is `focused`. A
-branching node excludes whatever is composed from an unalternative of a daughter (Propagation),
-and whatever its own restriction on its first daughter excludes: a weak restriction excludes narrow
-focus on her, and a strong restriction everything else. Default metrical weights put a weak
-restriction on the weak daughter, and prosodic reversal a strong restriction on the daughter it
-promotes. Focus Reset leaves a constituent only its literal meaning, as `unfeatured` does.
+In Büring's *unalternative semantics* the *focal targets* of a constituent play the part of its
+focus value, and prosody restricts them by exclusion. What a constituent excludes are its
+*unalternatives*. In *KIM read the book*, with the main stress on the subject, every target varies
+the subject and keeps the predicate constant.
+
+A terminal excludes nothing. A branching node excludes whatever is composed from an unalternative of
+a daughter, which is *Propagation*, and whatever its own *restriction* on its first daughter
+excludes. A *weak* restriction, which default stress puts on the weak daughter, excludes narrow
+focus on that daughter. A *strong* restriction, which prosodic reversal puts on the daughter it
+promotes, excludes everything else. *Focus Reset* leaves a constituent only its literal meaning.
 
 ## Main definitions
 
 * `UnalternativeSemantics.narrow`: the targets of narrow focus on the first daughter of a node.
-* `UnalternativeSemantics.Restriction`, `UnalternativeSemantics.excluded`: the weak and the
-  strong restriction, and what each excludes.
+* `UnalternativeSemantics.Restriction`, `UnalternativeSemantics.excluded`: the weak and the strong
+  restriction, and what each excludes.
 * `UnalternativeSemantics.propagated`: the targets a node excludes by Propagation.
 * `WithAlternatives.node`: a branching node of unalternative semantics.
-* `WithAlternatives.IsComap`: the targets of a meaning are those of another, pulled back along a
-  map that sends only the literal meaning to the literal meaning.
+* `WithAlternatives.IsComap`: the targets of a meaning are those of another, pulled back along a map
+  that sends only the literal meaning to the literal meaning.
 
 ## Main results
 
-* `WithAlternatives.alternatives_node`: under a bijective composition, the targets of a node are
-  the alternatives of the Roothian composition `map₂` of its daughters, minus what its
-  restriction excludes; `WithAlternatives.alternatives_node_mk` is its form under pairing.
-* `WithAlternatives.wellFormed_node_iff`: a node allows its literal meaning exactly when its
-  restriction is weak and both daughters allow theirs, so a strong restriction anywhere below a
-  node is against Rooth's containment constraint.
-* `WithAlternatives.alternatives_node_strong`: the targets of a strong restriction vary the
-  promoted daughter among her targets and hold her sister at her literal meaning.
-* `WithAlternatives.alternatives_node_strong_eq_empty`: a strong restriction over a sister
-  that excludes her own literal meaning leaves no target.
-* `WithAlternatives.IsComap.node`: a node of comaps is the comap of the node, so whether a
-  meaning is a target depends only on which terminals it changes, and the targets of a tree are
-  computed on Boolean terminals.
-* `WithAlternatives.given_node_iff`: a node allows only its literal meaning exactly when its
-  restriction is weak, the restricted daughter allows her literal meaning and her sister allows
-  nothing else.
+* `WithAlternatives.alternatives_node`: under a bijective composition, the targets of a node are the
+  alternatives of the Roothian composition of its daughters, minus what its restriction excludes.
+* `WithAlternatives.wellFormed_node_iff`: a node allows its literal meaning if and only if its
+  restriction is weak and both daughters allow theirs.
+* `WithAlternatives.alternatives_node_strong`: the targets of a strong restriction vary the promoted
+  daughter and hold its sister at the literal meaning.
+* `WithAlternatives.IsComap.node`: whether a meaning is a target depends only on which terminals it
+  changes.
+* `WithAlternatives.given_node_iff`: the condition under which a node allows only its literal
+  meaning.
 
 ## Implementation notes
 
@@ -57,14 +53,13 @@ alternatives are all values of the type, so a model chooses types of natural mea
 composes its daughters by a fixed operation `op`. Büring's pointwise combination `⊗` is
 `Set.image2 op`, the alternatives of `WithAlternatives.map₂ op`.
 
-The restriction of a node is on its first daughter, on whichever side she is pronounced: the
-rules mention a weak and a strong daughter and no linear order. A node whose restricted daughter
-is pronounced second composes by `flip op`.
+The restriction of a node is on its first daughter, on whichever side it is pronounced. The rules
+mention a weak and a strong daughter and no linear order. A node whose restricted daughter is
+pronounced second composes by `flip op`.
 
 There is no type of trees. A tree is a term built from `focused`, `unfeatured` and `node`, and a
-statement about every tree is a statement closed under these three, as `IsComap` is. Membership
-in the targets of such a term under pairing is decidable when its terminals have decidable
-equality.
+statement about every tree is a statement closed under these three, as `IsComap` is. Membership in
+the targets of such a term under pairing is decidable when its terminals have decidable equality.
 
 ## References
 
@@ -84,7 +79,7 @@ section Targets
 variable {α β γ : Type*} (op : α → β → γ) (a : α) (b : β)
 
 /-- The targets of narrow focus on the first daughter of a node whose daughters have ordinary
-values `a` and `b` vary her and hold her sister at her ordinary value. -/
+values `a` and `b` vary it and hold its sister at the ordinary value. -/
 def narrow : Set γ := image2 op {a}ᶜ {b}
 
 /-- A restriction on a daughter is weak or strong. -/
@@ -93,7 +88,7 @@ inductive Restriction
   | strong
   deriving DecidableEq, Repr, Fintype
 
-/-- A weak restriction on the first daughter excludes narrow focus on her, and a strong
+/-- A weak restriction on the first daughter excludes narrow focus on it, and a strong
 restriction excludes every other target. -/
 def excluded : Restriction → Set γ
   | .weak => narrow op a b
@@ -187,7 +182,7 @@ theorem disjoint_alternatives_node_weak_strong :
   simp only [node, excluded_weak, excluded_strong, compl_union, compl_compl]
   exact disjoint_compl_left.mono inter_subset_right inter_subset_right
 
-/-- A weak restriction on a daughter excludes narrow focus on her. -/
+/-- A weak restriction on a daughter excludes narrow focus on it. -/
 theorem disjoint_alternatives_node_weak_narrow :
     Disjoint (node op .weak d₁ d₂).alternatives (narrow op d₁.ordinary d₂.ordinary) :=
   disjoint_compl_left.mono_left (compl_subset_compl.2 subset_union_right)
@@ -224,8 +219,8 @@ theorem wellFormed_node_iff (hop : Injective2 op) :
 
 /-! ### Strong restrictions -/
 
-/-- The targets of a strong restriction vary the restricted daughter among her targets other
-than her literal meaning, and hold her sister at her literal meaning if she allows it. -/
+/-- The targets of a strong restriction vary the restricted daughter among its targets other than
+its literal meaning, and hold its sister at the literal meaning if the sister allows it. -/
 theorem alternatives_node_strong (hop : Injective2 op) :
     (node op .strong d₁ d₂).alternatives =
       image2 op (d₁.alternatives \ {d₁.ordinary}) (d₂.alternatives ∩ {d₂.ordinary}) := by
@@ -245,7 +240,7 @@ theorem alternatives_node_strong (hop : Injective2 op) :
       exact hx' ((hop h).1 ▸ hx)
 
 /-- A strong restriction leaves no target when the sister of the restricted daughter excludes
-her own literal meaning. -/
+its own literal meaning. -/
 theorem alternatives_node_strong_eq_empty (h : ¬ d₂.WellFormed) :
     (node op .strong d₁ d₂).alternatives = ∅ := by
   refine eq_empty_of_forall_notMem fun t ht ↦ ?_
@@ -256,7 +251,7 @@ theorem alternatives_node_strong_eq_empty (h : ¬ d₂.WellFormed) :
 /-! ### Nodes with only their literal meaning -/
 
 /-- A node allows only its literal meaning exactly when its restriction is weak, the restricted
-daughter allows her literal meaning and her sister allows nothing else. -/
+daughter allows its literal meaning and its sister allows nothing else. -/
 theorem given_node_iff (hop : Bijective (uncurry op)) :
     (node op r d₁ d₂).Given (op d₁.ordinary d₂.ordinary) ↔
       r = .weak ∧ d₁.WellFormed ∧ d₂.Given d₂.ordinary := by

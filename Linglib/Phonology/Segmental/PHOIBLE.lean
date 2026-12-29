@@ -6,27 +6,20 @@ public import Linglib.Phonology.Segmental.Basic
 /-!
 # Segments from PHOIBLE feature matrices
 
-This file turns a PHOIBLE feature matrix into a `Segment`, so that a language file can take the
-feature values of its phonemes from the PHOIBLE chart instead of listing them. PHOIBLE's
-features extend those of Hayes, which `Phonology.Feature` follows, with length, tone, stress,
-clicks and further laryngeal features. Each feature of `Phonology.Feature` is a PHOIBLE column,
-under another name for [voice], [constricted glottis], [ATR] and [RTR], and the segment of a
-matrix reads the matrix along that correspondence, dropping the columns it lacks.
+PHOIBLE is a database of phoneme inventories that gives each phoneme a matrix of features. Its
+features extend those of Hayes with length, tone, stress, clicks and further laryngeal features. The
+*segment* of a matrix reads off the features in `Phonology.Feature`, so that a language file can
+take the values of its phonemes from the PHOIBLE chart.
 
-The two systems differ in one convention. PHOIBLE specifies [round] only on labial segments
-and marks it not applicable elsewhere, where Hayes's charts give every other segment
-[−round]. The segment of a matrix therefore takes [−round] as its default.
+PHOIBLE specifies [round] only on labial segments, where Hayes's charts give every other segment
+[−round]. The segment of a matrix therefore takes [−round] as its default. PHOIBLE also codes the
+contrast of /i e o u/ and /ɪ ɛ ɔ ʊ/ by [tense] and gives every plain vowel [−ATR]. A language whose
+vowels contrast in [ATR] uses the *tongue-root reading* of a matrix, which carries the [tense] value
+as the [ATR] value.
 
-PHOIBLE also codes the tongue-root contrast of plain vowel glyphs by [tense], /i e o u/
-against /ɪ ɛ ɔ ʊ/, and gives every plain vowel [−ATR]; only glyphs with the diacritic ◌̘ are
-[+ATR]. A language whose vowels contrast in [ATR] reads a chart entry through its tongue-root
-reading, which carries the [tense] value as the [ATR] value.
+A language file gives each phoneme by a chart entry, the values on which a grammar departs from the
+chart, and the features that the grammar treats as contrastive.
 
-A language file gives each phoneme by `Segment.ofChart`. It reads a chart entry, merges over it
-the values on which a grammar departs from the chart, and keeps the result on the features
-the grammar treats as contrastive. A phoneme is then a segment, named by its symbol, and an
-inventory is a finite set of segments, which a language file shows to lie among the segments of a
-PHOIBLE inventory.
 
 ## Main definitions
 
@@ -34,25 +27,25 @@ PHOIBLE inventory.
 * `Data.PHOIBLE.FeatureMatrix.toSegment`: the segment of a feature matrix.
 * `Data.PHOIBLE.FeatureMatrix.tenseAsATR`: the tongue-root reading of a feature matrix.
 * `Data.PHOIBLE.Inventory.segments`: the segments of an inventory's phonemes.
-* `Phonology.Segment.ofChart`: the segment of a chart entry, a departure and a contrastive
-  feature set.
+* `Phonology.Segment.ofChart`: the segment of a chart entry, a departure and a contrastive feature
+  set.
 
 ## Main results
 
 * `Phonology.Feature.toPHOIBLE_injective`: distinct features are distinct columns.
-* `Data.PHOIBLE.FeatureMatrix.range_toSegment`: the segments of feature matrices are those
-  specified for [round].
-* `Phonology.Segment.ofChart_apply`: on a contrastive feature where the departure is silent,
-  the segment has the chart's value.
+* `Data.PHOIBLE.FeatureMatrix.range_toSegment`: the segments of feature matrices are those specified
+  for [round].
+* `Phonology.Segment.ofChart_apply`: on a contrastive feature where the departure is silent, the
+  segment has the chart's value.
 
 ## Implementation notes
 
-Dropping PHOIBLE's further features can identify two phonemes of an inventory, a long and a
-short vowel or a plain and a fortis stop, which then have one segment. A language file guards
-against this by giving its inventory as a list of segments with a proof that it has no
-duplicates. PHOIBLE also leaves [round] unspecified on its less-rounded segments, written
-with ◌̜, which therefore come out [−round]. Velar consonants are [−front, −back] in PHOIBLE,
-so a vowel tier is picked out by `Segment.IsVowel` and not by the absence of a [back] value.
+Dropping PHOIBLE's further features can identify two phonemes of an inventory, a long and a short
+vowel or a plain and a fortis stop, which then have one segment. A language file guards against this
+by giving its inventory as a list of segments with a proof that it has no duplicates. PHOIBLE also
+leaves [round] unspecified on its less-rounded segments, written with ◌̜, which therefore come out
+[−round]. Velar consonants are [−front, −back] in PHOIBLE, so a vowel tier is picked out by
+`Segment.IsVowel` and not by the absence of a [back] value.
 
 ## References
 

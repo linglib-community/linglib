@@ -10,35 +10,45 @@ public import Linglib.Morphology.DistributedMorphology.Basic
 /-!
 # Allosemy
 
-Allosemy is contextual variation in the meaning of one functional head, the counterpart at LF of
-allomorphy: the denotations of a head are listed with the contexts they are inserted in, as its
-exponents are, so an alloseme is a `VocabularyItem` whose exponent is a denotation. A head may be
-semantically zero, the identity function, and its allosemes are its contentful ones with a zero
-adjoined. The allosemes `licensed` in a context are those whose items apply, and
-[a richer context licenses more of them](##licensed_subset_licensed); where the items compete,
-the Subset Principle [picks a licensed one](##mem_licensed_of_subsetPrinciple). The readings of a
-deverbal noun [are the allosemes of n](##Nominalizer.Alloseme.readingEquiv), the complex event
-reading being the zero alloseme, under which the noun has the meaning of the verb.
+*Allosemy* is contextual variation in the meaning of one functional head, the counterpart at LF of
+allomorphy. The denotations of a head, its *allosemes*, are listed with the contexts they are
+inserted in, as its exponents are. A head may also be semantically *zero*, the identity function. In
+the complex event reading of *the examination of the patients* the nominalizer is zero, and the noun
+has the meaning of the verb.
+
+## Main definitions
+
+* `DistributedMorphology.Allosemy.licensed`: the allosemes whose items apply in a context.
+* `DistributedMorphology.Allosemy.Verbalizer.Alloseme`,
+  `DistributedMorphology.Allosemy.Nominalizer.Alloseme`,
+  `DistributedMorphology.Allosemy.Voice.Alloseme`: the allosemes of v, n and Voice.
+
+## Main results
+
+* `DistributedMorphology.Allosemy.licensed_subset_licensed`: a richer context licenses more
+  allosemes.
+* `DistributedMorphology.Allosemy.mem_licensed_of_subsetPrinciple`: the Subset Principle picks a
+  licensed alloseme.
+* `DistributedMorphology.Allosemy.Nominalizer.Alloseme.readingEquiv`: the readings of a deverbal
+  noun are the allosemes of n.
 
 ## Implementation notes
 
-* Which allosemes of v and n combine is not listed. Every combination is possible whose result is
-  interpretable ([wood-2023]), and that is decided by composing the denotations of
-  `Nominalization.lean`, on which the accounts of eventive v differ.
-* The zero alloseme is `0` and a contentful alloseme `↑c`, the forms of `WithZero`. Nothing is
-  multiplied: the zero alloseme is the identity under composition.
-* The context of the engineer alloseme of Voice mentions two terminals, the copula below Voice
-  and the eventive VoiceP below the copula, as [myler-2016] states the rule.
-* On this view one Voice head is thematic or expletive by its context. `Minimalist.Voice.Head`
-  is the other view, of [schaefer-2008], on which the thematic feature is part of the head; no
-  map between the two is given.
+* Which allosemes of v and n combine is not listed. Following Wood, every combination is possible
+  whose result is interpretable, and that is decided by composing their denotations.
+* The zero alloseme is `0` and a contentful alloseme is `↑c`, the forms of `WithZero`. Nothing is
+  multiplied, and the zero alloseme is the identity under composition.
+* The context of the engineer alloseme of Voice mentions two terminals, the copula below Voice and
+  the eventive VoiceP below the copula, as Myler states the rule.
+* One Voice head is here thematic or expletive by its context. `Minimalist.Voice.Head` is the other
+  view, Schäfer's, on which the thematic feature is part of the head.
 
 ## TODO
 
-* The sources condition an alloseme on the interpretation of its sister, computed first
-  ([wood-2015]); here the condition is a feature of the neighbouring terminal.
-* The allosemes of v are one eventive alloseme and zero, where [wood-2015] has an activity, a
-  state and a causative.
+* The sources condition an alloseme on the interpretation of its sister, computed first. Here the
+  condition is a feature of the neighbouring terminal.
+* The allosemes of v are one eventive alloseme and zero, where Wood has an activity, a state and a
+  causative.
 
 ## References
 

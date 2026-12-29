@@ -6,24 +6,39 @@ public import Linglib.Semantics.Dynamic.Update.ContextChange
 /-!
 # Ordered information states
 
-An ordered information state pairs a set of worlds, the information state of propositional update
-semantics (`DynamicSemantics.State.worldOrderIso`), with a preorder ranking worlds: Veltman's
-expectation pattern, the ordering of Portner's To-Do List, or a Kratzer ordering source. The states
-form a complete lattice whose top is Veltman's minimal state and whose bottom is his absurd state.
-Asserting `φ` and *normally φ* meet a state with [their static
-meanings](##DynamicSemantics.OrderedInformationState.isAdditive_promote); a state accepts *normally
-φ* when [the `φ`-worlds form a lower set of its
-pattern](##DynamicSemantics.OrderedInformationState.isFixedPt_promote_iff), and rules [rank worlds
-as premises do](##DynamicSemantics.OrderedInformationState.foldl_promote_order). *Presumably φ*
-tests `φ` at the optimal worlds, where Portner's preferential necessity is evaluated.
+An *ordered information state* pairs a set of worlds with a preorder that ranks worlds. The preorder
+may be Veltman's *expectation pattern*, the ordering of Portner's To-Do List, or a Kratzer ordering
+source. Asserting `φ` removes the worlds where `φ` is false, and *normally φ* demotes them.
+*Presumably φ* tests `φ` at the *optimal* worlds of the state. After *it normally rains* a state
+accepts *presumably it rains*, until it learns that it does not rain.
+
+The states form a complete lattice, whose top is Veltman's minimal state and whose bottom is his
+absurd state.
+
+## Main definitions
+
+* `DynamicSemantics.OrderedInformationState`: ordered information states.
+* `DynamicSemantics.OrderedInformationState.assert`,
+  `DynamicSemantics.OrderedInformationState.promote`: the updates with `φ` and with *normally φ*.
+* `DynamicSemantics.OrderedInformationState.presumablyTest`: the test *presumably φ*.
+
+## Main results
+
+* `DynamicSemantics.OrderedInformationState.isAdditive_assert`,
+  `DynamicSemantics.OrderedInformationState.isAdditive_promote`: both updates meet the state with a
+  static meaning.
+* `DynamicSemantics.OrderedInformationState.isFixedPt_promote_iff`: a state accepts *normally φ* if
+  and only if the `φ`-worlds form a lower set of its pattern.
+* `DynamicSemantics.OrderedInformationState.foldl_promote_order`: a list of rules ranks worlds as a
+  list of premises does.
 
 ## Implementation notes
 
-States are ordered by inclusion in both coordinates, so that a state with more information and
-more expectations lies lower; Veltman orders them the other way. Assertion and promotion never
-crash. Veltman identifies every state with empty information or an incoherent pattern with the
-absurd state, and his update with *normally φ* crashes when no normal world is a `φ`-world, so on
-a text that crashes his validity₁ and the one here can differ.
+States are ordered by inclusion in both coordinates, so that a state with more information and more
+expectations lies lower; Veltman orders them the other way. Assertion and promotion never crash.
+Veltman identifies every state with empty information or an incoherent pattern with the absurd
+state, and his update with *normally φ* crashes when no normal world is a `φ`-world, so on a text
+that crashes his validity₁ and the one here can differ.
 
 ## TODO
 
@@ -35,8 +50,7 @@ coreference of Groenendijk, Stokhof and Veltman.
 
 * [F. Veltman, *Defaults in Update Semantics* (1996)][veltman-1996]
 * [groenendijk-stokhof-veltman-1996]
-* [P. Portner, *The Semantics of Imperatives within a Theory of Clause Types*
-  (2004)][portner-2004]
+* [P. Portner, *The Semantics of Imperatives within a Theory of Clause Types* (2004)][portner-2004]
 * [P. Portner, *Mood* (2018)][portner-2018]
 * [R. C. Stalnaker, *Assertion* (1978)][stalnaker-1978]
 * [A. Kratzer, *The Notional Category of Modality* (1981)][kratzer-1981]

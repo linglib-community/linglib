@@ -20,17 +20,15 @@ public import Mathlib.Basic.Finite.Prod
 /-!
 # Inquisitive propositions
 
-An inquisitive proposition over an order of information states `α` is a lower set of states that
-contains the least state: the states that resolve it ([roelofsen-2013],
-[ciardelli-groenendijk-roelofsen-2018], [ciardelli-2022]). Statements and questions are both
-propositions; the questions are the inquisitive ones.
+An *inquisitive proposition* is a set of information states that is closed under stronger states,
+the states that *resolve* it. The question whether it is raining is resolved by the states that
+settle the matter either way, and the statement that it is raining by the states that entail it.
 
-Over the states `Set W` of a set of worlds the least state is the inconsistent state `∅`. The
-alternatives `alt P` of a proposition are its maximal resolving states and its informative
-content `info P` is the union of its resolving states. A proposition is informative when `info P`
-is not every world and inquisitive when `info P` does not itself resolve it. The declarative
-`ofSet p` of a set of worlds is resolved by the states included in `p`, the principal ideal
-below `p`.
+Over sets of worlds, the *alternatives* of a proposition are its maximal resolving states, and its
+*informative content* is the union of its resolving states. A proposition is *informative* if its
+informative content is not every world, and *inquisitive* if its informative content does not itself
+resolve it. The *declarative* of a set of worlds `p` is resolved by the states included in `p`.
+
 
 ## Main definitions
 
@@ -41,9 +39,8 @@ below `p`.
 
 ## Implementation notes
 
-`Proposition α` extends `LowerSet α` and is not a `LowerSet α` because the bottom elements
-differ: the least proposition is resolved by the least state alone, while the bottom lower set
-is empty.
+`Proposition α` extends `LowerSet α` and is not a `LowerSet α` because the bottom elements differ:
+the least proposition is resolved by the least state alone, while the bottom lower set is empty.
 
 ## References
 

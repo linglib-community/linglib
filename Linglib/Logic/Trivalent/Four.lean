@@ -7,26 +7,18 @@ public import Mathlib.Data.Fintype.Order
 /-!
 # Belnap's four values
 
-Belnap's four values are the diagonal product `Bool ⊙ Bool`: a value records whether a
-proposition has been told true and whether it has been told false. Arieli and Avron develop their
-logic as a bilattice, and `FOUR` is the literature's name for it. A value is designated when it is
-at least true in the knowledge order, that is, when it has been told true; these are the designated
-values of a bilattice with respect to its knowledge order in [arieli-avron-1996].
+*Belnap's four values* record whether a proposition has been told true and whether it has been told
+false. A proposition may be told neither (`U`), only true (`T`), only false (`F`), or both (`I`).
+The values form a bilattice, with a truth order and a knowledge order.
 
-Kleene's three values are the pairs that have not been told both, which is Kalman's construction
-over the two classical values. As values of `FOUR` they are the consistent ones, and Kleene's
-negation, conjunction and disjunction and his knowledge order are those of `FOUR`. Composed with
-conflation, which exchanges the gap `U` and the glut `I`, the same three values are the
-anticonsistent part of `FOUR`. The two readings of the third value give the two standards of
-designation: a value is designated at K3 when it is at least true with the third value read as the
-gap, and at LP when it is at least true with the third value read as the glut. The two conditional
-assertions are accordingly one operation of `FOUR`, Fitting's guard: de Finetti's conditional
-guards its consequent by its antecedent read with the gap, and Cooper's by its antecedent read with
-the glut.
+Kleene's three values are the *consistent* ones, those that have not been told both. The third value
+can be read as the gap `U` or as the glut `I`, and the two readings give the two standards of
+*designation*, those of K3 and of LP. The two conditional assertions are accordingly one operation,
+*Fitting's guard*, with the antecedent read with the gap for de Finetti's conditional and with the
+glut for Cooper's.
 
-A trivalent proposition has the same description world by world: its positive and negative
-extensions are a pair of disjoint sets of worlds, a value of `Set W ⊙ Set W`, and transplication is
-the guard of such pairs.
+A trivalent proposition has the same description world by world. Its positive and negative
+extensions are a pair of disjoint sets of worlds.
 
 ## Main definitions
 
@@ -39,27 +31,21 @@ the guard of such pairs.
 
 ## Main results
 
-* `Bilattice.FOUR.isConsistent_iff`, `Bilattice.FOUR.isExact_iff`: the consistent values are those
-  other than `I`, and the exact values are `F` and `T`.
-* `Bilattice.FOUR.not_isKleeneLattice`: `FOUR` is a De Morgan algebra that does not satisfy
-  Kleene's law.
-* `Trivalent.range_toFour`: Kleene's values are the consistent part of `FOUR`.
-* `Trivalent.range_conf_toFour`: under conflation they are the anticonsistent part.
-* `Trivalent.top_kLE_toFour`, `Trivalent.top_kLE_conf_toFour`: designation at K3 and at LP is
-  `FOUR`'s, with the third value read as the gap and as the glut.
-* `Trivalent.toFour_transplication`: Blamey's transplication is Fitting's guard on Kleene's
-  values.
-* `Trivalent.toFour_condAssert_lp`: Cooper's conditional is the guard by the antecedent read with
-  the glut.
+* `Bilattice.FOUR.not_isKleeneLattice`: `FOUR` is a De Morgan algebra that does not satisfy Kleene's
+  law.
+* `Trivalent.range_toFour`, `Trivalent.range_conf_toFour`: Kleene's values are the consistent part
+  of `FOUR`, and under conflation the anticonsistent part.
+* `Trivalent.top_kLE_toFour`, `Trivalent.top_kLE_conf_toFour`: designation at K3 and at LP is that
+  of `FOUR`.
+* `Trivalent.toFour_transplication`, `Trivalent.toFour_condAssert_lp`: Blamey's transplication and
+  Cooper's conditional are the guard.
 * `Trivalent.range_extensions`: the pairs of extensions are the pairs of disjoint sets of worlds.
-* `Trivalent.extensions_transplication`: world by world, transplication is the guard of the
-  extensions.
 
 ## Implementation notes
 
 `Trivalent.toFour` is defined by cases, so that statements about all three values are decided by
-evaluation, and `Trivalent.ofKalman_kalmanIso` identifies it with the inclusion of Kalman's pairs
-in the product. `Trivalent.kalmanIso` and `Trivalent.toFourKnowEmbedding` are noncomputable because
+evaluation, and `Trivalent.ofKalman_kalmanIso` identifies it with the inclusion of Kalman's pairs in
+the product. `Trivalent.kalmanIso` and `Trivalent.toFourKnowEmbedding` are noncomputable because
 mathlib's order on `Bool` comes from its complete Boolean algebra structure.
 
 ## References

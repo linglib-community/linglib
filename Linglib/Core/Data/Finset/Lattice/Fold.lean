@@ -13,11 +13,18 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Finite sets as a free join-semilattice
 
-The finite sets of a type are the free join-semilattice with a bottom on it: a function into such
-a semilattice [extends uniquely](##Finset.supBotLift) to a map out of the finite sets preserving
-joins and the bottom, the join of the function over the set, and two such maps that
-[agree on singletons](##Finset.supBotHom_ext) are equal. The extension of `singleton` is
-[the identity](##Finset.coe_supBotLift_singleton).
+The finite sets of a type are the free join-semilattice with a bottom on it. A function into such a
+semilattice extends uniquely to a map out of the finite sets that preserves joins and the bottom,
+which sends a set to the join of the function over it.
+
+## Main definitions
+
+* `Finset.supBotLift`: the extension of a function, as an equivalence.
+
+## Main results
+
+* `Finset.supBotHom_ext`: two such maps that agree on singletons are equal.
+* `Finset.coe_supBotLift_singleton`: the extension of `singleton` is the identity.
 -/
 
 @[expose] public section

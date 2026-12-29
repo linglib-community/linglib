@@ -8,36 +8,40 @@ public import Mathlib.Data.Fintype.Sum
 /-!
 # Feature geometry as an autosegmental representation
 
-A word of segments in a feature geometry is an autosegmental representation along a tree of
-tiers, `Tier node`: the timing slots at the root, the tier of the root node under them, each
-class node under its parent and each feature under its node. For a specification `s`, the
-representation `ofSpec node s` has a slot, a token of the root node, a token on the tier of each
-node `s` bears and a token on the tier of each placed feature `s` specifies, labelled with its
-value; each token has a line to the token of the tier its own hangs from. `ofWord node w`
-concatenates these, as the monoid homomorphism `ofWordHom` does on the free monoid, and its
-lines do not cross (`noCrossing_ofWord`). The labels its slots bear give back its segments
-(`mem_melody_ofWord_iff`), and a representation in which each token has at most one line to each
-lower tier is bisimilar at a slot to a segment of a word exactly when it bears there a slot,
-the nodes the segment bears and the values the segment gives the placed features
-(`exists_isBisimulation_ofWord_iff`).
+In a *feature geometry* the features of a segment hang from class nodes, such as Place and
+Laryngeal, and the class nodes from a root node. A word of segments is then an autosegmental
+representation on a tree of tiers, with the timing slots at the root, a tier for each node and a
+tier for each feature.
 
-Spreading is a change of lines. `linkNode node w a m n` spreads the node `a` from segment `m` onto
-segment `n`, and `linkFeature node w f m n` a single feature, by `Autosegmental.AR.spreadTier`:
-the token of segment `n` above is delinked from its own token and linked to that of segment
-`m`, which the two segments then share. The result is bisimilar to the word with
-`spread node a` applied at `n`, or with the one feature copied, so its slots bear what that
-word's do
-(`mem_melody_linkNode_iff`, `mem_melody_linkFeature_iff`): linking shares what copying duplicates.
-Spreading a node crosses no line exactly when no segment strictly between the two has the node
-(`noCrossing_linkNode_iff`). Spreading the root node shares a whole segment between two slots,
-and every segment between blocks it.
+*Spreading* is a change of lines. When Place spreads from a stop to a preceding nasal, the nasal is
+delinked from its own Place node and linked to that of the stop, which the two segments then share.
+The slots bear the labels they would bear if the node had been copied. Spreading a node crosses no
+line if and only if no segment strictly between the two has the node.
+
+## Main definitions
+
+* `Phonology.FeatureGeometry.Tier`: the tree of tiers of a geometry.
+* `Phonology.FeatureGeometry.ofSpec`, `Phonology.FeatureGeometry.ofWord`: the representation of a
+  segment and of a word.
+* `Phonology.FeatureGeometry.linkNode`, `Phonology.FeatureGeometry.linkFeature`: spreading of a node
+  and of a single feature.
+
+## Main results
+
+* `Phonology.FeatureGeometry.noCrossing_ofWord`: the lines of a word do not cross.
+* `Phonology.FeatureGeometry.mem_melody_ofWord_iff`: the labels its slots bear give back its
+  segments.
+* `Phonology.FeatureGeometry.mem_melody_linkNode_iff`,
+  `Phonology.FeatureGeometry.mem_melody_linkFeature_iff`: linking gives the slots the labels that
+  copying does.
+* `Phonology.FeatureGeometry.noCrossing_linkNode_iff`: the condition under which spreading a node
+  crosses no line.
 
 ## Implementation notes
 
-Every segment has a slot and a root node, whether or not it specifies a placed feature. An
-unplaced feature has an empty tier, hanging from the slots. The position of the token of
-segment `k` on a tier is the number of earlier segments with a token there,
-`Autosegmental.AR.tierOffset`.
+Every segment has a slot and a root node, whether or not it specifies a placed feature. An unplaced
+feature has an empty tier, hanging from the slots. The position of the token of segment `k` on a
+tier is the number of earlier segments with a token there, `Autosegmental.AR.tierOffset`.
 
 ## TODO
 

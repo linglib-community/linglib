@@ -12,26 +12,19 @@ public import Linglib.Logic.MeasurementTheory.Invariance
 /-!
 # Aggregation rules
 
-This file defines aggregation rules, which combine several rankings of the same objects into one.
-A profile assigns each object a vector of values, one per individual, and an aggregation rule
-assigns each profile a relation on the objects, read `x ⪰ y`. In social choice the individuals
-are voters and the objects social states; for a multidimensional adjective the individuals are
-its dimensions and the relation is its comparative.
+An *aggregation rule* combines several rankings of the same objects into one. A *profile* assigns
+each object a vector of values, one for each individual, and a rule assigns each profile a relation
+on the objects, read `x ⪰ y`. In social choice the individuals are voters and the objects social
+states. For a multidimensional adjective such as *healthy* the individuals are its dimensions, and
+the relation is its comparative.
 
-The information a rule may use is fixed by invariance under a class of vectors of changes of
-scale, one for each individual. On a single scale the changes of scale are the strictly increasing
-maps of an ordinal scale, the positive affine maps of an interval scale and the similarities of a
-ratio scale. A class applies such maps separately to each individual (non-comparability), one map
-to every individual (full comparability), or affine maps with a common unit (unit
-comparability). Arrow's conditions, the strong Pareto condition, Pareto indifference and anonymity
-are predicates on rules.
+The information that a rule may use is fixed by *invariance* under a class of changes of scale, one
+for each individual. The class may apply such maps separately to each individual
+(*non-comparability*), one map to every individual (*full comparability*), or affine maps with a
+common unit (*unit comparability*).
 
-A rule ranks vectors, `ofRel R`, when each output is the preimage, under the profile, of one
-relation `R` on vectors of values. Every classical rule does, and on three or more objects a rule
-with preorder outputs does exactly when it is independent and Pareto indifferent. `ofRel` carries
-infima and suprema of relations on vectors to those of rules, and on two or more objects it is
-injective and a condition on `ofRel R` is a condition on `R`, since any two vectors are the
-vectors of two objects at some profile.
+A rule *ranks vectors* if each output is the preimage, under the profile, of one relation on vectors
+of values. Every classical rule does.
 
 ## Main definitions
 
@@ -40,12 +33,10 @@ vectors of two objects at some profile.
 * `Aggregation.ofRel`: the rule that ranks objects by a relation on their vectors of values.
 * `Aggregation.Arrovian`: Arrow's conditions, relative to a class of changes of scale.
 
-## Main statements
+## Main results
 
-* `Aggregation.paretoIndifferent_iff_forall_exists_eq_preimage`: Pareto indifference as ranking
-  vectors.
-* `Aggregation.independent_and_paretoIndifferent_iff_exists_ofRel`: welfarism, one ranking of
-  vectors for every profile.
+* `Aggregation.independent_and_paretoIndifferent_iff_exists_ofRel`: *welfarism*, by which an
+  independent and Pareto indifferent rule ranks vectors.
 * `Aggregation.invariant_ofRel_iff`, `Aggregation.weakPareto_ofRel_iff`,
   `Aggregation.isDictator_ofRel_iff`: invariance, weak Pareto and dictatorship of `ofRel R` as
   conditions on `R`.
@@ -55,8 +46,8 @@ vectors of two objects at some profile.
 
 * A rule is total on profiles, so Arrow's unrestricted-domain condition is built in; a domain
   restriction is a hypothesis of the statement that needs it.
-* Outputs are bare relations, since majority rule is not transitive. `AsymmRel` is the strict
-  part of an output and `AntisymmRel` its indifference part.
+* Outputs are bare relations, since majority rule is not transitive. `AsymmRel` is the strict part
+  of an output and `AntisymmRel` its indifference part.
 
 ## TODO
 
