@@ -629,7 +629,8 @@ theorem covers_iff {x : Person.Configuration} (hp : p.person ≠ []) :
 /-- The referential categories of the configurations a pronoun covers. -/
 def Pronoun.categories (N : List (List NumberFeature)) (p : Pronoun) :
     Finset Person.Category :=
-  ((Person.Configuration.bounded .univ).filter (p.Covers N)).biUnion (·.category.toFinset)
+  ((Finset.Iic (⟨.univ, 3⟩ : Person.Configuration)).filter (p.Covers N)).biUnion
+    (·.category.toFinset)
 
 end Denotes
 
@@ -643,28 +644,6 @@ section Values
 
 open Person.Configuration
 
-theorem covers_separate : ∀ fs ∈ persons, ∀ P ∈ participants fs,
-    (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩) = covered {P} .singular ∧
-      (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .separate⟩) =
-        covered {P} .dual ∧
-      (bounded {P}).filter (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩) =
-        covered {P} .plural := by
-  decide
-
-theorem covers_conflated : ∀ fs ∈ persons, ∀ P ∈ participants fs,
-    (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩) = covered {P} .minimal ∧
-      (bounded {P}).filter (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .conflated⟩) =
-        covered {P} .unitAugmented ∧
-      (bounded {P}).filter (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩) =
-        covered {P} .augmented := by
-  decide
-
-end Values
-
-section Harbour
-
-open Person.Configuration Mereology
-
 variable {fs : List Feature} {P : Finset Role} {x : Person.Configuration}
 
 theorem referenceNumber_conflated (P : Finset Role) :
@@ -673,44 +652,39 @@ theorem referenceNumber_conflated (P : Finset Role) :
   · rfl
   · simp [NumberHead.referenceNumber, minimum_of_nonempty h, Finset.card_pos.2 h]
 
--- a separate number head selects among the referents of a person by Harbour's `[±atomic]`: no
--- feature the atoms, `AUG` the rest, and `AUG` with `MIN` the dual
+-- by `covered_singular`, `covered_plural` and `covered_dual` this is Harbour's `[±atomic]`
 theorem covers_separate_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
-    (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔
-        x ∈ Number.restrictAtomic true (OfParticipants P)) ∧
-      (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔
-        x ∈ Number.restrictAtomic false (OfParticipants P)) ∧
+    (Pronoun.Covers augMinNodes ⟨fs, [], .separate⟩ x ↔ x ∈ covered {P} .singular) ∧
+      (Pronoun.Covers augNodes ⟨fs, [.aug], .separate⟩ x ↔ x ∈ covered {P} .plural) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .separate⟩ x ↔
-        x ∈ Number.restrictMinimal true
-          (Number.restrictAtomic false (OfParticipants P))) := by
+        x ∈ covered {P} .dual) := by
   have h1 := ne_bot_iff_one_le_card.1 hx
   have hm := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, NumberHead.referenceNumber,
-    Number.mem_restrictAtomic_true, Number.mem_restrictAtomic_false,
-    isAtom_iff_card_eq_one, ofParticipants_iff, dual_ofParticipants_iff]
+    covered, Set.mem_ofPred_eq, mem_region_singleton]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;>
     first
       | (rintro ⟨⟨rfl, -⟩, h⟩; exact ⟨rfl, by omega⟩)
       | (rintro ⟨rfl, h⟩; exact ⟨⟨rfl, hm⟩, by omega⟩)
 
--- a conflated head selects by `[±minimal]`: no feature the `[+minimal]` referent, `AUG` the
--- `[−minimal]` ones, and `AUG` with `MIN` the `[+minimal]` of those
+-- by `covered_minimal`, `covered_augmented` and `covered_unitAugmented` this is Harbour's
+-- `[±minimal]`
 theorem covers_conflated_iff (hP : participants fs = some P) (hx : x ≠ ⊥) :
-    (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ atomize (OfParticipants P)) ∧
-      (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩ x ↔
-        x ∈ Number.restrictMinimal false (OfParticipants P)) ∧
+    (Pronoun.Covers augMinNodes ⟨fs, [], .conflated⟩ x ↔ x ∈ covered {P} .minimal) ∧
+      (Pronoun.Covers augNodes ⟨fs, [.aug], .conflated⟩ x ↔ x ∈ covered {P} .augmented) ∧
       (Pronoun.Covers augMinNodes ⟨fs, [.aug, .min], .conflated⟩ x ↔
-        x ∈ atomize (Number.restrictMinimal false (OfParticipants P))) := by
+        x ∈ covered {P} .unitAugmented) := by
   obtain ⟨Q, k⟩ := x
   have hm : minimum Q ≤ k := ne_bot_iff_minimum_le.1 hx
   simp only [Pronoun.Covers, hP, Option.some.injEq, expresses_augMinNodes_nil,
     expresses_augNodes_aug, expresses_augMinNodes_aug_min, referenceNumber_conflated, card,
-    atomize_ofParticipants_iff, restrictMinimal_false_ofParticipants_iff,
-    atomize_restrictMinimal_false_ofParticipants_iff, Person.Configuration.mk.injEq]
+    covered_minimal, covered_augmented, covered_unitAugmented, Number.restrictMinimal_true,
+    atomize_region_iff, restrictMinimal_false_region_iff,
+    atomize_restrictMinimal_false_region_iff, Person.Configuration.mk.injEq]
   refine ⟨?_, ?_, ?_⟩ <;> constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, by omega⟩
 
-end Harbour
+end Values
 
 theorem map_categories_inventory :
     (inventory .separate augNodes).map (·.categories augNodes) =
@@ -799,8 +773,8 @@ person is given, and whose number node covers the configurations of the number. 
 def structures (person : Option Person) (number : Option Number) : List Pronoun :=
   (inventory .separate augNodes).filter fun p ↦ ∃ P ∈ participants p.person,
     P ∈ (Person.Specification.ofPersonClusivity person none).sets ∧ ∀ n ∈ number,
-      (Person.Configuration.bounded {P}).filter (p.Covers augNodes) =
-        Person.Configuration.covered {P} n
+      ∀ k ∈ Finset.Icc (Person.Configuration.minimum P) 3,
+        (p.Covers augNodes ⟨P, k⟩ ↔ ⟨P, k⟩ ∈ Person.Configuration.covered {P} n)
 
 /-- The pronouns analysed as bare `N_Π`, with no person feature and no number node. -/
 def featureless : List Lexeme := [.men]

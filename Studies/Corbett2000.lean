@@ -583,19 +583,19 @@ theorem unitAugmented_one_more :
   decide
 
 theorem relative_eq_minimal_iff {x : Configuration} (hx : x ≠ ⊥) :
-    relative x = .minimal ↔
-      x ∈ Mereology.atomize (Configuration.OfParticipants x.participants) := by
+    relative x = .minimal ↔ x ∈ Configuration.covered {x.participants} .minimal := by
   have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.atomize_ofParticipants_iff, Configuration.ext_iff]
+  rw [Configuration.covered_minimal, Number.restrictMinimal_true,
+    Configuration.atomize_region_iff, Configuration.ext_iff]
   simp only [relative, true_and]
   split_ifs <;> simp <;> omega
 
 theorem relative_eq_unitAugmented_iff {x : Configuration} (hx : x ≠ ⊥) :
     relative x = .unitAugmented ↔
-      x ∈ Mereology.atomize (Number.restrictMinimal false
-        (Configuration.OfParticipants x.participants)) := by
+      x ∈ Configuration.covered {x.participants} .unitAugmented := by
   have h := Configuration.ne_bot_iff_minimum_le.1 hx
-  rw [Configuration.atomize_restrictMinimal_false_ofParticipants_iff, Configuration.ext_iff]
+  rw [Configuration.covered_unitAugmented, Number.restrictMinimal_true,
+    Configuration.atomize_restrictMinimal_false_region_iff, Configuration.ext_iff]
   simp only [relative, true_and]
   split_ifs <;> simp <;> omega
 
@@ -648,9 +648,11 @@ members, the `[−atomic, +minimal]` region of its person: the two markers const
 theorem constructed_iff_dual {x : Person.Configuration} :
     1 < x.card ∧ x.card ≤ 2 ↔
       x ∈ Number.restrictMinimal true (Number.restrictAtomic false
-        (Person.Configuration.OfParticipants x.participants)) := by
-  rw [Person.Configuration.dual_ofParticipants_iff]
-  exact ⟨fun h ↦ ⟨rfl, by omega⟩, fun h ↦ by omega⟩
+        (Person.Configuration.region {x.participants})) := by
+  rw [← Person.Configuration.covered_dual]
+  refine ⟨fun h ↦ ⟨⟨Finset.mem_singleton_self _, ?_⟩, by omega⟩, fun h ↦ ?_⟩
+  · exact Person.Configuration.ne_bot_iff_one_le_card.2 (by omega)
+  · have := h.2; omega
 
 end Hopi
 

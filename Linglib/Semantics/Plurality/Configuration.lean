@@ -18,7 +18,12 @@ corresponding to its number of others beyond the fewest its person allows. `[+mi
 selects the one referent with the fewest others, the speaker alone, the addressee alone, the speaker
 with the addressee, or a single other, and `[+minimal]` of `[−minimal]` the referent with one more,
 the unit augmented. The atoms are the referents of one member, so the speaker with the addressee has
-no singular, and the dual of a region is its referents of two members.
+no singular.
+
+The number labels cover what compositions of the two features select, whatever the person and
+clusivity: the dual is `[+minimal]` of `[−atomic]`, the trial `[+minimal]` of `[−minimal]` of
+`[−atomic]`, and the unit augmented `[+minimal]` of `[−minimal]`. The unit augmented is therefore
+the trial of the inclusive and the dual of every other person.
 
 A set of individuals has a configuration once each role has a holder. Where the two roles have
 different holders, either feature selects from the sets whose configuration lies in a region those
@@ -27,15 +32,19 @@ themselves.
 
 ## Main definitions
 
-* `Person.Configuration.OfParticipants`: the region of the referents with given participants.
-* `Person.Configuration.orderIsoNat`: the order isomorphism of that region with `ℕ`.
+* `Person.Configuration.orderIsoNat`: the order isomorphism with `ℕ` of the region of the referents
+  with given participants.
 
 ## Main results
 
-* `Person.Configuration.atomize_iterate_ofParticipants_iff`: `[+minimal]` after `n` applications of
+* `Person.Configuration.atomize_iterate_region_iff`: `[+minimal]` after `n` applications of
   `[−minimal]` selects the referent with `n` others beyond the fewest.
 * `Person.Configuration.not_atom_of_participants_eq_univ`: the inclusive has no singular.
-* `Person.Configuration.dual_ofParticipants_iff`: the dual is the referents of two members.
+* `Person.Configuration.covered_dual`, `Person.Configuration.covered_trial`: the dual and the trial
+  as compositions of the features.
+* `Person.Configuration.covered_univ_unitAugmented`,
+  `Person.Configuration.covered_unitAugmented_of_ne_univ`: the unit augmented is the trial of the
+  inclusive and the dual elsewhere.
 * `Person.Configuration.restrictAtomic_ofFinset_preimage`,
   `Person.Configuration.restrictMinimal_ofFinset_preimage`: `[±atomic]` and `[±minimal]` act on sets
   of individuals as they act on their configurations.
@@ -43,6 +52,7 @@ themselves.
 ## References
 
 * [harbour-2014]
+* [bickel-nichols-2005]
 * [corbett-2000]
 * [cysouw-2003]
 -/
@@ -55,73 +65,71 @@ open SpeechAct Mereology Number
 
 variable {x : Configuration} {s : Finset Role}
 
-/-- The region of the referents whose participants are `s`. -/
-def OfParticipants (s : Finset Role) : Set Configuration := {x | x.participants = s ∧ x ≠ ⊥}
-
-theorem ofParticipants_iff : x ∈ OfParticipants s ↔ x.participants = s ∧ minimum s ≤ x.others :=
-  ⟨fun ⟨h, hx⟩ ↦ ⟨h, h ▸ ne_bot_iff_minimum_le.1 hx⟩,
-    fun ⟨h, hx⟩ ↦ ⟨h, ne_bot_iff_minimum_le.2 (h ▸ hx)⟩⟩
+theorem mem_region_singleton :
+    x ∈ region {s} ↔ x.participants = s ∧ minimum s ≤ x.others := by
+  rw [mem_region_iff_minimum_le, Finset.mem_singleton]
+  exact and_congr_right fun h ↦ by rw [h]
 
 /-- The region of each set of participants is a copy of the natural numbers, a referent
 corresponding to its number of others beyond the fewest. -/
-def orderIsoNat (s : Finset Role) : OfParticipants s ≃o ℕ where
+def orderIsoNat (s : Finset Role) : region {s} ≃o ℕ where
   toFun x := x.1.others - minimum s
-  invFun n := ⟨⟨s, minimum s + n⟩, ofParticipants_iff.2 ⟨rfl, Nat.le_add_right _ _⟩⟩
+  invFun n := ⟨⟨s, minimum s + n⟩, mem_region_singleton.2 ⟨rfl, Nat.le_add_right _ _⟩⟩
   left_inv x := by
-    obtain ⟨h, hx⟩ := ofParticipants_iff.1 x.2
+    obtain ⟨h, hx⟩ := mem_region_singleton.1 x.2
     exact Subtype.ext (Configuration.ext h.symm (Nat.add_sub_of_le hx))
   right_inv n := Nat.add_sub_cancel_left _ n
   map_rel_iff' {x y} := by
-    obtain ⟨hx, hx'⟩ := ofParticipants_iff.1 x.2
-    obtain ⟨hy, hy'⟩ := ofParticipants_iff.1 y.2
+    obtain ⟨hx, hx'⟩ := mem_region_singleton.1 x.2
+    obtain ⟨hy, hy'⟩ := mem_region_singleton.1 y.2
     rw [← Subtype.coe_le_coe, le_def, hx, hy]
     simp only [Equiv.coe_fn_mk, le_refl, true_and]
     omega
 
-@[simp] theorem orderIsoNat_apply (x : OfParticipants s) :
+@[simp] theorem orderIsoNat_apply (x : region {s}) :
     orderIsoNat s x = x.1.others - minimum s := rfl
 
 /-- The height of a referent among those with its participants is its number of others beyond the
 fewest. -/
-theorem height_ofParticipants (x : OfParticipants s) :
+theorem height_region (x : region {s}) :
     Order.height x = (x.1.others - minimum s : ℕ) := by
   rw [← Order.height_orderIso (orderIsoNat s), Order.height_nat, orderIsoNat_apply]
 
 /-- `[+minimal]` after `n` applications of `[−minimal]` to the region of a set of participants
 selects its one referent with `n` others more than the fewest. -/
-theorem atomize_iterate_ofParticipants_iff (n : ℕ) :
-    x ∈ atomize ((restrictMinimal false)^[n] (OfParticipants s)) ↔
+theorem atomize_iterate_region_iff (n : ℕ) :
+    x ∈ atomize ((restrictMinimal false)^[n] (region {s})) ↔
       x = ⟨s, minimum s + n⟩ := by
-  have key (hx : x ∈ OfParticipants s) :=
-    (mem_atomize_iterate_restrictMinimal_false_iff n (⟨x, hx⟩ : OfParticipants s)).trans <| by
-      rw [height_ofParticipants, Nat.cast_inj]
+  have key (hx : x ∈ region {s}) :=
+    (mem_atomize_iterate_restrictMinimal_false_iff n (⟨x, hx⟩ : region {s})).trans <| by
+      rw [height_region, Nat.cast_inj]
   constructor
   · intro h
     have hx := iterate_restrictMinimal_false_subset n _ (atomize_subset _ h)
     have hn := (key hx).1 h
-    have := (ofParticipants_iff.1 hx).2
-    exact Configuration.ext hx.1 (by dsimp only at hn ⊢; omega)
+    have := (mem_region_singleton.1 hx).2
+    exact Configuration.ext (Finset.mem_singleton.1 hx.1) (by dsimp only at hn ⊢; omega)
   · rintro rfl
-    exact (key (ofParticipants_iff.2 ⟨rfl, Nat.le_add_right _ _⟩)).2 (Nat.add_sub_cancel_left _ n)
+    exact (key (mem_region_singleton.2 ⟨rfl, Nat.le_add_right _ _⟩)).2 (Nat.add_sub_cancel_left _ n)
 
 /-- `[+minimal]` of the region of a set of participants is its one referent with the fewest
 others, the logical minimum. -/
-theorem atomize_ofParticipants_iff : x ∈ atomize (OfParticipants s) ↔ x = ⟨s, minimum s⟩ :=
-  atomize_iterate_ofParticipants_iff 0
+theorem atomize_region_iff : x ∈ atomize (region {s}) ↔ x = ⟨s, minimum s⟩ :=
+  atomize_iterate_region_iff 0
 
 /-- `[+minimal]` of `[−minimal]` is the referent with one other more than the fewest, the unit
 augmented. -/
-theorem atomize_restrictMinimal_false_ofParticipants_iff :
-    x ∈ atomize (restrictMinimal false (OfParticipants s)) ↔
+theorem atomize_restrictMinimal_false_region_iff :
+    x ∈ atomize (restrictMinimal false (region {s})) ↔
       x = ⟨s, minimum s + 1⟩ :=
-  atomize_iterate_ofParticipants_iff 1
+  atomize_iterate_region_iff 1
 
 /-- `[−minimal]` of the region of a set of participants is its referents with more than the
 fewest others, the augmented. -/
-theorem restrictMinimal_false_ofParticipants_iff :
-    x ∈ restrictMinimal false (OfParticipants s) ↔
+theorem restrictMinimal_false_region_iff :
+    x ∈ restrictMinimal false (region {s}) ↔
       x.participants = s ∧ minimum s < x.others := by
-  rw [mem_restrictMinimal_false, atomize_ofParticipants_iff, ofParticipants_iff,
+  rw [mem_restrictMinimal_false, atomize_region_iff, mem_region_singleton,
     Configuration.ext_iff]
   dsimp only
   grind
@@ -144,24 +152,89 @@ theorem not_atom_of_participants_eq_univ (h : x.participants = Finset.univ) : ¬
   rw [card, h, h2] at h1
   omega
 
-/-- The dual of the region of a set of participants is its referents of two members. -/
-theorem dual_ofParticipants_iff :
-    x ∈ restrictMinimal true (restrictAtomic false (OfParticipants s)) ↔
-      x.participants = s ∧ x.card = 2 := by
-  have hs : s.card ≤ 2 := s.card_le_univ
-  have key : restrictAtomic false (OfParticipants s) =
-      {y | y.participants = s} ∩ card ⁻¹' Set.Ici 2 := by
-    ext y
-    simp only [mem_restrictAtomic_false, isAtom_iff_card_eq_one, OfParticipants,
-      ne_bot_iff_one_le_card, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Ici]
-    grind
-  rw [restrictMinimal_true, key,
-    atomize_inter_preimage (d := card) fun _ _ _ _ h ↦ grade_strictMono (𝕆 := ℕ) h, atomize_Ici]
+/-! ### The number labels
+
+Each label with a fixed denotation covers the referents that a composition of `[±atomic]` and
+`[±minimal]` selects, whatever the person and clusivity. -/
+
+variable {S : Finset (Finset Role)}
+
+theorem covered_singular : covered S .singular = restrictAtomic true (region S) := by
+  ext x; simp only [covered, mem_restrictAtomic_true, isAtom_iff_card_eq_one]; rfl
+
+theorem covered_plural : covered S .plural = restrictAtomic false (region S) := by
+  ext x
+  simp only [covered, mem_restrictAtomic_false, isAtom_iff_card_eq_one]
+  exact and_congr_right fun h ↦ by have := ne_bot_iff_one_le_card.1 h.2; omega
+
+theorem covered_minimal : covered S .minimal = restrictMinimal true (region S) := rfl
+
+theorem covered_augmented : covered S .augmented = restrictMinimal false (region S) := rfl
+
+theorem covered_unitAugmented :
+    covered S .unitAugmented = restrictMinimal true (restrictMinimal false (region S)) := rfl
+
+/-- The smallest referents of a region with at least `k` members, two or more, are those with
+exactly `k`. -/
+private theorem atomize_region_card_ge {k : ℕ} (hk : 2 ≤ k) :
+    atomize {x ∈ region S | k ≤ x.card} = {x ∈ region S | x.card = k} := by
+  have hc (s : Finset Role) : s.card ≤ 2 := s.card_le_univ
+  have key : {x ∈ region S | k ≤ x.card} = region S ∩ card ⁻¹' Set.Ici k := rfl
+  rw [key, atomize_inter_preimage (d := card)
+    (fun _ _ _ _ h ↦ grade_strictMono (𝕆 := ℕ) h), atomize_Ici]
   · rfl
-  · rintro y rfl j hj hjy
+  · intro x hx j hj hjx
+    have := hc x.participants
     rw [Set.mem_Ici] at hj
-    exact ⟨⟨y.participants, j - y.participants.card⟩, rfl,
-      ⟨le_rfl, by simp only [card] at hjy ⊢; omega⟩, by simp only [card]; omega⟩
+    have hcard : (⟨x.participants, j - x.participants.card⟩ : Configuration).card = j := by
+      simp only [card]; omega
+    exact ⟨⟨x.participants, j - x.participants.card⟩,
+      ⟨hx.1, ne_bot_iff_one_le_card.2 (by omega)⟩,
+      ⟨subset_rfl, by simp only [card] at hjx ⊢; omega⟩, hcard⟩
+
+/-- The dual is `[+minimal]` of `[−atomic]`. -/
+theorem covered_dual :
+    covered S .dual = restrictMinimal true (restrictAtomic false (region S)) := by
+  rw [← covered_plural]; exact (atomize_region_card_ge le_rfl).symm
+
+/-- The trial is `[+minimal]` of `[−minimal]` of `[−atomic]`. -/
+theorem covered_trial :
+    covered S .trial =
+      restrictMinimal true (restrictMinimal false (restrictAtomic false (region S))) := by
+  have h : restrictMinimal false (restrictAtomic false (region S)) =
+      {x ∈ region S | 3 ≤ x.card} := by
+    ext x
+    rw [mem_restrictMinimal_false, ← restrictMinimal_true, ← covered_dual, ← covered_plural]
+    simp only [covered, Set.mem_ofPred_eq]
+    grind
+  rw [h]; exact (atomize_region_card_ge (by omega)).symm
+
+/-- The unit augmented of the inclusive is its trial. -/
+theorem covered_univ_unitAugmented :
+    covered {.univ} .unitAugmented = covered {.univ} .trial := by
+  ext x
+  rw [covered_unitAugmented, restrictMinimal_true, atomize_restrictMinimal_false_region_iff]
+  simp only [covered, Set.mem_ofPred_eq, mem_region_singleton, Configuration.ext_iff, card]
+  have h : (Finset.univ : Finset Role).card = 2 := rfl
+  rw [minimum_of_nonempty Finset.univ_nonempty]
+  constructor <;> rintro ⟨hx, _⟩ <;> simp_all; omega
+
+/-- The unit augmented of any other person is its dual. -/
+theorem covered_unitAugmented_of_ne_univ (hs : s ≠ .univ) :
+    covered {s} .unitAugmented = covered {s} .dual := by
+  have hc : s.card + minimum s = 1 := by revert s; decide
+  ext x
+  rw [covered_unitAugmented, restrictMinimal_true, atomize_restrictMinimal_false_region_iff]
+  simp only [covered, Set.mem_ofPred_eq, mem_region_singleton, Configuration.ext_iff, card]
+  constructor
+  · rintro ⟨rfl, h⟩; exact ⟨⟨rfl, by omega⟩, by omega⟩
+  · rintro ⟨⟨rfl, _⟩, h⟩; exact ⟨rfl, by omega⟩
+
+/-- A referent that a number label of fixed cardinality covers has that many members. -/
+theorem card_eq_of_mem_exactCard {n : Number} {k : ℕ+} (hk : k ∈ n.exactCard)
+    (h : x ∈ covered S n) : x.card = k := by
+  cases n <;> simp only [exactCard, Option.mem_def, Option.some.injEq, reduceCtorEq] at hk <;>
+    subst hk <;> exact h.2
 
 section OfFinset
 
@@ -185,14 +258,3 @@ theorem restrictMinimal_ofFinset_preimage :
 end OfFinset
 
 end Person.Configuration
-
-namespace Person.Category
-
-/-- A category without others has exactly its participants, so a number label of fixed
-cardinality covers it only at that cardinality. -/
-theorem exactCard_eq_card_of_mem_ofPersonNumber :
-    ∀ p cl n c, c ∈ ofPersonNumber p cl n → c.otherCount = 0 →
-      ∀ k ∈ n.exactCard, (k : ℕ) = c.card := by
-  decide
-
-end Person.Category

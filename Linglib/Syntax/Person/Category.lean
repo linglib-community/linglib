@@ -17,9 +17,9 @@ public import Mathlib.Data.Fintype.Prod
 A referent contains some of the speech-act participants and, beside them, no others, one other
 or several. Cysouw's eight *referential categories* are the combinations that occur: three
 singular ones, the speaker, the addressee and a single other, and five groups, the speaker with
-the addressee, either or both of them with others, and several others. They are exactly the
-well-formed configurations, the two groups this excludes being several speakers and an audience
-with no one else.
+the addressee, either or both of them with others, and several others. Cysouw sets aside two
+further groups, several speakers and an audience with no one else, which he finds grammaticalized in
+no language.
 
 A category has a person and, when it is a group with the speaker, a clusivity. Person and
 clusivity together lie strictly between two partitions of the categories, coarser than
@@ -41,7 +41,6 @@ speaker, has a person only as far as its categories share one.
 
 ## Main results
 
-* `Category.toConfig_bijective`: the categories are exactly the well-formed configurations.
 * `Category.participants_eq_of_person_eq`: categories of one person and one clusivity have the
   same participants.
 
@@ -81,7 +80,7 @@ namespace Category
 
 variable {c : Category}
 
-/-! ### Configurations -/
+/-! ### Members -/
 
 /-- The speech-act participants a category contains. -/
 def participants : Category → Finset SpeechAct.Role
@@ -95,23 +94,6 @@ def otherCount : Category → Fin 3
   | speaker | addressee | speakerAddressee => 0
   | other | speakerOthers | addresseeOthers | speakerAddresseeOthers => 1
   | others => 2
-
-/-- A configuration of participants and others is a category iff it is nonempty and has
-several others only on their own. The speaker and the addressee are unique individuals, so a
-group of speakers or of addressees does not arise, and a participant with one other or with
-several forms one group. -/
-def WellFormed (x : Finset SpeechAct.Role × Fin 3) : Prop :=
-  (x.1.Nonempty ∨ x.2 ≠ 0) ∧ (x.2 = 2 → x.1 = ∅)
-
-instance : DecidablePred WellFormed := fun _ ↦ by unfold WellFormed; infer_instance
-
-/-- The configuration of a category. -/
-def toConfig (c : Category) : {x // WellFormed x} :=
-  ⟨(c.participants, c.otherCount), by cases c <;> decide +kernel⟩
-
-/-- The categories are exactly the well-formed configurations. -/
-theorem toConfig_bijective : Function.Bijective toConfig :=
-  ⟨by decide +kernel, by decide +kernel⟩
 
 /-- All eight categories in canonical order, singular then group. -/
 def all : List Category :=
