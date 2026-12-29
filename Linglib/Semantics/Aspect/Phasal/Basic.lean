@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Trivalent.PhaseQuantifier
+public import Linglib.Semantics.Aspect.Phasal.PhaseQuantifier
 public import Linglib.Semantics.Aspect.Phasal.Defs
 
 /-!
@@ -57,8 +57,6 @@ the state that results, which is what a phasal verb contributes as a presupposit
 
 namespace Aspect
 
-open Trivalent (admissibleIntervals phaseQuantifier)
-
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {i : ι} {p q : Prop}
 
 /-- `Become P i` holds when `P` holds at `i` after a phase of not holding. -/
@@ -85,38 +83,38 @@ variable {t : Phasal}
 private theorem admissibleIntervals_initial :
     admissibleIntervals (fun j ↦ bif t.initial then ¬ t.Result (P j) else t.Result (P j)) i =
       admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i :=
-  Trivalent.admissibleIntervals_congr fun _ ↦ by cases t <;> simp [initial]
+  admissibleIntervals_congr fun _ ↦ by cases t <;> simp [initial]
 
 @[simp] theorem denote_eq_undefined_iff :
     t.denote P i = .undefined ↔ ¬ (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty := by
-  rw [denote, Trivalent.phaseQuantifier_eq_undefined_iff, admissibleIntervals_initial]
+  rw [denote, phaseQuantifier_eq_undefined_iff, admissibleIntervals_initial]
 
 theorem denote_eq_true_iff :
     t.denote P i = .true ↔
       (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ t.Result (P i) := by
-  rw [denote, Trivalent.phaseQuantifier_eq_true_iff, admissibleIntervals_initial]
+  rw [denote, phaseQuantifier_eq_true_iff, admissibleIntervals_initial]
 
 theorem denote_eq_false_iff :
     t.denote P i = .false ↔
       (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ ¬ t.Result (P i) := by
-  rw [denote, Trivalent.phaseQuantifier_eq_false_iff, admissibleIntervals_initial]
+  rw [denote, phaseQuantifier_eq_false_iff, admissibleIntervals_initial]
 
 open Classical Bilattice in
 /-- A phasal verb has at most the information of the result state it asserts. -/
 theorem denote_kLE : t.denote P i ≤ₖ Trivalent.ofProp (t.Result (P i)) := by
-  convert Trivalent.phaseQuantifier_kLE (a := t.initial) (P := fun i ↦ t.Result (P i)) (t := i)
+  convert phaseQuantifier_kLE (a := t.initial) (P := fun i ↦ t.Result (P i)) (t := i)
   rfl
 
 /-! ### The three classes -/
 
 /-- An inception is true where the state holds after a phase of not holding. -/
 theorem denote_inception_eq_true_iff : inception.denote P i = .true ↔ Become P i :=
-  Trivalent.phaseQuantifier_eq_true_iff
+  phaseQuantifier_eq_true_iff
 
 /-- A cessation is the negation of a continuation: they presuppose the same initial phase and
 assert opposite states. -/
 theorem denote_cessation_eq_compl : cessation.denote P = (continuation.denote P)ᶜ :=
-  Trivalent.phaseQuantifier_not
+  phaseQuantifier_not
 
 /-- A cessation is the inception of the complementary state. -/
 theorem denote_cessation_eq_inception :
@@ -132,7 +130,7 @@ theorem denote_cessation_eq_true_iff :
 evaluation. -/
 theorem denote_continuation_eq_true_iff :
     continuation.denote P i = .true ↔ ∃ s < i, ∀ j ∈ Set.Icc s i, P j :=
-  Trivalent.phaseQuantifier_true_eq_true_iff
+  phaseQuantifier_true_eq_true_iff
 
 end Phasal
 

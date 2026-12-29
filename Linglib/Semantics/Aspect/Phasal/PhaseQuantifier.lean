@@ -31,19 +31,19 @@ chain of subsets of a domain of quantification.
 
 ## Main definitions
 
-* `Trivalent.admissibleIntervals`: the intervals around a parameter that begin with a phase of
+* `Aspect.admissibleIntervals`: the intervals around a parameter that begin with a phase of
   not-`P` and have at most one change up to the parameter.
-* `Trivalent.phaseQuantifier`: the phase quantifier of an initial polarity and a predicate.
+* `Aspect.phaseQuantifier`: the phase quantifier of an initial polarity and a predicate.
 
 ## Main results
 
-* `Trivalent.admissibleIntervals_nonempty_iff`: there is an admissible interval exactly when `P`
+* `Aspect.admissibleIntervals_nonempty_iff`: there is an admissible interval exactly when `P`
   fails at an earlier point from which it does not hold and then fail again up to the parameter.
-* `Trivalent.phaseQuantifier_kLE`: a phase quantifier has at most the information of the
+* `Aspect.phaseQuantifier_kLE`: a phase quantifier has at most the information of the
   predication.
-* `Trivalent.phaseQuantifier_not`: the phase quantifier of the negated predicate is the negation of
+* `Aspect.phaseQuantifier_not`: the phase quantifier of the negated predicate is the negation of
   the dual.
-* `Trivalent.phaseQuantifier_false_eq_true_iff_enters`: the quantifier with a negative initial phase
+* `Aspect.phaseQuantifier_false_eq_true_iff_enters`: the quantifier with a negative initial phase
   is true exactly where a stretch of the scale ending at the parameter enters the set on which `P`
   holds.
 
@@ -67,9 +67,9 @@ subsets.
 
 @[expose] public section
 
-namespace Trivalent
+namespace Aspect
 
-open Set Bilattice
+open Set Bilattice Trivalent
 
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {t : ι}
 
@@ -185,4 +185,4 @@ theorem phaseQuantifier_false_eq_true_iff_enters :
   · rintro ⟨I, hlt, rfl, hm, h₀, h₁⟩
     exact ⟨⟨I.fst, hlt, h₀, fun a ha b hb hab ↦ hm (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) hab⟩, h₁⟩
 
-end Trivalent
+end Aspect
