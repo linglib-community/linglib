@@ -258,9 +258,8 @@ noncomputable def most : W → Trivalent :=
 -- (24): inside *most*, the superlative of *many* is Strawson downward entailing in the noun.
 theorem strawsonAntitone_estMany :
     StrawsonAntitone fun A : W → Set α ↦ estMany A X :=
-  .of_antitone (a := fun A w ↦ Superlative (Iic ∘ ncard) (rivals (A w) X) X)
-    (fun _ _ h w ↦ superlative_anti _ X fun _ hY ↦ ⟨⟨hY.1.1.trans (h w), hY.1.2⟩, hY.2⟩)
-    fun _ _ ↦ condEvent_kLE
+  .condEvent (a := fun A w ↦ Superlative (Iic ∘ ncard) (rivals (A w) X) X)
+    fun _ _ h w ↦ superlative_anti _ X fun _ hY ↦ ⟨⟨hY.1.1.trans (h w), hY.1.2⟩, hY.2⟩
 
 variable {A B}
 

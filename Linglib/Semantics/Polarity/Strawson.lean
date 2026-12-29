@@ -39,6 +39,8 @@ Gajewski's *Strawson anti-additivity* requires that `f (p ⊔ q)` and the conjun
 * `strawsonEntails_not_trans`: Strawson entailment is not transitive.
 * `strawson_iff_exists_kLE`: an operator has a property in the Strawson sense iff it has a
   completion with the property at each world.
+* `Strawson.condEvent`: an operator with a presupposition has in the Strawson sense the properties
+  of what it asserts.
 * `strawson_hasStrength_antimorphic_iff`: the operators that are antimorphic in the Strawson sense.
 * `strawsonAntiAdditive_iff`: Strawson anti-additivity is Strawson downward entailingness together
   with the condition that an operator true of two arguments is not false of their join.
@@ -121,6 +123,19 @@ theorem Strawson.of_kLE {a : α → W → Prop} [∀ x w, Decidable (a x w)] (h 
   fun w ↦ ⟨(a · w), h w, fun x ht ↦ (kLE_ofProp_iff.1 (hf x w) (by simp [ht])).1 ht,
     fun x hn ha ↦ by simpa [hn] using (kLE_ofProp_iff.1 (hf x w) (by simp [hn])).2 ha⟩
 
+/-- Restricting an operator, by adding a presupposition to it, keeps its Strawson properties. -/
+theorem Strawson.restrict {A : α → W → Prop} [∀ x, DecidablePred (A x)] (hf : Strawson P f) :
+    Strawson P fun x ↦ Trivalent.restrict (A x) (f x) :=
+  fun w ↦ (hf w).imp fun _ ⟨ha, ht, hn⟩ ↦ ⟨ha, fun x hx ↦ ht x (restrict_eq_true_iff.1 hx).2,
+    fun x hx ↦ hn x (restrict_eq_false_iff.1 hx).2⟩
+
+/-- An operator that presupposes `A` and asserts `a` has in the Strawson sense the properties that
+`a` has at each world. -/
+theorem Strawson.condEvent {A a : α → W → Prop} [∀ x, DecidablePred (A x)]
+    [∀ x, DecidablePred (a x)] (h : ∀ w, P (a · w)) :
+    Strawson P fun x ↦ Trivalent.condEvent (A x) (a x) :=
+  .of_kLE h fun _ _ ↦ condEvent_kLE
+
 open Classical in
 /-- An operator has `P` in the Strawson sense iff it has a completion with `P` at each world. -/
 theorem strawson_iff_exists_kLE :
@@ -195,6 +210,16 @@ theorem StrawsonAntitone.of_antitone {a : α → W → Prop} [∀ p w, Decidable
 theorem StrawsonMonotone.of_monotone {a : α → W → Prop} [∀ p w, Decidable (a p w)]
     (h : Monotone a) (hf : ∀ p w, f p w ≤ₖ ofProp (a p w)) : StrawsonMonotone f :=
   .of_kLE (fun w _ _ hpq ↦ h hpq w) hf
+
+theorem StrawsonAntitone.condEvent {A a : α → W → Prop} [∀ p, DecidablePred (A p)]
+    [∀ p, DecidablePred (a p)] (h : Antitone a) :
+    StrawsonAntitone fun p ↦ Trivalent.condEvent (A p) (a p) :=
+  Strawson.condEvent fun w _ _ hpq ↦ h hpq w
+
+theorem StrawsonMonotone.condEvent {A a : α → W → Prop} [∀ p, DecidablePred (A p)]
+    [∀ p, DecidablePred (a p)] (h : Monotone a) :
+    StrawsonMonotone fun p ↦ Trivalent.condEvent (A p) (a p) :=
+  Strawson.condEvent fun w _ _ hpq ↦ h hpq w
 
 theorem StrawsonAntitone.comp_monotone {β : Type*} [Preorder β] {g : β → α}
     (hf : StrawsonAntitone f) (hg : Monotone g) : StrawsonAntitone (f ∘ g) :=
@@ -332,6 +357,11 @@ theorem StrawsonAntiAdditive.of_map_sup {a : α → W → Prop} [∀ p w, Decida
     (h : ∀ p q, a (p ⊔ q) = a p ⊓ a q) (hf : ∀ p w, f p w ≤ₖ ofProp (a p w)) :
     StrawsonAntiAdditive f :=
   .of_strawson (.of_kLE (fun w p q ↦ congrFun (h p q) w) hf)
+
+theorem StrawsonAntiAdditive.condEvent {A a : α → W → Prop} [∀ p, DecidablePred (A p)]
+    [∀ p, DecidablePred (a p)] (h : ∀ p q, a (p ⊔ q) = a p ⊓ a q) :
+    StrawsonAntiAdditive fun p ↦ Trivalent.condEvent (A p) (a p) :=
+  .of_strawson (.condEvent fun w p q ↦ congrFun (h p q) w)
 
 theorem StrawsonAntiAdditive.of_posExt
     (h : ∀ p q, Trivalent.posExt (f (p ⊔ q)) = Trivalent.posExt (f p) ∩ Trivalent.posExt (f q)) :

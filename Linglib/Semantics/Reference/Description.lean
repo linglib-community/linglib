@@ -5,7 +5,7 @@ public import Linglib.Core.Data.Part.Iota
 public import Linglib.Semantics.Reference.Definite
 public import Linglib.Semantics.Possession.Relationalizer
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 
 /-!
 # Definite descriptions

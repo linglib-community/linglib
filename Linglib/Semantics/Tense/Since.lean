@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 public import Mathlib.Order.Interval.Set.Basic
 
 /-!
@@ -75,8 +75,8 @@ variable (ago)
 open Classical in
 /-- The *since*-construction is Strawson anti-additive in its clause. -/
 theorem strawsonAntiAdditive_since : StrawsonAntiAdditive (since ago) :=
-  .of_map_sup (a := fun p t ↦ Disjoint (Set.Ioc (ago t) t) p)
-    (fun _ _ ↦ funext fun _ ↦ propext Set.disjoint_union_right) fun _ _ ↦ condEvent_kLE
+  .condEvent (a := fun p t ↦ Disjoint (Set.Ioc (ago t) t) p)
+    fun _ _ ↦ funext fun _ ↦ propext Set.disjoint_union_right
 
 theorem not_antitone_posExt_since [Nonempty T] :
     ¬ Antitone fun p : Set T ↦ Trivalent.posExt (since ago p) :=

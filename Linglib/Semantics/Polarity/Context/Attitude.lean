@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Semantics.Embedding.NegRaising.Basic
 public import Linglib.Semantics.Embedding.Preference.BestWorlds

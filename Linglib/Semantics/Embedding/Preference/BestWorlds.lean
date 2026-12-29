@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Modality.ConversationalBackground.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Embedding.Preference.Conditional
-public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Polarity.Strawson
 
 /-!
 # Best-worlds desire semantics
@@ -120,15 +120,13 @@ open Classical in
 that the domain contains the belief worlds of `a`. It asserts that `a` wants `p`
 ([von-fintel-1999]'s (50)). -/
 noncomputable def glad : W → Trivalent :=
-  fun w ↦ Trivalent.transplication (Trivalent.ofProp (dox w ⊆ p ∧ dox w ⊆ base w))
-    (want base g p w)
+  Trivalent.restrict (fun w ↦ dox w ⊆ p ∧ dox w ⊆ base w) (want base g p)
 
 open Classical in
 /-- *a regrets that p* has the presupposition of *glad* and asserts that `a` wants `p` to be false
 ([von-fintel-1999]'s (53)). -/
 noncomputable def regret : W → Trivalent :=
-  fun w ↦ Trivalent.transplication (Trivalent.ofProp (dox w ⊆ p ∧ dox w ⊆ base w))
-    (want base g pᶜ w)
+  Trivalent.restrict (fun w ↦ dox w ⊆ p ∧ dox w ⊆ base w) (want base g pᶜ)
 
 variable {dox base g p} {w : W}
 
@@ -176,13 +174,11 @@ variable {W : Type*} (dox base : W → Set W) (g : W → Set (Set W))
 open Classical in
 /-- *Want* is Strawson upward entailing in its complement ([von-fintel-1999], §3.2). -/
 theorem strawsonMonotone_want : StrawsonMonotone (want base g) :=
-  .of_monotone (a := fun p w ↦ Want (g w) (base w) p) (fun _ _ h _ hw ↦ hw.trans h)
-    fun _ _ ↦ condEvent_kLE
+  .condEvent (a := fun p w ↦ Want (g w) (base w) p) fun _ _ h _ hw ↦ hw.trans h
 
 open Classical in
 theorem strawsonMonotone_glad : StrawsonMonotone (glad dox base g) :=
-  .of_monotone (a := fun p w ↦ Want (g w) (base w) p) (fun _ _ h _ hw ↦ hw.trans h)
-    fun _ _ ↦ Bilattice.kLE_trans (transplication_kLE _ _) condEvent_kLE
+  (strawsonMonotone_want base g).restrict
 
 /-- *Glad* is not Strawson downward entailing ([von-fintel-1999], §3.3). -/
 theorem not_strawsonAntitone_glad :
@@ -199,12 +195,11 @@ theorem not_strawsonAntitone_glad :
 open Classical in
 /-- *Sorry* is Strawson anti-additive in its complement. -/
 theorem strawsonAntiAdditive_regret : StrawsonAntiAdditive (regret dox base g) :=
-  .of_map_sup (a := fun p w ↦ Want (g w) (base w) pᶜ)
-    (fun p q ↦ funext fun w ↦ propext <| by
+  .of_strawson <| .restrict <| .condEvent (a := fun p w ↦ Want (g w) (base w) pᶜ)
+    fun w p q ↦ propext <| by
       show Want (g w) (base w) (p ∪ q)ᶜ ↔ Want (g w) (base w) pᶜ ∧ Want (g w) (base w) qᶜ
       rw [Set.compl_union]
-      exact want_inter_iff)
-    fun _ _ ↦ Bilattice.kLE_trans (transplication_kLE _ _) condEvent_kLE
+      exact want_inter_iff
 
 /-- *Sorry that Robin bought a car* does not classically entail *sorry that Robin bought a Honda
 Civic* ([von-fintel-1999]'s (30)). -/
