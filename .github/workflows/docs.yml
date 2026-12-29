@@ -190,7 +190,7 @@ jobs:
         run: python3 scripts/check_examples.py
 
       - name: Export human checks
-        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity Linglib.Semantics.Presupposition.LocalContext Linglib.Semantics.Degree.Basic Linglib.Semantics.Degree.Comparative Linglib.Semantics.Degree.Quantifier Linglib.Semantics.Degree.MaxComparative Linglib.Semantics.Degree.Little Linglib.Semantics.Degree.Superlative Linglib.Semantics.Degree.Boundedness.Defs Linglib.Semantics.Degree.Boundedness.Order Linglib.Semantics.Degree.PositiveStandard.Defs Linglib.Semantics.Degree.PositiveStandard.Basic Linglib.Semantics.Degree.PositiveStandard.Excess Linglib.Semantics.Degree.Modifier Linglib.Semantics.Degree.Cresswell Linglib.Semantics.Delineation > .lake/build/checks.json
+        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity Linglib.Semantics.Presupposition.LocalContext Linglib.Semantics.Degree.Basic Linglib.Semantics.Degree.Comparative Linglib.Semantics.Degree.Quantifier Linglib.Semantics.Degree.MaxComparative Linglib.Semantics.Degree.Little Linglib.Semantics.Degree.Superlative Linglib.Semantics.Degree.Boundedness.Defs Linglib.Semantics.Degree.Boundedness.Order Linglib.Semantics.Degree.PositiveStandard.Defs Linglib.Semantics.Degree.PositiveStandard.Basic Linglib.Semantics.Degree.Modifier Linglib.Semantics.Degree.Cresswell Linglib.Semantics.Delineation > .lake/build/checks.json
 
       - name: Compose site
         run: |
