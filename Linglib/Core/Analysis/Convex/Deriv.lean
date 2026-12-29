@@ -10,16 +10,22 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Convex functions and the Fréchet derivative  `[UPSTREAM]`
+# Convex functions and the Fréchet derivative
 
-Let `f` be convex on a set `s` of a real normed space and differentiable at `x ∈ s` with
-derivative `f'`. Then `f` [lies above its tangent](##ConvexOn.apply_sub_le_sub_of_hasFDerivAt) at
-`x`: for every `y ∈ s`, `f' (y - x) ≤ f y - f x`. In particular, if `f' = 0` then `x` [is a
-minimum](##ConvexOn.isMinOn_of_hasFDerivAt_zero) of `f` on `s`. The same holds for concave
-functions with the inequalities reversed.
+Let `f` be convex on a set `s` of a real normed space and differentiable at `x ∈ s` with derivative
+`f'`. Then `f` lies above its tangent at `x`, in that `f' (y - x) ≤ f y - f x` for every `y ∈ s`. In
+particular `x` is a minimum of `f` on `s` if `f' = 0`. The same holds for concave functions with the
+inequalities reversed.
 
-Mathlib proves these statements for functions `ℝ → ℝ`. The general case follows by restricting
-`f` to the segment from `x` to `y`.
+## Main results
+
+* `ConvexOn.apply_sub_le_sub_of_hasFDerivAt`: a convex function lies above its tangents.
+* `ConvexOn.isMinOn_of_hasFDerivAt_zero`: a critical point of a convex function is a minimum.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate. Mathlib proves these statements for functions `ℝ → ℝ`, and the general case
+follows by restricting `f` to the segment from `x` to `y`.
 -/
 
 public section

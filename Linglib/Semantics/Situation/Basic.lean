@@ -11,23 +11,14 @@ public import Mathlib.Order.Max
 /-!
 # Situations
 
-A situation is a part of a world. Situations are ordered by parthood, the worlds are the maximal
-situations, and a proposition is a set of situations, true in the situations that belong to it. A
-proposition is persistent when it is true in every situation that a situation in which it is true
-is part of, that is, when it is an upper set.
+A *situation* is a part of a world. Situations are ordered by parthood, and the worlds are the
+maximal situations. A *proposition* is a set of situations, true in the situations that belong to
+it. It is *persistent* if it is true in every situation of which a situation in which it is true is
+part, that is, if it is an upper set.
 
-This file defines the worlds of an order of situations and the classical logical relations
-between propositions, which depend only on the worlds in which the propositions are true. A set
-`A` of propositions implies `q` when `q` is true in every world in which every member of `A` is
-true, and is consistent when some world makes every member true.
-
-The other files of the directory build on this one. `Lumping.lean` has the lumping of one
-proposition by another in a situation, and `Exemplification.lean` the situations that exemplify a
-proposition, those that contain nothing that does not contribute to its truth. `World.lean` has
-the world of a situation, where each situation is part of exactly one world, and truth at a world
-for worlds given from outside the order. `Index.lean` has the world and the time of a situation
-as an index of evaluation, and `Event.lean` the events of a kind as the situations that exemplify
-a proposition.
+The classical logical relations between propositions depend only on the worlds in which they are
+true. A set of propositions *implies* `q` if `q` is true in every world in which all of them are
+true, and is *consistent* if some world makes all of them true.
 
 ## Main definitions
 
@@ -38,10 +29,10 @@ a proposition.
 ## Implementation notes
 
 The situations are any preorder, and a persistent proposition is an `IsUpperSet`. That every
-situation is part of a world, or of exactly one, is not assumed here; the sum of two situations of
-a world is the join of the order where it has one. A state space of truthmaker semantics is an
-order of situations whose possible states form a lower set, and the propositions that its states
-inexactly verify are the persistent ones.
+situation is part of a world, or of exactly one, is not assumed here; the sum of two situations of a
+world is the join of the order where it has one. A state space of truthmaker semantics is an order
+of situations whose possible states form a lower set, and the propositions that its states inexactly
+verify are the persistent ones.
 
 ## References
 

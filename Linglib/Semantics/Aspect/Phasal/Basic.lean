@@ -6,23 +6,16 @@ public import Linglib.Semantics.Aspect.Phasal.Defs
 /-!
 # Phasal verbs
 
-This file defines the meaning of the phasal verbs *stop*, *start* and *continue* as Löbner's
-phase quantifiers on the scale of times. A phase quantifier presupposes that the time of
-evaluation lies in a stretch that begins with a phase of one polarity and has at most one change
-of polarity, and asserts the state description at that time. Its four types are *already*, with a
-negative initial phase, *still*, with a positive one, and their negations *not yet* and *no
-longer*.
+The *phasal verbs* *stop*, *start* and *continue* have the meanings of Löbner's *phase quantifiers*
+on the scale of times. A phase quantifier presupposes that the time of evaluation lies in a stretch
+that begins with a phase of one polarity and has at most one change of polarity, and it asserts the
+state description at that time. Its four types are *already*, with a negative initial phase,
+*still*, with a positive one, and their negations *not yet* and *no longer*.
 
-A phasal verb is read here at a time after the change it describes: *start* is the type of
-*already*, *stop* that of *no longer*, and *continue* that of *still*, the three differing only
-in the polarity of the initial phase and of the state asserted. The fourth type, *not yet*, is
-the negation of *start*.
-
-An inception that is true is Dowty's BECOME. A cessation is the inception of the complementary
-state and the negation of a continuation: negating the state reverses both polarities, and
-negating the sentence reverses the one asserted. A continuation is true where the state has held
-without interruption over a stretch up to the time of evaluation, so it is undefined at the first
-time of a new phase, where *again* is true.
+A phasal verb is read here at a time after the change it describes. *Start* is the type of
+*already*, *stop* that of *no longer*, and *continue* that of *still*. An inception that is true is
+Dowty's BECOME. A cessation is the inception of the complementary state, and the negation of a
+continuation.
 
 ## Main definitions
 
@@ -31,12 +24,12 @@ time of a new phase, where *again* is true.
 
 ## Main results
 
-* `Aspect.Phasal.denote_inception_eq_true_iff`: an inception is true where the state has come
-  to hold.
+* `Aspect.Phasal.denote_inception_eq_true_iff`: an inception is true where the state has come to
+  hold.
 * `Aspect.Phasal.denote_cessation_eq_compl`, `Aspect.Phasal.denote_cessation_eq_inception`: the
   negation and the subnegation of the duality group.
-* `Aspect.Phasal.denote_continuation_eq_true_iff`: a continuation is true where the state has
-  held throughout a stretch up to the time of evaluation.
+* `Aspect.Phasal.denote_continuation_eq_true_iff`: a continuation is true where the state has held
+  throughout a stretch up to the time of evaluation.
 * `Aspect.Phasal.denote_kLE`: in the knowledge order a phasal verb lies below the result state it
   asserts.
 
@@ -45,10 +38,9 @@ time of a new phase, where *again* is true.
 The times are any linear order, and a state description that depends on a world as well is the
 description of each world.
 
-Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the
-change and looks at the stretch that follows it, the mirror image of the particles. The reading
-here is of the state that results, which is what a phasal verb contributes as a presupposition
-trigger.
+Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the change
+and looks at the stretch that follows it, the mirror image of the particles. The reading here is of
+the state that results, which is what a phasal verb contributes as a presupposition trigger.
 
 ## References
 

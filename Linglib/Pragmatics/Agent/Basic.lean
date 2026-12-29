@@ -11,36 +11,39 @@ public import Linglib.Core.Probability.Kernel.Softmax
 /-!
 # Agents
 
-An agent observes in `O`, acts in `A`, and has reasons that concern a state in `S`: a belief, the
-measure on states it holds at each observation, and a utility, what each action is worth to it at
-each state, which is `⊥` where the state rules the action out. The value of an action at an
-observation is its expected utility under the belief there. An action is feasible there,
-`Agent.Feasible`, when the belief gives no weight to a state that rules it out. The agent's policy
-at rationality `β` is the kernel from observations to actions that soft-maximizes the value among
-the feasible actions: the softmax of `β` times the value, with score `⊥` for an action that is not
-feasible.
+An *agent* observes, acts, and has reasons that concern a state. The reasons are a *belief*, the
+measure on states that the agent holds at each observation, and a *utility*, what each action is
+worth to the agent at each state, which is `⊥` where the state rules the action out.
 
-At a positive rationality the policy takes exactly the feasible actions with positive probability
-(`Agent.policy_apply_singleton_ne_zero_iff`). An unconstrained agent, `Agent.IsUnconstrained`, for
-whom every action is feasible, as for every agent with a real utility, has a policy that is the
-softmax of the scaled values (`Agent.policy_real_singleton`) and prefers the action of greater
-value (`Agent.policy_real_lt_iff`).
+The *value* of an action at an observation is its expected utility under the belief there, and the
+action is *feasible* there if the belief gives no weight to a state that rules it out. The *policy*
+of the agent at rationality `β` soft-maximizes the value among the feasible actions. Agents with
+different reasons may have the same policy, so the policy is the agent's behaviour, and the agent is
+what an observer of the behaviour infers.
 
-The value is a Bochner integral, so it is the expected utility when the utility of the action is
-integrable against the belief and `0` otherwise, and the policy is defined for a countable type
-of observations, as `Kernel.softmax` is.
+Language use is one kind of rational action. A listener who acts on what was understood is an agent
+whose belief is an interpretation, and a speaker is an agent whose utility is the logarithm of the
+listener's probability of the state.
 
-Agents with different reasons may have the same policy, so the policy is the agent's behaviour
-and the agent is what an observer of the behaviour infers. Language use is one kind of rational
-action: a listener who acts on what she has understood is an agent whose belief is her
-interpretation, and a speaker an agent whose utility is the logarithm of her listener's
-probability of the state.
+## Main definitions
+
+* `Agent`: a belief and a utility.
+* `Agent.value`: the value of an action.
+* `Agent.Feasible`, `Agent.IsUnconstrained`: feasible actions, and agents for whom every action is
+  feasible.
+* `Agent.policy`: the policy of an agent.
+
+## Main results
+
+* `Agent.policy_apply_singleton_ne_zero_iff`: at a positive rationality the policy takes the
+  feasible actions with positive probability, and no others.
+* `Agent.policy_real_lt_iff`: an unconstrained agent prefers the action of greater value.
 
 ## Implementation notes
 
 The value is real and feasibility is a separate predicate, so that an agent with a real utility is
-used as before and only the policy mentions `⊥`. At rationality zero the score of an action that
-is not feasible is `0 * ⊥ = 0`, and the policy is uniform over all the actions.
+used as before and only the policy mentions `⊥`. At rationality zero the score of an action that is
+not feasible is `0 * ⊥ = 0`, and the policy is uniform over all the actions.
 
 ## References
 

@@ -10,16 +10,23 @@ public import Mathlib.Algebra.Order.Group.Indicator
 public import Mathlib.Order.Comparable
 
 /-!
-# Strictly monotone maps into ordered groups detect `≤`
-
-`[UPSTREAM]` candidate for `Mathlib/Algebra/Order/Group/Indicator.lean`.
+# Strictly monotone maps into ordered groups
 
 The indicator of an upper set is monotone wherever the function is monotone and nonnegative. Adding
 a large constant on `Set.Ici a` to a strictly monotone map into a nontrivial linearly ordered
-additive group therefore keeps it strictly monotone, so for a partial order `α`, `a ≤ b` [fails
-exactly when some strictly monotone map puts `a` above
-`b`](##StrictMono.not_le_iff_exists_strictMono_lt), and two elements are [incomparable exactly
-when strictly monotone maps order them both ways](##StrictMono.incompRel_iff_exists_strictMono).
+additive group therefore keeps it strictly monotone. The strictly monotone maps out of a partial
+order thus determine it.
+
+## Main results
+
+* `StrictMono.not_le_iff_exists_strictMono_lt`: `a ≤ b` fails if and only if some strictly monotone
+  map puts `a` above `b`.
+* `StrictMono.incompRel_iff_exists_strictMono`: two elements are incomparable if and only if
+  strictly monotone maps order them both ways.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Algebra/Order/Group/Indicator.lean`.
 -/
 
 public section

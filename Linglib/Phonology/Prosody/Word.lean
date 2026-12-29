@@ -3,13 +3,11 @@ module
 public import Linglib.Phonology.Prosody.Domination
 
 /-!
-# Prosodic words (ω)
+# Prosodic words
 
-A prosodic word ω is a node of the prosodic tree, well formed when it dominates only feet, prosodic
-words and stray syllables, the Layeredness of [selkirk-1996]. A stray syllable and an ω over an ω
-(the extended prosodic word of [ito-mester-2009]) are admitted, since Exhaustivity and
-Nonrecursivity are violable; a word that satisfies Nonrecursivity has only feet and syllables as
-daughters.
+A *prosodic word* ω is a node of the prosodic tree, well formed if it dominates only feet, prosodic
+words and stray syllables. A stray syllable and an ω over an ω are admitted, since Exhaustivity and
+Nonrecursivity are violable. The second is the *extended* prosodic word of Ito and Mester.
 
 ## Main definitions
 
@@ -22,9 +20,9 @@ daughters.
 ## Implementation notes
 
 The Optimality-theoretic studies score candidate trees that `IsWord` rules out, so theorems take
-`IsWord` as a hypothesis on the tree and there is no subtype of words. `IsWord` does not require
-a foot: [dolatian-2020] reports languages with ω directly over σ, and candidates often leave
-foot structure out.
+`IsWord` as a hypothesis on the tree and there is no subtype of words. `IsWord` does not require a
+foot: [dolatian-2020] reports languages with ω directly over σ, and candidates often leave foot
+structure out.
 
 ## References
 

@@ -10,12 +10,22 @@ public import Linglib.Phonology.Prosody.Word
 /-!
 # Phonological and intonational phrases
 
-A phonological phrase φ and an intonational phrase ι are nodes of the prosodic tree, well formed
-when rooted at their level and layered. Layeredness leaves two departures from strict layering open
-at the phrase. A syllable immediately under a φ, the free clitic of [selkirk-1996], violates
-Exhaustivity at φ, and a φ under a φ, the phrasing that the Match Theory of [selkirk-2011] gives to
-nested syntactic phrases, violates Nonrecursivity. A phrase with neither is a sequence of prosodic
-words, and an intonational phrase with neither a sequence of phonological phrases.
+A *phonological phrase* φ and an *intonational phrase* ι are nodes of the prosodic tree, well formed
+if rooted at their level and layered. Layeredness leaves open two departures from strict layering. A
+syllable immediately under a φ, a free clitic, violates Exhaustivity at φ. A φ under a φ, the
+phrasing that Match Theory gives to nested syntactic phrases, violates Nonrecursivity.
+
+## Main definitions
+
+* `Prosody.IsPhrase`: the well-formed phonological phrases.
+* `Prosody.IsUtterance`: the well-formed intonational phrases.
+
+## Main results
+
+* `Prosody.IsPhrase.isWord_of_mem_children`: a phonological phrase with neither departure is a
+  sequence of prosodic words.
+* `Prosody.IsUtterance.isPhrase_of_mem_children`: an intonational phrase with neither is a sequence
+  of phonological phrases.
 
 ## References
 

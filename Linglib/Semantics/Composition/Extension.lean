@@ -6,19 +6,19 @@ public import Linglib.Semantics.Composition.Interpret
 /-!
 # Extending a system of rules
 
-A system of rules is extended by a map of languages: the rules of one are among the rules of
-another, which may have more. Where an interpreter of the larger system admits at a node what an
-interpreter of the smaller admits there, and a larger lexicon has the items of a smaller, [every
-derivation of the smaller is one of the larger](##Interpreter.mem_derivs_of_le), and in a
-structure that expands the smaller one [it has the same
-value](##Interpreter.mem_values_of_le). A claim that a structure has a reading therefore holds in
-every extension. A claim that it has no other reading, or none, does not, and those are the claims
-an extension tests.
+A system of rules is *extended* by a map of languages, under which the rules of one are among the
+rules of another. A claim that a structure has a reading holds in every extension. A claim that it
+has no other reading, or none, does not, and those are the claims that an extension tests.
+
+## Main results
+
+* `Interpreter.mem_derivs_of_le`: every derivation of the smaller system is one of the larger.
+* `Interpreter.mem_values_of_le`: it has the same value in a structure that expands the smaller one.
 
 ## Main definitions
 
-* `Interpreter.Extends`: an interpreter admits at each node the images of the rules another
-  admits there.
+* `Interpreter.Extends`: an interpreter admits at each node the images of the rules another admits
+  there.
 -/
 
 @[expose] public section

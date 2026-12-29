@@ -6,13 +6,22 @@ import Linglib.Core.Data.Set.Lattice.Order
 /-!
 # Clausal distributivity
 
-A clause-embedding predicate relates an entity at a world to a set of propositions: the answers of
-a question, or the singleton of a declarative's proposition. On a class of questions it is Q-to-P
-entailing when relating an entity to a question relates it to some answer, P-to-Q entailing when
-relating it to an answer relates it to the question, and clausally distributive when it is both.
-On all sets of propositions, a predicate is clausally distributive exactly when
-[it quantifies existentially over answers](##isClausallyDistributive_univ_iff_exists), equivalently
-when [it distributes over unions of questions](##isClausallyDistributive_univ_iff_sUnion).
+A clause-embedding predicate relates an entity at a world to a set of propositions, which are the
+answers of a question or the proposition of a declarative. It is *Q-to-P entailing* on a class of
+questions if relating an entity to a question relates it to some answer, and *P-to-Q entailing* if
+relating it to an answer relates it to the question. It is *clausally distributive* if it is both,
+as *know* is and *wonder* is not.
+
+## Main definitions
+
+* `IsQToPEntailing`, `IsPToQEntailing`: the two entailments.
+* `IsClausallyDistributive`: clausally distributive predicates.
+
+## Main results
+
+* `isClausallyDistributive_univ_iff_exists`: on all sets of propositions, a predicate is clausally
+  distributive if and only if it quantifies existentially over answers.
+* `isClausallyDistributive_univ_iff_sUnion`: equivalently, it distributes over unions of questions.
 
 ## Implementation notes
 

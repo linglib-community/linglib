@@ -12,24 +12,28 @@ public import Mathlib.Order.FixedPoints
 /-!
 # The equations of a context-free grammar
 
-A context-free grammar is a system of equations between languages, one for each nonterminal: the
-grammar `S → a S b | ε` is the equation `X = a X b + 1`. This file proves that the languages
-derived from the nonterminals are the least solution of that system.
+A context-free grammar is a system of equations between languages, one for each nonterminal. The
+grammar `S → a S b | ε`, for example, is the equation `X = a X b + 1`. The languages derived from
+the nonterminals are the least solution of the system.
 
-For an assignment `X` of languages to the nonterminals, `Language.subst X u` is the language of
-the sentential form `u` with `X` substituted for its nonterminals: the product of the languages
-of its symbols, where a letter `a` stands for the language of the word `a` and a nonterminal `A`
-for `X A`. The equations of a grammar `g` are the map `g.equations`, which sends `X` to the
-assignment whose value at `A` is the union of `Language.subst X u` over the rules `A → u`.
+For an assignment `X` of languages to the nonterminals, `Language.subst X u` is the language of the
+sentential form `u` with `X` substituted for its nonterminals. The equations of a grammar send `X`
+to the assignment whose value at a nonterminal `A` is the union of `Language.subst X u` over the
+rules `A → u`.
 
-We write `g.languageFrom u` for the language of the words that the sentential form `u` derives.
-It is multiplicative in `u`, so it is the substitution of the languages derived from the
-nonterminals (`ContextFreeGrammar.languageFrom_eq_subst`), and these languages solve the
-equations (`ContextFreeGrammar.equations_languageFrom`). When `X` is closed under the equations,
-substituting it shrinks along derivations (`ContextFreeGrammar.Derives.subst_le`), so the
-languages derived from the nonterminals are the least such `X`
-(`ContextFreeGrammar.isLeast_languageFrom`) and the least fixed point of the equations
-(`ContextFreeGrammar.lfp_equations`).
+## Main definitions
+
+* `Language.subst`: the language of a sentential form under an assignment.
+* `ContextFreeGrammar.languageFrom`: the language of the words that a sentential form derives.
+* `ContextFreeGrammar.equations`: the equations of a grammar.
+
+## Main results
+
+* `ContextFreeGrammar.languageFrom_eq_subst`: the language derived from a sentential form is the
+  substitution of the languages derived from its nonterminals.
+* `ContextFreeGrammar.isLeast_languageFrom`, `ContextFreeGrammar.lfp_equations`: the languages
+  derived from the nonterminals are the least assignment closed under the equations, and their least
+  fixed point.
 
 ## Implementation notes
 
