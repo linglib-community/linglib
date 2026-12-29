@@ -5,16 +5,14 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Bosnian/Croatian/Serbian nouns by gender
 
-This file gives the nouns of Adamson and Anagnostopoulou's Bosnian/Croatian/Serbian examples, each
-with its grammatical gender and the gender it restricts its referents to where it does: the
-conjuncts of their examples of resolved agreement, *muškarac i žena* 'the man and the woman',
-*znanje i intuicija* 'knowledge and intuition' and *selo i brdo* 'village and hill' ((68)–(70)),
-and the nouns of their Table 1, *žena*, *čovek*, *mleko*, *knjiga* and *pesak*; and the
-inanimates of Corbett's examples of resolution with neuter and feminine conjuncts, *mesto* 'place'
-and *značenje* 'importance', and the feminines *opreznost*, *suptilnost*, *pedanterija*,
-*nebriga*, *lakomislenost*, *štula* and *štaka*. The analysis of the neuter as a mass gender is
-[adamson-anagnostopoulou-2025]'s, and the stages of resolution Corbett reads off these nouns are
-in `Studies/Corbett1991.lean`.
+Bosnian/Croatian/Serbian has three genders, masculine, feminine and neuter. The nouns here are those
+of two studies of resolved agreement. From Adamson and Anagnostopoulou come the conjuncts of their
+examples of resolved agreement, *muškarac i žena* 'the man and the woman', *znanje i intuicija*
+'knowledge and intuition' and *selo i brdo* 'village and hill' ((68)–(70)), and the nouns of their
+Table 1, *žena*, *čovek*, *mleko*, *knjiga* and *pesak*. From Corbett come the inanimates of the
+examples of resolution with neuter and feminine conjuncts, *mesto* 'place' and *značenje*
+'importance', and the feminines *opreznost*, *suptilnost*, *pedanterija*, *nebriga*,
+*lakomislenost*, *štula* and *štaka*.
 
 ## References
 

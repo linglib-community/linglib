@@ -13,18 +13,16 @@ public import Linglib.Languages.English.Verbs.Infinitive
 /-!
 # English verbs
 
-This file defines the English verb entry and the simplest verbs. An entry extends the
-cross-linguistic `Verb`, with its argument frames, aspectual and semantic class, presupposition,
-causation and attitude facets, by the forms a dictionary lists, the past and past participle of
-an irregular verb. `Verb.inflect` gives the morphs of each cell, the base with the regular suffix
-on its root where no form is listed, and `Verb.realize` their spelling by the rules of
-`English.Inflection`. The verbs here are the plain intransitives, transitives and ditransitives
-that the studies reach for first, *sleep*, *kick*, *give* and the like, and a few verbs of
-consumption and creation; the other classes are in the sibling files and `Verbs/Inventory.lean`
-lists them all. A citation form with several entries is a polysemous lexeme told apart by
-`senseTag`. An entry names the record of its verb in Levin's catalogue (`levin`), which lists every
-class the spelling belongs to in any sense and assigns the entry none of them; the class of the
-sense an entry is, where one is stated, is a row of the table in `Verbs/Inventory.lean`.
+The entry of an English verb gives, besides its argument frames and its aspectual, semantic and
+other lexical properties, the forms a dictionary lists, the past and past participle of an irregular
+verb. In a cell with no listed form the verb is its base with the regular suffix.
+
+A citation form with several entries is a polysemous lexeme, whose entries a tag tells apart. An
+entry also names the record of its verb in Levin's catalogue, which lists every class the spelling
+belongs to in any sense, so the entry is not thereby assigned to any of them.
+
+The verbs here are plain intransitives, transitives and ditransitives, such as *sleep*, *kick* and
+*give*, and a few verbs of consumption and creation.
 
 ## References
 

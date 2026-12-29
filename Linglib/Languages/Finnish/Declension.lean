@@ -7,24 +7,24 @@ public import Linglib.Syntax.Number.Basic
 /-!
 # Finnish case endings
 
-The endings of the Finnish cases in the singular and the plural, in Karlsson's archiphonemic
-spelling: the suffix vowel `A` alternates by palatal harmony and the copy vowel `V` repeats the
-nearest vowel before it. Most cases have one ending, as the inessive has -ssA in *auto-ssa* 'in a
-car' and *pullo-i-ssa* 'in bottles'. The partitive, the genitive plural and the illative have
-several, and the end of the stem selects among them.
+The endings of the Finnish cases are written in Karlsson's archiphonemic spelling, in which the
+suffix vowel `A` alternates by palatal harmony and the copy vowel `V` repeats the nearest vowel
+before it. Most cases have one ending, as the inessive has -ssA in *auto-ssa* 'in a car' and
+*pullo-i-ssa* 'in bottles'. The partitive, the genitive plural and the illative have several, and
+the end of the stem selects among them.
 
 In the singular the partitive is -A after a short vowel, as in *maito-a* 'milk', and -tA after a
-consonant, a long vowel or a diphthong, as in *vet-tä* 'water' and *maa-ta* 'country'. The
-illative is -Vn after a short vowel, as in *auto-on* 'into a car'. It is -hVn after a stem of one
-syllable or a diphthong, as in *maa-han* 'into the country', and -seen after another long vowel,
-as in *Porvoo-seen* 'to Porvoo'.
+consonant, a long vowel or a diphthong, as in *vet-tä* 'water' and *maa-ta* 'country'. The illative
+is -Vn after a short vowel, as in *auto-on* 'into a car'. It is -hVn after a stem of one syllable or
+a diphthong, as in *maa-han* 'into the country', and -seen after another long vowel, as in
+*Porvoo-seen* 'to Porvoo'.
 
-In the plural the endings follow the -i, and the stem before it selects them. After a consonant
-the partitive is -A, the genitive -en and the illative -Vn, as in *ves-i-ä*, *ves-i-en* and
-*ves-i-in* from *vesi* 'water'. After a stem of one syllable or two vowels they are -tA, -den or
--tten, and -hVn, as in *ma-i-ta*, *ma-i-den* and *ma-i-hin* from *maa*.
+In the plural the endings follow the -i, and the stem before it selects them. After a consonant the
+partitive is -A, the genitive -en and the illative -Vn, as in *ves-i-ä*, *ves-i-en* and *ves-i-in*
+from *vesi* 'water'. After a stem of one syllable or two vowels they are -tA, -den or -tten, and
+-hVn, as in *ma-i-ta*, *ma-i-den* and *ma-i-hin* from *maa*.
 
-The same endings follow the infinitives (`Finnish.Infinitive`).
+The same endings follow the infinitives.
 
 ## Main definitions
 
@@ -42,8 +42,8 @@ The same endings follow the infinitives (`Finnish.Infinitive`).
 
 ## Implementation notes
 
-A stem is given as it stands before its ending, as *käte-* in *käte-en* 'into the hand' and
-*kirjo-* in *kirjo-j-a* 'books'. Where that does not settle the choice, every ending is listed:
+A stem is given as it stands before its ending, as *käte-* in *käte-en* 'into the hand' and *kirjo-*
+in *kirjo-j-a* 'books'. Where that does not settle the choice, every ending is listed:
 
 * two vowels in hiatus take the partitive -A in *asia-a* 'thing' and -tA in *neliö-tä* 'square';
 * a final -e takes -A in *tamme-a* 'oak' and -ttA in *perhe-ttä* 'family';

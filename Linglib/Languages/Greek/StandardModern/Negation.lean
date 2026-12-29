@@ -9,10 +9,8 @@ public import Linglib.Syntax.Clause.Complementation
 Standard Modern Greek forms sentence negation differently in the indicative and the subjunctive.
 *dhen* (δεν) negates an indicative clause, standing before the verb and its particles. *min* (μην)
 negates a subjunctive clause, standing after the subjunctive marker *na* or *as*, and *na* may be
-left out, as in *Min tu dhosis ala lefta* 'Do not give him any more money'. A verb in the
-imperative cannot be negated, so a prohibition is a negative subjunctive. The analysis of the two
-as standard and modal negation, and of their non-negative uses, is [tsiakmakis-2025]'s and lives
-in that study.
+left out, as in *Min tu dhosis ala lefta* 'Do not give him any more money'. A verb in the imperative
+cannot be negated, so a prohibition is a negative subjunctive.
 
 ## References
 

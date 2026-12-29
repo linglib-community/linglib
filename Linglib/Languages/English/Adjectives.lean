@@ -6,12 +6,11 @@ public import Linglib.Languages.English.Inflection
 /-!
 # English adjectives
 
-This file lists the English adjective lexemes. An entry records the surface
-form, the scalar dimension, the polarity, the antonym and, where it is given, the comparison
-paradigm. An adjective compares with the suffixes *-er* and *-est*, with the degree words
-*more* and *most*, or on another root, as *good*, *better*, *best* does. An antonym pair is
-entered once, as an `AntonymPair` on its shared scale, and its two polar adjectives are the
-pair's `pos` and `neg`.
+The entry of an English adjective records the surface form, the scalar dimension, the polarity, the
+antonym and, where it is given, the comparison paradigm. An adjective compares with the suffixes
+*-er* and *-est*, with the degree words *more* and *most*, or on another root, as *good*, *better*,
+*best* does. An antonym pair is entered once, on its shared scale, with its positive and its
+negative adjective.
 
 ## References
 

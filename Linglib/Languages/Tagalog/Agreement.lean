@@ -7,14 +7,11 @@ public import Linglib.Languages.Tagalog.Case
 /-!
 # Tagalog agreement targets
 
-This file defines the Tagalog *ma-* adjective as an agreement target, by the forms it may take
-in each cell, and derives what it inflects for.
-
-Many *ma-* adjectives have a plural form with a duplicating syllable between *ma-* and the base,
-*maganda* 'beautiful', *magaganda*. The use of the plural form is in general optional, so with
-a plural the adjective takes either form, and the form of a cell is the set of the forms it
-admits. The adjective occurs as a predicate and, before the linker, as a modifier, and inflects
-for number. Most *ma-* adjectives whose base is a concrete noun, *madahon* 'leafy', have no
+Many *ma-* adjectives of Tagalog have a plural form with a duplicating syllable between *ma-* and
+the base, *maganda* 'beautiful' beside *magaganda*. The use of the plural form is in general
+optional, so with a plural the adjective takes either form, and the form of a cell is the set of the
+forms it admits. The adjective occurs as a predicate and, before the linker, as a modifier, and
+inflects for number. Most *ma-* adjectives whose base is a concrete noun, *madahon* 'leafy', have no
 plural form and inflect for nothing.
 
 ## Implementation notes

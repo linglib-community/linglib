@@ -5,10 +5,10 @@ public import Linglib.Languages.English.Verbs.Basic
 /-!
 # English implicative and control verbs
 
-This file defines the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget*
-and *neglect*, the control verbs *persuade* and *promise*, the raising verb *seem*, and the
-prerequisite implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend* and *happen*,
-with the entailment each carries from its complement.
+The verbs here are the English implicative verbs *manage*, *fail*, *try*, *remember*, *forget* and
+*neglect*, the control verbs *persuade* and *promise*, the raising verb *seem*, and the prerequisite
+implicatives *dare*, *bother*, *hesitate*, *venture*, *condescend* and *happen*, with the entailment
+each carries from its complement.
 
 ## References
 

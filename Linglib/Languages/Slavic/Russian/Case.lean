@@ -5,11 +5,11 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Russian case
 
-This file defines the Russian cases, the six the Slavic languages share. [timberlake-1993] (p. 836)
-takes Russian to have "six primary cases and two secondary cases (second genitive and second
-locative), the secondary cases being available for a decreasing number of masculines", and finds the
-historical vocative moribund. The cases here are the six primary ones; the secondary cases have
-forms of their own in some masculines only, and are left out.
+Russian has the six cases that the Slavic languages share. Timberlake (p. 836) takes Russian to have
+"six primary cases and two secondary cases (second genitive and second locative), the secondary
+cases being available for a decreasing number of masculines", and finds the historical vocative
+moribund. The cases here are the six primary ones. The secondary cases have forms of their own in
+some masculines only, and are left out.
 
 ## Main definitions
 

@@ -7,7 +7,7 @@ public import Linglib.Syntax.Reciprocal
 
 Czech marks reciprocity with the reflexive clitic *se*, which also carries the reflexive reading and
 yields a monovalent predicate, and with the bipartite periphrasis *jeden druhého* 'one the-other'
-([nordlinger-2023], [siloni-2012]).
+(Nordlinger; Siloni).
 
 ## References
 

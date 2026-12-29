@@ -7,18 +7,17 @@ public import Linglib.Phonology.Segmental.Sonority.Basic
 /-!
 # Italian phonemes
 
-This file lists the phonemes of Standard Italian, gives each its segment, and sorts the beginnings
-of words by how they select among the variant forms of an article before them. The inventory is
-Rogers and d'Arcangeli's: seven vowels and twenty-three consonants, among them the glides /j w/
-and the five consonants /ɲ ʃ ʎ ts dz/ that are always long between vowels, also across a word
-boundary, which Krämer calls inherently long. Each phoneme names its glyph in the PHOIBLE chart,
-and its segment is the segment of that chart entry.
+Standard Italian has seven vowels and twenty-three consonants in the inventory of Rogers and
+d'Arcangeli. Among the consonants are the glides /j w/ and the five consonants /ɲ ʃ ʎ ts dz/ that
+are always long between vowels, also across a word boundary, which Krämer calls inherently long.
+Each phoneme names its glyph in the PHOIBLE chart, and its segment is the segment of that chart
+entry.
 
 A masculine article takes one form before a vowel, another before an inherently long consonant or
-*s* followed by a consonant, and a third before any other consonant or a cluster of rising
-sonority, as Krämer sorts them. Maiden and Robustelli add to the second group the palatal glide
-and clusters rare at the beginning of a word, such as *ps*, *pt* and *ft*, which `Onset.of` takes
-to be the clusters whose sonority does not rise.
+*s* followed by a consonant, and a third before any other consonant or a cluster of rising sonority,
+as Krämer sorts them. Maiden and Robustelli add to the second group the palatal glide and clusters
+rare at the beginning of a word, such as *ps*, *pt* and *ft*, taken here to be the clusters whose
+sonority does not rise.
 
 ## Main definitions
 
@@ -34,10 +33,10 @@ to be the clusters whose sonority does not rise.
 
 ## Implementation notes
 
-PHOIBLE writes /a/ with the chart glyph `ɐ`. Before a glide the article varies from word to word
-and in part follows the spelling (Krämer). `Onset.of` takes [j] as Maiden and Robustelli do, as in
-*lo iodio* and *la iena*, and [w] as a vowel, as in *l'uomo*, so that loans such as *il weekend*
-are exceptions.
+PHOIBLE writes /a/ with the chart glyph `ɐ`. Before a glide the article varies from word to word and
+in part follows the spelling (Krämer). `Onset.of` takes [j] as Maiden and Robustelli do, as in *lo
+iodio* and *la iena*, and [w] as a vowel, as in *l'uomo*, so that loans such as *il weekend* are
+exceptions.
 
 ## References
 

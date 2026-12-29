@@ -5,28 +5,25 @@ public import Linglib.Syntax.Category.Determiner.Basic
 /-!
 # Lakhota determiner inventory
 
-Lakhota (Siouan, ISO `lkt`) has two overt definite articles: the general
-*kiŋ*, with both situational and anaphoric uses, and *k'uŋ* 'the
-above-mentioned', restricted to previously-mentioned referents and far
-rarer ([latrouite-van-valin-2014]; [ingham-2003b] §15.1 has *ki* "for new
-or previously mentioned items without distinction" and *k'uŋ* as an
-infrequent switch back to an earlier topic — endorsing [curl-1999]'s
-topic-marking account — or an emphatic marker of 'enforced reality').
-Because *kiŋ* covers anaphora it has the uses of both strengths;
-a weak and a strong article follow only under Schwarz's (2013, §4.2.1) tentative
-weak/strong construal of the pair, disputed also by [ingham-2003] (the
-element is basically a topic marker) and [ogorman-2011] (accessibility).
-Covarying (donkey) uses are unreported for either article. The singular
-specific (realis) indefinite article is *waŋ*, opposed to non-specific
-*waŋži* ([rood-taylor-1996] Table 3; [latrouite-van-valin-2014] Table 1;
-[ingham-2003b] §15.1.4); the non-specific, negative, and plural series
-are not typed here.
+Lakhota (Siouan) has two overt definite articles. The general *kiŋ* has both situational and
+anaphoric uses, and *k'uŋ* 'the above-mentioned' is restricted to previously mentioned referents and
+is far rarer (Latrouite and Van Valin). Ingham has *ki* "for new or previously mentioned items
+without distinction" and *k'uŋ* as an infrequent switch back to an earlier topic, which endorses
+Curl's topic-marking account, or as an emphatic marker of 'enforced reality' (§15.1). Because *kiŋ*
+covers anaphora it has the uses of both strengths. A weak and a strong article follow only under
+Schwarz's tentative construal of the pair (§4.2.1), which Ingham, for whom the element is basically
+a topic marker, and O'Gorman, who appeals to accessibility, also dispute. Covarying (donkey) uses
+are unreported for either article. The singular specific (realis) indefinite article is *waŋ*,
+opposed to non-specific *waŋži* (Rood and Taylor, Table 3; Latrouite and Van Valin, Table 1; Ingham
+§15.1.4). The non-specific, negative and plural series are not entered here.
 
 ## References
 
 * [latrouite-van-valin-2014]
 * [ingham-2003]
 * [ingham-2003b], §14–§15
+* [curl-1999]
+* [ogorman-2011]
 * [schwarz-2013], §4.2.1
 * [rood-taylor-1996]
 -/

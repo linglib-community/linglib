@@ -7,28 +7,26 @@ public import Linglib.Syntax.Case.Function
 
 The traditional description of Latin has six cases: nominative, vocative, accusative, genitive,
 dative and ablative. The vocative is a form of address standing outside the clause, and it is
-distinct from the nominative only in the singular of non-neuter second-declension nouns
-(`Latin.Declension`).
+distinct from the nominative only in the singular of non-neuter second-declension nouns.
 
 The ablative continues three cases that were once distinct, an ablative, a locative and an
 instrumental, and it expresses source, location and instrument accordingly. A separate locative
 survives for names of towns and a few nouns such as *domī* 'at home'. The goal of motion is
-expressed by the accusative, there being no allative; the dative with verbs of motion is mainly
-poetic ([pinkster-2015] §10.11, [greenough-kittredge-howard-dooge-1903] §428) and is not among
-the functions of the dative here. Blake takes Latin as his running example of an
-inflectional case system.
+expressed by the accusative, there being no allative. The dative with verbs of motion is mainly
+poetic (Pinkster §10.11, Greenough et al. §428) and is not among the functions of the dative here.
+Blake takes Latin as his running example of an inflectional case system.
 
 ## Main definitions
 
 * `Latin.Case`: the six cases, in the order of the school paradigms.
-* `Latin.Case.label`, `Latin.Case.functions`: the comparative value each case is named for, and
-  the functions it marks.
+* `Latin.Case.label`, `Latin.Case.functions`: the comparative value each case is named for, and the
+  functions it marks.
 * `Latin.marking`: the case of each argument role.
 
 ## Main results
 
-* `Latin.isMarker_label_marking`: the cases of the marking are markers of the values they are
-  named for.
+* `Latin.isMarker_label_marking`: the cases of the marking are markers of the values they are named
+  for.
 
 ## References
 

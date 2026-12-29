@@ -6,19 +6,17 @@ public import Linglib.Languages.German.Adjectives
 /-!
 # German agreement targets
 
-This file defines the German adjective as an agreement target, by its ending in each cell, and
-derives what it inflects for.
-
-A cell gives a person, a number, a gender and a case, German adjectives distinguishing no
-definiteness of their own. The attributive adjective takes the strong or the weak endings
-according to the determiner before it, and with either set it inflects for gender, number and
-case. The predicative adjective has no ending and inflects for nothing.
+The German adjective is an agreement target with an ending in each cell. A cell gives a person, a
+number, a gender and a case, since German adjectives distinguish no definiteness of their own. The
+attributive adjective takes the strong or the weak endings according to the determiner before it,
+and with either set it inflects for gender, number and case. The predicative adjective has no ending
+and inflects for nothing.
 
 ## Implementation notes
 
-The choice between the strong and the weak endings depends on the determiner of the noun phrase
-and not on a value of the controller, so the two sets are two targets and not one target with a
-further dimension.
+The choice between the strong and the weak endings depends on the determiner of the noun phrase and
+not on a value of the controller, so the two sets are two targets and not one target with a further
+dimension.
 
 ## References
 

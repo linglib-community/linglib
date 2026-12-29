@@ -6,12 +6,10 @@ public import Linglib.Languages.Dutch.Adjectives
 /-!
 # Dutch agreement targets
 
-This file defines the Dutch adjective as an agreement target, by whether it takes the ending
-*-e* in each cell, and derives what it inflects for.
-
-A cell gives a person, a number, a gender and a definiteness, Dutch adjectives distinguishing no
-case. The attributive adjective takes the ending unless its noun phrase is indefinite and its
-head noun neuter and not plural, so it inflects for definiteness, gender and number. The
+The Dutch adjective is an agreement target that either takes the ending *-e* or does not in each
+cell. A cell gives a person, a number, a gender and a definiteness, since Dutch adjectives
+distinguish no case. The attributive adjective takes the ending unless its noun phrase is indefinite
+and its head noun neuter and not plural, so it inflects for definiteness, gender and number. The
 predicative adjective has no ending and inflects for nothing.
 
 ## References

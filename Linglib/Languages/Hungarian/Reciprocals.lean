@@ -6,25 +6,23 @@ public import Linglib.Syntax.Category.Pronoun.Reciprocal
 /-!
 # Hungarian reciprocals
 
-Hungarian expresses reciprocity with the pronoun *egymás* 'each other', the compound of the
-numeral *egy* 'one' and the distributor *más* 'other', which fills the object position and
-keeps the verb transitive, *a gyerekek látták egymást* 'the children saw each other'. It is
-invariable, one form for every person, whereas the reflexive inflects
-(`Hungarian.Pronouns.reflexives`). Its antecedent denotes a plurality but need not be plural in
-form: a quantified noun phrase with a singular head, a coordination of singulars with a singular
-verb and a singular collective noun antecede it, where a plural reflexive requires a plural
-antecedent and a plural verb ([rakosi-2020]). The entry therefore records no number.
+Hungarian expresses reciprocity with the pronoun *egymás* 'each other', the compound of the numeral
+*egy* 'one' and the distributor *más* 'other', which fills the object position and keeps the verb
+transitive, *a gyerekek látták egymást* 'the children saw each other'. It is invariable, one form
+for every person, whereas the reflexive inflects. Its antecedent denotes a plurality but need not be
+plural in form: a quantified noun phrase with a singular head, a coordination of singulars with a
+singular verb and a singular collective noun antecede it, where a plural reflexive requires a plural
+antecedent and a plural verb (Rákosi). The entry therefore records no number.
 
 A reciprocal verb such as *csókolózik* 'kiss' is intransitive, *János és Mari csókolóztak* 'János
-and Mari kissed'. Its suffix *-óz-* is one of the derivational suffixes of argument reduction,
-which also form reflexive verbs such as *mosakodik* 'wash oneself' and plain intransitives such
-as *érkezik* 'arrive', so the suffix does not by itself mark a verb as reciprocal.
+and Mari kissed'. Its suffix *-óz-* is one of the derivational suffixes of argument reduction, which
+also form reflexive verbs such as *mosakodik* 'wash oneself' and plain intransitives such as
+*érkezik* 'arrive', so the suffix does not by itself mark a verb as reciprocal.
 
 ## Main definitions
 
-* `Hungarian.Reciprocals.egymas`, `Hungarian.Reciprocals.ozSuffix`,
-  `Hungarian.Reciprocals.markers`: the reciprocal pronoun, the verbal suffix and the marker
-  inventory.
+* `Hungarian.Reciprocals.egymas`, `Hungarian.Reciprocals.ozSuffix`, `Hungarian.Reciprocals.markers`:
+  the reciprocal pronoun, the verbal suffix and the marker inventory.
 
 ## References
 

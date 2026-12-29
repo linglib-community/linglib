@@ -5,10 +5,10 @@ public import Linglib.Syntax.Case.Function
 /-!
 # Mongolian case
 
-Mongolian (Khalkha and Chakhar) has seven cases: nominative, accusative, genitive, dative,
-ablative, instrumental and comitative. The inventory has no dedicated locative: the dative
-expresses location, as in *Gowi-d* 'in the Gobi' ([gong-2026]), and so do postpositions. The
-accusative marks specific objects, and an indefinite nonspecific one goes without it.
+Mongolian (Khalkha and Chakhar) has seven cases: nominative, accusative, genitive, dative, ablative,
+instrumental and comitative. The inventory has no dedicated locative. The dative expresses location,
+as in *Gowi-d* 'in the Gobi' (Gong), and so do postpositions. The accusative marks specific objects,
+and an indefinite nonspecific one goes without it.
 
 ## Main definitions
 

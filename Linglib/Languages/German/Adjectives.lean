@@ -5,17 +5,15 @@ public import Linglib.Languages.German.Determiners
 /-!
 # German adjective declension
 
-This file defines the endings of German attributive adjectives and the principle that chooses
-between them. An adjective declines when it stands before its noun, and has no ending in the
-predicate. It has two sets of endings. The strong endings are those of *dieser*, but for *-en* in
-the genitive singular masculine and neuter; the weak endings are *-e* in the nominative singular
-and in the accusative singular feminine and neuter, and *-en* everywhere else. Durrell gives one
-principle that chooses between them: an adjective takes the strong endings when no determiner in
-its noun phrase has an ending, and the weak endings when one does. So it is strong with no
-determiner, weak after the definite article and *dieser*, and after *ein*, *kein* and the
-possessives strong in the three cells where they have no ending and weak in the rest. That last
-declension, which seems to mix the other two and is sometimes called the mixed declension, is not
-a third declension.
+A German adjective declines when it stands before its noun, and has no ending in the predicate. It
+has two sets of endings. The strong endings are those of *dieser*, but for *-en* in the genitive
+singular masculine and neuter. The weak endings are *-e* in the nominative singular and in the
+accusative singular feminine and neuter, and *-en* everywhere else. Durrell gives one principle that
+chooses between them. An adjective takes the strong endings when no determiner in its noun phrase
+has an ending, and the weak endings when one does. So it is strong with no determiner, weak after
+the definite article and *dieser*, and after *ein*, *kein* and the possessives strong in the three
+cells where they have no ending and weak in the rest. That last declension, which seems to mix the
+other two and is sometimes called the mixed declension, is not a third declension.
 
 Adjectives agree with the grammatical gender of their noun, also where it is not the sex of the
 referent: *ein junges Mädchen* 'a young girl'.
@@ -29,8 +27,8 @@ referent: *ein junges Mädchen* 'a young girl'.
 
 ## Main results
 
-* `German.Adjectives.ending_einWord_ne_weak_iff`: after an *ein*-word an adjective departs from
-  the weak endings exactly in the cells where the determiner has no ending.
+* `German.Adjectives.ending_einWord_ne_weak_iff`: after an *ein*-word an adjective departs from the
+  weak endings exactly in the cells where the determiner has no ending.
 * `German.Adjectives.ein_junges_maedchen`: *ein junges Mädchen*, from the gender the suffix fixes.
 * `German.nom_eq_acc_iff`: in every declension the masculine singular alone tells the nominative
   from the accusative.

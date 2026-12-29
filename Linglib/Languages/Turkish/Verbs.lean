@@ -6,16 +6,14 @@ public import Linglib.Languages.Turkish.Morphotactics
 /-!
 # Turkish verbs
 
-This file defines the Turkish verbs that the studies of [qing-uegaki-2025] and of
-[goksel-kerslake-2005] read. A `Turkish.Verb` is the root entry together with the segments of
-its root and the voice suffixes that build its stem. `Verb.inflect` is its surface form under a
-string of inflectional suffixes, derived by `Turkish.realize`.
+The entry of a Turkish verb gives the segments of its root and the voice suffixes that build its
+stem, from which its surface form under a string of inflectional suffixes is derived.
 
-The preferential attitudes *kork-* 'fear', *um-* 'hope' and *endişelen-* 'worry' take a
-nominalized clause, in the ablative under *kork-* and *endişelen-* and in the accusative under
-*um-*, and *kork-* and *endişelen-* take it as a question as well. *dolan-* 'walk around' is
-intransitive. The causatives *öldür-* 'kill' and *yaptır-* 'have done' are built on *öl-* 'die'
-and *yap-* 'do' by the voice suffix -DIr.
+The preferential attitudes *kork-* 'fear', *um-* 'hope' and *endişelen-* 'worry' take a nominalized
+clause, in the ablative under *kork-* and *endişelen-* and in the accusative under *um-*, and
+*kork-* and *endişelen-* take it as a question as well. *dolan-* 'walk around' is intransitive. The
+causatives *öldür-* 'kill' and *yaptır-* 'have done' are built on *öl-* 'die' and *yap-* 'do' by the
+voice suffix -DIr.
 
 ## References
 

@@ -5,8 +5,8 @@ public import Linglib.Morphology.Morph.Basic
 /-!
 # Hungarian forms with several uses
 
-The word *is* is the additive particle 'also, too' and, after each of two conjuncts, a
-coordinator. This file gives the form, which the entries for each use share.
+The word *is* is the additive particle 'also, too' and, after each of two conjuncts, a coordinator.
+The entries for each use share one form.
 
 ## References
 

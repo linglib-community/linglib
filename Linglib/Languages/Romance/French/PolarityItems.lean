@@ -6,16 +6,14 @@ public import Linglib.Semantics.Polarity.Item
 /-!
 # French polarity items
 
-This file types the French negative words *personne* 'nobody', *rien* 'nothing', *jamais*
-'never', and *plus* 'no more' as values of `PolarityItem`. They derive from the noun *personne*
-'person', the Latin noun *rem* 'thing', Latin *iam* 'already' together with *magis* 'more', and
-the comparative *plus* 'more'. The first three are members of the *personne*-series of
-`French.Indefinites`. That series is used most often in direct negation with the preverbal
-particle *ne*, as in *Je ne vois rien* 'I cannot see anything', and it is also used under indirect
-negation, in comparatives, and in rhetorical questions and conditionals. French is a non-strict
-negative concord language, and its negator *ne* is optional both before and after the negative
-word, as van der Auwera and Van Alsenoy describe. Clausal negation is treated in the sibling file
-`Negation.lean`.
+The French negative words *personne* 'nobody', *rien* 'nothing', *jamais* 'never', and *plus* 'no
+more' derive from the noun *personne* 'person', the Latin noun *rem* 'thing', Latin *iam* 'already'
+together with *magis* 'more', and the comparative *plus* 'more'. The first three are members of the
+*personne*-series of indefinites. That series is used most often in direct negation with the
+preverbal particle *ne*, as in *Je ne vois rien* 'I cannot see anything', and it is also used under
+indirect negation, in comparatives, and in rhetorical questions and conditionals. French is a
+non-strict negative concord language, and its negator *ne* is optional both before and after the
+negative word, as van der Auwera and Van Alsenoy describe.
 
 ## References
 

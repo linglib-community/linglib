@@ -5,17 +5,16 @@ public import Linglib.Syntax.Comparative
 /-!
 # Swahili comparison
 
-This file defines the Swahili comparative constructions as Stassen describes them. The
-primary comparative takes the standard as the object of the exceed verb *-shinda* in the
-infinitive, *mti huu ni mrefu ku-shinda ule* 'this tree is taller than that one', an exceed
-comparative whose comparative predicate is the main verb. A second construction marks the
-standard with *kuliko*, the infinitive of *-liko* 'be at', as in *nyumba yake nzuri sana
-kuliko nyumba yangu* 'his house is better than my house', literally 'while there is my house',
-which Stassen calls an indeterminate case, modelled on a chain but without an exceed verb.
-Swahili also has a secondary conjoined comparative of the antonymous subtype, two juxtaposed
-clauses, *jogoo wa Ali hodari, yule wa Juma dhaifu* 'Ali's rooster is stronger than Juma's',
-which follows its balanced adversative chaining. The adjective carries no degree marking in
-any of the three.
+Swahili has three comparative constructions, as Stassen describes them. The primary comparative
+takes the standard as the object of the exceed verb *-shinda* in the infinitive, *mti huu ni mrefu
+ku-shinda ule* 'this tree is taller than that one', an exceed comparative whose comparative
+predicate is the main verb. A second construction marks the standard with *kuliko*, the infinitive
+of *-liko* 'be at', as in *nyumba yake nzuri sana kuliko nyumba yangu* 'his house is better than my
+house', literally 'while there is my house', which Stassen calls an indeterminate case, modelled on
+a chain but without an exceed verb. Swahili also has a secondary conjoined comparative of the
+antonymous subtype, two juxtaposed clauses, *jogoo wa Ali hodari, yule wa Juma dhaifu* 'Ali's
+rooster is stronger than Juma's', which follows its balanced adversative chaining. The adjective
+carries no degree marking in any of the three.
 
 ## Main definitions
 
@@ -30,9 +29,9 @@ any of the three.
 
 ## Implementation notes
 
-* The *kuliko* construction has a fixed adverbial standard in no spatial case, so the finer
-  typology of `Studies/Stassen1985.lean` assigns it no type, which is Stassen's indeterminacy,
-  while the typology of the atlas collapses it to locational.
+* The *kuliko* construction has a fixed adverbial standard in no spatial case, so the finer typology
+  of `Studies/Stassen1985.lean` assigns it no type, which is Stassen's indeterminacy, while the
+  typology of the atlas collapses it to locational.
 
 ## References
 

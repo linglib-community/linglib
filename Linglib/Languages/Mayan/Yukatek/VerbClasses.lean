@@ -7,27 +7,25 @@ public import Linglib.Morphology.Morph.Basic
 /-!
 # Yukatek Maya verb classes and status
 
-A Yukatek Maya verb is inflected for status, a suffixal category of aspect and mood with
-four values, the incompletive, the completive, the subjunctive, which Hofling calls the
-dependent, and the imperative. The allomorphs of the status suffixes sort verb stems into five
-classes: the active intransitives, the inactive intransitives, the inchoatives derived from
-stative roots, the positionals of spatial configurations, and the transitives. The active class
-is the one with no suffix in the incompletive and the inactive class the one with none in the
-completive, and [no other class is unmarked in any status](##Yukatek.statusSuffix_eq_some_nil_iff).
-The status also fixes which set of person markers cross-references the sole argument of an
-intransitive, the split that `Yukatek.markerSet` records.
+A Yukatek Maya verb is inflected for status, a suffixal category of aspect and mood with four
+values, the incompletive, the completive, the subjunctive, which Hofling calls the dependent, and
+the imperative. The allomorphs of the status suffixes sort verb stems into five classes: the active
+intransitives, the inactive intransitives, the inchoatives derived from stative roots, the
+positionals of spatial configurations, and the transitives. The active class is the one with no
+suffix in the incompletive and the inactive class the one with none in the completive, and no other
+class is unmarked in any status. The status also fixes which set of person markers cross-references
+the sole argument of an intransitive, and so splits the alignment.
 
 ## Implementation notes
 
 The four statuses, the five classes and the reading of the statuses as viewpoint aspects are
-Bohnemeyer's. The suffixes are those of Hofling's conjugation tables for Yucatec, in his
-orthography and segmentation, as the person markers of `Yukatek/Agreement.lean` are; Bohnemeyer's
-table of status patterns gives the same suffixes unsegmented, with *h* for *j*. *V* is a vowel
-harmonic with the root's. Each cell holds one allomorph. The inactive completive is also *-ij*
-before a zero Set B and *-aj*; the transitive subjunctive and imperative *-ej* is zero before an
-overt Set B, *il-∅-en* 'see me!'; and the inchoative incompletive is also *-ch-aj-al*. Hofling's
-fifth status, the perfect, which Bohnemeyer notes does not occur in main clauses, is not
-recorded.
+Bohnemeyer's. The suffixes are those of Hofling's conjugation tables for Yucatec, in his orthography
+and segmentation, as the person markers of `Yukatek/Agreement.lean` are; Bohnemeyer's table of
+status patterns gives the same suffixes unsegmented, with *h* for *j*. *V* is a vowel harmonic with
+the root's. Each cell holds one allomorph. The inactive completive is also *-ij* before a zero Set B
+and *-aj*; the transitive subjunctive and imperative *-ej* is zero before an overt Set B, *il-∅-en*
+'see me!'; and the inchoative incompletive is also *-ch-aj-al*. Hofling's fifth status, the perfect,
+which Bohnemeyer notes does not occur in main clauses, is not recorded.
 
 ## References
 

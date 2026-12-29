@@ -6,9 +6,9 @@ public import Linglib.Languages.English.Adjectives
 /-!
 # English verbs by Levin class
 
-This file defines the English verbs entered under the smaller of Levin's classes, from putting
-and removing through creation, perception, judgment, the body, emission, existence and
-appearance, motion and weather, each with the frames Levin's alternations require.
+The verbs here belong to the smaller of Levin's classes, from putting and removing through creation,
+perception, judgment, the body, emission, existence and appearance, motion and weather, each with
+the frames Levin's alternations require.
 
 ## References
 

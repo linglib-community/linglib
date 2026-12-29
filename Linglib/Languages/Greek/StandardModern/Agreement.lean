@@ -7,20 +7,17 @@ public import Linglib.Languages.Greek.StandardModern.Gender
 /-!
 # Modern Greek agreement targets
 
-This file defines the Modern Greek adjective as an agreement target, by its ending in each cell,
-and derives what it inflects for.
-
-A cell gives a person, a number, a gender and a case, Greek adjectives distinguishing no
-definiteness. The commonest type of adjective, that of *ómorfos* 'beautiful', has in the masculine
-the endings of the masculine nouns in *-os*, in the feminine those of the feminine nouns in *-i*
-and in the neuter those of the neuter nouns in *-o*. An adjective modifies a noun attributively
-or predicatively, and in either use it agrees in gender, number and case, so the one target
-occurs at both positions.
+The Modern Greek adjective is an agreement target with an ending in each cell. A cell gives a
+person, a number, a gender and a case, since Greek adjectives distinguish no definiteness. The
+commonest type of adjective, that of *ómorfos* 'beautiful', has in the masculine the endings of the
+masculine nouns in *-os*, in the feminine those of the feminine nouns in *-i* and in the neuter
+those of the neuter nouns in *-o*. An adjective modifies a noun attributively or predicatively, and
+in either use it agrees in gender, number and case, so the one target occurs at both positions.
 
 ## Implementation notes
 
-The endings are written in the transliteration of `Greek.StandardModern.Declension`, in which
-the feminine singular *-η* and the masculine plural *-οι* are both *-i*.
+The endings are written in the transliteration of `Greek.StandardModern.Declension`, in which the
+feminine singular *-η* and the masculine plural *-οι* are both *-i*.
 
 ## References
 

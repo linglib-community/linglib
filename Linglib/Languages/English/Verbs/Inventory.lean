@@ -12,10 +12,12 @@ public import Linglib.Languages.English.Verbs.Ditransitive
 /-!
 # The English verb inventory
 
-This file collects every English verb entry into one list, in the order of the class files,
-tabulates the Levin class of the entries whose sense has been classified, and
-defines the two voices, the active and the periphrastic passive, the auxiliary *be* with the
-past participle, the patient the subject and the agent demoted to an optional *by*-phrase.
+The inventory lists every English verb entry, and tabulates the Levin class of the entries whose
+sense has been classified.
+
+An English verb has two voices, the active and the periphrastic passive. The passive is formed with
+the auxiliary *be* and the past participle. Its subject is the patient, and the agent is demoted to
+an optional *by*-phrase.
 
 ## References
 

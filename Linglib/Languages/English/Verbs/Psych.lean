@@ -5,8 +5,8 @@ public import Linglib.Languages.English.Verbs.Attitude
 /-!
 # English psychological verbs
 
-This file defines the English psychological and agent–patient verbs of Solstad and Bott's
-study: the agent-experiencer verbs *enjoy*, *like*, *love*, *hate* and their kin, the
+The verbs here are the English psychological and agent–patient verbs of Solstad and Bott's study.
+They are the agent-experiencer verbs *enjoy*, *like*, *love*, *hate* and their kin, the
 stimulus-experiencer verbs *frighten*, *amuse*, *fascinate* and the rest, and the agent-patient
 verbs of contact and motion, *chase*, *hit*, *push*, *pull* and their kin.
 

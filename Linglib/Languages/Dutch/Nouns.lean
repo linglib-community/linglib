@@ -6,14 +6,11 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Dutch nouns
 
-This file records the Dutch noun as a lexical entry. An entry is the root `GenderedNoun` over
-the two genders of `Dutch.Gender`, which a numeral counts directly or not at all, with its plural
-and diminutive where the entry records them; names are the root `ProperName`. The definite article
-a noun takes, `Noun.definiteArticle`, is read off its gender through
-`Dutch.Determiners.singular`. Bare plurals and bare mass nouns are arguments and bare singular
-count nouns are not. The entries are the nouns of Le Bruyn and de Swart's scrambling data and
-the nouns with which Broekhuis and Corver's grammar shows the attributive ending of the
-adjective.
+A Dutch noun has one of two genders, which fixes the definite article it takes, and a numeral counts
+it directly or not at all. Its entry gives its plural and its diminutive where these are recorded.
+Bare plurals and bare mass nouns are arguments and bare singular count nouns are not. The entries
+are the nouns of Le Bruyn and de Swart's scrambling data and the nouns with which Broekhuis and
+Corver's grammar shows the attributive ending of the adjective.
 
 ## References
 

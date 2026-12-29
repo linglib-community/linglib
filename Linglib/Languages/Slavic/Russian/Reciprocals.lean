@@ -8,9 +8,9 @@ public import Linglib.Syntax.Reciprocal
 # Russian reciprocals
 
 Russian marks reciprocity with the bipartite *drug druga* 'other other-ACC', the bipartite
-quantifier strategy of English *each other* ([nordlinger-2023] ex. 9): it fills the object position,
-its second part taking the case the verb assigns while the first stays nominative. The verbal
-postfix *-sja* also forms reciprocal verbs (ex. 31) and is shared with the reflexive.
+quantifier strategy of English *each other* (Nordlinger ex. 9). It fills the object position, its
+second part taking the case the verb assigns while the first stays nominative. The verbal postfix
+*-sja* also forms reciprocal verbs (ex. 31) and is shared with the reflexive.
 
 ## References
 

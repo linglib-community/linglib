@@ -7,26 +7,22 @@ public import Linglib.Syntax.Number.Basic
 /-!
 # Russian noun gender
 
-This file defines the three controller genders of Russian, masculine, feminine and neuter, and
-nouns with their gender, the gender they restrict their referents to where they do, and their
-declension class. Gender is partly fixed by the referent and partly by the declension (Corbett):
-*djadja* 'uncle' declines like most feminines and is masculine by its referents, and the
-soft-sign nouns are feminine as a rule (Wade §63) but for *put'* 'way', of which "Despite
-feminine endings in the genitive, dative and prepositional singular, путь is qualified by masculine
-adjectives" (§66). The declension classes are Corbett's as Kramer reports them: *zakon*,
-*škola*, *kost'* and *vino* are her examples of the correlation of class and gender (18), the
-neuter *znamja* 'banner' (Wade §64) and the masculine *put'* of its exceptions (19), and the
-kinship and animal nouns stand for the semantic core (17). Of the core nouns, those ending in a hard
-consonant are of the class of *zakon* (Wade §51), those in *-a* and *-ja* of the class of *škola*
-(§61), and *mat'* 'mother' of the class of *kost'* (§63). *Vrač* 'doctor' is masculine but takes
-feminine agreement on a predicate when the referent is female, *Врач обязана помочь больному* 'The
-doctor is obliged to help the patient' (Wade §313); the file records its declensional
-gender; the hybrid agreement is analysed by [kramer-2020].
+Russian has three controller genders, masculine, feminine and neuter. Gender is partly fixed by the
+referent and partly by the declension (Corbett). *Djadja* 'uncle' declines like most feminines and
+is masculine by its referents, and the soft-sign nouns are feminine as a rule (Wade §63) but for
+*put'* 'way', of which "Despite feminine endings in the genitive, dative and prepositional singular,
+путь is qualified by masculine adjectives" (§66). The declension classes are Corbett's as Kramer
+reports them: *zakon*, *škola*, *kost'* and *vino* are Kramer's examples of the correlation of class
+and gender (18), the neuter *znamja* 'banner' (Wade §64) and the masculine *put'* of its exceptions
+(19), and the kinship and animal nouns stand for the semantic core (17). Of the core nouns, those
+ending in a hard consonant are of the class of *zakon* (Wade §51), those in *-a* and *-ja* of the
+class of *škola* (§61), and *mat'* 'mother' of the class of *kost'* (§63). *Vrač* 'doctor' is
+masculine but takes feminine agreement on a predicate when the referent is female, *Врач обязана
+помочь больному* 'The doctor is obliged to help the patient' (Wade §313), and its gender here is the
+declensional one.
 
 Each gender divides into an animate and an inanimate subgender, by which the accusative of a
-masculine singular or a plural takes the form of the genitive or of the nominative (Wade §47). The
-agreement evidence that the genders are distinct, the endings of the adjectives and of the past
-tense, is in `Languages/Slavic/Russian/Agreement.lean`.
+masculine singular or a plural takes the form of the genitive or of the nominative (Wade §47).
 
 ## References
 

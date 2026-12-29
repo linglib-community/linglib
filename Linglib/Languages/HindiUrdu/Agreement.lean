@@ -7,14 +7,12 @@ public import Linglib.Languages.HindiUrdu.Gender
 /-!
 # Hindi-Urdu agreement targets
 
-This file defines the declined adjective and the genitive postposition *kaa* as agreement targets,
-by their ending in each cell, and derives what they inflect for.
-
-An adjective such as *acchaa* 'good' agrees with the noun it modifies in gender, number and case,
-its vocative being its oblique (Spencer (2)–(3)). *Kaa* is the one simple postposition that
-agrees: it takes the gender, number and case of the possessed noun, and with it a possessor has
-the agreement of an adjective (Spencer; Mohanan p. 63). The two have the same endings, *-aa* in
-the masculine singular direct, *-e* elsewhere in the masculine and *-ii* in the feminine.
+Two Hindi-Urdu agreement targets with the same endings are the declined adjective and the genitive
+postposition *kaa*. An adjective such as *acchaa* 'good' agrees with the noun it modifies in gender,
+number and case, its vocative being its oblique (Spencer (2)–(3)). *Kaa* is the one simple
+postposition that agrees. It takes the gender, number and case of the possessed noun, and with it a
+possessor has the agreement of an adjective (Spencer; Mohanan p. 63). The endings are *-aa* in the
+masculine singular direct, *-e* elsewhere in the masculine and *-ii* in the feminine.
 
 ## Main definitions
 
@@ -28,8 +26,8 @@ the masculine singular direct, *-e* elsewhere in the masculine and *-ii* in the 
 
 ## Implementation notes
 
-Both are attributive. The sources describe modifiers, and the predicate agrees only with a
-noun phrase in the direct case, which leaves it no case to show.
+Both are attributive. The sources describe modifiers, and the predicate agrees only with a noun
+phrase in the direct case, which leaves it no case to show.
 
 ## References
 

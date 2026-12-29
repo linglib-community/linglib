@@ -12,66 +12,62 @@ public import Linglib.Data.Examples.Schema
 /-!
 # Reading example data
 
-This file defines the lookups a study makes on the rows of `Data/Examples/`, the `Datum`s of
-`Data/Examples/Schema.lean`, and the statements it makes by fitting a prediction to them. A
-reader `Datum → Option α` reads a value off a row; a fit compares a prediction about that value
-with the row's judgment, through the three bands of `Judgment.band`, or with its
-truth-value verdict, and a check bundles the fit over a cluster of rows with the number of rows
-the reader reads, so that the fit cannot go silently vacuous.
+A *reader* `Datum → Option α` reads a value off a row of example data. A *fit* compares a prediction
+about that value with the row's judgment, through three bands of acceptability, or with its
+truth-value verdict. A *check* bundles the fit over a cluster of rows with the number of rows the
+reader reads, so that the fit cannot go silently vacuous.
 
 ## Main definitions
 
-* `Datum.feature?`, `Datum.features`: the first value and every value of a key of
-  `paperFeatures`.
+* `Datum.feature?`, `Datum.features`: the first value and every value of a key of `paperFeatures`.
 * `Datum.parse?`, `Datum.parseAll?`: the first value and every value of a key read through a table.
 * `Datum.byLanguage`: the entry of a table under a row's language, keyed by the `Glottocode`
   constants of `Data/Languages.lean`.
 * `Datum.digits?`, `Datum.nat?`: numerals.
 * `Datum.bool?`: a truth value written `true` or `false`.
 * `Datum.wordsOf`: the words of a text.
-* `Datum.segment`, `Datum.segmented`: the text of a row read as a sequence of items given with
-  their written forms.
-* `Datum.Span.words`, `Datum.spansIn`: the glossed words a span of a row covers, and the spans
-  that lie within a span.
-* `Datum.judgments`, `Datum.JudgedFelicitous`: every printed mark, and felicity as the mark and
-  the prose give it.
+* `Datum.segment`, `Datum.segmented`: the text of a row read as a sequence of items given with their
+  written forms.
+* `Datum.Span.words`, `Datum.spansIn`: the glossed words a span of a row covers, and the spans that
+  lie within a span.
+* `Datum.judgments`, `Datum.JudgedFelicitous`: every printed mark, and felicity as the mark and the
+  prose give it.
 * `Judgment.Band`, `Judgment.band`: the three bands of marks that a prediction targets.
-* `Datum.Fits`, `Datum.ReadCount`: a prediction's fit with the judgment band of what a reader
-  reads off a row, and the count of rows a reader reads, the coverage witness beside a fit.
-* `Datum.FitsVerdict`: a prediction's fit with the truth-value judgment of a row whose task is
-  truth in the context.
-* `Datum.Checks`, `Datum.ChecksVerdict`: the statement a study makes, a fit over the rows
-  bundled with its coverage count.
+* `Datum.Fits`, `Datum.ReadCount`: a prediction's fit with the judgment band of what a reader reads
+  off a row, and the count of rows a reader reads, the coverage witness beside a fit.
+* `Datum.FitsVerdict`: a prediction's fit with the truth-value judgment of a row whose task is truth
+  in the context.
+* `Datum.Checks`, `Datum.ChecksVerdict`: the statement a study makes, a fit over the rows bundled
+  with its coverage count.
 
 ## Main statements
 
-* `mem_features`, `features_eq_nil`, `head?_features`, `feature?_eq_none`: the lookups in terms of
-  membership in `paperFeatures`, in the shape of `List.mem_lookupAll`, `List.lookupAll_eq_nil`,
-  `List.head?_lookupAll` and `List.dlookup_eq_none`.
+* `Datum.mem_features`, `Datum.features_eq_nil`, `Datum.head?_features`, `Datum.feature?_eq_none`:
+  the lookups in terms of membership in `paperFeatures`, in the shape of `List.mem_lookupAll`,
+  `List.lookupAll_eq_nil`, `List.head?_lookupAll` and `List.dlookup_eq_none`.
 
 ## Implementation notes
 
-* A feature is either a stimulus column, naming in the paper's own taxonomy the items,
-  construction or condition the example instantiates, or a claim column, recording what the paper
-  says the judgment shows. Only stimulus columns may feed a prediction (`Datum.Fits`): predicting
-  a judgment from the paper's claim about that judgment checks nothing. A claim column is read as
-  a target, checking that the formal account derives what the paper asserts, or stands as
-  documentation; prose commentary belongs in `comment`. A stimulus value is a key into a finite
-  taxonomy, so a `parse?` table can read it. A truth-value judgment in a context is the `verdict`
-  field, never a feature: the response of a truth task is a field of the datum, like the mark of
-  an acceptability task, which on such a row records only well-formedness.
+* A feature is either a stimulus column, naming in the paper's own taxonomy the items, construction
+  or condition the example instantiates, or a claim column, recording what the paper says the
+  judgment shows. Only stimulus columns may feed a prediction (`Datum.Fits`): predicting a judgment
+  from the paper's claim about that judgment checks nothing. A claim column is read as a target,
+  checking that the formal account derives what the paper asserts, or stands as documentation; prose
+  commentary belongs in `comment`. A stimulus value is a key into a finite taxonomy, so a `parse?`
+  table can read it. A truth-value judgment in a context is the `verdict` field, never a feature:
+  the response of a truth task is a field of the datum, like the mark of an acceptability task,
+  which on such a row records only well-formedness.
 * A datum answers a question put about the expression, and each question has its own response
-  channel. Is it acceptable? — the mark in `judgment`, fitted through `Judgment.band`. Is it true
-  in this context? — `verdict`, fitted through `FitsVerdict`. Can it mean this? — that reading's
-  entry in `readings`. Is this variant acceptable in the same frame? — its entry in
-  `contrasts`. Is it felicitous, though well formed? — the `felicity` feature that
-  `JudgedFelicitous` reads. A study fits its prediction against the channel whose question the
-  paper asked. Implication judgments, whether an utterance conveys an inference, and relational
-  judgments, whether two sentences are equivalent or contradictory, have no channel yet and sit
-  in claim columns.
+  channel. Is it acceptable? — the mark in `judgment`, fitted through `Judgment.band`. Is it true in
+  this context? — `verdict`, fitted through `FitsVerdict`. Can it mean this? — that reading's entry
+  in `readings`. Is this variant acceptable in the same frame? — its entry in `contrasts`. Is it
+  felicitous, though well formed? — the `felicity` feature that `JudgedFelicitous` reads. A study
+  fits its prediction against the channel whose question the paper asked. Implication judgments,
+  whether an utterance conveys an inference, and relational judgments, whether two sentences are
+  equivalent or contradictory, have no channel yet and sit in claim columns.
 * Studies decide propositions over rows, so every lookup reduces in the kernel. `digits?` reads a
-  numeral by a fold over its characters because `String.toNat?` is well-founded recursive and
-  does not.
+  numeral by a fold over its characters because `String.toNat?` is well-founded recursive and does
+  not.
 -/
 
 @[expose] public section

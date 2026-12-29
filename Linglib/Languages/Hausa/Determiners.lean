@@ -5,16 +5,16 @@ public import Linglib.Syntax.Category.Determiner.Basic
 /-!
 # Hausa determiners
 
-Hausa has two definite determiners after the noun. The suffix *-n*, *-r̃* after a feminine
-singular in *-a*, carries a floating low tone and marks a referent as uniquely identifiable,
-either mentioned before or inferable from the context: *yārò* 'boy', *yārò-n* 'the boy'. The
-anaphoric *ɗîn* marks a referent that is always discourse-old and never merely inferable. The
-specific indefinite determiner is *wani* (feminine *wata*, plural *wa(ɗan)su*). The universals
-are the distributive *kōwànè* (feminine *kōwàcè*) 'every, each', which usually modifies a
-singular count noun, and the collective *duk* or *dukà* 'all', which does not inflect and
-quantifies singular and plural count nouns and mass nouns alike ([jaggar-2001]). The two-article
-classification is tentative: a bare noun can also be definite, as *rānā* 'the sun', and
-consonant-final loanwords take *ɗîn* in place of *-n* ([schwarz-2013]).
+Hausa has two definite determiners after the noun. The suffix *-n*, *-r̃* after a feminine singular
+in *-a*, carries a floating low tone and marks a referent as uniquely identifiable, either mentioned
+before or inferable from the context: *yārò* 'boy', *yārò-n* 'the boy'. The anaphoric *ɗîn* marks a
+referent that is always discourse-old and never merely inferable. The specific indefinite determiner
+is *wani* (feminine *wata*, plural *wa(ɗan)su*). The universals are the distributive *kōwànè*
+(feminine *kōwàcè*) 'every, each', which usually modifies a singular count noun, and the collective
+*duk* or *dukà* 'all', which does not inflect and quantifies singular and plural count nouns and
+mass nouns alike (Jaggar). The two-article classification is tentative, since a bare noun can also
+be definite, as *rānā* 'the sun', and consonant-final loanwords take *ɗîn* in place of *-n*
+(Schwarz).
 
 ## Main definitions
 

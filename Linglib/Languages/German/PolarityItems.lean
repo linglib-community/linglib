@@ -5,25 +5,23 @@ public import Linglib.Semantics.Polarity.Item
 /-!
 # German polarity-sensitive items
 
-This file defines the German polarity-sensitive items. These are the indefinite *irgendein*, the
-modal *brauchen* 'need', *ausstehen können* 'can stand', *auch nur irgendetwas* 'anything at all',
-*sonderlich* 'very', and the punctual *erst* 'only then'.
+The German polarity-sensitive items are the indefinite *irgendein*, the modal *brauchen* 'need',
+*ausstehen können* 'can stand', *auch nur irgendetwas* 'anything at all', *sonderlich* 'very', and
+the punctual *erst* 'only then'.
 
 *Irgendein* is an existential indefinite with free-choice effects under modals. Kratzer and
 Shimoyama attest it under possibility and necessity modals, under negative quantifiers such as
 *niemand* 'nobody' and *auf keinen Fall* 'in no case', under *bezweifeln* 'doubt', and in an
 embedded question. They find it ungrammatical under the inflectional negation *nicht* unless
-*irgend* is stressed. Their sentences are rows of `Data/Examples/KratzerShimoyama2002.json`.
-*Irgendein* is also acceptable in an episodic sentence, where it signals the ignorance or
-indifference of the speaker, although such a sentence is not a licensing environment. *Brauchen*
-with a *zu*-infinitive occurs only with a negative or with *nur* or *bloß* 'only'. Zwarts classes
-*brauchen* and *ausstehen können* as weak negative polarity items, which are acceptable under
-*höchstens* 'at most' and *nur wenige* 'only a few'. He classes *auch nur irgendetwas* and
+*irgend* is stressed. *Irgendein* is also acceptable in an episodic sentence, where it signals the
+ignorance or indifference of the speaker, although such a sentence is not a licensing environment.
+*Brauchen* with a *zu*-infinitive occurs only with a negative or with *nur* or *bloß* 'only'. Zwarts
+classes *brauchen* and *ausstehen können* as weak negative polarity items, which are acceptable
+under *höchstens* 'at most' and *nur wenige* 'only a few'. He classes *auch nur irgendetwas* and
 *sonderlich* as strong negative polarity items, which are acceptable only in an anti-additive
-context such as *keiner* 'no one'. `Studies/Zwarts1998.lean` checks the four items against his
-examples. Büring and Gunlogson, and Schaebbicke, Seeliger, and Repp in a rating study, find
-*brauchen* licensed by *niemand* and *kein* and unacceptable in a positive polar question. *Erst*
-is the positive polarity *until* of Karttunen's chart.
+context such as *keiner* 'no one'. Büring and Gunlogson, and Schaebbicke, Seeliger, and Repp in a
+rating study, find *brauchen* licensed by *niemand* and *kein* and unacceptable in a positive polar
+question. *Erst* is the positive polarity *until* of Karttunen's chart.
 
 ## TODO
 

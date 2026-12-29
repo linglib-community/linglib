@@ -5,9 +5,8 @@ public import Linglib.Syntax.Agreement.Target
 /-!
 # Persian agreement targets
 
-This file defines the Persian adjective as an agreement target. Neither an attributive nor a
-predicative adjective shows any form of agreement, so the adjective has one form in every cell
-and inflects for nothing.
+Neither an attributive nor a predicative adjective of Persian shows any form of agreement, so the
+adjective has one form in every cell and inflects for nothing.
 
 ## References
 

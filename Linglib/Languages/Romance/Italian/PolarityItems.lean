@@ -8,7 +8,7 @@ public import Linglib.Semantics.Polarity.Item
 
 Italian gives the negative polarity and free choice uses that English *any* combines to separate
 items (Chierchia). The n-words *nessuno* 'no one', *niente* 'nothing' and *neanche* 'not even' take
-part in negative concord: after the verb they need *non* or another n-word before it, *Non ho detto
+part in negative concord. After the verb they need *non* or another n-word before it, *Non ho detto
 niente a nessuno* 'I haven't said anything to anybody', while before the verb they are negative on
 their own, *Nessuno ha telefonato* 'Nobody called' (Chierchia; Maiden and Robustelli). Chierchia
 likens them to strong NPIs, restricted to roughly the anti-additive environments, and *nessuno* is
@@ -24,8 +24,8 @@ Nespor), nowadays used only in negative sentences (Maiden and Robustelli).
 ## Implementation notes
 
 An entry records the form of a word. The sentences in which Maiden and Robustelli print the words
-are rows of `Data/Examples/MaidenRobustelli2007.json`; *neanche* occurs there only with a
-negation, and *pur con* has no row.
+are rows of `Data/Examples/MaidenRobustelli2007.json`; *neanche* occurs there only with a negation,
+and *pur con* has no row.
 
 ## References
 
@@ -40,8 +40,8 @@ negation, and *pur con* has no row.
   belongs with a Chierchia 2006 example row, and the entry does not list that context.
 * The examples of *alcuno* under *dubito* and in a conditional are [chierchia-2013]'s and have no
   rows, so the entry does not list those contexts. Those of *pur con* under negation are
-  [napoli-nespor-1976]'s, and the free choice items' rows in `Data/Examples/Chierchia2006.json`
-  are not linked to these entries.
+  [napoli-nespor-1976]'s, and the free choice items' rows in `Data/Examples/Chierchia2006.json` are
+  not linked to these entries.
 -/
 
 @[expose] public section

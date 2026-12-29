@@ -10,28 +10,27 @@ public import Linglib.Phonology.Subregular.Function.LocalRewrite
 /-!
 # Turkish phonology
 
-This file defines the segments of Turkish, the alternations of its suffixes and the surface
-form of a suffixed word, following the reference grammar of [goksel-kerslake-2005].
+The vowels of Turkish suffixes harmonize with the vowels before them. The description follows Göksel
+and Kerslake's reference grammar.
 
-The phonemes are segments named by their letters, with feature values from the PHOIBLE chart.
-The eight vowels differ in [high], [back] and [round]. A suffix vowel is an archiphoneme, the
-meet of its alternants: `A` is what `a` and `e` share and lacks [back], and `I` is what the four
-high vowels share and lacks [back] and [round]. The suffix-initial `D` and `C` lack [voice].
+The phonemes are segments named by their letters, with feature values from the PHOIBLE chart. The
+eight vowels differ in [high], [back] and [round]. A suffix vowel is an *archiphoneme*, the meet of
+its alternants: `A` is what `a` and `e` share and lacks [back], and `I` is what the four high vowels
+share and lacks [back] and [round]. The suffix-initial `D` and `C` lack [voice].
 
-`fronting`, `rounding` and `voicing` state the three alternations as harmony systems, and
-`harmonize` runs them in that order over a word. Before -(I)yor a stem-final `a` or `e` is raised
-(`raising`), and `surface` applies the raising and then harmonizes.
+Fronting, rounding and voicing are three harmony systems, which run in that order over a word.
+Before -(I)yor a stem-final `a` or `e` is first raised.
 
 ## Implementation notes
 
-A vowel keeps the chart's values for the features that distinguish the eight vowels, together
-with [voice]. Among consonants [back] is contrastive only on the palatal lateral of loans such
-as *gol*, so every other consonant keeps each chart value but [back], as in the analysis of
-[clements-sezer-1982]. The inventory is PHOIBLE 2217, whose `a` is central where the grammar's
-is back. `K` is `k` without a value for [continuant] and not a meet, since the meet of `k` and
-`ğ` would lack [voice] and so be a target of voicing. The raised vowel harmonizes for rounding
-as well as backness, as in *okşuyor*, so raising replaces the stem vowel by `I`. The letters
-*f*, *ğ* and *j* write segments outside the inventory and have no value under `ofChar`.
+A vowel keeps the chart's values for the features that distinguish the eight vowels, together with
+[voice]. Among consonants [back] is contrastive only on the palatal lateral of loans such as *gol*,
+so every other consonant keeps each chart value but [back], as in the analysis of
+[clements-sezer-1982]. The inventory is PHOIBLE 2217, whose `a` is central where the grammar's is
+back. `K` is `k` without a value for [continuant] and not a meet, since the meet of `k` and `ğ`
+would lack [voice] and so be a target of voicing. The raised vowel harmonizes for rounding as well
+as backness, as in *okşuyor*, so raising replaces the stem vowel by `I`. The letters *f*, *ğ* and
+*j* write segments outside the inventory and have no value under `ofChar`.
 
 ## References
 

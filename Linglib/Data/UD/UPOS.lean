@@ -7,10 +7,9 @@ public import Mathlib.Tactic.DeriveFintype
 # Universal Dependencies: part-of-speech tags
 
 Universal Dependencies v2 assigns every word one of seventeen universal part-of-speech tags. The
-tags stay close to the eight traditional parts of speech of English: each traditional part of
-speech [is one tag or splits into several](##UD.UPOS.exists_traditional_eq), and the tags of
-particles, of words of no category, of symbols and of punctuation
-[have no traditional counterpart](##UD.UPOS.traditional_eq_none_iff).
+tags stay close to the eight traditional parts of speech of English: each traditional part of speech
+is one tag or splits into several, and the tags of particles, of words of no category, of symbols
+and of punctuation have no traditional counterpart.
 
 ## Main definitions
 
@@ -19,9 +18,9 @@ particles, of words of no category, of symbols and of punctuation
 
 ## Implementation notes
 
-The constructors are spelled as in CoNLL-U files, in capitals, and ordered as in the source's
-table. A typo or an abbreviation takes the tag of the correct or unabbreviated word, so `X` is
-not the tag of either.
+The constructors are spelled as in CoNLL-U files, in capitals, and ordered as in the source's table.
+A typo or an abbreviation takes the tag of the correct or unabbreviated word, so `X` is not the tag
+of either.
 
 ## References
 

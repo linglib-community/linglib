@@ -6,12 +6,11 @@ public import Linglib.Syntax.Category.Verb.Deranking
 /-!
 # English attitude verbs
 
-This file defines the English clause-embedding verbs of attitude: the factives *know*, *regret*,
-*resent*, *realize*, *discover* and *notice*, the doxastics *believe*, *think* and *doubt*, the
-preferentials *want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread* and
-*worry*, the clause-embedding predicates of Degen and Tonhauser's experiments, and the
-question-embedding *wonder*, *ask*, *investigate* and *depend on* with the rogative senses of
-*remember* and *forget*.
+The English clause-embedding verbs of attitude comprise the factives *know*, *regret*, *resent*,
+*realize*, *discover* and *notice*, the doxastics *believe*, *think* and *doubt*, the preferentials
+*want*, *intend*, *decide*, *hope*, *pray*, *expect*, *wish*, *fear*, *dread* and *worry*, the
+clause-embedding predicates of Degen and Tonhauser's experiments, and the question-embedding
+*wonder*, *ask*, *investigate* and *depend on* with the rogative senses of *remember* and *forget*.
 
 ## References
 

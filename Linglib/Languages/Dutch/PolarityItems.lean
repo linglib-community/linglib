@@ -5,15 +5,13 @@ public import Linglib.Semantics.Polarity.Item
 /-!
 # Dutch polarity items
 
-This file types the polarity items of Dutch as values of `PolarityItem`. *Pas* 'only then' is a
-positive polarity item that serves as the punctual *until* and does not combine with negation, as
-Giannakidou shows. Karttunen discusses the parallel German *erst*. *Ooit* 'ever' is
-*bipolar*, as van der Wouden shows, since it is a weak negative polarity item and a weak positive
-polarity item at once. `Studies/VanDerWouden1997.lean` checks the entry against his examples.
-*Hoeven* 'need' and *kunnen velen* 'can abide' are weak negative polarity items in the same
-classification, and *hoeven* is subject to further restrictions. *Ook maar iets* 'anything at all'
-and *bijster* 'very' are strong negative polarity items, which require an anti-additive context,
-as Zwarts shows. `Studies/Zwarts1998.lean` checks these four items against his examples.
+Dutch has negative, positive and bipolar polarity items. *Pas* 'only then' is a positive polarity
+item with the meaning of the punctual *until* and does not combine with negation, as Giannakidou
+shows. Karttunen discusses the parallel German *erst*. *Ooit* 'ever' is *bipolar*, as van der Wouden
+shows, since it is a weak negative polarity item and a weak positive polarity item at once. *Hoeven*
+'need' and *kunnen velen* 'can abide' are weak negative polarity items in the same classification,
+and *hoeven* is subject to further restrictions. *Ook maar iets* 'anything at all' and *bijster*
+'very' are strong negative polarity items, which require an anti-additive context, as Zwarts shows.
 
 ## References
 
