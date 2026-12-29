@@ -144,21 +144,11 @@ theorem complexity_deterministic {f : M → W} (hf : Measurable f) :
     complexity source (Kernel.deterministic f hf) = H[f ; source] :=
   measureMutualInfo_compProd_deterministic source hf
 
-omit [Nonempty M] in
-private theorem integral_compProd (f : M × W → ℝ) :
-    ∫ p, f p ∂(source ⊗ₘ encoder)
-      = ∑ m, source.real {m} * ∑ w, (encoder m).real {w} * f (m, w) := by
-  rw [integral_fintype .of_finite, Fintype.sum_prod_type]
-  refine sum_congr rfl fun m _ => ?_
-  rw [mul_sum]
-  refine sum_congr rfl fun w _ => ?_
-  rw [Measure.compProd_real_singleton, smul_eq_mul, mul_assoc]
-
 private theorem integral_compProd_eq_sum_posterior (f : M × W → ℝ) :
     ∫ p, f p ∂(source ⊗ₘ encoder)
       = ∑ w, (encoder ∘ₘ source).real {w} * ∑ m, ((encoder†source) w).real {m} * f (m, w) := by
-  rw [integral_compProd]
-  simp_rw [mul_sum, ← mul_assoc, comp_real_mul_posterior_real encoder source]
+  simp_rw [Measure.integral_compProd_eq_sum, integral_fintype .of_finite, smul_eq_mul, mul_sum,
+    ← mul_assoc, comp_real_mul_posterior_real encoder source]
   exact sum_comm
 
 omit [Fintype W] [MeasurableSingletonClass W] in
@@ -178,10 +168,8 @@ theorem distortion_eq :
       = sourceInfo meanings source - accuracy meanings source encoder := by
   have hsrc : sourceInfo meanings source
       = ∫ p, (klDiv (meanings p.1) (meanings ∘ₘ source)).toReal ∂(source ⊗ₘ encoder) := by
-    rw [sourceInfo, measureMutualInfo_compProd, integral_compProd]
-    refine sum_congr rfl fun m _ => ?_
-    dsimp only
-    rw [← sum_mul, sum_measureReal_singleton, Finset.coe_univ, probReal_univ, one_mul]
+    rw [sourceInfo, measureMutualInfo_compProd, Measure.integral_compProd_eq_sum]
+    simp
   rw [eq_sub_iff_add_eq, distortion, hsrc, accuracy, measureMutualInfo_compProd, decoder_comp,
     integral_compProd_eq_sum_posterior, integral_compProd_eq_sum_posterior, ← sum_add_distrib]
   refine sum_congr rfl fun w _ => ?_
