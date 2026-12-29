@@ -14,21 +14,19 @@ public import Mathlib.Basic.Rel
 /-!
 # Denić, Homer, Rothschild and Chemla (2021): Polarity items and monotonicity inferences
 
-A monotonicity inference replaces a noun by one with a larger or a smaller extension, as *The
-purple alien saw doves* gives *The purple alien saw birds*. Participants judged such inferences
-in ten environments, with and without a polarity item in the premise. This file predicts which of
-the paper's inferences are valid from the sentences themselves. A small grammar of the stimuli
-pairs each derivation with its words, spelled by the entries of the English language files, and
-with its truth conditions in a model. The parses of a sentence are the derivations spelled like it,
-the fibre of the grammar over its words, and an inference is predicted valid when every parse of
-the premise entails every parse of the conclusion.
+A monotonicity inference replaces a noun by one with a larger or a smaller extension, as *The purple
+alien saw doves* gives *The purple alien saw birds*. Participants judged such inferences in ten
+environments, with and without a polarity item in the premise. A small grammar of the stimuli pairs
+each derivation with its words and with its truth conditions in a model. The parses of a sentence
+are the derivations spelled like it, and an inference is predicted valid if every parse of the
+premise entails every parse of the conclusion.
 
 The environments sort by the monotonicity of their denotation. The inferences from subset to
-superset are valid in an upward entailing environment, those from superset to subset in a
-downward entailing one, and neither in the scope of *exactly 12*. A noun under two downward
-entailing operators, as in *every alien who did not see any doves*, is in an upward entailing
-environment, yet it allows a negative polarity item. Its relative clause is downward entailing, so
-a condition on constituents is met where one on the sentence is not.
+superset are valid in an upward entailing environment, those from superset to subset in a downward
+entailing one, and neither in the scope of *exactly 12*. A noun under two downward entailing
+operators, as in *every alien who did not see any doves*, is in an upward entailing environment, yet
+it allows a negative polarity item. Its relative clause is downward entailing, so a condition on
+constituents is met where one on the sentence is not.
 
 A sentence with *some* has two parses, since *some* can take scope over the sentence. It is then in
 an upward entailing environment whatever the sentence is, so *Exactly 12 aliens saw some doves*
@@ -36,16 +34,16 @@ entails *Exactly 12 aliens saw some birds* on the wide parses of both and not on
 
 ## Implementation notes
 
-* *Some* and *any* with narrow scope denote what the bare noun does, existential quantification
-  over its extension.
-* *Every* and *no* have the readings of their entries, and *many* and *few*, whose entries leave
-  the standard to context, are *at least* and *at most* the standard of the model.
+* *Some* and *any* with narrow scope denote what the bare noun does, existential quantification over
+  its extension.
+* *Every* and *no* have the readings of their entries, and *many* and *few*, whose entries leave the
+  standard to context, are *at least* and *at most* the standard of the model.
 * *Only 12* is the conjunction of *at least 12* and *at most 12*, with the lower bound entailed and
   not presupposed, since the paper classes it with *exactly 12*.
 * *Purple*, *hairy*, *siamese*, *spent*, *only*, *without* and the relative and demonstrative
   pronouns of the sentence frames have no entries here and are spelled in the grammar.
-* The environment and direction recorded with each inference are checked against the parses and
-  feed no prediction.
+* The environment and direction recorded with each inference are checked against the parses and feed
+  no prediction.
 
 ## TODO
 

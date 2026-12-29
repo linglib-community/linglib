@@ -9,45 +9,45 @@ public import Linglib.Discourse.Centering.GrammaticalRole
 /-!
 # Gordon, Grosz, and Gilliom (1993): Pronouns, Names, and the Centering of Attention in Discourse
 
-The repeated-name penalty is the slower reading of an utterance that realizes an entity by a
+The *repeated-name penalty* is the slower reading of an utterance that realizes an entity by a
 repeated name than of the same utterance realizing it by a pronoun. Five self-paced reading
-experiments test twelve entities for it, and this file compares three accounts of which entity
-bears it with the tests.
+experiments test twelve entities for it, and three accounts of which entity bears it can be compared
+with the tests.
 
-Rule 1 holds of every condition of Experiment 1, so it does not predict the penalty of the
-condition without pronouns; its unconditional form fails in exactly that condition. The
-backward-looking center of Grosz, Joshi, and Weinstein, the highest-ranked forward-looking center
-of the previous utterance that the current one realizes, differs from the observed penalty on
-three of the twelve entities. The subject of the current utterance, where the previous utterance
-realizes it, differs on one. That subject, where the previous utterance realized it first or as
-its subject, agrees on all twelve. The entities on which Experiments 4 and 5 differ have the same
-grammatical roles in both sentences.
+Rule 1 holds of every condition of Experiment 1, so it does not predict the penalty of the condition
+without pronouns. Its unconditional form fails in exactly that condition. The backward-looking
+center of Grosz, Joshi, and Weinstein, the highest-ranked forward-looking center of the previous
+utterance that the current one realizes, differs from the observed penalty on three of the twelve
+entities. The subject of the current utterance, where the previous utterance realizes it, differs on
+one. That subject, where the previous utterance realized it first or as its subject, agrees on all
+twelve. The entities on which Experiments 4 and 5 differ have the same grammatical roles in both
+sentences.
 
-Where the earlier center is defined, the revised center is the same entity exactly when that
-entity is the preferred center of the current utterance, the second test of a transition. The two
-centers differ only in the critical sentences of Experiment 2, where the revised one is undefined,
-so no tested sentence has both centers on different entities.
+Where the earlier center is defined, the revised center is the same entity exactly when that entity
+is the preferred center of the current utterance, the second test of a transition. The two centers
+differ only in the critical sentences of Experiment 2, where the revised one is undefined, so no
+tested sentence has both centers on different entities.
 
 Experiments 4 and 5 compare a continuation with a shifting, and with these centers their critical
-sentences are those transitions. The sentence before the critical one in Experiment 5 continues
-the center when its preferred center is ranked by grammatical role and retains it when ranked by
-surface order.
+sentences are those transitions. The sentence before the critical one in Experiment 5 continues the
+center when its preferred center is ranked by grammatical role and retains it when ranked by surface
+order.
 
 ## Implementation notes
 
 * An utterance lists, in surface order, the named entities and the new subjects of the critical
-  sentences. A possessor and the object of a preposition are other roles, and Tommy is an object
-  in sentences 2 to 4 of Experiment 1, as the paper describes him. Realization is direct: the
-  painting that Experiment 2A's *painted* implies is not among the forward-looking centers.
+  sentences. A possessor and the object of a preposition are other roles, and Tommy is an object in
+  sentences 2 to 4 of Experiment 1, as the paper describes him. Realization is direct: the painting
+  that Experiment 2A's *painted* implies is not among the forward-looking centers.
 * The subject of an utterance is its preferred center under the ranking by grammatical role, and
   every critical sentence has one. The entity an utterance realizes first is its preferred center
   under the ranking with one role, `u.mapRole fun _ ↦ ()`.
-* A tested entity is a cell: the critical sentence in a condition that names it, after the
-  sentence before it. Sentences 3 and 4 of Experiment 1 share an analysis.
+* A tested entity is a cell: the critical sentence in a condition that names it, after the sentence
+  before it. Sentences 3 and 4 of Experiment 1 share an analysis.
 * A test finds its effect when its by-subjects and by-passages p-values are below .05, and a
-  statistic printed as less than 1 finds none. Experiment 2B's test of its three conditions
-  speaks for both of its entities. Experiment 5 prints no test per condition, and the paper
-  reads a main effect of pronominalization without an interaction as a penalty in both.
+  statistic printed as less than 1 finds none. Experiment 2B's test of its three conditions speaks
+  for both of its entities. Experiment 5 prints no test per condition, and the paper reads a main
+  effect of pronominalization without an interaction as a penalty in both.
 
 ## References
 

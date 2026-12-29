@@ -9,53 +9,51 @@ public import Studies.GroenendijkStokhof1984
 /-!
 # Feinmann (2026): A note on relevance
 
-[feinmann-2026] argues that relevance to a question under discussion is not informativity about
-it. Standard QUD relevance, (D-I), counts a sentence relevant when it is consistent with the
-context set and rules out a cell of the QUD. It is the partial answerhood of
-[groenendijk-stokhof-1984], whose update of information with an inconsistent sentence supplies
-the consistency clause. Probabilistic QUD relevance, (D-II), after [buring-2003], asks only that
-conditioning the prior on the sentence shift the probability of some cell, that is, that the
-sentence not be independent of the cells. It is the weaker notion under a prior that rules out
-exactly what the context set excludes.
+Feinmann argues that relevance to a question under discussion is not informativity about it.
+Standard QUD relevance, (D-I), counts a sentence relevant when it is consistent with the context set
+and rules out a cell of the QUD. It is the partial answerhood of Groenendijk and Stokhof, whose
+update of information with an inconsistent sentence supplies the consistency clause. Probabilistic
+QUD relevance, (D-II), after Büring, asks only that conditioning the prior on the sentence shift the
+probability of some cell, that is, that the sentence not be independent of the cells. It is the
+weaker notion under a prior that rules out exactly what the context set excludes.
 
 Two sentences that are independent given each answer and shift the odds of a polar question in
-opposite directions with equal strength have a conjunction that shifts nothing, as [keynes-1921]
-held against the relevance that [carnap-1950] later adopted. In a model of the paper's (3) and
-(4), the opposite and the conflicting reports of Mary's parents give each cell of *Is Mary coming
-to the party?* its prior probability, as the sentence about Bezos does, though only the reports
-are judged relevant. No account on which relevance is a function of the probabilities that a
-sentence gives the cells fits these judgments.
+opposite directions with equal strength have a conjunction that shifts nothing, as Keynes held
+against the relevance that Carnap later adopted. In a model of the paper's (3) and (4), the opposite
+and the conflicting reports of Mary's parents give each cell of *Is Mary coming to the party?* its
+prior probability, as the sentence about Bezos does, though only the reports are judged relevant. No
+account on which relevance is a function of the probabilities that a sentence gives the cells fits
+these judgments.
 
-The accommodation constraint (D-III) does not separate them: the common refinement of a
+The accommodation constraint (D-III) does not separate them, since the common refinement of a
 sentence's polar question with that of any relevant sentence meets it, the pattern of the paper's
 (11). The subject matter of a sentence, (D-IV), determines its truth conditions, so a sentence
 topically congruent with the QUD in the sense of (D-V) that the context set neither excludes nor
-entails is already standardly relevant; on a polar QUD the parthood version of (D-V) agrees with
-(D-V) whenever the subject matter is not trivial.
+entails is already standardly relevant.
 
 ## Implementation notes
 
 A QUD is a `Setoid` on all worlds and the context set a set of worlds, so the cells of the QUD of
 (D-I), a partition of the context set, are the traces on the context set of the cells compatible
-with it. The prior of (D-II) is a measure, and the positive probability that (D-II) requires of
-the sentence is what separates failure of independence from a shifted conditional probability,
-mathlib's conditional on a null event being zero. (D-III) is stated as its two conditions on the
-accommodated QUD; that it applies to a sentence irrelevant to the overt QUD is left to the
-statements that use it.
+with it. The prior of (D-II) is a measure, and the positive probability that (D-II) requires of the
+sentence is what separates failure of independence from a shifted conditional probability, mathlib's
+conditional on a null event being zero. (D-III) is stated as its two conditions on the accommodated
+QUD; that it applies to a sentence irrelevant to the overt QUD is left to the statements that use
+it.
 
 The worked model gives each parent's report a reliability of two thirds through an independent
 three-valued coordinate, and the father's report stands in for the sentence about Mary's exam in
 (11). The sentences of (D-IV) are propositional formulas over conjunction and disjunction, their
-truth conditions their values in sets of worlds and their subject matters their values in
-setoids; constituent clauses are subformulas. The clauses embedded under *told me* and *on the
-assumption that* in (19) and (23), which the paper leaves to a broader conception of subject
-matter, are not represented.
+truth conditions their values in sets of worlds and their subject matters their values in setoids;
+constituent clauses are subformulas. The clauses embedded under *told me* and *on the assumption
+that* in (19) and (23), which the paper leaves to a broader conception of subject matter, are not
+represented.
 
 ## TODO
 
-* The strategy-of-inquiry and ignorance-inference responses of sections 3.2 and 3.3, among them
-  that learning which parent is the more reliable makes the opposite reports of (12) relevant and
-  leaves the conflicting reports of (13) irrelevant.
+* The strategy-of-inquiry and ignorance-inference responses of sections 3.2 and 3.3, among them that
+  learning which parent is the more reliable makes the opposite reports of (12) relevant and leaves
+  the conflicting reports of (13) irrelevant.
 * Subject matters of embedded clauses, which (D-VI) needs for (19), (22) and (23).
 
 ## References

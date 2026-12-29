@@ -16,11 +16,9 @@ public import Linglib.Languages.Turkish.QuestionParticles
 
 The atlas codes a language for how it marks a neutral polar question, by a question particle, by
 interrogative morphology on the verb, by word order, by intonation alone or not at all, and, where
-it has a question particle, for where the particle stands in the sentence: at the beginning, at
-the end, in second position, elsewhere, or in either of two positions. This file reads the second
-value off the polar question particles of the language files,
-`Clause.Marker.questionParticlePosition`,
-and compares it with the atlas's coding of the language.
+it has a question particle, for where the particle stands in the sentence: at the beginning, at the
+end, in second position, elsewhere, or in either of two positions. The second value can be read off
+the polar question particles of the language files and compared with the atlas's coding.
 
 ## Implementation notes
 

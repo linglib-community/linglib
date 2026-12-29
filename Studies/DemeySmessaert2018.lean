@@ -11,46 +11,54 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.Log
 
 /-!
-# Demey and Smessaert 2018
+# Demey and Smessaert (2018): Bitstring Semantics
 
-Demey and Smessaert compute the bitstring semantics of a finite fragment of a logic from the
-partition it induces, whose cells are the consistent conjunctions of its formulas and their
-negations: here `Finpartition.minterms` and `BooleanSubalgebra.toSetOfMinterms`. [Any bitstring
-semantics of the same length relabels its bit positions](##exists_equiv_eq_toSetOfMinterms_trans).
-A fragment of $m$ formulas whose partition has $n$ cells has $\lceil \log_2 n \rceil \le m \le 2^n$
-and $\lceil \log_2 m \rceil \le n \le 2^m$, the lower bounds attained [by binary
-digits](##card_parts_minterms_digit) and [by any $m$ subsets of
-$\lceil \log_2 m \rceil$ points](##card_parts_minterms_eq_clog). The partition depends on the
-logic: existential import empties the first-order cell where *all* and *no* both hold, so [the
-first-order X of opposition is not Aristotelian isomorphic to the syllogistic
-square](##isEmpty_aristotelianIso_categoricalModels). Conversely the strong and weak
-Jacoby–Sesmat–Blanché hexagons of S5 are Aristotelian isomorphic, but with three cells against
-four [they are not Boolean isomorphic](##isEmpty_booleanIso_jsbModels). In any Boolean algebra
-[a JSB hexagon is Boolean closed iff its contrariety triangle is
-exhaustive](##isBooleanClosed_jsbHexagon_iff), the strong case.
+A *fragment* is a finite set of formulas of a logic. Demey and Smessaert compute its *bitstring
+semantics* from the partition it induces, whose cells are the consistent conjunctions of its
+formulas and their negations. A fragment of $m$ formulas whose partition has $n$ cells has $\lceil
+\log_2 n \rceil \le m \le 2^n$ and $\lceil \log_2 m \rceil \le n \le 2^m$.
+
+The partition depends on the logic. Existential import empties the first-order cell where *all* and
+*no* both hold, so the first-order X of opposition is not Aristotelian isomorphic to the syllogistic
+square. Conversely the strong and weak Jacoby–Sesmat–Blanché hexagons of S5 are Aristotelian
+isomorphic, but with three cells against four they are not Boolean isomorphic. In any Boolean
+algebra such a hexagon is Boolean closed if and only if its contrariety triangle is exhaustive, the
+strong case.
+
+## Main results
+
+* `DemeySmessaert2018.exists_equiv_eq_toSetOfMinterms_trans`: any bitstring semantics of the same
+  length relabels its bit positions.
+* `DemeySmessaert2018.card_parts_minterms_digit`, `DemeySmessaert2018.card_parts_minterms_eq_clog`:
+  the lower bounds are attained.
+* `DemeySmessaert2018.isEmpty_aristotelianIso_categoricalModels`: the first-order X is not
+  Aristotelian isomorphic to the syllogistic square.
+* `DemeySmessaert2018.isEmpty_booleanIso_jsbModels`: the strong and weak hexagons are not Boolean
+  isomorphic.
+* `DemeySmessaert2018.isBooleanClosed_jsbHexagon_iff`: when a hexagon is Boolean closed.
 
 ## Implementation notes
 
 * A proposition over `p` and `q` is the finset of valuations making it true.
-* A fragment is an indexed family, and its size the number of its values. The paper's fragments
-  are sets of formulas, tacitly pairwise non-equivalent, so its families are injective.
+* A fragment is an indexed family, and its size the number of its values. The paper's fragments are
+  sets of formulas, tacitly pairwise non-equivalent, so its families are injective.
 * The lower bound of Theorem 4 is attained in the algebra of subsets of `n` points, by the binary
-  digits of the points: the low digits are the paper's atoms `p₁, …, pₖ`, the top digit its
-  formula splitting the first `n - 2 ^ k` of their cells.
-* The cells are counted on finitely many model types and transferred to the models. A
-  categorical statement holds of a model iff it holds of the canonical model of the regions of `S`
-  and `P` the model inhabits (`categoricalModels_eq`), and over a domain of at least four
-  individuals every nonempty set of regions is some model's, so the diagram over sets of regions
-  is Boolean isomorphic to the diagram over models (`BooleanIso.ofSurjective`). Likewise an S5
-  formula over `p` depends only on the value of `p` at the evaluation world and the values it
-  takes, and two worlds realize every such type.
+  digits of the points: the low digits are the paper's atoms `p₁, …, pₖ`, the top digit its formula
+  splitting the first `n - 2 ^ k` of their cells.
+* The cells are counted on finitely many model types and transferred to the models. A categorical
+  statement holds of a model iff it holds of the canonical model of the regions of `S` and `P` the
+  model inhabits (`categoricalModels_eq`), and over a domain of at least four individuals every
+  nonempty set of regions is some model's, so the diagram over sets of regions is Boolean isomorphic
+  to the diagram over models (`BooleanIso.ofSurjective`). Likewise an S5 formula over `p` depends
+  only on the value of `p` at the evaluation world and the values it takes, and two worlds realize
+  every such type.
 
 ## TODO
 
-* The sharper bounds of Section 3.3 for contingent fragments closed under negation,
-  $2 \lceil \log_2 n \rceil \le m \le 2^n - 2$ and $\lceil \log_2 (m + 2) \rceil \le n \le 2^{m/2}$.
-* The Buridan octagons of Section 5.2, whose partitions have four, five or six cells, and the
-  public announcement logic fragment of Section 6.
+* The sharper bounds of Section 3.3 for contingent fragments closed under negation, $2 \lceil \log_2
+  n \rceil \le m \le 2^n - 2$ and $\lceil \log_2 (m + 2) \rceil \le n \le 2^{m/2}$.
+* The Buridan octagons of Section 5.2, whose partitions have four, five or six cells, and the public
+  announcement logic fragment of Section 6.
 
 ## References
 

@@ -14,23 +14,31 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Geurts (2010): Quantity Implicatures
 
-A quantity implicature is an inference about a speaker's beliefs, drawn from the speaker's not
+A *quantity implicature* is an inference about a speaker's beliefs, drawn from the speaker's not
 having said something stronger. With alternatives closed under conjunction and disjunction, which
-the book declines, and Competence assumed wherever consistent, the Standard Recipe [gives exactly
-the exclusive reading of a long
-disjunction](##Ioi_sdiff_sUnion_isSecondaryImplicature_eq_setOf_isAtom); under *may* it [leaves no
-consistent state](##Sentence.standardRecipe_may_or_eq_empty). Partitioning the speaker's states
-instead gives [free choice](##Sentence.mem_survivors_may_or_iff) and [form-sensitive scalar
-inferences](##Sentence.mem_survivors_scalar_iff). Comparing readings for strength [picks out the
-upward-entailing scopes](##readings_ssubset_iff), where the experiment finds no upper bound.
+the book declines, and Competence assumed wherever consistent, the Standard Recipe gives exactly the
+exclusive reading of a long disjunction. Under *may* it leaves no consistent state. Partitioning the
+speaker's states instead gives free choice and form-sensitive scalar inferences. Comparing readings
+for strength picks out the upward-entailing scopes, where the experiment finds no upper bound.
+
+## Main results
+
+* `Geurts2010.Ioi_sdiff_sUnion_isSecondaryImplicature_eq_setOf_isAtom`: closed alternatives give the
+  exclusive reading.
+* `Geurts2010.Sentence.standardRecipe_may_or_eq_empty`: under *may* the Standard Recipe leaves no
+  consistent state.
+* `Geurts2010.Sentence.mem_survivors_may_or_iff`: partitioning the speaker's states gives free
+  choice.
+* `Geurts2010.Sentence.mem_survivors_scalar_iff`: it gives form-sensitive scalar inferences.
+* `Geurts2010.readings_ssubset_iff`: strength picks out the upward-entailing scopes.
 
 ## Implementation notes
 
 * A state is the worlds compatible with the speaker's beliefs. `may` quantifies over it, which
   builds in footnote 5 of p. 111.
 * `IsSecondaryImplicature` serves as the necessary condition on Competence of p. 41, per
-  alternative; strengthening wherever it holds is an assumption made here, the book's Recipe being
-  a heuristic.
+  alternative; strengthening wherever it holds is an assumption made here, the book's Recipe being a
+  heuristic.
 * `Sentence.survivors` applies heuristic (i) categorically, with one alternative per cell and `size`
   for economy, so (26b) comes out by length rather than the monolexicality p. 124 credits. Heuristic
   (ii), which p. 117 invokes, is not formalized.

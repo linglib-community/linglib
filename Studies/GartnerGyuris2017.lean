@@ -12,34 +12,39 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Gärtner and Gyuris (2017): On Delimiting the Space of Bias Profiles for Polar Interrogatives
 
-This file formalizes [gartner-gyuris-2017]'s space of bias profiles. Following [sudo-2013], a polar
-interrogative clause type is biased evidentially (by compelling contextual evidence for p, against
-p, or neither) and epistemically (by the speaker's expectation that p, that not p, or neither), and
-separately for each of the three polar questions it can express, the positive question and the
-negative questions with inside and outside negation ([ladd-1981]). A bias profile chooses a nonempty
-set of the three values for each of the six cells, so there are 7⁶ = 117649 profiles
-(`card_profile`). The paper's delimiting principles are predicates on profiles, and the sizes of the
-spaces they leave are theorems: the principles that constrain cells separately count as products
-over cells (`card_cellwise`), those relating a positive question to its negative counterparts count
-as sums over the positive question's value (`card_perDim`, `card_byReading`), giving 46656 for
-Convexity, 2744 for Narrow Epistemic Choice, 512 for Static Complementarity with Convexity, 729 and
-4096 for the two versions of Polarity Match, 63504 for PPQ ≠ NPQ, and 33856 and 56536 for
-distributive and collective Quantitative Markedness. Avoid Disagreement entails Convexity and
-excludes Narrow Epistemic Choice (`not_avoidDisagreement_of_narrowEpistemic`), the paper's reason to
-confine Polarity Match to the evidential dimension. Appendix A's five total profiles from
-[sudo-2013] and [gyuris-2017] are checked against every principle (`sample_staticComplementarity`),
-and the infelicity judgments of examples (1), (2), (8), and (9) follow from the profiles
-(`rows_felicity`).
+Following Sudo, a polar interrogative clause type is biased *evidentially*, by compelling contextual
+evidence for p, against p, or neither, and *epistemically*, by the speaker's expectation that p,
+that not p, or neither. It is so separately for each of the three polar questions it can express,
+the positive question and the negative questions with inside and outside negation. A *bias profile*
+chooses a nonempty set of the three values for each of the six cells, so there are 7⁶ = 117649
+profiles.
+
+Gärtner and Gyuris delimit this space by principles on profiles. Convexity leaves 46656 profiles,
+Narrow Epistemic Choice 2744, Static Complementarity with Convexity 512, the two versions of
+Polarity Match 729 and 4096, the requirement that positive and negative questions differ 63504, and
+distributive and collective Quantitative Markedness 33856 and 56536. Avoid Disagreement entails
+Convexity and excludes Narrow Epistemic Choice, which is the reason to confine Polarity Match to the
+evidential dimension.
+
+## Main results
+
+* `GartnerGyuris2017.card_profile`: the number of profiles.
+* `GartnerGyuris2017.card_cellwise`: the principles that constrain cells separately.
+* `GartnerGyuris2017.card_perDim`, `GartnerGyuris2017.card_byReading`: the principles that relate a
+  positive question to its negative counterparts.
+* `GartnerGyuris2017.not_avoidDisagreement_of_narrowEpistemic`: Avoid Disagreement excludes Narrow
+  Epistemic Choice.
+* `GartnerGyuris2017.rows_felicity`: the infelicity judgments of the examples follow from the
+  profiles.
 
 ## Implementation notes
 
-The paper's three questions are readings, `Option Polarity`: PPQ is `none`, IN-NPQ the inner
-reading of a negative interrogative, double-checking `¬p` (`some .negative`), and ON-NPQ the outer
-reading, double-checking `p` (`some .positive`); the six cells and the seven choices are
-enumerated types, so that every decision the kernel makes ranges over a literal list. The Hungarian
-*e*-interrogative cannot express an inside-negation question, so it is a partial profile kept apart
-from the five total ones; the paper's Czech and Romero comparisons belong to the later papers'
-studies.
+The paper's three questions are readings, `Option Polarity`: PPQ is `none`, IN-NPQ the inner reading
+of a negative interrogative, double-checking `¬p` (`some .negative`), and ON-NPQ the outer reading,
+double-checking `p` (`some .positive`); the six cells and the seven choices are enumerated types, so
+that every decision the kernel makes ranges over a literal list. The Hungarian *e*-interrogative
+cannot express an inside-negation question, so it is a partial profile kept apart from the five
+total ones; the paper's Czech and Romero comparisons belong to the later papers' studies.
 
 ## References
 

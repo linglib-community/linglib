@@ -8,15 +8,26 @@ public import Mathlib.Tactic.TFAE
 /-!
 # Heim (1994): Interrogative Semantics and Karttunen's Semantics for *know*
 
-This file compares Karttunen's entry for *know* with a question complement, on which the agent
-believes the intersection of the true answers and, if there are none, that there are none, with
-Groenendijk and Stokhof's. Heim's generalization, on which the agent believes the answer set to be
-what it is, [makes the first clause redundant](##Karttunen.simplifiedKnows_of_generalizedKnows) and
-is Groenendijk and Stokhof's entry on the kernel of the question's intension: [their partition for
-*which students called*](##ker_wh) when no two individuals call in the same worlds, but
-[whether there are students](##Karttunen.ker_wh_identicalWithSelf) for a universally necessary
-property. Structured answers [give their partition for every predicate](##ker_whichStructured), as
-[living with one's actual spouse](##Spouses.verdict_row) requires.
+On Karttunen's entry for *know* with a question complement the agent believes the intersection of
+the true answers and, if there are none, that there are none. On Groenendijk and Stokhof's the agent
+knows which cell of a partition is actual. Heim's generalization, on which the agent believes the
+answer set to be what it is, makes the first clause redundant and is Groenendijk and Stokhof's entry
+on the kernel of the question's intension: their partition for *which students called* when no two
+individuals call in the same worlds, but whether there are students for a universally necessary
+property. Structured answers give their partition for every predicate, as living with one's actual
+spouse requires.
+
+## Main results
+
+* `Heim1994b.Karttunen.simplifiedKnows_of_generalizedKnows`: Heim's generalization makes Karttunen's
+  first clause redundant.
+* `Heim1994b.ker_wh`: the kernel is Groenendijk and Stokhof's partition when no two individuals call
+  in the same worlds.
+* `Heim1994b.Karttunen.ker_wh_identicalWithSelf`: for a universally necessary property it is whether
+  there are students.
+* `Heim1994b.ker_whichStructured`: structured answers give the partition for every predicate.
+* `Heim1994b.Exhaustiveness.verdict_row`: Heim's entry, unlike Karttunen's, predicts the judgment of
+  (1).
 
 ## Implementation notes
 

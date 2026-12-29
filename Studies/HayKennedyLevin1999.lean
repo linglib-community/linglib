@@ -13,16 +13,15 @@ public import Linglib.Data.Examples.HayKennedyLevin1999
 /-!
 # Hay, Kennedy and Levin (1999): Scalar Structure Underlies Telicity in "Degree Achievements"
 
-This file formalizes Hay, Kennedy and Levin's analysis of degree achievements. The morpheme that
-forms the verb contributes an increase, true of an event when the affected argument's degree on
-the base adjective's scale at the end of the event is its degree at the start plus a difference
-value, and the predicate is telic exactly when the difference value is bounded, specifying a
-positive lower bound on the change. A bound can come from a measure phrase or *completely*, from
-*significantly* as against *slightly*, from the maximal value of a closed-range base adjective, or
-from a conventional value supplied by context. A bound that is only implicated can be cancelled and
-one supplied by overt material cannot, which is why an unmodified degree achievement takes both
-adverbials and one modified by *completely* only the in-adverbial. The paper's closed-range and
-open-range adjectives are checked against the scales of the English language file.
+A *degree achievement* is a verb formed from a gradable adjective, such as *lengthen* or *cool*. The
+morpheme that forms the verb contributes an increase, true of an event when the affected argument's
+degree on the base adjective's scale at the end of the event is its degree at the start plus a
+*difference value*, and the predicate is telic exactly when the difference value is bounded,
+specifying a positive lower bound on the change. A bound can come from a measure phrase or
+*completely*, from *significantly* as against *slightly*, from the maximal value of a closed-range
+base adjective, or from a conventional value supplied by context. A bound that is only implicated
+can be cancelled and one supplied by overt material cannot, which is why an unmodified degree
+achievement takes both adverbials and one modified by *completely* only the in-adverbial.
 
 ## Implementation notes
 
@@ -30,26 +29,24 @@ open-range adjectives are checked against the scales of the English language fil
   (15), defined only when a summand is positive. The maximal scale value is a degree `top` rather
   than a top element. On a dense scale the difference values admitted by "some amount" and by a
   monotone decreasing modifier have infimum zero, so neither is bounded.
-* A modifier's difference values are the degrees that stand in a `Comparison` to its
-  degree: exactly a measure phrase's, at least *significantly*'s standard, and among the positive
-  ones at most *slightly*'s. A monotone decreasing modifier is one whose comparison gives a lower
-  set.
-* The readings of a description are its admissible difference values. Overt material fixes one;
-  with none there is the literal "some amount" and, when a maximal or conventional value is
-  salient, the bounded value it implicates. The in-adverbial and for-adverbial tests are read as
-  the existence of a bounded and of an unbounded reading.
-* The *almost* test and the causative component of transitive degree achievements are not
-  modelled.
+* A modifier's difference values are the degrees that stand in a `Comparison` to its degree: exactly
+  a measure phrase's, at least *significantly*'s standard, and among the positive ones at most
+  *slightly*'s. A monotone decreasing modifier is one whose comparison gives a lower set.
+* The readings of a description are its admissible difference values. Overt material fixes one; with
+  none there is the literal "some amount" and, when a maximal or conventional value is salient, the
+  bounded value it implicates. The in-adverbial and for-adverbial tests are read as the existence of
+  a bounded and of an unbounded reading.
+* The *almost* test and the causative component of transitive degree achievements are not modelled.
 
 ## TODO
 
-* The parallel with the mass–count distinction and the redefinition of the incremental theme as
-  the difference value (§4.2), which want a shared substrate with Krifka's cumulativity.
+* The parallel with the mass–count distinction and the redefinition of the incremental theme as the
+  difference value (§4.2), which want a shared substrate with Krifka's cumulativity.
 
 ## References
 
-* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree
-  Achievements”* (1999)][hay-kennedy-levin-1999]
+* [J. Hay, C. Kennedy and B. Levin, *Scalar Structure Underlies Telicity in “Degree Achievements”*
+  (1999)][hay-kennedy-levin-1999]
 * [C. Kennedy and L. McNally, *Scale Structure, Degree Modification, and the Semantics of Gradable
   Predicates* (2005)][kennedy-mcnally-2005]
 * [D. R. Dowty, *Word Meaning and Montague Grammar* (1979)][dowty-1979]

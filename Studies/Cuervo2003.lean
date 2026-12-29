@@ -12,19 +12,28 @@ public import Mathlib.Data.Finset.Prod
 /-!
 # Cuervo (2003): Datives at Large
 
-This file formalizes the claim that dative arguments have structural meanings: a dative is licensed
-by an applicative head, and what it means is read off the site where that head merges in the chain
-of event introducers. A site falls in a cell of the dissertation's table of datives, an applicative
-head with the verbal head it combines with; a language's inventory is a set of cells, and [the
-meanings of a dative](##mem_dativeMeanings) are those of its licensed sites. A low applicative needs
-the theme as the complement of the root, so [the double object construction is incompatible with
-causatives and inchoatives](##not_licenses_low_of_biEventive); [English has one
-cell](##english_licenses_iff), the low applicative TO under an activity, and so takes no dative with
-a causative, an inchoative or a simple verb of change, while Spanish has the construction with
-*llegar*. A high applicative requires an animate dative, so [an inanimate dative with an inchoative
-is affected and nothing else](##spanish_dativeMeanings_inchoative), and the Spanish high applicative
-over an activity is defective, so [an unergative takes a dative clitic and no dative
-DP](##spanish_licenses_unergative_iff).
+Dative arguments have structural meanings. A dative is licensed by an applicative head, and what it
+means is read off the site where that head merges in the chain of event introducers. A site falls in
+a cell of the dissertation's table of datives, an applicative head with the verbal head it combines
+with. A language's *inventory* is a set of cells, and the meanings of a dative are those of its
+licensed sites. A low applicative needs the theme as the complement of the root, so the double
+object construction is incompatible with causatives and inchoatives. English has one cell, the low
+applicative TO under an activity, and so takes no dative with a causative, an inchoative or a simple
+verb of change, while Spanish has the construction with *llegar*. A high applicative requires an
+animate dative, so an inanimate dative with an inchoative is affected and nothing else, and the
+Spanish high applicative over an activity is defective, so an unergative takes a dative clitic and
+no dative DP.
+
+## Main results
+
+* `Cuervo2003.mem_dativeMeanings`: the meanings of a dative are those of its licensed sites.
+* `Cuervo2003.not_licenses_low_of_biEventive`: a low applicative is incompatible with causatives and
+  inchoatives.
+* `Cuervo2003.english_licenses_iff`: the cell of English.
+* `Cuervo2003.spanish_dativeMeanings_inchoative`: an inanimate dative with an inchoative is only
+  affected.
+* `Cuervo2003.spanish_licenses_unergative_iff`: an unergative takes a dative clitic and no dative
+  DP.
 
 ## Implementation notes
 
@@ -37,16 +46,16 @@ DP](##spanish_licenses_unergative_iff).
   state and as a benefactive or malefactive when it is an activity; over a change the table gives
   both, and the unintentional-responsibility reading of a dative with an inchoative is the
   experiencer reading there.
-* The English inventory is the low applicative TO under activities. The few verbs the
-  dissertation notes as accepting it idiosyncratically in other configurations (*envy*, *owe*,
-  *save*) are outside it.
-* The low relation is the verb's, as the dissertation takes it to be fixed by the verb's meaning
-  and by pragmatics: a recipient with a verb directed to the dative, a source with one directed
-  away, a possessor otherwise.
-* Dative case, clitic doubling, the movement of the dative to the subject position of
-  unaccusatives, two datives in one clause, the resultatives and particles that build complex
-  structures, and the defective applicatives of other languages are not represented. Italian is
-  left out, since the dissertation attests its double object construction with *arrivare* alone.
+* The English inventory is the low applicative TO under activities. The few verbs the dissertation
+  notes as accepting it idiosyncratically in other configurations (*envy*, *owe*, *save*) are
+  outside it.
+* The low relation is the verb's, as the dissertation takes it to be fixed by the verb's meaning and
+  by pragmatics: a recipient with a verb directed to the dative, a source with one directed away, a
+  possessor otherwise.
+* Dative case, clitic doubling, the movement of the dative to the subject position of unaccusatives,
+  two datives in one clause, the resultatives and particles that build complex structures, and the
+  defective applicatives of other languages are not represented. Italian is left out, since the
+  dissertation attests its double object construction with *arrivare* alone.
 
 ## References
 

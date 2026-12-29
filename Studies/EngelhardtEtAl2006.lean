@@ -12,14 +12,23 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Engelhardt et al. (2006): Do Speakers and Listeners Observe the Gricean Maxim of Quantity?
 
-This file formalizes the maxim of Quantity for the definite descriptions in Engelhardt, Bailey and
-Ferreira's instructions. A description under-describes an object when *the* with it does not pick
-the object out, and over-describes it when it has a modifier its bare noun does not need. Speakers
-[over-describe but do not under-describe](##speakers_overDescribe), and listeners [rate only the
-under-descriptions significantly lower](##listeners_penalize_underDescription). [*The towel* is
-undefined](##identifies_towel) in the display, not among the places the apple can be moved to.
-[Referential support is the maxim](##referentiallySupported_iff_exists_observesQuantity), so with
-one apple it [takes *on the towel* as the destination](##supports_oneReferent_iff).
+Engelhardt, Bailey and Ferreira test the maxim of Quantity on the definite descriptions of
+instructions. A description *under-describes* an object if *the* with it does not pick the object
+out, and *over-describes* it if it has a modifier its bare noun does not need. Speakers
+over-describe but do not under-describe, and listeners rate only the under-descriptions
+significantly lower. *The towel* is undefined in the display, not among the places the apple can be
+moved to. Referential support is the maxim, so with one apple it takes *on the towel* as the
+destination.
+
+## Main results
+
+* `EngelhardtEtAl2006.speakers_overDescribe`: speakers over-describe but do not under-describe.
+* `EngelhardtEtAl2006.listeners_penalize_underDescription`: listeners rate only the
+  under-descriptions significantly lower.
+* `EngelhardtEtAl2006.identifies_towel`: *the towel* is undefined in the display.
+* `EngelhardtEtAl2006.referentiallySupported_iff_exists_observesQuantity`: referential support is
+  the maxim of Quantity.
+* `EngelhardtEtAl2006.supports_oneReferent_iff`: with one apple *on the towel* is the destination.
 
 ## Implementation notes
 

@@ -10,19 +10,28 @@ public import Linglib.Core.Probability.Distributions.Logistic
 /-!
 # He, Kaiser and Iskarous (2025): Modeling sentence polarity asymmetries
 
-He, Kaiser and Iskarous model a speaker who says of a whole that it has a part, that it lacks it,
-or nothing. Under the Boolean meaning, at equal priors [the positive sentence is the likelier
-exactly when it is the cheaper](##Setting.likelihood_standardSpeaker_neg_lt_pos_iff), against
-their participants' preference for low-prior negatives. Under the fuzzy meaning [the speaker
-prefers silence to a positive sentence of low prior](##Setting.fuzzySpeaker_pos_lt_null). In the
-wonky-world model [the listener revises toward the wonky world exactly when the described state's
-prior exceeds one half](##Setting.lt_wonkiness_iff), and [the typicality she infers rises above
-the prior exactly when that belief falls](##Setting.statePrior_lt_expectedTypicality_iff).
+He, Kaiser and Iskarous model a speaker who says of a whole that it has a part, that it lacks it, or
+nothing. Under the Boolean meaning, at equal priors the positive sentence is the likelier exactly
+when it is the cheaper, against their participants' preference for low-prior negatives. Under the
+fuzzy meaning the speaker prefers silence to a positive sentence of low prior. In the wonky-world
+model the listener revises toward the wonky world exactly when the described state's prior exceeds
+one half, and the typicality the listener infers rises above the prior exactly when that belief
+falls.
+
+## Main results
+
+* `HeKaiserIskarous2025.Setting.likelihood_standardSpeaker_neg_lt_pos_iff`: at equal priors the
+  cheaper sentence is the likelier.
+* `HeKaiserIskarous2025.Setting.fuzzySpeaker_pos_lt_null`: the fuzzy speaker prefers silence to a
+  positive sentence of low prior.
+* `HeKaiserIskarous2025.Setting.lt_wonkiness_iff`: when the listener revises toward the wonky world.
+* `HeKaiserIskarous2025.Setting.statePrior_lt_expectedTypicality_iff`: when the inferred typicality
+  rises above the prior.
 
 ## Implementation notes
 
-* The sigmoid of (13) in the wonky world takes that world's prior of the positive state, one
-  half; the paper does not say which prior it takes there.
+* The sigmoid of (13) in the wonky world takes that world's prior of the positive state, one half;
+  the paper does not say which prior it takes there.
 * The `P(world)` of (17) is the listener's posterior over the worlds, as the prose around it says.
 * The wonkiness depends on the polarity only through the cost, so the polarities coincide at equal
   costs; the paper's costs differ, and its remark that the model does not differentiate the

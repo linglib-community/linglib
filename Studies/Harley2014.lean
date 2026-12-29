@@ -18,40 +18,42 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Harley (2014): On the identity of roots
 
-This file formalizes Harley's argument that a root of List 1 is individuated neither by
-its form nor by its meaning but by an index, on which the Vocabulary Items of List 2 and the
-interpretations of List 3 are both keyed. Hiaki root suppletion (√322, *vuite* ~ *tenne* 'run')
-shows that roots must already be distinct when their items compete, since an item conditioned
-by number would otherwise block every less specified root, and that phonologically individuated
-roots would turn suppletion into rewriting; the caboodle item *cahoot* shows an interpretation
-bound to one frame with no Elsewhere, so a root is not a concept either. `spellout` realizes a
-root at its insertion site by the Subset Principle over the Hiaki vocabulary. The site is read
-off the clause, as the root's own features with those of its sisters below: the internal argument
-is merged as the root's sister and the external argument as the specifier of Voice, so the site
-holds the root's index and the number of the internal argument alone.
-`run_isProperlySuppletive` and `cahoot_interp_gap` are the two flanks. Since [a root's form
-depends on its internal argument alone](##dependsOn_spellout), [suppletion is conditioned
-ergatively](##isErgative_conditions), an ergative–absolutive pattern in a
-nominative–accusative language that
-[agreement does not follow](##suppletion_not_agreement), and [the suppletive intransitives are
-unaccusative](##eq_internal_of_spellout_ne).
+Harley argues that a root is individuated neither by its form nor by its meaning but by an *index*,
+on which both the Vocabulary Items and the interpretations are keyed. Hiaki root suppletion, as in
+*vuite* ~ *tenne* 'run', shows that roots must already be distinct when their items compete, since
+an item conditioned by number would otherwise block every less specified root. The caboodle item
+*cahoot* shows an interpretation bound to one frame with no Elsewhere, so a root is not a concept
+either.
 
-The syntactic evidence of §3.1 that roots take complements is formalized on the configurations of
-`DistributedMorphology.RootCategorization`. With the argument the sister of the root and adjuncts
-adjoined to nP, *one*, an nP anaphor, strands an adjunct and not the argument (`oneStrands_iff`),
-and if a selection restriction relates an argument to the head it is merged with, the noun and
-the verb of one root share their restriction on the object exactly when the root takes the
-object as its complement (`selector_eq_iff`).
+The internal argument is merged as the root's sister and the external argument as the specifier of
+Voice, so the insertion site of a root holds its index and the number of the internal argument
+alone. Suppletion is therefore conditioned ergatively, an ergative–absolutive pattern in a
+nominative–accusative language that agreement does not follow, and the suppletive intransitives are
+unaccusative.
+
+Roots also take complements (§3.1). With the argument the sister of the root and adjuncts adjoined
+to nP, *one*, an nP anaphor, strands an adjunct and not the argument. If a selection restriction
+relates an argument to the head it is merged with, the noun and the verb of one root share their
+restriction on the object exactly when the root takes the object as its complement.
+
+## Main results
+
+* `Harley2014.dependsOn_spellout`: the form of a root depends on its internal argument alone.
+* `Harley2014.isErgative_conditions`: suppletion is conditioned ergatively.
+* `Harley2014.suppletion_not_agreement`: agreement does not follow the pattern of suppletion.
+* `Harley2014.oneStrands_iff`: *one* strands an adjunct and not the argument.
+* `Harley2014.selector_eq_iff`: when the noun and the verb of a root share their restriction on the
+  object.
 
 ## Implementation notes
 
-Footnote 16 settles the Elsewhere direction: the impersonal passive, whose argument is
-syntactically absent, surfaces as *tenne*, so *tenne* is the Elsewhere form and *vuite* is
-conditioned by a singular internal argument, as in the paper's (14); its (7) is a first pass with
-the roles reversed. The paper indexes only √322 and √548, the other indices here are arbitrary
-distinct ones, and the caboodle frame of (16) is recorded by its categorizing head. Example
-numbers follow the revised manuscript (LingBuzz 001527); the paper's Hiaki examples are the rows
-of `Data/Examples/Harley2014.json`.
+Footnote 16 settles the Elsewhere direction: the impersonal passive, whose argument is syntactically
+absent, surfaces as *tenne*, so *tenne* is the Elsewhere form and *vuite* is conditioned by a
+singular internal argument, as in the paper's (14); its (7) is a first pass with the roles reversed.
+The paper indexes only √322 and √548, the other indices here are arbitrary distinct ones, and the
+caboodle frame of (16) is recorded by its categorizing head. Example numbers follow the revised
+manuscript (LingBuzz 001527); the paper's Hiaki examples are the rows of
+`Data/Examples/Harley2014.json`.
 
 ## References
 

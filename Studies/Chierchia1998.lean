@@ -18,29 +18,27 @@ public import Studies.Carlson1977
 /-!
 # Chierchia (1998): Reference to kinds across languages
 
-A kind is an individual concept whose value at a situation is the sum of its instances. The
-operator ∪ takes that value to the set of its parts, and ∩ takes the extension of a property to
-its largest member, where the resulting concept is a kind. The plural of a set of atoms holds of
-the individuals outside the set whose atoms are all in it. The Nominal Mapping Parameter sets
-whether the nouns of a language denote kinds, so that they are arguments, properties, so that
-they are predicates, or either.
+A *kind* is an individual concept whose value at a situation is the sum of its instances. The
+operator ∪ takes that value to the set of its parts, and ∩ takes the extension of a property to its
+largest member, where the resulting concept is a kind. The plural of a set of atoms holds of the
+individuals outside the set whose atoms are all in it. The *Nominal Mapping Parameter* sets whether
+the nouns of a language denote kinds, so that they are arguments, properties, so that they are
+predicates, or either.
 
-Where nouns denote kinds, the extension of a noun is ∪ of its kind. That set is closed downward,
-so it has no plural in an atomic domain, and it is a set of atoms only where the value of the
-kind is an atom, so that a numeral finds no atoms to count without a classifier. Such a language
-admits every bare nominal as an argument, and one whose nouns denote properties admits none
-unless it has a null determiner, which a governing head licenses. A language with both settings
-admits a bare nominal where ∩ is defined for it or where no determiner lexicalizes the definite
-or the existential shift. With its two articles English admits a bare singular exactly where ∩
-is defined, which it is not for a singular property, and Russian, with no article, admits every
-bare nominal.
+Where nouns denote kinds, the extension of a noun is ∪ of its kind. That set is closed downward, so
+it has no plural in an atomic domain, and it is a set of atoms only where the value of the kind is
+an atom, so that a numeral finds no atoms to count without a classifier. Such a language admits
+every bare nominal as an argument, and one whose nouns denote properties admits none unless it has a
+null determiner, which a governing head licenses. A language with both settings admits a bare
+nominal where ∩ is defined for it or where no determiner lexicalizes the definite or the existential
+shift. With its two articles English admits a bare singular exactly where ∩ is defined, which it is
+not for a singular property, and Russian, with no article, admits every bare nominal.
 
-An English bare plural is shifted by ∩ where ∩ is defined for it and by ∃ otherwise. The first
-is the name of a kind and the second a quantifier. A predicate of objects applies to a kind by
-existential quantification over its instances. Raised over an operator, a kind leaves a trace
-that is a kind, so it has the reading it has in place, while the quantifier has a second
-reading. In a generic sentence the instances of the kind are in the restriction of the generic
-operator.
+An English bare plural is shifted by ∩ where ∩ is defined for it and by ∃ otherwise. The first is
+the name of a kind and the second a quantifier. A predicate of objects applies to a kind by
+existential quantification over its instances. Raised over an operator, a kind leaves a trace that
+is a kind, so it has the reading it has in place, while the quantifier has a second reading. In a
+generic sentence the instances of the kind are in the restriction of the generic operator.
 
 ## Main definitions
 
@@ -50,53 +48,51 @@ operator.
 * `Chierchia1998.Language.AdmitsBare`: the bare nominals a sampled language admits, with its null
   determiner where it has one.
 * `Chierchia1998.Argument`: a kind or a quantifier, with its readings in place and raised.
-* `Chierchia1998.dogsBark`, `Chierchia1998.computersRoute`: two generic sentences with bare
-  plurals.
+* `Chierchia1998.dogsBark`, `Chierchia1998.computersRoute`: two generic sentences with bare plurals.
 
 ## Implementation notes
 
-The atomicity of the domain enters as hypotheses, since the individuals have no null element:
-every individual has an atom as a part, and an individual is part of whatever its atoms are part
-of. Link's nonempty sets of atoms meet both. The identification of the plural with the closure
-under sums less the atoms takes two more: an atom that is part of a sum is part of a summand,
-which holds in Link's model, and every individual is a finite sum of atoms, which holds there
-only of the finite individuals.
+The atomicity of the domain enters as hypotheses, since the individuals have no null element: every
+individual has an atom as a part, and an individual is part of whatever its atoms are part of.
+Link's nonempty sets of atoms meet both. The identification of the plural with the closure under
+sums less the atoms takes two more: an atom that is part of a sum is part of a summand, which holds
+in Link's model, and every individual is a finite sum of atoms, which holds there only of the finite
+individuals.
 
 The set of kinds is a parameter, and its property that no kind has a singular instance in every
-situation is a hypothesis, read as: no kind is singular in every situation where it has a value.
-The restriction of kinds to concepts that identify classes of objects with a sufficiently regular
-function or behavior is not formalized. A weaker condition, that no kind be necessarily
-instantiated by one individual, would not exclude ∩ of a singular property with no instance in
-some situation. The identity ∪∩P = P ∪ AT_P for a plural P is stated with AT_P the atoms beneath
-members of P: read as the singular property itself, it fails at a situation with exactly one
-instance, where the plural has no member.
+situation is a hypothesis, read as: no kind is singular in every situation where it has a value. The
+restriction of kinds to concepts that identify classes of objects with a sufficiently regular
+function or behavior is not formalized. A weaker condition, that no kind be necessarily instantiated
+by one individual, would not exclude ∩ of a singular property with no instance in some situation.
+The identity ∪∩P = P ∪ AT_P for a plural P is stated with AT_P the atoms beneath members of P: read
+as the singular property itself, it fails at a situation with exactly one instance, where the plural
+has no member.
 
-A sampled language's setting of the parameter and whether it has a null determiner are the
-paper's, and its blocking is derived from the determiner inventory of its language file. The null
-determiner is licensed under government alone, and under it a shift is chosen as in a language
-with both settings. A predicate of kinds needs ∩ where nouns can be predicates. A mass noun, and
-a noun of a language without number, has general number, which no article of the language files
-selects. The kinds of the model in which the examples are checked are all the concepts that the
-condition on kinds allows, so there every plural and mass extension has a kind. The Italian
-example with a bare plural object beside the starred subject is entered as acceptable, as the
-text describes it.
+A sampled language's setting of the parameter and whether it has a null determiner are the paper's,
+and its blocking is derived from the determiner inventory of its language file. The null determiner
+is licensed under government alone, and under it a shift is chosen as in a language with both
+settings. A predicate of kinds needs ∩ where nouns can be predicates. A mass noun, and a noun of a
+language without number, has general number, which no article of the language files selects. The
+kinds of the model in which the examples are checked are all the concepts that the condition on
+kinds allows, so there every plural and mass extension has a kind. The Italian example with a bare
+plural object beside the starred subject is entered as acceptable, as the text describes it.
 
-Carlson's instance relation is part-of in the model of his comparison, so a kind is an instance
-of itself. The generic operator is the conditional over the normal cases of a normality order.
+Carlson's instance relation is part-of in the model of his comparison, so a kind is an instance of
+itself. The generic operator is the conditional over the normal cases of a normality order.
 
 ## TODO
 
-* The paper predicts that no numeral combines with a noun directly in a language whose nouns
-  denote kinds. The Mandarin and Japanese noun entries are not checked against it; the Mandarin
-  file enters the measure noun *tiān* 'day' as counted without a classifier.
+* The paper predicts that no numeral combines with a noun directly in a language whose nouns denote
+  kinds. The Mandarin and Japanese noun entries are not checked against it; the Mandarin file enters
+  the measure noun *tiān* 'day' as counted without a classifier.
 * The examples with numerals and classifiers or measure phrases, in Mandarin and Russian, are
   entered and no theorem reads them.
-* Licensing of the null determiner by focus, and its failure under an individual-level predicate,
-  as in *Leo odia gatti*, where the object is governed and the sentence is out, are not modelled.
-  The Italian examples from the section on Romance beyond the two on government are not entered.
-* The Russian singular generic *sobaka obycnoe zyvotnoe* is acceptable and has the features of
-  the starred singular with *vymerli*; the mass reading of the generic definite singular, with
-  which the paper sets it, is not formalized.
+* Licensing of the null determiner by focus, and its failure under an individual-level predicate, as
+  in *Leo odia gatti*, where the object is governed and the sentence is out, are not modelled. The
+  Italian examples from the section on Romance beyond the two on government are not entered.
+* The Russian singular generic *sobaka obycnoe zyvotnoe* is acceptable and has the features of the
+  starred singular with *vymerli*; the mass reading of the generic definite singular, with which the
+  paper sets it, is not formalized.
 * The plurals without a kind, such as *parts of that machine*, are not among the rows.
 
 ## References

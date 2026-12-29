@@ -17,13 +17,23 @@ public import Linglib.Languages.English.Pronouns
 Guerrini and Wehbe derive homogeneity by presuppositional exhaustification. A plural definite
 contributes Bar-Lev's existential pluralization, and the operator `pex` of Del Pinal, Bassi and
 Sauerland asserts it while presupposing that its subdomain alternatives are all true or all false.
-Accommodating the presupposition [yields the universal reading](##pexPlural_eq_true_iff), and
-pruning alternatives [weakens it](##pexPlural_subDisjsOfCard_eq_true_iff) to a non-maximal one.
-Under negation the negated existential already entails the presupposition, so
-[pruning has no effect](##pexPlural_eq_false_iff), and a non-maximal reading
-[needs local accommodation](##localAccommodation_pruned_eq_true_iff) below negation. Homogeneity is
-thus a presupposition, and a plural definite is odd
-[where accommodating it leaves the assertion uninformative](##judgments).
+Accommodating the presupposition yields the universal reading, and pruning alternatives weakens it
+to a non-maximal one. Under negation the negated existential already entails the presupposition, so
+pruning has no effect, and a non-maximal reading needs local accommodation below negation.
+Homogeneity is thus a presupposition, and a plural definite is odd where accommodating it leaves the
+assertion uninformative.
+
+## Main results
+
+* `GuerriniWehbe2025.pexPlural_eq_true_iff`: accommodating the presupposition yields the universal
+  reading.
+* `GuerriniWehbe2025.pexPlural_subDisjsOfCard_eq_true_iff`: pruning alternatives weakens it to a
+  non-maximal one.
+* `GuerriniWehbe2025.pexPlural_eq_false_iff`: pruning has no effect under negation.
+* `GuerriniWehbe2025.localAccommodation_pruned_eq_true_iff`: a non-maximal reading under negation
+  needs local accommodation.
+* `GuerriniWehbe2025.judgments`: a plural definite is odd where accommodation leaves the assertion
+  uninformative.
 
 ## Implementation notes
 
@@ -31,24 +41,21 @@ thus a presupposition, and a plural definite is odd
   and the alternatives are his subdomain alternatives, the sub-disjunctions, all of which are
   innocently includable.
 * `pex` is `Exhaustification.pexII`, whose homogeneity presupposition ranges over the relevant
-  includable alternatives other than the prejacent. The paper's statement for the plural ranges
-  over every subdomain, the whole domain among them. The two agree wherever some relevant
-  alternative is true when the prejacent is, as in every case here.
+  includable alternatives other than the prejacent. The paper's statement for the plural ranges over
+  every subdomain, the whole domain among them. The two agree wherever some relevant alternative is
+  true when the prejacent is, as in every case here.
 * The common ground is a set of worlds. A sentence is informative once its presupposition is
   accommodated when it is false somewhere in the common ground
   (`Presupposition.inter_dom_subset_posExt_iff`).
-* The higher `pex` over a negated plural does not change its truth conditions and is not
-  modelled, and local accommodation below negation is the positive case for the negated
-  predicate.
+* The higher `pex` over a negated plural does not change its truth conditions and is not modelled,
+  and local accommodation below negation is the positive case for the negated predicate.
 * A row of §3 holds a plural definite and, as its alternatives, the quantified counterparts the
   paper judges in the same context. Each sentence is linked to the language file entries it shows:
   the article, possessive, quantifier or polarity item of its noun phrase and its negative
-  auxiliary, each
-  [attested among its words](##rows_attested). Whether it is quantified and whether it is
-  negative are read off the entries. What its context establishes is stated here from the paper's
-  description of the context, as is that *lose* is the antonym of *win*, which the language file
-  does
-  not relate. Worlds record which of two atoms satisfy the context's predicate.
+  auxiliary, each [attested among its words](##rows_attested). Whether it is quantified and whether
+  it is negative are read off the entries. What its context establishes is stated here from the
+  paper's description of the context, as is that *lose* is the antonym of *win*, which the language
+  file does not relate. Worlds record which of two atoms satisfy the context's predicate.
 
 ## TODO
 

@@ -17,19 +17,17 @@ public import Studies.George2008
 George compares two accounts of presupposition projection, Peters' trivalent connectives and Heim's
 updates of contexts, and extends the first to quantifiers.
 
-Heim's connectives and Beaver's disjunction are built from five operations on updates: the null
-update, sequencing, difference, union and intersection. We take these as the function symbols of a
-first-order language, the toolbox, which is interpreted on updates and also on the three truth
-values, where sequencing is Peters' conjunction and the other operations are Weak Kleene. The map
-from a trivalent proposition to its update is an embedding of structures. A connective built with
-the toolbox, that is, a term of the language, is therefore computed on updates world by world, from
-the truth values of its arguments. The conjunction that is defined only when its conjuncts have the
-same presuppositions is not of this kind. Terms are moreover sequential: where a term is undefined,
-one of its undefined arguments has to be given a value before the term has one. It follows that
-the toolbox contains exactly three conjunctions, which are Peters', its mirror image and that of
-Weak Kleene.
+Heim's connectives and Beaver's disjunction are built from five operations on updates, the null
+update, sequencing, difference, union and intersection. These are the *toolbox*, a first-order
+language interpreted on updates and also on the three truth values, where sequencing is Peters'
+conjunction and the other operations are Weak Kleene. A connective built with the toolbox, that is,
+a term of the language, is therefore computed on updates world by world, from the truth values of
+its arguments. The conjunction that is defined only when its conjuncts have the same presuppositions
+is not of this kind. Terms are moreover *sequential*. Where a term is undefined, one of its
+undefined arguments has to be given a value before the term has one. It follows that the toolbox
+contains exactly three conjunctions, which are Peters', its mirror image and that of Weak Kleene.
 
-Peters' connectives are the deployments of the classical ones, and a quantifier is deployed in the
+Peters' connectives are the *deployments* of the classical ones, and a quantifier is deployed in the
 same way. *Everybody has stopped smoking* then entails that everybody has smoked, but presupposes it
 only of a domain with at most one member. In general the deployment of `Q` has a universal
 entailment when `Q` is true of no two consecutive numbers, and a universal anti-entailment when it

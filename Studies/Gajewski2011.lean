@@ -23,20 +23,13 @@ public import Studies.Zwarts1998
 /-!
 # Gajewski (2011): Licensing strong NPIs
 
-Weak negative polarity items such as *any* and *ever* occur under every downward entailing
-operator, and under *only*, conditionals and adversatives, which are downward entailing only
-modulo presupposition. Strong items such as *in weeks*, *either* and punctual *until* occur under
-*no* and not under *at most five*, *only*, a conditional or an adversative. Zwarts's condition on
-the strong items is anti-additivity. Gajewski's is downward entailment alone, checked on a richer
-meaning: a weak item ignores the presupposition and the direct implicature of the operator over
-it, and a strong item counts both.
-
-This file predicts the judgments from the sentences. A small grammar pairs each derivation with
-its words, spelled by the entries of the English language files, and with its truth conditions in
-a model. A derivation puts a verb phrase under an operator, and the operator denotes a function
-from properties to trivalent propositions, whatever its category. The two conditions are then one
-definition each, and a sentence is predicted acceptable when the operator of its parse licenses
-every polarity item in the verb phrase. The same parses give the paper's entailments.
+Weak negative polarity items such as *any* and *ever* occur under every downward entailing operator,
+and under *only*, conditionals and adversatives, which are downward entailing only modulo
+presupposition. Strong items such as *in weeks*, *either* and punctual *until* occur under *no* and
+not under *at most five*, *only*, a conditional or an adversative. Zwarts's condition on the strong
+items is anti-additivity. Gajewski's is downward entailment alone, checked on a richer meaning. A
+weak item ignores the presupposition and the direct implicature of the operator over it, and a
+strong item counts both.
 
 A downward entailing meaning that is true of some property is true of the empty one, the property
 that nothing has. *Few* and *at most five* implicate that some individual has the property, *only*
@@ -47,16 +40,16 @@ are therefore those whose enriched meaning is true of the empty property.
 *Few* is downward entailing, not anti-additive, and attested with strong items. On Gajewski's
 account it fails only through its implicature, and an operator close enough to the end of its scale
 can be read with its stronger scale-mate left off, in which case it has none. Close enough means
-*Intolerant*: false of each argument or of its complement. *Few* is Intolerant and *at most five*
-is not. Every anti-additive function that is not constant is Intolerant, and Intolerance is
+*Intolerant*, that is, false of each argument or of its complement. *Few* is Intolerant and *at most
+five* is not. Every anti-additive function that is not constant is Intolerant, and Intolerance is
 Zwarts's consistency.
 
 ## Implementation notes
 
 * The conditions of the paper are stated on constituents of a logical form and also cover
-  intervention by an operator between the licenser and the item. Here they are read on the
-  meaning of the licenser as a function of the verb phrase, which is the case of a single licenser
-  with nothing between.
+  intervention by an operator between the licenser and the item. Here they are read on the meaning
+  of the licenser as a function of the verb phrase, which is the case of a single licenser with
+  nothing between.
 * The paper states the condition on implicatures and the one on presuppositions separately. No
   operator here has both an implicature and a presupposition, and the enriched meaning counts the
   two at once.
@@ -65,8 +58,8 @@ Zwarts's consistency.
   meaning already fails.
 * *Only* ranges over all the individuals of the model, and the conditional has the meaning of von
   Fintel's counterfactual over a modal horizon.
-* *Between*, *only*, *sorry*, the numerals, *Camels*, *weeks* and *Friday* have no entries
-  here and are spelled in the grammar.
+* *Between*, *only*, *sorry*, the numerals, *Camels*, *weeks* and *Friday* have no entries here and
+  are spelled in the grammar.
 * The licenser and strength recorded with each example are checked against the parses. They feed a
   statement only for the three attested sentences with *few* that are outside the grammar.
 
@@ -76,8 +69,8 @@ Zwarts's consistency.
   uses to exclude strong items from existential sentences. The library has one *few*, the
   proportional one.
 * Strong items are reported bad in the restrictors of *every* and *no*, which the paper attributes
-  to an existence presupposition. The library's *every* and *no* carry no presupposition in
-  their restrictors and would license the strong items there.
+  to an existence presupposition. The library's *every* and *no* carry no presupposition in their
+  restrictors and would license the strong items there.
 * The paper leaves *fewer than one*, *exactly zero* and *fewer than a third* unexplained.
 
 ## References

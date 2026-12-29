@@ -8,18 +8,27 @@ public import Linglib.Pragmatics.RSA.Uniform
 # Cohn-Gordon, Goodman and Potts (2019): An Incremental Iterated Response Model of Pragmatics
 
 A prefix followed by a word, or by the end of the utterance, means the share of its complete
-continuations true of a referent, and the chain rule over the word-level speaker's choices makes
-her an autoregressive sequence model whose string law, like the global speaker's, is [a
-distribution over complete utterances](##ReferenceGame.stringMeasure_incS1_setOf_true); her
-[greedy unrolling is weakly informative](##ReferenceGame.IsGreedy.isWeaklyInformative). The two
-speakers [disagree about the red dress](##global_prefers_red_dress_incremental_prefers_dress) and
-about redundant adjectives in English but [agree in Spanish](##Spanish.incremental_eq_global),
-and the listener who hears *red* [anticipates the red hat](##listener_anticipation).
+continuations true of a referent, and the chain rule over the choices of a word-level speaker gives
+an autoregressive sequence model. Its string law, like that of the *global* speaker, who chooses
+whole utterances, is a distribution over complete utterances, and its greedy unrolling is weakly
+informative. The two speakers disagree about the red dress and about redundant adjectives in English
+but agree in Spanish, and the listener who hears *red* anticipates the red hat.
+
+## Main results
+
+* `CohnGordonEtAl2019.ReferenceGame.stringMeasure_incS1_setOf_true`: the string law is a
+  distribution over complete utterances.
+* `CohnGordonEtAl2019.ReferenceGame.IsGreedy.isWeaklyInformative`: the greedy unrolling is weakly
+  informative.
+* `CohnGordonEtAl2019.global_prefers_red_dress_incremental_prefers_dress`: the two speakers disagree
+  about the red dress.
+* `CohnGordonEtAl2019.Spanish.incremental_eq_global`: they agree in Spanish.
+* `CohnGordonEtAl2019.listener_anticipation`: the listener who hears *red* anticipates the red hat.
 
 ## Implementation notes
 
-* The paper's STOP token is the end symbol `none` of the sequence model, so a complete utterance
-  may begin another and no game needs a stop word.
+* The paper's STOP token is the end symbol `none` of the sequence model, so a complete utterance may
+  begin another and no game needs a stop word.
 * A context that continues toward no utterance true of any referent, which no string of positive
   probability reaches, ends the string; the paper does not define the speaker there.
 * The cost of one per word is generalized to any `c`; before the utterance can end, a cost that

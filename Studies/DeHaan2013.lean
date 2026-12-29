@@ -13,27 +13,34 @@ public import Linglib.Languages.Romance.French.Evidentiality
 # de Haan (2013): Semantic Distinctions of Evidentiality
 
 De Haan's WALS map codes a language as having no grammatical evidentials, indirect ones only, or
-direct and indirect ones, counting every grammaticalized evidential, auxiliaries and particles
-among them; [an inventory of direct evidentials alone has no value](##value?_eq_none_iff). The
-map's value of each language with a language file is [that of what de Haan
-counts](##lookup_walsCode): its
-evidentials, its evidentiality strategies, and for Turkish, Bulgarian and Georgian a past read as
-witnessed, which [makes an A1 system](##realizes_a1). Aikhenvald counts the evidentials alone, so
-the map agrees with her [where a language has neither of the others](##lookup_walsCode_of_nil).
-Of her kinds only A5 is off the map, and its one language, Euchee, is [coded without
-evidentials](##euchee), after a grammar that takes the auditory *-ke* for a locative.
+direct and indirect ones, counting every grammaticalized evidential, auxiliaries and particles among
+them. An inventory of direct evidentials alone has no value. The map's value of each language with a
+language file is that of what de Haan counts, namely its evidentials, its evidentiality strategies,
+and for Turkish, Bulgarian and Georgian a past read as witnessed, which makes an A1 system.
+Aikhenvald counts the evidentials alone, so the map agrees with her where a language has neither of
+the others. Of her kinds only A5 is off the map, and its one language, Euchee, is coded without
+evidentials, after a grammar that takes the auditory *-ke* for a locative.
+
+## Main results
+
+* `DeHaan2013.value?_eq_none_iff`: an inventory has no value if and only if it has evidentials and
+  all are direct.
+* `DeHaan2013.lookup_walsCode`: the map's value of each language with a language file.
+* `DeHaan2013.realizes_a1`: the past read as witnessed makes an A1 system.
+* `DeHaan2013.lookup_walsCode_of_nil`: the map agrees with Aikhenvald where a language has only
+  evidentials.
+* `DeHaan2013.euchee`: the one language of the kind A5 is coded without evidentials.
 
 ## Implementation notes
 
 The pasts read as witnessed are this file's terms, not language file entries, since Aikhenvald reads
-the Turkish *-dI* and the Bulgarian aorist as evidentiality-neutral. The chapter glosses *-dI* as
-a direct evidential and lists Georgian among the languages contrasting witnessed with unwitnessed
+the Turkish *-dI* and the Bulgarian aorist as evidentiality-neutral. The chapter glosses *-dI* as a
+direct evidential and lists Georgian among the languages contrasting witnessed with unwitnessed
 pasts; the map codes Bulgarian after Friedman, whose confirmative past Aikhenvald takes for the
 firsthand of an A1 system. The strategies the language files record are grammatical forms, which de
 Haan counts; a complementation strategy, biclausal, he would not. The chapter sets French apart from
 the other Romance languages without naming the form it counts, so that it is the conditional is this
-file's reading. Kashaya is placed on the map by
-the paradigm of a spontaneous remark.
+file's reading. Kashaya is placed on the map by the paradigm of a spontaneous remark.
 
 ## TODO
 

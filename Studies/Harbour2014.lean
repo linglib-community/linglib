@@ -16,15 +16,13 @@ public import Linglib.Data.Examples.Readers
 
 Harbour characterizes the approximative numbers, paucal and greater plural, by a feature
 `[±additive]` of additive closure, beside the `[±atomic]` and `[±minimal]` that give the exact
-numbers. Each feature acts on a lattice of atoms and their sums, and the same two parameters
-govern all three: whether a feature is active on Number⁰ (22) and whether its two values may
-cooccur (23). A sociosemantic convention fixes the height of the cut `[±additive]` induces (14).
-A parameter setting generates a number system, the feature bundles with nonempty denotation, and
-the typology of Table 3 and the implications `Number.universals` are claims about these systems.
-Without `[±additive]`, a setting with `[±atomic]` gives a referent of `k` individuals [the value
-`Number.ofCard` gives](##Harbour2014.Setting.number_eq_ofCard), so conjoined noun phrases
-resolve to the value of the sum of their cardinalities; [an approximative value rules such
-resolution out](##Harbour2014.Setting.factorsThrough_number_iff).
+numbers. Each feature acts on a lattice of atoms and their sums, and the same two parameters govern
+all three, whether a feature is active on Number⁰ (22) and whether its two values may cooccur (23).
+A sociosemantic convention fixes the height of the cut `[±additive]` induces (14). A parameter
+setting generates a number system, the feature bundles with nonempty denotation, and the typology of
+Table 3 is a claim about these systems. Without `[±additive]`, a setting with `[±atomic]` gives a
+referent a value fixed by its cardinality, so conjoined noun phrases resolve to the value of the sum
+of their cardinalities. An approximative value rules such resolution out.
 
 In the lattice of a person with participants `[+additive]` selects the participants alone together
 with what lies above the cut, since a referent contained in all the others is additive. That region
@@ -32,24 +30,34 @@ is not convex, which keeps `[±additive]` from being the only feature of a syste
 first or second person is `[+additive]` where a third person's is `[−additive]`.
 
 The features of a bundle compose in a fixed order. In another order a setting yields the numbers of
-a setting no richer, as [harbour-2011] observes of the reverse order, unless `[−atomic]` applies
-between the two values of `[±minimal]`.
+a setting no richer, as Harbour observes of the reverse order, unless `[−atomic]` applies between
+the two values of `[±minimal]`.
 
 A bundle is used where no more specific bundle of the system is true, and on the person lattices
-this is presuppositional strengthening, the competition that gives an unmarked person or number
-feature its use elsewhere in the library.
+this is presuppositional strengthening.
 
 ## Main definitions
 
-* `Setting`, `Convention`: parameter settings and the placement of the cuts.
-* `Setting.number`: the value a setting gives a third-person referent of `k` individuals.
-* `cuts`: the horizontal cuts of a person lattice at two heights.
-* `Setting.cell`: the region a bundle denotes in a setting, less those of more specific bundles.
-* `Bundle.grades`, `Setting.grades`: the strata of a bundle's region and of its cell.
-* `Setting.system`: the number system a setting generates.
-* `Setting.regions`: the inhabited regions of a setting under a given order of composition.
-* `Generates`, `Requires`: the legitimate settings as a formal context, and the order of its
-  attribute concepts that (34) reads off them, one number requiring another.
+* `Harbour2014.Setting`, `Harbour2014.Convention`: parameter settings and the placement of the cuts.
+* `Harbour2014.Setting.number`: the value a setting gives a third-person referent of `k`
+  individuals.
+* `Harbour2014.cuts`: the horizontal cuts of a person lattice at two heights.
+* `Harbour2014.Setting.cell`: the region a bundle denotes in a setting, less those of more specific
+  bundles.
+* `Harbour2014.Bundle.grades`, `Harbour2014.Setting.grades`: the strata of a bundle's region and of
+  its cell.
+* `Harbour2014.Setting.system`: the number system a setting generates.
+* `Harbour2014.Setting.regions`: the inhabited regions of a setting under a given order of
+  composition.
+* `Harbour2014.Generates`, `Harbour2014.Requires`: the legitimate settings as a formal context, and
+  the order of its attribute concepts that (34) reads off them, one number requiring another.
+
+## Main results
+
+* `Harbour2014.Setting.number_eq_ofCard`: without `[±additive]` the value of a referent is fixed by
+  its cardinality.
+* `Harbour2014.Setting.factorsThrough_number_iff`: when conjoined noun phrases resolve by their
+  values.
 
 ## Implementation notes
 

@@ -27,13 +27,8 @@ John and Bill each name a height, with no mountain in mind. Moved above *want*, 
 heights wanted. The reading on which John wants to outclimb the others is false in the same
 situation, and there is no mountain that John wants to climb.
 
-Last, Heim turns to an entry with no argument for an individual: *-est* holds of a property of
-degrees and a class of such properties when the property has a degree that no other in the class
-has. This is the first entry with the properties themselves for individuals. The two agree when no
-two individuals compared have the same property. Properties identified with their sets of degrees do
-not meet that condition when two people are equally tall, and *John is tallest* then says only that
-nobody is taller than John. With properties of worlds and degrees it is enough that the two differ
-in height at some world.
+Heim also considers an entry with no argument for an individual. On it *-est* holds of a property of
+degrees and a class of such properties if the property has a degree that no other in the class has.
 
 ## Implementation notes
 

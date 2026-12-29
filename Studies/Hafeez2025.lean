@@ -11,69 +11,60 @@ public import Linglib.Syntax.Voice.Causativization
 /-!
 # Hafeez (2025): Agentivity and causation in Urdu
 
-A *scene* is a causal chain classified by three variables: its causer, an intentional human
-(IHCr), an accidental human (AHCr) or a natural force (NFCr); its second participant, a
-controlling human causee (ContrHCEAF), a physically or a psychologically impacted human
-(PhysImpHCEAF, PsychImpHCEAF) or an inanimate affectee (InanCEAF); and whether a third participant
-mediates the chain (Mediation). A *scene type* is a conjunction of signed predictors such as
-[+IHCr, -Mediation, +InanCEAF], denoting the scenes that have each of them (`denote`). The
-scenes the clip design stages are those whose mediated chains pass through a human (`design`).
+A *scene* is a causal chain classified by three variables. Its causer is an intentional human, an
+accidental human or a natural force. Its second participant is a controlling human causee, a
+physically or psychologically impacted human, or an inanimate affectee. A third participant may
+*mediate* the chain. A *scene type* is a conjunction of signed predictors such as [+IHCr,
+-Mediation, +InanCEAF], and it denotes the scenes that have each of them.
 
-[hafeez-2025] has twelve raters judge a description of each of the 43 clips of the Causality
-Across Languages project in each of seven Urdu response types, and fits one conditional inference
-tree per response type: a binary tree whose inner nodes test a signed predictor, so that its
-leaves are pairwise disjoint and cover the scenes (`pairwise_disjoint_leaves`,
-`foldr_sup_leaves`). The *prototype* of a response type is the set of scenes of the leaf with the
-highest share of ceiling ratings, when that share exceeds 50%, and empty otherwise (`prototype`).
-The trees of `tree` have the leaves the dissertation tabulates (`cells_tree`), and the prototypes
-derived from them are the ones it states (`prototype_inter_design`); the lexical dative has none
-(`prototype_eq_empty_iff`).
+Hafeez has twelve raters judge a description of each of the 43 clips of the Causality Across
+Languages project in each of seven Urdu response types, and fits one conditional inference tree per
+response type. The leaves of a tree are pairwise disjoint and cover the scenes. The *prototype* of a
+response type is the set of scenes of the leaf with the highest share of ceiling ratings, if that
+share exceeds 50%, and empty otherwise.
 
-The response types are the lexical ergative LEX-ERG (ergative causer, transitive verb), the
-lexical instrumental LEX-INST (instrumental causer, intransitive verb), the lexical dative
-LEX-DAT (dative causee or affectee, infinitive and light verb), the morphological causative verb
-MCV (the indirect causative *-va*), the adverbial ADV (two clauses joined by *keyoonkeh*
-'because'), the non-sentential cause adjunct NCA (a cause NP with *=par*, *wajhan=se* or *=se*)
-and the non-sentential causer adjunct NCrA (a causer NP with *wajhan=se*).
+The response types are the lexical ergative, instrumental and dative, the morphological causative
+verb with the indirect causative *-va*, two clauses joined by *keyoonkeh* 'because', and two
+adjuncts, one naming a cause and one a causer.
 
-Agentivity has three degrees, from intentionality and control (`Degree.of`): full for an
-intentional actor in control, induced for a causee in control of an action it was induced to
-perform, and marginal for a human involved without intention or control. The prototypes fix the
-degrees of the participants: the LEX-ERG causer is fully agentive (`lexErg_full`), the MCV
-prototype pairs a fully agentive causer with an induced causee (`mcv_full_induced`), and the NCrA
-causer is not agentive (`ncrA_nonagentive`).
+Agentivity has three degrees. It is *full* for an intentional actor in control, *induced* for a
+causee in control of an action it was induced to perform, and *marginal* for a human involved
+without intention or control. The causer of the lexical ergative is fully agentive, and the
+prototype of the morphological causative pairs a fully agentive causer with an induced causee. The
+prototype of the lexical ergative is unmediated and that of the morphological causative mediated,
+the order that Comrie's compactness generalization requires of a lexical and a morphological
+causative.
 
-The leaves a majority of whose ratings are at ceiling cover, for the lexical ergative, exactly
-the unmediated scenes with an intentional causer, and for the morphological causative exactly the
-mediated ones (`mem_majorityCeiling_lexErg_iff`, `mem_majorityCeiling_mcv_iff`).
+## Main results
 
-In the production study a response type's preferred scene types refine its prototype
-(`individual_le_prototype`), and the preference of the model of all response types is comparable
-with one of the response type's own model (`combined_comparable_individual`). The LEX-ERG
-prototype is unmediated and the MCV prototype mediated (`lexErg_mcv_mediation`), the order
-[comrie-1989]'s compactness generalization requires of a lexical and a morphological causative
-(`lexErg_mcv_isChain`).
+* `Hafeez2025.pairwise_disjoint_leaves`, `Hafeez2025.foldr_sup_leaves`: the leaves of a tree
+  partition the scenes.
+* `Hafeez2025.prototype_inter_design`: the prototypes are the ones the dissertation states.
+* `Hafeez2025.prototype_eq_empty_iff`: the response types without a prototype, the lexical dative
+  among them.
+* `Hafeez2025.lexErg_full`, `Hafeez2025.mcv_full_induced`, `Hafeez2025.ncrA_nonagentive`: the
+  agentivity of the participants.
+* `Hafeez2025.lexErg_mcv_isChain`: the compactness of the lexical and the morphological causative.
 
 ## Implementation notes
 
-* The second participant is one variable with four values, so a scene type such as
-  [-ContrHCEAF, +InanCEAF] and its shorter form [+InanCEAF] denote the same scenes.
-* The scene's mediation is the substrate's `Causativization.Mediation`: [+Mediation] is a
-  third participant between causer and result, the narrow sense of directness the dissertation
+* The second participant is one variable with four values, so a scene type such as [-ContrHCEAF,
+  +InanCEAF] and its shorter form [+InanCEAF] denote the same scenes.
+* The scene's mediation is the substrate's `Causativization.Mediation`: [+Mediation] is a third
+  participant between causer and result, the narrow sense of directness the dissertation
   distinguishes from the broad one.
 * A clip's scene is read from the clip coding of the Causality Across Languages project
   (`Clip.scene`): an intentional human causer is a human who acts intentionally, a physically
   impacted second participant a human without control whom the causer impacts, and so on.
 * The InanCEAF literal of an ADV scene type is read with the sign of the prose on the ADV tree,
   whose peak scene type has a human second participant (`sceneType`).
-* A printed prototype may be shorter than the scene type of its leaf: LEX-ERG's omits
-  [-Mediation]. The two denote the same scenes of the design, and
-  `denote_lexErg_not_subset_prototype` is a scene outside the design that separates them.
+* A printed prototype may be shorter than the scene type of its leaf: LEX-ERG's omits [-Mediation].
+  The two denote the same scenes of the design, and `denote_lexErg_not_subset_prototype` is a scene
+  outside the design that separates them.
 * The source gives no degree to an intentional actor without control; `Degree.of` counts it as
   marginal, and no participant of the design is one.
-* A tree is a mathlib `BinaryTree` of signed predictors, and its leaves are the
-  `BinaryTree.cells` of the tree of the sets they denote, the scenes that pass a node's test
-  going left.
+* A tree is a mathlib `BinaryTree` of signed predictors, and its leaves are the `BinaryTree.cells`
+  of the tree of the sets they denote, the scenes that pass a node's test going left.
 
 ## References
 

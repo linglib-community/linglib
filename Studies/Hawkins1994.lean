@@ -19,37 +19,36 @@ public import Mathlib.Tactic.Ring
 # Hawkins (1994): A Performance Theory of Order and Constituency
 
 The parser builds a phrasal mother as soon as it meets a word whose category determines it. The
-constituent recognition domain of a mother is the stretch of words from the one constructing its
-first immediate constituent to the one constructing its last. Early Immediate Constituents prefers
+*constituent recognition domain* of a mother is the stretch of words from the one constructing its
+first immediate constituent to the one constructing its last. *Early Immediate Constituents* prefers
 the orders whose domains recognize the constituents in the fewest words.
 
 A constituent enters its mother's domain as the numbers of its words before and after its
-constructing word. For constituents $c_1, \dots, c_n$ the domain holds every word of the mother
-but those of $c_1$ before its constructing word and those of $c_n$ after it. The ratio of
-constituents to words is $n$ over the words of the domain. The left-to-right ratio scores the
-$i$-th constituent as $i$ over the words of the domain up to the last word of that constituent,
-and takes the mean of the scores.
+constructing word. For constituents $c_1, \dots, c_n$ the domain holds every word of the mother but
+those of $c_1$ before its constructing word and those of $c_n$ after it. The ratio of constituents
+to words is $n$ over the words of the domain. The left-to-right ratio scores the $i$-th constituent
+as $i$ over the words of the domain up to the last word of that constituent, and takes the mean of
+the scores.
 
 Among the orders of given constituents, the ratio of constituents to words is highest where the
 first has the most words before its constructing word and the last the most after it. For
-constituents constructed by their first word this is end weight, and the left-to-right ratio is
-then highest in the order of increasing length.
+constituents constructed by their first word this is end weight, and the left-to-right ratio is then
+highest in the order of increasing length.
 
-The ratio of constituents to words is the same for an order and its mirror image. The
-left-to-right ratio is not: for a constituent with $a$ words after its constructing word followed
-by one with $b$ words before its own, it exceeds that of the mirror image by
-$(1 / (a + 1) - 1 / (b + 1)) / 2$. Of a head over a phrase whose head has a complement, the
-consistent orders score best on both ratios, and left to right the head kept leftmost beats the
-phrase kept leftmost.
+The ratio of constituents to words is the same for an order and its mirror image. The left-to-right
+ratio is not. For a constituent with $a$ words after its constructing word followed by one with $b$
+words before its own, it exceeds that of the mirror image by $(1 / (a + 1) - 1 / (b + 1)) / 2$. Of a
+head over a phrase whose head has a complement, the consistent orders score best on both ratios, and
+left to right the head kept leftmost beats the phrase kept leftmost.
 
 ## Implementation notes
 
 * A constituent enters a domain as the words before and after its constructing word.
   Phrase-structure trees over `PhraseStructure.Cat` give these numbers through Mother Node
-  Construction, with the constructing categories the book lists; its schematic orders,
-  printed as category strings, enter as constituents directly. The mother a category constructs
-  is a partial function of the category, so that no category constructs two mothers; a category
-  the book does not list constructs none.
+  Construction, with the constructing categories the book lists; its schematic orders, printed as
+  category strings, enter as constituents directly. The mother a category constructs is a partial
+  function of the category, so that no category constructs two mothers; a category the book does not
+  list constructs none.
 * Ratios are exact rationals; the book prints them as rounded percentages.
 * The ratio of constituents to non-terminal nodes is not formalized: the book uses the ratio to
   words as its shorthand.

@@ -18,57 +18,60 @@ public import Linglib.Logic.Trivalent.Quantifier
 
 Gajewski gives a presuppositional account of neg-raising and argues for it from the licensing of
 strict negative polarity items. Following Bartsch, a neg-raising predicate such as *think*
-presupposes that its subject is settled about the complement, so its negation
-[is the predicate over the negated complement](##NegRaising.posExt_negation). Strict NPIs such as
-punctual *until* and *in years* need an anti-additive environment, as Zwarts proposes, and the
-presupposition makes a negated neg-raising predicate
-[anti-additive](##NegRaising.posExt_negation_sup) where a negated universal is not.
-Since the presupposition of a complement projects into the subject's beliefs whatever the
-attitude, the negation lowers through *think* into the complement of *want* [but not through
-*want* into the complement of *think*](##Gajewski2007.not_isAntiAdditive_posExt_notStack), the
-asymmetry of stacked neg-raising predicates that Horn reports. With each environment read as a
-licenser of the library's licensing theory, the theory [admits the strict NPI of each example
-exactly where the paper accepts it](##Gajewski2007.judgments_predicted), superlatives aside.
+presupposes that its subject is settled about the complement, so its negation is the predicate over
+the negated complement. Strict NPIs such as punctual *until* and *in years* need an anti-additive
+environment, as Zwarts proposes, and the presupposition makes a negated neg-raising predicate
+anti-additive where a negated universal is not. Since the presupposition of a complement projects
+into the subject's beliefs whatever the attitude, the negation lowers through *think* into the
+complement of *want* but not through *want* into the complement of *think*, the asymmetry of stacked
+neg-raising predicates that Horn reports.
 
 The negation of *it is true that* does not license strict NPIs. If *true* asserts the presupposition
-of its complement and disjunction filters symmetrically, then this environment is downward
-entailing but not anti-additive. With the Strong Kleene disjunction it would be anti-additive.
+of its complement and disjunction filters symmetrically, then this environment is downward entailing
+but not anti-additive. With the Strong Kleene disjunction it would be anti-additive.
 
 Entailment here is standard entailment, not entailment modulo presupposition. *Only DP*,
 adversatives and conditional antecedents are anti-additive modulo presupposition and do not license
 strict NPIs, so anti-additivity modulo presupposition is not the licensing condition. Superlatives
 are anti-additive modulo presupposition in the same way and do license them, which is left open.
 
+## Main results
+
+* `Gajewski2007.not_isAntiAdditive_posExt_notStack`: the negation of *want* over *think* is not
+  anti-additive.
+* `Gajewski2007.judgments_predicted`: the strict polarity items of the examples are admitted where
+  the paper accepts them.
+
 ## Implementation notes
 
-* The neg-raising predicate of Appendix 2 is the library's `NegRaising.box`, over a modal base
-  and the worlds into which the complement's presupposition projects. Its negation over a
+* The neg-raising predicate of Appendix 2 is the library's `NegRaising.box`, over a modal base and
+  the worlds into which the complement's presupposition projects. Its negation over a
   presuppositionless complement is `NegRaising.negation`, the licenser of
   `Context.superordinateNegation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
-  entailment, which Appendix 1 argues is the relevant notion. The licensing principle is stated
-  as the paper states it, as anti-additivity of that function, with no further condition.
-* The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the functions the library gives
-  the scope of *nobody* and the complement of *doubt*. *Only DP*, adversatives, conditional
-  antecedents and superlatives are the library's functions for those constructions.
+  entailment, which Appendix 1 argues is the relevant notion. The licensing principle is stated as
+  the paper states it, as anti-additivity of that function, with no further condition.
+* The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the functions the library gives the
+  scope of *nobody* and the complement of *doubt*. *Only DP*, adversatives, conditional antecedents
+  and superlatives are the library's functions for those constructions.
 * The stressed reading without neg-raising cancels the presupposition with Beaver and Krahmer's
   assertion operator, so it negates `fun w ↦ Trivalent.ofProp (p w = .true)`.
 * The model (7) of Appendix 2 lists no belief worlds for the higher subject. The frame here adds
   one, at which the lower subject is opinionated, so that the projected presupposition is not
   vacuous.
-* *No one thinks* is the negated Weak Kleene existential `Trivalent.existsWeak` over the subtype
-  of people, which projects the excluded middle universally, and negated *know* is the complement
-  of `Presupposition.factive`.
+* *No one thinks* is the negated Weak Kleene existential `Trivalent.existsWeak` over the subtype of
+  people, which projects the excluded middle universally, and negated *know* is the complement of
+  `Presupposition.factive`.
 * The complement in the NPI's clause is presuppositionless, a set of worlds, except under *it's not
   true that*. There it is two-dimensional, and the anti-additivity of the environment is stated with
   `ConventionalImplicature.TwoDim.orFilter` as the disjunction of complements.
 
 ## TODO
 
-* The paper defines the function of an environment from the sentence: replace the item by a
-  variable in a constituent and abstract over it, (56). Here each environment is given its
-  function directly, and the constituent and the abstraction are not represented.
+* The paper defines the function of an environment from the sentence: replace the item by a variable
+  in a constituent and abstract over it, (56). Here each environment is given its function directly,
+  and the constituent and the abstraction are not represented.
 * The Romance n-words of A.3 are not formalized.
 
 ## References

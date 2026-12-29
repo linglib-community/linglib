@@ -11,48 +11,41 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Ginzburg, Fernández and Schlangen (2014): Disfluencies as intra-utterance dialogue moves
 
-In [ginzburg-fernandez-schlangen-2014] a self-correction or a hesitation is a dialogue move made
+In Ginzburg, Fernández and Schlangen a self-correction or a hesitation is a dialogue move made
 inside an utterance and licensed as a clarification request is. The utterance in progress sits in
 PENDING, a question about one of its constituents `u₀` is accommodated as MaxQUD, and what follows
 must be co-propositional with that question. Backward Looking Appropriateness Repair accommodates
 $\lambda x.\mathrm{Mean}(A, u_0, x)$, what the speaker meant by `u₀`, with `u₀` as
 focus-establishing constituent. The Forward Looking Utterance Rule applies after an editing phrase
-such as *uh*, whose content is `FLDEdit(A, u₀)`, and accommodates
-$\lambda x.\mathrm{MeanNextUtt}(A, u_0, x)$, what the speaker means to say after `u₀`, with no
-focus-establishing constituent. Both are Clarification Context Update Rules of the gameboard that
-leave the turn open, so either participant may make the move, and Pending replacement then
-replaces the utterance in progress.
+such as *uh* and accommodates $\lambda x.\mathrm{MeanNextUtt}(A, u_0, x)$, what the speaker means to
+say after `u₀`, with no focus-establishing constituent. Both are Clarification Context Update Rules
+of the gameboard that leave the turn open, so either participant may make the move, and Pending
+replacement then replaces the utterance in progress.
 
-Questions are partial functions from entities to propositions, and co-propositionality is
-`Gameboard.Copropositional`. What the speaker meant by `u₀` is defined on the entities of the type
-of `u₀`'s denotation. We prove that an assertion that the speaker meant `x` by `u₀` is
-co-propositional with that question exactly when `x` is of that type, so *quite a bit* answers
-what was meant by *a little bit* and *swimming* does not; that whether an utterance can be
-integrated does not depend on which participant makes it; and that a wh-question is
-co-propositional with what the speaker means to say next only if it is built from the same
-abstract. The examples are
-licensed exactly when acceptable, and the derivations of the cross-turn and the mid-utterance
-self-correction reach the paper's gameboards.
+Questions are partial functions from entities to propositions, and what the speaker meant by `u₀` is
+defined on the entities of the type of `u₀`'s denotation. An assertion that the speaker meant `x` by
+`u₀` is co-propositional with that question exactly when `x` is of that type, so *quite a bit*
+answers what was meant by *a little bit* and *swimming* does not. Whether an utterance can be
+integrated does not depend on which participant makes it.
 
 ## Implementation notes
 
 * A record has one field, so a question is a partial function `Entity →. Proposition`: a polar
-  question is `PFun.pure p` and a wh-question `PFun.res f s`. A proposition predicates a body of
-  an entity, so that propositions are equal when predicate and argument are.
-* A self addressed query such as *what's his name?* is represented as what the speaker means to
-  say next restricted to the entities the query asks for, a question that differs from MaxQUD in
-  its domain. A question with an abstract of its own, such as $\lambda x.\mathrm{Named}(y, x)$,
-  is co-propositional with MaxQUD only where the two abstracts have a common value.
+  question is `PFun.pure p` and a wh-question `PFun.res f s`. A proposition predicates a body of an
+  entity, so that propositions are equal when predicate and argument are.
+* A self addressed query such as *what's his name?* is represented as what the speaker means to say
+  next restricted to the entities the query asks for, a question that differs from MaxQUD in its
+  domain. A question with an abstract of its own, such as $\lambda x.\mathrm{Named}(y, x)$, is
+  co-propositional with MaxQUD only where the two abstracts have a common value.
 * Fragments carry the content short-answer resolution gives them (*Boston* asserts
   `MeanNextUtt(A, in, Boston)`); resolution itself is not modelled.
 * An utterance in progress has no represented content, and its constituents list only the
   sub-utterances the examples repair.
-* The rules form one labelled relation between gameboards, `Step`, so `Disfluency.Licensed` is
-  an existential over the gameboards a move may yield and is decided through its
-  characterizations.
+* The rules form one labelled relation between gameboards, `Step`, so `Disfluency.Licensed` is an
+  existential over the gameboards a move may yield and is decided through its characterizations.
 * Grounding asks that the locutionary proposition be true, which is not represented: the rule
-  integrates MaxPending unconditionally, and the facts Utterance Interpolation adds about the
-  speech event are left out.
+  integrates MaxPending unconditionally, and the facts Utterance Interpolation adds about the speech
+  event are left out.
 * Pending replacement asks that the replacement be a substitution instance of MaxPending that
   reflects the speaker's intention. The first holds of any two utterances whose fields have fixed
   types and the second is not represented, so the rule replaces MaxPending by any utterance.
@@ -64,12 +57,10 @@ self-correction reach the paper's gameboards.
 * The short answer *Boston* resolves against an empty focus-establishing constituent, which the
   fragment rule of [ginzburg-2012], matching the fragment's category against that constituent's,
   does not allow.
-* A sentential alteration (*From yellow down to brown — no — that's red*) needs the inference
-  from answer to Pending replacement, and an embedded correction needs reference to a
-  sub-utterance.
+* A sentential alteration (*From yellow down to brown — no — that's red*) needs the inference from
+  answer to Pending replacement, and an embedded correction needs reference to a sub-utterance.
 * The distribution of self addressed queries over the category of the context, the universal on
-  negation as an editing phrase, and the type refinement of Pending extension are not
-  represented.
+  negation as an editing phrase, and the type refinement of Pending extension are not represented.
 
 ## References
 

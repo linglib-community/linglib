@@ -7,19 +7,19 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Pragmatics.RSA.Parse
 
 /-!
-# Exhaustivity and anti-exhaustivity in the Rational Speech Act framework
+# Cremers, Wilcox and Spector (2023): Exhaustivity in the Rational Speech Act framework
 
-This file formalizes the Rational Speech Act models that Cremers, Wilcox and Spector compare on
-the symmetry problem: after *A*, where *A and B* was available, does the listener's belief in the
-world of both rise above its prior? Each model's section ends in its verdict, stated with
-`Setting.AntiExhaustive` and `Setting.Exhaustive` (6b).
+Cremers, Wilcox and Spector compare Rational Speech Act models on the *symmetry problem*. A speaker
+says *A* where *A and B* was available. An interpretation is *exhaustive* if the listener's belief
+in the world of both falls below its prior, and *anti-exhaustive* if it rises above it (6b). The
+models differ in which of the two they allow.
 
 ## Implementation notes
 
 * The supervaluationist speaker takes any prior on exhaustification; the paper fixes
   `P(i_exh) = 1/2` only in its fit (Appendix B.3).
-* The wonky models share one speaker on worlds and backgrounds, and their posteriors are (A.5a)
-  and (A.5b). Lexical uncertainty and intentions take the interpretations equiprobable.
+* The wonky models share one speaker on worlds and backgrounds, and their posteriors are (A.5a) and
+  (A.5b). Lexical uncertainty and intentions take the interpretations equiprobable.
 
 ## TODO
 

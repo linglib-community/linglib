@@ -23,27 +23,33 @@ public import Linglib.Semantics.Reference.Presupposition
 Harbour derives the person categories as the cells of a partition of the lattice of referents,
 induced by two features, [±author] and [±participant], whose values act on lattices: the plus value
 adds its lattice pairwise and the minus value subtracts its maximum. A language sets whether each
-feature is present and, when both are, which composes first; composing [±author] outermost [yields
-the quadripartition](##Examples.quad_cells_eq_participantSets) and [±participant] outermost [the
-tripartition](##Examples.tri_card). These parameters [generate exactly five
-partitions](##ofFeatures_mem_image_iff), those of the bivalent geometry he sets aside, while the
-three-feature theories he rejects generate [every system in which a coordination's person is the
-join of its conjuncts'](##Person.exists_bundle_eq_iff), seven in all, the hearer bipartition and
-Zwicky's tripartition among them.
-Without number the quadripartition is [Cysouw's only-inclusive pattern](##pattern_quad), and its
-signs keep [the exclusive apart from the inclusive](##tamil_clusivity_distinguished).
+feature is present and, when both are, which composes first. Composing [±author] outermost yields
+the quadripartition and [±participant] outermost the tripartition. These parameters generate exactly
+five partitions, those of a bivalent geometry that Harbour sets aside, while the rejected
+three-feature theories generate every system in which a coordination's person is the join of its
+conjuncts', seven in all, the hearer bipartition and Zwicky's tripartition among them. Without
+number the quadripartition is Cysouw's only-inclusive pattern, and its signs keep the exclusive
+apart from the inclusive.
+
+## Main results
+
+* `Harbour2016.Examples.quad_cells_eq_participantSets`: the cells of the quadripartition.
+* `Harbour2016.Examples.tri_card`: the size of the tripartition.
+* `Harbour2016.ofFeatures_mem_image_iff`: the parameters generate the partitions of the bivalent
+  geometry.
+* `Harbour2016.pattern_quad`: without number the quadripartition is Cysouw's only-inclusive pattern.
 
 ## Implementation notes
 
 One other suffices for the person partition, whose four cells are fixed by the presence of the
-speaker and the hearer, so the ontology is `Fin 3` and the third-person group is not modeled;
-every result is checked on this finite model. Lexical Complementarity applies once, after both
-features, not cyclically (appendix B.1.2.3). The actions of the features (`act`) and Lexical
-Complementarity (`lexComp`) come from `Semantics/Plurality/FeatureAction.lean`. The subsidiary
-parameter of the tripartition, which value of [±author] represents the third person, changes no
-partition and is not modeled. A setting's partition is compared with the three-feature systems on
-participant sets, two participant sets being related when a cell holds a referent with each; every
-cell is a union of the classes of referents with the same participants.
+speaker and the hearer, so the ontology is `Fin 3` and the third-person group is not modeled; every
+result is checked on this finite model. Lexical Complementarity applies once, after both features,
+not cyclically (appendix B.1.2.3). The actions of the features (`act`) and Lexical Complementarity
+(`lexComp`) come from `Semantics/Plurality/FeatureAction.lean`. The subsidiary parameter of the
+tripartition, which value of [±author] represents the third person, changes no partition and is not
+modeled. A setting's partition is compared with the three-feature systems on participant sets, two
+participant sets being related when a cell holds a referent with each; every cell is a union of the
+classes of referents with the same participants.
 
 ## References
 

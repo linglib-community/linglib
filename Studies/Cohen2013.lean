@@ -13,37 +13,43 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Cohen (2013): No quantification without reinterpretation
 
-Generic and habitual sentences have no audible quantifier: the hearer introduces the generic
-quantifier $\mathbf{gen}$ of `Studies/Cohen1999.lean` by reinterpreting the quantifierless input,
-and the device that introduces it fixes its scope. Predicate Transfer, which makes generics, is
-pragmatically triggered and may apply to the verb or to the verb phrase; a type-shift, which makes
-habituals and lifts a verb conjoined with an intensional one, applies only where the types
-mismatch. [The readings each sentence allows are those its device allows](##readings_available).
-[Reinterpreting the verb under an indefinite object gives the stronger
-reading](##reading_word_le_phrase), so *Mary smokes a cigarette* [has only its implausible
-reading](##cigarette_no_true_reading_available). Where a coordinator
-and negation are words of every conjoinable type and SHIFT gives a verb a second type, *John
-needed but didn't buy a new coat* [has only the reading with negation over the lifted
-verb](##readings_neededButDidntBuy), since a lexical shift cannot apply to a phrase. Focus fixes
-the alternatives of
-$\mathbf{gen}$, so *Cows do not eat nettles* with focus on the auxiliary [denies that any cow eats
-nettles](##nettles_aux_focus_iff).
+Generic and habitual sentences have no audible quantifier. The hearer introduces the generic
+quantifier $\mathbf{gen}$ by reinterpreting the quantifierless input, and the device that introduces
+it fixes its scope. *Predicate Transfer*, which makes generics, is pragmatically triggered and may
+apply to the verb or to the verb phrase. A type-shift, which makes habituals and lifts a verb
+conjoined with an intensional one, applies only where the types mismatch. The readings each sentence
+allows are those its device allows. Reinterpreting the verb under an indefinite object gives the
+stronger reading, so *Mary smokes a cigarette* has only its implausible reading. Where a coordinator
+and negation are words of every conjoinable type and SHIFT gives a verb a second type, *John needed
+but didn't buy a new coat* has only the reading with negation over the lifted verb, since a lexical
+shift cannot apply to a phrase. Focus fixes the alternatives of $\mathbf{gen}$, so *Cows do not eat
+nettles* with focus on the auxiliary denies that any cow eats nettles.
+
+## Main results
+
+* `Cohen2013.readings_available`: the readings each sentence allows are those its device allows.
+* `Cohen2013.reading_word_le_phrase`: reinterpreting the verb under an indefinite object gives the
+  stronger reading.
+* `Cohen2013.cigarette_no_true_reading_available`: *Mary smokes a cigarette* has only its
+  implausible reading.
+* `Cohen2013.readings_neededButDidntBuy`: *John needed but didn't buy a new coat* has one reading.
+* `Cohen2013.nettles_aux_focus_iff`: focus on the auxiliary denies that any cow eats nettles.
 
 ## Implementation notes
 
 * Both devices apply one operator, $\lambda x.\,\mathbf{gen}_y[R(y, x)][P(y)]$, and differ only in
   where they apply. It uses the absolute reading of $\mathbf{gen}$ with trivial alternatives, the
   chapter deferring the quantifier's content to Cohen's earlier work.
-* Kinds are `Unit`, and individuals, cigarettes and intervals are `Fin n`; the relation
-  $e \le \mathrm{int}(t)$ of the habitual shift is a parameter.
+* Kinds are `Unit`, and individuals, cigarettes and intervals are `Fin n`; the relation $e \le
+  \mathrm{int}(t)$ of the habitual shift is a parameter.
 * An oddness judgment is derived as the falsity of every available reading in a model where the
   plausible reading is true; plausibility itself is not modelled.
-* The rows name a reading by the scope of the reinterpreted element: `narrow` for the device
-  applied to the verb, `wide` for the device applied to the phrase.
-* The chapter gives the logical forms of (23) and (25) and no trees or lexicon. The trees here
-  are composed by Functional Application over a lexicon of sets of readings, in which SHIFT is a
-  second reading of the verb, so that its locality is derived; the locality of the habitual shift
-  is the postulate `Device.AppliesAt`.
+* The rows name a reading by the scope of the reinterpreted element: `narrow` for the device applied
+  to the verb, `wide` for the device applied to the phrase.
+* The chapter gives the logical forms of (23) and (25) and no trees or lexicon. The trees here are
+  composed by Functional Application over a lexicon of sets of readings, in which SHIFT is a second
+  reading of the verb, so that its locality is derived; the locality of the habitual shift is the
+  postulate `Device.AppliesAt`.
 
 ## TODO
 

@@ -10,53 +10,47 @@ public import Studies.Pylkkanen2008
 /-!
 # Harley (2017): The "bundling" hypothesis and the disparate functions of little v
 
-Harley adopts Pylkkänen's view that the features of the verbal domain may be bundled on one head
-or split across several, and proposes the hierarchy of projections
-vP > ApplP > CausP1 > VoiceP > CausP2. A causative feature is expressed at three positions of it:
-the two causative projections project [+CAUS], and the verbalizer of a lexical causative bears it
-besides [+v]. A pattern lists the heads of a structure from the root up, each with the
-projections it bears. The terminal of a head bears the features of its projections, and a word is
-the string of its root and its terminals.
+Harley adopts Pylkkänen's view that the features of the verbal domain may be bundled on one head or
+split across several, and proposes the hierarchy of projections vP > ApplP > CausP1 > VoiceP >
+CausP2. A causative feature is expressed at three positions of it: the two causative projections
+project [+CAUS], and the verbalizer of a lexical causative bears it besides [+v]. A pattern lists
+the heads of a structure from the root up, each with the projections it bears. The terminal of a
+head bears the features of its projections, and a word is the string of its root and its terminals.
 
 The projections of a pattern rise along the hierarchy, so each head bears a stretch of the
-projections realized, a span in the sense of [svenonius-2012]. The patterns Harley gives for
-Turkish, Hiaki, Korean and Italian are of this kind. A head bearing v and Voice then bears every
-projection realized up to Voice, so an applicative or a lower Caus has no head of its own.
+projections realized, a *span* in the sense of Svenonius. A head bearing v and Voice then bears
+every projection realized up to Voice, so an applicative or a lower Caus has no head of its own.
 
 Key's analysis of Turkish causatives follows by Vocabulary Insertion along the word, each head in
 the neighbourhood of the root and the other heads. The lexical causative allomorph of a root is
-specified for [+v, +CAUS] next to the root and the elsewhere *-DIr* for [+CAUS]. The lowest head
-is therefore realized by the allomorph when it bears both features and the root has one, and
-every other head bearing [+CAUS] is realized by *-DIr*, whichever causative projection it bears
-and whatever else it bundles. A structure expressing the causative feature at all three positions
-has *-DIr* at each of them when its root has no allomorph.
+specified for [+v, +CAUS] next to the root and the elsewhere *-DIr* for [+CAUS]. The lowest head is
+therefore realized by the allomorph when it bears both features and the root has one, and every
+other head bearing [+CAUS] is realized by *-DIr*, whichever causative projection it bears and
+whatever else it bundles.
 
-Pylkkänen's causative heads are read on the hierarchy: Cause is expressed on v when it selects a
-root, at the lower Caus when it selects a verb and at the upper Caus when it selects a phase. The
-pattern of a head joins the position of Cause to Voice when the two are bundled and gives every
-other projection a head of its own. A head has a causee position iff its pattern puts v and Voice
-on different heads, and only a root-selecting Cause is realized by an allomorph of the root.
+Pylkkänen's causative heads are read on the hierarchy. Cause is expressed on v when it selects a
+root, at the lower Caus when it selects a verb and at the upper Caus when it selects a phase.
 
-The order of the hierarchy is paired with Jung's Hiaki judgments: an applicative suffix outside a
-causative one is acceptable when the causative is lexical, expressed on v below the applicative,
-and unacceptable when it is the causative of an unergative, expressed at the upper Caus.
+The order of the hierarchy is paired with Jung's Hiaki judgments. An applicative suffix outside a
+causative one is acceptable when the causative is lexical, expressed on v below the applicative, and
+unacceptable when it is the causative of an unergative, expressed at the upper Caus.
 
 ## Implementation notes
 
 * A pattern is a list of heads and not a partition of a set of projections, since the heads of a
-  word come in order and insertion at a head reads its neighbours. A projection a structure does
-  not realize is on no head.
+  word come in order and insertion at a head reads its neighbours. A projection a structure does not
+  realize is on no head.
 * Bundling and spanning both put neighbouring projections on one head. Whether that head is one
   terminal of the syntax or several spelled out together is not represented.
-* The causative flavor of the verbalizer is an argument of `terminal`, the features v bears
-  besides [+v], and not a projection: in [key-2013] a lexical causative occurs below the
-  productive causative head.
-* The hierarchy has one Voice. The Korean pattern and the pattern of a phase-selecting Cause
-  bundled with Voice put the upper Caus on the head of that Voice, which is below it; the Voice
-  above a phase-selecting Cause is not represented.
+* The causative flavor of the verbalizer is an argument of `terminal`, the features v bears besides
+  [+v], and not a projection: in [key-2013] a lexical causative occurs below the productive
+  causative head.
+* The hierarchy has one Voice. The Korean pattern and the pattern of a phase-selecting Cause bundled
+  with Voice put the upper Caus on the head of that Voice, which is below it; the Voice above a
+  phase-selecting Cause is not represented.
 * `vocabulary ρ` lists the allomorph of the one root `ρ`; any other root has none.
-* The class of a Hiaki verb is read off its gloss by `base?`, which stands in for lexical
-  entries: there is no Hiaki fragment to take it from.
+* The class of a Hiaki verb is read off its gloss by `base?`, which stands in for lexical entries:
+  there is no Hiaki fragment to take it from.
 
 ## TODO
 

@@ -14,26 +14,25 @@ public import Linglib.Semantics.Evidentiality.Frame
 /-!
 # Cumming (2026): Tense and Evidence
 
-A speaker with good reason to expect that Alma will enjoy her meal can say *Alma will enjoy the
-meal* before it, but on the same grounds cannot say *Alma enjoyed the meal* after it. Cumming
-answers this puzzle of Ninan's by giving the nonfuture tenses of English an evidential constraint
-that is no part of their truth conditions: the speaker's evidence must be downstream of the event.
-The support comes from languages with evidentials. Under Korean *-te* and *-ney* and Bulgarian
-*-l* the evidential fixes when the evidence was acquired relative to speech, and the tense under it
-fixes when the event was relative to the evidence, his evidential perspective. When the event was
-relative to speech, the utterance perspective, follows from the two.
+A speaker with good reason to expect that Alma will enjoy a meal can say *Alma will enjoy the meal*
+before it, but on the same grounds cannot say *Alma enjoyed the meal* after it. Cumming answers this
+puzzle of Ninan's by giving the nonfuture tenses of English an evidential constraint that is no part
+of their truth conditions. The speaker's evidence must be *downstream* of the event. The support
+comes from languages with evidentials. Under Korean *-te* and *-ney* and Bulgarian *-l* the
+evidential fixes when the evidence was acquired relative to speech, and the tense under it fixes
+when the event was relative to the evidence, the *evidential perspective*. When the event was
+relative to speech, the *utterance perspective*, follows from the two.
 
-This file states each tense, alone or under an evidential, as a constraint on an evidential frame.
-It derives the utterance perspectives of the Korean and the Bulgarian forms, shows that the
-nonfuture forms of all three languages require downstream evidence while the futures under an
-evidential and the *will* of a past or a present event exclude it, and checks the judgments of the
-paper on the order of the three times in its scenarios.
+A tense, alone or under an evidential, is a constraint on the times of the event, the evidence and
+speech. The nonfuture forms of all three languages require downstream evidence, while the futures
+under an evidential and the *will* of a past or a present event exclude it.
 
 ## Main results
 
-* `Cumming2026.derived_te`, `derived_ney`, `derived_l`: the utterance perspectives.
-* `Cumming2026.downstream_of_holds`, `not_downstream_of_holds`: the forms that require downstream
-  evidence and those that exclude it.
+* `Cumming2026.derived_te`, `Cumming2026.derived_ney`, `Cumming2026.derived_l`: the utterance
+  perspectives.
+* `Cumming2026.downstream_of_holds`, `Cumming2026.not_downstream_of_holds`: the forms that require
+  downstream evidence and those that exclude it.
 * `Cumming2026.holds_will_iff`: what the frames cannot show about the future *will*.
 * `Cumming2026.judgedFelicitous_iff`: a sentence is felicitous exactly when its event is planned or
   the order of its times satisfies the constraint of its form.

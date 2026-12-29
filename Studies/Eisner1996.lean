@@ -6,28 +6,31 @@ public import Linglib.Syntax.CCG.Semantics
 # Eisner (1996): Efficient Normal-Form Parsing for Combinatory Categorial Grammar
 
 Composition makes a combinatory categorial grammar give one string many derivations with one
-meaning, its *spurious ambiguity*. [eisner-1996] picks one derivation from each such class by a
-condition on the shape of the tree alone. A derivation is in *normal form* when the output of
-forward composition is never the left input of a forward rule, and the output of backward
-composition never the right input of a backward rule. Two derivations are *equivalent* when
-they have the same meaning whatever the words mean. In the grammar with every instance of the
-rule schema, each derivation is equivalent to [one in normal
-form](##Eisner1996.exists_isNormal_equivalent), so a parser that builds only normal forms loses
-no reading. The paper also states that two equivalent derivations in normal form are the same,
-so that such a parser finds each reading exactly once.
+meaning, its *spurious ambiguity*. Eisner picks one derivation from each such class by a condition
+on the shape of the tree alone. A derivation is in *normal form* when the output of forward
+composition is never the left input of a forward rule, and the output of backward composition never
+the right input of a backward rule. Two derivations are *equivalent* when they have the same meaning
+whatever the words mean. In the grammar with every instance of the rule schema, each derivation is
+equivalent to one in normal form, so a parser that builds only normal forms loses no reading. The
+paper also states that two equivalent derivations in normal form are the same, so that such a parser
+finds each reading exactly once.
+
+## Main results
+
+* `Eisner1996.exists_isNormal_equivalent`: each derivation is equivalent to one in normal form.
 
 ## TODO
 
-* Uniqueness, the paper's second theorem, is not stated: two equivalent derivations in normal
-  form over the same leaves are the same derivation. The paper takes the meanings of the leaves
-  of a tree to be independent, and here a meaning is given to each leaf by its category and its
-  word, so the statement needs the leaves to be distinct. The author's unpublished proof gives
-  each leaf a constant of its own and each tree a λ-term in which only constants take
-  arguments. Two distinct terms of this kind differ in some model. Two distinct trees over the
-  same leaves differ either in the rule that joins two common subtrees or in the side to which
-  a common subtree combines, and when both are in normal form some constant then has a
-  different parent or child in the two terms. A model whose atoms denote such terms would stand
-  in for the syntax of terms, and the comparison of parents and children is the long part.
+* Uniqueness, the paper's second theorem, is not stated: two equivalent derivations in normal form
+  over the same leaves are the same derivation. The paper takes the meanings of the leaves of a tree
+  to be independent, and here a meaning is given to each leaf by its category and its word, so the
+  statement needs the leaves to be distinct. The author's unpublished proof gives each leaf a
+  constant of its own and each tree a λ-term in which only constants take arguments. Two distinct
+  terms of this kind differ in some model. Two distinct trees over the same leaves differ either in
+  the rule that joins two common subtrees or in the side to which a common subtree combines, and
+  when both are in normal form some constant then has a different parent or child in the two terms.
+  A model whose atoms denote such terms would stand in for the syntax of terms, and the comparison
+  of parents and children is the long part.
 
 ## References
 

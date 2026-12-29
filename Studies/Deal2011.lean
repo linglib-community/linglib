@@ -11,15 +11,22 @@ public import Linglib.Data.Examples.Readers
 /-!
 # Deal (2011): Modals without scales
 
-[deal-2011] argues that the Nez Perce modal *o'qa*, used where English uses a possibility modal
-and, in upward-entailing contexts, where it uses a necessity modal, is a possibility modal
-without a Horn scale. The use of a modal conveys its claim exhaustified against the claims of
-its scalemates, so [a modal with none conveys its bare claim](##appropriate_empty). A modal
-translates an English modal when, over all consistent necessities, it is appropriate wherever
-the English modal is: [one of its own force and, if no scalemate's claim is stronger, the
-stronger one](##translates_iff). Negation exchanges the forces, [a modal translating under it
-as its dual does](##translates_iff_positive), so a possibility modal without a scale [is
-flexible](##flexible_iff) in upward-entailing contexts only, as [*o'qa* is](##oqa_flexible).
+Deal argues that the Nez Perce modal *o'qa*, used where English uses a possibility modal and, in
+upward-entailing contexts, where it uses a necessity modal, is a possibility modal without a Horn
+scale. The use of a modal conveys its claim exhaustified against the claims of its scalemates, so a
+modal with none conveys its bare claim. A modal translates an English modal when, over all
+consistent necessities, it is appropriate wherever the English modal is. It translates a modal of
+its own force and, if no scalemate's claim is stronger, the stronger one. Negation exchanges the
+forces, a modal translating under it as its dual does, so a possibility modal without a scale is
+flexible in upward-entailing contexts only, as *o'qa* is.
+
+## Main results
+
+* `Deal2011.appropriate_empty`: a modal without scalemates conveys its bare claim.
+* `Deal2011.translates_iff`: when a modal translates an English modal.
+* `Deal2011.translates_iff_positive`: a modal translates under negation as its dual does.
+* `Deal2011.flexible_iff`, `Deal2011.oqa_flexible`: a possibility modal without a scale is flexible
+  in upward-entailing contexts only.
 
 ## Implementation notes
 
@@ -27,16 +34,16 @@ flexible](##flexible_iff) in upward-entailing contexts only, as [*o'qa* is](##oq
   `Semantics/Modality/ConversationalBackground/Necessity.lean`, consistent when it is `NeBot`:
   [kratzer-1981]'s simple necessity over a consistent modal base and her necessity over an ordering
   source are both instances. Negation acts on a claim by complement, the negative `Polarity`.
-* The scalar implicature is [chierchia-2006]'s exhaustification, the grammatical view of the two
-  the paper leaves open. The alternatives to a modal's use are the claims of its scalemates in
-  the same context, and the English modal it is compared with has both forces for alternatives.
-* Negation stands in for the downward-entailing contexts of §3, the restrictions of universals
-  and conditional antecedents, whose rows the `environment` feature marks; the paper treats
-  conditional antecedents as not upward-entailing, leaving their monotonicity open (fn. 12).
-* The rows are *o'qa*'s judgments by the force of the English modal of the context or
-  translation. (11) and (12), where speakers find *o'qa* too weak a translation of a necessity
-  claim, bear on the preference for possibility translations, which the paper attributes to
-  *o'qa*'s being a possibility modal; they are not rows.
+* The scalar implicature is [chierchia-2006]'s exhaustification, the grammatical view of the two the
+  paper leaves open. The alternatives to a modal's use are the claims of its scalemates in the same
+  context, and the English modal it is compared with has both forces for alternatives.
+* Negation stands in for the downward-entailing contexts of §3, the restrictions of universals and
+  conditional antecedents, whose rows the `environment` feature marks; the paper treats conditional
+  antecedents as not upward-entailing, leaving their monotonicity open (fn. 12).
+* The rows are *o'qa*'s judgments by the force of the English modal of the context or translation.
+  (11) and (12), where speakers find *o'qa* too weak a translation of a necessity claim, bear on the
+  preference for possibility translations, which the paper attributes to *o'qa*'s being a
+  possibility modal; they are not rows.
 
 ## References
 
