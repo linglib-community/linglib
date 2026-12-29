@@ -8,9 +8,9 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Syntax.Person.Decomposition
 public import Linglib.Syntax.Person.Partition
 public import Linglib.Syntax.Person.Specification
-public import Studies.Harbour2014
 public import Studies.Cysouw2003
 public import Linglib.Semantics.Plurality.FeatureAction
+public import Mathlib.Order.Disjointed
 public import Linglib.Syntax.Category.Pronoun.Reference
 public import Linglib.Languages.Tamil.Pronouns
 public import Linglib.Languages.English.Pronouns
@@ -44,12 +44,13 @@ apart from the inclusive.
 One other suffices for the person partition, whose four cells are fixed by the presence of the
 speaker and the hearer, so the ontology is `Fin 3` and the third-person group is not modeled; every
 result is checked on this finite model. Lexical Complementarity applies once, after both features,
-not cyclically (appendix B.1.2.3). The actions of the features (`act`) and Lexical Complementarity
-(`lexComp`) come from `Semantics/Plurality/FeatureAction.lean`. The subsidiary parameter of the
-tripartition, which value of [±author] represents the third person, changes no partition and is not
-modeled. A setting's partition is compared with the three-feature systems on participant sets, two
-participant sets being related when a cell holds a referent with each; every cell is a union of the
-classes of referents with the same participants.
+not cyclically (appendix B.1.2.3). Harbour likens it to principles from the literature on scales and
+implicatures, and it is stated here as a relation between sets of referents, with no exhaustivity
+operator in the grammar and no pragmatic maxim. The subsidiary parameter of the tripartition, which
+value of [±author] represents the third person, changes no partition and is not modeled. A setting's
+partition is compared with the three-feature systems on participant sets, two participant sets being
+related when a cell holds a referent with each; every cell is a union of the classes of referents
+with the same participants.
 
 ## References
 
@@ -70,16 +71,15 @@ open Plurality.FeatureAction
 section Construction
 variable {Ω : Type*} [DecidableEq Ω]
 
-/-- Refining a cell `c` against its siblings applies Lexical Complementarity (31) and then
-discards the empty set, which no person denotes (§4.4). -/
-def refine (siblings : List (Finset (Finset Ω))) (c : Finset (Finset Ω)) :
-    Finset (Finset Ω) :=
-  (lexComp siblings.toFinset c).erase ∅
+/-- Lexical Complementarity (31) confines a raw cell to the referents of no raw cell properly inside
+it. The empty set, which no person denotes, is then discarded (§4.4). -/
+def refine (raws : List (Finset (Finset Ω))) (c : {c // c ∈ raws}) : Finset (Finset Ω) :=
+  (disjointed Subtype.val c).erase ∅
 
 /-- The cells of a partition are the raw denotations of its sign assignments, each refined
 against the whole family. -/
 def cellsOf (raws : List (Finset (Finset Ω))) : Finset (Finset (Finset Ω)) :=
-  (raws.map (refine raws)).toFinset
+  (raws.attach.map (refine raws)).toFinset
 
 end Construction
 
@@ -97,7 +97,7 @@ structure Setting where
 section Construction
 variable {Ω : Type*} [DecidableEq Ω]
 
-/-- The raw cells of a setting over the author, participant and π lattices: the π lattice acted
+/-- The raw cells of a setting over the author, participant, and π lattices: the π lattice acted
 on by each sign assignment of the features present, the feature that composes first acting
 first. -/
 def Setting.raws (σ : Setting) (au pt π : Finset (Finset Ω)) : List (Finset (Finset Ω)) :=
@@ -153,12 +153,13 @@ theorem quadRaw_true_true : quadRaw true true = containing {0} univ := by
 feature composing first. -/
 def quadRaws : List (Finset (Finset Ω)) := Setting.raws ⟨true, true, false⟩ ℒau ℒpt ℒπ
 
-example :
+theorem quadRaws_eq :
     quadRaws = [quadRaw true true, quadRaw true false, quadRaw false true, quadRaw false false] :=
   rfl
 
 /-- A quadripartition cell is a raw cell refined against the others. -/
-def quadCell (sa sp : Bool) : Finset (Finset Ω) := refine quadRaws (quadRaw sa sp)
+def quadCell (sa sp : Bool) : Finset (Finset Ω) :=
+  refine quadRaws ⟨quadRaw sa sp, by cases sa <;> cases sp <;> simp [quadRaws_eq]⟩
 
 /-- The first person inclusive is the `+author +participant` cell. -/
 def inclusive : Finset (Finset Ω) := quadCell true true
@@ -240,7 +241,7 @@ theorem mem_cells_iff_of_participants_eq (σ : Setting) :
 
 /-! #### No four-way singular person ([harbour-2016] Ch. 4) -/
 
-/-- The singleton referents are `{i}`, `{u}` and `{o}`. -/
+/-- The singleton referents are `{i}`, `{u}`, and `{o}`. -/
 def singletons : Finset (Finset Ω) := {{0}, {1}, {2}}
 
 theorem inclusive_has_no_singleton : inclusive ∩ singletons = ∅ := by decide
@@ -251,7 +252,7 @@ end Examples
 
 /-! ### Three-feature theories (§8.2)
 
-Theories with [±participant], [±author] and [±hearer] let a language activate any subset of the
+Theories with [±participant], [±author], and [±hearer] let a language activate any subset of the
 three, and the active features identify the participant sets that agree on them. A set bears
 [+participant] when it includes a participant, [+author] when it includes the speaker, and [+hearer]
 when it includes the addressee (p. 10). Each feature is preserved by union, so in each system they
@@ -320,7 +321,7 @@ theorem image_partition_eq :
   decide
 
 /-- The parameters of π generate the system of a set of three features exactly when the set is
-admissible in the bivalent geometry: two features, their order of composition and no geometry
+admissible in the bivalent geometry: two features, their order of composition, and no geometry
 yield all and only the partitions the geometry stipulates. -/
 theorem ofFeatures_mem_image_iff (F : Features) :
     Partition.ofFeatures F ∈ univ.image Setting.partition ↔ Admissible F := by
@@ -336,7 +337,7 @@ theorem card_image_partition_setting : (univ.image Setting.partition).card = 5 :
 
 /-! ### Spatial deixis (chapter 7)
 
-Object, space and path deixis attest the same five partitions as person (§7.2.1), so the person
+Object, space, and path deixis attest the same five partitions as person (§7.2.1), so the person
 features generate them. English *this* and *these* denote things in the speaker's vicinity and
 *that* and *those* things beyond, the author bipartition (p. 171). The spatial head χ carries a
 person specification to the vicinity of the referents it denotes ((16), p. 180), so *this*
@@ -426,7 +427,7 @@ filter rejects, and the filter, which holds of membership, does not hold of oper
 
 open Person (Category)
 
-/-- The referent of a category in the model: the speaker, the addressee and the other it
+/-- The referent of a category in the model: the speaker, the addressee, and the other it
 contains. Several others fall onto the one other, which the person partition does not
 separate from it. -/
 def referent (c : Category) : Finset Examples.Ω :=

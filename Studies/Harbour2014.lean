@@ -7,7 +7,6 @@ public import Mathlib.Tactic.IntervalCases
 public import Linglib.Semantics.Plurality.Number
 public import Linglib.Syntax.Number.System
 public import Mathlib.Order.Concept
-public import Linglib.Semantics.Plurality.Presupposition
 public import Studies.Corbett2000
 public import Linglib.Data.Examples.Readers
 
@@ -34,16 +33,14 @@ a setting no richer, as Harbour observes of the reverse order, unless `[−atomi
 the two values of `[±minimal]`.
 
 A bundle is used where no more specific bundle of the system is true, and on the person lattices
-this is presuppositional strengthening.
+the more specific bundles true of a referent are those with the smaller regions.
 
 ## Main definitions
 
-* `Harbour2014.Setting`, `Harbour2014.Convention`: parameter settings and the placement of the cuts.
+* `Harbour2014.Convention`: the placement of the cuts.
 * `Harbour2014.Setting.number`: the value a setting gives a third-person referent of `k`
   individuals.
 * `Harbour2014.cuts`: the horizontal cuts of a person lattice at two heights.
-* `Harbour2014.Setting.cell`: the region a bundle denotes in a setting, less those of more specific
-  bundles.
 * `Harbour2014.Bundle.grades`, `Harbour2014.Setting.grades`: the strata of a bundle's region and of
   its cell.
 * `Harbour2014.Setting.system`: the number system a setting generates.
@@ -62,8 +59,8 @@ this is presuppositional strengthening.
 ## Implementation notes
 
 * A `Number.Bundle` is a `Finset` of signed features, so the axiom of extension (27) is built in,
-  and it is interpreted in the order (28); its cell is its region less the more specific bundles',
-  as the plural of Figure 7 is `Q+ \ Q′`.
+  and it is interpreted in the order (28). Its cell is its region less the smaller regions of the
+  setting's other bundles, as the plural of Figure 7 is `Q+ \ Q′`.
 * `card` carries `[±atomic]` and `[±minimal]` from a person lattice to its strata, where they leave
   one stratum or every stratum from one up. It does not carry `[±additive]`, every element of `ℕ`
   being additive in every region that holds it, so the strata the feature selects are derived from
@@ -90,8 +87,8 @@ this is presuppositional strengthening.
 namespace Harbour2014
 
 open Mereology
-open Number (Bundle Feature SatisfiesUniversals restrictAtomic restrictMinimal restrictAdditive
-  additiveIn)
+open Number (Activation Bundle Feature Setting SatisfiesUniversals restrictAtomic restrictMinimal
+  restrictAdditive additiveIn)
 
 /-! ### Person lattices and their strata (§2, (12)) -/
 
@@ -380,50 +377,14 @@ end Convexity
 
 /-! ### Parameters (§§4.1–4.3) -/
 
-/-- A feature on Number⁰ is inactive, active (22), or recursive, its two values allowed to
-cooccur (23), written `[±F]*`. -/
-inductive Activation where
-  | inactive
-  | active
-  | recursive
-  deriving DecidableEq, Fintype, Repr
-
-/-- Activations are ordered by how many values of the feature they let a bundle carry. -/
-instance : LinearOrder Activation :=
-  .lift' (fun | .inactive => 0 | .active => 1 | .recursive => 2 : Activation → Fin 3) (by decide)
-
-/-- Under an activation a bundle carries no value of `[±F]`, one, or under recursion both, and no
-more by the axiom of extension (27). -/
-def Activation.signs : Activation → List (Finset Bool)
-  | .inactive => [∅]
-  | .active => [{true}, {false}]
-  | .recursive => [{true}, {false}, {true, false}]
-
-/-- A parameter setting fixes the activation of each feature. -/
-structure Setting where
-  /-- The activation of `[±atomic]`. -/
-  atomic : Activation
-  /-- The activation of `[±minimal]`. -/
-  minimal : Activation
-  /-- The activation of `[±additive]`. -/
-  additive : Activation
-  deriving DecidableEq, Fintype, Repr
-
 namespace Setting
-
-/-- A bundle of a setting values every active feature once and a recursive one once or twice. -/
-def bundles (σ : Setting) : List Bundle := do
-  let a ← σ.atomic.signs
-  let m ← σ.minimal.signs
-  let d ← σ.additive.signs
-  pure (a.image (.atomic, ·) ∪ m.image (.minimal, ·) ∪ d.image (.additive, ·))
 
 /-- A setting is legitimate unless `[±additive]` is its sole feature, which the convexity
 condition (32) rules out (§4.5, `not_ordConnected_restrictAdditive_superset`). -/
 def Legitimate (σ : Setting) : Prop :=
   σ.additive ≠ .inactive → σ.atomic ≠ .inactive ∨ σ.minimal ≠ .inactive
 
-instance (σ : Setting) : Decidable σ.Legitimate := by unfold Legitimate; infer_instance
+instance (σ : Setting) : Decidable (Legitimate σ) := by unfold Legitimate; infer_instance
 
 end Setting
 
@@ -469,17 +430,6 @@ theorem Bundle.label_eq_singular_iff {c : Convention} {b : Bundle} :
     Bundle.label c b = .singular ↔ (.atomic, true) ∈ b := by
   unfold Bundle.label
   split_ifs <;> simp_all
-
-/-- Only `[+atomic]` restricts and only the singular carries it, so in every system a bundle is
-defined where its label is. -/
-theorem Bundle.dom_eq_dom_label {E : Type*} [PartialOrder E] [OrderBot E] (c : Convention)
-    (b : Bundle) :
-    Bundle.dom (E := E) b = Number.dom (some (Bundle.label c b)) := by
-  rw [Bundle.dom_eq]
-  split_ifs with h
-  · rw [Bundle.label_eq_singular_iff.2 h]
-  · exact (Number.dom_eq_univ_of_ne_singular fun e ↦
-      h (Bundle.label_eq_singular_iff.1 (Option.some_injective _ e))).symm
 
 /-! ### The strata of a bundle (§§2.2, 4.3) -/
 
@@ -631,8 +581,8 @@ def Setting.strata (l : List (Feature × Bool)) (σ : Setting) (s : Strata) : Fi
 
 /-- The inhabited regions that the bundles of a setting select from `P` when their values compose
 in the order `l`. -/
-def Setting.regions {D : Type*} [SemilatticeSup D] [OrderBot D] (cut : ℕ → Set D)
-    (l : List (Feature × Bool)) (σ : Setting) (P : Set D) : Set (Set D) :=
+def Setting.regions {D : Type*} [SemilatticeSup D] [OrderBot D] (σ : Setting)
+    (cut : ℕ → Set D) (l : List (Feature × Bool)) (P : Set D) : Set (Set D) :=
   {R | R.Nonempty ∧ ∃ b ∈ σ.bundles, Feature.compose cut (l.filter (· ∈ b)) P = R}
 
 theorem Strata.toSet_nonempty_iff {s : Strata} : s.toSet.Nonempty ↔ s ≠ .empty := by
@@ -641,7 +591,8 @@ theorem Strata.toSet_nonempty_iff {s : Strata} : s.toSet.Nonempty ↔ s ≠ .emp
 theorem Setting.regions_region {α : Type*} [DecidableEq α] [Infinite α] {B : Finset α}
     {l : List (Feature × Bool)} (hl : l.Perm exactOrder) (cut : ℕ → Set (Finset α)) (σ : Setting)
     {s : Strata} (hs : ∀ k ∈ s.toSet, B.card ≤ k) :
-    σ.regions cut l (region B s.toSet) = (fun t : Strata ↦ region B t.toSet) '' σ.strata l s := by
+    Setting.regions σ cut l (region B s.toSet) =
+      (fun t : Strata ↦ region B t.toSet) '' Setting.strata l σ s := by
   have hl' (b : Bundle) := ne_additive_of_mem_filter hl (· ∈ b)
   have hne (b : Bundle) : (region B (Strata.compose (l.filter (· ∈ b)) s).toSet).Nonempty ↔
       Strata.compose (l.filter (· ∈ b)) s ≠ .empty := by
@@ -679,8 +630,8 @@ theorem exists_regions_eq {l : List (Feature × Bool)} (hl : l.Perm exactOrder)
     (h : ∀ v, ¬ [(.minimal, v), (.atomic, false), (.minimal, !v)].Sublist l) (a m : Activation) :
     ∃ a' ≤ a, ∃ m' ≤ m, ∀ {α : Type*} [DecidableEq α] [Infinite α] {B : Finset α}
       (cut : ℕ → Set (Finset α)), B.card ≤ 2 →
-      (Setting.mk a m .inactive).regions cut l (region B (Strata.ray B.card).toSet) =
-        (Setting.mk a' m' .inactive).regions cut exactOrder
+      Setting.regions (Setting.mk a m .inactive) cut l (region B (Strata.ray B.card).toSet) =
+        Setting.regions (Setting.mk a' m' .inactive) cut exactOrder
           (region B (Strata.ray B.card).toSet) := by
   obtain ⟨a', ha, m', hm, he⟩ :=
     (forall_exists_strata_eq_iff l (List.mem_permutations'.2 hl)).2 h a m
@@ -691,12 +642,6 @@ theorem exists_regions_eq {l : List (Feature × Bool)} (hl : l.Perm exactOrder)
 end Reordering
 
 /-! ### Cells and number systems (§5.1) -/
-
-/-- The cell of a bundle in a setting is its region less those of the more specific bundles, as the
-plural of Figure 7 is `Q+ \ Q′`. -/
-def Setting.cell {D : Type*} [SemilatticeSup D] [OrderBot D] (σ : Setting) (cut : ℕ → Set D)
-    (P : Set D) (b : Bundle) : Set D :=
-  {x ∈ b.region cut P | ∀ b' ∈ σ.bundles, b ⊂ b' → x ∉ b'.region cut P}
 
 /-- `Bundle.Cut p lo hi b k` holds when the stratum `k` of the lattice over a base of `p` atoms
 survives the `[±additive]` values of `b`. The value that applies first cuts at `lo` and a second at
@@ -721,12 +666,13 @@ def Setting.grades (σ : Setting) (p lo hi : ℕ) (b : Bundle) : Set ℕ :=
 instance (p lo hi : ℕ) (b : Bundle) : DecidablePred (· ∈ Bundle.grades p lo hi b) := fun k ↦
   inferInstanceAs (Decidable (k ∈ (Bundle.strata b (.ray p)).toSet ∧ Bundle.Cut p lo hi b k))
 
-instance (σ : Setting) (p lo hi : ℕ) (b : Bundle) : DecidablePred (· ∈ σ.grades p lo hi b) :=
+instance (σ : Setting) (p lo hi : ℕ) (b : Bundle) :
+    DecidablePred (· ∈ Setting.grades σ p lo hi b) :=
   fun k ↦ inferInstanceAs (Decidable (k ∈ Bundle.grades p lo hi b ∧
     ∀ b' ∈ σ.bundles, b ⊂ b' → k ∉ Bundle.grades p lo hi b'))
 
 /-- `collapse lo hi` keeps the strata up to four and sends those below `lo`, those from `lo` below
-`hi`, and those from `hi` up to four, five and six. -/
+`hi`, and those from `hi` up to four, five, and six. -/
 def collapse (lo hi k : ℕ) : ℕ :=
   if k ≤ 4 then k else if k < lo then 4 else if k < hi then 5 else 6
 
@@ -763,15 +709,16 @@ theorem grades_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (b : Bundle)
   and_congr (mem_strata_collapse hp b k) (cut_collapse h hp b k)
 
 theorem Setting.grades_collapse {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) (b : Bundle)
-    (k : ℕ) : k ∈ σ.grades p lo hi b ↔ collapse lo hi k ∈ σ.grades p 5 6 b := by
+    (k : ℕ) : k ∈ Setting.grades σ p lo hi b ↔ collapse lo hi k ∈ Setting.grades σ p 5 6 b := by
   simp only [Setting.grades, Set.mem_ofPred_eq, Harbour2014.grades_collapse h hp _ k]
 
 theorem grades_nonempty_iff {lo hi p : ℕ} (h₁ : 4 < lo) (h₂ : lo < hi) (hp : p ≤ 2) (σ : Setting)
-    (b : Bundle) : (σ.grades p lo hi b).Nonempty ↔ ∃ k, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b := by
-  refine ⟨fun ⟨k, hk⟩ ↦ ⟨_, collapse_le lo hi k, (σ.grades_collapse h₁ hp b k).mp hk⟩,
+    (b : Bundle) :
+    (Setting.grades σ p lo hi b).Nonempty ↔ ∃ k, k ≤ 6 ∧ k ∈ Setting.grades σ p 5 6 b := by
+  refine ⟨fun ⟨k, hk⟩ ↦ ⟨_, collapse_le lo hi k, (Setting.grades_collapse h₁ hp σ b k).mp hk⟩,
     fun ⟨j, hj, hc⟩ ↦ ?_⟩
   obtain ⟨k, rfl⟩ := exists_collapse_eq h₁ h₂ hj
-  exact ⟨k, (σ.grades_collapse h₁ hp b k).mpr hc⟩
+  exact ⟨k, (Setting.grades_collapse h₁ hp σ b k).mpr hc⟩
 
 namespace Setting
 
@@ -779,19 +726,19 @@ namespace Setting
 bundles with nonempty cells, computed with the cuts at five and six (`filter_cell_eq_system`). -/
 def system (σ : Setting) (p : ℕ) : List Bundle :=
   σ.bundles.filter fun b ↦
-    decide (∃ k : ℕ, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b)
+    decide (∃ k : ℕ, k ≤ 6 ∧ k ∈ Setting.grades σ p 5 6 b)
 
 theorem mem_system {σ : Setting} {p : ℕ} {b : Bundle} :
-    b ∈ σ.system p ↔ b ∈ σ.bundles ∧ ∃ k, k ≤ 6 ∧ k ∈ σ.grades p 5 6 b := by
+    b ∈ Setting.system σ p ↔ b ∈ σ.bundles ∧ ∃ k, k ≤ 6 ∧ k ∈ Setting.grades σ p 5 6 b := by
   simp [system]
 
 /-- The values of a setting's system are its bundles' labels. -/
 def values (σ : Setting) (c : Convention) (p : ℕ) : List Number :=
-  (σ.system p).map (Bundle.label c)
+  (Setting.system σ p).map (Bundle.label c)
 
 /-- A setting's third-person system, general number lying outside it. -/
 def toSystem (σ : Setting) (c : Convention) : Finset Number :=
-  ((σ.values c 0).filter (· ≠ .general)).toFinset
+  ((Setting.values σ c 0).filter (· ≠ .general)).toFinset
 
 end Setting
 
@@ -846,31 +793,6 @@ theorem region_region [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi :
     simp only [Bundle.grades, Bundle.Cut, ha, hb, Set.mem_ofPred_eq]
     grind
 
-theorem cell_region [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ} (h₁ : 4 < lo)
-    (h₂ : lo < hi) (σ : Setting) (b : Bundle) :
-    σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b =
-      region B (σ.grades B.card lo hi b) := by
-  ext x
-  simp only [Setting.cell, region_region hB h₁ h₂, Setting.grades, Set.mem_ofPred_eq, mem_region,
-    and_assoc]
-  exact and_congr_right fun h ↦ by simp only [h, true_and]
-
-open Classical in
-/-- On the person lattice over any base of at most two atoms, given infinitely many atoms, and
-for every placement of the cuts above four atoms, the bundles of a setting with nonempty cells
-form its system. -/
-theorem filter_cell_eq_system [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
-    (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) :
-    σ.bundles.filter (fun b ↦
-      (σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b).Nonempty) =
-        σ.system B.card := by
-  refine List.filter_congr fun b _ ↦ decide_eq_decide.mpr ?_
-  rw [← grades_nonempty_iff h₁ h₂ hB, cell_region hB h₁ h₂]
-  refine ⟨fun ⟨x, hx⟩ ↦ ⟨x.card, hx.2⟩, fun ⟨k, hk⟩ ↦ ?_⟩
-  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k
-    (le_of_max_le_left (strata_toSet_subset b _ hk.1.1))
-  exact ⟨x, hBx, hk⟩
-
 /-- Within the first six strata, with the cuts at five and six, `b'` denotes no more than `b`. -/
 private def Below (p : ℕ) (b' b : Bundle) : Prop :=
   ∀ j ≤ 6, j ∈ Bundle.grades p 5 6 b' → j ∈ Bundle.grades p 5 6 b
@@ -902,24 +824,51 @@ private theorem region_subset_iff [Infinite α] {B : Finset α} (hB : B.card ≤
     (le_of_max_le_left (strata_toSet_subset b' _ hk.1))
   exact (grades_collapse h₁ hB b _).1 (h (show x ∈ region B _ from ⟨hBx, hk⟩)).2
 
-/-- A bundle's cell is its region strengthened against those of the setting's other bundles: among
-the bundles true of a referent, the more specific are those with smaller regions. -/
-theorem cell_eq_strengthen [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
-    (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) {b : Bundle} (hb : b ∈ σ.bundles) :
-    σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b =
-      Presupposition.strengthen (fun _ ↦ {b' | b' ∈ σ.bundles})
-        (Bundle.region (cuts lo hi) · (region B (Strata.ray B.card).toSet)) b := by
+/-- On the person lattice over a base of at most two atoms, the bundles with smaller regions that
+are true of a referent are the more specific ones, so the cell of a bundle consists of the strata
+`Setting.grades` computes. -/
+theorem cell_region [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ} (h₁ : 4 < lo)
+    (h₂ : lo < hi) (σ : Setting) {b : Bundle} (hb : b ∈ σ.bundles) :
+    σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) ⟨b, hb⟩ =
+      region B (Setting.grades σ B.card lo hi b) := by
   ext x
-  rw [Presupposition.mem_strengthen_iff]
-  refine and_congr_right fun hx ↦ forall₂_congr fun b' hb' ↦ ?_
+  have hr (c : Bundle) := Set.ext_iff.1 (region_region hB h₁ h₂ c) x
   have at56 {c : Bundle} (hc : x ∈ c.region (cuts lo hi) (region B (Strata.ray B.card).toSet)) :=
-    (grades_collapse h₁ hB c _).1 ((region_region hB h₁ h₂ c).subset hc).2
-  have key (hx' : x ∈ b'.region (cuts lo hi) (region B (Strata.ray B.card).toSet)) :=
+    (grades_collapse h₁ hB c _).1 ((hr c).1 hc).2
+  have key {b' : Bundle} (hb' : b' ∈ σ.bundles)
+      (hx : x ∈ b.region (cuts lo hi) (region B (Strata.ray B.card).toSet))
+      (hx' : x ∈ b'.region (cuts lo hi) (region B (Strata.ray B.card).toSet)) :=
     (ssubset_iff_below σ _ (by interval_cases B.card <;> simp) b hb b' hb'
       ⟨_, collapse_le lo hi _, at56 hx, at56 hx'⟩).trans
       (and_congr (region_subset_iff hB h₁ h₂ b b')
         (not_congr (region_subset_iff hB h₁ h₂ b' b))).symm
-  exact ⟨fun h hx' hs ↦ h ((key hx').2 hs) hx', fun h hs hx' ↦ h hx' ((key hx').1 hs)⟩
+  rw [Setting.mem_cell_iff]
+  constructor
+  · rintro ⟨hx, h⟩
+    have hx₀ := (hr b).1 hx
+    refine ⟨hx₀.1, hx₀.2, fun b' hb' hs hg ↦ ?_⟩
+    have hx' := (hr b').2 ⟨hx₀.1, hg⟩
+    exact h b' hb' ((key hb' hx hx').1 hs) hx'
+  · rintro ⟨hBx, hg, h⟩
+    have hx := (hr b).2 ⟨hBx, hg⟩
+    exact ⟨hx, fun b' hb' hs hx' ↦ h b' hb' ((key hb' hx hx').2 hs) ((hr b').1 hx').2⟩
+
+open Classical in
+/-- On the person lattice over any base of at most two atoms, given infinitely many atoms, and
+for every placement of the cuts above four atoms, the bundles of a setting with nonempty cells
+form its system. -/
+theorem filter_cell_eq_system [Infinite α] {B : Finset α} (hB : B.card ≤ 2) {lo hi : ℕ}
+    (h₁ : 4 < lo) (h₂ : lo < hi) (σ : Setting) :
+    (σ.bundles.attach.filter fun b ↦
+      (σ.cell (cuts lo hi) (region B (Strata.ray B.card).toSet) b).Nonempty).map Subtype.val =
+        Setting.system σ B.card := by
+  conv_rhs => rw [Setting.system, ← List.attach_map_subtype_val σ.bundles, List.filter_map]
+  refine congrArg _ (List.filter_congr fun ⟨b, hb⟩ _ ↦ decide_eq_decide.mpr ?_)
+  rw [← grades_nonempty_iff h₁ h₂ hB, cell_region hB h₁ h₂ σ hb]
+  refine ⟨fun ⟨x, hx⟩ ↦ ⟨x.card, hx.2⟩, fun ⟨k, hk⟩ ↦ ?_⟩
+  obtain ⟨x, hBx, rfl⟩ := Infinite.exists_superset_card_eq B k
+    (le_of_max_le_left (strata_toSet_subset b _ hk.1.1))
+  exact ⟨x, hBx, hk⟩
 
 end Lattice
 
@@ -929,51 +878,53 @@ By `filter_cell_eq_system`, the following hold of every person lattice and every
 the cuts above four atoms. -/
 
 theorem exists_mem_grades {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {k : ℕ}
-    (hk : max p 1 ≤ k) : ∃ b ∈ σ.bundles, k ∈ σ.grades p lo hi b := by
+    (hk : max p 1 ≤ k) : ∃ b ∈ σ.bundles, k ∈ Setting.grades σ p lo hi b := by
   have ref : ∀ σ : Setting, ∀ p ≤ 2, ∀ j ≤ 6, max p 1 ≤ j →
-      ∃ b ∈ σ.bundles, j ∈ σ.grades p 5 6 b := by
+      ∃ b ∈ σ.bundles, j ∈ Setting.grades σ p 5 6 b := by
     decide +kernel
   obtain ⟨b, hb, hc⟩ := ref σ p hp (collapse lo hi k) (collapse_le _ _ _)
     (by unfold collapse; split_ifs <;> omega)
-  exact ⟨b, hb, (σ.grades_collapse h hp b k).mpr hc⟩
+  exact ⟨b, hb, (Setting.grades_collapse h hp σ b k).mpr hc⟩
 
 theorem disjoint_grades {lo hi p : ℕ} (h : 4 < lo) (hp : p ≤ 2) (σ : Setting) {b b' : Bundle}
     (hb : b ∈ σ.bundles) (hb' : b' ∈ σ.bundles) (hne : b ≠ b') :
-    Disjoint (σ.grades p lo hi b) (σ.grades p lo hi b') := by
-  have ref : ∀ σ : Setting, ∀ p ∈ [0, 1, 2], ∀ b ∈ σ.system p, ∀ b' ∈ σ.system p, b ≠ b' →
-      ∀ j ≤ 6, j ∈ σ.grades p 5 6 b → j ∉ σ.grades p 5 6 b' := by
+    Disjoint (Setting.grades σ p lo hi b) (Setting.grades σ p lo hi b') := by
+  have ref : ∀ σ : Setting, ∀ p ∈ [0, 1, 2], ∀ b ∈ Setting.system σ p,
+      ∀ b' ∈ Setting.system σ p, b ≠ b' →
+      ∀ j ≤ 6, j ∈ Setting.grades σ p 5 6 b → j ∉ Setting.grades σ p 5 6 b' := by
     decide +kernel
   refine Set.disjoint_left.2 fun k h₁ h₂ ↦ ?_
-  rw [σ.grades_collapse h hp] at h₁ h₂
+  rw [Setting.grades_collapse h hp σ] at h₁ h₂
   have hj := collapse_le lo hi k
   exact ref σ p (by interval_cases p <;> simp) b (Setting.mem_system.mpr ⟨hb, _, hj, h₁⟩) b'
     (Setting.mem_system.mpr ⟨hb', _, hj, h₂⟩) hne _ hj h₁ h₂
 
 theorem nodup_values : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
-    (σ.values c 0).Nodup := by
+    (Setting.values σ c 0).Nodup := by
   decide +kernel
 
 -- §4.1
 theorem values_atomic_recursive : ∀ m d : Activation, ∀ c : Convention,
-    (Setting.mk .recursive m d).values c 0 = (Setting.mk .active m d).values c 0 := by
+    Setting.values (Setting.mk .recursive m d) c 0 =
+      Setting.values (Setting.mk .active m d) c 0 := by
   decide +kernel
 
 -- p. 203
 theorem system_atomic_minimal :
-    (⟨.active, .inactive, .inactive⟩ : Setting).system 0 = [{(.atomic, true)}, {(.atomic, false)}] ∧
-      (⟨.inactive, .active, .inactive⟩ : Setting).system 0 =
+    Setting.system ⟨.active, .inactive, .inactive⟩ 0 = [{(.atomic, true)}, {(.atomic, false)}] ∧
+      Setting.system ⟨.inactive, .active, .inactive⟩ 0 =
         [{(.minimal, true)}, {(.minimal, false)}] ∧
-      (⟨.active, .inactive, .inactive⟩ : Setting).system 2 = [{(.atomic, false)}] ∧
-      (⟨.inactive, .active, .inactive⟩ : Setting).system 2 =
+      Setting.system ⟨.active, .inactive, .inactive⟩ 2 = [{(.atomic, false)}] ∧
+      Setting.system ⟨.inactive, .active, .inactive⟩ 2 =
         [{(.minimal, true)}, {(.minimal, false)}] := by
   decide +kernel
 
 -- n. 23: the third person's atoms are many and `[−additive]`, the one atom of a first or second
 -- person `[+additive]`
 theorem system_singular_additive :
-    ((⟨.active, .inactive, .active⟩ : Setting).system 0).filter ((.atomic, true) ∈ ·) =
+    (Setting.system ⟨.active, .inactive, .active⟩ 0).filter ((.atomic, true) ∈ ·) =
         [{(.atomic, true), (.additive, false)}] ∧
-      ((⟨.active, .inactive, .active⟩ : Setting).system 1).filter ((.atomic, true) ∈ ·) =
+      (Setting.system ⟨.active, .inactive, .active⟩ 1).filter ((.atomic, true) ∈ ·) =
         [{(.atomic, true), (.additive, true)}] := by
   decide +kernel
 
@@ -984,17 +935,17 @@ example : ({(.minimal, true), (.minimal, false), (.minimal, false), (.atomic, fa
 
 -- p. 205
 theorem length_approximative_le_two : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
-    ((σ.values c 0).filter (· ∈ [.paucal, .greaterPaucal, .greaterPlural])).length ≤ 2 := by
+    ((Setting.values σ c 0).filter (· ∈ [.paucal, .greaterPaucal, .greaterPlural])).length ≤ 2 := by
   decide +kernel
 
 theorem length_values_le_six : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
-    (σ.values c 0).length ≤ 6 := by
+    (Setting.values σ c 0).length ≤ 6 := by
   decide +kernel
 
 /-- Every legitimate setting satisfies Table 1 except `{±additive(*), ±minimal*}`, two lacunae of
 Table 3 whose unit augmented has no augmented. -/
 theorem satisfiesUniversals_toSystem_iff : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
-    σ.Legitimate → (SatisfiesUniversals (σ.toSystem c) ↔
+    Setting.Legitimate σ → (SatisfiesUniversals (Setting.toSystem σ c) ↔
       ¬ (σ.atomic = .inactive ∧ σ.minimal = .recursive ∧ σ.additive ≠ .inactive)) := by
   decide +kernel
 
@@ -1036,11 +987,11 @@ def table3 : List (Setting × Convention × Finset Number) :=
 attribute [local instance high] List.decidableBAll
 
 /-- Every row of Table 3 is generated. -/
-theorem table3_generated : ∀ r ∈ table3, (r.1.toSystem r.2.1) = r.2.2 := by
+theorem table3_generated : ∀ r ∈ table3, Setting.toSystem r.1 r.2.1 = r.2.2 := by
   decide +kernel
 
 -- Table 3
-theorem table3_legitimate : ∀ r ∈ table3, r.2.1.Fits r.1.additive ∧ r.1.Legitimate := by
+theorem table3_legitimate : ∀ r ∈ table3, r.2.1.Fits r.1.additive ∧ Setting.Legitimate r.1 := by
   decide
 
 /-! ### The order the settings induce
@@ -1051,9 +1002,9 @@ attribute concepts, the markedness order of number derived from the features. -/
 
 /-- The legitimate settings, under the conventions that fit them, form a formal context in which
 a setting generates the numbers of its system. -/
-def Generates (p : {p : Setting × Convention // p.2.Fits p.1.additive ∧ p.1.Legitimate})
+def Generates (p : {p : Setting × Convention // p.2.Fits p.1.additive ∧ Setting.Legitimate p.1})
     (v : Number) : Prop :=
-  v ∈ (p.1.1.toSystem p.1.2)
+  v ∈ Setting.toSystem p.1.1 p.1.2
 
 /-- A number requires another when its attribute concept lies below the other's, the implication
 schema (34). -/
@@ -1061,7 +1012,8 @@ abbrev Requires (b a : Number) : Prop :=
   Concept.ofAttribute Generates b ≤ Concept.ofAttribute Generates a
 
 theorem requires_iff {b a : Number} : Requires b a ↔ ∀ σ : Setting, ∀ c : Convention,
-    c.Fits σ.additive → σ.Legitimate → b ∈ (σ.toSystem c) → a ∈ (σ.toSystem c) := by
+    c.Fits σ.additive → Setting.Legitimate σ →
+      b ∈ Setting.toSystem σ c → a ∈ Setting.toSystem σ c := by
   rw [Requires, Concept.le_ofAttributes_iff, Set.singleton_subset_iff,
     Concept.intent_ofAttributes, mem_upperPolar_iff]
   simp only [mem_lowerPolar_singleton]
@@ -1077,8 +1029,8 @@ def derivedImplications : List (Number × Number) :=
 
 /-- The settings derive each implication of `derivedImplications`. -/
 theorem requires_of_mem_derivedImplications : ∀ e ∈ derivedImplications, Requires e.1 e.2 := by
-  have h : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive → σ.Legitimate →
-      ∀ e ∈ derivedImplications, e.1 ∈ (σ.toSystem c) → e.2 ∈ (σ.toSystem c) := by
+  have h : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive → Setting.Legitimate σ →
+      ∀ e ∈ derivedImplications, e.1 ∈ Setting.toSystem σ c → e.2 ∈ Setting.toSystem σ c := by
     decide +kernel
   exact fun e he ↦ requires_iff.2 fun σ c hc hσ ↦ h σ c hc hσ e he
 
@@ -1119,7 +1071,7 @@ end Table3
 
 -- (38), (40), (44), (45)
 theorem yimas_system :
-    (((⟨.active, .active, .active⟩ : Setting).system 0).map
+    ((Setting.system ⟨.active, .active, .active⟩ 0).map
       fun b ↦ (Bundle.label (.one .low) b, b)).Perm
     [(.singular, {(.atomic, true), (.minimal, true), (.additive, false)}),
      (.dual, {(.atomic, false), (.minimal, true), (.additive, false)}),
@@ -1132,7 +1084,7 @@ abbrev meleFila : Setting := ⟨.active, .active, .recursive⟩
 
 -- Table 4
 theorem meleFila_system :
-    ((meleFila.system 0).map fun b ↦ (Bundle.label (.two .high) b, b)).Perm
+    ((Setting.system meleFila 0).map fun b ↦ (Bundle.label (.two .high) b, b)).Perm
     [(.singular, {(.atomic, true), (.minimal, true), (.additive, false)}),
      (.dual, {(.atomic, false), (.minimal, true), (.additive, false)}),
      (.paucal, {(.atomic, false), (.minimal, false), (.additive, false)}),
@@ -1145,16 +1097,16 @@ upper, `[+additive]` relative to the one and `[−additive]` relative to the oth
 theorem meleFila_cell_plural {α : Type*} [DecidableEq α] [Infinite α] {lo hi : ℕ} (h₁ : 4 < lo)
     (h₂ : lo < hi) :
     meleFila.cell (cuts lo hi) {t : Finset α | t.Nonempty}
-      {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} =
+      ⟨{(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)}, by decide⟩ =
         {x | lo ≤ x.card ∧ x.card < hi} := by
-  have ref : ∀ j ≤ 6, j ∈ meleFila.grades 0 5 6
+  have ref : ∀ j ≤ 6, j ∈ Setting.grades meleFila 0 5 6
       {(.atomic, false), (.minimal, false), (.additive, false), (.additive, true)} ↔ j = 5 := by
     decide +kernel
   have hP : {t : Finset α | t.Nonempty} = region ∅ (Strata.ray (∅ : Finset α).card).toSet := by
     ext t; simp [Strata.toSet, Finset.one_le_card]
-  rw [hP, cell_region (B := (∅ : Finset α)) (Nat.zero_le 2) h₁ h₂]
+  rw [hP, cell_region (B := (∅ : Finset α)) (Nat.zero_le 2) h₁ h₂ _ (by decide)]
   ext x
-  rw [mem_region, Finset.card_empty, meleFila.grades_collapse h₁ (Nat.zero_le 2),
+  rw [mem_region, Finset.card_empty, Setting.grades_collapse h₁ (Nat.zero_le 2) meleFila,
     ref _ (collapse_le _ _ _)]
   simp only [Finset.empty_subset, true_and, Set.mem_ofPred_eq]
   unfold collapse; split_ifs <;> omega
@@ -1162,9 +1114,9 @@ theorem meleFila_cell_plural {α : Type*} [DecidableEq α] [Infinite α] {lo hi 
 /-- The plural belongs to two natural classes, `[+additive]` with the greater plural and `[−minimal
 −additive]` with the paucal (Table 4). -/
 theorem meleFila_classes :
-    (((meleFila.system 0).filter ((.additive, true) ∈ ·)).map
+    (((Setting.system meleFila 0).filter ((.additive, true) ∈ ·)).map
         (Bundle.label (.two .high))).Perm [.plural, .greaterPlural] ∧
-      (((meleFila.system 0).filter
+      (((Setting.system meleFila 0).filter
         fun b ↦ (.minimal, false) ∈ b ∧ (.additive, false) ∈ b).map
           (Bundle.label (.two .high))).Perm [.paucal, .plural] := by
   decide +kernel
@@ -1179,21 +1131,23 @@ namespace Setting
 /-- The value a setting gives a third-person referent of `k` individuals, the label of the bundle
 whose cell holds `k`; the cells are disjoint (`disjoint_grades`). -/
 def number (σ : Setting) (c : Convention) (lo hi : ℕ) (k : ℕ+) : Number :=
-  ((σ.bundles.find? fun b ↦ decide ((k : ℕ) ∈ σ.grades 0 lo hi b)).map
+  ((σ.bundles.find? fun b ↦ decide ((k : ℕ) ∈ Setting.grades σ 0 lo hi b)).map
     (Bundle.label c)).getD .general
 
 theorem number_eq_of_collapse {lo hi : ℕ} (h : 4 < lo) (σ : Setting) (c : Convention)
-    {k j : ℕ+} (hj : (j : ℕ) = collapse lo hi k) : σ.number c lo hi k = σ.number c 5 6 j := by
-  have e : (fun b ↦ decide ((k : ℕ) ∈ σ.grades 0 lo hi b)) =
-      fun b ↦ decide ((j : ℕ) ∈ σ.grades 0 5 6 b) :=
-    funext fun b ↦ decide_eq_decide.2 ((σ.grades_collapse h (Nat.zero_le 2) b k).trans (by rw [hj]))
+    {k j : ℕ+} (hj : (j : ℕ) = collapse lo hi k) :
+    Setting.number σ c lo hi k = Setting.number σ c 5 6 j := by
+  have e : (fun b ↦ decide ((k : ℕ) ∈ Setting.grades σ 0 lo hi b)) =
+      fun b ↦ decide ((j : ℕ) ∈ Setting.grades σ 0 5 6 b) :=
+    funext fun b ↦ decide_eq_decide.2
+      ((Setting.grades_collapse h (Nat.zero_le 2) σ b k).trans (by rw [hj]))
   simp only [number, e]
 
 -- p. 213
 /-- The settings derive Table 1's trial requiring the dual and dual the singular: the
 determinate values of every system are an initial segment. -/
 theorem toSystem_determinateInitial : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive →
-    Number.DeterminateInitial (σ.toSystem c) := by
+    Number.DeterminateInitial (Setting.toSystem σ c) := by
   decide +kernel
 
 -- p. 213
@@ -1202,9 +1156,10 @@ determinate value of `k` if its system has one and the plural otherwise, the val
 `Number.ofCard` gives. -/
 theorem number_eq_ofCard (σ : Setting) (hd : σ.additive = .inactive)
     (ha : σ.atomic ≠ .inactive) {lo hi : ℕ} (h : 4 < lo) (k : ℕ+) :
-    σ.number .none lo hi k = Number.ofCard (σ.toSystem .none) k := by
+    Setting.number σ .none lo hi k = Number.ofCard (Setting.toSystem σ .none) k := by
   have ref : ∀ σ : Setting, σ.additive = .inactive → σ.atomic ≠ .inactive → ∀ j < 6,
-      σ.number .none 5 6 j.succPNat = Number.ofCard (σ.toSystem .none) j.succPNat := by
+      Setting.number σ .none 5 6 j.succPNat =
+        Number.ofCard (Setting.toSystem σ .none) j.succPNat := by
     decide +kernel
   have hk := k.pos
   have hc6 : collapse lo hi k ≤ 6 := by unfold collapse; split_ifs <;> omega
@@ -1223,17 +1178,18 @@ theorem number_eq_ofCard (σ : Setting) (hd : σ.additive = .inactive)
 coordination's: two cardinalities just below the cut share a cell, but adding one individual
 to each puts one on either side of it. -/
 theorem not_factorsThrough_number (σ : Setting) (c : Convention) (hc : c.Fits σ.additive)
-    (hσ : σ.Legitimate) (hd : σ.additive ≠ .inactive) {lo hi : ℕ} (h₁ : 5 < lo) (h₂ : lo < hi) :
-    ¬ (fun p : ℕ+ × ℕ+ ↦ σ.number c lo hi (p.1 + p.2)).FactorsThrough
-      (Prod.map (σ.number c lo hi) (σ.number c lo hi)) := by
-  have ref : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive → σ.Legitimate →
-      σ.additive ≠ .inactive → σ.number c 5 6 4 ≠ σ.number c 5 6 5 := by
+    (hσ : Setting.Legitimate σ) (hd : σ.additive ≠ .inactive) {lo hi : ℕ} (h₁ : 5 < lo)
+    (h₂ : lo < hi) :
+    ¬ (fun p : ℕ+ × ℕ+ ↦ Setting.number σ c lo hi (p.1 + p.2)).FactorsThrough
+      (Prod.map (Setting.number σ c lo hi) (Setting.number σ c lo hi)) := by
+  have ref : ∀ σ : Setting, ∀ c : Convention, c.Fits σ.additive → Setting.Legitimate σ →
+      σ.additive ≠ .inactive → Setting.number σ c 5 6 4 ≠ Setting.number σ c 5 6 5 := by
     decide +kernel
   have below (x : ℕ+) (hx : lo - 2 ≤ (x : ℕ)) (hx' : (x : ℕ) < lo) :
-      σ.number c lo hi x = σ.number c 5 6 4 :=
+      Setting.number σ c lo hi x = Setting.number σ c 5 6 4 :=
     number_eq_of_collapse (by omega) σ c (show 4 = collapse lo hi x by
       unfold collapse; split_ifs <;> omega)
-  have atLo : σ.number c lo hi ⟨lo, by omega⟩ = σ.number c 5 6 5 :=
+  have atLo : Setting.number σ c lo hi ⟨lo, by omega⟩ = Setting.number σ c 5 6 5 :=
     number_eq_of_collapse (by omega) σ c (show 5 = collapse lo hi lo by
       unfold collapse; split_ifs <;> omega)
   intro H
@@ -1253,9 +1209,11 @@ theorem not_factorsThrough_number (σ : Setting) (c : Convention) (hc : c.Fits �
 conjuncts' values determine exactly when it lacks `[±additive]`, approximative values
 excluding it. -/
 theorem factorsThrough_number_iff (σ : Setting) (c : Convention) (hc : c.Fits σ.additive)
-    (hσ : σ.Legitimate) (ha : σ.atomic ≠ .inactive) {lo hi : ℕ} (h₁ : 5 < lo) (h₂ : lo < hi) :
-    (fun p : ℕ+ × ℕ+ ↦ σ.number c lo hi (p.1 + p.2)).FactorsThrough
-      (Prod.map (σ.number c lo hi) (σ.number c lo hi)) ↔ σ.additive = .inactive := by
+    (hσ : Setting.Legitimate σ) (ha : σ.atomic ≠ .inactive) {lo hi : ℕ} (h₁ : 5 < lo)
+    (h₂ : lo < hi) :
+    (fun p : ℕ+ × ℕ+ ↦ Setting.number σ c lo hi (p.1 + p.2)).FactorsThrough
+      (Prod.map (Setting.number σ c lo hi) (Setting.number σ c lo hi)) ↔
+      σ.additive = .inactive := by
   refine ⟨fun H ↦ ?_, fun hd ↦ ?_⟩
   · by_contra hd
     exact not_factorsThrough_number σ c hc hσ hd h₁ h₂ H

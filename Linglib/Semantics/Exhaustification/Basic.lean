@@ -5,9 +5,10 @@ public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Order.Disjointed
 public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Order.Preorder.Finite
 
 /-!
 # Exhaustification
@@ -35,6 +36,8 @@ true at `v`. The exhaustification of `p` holds at the least worlds of `p` in thi
   least true member.
 * `Exhaustification.exh_inter_Iio_eq_exh`: denying only the strictly stronger alternatives gives the
   same result if every alternative is comparable with the prejacent.
+* `Exhaustification.disjointed_val_eq_exh`: denying only the strictly stronger alternatives of a
+  family is mathlib's `disjointed`.
 * `Exhaustification.exh_setOf_not_dominated`: among finitely many alternatives, the dominated ones
   change no exhaustification.
 
@@ -373,6 +376,15 @@ theorem mem_excludes_inter_Iio : w ∈ excludes (C ∩ Set.Iio p) p ↔ ∀ q �
 
 theorem mem_exh_inter_Iio : w ∈ exh (C ∩ Set.Iio p) p ↔ w ∈ p ∧ ∀ q ∈ C, q ⊂ p → w ∉ q :=
   and_congr_right fun _ ↦ mem_excludes_inter_Iio
+
+/-- On a family of propositions ordered by entailment, taking from each the strictly stronger ones
+is exhaustification against the strictly stronger alternatives. -/
+theorem disjointed_val_eq_exh [LocallyFiniteOrderBot C] (p : C) :
+    disjointed (Subtype.val : C → Set W) p = exh (C ∩ Set.Iio p.1) p.1 := by
+  ext w
+  rw [mem_exh_inter_Iio]
+  simp [disjointed_apply, Finset.sup_set_eq_biUnion, ← Subtype.coe_lt_coe]
+  grind
 
 /-- Against the strictly stronger alternatives, a member of `C` is exhaustified where it is a
 minimal true member. -/

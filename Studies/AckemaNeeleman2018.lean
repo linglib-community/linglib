@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Examples.AckemaNeeleman2018
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
+public import Linglib.Data.Languages
 public import Linglib.Languages.Dutch.Pronouns
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Morphology.Exponence.SubsetRule
