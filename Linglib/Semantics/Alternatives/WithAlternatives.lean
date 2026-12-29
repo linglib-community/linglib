@@ -13,26 +13,27 @@ public import Mathlib.Data.Set.Lattice.Image
 /-!
 # Meanings with alternatives
 
-A meaning in alternative semantics is a pair: an ordinary denotation, and a set of alternatives
-that focus features and operators manipulate while leaving the ordinary denotation alone.
-`WithAlternatives` is that pair. It is the product of the identity monad and the set monad, so the
-two-dimensional recursion of alternative semantics is `<$>` and `<*>` of a lawful `Monad`, and the
-two dimensions are its two monad morphisms: an application's ordinary value is the
-application of the ordinary values, and
-[its alternatives are the applications of the alternatives](##mem_alternatives_seq).
-[Composition does not depend on the order of the daughters](##seq_eq_bind_seq_pure), so an
-application can bind its argument first, and
-[a Given function contributes only its ordinary value](##Given.alternatives_seq).
+A *meaning with alternatives* is a pair of an ordinary denotation and a set of alternatives. In *Ann
+likes BEN* the ordinary denotation is the proposition that Ann likes Ben, and the alternatives are
+the propositions that Ann likes `x`, for each individual `x`. Two such meanings compose by applying
+the ordinary values to each other and collecting the applications of alternative functions to
+alternative arguments.
+
+A meaning is *Given* if its only alternative is its ordinary value.
 
 ## Main definitions
 
-* `WithAlternatives`: an ordinary value together with the alternatives it evokes.
-* `WithAlternatives.unfeatured`, `WithAlternatives.focused`: the meanings of an unfocused and of
-  an F-marked expression, evoking only their own value and every value respectively.
-* `WithAlternatives.WellFormed`: the containment constraint, that the alternatives include the
-  ordinary value.
+* `WithAlternatives`: an ordinary value together with a set of alternatives.
+* `WithAlternatives.unfeatured`, `WithAlternatives.focused`: the meanings of an unfocused and of an
+  F-marked expression.
+* `WithAlternatives.WellFormed`: the alternatives include the ordinary value.
 * `WithAlternatives.Given`: the alternatives have collapsed to a singleton.
-* `WithAlternatives.map₂`: binary composition, alternatives composed pointwise.
+* `WithAlternatives.map₂`: binary composition.
+
+## Main results
+
+* `WithAlternatives.mem_alternatives_seq`: Hamblin functional application.
+* `WithAlternatives.Given.alternatives_seq`: a Given function contributes only its ordinary value.
 
 ## Implementation notes
 
@@ -48,8 +49,8 @@ the same composition with `Set.image2` as its alternatives.
 
 @[expose] public section
 
-/-- An ordinary denotation together with the alternatives the expression evokes
-([rooth-1992]). -/
+/-- A **meaning with alternatives** is an ordinary denotation together with the alternatives that
+the expression evokes ([rooth-1992]). -/
 @[ext]
 structure WithAlternatives (α : Type*) where
   /-- The denotation the expression would have with no focus on it. -/
@@ -59,8 +60,7 @@ structure WithAlternatives (α : Type*) where
   `Monad`. -/
   alternatives : Set α
 
-/-- The meaning `unfeatured x` of an expression bearing no focus feature has ordinary value `x`
-and evokes only `{x}`. -/
+/-- The meaning of an expression without a focus feature evokes only its ordinary value. -/
 def WithAlternatives.unfeatured {α : Type*} (x : α) : WithAlternatives α :=
   { ordinary := x, alternatives := {x} }
 
@@ -70,9 +70,7 @@ def WithAlternatives.unfeatured {α : Type*} (x : α) : WithAlternatives α :=
 @[simp] theorem WithAlternatives.unfeatured_alternatives {α : Type*} (x : α) :
     (WithAlternatives.unfeatured x).alternatives = {x} := rfl
 
-/-- The meaning of an F-marked expression whose alternatives are its whole type: `focused x`
-has ordinary value `x` and evokes every value ([rooth-1992]'s focus semantic value of a
-constant). -/
+/-- The meaning of an F-marked expression evokes every value of its type ([rooth-1992]). -/
 def WithAlternatives.focused {α : Type*} (x : α) : WithAlternatives α :=
   { ordinary := x, alternatives := Set.univ }
 
@@ -84,9 +82,7 @@ def WithAlternatives.focused {α : Type*} (x : α) : WithAlternatives α :=
 
 /-! ### Composition
 
-Alternative semantics composes pointwise: the ordinary values apply to each other while the
-alternatives collect applications of alternative functions to alternative arguments (Hamblin
-functional application). `pure` is `unfeatured` and `<$>`/`<*>` are the recursive clauses of the
+The unit `pure` is `unfeatured`, and `<$>` and `<*>` are the recursive clauses of the
 two-dimensional semantics. -/
 
 namespace WithAlternatives
@@ -121,7 +117,8 @@ instance : LawfulMonad WithAlternatives := LawfulMonad.mk'
     b ∈ (f <$> m).alternatives ↔ ∃ a ∈ m.alternatives, f a = b := by
   simp [Functor.map, unfeatured, eq_comm]
 
-/-- In Hamblin functional application alternative functions apply to alternative arguments. -/
+/-- **Hamblin functional application**: the alternatives of an application are the applications of
+an alternative function to an alternative argument. -/
 @[simp] theorem mem_alternatives_seq {mf : WithAlternatives (α → β)} {ma : WithAlternatives α}
     {b : β} :
     b ∈ (mf <*> ma).alternatives ↔ ∃ g ∈ mf.alternatives, ∃ a ∈ ma.alternatives, g a = b := by
@@ -159,8 +156,6 @@ instance : CommApplicative WithAlternatives where
     · rintro ⟨_, ⟨y, hy, rfl⟩, x, hx, rfl⟩
       exact ⟨_, ⟨x, hx, rfl⟩, y, hy, rfl⟩
 
-/-- By commutativity an application can run its argument first, binding the argument into the
-function applied to it. -/
 theorem seq_eq_bind_seq_pure (mf : WithAlternatives (α → β)) (mx : WithAlternatives α) :
     mf <*> mx = mx >>= fun x ↦ mf <*> pure x := by
   have h := CommApplicative.commutative_map mf mx (f := fun g x ↦ g x)
@@ -168,7 +163,7 @@ theorem seq_eq_bind_seq_pure (mf : WithAlternatives (α → β)) (mx : WithAlter
   simp only [seq_eq_bind_map, map_pure, bind_pure_comp]
   exact h
 
-/-- Rooth's containment constraint says that the alternatives contain the ordinary value. -/
+/-- A meaning is **well-formed** if its alternatives contain its ordinary value. -/
 def WellFormed (m : WithAlternatives α) : Prop := m.ordinary ∈ m.alternatives
 
 theorem WellFormed.unfeatured (x : α) :
@@ -176,7 +171,6 @@ theorem WellFormed.unfeatured (x : α) :
 
 theorem WellFormed.focused (x : α) : (WithAlternatives.focused x).WellFormed := Set.mem_univ x
 
-/-- Composition preserves well-formedness. -/
 theorem WellFormed.bind {m : WithAlternatives α} {f : α → WithAlternatives β}
     (hm : m.WellFormed) (hf : ∀ a, (f a).WellFormed) :
     (m >>= f).WellFormed :=
@@ -192,10 +186,9 @@ theorem WellFormed.seq {mf : WithAlternatives (α → β)} {ma : WithAlternative
 
 /-! ### Givenness -/
 
-/-- A meaning is Given with respect to `a` when its alternatives have collapsed to `{a}`. -/
+/-- A meaning is **Given** with respect to `a` if its alternatives are `{a}`. -/
 def Given (m : WithAlternatives α) (a : α) : Prop := m.alternatives = {a}
 
-/-- Unfeatured meanings are Given with respect to their value. -/
 theorem Given.unfeatured (x : α) : (unfeatured x).Given x :=
   unfeatured_alternatives x
 
@@ -205,8 +198,8 @@ theorem alternatives_seq_eq_univ {mf : WithAlternatives (α → β)} {ma : WithA
   let ⟨a, ha⟩ := ha
   Set.eq_univ_of_forall fun b ↦ mem_alternatives_seq.2 ⟨fun _ ↦ b, hf ▸ Set.mem_univ _, a, ha, rfl⟩
 
-/-- A Given function collapses Hamblin composition to application on the argument's alternatives:
-deaccented material contributes exactly its ordinary value. -/
+/-- The alternatives of an application of a Given function are the values of the function at the
+alternatives of the argument. -/
 theorem Given.alternatives_seq {mf : WithAlternatives (α → β)} {f : α → β}
     (h : mf.Given f) (ma : WithAlternatives α) :
     (mf <*> ma).alternatives = f '' ma.alternatives := by
@@ -231,8 +224,8 @@ theorem not_given_of_nontrivial {m : WithAlternatives α} (h : m.alternatives.No
     (x : α) : ¬ m.Given x :=
   h.ne_singleton
 
-/-- Binary composition by `f` composes the ordinary values, and its alternatives are the
-compositions of an alternative of each daughter. -/
+/-- **Binary composition** by `f` applies `f` to the ordinary values and to each pair of
+alternatives. -/
 def map₂ (f : α → β → γ) (a : WithAlternatives α) (b : WithAlternatives β) :
     WithAlternatives γ :=
   ⟨f a.ordinary b.ordinary, Set.image2 f a.alternatives b.alternatives⟩

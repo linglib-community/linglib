@@ -8,16 +8,28 @@ public import Mathlib.Order.PropInstances
 /-!
 # Modifiers
 
-A modifier of `τ` is a function from `τ` to itself, and modifiers stack by composition. Over an
-ordered type, a modifier is subsective if each value lies below its argument and extensive if
-each lies above it. It is privative if each value is disjoint from its argument, and intersective
-if it is the meet with a fixed element.
+A *modifier* of `τ` is a function from `τ` to itself, and modifiers stack by composition. The
+classes of modifiers are defined over any ordered type.
 
-Stacking intersective modifiers [meets their elements](##Modifier.intersective_inf). A modifier
-is intersective exactly when
-[it commutes with every intersective modifier](##Modifier.isIntersective_iff_forall_commute) and,
-over a Boolean algebra, exactly when [it is subsective and distributes over
-joins](##Modifier.isIntersective_iff_isSubsective_and_map_sup).
+* A *subsective* modifier has each value below its argument. A skillful surgeon is a surgeon.
+* An *extensive* modifier has each value above its argument.
+* A *privative* modifier has each value disjoint from its argument. A fake gun is not a gun.
+* An *intersective* modifier is the meet with a fixed element. A Danish surgeon is a surgeon and a
+  Dane.
+
+## Main definitions
+
+* `Modifier`: the functions from a type to itself.
+* `Modifier.IsSubsective`, `Modifier.IsExtensive`, `Modifier.IsPrivative`,
+  `Modifier.IsIntersective`: the classes of modifiers.
+* `Modifier.intersective`: the meet with a fixed element.
+
+## Main results
+
+* `Modifier.isIntersective_iff_forall_commute`: the intersective modifiers are those that commute
+  with every intersective modifier.
+* `Modifier.isIntersective_iff_isSubsective_and_map_sup`: over a Boolean algebra the intersective
+  modifiers are the subsective ones that distribute over joins.
 
 ## Implementation notes
 
@@ -33,7 +45,7 @@ ones predicative.
 
 @[expose] public section
 
-/-- A modifier of `τ` is a function from `τ` to `τ`; modifiers stack by composition. -/
+/-- A **modifier** of `τ` is a function from `τ` to `τ`. -/
 abbrev Modifier (τ : Type*) := τ → τ
 
 namespace Modifier
@@ -84,12 +96,10 @@ section OrderBot
 
 variable [PartialOrder α] [OrderBot α] {m : Modifier α}
 
-/-- A modifier `m` is privative if `m x` is disjoint from `x` for every `x`, so that a fake gun is
-not a gun. -/
+/-- A modifier `m` is **privative** if `m x` is disjoint from `x` for every `x`. -/
 def IsPrivative (m : Modifier α) : Prop :=
   ∀ x, Disjoint (m x) x
 
-/-- A modifier below a privative one is privative. -/
 theorem IsPrivative.mono {n : Modifier α} (hn : IsPrivative n) (h : m ≤ n) : IsPrivative m :=
   fun x ↦ (hn x).mono_left (h x)
 
@@ -103,12 +113,9 @@ theorem isPrivative_and_isSubsective_iff : IsPrivative m ∧ IsSubsective m ↔ 
 
 end OrderBot
 
-/-- Over a Heyting algebra a modifier is privative exactly when it lies below the complement, as
-a subsective one lies below the identity. -/
 theorem isPrivative_iff_le_compl [HeytingAlgebra α] {m : Modifier α} : IsPrivative m ↔ m ≤ compl :=
   forall_congr' fun _ ↦ le_compl_iff_disjoint_right.symm
 
-/-- A privative modifier maps the top element to the bottom, as nothing is a fake entity. -/
 theorem IsPrivative.map_top [PartialOrder α] [BoundedOrder α] {m : Modifier α}
     (hp : IsPrivative m) : m ⊤ = ⊥ :=
   disjoint_top.mp (hp ⊤)
@@ -119,8 +126,8 @@ section SemilatticeInf
 
 variable [SemilatticeInf α] {m n : Modifier α}
 
-/-- `intersective q` meets its argument with `q`; on predicates it is pointwise conjunction, the
-meaning of restrictive relative clauses, intersective adjectives and manner adverbs. -/
+/-- The **intersective modifier** of `q` meets its argument with `q`. On predicates it is pointwise
+conjunction. -/
 def intersective (q : α) : Modifier α := (q ⊓ ·)
 
 @[simp] theorem intersective_apply (q x : α) : intersective q x = q ⊓ x := rfl
@@ -132,7 +139,7 @@ theorem intersective_inf (q r : α) : intersective (q ⊓ r) = intersective q �
 @[simp] theorem intersective_top [OrderTop α] : intersective (⊤ : α) = id :=
   funext fun _ ↦ top_inf_eq _
 
-/-- A modifier is intersective if it is the meet with some fixed element. -/
+/-- A modifier is **intersective** if it is the meet with some fixed element. -/
 def IsIntersective (m : Modifier α) : Prop :=
   ∃ q, ∀ x, m x = q ⊓ x
 
@@ -148,8 +155,6 @@ theorem IsIntersective.comp (hm : IsIntersective m) (hn : IsIntersective n) :
   obtain ⟨r, hr⟩ := hn
   exact ⟨q ⊓ r, fun x ↦ by rw [Function.comp_apply, hr, hq, inf_assoc]⟩
 
-/-- A modifier is subsective exactly when what it yields from the meet of `q` with anything lies
-below `q`, so that an intersective modifier under a subsective one still holds. -/
 theorem isSubsective_iff_forall_map_inf_le : IsSubsective m ↔ ∀ q x, m (q ⊓ x) ≤ q :=
   ⟨fun h _ _ ↦ (h _).trans inf_le_left, fun h x ↦ by simpa using h x x⟩
 
@@ -160,19 +165,14 @@ variable [OrderTop α]
 theorem isIntersective_id : IsIntersective (id : Modifier α) :=
   ⟨⊤, fun x ↦ (top_inf_eq x).symm⟩
 
-/-- An intersective modifier is the meet with its value at `⊤`. -/
 theorem isIntersective_iff_forall_eq_map_top_inf : IsIntersective m ↔ ∀ x, m x = m ⊤ ⊓ x :=
   ⟨fun ⟨q, hq⟩ x ↦ by rw [hq ⊤, inf_top_eq, hq], fun h ↦ ⟨m ⊤, h⟩⟩
 
-/-- A modifier is intersective exactly when meeting its argument with `q` meets its value with
-`q`. -/
 theorem isIntersective_iff_map_inf : IsIntersective m ↔ ∀ x q, m (x ⊓ q) = m x ⊓ q :=
   ⟨fun ⟨r, hr⟩ x q ↦ by simp only [hr, inf_assoc],
     fun h ↦ isIntersective_iff_forall_eq_map_top_inf.2 fun x ↦ by simpa using h ⊤ x⟩
 
-/-- A modifier is intersective exactly when it commutes with every intersective modifier, so that
-the order of an intersective modifier and another one matters only when the other is not
-intersective. -/
+/-- A modifier is intersective if and only if it commutes with every intersective modifier. -/
 theorem isIntersective_iff_forall_commute :
     IsIntersective m ↔ ∀ q, Function.Commute m (intersective q) := by
   rw [isIntersective_iff_map_inf]
@@ -185,14 +185,13 @@ end OrderTop
 
 end SemilatticeInf
 
-/-- An intersective modifier selects nothing from what it has removed. -/
 theorem IsIntersective.map_sdiff_map [GeneralizedBooleanAlgebra α] {m : Modifier α}
     (h : IsIntersective m) (x : α) : m (x \ m x) = ⊥ := by
   obtain ⟨q, hq⟩ := h
   rw [hq (x \ m x), hq x, sdiff_inf_self_right, inf_sdiff_self_right]
 
-/-- Over a Boolean algebra a modifier is intersective exactly when it is subsective and
-distributes over joins, so that a gray cat or dog is a gray cat or a gray dog. -/
+/-- Over a Boolean algebra a modifier is intersective if and only if it is subsective and
+distributes over joins. -/
 theorem isIntersective_iff_isSubsective_and_map_sup [BooleanAlgebra α] {m : Modifier α} :
     IsIntersective m ↔ IsSubsective m ∧ ∀ x y, m (x ⊔ y) = m x ⊔ m y := by
   rw [isIntersective_iff_forall_eq_map_top_inf]

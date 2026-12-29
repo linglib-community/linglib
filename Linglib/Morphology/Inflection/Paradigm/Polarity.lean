@@ -3,16 +3,14 @@ module
 public import Mathlib.Data.Fintype.EquivFin
 
 /-!
-# Polarity
+# Morphological polarity
 
-This file defines polarity, the syncretism of a form over two features in which two cells share
-a form exactly when they differ in both features or in neither, so that each cell's form is that
-of its polar opposite.
+A form over two features is *polar* if two cells share a form exactly when they differ in both
+features or in neither. The Somali article is polar in gender and number, since its form for one
+gender in the singular is its form for the other gender in the plural.
 
-Polarity is the morphological exchange of the Somali article, whose form for one gender in one
-number is its form for the other gender in the other number, not the polarity of a clause. A
-polar form separates the values of each feature at every value of the other, and it confines
-both features to two values.
+Each cell then has the form of its polar opposite, and neither feature can have more than two
+values.
 
 ## Main definitions
 
@@ -27,7 +25,7 @@ both features to two values.
 
 ## References
 
-* [corbett-1991] — chapter 7
+* [corbett-1991], chapter 7
 * [corbett-1998]
 -/
 
@@ -37,8 +35,8 @@ namespace Morphology
 
 variable {G T F : Type*}
 
-/-- A form over two features is polar when two cells share a form exactly when they differ in
-both features or in neither. -/
+/-- A form over two features is **polar** if two cells share a form exactly when they differ in both
+features or in neither. -/
 def Polar (f : G → T → F) : Prop :=
   ∀ g g' t t', f g t = f g' t' ↔ (g = g' ↔ t = t')
 
@@ -54,8 +52,7 @@ theorem Polar.flip (h : Polar f) : Polar (flip f) :=
 theorem Polar.injective (h : Polar f) (t : T) : Function.Injective (f · t) :=
   fun _ _ e ↦ ((h _ _ t t).mp e).mpr rfl
 
-/-- A polar form admits at most two values of either feature, since with three values of one
-feature two of them would share a form. -/
+/-- A polar form admits at most two values of either feature. -/
 theorem Polar.card_le_two [Fintype G] [Nontrivial T] (h : Polar f) : Fintype.card G ≤ 2 := by
   by_contra hc
   obtain ⟨g₁, g₂, g₃, h₁₂, h₁₃, h₂₃⟩ := Fintype.two_lt_card_iff.mp (not_le.mp hc)

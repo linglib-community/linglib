@@ -6,26 +6,23 @@ public import Linglib.Semantics.Quantifier.Basic
 /-!
 # Quantity invariance
 
-A quantifier or a determiner denotation is quantity invariant when no permutation of the universe
-changes it, so that it cannot tell the individuals of the universe apart. This is Mostowski's
-condition on a quantifier, on a single universe, also called permutation invariance.
+A quantifier or a determiner denotation is *quantity invariant* if no permutation of the universe
+changes it, so that it cannot tell the individuals of the universe apart. *Every* and *most* are
+quantity invariant. The quantifier of *Ann* is not, since a permutation can exchange Ann with
+someone else.
 
-We prove that quantity invariance is preserved by the Boolean operations, by inner negation and
-by the dual, and that *every*, *some* and *no* are quantity invariant. Among the conservative,
-quantity-invariant determiner denotations, van Benthem characterizes *some* and *no* by their
-properties as relations between sets.
+## Main definitions
+
+* `Quantifier.QuantityInvariant`: quantity invariance of a quantifier.
+* `Quantifier.Det.QuantityInvariant`: quantity invariance of a determiner denotation.
 
 ## Main results
 
-* `Quantifier.Det.Conservative.iff_inter_nonempty`: *some* is the only conservative,
-  quantity-invariant determiner denotation that is symmetric and quasi-reflexive and holds of a
-  singleton but not everywhere.
-* `Quantifier.Det.Conservative.iff_disjoint`: *no* is the only conservative, quantity-invariant
-  determiner denotation that is symmetric and quasi-universal and fails of a singleton but holds
-  somewhere.
+* `Quantifier.Det.Conservative.iff_inter_nonempty`: van Benthem's characterization of *some* by its
+  properties as a relation between sets.
+* `Quantifier.Det.Conservative.iff_disjoint`: the characterization of *no*.
 * `Quantifier.exists_det_apply_eq_iff_dependsOn`: the quantifiers `d A` of the conservative,
-  quantity-invariant determiner denotations are the quantifiers that live on a set and that the
-  permutations fixing that set leave unchanged.
+  quantity-invariant determiner denotations.
 
 ## References
 
@@ -40,9 +37,8 @@ namespace Quantifier
 
 variable {α : Type*}
 
-/-- A quantifier is quantity invariant when no permutation of the universe changes it,
-`Q (σ ⁻¹' B) ↔ Q B`: [mostowski-1957]'s invariance condition on a quantifier limited to a universe,
-of which `Det.QuantityInvariant` is the counterpart for determiner denotations. -/
+/-- A quantifier is **quantity invariant** if no permutation of the universe changes it
+([mostowski-1957]). -/
 def QuantityInvariant (Q : Quantifier α) : Prop :=
   ∀ (σ : Equiv.Perm α) (B : Set α), Q (σ ⁻¹' B) ↔ Q B
 
@@ -73,9 +69,8 @@ namespace Det
 
 variable {d d' : Det α} {A B : Set α}
 
-/-- A determiner denotation is quantity invariant when no permutation of the universe changes it,
-`d (σ ⁻¹' A) (σ ⁻¹' B) ↔ d A B`, the requirement of [mostowski-1957] that a quantifier not
-distinguish the elements of the universe. -/
+/-- A determiner denotation is **quantity invariant** if no permutation of the universe changes
+it. -/
 def QuantityInvariant (d : Det α) : Prop :=
   ∀ (σ : Equiv.Perm α) (A B : Set α), d (σ ⁻¹' A) (σ ⁻¹' B) ↔ d A B
 
@@ -96,8 +91,6 @@ theorem QuantityInvariant.sup (h : d.QuantityInvariant) (h' : d'.QuantityInvaria
     (d ⊔ d').QuantityInvariant :=
   fun σ A B ↦ or_congr (h σ A B) (h' σ A B)
 
-/-- The section of a quantity-invariant determiner denotation at the universe is quantity
-invariant. -/
 theorem QuantityInvariant.apply_univ (h : d.QuantityInvariant) : (d .univ).QuantityInvariant :=
   fun σ B ↦ by simpa using h σ .univ B
 

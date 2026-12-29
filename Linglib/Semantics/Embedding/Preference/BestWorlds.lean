@@ -8,45 +8,39 @@ public import Linglib.Semantics.Presupposition.Strawson
 /-!
 # Best-worlds desire semantics
 
-On the best-worlds semantics, *a wants p* when the best worlds of a domain, ranked by the
-subject's preferences as a Kratzer ordering source, are `p`-worlds. Over the accessible worlds of
-a modal base these are Kratzer's best worlds, so the wanted propositions are those true throughout
-them. Von Fintel takes the domain to be the worlds compatible with what the subject believes
-whatever she chooses to do, and gives *want*, *glad* and *sorry* one family of entries: *want*
-presupposes that its domain contains both `p`-worlds and non-`p`-worlds, *glad* adds that the
-subject believes `p` and that the domain contains her belief worlds, and *sorry* has the
-presupposition of *glad* and the assertion of wanting `p` false.
+On the *best-worlds* semantics *a wants p* is true if the best worlds of a domain, ranked by the
+subject's preferences, are `p`-worlds. Von Fintel takes the domain to be the worlds compatible with
+what the subject believes regardless of what the subject chooses to do.
+
+The entries for *want*, *glad* and *sorry* form a family. *Want* presupposes that the domain
+contains both `p`-worlds and non-`p`-worlds. *Glad* presupposes in addition that the subject
+believes `p` and that the domain contains the subject's belief worlds. *Sorry* has the
+presupposition of *glad*, and asserts that the subject wants `p` to be false.
 
 ## Main definitions
 
 * `Desire.BestWorlds.Want`: the best worlds of a domain under an ordering source are `p`-worlds.
 * `Desire.BestWorlds.want`, `Desire.BestWorlds.glad`, `Desire.BestWorlds.regret`: von Fintel's
-  entries as trivalent propositions, with world-indexed belief worlds, domain and ordering source.
+  entries as trivalent propositions.
 
 ## Main results
 
-* `Desire.BestWorlds.want_and_want_compl_iff`: `p` and `¬p` are both wanted exactly when the
-  domain has no best worlds, which a nonempty domain of a finite frame has.
-* `Desire.BestWorlds.want_accessibleWorlds_iff`: wanting over the accessible worlds of a modal
-  base is truth at Kratzer's best worlds.
-* `Desire.BestWorlds.Want.mono`: the semantics is upward monotone in `p`, the doxastic-closure
-  problem Villalta raises.
-* `Desire.BestWorlds.want_inter_iff`: wanting a conjunction is wanting each conjunct, which makes
-  *sorry* anti-additive in its complement.
-* `Desire.BestWorlds.dom_regret`: *sorry* has the presupposition of *glad*.
-* `Desire.BestWorlds.ssubset_of_glad_ne_undefined`: the presupposition of *glad* makes the domain
-  properly contain the belief worlds.
+* `Desire.BestWorlds.want_accessibleWorlds_iff`: wanting over the accessible worlds of a modal base
+  is truth at Kratzer's best worlds.
+* `Desire.BestWorlds.want_inter_iff`: wanting a conjunction is wanting each conjunct.
+* `Desire.BestWorlds.strawsonMonotone_want`: *want* is Strawson upward entailing.
+* `Desire.BestWorlds.strawsonAntiAdditive_regret`: *sorry* is Strawson anti-additive.
 
 ## Implementation notes
 
-The domain is a parameter. Von Fintel's is the set DOX* of worlds compatible with what the subject
-believes however she acts, a superset of her belief worlds; Phillips-Brown's rendering takes the
-belief worlds themselves. Von Fintel's condition that the domain of *want* be DOX* constrains the
-domain rather than the complement and is left to the caller, and his presupposition that `p` be
-contingent in the domain is Heim's (`Desire.IsContingent`). The subject is fixed, so the domain
-and the ordering source are indexed by worlds alone. `glad` is his best-worlds entry (50), which
-he replaces by a comparison of the belief worlds with the non-`p` worlds, (52), after the Honda
-Civic case; the replacement is `VonFintel1999.gladBetter`.
+The domain is a parameter. Von Fintel's is a superset of the belief worlds, and Phillips-Brown's
+rendering takes the belief worlds themselves. Von Fintel's condition on the domain of *want* does
+not mention the complement and is left to the caller. The presupposition that `p` be contingent in
+the domain is Heim's (`Desire.IsContingent`). The subject is fixed, so the domain and the ordering
+source are indexed by worlds alone.
+
+The entry for *glad* is von Fintel's (50), which (52) replaces by a comparison of the belief worlds
+with the non-`p` worlds. The replacement is `VonFintel1999.gladBetter`.
 
 ## References
 
@@ -70,7 +64,7 @@ variable {W : Type*}
 
 section Want
 
-/-- `Want A dom p` holds when every best world of `dom` under the ordering source `A` is a
+/-- `Want A dom p` holds if every best world of `dom` under the ordering source `A` is a
 `p`-world. -/
 def Want (A : Set (Set W)) (dom p : Set W) : Prop := (≤[A]).minimals dom ⊆ p
 
@@ -115,23 +109,23 @@ section Entries
 variable (dox base : W → Set W) (g : W → Set (Set W)) (p : Set W)
 
 open Classical in
-/-- *a wants p* presupposes that the domain `base` contains both `p`-worlds and non-`p`-worlds
-and asserts that its best worlds under the ordering source `g` are `p`-worlds
+/-- *a wants p* presupposes that the domain `base` contains both `p`-worlds and non-`p`-worlds. It
+asserts that the best worlds of the domain under the ordering source `g` are `p`-worlds
 ([von-fintel-1999]'s (45)). -/
 noncomputable def want : W → Trivalent :=
   Trivalent.condEvent (fun w ↦ IsContingent (base w) p) (fun w ↦ Want (g w) (base w) p)
 
 open Classical in
-/-- *a is glad that p* presupposes, besides the presupposition of *want*, that `a` believes `p`
-and that the domain contains her belief worlds, and asserts that `a` wants `p`
+/-- *a is glad that p* has the presupposition of *want*, and presupposes that `a` believes `p` and
+that the domain contains the belief worlds of `a`. It asserts that `a` wants `p`
 ([von-fintel-1999]'s (50)). -/
 noncomputable def glad : W → Trivalent :=
   fun w ↦ Trivalent.transplication (Trivalent.ofProp (dox w ⊆ p ∧ dox w ⊆ base w))
     (want base g p w)
 
 open Classical in
-/-- *a regrets that p* has the presupposition of *glad* and asserts that `a` wants `p` false
-([von-fintel-1999]'s (53)), restricting *want* `¬p` as *glad* restricts *want* `p`. -/
+/-- *a regrets that p* has the presupposition of *glad* and asserts that `a` wants `p` to be false
+([von-fintel-1999]'s (53)). -/
 noncomputable def regret : W → Trivalent :=
   fun w ↦ Trivalent.transplication (Trivalent.ofProp (dox w ⊆ p ∧ dox w ⊆ base w))
     (want base g pᶜ w)
@@ -151,8 +145,7 @@ variable {dox base g p} {w : W}
   simp [want]
 
 variable (dox base g p) in
-/-- *Sorry* has the presupposition of *glad*, since *want* presupposes as much of `¬p` as of
-`p`. -/
+/-- *Sorry* has the presupposition of *glad*. -/
 theorem dom_regret :
     Trivalent.dom (regret dox base g p) = Trivalent.dom (glad dox base g p) := by
   ext; simp [regret, glad, isContingent_compl]
@@ -170,9 +163,9 @@ end Desire.BestWorlds
 
 /-! ### Strawson monotonicity
 
-Von Fintel calls *glad* upward entailing; its presupposition that the domain contains non-`p`
-worlds can fail at a larger argument, so `strawsonMonotone_glad` is the Strawson form he states for
-*want*. With suitable ordering sources *sorry* also covers *regret*, *amazed* and *surprised*. -/
+The presupposition of *glad* that the domain contains non-`p`-worlds can fail at a larger argument,
+so *glad* is upward entailing only in the Strawson sense. With suitable ordering sources *sorry*
+also covers *regret*, *amazed* and *surprised*. -/
 
 namespace Desire.BestWorlds
 
@@ -204,8 +197,7 @@ theorem not_strawsonAntitone_glad :
   exact this ⟨2, by simp⟩ ⟨1, by simp⟩
 
 open Classical in
-/-- *Sorry* is Strawson anti-additive in its complement, since wanting a disjunction false is
-wanting each disjunct false. -/
+/-- *Sorry* is Strawson anti-additive in its complement. -/
 theorem strawsonAntiAdditive_regret : StrawsonAntiAdditive (regret dox base g) :=
   .of_map_sup (a := fun p w ↦ Want (g w) (base w) pᶜ)
     (fun p q ↦ funext fun w ↦ propext <| by
@@ -228,9 +220,8 @@ theorem not_antitone_posExt_regret :
   exact not_antitone_posExt (p := ∅) (q := {Bool.true}) (w := Bool.true) (Set.empty_subset _)
     (by simp [regret, Want, IsContingent, hb]) (by simp [regret])
 
-/-- *Sorry that Robin bought a Civic* does not Strawson-entail *sorry that Robin bought a Civic or
-a Golf*, defined and false when the subject prefers the Golf. The subject believes world `0` and
-prefers world `1`. -/
+/-- *Sorry that Robin bought a Civic* does not Strawson-entail *sorry that Robin bought a Civic or a
+Golf*, which is defined and false if the subject prefers the Golf. -/
 theorem not_strawsonMonotone_regret :
     ¬ StrawsonMonotone (regret (fun _ : Fin 3 ↦ {0}) (fun _ ↦ .univ) (fun _ ↦ {{1}})) := by
   have hb : (≤[{{(1 : Fin 3)}}]).minimals (Set.univ : Set (Fin 3)) = {1} := by

@@ -14,28 +14,33 @@ public import Linglib.Syntax.Category.Pronoun.Reference
 /-!
 # Cysouw (2003): The paradigmatic structure of person marking
 
-The paradigmatic structures of [cysouw-2003]. A person paradigm fills one slot with a closed set
-of markers over eight referential categories, the three singular participants and the five
-attested groups, and its structure is which categories share a morpheme: a setoid on
-`Person.Category`, the syncretism of the paradigm's cell-to-form map. The book's kinds of
-homophony, its types of the first person complex and its named structures are properties of that
-setoid.
+A *person paradigm* fills one slot with a closed set of markers over eight referential categories,
+the three singular participants and the five attested groups. Its *structure* is given by which
+categories share a morpheme, as English *you* serves both one addressee and several. Cysouw
+classifies the paradigms of the world's languages by their structures.
 
-Two of the book's generalizations are implicational hierarchies, and each is a lower set of a
-chain: horizontal homophony reaches the singular persons from the third upwards, and a paradigm
-gives up its oppositions from the first person complex outwards. The order of asking about the
-first person complex is the order of implication among the five types, and the order of giving
-up oppositions the order of implication among the common paradigms the book prints. Every paradigm the book prints
-is checked against its classification and against the hierarchies, with the exceptions the
-book names.
+The *first person complex* consists of the categories that include the speaker. Cysouw finds five
+common ways of marking it, from no special form for 'we' to separate forms for the minimal
+inclusive, the augmented inclusive and the exclusive.
+
+Two of the book's generalizations are implicational hierarchies. If the first person shares a
+morpheme between singular and group, so does the second, and if the second does, so does the third.
+And a paradigm gives up its oppositions from the first person complex outwards.
 
 ## Main definitions
 
-* `Cysouw2003.Clusivity`: the five common marking types of the first person complex, with their
-  patterns `Clusivity.toPattern`, setoids on the four speaker-including cells.
-* `Clusivity.Question`, `Pattern.profile`, `Pattern.RespectsHierarchy`: the four questions that
-  tell the types apart, a pattern's positive answers, and the First Person Hierarchy.
+* `Cysouw2003.Clusivity`: the five common marking types of the first person complex.
+* `Cysouw2003.Clusivity.Pattern.RespectsHierarchy`: the First Person Hierarchy.
 * `Cysouw2003.Structure`: a paradigmatic structure, a setoid on `Person.Category`.
+* `Cysouw2003.Structure.RespectsHorizontalHierarchy`: the Horizontal Homophony Hierarchy.
+* `Cysouw2003.Structure.RespectsExplicitnessHierarchy`: the Explicitness Hierarchy.
+
+## Main results
+
+* `Cysouw2003.Clusivity.rung_bijective`: the common types are the rungs of the First Person
+  Hierarchy.
+* `Cysouw2003.ofAttribute_givenUp_le_iff`: the Explicitness Hierarchy is the order of implication
+  among the common and semi-common paradigms.
 
 ## Implementation notes
 
@@ -58,8 +63,8 @@ book names.
 
 ## References
 
-* [M. Cysouw, *The Paradigmatic Structure of Person Marking* (2003)][cysouw-2003]
-* [M. Cysouw, *Inclusive/Exclusive Distinction in Independent Pronouns* (2013)][cysouw-2013]
+* [cysouw-2003]
+* [cysouw-2013]
 -/
 
 @[expose] public section
@@ -175,8 +180,8 @@ instance : DecidablePred r.Answers := fun q ↦ by cases q <;> unfold Answers <;
 /-- The questions the pattern answers positively. -/
 def profile : Finset Question := Finset.univ.filter r.Answers
 
-/-- The pattern fits the hierarchy when, read as conditions, each positive answer requires the
-ones before it, so that the profile is an initial segment of the questions. -/
+/-- A pattern **respects the First Person Hierarchy** if each positive answer comes with positive
+answers to all the questions before it. -/
 def RespectsHierarchy : Prop := IsLowerSet (↑r.profile : Set Question)
 
 instance : Decidable r.RespectsHierarchy := inferInstanceAs (Decidable (IsLowerSet _))
@@ -205,8 +210,7 @@ theorem toPattern_injective : Function.Injective toPattern := by
 /-- The questions a type answers positively. -/
 abbrev profile (t : Clusivity) : Finset Question := t.toPattern.profile
 
-/-- The order of asking is the order of implication among the five types, one question coming
-before another exactly when every type that answers the second positively answers the first so. -/
+/-- The order of asking is the order of implication among the five types. -/
 theorem ofAttribute_profile_le_iff {q q' : Question} :
     Concept.ofAttribute (fun (t : Clusivity) q ↦ q ∈ t.profile) q' ≤
       Concept.ofAttribute (fun (t : Clusivity) q ↦ q ∈ t.profile) q ↔ q ≤ q' := by
@@ -224,8 +228,7 @@ theorem profile_isLowerSet (t : Clusivity) : IsLowerSet (↑t.profile : Set Ques
 def rung (t : Clusivity) : {S : Finset Question // IsLowerSet (↑S : Set Question)} :=
   ⟨t.profile, t.profile_isLowerSet⟩
 
-/-- The common types are exactly the rungs of the hierarchy, one for each lower set of the
-questions. -/
+/-- The common types are exactly the rungs of the hierarchy. -/
 theorem rung_bijective : Function.Bijective rung := by decide +kernel
 
 /-- In the First Person Hierarchy a type precedes another when it answers fewer of the
@@ -246,7 +249,7 @@ end Clusivity
 
 /-! ### Paradigmatic structures -/
 
-/-- A paradigmatic structure records which of the eight referential categories share a
+/-- A **paradigmatic structure** records which of the eight referential categories share a
 morpheme. -/
 abbrev Structure := Setoid Category
 
@@ -327,7 +330,7 @@ theorem DiagonalHomophony.horizontalHomophony (h : s.DiagonalHomophony) :
     s.HorizontalHomophony :=
   let ⟨a, b, hb, _, hab⟩ := h; ⟨a, b, hb, hab⟩
 
-/-- A category is specialized when it shares no morpheme with a singular one. -/
+/-- A category is **specialized** if it shares no morpheme with a singular one. -/
 def Specialized (c : Category) : Prop := ∀ x : Singular, ¬ s c x
 
 variable [DecidableRel (⇑s)]
@@ -363,9 +366,8 @@ theorem HasClusivity.unique {t t' : Clusivity} (h : s.HasClusivity t) (h' : s.Ha
 /-- The singular categories showing horizontal homophony. -/
 def horizontalSingulars : Finset Singular := Finset.univ.filter s.HorizontalHomophonyAt
 
-/-- Horizontal homophony in one person entails it in every less prominent person, so it
-appears first in the third person, then the second, then the first; diagonal homophony is
-among the exceptions. -/
+/-- A structure **respects the Horizontal Homophony Hierarchy** if horizontal homophony in one
+person entails it in every less prominent person. -/
 def RespectsHorizontalHierarchy : Prop :=
   ¬ s.DiagonalHomophony ∧ IsLowerSet (↑s.horizontalSingulars : Set Singular)
 
@@ -408,9 +410,9 @@ instance : DecidablePred s.GivesUp := fun o ↦ by cases o <;> unfold GivesUp <;
 /-- The oppositions the structure has given up. -/
 def givenUp : Finset Opposition := Finset.univ.filter s.GivesUp
 
-/-- As a constraint on which oppositions a paradigm may give up, the hierarchy requires those
-given up to form an initial segment of the order, so singulars merge only where groups already
-merge, and groups only once 'we' is one form. -/
+/-- A structure **respects the Explicitness Hierarchy** if the oppositions it has given up form an
+initial segment of the order. Singulars merge only where groups already merge, and groups only once
+'we' is one form. -/
 def RespectsExplicitnessHierarchy : Prop := IsLowerSet (↑s.givenUp : Set Opposition)
 
 instance : Decidable s.RespectsExplicitnessHierarchy := inferInstanceAs (Decidable (IsLowerSet _))
@@ -718,10 +720,9 @@ theorem rows_rare_of_not_respectsExplicitnessHierarchy :
     ∀ r ∈ rows, ¬ r.syncretism.RespectsExplicitnessHierarchy → r.ubiquity = .rare := by
   decide +kernel
 
-/-- The Explicitness Hierarchy is the order of implication among the common and semi-common
-printed paradigms, one opposition being given up before another exactly when every such paradigm
-that gives up the second gives up the first. With the rare paradigms included, three of its steps
-fail. -/
+/-- The Explicitness Hierarchy is the order of implication among the common and semi-common printed
+paradigms. One opposition is given up before another if and only if every such paradigm that gives
+up the second gives up the first. With the rare paradigms included, three of its steps fail. -/
 theorem ofAttribute_givenUp_le_iff {o o' : Opposition} :
     Concept.ofAttribute
         (fun (r : {r // r ∈ rows.filter (·.ubiquity ≠ .rare)}) ↦ r.1.syncretism.GivesUp) o' ≤

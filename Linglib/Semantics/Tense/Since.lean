@@ -6,23 +6,27 @@ public import Mathlib.Order.Interval.Set.Basic
 /-!
 # The *since*-construction
 
-This file defines the *since*-construction, *it has been five years since p*, with the meaning
-von Fintel gives it: it presupposes that `p` held at the time five years before the evaluation
-time and asserts that it has not held since. [It is true exactly
-when](##Tense.since_eq_true_iff_isGreatest) that time is the last one at which `p` held. It is
-[Strawson anti-additive](##Tense.strawsonAntiAdditive_since) in `p`, but [not classically
-downward entailing](##Tense.not_antitone_posExt_since) on any time line, since its presupposition
-fails at the empty clause, and [Strawson upward entailing only
-when](##Tense.strawsonMonotone_since_iff) the shift back never moves to an earlier time.
+The *since*-construction is illustrated by *it has been five years since Ann smoked*. With von
+Fintel's meaning it presupposes that Ann smoked at the time five years before the evaluation time,
+and asserts that Ann has not smoked since.
+
+## Main definitions
+
+* `Tense.since`: the *since*-construction over a measure phrase and a clause.
+
+## Main results
+
+* `Tense.since_eq_true_iff_isGreatest`: the construction is true if the time five years ago is the
+  last one at which the clause held.
+* `Tense.strawsonAntiAdditive_since`: the construction is Strawson anti-additive in its clause.
+* `Tense.not_antitone_posExt_since`: it is not classically downward entailing.
 
 ## Implementation notes
 
-The measure phrase is a function `ago` on times, sending the evaluation time to the time the
-measure before it; nothing requires `ago t ≤ t`, and the results that need it say so. The
-presupposition is the one von Fintel states, that `p` held at `ago t`. Iatridou, who names the
-construction, has the clause describe an event presupposed to exist and to be unique, and the
-sentence assert the size of the span back to it. The proof of Strawson anti-additivity uses only
-the assertion.
+The measure phrase is a function `ago` on times, sending the evaluation time to the time the measure
+before it. Nothing requires `ago t ≤ t`, and the results that need it say so. Iatridou, who names
+the construction, has the clause describe an event presupposed to exist and to be unique, and the
+sentence assert the size of the span back to it.
 
 ## References
 
@@ -41,9 +45,8 @@ section Since
 variable {T : Type*} [LinearOrder T] {ago : T → T} {p : Set T} {t : T}
 
 open Classical in
-/-- *It has been five years since p* presupposes that `p` held at the time `ago t` five years
-before the evaluation time `t` and asserts that it has not held since ([von-fintel-1999], after
-Iatridou). -/
+/-- *It has been five years **since** p* presupposes that `p` held at the time `ago t` five years
+before the evaluation time `t` and asserts that it has not held since ([von-fintel-1999]). -/
 noncomputable def since (ago : T → T) (p : Set T) : T → Trivalent :=
   Trivalent.condEvent (fun t ↦ ago t ∈ p) (fun t ↦ Disjoint (Set.Ioc (ago t) t) p)
 
@@ -58,8 +61,8 @@ noncomputable def since (ago : T → T) (p : Set T) : T → Trivalent :=
     since ago p t = .false ↔ ago t ∈ p ∧ ¬ Disjoint (Set.Ioc (ago t) t) p := by
   simp [since]
 
-/-- *It has been five years since p* is true exactly when five years ago is the last time up to
-now at which `p` held. -/
+/-- *It has been five years since p* is true if and only if the time five years ago is the last time
+up to now at which `p` held. -/
 theorem since_eq_true_iff_isGreatest (h : ago t ≤ t) :
     since ago p t = .true ↔ IsGreatest (p ∩ Set.Iic t) (ago t) := by
   rw [since_eq_true_iff]

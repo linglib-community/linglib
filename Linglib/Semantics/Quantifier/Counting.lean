@@ -7,19 +7,18 @@ public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.Linarith
 
 /-!
-# Counting generalized quantifiers
+# Counting quantifiers
 
-This file defines the counting quantifiers *most*, *few*, *half*, *both*, *neither*, *at least n*,
-*at most n*, *exactly n*, *all but n* and *between n and k*. Each holds of `A` and `B` according
-to `|A \ B|` and `|A ∩ B|` alone, so each is defined as the determiner denotation of a tree of
-numbers, and is conservative and permutation invariant.
+A *counting quantifier* holds of a restrictor `A` and a scope `B` according to the sizes `|A \ B|`
+and `|A ∩ B|` alone. *Most*, *few*, *half*, *at least n*, *exactly n* and *all but n* are of this
+kind, and each is defined here by its tree of numbers.
 
 ## Main definitions
 
-* `Quantifier.Det.most`: *most* `A` are `B` if `|A \ B| < |A ∩ B|`.
-* `Quantifier.Det.atLeast n`: *at least `n`* `A` are `B` if `n ≤ |A ∩ B|`.
-* `Quantifier.Det.Proportional`: a determiner denotation is proportional if on nonempty
-  restrictors it depends only on the ratio of `|A ∩ B|` to `|A \ B|`.
+* `Quantifier.Det.most`: more of the restrictor is in the scope than is not.
+* `Quantifier.Det.atLeast`, `Quantifier.Det.atMost`, `Quantifier.Det.exactly`: the bounds on the
+  number of members of the restrictor in the scope.
+* `Quantifier.Det.Proportional`: only the ratio of `|A ∩ B|` to `|A \ B|` matters.
 
 ## Main results
 
@@ -29,9 +28,9 @@ numbers, and is conservative and permutation invariant.
 
 ## Implementation notes
 
-Sizes are `Set.ncard`, which is `0` on an infinite set, so the theorems that state what the
-counting quantifiers mean assume a finite universe or finite arguments. On a finite type with
-decidable arguments each quantifier is decidable through the `Finset` count of each size.
+Sizes are `Set.ncard`, which is `0` on an infinite set, so the theorems that state what the counting
+quantifiers mean assume a finite universe or finite arguments. On a finite type with decidable
+arguments each quantifier is decidable through the `Finset` count of each size.
 
 ## References
 
@@ -49,46 +48,46 @@ namespace NumberTree
 
 /-! ### The trees of the counting quantifiers -/
 
-/-- *Most* holds when more of `A` lies inside `B` than outside it. -/
+/-- *Most* holds if more of `A` lies inside `B` than outside it. -/
 protected def most : NumberTree := fun a b ↦ a < b
 
-/-- *Few* holds when less of `A` lies inside `B` than outside it. -/
+/-- *Few* holds if less of `A` lies inside `B` than outside it. -/
 protected def few : NumberTree := fun a b ↦ b < a
 
-/-- *Half* holds when as much of `A` lies inside `B` as outside it. -/
+/-- *Half* holds if as much of `A` lies inside `B` as outside it. -/
 protected def half : NumberTree := fun a b ↦ a = b
 
-/-- *Both* holds when `A` has two members, both in `B`. -/
+/-- *Both* holds if `A` has two members, both in `B`. -/
 protected def both : NumberTree := fun a b ↦ a = 0 ∧ b = 2
 
-/-- *Neither* holds when `A` has two members, neither in `B`. -/
+/-- *Neither* holds if `A` has two members, neither in `B`. -/
 protected def neither : NumberTree := fun a b ↦ a = 2 ∧ b = 0
 
-/-- *At least `n`* holds when at least `n` members of `A` lie in `B`. -/
+/-- *At least `n`* holds if at least `n` members of `A` lie in `B`. -/
 protected def atLeast (n : ℕ) : NumberTree := cardinal (Set.Ici n)
 
-/-- *At most `n`* holds when at most `n` members of `A` lie in `B`. -/
+/-- *At most `n`* holds if at most `n` members of `A` lie in `B`. -/
 protected def atMost (n : ℕ) : NumberTree := cardinal (Set.Iic n)
 
-/-- *Exactly `n`* holds when exactly `n` members of `A` lie in `B`. -/
+/-- *Exactly `n`* holds if exactly `n` members of `A` lie in `B`. -/
 protected def exactly (n : ℕ) : NumberTree := cardinal {n}
 
-/-- *More than `n`* holds when more than `n` members of `A` lie in `B`. -/
+/-- *More than `n`* holds if more than `n` members of `A` lie in `B`. -/
 protected def moreThan (n : ℕ) : NumberTree := cardinal (Set.Ioi n)
 
-/-- *Fewer than `n`* holds when fewer than `n` members of `A` lie in `B`. -/
+/-- *Fewer than `n`* holds if fewer than `n` members of `A` lie in `B`. -/
 protected def fewerThan (n : ℕ) : NumberTree := cardinal (Set.Iio n)
 
-/-- *All but `n`* holds when exactly `n` members of `A` lie outside `B`. -/
+/-- *All but `n`* holds if exactly `n` members of `A` lie outside `B`. -/
 protected def allBut (n : ℕ) : NumberTree := fun a _ ↦ a = n
 
-/-- *Between `n` and `k`* holds when between `n` and `k` members of `A` lie in `B`. -/
+/-- *Between `n` and `k`* holds if between `n` and `k` members of `A` lie in `B`. -/
 protected def between (n k : ℕ) : NumberTree := cardinal (Set.Icc n k)
 
-/-- The threshold `n / d` holds when at least that proportion of `A` lies in `B`. -/
+/-- The threshold `n / d` holds if at least that proportion of `A` lies in `B`. -/
 def threshold (n d : ℕ) : NumberTree := ofSizes fun x p ↦ n * p ≤ d * x
 
-/-- The strict threshold `n / d` holds when more than that proportion of `A` lies in `B`. -/
+/-- The strict threshold `n / d` holds if more than that proportion of `A` lies in `B`. -/
 def thresholdGt (n d : ℕ) : NumberTree := ofSizes fun x p ↦ n * p < d * x
 
 instance : DecidableRel NumberTree.most := fun a b ↦ Nat.decLt a b
@@ -146,7 +145,7 @@ theorem scopeMonotone_threshold (n d : ℕ) : (threshold n d).ScopeMonotone := f
 
 /-! ### Proportionality -/
 
-/-- A tree is proportional when on nonempty rows it depends only on the ratio of `b` to `a`. -/
+/-- A tree is **proportional** if on nonempty rows it depends only on the ratio of `b` to `a`. -/
 def Proportional (q : NumberTree) : Prop :=
   ∀ a b a' b', 0 < a + b → 0 < a' + b' → b * a' = b' * a → (q a b ↔ q a' b')
 
@@ -169,14 +168,13 @@ variable {α : Type*}
 
 /-! ### The counting quantifiers -/
 
-/-- *Most* `A` are `B` when more of the `A` are `B` than are not. -/
+/-- *Most* `A` are `B` if more of the `A` are `B` than are not. -/
 def most : Det α := NumberTree.most.toDet
 
-/-- *Few* `A` are `B` when fewer of the `A` are `B` than are not, the inner negation of
-*most*. -/
+/-- *Few* `A` are `B` if fewer of the `A` are `B` than are not, the inner negation of *most*. -/
 def few : Det α := NumberTree.few.toDet
 
-/-- *Half* the `A` are `B` when as many of the `A` are `B` as are not. -/
+/-- *Half* the `A` are `B` if as many of the `A` are `B` as are not. -/
 def half : Det α := NumberTree.half.toDet
 
 /-- *Both* is *every* on a restrictor of two, Keenan and Stavi's *each of the two*. -/
@@ -185,19 +183,19 @@ def both : Det α := NumberTree.both.toDet
 /-- *Neither* is *no* on a restrictor of two, Keenan and Stavi's *not one of the two*. -/
 def neither : Det α := NumberTree.neither.toDet
 
-/-- *At least `n`* `A` are `B` when `n ≤ |A ∩ B|`. -/
+/-- *At least `n`* `A` are `B` if `n ≤ |A ∩ B|`. -/
 def atLeast (n : ℕ) : Det α := (NumberTree.atLeast n).toDet
 
-/-- *At most `n`* `A` are `B` when `|A ∩ B| ≤ n`. -/
+/-- *At most `n`* `A` are `B` if `|A ∩ B| ≤ n`. -/
 def atMost (n : ℕ) : Det α := (NumberTree.atMost n).toDet
 
-/-- *Exactly `n`* `A` are `B` when `|A ∩ B| = n`. -/
+/-- *Exactly `n`* `A` are `B` if `|A ∩ B| = n`. -/
 def exactly (n : ℕ) : Det α := (NumberTree.exactly n).toDet
 
-/-- *All but `n`* `A` are `B` when `|A \ B| = n`. -/
+/-- *All but `n`* `A` are `B` if `|A \ B| = n`. -/
 def allBut (n : ℕ) : Det α := (NumberTree.allBut n).toDet
 
-/-- *Between `n` and `k`* `A` are `B` when `n ≤ |A ∩ B| ≤ k`. -/
+/-- *Between `n` and `k`* `A` are `B` if `n ≤ |A ∩ B| ≤ k`. -/
 def between (n k : ℕ) : Det α := (NumberTree.between n k).toDet
 
 section Decidable
@@ -339,8 +337,8 @@ theorem coSmooth_atMost [Finite α] (n : ℕ) : (atMost n : Det α).CoSmooth := 
 
 /-! ### Proportionality -/
 
-/-- A determiner denotation is proportional when on nonempty restrictors its truth depends only
-on the ratio of `|A ∩ B|` to `|A \ B|`. -/
+/-- A determiner denotation is **proportional** if on nonempty restrictors its truth depends only on
+the ratio of `|A ∩ B|` to `|A \ B|`. -/
 def Proportional (d : Det α) : Prop :=
   ∀ A B A' B' : Set α, 0 < (A \ B).ncard + (A ∩ B).ncard → 0 < (A' \ B').ncard + (A' ∩ B').ncard →
     (A ∩ B).ncard * (A' \ B').ncard = (A' ∩ B').ncard * (A \ B).ncard → (d A B ↔ d A' B')
@@ -354,8 +352,6 @@ theorem proportional_few : (few : Det α).Proportional := NumberTree.proportiona
 
 theorem proportional_half : (half : Det α).Proportional := NumberTree.proportional_half.toDet
 
-/-- A proportional determiner denotation is conservative at a nonempty finite restrictor. The
-definition leaves the empty restrictor free. -/
 theorem Proportional.iff_inter {d : Det α} (h : d.Proportional) (hA : A.Finite) (hne : A.Nonempty)
     (B : Set α) : d A B ↔ d A (A ∩ B) := by
   have hpos : 0 < (A \ B).ncard + (A ∩ B).ncard := by
@@ -366,9 +362,7 @@ theorem Proportional.iff_inter {d : Det α} (h : d.Proportional) (hA : A.Finite)
 /-! ### Counterexamples on small universes
 
 The proportional quantifiers are not intersective, which is Keenan and Stavi's condition for
-felicity in *there*-sentences: *few* fails it on one individual, *most* and *half* on two.
-Barwise and Cooper's weakness, being neither positive nor negative strong, is a different
-condition. -/
+felicity in *there*-sentences. *Few* fails it on one individual, and *most* and *half* on two. -/
 
 /-- *Most* is not intersective. -/
 theorem not_intersective_most : ¬ (most : Det (Fin 2)).Intersective := fun h ↦ by

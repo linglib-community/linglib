@@ -8,35 +8,30 @@ public import Linglib.Syntax.Category.Verb.Basic
 /-!
 # French verbs
 
-This file defines the French verb entries: the causatives *faire* and *laisser*, the attitude
-verbs *vouloir*, *espérer* and *croire* with the mood of the clause each selects, the
-anticausatives of the causative alternation whose *se* is optional, and the transitive verbs
-whose passive agent is marked by *par* or *de*. An entry is a `Verb` with its argument frames
-and the proto-role entailments of its arguments in the sense of Dowty. Martin, Schäfer and
-Kastner sort the anticausatives by whether a human undergoer typically controls the change,
-and Staps and Rooryck group the transitive verbs by the agent preposition they take; both
-classifications are the papers' and live in their studies, while the entries here carry the
-frames and entailments the classifications are read from. A polysemous verb has one entry per
-sense, told apart by its `SenseTag`.
+The French verb entries comprise causatives, attitude verbs, anticausatives, transitive verbs and
+monadic verbs. An entry gives the argument frames of a verb and the proto-role entailments of its
+arguments, and a verb with several senses has one entry for each.
 
-The monadic entries carry the perfect auxiliaries Grevisse and Goosse give them
-(`Verb.perfectAuxiliaries`). A closed list of intransitive verbs, "for the most part" of motion or
-change of state, forms its perfect with *être*; a longer list takes *avoir* for the action and
-*être* for the state that results; every other verb takes *avoir*. The list is the norm and meaning
-does not decide it: every verb of the first list is telic or continues a state, but telic verbs
-of the second, as *aboutir* 'succeed' and *disparaître* 'disappear', take *avoir* for the action.
-A verb of manner of motion selects no directional phrase, so *Marie a couru jusqu'à la maison*
-'Marie ran home' keeps *avoir*.
+The perfect is formed with *être* or *avoir*. A closed list of intransitive verbs, mostly of motion
+or change of state, takes *être*. A longer list takes *avoir* for the action and *être* for the
+state that results, and every other verb takes *avoir*. Meaning does not decide the list, since
+*aboutir* 'succeed' is telic and takes *avoir* for the action.
 
 ## Main definitions
 
-* `undergoer`, `movingUndergoer`: the entailments of an anticausative's sole argument, without
-  and with movement.
-* `independentParticipant`, `companionSubject`, `neglectSubject`: the entailments of the
-  arguments the transitive entries do not share with a template.
+* `undergoer`, `movingUndergoer`: the entailments of the sole argument of an anticausative.
+* `independentParticipant`, `companionSubject`, `neglectSubject`: entailments of arguments of the
+  transitive verbs.
 * `allVerbs`: the entries.
 
 ## Implementation notes
+
+The auxiliaries of the monadic verbs are those of Grevisse and Goosse. Martin, Schäfer and Kastner's
+classification of the anticausatives, and Staps and Rooryck's of the transitive verbs by the
+preposition of the passive agent, are not recorded in the entries.
+
+A verb of manner of motion selects no directional phrase, so *Marie a couru jusqu'à la maison*
+'Marie ran home' keeps *avoir*.
 
 The basic diathesis of an anticausative is intransitive, its patient the subject, carrying the
 entry's profile; the second diathesis is the transitive one, with the patient as object and a
@@ -424,10 +419,9 @@ def nager : Verb where
 
 /-! ### The perfect auxiliary
 
-Each monadic entry records the auxiliaries of its perfect: *être* for the closed list of
-[grevisse-goosse-2008] §812b, verbs "exprimant, pour la plupart, un mouvement ou un changement
-d'état"; both for the verbs of §813a, *avoir* when they express the action and *être* when they
-express the state that results; and *avoir* for the others (§811). -/
+Each monadic entry records the auxiliaries of its perfect. They are *être* for the closed list of
+[grevisse-goosse-2008] §812b, both auxiliaries for the verbs of §813a, and *avoir* for the others
+(§811). -/
 
 /-- In *Marie a couru jusqu'à la maison* ([sorace-2000] (42b)) the directional phrase is an
 adjunct to *courir*, which it leaves as it is. -/

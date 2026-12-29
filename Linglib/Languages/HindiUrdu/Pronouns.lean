@@ -9,46 +9,38 @@ public import Mathlib.Data.Fintype.Prod
 # Hindi-Urdu pronouns
 
 A Hindi-Urdu pronoun has a direct and an oblique form, as a noun does, and a postposition follows
-its oblique, *mujh-se* 'from me' beside *laRke-se* 'from the boy'. It departs from the rule with
-three postpositions. The first and second persons take *ne* on the direct form, *mãĩ-ne*, and the
-plurals of the other pronouns on a form of their own, *unhõ-ne*. With *ko* there is one word beside
-the regular two, *mujhe* and *mujh-ko* (Spencer (8), (20); Greaves §§165, 173, 183). With *kaa* the
-first and second persons have a possessive adjective instead, *meraa* 'my' (Greaves §169). Each
-pronoun is therefore a `HindiUrdu.Nominal` that lists these forms. The polite *aap* lists none,
-being "subject to no inflectional changes" (Greaves §177).
+the oblique, as in *mujh-se* 'from me'. Three postpositions depart from this rule. With *ne* the
+first and second persons keep the direct form, *mãĩ-ne*, and the plurals of the other pronouns have
+a form of their own, *unhõ-ne*. With *ko* there is one word beside the regular two, *mujhe* and
+*mujh-ko*. In place of *kaa* the first and second persons have a possessive adjective, *meraa* 'my'.
 
-There is no third person pronoun apart from the demonstratives, proximate *yah* and remote *vah*
-(Greaves §173). Apart from their direct forms, these, the relative *jo* and the interrogative *kaun*
-'who' differ only in their initial (Greaves §§182–183).
+The third person pronouns are the demonstratives, proximate *yah* and remote *vah*.
 
 Address distinguishes the intimate *tuu*, the familiar *tum* and the polite *aap*. *Tum* and *aap*
 are plural in agreement for one addressee as for several, *tum* with the second person and *aap*
-with the third, and *ye* and *ve* serve for one respected person in the same way (Snell §§1.1, 2.4;
-Greaves §§174, 177).
+with the third. *Ye* and *ve* serve for one respected person in the same way.
 
 ## Main definitions
 
-* `HindiUrdu.Pronouns.Inflection`: the nominals of the pronouns, listed as
-  `HindiUrdu.Pronouns.nominals`.
-* `HindiUrdu.Pronouns.Row`, `HindiUrdu.Pronouns.table`: the rows of the personal pronouns, and the
-  words of each by case.
+* `HindiUrdu.Pronouns.nominals`: the nominals of the pronouns.
+* `HindiUrdu.Pronouns.table`: the words of each row of the personal pronouns by case.
 * `HindiUrdu.Pronouns.personal`: the personal pronouns, one for each word of the table.
 * `HindiUrdu.Pronouns.addresseeSg`, `HindiUrdu.Pronouns.addresseePl`: the second person at each
   grade.
 
 ## Main results
 
-* `HindiUrdu.Pronouns.exists_marking_ne_iff`: some pronoun is irregular with a postposition exactly
-  when the postposition marks a grammatical function, an argument or the possessor.
+* `HindiUrdu.Pronouns.exists_marking_ne_iff`: some pronoun is irregular with a postposition if and
+  only if the postposition marks an argument or the possessor.
 * `HindiUrdu.Pronouns.exists_marking_nontrivial_iff`: only *ko* has two forms with a pronoun.
-* `HindiUrdu.Pronouns.marking_participant_kaa`: a possessive is a declined modifier, with the
-  endings of *kaa* and of the adjective.
-* `HindiUrdu.Pronouns.Row.agreement_factorsThrough`: rows with one pronoun have one agreement.
-* `HindiUrdu.Pronouns.Row.person_agreement_ne_iff`: *aap* alone agrees as another person than the
-  one it is used for.
+* `HindiUrdu.Pronouns.Row.person_agreement_ne_iff`: only *aap* agrees as another person than the one
+  it is used for.
 
 ## Implementation notes
 
+* The forms with *ne* and *ko* are Spencer's (8) and (20) and Greaves's §§165, 173 and 183, and the
+  possessives are Greaves's §169. The polite *aap* has no irregular forms (Greaves §177). The facts
+  of address and agreement are from Snell §§1.1 and 2.4 and Greaves §§174 and 177.
 * A word that stands for a pronoun and a postposition together is Spencer's portmanteau of the two
   (§6), so it is listed with the postposition and is not a further case form of the pronoun. Its
   comparative case values are read off the postposition, by `HindiUrdu.Nominal.words`.
@@ -166,14 +158,14 @@ end Inflection
 def nominals : List Nominal :=
   open Inflection in [maii, tuu, ham, tum, aap, yah, ye, vah, ve, jo, joPl, kaun, kaunPl]
 
-/-- Some pronoun is irregular with a simple postposition exactly when the postposition marks an
-argument or the possessor: with *ne*, *ko* and *kaa*, and not with *se*, *mẽ*, *par* or *tak*. -/
+/-- Some pronoun is irregular with a simple postposition if and only if the postposition marks an
+argument or the possessor. These are *ne*, *ko* and *kaa*, and not *se*, *mẽ*, *par* or *tak*. -/
 theorem exists_marking_ne_iff : ∀ p ∈ inventory,
     (∃ n ∈ nominals, Nominal.marking.realize n p ≠ {n.phrase p}) ↔
       (∃ r, .argument r ∈ p.functions) ∨ .possessor ∈ p.functions := by
   decide +kernel
 
-/-- *Ko* is the one simple postposition with which a pronoun has two forms. -/
+/-- *Ko* is the only simple postposition with which a pronoun has two forms. -/
 theorem exists_marking_nontrivial_iff : ∀ p ∈ inventory,
     (∃ n ∈ nominals, (Nominal.marking.realize n p).Nontrivial) ↔ p = ko := by
   decide +kernel
@@ -248,14 +240,13 @@ def agreement : Row → Features
   | addressee .polite | addressees .polite | other _ .polite => .personNumber .third .plural
   | r => r.features
 
-/-- Rows with one pronoun have one agreement, so that *tum*, *aap*, *ye* and *ve* agree alike for
-one referent and for several. -/
+/-- Rows with one pronoun have one agreement. -/
 theorem agreement_factorsThrough : agreement.FactorsThrough nominal := by
   intro x y
   revert x y
   decide +kernel
 
-/-- A pronoun agrees as another person than the one it is used for exactly when it is *aap*. -/
+/-- *Aap* is the only pronoun that agrees as another person than the one it is used for. -/
 theorem person_agreement_ne_iff (x : Row) :
     x.agreement.person ≠ x.features.person ↔ x.nominal = Inflection.aap := by
   revert x

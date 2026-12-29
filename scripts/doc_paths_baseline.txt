@@ -6,13 +6,10 @@ Linglib/Languages/English/PolarityItems.lean	Studies/Szabolcsi2004.lean
 Linglib/Languages/Japanese/Adpositions.lean	Studies/SadakaneKoizumi1995.lean
 Linglib/Languages/Japanese/Case.lean	Studies/SadakaneKoizumi1995.lean
 Linglib/Languages/Japanese/Morph.lean	Studies/HahnDegenFutrell2021.lean
-Linglib/Languages/Romance/Italian/Verbs.lean	Studies/FuscoSgrizzi2026.lean
-Linglib/Languages/Romance/Italian/Verbs.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Romance/Spanish/Verbs.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Slavic/Czech/Particles.lean	Studies/Stankova2026.lean
 Linglib/Languages/Swahili/Reciprocals.lean	Studies/Palmieri2024.lean
 Linglib/Languages/Turkish/Clause.lean	Studies/SarvasyAikhenvald2025.lean
-Linglib/Semantics/Focus/Particles.lean	Studies/Francescotti1995.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Abusch1997.lean
 Linglib/Semantics/Tense/Embedding.lean	Studies/Klecha2016.lean
 Linglib/Semantics/Tense/Reichenbach.lean	Studies/Kiparsky2002.lean

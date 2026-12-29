@@ -8,20 +8,18 @@ public import Mathlib.Tactic.Ring
 /-!
 # The tree of numbers
 
-This file defines quantifiers on van Benthem's tree of numbers. A conservative determiner
-denotation that is invariant under permutations of the universe holds of finite sets `A` and `B`
-according to `a = |A \ B|` and `b = |A ∩ B|` alone, so it is a relation between two numbers. The
-points `(a, b)` with `a + b = n` form the `n`-th row of the tree. Inner negation exchanges the
-two coordinates and outer negation is the complement.
+The *tree of numbers* of van Benthem is the set of pairs of natural numbers, with the pairs that sum
+to `n` as its `n`-th row. A quantifier on the tree is a relation between two numbers. A conservative
+determiner denotation that is invariant under permutations gives one, since it holds of finite sets
+`A` and `B` according to `|A \ B|` and `|A ∩ B|` alone. *Every* holds of the pairs whose first
+number is zero, and *some* of those whose second is not.
 
 ## Main definitions
 
 * `Quantifier.NumberTree`: a quantifier as a relation between `|A \ B|` and `|A ∩ B|`.
 * `Quantifier.NumberTree.innerNeg`: the inner negation of a tree, which exchanges its arguments.
-* `Quantifier.NumberTree.cardinal`: the tree of a set of numbers, which holds according to
-  `|A ∩ B|` alone.
-* `Quantifier.NumberTree.ScopeMonotone`: a tree is scope monotone if a step right along a row
-  preserves it.
+* `Quantifier.NumberTree.cardinal`: the tree of a set of numbers.
+* `Quantifier.NumberTree.ScopeMonotone`: a step right along a row preserves the tree.
 
 ## Main results
 
@@ -31,9 +29,8 @@ two coordinates and outer negation is the complement.
 
 ## Implementation notes
 
-A tree is a relation between two numbers, `ℕ → ℕ → Prop`, and not a set of pairs of numbers. It is
-defined by saying when it holds of `a` and `b`, it is decided by a `DecidableRel` instance, and
-its inner negation exchanges the two arguments.
+A tree is a relation `ℕ → ℕ → Prop` and not a set of pairs of numbers, so it is defined by saying
+when it holds of `a` and `b` and decided by a `DecidableRel` instance.
 
 ## References
 
@@ -71,16 +68,16 @@ instance [DecidableRel q] : DecidableRel q.innerNeg := fun a b ↦ inferInstance
 
 instance [DecidableRel q] : DecidableRel qᶜ := fun a b ↦ inferInstanceAs (Decidable ¬ q a b)
 
-/-- The quantifier *all* holds when nothing in `A` lies outside `B`. -/
+/-- The quantifier *all* holds if nothing in `A` lies outside `B`. -/
 protected def all : NumberTree := fun a _ ↦ a = 0
 
-/-- The quantifier *some* holds when something in `A` lies in `B`. -/
+/-- The quantifier *some* holds if something in `A` lies in `B`. -/
 protected def some : NumberTree := fun _ b ↦ b ≠ 0
 
-/-- The quantifier *no* holds when nothing in `A` lies in `B`. -/
+/-- The quantifier *no* holds if nothing in `A` lies in `B`. -/
 protected def no : NumberTree := fun _ b ↦ b = 0
 
-/-- The quantifier *not all* holds when something in `A` lies outside `B`. -/
+/-- The quantifier *not all* holds if something in `A` lies outside `B`. -/
 protected def notAll : NumberTree := fun a _ ↦ a ≠ 0
 
 instance : DecidableRel NumberTree.all := fun a _ ↦ inferInstanceAs (Decidable (a = 0))
@@ -141,8 +138,8 @@ theorem mem_range_cardinal_iff : q ∈ Set.range cardinal ↔ ∀ a b, q a b ↔
 
 theorem cardinal_singleton_zero : cardinal {0} = NumberTree.no := rfl
 
-/-- The tree of a relation `c` between `|A ∩ B|` and `|A|` holds at `(a, b)` when `c` relates `b`
-to `a + b`, the form in which proportions of the restrictor are stated. -/
+/-- The tree of a relation `c` between `|A ∩ B|` and `|A|` holds at `(a, b)` if `c` relates `b` to
+`a + b`, the form in which proportions of the restrictor are stated. -/
 def ofSizes (c : ℕ → ℕ → Prop) : NumberTree := fun a b ↦ c b (a + b)
 
 @[simp] theorem ofSizes_apply {c : ℕ → ℕ → Prop} : ofSizes c a b ↔ c b (a + b) := Iff.rfl
@@ -168,10 +165,10 @@ def row (q : NumberTree) [DecidableRel q] (n : ℕ) : Finset (Fin (n + 1)) :=
 Enlarging the scope `B` by an element of `A` moves one individual from `A \ B` to `A ∩ B`, a step
 to the right along a row of the tree. -/
 
-/-- A quantifier is scope monotone when a step right along a row preserves truth. -/
+/-- A quantifier is **scope monotone** if a step right along a row preserves truth. -/
 def ScopeMonotone (q : NumberTree) : Prop := ∀ a b, q (a + 1) b → q a (b + 1)
 
-/-- A quantifier is scope antitone when a step left along a row preserves truth. -/
+/-- A quantifier is **scope antitone** if a step left along a row preserves truth. -/
 def ScopeAntitone (q : NumberTree) : Prop := ∀ a b, q a (b + 1) → q (a + 1) b
 
 theorem ScopeMonotone.compl (h : q.ScopeMonotone) : qᶜ.ScopeAntitone :=
@@ -228,17 +225,17 @@ theorem scopeAntitone_notAll : NumberTree.notAll.ScopeAntitone := scopeMonotone_
 A condition on the relation `Q A B` between sets becomes a condition on the tree once the sets
 are replaced by the sizes of the cells of their Venn diagram. -/
 
-/-- A quantifier is asymmetric when `Q A B` excludes `Q B A`. The two share `|A ∩ B|`, and
+/-- A quantifier is **asymmetric** if `Q A B` excludes `Q B A`. The two share `|A ∩ B|`, and
 `|A \ B|` and `|B \ A|` are arbitrary. -/
 def Asymmetric (q : NumberTree) : Prop := ∀ a b c, q a c → ¬ q b c
 
-/-- A quantifier is strongly connected when `Q A B` or `Q B A` holds of any two sets. -/
+/-- A quantifier is **strongly connected** if `Q A B` or `Q B A` holds of any two sets. -/
 def StronglyConnected (q : NumberTree) : Prop := ∀ a b c, q a c ∨ q b c
 
-/-- A quantifier is irreflexive when `Q A A` never holds. -/
+/-- A quantifier is **irreflexive** if `Q A A` never holds. -/
 def Irreflexive (q : NumberTree) : Prop := ∀ n, ¬ q 0 n
 
-/-- A quantifier is Euclidean when `Q X Y` and `Q X Z` give `Q Y Z`. Among the cells of the Venn
+/-- A quantifier is **Euclidean** if `Q X Y` and `Q X Z` give `Q Y Z`. Among the cells of the Venn
 diagram of `X`, `Y` and `Z`, `p` counts `X ∩ Y ∩ Z`, `x` the rest of `X ∩ Y`, `y` the rest of
 `X ∩ Z`, `s` the rest of `X`, `t` the rest of `Y ∩ Z`, and `u` the rest of `Y`. -/
 def Euclidean (q : NumberTree) : Prop :=
@@ -270,7 +267,7 @@ theorem Euclidean.eq_top (h : q.Euclidean) (hq : ∃ a b, q a b) : q = ⊤ := by
 
 /-! ### Additivity -/
 
-/-- A quantifier is additive when its points are closed under coordinatewise addition. -/
+/-- A quantifier is **additive** if its points are closed under coordinatewise addition. -/
 def Additive (q : NumberTree) : Prop :=
   ∀ ⦃a b a' b' : ℕ⦄, q a b → q a' b' → q (a + a') (b + b')
 
