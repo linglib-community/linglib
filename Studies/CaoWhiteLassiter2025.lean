@@ -185,9 +185,10 @@ section Model
 variable {U V : Type*} {α : V → Type*} [DecidableEq V] [MeasurableSpace U]
   (M : CausalModel U V α) [M.IsAcyclic] [∀ v, Nonempty (α v)]
 
-/-- SUF, Pearl's probability of sufficiency ([pearl-2019]), is the law of the value `e` takes
-when `c` is set to `x`, over the contexts drawn from `ν` in which the observation `obs` holds
-(§2.4); `suf M ν obs c x e {y}` is the probability that setting `c := x` makes `e = y`. -/
+/-- SUF is the law of the value `e` takes when `c` is set to `x`, over the contexts drawn from `ν`
+in which the observation `obs` holds (§2.4); `suf M ν obs c x e {y}` is the probability that setting
+`c := x` makes `e = y`. When `obs` settles `c` and `e` at values other than `x` and `y`, it is
+Pearl's probability of sufficiency ([pearl-2019]). -/
 noncomputable def suf (ν : Measure U) (obs : ∀ v, Part (α v)) (c : V) (x : α c) (e : V)
     [MeasurableSpace (α e)] : Measure (α e) :=
   (ν[|M.contexts obs]).map fun u ↦ M[c ← x].solve u e
@@ -195,7 +196,7 @@ noncomputable def suf (ν : Measure U) (obs : ∀ v, Part (α v)) (c : V) (x : �
 variable {M} {c e : V} {x : α c} {y : α e} [MeasurableSpace (α e)]
 
 /-- Nadathur and Lauer's *make* entails maximal SUF. Whenever *make* holds of the empty
-background, the effect is certain under every distribution over contexts. -/
+background, the effect is certain under every distribution over contexts, with nothing observed. -/
 theorem suf_eq_dirac_of_make (ν : Measure U) [IsProbabilityMeasure ν] {u₀ : U}
     (h : NadathurLauer2020.Make M ⊥ u₀ c x e y) : suf M ν ⊥ c x e = Measure.dirac y := by
   have h' := h.1.2
