@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Elbourne2026
 public import Linglib.Data.Examples.Readers
-public import Linglib.Core.ModelTheory.ManySorted.Simulation
+public import Linglib.Core.ModelTheory.ManySorted.Definability
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.Sorts
@@ -15,14 +15,14 @@ public import Mathlib.Data.Finset.Powerset
 # Elbourne (2026): Adjectives without syntactic categories
 
 Elbourne replaces syntactic categories by semantic types in a grammar that composes by functional
-application alone, and gives every adjective the type ⟨eit,eit⟩ of a function on noun meanings,
-where [application does the work of predicate modification](##simulates_predicateModification).
-[Nothing that takes a noun merges with an adjective](##not_merges_of_takes_noun), which excludes
-*Every red is attractive*, while [a copula takes just the adjectives without compulsory
-features](##merges_copula_iff), which excludes *The president is former*. The copula applies the
-adjective to the trivial noun, where [a privative adjective is a
-contradiction](##copula_eq_bot_of_isPrivative), and [*former* and an intersective adjective
-differ in their two orders](##exists_not_commute_former), a difference of scope rather than type.
+application alone, and gives every adjective the type ⟨eit,eit⟩ of a function on noun meanings.
+Application alone does not conjoin two properties, and once modifiers are lifted to functions on
+properties it derives whatever application and predicate modification derive together. Nothing
+that takes a noun merges with an adjective, which excludes *Every red is attractive*, while a
+copula takes just the adjectives without compulsory features, which excludes *The president is
+former*. The copula applies the adjective to the trivial noun, where a privative adjective is a
+contradiction, and *former* and an intersective adjective differ in their two orders, a difference
+of scope rather than type.
 
 ## Implementation notes
 
@@ -33,6 +33,8 @@ differ in their two orders](##exists_not_commute_former), a difference of scope 
 * The syntax of §2 enters through the selector features of (8) and External Merge (4a), which
   puts the bearer of `E_R` on the left as the function. Predicate Abstraction and traces are Lean
   binders; Scope Economy (7) is not represented.
+* Elbourne's lexicon lists an adjective as a function on noun meanings. Here a rule lifts any
+  property to its intersective modifier, whether the property is that of a word or of a phrase.
 * *Agent* and *Theme* are relations between individuals and events, and `CUL` is a function from
   events to times.
 
@@ -151,6 +153,8 @@ variable {i} {f : Features}
 
 section Composition
 
+open ManySorted
+
 variable {E W : Type}
 
 /-- The domains of the model: the entities `E` and the worlds `W`. -/
@@ -201,36 +205,63 @@ def Lift.eval {B : Type} (D : B → Type) : {a b : Ty B} → Lift a b → a.Dom 
   | _, _, .lift, p => fun q x ↦ p x ∧ q x
 
 /-- The grammar whose one rule lifts a property. -/
-@[reducible] def lifting {B : Type} : ManySorted.Language (Ty B) :=
+@[reducible] def lifting {B : Type} : Language (Ty B) :=
   .mk₂ Lift fun _ _ _ ↦ PEmpty
 
 instance {B : Type} (D : B → Type) : (lifting (B := B)).Structure (Ty.Dom D) :=
-.mk₂ (Lift.eval D) nofun
+  .mk₂ (Lift.eval D) nofun
 
-/-- Whatever the ⟨e,t⟩ theory derives with Functional Application and Predicate Modification,
-Functional Application derives with the same value once the modifier is lifted, at any type and
-over any domains, so the theory does without Predicate Modification (§3.1) and research under
-the ⟨e,t⟩ theory translates into it (§3.3). The lift is of words in Elbourne's lexicon and of
-any left daughter here; the converse fails for *former* (§3.4). -/
-theorem simulates_predicateModification {B : Type} (D : B → Type) :
-    ManySorted.Language.Structure.Simulates
-      (inferInstance : (application.sum lifting).Structure (Ty.Dom D))
-      (inferInstance :
-        (application.sum predicateModification).Structure (Ty.Dom D)) where
-  funMap f := by
-    obtain m | m := f
-    · induction m using ManySorted.Language.mk₂Cases with
-      | unary m => exact nomatch m
-      | binary m =>
-        exact ⟨ManySorted.Language.Deriv.binary (.inl m) (.leaf (.left .here))
-          (.leaf (.right .here)), fun _ ↦ rfl⟩
-    · induction m using ManySorted.Language.mk₂Cases with
-      | unary m => exact nomatch m
-      | binary m =>
-        obtain ⟨⟩ := m
-        exact ⟨ManySorted.Language.Deriv.binary (.inl .fa)
-          (ManySorted.Language.Deriv.unary (.inr .lift) (.leaf (.left .here)))
-          (.leaf (.right .here)), fun _ ↦ rfl⟩
+/-- Whatever the ⟨e,t⟩ theory derives from a lexicon with Functional Application and Predicate
+Modification, Functional Application derives with the same value once modifiers are lifted
+(§3.1, §3.3). -/
+theorem termDefinable_lifting_of_predicateModification {B : Type} {D : B → Type}
+    {W : Ty B → Type} {τ : Signature (Ty B)}
+    {f : (∀ a, W a → Ty.Dom D a) → τ.Interpret (Ty.Dom D)}
+    (hf : (inferInstance :
+      (application.sum predicateModification).Structure (Ty.Dom D)).TermDefinable f) :
+    (inferInstance : (application.sum lifting).Structure (Ty.Dom D)).TermDefinable f := by
+  refine hf.trans fun g ↦ ?_
+  obtain m | m := g
+  · induction m using Language.mk₂Cases with
+    | unary m => exact nomatch m
+    | binary m => exact ⟨Language.Functions.term (.inl m), rfl⟩
+  · induction m using Language.mk₂Cases with
+    | unary m => exact nomatch m
+    | binary m =>
+      obtain ⟨⟩ := m
+      exact ⟨Language.Deriv.binary (.inl .fa)
+        (Language.Deriv.unary (.inr .lift) (.leaf (.left .here)))
+        (.leaf (.right .here)), rfl⟩
+
+/-- Functional Application alone does not derive the conjunction of two properties, so the ⟨e,t⟩
+theory needs a further rule (§3.1). -/
+theorem not_termDefinable_predicateModification {B : Type} {D : B → Type} (a : Ty B)
+    [Nontrivial (a.Dom D)] :
+    ¬ (inferInstance : application.Structure (Ty.Dom D)).TermDefinable (τ := .of (a ⇒ .t))
+      fun ρ : ∀ s, Signature.Place (.prod (.of (a ⇒ .t)) (.of (a ⇒ .t))) s → s.Dom D ↦
+        PredicateModification.pm.eval D (ρ _ (.left .here)) (ρ _ (.right .here)) := by
+  intro h
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne (a.Dom D)
+  let M : application.Structure (Ty.Dom D) := inferInstance
+  let ρ : ∀ s, Signature.Place (.prod (.of (a ⇒ .t)) (.of (a ⇒ .t))) s → s.Dom D
+    | _, .left .here => fun z ↦ z = x
+    | _, .right .here => fun z ↦ z = y
+  have eq_fn {s : Ty B} : Signature.Place (.prod (.of (a ⇒ .t)) (.of (a ⇒ .t))) s → s = (a ⇒ .t)
+    | .left .here => rfl
+    | .right .here => rfl
+  -- application derives nothing from the two properties but the properties
+  have hR : M.IsLogicalRel M fun s v _ ↦ ∃ p, v = ρ s p := by
+    refine ⟨fun f ↦ ?_⟩
+    induction f using Language.mk₂Cases with
+    | unary f => exact nomatch f
+    | binary f =>
+      rintro _ _ ⟨⟨p, -⟩, q, -⟩
+      cases f with
+      | fa => cases eq_fn p; exact absurd (eq_fn q) (Ty.ne_fn_self _ _)
+      | ba => cases eq_fn q; exact absurd (eq_fn p) (Ty.ne_fn_self _ _)
+  match h.liftRel hR (ρ := ρ) (ρ' := ρ) fun _ p ↦ ⟨p, rfl⟩ with
+  | ⟨.left .here, hp⟩ => exact hxy ((congrFun hp x).mpr rfl).2
+  | ⟨.right .here, hp⟩ => exact hxy ((congrFun hp y).mpr rfl).1.symm
 
 end Composition
 

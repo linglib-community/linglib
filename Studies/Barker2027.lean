@@ -43,7 +43,7 @@ does.
 * The island examples are judged by the scope a constituent takes in the logical forms, and their
   readings are labels of the rows. They are not the meanings of logical forms.
 * That Value Raising and Argument Raising are derivable in general, of which (16) is an instance,
-  is not stated: it is a simulation of one system of rules by another.
+  is not stated: it says that the rules of one system are term-definable in another.
 * Cooper storage, Combinatory Categorial Grammar and continuations are not formalized here, so
   that they assign the readings Quantifier Raising does is not stated.
 
