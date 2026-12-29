@@ -11,12 +11,12 @@ public import Mathlib.Order.LatticeIntervals
 /-!
 # Representation of interlaced bilattices
 
-This file proves Avron's representation theorem. Let `B` be a type with two lattice orders that are
-interlaced, and let `⊥ₖ` be the least element of the knowledge order. Then `x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is
-an isomorphism of `B` with the product `Set.Ici ⊥ₖ ⊙ (Set.Iic ⊥ₖ)ᵒᵈ`, for the truth order and for
-the knowledge order, and its inverse is `(a, b) ↦ a ⊔ₖ b`. If `B` has a negation, then
-`x ↦ (x ⊔ ⊥ₖ, xᶜ ⊔ ⊥ₖ)` is an isomorphism of `B` with `Set.Ici ⊥ₖ ⊙ Set.Ici ⊥ₖ` that preserves
-negation.
+By Avron's representation theorem an interlaced bilattice whose knowledge order has a least element
+is a product of two lattices. Let `B` be a type with two lattice orders that are interlaced, and let
+`⊥ₖ` be the least element of the knowledge order. Then `x ↦ (x ⊔ ⊥ₖ, x ⊓ ⊥ₖ)` is an isomorphism of
+`B` with the product `Set.Ici ⊥ₖ ⊙ (Set.Iic ⊥ₖ)ᵒᵈ`, for the truth order and for the knowledge order,
+and its inverse is `(a, b) ↦ a ⊔ₖ b`. If `B` has a negation, then `x ↦ (x ⊔ ⊥ₖ, xᶜ ⊔ ⊥ₖ)` is an
+isomorphism of `B` with `Set.Ici ⊥ₖ ⊙ Set.Ici ⊥ₖ` that preserves negation.
 
 ## Main definitions
 

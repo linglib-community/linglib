@@ -15,12 +15,11 @@ public import Linglib.Logic.Propositional.Basic
 # Tense and historical necessity: frames, language and satisfaction
 
 A frame for tense with necessity is a set of points with a relation for the tenses and a relation
-for each necessity. This file defines the formulas of that language and the truth of a formula at
-a point, where `G` and `H` are necessity along the tense relation and its converse and each other
-necessity is necessity along its own relation. No conditions on the relations are built in: a law
-that needs a necessity relation to be an equivalence relation, a step along the tense relation
-followed by a step along a necessity relation to be a step along the second followed by a step
-along the first, or the tense relation to be linear, is a theorem with that hypothesis.
+for each necessity. At a point, `G` and `H` are necessity along the tense relation and its converse
+and each other necessity is necessity along its own relation. No conditions on the relations are
+built in: a law that needs a necessity relation to be an equivalence relation, a step along the
+tense relation followed by a step along a necessity relation to be a step along the second followed
+by a step along the first, or the tense relation to be linear, is a theorem with that hypothesis.
 
 A *T × W frame* is a family of equivalence relations on worlds indexed by times, *historical
 equivalence*, that is antitone in the time. Its points are the world–time indices, its tense
@@ -37,19 +36,19 @@ equivalence at the time of the index.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
 * `Temporal.TWFrame.ofDatedFacts`: the T × W frame in which worlds are equivalent at a time when
   they agree on the facts dated up to it.
-* `Temporal.TWFrame.historical`: the relation between indices that historical necessity
-  quantifies along on a T × W frame, where the tenses quantify along `Index.future`.
+* `Temporal.TWFrame.historical`: the relation between indices that historical necessity quantifies
+  along on a T × W frame, where the tenses quantify along `Index.future`.
 
 ## Implementation notes
 
-* The points, the two kinds of relation and the conditions on them as separate hypotheses are
-  the frames of [zanardo-1996].
+* The points, the two kinds of relation and the conditions on them as separate hypotheses are the
+  frames of [zanardo-1996].
 * [von-kutschera-1997] takes negation and material implication as the primitive connectives;
   `Formula` takes negation and conjunction, with `Formula.imp` and `Formula.or` derived.
 * The formulas are the propositional formulas over the operators and one binary connective, and
-  truth is the value of a formula under an interpretation, so the atoms and the operators that
-  occur in a formula, and the results about any such value, are those of propositional formulas. A
-  formula without the future tense is one in which `G` does not occur.
+  truth is the value of a formula under an interpretation, so the atoms and the operators that occur
+  in a formula, and the results about any such value, are those of propositional formulas. A formula
+  without the future tense is one in which `G` does not occur.
 * The necessities are indexed by a type. [thomason-1984] has one, historical necessity, and
   [von-kutschera-1997] adds truth in all worlds at the time.
 * The sources order time linearly. A T × W frame here is over any preorder, and the theorems that

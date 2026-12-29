@@ -17,9 +17,8 @@ public import Mathlib.Tactic.DeriveFintype
 
 A number is round according to the roundness properties it has. Examples are lying on a scale of
 multiples that is salient in a context, and the $k$-ness of Jansen and Pollmann, being $m k 10^b$
-for a digit $m$. Given a relation `r` between numbers and properties, `e` is at least as round as
-`d` when `e` has every property that `d` has. This file defines that relation, which is due to
-Haslinger, and computes it on scales of multiples.
+for a digit $m$. Given a relation `r` between numbers and properties, `e` is *at least as round* as
+`d` if `e` has every property that `d` has. The relation is due to Haslinger.
 
 ## Main definitions
 
@@ -37,8 +36,8 @@ Haslinger, and computes it on scales of multiples.
 
 ## Implementation notes
 
-A width is a natural number, since the multiples of $w$ and of $-w$ form one scale. `score`
-counts properties equally, where Woodin et al. weight them.
+A width is a natural number, since the multiples of $w$ and of $-w$ form one scale. `score` counts
+properties equally, where Woodin et al. weight them.
 
 ## References
 

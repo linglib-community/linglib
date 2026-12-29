@@ -12,25 +12,24 @@ public import Linglib.Data.UD.UPOS
 /-!
 # Binding theory
 
-A configuration says which positions command which and gives each position a binding domain and
-a pronominal domain; an anaphoric dependency says which positions are antecedents of which. A
-position binds another when it is an antecedent of it, distinct from it, that commands it. An
-anaphor is bound in its binding domain (Condition A), a pronominal is not bound in its pronominal
-domain (Condition B), and an R-expression is not bound at all (Condition C), the three conditions
-of Chomsky's binding theory. In Chomsky's theory the two domains of a position are one, and an
-anaphor and a pronominal are then in complementary distribution; where they differ, as when a
-possessor's own noun phrase is its pronominal domain but not its binding domain, they need not be.
+A configuration says which positions command which and gives each position a binding domain and a
+pronominal domain; an anaphoric dependency says which positions are antecedents of which. A position
+*binds* another if it is an antecedent of it, distinct from it, that commands it. An anaphor is
+bound in its binding domain (Condition A), a pronominal is not bound in its pronominal domain
+(Condition B), and an R-expression is not bound at all (Condition C), the three conditions of
+Chomsky's binding theory. In Chomsky's theory the two domains of a position are one, and an anaphor
+and a pronominal are then in complementary distribution; where they differ, as when a possessor's
+own noun phrase is its pronominal domain but not its binding domain, they need not be.
 
-Frameworks differ in what they supply. Chomsky binds coindexed noun phrases under c-command
-within the governing category, Pollard and Sag under local o-command, and Charnavel within the
-smallest spell-out domain. The dependency is a relation `L`, with `L a b` read as "`a` is an
-antecedent of `b`"; coindexation is one encoding of it, and the logical binding that Reuland
-reviews is another.
+Frameworks differ in what they supply. Chomsky binds coindexed noun phrases under c-command within
+the governing category, Pollard and Sag under local o-command, and Charnavel within the smallest
+spell-out domain. The dependency is a relation `L`, with `L a b` read as "`a` is an antecedent of
+`b`"; coindexation is one encoding of it, and the logical binding that Reuland reviews is another.
 
 Condition A holds of the anaphors outside an exempt set. Chomsky exempts none and Pollard and Sag
-exempt an anaphor that nothing in its domain commands (`Configuration.exempt`). Charnavel argues
-that exemption is only apparent: the anaphor is bound in its domain by a silent pronoun, and
-looks exempt when that position is left out of account.
+exempt an anaphor that nothing in its domain commands. Charnavel argues that exemption is only
+apparent: the anaphor is bound in its domain by a silent pronoun, and looks exempt when that
+position is left out of account.
 
 ## Main definitions
 
@@ -40,23 +39,26 @@ looks exempt when that position is left out of account.
   `Configuration.monoclausal` is the configuration of a single binding domain, and
   `Configuration.pronominal` takes the pronominal domains as binding domains.
 * `Binding.pair`: the dependency relating two positions to each other alone.
-* `Configuration.Binds`, `Bound`, `LocallyBound`, `exempt`; `LocallyCommanded` is local binding
-  along the dependency relating any two positions.
-* `Configuration.Condition`, `Configuration.Satisfies`: Conditions A, B and C.
-* `Configuration.covertlyBound`: the positions bound in their domain by a position that a
+* `Binding.Configuration.Binds`, `Binding.Configuration.Bound`,
+  `Binding.Configuration.LocallyBound`, `Binding.Configuration.exempt`; `LocallyCommanded` is local
+  binding along the dependency relating any two positions.
+* `Binding.Configuration.Condition`, `Binding.Configuration.Satisfies`: Conditions A, B and C.
+* `Binding.Configuration.covertlyBound`: the positions bound in their domain by a position that a
   restriction of the configuration leaves out.
 
 ## Main statements
 
-* `Configuration.condition_iff_not_condition_pronoun`: outside the exempt set an anaphor and a
-  pronominal are in complementary distribution at a position whose two domains coincide.
-* `Configuration.condition_pair_anaphor`, `condition_pair_pronoun`, `condition_pair_rExpression`:
-  along the dependency of two positions, each condition reads off command and the domains.
-* `Configuration.condition_exempt_iff`: with the structural exemption, an anaphor meets its
+* `Binding.Configuration.condition_iff_not_condition_pronoun`: outside the exempt set an anaphor and
+  a pronominal are in complementary distribution at a position whose two domains coincide.
+* `Binding.Configuration.condition_pair_anaphor`, `Binding.Configuration.condition_pair_pronoun`,
+  `Binding.Configuration.condition_pair_rExpression`: along the dependency of two positions, each
+  condition reads off command and the domains.
+* `Binding.Configuration.condition_exempt_iff`: with the structural exemption, an anaphor meets its
   condition when, if commanded in its domain, it is bound there.
-* `Configuration.condition_mono`, `condition_pronoun_anti`, `condition_rExpression_anti`: more
-  command binds more, so Condition A is monotone in the configuration and B and C antitone.
-* `Configuration.condition_comap`: Condition A with nothing exempt among all positions is
+* `Binding.Configuration.condition_mono`, `Binding.Configuration.condition_pronoun_anti`,
+  `Binding.Configuration.condition_rExpression_anti`: more command binds more, so Condition A is
+  monotone in the configuration and B and C antitone.
+* `Binding.Configuration.condition_comap`: Condition A with nothing exempt among all positions is
   Condition A among some of them with those bound by a position left out exempt.
 
 ## Implementation notes

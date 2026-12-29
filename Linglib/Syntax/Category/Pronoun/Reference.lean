@@ -12,25 +12,24 @@ public import Linglib.Syntax.Person.Configuration
 /-!
 # The referential categories of a pronoun
 
-A pronoun fills cells of a paradigm, each labelled by a person, a clusivity and a number. This file
-reads the labels as the referents they cover: the referential categories of Cysouw whose referents
+A pronoun fills cells of a paradigm, each labelled by a person, a clusivity and a number. The labels
+stand for the referents they cover, which are the referential categories of Cysouw whose referents
 lie in the region of the person, narrowed by the clusivity, and have the number. English *we*, a
 first person plural with no clusivity, has the three groups that contain the speaker, and Tagalog
 *tayo*, a first person inclusive plural, the speaker and the addressee with others. A cell with no
 person or no number has no category.
 
 The referential categories of a pronoun are those of the cells it fills. Italian *Lei* is a second
-person singular and agrees as a third person feminine singular, so it denotes the addressee: the
+person singular and agrees as a third person feminine singular, so it denotes the addressee. The
 labels it agrees as govern agreement, clitic allomorphy and reflexive binding, and its referential
 categories the person-case constraint and resolved agreement.
 
 ## Main definitions
 
-* `Features.categories b`: the referential categories the cell `b` covers.
+* `Agreement.Features.categories b`: the referential categories the cell `b` covers.
 * `Pronoun.referential p`: the referential categories of the cells `p` fills.
 * `PersonalPronoun.IsOrdinary p`: `p` denotes what the labels it agrees as cover.
-* `PersonalPronoun.paradigm I k`: the forms of the pronouns of `I` that denote the category
-  `k`.
+* `PersonalPronoun.paradigm I k`: the forms of the pronouns of `I` that denote the category `k`.
 
 ## References
 

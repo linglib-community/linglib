@@ -6,11 +6,10 @@ public import Linglib.Syntax.Case.Function
 # Latvian case
 
 Latvian has seven cases, the nominative, genitive, dative, accusative, instrumental, locative and
-vocative, encoded by endings ([kalnaca-lokmane-2021] §2.1.4, p. 104). The instrumental has
-become homonymous with the accusative in the singular and with the dative in the plural, and
-only the preposition *ar* 'with' tells them apart (p. 118). It is the standard example of a case
-value with no form of its own, kept so that a preposition governs one case whatever the number
-([corbett-2015] §3.6).
+vocative, encoded by endings (Kalnača and Lokmane §2.1.4, p. 104). The instrumental has become
+homonymous with the accusative in the singular and with the dative in the plural, and only the
+preposition *ar* 'with' tells them apart (p. 118). It is the standard example of a case value with
+no form of its own, kept so that a preposition governs one case whatever the number (Corbett §3.6).
 
 The subject is nominative and the object accusative, except in the debitive, the mood of necessity
 formed with *jā-*, whose subject is dative and whose object is nominative, as in *Man ir jādara

@@ -13,14 +13,14 @@ public import Mathlib.Tactic.MkIffOfInductiveProp
 /-!
 # The prosodic hierarchy
 
-A prosodic tree groups a string of syllables into nested constituents, each of a category drawn
-from a linearly ordered hierarchy: syllable below foot below prosodic word below phonological
+A *prosodic tree* groups a string of syllables into nested constituents, each of a category drawn
+from a linearly ordered hierarchy, with syllable below foot below prosodic word below phonological
 phrase below intonational phrase. Its nodes are labelled by their categories, and its terminals are
-the syllables. A metrical tree adds the strong–weak labelling of [liberman-prince-1977], and
+the syllables. A *metrical tree* adds the strong–weak labelling of Liberman and Prince, and
 forgetting that labelling recovers the grouping.
 
-A tree is a well-formed constituent when its terminals are the nodes of the lowest category and
-no node immediately dominates a node of a higher category than its own.
+A tree is a well-formed constituent if its terminals are the nodes of the lowest category and no
+node immediately dominates a node of a higher category than its own.
 
 ## Main definitions
 
@@ -32,26 +32,26 @@ no node immediately dominates a node of a higher category than its own.
 
 ## Implementation notes
 
-* A tree carries its categories and nothing else, since the constraints on prosodic domination
-  read nothing else. A representation that records more at its nodes, as a metrical tree records
+* A tree carries its categories and nothing else, since the constraints on prosodic domination read
+  nothing else. A representation that records more at its nodes, as a metrical tree records
   prominence, is a tree over other labels, and is scored on the tree of its categories, its
   `RoseTree.map` along the category of a label. Syllable weight is a property of syllables and is
   not recorded at the nodes; `Foot` and `Footing` take the type of syllables as a parameter.
 * Well-formedness takes the categories as a parameter, the lowest category in the role of the
   syllable, so theories that differ in their categories share it. The clitic group and the
   phonological utterance of [nespor-vogel-1986] are not among the categories of `Level`.
-* A prosodic tree is an ordered rose tree, so it is rooted and No-Tangling holds by construction.
-  It is the carrier of candidates for violable constraints, so it includes structures that are
-  not well formed, such as a phrase under a word.
-* [selkirk-1996] and [ito-mester-2009] hold two conditions inviolable, that no category dominates
-  a higher one and that every category above the lowest dominates one of the next level down.
-  Well-formedness asks the first and, of the second, only that a node above the lowest level have
-  a daughter. The constraint `headedness` is the whole of the second, since a tableau may list a
-  word over a bare syllable as a candidate.
+* A prosodic tree is an ordered rose tree, so it is rooted and No-Tangling holds by construction. It
+  is the carrier of candidates for violable constraints, so it includes structures that are not well
+  formed, such as a phrase under a word.
+* [selkirk-1996] and [ito-mester-2009] hold two conditions inviolable, that no category dominates a
+  higher one and that every category above the lowest dominates one of the next level down.
+  Well-formedness asks the first and, of the second, only that a node above the lowest level have a
+  daughter. The constraint `headedness` is the whole of the second, since a tableau may list a word
+  over a bare syllable as a candidate.
 * Recursion and level skipping are well formed, as in the recursive prosodic word of
   [ito-mester-2003]; the constraints `nonrecursivity` and `exhaustivity` count them.
-* A strong–weak mark says whether a node heads its mother, so a node with no strong daughter
-  or with several is representable; the mark on a root says nothing.
+* A strong–weak mark says whether a node heads its mother, so a node with no strong daughter or with
+  several is representable; the mark on a root says nothing.
 
 ## References
 

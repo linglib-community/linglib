@@ -10,20 +10,17 @@ public import Linglib.Semantics.Events.RunTimes
 /-!
 # Viewpoint aspect
 
-A viewpoint relates the topic time to the situation time. The relations in which one interval may
-stand to another are the elements of the interval algebra, and a viewpoint denotes one of them, as
-a tense denotes an element of the point algebra. The viewpoint operator along an element takes a
-predicate of events to an interval property: it holds at a topic time to which the run time of
-some event of the predicate stands in one of the relations of the element. It is possibility along
-the relation of the element, applied to the run times of the predicate. On dense time without
-endpoints, possibility along a second element over a viewpoint operator is the viewpoint operator
-along the product of the two, so a relative tense over an aspect composes as their elements do.
+A *viewpoint* relates the topic time to the situation time. The relations in which one interval may
+stand to another are the elements of the interval algebra, and a viewpoint denotes one of them, as a
+tense denotes an element of the point algebra. The viewpoint operator along an element takes a
+predicate of events to an interval property: it holds at a topic time to which the run time of some
+event of the predicate stands in one of the relations of the element.
 
-The perfective is the operator along containment of the run time in the topic time, and the
-non-strict imperfective the operator along the converse. Klein's imperfective has the topic time
-properly within the run time, and entails the non-strict one. The modal imperfective is necessity
-along a step to an accessible world over the non-strict imperfective within a world, so an event
-in progress need not be completed. The perfective is closed under superintervals and the two
+The *perfective* is the operator along containment of the run time in the topic time, and the
+*non-strict imperfective* the operator along the converse. Klein's imperfective has the topic time
+properly within the run time, and entails the non-strict one. The *modal imperfective* is necessity
+along a step to an accessible world over the non-strict imperfective within a world, so an event in
+progress need not be completed. The perfective is closed under superintervals and the two
 imperfectives under subintervals.
 
 ## Main definitions
@@ -38,8 +35,8 @@ imperfectives under subintervals.
 
 * `Aspect.viewpoint_perfective`, `Aspect.unbounded_eq_viewpoint`: the perfective and the non-strict
   imperfective are the viewpoint operators along containment and its converse.
-* `Aspect.diamond_toSetRel_viewpoint`: possibility along an element over a viewpoint operator is
-  the viewpoint operator along the product.
+* `Aspect.diamond_toSetRel_viewpoint`: possibility along an element over a viewpoint operator is the
+  viewpoint operator along the product.
 * `Aspect.viewpoint_imperfective_le_unbounded`: Klein's imperfective entails the non-strict one.
 * `Aspect.unbounded_le_iff`: the non-strict imperfective entails an interval property exactly when
   the run times entail its durative reading.
@@ -49,15 +46,14 @@ imperfectives under subintervals.
 ## Implementation notes
 
 * An element of the interval algebra says how the interval an operator introduces stands to the
-  reference interval, as the element a tense denotes says how the time it introduces stands to
-  the evaluation time. Klein states the relations in the converse order, the topic time first.
+  reference interval, as the element a tense denotes says how the time it introduces stands to the
+  evaluation time. Klein states the relations in the converse order, the topic time first.
 * The inventory of viewpoints is Klein's. An account with other relations maps its own heads into
   the interval algebra and applies the same operator.
-* Only the modal imperfective reads the world; a predicate with a world argument is applied to
-  it.
-* The accessibility relation of the imperfective depends on the reference interval: Ferreira's
-  best worlds of a circumstantial base, Deo's inertia histories, or the language-specific modal
-  bases of Arregui, Rivero and Salanova.
+* Only the modal imperfective reads the world; a predicate with a world argument is applied to it.
+* The accessibility relation of the imperfective depends on the reference interval: Ferreira's best
+  worlds of a circumstantial base, Deo's inertia histories, or the language-specific modal bases of
+  Arregui, Rivero and Salanova.
 
 ## References
 

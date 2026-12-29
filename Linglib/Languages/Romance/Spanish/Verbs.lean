@@ -6,34 +6,33 @@ public import Linglib.Languages.Romance.Spanish.Voice
 /-!
 # Spanish verbs
 
-Spanish verbs of change of state form their intransitive in one of two ways. Most take the
-reflexive clitic, as *quebrar* 'crack' does in *el florero se quebró*; a small class takes none,
-as *mejorar* 'improve' does in *los sueldos mejoraron*. A few allow both: *hervir* 'boil' is
-usually bare and marginally takes the clitic, and the unaccusatives *caer* 'fall' and *morir*
-'die' occur with and without it. Each intransitive diathesis records the verb's form in it, with
-the clitic where the verb takes it, and whether a verb alternates is read off its diatheses: an
-alternating verb has a transitive diathesis and an intransitive one with the patient as
-subject. The proto-role entailments of the subject are those
-Koontz-Garboden discusses for the causer, and the classification by marking follows Muñoz Pérez.
+Spanish verbs of change of state form their intransitive in one of two ways. Most take the reflexive
+clitic, as *quebrar* 'crack' does in *el florero se quebró*. A small class takes none, as *mejorar*
+'improve' does in *los sueldos mejoraron*. A few allow both: *hervir* 'boil' is usually bare and
+marginally takes the clitic, and the unaccusatives *caer* 'fall' and *morir* 'die' occur with and
+without it. Each intransitive diathesis records the verb's form in it, with the clitic where the
+verb takes it, and whether a verb alternates is read off its diatheses: an alternating verb has a
+transitive diathesis and an intransitive one with the patient as subject. The proto-role entailments
+of the subject are those Koontz-Garboden discusses for the causer, and the classification by marking
+follows Muñoz Pérez.
 
 The verbs with a lexical reciprocal entry beside their transitive use are those of Palmieri's
-appendix. They are ordinary verb entries here, and Palmieri's list of them is
-`Studies/Palmieri2024.lean`.
+appendix.
 
-The verbs of the dative survey are those whose dative arguments Cuervo classifies, with the
-frames the survey uses.
+The verbs of the dative survey are those whose dative arguments Cuervo classifies, with the frames
+the survey uses.
 
 The attitude and causative verbs record the mood of the finite complement each selects in an
 affirmative declarative clause, the data of Grano's survey of mood choice and of Portner and
-Rubinstein's study of desire verbs; a subjunctive licensed by matrix negation or a question is
-not a frame of the verb. *Temer* 'fear' and *preocupar* 'worry' record the interrogative frames
-Qing and colleagues give them.
+Rubinstein's study of desire verbs. A subjunctive licensed by matrix negation or a question is not a
+frame of the verb. *Temer* 'fear' and *preocupar* 'worry' record the interrogative frames Qing and
+colleagues give them.
 
 ## References
 
 * [A. Koontz-Garboden, *Anticausativization* (2009)][koontz-garboden-2009]
-* [G. Palmieri, *Lexical and Grammatical Reciprocity: Perspectives from Romance, Bantu and
-  Beyond* (2024)][palmieri-2024]
+* [G. Palmieri, *Lexical and Grammatical Reciprocity: Perspectives from Romance, Bantu and Beyond*
+  (2024)][palmieri-2024]
 * [C. Muñoz Pérez, *Stylistic applicatives: A lens into the nature of anticausative SE*
   (2026)][munoz-perez-2026]
 * [A. A. Spalek and L. McNally, *The anatomy of a verb* (2026)][spalek-mcnally-2026]

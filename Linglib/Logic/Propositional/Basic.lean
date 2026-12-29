@@ -15,21 +15,15 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Propositional formulas
 
-`Propositional.Formula O B A` is the language built from the sentence letters `A` by negation, by
-one operator for each member of `O` and by one binary connective for each member of `B`. An
-interpretation of the language in a type `β` is a negation on `β`, an operation on `β` for each
-operator and a binary operation on `β` for each connective, and `Formula.eval` computes the value
-of a formula under an interpretation from the values of its letters. A relation between the
-carriers of two interpretations that their operations preserve relates the values of every formula
-at related values of the letters; in particular a map that commutes with the operations commutes
-with the values of all formulas, and the value of a formula depends only on the letters that occur
-in it.
+The *formulas* over sentence letters `A` are built by negation, by one operator for each member of a
+type `O` and by one binary connective for each member of a type `B`. A propositional language has no
+operators, and a modal language has one for each of its modalities.
 
-A propositional language has no operators, `O = Empty`, and a modal language has one for each of
-its modalities. Two choices of `B` are used here, both without operators. `Junction` has
-conjunction and disjunction, interpreted in any type with a complement, a meet and a join.
-`Connective` adds the conditional, interpreted in any type that also has an implication, as the
-Boolean values and the sets of worlds do.
+An *interpretation* of the language in a type `β` is a negation on `β`, an operation on `β` for each
+operator and a binary operation for each connective. The value of a formula is computed from the
+values of its letters. In the Boolean values this is the truth table of the formula, and in the sets
+of worlds it is the proposition the formula expresses. A map between two types that commutes with
+the operations commutes with the values of all formulas.
 
 ## Main definitions
 
@@ -42,8 +36,8 @@ Boolean values and the sets of worlds do.
 * `Propositional.Interpretation.IsHom`: a map that commutes with the operations of two
   interpretations.
 * `Propositional.Interpretation.pi`: the pointwise interpretation in functions to the carrier.
-* `Propositional.Interpretation.derive`, `Propositional.Formula.translate`: the interpretation
-  whose connectives are terms of another, and the translation of formulas by those terms.
+* `Propositional.Interpretation.derive`, `Propositional.Formula.translate`: the interpretation whose
+  connectives are terms of another, and the translation of formulas by those terms.
 * `Propositional.Interpretation.free`: the interpretation of the connectives in the formulas.
 * `Propositional.Interpretation.lattice`, `Propositional.Interpretation.heyting`: the
   interpretations by `ᶜ`, `⊓` and `⊔`, and by those and `⇨` for the conditional, of which the
@@ -61,10 +55,10 @@ Boolean values and the sets of worlds do.
   by the operators that occur in it and relates the values of the letters that occur in it.
 * `Propositional.Formula.dependsOn_eval`: the value of a formula depends only on the values of the
   letters that occur in it.
-* `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with
-  the value of a formula.
-* `Propositional.Interpretation.isHom_eval`, `Propositional.Interpretation.IsHom.eq_eval`: the
-  value of a formula is the one homomorphism from the formulas with given values on the letters.
+* `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with the
+  value of a formula.
+* `Propositional.Interpretation.isHom_eval`, `Propositional.Interpretation.IsHom.eq_eval`: the value
+  of a formula is the one homomorphism from the formulas with given values on the letters.
 * `Propositional.Formula.induction_of_isEmpty`: induction on the formulas of a language without
   operators.
 * `Propositional.Formula.eval_translate`: the value of a translated formula is the value of the
@@ -78,10 +72,10 @@ not the meet of their lattice. Negation is a constructor of its own and not an o
 language here has it and the operators of a modal language are then exactly its modalities. The
 connectives are sorted by arity in two types. A formula is a term, in mathlib's
 `FirstOrder.Language.Term`, of the language with a unary symbol for negation and for each operator
-and a binary symbol for each connective, and an interpretation is a structure for that language.
-The type here is its own inductive type because the arguments of a term are a function out of
-`Fin n`, so that a definition by cases on the shape of a formula could not name the connectives in
-its patterns.
+and a binary symbol for each connective, and an interpretation is a structure for that language. The
+type here is its own inductive type because the arguments of a term are a function out of `Fin n`,
+so that a definition by cases on the shape of a formula could not name the connectives in its
+patterns.
 -/
 
 @[expose] public section

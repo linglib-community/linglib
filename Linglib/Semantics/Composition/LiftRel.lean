@@ -8,13 +8,16 @@ public import Mathlib.Logic.Relator
 /-!
 # Relations lifted through types and effects
 
-A relation between two families of base domains extends to every type: at the truth values it is
-equivalence, at a function type it relates functions that take related arguments to related
-values, and at a computation type it is the relation its effect lifts. Each operation of an effect
-respects the lifted relations, so [every mode does](##Interpreter.Mode.rel_eval), and the
-relation is a [logical relation between the two structures of the effect-driven
-grammar](##Interpreter.effectGrammar.isLogicalRel): related lexicons give every derivation
-related values.
+A relation between two families of base domains extends to every type. At the truth values it is
+equivalence, at a function type it relates functions that take related arguments to related values,
+and at a computation type it is the relation that its effect lifts. Related lexicons then give every
+derivation related values.
+
+## Main results
+
+* `Interpreter.Mode.rel_eval`: every mode of combination respects the lifted relations.
+* `Interpreter.effectGrammar.isLogicalRel`: the lifted relation is a logical relation between the
+  two structures of the effect-driven grammar.
 
 ## Main definitions
 
@@ -24,8 +27,8 @@ related values.
 
 ## TODO
 
-The basic lemma of logical relations is the statement that terms stay inside a substructure, at
-the product of two structures. The many-sorted layer has neither products nor substructures.
+The basic lemma of logical relations is the statement that terms stay inside a substructure, at the
+product of two structures. The many-sorted layer has neither products nor substructures.
 
 ## References
 

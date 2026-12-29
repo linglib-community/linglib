@@ -17,14 +17,14 @@ public import Linglib.Syntax.Category.Pronoun.Reflexive
 # The binding class of a pronoun
 
 The binding theory sorts nominal tokens into reflexive and reciprocal anaphors, pronominals and
-R-expressions, and reads the class off a token's features. This file states the class of the
-token of each kind of pronoun: a reflexive is a reflexive anaphor, a reciprocal a reciprocal
-anaphor and a personal pronoun a pronominal. A wh-phrase or a quantifier expression is neither
-an anaphor nor a pronominal, so the token of an interrogative or an indefinite is classed as an
-R-expression where its word class is nominal, as *who* and *someone* are and *where* is not.
+R-expressions, and reads the class off a token's features. A reflexive is a reflexive anaphor, a
+reciprocal a reciprocal anaphor and a personal pronoun a pronominal. A wh-phrase or a quantifier
+expression is neither an anaphor nor a pronominal, so the token of an interrogative or an indefinite
+is classed as an R-expression where its word class is nominal, as *who* and *someone* are and
+*where* is not.
 
-A candidate antecedent of a pronoun's token is a nominal token that agrees with it in
-φ-features, a pro-form taking its antecedents from a fixed form-class.
+A *candidate antecedent* of a pronoun's token is a nominal token that agrees with it in φ-features,
+a pro-form taking its antecedents from a fixed form-class.
 
 ## Main definitions
 
@@ -36,8 +36,8 @@ A candidate antecedent of a pronoun's token is a nominal token that agrees with 
 * `PersonalPronoun.bindingClassOf_toWord`: the token of a personal pronoun is a pronominal.
 * `ReflexivePronoun.bindingClassOf_toWord`: the token of a reflexive is a reflexive anaphor.
 * `ReciprocalPronoun.bindingClassOf_toWord`: the token of a reciprocal is a reciprocal anaphor.
-* `Pronoun.bindingClassOf_toWord_of_isOperator`: the token of a wh-phrase or a quantifier
-  expression is an R-expression where its word class is nominal.
+* `Pronoun.bindingClassOf_toWord_of_isOperator`: the token of a wh-phrase or a quantifier expression
+  is an R-expression where its word class is nominal.
 * `Binding.CandidateAntecedent.number_eq`: a candidate antecedent has the token's number.
 
 ## References

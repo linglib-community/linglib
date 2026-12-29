@@ -6,12 +6,13 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 /-!
 # Relational nouns and the relationalizer
 
-A relational noun such as *sister* denotes a family `R : ι → α` of properties indexed by
-possessors, and a sortal noun such as *cloud* denotes a single property `P : α`. A sortal noun
-gives the constant family, and a relational noun gives the property `⨆ x, R x` of standing in the
-relation to some possessor. The second map is left adjoint to the first. This file defines the
-relationalizer `π`, the meet of the constant family at a sortal noun with a possession relation,
-and the possessors `dom` of a noun under a relation.
+A relational noun such as *sister* denotes a family `R : ι → α` of properties indexed by possessors,
+and a sortal noun such as *cloud* denotes a single property `P : α`. A sortal noun gives the
+constant family, and a relational noun gives the property `⨆ x, R x` of standing in the relation to
+some possessor. The second map is left adjoint to the first.
+
+The *relationalizer* `π` sends a sortal noun to the meet of its constant family with a possession
+relation, as in *my cloud*.
 
 ## Main definitions
 
@@ -22,18 +23,17 @@ and the possessors `dom` of a noun under a relation.
 
 * `Possession.gc_iSup_const`: `⨆ x, R x ≤ P ↔ R ≤ Function.const ι P`.
 * `Possession.π_mono`: the relationalizer is monotone in the noun and in the relation.
-* `Possession.π_iSup`: relationalizing by a join of relations is the join of the
-  relationalizations.
-* `Possession.exists_eq_π_iff`: a map from sortal to relational nouns is the relationalizer at
-  some relation iff it commutes with restricting the noun.
+* `Possession.π_iSup`: relationalizing by a join of relations is the join of the relationalizations.
+* `Possession.exists_eq_π_iff`: a map from sortal to relational nouns is the relationalizer at some
+  relation iff it commutes with restricting the noun.
 * `Possession.π_iSup_self`: relationalizing `⨆ x, R x` by `R` gives back `R`.
 * `Possession.iSup_π`: `⨆ x, π P R x = P ⊓ ⨆ x, R x`.
 
 ## Implementation notes
 
 Properties are taken in a lattice, so the definitions apply both to predicates `κ → Prop` and to
-situation-relative predicates `κ → σ → Prop`. The converse shift, from a relational noun to a
-sortal one, is the supremum `⨆ x, R x`: Barker's detransitivizer, Adamson's alienator, Partee and
+situation-relative predicates `κ → σ → Prop`. The converse shift, from a relational noun to a sortal
+one, is the supremum `⨆ x, R x`: Barker's detransitivizer, Adamson's alienator, Partee and
 Borschev's first projection and Hanink and Koontz-Garboden's range operator.
 
 ## References

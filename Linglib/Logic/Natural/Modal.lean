@@ -7,13 +7,13 @@ public import Mathlib.Logic.Relator
 /-!
 # Projectivity of possibility and necessity
 
-This file places possibility and necessity along a relation in the function classes of natural
-logic. Possibility along `R` sends a set of points to the worlds that access one of them,
-`R.preimage`, and necessity sends it to the worlds that access only points of it, `R.core`.
-Possibility preserves unions and necessity preserves intersections. The unit condition of each
-class holds when the relation is serial: every world then accesses a point, so everything is
-possible and nothing contradictory is necessary. Possibility is not multiplicative and necessity is
-not additive at a world that accesses two points.
+The operators of a modal logic belong to the function classes of natural logic, as determiners do.
+*Possibility* along a relation `R` sends a set of points to the worlds that access one of them, and
+*necessity* sends it to the worlds that access only points of it. Possibility preserves unions and
+necessity preserves intersections. The unit condition of each class holds when the relation is
+serial: every world then accesses a point, so everything is possible and nothing contradictory is
+necessary. Possibility is not multiplicative and necessity is not additive at a world that accesses
+two points.
 
 ## Main results
 

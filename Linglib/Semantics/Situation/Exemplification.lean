@@ -12,27 +12,26 @@ public import Mathlib.Topology.Order.UpperLowerSetTopology
 /-!
 # Exemplification
 
-This file defines exemplification, a relation between a set in a topological space and a point:
-`x` exemplifies `p` if `x` is an interior point or an isolated point of `p`.
+A point `x` of a topological space *exemplifies* a set `p` if `x` is an interior point or an
+isolated point of `p`.
 
-The intended spaces are the situations of a situation semantics, ordered by parthood, with the
-lower set topology. There `x` exemplifies `p` iff every part of `x` is in `p` or `x` is a minimal
-member of `p`: the situation `x` contains nothing that does not contribute to the truth of the
-proposition `p`.
+The intended spaces are the situations of a situation semantics, ordered by parthood, with the lower
+set topology. There `x` exemplifies `p` if and only if every part of `x` is in `p` or `x` is a
+minimal member of `p`, so the situation `x` contains nothing that does not contribute to the truth
+of the proposition `p`.
 
 ## Main definitions
 
-* `Situation.Exemplifies`: `x` exemplifies `p` if `x` is an interior point or an isolated point
-  of `p`.
+* `Situation.Exemplifies`: `x` exemplifies `p` if `x` is an interior point or an isolated point of
+  `p`.
 
 ## Main statements
 
-* `Situation.exemplifies_congr`: whether `x` exemplifies `p` depends only on the germ of `p` at
-  `x`.
-* `Situation.exemplifies_iff`: in the lower set topology of a partial order, `x` exemplifies `p`
-  iff every part of `x` is in `p` or `x` is a minimal member of `p`.
-* `Situation.closure_setOf_exemplifies`: in a well-founded order, a closed set is the closure of
-  its exemplifiers.
+* `Situation.exemplifies_congr`: whether `x` exemplifies `p` depends only on the germ of `p` at `x`.
+* `Situation.exemplifies_iff`: in the lower set topology of a partial order, `x` exemplifies `p` iff
+  every part of `x` is in `p` or `x` is a minimal member of `p`.
+* `Situation.closure_setOf_exemplifies`: in a well-founded order, a closed set is the closure of its
+  exemplifiers.
 * `Situation.setOf_exemplifies_eq`: the exemplifiers of a proposition are the situations all of
   whose parts are in it together with its minimal members.
 * `Situation.minimal_mem_iff_maximal_isIrreducible`: the minimal members of a closed set are the
@@ -41,8 +40,8 @@ proposition `p`.
 ## Implementation notes
 
 The characterization `Situation.exemplifies_iff` is the definition of [kratzer-2012]. The
-conjunctive form of [deigan-2020] and [bondarenko-2022] is `Situation.exemplifies_iff_mem_and`.
-Both need a partial order: in a preorder an isolated point need not be minimal.
+conjunctive form of [deigan-2020] and [bondarenko-2022] is `Situation.exemplifies_iff_mem_and`. Both
+need a partial order: in a preorder an isolated point need not be minimal.
 
 Of the two sets whose union is the exemplifiers of a proposition, the first is homogeneous, closed
 under parthood, and the second quantized, an antichain. Their union need be neither.

@@ -14,10 +14,10 @@ public import Linglib.Syntax.Person.Valued
 /-!
 # Accessibility marking
 
-This file defines Ariel's Accessibility Marking Scale. An accessibility level is a class of
-referring expression, from a modified full name to a zero, and the scale orders the classes by the
-accessibility of the referent they code. Three partially overlapping criteria motivate the scale,
-and each is read here off the features of a form class and compared rather than counted.
+An *accessibility level* is a class of referring expression, from a modified full name to a zero,
+and Ariel's *Accessibility Marking Scale* orders the classes by the accessibility of the referent
+they code. Three partially overlapping criteria motivate the scale, and each is read here off the
+features of a form class and compared rather than counted.
 
 ## Main definitions
 
@@ -29,11 +29,11 @@ and each is read here off the features of a form class and compared rather than 
 
 ## Implementation notes
 
-The scale is the ordering of English form classes, taken as data. The criteria are not
-individually antitone along it, and which comparisons they predict jointly is the business of
+The scale is the ordering of English form classes, taken as data. The criteria are not individually
+antitone along it, and which comparisons they predict jointly is the business of
 `Studies/Ariel2001.lean`. Ariel says which distinctions each criterion draws, not what its values
-are: `Information` and `Attenuation` name just enough values to draw them, and a bare
-demonstrative is given the size of a stressed pronoun.
+are: `Information` and `Attenuation` name just enough values to draw them, and a bare demonstrative
+is given the size of a stressed pronoun.
 
 ## References
 

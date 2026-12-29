@@ -4,21 +4,31 @@ public import Mathlib.Control.Monad.Cont
 public import Linglib.Semantics.Quantifier.Defs
 
 /-!
-# Quantifiers taking scope: the continuation monad
+# The continuation monad of quantifiers
 
-A quantifier applies to its scope, the set obtained by abstracting over one position in the rest
-of the sentence. This file defines the operations by which quantifiers take scope over one
-another:
+A quantifier applies to its scope, the set obtained by abstracting over one position in the rest of
+the sentence. Three operations let quantifiers take scope over one another:
 
 * `Q.map f` is the image of `Q` under `f`: it holds of `B` if `Q` holds of `f ⁻¹' B`;
-* `Q.bind m` puts the quantifiers `m a` in the scope of `Q`: it holds of `B` if `Q` holds of the
-  set of `a` such that `m a` holds of `B`;
+* `Q.bind m` puts the quantifiers `m a` in the scope of `Q`: it holds of `B` if `Q` holds of the set
+  of `a` such that `m a` holds of `B`;
 * `Q₁.curry Q₂` is the quantifier over pairs in which `Q₁` takes scope over `Q₂`.
 
 With the individual of an entity as the unit, these are the operations of a monad. It is the
-continuation monad at `Prop`: a quantifier, read as a function of the characteristic function of
-its scope, is a computation `Cont Prop α`, and under this equivalence the individual of an entity
-is `pure`, `bind` is `>>=` and `map` is `<$>`.
+continuation monad at `Prop`, since a quantifier is a function of the characteristic function of its
+scope.
+
+## Main definitions
+
+* `Quantifier.map`, `Quantifier.bind`, `Quantifier.curry`: the three operations.
+* `Quantifier.toCont`: quantifiers as computations of the continuation monad.
+
+## Main results
+
+* `Quantifier.bind_assoc`, `Quantifier.individual_bind`, `Quantifier.bind_individual`: the monad
+  laws.
+* `Quantifier.toCont_individual`, `Quantifier.toCont_bind`, `Quantifier.toCont_map`: the operations
+  are those of the continuation monad.
 
 ## Implementation notes
 

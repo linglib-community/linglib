@@ -4,14 +4,11 @@ public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
 
 /-!
-# Buryat Complementizers and Clause-Embedding Verbs
-[bondarenko-2022] [bondarenko-2020] [bondarenko-2019]
+# Buryat complementizers and clause-embedding verbs
 
-This file records the clause-typing morphemes of Barguzin Buryat
-(Mongolic) embedded clauses and the matrix verbs that select them.
-Embedded clauses show three surface shapes ([bondarenko-2022] §4.3.1
-ex. 30–32): bare `[… V-TENSE gɘ-žɘ]`, nominalized `[… V-PART-CASE]`,
-and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
+The embedded clauses of Barguzin Buryat (Mongolic) have three surface shapes (Bondarenko 2022 §4.3.1
+ex. 30–32), and matrix verbs select among them. The shapes are bare `[… V-TENSE gɘ-žɘ]`, nominalized
+`[… V-PART-CASE]`, and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
 
 ## Main definitions
 
@@ -27,14 +24,18 @@ and nominalized with the say-root `[… V-TENSE g-ɘːš-CASE]`.
 
 ## Implementation notes
 
-Bondarenko's head assignment (*gɘ* expones Cont, the suffixes are Comp
-allomorphs) is paper-specific and lives in `Studies/Bondarenko2022.lean`;
-rival carvings of Mongolic say-complementizers: [knyazev-2016],
-[matic-pakendorf-2013]. Bare `§`-references are to [bondarenko-2022],
-bare `ex.`/`fn.` references to [bondarenko-2020]. Identifiers are ASCII
-romanizations (ɘ → e, ː → doubling, ž → zh, š → sh); `form` fields carry
-the faithful transliterations, with capitals marking vowel-harmony
-archiphonemes.
+Bondarenko's head assignment (*gɘ* expones Cont, the suffixes are Comp allomorphs) is paper-specific
+and lives in `Studies/Bondarenko2022.lean`; rival carvings of Mongolic say-complementizers:
+[knyazev-2016], [matic-pakendorf-2013]. Bare `§`-references are to [bondarenko-2022], bare
+`ex.`/`fn.` references to [bondarenko-2020]. Identifiers are ASCII romanizations (ɘ → e, ː →
+doubling, ž → zh, š → sh); `form` fields carry the faithful transliterations, with capitals marking
+vowel-harmony archiphonemes.
+
+## References
+
+* [bondarenko-2019]
+* [bondarenko-2020]
+* [bondarenko-2022]
 -/
 
 @[expose] public section

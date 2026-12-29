@@ -13,42 +13,42 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Moraic forms
 
-The mora is the unit of syllable weight. A moraic form has a tier of syllables, a tier of morae
+The *mora* is the unit of syllable weight. A moraic form has a tier of syllables, a tier of morae
 and a tier of segments. A syllable is linked to its morae and, directly, to segments that bear no
-mora, such as the consonants of its onset; a mora is linked to the segments that bear it. The
-weight of a syllable is its number of morae, so an onset adds no weight, a long vowel is one
-segment on two morae, and a geminate is one segment on a mora of one syllable and in the onset of
-the next. A moraic form is thus an
-autosegmental representation on three tiers, and forms concatenate, lose lines and gain lines as
-representations do.
+mora, such as the consonants of its onset; a mora is linked to the segments that bear it. The weight
+of a syllable is its number of morae, so an onset adds no weight, a long vowel is one segment on two
+morae, and a geminate is one segment on a mora of one syllable and in the onset of the next. A
+moraic form is thus an autosegmental representation on three tiers, and forms concatenate, lose
+lines and gain lines as representations do.
 
-A syllable dominates its morae and what they are linked to. Morae precede one another as their
-tier orders them, and a mora precedes a syllable when it precedes every mora of that syllable.
-This makes a moraic form a prosodic structure, and No Crossing on the structure compares a line
-from a mora with a line from a syllable, which the No-Crossing Constraint, stated one pair of
-tiers at a time, does not.
+A syllable dominates its morae and what they are linked to. Morae precede one another as their tier
+orders them, and a mora precedes a syllable when it precedes every mora of that syllable.
+
 
 ## Main definitions
 
 * `Prosody.MoraicForm α`: moraic forms over segments in `α`.
-* `MoraicForm.weight X s`: the number of morae of syllable `s`.
-* `MoraicForm.weights`: the weights of the syllables of a form, as a monoid homomorphism.
-* `MoraicForm.stranded X`: the morae linked to no segment.
-* `MoraicForm.syllable`: the syllable with a given onset, nucleus and coda, in a language whose
-  codas bear morae up to a given limit.
-* `MoraicForm.toStructure X`: the prosodic structure of a moraic form.
+* `Prosody.MoraicForm.weight X s`: the number of morae of syllable `s`.
+* `Prosody.MoraicForm.weights`: the weights of the syllables of a form, as a monoid homomorphism.
+* `Prosody.MoraicForm.stranded X`: the morae linked to no segment.
+* `Prosody.MoraicForm.syllable`: the syllable with a given onset, nucleus and coda, in a language
+  whose codas bear morae up to a given limit.
+* `Prosody.MoraicForm.toStructure X`: the prosodic structure of a moraic form.
 
 ## Main results
 
-* `MoraicForm.weight_syllable`: the weight of a syllable from its nucleus, its coda and the limit.
-* `MoraicForm.weight_mul_left`, `MoraicForm.weight_mul_right`: concatenation preserves weight.
-* `MoraicForm.stranded_detach`: the morae that the loss of a segment strands.
-* `MoraicForm.noCrossing_addLine_iff`: when a mora can be linked to a segment without crossing.
+* `Prosody.MoraicForm.weight_syllable`: the weight of a syllable from its nucleus, its coda and the
+  limit.
+* `Prosody.MoraicForm.weight_mul_left`, `Prosody.MoraicForm.weight_mul_right`: concatenation
+  preserves weight.
+* `Prosody.MoraicForm.stranded_detach`: the morae that the loss of a segment strands.
+* `Prosody.MoraicForm.noCrossing_addLine_iff`: when a mora can be linked to a segment without
+  crossing.
 
 ## Implementation notes
 
-Constituents above the segment are represented both by trees and by tiers joined by lines. The
-tiers serve here because a geminate has two mothers and a stranded mora has none; feet and larger
+Constituents above the segment are represented both by trees and by tiers joined by lines. The tiers
+serve here because a geminate has two mothers and a stranded mora has none; feet and larger
 constituents are trees. A line from a syllable or a mora means dominance, and not the overlap in
 time that a line from a tone does.
 
@@ -58,8 +58,8 @@ mark an onset. `syllable` builds the first kind, in a language where every coda 
 alike.
 
 Syllables and morae carry no label, and are named by their positions. A stranded mora keeps its
-position, so its place among the other morae, and through them among the syllables, is not lost
-with its lines. A syllable without morae is unordered with respect to the morae.
+position, so its place among the other morae, and through them among the syllables, is not lost with
+its lines. A syllable without morae is unordered with respect to the morae.
 
 The tiers are ordered from the top down, and dominance follows lines down this order. They do not
 form a tree, since a segment hangs from both the morae and the syllables. The precedence of a mora

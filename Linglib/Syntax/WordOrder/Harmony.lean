@@ -16,23 +16,22 @@ import Mathlib.Tactic.Tauto
 /-!
 # Harmony and the final-over-final effect
 
-A head whose dependent is itself the head of a phrase comes in four orders, by the directions of
-the upper and the lower head. An order is harmonic if the two directions agree. A valuation
+A head whose dependent is itself the head of a phrase comes in four orders, by the directions of the
+upper and the lower head. An order is *harmonic* if the two directions agree. A valuation
 `v top bottom` of the four orders, such as a processing score, a count of languages or a
-probability, prefers harmony if it values each harmonic order above each disharmonic one, and
-shows a final-over-final effect if it values the final-over-initial order below the
-initial-over-final one.
+probability, prefers harmony if it values each harmonic order above each disharmonic one, and shows
+a *final-over-final effect* if it values the final-over-initial order below the initial-over-final
+one.
 
-A valuation that does not change when both directions are reversed shows no final-over-final
-effect. For an additive valuation the effect compares the two heads separately: adding the
-final-over-final order to both sides, it holds exactly when the upper head is final less often
-than the lower head. It is therefore a fact about the marginals of `v`, while the preference for
-harmony is one about the interaction of the two heads.
+A valuation that does not change when both directions are reversed shows no final-over-final effect.
+For an additive valuation the effect compares the two heads separately. It holds exactly when the
+upper head is final less often than the lower head. It is therefore a fact about the marginals of
+`v`, while the preference for harmony is one about the interaction of the two heads.
 
-For a valuation that multiplies, the interaction is a single factor `κ` for disharmony, whose
-square is `v I F * v F I / (v I I * v F F)`, and the rest is one factor for each head. This needs
-every value to be nonzero. A valuation that excludes the final-over-initial order alone is not of
-this form.
+For a valuation that multiplies, the interaction is a single factor `κ` for disharmony, whose square
+is `v I F * v F I / (v I I * v F F)`, and the rest is one factor for each head. This needs every
+value to be nonzero. A valuation that excludes the final-over-initial order alone is not of this
+form.
 
 ## Main definitions
 
@@ -55,8 +54,8 @@ this form.
 ## Implementation notes
 
 The final-over-final condition proper excludes the final-over-initial order within an extended
-projection. The effect defined here is its gradient counterpart, a comparison of that order with
-its mirror image.
+projection. The effect defined here is its gradient counterpart, a comparison of that order with its
+mirror image.
 
 ## References
 

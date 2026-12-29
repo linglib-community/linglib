@@ -9,37 +9,40 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Selection functions
 
-This file defines selection functions. A selection function is a choice function at each world
-that picks the world itself from every proposition true there, so it takes a possible proposition
-to a world at which it holds, intuitively the closest such world. The selection conditional
-*if p, q* is true when `q` holds at the world selected for `p`, and vacuously true when `p` is
-impossible. Under Stalnaker's condition (4) the selection at a world is a rational choice.
+A *selection function* is a choice function at each world that picks the world itself from every
+proposition true there, so it takes a possible proposition to a world at which it holds, intuitively
+the closest such world. The *selection conditional* *if p, q* is true if `q` holds at the world
+selected for `p`, and vacuously true if `p` is impossible. Under Stalnaker's condition (4) the
+selection at a world is a rational choice.
 
 ## Main definitions
 
-* `SelectionFunction`: a selection function, a centered choice function at each world.
-* `SelectionFunction.selection`: the selection at a world, the selected world of a possible
-  proposition.
-* `SelectionFunction.IsCSO`: Stalnaker's condition (4), that antecedents each true at the world
-  selected for the other select the same world.
-* `SelectionFunction.along`, `SelectionFunction.modal`: selection along an accessibility relation
-  and the selectional modal it defines.
+* `Conditional.SelectionFunction`: a selection function, a centered choice function at each world.
+* `Conditional.SelectionFunction.selection`: the selection at a world, the selected world of a
+  possible proposition.
+* `Conditional.SelectionFunction.IsCSO`: Stalnaker's condition (4), that antecedents each true at
+  the world selected for the other select the same world.
+* `Conditional.SelectionFunction.along`, `Conditional.SelectionFunction.modal`: selection along an
+  accessibility relation and the selectional modal it defines.
 
 ## Main results
 
-* `SelectionFunction.exists_sel_eq`: outside a proposition any of its worlds can be selected.
-* `SelectionFunction.modal_eq_core`, `SelectionFunction.modal_inter_refl`,
-  `SelectionFunction.modal_eq_id`: the selectional modal along a relation is necessity along a
-  function, idle where the relation is reflexive and the identity along a reflexive relation.
-* `SelectionFunction.box_compl_eq_iff_box_eq_comp_along`: necessity along a relation commutes
-  with negation exactly when it is selection along the relation.
-* `SelectionFunction.IsCSO.isRational`: under condition (4) the selection is a rational choice.
+* `Conditional.SelectionFunction.exists_sel_eq`: outside a proposition any of its worlds can be
+  selected.
+* `Conditional.SelectionFunction.modal_eq_core`, `Conditional.SelectionFunction.modal_inter_refl`,
+  `Conditional.SelectionFunction.modal_eq_id`: the selectional modal along a relation is necessity
+  along a function, idle where the relation is reflexive and the identity along a reflexive
+  relation.
+* `Conditional.SelectionFunction.box_compl_eq_iff_box_eq_comp_along`: necessity along a relation
+  commutes with negation exactly when it is selection along the relation.
+* `Conditional.SelectionFunction.IsCSO.isRational`: under condition (4) the selection is a rational
+  choice.
 
 ## Implementation notes
 
-A selection function selects a world for every proposition, an impossible one included, so that
-the selectional modal along a relation is the preimage of a function and commutes with negation.
-The world selected for an impossible proposition is not in it and plays no part in the selection
+A selection function selects a world for every proposition, an impossible one included, so that the
+selectional modal along a relation is the preimage of a function and commutes with negation. The
+world selected for an impossible proposition is not in it and plays no part in the selection
 conditional, whose domain is the `Nonmonotonic.Selection` of the worlds selected for possible
 propositions.
 

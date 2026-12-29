@@ -12,22 +12,19 @@ import Mathlib.Order.Cover
 /-!
 # Universal inferences of trivalent quantifiers
 
-A trivalent quantifier `T` has a universal entailment over a domain `R` when `T A` is true only if
-the predicate `A` is defined throughout `R`, a universal anti-entailment when `T A` is false only
-then, and a universal presupposition when it has both, so that `T A` is defined only if `A` is
+A trivalent quantifier `T` has a *universal entailment* over a domain `R` if `T A` is true only if
+the predicate `A` is defined throughout `R`, a *universal anti-entailment* if `T A` is false only
+then, and a *universal presupposition* if it has both, so that `T A` is defined only if `A` is
 defined throughout `R`.
 
 For the Peters-Kleene deployment of a quantifier `Q` these properties turn on single steps. The
 deployment has a universal entailment over `R` when `Q` never holds of both a set and the set with
 one more element of `R`, and a universal presupposition when `Q` flips at every such step.
 
-The deployment of `Q` presupposing `R` is the deployment of `Q` at the predicates defined
-throughout `R` and is undefined at any other. It is the greatest regular extension of `Q` with a
-universal presupposition over `R`, as deployment is the greatest regular extension of `Q`, and the
-two coincide exactly when the deployment has a universal presupposition over `R`. The universal
-projection of `Q` over `R` has the value of `Q` at the positive extension of a predicate defined
-throughout `R` and is undefined at any other. It is regular exactly when `Q` lives on `R`, and it is
-then the deployment of `Q` presupposing `R`.
+The deployment of `Q` presupposing `R` is the deployment of `Q` at the predicates defined throughout
+`R` and is undefined at any other. It is the greatest regular extension of `Q` with a universal
+presupposition over `R`, as deployment is the greatest regular extension of `Q`, and the two
+coincide exactly when the deployment has a universal presupposition over `R`.
 
 ## Main definitions
 

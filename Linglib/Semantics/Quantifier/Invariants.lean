@@ -18,14 +18,13 @@ public import Mathlib.SetTheory.Cardinal.Finite
 Many classes of determiner denotations are defined by an invariance condition: the value of `d` at a
 restrictor `A` and a scope `B` depends only on a function `f` of the pair. For the intersective
 denotations the function is `A ∩ B`, for the co-intersective ones `A \ B`, and for the conservative
-ones the pair of `A` and `A ∩ B`. This file defines the class of a function `f` as a Boolean
-subalgebra of `Det α`, and shows that it is the power set of the codomain of `f` when `f` has a
-section.
+ones the pair of `A` and `A ∩ B`. The class of a function `f` is a Boolean subalgebra of the
+determiner denotations, and it is the power set of the codomain of `f` if `f` has a section.
 
-Quantity invariance is such a class too: its function sends a restrictor and a scope to their
-orbit under the permutations of the universe, or on a finite universe to the number of individuals
-in each cell of their Venn diagram. Counting the multisets of cells then counts the
-quantity-invariant denotations.
+Quantity invariance is such a class too: its function sends a restrictor and a scope to their orbit
+under the permutations of the universe, or on a finite universe to the number of individuals in each
+cell of their Venn diagram. Counting the multisets of cells then counts the quantity-invariant
+denotations.
 
 ## Main results
 
@@ -36,8 +35,8 @@ quantity-invariant denotations.
   under complements and arbitrary joins is the class of the pair of `f` and `g`.
 * `Quantifier.Det.mem_invariants_inter_sdiff_iff`: a determiner denotation depends only on `A ∩ B`
   and `A \ B` if and only if it is conservative.
-* `Quantifier.NumberTree.range_toDet`: the denotations of the trees of numbers are the class of
-  the sizes `|A \ B|` and `|A ∩ B|`.
+* `Quantifier.NumberTree.range_toDet`: the denotations of the trees of numbers are the class of the
+  sizes `|A \ B|` and `|A ∩ B|`.
 * `Quantifier.Det.mem_invariants_ncard_iff`: on a finite universe that class is the conservative,
   quantity-invariant denotations.
 * `Quantifier.Det.quantityInvariant_iff_mem_invariants`: a determiner denotation is quantity

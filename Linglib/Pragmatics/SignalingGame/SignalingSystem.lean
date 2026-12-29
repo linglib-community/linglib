@@ -9,33 +9,36 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Signaling systems
 
-In a signaling problem a one-to-one function `F` from the states onto the responses gives the
-response preferred at each state. A communicator's contingency plan is a function from states to
-signals, and an audience's contingency plan is a one-to-one function from some of the signals to
-responses. The two form a signaling system, `SignalingSystem F M`, when the audience's response to
-the communicator's signal is `F s` at every state `s`.
+In a *signaling problem* a one-to-one function `F` from the states onto the responses gives the
+response preferred at each state. A communicator's *contingency plan* is a function from states to
+signals, and an audience's is a one-to-one function from some of the signals to responses. The two
+form a *signaling system* if the audience's response to the communicator's signal is the preferred
+one at every state.
 
-The audience's plan of a signaling system is defined on exactly the signals its communicator uses
-(`SignalingSystem.isSome_audience_iff`) and is determined by the communicator's plan
-(`SignalingSystem.ext`). A communicator's plan belongs to a signaling system exactly when it is
-one-to-one, and an audience's plan exactly when every response answers some signal. Signaling
-systems therefore correspond to the injections of the states into the signals
-(`SignalingSystem.equivEmbedding`), and with $m$ states and $n$ signals there are $n!/(n-m)!$ of
-them (`SignalingSystem.card_eq`).
+Signaling systems correspond to the injections of the states into the signals. With finitely many
+states any two differ by a relabelling of the signals, so the meaning of a signal is conventional.
 
-A permutation of the signals acts on a signaling system by relabelling the communicator's signals
-and undoing the relabelling before the audience responds, and the correspondence with injections
-commutes with the action (`SignalingSystem.embeddingHom`). With finitely many states any two
-signaling systems differ by such a relabelling, and with a state and two signals none is fixed by
-all of them (`SignalingSystem.exists_smul_ne`). A signaling system has `SignalingGame.success` one
-at every prior (`SignalingSystem.success_eq_one`).
+## Main definitions
+
+* `SignalingSystem`: signaling systems.
+* `SignalingSystem.equivEmbedding`: their correspondence with injections, with the equivariant map
+  `SignalingSystem.embeddingHom`.
+
+## Main results
+
+* `SignalingSystem.ext`: a signaling system is determined by the communicator's plan.
+* `SignalingSystem.card_eq`: with $m$ states and $n$ signals there are $n!/(n-m)!$ signaling
+  systems.
+* `SignalingSystem.exists_smul_ne`: with a state and two signals, no signaling system is fixed by
+  all relabellings.
+* `SignalingSystem.success_eq_one`: a signaling system always succeeds.
 
 ## Implementation notes
 
 * The audience's plan is a partial equivalence `M ≃. R`, a one-to-one function from part of the
   signals into the responses together with its inverse.
-* The count is stated as `(Nat.card M).descFactorial (Nat.card S)`, which is $n!/(n-m)!$ when
-  $m \le n$ (`Nat.descFactorial_eq_div`) and zero otherwise.
+* The count is stated as `(Nat.card M).descFactorial (Nat.card S)`, which is $n!/(n-m)!$ when $m \le
+  n$ (`Nat.descFactorial_eq_div`) and zero otherwise.
 * The relabellings are permutations of all the signals. With finitely many states every one-to-one
   function from the signals a plan uses into the signals extends to one.
 * Success is stated for a response at every signal that agrees with the audience's plan where the

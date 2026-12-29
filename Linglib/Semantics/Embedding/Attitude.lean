@@ -4,31 +4,31 @@ public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Semantics.Presupposition.Trigger
 
 /-!
-# Attitude predicates: the classification
+# The classification of attitude predicates
 
-This file is the root of the attitude API: the semantic classification a clause-embedding
-predicate's lexical entry records, from which its combinatorial properties are derived. A
-doxastic predicate quantifies over epistemic or doxastic alternatives, Hintikka's knowledge and
-belief (`Doxastic.Alternatives`); Karttunen's split of the factives into full and semi-factives is
-`Factivity`, on the presupposition facet. The classical cut between *know* and *believe* is
-derived from the two: a doxastic predicate is veridical when it is factive or its alternatives are
-epistemic (`Attitude.IsVeridical`), exactly when every denotation of that kind is
-(`Doxastic.isVeridical_forall_iff`). A preferential predicate has an evaluative valence, the
-polarity of the preference it expresses: *hope* expresses preference for its complement and is
-positive, *fear* expresses dispreference and is negative. `Attitude` composes the two dimensions,
-and verb entries record one.
+The lexical entry of a clause-embedding predicate records a semantic classification, from which its
+combinatorial properties are derived. A *doxastic* predicate quantifies over epistemic or doxastic
+alternatives, Hintikka's knowledge and belief. It is *veridical* if it is factive or its
+alternatives are epistemic, as *know* is and *believe* is not. A *preferential* predicate has an
+evaluative valence, the polarity of the preference it expresses: *hope* expresses preference for its
+complement and is positive, *fear* expresses dispreference and is negative.
+
+## Main definitions
+
+* `Doxastic.Alternatives`: epistemic and doxastic alternatives.
+* `Attitude`: the class of a doxastic or a preferential predicate.
+* `Attitude.IsVeridical`: veridical predicates.
 
 ## Implementation notes
 
 For a factive the factivity alone decides `IsVeridical`, so the alternatives of a factive entry do
-not bear on its veridicality. Entries classify them by Hintikka's knowledge: a factive whose
-meaning entails that the holder knows its complement, as *know*, *realize*, *discover*, *notice*,
+not bear on its veridicality. Entries classify them by Hintikka's knowledge: a factive whose meaning
+entails that the holder knows its complement, as *know*, *realize*, *discover*, *notice*,
 *remember*, *forget* and *see* do, quantifies over epistemic alternatives.
 
-The binary cut between veridical and non-veridical is the classical default; Giannakidou's
-three-way veridical, nonveridical, and antiveridical taxonomy and finer attitude typologies such
-as Anand and Hacquard's cut the space differently. Speech-act predicates are outside the
-classification.
+The binary cut between veridical and non-veridical is the classical default; Giannakidou's three-way
+veridical, nonveridical, and antiveridical taxonomy and finer attitude typologies such as Anand and
+Hacquard's cut the space differently. Speech-act predicates are outside the classification.
 
 ## References
 

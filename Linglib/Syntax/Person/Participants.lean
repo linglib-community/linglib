@@ -14,23 +14,16 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Participant sets
 
-Every act of speech has a speaker and an addressee. The *participant set* of a referent is the
-set of these two roles it includes: the speaker, the addressee, both or neither. *I* refers to
-someone whose participant set is the speaker alone, and an inclusive *we* to a group whose
-participant set has both. This file says what the person values and the clusivities refer to,
-in terms of participant sets. What the person features refer to is in
-`Syntax/Person/Geometry.lean`.
+Every act of speech has a speaker and an addressee. The *participant set* of a referent is the set
+of these two roles it includes. *I* refers to someone whose participant set is the speaker alone,
+and an inclusive *we* to a group whose participant set has both.
 
-Each person covers some participant sets: the third person the set with neither role, the
-second the addressee alone, and the first the speaker with or without the addressee. A
-participant set is covered by exactly one person. The person of a group is the larger of the
-persons of its parts, with the first person largest and the third least, so the order of the
-persons is the order of person resolution in coordination: *you and I* is first person. Zwicky
-proposes this order, and Dalrymple and Kaplan resolve their marker sets by it.
+The third person covers the set with neither role, the second the addressee alone, and the first the
+speaker with or without the addressee. With the first person largest and the third least, the person
+of a group is the larger of the persons of its parts, so *you and I* is first person.
 
-An inclusive form's referents include the addressee and an exclusive form's do not, so a
-clusivity narrows the participant sets of a person: with the first person it gives the
-inclusive or the exclusive first person.
+An *inclusive* form's referents include the addressee and an *exclusive* form's do not, so a
+clusivity narrows the participant sets of a person.
 
 ## Main definitions
 
@@ -41,20 +34,20 @@ inclusive or the exclusive first person.
 
 ## Main results
 
-* `Person.le_iff_exists_subset`: one person lies below another exactly when a referent of the
-  first is part of a referent of the second.
+* `Person.le_iff_exists_subset`: one person lies below another exactly when a referent of the first
+  is part of a referent of the second.
 * `Person.ofParticipants_union`: the person of a union is the larger of the persons.
-* `Person.ne_third_iff_forall_nonempty`: the first and the second person are those of the
-  speech-act participants.
+* `Person.ne_third_iff_forall_nonempty`: the first and the second person are those of the speech-act
+  participants.
 
 ## Implementation notes
 
 The second person with the inclusive covers what the second person covers, and the second person
 with the exclusive and the third with the inclusive cover nothing.
 
-The order on the person values is given here and not with the values, since it is the order of
-their referents. It is computed from the position of a value, and a theorem states it of the
-participant sets.
+The order on the person values is given here and not with the values, since it is the order of their
+referents. It is computed from the position of a value, and a theorem states it of the participant
+sets.
 
 ## References
 

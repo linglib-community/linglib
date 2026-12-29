@@ -8,17 +8,17 @@ public import Linglib.Semantics.Quantifier.Defs
 /-!
 # The restriction of a quantifier
 
-This file defines the restriction of a quantifier, the intersection of the sets it lives on,
-where a quantifier `Q` lives on `A` if `Q (A ∩ B) = Q B` for every `B`. It divides into a
-positive and a negative restriction.
+The *restriction* of a quantifier is the intersection of the sets it lives on, where a quantifier
+`Q` *lives on* `A` if `Q (A ∩ B) = Q B` for every `B`. It divides into a positive and a negative
+restriction.
 
 ## Main definitions
 
 * `Quantifier.restriction`: the intersection of the sets a quantifier lives on.
-* `Quantifier.positiveRestriction`: the individuals `x` such that `Q (insert x S)` holds and
-  `Q S` does not, for some `S`.
-* `Quantifier.negativeRestriction`: the individuals `x` such that `Q (S \ {x})` holds and `Q S`
+* `Quantifier.positiveRestriction`: the individuals `x` such that `Q (insert x S)` holds and `Q S`
   does not, for some `S`.
+* `Quantifier.negativeRestriction`: the individuals `x` such that `Q (S \ {x})` holds and `Q S` does
+  not, for some `S`.
 
 ## Main results
 

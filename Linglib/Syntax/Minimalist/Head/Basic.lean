@@ -10,10 +10,10 @@ public import Linglib.Syntax.Minimalist.SyntacticObject.Term
 /-!
 # Head functions
 
-A head function gives the item that heads a syntactic object, where the object has a head.
-Following [marcolli-chomsky-berwick-2025], a function `h` from syntactic objects to items is a head
-function when an item is the only head its own leaf can have and the head of a Merge is the head
-of one of the two objects merged. An object then contains the leaf of its head.
+A *head function* gives the item that heads a syntactic object, where the object has a head.
+Following Marcolli, Chomsky and Berwick, a function `h` from syntactic objects to items is a head
+function if an item is the only head its own leaf can have and the head of a Merge is the head of
+one of the two objects merged. An object then contains the leaf of its head.
 
 ## Main definitions
 

@@ -10,16 +10,17 @@ public import Mathlib.Data.Fin.VecNotation
 /-!
 # Composing a function with `![…]`
 
-`[UPSTREAM]` candidate for `Mathlib/Data/Fin/VecNotation.lean`. This file restates
-`Fin.comp_cons` for `Matrix.vecCons`, so that `f ∘ ![a, b]` rewrites to `![f a, f b]`.
-`Matrix.vecCons` is a `def` rather than a reducible alias of `Fin.cons`, so
-`Fin.comp_cons` does not fire on a vector literal, and mathlib has no `vecCons` form.
+The composite `f ∘ ![a, b]` is `![f a, f b]`, and so is the function `fun i ↦ f (![a, b] i)`.
 
-The primed lemmas state the same equations on the lambda `fun i ↦ f (![a, b] i)`.
-`simp` does not identify `f ∘ v` with `fun i ↦ f (v i)`, and the lambda is the form
-that structural recursion through a `Fin n → α` argument produces (a substitution's
-`fun i ↦ (ts i).subst σ`), whereas `∘` is the form mathlib's `Equiv.map_rel` and
-`Fin.comp_cons` produce; a rewrite set that pushes `f` into a literal needs both.
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Data/Fin/VecNotation.lean`. `Matrix.vecCons` is a `def` and not
+a reducible alias of `Fin.cons`, so `Fin.comp_cons` does not fire on a vector literal.
+
+The primed lemmas state the same equations on the lambda, which `simp` does not identify with
+`f ∘ v`. Structural recursion through a `Fin n → α` argument produces the lambda, and mathlib's
+`Equiv.map_rel` and `Fin.comp_cons` produce `∘`, so a rewrite set that pushes `f` into a literal
+needs both.
 
 ## Main statements
 

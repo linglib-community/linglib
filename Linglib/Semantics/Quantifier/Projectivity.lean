@@ -11,22 +11,22 @@ public import Linglib.Logic.Natural.ProjectivitySignature
 /-!
 # Projectivity of the determiners
 
-This file places the argument positions of *every*, *some* and *no* in the function classes of
-natural logic. A determiner denotation is a map of its scope for each restrictor and a map of its
-restrictor for each scope. The unit condition of each class holds if the other argument is not
-trivial: a nonempty restrictor, or a scope that is neither empty nor everything.
+The argument positions of *every*, *some* and *no* belong to the function classes of natural logic.
+A determiner denotation is a map of its scope for each restrictor and a map of its restrictor for
+each scope. The unit condition of each class holds if the other argument is not trivial, that is,
+for a nonempty restrictor or for a scope that is neither empty nor everything.
 
 ## Main results
 
-* `holdsFor_antiAdd_every_left`: *every* is anti-additive in its restrictor.
-* `holdsFor_mult_every`: *every* is multiplicative in its scope.
-* `holdsFor_additive_some_left`: *some* is additive in its restrictor.
-* `holdsFor_additive_some`: *some* is additive in its scope.
-* `holdsFor_antiAdd_no_left`: *no* is anti-additive in its restrictor.
-* `holdsFor_antiAdd_no`: *no* is anti-additive in its scope.
-* `holdsFor_additive_not_every_left`: *not every* is additive in its restrictor.
-* `holdsFor_antiMult_not_every`: *not every* is anti-multiplicative in its scope.
-* `not_holdsFor_mult_most`: the scope of *most* is not multiplicative.
+* `Quantifier.Det.holdsFor_antiAdd_every_left`: *every* is anti-additive in its restrictor.
+* `Quantifier.Det.holdsFor_mult_every`: *every* is multiplicative in its scope.
+* `Quantifier.Det.holdsFor_additive_some_left`: *some* is additive in its restrictor.
+* `Quantifier.Det.holdsFor_additive_some`: *some* is additive in its scope.
+* `Quantifier.Det.holdsFor_antiAdd_no_left`: *no* is anti-additive in its restrictor.
+* `Quantifier.Det.holdsFor_antiAdd_no`: *no* is anti-additive in its scope.
+* `Quantifier.Det.holdsFor_additive_not_every_left`: *not every* is additive in its restrictor.
+* `Quantifier.Det.holdsFor_antiMult_not_every`: *not every* is anti-multiplicative in its scope.
+* `Quantifier.Det.not_holdsFor_mult_most`: the scope of *most* is not multiplicative.
 
 ## References
 

@@ -12,21 +12,20 @@ public import Mathlib.Computability.MyhillNerode
 # Finite-state language models
 
 The models `M.after x`, for `x` a prefix, are the states of an autoregressive sequence model: a
-symbol `a` leads from `M.after x` to `M.after (x ++ [a])`, and the next symbol is drawn from the
-law that the state gives to the empty prefix. A model has finitely many states exactly when its
+symbol `a` leads from `M.after x` to `M.after (x ++ [a])`, and the next symbol is drawn from the law
+that the state gives to the empty prefix. A model has finitely many states exactly when its
 next-symbol laws are read off the state of a deterministic finite automaton. The string laws of
 these models that are probability measures are those with finitely many residuals, the counterpart
 for measures of the Myhill–Nerode theorem, and the strings of positive probability then form a
-regular language. A model with finitely many states is tight exactly when a string can be completed
-from every state that is reached with positive probability.
+regular language. A model with finitely many states is *tight* exactly when a string can be
+completed from every state that is reached with positive probability.
 
-In a stochastic finite-state sequence model the state is not determined by the symbols generated so
-far: each state gives a probability to every pair of a symbol and a next state, so one symbol may
+In a *stochastic* finite-state sequence model the state is not determined by the symbols generated
+so far: each state gives a probability to every pair of a symbol and a next state, so one symbol may
 lead to several states. The probability of a string is the sum, over the paths that spell it, of
-their probabilities. With finitely many states, the model generates a finite string with
-probability one exactly when every accessible state is co-accessible: from every state that is
-reached with positive probability, a state at which the string can end is reached with positive
-probability.
+their probabilities. With finitely many states, the model generates a finite string with probability
+one exactly when every accessible state is co-accessible: from every state that is reached with
+positive probability, a state at which the string can end is reached with positive probability.
 
 ## Main definitions
 
@@ -59,8 +58,8 @@ probability.
 The source of the stochastic finite-state sequence models gives a transition matrix for each symbol
 and a vector of termination probabilities. Here they are one kernel from states, whose value at `s`
 gives `some (a, t)` the entry at `s` and `t` of the matrix of `a`, and `none` the termination
-probability of `s`. The recursion for the probability of a string is then the product of matrices
-in the source.
+probability of `s`. The recursion for the probability of a string is then the product of matrices in
+the source.
 
 The deterministic automata are given by a transition function and an initial state, since mathlib's
 `DFA` carries a set of accepting states that has no role here.

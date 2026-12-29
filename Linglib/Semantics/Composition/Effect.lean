@@ -10,11 +10,10 @@ public import Mathlib.Data.Set.Lattice.Image
 
 Bumford and Charlow type an expression whose meaning exceeds what its position expects as a
 computation with an effect: a pronoun reads a referent, a definite description may fail, an
-appositive stores a comment, a *wh*-phrase returns one of several values, and a quantifier
-consults its continuation. A computation type is an effect applied to the type of its result.
-Each effect is a functor, and each but storing at a type with no way of merging two stored
-contents is applicative and a monad; storing is left adjoint to reading, and
-[reading distributes over functions](##Interpreter.Eff.eject).
+appositive stores a comment, a *wh*-phrase returns one of several values, and a quantifier consults
+its continuation. A computation type is an effect applied to the type of its result. Each effect is
+a functor, and each but storing at a type with no way of merging two stored contents is applicative
+and a monad. Storing is left adjoint to reading, and reading distributes over functions.
 
 ## Main definitions
 
@@ -22,20 +21,20 @@ contents is applicative and a monad; storing is left adjoint to reading, and
 * `Interpreter.Ty.Dom`, `Interpreter.Eff.F`: the domain of a type and the carrier of an effect,
   given the domains of the base sorts.
 * `Interpreter.Eff.IsApplicative`: the effects with a unit and an application.
-* `Interpreter.Eff.map`, `Interpreter.Eff.pure`, `Interpreter.Eff.seq`, `Interpreter.Eff.join`:
-  the operations of an effect.
+* `Interpreter.Eff.map`, `Interpreter.Eff.pure`, `Interpreter.Eff.seq`, `Interpreter.Eff.join`: the
+  operations of an effect.
 * `Interpreter.Ty.size`, `Interpreter.Eff.size`: the size of a type and of an effect.
-* `Interpreter.Eff.counit`, `Interpreter.Eff.eject`, `Interpreter.Eff.lower`: the co-unit of
-  storing and reading, the ejection of reading from a function, and the lowering of a
-  continuation at its own result type.
+* `Interpreter.Eff.counit`, `Interpreter.Eff.eject`, `Interpreter.Eff.lower`: the co-unit of storing
+  and reading, the ejection of reading from a function, and the lowering of a continuation at its
+  own result type.
 
 ## Implementation notes
 
-Truth values are a type of their own and not a base sort, since predicate modification, lowering
-and the merging of stored truth values name them. The carriers are the standard ones, `Set`,
-functions, products, `Cont` and `Part`, and the operations are theirs. Storing is applicative only
-at the truth values, merged by conjunction, as in the book's interpreter. State and dynamic state
-are not effects here: the book derives them from storing and reading.
+Truth values are a type of their own and not a base sort, since predicate modification, lowering and
+the merging of stored truth values name them. The carriers are the standard ones, `Set`, functions,
+products, `Cont` and `Part`, and the operations are theirs. Storing is applicative only at the truth
+values, merged by conjunction, as in the book's interpreter. State and dynamic state are not effects
+here: the book derives them from storing and reading.
 
 ## References
 

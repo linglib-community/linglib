@@ -12,20 +12,20 @@ public import Mathlib.Order.Interval.Finset.Basic
 /-!
 # Soritical arguments
 
-A soritical argument for a predicate `P` along a relation `R` has three premises: a base case `a`
-with `P`, tolerance, which says that `P` passes from `x` to `y` whenever `R x y`, and a
-counterexample `b` without `P`. We define `Sorites P R a b` as their conjunction. Tolerance carries
-`P` along every finite chain of `R`-steps from `a`, so the premises are jointly satisfiable by
-some predicate exactly when no such chain reaches `b`.
+A *soritical argument* for a predicate `P` along a relation `R` has three premises. These are a base
+case `a` with `P`, *tolerance*, which says that `P` passes from `x` to `y` whenever `R x y`, and a
+counterexample `b` without `P`. Tolerance carries `P` along every finite chain of `R`-steps from
+`a`, so the premises are jointly satisfiable by some predicate exactly when no such chain reaches
+`b`.
 
 The steps of a soritical argument are often pairs that a comparison does not tell apart. Let `φ` be
 a strict order, with `φ a b` read as *`a` noticeably exceeds `b`*, and let two things be
-indistinguishable when neither exceeds the other. If `φ` is a strict weak order, being
+*indistinguishable* if neither exceeds the other. If `φ` is a strict weak order, being
 indistinguishable is transitive, no chain of indistinguishable things leads from one thing to
 another that it exceeds, and the premises are satisfiable. If `φ` is a semiorder that is not a weak
 order, as exceeding by more than a margin of error is, some such chain exists, and van Rooij takes
-the paradox to arise there. We show that strict weak orders are exactly the strict orders on which
-the premises are satisfiable between any two things of which one exceeds the other.
+the paradox to arise there. Strict weak orders are exactly the strict orders on which the premises
+are satisfiable between any two things of which one exceeds the other.
 
 ## Main definitions
 
@@ -38,8 +38,8 @@ the premises are satisfiable between any two things of which one exceeds the oth
 * `Sorites.reflTransGen`: tolerance along a relation is tolerance along its finite chains.
 * `not_sorites_covBy`: no predicate satisfies the premises along succession in a series with
   finitely many members between any two.
-* `Sorites.swap`: the contrapositive argument, for the negated predicate along the converse
-  relation from `b` to `a`.
+* `Sorites.swap`: the contrapositive argument, for the negated predicate along the converse relation
+  from `b` to `a`.
 * `Sorites.comap`: the premises pull back along a map that sends steps to steps.
 * `exists_sorites_incompRel_iff`: on a strict weak order, the premises along indistinguishable
   things are satisfiable exactly between distinguishable ones.
@@ -48,9 +48,9 @@ the premises are satisfiable between any two things of which one exceeds the oth
 
 ## Implementation notes
 
-The conclusion of the argument, that `P` holds of everything reached from `a`, is not a field:
-it follows from the base case and tolerance (`Sorites.of_reflTransGen`), and with the
-counterexample it is the contradiction of the paradox.
+The conclusion of the argument, that `P` holds of everything reached from `a`, is not a field: it
+follows from the base case and tolerance (`Sorites.of_reflTransGen`), and with the counterexample it
+is the contradiction of the paradox.
 
 ## References
 

@@ -6,29 +6,28 @@ public import Linglib.Logic.Modal.Defs
 /-!
 # Modal and temporal relations on indices
 
-A relation between world–time indices is *modal* when it relates indices at one time and
-*temporal* when it relates indices in one world. This file
-defines the modal relation `Index.modal R` of a family `R` of relations between worlds indexed by
-times, and the temporal relation `Index.temporal S` of a relation `S` between times, a case of the
-relation `Index.inWorld S` of a family `S` of relations between second coordinates indexed by
-worlds, which may relate indices with second coordinates of two types, as a time and an event.
-Necessity along either is necessity along the underlying relation. A temporal step followed by a
-modal step is a modal step followed by a temporal step exactly when the worlds accessible at the
-later time are accessible at the earlier one.
+A relation between world–time indices is *modal* if it relates indices at one time and *temporal* if
+it relates indices in one world. A family of relations between worlds indexed by times gives a modal
+relation, and a relation between times gives a temporal one. More generally, a family of relations
+between second coordinates indexed by worlds gives a relation of indices in one world, where the
+second coordinates may be of two types, as a time and an event are. Necessity along either is
+necessity along the underlying relation. A temporal step followed by a modal step is a modal step
+followed by a temporal step if and only if the worlds accessible at the later time are accessible at
+the earlier one.
 
 ## Main definitions
 
 * `Index.modal`: the relation between indices at one time along a family of relations on worlds.
-* `Index.inWorld`, `Index.temporal`: the relation between indices in one world along a relation
-  on second coordinates.
+* `Index.inWorld`, `Index.temporal`: the relation between indices in one world along a relation on
+  second coordinates.
 * `Index.future`, `Index.past`: the temporal relations of an order of times.
 
 ## Main results
 
-* `Index.box_modal`, `Index.box_temporal`: necessity along either is necessity along the
-  underlying relation.
-* `Index.temporal_comp_modal_subset_iff`: when a temporal step followed by a modal step is a
-  modal step followed by a temporal step.
+* `Index.box_modal`, `Index.box_temporal`: necessity along either is necessity along the underlying
+  relation.
+* `Index.temporal_comp_modal_subset_iff`: when a temporal step followed by a modal step is a modal
+  step followed by a temporal step.
 
 ## References
 

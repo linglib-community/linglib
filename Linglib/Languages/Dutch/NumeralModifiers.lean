@@ -5,11 +5,10 @@ public import Linglib.Semantics.Degree.Numeral
 /-!
 # Dutch numeral modifiers
 
-This file records Dutch expressions that combine with a numeral to bound the amount it names, as
-Blok uses them in the Dutch negative polarity data. *Tot* 'up to' is a directional preposition,
-whose complement is the endpoint of a path, and *maximaal* 'maximally' an adverb, in the kinds of
-Nouwen's survey. Each is a `Numerals.NumeralModifier` with the one reading of the comparison it
-expresses.
+Two Dutch expressions that combine with a numeral to bound the amount it names are *tot* and
+*maximaal*, which Blok uses in the Dutch negative polarity data. *Tot* 'up to' is a directional
+preposition, whose complement is the endpoint of a path, and *maximaal* 'maximally' an adverb, in
+the kinds of Nouwen's survey.
 
 ## TODO
 

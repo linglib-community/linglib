@@ -7,25 +7,44 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Mereology of relations
 
-A thematic relation between objects and events is a relation `θ : SetRel α β` between two
-mereologies, a set of pairs in the product part structure. Krifka's conditions on it are
-part-structure properties of that set. Summativity is closure of `θ` under sums, uniqueness of
-participants and of events are injectivity of the two projections on `θ`, and the mapping and
-uniqueness conditions relate the parts of a related object to the parts of its event. Each
-condition on the object side is the event-side condition of the converse relation `θ.inv`. A
-relation maps to events exactly when the objects of a divisive set of events are divisive.
-Uniqueness of objects makes mapping to subobjects the same as quantization of the events of each
-object, and a summative relation with unique events gives each object one event.
+A *thematic relation* between objects and events, such as that of eating to what is eaten, is a
+relation `θ : SetRel α β` between two mereologies. Krifka's conditions on it are part-structure
+properties of that set of pairs. *Summativity* is closure of `θ` under sums, *uniqueness* of
+participants and of events are injectivity of the two projections on `θ`, and the *mapping* and
+uniqueness conditions relate the parts of a related object to the parts of its event. Each condition
+on the object side is the event-side condition of the converse relation `θ.inv`. A relation maps to
+events if and only if the objects of a divisive set of events are divisive. Uniqueness of objects
+makes mapping to subobjects the same as quantization of the events of each object, and a summative
+relation with unique events gives each object one event.
 
 A relation with unique participants is a partial function from events to objects, defined on the
-events that have a participant; when it is summative it maps to objects exactly when those events
+events that have a participant. If it is summative, it maps to objects if and only if those events
 are closed under parts.
 
+## Main definitions
+
+* `Mereology.SUM`: summativity.
+* `Mereology.UP`, `Mereology.GUE`: uniqueness of participants and general uniqueness of events.
+* `Mereology.MO`, `Mereology.ME`: mapping to objects and to events, with the strict `Mereology.MSO`
+  and `Mereology.MSE`.
+* `Mereology.UO`, `Mereology.UE`: uniqueness of objects and of events.
+
+## Main results
+
+* `Mereology.me_iff_forall_isLowerSet`: a relation maps to events if and only if the objects of a
+  divisive set of events are divisive.
+* `Mereology.UO.mso_iff_forall_qua`: with unique objects, mapping to subobjects is quantization of
+  the events of each object.
+* `Mereology.UP.mo_iff_isLowerSet_cod`: when a summative relation with unique participants maps to
+  objects.
+
+## Implementation notes
+
 In order-theoretic terms the conditions are properties of the two projections of `θ`, as a set of
-pairs ordered componentwise. Unique participants and general uniqueness of events are injectivity
-of the projection to events and to objects, mapping to objects and to events say that the
-projection is a fibration of the part orders (`Relation.Fibration`), so that it sends lower sets
-to lower sets, and unique objects and unique events say that the lift of a part is unique.
+pairs ordered componentwise. Unique participants and general uniqueness of events are injectivity of
+the projection to events and to objects. Mapping to objects and to events say that the projection is
+a fibration of the part orders, `Relation.Fibration`, so that it sends lower sets to lower sets, and
+unique objects and unique events say that the lift of a part is unique.
 
 ## References
 

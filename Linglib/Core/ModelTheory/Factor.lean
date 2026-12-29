@@ -13,20 +13,20 @@ public import Mathlib.SetTheory.Cardinal.NatCard
 /-!
 # Factors of relational structures
 
-The Gaifman graph of a structure joins two distinct elements that some tuple of a relation
-mentions together. A `k`-factor is a structure on `Fin n` for some `n ≤ k` whose Gaifman graph is
-connected. It occurs in a structure `M` when it maps homomorphically into `M`. Homomorphisms are
-the weak ones of mathlib, so a factor may leave a relation unsaid, and a factor occurring in a
-structure occurs in every structure it maps into. One factor is a subfactor of another when it
-occurs in it; this preorder is the subfactor order of Chandlee, Eyraud, Heinz, Jardine and Rawski,
-and the factors of a structure form a lower set in it.
+The *Gaifman graph* of a structure joins two distinct elements that some tuple of a relation
+mentions together. A *`k`-factor* is a structure on `Fin n` for some `n ≤ k` whose Gaifman graph is
+connected. It occurs in a structure `M` when it maps homomorphically into `M`. Homomorphisms are the
+weak ones of mathlib, so a factor may leave a relation unsaid, and a factor occurring in a structure
+occurs in every structure it maps into. One factor is a *subfactor* of another if it occurs in it.
+This preorder is the subfactor order of Chandlee, Eyraud, Heinz, Jardine and Rawski, and the factors
+of a structure form a lower set in it.
 
 A member of a family of structures avoids a factor that does not occur in it. The extents of
 avoidance are the sets of members cut out by a set of forbidden factors.
 
-A structure is contained in another when an injective homomorphism maps it in, as for the copies of
-a graph in a graph. A homomorphism may merge the elements of a factor that no tuple tells apart,
-so a factor may occur where it is not contained. It occurs exactly where a factor above it is
+A structure is *contained* in another if an injective homomorphism maps it in, as for the copies of
+a graph in a graph. A homomorphism may merge the elements of a factor that no tuple tells apart, so
+a factor may occur where it is not contained. It occurs exactly where a factor above it is
 contained, and a set cut out by factors that must not occur is cut out by factors that must not be
 contained.
 
@@ -44,23 +44,22 @@ contained.
 
 ## Main results
 
-* `FirstOrder.Language.Factor.occurs_iff_exists_isContained`: a factor occurs in a structure
-  exactly when the structure contains a factor above it.
+* `FirstOrder.Language.Factor.occurs_iff_exists_isContained`: a factor occurs in a structure exactly
+  when the structure contains a factor above it.
 * `FirstOrder.Language.IsExtent.omits`: an extent of avoidance is an extent of omission.
-* `FirstOrder.Language.isExtent_avoids_iff`: a set of members of a family is an extent of
-  avoidance exactly when it contains every member whose factors all occur in its members.
-* `FirstOrder.Language.isLowerSet_factors`: the factors of a structure are closed under
-  subfactors.
+* `FirstOrder.Language.isExtent_avoids_iff`: a set of members of a family is an extent of avoidance
+  exactly when it contains every member whose factors all occur in its members.
+* `FirstOrder.Language.isLowerSet_factors`: the factors of a structure are closed under subfactors.
 
 ## Implementation notes
 
-* A factor carries its structure on `Fin n` as an instance field, so that a homomorphism out of
-  it is a homomorphism of mathlib. Mathlib's `FirstOrder.Language.age` takes bundled structures
-  on arbitrary types in one universe; the carrier `Fin n` keeps the factors of a language a type
-  in the universes of the language, and a set of them a grammar.
+* A factor carries its structure on `Fin n` as an instance field, so that a homomorphism out of it
+  is a homomorphism of mathlib. Mathlib's `FirstOrder.Language.age` takes bundled structures on
+  arbitrary types in one universe; the carrier `Fin n` keeps the factors of a language a type in the
+  universes of the language, and a set of them a grammar.
 * Containment is the relation `SimpleGraph.IsContained` of mathlib, for structures in place of
-  simple graphs. Mathlib's embeddings of structures also reflect relations, as embeddings of
-  simple graphs do.
+  simple graphs. Mathlib's embeddings of structures also reflect relations, as embeddings of simple
+  graphs do.
 
 ## References
 

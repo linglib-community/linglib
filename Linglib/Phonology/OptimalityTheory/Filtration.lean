@@ -9,41 +9,41 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Filtration
 
-Evaluation in Optimality Theory is filtration: the candidates pass through the constraints one at
+Evaluation in Optimality Theory is *filtration*. The candidates pass through the constraints one at
 a time, most dominant first, and each constraint keeps the candidates that violate it least. The
 filtration of a candidate set is defined along any list of constraints, so that it evaluates a
 prefix of a ranking, a ranking of some of the constraints and a whole ranking alike. The survivors
 are the candidates whose violations along the list are lexicographically least, and along a whole
 ranking they are the optimal candidates of the ranking. Filtration never empties a nonempty
 candidate set, a longer list keeps a subset of the candidates that its prefix keeps, and the
-survivors agree on every constraint of the list. A candidate that survives along a list and along
-a second list survives along the second list followed by the remaining constraints of the first.
+survivors agree on every constraint of the list.
 
-A hierarchy whose constraints are read at several loci, as at each word of a paradigm, is
-evaluated by its recursions or by its summation. The recursions are a copy of the hierarchy for
-each locus, the copies ranked in the order of the loci, so that the first locus chooses first. The
-summation replaces each constraint `H` by the sum `∑ i ∈ t, H i` of its readings at the loci.
-Under summation, if some candidate satisfies the top constraints at every locus, then so does
-every winner.
+A hierarchy whose constraints are read at several loci, as at each word of a paradigm, is evaluated
+by its recursions or by its summation. The recursions are a copy of the hierarchy for each locus,
+the copies ranked in the order of the loci, so that the first locus chooses first. The summation
+replaces each constraint `H` by the sum `∑ i ∈ t, H i` of its readings at the loci. Under summation,
+if some candidate satisfies the top constraints at every locus, then so does every winner.
 
 ## Main definitions
 
-* `filtration T s l`: the candidates of `s` that survive the constraints of the list `l` in turn.
-* `Constraint.eval s Fs`: the candidates of `s` that are optimal under the list `Fs` of
-  constraints.
-* `Constraint.recursions loci Hs`: a copy of the hierarchy `Hs` for each locus, in the order of
-  the loci.
-* `Constraint.summation t Hs`: the hierarchy `Hs` with each constraint summed over the loci `t`.
+* `OptimalityTheory.filtration T s l`: the candidates of `s` that survive the constraints of the
+  list `l` in turn.
+* `OptimalityTheory.Constraint.eval s Fs`: the candidates of `s` that are optimal under the list
+  `Fs` of constraints.
+* `OptimalityTheory.Constraint.recursions loci Hs`: a copy of the hierarchy `Hs` for each locus, in
+  the order of the loci.
+* `OptimalityTheory.Constraint.summation t Hs`: the hierarchy `Hs` with each constraint summed over
+  the loci `t`.
 
 ## Main results
 
-* `mem_filtration`: the survivors are the candidates whose violations along the list are
-  lexicographically least.
-* `filtration_nonempty`: filtration never empties a nonempty candidate set.
-* `mem_filtration_append_filter`: a candidate that survives along a list `l` and along a list `l₁`
-  survives along `l₁` followed by the constraints of `l` that are not in `l₁`.
-* `Constraint.eval_recursions_cons`: the winners under the recursions of a hierarchy are the
-  winners at the later loci among the winners at the first locus.
+* `OptimalityTheory.mem_filtration`: the survivors are the candidates whose violations along the
+  list are lexicographically least.
+* `OptimalityTheory.filtration_nonempty`: filtration never empties a nonempty candidate set.
+* `OptimalityTheory.mem_filtration_append_filter`: a candidate that survives along a list `l` and
+  along a list `l₁` survives along `l₁` followed by the constraints of `l` that are not in `l₁`.
+* `OptimalityTheory.Constraint.eval_recursions_cons`: the winners under the recursions of a
+  hierarchy are the winners at the later loci among the winners at the first locus.
 
 ## References
 

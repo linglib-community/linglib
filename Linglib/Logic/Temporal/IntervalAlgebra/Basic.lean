@@ -7,25 +7,19 @@ public import Linglib.Logic.Temporal.PointAlgebra.Basic
 /-!
 # The interval algebra
 
-An element of the interval algebra is a set of relations, the ways in which one interval of a
+An element of the *interval algebra* is a set of relations, the ways in which one interval of a
 linear order may stand to another, read as their disjunction. Intervals may be points, so the
-relations are the twenty-six of Vilain's calculus of points and intervals, Ligozat's
-$A(\{1, 2\})$, of which the thirteen between intervals that are not points are Allen's. The
-elements form a Boolean algebra with a converse, which reads each relation from the second interval
-to the first.
+relations are the twenty-six of Vilain's calculus of points and intervals, Ligozat's $A(\{1, 2\})$,
+of which the thirteen between intervals that are not points are Allen's. The elements form a Boolean
+algebra with a converse, which reads each relation from the second interval to the first.
 
-Each element is a relation between intervals, holding of two intervals when their Allen relation
-is one of its members. Reading elements as relations preserves the Boolean operations and takes
-the converse to the converse relation, and on an order with four points it is faithful: the
-relations of two elements are ordered as the elements are. In the terms of Ligozat and Renz the
-relations are the basic relations of the partition scheme of intervals, and the relation of
-an element is its reading in that scheme.
+Each element is a relation between intervals, holding of two intervals when their Allen relation is
+one of its members. Reading elements as relations preserves the Boolean operations and takes the
+converse to the converse relation, and on an order with four points it is faithful: the relations of
+two elements are ordered as the elements are.
 
 The elements that tense and aspect use are defined by comparisons of endpoints: precedence,
-containment, overlap, and the relations of a final and of a nonfinal subinterval. The point
-algebra gives elements in two ways: by the position of one interval relative to another, before
-it, after it or overlapping it, and as the relations between point intervals whose points compare
-as an element of the point algebra allows.
+containment, overlap, and the relations of a final and of a nonfinal subinterval.
 
 ## Main definitions
 
@@ -37,17 +31,17 @@ as an element of the point algebra allows.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
   `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
   nonfinal subinterval, among the named elements.
-* `IntervalAlgebra.sameStart`, `IntervalAlgebra.sameEnd`, `IntervalAlgebra.meets`: the relations
-  of sharing an endpoint.
-* `IntervalAlgebra.ofPosition`, `IntervalAlgebra.ofPositionHom`: the relations whose position is
-  one of an element of the point algebra, as a bounded lattice homomorphism.
-* `IntervalAlgebra.pure`: the relations between point intervals that an element of the point
-  algebra allows.
+* `IntervalAlgebra.sameStart`, `IntervalAlgebra.sameEnd`, `IntervalAlgebra.meets`: the relations of
+  sharing an endpoint.
+* `IntervalAlgebra.ofPosition`, `IntervalAlgebra.ofPositionHom`: the relations whose position is one
+  of an element of the point algebra, as a bounded lattice homomorphism.
+* `IntervalAlgebra.pure`: the relations between point intervals that an element of the point algebra
+  allows.
 
 ## Main results
 
-* `IntervalAlgebra.toSetRel_subset_toSetRel_iff`: on an order with four points the relations of
-  two elements are ordered as the elements are.
+* `IntervalAlgebra.toSetRel_subset_toSetRel_iff`: on an order with four points the relations of two
+  elements are ordered as the elements are.
 * `IntervalAlgebra.toSetRel_inv`: the relation of the converse is the converse relation.
 * `IntervalAlgebra.toSetRel_eq_rel`: the relation of an element is its reading in the partition
   scheme.

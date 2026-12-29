@@ -12,19 +12,14 @@ public import Linglib.Core.Order.BoundedComplete
 /-!
 # Feature-checking slots
 
-This file defines the checking slot of one feature dimension on an item, for a type `α` of
-values of the dimension. A slot is `absent`, the slot of an item that lacks the dimension,
-`unvalued`, the slot of an item that bears the dimension without a value, or `valued v`. A probe
-bears an unvalued slot, and a nominal whose case has not been assigned bears an unvalued case
+The *checking slot* of a feature dimension on an item is `absent` if the item lacks the dimension,
+`unvalued` if it bears the dimension without a value, and `valued v` if it bears the value `v`. A
+probe bears an unvalued slot, and a nominal whose case has not been assigned bears an unvalued case
 slot.
 
-Slots are ordered by the information they hold: `absent < unvalued < valued v`, and distinct
-values are incomparable. The value of a slot, if it has one, is `FeatureSlot.value?`, which
-forgets whether an item without a value bears the dimension.
-
-Unifying a slot with a value or none is `FeatureSlot.unify`. An absent slot is unchanged, since
-an item that lacks a dimension cannot be valued in it, and unifying a borne slot is taking a
-join.
+Slots are ordered by the information they hold: `absent < unvalued < valued v`, and distinct values
+are incomparable. A slot can be *unified* with a value or none. An absent slot is unchanged, since
+an item that lacks a dimension cannot be valued in it, and unifying a borne slot is taking a join.
 
 ## Main definitions
 
@@ -39,8 +34,8 @@ join.
 
 ## Implementation notes
 
-The order is that of `WithBot (Part α)`, where the new bottom element is the absent slot and a
-borne slot is the partial value it holds.
+The order is that of `WithBot (Part α)`, where the new bottom element is the absent slot and a borne
+slot is the partial value it holds.
 
 ## References
 

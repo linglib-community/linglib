@@ -6,15 +6,14 @@ public import Linglib.Syntax.Category.Verb.Tense
 /-!
 # Japanese tense endings
 
-Japanese distinguishes the past from the non-past, and a predicate marks its tense with an ending
-of its conjugation. A verb takes the non-past *-(r)u* and the past *-ta*, as in *tabe-ru* 'eats'
-and *tabe-ta* 'ate'; an adjective takes *-i* and *-kat-ta*, as in *ooki-i* 'is big' and
-*ooki-kat-ta* 'was big'; and a noun or an adjectival noun forms a predicate with the copula,
-*-da* and *-dat-ta*, as in *hon-da* 'is a book' and *hon-dat-ta* 'was a book'. The non-past
-endings [differ from one conjugation to another](##ending_present_injective), while [every past
-ends in the one suffix *-ta*](##getLast?_ending_past), after *-kat-* in an adjective and *-dat-*
-in the copula. An ending marks [the past or the non-past](##ending_eq_ending_iff), so the present
-and the future share one.
+Japanese distinguishes the past from the non-past, and a predicate marks its tense with an ending of
+its conjugation. A verb takes the non-past *-(r)u* and the past *-ta*, as in *tabe-ru* 'eats' and
+*tabe-ta* 'ate'. An adjective takes *-i* and *-kat-ta*, as in *ooki-i* 'is big' and *ooki-kat-ta*
+'was big'. A noun or an adjectival noun forms a predicate with the copula, *-da* and *-dat-ta*, as
+in *hon-da* 'is a book' and *hon-dat-ta* 'was a book'. The non-past endings differ from one
+conjugation to another, while every past ends in the one suffix *-ta*, after *-kat-* in an adjective
+and *-dat-* in the copula. An ending marks the past or the non-past, so the present and the future
+share one.
 
 ## Main definitions
 
@@ -23,12 +22,11 @@ and the future share one.
 
 ## Implementation notes
 
-The verbal endings are the inflections `Japanese.Verb.Exponent.u` and
-`Japanese.Verb.Exponent.ta` in citation form, so the past *-ta* stands also for its form *-da*
-after some stems, as in *yon-da* 'read'. The copula is written as a suffix, as in the paradigm
-Tsujimura gives nouns and adjectival nouns together. The adjectival endings the negative takes,
-`Japanese.Negation.adjectivalEndings`, leave the past *-katta* unsegmented and [otherwise agree
-with these](##negation_adjectivalEndings).
+The verbal endings are the inflections `Japanese.Verb.Exponent.u` and `Japanese.Verb.Exponent.ta` in
+citation form, so the past *-ta* stands also for its form *-da* after some stems, as in *yon-da*
+'read'. The copula is written as a suffix, as in the paradigm Tsujimura gives nouns and adjectival
+nouns together. The adjectival endings the negative takes, `Japanese.Negation.adjectivalEndings`,
+leave the past *-katta* unsegmented and [otherwise agree with these](##negation_adjectivalEndings).
 
 ## References
 

@@ -14,10 +14,9 @@ import Mathlib.GroupTheory.Perm.ViaEmbedding
 /-!
 # Universal inferences of deployed quantifiers
 
-The Peters-Kleene deployment of a quantifier `Q` has a universal entailment over a set `R` of
-individuals when `Q` never holds of both a set and the set with one more element of `R`, and a
-universal anti-entailment when it never fails of both. This file says what that comes to for the
-kinds of quantifier found in natural language.
+The Peters-Kleene deployment of a quantifier `Q` has a *universal entailment* over a set `R` of
+individuals if `Q` never holds of both a set and the set with one more element of `R`, and a
+*universal anti-entailment* if it never fails of both.
 
 A deployed increasing quantifier has a universal entailment over `R` when it entails `every R`, and
 a universal anti-entailment when `some R` entails it. For a decreasing quantifier the bounds are

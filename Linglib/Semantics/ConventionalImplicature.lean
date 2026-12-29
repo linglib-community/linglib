@@ -7,26 +7,32 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 /-!
 # Conventional implicature
 
-A two-dimensional meaning `TwoDim W α` pairs an at-issue value of type `α` with not-at-issue
-content, a proposition over worlds `W` that the speaker contributes without putting it at issue.
-Not-at-issue content only accumulates, so `TwoDim W` is the writer monad over propositions under
-meet. Potts's rule of [CI application](##ConventionalImplicature.TwoDim.ciApply) is a bind that
-hands its at-issue argument on unmodified, and the connectives combine at-issue content
-applicatively, so that CIs project from under each of them.
+A *two-dimensional meaning* pairs an at-issue value with a proposition that the speaker contributes
+without putting it at issue, a *conventional implicature* (CI). In *Lance, a cyclist, won* the
+appositive contributes that Lance is a cyclist.
+
+Not-at-issue content only accumulates, so two-dimensional meanings form the writer monad over
+propositions under meet. Potts's rule of *CI application* hands its at-issue argument on unmodified,
+and the connectives combine at-issue content applicatively, so CIs project from under each of them.
+
+## Main definitions
+
+* `ConventionalImplicature.TwoDim`: two-dimensional meanings.
+* `ConventionalImplicature.TwoDim.ciApply`: CI application.
 
 ## Implementation notes
 
-* Propositions under meet are the multiplicative monoid of mathlib's `AsBoolRing (W → Prop)`,
-  and `TwoDim W` is `Writer` over it; `TwoDim.mk`, `TwoDim.atIssue` and `TwoDim.notAtIssue` hide
-  the synonym.
+* Propositions under meet are the multiplicative monoid of mathlib's `AsBoolRing (W → Prop)`, and
+  `TwoDim W` is `Writer` over it; `TwoDim.mk`, `TwoDim.atIssue` and `TwoDim.notAtIssue` hide the
+  synonym.
 * Potts interprets a parsetree as its root's at-issue term with the set of CI propositions on its
-  nodes. The not-at-issue dimension here is one proposition, the meet of that set, so a repeated
-  CI adds nothing. That suits content whose repetition is redundant, but not the strengthening
-  Potts reports for repeated expressives, which needs graded expressive content.
+  nodes. The not-at-issue dimension here is one proposition, the meet of that set, so a repeated CI
+  adds nothing. That suits content whose repetition is redundant, but not the strengthening Potts
+  reports for repeated expressives, which needs graded expressive content.
 * The dimension also carries not-at-issue content that is not a CI in Potts's sense, such as
   presuppositions (`Semantics/Presupposition/TwoDimensional.lean`), the appositive impositions of
-  AnderBois, Brasoveanu and Henderson, and evidential content. How an utterance updates the
-  context with each kind is not modelled here.
+  AnderBois, Brasoveanu and Henderson, and evidential content. How an utterance updates the context
+  with each kind is not modelled here.
 
 ## References
 

@@ -6,11 +6,11 @@ public import Linglib.Languages.English.Adjectives
 /-!
 # English change-of-state verbs
 
-This file defines the English change-of-state verbs: the physical disturbance verbs of Tham's
-study, the further change-of-state verbs of Martin, Rose and Nichols's, Levin's class of
-*freeze*, *heat*, *bend*, *boil*, *rust* and *increase*, and the degree achievement pairs of
-Kennedy's, *straighten*, *flatten*, *open*, *lengthen*, *widen*, *cool* and *warm*, each with
-the frames of its causative and anticausative uses.
+The English change-of-state verbs here are the physical disturbance verbs of Tham's study, the
+further change-of-state verbs of Martin, Rose and Nichols's, Levin's class of *freeze*, *heat*,
+*bend*, *boil*, *rust* and *increase*, and the degree achievement pairs of Kennedy's, *straighten*,
+*flatten*, *open*, *lengthen*, *widen*, *cool* and *warm*, each with the frames of its causative and
+anticausative uses.
 
 ## References
 

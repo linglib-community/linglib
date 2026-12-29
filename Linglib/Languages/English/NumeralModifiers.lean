@@ -6,27 +6,26 @@ public import Mathlib.Order.Interval.Set.Basic
 /-!
 # English numeral modifiers
 
-This file records the English expressions that combine with a numeral to bound, fix or
-approximate the amount it names. The modifiers that set a bound are built on four
-constructions in Nouwen's survey: the comparatives *more than* and *fewer than*, the
-superlatives *at least* and *at most*, the locative prepositions *over* and *under* and the
-directional prepositions *up to* and *from*, beside the adverbs *minimally* and *maximally*.
-*Exactly* and *precisely* fix the amount, *about*, *around*, *approximately* and *roughly*
-place it near the numeral, and *almost* and *nearly* place it near the numeral and short of it.
+English numeral modifiers bound, fix or approximate the amount a numeral names. The modifiers that
+set a bound are built on four constructions in Nouwen's survey: the comparatives *more than* and
+*fewer than*, the superlatives *at least* and *at most*, the locative prepositions *over* and
+*under* and the directional prepositions *up to* and *from*, beside the adverbs *minimally* and
+*maximally*. *Exactly* and *precisely* fix the amount, *about*, *around*, *approximately* and
+*roughly* place it near the numeral, and *almost* and *nearly* place it near the numeral and short
+of it.
 
-Each modifier is a `Numerals.NumeralModifier`, denoting the set of readings the literature makes
-available for it, each a modifier of sets of amounts. A bound-setting modifier and an exactifier
-have the one reading of the comparison they express, `Comparison.modifier`, so a modifier of
-one class and its counterpart of the other differ in whether the interval keeps the number. An
-approximator has a reading for each value of a tolerance the context supplies: Égré, Spector,
-Mortier and Verheyen give *around n* the amounts within the tolerance of `n` on either side, and on
-Penka's analysis *almost n* is false of `n` and true of an amount close below it. Nouwen's two
-classes of modifier are derived from the kind of construction, not stored.
+A modifier is entered with the readings the literature makes available for it, each a modifier of
+sets of amounts. A bound-setting modifier and an exactifier have the one reading of the comparison
+they express, so a modifier of one class and its counterpart of the other differ in whether the
+interval keeps the number. An approximator has a reading for each value of a tolerance the context
+supplies: Égré, Spector, Mortier and Verheyen give *around n* the amounts within the tolerance of
+`n` on either side, and on Penka's analysis *almost n* is false of `n` and true of an amount close
+below it.
 
 ## Main definitions
 
-* `English.NumeralModifiers.approximator`, `English.NumeralModifiers.shortOf`: the modifiers
-  with a reading for each tolerance, around the number and short of it.
+* `English.NumeralModifiers.approximator`, `English.NumeralModifiers.shortOf`: the modifiers with a
+  reading for each tolerance, around the number and short of it.
 * `English.NumeralModifiers.inventory`: the nineteen modifiers.
 
 ## Main results
@@ -38,23 +37,23 @@ classes of modifier are derived from the kind of construction, not stored.
 
 ## Implementation notes
 
-The amounts are natural numbers, as in `Semantics/Degree/Numeral.lean`, and
-truncated subtraction keeps the lower end of a tolerance interval at zero. *Between … and …*
-takes two numerals and is not recorded.
+The amounts are natural numbers, as in `Semantics/Degree/Numeral.lean`, and truncated subtraction
+keeps the lower end of a tolerance interval at zero. *Between … and …* takes two numerals and is not
+recorded.
 
 ## TODO
 
-Blok argues that *up to n* asserts only a lower bound and implicates its upper bound, which is
-why it is odd with the lowest number of a scale and does not license negative polarity items.
-A reading here is truth-conditional content, so the reading recorded for *up to* is the upper
-bound it shares with *at most*, and the split between asserted and implicated content is left
-to the study of that paper.
+Blok argues that *up to n* asserts only a lower bound and implicates its upper bound, which is why
+it is odd with the lowest number of a scale and does not license negative polarity items. A reading
+here is truth-conditional content, so the reading recorded for *up to* is the upper bound it shares
+with *at most*, and the split between asserted and implicated content is left to the study of that
+paper.
 
 ## References
 
 * [R. Nouwen, *Two kinds of modified numerals* (2010)][nouwen-2010]
-* [C. Kennedy, *A "de-Fregean" semantics (and neo-Gricean pragmatics) for modified and
-  unmodified numerals* (2015)][kennedy-2015]
+* [C. Kennedy, *A "de-Fregean" semantics (and neo-Gricean pragmatics) for modified and unmodified
+  numerals* (2015)][kennedy-2015]
 * [J. Rett, *Measure phrase equatives and modified numerals* (2015)][rett-2015a]
 * [D. Blok, *The semantics and pragmatics of directional numeral modifiers* (2015)][blok-2015]
 * [P. Égré, B. Spector, A. Mortier and S. Verheyen, *On the Optimality of Vagueness: "Around",

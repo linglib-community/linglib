@@ -6,23 +6,22 @@ public import Mathlib.Data.Finset.Insert
 /-!
 # Mandarin classifiers
 
-A Mandarin noun is counted, and pointed out with a demonstrative, through a classifier: *sān ge
-rén* 'three people', *zhèi zhǎn dēng* 'this lamp', *nèi liù běn shū* 'those six books'. The
-quantifiers *zhěng* 'whole', *jǐ* 'how many, a few', *mǒu yī* 'a certain' and *měi* 'every' take
-one too. The language has several dozen classifiers, and the noun chooses: each noun has its own
-classifier, which is learned with it. There is some regularity in the meanings of the nouns a
-classifier counts, as *tiáo* counts snakes, ropes, roads, rivers, tails and fish, but *tiáo*
-also counts most four-legged mammals and the news and the law, while the elongated brush-pen
-and arrow take *zhī* 枝. Some nouns take two classifiers according to their meaning: *shū*
-'book' is counted with *běn* as a thing and with *bù* as a work. *Gè* is the general classifier,
-applicable to every individual noun beside its own classifier, and many speakers now use it in
-place of the specific ones. A noun that itself denotes a measure, such as *tiān* 'day', takes
-no classifier.
+A Mandarin noun is counted, and pointed out with a demonstrative, through a classifier: *sān ge rén*
+'three people', *zhèi zhǎn dēng* 'this lamp', *nèi liù běn shū* 'those six books'. The quantifiers
+*zhěng* 'whole', *jǐ* 'how many, a few', *mǒu yī* 'a certain' and *měi* 'every' take one too. The
+language has several dozen classifiers, and the noun chooses. Each noun has its own classifier,
+which is learned with it. There is some regularity in the meanings of the nouns a classifier counts,
+as *tiáo* counts snakes, ropes, roads, rivers, tails and fish, but *tiáo* also counts most
+four-legged mammals and the news and the law, while the elongated brush-pen and arrow take *zhī* 枝.
+Some nouns take two classifiers according to their meaning: *shū* 'book' is counted with *běn* as a
+thing and with *bù* as a work. *Gè* is the general classifier, applicable to every individual noun
+beside its own classifier, and many speakers now use it in place of the specific ones. A noun that
+itself denotes a measure, such as *tiān* 'day', takes no classifier.
 
-Measure words stand in the same position: standard measures such as *bàng* 'pound', aggregates such
-as *qún* 'flock', and containers such as *píng* 'bottle'. Container measures are nouns used as
-measures, an open class, and unlike a classifier, which takes no *de* before its noun, a container
-measure can always take *de*. Measure words are not entered here.
+Measure words stand in the same position. They are standard measures such as *bàng* 'pound',
+aggregates such as *qún* 'flock', and containers such as *píng* 'bottle'. Container measures are
+nouns used as measures, an open class, and unlike a classifier, which takes no *de* before its noun,
+a container measure can always take *de*. Measure words are not entered here.
 
 ## Main definitions
 

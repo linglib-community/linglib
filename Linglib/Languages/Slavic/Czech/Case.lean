@@ -5,8 +5,8 @@ public import Linglib.Syntax.Case.Basic
 /-!
 # Czech case
 
-This file defines the seven Czech cases: "The full seven cases survive" (Short, p. 465). About half
-the singular noun paradigms have a vocative "shared by no other case", and "no adjectival,
+Czech has seven cases, of which Short writes that "The full seven cases survive" (p. 465). About
+half the singular noun paradigms have a vocative "shared by no other case", and "no adjectival,
 pronominal, numeral or plural noun paradigms have distinct vocative forms (vocative = nominative)"
 (p. 465). A singular noun paradigm without a distinct vocative may share it with a case other than
 the nominative, as *muži* 'man' and *stroji* 'machine' do with the dative and the locative (p. 466).

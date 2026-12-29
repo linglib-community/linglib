@@ -5,25 +5,29 @@ public import Mathlib.Logic.Function.DependsOn
 /-!
 # Extensional operators
 
-An operator on intensions is *extensional* at an index when its value there depends only on its
-argument's extension there: negation is extensional, necessity is not, and among adjectives
-*gray* is and *skillful* is not. An operator is extensional exactly when it is
-[a function on extensions applied index by index](##isExtensional_iff_exists_eq_piMap), and at an
-index where it is extensional it
-[cannot tell a variable it binds from one fixed there](##isExtensionalAt_iff_forall_diag).
+An operator on intensions is *extensional* at an index if its value there depends only on its
+argument's extension there. Negation is extensional and necessity is not, and among adjectives
+*gray* is and *skillful* is not.
 
 ## Main definitions
 
-* `IsExtensionalAt O w`: the value of `O` at `w` depends only on the extension of its
-  argument at `w`.
+* `IsExtensionalAt O w`: the value of `O` at `w` depends only on the extension of its argument at
+  `w`.
 * `IsExtensional O`: `O` is extensional at every index.
+
+## Main results
+
+* `isExtensional_iff_exists_eq_piMap`: an operator is extensional if and only if it is a function on
+  extensions applied index by index.
+* `isExtensionalAt_iff_forall_diag`: an operator is extensional at an index if and only if it cannot
+  tell a variable it binds from one fixed there.
 
 ## Implementation notes
 
 Extensionality at `w` is the statement that `O · w` factors through evaluation at `w`, and that it
-depends, in the sense of mathlib's `DependsOn`, on the coordinate `w` alone. Kamp's condition for
-an extensional adjective takes a single function on extensions for every index; the function here
-may vary with the index, as in his gloss of the condition and as his claim that every predicative
+depends, in the sense of mathlib's `DependsOn`, on the coordinate `w` alone. Kamp's condition for an
+extensional adjective takes a single function on extensions for every index; the function here may
+vary with the index, as in his gloss of the condition and as his claim that every predicative
 adjective is extensional requires.
 
 ## References

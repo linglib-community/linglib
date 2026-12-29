@@ -14,17 +14,15 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Head direction
 
-The order of a head relative to one of its dependents is head-initial or head-final. This file
-defines the two directions, the direction at given positions, and the edge of its dependents at
-which a head stands.
+The order of a head relative to one of its dependents is head-initial or head-final. The verb phrase
+*eat apples* is head-initial, and its Japanese counterpart *ringo o taberu* is head-final.
 
 ## Main definitions
 
 * `HeadDirection`: head-initial or head-final.
 * `HeadDirection.ofLT`: the direction at given positions.
-* `HeadDirection.headEdge`, `HeadDirection.equivEdge`: the edge of its dependents at which the
-  head stands, such as the edge of a coordination whose conjunct an adjacent selector or probe
-  sees.
+* `HeadDirection.headEdge`, `HeadDirection.equivEdge`: the edge of its dependents at which the head
+  stands, such as the edge of a coordination whose conjunct an adjacent selector or probe sees.
 
 ## References
 

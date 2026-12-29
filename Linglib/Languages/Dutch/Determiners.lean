@@ -6,30 +6,29 @@ public import Linglib.Syntax.Category.Determiner.Basic
 /-!
 # Dutch determiners
 
-This file records the Dutch articles and demonstratives after Broekhuis and Corver's grammar.
-The definite article is *de* with common-gender singulars and with every plural and *het* with
-neuter singulars, and it is one syncretic definite over Schwarz's use types. The
-indefinite article *een* occurs with singular count nouns only, since indefinite plural and mass
-noun phrases are bare. The negative article *geen* occurs with singular, plural and mass nouns
-alike, and the grammar argues that it is a quantifier rather than an article. The proximate
-demonstrative *deze* ~ *dit* and the distal demonstrative *die* ~ *dat* agree exactly as the
-definite article does. These three agreeing determiners are the agreement evidence for the
-two genders of `Dutch.Gender`.
+The definite article of Dutch is *de* with common-gender singulars and with every plural and *het*
+with neuter singulars, and it is one syncretic definite over Schwarz's use types. The indefinite
+article *een* occurs with singular count nouns only, since indefinite plural and mass noun phrases
+are bare. The negative article *geen* occurs with singular, plural and mass nouns alike, and the
+grammar argues that it is a quantifier rather than an article. The proximate demonstrative *deze* ~
+*dit* and the distal demonstrative *die* ~ *dat* agree exactly as the definite article does. These
+three agreeing determiners are the agreement evidence for the two genders. The description is that
+of Broekhuis and Corver's grammar.
 
 ## Main declarations
 
-* `Dutch.Determiners.Target` enumerates the determiners whose singular form agrees in gender,
-  and `Dutch.Determiners.singular` gives that form. `Dutch.Determiners.plural` is the
-  common-gender form, which every plural takes.
-* `Dutch.Determiners.injective_singular_apply` shows that each agreeing determiner distinguishes
-  the two genders, and `Dutch.Determiners.injective_singular` that the determiners together do.
+* `Dutch.Determiners.Target` enumerates the determiners whose singular form agrees in gender, and
+  `Dutch.Determiners.singular` gives that form. `Dutch.Determiners.plural` is the common-gender
+  form, which every plural takes.
+* `Dutch.Determiners.injective_singular_apply` shows that each agreeing determiner distinguishes the
+  two genders, and `Dutch.Determiners.injective_singular` that the determiners together do.
 * `Dutch.Determiners.inventory` is the inventory, whose citation forms are the plural forms.
 
 ## Implementation notes
 
-The uses of *de* are Schwarz's use types. The generic and proper-name uses of the definite
-article, on which Schmuck's micro-typology places Dutch between English and
-German, are not `Description.Use` cells and so go unrecorded.
+The uses of *de* are Schwarz's use types. The generic and proper-name uses of the definite article,
+on which Schmuck's micro-typology places Dutch between English and German, are not `Description.Use`
+cells and so go unrecorded.
 
 ## References
 

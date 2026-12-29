@@ -11,22 +11,27 @@ public import Linglib.Syntax.Category.Pronoun.ProForm
 /-!
 # Demonstrative pronouns
 
-A demonstrative pronoun is a proform with deictic content: the person feature value of the
+A *demonstrative pronoun* is a proform with deictic content, the person feature value of the
 referents in whose vicinity it locates its referent. English *this* is [+speaker] and *that*
-[−speaker]; Catalan *aquest* is [+participant] and *aquell* [−participant]; Latin *hic*, *iste*
-and *ille* are [+speaker], [+addressee] and [−participant]; and French *celui*, which enters no
-deictic opposition without a locative, has no deictic content. A degree of distance, as the
-medial term of a distance-oriented system has, is not recorded. German *der*, *die* and *das*,
-traditionally called demonstrative pronouns, encode no deixis on Patel-Grosz and Grosz's analysis
-and are personal pronouns here.
+[−speaker]. Catalan *aquest* is [+participant] and *aquell* [−participant]. Latin *hic*, *iste* and
+*ille* are [+speaker], [+addressee] and [−participant]. French *celui*, which enters no deictic
+opposition without a locative, has no deictic content.
 
-As a proform a demonstrative has a general term and its word classes. English *this* has the
-determiner category, the noun supplying its general term in *this book* [bhat-2004], and is a
-determiner there and a pronoun alone; *here*, *then* and *thus* have the place, time and manner
-categories. Where the forms differ, as Japanese *kono* before a noun and *kore* alone, each is a
-demonstrative of one word class. The demonstrative columns of a language's table of correlatives
-are its demonstrative pronouns: Japanese *kore*, *kono* and *koko* stand beside the interrogatives
-*dore*, *dono* and *doko*.
+As a proform a demonstrative has a general term and its word classes. English *this* is a determiner
+in *this book* and a pronoun alone, and *here*, *then* and *thus* have the place, time and manner
+categories. Where the forms differ, as Japanese *kono* before a noun and *kore* alone do, each is a
+demonstrative of one word class.
+
+## Main definitions
+
+* `DemonstrativePronoun`: the lexical entry of a demonstrative.
+
+## Implementation notes
+
+* A degree of distance, as the medial term of a distance-oriented system has, is not recorded.
+* German *der*, *die* and *das*, traditionally called demonstrative pronouns, encode no deixis on
+  Patel-Grosz and Grosz's analysis and are personal pronouns here.
+* That *this* is a determiner before a noun and a pronoun alone follows Bhat.
 
 ## References
 

@@ -13,41 +13,44 @@ public import Linglib.Core.Data.List.DropRight
 /-!
 # Search and copy
 
-A search-and-copy rule is the procedure of [nevins-2010]: a target, a segment that lacks a value
-for a feature, searches in one direction for the closest segment visible to it and copies that
-segment's value, or the opposite value for dissimilation, and takes a default when the search
-fails.
+In a *search-and-copy* rule a *target*, a segment that lacks a value for a feature, searches in one
+direction for the closest segment visible to it and copies the value of that segment. For
+dissimilation it takes the opposite value, and it takes a default if the search fails. In Turkish
+vowel harmony a suffix vowel searches leftwards for a vowel and copies its value for [back].
 
-A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target may
-copy from, the relation, the feature's value and its write, a default and a direction. Run over a
-word it is a Mealy machine whose state is the output of the closest visible segment read so far
-(`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply` the
-run in the rule's direction. Every target searches, visible or not, and the tier decides only what
-the search can see.
+The visible segments form the *tier* of the rule. Every target searches, visible or not, and the
+tier decides only what the search can see. Run over a word, a rule is a Mealy machine whose state is
+the output of the closest visible segment read so far.
 
-Where no write changes a target's visibility (`SearchCopy.PreservesTier`), the run of a word
-with one more segment is the run of the word followed by one output (`SearchCopy.scan_concat`),
-or preceded by one when the rule scans from the right (`SearchCopy.apply_cons`). With the targets
-visible and no default, a rule fixes a word exactly when each visible segment is output unchanged
-after the visible segment before it (`SearchCopy.apply_eq_self_iff_isChain`). Over a finite
-alphabet every rule is subsequential in its direction (`SearchCopy.apply_isSubsequential`). A
-rule whose writes add to their targets changes no value that a segment has
-(`SearchCopy.forall₂_le_scan`).
+## Main definitions
+
+* `Phonology.SearchCopy`: search-and-copy rules.
+* `Phonology.SearchCopy.toMealy`: the machine of a rule.
+* `Phonology.SearchCopy.scan`, `Phonology.SearchCopy.apply`: the run from left to right, and the run
+  in the direction of the rule.
+
+## Main results
+
+* `Phonology.SearchCopy.apply_isSubsequential`: over a finite alphabet every rule is subsequential
+  in its direction.
+* `Phonology.SearchCopy.apply_eq_self_iff_isChain`: a rule with visible targets and no default fixes
+  a word if and only if each visible segment is unchanged after the visible segment before it.
+* `Phonology.SearchCopy.forall₂_le_scan`: a rule whose writes add to their targets changes no value
+  that a segment has.
 
 ## Implementation notes
 
 A visible source that fails a target's condition halts the search with the default, which is
 defective intervention. Every visible valued segment donates, whether or not it searches itself.
-Placing the targets on the tier or off it chooses between iterative and simultaneous
-application: on the tier a written target donates onward. A source unspecified for the feature
-yields the default, and a default of `none` leaves a failed target unspecified. A write is
-required only to leave unchanged a target that already has the value, so that it may set the
-feature or fill it in.
+Placing the targets on the tier or off it chooses between iterative and simultaneous application: on
+the tier a written target donates onward. A source unspecified for the feature yields the default,
+and a default of `none` leaves a failed target unspecified. A write is required only to leave
+unchanged a target that already has the value, so that it may set the feature or fill it in.
 
-[gainor-lai-heinz-2012] found the patterns of Nevins's typology subsequential. The SEARCH and
-COPY components of [mailhot-reiss-2007] are a sibling formulation. Search in both directions at
-once, sonority hurdles, distance parameters, more than one feature per search, and the patterns
-that [burness-mcmullin-nevins-2024] place beyond the procedure are not modelled.
+[gainor-lai-heinz-2012] found the patterns of Nevins's typology subsequential. The SEARCH and COPY
+components of [mailhot-reiss-2007] are a sibling formulation. Search in both directions at once,
+sonority hurdles, distance parameters, more than one feature per search, and the patterns that
+[burness-mcmullin-nevins-2024] place beyond the procedure are not modelled.
 
 ## References
 

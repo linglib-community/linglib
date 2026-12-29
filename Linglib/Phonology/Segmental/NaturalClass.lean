@@ -6,33 +6,32 @@ public import Linglib.Phonology.Segmental.Basic
 /-!
 # Natural classes
 
-This file defines the natural classes of an inventory. In Hayes's definition a natural class
-is any complete set of sounds of a language that share the same value for a feature or set of
-features, so that /p t k/ are the voiceless stops of English and not of Persian, which has /q/
-as well. The natural class of a feature matrix `d` in an inventory `I` is the set of the
-segments of `I` that include `d`.
+In Hayes's definition a *natural class* is any complete set of sounds of a language that share the
+same value for a feature or set of features, so that /p t k/ are the voiceless stops of English and
+not of Persian, which has /q/ as well. The natural class of a feature matrix `d` in an inventory `I`
+is the set of the segments of `I` that include `d`.
 
-The natural classes of an inventory are the extents, in the sense of formal concept analysis, of
-the relation between its segments and the feature values they bear. A set of segments is
-therefore a natural class exactly when it has every segment of the inventory that bears all the
-values its members share, and two natural classes meet in a natural class. Ordered by inclusion,
-the natural classes form Broe's lattice of representations.
+The natural classes of an inventory are the extents, in the sense of formal concept analysis, of the
+relation between its segments and the feature values they bear. A set of segments is therefore a
+natural class if and only if it has every segment of the inventory that bears all the values its
+members share, and two natural classes meet in a natural class. Ordered by inclusion, the natural
+classes form Broe's lattice of representations.
 
 ## Main definitions
 
-* `Segment.Bears x p`: the segment `x` has the feature value `p`.
-* `naturalClass d I`: the segments of `I` that include the matrix `d`.
-* `IsNaturalClass I S`: `S` is an extent of the relation `Segment.Bears` on `I`.
+* `Phonology.Segment.Bears x p`: the segment `x` has the feature value `p`.
+* `Phonology.naturalClass d I`: the segments of `I` that include the matrix `d`.
+* `Phonology.IsNaturalClass I S`: `S` is an extent of the relation `Segment.Bears` on `I`.
 
 ## Main results
 
-* `isNaturalClass_iff`: `S ⊆ I` is a natural class of `I` exactly when it has every segment of
-  `I` that bears the feature values common to `S`.
-* `IsNaturalClass.inter`: two natural classes meet in a natural class.
-* `isNaturalClass_pair_iff`: two segments are a natural class exactly when they are the natural
-  class of their meet.
-* `naturalClass_setFeature_inf`: the meet of two such segments, with a feature on which they
-  differ set, has the one with that value as its natural class.
+* `Phonology.isNaturalClass_iff`: `S ⊆ I` is a natural class of `I` exactly when it has every
+  segment of `I` that bears the feature values common to `S`.
+* `Phonology.IsNaturalClass.inter`: two natural classes meet in a natural class.
+* `Phonology.isNaturalClass_pair_iff`: two segments are a natural class exactly when they are the
+  natural class of their meet.
+* `Phonology.naturalClass_setFeature_inf`: the meet of two such segments, with a feature on which
+  they differ set, has the one with that value as its natural class.
 
 ## Implementation notes
 

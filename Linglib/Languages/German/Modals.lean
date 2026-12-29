@@ -5,29 +5,31 @@ public import Linglib.Syntax.Category.Auxiliary.Modal
 /-!
 # German modal verbs
 
-This file defines the German modal verbs as auxiliaries, entered by their infinitives: *dürfen*,
-*können*, *mögen*, *müssen*, *sollen* and *wollen*, and the Konjunktiv II *sollte*. On Kratzer's
-analysis a modal has a fixed force and a flavor that the context supplies, so that its meanings
-are the products of its force with a set of flavors, and Steinert-Threlkeld, Imel and Guo give
-German as a language whose modals specify force but not flavor. *können* expresses ability, the
-possibility that something is so, and in colloquial German permission; *dürfen* permission;
-*mögen* possibility, in formal registers; *müssen* necessity or compulsion and logical deduction;
-*sollen* obligation; *wollen* desire or intention. *sollte* expresses a possible obligation and
-logical probability, 'should' or 'ought to', and is listed apart from *sollen* for its weaker
-force. In its present tense *sollen* also reports a rumour, 'is said to', and *wollen* a claim
-of the subject's, usually with the implication that it is false; these are their evidential
-extensions. The senses are Durrell's. A modal verb takes an infinitive without *zu*, and as the
-modal verbs have infinitives one takes another, as in *Wir müssten hier spielen dürfen*.
+The German modal verbs, entered by their infinitives, are *dürfen*, *können*, *mögen*, *müssen*,
+*sollen* and *wollen*, and the Konjunktiv II *sollte*. On Kratzer's analysis a modal has a fixed
+force and a flavor that the context supplies, so that its meanings are the products of its force
+with a set of flavors, and Steinert-Threlkeld, Imel and Guo give German as a language whose modals
+specify force but not flavor.
+
+*Können* expresses ability, the possibility that something is so, and in colloquial German
+permission. *Dürfen* expresses permission, *mögen* possibility, in formal registers, *müssen*
+necessity or compulsion and logical deduction, *sollen* obligation, and *wollen* desire or
+intention. *Sollte* expresses a possible obligation and logical probability, 'should' or 'ought to',
+and is listed apart from *sollen* for its weaker force. In its present tense *sollen* also reports a
+rumour, 'is said to', and *wollen* a claim of the subject's, usually with the implication that it is
+false. These are their evidential extensions. The senses are Durrell's. A modal verb takes an
+infinitive without *zu*, and as the modal verbs have infinitives one takes another, as in *Wir
+müssten hier spielen dürfen*.
 
 ## Implementation notes
 
 The senses are read as flavors in the usual way: ability as circumstantial, permission and
-obligation as deontic, possibility, deduction and probability as epistemic, and desire as
-bouletic. Senses that are neither flavors nor evidential are left out: the liking of *mögen*
-and the intention and prediction of *sollen*. The report of *sollen* covers hearsay, its source
-unnamed, and the claim of *wollen* the quotative, its source the subject. The probability that
-*dürfen* expresses in its Konjunktiv II *dürfte* belongs to that form and is not a sense of
-*dürfen*, and the report, confined to the present of *sollen*, is not a sense of *sollte*.
+obligation as deontic, possibility, deduction and probability as epistemic, and desire as bouletic.
+Senses that are neither flavors nor evidential are left out: the liking of *mögen* and the intention
+and prediction of *sollen*. The report of *sollen* covers hearsay, its source unnamed, and the claim
+of *wollen* the quotative, its source the subject. The probability that *dürfen* expresses in its
+Konjunktiv II *dürfte* belongs to that form and is not a sense of *dürfen*, and the report, confined
+to the present of *sollen*, is not a sense of *sollte*.
 
 ## References
 

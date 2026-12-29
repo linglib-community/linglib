@@ -7,20 +7,23 @@ public import Linglib.Semantics.ArgumentStructure.EventIdentification
 /-!
 # The basic rules of composition
 
-The three rules by which sisters combine without effects, each a language over the types:
-Functional Application in either order, Predicate Modification of two predicates of one type, and
-Kratzer's Event Identification of a relation of individuals to events with a predicate of
-events. Each has its structure on the domains of the types and the list of the rules that apply
-to two types, and [no two of application and predicate modification apply to the same
-daughters](##Interpreter.length_binaryRules_application_sum_predicateModification_le_one).
+Three rules combine sisters without effects. *Functional Application* applies one sister to the
+other, in either order, as in *Mary smokes*. *Predicate Modification* intersects two predicates of
+one type, as in *gray cat*. Kratzer's *Event Identification* combines a relation of individuals to
+events with a predicate of events. Each is a language over the types, with a structure on the
+domains of the types and the list of the rules that apply to two types.
+
+## Main results
+
+* `Interpreter.length_binaryRules_application_sum_predicateModification_le_one`: no two of
+  application and predicate modification apply to the same daughters.
 
 ## Main definitions
 
 * `Interpreter.Application`, `Interpreter.application`: functional application.
-* `Interpreter.PredicateModification`, `Interpreter.predicateModification`: predicate
-  modification.
-* `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification,
-  whose meaning is `ArgumentStructure.eventIdentification`.
+* `Interpreter.PredicateModification`, `Interpreter.predicateModification`: predicate modification.
+* `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification, whose
+  meaning is `ArgumentStructure.eventIdentification`.
 
 ## References
 

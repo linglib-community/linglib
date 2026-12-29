@@ -7,16 +7,14 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Monotone determiner denotations
 
-A determiner denotation is scope monotone when enlarging the scope preserves it, and restrictor
-monotone when enlarging the restrictor does. This file proves the facts about these and the
-related monotonicities that need only the order on sets.
+A determiner denotation is *scope monotone* if enlarging the scope preserves it, and *restrictor
+monotone* if enlarging the restrictor does. *Some* is both, and *every* is scope monotone only.
 
 Outer negation reverses a monotonicity and so does inner negation, so the dual of a monotone
-quantifier is monotone. A determiner denotation is restrictor monotone if and only if it is
-monotone under each of Peters and Westerståhl's two ways of enlarging the restrictor, by members
-of the scope and by non-members. The scope monotonicities are closed under meet and join. A
-quantifier is a meet of two quantifiers, each monotone or antitone, if and only if its set of
-scopes is order-connected.
+quantifier is monotone. A determiner denotation is restrictor monotone if and only if it is monotone
+under each of Peters and Westerståhl's two ways of enlarging the restrictor, by members of the scope
+and by non-members. The scope monotonicities are closed under meet and join. A quantifier is a meet
+of two quantifiers, each monotone or antitone, if and only if its set of scopes is order-connected.
 
 ## Main results
 

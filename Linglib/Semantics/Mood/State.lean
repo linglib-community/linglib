@@ -13,39 +13,46 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # The mood state
 
-A mood state is an ordered information state, a context set together with a preorder on worlds,
-and an inquiry, a partition of the worlds that records the open question. Mood states are
-ordered coordinatewise, a more constrained state lying below a less constrained one, and form a
-complete lattice whose top is the state with no information, no expectations and no question.
+A *mood state* is an ordered information state, a context set together with a preorder on worlds,
+and an *inquiry*, a partition of the worlds that records the open question. A more constrained state
+lies below a less constrained one, and the top is the state with no information, no expectations and
+no question.
 
-We define three updates, each of which changes one coordinate: `Mood.State.assert` removes
-worlds from the context set, `Mood.State.promote` refines the ordering, and `Mood.State.inquire`
-refines the inquiry. Each meets the state with a fixed content (`Mood.State.isAdditive_assert`,
-`Mood.State.isAdditive_promote`, `Mood.State.isAdditive_inquire`).
+Three updates each change one coordinate. Asserting removes worlds from the context set, promoting
+refines the ordering, and inquiring refines the inquiry. Each meets the state with a fixed content.
 
-The issue of a mood state, `Mood.State.issue`, is the question resolved by the sets of worlds of the
-context set that lie in one cell of the inquiry. It is a meet-preserving function of the state, so
-asserting and asking both meet it with a content (`Mood.State.issue_assert`,
-`Mood.State.issue_inquire`). The propositions the issue determines form a Boolean subalgebra,
-`Inquisitive.Proposition.determined`, and they are the propositions constant on the part of each
-inquiry cell inside the context set (`Mood.State.mem_determined_issue`). `Mood.Component` names the
-three coordinates of a mood state, and `Mood.Component.update` is the update of each with a
-proposition, the inquiry being refined with the polar question whether it holds.
+The *issue* of a mood state is the question resolved by the sets of worlds of the context set that
+lie in one cell of the inquiry.
+
+## Main definitions
+
+* `Mood.State`: mood states, a complete lattice.
+* `Mood.State.assert`, `Mood.State.promote`, `Mood.State.inquire`: the three updates.
+* `Mood.State.issue`: the issue of a mood state.
+* `Mood.Component`, `Mood.Component.update`: the three coordinates, and the update of each with a
+  proposition.
+
+## Main results
+
+* `Mood.State.isAdditive_assert`, `Mood.State.isAdditive_promote`, `Mood.State.isAdditive_inquire`:
+  each update is a meet with a content.
+* `Mood.State.issue_assert`, `Mood.State.issue_inquire`: how asserting and asking change the issue.
+* `Mood.State.mem_determined_issue`: the propositions the issue determines are those constant on
+  each inquiry cell inside the context set.
 
 ## Implementation notes
 
-* For interrogatives Portner offers two options: replace the context set with a partition of
-  it, or add a question set as a third coordinate, as in the discourse contexts of Roberts and of
-  his own earlier work. The mood state takes the second, with the question set reduced to the
-  meet of its partitions, as Mari and Portner's discourse context keeps the question under
-  discussion as a component of its own beside the common ground.
-* The issue is the inquisitive context of Portner's chapter on sentence mood, a downward-closed
-  set of propositions based on an equivalence relation, which assertion and asking both update
-  by intersection. It is a function of the state here and not its first coordinate, so that the
-  context set stays a set of worlds for the informational modal.
-* The `?`-update is an addition of this library, Portner leaving the force of interrogatives
-  open in his sketch, and so is the statement that the determined propositions form a Boolean
-  subalgebra.
+* For interrogatives Portner offers two options: replace the context set with a partition of it, or
+  add a question set as a third coordinate, as in the discourse contexts of Roberts and of his own
+  earlier work. The mood state takes the second, with the question set reduced to the meet of its
+  partitions, as Mari and Portner's discourse context keeps the question under discussion as a
+  component of its own beside the common ground.
+* The issue is the inquisitive context of Portner's chapter on sentence mood, a downward-closed set
+  of propositions based on an equivalence relation, which assertion and asking both update by
+  intersection. It is a function of the state here and not its first coordinate, so that the context
+  set stays a set of worlds for the informational modal.
+* The `?`-update is an addition of this library, Portner leaving the force of interrogatives open in
+  his sketch, and so is the statement that the determined propositions form a Boolean subalgebra.
 * The inquiry is a partition. Questions that are not partitions, such as mention-some questions,
   live in `Inquisitive.Proposition (Set W)`, into which `Inquisitive.Proposition.fromSetoid` embeds
   the partitions.

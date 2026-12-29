@@ -11,22 +11,30 @@ public import Linglib.Core.Data.RoseTree.Positions
 /-!
 # Command relations on the positions of a rose tree
 
-The positions of a rose tree are a dominance order, so a set of them generates a command relation
-(`Linglib/Syntax/Command/Basic.lean`). The branching positions, those with at least two children,
-are `RoseTree.branching`. Between positions neither of which dominates the other they generate
-c-command, `RoseTree.CCommands`, which is
-[sisterhood plus dominance](##RoseTree.cCommands_iff_parent_lt). Both are read off the tree, so
-they are decidable, and they are unchanged by relabelling and by replacing a subtree the
-commander does not dominate. C-command between two positions of a subtree is c-command in the
-tree, `RoseTree.cCommands_mul_iff`, so the positions of the subtree embed in those of the tree by
-`RoseTree.cCommandsEmbedding`.
+The positions of a rose tree are a dominance order, so a set of them generates a command relation.
+The *branching* positions, those with at least two children, generate *c-command* between positions
+neither of which dominates the other. One position c-commands another if and only if it is a sister
+of a position that dominates the other.
+
+C-command is read off the tree, so it is decidable, and it is unchanged by relabelling. C-command
+between two positions of a subtree is c-command in the tree.
+
+## Main definitions
+
+* `RoseTree.branching`: the branching positions.
+* `RoseTree.CCommands`: c-command.
+* `RoseTree.cCommandsEmbedding`: the positions of a subtree embed in those of the tree.
+
+## Main results
+
+* `RoseTree.cCommands_iff_parent_lt`: c-command is sisterhood plus dominance.
 
 ## Implementation notes
 
-The relations are stated on all of `GornAddress`, with the generators inside the tree, so that
-they are decided by a walk up the commander's prefixes. On the subtype of positions the branching
-positions are [the branching nodes of the order](##RoseTree.isBranching_iff_mem_branching), and
-the two command relations [agree](##RoseTree.mem_commandRelation_isBranching_iff).
+The relations are stated on all of `GornAddress`, with the generators inside the tree, so that they
+are decided by a walk up the commander's prefixes. On the subtype of positions the branching
+positions are [the branching nodes of the order](##RoseTree.isBranching_iff_mem_branching), and the
+two command relations [agree](##RoseTree.mem_commandRelation_isBranching_iff).
 
 ## References
 

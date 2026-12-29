@@ -11,38 +11,36 @@ public import Mathlib.Tactic.TypeStar
 /-!
 # Language samples
 
-This file defines the rows of a paper's language sample, after the StructureDataset module of the
-Cross-Linguistic Data Formats: the languages of the sample, and the codes a language takes for a
-parameter the paper records. The parameters, their codes and the rows of a sample are generated
-per paper.
+The *language sample* of a paper consists of languages and of the codes each takes for the
+parameters the paper records, such as its basic word order. The rows follow the StructureDataset
+module of the Cross-Linguistic Data Formats.
 
 ## Main definitions
 
 * `CLDF.StructureDataset.Language`: a row of the `LanguageTable`.
-* `CLDF.StructureDataset.Coded`: a value of the `ValueTable`, a code with the marks a source puts
-  on it.
+* `CLDF.StructureDataset.Coded`: a value of the `ValueTable`, a code with the marks a source puts on
+  it.
 
 ## Implementation notes
 
 * Per-paper data lives in `Linglib/Data/StructureDataset/{AuthorYear}.json`, an object holding the
-  CLDF tables `ContributionTable`, `LanguageTable`, `ParameterTable`, `CodeTable` and
-  `ValueTable` under CLDF column names, and is compiled by `scripts/gen_structure_dataset.py` into
+  CLDF tables `ContributionTable`, `LanguageTable`, `ParameterTable`, `CodeTable` and `ValueTable`
+  under CLDF column names, and is compiled by `scripts/gen_structure_dataset.py` into
   `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.StructureDataset`.
-* Each parameter becomes an inductive type with a constructor for each code, except that a
-  parameter may take the codes of another, as the verbal practices a figure compares may share
-  its strategies; a parameter whose codes others take and which has no values of its own is a
-  type and no field. The values, long in the JSON as CLDF has them, are emitted as one row per
-  language with a field for each parameter, so a theorem about the sample reads each language
-  once.
-* Each table of a paper is a contribution with its own list of rows. Languages, parameters and
-  codes are shared, so a language two tables list is one `Language` with a row in each.
+* Each parameter becomes an inductive type with a constructor for each code, except that a parameter
+  may take the codes of another, as the verbal practices a figure compares may share its strategies;
+  a parameter whose codes others take and which has no values of its own is a type and no field. The
+  values, long in the JSON as CLDF has them, are emitted as one row per language with a field for
+  each parameter, so a theorem about the sample reads each language once.
+* Each table of a paper is a contribution with its own list of rows. Languages, parameters and codes
+  are shared, so a language two tables list is one `Language` with a row in each.
 * A language may take several codes for a parameter, or none: a row's field is a list.
-* A Glottocode is a row of the language table `Linglib/Data/languages.csv`, which holds
-  Glottolog's name for it, and no two languages of a sample share one; it is what joins a sample
-  to the examples and wordlists of the same language. A language without a Glottocode is one the
-  source names without saying which Glottolog language it means; the JSON records why.
-* Comments, footnotes and the lineage a source prints are its record: the generator validates
-  them and does not emit them.
+* A Glottocode is a row of the language table `Linglib/Data/languages.csv`, which holds Glottolog's
+  name for it, and no two languages of a sample share one; it is what joins a sample to the examples
+  and wordlists of the same language. A language without a Glottocode is one the source names
+  without saying which Glottolog language it means; the JSON records why.
+* Comments, footnotes and the lineage a source prints are its record: the generator validates them
+  and does not emit them.
 
 ## References
 

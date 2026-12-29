@@ -12,9 +12,9 @@ public import Linglib.Syntax.Person.Defs
 # Valued person features
 
 A bivalent person feature has a plus and a minus value: [+speaker] holds of what includes the
-speaker and [−speaker] of what does not. This file defines a person feature with its value. A
-demonstrative is specified for one: English *this* is [+speaker] and *that* [−speaker], Catalan
-*aquest* is [+participant] and *aquell* [−participant], and Japanese *sore* is [+addressee].
+speaker and [−speaker] of what does not. A demonstrative is specified for one: English *this* is
+[+speaker] and *that* [−speaker], Catalan *aquest* is [+participant] and *aquell* [−participant],
+and Japanese *sore* is [+addressee].
 
 ## Main definitions
 

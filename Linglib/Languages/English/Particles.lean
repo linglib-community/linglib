@@ -5,18 +5,19 @@ public import Linglib.Syntax.Clause.Marker
 /-!
 # English particles
 
-This file defines the English polarity particles and the meta-question adverb *quick*. The polarity
-particles *yes* and *no* answer polar questions and respond to assertions, *yes* being the positive
-particle and *no* the negative one, and English has no polarity-reversing particle, as Holmberg
-notes. What each particle marks is a matter of analysis: a valued polarity feature for Holmberg,
-features of the response for Farkas and Bruce. *Quick* or *quickly* before a question tells the
-addressee to answer without delay; Dayal groups it with the meta-question particles, which occur in
-matrix questions and quotations and are ungrammatical embedded, *Mary asked Sue quick where she hid
-the matza*.
+The English polarity particles *yes* and *no* answer polar questions and respond to assertions,
+*yes* being the positive particle and *no* the negative one, and English has no polarity-reversing
+particle, as Holmberg notes. What each particle marks is a matter of analysis. It is a valued
+polarity feature for Holmberg, and features of the response for Farkas and Bruce.
+
+*Quick* or *quickly* before a question tells the addressee to answer without delay. Dayal groups it
+with the meta-question particles, which occur in matrix questions and quotations and are
+ungrammatical embedded, *Mary asked Sue quick where she hid the matza*.
 
 ## Main definitions
 
-* `English.PolarityParticles.yes`, `no`, `all`: the polarity particles.
+* `English.PolarityParticles.yes`, `English.PolarityParticles.no`, `English.PolarityParticles.all`:
+  the polarity particles.
 * `English.Particles.quick`: the meta-question adverb.
 
 ## References

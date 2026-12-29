@@ -9,10 +9,9 @@ public import Mathlib.Order.Minimal
 # Exceptive quantifiers
 
 An exceptive, as in *every student but John*, subtracts a set `C` from the restrictor `A` of a
-determiner denotation `Q`. This file defines two conditions on the subtraction at a scope `B`. It is
-restrictive when `Q (A \ C) B` holds and `Q A B` does not. The set `C` is the exception set when it
-is the least set `S` such that `Q (A \ S) B` holds. These are von Fintel's semantics of the free
-exceptive and of the *but*-phrase.
+determiner denotation `Q`. The subtraction is *restrictive* at a scope `B` if `Q (A \ C) B` holds
+and `Q A B` does not. The set `C` is the *exception set* if it is the least set `S` such that
+`Q (A \ S) B` holds. These are von Fintel's semantics of the free exceptive and of the *but*-phrase.
 
 ## Main results
 
@@ -25,14 +24,14 @@ exceptive and of the *but*-phrase.
 
 ## Implementation notes
 
-Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and
-disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally
-`R ≤ S` and `no R S` definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness
-condition is equivalent to the definition only for an exception set within the restrictor, which
-the definition entails and the formulation does not.
+Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and disjointness
+`Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally `R ≤ S` and `no R S`
+definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness condition is equivalent to
+the definition only for an exception set within the restrictor, which the definition entails and the
+formulation does not.
 
-Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one,
-and `Restrictive` is contradictory.
+Under a left-upward-monotone determiner every smaller subtraction is entailed by a larger one, and
+`Restrictive` is contradictory.
 
 ## References
 

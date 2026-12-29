@@ -5,17 +5,13 @@ public import Linglib.Syntax.Category.Complementizer.Basic
 /-!
 # Hindi-Urdu interrogative particles
 
-Hindi-Urdu has no polar *wh*-complementizer (English *whether*, Italian
-*se*): finite complements of every clause type are introduced by the
-general subordinator *ki* (compare Hungarian *hogy*), and matrix polar
-questions are marked by rising intonation plus the optional particle
-*kya:*. *kya:* occurs in polar and alternative but not constituent
-questions and occupies a projection above CP (Bhatt and Dayal's ForceP,
-Dayal's later PerspP); it embeds only in quasi-subordination. Since
-nothing clause-types a bare embedded polar clause, subordinated polar
-questions require the overt alternative *ya: nahĩ:* "or not". This file
-provides *kya:* and *ya: nahĩ:* as `Clause.Marker` values and *ki* as a
-`Complementizer`, with recorded licensing distributions.
+Hindi-Urdu has no polar complementizer like English *whether* or Italian *se*. Finite complements of
+every clause type are introduced by the general subordinator *ki*, as by Hungarian *hogy*. Matrix
+polar questions are marked by rising intonation plus the optional particle *kya:*. The particle
+occurs in polar and alternative but not constituent questions and occupies a projection above CP
+(Bhatt and Dayal's ForceP, Dayal's later PerspP). It embeds only in quasi-subordination. Since
+nothing clause-types a bare embedded polar clause, subordinated polar questions require the overt
+alternative *ya: nahĩ:* "or not".
 
 ## Main declarations
 

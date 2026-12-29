@@ -11,18 +11,17 @@ public import Linglib.Phonology.Autosegmental.Basic
 # Maps of autosegmental representations
 
 An autosegmental representation has positions on each tier, a label at each position, and
-association lines between the tiers. This file defines the map of a representation along each
-of the three.
+association lines between the tiers. A representation can be mapped along each of the three.
 
-Given words `w` and a map of positions `f i` on each tier `i`, the representation `X.map w f hf`
-has the words `w` and the lines of `X`, each moved along `f`. Given a map of alphabets
-`g i : τ i → τ' i` for each tier, the relabelling `X.mapRange g` applies `g i` to each label of
-tier `i` and keeps the lines. Given a map of tiers `h : κ → ι`, the restriction
-`X.comapDomain h` is the representation on the tiers `κ` whose tier `k` is tier `h k` of `X`,
-with the lines of `X` between these tiers.
+Given words `w` and a map of positions `f i` on each tier `i`, the representation `X.map w f hf` has
+the words `w` and the lines of `X`, each moved along `f`. Given a map of alphabets
+`g i : τ i → τ' i` for each tier, the relabelling `X.mapRange g` applies `g i` to each label of tier
+`i` and keeps the lines. Given a map of tiers `h : κ → ι`, the restriction `X.comapDomain h` is the
+representation on the tiers `κ` whose tier `k` is tier `h k` of `X`, with the lines of `X` between
+these tiers.
 
-A monotone map of positions preserves the No-Crossing Constraint. Relabelling and restriction
-are monoid homomorphisms, and both preserve it.
+A monotone map of positions preserves the No-Crossing Constraint. Relabelling and restriction are
+monoid homomorphisms, and both preserve it.
 
 ## Implementation notes
 

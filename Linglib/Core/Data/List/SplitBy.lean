@@ -10,20 +10,22 @@ public import Mathlib.Data.List.SplitBy
 /-!
 # Splitting a list by two relations
 
-`List.splitBy r l` cuts `l` between each pair of adjacent elements `x`, `y` with `r x y` false.
-`Mathlib/Data/List/SplitBy.lean` characterizes the result for one relation. This file describes
-it one element at a time and by the positions of the cuts, and compares the results for two
-relations: splitting by `s` and then splitting each piece by `r` cuts wherever either relation is
-false. [UPSTREAM] candidate for that file.
+`List.splitBy r l` cuts `l` between each pair of adjacent elements `x`, `y` with `r x y` false. The
+result is determined one element at a time and by the positions of the cuts. For two relations,
+splitting by `s` and then splitting each piece by `r` cuts wherever either relation is false.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Data/List/SplitBy.lean`, which characterizes the result for one
+relation.
 
 ## Main results
 
-* `List.splitBy_cons_cons_of_pos`, `List.splitBy_cons_cons_of_neg`: `splitBy r (a :: b :: l)`
-  adds `a` to the first piece of `splitBy r (b :: l)` when `r a b`, and begins a new piece
-  otherwise.
+* `List.splitBy_cons_cons_of_pos`, `List.splitBy_cons_cons_of_neg`: `splitBy r (a :: b :: l)` adds
+  `a` to the first piece of `splitBy r (b :: l)` when `r a b`, and begins a new piece otherwise.
 * `List.splitBy_congr`: relations that agree on the adjacent elements of a list split it alike.
-* `List.splitBy_flatten_eq_flatMap`: a list of nonempty lists whose junctions are cut is split
-  piece by piece.
+* `List.splitBy_flatten_eq_flatMap`: a list of nonempty lists whose junctions are cut is split piece
+  by piece.
 * `List.flatMap_splitBy_splitBy`: splitting by `s` and then by `r` splits by their conjunction.
 * `List.exists_sum_take_splitBy_eq_succ`: a piece of `splitBy r l` begins at position `i + 1`
   exactly when `r l[i] l[i + 1]` is false.

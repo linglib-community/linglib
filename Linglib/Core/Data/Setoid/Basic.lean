@@ -11,15 +11,26 @@ public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Setoid.Partition
 
 /-!
-# Kernel monotonicity, meets, and decidable order for setoids
+# Kernels, meets and the order of setoids
 
-This file adds to `Mathlib/Order/Setoid/Basic.lean` the kernel of a composite with an injective
-outer map, the relation of an indexed meet
-of setoids, the kernel of a map into a product as the meet of its coordinates' kernels, the
-classes of a meet and the order in terms of classes, the strict antitonicity of the number of
-classes on a finite type, and decidability of the order and of equality of setoids on a finite
-type. Mathlib has the first for algebraic kernels (`RingHom.ker_comp_of_injective`) but not for
-the plain `Setoid.ker` they specialize. [UPSTREAM]
+A setoid on a type is an equivalence relation, and setoids are ordered by inclusion. The *kernel* of
+a map relates two points with the same value. The kernel of a map into a product is the meet of the
+kernels of its coordinates, and the kernel of a composite with an injective outer map is that of the
+inner one. The number of classes on a finite type is strictly antitone, and there the order and
+equality of setoids are decidable.
+
+## Main results
+
+* `Setoid.ker_comp_of_injective`, `Setoid.ker_pi`: kernels of composites and of maps into products.
+* `Setoid.card_quotient_strictAnti`: a finer setoid has more classes.
+* `Setoid.classes_inf`, `Setoid.le_iff_forall_classes`: the classes of a meet, and the order in
+  terms of classes.
+
+## Implementation notes
+
+`[UPSTREAM]` candidate for `Mathlib/Order/Setoid/Basic.lean`. Mathlib has the kernel of a composite
+for algebraic kernels, as `RingHom.ker_comp_of_injective`, but not for the plain `Setoid.ker` they
+specialize.
 -/
 
 @[expose] public section

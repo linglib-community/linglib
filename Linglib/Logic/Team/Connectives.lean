@@ -7,22 +7,23 @@ public import Linglib.Logic.Team.Closure
 /-!
 # Atoms and connectives of team logics
 
-A propositional team logic is given by a choice of atoms and connectives, each an operation on
-team properties. This file defines the flat property of a property of points and records how the
-connectives that need no relation on the points act on it. The others are mathlib's operations
-on sets in the lattice `Finset α`:
+A *team* is a finite set of points, such as assignments or worlds, and a propositional team logic is
+given by a choice of atoms and connectives, each an operation on team properties. Those that need no
+relation on the points are operations on sets in the lattice `Finset α`:
 
 * the non-emptiness atom `NE` is `{∅}ᶜ`, and `⊥` is `{∅}`;
 * conjunction is `∩` and the Boolean disjunction is `∪`;
-* the tensor disjunction of `P` and `Q`, also called split disjunction, holds of the unions of a
-  team in `P` with a team in `Q`: it is the pointwise sup `P ⊻ Q`;
+* the *tensor* or *split* disjunction holds of the unions of a team in `P` with a team in `Q`, and
+  is the pointwise sup `P ⊻ Q`;
 * the non-empty teams of `P` are `P \ {∅}`;
-* the epistemic might operator, which holds of the teams with a non-empty part in `P`, is the
+* the epistemic *might* operator, which holds of the teams with a non-empty part in `P`, is the
   upper closure `upperClosure (P \ {∅})`.
 
-Free choice is then mathlib's `upperClosure_sups`: the upper closure of the pointwise sups of two
-sets is the intersection of their upper closures, so a team has a non-empty part that splits into
-a non-empty part in `P` and one in `Q` exactly when it has a non-empty part in each.
+Free choice is then mathlib's `upperClosure_sups`. A team has a non-empty part that splits into a
+non-empty part in `P` and one in `Q` if and only if it has a non-empty part in each.
+
+A property of points `p` gives the *flat* team property that holds of the teams all of whose points
+are `p`.
 
 ## Main definitions
 
@@ -31,10 +32,10 @@ a non-empty part in `P` and one in `Q` exactly when it has a non-empty part in e
 ## Main results
 
 * `Team.isIdeal_flat`: `flat p` is an ideal of teams, that is, flat.
-* `Team.flat_inf`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor
-  disjunction are the flat properties of the conjunction and the disjunction.
-* `Team.mem_upperClosure_diff_empty`: a team is in the upper closure of the non-empty teams of
-  `P` exactly when it has a non-empty part in `P`.
+* `Team.flat_inf`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor disjunction
+  are the flat properties of the conjunction and the disjunction.
+* `Team.mem_upperClosure_diff_empty`: a team is in the upper closure of the non-empty teams of `P`
+  exactly when it has a non-empty part in `P`.
 
 ## Implementation notes
 

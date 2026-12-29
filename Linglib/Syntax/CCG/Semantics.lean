@@ -12,27 +12,36 @@ public import Linglib.Semantics.Composition.Basic
 /-!
 # The semantics of CCG derivations
 
-Each category has a semantic type. An atom has the type the grammar gives it, and `X/Y` and
-`X\Y` both have the type of functions from the type of `Y` to the type of `X`: the direction and
-the modality of a slash matter to word order and not to meaning. A lexical entry pairs a word
-with a logical form of the type of its category. The meaning of a derivation is computed from
-the meanings of its leaves: application applies a function to its argument, and composition
-composes two functions beneath the arguments the rule passes on. Composition of functions is
-associative, so [derivations that differ only in their bracketing have the same
-meaning](##CCG.Derivation.interp_fcomp_assoc), the *spurious ambiguity* of CCG. The identity
-behind it, at every degree, is `composeUnder_comp`.
+Each category has a semantic type. An atom has the type the grammar gives it, and `X/Y` and `X\Y`
+both have the type of functions from the type of `Y` to the type of `X`: the direction and the
+modality of a slash matter to word order and not to meaning. A lexical entry pairs a word with a
+logical form of the type of its category. The meaning of a derivation is computed from the meanings
+of its leaves: application applies a function to its argument, and composition composes two
+functions beneath the arguments the rule passes on. Composition of functions is associative, so
+derivations that differ only in their bracketing have the same meaning, the *spurious ambiguity* of
+CCG.
+
+## Main definitions
+
+* `CCG.Cat.toTy`: the semantic type of a category.
+* `CCG.LexEntry`: lexical entries.
+* `CCG.Derivation.interp`: the meaning of a derivation.
+
+## Main results
+
+* `CCG.Derivation.interp_fcomp_assoc`: composition is associative in meaning.
 
 ## Implementation notes
 
-A logical form is a function of what the constants of a signature denote, so an entry is the same
-in every model. The combinatory rules are the binary rules of a many-sorted grammar over the
+A logical form is a function of what the constants of a signature denote, so an entry is the same in
+every model. The combinatory rules are the binary rules of a many-sorted grammar over the
 categories, and the meaning of a derivation is its value as a derivation of that grammar.
 
 ## TODO
 
 * That the combinatory rules are derivable, composition and type raising being theorems of the
-  Lambek calculus, belongs to the syntax of the calculus and is not stated here: the grammar
-  takes the rules of a rule system as given.
+  Lambek calculus, belongs to the syntax of the calculus and is not stated here: the grammar takes
+  the rules of a rule system as given.
 
 ## References
 

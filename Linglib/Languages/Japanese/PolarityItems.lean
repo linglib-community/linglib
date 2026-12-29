@@ -6,9 +6,8 @@ public import Linglib.Languages.Japanese.Indefinites
 /-!
 # Japanese polarity items
 
-The polarity items among the Japanese indefinites, typed by `PolarityItem`: *dare-mo* with
-clausemate negation, a negative-concord item, and the free-choice *dare-demo*
-([kratzer-shimoyama-2002]). Their forms are those of the series of `Japanese.Indefinites`.
+Two Japanese indefinites are polarity items (Kratzer and Shimoyama). *Dare-mo* with clausemate
+negation is a negative-concord item, and *dare-demo* is a free-choice item.
 
 ## References
 

@@ -15,37 +15,34 @@ public import Mathlib.Order.UpperLower.Closure
 /-!
 # Degrees of monotonicity
 
-Given a function `f` from a preorder to a complete lattice and a measure `μ` on the preorder,
-the least monotone majorant of `f` is $f^{\uparrow}(i) = ⨆_{j ≤ i} f(j)$. The degree of
-monotonicity of `f` is the uncertainty coefficient $I(f ; f^{\uparrow}) / H(f)$, the share of the
-uncertainty about the value of `f` that is removed by knowing the value of $f^{\uparrow}$. The
-degree of downward monotonicity takes the supremum over the points above instead. For a predicate,
-$f^{\uparrow}$ holds on the upper closure of the set where the predicate holds, and the degrees of
-a quantifier are those of its truth value as a predicate of the scope.
+Given a function `f` from a preorder to a complete lattice and a measure `μ` on the preorder, the
+*least monotone majorant* of `f` is $f^{\uparrow}(i) = ⨆_{j ≤ i} f(j)$. The *degree of monotonicity*
+of `f` is the uncertainty coefficient $I(f ; f^{\uparrow}) / H(f)$, the share of the uncertainty
+about the value of `f` that is removed by knowing the value of $f^{\uparrow}$. The degree of
+downward monotonicity takes the supremum over the points above instead. For a predicate,
+$f^{\uparrow}$ holds on the upper closure of the set where the predicate holds, and the degrees of a
+quantifier are those of its truth value as a predicate of the scope.
 
-The degree of a predicate of probability `p` whose upper closure has probability `q` is
-`1 - q * binEntropy (p / q) / binEntropy p`. Among predicates of one probability it strictly
-decreases as `q` grows, and is `0` exactly where the closure has probability `1`.
 
-Under a probability that gives every point positive mass, a function into a finite totally
-ordered complete lattice that is not constant has degree `1` exactly when it is monotone. A
-predicate on an order with a bottom that holds somewhere and fails somewhere has degree `0`
-exactly when it holds at the bottom. Complementing the scope reverses inclusion, so under a
-probability that complementation preserves, the degree of the inner negation of a quantifier is
-its downward degree.
+
+Under a probability that gives every point positive mass, a function into a finite totally ordered
+complete lattice that is not constant has degree `1` exactly when it is monotone. A predicate on an
+order with a bottom that holds somewhere and fails somewhere has degree `0` exactly when it holds at
+the bottom. Complementing the scope reverses inclusion, so under a probability that complementation
+preserves, the degree of the inner negation of a quantifier is its downward degree.
 
 ## Main results
 
-* `Quantifier.mon_eq_one_iff`: a function into a finite totally ordered complete lattice that is
-  not constant has degree `1` exactly when it is monotone.
+* `Quantifier.mon_eq_one_iff`: a function into a finite totally ordered complete lattice that is not
+  constant has degree `1` exactly when it is monotone.
 * `Quantifier.mon_Prop_eq`: the degree of a predicate is its uncertainty coefficient given
   membership in its upper closure.
-* `Quantifier.mon_Prop_eq_zero_iff`: a predicate with entropy has degree `0` exactly when its
-  upper closure has probability `1`.
+* `Quantifier.mon_Prop_eq_zero_iff`: a predicate with entropy has degree `0` exactly when its upper
+  closure has probability `1`.
 * `Quantifier.mon_eq_zero_iff_upperClosure`: a predicate that holds somewhere and fails somewhere
   has degree `0` exactly when its upper closure is everything.
-* `Quantifier.mon_eq_zero_iff`: a predicate on an order with a bottom that holds somewhere and
-  fails somewhere has degree `0` exactly when it holds at the bottom.
+* `Quantifier.mon_eq_zero_iff`: a predicate on an order with a bottom that holds somewhere and fails
+  somewhere has degree `0` exactly when it holds at the bottom.
 * `Quantifier.mon_innerNeg`: under a probability that complementation preserves, the degree of the
   inner negation of a quantifier is its downward degree.
 
@@ -54,13 +51,13 @@ its downward degree.
 * The suprema are taken in a complete lattice, so the degrees are defined on every preorder,
   including the infinite preorders of models. Where each point has finitely many points below it,
   $f^{\uparrow}$ is `partialSups f`, and its Galois insertion gives the three properties by which
-  the least monotone majorant is introduced: it is monotone, it is `f` exactly when `f` is
-  monotone, and it lies below every monotone function above `f`.
-* The characterization of degree `1` assumes the lattice is totally ordered. Over one that is
-  not, $f^{\uparrow}$ can separate points at which `f` takes incomparable values, so a function
-  that is not monotone can have degree `1`.
-* The probability is arbitrary, where the literature's is uniform: the characterizations assume
-  only that every point has positive probability.
+  the least monotone majorant is introduced: it is monotone, it is `f` exactly when `f` is monotone,
+  and it lies below every monotone function above `f`.
+* The characterization of degree `1` assumes the lattice is totally ordered. Over one that is not,
+  $f^{\uparrow}$ can separate points at which `f` takes incomparable values, so a function that is
+  not monotone can have degree `1`.
+* The probability is arbitrary, where the literature's is uniform: the characterizations assume only
+  that every point has positive probability.
 
 ## References
 

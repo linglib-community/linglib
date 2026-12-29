@@ -11,11 +11,10 @@ public import Linglib.Syntax.FeatureSlot
 # Valuation
 
 A feature bundle has a checking slot at each of some dimensions, and the dimensions with their
-values are a parameter. This file defines the valuation of a bundle, the copying of Agree that
-gives a probe the value of its goal, from the unification of a single slot. Valuing a bundle at a
-dimension it bears is unifying it with the bundle that bears only the value. A bundle that lacks
-the dimension is unchanged, since it is not a probe for it, and so is one offered no value, so
-that Agree can fail without causing a crash.
+values are a parameter. The *valuation* of a bundle is the copying of Agree, which gives a probe the
+value of its goal. Valuing a bundle at a dimension it bears is unifying it with the bundle that
+bears only the value. A bundle that lacks the dimension is unchanged, since it is not a probe for
+it, and so is one offered no value, so that Agree can fail without causing a crash.
 
 ## Main definitions
 

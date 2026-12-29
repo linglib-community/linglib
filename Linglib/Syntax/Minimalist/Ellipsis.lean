@@ -17,27 +17,22 @@ public import Mathlib.Order.Basic
 /-!
 # Ellipsis
 
-Merchant's [E] feature on a head of a spine instructs the phonology not to pronounce the head's
-complement. The sites of a spine are its heads and the adjunction sites of the phrases they project,
-and they interleave in one linear order: V, the adjunction site of VP, v, that of vP, Voice, and so
-on up. [E] on a head deletes an initial segment of that order, everything below the adjunction site
-of the head's complement, so that the head itself and the adjuncts of its complement survive:
+Merchant's *[E] feature* on a head instructs the phonology not to pronounce the head's complement.
 VP-ellipsis puts [E] on Voice and deletes vP, sluicing puts it on C and deletes TP, and v-stranding
-VP-ellipsis puts it on v and deletes VP alone. Ordering ellipses by the height of [E], the deletion
-domain is monotone, which is Sailor's generalization. The identity condition requires the elided
-phrase to agree with its antecedent at every deleted site, so a mismatch at a site is tolerated
-exactly when the ellipsis spares it. Ranero's nondistinctness condition weakens agreement to the
-absence of a clash, a common extension of the two bundles at a site, and compares the two phrases
-only in the argument domain of Anand, Hardt and McCloskey, the deleted sites up to Voice; [on fully
-specified content it is identity there](##Minimalist.Ellipsis.nondistinct_iff_eqOn).
-The two readings of *again* place [E] on Voice or on v.
-[E]-deletion is one model of Hankamer and Sag's depth: the null sites of a spine are the
-complements [E] silences and the null pro-forms.
+VP-ellipsis puts it on v and deletes VP alone.
+
+The *sites* of a spine are its heads and the adjunction sites of the phrases they project, and they
+interleave in one linear order. [E] on a head deletes an initial segment of that order, so the head
+itself and the adjuncts of its complement survive.
+
+The *identity condition* requires the elided phrase to agree with its antecedent at every deleted
+site. A mismatch, as of voice, is therefore tolerated if and only if the ellipsis spares its site.
+Ranero's *nondistinctness* condition weakens agreement to the absence of a clash and compares the
+two phrases only in the argument domain, the deleted sites up to Voice.
 
 ## Main definitions
 
-* `Spine.Site`, `Spine.rank`: the sites of a spine and their
-  interleaved order.
+* `Spine.Site`, `Spine.rank`: the sites of a spine and their interleaved order.
 * `Spine.Deletes`: the initial segment of sites [E] on a head deletes.
 * `Minimalist.Ellipsis`: an [E] feature on a head of a spine, ordered by height, with its
   `Minimalist.Ellipsis.domain`, the identity condition `Minimalist.Ellipsis.Identical`, the

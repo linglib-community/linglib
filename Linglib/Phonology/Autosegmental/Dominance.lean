@@ -14,32 +14,31 @@ public import Mathlib.Order.RelClasses
 # Dominance in autosegmental representations
 
 When some tiers of a representation stand below others, a line between two such tiers leads down
-from its token on the higher tier to its token on the lower one. One token dominates another when
+from its token on the higher tier to its token on the lower one. One token *dominates* another if
 descending lines lead from the first to the second: a syllable dominates its morae and, through
 them, its segments, and a root node dominates the class nodes linked to it and the features linked
-to those. Which tiers stand directly below which is a relation on the tiers. It may be a tree, as
-in a feature geometry, or not, as when a segment hangs both from a mora and from a syllable.
+to those. Which tiers stand directly below which is a relation on the tiers. It may be a tree, as in
+a feature geometry, or not, as when a segment hangs both from a mora and from a syllable.
 
 If no tier stands below itself, however many steps are taken, then no descending lines lead from a
 token back to it, and dominance is a partial order on the positions of the representation, with the
-dominating position the lesser. In a concatenation, a token dominates the tokens it dominates in
-the factor it belongs to.
+dominating position the lesser. In a concatenation, a token dominates the tokens it dominates in the
+factor it belongs to.
 
 Tokens of one tier precede one another in the order of the tier, and a token precedes one of a
 higher tier when it is earlier than all that the higher token dominates on its tier: a mora precedes
-a syllable when it precedes every mora of the syllable. A single condition covers both cases, since
-the only token of its own tier that a token dominates is itself.
+a syllable when it precedes every mora of the syllable.
 
 ## Main definitions
 
-* `AR.Down`: a line leads from one token down to another.
-* `AR.Dom`: descending lines lead from one token to another.
-* `AR.dominance`: dominance as a partial order on positions.
-* `AR.Precedes`: one token precedes another.
+* `Autosegmental.AR.Down`: a line leads from one token down to another.
+* `Autosegmental.AR.Dom`: descending lines lead from one token to another.
+* `Autosegmental.AR.dominance`: dominance as a partial order on positions.
+* `Autosegmental.AR.Precedes`: one token precedes another.
 
 ## Main results
 
-* `AR.dom_mul_left`, `AR.dom_mul_right`: dominance in a concatenation.
+* `Autosegmental.AR.dom_mul_left`, `Autosegmental.AR.dom_mul_right`: dominance in a concatenation.
 
 ## Implementation notes
 

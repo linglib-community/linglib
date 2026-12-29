@@ -12,22 +12,21 @@ public import Linglib.Morphology.Root.Consonantal
 /-!
 # Tigrinya phonology
 
-This file defines the 32 consonants and seven vowels of Tigrinya, as in PHOIBLE's inventory
-1350, as segments named by their IPA symbols, with feature values from the PHOIBLE chart, and
-the verbal roots of [faust-lampitelli-2026]'s paradigms as roots of those segments. The
-inventory also lists the geminates, which are not further phonemes here. The vowels are six
-full qualities and the weak [ɨ], which occurs only where its absence would leave an impossible
-cluster.
+Tigrinya has 32 consonants and seven vowels, as in PHOIBLE's inventory 1350. They are segments named
+by their IPA symbols, with feature values from the PHOIBLE chart, and the verbal roots of Faust and
+Lampitelli's paradigms are roots of those segments. The inventory also lists the geminates, which
+are not further phonemes here. The vowels are six full qualities and the weak [ɨ], which occurs only
+where its absence would leave an impossible cluster.
 
 ## Main definitions
 
-* `b`, `cʼ`, …, `ʕ`: the consonants, and `consonants`, the set of them.
-* `a`, `e`, …, `ʌ`: the vowels, and `vowels`, the set of them.
+* `Tigrinya.Phonology.b`, `cʼ`, …, `ʕ`: the consonants, and `consonants`, the set of them.
+* `Tigrinya.Phonology.a`, `Tigrinya.Phonology.e`, …, `ʌ`: the vowels, and `vowels`, the set of them.
 
 ## Main results
 
-* `tir_phonemes_map`: the consonants and vowels are the segments of inventory 1350's phonemes
-  other than the geminates.
+* `Tigrinya.Phonology.tir_phonemes_map`: the consonants and vowels are the segments of inventory
+  1350's phonemes other than the geminates.
 
 ## References
 

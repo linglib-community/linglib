@@ -6,44 +6,42 @@ public import Linglib.Core.Probability.ConditionalProbability
 /-!
 # The selection of a family of measures
 
-This file defines the selection of a family of measures `κ : Set X → Measure X`, one for each set
-of cases: the selected cases of `R` are those to which `κ R` gives positive mass.
+A family of measures `κ : Set X → Measure X`, one for each set of cases, selects the cases that have
+positive mass. The selected cases of `R` are those to which `κ R` gives positive mass.
 
 ## Main definitions
 
-* `Nonmonotonic.Selection.ofMeasures κ`: the selection with
-  `select R = {x ∈ R | κ R {x} ≠ 0}`.
+* `Nonmonotonic.Selection.ofMeasures κ`: the selection with `select R = {x ∈ R | κ R {x} ≠ 0}`.
 
 ## Main results
 
 * `Nonmonotonic.Selection.ofMeasures_cond`: the family `fun R ↦ μ[|R]` of one conditioned measure
   has the selection of a fixed set, the cases of positive measure.
-* `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a family with
-  `κ (R ∩ B) = (κ R)[|B]` whenever `κ R B ≠ 0` that gives each nonempty set positive mass has the
-  selection of a well-founded total preorder.
+* `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a family with `κ (R ∩ B) = (κ R)[|B]`
+  whenever `κ R B ≠ 0` that gives each nonempty set positive mass has the selection of a
+  well-founded total preorder.
 * `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: when every case has positive
-  measure, `S` holds of every selected case of `R` if and only if `Sᶜ` has conditional
-  probability zero among them.
-* `Nonmonotonic.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of
-  `κ R` is the principal filter of the selected cases of `R`.
+  measure, `S` holds of every selected case of `R` if and only if `Sᶜ` has conditional probability
+  zero among them.
+* `Nonmonotonic.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of `κ R`
+  is the principal filter of the selected cases of `R`.
 
 ## Implementation notes
 
 * A family that conditions coherently and gives each nonempty set positive mass is, up to
-  normalization, a conditional probability space in the sense of Rényi in which every nonempty
-  set is a condition, a Popper space in van Fraassen's terminology, and on a finite set a
-  conditional probability system of Myerson. The coherence condition is their product rule.
-* On a finite set of cases such a family is a list of probability measures with disjoint
-  supports, consulted in order, a lexicographic conditional probability system of Blume,
-  Brandenburger and Dekel.
-* The selection of such a family satisfies Arrow's intersection condition, and by Spohn a
-  selection with that condition and a selected case in every nonempty set is the selection of a
-  well-ordered partition.
-* The cases are countable and every set is measurable, so that a set of positive mass has a case
-  of positive mass. The ranking is well-founded because every set of cases is a condition;
-  Rényi's ordered family of measures is not well-founded in general.
-* Arrow's ordering ranks the chosen cases greatest; the selected cases here are the minimal
-  ones.
+  normalization, a conditional probability space in the sense of Rényi in which every nonempty set
+  is a condition, a Popper space in van Fraassen's terminology, and on a finite set a conditional
+  probability system of Myerson. The coherence condition is their product rule.
+* On a finite set of cases such a family is a list of probability measures with disjoint supports,
+  consulted in order, a lexicographic conditional probability system of Blume, Brandenburger and
+  Dekel.
+* The selection of such a family satisfies Arrow's intersection condition, and by Spohn a selection
+  with that condition and a selected case in every nonempty set is the selection of a well-ordered
+  partition.
+* The cases are countable and every set is measurable, so that a set of positive mass has a case of
+  positive mass. The ranking is well-founded because every set of cases is a condition; Rényi's
+  ordered family of measures is not well-founded in general.
+* Arrow's ordering ranks the chosen cases greatest; the selected cases here are the minimal ones.
 
 ## References
 

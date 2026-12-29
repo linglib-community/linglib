@@ -12,24 +12,23 @@ public import Linglib.Morphology.Root.Consonantal
 /-!
 # Tigre phonology
 
-This file defines the 26 consonants and seven vowels of Tigre, as in PHOIBLE's inventory 576,
-as segments named by their IPA symbols, with feature values from the PHOIBLE chart, and the
-verbal roots of [faust-lampitelli-2026]'s Tigre paradigms as roots of those segments. The
-inventory's coronal stops and nasal are dental. The vowels are the six full qualities and the
-weak [ɨ] that Faust and Lampitelli give Tigre as they give Tigrinya: inventory 576 instead lists
-the full vowels as long and gives its two central vowels, ə and ɜ, the same feature values.
-Faust and Lampitelli write the ejectives with a superscript ʔ or ʕ;
-their kˀ is /kʼ/, their tˀ and tˁ are /tʼ/, and their sˁ is /tsʼ/, the inventory's one
-ejective sibilant.
+Tigre has 26 consonants and seven vowels, as in PHOIBLE's inventory 576. They are segments named by
+their IPA symbols, with feature values from the PHOIBLE chart, and the verbal roots of Faust and
+Lampitelli's paradigms are roots of those segments. The inventory's coronal stops and nasal are
+dental. The vowels are the six full qualities and the weak [ɨ] that Faust and Lampitelli give Tigre
+as they give Tigrinya. Inventory 576 instead lists the full vowels as long and gives its two central
+vowels, ə and ɜ, the same feature values. Faust and Lampitelli write the ejectives with a
+superscript ʔ or ʕ. Their kˀ is /kʼ/, their tˀ and tˁ are /tʼ/, and their sˁ is /tsʼ/, the
+inventory's one ejective sibilant.
 
 ## Main definitions
 
-* `b`, `d̠ʒ`, …, `ʕ`: the consonants, and `consonants`, the set of them.
-* `a`, `ʌ`, …, `ɨ`: the vowels, and `vowels`, the set of them.
+* `Tigre.Phonology.b`, `d̠ʒ`, …, `ʕ`: the consonants, and `consonants`, the set of them.
+* `Tigre.Phonology.a`, `ʌ`, …, `ɨ`: the vowels, and `vowels`, the set of them.
 
 ## Main results
 
-* `tig_phonemes_map`: the consonants are the segments of inventory 576's consonants.
+* `Tigre.Phonology.tig_phonemes_map`: the consonants are the segments of inventory 576's consonants.
 
 ## References
 

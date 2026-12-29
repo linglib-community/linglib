@@ -19,13 +19,13 @@ public import Mathlib.Tactic.Order
 /-!
 # Projectivity and its relaxations
 
-The words of a sentence carry two orders. In this file `α` is the set of words with the order of
-dominance, in which `v ⋖ w` when `v` is the head of `w`, and an arrangement `σ : Arrangement α n`
-gives each word its position. The *yield* of a word `v` is the set `Set.Ici v` of the words it
-dominates: the words of the phrase that `v` heads.
+The words of a sentence carry two orders. The set `α` of words has the order of dominance, in which
+`v ⋖ w` if `v` is the head of `w`, and an arrangement `σ : Arrangement α n` gives each word its
+position. The *yield* of a word `v` is the set `Set.Ici v` of the words it dominates: the words of
+the phrase that `v` heads.
 
-`σ` is *projective* if the positions of every yield form an interval, so that every phrase is an
-unbroken stretch of the sentence. Three weaker constraints are in use.
+An arrangement `σ` is *projective* if the positions of every yield form an interval, so that every
+phrase is an unbroken stretch of the sentence. Three weaker constraints are in use.
 
 * `σ` is *planar* if no two arcs cross. An arc between `a` and `b` crosses an arc between `c` and
   `d` when their ends alternate, `a < c < b < d`.
@@ -34,19 +34,18 @@ unbroken stretch of the sentence. Three weaker constraints are in use.
 * The *gap degree* of `σ` is the greatest number of gaps in a yield. A gap of a yield is a maximal
   run of positions outside it that lie between two of its positions.
 
-An arrangement is projective exactly when its gap degree is zero, and planar exactly when it has no
-crossing arcs. Every projective arrangement is planar and every planar arrangement is well-nested.
-Crossings do not depend on which end of an arc is the head, so they are counted in the Hasse
-diagram of the tree, an undirected graph.
+An arrangement is projective if and only if its gap degree is zero. Every projective arrangement is
+planar and every planar arrangement is well-nested. Crossings do not depend on which end of an arc
+is the head.
 
 ## Main definitions
 
 * `WordOrder.Arrangement.IsProjective`: the positions of every yield are order-connected.
 * `WordOrder.Arrangement.gapDegree`: the greatest number of gaps in a yield.
-* `WordOrder.Arrangement.IsPlanar`: no two arcs cross. `WordOrder.Arrangement.crossings` counts
-  the pairs that do.
-* `WordOrder.Arrangement.Interleave`, `WordOrder.Arrangement.IsWellNested`: interleaving yields,
-  and the constraint on them.
+* `WordOrder.Arrangement.IsPlanar`: no two arcs cross. `WordOrder.Arrangement.crossings` counts the
+  pairs that do.
+* `WordOrder.Arrangement.Interleave`, `WordOrder.Arrangement.IsWellNested`: interleaving yields, and
+  the constraint on them.
 
 ## Main statements
 
@@ -56,8 +55,8 @@ diagram of the tree, an undirected graph.
   count.
 * `WordOrder.Arrangement.IsProjective.isPlanar`, `WordOrder.Arrangement.IsPlanar.isWellNested`:
   projective arrangements are planar and planar arrangements are well-nested.
-* `WordOrder.Arrangement.IsPlanar.root_mem_Ioo`: in a planar arrangement, the root lies inside
-  every gap.
+* `WordOrder.Arrangement.IsPlanar.root_mem_Ioo`: in a planar arrangement, the root lies inside every
+  gap.
 * `WordOrder.Arrangement.IsPlanar.isProjective_of_isBot`: a planar arrangement whose first word is
   the root is projective.
 * `WordOrder.Arrangement.isProjective_mirror`, `WordOrder.Arrangement.isPlanar_mirror`: the mirror

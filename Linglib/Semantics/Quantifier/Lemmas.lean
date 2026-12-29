@@ -4,11 +4,11 @@ public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Conservative
 
 /-!
-# Left monotonicity and the universals of *every*, *some* and *no*
+# Left monotonicity of *every*, *some* and *no*
 
-This file proves which of Peters and Westerståhl's left monotonicities *every*, *some* and *no*
-have, and that each satisfies Barwise and Cooper's determiner universal and monotonicity
-constraint.
+Peters and Westerståhl distinguish several ways in which a determiner denotation may be monotone in
+its restrictor, and *every*, *some* and *no* differ in which of them they have. Each satisfies
+Barwise and Cooper's determiner universal and monotonicity constraint.
 
 ## Main results
 

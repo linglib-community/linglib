@@ -5,16 +5,16 @@ public import Linglib.Pragmatics.BidirectionalOT.Basic
 /-!
 # The mutual recursion of the two principles
 
-In the weak version of bidirection as [blutner-2000] states it, the speaker's side is evaluated
-against the pairs the hearer's side keeps and the hearer's against those the speaker's keeps: `Q`
-collects the pairs that `I` does not block for the speaker, the Q-principle, and `I` the pairs
-that `Q` does not block for the hearer, the I-principle.
+In the *weak* version of bidirection, as Blutner states it, the speaker's side is evaluated against
+the pairs the hearer's side keeps and the hearer's against those the speaker's keeps. `Q` collects
+the pairs that `I` does not block for the speaker, the Q-principle, and `I` the pairs that `Q` does
+not block for the hearer, the I-principle.
 
-The recursion has a solution for every pair of preferences, as a fixed point of a monotone map.
-When each of the two has a transitive preference well-founded on the generator, the two sides of
-a solution meet in a stable set of the generator. So a stable set exists even where the
-preference of either is not well-founded, and the speaker and the hearer rank the pairs against
-each other; it is then a stable matching of forms with meanings, and need not be the only one.
+The recursion has a solution for every pair of preferences, as a fixed point of a monotone map. When
+each of the two has a transitive preference well-founded on the generator, the two sides of a
+solution meet in a stable set of the generator. So a stable set exists even where the preference of
+either is not well-founded, and the speaker and the hearer rank the pairs against each other. It is
+then a stable matching of forms with meanings, and need not be the only one.
 
 ## Main definitions
 
@@ -22,15 +22,15 @@ each other; it is then a stable matching of forms with meanings, and need not be
 
 ## Main results
 
-* `BidirectionalOT.IsWeakSolution.eq_of_forall_not_hearer`: when the hearer has no preferences,
-  the mutual recursion is one step of the speaker's side.
+* `BidirectionalOT.IsWeakSolution.eq_of_forall_not_hearer`: when the hearer has no preferences, the
+  mutual recursion is one step of the speaker's side.
 * `BidirectionalOT.IsWeakSolution.unique`: a well-founded preference gives the mutual recursion at
   most one solution.
 * `BidirectionalOT.IsWeakSolution.isStableSet_inter`: when each of the two has a transitive and
   well-founded preference, the pairs satisfying both principles are a stable set.
 * `BidirectionalOT.exists_isStableSet`: a stable set then exists.
-* `BidirectionalOT.isStableSet_iff_exists_isWeakSolution`: the stable sets are then exactly the
-  sets in which the two sides of a solution meet.
+* `BidirectionalOT.isStableSet_iff_exists_isWeakSolution`: the stable sets are then exactly the sets
+  in which the two sides of a solution meet.
 * `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when the preference of either is
   well-founded as well, the pairs satisfying both principles are the super-optimal pairs.
 

@@ -17,63 +17,67 @@ public import Mathlib.Tactic.MkIffOfInductiveProp
 /-!
 # Distributional definitions of the word and its parts
 
-Haspelmath defines the word and its parts for comparing languages by the distribution of morphs
-over a language's free forms, the forms that can be used on their own. A morph is bound when it is
-not a free form, and a root is a morph that denotes an action, an object or a property. A morph
-occurs on a root when it is next to the root or next to an affix that occurs on the root, and an
-affix is a bound morph that is not a root and always occurs on roots of one class. A clitic is a
-bound morph that is neither a root nor an affix, and a word is a free morph, a clitic, or a root
-with its affixes.
+Haspelmath defines the word and its parts for comparing languages by the distribution of morphs over
+a language's free forms, the forms that can be used on their own. A morph is *bound* if it is not a
+free form, and a *root* is a morph that denotes an action, an object or a property. A morph occurs
+on a root when it is next to the root or next to an affix that occurs on the root, and an *affix* is
+a bound morph that is not a root and always occurs on roots of one class. A *clitic* is a bound
+morph that is neither a root nor an affix, and a *word* is a free morph, a clitic, or a root with
+its affixes.
 
-The definitions take the free forms `F`, a list of sequences of morphs, and a function `cls`
-giving the class of each root. The definition of an affix refers to the affixes. For a set `A` of
-morphs, the step of `A` is the set of bound morphs that are not roots and have a root class such
-that each of their occurrences is next, through the morphs of `A`, to a root of that class. The
-step is monotone, and we define the affixes as its greatest fixed point, the largest set of morphs
-each of which is an affix given that the others are.
+The definitions take the free forms `F`, a list of sequences of morphs, and a function `cls` giving
+the class of each root. The definition of an affix refers to the affixes. For a set `A` of morphs,
+the step of `A` is the set of bound morphs that are not roots and have a root class such that each
+of their occurrences is next, through the morphs of `A`, to a root of that class. The step is
+monotone, and the affixes are its greatest fixed point, the largest set of morphs each of which is
+an affix given that the others are.
 
 ## Main definitions
 
-* `Distributional.RootClass`: the classes of roots denoting actions, objects and properties.
-* `Distributional.Form`: a morph with the class of what it denotes.
-* `Distributional.IsRoot`, `Distributional.rootClass`: the contentful morphs that occur without
-  another contentful morph, and their classes.
-* `Distributional.OccursOn`: a morph is next to another through a set of morphs.
-* `Distributional.Selects`: a morph selects a root class when each of its occurrences occurs on a
-  root of that class.
-* `Distributional.AffixStep`, `Distributional.affixStep`: one step of the definition of an affix,
-  and the step as a monotone map on sets of morphs.
-* `Distributional.affixes`: the affixes, the greatest fixed point of the step.
-* `Distributional.affixList`: the affixes computed by discarding, round after round, the morphs
-  that fail the step.
-* `Distributional.IsClitic`: a bound morph that is neither a root nor an affix.
-* `Distributional.sideAffixes`: the prefixes, which always precede a root of their class or a
-  prefix that does, and the suffixes, which always follow one.
-* `Distributional.Settled`: every affix is a prefix or a suffix and none is both.
-* `Distributional.affixesAt`, `Distributional.affixSets`: the affixes that augment a morph of a
-  free form, and the sets of affixes that augment a root in the free forms.
-* `Distributional.IsRequiredAffix`: a member of a minimal set of affixes a root occurs with.
-* `Distributional.words`: the division of a free form into its maximal runs of joined morphs.
-* `Distributional.IsWord`: a free morph, a clitic, or a root with its affixes.
+* `Morphology.Distributional.RootClass`: the classes of roots denoting actions, objects and
+  properties.
+* `Morphology.Distributional.Form`: a morph with the class of what it denotes.
+* `Morphology.Distributional.IsRoot`, `Morphology.Distributional.rootClass`: the contentful morphs
+  that occur without another contentful morph, and their classes.
+* `Morphology.Distributional.OccursOn`: a morph is next to another through a set of morphs.
+* `Morphology.Distributional.Selects`: a morph selects a root class when each of its occurrences
+  occurs on a root of that class.
+* `Morphology.Distributional.AffixStep`, `Morphology.Distributional.affixStep`: one step of the
+  definition of an affix, and the step as a monotone map on sets of morphs.
+* `Morphology.Distributional.affixes`: the affixes, the greatest fixed point of the step.
+* `Morphology.Distributional.affixList`: the affixes computed by discarding, round after round, the
+  morphs that fail the step.
+* `Morphology.Distributional.IsClitic`: a bound morph that is neither a root nor an affix.
+* `Morphology.Distributional.sideAffixes`: the prefixes, which always precede a root of their class
+  or a prefix that does, and the suffixes, which always follow one.
+* `Morphology.Distributional.Settled`: every affix is a prefix or a suffix and none is both.
+* `Morphology.Distributional.affixesAt`, `Morphology.Distributional.affixSets`: the affixes that
+  augment a morph of a free form, and the sets of affixes that augment a root in the free forms.
+* `Morphology.Distributional.IsRequiredAffix`: a member of a minimal set of affixes a root occurs
+  with.
+* `Morphology.Distributional.words`: the division of a free form into its maximal runs of joined
+  morphs.
+* `Morphology.Distributional.IsWord`: a free morph, a clitic, or a root with its affixes.
 
 ## Main results
 
-* `Distributional.mem_affixes_iff`: an affix is a bound morph that is not a root and selects a
-  root class through the affixes.
-* `Distributional.isGreatest_affixes`: the affixes are the greatest set of morphs each of which
-  passes the step taken through the set.
-* `Distributional.mem_affixList`: the computation yields the affixes.
-* `Distributional.mem_affixes_of_subset`: an affix on some free forms is an affix on each part of
-  them in which it occurs, so a morph that is not an affix on some free forms is not an affix on
-  more.
-* `Distributional.notMem_affixes_of_not_affixStep`: a morph that fails the step even when every
-  morph that is not a root is taken to be an affix is not an affix.
-* `Distributional.isWord_singleton_iff`: a root on its own is a word exactly when it has no
-  required affix.
-* `Distributional.Settled.isWord_of_mem_words`, `Distributional.IsWord.exists_mem_words`: when the
-  sides are settled, the longest words of a free form divide it without gap or overlap.
-* `Distributional.wordsAt_map_eq_map_words`: this division is the one the spelling marks when the
-  affixes are spelled as such and no other morph is.
+* `Morphology.Distributional.mem_affixes_iff`: an affix is a bound morph that is not a root and
+  selects a root class through the affixes.
+* `Morphology.Distributional.isGreatest_affixes`: the affixes are the greatest set of morphs each of
+  which passes the step taken through the set.
+* `Morphology.Distributional.mem_affixList`: the computation yields the affixes.
+* `Morphology.Distributional.mem_affixes_of_subset`: an affix on some free forms is an affix on each
+  part of them in which it occurs, so a morph that is not an affix on some free forms is not an
+  affix on more.
+* `Morphology.Distributional.notMem_affixes_of_not_affixStep`: a morph that fails the step even when
+  every morph that is not a root is taken to be an affix is not an affix.
+* `Morphology.Distributional.isWord_singleton_iff`: a root on its own is a word exactly when it has
+  no required affix.
+* `Morphology.Distributional.Settled.isWord_of_mem_words`,
+  `Morphology.Distributional.IsWord.exists_mem_words`: when the sides are settled, the longest words
+  of a free form divide it without gap or overlap.
+* `Morphology.Distributional.wordsAt_map_eq_map_words`: this division is the one the spelling marks
+  when the affixes are spelled as such and no other morph is.
 
 ## Implementation notes
 
@@ -81,17 +85,16 @@ each of which is an affix given that the others are.
   can be used on its own counts as bound unless the sample lists it as a free form.
 * One function `cls` says which morphs are roots and of what class, in any type of classes;
   `RootClass` and `Form` are the classes and morphs of the papers' examples. A root is a morph that
-  denotes an action, an object or a property in [haspelmath-2021c], where `cls` is the class a
-  morph denotes, and such a morph that occurs without another in [haspelmath-2023], where `cls`
-  is `rootClass`.
-* The definition is printed as two conditions, that an affix must occur on a root and that it
-  cannot occur on roots of different classes. `Selects` asks for one root class with a root of
-  that class at each occurrence, so an occurrence between roots of two classes counts for either.
-  If every root next to an occurrence had to be of the one class, enlarging `A` could both add
-  morphs to the step and remove them, and the definition could have several incomparable
-  solutions.
-* The least fixed point of the step would leave out two suffixes that follow a root in either
-  order, each of which occurs on the root only through the other in one of the two forms.
+  denotes an action, an object or a property in [haspelmath-2021c], where `cls` is the class a morph
+  denotes, and such a morph that occurs without another in [haspelmath-2023], where `cls` is
+  `rootClass`.
+* The definition is printed as two conditions, that an affix must occur on a root and that it cannot
+  occur on roots of different classes. `Selects` asks for one root class with a root of that class
+  at each occurrence, so an occurrence between roots of two classes counts for either. If every root
+  next to an occurrence had to be of the one class, enlarging `A` could both add morphs to the step
+  and remove them, and the definition could have several incomparable solutions.
+* The least fixed point of the step would leave out two suffixes that follow a root in either order,
+  each of which occurs on the root only through the other in one of the two forms.
 * Occurrence on a root is neutral as to side, so in German *Kim-s Ring* the suffix occurs on both
   roots. A word needs the root an affix belongs to, and we take it from the side of the affix: a
   suffix augments the root it follows and not the root it precedes. Where the free forms do not

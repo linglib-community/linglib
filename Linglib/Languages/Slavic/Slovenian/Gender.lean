@@ -5,11 +5,11 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Slovene noun gender
 
-Slovene has three genders, masculine, feminine and neuter, distinguished in the singular, the
-dual and the plural of agreeing predicates. This file gives the genders and the nouns of
-Corbett's examples of resolved agreement after Lenček: the names *Tonček*, *Igor*, *Marina*,
-*Marta* and *Marjanca*, *brat* 'brother', *dekletce* 'little girl', a neuter denoting a female,
-and the inanimates *streha* 'roof', *gnezdo* 'nest', *drevo* 'tree' and *okno* 'window'.
+Slovene has three genders, masculine, feminine and neuter, distinguished in the singular, the dual
+and the plural of agreeing predicates. The nouns here are those of Corbett's examples of resolved
+agreement after Lenček. They are the names *Tonček*, *Igor*, *Marina*, *Marta* and *Marjanca*,
+*brat* 'brother', *dekletce* 'little girl', a neuter denoting a female, and the inanimates *streha*
+'roof', *gnezdo* 'nest', *drevo* 'tree' and *okno* 'window'.
 
 ## References
 

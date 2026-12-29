@@ -13,29 +13,26 @@ public import Linglib.Syntax.Projection.Tree
 /-!
 # Quantifier Raising
 
-Quantifier Raising moves a constituent to the edge of a tree that contains it, leaving a trace
-that a binder of the same index abstracts over, so that the moved constituent combines with the
-rest of the tree as its scope. The movement is covert: a tree is pronounced as it stands and
-interpreted as one of its logical forms, the trees that steps of raising derive from it.
+*Quantifier Raising* moves a constituent to the edge of a tree that contains it, leaving a trace
+that a binder of the same index abstracts over, so that the moved constituent combines with the rest
+of the tree as its scope. The movement is covert, so a tree is pronounced as it stands and
+interpreted as one of its *logical forms*, the trees that steps of raising derive from it.
 
-A step rewrites a subtree in place. It takes a constituent of the subtree to the subtree's edge,
-and it may not take the constituent out of a scope island. A theory of islands says which phrases
-are islands for which constituents, since a clause may confine one quantifier and not another. The
+A step rewrites a subtree in place. It takes a constituent of the subtree to the subtree's edge, and
+it may not take the constituent out of a scope island. A theory of islands says which phrases are
+islands for which constituents, since a clause may confine one quantifier and not another. The
 islands around a constituent generate a command relation, and raising to the edge of a tree passes
 no island when the constituent commands the root under it.
 
 The same relation gives the scope that any number of steps can produce. On the theories where the
 islands for the words in `K` are the phrases with a category in `Q`, a constituent can take scope
-over another exactly when it commands it under the islands for it, in the sentence as it is
-pronounced. One direction raises the constituent to the edge of the least subtree that contains
-both. For the other, no step takes a word out of an island: in every logical form a word in `K` has
-at least as many phrases with a category in `Q` around it as it had in the tree, counting those
-whose words are all among the words of the original island.
+over another if and only if it commands it under the islands for it, in the sentence as it is
+pronounced.
 
 ## Main definitions
 
-* `PhraseStructure.Tree.raise`, `PhraseStructure.Tree.raiseOf`: the constituent at an address,
-  or a given constituent, raised to the edge of the tree.
+* `PhraseStructure.Tree.raise`, `PhraseStructure.Tree.raiseOf`: the constituent at an address, or a
+  given constituent, raised to the edge of the tree.
 * `PhraseStructure.Tree.PassesNoIsland`: a constituent passes no island on its way to the edge.
 * `PhraseStructure.Tree.Raises`: one step of raising, within any subtree.
 * `PhraseStructure.Tree.IsLogicalForm`: the trees that raising derives from a tree.
@@ -73,8 +70,8 @@ vacuous, both of which [heim-kratzer-1998] prohibit.
 
 `IslandFor` reads the constituent through the words it contains, so a word that occurs twice in a
 sentence is not told apart from its other occurrence, and the characterization of scope asks that
-the words of the constituent occur once. It also asks that the constituent be no lower segment of
-an adjunction, which raising would make a phrase of its own.
+the words of the constituent occur once. It also asks that the constituent be no lower segment of an
+adjunction, which raising would make a phrase of its own.
 
 ## References
 

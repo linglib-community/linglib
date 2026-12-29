@@ -10,35 +10,37 @@ public import Linglib.Phonology.Subregular.Function.ISL
 /-!
 # Output strictly local functions
 
-A function `f : List α → List β` is *`k`-output strictly local* (`k`-OSL) when its residuals
-factor through the last `k - 1` symbols of its prefix function `f.prefixFunction`, the output
-already determined by the input read so far. This is the tail condition by which Chandlee, Eyraud
-and Heinz define the class. Progressive spreading is the motivating case, since its trigger is
-adjacent in the output however far back it lies in the input.
+A function on words is *`k`-output strictly local* (`k`-OSL) if its residuals factor through the
+last `k - 1` symbols of the output already determined by the input read so far. Progressive
+spreading is the motivating case, since its trigger is adjacent in the output however far back it
+lies in the input. The condition is the one by which Chandlee, Eyraud and Heinz define the class.
 
-An `OSLRule k α β` emits, for each input symbol, a block computed from that symbol and the last
-`k - 1` symbols emitted, and `OSLRule.apply` is the function it computes. A rule writes nothing
-before the first symbol and nothing at the end of the word. A function is `k`-OSL exactly when a
-rule computes its prefix function from the initial output `f.prefixFunction []` and the function
-appends a final output read off the window (`isLeftOutputStrictlyLocal_iff_exists_rule`), and the
-functions of the rules themselves are the `k`-OSL functions that fix `[]` and preserve prefixes
-(`exists_oslRule_apply_eq_iff`).
+An *OSL rule* emits, for each input symbol, a block computed from that symbol and the last `k - 1`
+symbols emitted, and writes nothing before the first symbol or at the end of the word.
 
-The classes nest in `k` (`IsLeftOutputStrictlyLocal.mono`) and are subsequential over a finite
-output alphabet (`IsLeftOutputStrictlyLocal.isLeftSubsequential`). They are compared with the
-input strictly local functions in `Linglib.Phonology.Subregular.Function.StrictlyLocalSeparation`.
+## Main definitions
 
-`OSLRule.applyOnTier` runs a rule with its window over the tier projection of its output, after
-Burness and McMullin.
+* `Subregular.IsLeftOutputStrictlyLocal`: the `k`-OSL functions.
+* `Subregular.OSLRule`, `Subregular.OSLRule.apply`: rules and the functions they compute.
+* `Subregular.OSLRule.applyOnTier`: a rule with its window over a tier projection of its output,
+  after Burness and McMullin.
+
+## Main results
+
+* `Subregular.isLeftOutputStrictlyLocal_iff_exists_rule`: a function is `k`-OSL if and only if a
+  rule computes its prefix function and it appends a final output read off the window.
+* `Subregular.IsLeftOutputStrictlyLocal.mono`: the classes nest in `k`.
+* `Subregular.IsLeftOutputStrictlyLocal.isLeftSubsequential`: over a finite output alphabet they are
+  subsequential.
 
 ## Implementation notes
 
-The definition is the tail condition alone. It does not ask that `f` be subsequential, which
-follows over a finite output alphabet since the windows are then finitely many.
+The definition is the tail condition alone. It does not ask that `f` be subsequential, which follows
+over a finite output alphabet since the windows are then finitely many.
 
-The rule of `isLeftOutputStrictlyLocal_iff_exists_rule` computes the prefix function, not some
-other function that `f` extends by a final output. This is the onwardness of Chandlee, Eyraud and
-Heinz's transducers, and it is what makes the window of the rule the window of the definition.
+The rule of `isLeftOutputStrictlyLocal_iff_exists_rule` computes the prefix function, not some other
+function that `f` extends by a final output. This is the onwardness of Chandlee, Eyraud and Heinz's
+transducers, and it is what makes the window of the rule the window of the definition.
 
 `0`-OSL and `1`-OSL coincide.
 

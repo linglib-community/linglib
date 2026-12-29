@@ -11,10 +11,10 @@ public import Linglib.Semantics.Situation.World
 /-!
 # The index of a situation
 
-A situation has a world and, where situations have times, a time. This file defines the index of
-evaluation of a situation, its world paired with its time. Where the time of a part of a situation
-is within the time of the situation, a situation and a situation it is part of have indices in one
-world whose times are ordered, so parthood of situations is a temporal step between their indices.
+A situation has a world and, where situations have times, a time. The *index* of a situation is its
+world paired with its time. Where the time of a part of a situation is within the time of the
+situation, a situation and a situation it is part of have indices in one world whose times are
+ordered, so parthood of situations is a temporal step between their indices.
 
 ## Main definitions
 
@@ -22,10 +22,9 @@ world whose times are ordered, so parthood of situations is a temporal step betw
 
 ## Implementation notes
 
-The time is any monotone map into a preorder, as the run time is into the intervals under
-inclusion. An index has no parts, and the worlds of a situation semantics over indices are given
-by the world coordinate and not as maximal indices: over a line without endpoints no interval is
-maximal.
+The time is any monotone map into a preorder, as the run time is into the intervals under inclusion.
+An index has no parts, and the worlds of a situation semantics over indices are given by the world
+coordinate and not as maximal indices: over a line without endpoints no interval is maximal.
 
 ## References
 

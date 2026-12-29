@@ -12,11 +12,9 @@ worlds like its own: those that contain a counterpart of it. What is necessary i
 a glass, is what holds wherever there is a glass like it.
 
 Let `w a` be the world that the anchor `a` is part of and let `C` relate things to their
-counterparts. A world contains a counterpart of `a` when it is reached from `a` by `C` followed by
-`w`, so the domain of factual modality is the composite relation `C ○ w.graph`. Further facts about
-the anchor and its circumstances can narrow the domain. They are given by a conversational
-background `F`, where `F a` is the set of facts retained from the world of `a`, and `domain w C F`
-is the intersection of the composite with the accessibility relation of `F`.
+counterparts. The domain of *factual modality* at `a` consists of the worlds of its counterparts.
+Further facts about the anchor and its circumstances can narrow the domain. They are given by a
+conversational background `F`, where `F a` is the set of facts retained from the world of `a`.
 
 With no facts retained, a proposition is necessary at `a` exactly when it is true at the world of
 every counterpart of `a`. Retaining more facts leaves fewer worlds. If everything is its own

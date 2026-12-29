@@ -9,9 +9,10 @@ public import Mathlib.Order.GaloisConnection.Defs
 # Predicative content
 
 `BE` is Montague's translation of *be*, which Partee recast as a type shift. It takes a quantifier
-`Q` to its predicative content, the set of the entities whose singleton `Q` holds of:
-`BE Q = {x | Q {x}}`. This file defines `BE` as a complete lattice homomorphism and relates it to
-the existential determiner denotation `Det.some`, Partee's `A`, which is a section of it.
+`Q` to its *predicative content*, the set of the entities whose singleton `Q` holds of:
+`BE Q = {x | Q {x}}`. The quantifier *a teacher* thus has the set of teachers as its predicative
+content. `BE` is a complete lattice homomorphism, and the existential determiner denotation,
+Partee's `A`, is a section of it.
 
 ## Main results
 
@@ -25,8 +26,8 @@ the existential determiner denotation `Det.some`, Partee's `A`, which is a secti
 
 ## Implementation notes
 
-Partee's Fact 2, the uniqueness of `BE`, is stated for complete homomorphisms: on an infinite
-domain a Boolean homomorphism can agree with `BE` on the individuals and differ elsewhere.
+Partee's Fact 2, the uniqueness of `BE`, is stated for complete homomorphisms: on an infinite domain
+a Boolean homomorphism can agree with `BE` on the individuals and differ elsewhere.
 
 ## References
 

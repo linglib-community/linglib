@@ -5,11 +5,10 @@ public import Linglib.Semantics.Tense.Connective
 /-!
 # English temporal connectives
 
-Lexical entries for the English temporal connectives of [heinamaki-1974] and [karttunen-1974]:
-*before*, *after*, *as soon as*, *when*, *whenever*, *while*, *as long as*, *since*, and *until*
-with its variant *till*. English has one *until* for both of Karttunen's uses, the durative and,
-under negation, the punctual; the entry records the durative one, and the punctual use is the
-polarity item `English.PolarityItems.until_`.
+The English temporal connectives that Heinämäki and Karttunen discuss are *before*, *after*, *as
+soon as*, *when*, *whenever*, *while*, *as long as*, *since*, and *until* with its variant *till*.
+English has one *until* for both of Karttunen's uses, the durative and, under negation, the
+punctual. The entry here is the durative one, and the punctual use is entered as a polarity item.
 
 ## References
 

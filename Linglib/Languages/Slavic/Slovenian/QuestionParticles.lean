@@ -6,9 +6,8 @@ public import Linglib.Syntax.Clause.Marker
 # Slovene question particles
 
 Slovene polar questions may be introduced by the clause-initial particle *ali*, optional in the
-default quiz question ([simik-2024] ex. 28), or by the colloquial *a* and *kaj*, neutral yet
-excluded from the quiz scenario ([simik-2024] §4.1). The strategy profile is in
-`Studies/Simik2024.lean`.
+default quiz question (Šimík ex. 28), or by the colloquial *a* and *kaj*, neutral yet excluded from
+the quiz scenario (Šimík §4.1).
 
 ## References
 

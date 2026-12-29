@@ -5,11 +5,11 @@ public import Linglib.Syntax.Category.Noun.Basic
 /-!
 # Mohawk noun stems
 
-This file defines the Mohawk noun stems of the incorporation examples of [pullum-gazdar-1982],
-who take them from the descriptions they cite. A noun is cited by its stem, the part that a verb
-incorporates: the paper segments *ka-nuhs-aʔ* 'house' with the stem *-nuhs-* between a prefix and
-a suffix, and the same stem is inside the verb of *k-nuhs-nuhweʔs* 'I like the house'. The forms
-are in the transcription of that paper.
+The Mohawk noun stems here are those of the incorporation examples of Pullum and Gazdar, who take
+them from the descriptions they cite. A noun is cited by its stem, the part that a verb
+incorporates: the paper segments *ka-nuhs-aʔ* 'house' with the stem *-nuhs-* between a prefix and a
+suffix, and the same stem is inside the verb of *k-nuhs-nuhweʔs* 'I like the house'. The forms are
+in the transcription of that paper.
 
 ## References
 

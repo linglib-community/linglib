@@ -13,26 +13,23 @@ public import Mathlib.Basic.Rel
 /-!
 # Diatheses
 
-A diathesis of a verb is the correspondence between its participants and the syntactic positions
-expressing them: here, an argument frame together with the slot each participant occupies, or
-none for a participant the construction leaves out. A verb's valency is its participants and its
-diatheses, the basic diathesis first, so one participant can be followed across the verb's
-constructions: the thing broken is the object of transitive *break* and the subject of
-intransitive *break*. Which diatheses a verb has, and which participant fills which slot, are
-lexical data; theories of argument linking are predicates on them. An alternation relates two
-diatheses of a verb, and a voice is an alternation the verb's form marks.
+A *diathesis* of a verb is the correspondence between its participants and the syntactic positions
+expressing them. It is given by an argument frame together with the slot each participant occupies,
+or none for a participant the construction leaves out. A verb's *valency* is its participants and
+its diatheses, the basic diathesis first, so one participant can be followed across the verb's
+constructions. The thing broken is the object of transitive *break* and the subject of intransitive
+*break*. Which diatheses a verb has, and which participant fills which slot, are lexical data. An
+*alternation* relates two diatheses of a verb, and a *voice* is an alternation the verb's form
+marks.
 
-A partial map of slots relinks a diathesis into a frame, moving the participant at each slot to
-the slot's image, or to no slot where the map has none. A map can permute slots, send a slot to
-no slot, or send two slots to one, the three modifications of a diathesis in Mel'čuk's sense, and
-relinking along one map and then another is relinking along their composite. Restricting a
-diathesis to the positions that satisfy a predicate unlinks the participants of the others.
+A partial map of slots relinks a diathesis into a frame, moving the participant at each slot to the
+slot's image, or to no slot where the map has none. A map can permute slots, send a slot to no slot,
+or send two slots to one, the three modifications of a diathesis in Mel'čuk's sense.
 
 ## Main definitions
 
-* `Diathesis n`: an argument frame, the slot of each of `n` participants, the slots the subjects
-  of its clausal complements depend on, and the verb's form where it departs from the citation
-  form.
+* `Diathesis n`: an argument frame, the slot of each of `n` participants, the slots the subjects of
+  its clausal complements depend on, and the verb's form where it departs from the citation form.
 * `Diathesis.ofLinks`, `Diathesis.ofSlots`: the diathesis whose slots, in order, hold the listed
   participants, with blanks or without.
 * `Diathesis.controlRel`: the control dependencies as a relation on the frame's sites.
@@ -41,39 +38,39 @@ diathesis to the positions that satisfy a predicate unlinks the participants of 
 * `Diathesis.IsRaising`: no participant fills that slot.
 * `Verb.Valency`: a verb's participants, with their entailment profiles, and its diatheses, the
   basic diathesis first.
-* `Verb.Valency.ofLinks`, `Verb.Valency.of`, `Verb.Valency.ofFrames`: a valency from frames with
-  the participants of their slots, with blanks or without, or from frames whose slots hold the
+* `Verb.Valency.ofLinks`, `Verb.Valency.of`, `Verb.Valency.ofFrames`: a valency from frames with the
+  participants of their slots, with blanks or without, or from frames whose slots hold the
   participants in order.
-* `Diathesis.relink`, `Diathesis.restrict`: a diathesis relinked along a partial map of slots,
-  and restricted to the positions that satisfy a predicate.
+* `Diathesis.relink`, `Diathesis.restrict`: a diathesis relinked along a partial map of slots, and
+  restricted to the positions that satisfy a predicate.
 
 ## Main results
 
-* `Diathesis.relink_relink`, `Diathesis.relink_some`: relinking is an action of the partial maps
-  of slots.
+* `Diathesis.relink_relink`, `Diathesis.relink_some`: relinking is an action of the partial maps of
+  slots.
 
 ## Implementation notes
 
-* A link runs from a participant to its slot, so two participants can share a slot, as in
-  Baker's reflexive-reciprocal formation; an implied participant occupies an implicit position
-  of the frame, and one understood as the subject itself or its members is cumulated with it.
+* A link runs from a participant to its slot, so two participants can share a slot, as in Baker's
+  reflexive-reciprocal formation; an implied participant occupies an implicit position of the frame,
+  and one understood as the subject itself or its members is cumulated with it.
 * Participants are numbered, and a diathesis is entered as the participants of its slots in slot
-  order, the subject first: `ofSlots .np [0, 1]` puts participant 0 in subject
-  position and participant 1 in object position.
+  order, the subject first: `ofSlots .np [0, 1]` puts participant 0 in subject position and
+  participant 1 in object position.
 * A diathesis may leave out a participant another diathesis of the verb expresses, as the
   intransitive of *break* leaves out the breaker, so a causative or anticausative pair is two
-  diatheses of one verb. Mel'čuk's narrower diathesis keeps the semantic actants fixed and
-  treats such a pair as two lexical units.
-* A diathesis records the slot each clausal complement's subject depends on, a control
-  dependency in Stiebels's sense, open as to how it is enforced, whether the subject is
-  pronounced or not (`Diathesis.controlRel`). The controller is the participant in that slot, as
-  Chierchia's controller is an argument of the verb, so that subject and object control are the
-  controller's argument role, never stored, and the controller can be followed across diatheses,
-  as Visser's and Bach's generalizations need. Under raising no participant fills the slot:
-  *seem* raises into its subject and *believe* into its object.
-* A diathesis records the verb's form where the verb takes another form in it, as Spanish
-  *romperse* beside *romper*, so an alternation the form marks stays within one valency, its
-  participants followed across both forms. Mel'čuk's diathesis is the rest, without the form.
+  diatheses of one verb. Mel'čuk's narrower diathesis keeps the semantic actants fixed and treats
+  such a pair as two lexical units.
+* A diathesis records the slot each clausal complement's subject depends on, a control dependency in
+  Stiebels's sense, open as to how it is enforced, whether the subject is pronounced or not
+  (`Diathesis.controlRel`). The controller is the participant in that slot, as Chierchia's
+  controller is an argument of the verb, so that subject and object control are the controller's
+  argument role, never stored, and the controller can be followed across diatheses, as Visser's and
+  Bach's generalizations need. Under raising no participant fills the slot: *seem* raises into its
+  subject and *believe* into its object.
+* A diathesis records the verb's form where the verb takes another form in it, as Spanish *romperse*
+  beside *romper*, so an alternation the form marks stays within one valency, its participants
+  followed across both forms. Mel'čuk's diathesis is the rest, without the form.
 * Relinking maps both slots of a control dependency, dropping the dependency when either has no
   image, so that relinking is an action of the partial maps of slots under composition.
 * Restricting takes the predicate on positions as an argument because theories differ on which

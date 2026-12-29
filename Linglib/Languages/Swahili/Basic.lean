@@ -8,41 +8,40 @@ public import Linglib.Languages.Bantu.Params
 /-!
 # Swahili noun classes
 
-This file defines the noun classes of Swahili, the genders that pair a singular class with its
-plural, and the subject prefixes of the verb. A class is one of the Bantu classes in the
-traditional numbering. A noun of a class carries its prefix, *ki-kapu* 'basket' in class 7 and
-*vi-kapu* 'baskets' in class 8, and controls its agreement, the prefix *ki-* or *vi-* on the
-adjective, the numeral and the verb. A controller gender is the pair of classes a noun takes
-its agreements from, and Corbett's outline of the gender forms, after Welmers, gives the noun
-prefixes and the verbal agreements of each. A verb agrees with its subject by a prefix, the
-class prefix for a nominal subject and a person prefix for a speech-act participant. In the
-negative indicative *ha-* precedes the subject prefix, changing in the three persons singular.
+A noun class of Swahili is one of the Bantu classes in the traditional numbering. A noun of a class
+carries its prefix, *ki-kapu* 'basket' in class 7 and *vi-kapu* 'baskets' in class 8, and controls
+its agreement, the prefix *ki-* or *vi-* on the adjective, the numeral and the verb. A *controller
+gender* is the pair of classes a noun takes its agreements from, and Corbett's outline of the gender
+forms, after Welmers, gives the noun prefixes and the verbal agreements of each. A verb agrees with
+its subject by a prefix, the class prefix for a nominal subject and a person prefix for a speech-act
+participant. In the negative indicative *ha-* precedes the subject prefix, changing in the three
+persons singular.
 
 ## Main definitions
 
 * `Swahili.subjPrefix`, `Swahili.classes`: the subject prefix of each class and the classes
-* `Swahili.Gender`, `Gender.singularClass`, `Gender.pluralClass`, `Gender.class`: the five
-  genders as pairs of classes
+* `Swahili.Gender`, `Swahili.Gender.singularClass`, `Swahili.Gender.pluralClass`,
+  `Swahili.Gender.class`: the five genders as pairs of classes
 * `Swahili.subjectPrefix`: the subject prefixes of the person cells, the third person those of
   classes 1 and 2
-* `Swahili.negSubjPrefix`, `Swahili.negativeSubjectPrefix`: the negative subject
-  prefixes of the classes and of the person cells
+* `Swahili.negSubjPrefix`, `Swahili.negativeSubjectPrefix`: the negative subject prefixes of the
+  classes and of the person cells
 
 ## Main results
 
 * `Swahili.Gender.injective_subjPrefix`: subject agreement distinguishes the five genders
-* `Swahili.negativeSubjectPrefix_eq_iff`: a negative person prefix is *ha-* before the
-  affirmative one exactly in the plural
+* `Swahili.negativeSubjectPrefix_eq_iff`: a negative person prefix is *ha-* before the affirmative
+  one exactly in the plural
 
 ## Implementation notes
 
-* The numbering is Scott's, after Carstens, with the *u-* class as 14 and no class 11; Corbett
-  and Welmers number that class 11 and pair it with class 10 as a gender of its own, and count
-  the infinitive class 15 as a gender with no plural. Neither is among the five genders here,
-  which are Scott's genders A to E.
-* The class prefixes are the typical forms of Corbett's table: *m-* before a consonant and
-  *mw-* before a vowel in classes 1 and 3, *ji-* or nothing in class 5, and a nasal that
-  assimilates to the stem in classes 9 and 10.
+* The numbering is Scott's, after Carstens, with the *u-* class as 14 and no class 11; Corbett and
+  Welmers number that class 11 and pair it with class 10 as a gender of its own, and count the
+  infinitive class 15 as a gender with no plural. Neither is among the five genders here, which are
+  Scott's genders A to E.
+* The class prefixes are the typical forms of Corbett's table: *m-* before a consonant and *mw-*
+  before a vowel in classes 1 and 3, *ji-* or nothing in class 5, and a nasal that assimilates to
+  the stem in classes 9 and 10.
 
 ## References
 

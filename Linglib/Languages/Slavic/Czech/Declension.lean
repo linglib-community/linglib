@@ -10,26 +10,23 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Czech declension
 
-This file defines the declension classes of Czech nouns after Short's grammar, with the
-conditions on velar stems that the Academy grammar *Mluvnice češtiny* states as rules.
+A Czech noun inflects for seven cases and two numbers (p. 465). Short's Tables 9.2 to 9.7 (pp.
+465–470) decline one model noun for each declension: *chlap* 'fellow' and *hrad* 'castle' for the
+hard masculines, "one class, subdivided according to animacy" (p. 465), *muž* 'man' and *stroj*
+'machine' for the soft masculines, *město* 'town', *srdce* 'heart' and *učení* 'study' for the
+neuter o-stems, *žena* 'woman', *hrdina* 'hero', *duše* 'soul' and *paní* 'lady' for the a-stems,
+*kost* 'bone' for the i-stems and *jehně* 'lamb' for the neuter t-stems. A class here is the
+declension of one model noun, and its endings are the table's, every alternant the table prints in
+the order it prints them. Short states two conditions on stems besides: a velar stem of the hard
+masculines takes the vocative singular *-u* (pp. 465–466), and the second palatalization of velars
+replaces *k*, *h*, *g* and *ch* by *c*, *z*, *z* and *š* (p. 462).
 
-A Czech noun inflects for seven cases and two numbers (p. 465). Short's Tables 9.2 to 9.7
-(pp. 465–470) decline one model noun for each declension: *chlap* 'fellow' and *hrad* 'castle'
-for the hard masculines, "one class, subdivided according to animacy" (p. 465), *muž* 'man' and
-*stroj* 'machine' for the soft masculines, *město* 'town', *srdce* 'heart' and *učení* 'study'
-for the neuter o-stems, *žena* 'woman', *hrdina* 'hero', *duše* 'soul' and *paní* 'lady' for the
-a-stems, *kost* 'bone' for the i-stems and *jehně* 'lamb' for the neuter t-stems. A class here is
-the declension of one model noun, and its endings are the table's, every alternant the table
-prints in the order it prints them. Short states two conditions on stems besides: a velar
-stem of the hard masculines takes the vocative singular *-u* (pp. 465–466), and the second
-palatalization of velars replaces *k*, *h*, *g* and *ch* by *c*, *z*, *z* and *š* (p. 462).
-
-*Mluvnice češtiny* states the vocative condition as a rule (pp. 292, 305), and a second one on
-velar stems that Short gives by example alone (Short, pp. 462, 467): a velar stem of the hard
-masculines and of the masculine a-stems takes the locative plural *-ích*, where the others take
-*-ech* (pp. 292, 295, 300, 305). It makes the alternation of the velar obligatory before *-ích*
-in the locative plural of the masculines and before *-i* in the nominative plural of the
-masculine animates (p. 279), and a stem is inflected with the second palatalization there.
+*Mluvnice češtiny* (the Academy grammar) states the vocative condition as a rule (pp. 292, 305), and
+a second one on velar stems that Short gives by example alone (Short, pp. 462, 467). A velar stem of
+the hard masculines and of the masculine a-stems takes the locative plural *-ích*, where the others
+take *-ech* (pp. 292, 295, 300, 305). It makes the alternation of the velar obligatory before *-ích*
+in the locative plural of the masculines and before *-i* in the nominative plural of the masculine
+animates (p. 279), and a stem is inflected with the second palatalization there.
 
 ## Main definitions
 
@@ -38,60 +35,59 @@ masculine animates (p. 279), and a stem is inflected with the second palatalizat
 * `Czech.Declension.Class.gender`: the gender each table is for
 * `Czech.Declension.Class.endings`: the endings of a class at each cell
 * `Czech.Declension.finalPhoneme`: the final phoneme of a stem
-* `Czech.Declension.IsVelar`, `Czech.Declension.Class.endingsOn`: the velar vocative singular
-  and locative plural
+* `Czech.Declension.IsVelar`, `Czech.Declension.Class.endingsOn`: the velar vocative singular and
+  locative plural
 * `Czech.Declension.palatalize`: the second palatalization of velars on a stem
 * `Czech.Declension.Class.Palatalizes`, `Czech.Declension.Class.inflect`,
   `Czech.Declension.Class.formsOn`: where a stem palatalizes, and the forms of a class on a stem
 
 ## Main results
 
-* `voc_eq_nom_plural`: the vocative plural is the nominative plural in every class
-* `animacy_plural`: the masculine animates and inanimates differ in the plural only in the
-  nominative and the vocative
-* `acc_eq_gen_singular_iff`: the animate accusative singular is the genitive, except in the
-  masculine a-stems
-* `dat_loc_singular_iff`: the dative and locative singular fall together in every class but the
-  hard masculine inanimates and the neuter o-stems
-* `dat_singular_u_ovi`: the masculine dative singular *-u* is that of the hard masculines, and
-  *-ovi* alone that of the masculine a-stems
-* `isVelar_singleton_iff`: the velar letters are *k*, *g*, *h* and *ch*, and they palatalize to
-  *c*, *z*, *z* and *š*
-* `endingsOn_voc_velar`, `formsOn_locPl_velar`, `palatalize_examples`: the grammars' examples
-  of the stem conditions
+* `Czech.Declension.voc_eq_nom_plural`: the vocative plural is the nominative plural in every class
+* `Czech.Declension.animacy_plural`: the masculine animates and inanimates differ in the plural only
+  in the nominative and the vocative
+* `Czech.Declension.acc_eq_gen_singular_iff`: the animate accusative singular is the genitive,
+  except in the masculine a-stems
+* `Czech.Declension.dat_loc_singular_iff`: the dative and locative singular fall together in every
+  class but the hard masculine inanimates and the neuter o-stems
+* `Czech.Declension.dat_singular_u_ovi`: the masculine dative singular *-u* is that of the hard
+  masculines, and *-ovi* alone that of the masculine a-stems
+* `Czech.Declension.isVelar_singleton_iff`: the velar letters are *k*, *g*, *h* and *ch*, and they
+  palatalize to *c*, *z*, *z* and *š*
+* `Czech.Declension.endingsOn_voc_velar`, `Czech.Declension.formsOn_locPl_velar`,
+  `Czech.Declension.palatalize_examples`: the grammars' examples of the stem conditions
 
 ## Implementation notes
 
-An ending is a list of orthographic segments, *ch* being one letter of the Czech alphabet
-(p. 459), as the forms data segment words, and the null ending is the empty list. The
-orthography spells a palatal *ď*, *ť* or *ň* on the following *ě* or *i* and on the consonant
-before *a*, *o*, *u* or finally (p. 459), so the stem of *jehně* is written *jehn-* before the
-*ě* of the singular endings and *jehň-* before the *a* of the plural ones. The endings are those
-of the tables, save on a velar stem, where the vocative singular *-u* and the locative plural
-*-ích* of *Mluvnice češtiny*'s rules replace the table's *-e* and *-ech*. The variation Short
-describes in prose without a table alternant is left out: the locative singular *-ě* or *-u* of
-the hard inanimates (p. 466) and the neuters (p. 467), the genitive singular *-a* or *-u* of the
-inanimates (p. 466), the nominative plurals in *-é* and *-ové* of "subclasses not recorded in the
-tables" (p. 466), and the locative plural *-ách* of suffixed velar neuters (pp. 466–467). So are
-the locative plural *-ách* after a velar that *Mluvnice češtiny* allows in everyday speech
-(pp. 292, 295, 300), the *-ích* it gives the masculine a-stems in a soft consonant, as *rikších*
-(p. 292), since it lists no soft consonants, and its vocative *-e* of *člověče* and *bože* (p. 294).
-`palatalize` is the second palatalization of velars alone, and a stem is palatalized only before
-the plural *-i* and *-ích*: not where the alternation is of *r*, as *bratr–bratři* (*Mluvnice
-češtiny*, p. 294), nor before the singular *-ě*, whose spelling it changes too, as the
-dative-locative singular *ruce* of *ruka* (Short, p. 462). The palatal dentals are written as the
-plain ones before *i* (Short, p. 459). The types Short describes without a table, the animates in
-*-ce* (p. 466) and the *píseň* type (p. 468), have no class.
+An ending is a list of orthographic segments, *ch* being one letter of the Czech alphabet (p. 459),
+as the forms data segment words, and the null ending is the empty list. The orthography spells a
+palatal *ď*, *ť* or *ň* on the following *ě* or *i* and on the consonant before *a*, *o*, *u* or
+finally (p. 459), so the stem of *jehně* is written *jehn-* before the *ě* of the singular endings
+and *jehň-* before the *a* of the plural ones. The endings are those of the tables, save on a velar
+stem, where the vocative singular *-u* and the locative plural *-ích* of *Mluvnice češtiny*'s rules
+replace the table's *-e* and *-ech*. The variation Short describes in prose without a table
+alternant is left out: the locative singular *-ě* or *-u* of the hard inanimates (p. 466) and the
+neuters (p. 467), the genitive singular *-a* or *-u* of the inanimates (p. 466), the nominative
+plurals in *-é* and *-ové* of "subclasses not recorded in the tables" (p. 466), and the locative
+plural *-ách* of suffixed velar neuters (pp. 466–467). So are the locative plural *-ách* after a
+velar that *Mluvnice češtiny* allows in everyday speech (pp. 292, 295, 300), the *-ích* it gives the
+masculine a-stems in a soft consonant, as *rikších* (p. 292), since it lists no soft consonants, and
+its vocative *-e* of *člověče* and *bože* (p. 294). `palatalize` is the second palatalization of
+velars alone, and a stem is palatalized only before the plural *-i* and *-ích*: not where the
+alternation is of *r*, as *bratr–bratři* (*Mluvnice češtiny*, p. 294), nor before the singular *-ě*,
+whose spelling it changes too, as the dative-locative singular *ruce* of *ruka* (Short, p. 462). The
+palatal dentals are written as the plain ones before *i* (Short, p. 459). The types Short describes
+without a table, the animates in *-ce* (p. 466) and the *píseň* type (p. 468), have no class.
 
 The stem conditions are stated over the phonemes that the stem's letters write
 (`Czech.Phonology.ofChars`): a stem is velar when its final phoneme is one of
 `Czech.Phonology.palatalizing`, and `palatalize` replaces that phoneme by its reflex under
-`Czech.Phonology.secondPalatalization` and writes the reflex with its letter. The endings stay
-lists of letters. The alternation of *d*, *t* and *n* with *ď*, *ť* and *ň* before a front vowel
-and the /j/ after a labial before *ě* (Short, pp. 459, 462) are not rules here: the spelling
-writes them on the *ě* or *i* of the ending, so a form's phonemes are read from its letters and
-not composed from the stem's and the ending's. Stating these alternations as rules is the step
-that would make the endings lists of phonemes.
+`Czech.Phonology.secondPalatalization` and writes the reflex with its letter. The endings stay lists
+of letters. The alternation of *d*, *t* and *n* with *ď*, *ť* and *ň* before a front vowel and the
+/j/ after a labial before *ě* (Short, pp. 459, 462) are not rules here: the spelling writes them on
+the *ě* or *i* of the ending, so a form's phonemes are read from its letters and not composed from
+the stem's and the ending's. Stating these alternations as rules is the step that would make the
+endings lists of phonemes.
 
 ## References
 

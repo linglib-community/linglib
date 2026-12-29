@@ -10,29 +10,23 @@ public import Linglib.Languages.Turkish.Phonology
 /-!
 # Turkish morphotactics
 
-This file defines the inflectional suffixes of the Turkish finite verb and nominal and the order
-in which they appear, following the reference grammar of [goksel-kerslake-2005].
+A Turkish inflectional suffix has a citation form, in Göksel and Kerslake's reference grammar. It
+consists of the segments that always appear, preceded by a bracketed initial segment if it has one,
+as the `y` of -(y)A and the `I` of -(I)m. The bracketed segment appears exactly when it differs from
+the last segment of the stem in being a vowel, so that vowels and consonants alternate across the
+juncture. After a vowel-final stem this is a repair of hiatus.
 
-A `Suffix` is a citation form: the segments that always appear, preceded by a bracketed initial
-segment if it has one, as the `y` of -(y)A and the `I` of -(I)m. `Suffix.attach` attaches a
-suffix to a stem, the bracketed segment appearing exactly when it differs from the last segment
-of the stem in being a vowel, so that vowels and consonants alternate across the juncture
-(`Suffix.attach_concat_alternates`). After a vowel-final stem this is a repair of hiatus
-(`Suffix.attach_concat_eq_repair`). `underlying` attaches a string of suffixes in turn, and
-`realize` is the surface form of the result.
-
-The finite verb and the nominal each have their positions (`Verb.Slot`, `Nominal.Slot`), the
-exponents of each position and a template. The verb's positions are voice, possibility,
-negation, auxiliary, tense with aspect and modality, copula, person and -DIr, of which voice
-alone stacks; the nominal's are number, possession and case. The person markers and the
-possessives are `Agreement.Paradigm`s. `Verb.Licensed` admits the order of the template, and
-also a person marker before the copular marker or after -DIr where the grammar allows it.
+The finite verb and the nominal each have their positions, the exponents of each position and a
+template. The verb's positions are voice, possibility, negation, auxiliary, tense with aspect and
+modality, copula, person and -DIr, of which voice alone stacks. The nominal's are number, possession
+and case. A form has the order of the template, but a person marker may also come before the copular
+marker or after -DIr where the grammar allows it.
 
 ## Implementation notes
 
-The question clitic mI is placed by `Turkish.QuestionParticles.mi.insert`; the clitic dA, which
-can interrupt -(y)Abil, is not represented. The final `n` that the third-person possessives take
-before a case suffix belongs to neither citation form and is supplied by `Nominal.forms`. The
+The question clitic mI is placed by `Turkish.QuestionParticles.mi.insert`; the clitic dA, which can
+interrupt -(y)Abil, is not represented. The final `n` that the third-person possessives take before
+a case suffix belongs to neither citation form and is supplied by `Nominal.forms`. The
 stem-conditioned allomorphs of the causative and the passive and the irregular negative of the
 aorist are not represented.
 

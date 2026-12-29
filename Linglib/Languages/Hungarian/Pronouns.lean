@@ -8,21 +8,18 @@ public import Linglib.Morphology.Realization.Map
 /-!
 # Hungarian pronouns
 
-This file defines the Hungarian interrogative pronouns *ki* 'who', *mi* 'what', *milyen* 'what
-kind', *melyik* 'which', *hány* 'how many' and *mennyi* 'how much', and the interrogative
-pro-adverbs *hol* 'where', *hova* 'to where', *honnan* 'from where', *mikor* 'when' and
-*hogy(an)* 'how'. Each is recorded with the ontological category it asks about, and the three
-pro-adverbs of place with the direction each distinguishes. They are the bases of the indefinite
-series of `Hungarian.Indefinites`.
+The Hungarian interrogative pronouns are *ki* 'who', *mi* 'what', *milyen* 'what kind', *melyik*
+'which', *hány* 'how many' and *mennyi* 'how much', and the interrogative pro-adverbs are *hol*
+'where', *hova* 'to where', *honnan* 'from where', *mikor* 'when' and *hogy(an)* 'how'. Each is
+recorded with the ontological category it asks about, and the three pro-adverbs of place with the
+direction each distinguishes. They are the bases of the indefinite series.
 
-The reflexive is the possessive inflection of a stem *mag-*, one form for each person and
-number, from *magam* 'myself' to *maguk* 'themselves', collected in
-`Hungarian.Pronouns.reflexives`. Hungarian has no grammatical gender.
+The reflexive is the possessive inflection of a stem *mag-*, one form for each person and number,
+from *magam* 'myself' to *maguk* 'themselves'. Hungarian has no grammatical gender.
 
-The distal demonstrative *az* 'that' doubles as the expletive correlate of a *hogy*-clause,
-carrying the clause's case: its paradigm is `az`, with the stem-final consonant assimilating to
-a consonant-initial suffix, *azzal* 'with that', and reducing before a postposition, *amiatt*
-'because of that'.
+The distal demonstrative *az* 'that' doubles as the expletive correlate of a *hogy*-clause, carrying
+the clause's case. Its stem-final consonant assimilates to a consonant-initial suffix, *azzal* 'with
+that', and reduces before a postposition, *amiatt* 'because of that'.
 
 ## References
 

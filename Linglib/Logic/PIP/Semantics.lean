@@ -7,44 +7,41 @@ public import Linglib.Logic.PIP.Syntax
 /-!
 # Semantics of PIP
 
-This file defines the value of a term and the truth of a formula of PIP in a
-model, relative to an assignment of pluralities to variables. Pluralities are
-sets of atoms. A variable denotes its assignment; set abstraction `⋃{x : φ}`
-denotes the union of the values of `x` at which `φ` is true, and summation `Σxφ`
-denotes `⋃{x : ∃y₁ … ∃yₙ φ}`, where `y₁, …, yₙ` are the local variables of `φ`
-other than `x`. Presuppositions and label
-definitions do not affect truth, and an unexpanded label is false. A discourse
-`φ₁, …, φₙ` means `Σw(φ₁ ∧ … ∧ φₙ)` and is true iff that plurality of worlds is
+A term of PIP has a value and a formula is true or false in a model, relative to an assignment of
+pluralities to variables. *Pluralities* are sets of atoms. A variable denotes its assignment; set
+abstraction `⋃{x : φ}` denotes the union of the values of `x` at which `φ` is true, and summation
+`Σxφ` denotes `⋃{x : ∃y₁ … ∃yₙ φ}`, where `y₁, …, yₙ` are the local variables of `φ` other than `x`.
+Presuppositions and label definitions do not affect truth, and an unexpanded label is false. A
+discourse `φ₁, …, φₙ` means `Σw(φ₁ ∧ … ∧ φₙ)` and is true if and only if that plurality of worlds is
 nonempty.
 
-Both kinds of expression are realized by one recursion, `Expr.Realize`, as a
-relation to a point: an atom for a term, nothing for a formula.
+Both kinds of expression are realized by one recursion as a relation to a point: an atom for a term,
+nothing for a formula.
 
 ## Main definitions
 
-* `Model` — the interpretation of relation symbols over pluralities.
-* `LogicalRel.Holds` — the fixed meaning of the logical relations.
-* `Expr.Realize`, `Term.realize`, `Formula.Realize` — value and truth relative
-  to a model and an assignment.
+* `PIP.Model` — the interpretation of relation symbols over pluralities.
+* `PIP.LogicalRel.Holds` — the fixed meaning of the logical relations.
+* `PIP.Expr.Realize`, `PIP.Term.realize`, `PIP.Formula.Realize` — value and truth relative to a
+  model and an assignment.
 
 ## Main statements
 
-* `Formula.realize_atom`, `Formula.realize_conj`, … — the clauses of truth,
-  as simp lemmas; `Formula.realize_disj`, …, `Formula.realize_some` — the
-  derived connectives.
-* `Formula.realize_ex_iff_abs_nonempty` — `∃xφ` is true iff `⋃{x : φ}` is
-  nonempty, when `φ` is false of the null plurality.
-* `Term.mem_realize_sigma` — the value of a summation as a union over the assignments
-  that agree with the current one outside the summation variable and the local variables.
-* `Term.realize_sigma_eq`, `Term.realize_sigma_eq_of_mem_locals` — the value of a
-  summation from a characterization of its body; `Term.realize_sigma_eq_image`,
+* `PIP.Formula.realize_atom`, `PIP.Formula.realize_conj`, … — the clauses of truth, as simp lemmas;
+  `Formula.realize_disj`, …, `Formula.realize_some` — the derived connectives.
+* `PIP.Formula.realize_ex_iff_abs_nonempty` — `∃xφ` is true iff `⋃{x : φ}` is nonempty, when `φ` is
+  false of the null plurality.
+* `PIP.Term.mem_realize_sigma` — the value of a summation as a union over the assignments that agree
+  with the current one outside the summation variable and the local variables.
+* `PIP.Term.realize_sigma_eq`, `PIP.Term.realize_sigma_eq_of_mem_locals` — the value of a summation
+  from a characterization of its body; `Term.realize_sigma_eq_image`,
   `Term.realize_sigma_eq_of_distributive` — over singular and distributive descriptions.
-* `Term.realize_sigma_eq_of_isConjunctive` — a summation over a conjunction of divisive
+* `PIP.Term.realize_sigma_eq_of_isConjunctive` — a summation over a conjunction of divisive
   predications is the union of its singular witnesses.
-* `Expr.dependsOn_realize` — values and truth depend only on the variables occurring in an
+* `PIP.Expr.dependsOn_realize` — values and truth depend only on the variables occurring in an
   expression.
-* `Expr.realize_elim` — the PIP constructs are eliminable: the translation
-  preserves values and truth.
+* `PIP.Expr.realize_elim` — the PIP constructs are eliminable: the translation preserves values and
+  truth.
 
 ## References
 

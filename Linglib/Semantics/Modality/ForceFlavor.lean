@@ -9,15 +9,15 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Modal force and flavor
 
-This file defines the vocabulary of modal typology. A modal force is a quantificational
-strength, necessity, weak necessity or possibility, ordered by strength. A modal flavor is a
-source of modality, epistemic, deontic, teleological, bouletic or circumstantial, after Kratzer,
-and a force-flavor pair is one point of the space of modal meanings.
+A *modal force* is a quantificational strength, necessity, weak necessity or possibility, ordered by
+strength. A *modal flavor* is a source of modality, epistemic, deontic, teleological, bouletic or
+circumstantial, after Kratzer, and a force-flavor pair is one point of the space of modal meanings.
+English *must* has the force of necessity and may be epistemic or deontic.
 
 ## Main definitions
 
-* `QuantificationalForce`, existential or universal, with its dual and the action of
-  `Polarity`; `ModalForce.quantificational` reads a force's.
+* `QuantificationalForce`, existential or universal, with its dual and the action of `Polarity`;
+  `ModalForce.quantificational` reads a force's.
 * `ModalForce`, with the strength order `possibility < weakNecessity < necessity`.
 * `ModalFlavor` and the pair type `ForceFlavor`.
 

@@ -9,20 +9,21 @@ module
 /-!
 # Tangale tense–aspect morphology
 
-The six tense–aspect categories of Tangale (Kaltungo dialect) and
-their exponence, from [kidda-1985]'s summary diagram: the perfective
-and imperative are verb-final suffixes; the four imperfective
-non-imperatives share the suffix *-é* and are distinguished by a
-preposed particle (*wa* future, *né* continuous), the subject clitic
-*-n* (habitual), or nothing (subjunctive). Suffix alternants are
-conditioned by voicing of the preceding segment and tense–lax vowel
-harmony (§1.19–1.20).
+Tangale (Kaltungo dialect) has six tense–aspect categories, in Kidda's summary diagram. The
+perfective and imperative are verb-final suffixes. The four imperfective non-imperatives share the
+suffix *-é* and are distinguished by a preposed particle (*wa* future, *né* continuous), the subject
+clitic *-n* (habitual), or nothing (subjunctive). Suffix alternants are conditioned by voicing of
+the preceding segment and tense–lax vowel harmony (§1.19–1.20).
 
-The `subjectVE` field records whether Kidda's examples show the subject's final vowel eliding
-before the verb. It elides in the perfective and not where *wa*, *né* or *-n* intervenes
-(`subjectVE_iff_no_marker`), the morphological ground for the focus-marking asymmetry between
-perfective and progressive clauses in [hartmann-zimmermann-2004]. [jungraithmayr-1991] is the
-lexical companion source.
+In Kidda's examples the subject's final vowel elides before the verb in the perfective and not where
+*wa*, *né* or *-n* intervenes, the morphological ground for the focus-marking asymmetry between
+perfective and progressive clauses that Hartmann and Zimmermann describe.
+
+## References
+
+* [kidda-1985]
+* [hartmann-zimmermann-2004]
+* [jungraithmayr-1991]
 -/
 
 @[expose] public section

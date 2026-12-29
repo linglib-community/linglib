@@ -6,14 +6,20 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 /-!
 # The Boolean algebra of tests of an antidomain monoid
 
-A **test** checks a state and changes nothing. In relational dynamic semantics negations,
-implications and disjunctions are tests. In an antidomain monoid the tests are the antidomain
-elements, which are the elements that the double antidomain leaves unchanged. With the product as
-meet, dynamic disjunction as join and the antidomain as complement they form [a Boolean
-algebra](##AntidomainMonoid.Test), as Desharnais, Jipsen and Struth show. Tests thus combine by
+A *test* checks a state and changes nothing. In relational dynamic semantics negations, implications
+and disjunctions are tests. In an antidomain monoid the tests are the antidomain elements, which are
+the elements that the double antidomain leaves unchanged. They form a Boolean algebra, with the
+product as meet, dynamic disjunction as join and the antidomain as complement. Tests thus combine by
 classical logic, although the double antidomain of an element is not in general that element.
-Dynamic disjunction therefore [distributes over a product of
-tests](##AntidomainMonoid.dor_antidomain_antidomain_mul).
+
+## Main definitions
+
+* `AntidomainMonoid.Test`: the tests, a Boolean algebra.
+
+## Main results
+
+* `AntidomainMonoid.dor_antidomain_antidomain_mul`: dynamic disjunction distributes over a product
+  of tests.
 
 ## Implementation notes
 

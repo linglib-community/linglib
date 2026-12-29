@@ -6,12 +6,12 @@ public import Mathlib.Order.Hom.Basic
 /-!
 # The division of pragmatic labour
 
-When the speaker ranks the forms for each meaning and the hearer the meanings for each form, a
-set kept by weak bidirection is a matching of forms with meanings in which no pair of the
-generator has both its form and its meaning worse matched. With an order on the forms and an
-order on the meanings, the matching is an isomorphism of the two orders: the unmarked form with
-the unmarked meaning and the marked form with the marked one, the division of pragmatic labour of
-[horn-1984].
+When the speaker ranks the forms for each meaning and the hearer the meanings for each form, a set
+kept by weak bidirection is a matching of forms with meanings in which no pair of the generator has
+both its form and its meaning worse matched. With an order on the forms and an order on the
+meanings, the matching is an isomorphism of the two orders: the unmarked form with the unmarked
+meaning and the marked form with the marked one, Horn's *division of pragmatic labour*. Thus *kill*
+is paired with direct causation, and the marked *cause to die* with indirect causation.
 
 ## Main results
 

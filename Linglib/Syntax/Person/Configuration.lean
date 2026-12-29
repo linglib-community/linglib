@@ -13,51 +13,49 @@ public import Mathlib.Order.Minimal
 /-!
 # Configurations of a referent
 
-The *configuration* of a referent is the set of speech-act participants it contains together
-with the number of its other members: the speaker with one other has the speaker and one. One
-configuration lies below another when it has a subset of the participants and no more others,
-as the configuration of a part lies below that of the whole, and the order is graded by the number
-of members. Cysouw's referential categories are the configurations with several others counted
-alike: every configuration but the empty one has exactly one category.
+The *configuration* of a referent is the set of speech-act participants it contains together with
+the number of its other members. The speaker with one other has the speaker and one. One
+configuration lies below another when it has a subset of the participants and no more others, as the
+configuration of a part lies below that of the whole, and the order is graded by the number of
+members. Cysouw's referential categories are the configurations with several others counted alike:
+every configuration but the empty one has exactly one category.
 
-A referent with a participant has no others at the least, and one with none has one. This is
-the logical minimum of Corbett's account of Rembarrnga, two members for the speaker with the
-addressee and one otherwise.
 
-A number label covers the configurations of a person's region by their size: the singular those
-of one member, the minimal the smallest of the region and the augmented the rest. A person, a
-clusivity and a number together thus cover some of the referential categories.
 
-A finite set of individuals has a configuration once each role has a holder: the roles whose
-holders it contains, with the number of its members that hold no role. A proper part of a set has
-a configuration strictly below that of the set, and where the two roles have different holders
-every configuration below that of a set is the configuration of a part of it.
+A number label covers the configurations of a person's region by their size: the singular those of
+one member, the minimal the smallest of the region and the augmented the rest. A person, a clusivity
+and a number together thus cover some of the referential categories.
+
+A finite set of individuals has a configuration once each role has a holder: the roles whose holders
+it contains, with the number of its members that hold no role. A proper part of a set has a
+configuration strictly below that of the set, and where the two roles have different holders every
+configuration below that of a set is the configuration of a part of it.
 
 ## Main definitions
 
-* `Configuration`: the participants of a referent and the number of its others.
-* `Configuration.category x`: the referential category of `x`.
-* `Category.ofPersonNumber p cl n`: the categories that the person `p`, the optional clusivity
-  `cl` and the number `n` cover.
-* `Configuration.ofFinset h u`: the configuration of the set `u` of individuals, `h` giving the
-  holder of each role.
+* `Person.Configuration`: the participants of a referent and the number of its others.
+* `Person.Configuration.category x`: the referential category of `x`.
+* `Person.Category.ofPersonNumber p cl n`: the categories that the person `p`, the optional
+  clusivity `cl` and the number `n` cover.
+* `Person.Configuration.ofFinset h u`: the configuration of the set `u` of individuals, `h` giving
+  the holder of each role.
 
 ## Main results
 
-* `Configuration.category_eq_some_iff`: every configuration but the empty one has exactly one
+* `Person.Configuration.category_eq_some_iff`: every configuration but the empty one has exactly one
   category.
-* `Category.ofPersonNumber_inclusive_singular`: the inclusive has no singular.
-* `Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
+* `Person.Category.ofPersonNumber_inclusive_singular`: the inclusive has no singular.
+* `Person.Configuration.exists_le_ofFinset_eq`: every configuration below that of a set is the
   configuration of a part of it.
 
 ## Implementation notes
 
-The order is the product order on the two fields. No join is given: the configuration of a sum
-of two referents depends on the others they share, which a configuration does not record.
+The order is the product order on the two fields. No join is given: the configuration of a sum of
+two referents depends on the others they share, which a configuration does not record.
 
-The holders of the roles are a function and not an embedding: one individual may hold both
-roles, as a speaker addressing themself does, and the order lemmas hold of any such function. The
-lemmas that count members or build a part take the injectivity of the holders as a hypothesis.
+The holders of the roles are a function and not an embedding: one individual may hold both roles, as
+a speaker addressing themself does, and the order lemmas hold of any such function. The lemmas that
+count members or build a part take the injectivity of the holders as a hypothesis.
 
 ## References
 

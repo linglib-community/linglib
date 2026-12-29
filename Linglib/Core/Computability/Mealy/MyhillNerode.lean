@@ -10,10 +10,11 @@ public import Linglib.Core.Computability.Subsequential.MyhillNerode
 /-!
 # The Myhill–Nerode theorem for Mealy machines
 
-This file proves the Myhill–Nerode theorem for Mealy machines. A function `f : List α → List β` is
-Mealy-computable if and only if it preserves length and prefixes and has finitely many residuals.
-The residual of the run of a machine by a word `u` is the run from the state reached on `u`, so the
-residuals of a Mealy-computable function are the states of a machine computing it.
+A *Mealy machine* reads a word from left to right and emits one letter for each letter it reads. A
+function `f : List α → List β` is Mealy-computable if and only if it preserves length and prefixes
+and has finitely many residuals. The residual of the run of a machine by a word `u` is the run from
+the state reached on `u`, so the residuals of a Mealy-computable function are the states of a
+machine computing it.
 
 ## Main theorems
 

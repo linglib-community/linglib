@@ -6,16 +6,23 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Logophoric roles
 
-A report has three discourse roles, each defined with respect to the proposition reported
-([sells-1987]). The *source* is the intentional agent of the communication, the *self* is the one
-whose mental state or attitude the proposition describes, and the *pivot* is the one with respect
-to whose location in space and time the proposition is evaluated. A role is held either by the
-external speaker or by a referent inside the sentence, and in the second case it is *internal*.
+A report has three discourse roles, each defined with respect to the proposition reported. The
+*source* is the intentional agent of the communication, the *self* is the one whose mental state or
+attitude the proposition describes, and the *pivot* is the one with respect to whose location in
+space and time the proposition is evaluated. In *John said that Mary was here*, John is the source.
 
-We define the type `LogophoricRole` of the three roles as a bounded linear order with
-`pivot < self < source`. This is the hierarchy of [sells-1987], on which an internal source
-implies an internal self and an internal self an internal pivot, so that the roles internal to a
-report form a lower set.
+A role is held either by the external speaker or by a referent inside the sentence, and in the
+second case it is *internal*. An internal source implies an internal self, and an internal self an
+internal pivot.
+
+## Main definitions
+
+* `LogophoricRole`: the three roles, with `pivot < self < source`.
+
+## Implementation notes
+
+The roles and their hierarchy are those of Sells. The roles internal to a report form a lower set of
+the order.
 
 ## References
 

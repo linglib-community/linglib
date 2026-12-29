@@ -18,13 +18,13 @@ public import Mathlib.Order.BooleanSubalgebra
 A *variety of languages* assigns to each alphabet a Boolean algebra of regular languages, closed
 under quotients by words and under inverse images of homomorphisms of free monoids. The *languages*
 of a pseudovariety `V` of finite monoids over `α` are those whose syntactic monoid lies in `V`,
-equivalently those recognized by a member of `V`. This file shows that they form a variety of
-languages.
+equivalently those recognized by a member of `V`. They form a variety of languages. The star-free
+languages are those of the pseudovariety of aperiodic monoids.
 
 ## Main definitions
 
-* `Monoid.Pseudovariety.languages`: the Boolean algebra of languages over `α` whose syntactic
-  monoid lies in `V`.
+* `Monoid.Pseudovariety.languages`: the Boolean algebra of languages over `α` whose syntactic monoid
+  lies in `V`.
 * `Monoid.LanguageVariety`: a variety of languages.
 * `Monoid.Pseudovariety.toLanguageVariety`: the variety of languages of a pseudovariety.
 
@@ -32,10 +32,10 @@ languages.
 
 * `Monoid.Pseudovariety.mem_languages_iff_exists_recognizes`: the languages of `V` are those
   recognized by a member of `V`.
-* `Monoid.Pseudovariety.mem_languages_top`: the languages of the pseudovariety of all finite
-  monoids are the regular languages.
-* `Monoid.Pseudovariety.languages_bot`: the languages of the trivial pseudovariety are the empty
-  and the full language.
+* `Monoid.Pseudovariety.mem_languages_top`: the languages of the pseudovariety of all finite monoids
+  are the regular languages.
+* `Monoid.Pseudovariety.languages_bot`: the languages of the trivial pseudovariety are the empty and
+  the full language.
 * `Monoid.Pseudovariety.comap_mem_languages`: the languages of `V` are closed under inverse images
   of homomorphisms of free monoids.
 

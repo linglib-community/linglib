@@ -18,17 +18,16 @@ public import Mathlib.Data.Fintype.Sum
 
 A case or an adposition marks a noun phrase for a *function* in the clause, such as recipient,
 instrument or goal of motion. The cases of two languages rarely match, but their functions can be
-compared. For example, the datives of two languages are compared by listing the functions that
-each one covers.
+compared. For example, the datives of two languages are compared by listing the functions that each
+one covers.
 
-This file defines the functions, the type of case each belongs to, and the functions a comparative
-case value is named for, which determine the value. Not every function is a semantic role. The core
-arguments are the coding roles S, A and P, and the predicative possessor and the passive agent
-belong to particular constructions.
+Each function belongs to a type of case, and a comparative case value is named for the functions
+that determine it. Not every function is a semantic role. The core arguments are the coding roles S,
+A and P, and the predicative possessor and the passive agent belong to particular constructions.
 
-A spatial function is a direction with or without a configuration, and the function with none is
-the general one. In this sense the illative and the sublative are allatives, which mark motion into
-an interior and onto a surface. The functions are ordered by generality, `f ≤ g` when `g` is `f` or
+A spatial function is a direction with or without a configuration, and the function with none is the
+general one. In this sense the illative and the sublative are allatives, which mark motion into an
+interior and onto a surface. The functions are ordered by generality, `f ≤ g` if `g` is `f` or
 leaves its configuration open.
 
 ## Main definitions
@@ -50,8 +49,8 @@ The recipient is the role `R`: the recipient of a transfer verb, together with w
 like it. The general map of case functions of [malchukov-narrog-2009] also places A, P, T and R
 beside the instrument, the beneficiary and the possessor.
 
-A function with no name of its own has the name of its case value, as `essive` does. The labels
-of the peripheral cases are close enough to semantic roles for this.
+A function with no name of its own has the name of its case value, as `essive` does. The labels of
+the peripheral cases are close enough to semantic roles for this.
 
 A case is grammatical when its primary function is a purely syntactic relation, so the type is
 defined on functions, and a language's case of several functions may mark functions of several
@@ -61,17 +60,17 @@ noun phrases are not dependents of a head, and their functions have no type. Bla
 types leaves out the partitive, which is put with the grammatical cases as the case of an object.
 
 The allative and the ablative are named for the general goal and source. Descriptions of the Uralic
-languages use the two labels in a narrower sense, for the goal and the source of the exterior, and
-a language file states that narrower function.
+languages use the two labels in a narrower sense, for the goal and the source of the exterior, and a
+language file states that narrower function.
 
-The nominative, the accusative, the ergative, the absolutive and the dative are defined by what
-they do not mark as well as by what they mark. A dative marks the recipient where it is coded
-differently from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states
-both halves, of one marking of the roles. `Case.Matches` states the first half alone, of a list of
-functions, since the functions of a case are collected from many constructions and a case may
-contrast with another in one of them and not in the next. No other value is named for an argument
-role, and none has markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative
-and is named for no function, so that every case matches it.
+The nominative, the accusative, the ergative, the absolutive and the dative are defined by what they
+do not mark as well as by what they mark. A dative marks the recipient where it is coded differently
+from the theme, and an ergative marks A but neither S nor P. `Case.IsMarker` states both halves, of
+one marking of the roles. `Case.Matches` states the first half alone, of a list of functions, since
+the functions of a case are collected from many constructions and a case may contrast with another
+in one of them and not in the next. No other value is named for an argument role, and none has
+markers in the sense of `Case.IsMarker`. The oblique is opposed to the nominative and is named for
+no function, so that every case matches it.
 
 ## References
 

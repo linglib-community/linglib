@@ -6,12 +6,11 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Diathesis alternations
 
-The alternations and constructions of [levin-1993] Part One, one constructor per numbered
-section, with the section number (`DiathesisAlternation.number`) and Levin's title
-(`DiathesisAlternation.name`); a section that groups subsections, such as the causative
-alternations or the locative alternation, is a constructor too, since the class pages of
-Part II name it. The chapter of Part One that presents an alternation is its family
-(`DiathesisAlternation.family`).
+Part One of Levin's *English Verb Classes and Alternations* lists the diathesis alternations and
+constructions of English in numbered sections. Each section is an alternation here, with its number
+and title. A section that groups subsections, such as the causative alternations or the locative
+alternation, is one too, since the class pages of Part II name it. The *family* of an alternation is
+the chapter of Part One that presents it.
 
 ## References
 

@@ -10,9 +10,8 @@ public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 /-!
 # Voices
 
-A voice relates an initial and a derived diathesis of the same participants. This file defines
-the type alone. The voices themselves, their classification and the alternations of a verb are in
-`Syntax/Voice/Basic.lean`.
+A *voice* relates an initial and a derived diathesis of the same participants. The passive, for
+example, relates the diathesis of *the dog bit the man* to that of *the man was bitten*.
 
 ## Main definitions
 

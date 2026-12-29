@@ -7,9 +7,17 @@ public import Mathlib.Data.Set.Image
 # Readings over a lexicon of sets
 
 A word may have infinitely many items, as a coordinator has one at every conjoinable type. The
-derivations an interpreter admits over a structure are then a set, which says what the search
-over a lexicon of lists is to find, and [it finds exactly those](##Interpreter.mem_derivs_iff).
-The readings of a structure are the values of these derivations.
+derivations that an interpreter admits over a structure are then a set, and the *readings* of the
+structure are their values. *Every student read a book*, for example, has a reading for each scope.
+
+## Main definitions
+
+* `Interpreter.derivations`: the derivations over a structure.
+* `Interpreter.readings`: their values.
+
+## Main results
+
+* `Interpreter.mem_derivs_iff`: the search over a lexicon of lists finds exactly the derivations.
 
 ## References
 

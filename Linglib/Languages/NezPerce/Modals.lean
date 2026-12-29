@@ -5,24 +5,23 @@ public import Linglib.Semantics.Modality.ModalItem
 /-!
 # Nez Perce modals
 
-The modal vocabulary of Nez Perce (Sahaptian, ISO 639-3 `nez`) as [deal-2011] §2 surveys it,
-divided into epistemic and nonepistemic expressions. The nonepistemic ones are the productive
-verbal suffix *o'qa*, with deontic, pure circumstantial and counterfactual readings; the
-participial construction in *-(n/t)e's* with a copula, expressing a circumstantial possibility
-akin to English *-able* and teleological modality; and the unproductive suffix *'ax̂*, which the
-speakers who have it judge equivalent to *o'qa*. The epistemic ones are particles, *o'qa* never
-being epistemic.
+The modal vocabulary of Nez Perce (Sahaptian) divides into epistemic and nonepistemic expressions,
+in Deal's survey (§2). The nonepistemic ones are the productive verbal suffix *o'qa*, with deontic,
+pure circumstantial and counterfactual readings; the participial construction in *-(n/t)e's* with a
+copula, expressing a circumstantial possibility akin to English *-able* and teleological modality;
+and the unproductive suffix *'ax̂*, which the speakers who have it judge equivalent to *o'qa*. The
+epistemic ones are particles, *o'qa* never being epistemic.
 
 ## Implementation notes
 
 * Counterfactual readings count as circumstantial, the library's flavours drawing no finer line.
 * The teleological modality of the participial construction is that of function and design, what a
   thing is for; it is entered as the teleological flavour, whose source is a goal.
-* A modal's meaning records its uses in upward-entailing contexts, *o'qa*'s spanning both
-  forces as Gitksan *ima('a)*'s do.
-* Of the epistemic particles only *pay's* and *páalwit* 'maybe' are entered. *'éete* 'surely,
-  I guess', glossed as inferential, co-occurs with *pay's* for 'maybe', and *ku'(nu) weet*
-  'dunno whether' is an ignorance marker with the yes/no particle; neither has a settled force.
+* A modal's meaning records its uses in upward-entailing contexts, *o'qa*'s spanning both forces as
+  Gitksan *ima('a)*'s do.
+* Of the epistemic particles only *pay's* and *páalwit* 'maybe' are entered. *'éete* 'surely, I
+  guess', glossed as inferential, co-occurs with *pay's* for 'maybe', and *ku'(nu) weet* 'dunno
+  whether' is an ignorance marker with the yes/no particle; neither has a settled force.
 
 ## References
 

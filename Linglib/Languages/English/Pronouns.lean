@@ -10,39 +10,36 @@ public import Linglib.Syntax.Category.Pronoun.Reference
 /-!
 # English pronouns
 
-This file defines the English personal, reflexive, reciprocal, interrogative and demonstrative
-pronouns.
-
-The personal pronouns distinguish a nominative from an accusative form, except *you* and *it*,
-and distinguish gender in the third person singular only. *You* serves one addressee or several,
-and *we* makes no clusivity distinction. *They* and *them* serve a single referent as well as
-several; singular *they* bears no gender feature, where *he*, *she* and *it* each bear one. Every
-personal pronoun has a reflexive in *-self* or *-selves*, singular *they* having *themself*
-beside *themselves*. The reciprocals *each other* and *one another* are two-part noun phrases
-rather than dedicated pronouns. The interrogatives ask about a person, a thing, a place, a time
-or a manner, or choose among the referents of a noun. The demonstratives contrast a proximal with
-a distal form in each number, and each stands before a noun and alone.
+The personal pronouns of English distinguish a nominative from an accusative form, except *you* and
+*it*, and distinguish gender in the third person singular only. *You* serves one addressee or
+several, and *we* makes no clusivity distinction. *They* and *them* have a single referent as well
+as several. Singular *they* bears no gender feature, where *he*, *she* and *it* each bear one. Every
+personal pronoun has a reflexive in *-self* or *-selves*, singular *they* having *themself* beside
+*themselves*. The reciprocals *each other* and *one another* are two-part noun phrases rather than
+dedicated pronouns. The interrogatives ask about a person, a thing, a place, a time or a manner, or
+choose among the referents of a noun. The demonstratives contrast a proximal with a distal form in
+each number, and each stands before a noun and alone.
 
 ## Main definitions
 
 * `English.Pronouns.personal` — the personal pronoun inventory
 * `English.Pronouns.paradigm` — its forms for each referential category
-* `English.Pronouns.reflexives`, `English.Pronouns.reciprocals`,
-  `English.Pronouns.interrogatives`, `English.Pronouns.demonstratives` — the other series
+* `English.Pronouns.reflexives`, `English.Pronouns.reciprocals`, `English.Pronouns.interrogatives`,
+  `English.Pronouns.demonstratives` — the other series
 
 ## Main results
 
 * `English.Pronouns.third_singular_of_gender` — gender is marked in the third person singular only
 * `English.Pronouns.paradigm_addressee`, `English.Pronouns.paradigm_speakerAddressee`,
-  `English.Pronouns.paradigm_others_subset` — the forms do not distinguish the number of
-  addressees or clusivity, and the plural third person forms also serve a single referent
+  `English.Pronouns.paradigm_others_subset` — the forms do not distinguish the number of addressees
+  or clusivity, and the plural third person forms also serve a single referent
 * `English.Pronouns.exists_reflexive` — every personal pronoun has a reflexive with its person,
   number and gender
 
 ## References
 
-* [L. Konnelly and E. Cowper, *Gender diversity and morphosyntax: An account of singular
-  they* (2020)][konnelly-cowper-2020]
+* [L. Konnelly and E. Cowper, *Gender diversity and morphosyntax: An account of singular they*
+  (2020)][konnelly-cowper-2020]
 * [J. E. Arnold, *Two kinds of singular they: A usage-based model* (2026)][arnold-2026]
 * [M. Balhorn, *The rise of epicene they* (2004)][balhorn-2004]
 -/

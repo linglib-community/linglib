@@ -11,8 +11,8 @@ public import Mathlib.Order.UpperLower.Basic
 # Maps from a bounded linear order into a set
 
 Let `γ : ι → α` be a map from a bounded linear order, such as the positions of a finite series or
-the unit interval, and let `R : Set α`. This file defines predicates that say how `γ` passes
-through `R`. They are stated in terms of the set `γ ⁻¹' R` of positions that `γ` sends into `R`.
+the unit interval, and let `R : Set α`. The ways in which `γ` may pass through `R` are properties of
+the set `γ ⁻¹' R` of positions that `γ` sends into `R`.
 
 We say that `γ` *enters* `R` if `γ ⁻¹' R` is an upper set that contains `⊤` and not `⊥`. That is,
 `γ` starts outside `R`, moves into it and stays there. Dually, `γ` *leaves* `R` if `γ ⁻¹' R` is a
@@ -25,12 +25,12 @@ order-connected set that contains neither `⊥` nor `⊤`.
 
 ## Main results
 
-* `Order.enters_iff_ordConnected`: `γ` enters `R` if and only if `γ ⁻¹' R` is an order-connected
-  set that contains `⊤` and not `⊥`.
-* `Order.enters_iff_of_monotone`: a monotone map enters an upper set if and only if its ends lie
-  on opposite sides of it.
-* `Order.enters_comp_ofDual`: a map traversed the other way enters `R` if and only if the map
-  leaves `R`.
+* `Order.enters_iff_ordConnected`: `γ` enters `R` if and only if `γ ⁻¹' R` is an order-connected set
+  that contains `⊤` and not `⊥`.
+* `Order.enters_iff_of_monotone`: a monotone map enters an upper set if and only if its ends lie on
+  opposite sides of it.
+* `Order.enters_comp_ofDual`: a map traversed the other way enters `R` if and only if the map leaves
+  `R`.
 * `Order.enters_compl`: a map enters the complement of `R` if and only if it leaves `R`.
 * `Order.crosses_iff_exists_enters_leaves`: a map crosses `R` if and only if at some position its
   initial segment enters `R` and its final segment leaves `R`.

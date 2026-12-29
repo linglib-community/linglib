@@ -6,22 +6,22 @@ public import Linglib.Phonology.Segmental.NasalCompatibility
 /-!
 # Nasal harmony
 
-In a nasal harmony nasality spreads from a trigger through a contiguous string of segments, in
-one direction, until a segment that does not undergo it. A harmony is given here by its
-triggers, by its targets, the segments nasality spreads through, and by its direction. In the
-typology of [walker-2000] the targets are those of a cut `c` on the nasalization hierarchy,
-`c.IsTarget`, which separates the classes that undergo from the classes that block.
+In a *nasal harmony* nasality spreads from a trigger through a contiguous string of segments, in one
+direction, until a segment that does not undergo it. A harmony is given here by its triggers, by its
+targets, the segments nasality spreads through, and by its direction. In Walker's typology the
+targets are those of a cut on the nasalization hierarchy, which separates the classes that undergo
+from the classes that block.
 
 The harmony is a harmony system on [nasal] in which every segment is on the tier, the triggers of
-the pattern are the nasal triggers and nasal targets, and its undergoers are the targets. Under
-its search-and-copy rule a target searches the adjacent segment on the side the scan comes from
-and takes [+nasal] from it when that segment is nasal and is a trigger or a target; any other
-segment halts the search.
+the pattern are the nasal triggers and nasal targets, and its undergoers are the targets. Under its
+search-and-copy rule a target searches the adjacent segment on the side the scan comes from and
+takes [+nasal] from it when that segment is nasal and is a trigger or a target. Any other segment
+halts the search.
 
 ## Main definitions
 
-* `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal
-  triggers and the nasal targets.
+* `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal triggers
+  and the nasal targets.
 * `Phonology.Harmony.nasalHarmony`: the harmony system with given triggers, targets and edge.
 * `Phonology.Harmony.nasalSpread`: its search-and-copy rule.
 
@@ -29,27 +29,25 @@ segment halts the search.
 
 * `Phonology.Harmony.nasalHarmony_harmonic_iff`: the harmonic words are the fixed points of the
   rule.
-* `Phonology.Harmony.nasalSpread_apply_eq_self_iff`: a harmony fixes a word exactly when no
-  target that is not nasal stands next to a nasal trigger or target on the side nasality comes
-  from.
+* `Phonology.Harmony.nasalSpread_apply_eq_self_iff`: a harmony fixes a word exactly when no target
+  that is not nasal stands next to a nasal trigger or target on the side nasality comes from.
 * `Phonology.Harmony.map_restrict_nasalSpread`: a harmony changes nothing but nasality.
-* `Phonology.Harmony.nasalSpread_apply_of_forall_not`: a harmony without targets changes no
-  word, as with the cut at the sonorant stops.
+* `Phonology.Harmony.nasalSpread_apply_of_forall_not`: a harmony without targets changes no word, as
+  with the cut at the sonorant stops.
 
 ## Implementation notes
 
-* Spreading is strictly local, as [walker-2000] argues: no segment is skipped, so a segment
-  that does not undergo blocks.
+* Spreading is strictly local, as [walker-2000] argues: no segment is skipped, so a segment that
+  does not undergo blocks.
 * A nasal target passes nasality on whether or not it is a trigger, so the triggers matter only
   outside the targets. A nasal segment that is neither, such as a nasal stop where vowels alone
-  trigger, passes nothing on and halts the search. This is a choice made for rules stated with
-  a class of triggers: in [walker-2000] every nasal segment spreads, and a nasal stop does not
-  block.
-* The rule is unidirectional and applies to a whole word. Bidirectional spreading and
-  spreading bounded by a morpheme or a syllable are not represented.
-* The rule changes nothing but [nasal]. It does not derive the obstruents that surface oral
-  inside a nasal span, which [walker-2000] analyses as targets, nor the voiced stops that
-  surface as nasal stops there.
+  trigger, passes nothing on and halts the search. This is a choice made for rules stated with a
+  class of triggers: in [walker-2000] every nasal segment spreads, and a nasal stop does not block.
+* The rule is unidirectional and applies to a whole word. Bidirectional spreading and spreading
+  bounded by a morpheme or a syllable are not represented.
+* The rule changes nothing but [nasal]. It does not derive the obstruents that surface oral inside a
+  nasal span, which [walker-2000] analyses as targets, nor the voiced stops that surface as nasal
+  stops there.
 
 ## References
 

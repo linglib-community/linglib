@@ -13,26 +13,18 @@ public import Mathlib.Logic.Function.DependsOn
 /-!
 # Core arguments of a clause
 
-A verbal clause has two core-argument positions, the internal argument, complement of the lexical
-core, and the external argument, specifier of Voice. A valency is the set of positions a clause
-fills, or that a root, a functional head or a derivation contributes, so valencies form the Boolean
-algebra `Finset ArgPosition` and contributions compose by `∪`.
+A verbal clause has two core-argument positions, the *internal* argument, complement of the lexical
+core, and the *external* argument, specifier of Voice. A *valency* is a set of positions, those that
+a clause fills or that a root, a functional head or a derivation contributes.
 
-The comparative role of an argument is read off its rank among the core arguments of its clause,
-`ArgumentRole.ofRank`. For a position that is its rank in the valency of the clause: the position filled
-alone, internal or external, bears S, and in a clause filling both the external position bears A
-and the internal one P. The internal position therefore bears S or P and the external one S or A.
-The role and the position of an argument are independent classifications: a marking of the roles
-that agrees with a marking of the positions on every argument of every clause is neutral. A
-marking that reads the position alone, as a split-S system does when its split follows the
-position, is then the marking of no assignment to S, A and P.
+The *role* of an argument is read off its rank among the core arguments of its clause. The position
+filled alone bears S, as the argument of *arrive* and that of *laugh* do. In a transitive clause the
+external position bears A and the internal one P. Role and position are independent classifications,
+and a split-S system, which follows the position, is a marking of positions and not of roles.
 
-A clause token assigns an `α`, such as a DP, its φ-features or its number, to each position, with
-`none` at an unfilled one, and its filled positions are its valency. A property of clause tokens
-is a function out of `Clause.Arguments α`; that it is local to some positions is mathlib's
-`DependsOn`, and a role conditions it when replacing the argument bearing that role can change it.
-A property local to one position is conditioned by the roles that position bears, so one local to
-the internal position is conditioned by S and P, an ergative pattern.
+A *clause token* assigns a value, such as a DP or its φ-features, to each filled position. A
+property of clause tokens is *local* to some positions if it depends only on them, and a role
+*conditions* it if replacing the argument that bears the role can change it.
 
 ## Main definitions
 
@@ -52,10 +44,10 @@ the internal position is conditioned by S and P, an ergative pattern.
 * `ArgumentStructure.Valency.isNeutral_of_role`: a marking of roles that is also a marking of
   positions is neutral.
 * `Clause.Arguments.mem_of_dependsOn`: a local property is conditioned only at its positions.
-* `Clause.Arguments.conditions_iff_of_dependsOn`: a property local to one position is conditioned
-  by the roles that position bears.
-* `Clause.Arguments.isErgative_conditions`: a property local to the internal position is
-  conditioned ergatively.
+* `Clause.Arguments.conditions_iff_of_dependsOn`: a property local to one position is conditioned by
+  the roles that position bears.
+* `Clause.Arguments.isErgative_conditions`: a property local to the internal position is conditioned
+  ergatively.
 
 ## Implementation notes
 
