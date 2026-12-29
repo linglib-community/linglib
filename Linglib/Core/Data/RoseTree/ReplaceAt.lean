@@ -33,7 +33,8 @@ namespace RoseTree
 
 variable {α : Type*}
 
-/-- Replace the subtree at a Gorn address; an address outside the tree leaves it unchanged. -/
+/-- `t.replaceAt p new` is `t` with `new` in place of the subtree at the address `p`. It is `t`
+itself if `p` is outside the tree. -/
 def replaceAt (t : RoseTree α) (p : GornAddress) (new : RoseTree α) : RoseTree α :=
   go new t p.toList
 where

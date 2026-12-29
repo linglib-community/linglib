@@ -85,8 +85,8 @@ instance (p : ∀ {l r c : Cat α}, Rule R l r c → Prop)
   | .lex _ _ => isFalse id
   | .node ru _ _ => hp ru
 
-/-- A derivation is in normal form when no output of forward composition is the left input of
-a forward rule and no output of backward composition is the right input of a backward rule (7). -/
+/-- A derivation is in *normal form* if no output of forward composition is the left input of a
+forward rule and no output of backward composition is the right input of a backward rule (7). -/
 def IsNormal {c : Cat α} : Derivation W R c → Prop
   | .lex _ _ => True
   | .node ru d₁ d₂ => IsNormal d₁ ∧ IsNormal d₂ ∧
@@ -99,8 +99,8 @@ instance IsNormal.decidable {c : Cat α} : ∀ d : Derivation W R c, Decidable (
 
 /-! ### Equivalence -/
 
-/-- Two derivations are equivalent when they have the same meaning whatever their leaves mean,
-at every typing of the atoms and over every domain (§4.1). -/
+/-- Two derivations are *equivalent* if they have the same meaning whatever their leaves mean, at
+every typing of the atoms and over every domain (§4.1). -/
 def Equivalent {c : Cat α} (d d' : Derivation W R c) : Prop :=
   ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
     d.realize τ ρ = d'.realize τ ρ
@@ -124,11 +124,12 @@ abbrev S : Cat Atom := .atom .S
 /-- The noun-phrase category. -/
 abbrev NP : Cat Atom := .atom .NP
 
-/-- (8a): the subject applies to the verb phrase. -/
+/-- The derivation (8a) of *John likes Mary*, in which the subject applies to the verb phrase. -/
 def likesApplied : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
   .fapp (.lex (S / (S \ NP)) "John") (.fapp (.lex ((S \ NP) / NP) "likes") (.lex NP "Mary"))
 
-/-- (8b): the subject composes with the verb, and the result applies to the object. -/
+/-- The derivation (8b) of *John likes Mary*, in which the subject composes with the verb and the
+result applies to the object. -/
 def likesComposed : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
   .fapp (.fcomp (.lex (S / (S \ NP)) "John") (.lex ((S \ NP) / NP) "likes")) (.lex NP "Mary")
 

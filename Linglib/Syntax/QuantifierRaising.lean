@@ -89,8 +89,8 @@ open scoped SetRel
 
 variable {C W : Type*}
 
-/-- Quantifier Raising of the constituent at `p`: it adjoins to the tree, leaving a trace of index
-`n` that a binder of the same index abstracts over. -/
+/-- `t.raise n p` is `t` with the constituent at `p` raised by *Quantifier Raising*. The constituent
+adjoins to the tree, leaving a trace of index `n` that a binder of the same index abstracts over. -/
 def raise (n : ℕ) (p : GornAddress) (t : Tree C W) : Tree C W :=
   match t[p]? with
   | some a => adjoin t.cat [a, bind n t.cat (t.replaceAt p (trace n (Tree.cat a)))]
@@ -104,7 +104,7 @@ theorem raise_of_getElem?_eq_none {t : Tree C W} {p : GornAddress} (h : t[p]? = 
     t.raise n p = t := by
   simp [raise, h]
 
-/-- Quantifier Raising of the first occurrence of the constituent `a`. -/
+/-- `t.raiseOf n a` is `t` with the first occurrence of the constituent `a` raised. -/
 def raiseOf [DecidableEq C] [DecidableEq W] (t : Tree C W) (n : ℕ) (a : Tree C W) : Tree C W :=
   match t.addressOf? a with
   | some p => t.raise n p
@@ -157,8 +157,8 @@ unrestricted theory is `⊥`. -/
 
 variable [DecidableEq C] {I I' : Tree C W → Tree C W → Prop} {t t' a b : Tree C W}
 
-/-- The constituent at `p` passes no island of `I` on its way to the edge of `t` when it commands
-the root under the islands for it: no island properly dominates it but `t` itself. -/
+/-- The constituent at `p` passes no island of `I` on its way to the edge of `t` if it commands the
+root under the islands for it, that is, if no island but `t` itself properly dominates it. -/
 def PassesNoIsland (I : Tree C W → Tree C W → Prop) (t : Tree C W) (p : GornAddress) : Prop :=
   ∀ a ∈ t[p]?, p ~[C[topSegmentsWhere (I a) t]] 1
 
@@ -192,12 +192,12 @@ theorem passesNoIsland_iff_of_getElem? {s : Tree C W} {q p : GornAddress} (h : t
 
 /-! ### Logical forms -/
 
-/-- One step of covert movement under the islands `I`: a constituent of a subtree raises to that
-subtree's edge, passing no island. -/
+/-- One step of covert movement under the islands `I` raises a constituent of a subtree to the edge
+of that subtree, passing no island. -/
 def Raises (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W → Prop :=
   RoseTree.Rewrites fun s s' ↦ ∃ n p, (s[p]?).isSome ∧ PassesNoIsland I s p ∧ Tree.raise n p s = s'
 
-/-- `t'` is a logical form of `t` under the islands `I` when covert movement derives it. -/
+/-- `t'` is a *logical form* of `t` under the islands `I` if covert movement derives it from `t`. -/
 def IsLogicalForm (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W → Prop :=
   Relation.ReflTransGen (Raises I)
 

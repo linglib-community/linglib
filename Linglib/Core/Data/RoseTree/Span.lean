@@ -291,8 +291,8 @@ theorem leftAligned_iff_leafIndex_eq (hp : t[p]?.isSome) (hq : t[q]?.isSome) :
 section Spans
 
 variable (t) in
-/-- The span of the subtree `s` of `t` at the address `p`: the cut of the frontier at which its
-slice begins and the cut at which it ends. -/
+/-- The *span* of the subtree `s` of `t` at the address `p` is the interval from the cut of the
+frontier at which its slice begins to the cut at which it ends. -/
 def spanAt (p : GornAddress) (s : RoseTree α) : NonemptyInterval ℕ :=
   ⟨(t.leafIndex p, t.leafIndex p + s.numLeaves), Nat.le_add_right ..⟩
 
