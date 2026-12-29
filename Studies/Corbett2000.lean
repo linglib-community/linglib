@@ -282,7 +282,8 @@ def hamer : Choices := { greaterPlural := true, general := .separate }
 /-- Pirahã has no number at all. -/
 def piraha : Finset Number := ∅
 
-/-- Rembarrnga has minimal, unit augmented and augmented, Table 5.18. -/
+/-- Rembarrnga has minimal, unit augmented, and augmented (Table 5.18), the categories proposed in
+Table 2 of [mckay-1978]. -/
 def rembarrnga : Finset Number :=
   {.minimal, .unitAugmented, .augmented}
 
@@ -567,11 +568,12 @@ namespace Rembarrnga
 open Person (Configuration)
 open Number Person.Configuration
 
-/-- The traditional analysis of Table 5.17 has a singular, a dual, a trial, and a plural. The
-minimal-augmented analysis of Table 5.18 is `rembarrnga`. Both follow [mckay-1978]. -/
+/-- The traditional categories of Table 5.17 are singular, dual, trial, and plural. They are those
+of Table 1 of [mckay-1978], set there against the minimal-augmented analysis `rembarrnga`
+(p. 28). -/
 def traditional : Finset Number := {.singular, .dual, .trial, .plural}
 
--- The marker -bbarrah is for one more than the logical minimum of its person
+-- The marker -bbarrah is for one more than the minimum of its person ([mckay-1978], pp. 28-29)
 theorem unitAugmented_one_more :
     ⟨.univ, 1⟩ ∈ covered {.univ} .unitAugmented ∩ covered {.univ} .trial ∧
       ⟨{.speaker}, 1⟩ ∈ covered {{.speaker}} .unitAugmented ∩ covered {{.speaker}} .dual := by
