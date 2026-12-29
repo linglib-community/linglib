@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.RoseTree.Positions
+public import Linglib.Core.Data.RoseTree.ReplaceAt
 public import Mathlib.Order.Interval.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 
@@ -37,6 +38,8 @@ are left-aligned (`GornAddress.LeftAligned`) exactly when they begin at the same
 * `RoseTree.drop_take_leafList`: the frontier of a subtree is the slice of the frontier that
   begins at its index.
 * `RoseTree.leafList_replaceAt`: replacing a subtree replaces its slice.
+* `RoseTree.exists_filterMap_leafList_eq`: replacing a subtree replaces what is read off its leaves
+  and leaves the rest as it was.
 * `RoseTree.leafIndex_add_numLeaves_le_of_precedes`: a subtree ends before one it precedes begins.
 * `RoseTree.leftAligned_iff_leafIndex_eq`: left-aligned positions are those with one index.
 * `RoseTree.spanAt_le_or_le_or_snd_le_fst`: two spans of a tree are nested or disjoint.
@@ -152,6 +155,16 @@ theorem leafList_replaceAt (h : t[p]? = some s) (new : RoseTree α) :
     (t.replaceAt p new).leafList = t.leafList.take (t.leafIndex p) ++ new.leafList ++
       t.leafList.drop (t.leafIndex p + s.numLeaves) :=
   (take_drop_leafList h).2 new
+
+/-- What a partial function reads off the leaves of a tree is what it reads off those of the subtree
+at `p` between two lists that do not change when the subtree is replaced. -/
+theorem exists_filterMap_leafList_eq {β : Type*} (f : α → Option β) (h : t[p]? = some s) :
+    ∃ pre post : List β, t.leafList.filterMap f = pre ++ s.leafList.filterMap f ++ post ∧
+      ∀ new : RoseTree α, (t.replaceAt p new).leafList.filterMap f =
+        pre ++ new.leafList.filterMap f ++ post := by
+  obtain ⟨pre, post, -, hy, hy'⟩ := exists_leafList_eq h
+  exact ⟨pre.filterMap f, post.filterMap f, by simp only [hy, List.filterMap_append],
+    fun new ↦ by simp only [hy', List.filterMap_append]⟩
 
 theorem getElem?_leafList_leafIndex {a : α} (h : t[p]? = some (leaf a)) :
     t.leafList[t.leafIndex p]? = some a := by
