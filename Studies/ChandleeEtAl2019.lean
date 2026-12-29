@@ -46,7 +46,7 @@ pairs and sorts the paper's Samala words; symmetric harmony needs its mirror ima
 
 namespace ChandleeEtAl2019
 
-open Phonology Hansson2010 Subregular WordModel
+open Phonology Hansson2010 Navajo.Phonology Subregular WordModel
 open scoped List
 
 /-! ### Grammars -/
@@ -313,7 +313,8 @@ theorem navajoSibilantHarmony_language_eq :
     navajoSibilantHarmony.language 2 =
       language (WordModel featureValues ·) {antPost, postAnt} := by
   ext w
-  rw [TierStrictlyLocalGrammar.mem_ofForbiddenPairs_language_iff_forall_sublist_pair
+  rw [language_eq_ofForbiddenPairs,
+    TierStrictlyLocalGrammar.mem_ofForbiddenPairs_language_iff_forall_sublist_pair
     (R := fun x y ↦ x .anterior ≠ y .anterior) (p := OnTier) fun _ _ _ _ _ _ ↦ by simp_all,
     mem_language_iff]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, antPost,

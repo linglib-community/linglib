@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Hansson2010` — typed example data
@@ -185,5 +187,102 @@ def ex15 : Datum :=
     paperFeatures := [("section", "3.1.2"), ("phenomenon", "sibilantHarmony"), ("underlying", "s-iʃ-l-ʒeːʔ"), ("directionality", "anticipatory")] }
 
 def all : List Datum := [ex3a_i, ex3a_ii, ex3b, ex3c_i, ex3c_ii, ex4a, ex4b, ex4c, ex6a_i, ex6a_ii, ex6b_i, ex6b_ii, ex6c, ex11a_i, ex11a_ii, ex11b, ex12, ex13, ex14_i, ex14_ii, ex15]
+
+/-- The direction in which a form's sibilants assimilate. -/
+inductive Directionality where
+  /-- anticipatory: to a following sibilant -/
+  | anticipatory
+  /-- perseveratory: to a preceding sibilant -/
+  | perseveratory
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `directionality`. -/
+def directionality (e : Datum) : Option Directionality :=
+  e.parse? "directionality" [("anticipatory", .anticipatory), ("perseveratory", .perseveratory)]
+
+/-- The Navajo examples of the book. -/
+inductive Example where
+  | ex3a_i
+  | ex3a_ii
+  | ex3b
+  | ex3c_i
+  | ex3c_ii
+  | ex4a
+  | ex4b
+  | ex4c
+  | ex6a_i
+  | ex6a_ii
+  | ex6b_i
+  | ex6b_ii
+  | ex6c
+  | ex11a_i
+  | ex11a_ii
+  | ex11b
+  | ex12
+  | ex13
+  | ex14_i
+  | ex14_ii
+  | ex15
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex3a_i, .ex3a_ii, .ex3b, .ex3c_i, .ex3c_ii, .ex4a, .ex4b, .ex4c, .ex6a_i, .ex6a_ii, .ex6b_i,
+    .ex6b_ii, .ex6c, .ex11a_i, .ex11a_ii, .ex11b, .ex12, .ex13, .ex14_i, .ex14_ii, .ex15]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex3a_i => _root_.Hansson2010.Examples.ex3a_i
+  | .ex3a_ii => _root_.Hansson2010.Examples.ex3a_ii
+  | .ex3b => _root_.Hansson2010.Examples.ex3b
+  | .ex3c_i => _root_.Hansson2010.Examples.ex3c_i
+  | .ex3c_ii => _root_.Hansson2010.Examples.ex3c_ii
+  | .ex4a => _root_.Hansson2010.Examples.ex4a
+  | .ex4b => _root_.Hansson2010.Examples.ex4b
+  | .ex4c => _root_.Hansson2010.Examples.ex4c
+  | .ex6a_i => _root_.Hansson2010.Examples.ex6a_i
+  | .ex6a_ii => _root_.Hansson2010.Examples.ex6a_ii
+  | .ex6b_i => _root_.Hansson2010.Examples.ex6b_i
+  | .ex6b_ii => _root_.Hansson2010.Examples.ex6b_ii
+  | .ex6c => _root_.Hansson2010.Examples.ex6c
+  | .ex11a_i => _root_.Hansson2010.Examples.ex11a_i
+  | .ex11a_ii => _root_.Hansson2010.Examples.ex11a_ii
+  | .ex11b => _root_.Hansson2010.Examples.ex11b
+  | .ex12 => _root_.Hansson2010.Examples.ex12
+  | .ex13 => _root_.Hansson2010.Examples.ex13
+  | .ex14_i => _root_.Hansson2010.Examples.ex14_i
+  | .ex14_ii => _root_.Hansson2010.Examples.ex14_ii
+  | .ex15 => _root_.Hansson2010.Examples.ex15
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Hansson2010.Examples.all := rfl
+
+/-- The value the example records under `directionality`. -/
+def Example.directionality : Example → Option Directionality
+  | .ex3a_i => some .anticipatory
+  | .ex3a_ii => some .anticipatory
+  | .ex3b => some .anticipatory
+  | .ex3c_i => some .anticipatory
+  | .ex3c_ii => some .anticipatory
+  | .ex4a => some .anticipatory
+  | .ex4b => some .anticipatory
+  | .ex4c => some .anticipatory
+  | .ex6a_i => some .anticipatory
+  | .ex6a_ii => some .anticipatory
+  | .ex6b_i => some .anticipatory
+  | .ex6b_ii => some .anticipatory
+  | .ex6c => some .anticipatory
+  | .ex11a_i => some .anticipatory
+  | .ex11a_ii => some .anticipatory
+  | .ex11b => some .anticipatory
+  | .ex12 => some .perseveratory
+  | .ex13 => some .anticipatory
+  | .ex14_i => some .perseveratory
+  | .ex14_ii => some .perseveratory
+  | .ex15 => some .anticipatory
+
+theorem Example.directionality_datum :
+    ∀ x : Example, _root_.Hansson2010.Examples.directionality x.datum = x.directionality := by
+  decide +kernel
 
 end Hansson2010.Examples
